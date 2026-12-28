@@ -100,7 +100,7 @@ function olcumleriKur() {
 
 async function ciz() {
   const u = render(
-    <AppShell activeRoute="control" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="control" onRouteChange={jest.fn()}>
       <ControlScreen />
     </AppShell>
   );

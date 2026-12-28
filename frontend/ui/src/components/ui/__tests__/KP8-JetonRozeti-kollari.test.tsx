@@ -38,7 +38,7 @@ beforeEach(async () => {
 it("bakiye BİTTİ: kırmızı metin + 'bitti' kutusu; açıklama HATA tonunda", async () => {
   const { u, rozet } = await ciz({ etkin: true, kalan: 0, maliyet: { goruntu: 1, agir_arastirma: 3, ai_pro_seans: 5 } });
   const metin = u.UNSAFE_getAllByType(Text).find((x) => x.props.numberOfLines === 1)!;
-  expect(StyleSheet.flatten(metin.props.style).color).toBe(colors.danger);
+  expect(StyleSheet.flatten(metin.props.style).color).toBe(colors.dangerText);
   fireEvent.press(rozet);
   expect((emitToast as jest.Mock).mock.calls[0][1]).toBe("error");
   u.unmount();
@@ -47,7 +47,7 @@ it("bakiye BİTTİ: kırmızı metin + 'bitti' kutusu; açıklama HATA tonunda",
 it("bakiye AZ: sarı metin; açıklama bilgi tonunda; maliyet tablosu yoksa varsayılan maliyetler (1 · 3 · 5)", async () => {
   const { u, rozet } = await ciz({ etkin: true, kalan: 3 });
   const metin = u.UNSAFE_getAllByType(Text).find((x) => x.props.numberOfLines === 1)!;
-  expect(StyleSheet.flatten(metin.props.style).color).toBe(colors.warning);
+  expect(StyleSheet.flatten(metin.props.style).color).toBe(colors.warn);
   fireEvent.press(rozet);
   const [ileti, ton] = (emitToast as jest.Mock).mock.calls[0];
   expect(ton).toBe("info");

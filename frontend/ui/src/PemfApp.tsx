@@ -10,7 +10,6 @@ import { colors } from "@/theme/tokens";
 import { RouteKey } from "@/types/domain";
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { canAccess, varsayilanRota } from "@/config/access";
-import { sayfaBasligi } from "@/config/sayfaBasliklari";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
@@ -114,7 +113,7 @@ function PairingLossGuard({ onLost }: { onLost: () => void }) {
 }
 
 function MainRouter() {
-  useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
+  useTranslation(); // dil değişince yeniden çiz
   const { userMode } = useUserMode();
   // SHP-23 (1): tanıtım açılınca / kapanınca ekranlar YENİDEN KURULUR — tanıtımda yüklenen örnek listeler kapanınca gerçek veriyle yeniden
   // okunur (geç gelen veri; ekranların kendi tazeleme anahtarları tanıtım geçişini görmez).
@@ -154,7 +153,7 @@ function MainRouter() {
     <OgreticiProvider route={effectiveRoute}>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>
-    <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
+    <AppShell activeRoute={effectiveRoute} onRouteChange={setActiveRoute}>
       <IlkAcilisSirasi />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
           (tüm uygulama beyaz-ekrana düşmez). key={route} → route değişince boundary sıfırlanır.

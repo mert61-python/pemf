@@ -50,7 +50,7 @@ const SATIR = "Bilgisayarda bekleyen güvenlik işi var ›";
 
 async function ciz() {
   const u = render(
-    <AppShell activeRoute="ai" title="T" subtitle="" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="ai" onRouteChange={jest.fn()}>
       <Text>icerik</Text>
     </AppShell>,
   );

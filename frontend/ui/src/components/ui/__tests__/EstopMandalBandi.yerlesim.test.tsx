@@ -92,7 +92,7 @@ beforeEach(() => {
 describe("mandal bandı yerleşimi (Y4 · A-58 · Y23)", () => {
   it("KRITIK: kabuk (AppShell, her rota) bandı çizer ve ACİL DURDUR yerinde kalır", async () => {
     const u = render(
-      <AppShell activeRoute="dashboard" title="T" subtitle="ALT" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <Text>içerik</Text>
       </AppShell>
     );

@@ -75,7 +75,7 @@ async function kur(rota: Rota, git = jest.fn()) {
   const casus = jest.spyOn(PanResponder, "create");
   casus.mockClear();
   const u = render(
-    <AppShell activeRoute={rota} title="T" subtitle="" onRouteChange={git}>
+    <AppShell activeRoute={rota} onRouteChange={git}>
       <Text>içerik</Text>
     </AppShell>,
   );
@@ -162,12 +162,13 @@ describe("üst bar + menüler", () => {
     expect(u.queryByText(T("kabuk.profil.degistir"))).toBeNull();
   });
 
-  it("'Daha Fazla' kalan rotaya götürür ve kapanır; Ayarlar düğmesi; bildirim sayfası açılır", async () => {
+  it("'Daha Fazla' kalan rotaya götürür ve kapanır (Ayarlar da orada); bildirim sayfası açılır", async () => {
     const { u, git } = await kur("dashboard");
     await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.dahaFazlaEtiketi"))); });
     await act(async () => { fireEvent.press(u.getByText(T("kabuk.menu.raporlar"))); });
     expect(git).toHaveBeenLastCalledWith("kpi");
     expect(u.queryByText(T("kabuk.menu.raporlar"))).toBeNull();
+    await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.dahaFazlaEtiketi"))); });
     await act(async () => { fireEvent.press(u.getByLabelText(T("kabuk.menu.ayarlar"))); });
     expect(git).toHaveBeenLastCalledWith("settings");
     const once = acikModaller(u);

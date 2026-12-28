@@ -1,0 +1,77 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * Kabuk menüsünün düğmesi: kenar çubuğunda satır, rayda ve telefonun alt menüsünde simge + altında ad. Rota düğmesi de "Çıkış Yap" da budur.
+ */
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronDown, ChevronRight, type LucideIcon } from "lucide-react-native";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+
+export interface ShellNavButtonProps {
+  /** Ekran okuyucuya giden TAM ad. */
+  label: string;
+  /** Ekranda görünen ad (kısaltılmış olabilir). */
+  text?: string;
+  icon: LucideIcon;
+  active: boolean;
+  place: "sidebar" | "rail" | "bottom";
+  /** UX-072: açılır grup düğmesi ("Daha Fazla") — açık / kapalı ekran okuyucuya söylenir. */
+  expanded?: boolean;
+  /** UX-072: "Daha Fazla" grubunun öğesi, kenar çubuğunda içeri kayık. */
+  nested?: boolean;
+  onPress: () => void;
+  /** SHP-13 KAPI: kalıcı gezinme kimliği (`menu-<rota>`) — ekran taraması ve öğretici menü ADINA bağlanmaz. */
+  testID: string;
+}
+
+export function ShellNavButton({ label, text = label, icon: Icon, active, place, expanded, nested, onPress, testID }: ShellNavButtonProps) {
+  const s = useDesignStyles(createStyles);
+  const fontScaleKey = useFontScaleKey();
+  const side = place === "sidebar";
+  // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
+  const shrinks = place === "bottom" && Platform.OS !== "web" && !/\s/.test(text);
+  const Chevron = expanded ? ChevronDown : ChevronRight;
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={expanded === undefined ? { selected: active } : { selected: active, expanded }}
+      aria-current={active ? "page" : undefined}
+      onPress={onPress}
+      testID={testID}
+      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem], nested && side && s.nested, active && s.active]}
+    >
+      {active && place !== "bottom" ? <View style={s.marker} pointerEvents="none" /> : null}
+      <Icon size={s.icon.width} color={active ? colors.accent : colors.textSecondary} />
+      {/* SHP-13 e + SHP-20 + BG72: ad iki satıra iner, kesilmez ("Daha Fa…", "Experiment (AI …"). */}
+      <Text
+        key={fontScaleKey}
+        style={[side ? s.rowLabel : s.stackedLabel, active && s.activeLabel]}
+        numberOfLines={shrinks ? 1 : 2}
+        adjustsFontSizeToFit={shrinks}
+        minimumFontScale={0.7}
+      >
+        {text}
+      </Text>
+      {side && expanded !== undefined ? <Chevron size={s.icon.width} color={colors.textTertiary} /> : null}
+    </Pressable>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    row: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.input, paddingVertical: d.space.xs, paddingHorizontal: d.space.md, borderRadius: radius.control },
+    nested: { marginLeft: d.space.lg },
+    stacked: { alignItems: "center", justifyContent: "center", borderRadius: radius.control, gap: d.space.xs, minWidth: d.control.min },
+    railItem: { alignSelf: "stretch", minHeight: d.control.row - d.space.sm, paddingVertical: d.space.xs, paddingHorizontal: d.space.xs },
+    // DA-43 (INC-E-40 (3)): eşit yuvada İngilizce "Experiment" sözcük ortasından bölünüyordu → yuva adının eni kadar, artan yer eşit paylaşılır.
+    bottomItem: { flexBasis: "auto", flexGrow: 1, flexShrink: 1, minHeight: d.control.main, paddingHorizontal: 2 },
+    active: { backgroundColor: colors.surfaceSelected },
+    marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
+    icon: { width: d.control.icon },
+    rowLabel: { flex: 1, flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body, fontWeight: "500" },
+    stackedLabel: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500", textAlign: "center" },
+    activeLabel: { color: colors.text, fontWeight: "600" },
+  });

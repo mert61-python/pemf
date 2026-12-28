@@ -40,7 +40,7 @@ function Screen() {
   return <Button label="Kaydet" />;
 }
 const tree = () => (
-  <AppShell activeRoute="ai" title="T" subtitle="S" onRouteChange={jest.fn()}>
+  <AppShell activeRoute="ai" onRouteChange={jest.fn()}>
     <Screen />
   </AppShell>
 );

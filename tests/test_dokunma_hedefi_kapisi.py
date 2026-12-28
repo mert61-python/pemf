@@ -69,9 +69,11 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # tabanı OLAN 4 düğmeyi ihlal sayıyor, küçük olanı ayırt edemiyordu. Artık her stil nesnesi KENDİ adıyla çözülür (70 → 66). Geriye kalan
 # gerçekten küçük 5 düğme — AI Geçmişi / AI Pro hekim değerlendirmesi (`AiReviewControls` Onayla · Reddet · Düzelt · Vazgeç · Kaydet, ~31 px)
 # → touch.min (66 → 61).
-KALAN_IHLAL = 61
+# 2026-12-28 (sürüm 2.4.4 TG2b, yeni tasarım): 61 → 45. Kabuk menüsü, profil menüsü, bildirimler, bantlar ve operatör penceresi ortak parçalara geçti.
+KALAN_IHLAL = 45
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
-MUAF_SAYISI = 2
+# 2026-12-28 (TG2b): 2 → 4. Kabuk menülerinin perdesi ve kartı (`MenuPopup`), pencereninkilerle aynı iki dokunuş yutucu.
+MUAF_SAYISI = 4
 
 
 def _arayuz_kaynagi():

@@ -10,8 +10,10 @@
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher, apiClient. Sahte yalnız `fetch` (sahteSunucu) ve Supabase istemcisi.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@/services/supabaseAuth", () => require("../../../context/__tests__/operatorAparati").supabaseSahte("dr.a@klinik.com"));
 
+import { colors } from "@/theme/tokens";
 import React from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
@@ -40,6 +42,9 @@ async function ac(operatorler: SahteOperator[], props: React.ComponentProps<type
 
 const metin = (id: string) => (document.querySelector(`[data-testid="${id}"]`)?.textContent || "").replace(/\s+/g, " ").trim();
 
+/** Kapalı düğmenin zemini (`Button`). */
+const KAPALI = "rgb(" + [1, 3, 5].map((i) => parseInt(colors.surfaceAlt.slice(i, i + 2), 16)).join(", ") + ")";
+
 test("KRİTİK: başlık ne yaptığını söyler (bu cihazdaki hekimler arası geçiş) ve e-posta hesabının nasıl değişeceğini söyler", async () => {
   await ac([{ email: "dr.a@klinik.com", display_name: "Dr A" }], { kip: "veterinarian" });
   expect(s.metin()).toContain("Hekim Değiştir (bu cihaz)");
@@ -53,7 +58,7 @@ test("KRİTİK: liste BOŞKEN 'Geçiş yap' görünür biçimde PASİF ve NEDEN�
   await ac([], { kip: "veterinarian" });
   const d = s.etiket("Geçiş yap");
   expect(d.getAttribute("aria-disabled")).toBe("true");
-  expect(window.getComputedStyle(d).opacity).toBe("0.6");
+  expect(window.getComputedStyle(d).backgroundColor).toBe(KAPALI); // sarı dolu değil: kapalı düğme gri zeminde (tasarım s. 5)
   expect(metin("operator-pasif-nedeni")).toBe('Bu cihazda kayıtlı hekim yok — önce "Bu cihaza kaydol".');
   expect(s.metin()).toContain("Bu cihazda kayıtlı hekim yok.");
 });
@@ -67,7 +72,7 @@ test("KRİTİK: seçim / PIN eksikken neden söylenir; PIN tamamlanınca düğme
   expect(document.querySelector('[data-testid="operator-pasif-nedeni"]')).toBeNull();
   const d = s.etiket("Geçiş yap");
   expect(d.getAttribute("aria-disabled")).not.toBe("true");
-  expect(window.getComputedStyle(d).opacity).not.toBe("0.6");
+  expect(window.getComputedStyle(d).backgroundColor).not.toBe(KAPALI);
 });
 
 // CH1 · Y151 (bilinçli güncelleme): bağlantı artık çıkış akışını DEĞİL, e-posta hesapları menüsünü açar (AppShell → HesapMenusu).
@@ -78,7 +83,7 @@ test("KRİTİK: 'E-posta hesapları' bağlantısı hesap menüsünü açar (onBa
   expect(menu).toHaveBeenCalledTimes(1);
 });
 
-test("KRİTİK: 'Bu cihaza kaydol' amacını ve SONUCUNU söyler; ad alanı harf aralıklı DEĞİL (PIN alanı aynen)", async () => {
+test("KRİTİK: 'Bu cihaza kaydol' amacını ve SONUCUNU söyler; ad alanı PIN gibi davranmaz (harf aralığı yok, gizlenmez)", async () => {
   await ac([], { kip: "veterinarian" });
   await s.tikla("Bu cihaza kaydol");
   const a = metin("operator-aciklama");
@@ -87,7 +92,7 @@ test("KRİTİK: 'Bu cihaza kaydol' amacını ve SONUCUNU söyler; ad alanı harf
   const ad = s.etiket("Görünen ad");
   const pin = s.etiket("PIN");
   expect(["", "normal", "0px"]).toContain(window.getComputedStyle(ad).letterSpacing);
-  expect(["", "normal", "0px"]).not.toContain(window.getComputedStyle(pin).letterSpacing);
+  expect([(ad as HTMLInputElement).type, pin.getAttribute("type"), pin.getAttribute("maxlength")]).toEqual(["text", "password", "6"]);
   expect(metin("operator-pasif-nedeni")).toBe("Görünen adınızı yazın ve 6 haneli PIN belirleyin.");
 });
 

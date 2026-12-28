@@ -12,12 +12,11 @@
  * ⚠️ FAIL-QUIET: alan yok (eski backend) / `null` (tünel istemcisi ya da bilinemedi) / sağlık okunamadı → bant YOK.
  */
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { HardDrive } from "lucide-react-native";
 
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 import { apiGet } from "@/services/apiClient";
-import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { ShellBand } from "@/components/ui/ShellBand";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -56,21 +55,5 @@ export function VeriKokuAgBandi() {
   const metin = veriKokuAgBandiMetni(saglik);
   if (!metin || donanimCalisiyor) return null;
 
-  return (
-    <View style={styles.bant} accessibilityRole="alert">
-      <HardDrive color={colors.warning} size={rs(16)} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.baslik}>{metin.baslik}</Text>
-        <Text style={styles.alt}>{metin.aciklama}</Text>
-      </View>
-    </View>
-  );
+  return <ShellBand tone="warn" icon={<HardDrive />} title={metin.baslik} text={metin.aciklama} />;
 }
-
-const styles = StyleSheet.create({
-  bant: { flexDirection: "row", alignItems: "center", gap: spacing.sm,
-          backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.warning,
-          borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
-});

@@ -49,7 +49,7 @@ import { spacing } from "@/theme/tokens";
 const T = (k: string) => i18n.t(k as never) as unknown as string;
 type Cizim = ReturnType<typeof render>;
 const kabuk = async () => {
-  const u = render(<AppShell activeRoute="patients" title="B" subtitle="S" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+  const u = render(<AppShell activeRoute="patients" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
   await act(async () => {});
   return u;
 };
@@ -82,11 +82,7 @@ it.each(MENULER)("KRİTİK (telefon): %s açıkken pencerenin kendi ACİL DURDUR
   expect(cubukSayisi(w)).toBe(webOnce);
 });
 
-const sayfaPayi = (u: Cizim) => {
-  let d = u.getByText(T("kabuk.menu.digerEkranlar")).parent;
-  while (d && StyleSheet.flatten(d.props.style)?.maxHeight === undefined) d = d.parent;
-  return Number(StyleSheet.flatten(d!.props.style).paddingBottom);
-};
+const sayfaPayi = (u: Cizim) => Number(StyleSheet.flatten(u.getByTestId("kabuk-daha-fazla").props.style).paddingBottom);
 it("KRİTİK SIRA: çubuk sonradan çizilince 'Daha fazla' sayfasının son satırı üstünde kalır; kaybolunca pay geri alınır", async () => {
   const u = await kabuk();
   await act(async () => void fireEvent.press(u.getByTestId("menu-daha-fazla")));

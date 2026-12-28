@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 
 const open = async () => {
-  await s.ciz(<AppShell activeRoute="settings" title="Ayarlar" subtitle="" onRouteChange={jest.fn()}><SettingsScreen /></AppShell>);
+  await s.ciz(<AppShell activeRoute="settings" onRouteChange={jest.fn()}><SettingsScreen /></AppShell>);
   await settle();
 };
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });

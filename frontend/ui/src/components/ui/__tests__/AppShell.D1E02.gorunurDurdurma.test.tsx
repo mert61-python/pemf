@@ -87,7 +87,7 @@ function Patlayan(): React.ReactElement {
 }
 
 const kabuk = (rota: RouteKey, icerik: React.ReactNode) => (
-  <AppShell activeRoute={rota} title="T" subtitle="" onRouteChange={jest.fn()}>
+  <AppShell activeRoute={rota} onRouteChange={jest.fn()}>
     <ErrorBoundary key={rota}>{icerik}</ErrorBoundary>
   </AppShell>
 );

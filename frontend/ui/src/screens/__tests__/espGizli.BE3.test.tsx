@@ -98,7 +98,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
   ])("KRİTİK: Ana Ekran 'ESP / MQTT' rozeti — %s (espEtkin=%s) → görünür: %s (mqtt 'online' olsa da)", (_ad, esp, gorunur) => {
     mockSnap = snap(esp);
     const u = render(
-      <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <DashboardScreen />
       </AppShell>
     );

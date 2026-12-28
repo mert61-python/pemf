@@ -9,6 +9,7 @@
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher, apiClient. Sahte yalnız `fetch` (sahteSunucu) ve Supabase istemcisi.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@/services/supabaseAuth", () => require("../../../context/__tests__/operatorAparati").supabaseSahte("dr.a@klinik.com"));
 
 import React from "react";
@@ -45,13 +46,15 @@ test("KRİTİK: operatör çipi touch.min (≥ 44 px) yükseklik tabanında — 
   await ciz({ kip: "veterinarian" });
   const min = parseFloat(window.getComputedStyle(cip()).minHeight);
   expect(touch.min).toBeGreaterThanOrEqual(44);
-  expect(min).toBe(touch.min);
+  expect(min).toBeGreaterThanOrEqual(touch.min);
 });
 
-test("KRİTİK: dar başlıkta (TE-14 g, `dar`) da taban korunur — dar stil tabanı EZMEZ", async () => {
-  await ciz({ kip: "veterinarian", dar: true });
+test("KRİTİK: dar başlıkta (telefon, `row`) ve yalnız simgede de taban korunur; ad satırı aşmaz", async () => {
+  await ciz({ kip: "veterinarian", chip: "icon" });
+  expect(parseFloat(window.getComputedStyle(cip()).minHeight)).toBeGreaterThanOrEqual(touch.min);
+  expect(cip().textContent).toBe("");
+  await ciz({ kip: "veterinarian", chip: "row" });
   const st = window.getComputedStyle(cip());
-  expect(parseFloat(st.minHeight)).toBe(touch.min);
-  // dar stil yalnız genişliği sınırlar (ad "…" ile kısalır) — davranış aynen
+  expect(parseFloat(st.minHeight)).toBeGreaterThanOrEqual(touch.min);
   expect(st.maxWidth).toBe("100%");
 });

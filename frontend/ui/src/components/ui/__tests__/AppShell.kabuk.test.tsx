@@ -89,13 +89,12 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { render } from "@testing-library/react-native";
+import { render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { typography } from "@/theme/tokens";
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="ALT-BASLIK" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -135,7 +134,7 @@ describe("kabuk türü", () => {
   it("sidebar (geniş PC): kenar çubuğu METİNLİ, alt bar yok", () => {
     mockKabuk = "sidebar";
     const u = setup();
-    expect(u.getByText("Ana Ekran")).toBeTruthy();
+    expect(within(u.getByTestId("menu-dashboard")).getByText("Ana Ekran")).toBeTruthy();
     expect(u.queryByTestId("kabuk-alt-menu")).toBeNull();
   });
 });
@@ -169,19 +168,18 @@ describe("HASTA GÜVENLİĞİ — klavye açıkken ACİL DURDUR", () => {
 });
 
 describe("kısa ekran (yatay telefon)", () => {
-  it("KRİTİK: isShort → alt başlık gizlenir ve ACİL DURDUR kompakt çizilir", () => {
+  it("KRİTİK: isShort → üst çubuk alçalır ve ACİL DURDUR kompakt çizilir; sayfanın adı kalır", () => {
+    const yukseklik = (u: ReturnType<typeof setup>) => StyleSheet.flatten(u.getByTestId("kabuk-baslik-satir").props.style).minHeight as number;
+    const olagan = setup();
+    const once = yukseklik(olagan);
+    expect(sonGes().compact).toBe(false);
+    olagan.unmount();
     mockEkstra = { isShort: true, isLandscape: true, isLandscapePhone: true };
     const u = setup();
-    expect(u.queryByText("ALT-BASLIK")).toBeNull();
+    expect(yukseklik(u)).toBeLessThan(once);
+    expect(yukseklik(u)).toBeGreaterThanOrEqual(44);
     expect(sonGes().compact).toBe(true);
-    expect(u.getByText("T")).toBeTruthy(); // başlık kalır
-  });
-
-  it("normal yükseklikte (dar olmayan içerik) alt başlık görünür ve düğme kompakt değildir", () => {
-    mockEkstra = { isCompact: false }; // dar ekranda alt başlığın yerini hekim çipi alır: AppShell.TE14g.darBaslik.test.tsx
-    const u = setup();
-    expect(u.getByText("ALT-BASLIK")).toBeTruthy();
-    expect(sonGes().compact).toBe(false);
+    expect(within(u.getByTestId("kabuk-baslik-sol")).getByText("Ana Ekran")).toBeTruthy();
   });
 });
 
@@ -196,15 +194,15 @@ describe("alt bar etiketleri", () => {
 
   it("kısa karşılığı olmayan rota tam adıyla yazılır", () => {
     const u = setup();
-    expect(u.getByText("Ana Ekran")).toBeTruthy();
+    expect(within(u.getByTestId("menu-dashboard")).getByText("Ana Ekran")).toBeTruthy();
   });
 
   // [S6 adım 3] Alt bar etiketi rf(10) idi: 320 px'te (ölçek 0,85) 9 px'e düşüyor, %125 DPI'lı
   // PC ekranında ve yaşlı gözünde okunmuyordu. Taban 11 px (typography.small).
-  it("KRİTİK: alt bar etiketi 11 px tabanının altına inmez", () => {
+  it("KRİTİK: alt bar etiketi 14 px (tasarım s. 140), 11 px tabanının altına inmez", () => {
     const u = setup();
-    const stil = StyleSheet.flatten(u.getByText("Ana Ekran").props.style) as { fontSize: number };
-    expect(stil.fontSize).toBe(typography.small);
+    const stil = StyleSheet.flatten(within(u.getByTestId("menu-dashboard")).getByText("Ana Ekran").props.style) as { fontSize: number };
+    expect(stil.fontSize).toBe(14);
     expect(stil.fontSize).toBeGreaterThanOrEqual(11);
   });
 });

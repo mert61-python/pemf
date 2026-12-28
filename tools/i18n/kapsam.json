@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 61
+   "dosyaSayisi": 67
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 111
+   "dosyaSayisi": 114
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -526,6 +526,28 @@
       "kabuk.menu.gecmis"
      ],
      "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu + UX-072 (Y562 soru 1): 'Seans Geçmişi' ve 'AI Geçmişi' tek 'Geçmiş' menüsü (sekmeler Seanslar / Yapay zekâ); eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "Cihaz otomatik eşleştirildi ✓",
+     "sonra": [
+      "kabuk.baglanti.otomatikEslesti"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): metindeki ✓ yerine iletinin kendi çizgi simgesi"
+    },
+    {
+     "once": "⚠ Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL. Bağlanmak için DOKUNUN.",
+     "sonra": [
+      "kabuk.baglanti.gercekDegil",
+      "kabuk.baglanti.baglan"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): ⚠ yerine şeridin çizgi simgesi, «Bağlanmak için DOKUNUN» yerine «Bağlan» düğmesi"
+    },
+    {
+     "once": "Diğer Ekranlar",
+     "sonra": [
+      "kabuk.menu.dahaFazla"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): alttan açılan menünün başlığı, onu açan düğmenin adı"
     }
    ],
    "not": ""
@@ -615,6 +637,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/DeviceStatus.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/ListRow.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -626,7 +659,29 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/MenuPopup.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/Notice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/NotificationActions.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -754,6 +809,17 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/stopBarPlacement.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -912,7 +978,15 @@
    "metin": 7,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "🔔 Bildirimler",
+     "sonra": [
+      "kabuk.bildirim.merkezBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): metindeki emoji kalktı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/ui/OnayPenceresiSaglayici.tsx": {
@@ -959,6 +1033,39 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/SessionChip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ShellBand.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ShellNavButton.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/StatusPill.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -997,7 +1104,15 @@
    "metin": 2,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": ") — Dokun ve İndir",
+     "sonra": [
+      "kabuk.guncelleme.var"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): şerit bütünüyle düğme değil; içindeki düğme indirir"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/ui/UstKatman.tsx": {
@@ -1068,67 +1183,6 @@
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/config/sayfaBasliklari.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 30,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [
-    {
-     "once": "Örnek / Denek Kayıtları",
-     "sonra": [
-      "kabuk.sayfa.ornekler"
-     ],
-     "gerekce": "TR DEĞİŞTİ — INC-A-42 (Y677 · E:G5b-5 K-e36, UX-041 tek terim): araştırma kaydı 'Örnek' (sözlük 'Örnek Veritabanı', seçici 'Örnek:'); 'Örnek / Denek Kayıtları' → 'Örnek Kayıtları'. Bilinçli içerik değişikliği, gerileme değil"
-    },
-    {
-     "once": "Akıllı Teşhis",
-     "sonra": [
-      "kabuk.menu.akilliTeshis"
-     ],
-     "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LISTE-243-TAMAM): menü 'Teşhis' demez (tıbbi tanı iddiası yok); bilinçli içerik değişikliği, gerileme değil — sayfa başlığı 'Yapay zekâ ile ön değerlendirme' (anahtar aynı, değer değişti)"
-    },
-    {
-     "once": "Seans Geçmişi",
-     "sonra": [
-      "kabuk.menu.gecmis"
-     ],
-     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu + UX-072 (Y562 soru 1): 'Seans Geçmişi' ve 'AI Geçmişi' tek 'Geçmiş' menüsü (sekmeler Seanslar / Yapay zekâ); eski ölü anahtar silindi (INC-A-29)"
-    },
-    {
-     "once": "Geçmiş seansları incele ve rapor al.",
-     "sonra": [
-      "kabuk.sayfa.gecmisAlt"
-     ],
-     "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu: sayfa alt başlığı tek 'Geçmiş' ekranının (seans + yapay zekâ) alt başlığı oldu; eski ölü anahtar silindi (INC-A-29)"
-    },
-    {
-     "once": "AI Analiz Geçmişi",
-     "sonra": [
-      "kabuk.sayfa.aiGecmisi"
-     ],
-     "gerekce": "BG42: günlük dil"
-    },
-    {
-     "once": "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt.",
-     "sonra": [
-      "kabuk.sayfa.aiGecmisiAlt"
-     ],
-     "gerekce": "BG42: günlük dil"
-    },
-    {
-     "once": "Kamera üzerinden otonom ağrı analizi ve seans.",
-     "sonra": [
-      "kabuk.sayfa.teshisAlt"
-     ],
-     "gerekce": "TR DEĞİŞTİ — DA-54: ekran seans başlatmıyor; yaptığı işi söyler"
-    }
-   ],
    "not": ""
   },
   "frontend/ui/src/context/AppNavContext.tsx": {
@@ -3222,6 +3276,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/leadingSymbol.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/hooks/useBackKey.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -4554,6 +4619,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/domain/UpdateBandActions.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/aiProProfilleri.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
@@ -4674,6 +4750,17 @@
    "sira": 6,
    "durum": "tamam",
    "metin": 1,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/clockText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],

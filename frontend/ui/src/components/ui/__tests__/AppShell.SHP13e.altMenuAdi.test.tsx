@@ -50,12 +50,12 @@ jest.mock("@/context/OperatorContext", () => ({
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
 const ciz = () =>
   render(
-    <AppShell activeRoute="dashboard" title="Hoş Geldiniz" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>,
   );
@@ -78,6 +78,6 @@ describe("SHP-13 e + SHP-20 — alt menü adı kesilmez", () => {
 
   it("KRİTİK: rota adları da ('Ana Ekran') iki satıra iner", () => {
     const u = ciz();
-    expect(u.getByText("Ana Ekran").props.numberOfLines).toBe(2);
+    expect(within(u.getByTestId("menu-dashboard")).getByText("Ana Ekran").props.numberOfLines).toBe(2);
   });
 });

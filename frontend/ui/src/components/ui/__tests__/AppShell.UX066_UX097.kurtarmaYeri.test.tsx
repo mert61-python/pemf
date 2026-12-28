@@ -62,7 +62,7 @@ import { AppShell } from "@/components/ui/AppShell";
 
 const ciz = () =>
   render(
-    <AppShell activeRoute="patients" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="patients" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>,
   );

@@ -13,7 +13,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Coins } from "lucide-react-native";
-import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { emitToast } from "@/services/toastBridge";
 import {
   bakiyeDurumu,
@@ -44,6 +46,7 @@ const KAPALI_TAZELEME_MS = 600_000;
 
 export function JetonRozeti({ kompakt = false }: { kompakt?: boolean }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [bakiye, setBakiye] = useState<JetonBakiyesi>(JETON_KAPALI);
 
   const tazele = useCallback(async () => {
@@ -70,7 +73,7 @@ export function JetonRozeti({ kompakt = false }: { kompakt?: boolean }) {
 
   const durum = bakiyeDurumu(bakiye);
   const renk =
-    durum === "bitti" ? colors.danger : durum === "az" ? colors.warning : colors.textMuted;
+    durum === "bitti" ? colors.dangerText : durum === "az" ? colors.warn : colors.textSecondary;
 
   const aciklama = () => {
     if (durum === "bilinmiyor") {
@@ -91,16 +94,16 @@ export function JetonRozeti({ kompakt = false }: { kompakt?: boolean }) {
   return (
     <Pressable
       onPress={aciklama}
-      style={[styles.kutu, durum === "bitti" && styles.kutuBitti, durum === "az" && styles.kutuAz]}
+      style={[s.badge, durum === "bitti" && s.badgeEmpty, durum === "az" && s.badgeLow]}
       accessibilityRole="button"
       accessibilityLabel={t("ana.jeton.etiket", { metin })}
     >
-      <Coins size={14} color={renk} />
-      <Text style={[styles.metin, { color: renk }]} numberOfLines={1}>
+      <Coins size={s.icon.width} color={renk} />
+      <Text style={[s.amount, { color: renk }]} numberOfLines={1}>
         {metin}
       </Text>
       {!kompakt && (
-        <Text style={styles.etiket} numberOfLines={1}>
+        <Text style={s.unit} numberOfLines={1}>
           {t("ana.jeton.birim")}
         </Text>
       )}
@@ -108,25 +111,12 @@ export function JetonRozeti({ kompakt = false }: { kompakt?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  kutu: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: rs(5),
-    paddingHorizontal: spacing.sm,
-    // a11y: dokunma hedefi en az 44 px. ⚠️ rs(44) DEĞİL —  ölçekle küçülür ve
-    // 0,85 katsayısında 37 px'e düşer (dokunma-hedefi kapısı bunu yakaladı).
-    // taban koyar: Math.max(44, rs(44)).
-    minHeight: touch.min,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.panel,
-  },
-  kutuAz: { borderColor: colors.warning },
-  kutuBitti: { borderColor: colors.danger },
-  metin: { fontSize: typography.small, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  // ⚠️ rf(10) DEĞİL: 9-10 punto okunmuyor ve yazı-ölçeği çırcırı onu reddediyor
-  // (tests/test_arayuz_yazi_olcegi_kapisi.py). Taban punto  (11).
-  etiket: { fontSize: typography.small, color: colors.textMuted },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    badge: { flexDirection: "row", alignItems: "center", gap: d.space.xs, paddingHorizontal: d.space.sm, minHeight: d.control.min, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },
+    badgeLow: { borderColor: colors.warnLine },
+    badgeEmpty: { borderColor: colors.dangerLine },
+    icon: { width: d.control.icon - 2 },
+    amount: { fontSize: d.type.body, fontWeight: "700", fontVariant: ["tabular-nums"] },
+    unit: { fontSize: d.type.small, color: colors.textSecondary },
+  });

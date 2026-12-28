@@ -8,14 +8,13 @@
  * D5.08 (kabuk bantları TEK ölçü, OYZ4): "sürüş var mı" `useDonanimCalisiyor`dan (seans ya da çalışan bobin) — bant kendi dar ölçüsünü
  * kurmaz; saf işlev ölçüyü parametre olarak alır.
  */
-import { StyleSheet, Text, View } from "react-native";
 import { Magnet } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
-import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { ShellBand } from "@/components/ui/ShellBand";
 
 type BantCoil = { id?: number; alanKayip?: boolean };
 
@@ -40,21 +39,5 @@ export function AlanSensoruBandi() {
   const surus = useDonanimCalisiyor();
   const metin = alanSensoruBandiMetni(snapshot?.coils as BantCoil[] | undefined, surus);
   if (!metin) return null;
-  return (
-    <View style={styles.bant} accessibilityRole="alert" testID="alan-sensoru-bandi">
-      <Magnet color={colors.warning} size={rs(16)} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.baslik}>{metin.baslik}</Text>
-        <Text style={styles.alt}>{metin.aciklama}</Text>
-      </View>
-    </View>
-  );
+  return <ShellBand tone="warn" icon={<Magnet />} title={metin.baslik} text={metin.aciklama} testID="alan-sensoru-bandi" />;
 }
-
-const styles = StyleSheet.create({
-  bant: { flexDirection: "row", alignItems: "center", gap: spacing.sm,
-          backgroundColor: colors.warningSoft, borderWidth: 1, borderColor: colors.warning,
-          borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
-});

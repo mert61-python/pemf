@@ -61,13 +61,13 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { act, render, within } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { rf, rs, spacing, touch } from "@/theme/tokens";
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -84,8 +84,8 @@ describe("SHP-12 a — masaüstü: çubuk sol menünün altında", () => {
   it("KRİTİK: GES menü sütununa yerleşir (sol + menü genişliği)", () => {
     mockInsets = { top: 0, bottom: 0, left: 10, right: 0 };
     setup();
-    expect(son().sol).toBe(10 + spacing.md);
-    expect(son().genislik).toBe(240 - 2 * spacing.md);
+    expect(son().sol).toBe(10 + 12);
+    expect(son().genislik).toBe(232 - 2 * 12); // düğme 208 px (onaylı tasarım s. 11)
   });
 
   it("KRİTİK (SHP-14 l): çubuğun yüksekliği kadar yer menü listesinin ALTINDA ayrılır — 'Çıkış Yap' örtülmez; görünmezken yer yok", () => {
@@ -110,7 +110,7 @@ describe("SHP-13 g — ray: çubuk menünün sağından başlar", () => {
     mockKabuk = "rail";
     mockInsets = { top: 0, bottom: 0, left: 30, right: 0 };
     setup();
-    expect(son().sol).toBe(30 + 72 + spacing.md);
+    expect(son().sol).toBe(30 + 104 + spacing.md);
     expect(son().genislik).toBeUndefined();
   });
 });
@@ -125,27 +125,30 @@ describe("telefon (alt menü): eski yüzen yerleşim", () => {
 });
 
 describe("SHP-14 l — dizüstü 1366 × 768: menü + çubuk BİRLİKTE sığar (kaydırmadan 'Çıkış Yap' görünür)", () => {
-  /** Kenar çubuğunun dikey bütçesi: iç boşluk + marka + 11 öğe (10 rota + Çıkış) + aralıklar + çubuk yeri (iki satırlık çubuk). */
-  function butce(u: ReturnType<typeof setup>) {
-    const kenar = StyleSheet.flatten(u.getByTestId("kabuk-kenar-cubugu").props.style) as Record<string, number>;
-    const liste = StyleSheet.flatten(u.getByTestId("kabuk-menu-listesi").props.contentContainerStyle) as Record<string, number>;
-    const pv = kenar.paddingVertical ?? kenar.padding;
-    const cubuk = Math.max(touch.min, rs(52)) + rf(15) * 1.4;
-    return 2 * pv + rs(40) + 2 * kenar.gap + 11 * touch.min + spacing.sm + 10 * liste.gap + cubuk;
-  }
-
-  it("KRİTİK: 768 yükseklikte kenar çubuğu bütçesi ≤ 768 (sıkı aralık)", () => {
+  // Onaylı tasarım (s. 8): "Çıkış Yap" kaydırılan listenin DIŞINDA, dipte sabit → ekran ne kadar alçak olursa olsun görünür.
+  it("KRİTİK: 'Çıkış Yap' kaydırılan listede değil; listeden sonra, çubuğun yerinden önce", () => {
     mockYukseklik = 768;
     const u = setup();
     act(() => son().onYukseklik?.(64));
-    expect(butce(u)).toBeLessThanOrEqual(768);
+    expect(within(u.getByTestId("kabuk-menu-listesi")).queryByTestId("menu-cikis")).toBeNull();
+    const cocuklar = u.getByTestId("kabuk-kenar-cubugu").children as { props: { testID?: string; label?: string } }[];
+    expect(cocuklar[cocuklar.length - 2].props.testID).toBe("menu-cikis");
   });
 
-  it("KARŞIT: yüksek ekranda (≥ 900) ferah aralık AYNEN", () => {
-    mockYukseklik = 1080;
+  it("KRİTİK: 768 yükseklikte 'Daha Fazla' açıkken bile bütün rotalar + çıkış + çubuk kaydırmadan sığar", () => {
+    mockYukseklik = 768;
     const u = setup();
-    const kenar = StyleSheet.flatten(u.getByTestId("kabuk-kenar-cubugu").props.style) as Record<string, number>;
-    expect(kenar.gap).toBe(spacing.xl);
+    act(() => son().onYukseklik?.(64));
+    act(() => void fireEvent.press(u.getByTestId("menu-daha-fazla")));
+    const stil = (e: { props: { style?: unknown } }) => StyleSheet.flatten(e.props.style as object) as Record<string, number>;
+    const kenar = stil(u.getByTestId("kabuk-kenar-cubugu"));
+    const liste = StyleSheet.flatten(u.getByTestId("kabuk-menu-listesi").props.contentContainerStyle) as Record<string, number>;
+    const satir = stil(u.getByTestId("menu-dashboard")).minHeight;
+    const rotalar = within(u.getByTestId("kabuk-menu-listesi")).getAllByRole("button").length;
+    expect(rotalar).toBe(10); // 6 + "Daha Fazla" + 3
+    const cubuk = Math.max(touch.min, rs(52)) + rf(15) * 1.4;
+    const marka = 64;
+    expect(marka + 2 * liste.paddingVertical + rotalar * satir + (rotalar - 1) * liste.gap + satir + kenar.paddingBottom + cubuk).toBeLessThanOrEqual(768);
   });
 });
 
