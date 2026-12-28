@@ -27,6 +27,7 @@ import { OgreticiProvider } from "@/tutorial/TutorialContext";
 import { TutorialLayer } from "@/tutorial/TutorialLayer";
 import { TourRecommend } from "@/tutorial/TourRecommend";
 import { bolumleriKaydet } from "@/tutorial/sections";
+import { LeaveGuard } from "@/hooks/useBackKey";
 import { useNoticeTap } from "@/hooks/useNoticeTap";
 import { forgetDeviceData, onDeviceDataForgotten } from "@/services/deviceData";
 import { clearReportCache } from "@/services/reportCache";
@@ -144,7 +145,7 @@ function MainRouter() {
   if (userMode && activeRoute === null && hasHeldForm(session?.email, userMode)) setActiveRoute("patients");
 
   if (!userMode) {
-    return <WelcomeScreen />;
+    return <><LeaveGuard /><WelcomeScreen /></>;
   }
 
   // Profil bu rotaya erişemiyorsa AÇILIŞ rotasına düş. TEK KAYNAK: config/access
@@ -205,12 +206,13 @@ export function AuthGate() {
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator size="large" color={colors.primary} />
         <GlobalEmergencyStop />
+        <LeaveGuard />
       </View>
     );
   }
   // Giriş yapılmadı → login/kayıt ekranı (backend, LiveDataProvider'ın discovery'siyle erişilebilir).
   if (!session) {
-    return <AuthScreen sessionEnded={sessionEnded} />;
+    return <><LeaveGuard /><AuthScreen sessionEnded={sessionEnded} /></>;
   }
   // Giriş yapıldı → profil seçimi + uygulama.
   // ⚠️ CH1 · Y151 (çoklu hesap): profil sağlayıcısı (`UserModeProvider`) hesap değişiminde SÖKÜLMEZ — profil seçimi hesaptan BAĞIMSIZ
@@ -220,7 +222,7 @@ export function AuthGate() {
   return (
     <UserModeProvider>
       {hesapEkleniyor ? (
-        <AuthScreen hesapEkleme onVazgec={hesapEklemeVazgec} />
+        <><LeaveGuard /><AuthScreen hesapEkleme onVazgec={hesapEklemeVazgec} /></>
       ) : (
         /* AKTİF OPERATÖR (2026-08-08): tek makineyi paylaşan veterinerler kendi kimlikleriyle
            çalışsın. `sessionActive` → seans sürerken hareketsizlik kilidi ERTELENİR (hasta
