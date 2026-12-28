@@ -240,7 +240,8 @@ describe("Sekme · çip", () => {
   it("KRİTİK: yazı çok büyütülünce tek uzun sözcük ekrandan taşmaz: sekme kabını aşmaz, değer (ör. e-posta) satırında daralır", () => {
     const u = render(<Tabs value="a" onChange={() => {}} items={[{ key: "a", label: "Benim Hastalarım (4)" }]} />);
     expect(flat(screen.getByRole("tab").props.style)).toMatchObject({ maxWidth: "100%" });
-    u.rerender(<ValueRow label="Hekim" value="hekim@example.invalid" />);
+    u.unmount();
+    render(<ValueRow label="Hekim" value="hekim@example.invalid" />);
     expect(flat(screen.getByText("hekim@example.invalid").props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 });
   });
   it("KRİTİK: kısa adlı sekmenin ('ay', 'yıl') dokunma alanı da iki yönde ≥ 44 px", () => {
