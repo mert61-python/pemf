@@ -1,7 +1,7 @@
 # Klasör Yapısı — depodaki düzen ve dosyanın nereye konacağı
 
-> **UYGULANDI (C planı, C0–C11, 2026-12-27).** Bu dosya 2026-09'da bir plandı; artık gerçekleşen düzeni anlatır (adı, ona bağlanan
-> belgeler kırılmasın diye aynı kaldı). İlk planın metni git geçmişindedir.
+> **UYGULANDI (C planı, C0–C12, 2026-12-28).** Bu dosya 2026-09'da bir plandı (`KLASOR-YAPISI-PLANI.md`); artık gerçekleşen düzeni
+> anlatır. İlk planın metni git geçmişindedir.
 >
 > **KALAN:** kullanılmayan `web_static/` + `templates/` ve DEMA simülatörünün paket içindeki Türkçe harfli klasör adı. İkisi de büyük
 > bağımlılık katmanındadır: tek bayt değişirse kliniklerde ~1,5 GB yeniden iner, bu yüzden o katmanın zaten değiştiği ilk yayını bekler.
@@ -44,7 +44,8 @@ guii/
 
 ## Yeni dosya nereye
 
-Dosya ve klasör adları İngilizcedir (C12); yeni dosya da İngilizce adla açılır. Kodun içindeki adlar, yorumlar ve ekran metinleri
+Dosya ve klasör adları İngilizcedir (C12); yeni dosya da İngilizce adla açılır, Türkçe adı
+[`english_names_gate.py`](../tools/ci/english_names_gate.py) durdurur. Kodun içindeki adlar, yorumlar ve ekran metinleri
 Türkçe kalır. Paketin içindeki ve kullanıcının diskindeki adlar çevrilmedi (aşağıdaki tablo).
 
 | Ne ekliyorsun | Nereye |
@@ -93,7 +94,8 @@ Eski dala, eski belgeye ya da `git log`'a bakarken:
 
 Eski bir dal birleştirilirken onun eklediği dosya eski yerinde kalabilir, git bunu çakışma saymaz. Yakalayan kapılar:
 [`test_C10_test_layout.py`](../tools/ci/tests/test_C10_test_layout.py) (testler) ·
-[`test_moved_dir_not_in_live_code.py`](../tools/ci/tests/test_moved_dir_not_in_live_code.py) (kodda eski ad).
+[`test_moved_dir_not_in_live_code.py`](../tools/ci/tests/test_moved_dir_not_in_live_code.py) (kodda eski ad) ·
+[`test_C12_english_names_gate.py`](../tools/ci/tests/test_C12_english_names_gate.py) (Türkçe ad).
 
 ---
 

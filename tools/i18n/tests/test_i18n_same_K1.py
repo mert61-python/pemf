@@ -48,6 +48,15 @@ def test_K1_kaynaklar_ts_her_ad_alanini_iki_dilde_iceri_alir(yuzey):
             )
 
 
+@pytest.mark.parametrize("yuzey", ["arayuz", "site"])
+def test_KRITIK_K1_ad_alani_yolu_VAR_OLAN_dosyayi_verir_C12(yuzey):
+    """`namespaces.json` iki yönde aynı: yazan araç (`catalog.py ekle`) `hasta` için ikinci bir `hasta.json` açmasın, `patient.json`a yazsın."""
+    for dil in ortak.DILLER:
+        dosyalar = ortak.katalog_dosyalari(yuzey, dil)
+        assert {ad: ortak.katalog_yolu(yuzey, dil, ad) for ad in dosyalar} == dosyalar
+        assert set(ortak.AD_ALANI_DOSYASI[yuzey]) <= set(dosyalar), "namespaces.json'da dosyası olmayan ad alanı"
+
+
 def test_K1_launcher_uretilmis_dosyalari_katalogla_ayni():
     assert launcher_make.main(["--denetle"]) == 0, (
         "launcher i18n_catalog.js / hooks.nsi LangString bloğu bayat → tools/i18n/launcher_make.py"

@@ -242,11 +242,14 @@ def test_KRITIK_urun_dosyasini_YURUTEN_kapi_sonraki_testlerin_OLCUMUNU_KORLETMEZ
 
     c8 = "tools/ci/tests/test_C8_backend_tree_one_spot.py::"
     sira = [
+        # C12: `tools/build/package_contract.py` içe aktarılırken `package_paths.py`yi yürütür
+        "tools/ci/tests/test_C9_ai_tree_one_spot.py::test_KRITIK_kapsam_kapisi_oneriyi_AI_tabanina_SAYMAZ",
         c8 + "test_KRITIK_depo_koku_isareti_HER_betikte_sunucu_paketini_arar_yoksa_REDDEDER",
         c8 + "test_KRITIK_ai_hub_agirligi_YOKSA_indirici_YENI_adiyla_cagrilir",
         "backend/server/tests/test_KP3_be_support_package_paths.py::test_depo_koku_donmus_ve_isaretsiz_ve_sys_path",
         "backend/ai/tests/test_KI_G5_beside_module_weight_integrity_src_run.py"
         "::test_KRITIK_modul_yaninda_agirlik_YOKSA_COZUCUDEN_gelen_yol_kullanilir_ASIL_dosya",
+        "backend/server/tests/test_C12_model_name_code_folder_both_ways.py",
     ]
     veri = tmp_path / "kapsam"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "COV_CORE_", "COVERAGE_"))}
@@ -255,9 +258,9 @@ def test_KRITIK_urun_dosyasini_YURUTEN_kapi_sonraki_testlerin_OLCUMUNU_KORLETMEZ
          "--cov-fail-under=0", *sira],
         cwd=KOK, env=env | {"COVERAGE_FILE": str(veri)}, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
     )  # fmt: skip
-    assert r.returncode == 0 and "4 passed" in r.stdout, (r.stdout + r.stderr)[-2500:]
+    assert r.returncode == 0 and "14 passed" in r.stdout, (r.stdout + r.stderr)[-2500:]
     d = coverage.CoverageData(str(veri))
     d.read()
     olculen = {f.replace("\\", "/").rsplit("/", 1)[1]: len(d.lines(f)) for f in d.measured_files()}
-    kor = [y for y in ("support_cli.py", "inference_cat_disease.py") if not olculen.get(y)]
+    kor = [y for y in ("support_cli.py", "inference_cat_disease.py", "package_paths.py") if not olculen.get(y)]
     assert not kor, f"koştuğu hâlde ölçülmeyen ürün dosyası: {kor} (yürüten kapı dosyanın gerçek modül adını vermeli)"

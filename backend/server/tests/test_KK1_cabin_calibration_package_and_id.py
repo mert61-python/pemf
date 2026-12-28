@@ -433,7 +433,9 @@ def _yayin_modulu(eski_yol: str, yol: str, ad: str, paket: str):
     m.__file__ = str(KOK / yol)
     sys.modules[ad] = m
     try:
-        exec(compile(kaynak, f"{YAYIN_1953}:{eski_yol}", "exec"), m.__dict__)
+        # `<…>`: kapsam ölçümü 1.9.53'ün kodunu saymaz. Yol biçimli adla coverage onu ya bugünkü dosyanın satırları sanıyor ya da olmayan bir dosya
+        # olarak kaydedip kapsam kapısını düşürüyordu (C12: iki ad artık farklı).
+        exec(compile(kaynak, f"<{YAYIN_1953}:{eski_yol}>", "exec"), m.__dict__)
     finally:
         sys.modules.pop(ad, None)
     return m

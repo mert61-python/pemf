@@ -6,7 +6,9 @@
 2. **Test, ölçtüğü kodun yanındaki `tests/` klasörüne** (`tools/testkit/README.md` «Yeni test nereye»). Kök dışındaki testi pytest
    TOPLAMAZ; eski bir daldan gelen test de taşınır (kapı `tools/ci/tests/test_C10_test_layout.py`).
 3. **Depo kökü dosya derinliğinden hesaplanmaz:** testte `pemf_testkit.kok()`, üründe `kaynak_kokunu_bul()`.
-4. **Paket içi yol kaynak yolundan bağımsızdır:** tek tablo `backend/server/src/pemf_backend/common/package_paths.py`. Klasör taşımak onu
+4. **Dosya ve klasör adı İngilizce** (Y773; kapı `tools/ci/english_names_gate.py`). Bulgu kimliği (Y128, D224 …) adda kalır; kodun içindeki
+   adlar, yorumlar ve ekran metinleri Türkçe kalır.
+5. **Paket içi yol kaynak yolundan bağımsızdır:** tek tablo `backend/server/src/pemf_backend/common/package_paths.py`. Klasör taşımak onu
    değiştirmez; değiştirmek sahadaki güncellemeyi etkileyen bilinçli bir karardır.
 
 ## Çok dillilik (TR + EN) — kalıcı kural (sahip / hoca: "bir şey eklerken hep oraya iki dilde ekler")

@@ -1981,6 +1981,47 @@ mod tests {
         );
     }
 
+    /// Oturum devri başarısızsa kullanıcı nedenini okur ve jeton iletiye SIZMAZ: sunucu reddederse (500) durum kodu yazılır, sunucu yoksa
+    /// (kapalı port) "devredilemedi" denir. KARŞIT: 404 "eski sunucu" demektir ve hata SAYILMAZ (aynı sahte sunucuyla).
+    #[test]
+    fn failed_session_handover_says_why_and_never_leaks_the_token() {
+        use std::io::Read;
+        fn yanitla(durum: &'static str) -> u16 {
+            let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+            let port = l.local_addr().unwrap().port();
+            std::thread::spawn(move || {
+                let (mut s, _) = l.accept().unwrap();
+                // Gövde ayrı paketle gelebilir: JSON'un kapanışı okunmadan kapatılan soket istemcide "bağlantı koptu" olurdu.
+                let (mut istek, mut parca) = (Vec::new(), [0u8; 1024]);
+                while !istek.ends_with(b"}") {
+                    let n = s.read(&mut parca).unwrap();
+                    assert!(n > 0, "istek gövdesiz kapandı");
+                    istek.extend_from_slice(&parca[..n]);
+                }
+                write!(s, "HTTP/1.1 {durum}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+            });
+            port
+        }
+        let kapali = {
+            let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+            l.local_addr().unwrap().port()
+        };
+        let s = crate::auth::Session {
+            access_token: "GIZLI".into(),
+            refresh_token: "GIZLI2".into(),
+            email: "vet@klinik.com".into(),
+            expires_at: 0,
+        };
+        let devret = |port: u16| push_desktop_session_to(&desktop_session_url(port), &s);
+
+        let red = devret(yanitla("500 Internal Server Error")).unwrap_err();
+        assert_eq!(red, crate::lang::t_ile("rust.backend.oturumKabulEdilmedi", &[("s", "500")]));
+        let yok = devret(kapali).unwrap_err();
+        assert_eq!(yok, crate::lang::t("rust.backend.oturumDevredilemedi"));
+        assert!(!red.contains("GIZLI") && !yok.contains("GIZLI"), "jeton hata iletisinde: {red} | {yok}");
+        assert_eq!(devret(yanitla("404 Not Found")), Ok(()));
+    }
+
     /// ⚠️ JETON SIZINTISI (denetim 2026-08-06): BAYAT `backend.port`, kimliği doğrulanmamış bir
     /// yerel dinleyiciyi oturum hedefi YAPAMAZ. Dosya "kesin ölü" teyidi olmadan silinmediği için
     /// backend çöktükten sonra diskte kalır; o portu kapan başka bir süreç Supabase jetonlarını
