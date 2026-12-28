@@ -188,7 +188,9 @@
     "paylas": "Paylaş",
     "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar ▾» menüsündeki «📂 Klasörü aç» ile açın.",
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
-    "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi."
+    "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi.",
+    "sureDoldu": "{{dakika}} dakikadır yanıt gelmedi, beklemek bırakıldı. Bağlantıyı denetleyip yeniden deneyin.",
+    "suruyor": "Bu dosya hâlâ iniyor. Bitince ya da olmazsa burada yazacak."
   },
   "kapanisNedeni": {
     "operator": "operatör durdurdu"

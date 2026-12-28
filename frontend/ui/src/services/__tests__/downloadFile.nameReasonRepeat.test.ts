@@ -150,13 +150,15 @@ describe("BG92 — çift basış tek dosya", () => {
   const url = `${API}/history/export_pdf`;
   beforeEach(() => { mockOS = "web"; });
 
-  it("dosya inerken gelen ikinci basış yok sayılır; başka dosya beklemez", async () => {
+  it("KRİTİK (H4-B.3): dosya inerken gelen ikinci basış ikinci dosya istemez, indirmenin sürdüğünü söyler; başka dosya beklemez", async () => {
     let finish: (v: unknown) => void = () => undefined;
     mockFetch.mockReturnValueOnce(new Promise((r) => { finish = r; })).mockResolvedValue(reply({}));
     const first = downloadFileWithAuth(url, "r.pdf", toast);
     clock += 30_000;
     await downloadFileWithAuth(url, "r.pdf", toast);
     expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(toasts).toEqual([[T("seans.indir.suruyor"), "info"]]);
+    await downloadFileWithAuth(url, "r.pdf"); // iletisiz çağıran da düşmez
     await downloadFileWithAuth(`${API}/history/export_csv`, "r.csv", toast);
     expect(mockFetch).toHaveBeenCalledTimes(2);
     finish(reply({}));
@@ -169,6 +171,7 @@ describe("BG92 — çift basış tek dosya", () => {
     clock += 120;
     await downloadFileWithAuth(url, "r.pdf", toast);
     expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(toasts).toHaveLength(1); // "başlatıldı" iletisi ekranda, ikincisi yazılmaz
     clock += 880;
     await downloadFileWithAuth(url, "r.pdf", toast);
     expect(mockFetch).toHaveBeenCalledTimes(2);
@@ -179,6 +182,50 @@ describe("BG92 — çift basış tek dosya", () => {
     await downloadFileWithAuth(url, "r.pdf", toast);
     await downloadFileWithAuth(url, "r.pdf", toast);
     expect(toasts.map(([, t]) => t)).toEqual(["error", "success"]);
+  });
+});
+
+describe("H4-B.3 — yanıt vermeyen sunucu", () => {
+  const MINUTE = 60_000;
+  /** Sinyal kesilene dek bitmeyen iş (gerçek `fetch` / gövde okuma böyle davranır). */
+  const stuck = (signal: AbortSignal) => new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
+  const timedOut = () => [T("seans.indir.sureDoldu", { dakika: 2 }), "error"];
+  beforeEach(() => { jest.useFakeTimers({ doNotFake: ["Date"] }); mockOS = "web"; });
+  afterEach(() => jest.useRealTimers());
+
+  it.each([["tarayıcı", API], ["bilgisayar", YEREL]])("KRİTİK (%s): 2 dakika yanıt gelmezse beklemek bırakılır, neden yazılır, hemen yeniden denenebilir", async (_ad, base) => {
+    mockConfig.apiBaseUrl = base;
+    const url = `${base}/history/export_pdf`;
+    mockFetch.mockImplementationOnce((_u: string, o: { signal: AbortSignal }) => stuck(o.signal));
+    const first = downloadFileWithAuth(url, "r.pdf", toast);
+    await jest.advanceTimersByTimeAsync(2 * MINUTE - 1);
+    expect(toasts).toEqual([]);
+    await jest.advanceTimersByTimeAsync(1);
+    await first;
+    expect(toasts).toEqual([timedOut()]);
+    mockFetch.mockResolvedValue(reply({ json: { status: "success", yol: "C:/r.pdf", ad: "r.pdf" } }));
+    await downloadFileWithAuth(url, "r.pdf", toast);
+    expect(toasts[1][1]).toBe("success");
+  });
+
+  it.each([["tarayıcı", API], ["bilgisayar", YEREL]])("KRİTİK (%s): yanıt başlayıp dosya gelmezse de bırakılır; süre yanıtla yeniden başlar", async (_ad, base) => {
+    mockConfig.apiBaseUrl = base;
+    mockFetch.mockImplementationOnce(async (_u: string, o: { signal: AbortSignal }) => {
+      await new Promise((r) => { setTimeout(r, 1.5 * MINUTE); });
+      return { ...reply({}), blob: () => stuck(o.signal), json: () => stuck(o.signal) };
+    });
+    const first = downloadFileWithAuth(`${base}/history/export_pdf`, "r.pdf", toast);
+    await jest.advanceTimersByTimeAsync(3 * MINUTE);
+    expect(toasts).toEqual([]);
+    await jest.advanceTimersByTimeAsync(0.5 * MINUTE);
+    await first;
+    expect(toasts).toEqual([timedOut()]);
+  });
+
+  it("biten indirmenin süresi arkada kalmaz", async () => {
+    mockFetch.mockResolvedValue(reply({ status: 502 }));
+    await downloadFileWithAuth(`${API}/history/export_pdf`, "r.pdf", toast);
+    expect(jest.getTimerCount()).toBe(0);
   });
 });
 

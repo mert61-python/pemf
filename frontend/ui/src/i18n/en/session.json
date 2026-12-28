@@ -188,7 +188,9 @@
     "paylas": "Share",
     "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Open folder” in the “Export ▾” menu under History › Sessions.",
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
-    "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
+    "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response.",
+    "sureDoldu": "No response for {{dakika}} minutes, so the app stopped waiting. Check the connection and try again.",
+    "suruyor": "This file is still downloading. A message will appear here when it finishes or fails."
   },
   "kapanisNedeni": {
     "operator": "stopped by the operator"

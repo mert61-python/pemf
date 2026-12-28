@@ -52,8 +52,13 @@ async function failureReason(body: () => Promise<unknown>, otherwise: string): P
   return otherwise;
 }
 
-/** BG92: aynı dosya inerken ya da ineli bir saniye olmamışken gelen ikinci basış yok sayılır (çift dokunuş iki PDF bırakıyordu). */
+/** BG92: aynı dosya inerken ya da ineli bir saniye olmamışken gelen ikinci basış ikinci dosyayı istemez (çift dokunuş iki PDF bırakıyordu). */
 const REPEAT_PRESS_MS = 1000;
+/**
+ * H4-B.3: takılan indirme o dosyanın düğmesini sayfa yenilenene dek kilitliyordu. Sunucunun yanıtı için, sonra dosyanın gelmesi için ayrı ayrı bu
+ * kadar beklenir. Yalnız tarayıcı `fetch`i: telefonda indirme kütüphanesinin kendi süre sınırı vardır.
+ */
+const WAIT_LIMIT_MS = 120_000;
 const downloads = new Map<string, number>();
 
 export async function downloadFileWithAuth(
@@ -79,14 +84,32 @@ export async function downloadFileWithAuth(
   // yalnız X-API-Key gidiyordu; S-D.1 (O-A3.7) sonrası kayıtlı operatörlü klinikte PIN'le seçilmiş hekimin "Tümünü Excel/CSV İndir"i
   // jetonsuz sayılıp 428 alıyordu ("İndirilemedi (428)."). Kapı: screens/__tests__/AllCsvOperatorToken.D2_3_2.web.test.tsx
   const headers: Record<string, string> = authHeaders();
-  if (Date.now() < (downloads.get(url) ?? 0)) return;
+  const blockedUntil = downloads.get(url) ?? 0;
+  if (Date.now() < blockedUntil) {
+    // Dosya yeni indiyse "başlatıldı" iletisi zaten ekrandadır; iniyorsa basışın neden bir şey yapmadığı söylenir.
+    if (blockedUntil === Infinity) toast?.(i18n.t("seans.indir.suruyor"), "info");
+    return;
+  }
   downloads.set(url, Infinity);
   let done = false;
+  const wait = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const restartWait = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => wait.abort(), WAIT_LIMIT_MS);
+  };
+  const request = async (address: string): Promise<Response> => {
+    restartWait();
+    const res = await fetch(address, { headers, signal: wait.signal });
+    restartWait();
+    return res;
+  };
   try {
-    done = await (Platform.OS === "web" ? downloadOnWeb(url, filename, headers, toast, secenek?.kaydedildi) : downloadOnPhone(url, filename, headers, toast));
+    done = await (Platform.OS === "web" ? downloadOnWeb(url, filename, request, toast, secenek?.kaydedildi) : downloadOnPhone(url, filename, headers, toast));
   } catch {
-    toast?.(i18n.t("seans.indir.hata"), "error");
+    toast?.(wait.signal.aborted ? i18n.t("seans.indir.sureDoldu", { dakika: WAIT_LIMIT_MS / 60_000 }) : i18n.t("seans.indir.hata"), "error");
   } finally {
+    clearTimeout(timer);
     // Başarısız indirme hemen yeniden denenebilir.
     if (done) downloads.set(url, Date.now() + REPEAT_PRESS_MS);
     else downloads.delete(url);
@@ -97,19 +120,22 @@ export async function downloadFileWithAuth(
 async function downloadOnWeb(
   url: string,
   filename: string,
-  headers: Record<string, string>,
+  request: (address: string) => Promise<Response>,
   toast: Toast | undefined,
   saved: ((ad: string) => void) | undefined,
 ): Promise<boolean> {
   // ── MASAÜSTÜ YOLU: dosyayı backend diske yazsın, biz yolunu söyleyelim ──────────
   if (backendBuMakinede()) {
     const ayirac = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${ayirac}kaydet=1`, { headers });
+    const res = await request(`${url}${ayirac}kaydet=1`);
     if (!res.ok) {
       toast?.(await failureReason(() => res.json(), i18n.t("seans.indir.kaydedilemediDurum", { status: res.status })), "error");
       return false;
     }
-    const g = await res.json().catch(() => null);
+    const g = await res.json().catch((e: unknown) => {
+      if ((e as Error).name === "AbortError") throw e; // süre doldu, sunucu "beklenmeyen yanıt" vermiş sayılmaz
+      return null;
+    });
     if (g?.status === "success" && g?.yol) {
       // Y342: backend artık masaüstüne DEĞİL `~/PEMF Vet/Raporlar`a yazar (OneDrive dışı) — bildirim klasörü ve açma yolunu söyler.
       if (saved) saved(String(g.ad ?? safeFileName(filename)));
@@ -121,7 +147,7 @@ async function downloadOnWeb(
     toast?.(i18n.t("seans.indir.sunucuBeklenmeyen"), "error");
     return false;
   }
-  const res = await fetch(url, { headers });
+  const res = await request(url);
   if (!res.ok) {
     toast?.(await failureReason(() => res.json(), i18n.t("seans.indir.indirilemediDurum", { status: res.status })), "error");
     return false;
