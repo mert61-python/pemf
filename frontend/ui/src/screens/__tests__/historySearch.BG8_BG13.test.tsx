@@ -8,7 +8,8 @@ jest.mock("@/services/apiClient", () => ({
   platformConfirm: jest.fn(async () => true), platformAlert: jest.fn(), authHeaders: () => ({}),
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192.168.1.5:8000/api" } }));
-jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+const mockToast = jest.fn();
+jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: (...a: unknown[]) => mockToast(...a) }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ operatorEmail: "a@x.com", operators: [] }) }));
@@ -169,6 +170,31 @@ it("'Daha fazla' her basışta sıradaki sayfayı getirir", async () => {
   expect(ids(u)).toHaveLength(120);
 });
 
+it("KRİTİK: sıradaki sayfa okunamazsa 'Daha fazla' DURUR (liste tamamlanmış gibi görünmez); yeniden basınca kaldığı yerden gelir", async () => {
+  const u = await open();
+  const more = () => u.queryByLabelText(T("seans.gecmis.dahaFazlaEtiket"));
+  const press = async () => { await act(async () => { fireEvent.press(more()!); }); await settle(); };
+  mockApiGet.mockResolvedValueOnce(null);
+  mockToast.mockClear();
+  await press();
+  expect([ids(u).length, more() !== null]).toEqual([50, true]);
+  expect(mockToast.mock.calls).toEqual([[T("seans.gecmis.yuklenemedi"), "error"]]);
+  await press();
+  expect(ids(u)).toHaveLength(100);
+});
+
+it("arama uçarken 'Daha fazla'ya basılırsa yeni sayfa istenmez", async () => {
+  const u = await open();
+  let answer: (v: unknown) => void = () => undefined;
+  mockApiGet.mockImplementation((url: string) => (url.includes("q=") ? new Promise((r) => { answer = r; }) : Promise.resolve(server(url))));
+  await search(u, "Hasta");
+  mockApiGet.mockClear();
+  await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); });
+  expect(urls()).toEqual([]);
+  await act(async () => answer(server(`/history/?limit=${PAGE}&q=Hasta`)));
+  expect(ids(u)).toHaveLength(50);
+});
+
 it("'Daha fazla' uçarken arama yapılırsa geç gelen sayfa aramanın durumunu bozmaz", async () => {
   let answer: (v: unknown) => void = () => undefined;
   const u = await open();
@@ -200,6 +226,19 @@ it("arama okunamazsa söylenir; 'Tekrar dene' listeyi ve aramayı yeniden okur",
   await act(async () => { fireEvent.press(u.getByText(T("ortak.tekrarDene"))); });
   await settle();
   expect(ids(u)).toEqual([2]);
+});
+
+it("KRİTİK SIRA: arama açıkken 'Tekrar dene'den sonra 'Daha fazla' ARAMANIN kaldığı yerden sürer (bütün listeninkinden değil)", async () => {
+  const u = await open();
+  mockApiGet.mockResolvedValueOnce(null);
+  await search(u, "Hasta");
+  await act(async () => { fireEvent.press(u.getByText(T("ortak.tekrarDene"))); });
+  await settle();
+  const lastFound = (server(`/history/?limit=${PAGE}&q=Hasta`) as Row[]).at(-1)!.id;
+  expect(lastFound).not.toBe(ALL[PAGE - 1].id);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); });
+  await settle();
+  expect(urls().at(-1)).toBe(`/history/?limit=${PAGE}&q=Hasta&cursor=${lastFound}`);
 });
 
 it("hasta süzgeci bütün geçmişte: en eski seans da gelir, adı sonradan değişen hastanınki kimlikle kalır", async () => {

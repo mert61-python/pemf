@@ -120,6 +120,7 @@ export function TreatmentHistoryScreen() {
   };
   const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   const silmeEngeli = (kayit: { operator_email?: string | null }): string | null =>
+    /* istanbul ignore next -- ULASILAMAZ: kimliksizken satır çizilmez (D2.70 · Y103); kapı bilerek duruyor */
     !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni(!isResearcher);
   const { showToast } = useToast();
   const [sessions, setSessions] = useState<any[]>([]);
@@ -212,7 +213,7 @@ export function TreatmentHistoryScreen() {
       setAllLoaded(false);
     } else {
       setSessions((once) => mergeSessions(first ?? once, found));
-      const paged = searchPage && !complete ? found : first ?? [];
+      const paged = first && !(searchPage && !complete) ? first : found;
       cursor.current = paged[paged.length - 1]?.id;
       setHasMore(paged.length === PAGE_SIZE); // tam sayfa → daha fazlası olabilir
       if (first) {
@@ -248,13 +249,13 @@ export function TreatmentHistoryScreen() {
     const data = await page(PAGE_SIZE, searchPage ? typed : "", cursor.current);
     setLoadingMore(false);
     if (seq !== loadSeq.current) return; // bu arada başka şey arandı / liste yenilendi
-    const next = Array.isArray(data) ? data : [];
-    if (next.length > 0) {
-      setSessions((prev) => mergeSessions(prev, next));
-      cursor.current = next[next.length - 1].id;
+    if (!Array.isArray(data)) { showToast(t("seans.gecmis.yuklenemedi"), "error"); return; } // düğme durur: liste tamamlanmış gibi görünmez
+    if (data.length > 0) {
+      setSessions((prev) => mergeSessions(prev, data));
+      cursor.current = data[data.length - 1].id;
     }
-    setHasMore(next.length === PAGE_SIZE);
-    if (!searchPage && Array.isArray(data) && next.length < PAGE_SIZE) setAllLoaded(true);
+    setHasMore(data.length === PAGE_SIZE);
+    if (!searchPage && data.length < PAGE_SIZE) setAllLoaded(true);
   };
 
   // İstem 110 R1 (tezgâh 09-12 A1): geçmiş AÇIKKEN biten seans "Aktif · 0 dk" kalıyordu — liste yalnız açılışta yükleniyordu (kayıt doğru,
