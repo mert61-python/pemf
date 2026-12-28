@@ -89,6 +89,8 @@ it("ölçülemeyen kutuda (0 px) sezgi kalır: kırpılmış olabilecek metinde 
   await ciz(UZUN);
   expect(ipucu()).toBe(true);
   expect([kirpildiMi(null), kirpildiMi({}), kirpildiMi({ clientHeight: 10 }), kirpildiMi({ clientHeight: 10, clientWidth: 10 }),
-    kirpildiMi({ clientHeight: 10, clientWidth: 10, scrollHeight: 10 })]).toEqual([null, null, null, null, null]);
+    kirpildiMi({ clientHeight: 10, clientWidth: 10, scrollHeight: 10 }),
+    // çizilmemiş kutu: tek boyutu 0 olsa da ölçü sayılmaz (taşma değerleri dolu görünse bile)
+    kirpildiMi({ clientHeight: 10, clientWidth: 0, scrollHeight: 30, scrollWidth: 30 })]).toEqual([null, null, null, null, null, null]);
   expect([kirpildiMi({ clientHeight: 54, clientWidth: 600, scrollHeight: 55, scrollWidth: 601 }), kirpildiMi({ clientHeight: 54, clientWidth: 600, scrollHeight: 56, scrollWidth: 600 })]).toEqual([false, true]);
 });

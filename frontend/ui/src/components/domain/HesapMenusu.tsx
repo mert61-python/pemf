@@ -138,8 +138,7 @@ export function HesapMenusu({
                         disabled={gecPasif}
                         accessibilityRole="button"
                         accessibilityState={{ disabled: gecPasif, selected: etkin }}
-                        aria-disabled={gecPasif}
-                        aria-selected={etkin}
+                        aria-current={etkin ? "true" : undefined}
                         accessibilityLabel={etkin ? t("hesap.menu.etkinHesapEtiketi", { e }) : t("hesap.menu.hesabaGecEtiketi", { e })}
                       >
                         {etkin ? <Check size={rs(15)} color={colors.primary} /> : <View style={{ width: rs(15) }} />}
@@ -152,7 +151,6 @@ export function HesapMenusu({
                         disabled={cikPasif}
                         accessibilityRole="button"
                         accessibilityState={{ disabled: cikPasif }}
-                        aria-disabled={cikPasif}
                         accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
                       >
                         <LogOut size={rs(14)} color={colors.danger} />
@@ -169,7 +167,6 @@ export function HesapMenusu({
                 disabled={!!engel || mesgul}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !!engel || mesgul }}
-                aria-disabled={!!engel || mesgul}
                 accessibilityLabel={t("hesap.menu.hesapEkle")}
               >
                 <UserPlus size={rs(15)} color="#04121F" />

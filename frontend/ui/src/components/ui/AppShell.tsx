@@ -604,6 +604,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                     onPress={() => void profilSec(p.mode)}
                     style={[styles.profileMenuRow, active && styles.profileMenuRowActive]}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                   >
                     <Icon size={18} color={active ? colors.primary : colors.textMuted} />
                     <Text style={[styles.profileMenuLabel, active && styles.profileMenuLabelActive]}>{p.label}</Text>
@@ -873,6 +874,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                     key={item.key}
                     onPress={() => { onRouteChange(item.key); setShowMore(false); }}
                     style={[styles.moreRow, active && styles.navItemActive]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    aria-current={active ? "page" : undefined}
                     testID={`menu-${item.key}`}
                   >
                     <Icon size={20} color={active ? colors.primary : colors.textMuted} />
@@ -922,6 +926,7 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={acik === undefined ? { selected: active } : { selected: active, expanded: acik }}
+      aria-current={active ? "page" : undefined}
       onPress={onPress}
       testID={testID}
       style={[

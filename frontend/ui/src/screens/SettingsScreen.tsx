@@ -911,7 +911,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   {/* UX-030: cihaz kimliği ("1e3473d5…") günlük ekranda değil — "Ayrıntı" altında (kopyalama aynen). */}
                   {deviceId && !evSahibi ? (
                     <TouchableOpacity style={styles.gelismisBtn} onPress={() => setAyrintiAcik((a) => !a)} testID="eslestirme-ayrinti"
-                      accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }} aria-expanded={ayrintiAcik}
+                      accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }}
                       accessibilityLabel={t("ayarlar.eslestirme.ayrinti")}>
                       <Text style={styles.gelismisMetin}>{ayrintiAcik ? "▾ " : "▸ "}{t("ayarlar.eslestirme.ayrinti")}</Text>
                     </TouchableOpacity>
@@ -1007,7 +1007,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 kullanmıyordu: taban kendi kökenidir). */}
             {telefon && isExpert ? (
               <TouchableOpacity style={styles.gelismisBtn} onPress={() => setGelismisAcik((a) => !a)} testID="baglanti-gelismis"
-                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }} aria-expanded={gelismisAcik}
+                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}
                 accessibilityLabel={t("ayarlar.baglanti.gelismis")}>
                 <Text style={styles.gelismisMetin}>{gelismisAcik ? "▾ " : "▸ "}{t("ayarlar.baglanti.gelismis")}</Text>
               </TouchableOpacity>
@@ -1239,9 +1239,6 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   disabled={retMesgul} onPress={() => retentionKaydet({ days: g })}
                   accessibilityRole="button"
                   accessibilityState={{ selected: secili, disabled: retMesgul }}
-                  // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-37 (5): `button` rolünde aria-selected GEÇERSİZ
-                  // (ARIA 1.2; WebView2 + NVDA / Narrator duyurmaz) → web'de geçiş düğmesi `aria-pressed`; yerelde accessibilityState.selected.
-                  aria-pressed={secili}
                   accessibilityLabel={g === 0 ? t("ayarlar.saklama.maskeKapatEtiketi") : t("ayarlar.saklama.sureEtiketi", { gun: g })}>
                   <Text style={[styles.btnOutlineText, secili && styles.saklamaSecenekSeciliMetin]} numberOfLines={1}>
                     {g === 0 ? t("ayarlar.saklama.secenekKapali") : g === 365 ? t("ayarlar.saklama.secenek1Yil") : g === 730 ? t("ayarlar.saklama.secenek2Yil") : t("ayarlar.saklama.secenek5Yil")}
