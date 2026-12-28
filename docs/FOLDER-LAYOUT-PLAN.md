@@ -2,6 +2,8 @@
 
 > **UYGULANDI (C planı, C0–C12, 2026-12-28).** Bu dosya 2026-09'da bir plandı (`KLASOR-YAPISI-PLANI.md`); artık gerçekleşen düzeni
 > anlatır. İlk planın metni git geçmişindedir.
+>
+> **KALAN:** yok. Son iki madde (kullanılmayan `web_static/` + `templates/`, simülatörün Türkçe harfli paket adı) 2.4.4'te kapandı.
 
 Dört ürün (sunucu, arayüz, site, başlatıcı) ve kart yazılımı **tek depodadır**: CI yalnız kök `.github/`'dan koşar, sürümler tek
 `versions.json`'dan dağılır. Depo ürünlere bölünmez; ürünler depo içinde klasörle ayrılır.
