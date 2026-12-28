@@ -35,6 +35,7 @@ import React from "react";
 import i18n from "i18next";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { profilSozlugu } from "@/utils/profilSozlugu";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 type Row = Record<string, string>;
@@ -66,6 +67,22 @@ beforeEach(() => {
   mockSelect.mockClear();
 });
 afterEach(async () => { await s.sok(); });
+
+it("KRİTİK: sekmedeki sayı yalnız liste okunduysa yazar: okunamayan listede '(0)' denmez, boş listede denir", async () => {
+  const scopes = () => Array.from(document.querySelectorAll('[role="tab"]')).map((e) => e.textContent);
+  const terms = profilSozlugu({});
+  const names = [terms.benimListe, terms.tumKapsam];
+  await open();
+  expect(scopes()).toEqual(names.map((x) => `${x} (2)`));
+  mockApiGet.mockImplementation(async (path: string) => (path === "/patients" ? { status: "error", data: [] } : null));
+  await s.ciz(<></>);
+  await open();
+  expect(scopes()).toEqual(names);
+  mockApiGet.mockImplementation(async (path: string) => (path === "/patients" ? { status: "success", data: [] } : null));
+  await s.ciz(<></>);
+  await open();
+  expect(scopes()).toEqual(names.map((x) => `${x} (0)`));
+});
 
 it("KRİTİK: başta sağ sütun boş, hiçbir hasta kendiliğinden seçilmez; satıra basınca sayfası SAĞDA açılır, liste yerinde kalır", async () => {
   await open();
@@ -176,9 +193,9 @@ it("KRİTİK (telefon genişliği): sütunlar yok; aynı adlı iki hastanın sah
 
 it("KRİTİK (yan çevrik telefon, s. 162): liste iki sütun, sıra önce solda sonra sağda; dik telefonda ve benzer kayıtlar ayrı yazılınca tek sütun", async () => {
   const COLUMNS = () => Array.from(byId("hasta-iki-sutun")?.children ?? []).map((c) => Array.from(c.querySelectorAll('[data-testid^="hasta-kart-"]')).map((e) => e.getAttribute("data-testid")));
-  rows = [ROW("h1", "Mia"), ROW("h2", "Pamuk"), ROW("h3", "Zeytin")];
+  rows = [ROW("h1", "Mia"), ROW("h2", "Pamuk"), ROW("h3", "Zeytin"), ROW("h4", "Ada"), ROW("h5", "Boncuk")];
   await open(VET, 780, 360);
-  expect(COLUMNS()).toEqual([["hasta-kart-h1", "hasta-kart-h2"], ["hasta-kart-h3"]]);
+  expect(COLUMNS()).toEqual([["hasta-kart-h1", "hasta-kart-h2", "hasta-kart-h3"], ["hasta-kart-h4", "hasta-kart-h5"]]);
   expect([byId("hasta-bilgi-h1"), text("hasta-kart-h3")]).toEqual([null, "ZeytinKedi · Tekir"]); // yarım sütuna sahip / kilo sütunları sığmaz
   await s.testIdTikla("hasta-kart-h3");
   expect(byId("hasta-sayfasi")).not.toBeNull();

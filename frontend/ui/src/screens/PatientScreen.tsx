@@ -623,6 +623,8 @@ export function PatientScreen() {
   // UX-079: boş listede (yüklendi, hata yok, HİÇ kayıt yok) "Seç" / "Tümünü Sil" ölü düğmedir → gizli; ileti + tek düğme ("Yeni … Kayıt").
   // ⚠️ Süzülmemiş toplam (`visibleTotal`) — kimliksizken / aramada liste boş GÖRÜNÜR ama kayıt vardır (Y106 akışı sürer).
   const listeDolu = !loading && !loadError && visibleTotal > 0;
+  /** Sekmedeki sayı: liste henüz okunmadıysa ya da okunamadıysa "(0)" yazılmaz, sayı bilinmiyor. */
+  const count = (n: number) => (loadError || (loading && patients.length === 0) ? "" : ` (${n})`);
   // INC-E-25 (1) (E-G5H-1 / PUI-2): liste BOŞALINCA (tümü silindi) Seç kipi kapanır — yoksa ilk yeni kayıtta ekran kendiliğinden seçim
   // kipinde, başlıkta "Tümünü Sil" ile açılıyordu (SHP-12 d: yıkıcı düğme yalnız bilerek açılan kipte). (`loadPatients` yeniden yüklemede
   // listeyi boşaltmaz, hatada eskisini tutar → boş liste = gerçekten kayıt yok.)
@@ -830,12 +832,12 @@ export function PatientScreen() {
                   items={[
                     {
                       key: "mine",
-                      label: `${SK.benimListe}${mineCount ? ` (${mineCount})` : ""}`,
+                      label: `${SK.benimListe}${count(mineCount)}`,
                       accessibilityLabel: SK.benimListe.toLocaleLowerCase("tr-TR").replace(/^benim /, "Benim "),
                     },
                     {
                       key: "all",
-                      label: `${SK.tumKapsam} (${patients.length})`,
+                      label: `${SK.tumKapsam}${count(patients.length)}`,
                       accessibilityLabel: t("hasta.liste.tumKapsamEtiketi", { tumKapsamKucuk: SK.tumKapsamKucuk, kayitlarAd: SK.kayitlarAd }),
                     },
                   ]}

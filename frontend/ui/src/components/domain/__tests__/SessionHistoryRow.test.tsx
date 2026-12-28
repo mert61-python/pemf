@@ -37,6 +37,7 @@ it("KRİTİK (bilgisayar): saat, ad, sahip, ayar, süre, rozet ve PDF tek satır
   expect(screen.getByTestId("gecmis-tur-7").props.children).toBe(T("seans.gecmis.rozetToplu"));
   expect(screen.getByTestId("gecmis-ozet-7").props.children).toContain("50 Hz");
   expect(screen.getByTestId("gecmis-not-isareti-7")).toBeTruthy();
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel).toContain(T("seans.gecmis.notVar"));
   fireEvent.press(screen.getByLabelText(T("seans.gecmis.pdfEtiketi")));
   expect(on.onPdf).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByTestId("gecmis-diger-7"));
