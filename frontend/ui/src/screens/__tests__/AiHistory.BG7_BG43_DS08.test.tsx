@@ -138,7 +138,12 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     await bas(u, "ai-secim-kipi");
     await bas(u, "ai-secim-cubugu-tumunu");
     await bas(u, "ai-secim-cubugu-sil");
-    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.silinemez"), T("hasta.kimlik.yalnizKendiSilmeDiger")]);
+    await bas(u, "ai-secim-kipi");
+    await ac(u, String(kayit(2).module_label));
+    await bas(u, "ai-diger-2");
+    await act(async () => { fireEvent.press(u.getByText(T("ai.gecmis.kaydiSil"))); });
+    const uyari = [T("ai.gecmis.silinemez"), T("hasta.kimlik.yalnizKendiSilmeDiger")];
+    expect(mockOnay.mock.calls).toEqual([uyari, uyari]); // toplu ve tekil silme
     expect(mockApiPost).not.toHaveBeenCalled();
   });
 

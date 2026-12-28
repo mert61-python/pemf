@@ -125,7 +125,6 @@ export function PatientScreen() {
   const arastirmaProfili = !!isResearcher || userMode === "researcher";
   // UX-058: ev sahibinde ekran dili "Hayvanlarım" — profil sözlüğünün sahip dalı klinik EKRAN metinlerini paylaşıyordu ("Yeni Hasta Kayıt",
   // "Henüz hasta kaydı yok", "Hasta veya sahip ara"); bu ekranın metinleri burada ezilir (sözlük dosyası tablo dışı — K-e24).
-  const clinic = !evSahibi && !arastirmaProfili;
   const SK0 = profilSozlugu({ petOwner: evSahibi, researcher: arastirmaProfili });
   const SK = evSahibi
     ? { ...SK0, yeniKayit: t("hasta.sozluk.sahip.ekle"), bosListe: t("hasta.sozluk.sahip.bos"), araEtiketi: t("hasta.sozluk.sahip.araEtiketi"), araYer: t("hasta.sozluk.sahip.araYer") }
@@ -433,7 +432,7 @@ export function PatientScreen() {
     // jetondan uygular). Eskiden her görünen kartta "sil" başka hekimin kaydına istek gönderiyordu.
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     const hedef = patients.find((p) => p.id === id);
-    if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(clinic), "error"); return; }
+    if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
     // platformConfirm = web-güvenli onay. (Alert.alert çoklu-buton WEB'de tetiklenmez → "Sil" onPress
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
     if (!(await platformConfirm(deletion.title, deletion.question, t("ortak.sil")))) return;
@@ -633,10 +632,10 @@ export function PatientScreen() {
       const p = patients.find((x) => (x.id || x.name || "") === k);
       return !!p && silinebilir(p, silmeBaglami);
     });
-    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(clinic), "error"); return; }
+    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
     const ok = await platformConfirm(
       deletion.selectedTitle,
-      deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, clinic)),
+      deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, !arastirmaProfili)),
       t("ortak.sil"),
     );
     if (!ok) return;

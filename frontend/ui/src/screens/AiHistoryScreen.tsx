@@ -159,6 +159,7 @@ export function AiHistoryScreen() {
   // "Akıllı Teşhis" adı menüde yok.
   const aiMenuAdi = evSahibi ? t("kabuk.menu.kedim") : isResearcher ? t("kabuk.menu.analizler") : t("kabuk.menu.yapayZeka");
   // SG.G2: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
+  const clinic = !evSahibi && !isResearcher;
   const SK = profilSozlugu({ petOwner: evSahibi, researcher: !!isResearcher });
   // BG43: ev sahibinin ve araştırmanın iletileri de kendi sözüyle ("hayvan" / "örnek"); veteriner metinleri AYNEN.
   const filterEmpty = evSahibi ? t("ai.gecmis.filtreKayitYokSahip") : isResearcher ? t("ai.gecmis.filtreKayitYokArastirma") : t("ai.gecmis.filtreKayitYok");
@@ -201,7 +202,7 @@ export function AiHistoryScreen() {
     // e-postayı "sahip filtresi yok" sayıp HER kaydı siliyordu. Backend aynı kuralı jetondan uygular (404 / 428).
     const hedef = items.find((x) => x.id === id);
     if (!hedef || (hedef.operator_email || "").trim().toLowerCase() !== myEmail) {
-      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(!evSahibi && !isResearcher));
+      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
     const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"));
@@ -215,7 +216,7 @@ export function AiHistoryScreen() {
     setSilinen(null);
     if (!res) return;                                   // hata mesajını apiPost gösterdi
     setItems((prev) => prev.filter((x) => x.id !== id)); // yerinde çıkar (liste yerini kaybetmesin)
-  }, [kimlikYok, kimlikIste, myEmail, items]);
+  }, [kimlikYok, kimlikIste, myEmail, items, clinic]);
 
   // ⚠️ `load` BURADA tanımlanır (aşağıda değil): `tumunuSil` onu kullanıyor ve bildirimden
   // ÖNCE erişim, React Compiler'ın tüm bileşende iyileştirmeyi bırakmasına yol açıyordu
@@ -433,7 +434,7 @@ export function AiHistoryScreen() {
     const sahipler = new Map(items.map((x) => [x.id, (x.operator_email || "").trim().toLowerCase()]));
     const kendi = secilen.filter((id) => sahipler.get(id) === myEmail);
     if (kendi.length === 0) {
-      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(!evSahibi && !isResearcher));
+      await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
     const kalan = secilen.length - kendi.length;
