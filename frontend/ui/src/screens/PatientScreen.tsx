@@ -118,7 +118,12 @@ export function PatientScreen() {
   // INC-D-65 (Y701): SİLİNEN hayvan seçili kalmaz — kalsaydı sonraki analiz / seans silinmiş kimliğe yazılırdı. Karar silme BİTTİĞİNDEKİ
   // seçime bakar (istek sürerken başka hasta seçildiyse o kalır); anahtar listeninkiyle aynı (kimlik, kimliksiz eski kayıtta ad).
   // INC-A-71 (4): seçim bağlamda düşer — istek sürerken tanıtım açıldıysa bu ekran çoktan sökülmüştür, gerçek seçim yine düşmeli.
-  const silinenSeciliyseBirak = (silinenler: readonly string[] | "hepsi") => silinenHastayiBirak?.(silinenler);
+  // H4-D.2: kayıt listeden de sunucunun yeni listesi beklenmeden düşer — yenileme isteği düşünce silinen hastanın sayfası "Seans başlat" ile
+  // açık kalıyordu. Kapı: __tests__/PatientScreen.H4D2.deletedLeavesList.test.tsx
+  const dropDeleted = (silinenler: readonly string[] | "hepsi") => {
+    silinenHastayiBirak?.(silinenler);
+    setPatients((liste) => (silinenler === "hepsi" ? [] : liste.filter((p) => !silinenler.includes(kayitAnahtari(p)))));
+  };
   const { userMode, isExpert, isResearcher } = useUserMode();
   // SG.G1 / G2: kapsam düğmelerinin dili profile göre (araştırmada "Tüm Ekip" / "Benim Örneklerim"; veteriner metinleri AYNEN).
   const evSahibi = userMode === "pet_owner";
@@ -434,11 +439,11 @@ export function PatientScreen() {
       { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
       showToast(deletion.done, "success");
-      silinenSeciliyseBirak([id]);
+      dropDeleted([id]);
       loadPatients();
     } else if (hata.durum === 404) {
       showToast(deletion.alreadyDeleted, "info"); // Y108: sunucu 404 (başka cihazda / sekmede silinmiş) → bilgi; liste yenilenir
-      silinenSeciliyseBirak([id]);
+      dropDeleted([id]);
       loadPatients();
     } else {
       showToast(hata.detay || deletion.failed, "error");
@@ -455,7 +460,7 @@ export function PatientScreen() {
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
       showToast(t("hasta.sil.tumuSilindi"), "success");
-      silinenSeciliyseBirak("hepsi");
+      dropDeleted("hepsi");
       // ⚠️ D2.57 (B-3.109): silme GERÇEKLEŞTİ ama VACUUM düştüyse (disk dolu / G-Ç) bu AYRICA söylenir — silinen veri dosyanın boş
       // sayfalarında kalabilir. Eskiden backend bu durumda "error" dönüyor, ekran "başarısız" deyip listeyi yenilemiyordu.
       if (res.vacuum_ok === false) {
@@ -668,7 +673,7 @@ export function PatientScreen() {
         n === kimlikler.length ? deletion.doneCount(n) : deletion.donePartly(n, kimlikler.length),
         "success",
       );
-      silinenSeciliyseBirak(kimlikler);
+      dropDeleted(kimlikler);
       secim.temizle();
       loadPatients();
     } else {
