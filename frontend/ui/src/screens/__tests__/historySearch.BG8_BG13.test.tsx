@@ -228,6 +228,19 @@ it("arama okunamazsa söylenir; 'Tekrar dene' listeyi ve aramayı yeniden okur",
   expect(ids(u)).toEqual([2]);
 });
 
+it("KRİTİK SIRA: arama açıkken 'Tekrar dene'den sonra 'Daha fazla' ARAMANIN kaldığı yerden sürer (bütün listeninkinden değil)", async () => {
+  const u = await open();
+  mockApiGet.mockResolvedValueOnce(null);
+  await search(u, "Hasta");
+  await act(async () => { fireEvent.press(u.getByText(T("ortak.tekrarDene"))); });
+  await settle();
+  const lastFound = (server(`/history/?limit=${PAGE}&q=Hasta`) as Row[]).at(-1)!.id;
+  expect(lastFound).not.toBe(ALL[PAGE - 1].id);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); });
+  await settle();
+  expect(urls().at(-1)).toBe(`/history/?limit=${PAGE}&q=Hasta&cursor=${lastFound}`);
+});
+
 it("hasta süzgeci bütün geçmişte: en eski seans da gelir, adı sonradan değişen hastanınki kimlikle kalır", async () => {
   data = ALL.map((s) => (s.id === 119 ? { ...s, patient_name: "Eski Ad", patient_uuid: "h1" } : s));
   gecmisHastaSuzgeciIste({ id: "h1", ad: "Boncuk", adTek: true, kapsam: "mine" });
