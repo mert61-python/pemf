@@ -158,6 +158,18 @@ it("KRİTİK: bilerek çıkışta neden YAZMAZ, form SAKLANMAZ", async () => {
   expect(u.getByTestId(NEDEN)).toBeTruthy();
 });
 
+it("KRİTİK SIRA: form tutulurken başka profille girilip bilerek çıkılırsa ne eski neden yazar ne form geri açılır", async () => {
+  const u = await kur();
+  await yarimForm(u);
+  await olay("SIGNED_OUT", null);
+  expect(u.getByTestId(NEDEN)).toBeTruthy();
+  await gir(u, "a@x.com", "pet_owner"); // form hâlâ tutuluyor
+  await act(async () => { await mockCikis(); });
+  expect(u.queryByTestId(NEDEN)).toBeNull();
+  await gir(u);
+  expect([mockRota, form(u)]).toEqual(["dashboard", [undefined, undefined]]);
+});
+
 it("KRİTİK SIRA: başka profil → form açılmaz, sonra doğru profil de seçilse Ana Ekran'dan çıkarılmaz; başka hesap girerse form silinir", async () => {
   const u = await kur();
   await yarimForm(u);

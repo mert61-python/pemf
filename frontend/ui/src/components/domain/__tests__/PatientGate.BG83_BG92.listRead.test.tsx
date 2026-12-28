@@ -46,6 +46,8 @@ const yanit = async (v: unknown) => {
 };
 const satirlar = (u: Ekran) => u.queryAllByLabelText(/^Seç: /).map((s) => String(s.props.accessibilityLabel).replace("Seç: ", ""));
 const YOK = () => T("hasta.sozluk.klinik.bos");
+/** Öğe ekranda yok. `toBeNull()` düşünce bütün öğe ağacını yazdırıp belleği tüketiyor. */
+const yok = (oge: unknown) => expect(oge === null).toBe(true);
 const ac = async (secili: SelectedPatient | null = null) => {
   const u = render(<Agac />);
   if (secili) await act(async () => nav.setSelectedPatient(secili));
@@ -63,13 +65,13 @@ describe("BG83 = DA-47 — veterinerin seçicisi", () => {
     "KRİTİK (%s): 'Kayıtlı hasta yok' DENMEZ — okunamadığı yazar, 'Tekrar dene' okur", async (_ad, bozuk) => {
       const u = await ac();
       expect(await yanit(bozuk)).toBe(`/patients?limit=${PATIENT_PAGE}`);
-      expect(u.queryByText(YOK())).toBeNull();
+      yok(u.queryByText(YOK()));
       expect(u.getByText(T("hasta.kapi.hizliOkunamadi"))).toBeTruthy();
-      expect(u.queryByTestId("hasta-secici-kalan")).toBeNull(); // dönen çark kalmaz
+      yok(u.queryByTestId("hasta-secici-kalan")); // dönen çark kalmaz
       await bas(u.getByTestId("hasta-secici-yeniden"));
       await yanit({ data: [H(1)], total: 1 });
       expect(satirlar(u)).toEqual(["Hasta 1"]);
-      expect(u.queryByText(T("hasta.kapi.hizliOkunamadi"))).toBeNull();
+      yok(u.queryByText(T("hasta.kapi.hizliOkunamadi")));
       expect(mockWaiting).toHaveLength(0); // hepsi ilk sayfada → ikinci istek yok
     });
 
@@ -108,12 +110,13 @@ describe("BG83 = DA-47 — veterinerin seçicisi", () => {
     // Kalan beklenirken arama "eşleşme yok" DEMEZ
     const ara = (m: string) => act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.kapi.araEtiketi")), m));
     ara("Hasta 41");
-    expect([satirlar(u), u.queryByText(T("hasta.kapi.eslesmeYok"))]).toEqual([[], null]);
+    expect(satirlar(u)).toEqual([]);
+    yok(u.queryByText(T("hasta.kapi.eslesmeYok")));
     expect(await yanit({ data: [H(41), ...sira(1, 40)] })).toBe("/patients");
     expect(satirlar(u)).toEqual(["Hasta 41"]);
     ara("");
     expect(satirlar(u)).toEqual([...ilk, "Hasta 41", ...sira(31, 40).map((h) => h.name)]);
-    expect(u.queryByTestId("hasta-secici-kalan")).toBeNull();
+    yok(u.queryByTestId("hasta-secici-kalan"));
     await bas(u.getByLabelText("Seç: Hasta 41"));
     expect(nav.selectedPatient).toMatchObject({ id: "h41" });
   });
@@ -142,12 +145,12 @@ describe("BG83 = DA-47 — veterinerin seçicisi", () => {
     expect(satirlar(u)).toHaveLength(PATIENT_PAGE);
     expect(u.getByText(T("hasta.kapi.kalaniOkunamadi"))).toBeTruthy();
     act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.kapi.araEtiketi")), "Hasta 31"));
-    expect(u.queryByText(T("hasta.kapi.eslesmeYok"))).toBeNull();
+    yok(u.queryByText(T("hasta.kapi.eslesmeYok")));
     await bas(u.getByTestId("hasta-secici-yeniden"));
     await yanit({ data: sira(1, PATIENT_PAGE), total: 31 });
     await yanit({ data: sira(1, 31) });
     expect(satirlar(u)).toEqual(["Hasta 31"]);
-    expect(u.queryByTestId("hasta-secici-eksik")).toBeNull();
+    yok(u.queryByTestId("hasta-secici-eksik"));
   });
 
   it("eski sunucu (toplam göndermez): dolu sayfanın ardı istenir, dolu olmayanın istenmez", async () => {
@@ -166,9 +169,9 @@ describe("BG83 = DA-47 — veterinerin seçicisi", () => {
     const u = await ac();
     await yanit({ data: sira(1, PATIENT_PAGE), total: 31 });
     expect(satirlar(u)).toEqual([]);
-    expect(u.queryByTestId("hasta-secici-kalan")).toBeNull();
+    yok(u.queryByTestId("hasta-secici-kalan"));
     await yanit(null);
-    expect(u.queryByTestId("hasta-secici-eksik")).toBeNull();
+    yok(u.queryByTestId("hasta-secici-eksik"));
   });
 
   it("SIRA: seçici yanıttan önce kapatılırsa geç yanıt bir şey istemez / çizmez", async () => {
@@ -217,7 +220,7 @@ describe("DA-47 — ev sahibinin kapısı (tek hayvan kendiliğinden seçilir)",
     const y = await kapi();
     await yanit({ data: [], total: 0 });
     expect(y.getByTestId("kapi-karsilama")).toBeTruthy();
-    expect(y.queryByLabelText(T("hasta.sozluk.sahip.secKisa"))).toBeNull();
+    yok(y.queryByLabelText(T("hasta.sozluk.sahip.secKisa")));
   });
 
   it("SIRA: ekran yanıttan önce sökülürse geç yanıt seçim kurmaz (iki isteğin arasında da)", async () => {
