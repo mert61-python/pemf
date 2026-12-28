@@ -192,3 +192,8 @@ def test_database_not_ready(h, monkeypatch):
 
     monkeypatch.setattr(api, "_get_treatment_db", lambda: None)
     assert _bulk(h, ["ece"], operator_email=ECE).status_code == 500
+
+
+def test_the_database_layer_deletes_nothing_without_an_identity(h):
+    """Sahipsiz kayıtlar da silinmez: boş kimlik, boş sahiple EŞLEŞMEZ."""
+    assert h.db.delete_ai_analyses_bulk(list(h.ids.values()), "  ") == [] and _left(h) == set(h.ids)

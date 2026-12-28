@@ -155,3 +155,8 @@ def test_no_async_function_writes_the_temporary_image_directly():
     walk(tree, False)
     assert direct == [], f"olay döngüsünde PNG kodlama: satır {direct}"
     assert passed >= 7, passed
+
+
+def test_a_request_without_an_image_is_refused():
+    with pytest.raises(ValueError, match="Görüntü verisi bulunamadı"):
+        asyncio.run(air._decode_image(None, None, label="landmark"))
