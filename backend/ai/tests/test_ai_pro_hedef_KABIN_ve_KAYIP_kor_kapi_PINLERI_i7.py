@@ -245,8 +245,9 @@ def test_KRITIK_i7F4_URETIM_ARALIGI_yeniden_konumla_ISTISNASI_sonra_eko_kareler_
     assert durum["cagri"] == cagri_once + 1, "aparat: yeniden konumla lokalizasyonu tetiklemedi"
     tahmin_once = o.tahmin.sayi
     for _ in range(N_PIN):
-        ap.kare(o)  # eko kareleri (önbellek damgası taze → lokalizasyon YOK)
-    assert durum["cagri"] == cagri_once + 1, "aparat: eko kareleri lokalize etti (aralık yamalı mı?)"
+        ap.kare(o)  # sonraki kareler
+    # BG76: hedefi göstermeyen kareden sonra her kare HEMEN yeniden ölçülür (eskiden 10 sn eko kareydi) — hepsi yine istisna.
+    assert durum["cagri"] == cagri_once + 1 + N_PIN
     assert o.tahmin.sayi == tahmin_once and ap.calisan(o) == [], (
         f"lokalizasyon istisnasından sonra eko kareleri ESKİ 'bulundu' ile sürdü ya da STOP yok: çalışan={ap.calisan(o)} "
         f"eko karelerinde doz tahmini={o.tahmin.sayi - tahmin_once}"

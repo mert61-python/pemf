@@ -142,7 +142,7 @@ def test_KRITIK_TE4_DONGU_Surdur_sonrasi_kayip_SAYACI_TAZE_tek_kayip_turu_yenide
 def test_KRITIK_TE4_SABIT_NUMUNE_Surdur_sonrasi_pencere_TAZE_baslar(monkeypatch, tmp_path):
     """Sabit numune: Sürdür'den sonra plaka doğrulama penceresi (8 sn kuralı; testte kısaltılmış) SIFIRDAN başlar — Sürdür'ün hemen
     ardından gelen doğrulanamayan tur yeniden STOP / duraklatma üretmez, plaka doğrulanınca sürer.
-    MUTASYON: Sürdür'de `_son_dogrulama` tazelenmezse → ilk doğrulanamayan turda pencere 'dolmuş' sayılır → yeniden duraklar → KIRMIZI."""
+    MUTASYON: Sürdür'de `_dogrulama_sifirla` çağrılmazsa → ilk doğrulanamayan turda pencere 'dolmuş' sayılır → yeniden duraklar → KIRMIZI."""
     from pemf_testkit.ortak import ODD_B1_petri_SABIT_NUMUNE_son_plan_tolerans_Y300 as odd
 
     with odd._calistir(monkeypatch, tmp_path, pencere_s=2.5) as (ns, durum):

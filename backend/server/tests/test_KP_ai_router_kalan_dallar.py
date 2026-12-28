@@ -227,12 +227,17 @@ def fns(monkeypatch, tmp_path):
 
 
 def _saat_kur(monkeypatch, kirik):
-    """`ai_router.time` modül-yerel sahte: `kirik["acik"]` iken `/frame` gövdesinin İLK DOĞRUDAN monotonik saat okuması
-    (aktif-seans denetimi) BİR KEZ OSError verir; sonraki okumalar ve yardımcıların okumaları gerçek saat. Hata sayısı `kirik["n"]`."""
+    """`ai_router.time` modül-yerel sahte: `kirik["acik"]` iken `/frame` gövdesinin İKİNCİ DOĞRUDAN monotonik saat okuması
+    (aktif-seans denetimi; ilki karenin varış anıdır, BG76) BİR KEZ OSError verir; sonraki okumalar ve yardımcıların okumaları gerçek
+    saat. Hata sayısı `kirik["n"]`."""
     gercek = time.monotonic
+    varis = {"okundu": False}
 
     def _mono():
         if kirik["acik"] and sys._getframe(1).f_code.co_name == "ai_pro_frame":
+            if not varis["okundu"]:
+                varis["okundu"] = True
+                return gercek()
             kirik["acik"] = False
             kirik["n"] += 1
             raise OSError("monotonik saat okunamadı")

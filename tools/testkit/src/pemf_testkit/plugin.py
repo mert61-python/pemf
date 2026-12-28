@@ -575,6 +575,17 @@ def _ai_pro_surus_muhasebesi_sizmaz():
         m._kayitlar.update(once)
 
 
+@pytest.fixture(autouse=True)
+def _ai_pro_son_gorulme_sizmaz():
+    """BG76: `ai_router._dogrulama` (hedefin son görüldüğü an) modül-geneldir. `/ai/pro/start`tan geçmeyen testler onu sıfırlamaz; önceki
+    testin 8 sn'den eski görülme anı kalırsa İLK kayıp karede STOP gelir (3. yerine) — sıraya bağlı kırmızı. Her test temiz bırakır.
+    Kapı: backend/server/tests/test_CT3b_ai_pro_surus_muhasebesi_testler_arasi_SIZMAZ.py"""
+    yield
+    m = sys.modules.get("pemf_backend.api.ai_router")
+    if m is not None:
+        m._dogrulama_sifirla()
+
+
 # ⚠️ O-A2.4 (2-B incelemesi → 2-B2) — CİHAZ OPERATÖR KAYDI testler arası SIZMAZ. `pemf_backend.security.auth_db.get_auth_db()` süreç-
 # tekildir: ilk çağıran testin veri kökünde kurulur ve süitin GERİ KALANI aynı `auth_users.db`yi görür. Bir test kayıtlı
 # operatör BIRAKINCA sonraki testler "kayıtlı operatörlü cihaz" kipinde koşar — `cozumlenmis_operator` / `kayitli_operator_var`

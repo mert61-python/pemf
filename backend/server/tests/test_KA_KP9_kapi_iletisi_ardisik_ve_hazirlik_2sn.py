@@ -205,11 +205,12 @@ def test_hazirlik_araligi_URETIM_araligindan_BUYUK_olmaz(monkeypatch):
     assert air._hazirlik_olcum_araligi() == 10.0
 
 
-def test_KARSIT_SEANS_dongusu_ve_MOBIL_kare_yolu_10_sn_araligini_AYNEN_kullanir():
-    """2 sn yeniden ölçüm YALNIZ hazırlıkta — seansta lokalizasyon sıklığı (yük / kayıp sayacı ritmi) değişmez."""
+def test_KARSIT_SEANS_dongusu_ve_MOBIL_kare_yolu_hazirlik_araligini_KULLANMAZ():
+    """2 sn yeniden ölçüm YALNIZ hazırlıkta — seansın aralığı ayrıdır (BG76: `_seans_olcum_araligi`, davranış testi
+    `test_lost_target_stops_within_ten_seconds.py`)."""
     import inspect
 
     assert "_hazirlik_olcum_araligi()" in inspect.getsource(air._ai_hazirlik_loop)
     for f in (air._ai_pro_loop, air.ai_pro_frame):
         kaynak = inspect.getsource(f)
-        assert "_hazirlik_olcum_araligi" not in kaynak and ">= _ORGAN_LOCALIZE_INTERVAL_S" in kaynak, f.__name__
+        assert "_hazirlik_olcum_araligi" not in kaynak and ">= _seans_olcum_araligi()" in kaynak, f.__name__

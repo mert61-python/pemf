@@ -37,3 +37,17 @@ def test_2_SONRAKI_test_TEMIZ_baslar_MANUEL_seans_kapanisi_DUZELTILMEZ():
         "kapanışı 'stopped · 0 dk' yazılır (sıraya bağlı kırmızı)"
     )
     assert m.kapanis_duzeltmesi(1, "completed") is None, "muhasebesi olmayan (Manuel) seansın kapanışı düzeltildi"
+
+
+# ── BG76: hedefin son görüldüğü an (`ai_router._dogrulama`) — aynı sızıntı sınıfı ─────────────────────────────────────────
+def test_1_last_sighting_is_left_behind():
+    from pemf_backend.api import ai_router as air
+
+    air._dogrulandi(1.0)
+    assert air._gorulmeyeli_s() is not None
+
+
+def test_2_next_test_starts_without_a_sighting():
+    from pemf_backend.api import ai_router as air
+
+    assert air._gorulmeyeli_s() is None, "önceki testin görülme anı sızdı"
