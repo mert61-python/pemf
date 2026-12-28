@@ -6049,7 +6049,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Saklama süresi 0–36500 gün aralığında olmalı.",
+     "sonra": [
+      "sistem.hata.saklamaSabit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-10 (Y549, sahip): saklama süresi SABİT 5 yıl, aralık seçimi kalktı (2.4.4)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/api/update_router.py": {
@@ -10655,8 +10663,15 @@
      ]
     },
     {
-     "metin": "Seans PII maskeleme suresi (gun); 0 = kapali",
+     "metin": "Seans PII maskeleme suresi (gun); SABIT 5 yil",
      "gerekce": "sistem ayarı açıklaması — DB'ye yazılan veri; ekranda gösterilmez",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Seans PII maskeleme suresi (gun); 0 = kapali",
+     "gerekce": "taban metni — sistem ayarı açıklaması (DB'ye yazılan veri; ekranda gösterilmez); DS-10 (Y549) süreyi SABİT yaptı, kaynaktaki metin yukarıdaki satır",
      "turler": [
       "cagri"
      ]

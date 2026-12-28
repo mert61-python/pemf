@@ -151,8 +151,8 @@ def test_KRITIK_onay_yazimlari_KILITTE_beklerken_KADEMELI_ACIL_DURDUR_her_atista
                         {"anonymize_acknowledge": True},
                         {"anonymize_acknowledge": True},
                         {"anonymize_acknowledge": True},
-                        {"days": 730},
-                        {"acknowledge": True, "acknowledge_days": 730},  # F2-1.6: onay ekranın süresiyle
+                        {"acknowledge": True, "acknowledge_days": 1825},
+                        {"acknowledge": True, "acknowledge_days": 1825},  # F2-1.6: onay ekranın süresiyle
                         {"clock_confirm": True},  # F2-1.2: saat onayı da tedavi DB'sine yazar
                     )
                 ]

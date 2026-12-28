@@ -1196,8 +1196,8 @@
       "maskelenecekOkunamadi": "The number of records to be masked could not be read — the confirmation was not saved. Check the treatment database and try again.",
       "onayKaydedilemedi": "The confirmation could not be saved.",
       "onaySaklamaSuresi": "The confirmation must be sent together with the retention period shown on the screen. Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
-      "saklamaAraligi": "The retention period must be between 0 and 36500 days.",
       "saklamaDegisti": "The retention period changed after this screen was opened ({{gun}} days). Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
+      "saklamaSabit": "Names in the records are kept for 5 years; this period cannot be changed. Expired records are masked only with your approval.",
       "sifirlaJson": "Reset can only be done with a JSON body: {\"onay\": true}.",
       "sifirlaOnay": "Reset requires deliberate confirmation: {\"onay\": true}."
     },

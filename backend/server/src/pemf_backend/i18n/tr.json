@@ -1196,8 +1196,8 @@
       "maskelenecekOkunamadi": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Tedavi veritabanını kontrol edip yeniden deneyin.",
       "onayKaydedilemedi": "Onay kaydedilemedi.",
       "onaySaklamaSuresi": "Onay, ekranın gösterdiği saklama süresiyle birlikte gönderilmeli. Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
-      "saklamaAraligi": "Saklama süresi 0–36500 gün aralığında olmalı.",
       "saklamaDegisti": "Saklama süresi bu ekran açıldıktan sonra değişti ({{gun}} gün). Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
+      "saklamaSabit": "Kayıtlardaki adların saklama süresi 5 yıldır ve değiştirilemez. Süresi dolan kayıtlar yalnız sizin onayınızla maskelenir.",
       "sifirlaJson": "Sıfırla yalnız JSON gövdeyle yapılabilir: {\"onay\": true}.",
       "sifirlaOnay": "Sıfırla bilinçli onay ister: {\"onay\": true}."
     },

@@ -116,7 +116,6 @@ def test_KRITIK_kapsam_imzasi_OLAY_alanini_icerir_ESKI_onay_GECERSIZ_A09(db):
 def test_KRITIK_bakim_turu_ONAYLI_ise_olayi_maskeler_ve_IZE_olay_sayisini_yazar(db):
     sid = _seans(db, AD, 400)
     eid = _olay(db, sid, AD)
-    db.pii_suresi_yaz(365)
     db.pii_onayla(365, sayi=1, kim="dr@test")
     rapor = db.apply_data_retention_policy(pii_retain_days=365)
     assert _yuk(db, eid).get("patient_name") == "[REDACTED]" and rapor.get("events_pii_redacted") == 1, rapor

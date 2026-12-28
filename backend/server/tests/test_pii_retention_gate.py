@@ -10,6 +10,7 @@ Sonuç: klinik 366. günde hasta adı yerine `[REDACTED]` görüyor, sebebini hi
 bulamıyor ve "veritabanım bozuldu" diye destek arıyor. Tıbbi-hukuki saklama süresi ülkeye ve
 kliniğe göre değişir (KVKK silmeyi ister, açılmış bir dava dosyası saklamayı) → KARAR
 OPERATÖRÜNDÜR; yazılım onu sessizce almaz.
+DS-10 (2.4.4 · Y549): süre SABİT 5 yıl; karar artık süre değil ONAYDIR (`test_retention_is_fixed_five_years.py`).
 """
 
 from datetime import datetime, timedelta
@@ -48,7 +49,7 @@ def _adlar(db):
 @pytest.fixture
 def dolu(tmp_path):
     d = _db(tmp_path)
-    _eski_seans(d, "EskiPamuk", 400)  # süre dolmuş
+    _eski_seans(d, "EskiPamuk", 2000)  # süre dolmuş
     _eski_seans(d, "YeniBoncuk", 10)  # taze
     yield d
     d.close_connections()
@@ -93,31 +94,6 @@ def test_sure_SIFIRSA_hicbir_sey_maskelenmez(dolu):
     assert "EskiPamuk" in _adlar(dolu)
 
 
-# ── operatörün seçtiği süre ortam değişkenini EZER ───────────────────────────
-
-
-def test_KRITIK_operator_suresi_ORTAM_DEGISKENINI_ezer(dolu):
-    """Ayar arayüzden yönetilir; env yalnız varsayılandır. Aksi hâlde operatör ekrandan
-    değiştirir ama hiçbir şey değişmez."""
-    dolu.pii_onayla(gun=365, sayi=1)
-    dolu.pii_suresi_yaz(0)  # operatör: KAPALI
-    r = dolu.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365
-    )
-    assert r["sessions_pii_redacted"] == 0, "operator karari yok sayildi"
-    assert "EskiPamuk" in _adlar(dolu)
-
-
-def test_operator_suresi_kalici(tmp_path):
-    d = _db(tmp_path)
-    try:
-        assert d.pii_suresi_oku() is None
-        d.pii_suresi_yaz(730)
-        assert d.pii_suresi_oku() == 730
-    finally:
-        d.close_connections()
-
-
 def test_kuru_calisma_hicbir_seyi_DEGISTIRMEZ(dolu):
     once = _adlar(dolu)
     assert dolu.redaksiyon_bekleyen_sayisi(365) == 1
@@ -157,32 +133,15 @@ def test_API_durum_bekleyeni_bildirir(client):
     g = r.json()
     assert g["pending"] == 1, f"arayuz kac kayit maskelenecegini goremiyor: {g}"
     assert g["acknowledged"] is False
-    assert g["days"] == 365
+    assert g["days"] == 1825
 
 
 def test_API_onay_maskelemeyi_ACAR(client, dolu):
     assert (
-        client.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
+        client.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
     )
-    assert dolu.pii_onayi_var_mi(365) is True
+    assert dolu.pii_onayi_var_mi(1825) is True
     assert client.get("/api/settings/retention").json()["pending"] == 0
-
-
-def test_API_sure_ayarlanabilir(client, dolu):
-    assert client.post("/api/settings/retention", json={"days": 730}).status_code == 200
-    g = client.get("/api/settings/retention").json()
-    assert g["days"] == 730 and g["configured"] is True
-
-
-def test_KRITIK_sure_degistirmek_ONAY_YERINE_GECMEZ(client, dolu):
-    """Süreyi değiştirmek tek başına geri dönüşsüz maskelemeyi başlatmamalı."""
-    client.post("/api/settings/retention", json={"days": 30})
-    assert dolu.pii_onayi_var_mi(30) is False, "sure degisikligi onay sayildi"
-
-
-def test_gecersiz_sure_REDDEDILIR(client):
-    assert client.post("/api/settings/retention", json={"days": -5}).status_code == 400
-    assert client.post("/api/settings/retention", json={"days": 999999}).status_code == 400
 
 
 def test_KRITIK_LANdan_kimliksiz_REDDEDILIR(api):

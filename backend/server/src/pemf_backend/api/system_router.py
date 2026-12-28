@@ -1255,22 +1255,9 @@ async def recovery_ack(payload: _KurtarmaOnay, request: Request):
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # VERİ SAKLAMA / PII MASKELEME AYARI (2026-08-09 denetimi, Tier 1)
 #
-# Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ
-# DÖNÜŞSÜZ maskeleniyordu. Süre yalnız `PEMF_RETAIN_PII_DAYS` ortam değişkeniyle
-# ayarlanabiliyordu — hiçbir veteriner bunu bilmez. Sonuç: klinik 366. günde hasta adı yerine
-# `[REDACTED]` görüyor, sebebini hiçbir yerde bulamıyor.
-#
-# Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir (KVKK silmeyi ister, açılmış bir dava
-# dosyası saklamayı) → KARAR OPERATÖRÜNDÜR. Bu uçlar o kararı görünür ve yönetilebilir kılar.
-_PII_VARSAYILAN_GUN = 365
-
-
-def _pii_ortam_gunu() -> int:
-    """Operatör süre seçmemişse etkin süre: `PEMF_RETAIN_PII_DAYS`, yoksa 365 — headless bakım turunun AYNI okuyucusuyla (geçersiz
-    değer → varsayılan). D2.55: onay bu süreye bağlı; ekran ile bakım turu farklı süre okursa onay hiç tutmaz ya da yanlış süreye tutar."""
-    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
-
-    return HeadlessDBMaintenance._retain_days("PEMF_RETAIN_PII_DAYS", _PII_VARSAYILAN_GUN)
+# Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ DÖNÜŞSÜZ maskelenir — YALNIZ operatör, kaç kaydın
+# etkileneceğini görüp onaylarsa (A-09). DS-10 (Y549, sahip): süre SABİT 5 yıl (`thdb_pii.PII_SAKLAMA_GUN`); Kapalı / 1 / 2 yıl seçenekleri
+# ve `PEMF_RETAIN_PII_DAYS` ortam değişkeni kalktı. Ayarlar'daki kart yalnız karar beklenirken çıkar (`needsDecision`).
 
 
 def _pii_ayar_db():
@@ -1291,31 +1278,39 @@ async def retention_durumu(request: Request):
 
     def _oku():
         db = _pii_ayar_db()
-        secilen = db.pii_suresi_oku()
-        etkin = secilen if secilen is not None else _pii_ortam_gunu()
-        bekleyen = db.redaksiyon_bekleyen_sayisi(etkin) if etkin > 0 else 0
-        return secilen, etkin, db.pii_onayi_var_mi(etkin), db.pii_onayi_oku(), bekleyen, db.saat_supheli_mi()
+        gun = db.PII_SAKLAMA_GUN
+        return (
+            gun,
+            db.pii_onayi_var_mi(gun),
+            db.pii_onayi_oku(),
+            db.redaksiyon_bekleyen_sayisi(gun),
+            db.saat_supheli_mi(),
+        )
 
     try:
         # C2-4.1 (Ö.4-Y8): DB okumaları olay döngüsünde DEĞİL (tedavi DB'si kilitliyken döngü donup ACİL DURDUR beklemesin).
-        secilen, etkin, onayli, onay, bekleyen, saat_supheli = await asyncio.to_thread(_oku)
+        gun, onayli, onay, bekleyen, saat_supheli = await asyncio.to_thread(_oku)
         anonim = await asyncio.to_thread(_anonimlestirme_durumu)
+        # Onay yoksa VE maskelenecek kayıt varsa arayüz sormalı.
+        bekleyen = 0 if onayli else bekleyen
+        saat_metni = _saat_suphesi_metni(saat_supheli)
+        # DS-10: kart yalnız karar beklenirken çıkar. Sayılamayan kayıt (None) da karar bekler; onaylanmış iş beklemez.
+        kararsiz = bekleyen != 0 or (not anonim["acknowledged"] and anonim["pending"] != 0)
         return {
-            "days": etkin,
-            "configured": secilen is not None,
+            "days": gun,
+            "fixed": True,
+            "needsDecision": bool(kararsiz or saat_metni),
             "acknowledged": onayli,
-            # Onay yoksa VE maskelenecek kayıt varsa arayüz sormalı.
-            "pending": 0 if onayli else bekleyen,
-            # D2.55 · A-09: onay BU süreye ve kapsama mı verildi? Kayıtlı ama geçersiz onay (süre/kapsam değişti ya da süresiz eski
-            # biçim) → `approvalStale`; arayüz "önceki onay N gün içindi, yeni onay gerekiyor" der.
+            "pending": bekleyen,
+            # D2.55 · A-09: onay BU süreye ve kapsama mı verildi? Kayıtlı ama geçersiz onay (başka süreye verilmiş, kapsam değişmiş ya da
+            # süresiz eski biçim) → `approvalStale`; arayüz "önceki onay N gün içindi, yeni onay gerekiyor" der.
             "approvedDays": (onay or {}).get("gun"),
             "approvedCount": (onay or {}).get("sayi"),
             "approvalStale": bool(onay) and not onayli,
-            "default": _PII_VARSAYILAN_GUN,
             # D2.54 · A-06: 5 yıl inaktif hasta anonimleştirmesi — onay yoksa bekleyen sayı gösterilir ve arayüz sorar.
             "anonymization": anonim,
             # F2-1.2 · A-73: onaylanmamış saat şüphesi (neden) — varken anonimleştirme / maskeleme / saklama silmesi KOŞMAZ.
-            "clockSuspect": _saat_suphesi_metni(saat_supheli),
+            "clockSuspect": saat_metni,
         }
     except Exception:
         logger.exception("retention durumu okunamadi")
@@ -1442,7 +1437,7 @@ def _son_anonim_turu(db) -> Optional[dict]:
 
 
 class _RetentionAyar(BaseModel):
-    #: Saklama süresi (gün). 0 → maskeleme KAPALI (kayıtlar süresiz tam kalır).
+    #: Eski ekranların gönderdiği süre. DS-10: süre SABİT 5 yıl — başka değer 400 (hiçbir şey yazılmaz).
     days: Optional[int] = None
     #: Operatör geri dönüşsüz maskelemeyi anladığını onaylıyor.
     acknowledge: bool = False
@@ -1458,84 +1453,64 @@ class _RetentionAyar(BaseModel):
 
 @router.post("/api/settings/retention")
 async def retention_ayarla(payload: _RetentionAyar, request: Request):
-    """Süreyi ayarla ve/veya geri dönüşsüz maskelemeyi onayla.
+    """Geri dönüşsüz maskelemeyi / anonimleştirmeyi onayla, anonimleştirme onayını geri al ya da cihaz saatini doğrula.
 
-    ⚠️ Onay AYRI bir alandır: süreyi değiştirmek tek başına maskelemeyi BAŞLATMAZ. Operatör
-    "anladım" demeden hiçbir kayıt maskelenmez (bkz. apply_data_retention_policy).
+    ⚠️ Operatör "anladım" demeden hiçbir kayıt maskelenmez (bkz. apply_data_retention_policy). DS-10: süre SABİT 5 yıl, değiştirilemez.
     """
     from pemf_backend.security.auth import enforce_privileged
 
     enforce_privileged(request)
     if payload.anonymize_acknowledge and payload.anonymize_revoke:
         raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.anonimGeriAlma"))
-    if payload.days is not None and (payload.days < 0 or payload.days > 36500):
-        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.saklamaAraligi"))
+    from pemf_backend.database.thdb_pii import PiiKarisimi
+
+    gun = PiiKarisimi.PII_SAKLAMA_GUN
+    if payload.days is not None and payload.days != gun:
+        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.saklamaSabit"))
     try:
-        # D2.55 (Ö.4-Y8): süre ve onay yazımları da olay döngüsü DIŞINDA — eskiden döngüde senkron yazılıyordu (D2.54 yalnız
+        # D2.55 (Ö.4-Y8): onay yazımları da olay döngüsü DIŞINDA — eskiden döngüde senkron yazılıyordu (D2.54 yalnız
         # anonimleştirme onayını taşımıştı); tedavi DB'si kilitliyken döngü donup ACİL DURDUR bekliyordu.
         db = await asyncio.to_thread(_pii_ayar_db)
         from pemf_backend.security import audit_log as _iz
 
         def _pii_yaz():
-            """⚠️ D2.55 · A-09: süre DEĞİŞİNCE kayıtlı onay iptal edilir (geri dönüş eski onayı canlandırmaz); onay o anki etkin
-            SÜREYE + kapsama + etkilenecek kayıt SAYISINA bağlı yazılır. `acknowledge_days` (ekranın gösterdiği süre) etkin süreden
-            farklıysa HİÇBİR ŞEY yazılmaz → 409: operatör görmediği kapsamı onaylamış olmasın."""
+            """⚠️ D2.55 · A-09: onay SÜREYE + kapsama + etkilenecek kayıt SAYISINA bağlı yazılır. `acknowledge_days` (ekranın gösterdiği
+            süre) sabit süreden farklıysa HİÇBİR ŞEY yazılmaz → 409: operatör görmediği kapsamı onaylamış olmasın (ör. 1 yıl gösteren
+            eski ekran)."""
             from pemf_backend.security.auth import cozumlenmis_operator
 
-            secilen = db.pii_suresi_oku()
-            onceki = secilen if secilen is not None else _pii_ortam_gunu()
-            yeni = int(payload.days) if payload.days is not None else onceki
-            # ⚠️ F2-1.6 (2-F incelemesi · A-09): onay YALNIZ ekranın gösterdiği (o anki etkin) süreye — `acknowledge_days` ZORUNLU ve süre
-            # değişikliğiyle AYNI istekte onay yok (yeni sürenin sayısı hiçbir ekranda gösterilmedi). Eskiden alan gönderilmezse denetim
-            # atlanıyor, ekran 365/1 seans gösterirken 30/3 seans onaylanıp maskeleniyordu (ölçüldü).
-            if payload.acknowledge and payload.acknowledge_days is None:
+            # ⚠️ F2-1.6 (2-F incelemesi · A-09): `acknowledge_days` ZORUNLU. Eskiden alan gönderilmezse denetim atlanıyor, ekran 365/1 seans
+            # gösterirken 30/3 seans onaylanıp maskeleniyordu (ölçüldü).
+            if payload.acknowledge_days is None:
                 return {"gun_yok": True}
-            if payload.acknowledge and (int(payload.acknowledge_days) != onceki or yeni != onceki):
-                return {"cakisma": yeni}
-            sayi = 0
-            if payload.acknowledge and yeni > 0:
-                # D2.58 (B-3.90): etkilenecek kayıt sayısı okunamıyorsa HİÇBİR ŞEY yazılmaz (A-09: sayı gösterilmeden onay yok).
-                sayi = db.redaksiyon_bekleyen_sayisi(yeni)
-                if sayi is None:
-                    return {"sayilamadi": True}
-            sonuc = {"onceki": onceki, "yeni": yeni}
-            if payload.days is not None:
-                sonuc["onay_dustu"] = yeni != onceki and db.pii_onayi_var_mi(onceki)
-                db.pii_suresi_yaz(payload.days)
-                if yeni != onceki:
-                    db.pii_onayi_iptal("sure_degisti")
-            if payload.acknowledge:
-                db.pii_onayla(gun=yeni, sayi=sayi, kim=cozumlenmis_operator(request))
-                sonuc["onay_sayi"] = sayi
-            return sonuc
+            if int(payload.acknowledge_days) != gun:
+                return {"cakisma": True}
+            # D2.58 (B-3.90): etkilenecek kayıt sayısı okunamıyorsa HİÇBİR ŞEY yazılmaz (A-09: sayı gösterilmeden onay yok).
+            sayi = db.redaksiyon_bekleyen_sayisi(gun)
+            if sayi is None:
+                return {"sayilamadi": True}
+            db.pii_onayla(gun=gun, sayi=sayi, kim=cozumlenmis_operator(request))
+            return {"onay_sayi": sayi}
 
-        s = await asyncio.to_thread(_pii_yaz)
+        s = await asyncio.to_thread(_pii_yaz) if payload.acknowledge else {}
         if s.get("gun_yok"):
             raise HTTPException(
                 status_code=409,
                 detail=ceviri.t("sistem.hata.onaySaklamaSuresi"),
             )
-        if "cakisma" in s:
+        if s.get("cakisma"):
             raise HTTPException(
                 status_code=409,
-                detail=ceviri.t("sistem.hata.saklamaDegisti", gun=s['cakisma']),
+                detail=ceviri.t("sistem.hata.saklamaDegisti", gun=gun),
             )
         if s.get("sayilamadi"):
             raise HTTPException(
                 status_code=503,
                 detail=ceviri.t("sistem.hata.maskelenecekOkunamadi"),
             )
-        if payload.days is not None:
-            _iz.kimlikli_yaz(
-                request,
-                "retention.sure",
-                scope="pii",
-                item_count=int(payload.days),
-                detail={"onceki": s["onceki"], "onay_dustu": bool(s.get("onay_dustu"))},
-            )
         if payload.acknowledge:
             logger.warning(
-                "KVKK: operatör geri dönüşsüz PII maskelemesini ONAYLADI (%d gün, %d kayıt).", s["yeni"], s["onay_sayi"]
+                "KVKK: operatör geri dönüşsüz PII maskelemesini ONAYLADI (%d gün, %d kayıt).", gun, s["onay_sayi"]
             )
             # ⚠️ Bu onay, geri dönüşsüz maskelemenin ANAHTARIDIR. Kimin ve ne zaman verdiği
             # kayıtlı olmazsa, aylar sonra ortaya çıkan [REDACTED] kayıtların sorumlusu
@@ -1546,7 +1521,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 scope="pii",
                 item_count=s["onay_sayi"],
                 outcome="onaylandi",
-                detail={"gun": s["yeni"]},
+                detail={"gun": gun},
             )
         if payload.anonymize_acknowledge:
             # ⚠️ D2.54 · A-06 / A-09: onay ESİĞE ve o anki bekleyen SAYIYA bağlı yazılır (eşik değişirse geçersiz); kim, ne zaman, kaç
@@ -1560,7 +1535,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 db.anonim_onayi_yaz(gun=_kv.ESIK_GUN, sayi=sayi, kim=cozumlenmis_operator(request))
                 return int(_kv.ESIK_GUN), sayi
 
-            gun, sayi = await asyncio.to_thread(_anonim_onayla)
+            esik, sayi = await asyncio.to_thread(_anonim_onayla)
             logger.warning("KVKK: operator 5 yil inaktif hasta anonimlestirmesini ONAYLADI (%d hasta bekliyor).", sayi)
             _iz.kimlikli_yaz(
                 request,
@@ -1568,7 +1543,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 scope="kvkk",
                 item_count=sayi,
                 outcome="onaylandi",
-                detail={"gun": gun},
+                detail={"gun": esik},
             )
         if payload.anonymize_revoke:
             onceki_onay = await asyncio.to_thread(db.anonim_onayi_iptal)

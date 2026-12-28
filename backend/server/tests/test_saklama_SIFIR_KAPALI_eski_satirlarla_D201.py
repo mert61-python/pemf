@@ -58,11 +58,11 @@ def _eski_satirlar(db) -> dict:
     with db._get_connection() as c:
         c.execute("UPDATE session_events SET created_at=? WHERE id=?", (simdi - 400 * GUN, olay))
         c.execute("UPDATE outbox_messages SET status='dead', available_at=? WHERE id=?", (simdi - 400 * GUN, kutu))
-        eski_tarih = time.strftime("%Y-%m-%d", time.localtime(simdi - 400 * GUN))
+        eski_tarih = time.strftime("%Y-%m-%d", time.localtime(simdi - 2000 * GUN))  # adların süresi SABİT 5 yıl (DS-10)
         c.execute("UPDATE treatment_sessions SET session_date=? WHERE id=?", (eski_tarih, sid))
         c.commit()
     db.pii_onayla(
-        gun=365, sayi=1
+        gun=1825, sayi=1
     )  # operatör geri dönüşsüz maskelemeyi DAHA ÖNCE onaylamış — süre 0 olunca yine de maskelenmemeli
     return {"sid": sid, "olay": olay, "kosu": kosu, "kutu": kutu}
 
@@ -97,20 +97,10 @@ def test_KRITIK_tum_sureler_SIFIR_eski_satirlar_YERINDE_sayaclar_SIFIR(db):
     assert all(v == 0 for v in rapor.values()), f"adım kapalıyken rapor işlem bildiriyor: {rapor}"
 
 
-def test_KRITIK_operatorun_SECTIGI_pii_suresi_SIFIR_cagiranin_365ini_EZER(db):
-    """Arayüzde "Kapalı" seçen klinikte (pii_retention_days=0) çağıranın 365'i maskelemeyi açmamalı."""
-    k = _eski_satirlar(db)
-    db.pii_suresi_yaz(0)
-    rapor = db.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365, dose_retain_days=0
-    )
-    assert _say(db, k)["ad"] == "Pamuk Eski", "operatör maskelemeyi KAPATMIŞKEN eski seansın adı maskelendi"
-    assert rapor["sessions_pii_redacted"] == 0 and rapor.get("pii_pending", 0) == 0, rapor
-
-
 def test_KRITIK_GERCEK_headless_bakim_turu_PEMF_RETAIN_SIFIR_hicbir_sey_silmez(db, monkeypatch):
     """Üretimdeki asıl silici (`maintenance/headless_db_maintenance`) ortamdaki `0`ı "adım kapalı" okumalı.
-    MUTASYON: `_retain_days` 0'ı varsayılana çevirirse (`… or default`) → KIRMIZI."""
+    MUTASYON: `_retain_days` 0'ı varsayılana çevirirse (`… or default`) → KIRMIZI.
+    DS-10: adların süresi ortamdan okunmaz (SABİT 5 yıl) — operatörün onayladığı 5 yıllık maskeleme bu ayarlarla kapanmaz."""
     from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     k = _eski_satirlar(db)
@@ -119,11 +109,12 @@ def test_KRITIK_GERCEK_headless_bakim_turu_PEMF_RETAIN_SIFIR_hicbir_sey_silmez(d
     bakim = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)  # iş parçacığı kurulmaz; GERÇEK tur gövdesi koşar
     bakim.db = db
     bakim._run_maintenance()
-    assert _say(db, k) == _YERINDE, f"PEMF_RETAIN_*=0 iken headless bakım turu sildi/maskeledi: {_say(db, k)}"
+    son = _say(db, k)
+    assert son == {**_YERINDE, "ad": "[REDACTED]"}, f"PEMF_RETAIN_*=0 iken headless bakım turu sildi: {son}"
 
 
 def test_KARSIT_varsayilan_surelerle_ayni_eski_satirlar_SILINIR_ve_MASKELENIR(db):
-    """Araç kör değil: aynı satırlar varsayılan sürelerle (90/3650/365/30/365 + onay) gerçekten gider."""
+    """Araç kör değil: aynı satırlar varsayılan sürelerle (90/3650/365/30/1825 + onay) gerçekten gider."""
     k = _eski_satirlar(db)
     rapor = db.apply_data_retention_policy()
     son = _say(db, k)

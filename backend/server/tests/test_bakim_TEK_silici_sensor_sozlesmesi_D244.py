@@ -139,7 +139,7 @@ def test_KRITIK_A33_device_env_saklama_sureleri_BACKEND_varsayilanlariyla_AYNI()
         and isinstance(d.args[0], ast.Constant)
         and isinstance(d.args[1], ast.Constant)
     }
-    assert len(kod) == 5, f"araç: headless saklama çağrıları okunamadı: {kod}"
+    assert len(kod) == 4, f"araç: headless saklama çağrıları okunamadı: {kod}"
     metin = (kok / "infra" / "deploy" / "device.env").read_text(encoding="utf-8")
     belge = {a: int(v) for a, v in re.findall(r"^#\s*(PEMF_RETAIN_[A-Z_]+)=(\d+)\s*$", metin, re.M)}
     etkin = re.findall(r"^\s*PEMF_RETAIN_[A-Z_]+\s*=", metin, re.M)

@@ -7,6 +7,8 @@ süre 365'e düşürülünce, genişleyen kapsam (365–1825 gün arası seansla
 turunda GERİ DÖNÜŞSÜZ maskeleniyordu.
 GERÇEK: TreatmentHistoryDB (sentetik, tmp), `/api/settings/retention` uçları (TestClient), headless bakım turunun GERÇEK gövdesi
 (`HeadlessDBMaintenance._run_maintenance`). Sahte: yalnız DB/uygulama dizini yönlendirmesi.
+DS-10 (2.4.4 · Y549): süre SABİT 5 yıl oldu — süre seçimi / ortam değişkeni senaryoları kalktı; eski seçimin 5 yıla geçişi ve eski onayın
+taşınmaması `test_retention_is_fixed_five_years.py`'de ölçülür. Bu dosyada kalan: bayat ekran, süresiz eski onay, kapsam değişimi, kayıt.
 ⚠️ Maskeleme OPT-IN kalır (varsayılan-açık YAPILMAZ — Ö.4); bu kapı yalnız onayın kapsamını ölçer.
 """
 
@@ -20,8 +22,8 @@ from fastapi.testclient import TestClient
 
 from pemf_testkit import kok
 
-ESKI_AD = "Pamuk Dörtyüz"  # 400 günlük seans: 365 günlük süreye GİRER, 1825'e girmez
-TAZE_AD = "Boncuk Taze"  # 10 günlük seans: hiçbir sürede maskelenmez
+ESKI_AD = "Pamuk İkibin"  # 2000 günlük seans: 5 yıllık süre dolmuş
+TAZE_AD = "Boncuk Taze"  # 10 günlük seans: süresi dolmamış, maskelenmez
 
 
 def _eski_seans(db, ad, gun_once):
@@ -42,7 +44,7 @@ def _adlar(db):
 
 
 def _headless_tur(db):
-    """Headless bakım turunun GERÇEK gövdesi (6 sa'lik döngünün bir turu) — süre `PEMF_RETAIN_PII_DAYS`/operatör ayarından."""
+    """Headless bakım turunun GERÇEK gövdesi (6 sa'lik döngünün bir turu) — süre SABİT 5 yıl (DS-10)."""
     from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
 
     bakim = HeadlessDBMaintenance.__new__(HeadlessDBMaintenance)
@@ -62,7 +64,7 @@ def o(tmp_path, monkeypatch):
     for ad in ("PEMF_RETAIN_SENSOR_DAYS", "PEMF_RETAIN_DOSE_DAYS", "PEMF_RETAIN_EVENT_DAYS", "PEMF_RETAIN_OUTBOX_DAYS"):
         monkeypatch.setenv(ad, "0")
     db = thm.TreatmentHistoryDB(tmp_path / "gecmis")
-    _eski_seans(db, ESKI_AD, 400)
+    _eski_seans(db, ESKI_AD, 2000)
     _eski_seans(db, TAZE_AD, 10)
     monkeypatch.setattr(api, "_app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(sr, "_pii_ayar_db", lambda: db)
@@ -79,75 +81,10 @@ def _durum(o):
     return r.json()
 
 
-def test_KRITIK_A09_sure_KISALINCA_genisleyen_kapsam_YENI_ONAYSIZ_maskelenmez_ve_bekleyen_GOSTERILIR(o):
-    """Plan kapısı: 1825 gün onaylı → süre GERÇEK uçla 365'e düşer → GERÇEK bakım turu 400 günlük seansı MASKELEMEZ; ekran onaysız
-    der ve 1 bekleyen gösterir. Yeni onaydan sonra maskelenir. MUTASYON: onay süreden bağımsız boolean → KIRMIZI."""
-    c = o.c
-    assert c.post("/api/settings/retention", json={"days": 1825}).status_code == 200
-    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
-    assert _durum(o)["acknowledged"] is True
-    _headless_tur(o.db)
-    assert ESKI_AD in _adlar(o.db), "aparat: 1825 günlük süreyle 400 günlük seans maskelenmemeliydi"
-
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    d = _durum(o)
-    _headless_tur(o.db)
-    assert ESKI_AD in _adlar(o.db), (
-        "süre 1825 → 365 kısalınca genişleyen kapsam YENİ ONAY istenmeden GERİ DÖNÜŞSÜZ maskelendi (A-09)"
-    )
-    assert (d["days"], d["acknowledged"], d["pending"]) == (365, False, 1), (
-        f"süre değişince ekran yeni onay istemiyor / etkilenecek kayıt sayısını göstermiyor (A-09): {d}"
-    )
-
-    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
-    _headless_tur(o.db)
-    assert ESKI_AD not in _adlar(o.db) and TAZE_AD in _adlar(o.db), "yeni onaydan sonra 365 günlük kapsam maskelenmeli"
-
-
-def test_KRITIK_A09_her_DEGISIMDE_yeni_onay_geri_donus_eski_onayi_CANLANDIRMAZ(o):
-    """365 onaylı → 730 → yeniden 365: A-09 'her değiştiğinde' — eski onay kendiliğinden geri gelmez."""
-    c = o.c
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
-    assert c.post("/api/settings/retention", json={"days": 730}).status_code == 200
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    _headless_tur(o.db)
-    assert ESKI_AD in _adlar(o.db), "süre değişip geri dönünce eski onayla maskelendi (A-09: her değişimde yeni onay)"
-    assert _durum(o)["acknowledged"] is False
-
-
-def test_KARSIT_ayni_sureye_yeniden_basmak_onayi_DUSURMEZ(o):
-    """Değişmeyen süre (aynı düğmeye tekrar basmak) onayı geçersiz kılmaz — yalnız gerçek DEĞİŞİM yeni onay ister."""
-    c = o.c
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    _headless_tur(o.db)
-    assert ESKI_AD not in _adlar(o.db) and TAZE_AD in _adlar(o.db)
-
-
-def test_KRITIK_A09_ortam_degiskeniyle_degisen_sure_de_onayi_GECERSIZ_kilar(o, monkeypatch):
-    """Operatör süre seçmemişse etkin süre `PEMF_RETAIN_PII_DAYS`'tir (vars. 365). Onay 365'e verildi; kurulum ortamı 30'a
-    çekilince (kapsam genişler) yeni onay olmadan maskelenmez."""
-    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
-    with o.db._get_connection() as c:
-        c.execute(
-            "UPDATE treatment_sessions SET session_date=? WHERE patient_name=?",
-            ((datetime.now() - timedelta(days=100)).strftime("%Y-%m-%d"), ESKI_AD),
-        )
-        c.commit()
-    monkeypatch.setenv("PEMF_RETAIN_PII_DAYS", "30")
-    _headless_tur(o.db)
-    assert ESKI_AD in _adlar(o.db), "ortamla 365 → 30 kısalan süre eski onayla maskeledi (A-09)"
-    d = _durum(o)
-    assert (d["days"], d["acknowledged"], d["pending"]) == (30, False, 1), d
-
-
 def test_KRITIK_bayat_ekrandan_onay_REDDEDILIR_409(o):
-    """Operatör 1825'i görüp onaylarken süre başka yerden 365'e çekildiyse onay 365'e YAZILMAZ (görmediği kapsamı onaylamış olurdu)."""
+    """1 yıl gösteren eski ekrandan (2.4.3 telefonu) gelen onay YAZILMAZ — operatör 5 yıllık kapsamın sayısını görmedi."""
     c = o.c
-    assert c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    r = c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825})
+    r = c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365})
     assert r.status_code == 409, f"bayat ekrandan gelen onay kabul edildi: {r.status_code} {r.text[:200]}"
     assert _durum(o)["acknowledged"] is False
     _headless_tur(o.db)
@@ -166,7 +103,7 @@ def test_KRITIK_eski_bicim_SURESIZ_onay_hicbir_sureye_GECERLI_DEGIL(o):
 
 def test_KRITIK_A09_maskeleme_KAPSAMI_degisince_onay_GECERSIZ(o, monkeypatch):
     """Maskelenen alan kümesi (seans parametrelerindeki PII adları) bir sürümde genişlerse eski onay o kapsamı kapsamaz."""
-    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
+    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
     monkeypatch.setattr(
         type(o.db), "_PII_PARAM_NAMES", frozenset(set(type(o.db)._PII_PARAM_NAMES) | {"patient_yeni_alan"})
     )
@@ -177,24 +114,26 @@ def test_KRITIK_A09_maskeleme_KAPSAMI_degisince_onay_GECERSIZ(o, monkeypatch):
 
 def test_KRITIK_onay_SURE_SAYI_ve_KIMLIKLE_kayda_gecer_iz_sureyi_tasir(o):
     """Onay {gun, sayi, zaman, kim} — 'etkilenecek kayıt sayısı' onay anında kayda geçer; denetim izi süreyi ve sayıyı taşır."""
-    assert o.c.post("/api/settings/retention", json={"days": 365}).status_code == 200
-    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
+    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
     onay = o.db.pii_onayi_oku()
-    assert (onay["gun"], onay["sayi"]) == (365, 1) and onay["zaman"], onay
+    assert (onay["gun"], onay["sayi"]) == (1825, 1) and onay["zaman"], onay
     iz = o.db.denetim_oku(10, "retention.onay")
-    assert iz and iz[0]["item_count"] == 1 and json.loads(iz[0]["detail"])["gun"] == 365, iz
+    assert iz and iz[0]["item_count"] == 1 and json.loads(iz[0]["detail"])["gun"] == 1825, iz
     d = _durum(o)
-    assert (d["approvedDays"], d["approvedCount"]) == (365, 1), d
+    assert (d["approvedDays"], d["approvedCount"]) == (1825, 1), d
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
+)
 def test_KRITIK_arayuz_fiksturu_GERCEK_bayat_onay_yanitiyla_AYNI(o):
-    """Arayüz yarısı (`screens/__tests__/veriSaklamaPiiOnay.D255.web.test.tsx`) bu GERÇEK yanıtı okur: 1825 onaylıydı, süre 365'e
-    düştü → onaysız, 1 bekleyen, eski onay 1825 günlüktü. Bayatlarsa KIRMIZI; yenilemek: `D255_FIKSTUR_YAZ=1` (S-A2.5)."""
+    """Arayüz yarısı (`screens/__tests__/veriSaklamaPiiOnay.D255.web.test.tsx`) bu GERÇEK yanıtı okur: 2.4.3'te 365 gün
+    onaylıydı, süre sabit 5 yıl oldu → onaysız, 1 bekleyen, eski onay 365 günlüktü. Bayatlarsa KIRMIZI; yenilemek: `D255_FIKSTUR_YAZ=1` (S-A2.5)."""
     import os
 
-    assert o.c.post("/api/settings/retention", json={"days": 1825}).status_code == 200
-    assert o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
-    assert o.c.post("/api/settings/retention", json={"days": 365}).status_code == 200
+    o.db.pii_onayla(gun=365, sayi=1, kim="")
     r = o.c.get("/api/settings/retention")
     govde = r.json()
     govde.pop("anonymization", None)  # D2.54 bloğu kendi fikstüründe; bu fikstür PII onayını taşır

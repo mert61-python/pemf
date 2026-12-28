@@ -260,7 +260,7 @@ class HeadlessDBMaintenance:
                 dose_retain_days=self._retain_days("PEMF_RETAIN_DOSE_DAYS", 3650),
                 event_retain_days=self._retain_days("PEMF_RETAIN_EVENT_DAYS", 365),
                 dead_outbox_retain_days=self._retain_days("PEMF_RETAIN_OUTBOX_DAYS", 30),
-                pii_retain_days=self._retain_days("PEMF_RETAIN_PII_DAYS", 365),
+                # DS-10 (Y549): adların süresi SABİT 5 yıl (`thdb_pii.PII_SAKLAMA_GUN`) — ortamdan / ayardan DEĞİŞMEZ, onaysız maskeleme yok.
             )
             logger.info("DB bakim+retention tamam: maintenance=%s retention=%s", m, r)
         except Exception:

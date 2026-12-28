@@ -29,6 +29,10 @@ from typing import Dict, Optional
 
 
 class PiiKarisimi:
+    #: DS-10 (Y549, sahip): seans kayıtlarındaki adların saklama süresi SABİT 5 yıl (gün) — hasta anonimleştirme eşiğiyle
+    #: (`kvkk_anonimlestirme.ESIK_GUN`) aynı. Operatör ayarı ve ortam değişkeni yok; maskeleme yine yalnız ONAYLA (A-09).
+    PII_SAKLAMA_GUN = 1825
+
     #: PII TAŞIMAYAN değerler (maskeli ya da anonimleşmiş) — maskelenecek sayılmaz, yeniden yazılmaz (D2.58).
     _PII_SIZ_DEGERLER = ("[REDACTED]", "[ANONIM]")
 
@@ -59,7 +63,7 @@ class PiiKarisimi:
         olay = f"EXISTS (SELECT 1 FROM session_events e WHERE e.session_id = treatment_sessions.id AND ({olay}))"
         return "(" + " OR ".join((seans, param, olay)) + ")", adlar
 
-    def redaksiyon_bekleyen_sayisi(self, retain_days: int = 365) -> Optional[int]:
+    def redaksiyon_bekleyen_sayisi(self, retain_days: int = PII_SAKLAMA_GUN) -> Optional[int]:
         """Bu ayarla KAÇ seans maskelenecek? (kuru çalışma — hiçbir şey değiştirmez)
 
         ⚠️ DENETİM 2026-08-09 (Tier 1): maskeleme GERİ DÖNÜŞSÜZ ve tamamen SESSİZ çalışıyordu.
@@ -172,21 +176,31 @@ class PiiKarisimi:
         )
 
     def pii_suresi_oku(self) -> Optional[int]:
-        """Operatörün seçtiği süre (gün) ya da None (ayarlanmamış)."""
+        """Eski sürümde seçilmiş süre (gün) ya da None. DS-10: süreyi BELİRLEMEZ — yalnız geçiş (`pii_suresini_sabitle`) okur."""
         v = self._get_system_setting(self.PII_SURE_ANAHTARI)
         try:
             return int(v) if v is not None else None
         except (TypeError, ValueError):
             return None
 
-    def pii_suresi_yaz(self, gun: int) -> None:
-        """Saklama süresini ayarla. 0 → maskeleme KAPALI (tıbbi-hukuki saklama ülkeye göre
-        değişir; karar operatöründür)."""
+    def pii_suresini_sabitle(self) -> None:
+        """DS-10 (Y549): 2.4.3 ve öncesinde seçilmiş süre (Kapalı / 1 / 2 yıl) BİR KEZ 5 yıla geçer; o süreye verilmiş onay TAŞINMAZ. İz
+        `retention.sure` (önceki süreyle). Seçim yoksa ya da zaten 5 yılsa hiçbir şey yazılmaz."""
+        eski = self._get_system_setting(self.PII_SURE_ANAHTARI)
+        if eski is None or str(eski) == str(self.PII_SAKLAMA_GUN):
+            return
+        self.pii_onayi_iptal("sure_sabitlendi")  # önce onay düşer: yarıda kalan geçiş eski onayla maskelemesin
         self._set_system_setting(
-            self.PII_SURE_ANAHTARI, str(max(0, int(gun))), "Seans PII maskeleme suresi (gun); 0 = kapali"
+            self.PII_SURE_ANAHTARI, str(self.PII_SAKLAMA_GUN), "Seans PII maskeleme suresi (gun); SABIT 5 yil"
+        )
+        self.denetim_yaz(
+            "retention.sure",
+            scope="pii",
+            item_count=self.PII_SAKLAMA_GUN,
+            detail={"onceki": str(eski), "neden": "sabit_5_yil"},
         )
 
-    def redact_old_session_pii(self, retain_days: int = 365) -> Dict[str, int]:
+    def redact_old_session_pii(self, retain_days: int = PII_SAKLAMA_GUN) -> Dict[str, int]:
         """Eski seans kayıtlarında PII alanlarını maskele."""
         report = {
             'sessions_redacted': 0,

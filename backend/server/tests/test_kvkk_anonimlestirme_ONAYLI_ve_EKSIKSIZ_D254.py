@@ -273,7 +273,7 @@ def test_KRITIK_API_bekleyen_sayi_gosterilir_onay_ESIK_ve_SAYIYLA_kayda_gecer(o,
     c = api_istemcisi
     durum = c.get("/api/settings/retention").json()["anonymization"]
     assert (durum["days"], durum["acknowledged"], durum["pending"]) == (1825, False, 1), durum
-    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365}).status_code == 200
+    assert c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825}).status_code == 200
     assert o.tdb.anonim_onayi_oku() is None, "PII maskeleme onayı anonimleştirme onayı SAYILMAMALI (ayrı karar)"
     assert c.post("/api/settings/retention", json={"anonymize_acknowledge": True}).status_code == 200
     onay = o.tdb.anonim_onayi_oku()
@@ -284,6 +284,11 @@ def test_KRITIK_API_bekleyen_sayi_gosterilir_onay_ESIK_ve_SAYIYLA_kayda_gecer(o,
     assert kv.tur(o.pdb, o.tdb)["anonimlestirilen"] == 1 and o.pdb.get_patient(pid)["name"] == "[ANONIM]"
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
+)
 def test_KRITIK_arayuz_fiksturu_GERCEK_retention_yanitiyla_AYNI(o, api_istemcisi):
     """Arayüz yarısı (`screens/__tests__/veriSaklamaAnonim.D254.web.test.tsx`) bu GERÇEK yanıtı okur (jest Python koşturamaz):
     onaysız, 1 hasta bekliyor. Bayatlarsa KIRMIZI; yenilemek: `D254_FIKSTUR_YAZ=1` (yalnız dosyanın tamamı yeşilken kalıcı — S-A2.5)."""

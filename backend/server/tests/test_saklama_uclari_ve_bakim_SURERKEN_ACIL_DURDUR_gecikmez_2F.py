@@ -127,7 +127,7 @@ def test_KRITIK_retention_onay_yazimlari_ve_bakim_turu_KILITTE_beklerken_ACIL_DU
 
 
 def test_KRITIK_PII_sure_ve_onay_yazimlari_KILITTE_beklerken_ACIL_DURDUR_gecikmez(o):
-    """D2.55: `POST /api/settings/retention` `days` ve `acknowledge` yazımları (eskiden olay döngüsünde senkron) kilitte beklerken."""
+    """D2.55: `POST /api/settings/retention` `acknowledge` yazımları (eskiden olay döngüsünde senkron) kilitte beklerken."""
 
     async def _s():
         async with _istemci(o) as c:
@@ -137,10 +137,10 @@ def test_KRITIK_PII_sure_ve_onay_yazimlari_KILITTE_beklerken_ACIL_DURDUR_gecikme
                 yazimlar = [
                     asyncio.create_task(c.post("/api/settings/retention", json=g))
                     for g in (
-                        {"days": 730},
-                        {"days": 365},
-                        {"acknowledge": True, "acknowledge_days": 365},
-                        {"acknowledge": True, "acknowledge_days": 365},
+                        {"acknowledge": True, "acknowledge_days": 1825},
+                        {"acknowledge": True, "acknowledge_days": 1825},
+                        {"acknowledge": True, "acknowledge_days": 1825},
+                        {"acknowledge": True, "acknowledge_days": 1825},
                     )
                 ]
                 acil = asyncio.create_task(c.post("/api/hardware/emergency_stop"))
@@ -154,7 +154,7 @@ def test_KRITIK_PII_sure_ve_onay_yazimlari_KILITTE_beklerken_ACIL_DURDUR_gecikme
 
     r, sure, stop, bekleyen_yazim = asyncio.run(_s())
     assert r.status_code == 200 and stop >= 1, f"kilitte ACİL DURDUR çalışmadı: {r.status_code} stop={stop}"
-    assert sure < 1.0, f"PII süre/onay yazımları kilitte beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
+    assert sure < 1.0, f"PII onay yazımları kilitte beklerken ACİL DURDUR {sure:.2f} sn bekledi (Ö.4-Y8)"
     assert bekleyen_yazim == 4, f"aparat: yazımlar ACİL DURDUR sırasında kilitte beklemiyordu ({bekleyen_yazim}/4)"
 
 

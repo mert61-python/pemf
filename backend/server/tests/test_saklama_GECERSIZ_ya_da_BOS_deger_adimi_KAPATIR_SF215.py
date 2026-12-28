@@ -83,18 +83,6 @@ def test_KRITIK_gecersiz_ya_da_bos_deger_SILMEZ_ve_UYARIR(ortam, monkeypatch, ca
     assert "PEMF_RETAIN_DOSE_DAYS" in uyarilar and "KAPALI" in uyarilar, f"geçersiz değer SESSİZ: {uyarilar[:400]}"
 
 
-def test_KRITIK_gecersiz_PII_suresi_ekranda_KAPALI_ve_turda_maskelenmez(ortam, monkeypatch):
-    """Ekran ve tur aynı okuyucu: geçersiz `PEMF_RETAIN_PII_DAYS` → ekran 0 gün (Maskeleme KAPALI), bekleyen yok, onay sorulmaz."""
-    from fastapi.testclient import TestClient
-    from pemf_backend.api import system_router as sr
-
-    api, db = ortam
-    monkeypatch.setattr(sr, "_pii_ayar_db", lambda: db)
-    monkeypatch.setenv("PEMF_RETAIN_PII_DAYS", "bir yil")
-    durum = TestClient(api.app, client=("127.0.0.1", 51957)).get("/api/settings/retention").json()
-    assert (durum["days"], durum["pending"]) == (0, 0), f"geçersiz PII süresi ekranda kapalı görünmüyor: {durum}"
-
-
 def test_KARSIT_gecerli_deger_UYGULANIR(ortam, monkeypatch):
     api, db = ortam
     for ad in ("PEMF_RETAIN_SENSOR_DAYS", "PEMF_RETAIN_DOSE_DAYS", "PEMF_RETAIN_EVENT_DAYS"):

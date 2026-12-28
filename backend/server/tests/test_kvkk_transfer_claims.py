@@ -122,14 +122,13 @@ def test_bayrak_ACILINCA_hasta_yolu_calisir(monkeypatch):
 # saklama kapısı metinde "365" yoksa ATLANIYOR, varsa `backend/server/src/pemf_backend/database/` içinde herhangi bir "365" geçmesini yeterli sayıyordu.
 # Şimdi: (a) `_publish_device_registry` içindeki HER sözlük anahtarı (RPC `p_` öneki soyulur) + `**_surum_alanlari()`nın ürettiği HER
 # anahtar AST ile çıkarılır; her biri metindeki karşılığa eşlenmeli, eşlemesi olmayan YENİ alan doğrudan KIRMIZI. (b) Devrede olan
-# saklama varsayılanları (headless bakımın `_retain_days(...)` çağrıları, ayar ucunun `_PII_VARSAYILAN_GUN`'ü, günlük bakımın
+# saklama varsayılanları (headless bakımın `_retain_days(...)` çağrıları, adların SABİT süresi `thdb_pii.PII_SAKLAMA_GUN`, günlük bakımın
 # anonimleştirme eşiği) AST ile okunur ve §6'daki `data-saklama` maddelerinde aynı sayı aranır; madde/süre yoksa SKIP değil FAIL.
 # (c) Geçmiş PII maskesi (`PEMF_MASK_HISTORY_PII`) varsayılanı KAPALI pinlenir — metin maskelemeyi "opt-in" anlatır (Ö.4: varsayılan-açık
 # maske GERİ EKLENMEZ).
 
 _SYNC = KOK / "backend" / "server" / "src" / "pemf_backend" / "network" / "sync_worker.py"
 _HEADLESS = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "headless_db_maintenance.py"
-_ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "system_router.py"
 _PII = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_pii.py"
 _API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
 _KVKK = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "kvkk_anonimlestirme.py"
@@ -217,6 +216,25 @@ def _modul_sabiti(yol, ad):
     raise AssertionError(f"{yol.name}: {ad} bulunamadı (kod değişmiş)")
 
 
+def _maskeleme_suresi() -> int:
+    """DS-10 (Y549): seans kayıtlarındaki adların süresi SABİT — `PiiKarisimi.PII_SAKLAMA_GUN` (ayar / ortam değişkeni yok)."""
+    sinif = [
+        d
+        for d in ast.parse(_PII.read_text(encoding="utf-8")).body
+        if isinstance(d, ast.ClassDef) and d.name == "PiiKarisimi"
+    ]
+    assert len(sinif) == 1, "thdb_pii.py: PiiKarisimi bulunamadı (kod değişmiş)"
+    for d in sinif[0].body:
+        if isinstance(d, ast.Assign) and getattr(d.targets[0], "id", "") == "PII_SAKLAMA_GUN":
+            return int(d.value.value)
+    raise AssertionError("thdb_pii.py: PII_SAKLAMA_GUN bulunamadı (kod değişmiş)")
+
+
+#: DS-10 → WS2 (2.4.4): kod 5 yıla geçti, sitenin gizlilik metni (`yasal.json` 40 / 41) sahibin onayıyla AYNI SÜRÜMDE değişir. O ana dek yalnız
+#: bu tek fark (metin 365 · kod 1825) bilinir; metin değişince ya da başka sayı yazınca kapı KIRMIZI → bu satır o commit'te silinir.
+_METIN_BEKLENEN_GECIS = {"maskeleme": (365, 1825)}
+
+
 def _anonimlestirme_esigi() -> int:
     """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `pemf_backend.maintenance.kvkk_anonimlestirme.tur`u çağırır, eşik o modülün
     `ESIK_GUN`ü. Günlük döngüde sabit eşikli eski `anonymize_inactive_patients(<gün>)` çağrısı KALMAMALI (iki eşik = metin birine yanlış)."""
@@ -254,12 +272,15 @@ def test_KRITIK_saklama_sureleri_metinde_DEVREDEKI_kod_varsayilanlariyla_AYNI(me
         "sensor": v["PEMF_RETAIN_SENSOR_DAYS"],
         "doz": v["PEMF_RETAIN_DOSE_DAYS"],
         "olay": v["PEMF_RETAIN_EVENT_DAYS"],
-        "maskeleme": v["PEMF_RETAIN_PII_DAYS"],
+        "maskeleme": _maskeleme_suresi(),
         "anonim": _anonimlestirme_esigi(),
     }
     maddeler = _saklama_maddeleri(metin)
     eksik = sorted(set(beklenen) - set(maddeler))
     assert not eksik, f"§6 Saklama Süresi'nde madde YOK: {eksik} (yazılım bu süreleri uyguluyor — A-38)"
+    for anahtar, (metindeki, koddaki) in _METIN_BEKLENEN_GECIS.items():
+        assert beklenen[anahtar] == koddaki, f"'{anahtar}' geçiş kaydı bayat: kod artık {beklenen[anahtar]} gün"
+        beklenen[anahtar] = metindeki
     for anahtar, gun in beklenen.items():
         assert f"{gun} gün" in maddeler[anahtar], (
             f"§6 '{anahtar}' maddesi kodun uyguladığı {gun} günü söylemiyor: {maddeler[anahtar]!r}"
@@ -289,9 +310,10 @@ def test_KRITIK_A07_kritik_olaylar_SURESIZ_anlatilir(metin):
 
 
 def test_KRITIK_maskeleme_suresi_ayar_ucu_ve_bakimda_AYNI():
-    """Ayarlar ekranının gösterdiği varsayılan (`_PII_VARSAYILAN_GUN`) ile bakımın uyguladığı aynı olmalı — biri değişirse metin
-    ikisinden birine göre yanlış olur. MUTASYON: `_PII_VARSAYILAN_GUN = 180` → KIRMIZI."""
-    assert int(_modul_sabiti(_ROUTER, "_PII_VARSAYILAN_GUN")) == _retain_varsayilanlari()["PEMF_RETAIN_PII_DAYS"]
+    """Ayarlar ekranının gösterdiği süre, bakımın uyguladığı süre ve anonimleştirme eşiği TEK sabitten gelir (DS-10); bakım turu süreyi
+    ortamdan geçirmez. MUTASYON: `PII_SAKLAMA_GUN = 180` ya da `pii_retain_days=self._retain_days(…)` geri gelir → KIRMIZI."""
+    assert _maskeleme_suresi() == _anonimlestirme_esigi() == 1825
+    assert "PEMF_RETAIN_PII_DAYS" not in _retain_varsayilanlari()
 
 
 def test_KRITIK_A09_maskeleme_onayi_SUREYE_bagli_anlatilir(metin):

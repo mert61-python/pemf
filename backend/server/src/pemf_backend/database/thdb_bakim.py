@@ -32,6 +32,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from pemf_backend.common import ceviri
+from pemf_backend.database.thdb_pii import PiiKarisimi
 
 _SAAT_SUPHESI_DESENI = re.compile(r"^(geride|ileri): cihaz saati (\S+ \S+), son gorulen (\S+ \S+)$")
 
@@ -303,7 +304,7 @@ class BakimKarisimi:
         sensor_retain_days: int = 90,
         event_retain_days: int = 365,
         dead_outbox_retain_days: int = 30,
-        pii_retain_days: int = 365,
+        pii_retain_days: int = PiiKarisimi.PII_SAKLAMA_GUN,
         #: ⚠️ DOZ kaydı AYRI saat (denetim 2026-08-17). Eskiden `sensor_retain_days`e bağlıydı;
         #: uygulanan doz 90 günde siliniyordu. `0 = adım kapalı` sözleşmesi burada da geçerli.
         dose_retain_days: int = 3650,
@@ -345,15 +346,12 @@ class BakimKarisimi:
         # ── PII MASKELEME: OPERATÖR ONAYI OLMADAN ÇALIŞMAZ (2026-08-09 denetimi, Tier 1) ──────
         # Maskeleme GERİ DÖNÜŞSÜZDÜR ve tamamen SESSİZ çalışıyordu: klinik 366. günde hasta adı
         # yerine `[REDACTED]` görüyor, sebebini hiçbir yerde bulamıyor, "veritabanım bozuldu"
-        # diye destek arıyordu. Süre yalnız bir ortam değişkeniyle (PEMF_RETAIN_PII_DAYS)
-        # ayarlanabiliyordu — hiçbir veteriner bunu bilmez.
+        # diye destek arıyordu.
         #
         # Yeni kural: maskelenecek KAYIT VARSA ve operatör bunu ONAYLAMAMIŞSA, hiçbir şey
         # maskelenmez; rapor `pii_pending` ile kaç kaydın beklediğini söyler ve arayüz sorar.
-        # Operatörün seçtiği süre varsa ortam değişkenini EZER (ayar arayüzden yönetilir).
-        _secilen = self.pii_suresi_oku()
-        if _secilen is not None:
-            pii_retain_days = _secilen
+        # DS-10 (Y549): süre SABİT 5 yıl; eski sürümde seçilmiş süre burada bir kez 5 yıla geçer, eski onay taşınmaz.
+        self.pii_suresini_sabitle()
         report['pii_pending'] = 0
         if pii_retain_days and pii_retain_days > 0:
             # D2.55 · A-09: onay BU süreye ve maskeleme kapsamına verilmiş olmalı (süre kısalınca genişleyen kapsam yeni onay ister).

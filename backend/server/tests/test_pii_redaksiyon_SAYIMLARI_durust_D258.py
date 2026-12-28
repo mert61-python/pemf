@@ -78,17 +78,17 @@ def o(tmp_path, monkeypatch):
 def test_KRITIK_B389_ikinci_tur_HICBIR_sey_saymaz_iz_TEKRARLANMAZ(o):
     """Plan kapısı (a): GERÇEK bakım turu ardışık iki kez → ikinci turda maskelenen 0 ve denetim izinde TEK 'maskelendi' olayı.
     MUTASYON: maskeli-satır dışlayıcısı silinir → KIRMIZI."""
-    _seans(o.db, "Pamuk Eski", 400, parametreler={"patient_owner_email": "sahip@ornek.com"})
+    _seans(o.db, "Pamuk Eski", 2000, parametreler={"patient_owner_email": "sahip@ornek.com"})
     _seans(o.db, "Boncuk Taze", 10)
-    o.db.pii_onayla(gun=365, sayi=1)
+    o.db.pii_onayla(gun=1825, sayi=1)
     r1 = o.db.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365
+        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=1825
     )
     assert (r1["sessions_pii_redacted"], r1["parameters_pii_redacted"]) == (1, 1), f"aparat: ilk tur maskelemedi: {r1}"
     _headless_tur(o.db)
     _headless_tur(o.db)
     r3 = o.db.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365
+        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=1825
     )
     assert (r3["sessions_pii_redacted"], r3["parameters_pii_redacted"]) == (0, 0), (
         f"zaten maskeli satır yeniden 'maskelendi' sayıldı (B-3.89): {r3}"
@@ -103,17 +103,17 @@ def test_KRITIK_B389_ikinci_tur_HICBIR_sey_saymaz_iz_TEKRARLANMAZ(o):
 def test_KRITIK_B389_PIIsiz_satir_SAYILMAZ_maskelenecek_alan_SAYILIR_bekleyen_ile_AYNI_olcut(o):
     """`[ANONIM]` ad + boş hekim (anonimleşmiş, PII'siz) satır ne bekleyen ne maskelenen sayılır; yalnız hekim adı olan satır sayılır
     ve maskelenir; adı zaten maskeli ama parametresinde PII kalan seans bekleyen sayılır. Bekleyen = gerçekten değişen seans sayısı."""
-    _seans(o.db, "[ANONIM]", 400, operator="")  # PII yok
-    _seans(o.db, "", 400, operator="Dr. Hekim")  # yalnız hekim adı
+    _seans(o.db, "[ANONIM]", 2000, operator="")  # PII yok
+    _seans(o.db, "", 2000, operator="Dr. Hekim")  # yalnız hekim adı
     sid_p = _seans(
-        o.db, "[REDACTED]", 400, operator="[REDACTED]", parametreler={"patient_owner_email": "kalan@ornek.com"}
+        o.db, "[REDACTED]", 2000, operator="[REDACTED]", parametreler={"patient_owner_email": "kalan@ornek.com"}
     )
-    assert o.db.redaksiyon_bekleyen_sayisi(365) == 2, (
+    assert o.db.redaksiyon_bekleyen_sayisi(1825) == 2, (
         "bekleyen sayısı PII'siz satırı saydı ya da parametre PII'sini atladı"
     )
-    o.db.pii_onayla(gun=365, sayi=2)
+    o.db.pii_onayla(gun=1825, sayi=2)
     r = o.db.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365
+        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=1825
     )
     assert (r["sessions_pii_redacted"], r["parameters_pii_redacted"]) == (1, 1), r
     with o.db._get_connection() as c:
@@ -121,7 +121,7 @@ def test_KRITIK_B389_PIIsiz_satir_SAYILMAZ_maskelenecek_alan_SAYILIR_bekleyen_il
         deger = c.execute("SELECT parameter_value FROM session_parameters WHERE session_id=?", (sid_p,)).fetchone()[0]
     assert satirlar == sorted([("[ANONIM]", ""), ("", "[REDACTED]"), ("[REDACTED]", "[REDACTED]")]), satirlar
     assert deger == "[REDACTED]"
-    assert o.db.redaksiyon_bekleyen_sayisi(365) == 0
+    assert o.db.redaksiyon_bekleyen_sayisi(1825) == 0
 
 
 def _seans_tablosunu_kaldir(db):
@@ -133,10 +133,10 @@ def _seans_tablosunu_kaldir(db):
 
 def test_KRITIK_B390_sayim_HATASINDA_0_degil_SAYILAMADI_ve_WARNING(o, caplog):
     """Plan kapısı (b): DB hatasında `None` + WARNING; ekran ucu 'sayılamadı' (null) der. MUTASYON: DEBUG + return 0 → KIRMIZI."""
-    _seans(o.db, "Pamuk Eski", 400)
+    _seans(o.db, "Pamuk Eski", 2000)
     _seans_tablosunu_kaldir(o.db)
     caplog.set_level(logging.DEBUG)
-    assert o.db.redaksiyon_bekleyen_sayisi(365) is None, "DB hatasında bekleyen sayısı uydurma (0) döndü (B-3.90)"
+    assert o.db.redaksiyon_bekleyen_sayisi(1825) is None, "DB hatasında bekleyen sayısı uydurma (0) döndü (B-3.90)"
     assert any(r.levelno >= logging.WARNING and "bekleyen" in r.getMessage() for r in caplog.records), (
         "sayım hatası WARNING olarak günlüğe yazılmadı (DEBUG'da kayboluyordu)"
     )
@@ -147,20 +147,20 @@ def test_KRITIK_B390_sayim_HATASINDA_0_degil_SAYILAMADI_ve_WARNING(o, caplog):
 
 def test_KRITIK_B390_sayilamayan_kapsam_ONAYLANAMAZ(o):
     """Etkilenecek kayıt sayısı okunamıyorsa onay YAZILMAZ (A-09: sayı gösterilmeden onay yok) — 503, onay kaydı yok."""
-    _seans(o.db, "Pamuk Eski", 400)
+    _seans(o.db, "Pamuk Eski", 2000)
     _seans_tablosunu_kaldir(o.db)
-    r = o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 365})
+    r = o.c.post("/api/settings/retention", json={"acknowledge": True, "acknowledge_days": 1825})
     assert r.status_code == 503, f"sayılamayan kapsam onaylandı: {r.status_code} {r.text[:200]}"
     assert o.db.pii_onayi_oku() is None
 
 
 def test_KRITIK_B390_bakim_turu_sayilamayan_bekleyeni_0_RAPORLAMAZ_ve_UYARIR(o, caplog):
     """Bakım raporu `pii_pending` sayılamayınca None (0 değil) ve WARNING."""
-    _seans(o.db, "Pamuk Eski", 400)
+    _seans(o.db, "Pamuk Eski", 2000)
     _seans_tablosunu_kaldir(o.db)
     caplog.set_level(logging.DEBUG)
     r = o.db.apply_data_retention_policy(
-        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=365
+        sensor_retain_days=0, event_retain_days=0, dead_outbox_retain_days=0, pii_retain_days=1825
     )
     assert r["pii_pending"] is None, f"bakım raporu sayılamayan bekleyeni 0 yazdı: {r}"
     assert any(x.levelno >= logging.WARNING and "sayılamadı" in x.getMessage() for x in caplog.records)
@@ -168,18 +168,23 @@ def test_KRITIK_B390_bakim_turu_sayilamayan_bekleyeni_0_RAPORLAMAZ_ve_UYARIR(o, 
 
 def test_KARSIT_saglam_DB_de_sayim_GERCEK(o):
     """Araç kör değil: sağlam DB'de bekleyen sayısı gerçek sayı (None değil)."""
-    _seans(o.db, "Pamuk Eski", 400)
+    _seans(o.db, "Pamuk Eski", 2000)
     _seans(o.db, "Boncuk Taze", 10)
-    assert o.db.redaksiyon_bekleyen_sayisi(365) == 1
+    assert o.db.redaksiyon_bekleyen_sayisi(1825) == 1
     assert o.c.get("/api/settings/retention").json()["pending"] == 1
 
 
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
+)
 def test_KRITIK_arayuz_fiksturu_GERCEK_sayilamadi_yanitiyla_AYNI(o):
     """Arayüz yarısı (`screens/__tests__/veriSaklamaSayilamadi.D258.web.test.tsx`) bu GERÇEK yanıtı okur (pending null). Bayatlarsa
     KIRMIZI; yenilemek: `D258_FIKSTUR_YAZ=1` (S-A2.5)."""
     import os
 
-    _seans(o.db, "Pamuk Eski", 400)
+    _seans(o.db, "Pamuk Eski", 2000)
     _seans_tablosunu_kaldir(o.db)
     r = o.c.get("/api/settings/retention")
     govde = r.json()
