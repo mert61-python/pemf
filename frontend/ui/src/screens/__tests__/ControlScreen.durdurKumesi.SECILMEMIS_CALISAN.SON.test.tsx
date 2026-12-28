@@ -99,7 +99,7 @@ it("KRİTİK: çalışan bobin 3 seçimden ÇIKARILDIKTAN sonra 'Durdur' STOP k�
   expect(u.queryAllByLabelText("Bobin 3, seçili değil, çevrimiçi").length).toBeGreaterThan(0); // aparat: seçimden çıktı
   istekler.length = 0;
   await act(async () => {
-    fireEvent.press(u.getByText("⏹ Durdur"));
+    fireEvent.press(u.getByText("Durdur"));
   });
   await act(async () => {});
   const toplu = istekler.filter((i) => i.yol === "/coil/batch" && i.govde.start === false);

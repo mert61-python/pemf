@@ -31,7 +31,7 @@
     "sonraHatirlatEtiketi": "Remind me later: hides it until the app is restarted, then it comes back",
     "soruAlinamadi": "The verification question could not be loaded — close the window and open it again.",
     "talimat": "Write this code on paper and keep it in a safe place at home or at work; you can also save it in a password manager. Do not keep it only on this computer.",
-    "telefonSatiri": "A security task is waiting on the computer ›",
+    "telefonSatiri": "A security task is waiting on the computer",
     "usbKaydet": "Save to USB drive ({{surucu}})",
     "usbYok": "To save to a USB drive, plug in the drive and open this window again.",
     "yazdir": "Print"

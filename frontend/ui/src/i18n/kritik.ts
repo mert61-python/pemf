@@ -14,38 +14,38 @@ import type { Dil } from "./durum";
 
 export const KRITIK_YEDEK = {
   tr: {
-    "guvenlik.acilDurdur.dugme": "🚨 ACİL DURDUR",
-    "guvenlik.acilDurdur.dugmeBobin_one": "🚨 ACİL DURDUR ({{count}} bobin)",
-    "guvenlik.acilDurdur.dugmeBobin_other": "🚨 ACİL DURDUR ({{count}} bobin)",
-    "guvenlik.acilDurdur.dugmeTeyitsiz": "🚨 ACİL DURDUR (cihaz durduğunu bildirmedi)",
-    "guvenlik.acilDurdur.dugmeBaglantiYok": "🚨 ACİL DURDUR (bağlantı yok)",
-    "guvenlik.acilDurdur.durduruluyor": "🚨 DURDURULUYOR…",
+    "guvenlik.acilDurdur.dugme": "ACİL DURDUR",
+    "guvenlik.acilDurdur.dugmeBobin_one": "ACİL DURDUR ({{count}} bobin)",
+    "guvenlik.acilDurdur.dugmeBobin_other": "ACİL DURDUR ({{count}} bobin)",
+    "guvenlik.acilDurdur.dugmeTeyitsiz": "ACİL DURDUR (cihaz durduğunu bildirmedi)",
+    "guvenlik.acilDurdur.dugmeBaglantiYok": "ACİL DURDUR (bağlantı yok)",
+    "guvenlik.acilDurdur.durduruluyor": "DURDURULUYOR…",
     "guvenlik.acilDurdur.erisimEtiketi": "Acil durdur",
     "guvenlik.acilDurdur.erisimIpucu": "Tüm bobinleri anında durdurur ve aktif seansı sonlandırır",
     "guvenlik.acilDurdur.tumBobinlerEtiketi": "Tüm bobinleri acil durdur",
-    "guvenlik.acilDurdur.tumBobinlerDugme": "🚨 ACİL DURDUR — TÜM BOBİNLER",
+    "guvenlik.acilDurdur.tumBobinlerDugme": "ACİL DURDUR — TÜM BOBİNLER",
     "guvenlik.acilDurdur.seansKartiEtiketi": "Acil durdurma — tüm bobinleri anında durdur",
     "guvenlik.acilDurdur.gonderiliyor": "Acil durdurma gönderiliyor…",
-    "guvenlik.acilDurdur.durduruldu": "Tüm bobinler durduruldu ✓",
+    "guvenlik.acilDurdur.durduruldu": "Tüm bobinler durduruldu",
     "guvenlik.acilDurdur.teyitsizBaslik": "⚠️ ACİL DURDURMA DOĞRULANAMADI",
     "guvenlik.acilDurdur.teyitsizGovde": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın.",
     "guvenlik.acilDurdur.kartRedBaslik": "⛔ KART STOP'U REDDETTİ",
     "guvenlik.acilDurdur.kartRedGovde": "Cihaz kartı STOP komutunu reddetti — bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
   },
   en: {
-    "guvenlik.acilDurdur.dugme": "🚨 EMERGENCY STOP",
-    "guvenlik.acilDurdur.dugmeBobin_one": "🚨 EMERGENCY STOP ({{count}} coil)",
-    "guvenlik.acilDurdur.dugmeBobin_other": "🚨 EMERGENCY STOP ({{count}} coils)",
-    "guvenlik.acilDurdur.dugmeTeyitsiz": "🚨 EMERGENCY STOP (device did not confirm the stop)",
-    "guvenlik.acilDurdur.dugmeBaglantiYok": "🚨 EMERGENCY STOP (no connection)",
-    "guvenlik.acilDurdur.durduruluyor": "🚨 STOPPING…",
+    "guvenlik.acilDurdur.dugme": "EMERGENCY STOP",
+    "guvenlik.acilDurdur.dugmeBobin_one": "EMERGENCY STOP ({{count}} coil)",
+    "guvenlik.acilDurdur.dugmeBobin_other": "EMERGENCY STOP ({{count}} coils)",
+    "guvenlik.acilDurdur.dugmeTeyitsiz": "EMERGENCY STOP (device did not confirm the stop)",
+    "guvenlik.acilDurdur.dugmeBaglantiYok": "EMERGENCY STOP (no connection)",
+    "guvenlik.acilDurdur.durduruluyor": "STOPPING…",
     "guvenlik.acilDurdur.erisimEtiketi": "Emergency stop",
     "guvenlik.acilDurdur.erisimIpucu": "Stops all coils immediately and ends the active session",
     "guvenlik.acilDurdur.tumBobinlerEtiketi": "Emergency stop all coils",
-    "guvenlik.acilDurdur.tumBobinlerDugme": "🚨 EMERGENCY STOP — ALL COILS",
+    "guvenlik.acilDurdur.tumBobinlerDugme": "EMERGENCY STOP — ALL COILS",
     "guvenlik.acilDurdur.seansKartiEtiketi": "Emergency stop — stop all coils immediately",
     "guvenlik.acilDurdur.gonderiliyor": "Sending emergency stop…",
-    "guvenlik.acilDurdur.durduruldu": "All coils stopped ✓",
+    "guvenlik.acilDurdur.durduruldu": "All coils stopped",
     "guvenlik.acilDurdur.teyitsizBaslik": "⚠️ EMERGENCY STOP NOT CONFIRMED",
     "guvenlik.acilDurdur.teyitsizGovde": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button.",
     "guvenlik.acilDurdur.kartRedBaslik": "⛔ BOARD REJECTED THE STOP",
@@ -78,7 +78,7 @@ function yedek(anahtar: KritikAnahtar, dil: Dil, p?: Record<string, unknown>): s
     const n = Number(p?.count);
     k = `${anahtar}_${n === 1 ? "one" : "other"}`;
   }
-  const s = tablo[k] ?? (KRITIK_YEDEK.tr as Record<string, string>)[k] ?? "🚨 ACİL DURDUR / EMERGENCY STOP";
+  const s = tablo[k] ?? (KRITIK_YEDEK.tr as Record<string, string>)[k] ?? "ACİL DURDUR / EMERGENCY STOP";
   return doldur(s, p);
 }
 

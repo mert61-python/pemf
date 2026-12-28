@@ -1,12 +1,12 @@
 {
   "acilDurdur": {
-    "dugme": "🚨 EMERGENCY STOP",
-    "dugmeBaglantiYok": "🚨 EMERGENCY STOP (no connection)",
-    "dugmeBobin_one": "🚨 EMERGENCY STOP ({{count}} coil)",
-    "dugmeBobin_other": "🚨 EMERGENCY STOP ({{count}} coils)",
-    "dugmeTeyitsiz": "🚨 EMERGENCY STOP (device did not confirm the stop)",
-    "durduruldu": "All coils stopped ✓",
-    "durduruluyor": "🚨 STOPPING…",
+    "dugme": "EMERGENCY STOP",
+    "dugmeBaglantiYok": "EMERGENCY STOP (no connection)",
+    "dugmeBobin_one": "EMERGENCY STOP ({{count}} coil)",
+    "dugmeBobin_other": "EMERGENCY STOP ({{count}} coils)",
+    "dugmeTeyitsiz": "EMERGENCY STOP (device did not confirm the stop)",
+    "durduruldu": "All coils stopped",
+    "durduruluyor": "STOPPING…",
     "erisimEtiketi": "Emergency stop",
     "erisimIpucu": "Stops all coils immediately and ends the active session",
     "gonderiliyor": "Sending emergency stop…",
@@ -15,7 +15,7 @@
     "seansKartiEtiketi": "Emergency stop — stop all coils immediately",
     "teyitsizBaslik": "⚠️ EMERGENCY STOP NOT CONFIRMED",
     "teyitsizGovde": "Could not confirm that the hardware stopped. The coils may still be running — switch the device off with its physical power button.",
-    "tumBobinlerDugme": "🚨 EMERGENCY STOP — ALL COILS",
+    "tumBobinlerDugme": "EMERGENCY STOP — ALL COILS",
     "tumBobinlerEtiketi": "Emergency stop all coils"
   },
   "mandal": {

@@ -95,20 +95,20 @@ it("KRİTİK grafik efsanesi: kanal 6 'Kabin sensörü (MLX)', 'Bobin 6' YOK; EN
   expect(within(e.getByTestId("seans-alan-bolumu")).getByText("Cabin sensor (MLX)")).toBeTruthy();
 });
 
-it("KRİTİK kabin sensörü kartı: ölçülen alan dile göre; ölçülmüyorsa / doğrulanamadıysa '—' (0 UYDURULMAZ)", async () => {
+it("KRİTİK kabin sensörü kartı: ölçülen alan dile göre; ölçülmüyorsa / doğrulanamadıysa 'Ölçüm yok' (0 UYDURULMAZ)", async () => {
   mockSnap = { coils: [{ id: 6, magneticMt: 1.842, measuredFields: ["magneticMt"] }] };
   const u = render(<KabinSensoruKarti />);
   expect(u.getByTestId("kabin-sensoru-deger").props.children).toBe("1,84 mT");
   expect(u.getByText("Kabin sensörü (MLX)")).toBeTruthy();
   expect(u.getByText("Tek sensör, kabinde taşınır — değer sensörün o anki konumundaki alandır, bobin değil.")).toBeTruthy();
   mockSnap = { coils: [{ id: 6, magneticMt: 1.842, measuredFields: ["objectTemp"] }] };
-  expect(render(<KabinSensoruKarti />).getByTestId("kabin-sensoru-deger").props.children).toBe("—");
+  expect(render(<KabinSensoruKarti />).getByTestId("kabin-sensoru-deger").props.children).toBe("Ölçüm yok");
   mockSnap = { coils: [{ id: 6, magneticMt: 1.842, measuredFields: ["magneticMt"], alanDogrulanamadi: true }] };
   const d = render(<KabinSensoruKarti />);
-  expect(d.getByTestId("kabin-sensoru-deger").props.children).toBe("—");
+  expect(d.getByTestId("kabin-sensoru-deger").props.children).toBe("Ölçüm yok");
   expect(d.getByText("sensör doğrulanamadı")).toBeTruthy();
   mockSnap = null;
-  expect(render(<KabinSensoruKarti />).getByTestId("kabin-sensoru-deger").props.children).toBe("—");
+  expect(render(<KabinSensoruKarti />).getByTestId("kabin-sensoru-deger").props.children).toBe("Ölçüm yok");
   expect(kabinSensoruAlani([{ id: 6, magneticMt: Number.NaN, measuredFields: ["magneticMt"] } as never])).toBeNull();
   __bayrakTestiAyarla(true);
   await act(async () => {

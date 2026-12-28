@@ -39,11 +39,13 @@ import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 import { StyleSheet } from "react-native";
-import { typography } from "@/theme/tokens";
+import { getDesign } from "@/theme/design";
 
 const yanit = (o: unknown) =>
   Promise.resolve({ ok: true, status: 200, json: async () => o, text: async () => JSON.stringify(o) });
 
+/** jest penceresi (750 px) telefon düzeni. */
+const FIGURE = getDesign({ phone: true, owner: false, large: false }).type.figure;
 const boyut = (e: { props: { style?: unknown } }) => (StyleSheet.flatten(e.props.style as never) as { fontSize: number }).fontSize;
 let sure = 180;
 
@@ -69,23 +71,23 @@ beforeEach(() => {
 });
 
 describe("SHP-13 d-kontrol — Kontrol'deki uzun seansın kalan süresi kesilmez", () => {
-  it("KRİTİK: 180 dk seans → kalan '17x:xx' başlık boyundan KÜÇÜK, tek satır", async () => {
+  it("KRİTİK: 180 dk seans → kalan '17x:xx' normal süre boyundan KÜÇÜK, tek satır", async () => {
     sure = 180;
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {});
     const kalan = u.getAllByText(/^17\d:\d\d$/)[0];
-    expect(boyut(kalan)).toBeLessThan(typography.title);
+    expect(boyut(kalan)).toBeLessThan(FIGURE);
     expect(kalan.props.numberOfLines).toBe(1);
     u.unmount();
   });
 
-  it("KARŞIT: 30 dk seans → kalan 'mm:ss' başlık boyunda", async () => {
+  it("KARŞIT: 30 dk seans → kalan 'mm:ss' normal boyda", async () => {
     sure = 30;
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {});
-    expect(boyut(u.getAllByText(/^2\d:\d\d$/)[0])).toBe(typography.title);
+    expect(boyut(u.getAllByText(/^2\d:\d\d$/)[0])).toBe(FIGURE);
     u.unmount();
   });
 });

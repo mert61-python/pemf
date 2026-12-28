@@ -65,7 +65,7 @@ const LATCH = { aktif: true, neden: "stm_kopma" };
 const ON = { stm: "online", estopMandali: { aktif: false } };
 const LOCKED = { stm: "online", estopMandali: LATCH };
 const RUNS = /Seans onaylanan hedefle sürüyor/;
-const STOPPING = "⏳ Durduruluyor…";
+const STOPPING = "Durduruluyor…";
 const STOP = "⏹ AI Pro'yu Durdur";
 
 const panel = () => <AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />;

@@ -6,7 +6,7 @@
  * Ölçülen kusur: D1.67 sonrası backend susan sensörün alanını `measuredFields`ten düşürür ama SAYI `_live_state`te
  * donmuş kalır (bobin 6: 45.0 °C / 1.80 mT). Panel ve Sensör ekranı `measuredFields`e bakıyordu; şu yüzeyler bakmıyordu:
  *   - KPI "Ort. Sıcaklık" (`hesaplaOrtSicaklik`, ölçüt `objectTemp > 0`) → 60 sn'dir gelmeyen 45 °C canlı ortalama;
- *   - Ana Ekran `CoilCard` → bayat "45.0 C" / "1.80 mT"; hiç sıcaklık ölçmeyen STM bobini 1 → "0.0 C" (Y6);
+ *   - Ana Ekran bobin tablosu (`CoilTable`) → bayat "45,0 °C" / "1,80 mT"; hiç sıcaklık ölçmeyen STM bobini 1 → "0,0 °C" (Y6);
  *   - KPI "Bobin Detayları" tablosu → bayat / ölçülmemiş sıcaklık, alan, akım.
  * `measuredFields` YOKSA (eski backend / aparat) eski davranış korunur (bkz. `utils/olculenAlan`).
  */
@@ -36,7 +36,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 import React from "react";
 import { render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
-import { CoilCard } from "@/components/domain/CoilCard";
+import { CoilTable } from "@/components/domain/CoilTable";
 import { KpiDashboardScreen, hesaplaOrtSicaklik } from "@/screens/KpiDashboardScreen";
 
 // Backend'in D1.67 süpürgesinden sonraki bobin 6 anlık görüntüsü: sıcaklık/alan 60 sn'dir gelmiyor → liste boş,
@@ -68,23 +68,23 @@ it("KARŞIT KPI: taze ölçülen 45 °C ortalamaya girer", () => {
   expect(hesaplaOrtSicaklik([taze6])).toEqual({ olcumVar: true, deger: 45, olcenSayisi: 1 });
 });
 
-it("KRİTİK CoilCard (Ana Ekran): bayat 45.0 C / 1.80 mT sayı olarak GÖSTERİLMEZ", () => {
-  const metin = duz(render(<CoilCard coil={bayat6 as any} />).toJSON());
-  expect(metin).not.toMatch(/45\.0/);
-  expect(metin).not.toMatch(/1\.80/);
-  expect(metin).toMatch(/Sıcaklık\s*—/);
+it("KRİTİK bobin tablosu (Ana Ekran): bayat 45,0 °C / 1,80 mT sayı olarak GÖSTERİLMEZ", () => {
+  const metin = duz(render(<CoilTable coils={[bayat6 as any]} />).toJSON());
+  expect(metin).not.toMatch(/45[.,]0/);
+  expect(metin).not.toMatch(/1[.,]80/);
+  expect(metin).toMatch(/—/);
 });
 
-it("KRİTİK CoilCard (Ana Ekran): hiç sıcaklık ölçmeyen STM bobini 1 '0.0 C' göstermez (Y6)", () => {
-  const metin = duz(render(<CoilCard coil={akimli1 as any} />).toJSON());
-  expect(metin).not.toMatch(/0\.0 C/);
-  expect(metin).not.toMatch(/0\.00 mT/);
+it("KRİTİK bobin tablosu (Ana Ekran): hiç sıcaklık ölçmeyen STM bobini 1 '0,0 °C' göstermez (Y6)", () => {
+  const metin = duz(render(<CoilTable coils={[akimli1 as any]} />).toJSON());
+  expect(metin).not.toMatch(/°C/);
+  expect(metin).not.toMatch(/mT/);
 });
 
-it("KARŞIT CoilCard: taze ölçülen sıcaklık ve alan sayı olarak görünür", () => {
-  const metin = duz(render(<CoilCard coil={taze6 as any} />).toJSON());
-  expect(metin).toMatch(/45\.0 C/);
-  expect(metin).toMatch(/1\.80 mT/);
+it("KARŞIT bobin tablosu: taze ölçülen sıcaklık ve alan sayı olarak görünür", () => {
+  const metin = duz(render(<CoilTable coils={[taze6 as any]} />).toJSON());
+  expect(metin).toMatch(/45,0 °C/);
+  expect(metin).toMatch(/1,80 mT/);
 });
 
 async function kpiTablosu(coils: any[], gecmis: any = {}) {

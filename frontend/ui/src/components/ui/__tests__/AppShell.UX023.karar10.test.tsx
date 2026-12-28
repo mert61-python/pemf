@@ -61,7 +61,7 @@ import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
 /** Ekran kendi ACİL DURDUR'unu (seans kartı / yapışkan düğme) çiziyor: işaret takılı. */
 async function kendiDugmesiOlanEkran() {
   render(
-    <AppShell activeRoute="control" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="control" onRouteChange={jest.fn()}>
       <Text>seans kartı</Text>
       <KendiDurdurmaIsareti />
     </AppShell>

@@ -1,28 +1,36 @@
 // Author: mertaygn, cglrgrkn
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View, TouchableOpacity } from "react-native";
-import { Clock, RadioTower, Wifi } from "lucide-react-native";
-import { CoilCard } from "@/components/domain/CoilCard";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { Activity, NotebookPen } from "lucide-react-native";
+import { CoilTable } from "@/components/domain/CoilTable";
+import { HomeHero } from "@/components/domain/HomeHero";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { ObservationNotesModal, type ObsSession } from "@/components/domain/ObservationNotesModal";
 import { useGozlemNotuGosterilebilir, useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { bobinKartiVerisi } from "@/utils/kabinSensoru";
-import { Card } from "@/components/ui/Card";
-import { MetricCard } from "@/components/ui/MetricCard";
-import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { Button } from "@/components/ui/Button";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { List } from "@/components/ui/ListRow";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { StopLabel } from "@/components/ui/StopLabel";
+import { ValueRow } from "@/components/ui/ValueRow";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { SystemInfoPanel } from "@/components/domain/SystemInfoPanel";
 import { GatewayStatusPanel } from "@/components/domain/GatewayStatusPanel";
-import { colors, spacing, typography, rf, rs, layoutMax, radius, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
+import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { homeStopStyles } from "@/screens/homeStopStyles";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
+import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl } from "@/hooks/useSessionControl";
-import { espEtkinMi, gorunurBobinler } from "@/services/bobinGorunurlugu";
+import { gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
 import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
@@ -36,8 +44,11 @@ import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
+import { cabinContent } from "@/utils/cabinContent";
+import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/anaEkran";
+import { speciesLabel } from "@/utils/species";
 import { sessionUnverified } from "@/utils/sessionFreshness";
+import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta } from "@/utils/hastaKimligi";
@@ -51,7 +62,6 @@ import {
   SonAnalizlerKarti,
   SonDeneylerKarti,
   SonHastalarKarti,
-  YeniSeansKarti,
   useAnaEkranListesi,
   type AnaAnaliz,
   type AnaHasta,
@@ -60,9 +70,13 @@ import {
 
 /** INC-A-53 (1): Wi-Fi göç / parola uyarısının kat dışı yoklaması — ağ geçidi paneliyle (GatewayStatusPanel) AYNI periyot. */
 const GOC_UYARISI_TAZELEME_MS = 8000;
+/** Seans sürerken sağdaki kısa liste (tasarım s. 12). */
+const PATIENTS_WHILE_RUNNING = 4;
 
 export function DashboardScreen() {
   const { t } = useTranslation();
+  const design = useDesign();
+  const styles = useDesignStyles(createStyles);
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
   const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz, haveRealData, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
@@ -82,6 +96,10 @@ export function DashboardScreen() {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
     durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
+  // Üst çubuktaki süreyle aynı saat; canlı durum doğrulanamıyorsa kancanın kendi sayacı.
+  const clock = useSessionClock();
+  const shownElapsed = clock?.elapsedSec ?? elapsedSec;
+  const shownRemaining = clock ? (clock.remainingSec ?? 0) : remainingSec;
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
@@ -180,7 +198,7 @@ export function DashboardScreen() {
   // INC-A-41 eki (Y675 · R4a-10 GUV-1): STM belirsizken (A-59: belirsiz = ÇALIŞIYOR sayılır) boşta DEĞİL — uygulama boyu kilit, GES'le aynı kaynak.
   // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
   const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true && !estopTeyitsiz;
-  const { navigateTo, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
+  const { navigateTo, selectedPatient, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
   const yeniKayitAc = useYeniKayitAc();
   // INC-A-40 X-2: "Tümü" Geçmiş'in DOĞRU sekmesini açar (analizler → yapay zekâ / Analizler; deneyler → Seanslar).
   const gecmiseGit = (sekme: GecmisSekmesi) => {
@@ -217,7 +235,7 @@ export function DashboardScreen() {
   };
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
-  const { isCompact } = useResponsive();
+  const { contentWidth } = useResponsive();
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
   // INC-A-38 + DOG-3: sayfalı istek (limitsiz /patients tüm tabloyu deşifre eder); kapsam aşağıda istemcide süzülür.
@@ -253,8 +271,84 @@ export function DashboardScreen() {
     navigateTo("control");
   };
 
+  // Tasarım s. 12: bilinen, doğrulanmış seans sürerken sağda sıradaki hastalar da durur. Seans dışı enerjili bobinde, teyitsiz durdurmada,
+  // bağlantı ya da kart belirsizken DURMAZ — o anda ekranın tek işi izlemek ve durdurmaktır.
+  const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
+  const seansIzleniyor = !!seansKarti && !!wsSeans && !seansBayat && donanimBelirsiz !== true && !estopTeyitsiz;
+  const ozetParcalari = eslesmemisGoster
+    ? { title: t("ana.rozetEslesmemis"), detail: ozet.metin }
+    : cihazBagli
+      ? splitSummary(ozet.metin)
+      : { title: ozet.metin, detail: t("ana.cihaz.bobinBilinmiyor") };
+  // Telefonda özet tek satırdır (tasarım s. 141); iki ayrı cümleden kurulan durumlar orada da iki satır kalır.
+  const ozetTekSatir = design.phone && !eslesmemisGoster && cihazBagli;
+  const bagliBobinler = cihazBagli && !kartYok ? coils.filter((c) => c.connected).map((c) => c.id) : [];
+  const calisanBobinler = coils.filter((c) => c.running).map((c) => c.id);
+  const kayitYok = arastirmaProfili ? ilkKurulumMu(hamDeneyler) : ilkKurulumMu(hamHastalar);
+
+  const sonHastalarKarti = (enCok: number) => (
+    <SonHastalarKarti
+      durum={hastalar.tur === "tamam" ? { ...hastalar, liste: hastalar.liste.slice(0, enCok) } : hastalar}
+      kimlikIstemi={kartKimlikIstemi}
+      onSeans={seansAc}
+      onTumu={() => navigateTo("patients")}
+      onEkle={yeniKayitAc}
+    />
+  );
+  const sonDeneylerKarti = <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("seanslar")} />;
+  const isKartlari = arastirmaProfili ? (
+    <>
+      {kayitYok ? <KarsilamaKarti arastirma onEkle={yeniKayitAc} onBaslat={deneyAc} /> : sonDeneylerKarti}
+      <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("yapayZeka")} />
+    </>
+  ) : kayitYok ? (
+    <KarsilamaKarti arastirma={false} onEkle={yeniKayitAc} onBaslat={() => seansAc()} />
+  ) : (
+    sonHastalarKarti(SON_HASTA_SAYISI)
+  );
+  // Sağ sütun: boşta kişinin işi; ayrıntı açıkken sistem bilgileri (tasarım s. 9, 11).
+  const yanSutun = (
+    <>
+      {bosta && !ayrintiAcik ? isKartlari : null}
+      {seansIzleniyor ? (arastirmaProfili ? sonDeneylerKarti : sonHastalarKarti(PATIENTS_WHILE_RUNNING)) : null}
+      {ayrintiAcik ? (
+        <>
+          <SystemInfoPanel />
+          <GatewayStatusPanel />
+        </>
+      ) : null}
+    </>
+  );
+  const cihazPaneli = (
+    <HomeHero
+      summary={{ tone: ozet.ton, ...(ozetTekSatir ? { title: withoutLeadingSymbol(ozet.metin), detail: "" } : ozetParcalari) }}
+      offline={!cihazBagli || kartYok}
+      research={arastirmaProfili}
+      start={bosta ? {
+        hint: arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden"),
+        explanation: !cihazBagli ? t("kontrol.ekran.onceBaglanin") : arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.yeniSeans.aciklama"),
+        onPress: arastirmaProfili ? deneyAc : () => seansAc(),
+      } : undefined}
+      detailsOpen={ayrintiAcik}
+      onToggleDetails={() => setAyrintiSecimi({ acik: !ayrintiAcik, calisirken: hardwareRunning })}
+      connected={bagliBobinler}
+      running={calisanBobinler}
+      // Kabin yalnız bağlı ve kayıtlı hayvan / örnek varken doludur (tasarım s. 163, 164).
+      content={!cihazBagli || kartYok || kayitYok ? undefined : cabinContent(t, arastirmaProfili, selectedPatient?.species)}
+    />
+  );
+  const ayrinti = ayrintiAcik ? (
+    <View style={styles.stack} testID="ana-ayrinti-icerik">
+      <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
+      {/* Y306 (madde 6): MLX alanı bobin satırında değil — AYRI kabin sensörü satırı. */}
+      <KabinSensoruKarti />
+      {/* [S4 adım 3] kompakt liste kaydırılmıyor; tam listeye üst çubuktaki zilden ulaşılır. Bildirim yoksa boş kutu çizilmez. */}
+      {(snapshot.notifications ?? []).length > 0 ? <NotificationCenter maxVisible={4} compact /> : null}
+    </View>
+  ) : null;
+
   return (
-    <View style={styles.container}>
+    <Page testID="ana-ekran">
   {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
   keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
   olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
@@ -262,19 +356,27 @@ export function DashboardScreen() {
       {/* UX-098 / UX-010: seans sürerken EN ÜSTTE seans kartı (hasta · geçen / kalan · [Durdur] [ACİL DURDUR]). Kartın ACİL DURDUR'u kendi
           işaretini taşır (görünür alandayken kayan çubuk gizlenir — Kontrol'deki UX-023 yöntemi). Aşağıdaki yapışkan ACİL DURDUR AYNEN kalır. */}
       {seansKarti ? (
-        <View style={styles.seansKartiKap} testID="ana-seans-karti">
-          {snapshot.patient?.name ? (
-            <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
-              {[snapshot.patient.name, snapshot.patient.species, sahipYazisi(t, snapshot.patient.owner, userMode)].filter(Boolean).join(" · ")}
-            </Text>
-          ) : null}
+        <View testID="ana-seans-karti">
           <SessionProgressCard
             isActive
+            subject={snapshot.patient?.name ? (
+              <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
+                <Text style={styles.seansHastaAdi}>{snapshot.patient.name}</Text>
+                {[speciesLabel(t, snapshot.patient.species), sahipYazisi(t, snapshot.patient.owner, userMode)].filter(Boolean).map((x) => ` · ${x}`).join("")}
+              </Text>
+            ) : null}
+            // Telefonda kart kısa kalır, kabin Seans ekranında çizilir (tasarım s. 146).
+            cabin={contentWidth >= SIDE_BY_SIDE_MIN ? {
+              connected: coils.filter((c) => c.connected).map((c) => c.id),
+              running: calisanBobinler,
+              content: cabinContent(t, arastirmaProfili, snapshot.patient?.species, seansKarti.mode),
+            } : undefined}
             mode={seansKarti.mode}
-            elapsedSec={elapsedSec}
-            remainingSec={remainingSec}
+            elapsedSec={shownElapsed}
+            remainingSec={shownRemaining}
+            paused={clock?.ticking === false}
             // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
-            durationSec={seansKarti.durationSec > 0 ? elapsedSec + remainingSec : seansKarti.durationSec}
+            durationSec={seansKarti.durationSec > 0 ? shownElapsed + shownRemaining : seansKarti.durationSec}
             frequencyHz={seansKarti.frequencyHz}
             intensityMt={seansKarti.intensityMt}
             // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun
@@ -291,7 +393,8 @@ export function DashboardScreen() {
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
             stopping={stopping}
-            stale={telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData)}
+            stale={seansBayat}
+            awaitingFirstData={wsConnected && !sessionUnverified(snapshot, haveRealData)}
             acilDurdurRef={kartAcilDurdurRef}
           />
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
@@ -301,119 +404,67 @@ export function DashboardScreen() {
           teyitsiz durdurmada / mandalda not yok · `useGozlemNotuGosterilebilir`: enerjili bobinde, canlı seansta, STM belirsizken YOK). */}
       {gozlem !== null && acikNot !== gozlem && gozlemGosterilebilir ? (
         <View style={styles.gozlemSatiri} testID="ana-gozlem-satiri">
-          <TouchableOpacity style={styles.gozlemSatirAc} onPress={() => setAcikNot(gozlem)} testID="ana-gozlem-satiri-ac"
-            accessibilityRole="button">
-            <Text style={styles.gozlemSatirYazi}>{arastirmaProfili ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.gozlemSatirAtla} onPress={gozlemKapat} testID="ana-gozlem-satiri-atla"
-            accessibilityRole="button" accessibilityLabel={t("hasta.gozlem.satirAtla")}>
-            <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
-          </TouchableOpacity>
+          <View style={styles.gozlemSatirAc}>
+            <Button
+              variant="ghost"
+              icon={<NotebookPen />}
+              label={arastirmaProfili ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+              accessibilityLabel={arastirmaProfili ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+              onPress={() => setAcikNot(gozlem)}
+              testID="ana-gozlem-satiri-ac"
+            />
+          </View>
+          <CloseButton onPress={gozlemKapat} label={t("hasta.gozlem.satirAtla")} testID="ana-gozlem-satiri-atla" />
         </View>
       ) : null}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Seans ekranıyla aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!seansAktif && !hardwareRunning && !tanitimAcik} connected={wsConnected} profile={userMode} showName={kimlikVar} />
-      {/* UX-008 + UX-007 (B2): TEK cihaz satırı — bağlantı rozeti (SHP-6 / UX-101 renkleri AYNEN) + özet + "Ayrıntı ▸". */}
-      <View style={styles.cihazSatiri} testID="ana-cihaz-durumu">
-        <View style={[styles.wsBadge, (!cihazBagli || kartYok) && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
-          <Wifi size={12} color={eslesmemisGoster ? colors.danger : cihazBagli && !kartYok ? "#22c55e" : "#f59e0b"} />
-          <Text style={[styles.wsText, (!cihazBagli || kartYok) && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
-            {eslesmemisGoster ? t("ana.rozetEslesmemis") : kartYok ? t("ana.rozetCihazYok") : cihazBagli ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
-          </Text>
-        </View>
-        <Text
-          style={[styles.cihazOzet, isCompact && styles.cihazOzetDar, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
-          // P8 (INC-A-39 (3)): satır sınırı YOK — EN uzun özet kırpılmaz, sarar.
-          testID="ana-cihaz-ozeti"
-        >
-          {ozet.metin}
-        </Text>
-        <Pressable
-          testID="ana-ayrinti"
-          accessibilityRole="button"
-          accessibilityLabel={t("ana.cihaz.ayrintiEtiketi")}
-          accessibilityState={{ expanded: ayrintiAcik }}
-          onPress={() => setAyrintiSecimi({ acik: !ayrintiAcik, calisirken: hardwareRunning })}
-          style={styles.ayrintiDugme}
-        >
-          <Text style={styles.ayrintiYazi}>{ayrintiAcik ? t("ana.cihaz.ayrintiGizle") : t("ana.cihaz.ayrintiGoster")}</Text>
-        </Pressable>
-      </View>
-
       {/* GY-3 + X-1: kat KAPALIYKEN okunmamış hata bildirimi ve Wi-Fi göç / parola uyarısı katın dışında (açıkken içerde, tek kez). */}
       {!ayrintiAcik && (hataBildirimi || gocUyarisi) ? (
-        <View style={styles.katDisi} testID="ana-kat-disi">
+        <View style={styles.stack} testID="ana-kat-disi">
           {hataBildirimi ? <NotificationCenter maxVisible={4} compact /> : null}
           {gocUyarisi ? <GatewayStatusPanel /> : null}
-        </View>
-      ) : null}
-
-      {/* UX-003 / UX-111 (veteriner) · UX-042 (araştırma) · UX-071 (hiç kayıt yok): BOŞTA iş kartları. */}
-      {bosta ? (
-        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar]} testID="ana-is-kartlari">
-          <View style={[styles.isSol, isCompact && styles.isSutunDar]}>
-            <YeniSeansKarti
-              arastirma={arastirmaProfili}
-              ikincil={kartYok}
-              ipucu={arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden")}
-              onBaslat={arastirmaProfili ? deneyAc : () => seansAc()}
-            />
-            {arastirmaProfili ? (
-              ilkKurulumMu(hamDeneyler) ? (
-                <KarsilamaKarti arastirma onEkle={yeniKayitAc} onBaslat={deneyAc} />
-              ) : (
-                <SonDeneylerKarti durum={deneyler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("seanslar")} />
-              )
-            ) : ilkKurulumMu(hamHastalar) ? (
-              <KarsilamaKarti arastirma={false} onEkle={yeniKayitAc} onBaslat={() => seansAc()} />
-            ) : (
-              <SonHastalarKarti
-                durum={hastalar}
-                kimlikIstemi={kartKimlikIstemi}
-                onSeans={seansAc}
-                onTumu={() => navigateTo("patients")}
-                onEkle={yeniKayitAc}
-              />
-            )}
-          </View>
-          {arastirmaProfili ? (
-            <View style={[styles.isSag, isCompact && styles.isSutunDar]}>
-              <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("yapayZeka")} />
-            </View>
-          ) : null}
         </View>
       ) : null}
 
       {/* Seans kartı YOKKEN enerjili donanım (AI Pro / başka istemci / fiziksel — seans bağlamı dışı) ya da henüz benimsenmemiş seans:
           durum kartı. UX-010: seans kartı üstteyken çizilmez. SHP-12 b: boş hasta alanı tek başına "·" / "Sahip:" bırakmaz. */}
       {!seansKarti && hardwareRunning ? (
-        <Card style={styles.treatmentCard}>
-          <View style={styles.cardHeader}>
-            <Clock color={colors.success} size={22} />
-            <Text style={styles.cardTitle}>{t("ana.aktifSeans")}</Text>
-            <View style={styles.activeDot} />
+        <Panel title={at.isActive ? (modEtiketi(t, at.mode) || t("ana.aktifSeans")) : t("ana.donanimCalisiyor")} icon={<Activity />} testID="ana-durum-karti">
+          <View style={styles.durumMetin}>
+            {snapshot.patient?.name ? (
+              <Text style={styles.durumHasta} testID="ana-durum-hasta">
+                {[snapshot.patient.name, speciesLabel(t, snapshot.patient.species), snapshot.patient.breed].filter(Boolean).join(" · ")}
+              </Text>
+            ) : (
+              // Enerjili donanım hasta bağlamı DIŞINDA (AI Pro / başka istemci / fiziksel) — eski "Hasta Özeti" kartının bilgisi burada sürer.
+              <Text style={styles.durumHasta} testID="ana-durum-hasta">{t("ana.aktifHastaYok")}</Text>
+            )}
+            {snapshot.patient?.name && snapshot.patient.owner ? (
+              // INC-A-37: araştırmada `owner` örneğin GRUBU (E:G5-H UX-040) → "Grup: …"; klinikte "Sahip: …" AYNEN.
+              <Text style={styles.durumAlt}>
+                {arastirmaProfili ? t("hasta.kart.grup", { grup: snapshot.patient.owner }) : `${t("hasta.kart.sahip")}${snapshot.patient.owner}`}
+              </Text>
+            ) : null}
+            <Text style={styles.durumAlt}>
+              {at.isActive
+                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
+                : t("ana.calisanBobinDisi", { count: runningCount })}
+            </Text>
           </View>
-          <Text style={styles.patientName}>{at.isActive ? (modEtiketi(t, at.mode) || t("ana.aktifSeans")) : t("ana.donanimCalisiyor")}</Text>
-          <Text style={styles.body}>
-            {at.isActive
-              ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
-              : t("ana.calisanBobinDisi", { count: runningCount })}
-          </Text>
-          {snapshot.patient?.name ? (
-            <Text style={styles.body} testID="ana-durum-hasta">
-              {[snapshot.patient.name, snapshot.patient.species, snapshot.patient.breed].filter(Boolean).join(" · ")}
-            </Text>
-          ) : (
-            // Enerjili donanım hasta bağlamı DIŞINDA (AI Pro / başka istemci / fiziksel) — eski "Hasta Özeti" kartının bilgisi burada sürer.
-            <Text style={styles.body} testID="ana-durum-hasta">{t("ana.aktifHastaYok")}</Text>
-          )}
-          {snapshot.patient?.name && snapshot.patient.owner ? (
-            // INC-A-37: araştırmada `owner` örneğin GRUBU (E:G5-H UX-040) → "Grup: …"; klinikte "Sahip: …" AYNEN.
-            <Text style={styles.body}>
-              {arastirmaProfili ? t("hasta.kart.grup", { grup: snapshot.patient.owner }) : `${t("hasta.kart.sahip")}${snapshot.patient.owner}`}
-            </Text>
-          ) : null}
-        </Card>
+          {/* UX-101: bağlantı yokken ölçümler soluk + son bilinen zaman. Seans kartı varken aynı sayılar kartta yazar (UX-010, tasarım s. 12). */}
+          {baglantiYok && <Text style={styles.sonBilinenSatir}>{sonBilinen}</Text>}
+          <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
+            <List>
+              <ValueRow label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} />
+              {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
+              <ValueRow label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} />
+              {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi. */}
+              {at.isActive ? <ValueRow label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} /> : null}
+              <ValueRow label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} />
+            </List>
+          </View>
+        </Panel>
       ) : null}
 
       {/* GI3 GB-B4 · Y330 deseni: ACİL DURDUR aşağı kaydırırken görünür alanda KALIR (yapışkan, web). Eskiden "Aktif Seans" kartının
@@ -425,7 +476,7 @@ export function DashboardScreen() {
               acil-durdurma her dokunuşta anında ateşlenmeli (panik çift-dokunuş yutulmamalı). */}
           <TouchableOpacity
             ref={acilDurdurRef}
-            style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]}
+            style={[homeStopStyles.button, YAPISKAN_ACIL_DURDUR]}
             onPress={emergencyStop}
             // TESTID-G8: öğretici (G8) ve ekran taraması hedefleri ADA değil kalıcı kimliğe bağlanır.
             testID="ana-acil-durdur"
@@ -433,85 +484,20 @@ export function DashboardScreen() {
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}
             accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}
           >
-            <Text style={styles.emergencyBtnText}>{kritikMetin("guvenlik.acilDurdur.dugme")}</Text>
+            <StopLabel textStyle={homeStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.dugme")} />
           </TouchableOpacity>
           {/* D1.E02 · A-51: düğme ÇİZİLDİĞİ ve (UX-098) GÖRÜNÜR ALANDA olduğu sürece kayan ACİL DURDUR gizlenir (aynı koşulun içinde). */}
           <KendiDurdurmaIsareti hedef={acilDurdurRef} />
         </>
       ) : null}
 
-      {/* Ölçüler: donanım çalışırken her zaman; boşta yalnız "Ayrıntı"da (UX-007: boşta 0 Hz / — kartları yok).
-          SHP-12 b: kartlar TEK sıra (3) — "Kalan Süre" seans kartında ve durum kartının "Kalan: N dk" satırında (eskiden 3 + 1 diziliyordu). */}
-      {hardwareRunning || ayrintiAcik ? (
-        <>
-          {/* UX-101: bağlantı yokken ölçümler soluk + son bilinen zaman. */}
-          {baglantiYok && <Text style={styles.sonBilinen}>{sonBilinen}</Text>}
-          <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
-            <ResponsiveGrid>
-              <MetricCard label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} tone={colors.primary} />
-              {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
-              <MetricCard label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} tone={colors.warning} />
-              {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi — kart varken kalan süre YALNIZ kartta (UX-010). */}
-              {at.isActive && !seansKarti ? (
-                <MetricCard label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} tone={colors.success} />
-              ) : null}
-              <MetricCard label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} tone={colors.magenta} />
-            </ResponsiveGrid>
-          </View>
-        </>
-      ) : null}
-
-      {ayrintiAcik ? (
-        <View style={styles.ayrintiIcerik} testID="ana-ayrinti-icerik">
-          {/* Bağlantı rozetleri (eski ilk satır) — ayrıntıda AYNEN. */}
-          <View style={styles.statusRow}>
-            {/* INC-A-5 (UX-101): bağlantı yokken ağ geçidinin durumu da bilinmez — bayat "online" YEŞİL kalmaz (Donanım rozetiyle aynı). */}
-            <StatusPill label={t("ana.cihazAgi")} state={baglantiYok ? "warning" : snapshot.gateway} />
-            {/* ⚠️ "Sistem" (MQTT) rozeti YALNIZ ESP kuruluysa çizilir (Y230 BE 3: tek kaynak backend'in ESP-etkin bilgisi). */}
-            {espEtkinMi(snapshot) && <StatusPill label="ESP / MQTT" state={snapshot.mqtt} />}
-            {/* TD1: kart bağlı ama yazılımı uyumsuzsa "Donanım" YEŞİL OLMAZ · UX-101: bağlantı yokken uyarı rengi. */}
-            <StatusPill label={t("ana.donanim")} state={baglantiYok ? "warning" : donanimRozetDurumu(snapshot)} />
-            {/* İNTERNET — NÖTR BİLGİ, ARIZA DEĞİL (cihaz internetsiz tam çalışır; internet yalnız uzaktan erişim içindir). */}
-            {snapshot.internet === "offline" && (
-              <View style={styles.internetYok}>
-                <Text style={styles.internetYokText}>{t("ana.internetYok")}</Text>
-              </View>
-            )}
-          </View>
-
-          {/* Coil grid */}
-          <View style={styles.sectionHeader}>
-            <RadioTower color={colors.primary} size={20} />
-            <Text style={styles.sectionTitle}>{t("ana.bobinDurumlari")}</Text>
-            <Text style={styles.sectionBadge}>{t("ana.bagliSayisi", { bagli: connectedCount, toplam: coilTotal })}</Text>
-          </View>
-          {coils.length === 0 ? (
-            <Text style={styles.coilEmptyText}>{t("ana.bobinVerisiBekleniyor")}</Text>
-          ) : (
-            <View style={baglantiYok && styles.soluk}>
-              <ResponsiveGrid minItemWidth={280}>
-                {coils.map((coil) => (
-                  <CoilCard key={coil.id} coil={bobinKartiVerisi(coil)} />
-                ))}
-              </ResponsiveGrid>
-            </View>
-          )}
-          {/* Y306 (madde 6): MLX alanı bobin kartında değil — AYRI kabin sensörü kartı. */}
-          <KabinSensoruKarti />
-
-          {/* Bildirimler + Sistem Bilgileri + Ağ geçidi (UX-008: paneller yalnız Ana Ekran'da katlanır — panellerin kendisi AYNEN). */}
-          <View style={styles.bottomGrid}>
-            <View style={styles.bottomLeft}>
-              {/* [S4 adım 3] 8 → 4: kompakt liste kaydırılmıyor; tam listeye üst bardaki zilden ulaşılır. */}
-              <NotificationCenter maxVisible={4} compact />
-            </View>
-            <View style={styles.bottomRight}>
-              <SystemInfoPanel />
-              <GatewayStatusPanel />
-            </View>
-          </View>
-        </View>
-      ) : null}
+      {/* Tasarım s. 9: solda cihaz ve sıradaki iş, sağda kişinin kayıtları. Ayrıntı açıkken bobin tablosu + sistem bilgileri (s. 11); cihaz
+          çalışırken önce hangi bobinin enerjili olduğu okunur, cihaz satırı onun altındadır (s. 12). */}
+      <Page side={bosta || seansIzleniyor || ayrintiAcik ? yanSutun : undefined} testID={bosta ? "ana-is-kartlari" : "ana-izleme"}>
+        {hardwareRunning && ayrintiAcik ? null : cihazPaneli}
+        {ayrinti}
+        {hardwareRunning && ayrintiAcik ? cihazPaneli : null}
+      </Page>
 
       <ObservationNotesModal
         visible={gozlem !== null && acikNot === gozlem && gozlemGosterilebilir}
@@ -519,135 +505,23 @@ export function DashboardScreen() {
         onClose={gozlemKapat}
         numune={arastirmaProfili}
       />
-    </View>
+    </Page>
   );
 }
 
-const styles = StyleSheet.create({
-  // UX-101: bağlantı yokken eski değerler soluk + son bilinen zaman satırı.
-  soluk: { opacity: 0.45 },
-  // UX-098 / UX-010: üstteki seans kartının kabı (hasta satırı + kart).
-  // G5b-1a gerçek ekran (23-12): SessionProgressCard etkin seansta TÜM kartı nabızla 1,08'e büyütür (merkezden, her yönde ~%4 — telefonda
-  // ~15 px) → arada 4 px varken hasta adı kartın altında yarı kesikti, kartın altı durum rozetlerine biniyordu. Ara + alt boşluk taşmadan geniş.
-  seansKartiKap: { gap: spacing.xl, paddingBottom: spacing.lg },
-  // INC-A-49 (UX-001): isteğe bağlı gözlem notu satırı (≥ dokunma hedefi) — Kontrol'deki satırla aynı görünüm
-  gozlemSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: "#0f172a" },
-  gozlemSatirAc: { flex: 1, minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
-  gozlemSatirYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
-  gozlemSatirAtla: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
-  gozlemSatirAtlaYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
-  seansHasta: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  sonBilinen: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
-  internetYok: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    backgroundColor: "rgba(148,163,184,0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(148,163,184,0.28)",
-    justifyContent: "center",
-  },
-  internetYokText: { color: "#94a3b8", fontSize: typography.caption, fontWeight: "600" },
-  container: {
-    padding: spacing.md,
-    gap: spacing.md,
-    // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı veriyor (mobil rs(160)+güvenli
-    // alan / masaüstü rs(84)); ekranın kendi dolgusu üstüne binip ~200 px ölü alan bırakıyordu.
-    width: "100%",
-    maxWidth: layoutMax.genis,
-    alignSelf: "center",
-  },
-  statusRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    alignItems: "center",
-  },
-  wsBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#052e16",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#16a34a",
-  },
-  wsBadgeOff: { backgroundColor: "#1c1917", borderColor: "#78350f" },
-  wsText: { color: "#22c55e", fontSize: rf(11), fontWeight: "700" },
-  wsTextOff: { color: "#f59e0b" },
-  wsBadgeEslesmemis: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
-  // INC-G1-11: kırmızı metin dangerSoft zeminde ≈ 3,7:1 (AA altı) → açık metin (öteki dangerSoft bantları gibi); kırmızılık zemin + kenarda.
-  wsTextEslesmemis: { color: colors.text },
-
-  // [S2 adım 5 / ekranA-2] `minWidth: 0` + `flexShrink`: kart kaptan TAŞMAZ (768 px tablette kart-içi düğme kırpılıyordu).
-  treatmentCard: { flexShrink: 1, minWidth: 0, gap: spacing.md },
-
-  // UX-008 / UX-007: tek cihaz satırı + katlı ayrıntı.
-  cihazSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  cihazOzet: { flexShrink: 1, flexGrow: 1, flexBasis: rs(160), color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  // INC-A-79 (2) · DA-50 (araştırmada da): en az genişlik yoksa satır hiç kırılmıyor, özet 41 birime sıkışıp dört satır oluyordu; varken "Ayrıntı" alt satıra iner.
-  cihazOzetDar: { minWidth: rs(160) },
-  ozetUyari: { color: colors.warning },
-  ozetTehlike: { color: colors.danger },
-  ayrintiDugme: { minHeight: touch.min, minWidth: touch.min, paddingHorizontal: spacing.sm, justifyContent: "center" },
-  ayrintiYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
-  ayrintiIcerik: { gap: spacing.md },
-  katDisi: { gap: spacing.md },
-  // UX-003 / 042: iş kartları — geniş ekranda iki sütun (taslak ana-{V,A}-ideal), darda alt alta.
-  isIzgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, alignItems: "flex-start" },
-  isIzgaraDar: { flexDirection: "column", alignItems: "stretch", flexWrap: "nowrap" },
-  // INC-A-79 (1): `nowrap` + `auto` BİRLİKTE gerekli (Yoga ölçümü 360 / 384 / 412) — yalnız `nowrap` 0 yükseklikte kalır, yalnız `auto` kartları
-  // dar çizer. BG54: araştırmada da — alt alta iki sütunun `flexBasis`i YÜKSEKLİK sayılıyor, «Son analizler» «Son deneyler»in altını örtüyordu.
-  isSutunDar: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
-  isSol: { flexGrow: 1.6, flexShrink: 1, flexBasis: rs(320), minWidth: 0, gap: spacing.lg },
-  isSag: { flexGrow: 1, flexShrink: 1, flexBasis: rs(260), minWidth: 0, gap: spacing.lg },
-
-  cardHeader: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-  cardTitle: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800", flex: 1 },
-  activeDot: {
-    width: rs(10), height: rs(10), borderRadius: 5, backgroundColor: "#22c55e",
-    shadowColor: "#22c55e", shadowOpacity: 0.8, shadowRadius: 4,
-  },
-  patientName: { color: colors.text, fontSize: rf(22), fontWeight: "800" },
-  body: { color: colors.textMuted, fontSize: typography.body },
-
-  emergencyBtn: {
-    backgroundColor: "#7f1d1d",
-    borderRadius: 10,
-    padding: spacing.md,
-    alignItems: "center",
-    marginTop: spacing.sm,
-    borderWidth: 1,
-    borderColor: "#ef4444",
-  },
-  emergencyBtnText: { color: "#fff", fontWeight: "800", fontSize: typography.small },
-
-  sectionHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  sectionTitle: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800", flex: 1 },
-  sectionBadge: {
-    color: colors.textMuted,
-    fontSize: typography.small,
-    fontWeight: "600",
-    backgroundColor: "#1e293b",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: 10,
-  },
-
-  bottomGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.md,
-    marginTop: spacing.sm,
-  },
-  bottomLeft: { flex: 2, minWidth: rs(260) },
-  bottomRight: { flex: 1, minWidth: rs(220), gap: spacing.md },
-  coilEmptyText: { color: colors.textMuted, fontSize: typography.small, textAlign: "center", paddingVertical: spacing.lg },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    stack: { gap: d.layout.gap },
+    // UX-101: bağlantı yokken eski değerler soluk + son bilinen zaman satırı.
+    soluk: { opacity: 0.45 },
+    sonBilinen: { color: colors.warn, fontSize: d.type.small, fontWeight: "600", paddingHorizontal: d.layout.pad, paddingTop: d.space.md },
+    sonBilinenSatir: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+    // INC-A-49 (UX-001): isteğe bağlı gözlem notu satırı — Seans ekranındakiyle aynı görünüm
+    gozlemSatiri: { flexDirection: "row", alignItems: "center", borderRadius: radius.panel, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+    gozlemSatirAc: { flex: 1, alignItems: "flex-start" },
+    seansHasta: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    seansHastaAdi: { color: colors.text, fontSize: d.type.row, fontWeight: "700" },
+    durumMetin: { gap: 2 },
+    durumHasta: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    durumAlt: { color: colors.textSecondary, fontSize: d.type.body },
+  });

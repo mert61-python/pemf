@@ -123,7 +123,7 @@ function isStmCoil(coilId: number): boolean {
 }
 
 // #73: WS'ten gelen `any` sayısal alanlar string/undefined/NaN olabilir → .toFixed() RUNTIME CRASH
-// (CoilCard/CoilParameterPanel/KPI-tablosu). Tek-noktada Number'a zorla → downstream formatlar
+// (CoilTable/CoilParameterPanel/KPI-tablosu). Tek-noktada Number'a zorla → downstream formatlar
 // crash-proof. Geçersiz → 0.
 const _num = (v: unknown, d = 0): number => {
   const n = typeof v === "number" ? v : parseFloat(String(v));

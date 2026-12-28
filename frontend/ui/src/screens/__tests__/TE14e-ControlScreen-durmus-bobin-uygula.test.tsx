@@ -3,7 +3,7 @@
  * yalnız ÇALIŞAN bobinleri günceller, kontrol.json `uygulaKaynakBobin`). Sahip B5'i 0 Hz ile durdurdu, sonra 100 Hz + Uygula → B5
  * "hazır" kaldı, pencere yalnız "n bobin güncellendi" dedi; kullanıcı durmuş bobinin döneceğini sanıyordu.
  * SÖZLEŞME: seçili + bağlı ama durmuş bobin varsa sonuç penceresi "Bobin n durmuş — … yeniden başlatmak için …" der; yol GERÇEK düğme
- * adlarıyla (seansta: "⏹ Durdur" ile bitir + seansı başlatan düğme; seans dışında: kartın "▶ Başlat"ı). Durmuş bobin İSTEĞE girmez
+ * adlarıyla (seansta: "Durdur" ile bitir + seansı başlatan düğme; seans dışında: kartın "Başlat"ı). Durmuş bobin İSTEĞE girmez
  * (sürüş kuralı AYNEN). Durum basıldığı ANDAKİ canlı veriden (GEÇ GELEN VERİ: telemetri sonradan "durdu" derse ileti onu söyler).
  * GERÇEK: ControlScreen + CoilParameterPanel. SAHTE: apiClient (ağ sınırı) · useSessionControl · canlı veri.
  */
@@ -117,13 +117,13 @@ it("KRİTİK TE-14 (e): 'Bobin Ayarlarıyla Başlat' seansında B5 durmuş → U
     }),
   );
   // Düğme adları GERÇEK (ekrandaki etiketlerle aynı metin)
-  expect(g).toContain("\"⏹ Durdur\"");
-  expect(g).toContain("\"🎛 Bobin Ayarlarıyla Başlat\"");
-  expect(g).toContain("\"🔄 Parametreleri Uygula\"");
+  expect(g).toContain("\"Durdur\"");
+  expect(g).toContain("\"Bobin Ayarlarıyla Başlat\"");
+  expect(g).toContain("\"Parametreleri Uygula\"");
   expect(u.getAllByText(T("kontrol.ekran.bobinAyarlariylaBaslat")).length).toBeGreaterThan(0);
 });
 
-it("TE-14 (e): Toplu Başlat seansında yol seansı başlatan düğmeyi söyler (▶ Toplu Başlat)", async () => {
+it("TE-14 (e): Toplu Başlat seansında yol seansı başlatan düğmeyi söyler (Toplu Başlat)", async () => {
   seans("toplu");
   mockSnap = snap([2, 5]);
   const u = await manuelEkran();
@@ -133,10 +133,10 @@ it("TE-14 (e): Toplu Başlat seansında yol seansı başlatan düğmeyi söyler 
       bobinler: "2, 5", uygula: T("kontrol.ekran.parametreleriUygula"), durdur: T("kontrol.panel.durdur"), baslat: T("kontrol.ekran.topluBaslat"),
     }),
   );
-  expect(govde()).toContain("\"▶ Toplu Başlat\"");
+  expect(govde()).toContain("\"Toplu Başlat\"");
 });
 
-it("TE-14 (e): seans DIŞI sürüşte yol kartın ▶ Başlat düğmesi", async () => {
+it("TE-14 (e): seans DIŞI sürüşte yol kartın Başlat düğmesi", async () => {
   mockSnap = snap([3]);
   const u = await manuelEkran();
   await uygula(u);
@@ -146,7 +146,7 @@ it("TE-14 (e): seans DIŞI sürüşte yol kartın ▶ Başlat düğmesi", async 
       T("kontrol.ekran.durmusBobinSeansDisi", { bobinler: "3", uygula: T("kontrol.ekran.parametreleriUygula"), baslat: T("kontrol.panel.baslat") }),
     ].join("\n"),
   );
-  expect(govde()).toContain("\"▶ Başlat\"");
+  expect(govde()).toContain("\"Başlat\"");
 });
 
 it("KARŞIT TE-14 (e): bütün seçili bobinler çalışıyorsa durmuş satırı YOK (pencere AYNEN)", async () => {

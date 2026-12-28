@@ -30,7 +30,7 @@ export function sahteTelefon(over: Partial<Responsive> = {}): Responsive {
     isLandscapePhone: false,
     shellKind: "bottom",
     sidebarWidth: 0,
-    contentWidth: 342,
+    contentWidth: 362,
     isWeb: false,
     isNative: true,
     ...over,
@@ -47,8 +47,8 @@ export function sahteMasaustu(over: Partial<Responsive> = {}): Responsive {
     isCompact: false,
     isDesktop: true,
     shellKind: "sidebar",
-    sidebarWidth: 240,
-    contentWidth: 992,
+    sidebarWidth: 232,
+    contentWidth: 1000,
     ...over,
   });
 }
@@ -63,8 +63,8 @@ export function sahteRay(over: Partial<Responsive> = {}): Responsive {
     isCompact: false,
     isTablet: true,
     shellKind: "rail",
-    sidebarWidth: 72,
-    contentWidth: 648,
+    sidebarWidth: 104,
+    contentWidth: 616,
     ...over,
   });
 }

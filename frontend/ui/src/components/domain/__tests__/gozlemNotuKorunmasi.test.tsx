@@ -70,7 +70,7 @@ it("KRİTİK: gizlenme sonrası KAYDET, notu ve tepkiyi TAM gönderir", async ()
   u.rerender(<ObservationNotesModal visible={false} session={REX} onClose={() => {}} />);
   u.rerender(<ObservationNotesModal visible session={REX} onClose={() => {}} />);
 
-  fireEvent.press(u.getByText("💾 Kaydet"));
+  fireEvent.press(u.getByText("Kaydet"));
 
   await waitFor(() =>
     expect(apiPost).toHaveBeenCalledWith(
@@ -93,7 +93,7 @@ it("KRİTİK: not isteği 8 sn'lik GENEL bütçeye bırakılmaz + sunucu gerekç
   // MUTASYON: `timeoutMs`i kaldır ya da `onHttpError`ü sil → KIRMIZI.
   const u = render(<ObservationNotesModal visible session={REX} onClose={() => {}} />);
   fireEvent.changeText(notAlani(u), "x");
-  fireEvent.press(u.getByText("💾 Kaydet"));
+  fireEvent.press(u.getByText("Kaydet"));
 
   const opts = (apiPost as jest.Mock).mock.calls.at(-1)?.[3];
   expect(opts?.timeoutMs).toBeGreaterThanOrEqual(20000);
@@ -171,7 +171,7 @@ it("KRİTİK: Kaydet düğmesi ScrollView'ın DIŞINDA (kısa ekranda hep görü
   const u = render(<ObservationNotesModal visible session={REX} onClose={() => {}} />);
   type Dugum = { type?: unknown; parent?: Dugum | null };
   const atalar: string[] = [];
-  let n: Dugum | null | undefined = u.getByText("💾 Kaydet") as unknown as Dugum;
+  let n: Dugum | null | undefined = u.getByText("Kaydet") as unknown as Dugum;
   for (let i = 0; i < 20 && n; i++) {
     const t = n.type as string | { displayName?: string; name?: string } | undefined;
     atalar.push(typeof t === "string" ? t : t?.displayName ?? t?.name ?? "?");

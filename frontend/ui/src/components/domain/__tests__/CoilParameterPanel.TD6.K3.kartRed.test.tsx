@@ -21,7 +21,7 @@ import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
 const K3 =
   "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın " +
-  "(ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın).";
+  "(ya da Sürüş Kipi'nden bu bobini Unipolar yapın).";
 let govdeYaniti: unknown = null;
 
 beforeEach(() => {

@@ -141,7 +141,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     const u = await seansliEkran();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await cizdir(u); // seans kapandı (isActive düştü), bobin STOP yanıtı HENÜZ yok
     expect(mockModal.session).toBeTruthy(); // aparat: düşen kenar görüldü, not bekliyor
@@ -164,7 +164,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     const u = await seansliEkran();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await cizdir(u);
     expect(mockModal.session).toBeTruthy();
@@ -180,7 +180,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     const u = await seansliEkran();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await cizdir(u);
     expect(notSunuldu()).toBe(false);
@@ -197,7 +197,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     mockStop.mockImplementation(async () => false); // /session/stop ulaşamadı; seans WS'ten SONRA kapanır
     const u = await seansliEkran();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     expect(mockAlert.mock.calls.map((c) => String(c[0]))).toContain("Durdurma onaylanamadı");
     await seansBitti(u);
@@ -213,7 +213,7 @@ describe("UX-001 — gözlem notu teyitsiz durdurmanın / ACİL DURDUR'un üstü
     });
     const u = await seansliEkran();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await cizdir(u);
     expect(notSunuldu()).toBe(false);
@@ -262,7 +262,7 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     await seansBitti(u);
     expect(mockModal.visible).toBe(false);
     expect(u.queryByTestId("kontrol-gozlem-satiri")).not.toBeNull();
-    expect(u.queryByText("📝 Gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("Gözlem notu ekle (isteğe bağlı)")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-ac"));
     expect(mockModal.visible).toBe(true);
     expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull(); // pencere açıkken satır yok
@@ -296,7 +296,7 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     mockKip = "researcher";
     const u = await seansliEkran();
     await seansBitti(u);
-    expect(u.queryByText("📝 Örnek gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("Örnek gözlem notu ekle (isteğe bağlı)")).not.toBeNull();
   });
 
   it("KRİTİK SIRA (güvenlik koşulu satırda da): seans bitti ama bir bobin HÂLÂ enerjili → satır SUNULMAZ; bobin durunca sunulur", async () => {

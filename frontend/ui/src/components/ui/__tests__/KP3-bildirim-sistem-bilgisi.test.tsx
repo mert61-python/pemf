@@ -18,6 +18,7 @@ import React from "react";
 import { ScrollView } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
+import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { SystemInfoPanel } from "@/components/domain/SystemInfoPanel";
 import { formatUptime } from "@/utils/uptime";
@@ -33,14 +34,25 @@ afterEach(() => { jest.useRealTimers(); mockOnay.mockReset(); mockOnay.mockImple
 describe("NotificationCenter", () => {
   it("temizle: onayla → temizlenir; reddet → kalır", async () => {
     const temizle = jest.fn();
-    mockCanli = { snapshot: { notifications: BILDIRIMLER }, unreadCount: 1, markAllRead: jest.fn(), clearNotifications: temizle };
-    const u = render(<NotificationCenter />);
+    const okundu = jest.fn();
+    mockCanli = { snapshot: { notifications: BILDIRIMLER }, unreadCount: 1, markAllRead: okundu, clearNotifications: temizle };
+    const u = render(<NotificationActions />);
+    const saat = jest.spyOn(Date, "now").mockReturnValue(0);
+    fireEvent.press(u.getByText(T("kabuk.bildirim.okunduIsaretle")));
+    expect(okundu).toHaveBeenCalledTimes(1);
     mockOnay.mockImplementationOnce(async () => false);
     await act(async () => { fireEvent.press(u.getByText(T("ortak.temizle"))); });
     expect(temizle).not.toHaveBeenCalled();
+    saat.mockReturnValue(1_000); // düğmenin çift dokunma koruması (400 ms) geçti
     await act(async () => { fireEvent.press(u.getByText(T("ortak.temizle"))); });
     expect(temizle).toHaveBeenCalledTimes(1);
     expect(mockOnay.mock.calls[0][0]).toBe(T("kabuk.bildirim.temizleBaslik"));
+    saat.mockRestore();
+  });
+
+  it("yapacak iş yokken düğme çizilmez (bildirim listesi hiç gelmemişken de)", () => {
+    mockCanli = { snapshot: {}, unreadCount: 0, markAllRead: jest.fn(), clearNotifications: jest.fn() };
+    expect(render(<NotificationActions />).toJSON()).toBeNull();
   });
 
   it("kompakt kipte bildirimler iç kaydırıcı OLMADAN listelenir", () => {

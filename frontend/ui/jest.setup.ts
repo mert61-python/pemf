@@ -48,7 +48,13 @@ jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ gr
 // hâle gelmişti — tek yerden sıfır inset veriliyor.
 // ⚠️ Çentik/inset DAVRANIŞINI ölçen testler kendi `jest.mock`'unu yazar; dosya bazlı mock BUNU EZER.
 jest.mock("react-native-safe-area-context", () => {
-  const gercek = jest.requireActual("react-native-safe-area-context");
+  // Tarayıcı ortamı (jsdom + react-native-web): paketin yerel modülü yüklenemez → çocuklarını aynen çizen küçük karşılık.
+  let gercek: object = { SafeAreaProvider: ({ children }: { children?: unknown }) => children, SafeAreaView: ({ children }: { children?: unknown }) => children };
+  try {
+    gercek = jest.requireActual("react-native-safe-area-context");
+  } catch {
+    // yukarıdaki karşılık kullanılır
+  }
   return {
     ...gercek,
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),

@@ -142,7 +142,7 @@ describe("WelcomeScreen — yalniz kurulu profiller", () => {
 describe("AppShell profil menusu — ayni kaynak (installedModes)", () => {
   const kabuk = () =>
     render(
-      <AppShell activeRoute="dashboard" title="T" subtitle="A" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <Text>icerik</Text>
       </AppShell>
     );

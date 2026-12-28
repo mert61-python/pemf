@@ -29,7 +29,7 @@ export interface ButtonProps {
   label: string;
   /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
   accessibilityLabel?: string;
-  /** Ekran okuyucuya ek söz (düğme neyi yapar, neyi yapmaz); kapalıyken yerine `disabledReason` okunur. */
+  /** Basınca ne olacağı; kapalı düğmede yerini `disabledReason` alır. */
   accessibilityHint?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;

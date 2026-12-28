@@ -1,11 +1,11 @@
 // Author: mertaygn, cglrgrkn
 /**
- * D1.82 · B-6.35 + Y47 — HİÇBİR durdurma düğmesi bir istek sürerken KİLİTLENMEZ (Kontrol ekranı "⏹ Durdur", seans
- * kartı "⏹ Durdur"); başlatma uçuştayken verilen durdurma, geç gelen başlatma yanıtından SONRA STOP'u YENİDEN gönderir.
+ * D1.82 · B-6.35 + Y47 — HİÇBİR durdurma düğmesi bir istek sürerken KİLİTLENMEZ (Kontrol ekranı "Durdur", seans
+ * kartı "Durdur"); başlatma uçuştayken verilen durdurma, geç gelen başlatma yanıtından SONRA STOP'u YENİDEN gönderir.
  * ==================================================================================================================
  * ÖLÇÜLEN KUSUR (06-2 g5a+g5b): `useSessionControl` başlatma ve durdurma için TEK `loading` kullanıyordu; Kontrol
- * ekranının ana "⏹ Durdur"u `disabled={loading}` → `/session/start` askıdayken (≤ 8 sn, `apiClient` zaman aşımı) durdurma
- * basılamıyordu (0 istek). Seans kartının "⏹ Durdur"u da `disabled={loading}`. Sahip kararı Y47: hiçbir durdurma düğmesi
+ * ekranının ana "Durdur"u `disabled={loading}` → `/session/start` askıdayken (≤ 8 sn, `apiClient` zaman aşımı) durdurma
+ * basılamıyordu (0 istek). Seans kartının "Durdur"u da `disabled={loading}`. Sahip kararı Y47: hiçbir durdurma düğmesi
  * istek sürerken kilitlenmez. Planın "uyandırır" notu: durdurma askıdaki başlatmadan ÖNCE işlenirse geç gelen START
  * bobini durdurmadan SONRA başlatabilir (İG-5.3 sınıfı) → başlatma yanıtından sonra STOP yeniden gönderilmeli.
  *
@@ -98,14 +98,14 @@ async function ekran() {
 }
 
 describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () => {
-  it("KRİTİK: /session/start ASKIDAYKEN ana '⏹ Durdur' basılabilir ve STOP istekleri gider", async () => {
+  it("KRİTİK: /session/start ASKIDAYKEN ana 'Durdur' basılabilir ve STOP istekleri gider", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     expect(say("/session/start")).toBe(1); // aparat: başlatma uçuşta
     expect(startCoz).not.toBeNull();
-    const durdur = u.getByText("⏹ Durdur");
+    const durdur = u.getByText("Durdur");
     await act(async () => {
       fireEvent.press(durdur);
     });
@@ -116,10 +116,10 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
   it("KRİTİK: başlatma uçuştayken Durdur verildiyse, başlatma yanıtı 'success' dönünce STOP YENİDEN gider", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     const onceki = say("/session/stop");
     await act(async () => {
@@ -137,10 +137,10 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
     // sunucunun isteği işlemediği anlamına gelmez (geç işlenen START durdurmadan SONRA başlatabilir).
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     const onceki = say("/session/stop");
     await act(async () => {
@@ -156,10 +156,10 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
     const birak = tanitimDeposu.seridiBagla();
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await act(async () => void tanitimDeposu.ac(null, TANITIM_DILI));
     expect(tanitimDeposu.acikMi()).toBe(true); // aparat
@@ -175,10 +175,10 @@ describe("D1.82 / Y47 — durdurma düğmeleri istek sürerken kilitlenmez", () 
     });
   });
 
-  it("KRİTİK: seans kartının '⏹ Durdur'u /session/stop ASKIDAYKEN de basılabilir (ikinci basış yeni istek)", async () => {
+  it("KRİTİK: seans kartının 'Durdur'u /session/stop ASKIDAYKEN de basılabilir (ikinci basış yeni istek)", async () => {
     const u = await ekran();
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     await act(async () => {
       startCoz!({ status: "success", session: { id: 1 } });

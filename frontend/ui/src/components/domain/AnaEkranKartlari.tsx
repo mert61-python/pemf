@@ -2,28 +2,35 @@
 /**
  * ANA EKRAN İŞ KARTLARI (istem 136 G5b-1b, B2 — taslak `ZINCIR\ux\taslak\ux3\ana-{V,A}-ideal`).
  *
- * Ana Ekran cihazın parçalarını değil kişinin İŞİNİ gösterir (UX-003 / 042 / 111): boşta en üstte büyük "Yeni seans" (araştırmada "Yeni deney")
- * + son hastalar (araştırmada son deneyler + son analizler). Hiç kayıt yoksa 3 adımlı karşılama kartı (UX-071). Kartlar seansı BAŞLATMAZ:
+ * Ana Ekran cihazın parçalarını değil kişinin İŞİNİ gösterir (UX-003 / 042 / 111): solda büyük "Yeni seans" (araştırmada "Yeni deney" —
+ * `HomeHero`), sağda son hastalar (araştırmada son deneyler + son analizler). Hiç kayıt yoksa 3 adımlı karşılama kartı (UX-071). Kartlar seansı BAŞLATMAZ:
  * Kontrol ekranını açar (sürüşten önce değerleri gösteren onay orada — LISTE-243 §3 "KALDIRILMAZ"); hasta seçimi Kontrol'e taşınır.
  * Veri ağdan GEÇ gelir (S-242.5): liste açılışta ve `tazele` her değiştiğinde (bağlantı gelince, seans bitince) yeniden okunur.
  * INC-A-38 (Y666): kartlar GÖRÜNEN listeyi (`gorunenListe` — kimlik + kapsam kapısı, Ana Ekran uygular) çizer; kimliksizken kayıt YOK, istem VAR.
  */
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/Card";
+import { GraduationCap, Play, Plus, Upload } from "lucide-react-native";
+import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
+import { Button } from "@/components/ui/Button";
+import { List, ListRow } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { apiGet } from "@/services/apiClient";
 import { engelMetni } from "@/ogretici/engelMetni";
 import { useOgretici } from "@/ogretici/OgreticiContext";
 import { emitToast } from "@/services/toastBridge";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/anaEkran";
-import { tarihSaatMetni } from "@/utils/tarihBicimi";
+import { shortDateTime } from "@/utils/shortDateTime";
+import { speciesLabel } from "@/utils/species";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
 import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 
-export const SON_HASTA_SAYISI = 3;
+export const SON_HASTA_SAYISI = 6;
 export const SON_DENEY_SAYISI = 5;
 export const SON_ANALIZ_SAYISI = 3;
 /**
@@ -86,50 +93,20 @@ export function useAnaEkranListesi<T>(yol: string | null, zarfli: boolean, enCok
 }
 
 function seansZamani(s: AnaSeans): string {
-  if (typeof s.started_epoch === "number" && Number.isFinite(s.started_epoch)) return tarihSaatMetni(s.started_epoch * 1000);
-  return tarihSaatMetni(`${s.session_date ?? ""} ${s.start_time ?? ""}`.trim());
+  if (typeof s.started_epoch === "number" && Number.isFinite(s.started_epoch)) return shortDateTime(s.started_epoch * 1000);
+  return shortDateTime(`${s.session_date ?? ""} ${s.start_time ?? ""}`.trim());
 }
 
-/** `ikincil` (TG 9): cihaz bağlı değilken düğme öne çıkmaz (basılabilir kalır — ekran hazırlığı cihazsız da yapılır).
- *  `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
-export function YeniSeansKarti({ arastirma, ikincil, ipucu, onBaslat }: { arastirma: boolean; ikincil: boolean; ipucu: string; onBaslat: () => void }) {
+/** Panel başlığının sağındaki "Tümü". */
+function AllLink({ testID, onPress }: { testID: string; onPress: () => void }) {
   const { t } = useTranslation();
-  return (
-    <Card style={styles.kart}>
-      <Text style={styles.buyukBaslik}>{arastirma ? t("ana.yeniDeney.baslik") : t("ana.yeniSeans.baslik")}</Text>
-      <Text style={styles.aciklama}>{arastirma ? t("ana.yeniDeney.aciklama") : t("ana.yeniSeans.aciklama")}</Text>
-      <Pressable
-        testID={arastirma ? "ana-yeni-deney" : "ana-yeni-seans"}
-        accessibilityRole="button"
-        accessibilityHint={ipucu}
-        onPress={onBaslat}
-        style={[styles.anaDugme, ikincil && styles.anaIkincil]}
-      >
-        <Text style={[styles.anaDugmeYazi, ikincil && styles.anaIkincilYazi]}>{arastirma ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}</Text>
-      </Pressable>
-    </Card>
-  );
+  return <Button variant="link" size="sm" label={t("ana.sonHastalar.tumu")} accessibilityLabel={t("ana.sonHastalar.tumu")} onPress={onPress} testID={testID} />;
 }
 
-function KartBasligi({ baslik, tumuTestID, onTumu }: { baslik: string; tumuTestID: string; onTumu: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.baslikSatiri}>
-      <Text style={styles.kartBaslik}>{baslik}</Text>
-      <Pressable testID={tumuTestID} accessibilityRole="link" onPress={onTumu} style={styles.bagDugme}>
-        <Text style={styles.bagYazi}>{t("ana.sonHastalar.tumu")}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-/** INC-A-38: kimliksizken kartın tek satırı — metin çağırandan (`kimlikIstemi` tek kaynak; Y113 arızası dahil). */
-function KimlikIstemiSatiri({ metin }: { metin: string }) {
-  return (
-    <Text style={styles.uyari} testID="ana-kimlik-istemi">
-      {metin}
-    </Text>
-  );
+/** Liste yerine tek cümle: okunamadı, kimlik istemi, kayıt yok. INC-A-38: kimlik istemi metni çağırandan (`kimlikIstemi` tek kaynak; Y113). */
+function Message({ text, warn, testID }: { text: string; warn?: boolean; testID?: string }) {
+  const s = useDesignStyles(createStyles);
+  return <Text style={[s.message, warn && s.warn]} testID={testID}>{text}</Text>;
 }
 
 export function SonHastalarKarti({
@@ -146,42 +123,46 @@ export function SonHastalarKarti({
   onEkle: () => void;
 }) {
   const { t } = useTranslation();
+  const d = useDesign();
   if (durum.tur === "yukleniyor") return null;
   return (
-    <View testID="ana-son-hastalar">
-    <Card style={styles.kart}>
-      <KartBasligi baslik={t("ana.sonHastalar.baslik")} tumuTestID="ana-son-hastalar-tumu" onTumu={onTumu} />
+    <Panel
+      title={t("ana.sonHastalar.baslik")}
+      action={<AllLink testID="ana-son-hastalar-tumu" onPress={onTumu} />}
+      flush
+      footer={<Button variant="secondary" icon={<Plus />} label={t("ana.sonHastalar.ekle")} accessibilityLabel={t("ana.sonHastalar.ekle")} onPress={onEkle} testID="ana-hasta-ekle" />}
+      testID="ana-son-hastalar"
+    >
       {durum.tur === "okunamadi" ? (
-        <Text style={styles.uyari}>{t("ana.sonHastalar.okunamadi")}</Text>
+        <Message warn text={t("ana.sonHastalar.okunamadi")} />
       ) : durum.tur === "kimlikYok" ? (
-        <KimlikIstemiSatiri metin={kimlikIstemi} />
+        <Message warn text={kimlikIstemi} testID="ana-kimlik-istemi" />
       ) : durum.liste.length === 0 ? (
-        <Text style={styles.satirAlt}>{t("ana.sonHastalar.kapsamdaYok", { hastalar: t("kabuk.menu.hastalar"), tumKapsam: t("hasta.sozluk.klinik.tumKapsam") })}</Text>
+        <Message text={t("ana.sonHastalar.kapsamdaYok", { hastalar: t("kabuk.menu.hastalar"), tumKapsam: t("hasta.sozluk.klinik.tumKapsam") })} />
       ) : (
-        durum.liste.map((h, i) => (
-          <View key={h.id ?? `${h.name}-${i}`} style={styles.satir}>
-            <View style={styles.satirMetin}>
-              <Text style={styles.satirAd} numberOfLines={1}>{h.name}</Text>
-              {/* SHP-12 b dersi: boş alan tek başına "·" bırakmaz */}
-              <Text style={styles.satirAlt} numberOfLines={1}>{[h.species, h.breed].filter(Boolean).join(" · ")}</Text>
-            </View>
-            <Pressable
-              testID={`ana-son-hasta-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={t("ana.sonHastalar.seansEtiketi", { ad: h.name })}
-              onPress={() => onSeans(h)}
-              style={styles.ikincilDugme}
-            >
-              <Text style={styles.ikincilYazi}>{t("ana.sonHastalar.seans")}</Text>
-            </Pressable>
-          </View>
-        ))
+        <List>
+          {durum.liste.map((h, i) => (
+            <ListRow
+              key={h.id ?? `${h.name}-${i}`}
+              title={h.name}
+              // SHP-12 b dersi: boş alan tek başına "·" bırakmaz
+              subtitle={[speciesLabel(t, h.species), h.breed].filter(Boolean).join(" · ")}
+              icon={d.phone ? undefined : <SpeciesIcon species={h.species} />}
+              trailing={
+                <Button
+                  variant="secondary"
+                  icon={<Play />}
+                  label={t("ana.sonHastalar.seans")}
+                  accessibilityLabel={t("ana.sonHastalar.seansEtiketi", { ad: h.name })}
+                  onPress={() => onSeans(h)}
+                  testID={`ana-son-hasta-${i}`}
+                />
+              }
+            />
+          ))}
+        </List>
       )}
-      <Pressable testID="ana-hasta-ekle" accessibilityRole="button" onPress={onEkle} style={styles.bagDugme}>
-        <Text style={styles.bagYazi}>{t("ana.sonHastalar.ekle")}</Text>
-      </Pressable>
-    </Card>
-    </View>
+    </Panel>
   );
 }
 
@@ -195,41 +176,45 @@ export function SonDeneylerKarti({
   onTumu: () => void;
 }) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   if (durum.tur === "yukleniyor") return null;
+  const sure = (x: AnaSeans): string | null => {
+    const kisaSn = kisaSeansSaniyesi(x); // BG60: 1 dakikadan kısa deney "0 dk" değil saniye (Geçmiş'le aynı kural)
+    if (kisaSn !== null) return t("seans.detay.sureSn", { s: kisaSn });
+    // G5b1b-8: süresi bilinmeyen deney "0 dk" yazmaz (uydurma) — süresiz satır.
+    return x.duration_minutes == null ? null : t("ana.dakika", { dk: x.duration_minutes });
+  };
   return (
-    <View testID="ana-son-deneyler">
-    <Card style={styles.kart}>
-      <KartBasligi baslik={t("ana.sonDeneyler.baslik")} tumuTestID="ana-son-deneyler-tumu" onTumu={onTumu} />
+    <Panel
+      title={t("ana.sonDeneyler.baslik")}
+      action={<AllLink testID="ana-son-deneyler-tumu" onPress={onTumu} />}
+      flush
+      // UX-042 [Dışa aktar]: dışa aktarma (CSV / PDF, seçimli) Geçmiş'te — düğme gerçeği söyler: oraya götürür
+      footer={<Button variant="link" icon={<Upload />} label={t("ana.sonDeneyler.disaAktar")} accessibilityLabel={t("ana.sonDeneyler.disaAktar")} onPress={onTumu} testID="ana-disa-aktar" />}
+      testID="ana-son-deneyler"
+    >
       {durum.tur === "okunamadi" ? (
-        <Text style={styles.uyari}>{t("ana.sonDeneyler.okunamadi")}</Text>
+        <Message warn text={t("ana.sonDeneyler.okunamadi")} />
       ) : durum.tur === "kimlikYok" ? (
-        <KimlikIstemiSatiri metin={kimlikIstemi} />
+        <Message warn text={kimlikIstemi} testID="ana-kimlik-istemi" />
       ) : durum.liste.length === 0 ? (
-        <Text style={styles.satirAlt}>{t("ana.sonDeneyler.kapsamdaYok")}</Text>
+        <Message text={t("ana.sonDeneyler.kapsamdaYok")} />
       ) : (
-        durum.liste.map((s, i) => {
-          const alan = {
-            tarih: seansZamani(s),
-            ornek: s.patient_name || t("ana.sonDeneyler.ornekYok"),
-            mod: modEtiketi(t, s.treatment_mode || "") || "—",
-          };
-          const kisaSn = kisaSeansSaniyesi(s); // BG60: 1 dakikadan kısa deney "0 dk" değil saniye (Geçmiş'le aynı kural)
-          return (
-            <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
-              {/* G5b1b-8: süresi bilinmeyen deney "0 dk" yazmaz (uydurma) — süresiz satır. */}
-              {kisaSn !== null ? t("ana.sonDeneyler.satirSn", { ...alan, s: kisaSn }) : s.duration_minutes == null
-                ? t("ana.sonDeneyler.satirSuresiz", alan)
-                : t("ana.sonDeneyler.satir", { ...alan, sure: s.duration_minutes })}
-            </Text>
-          );
-        })
+        <List>
+          {durum.liste.map((x, i) => (
+            <ListRow
+              key={x.id ?? i}
+              title={x.patient_name || t("ana.sonDeneyler.ornekYok")}
+              subtitle={[modEtiketi(t, x.treatment_mode || "") || "—", sure(x)].filter(Boolean).join(" · ")}
+              icon={d.phone ? undefined : <SampleIcon hint={`${x.treatment_mode ?? ""} ${x.patient_name ?? ""}`} />}
+              meta={<Text style={s.date}>{seansZamani(x)}</Text>}
+              testID={`ana-son-deney-${i}`}
+            />
+          ))}
+        </List>
       )}
-      {/* UX-042 [Dışa aktar]: dışa aktarma (CSV / PDF, seçimli) Geçmiş'te — düğme gerçeği söyler: oraya götürür */}
-      <Pressable testID="ana-disa-aktar" accessibilityRole="link" onPress={onTumu} style={styles.bagDugme}>
-        <Text style={styles.bagYazi}>{t("ana.sonDeneyler.disaAktar")}</Text>
-      </Pressable>
-    </Card>
-    </View>
+    </Panel>
   );
 }
 
@@ -260,130 +245,107 @@ export function SonAnalizlerKarti({
   onTumu: () => void;
 }) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   if (durum.tur === "yukleniyor") return null;
   return (
-    <View testID="ana-son-analizler">
-    <Card style={styles.kart}>
-      <KartBasligi baslik={t("ana.sonAnalizler.baslik")} tumuTestID="ana-son-analizler-tumu" onTumu={onTumu} />
+    <Panel
+      title={t("ana.sonAnalizler.baslik")}
+      action={<AllLink testID="ana-son-analizler-tumu" onPress={onTumu} />}
+      flush
+      testID="ana-son-analizler"
+    >
       {durum.tur === "okunamadi" ? (
-        <Text style={styles.uyari}>{t("ana.sonAnalizler.okunamadi")}</Text>
+        <Message warn text={t("ana.sonAnalizler.okunamadi")} />
       ) : durum.tur === "kimlikYok" ? (
-        <KimlikIstemiSatiri metin={kimlikIstemi} />
+        <Message warn text={kimlikIstemi} testID="ana-kimlik-istemi" />
       ) : durum.liste.length === 0 ? (
-        <Text style={styles.satirAlt}>{durum.hamBos ? t("ana.sonAnalizler.bos") : t("ana.sonAnalizler.kapsamdaYok")}</Text>
+        <Message text={durum.hamBos ? t("ana.sonAnalizler.bos") : t("ana.sonAnalizler.kapsamdaYok")} />
       ) : (
-        durum.liste.map((a, i) => (
-          <Text key={a.id ?? i} style={styles.satirAlt} testID={`ana-son-analiz-${i}`}>
-            {[analizModulAdi(t, a), a.patient_name || t("ana.sonDeneyler.ornekYok"), tarihSaatMetni(a.created_at)].filter(Boolean).join(" · ")}
-          </Text>
-        ))
+        <List>
+          {durum.liste.map((a, i) => {
+            const ornek = a.patient_name || t("ana.sonDeneyler.ornekYok");
+            const modul = analizModulAdi(t, a);
+            return (
+              <ListRow
+                key={a.id ?? i}
+                title={modul ?? ornek}
+                subtitle={modul ? ornek : undefined}
+                icon={d.phone ? undefined : <SampleIcon hint={`${a.module_id ?? ""} ${a.module_label ?? ""}`} />}
+                meta={<Text style={s.date}>{shortDateTime(a.created_at)}</Text>}
+                testID={`ana-son-analiz-${i}`}
+              />
+            );
+          })}
+        </List>
       )}
-    </Card>
-    </View>
+    </Panel>
   );
 }
 
-/** DA-38: bu profilin ilk tanıtımı. Bölüm yoksa ya da tanıtım zaten açıksa çizilmez; gerçek cihaz engeli varsa soluktur, dokununca nedeni. */
+/** DA-38: bu profilin ilk tanıtımı. Bölüm yoksa ya da tanıtım zaten açıksa çizilmez; gerçek cihaz engeli varsa sarı değildir, dokununca nedeni. */
 function TanitimiIzle() {
   const { t } = useTranslation();
   const o = useOgretici();
   if (!o || o.bolumler.length === 0 || o.durum.bolum) return null;
   const engel = o.engel ? engelMetni(t, o.engel) : null;
   return (
-    <Pressable testID="ana-karsilama-tanitim" accessibilityRole="button" accessibilityHint={engel ?? undefined} style={[styles.bagDugme, !!engel && styles.soluk]}
-      onPress={() => (engel ? emitToast(engel, "info") : void o.baslat(o.bolumler[0].id))}>
-      <Text style={styles.bagYazi}>{t("ana.karsilama.tanitim")}</Text>
-    </Pressable>
+    <Button
+      variant={engel ? "ghost" : "link"}
+      icon={<GraduationCap />}
+      label={t("ana.karsilama.tanitim")}
+      accessibilityLabel={t("ana.karsilama.tanitim")}
+      accessibilityHint={engel ?? undefined}
+      onPress={() => (engel ? emitToast(engel, "info") : void o.baslat(o.bolumler[0].id))}
+      testID="ana-karsilama-tanitim"
+    />
   );
 }
 
 /** UX-071: hiç kayıt yokken 3 adım + "Tanıtımı izle". İlk açılış önerisi ayrı (`TanitimOnerisi`, sırası PemfApp'te). */
 export function KarsilamaKarti({ arastirma, onEkle, onBaslat }: { arastirma: boolean; onEkle: () => void; onBaslat: () => void }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const adimlar = arastirma
     ? [t("ana.karsilama.adim1Arastirma"), t("ana.karsilama.adim2Arastirma"), t("ana.karsilama.adim3Arastirma")]
     : [t("ana.karsilama.adim1"), t("ana.karsilama.adim2"), t("ana.karsilama.adim3")];
+  const ekle = arastirma ? t("ana.karsilama.ekleArastirma") : t("ana.karsilama.ekle");
+  const ekranaGit = arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat");
   return (
-    <View testID="ana-karsilama">
-    <Card style={styles.kart}>
-      <Text style={styles.kartBaslik}>{arastirma ? t("ana.karsilama.baslikArastirma") : t("ana.karsilama.baslik")}</Text>
-      {adimlar.map((a, i) => (
-        <View key={a} style={styles.adim}>
-          <View style={styles.adimNo}>
-            <Text style={styles.adimNoYazi}>{i + 1}</Text>
-          </View>
-          <Text style={styles.adimYazi}>{a}</Text>
-        </View>
-      ))}
-      <View style={styles.dugmeSatiri}>
-        <Pressable testID="ana-karsilama-ekle" accessibilityRole="button" onPress={onEkle} style={styles.ikincilDugme}>
-          <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.ekleArastirma") : t("ana.karsilama.ekle")}</Text>
-        </Pressable>
-        <Pressable testID="ana-karsilama-baslat" accessibilityRole="button" onPress={onBaslat} style={styles.ikincilDugme}>
-          <Text style={styles.ikincilYazi}>{arastirma ? t("ana.karsilama.baslatArastirma") : t("ana.karsilama.baslat")}</Text>
-        </Pressable>
-      </View>
-      <TanitimiIzle />
-    </Card>
-    </View>
+    <Panel
+      title={arastirma ? t("ana.karsilama.baslikArastirma") : t("ana.karsilama.baslik")}
+      flush
+      footer={
+        <>
+          <Button variant="link" icon={<Play />} label={ekranaGit} accessibilityLabel={ekranaGit} onPress={onBaslat} testID="ana-karsilama-baslat" />
+          <TanitimiIzle />
+        </>
+      }
+      testID="ana-karsilama"
+    >
+      <List>
+        {adimlar.map((a, i) => (
+          <ListRow
+            key={a}
+            title={a}
+            leading={
+              <View style={s.step}>
+                <Text style={s.stepNumber}>{i + 1}</Text>
+              </View>
+            }
+            trailing={i === 0 ? <Button variant="secondary" icon={<Plus />} label={ekle} accessibilityLabel={ekle} onPress={onEkle} testID="ana-karsilama-ekle" /> : undefined}
+          />
+        ))}
+      </List>
+    </Panel>
   );
 }
 
-const styles = StyleSheet.create({
-  kart: { gap: spacing.sm },
-  buyukBaslik: { color: colors.text, fontSize: typography.title, fontWeight: "800" },
-  aciklama: { color: colors.textMuted, fontSize: typography.body },
-  // UX-075: ana düğme zemini `primaryStrong` (beyaz yazıyla 5,4 : 1)
-  anaDugme: {
-    minHeight: touch.min + spacing.sm,
-    borderRadius: radius.btn,
-    backgroundColor: colors.primaryStrong,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.xs,
-  },
-  anaDugmeYazi: { color: colors.white, fontSize: typography.subtitle, fontWeight: "800" },
-  anaIkincil: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.primary },
-  anaIkincilYazi: { color: colors.primary },
-  baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  kartBaslik: { flex: 1, color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  bagDugme: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", alignSelf: "flex-start" },
-  bagYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
-  soluk: { opacity: 0.45 },
-  satir: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  satirMetin: { flex: 1, minWidth: 0 },
-  satirAd: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  satirAlt: { color: colors.textMuted, fontSize: typography.small },
-  uyari: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
-  ikincilDugme: {
-    minHeight: touch.min,
-    minWidth: touch.min,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.btn,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ikincilYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
-  adim: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  adimNo: {
-    width: touch.min * 0.6,
-    height: touch.min * 0.6,
-    borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  adimNoYazi: { color: colors.text, fontSize: typography.body, fontWeight: "800" },
-  adimYazi: { flex: 1, color: colors.text, fontSize: typography.body },
-  dugmeSatiri: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    message: { color: colors.textSecondary, fontSize: d.type.body, padding: d.layout.pad },
+    warn: { color: colors.warn },
+    date: { color: colors.textSecondary, fontSize: d.type.small, fontVariant: ["tabular-nums"] },
+    step: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, alignItems: "center", justifyContent: "center" },
+    stepNumber: { color: colors.text, fontSize: d.type.row, fontWeight: "700" },
+  });

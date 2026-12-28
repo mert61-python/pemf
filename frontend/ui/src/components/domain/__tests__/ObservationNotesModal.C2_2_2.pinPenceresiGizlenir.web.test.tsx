@@ -68,7 +68,7 @@ async function pinPenceresiAcik() {
     <AuthProvider><UserModeProvider><Mod mod="veterinarian"><OperatorProvider><Kap /></OperatorProvider></Mod></UserModeProvider></AuthProvider>,
   );
   await s.yaz("Gözlem notları", "taslak not");
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   expect(s.metin()).toContain("Operatör seçin"); // ARA: 428 → pencere içi seçici
   const cip = document.querySelector('[aria-label="Operatör seç"]') as HTMLElement;
   await act(async () => { cip.click(); });

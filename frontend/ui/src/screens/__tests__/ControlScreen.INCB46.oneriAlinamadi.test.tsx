@@ -73,7 +73,7 @@ const satir = (u: Ekran): string | null => {
   const s = u.queryByTestId("kontrol-oneri-alinamadi");
   return s === null ? null : String(s.props.children);
 };
-const KAYNAK = /^📖 Kaynak: .* bu hedefe özel doz/;
+const KAYNAK = /^Kaynak: .* bu hedefe özel doz/;
 /** Hazır ayar'ın Başlat'ına basar → `/session/start`a giden hedef + doz (basılamıyorsa undefined). */
 const baslat = async (u: Ekran) => {
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
@@ -362,7 +362,7 @@ describe("DA-04 — önerisi alınamayan hedef elle dozla seçilir", () => {
     await hedef(u, B);
     expect(u.queryByTestId("kontrol-oneri-elle-sec")).toBeNull(); // istek uçuşta
     await yanitla(1, null);
-    expect(u.queryByText(`✍️ "${B}" için dozu elle yaz`)).not.toBeNull();
+    expect(u.queryByText(`"${B}" için dozu elle yaz`)).not.toBeNull();
     await elleSec(u);
     expect(u.queryByTestId("kontrol-oneri-elle-sec")).toBeNull();
     expect(satir(u)).toContain(`"${B}" seçildi, literatür önerisi yok`);
@@ -413,7 +413,7 @@ describe("DA-04 — önerisi alınamayan hedef elle dozla seçilir", () => {
       const [bEn, cEn] = [i18n.t("kontrol.hedef.enflamasyonAzaltma"), i18n.t("kontrol.hedef.kasSpazmi")];
       await hedef(u, bEn);
       await yanitla(1, null);
-      expect(u.queryByText(`✍️ Enter the dose for "${bEn}" manually`)).not.toBeNull();
+      expect(u.queryByText(`Enter the dose for "${bEn}" manually`)).not.toBeNull();
       await elleSec(u);
       expect(satir(u)).toContain(`"${bEn}" is selected without a literature recommendation`);
       expect(satir(u)).toContain("The session cannot be started until you do");

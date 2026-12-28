@@ -5,7 +5,7 @@
  * Ana Ekran'ın 'Son hastalar / Son deneyler / Son analizler' kartları kayıtları kapsam süzgecinden GEÇİRMİYORDU: kimlik yokken (kayıtlı
  * operatörlü cihazda kimse seçili değil ya da 10 dk kilit — `operatorEmail` "") Hastalar / Geçmiş / AI Geçmişi / PatientGate HİÇBİR kayıt
  * göstermezken (D2.70 · Y103 FAIL-CLOSED) Ana Ekran kliniğin son hastalarının adını / türünü / ırkını, araştırmada örnek adlarını
- * gösteriyor; '▶ Seans' o hastayı PatientGate'in kimlik kapısını atlayıp Kontrol'e taşıyordu (O-A3.6'nın kapattığı kimliksiz seans yolu).
+ * gösteriyor; 'Seans' o hastayı PatientGate'in kimlik kapısını atlayıp Kontrol'e taşıyordu (O-A3.6'nın kapattığı kimliksiz seans yolu).
  *
  * Kural (hedef ekranlarla AYNI): `inScope(k, effectiveScope("mine", …), myEmail)` / `kapsamda(…)` — kimlik yoksa kayıt YOK + kimlik
  * istemi (Y113 arızası dahil); "Benim" = kendi + sahipsiz (Hastalar / Geçmiş / AI Geçmişi'nin varsayılanı). DOG-3: liste sayfalı istenir
@@ -55,7 +55,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { apiGet } from "@/services/apiClient";
@@ -70,7 +70,7 @@ const HASTALAR = [
   { id: "p3", name: "Sahipsiz Eski", species: "Köpek", breed: "", operator_email: null },
   { id: "p4", name: "Ötekinin Köpeği", species: "Köpek", breed: "", operator_email: OTEKI },
   { id: "p5", name: "Boncuk", species: "Kedi", breed: "", operator_email: BEN },
-  { id: "p6", name: "Dördüncü Benim", species: "Kedi", breed: "", operator_email: BEN },
+  ...[4, 5, 6, 7].map((n) => ({ id: `b${n}`, name: `Benim ${n}`, species: "Kedi", breed: "", operator_email: BEN })),
 ];
 const SEANSLAR = [
   { id: 9, patient_name: "Ötekinin Örneği", session_date: "2026-12-21", start_time: "23:19:00", treatment_mode: "Otomatik", duration_minutes: 20, operator_email: OTEKI },
@@ -97,11 +97,13 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
+/** Satırın yazıları sırayla (ad · alt satır · tarih). */
+const satir = (u: ReturnType<typeof render>, id: string) => within(u.getByTestId(id)).getAllByText(/./).map((x) => x.props.children as string);
 const KIMLIK_ISTEMI = () => i18n.t("hasta.kimlik.istem");
 const BASKA_ADLAR = ["Ötekinin Kedisi", "Ötekinin Köpeği", "Ötekinin Örneği", "Ötekinin Analizi"];
 
 describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => {
-  it("KRİTİK (Y103): kimlik YOKKEN hiçbir hasta adı / türü çizilmez, '▶ Seans' satırı YOK; kart kimlik istemini söyler", async () => {
+  it("KRİTİK (Y103): kimlik YOKKEN hiçbir hasta adı / türü çizilmez, 'Seans' satırı YOK; kart kimlik istemini söyler", async () => {
     mockOp = { operatorEmail: "", operators: [{ email: BEN }, { email: OTEKI }], kimlikDbOkunamiyor: false };
     const u = await ciz();
     for (const h of HASTALAR) expect(u.queryByText(h.name)).toBeNull();
@@ -110,7 +112,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.getByTestId("ana-kimlik-istemi").props.children).toBe(KIMLIK_ISTEMI());
     // ilk kurulum DENMEZ (kayıt var, yalnız görünmüyor)
     expect(u.queryByTestId("ana-karsilama")).toBeNull();
-    // [▶ Yeni seans] KALIR: Kontrol'ü açar, hasta SEÇMEZ (seçim orada PatientGate'in kimlik kapısından)
+    // [Yeni seans] KALIR: Kontrol'ü açar, hasta SEÇMEZ (seçim orada PatientGate'in kimlik kapısından)
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
@@ -129,13 +131,14 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.getByTestId("ana-kimlik-istemi").props.children).toBe(i18n.t("hasta.kimlik.dbOkunamiyor"));
   });
 
-  it("kimlikli: 'Benim' = kendi + sahipsiz (büyük / küçük harf ayrımsız), BAŞKA hekimin hastası YOK; en çok 3", async () => {
+  it("kimlikli: 'Benim' = kendi + sahipsiz (büyük / küçük harf ayrımsız), BAŞKA hekimin hastası YOK; en çok 6", async () => {
     const u = await ciz();
     for (const ad of BASKA_ADLAR) expect(u.queryByText(ad)).toBeNull();
     expect(u.queryByText("Pamuk")).not.toBeNull();
     expect(u.queryByText("Sahipsiz Eski")).not.toBeNull();
     expect(u.queryByText("Boncuk")).not.toBeNull();
-    expect(u.queryByText("Dördüncü Benim")).toBeNull(); // süzgeçten SONRA ilk 3
+    expect(u.queryByText("Benim 6")).not.toBeNull();
+    expect(u.queryByText("Benim 7")).toBeNull(); // süzgeçten SONRA ilk 6
     expect(u.queryByTestId("ana-kimlik-istemi")).toBeNull();
     fireEvent.press(u.getByTestId("ana-son-hasta-0"));
     expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p2", name: "Pamuk", species: "Kedi" });
@@ -145,7 +148,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     yanitlar["/patients"] = { status: "success", data: HASTALAR.filter((h) => h.operator_email === OTEKI) };
     const u = await ciz();
     expect(u.queryByText(i18n.t("ana.sonHastalar.kapsamdaYok"))).toBeNull(); // INC-A-56 (3) MET-4: yönlendirme gerçek sekmeyi söyler
-    // INC-A-56 (3) (R4a16-MET-4): "Tümü ›" Hastalar'ı "Benim" kapsamıyla açar — ileti GERÇEK yolu (menü › klinik sekmesi) söyler; sekme adı
+    // INC-A-56 (3) (R4a16-MET-4): "Tümü" Hastalar'ı "Benim" kapsamıyla açar — ileti GERÇEK yolu (menü › klinik sekmesi) söyler; sekme adı
     // Hastalar ekranının KENDİ sözlüğünden (profilSozlugu klinik tumKapsam), menü adı kabuktan (bağlı — biri değişirse ileti de değişir).
     expect(u.queryByText("Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: Hastalar › Tüm Klinik")).not.toBeNull();
     expect(u.queryByTestId("ana-karsilama")).toBeNull();
@@ -191,9 +194,9 @@ describe("INC-A-38 — araştırma: Son deneyler / Son analizler kapsam + kimlik
 
   it("kimlikli: başka hekimin deneyi / analizi YOK, kendininki VAR; listeler sayfalı istenir", async () => {
     const u = await ciz();
-    expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 22:00 · Petri 24-1 · Manuel · 10 dk");
+    expect(satir(u, "ana-son-deney-0")).toEqual(["Petri 24-1", "Manuel · 10 dk", "21.12 · 22:00"]);
     expect(u.queryByTestId("ana-son-deney-1")).toBeNull();
-    expect(u.getByTestId("ana-son-analiz-0").props.children).toBe("Fantom · Fantom B · 21.12.2026 21:00");
+    expect(satir(u, "ana-son-analiz-0")).toEqual(["Fantom", "Fantom B", "21.12 · 21:00"]);
     expect(u.queryByTestId("ana-son-analiz-1")).toBeNull();
     for (const ad of BASKA_ADLAR) expect(u.queryByText(new RegExp(ad))).toBeNull();
     const yollar = mockGet.mock.calls.map((c) => c[0] as string);

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-79 (4) (Y743; 2.4.2'de de var) — 360'tan dar telefonda güncelleme bandının yazısı [Güncelle] düğmesinin ÜSTÜNE biniyordu.
- * Bant darda SÜTUN; metin kabı `flex: 1` iken Yoga onun tabanını 0 yapar (sütunda esneyen tek çocuk) → kap 0 yükseklik, yazı düğmenin
+ * Bant darda SÜTUNDU; metin kabı `flex: 1` iken Yoga onun tabanını 0 yapar (sütunda esneyen tek çocuk) → kap 0 yükseklik, yazı düğmenin
  * üstüne taşar (ölçü: yazı altı 86, düğme üstü 40; `flex`siz 86 / 94). jest yerleşim hesaplamaz → stil sözleşmesi ölçülür.
  */
 jest.mock("expo-file-system/legacy", () => ({
@@ -41,31 +41,29 @@ afterEach(() => {
   (Platform as { OS: string }).OS = eskiOS;
 });
 
+type Dugum = { props: { style?: unknown; testID?: string }; children: Dugum[] };
 const olc = async (u: ReturnType<typeof render>) => {
   await waitFor(() => expect(u.queryByTestId("guncelleme-bandi")).not.toBeNull());
-  const stil = (k: string) => (StyleSheet.flatten(u.getByTestId(k).props.style as never) ?? {}) as Record<string, unknown>;
-  return { bant: stil("guncelleme-bandi"), metin: stil("guncelleme-bandi-metin") };
+  const bant = u.getByTestId("guncelleme-bandi") as unknown as Dugum;
+  const stil = (d: Dugum) => (StyleSheet.flatten(d.props.style as never) ?? {}) as Record<string, unknown>;
+  return { bant: stil(bant), metin: stil(bant.children[0]) };
 };
 
-it.each([320, 359])("KRİTİK: %i px'te bant sütun, metin kabı ESNEMEZ → kendi yüksekliğini tutar", async (en) => {
+// Şerit ortak parça oldu (`Notice`): sütun yerine sığmayınca alt satıra inen satır. Yazının en az eni olduğundan 0'a ezilemez,
+// satırda olduğundan yüksekliği kendi içeriğidir → düğme yazının üstüne binmez.
+it.each([320, 359, 360, 412, 1366])("KRİTİK: %i px'te düğme sığmazsa alta iner, yazı kabı en az enini ve yüksekliğini tutar", async (en) => {
   pencere(en);
   const { bant, metin } = await olc(render(<MobileUpdateBanner />));
-  expect(bant).toMatchObject({ flexDirection: "column", alignItems: "stretch" });
-  for (const ozellik of ["flex", "flexGrow", "flexShrink", "flexBasis"]) expect([ozellik, metin[ozellik]]).toEqual([ozellik, undefined]);
+  expect(bant).toMatchObject({ flexDirection: "row", flexWrap: "wrap", alignItems: "center" });
+  expect(metin.minWidth).toBeGreaterThanOrEqual(180);
+  expect([metin.height, metin.maxHeight]).toEqual([undefined, undefined]);
 });
 
-it.each([360, 412, 1366])("KARŞIT: %i px'te bant satır, metin kabı kalan genişliği doldurur (AYNEN)", async (en) => {
-  pencere(en);
-  const { bant, metin } = await olc(render(<MobileUpdateBanner />));
-  expect(bant.flexDirection).toBe("row");
-  expect(metin).toEqual({ flex: 1 });
-});
-
-it("SIRA: bant açıkken ekran SONRADAN daralır → metin kabı esnemeyi bırakır", async () => {
+it("SIRA: bant açıkken ekran SONRADAN daralır → yerleşim aynı kural (düğme alta iner)", async () => {
   pencere(412);
   const u = render(<MobileUpdateBanner />);
-  expect((await olc(u)).metin).toEqual({ flex: 1 });
+  await olc(u);
   pencere(340);
   u.rerender(<MobileUpdateBanner />);
-  expect((await olc(u)).metin.flex).toBeUndefined();
+  expect((await olc(u)).bant.flexWrap).toBe("wrap");
 });

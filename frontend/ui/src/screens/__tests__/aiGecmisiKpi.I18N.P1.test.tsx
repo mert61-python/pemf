@@ -263,13 +263,13 @@ describe("KpiDashboardScreen", () => {
       "ORT. SÜRE",
       "12 dk",
       "DURDURULAN / İPTAL", // INC-D-37 a2 · DA-42
-      "⚡ Anlık Cihaz Durumu",
+      "Anlık Cihaz Durumu",
       "BAĞLI BOBİN",
       "ÇALIŞAN BOBİN",
       "ORT. SICAKLIK (2 BOBİN)",
       "ORT. MANYETİK (2 BOBİN)",
-      "📈 Performans Grafikleri",
-      "🔬 Bobin Detayları",
+      "Performans Grafikleri",
+      "Bobin Detayları",
     ]) {
       expect(m).toContain(s);
     }
@@ -288,12 +288,12 @@ describe("KpiDashboardScreen", () => {
       "AVG. DURATION",
       "12 min",
       "STOPPED / CANCELED",
-      "⚡ Live Device Status",
+      "Live Device Status",
       "RUNNING COILS",
       "AVG. TEMPERATURE (2 COILS)",
       "AVG. MAGNETIC (2 COILS)",
-      "📈 Performance Charts",
-      "🔬 Coil Details",
+      "Performance Charts",
+      "Coil Details",
     ]) {
       expect(m).toContain(s);
     }

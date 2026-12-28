@@ -86,7 +86,7 @@ def test_belirsizlik_etiketi_nedenini_soyler():
     iy.metin_kapisi(
         "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
         "guvenlik.acilDurdur.dugmeBaglantiYok",
-        "🚨 ACİL DURDUR (bağlantı yok)",
+        "ACİL DURDUR (bağlantı yok)",
     )
 
 

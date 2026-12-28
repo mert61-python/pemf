@@ -86,10 +86,10 @@ it("KRITIK INC-D-10: kabin sensörü çipinin ekran okuyucu adı 'Kabin sensör�
 
 it("KRITIK INC-D-11: mT kapalıyken eksen satırı kalkarsa (sıcaklık ölçen kanal düştü) grafik mT'yi YİNE çizer — boş grafik yok", async () => {
   const u = await ekran(kurulum({}, ["magneticMt", "objectTemp"]));
-  fireEvent.press(u.getByText("● Manyetik (mT)"));
+  fireEvent.press(u.getByText("Manyetik (mT)"));
   expect(son().showMagnetic).toBe(false); // satır görünürken seçim geçerli
   await veriDegisir(u, kurulum({}, ["magneticMt"]));
-  expect(u.queryByText("● Manyetik (mT)")).toBeNull(); // satır kalktı
+  expect(u.queryByText("Manyetik (mT)")).toBeNull(); // satır kalktı
   expect(son().showMagnetic).toBe(true);
   expect(son().showTemp).toBe(false);
 });

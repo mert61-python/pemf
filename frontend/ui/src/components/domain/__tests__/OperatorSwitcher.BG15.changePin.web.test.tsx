@@ -8,6 +8,7 @@
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher, apiClient. SAHTE: fetch, Supabase istemcisi.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("@/services/supabaseAuth", () => require("../../../context/__tests__/operatorAparati").supabaseSahte("dr.a@klinik.com"));
 
 import React from "react";

@@ -98,7 +98,7 @@ async function seansBitirVeNotKaydet(dbSeans: number | null) {
   u.rerender(<ControlScreen />);
   await act(async () => {});
   fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-ac")); // UX-001: not isteğe bağlı satırdan açılır (pencere kendiliğinden değil)
-  fireEvent.press(u.getByText("💾 Kaydet"));
+  fireEvent.press(u.getByText("Kaydet"));
   await waitFor(() => expect(notIstekleri().length).toBe(1));
   return notIstekleri()[0];
 }

@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * D3I çapraz (C2) · Ö.4-Y8 — bobin panelinin "⏹ Durdur"u düz-HTTP kapısına BAĞLI DEĞİL; "Başlat" kapıda KALIR.
+ * D3I çapraz (C2) · Ö.4-Y8 — bobin panelinin "Durdur"u düz-HTTP kapısına BAĞLI DEĞİL; "Başlat" kapıda KALIR.
  * ==========================================================================================================
  * ÖLÇÜLEN KUSUR (doğrulayıcı D, okuma + A1.3 kapısının karşıt ölçümü): panelin Başlat ve Durdur'u TEK `apiPost` çağrısını
  * paylaşıyordu (`start` değişkeni); D3I-A1.3 (`ab21fdb8`) `durdurma` bayrağını ACİL DURDUR yedeklerine, seans Durdur'una ve

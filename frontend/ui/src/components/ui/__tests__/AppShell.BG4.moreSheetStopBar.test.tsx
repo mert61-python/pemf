@@ -48,7 +48,7 @@ type Drawn = ReturnType<typeof render>;
 const realOS = Platform.OS;
 const setPlatform = (os: string) => Object.defineProperty(Platform, "OS", { configurable: true, get: () => os });
 const shell = async (ownButton = false) => {
-  const u = render(<AppShell activeRoute="patients" title="B" subtitle="S" onRouteChange={jest.fn()}>{ownButton ? <KendiDurdurmaIsareti /> : null}</AppShell>);
+  const u = render(<AppShell activeRoute="patients" onRouteChange={jest.fn()}>{ownButton ? <KendiDurdurmaIsareti /> : null}</AppShell>);
   await act(async () => {});
   return u;
 };
@@ -56,11 +56,7 @@ const shell = async (ownButton = false) => {
 const floatingBar = () => [...mockBar.mock.calls].reverse().map((c) => c[0]).find((p) => p.bottomOffset !== undefined);
 const reportHeight = (h: number) => act(() => floatingBar().onYukseklik?.(h));
 const press = async (el: Parameters<typeof fireEvent.press>[0]) => act(async () => void fireEvent.press(el));
-const sheetSpace = (u: Drawn) => {
-  let d = u.getByText(T("kabuk.menu.digerEkranlar")).parent;
-  while (d && StyleSheet.flatten(d.props.style)?.maxHeight === undefined) d = d.parent;
-  return Number(StyleSheet.flatten(d!.props.style).paddingBottom);
-};
+const sheetSpace = (u: Drawn) => Number(StyleSheet.flatten(u.getByTestId("kabuk-daha-fazla").props.style).paddingBottom);
 beforeEach(() => mockBar.mockClear());
 afterEach(() => setPlatform(realOS));
 

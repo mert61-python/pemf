@@ -95,36 +95,41 @@ async function anaEkran(at: any) {
   return u;
 }
 
+/** Durum kartındaki "ad — değer" satırları; ad ile değer aynı satırda, BİRLİKTE okunur. */
+const olcumler = (u: ReturnType<typeof render>) => {
+  const y = within(u.getByTestId("ana-olcumler")).getAllByText(/./).map((x) => x.props.children as string);
+  return y.filter((_, i) => i % 2 === 0).map((ad, i) => `${ad}: ${y[2 * i + 1]}`);
+};
+
 describe("D1.89 — Ana Ekran (GERÇEK LiveDataProvider)", () => {
   it("KRİTİK: elle seansta ölçüm varken ÖLÇÜLEN gösterilir ve etiketi '(ölçülen)'", async () => {
     const u = await anaEkran(F.canliElle);
-    // MetricCard'ın duyurulan metni "etiket: değer" (etiket düğümü erişilebilirlikten gizli) — ikisi BİRLİKTE aranır.
-    expect(u.queryByLabelText("Yoğunluk (ölçülen): 0,80 mT")).not.toBeNull(); // Y306: TR virgül
+    expect(olcumler(u)).toContain("Yoğunluk (ölçülen): 0,80 mT"); // Y306: TR virgül
   });
 
   it("KRİTİK: ölçüm henüz yokken reçete '(kayıt)' etiketiyle (etiketsiz 'Yoğunluk' YOK)", async () => {
     // Seans başlarken backend ölçümü SIFIRLAR (`measuredIntensityMt: null`) — ilk telemetriden önceki gerçek hâl.
     const u = await anaEkran({ ...F.canliElle, measuredIntensityMt: null, measuredPeakMt: null });
-    expect(u.queryByLabelText("Yoğunluk (kayıt): 1,5 mT")).not.toBeNull(); // INC-D-2 (Y306): TR ondalık virgül
-    expect(u.queryByLabelText(/^Yoğunluk: /)).toBeNull();
+    expect(olcumler(u)).toContain("Yoğunluk (kayıt): 1,5 mT"); // INC-D-2 (Y306): TR ondalık virgül
+    expect(olcumler(u).filter((x) => x.startsWith("Yoğunluk: "))).toEqual([]);
   });
 
   it("KRİTİK: AI Pro'da bobin 1 duty'si 'mT' DEĞİL — '%' ve duty etiketiyle", async () => {
     const duty = F.canliAiPro.dutyTemsilYuzde;
     expect(typeof duty).toBe("number"); // aparat: gerçek /frame duty temsilini yazdı
     const u = await anaEkran(F.canliAiPro);
-    expect(u.queryByLabelText(new RegExp(`: ${duty} mT$`))).toBeNull();
-    expect(u.queryByLabelText(`Duty (AI planı, bobin 1): %${duty}`)).not.toBeNull();
+    expect(olcumler(u).filter((x) => x.endsWith(`: ${duty} mT`))).toEqual([]);
+    expect(olcumler(u)).toContain(`Duty (AI planı, bobin 1): %${duty}`);
   });
 
   it("KRİTİK ODD K-11: AI Pro ODAK seansında Ana Ekran etiketi 'ODAK dozu (hedef)' + doz · bobin sayısı (duty etiketi DEĞİL)", async () => {
     // Backend ODAK seansında `odakDozMt` / `odakBobinSayisi` doldurur; aparattaki gerçek AI Pro yanıtı ODAK dışı (ikisi null).
     expect(F.canliAiPro.odakDozMt).toBeNull();
     const u = await anaEkran({ ...F.canliAiPro, odakDozMt: 0.6, odakBobinSayisi: 7 });
-    expect(u.queryByLabelText("ODAK dozu (hedef): 0,60 mT · 7 bobin")).not.toBeNull(); // Y306: TR virgül
-    expect(u.queryByLabelText(/^Duty \(AI planı, bobin 1\)/)).toBeNull();
+    expect(olcumler(u)).toContain("ODAK dozu (hedef): 0,60 mT · 7 bobin"); // Y306: TR virgül
+    expect(olcumler(u).filter((x) => x.startsWith("Duty (AI planı, bobin 1)"))).toEqual([]);
     // Ana Ekran KÜÇÜK etiket tablosunu okur; büyük harfli seans kartı etiketi burada görünmez.
-    expect(u.queryByLabelText(/^ODAK DOZU/)).toBeNull();
+    expect(olcumler(u).filter((x) => x.startsWith("ODAK DOZU"))).toEqual([]);
   });
 });
 

@@ -47,7 +47,7 @@ import { AppShell } from "@/components/ui/AppShell";
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -75,6 +75,7 @@ describe("UX-108 — rayda simge + kısa ad", () => {
     expect(ray.queryByText("Deney")).not.toBeNull();
     expect(ray.queryByText("Deney (AI Pro)")).toBeNull();
     expect(ray.queryByLabelText("Deney (AI Pro)")).not.toBeNull();
+    fireEvent.press(u.getByTestId("menu-daha-fazla")); // alçak rayda (yan telefon) "Daha Fazla" grubunda
     expect(ray.queryByText("Analizler")).not.toBeNull();
   });
 

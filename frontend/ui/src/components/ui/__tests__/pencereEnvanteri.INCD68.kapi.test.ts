@@ -37,7 +37,7 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/OperatorSwitcher.tsx": [1, "korumali"],
   "components/domain/RecoveryCodeModal.tsx": [1, "korumali"],
   "components/ui/GorselSahne.tsx": [1, "korumali"],
-  "components/ui/AppShell.tsx": [3, "kendi"],
+  "components/ui/MenuPopup.tsx": [1, "kendi"], // kabuğun üç menüsü (profil · "Daha Fazla" · bildirimler) bu tek pencereyi kullanır
   "components/UpgradeModal.tsx": [1, "korumali"],
 };
 

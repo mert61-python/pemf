@@ -38,7 +38,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { spacing } from "@/theme/tokens";
 
 const draw = async () => {
-  const u = render(<AppShell activeRoute="control" title="B" subtitle="S" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+  const u = render(<AppShell activeRoute="control" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
   await act(async () => {});
   const contentArea = () => u.UNSAFE_getAllByType(ScrollView).find((s) => s.props.onScroll)!;
   return { space: () => Number(StyleSheet.flatten(contentArea().props.style)?.marginBottom ?? 0) };

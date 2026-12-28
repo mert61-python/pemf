@@ -82,7 +82,7 @@ const snap = (ek: Record<string, unknown> = {}, calisan = false) => ({
 const kapanisMandali = (bosta: boolean) => ({ aktif: true, neden: "uygulama_kapanisi", nesil: 2, oncekiOturum: false, bostaKapanis: bosta });
 
 const kabuk = (rota: "dashboard" | "patients" = "dashboard") => (
-  <AppShell activeRoute={rota} title="T" subtitle="" onRouteChange={jest.fn()}>
+  <AppShell activeRoute={rota} onRouteChange={jest.fn()}>
     {rota === "dashboard" ? <DashboardScreen /> : <></>}
   </AppShell>
 );

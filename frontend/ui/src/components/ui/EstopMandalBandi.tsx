@@ -25,7 +25,9 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { emitToast } from "@/services/toastBridge";
 import type { EstopMandali } from "@/types/domain";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -88,6 +90,7 @@ export function mandalGovdesi(mandal: EstopMandali): string {
 
 export function EstopMandalBandi() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { snapshot, connectionQuality } = useLiveData();
   const [mesgul, setMesgul] = useState(false);
   const mandal = snapshot?.estopMandali;
@@ -99,8 +102,8 @@ export function EstopMandalBandi() {
   // kopar; kopunca aynı satırı kabuk söyler).
   if (mandal.bostaKapanis === true) {
     return (
-      <View style={styles.notr} testID="pc-kapandi-satiri">
-        <Text style={styles.notrMetin}>{t("guvenlik.mandal.pcKapandi")}</Text>
+      <View style={s.neutral} testID="pc-kapandi-satiri">
+        <Text style={s.neutralText}>{t("guvenlik.mandal.pcKapandi")}</Text>
       </View>
     );
   }
@@ -125,58 +128,41 @@ export function EstopMandalBandi() {
   // UX-106: kutu DİKEY — üstte kilit + başlık + neden / eylem, altta TAM GENİŞLİK [Kilidi aç] (tek elle; eskiden sağ üstte küçük düğme).
   // Onay penceresi KALIR (Y4). Kutunun ekrandaki yeri (Kontrol'de seans kartının yerinde) A:G5b-2'nin.
   return (
-    <View style={styles.bant} accessibilityRole="alert" testID="estop-mandal-kutusu">
-      <View style={styles.metinSatiri} testID="estop-mandal-metin-satiri">
-        <Lock color={colors.danger} size={rs(18)} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.baslik}>{t("guvenlik.mandal.baslik")}</Text>
+    <View style={s.band} accessibilityRole="alert" testID="estop-mandal-kutusu">
+      <View style={s.row} testID="estop-mandal-metin-satiri">
+        <Lock color={colors.dangerText} size={s.icon.width} />
+        <View style={s.body}>
+          <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
           {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
               bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
-          <Text style={styles.alt}>
-            {mandalGovdesi(mandal)}
-          </Text>
+          <Text style={s.text}>{mandalGovdesi(mandal)}</Text>
         </View>
       </View>
       <Pressable
         testID="estop-mandal-kilidi-ac"
         onPress={sifirla}
         disabled={mesgul}
-        style={[styles.dugme, mesgul && { opacity: 0.6 }]}
+        style={s.button}
         accessibilityRole="button"
         accessibilityLabel={t("guvenlik.mandal.sifirlaEtiketi")}
         accessibilityHint={t("guvenlik.mandal.sifirlaIpucu")}
       >
-        <Text style={styles.dugmeMetni}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
+        <Text style={s.buttonText}>{mesgul ? t("guvenlik.mandal.sifirlaniyor") : t("guvenlik.mandal.sifirla")}</Text>
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  bant: {
-    flexDirection: "column",
-    gap: spacing.sm,
-    backgroundColor: colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    margin: spacing.sm,
-  },
-  metinSatiri: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
-  dugme: {
-    alignSelf: "stretch",
-    minHeight: touch.min,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dugmeMetni: { color: colors.danger, fontWeight: "800", fontSize: rf(13) },
-  notr: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  notrMetin: { color: colors.textMuted, fontSize: rf(12), textAlign: "center" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    band: { flexDirection: "column", gap: d.space.md, marginTop: d.space.md, marginHorizontal: d.layout.edge, padding: d.space.lg, borderWidth: 1, borderColor: colors.dangerLine, borderRadius: radius.panel, backgroundColor: colors.dangerSoft },
+    row: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md },
+    icon: { width: d.control.icon + 3 },
+    body: { flex: 1, gap: d.space.xs },
+    title: { color: colors.dangerText, fontSize: d.type.body + 1, fontWeight: "700" },
+    text: { color: colors.text, fontSize: d.type.body },
+    button: { alignSelf: "stretch", alignItems: "center", justifyContent: "center", minHeight: d.control.main, paddingHorizontal: d.space.lg, borderRadius: radius.control, borderWidth: 1, borderColor: colors.dangerLine },
+    buttonText: { color: colors.text, fontSize: d.type.body + 1, fontWeight: "700" },
+    neutral: { marginTop: d.space.md, marginHorizontal: d.layout.edge, padding: d.space.md, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    neutralText: { color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },
+  });

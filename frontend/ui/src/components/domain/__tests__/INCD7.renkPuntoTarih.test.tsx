@@ -97,15 +97,18 @@ it("SurusKipiSecici: her yazı ≥ 12 px; kip yazısı kutusunun zemininde ≥ 4
 });
 
 it("KabinSensoruKarti: açıklama / doğrulanamadı uyarısı / konum yazıları 320 px telefonda da ≥ 12 px", async () => {
-  mockSnap = {
-    coils: [{ id: 6, magneticMt: 1.2, measuredFields: ["magneticMt"], alanDogrulanamadi: true }],
-    activeTreatment: { isActive: true },
-  };
-  const u = render(<KabinSensoruKarti />);
-  await act(async () => {});
-  const y = yazilar(u);
-  expect(y.length).toBeGreaterThanOrEqual(5); // başlık · değer · uyarı · açıklama · konum · düğme
-  expect(y.filter(([, p]) => !(p >= 12))).toEqual([]);
+  for (const alanDogrulanamadi of [true, false]) {
+    mockSnap = {
+      coils: [{ id: 6, magneticMt: 1.2, measuredFields: ["magneticMt"], alanDogrulanamadi }],
+      activeTreatment: { isActive: true },
+    };
+    const u = render(<KabinSensoruKarti />);
+    await act(async () => {});
+    const y = yazilar(u);
+    expect(y.length).toBeGreaterThanOrEqual(4); // başlık · değer + konum · uyarı ya da açıklama · düğme
+    expect(y.filter(([, p]) => !(p >= 12))).toEqual([]);
+    u.unmount();
+  }
 });
 
 const kayit = (gun: string, g: number) => ({ created_at: `2026-11-${gun}T10:00:00`, module_id: "incd7", confidence: g });
