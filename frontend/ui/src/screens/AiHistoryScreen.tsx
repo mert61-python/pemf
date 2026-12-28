@@ -6,7 +6,7 @@ import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@
 import { Chip as OrtakChip } from "@/components/ui/Chip";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useAuth } from "@/context/AuthContext";
-import { detailRows, girdiAdi } from "@/utils/aiDetail";
+import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
 import { Brain, Check, ChevronDown, ChevronRight, RefreshCcw, Trash2, Share2 } from "lucide-react-native";
 import { useCokluSecim } from "@/hooks/useCokluSecim";
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
@@ -698,7 +698,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
                       <>
                       {it.input_type ? <Text style={styles.detailLine}>{t("ai.gecmis.girdiTipi", { tip: girdiAdi(it.input_type) || it.input_type })}</Text> : null}
                       {it.confidence != null ? (
-                        <Text style={styles.detailLine}>{t("ai.gecmis.guven", { yuzde: Math.round(it.confidence * 100) })}</Text>
+                        <Text style={styles.detailLine}>{t("ai.gecmis.guven", { yuzde: yuzdeMetni(it.confidence) })}</Text>
                       ) : null}
                       {rows.length > 0 ? (
                         <View style={styles.detailGrid}>

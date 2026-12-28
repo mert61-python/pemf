@@ -25,7 +25,8 @@ it("KRİTİK: başlık ve giriş geçişi anlatır; aynı Wi-Fi kutusu ve ayraç
   expect(u.getByText("Başka cihaza bağlan")).toBeTruthy();
   expect(u.getByTestId("eslesme-rehberi-giris").props.children).toBe(
     "Geçmek istediğiniz cihazın ekranındaki kodu girin. Yeni cihaz kabul edene kadar şimdiki bağlantınız değişmez.");
-  expect([u.queryByTestId("eslesme-rehberi-ayni-wifi"), u.queryByTestId("eslesme-rehberi-ayirac")]).toEqual([null, null]);
+  // Sayıyla: düğümün kendisi karşılaştırılırsa test düşerken jest bütün ağacı yazdırmaya çalışıp takılıyor.
+  expect(["eslesme-rehberi-ayni-wifi", "eslesme-rehberi-ayirac"].map((id) => u.queryAllByTestId(id).length)).toEqual([0, 0]);
   expect(mockPair).toHaveBeenCalledWith("N3W8K0DX");
   expect(mockToast).toHaveBeenLastCalledWith(
     "Bu kod bağlı olduğunuz cihazın değil. Başka bir cihazın koduysa telefonu internete bağlayıp yeniden deneyin; değilse o cihazın ekranındaki yeni kodu girin.", "error");

@@ -101,11 +101,15 @@ describe("BG96 — kilit kurulunca", () => {
     const u = await open();
     expect(u.getByText(RUNS)).toBeTruthy();
     expect(u.getByText(STOP)).toBeTruthy();
+    const frame = { remainingSec: 600 }; // web'de kalan süre kareyle gelir; kilitten sonra son kare ekranda kalır
+    await live(u, { snapshot: ON, aiVisionData: frame });
+    expect(u.getByText("10:00")).toBeTruthy();
     const before = statusReads();
-    await live(u, { snapshot: LOCKED });
+    await live(u, { snapshot: LOCKED, aiVisionData: frame });
     expect(u.queryByText(RUNS)).toBeNull();
     expect(u.queryByText(STOP)).toBeNull();
     expect(u.getByText(STOPPING)).toBeTruthy();
+    expect(u.queryByText("10:00")).toBeNull(); // kalan süre de saymaz
     expect(statusReads()).toBe(before + 1);
     mockStatus = { ...IDLE }; // sunucunun döngüsü bir turda biter
     await pass(1000);
@@ -122,6 +126,18 @@ describe("BG96 — kilit kurulunca", () => {
     await pass(6000);
     await act(async () => { fireEvent.press(u.getByText(STOPPING)); });
     expect(mockPost.mock.calls.map((c) => c[0])).toContain("/ai/pro/stop");
+  });
+
+  it("yanıt yoldayken kilit açılırsa sık okuma sürüp gitmez", async () => {
+    const u = await open();
+    let answer: () => void = () => undefined;
+    mockGet.mockImplementationOnce(() => new Promise((resolve) => { answer = () => resolve(mockStatus); }));
+    await live(u, { snapshot: LOCKED });
+    await live(u, { snapshot: ON });
+    await act(async () => { answer(); await Promise.resolve(); });
+    const before = statusReads();
+    await pass(6000);
+    expect(statusReads() - before).toBeLessThanOrEqual(2); // yalnız 3 sn'lik olağan okuma
   });
 
   it("GEÇ GELEN VERİ: kilit önce, 'seans sürüyor' durumu sonra gelirse de aynı", async () => {
