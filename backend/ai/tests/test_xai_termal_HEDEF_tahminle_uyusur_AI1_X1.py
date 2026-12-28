@@ -151,7 +151,7 @@ def test_KRITIK_router_tahmini_XAI_ye_gecirir_ve_hedefi_dondurur(istemci, monkey
     monkeypatch.setattr(air, "_get_or_load_model", lambda ad, yukleyici: _P())
     cagri: list = []
 
-    def _sahte_xai(image_path, pt_path=None, method="hirescam", alpha=0.5, hedef_sinif=None):
+    def _sahte_xai(image_path, pt_path=None, method="hirescam", alpha=0.5, hedef_sinif=None, kontur=True):
         cagri.append({"method": method, "hedef_sinif": hedef_sinif})
         return {"xai_image_base64": "WA==", "method": method, "hedef": hedef_sinif}
 
@@ -186,7 +186,7 @@ def test_KRITIK_ai_service_tahmini_XAI_ye_gecirir_PARITE(monkeypatch, etiket):
     monkeypatch.setattr(sapp.predictors, "get", lambda ad: _P())
     cagri: list = []
 
-    def _sahte_xai(image_path, pt_path=None, method="hirescam", alpha=0.5, hedef_sinif=None):
+    def _sahte_xai(image_path, pt_path=None, method="hirescam", alpha=0.5, hedef_sinif=None, kontur=True):
         cagri.append({"method": method, "hedef_sinif": hedef_sinif})
         return {"xai_image_base64": "WA==", "method": method, "hedef": hedef_sinif}
 

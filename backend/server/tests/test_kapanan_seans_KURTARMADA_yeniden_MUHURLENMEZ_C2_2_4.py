@@ -32,6 +32,7 @@ BEKLENEN = {
     "ai-pro-elle-kesinti": "interrupted",  # GI3 GB-B3: AI Pro durdurma ucu AI seansı yokken süren elle seansı durdurdu
     "kapanis": "interrupted",
     "ai-pro-durdurma": "stopped",  # ODD B-4 (ODK-B 18-11): operatörün elle durdurması — eskiden "completed"
+    "ai-pro-bekleme": "stopped",  # BG60: bekleme tavanı doldu, planlanan süre verilmedi
     "sure-doldu": "completed",
 }
 

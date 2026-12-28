@@ -3640,7 +3640,9 @@ def _sahibi_seansa_yaz(db, db_session_id, eposta: str, ad) -> None:
         try:
             db.set_session_parameter(db_session_id, parametre, deger, "")
         except Exception:
-            logging.getLogger(__name__).debug("seansa hasta sahibi yazilamadi (%s)", parametre, exc_info=True)
+            logging.getLogger(__name__).debug(
+                "set_session_parameter(%s) hatasi", parametre.removeprefix("patient_"), exc_info=True
+            )
 
 
 def _lookup_owner_email(patient_uuid: str) -> str:
@@ -4773,7 +4775,8 @@ async def start_session(payload: SessionStartPayload, request: Request):
             except Exception:
                 logging.getLogger(__name__).debug("set_session_meta(start) hatasi", exc_info=True)
             # Sahip e-postasini seans-parametresi olarak yaz (history JOIN'i bunu okur).
-            _sahibi_seansa_yaz(db, _sid, owner_email, (_hasta_kaydi.get("kayit") or {}).get("owner"))
+            _k = _hasta_kaydi.get("kayit")  # beklenmedik biçimli kayıt başlatmayı DÜŞÜRMEZ (sahip adı boş kalır)
+            _sahibi_seansa_yaz(db, _sid, owner_email, _k.get("owner") if isinstance(_k, dict) else "")
             # ⚠️ DENETİM İZİNİ SEANSA BAĞLA (kampanya bulgusu S11, 2026-08-15).
             # `session_started` olaylarında `session_events.session_id` NULL'dur ve bu KASITLIDIR:
             # olay, DB seans satırı OLUŞMADAN ÖNCE yazılır (önce-iz-sonra-satır). Ama bağlantı
@@ -5867,9 +5870,12 @@ def _finalize_session_db(
                 elif _sebep.startswith("iptal"):
                     # 1-C §9 #5: başlatma bobin sürülmeden İPTAL edildi (durdurma geldi) → "İptal Edildi".
                     _durum = "cancelled"
-                elif _sebep.startswith(("ai-pro-durdurma", "ai-pro-bekleme")):
+                elif _sebep.startswith("ai-pro-durdurma"):
                     # ODD B-4 (ODK-B keşfi 18-11): operatör AI Pro'yu ELLE durdurdu → "Durduruldu" (`stopped`; KPI "Dur./Hata"da
                     # sayılır). Eskiden "completed" → Raporlar "Tamamlanma %100", planlanan süre verilmemişken tamamlanmış görünüyordu.
+                    _durum = "stopped"
+                elif _sebep.startswith("ai-pro-bekleme"):
+                    # BG60: seans boyunca bekleme tavanı doldu, süre verilmedi → "Durduruldu" ("completed" değil).
                     _durum = "stopped"
                 elif _sebep.startswith("ai-pro-kesinti"):
                     # D2.E07 (YA-1): AI Pro döngüsü KENDİ kesildi (hedef kaybı / doz modeli hatası / kamera) → "Kesintiye Uğradı".

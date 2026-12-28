@@ -85,7 +85,7 @@ def test_KRITIK_seanssiz_suruste_watchdog_sonrasi_keepalive_YENIDEN_ENERJILEMEZ(
         f"watchdog sonrasi keep-alive bobini ESKI duty ile yeniden enerjiledi: {[_duty(p) for p in surus]}"
     )
     assert hc.coils_state[_B]["is_running"] is False, "watchdog sonrasi HC durumu 'calisiyor' kaldi"
-    metinler = [m for m, _t in bildirimler if "atchdog" in m]
+    metinler = [m for m, _t in bildirimler if "Cihaz kartı bilgisayardan sinyal alamadı" in m]
     assert metinler, "watchdog operatore bildirilmedi"
     # "seans … durduruldu" CÜMLESİ aranır (seansın durdurulduğunu iddia eden): "çıkışlar durduruldu (aktif seans
     # yoktu)" gibi doğru bir metin kelimeleri ayrı bağlamlarda içerebilir.

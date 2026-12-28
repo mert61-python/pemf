@@ -101,7 +101,7 @@ async def system_info(request: Request):
         # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_sikistirma).
         "sensorKaydi": (_sensor_kaydi_durumu() if _local else None),
         # DS-11 (K-b50 · BG63): araştırma modüllerinin kilidi gerçekten uygulanıyor mu — kapının okuduğu değerin aynısı. Kapalıyken ekran
-        # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: tests/test_module_lock_state_is_reported.py
+        # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: test_module_lock_state_is_reported
         "moduleLockEnforced": entitlement.TIER_ENFORCED,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
