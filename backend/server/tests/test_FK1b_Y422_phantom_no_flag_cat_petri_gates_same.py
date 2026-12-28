@@ -186,7 +186,9 @@ def test_YAPISAL_eski_fantom_bayragi_backendde_OKUNMAZ_device_env_TASIMAZ_petri_
     satirlar = (KOK / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
     atamalar = [s.strip() for s in satirlar if s.strip() and not s.lstrip().startswith("#")]
     assert not any(s.startswith("PEMF_ARASTIRMA_AIPRO_FANTOM=") for s in atamalar), atamalar
-    assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and "PEMF_KEDI_AIPRO_SURUS=1" in atamalar, atamalar
+    assert "PEMF_ARASTIRMA_AIPRO=0" in atamalar and not any(s.startswith("PEMF_KEDI_AIPRO_SURUS=") for s in atamalar), (
+        atamalar
+    )
 
 
 def _json(*parca):

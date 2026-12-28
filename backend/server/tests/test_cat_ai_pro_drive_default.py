@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """DS-01 (Y764, sahip 26-12): kedi AI Pro sürüşü 2.4.4'ten itibaren varsayılan AÇIK, kapatma bayrağı kaldı. Varsayılan TEK sabitte
-(`ai_router.KEDI_AIPRO_SURUS_VARSAYILAN_ACIK`); taşıyıcılar (`device.env`, başlatıcı) aynı değeri verir.
+(`ai_router.KEDI_AIPRO_SURUS_VARSAYILAN_ACIK`); taşıyıcılar (`device.env`, başlatıcı) kendiliğinden değer YAZMAZ, yalnız operatörünkini geçirir.
 
 SÖZLEŞME: bayrak hiç verilmemişse (yok / boş) sabit geçerli · `1|true|yes|on` açar · `0|false|no|off` ve YAZIM HATASI kapatır
 (kapatmak isteyen operatörün hatası bobini açık bırakmaz). Varsayılan AÇIKKEN güvenceler AYNEN: onaysız başlamaz, kapatma bayrağı
@@ -55,20 +55,22 @@ def test_CRITICAL_flag_truth_table_for_both_defaults(monkeypatch, default):
         assert air._kedi_aipro_surus_acik() is False, repr(value)
 
 
-def test_CRITICAL_shipped_default_is_open_and_every_carrier_agrees():
-    """Sunucu sabiti, servis kurulumunun profili ve başlatıcı AYNI değeri taşır: biri "0" verirse o kurulumda kedi sessizce kapalı kalır.
-    MUTASYON: üçünden birini kapatın → KIRMIZI."""
+def test_CRITICAL_shipped_default_is_open_and_no_carrier_writes_a_value():
+    """Açık varsayılan yalnız sunucudadır. Servis profili ya da başlatıcı "0" yazarsa kedi sessizce kapalı kalır; "1" yazarsa geri alınmış
+    2.4.3 sunucusunda (bayraksız KAPALI, kedi kaybında durma 10–14 sn) sürüş AÇILIR.
+    MUTASYON: sabiti kapatın ya da taşıyıcılardan birine değer yazdırın → KIRMIZI."""
     from pemf_backend.api import ai_router as air
 
     assert air.KEDI_AIPRO_SURUS_VARSAYILAN_ACIK is True
     profile = (kok() / "infra" / "deploy" / "device.env").read_text(encoding="utf-8").splitlines()
-    assert [s for s in profile if s.startswith(f"{FLAG}=")] == [f"{FLAG}=1"]
+    assert [s for s in profile if s.startswith(f"{FLAG}=")] == [] and f"# {FLAG}=0" in profile
     rust = (kok() / "launcher" / "core" / "src" / "install.rs").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert f'pub const ENV_KEDI_AIPRO_SURUS: &str = "{FLAG}";' in rust
     assert (
-        "        ENV_KEDI_AIPRO_SURUS.to_string(),\n        getenv(ENV_KEDI_AIPRO_SURUS)\n"
-        '            .filter(|v| !v.trim().is_empty())\n            .unwrap_or_else(|| "1".to_string()),'
-    ) in rust, "başlatıcı bayrağı geçirmiyor ya da varsayılanı AÇIK değil"
+        "    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS]) {\n        if let Some(v) = getenv(ad) {"
+        in rust
+    )
+    assert "ENV_KEDI_AIPRO_SURUS.to_string()" not in rust, "başlatıcı bayrağa varsayılan yazıyor"
 
 
 def test_CRITICAL_open_by_default_drives_only_an_APPROVED_session(o):

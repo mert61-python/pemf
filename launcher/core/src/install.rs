@@ -140,8 +140,9 @@ pub const ENV_ARASTIRMA_AIPRO: &str = "PEMF_ARASTIRMA_AIPRO";
 
 /// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · Y764) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
 /// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_kedi_aipro_surus_acik`): yok / boş = ürün varsayılanı (AÇIK);
-/// `1|true|yes|on` açar, başka her değer KAPATIR. Varsayılanımız `"1"` (Y764: 2.4.4'te açıldı; eskiden `"0"`). Kapatmak isteyen operatör
-/// ortamda `0` tanımlar: ortamda tanımlıysa DOKUNULMAZ. Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
+/// `1|true|yes|on` açar, başka her değer KAPATIR. Launcher VARSAYILAN YAZMAZ: yalnız ortamda TANIMLIYSA değerini AYNEN geçirir (kapatmak isteyen
+/// operatör `0` tanımlar). ⚠️ Koşulsuz `"1"` GÜVENLİK KUSURUDUR: bu launcher 2.4.3 uygulamasını da açar (katman kurulamadı / geri alındı);
+/// orada bayrak yokken sürüş KAPALIDIR, `"1"` onu kedi kaybında geç duran eski döngüyle AÇARDI.
 pub const ENV_KEDI_AIPRO_SURUS: &str = "PEMF_KEDI_AIPRO_SURUS";
 
 /// FANTOM AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (D3 T-f · Y195, GÜVENLİK) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend. Eskiden fantom
@@ -1183,13 +1184,6 @@ where
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "0".to_string()),
     );
-    // KEDİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS · Y764): yalnız taşıyıcı; varsayılan "1" = AÇIK. Ortamda tanımlıysa DOKUNMA.
-    env.insert(
-        ENV_KEDI_AIPRO_SURUS.to_string(),
-        getenv(ENV_KEDI_AIPRO_SURUS)
-            .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "1".to_string()),
-    );
     // FANTOM AI PRO SÜRÜŞÜ (bkz. ENV_ARASTIRMA_AIPRO_FANTOM · D3 T-f): yalnız taşıyıcı; varsayılan "0" = KAPALI. Ortamda tanımlıysa DOKUNMA.
     env.insert(
         ENV_ARASTIRMA_AIPRO_FANTOM.to_string(),
@@ -1197,8 +1191,9 @@ where
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "0".to_string()),
     );
-    // SAKLAMA SÜRELERİ (bkz. ENV_SAKLAMA · S-F2-3.2 a): yalnız TANIMLI olanlar, değer AYNEN (boş da — backend'in kapatma anlamı).
-    for ad in ENV_SAKLAMA {
+    // SAKLAMA SÜRELERİ (bkz. ENV_SAKLAMA · S-F2-3.2 a) ve KEDİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS): yalnız TANIMLI olanlar, değer AYNEN
+    // (boş da — anlamı backend'indir); tanımsızken varsayılan YAZILMAZ.
+    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS]) {
         if let Some(v) = getenv(ad) {
             env.insert(ad.to_string(), v);
         }
@@ -2797,12 +2792,10 @@ mod tests {
             // geçirmiyor" sınıfının SEKİZİNCİ örneğiydi. KOŞULSUZ eklenir; varsayılan "0" =
             // güvenli-sil (bugünkü canlı davranış), ortamdaki değer korunur.
             ENV_KEEP_PLAIN_BACKUP,
-            // KEDİ AI PRO SÜRÜŞÜ TAŞIYICISI (LN L8 · S-AIK.6 · Y142): KOŞULSUZ; varsayılan "0" = KAPALI, ortamdaki değer korunur.
-            ENV_KEDI_AIPRO_SURUS,
             // FANTOM AI PRO SÜRÜŞÜ TAŞIYICISI (D3 T-f · Y195): KOŞULSUZ; varsayılan "0" = KAPALI, ortamdaki değer korunur.
             ENV_ARASTIRMA_AIPRO_FANTOM,
         ];
-        // SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 a): yalnız ortamda TANIMLIYSA geçer (varsayılan yazılmaz) — koşullu.
+        // SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 a) ve KEDİ AI PRO SÜRÜŞÜ: yalnız ortamda TANIMLIYSA geçer (varsayılan yazılmaz) — koşullu.
         // (LN L11: ortam sahte — saklama adları tanımsız, eklenmez.)
         // `ENV_BASE_SHA` yalnız KURULU bir paket varsa eklenir (ilk açılışta kurulum yok).
         if !read_installed_packages(Path::new("/opt/pemf")).app.is_empty()
@@ -3040,13 +3033,18 @@ mod tests {
         assert_eq!(paylasilan_grup_sid_karari(acik, || Some(gecerli.to_string()), |_| true), Some("S-1-5-21-1-2-3-1100".to_string()));
     }
 
-    /// LN L8 · Y764 (kedi taşıyıcısı) + S-F2-3.2 (a): kedi sürüş bayrağı KOŞULSUZ geçer, varsayılan "1" (AÇIK), ortamdaki
-    /// değer korunur; saklama adları YALNIZ tanımlıysa ve değeri AYNEN (boş da — backend'in "adım kapalı" anlamı) geçer, tanımsızken
-    /// launcher varsayılan YAZMAZ (backend varsayılanları tek kaynak).
+    /// LN L8 · Y764 (kedi taşıyıcısı) + S-F2-3.2 (a): kedi sürüş bayrağı ve saklama adları YALNIZ tanımlıysa ve değeri AYNEN (boş da) geçer,
+    /// tanımsızken launcher varsayılan YAZMAZ (backend varsayılanları tek kaynak).
+    /// ⚠️ GÜVENLİK (2.4.4 yayın hazırlığı): bu launcher 2.4.3 uygulamasını da açabilir. Orada bayrak yoksa kedi sürüşü KAPALI, "1" ise
+    /// AÇIKTIR ve kedi kaybında durma 10–14 sn sürer. MUTASYON: tanımsızken "1" yazdırın → KIRMIZI.
     #[test]
-    fn KRITIK_L8_kedi_bayragi_TASINIR_saklama_adlari_YALNIZ_tanimliysa_aynen_gecer() {
+    fn KRITIK_L8_kedi_bayragi_ve_saklama_adlari_YALNIZ_tanimliysa_aynen_gecer() {
         let bos = backend_env_with(|_| None, Path::new("/opt/pemf"), 8123, "");
-        assert_eq!(bos[ENV_KEDI_AIPRO_SURUS], "1", "kedi sürüşü varsayılanı AÇIK değil (Y764)");
+        assert!(!bos.contains_key(ENV_KEDI_AIPRO_SURUS), "tanımsız kedi bayrağı yazıldı: 2.4.3 sunucusunda kedi sürüşü açılır");
+        for deger in ["0", "1", ""] {
+            let e = backend_env_with(|k| (k == ENV_KEDI_AIPRO_SURUS).then(|| deger.to_string()), Path::new("/opt/pemf"), 8123, "");
+            assert_eq!(e.get(ENV_KEDI_AIPRO_SURUS).map(String::as_str), Some(deger), "operatörün değeri aynen geçmedi");
+        }
         assert!(ENV_SAKLAMA.iter().all(|a| !bos.contains_key(*a)), "tanımsız saklama adına launcher varsayılan yazdı");
         let ortam = [
             ("PEMF_KEDI_AIPRO_SURUS", "0"),
