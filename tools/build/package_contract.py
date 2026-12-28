@@ -42,7 +42,9 @@ KOK = _depo_koku(Path(__file__).resolve())
 
 def _yollari_yukle(kok: Path) -> ModuleType:
     yol = kok / "backend" / "server" / "src" / "pemf_backend" / "common" / "package_paths.py"
-    tanim = importlib.util.spec_from_file_location("_pemf_paket_yollari", yol)
+    # Ad, dosyanın GERÇEK modül adı: coverage bir dosyayı ölçüp ölçmeyeceğine ilk yürütmede karar verir. Takma adla yürütülünce aynı süreçte sonra
+    # koşan testlerin bu dosyadaki satırları "koşmadı" sayılıyordu (C12). `sys.modules`a konmaz: derleme sunucu paketini yüklemez.
+    tanim = importlib.util.spec_from_file_location("pemf_backend.common.package_paths", yol)
     modul = importlib.util.module_from_spec(tanim)
     tanim.loader.exec_module(modul)
     return modul
