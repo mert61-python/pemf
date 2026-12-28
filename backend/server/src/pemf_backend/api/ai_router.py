@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from pemf_backend.ai import ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
 from pemf_backend.ai import ai_pro_surus_muhasebesi as _surus_muhasebesi  # YS2 a (B1): seans kaydının gerçek sürüşü
@@ -3358,7 +3358,7 @@ def _ai_pro_loop(dongu_muhru=None):
 
 class AiProStartPayload(BaseModel):
     organ_id: int = 0
-    duration_minutes: int = 20
+    duration_minutes: int = Field(default=20, ge=1)  # BG78: 0 / eksi sessizce 1 dakikaya dönmez
     #: Hedef modeli: "kedi" | "fantom" | "petri" (Faz 1, 2026-09-08). YENİ ROTA AÇILMADI — model
     #: seçimi mevcut uçların gövdesinden gelir (route-contract sabit sayacı ve auth-muafiyet
     #: önekleri değişmez). Boş = "kedi" → `model` göndermeyen ESKİ istemcilerde davranış AYNI.
@@ -3378,7 +3378,7 @@ class AiProStartPayload(BaseModel):
 
 class AiProProposePayload(BaseModel):
     organ_id: int = 0
-    duration_minutes: int = 20
+    duration_minutes: int = Field(default=20, ge=1)
     #: Hedef modeli (bkz. `AiProStartPayload.model`). Öneri MÜHRÜNE (`specs.model`) yazılır ve
     #: seans başlangıcı onu mühürden okur.
     model: str = ""

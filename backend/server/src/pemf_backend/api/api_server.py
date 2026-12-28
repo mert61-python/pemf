@@ -564,10 +564,13 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
 async def _validation_exception_handler(request: Request, exc: RequestValidationError):
     # 'input' alanı PII taşıyabilir → istemciye YALNIZ loc/msg/type; ham girdi değeri sızmaz.
     errors = [{"loc": e.get("loc"), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()]
-    return JSONResponse(
-        status_code=422,
-        content={"detail": ceviri.t("hata.gecersizIstek", dil=ceviri.istekten_dil(request)), "errors": errors},
-    )
+    dil = ceviri.istekten_dil(request)
+    # BG78 · Y777 (1): olmaz süre (0, eksi, ondalık, boş, sayı değil) seansı başlatmaz ve NEDENİ yazar (seans, bobin satırı, AI Pro).
+    if any((e["loc"] or ("",))[-1] == "duration_minutes" for e in errors):
+        detail = ceviri.t("hata.sureEnAzBirDakika", dil=dil)
+    else:
+        detail = ceviri.t("hata.gecersizIstek", dil=dil)
+    return JSONResponse(status_code=422, content={"detail": detail, "errors": errors})
 
 
 def _ikiz_csp(request: Request) -> str:
