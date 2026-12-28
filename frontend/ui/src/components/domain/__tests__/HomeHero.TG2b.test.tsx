@@ -24,8 +24,9 @@ beforeEach(() => {
 });
 afterEach(() => windowSize.mockRestore());
 
-it("geniş: durum, başlık + açıklama, kabin yanda; panel pencereye göre uzar ama sınırlı", () => {
-  const minHeight = (u: View) => Math.max(...[...JSON.stringify(u.toJSON()).matchAll(/"minHeight":(\d+)/g)].map((m) => Number(m[1])));
+const minHeight = (u: View) => Math.max(...[...JSON.stringify(u.toJSON()).matchAll(/"minHeight":(\d+)/g)].map((m) => Number(m[1])));
+
+it("geniş: durum, başlık + açıklama, kabin yanda; panel pencerenin altına uzar, eninden uzun olmaz", () => {
   const u = render(hero());
   expect(u.getByRole("header").props.children).toBe("Yeni seans");
   expect(u.getByText("Hastayı kabine yerleştirin.")).toBeTruthy();
@@ -34,8 +35,20 @@ it("geniş: durum, başlık + açıklama, kabin yanda; panel pencereye göre uza
   expect(minHeight(u)).toBeGreaterThan(600);
   setWindow(1366, 500);
   expect(minHeight(render(hero()))).toBe(380);
-  setWindow(1920, 2400);
-  expect(minHeight(render(hero()))).toBe(760);
+  setWindow(1920, 1200);
+  const [tall, narrow] = [minHeight(render(hero())), (setWindow(1920, 2400), minHeight(render(hero())))];
+  expect(tall).toBeGreaterThan(900);
+  expect(narrow).toBeGreaterThan(tall);
+  expect(narrow).toBeLessThan(1180); // sol sütunun eni: 1920 − 232 menü − 2 × 24 kenar − 440 sağ sütun − 20 aralık
+});
+
+it("çok geniş ekranda (2560 × 1440, s. 169) panel ve kabin de büyür; dikey tablette panel içeriği kadar, liste ekranda kalır", () => {
+  setWindow(2560, 1440);
+  const large = render(hero());
+  expect(minHeight(large)).toBeGreaterThan(1100);
+  expect(style(large, "ana-kabin").maxWidth).toBe(837);
+  setWindow(820, 1180);
+  expect(minHeight(render(hero()))).toBe(380);
 });
 
 it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda da çizilir", () => {

@@ -14,7 +14,7 @@ import { Panel } from "@/components/ui/Panel";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { contentEndSpace } from "@/components/ui/stopBarPlacement";
-import { columnRule, type Design } from "@/theme/design";
+import { columnRule, LARGE_SCALE, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CihazTonu } from "@/utils/anaEkran";
 
@@ -40,6 +40,9 @@ export interface HomeHeroProps {
 
 /** Kabin ancak bu kadar yer varken yazının yanında durur. */
 const BESIDE_MIN = 560;
+/** Yanda duran kabinin en geniş hâli ve panelin en kısa hâli. */
+const CABIN_MAX = 620;
+const PANEL_MIN = 380;
 
 export function HomeHero({ summary, offline, research, start, detailsOpen, onToggleDetails, connected, running, content }: HomeHeroProps) {
   const { t } = useTranslation();
@@ -48,7 +51,8 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
   const { height: windowHeight } = useWindowDimensions();
   const { contentWidth, isShort } = useResponsive();
   // Alçak pencerede panel iki sütunun solundadır: kabin yazının yanına sığmaz, altına iner (tasarım s. 169, 880 × 600).
-  const stacked = d.phone || contentWidth < BESIDE_MIN || columnRule({ contentWidth, height: windowHeight }).low;
+  const columns = columnRule({ contentWidth, height: windowHeight });
+  const stacked = d.phone || contentWidth < BESIDE_MIN || columns.low;
   const tone = summary.tone === "iyi" ? null : summary.tone === "uyari" ? s.warn : s.danger;
   const Symbol = summary.tone === "iyi" ? CircleCheck : offline ? Unplug : TriangleAlert;
   const symbolColor = summary.tone === "iyi" ? colors.good : summary.tone === "uyari" ? colors.warn : colors.dangerText;
@@ -107,7 +111,7 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
       connected={connected}
       running={running}
       content={content}
-      maxWidth={d.phone ? (isShort ? 200 : 240) : stacked ? 300 : 620}
+      maxWidth={d.phone ? (isShort ? 200 : 240) : stacked ? 300 : CABIN_MAX * (d.large ? LARGE_SCALE : 1)}
       accessibilityLabel={t("ana.kabinEtiketi", { bagli: connected.length, calisan: running.length })}
       testID="ana-kabin"
     />
@@ -124,11 +128,13 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
       </Panel>
     );
   }
-  // Panel, pencerenin altına kadar uzar (tasarım s. 9); küçük pencerede içeriği kadar, çok uzun pencerede sınırlı.
+  // Yanında liste varken panel pencerenin altına kadar uzar (tasarım s. 9, 169) ama eninden uzun olmaz; liste altındaysa içeriği kadar.
   const free = windowHeight - d.layout.topBar - 2 * d.layout.gap - contentEndSpace(false, false) - 2 * d.space.xl;
+  const tallest = (Math.min(contentWidth, d.layout.max) - d.layout.side - d.layout.gap) * 0.85;
+  const minHeight = columns.wide ? Math.round(Math.max(Math.min(free, tallest), PANEL_MIN)) : PANEL_MIN;
   return (
     <Panel>
-      <View style={[s.wide, { minHeight: Math.min(Math.max(free, 380), 760) }]}>
+      <View style={[s.wide, { minHeight }]}>
         <View style={s.column}>
           {status}
           <View style={s.action}>
