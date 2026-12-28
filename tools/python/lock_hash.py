@@ -40,7 +40,8 @@ ZORUNLU = {"lock": ("cython",), "build": ("setuptools",), "dev": ("pre-commit",)
 PY_TAM = str(json.loads((KOK / "tools" / "python" / "python-version.json").read_text(encoding="utf-8"))["python"])
 PY_KISA = ".".join(PY_TAM.split(".")[:2])
 PY_ABI = "cp" + PY_KISA.replace(".", "")
-PIP_HEDEF = ["--platform", "win_amd64", "--python-version", PY_KISA, "--implementation", "cp",
+#: Yama sürümüyle verilir: yalnız ana sürüm yazılırsa pip onu 3.X.0 sayar ve `Requires-Python >=3.11.5` diyen tekerleği (soupsieve 2.9) reddeder.
+PIP_HEDEF = ["--platform", "win_amd64", "--python-version", PY_TAM, "--implementation", "cp",
              "--abi", PY_ABI, "--abi", "abi3", "--abi", "none"]  # fmt: skip
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*==\s*([^\s;#\\]+)")
 _HASH = re.compile(r"--hash=sha256:([0-9a-f]{64})\b")

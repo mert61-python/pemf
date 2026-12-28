@@ -83,10 +83,11 @@ def test_pip_hedefi_ve_isaretler_python_surumu_jsondan(kh):
     s = json.loads((KOK / "tools/python/python-version.json").read_text(encoding="utf-8"))["python"]
     kisa = ".".join(s.split(".")[:2])
     assert (kh._ORTAM["python_version"], kh._ORTAM["python_full_version"]) == (kisa, s)
-    assert (
-        kh.PIP_HEDEF[kh.PIP_HEDEF.index("--python-version") + 1] == kisa
-        and "cp" + kisa.replace(".", "") in kh.PIP_HEDEF
+    hedef = kh.PIP_HEDEF[kh.PIP_HEDEF.index("--python-version") + 1]
+    assert hedef == s, (
+        f"pip {hedef} için indirir: yama sürümü verilmezse 3.X.0 sayılır, `>=3.X.5` isteyen tekerlek reddedilir"
     )
+    assert "cp" + kisa.replace(".", "") in kh.PIP_HEDEF
     for arac in ("tools/python/lock_hash.py", "tools/release/offline_package.py"):
         assert not re.search(r'"(?:3\.\d+|cp3\d+)"', (KOK / arac).read_text(encoding="utf-8")), (
             f"{arac}: elle yazılmış Python sürümü"

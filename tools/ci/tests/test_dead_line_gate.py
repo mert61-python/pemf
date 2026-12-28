@@ -77,7 +77,10 @@ def test_KRITIK_olculemeyen_agac_TEMIZ_sayilmaz(tmp_path, capsys, monkeypatch, d
     elif durum == "sözdizimi bozuk":
         _depo(tmp_path, "def (:\n")
     assert kapi.main(tmp_path, {}, en_az) == 2
-    assert "[HATA] ölçülemedi" in capsys.readouterr().out
+    cikti = capsys.readouterr().out
+    assert "[HATA] ölçülemedi" in cikti
+    if durum == "git deposu değil":
+        assert "not a git repository" in cikti, "nedeni git söyler; 'yalnız 0 dosya görüldü' yanıltır"
 
 
 def test_betik_olarak_kosar():
@@ -86,4 +89,5 @@ def test_betik_olarak_kosar():
 
 
 def test_KRITIK_CI_HIZLI_kumesi_kapiyi_HER_ZAMAN_kosar():
-    assert "tools/ci/tests/test_dead_line_gate.py" in ci_quick_set.kume(["docs/x.png"], KOK)
+    ad = "kume" + "disi"  # bitişik yazılırsa seçim bu dosyanın kendi metniyle eşleşir, sabit listeyi sınamaz
+    assert "tools/ci/tests/test_dead_line_gate.py" in ci_quick_set.kume([f"docs/{ad}.png"], KOK)

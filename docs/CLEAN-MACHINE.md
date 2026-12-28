@@ -68,7 +68,7 @@ GitHub'a yayınlayabilmek. Adımların **sırası önemli.**
 
 ### Ön koşul
 - **Windows 10/11**, **yönetici PowerShell** (MSVC + winget için), internet.
-- Bu **embeddable-python klasörünü** (`python-3.10.2-embed-amd64`) makineye koyun — içinde
+- Bu **embeddable-python klasörünü** (adı `python-3.10.2-embed-amd64`; içindeki sürüm 3.11.9) makineye koyun — içinde
   self-contained Python + pinli build-deps var (sistem Python **gerekmez**). `guii` onun altındadır. Klasör elinizde
   yoksa boş bir klasör açın: Python'u ve paketleri Adım 1b kurar.
 - Elinizde **sır yedeği** olmalı: `pemf-sirlar.pemfsec` (bkz. Adım 3). Yoksa build "bulut-aynasız"

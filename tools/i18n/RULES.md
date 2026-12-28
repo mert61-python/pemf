@@ -284,7 +284,7 @@ bağımlılığı kuralı da orada; çıkarıcının Rust dizge / karakter sabit
 - `t` adlı parametre (`.map((t) => …)`, `onChange={(t) => …}`) çevirmeni gölgeler → araç reddeder; değişkeni yeniden adlandır.
 - `useCallback` / `useMemo` / `useEffect` bağımlılığında `t` unutulursa ileti dil değişince ESKİ dilde kalır (araç ekler, jest kapısı yakalar).
 - Python varsayılan argümanı ve modül / sınıf gövdesi içe aktarmada değerlendirilir → `ceviri.t` orada YASAK (araç modül düzeyi sayar).
-- Python 3.10: çok satırlı f-string içi ifade konumları yanlış (araç `ast.unparse` kullanır); f-string iç sabitleri f-string'in konumunu taşır.
+- Python ≤ 3.11: çok satırlı f-string içi ifade konumları yanlış (araç `ast.unparse` kullanır); f-string iç sabitleri f-string'in konumunu taşır.
 - autocrlf: çalışma kopyası CRLF; eklenen satır dosyanın satır sonunu izlemeli. Yalnız satır sonu farkı olan dosya git'te değişiklik
   DEĞİLDİR (commit listesinden düşer).
 - i18next `init({resources})` nesnesini KOPYALAMADAN tutar: testte `removeResourceBundle` dışa aktarılan `kaynaklar`'ı da siler.

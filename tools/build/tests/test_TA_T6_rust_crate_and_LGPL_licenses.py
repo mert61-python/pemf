@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+import zipfile
 from pathlib import Path
 
 from pemf_testkit import kok
@@ -75,6 +77,20 @@ def test_NOTICE_ureteci_ile_AYNI_rust_ve_LGPL_bolumleri():
         "site yazı tipi (Roboto) bölümü üreteçten farklı"
     )
     assert u._lgpl_bolumu() in metin, "LGPL bölümü üreteçten farklı"
+
+
+def test_KRITIK_NOTICE_yeniden_yazilinca_HICBIR_bolum_DUSMEZ(tmp_path, monkeypatch):
+    """Bölüm işlevi durur ama ana akıştan çıkarsa sonraki yenilemede atıf sessizce silinirdi (28-12 mutantı: Roboto)."""
+    paket, hedef = tmp_path / "base-deps.zip", tmp_path / "NOTICE.md"
+    with zipfile.ZipFile(paket, "w") as z:
+        z.writestr("PEMF_Backend/bos.txt", "")
+    hedef.write_text(NOTICE.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(u, "_PAKET", paket)
+    monkeypatch.setattr(u, "_HEDEF", hedef)
+    monkeypatch.setattr(sys, "argv", ["license_inventory.py"])
+    assert u.main() == 0
+    once, sonra = (re.findall(r"(?m)^#+ .+$", p.read_text(encoding="utf-8")) for p in (NOTICE, hedef))
+    assert sonra == once, f"düşen / değişen başlık: {set(once) ^ set(sonra)}"
 
 
 def test_pi_heif_satiri_kaynak_BSD_ikili_LGPLv3_kodlayici_GPL_YOK():
