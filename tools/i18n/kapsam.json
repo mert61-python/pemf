@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 14
+   "dosyaSayisi": 13
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 18
+   "dosyaSayisi": 19
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -2422,17 +2422,6 @@
    "not": ""
   },
   "frontend/ui/src/utils/deletionWording.ts": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-04-hasta",
-   "sira": 4,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/utils/ariaState.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -4710,6 +4699,17 @@
    "not": ""
   },
   "frontend/ui/src/utils/driveInputs.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ariaState.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
