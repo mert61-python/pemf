@@ -38,6 +38,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 import { platformConfirm } from "@/services/apiClient";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -243,6 +244,7 @@ describe("AiHistoryScreen", () => {
 });
 
 describe("KpiDashboardScreen", () => {
+  afterEach(() => setWindow(750, 1334, 2));
   const KPI = { totalSessions: 3, completedSessions: 2, stoppedSessions: 1, avgDurationMin: 12.4, modeDistribution: { Manuel: 2 }, last7Days: [{ date: "2026-10-01", count: 3 }] };
   const bobin = (id: number, ek: object = {}) => ({
     id, connected: true, running: true, frequencyHz: 100, dutyCycle: 40, magneticMt: 1.5, objectTemp: 40, ambientTemp: 20, currentA: 0,
@@ -251,30 +253,28 @@ describe("KpiDashboardScreen", () => {
   const ac = async () => {
     mockKpi = KPI;
     mockSnap = { coils: [bobin(1), bobin(2)], system: {}, notifications: [], sessions: [], patient: { name: "" } };
+    setWindow(1280); // bobin tablosu geniş düzende açık durur
     const u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toMatch(/12 (dk|min)/));
+    await waitFor(() => expect(metin(u)).toMatch(/12\| \|(dk|min)/));
     return u;
   };
 
-  it("TR: bölüm başlıkları, metrik etiketleri, birimler göç öncesiyle aynı", async () => {
+  it("TR: panel adları, sayı etiketleri, birimler", async () => {
     const m = metin(await ac());
     for (const s of [
-      "Son 7 Gün — Seans Sayısı",
+      "Son 7 gün — seans sayısı",
       "Toplam 3",
-      "Seans Modu Dağılımı",
+      "Seans modu dağılımı",
       "Manuel · 2 seans", // INC-D-37 e3: tek modda pasta yerine tek satır
-      "TOPLAM SEANS",
-      "TAMAMLANMA ORANI",
-      "ORT. SÜRE",
-      "12 dk",
-      "DURDURULAN / İPTAL", // INC-D-37 a2 · DA-42
-      "⚡ Anlık Cihaz Durumu",
-      "BAĞLI BOBİN",
-      "ÇALIŞAN BOBİN",
-      "ORT. SICAKLIK (2 BOBİN)",
-      "ORT. MANYETİK (2 BOBİN)",
-      "📈 Performans Grafikleri",
-      "🔬 Bobin Detayları",
+      "Toplam seans",
+      "Tamamlanma",
+      "Ort. süre",
+      "Durdurulan / iptal", // INC-D-37 a2
+      "Bağlı bobin",
+      "Ort. Sıcaklık (2 bobin)|40,0 °C",
+      "Ort. Manyetik (2 bobin)|1,50 mT",
+      "Bobinler",
+      "çalışıyor · 100 Hz",
     ]) {
       expect(m).toContain(s);
     }
@@ -284,36 +284,35 @@ describe("KpiDashboardScreen", () => {
     await enYap();
     const m = metin(await ac());
     for (const s of [
-      "Last 7 Days — Session Count",
+      "Last 7 days — sessions",
       "Total 3",
-      "Session Mode Distribution",
+      "Session mode split",
       "Manual · 2 sessions",
-      "TOTAL SESSIONS",
-      "COMPLETION RATE",
-      "AVG. DURATION",
-      "12 min",
-      "STOPPED / CANCELED",
-      "⚡ Live Device Status",
-      "RUNNING COILS",
-      "AVG. TEMPERATURE (2 COILS)",
-      "AVG. MAGNETIC (2 COILS)",
-      "📈 Performance Charts",
-      "🔬 Coil Details",
+      "Total sessions",
+      "Completion",
+      "Avg. duration",
+      "Stopped / canceled",
+      "Connected coils",
+      "Avg. Temperature (2 coils)",
+      "Avg. Magnetic (2 coils)",
+      "Coils",
+      "running · 100 Hz",
     ]) {
       expect(m).toContain(s);
     }
   });
 
-  it("KRİTİK: ölçüm yokken SAHTE sayı yok — ölçüm yok / no measurement", async () => {
+  it("KRİTİK: ölçüm yokken SAHTE sayı yok — tek satır 'ölçümü yok' / 'No temperature …'", async () => {
     mockKpi = KPI;
     mockSnap = { coils: [bobin(1, { objectTemp: 0, magneticMt: 0, measuredFields: [] })], system: {}, notifications: [], sessions: [] };
+    setWindow(1280);
     let u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toContain("ölçüm yok"));
-    expect(metin(u)).not.toContain("0.0 °C");
+    await waitFor(() => expect(metin(u)).toContain("Sıcaklık ve alan ölçümü yok"));
+    expect(metin(u)).not.toMatch(/0[.,]0 °C/);
     u.unmount();
     await enYap();
     u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toContain("no measurement"));
-    expect(metin(u)).not.toContain("0.0 °C");
+    await waitFor(() => expect(metin(u)).toContain("No temperature or field reading"));
+    expect(metin(u)).not.toMatch(/0[.,]0 °C/);
   });
 });

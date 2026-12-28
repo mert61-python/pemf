@@ -34,6 +34,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 import React from "react";
 import { render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 import { ANLIK_GUC_GORUNUR, BOBIN_DIRENCI_OHM, bobinGucuW } from "@/utils/bobinGucu";
@@ -68,13 +69,15 @@ function snap(coils: any[]) {
 it("KRİTİK KPI: 'Anlık Güç' (kart) GİZLİ, tabloda güvenilmez akım sayı DEĞİL; güvenilir akım görünür", async () => {
   (apiGet as jest.Mock).mockResolvedValue({ totalSessions: 3 });
   mockSnap = snap([guvenilmez1, guvenilir2]);
+  setWindow(1280); // bobin tablosu geniş düzende açık durur
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
   const metin = duz(u.toJSON());
   expect(metin).not.toMatch(/Anlık Güç|ANLIK GÜÇ/);
-  const tablo = metin.slice(metin.indexOf("Bobin Detayları"));
-  expect(tablo).not.toMatch(/74\.63/);
-  expect(tablo).toMatch(/1\.234/);
+  const tablo = metin.slice(metin.indexOf("Bobinler"));
+  expect(tablo).not.toMatch(/74,63/);
+  expect(tablo).toMatch(/1,234 A/);
+  setWindow(750, 1334, 2);
 });
 
 it("KRİTİK Sensörler: güvenilmez akım sayı DEĞİL, 'Akım ölçümü yok' yazılır", () => {

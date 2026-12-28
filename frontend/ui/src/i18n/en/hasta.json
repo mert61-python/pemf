@@ -272,8 +272,9 @@
       "ekle": "Add Sample",
       "gecmisAraYer": "Search sample, note or date...",
       "kayitlarAd": "samples",
-      "kpiBaslik": "📊 Research Indicators & Analytics",
       "menuAd": "Samples",
+      "raporBos": "No experiments yet; they will appear here after the first one.",
+      "raporToplam": "Total experiments",
       "sahipsizKayit": "Not linked to a sample",
       "secKisa": "Select a sample",
       "sizBaslat": "Start without a sample",
@@ -291,7 +292,6 @@
       "bos": "No registered patients.",
       "ekle": "Add Patient",
       "kayitlarAd": "patients",
-      "kpiBaslik": "📊 Clinical Indicators & Analytics",
       "secKisa": "Select a patient",
       "sizBaslat": "Start without a patient",
       "tekil": "Patient",
@@ -301,6 +301,8 @@
       "uyari": "Select a patient first for the action — the result will be saved to the patient's history."
     },
     "klinikEkran": {
+      "raporBos": "No sessions yet; they will appear here after the first one.",
+      "raporToplam": "Total sessions",
       "tumListeCipi": "All patients",
       "yeniKayit": "New Patient Record"
     },
@@ -312,7 +314,6 @@
       "bos": "You have no registered animals yet.",
       "ekle": "Add animal",
       "kayitlarAd": "patients",
-      "kpiBaslik": "📊 Clinical Indicators & Analytics",
       "secKisa": "Select your animal",
       "sizBaslat": "Start without an animal",
       "tekil": "My Pet",

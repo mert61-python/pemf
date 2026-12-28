@@ -253,7 +253,7 @@
    "aciklama": "AI geçmişi, KPI panosu",
    "durum": "tamam",
    "metin": 86,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 11
   },
   {
    "ad": "arayuz-08-jeton",
@@ -2321,6 +2321,13 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "&patient_uuid={{deger1}}",
+     "gerekce": "sunucu adresi (sorgu parçası) — metin değil",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -2663,6 +2670,20 @@
     {
      "metin": "Örneklerinize ait geçmiş seans kayıtları ve raporlamalar.",
      "gerekce": "TG2e (istem 144, yeni tasarım s. 35): Geçmiş'te giriş cümlesi yok; ekranın adı üst çubukta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "📊 Araştırma Göstergeleri & Analitik",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): ekranın adı üst çubukta; profil farkı 'Toplam deney' etiketinde",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "📊 Klinik Göstergeler & Analitik",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): ekranın adı üst çubukta; profil farkı 'Toplam seans' etiketinde",
      "turler": [
       "nesne"
      ]
@@ -5738,6 +5759,13 @@
    "kritik": false,
    "muaf": [
     {
+     "metin": "Cihaz Oranı",
+     "gerekce": "TR KALDIRILDI — INC-D-37 d1 / SHP-9 d (Y631): 'Cihaz Oranı' = Bağlı Bobin'in yüzdesi (tekrar), kart kalktı; ana.kpi.cihazOrani silindi. Bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
      "metin": "rgba(167, 139, 250, {{opacity}})",
      "gerekce": "renk değeri (rgba) — metin değil",
      "turler": [
@@ -5794,10 +5822,31 @@
      ]
     },
     {
-     "metin": "Cihaz Oranı",
-     "gerekce": "TR KALDIRILDI — INC-D-37 d1 / SHP-9 d (Y631): 'Cihaz Oranı' = Bağlı Bobin'in yüzdesi (tekrar), kart kalktı; ana.kpi.cihazOrani silindi. Bilinçli kaldırma, gerileme değil",
+     "metin": "⚡ Anlık Cihaz Durumu",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): anlık değerler ayrı bölüm değil: bağlı bobin sayı şeridinde, ötekiler bobin tablosunda",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "📈 Performans Grafikleri",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): bölüm başlığı yok; her panelin kendi adı var",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Çalışan Bobin",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): çalışan bobin tabloda 'çalışıyor · 50 Hz' yazar, ayrı kart yok",
      "turler": [
       "oznitelik"
+     ]
+    },
+    {
+     "metin": "Toplam",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): grafik kendi dosyasında; metin DailySessionsChart'ta ana.kpi.toplamRozet ('Toplam {{n}}')",
+     "turler": [
+      "jsx-metin"
      ]
     }
    ],
@@ -5808,11 +5857,112 @@
       "ana.kpi.durdurulanIptal"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-37 a2 / SHP-9 a (Y631): sunucu sayımı durdurulan + iptal (a1); etiket 'Durdurulan / iptal'. Bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Son 7 Gün — Seans Sayısı",
+     "sonra": [
+      "ana.kpi.sonYediGun"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli başlık; telefonda kısa hâli ana.kpi.sonYediGunKisa"
+    },
+    {
+     "once": "Seans Modu Dağılımı",
+     "sonra": [
+      "ana.kpi.modDagilimi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli başlık"
+    },
+    {
+     "once": "Tamamlanma Oranı",
+     "sonra": [
+      "ana.kpi.tamamlanmaOrani"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): değer yüzde yazıyor, 'oranı' sözcüğü kalktı"
+    },
+    {
+     "once": "Ort. Süre",
+     "sonra": [
+      "ana.kpi.ortSure"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli etiket"
+    },
+    {
+     "once": "⚠️ Bağlantı bayat/çevrimdışı — aşağıdaki anlık değerler son bilinen veriden olabilir, GERÇEK ZAMANLI DEĞİL.",
+     "sonra": [
+      "ana.kpi.bayatUyari"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): uyarı şeridi simgesini kendi çizer, metindeki emoji kalktı; sözler aynı"
+    },
+    {
+     "once": "🔬 Bobin Detayları",
+     "sonra": [
+      "ana.kpi.bobinler"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): tablo adı 'Bobinler'"
     }
    ],
    "not": ""
   },
-  "frontend/ui/src/utils/kpiGrafik.ts": {
+  "frontend/ui/src/components/domain/CoilReadings.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} mT",
+     "gerekce": "birim (mT) — iki dilde aynı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{deger1}} · {{frequencyHz}} Hz",
+     "gerekce": "durum katalogdan (sensor.serit.calisiyor); eklenen birim (Hz) iki dilde aynı",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionModeShares.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/DailySessionsChart.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/StatStrip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/sessionReport.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,

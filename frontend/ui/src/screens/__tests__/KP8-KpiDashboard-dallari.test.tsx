@@ -4,12 +4,12 @@
  *  - Geçmiş istatistiği alanları hiç göndermezse sayılar 0, tamamlanma oranı "—" (sıfıra bölme yok), ortalama 0 dk.
  *  - Son 7 gün: tarih yoksa "—", kısa dizge aynen, tiresiz uzun dizge 5. karakterden; sayısız adet 0 (grafik bozulmaz);
  *    mod dağılımında sayısız adet 0.
- *  - Canlı veri bayatsa uyarı (alert) çıkar ve anlık kartlar soluklaşır; bobin listesi hiç gelmezse kartlar 0 / 7 (STM yuvaları).
- *  - Bobin tablosu: bağlı olmayan satır soluk, ÖLÇÜLEN 45 °C üstü kırmızı, frekans 0 → "—".
+ *  - Canlı veri bayatsa uyarı (alert) çıkar ve anlık değerler soluklaşır; bobin listesi hiç gelmezse 0 / 7 (STM yuvaları).
+ *  - Bobin tablosu: bağlı olmayan satır soluk, ÖLÇÜLEN 45 °C üstü kırmızı, çalışan bobinin frekansı durumunda.
  *  - "Anlık Güç" göstergesi açılırsa (A-64 / Y154 bayrağı — sahada KAPALI) yalnız güvenilir + ölçülmüş akım sayılır; W sütunu
  *    güvenilmez / sıfır akımda "—".
  *  - `hesaplaOrtSicaklik` liste yerine boş değer alırsa "ölçüm yok" (çökmez).
- * SAHTE: apiClient (ağ sınırı) · grafik kitaplığı (aldığı veri kaydedilir) · canlı veri / profil bağlamları; bayrak testte açılıp
+ * SAHTE: apiClient (ağ sınırı) · canlı veri / profil bağlamları; bayrak testte açılıp
  *   `finally`de geri kapatılır (modül dışa aktarımı ekranda her çizimde okunur).
  */
 const mockApiGet = jest.fn();
@@ -37,18 +37,14 @@ jest.mock("@/context/LiveDataContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-const mockCubuk: { data: { labels: string[]; datasets: { data: number[] }[] } }[] = [];
-const mockPasta: { data: { name: string; population: number }[] }[] = [];
-jest.mock("react-native-chart-kit", () => ({
-  BarChart: (p: { data: { labels: string[]; datasets: { data: number[] }[] } }) => { mockCubuk.push(p); return null; },
-  PieChart: (p: { data: { name: string; population: number }[] }) => { mockPasta.push(p); return null; },
-}));
 
 import React from "react";
-import { StyleSheet, Text, View, type ViewStyle } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet, View } from "react-native";
+import { act, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen, hesaplaOrtSicaklik } from "@/screens/KpiDashboardScreen";
+import { colors } from "@/theme/tokens";
 import * as bobinGucu from "@/utils/bobinGucu";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -65,21 +61,11 @@ const ertele = <V,>() => {
   const p = new Promise<V>((r) => { coz = r; });
   return { p, coz };
 };
-const olc = async (u: ReturnType<typeof render>) => {
-  const kutular = u.UNSAFE_getAllByType(View).filter((v) => typeof v.props.onLayout === "function");
-  await act(async () => { for (const k of kutular) fireEvent(k, "layout", { nativeEvent: { layout: { width: 320, height: 200 } } }); });
-};
-/** Hücrenin satırı: hücreyi kapsayan en yakın View. */
-const satirOf = (hucre: { parent: unknown }) => {
-  let s = (hucre as { parent: { type: unknown; parent: unknown; props: { style?: unknown } } | null }).parent;
-  while (s && s.type !== View) s = s.parent as typeof s;
-  return s as unknown as { props: { style?: unknown }; findAllByType: (t: unknown) => { props: { children?: unknown } }[] };
-};
+const renk = (n: { props: { style?: unknown } }) => (StyleSheet.flatten(n.props.style as never) as { color?: string }).color;
 
 beforeEach(async () => {
   mockApiGet.mockReset();
-  mockCubuk.length = 0;
-  mockPasta.length = 0;
+  setWindow(1280); // sayı şeridi, tablo ve yan sütun birlikte görünür
   mockCanli.snapshot = anlik([]);
   mockCanli.connectionQuality = "live";
   mockCanli.sensorHistory = {};
@@ -122,9 +108,9 @@ it("geçmiş istatistiği alanları göndermezse sayılar 0, tamamlanma oranı '
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
   await act(async () => {});
-  expect(u.getByLabelText(`${T("ayarlar.sistemBilgi.toplamSeans")}: 0`)).toBeTruthy();
+  expect(u.getByLabelText(`${T("hasta.sozluk.klinikEkran.raporToplam")}: 0`)).toBeTruthy();
   expect(u.getByLabelText(`${T("ana.kpi.tamamlanmaOrani")}: —`)).toBeTruthy();
-  expect(u.getByLabelText(`${T("ana.kpi.ortSure")}: ${T("ana.kpi.sureDk", { sure: 0 })}`)).toBeTruthy();
+  expect(u.getByLabelText(`${T("ana.kpi.ortSure")}: 0 dk`)).toBeTruthy();
 });
 
 it("7 gün: tarihsiz '—', kısa dizge aynen, tiresiz uzun dizge 5. karakterden; sayısız adet 0 · mod sayısı sayısızsa 0", async () => {
@@ -135,65 +121,58 @@ it("7 gün: tarihsiz '—', kısa dizge aynen, tiresiz uzun dizge 5. karakterden
   } : null));
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
-  await olc(u);
-  const son = mockCubuk[mockCubuk.length - 1].data;
+  const gunler = u.UNSAFE_getAllByType(View).filter((v) => v.props.accessible).map((v) => String(v.props.accessibilityLabel)).filter((e) => / seans$/.test(e));
   // en eski SOLDA (sunucu yeniden eskiye gönderir)
-  expect(son.labels).toEqual(["11/07", "abc", "—", "—"]);
-  expect(son.datasets[0].data).toEqual([0, 0, 2, 1]);
-  // INC-D-37 e3: tek modda pasta yok — tek satır; sayısız adet yine 0
+  expect(gunler).toEqual(["11/07: 0 seans", "abc: 0 seans", "—: 2 seans", "—: 1 seans"]);
+  // INC-D-37 e3: tek modda çubuk yok — tek satır; sayısız adet yine 0
   expect(u.getByTestId("kpi-tek-mod").props.children).toBe("Manuel · 0 seans");
 });
 
-// INC-A-56 (3) (Y701 · R4a16-TD-4): INC-D-37 e3 tek modda pastayı kaldırınca "mod sayısı sayısızsa pastada 0" iddiası düşmüştü — pastanın
-// kendi temizliği (`population: Number(count) || 0`) iki ya da daha çok modda ölçülmüyordu.
-it("iki ya da daha çok modda pasta: sayısız / boş adet 0 (NaN dilim çizilmez), sayısal adet aynen", async () => {
+// INC-A-56 (3) (Y701 · R4a16-TD-4): "mod sayısı sayısızsa 0" iddiası iki ya da daha çok modda da ölçülür.
+it("iki ya da daha çok modda: sayısız / boş adet 0 (NaN çubuk çizilmez), sayısal adet aynen", async () => {
   mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? {
     totalSessions: 5, completedSessions: 5, stoppedSessions: 0, avgDurationMin: 10, last7Days: [],
     modeDistribution: { Manuel: "çok", Otomatik: 5, "AI Pro": null },
   } : null));
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
-  await olc(u);
   expect(u.queryByTestId("kpi-tek-mod")).toBeNull();
-  expect(mockPasta[mockPasta.length - 1].data.map((d) => d.population)).toEqual([0, 5, 0]);
+  expect(u.getByText("Otomatik 5 seans · Manuel 0 seans · AI Pro 0 seans")).toBeTruthy();
+  expect([0, 1, 2].map((i) => (StyleSheet.flatten(u.getByTestId(`report-mode-bar-${i}`).props.style) as { width?: string }).width)).toEqual(["100%", "0%", "0%"]);
 });
 
-it("canlı veri bayatsa uyarı çıkar ve anlık kartlar soluklaşır; bobin listesi hiç gelmezse kartlar 0 / 7 (STM yuvaları)", async () => {
+it("canlı veri bayatsa uyarı çıkar ve anlık değer soluklaşır; bobin listesi hiç gelmezse 0 / 7 (STM yuvaları)", async () => {
   mockApiGet.mockResolvedValue(null);
   mockCanli.snapshot = anlik(undefined);
   mockCanli.connectionQuality = "reconnecting";
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
-  const uyari = u.getByText(T("ana.kpi.bayatUyari"));
-  expect(uyari.props.accessibilityRole).toBe("alert");
-  const kart = u.getByLabelText(`${T("ana.bagliBobin")}: 0 / 7`);
-  let ata = kart.parent;
-  let soluk = false;
-  while (ata) {
-    if (StyleSheet.flatten(ata.props.style)?.opacity === 0.55) { soluk = true; break; }
-    ata = ata.parent;
-  }
-  expect(soluk).toBe(true);
+  expect(u.getByText(T("ana.kpi.bayatUyari"))).toBeTruthy();
+  expect(u.getByTestId("report-stale").props.accessibilityRole).toBe("alert");
+  expect(u.getByLabelText(`${T("ana.kpi.bagliBobin")}: 0 / 7`)).toBeTruthy();
+  expect(renk(u.getByText("0 / 7"))).toBe(colors.textTertiary);
+  u.unmount();
+  mockCanli.connectionQuality = "live";
+  const canli = render(<KpiDashboardScreen />);
+  await act(async () => {});
+  expect(canli.queryByTestId("report-stale")).toBeNull();
+  expect(renk(canli.getByText("0 / 7"))).toBe(colors.text);
 });
 
-it("bobin tablosu: bağlı olmayan satır soluk, ölçülen 45 °C üstü kırmızı, frekans 0 → '—'", async () => {
+it("bobin tablosu: bağlı olmayan satır soluk, ölçülen 45 °C üstü kırmızı, çalışanın frekansı durumunda", async () => {
   mockApiGet.mockResolvedValue(null);
   mockCanli.snapshot = anlik([
     bobin(1, { objectTemp: 50, measuredFields: ["objectTemp"], frequencyHz: 0 }),
     bobin(2, { connected: false, objectTemp: 30, measuredFields: ["objectTemp"] }),
+    bobin(3, { running: true, frequencyHz: 10 }),
   ]);
   const u = render(<KpiDashboardScreen />);
   await act(async () => {});
-  const sicak = u.getByText("50.0");
-  expect(StyleSheet.flatten(sicak.props.style).color).toBe("#ef4444");
-  const serin = u.getByText("30.0");
-  expect(StyleSheet.flatten(serin.props.style).color).toBe("#fb923c");
-  expect(StyleSheet.flatten(satirOf(serin).props.style as ViewStyle).opacity).toBe(0.35);
-  const satir1 = satirOf(sicak);
-  expect(StyleSheet.flatten(satir1.props.style as ViewStyle).opacity).toBeUndefined();
-  const metin1 = satir1.findAllByType(Text).map((x) => String(x.props.children));
-  expect(metin1[metin1.length - 1]).toBe("—");
-  expect(satirOf(serin).findAllByType(Text).map((x) => String(x.props.children)).pop()).toBe("10");
+  const satir = (id: number) => within(u.getByTestId(`report-coil-${id}`));
+  expect(renk(satir(1).getByText("50,0 °C"))).toBe(colors.dangerText);
+  expect(renk(satir(2).getByText("30,0 °C"))).toBe(colors.textTertiary);
+  expect(u.getByText("çalışıyor · 10 Hz")).toBeTruthy();
+  expect(u.getByText("hazır")).toBeTruthy();
 });
 
 it("'Anlık Güç' açılırsa yalnız güvenilir + ölçülmüş akım sayılır; W sütunu güvenilmez / sıfır akımda '—'", async () => {
@@ -211,18 +190,11 @@ it("'Anlık Güç' açılırsa yalnız güvenilir + ölçülmüş akım sayılı
     const u = render(<KpiDashboardScreen />);
     await act(async () => {});
     // 1 A × 1 A × 8,9 Ω = 8,9 W — 2 (güvenilmez) ve 3 (ölçülmemiş) sayılmaz.
-    expect(u.getByLabelText(`${T("ana.kpi.anlikGuc")}: 8.9 W`)).toBeTruthy();
-    expect(u.getByText("W")).toBeTruthy();
-    const wHucresi = (id: number) => {
-      const s = satirOf(u.getAllByText(String(id)).find((x) => satirOf(x).findAllByType(Text).length >= 4)!);
-      const m = s.findAllByType(Text).map((x) => String(x.props.children));
-      return m[m.length - 2]; // W, Hz'den hemen önce
-    };
-    expect(wHucresi(1)).toBe("8.90");
-    expect(wHucresi(2)).toBe("—");
-    expect(wHucresi(3)).toBe("—");
-    expect(wHucresi(4)).toBe("—");
+    expect(u.getByText("8,9 W")).toBeTruthy();
+    const guc = (id: number) => u.getByTestId(`report-coil-${id}`).findAll((n: any) => typeof n.type === "string" && /^Anlık Güç: /.test(String(n.props.accessibilityLabel))).map((n: any) => n.props.accessibilityLabel);
+    expect([1, 2, 3, 4].map((id) => guc(id)[0])).toEqual(["Anlık Güç: 8,90 W", "Anlık Güç: —", "Anlık Güç: —", "Anlık Güç: —"]);
   } finally {
+    setWindow(750, 1334, 2);
     bg.ANLIK_GUC_GORUNUR = false;
   }
 });
