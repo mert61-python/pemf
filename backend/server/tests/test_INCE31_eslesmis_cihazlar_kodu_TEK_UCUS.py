@@ -14,10 +14,19 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from fastapi.testclient import TestClient
 
 YEREL = ("127.0.0.1", 52712)
 UC = "/api/auth/eslesmis-cihazlar"
+
+
+@pytest.fixture(autouse=True)
+def _son_bilinen_kod_yok(monkeypatch):
+    """DS-14: okunamayan kodun yerine SON BİLİNEN kod gösterilir; buradaki sözleşme "hiç okunmadıysa kod yok" → her test boş başlar."""
+    from pemf_backend.api import system_router
+
+    monkeypatch.setattr(system_router, "_eslesme_son", (-1, None))
 
 
 def test_KRITIK_INCE31_ASILI_kod_okumasi_ORTAK_havuzu_tuketmez_TEK_ucus_liste_yine_doner(monkeypatch):

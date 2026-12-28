@@ -64,6 +64,9 @@ def _ucuslar(monkeypatch):
     """Tek-uçuş tekilleri her testte boş başlar; test sonunda süren sorgu beklenir (canlı iş parçacığı kalmaz) ve eski hâle döner."""
     monkeypatch.setattr(sr, "_saglik_db_ucusta", None)
     monkeypatch.setattr(sr, "_veri_agda_ucusta", None)
+    monkeypatch.setattr(
+        sr, "_eslesme_son", (-1, None)
+    )  # DS-14: önceki testin okuduğu kod burada "son bilinen" sayılmasın
     yield
     for ad in ("_saglik_db_ucusta", "_veri_agda_ucusta"):
         u = getattr(sr, ad)

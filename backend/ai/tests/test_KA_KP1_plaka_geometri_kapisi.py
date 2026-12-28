@@ -277,8 +277,10 @@ def test_KRITIK_plate_geometry_PLAKA_UYUMSUZ_engeli_metin_OLCUYU_soyler(dil):
         assert h.kapi_uyari_metni(None, "plate_geometry", meta) == beklenen
     finally:
         ceviri.istek_dili_var.reset(jeton)
-    # ölçek denetiminin fail-closed reddinde ölçü yok → "?" (metin yine NEDENİ söyler)
-    assert h.plaka_engel_plani({"hata": "plate_geometry"})["engel_ek"] == {"uzun": "?", "kisa": "?"}
+    # ölçek denetiminin fail-closed reddinde ölçü yok → BG69: "? × ? mm" yazılmaz, ölçüsüz metin NEDENİ söyler
+    olcusuz = h.plaka_engel_plani({"hata": "plate_geometry"})
+    assert olcusuz["engel"] == "plakaUyumsuz" and olcusuz["engel_ek"] == {}
+    assert h.odak_engel_metni(olcusuz, dil=dil) == _m(dil, "ai.pemf.canliUyari.plakaGeometriOlcusuz")
     assert h.plaka_engel_plani({"hata": "plate_not_found"}) is None
 
 
