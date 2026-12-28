@@ -14,7 +14,7 @@ const CabinDrawing = (await import('../CabinDrawing')).default
 const h = renderToString(createElement(CabinDrawing))
 
 const SAYFA_KAYNAKLARI = import.meta.glob(['../../pages/*.tsx', '../*.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const EKRANLAR = Object.keys(import.meta.glob('/public/ekran/**/*'))
+const EKRANLAR = Object.keys(import.meta.glob('/public/app-screens/**/*'))
 
 describe('kabin çizimi', () => {
   it('yedi bobin, 1–7 numaralı, her biri bir kez', () => {
@@ -51,8 +51,8 @@ describe('sitede alan haritası yok', () => {
     }
   })
   it('program görüntüleri TANIMLI kümeden (yeni görüntü bakılmadan giremez) ve iki dilde de var', () => {
-    const adlar = ['deney', 'gecmis', 'gosterim', 'kartlar', 'kayitli', 'kedi', 'manuel', 'seans', 'seans-tel']
-    expect(EKRANLAR.map((y) => y.replace('/public/ekran/', '')).sort()).toEqual(['en', 'tr'].flatMap((d) => adlar.map((a) => `${d}/${a}.webp`)).sort())
+    const adlar = ['cards', 'cat', 'demo', 'experiment', 'history', 'manual', 'saved', 'session', 'session-phone']
+    expect(EKRANLAR.map((y) => y.replace('/public/app-screens/', '')).sort()).toEqual(['en', 'tr'].flatMap((d) => adlar.map((a) => `${d}/${a}.webp`)).sort())
     const kullanilan = new Set(Object.values(SAYFA_KAYNAKLARI).flatMap((s) => [...s.matchAll(/(?:EkranGorseli ad="|\{ ad: ')([\w-]+)["']/g)].map((m) => m[1])))
     expect([...kullanilan].sort()).toEqual(adlar)
   })

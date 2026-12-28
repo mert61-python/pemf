@@ -10,12 +10,12 @@ import { useTranslation } from 'react-i18next'
 
 /** "Ekran ekran" bölümleri: her biri programın kendi ekranı (2.4.3, örnek kayıtlarla). Metin alanları katalog ANAHTARIDIR. */
 const BOLUMLER = [
-  { ad: 'manuel', baslik: 'ozellikler.bolum.seans.baslik', metin: 'ozellikler.bolum.seans.metin', alt: 'ozellikler.bolum.seans.gorsel' },
-  { ad: 'kayitli', baslik: 'ozellikler.bolum.kayitli.baslik', metin: 'ozellikler.bolum.kayitli.metin', alt: 'ozellikler.bolum.kayitli.gorsel' },
-  { ad: 'gosterim', baslik: 'ozellikler.bolum.ogretici.baslik', metin: 'ozellikler.bolum.ogretici.metin', alt: 'ana.kisi.gosterim.gorsel' },
-  { ad: 'gecmis', baslik: 'ozellikler.bolum.hasta.baslik', metin: 'ozellikler.bolum.hasta.metin', alt: 'ozellikler.bolum.hasta.gorsel' },
-  { ad: 'kedi', baslik: 'ozellikler.bolum.kedi.baslik', metin: 'ozellikler.bolum.kedi.metin', alt: 'ana.kisi.sahip.gorsel' },
-  { ad: 'deney', baslik: 'ozellikler.bolum.deney.baslik', metin: 'ozellikler.bolum.deney.metin', alt: 'ana.kisi.arastirmaci.gorsel' },
+  { ad: 'manual', baslik: 'ozellikler.bolum.seans.baslik', metin: 'ozellikler.bolum.seans.metin', alt: 'ozellikler.bolum.seans.gorsel' },
+  { ad: 'saved', baslik: 'ozellikler.bolum.kayitli.baslik', metin: 'ozellikler.bolum.kayitli.metin', alt: 'ozellikler.bolum.kayitli.gorsel' },
+  { ad: 'demo', baslik: 'ozellikler.bolum.ogretici.baslik', metin: 'ozellikler.bolum.ogretici.metin', alt: 'ana.kisi.gosterim.gorsel' },
+  { ad: 'history', baslik: 'ozellikler.bolum.hasta.baslik', metin: 'ozellikler.bolum.hasta.metin', alt: 'ozellikler.bolum.hasta.gorsel' },
+  { ad: 'cat', baslik: 'ozellikler.bolum.kedi.baslik', metin: 'ozellikler.bolum.kedi.metin', alt: 'ana.kisi.sahip.gorsel' },
+  { ad: 'experiment', baslik: 'ozellikler.bolum.deney.baslik', metin: 'ozellikler.bolum.deney.metin', alt: 'ana.kisi.arastirmaci.gorsel' },
 ] as const satisfies readonly { ad: string; baslik: ParseKeys; metin: ParseKeys; alt: ParseKeys }[]
 
 export default function Features() {

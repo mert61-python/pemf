@@ -22,7 +22,7 @@ export const YASAL_ANAHTARLAR: Readonly<Record<string, string>> = {
 export function katalogCevirmeni(kataloglar: Record<string, unknown>): Cevir {
   return (anahtar, secenek) => {
     const deger = anahtar.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], kataloglar)
-    if (typeof deger !== 'string') throw new Error(`[sayfaHtml] katalogda olmayan anahtar: "${anahtar}"`)
+    if (typeof deger !== 'string') throw new Error(`[pageHtml] katalogda olmayan anahtar: "${anahtar}"`)
     return deger.replace(/\{\{(\w+)\}\}/g, (_, ad: string) => String(secenek?.[ad]))
   }
 }
@@ -31,7 +31,7 @@ const kacis = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').re
 
 /** Şablondaki TEK eşleşmeyi değiştirir; etiket yoksa ya da çoksa hata → index.html değişince üretim sessizce bozulmaz. */
 function degistir(html: string, desen: RegExp, deger: string): string {
-  if ((html.match(new RegExp(desen, 'g')) ?? []).length !== 1) throw new Error(`[sayfaHtml] index.html'de beklenen etiket yok: ${desen}`)
+  if ((html.match(new RegExp(desen, 'g')) ?? []).length !== 1) throw new Error(`[pageHtml] index.html'de beklenen etiket yok: ${desen}`)
   return html.replace(desen, (_, once: string, sonra: string) => once + kacis(deger) + sonra)
 }
 
