@@ -27,7 +27,7 @@ export interface KayitliIstek {
   basliklar: Record<string, string>;
 }
 
-type Yanit = [number, unknown] | { hata: unknown } | { blob: Blob | null } | undefined;
+type Yanit = [number, unknown] | { hata: unknown } | { blob: Blob | null; basliklar?: Record<string, string> } | undefined;
 type Ozel = (yol: string, govde: unknown, yontem: string) => Yanit;
 
 export const web = {
@@ -128,7 +128,10 @@ export function webKur(ozel?: Ozel) {
         init.signal?.addEventListener("abort", () => reddet(Object.assign(new Error("aborted"), { name: "AbortError" })));
       });
     }
-    if (o && "blob" in (o as object)) return { ok: true, status: 200, blob: async () => (o as { blob: Blob | null }).blob };
+    if (o && "blob" in (o as object)) {
+      const dosya = o as { blob: Blob | null; basliklar?: Record<string, string> };
+      return { ok: true, status: 200, blob: async () => dosya.blob, headers: { get: (ad: string) => dosya.basliklar?.[ad.toLowerCase()] ?? null } };
+    }
     if (Array.isArray(o)) return yanitNesnesi(o[0], o[1]);
     if (yontem === "GET" && yol.startsWith("/ai/log")) return yanitNesnesi(200, { status: "success", data: [] });
     if (yontem === "POST" && yol === "/ai/log") return yanitNesnesi(200, { status: "success", id: 1 });
