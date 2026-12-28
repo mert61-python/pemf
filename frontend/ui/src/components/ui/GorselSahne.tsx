@@ -275,8 +275,9 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
         sayfa.image_w
           ? undefined
           : (e) => {
-              const k = (e?.nativeEvent as { source?: { width?: number; height?: number } } | undefined)?.source;
-              olcumAl(sayfa.k, k?.width, k?.height);
+              // Tarayıcıda olay `<img>`in kendi yükleme olayıdır: boyut `source`ta değil hedefin doğal ölçüsündedir.
+              const { source, target } = e.nativeEvent as unknown as { source?: { width?: number; height?: number }; target?: { naturalWidth?: number; naturalHeight?: number } };
+              olcumAl(sayfa.k, source?.width ?? target?.naturalWidth, source?.height ?? target?.naturalHeight);
             }
       }
       testID={`${testID}-gorsel-${anahtar}`}

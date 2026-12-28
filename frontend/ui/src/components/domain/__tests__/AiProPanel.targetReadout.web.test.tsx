@@ -1,0 +1,77 @@
+// Author: mertaygn, cglrgrkn
+/** Süren seansta hedefin konum kutuları ve kamera durumu: milimetre dilin ondalık işaretiyle en çok bir basamak; hedef görünürken durum yeşil, görünmezken değil. */
+jest.mock("react-native", () => {
+  const RN = jest.requireActual("react-native");
+  RN.Platform.OS = "web";
+  return RN;
+});
+let mockDurum: Record<string, unknown> = { active: false, localized: false };
+jest.mock("@/services/apiClient", () => ({
+  apiGet: jest.fn(async (yol: string) =>
+    yol === "/ai/hazirlik"
+      ? { moduller: [{ modul: "em_fantom", hazir: true }, { modul: "em_petri", hazir: true }, { modul: "petri_yolo", hazir: true }] }
+      : mockDurum,
+  ),
+  apiPost: jest.fn(async () => ({ status: "success" })),
+  authHeaders: jest.fn(() => ({})),
+  platformAlert: jest.fn(),
+  platformConfirm: jest.fn(async () => true),
+  AI_TIMEOUT_MS: 120000,
+}));
+jest.mock("@/services/config", () => ({
+  serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
+  getClientInstanceId: jest.fn(async () => "web-id"),
+}));
+let mockVision: Record<string, unknown> | undefined;
+jest.mock("@/context/LiveDataContext", () => ({
+  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }),
+}));
+jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => ({ KabinKalibrasyonuKarti: () => null }));
+jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
+jest.mock("expo-camera", () => {
+  const React2 = require("react");
+  return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
+});
+
+import { act, render } from "@testing-library/react-native";
+import React from "react";
+import { StyleSheet } from "react-native";
+
+import { textOf } from "@/components/ui/__tests__/textOf";
+import { colors } from "@/theme/tokens";
+
+import { AiProPanel } from "../AiProPanel";
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  mockDurum = { active: false, localized: false };
+  mockVision = undefined;
+});
+afterEach(() => jest.useRealTimers());
+
+const poll = () => act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
+const running = async (vision: Record<string, unknown>) => {
+  mockDurum = { active: true, localized: true, model: "petri" };
+  mockVision = { imageBase64: "QUJD", reliability: 0.9, ...vision };
+  const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
+  await poll();
+  return u;
+};
+const values = (u: Awaited<ReturnType<typeof running>>) => {
+  const box = textOf(u.getByTestId("ai-pro-olcum"));
+  return /X \(mm\)\s*(\S+)\s*Y \(mm\)\s*(\S+)\s*Z \(mm\)\s*(\S+)/.exec(box)?.slice(1);
+};
+const statusColor = (u: Awaited<ReturnType<typeof running>>) => StyleSheet.flatten(u.getByTestId("aipro-goruntu-durumu").props.style).color;
+
+it("hedef görünüyor: konum en çok bir basamakla, dilin ondalık işaretiyle; durum yeşil", async () => {
+  const u = await running({ detected: true, target: { x: -10.44, y: 42, z: 108.06 } });
+  expect(values(u)).toEqual(["-10,4", "42", "108,1"]);
+  expect(statusColor(u)).toBe(colors.good);
+});
+
+it("hedef görünmüyor: konum kutuları '—', durum yeşil DEĞİL", async () => {
+  const u = await running({ detected: false });
+  expect(values(u)).toEqual(["—", "—", "—"]);
+  expect(statusColor(u)).not.toBe(colors.good);
+});

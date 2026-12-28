@@ -5,7 +5,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystemLegacy from "expo-file-system/legacy";
 import { useAudioRecorder, RecordingPresets, setAudioModeAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import {
-  Activity, ArrowLeft, AudioLines, Camera, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
+  Activity, ArrowLeft, AudioLines, Camera, Cat, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Crosshair, Dna, FileDown, FileSpreadsheet, FileUp, FolderOpen,
   Grid3x3, Image as ImageIcon, Info, Lock, Mic, Microscope, Phone, RotateCcw, RotateCw, Scan, ScanFace, ScanLine, Scissors, Send, Share2, SlidersHorizontal,
   Sparkles, Square, Stethoscope, SwitchCamera, Target, TestTubes, Thermometer, TriangleAlert, Video, type LucideIcon,
 } from "lucide-react-native";
@@ -3049,16 +3049,18 @@ function emEylemleri(t: TFunction, { canli, dosyaSec, cek, cekiyor, girdiVar, lo
   ];
 }
 
-/** T3 · Y190: kabin kamerası seçimi analiz ekranındadır (yalnız bu makinede). Kart katlı durur; adını düğme söyler, kart yinelemez. K-b22 #13:
- *  katlıyken de seçilmemiş / takılı olmayan kamera görünür. */
-function KabinKamerasiSecimi({ kilitli, testID }: { kilitli: boolean; testID: string }) {
+/** Koşul seçimi ve sağında kabin kamerası düğmesi. T3 · Y190: kamera seçimi analiz ekranındadır (yalnız bu makinede). Kart katlı durur; adını
+ *  düğme söyler, kart yinelemez. K-b22 #13: katlıyken de seçilmemiş / takılı olmayan kamera görünür. */
+function KosulVeKamera({ ad, kosulsuz, onDegis, kilitli, kabin, kameraKilitli }: { ad: string; kosulsuz: boolean; onDegis: (v: boolean) => void; kilitli: boolean; kabin: boolean; kameraKilitli: boolean }) {
   const { t } = useTranslation();
-  const styles = useDesignStyles(createStyles);
   const [acik, setAcik] = useState(false);
+  const kamera = kabin ? (
+    <Button variant="secondary" icon={<Camera />} label={t("ai.kabinKamerasi.baslik")} expanded={acik} onPress={() => setAcik((a) => !a)} testID={`${ad}-kamera-ac`} />
+  ) : null;
   return (
     <>
-      <View style={styles.saga}><Button variant="secondary" icon={<Camera />} label={t("ai.kabinKamerasi.baslik")} expanded={acik} onPress={() => setAcik((a) => !a)} testID={testID} /></View>
-      <KabinKamerasiKarti basliksiz ozet={acik ? false : "katli"} kilitli={kilitli} />
+      <KosulSecici kosulsuz={kosulsuz} onDegis={onDegis} kilitli={kilitli} yan={kamera} testID={`${ad}-kosul`} />
+      {kabin ? <KabinKamerasiKarti basliksiz ozet={acik ? false : "katli"} kilitli={kameraKilitli} /> : null}
     </>
   );
 }
@@ -3144,10 +3146,10 @@ function PhantomModule() {
       resultFirst={!!result && !canli.isLive}
       actions={emEylemleri(t, { canli, dosyaSec: gorsel.galeriden, cek: takePhoto, cekiyor: kabinKaresi.cekiyor, girdiVar: !!imageUri, loading, canliBas: canli.toggle, degerlendir })}
       controls={(
-        <>
-          <KosulSecici kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading} testID="fantom-kosul" />
-          {canli.kabin ? <KabinKamerasiSecimi testID="fantom-kamera-ac" kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
-        </>
+        <KosulVeKamera
+          ad="fantom" kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading}
+          kabin={canli.kabin} kameraKilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor}
+        />
       )}
       footer={(
         <View style={styles.boySatiri}>
@@ -3403,10 +3405,10 @@ function PetriModule() {
         canliBas: () => { if (!canli.isLive) analizHatasi.kapat(); void canli.toggle(); },
       })}
       controls={(
-        <>
-          <KosulSecici kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading} testID="petri-kosul" />
-          {canli.kabin ? <KabinKamerasiSecimi testID="petri-kamera-ac" kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
-        </>
+        <KosulVeKamera
+          ad="petri" kosulsuz={kosulsuz} onDegis={setKosulsuz} kilitli={loading}
+          kabin={canli.kabin} kameraKilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor}
+        />
       )}
       footer={(
         <View style={styles.dikey}>
@@ -3823,7 +3825,7 @@ function KidneyDiseaseModule() {
     <Panel
       title={t("ai.modul.bobrekHastaligi.ad")}
       footer={(
-        <View style={styles.dikey}>
+        <View style={styles.altlik}>
           <Button {...degerlendir} disabled={false} block />
           {hazir ? null : (
             <View style={styles.durum}>
@@ -3872,13 +3874,16 @@ function KidneyDiseaseModule() {
             {CKD_CATEGORICAL.map(({ k, label, opts }) => (
               <View key={k} style={styles.bulgu}>
                 <Text style={styles.bulguAdi}>{t(label as never)}</Text>
-                <Segmented
-                  accessibilityLabel={t(label as never)}
-                  items={opts.map(([val, ad]) => ({ key: val, label: t(ad as never), accessibilityLabel: `${t(label as never)}: ${t(ad as never)}` }))}
-                  value={cat[k] ?? null}
-                  // Seçili seçeneğe yeniden dokunmak alanı boşaltır.
-                  onChange={(val) => setCat((s) => ({ ...s, [k]: s[k] === val ? undefined : val }))}
-                />
+                <View style={styles.bulguSecimi}>
+                  <Segmented
+                    block
+                    accessibilityLabel={t(label as never)}
+                    items={opts.map(([val, ad]) => ({ key: val, label: t(ad as never), accessibilityLabel: `${t(label as never)}: ${t(ad as never)}` }))}
+                    value={cat[k] ?? null}
+                    // Seçili seçeneğe yeniden dokunmak alanı boşaltır.
+                    onChange={(val) => setCat((s) => ({ ...s, [k]: s[k] === val ? undefined : val }))}
+                  />
+                </View>
               </View>
             ))}
           </ResponsiveGrid>
@@ -4418,8 +4423,8 @@ async function yarayiDegerlendir(g: { dosya: YaraDosyasi; yon: string; pmm: stri
 function ScratchModule() {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  // [S1 adım 7 / aihub-10] Sahne yüksekliği CANLI: pencere küçülünce/cihaz yan yatınca daralır.
-  const sahneH = useStageHeight();
+  // Sahne yüksekliği CANLI; öteki modüllerin sonuç görüntüsüyle ve boş alanla aynı mertebede (sonuç gelince ekran zıplamaz).
+  const sahneH = Math.round(useGaleriYuksekligi() * 0.8);
   const CK = "cell_scratch";
   const onceki = moduleCache[CK] || {};
   const [dosya, setDosya] = useState<YaraDosyasi | null>(onceki.dosya ?? null);
@@ -4830,7 +4835,7 @@ function CatOrganModule() {
           sifirlaAnahtari={imageUri}
           testID="catorgan-sahne"
           ustKatman={katman}
-          bos={<EmptyStage icon={Crosshair} title={t("ai.gorsel.bos.fotograf")} hint={t("ai.gorsel.bos.organIpucu")} />}
+          bos={<EmptyStage icon={Cat} title={t("ai.gorsel.bos.fotograf")} hint={t("ai.gorsel.bos.organIpucu")} />}
         />
       ) : (
         <CanliKutu kutu={onizlemeKutu} yukseklik={sahneH} onGenislik={setOnizlemeW}>
@@ -4929,11 +4934,11 @@ const createStyles = (d: Design) =>
     uyari: { color: colors.warn },
     // Yerleşim
     dikey: { gap: d.space.sm },
+    altlik: { flexGrow: 1, flexShrink: 1, flexBasis: "100%", gap: d.space.sm },
     satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
     baglantiSatiri: { flexDirection: "row", flexWrap: "wrap" },
     dugmeSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     esnek: { flex: 1, gap: 2 },
-    saga: { marginLeft: "auto" },
     ikili: { flexDirection: d.phone ? "column" : "row", flexWrap: "wrap", gap: d.layout.gap },
     ikiliOge: { flexGrow: 1, flexShrink: 1, flexBasis: 320 },
     // Modül listesi
@@ -4972,6 +4977,8 @@ const createStyles = (d: Design) =>
     boySatiri: { flexDirection: d.phone ? "column" : "row", alignItems: d.phone ? "stretch" : "flex-end", gap: d.space.md },
     boyKutusu: { flexBasis: d.phone ? "auto" : 240, flexShrink: 0 },
     bulgu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    // Bütün bulguların seçimi aynı genişlikte: sütun düzgün okunur.
+    bulguSecimi: { width: 168 },
     bulguAdi: { flexGrow: 1, flexShrink: 1, flexBasis: 110, color: colors.text, fontSize: d.type.body - 1 },
     // Ses
     kayitAlani: { alignItems: "center", justifyContent: "center", gap: d.space.md, minHeight: 220, padding: d.space.lg, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.control, backgroundColor: colors.background },

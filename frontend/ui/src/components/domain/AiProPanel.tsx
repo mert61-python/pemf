@@ -77,6 +77,7 @@ const organListesi = (t: TFunction) => [
 /** Ondalık ayırıcı dile uyar: TR "0,13", EN "0.13" (kodda nokta). */
 // Y306: ondalık ayırıcı TEK yardımcıdan (etkin dil: tr virgül, en nokta).
 const ondalik = (n: number, basamak: number): string => ondalikMetni(n, basamak);
+const milimetre = (v: number | null | undefined): string => (typeof v === "number" ? ondalik(v, Number.isInteger(v) ? 0 : 1) : "—");
 
 const IS_WEB = Platform.OS === "web";
 
@@ -1941,7 +1942,7 @@ export function AiProPanel({
       action={
         cameraStatus ? (
           <View style={s.statusBox} testID={hazirlik ? "aipro-hazirlik-metin-kap" : undefined}>
-            <Text style={[s.status, hazirlik && s.statusBusy]} testID={cameraStatusId} accessibilityLiveRegion="polite">{cameraStatus}</Text>
+            <Text style={[s.status, hazirlik && s.statusBusy, running && detected && !izgaraDogrulanmadi && s.statusSeen]} testID={cameraStatusId} accessibilityLiveRegion="polite">{cameraStatus}</Text>
           </View>
         ) : undefined
       }
@@ -2025,9 +2026,9 @@ export function AiProPanel({
               label={t("ai.pro.metrik.guven")}
               value={!kameraKoptu && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
             />
-            <Metric label="X (mm)" value={`${targetX ?? "—"}`} />
-            <Metric label="Y (mm)" value={`${targetY ?? "—"}`} />
-            <Metric label="Z (mm)" value={`${targetZ ?? "—"}`} />
+            <Metric label="X (mm)" value={milimetre(targetX)} />
+            <Metric label="Y (mm)" value={milimetre(targetY)} />
+            <Metric label="Z (mm)" value={milimetre(targetZ)} />
           </View>
         ) : null}
         {/* Sunum-katmanı XAI (2026-08-26): "Güven %X"in NEDENİ — operatör düşük güvenin poz mu, maske-dışı mı, kalibrasyonsuzluk mu olduğunu
@@ -2482,6 +2483,7 @@ const createStyles = (d: Design) =>
     statusBox: { flex: 1, minWidth: 0 },
     status: { color: colors.textSecondary, fontSize: d.type.small, textAlign: "right" },
     statusBusy: { color: colors.accent },
+    statusSeen: { color: colors.good },
     cameraBody: { padding: d.space.md, gap: d.space.md },
     cameraArea: { width: "100%", borderRadius: radius.control, overflow: "hidden" },
     cameraBack: { backgroundColor: colors.media },

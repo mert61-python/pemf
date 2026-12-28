@@ -73,6 +73,11 @@ describe("CoilRows", () => {
     render(<CoilRows live={false} coils={[coil(1)]} />);
     expect(lines()).toEqual(["Bobin 1 %30 90°"]);
   });
+
+  it("ondalıklı duty / faz en çok bir basamakla ve dilin ondalık işaretiyle yazılır", () => {
+    render(<CoilRows live={false} coils={[coil(1, { duty: 18.14, phase: 210.55 }), coil(2, { duty: 7, phase: 0 })]} />);
+    expect(lines()).toEqual(["Bobin 1 %18,1 210,6°", "Bobin 2 %7 0°"]);
+  });
 });
 
 describe("useLastRun", () => {

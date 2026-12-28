@@ -15,7 +15,7 @@
  */
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Check, ChevronDown, ChevronRight, Circle, CircleDot } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Circle, CircleDot } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -41,6 +41,9 @@ export interface HedefAdayi {
 }
 
 const HALKA_ASGARI = 14;
+
+/** "Kuyu B5" → "B5", "Tümör T1" → "T1": listede ve öneride yazan ad; öyle bir ad yoksa sıra numarası. */
+const kisaAd = (h: HedefAdayi): string | undefined => /(?:^|\s)([A-Z]\d{1,2})$/.exec(h.etiketGosterim || h.label || "")?.[1];
 
 /**
  * Sık duran hedeflerde (24 kuyulu plaka) 44'lük halkalar üst üste biner: numaralar okunmaz, dokunulan kuyu yerine sonra çizilen komşusu
@@ -105,8 +108,8 @@ export function HedefHalkalari({
             })}
           >
             {numarali ? (
-              <View style={styles.halkaIc}>
-                {secim ? <Check color={colors.accent} size={styles.halkaMetin.fontSize} strokeWidth={3} /> : <Text style={styles.halkaMetin}>{i + 1}</Text>}
+              <View style={[styles.halkaIc, secim && styles.halkaIcSecili]}>
+                <Text style={[styles.halkaMetin, secim && styles.halkaMetinSecili]} maxFontSizeMultiplier={1}>{kisaAd(h) ?? i + 1}</Text>
               </View>
             ) : null}
           </TouchableOpacity>
@@ -208,8 +211,10 @@ const createStyles = (d: Design) =>
       borderRadius: radius.pill,
     },
     halkaSecili: { borderWidth: 3, borderColor: colors.accent },
-    halkaIc: { alignItems: "center", justifyContent: "center", minWidth: d.space.xl, minHeight: d.space.xl, paddingHorizontal: d.space.xs, borderRadius: radius.pill, backgroundColor: colors.scrim },
-    halkaMetin: { color: colors.text, fontSize: d.type.small, fontWeight: "700" },
+    halkaIc: { alignItems: "center", justifyContent: "center", minWidth: d.space.xl, minHeight: d.space.xl, paddingHorizontal: 2, borderRadius: radius.pill, backgroundColor: colors.scrim },
+    halkaIcSecili: { backgroundColor: colors.accent },
+    halkaMetin: { color: colors.text, fontSize: d.type.small - 1, fontWeight: "700" },
+    halkaMetinSecili: { color: colors.onAccent },
     simge: { width: d.control.icon },
     liste: { gap: d.space.sm },
     label: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },

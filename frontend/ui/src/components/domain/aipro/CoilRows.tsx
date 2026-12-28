@@ -2,6 +2,7 @@
 /** Bobin satırları: durum · duty · faz. Süren seansta canlı durum, biten seansta o seansta sürülen değerler. */
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { ondalikMetni } from "@/i18n/dil";
 import { gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -9,6 +10,9 @@ import { colors } from "@/theme/tokens";
 
 /** `suruldu: false` = kart sürmedi (plan değeri parantezde; alan yoksa eski sunucu) · `planDisi` = operatör AI Pro sürerken durdurdu. */
 export type AiProCoil = { id: number; freq: number; duty: number; phase: number; suruldu?: boolean; planDisi?: boolean };
+
+/** 50 → "50", 18.1 → "18,1" (etkin dilin ondalık işareti). */
+const enCokBirBasamak = (v: number): string => ondalikMetni(v, Number.isInteger(v) ? 0 : 1);
 
 export function CoilRows({ coils, live }: { coils: AiProCoil[]; live: boolean }) {
   const { t } = useTranslation();
@@ -30,8 +34,8 @@ export function CoilRows({ coils, live }: { coils: AiProCoil[]; live: boolean })
           <View key={coil.id} style={[s.row, i > 0 && s.divided]}>
             <Text style={s.name}>{t("ai.pro.tablo.satir", { id: coil.id })}</Text>
             <Text style={[s.status, live && !idle && s.running, idle && s.idle]}>{status}</Text>
-            <Text style={s.value}>{idle ? "—" : t("ai.ortak.yuzde", { deger: coil.duty })}</Text>
-            <Text style={s.value}>{idle ? "—" : `${coil.phase}°`}</Text>
+            <Text style={s.value}>{idle ? "—" : t("ai.ortak.yuzde", { deger: enCokBirBasamak(coil.duty) })}</Text>
+            <Text style={[s.value, s.phase]}>{idle ? "—" : `${enCokBirBasamak(coil.phase)}°`}</Text>
           </View>
         );
       })}
@@ -45,7 +49,9 @@ const createStyles = (d: Design) =>
     divided: { borderTopWidth: 1, borderTopColor: colors.line },
     name: { flexBasis: "24%", color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     status: { flex: 1, color: colors.textSecondary, fontSize: d.type.small },
-    running: { color: colors.good },
+    running: { color: colors.accent },
     idle: { color: colors.warn },
-    value: { minWidth: d.space.xxl + d.space.md, color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "right" },
+    // İki sayı sütunu da kendi içinde sağa yaslı: ondalıklı değer komşusunu itmez.
+    value: { minWidth: d.space.xxl + d.space.lg, color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "right", fontVariant: ["tabular-nums"] },
+    phase: { minWidth: d.space.xxl + d.space.xl, color: colors.textSecondary },
   });

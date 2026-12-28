@@ -14,7 +14,7 @@
  * (`kabinCanli*`). Telefonda / uzak tarayıcıda cihazın kendi kamerası (kamera backend'in makinesine bağlıdır). Hata metni sunucudan
  * gelir ve EYLEM söyler (`KabinKamerasiHatasi`).
  */
-import React from "react";
+import React, { type ReactNode } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
@@ -33,22 +33,26 @@ export function KosulSecici({
   kosulsuz,
   onDegis,
   kilitli = false,
+  yan,
   testID = "kosul-secici",
 }: {
   kosulsuz: boolean;
   onDegis: (kosulsuz: boolean) => void;
   kilitli?: boolean;
+  /** Seçimle aynı satırın sağ ucu; varsa açıklama satırın altına iner. */
+  yan?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   return (
-    <View testID={testID} style={s.kutu}>
+    <View testID={testID} style={[s.kutu, !!yan && s.tamSatir]}>
       <Segmented
         accessibilityLabel={t("ai.kosul.etiket")} value={kosulsuz} onChange={onDegis} disabled={kilitli}
         items={[{ key: false, label: t("ai.kosul.kosullu"), testID: `${testID}-kosullu` }, { key: true, label: t("ai.kosul.kosulsuz"), testID: `${testID}-kosulsuz` }]}
       />
-      <Text testID={`${testID}-aciklama`} style={[s.aciklama, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
+      {yan ? <View style={s.yan}>{yan}</View> : null}
+      <Text testID={`${testID}-aciklama`} style={[s.aciklama, !!yan && s.tamSatir, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
     </View>
   );
 }
@@ -58,6 +62,8 @@ const createStyles = (d: Design) =>
     // Açıklama seçimin YANINDA; sığmazsa altına iner. Taban genişlik satırdaki yazının: kutunun kendisinde olsa, kutu alt alta dizildiği yerde BOY olurdu.
     kutu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.sm, maxWidth: "100%" },
     aciklama: { flexGrow: 1, flexShrink: 1, flexBasis: 280, color: colors.textSecondary, fontSize: d.type.small },
+    tamSatir: { flexBasis: "100%" },
+    yan: { marginLeft: "auto" },
     uyari: { color: colors.warn },
   });
 
