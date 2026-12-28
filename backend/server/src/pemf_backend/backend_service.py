@@ -1094,6 +1094,11 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
         )
 
 
+_HOTSPOT_HALA_ACILIYOR = (
+    "Hotspot: cihaz Wi-Fi'si hâlâ açılıyor (Windows isteği sürüyor; bekçi 3 dakikada bir yeniden dener)."
+)
+
+
 def _start_hotspot_safe(logger: logging.Logger) -> None:
     """PEMF-Gateway hotspot'unu ARKA PLANDA başlat. Açılışı ASLA bloklamaz, ASLA düşürmez."""
     if os.environ.get("PEMF_HOTSPOT", "1").strip() in ("0", "false", "False"):
@@ -1114,10 +1119,13 @@ def _start_hotspot_safe(logger: logging.Logger) -> None:
     # yok; buraya da öyle alınır, yoksa NameError.
     import threading
 
-    def _calistir() -> None:
-        try:
-            import subprocess
+    from pemf_backend.network import hotspot_opening
 
+    def _calistir() -> None:
+        import subprocess
+
+        kod = 1
+        try:
             # PowerShell 5.1 yeter; `-WindowStyle Hidden` + CREATE_NO_WINDOW → pencere YOK.
             bayrak = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             r = subprocess.run(
@@ -1137,16 +1145,26 @@ def _start_hotspot_safe(logger: logging.Logger) -> None:
                 timeout=120,
                 creationflags=bayrak,
             )
-            if r.returncode == 0:
+            kod = r.returncode
+            if kod == 0:
                 logger.info("Hotspot: PEMF-Gateway hazır (ESP bobinleri bağlanabilir).")
+            elif kod == hotspot_opening.STILL_OPENING_EXIT:
+                logger.info(_HOTSPOT_HALA_ACILIYOR)
             else:
                 # ÇÖKERTME YOK: hotspot yoksa STM bobinleri (1-5) ve tüm arayüz çalışmaya devam eder.
                 logger.warning(
                     "Hotspot başlatılamadı (rc=%s): %s", r.returncode, (r.stdout or r.stderr or "").strip()[-300:]
                 )
+        except subprocess.TimeoutExpired:
+            # Y782: betik kendi süresini de aştı — Windows isteği sürer, bekçi yeniden dener
+            kod = hotspot_opening.STILL_OPENING_EXIT
+            logger.info(_HOTSPOT_HALA_ACILIYOR)
         except Exception:
             logger.exception("Hotspot başlatma hatası (non-fatal).")
+        finally:
+            hotspot_opening.end(kod)
 
+    hotspot_opening.begin()
     threading.Thread(target=_calistir, name="PemfHotspot", daemon=True).start()
 
 

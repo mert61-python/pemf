@@ -14,6 +14,7 @@ KAPI: GERÇEK `_ai_pro_loop` / `/frame` + GERÇEK `HardwareController` (kayıtç
 from __future__ import annotations
 
 import logging
+import types
 
 import numpy as np
 import pytest
@@ -332,6 +333,94 @@ def test_the_duration_is_written_to_the_log_but_not_every_time(times, clock, cap
     assert last.message.endswith("sürüş sınırı 4.5 sn AŞILDI")
     _measure(times, clock, 9.0)
     assert caplog.records[-1].levelno == logging.INFO, "hazırlıkta sınır yok"
+
+
+@pytest.fixture()
+def providers(monkeypatch):
+    """Sağlayıcılar gerçek; hat, işaret araması ve kısa ölçüm kararı elde."""
+    from pemf_backend.ai import ai_pro_hedef as hedef
+
+    state = types.SimpleNamespace(hedef=hedef, short=False, marker=0, lines=[], step=None, method="kd_ayar_gudumlu")
+    monkeypatch.setattr(hedef._olcum_suresi, "short_now", lambda: state.short)
+    monkeypatch.setattr(hedef, "isaret_tazele", lambda _f: setattr(state, "marker", state.marker + 1))
+
+    class _Line:
+        def __init__(self, _cfg, **_k):
+            state.lines.append(self)
+
+        def process_image(self, _frame, **_k):
+            self.kabul_kademesi = state.step
+            found = {"detect_method": state.method}
+            return types.SimpleNamespace(success=state.method != "", error="x", phantom_detection=found), {}
+
+    state.cache = {"cls": _Line, "cfg": None, "yolo_path": None, "yolo": None}
+
+    def make(cls):
+        provider = cls()
+        monkeypatch.setattr(provider, "_onbellek", lambda: state.cache)
+        monkeypatch.setattr(provider, "_overlay", lambda *_a: None)
+        monkeypatch.setattr(provider, "_adaylar", lambda _r: [])
+        return provider
+
+    state.make = make
+    return state
+
+
+def test_the_plate_line_is_told_to_measure_short_and_which_step_to_try(providers):
+    s = providers.make(providers.hedef.PetriSaglayici)
+    providers.hedef.odak_ayarla(s, {"doz_mT": 0.3, "kip": "KUYUCUK"}, "Kuyu C3")
+    frame = np.zeros((8, 8, 3), np.uint8)
+    providers.step = 2
+    s.localize(frame, 0)
+    assert providers.lines[-1].kisa_olcum is False and len(providers.lines[-1].kademe_sirasi) == 2
+    providers.short, providers.step = True, None
+    steps = []
+    for _ in range(3):  # kapıdan geçmeyen her ölçüm sonrakini sıradaki kademeye geçirir
+        s.localize(frame, 0)
+        assert providers.lines[-1].kisa_olcum is True
+        steps.append(providers.lines[-1].kademe_sirasi)
+    providers.step = 0
+    s.localize(frame, 0)
+    s.localize(frame, 0)
+    steps.append(providers.lines[-1].kademe_sirasi)
+    assert steps == [(2,), (0,), (2,), (0,)]
+
+
+def test_the_phantom_line_starts_with_the_way_that_found_it_last(providers):
+    s = providers.make(providers.hedef.FantomSaglayici)
+    frame = np.zeros((8, 8, 3), np.uint8)
+    seen = []
+    for short, method in ((False, "kd_ayar_gudumlu"), (True, ""), (True, "v2_yapili"), (True, "x")):
+        providers.short, providers.method = short, method
+        s.localize(frame, 0)
+        seen.append((providers.lines[-1].kisa_olcum, providers.lines[-1].ayar_gudumlu_once))
+    # bulunamayan kare son yolu unutturmaz; başka yolla bulununca sıra değişir
+    assert seen == [(False, False), (True, True), (True, True), (True, False)]
+
+
+@pytest.mark.parametrize("short", [False, True])
+def test_the_marker_pose_is_refreshed_only_in_full_measurements(providers, monkeypatch, short):
+    from pemf_backend.api import ai_router as air
+
+    providers.short = short
+    frame = np.zeros((8, 8, 3), np.uint8)
+    monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
+    monkeypatch.setattr(air, "_localize_organ_cpu", lambda *_a: (False, 0.0, 0.0, 0.0, 0.0, None, False, None))
+    providers.make(providers.hedef.PetriSaglayici).localize(frame, 0)
+    providers.hedef.KediSaglayici().localize(frame, 2)
+    assert providers.marker == (0 if short else 2)
+
+
+def test_only_the_shown_preview_panel_is_drawn(providers):
+    asked, ctx = [], {"img_und": np.zeros((4, 4, 3), np.uint8)}
+
+    def _panels(_ctx, _result, *, lang, only):
+        asked.append(only)
+        return {only: np.zeros((4, 4, 3), np.uint8)}
+
+    for cls in (providers.hedef.PetriSaglayici, providers.hedef.FantomSaglayici):
+        assert cls()._overlay(types.SimpleNamespace(render_panels=_panels), ctx, None) is not None
+    assert asked == ["04_classify", "04_tumors"]
 
 
 def test_the_marker_is_not_searched_again_while_short(ns, monkeypatch, times, clock):
