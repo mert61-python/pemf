@@ -310,6 +310,7 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         seans_bobinleri = list(_api._active_session.get("coil_ids") or [])
         seans_kimligi = _api._active_session.get("session_id")
         _seans_anlik = dict(_api._active_session)
+        _nesil = _api.estop_mandali.nesil()  # isteğin alındığı an: sonra gelen durdurma canlı karta süre yazdırmaz
     if not aktif:
         raise HTTPException(status_code=409, detail=ceviri.t("seans.hata.aktifYok"))
 
@@ -344,6 +345,9 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
             # Planlanan TOPLAM (gösterim): geçen + kalan, dakikaya yukarı yuvarlı. Bekçi `bitis_mono`yu esas alır.
             s["duration_minutes"] = int(_m.ceil((_gecen + _kalan_s) / 60.0))
             s["girilen_kalan_dk"] = int(_kalan_dk)
+            # Canlı kartın toplamı da AYNI kilit altında: aynı anda gelen iki bobin grubunda ekrandaki bitiş seansın yazılı bitişinden
+            # ayrışmaz. Kilit sırası `_session_lock` → `_live_state_lock` (tersini alan yol yok).
+            _api.live_state.sure_degisti(s["bitis_mono"], _nesil)
 
     # ── D1.99 (B-1.9 · S-1.2): kart ve doz kaydı donanıma GİDEN (normalize) değeri yazar ─────────────────
     # Bobinlere yeni parametre `/api/coil/batch`la gider ve orada protokol sınırından (Ö.4-Y9 — taşıyıcı,
@@ -381,7 +385,8 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         if frekans is not None:
             at["frequencyHz"] = frekans
         anlik = _api.live_state._aktif_tedavi_locked()  # S-DI.13: geçen süre hesaplanmış kopya
-    _api.live_state._ws_broadcast_sync({"type": "session_update", "data": anlik})
+        # yazımla AYNI kilit altında (1-C i2-F4): ACİL DURDUR'un yayınından sonra "sürüyor" gitmesin
+        _api.live_state._ws_broadcast_sync({"type": "session_update", "data": anlik})
 
     # ── 2) Doz kaydı (best-effort: DB hatası sürüşü/seansı DURDURMAZ) ───────────────
     yazildi = False
