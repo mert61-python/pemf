@@ -50,8 +50,10 @@ const BRIDGE_TIMEOUT_MS = 5000;
  *          `kartReddetti` — TD3: teyit yok VE kart STOP'u NACK'ledi (backend `stmKartYaniti: "red"`).
  *          `calisiyordu` — Y227: durdurma ANINDA bir şey çalışıyor muydu (yanıtlardan biri `true` ise true; okunamadıysa null;
  *          hiçbir yanıt alanı taşımıyorsa undefined → çağıran eski davranışı korur). Yalnız GÖRÜNÜRLÜK — gönderimi etkilemez.
+ * @param kaynak BG91: "exit" = çıkarken / profil değiştirirken gönderildi. Yalnız kayıttaki NEDENİ değiştirir ("çıkışta durduruldu");
+ *          STOP, kilit ve teyit aynıdır. Eski sunucu bilmediği parametreyi yok sayar.
  */
-export async function performEmergencyStop(): Promise<{
+export async function performEmergencyStop(kaynak?: "exit"): Promise<{
   confirmed: boolean;
   kartReddetti: boolean;
   calisiyordu?: boolean | null;
@@ -71,11 +73,12 @@ export async function performEmergencyStop(): Promise<{
   // SONRA kartın yanıtını ≤ 0,25 sn bekliyor (NACK'li / yanıtsız kartta tam süre). Adımlar sırayla `await` edildiğinde 2. adım ve
   // `stop_all_coils` bu RAPOR beklemesi kadar (×2) GEÇ gidiyordu. Yedek STOP'lar artık 1. adımın yanıtını BEKLEMEDEN gider;
   // `/session/stop` 1./2. adımdan SONRA kalır (seans kaydı "acil-durdurma" olarak kapanır — E-stop ile yarışmaz).
-  const adim1 = adim1Bridge();
+  const yol = kaynak ? `/hardware/emergency_stop?source=${kaynak}` : "/hardware/emergency_stop";
+  const adim1 = adim1Bridge(yol);
   const adim2 = (async () => {
     try {
       const r = await apiPost<EmergencyStopResponse | null>(
-        "/hardware/emergency_stop", {}, null, { silent: true, durdurma: true }); // D3I-A1.3 · Y8: düz-HTTP kapısına bağlanmaz
+        yol, {}, null, { silent: true, durdurma: true }); // D3I-A1.3 · Y8: düz-HTTP kapısına bağlanmaz
       if (r?.confirmed === true) teyitli = true;
       if (r?.stmKartYaniti === "red") kartRed = true;
       calismaBilgisi(r);
@@ -119,13 +122,13 @@ export async function performEmergencyStop(): Promise<{
 }
 
 /** 1. adım: bridge ucu (tek atışta STM + ESP). ASLA throw etmez; gövde yoksa / okunamazsa null. */
-async function adim1Bridge(): Promise<EmergencyStopResponse | null> {
+async function adim1Bridge(yol: string): Promise<EmergencyStopResponse | null> {
   // 1) Bridge (tek atışta STM + ESP).
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), BRIDGE_TIMEOUT_MS);
     try {
-      const response = await fetch(`${serviceConfig.bridgeBaseUrl}/hardware/emergency_stop`, {
+      const response = await fetch(`${serviceConfig.bridgeBaseUrl}${yol}`, {
         method: "POST",
         // GÜVENLİK/GECİKME: eskiden yalnız Content-Type gönderiliyordu. Uzaktan (tünel) erişimde
         // backend auth'u ZORUNLU kıldığından bu istek HER SEFERİNDE 401 alıyor, birincil yol

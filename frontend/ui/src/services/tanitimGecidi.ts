@@ -106,7 +106,9 @@ const BASLATABILEN = /^\/(session|coil|ai\/pro|hardware|moduller)\//;
 export const BASLATMA_PAYI_MS = 60_000;
 let ucustaBaslatma = 0;
 let sonBaslatma = -Infinity;
-const baslatmaVar = (): boolean => ucustaBaslatma > 0 || Date.now() - sonBaslatma < BASLATMA_PAYI_MS;
+/** Başlatma / bobin komutu şu an yolda mı (yanıtı gelmedi)? */
+export const baslatmaUcusta = (): boolean => ucustaBaslatma > 0;
+const baslatmaVar = (): boolean => baslatmaUcusta() || Date.now() - sonBaslatma < BASLATMA_PAYI_MS;
 /**
  * DA-32 / DA-40: ağa çıkan her başlatma izlenir; dönen işlev istek bitince çağrılır. Eşleşmemiş reddi (401) hiçbir şey başlatmamıştır →
  * sayılmaz; öteki bütün sonuçlar (yanıtsız kalan, 5xx) başlatmış OLABİLİR.

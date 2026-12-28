@@ -6,12 +6,13 @@
   "bagliSayisi": "{{bagli}}/{{toplam}} Bağlı",
   "bobinDurumlari": "Bobin Durumları",
   "bobinVerisiBekleniyor": "Bobin verisi bekleniyor… (bağlantı kurulunca görünecek)",
-  "calisanBobinDisi": "Çalışan bobin: {{count}} | Seans bağlamı dışı — donanım enerjili",
+  "calisanBobinDisi": "Çalışan bobin: {{count}}",
   "calisanBobinKalan": "Çalışan bobin: {{count}} | Kalan: {{kalan}} dk",
   "cihaz": {
     "ayrintiEtiketi": "Bağlantı, bobin ve sistem ayrıntısı",
     "ayrintiGizle": "Ayrıntıyı gizle ▾",
     "ayrintiGoster": "Ayrıntı ▸",
+    "bulunamadi": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
     "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
     "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
   },
@@ -85,6 +86,7 @@
   },
   "rozetCanli": "CANLI",
   "rozetCevrimdisi": "BAĞLI DEĞİL",
+  "rozetCihazYok": "CİHAZ YOK",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
   "sonAnalizler": {
     "baslik": "Son analizler",

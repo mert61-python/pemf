@@ -124,7 +124,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
   });
 
   it.each([
-    ["ESP kapalı", false, "Seçili bobinler için aktif bağlantı yok (STM32 çevrimdışı)."],
+    ["ESP kapalı", false, "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin." /* BG80 */],
     ["ESP açık", true, "Seçili bobinler için aktif bağlantı yok (STM32/WiFi çevrimdışı)."],
   ])("KRİTİK: Kontrol 'Bağlantı yok' uyarısı — %s (espEtkin=%s) → %s", async (_ad, esp, govde) => {
     mockSnap = snap(esp, "warning");

@@ -4026,6 +4026,13 @@
    "tur": "estop",
    "kaynak": "frontend/ui/src/ogretici/OgreticiKatmani.tsx",
    "aciklama": "DA-33: gerçeğe de giden durdurma doğrulanamadı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.mandal.neden.cikista",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/components/ui/EstopMandalBandi.tsx",
+   "aciklama": "neden: çıkarken / profil değiştirirken durduruldu"
   }
  ],
  "bekleyen": [

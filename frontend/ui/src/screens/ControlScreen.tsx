@@ -57,6 +57,8 @@ import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { adVeSahip } from "@/utils/hastaKimligi";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
 import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
+import { sessionUnverified } from "@/utils/sessionFreshness";
+import { latchNotice } from "@/services/latchNotice";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 // TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
@@ -118,7 +120,7 @@ export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
   const { isCompact } = useResponsive(); // yalnız sekme çubuğunun payları
-  const { snapshot, telemetryStale, wsConnected } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected, haveRealData } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
@@ -290,6 +292,13 @@ export function ControlScreen() {
   /** Başlamayan seansın nedeni pencerede de yazar: kutu, basılan düğmeden uzakta kalmış olabilir. */
   const baslatmaUyar = (neden: string, sonuc = t("kontrol.ekran.seansBaslamadi")) =>
     platformAlert(t("kontrol.ekran.gecersizDeger"), `${neden} ${sonuc}`);
+
+  /** BG67: başlatma olmadı — cihaz kilitliyse pencere kilidin nedenini ve ne yapılacağını yazar, değilse sunucunun gerekçesini. */
+  const baslamadiUyar = async (yedek: string) => {
+    const neden = lastError() ?? yedek;
+    const kilit = await latchNotice();
+    platformAlert(kilit?.title ?? t("ayarlar.sistemDurumu.hata"), kilit?.body ?? neden);
+  };
 
   // INC-A-6: kaynak / kanıt satırı YALNIZ gösterilen değerlerin kaynağıdır — yeni hedef seçilince (yanıt gelmeden / gelmezse), değer elle
   // değişince silinir; önce gönderilen isteğin GEÇ yanıtı sonrakinin değerlerini / satırını ezmez (sıra numarası).
@@ -479,7 +488,8 @@ export function ControlScreen() {
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
-  const seansBayat = isActive && (telemetryStale || baglantiYok);
+  // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
+  const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
   // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = seansBayat
     ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
@@ -524,7 +534,7 @@ export function ControlScreen() {
       coilIds: effective,
       operatorEmail: operatorEmail,
     });
-    if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.seansBaslatilamadi"));
+    if (!ok) await baslamadiUyar(t("kontrol.ekran.seansBaslatilamadi"));
     else basladiIletisi(p.duration);
   };
 
@@ -619,7 +629,7 @@ export function ControlScreen() {
       baslatmaTuru: tur,
       operatorEmail: operatorEmail,
     });
-    if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
+    if (!ok) await baslamadiUyar(t("kontrol.ekran.manuelBaslatilamadi"));
     else basladiIletisi(dk);
   };
   const handleStartToplu = () => handleStart("toplu");

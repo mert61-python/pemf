@@ -204,7 +204,7 @@
    "aciklama": "ACİL DURDUR, mandal bandı, seans ilerleme, söküm koruması, ana ekran (KRİTİK)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 18
   },
   {
    "ad": "arayuz-06a-ai-hub",
@@ -231,7 +231,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 17
+   "dosyaSayisi": 18
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -1938,6 +1938,10 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Bu hastayı silmek istediğinizden emin misiniz?",
+     "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): soru artık silinen hastanın adını ve geri alınamayacağını söyler (`hasta.sil.govde`, profile göre `utils/deletionWording.ts`); bilinçli içerik değişikliği"
     }
    ],
    "birlesikIstisna": [
@@ -3000,6 +3004,28 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/latchNotice.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/exitStop.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -4284,6 +4310,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/sessionFreshness.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/fgsBandi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
@@ -4613,6 +4650,13 @@
       "seans.gecmis.notVar"
      ],
      "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): boş alan yazılmaz; not varsa küçük işaret ('Not var')"
+    },
+    {
+     "once": "Bu seans kaydını silmek istediğinizden emin misiniz?",
+     "sonra": [
+      "seans.gecmis.kaydiSilSorusu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): silme sorusu hangi seansın silineceğini (hasta · tarih) ve geri alınamayacağını söyler; bilinçli içerik değişikliği"
     }
    ],
    "not": ""

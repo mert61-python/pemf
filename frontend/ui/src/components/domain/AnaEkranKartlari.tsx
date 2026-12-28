@@ -86,8 +86,9 @@ function seansZamani(s: AnaSeans): string {
   return tarihSaatMetni(`${s.session_date ?? ""} ${s.start_time ?? ""}`.trim());
 }
 
-/** `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
-export function YeniSeansKarti({ arastirma, ipucu, onBaslat }: { arastirma: boolean; ipucu: string; onBaslat: () => void }) {
+/** `ikincil` (TG 9): cihaz bağlı değilken düğme öne çıkmaz (basılabilir kalır — ekran hazırlığı cihazsız da yapılır).
+ *  `ipucu`: düğmenin erişilebilirlik ipucu — çağıran verir (Ana Ekran veterinerde kritik listeli `ana.kontrolPanelinden`, K-5 kaynağı orada). */
+export function YeniSeansKarti({ arastirma, ikincil, ipucu, onBaslat }: { arastirma: boolean; ikincil: boolean; ipucu: string; onBaslat: () => void }) {
   const { t } = useTranslation();
   return (
     <Card style={styles.kart}>
@@ -98,9 +99,9 @@ export function YeniSeansKarti({ arastirma, ipucu, onBaslat }: { arastirma: bool
         accessibilityRole="button"
         accessibilityHint={ipucu}
         onPress={onBaslat}
-        style={styles.anaDugme}
+        style={[styles.anaDugme, ikincil && styles.anaIkincil]}
       >
-        <Text style={styles.anaDugmeYazi}>{arastirma ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}</Text>
+        <Text style={[styles.anaDugmeYazi, ikincil && styles.anaIkincilYazi]}>{arastirma ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}</Text>
       </Pressable>
     </Card>
   );
@@ -338,6 +339,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   anaDugmeYazi: { color: colors.white, fontSize: typography.subtitle, fontWeight: "800" },
+  anaIkincil: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.primary },
+  anaIkincilYazi: { color: colors.primary },
   baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   kartBaslik: { flex: 1, color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   bagDugme: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", alignSelf: "flex-start" },

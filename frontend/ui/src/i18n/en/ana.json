@@ -6,12 +6,13 @@
   "bagliSayisi": "{{bagli}}/{{toplam}} Connected",
   "bobinDurumlari": "Coil Statuses",
   "bobinVerisiBekleniyor": "Waiting for coil data… (it will appear once connected)",
-  "calisanBobinDisi": "Running coils: {{count}} | Outside a session context — hardware is energized",
+  "calisanBobinDisi": "Running coils: {{count}}",
   "calisanBobinKalan": "Running coils: {{count}} | Remaining: {{kalan}} min",
   "cihaz": {
     "ayrintiEtiketi": "Connection, coil and system details",
     "ayrintiGizle": "Hide details ▾",
     "ayrintiGoster": "Details ▸",
+    "bulunamadi": "Device not found. Check its USB cable and power.",
     "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected",
     "kilitli": "Device locked — release the EMERGENCY STOP lock before a new session"
   },
@@ -85,6 +86,7 @@
   },
   "rozetCanli": "LIVE",
   "rozetCevrimdisi": "OFFLINE",
+  "rozetCihazYok": "NO DEVICE",
   "rozetEslesmemis": "NOT PAIRED",
   "sonAnalizler": {
     "baslik": "Recent analyses",

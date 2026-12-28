@@ -35,7 +35,8 @@ import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
 import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { cihazOzeti, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
+import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu } from "@/utils/anaEkran";
+import { sessionUnverified } from "@/utils/sessionFreshness";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta } from "@/utils/hastaKimligi";
@@ -62,7 +63,7 @@ const GOC_UYARISI_TAZELEME_MS = 8000;
 export function DashboardScreen() {
   const { t } = useTranslation();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
-  const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz } = useLiveData();
+  const { snapshot, wsConnected, gercekWsConnected, eslesmemis, sonVeriZamani, telemetryStale, donanimBelirsiz, haveRealData } = useLiveData();
   // UX-101: bağlantı yokken eski değerler "gerçek" gibi sunulmaz — soluk + "son bilinen HH:MM"; "Sistem Hazır" yerine "Cihaza bağlı
   // değil". Bağlantı / zaman her çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince gösterge kalkar). Kırmızı bant kabukta KALIR.
   const baglantiYok = !wsConnected;
@@ -157,10 +158,12 @@ export function DashboardScreen() {
     };
   }, [wsConnected, ayrintiAcik]);
   const estopTeyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
+  const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), veriGeldi: haveRealData };
+  // BG80 · TG 9: kart takılı değilken yeşil "CANLI" ve öne çıkan "Yeni seans" yok (karar her çizimde canlı durumdan — kart takılınca döner).
+  const kartYok = cihazYok(cihazDurumu);
   const ozetHam = cihazOzeti(t, {
-    wsConnected: cihazBagli,
+    ...cihazDurumu,
     eslesmemis: eslesmemis === true,
-    donanim: donanimRozetDurumu(snapshot),
     bagli: connectedCount,
     toplam: coilTotal,
     calisiyor: hardwareRunning,
@@ -289,7 +292,7 @@ export function DashboardScreen() {
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
             stopping={stopping}
-            stale={telemetryStale || !wsConnected}
+            stale={telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData)}
             acilDurdurRef={kartAcilDurdurRef}
           />
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
@@ -311,10 +314,10 @@ export function DashboardScreen() {
       ) : null}
       {/* UX-008 + UX-007 (B2): TEK cihaz satırı — bağlantı rozeti (SHP-6 / UX-101 renkleri AYNEN) + özet + "Ayrıntı ▸". */}
       <View style={styles.cihazSatiri} testID="ana-cihaz-durumu">
-        <View style={[styles.wsBadge, !cihazBagli && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
-          <Wifi size={12} color={eslesmemisGoster ? colors.danger : cihazBagli ? "#22c55e" : "#f59e0b"} />
-          <Text style={[styles.wsText, !cihazBagli && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
-            {eslesmemisGoster ? t("ana.rozetEslesmemis") : cihazBagli ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
+        <View style={[styles.wsBadge, (!cihazBagli || kartYok) && styles.wsBadgeOff, eslesmemisGoster && styles.wsBadgeEslesmemis]}>
+          <Wifi size={12} color={eslesmemisGoster ? colors.danger : cihazBagli && !kartYok ? "#22c55e" : "#f59e0b"} />
+          <Text style={[styles.wsText, (!cihazBagli || kartYok) && styles.wsTextOff, eslesmemisGoster && styles.wsTextEslesmemis]}>
+            {eslesmemisGoster ? t("ana.rozetEslesmemis") : kartYok ? t("ana.rozetCihazYok") : cihazBagli ? t("ana.rozetCanli") : t("ana.rozetCevrimdisi")}
           </Text>
         </View>
         <Text
@@ -350,6 +353,7 @@ export function DashboardScreen() {
           <View style={[styles.isSol, isCompact && styles.isSutunDar]}>
             <YeniSeansKarti
               arastirma={arastirmaProfili}
+              ikincil={kartYok}
               ipucu={arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden")}
               onBaslat={arastirmaProfili ? deneyAc : () => seansAc()}
             />

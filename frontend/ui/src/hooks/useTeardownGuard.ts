@@ -14,11 +14,14 @@
  * Durdurma teyit edilemezse eylemi İPTAL et (operatör durdurma kontrolünü kaybetmesin).
  * ⚠️ Y55 (sahip, S-E1): STM BAĞLI DEĞİLKEN teyit hiç gelemez (kart sökülü / kablo çıkık) — eskiden çıkış her seferinde
  * iptal oluyordu. ACİL DURDUR yine ÖNCE gönderilir (atlanmaz, kapılanmaz — Ö.4-Y8); teyit gelmezse İKİNCİ onayla çıkılır.
+ * BG91 (Y777 (3)): kart BAĞLIYKEN önce olağan durdurma denenir ve durduğu doğrulanır (`exitStop`) — cihaz kilitlenmez. Doğrulanamazsa, kart
+ * bağlı değilse ya da durumu bilinmiyorsa aşağıdaki ACİL DURDUR yolu AYNEN.
  * Mandal ve "teyitsiz" durumu BACKEND'dedir (`estopTeyit`, mandal dosyası) — bu kapı Sıfırla çağırmaz, çıkış onları silmez.
  */
 import { useCallback } from "react";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
+import { stopForExit } from "@/services/exitStop";
 import { kritikMetin } from "@/i18n/kritik";
 import { useLiveData } from "@/context/LiveDataContext";
 import { onaySonrasiEngel } from "@/services/hesapGecisi";
@@ -96,7 +99,9 @@ export function useTeardownGuard() {
           );
       if (!ok) return false;
 
-      const { confirmed, kartReddetti } = await performEmergencyStop();
+      // Beklenmeyen bir hata da "durmadı" sayılır → ACİL DURDUR.
+      if (snapshot.stm === "online" && !belirsiz && (await stopForExit().catch(() => false))) return true;
+      const { confirmed, kartReddetti } = await performEmergencyStop("exit");
       if (!confirmed && stmBagliDegil) {
         // Y55: ACİL DURDUR GÖNDERİLDİ (yukarıda); STM paket gelmeyince bobinleri kendi bekçisiyle ~1,5 sn'de durdurur
         // (DENETİM-08 ölçümü). Operatör bilerek İKİNCİ kez onaylarsa çıkılır; vazgeçerse ekranda kalır.

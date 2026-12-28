@@ -28,6 +28,7 @@
       "zamanAsimi": "Check the computer's sleep setting and the USB cable."
     },
     "neden": {
+      "cikista": "stopped on exit",
       "espAlarm": "ESP safety alarm",
       "genel": "emergency stop",
       "komutReddi": "the board rejected commands",

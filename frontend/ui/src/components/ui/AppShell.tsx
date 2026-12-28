@@ -319,6 +319,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     logout();
   };
 
+  /** BG84 (Y777 (4)): seans sürerken profil değişimi çıkışla AYNI soruyu sorar — ekran değişince seansın kartı ve durdurma düğmesi gözden kaybolur. */
+  const profilSec = async (mode: (typeof PROFILE_LIST)[number]["mode"]) => {
+    setProfileMenuOpen(false);
+    if (mode !== userMode && (await guardTeardown(t("ayarlar.profil.degistirmekEylem")))) setUserMode(mode);
+  };
+
   // KÖK NEDEN FIX: panResponder useRef ile BİR KEZ oluşur → closure ilk render'ın activeRoute'unu
   // (dashboard) yakalardı (stale) → her swipe dashboard'dan hesaplanıp YANLIŞ taba gidiyordu.
   // Güncel değerleri ref'lerden okuyoruz + tek-swipe-tek-geçiş debounce.
@@ -599,7 +605,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                 return (
                   <Pressable
                     key={p.mode}
-                    onPress={() => { setUserMode(p.mode); setProfileMenuOpen(false); }}
+                    onPress={() => void profilSec(p.mode)}
                     style={[styles.profileMenuRow, active && styles.profileMenuRowActive]}
                     accessibilityRole="button"
                   >
