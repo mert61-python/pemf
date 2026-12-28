@@ -63,7 +63,7 @@ Kurulu üründeki yerler kaynak düzeninden bağımsızdır ve tek tabloda durur
 | Kaynak | Paketteki yeri (`_internal/` altında) |
 |---|---|
 | `frontend/ui/dist` | `frontend/dist` |
-| `frontend/dema-simulator/dist` | `dema-terapi-simülatörü/dist` |
+| `frontend/dema-simulator/dist` | `dema-simulator/dist` (uygulama katmanı; 2.4.3'e dek kütüphane katmanında `dema-terapi-simülatörü/dist`) |
 | `backend/server/config` · `bin` · `modules` | `config` · `bin` · `moduller` |
 | `backend/server/src/pemf_backend/i18n` | `i18n` |
 | `backend/ai/src/pemf_ai` | `pemf_ai` (derlenmiş `.pyd`; 2.4.x'e kadar `ai_hub`) |
