@@ -292,6 +292,18 @@
     "sonTur": " Son tur: {{zaman}} — {{sayi}} hasta.",
     "sureEtiketi": "Saklama süresi {{gun}} gün"
   },
+  "saklamaArastirma": {
+    "anonimBekleyen_one": "{{count}} hasta / örnek kaydı {{gun}} gündür (5 yıl) seans yapılmadığı için anonimleştirmeyi bekliyor. Bu işlem GERİ ALINAMAZ: kayıttaki ad, sahibin adı ve iletişim bilgileri, yaş ve kilo, seans ve AI kayıtlarındaki ad kalıcı olarak silinir; seans verileri ve hekim / araştırmacı adı kalır. Onaylayana kadar hiçbir kayda dokunulmaz.",
+    "anonimBekleyen_other": "{{count}} hasta / örnek kaydı {{gun}} gündür (5 yıl) seans yapılmadığı için anonimleştirmeyi bekliyor. Bu işlem GERİ ALINAMAZ: kayıttaki ad, sahibin adı ve iletişim bilgileri, yaş ve kilo, seans ve AI kayıtlarındaki ad kalıcı olarak silinir; seans verileri ve hekim / araştırmacı adı kalır. Onaylayana kadar hiçbir kayda dokunulmaz.",
+    "anonimOnayli": "Anonimleştirme onaylı — {{gun}} gün (5 yıl) seans yapılmayan hasta ve örnek kayıtları otomatik anonimleştirilir.",
+    "kapali": "Maskeleme KAPALI — seans kayıtlarındaki hasta, örnek ve operatör adları süre dolunca maskelenmez.",
+    "kapaliAnonim": " {{gun}} gün (5 yıl) seans yapılmayan hasta ve örneklerin kimlik bilgileri ise yalnız onayınızla anonimleştirilir; hekim / araştırmacı adı kalır.",
+    "maskeBekleyen_one": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
+    "maskeBekleyen_other": "{{count}} seans kaydı {{gun}} günlük süreyle maskelenmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir. Onaylayana kadar hiçbir kayda dokunulmaz.",
+    "maskelenir": "Seans kayıtlarındaki hasta, örnek ve operatör adları {{gun}} gün sonra kalıcı olarak maskelenir ([REDACTED]). Seans verileri (doz, süre, sensör) KALIR.",
+    "onayBekliyor": "Maskeleme onayınızı bekliyor: onay verilmeden hiçbir seans kaydı maskelenmez. Onaylarsanız {{gun}} günden eski kayıtlardaki hasta, örnek ve operatör adları kalıcı olarak maskelenir ([REDACTED]); seans verileri (doz, süre, sensör) KALIR.",
+    "sonTur": " Son tur: {{zaman}} — {{sayi}} kayıt."
+  },
   "servis": {
     "kabinBaslik": "Kabin servisi",
     "kabinGit": "AI Pro'yu aç",
@@ -348,7 +360,7 @@
   },
   "veriTasima": {
     "aciklama": "Hasta kayıtları, seans geçmişi ve AI analiz geçmişi tek bir ŞİFRELİ dosyaya aktarılır. ",
-    "aciklamaArastirma": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / denek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır. ",
+    "aciklamaArastirma": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / örnek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır. ",
     "baslik": "Veri Taşıma (Cihaz Değişimi)",
     "disaAgHatasi": "Bağlantı koptu — yedek bu cihaza ulaşmadı, yedek OLUŞTURULMADI sayın. Bağlantıyı denetleyip yedeği yeniden alın.",
     "disaAktarEtiketi": "Klinik verilerini şifreli dosyaya aktar",
@@ -357,7 +369,7 @@
     "geriYukleDugme": "Yedekten Geri Yükle",
     "geriYukleEtiketi": "Şifreli yedekten geri yükle",
     "geriYukleUyari": "Geri yükleme, bu cihazda kayıt varsa mevcut seans ve analiz geçmişini SİLER. Hasta kartları silinmez.",
-    "geriYukleUyariArastirma": "Geri yükleme, bu cihazda kayıt varsa mevcut seans ve analiz geçmişini (klinik ve araştırma) SİLER. Hasta / denek kartları silinmez.",
+    "geriYukleUyariArastirma": "Geri yükleme, bu cihazda kayıt varsa mevcut seans ve analiz geçmişini (klinik ve araştırma) SİLER. Hasta / örnek kartları silinmez.",
     "hazirlaniyor": "Hazırlanıyor…",
     "iceAgHatasi": "Bağlantı koptu — geri yükleme cihazda başlamış olabilir. İşlemi tekrarlamayın; bağlantı dönünce birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
     "iceZamanAsimi": "Geri yükleme cihazda sürüyor olabilir — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yenileyin.",
@@ -382,6 +394,15 @@
     "yolYok": "Yedek dosyası kaydedilemedi — cihaz dosya yolunu bildirmedi; yedek OLUŞTURULMADI sayın.",
     "zatenVardi_one": "{{count}} hasta zaten vardı",
     "zatenVardi_other": "{{count}} hasta zaten vardı"
+  },
+  "yedekArastirma": {
+    "aktarilamadi_one": "{{count}} hasta / örnek AKTARILAMADI",
+    "aktarilamadi_other": "{{count}} hasta / örnek AKTARILAMADI",
+    "geriYukleOnay": "Bu cihazda kayıt varsa mevcut seans geçmişi — klinik ve araştırma (seanslar, bobin koşuları, sensör verisi, AI analizleri) — SİLİNİP yedektekiyle değiştirilecek. Hasta / örnek kartları silinmez: yedekte olmayanların kartı kalır ama bu cihazdaki seans geçmişleri silinir.\n\nDevam edilsin mi?",
+    "geriYuklendi": "Geri yüklendi: {{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz.",
+    "sayim": "{{hasta}} hasta / örnek, {{seans}} seans, {{analiz}} analiz",
+    "zatenVardi_one": "{{count}} hasta / örnek zaten vardı",
+    "zatenVardi_other": "{{count}} hasta / örnek zaten vardı"
   },
   "yedekParola": {
     "belirleAciklama": "Bu parola olmadan yedek dosyası AÇILAMAZ ve kurtarılamaz. En az {{min}} karakter olmalı; bir parola yöneticisine kaydedin.",

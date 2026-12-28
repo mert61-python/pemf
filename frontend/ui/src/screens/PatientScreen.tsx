@@ -40,6 +40,7 @@ import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, typ
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
 import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
 import { secilenHasta } from "@/utils/hastaKimligi";
+import { deletionWording } from "@/utils/deletionWording";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
@@ -101,8 +102,6 @@ export const AD_TABANI = 150;
 /** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz (eskiden tür / ırk boşken tek başına "·"). */
 export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [p.species, p.breed].filter((v) => !!v && !!String(v).trim()).join(" · ");
 
-/** Y108: tekil silmede sunucu 404 (başka cihazda / sekmede zaten silinmiş) → bilgi; liste yenilenir. */
-export const zatenSilinmisHasta = (): string => i18n.t("hasta.silme.zatenSilinmis");
 
 export function PatientScreen() {
   const { t } = useTranslation();
@@ -122,6 +121,7 @@ export function PatientScreen() {
   const SK = evSahibi
     ? { ...SK0, yeniKayit: t("hasta.sozluk.sahip.ekle"), bosListe: t("hasta.sozluk.sahip.bos"), araEtiketi: t("hasta.sozluk.sahip.araEtiketi"), araYer: t("hasta.sozluk.sahip.araYer") }
     : SK0;
+  const deletion = deletionWording({ petOwner: evSahibi, researcher: arastirmaProfili }); // BG61
   const { session } = useAuth();
   // ⚠️ DENETİM 2026-08-09 (Tier 1): kimlik AKTİF OPERATÖRDÜR, giriş e-postası değil.
   // Klinik tek Supabase hesabını paylaşıyor → her hasta aynı hesaba damgalanıyor ve
@@ -376,7 +376,7 @@ export function PatientScreen() {
     if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(), "error"); return; }
     // platformConfirm = web-güvenli onay. (Alert.alert çoklu-buton WEB'de tetiklenmez → "Sil" onPress
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
-    if (!(await platformConfirm(t("hasta.sil.baslik"), t("hasta.sil.govde"), t("ortak.sil")))) return;
+    if (!(await platformConfirm(deletion.title, deletion.question, t("ortak.sil")))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
     // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
     // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/hastaTekilSilme.Y108.web.test.tsx
@@ -384,15 +384,15 @@ export function PatientScreen() {
     const res = await apiPost<{ status: string }>(`/patients/${id}/delete`, {}, { status: "error" },
       { silent: true, onHttpError: (durum, detay) => { hata.durum = durum; hata.detay = detay || ""; } });
     if (res.status === "success" || res.status === undefined) {
-      showToast(t("hasta.sil.silindi"), "success");
+      showToast(deletion.done, "success");
       silinenSeciliyseBirak([id]);
       loadPatients();
     } else if (hata.durum === 404) {
-      showToast(zatenSilinmisHasta(), "info");
+      showToast(deletion.alreadyDeleted, "info"); // Y108: sunucu 404 (başka cihazda / sekmede silinmiş) → bilgi; liste yenilenir
       silinenSeciliyseBirak([id]);
       loadPatients();
     } else {
-      showToast(hata.detay || t("hasta.sil.silinemedi"), "error");
+      showToast(hata.detay || deletion.failed, "error");
     }
   };
 
@@ -573,8 +573,8 @@ export function PatientScreen() {
     });
     if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(), "error"); return; }
     const ok = await platformConfirm(
-      t("hasta.sil.seciliBaslik"),
-      t("hasta.sil.topluGovde", { count: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
+      deletion.selectedTitle,
+      deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi)),
       t("ortak.sil"),
     );
     if (!ok) return;
@@ -590,7 +590,7 @@ export function PatientScreen() {
     if (res.status === "success") {
       const n = res.silinen ?? kimlikler.length;
       showToast(
-        n === kimlikler.length ? t("hasta.sil.silindiSayi", { count: n }) : t("hasta.sil.kismenSilindi", { n, toplam: kimlikler.length }),
+        n === kimlikler.length ? deletion.doneCount(n) : deletion.donePartly(n, kimlikler.length),
         "success",
       );
       silinenSeciliyseBirak(kimlikler);
@@ -810,7 +810,7 @@ export function PatientScreen() {
               onVazgec={secim.secimModunuDegistir}
               siliniyor={siliniyor}
               gizliSayi={hiddenCount}
-              silEtiketi={t("hasta.sil.seciliBaslik")}
+              silEtiketi={deletion.selectedTitle}
               testID="hasta-secim-cubugu"
             />
           ) : null}

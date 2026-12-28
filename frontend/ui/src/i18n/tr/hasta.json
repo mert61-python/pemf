@@ -203,6 +203,32 @@
     "tumunuSil": "Tümünü Sil",
     "vacuumTamamlanamadi": "Ancak disk temizliği (VACUUM) tamamlanamadı — silinen veri dosyada kalabilir. Disk alanını kontrol edip yeniden deneyin."
   },
+  "silArastirma": {
+    "baslik": "Örneği Sil",
+    "govde": "Bu örneği silmek istediğinizden emin misiniz?",
+    "kismenSilindi": "{{n}}/{{toplam}} örnek silindi.",
+    "seciliBaslik": "Seçili Örnekleri Sil",
+    "silindi": "Örnek silindi.",
+    "silindiSayi_one": "{{count}} örnek silindi.",
+    "silindiSayi_other": "{{count}} örnek silindi.",
+    "silinemedi": "Örnek silinemedi.",
+    "topluGovde_one": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
+    "topluGovde_other": "{{count}} örnek kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
+    "zatenSilinmis": "Bu örnek zaten silinmiş — liste yenilendi."
+  },
+  "silSahip": {
+    "baslik": "Hayvanı Sil",
+    "govde": "Bu hayvanı silmek istediğinizden emin misiniz?",
+    "kismenSilindi": "{{n}}/{{toplam}} hayvan silindi.",
+    "seciliBaslik": "Seçili Hayvanları Sil",
+    "silindi": "Hayvan silindi.",
+    "silindiSayi_one": "{{count}} hayvan silindi.",
+    "silindiSayi_other": "{{count}} hayvan silindi.",
+    "silinemedi": "Hayvan silinemedi.",
+    "topluGovde_one": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
+    "topluGovde_other": "{{count}} hayvan kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.{{not}}",
+    "zatenSilinmis": "Bu hayvan zaten silinmiş — liste yenilendi."
+  },
   "silme": {
     "zatenSilinmis": "Bu hasta zaten silinmiş — liste yenilendi."
   },

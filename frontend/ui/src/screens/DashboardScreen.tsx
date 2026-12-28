@@ -214,7 +214,7 @@ export function DashboardScreen() {
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
-  // INC-A-79 (Y743, telefon kontrolü): veterinerde iş kartları TEK sütun — Yoga esneyen tek çocuğun tabanını 0 sayar (ızgara 0 yükseklik).
+  // INC-A-79 (2) (Y743, telefon kontrolü): veterinerin cihaz özeti dar ekranda dört satıra sıkışmaz.
   const darTekSutun = isCompact && !arastirmaProfili;
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
@@ -346,8 +346,8 @@ export function DashboardScreen() {
 
       {/* UX-003 / UX-111 (veteriner) · UX-042 (araştırma) · UX-071 (hiç kayıt yok): BOŞTA iş kartları. */}
       {bosta ? (
-        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar, darTekSutun && styles.isIzgaraTekSutun]} testID="ana-is-kartlari">
-          <View style={[styles.isSol, darTekSutun && styles.isSolTekSutun]}>
+        <View style={[styles.isIzgara, isCompact && styles.isIzgaraDar]} testID="ana-is-kartlari">
+          <View style={[styles.isSol, isCompact && styles.isSutunDar]}>
             <YeniSeansKarti
               arastirma={arastirmaProfili}
               ipucu={arastirmaProfili ? t("ana.yeniDeney.aciklama") : t("ana.kontrolPanelinden")}
@@ -372,7 +372,7 @@ export function DashboardScreen() {
             )}
           </View>
           {arastirmaProfili ? (
-            <View style={styles.isSag}>
+            <View style={[styles.isSag, isCompact && styles.isSutunDar]}>
               <SonAnalizlerKarti durum={analizler} kimlikIstemi={kartKimlikIstemi} onTumu={() => gecmiseGit("yapayZeka")} />
             </View>
           ) : null}
@@ -593,10 +593,10 @@ const styles = StyleSheet.create({
   katDisi: { gap: spacing.md },
   // UX-003 / 042: iş kartları — geniş ekranda iki sütun (taslak ana-{V,A}-ideal), darda alt alta.
   isIzgara: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg, alignItems: "flex-start" },
-  isIzgaraDar: { flexDirection: "column", alignItems: "stretch" },
-  // INC-A-79 (1): ikisi BİRLİKTE gerekli (Yoga ölçümü 360 / 384 / 412) — yalnız `nowrap` 0 yükseklikte kalır, yalnız `auto` kartları dar çizer.
-  isIzgaraTekSutun: { flexWrap: "nowrap" },
-  isSolTekSutun: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
+  isIzgaraDar: { flexDirection: "column", alignItems: "stretch", flexWrap: "nowrap" },
+  // INC-A-79 (1): `nowrap` + `auto` BİRLİKTE gerekli (Yoga ölçümü 360 / 384 / 412) — yalnız `nowrap` 0 yükseklikte kalır, yalnız `auto` kartları
+  // dar çizer. BG54: araştırmada da — alt alta iki sütunun `flexBasis`i YÜKSEKLİK sayılıyor, «Son analizler» «Son deneyler»in altını örtüyordu.
+  isSutunDar: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
   isSol: { flexGrow: 1.6, flexShrink: 1, flexBasis: rs(320), minWidth: 0, gap: spacing.lg },
   isSag: { flexGrow: 1, flexShrink: 1, flexBasis: rs(260), minWidth: 0, gap: spacing.lg },
 

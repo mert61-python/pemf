@@ -124,7 +124,7 @@ function MainRouter() {
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
     {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
-    <OgreticiProvider>
+    <OgreticiProvider route={effectiveRoute}>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>

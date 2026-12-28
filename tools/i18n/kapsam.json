@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 11
+   "dosyaSayisi": 13
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -1469,6 +1469,20 @@
       "ayarlar.eslestirme.uzakBaglanIpucu"
      ],
      "gerekce": "INC-E-19 (istem 136E G4b3): eşleştirme kodu 6 → 8 karakter (SHP-5) — örnek 'A3F9K2' → 'A3F9K2MP'; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / denek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır.",
+     "sonra": [
+      "ayarlar.veriTasima.aciklamaArastirma"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG61: araştırma ekranlarında kaydın adı 'örnek' (Hayvanlar · Fantomlar · Numuneler); 'denek' yalnız bu iki cümlede kalmıştı"
+    },
+    {
+     "once": "Geri yükleme, bu cihazda kayıt varsa mevcut seans ve analiz geçmişini (klinik ve araştırma) SİLER. Hasta / denek kartları silinmez.",
+     "sonra": [
+      "ayarlar.veriTasima.geriYukleUyariArastirma"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG61: araştırma ekranlarında kaydın adı 'örnek' (Hayvanlar · Fantomlar · Numuneler); 'denek' yalnız bu iki cümlede kalmıştı"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -2046,6 +2060,28 @@
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/utils/retentionWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/deletionWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/CoilCard.tsx": {

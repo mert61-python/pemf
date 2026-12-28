@@ -12,8 +12,9 @@
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
+let mockArastirma = false;
 jest.mock("@/context/UserModeContext", () => ({
-  useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }),
+  useUserMode: () => ({ setUserMode: jest.fn(), isExpert: !mockArastirma, isResearcher: mockArastirma }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
@@ -133,6 +134,34 @@ async function iceAktarBaslat() {
     onay.mockRestore();
   }
 }
+
+describe("BG61 — araştırmada yedek iletileri 'hasta / örnek' der", () => {
+  beforeEach(() => { mockArastirma = true; });
+  afterEach(() => { mockArastirma = false; });
+
+  it("yedek alma: sayım 'hasta / örnek'; geri yükleme: onay ve sonuç klinik + araştırma kayıtlarını birlikte söyler, geri alınamaz uyarısı durur", async () => {
+    const indir = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    yanit = (yol) => (yol === "/data/export" ? sahteYanit({ status: "success", data_b64: "UEVNRg==", counts: { patients: 3 } })
+      : yol === "/data/import" ? sahteYanit({ status: "success", counts: { patients: 1, patient_db_zaten_vardi: 2, patient_db_basarisiz: 1 } }) : null);
+    try {
+      await ekran("http://192.168.1.50:8000/api");
+      await s.tikla("Bu cihazdaki tüm kayıtları şifreli dosyaya aktar");
+      await s.yaz("Yedek parolası", PAROLA);
+      await s.yaz("Yedek parolası tekrar", PAROLA);
+      await s.tikla("Yedeği oluştur");
+      await s.bosalt(10);
+      expect(mockToast.mock.calls.map((c) => String(c[0])).join()).toContain("3 hasta / örnek, 0 seans, 0 analiz");
+    } finally {
+      indir.mockRestore();
+    }
+    mockToast.mockReset();
+    if (!document.querySelector('[data-testid="veri-tasima-govde"]')) await tasimaPenceresiniAc(s);
+    await iceAktarBaslat();
+    expect(sonOnayMetni).toMatch(/klinik ve araştırma.*SİLİNİP yedektekiyle değiştirilecek\. Hasta \/ örnek kartları silinmez/);
+    expect(sonOnayMetni).not.toMatch(/tedavi/i);
+    expect(mockToast.mock.calls.at(-1)).toEqual(["Geri yüklendi: 1 hasta / örnek, 0 seans, 0 analiz. (2 hasta / örnek zaten vardı, 1 hasta / örnek AKTARILAMADI)", "error"]);
+  });
+});
 
 const metinler = () => [...mockHata.mock.calls, ...mockToast.mock.calls].map((c) => String(c[0]));
 let sonOnayMetni = "";

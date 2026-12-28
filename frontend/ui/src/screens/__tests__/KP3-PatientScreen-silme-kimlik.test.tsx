@@ -20,7 +20,10 @@ jest.mock("@/services/apiClient", () => ({
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn(), setSelectedPatient: jest.fn() }) }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
+let mockProfil = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({
+  useUserMode: () => ({ userMode: mockProfil, isExpert: mockProfil === "veterinarian", isResearcher: mockProfil === "researcher" }),
+}));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "klinik@ortak.com" } }) }));
 let mockOp: Record<string, unknown> | null = null;
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
@@ -61,6 +64,36 @@ beforeEach(() => {
   mockApiPost.mockReset();
   mockApiPost.mockResolvedValue({ status: "success" });
   mockToast.mockReset();
+});
+
+describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
+  afterEach(() => { mockProfil = "veterinarian"; });
+  const PROFILLER = [
+    ["researcher", "Örneği Sil", "Bu örneği silmek istediğinizden emin misiniz?", "Örnek silindi.", "Seçili Örnekleri Sil", /^2 örnek kaydı KALICI/, "2 örnek silindi."],
+    ["pet_owner", "Hayvanı Sil", "Bu hayvanı silmek istediğinizden emin misiniz?", "Hayvan silindi.", "Seçili Hayvanları Sil", /^2 hayvan kaydı KALICI/, "2 hayvan silindi."],
+    ["veterinarian", "Hasta Sil", "Bu hastayı silmek istediğinizden emin misiniz?", "Hasta silindi.", "Seçili Hastaları Sil", /^2 hasta kaydı KALICI/, "2 hasta silindi."],
+  ] as const;
+
+  it.each(PROFILLER)("KRİTİK: %s — toplu silme", async (profil, _b, _s, _t, baslik, govde, sonuc) => {
+    mockProfil = profil;
+    mockOp = { operatorEmail: "v@x.com", operators: OPERATORLER, kimlikDbOkunamiyor: false };
+    const u = await ekran([hasta("p1", "Fantom A", "v@x.com"), hasta("p2", "Fantom B", "v@x.com")]);
+    await act(async () => { fireEvent.press(u.getByText(T("hasta.liste.sec"))); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-tumunu")); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-sil")); });
+    expect(mockConfirm).toHaveBeenCalledWith(baslik, expect.stringMatching(govde), T("ortak.sil"));
+    expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
+  });
+
+  it.each(PROFILLER)("KRİTİK: %s — hasta sayfasından tek silme", async (profil, baslik, soru, sonuc) => {
+    mockProfil = profil;
+    mockOp = { operatorEmail: "v@x.com", operators: OPERATORLER, kimlikDbOkunamiyor: false };
+    const u = await ekran([hasta("p1", "Fantom A", "v@x.com")]);
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-kart-p1")); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-sil")); });
+    expect(mockConfirm).toHaveBeenCalledWith(baslik, soru, T("ortak.sil"));
+    expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
+  });
 });
 
 it("'Tümünü sil' onayı reddedilirse istek gitmez", async () => {

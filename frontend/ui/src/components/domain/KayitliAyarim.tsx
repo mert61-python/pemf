@@ -65,7 +65,7 @@ function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID
   );
 }
 
-export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle }: {
+export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle, research }: {
   /** Manuel sekmesinin üst satırı + seçili görünür bobinler + bilinen sürüş kipi. */
   manuel: Omit<ManuelGirdisi, "kartlar">;
   /** Bobin kartlarının son giriş metinleri (sekme açılırken bir kez okunur — bu sekme açıkken kartlar çizili değildir, değişmez). */
@@ -73,8 +73,11 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
   seansSuruyor: boolean;
   baglantiYok: boolean;
   onYukle: (sablon: Sablon) => void;
+  /** BG61: araştırmada ipucu "hasta / sahip" demez. */
+  research: boolean;
 }) {
   const { t } = useTranslation();
+  const nameHint = research ? t("kontrol.sablon.adIpucuArastirma") : t("kontrol.sablon.adIpucu");
   const [kartlar] = useState(kartlariAl);
   const [liste, setListe] = useState<Sablon[] | null>(null);
   const [azami, setAzami] = useState(0);
@@ -167,7 +170,7 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
             <>
               <TextInput style={styles.girdi} value={duzenlenen.ad} onChangeText={(v) => setDuzenlenen({ kimlik: s.kimlik, ad: v })}
                 maxLength={60} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-yeni-ad" />
-              <Text style={styles.ipucu}>{t("kontrol.sablon.adIpucu")}</Text>
+              <Text style={styles.ipucu}>{nameHint}</Text>
               <View style={styles.satir}>
                 <Dugme birincil metin={t("kontrol.sablon.adDegistir")} pasif={mesgul || !duzenlenen.ad.trim()}
                   onPress={() => void adYaz(duzenlenen)} testID="sablon-ad-kaydet" />
@@ -207,9 +210,10 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
             {toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : gecersizMetni(t, toplanan)}
           </Text>
         )}
-        <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60} placeholder={t("kontrol.sablon.adYer")}
+        <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60}
+          placeholder={research ? t("kontrol.sablon.adYerArastirma") : t("kontrol.sablon.adYer")}
           placeholderTextColor={colors.textSubtle} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-ad" />
-        <Text style={styles.ipucu}>{t("kontrol.sablon.adIpucu")}</Text>
+        <Text style={styles.ipucu}>{nameHint}</Text>
         <Dugme birincil metin={t("kontrol.sablon.kaydet")} pasif={mesgul || !toplanan.tamam || !ad.trim()}
           onPress={() => void kaydet((toplanan as { ayar: SablonAyari }).ayar)} testID="sablon-kaydet" />
       </View>

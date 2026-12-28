@@ -1412,7 +1412,7 @@ export function ControlScreen() {
       {/* ── TAB: Kayıtlı ayarım (SHP-24) ──────────────────────── */}
       {etkinModul === null && activeTab === "sablon" && (
         <KayitliAyarim manuel={sablonGirdisi} kartlariAl={() => ({ ...panelDegerleriRef.current })} seansSuruyor={isActive}
-          baglantiYok={baglantiYok} onYukle={sablonYuklendi} />
+          baglantiYok={baglantiYok} onYukle={sablonYuklendi} research={userMode === "researcher"} />
       )}
 
       {/* ── TAB: AI ───────────────────────────────────────────── */}

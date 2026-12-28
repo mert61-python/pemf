@@ -14,8 +14,9 @@
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
+let mockArastirma = false;
 jest.mock("@/context/UserModeContext", () => ({
-  useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }),
+  useUserMode: () => ({ setUserMode: jest.fn(), isExpert: !mockArastirma, isResearcher: mockArastirma }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
@@ -124,6 +125,35 @@ test("KARŞIT: maskeleme AÇIK (onaylı) — 'Maskeleme KAPALI' cümlesi çizilm
   expect(k).not.toMatch(/Maskeleme KAPALI/);
   expect(k).not.toMatch(/kimlik bilgileri ise/); // "KAPALI" cümlesinin devamı tek başına çizilmez
   expect(k).toMatch(/365 gün sonra kalıcı olarak maskelenir/);
+});
+
+describe("BG61 — araştırmada kart örnekleri de söyler; süre, onay ve geri alınamazlık AYNEN", () => {
+  beforeEach(() => { mockArastirma = true; });
+  afterEach(() => { mockArastirma = false; });
+  const cizilen = async (ek: Record<string, unknown>, anonim: Record<string, unknown> = {}) => {
+    govde = { ...maskeKapali(), ...ek };
+    Object.assign(govde.anonymization as Record<string, unknown>, anonim);
+    return kart();
+  };
+
+  test("KRİTİK: maskeleme kapalı + anonimleştirme bekliyor", async () => {
+    const k = await cizilen({}, { acknowledged: false, pending: 4 });
+    expect(k).toContain("Maskeleme KAPALI — seans kayıtlarındaki hasta, örnek ve operatör adları süre dolunca maskelenmez.");
+    expect(k).toContain("1825 gün (5 yıl) seans yapılmayan hasta ve örneklerin kimlik bilgileri ise yalnız onayınızla anonimleştirilir");
+    expect(k).toMatch(/4 hasta \/ örnek kaydı 1825 gündür .*GERİ ALINAMAZ.*iletişim bilgileri, yaş ve kilo.*Onaylayana kadar hiçbir kayda dokunulmaz/);
+  });
+
+  test("KRİTİK: onay bekleyen maskeleme", async () => {
+    const k = await cizilen({ days: 365, acknowledged: false, pending: 7 });
+    expect(k).toMatch(/onay verilmeden hiçbir seans kaydı maskelenmez\. Onaylarsanız 365 günden eski kayıtlardaki hasta, örnek ve operatör adları/);
+    expect(k).toMatch(/7 seans kaydı 365 günlük süreyle .*GERİ ALINAMAZ: hasta ve örnek adları kalıcı olarak silinir/);
+  });
+
+  test("onaylı maskeleme + onaylı anonimleştirme ve son turu", async () => {
+    const k = await cizilen({ days: 365, acknowledged: true, pending: 0 }, { acknowledged: true, lastRun: { at: "2026-12-01T10:00:00", count: 5 } });
+    expect(k).toMatch(/hasta, örnek ve operatör adları 365 gün sonra kalıcı olarak maskelenir .*Seans verileri \(doz, süre, sensör\) KALIR/);
+    expect(k).toMatch(/Anonimleştirme onaylı — 1825 gün \(5 yıl\) seans yapılmayan hasta ve örnek kayıtları .* — 5 kayıt\./);
+  });
 });
 
 test("KATALOG: TR birebir, EN dolu ve 'indefinitely' iddiası yok", () => {

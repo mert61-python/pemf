@@ -114,7 +114,9 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
         {t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
       </Text>
       <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
-      <TextInput style={styles.giris} value={ad} onChangeText={(v) => { adElle.current = true; setAd(v); }} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
+      <TextInput style={styles.giris} value={ad} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
+        // BG74: yazmaya başlayınca eski uyarı kalkar ("Adınızı yazın…" yazılmış adın altında kırmızı duruyordu).
+        onChangeText={(v) => { adElle.current = true; setAd(v); setHata(""); }}
         placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next"
         submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
       <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>

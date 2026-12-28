@@ -203,6 +203,32 @@
     "tumunuSil": "Delete All",
     "vacuumTamamlanamadi": "However, the disk cleanup (VACUUM) could not be completed — the deleted data may remain in the file. Check the disk space and try again."
   },
+  "silArastirma": {
+    "baslik": "Delete sample",
+    "govde": "Are you sure you want to delete this sample?",
+    "kismenSilindi": "{{n}}/{{toplam}} samples deleted.",
+    "seciliBaslik": "Delete Selected Samples",
+    "silindi": "Sample deleted.",
+    "silindiSayi_one": "{{count}} sample deleted.",
+    "silindiSayi_other": "{{count}} samples deleted.",
+    "silinemedi": "The sample could not be deleted.",
+    "topluGovde_one": "{{count}} sample record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
+    "topluGovde_other": "{{count}} sample records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
+    "zatenSilinmis": "This sample has already been deleted — the list was refreshed."
+  },
+  "silSahip": {
+    "baslik": "Delete animal",
+    "govde": "Are you sure you want to delete this animal?",
+    "kismenSilindi": "{{n}}/{{toplam}} animals deleted.",
+    "seciliBaslik": "Delete Selected Animals",
+    "silindi": "Animal deleted.",
+    "silindiSayi_one": "{{count}} animal deleted.",
+    "silindiSayi_other": "{{count}} animals deleted.",
+    "silinemedi": "The animal could not be deleted.",
+    "topluGovde_one": "{{count}} animal record will be PERMANENTLY deleted. This cannot be undone.{{not}}",
+    "topluGovde_other": "{{count}} animal records will be PERMANENTLY deleted. This cannot be undone.{{not}}",
+    "zatenSilinmis": "This animal has already been deleted — the list was refreshed."
+  },
   "silme": {
     "zatenSilinmis": "This patient has already been deleted — the list was refreshed."
   },

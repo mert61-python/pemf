@@ -42,7 +42,7 @@ it("KRİTİK GY-B1: kod gösterilir, Yazdır kod + talimatla çağrılır, PDF /
   const e = render(<RecoveryCodeModal kip="goster" onKapat={kapat} onDogrulandi={jest.fn()} />);
   await waitFor(() => expect(e.getByText(KOD)).toBeTruthy());
   expect(mockGet).toHaveBeenCalledWith("/system/recovery-code", null, { silent: true });
-  expect(e.getByText(/parola yöneticinize kaydedin/)).toBeTruthy();
+  expect(e.getByText(/parola yöneticinize de kaydedin/)).toBeTruthy();
   fireEvent.press(e.getByLabelText("Yazdır"));
   expect(kurtarmaKodunuYazdir).toHaveBeenCalledWith(KOD, "Kurtarma kodu", expect.stringContaining("parola yöneticinize"));
   await act(async () => { fireEvent.press(e.getByLabelText("PDF olarak kaydet")); });

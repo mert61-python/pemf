@@ -292,6 +292,18 @@
     "sonTur": " Last run: {{zaman}} — patients: {{sayi}}.",
     "sureEtiketi": "Retention period {{gun}} days"
   },
+  "saklamaArastirma": {
+    "anonimBekleyen_one": "{{count}} patient / sample record with no session for {{gun}} days (5 years) is waiting for anonymization. This action CANNOT BE UNDONE: the name in the record, the owner's name and contact details, age and weight, and the name in session and AI records are permanently deleted; session data and the veterinarian's / researcher's name remain. No record is touched until you approve.",
+    "anonimBekleyen_other": "{{count}} patient / sample records with no session for {{gun}} days (5 years) are waiting for anonymization. This action CANNOT BE UNDONE: the name in the record, the owner's name and contact details, age and weight, and the name in session and AI records are permanently deleted; session data and the veterinarian's / researcher's name remain. No record is touched until you approve.",
+    "anonimOnayli": "Anonymization approved — patient and sample records with no session for {{gun}} days (5 years) are anonymized automatically.",
+    "kapali": "Masking OFF — patient, sample and operator names in session records are not masked when a period ends.",
+    "kapaliAnonim": " Patients and samples with no session for {{gun}} days (5 years) have their identity details anonymized only with your approval; the veterinarian's / researcher's name remains.",
+    "maskeBekleyen_one": "{{count}} session record is waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient and sample names are permanently deleted. No record is touched until you approve.",
+    "maskeBekleyen_other": "{{count}} session records are waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient and sample names are permanently deleted. No record is touched until you approve.",
+    "maskelenir": "Patient, sample and operator names in session records are permanently masked after {{gun}} days ([REDACTED]). Session data (dose, duration, sensor) REMAINS.",
+    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient, sample and operator names in records older than {{gun}} days are permanently masked ([REDACTED]); session data (dose, duration, sensor) REMAINS.",
+    "sonTur": " Last run: {{zaman}} — records: {{sayi}}."
+  },
   "servis": {
     "kabinBaslik": "Cabin service",
     "kabinGit": "Open AI Pro",
@@ -348,7 +360,7 @@
   },
   "veriTasima": {
     "aciklama": "Patient records, session history and AI analysis history are exported to a single ENCRYPTED file. ",
-    "aciklamaArastirma": "ALL records on this device — clinical and research: patient / subject cards, session history and AI analysis history — are exported to a single ENCRYPTED file. ",
+    "aciklamaArastirma": "ALL records on this device — clinical and research: patient / sample cards, session history and AI analysis history — are exported to a single ENCRYPTED file. ",
     "baslik": "Data Transfer (Device Change)",
     "disaAgHatasi": "Connection lost — the backup did not reach this device; consider the backup NOT CREATED. Check the connection and take the backup again.",
     "disaAktarEtiketi": "Export clinical data to an encrypted file",
@@ -357,7 +369,7 @@
     "geriYukleDugme": "Restore from Backup",
     "geriYukleEtiketi": "Restore from encrypted backup",
     "geriYukleUyari": "Restoring DELETES the existing session and analysis history if there are records on this device. Patient cards are not deleted.",
-    "geriYukleUyariArastirma": "Restoring DELETES the existing session and analysis history (clinical and research) if there are records on this device. Patient / subject cards are not deleted.",
+    "geriYukleUyariArastirma": "Restoring DELETES the existing session and analysis history (clinical and research) if there are records on this device. Patient / sample cards are not deleted.",
     "hazirlaniyor": "Preparing…",
     "iceAgHatasi": "Connection lost — the restore may have started on the device. Do not repeat the operation; once the connection returns, refresh History › Sessions after a few minutes.",
     "iceZamanAsimi": "The restore may still be running on the device — your records will appear when it finishes. Do not repeat the operation or restart the app; refresh History › Sessions in a few minutes.",
@@ -382,6 +394,15 @@
     "yolYok": "The backup file could not be saved — the device did not report the file path; consider the backup NOT CREATED.",
     "zatenVardi_one": "{{count}} patient already existed",
     "zatenVardi_other": "{{count}} patients already existed"
+  },
+  "yedekArastirma": {
+    "aktarilamadi_one": "{{count}} patient / sample could NOT be imported",
+    "aktarilamadi_other": "{{count}} patients / samples could NOT be imported",
+    "geriYukleOnay": "If this device has records, the current session history — clinical and research (sessions, coil runs, sensor data, AI analyses) — will be DELETED and replaced with the one in the backup. Patient / sample cards are not deleted: cards not in the backup stay, but their session history on this device is deleted.\n\nContinue?",
+    "geriYuklendi": "Restored — patients / samples: {{hasta}}, sessions: {{seans}}, analyses: {{analiz}}.",
+    "sayim": "{{hasta}} patients / samples, {{seans}} sessions, {{analiz}} analyses",
+    "zatenVardi_one": "{{count}} patient / sample already existed",
+    "zatenVardi_other": "{{count}} patients / samples already existed"
   },
   "yedekParola": {
     "belirleAciklama": "Without this passphrase the backup file CANNOT be opened or recovered. It must be at least {{min}} characters; save it in a password manager.",

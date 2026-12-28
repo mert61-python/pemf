@@ -26,6 +26,7 @@ import { backendBuMakinede } from "@/services/backendKonumu";
 import { DilSecimKarti } from "@/components/domain/DilSecimKarti";
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
 import { dilSecimiGorunur } from "@/i18n";
+import { retentionWording } from "@/utils/retentionWording";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import {
   disaAktarmaAgHatasiMesaji,
@@ -134,6 +135,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const [retention, setRetention] = useState<RetentionDurum | null>(null);
   const [retMesgul, setRetMesgul] = useState(false);
 
+  const retentionText = retentionWording(isResearcher, retention?.days ?? 0); // BG61
   const retentionYukle = useCallback(async () => {
     const r = await apiGet<RetentionDurum | null>("/settings/retention", null, { silent: true });
     if (r) setRetention(r);
@@ -191,7 +193,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     tasimaBitti();
     if (!res) return;                                 // hata mesajını apiPost gösterdi
     const c = res.counts || {};
-    const sayim = t("ayarlar.yedek.sayim", { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 });
+    const adet = { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 };
+    const sayim = isResearcher ? t("ayarlar.yedekArastirma.sayim", adet) : t("ayarlar.yedek.sayim", adet); // BG61
     if (yerel) {
       if (res.status === "success" && res.yol && (res.bayt ?? 0) > 0) {
         showToast(t("ayarlar.yedek.olusturuldu", { yol: res.yol, sayim }), "success");
@@ -236,7 +239,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const onay = !!parola && (await platformConfirm(
         t("ayarlar.yedek.geriYukleBaslik"),
         // ⚠️ Y12: metin GERÇEĞİ söyler — tedavi geçmişinin TAMAMI değişir; hasta kartları SİLİNMEZ (yedekte olmayanların kartı kalır).
-        t("ayarlar.yedek.geriYukleOnay"),
+        isResearcher ? t("ayarlar.yedekArastirma.geriYukleOnay") : t("ayarlar.yedek.geriYukleOnay"),
         t("ayarlar.yedek.geriYukleDugme")));
       setTasimaGizli(false);
       if (!onay) return;
@@ -266,11 +269,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const zatenVardi = c.patient_db_zaten_vardi ?? 0;
       const basarisiz = c.patient_db_basarisiz ?? 0;
       const ek = [
-        zatenVardi > 0 ? t("ayarlar.yedek.zatenVardi", { count: zatenVardi }) : "",
-        basarisiz > 0 ? t("ayarlar.yedek.aktarilamadi", { count: basarisiz }) : "",
+        zatenVardi === 0 ? "" : isResearcher ? t("ayarlar.yedekArastirma.zatenVardi", { count: zatenVardi }) : t("ayarlar.yedek.zatenVardi", { count: zatenVardi }),
+        basarisiz === 0 ? "" : isResearcher ? t("ayarlar.yedekArastirma.aktarilamadi", { count: basarisiz }) : t("ayarlar.yedek.aktarilamadi", { count: basarisiz }),
       ].filter(Boolean).join(", ");
+      const adet = { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 };
       showToast(
-        t("ayarlar.yedek.geriYuklendi", { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 })
+        (isResearcher ? t("ayarlar.yedekArastirma.geriYuklendi", adet) : t("ayarlar.yedek.geriYuklendi", adet))
         + (ek ? ` (${ek})` : "")
         // ⚠️ Y12: yedekte olmayan hastaların kartı korundu ama seans geçmişleri silindi — sunucu söyler, ekran GÖSTERİR.
         + (res.uyari ? ` ${res.uyari}` : ""),
@@ -1084,14 +1088,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {/* F2-3.5 (A-06 · Legal §6): maskeleme klinik ONAYI olmadan başlamaz — onaysız durumda "maskelenir" diye olmuş gibi anlatılmaz. */}
             {retention.days > 0
               ? retention.acknowledged
-                ? t("ayarlar.saklama.maskelenir", { gun: retention.days })
-                : t("ayarlar.saklama.onayBekliyor", { gun: retention.days })
-              : t("ayarlar.saklama.kapali")}
+                ? retentionText.masked
+                : retentionText.awaiting
+              : retentionText.off}
             {/* D6.08 (B-3.2 · A-06): maskeleme kapalı ≠ "adlar süresiz saklanır" — 5 yıl inaktif hasta anonimleştirmesi (operatör
                 onayıyla, eşik backend'in `kvkk_anonimlestirme.ESIK_GUN`'u) maskelemeden AYRI işler; eşik yanıttan söylenir. */}
             {retention.days > 0 || !retention.anonymization
               ? null
-              : t("ayarlar.saklama.kapaliAnonim", { gun: retention.anonymization.days })}
+              : retentionText.offAnonymize(retention.anonymization.days)}
           </Text>
 
           {/* F2-1.2 · A-73: saat ileri sıçradıysa ya da geride kaldıysa geri dönüşsüz adımlar operatör saati onaylayana dek bekler. */}
@@ -1126,7 +1130,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 </Text>
               ) : null}
               <Text style={[styles.intro, { color: colors.warning }]}>
-                {t("ayarlar.saklama.maskeBekleyen", { count: retention.pending, gun: retention.days })}
+                {isResearcher
+                  ? t("ayarlar.saklamaArastirma.maskeBekleyen", { count: retention.pending, gun: retention.days })
+                  : t("ayarlar.saklama.maskeBekleyen", { count: retention.pending, gun: retention.days })}
               </Text>
               <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning }]}
                 disabled={retMesgul} onPress={() => retentionKaydet({ acknowledge: true, acknowledge_days: retention.days })}
@@ -1148,7 +1154,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             ) : retention.anonymization.pending > 0 ? (
               <>
                 <Text style={[styles.intro, { color: colors.warning }]}>
-                  {t("ayarlar.saklama.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })}
+                  {isResearcher
+                    ? t("ayarlar.saklamaArastirma.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })
+                    : t("ayarlar.saklama.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })}
                 </Text>
                 <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning, minHeight: touch.min }]}
                   disabled={retMesgul} onPress={() => retentionKaydet({ anonymize_acknowledge: true })}
@@ -1164,9 +1172,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             <>
               {/* S-F2-1.1 (2-F incelemesi · Y123 · A-06): onay süresiz değil — operatör son turu görür ve onayı GERİ ALABİLİR. */}
               <Text style={styles.intro}>
-                {t("ayarlar.saklama.anonimOnayli", { gun: retention.anonymization.days })}
+                {isResearcher
+                  ? t("ayarlar.saklamaArastirma.anonimOnayli", { gun: retention.anonymization.days })
+                  : t("ayarlar.saklama.anonimOnayli", { gun: retention.anonymization.days })}
                 {retention.anonymization.lastRun
-                  ? t("ayarlar.saklama.sonTur", { zaman: sonTurZamani(retention.anonymization.lastRun.at, t("ayarlar.sistemDurumu.bilinmiyor")), sayi: retention.anonymization.lastRun.count ?? 0 })
+                  ? retentionText.lastRun(sonTurZamani(retention.anonymization.lastRun.at, t("ayarlar.sistemDurumu.bilinmiyor")), retention.anonymization.lastRun.count ?? 0)
                   : t("ayarlar.saklama.henuzTurYok")}
               </Text>
               <TouchableOpacity style={[styles.btnOutline, { minHeight: touch.min }]}

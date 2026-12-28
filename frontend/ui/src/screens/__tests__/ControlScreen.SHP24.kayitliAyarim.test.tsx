@@ -42,7 +42,8 @@ jest.mock("@/context/LiveDataContext", () => ({
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
+let mockProfil = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockProfil }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => {
   const deger = () => ({ operator: "Dr. X", operatorEmail: "v@x.com", operators: [] });
@@ -226,6 +227,20 @@ describe("yükleme ≠ başlatma", () => {
     await bekle();
     expect(uyari()).toBeNull();
     expect(surusUclari()).toEqual([]);
+  });
+});
+
+describe("BG61 — araştırmada ayar adı ipucu", () => {
+  beforeEach(() => { mockProfil = "researcher"; });
+  afterEach(() => { mockProfil = "veterinarian"; });
+
+  it("KRİTİK: 'hasta / sahip' yazmaz; kişi ya da hayvan adı yazılmaması yine söylenir (kaydederken ve adını değiştirirken)", async () => {
+    const u = await sekmeAc();
+    const kart = within(u.getByTestId("sablon-kaydet-karti"));
+    const ipucu = /kişi ya da hayvan adı yazmayın\. Kayıt bir örneğe bağlı değildir/;
+    expect(kart.queryAllByText(ipucu)).toHaveLength(1);
+    expect(kart.getByTestId("sablon-ad").props.placeholder).toBe("ör. Kısa deney 10 dk");
+    expect(u.queryAllByText(/hastaya bağlı|sahip adı/)).toHaveLength(0);
   });
 });
 
