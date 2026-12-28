@@ -206,10 +206,14 @@
    "wells"
   ],
   "yalnizSunucu": [
+   "gecerli",
+   "kalibrasyon",
+   "kosulsuz",
    "n_tumors",
    "not",
    "predicted_class",
    "probability_sick",
+   "tarih",
    "yon_notu"
   ]
  },

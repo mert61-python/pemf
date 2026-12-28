@@ -3630,9 +3630,27 @@ def _db_acilis_hatasi() -> str:
     return " ".join(parcalar)
 
 
+def _sahibi_seansa_yaz(db, db_session_id, eposta: str, ad) -> None:
+    """Hasta sahibinin e-postası ve adı seans parametresi olarak (geçmiş listesi `owner_email` / `patient_owner` bunları okur; aynı adlı
+    iki hayvanın satırı sahibiyle ayrılır). Ad da e-posta gibi `_PII_PARAM_NAMES`tedir (saklama süresi, anonimleştirme). Fırlatmaz."""
+    for parametre, deger in (("patient_owner_email", eposta), ("patient_owner", ad)):
+        deger = str(deger or "").strip()
+        if not deger:
+            continue
+        try:
+            db.set_session_parameter(db_session_id, parametre, deger, "")
+        except Exception:
+            logging.getLogger(__name__).debug("seansa hasta sahibi yazilamadi (%s)", parametre, exc_info=True)
+
+
 def _lookup_owner_email(patient_uuid: str) -> str:
-    """Hasta sahibinin e-postasini PatientDatabase'ten (UUID ile) getir. Bulunamazsa ''.
-    Best-effort: hata seansi DURDURMAZ. ('raporu sahibe e-posta gonder' icin owner_email zinciri.)"""
+    """Hasta sahibinin e-postasi ('raporu sahibe e-posta gonder' icin owner_email zinciri)."""
+    return _lookup_owner(patient_uuid, "owner_email")
+
+
+def _lookup_owner(patient_uuid: str, alan: str) -> str:
+    """Hasta kaydının sahip alanını (`owner_email` / `owner`) PatientDatabase'ten (UUID ile) getir. Bulunamazsa ''.
+    Best-effort: hata seansi DURDURMAZ."""
     if not patient_uuid:
         return ""
     try:
@@ -3642,9 +3660,9 @@ def _lookup_owner_email(patient_uuid: str) -> str:
         p = pdb.get_patient(patient_uuid)
         if not p:
             return ""
-        return (p.get("owner_email") or "").strip()
+        return (p.get(alan) or "").strip()
     except Exception:
-        logging.getLogger(__name__).debug("_lookup_owner_email hatasi", exc_info=True)
+        logging.getLogger(__name__).debug("_lookup_owner(%s) hatasi", alan, exc_info=True)
         return ""
 
 
@@ -4755,11 +4773,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             except Exception:
                 logging.getLogger(__name__).debug("set_session_meta(start) hatasi", exc_info=True)
             # Sahip e-postasini seans-parametresi olarak yaz (history JOIN'i bunu okur).
-            if owner_email:
-                try:
-                    db.set_session_parameter(_sid, "patient_owner_email", owner_email, "")
-                except Exception:
-                    logging.getLogger(__name__).debug("set_session_parameter(owner_email) hatasi", exc_info=True)
+            _sahibi_seansa_yaz(db, _sid, owner_email, (_hasta_kaydi.get("kayit") or {}).get("owner"))
             # ⚠️ DENETİM İZİNİ SEANSA BAĞLA (kampanya bulgusu S11, 2026-08-15).
             # `session_started` olaylarında `session_events.session_id` NULL'dur ve bu KASITLIDIR:
             # olay, DB seans satırı OLUŞMADAN ÖNCE yazılır (önce-iz-sonra-satır). Ama bağlantı
@@ -5620,8 +5634,7 @@ def start_ai_session(
                     frequency_hz=(kayit or {}).get("frek_hz"),
                     intensity_mt=(kayit or {}).get("doz_mT"),
                 )
-                if _sahip_epostasi:
-                    _db.set_session_parameter(_ai_sid, "patient_owner_email", _sahip_epostasi, "")
+                _sahibi_seansa_yaz(_db, _ai_sid, _sahip_epostasi, _lookup_owner(_hasta_kimligi, "owner"))
                 # Y386: ODAK sürüş amacı (odaklı / hedefte en yüksek alan) — VERİ (kod), çevrilmez
                 if (kayit or {}).get("amac"):
                     _db.set_session_parameter(_ai_sid, "odak_amac", str(kayit["amac"]), "")
@@ -6120,10 +6133,9 @@ def _session_duration_watchdog():
                     # SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK. INC-D-52: STOP teyitsizse
                     # "✅ tamamlandı" DENMEZ (yukarıdaki BLD-1 "HÂLÂ ÇALIŞIYOR olabilirler" ile çelişirdi).
                     if _bekledi:
+                        _dk = int(AI_PRO_BEKLEME_TAVANI_S // 60)
                         _bildir(
-                            lambda d: ceviri.t(
-                                "bildirim.aiProBeklemeDoldu", dil=d, dakika=int(AI_PRO_BEKLEME_TAVANI_S // 60)
-                            ),
+                            lambda d, dk=_dk: ceviri.t("bildirim.aiProBeklemeDoldu", dil=d, dakika=dk),
                             "warning",
                             live_state.cihaz_meta("BLD-6"),
                         )

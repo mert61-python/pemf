@@ -780,7 +780,12 @@ _GECERLI_CAM = ("gradcam++", "gradcam", "eigencam", "hirescam")
 
 
 @app.post("/infer/thermal")
-def infer_thermal(file: UploadFile = File(...), explain: str = Form(None), xai_method: str = Form(None)):
+def infer_thermal(
+    file: UploadFile = File(...),
+    explain: str = Form(None),
+    xai_method: str = Form(None),
+    xai_gosterim: str = Form(None),
+):
     """Termal görüntü → sağlık sınıflandırma (GhostNetV2 ONNX, GPU).
 
     explain=true → Grad-CAM ısı haritası (Faz 2 paritesi — router ile TEK-KAYNAK
@@ -825,7 +830,14 @@ def infer_thermal(file: UploadFile = File(...), explain: str = Form(None), xai_m
                 from pemf_ai.cat_thermal import inference_cat_thermal as _ict
 
                 # AI1.X1 paritesi: harita GÖSTERİLEN tahmini açıklar (router ile aynı); varsayılan HiRes-CAM
-                _x = _ict.xai_termal_isi_haritasi(tmp, None, xai_method or "hirescam", hedef_sinif=result.get("label"))
+                # B-G5AI-4 paritesi: kontur yalnız istemci isterse (`xai_gosterim=kontur`)
+                _x = _ict.xai_termal_isi_haritasi(
+                    tmp,
+                    None,
+                    xai_method or "hirescam",
+                    hedef_sinif=result.get("label"),
+                    kontur=xai_gosterim == "kontur",
+                )
                 yanit["xai_image_base64"] = _x["xai_image_base64"]
                 yanit["xai_method"] = _x.get("method")
                 yanit["xai_hedef"] = _x.get("hedef")

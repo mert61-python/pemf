@@ -23,9 +23,10 @@ Kullanim:
   python inference_cat_thermal.py
 """
 
+import argparse
 import os
 import sys
-import argparse
+
 import numpy as np
 from PIL import Image
 
@@ -33,8 +34,10 @@ _DIR = os.path.dirname(os.path.abspath(__file__))
 try:
     from pemf_backend.ai.model_downloader import modul_yani_agirlik as _modul_yani
 except Exception:  # utils yolu yoksa (izole kullanim) eski davranis
+
     def _modul_yani(yerel, _repo):
         return yerel
+
 
 AVAILABLE_MODELS = {
     "GhostNetV2": os.path.join(_DIR, "GhostNetV2.onnx"),
@@ -56,6 +59,7 @@ class CatThermalPredictor:
         if onnx_path is None or not os.path.exists(onnx_path):
             try:
                 from pemf_backend.ai.model_downloader import download_model_sync
+
                 repo_path = f"ai_hub/cat_thermal/{model_name}.onnx"
                 onnx_path = download_model_sync(repo_path)
             except Exception as e:
@@ -82,7 +86,7 @@ class CatThermalPredictor:
         arr = np.array(img, dtype=np.float32) / 255.0
         arr = (arr - MEAN) / STD
         arr = arr.transpose(2, 0, 1)  # HWC → CHW
-        return arr[np.newaxis, ...]   # add batch dim
+        return arr[np.newaxis, ...]  # add batch dim
 
     def predict(self, image_path, threshold=0.5):
         """Predict health status from thermal image.
@@ -118,13 +122,15 @@ class CatThermalPredictor:
                 result["image"] = os.path.basename(path)
                 results.append(result)
             except Exception as e:
-                results.append({
-                    "image": os.path.basename(path),
-                    "label": "ERROR",
-                    "probability_sick": 0.0,
-                    "confidence": 0.0,
-                    "error": str(e)[:100],
-                })
+                results.append(
+                    {
+                        "image": os.path.basename(path),
+                        "label": "ERROR",
+                        "probability_sick": 0.0,
+                        "confidence": 0.0,
+                        "error": str(e)[:100],
+                    }
+                )
         return results
 
 
@@ -160,7 +166,9 @@ def _build_thermal_model_pt(pt_path: str, backbone_name: str = "ghostnetv2_100.i
                 dummy = torch.randn(2, 3, IMGSZ, IMGSZ)
                 feat_dim = self.backbone(dummy).shape[1]
             self.classifier = nn.Sequential(
-                nn.Linear(feat_dim, 256), nn.ReLU(), nn.Dropout(0.3),
+                nn.Linear(feat_dim, 256),
+                nn.ReLU(),
+                nn.Dropout(0.3),
                 nn.Linear(256, 1),
             )
 
@@ -171,7 +179,7 @@ def _build_thermal_model_pt(pt_path: str, backbone_name: str = "ghostnetv2_100.i
     model = ThermalClassifier(backbone_name)
     sd = torch.load(pt_path, map_location="cpu", weights_only=True)
     if any(k.startswith("_orig_mod.") for k in sd.keys()):
-        sd = {k[len("_orig_mod."):] if k.startswith("_orig_mod.") else k: v for k, v in sd.items()}
+        sd = {k[len("_orig_mod.") :] if k.startswith("_orig_mod.") else k: v for k, v in sd.items()}
     model.load_state_dict(sd)
     return model.eval()
 
@@ -184,8 +192,9 @@ TERMAL_XAI_SINIFLARI = ("Sick", "Healthy")
 TERMAL_SINIF_AYIRAN_YONTEMLER = ("hirescam", "gradcam")
 
 
-def termal_cam_haritasi(image_path: str, hedef_sinif: str | None = None, pt_path: str | None = None,
-                        method: str = "hirescam"):
+def termal_cam_haritasi(
+    image_path: str, hedef_sinif: str | None = None, pt_path: str | None = None, method: str = "hirescam"
+):
     """CAM isi haritasi — TAHMIN EDILEN sinifin kaniti (AI1.X1, hoca XAI v3 `xai_thermal_v2.py`).
 
     ⚠️ Eskiden hedef HEP `class_idx=0` = +Sick lojitiydi ("Saglikli" tahmininde "Hasta" aciklaniyordu). Grad-CAM++
@@ -196,7 +205,6 @@ def termal_cam_haritasi(image_path: str, hedef_sinif: str | None = None, pt_path
     if hedef_sinif is not None and hedef_sinif not in TERMAL_XAI_SINIFLARI:
         raise ValueError(f"Termal XAI hedefi gecersiz: {hedef_sinif!r} (beklenen: {TERMAL_XAI_SINIFLARI})")
     import torch
-
     from pemf_ai.xai_utils.grad_cam import GradCAMExplainer
 
     if pt_path is None:
@@ -230,16 +238,20 @@ def termal_cam_haritasi(image_path: str, hedef_sinif: str | None = None, pt_path
             with torch.no_grad():
                 hedef_sinif = "Sick" if float(model(x_t).reshape(-1)[0]) >= 0.0 else "Healthy"
         isaret = 1.0 if hedef_sinif == "Sick" else -1.0
-        expl = GradCAMExplainer(model, target_layer=model_raw.backbone.blocks[-1],
-                                 method=method, device=device)
+        expl = GradCAMExplainer(model, target_layer=model_raw.backbone.blocks[-1], method=method, device=device)
         # isaretli hedef: Sick -> +lojit, Healthy -> -lojit (cikti (B, 1))
         heatmap = expl.explain(x_t, target=lambda cikti, s=isaret: s * cikti[..., 0])
     return img_rgb, heatmap, hedef_sinif
 
 
-def xai_termal_isi_haritasi(image_path: str, pt_path: str | None = None,
-                             method: str = "hirescam", alpha: float = 0.5,
-                             hedef_sinif: str | None = None) -> dict:
+def xai_termal_isi_haritasi(
+    image_path: str,
+    pt_path: str | None = None,
+    method: str = "hirescam",
+    alpha: float = 0.5,
+    hedef_sinif: str | None = None,
+    kontur: bool = True,
+) -> dict:
     """Termal goruntu icin CAM isi haritasi — BELLEK-ICI base64 (disk yok, karar #3).
 
     Binary sigmoid model squeeze sorunu _NoSqueeze ile cozulur (bkz. XAI_INTEGRATION §9.5); harita TAHMIN EDILEN
@@ -247,24 +259,27 @@ def xai_termal_isi_haritasi(image_path: str, pt_path: str | None = None,
     cagirir ve gosterdigi tahmini `hedef_sinif` ile gecirir (kapi-paritesi dersi).
 
     UX-022: harita termal goruntuye KARISTIRILMAZ (jet kirmizisi ile termal "sicak" kirmizi-sarisi ayirt edilemiyordu) —
-    tek renk KONTUR (`kontur_to_array`); `alpha` imza uyumu icin kalir (kontur kipinde kullanilmaz).
-    Doner: {"xai_image_base64": <jpg b64 overlay>, "method": ..., "hedef": "Sick" | "Healthy" | None, "gosterim": "kontur"}
+    tek renk KONTUR (`kontur_to_array`). `kontur=False` (B-G5AI-4: konturu anlatamayan eski istemci) → eski jet karisimi
+    (`blend_to_array`, `alpha`) ve `gosterim` None.
+    Doner: {"xai_image_base64": <jpg b64 overlay>, "method": ..., "hedef": "Sick" | "Healthy" | None, "gosterim": "kontur" | None}
     """
     import cv2
-
-    from pemf_ai.xai_utils.overlay import kontur_to_array
+    from pemf_ai.xai_utils.overlay import blend_to_array, kontur_to_array
 
     img_rgb, heatmap, hedef = termal_cam_haritasi(image_path, hedef_sinif=hedef_sinif, pt_path=pt_path, method=method)
-    overlay = kontur_to_array(img_rgb, heatmap)
-    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(overlay, cv2.COLOR_RGB2BGR),
-                            [cv2.IMWRITE_JPEG_QUALITY, 85])
+    overlay = kontur_to_array(img_rgb, heatmap) if kontur else blend_to_array(img_rgb, heatmap, alpha=alpha)
+    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(overlay, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not ok:
         raise RuntimeError("XAI overlay JPG encode basarisiz")
     import base64 as _b64
 
     iddia = hedef if method in TERMAL_SINIF_AYIRAN_YONTEMLER else None
-    return {"xai_image_base64": _b64.b64encode(buf.tobytes()).decode("ascii"), "method": method, "hedef": iddia,
-            "gosterim": "kontur"}
+    return {
+        "xai_image_base64": _b64.b64encode(buf.tobytes()).decode("ascii"),
+        "method": method,
+        "hedef": iddia,
+        "gosterim": "kontur" if kontur else None,
+    }
 
 
 def main():
@@ -276,14 +291,18 @@ Ornekler:
   python inference_cat_thermal.py --image kedi_thermal.jpg
   python inference_cat_thermal.py --source thermal_images/ --threshold 0.4
   python inference_cat_thermal.py --model FastViT_T8 --image kedi.jpg
-""")
+""",
+    )
     parser.add_argument("--image", type=str, help="Tek goruntu yolu")
     parser.add_argument("--source", type=str, help="Klasor yolu")
-    parser.add_argument("--model", type=str, default=DEFAULT_MODEL,
-                        choices=list(AVAILABLE_MODELS.keys()),
-                        help=f"Model (default: {DEFAULT_MODEL})")
-    parser.add_argument("--threshold", type=float, default=0.5,
-                        help="Sick threshold (default: 0.5)")
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=DEFAULT_MODEL,
+        choices=list(AVAILABLE_MODELS.keys()),
+        help=f"Model (default: {DEFAULT_MODEL})",
+    )
+    parser.add_argument("--threshold", type=float, default=0.5, help="Sick threshold (default: 0.5)")
 
     args = parser.parse_args()
 
@@ -304,15 +323,18 @@ Ornekler:
         icon = "🟢" if result["label"] == "Healthy" else "🔴"
         print(f"\n  Goruntu: {args.image}")
         print(f"  Sonuc:   {icon} {result['label']}")
-        print(f"  Sick olasılığı: %{result['probability_sick']*100:.1f}")
-        print(f"  Guven:   %{result['confidence']*100:.1f}")
+        print(f"  Sick olasılığı: %{result['probability_sick'] * 100:.1f}")
+        print(f"  Guven:   %{result['confidence'] * 100:.1f}")
 
     elif args.source:
         # Klasor
         import glob
-        images = sorted(glob.glob(os.path.join(args.source, "*.jpg")) +
-                        glob.glob(os.path.join(args.source, "*.jpeg")) +
-                        glob.glob(os.path.join(args.source, "*.png")))
+
+        images = sorted(
+            glob.glob(os.path.join(args.source, "*.jpg"))
+            + glob.glob(os.path.join(args.source, "*.jpeg"))
+            + glob.glob(os.path.join(args.source, "*.png"))
+        )
         if not images:
             print(f"Goruntu bulunamadi: {args.source}")
             sys.exit(1)
@@ -328,8 +350,10 @@ Ornekler:
         print("-" * 70)
         for r in results:
             icon = "🟢" if r["label"] == "Healthy" else "🔴"
-            print(f"  {r['image']:38s} {icon} {r['label']:8s} "
-                  f"{r['probability_sick']*100:7.1f}% {r['confidence']*100:7.1f}%")
+            print(
+                f"  {r['image']:38s} {icon} {r['label']:8s} "
+                f"{r['probability_sick'] * 100:7.1f}% {r['confidence'] * 100:7.1f}%"
+            )
 
     else:
         # Interaktif
@@ -346,7 +370,9 @@ Ornekler:
 
                 result = predictor.predict(path, args.threshold)
                 icon = "🟢" if result["label"] == "Healthy" else "🔴"
-                print(f"  {icon} {result['label']} | Sick: %{result['probability_sick']*100:.1f} | Guven: %{result['confidence']*100:.1f}")
+                print(
+                    f"  {icon} {result['label']} | Sick: %{result['probability_sick'] * 100:.1f} | Guven: %{result['confidence'] * 100:.1f}"
+                )
 
             except KeyboardInterrupt:
                 print("\n  Cikis.")

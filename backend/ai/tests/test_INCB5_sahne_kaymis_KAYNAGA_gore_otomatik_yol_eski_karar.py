@@ -97,7 +97,8 @@ def test_KARSIT_karar_tablosu_KAYNAGA_gore(kok, ham):
     bos = np.zeros_like(und)
     uygunsuz = {**kal, "referans": {**kal["referans"], "sahne_denetimi": False}}
     kaymis = fy.duzelt(_dondur(ham, *KUCUK_KAYMALAR[0]))
-    for kaynak in ("surus", "kapi", "hazirlik"):  # UX-080: hazırlık başı kendiliğinden denetim de OTOMATİK yol
+    # UX-080: hazırlık başı kendiliğinden denetim de OTOMATİK yol · "dogrula": kalibrasyonun "Doğrula" karesi pozu kendiliğinden tazeler
+    for kaynak in ("surus", "kapi", "hazirlik", "dogrula"):
         assert _kik()._sahne_kaymis(kal, bos, kaynak) is False, (
             f"{kaynak}: ölçülemeyen sahne otomatik yolda kaymış SAYILMAZ"
         )
@@ -114,7 +115,7 @@ def test_KARSIT_karar_tablosu_KAYNAGA_gore(kok, ham):
     )
     # referans kare yok → her kaynakta False AYNEN
     refsiz = {k: v for k, v in kal.items() if k != "_referans_gri"}
-    for kaynak in ("ekran", "surus", "kapi"):
+    for kaynak in ("ekran", "surus", "kapi", "dogrula"):
         assert _kik()._sahne_kaymis(refsiz, bos, kaynak) is False, kaynak
 
 

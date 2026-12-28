@@ -152,6 +152,16 @@ IC_ALANLAR = frozenset(
         "_xai_istendi",
         "per_well",
         "bulunamadi",
+        # Petri / Fantom hesap gövdeleri (arayüz `GOSTERIM_DISI` ile aynı)
+        "plausibility",
+        "resize",
+        "plate",
+        "classification",
+        "layout",
+        "ring",
+        "phantom_frame",
+        "yolo_ayar",
+        "kip",
         # ayrı ele alınanlar (aşağıda özel bölümler)
         "top_probability",
         "low_confidence",
@@ -240,6 +250,11 @@ ETIKETLER = {
     "tumor_regions": "ai.etiket.tumor_regions",
     "healthy_regions": "ai.etiket.healthy_regions",
     "yon_notu": "ai.etiket.yon_notu",
+    # Petri / Fantom: raporun okuyucusu, denetimlerin atlandığını ve kabin kalibrasyonunun geçerli olup olmadığını görür
+    "kosulsuz": "ai.etiket.kosulsuz",
+    "kalibrasyon": "ai.etiket.kalibrasyon",
+    "gecerli": "ai.etiket.gecerli",
+    "tarih": "ai.etiket.tarih",
 }
 
 #: Bilinen İngilizce / iç değerler → okunur metin (küçük harf anahtar; katalog ANAHTARI `ai.deger.*`). Arayüz `VALUE_LABELS` + sade açıklamalar.
@@ -447,7 +462,7 @@ def _metne_cevir(deger: Any, anahtar: str = "") -> str:
                 continue
             ic.append(f"{ceviri.t(etiket_anahtari)}: {_metne_cevir(v, str(k))}")
         return ("; ".join(ic) or "—")[:AZAMI_DEGER_UZUNLUGU]
-    s = turkce_deger(deger)
+    s = _tarih(deger) if anahtar == "tarih" else turkce_deger(deger)
     if len(s) > AZAMI_DEGER_UZUNLUGU:
         return s[:AZAMI_DEGER_UZUNLUGU] + ceviri.t("ai.rapor.kirpildi", n=len(s))
     return s
@@ -596,6 +611,8 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
         for anahtar, deger in detay.items():
             if _gizli_mi(anahtar) or (anahtar == "prediction" and isinstance(deger, dict)):
                 continue
+            if anahtar == "kosulsuz" and deger is not True:
+                continue  # yalnız denetimler ATLANDIYSA söylenir
             etiket_anahtari = ETIKETLER.get(str(anahtar))
             if not etiket_anahtari:
                 atlanan += 1  # bilinmeyen alan adı HAM gösterilmez (okuyucu: veteriner / hayvan sahibi)

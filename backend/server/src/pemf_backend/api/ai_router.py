@@ -1275,7 +1275,7 @@ def _dogrulama_bekcisi_baslat(gecerli) -> _ai_threading.Event:
                 _surus_muhasebesi.yokla()  # BG60: uyku boşluğu sürüş süresine eklenmez
                 _dogrulama_bekcisi_turu(gecerli)
             except Exception:
-                dongu_hatasini_bildir("AI Pro: konum bekçisi turu hatası", logger=logger)
+                dongu_hatasini_bildir("AI Pro konum bekcisi tur hatasi", logger=logger)
 
     _ai_threading.Thread(target=_kos, daemon=True, name="ai-pro-dogrulama").start()
     return bitti
@@ -4897,10 +4897,13 @@ async def analyze_thermal(
     image_base64: str = Form(None),
     explain: bool = Form(False),
     xai_method: str = Form("hirescam"),
+    xai_gosterim: str = Form(""),
 ):
     """GhostNetV2 Termal Analiz (+opsiyonel CAM ısı haritası — Faz 2 + §KALAN A6:
     CAM yöntemi dışa açıldı, allowlist'li). AI1.X1: harita TAHMİN EDİLEN sınıfı açıklar (varsayılan HiRes-CAM;
-    Grad-CAM++ tek lojitte sınıf-duyarsız) ve açıklanan sınıf `xai_hedef` olarak döner."""
+    Grad-CAM++ tek lojitte sınıf-duyarsız) ve açıklanan sınıf `xai_hedef` olarak döner.
+    `xai_gosterim=kontur`: istemci kontur ölçeğini anlatabiliyor → tek renk kontur (UX-022). İstenmezse eski renkli karışım: 2.4.2
+    telefonu haritanın altına "kırmızı = bu karara güçlü katkı" yazar, kontur ona yanlış anlatılırdı (B-G5AI-4)."""
     if xai_method not in ("gradcam++", "gradcam", "eigencam", "hirescam"):
         raise HTTPException(status_code=422, detail=ceviri.t("ai.hata.xaiYontemi", xai_method=xai_method))
     try:
@@ -4909,7 +4912,7 @@ async def analyze_thermal(
                 "thermal",
                 file=file,
                 image_base64=image_base64,
-                data=({"explain": "true", "xai_method": xai_method} if explain else None),
+                data=({"explain": "true", "xai_method": xai_method, "xai_gosterim": xai_gosterim} if explain else None),
             )
         img = await _decode_image(file, image_base64, label="thermal")
         # SG.G4: termal makullik kapısı `_decode_image` içinde koştu (KESİN uyumsuz → 422, analiz yok). Geçen girdi doğrulanamadıysa
@@ -4945,7 +4948,9 @@ async def analyze_thermal(
 
                     _etiket = result.get("label")
                     _x = await asyncio.to_thread(
-                        lambda: _ict.xai_termal_isi_haritasi(tmp.name, None, xai_method, hedef_sinif=_etiket)
+                        lambda: _ict.xai_termal_isi_haritasi(
+                            tmp.name, None, xai_method, hedef_sinif=_etiket, kontur=xai_gosterim == "kontur"
+                        )
                     )
                     yanit["xai_image_base64"] = _x["xai_image_base64"]
                     yanit["xai_method"] = _x.get("method")

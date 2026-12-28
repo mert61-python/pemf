@@ -7612,6 +7612,13 @@
      ]
     },
     {
+     "metin": "AI Pro konum bekcisi tur hatasi",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
      "metin": "pemf/coil/{{_cid}}/control",
      "gerekce": "MQTT konusu (topic) — protokol",
      "turler": [

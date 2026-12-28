@@ -111,3 +111,28 @@ def test_yeniden_konumla_ucu_operator_DENEMESI_sayar(monkeypatch, sayac):
     r = TestClient(app).post("/api/ai/pro/calibrate", json={})
     assert r.status_code == 200, r.text
     assert sayac == {"deneme": 1, "bu_denemede": False}
+
+
+def test_hazirlik_baslat_ucu_operator_DENEMESI_sayar(monkeypatch, sayac):
+    """DA-41 devri (2.4.4): `/calibrate` ölçülüyordu, yeni hazırlık (`/hazirlik/baslat`) ölçülmüyordu — çağrı silinse kimse fark etmezdi."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from pemf_backend.api.ai_router import ai_router
+    from pemf_backend.cabin import kabin_kamerasi
+
+    app = FastAPI()
+    app.include_router(ai_router)
+    monkeypatch.setattr(kabin_kamerasi, "secili_kamera", lambda *a, **k: {"indeks": 0})
+    monkeypatch.setattr(air, "_ai_pro_surus_muhru", lambda: None)
+    monkeypatch.setattr(air, "_sabit_numune_referansini_birak", lambda: None)
+    for ad in ("_ai_hedef_modeli", "_ai_organ_id", "_ai_relocalize", "_ai_hazirlik_hata", "_ai_hazirlik_hata_kodu"):
+        monkeypatch.setattr(air, ad, getattr(air, ad))
+    monkeypatch.setattr(air, "_ai_hazirlik_hata_saglayici", None)
+    monkeypatch.setattr(air, "_ai_loop_active", False)
+    monkeypatch.setattr(air, "_ai_hazirlik_active", True)  # önizleme zaten çalışıyor → iş parçacığı / kamera AÇILMAZ
+    c = TestClient(app)
+    sayac["bu_denemede"] = True
+    assert c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 11, "model": "petri"}).status_code == 200
+    assert sayac == {"deneme": 1, "bu_denemede": False}
+    assert c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 11, "model": "petri"}).status_code == 200
+    assert sayac["deneme"] == 1, "ret görmeyen hazırlık deneme sayıldı"
