@@ -712,7 +712,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "calc(100vh - 150px)",
+     "metin": "calc(100vh - 200px)",
      "gerekce": "CSS değeri — metin değil",
      "turler": [
       "nesne"
@@ -2316,7 +2316,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "{{frequency_hz}} Hz",
+     "metin": "{{deger1}} Hz",
      "gerekce": "birim (Hz) — iki dilde aynı",
      "turler": [
       "dizi"
@@ -7469,7 +7469,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "{{frequency_hz}} Hz",
+     "metin": "{{deger1}} Hz",
      "gerekce": "birim (Hz) — iki dilde aynı (değer özeti, TreatmentHistoryScreen'den taşındı)",
      "turler": [
       "cagri"
