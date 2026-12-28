@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
+import { AudienceProvider } from '@/context/AudienceContext';
 import { setProfilBasligi } from '@/services/apiClient';
 
 export type UserMode = 'pet_owner' | 'veterinarian' | 'researcher' | null;
@@ -45,7 +46,7 @@ export const UserModeProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <UserModeContext.Provider value={value}>
-      {children}
+      <AudienceProvider value={userMode === 'pet_owner'}>{children}</AudienceProvider>
     </UserModeContext.Provider>
   );
 };

@@ -1,0 +1,105 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * Panel + Section — ekranın iki kabı (tasarım s. 5).
+ *
+ *   <Panel title="Son hastalar" action={<Button variant="link" label="Tümü" … />} flush>   // flush: gövde dolgusu yok (liste)
+ *   <Panel title="Doz" footer={<Button label="Kaydet" … />}>…</Panel>
+ *   <Section title="Bobin seçimi" hint="Kabin sensörü 3. bobinin altında">…</Section>        // panelin İÇİNDEKİ bölüm: çerçevesiz
+ *
+ * Panel içinde panel / kart kullanılmaz; alt bölüm `Section`dır.
+ */
+import { ReactNode } from "react";
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+
+export interface PanelProps {
+  title?: string;
+  icon?: ReactNode;
+  /** Başlık şeridinin sağı. */
+  action?: ReactNode;
+  /** Alt şerit: düğmeler. */
+  footer?: ReactNode;
+  /** Gövde dolgusuz: içinde `List` ya da görüntü varsa. */
+  flush?: boolean;
+  children?: ReactNode;
+  /** Yalnız yerleşim (flex, genişlik); renk / köşe / dolgu verilmez. */
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}
+
+export function Panel({ title, icon, action, footer, flush, children, style, testID }: PanelProps) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={[s.panel, flush && s.clip, style]} testID={testID}>
+      {title || action ? (
+        <View style={s.header}>
+          {icon ? tintIcon(icon, colors.textSecondary, s.iconBox.width) : null}
+          <Text style={s.title} accessibilityRole="header">{title}</Text>
+          {action}
+        </View>
+      ) : null}
+      <View style={flush ? null : s.body}>{children}</View>
+      {footer ? <View style={s.footer}>{footer}</View> : null}
+    </View>
+  );
+}
+
+export interface SectionProps {
+  title: string;
+  hint?: string;
+  action?: ReactNode;
+  children?: ReactNode;
+  testID?: string;
+}
+
+export function Section({ title, hint, action, children, testID }: SectionProps) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.section} testID={testID}>
+      <View style={s.sectionHeader}>
+        <Text style={s.sectionTitle} accessibilityRole="header">{title}</Text>
+        {action}
+      </View>
+      {hint ? <Text style={s.hint}>{hint}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    panel: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radius.panel, minWidth: 0 },
+    // Kenara dayanan satır / görüntü köşeyi taşmasın.
+    clip: { overflow: "hidden" },
+    header: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: d.space.md,
+      minHeight: d.phone ? 50 : d.control.min + d.space.md,
+      paddingVertical: d.space.xs,
+      paddingHorizontal: d.layout.pad,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line,
+    },
+    iconBox: { width: d.control.icon },
+    title: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    body: { padding: d.layout.pad, gap: d.space.lg },
+    footer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: d.space.md,
+      paddingVertical: d.space.lg,
+      paddingHorizontal: d.layout.pad,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+    },
+    section: { gap: d.space.md, minWidth: 0 },
+    sectionHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    sectionTitle: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    hint: { color: colors.textSecondary, fontSize: d.type.small },
+  });

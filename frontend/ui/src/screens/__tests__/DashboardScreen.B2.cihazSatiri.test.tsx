@@ -50,6 +50,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { colors } from "@/theme/tokens";
 
 const mockGet = apiGet as jest.Mock;
 const bobinler = (calisan: number) =>
@@ -176,11 +177,11 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
   it("özet tonu: kart uyumsuzken TEHLİKE rengi; eksik bobinde uyarı rengi", async () => {
     mockSnap = anlik({ stmUyum: { uyumlu: false } });
     const u = await ciz();
-    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe("#EF4444");
+    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.danger);
     mockSnap = anlik({ coils: bobinler(0).map((c) => (c.id === 7 ? { ...c, connected: false } : c)) });
     u.rerender(<DashboardScreen />);
     expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 6/7 bobin bağlı");
-    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe("#F59E0B");
+    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.warning);
   });
 });
 

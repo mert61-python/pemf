@@ -14,8 +14,8 @@
  *     geçişiyle mevcut renkler aynen taşınır; göç = stil objesini prop'a taşımak.
  *  3. `accessibilityState.selected` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez).
  *  4. Satır boşluğu `spacing.sm` (8) — ChipRow bunu tek yerden verir.
- *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş — pasif `panelSoft` zemin + çerçeve + `textMuted` yazı (6,2 : 1),
- *     seçili `primaryStrong` zemin + beyaz yazı (5,4 : 1, UX-075). Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
+ *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş (tasarım s. 5) — pasif panel rengi + `controlLine` kenar, seçili
+ *     `accentSoft` zemin + sarı kenar + ONAY İMİ: seçim yalnız renkle anlatılmaz. Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
  *     seçili belli değil (Sensörler "Zaman"). Renk veren çağıran (`style` / `textStyle`) AYNEN kalır — varsayılan yalnız
  *     o prop VERİLMEDİYSE uygulanır (aktif varsayılan da yalnız `activeStyle` / `activeTextStyle` yoksa).
  *
@@ -23,6 +23,7 @@
  */
 import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from "react-native";
+import { Check } from "lucide-react-native";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 
 export interface ChipProps {
@@ -70,7 +71,7 @@ export function Chip({
         styles.olcu,
       ]}
     >
-      {left}
+      {left ?? (active && style === undefined && activeStyle === undefined ? <Check color={colors.accent} size={16} /> : null)}
       <Text
         style={[
           styles.metin,
@@ -104,11 +105,11 @@ const styles = StyleSheet.create({
   },
   // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
   olcu: { minHeight: touch.min }, // UX-076: ≥ 44 (40 idi)
-  // SHP-11: renk vermeyen çağıranın varsayılanı (pasif 6,2 : 1 · seçili 5,4 : 1; seçili zemin pasiften ayrı).
-  varsayilan: { backgroundColor: colors.panelSoft, borderWidth: 1, borderColor: colors.border },
-  varsayilanAktif: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong },
-  varsayilanMetin: { color: colors.textMuted },
-  varsayilanAktifMetin: { color: colors.white },
+  // SHP-11: renk vermeyen çağıranın varsayılanı.
+  varsayilan: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.controlLine },
+  varsayilanAktif: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  varsayilanMetin: { color: colors.text },
+  varsayilanAktifMetin: { color: colors.text },
   metin: { fontSize: typography.small, fontWeight: "600" },
   satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });

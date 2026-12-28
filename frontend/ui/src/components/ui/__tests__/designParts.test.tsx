@@ -1,0 +1,176 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * TG2a — ortak parçaların sözleşmesi (tasarım s. 5): kap, panel, liste satırı, değer satırı, rozet, sekme, şerit, çip. Görünüş için değil,
+ * ekranların GÜVENDİĞİ davranış için: ayrı basış hedefleri, seçili hâlin renk dışında da belli olması, yer daralınca kesilmek yerine sarması.
+ */
+type Responsive = ReturnType<typeof import("@/hooks/useResponsive").useResponsive>;
+const mockWindow: { now: Partial<Responsive> } = { now: {} };
+jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now }));
+
+import { StyleSheet, Text, View } from "react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { List, ListDivider, ListGroupHeader, ListRow, ListSkeleton } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel, Section } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { colors } from "@/theme/tokens";
+
+const desktop = { width: 1707, height: 960, shellKind: "sidebar" as const, contentWidth: 1427 };
+beforeEach(() => { mockWindow.now = desktop; });
+const flat = (style: unknown) => (StyleSheet.flatten(style as object) ?? {}) as Record<string, unknown>;
+const Icon = (p: { color?: string; size?: number; name: string }) => <View testID={p.name} {...(p as object)} />;
+
+describe("Page", () => {
+  const order = () => screen.getAllByText(/^(ana|yan)$/).map((t) => t.props.children);
+  const tree = (extra = {}) => <Page testID="page" side={<Text>yan</Text>} {...extra}><Text>ana</Text></Page>;
+
+  it("KRİTİK: yer varken yan sütun 440 px ve yanda; 820 px'in altında alta iner, tam genişlik olur", () => {
+    const u = render(tree());
+    expect(flat(screen.getByTestId("page").props.style)).toMatchObject({ flexDirection: "row", maxWidth: 1640, alignSelf: "center" });
+    expect(flat(screen.getByTestId("page-side").props.style).width).toBe(440);
+    mockWindow.now = { ...desktop, contentWidth: 819 };
+    u.rerender(tree());
+    expect(flat(screen.getByTestId("page").props.style).flexDirection).toBeUndefined();
+    expect(flat(screen.getByTestId("page-side").props.style).width).toBeUndefined();
+    expect(order()).toEqual(["ana", "yan"]);
+  });
+  it("`sideFirst` yalnız tek sütunda öne alır; yan yanayken sağda kalır", () => {
+    const u = render(tree({ sideFirst: true }));
+    expect(order()).toEqual(["ana", "yan"]);
+    mockWindow.now = { ...desktop, contentWidth: 400 };
+    u.rerender(tree({ sideFirst: true }));
+    expect(order()).toEqual(["yan", "ana"]);
+  });
+  it("form / ayar sayfası soldan başlar ve 900 px'i geçmez; kimliksiz de çizilir", () => {
+    const u = render(<Page width="reading" testID="page"><Text>ana</Text></Page>);
+    expect(flat(screen.getByTestId("page").props.style)).toMatchObject({ maxWidth: 900, alignSelf: "flex-start" });
+    u.rerender(<Page side={<Text>yan</Text>}><Text>ana</Text></Page>);
+    expect(order()).toEqual(["ana", "yan"]);
+  });
+});
+
+describe("Panel · Section · Card", () => {
+  it("başlık ekran okuyucuya başlıktır; başlıksız panelde şerit, dipsizde alt şerit çizilmez; `flush` dolguyu kaldırır", () => {
+    const u = render(<Panel title="Doz" icon={<Icon name="i" />} action={<Text>Tümü</Text>} footer={<Text>Kaydet</Text>} testID="p"><Text>gövde</Text></Panel>);
+    expect(screen.getByRole("header").props.children).toBe("Doz");
+    expect(screen.getByTestId("i").props.color).toBe(colors.textSecondary);
+    expect(screen.getByTestId("p").children).toHaveLength(3);
+    const padding = () => flat(screen.getByText("gövde").parent?.parent?.props.style).padding;
+    expect(padding()).toBe(20);
+    u.rerender(<Panel flush testID="p"><Text>gövde</Text></Panel>);
+    expect(screen.queryByRole("header")).toBeNull();
+    expect(screen.getByTestId("p").children).toHaveLength(1);
+    expect(padding()).toBeUndefined();
+    expect(flat(screen.getByTestId("p").props.style).overflow).toBe("hidden");
+  });
+  it("bölüm ÇERÇEVESİZDİR (panel içinde kart olmaz); açıklaması ve sağ işi varsa çizilir", () => {
+    const u = render(<Section title="Bobinler" hint="3. bobin sensörün altında" action={<Text>Tümü</Text>} testID="s"><Text>x</Text></Section>);
+    const s = flat(screen.getByTestId("s").props.style);
+    expect([s.borderWidth, s.backgroundColor]).toEqual([undefined, undefined]);
+    expect(screen.getByText("3. bobin sensörün altında")).toBeTruthy();
+    u.rerender(<Section title="Bobinler" />);
+    expect(screen.queryByText("3. bobin sensörün altında")).toBeNull();
+  });
+  it("kart düzdür: panel rengi, tek renk çizgi, gölge yok; çağıranın yerleşim stili eklenir", () => {
+    render(<Card style={{ gap: 7 }}><Text>x</Text></Card>);
+    const s = flat(screen.getByText("x").parent?.parent?.props.style);
+    expect(s).toEqual({ backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: 10, padding: 20, gap: 7 });
+  });
+});
+
+describe("Liste satırı", () => {
+  it("KRİTİK: satıra basış ile sağdaki düğme AYRI hedeftir; düğmeye basınca satır açılmaz", () => {
+    const row = jest.fn(), start = jest.fn();
+    render(<ListRow title="Boncuk" subtitle="Kedi · Tekir" onPress={row} testID="row" trailing={<Text onPress={start}>Seans</Text>} chevron />);
+    expect(within(screen.getByTestId("row")).queryByText("Seans")).toBeNull();
+    fireEvent.press(screen.getByText("Seans"));
+    expect([row, start].map((f) => f.mock.calls.length)).toEqual([0, 1]);
+    fireEvent.press(screen.getByText("Boncuk"));
+    expect(row).toHaveBeenCalledTimes(1);
+  });
+  it("seçili satır yalnız renkle anlatılmaz: ekran okuyucuya bildirilir, solda çizgi vardır", () => {
+    const u = render(<ListRow title="Boncuk" icon={<Icon name="i" />} onPress={() => {}} selected testID="row" />);
+    const marker = () => u.UNSAFE_getAllByType(View).filter((v) => flat(v.props.style).width === 3);
+    expect(screen.getByTestId("row").props.accessibilityState).toEqual({ selected: true });
+    expect(marker().length).toBeGreaterThan(0);
+    u.rerender(<ListRow title="Boncuk" icon={<Icon name="i" />} onPress={() => {}} testID="row" />);
+    expect(screen.getByTestId("row").props.accessibilityState).toEqual({ selected: false });
+    expect(marker()).toHaveLength(0);
+  });
+  it("basılmayan satır düğme DEĞİLDİR; `leading` yuvanın yerine geçer; ad ve alt yazı kesilmez", () => {
+    render(<ListRow title="Karabaş" subtitle="Köpek" icon={<Icon name="i" />} leading={<Icon name="photo" />} meta={<Text>12 dk</Text>} testID="row" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByTestId("i")).toBeNull();
+    expect(screen.getByTestId("photo")).toBeTruthy();
+    for (const ad of ["Karabaş", "Köpek"]) expect(screen.getByText(ad).props.numberOfLines).toBeUndefined();
+  });
+  it("liste satırların ARASINA çizgi koyar (boş çocuk çizgi üretmez); gün başlığı başlıktır", () => {
+    render(<List><ListGroupHeader title="Bugün" />{null}<ListRow title="a" /><ListRow title="b" /></List>);
+    expect(screen.getByRole("header").props.children).toBe("Bugün");
+    expect(screen.UNSAFE_getAllByType(ListDivider)).toHaveLength(2);
+  });
+  it("beklerken satır YERİ görünür, ekran okuyucu ne beklendiğini duyar, hiçbir şey sonsuz dönmez", () => {
+    render(<ListSkeleton label="Hastalar yükleniyor" rows={4} testID="s" />);
+    expect(screen.getByRole("progressbar").props.accessibilityLabel).toBe("Hastalar yükleniyor");
+    expect(screen.UNSAFE_getAllByType(View).filter((v) => flat(v.props.style).width === 44).length).toBe(4);
+  });
+  it("satır sayısı verilmezse üç", () => {
+    render(<ListSkeleton label="Yükleniyor" />);
+    expect(screen.UNSAFE_getAllByType(View).filter((v) => flat(v.props.style).width === 44).length).toBe(3);
+  });
+});
+
+describe("Değer satırı · rozet · şerit", () => {
+  it("değer yazı, sayı ya da parça olabilir; sığmayınca alta iner", () => {
+    const u = render(<ValueRow label="Frekans" value="50 Hz" testID="v" />);
+    expect(flat(screen.getByTestId("v").props.style).flexWrap).toBe("wrap");
+    expect(screen.getByText("50 Hz")).toBeTruthy();
+    u.rerender(<ValueRow label="Seans" value={12} />);
+    expect(screen.getByText("12")).toBeTruthy();
+    u.rerender(<ValueRow label="Durum" value={<Badge label="Tamamlandı" tone="good" icon={<Icon name="i" />} />} />);
+    expect(flat(screen.getByText("Tamamlandı").props.style).color).toBe(colors.good);
+    expect(screen.getByTestId("i").props.color).toBe(colors.good);
+  });
+  it("rozet türü verilmezse nötr", () => {
+    render(<Badge label="Durduruldu" testID="b" />);
+    expect(flat(screen.getByTestId("b").props.style).backgroundColor).toBe(colors.surfaceSelected);
+  });
+  it.each([["warn", "alert"], ["danger", "alert"], ["info", undefined], ["good", undefined]] as const)("%s şeridi: ekran okuyucuya rol %s", (tone, role) => {
+    render(<Notice text="Cihaza bağlanılamıyor" tone={tone} testID="n" action={<Text>Bağlan</Text>} />);
+    expect(screen.getByTestId("n").props.accessibilityRole).toBe(role);
+    expect(screen.getByText("Bağlan")).toBeTruthy();
+  });
+  it("şerit türü verilmezse bilgi; kendi simgesi verilebilir", () => {
+    render(<Notice text="Kayıtlar bu bilgisayarda" icon={<Icon name="i" />} />);
+    expect(screen.getByTestId("i").props.color).toBe(colors.accent);
+  });
+});
+
+describe("Sekme · çip", () => {
+  it("seçili sekme bildirilir, basınca anahtarı gelir, uzun ad kesilmez", () => {
+    const onChange = jest.fn();
+    render(<Tabs value="a" onChange={onChange} items={[{ key: "a", label: "Hazır ayar (literatür)", icon: <Icon name="i" /> }, { key: "b", label: "Manuel", icon: <Icon name="j" /> }, { key: "c", label: "AI Pro" }]} />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.props.accessibilityState.selected)).toEqual([true, false, false]);
+    expect([screen.getByTestId("i").props.color, screen.getByTestId("j").props.color]).toEqual([colors.accent, colors.textSecondary]);
+    fireEvent.press(screen.getByText("Manuel"));
+    expect(onChange).toHaveBeenCalledWith("b");
+    expect(screen.getByText("Hazır ayar (literatür)").props.numberOfLines).toBeUndefined();
+  });
+  it("KRİTİK: seçili çipte onay imi vardır (seçim yalnız renkle anlatılmaz); rengini kendi veren eski çip DEĞİŞMEZ", () => {
+    const icons = () => screen.UNSAFE_root.findAll((n: { props: unknown }) => (n.props as { color?: string; size?: number })?.size === 16);
+    const u = render(<Chip label="Kusma" onPress={() => {}} active testID="c" />);
+    expect(icons().length).toBeGreaterThan(0);
+    expect(flat(screen.getByTestId("c").props.style)).toMatchObject({ backgroundColor: colors.accentSoft, borderColor: colors.accent });
+    u.rerender(<Chip label="Kusma" onPress={() => {}} testID="c" />);
+    expect(icons()).toHaveLength(0);
+    u.rerender(<Chip label="Kusma" onPress={() => {}} active activeStyle={{ backgroundColor: "#111111" }} style={{}} testID="c" />);
+    expect(icons()).toHaveLength(0);
+    expect(flat(screen.getByTestId("c").props.style).backgroundColor).toBe("#111111");
+  });
+});
