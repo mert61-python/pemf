@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * BG61 — profile göre metin tabloları (`deletionWording`, `retentionWording`): iki dilde dolu, doğru adla, yer tutucu kalmadan; tekil / çoğul.
- * Ekran davranışı: `KP3-PatientScreen-silme-kimlik`, `veriSaklamaMaskeKapali.D6_08`, `KP8-Settings-veriTasima-kollari`.
+ * Ekran davranışı: `KP3-PatientScreen-silme-kimlik`, `retentionCard.DS10`, `KP8-Settings-veriTasima-kollari`.
  */
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -33,16 +33,16 @@ it.each(DURUMLAR)("silme sözleri: %s (%s)", async (_ad, dil, profil, kendi, ote
 it.each([["tr", true], ["tr", false], ["en", true], ["en", false]] as const)("saklama sözleri (%s, araştırma: %s): süre ve sayılar yerinde; onay + geri alınamazlık söylenir", async (dil, arastirma) => {
   await i18n.changeLanguage(dil);
   const w = retentionWording(arastirma, 365);
-  // Sayılı üç uyarı ekranda seçilir (`SettingsScreen`; davranış: `veriSaklamaMaskeKapali.D6_08`), sözleri burada denetlenir.
+  // Sayılı üç uyarı ekranda seçilir (`SettingsScreen`; davranış: `retentionCard.DS10`), sözleri burada denetlenir.
   const ad = arastirma ? "saklamaArastirma" : "saklama";
   const maskPending = (count: number) => i18n.t(`ayarlar.${ad}.maskeBekleyen`, { count, gun: 365 });
   const anonymizePending = (count: number) => i18n.t(`ayarlar.${ad}.anonimBekleyen`, { count, gun: 1825 });
   const anonymizeOn = i18n.t(`ayarlar.${ad}.anonimOnayli`, { gun: 1825 });
   const ornek = /örne|sample/i;
-  const hepsi = [w.off, w.masked, w.awaiting, w.offAnonymize(1825), maskPending(1), maskPending(2), anonymizePending(1), anonymizePending(2), anonymizeOn];
+  const hepsi = [w.awaiting, maskPending(1), maskPending(2), anonymizePending(1), anonymizePending(2), anonymizeOn];
   expect(hepsi.filter((m) => ornek.test(m) !== arastirma || /\{\{|ayarlar\./.test(m))).toEqual([]);
-  for (const m of [w.masked, w.awaiting, maskPending(2)]) expect(m).toContain("365");
-  for (const m of [w.offAnonymize(1825), anonymizePending(2), anonymizeOn]) expect(m).toContain("1825");
+  for (const m of [w.awaiting, maskPending(2)]) expect(m).toContain("365");
+  for (const m of [anonymizePending(2), anonymizeOn]) expect(m).toContain("1825");
   for (const m of [maskPending(2), anonymizePending(2)]) {
     expect(m).toMatch(/^2 /);
     expect(m).toMatch(dil === "tr" ? /GERİ ALINAMAZ.*Onaylayana kadar hiçbir kayda dokunulmaz/ : /CANNOT BE UNDONE.*No record is touched until you approve/);

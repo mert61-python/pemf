@@ -120,7 +120,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // hasta adı yerine `[REDACTED]` görüyor ve sebebini hiçbir yerde bulamıyordu.
   interface RetentionDurum {
     // D2.58 (B-3.90): pending null = sayılamadı (DB hatası) — "0 bekleyen" yalanı yok; ekran söyler, onay düğmesi çıkmaz.
-    days: number; configured: boolean; acknowledged: boolean; pending: number | null; default: number;
+    // DS-10: süre SABİT 5 yıl (`days` bilgi). `needsDecision`: karar bekleyen bir iş var — kart yalnız o zaman çizilir.
+    days: number; needsDecision?: boolean; acknowledged: boolean; pending: number | null;
     // D2.55 · A-09: onay süreye ve maskeleme kapsamına bağlı. Kayıtlı ama geçersiz onay (süre/kapsam değişti) → approvalStale.
     approvedDays?: number | null; approvedCount?: number | null; approvalStale?: boolean;
     // D2.54 · A-06: 5 yıl inaktif hasta anonimleştirmesi — onay yoksa bekleyen sayı (sayılamazsa null) gösterilir, operatör onaylar.
@@ -143,7 +144,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   useEffect(() => { void retentionYukle(); }, [retentionYukle]);
 
   const retentionKaydet = useCallback(async (govde: {
-    days?: number; acknowledge?: boolean; acknowledge_days?: number; anonymize_acknowledge?: boolean; anonymize_revoke?: boolean;
+    acknowledge?: boolean; acknowledge_days?: number; anonymize_acknowledge?: boolean; anonymize_revoke?: boolean;
     clock_confirm?: boolean;
   }) => {
     setRetMesgul(true);
@@ -1078,25 +1079,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       {/* VERİ SAKLAMA — geri dönüşsüz maskeleme operatör kararıdır (2026-08-09 denetimi).
           Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir: KVKK silmeyi ister, açılmış
           bir dava dosyası saklamayı. Yazılım bu kararı sessizce almaz. */}
-      {uzmanProfil && retention && (
+      {/* DS-10: saklama süresi sabit 5 yıl, seçilecek bir şey yok → kart yalnız karar beklenirken (ya da onaylı anonimleştirme
+          geri alınabilsin diye) çizilir. */}
+      {uzmanProfil && retention && (retention.needsDecision || retention.anonymization?.acknowledged) ? (
         <Card style={styles.card}>
           <Text style={styles.cardTitle}>{t("ayarlar.saklama.baslik")}</Text>
           {isResearcher ? (
             <Text style={styles.intro}>{t("ayarlar.saklama.kapsam")}</Text>
           ) : null}
-          <Text style={styles.intro}>
-            {/* F2-3.5 (A-06 · Legal §6): maskeleme klinik ONAYI olmadan başlamaz — onaysız durumda "maskelenir" diye olmuş gibi anlatılmaz. */}
-            {retention.days > 0
-              ? retention.acknowledged
-                ? retentionText.masked
-                : retentionText.awaiting
-              : retentionText.off}
-            {/* D6.08 (B-3.2 · A-06): maskeleme kapalı ≠ "adlar süresiz saklanır" — 5 yıl inaktif hasta anonimleştirmesi (operatör
-                onayıyla, eşik backend'in `kvkk_anonimlestirme.ESIK_GUN`'u) maskelemeden AYRI işler; eşik yanıttan söylenir. */}
-            {retention.days > 0 || !retention.anonymization
-              ? null
-              : retentionText.offAnonymize(retention.anonymization.days)}
-          </Text>
+          {/* F2-3.5 (A-06 · Legal §6): maskeleme klinik ONAYI olmadan başlamaz — yalnız maskelenecek (ya da sayılamayan) kayıt varken sorulur. */}
+          {retention.pending !== 0 ? <Text style={styles.intro}>{retentionText.awaiting}</Text> : null}
 
           {/* F2-1.2 · A-73: saat ileri sıçradıysa ya da geride kaldıysa geri dönüşsüz adımlar operatör saati onaylayana dek bekler. */}
           {retention.clockSuspect ? (
@@ -1189,31 +1181,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               </TouchableOpacity>
             </>
           ) : null}
-
-          {/* SG.G3: `flex: 0` web'de esas genişliği %0 yapıyordu ("Kapalı" taşıyor, "1 yıl" iki satıra kırılıyordu) ve seçili
-              düğmenin kenar / yazı rengi seçilmeyenle AYNIYDI (`btnOutline` zaten primary) → seçili süre ayırt edilmiyordu.
-              Artık içerik genişliğinde, dokunma tabanında, seçili DOLGULU ve erişilebilir durumla söylenir. */}
-          <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
-            {[0, 365, 730, 1825].map((g) => {
-              const secili = retention.days === g;
-              return (
-                <TouchableOpacity key={g} style={[styles.saklamaSecenek, secili && styles.saklamaSecenekSecili]}
-                  disabled={retMesgul} onPress={() => retentionKaydet({ days: g })}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: secili, disabled: retMesgul }}
-                  // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-37 (5): `button` rolünde aria-selected GEÇERSİZ
-                  // (ARIA 1.2; WebView2 + NVDA / Narrator duyurmaz) → web'de geçiş düğmesi `aria-pressed`; yerelde accessibilityState.selected.
-                  aria-pressed={secili}
-                  accessibilityLabel={g === 0 ? t("ayarlar.saklama.maskeKapatEtiketi") : t("ayarlar.saklama.sureEtiketi", { gun: g })}>
-                  <Text style={[styles.btnOutlineText, secili && styles.saklamaSecenekSeciliMetin]} numberOfLines={1}>
-                    {g === 0 ? t("ayarlar.saklama.secenekKapali") : g === 365 ? t("ayarlar.saklama.secenek1Yil") : g === 730 ? t("ayarlar.saklama.secenek2Yil") : t("ayarlar.saklama.secenek5Yil")}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
         </Card>
-      )}
+      ) : null}
 
         </>
       ) : null}
@@ -1518,24 +1487,6 @@ const styles = StyleSheet.create({
   btnOutlineText: {
     color: colors.primary,
     fontWeight: "bold"
-  },
-  // SG.G3: saklama süresi seçenekleri — içerik genişliğinde (flex YOK), dokunma tabanı, seçili DOLGULU.
-  saklamaSecenek: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: touch.min,
-    minWidth: touch.min + 24,
-  },
-  saklamaSecenekSecili: {
-    backgroundColor: colors.primary,
-  },
-  saklamaSecenekSeciliMetin: {
-    color: colors.white,
   },
   statusText: {
     color: colors.primary,

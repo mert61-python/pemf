@@ -83,17 +83,17 @@ async function ekran() {
 
 const retentionGetSayisi = () => cagrilar.filter((c) => c.yontem === "GET" && c.yol === "/settings/retention").length;
 
-test("KRİTİK: süre 1825 → 365 düştü — önceki onayın neden geçmediği ve etkilenecek kayıt sayısı SÖYLENİR, onay GÖSTERİLEN süreyi gönderir", async () => {
+test("KRİTİK: süre 365 günken verilen onay (2.4.3) sabit 5 yıla geçince düştü — önceki onayın neden geçmediği ve etkilenecek kayıt sayısı SÖYLENİR, onay GÖSTERİLEN süreyi gönderir", async () => {
   expect(FIKSTUR.durum).toBe(200);
-  expect(FIKSTUR.govde).toMatchObject({ days: 365, acknowledged: false, pending: 1, approvedDays: 1825, approvalStale: true });
+  expect(FIKSTUR.govde).toMatchObject({ days: 1825, needsDecision: true, acknowledged: false, pending: 1, approvedDays: 365, approvalStale: true });
   await ekran();
   const metin = s.metin();
-  expect(metin).toMatch(/Önceki onay 1825 günlük süre içindi/);
+  expect(metin).toMatch(/Önceki onay 365 günlük süre içindi/);
   expect(metin).toMatch(/yeni onay gerekiyor/);
-  expect(metin).toMatch(/1 seans kaydı 365 günlük süreyle maskelenmeyi bekliyor/);
+  expect(metin).toMatch(/1 seans kaydı 1825 günlük süreyle maskelenmeyi bekliyor/);
   await s.tikla(ONAY_ETIKETI);
   const post = cagrilar.filter((c) => c.yontem === "POST" && c.yol === "/settings/retention");
-  expect(post.map((c) => c.govde)).toEqual([{ acknowledge: true, acknowledge_days: 365 }]);
+  expect(post.map((c) => c.govde)).toEqual([{ acknowledge: true, acknowledge_days: 1825 }]);
 });
 
 test("KRİTİK: onay 409 ile reddedilirse (süre arada değişti) ekran YENİLENİR — operatör güncel süreyi görür", async () => {
@@ -111,7 +111,7 @@ test("KARŞIT: eski biçim onay (süresi bilinmiyor) — 'eski sürüm' denir; g
   expect(s.metin()).toMatch(/hangi süreye verildiğini taşımıyor/);
   await s.sok();
   s = new Sahne();
-  Object.assign(retentionGovde, { acknowledged: true, pending: 0, approvalStale: false, approvedDays: 365, approvedCount: 1 });
+  Object.assign(retentionGovde, { needsDecision: false, acknowledged: true, pending: 0, approvalStale: false, approvedDays: 1825, approvedCount: 1 });
   await ekran();
   expect(s.varMi(ONAY_ETIKETI)).toBe(false);
   expect(s.metin()).not.toMatch(/yeni onay gerekiyor/);
