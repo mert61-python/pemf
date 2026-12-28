@@ -29,6 +29,7 @@
     "aciklama": "Shows the whole program with sample data. The real device does not run and nothing is recorded.",
     "dugme": "Demo mode"
   },
+  "hedefAdi": "Look on the screen for: \"{{ad}}\"",
   "ileri": "Next",
   "kapanis": {
     "acilDurdur": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",

@@ -177,7 +177,7 @@
    "aciklama": "eşleştirme, yedek parolası, sistem bilgisi, ağ geçidi, güncelleme bantları",
    "durum": "tamam",
    "metin": 144,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 22
   },
   {
    "ad": "arayuz-04-hasta",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 109
+   "dosyaSayisi": 111
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1803,6 +1803,17 @@
    ],
    "birlesikIstisna": [],
    "not": "DK (istem 61) 5b GY-B1: baskı yardımcısı — metin çağırandan gelir (kendi metni YOK)"
+  },
+  "frontend/ui/src/utils/localeUpperCase.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03b-ayarlar-bilesen",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/domain/HastaHizliSecim.tsx": {
    "yuzey": "arayuz",
@@ -5665,6 +5676,17 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici motoru (G8.1) — saf indirgeyici, kullanıcı metni YOK"
   },
+  "frontend/ui/src/ogretici/nativeTarget.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/ogretici/olcucu.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5722,6 +5744,17 @@
    "not": "SHP-23 (1) tanıtım kipi sahte kart (G8.1) — örnek adlar çağırandan (t(ogretici.ornek.*)); kullanıcı metni YOK"
   },
   "frontend/ui/src/ogretici/topBandHeight.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/ogretici/useNativeTarget.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

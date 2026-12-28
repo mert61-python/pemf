@@ -25,10 +25,17 @@ interface Props {
   compact?: boolean;
 }
 
+/** DA-42 (INC-A-53 DV-2): liste kısaltılırken okunmamış hata dışarıda kalmaz; sıra (en yeni üstte) değişmez. */
+function gorunecekler(hepsi: AppNotification[], enFazla: number): AppNotification[] {
+  const oncelikli = [...hepsi.filter((n) => n.level === "error" && !n.read), ...hepsi];
+  const secilen = new Set([...new Set(oncelikli)].slice(0, enFazla));
+  return hepsi.filter((n) => secilen.has(n));
+}
+
 export function NotificationCenter({ maxVisible = 20, compact = false }: Props) {
   const { t } = useTranslation();
   const { snapshot, unreadCount, markAllRead, clearNotifications } = useLiveData();
-  const notifications = (snapshot.notifications ?? []).slice(0, maxVisible);
+  const notifications = gorunecekler(snapshot.notifications ?? [], maxVisible);
 
   // DÜŞÜK fix: "Temizle" tüm bildirim geçmişini geri-DÖNÜLEMEZ siler (yanlış-dokunuşla tıbbi uyarı geçmişi
   // kaybolur) → onay iste.

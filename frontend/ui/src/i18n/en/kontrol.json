@@ -225,7 +225,7 @@
       "ayarSinirDisi": "The {{alan}} value is outside the module's limits — bring the value within the limits.",
       "baglanamadi": "Could not connect to the module board ({{neden}}) — check that the board is plugged in and switched on.",
       "baglanti": "Could not reach the server — check the connection and try again.",
-      "baslatmaIptal": "Start cancelled — a stop command arrived in the meantime; start the module again if needed.",
+      "baslatmaIptal": "Start canceled — a stop command arrived in the meantime; start the module again if needed.",
       "etkinModulYok": "No module selected — select a module first.",
       "gizli": "Developer modules are off — turn them on in Settings → Service (installer) → Developer modules.",
       "modulYok": "Module not found — check the module folder and its modul.json file.",

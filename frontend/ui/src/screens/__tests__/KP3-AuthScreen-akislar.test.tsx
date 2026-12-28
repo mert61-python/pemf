@@ -56,6 +56,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AuthScreen } from "@/screens/AuthScreen";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const sb = (jest.requireMock("@supabase/supabase-js") as { __auth: Record<string, jest.Mock> }).__auth;
@@ -200,7 +201,7 @@ describe("kayıt", () => {
     await kayitKipi(u);
     await yaz(u, "giris.alan.eposta", "ogr@uni.edu.tr");
     expect(u.getByText(T("giris.arastirmaIpucu"))).toBeTruthy();
-    expect(u.getByText(T("giris.klinik.kurumBaslik"))).toBeTruthy();
+    expect(u.getByText(localeUpperCase(T("giris.klinik.kurumBaslik")))).toBeTruthy();
     await yaz(u, "giris.alan.sifre", "Parola123");
     await yaz(u, "giris.alan.sifreTekrar", "Parola123");
     await klavyeGit(u, "giris.klinik.acilTelefon");

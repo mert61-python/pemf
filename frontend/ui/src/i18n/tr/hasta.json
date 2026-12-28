@@ -67,9 +67,9 @@
   },
   "gozlem": {
     "baslik": "📝 Seans Gözlem Notu",
-    "baslikNumune": "📝 Numune Gözlem Notu",
+    "baslikNumune": "📝 Örnek Gözlem Notu",
     "ekGozlem": "Ek gözlemler…",
-    "ekGozlemNumune": "Numune gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)",
+    "ekGozlemNumune": "Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)",
     "gerekceYok": "Gerekçe bildirilmedi.",
     "hastaTepkisi": "Hasta tepkisi",
     "kaydedilemedi": "Not kaydedilemedi",
@@ -79,7 +79,7 @@
     "notlarEtiketi": "Gözlem notları",
     "reddedildi": "Sunucu isteği reddetti ({{durum}}). {{gerekce}}\n\nNotunuz burada duruyor — tekrar deneyebilirsiniz.",
     "satirAc": "📝 Gözlem notu ekle (isteğe bağlı) ›",
-    "satirAcNumune": "📝 Numune gözlem notu ekle (isteğe bağlı) ›",
+    "satirAcNumune": "📝 Örnek gözlem notu ekle (isteğe bağlı) ›",
     "satirAtla": "Gözlem notunu atla",
     "tepki": {
       "endiseli": "Endişeli",

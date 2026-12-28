@@ -161,8 +161,8 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
     // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. kartı (eski "3 + 1") yakalamazdı.
-    expect(u.getAllByText(/Aktif Frekans|Bağlı Bobin|Yoğunluk/, { includeHiddenElements: true })).toHaveLength(3);
-    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).toBeNull();
+    expect(u.getAllByText(/AKTİF FREKANS|BAĞLI BOBİN|YOĞUNLUK/, { includeHiddenElements: true })).toHaveLength(3);
+    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).toBeNull();
     expect(olcumler).toBeTruthy();
   });
 
@@ -181,7 +181,7 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByText("Otomatik")).toBeTruthy();
     expect(u.getByText("Çalışan bobin: 1 | Kalan: 12 dk")).toBeTruthy();
     // seans kartı YOKKEN kalan süre ölçü kartında da (kritik `ana.kalanSure`; kart varken yalnız kartta — UX-010)
-    expect(u.queryByText("Kalan Süre", { includeHiddenElements: true })).not.toBeNull();
+    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).not.toBeNull();
     expect(u.queryByText("12 dk")).not.toBeNull();
     mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, mode: "" } });
     u.rerender(<DashboardScreen />);

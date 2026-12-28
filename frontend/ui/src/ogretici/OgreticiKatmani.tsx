@@ -8,7 +8,8 @@
  *  - Şerit ve kapanış iletisi uygulamanın ÜSTÜNDE yer açar (içeriği aşağı iter, üstüne binmez).
  *  - Web (`olcucu.olcer`): şerit, karartma ve balon `UstKatman` portalında — açık pencerelerin (RN Modal) üstünde, kayan ACİL DURDUR'un
  *    altında. Karartmada vurgulanan GERÇEK öğe ve her ACİL DURDUR DELİK; balonun yeri ölçülür (`balonYerlestir`), uygun yer yoksa çizilmez.
- *  - Native: konum ölçülemez → karartma yok, balon da akışta (uygulamayı iter); dokunuş adımında [İleri] görünür.
+ *  - Native: karartma yok, balon akışta (uygulamayı iter); dokunuş dinlenemez → [İleri] görünür. Öğe halkayla gösterilir (`useNativeTarget`),
+ *    gösterilemiyorsa balon adını söyler (DA-41).
  * Tanıtım açılıp kapanınca sarılan uygulama YENİDEN KURULMAZ (aynı yerde, aynı anahtarla çizilir).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -29,6 +30,7 @@ import { olcucusuz, pencereAcikMi, webOlcucu, type AcikPencere, type HedefOlcucu
 import { OrnekUyari } from "@/ogretici/OrnekUyari";
 import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
 import { TopBandHeightContext } from "@/ogretici/topBandHeight";
+import { useNativeTarget } from "@/ogretici/useNativeTarget";
 
 /** Açık pencerelerin (RN-web Modal: 9999) üstünde, kayan ACİL DURDUR'un altında. */
 export const OGRETICI_WEB_KATMANI = GES_WEB_KATMAN - 1000;
@@ -88,8 +90,8 @@ const ornekYaz = (adim: Adim, olcucu: HedefOlcucu) => {
 
 /** Balonun içi: dil sorusu ya da etkin adım. `ileriAcik`: dokunuş adımı [İleri] ile de geçilir (dokunuş dinlenemiyor / hedef ekranda yok).
  *  `tekSatir` (DA-38): alçak ekranda balona yer yoksa metin ve düğmeler yan yana — ince şerit. */
-function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false }:
-  { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu; tekSatir?: boolean }) {
+function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = null }:
+  { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu; tekSatir?: boolean; hint?: string | null }) {
   const { t } = useTranslation();
   const tanitim = useTanitimDurumu();
   if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} bekle={o.formSoruluyor} />;
@@ -111,6 +113,7 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false }:
     <View style={[styles.balon, tekSatir && styles.balonSerit]} testID="ogretici-balon" accessibilityLiveRegion="polite">
       {tekSatir ? null : <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>}
       <Text style={[styles.metin, tekSatir && styles.metinSerit]} testID="ogretici-balon-metni">{adim.metin()}</Text>
+      {hint ? <Text style={styles.sayac} testID="ogretici-hedef-adi">{t("ogretici.hedefAdi", { ad: hint })}</Text> : null}
       {adim.ornek ? <OrnekUyari tur={adim.ornek} /> : null}
       {o.durum.yanlis > 0 ? (
         <Text style={styles.uyari} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
@@ -310,6 +313,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
 
   const kapanis = !acik ? o?.kapanis ?? null : null;
   const balonAkista = acik && !olcucu.olcer;
+  const native = useNativeTarget(o?.adim ?? null, balonAkista); // DA-41
   // Üst güvenli alan payını en üstteki öğe alır; altındaki uygulamaya 0 verilir (iki kez pay bırakılmaz).
   const ustDolu = serit || balonAkista || kapanis !== null;
   const icInsets = useMemo(() => (ustDolu ? { ...insets, top: 0 } : insets), [ustDolu, insets]);
@@ -325,7 +329,7 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
           {serit && !olcucu.olcer ? <Serit pay={insets} onCik={o.cik} /> : null}
           {balonAkista ? (
             <ScrollView style={{ flexGrow: 0, maxHeight: height / 2, marginTop: serit ? 0 : insets.top, ...yanPay }} testID="ogretici-akis-balonu">
-              <Balon o={o} olcucu={olcucu} ileriAcik />
+              <Balon o={o} olcucu={olcucu} ileriAcik hint={native.hint} />
             </ScrollView>
           ) : null}
           {kapanis ? (
@@ -348,6 +352,13 @@ export function OgreticiKatmani({ olcucu = Platform.OS === "web" ? webOlcucu : o
           <View style={styles.kok}>{children}</View>
         </TopBandHeightContext.Provider>
       </SafeAreaInsetsContext.Provider>
+      {balonAkista ? (
+        <View key="halka" ref={native.layerRef} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill} testID="ogretici-halka-katmani">
+          {native.rect ? (
+            <View testID="ogretici-halka" style={[styles.vurgu, { left: native.rect.x, top: native.rect.y, width: native.rect.w, height: native.rect.h }]} />
+          ) : null}
+        </View>
+      ) : null}
       {acik && olcucu.olcer ? (
         <UstKatman key="katman">
           <View style={[StyleSheet.absoluteFill, Platform.OS === "web" && webKatman]} pointerEvents="box-none" testID="ogretici-katmani">

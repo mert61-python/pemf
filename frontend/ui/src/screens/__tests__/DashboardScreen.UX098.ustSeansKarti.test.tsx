@@ -40,6 +40,7 @@ import { kritikMetin } from "@/i18n/kritik";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { StyleSheet } from "react-native";
 import { spacing } from "@/theme/tokens";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const BOS_SEANS = { isActive: false, mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 };
 const bobinler = (calisan: boolean) =>
@@ -125,7 +126,7 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     oturum = AKTIF;
     mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
     const u = await ciz();
-    expect(u.queryByText(i18n.t("ana.kalanSure"), { includeHiddenElements: true })).toBeNull();
+    expect(u.queryByText(localeUpperCase(i18n.t("ana.kalanSure")), { includeHiddenElements: true })).toBeNull();
     expect(u.queryByText(i18n.t("ana.aktifSeans"))).toBeNull();
     expect(u.queryByText(i18n.t("ana.dakika", { dk: 30 }))).toBeNull();
   });

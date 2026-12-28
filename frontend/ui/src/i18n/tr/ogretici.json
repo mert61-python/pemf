@@ -29,6 +29,7 @@
     "aciklama": "Programı örnek verilerle baştan sona gösterir. Gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "dugme": "Gösterim kipi"
   },
+  "hedefAdi": "Ekranda arayın: \"{{ad}}\"",
   "ileri": "İleri",
   "kapanis": {
     "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",

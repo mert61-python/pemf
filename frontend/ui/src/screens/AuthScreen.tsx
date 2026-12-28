@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Mail, Lock, Eye, EyeOff, Check, X, ArrowRight, GraduationCap, User, Phone, Building2, MapPin, Home, Stethoscope } from "lucide-react-native";
 import type { ComponentType } from "react";
 import { colors, spacing, radius, typography, rf, rs, touch } from "@/theme/tokens";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 import { passwordChecks, isPasswordValid, isEmailValid, isResearchEmail } from "@/services/authApi";
 import { signUpUser, signInUser, sendPasswordReset } from "@/services/supabaseAuth";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
@@ -376,7 +377,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
             {/* Klinik bilgileri (yalnız Kayıt) */}
             {isRegister && (
               <>
-                <Text style={styles.sectionLabel}>{isResearchReg ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
+                <Text style={styles.sectionLabel}>{localeUpperCase(isResearchReg ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik"))}</Text>
                 <ProfileField Icon={Building2} value={clinicName} onChange={(t) => { setClinicName(t); setError(""); }} placeholder={isResearchReg ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad")} autoCapitalize="words" inputRef={clinicNameRef} onSubmitEditing={() => cityRef.current?.focus()} />
                 <View style={styles.row}>
                   <ProfileField Icon={MapPin} value={city} onChange={(t) => { setCity(t); setError(""); }} placeholder={t("giris.klinik.sehir")} flex autoCapitalize="words" inputRef={cityRef} onSubmitEditing={() => districtRef.current?.focus()} />
@@ -560,7 +561,7 @@ const styles = StyleSheet.create({
   // UX-076 (Y562): kutu ≥ 44 px dokunma hedefi (39 px idi; 320 px telefonda daha az) — taban ölçekle aşağı inmez.
   input: { flex: 1, color: colors.text, fontSize: typography.body, paddingVertical: spacing.md, minHeight: touch.min },
   row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", marginTop: spacing.xs },
+  sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, marginTop: spacing.xs },
   eyeBtn: { position: "absolute", right: spacing.md, height: "100%", justifyContent: "center", paddingLeft: spacing.sm },
 
   rules: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: rs(-2) },
