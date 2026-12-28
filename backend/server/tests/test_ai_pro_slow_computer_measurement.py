@@ -458,3 +458,17 @@ def test_the_marker_is_not_searched_again_while_short(ns, monkeypatch, times, cl
         monkeypatch.setattr(ns.air, "_kalite_dondu_mu", _back)
         ns.air._ai_pro_loop(seal)
         assert len(calls) == expected, (full, calls)
+
+
+def test_the_reason_text_is_built_after_the_stop_and_outside_the_target_lock(ns, monkeypatch):
+    """H4 ikinci tur: metin `_session_lock` alıyor; `_dogrulama_kilit` tutulurken üretilirse ters sıra bir gün iki kilidi de bekletirdi."""
+    order = []
+    real = ns.air._olcum_yavas_metni
+    monkeypatch.setattr(ns.api, "_stop_session_coils", lambda coils: order.append("stop") or [])
+    monkeypatch.setattr(
+        ns.air, "_olcum_yavas_metni", lambda *a: order.append(("text", ns.air._dogrulama_kilit.locked())) or real(*a)
+    )
+    ns.air._dogrulama_sifirla()
+    ns.air._hedef_kaybi_stopu(4, bildir=False, yavas=True)
+    assert order[:2] == ["stop", ("text", False)]
+    assert ns.air._dogrulama["neden"] == real()

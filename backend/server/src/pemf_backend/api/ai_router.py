@@ -1217,8 +1217,11 @@ def _hedef_kaybi_stopu(seri: int, bildir: bool, doz: bool = False, yavas: bool =
         _teyitsiz = _apx._stop_session_coils(range(1, 8))
         _surus_durdu_kaydi(_surus_muhasebesi.NEDEN_OLCUM_YAVAS if yavas else _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
         if yavas:
+            _neden = (
+                _olcum_yavas_metni()
+            )  # `_session_lock` alır: `_dogrulama_kilit` tutulurken çağrılmaz (kilit sırası)
             with _dogrulama_kilit:
-                _dogrulama["neden"] = _olcum_yavas_metni()
+                _dogrulama["neden"] = _neden
         if bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
             logger.warning(
