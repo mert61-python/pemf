@@ -51,6 +51,12 @@ it("yatay eksen günün saati, dar grafikte daha az etiket; bir dakikadan sık a
   expect(clocks(draw(short, 700))[1]).toBe(at(0.2, true));
 });
 
+it("eksen yazıları uygulamanın yazı tipiyle çizilir (svg yazısı onu kendiliğinden almaz, tarayıcının tırnaklı yazısına düşer)", () => {
+  const fonts = draw([line(1, 33)], 700).UNSAFE_getAllByType(SvgText).map((n) => n.props.fontFamily);
+  expect(fonts.length).toBeGreaterThan(4);
+  expect(new Set(fonts)).toEqual(new Set(["Inter_400Regular"]));
+});
+
 it("uzun ad geniş grafikte tek satıra sığacak yer alır; dar grafikte sarar ve alttaki adı itmez", () => {
   const nameOf = (coil: number) => (coil === 6 ? "Kabin sensörü (MLX)" : `Bobin ${coil}`);
   const wide = draw([line(6, 30), line(1, 29.9)], 600, nameOf);

@@ -13,6 +13,9 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { eksenAdimlari } from "@/utils/eksenAdimlari";
 
+/** Svg yazısı uygulamanın yazı tipini kendiliğinden almaz. */
+const AXIS_FONT = "Inter_400Regular";
+
 export interface MeasureSeries {
   coil: number;
   points: { ts: number; value: number }[];
@@ -95,12 +98,12 @@ export function SessionMeasureChart({ series, title, unit, digits, nameOf, testI
               <Line key={`g${value}`} x1={pad.left} x2={pad.left + plotW} y1={yAt(value)} y2={yAt(value)} stroke={colors.line} strokeWidth={1} />
             ))}
             {y.degerler.map((value) => (
-              <SvgText key={`y${value}`} x={pad.left - 8} y={yAt(value) + 4} fill={colors.textSecondary} fontSize={s.name.fontSize} textAnchor="end">
+              <SvgText key={`y${value}`} x={pad.left - 8} y={yAt(value) + 4} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="end">
                 {ondalikMetni(value, y.basamak)}
               </SvgText>
             ))}
             {x.degerler.map((minute) => (
-              <SvgText key={`x${minute}`} x={xAt(minute)} y={pad.top + plotH + 24} fill={colors.textSecondary} fontSize={s.name.fontSize} textAnchor="middle">
+              <SvgText key={`x${minute}`} x={xAt(minute)} y={pad.top + plotH + 24} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="middle">
                 {clock(minute)}
               </SvgText>
             ))}
