@@ -201,6 +201,7 @@ def test_KRITIK_TG2d_DURAKLATINCA_yoldaki_son_yanit_ekrani_INDIRILIYORa_CEVIRMEZ
         + """
   const E = () => ({ baslik: $("inst-title").textContent, durum: $("status").textContent, meta: M(), devam: !$("btn-resume").hidden });
   resetInstallUI(); setInstallControls("running"); startPolling();
+  CEVAP.get_progress = P(436 * 1048576); await aralikTik(); SAAT += 1000;
   CEVAP.get_progress = P(449 * 1048576); await aralikTik(); OUT.suruyor = E();
   CEVAP.get_progress = "ertele"; const bekleyenTur = aralikTik(); await bekle();
   showPaused(); OUT.durdu = E(); coz("get_progress", P(451 * 1048576)); await bekleyenTur; OUT.gecYanit = E();
@@ -212,7 +213,7 @@ def test_KRITIK_TG2d_DURAKLATINCA_yoldaki_son_yanit_ekrani_INDIRILIYORa_CEVIRMEZ
         ad="tg2d_duraklat",
     )
     x = _ui(lang)
-    assert out["suruyor"]["baslik"] == x["instDl"], out["suruyor"]
+    assert out["suruyor"]["baslik"] == x["instDl"] and out["suruyor"]["meta"][1][1] == "", f"düzenek: {out['suruyor']}"
     durdu = out["durdu"]
     assert (durdu["baslik"], durdu["durum"], durdu["devam"]) == (x["pausedTitle"], x["pausedLead"], True), durdu
     assert durdu["meta"] == [["449 MB / 858 MB", ""], ["—", "none"], [x["pausedEta"], ""]], durdu["meta"]
@@ -364,6 +365,27 @@ def test_TG2d_ust_seritte_surum_V_harfsiz():
     """PDF 132–139: "PEMF Vet 2.4.4". İki yazım yeri de aynı (yerel sürüm · sunucu manifesti)."""
     yazimlar = re.findall(r'\$\("ver"\)\.textContent = ([^;]+);', d.ham())
     assert yazimlar == ["ver.slice(1)"] * len(yazimlar) and len(yazimlar) == 2, yazimlar
+
+
+@_needs_node
+def test_TG2d_uygulama_calisirken_UZUN_cumle_kendi_satirinda(tmp_path):
+    """Hazır ekranında "PEMF Vet kuruldu · Veteriner Hekim" tek satırdır; uygulama çalışırken cümle uzar, bölüm adları alta iner."""
+    h = d.ham()
+    out = d.kos(
+        """
+  const G = () => [$("t-ready-lead").className, $("t-ready-lead").textContent];
+  setRunningUi(true); OUT.calisiyor = G(); setRunningUi(false); OUT.kurulu = G();
+""",
+        [
+            "function startKapisiKapaliMi() { return false; } function startEtiketi(x) { return x.start; }",
+            d.fonksiyon(h, "function setRunningUi(on)"),
+        ],
+        tmp_path,
+        ad="tg2d_calisiyor",
+    )
+    x = _ui("tr")
+    assert out == {"calisiyor": ["lead run", x["runningLead"]], "kurulu": ["lead", x["readyLead"]]}, out
+    assert re.search(r"\.ready-line \.lead\.run \{ flex-basis: 100%; \}", h)
 
 
 # ─────────────────────────── iskelet ───────────────────────────
