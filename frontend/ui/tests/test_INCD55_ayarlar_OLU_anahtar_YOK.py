@@ -24,7 +24,6 @@ SILINEN = {
     "baglanti.bagliBuSayfa",
     "baglanti.ulasilamadi",
     "bakim.aciklama",
-    "bakim.baslik",
     "kaydedildi",
     "kaydetDugme",
 }
@@ -73,9 +72,9 @@ def test_KARSIT_silinen_anahtar_geri_gelirse_ve_yalniz_YORUMDA_gecerse_YAKALAR()
     k = _katalog("tr")
     sahte = {**k, "kaydedildi": "x", "kaydetDugme": "x", "sayi_one": "x", "sayi_other": "y"}
     sahte["baglanti"] = {**k["baglanti"], "bagli": "x", "bagliBuSayfa": "x", "ulasilamadi": "x"}
-    sahte["bakim"] = {**k["bakim"], "aciklama": "x", "baslik": "x"}
+    sahte["bakim"] = {**k["bakim"], "aciklama": "x"}
     kod = _kod()
-    assert olu_anahtarlar(sahte, kod + "\n// ayarlar.kaydedildi ve ayarlar.bakim.baslik eskiden buradaydı") == sorted(
+    assert olu_anahtarlar(sahte, kod + "\n// ayarlar.kaydedildi ve ayarlar.bakim.aciklama eskiden buradaydı") == sorted(
         SILINEN | {"sayi"}
     )
     assert olu_anahtarlar(sahte, kod + '\nt("ayarlar.sayi", { count: 2 })') == sorted(SILINEN)

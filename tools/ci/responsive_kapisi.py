@@ -190,8 +190,9 @@ def _pf_iki_dil(katalog: Path = PF_KATALOG) -> dict:
     iki: dict = {}
     for dil, ek in (("tr", ""), ("en", "-en")):
         g = json.loads((katalog / dil / "giris.json").read_text(encoding="utf-8"))
+        # Kayda geçiş, "Hesabın yok mu?" satırındaki bağlantıdır (onaylı tasarım s. 128); adları DEĞİŞMEZ (bilinen bulgu anahtarları).
         giris, kayit, unuttum, olustur = (
-            _js_kacis(g[k]) for k in ("girisYap", "kayitOl", "sifremiUnuttum", "hesapOlustur")
+            _js_kacis(m) for m in (g["girisYap"], g["gecis"]["kayitOl"], g["sifremiUnuttum"], g["hesapOlustur"])
         )
         iki[f"giris{ek}"] = {
             "dil": dil,
@@ -205,7 +206,7 @@ def _pf_iki_dil(katalog: Path = PF_KATALOG) -> dict:
         iki[f"kayit{ek}"] = {
             "dil": dil,
             "hazirla": f"tikla:metin:^{kayit}$",
-            "kritik": [{"ad": "Kayıt Ol (gönder)", "metin": f"^({kayit}|{olustur})$", "son": True}],
+            "kritik": [{"ad": "Kayıt Ol (gönder)", "metin": f"^{olustur}$", "son": True}],
         }
     return iki
 

@@ -1071,7 +1071,7 @@ export function ControlScreen() {
   const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (
     <LockReason text={hastaNedeni(t, userMode, hedefYok && !yanYana)} onPress={() => setHastaIstendi(true)} testID="kontrol-once-hasta" />
   ) : autoLoading || !dozBos ? null : (
-    <LockReason text={hedefYok ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
+    <LockReason text={hedefYok ? (yanYana ? t("kontrol.ekran.onceHedef") : t("kontrol.ekran.onceHedefSecin")) /* yan yanayken açıklaması kutuların altında yazar */ : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
   ));
 
   const bobinKutulari = (

@@ -69,7 +69,7 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
     assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
     # INC-A-43 B1 (R4a-12): Ayarlar bölümleri (B5) — `ayar-bolum-<bölüm>` kimliği ve veteriner profilinin KOŞULSUZ bölümleri
     liste = (KOK / "frontend/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
-    assert "testID={`ayar-bolum-${b}`}" in liste
+    assert "testID={`ayar-bolum-${key}`}" in liste
     uzman = re.search(r"uzman:\s*\[([^\]]+)\]", erisim).group(1)
     for e in [a for a in alt if a.startswith("settings/")]:
         assert f'"{e.split("/")[1]}"' in uzman, e
@@ -83,7 +83,9 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     beklenen: list[float] = []
 
     def js(betik: str):
-        kimlik = re.search(r'\(("[^"]+")\)$', betik).group(1).strip('"')
+        kimlik, _, yalniz_bak = re.search(r'\("([^"]+)"(, (false))?\)$', betik).groups()
+        if yalniz_bak:  # basılmaz, yalnız çizili mi bakılır
+            return kimlik in gorunen
         tiklanan.append(kimlik)
         if kimlik == "menu-daha-fazla":
             acik.add("grup")
@@ -130,15 +132,23 @@ def test_KRITIK_UX072_seyrek_ekran_Daha_fazla_acilarak_bulunur():
     tiklanan.clear()
     assert et.menuye_git(js, "settings/servis", bekle=beklenen.append) is False
     assert tiklanan == ["menu-settings", "ayar-bolum-servis"]
+    # Onaylı tasarım (s. 64): geniş ekranda Hakkında yan sütunda hep çizilidir (sekmesi yok) → kutusu görünüyorsa ölçülür
+    tiklanan.clear()
+    gorunen = {"menu-settings", "ayar-bolumu-hakkinda"}
+    assert et.menuye_git(js, "settings/hakkinda", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-settings", "ayar-bolum-hakkinda"]
+    ayarlar = (KOK / "frontend/ui/src/screens/SettingsScreen.tsx").read_text(encoding="utf-8")
+    assert "testID={`ayar-bolumu-${b}`}" in ayarlar
     # INC-A-56 (2): Kontrol sekmesi `kontrol-sekme-<sekme>` ile seçilir (ControlScreen TABS testID'leri — kaynakta VAR olmalı)
     tiklanan.clear()
     gorunen = {"menu-control", "kontrol-sekme-manual"}
     assert et.menuye_git(js, "control/manual", bekle=beklenen.append) is True
     assert tiklanan == ["menu-control", "kontrol-sekme-manual"]
     kontrol = (KOK / "frontend/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
-    assert "testID={`kontrol-sekme-${tab.key}`}" in kontrol
     for sekme in ("manual", "aipro", "sablon"):
-        assert f'key: "{sekme}"' in kontrol, f"Kontrol TABS'ta '{sekme}' sekmesi yok — tarama ölçemez"
+        assert re.search(rf'key: "{sekme}",[^\n]*testID: "kontrol-sekme-{sekme}"', kontrol), (
+            f"Kontrol sekmelerinde '{sekme}' yok — tarama ölçemez"
+        )
     kabuk = (KOK / "frontend/ui/src/components/ui/AppShell.tsx").read_text(encoding="utf-8")
     assert 'testID="menu-daha-fazla"' in kabuk, (
         "AppShell 'Daha fazla' grubu menu-daha-fazla kimliğini taşımıyor — seyrek ekranlara gidilemez"
@@ -438,9 +448,15 @@ def test_KRITIK_INCA79_bosta_ayrinti_acik_kart_kesisimi_KIRMIZI_tabana_YAZILMAZ(
     assert et.BOSTA_EKRANLAR == ["dashboard/ayrinti"] and not set(et.BOSTA_EKRANLAR) & set(et.EKRANLAR)
     assert et.BOSTA_BOYUTLAR == [("telefon", 360, 800), ("telefon-genis", 412, 915)]
     assert et._alt_kimlik("dashboard", "ayrinti") == "ana-ayrinti"
-    ana = (KOK / "frontend/ui/src/screens/DashboardScreen.tsx").read_text(encoding="utf-8")
-    for kimlik in ("ana-ayrinti", "ana-cihaz-durumu", "ana-olcumler"):
-        assert f'testID="{kimlik}"' in ana, f"Ana Ekran {kimlik} kimliğini taşımıyor — adım ölçemez"
+    ui = KOK / "frontend/ui/src"
+    for dosya, kimlik in (
+        ("screens/DashboardScreen.tsx", "ana-ekran"),
+        ("components/domain/HomeHero.tsx", "ana-ayrinti"),
+        ("components/domain/HomeHero.tsx", "ana-yeni-seans"),
+        ("components/domain/CoilTable.tsx", "coil-table"),
+    ):
+        assert f'"{kimlik}"' in (ui / dosya).read_text(encoding="utf-8"), f"{dosya} {kimlik} kimliğini taşımıyor"
+    assert "ana-ekran" in et.KARTLAR and "ana-yeni-" in et.KARTLAR and "coil-table" in et.KARTLAR
     binen = {"is": 1, "olcu": 3, "binen": ["Son hastalar ⨯ AKTİF FREKANS"]}
     olc, taban = tmp_path / "olcum.json", tmp_path / "taban.json"
     anahtar = "dashboard/ayrinti|telefon-genis|kart-binen|Son hastalar ⨯ AKTİF FREKANS"

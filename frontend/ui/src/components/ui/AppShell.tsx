@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -157,6 +157,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
+  const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
   const { logout, session, hesaplar } = useAuth();
@@ -387,8 +388,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const hesapMenusuAc = () => setHesapMenusuAcik(true);
   const cihazSurer = canAccess(userMode, "control");
   const seansGoster = snapshot.activeTreatment?.isActive === true && cihazSurer;
-  // 320 px telefonda çip başlığı bölerdi → altındaki satıra iner.
-  const cipAltta = phone && responsive.width < 360;
+  // 320 px telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner.
+  const cipAltta = phone && responsive.width / fontScale < 360;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (

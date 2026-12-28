@@ -171,6 +171,7 @@
     "literaturYok": "There is no literature protocol for this goal — the general (wellness) dose is being applied. If you want a goal-specific dose, set the parameters manually.",
     "manuelBaslatilamadi": "The manual session could not be started (there may already be an active session).",
     "onceBaglanin": "Connect to the device first — a session cannot be started without a connection.",
+    "onceHedef": "Select the session goal first.",
     "onceHedefSecin": "Select the session goal first. The dose comes from the goal you select.",
     "oneriAlinamadi": "The literature recommendation for \"{{hedef}}\" could not be fetched — the goal and the values were not changed (\"{{secili}}\" is selected). To try again, select \"{{hedef}}\" again.",
     "oneriAlinamadiBos": "The literature recommendation for \"{{hedef}}\" could not be fetched. \"{{secili}}\" is selected; enter the dose manually. To try again, select \"{{hedef}}\" again.",

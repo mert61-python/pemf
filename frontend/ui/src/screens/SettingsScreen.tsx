@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { StyleSheet, Text, View, Platform } from "react-native";
 import {
   Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, Languages, Link2, LogOut, PawPrint, Pencil,
-  RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, UserCog, Wifi, Wrench,
+  RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, Wifi, Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
@@ -696,6 +696,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     // loopback'tir (`config.ts`) — `backendBuMakinede()` tek başına ilk kurulumda telefona "Telefonlar" dedirtiyordu.
     : b === "baglanti" ? (cihazEkrani ? t("ayarlar.bolum.telefonlar") : t("ayarlar.bolum.baglanti"))
     : BOLUM_ANAHTARI[b];
+  const simge = (b: AyarBolumu) => (b === "baglanti" && cihazEkrani ? <Smartphone /> : SIMGE[b]);
   useSubPage(d.phone && bolum ? bolumEtiketi(bolum) : null, () => setBolumSecimi(null));
   const cihazDurumu = useDeviceState();
   const cihazaBagli = gercekWsConnected ?? wsConnected;
@@ -722,8 +723,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
   /** Ad · değer satırı; değer kopyalanabilir ve kesilmez (uzun adres, kimlik). */
   const bilgi = (label: string, value?: string) => <ValueRow key={label} label={label} value={<Text selectable style={s.value}>{value || "—"}</Text>} />;
-  const kutu = (alan: keyof typeof pForm, label: string, ek: Partial<TextFieldProps> = {}) => (
-    <View style={s.field}>
+  const kutu = (alan: keyof typeof pForm, label: string, { wide, ...ek }: Partial<TextFieldProps> & { wide?: boolean } = {}) => (
+    <View style={[s.field, wide && s.wideField]}>
       <TextField label={label} value={pForm[alan]} onChangeText={(v) => setPForm({ ...pForm, [alan]: v })} {...ek} />
     </View>
   );
@@ -766,17 +767,17 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               <>
                 {kutu("institution", t("ayarlar.hesap.kurum"), { placeholder: t("ayarlar.hesap.kurumOrnek") })}
                 {kutu("department", t("ayarlar.hesap.bolum"), { placeholder: t("ayarlar.hesap.bolumOrnek") })}
-                {kutu("academic_title", t("ayarlar.hesap.akademikUnvan"), { placeholder: t("ayarlar.hesap.akademikUnvanOrnek") })}
+                {kutu("academic_title", t("ayarlar.hesap.akademikUnvan"), { placeholder: t("ayarlar.hesap.akademikUnvanOrnek"), wide: true })}
               </>
             ) : (
               // BG37: ev sahibinde de sorulur — ağrı sonucunda «Veteriner Kliniğini Ara» bu numarayı arar.
               kutu("clinic_phone", klinikTelefonuAdi, {
-                placeholder: isExpert ? t("ayarlar.hesap.klinikAcilTelefonOrnek") : t("ayarlar.hesap.veterinerTelefonuOrnek"), keyboardType: "phone-pad",
+                placeholder: isExpert ? t("ayarlar.hesap.klinikAcilTelefonOrnek") : t("ayarlar.hesap.veterinerTelefonuOrnek"), keyboardType: "phone-pad", wide: !isExpert,
               })
             )}
             {kutu("city", t("ayarlar.hesap.sehirIl"))}
             {kutu("district", t("ayarlar.hesap.ilce"))}
-            {kutu("address", t("ayarlar.hesap.adres"), { placeholder: t("ayarlar.hesap.acikAdres") })}
+            {kutu("address", t("ayarlar.hesap.adres"), { placeholder: t("ayarlar.hesap.acikAdres"), wide: true })}
           </View>
           {session?.email ? <InfoLine text={t("ayarlar.hesap.epostaDegismez", { eposta: session.email })} /> : null}
         </Panel>
@@ -979,6 +980,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         onRequestClose={tasimaKapat}
         title={t("ayarlar.veriTasima.baslik")}
         icon={<Archive />}
+        maxWidth={620}
         testID="veri-tasima"
         footer={(
           <ModalActions>
@@ -1135,11 +1137,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     <>
       <Page side={d.phone ? undefined : [...bolumler.filter(yandaMi).map(bolumKutusu), cikisDugmesi]}>
         {d.phone ? null : (
-          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({ key: b, label: bolumEtiketi(b), icon: SIMGE[b], testID: `ayar-bolum-${b}` }))}
+          <Tabs items={bolumler.filter((b) => !yandaMi(b)).map((b) => ({ key: b, label: bolumEtiketi(b), icon: simge(b), testID: `ayar-bolum-${b}` }))}
             value={bolum as AyarBolumu} onChange={bolumSec} testID="ayar-bolum-listesi" />
         )}
         {bolum ? bolumKutusu(bolum) : (
-          <AyarBolumListesi onSec={bolumSec} entries={bolumler.map((b) => ({ key: b, label: bolumEtiketi(b), value: degerler[b], icon: SIMGE[b] }))} />
+          <AyarBolumListesi onSec={bolumSec} entries={bolumler.map((b) => ({ key: b, label: bolumEtiketi(b), value: degerler[b], icon: simge(b) }))} />
         )}
         {d.phone ? cikisDugmesi : null}
       </Page>
@@ -1171,7 +1173,8 @@ const createStyles = (d: Design) =>
     value: { flexShrink: 1, marginLeft: "auto", textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     // Kutular ikişer dizilir; 240 px'ten dar kalacaksa tek sıra.
     form: { flexDirection: "row", flexWrap: "wrap", gap: d.space.lg },
-    field: { flexGrow: 1, flexBasis: 240 },
+    field: { flexGrow: 1, flexBasis: "45%", minWidth: 240 },
+    wideField: { flexBasis: "100%" },
     formActions: { flexGrow: 1, flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },
     pairing: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.xl },
     pairWords: { flex: 1, minWidth: 240, gap: d.space.md },

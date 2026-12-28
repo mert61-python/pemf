@@ -353,7 +353,8 @@ export function CoilParameterPanel({
     </View>
   ) : running ? (
     /* "ÖLÇÜLMÜYOR" İLE "SERİN" AYRILIR: ölçülmeyen bobinde kısa çizgi, sesli okumada "ölçüm yok, otomatik termal durdurma uygulanmaz".
-       Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). */
+       Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). Karttan sürülen bobinler
+       (`live_state.STM_COIL_IDS`) sıcaklık bildirmez; buraya bobin SAYISI yazılmaz, bayatlar. */
     <View accessible accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}><Text style={[s.quiet, s.number]}>-</Text></View>
   ) : null;
 

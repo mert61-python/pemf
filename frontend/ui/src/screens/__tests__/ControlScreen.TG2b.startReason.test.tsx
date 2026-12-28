@@ -146,6 +146,8 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.getByTestId("kontrol-hedef-ipucu")).toHaveTextContent("Önce seans hedefini seçin. Doz, seçtiğiniz hedefe göre gelir.");
     expect(u.getByLabelText("Frekans (Hz)").props.editable).toBe(false);
     mockHasta = { id: "h9", name: "Tarçın" };
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-once-hedef")).toHaveTextContent("Önce seans hedefini seçin."); // aynı cümle iki kez yazmaz
     await press(u, "kontrol-hedef-0");
     expect(row("hasta")).toHaveTextContent("HastaTarçın");
     expect(row("hedef")).toHaveTextContent("HedefDoku İyileşmesi");

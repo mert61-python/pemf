@@ -19,6 +19,8 @@ it("yaş: ay, yıl, ondalık; sayı olmayan eski kayıt yazıldığı gibi, boş
 it("tür · kilo · yaş; yazılmamış alan atlanır, sayı olmayan kilo yazıldığı gibi", () => {
   expect(animalDetails(t, { species: "Kedi", weight: "5.1", age: "9" })).toBe("Kedi · 5,1 kg · 9 yıl");
   expect(animalDetails(t, { species: "Tavşan", weight: "~2", age: "" })).toBe("Tavşan · ~2 kg");
+  expect(animalDetails(t, { species: "Kedi", breed: " Tekir ", weight: "5.1", age: "9" })).toBe("Kedi · Tekir · 5,1 kg · 9 yıl");
+  expect(animalDetails(t, { species: "Kedi", breed: null })).toBe("Kedi");
   expect(animalDetails(t, {})).toBe("");
 });
 

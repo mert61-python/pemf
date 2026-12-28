@@ -46,13 +46,14 @@ export function MenuPopup({ visible, onClose, title, children, actions, stopSpac
           testID={testID}
           style={[
             s.card,
+            !sheet && actions ? s.wideCard : null,
             sheet
               ? [s.sheet, { maxWidth: width, maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + s.topBar.paddingBottom + stopSpace }]
               : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom },
           ]}
         >
           <View style={s.header}>
-            <Text style={sheet ? s.sheetTitle : s.title} accessibilityRole="header">{title}</Text>
+            <Text style={sheet ? s.sheetTitle : actions ? s.panelTitle : s.title} accessibilityRole="header">{title}</Text>
             {!sheet ? actions : null}
             {sheet ? <CloseButton onPress={onClose} /> : null}
           </View>
@@ -122,9 +123,12 @@ const createStyles = (d: Design) =>
       borderColor: colors.controlLine,
       overflow: "hidden",
     },
+    /** Düğmeli menü (bildirimler, tasarım s. 71): liste boşken de sağ sütun genişliğinde. */
+    wideCard: { width: d.layout.side },
     sheet: { minWidth: 0, backgroundColor: colors.surface, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
     header: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.main, paddingLeft: d.space.lg, paddingRight: d.space.sm },
     title: { flex: 1, color: colors.textSecondary, fontSize: d.type.small, fontWeight: "600" },
+    panelTitle: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "600" },
     sheetTitle: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
     body: { flexShrink: 1, flexGrow: 0 },
     actions: { flexDirection: "row", gap: d.space.sm, paddingTop: d.space.md, paddingHorizontal: d.space.lg, borderTopWidth: 1, borderTopColor: colors.line },

@@ -81,6 +81,12 @@ describe("yerleşim", () => {
     expect(order(render(card(live)))).toBe("sonra");
   });
 
+  it("uzun kip adı ('AI Pro · Petri Kuyu · Kuyu B5') büyük yazıda karttan taşmaz: satır kart enini aşmaz, yazı sarar", () => {
+    const text = render(card({ mode: "AI Pro · Petri Kuyu · Kuyu B5" })).getByText(/Kuyu B5/);
+    const row = text.parent?.parent;
+    expect([StyleSheet.flatten(text.props.style).flexShrink, StyleSheet.flatten(row?.props.style).maxWidth]).toEqual([1, "100%"]);
+  });
+
   it("kabin istenmezse çizilmez; çizimin yazıyla karşılığı var", () => {
     expect(render(card({ stale: false })).queryByTestId("seans-kabin")).toBeNull();
     expect(render(card({ stale: false, cabin })).getByLabelText("Kabin: 3 bobin bağlı, 2 bobin çalışıyor")).toBeTruthy();

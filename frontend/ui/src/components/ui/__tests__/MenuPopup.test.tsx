@@ -36,6 +36,10 @@ it("bilgisayarda düğmeler başlıkta, kapat düğmesi yok; kutu ekrandan taşm
   expect(u.queryByLabelText("Kapat")).toBeNull();
   expect(card(u).maxWidth).toBeLessThanOrEqual(1280);
   expect(card(u).maxHeight).toBeLessThan(800);
+  // Bildirimler (s. 71): liste boşken de sağ sütun genişliğinde; düğmesiz menü adları kadar yer kaplar.
+  expect(card(u).width).toBe(card(u).maxWidth);
+  const plain = render(<MenuPopup visible onClose={jest.fn()} title="Profil" testID="menu"><Text>Hesap</Text></MenuPopup>);
+  expect(card(plain).width).toBeUndefined();
 });
 
 it("KRİTİK: telefonda yaprak tam ende ve kapat düğmeli; ACİL DURDUR'un yeri altta ayrılır", () => {
