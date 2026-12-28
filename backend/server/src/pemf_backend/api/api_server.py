@@ -8336,10 +8336,21 @@ _ESTOP_STM_YAZIM_BEKLEME_S = 0.5
 _ESTOP_STM_YANIT_BEKLEME_S = 0.25
 
 
+def _stm_iz_yontemi(ad: str, cekirdek: bool = True):
+    """Yazım izinin okuyucusu (çekirdekte ya da kontrolcüde); yoksa / okunamıyorsa None. ASLA fırlatmaz: iz yalnız RAPOR içindir ve
+    STOP'tan ÖNCE okunur — okunamayan iz durdurmayı atlatamaz (Ö.4-Y8)."""
+    try:
+        _f = getattr(getattr(state.hardware, "core", None) if cekirdek else state.hardware, ad, None)
+    except Exception:
+        logging.getLogger(__name__).warning("STM yazim izi okunamadi (%s) - durdurma SURUYOR", ad, exc_info=True)
+        return None
+    return _f if callable(_f) else None
+
+
 def _stm_yazim_isareti_al():
     """STOP'tan ÖNCE çekirdeğin yazım sayacı (yazım izi bildirmeyen çekirdekte None)."""
-    _isaret = getattr(getattr(state.hardware, "core", None), "hw_yazim_isareti", None)
-    if not callable(_isaret):
+    _isaret = _stm_iz_yontemi("hw_yazim_isareti")
+    if _isaret is None:
         return None
     try:
         return _isaret()
@@ -8350,8 +8361,8 @@ def _stm_yazim_isareti_al():
 
 def _stm_son_stop_sirasi_al():
     """`stop_all_coils`'tan HEMEN sonra: bu E-stop'un kuyruğa koyduğu STOP'un sırası (i5-F-2; bildirmeyen HC'de None)."""
-    _sira = getattr(state.hardware, "son_stop_sirasi", None)
-    if not callable(_sira):
+    _sira = _stm_iz_yontemi("son_stop_sirasi", cekirdek=False)
+    if _sira is None:
         return None
     try:
         return int(_sira()) or None
@@ -8380,15 +8391,15 @@ def _stm_stop_yazildi_mi(kuyruga_verildi: bool, isaret, stop_sirasi=None) -> boo
     başka bir STOP'un yazılması sayılmaz (önceki STOP + RUN sırasında E-stop'un STOP'u yazılamazsa yalan "True" oluyordu)."""
     if not kuyruga_verildi or isaret is None:
         return bool(kuyruga_verildi)
-    _sirali = getattr(getattr(state.hardware, "core", None), "hw_stop_sirasi_yazildi_bekle", None)
-    if stop_sirasi and callable(_sirali):
+    _sirali = _stm_iz_yontemi("hw_stop_sirasi_yazildi_bekle")
+    if stop_sirasi and _sirali is not None:
         try:
             return bool(_sirali(stop_sirasi, _ESTOP_STM_YAZIM_BEKLEME_S))
         except Exception:
             logging.getLogger(__name__).warning("E-stop: STM STOP yazimi dogrulanamadi", exc_info=True)
             return False
-    _bekle = getattr(getattr(state.hardware, "core", None), "hw_stop_yazildi_bekle", None)
-    if not callable(_bekle):
+    _bekle = _stm_iz_yontemi("hw_stop_yazildi_bekle")
+    if _bekle is None:
         return True
     try:
         return bool(_bekle(isaret, _ESTOP_STM_YAZIM_BEKLEME_S))
@@ -8399,8 +8410,8 @@ def _stm_stop_yazildi_mi(kuyruga_verildi: bool, isaret, stop_sirasi=None) -> boo
 
 def _stm_stop_kart_yaniti(stop_sirasi):
     """TD3: bu E-stop'un STOP'una kartın yanıtı — "kabul" | "red" | "yanitsiz" (T2D-1) | None (izi bildirmeyen çekirdek). Yalnız RAPOR."""
-    _bekle = getattr(getattr(state.hardware, "core", None), "hw_stop_yaniti_bekle", None)
-    if not stop_sirasi or not callable(_bekle):
+    _bekle = _stm_iz_yontemi("hw_stop_yaniti_bekle")
+    if not stop_sirasi or _bekle is None:
         return None
     try:
         yanit = _bekle(stop_sirasi, _ESTOP_STM_YANIT_BEKLEME_S)
