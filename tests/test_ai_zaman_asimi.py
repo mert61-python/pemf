@@ -75,8 +75,10 @@ def test_KRITIK_cikarim_cagrilari_AI_TIMEOUT_MS_kullanir():
     """Pozitif taraf: sabit gerçekten kullanılıyor mu (hepsi silinip sorun 'çözülmüş' görünmesin)."""
     src = capraz.oku(EKRAN)
     kullanan = [no for no, d in _iptal_sinirlari(src) if d == "AI_TIMEOUT_MS"]
-    assert len(kullanan) >= 10, (
-        f"AI_TIMEOUT_MS kullanan cagri sayisi beklenenden az ({len(kullanan)}) — "
+    # 2.4.4 DA2 (BG38'in hekim eşi): hekim Kedi Sesi kendi kopyası yerine ev sahibiyle ORTAK `sesiDegerlendir`i kullanıyor → 10 → 9.
+    # `>= 10` yerine TAM SAYI: gevşek eşik tek bir çağrının sessizce kopmasını göstermiyordu.
+    assert len(kullanan) == 9, (
+        f"AI_TIMEOUT_MS kullanan cagri sayisi beklenen 9 degil ({len(kullanan)}) — "
         "cikarim cagrilarindan biri tek kaynaktan koparilmis olabilir"
     )
     # ⚠️ D5.56 (B-10.109): eskiden `"AI_TIMEOUT_MS" in src.split("\n")[0] or "AI_TIMEOUT_MS" in src` — kullanım sayısı ≥ 10
@@ -165,7 +167,8 @@ def test_KRITIK_iptal_HAM_DOM_METNI_gostermez():
     # nedeni `aiHataMesaji` ile son kare durum satırında gösteriyor.
     # 2026-10-24 (T3 · Y190): 14 → 17 — petri / fantom kabin karesi (`useKabinKaresi`), canlı döngü kare hatası ve canlı başlatma
     # hatası (`useEmCanli`; kabin ucunun EYLEM metni varsa o, yoksa `aiHataMesaji`).
-    BEKLENEN_GECIS = 17
+    # 2.4.4 DA2 (BG38'in hekim eşi): 17 → 16 — hekim ve ev sahibi Kedi Sesi tek `sesiDegerlendir`de (iki kopya bire indi).
+    BEKLENEN_GECIS = 16
     kullanim = len(re.findall(r"aiHataMesaji\(", kod))
     assert kullanim == BEKLENEN_GECIS, (
         f"aiHataMesaji gecis sayisi {kullanim}, beklenen {BEKLENEN_GECIS} — bir AI modulu "
