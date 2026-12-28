@@ -58,14 +58,16 @@ export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, chi
         ) : (
           <View style={words}>{body}</View>
         )}
-        {dismiss && !d.phone ? (
-          <Button label={dismiss.label} accessibilityLabel={dismiss.hint ?? dismiss.label} variant="ghost" size="sm" onPress={dismiss.onPress}
-            disabled={dismiss.disabled} testID={dismiss.testID} />
-        ) : null}
-        {action}
-        {dismiss && d.phone ? (
-          <CloseButton label={dismiss.hint ?? dismiss.label} onPress={dismiss.onPress} disabled={dismiss.disabled} testID={dismiss.testID} />
-        ) : null}
+        <View style={s.actions}>
+          {dismiss && !d.phone ? (
+            <Button label={dismiss.label} accessibilityLabel={dismiss.hint ?? dismiss.label} variant="ghost" size="sm" onPress={dismiss.onPress}
+              disabled={dismiss.disabled} testID={dismiss.testID} />
+          ) : null}
+          {action}
+          {dismiss && d.phone ? (
+            <CloseButton label={dismiss.hint ?? dismiss.label} onPress={dismiss.onPress} disabled={dismiss.disabled} testID={dismiss.testID} />
+          ) : null}
+        </View>
       </View>
       {open ? (
         <View style={s.open}>
@@ -100,6 +102,8 @@ const createStyles = (d: Design) =>
     noticeOpen: { flexBasis: "100%" },
     line: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.xs, paddingLeft: d.space.md, paddingRight: d.space.sm },
     main: { flex: 1, flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min },
+    // Yer yoksa düğmeler birlikte alta iner.
+    actions: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     body: { flex: 1, gap: 2 },
     title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     text: { color: colors.textSecondary, fontSize: d.type.small },

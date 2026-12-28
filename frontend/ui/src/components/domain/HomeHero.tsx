@@ -153,7 +153,7 @@ const createStyles = (d: Design) =>
     warn: { color: colors.warn },
     danger: { color: colors.dangerText },
     compact: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
-    compactActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: d.space.sm, flexGrow: d.phone ? 1 : 0 },
+    compactActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: d.space.sm, flexGrow: d.phone ? 1 : 0, maxWidth: "100%" },
     stacked: { gap: d.space.md },
     centered: { alignItems: "center" },
     wide: { flexDirection: "row", gap: d.space.xl, paddingHorizontal: d.space.md, paddingTop: d.space.md },
