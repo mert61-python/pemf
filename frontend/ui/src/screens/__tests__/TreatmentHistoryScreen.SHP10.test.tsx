@@ -278,6 +278,8 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     const ara = { frequency: [76, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 4] };
     expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "bobin", bobin_ayar_araligi: ara, frequency_hz: 60 })).toBe("Manuel");
     expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "toplu", bobin_ayar_araligi: ara, frequency_hz: 60 })).toBe("Manuel · 60 Hz");
+    // Ondalık frekans dilin işaretiyle (s. 35 "7,8 Hz"); bobin tablosuyla aynı yazım.
+    expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "toplu", frequency_hz: "7.83" })).toBe("Manuel · 7,83 Hz");
   });
 
   it("KRİTİK: süre 'gerçekleşen / planlanan'; plan tutuyorsa tek değer; bilinmiyorsa YAZILMAZ", async () => {

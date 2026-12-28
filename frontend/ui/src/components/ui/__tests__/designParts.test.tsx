@@ -49,6 +49,23 @@ describe("Page", () => {
     u.rerender(tree({ sideFirst: true }));
     expect(order()).toEqual(["yan", "ana"]);
   });
+  it("KRİTİK: `header` iki sütunun da üstünde tam genişlikte durur (sütunlar onun altından başlar); tek sütunda önce o okunur", () => {
+    const header = <Text>ana üst</Text>;
+    const all = () => screen.getAllByText(/^(ana üst|ana|yan)$/).map((x) => x.props.children);
+    const u = render(tree({ header }));
+    expect(flat(screen.getByTestId("page").props.style)).toMatchObject({ maxWidth: 1640, alignSelf: "center" });
+    expect(flat(screen.getByTestId("page").props.style).flexDirection).toBeUndefined();
+    expect(flat(screen.getByTestId("page-columns").props.style)).toMatchObject({ flexDirection: "row", gap: 20 });
+    expect(within(screen.getByTestId("page-columns")).queryByText("ana üst")).toBeNull();
+    expect(flat(screen.getByTestId("page-side").props.style).width).toBe(440);
+    expect(all()).toEqual(["ana üst", "ana", "yan"]);
+    mockWindow.now = { ...desktop, contentWidth: 400 };
+    u.rerender(tree({ header, sideFirst: true }));
+    expect(flat(screen.getByTestId("page-columns").props.style).flexDirection).toBeUndefined();
+    expect(all()).toEqual(["ana üst", "yan", "ana"]);
+    u.rerender(<Page header={header}><Text>ana</Text></Page>);
+    expect(all()).toEqual(["ana üst", "ana"]);
+  });
   it("form / ayar sayfası soldan başlar ve 900 px'i geçmez; kimliksiz de çizilir", () => {
     const u = render(<Page width="reading" testID="page"><Text>ana</Text></Page>);
     expect(flat(screen.getByTestId("page").props.style)).toMatchObject({ maxWidth: 900, alignSelf: "flex-start" });

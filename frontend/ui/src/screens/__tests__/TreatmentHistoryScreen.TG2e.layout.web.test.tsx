@@ -72,6 +72,15 @@ it("KRİTİK: sağda en yeni seansın özeti durur; satıra basınca özet deği
   expect(details().visible).toBe(false);
 });
 
+it("KRİTİK: arama ve düğmeler iki sütunun da üstünde tam satırdadır (s. 35); seçim kipinin çubuğu da orada durur", async () => {
+  await open();
+  const columns = byId("gecmis-seanslar-columns")!;
+  const placed = (id: string) => [byId(id) !== null, columns.contains(byId(id))];
+  expect([placed("gecmis-arama"), placed("gecmis-disa-aktar"), placed("gecmis-liste"), placed("gecmis-seanslar-side")]).toEqual([[true, false], [true, false], [true, true], [true, true]]);
+  await s.testIdTikla("gecmis-secim-kipi");
+  expect([byId("gecmis-arama"), columns.contains(byId("gecmis-disa-aktar"))]).toEqual([null, false]);
+});
+
 it("özetin PDF ve CSV düğmesi o seansın dosyasını indirir; Not penceresi açılır", async () => {
   await open();
   await s.testIdTikla("gecmis-ac-2");
@@ -121,6 +130,7 @@ it("telefon: sekmeler araç satırının üstünde; kapsam süzgeç menüsünde 
 it("KRİTİK (telefon): özet sütunu yok, satıra basınca Seans Detayı açılır", async () => {
   await open(390);
   expect(side()).toBeNull();
+  expect(["gecmis-ac-3", "gecmis-ac-2"].map((id) => byId(id)?.getAttribute("aria-current") ?? null)).toEqual([null, null]); // özet yokken seçili satır da yok
   await s.testIdTikla("gecmis-ac-2");
   expect([details().visible, details().sessionId]).toEqual([true, 2]);
 });

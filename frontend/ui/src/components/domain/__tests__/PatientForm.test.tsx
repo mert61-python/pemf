@@ -1,16 +1,18 @@
 // Author: mertaygn, cglrgrkn
 /** Hasta / örnek formunun görünüşü (tasarım s. 16, 17, 82, 119): çipler, "Diğer" kutusu, hatanın yeri, isteğe bağlı alanlar. */
 import React, { useRef, useState } from "react";
-import { Text, TextInput } from "react-native";
+import { TextInput } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
+import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
+import { colors } from "@/theme/tokens";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const EMPTY = { name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "" };
 const FIELDS: PatientField[] = [
   { ad: "name", etiket: "Ad", yer: "örn. Mia" },
-  { ad: "species", etiket: "Tür", yer: "tür yazın", secenekler: [{ anahtar: "kedi", etiket: "Kedi", esler: ["Kedi", "Cat"], simge: <Text>simge</Text> }] },
+  { ad: "species", etiket: "Tür", yer: "tür yazın", secenekler: [{ anahtar: "kedi", etiket: "Kedi", esler: ["Kedi", "Cat"], simge: <SpeciesIcon species="Kedi" /> }] },
   { ad: "owner", etiket: "Grup", yer: "grup yazın", secenekler: [{ anahtar: "deney", etiket: "Deney grubu" }] },
   { ad: "age", etiket: "Yaş", yer: "sayı", klavye: "numeric" },
   { ad: "weight", etiket: "Kilo", yer: "sayı", birim: "kg" },
@@ -35,6 +37,16 @@ function Form({ start = {}, errors = {}, saving = false }: { start?: Partial<typ
 }
 const selected = (u: ReturnType<typeof render>, id: string) => u.getByTestId(id).props.accessibilityState.selected;
 beforeEach(() => { onSubmit.mockClear(); onCancel.mockClear(); });
+
+it("tür çiplerinin simgesi yazıyla aynı renkte, seçilince vurgu renginde; 'Diğer'in simgesi yalnız türde (s. 16)", () => {
+  const u = render(<Form />);
+  const icons = () => u.UNSAFE_getAllByType(SpeciesIcon).map((i) => [i.props.species, i.props.color]);
+  expect(icons()).toEqual([["Kedi", colors.text], [undefined, colors.text]]);
+  fireEvent.press(u.getByTestId("hasta-tur-kedi"));
+  expect(icons()).toEqual([["Kedi", colors.accent], [undefined, colors.text]]);
+  fireEvent.press(u.getByTestId("hasta-tur-diger"));
+  expect(icons()).toEqual([["Kedi", colors.text], [undefined, colors.accent]]);
+});
 
 it("KRİTİK: 'Diğer' kutuyu açar ve imleci içine koyar; yazılan tür kaydedilir, hazır çip kutuyu kapatır", () => {
   const u = render(<Form />);

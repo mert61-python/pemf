@@ -11,7 +11,7 @@
  * Panel içinde panel / kart kullanılmaz; alt bölüm `Section`dır.
  */
 import { ReactNode } from "react";
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -27,6 +27,8 @@ export interface PanelProps {
   onClose?: () => void;
   /** Alt şerit: düğmeler. */
   footer?: ReactNode;
+  /** Uzun form: içerik ekrana sığmayınca alt şerit görünen alanın dibinde kalır (web; telefon uygulamasında panelin sonunda durur). */
+  pinFooter?: boolean;
   /** Gövde dolgusuz: içinde `List` ya da görüntü varsa. */
   flush?: boolean;
   children?: ReactNode;
@@ -35,7 +37,7 @@ export interface PanelProps {
   testID?: string;
 }
 
-export function Panel({ title, icon, action, onClose, footer, flush, children, style, testID }: PanelProps) {
+export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, children, style, testID }: PanelProps) {
   const s = useDesignStyles(createStyles);
   return (
     <View style={[s.panel, flush && s.clip, style]} testID={testID}>
@@ -48,10 +50,14 @@ export function Panel({ title, icon, action, onClose, footer, flush, children, s
         </View>
       ) : null}
       <View style={flush ? null : s.body}>{children}</View>
-      {footer ? <View style={s.footer}>{footer}</View> : null}
+      {footer ? <View style={[s.footer, pinFooter && PINNED]}>{footer}</View> : null}
     </View>
   );
 }
+
+const PINNED = Platform.OS === "web"
+  ? ({ position: "sticky", bottom: 0, zIndex: 1, backgroundColor: colors.surface, borderBottomLeftRadius: radius.panel, borderBottomRightRadius: radius.panel } as unknown as ViewStyle)
+  : null;
 
 export interface SectionProps {
   title: string;

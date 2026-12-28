@@ -100,7 +100,9 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
       </View>
     );
   };
-  const start = line([[x.start, "tur"], [x.range, "aralik"]], `gecmis-baslatma-${id}`);
+  // Telefonda (s. 143) yalnız ayırt eden başlatma yazar: "Toplu" olağan olandır, "Otomatik" ayarın içinde zaten geçer; ayrıntı ikisini de söyler.
+  const plainStart = compact && (x.kind === "toplu" || x.kind === "otomatik");
+  const start = line([[plainStart ? "" : x.start, "tur"], [x.range, "aralik"]], `gecmis-baslatma-${id}`);
   const settings = line([[x.values, "ozet"], [x.purpose, "amac"], [compact ? x.duration : "", "sure"]]);
   const summary = start && settings ? <View style={s.parts}>{start}<Text style={s.summary}>·</Text>{settings}</View> : start ?? settings;
   const clock = x.clock ? <Text style={compact ? s.clockAfter : s.clock}>{x.clock}</Text> : null;
@@ -185,10 +187,10 @@ const createStyles = (d: Design) =>
       flexWrap: "wrap",
       alignItems: "center",
       justifyContent: "space-between",
-      columnGap: d.space.md,
+      columnGap: d.phone ? d.space.xs : d.space.md,
       paddingVertical: d.phone ? d.space.sm : 2,
       paddingLeft: d.layout.pad,
-      paddingRight: d.space.sm,
+      paddingRight: d.phone ? d.space.xs : d.space.sm,
     },
     rowSelected: { backgroundColor: colors.surfaceSelected },
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
@@ -205,7 +207,7 @@ const createStyles = (d: Design) =>
     summary: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
     parts: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", columnGap: d.space.xs },
     noteIcon: { width: d.type.small + 2 },
-    end: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", marginLeft: "auto", maxWidth: "100%", columnGap: d.space.sm },
+    end: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", marginLeft: "auto", maxWidth: "100%", columnGap: d.phone ? d.space.xs : d.space.sm },
     duration: { color: colors.text, fontSize: d.type.body, textAlign: "right", fontVariant: ["tabular-nums"] },
     status: { minWidth: d.type.small * 9.5, flexShrink: 1 },
     moreIcon: { width: d.control.icon },

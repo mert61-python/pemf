@@ -197,7 +197,7 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
       onRequestClose={onClose}
       onClose={onClose}
       align="auto"
-      maxWidth={d.layout.reading}
+      maxWidth={Math.round(d.layout.reading * 1.3)}
       title={[t("seans.detay.baslik"), wide ? name : ""].filter(Boolean).join(" — ")}
       actions={wide ? buttons : undefined}
       footer={!wide && buttons ? <View style={s.buttons}>{buttons}</View> : undefined}

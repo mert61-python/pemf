@@ -11,6 +11,7 @@ import { bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
 import { gecmisBaslatmaTuruOku } from "@/types/domain";
 import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/seansDegerEtiketi";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
+import { measureText } from "@/utils/measureText";
 import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 import { kayitYogunlugu } from "@/utils/yogunlukGosterimi";
 
@@ -97,7 +98,7 @@ export function seansDegerOzeti(t: TFunction, session: any): string {
   if (hedef) parcalar.push(hedef);
   // DT-K2 (istem 100 · Y395): bobin ayarlı seansta üst satırın frekansı hiçbir bobine gitmedi → frekans yalnız aralık ipucunda (rozetin
   // yanında); öteki seanslarda kaydın tek frekansı burada.
-  if (!bobinAraligiMetni(t, session) && Number(session.frequency_hz) > 0) parcalar.push(`${session.frequency_hz} Hz`);
+  if (!bobinAraligiMetni(t, session) && Number(session.frequency_hz) > 0) parcalar.push(`${measureText(Number(session.frequency_hz))} Hz`);
   // D1.89 · B-6.27 · UX-026: reçete CİHAZA GÖNDERİLMEZ → "(kayıt)"; reçetesiz seansta satır YOK.
   if (kayitYogunlugu(session.intensity_mt) !== "—") parcalar.push(t("seans.gecmis.ozetSiddet", { deger: kayitYogunlugu(session.intensity_mt) }));
   return parcalar.join(" · ");

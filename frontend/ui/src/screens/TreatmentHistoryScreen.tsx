@@ -508,7 +508,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
             key={session.id}
             session={session}
             checked={secim.secimModu ? secim.secilimi(session.id) : undefined}
-            selected={secim.secimModu ? secim.secilimi(session.id) : session.id === yandaki?.id}
+            selected={secim.secimModu ? secim.secilimi(session.id) : yanda && session.id === yandaki?.id}
             onPress={() => (secim.secimModu ? secim.degistir(session.id) : yanda ? setAcikSeans(session.id) : setSelectedSessionId(session.id))}
             onDelete={() => void seansiSil(session)}
             {...satirEylemleri(session)}
@@ -566,9 +566,9 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   ) : null;
   const sayacUstte = searchPending || filteredSessions.length !== toplamSeans;
 
-  return (
-    <Page side={sagSutun} stickySide testID="gecmis-seanslar">
-      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
+  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 35): sağ özet sütunu listeyle aynı hizadan başlar.
+  const ust = (
+    <>
       {secim.secimModu ? (
         /* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç" onları KAPSAMAZ. Sunucu süzülmüş toplamı vermiyor →
            gerçek sayı bilinmiyor; 1 vererek "daha var" bilgisi verilir (uydurma sayı yazmak daha kötü olurdu). */
@@ -623,6 +623,12 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
           {dar && scope === "all" && myEmail ? <FilterChip label={SK.tumKapsam} onRemove={() => setScope("mine")} testID="gecmis-kapsam-cipi" /> : null}
         </View>
       ) : null}
+    </>
+  );
+
+  return (
+    <Page header={ust} side={sagSutun} stickySide testID="gecmis-seanslar">
+      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
       {belirsizSeans > 0 ? <Text style={s.counter} testID="gecmis-ad-belirsiz">{t("hasta.sayfa.adBelirsiz", { count: belirsizSeans })}</Text> : null}
       {sonKayit ? (
         <Notice

@@ -5,7 +5,7 @@
  */
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { ListChecks, RefreshCw, ScanSearch, Trash2 } from "lucide-react-native";
+import { Cat, History, ListChecks, RefreshCw, ScanSearch, Trash2 } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { AnalysisDetail, type EarlierReview, type EarlierReviews, type EarlierReviewsError } from "@/components/domain/AnalysisDetail";
@@ -610,9 +610,9 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     />
   ) : hazir && yandaki ? ayrinti(yandaki, false) : null;
 
-  return (
-    <Page side={sagSutun} stickySide testID="gecmis-yapay-zeka">
-      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
+  // Araç satırı ve süzgeç çipleri iki sütunun da üstünde (s. 40): sağ ayrıntı sütunu listeyle aynı hizadan başlar.
+  const ust = (
+    <>
       {secim.secimModu ? (
         <View style={s.selection} testID="ai-secim-alani">
           <SecimCubugu
@@ -652,6 +652,12 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
           {cipler.map((c) => <FilterChip key={c.key} label={c.label} onRemove={c.onRemove} testID={`ai-suzgec-cipi-${c.key}`} />)}
         </View>
       ) : null}
+    </>
+  );
+
+  return (
+    <Page header={ust} side={sagSutun} stickySide testID="gecmis-yapay-zeka">
+      {/* Dikey ScrollView YOK: kabuk (AppShell) tek kaydırıcı ve keyboardShouldPersistTaps='handled' taşıyor. */}
       {suzuluyor ? sayac : null}
 
       {/* ⚠️ TAKİP GRAFİĞİ (sahip isteği 2026-09-12, ev sahibi önerisi #4) — YALNIZ BİR HASTA SEÇİLİYKEN: farklı hayvanların ölçümlerini tek
@@ -670,10 +676,10 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
           <EmptyState icon={<ScanSearch />} title={arama === "" ? filterEmpty : hasMore ? t("seans.gecmis.eslesmeYok") : t("hasta.liste.aramaBos")} />
         ) : (
           <EmptyState
-            icon={<ScanSearch />}
+            icon={evSahibi ? <History /> : <ScanSearch />}
             title={t("ai.gecmis.bos")}
             text={t("ai.gecmis.kayitYok", { ekran: aiMenuAdi })}
-            action={<Button label={aiMenuAdi} icon={<ScanSearch />} onPress={() => navigateTo("ai")} testID="ai-gecmis-bos-ac" />}
+            action={<Button label={aiMenuAdi} icon={evSahibi ? <Cat /> : <ScanSearch />} onPress={() => navigateTo("ai")} testID="ai-gecmis-bos-ac" />}
           />
         )
       ) : evSahibi ? (

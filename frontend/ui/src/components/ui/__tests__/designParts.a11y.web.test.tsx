@@ -13,6 +13,7 @@ import React from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { ListRow } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
 import { Sahne } from "../../../context/__tests__/operatorAparati";
@@ -22,6 +23,18 @@ beforeEach(() => { s = new Sahne(); });
 afterEach(() => s.sok());
 const attr = (id: string, name: string) => document.querySelector(`[data-testid="${id}"]`)!.getAttribute(name);
 const none = () => {};
+
+it("uzun formun düğme şeridi (`pinFooter`) görünen alanın dibine yapışır ve arkasını göstermez; öteki panellerde yapışmaz", async () => {
+  await s.ciz(
+    <>
+      <Panel testID="long" pinFooter footer={<span data-testid="save" />}>{null}</Panel>
+      <Panel testID="plain" footer={<span data-testid="other" />}>{null}</Panel>
+    </>,
+  );
+  const strip = (id: string) => getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!.parentElement!);
+  expect([strip("save").position, strip("save").bottom, strip("other").position]).toEqual(["sticky", "0px", "relative"]);
+  expect(strip("save").backgroundColor).not.toBe(strip("other").backgroundColor);
+});
 
 it("KRİTİK: seçili sekme, satır ve çip tarayıcıda da bildirilir", async () => {
   await s.ciz(

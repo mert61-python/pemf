@@ -66,6 +66,15 @@ it("KRİTİK (telefon): PDF ve ayrıntı ⋮ yaprağında, süre ayar satırınd
   expect(screen.queryByTestId("gecmis-diger-menu-7")).toBeNull();
 });
 
+it("telefonda yalnız ayırt eden başlatma yazar (s. 143): Toplu ve Otomatik satırda yok, okunan etikette var; bobin ayarlı yazar", () => {
+  mockWindow = sahteTelefon();
+  const u = draw();
+  const shown = (kind: string) => { u.rerender(<SessionHistoryRow session={{ ...SESSION, baslatma_turu: kind }} {...on} />); return screen.queryByTestId("gecmis-tur-7")?.props.children ?? null; };
+  expect([shown("toplu"), shown("otomatik"), shown("bobin"), shown("ai_pro")]).toEqual([null, null, T("seans.gecmis.rozetBobin"), T("seans.gecmis.rozetAiPro")]);
+  expect(shown("toplu")).toBeNull();
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel).toContain(T("seans.gecmis.rozetToplu"));
+});
+
 it("KRİTİK: seçim kipinde satırın bütünü onay kutusudur; PDF ve ⋮ çizilmez", () => {
   const u = draw({ checked: false });
   const box = () => screen.getByTestId("gecmis-secim-7");

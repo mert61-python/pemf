@@ -7,11 +7,13 @@ import { type ReactNode, type RefObject, useRef } from "react";
 import { StyleSheet, Text, type TextInput, View } from "react-native";
 import { Check, CircleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
+import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
@@ -125,7 +127,7 @@ export function PatientForm(p: PatientFormProps) {
               <Chip
                 key={c.anahtar}
                 label={c.etiket}
-                left={c.simge}
+                left={tintIcon(c.simge, active === c.anahtar ? colors.accent : colors.text, s.chipIcon.width)}
                 active={active === c.anahtar}
                 // İsteğe bağlı seçim ikinci basışta kalkar (kutusu olmadığı için başka silme yolu yok).
                 onPress={() => { if (p.otherOpen === f.ad) p.onOther(null); p.onChange(f.ad, active === c.anahtar && !isRequired(f.ad) ? "" : c.etiket); }}
@@ -134,6 +136,7 @@ export function PatientForm(p: PatientFormProps) {
             ))}
             <Chip
               label={t("hasta.form.turDiger")}
+              left={f.ad === "species" ? <SpeciesIcon color={other ? colors.accent : colors.text} size={s.chipIcon.width} /> : undefined}
               active={other}
               onPress={() => {
                 // INC-E-25 (3) (E-G5H-5): bilinen tür (harf / dil duyarsız — etkin çiple AYNI kural) boşaltılır; serbest metin kalır.
@@ -161,9 +164,12 @@ export function PatientForm(p: PatientFormProps) {
       title={p.title}
       onClose={p.onCancel}
       testID="hasta-form"
+      pinFooter
       footer={
         <>
-          <Button label={t("ayarlar.iptal")} variant="secondary" size="lg" onPress={p.onCancel} />
+          <View style={s.cancel}>
+            <Button label={t("ayarlar.iptal")} variant="secondary" size="lg" onPress={p.onCancel} block />
+          </View>
           <View style={s.submit}>
             <Button label={p.submitLabel} icon={<Check />} onPress={p.onSubmit} disabled={p.saving} block />
           </View>
@@ -206,5 +212,7 @@ const createStyles = (d: Design) =>
     age: { flexDirection: "row", alignItems: "flex-start", gap: d.space.sm },
     ageBox: { flex: 1, minWidth: 0 },
     ageUnit: { marginTop: Math.round(d.type.small * 1.35) + d.space.sm - 2 - d.space.xs },
+    chipIcon: { width: d.control.icon },
+    cancel: { flex: 0.6, minWidth: 96 },
     submit: { flex: 1, minWidth: 160 },
   });

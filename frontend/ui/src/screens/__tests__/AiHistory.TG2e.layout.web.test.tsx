@@ -71,6 +71,14 @@ it("KRİTİK: geniş ekranda sağda en yeni sonucun ayrıntısı durur; satıra 
   expect(side()).toContain("sonuç-3");
 });
 
+it("KRİTİK: arama ve modül çipleri iki sütunun da üstünde tam satırdadır (s. 40)", async () => {
+  await open();
+  const columns = byId("gecmis-yapay-zeka-columns")!;
+  const chip = document.querySelector(`[aria-label="${T("ai.gecmis.filtreEtiketi", { label: "Kedi Sesi" })}"]`);
+  expect([chip !== null, columns.contains(chip), columns.contains(byId("ai-arama")), columns.contains(byId("ai-gecmis-liste")), columns.contains(byId("gecmis-yapay-zeka-side"))])
+    .toEqual([true, false, false, true, true]);
+});
+
 it("KRİTİK: sağdaki sonuç süzgeçten çıkınca görünen ilk sonuca geçer; sonuç kalmayınca ayrıntı da kalmaz", async () => {
   await open();
   await s.testIdTikla("ai-ac-3");

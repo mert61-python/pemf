@@ -186,7 +186,7 @@ export function PatientScreen() {
   // UX-040 (önerilen (b) — YENİ SÜTUN / GÖÇ YOK): araştırma ÖRNEK formu mevcut sütunlara eşlenir — Örnek adı → name · Örnek türü →
   // species · Hücre hattı / fantom kodu → breed · Grup [Deney / Kontrol] → owner · Not → vet_contact. Yaş / kilo / e-posta YOK (petri
   // kartındaki "Kilo: - kg"); kayıt tarihi sunucunun (created_at), formda girilmez.
-  const turSecenegi = (anahtar: string, tur: SpeciesKey) => ({ anahtar, etiket: speciesLabel(t, speciesNames(tur)[0]), esler: speciesNames(tur), simge: <SpeciesIcon species={speciesNames(tur)[0]} color={colors.accent} size={d.control.icon} /> });
+  const turSecenegi = (anahtar: string, tur: SpeciesKey) => ({ anahtar, etiket: speciesLabel(t, speciesNames(tur)[0]), esler: speciesNames(tur), simge: <SpeciesIcon species={speciesNames(tur)[0]} /> });
   const turSecenekleri = arastirmaProfili
     ? [turSecenegi("petri", "petri"), turSecenegi("fantom", "phantom"), turSecenegi("doku", "tissue")]
     : [turSecenegi("kedi", "cat"), turSecenegi("kopek", "dog")];

@@ -30,6 +30,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { seansDurumTonu } from "@/utils/seansDurumTonu";
+import { measureText } from "@/utils/measureText";
 import { inScope, type PatientScope } from "@/utils/patientScope";
 import { mergeSessions, seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { bobinAraligiMetni, seansSureMetni, seansTarihi, statusEtiketi } from "@/utils/seansSatiri";
@@ -155,7 +156,7 @@ export function HastaSayfasi({
 
   /** "50 Hz · 20 dk"; bobin başına ayarlı seansta üst satırın frekansı hiçbir bobine gitmediği için yazılmaz (DT-K2). */
   const seansDegeri = (x: any): string =>
-    [!bobinAraligiMetni(t, x) && Number(x.frequency_hz) > 0 ? `${x.frequency_hz} Hz` : "", seansSureMetni(t, x)].filter(Boolean).join(" · ");
+    [!bobinAraligiMetni(t, x) && Number(x.frequency_hz) > 0 ? `${measureText(Number(x.frequency_hz))} Hz` : "", seansSureMetni(t, x)].filter(Boolean).join(" · ");
   /** Olağan bitiş yazılmaz; durdurulan, süren, yarıda kesilen seans tarihin yanında söylenir. */
   const seansAdi = (x: any): string =>
     [seansTarihi(x), seansDurumTonu(x.session_status) === "iyi" ? "" : statusEtiketi(x.session_status, x.durdurma_nedeni, x.kapanis_nedeni)].filter(Boolean).join(" · ");
