@@ -40,13 +40,15 @@ import { RealtimeChart } from "@/components/visual/RealtimeChart";
 
 const dizi: any[] = require("./__fixtures__/sensorGrafigi.D190.ws.json");
 
-/** Kaydedici 2B bağlam: `fillText` çağrıları o anki `fillStyle` ile kaydedilir; diğer çizim çağrıları no-op. */
+/** Kaydedici 2B bağlam: `fillText` çağrıları o anki hizayla kaydedilir (eksen sayıları sağa dayalı); diğer çizim çağrıları no-op. */
 function kaydediciTuval() {
-  const yazilar: { metin: string; renk: string }[] = [];
-  const durum: Record<string, unknown> = { fillStyle: "" };
+  const yazilar: { metin: string; hiza: string }[] = [];
+  const durum: Record<string, unknown> = { textAlign: "" };
   const ctx = new Proxy(durum, {
     get(h, ad: string) {
-      if (ad === "fillText") return (metin: string) => yazilar.push({ metin: String(metin), renk: String(h.fillStyle) });
+      if (ad === "fillText") return (metin: string) => yazilar.push({ metin: String(metin), hiza: String(h.textAlign) });
+      if (ad === "clearRect") return () => (yazilar.length = 0); // yalnız SON kare
+      if (ad === "measureText") return () => ({ width: 50 });
       if (ad in h) return h[ad];
       return () => undefined;
     },
@@ -61,7 +63,7 @@ function kaydediciTuval() {
 
 function Grafik({ bobinler }: { bobinler: number[] }) {
   const { sensorHistory } = useLiveData();
-  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} width={600} height={300} />;
+  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} field="magneticMt" name={(id) => `Bobin ${id}`} width={600} height={300} />;
 }
 
 const gercekRaf = (global as any).requestAnimationFrame;
@@ -95,17 +97,17 @@ async function mTEkseni(bobinler: number[]): Promise<number[]> {
       mockWs.onMessage?.(m);
     });
   }
-  // Son çizimin 5 mT eksen etiketi (her yeniden çizim yeni bir takım basar).
-  const mt = yazilar.filter((y) => y.renk === "#22c55e" && /^-?\d+\.\d$/.test(y.metin)).map((y) => Number(y.metin));
-  return mt.slice(-5);
+  return yazilar.filter((y) => y.hiza === "right").map((y) => Number(y.metin.replace(",", ".")));
 }
 
 it("aparat: web yolunda eksen etiketleri okunuyor (yalnız bobin 6: > 12)", async () => {
   const mt = await mTEkseni([6]);
-  expect(mt).toHaveLength(5);
+  expect(mt.length).toBeGreaterThanOrEqual(3);
   expect(Math.min(...mt)).toBeGreaterThan(12);
 });
 
 it("KRİTİK: bobin 6 + 7 — web mT ekseni 0'a ÇEKİLMEZ", async () => {
-  expect(Math.min(...(await mTEkseni([6, 7])))).toBeGreaterThan(10);
+  const mt = await mTEkseni([6, 7]);
+  expect(mt.length).toBeGreaterThanOrEqual(3);
+  expect(Math.min(...mt)).toBeGreaterThan(10);
 });

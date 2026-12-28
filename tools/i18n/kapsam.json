@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 72
+   "dosyaSayisi": 73
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -1201,17 +1201,10 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "14px Inter, sans-serif",
-     "gerekce": "canvas yazı tipi tanımı — görünür metin değil",
+     "metin": "{{weight}} {{fontSize}}px Inter, sans-serif",
+     "gerekce": "tuval yazı tipi tanımı — kullanıcı metni değil",
      "turler": [
-      "atama"
-     ]
-    },
-    {
-     "metin": "11px Inter, sans-serif",
-     "gerekce": "canvas yazı tipi tanımı — görünür metin değil",
-     "turler": [
-      "atama"
+      "sablon"
      ]
     }
    ],
@@ -1219,6 +1212,17 @@
    "not": ""
   },
   "frontend/ui/src/components/visual/chartLayout.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/visual/chartModel.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -3242,7 +3246,7 @@
      "metin": "{{deger1}} mT",
      "gerekce": "birim biçimi (\"N mT\") — sayı + birim, kullanıcı metni değil",
      "turler": [
-      "jsx-ifade"
+      "sabit"
      ]
     }
    ],
@@ -4288,13 +4292,6 @@
      "gerekce": "TR DEĞİŞTİ — SHP-11 (d) (Y551, SAHİP ONAYLI): başlık kabukta TEK ('Cihaz Durumu', kabuk.sayfa.sensorler); ekranın kendi başlığı / açıklaması bilinçli kaldırıldı, başlık satırında yalnız bağlantı rozeti kaldı — gerileme değil"
     },
     {
-     "once": "Anlık Değerler",
-     "sonra": [
-      "sensor.serit.etiket"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-11 (c) (Y551, SAHİP ONAYLI): 7 boş bobin kartının 'Anlık Değerler' başlığı yerine tek satırlık bobin durum şeridi ('Bobin durumu') — bilinçli içerik değişikliği, gerileme değil"
-    },
-    {
      "once": "● Manyetik (mT)",
      "sonra": [
       "sensor.manyetik"
@@ -4302,11 +4299,33 @@
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     },
     {
-     "once": "🧲 gezici sonda",
+     "once": "-- Sıcaklık (°C)",
      "sonra": [
-      "sensor.geziciSonda"
+      "sensor.sicaklik"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Anlık Değerler",
+     "sonra": [
+      "sensor.bobinler"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 61): bobinler tek tabloda, başlığı 'Bobinler'"
+    },
+    {
+     "once": "🧲 gezici sonda",
+     "sonra": [
+      "sensor.alanSonda"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 61): rozet yerine değerin adı söyler: 'Alan (sonda)'"
+    },
+    {
+     "once": "Eksen:",
+     "sonra": [
+      "sensor.manyetik",
+      "sensor.sicaklik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 61): büyüklük başına bir grafik; eksen seçimi kalktı, adı grafiğin başlığı"
     }
    ],
    "not": ""

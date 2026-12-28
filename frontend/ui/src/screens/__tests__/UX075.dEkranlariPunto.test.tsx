@@ -83,14 +83,14 @@ beforeEach(() => {
   mockCubuk.length = 0;
 });
 
-it("KRİTİK: Sensörler (ölçen bobin kartı + gezici sonda rozeti dahil) en küçük yazı ≥ 12", async () => {
+it("KRİTİK: Sensörler (ölçen bobinin satır altı yazısı dahil) en küçük yazı ≥ 12", async () => {
   mockCanli.snapshot = ANLIK([
     { id: 6, connected: true, running: true, frequencyHz: 50, dutyCycle: 25, measuredFields: ["magneticMt"], magneticMt: 1.2 },
     { id: 8, connected: true, running: false, frequencyHz: 0, measuredFields: ["magneticMt", "objectTemp"], magneticMt: 0.4, objectTemp: 31 },
   ]);
   const u = render(<SensorMonitorScreen />);
   await olc(u);
-  expect(u.queryAllByText("gezici sonda").length).toBeGreaterThan(0); // aparat: rozet çizildi
+  expect(u.queryAllByText(/Alan \(sonda\) 0,40 mT/).length).toBeGreaterThan(0); // aparat: satır altı yazısı çizildi
   const k = enKucuk(u);
   expect({ ...k, punto: k.punto >= 12 }).toEqual({ ...k, punto: true });
 });

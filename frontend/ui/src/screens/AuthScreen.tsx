@@ -24,6 +24,7 @@ import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
 import { isEmailValid, isPasswordValid, isResearchEmail, passwordChecks } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
+import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -42,7 +43,7 @@ const CABIN_RATIO = CABIN_VIEW.width / CABIN_VIEW.height;
 const MIN_CABIN = 210;
 /** Çizim, kutuları ekranın altına itmeyecek kadar yer varsa durur. */
 const CABIN_MIN_HEIGHT = 760;
-const ALL_COILS = [1, 2, 3, 4, 5, 6, 7];
+const ALL_COILS = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
 const LIT_COILS = [4, 5, 7];
 
 const trimEnds = (v: string) => v.replace(/^\s+|\s+$/g, "");
