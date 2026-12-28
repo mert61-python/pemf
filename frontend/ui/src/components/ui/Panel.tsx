@@ -14,7 +14,7 @@ import { ReactNode } from "react";
 import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { tintIcon } from "@/components/ui/tintIcon";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -27,7 +27,7 @@ export interface PanelProps {
   onClose?: () => void;
   /** Alt şerit: düğmeler. */
   footer?: ReactNode;
-  /** Uzun form: içerik ekrana sığmayınca alt şerit görünen alanın dibinde kalır (web; telefon uygulamasında panelin sonunda durur). */
+  /** Uzun form: içerik ekrana sığmayınca alt şerit görünen alanın dibinde kalır. Telefonda panelin sonunda durur: dipte alt menü var, şerit onun arkasında kalırdı. */
   pinFooter?: boolean;
   /** Gövde dolgusuz: içinde `List` ya da görüntü varsa. */
   flush?: boolean;
@@ -39,6 +39,7 @@ export interface PanelProps {
 
 export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, children, style, testID }: PanelProps) {
   const s = useDesignStyles(createStyles);
+  const { phone } = useDesign();
   return (
     <View style={[s.panel, flush && s.clip, style]} testID={testID}>
       {title || action || onClose ? (
@@ -50,7 +51,7 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
         </View>
       ) : null}
       <View style={flush ? null : s.body}>{children}</View>
-      {footer ? <View style={[s.footer, pinFooter && PINNED]}>{footer}</View> : null}
+      {footer ? <View style={[s.footer, pinFooter && !phone && PINNED]}>{footer}</View> : null}
     </View>
   );
 }

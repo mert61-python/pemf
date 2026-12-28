@@ -16,7 +16,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { TextField } from "@/components/ui/TextField";
-import { Sahne } from "../../../context/__tests__/operatorAparati";
+import { ekranEni, Sahne } from "../../../context/__tests__/operatorAparati";
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });
@@ -24,16 +24,22 @@ afterEach(() => s.sok());
 const attr = (id: string, name: string) => document.querySelector(`[data-testid="${id}"]`)!.getAttribute(name);
 const none = () => {};
 
-it("uzun formun düğme şeridi (`pinFooter`) görünen alanın dibine yapışır ve arkasını göstermez; öteki panellerde yapışmaz", async () => {
-  await s.ciz(
+it("uzun formun düğme şeridi (`pinFooter`) görünen alanın dibine yapışır ve arkasını göstermez; öteki panellerde ve telefonda (dipte alt menü var) yapışmaz", async () => {
+  const draw = () => s.ciz(
     <>
       <Panel testID="long" pinFooter footer={<span data-testid="save" />}>{null}</Panel>
       <Panel testID="plain" footer={<span data-testid="other" />}>{null}</Panel>
     </>,
   );
+  ekranEni(1280, 800);
+  await draw();
   const strip = (id: string) => getComputedStyle(document.querySelector(`[data-testid="${id}"]`)!.parentElement!);
   expect([strip("save").position, strip("save").bottom, strip("other").position]).toEqual(["sticky", "0px", "relative"]);
   expect(strip("save").backgroundColor).not.toBe(strip("other").backgroundColor);
+  await s.ciz(<></>);
+  ekranEni(390);
+  await draw();
+  expect(strip("save").position).toBe("relative");
 });
 
 it("KRİTİK: seçili sekme, satır ve çip tarayıcıda da bildirilir", async () => {
