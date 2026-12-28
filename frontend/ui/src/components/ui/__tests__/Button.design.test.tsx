@@ -87,3 +87,24 @@ it("metin simge olarak verilirse olduğu gibi çizilir (rengi değiştirilecek �
   render(<Button label="Kaydet" icon={"" + "✓"} accessibilityLabel="Ayarı kaydet" testID="kaydet" />);
   expect(screen.getByTestId("kaydet").props.accessibilityLabel).toBe("Ayarı kaydet");
 });
+
+it("pencere altındaki 'Vazgeç' kısa yazısı yüzünden daralmaz; simgeli ya da küçük düğme içeriği kadar", () => {
+  const width = (props: Partial<React.ComponentProps<typeof Button>>) => {
+    const u = render(<Button label="Vazgeç" variant="secondary" {...props} />);
+    const { minWidth } = box();
+    u.unmount();
+    return minWidth;
+  };
+  expect([width({ size: "lg" }), width({ size: "lg", icon: <Icon /> }), width({}), width({ size: "lg", variant: "ghost" })]).toEqual([120, 52, 44, 52]);
+});
+
+it("aç / kapa bağlantısının oku altındaki alanla hizalı; uzun bağlantı iki satıra inince sola dayalı (ortalı değil)", () => {
+  const align = () => flat(screen.getByText("Gelişmiş").props.style).textAlign;
+  const u = render(<Button label="Gelişmiş" variant="link" expanded={false} />);
+  expect(flat(screen.getByRole("button").props.style)).toMatchObject({ marginLeft: -9 }); // iç boşluk 8 + çerçeve 1
+  expect(align()).toBe("left");
+  u.rerender(<Button label="Gelişmiş" variant="link" />);
+  expect([box().marginLeft, align()]).toEqual([undefined, "left"]);
+  u.rerender(<Button label="Gelişmiş" expanded />);
+  expect([box().marginLeft, align()]).toEqual([undefined, "center"]);
+});

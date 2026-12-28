@@ -127,7 +127,9 @@ export function Button({
       style={[
         s.base,
         s[variant],
+        variant === "link" && expanded !== undefined && s.expander,
         tall && s.tall,
+        size === "lg" && variant === "secondary" && !icon && s.dismiss,
         block && s.block,
         grow && s.grow,
         edgeColor !== undefined && { borderColor: edgeColor },
@@ -140,7 +142,7 @@ export function Button({
           ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
       <Text
         key={fontScaleKey}
-        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
+        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
@@ -176,12 +178,16 @@ const createStyles = (d: Design) =>
       borderColor: "transparent",
     },
     tall: { minHeight: d.control.main, minWidth: d.control.main },
+    // Pencere / form altındaki "Vazgeç", "Kapat" (tasarım s. 32, 65, 69): kısa yazılı düğme daralmaz.
+    dismiss: { minWidth: d.control.main * 2 + d.space.lg },
     block: { alignSelf: "stretch", width: "100%" },
     grow: { flex: 1 },
     primary: { backgroundColor: colors.accent, borderColor: colors.accent },
     secondary: { borderColor: colors.controlLine },
     ghost: { paddingHorizontal: d.space.md },
     link: { paddingHorizontal: d.space.sm },
+    // Aç / kapa bağlantısının oku, altında açılan alanın sol kenarıyla hizalı (tasarım s. 9, 24).
+    expander: { marginLeft: -d.space.sm - 1 },
     danger: { backgroundColor: colors.stop, borderColor: colors.stop },
     dangerOutline: { borderColor: colors.dangerLine },
     disabled: { backgroundColor: colors.surfaceAlt, borderColor: colors.line },
@@ -191,6 +197,7 @@ const createStyles = (d: Design) =>
     largeLabel: { fontSize: d.type.body + 1 },
     primaryLabel: { fontSize: d.type.body + 1, fontWeight: "700" },
     smallLabel: { fontSize: d.type.body - 1 },
+    linkLabel: { textAlign: "left" },
     withReason: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     reason: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
   });
