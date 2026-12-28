@@ -83,7 +83,7 @@ afterEach(async () => {
 
 async function kur(yumusak: boolean) {
   const sunucu = sahteSunucu([], (yol, govde, yontem) => {
-    if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: HASTALAR }];
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") return [200, { status: "success", data: HASTALAR }];
     if (yontem === "GET" && yol.startsWith("/ai/pro/status")) return [200, { active: false, localized: durum.localized }];
     if (yontem === "POST" && yol === "/ai/pro/propose") {
       const g = (govde || {}) as Record<string, unknown>;

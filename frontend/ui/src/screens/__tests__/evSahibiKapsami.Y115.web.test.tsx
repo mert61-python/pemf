@@ -124,7 +124,7 @@ function Mod({ mod, children }: { mod: UserMode; children: React.ReactNode }) {
 
 async function evSahibiEkrani(ekran: React.ReactNode, operatorler: typeof KAYITLI | []) {
   const sunucu = sahteSunucu(operatorler, (yol, _g, yontem) => {
-    if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: HASTALAR }];
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") return [200, { status: "success", data: HASTALAR }];
     if (yontem === "GET" && yol.startsWith("/ai/log")) return [200, { status: "success", data: yol.includes("before_id") ? [] : ANALIZLER }];
     return undefined;
   });

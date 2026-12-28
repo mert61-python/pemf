@@ -100,6 +100,7 @@
     "eslesmeYok": "No matches.",
     "hizliBaslik": "Choose to start — recent records:",
     "hizliOkunamadi": "The record list could not be read — this does not mean there are no records. Try again before creating a new record.",
+    "kalaniOkunamadi": "The rest of the list could not be read — if the record you are looking for is missing, try again before creating a new one.",
     "karsilama": {
       "adim1": "1. Add your animal (name and species).",
       "adim2": "2. Take a photo or choose one.",
