@@ -77,7 +77,7 @@ class _SahtePipeline:
         sonuc = sonuclar.pop(0) if sonuclar else _SahteSonuc()
         return sonuc, {"img_und": frame}
 
-    def render_panels(self, ctx, result, lang="tr"):
+    def render_panels(self, ctx, result, lang="tr", only=None):
         return {"07_combined": "overlay"}
 
 
