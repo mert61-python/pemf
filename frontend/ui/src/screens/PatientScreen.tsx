@@ -694,7 +694,7 @@ export function PatientScreen() {
             label={isAdding ? t("ayarlar.iptal") : SK.yeniKayit}
             icon={!isAdding ? <PlusCircle color={colors.white} size={16} /> : undefined}
             variant={isAdding ? "secondary" : "primary"}
-            onPress={isAdding ? formuKapat : () => { formKey.current = {}; setIsAdding(true); }}
+            onPress={isAdding ? formuKapat : () => setIsAdding(true)}
           />
         </View>
       </View>

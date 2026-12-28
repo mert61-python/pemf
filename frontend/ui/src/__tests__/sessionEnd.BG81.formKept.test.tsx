@@ -129,6 +129,23 @@ it("KRİTİK SIRA: oturum biter → giriş ekranı nedenini yazar; aynı hesap +
   expect([mockRota, form(u)]).toEqual(["dashboard", [undefined, undefined]]); // bir kez açılır
 });
 
+it("KRİTİK: yaş birimi (ay) ve 'Diğer' tür seçimi de bıraktığı gibi açılır — 4 aylık yavru 4 yaşında kaydedilmez", async () => {
+  const u = await kur();
+  await gir(u);
+  await act(async () => { mockGit("patients"); });
+  await act(async () => void fireEvent.press(u.getByText(T("hasta.sozluk.klinikEkran.yeniKayit"))));
+  await bas(u, "hasta-yas-birimi-ay");
+  await bas(u, "hasta-tur-diger");
+  act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.adEtiketi")), "Limon"));
+  const secili = (id: string) => u.getByTestId(id).props.accessibilityState?.selected;
+  const cipler = () => ["hasta-yas-birimi-ay", "hasta-yas-birimi-yil", "hasta-tur-diger"].map(secili);
+  expect(cipler()).toEqual([true, false, true]);
+  await olay("SIGNED_OUT", null);
+  await gir(u);
+  expect(kutu(u)).toBe("Limon");
+  expect(cipler()).toEqual([true, false, true]);
+});
+
 it("KRİTİK: bilerek çıkışta neden YAZMAZ, form SAKLANMAZ", async () => {
   const u = await kur();
   await yarimForm(u);

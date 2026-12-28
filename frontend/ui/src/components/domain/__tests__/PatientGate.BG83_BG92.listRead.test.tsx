@@ -118,6 +118,17 @@ describe("BG83 = DA-47 — veterinerin seçicisi", () => {
     expect(nav.selectedPatient).toMatchObject({ id: "h41" });
   });
 
+  it("KRİTİK: sunucu toplamı söylüyorsa ona bakılır — tam dolu tek sayfada ikinci istek YOK, kısa gelen sayfanın kalanı istenir", async () => {
+    const u = await ac();
+    await yanit({ data: sira(1, PATIENT_PAGE), total: PATIENT_PAGE });
+    expect([satirlar(u).length, mockWaiting.length]).toEqual([PATIENT_PAGE, 0]);
+    u.unmount();
+    const y = await ac();
+    await yanit({ data: sira(1, 2), total: 3 });
+    expect(await yanit({ data: sira(1, 3) })).toBe("/patients");
+    expect(satirlar(y)).toEqual(["Hasta 1", "Hasta 2", "Hasta 3"]);
+  });
+
   it("seçili hasta ilk sayfadaysa başta", async () => {
     const u = await ac({ id: "h3", name: "Hasta 3" });
     await yanit({ data: sira(1, 3), total: 3 });
