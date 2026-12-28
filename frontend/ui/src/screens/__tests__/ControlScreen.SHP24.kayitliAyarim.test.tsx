@@ -305,7 +305,7 @@ describe("kaydetme", () => {
     // INC-D-75 (6): bobin 5 kartının süresi 0 → "0" faz alanında da yazar; ileti alanı VE bobini söyler
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[5], "0"); }); // [0] üst satır
     await bas(u, "kontrol-sekme-sablon");
-    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 }));
+    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(`${T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 })} ${T("kontrol.ekran.sureOlmaz")}`);
     await bas(u, "kontrol-sekme-manual");
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[0], "15"); }); // üst satır → kartlar izler
     for (const id of [1, 2, 3, 4, 5, 6, 7]) {

@@ -172,25 +172,24 @@ it("KRITIK: Bobin Ayarlarıyla Başlat 7 bobini KENDİ f / duty / faz / SÜRESİ
   expect(mockAlert).not.toHaveBeenCalled();
 });
 
-it("kart süresi: boş → üst satırın süresi · 200 → 120'ye çekilir (tek uyarı) · 1,4 → 1", async () => {
+it("kart süresi: boş → üst satırın süresi · 200 → 120'ye çekilir (tek uyarı)", async () => {
   const u = await manuelEkran();
   await yaz(u, "kontrol.panel.sureDk", 2, "");
   await yaz(u, "kontrol.panel.sureDk", 4, "200");
-  await yaz(u, "kontrol.panel.sureDk", 6, "1,4");
   await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
   const bp = sonBaslatma().bobinParametreleri;
-  expect(bp.map((b: { durationMinutes: number }) => b.durationMinutes)).toEqual([20, 20, 20, 120, 20, 1, 20]);
+  expect(bp.map((b: { durationMinutes: number }) => b.durationMinutes)).toEqual([20, 20, 20, 120, 20, 20, 20]);
   expect(sonBaslatma().durationMinutes).toBe(120);
   expect(mockAlert.mock.calls.map((c) => String(c[0]))).toEqual([T("kontrol.ekran.parametreGuvenligi")]);
 });
 
-it.each([["0"], ["-3"], ["abc"]])("kart süresi %s → 'Geçersiz değer' uyarısı, başlatma YOK", async (deger) => {
+it.each([["0"], ["-3"], ["abc"], ["1,4"], ["0,5"]])("kart süresi %s → hangi bobin olduğu ve nedeni yazar, başlatma YOK (BG78)", async (deger) => {
   const u = await manuelEkran();
   await yaz(u, "kontrol.panel.sureDk", 3, deger);
   await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
   expect(mockStart).not.toHaveBeenCalled();
   expect(mockAlert).toHaveBeenCalledWith(
-    T("kontrol.ekran.gecersizDeger"), T("kontrol.ekran.gecersizDegerGovde", { raw: deger, key: T("kontrol.panel.sureDk") }),
+    T("kontrol.ekran.gecersizDeger"), "Bobin 3: süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı.",
   );
 });
 
@@ -317,4 +316,105 @@ it("S-KT1d.4 KARŞIT: hepsi parktaysa süre yine en uzun kart (sunucu seansı ge
   for (let i = 0; i < 7; i++) await yaz(u, "kontrol.panel.frekansHz", i + 1, "0");
   await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
   expect(sonBaslatma()?.durationMinutes).toBe(3);
+});
+
+// ── BG78 / BG87 · Y777 (1): kutuya yazılan olmaz değer sessizce başka bir değere dönmez ────────────────────────────────────
+
+const SURE_OLMAZ = "Süre en az 1 dakika olmalı ve tam sayı yazılmalı.";
+
+it.each([["0,5"], ["0"], ["-1"], [""], ["abc"]])("BG78 KRITIK: üst satırın süresi '%s' → Toplu Başlat BAŞLATMAZ (20 dakikaya dönmez); neden kutunun altında ve pencerede", async (deger) => {
+  const u = await manuelEkran();
+  expect(u.queryByText(SURE_OLMAZ)).toBeNull();
+  await yaz(u, "kontrol.panel.sureDk", 0, deger);
+  expect(u.getByText(SURE_OLMAZ)).toBeTruthy();
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockAlert).toHaveBeenCalledWith(T("kontrol.ekran.gecersizDeger"), `${SURE_OLMAZ} Seans başlamadı.`);
+});
+
+it("BG78: süre düzeltilince satır kalkar ve YAZILAN süreyle başlar; kartlar yazım sırasında son geçerli süreyi korur", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.sureDk", 0, "30");
+  await yaz(u, "kontrol.panel.sureDk", 0, "");
+  expect(girisler(u, "kontrol.panel.sureDk").slice(1).map((g) => g.props.value)).toEqual(IDLER.map(() => "30"));
+  await yaz(u, "kontrol.panel.sureDk", 0, "7");
+  expect(u.queryByText(SURE_OLMAZ)).toBeNull();
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(sonBaslatma().durationMinutes).toBe(7);
+  expect(mockAlert).not.toHaveBeenCalled();
+});
+
+it("BG78: üst satır olmaz süredeyken Bobin Ayarlarıyla Başlat dolu kartlarla başlar; süresi boş kart üst satıra bağlı → başlamaz", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.sureDk", 0, "0,5");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(sonBaslatma().durationMinutes).toBe(20);
+  await yaz(u, "kontrol.panel.sureDk", 5, "");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(mockStart).toHaveBeenCalledTimes(1);
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.gecersizDeger"), `Bobin 5: süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı.`);
+});
+
+it.each([["-5"], ["99999"]])("BG78: frekans %s OLDUĞU GİBİ gider (sınır eklenmez), kartın aralığa çektiği pencerede yazar", async (hz) => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.frekansHz", 0, hz);
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(sonBaslatma().frequency).toBe(Number(hz));
+  expect(mockAlert.mock.calls).toEqual([[T("kontrol.ekran.parametreGuvenligi"), "Frekans 1–25000 Hz aralığına çekildi."]]);
+});
+
+it("BG78: '1.2.3' frekansı 1,2 Hz diye SÜRÜLMEZ; boş frekans kutusunda sürülecek 100 soluk yazar", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.frekansHz", 0, "1.2.3");
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(mockStart).not.toHaveBeenCalled();
+  await yaz(u, "kontrol.panel.frekansHz", 0, "");
+  expect(girisler(u, "kontrol.panel.frekansHz")[0].props.placeholder).toBe("100");
+  expect(girisler(u, "kontrol.panel.dutyYuzde")[0].props.placeholder).toBe("25");
+  expect(girisler(u, "kontrol.panel.fazDerece")[0].props.placeholder).toBe("0");
+});
+
+it.each([["0"], ["-1"]])("BG87 KRITIK: duty %s ile 'seans başladı' denmez — başlamaz, nedeni yazar", async (duty) => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.dutyYuzde", 0, duty);
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockAlert).toHaveBeenCalledWith(T("kontrol.ekran.gecersizDeger"), "Duty %0 yazılı: bobinler çalışmaz. Duty değerini yazın. Seans başlamadı.");
+});
+
+it("BG87 KARŞIT: yalnız birkaç kartta duty 0 → ötekiler başlar, hangi bobinin çalışmayacağı yazar; 0 Hz park edilen kart sayılmaz", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.dutyYuzde", 2, "0");
+  await yaz(u, "kontrol.panel.dutyYuzde", 4, "-1");
+  await yaz(u, "kontrol.panel.dutyYuzde", 6, "0");
+  await yaz(u, "kontrol.panel.frekansHz", 6, "0");
+  await bas(u, "kontrol.ekran.bobinAyarlariylaBaslat");
+  expect(mockStart).toHaveBeenCalledTimes(1);
+  expect(mockAlert.mock.calls).toEqual([[T("kontrol.ekran.parametreGuvenligi"), "Duty %0 yazılı bobin çalışmaz: Bobin 2, 4."]]);
+});
+
+it("BG87 KARŞIT: hepsi 0 Hz ise (DURDURMA) duty nedeni ileri sürülmez — sunucunun kendi yanıtı konuşur", async () => {
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.dutyYuzde", 0, "0");
+  await yaz(u, "kontrol.panel.frekansHz", 0, "0");
+  await bas(u, "kontrol.ekran.topluBaslat");
+  expect(mockStart).toHaveBeenCalledTimes(1);
+});
+
+it("BG78 / BG87: süren seansta Uygula — olmaz sürede değişiklik GİTMEZ, 'Seans başlamadı' denmez; duty 0 gider ve söylenir", async () => {
+  mockAktif = true;
+  mockTedavi = { mode: "Manuel", frequencyHz: 100, intensityMt: 0, remainingMin: 5, elapsedSec: 0, durationSec: 300, isActive: true, baslatmaTuru: "toplu" };
+  mockSnap = { ...SNAP, coils: IDLER.map((id) => ({ ...bobin(id), running: true })) };
+  mockApiPost.mockResolvedValue({ status: "success", results: [] });
+  const u = await manuelEkran();
+  await yaz(u, "kontrol.panel.sureDk", 0, "0");
+  await bas(u, "kontrol.ekran.parametreleriUygula");
+  expect(cagrilar("/coil/batch")).toEqual([]);
+  expect(mockAlert.mock.calls).toEqual([[T("kontrol.ekran.gecersizDeger"), `${SURE_OLMAZ} Değişiklik uygulanmadı.`]]);
+  mockAlert.mockClear();
+  await yaz(u, "kontrol.panel.sureDk", 0, "3");
+  await yaz(u, "kontrol.panel.dutyYuzde", 0, "0");
+  await bas(u, "kontrol.ekran.parametreleriUygula");
+  expect(cagrilar("/coil/batch")[0]).toMatchObject({ duty: 0, duration: 180 });
+  expect(mockAlert.mock.calls[0]).toEqual([T("kontrol.ekran.parametreGuvenligi"), "Duty %0 yazılı bobin çalışmaz: Bobin 1, 2, 3, 4, 5, 6, 7."]);
 });

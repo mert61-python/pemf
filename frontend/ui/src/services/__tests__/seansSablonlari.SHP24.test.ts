@@ -20,9 +20,10 @@ const ayar = (o: Partial<ManuelGirdisi>) => {
 };
 
 describe("ayariTopla", () => {
-  it("boş alanlar Başlat'ın varsayılanıyla dolar; virgüllü ondalık okunur; süre tam sayıya yuvarlanır", () => {
-    expect(ayar({ freq: "", duty: " ", phase: "", duration: "" })).toMatchObject({ frequency: 100, duty: 25, phase: 0, duration_minutes: 20 });
-    expect(ayar({ freq: "7,5", duration: "12.6" })).toMatchObject({ frequency: 7.5, duration_minutes: 13 });
+  it("boş alanlar Başlat'ın varsayılanıyla dolar; virgüllü ondalık okunur; BG78: olmaz süre (boş, ondalık) başka değere dönmez, kaydedilmez", () => {
+    expect(ayar({ freq: "", duty: " ", phase: "" })).toMatchObject({ frequency: 100, duty: 25, phase: 0, duration_minutes: 20 });
+    expect(ayar({ freq: "7,5", duration: "12" })).toMatchObject({ frequency: 7.5, duration_minutes: 12 });
+    for (const ham of ["", "0,5", "12.6", "-1"]) expect(ayariTopla(G({ duration: ham }))).toEqual({ tamam: false, neden: "gecersiz", ham, alan: "duration", bobin: null });
   });
   it("KRİTİK: frekans / duty SINIRLANMAZ (sahip kararı); faz ve süre arayüz aralığına çekilir", () => {
     expect(ayar({ freq: "5000", duty: "95", phase: "999", duration: "500" }))

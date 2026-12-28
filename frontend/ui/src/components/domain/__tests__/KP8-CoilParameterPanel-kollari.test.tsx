@@ -60,9 +60,13 @@ it("bağlı olmayan ESP yuvası: 'bağlı değil' bandı + 'çevrim dışı' eti
   expect(u.UNSAFE_getAllByType(TextInput).every((x) => x.props.editable === false)).toBe(true);
 });
 
-it("geçersiz girdi → başlatma panelin VARSAYILANLARIYLA (40 Hz · %30 · 15° · 7 dk) gider", async () => {
+it("boş frekans / duty / faz → başlatma panelin VARSAYILANLARIYLA (40 Hz · %30 · 15°) gider; geçersiz metin GİTMEZ (BG78)", async () => {
   const u = render(<CoilParameterPanel {...bobin} defaultFreq={40} defaultDuty={30} defaultPhase={15} defaultDuration={7} />);
   for (const x of u.UNSAFE_getAllByType(TextInput)) await act(async () => { fireEvent.changeText(x, "abc"); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
+  expect(istekler).toEqual([]);
+  for (const x of u.UNSAFE_getAllByType(TextInput).slice(0, 3)) await act(async () => { fireEvent.changeText(x, ""); });
+  await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.sureDk")), "7"); });
   await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
   await act(async () => { startCoz?.({ status: "success", transport: "stm32" }); });
   expect(istekler[0]).toMatchObject({ start: true, freq: 40, duty: 30, phase: 15, duration: 7 * 60 });

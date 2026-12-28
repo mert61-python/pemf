@@ -51,7 +51,8 @@ function gecersizMetni(t: TFunction, { ham, alan, bobin }: GecersizDeger): strin
   const ad = {
     freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"), duration: t("kontrol.panel.sureDk"),
   }[alan];
-  return bobin === null ? t("kontrol.sablon.gecersiz", { ham, alan: ad }) : t("kontrol.sablon.gecersizBobin", { ham, alan: ad, id: bobin });
+  const metin = bobin === null ? t("kontrol.sablon.gecersiz", { ham, alan: ad }) : t("kontrol.sablon.gecersizBobin", { ham, alan: ad, id: bobin });
+  return alan === "duration" ? `${metin} ${t("kontrol.ekran.sureOlmaz")}` : metin; // BG78: "0,5" okunur ama olmaz — neden yazılır
 }
 
 function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID }: {

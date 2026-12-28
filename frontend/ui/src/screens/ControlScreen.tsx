@@ -56,6 +56,7 @@ import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { adVeSahip } from "@/utils/hastaKimligi";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
+import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 // TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
@@ -281,19 +282,14 @@ export function ControlScreen() {
     [isStmConnected]
   );
 
-  // Güvenlik: parametreleri aralığa çek, düzeltme olduysa kullanıcıyı uyar.
-  const clampWithAlert = useCallback((input: Parameters<typeof clampTherapyParams>[0]) => {
-    const { values, warnings } = clampTherapyParams(input);
-    if (warnings.length) platformAlert(t("kontrol.ekran.parametreGuvenligi"), warnings.join("\n"));
-    return values;
-  }, [t]);
-
-  // ORTA fix: süre girişini normalize et — NaN/boş/≤0 (ör. "-5" → parseInt=-5 TRUTHY, `||20`'yi ATLAR →
-  // clampTherapyParams min=0'a çeker → süresiz-seans körlüğüne sızar) yerine 20dk varsayılan (backend ge=1).
-  const parseDurationMin = (s: string): number => {
-    const n = parseInt(s, 10);
-    return Number.isFinite(n) && n >= 1 ? n : 20;
-  };
+  // BG78 · Y777 (1): olmaz süre (0, eksi, boş, ondalık) seansı BAŞLATMAZ ve nedeni kutunun altında yazar; eskiden sessizce 20 dakika oluyordu.
+  const masterDk = sessionMinutes(masterDuration);
+  /** Bobin kartlarının varsayılan süresi: üst satırın son GEÇERLİ değeri (yazım sırasında kartlar 20 dakikaya dönmez). */
+  const [kartSuresi, setKartSuresi] = useState(masterDk ?? 20);
+  if (masterDk !== null && masterDk !== kartSuresi) setKartSuresi(masterDk);
+  /** Başlamayan seansın nedeni pencerede de yazar: kutu, basılan düğmeden uzakta kalmış olabilir. */
+  const baslatmaUyar = (neden: string, sonuc = t("kontrol.ekran.seansBaslamadi")) =>
+    platformAlert(t("kontrol.ekran.gecersizDeger"), `${neden} ${sonuc}`);
 
   // INC-A-6: kaynak / kanıt satırı YALNIZ gösterilen değerlerin kaynağıdır — yeni hedef seçilince (yanıt gelmeden / gelmezse), değer elle
   // değişince silinir; önce gönderilen isteğin GEÇ yanıtı sonrakinin değerlerini / satırını ezmez (sıra numarası).
@@ -451,17 +447,7 @@ export function ControlScreen() {
     return false;
   };
 
-  /** Sayısal alan okuma. `parseFloat(x) || varsayılan` deseni kullanıcının yazdığı **0**'ı (geçerli
-   *  bir değer: "duty 0", "faz 0") sessizce varsayılana çeviriyordu; geçersiz metin de fark
-   *  edilmeden varsayılana dönüşüyor, operatör başka bir parametreyle tedavi başlattığını
-   *  bilmiyordu. Boş alan → varsayılan (kasıtlı), geçersiz metin → `null` (çağıran uyarır). */
-  const readNum = (raw: string, fallback: number): number | null => {
-    const s = (raw ?? "").trim().replace(",", ".");   // TR klavye ondalık virgülü
-    if (s === "") return fallback;
-    const n = parseFloat(s);
-    return Number.isFinite(n) ? n : null;
-  };
-  /** Birden çok alanı oku; herhangi biri geçersizse uyar ve null dön. */
+  /** Birden çok alanı oku (`readNumber`: boş → kutuda soluk yazan varsayılan); herhangi biri sayı değilse uyar ve null dön. */
   const readParams = <K extends ParamAlani>(fields: Record<K, [string, number]>): Record<K, number> | null => {
     const out = {} as Record<K, number>;
     // INC-B-40 (5) MET-5: uyarı alanın EKRANDAKİ adını söyler ("phase" değil "Faz (°)"). INC-D-75 (3): anahtar türü kapalı — adı olmayan
@@ -472,7 +458,7 @@ export function ControlScreen() {
     };
     for (const key of Object.keys(fields) as K[]) {
       const [raw, dflt] = fields[key];
-      const v = readNum(raw, dflt);
+      const v = readNumber(raw, dflt);
       if (v === null) {
         platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
         return null;
@@ -520,12 +506,12 @@ export function ControlScreen() {
       freq: [autoFreq, 50], duty: [autoDuty, 25], intensity: [autoIntensity, 1.0],
     });
     if (!raw) return;
-    const p = clampWithAlert({
-      freq: raw.freq,
-      duty: raw.duty,
-      intensity: raw.intensity,
-      duration: parseDurationMin(autoDuration),
-    });
+    const dk = sessionMinutes(autoDuration);
+    if (dk === null) return baslatmaUyar(t("kontrol.ekran.sureOlmaz"));
+    if (raw.duty <= 0 && raw.freq !== 0) return baslatmaUyar(t("kontrol.ekran.dutySifir")); // BG87: bobin çalışmadan "seans başladı" denmez
+    const { values: p, warnings } = clampTherapyParams({ freq: raw.freq, duty: raw.duty, intensity: raw.intensity, duration: dk });
+    const uyarilar = [...warnings, ...new Set(effective.map((id) => frequencyRangeNotice(p.freq, id)).filter((x) => x !== null))];
+    if (uyarilar.length) platformAlert(t("kontrol.ekran.parametreGuvenligi"), uyarilar.join("\n"));
     const ok = await startSession({
       patientId: selectedPatient?.id,
       patientName,
@@ -554,13 +540,18 @@ export function ControlScreen() {
    * KT1b (Y402, sahip 04-12: "2 tane başlat olsun: biri toplu başlat — üstteki frekans / duty / faz / süreye göre toplu
    * uygulama; 2. başlat alttaki bobin kartlarında yazan değerlere göre aynı anda 7'sini başlatma"): `kaynak` hangi değerlerin
    * okunacağını SEÇER — "toplu": her bobin üst satırın frekans / duty / faz / SÜRESİYLE (bobin kartları OKUNMAZ) · "bobin":
-   * her bobin KENDİ kartındaki frekans / duty / faz / SÜRESİYLE (KT1 yolu + süre; boş alan → üst satır). Kartta geçersiz ya da
-   * 1 dk'dan kısa süre → uyarı, null (eskiden kart süresi başlatmada hiç uygulanmıyordu, Y399 madde 2 GEÇERSİZ).
+   * her bobin KENDİ kartındaki frekans / duty / faz / SÜRESİYLE (KT1 yolu + süre; boş alan → üst satır). Okunan kaynakta olmaz
+   * süre → uyarı, null (BG78; kart süresi de aynı kuralla). `baslatma`: false = süren seansta "Parametreleri Uygula".
    */
   const bobinDegerleriniOku = (
     ids: number[],
     kaynak: BaslatmaTuru,
+    baslatma: boolean,
   ): { p: Record<string, number>; bobinler: BobinOkumasi[] } | null => {
+    const uyar = (neden: string) => {
+      baslatmaUyar(neden, baslatma ? undefined : t("kontrol.ekran.degisiklikUygulanmadi"));
+      return null;
+    };
     const raw = readParams({
       freq: [masterFreq, 100], duty: [masterDuty, 25], phase: [masterPhase, 0],
     });
@@ -571,12 +562,8 @@ export function ControlScreen() {
       warnings.forEach((w) => uyarilar.add(w));
       return values;
     };
-    const p = sinirla({
-      freq: raw.freq,
-      duty: raw.duty,
-      phase: raw.phase,
-      duration: parseDurationMin(masterDuration),
-    });
+    if (kaynak === "toplu" && masterDk === null) return uyar(t("kontrol.ekran.sureOlmaz"));
+    const p = sinirla({ freq: raw.freq, duty: raw.duty, phase: raw.phase, duration: kartSuresi });
     const bobinler: BobinOkumasi[] = [];
     for (const id of ids) {
       const pd = kaynak === "bobin" ? panelDegerleriRef.current[id] : undefined;
@@ -585,17 +572,21 @@ export function ControlScreen() {
         : { freq: p.freq, duty: p.duty, phase: p.phase };
       if (!b) return null;
       let dk = p.duration;
-      if (pd) {
-        const ham = readNum(pd.duration, p.duration);
-        dk = ham === null ? 0 : Math.round(sinirla({ duration: ham }).duration);
-        if (dk < 1) {
-          platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: pd.duration, key: t("kontrol.panel.sureDk") }));
-          return null;
-        }
+      if (kaynak === "bobin") {
+        const okunan = sessionMinutes(pd?.duration.trim() ? pd.duration : masterDuration);
+        if (okunan === null) return uyar(t("kontrol.ekran.sureOlmazBobin", { id }));
+        dk = sinirla({ duration: okunan }).duration;
       }
       const s = sinirla({ freq: b.freq, duty: b.duty, phase: b.phase });
+      const aralik = frequencyRangeNotice(s.freq, id);
+      if (aralik) uyarilar.add(aralik);
       bobinler.push({ coilId: id, frequency: s.freq, duty: s.duty, phase: s.phase, durationMinutes: dk });
     }
+    // BG87: duty 0 / eksi yazılı bobin çalışmaz (kart 0'a çeker) → hepsi böyleyse seans başlamaz, bir kısmıysa hangileri olduğu yazar.
+    const surulenler = bobinler.filter((b) => b.frequency !== 0);
+    const dutysuz = surulenler.filter((b) => b.duty <= 0);
+    if (baslatma && dutysuz.length > 0 && dutysuz.length === surulenler.length) return uyar(t("kontrol.ekran.dutySifir"));
+    if (dutysuz.length > 0) uyarilar.add(t("kontrol.ekran.dutySifirBobin", { bobinler: dutysuz.map((b) => b.coilId).join(", ") }));
     if (uyarilar.size) platformAlert(t("kontrol.ekran.parametreGuvenligi"), Array.from(uyarilar).join("\n"));
     return { p, bobinler };
   };
@@ -607,7 +598,7 @@ export function ControlScreen() {
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
     if (!effective) return;
-    const okunan = bobinDegerleriniOku(effective, tur);
+    const okunan = bobinDegerleriniOku(effective, tur, true);
     if (!okunan) return;
     const { p, bobinler: bobinParametreleri } = okunan;
     // S-KT1d.4 (istem 110 R1 · Y425): 0 Hz ile PARK edilen bobin sürülmez → kart süresi seansı UZATMAZ (sunucuyla aynı kural); hepsi
@@ -662,7 +653,7 @@ export function ControlScreen() {
     }
     // KT1 (Y395): her çalışan bobin KENDİ panel değeriyle (eskiden toplu satır hepsinin üstüne yazılıyordu). KT1b (Y402): seans
     // "Toplu Başlat"la başladıysa kaynak ÜST SATIR (hepsi aynı değer + süre), değilse bobin kartları (bobin başına süre).
-    const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi);
+    const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi, false);
     if (!okunan) return;
     const { p, bobinler } = okunan;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
@@ -1180,7 +1171,8 @@ export function ControlScreen() {
                   Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
               <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
                 onChangeText={elleDegis("intensity", setAutoIntensity)} />
-              <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
+              <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)}
+                hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
             </View>
           )}
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
@@ -1268,8 +1260,9 @@ export function ControlScreen() {
             {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
                 sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
             <View style={styles.paramRow}>
-              <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
-              <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration} />
+              <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} varsayilan="100" />
+              <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration}
+                hata={masterDk === null ? t("kontrol.ekran.sureOlmaz") : null} />
             </View>
             <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
               accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
@@ -1279,8 +1272,8 @@ export function ControlScreen() {
             </TouchableOpacity>
             {gelismisAcik ? (
               <View style={styles.paramRow} testID="kontrol-gelismis-icerik">
-                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
-                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} />
+                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} varsayilan="25" />
+                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} varsayilan="0" />
               </View>
             ) : null}
             {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
@@ -1386,10 +1379,10 @@ export function ControlScreen() {
                 currentA={coil.currentA}
                 akimOlcumu={akimOlcumuAcik(snapshot)}
                 measuredFields={bobinOlcumAlanlari(coil.id, coil.measuredFields)}
-                defaultFreq={parseFloat(masterFreq) || 100}
-                defaultDuty={parseFloat(masterDuty) || 25}
-                defaultPhase={parseFloat(masterPhase) || 0}
-                defaultDuration={parseDurationMin(masterDuration)}
+                defaultFreq={readNumber(masterFreq, 100) ?? 100}
+                defaultDuty={readNumber(masterDuty, 25) ?? 25}
+                defaultPhase={readNumber(masterPhase, 0) ?? 0}
+                defaultDuration={kartSuresi}
                 // ⚠️ SABİT `true` DEĞİL: slot 8 ESP/MQTT ile sürülür. Sabit kalsaydı panel
                 // o bobini `stmConnected`e kapatır ve ESP ACK'ini (`command_id`) hiç
                 // beklemezdi → STM kopukken ESP bobini başlatılamaz, başlatılınca da
@@ -1463,9 +1456,13 @@ function FormLabel({ text }: { text: string }) {
 }
 
 function ParamField({
-  label, value, onChangeText,
+  label, value, onChangeText, varsayilan, hata = null,
 }: {
   label: string; value: string; onChangeText: (v: string) => void;
+  /** Kutu boş bırakılırsa sürülecek değer — kutuda soluk yazar (BG78: boş kutu sessizce varsayılana dönmez). */
+  varsayilan?: string;
+  /** Olmaz değerin nedeni — kutunun hemen altında. */
+  hata?: string | null;
 }) {
   return (
     <View style={styles.paramField}>
@@ -1475,13 +1472,18 @@ function ParamField({
           (ekranda da düzeltilmiş görünür → operatör ne gönderdiğini görür).
           `keyboardType="decimal-pad"`: iOS'ta "numeric" ondalık tuşu göstermiyordu. */}
       <TextInput
-        style={styles.paramFieldInput}
+        style={[styles.paramFieldInput, hata !== null && styles.paramFieldInputHatali]}
         value={value}
         onChangeText={(v) => onChangeText(v.replace(",", "."))}
         keyboardType="decimal-pad"
+        placeholder={varsayilan}
+        placeholderTextColor={colors.textMuted}
         selectTextOnFocus
         accessibilityLabel={label}
       />
+      {hata !== null ? (
+        <Text style={styles.paramFieldHata} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="kontrol-kutu-hatasi">{hata}</Text>
+      ) : null}
     </View>
   );
 }
@@ -1662,6 +1664,8 @@ const styles = StyleSheet.create({
   // [S1/ekranB-12] Tavan ÖLÇEKSİZ: PC'de rs() ile çarpılırsa 260 px kabul ölçütü aşılır.
   paramField: { flex: 1, minWidth: rs(140), maxWidth: layoutMax.alan },
   paramFieldLabel: { color: colors.textMuted, fontSize: rf(11), fontWeight: "600", marginBottom: 4 },
+  paramFieldHata: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginTop: 4 },
+  paramFieldInputHatali: { borderColor: colors.warning },
   paramFieldInput: {
     backgroundColor: "#1e293b",
     borderRadius: 8,
