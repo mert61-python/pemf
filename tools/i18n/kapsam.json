@@ -15132,6 +15132,17 @@
    "birlesikIstisna": [],
    "not": "DK (istem 61) madde 3–4: zip saklama kuralı + önbelleği temizle + depolama özeti — kullanıcıya görünen metin YOK (arayüz metinleri launcher/i18n ui.storage* / ui.cache*)"
   },
+  "launcher/core/src/overall_progress.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "BG97 (2.4.4): indirmenin toplam yüzdesi ve paket sırası — yalnız sayı üretir, kullanıcıya görünen metin YOK"
+  },
   "launcher/core/src/paylasim.rs": {
    "yuzey": "launcher",
    "grup": "launcher-11c-rust-cekirdek",
@@ -15209,6 +15220,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "launcher/core/src/single_instance.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DC-01 (2.4.4): tek pencere (adlı mutex + olaylar) — kullanıcıya görünen metin YOK"
   },
   "launcher/core/src/test_kaynak.rs": {
    "yuzey": "launcher",
