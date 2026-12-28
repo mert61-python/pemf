@@ -1912,8 +1912,10 @@ export function AiProPanel({
   /** Geniş ekranda kalibrasyon satırı görüntü panelinin altlığıdır; görüntü yokken (model seçilmedi) kamera satırıyla aynı çerçevede durur. */
   const calibrationInFooter = wide && calibrationRow && cameraVisible;
   const cabinGroup = wide && calibrationRow && !cameraVisible;
+  /** Kedide kalibrasyon satırı yok: hedef seçilirken görüntü panelinin altlığı kamera satırıdır (tasarım s. 27). */
+  const cameraInFooter = wide && cameraVisible && cameraRow && !arastirmaKipi && mode === "setup";
   const cameraCard = cameraRow ? (
-    <KabinKamerasiKarti kilitli={modelKilitli} ozet={cameraRowQuiet} satir cercevesiz={cabinGroup} sorun={cameraProblem} />
+    <KabinKamerasiKarti kilitli={modelKilitli} ozet={cameraRowQuiet} satir cercevesiz={cabinGroup || cameraInFooter} sorun={cameraProblem} />
   ) : null;
   const calibrationCard = calibrationRow ? (
     <KabinKalibrasyonuKarti
@@ -1931,7 +1933,7 @@ export function AiProPanel({
       {cameraCard ? <View style={s.divider} /> : null}
       {calibrationCard}
     </Panel>
-  ) : (
+  ) : cameraInFooter ? null : (
     cameraCard
   );
 
@@ -1960,7 +1962,7 @@ export function AiProPanel({
         <View testID="ai-pro-kamera-alani" style={[s.cameraArea, hasImage && s.cameraBack]} onLayout={(e) => setKutuW(Math.round(e.nativeEvent.layout.width))}>
           <View
             testID="ai-pro-kamera-kutusu"
-            style={[s.cameraBox, hasImage ? s.cameraImage : s.cameraEmpty, kutu && (hasImage || measuring) && { width: kutu.width, height: kutu.height }]}
+            style={[s.cameraBox, hasImage ? s.cameraImage : [s.cameraEmpty, wide && s.cameraEmptyWide], kutu && (hasImage || measuring) && { width: kutu.width, height: kutu.height }]}
           >
             {liveCamera ? (
               // ⚠️ Kamera HAZIRLIKTA da çizilir (2026-08-24): yalnız `running` iken monte edilseydi hazırlıkta `cameraRef.current` null kalır, kare hiç
@@ -2002,10 +2004,10 @@ export function AiProPanel({
           </View>
         </View>
       </View>
-      {calibrationInFooter ? (
+      {calibrationInFooter || cameraInFooter ? (
         <>
           <View style={s.divider} />
-          {calibrationCard}
+          {calibrationInFooter ? calibrationCard : cameraCard}
         </>
       ) : null}
     </Panel>
@@ -2490,6 +2492,8 @@ const createStyles = (d: Design) =>
     cameraBox: { alignSelf: "center", alignItems: "center", justifyContent: "center", overflow: "hidden", borderRadius: radius.control },
     cameraImage: { width: "100%", backgroundColor: colors.media },
     cameraEmpty: { width: "100%", minHeight: d.control.slot * 4, borderWidth: 1, borderStyle: "dashed", borderColor: colors.controlLine },
+    // Yan yana düzende düğme sağ sütundadır: boş alan görüntünün gelecek boyuna yakın durur.
+    cameraEmptyWide: { minHeight: d.control.slot * 7 },
     image: { width: "100%", height: "100%" },
     imageOver: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
     flip: {

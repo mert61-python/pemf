@@ -79,7 +79,7 @@ const createStyles = (d: Design) =>
       flexGrow: 1,
       flexDirection: d.phone ? "row" : "column",
       alignItems: d.phone ? "center" : "flex-start",
-      justifyContent: d.phone ? "flex-start" : "center",
+      justifyContent: "flex-start",
       gap: d.phone ? d.space.lg : d.type.figure * 2,
       minHeight: d.phone ? d.control.row : d.type.figure * 9,
       padding: d.phone ? d.space.lg : d.space.xxl,

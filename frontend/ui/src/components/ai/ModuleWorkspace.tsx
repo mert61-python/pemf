@@ -51,10 +51,7 @@ export function ModuleWorkspace({ description, actions = [], actionsBelow, contr
   const shown = actions.filter((a): a is ButtonProps => !!a);
   const buttons = shown.length ? (
     <View style={phone ? s.actionsPhone : s.actions}>
-      {shown.map((a) => {
-        const key = a.testID ?? a.label;
-        return under && !phone ? <View key={key} style={s.share}><Button {...a} block /></View> : <Button key={key} {...a} block={phone} />;
-      })}
+      {shown.map((a) => <Button key={a.testID ?? a.label} {...a} block={phone} grow={under && !phone} />)}
     </View>
   ) : null;
   return (
@@ -156,8 +153,6 @@ const createStyles = (d: Design) =>
     // Sarı (52) ile çerçeveli (44) düğme yan yana aynı boyda durur.
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", gap: d.space.sm },
     actionsPhone: { gap: d.space.sm },
-    // Görüntünün altındaki düğmeler satırı eşit paylaşır.
-    share: { flexGrow: 1, flexShrink: 1, flexBasis: 160 },
     strip: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
     stage: { padding: d.space.md, gap: d.space.md },
     footer: { gap: d.space.sm, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad, borderTopWidth: 1, borderTopColor: colors.line },
