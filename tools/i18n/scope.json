@@ -4031,14 +4031,14 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "[sayfaHtml] katalogda olmayan anahtar: \"{{anahtar}}\"",
+     "metin": "[pageHtml] katalogda olmayan anahtar: \"{{anahtar}}\"",
      "gerekce": "derleme betiği hatası (vite closeBundle) — yalnız geliştirici görür, sitede çalışmaz",
      "turler": [
       "hata"
      ]
     },
     {
-     "metin": "[sayfaHtml] index.html'de beklenen etiket yok: {{desen}}",
+     "metin": "[pageHtml] index.html'de beklenen etiket yok: {{desen}}",
      "gerekce": "derleme betiği hatası (vite closeBundle) — yalnız geliştirici görür, sitede çalışmaz",
      "turler": [
       "hata"

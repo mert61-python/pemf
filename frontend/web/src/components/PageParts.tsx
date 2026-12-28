@@ -40,11 +40,11 @@ export function Levha({ baslik, satirlar }: { baslik: string; satirlar: readonly
   )
 }
 
-/** Programın KENDİ ekranı, etkin dilde (`public/ekran/<dil>/<ad>.webp`). Ölçü verilir → görüntü inerken sayfa kaymaz.
+/** Programın KENDİ ekranı, etkin dilde (`public/app-screens/<dil>/<ad>.webp`). Ölçü verilir → görüntü inerken sayfa kaymaz.
  *  ⚠️ Alan haritası gösteren görüntü KONMAZ (sahip kararı Y767). */
 export function EkranGorseli({ ad, en, boy, alt, className = '' }: { ad: string; en: number; boy: number; alt: string; className?: string }) {
   const { i18n } = useTranslation()
-  return <img src={`/ekran/${i18n.language}/${ad}.webp`} width={en} height={boy} alt={alt} loading="lazy" className={`ekran ${className}`} />
+  return <img src={`/app-screens/${i18n.language}/${ad}.webp`} width={en} height={boy} alt={alt} loading="lazy" className={`ekran ${className}`} />
 }
 
 /** "Seans için kabin gerekir … bize yazın": kabini soran ziyaretçi, sitede zaten olan adrese yazar (yeni form / fiyat / satış sözü YOK). */

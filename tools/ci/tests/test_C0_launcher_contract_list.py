@@ -142,12 +142,10 @@ _C5_YALNIZ_YORUM = {
 _C12_YALNIZ_AD = {
     "launcher/core/Cargo.toml": "launcher/core/Cargo.toml",
     "launcher/core/src/cache.rs": "launcher/core/src/onbellek.rs",
-    "launcher/core/src/lib.rs": "launcher/core/src/lib.rs",
     "launcher/core/src/model_list.rs": "launcher/core/src/model_listesi.rs",
     "launcher/core/src/platform.rs": "launcher/core/src/platform.rs",
     "launcher/core/src/share.rs": "launcher/core/src/paylasim.rs",
     "launcher/core/src/test_source.rs": "launcher/core/src/test_kaynak.rs",
-    "launcher/core/src/update_approval.rs": "launcher/core/src/guncelleme_onayi.rs",
     "launcher/core/src/verify.rs": "launcher/core/src/verify.rs",
 }
 _C12_ESKI_YOL = {**_C12_YALNIZ_AD, "launcher/core/src/lang.rs": "launcher/core/src/dil.rs"}
@@ -193,7 +191,13 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
         pytest.skip(f"yayin/1.9.54 referansı yok (klon / CI): {r.stderr.strip()[:120]}")
     degisen = [s for s in r.stdout.splitlines() if s]
     izinli = (
-        _Y433_GI3_BASLATICI | _R241_BASLATICI | _R242_BASLATICI | _R243_BASLATICI | _R244_BASLATICI | _C5_YALNIZ_YORUM
+        _Y433_GI3_BASLATICI
+        | _R241_BASLATICI
+        | _R242_BASLATICI
+        | _R243_BASLATICI
+        | _R244_BASLATICI
+        | _C5_YALNIZ_YORUM
+        | set(_C12_YALNIZ_AD)
     )
     disarida = [s for s in degisen if not s.startswith(_TEST_KOKLERI) and s not in izinli]
     assert not disarida, f"başlatıcı ÜRÜN kodu Y433 / R241 listesi DIŞINDA değişti: {disarida}"
@@ -278,7 +282,8 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
     )
     assert r.returncode == 0, f"yayın commit'i ({taban_sha[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
-    disarida = [s for s in degisen if s not in liste and s not in _C5_YALNIZ_YORUM]
+    izinli = set(liste) | _C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)
+    disarida = [s for s in degisen if s not in izinli]
     assert not disarida, (
         f"INC-C-25: {ad} başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
     )
