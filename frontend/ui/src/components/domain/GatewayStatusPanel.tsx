@@ -34,10 +34,12 @@ interface GatewayInfo {
   hotspotPemfAcmiyor?: boolean;
   /** DS-09 (yalnız-ek): açık Wi-Fi PEMF'in değil — telefona da gelir, ağın adı OLMADAN (ad yalnız cihazın kendi ekranında). */
   hotspotYabanciAcik?: boolean;
+  /** Y782 (yalnız-ek): ağ kapalıyken açılış sürüyor mu; 100 sn aşılınca `hala_aciliyor` (hata DEĞİL). */
+  hotspotAcilis?: "aciliyor" | "hala_aciliyor" | null;
 }
 
 /** Satır durumu: bağlantı yokken bayat değeri yeşil göstermemek için "unknown" eklendi. */
-type RowState = ConnectionState | "unknown";
+type RowState = ConnectionState | "unknown" | "aciliyor" | "hala_aciliyor";
 
 export function GatewayStatusPanel() {
   const { t } = useTranslation();
@@ -123,7 +125,7 @@ export function GatewayStatusPanel() {
           stale
             ? "unknown"
             : !gwInfo.hotspotActive
-              ? "offline"
+              ? (gwInfo.hotspotAcilis ?? "offline")
               : gwInfo.hotspotYabanciSsid
                 ? "warning"
                 : gwInfo.hotspotPemfAcmiyor
@@ -140,6 +142,11 @@ export function GatewayStatusPanel() {
           karekod + elle yazmak için okunur parola. Hotspot kapalıyken düğme yok (bağlanılacak ağ yok). */}
       {/* R4b-F.1: hotspot'u PEMF açmadıysa "kapatıp yeniden açın" (R4-A.1) sonuç vermez → nedeni ve DOĞRU yolu yaz. Sunucu alanları
           karşılıklı dışlar; sıra yine de güvenli olandan: (a) başka adla açık AP → (b) PEMF açmıyor → parola → bekliyor. */}
+      {!stale && !gwInfo.hotspotActive && gwInfo.hotspotAcilis === "hala_aciliyor" ? (
+        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-hala-aciliyor">
+          {t("ayarlar.sistemDurumu.hotspotHalaAciliyor")}
+        </Text>
+      ) : null}
       {gwInfo.hotspotYabanciSsid ? (
         <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-yabanci">
           {t("ayarlar.sistemDurumu.hotspotYabanci", { ssid: gwInfo.hotspotYabanciSsid })}
@@ -253,6 +260,8 @@ function GatewayRow({
   const cfg = {
     online:  { color: "#22c55e", text: t("ayarlar.sistemDurumu.aktif"),      dot: "#22c55e" },
     warning: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.uyari"),      dot: "#f59e0b" },
+    aciliyor: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.aciliyor"), dot: "#f59e0b" },
+    hala_aciliyor: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.halaAciliyor"), dot: "#f59e0b" },
     offline: { color: "#ef4444", text: t("ayarlar.saklama.secenekKapali"),     dot: "#ef4444" },
     error:   { color: "#ef4444", text: t("ayarlar.sistemDurumu.hata"),       dot: "#ef4444" },
     unknown: { color: "#94a3b8", text: t("ayarlar.sistemDurumu.bilinmiyor"), dot: "#94a3b8" },

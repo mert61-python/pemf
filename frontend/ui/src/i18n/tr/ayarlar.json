@@ -317,13 +317,16 @@
     "yazilimSurumu": "Yazılım Sürümü"
   },
   "sistemDurumu": {
+    "aciliyor": "Açılıyor…",
     "aktif": "Aktif",
     "baslik": "🌐 Sistem Durumu",
     "bilinmiyor": "Bilinmiyor",
     "cihazKoprusu": "Cihaz Köprüsü",
     "devreDisi": "Devre dışı",
     "donanimSurucusu": "Donanım Sürücüsü",
+    "halaAciliyor": "Hâlâ açılıyor",
     "hata": "Hata",
+    "hotspotHalaAciliyor": "Cihaz Wi-Fi'sinin açılması uzun sürdü; Windows açmayı sürdürüyor. Bekleyin, açılınca burada “Aktif” yazar.",
     "hotspotParola": "Elle yazmak için: ağ {{ssid}} · parola {{parola}} (bu cihaza özel)",
     "hotspotParolaBekliyor": "Bu Wi-Fi hâlâ önceki parolasıyla açık. Bu cihaza özel yeni parola için PEMF Vet Client'ı kapatıp yeniden açın; sonra burada “Telefonu bu Wi-Fi'ye bağla” düğmesi çıkar.",
     "hotspotPemfAcmiyor": "Bu kurulumda cihaz Wi-Fi'sini PEMF açmıyor; açık erişim noktasının adı ve parolası Windows ayarlarındadır (Ağ ve internet › Mobil etkin nokta).",

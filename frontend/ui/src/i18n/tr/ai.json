@@ -1424,6 +1424,7 @@
     },
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
+      "aciklamaYavas": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
       "baslik": "⏸ Sürüş duraklatıldı — {{neden}}",
       "baslikBaslamadi": "⏸ Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
@@ -1432,7 +1433,8 @@
         "bilinmiyor": "hedef ya da kamera kaybı",
         "hedef": "hedef görülmedi",
         "kamera": "kabin kamerası görüntü vermedi",
-        "plaka": "plaka doğrulanamadı"
+        "plaka": "plaka doğrulanamadı",
+        "yavas": "konum ölçümü bu bilgisayarda çok uzun sürdü"
       },
       "surdur": "Sürdür",
       "surdurEtiket": "Sürüşü sürdür (operatör onayı)"

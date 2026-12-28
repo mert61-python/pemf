@@ -1424,6 +1424,7 @@
     },
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
+      "aciklamaYavas": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.",
       "baslik": "⏸ Driving paused — {{neden}}",
       "baslikBaslamadi": "⏸ Driving on hold — {{neden}}",
       "bitir": "End",
@@ -1432,7 +1433,8 @@
         "bilinmiyor": "target or camera loss",
         "hedef": "target not seen",
         "kamera": "the cabin camera gave no image",
-        "plaka": "the plate could not be verified"
+        "plaka": "the plate could not be verified",
+        "yavas": "measuring the position took too long on this computer"
       },
       "surdur": "Resume",
       "surdurEtiket": "Resume driving (operator approval)"

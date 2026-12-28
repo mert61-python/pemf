@@ -1563,7 +1563,9 @@ export function AiProPanel({
         ? t("ai.pro.kayip.neden.kamera")
         : kayipNedeni === "plaka"
           ? t("ai.pro.kayip.neden.plaka")
-          : t("ai.pro.kayip.neden.bilinmiyor");
+          : kayipNedeni === "yavas"
+            ? t("ai.pro.kayip.neden.yavas")
+            : t("ai.pro.kayip.neden.bilinmiyor");
 
   /**
    * HAZIRLIK AŞAMA METNİ (sahip isteği 2026-08-24: "önce kedi tespiti ardından organ tespiti").
@@ -1989,7 +1991,12 @@ export function AiProPanel({
           {IS_WEB && v?.surusDurduNeden ? (
             <Text style={styles.hazirlikMetin} testID="aipro-kayip-ayrinti">{v.surusDurduNeden}</Text>
           ) : null}
-          <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklama")}</Text>
+          {/* Y782: ölçüm yavaşsa kaybolan görüntü yok; yapılacağı sunucunun metni söylüyor, gelmediyse (telefon) burada yazar. */}
+          {kayipNedeni !== "yavas" ? (
+            <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklama")}</Text>
+          ) : IS_WEB && v?.surusDurduNeden ? null : (
+            <Text style={styles.kayipAciklama}>{t("ai.pro.kayip.aciklamaYavas")}</Text>
+          )}
           <View style={styles.kayipDugmeler}>
             <TouchableOpacity
               style={[styles.kayipSurdur, busy && styles.kayipSurdurPasif]}

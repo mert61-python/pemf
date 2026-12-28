@@ -317,13 +317,16 @@
     "yazilimSurumu": "Software Version"
   },
   "sistemDurumu": {
+    "aciliyor": "Starting…",
     "aktif": "Active",
     "baslik": "🌐 System Status",
     "bilinmiyor": "Unknown",
     "cihazKoprusu": "Device Bridge",
     "devreDisi": "Disabled",
     "donanimSurucusu": "Hardware Driver",
+    "halaAciliyor": "Still starting",
     "hata": "Error",
+    "hotspotHalaAciliyor": "The device Wi-Fi is taking a long time to start; Windows is still working on it. Please wait, this will say “Active” once it is on.",
     "hotspotParola": "To type it by hand: network {{ssid}} · password {{parola}} (unique to this device)",
     "hotspotParolaBekliyor": "This Wi-Fi is still on with its previous password. For the new password unique to this device, close PEMF Vet Client and open it again; a “Connect a phone to this Wi-Fi” button then appears here.",
     "hotspotPemfAcmiyor": "In this setup PEMF does not start the device Wi-Fi; the open hotspot's name and password are in Windows settings (Network & internet › Mobile hotspot).",
