@@ -43,7 +43,8 @@ def test_yerli_modul_dizini_ARAYUZ_yuzeyinde_ve_defterde():
     """Orkestratör (14): `frontend/ui/modules/` hiçbir yüzeyde değildi → köprüye (`index.ts`) eklenen sabit Türkçe K-2'den KAÇIYORDU (ajan
     mutantı SAĞ kaldı). Önek arayüz yüzeyine alındı; dosyalar kapsam defterinde (K-2 `hepsi` kapsamı onları da tarar)."""
 
-    from tools.i18n import scope as kapsam, common as ortak
+    from tools.i18n import common as ortak
+    from tools.i18n import scope as kapsam
 
     dosyalar = ortak.yuzey_dosyalari("arayuz", KOK)
     assert "frontend/ui/modules/apk-installer/index.ts" in dosyalar

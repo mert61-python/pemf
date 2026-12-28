@@ -9,13 +9,13 @@ from __future__ import annotations
 import json
 
 from pemf_testkit import kok
+from tools.i18n.common import katalog_yolu
 
 _KOK = kok()
-_UI = _KOK / "frontend" / "ui" / "src" / "i18n"
 
 
 def _oku(dil: str, ad: str) -> dict:
-    return json.loads((_UI / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads(katalog_yolu("arayuz", dil, ad).read_text(encoding="utf-8"))
 
 
 def test_KRITIK_INCD40_deger_menudeki_GERCEK_adi_soyler_TR_EN():

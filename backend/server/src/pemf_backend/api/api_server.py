@@ -25,7 +25,8 @@ from starlette.middleware.gzip import GZipMiddleware
 from pemf_backend.api.ai_router import ai_router
 from pemf_backend.api.history_router import router as history_router
 from pemf_backend.api.settings_router import router as settings_router
-from pemf_backend.common import translate as ceviri, user_errors
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common import user_errors
 from pemf_backend.common.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
 from pemf_backend.device import (
     estop_latch,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
@@ -35,9 +36,11 @@ from pemf_backend.device import (
 from pemf_backend.device import sensor_recorder as _sensor_kaydedici  # yerel telemetri kaydi (CSV)
 from pemf_backend.device import stm32_id as _stm32_kimlik  # TD1: operatör metinleri (K1 / K2) tek kaynak
 from pemf_backend.session import (
-    coil_settings as bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
     coil_run_tracker,  # audit B-2.2: coil-run (treatment-DB) tracker ayrı modülde
     session_state,  # audit B-2.2 (son kademe): aktif-seans state ayrı modülde
+)
+from pemf_backend.session import (
+    coil_settings as bobin_ayarlari,  # KT1b (Y402): seansın bobin başına ayar kaydı (geçmiş / PDF ile tek biçim)
 )
 
 _APP_VERSION = get_app_version()
@@ -7430,8 +7433,8 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
         from pemf_backend.api.settings_router import rapor_kurum_alani
         from pemf_backend.common import export_format
         from pemf_backend.database.profile import ARASTIRMA, ai_kaydi_profili
-        from pemf_backend.reports.ai_report_items import analiz_pdf_ogeleri
         from pemf_backend.reports.ai_record_language import in_request_language
+        from pemf_backend.reports.ai_report_items import analiz_pdf_ogeleri
 
         kayit = in_request_language(kayit)
         ogeler = analiz_pdf_ogeleri(kayit)

@@ -234,7 +234,7 @@ def test_KRITIK_GA_JsonSatirSureci_OLDURULEMEYEN_surec_GUNLUGE(caplog):
 
 
 def test_KRITIK_GA_JsonSatirSureci_VARSAYILAN_baslatici_GIZLI_DUSUK_oncelik(monkeypatch):
-    from pemf_backend.common import subprocesses, hidden_process
+    from pemf_backend.common import hidden_process, subprocesses
 
     gelen = {}
 
@@ -253,7 +253,8 @@ def test_KRITIK_GA_JsonSatirSureci_VARSAYILAN_baslatici_GIZLI_DUSUK_oncelik(monk
     )
     if os.name == "nt":
         assert (
-            gelen["creationflags"] & hidden_process.CREATE_NO_WINDOW and gelen["creationflags"] & subprocesses.DUSUK_ONCELIK
+            gelen["creationflags"] & hidden_process.CREATE_NO_WINDOW
+            and gelen["creationflags"] & subprocesses.DUSUK_ONCELIK
         )
     for k, v in subprocesses.TEK_IS_PARCACIGI.items():
         assert gelen["env"][k] == v

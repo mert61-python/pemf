@@ -27,7 +27,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok, suit_yolu_mu
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, suit_yolu_mu
 from pemf_testkit.shared.install_mosquitto_retired_links_supported_path_D5H2 import (
     _add_scripts,
     _kod_satirlari,

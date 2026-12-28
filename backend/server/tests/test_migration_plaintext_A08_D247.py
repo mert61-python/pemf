@@ -23,7 +23,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import kok, fake_sqlcipher as sahte_sqlcipher
+from pemf_testkit import fake_sqlcipher as sahte_sqlcipher
+from pemf_testkit import kok
 
 KOK = kok()
 

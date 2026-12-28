@@ -24,7 +24,8 @@ import cv2
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.cabin_real_pose import fiziksel_poz, genis_aci_ic_parametre, izdusur
 
 KOK = kok()
@@ -185,10 +186,10 @@ def test_KRITIK_intrinsics_npz_FARKLI_cozunurlukte_fantom_K_OLCEKLER(tmp_path):
     assert hata < 10.0, f"işaret mesafesi {hata:.0f} mm yanlış (gerçek {np.linalg.norm(gercek.tvec):.0f} mm)"
 
 
+from pemf_testkit.shared.coord_transform_physical_pose_accuracy_reject import _aruco_yamala  # noqa: E402
 from pemf_testkit.shared.em_predictor_non_finite_input_pixel_mode_total_time import (
     petri_hatti,  # noqa: E402,F401 — aparat
 )
-from pemf_testkit.shared.coord_transform_physical_pose_accuracy_reject import _aruco_yamala  # noqa: E402
 
 
 @pytest.mark.parametrize("ters", [False, True])

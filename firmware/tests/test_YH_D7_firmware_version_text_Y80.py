@@ -18,8 +18,8 @@ import types
 from pathlib import Path
 
 from pemf_testkit import kok
-from pemf_testkit.script_subprocess import betik_modulu
 from pemf_testkit.c_strip import c_soy
+from pemf_testkit.script_subprocess import betik_modulu
 
 KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"

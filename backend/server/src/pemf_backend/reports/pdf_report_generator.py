@@ -49,7 +49,8 @@ except ImportError:
 
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.user_errors import AmbiguousPatient
-from pemf_backend.database import patient_identity, profile as profil
+from pemf_backend.database import patient_identity
+from pemf_backend.database import profile as profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.session import coil_settings as bobin_ayarlari
 from pemf_backend.session.session_status import (

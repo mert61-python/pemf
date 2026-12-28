@@ -21,8 +21,8 @@ import sys
 
 import pytest
 
-from pemf_testkit.script_subprocess import betik_modulu
 from pemf_testkit.fake_vault_server import SahteVault
+from pemf_testkit.script_subprocess import betik_modulu
 
 KOK = "kok-sahte-e233"
 SQL = "sql-sahte-e233"

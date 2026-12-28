@@ -307,8 +307,7 @@ def test_kritik_ACIL_DURDUR_ve_STOP_cumleleri_iki_dilde_ayni_anlami_tasir():
 
     kok = pemf_testkit.kok() / "frontend" / "ui" / "src" / "i18n"
     dugme = {
-        d: json.loads((kok / d / "safety.json").read_text(encoding="utf-8"))["mandal"]["sifirla"]
-        for d in ("tr", "en")
+        d: json.loads((kok / d / "safety.json").read_text(encoding="utf-8"))["mandal"]["sifirla"] for d in ("tr", "en")
     }
     assert dugme == {"tr": "Kilidi aç", "en": "Unlock"}, dugme
     for anahtar in ("bildirim.mandalStmKopma", "bildirim.mandalStmWatchdog", "bildirim.kapanisMandal"):

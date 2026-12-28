@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 REPO = kok()
 PS1 = REPO / "backend" / "server" / "scripts" / "start_hotspot.ps1"

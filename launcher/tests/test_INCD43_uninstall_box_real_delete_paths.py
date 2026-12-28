@@ -13,9 +13,9 @@ import re
 import pytest
 
 from pemf_testkit import kok, suit_dosyasi
+from tools.i18n.common import katalog_yolu
 
 _KOK = kok()
-_UI = _KOK / "frontend" / "ui" / "src" / "i18n"
 
 
 def _launcher(dil: str) -> str:
@@ -25,7 +25,7 @@ def _launcher(dil: str) -> str:
 
 
 def _ui(dil: str, ad: str) -> dict:
-    return json.loads((_UI / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads(katalog_yolu("arayuz", dil, ad).read_text(encoding="utf-8"))
 
 
 def test_KRITIK_INCD43_kutu_GERCEK_menu_yollarini_soyler_TR_EN():

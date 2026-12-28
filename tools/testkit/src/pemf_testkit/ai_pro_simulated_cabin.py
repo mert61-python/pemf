@@ -103,7 +103,8 @@ def install(
     ns, monkeypatch, cabin: SimulatedCabin, model: str, organ: int, *, minutes: int = 20, db_session_id=None
 ) -> dict:
     """Onaylı seansı + döngü globallerini yazar, saati bağlar; döngü mührünü döner."""
-    from pemf_backend.ai import ai_pro_target as ai_pro_hedef, ai_pro_drive_accounting
+    from pemf_backend.ai import ai_pro_drive_accounting
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
     from pemf_backend.device import estop_latch
 
     ap.muhurlu_seans_yaz(ns.api, model=model, onay_hedefi=organ, sure_dk=minutes, db_session_id=db_session_id)

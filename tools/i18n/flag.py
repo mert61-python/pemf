@@ -23,7 +23,8 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.i18n import auth_make, launcher_make, common as ortak  # noqa: E402
+from tools.i18n import auth_make, launcher_make  # noqa: E402
+from tools.i18n import common as ortak
 
 ANA = "tools/i18n/flag.json"
 TS_SABITLERI = (

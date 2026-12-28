@@ -119,7 +119,7 @@ def test_KRITIK_GOMULU_ve_GPU_servisi_AYNI_alanlar_AYNI_kapi(gomulu, servis, uc,
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.parametrize("klasor,etiket", [("petri", "em_petri"), ("fantom", "em_fantom")])
+@pytest.mark.parametrize("klasor,etiket", [("petri", "em_petri"), ("phantom", "em_fantom")])
 def test_KRITIK_hocanin_LAB_fotograflari_MODALITE_kapisindan_gecer(klasor, etiket):
     """Ölçüldü: plaka 4/6 (stain 0,169–0,229) ve fantom 2/9 (0,151 / 0,153) STAINED algılanıp 422 alıyordu."""
     import cv2

@@ -19,7 +19,8 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _KOK = kok()
 _PF = _KOK / "frontend" / "ui" / "src"

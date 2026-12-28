@@ -112,9 +112,7 @@ def urun_senaryolari_modulu():
     """`tools/dev/product_cases.py` (paket değil) — modül düzeyinde yalnız sabitler kurar, EXE başlatmaz."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location(
-        "urun_senaryolari_kapi", KOK / "tools" / "dev" / "product_cases.py"
-    )
+    spec = importlib.util.spec_from_file_location("urun_senaryolari_kapi", KOK / "tools" / "dev" / "product_cases.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

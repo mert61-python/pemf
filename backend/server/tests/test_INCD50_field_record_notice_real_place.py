@@ -10,12 +10,13 @@ from __future__ import annotations
 import json
 
 from pemf_testkit import kok
+from tools.i18n.common import katalog_yolu
 
 _KOK = kok()
 
 
 def _ui(dil: str, ad: str) -> dict:
-    return json.loads((_KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads(katalog_yolu("arayuz", dil, ad).read_text(encoding="utf-8"))
 
 
 def test_KRITIK_INCD50_baslangic_bildirimi_alan_kaydinin_GERCEK_yerini_soyler_TR_EN():

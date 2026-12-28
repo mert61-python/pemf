@@ -22,8 +22,9 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit import launcher_order_rig as duzenek
-from pemf_testkit import cross as capraz, kok
 
 _KOK = kok()
 _UI = _KOK / "launcher" / "app" / "ui" / "index.html"

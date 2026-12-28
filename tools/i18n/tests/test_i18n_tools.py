@@ -17,11 +17,13 @@ import subprocess
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import pull as cikar, common as ortak  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import pull as cikar  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any(
@@ -373,9 +375,7 @@ def test_yuzey_dosyalari_testleri_dislar_ve_bilinen_dosyalari_kapsar():
 def test_cli_taban_bicimi(tmp_path):
     cikti = tmp_path / "taban.json"
     # Örnek dosya: `clinical_min.py` (AI mikroservisiyle ORTAK yaprak modül → Türkçe sabitleri kaynakta KALIR; `session_status.py` P1-10e'de katalog anahtarına taşındı).
-    rc = cikar.main(
-        ["--dosya", "backend/server/src/pemf_backend/ai/clinical_min.py", "--taban", "--cikti", str(cikti)]
-    )
+    rc = cikar.main(["--dosya", "backend/server/src/pemf_backend/ai/clinical_min.py", "--taban", "--cikti", str(cikti)])
     assert rc == 0
     veri = json.loads(cikti.read_text(encoding="utf-8"))
     assert veri["dosyalar"] == ["backend/server/src/pemf_backend/ai/clinical_min.py"]

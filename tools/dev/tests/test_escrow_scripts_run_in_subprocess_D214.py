@@ -19,8 +19,8 @@ import pytest
 from cryptography.fernet import Fernet
 
 from pemf_testkit import kok
-from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 from pemf_testkit.fake_vault_server import SahteVault, sentetik_veri_koku, sqlcipher_mod
+from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 
 DEPO = kok()
 KOK = "kok-sahte-d214"
@@ -51,9 +51,7 @@ def test_KRITIK_hasta_anahtari_emanet_PARMAK_IZI_alt_surecte_CALISIR_deger_BASMA
     (veri / "pemf_secrets.json").write_text(
         '{"auto": {"sqlcipher_key": "%s", "patient_fernet_key": "%s"}}' % (SQL_ANAHTARI, fernet), encoding="utf-8"
     )
-    p = kostur(
-        [str(DEPO / "tools" / "dev" / "patient_key_escrow.py"), "--parmak-izi"], cwd=DEPO, env=_ortam(tmp_path)
-    )
+    p = kostur([str(DEPO / "tools" / "dev" / "patient_key_escrow.py"), "--parmak-izi"], cwd=DEPO, env=_ortam(tmp_path))
     _iz_yok(p)
     assert p.returncode == 0, f"rc={p.returncode}\n{p.stdout[-800:]}{p.stderr[-800:]}"
     assert p.stdout.count("parmak=") == 2, f"iki anahtarın parmak izi basılmadı:\n{p.stdout[-800:]}"

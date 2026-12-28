@@ -16,10 +16,10 @@ LattePanda STOP süresi tezgâhta; bu PC'de STOP süresi ölçüsü SESSİZ-ÖL�
 from __future__ import annotations
 
 from pemf_testkit import ka_fixture_helper as fy
+from pemf_testkit.petri_plate_rig import plaka_adaylari
 from pemf_testkit.shared import TE16_TE6_grid_unverified_real_reason_drive_not_started as T
 from pemf_testkit.shared.R4B4_level_limit_in_drive_last_accept import _izgara_sayaci, _pg
 from pemf_testkit.shared.R242_TE6b_excess_light_plate_level import P_KARELER, _hat
-from pemf_testkit.petri_plate_rig import plaka_adaylari
 
 
 def _geometri_REDDI(monkeypatch, hat):

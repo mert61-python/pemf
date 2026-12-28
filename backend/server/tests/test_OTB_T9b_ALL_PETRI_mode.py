@@ -27,7 +27,7 @@ def test_KRITIK_T9b_TUM_PETRI_seansinda_mod_hedefi_Tum_petri_digerlerinde_AYNEN(
 
 def test_KRITIK_T9b_dongu_ve_kare_yolu_mod_metnini_TEK_kaynaktan_yazar():
     kaynak = (KOK / "backend/server/src/pemf_backend/api/ai_router.py").read_text(encoding="utf-8")
-    assert kaynak.count("ai_pro_target.hedef_veri_adi(_aktif_saglayici(), _gosterim_oid)") == 2
+    assert kaynak.count("ai_pro_hedef.hedef_veri_adi(_aktif_saglayici(), _gosterim_oid)") == 2
     assert "hedef_adi(_gosterim_oid)}\"" not in kaynak and ".hedef_adi(_gosterim_oid)}" not in kaynak
 
 

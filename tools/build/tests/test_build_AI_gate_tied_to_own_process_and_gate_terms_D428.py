@@ -27,7 +27,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.build_AI_gate_tied_to_own_process_and_gate_terms_D428 import PWSH, _pwsh
 
 KOK = kok()

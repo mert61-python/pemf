@@ -23,7 +23,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 SETUP = KOK / "backend" / "server" / "scripts" / "setup_services.ps1"

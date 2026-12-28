@@ -488,7 +488,9 @@ def test_KRITIK_C6_SIR_dosyasi_ESKI_ve_YENI_yolda_yok_sayilir(yol):
 @pytest.mark.parametrize("eski", ["apps", *sorted(e for e in TASINMIS_BACKEND if "/" not in e)])
 def test_KRITIK_C8_eski_kokte_IZLENEN_dosya_KALMAZ(eski):
     kalan = sorted(y for y in _izlenen_dosyalar() if y.startswith(eski + "/"))
-    assert not kalan, f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: backend/server/ (ikiz: frontend/digital-twin)"
+    assert not kalan, (
+        f"eski kökte izlenen dosya: {kalan[:5]} — yeni yeri: backend/server/ (ikiz: frontend/digital-twin)"
+    )
 
 
 @pytest.mark.parametrize(

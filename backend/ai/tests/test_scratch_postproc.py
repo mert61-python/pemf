@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """Yara Kapanma (Scratch) modülü — cell'siz koşan davranış kilitleri.
 
-Plan: guii/scratch-entegrasyon-plani.md §6. Kapsam:
+Plan: docs/scratch-integration-plan.md §6. Kapsam:
   * compute_closure_metrics KESİN değerler (sentetik dikey-yara maskesi)
   * draw_analysis ROI YÖN doğrulaması (yatay/dikey kırmızı çizgi pikselleri)
   * torch.load patch'inin GLOBAL OLMADIĞI (sahte-torch stub — CI'da torch yok)
@@ -22,7 +22,8 @@ import types
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 

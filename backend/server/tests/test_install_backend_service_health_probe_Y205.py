@@ -17,7 +17,8 @@ import sys
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 if sys.platform != "win32":
     capraz.atla("PowerShell betik anlamı Windows'ta ölçülür")

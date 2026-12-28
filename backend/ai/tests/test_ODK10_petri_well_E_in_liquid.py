@@ -138,7 +138,8 @@ def _sd(plan):
 
 
 def test_KRITIK_PLAN_KUYUCUK_E_kuyu_SIVISINDA_havadakinden_COK_KUCUK(A):
-    from pemf_ai.focus import well_e, recommend as oneri
+    from pemf_ai.focus import recommend as oneri
+    from pemf_ai.focus import well_e
 
     kuyular = _plaka()
     hedef = next(k for k in kuyular if k["etiket"] == "B3")
@@ -183,7 +184,8 @@ def test_KARSIT_KEDI_E_HAVADA_ortam_hava(A, kip):
 
 
 def test_KRITIK_kuyu_E_HESAPLANAMAZSA_havaya_DUSMEZ_plan_SURULUR(A, monkeypatch):
-    from pemf_ai.focus import well_e, recommend as oneri
+    from pemf_ai.focus import recommend as oneri
+    from pemf_ai.focus import well_e
 
     def patla(*a, **k):
         raise RuntimeError("deneme")

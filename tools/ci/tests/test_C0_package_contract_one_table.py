@@ -32,6 +32,11 @@ BUGUNKU = {
     "KORUMALI_PAKET": "pemf_ai",
     "ESKI_KORUMALI_PAKET": "ai_hub",  # C9 mezar taşı: yalnız app sınırında (pakette yok)
     "MODEL_AD_ALANI": "ai_hub",  # model VERİ adları C9'da değişmedi (~2,5 GB yeniden inmesin)
+    "MODEL_KOD_KLASORU": {  # C12: kod klasörü İngilizce, model adı aynen
+        "inference_em_fantom": "inference_em_phantom",
+        "inference_paper_dilek_hoca": "inference_scratch_assay",
+        "odak/veri": "focus/data",
+    },
     "FRONTEND_DIST": "frontend/dist",
     "DEMA_DIST": "dema-terapi-simülatörü/dist",
     "IKIZ_DIST": "ikiz/dist",  # DI2 (istem 98): dijital ikiz APP katmanı — bilinçli yeni yol

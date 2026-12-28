@@ -22,11 +22,14 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import pull as cikar, launcher_make, common as ortak  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import launcher_make
+from tools.i18n import pull as cikar  # noqa: E402
 
 HOOKS = KOK / "launcher/app/windows/hooks.nsi"
 HTML = KOK / "launcher/app/ui/index.html"

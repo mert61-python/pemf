@@ -17,7 +17,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 AGRI = KOK / "backend" / "ai" / "tests" / "xai_data" / "sound_pain_10c.mp3"

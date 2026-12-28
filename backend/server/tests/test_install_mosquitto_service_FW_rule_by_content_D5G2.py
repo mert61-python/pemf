@@ -24,7 +24,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.setup_services_firewall_proof import PWSH, _extract_function, _ps_lit, _pwsh_file
 
 pytestmark = pytest.mark.skipif(

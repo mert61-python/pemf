@@ -232,8 +232,8 @@ def test_report_is_given_even_if_its_name_cannot_be_read(app, monkeypatch):
 
 
 def test_file_name_parts():
-    from pemf_backend.common import translate as ceviri
     from pemf_backend.common import export_format as ef
+    from pemf_backend.common import translate as ceviri
 
     token = ceviri.istek_dili_var.set("tr")
     try:

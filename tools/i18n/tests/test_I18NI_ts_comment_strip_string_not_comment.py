@@ -16,8 +16,8 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from pemf_testkit.shared import i18n_key_K3 as k3  # noqa: E402
 from pemf_testkit.shared import i18n_crit_K5 as k5  # noqa: E402
+from pemf_testkit.shared import i18n_key_K3 as k3  # noqa: E402
 
 ORNEK = (
     "input.accept = 'image/*';\n"

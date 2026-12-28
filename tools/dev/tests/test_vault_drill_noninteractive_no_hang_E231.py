@@ -19,8 +19,8 @@ import sys
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.script_subprocess import yalitik_ortam
 from pemf_testkit.fake_vault_server import SahteVault
+from pemf_testkit.script_subprocess import yalitik_ortam
 
 DEPO = kok()
 CREATE_NO_WINDOW = 0x08000000

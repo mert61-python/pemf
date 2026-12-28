@@ -26,7 +26,9 @@ from pemf_testkit.shared.i18n_crit_K5 import yorumsuz_ts
 
 KOK = kok()
 
-from tools.i18n import flag as bayrak, scope as kapsam, common as ortak  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import flag as bayrak  # noqa: E402
+from tools.i18n import scope as kapsam
 
 LISTE = json.loads((KOK / "tools" / "i18n" / "critical-keys.json").read_text(encoding="utf-8"))
 KRITIK_TS = KOK / "frontend" / "ui" / "src" / "i18n" / "critical.ts"

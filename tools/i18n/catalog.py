@@ -31,7 +31,8 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.i18n import scope as kapsam, common as ortak  # noqa: E402
+from tools.i18n import common as ortak
+from tools.i18n import scope as kapsam  # noqa: E402
 
 VARSAYILAN_TABAN = ortak.varsayilan_taban()
 NSIS_DEGISKEN = re.compile(r"\$(?:\{\w+\}|\w+)")
@@ -121,9 +122,8 @@ def adalani_ekle(kok: Path, yuzey: str, ad: str) -> None:
         raise SystemExit(f"{yuzey} tek dosyalı katalog — ad alanı yerine üst düzey anahtar ekleyin")
     if not re.fullmatch(r"[a-z][A-Za-z0-9]*", ad):
         raise SystemExit("ad alanı ASCII camelCase olmalı (ör. hastaListesi)")
-    taban = kok / ortak.KATALOGLAR[yuzey]["kok"]
     for dil in ortak.DILLER:
-        p = taban / dil / f"{ad}.json"
+        p = ortak.katalog_yolu(yuzey, dil, ad, kok)
         if not p.exists():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b"{}\n")
@@ -134,7 +134,7 @@ def adalani_ekle(kok: Path, yuzey: str, ad: str) -> None:
     noktali_virgul = ";" if yuzey == "arayuz" else ""
     buyuk = ad[0].upper() + ad[1:]
     for dil in ("tr", "en"):
-        satir = f"import {dil}{buyuk} from {tirnak}./{dil}/{ad}.json{tirnak}{noktali_virgul}"
+        satir = f"import {dil}{buyuk} from {tirnak}./{dil}/{ortak.katalog_yolu(yuzey, dil, ad, kok).name}{tirnak}{noktali_virgul}"
         if satir not in metin:
             # `[^\r\n]*` — `.*$` CRLF dosyada `\r`'yi de yutar, ekleme `\r`'den SONRA düşüp `\r\r\n` (sondaki boşluk) üretirdi (ölçüldü)
             son_import = [m.end() for m in re.finditer(r"^import [^\r\n]*", metin, re.M)]
@@ -154,7 +154,7 @@ def _katalog_yolu(kok: Path, yuzey: str, dil: str, anahtar: str) -> tuple[Path, 
     t = ortak.KATALOGLAR[yuzey]
     parca = anahtar.split(".")
     if t["duzen"] == "dizin":
-        return kok / t["kok"] / dil / f"{parca[0]}.json", parca[1:]
+        return ortak.katalog_yolu(yuzey, dil, parca[0], kok), parca[1:]
     return kok / t["kok"] / f"{dil}.json", parca
 
 

@@ -136,9 +136,7 @@ def test_KRITIK_seansta_kamera_KOPUNCA_once_STOP_sonra_ileti_YENIDEN_ACILINCA_lo
     assert not [o for o in sonrasi if o[0] == "surus"], (
         f"TE-4: kamera dönünce bobin operatör onayı OLMADAN sürüldü: {sonrasi}"
     )
-    assert (
-        estop_latch.kayip_duraklatmasi()["aktif"] is True and estop_latch.kayip_duraklatmasi()["neden"] == "kamera"
-    )
+    assert estop_latch.kayip_duraklatmasi()["aktif"] is True and estop_latch.kayip_duraklatmasi()["neden"] == "kamera"
     assert air._ai_organ_cache["kamera_koptu"] is False and taze.birakildi
 
 

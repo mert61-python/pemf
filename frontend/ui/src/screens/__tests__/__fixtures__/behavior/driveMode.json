@@ -108,7 +108,7 @@
       }
     }
   },
-  "baslat": "bobinAyarlariylaBaslat",
+  "baslat": "startWithCoilSettings",
   "kart": {
     "_aciklama": "İlk Başlat paketinde bobin 2 ve 5 TEK YÖNLÜ istenir; kartın ACK'indeki etkin kip = istek | donanım (6-7). kip_etkin = bit i → bobin i+1.",
     "istek_tek_yonlu": [

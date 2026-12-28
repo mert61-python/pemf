@@ -23,8 +23,8 @@ import pytest
 from cryptography.fernet import Fernet
 
 from pemf_testkit import kok
-from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 from pemf_testkit.fake_vault_server import sqlcipher_mod
+from pemf_testkit.script_subprocess import kostur, yalitik_ortam
 
 DEPO = kok()
 SQL = "e236-sql-kurtarilan"

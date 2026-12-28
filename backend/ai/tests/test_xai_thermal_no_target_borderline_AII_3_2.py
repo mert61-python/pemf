@@ -15,7 +15,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 SAGLIKLI = KOK / "backend" / "ai" / "tests" / "xai_data" / "thermal_well_03a_224.png"

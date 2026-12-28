@@ -21,6 +21,7 @@ import pytest
 from cryptography.fernet import Fernet
 
 from pemf_testkit import kok
+from pemf_testkit.fake_vault_server import sentetik_veri_koku
 from pemf_testkit.shared.vault_escrow_setup_rc_drill_recovery_token_D2E05 import (
     IPTAL,
     KOK,
@@ -32,7 +33,6 @@ from pemf_testkit.shared.vault_escrow_setup_rc_drill_recovery_token_D2E05 import
     _vault,
     ortam,
 )
-from pemf_testkit.fake_vault_server import sentetik_veri_koku
 
 KOK_DIZIN = kok()
 
