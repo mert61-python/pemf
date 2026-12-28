@@ -47,7 +47,7 @@ def test_yazi_tipi_kendi_sunucumuzdan_ve_lisansi_yaninda():
     adresler = re.findall(r"url\('([^']+)'\)", _CSS)
     assert len(adresler) == 3 and "http" not in _CSS, adresler
     for a in adresler:
-        assert re.fullmatch(r"\./assets/yazi/[\w-]+\.woff2", a), a
+        assert re.fullmatch(r"\./assets/fonts/[\w-]+\.woff2", a), a
         assert 5_000 < (_WEB / "src" / a).stat().st_size < 30_000, f"{a}: alt küme değil ya da bozuk"
     lisans = (_WEB / "src/assets/frontend/web/src/assets/fonts/LICENSE-Roboto.txt").read_text(encoding="utf-8")
     assert "Apache License" in lisans and "Version 2.0" in lisans

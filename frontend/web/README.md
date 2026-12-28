@@ -24,8 +24,8 @@ src/
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), sayfaHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors
-├── assets/yazi/         → yazı tipi alt kümeleri (WOFF2) + Roboto lisansı — siteden sunulur, dış istek yok
+├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), pageHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors
+├── assets/fonts/         → yazı tipi alt kümeleri (WOFF2) + Roboto lisansı — siteden sunulur, dış istek yok
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo
 │   ├── CabinDrawing.tsx  → ilk ekrandaki kabin çizimi (7 numaralı bobin; ÖLÇÜ / alan değeri KONMAZ — depo herkese açık, Y767)
@@ -49,7 +49,7 @@ src/
     ├── Support.tsx      → SSS (üç küme: `FAQ_KUMELERI`) + iletişim
     └── NotFound.tsx     → 404
 api/                     → Vercel serverless (iyzico abonelik + jeton): checkout · callback · webhook · cancel · tokens (+ _lib/iyzico·util, _types)
-public/                  → favicon, share.jpg (paylaşım görseli), ekran/{tr,en} (program görüntüleri), screenshots/ (telefon galerisi)
+public/                  → favicon, share.jpg (paylaşım görseli), app-screens/{tr,en} (program görüntüleri), screenshots/ (telefon galerisi)
 vercel.json              → SPA rewrite + güvenlik başlıkları (CSP/HSTS) + asset cache
 ```
 
@@ -120,7 +120,7 @@ Framework preset: **Vite** · Build: `npm run build` · Output dir: `dist`.
 "levha" (`.levha`); başlıklar **Roboto Condensed**, metin **Roboto** (alt küme WOFF2, siteden sunulur — dış yazı tipi sunucusu yok), Tailwind v4.
 Token'lar `src/index.css` `@theme` içinde; yazı / zemin karşıtlığı ≥ 4,5 (`frontend/web/tests/test_site_appearance_WS1.py` hesaplar).
 
-- **Alan haritası, alan değeri (mT) ve kabin ölçüsü siteye KONMAZ** (depo herkese açık; Y767). Program görüntüsü eklerken `public/ekran/{tr,en}` ve
+- **Alan haritası, alan değeri (mT) ve kabin ölçüsü siteye KONMAZ** (depo herkese açık; Y767). Program görüntüsü eklerken `public/app-screens/{tr,en}` ve
   `cabinDrawing.WS1.test.tsx`'teki ad listesi birlikte güncellenir.
 - Her sayfanın statik HTML'i derlemede üretilir (`src/lib/pageHtml.ts` → `dist/<yol>/index.html`): başlık ve açıklama JavaScript'siz de doğrudur.
 
