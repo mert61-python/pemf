@@ -38,6 +38,8 @@ it("genişte adlar çubuğa sığmıyorsa kısalır (1280 px'te 'AI Pro' tek ba�
   expect(u.getByText("Hazır ayar")).toBeTruthy();
   expect(u.getByLabelText("Hazır ayar (literatür)")).toBeTruthy();
   expect(style(u.getByTestId("t-preset")).flexDirection).toBe("row");
+  layout(340); // 880 × 600'ün sol sütunu: kısa adlar da sığmaz, simge üste geçer
+  expect([u.getByText("Hazır ayar"), style(u.getByTestId("t-preset")).flexDirection]).toEqual([expect.anything(), "column"]);
   layout(900);
   expect(u.getByText("Hazır ayar (literatür)")).toBeTruthy();
 });

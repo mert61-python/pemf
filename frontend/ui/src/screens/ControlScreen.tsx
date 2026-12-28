@@ -1061,7 +1061,7 @@ export function ControlScreen() {
   const { wide: genis, low: alcak } = columnRule({ contentWidth, height: pencereBoyu });
   const yanYana = genis || alcak;
   const tabloEni = yanYana ? contentWidth - Math.min(design.layout.side, contentWidth * 0.45) - design.layout.gap : contentWidth;
-  const satirDuzeni: CoilRowLayout = design.phone ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
+  const satirDuzeni: CoilRowLayout = design.phone || alcak ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
 
   const baglantiNedeni = baglantiYok && eslesmemis ? (

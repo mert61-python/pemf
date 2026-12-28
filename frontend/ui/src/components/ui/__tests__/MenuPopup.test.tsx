@@ -61,7 +61,7 @@ it("satır: seçili, kapalı, etkin rota ve uzun ad ekran okuyucuya doğru söyl
     <>
       <MenuItem label="Hastalar" icon={Settings} onPress={bas} selectable selected current testID="a" />
       <MenuItem label="Tanıtımlar · seans sürüyor" icon={Bell} onPress={bas} disabled testID="b" />
-      <MenuItem label="E-posta hesapları · cok.uzun@klinik.com" icon={Bell} onPress={bas} singleLine accessibilityLabel="E-posta hesapları" testID="c" />
+      <MenuItem label="E-posta hesapları · cok.uzun@klinik.com" icon={Bell} onPress={bas} accessibilityLabel="E-posta hesapları" testID="c" />
     </>,
   );
   expect(u.getByTestId("a").props.accessibilityState).toMatchObject({ selected: true });
@@ -69,5 +69,5 @@ it("satır: seçili, kapalı, etkin rota ve uzun ad ekran okuyucuya doğru söyl
   expect(u.getByTestId("b").props.accessibilityState).toMatchObject({ disabled: true });
   expect(u.getByTestId("b").props.onPress ?? null).toBeNull(); // kapalı satır dokunuş almaz
   expect(u.getByTestId("c").props.accessibilityLabel).toBe("E-posta hesapları");
-  expect(u.getByText(/cok\.uzun/).props.numberOfLines).toBe(1);
+  expect(u.getByText(/cok\.uzun/).props.numberOfLines).toBeUndefined(); // uzun e-posta ve açık hesap sayısı kesilmez, alt satıra iner
 });

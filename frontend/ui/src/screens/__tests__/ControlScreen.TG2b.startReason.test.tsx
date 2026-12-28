@@ -272,7 +272,7 @@ describe("Seans sürerken ve bitince", () => {
   it("Manuel'de satırların düzeni genişliğe uyar: telefonda katlı, gelişmiş kutulara yer yoksa iki sıra, genişte sütun", async () => {
     mockMemory.current = { sekme: "manual" };
     const narrow = { ...WIDE, width: 780 };
-    for (const [size, advanced, layout] of [[PHONE, false, "compact"], [narrow, false, "columns"], [narrow, true, "stacked"], [{ ...WIDE, width: 1700 }, true, "columns"]] as const) {
+    for (const [size, advanced, layout] of [[PHONE, false, "compact"], [narrow, false, "columns"], [narrow, true, "stacked"], [{ ...WIDE, width: 880, height: 600 }, false, "compact"], [{ ...WIDE, width: 1700 }, true, "columns"]] as const) {
       windowSize(size);
       const u = await open();
       if (advanced) await press(u, "kontrol-gelismis");

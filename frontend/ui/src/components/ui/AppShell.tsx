@@ -545,7 +545,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           <MenuItem
             label={`${t("kabuk.profil.epostaHesaplari")}${session?.email ? ` · ${session.email}` : ""}${hesapSayisi > 1 ? ` (+${hesapSayisi - 1})` : ""}`}
             icon={Mail}
-            singleLine
             accessibilityLabel={t("kabuk.profil.epostaHesaplari")}
             onPress={() => { setProfileMenuOpen(false); setHesapMenusuAcik(true); }}
             testID="profil-menu-hesaplar"

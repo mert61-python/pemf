@@ -73,8 +73,6 @@ export interface MenuItemProps {
   selected?: boolean;
   /** Kapalı satır: nedeni adının yanında yazar, dokunuş almaz. */
   disabled?: boolean;
-  /** Uzun e-posta tek satırda "…" ile kısalır; öteki adlar alt satıra iner. */
-  singleLine?: boolean;
   trailing?: ReactNode;
   accessibilityLabel?: string;
   /** Yalnız `false` olunca seçili / seçili değil bilgisi okunmaz (rota ya da seçenek olmayan satır). */
@@ -83,7 +81,7 @@ export interface MenuItemProps {
   testID?: string;
 }
 
-export function MenuItem({ label, icon: Icon, onPress, selected = false, disabled, singleLine, trailing, accessibilityLabel, selectable = false, current, testID }: MenuItemProps) {
+export function MenuItem({ label, icon: Icon, onPress, selected = false, disabled, trailing, accessibilityLabel, selectable = false, current, testID }: MenuItemProps) {
   const s = useDesignStyles(createStyles);
   return (
     <Pressable
@@ -97,7 +95,7 @@ export function MenuItem({ label, icon: Icon, onPress, selected = false, disable
       testID={testID}
     >
       <Icon size={s.itemIcon.width} color={selected ? colors.accent : colors.textSecondary} />
-      <Text style={[s.itemLabel, selected && s.itemLabelSelected, disabled && s.itemLabelDisabled]} numberOfLines={singleLine ? 1 : undefined}>{label}</Text>
+      <Text style={[s.itemLabel, selected && s.itemLabelSelected, disabled && s.itemLabelDisabled]}>{label}</Text>
       {trailing}
     </Pressable>
   );

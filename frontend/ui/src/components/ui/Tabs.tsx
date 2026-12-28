@@ -28,10 +28,11 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
   const d = useDesign();
   const { fontScale } = useWindowDimensions();
   const { contentWidth } = useResponsive();
-  const stacked = d.phone && items.some((i) => i.shortLabel);
   const [width, setWidth] = useState(0);
-  const needed = items.reduce((sum, i) => sum + i.label.length * d.type.body * LETTER * fontScale + s.icon.width + s.tab.gap + 2 * s.tab.paddingHorizontal + d.space.xs, 0);
-  const short = stacked || (width > 0 && needed > width);
+  const fits = (names: string[]) => width === 0
+    || names.reduce((sum, n) => sum + n.length * d.type.body * LETTER * fontScale + s.icon.width + s.tab.gap + 2 * s.tab.paddingHorizontal + d.space.xs, 0) <= width;
+  const stacked = items.some((i) => i.shortLabel) && (d.phone || !fits(items.map((i) => i.shortLabel ?? i.label)));
+  const short = stacked || !fits(items.map((i) => i.label));
   const oneRow = STACKED_TAB_MIN * fontScale * items.length + d.space.xl <= contentWidth;
   return (
     <View style={s.bar} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={testID}>

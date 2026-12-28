@@ -180,7 +180,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
           : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : t("hesap.operator.operatorSecEtiketi")}>
         <User color={renk} size={s.icon.width} />
         {chip === "icon" ? null : (
-          <Text style={[chip === "row" ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={1}>
+          <Text style={[chip === "row" ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={chip === "row" ? undefined : 1}>
             {chip === "account" ? t("hesap.operator.hesap") : etiket}
           </Text>
         )}
