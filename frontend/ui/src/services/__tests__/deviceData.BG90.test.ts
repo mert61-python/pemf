@@ -71,6 +71,19 @@ it("KRİTİK: keşif kayıtlı adreste BAŞKA cihaz bulup ona geçerse de bırak
   expect(forgotten).toEqual([`${moved}/api`]);
 });
 
+it("KRİTİK: açılıştaki ilk bağlantı geçiş sayılmaz (seçim ve ekran bırakılmaz)", () => {
+  jest.isolateModules(() => {
+    const fresh = require("@/services/deviceData") as typeof import("@/services/deviceData");
+    const heard = jest.fn();
+    fresh.onDeviceDataForgotten(heard);
+    expect(fresh.deviceConnected("PEMF-A")).toBe(false);
+    expect(heard).not.toHaveBeenCalled();
+    expect(fresh.deviceDataGeneration()).toBe(0);
+    expect(fresh.deviceConnected("PEMF-B")).toBe(true);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});
+
 it("kimliği bilinmeyen cihaz (eski sunucu) geçiş sayılmaz; dinlemeyi bırakan haber almaz", () => {
   expect([deviceConnected(null), deviceConnected(undefined), deviceConnected("")]).toEqual([false, false, false]);
   expect(forgotten).toEqual([]);
