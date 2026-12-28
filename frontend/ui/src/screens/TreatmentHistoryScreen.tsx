@@ -50,6 +50,7 @@ import { canAccess } from "@/config/access";
 // Durum etiketi haritası / tarih / süre yardımcıları `utils/seansSatiri` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
 // buradan yeniden dışa verilir.
 import { sahipYazisi } from "@/utils/hastaKimligi";
+import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
 export { seansSureMetni, seansTarihi, statusEtiketi };
 
@@ -98,6 +99,7 @@ export function TreatmentHistoryScreen() {
   // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("operatörünüzü seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   const { userMode, isExpert, isResearcher } = useUserMode();
+  const clinic = reportClinic(userMode, session?.profile); // DS-07
   // SG.G1: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
@@ -327,7 +329,7 @@ export function TreatmentHistoryScreen() {
       platformAlert(t("seans.gecmis.cokKayit"), t("seans.gecmis.pdfSinir", { adet: list.length, enCok: PDF_MAX }));
     }
     const sessionIds = list.slice(0, PDF_MAX).map(s => s.id).join(",");
-    indir(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${sessionIds}`, `PEMF_Rapor_${list.length}_seans.pdf`);
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${sessionIds}`, clinic), `PEMF_Rapor_${list.length}_seans.pdf`);
   };
 
   // KVKK (#49): CSV artık aktif KAPSAM+ARAMA'yı onurlandırır (eskiden filtreyi yok sayıp TÜM
@@ -460,6 +462,7 @@ export function TreatmentHistoryScreen() {
             secili={secim.secilimi(session.id)}
             onSecimDegistir={() => secim.degistir(session.id)}
             indir={indir}
+            clinic={clinic}
           />
         ))}
       </View>
@@ -761,6 +764,7 @@ function SessionRow({
   secili = false,
   onSecimDegistir,
   indir,
+  clinic,
 }: {
   session: any;
   /** Etkin kimlik (operatör): değişince açık not düzenlemesi kapanır (DA-35). */
@@ -773,6 +777,8 @@ function SessionRow({
   secili?: boolean;
   onSecimDegistir?: () => void;
   indir: (url: string, ad: string) => void;
+  /** DS-07: PDF başlığına basılacak klinik / kurum adı ("" = yazılmaz). */
+  clinic: string;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -815,7 +821,7 @@ function SessionRow({
   const saat = zaman === "" ? "" : saatMetni(zaman);
 
   const downloadPdf = () => {
-    indir(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
   };
 
   const handleSaveNotes = async () => {

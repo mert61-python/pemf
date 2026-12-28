@@ -41,6 +41,7 @@ import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
 import { takipSerisiKur } from "@/utils/takipSerisi";
 import { kapsamda, kayitHastaAnahtari } from "@/utils/sonAnaliz";
 import { profilSozlugu } from "@/utils/profilSozlugu";
+import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { serviceConfig } from "@/services/config";
 import { isDesktopHost } from "@/services/desktopSession";
 import { useTranslation } from "react-i18next";
@@ -655,7 +656,7 @@ export function AiHistoryScreen() {
                         style={styles.paylasBtn}
                         onPress={() =>
                           downloadFileWithAuth(
-                            `${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`,
+                            withReportClinic(`${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`, reportClinic(userMode, session?.profile)), // DS-07
                             `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
                             // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran
                             // sağlayıcısız da render ediliyor (mevcut akordeon testleri
