@@ -719,7 +719,7 @@ def infer_landmark(file: UploadFile = File(...)):
         results = model.predict(tmp, conf=0.25, device=_yolo_device(), verbose=False)
         infer_ms = round((time.time() - t0) * 1000, 1)
 
-        fgs, detected = {}, False
+        fgs, detected, yuz_onizleme = {}, False, None
         if results and len(results) > 0:
             r = results[0]
             if r.keypoints is not None and len(r.keypoints.xy) > 0 and r.boxes is not None and len(r.boxes) > 0:
@@ -743,6 +743,9 @@ def infer_landmark(file: UploadFile = File(...)):
                 _conf_ok = True if kp_conf is None else (float(np.mean(kp_conf)) >= 0.20)
                 if _ft is not None and _ft >= 0 and _valid >= 20 and _conf_ok:
                     detected = True
+                    from pemf_ai.cat_landmark.face_crop import crop_face
+
+                    yuz_onizleme = crop_face(img, (x1, y1, x2, y2))
                     for pt in kp_xy:
                         px, py = int(pt[0]), int(pt[1])
                         if px > 0 or py > 0:
@@ -767,6 +770,7 @@ def infer_landmark(file: UploadFile = File(...)):
             "pain_level": (fgs.get("pain_level", "Unknown") if detected else "Kedi yüzü tespit edilemedi"),
             "image_base64": _jpg_b64(img),
             **_kare_olcusu(img),
+            "face_image_base64": _jpg_b64(yuz_onizleme) if yuz_onizleme is not None else None,  # DS-12
         }
     except Exception as e:
         return _err500(e)
@@ -1163,19 +1167,9 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
         # ve üç sayım satırı (`:1608-1612`) TAM O ALANIN kapısında. Burada yalnız toplam
         # `n_detections` dönüyordu → mikroservis profilinde oran ve sayımlar sessizce kayboluyordu.
         # Veri kayıp DEĞİLDİ: aynı `r.boxes.cls`ten türetilebiliyor, sadece atılıyordu.
-        SINIF_ADLARI = ["erythrocyte", "punctate reticulocyte", "aggregate reticulocyte"]
-        counts = {c: 0 for c in SINIF_ADLARI}
-        if r.boxes is not None:
-            for box in r.boxes:
-                try:
-                    cls_id = int(box.cls[0])
-                except Exception:
-                    continue
-                if 0 <= cls_id < len(SINIF_ADLARI):
-                    counts[SINIF_ADLARI[cls_id]] += 1
-        # ⚠️ `r.plot()` TEK KEZ: pahalı bir çizim çağrısıdır; hem kodlama hem boyut için
-        # ayrı ayrı çağırmak işi iki katına çıkarır ve iki farklı kare üretme riski taşır.
-        _cizim = r.plot()
+        from pemf_ai.feline_reticulocytes import cell_boxes
+
+        _cizim, counts = cell_boxes.draw_and_count(_read_bgr(data), [r])  # BG22: router ile AYNI çizim (etiketsiz)
         _cizim_b64 = _jpg_b64(_cizim)
         yanit = {
             "status": "success",
@@ -1183,6 +1177,7 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
             "inference_ms": round((time.time() - t0) * 1000, 1),
             "n_detections": int(n),  # geriye uyum: :8100'e doğrudan bağlanan istemciler
             "counts": counts,
+            "class_colors": cell_boxes.CLASS_COLORS,
             "image_base64": _cizim_b64,
             **_kare_olcusu(_cizim),
         }

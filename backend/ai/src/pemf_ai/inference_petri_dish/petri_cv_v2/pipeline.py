@@ -442,6 +442,8 @@ class PetriCvPipeline:
                 grid.success, grid.error, grid.detections = False, "plate_geometry", []
             result.plate = grid.to_dict()
             result.plate["geometri"] = geometri
+            # BG65: köşe elle mi seçildi (geçersiz seçimde ızgara varsayılana döner → seçilmiş SAYILMAZ)
+            result.plate["a1_secildi"] = str(self.a1_corner or "auto").lower() == str(grid.a1_corner or "")
             dets = grid.detections
             timings["plate_grid"] = (time.perf_counter() - t1) * 1000
         else:

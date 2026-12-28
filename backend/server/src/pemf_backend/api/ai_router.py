@@ -607,6 +607,7 @@ async def analyze_landmark(
 
         fgs_result = {}
         detected = False
+        yuz_onizleme = None  # DS-12: puanın verildiği yüz (kırpılmış, noktasız)
         # D1.E09 (İG-5.31): sevk edilen model (`kpt_shape [48,2]`) nokta başına GÜVEN/GÖRÜNÜRLÜK kanalı vermez → örtülü
         # nokta (ör. kulak) da tahmin edilir ve FGS'yi değiştirebilir (ölçüldü: üst %30 örtülü → FGS 1→2, kabul). Görüntü
         # temelli görünürlük ölçütleri gerçek fotoğrafta yanlış ret / kaçırma verdi (D1D raporu §4 D1.E09) → skor
@@ -641,6 +642,9 @@ async def analyze_landmark(
                 _conf_ok = True if kp_conf is None else (float(np.mean(kp_conf)) >= 0.20)
                 if _ft is not None and _ft >= 0 and _valid_kp >= 20 and _conf_ok:
                     detected = True
+                    from pemf_ai.cat_landmark.face_crop import crop_face
+
+                    yuz_onizleme = crop_face(img, (x1, y1, x2, y2))
                     for pt in kp_xy:
                         px, py = int(pt[0]), int(pt[1])
                         if px > 0 or py > 0:
@@ -665,6 +669,9 @@ async def analyze_landmark(
                 "status": "success",
                 "image_base64": b64_image,
                 **_kare_boyutu(img),
+                "face_image_base64": (
+                    _encode_jpg_b64(yuz_onizleme, quality=GOSTERIM_JPEG_KALITESI) if yuz_onizleme is not None else None
+                ),
                 "detected": detected,
                 "fgs_total": total,
                 # §KALAN A4: olculen-deger-vs-populasyon-bandi paneli icin p5/p95
@@ -5040,40 +5047,13 @@ async def analyze_reticulocytes(
         tmp.close()
         await asyncio.to_thread(_gecici_gorsel_yaz, tmp.name, img)
 
-        temp_project = os.path.join(tempfile.gettempdir(), "PEMF_API_AI")
-        output_dir = os.path.join(temp_project, 'feline_reticulocytes', 'results')
-        os.makedirs(output_dir, exist_ok=True)
-
+        # Sonuç görseli diske YAZILMAZ (`save=True` her analizin görüntüsünü geçici klasörde bırakıyordu); kutular burada çizilir (BG22).
         results = await asyncio.to_thread(
-            lambda: model.predict(
-                source=tmp.name,
-                conf=0.25,
-                iou=0.7,
-                imgsz=640,
-                device='cpu',
-                save=True,
-                project=os.path.join(temp_project, 'feline_reticulocytes'),
-                name='results',
-                exist_ok=True,
-            )
+            lambda: model.predict(source=tmp.name, conf=0.25, iou=0.7, imgsz=640, device="cpu", verbose=False)
         )
+        from pemf_ai.feline_reticulocytes import cell_boxes
 
-        CLASS_NAMES = ['erythrocyte', 'punctate reticulocyte', 'aggregate reticulocyte']
-        counts = {c: 0 for c in CLASS_NAMES}
-
-        for r in results:
-            if r.boxes is not None:
-                for box in r.boxes:
-                    cls_id = int(box.cls[0])
-                    counts[CLASS_NAMES[cls_id]] += 1
-
-        saved_image_path = os.path.join(output_dir, os.path.basename(tmp.name))
-
-        if os.path.exists(saved_image_path):
-            img_res = cv2.imread(saved_image_path)
-            _kodlanan = img_res
-        else:
-            _kodlanan = img
+        _kodlanan, counts = cell_boxes.draw_and_count(img, results)
         b64_image = _encode_jpg_b64(_kodlanan, quality=GOSTERIM_JPEG_KALITESI)
 
         # Sunum-katmanı XAI (Faz 2 kuyruğu; AI1.X2): tespit hedefli HiRes-CAM — tespitlere dayanılan hücre bölgeleri.
@@ -5093,6 +5073,7 @@ async def analyze_reticulocytes(
         return {
             "status": "success",
             "counts": counts,
+            "class_colors": cell_boxes.CLASS_COLORS,
             "image_base64": b64_image,
             **_kare_boyutu(_kodlanan),
             **_xai_alanlari,
@@ -6102,6 +6083,10 @@ async def analyze_scratch(
             except Exception:
                 pass
             _scratch_kullanildi()
+        if sonuc.get("yon_supheli"):
+            sonuc["closure_uyari"] = ceviri.t("ai.scratch.yonSupheli")
+        if sonuc.get("uyari"):
+            sonuc["uyari"] = ceviri.t("ai.scratch.hucreYok")
         return {"status": "success", **sonuc}
     except Exception as e:
         raise _ai_fail(lambda d: ceviri.t("ai.hata.yaraKapanma", dil=d), e)

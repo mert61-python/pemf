@@ -7277,6 +7277,7 @@ async def get_ai_log(
     süzülmüş kümeyle tutarlı); bildirmeyen eski istemci (yayınlanmış APK) bugünkü gibi süzgeçsiz.
     """
     from pemf_backend.database.profil import istek_profili
+    from pemf_backend.reports.ai_record_language import in_request_language
 
     try:
         db = _get_treatment_db()
@@ -7298,7 +7299,7 @@ async def get_ai_log(
         # (`GET /api/ai/log/{id}` — Y122). Listelenen kayıtlar DEĞİŞMEZ. Kapı: backend/server/tests/test_ai_gecmisi_DEGERLENDIRME_GECMISI_ayrintida_Y122_Y126.py
         for k in data:
             k["review_history_count"] = len(k.pop("review_history", None) or [])
-        return {"status": "success", "data": data}
+        return {"status": "success", "data": [in_request_language(k) for k in data]}
     except Exception:
         logging.exception("get_ai_log failed")
         return {"status": "error", "detail": ceviri.t("ai.hata.logOkunamadi"), "data": []}
@@ -7339,7 +7340,9 @@ async def get_ai_log_kaydi(request: Request, analiz_id: int):
     db = _get_treatment_db()
     if db is None:
         raise HTTPException(status_code=503, detail=ceviri.t("ai.hata.kayitDbAcilamadi"))
-    kayit = await _ai_kaydini_oku(db, analiz_id)
+    from pemf_backend.reports.ai_record_language import in_request_language
+
+    kayit = in_request_language(await _ai_kaydini_oku(db, analiz_id))
     kayit["review_history_count"] = len(kayit.get("review_history") or [])
     return {"status": "success", "data": kayit}
 
@@ -7425,7 +7428,9 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
         from pemf_backend.common import export_format
         from pemf_backend.database.profil import ARASTIRMA, ai_kaydi_profili
         from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
+        from pemf_backend.reports.ai_record_language import in_request_language
 
+        kayit = in_request_language(kayit)
         ogeler = analiz_pdf_ogeleri(kayit)
         # 2026-10-18 (sahip: "tamamen türkçe ve anlaşılır olmalı" — okuyucu veteriner + hayvan sahibi)
         baslik = ceviri.t("pdf.ai.baslik", modul=kayit.get("module_label") or ceviri.t("pdf.ai.modulYok"))

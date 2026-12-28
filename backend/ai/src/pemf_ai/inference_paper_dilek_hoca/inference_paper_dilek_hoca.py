@@ -441,6 +441,31 @@ def compute_closure_metrics(binary: np.ndarray,
     return sonuc
 
 
+#: BG71: secilen yonun kusagi cevresinden belirgin SEYREK degilken obur yonunki oyleyse yara o yondedir. OLCULDU (28-12, gercek model,
+#: 12a / 12b): dogru yonde ic / dis hucre orani 0,33 / 0,54, yanlis yonde 1,04 / 0,91; yarasiz dokuda 0,73-1,24.
+YON_SEYREK_ORANI = 0.70
+YON_FARKI = 0.25
+
+
+def _kusak_orani(binary: np.ndarray, dikey: bool) -> float:
+    """Yara kusagindaki hucre yogunlugu / kusak disindaki yogunluk (ayni ROI payi). Kusak disi bossa 1.0 (karar verilemez)."""
+    profil = (binary > 0).mean(axis=0 if dikey else 1)
+    n = len(profil)
+    band = int(SCRATCH_ROI_RATIO * n)
+    bas, son = max(0, n // 2 - band // 2), min(n, n // 2 + band // 2)
+    dis = np.concatenate([profil[:bas], profil[son:]])
+    if son <= bas or not dis.size or dis.mean() <= 0:
+        return 1.0
+    return float(profil[bas:son].mean() / dis.mean())
+
+
+def yon_supheli(binary: np.ndarray, scratch_yonu: str) -> bool:
+    """«Yara yonu» goruntudeki yarayla uyusmuyor mu? Kapanan ya da belirsiz yarada False (yanlis uyari yerine susar)."""
+    dikey = scratch_yonu != "yatay"
+    secilen, obur = _kusak_orani(binary, dikey), _kusak_orani(binary, not dikey)
+    return obur < YON_SEYREK_ORANI and secilen > obur + YON_FARKI
+
+
 def draw_closure(binary: np.ndarray,
                  metrics: dict | None = None,
                  pixel_mm: float = PIXEL_TO_MM_DEFAULT) -> np.ndarray:
@@ -828,7 +853,10 @@ def scratch_analiz(image_path: str,
     try:
         pred = _PREDICTOR_CACHE.get("cpn")
         if pred is None:
-            pred = CellSegmentationPredictor()
+            from pemf_ai import loading_gc
+
+            with loading_gc.quiet():  # ACIL DURDUR yaniti yukleme sirasinda duraklamasin
+                pred = CellSegmentationPredictor()
             _PREDICTOR_CACHE["cpn"] = pred
 
         res = pred.predict(image_path, compute_closure=True, pixel_mm=pixel_mm,
@@ -876,6 +904,12 @@ def scratch_analiz(image_path: str,
         # konvansiyonuyla olculuyordu) ve dikey yarada SESSIZCE yanlis sayi uretiliyordu.
         # Artik iki yon de kendi ekseninde DOGRU hesaplanir -> uyaracak bir yaklasiklik yok.
 
+        if yon_supheli(binary, scratch_yonu):
+            # Metin yaprak modulde Turkce (mikroservis katalogsuz); gomulu ucta router istek diline cevirir.
+            yanit["yon_supheli"] = True
+            yanit["closure_uyari"] = ("Yara, seçilen yönde görünmüyor: 'Yara yönü' ayarını değiştirip yeniden analiz edin. "
+                                      "Bu yönle ölçülen kapanma yaranın değil, çevresinin ölçüsüdür.")
+
         if explain:
             # XAI İKİNCİLDİR (kapi-paritesi: zarif düşüş TEK-KAYNAK burada —
             # router da pemf_ai_service de aynı davranışı alır): hata analizi DÜŞÜRMEZ.
@@ -905,7 +939,10 @@ def isit() -> "str | None":
     try:
         with _KILIT:
             if "cpn" not in _PREDICTOR_CACHE:
-                _PREDICTOR_CACHE["cpn"] = CellSegmentationPredictor()
+                from pemf_ai import loading_gc
+
+                with loading_gc.quiet():
+                    _PREDICTOR_CACHE["cpn"] = CellSegmentationPredictor()
             return str(_PREDICTOR_CACHE["cpn"].device)
     except Exception as e:
         _LOG.info("scratch warmup atlandı (model/cell hazır değil): %s", e)
@@ -960,10 +997,11 @@ def birak() -> bool:
     try:
         if _PREDICTOR_CACHE.pop("cpn", None) is None:
             return False
-        import gc
         import sys
 
-        gc.collect()
+        from pemf_ai import loading_gc
+
+        loading_gc.collect()  # yuklemede dondurulan nesneler DAHIL (yoksa model bellekten cikmaz)
         torch = sys.modules.get("torch")
         if torch is not None:
             try:
