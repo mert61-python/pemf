@@ -29,6 +29,7 @@ const cards = (
 
 it.each([
   ["geniş ekranda soru cümlesi", desktop, ["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?"], ["Ağrı", "Ses"]],
+  ["dar bilgisayar penceresinde tek sözcük (cümle karttan taşıyordu)", { ...desktop, width: 640, contentWidth: 350 }, ["Ağrı", "Ses"], ["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?"]],
   ["telefonda tek sözcük", phone, ["Ağrı", "Ses"], ["Yüzünden ağrı var mı?", "Miyavlaması ne anlatıyor?"]],
 ] as const)("%s; okunan ad hep soru", (_ad, size, shown, hidden) => {
   mockWindow.now = size;

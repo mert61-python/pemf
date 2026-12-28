@@ -508,7 +508,7 @@ export function AiProPanel({
   const [ayarlarAcik, setAyarlarAcik] = useState(false); // hazırlıkta "Ayarları değiştir"
   const [modelKartlariAcik, setModelKartlariAcik] = useState(false); // geniş ekranda seçili modelin düğmesine basıldı
   /** Onaylanan önerinin hedefi ve dozu: seans bitince "Son seans" panelinde yazar. */
-  const approvedRef = useRef<{ target: string; doseMt: number | null } | null>(null);
+  const approvedRef = useRef<{ target?: string; doseMt: number | null } | null>(null);
   /** UX-036 (istem 136B G5b-3a): araştırmada örnek kararı akışın 1. adımında — seçici panelin içinde ya da AÇIK "Örneksiz devam et"
    *  kararı (denetim izi bilinçli karar olarak KALIR, yalnız öne alındı; karar verilmediyse Başlat'taki soru yedek olarak AYNEN). */
   const [orneksizKarar, setOrneksizKarar] = useState(false);
@@ -1208,7 +1208,7 @@ export function AiProPanel({
             : !!res.ownerClientId && res.ownerClientId === clientIdRef.current;
         const { specs, hedefGosterim } = proposal;
         approvedRef.current = {
-          target: hedefGosterim || (specs?.model && specs.model !== "kedi" ? specs.target_label : ORGANS.find((o) => o.id === specs?.organ_id)?.name) || "",
+          target: hedefGosterim || (specs?.model && specs.model !== "kedi" ? specs.target_label : ORGANS.find((o) => o.id === specs?.organ_id)?.name),
           doseMt: specs?.odak?.doz_mT ?? null,
         };
         setRunning(true);

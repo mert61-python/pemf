@@ -37,6 +37,8 @@ describe("Giriş kutusu", () => {
     expect(screen.getByText("x")).toBeTruthy();
     fireEvent.changeText(input(), "25");
     expect(onChangeText).toHaveBeenCalledWith("25");
+    u.rerender(<TextField testID="f" label="Duty" hideLabel />); // sütun başlığında yazan ad yinelenmez, sesli okumada kalır
+    expect([u.queryAllByText("Duty").length, u.getByTestId("f").props.accessibilityLabel]).toEqual([0, "Duty"]);
     u.rerender(<TextField testID="f" label="Hasta adı" />);
     expect(input().props.accessibilityLabel).toBe("Hasta adı");
     u.rerender(<TextField testID="f" label="Ad" accessibilityLabel="Hastanın adı" />);
