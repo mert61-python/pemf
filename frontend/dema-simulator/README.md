@@ -1,7 +1,8 @@
 # DEMA Terapi Simülatörü — tanıtım / eğitim aracı
 
-Düşük Enerjili Manyetik Alan (DEMA) terapi parametrelerini (frekans, yoğunluk, dalga biçimi, süre) ayarlayıp biyolojik
-etkileri canlandıran tek sayfalık bir React + Vite uygulaması. **Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil
+Manyetik alanın dokudaki etkisini fikir verecek biçimde canlandıran tek sayfalık bir React + Vite uygulaması: solda bobin, alan
+çizgileri ve deri / yağ dokusu / kas kesiti, sağda ayarlar (frekans, yoğunluk, animasyon). Renkleri ve ölçüleri uygulamanınkiyle
+aynıdır; yazı tipi pakettedir (`src/fonts/`), sayfa internete bağlanmaz. **Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil
 etmez** (sahip kararı A-37): cihaza bağlanmaz, bobin sürmez, ölçüm göstermez. Dayanaksız uyumluluk iddiası ve fiziksel
 modeli olmayan alan göstergesi D1.91'de kaldırıldı. Dizin CANLI — silinmez (D5.36 kapısı:
 [`tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py`](../../tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py)).

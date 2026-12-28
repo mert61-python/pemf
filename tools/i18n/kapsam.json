@@ -1206,6 +1206,20 @@
      "turler": [
       "sablon"
      ]
+    },
+    {
+     "metin": "14px Inter, sans-serif",
+     "gerekce": "tuval yazı tipi (CSS font dizgisi) — metin değil",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "11px Inter, sans-serif",
+     "gerekce": "tuval yazı tipi (CSS font dizgisi) — metin değil",
+     "turler": [
+      "atama"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -4229,7 +4243,7 @@
      ]
     },
     {
-     "metin": "(function(){ // Simülatör Tailwind-responsive (sm:640/md:768). device-width vererek app KENDİ // mobil layout'unu kullanır — width=1024 zorlaması desktop-layout'u küçültüp bozuyordu. var m=document.querySelector('meta[name=viewport]'); if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);} m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'); })(); true;",
+     "metin": "(function(){ // device-width: sayfa KENDİ dar yerleşimini kullanır — width=1024 zorlaması geniş yerleşimi küçültüp bozuyordu. var m=document.querySelector('meta[name=viewport]'); if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);} m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'); })(); true;",
      "gerekce": "WebView'e enjekte edilen JavaScript kodu (yorumlar dahil) — kullanıcı metni değil",
      "turler": [
       "oznitelik?"
@@ -4238,6 +4252,13 @@
     {
      "metin": "(function(){ // Yatay taşmayı (iç içe geçen yazı/kaydırma) kesin engelle. var s=document.createElement('style'); s.innerHTML='html,body,#root{overflow-x:hidden!important;max-width:100vw!important}img,canvas,svg{max-width:100%!important;height:auto}'; (document.head||document.documentElement).appendChild(s); // İçeriğin TAM yüksekliğini RN'e bildir → WebView içeriğe göre büyür, dış // ScrollView tüm simülatör sayfasını kaydırır (WebView jesti yutup kilitlemez). function postH(){ try { var h = Math.max(document.body.scrollHeight||0, document.documentElement.scrollHeight||0, document.body.offsetHeight||0); if (h && window.ReactNativeWebView) window.ReactNativeWebView.postMessage(String(h)); } catch(e){} } window.addEventListener('load', postH); window.addEventListener('resize', postH); [300,800,1500,3000].forEach(function(t){ setTimeout(postH, t); }); try { new ResizeObserver(postH).observe(document.body); } catch(e){} })(); true;",
      "gerekce": "WebView'e enjekte edilen JavaScript kodu (yorumlar dahil) — kullanıcı metni değil",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "(function(){ // Simülatör Tailwind-responsive (sm:640/md:768). device-width vererek app KENDİ // mobil layout'unu kullanır — width=1024 zorlaması desktop-layout'u küçültüp bozuyordu. var m=document.querySelector('meta[name=viewport]'); if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);} m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover'); })(); true;",
+     "gerekce": "WebView'e verilen betiğin göç öncesi yorumlu hâli — metin değil",
      "turler": [
       "oznitelik?"
      ]
@@ -19258,191 +19279,435 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "Kare",
-     "gerekce": "dalga formu DEĞERİ (`Sinüs` | `Kare` | `Testere dişi`) — durum / karşılaştırma / `<option value>` VERİSİ; görünen ad `dalgaAdi()` ile katalogdan",
+     "metin": "(max-width: 1099px)",
+     "gerekce": "CSS ortam sorgusu — metin değil",
      "turler": [
-      "nesne",
-      "oznitelik"
+      "cagri"
      ]
     },
     {
-     "metin": "bg-blue-600",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
+     "metin": "(prefers-reduced-motion: reduce)",
+     "gerekce": "CSS ortam sorgusu — metin değil",
      "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "bg-slate-200",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "1 Hz",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "75 Hz",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "150 Hz",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "1 mT",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "3 mT",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "5 mT",
-     "gerekce": "eksen işareti (`<sayı> Hz` / `<sayı> mT`) — birim, iki dilde aynı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "Sinüs",
-     "gerekce": "dalga formu DEĞERİ (`Sinüs` | `Kare` | `Testere dişi`) — durum / karşılaştırma / `<option value>` VERİSİ; görünen ad `dalgaAdi()` ile katalogdan",
-     "turler": [
-      "oznitelik"
-     ]
-    },
-    {
-     "metin": "Testere dişi",
-     "gerekce": "dalga formu DEĞERİ (`Sinüs` | `Kare` | `Testere dişi`) — durum / karşılaştırma / `<option value>` VERİSİ; görünen ad `dalgaAdi()` ile katalogdan",
-     "turler": [
-      "oznitelik"
-     ]
-    },
-    {
-     "metin": "inset({{tissueTop}}px 0 0 0)",
-     "gerekce": "SVG geometri / CSS dönüşüm değeri — metin değil",
-     "turler": [
-      "oznitelik?"
-     ]
-    },
-    {
-     "metin": "inset({{deger1}}px 0 0 0)",
-     "gerekce": "SVG geometri / CSS dönüşüm değeri — metin değil",
-     "turler": [
-      "oznitelik?"
-     ]
-    },
-    {
-     "metin": "translate({{deger1}}, {{deger2}})",
-     "gerekce": "SVG geometri / CSS dönüşüm değeri — metin değil",
-     "turler": [
-      "oznitelik?"
-     ]
-    },
-    {
-     "metin": "path(\"{{path}}\")",
-     "gerekce": "SVG geometri / CSS dönüşüm değeri — metin değil",
-     "turler": [
-      "nesne"
-     ]
-    },
-    {
-     "metin": "bg-emerald-500 animate-pulse",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "bg-slate-300",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "0 10px 15px -3px rgba(59, 130, 246, 0.3)",
-     "gerekce": "CSS `box-shadow` değeri — metin değil",
-     "turler": [
-      "dizi",
-      "nesne"
-     ]
-    },
-    {
-     "metin": "0 20px 25px -5px rgba(59, 130, 246, {{deger1}})",
-     "gerekce": "CSS `box-shadow` değeri — metin değil",
-     "turler": [
-      "dizi"
-     ]
-    },
-    {
-     "metin": "0 4px 6px -1px rgba(59, 130, 246, 0.2)",
-     "gerekce": "CSS `box-shadow` değeri — metin değil",
-     "turler": [
-      "nesne"
-     ]
-    },
-    {
-     "metin": "0 10px 15px -3px rgba(29, 78, 216, 0.3)",
-     "gerekce": "CSS `box-shadow` değeri — metin değil",
-     "turler": [
-      "nesne"
-     ]
-    },
-    {
-     "metin": "bg-blue-500 ring-2 ring-blue-200",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "text-blue-600",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "text-slate-400",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "bg-blue-600 ring-2 ring-blue-200",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
-     ]
-    },
-    {
-     "metin": "text-blue-700",
-     "gerekce": "Tailwind CSS sınıf dizgisi — metin değil",
-     "turler": [
-      "sablon-parcasi"
+      "cagri"
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Kare",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Gevşeme",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Uyku Düzeni, Stres Azaltma",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Dolaşım",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Kan Akışı, Doku İyileşmesi",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Enerji",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Metabolizma, Hücre Aktivasyonu",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Ağrı Yönetimi",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Akut Ağrı, Sinir Modülasyonu",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Yüzeysel",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Deri ve Yüzey Dokular",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Derin Etki",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Kemik, Eklem ve Derin Kas",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "DEMA Terapi Simülatörü",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez.",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Terapi Parametreleri",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "1 Hz",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "75 Hz",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "150 Hz",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Yoğunluk (mT)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "1 mT",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "3 mT",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "5 mT",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Dalga Formu",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Sinüs",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Testere dişi",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Seçili Mod: ",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Seçili Mod:",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Süre",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": " dk",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "dk",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Potansiyel Biyolojik Etkiler",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "inset({{tissueTop}}px 0 0 0)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "inset({{deger1}}px 0 0 0)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "translate({{deger1}}, {{deger2}})",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": " Sinyali",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Sinyali",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "path(\"{{path}}\")",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Sinyal İzleme",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "bg-emerald-500 animate-pulse",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Modu",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": " Modu",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "0 10px 15px -3px rgba(59, 130, 246, 0.3)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "0 20px 25px -5px rgba(59, 130, 246, {{deger1}})",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "DOKU KESİTİ",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Kas/Doku",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "İndüklenen E-Alan (Girdap Akımları)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "E-Alan",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Yoğun Alan Dağılımı",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Yoğun Alan",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Dielektrik Çıkış",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "ETKİ DERİNLİĞİ:",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "ETKİ DERİNLİĞİ: ",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "0 4px 6px -1px rgba(59, 130, 246, 0.2)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "0 10px 15px -3px rgba(29, 78, 216, 0.3)",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "Yüzeysel Etki",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "1-2 mT: Yüzeysel",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "3-5 mT: Derin",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    },
+    {
+     "once": "* Görselleştirme ve etkiler eğitim amaçlıdır.",
+     "sonra": [
+      "cizim.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
+    }
+   ],
    "not": ""
   },
   "frontend/dema-simulator/src/i18n/bayrak.ts": {

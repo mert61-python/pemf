@@ -39,7 +39,7 @@ describe("SHP-12 e — ham adres yazılmaz", () => {
     const u = render(<DemaSimulatorScreen />);
     expect(yuklemeler).toEqual(["http://127.0.0.1:8000/simulator/index.html?dil=tr"]);
     expect(u.queryAllByText(/http:\/\/|127\.0\.0\.1|\/simulator\//)).toHaveLength(0);
-    expect(u.queryAllByText(T("dema.baslik"))).toHaveLength(1);
+    expect(u.queryAllByText(T("dema.yukleniyor"))).toHaveLength(1);
   });
 });
 
