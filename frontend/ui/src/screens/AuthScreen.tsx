@@ -34,7 +34,7 @@ type Mode = "login" | "register" | "reset";
  */
 export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false }: {
   hesapEkleme?: boolean; onVazgec?: () => void; sessionEnded?: boolean;
-} = {}) {
+}) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: winW, height: winH } = useWindowDimensions();

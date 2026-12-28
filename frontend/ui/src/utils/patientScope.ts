@@ -164,7 +164,7 @@ export function silinebilir(
 
 // BG61: aşağıdaki üç metinde kayıt sahibi veterinerde "hekim", araştırmada ve ev sahibinde "kullanıcı" (`clinic` false).
 /** AI geçmişi tekil silmesinde kayıt kimliğe ait değilse gösterilen metin (Y83: AI'da sahipsiz kayıt tekil SİLİNMEZ). */
-export const yalnizKendiSilmeMetni = (clinic = true): string => (clinic ? i18n.t("hasta.kimlik.yalnizKendiSilme") : i18n.t("hasta.kimlik.yalnizKendiSilmeDiger"));
+export const yalnizKendiSilmeMetni = (clinic: boolean): string => (clinic ? i18n.t("hasta.kimlik.yalnizKendiSilme") : i18n.t("hasta.kimlik.yalnizKendiSilmeDiger"));
 
 /** Y349: cihaz dışından hasta/seans silmede kayıt kendinin değilse (başka hekimin ya da sahipsiz) — eylem: cihazın kendi ekranı. */
 export const baskaHekimSilmeMetni = (clinic = true): string => (clinic ? i18n.t("hasta.kimlik.baskaHekimSilme") : i18n.t("hasta.kimlik.baskaHekimSilmeDiger"));
