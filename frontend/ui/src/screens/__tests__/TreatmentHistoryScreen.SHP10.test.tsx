@@ -2,8 +2,8 @@
 /**
  * R243 D:G5b-4b — SHP-10 (Y550, sahip onaylı) + TEL-3 + SHP-13 c + SHP-14 b: Seans Geçmişi GÜNE GÖRE GRUPLU LİSTE.
  *  - satır = saat · hasta · başlatma rozeti + değer özeti · gerçekleşen / planlanan süre · durum (renkli) · PDF · ⋮ (Not, Sil)
- *  - üst şerit YALNIZ iki düğme: "Seç" + "Dışa aktar ▾" (PDF · Excel · klasörler); menü kaç seansın ineceğini yazar; Seç açıkken yalnız seçilenler
- *  - boş alan yazılmaz; not varsa küçük işaret; bilgisayarda kayıt bitince "Kaydedildi — [📂 Klasörü aç]"
+ *  - üst şerit YALNIZ iki düğme: "Seç" + "Dışa aktar" (PDF · Excel · klasörler); menü kaç seansın ineceğini yazar; Seç açıkken yalnız seçilenler
+ *  - boş alan yazılmaz; not varsa küçük işaret; bilgisayarda kayıt bitince "Kaydedildi — [Klasörü aç]"
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -43,10 +43,11 @@ import { act, fireEvent, render, waitFor, within } from "@testing-library/react-
 import React from "react";
 import i18n from "i18next";
 
-import { TreatmentHistoryScreen, gunGruplari, seansDegerOzeti, seansSureMetni } from "@/screens/TreatmentHistoryScreen";
-import { colors, rs, touch } from "@/theme/tokens";
+import { TreatmentHistoryScreen, gunGruplari } from "@/screens/TreatmentHistoryScreen";
+import { seansDegerOzeti, seansSureMetni } from "@/utils/seansSatiri";
+import { colors } from "@/theme/tokens";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
-import { stil } from "./hastaEkraniAparati";
+import { ata, stil, type Dugum } from "./hastaEkraniAparati";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
@@ -181,7 +182,7 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     expect(etiket(3)).toContain(u.getByTestId("gecmis-amac-3").props.children as string); // AI Pro sürüş amacı da okunur
     expect(etiket(2)).not.toMatch(/, ,|undefined|null|false|, $/);
     await act(async () => { fireEvent.press(u.getByTestId("gecmis-secim-kipi")); });
-    expect(etiket(1).startsWith(`${T("seans.gecmis.kaydiSec")}, Tekir, 23:08`)).toBe(true);
+    expect(u.getByTestId("gecmis-secim-1").props.accessibilityLabel).toMatch(new RegExp(`^${T("seans.gecmis.kaydiSec")}, Tekir, 23:08`));
   });
 
   it("KARŞIT: Seç kapalıyken yüklenmemiş sayfa varsa kapsam uyarısı AYNEN (PDF + Excel)", async () => {
@@ -194,7 +195,7 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     mockConfirm.mockImplementation(async () => true);
   });
 
-  it("KRİTİK (SHP-10 'Kaydedildi — Klasörü aç'): bilgisayarda kayıt bitince bant + [📂 Klasörü aç] Raporlar klasörünü açar", async () => {
+  it("KRİTİK (SHP-10 'Kaydedildi — Klasörü aç'): bilgisayarda kayıt bitince bant + [Klasörü aç] Raporlar klasörünü açar", async () => {
     mockIndir.mockImplementation(async (_u: string, _a: string, _t: unknown, sec?: { kaydedildi?: (ad: string) => void }) => sec?.kaydedildi?.("PEMF_Rapor_1.pdf"));
     const u = await ekran([SEANS(1, "Tekir")]);
     expect(u.queryByTestId("gecmis-kaydedildi")).toBeNull();
@@ -212,7 +213,8 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     const u = await ekran([SEANS(1, "Tekir")]);
     await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.pdfEtiketi"))); });
     const yazi = within(u.getByTestId("gecmis-kaydedildi")).getByText(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Rapor_1.pdf" }));
-    expect(stil(yazi)).toMatchObject({ minWidth: rs(180), flexBasis: rs(180), flexGrow: 1, flexShrink: 1 });
+    expect(yazi.props.numberOfLines).toBeUndefined();
+    expect(ata(yazi as unknown as Dugum, (x) => Number(x.minWidth) >= 180)).not.toBeNull();
     expect(stil(u.getByTestId("gecmis-kaydedildi"))).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
   });
 
@@ -228,9 +230,9 @@ describe("SHP-10 — üst şerit iki düğme + Dışa aktar menüsü", () => {
     const u = await ekran([SEANS(1, "Tekir")]);
     for (const id of ["gecmis-secim-kipi", "gecmis-disa-aktar"]) {
       const s = stil(u.getByTestId(id) as never);
-      expect([id, s.justifyContent, Number(s.minHeight) >= touch.min]).toEqual([id, "center", true]);
+      expect([id, s.justifyContent, Number(s.minHeight) >= 44]).toEqual([id, "center", true]);
     }
-    expect(Number(stil(u.getByTestId("gecmis-sayac") as never).marginBottom)).toBeGreaterThan(0);
+    expect(Number(stil(u.getByTestId("gecmis-seanslar") as never).gap)).toBeGreaterThan(0); // sayaç ile liste arası sayfanın aralığı
   });
 });
 
@@ -242,8 +244,8 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     await digerMenusunuAc(u, 1);
     expect(u.getByLabelText(T("seans.gecmis.kaydiSilEtiketi", { ad: "Tekir" }))).toBeTruthy();
     expect(u.getByLabelText(T("seans.gecmis.notDuzenleEtiketi", { ad: "Tekir" }))).toBeTruthy();
-    // ⋮ ikinci dokunuşta kapanır
-    await act(async () => { fireEvent.press(u.getByTestId("gecmis-diger-1")); });
+    // menünün dışına dokununca kapanır
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-diger-menu-1-perde")); });
     expect(u.queryByTestId("gecmis-diger-menu-1")).toBeNull();
   });
 
@@ -259,13 +261,13 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     expect(u.getAllByText(/Hz/)).toHaveLength(1);
   });
 
-  it("KARŞIT: tarihsiz eski kayıt '—' grubunda, saat YAZILMAZ; notsuz kayıtta Not → İptal kutuyu boş bırakır (eski not uydurulmaz)", async () => {
+  it("KARŞIT: tarihsiz eski kayıt '—' grubunda, saat YAZILMAZ; notsuz kayıtta Not → Vazgeç kutuyu boş bırakır (eski not uydurulmaz)", async () => {
     const u = await ekran([SEANS(8, "Eski", { session_date: undefined, start_time: undefined, patient_notes: undefined })]);
     expect(u.queryByTestId("gecmis-gun-—")).not.toBeNull();
     expect(u.queryByText(/^\d{2}:\d{2}$/)).toBeNull();
     await notuDuzenle(u, 8);
     await act(async () => { fireEvent.changeText(u.getByTestId("gecmis-not-kutu-8"), "yazıldı"); });
-    await act(async () => { fireEvent.press(u.getByText(T("ayarlar.iptal"))); });
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-not-vazgec")); });
     expect(u.queryByTestId("gecmis-not-kutu-8")).toBeNull();
     await notuDuzenle(u, 8);
     expect(u.getByTestId("gecmis-not-kutu-8").props.value).toBe("");
@@ -276,6 +278,8 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     const ara = { frequency: [76, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 4] };
     expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "bobin", bobin_ayar_araligi: ara, frequency_hz: 60 })).toBe("Manuel");
     expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "toplu", bobin_ayar_araligi: ara, frequency_hz: 60 })).toBe("Manuel · 60 Hz");
+    // Ondalık frekans dilin işaretiyle (s. 35 "7,8 Hz"); bobin tablosuyla aynı yazım.
+    expect(seansDegerOzeti(t, { treatment_mode: "Manuel", baslatma_turu: "toplu", frequency_hz: "7.83" })).toBe("Manuel · 7,83 Hz");
   });
 
   it("KRİTİK: süre 'gerçekleşen / planlanan'; plan tutuyorsa tek değer; bilinmiyorsa YAZILMAZ", async () => {
@@ -299,7 +303,7 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
     expect(seansSureMetni(t, { duration_minutes: 40, treatment_duration: 30 })).toBe("40 dk"); // plandan uzun: tek değer
   });
 
-  it("KRİTİK (SHP-10 renk): tamamlandı yeşil · durduruldu sarı · iptal gri · acil durdurma / hata kırmızı — durum etiketi aynen", async () => {
+  it("KRİTİK (SHP-10 renk; TG2e tasarım s. 5, 35): tamamlandı yeşil · durduruldu ve iptal sade · acil durdurma / hata kırmızı — durum etiketi aynen", async () => {
     const u = await ekran([
       SEANS(1, "A", { session_status: "completed" }),
       SEANS(2, "B", { session_status: "stopped" }),
@@ -307,8 +311,8 @@ describe("SHP-10 / TEL-3 — satır: PDF + ⋮ (Not, Sil); boş alan yazılmaz",
       SEANS(4, "D", { session_status: "emergency_stopped" }),
       SEANS(5, "E", { session_status: "hardware_rejected" }),
     ]);
-    const renk = (id: number) => stil(u.getByTestId(`gecmis-durum-${id}`) as never).borderColor;
-    expect([1, 2, 3, 4, 5].map(renk)).toEqual([colors.success, colors.warning, colors.textMuted, colors.danger, colors.danger]);
+    const renk = (id: number) => stil(u.getByTestId(`gecmis-durum-${id}`) as never).backgroundColor;
+    expect([1, 2, 3, 4, 5].map(renk)).toEqual([colors.goodSoft, colors.surfaceSelected, colors.surfaceSelected, colors.dangerSoft, colors.dangerSoft]);
     expect(within(u.getByTestId("gecmis-durum-4")).getByText(T("seans.durum.emergency_stopped"))).toBeTruthy();
   });
 });

@@ -1,0 +1,114 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * TG2e (tasarım s. 35, 143) — Geçmiş'in seans satırı: bilgisayarda tek satır (saat, ad, ayar, süre, rozet, PDF, ⋮), telefonda iki satır ve PDF ile
+ * ayrıntı ⋮ yaprağında. Seçim kipinde satırın bütünü onay kutusudur, eylemleri çizilmez.
+ */
+let mockWindow: object;
+jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow }));
+jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
+let mockMode = { userMode: "veterinarian", isExpert: true, isResearcher: false };
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockMode }));
+
+import React from "react";
+import { StyleSheet } from "react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import i18n from "i18next";
+import { SessionHistoryRow, startLabel } from "@/components/domain/SessionHistoryRow";
+import { sahteMasaustu, sahteTelefon } from "@/hooks/__tests__/responsiveMock";
+import { colors } from "@/theme/tokens";
+
+const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
+const SESSION = {
+  id: 7, patient_name: "Pamuk", patient_owner: "Ayşe", session_date: "2026-12-26", start_time: "16:40:00", session_status: "completed", baslatma_turu: "toplu",
+  treatment_mode: "Manuel", frequency_hz: 50, duration_minutes: 20, treatment_duration: "20", patient_notes: " uyudu ",
+};
+const on = { onPress: jest.fn(), onDetails: jest.fn(), onNote: jest.fn(), onPdf: jest.fn(), onDelete: jest.fn() };
+const draw = (p: object = {}, session: object = SESSION) => render(<SessionHistoryRow session={session} {...on} {...p} />);
+const menuOf = (id = 7) => within(screen.getByTestId(`gecmis-diger-menu-${id}`));
+beforeEach(() => {
+  mockWindow = sahteMasaustu();
+  mockMode = { userMode: "veterinarian", isExpert: true, isResearcher: false };
+  Object.values(on).forEach((f) => f.mockClear());
+});
+
+it("KRİTİK (bilgisayar): saat, ad, sahip, ayar, süre, rozet ve PDF tek satırda; ⋮ menüsünde yalnız Not ve Sil", () => {
+  draw();
+  for (const text of ["16:40", "Pamuk", "20 dk", T("seans.durum.completed")]) expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByTestId("gecmis-tur-7").props.children).toBe(T("seans.gecmis.rozetToplu"));
+  expect(screen.getByTestId("gecmis-ozet-7").props.children).toContain("50 Hz");
+  expect(screen.getByTestId("gecmis-not-isareti-7")).toBeTruthy();
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel).toContain(T("seans.gecmis.notVar"));
+  fireEvent.press(screen.getByLabelText(T("seans.gecmis.pdfEtiketi")));
+  expect(on.onPdf).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByTestId("gecmis-diger-7"));
+  expect(menuOf().queryByTestId("gecmis-pdf-7")).toBeNull();
+  fireEvent.press(menuOf().getByTestId("gecmis-not-7"));
+  expect(on.onNote).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByTestId("gecmis-diger-7"));
+  fireEvent.press(menuOf().getByTestId("gecmis-sil-7"));
+  expect([on.onDelete.mock.calls.length, on.onPress.mock.calls.length]).toEqual([1, 0]);
+  fireEvent.press(screen.getByTestId("gecmis-ac-7"));
+  expect(on.onPress).toHaveBeenCalledTimes(1);
+});
+
+it("KRİTİK (telefon): PDF ve ayrıntı ⋮ yaprağında, süre ayar satırında; yaprağın başlığı hastayı ve zamanı söyler", () => {
+  mockWindow = sahteTelefon();
+  draw();
+  expect(screen.queryByLabelText(T("seans.gecmis.pdfEtiketi"))).toBeNull();
+  expect(screen.getByTestId("gecmis-sure-7").props.children).toBe("20 dk");
+  fireEvent.press(screen.getByTestId("gecmis-diger-7"));
+  expect(screen.getByText("Pamuk · 26.12.2026 16:40")).toBeTruthy();
+  fireEvent.press(menuOf().getByTestId("gecmis-ayrinti-7"));
+  fireEvent.press(screen.getByTestId("gecmis-diger-7"));
+  fireEvent.press(menuOf().getByTestId("gecmis-pdf-7"));
+  expect([on.onDetails.mock.calls.length, on.onPdf.mock.calls.length]).toEqual([1, 1]);
+  fireEvent.press(screen.getByTestId("gecmis-diger-7"));
+  fireEvent.press(screen.getByTestId("gecmis-diger-menu-7-perde"));
+  expect(screen.queryByTestId("gecmis-diger-menu-7")).toBeNull();
+});
+
+it("telefonda yalnız ayırt eden başlatma yazar (s. 143): Toplu ve Otomatik satırda yok, okunan etikette var; bobin ayarlı yazar", () => {
+  mockWindow = sahteTelefon();
+  const u = draw();
+  const shown = (kind: string) => { u.rerender(<SessionHistoryRow session={{ ...SESSION, baslatma_turu: kind }} {...on} />); return screen.queryByTestId("gecmis-tur-7")?.props.children ?? null; };
+  expect([shown("toplu"), shown("otomatik"), shown("bobin"), shown("ai_pro")]).toEqual([null, null, T("seans.gecmis.rozetBobin"), T("seans.gecmis.rozetAiPro")]);
+  expect(shown("toplu")).toBeNull();
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel).toContain(T("seans.gecmis.rozetToplu"));
+});
+
+it("KRİTİK: seçim kipinde satırın bütünü onay kutusudur; PDF ve ⋮ çizilmez", () => {
+  const u = draw({ checked: false });
+  const box = () => screen.getByTestId("gecmis-secim-7");
+  expect([box().props.accessibilityRole, box().props.accessibilityState.checked]).toEqual(["checkbox", false]);
+  expect(box().props.accessibilityLabel).toContain(T("seans.gecmis.kaydiSec"));
+  expect([screen.queryByTestId("gecmis-diger-7"), screen.queryByLabelText(T("seans.gecmis.pdfEtiketi")), screen.queryByTestId("gecmis-ac-7")]).toEqual([null, null, null]);
+  fireEvent.press(box());
+  expect(on.onPress).toHaveBeenCalledTimes(1);
+  u.rerender(<SessionHistoryRow session={SESSION} {...on} checked />);
+  expect(box().props.accessibilityState.checked).toBe(true);
+  expect(StyleSheet.flatten(screen.getByTestId("gecmis-satir-7").props.style).backgroundColor).toBe(colors.surfaceSelected);
+});
+
+it("sağdaki özeti gösteren satır işaretlenir (basılmamış satır işaretsiz)", () => {
+  const u = draw({ selected: true });
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityState.selected).toBe(true);
+  u.rerender(<SessionHistoryRow session={SESSION} {...on} selected={false} />);
+  expect(screen.getByTestId("gecmis-ac-7").props.accessibilityState.selected).toBe(false);
+  expect(StyleSheet.flatten(screen.getByTestId("gecmis-satir-7").props.style).backgroundColor).toBeUndefined();
+});
+
+it.each([["bilgisayar", sahteMasaustu()], ["telefon", sahteTelefon()]])("eksik kayıt (%s): olmayan alan yazılmaz, adsız kayıt adıyla anılır", (_n, w) => {
+  mockWindow = w;
+  mockMode = { userMode: "researcher", isExpert: false, isResearcher: true };
+  draw({}, { id: 9, session_status: "stopped" });
+  expect(screen.getByText(T("hasta.sozluk.arastirma.sahipsizKayit"))).toBeTruthy();
+  for (const id of ["baslatma", "aralik", "ozet", "amac", "sure", "sahip", "not-isareti"]) expect([id, screen.queryByTestId(`gecmis-${id}-9`)]).toEqual([id, null]);
+  expect(screen.getByTestId("gecmis-ac-9").props.accessibilityLabel).not.toMatch(/, ,|undefined|null|, $/);
+  fireEvent.press(screen.getByTestId("gecmis-diger-9"));
+  expect(screen.getByTestId("gecmis-diger-menu-9").props.accessibilityLabel).toBe(T("hasta.sozluk.arastirma.sahipsizKayit"));
+});
+
+it("başlatma türlerinin dördünün de adı var", () => {
+  const names = (["toplu", "bobin", "ai_pro", "otomatik"] as const).map((k) => startLabel(i18n.t.bind(i18n) as never, k));
+  expect(names).toEqual([T("seans.gecmis.rozetToplu"), T("seans.gecmis.rozetBobin"), T("seans.gecmis.rozetAiPro"), T("seans.gecmis.rozetOtomatik")]);
+});

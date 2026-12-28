@@ -39,6 +39,7 @@ import { PatientScreen } from "@/screens/PatientScreen";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { Sahne, sahteSunucu, type Istek } from "../../context/__tests__/operatorAparati";
+import { openPatientWeb } from "./patientSheetWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const SK = () => profilSozlugu({ petOwner: false, researcher: false });
@@ -107,6 +108,7 @@ it("hasta: sağlayıcısız kimlik OTURUMDAN — 'Benim (1)' oturum sahibinin ka
 it("hasta: tekil silme sunucu gerekçesiz reddederse genel 'silinemedi' iletisi", async () => {
   silmeYaniti = [500, {}];
   await ciz(<PatientScreen />);
+  await openPatientWeb(s, "Boncuk");
   await s.tikla(T("hasta.liste.silEtiketi", { name: "Boncuk" }));
   await s.bosalt(8);
   expect(kayit.filter((k) => k.yontem === "POST" && k.yol === "/patients/p1/delete")).toHaveLength(1);
@@ -125,10 +127,11 @@ it("hasta: oturum YOKSA liste GÖSTERİLMEZ, kimlik istemi; silme / okuma isteğ
 it("AI geçmişi: sağlayıcısız çizilir; 'benim' kapsamında oturum sahibinin analizi var, başkasınınki yok", async () => {
   await ciz(<AiHistoryScreen />);
   const m = s.metin();
-  // kart satırları ("· hasta"): yalnız oturum sahibinin analizi (filtre çipleri tüm modülleri listeler)
-  expect(m).toContain("· Boncuk");
-  expect(m).not.toContain("· Karabaş");
+  // yalnız oturum sahibinin analizi (filtre çipleri tüm modülleri listeler)
+  expect(m).toContain("Boncuk");
+  expect(m).not.toContain("Karabaş");
   // başka hekimin modül çipi seçilirse "bu filtrede kayıt yok" (genel "kayıt yok" DEĞİL)
+  await s.testIdTikla("ai-suzgec");
   await s.metneTikla("Başka modül");
   await s.bosalt(4);
   expect(s.metin()).toContain(T("ai.gecmis.filtreKayitYok"));
@@ -156,9 +159,11 @@ it("hasta: adı / türü olmayan kayıt düzenlenince alanlar BOŞ yüklenir", a
   HASTALAR.push({ id: "p9", species: "", operator_email: "tek@klinik.com" } as never);
   try {
     await ciz(<PatientScreen />);
+    await openPatientWeb(s, undefined);
     await s.tikla(T("hasta.liste.duzenleEtiketi", { name: undefined }));
     expect((s.etiket(T("hasta.form.adEtiketi")) as HTMLInputElement).value).toBe("");
-    expect((s.etiket(T("hasta.form.turEtiketi")) as HTMLInputElement).value).toBe("");
+    expect(document.querySelectorAll('[data-testid^="hasta-tur-"]').length).toBe(3); // Kedi · Köpek · Diğer
+    expect(document.querySelectorAll('[data-testid^="hasta-tur-"][aria-selected="true"]').length).toBe(0); // hiçbir tür seçili değil
   } finally {
     HASTALAR.pop();
   }

@@ -12,6 +12,7 @@ olmadığına bakar. Yeterlilik ölçütleri (herhangi biri):
   · stil gövdesinde `touch.min` / `touch.sm` (ölçekle küçülmeyen taban),
   · `minHeight`/`height`/`width` >= 44 sabiti,
   · `minHeight: rs(N)` ile N >= 52 (0,85 × 52 = 44),
+  · `minHeight: d.control.min / main / input / row` (`theme/design.ts`; hepsi ≥ 44, ölçekle küçülmez — TG2a),
   · ortak ilkel kullanımı (`IconButton`, `Chip`, `Button`) — onların tabanı jest ile kilitli,
   · satırın hemen üstünde `// dokunma-hedefi: muaf (gerekçe)` yorumu.
 
@@ -68,9 +69,10 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # tabanı OLAN 4 düğmeyi ihlal sayıyor, küçük olanı ayırt edemiyordu. Artık her stil nesnesi KENDİ adıyla çözülür (70 → 66). Geriye kalan
 # gerçekten küçük 5 düğme — AI Geçmişi / AI Pro hekim değerlendirmesi (`AiReviewControls` Onayla · Reddet · Düzelt · Vazgeç · Kaydet, ~31 px)
 # → touch.min (66 → 61).
-KALAN_IHLAL = 61
-# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
-MUAF_SAYISI = 2
+# 2026-12-28 (sürüm 2.4.4 TG2e): 61 → 55. Hastalar ve Geçmiş (seans + yapay zekâ) yeni ortak parçalara geçti (`Button` / `ListRow` / `Tabs`, taban 44).
+KALAN_IHLAL = 55
+# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular): `ScrollableModalCard` ve `ActionMenu` (ikişer).
+MUAF_SAYISI = 4
 
 
 def _arayuz_kaynagi():
@@ -85,6 +87,11 @@ def _arayuz_kaynagi():
 _DOKUNULABILIR = re.compile(r"<(Pressable|TouchableOpacity)\b(.*?)(?<!=)>", re.DOTALL)
 _STIL_REF = re.compile(r"\b(\w+\.\w+)")
 _STIL_NESNESI = re.compile(r"\bconst (\w+)\s*=\s*StyleSheet\.create\(")
+#: TG2a: ölçüleri canlı parçalar stilini fabrikadan alır — `const createStyles = (d: Design) => StyleSheet.create({…})` +
+#: `const s = useDesignStyles(createStyles)`. Stil hem fabrikanın hem kullanıldığı değişkenin adıyla çözülür.
+_STIL_FABRIKASI = re.compile(r"\bconst (\w+)\s*=\s*\(\w+: Design\)\s*=>\s*StyleSheet\.create\(")
+_FABRIKA_KULLANIMI = re.compile(r"\bconst (\w+)\s*=\s*useDesignStyles\((\w+)\)")
+_TASARIM_TABANI = re.compile(r"\b(?:minHeight|height)\s*:\s*\w+\.control\.(?:min|main|input|row)\b")
 _STIL_BASI = re.compile(r"\b(\w+)\s*:\s*\{")
 _SAYI = re.compile(r"(minHeight|height|minWidth|width)\s*:\s*(\d+)")
 _RS = re.compile(r"(minHeight|height|minWidth|width)\s*:\s*rs\(\s*(\d+)\s*\)")
@@ -95,10 +102,14 @@ def _stil_nesneleri(src: str) -> dict:
 
     DA-22: nesnenin adı `styles` olmak zorunda değil (`s` yazan dosyalar var); aynı stil adı iki nesnede geçse de karışmaz.
     """
+    adlar: dict[str, set] = {}
+    for degisken, fabrika in _FABRIKA_KULLANIMI.findall(src):
+        adlar.setdefault(fabrika, {fabrika}).add(degisken)
     return {
-        f"{m.group(1)}.{ad}": govde
-        for m in _STIL_NESNESI.finditer(src)
+        f"{nesne}.{ad}": govde
+        for m in [*_STIL_NESNESI.finditer(src), *_STIL_FABRIKASI.finditer(src)]
         for ad, govde in _stil_sozlugu(src[m.start() :]).items()
+        for nesne in adlar.get(m.group(1), {m.group(1)})
     }
 
 
@@ -128,7 +139,7 @@ def _blok_sonu(src: str, bas: int) -> int:
 
 
 def _yeterli_stil(govde: str) -> bool:
-    if "touch.min" in govde or "touch.sm" in govde:
+    if "touch.min" in govde or "touch.sm" in govde or _TASARIM_TABANI.search(govde):
         return True
     for m in _SAYI.finditer(govde):
         if int(m.group(2)) >= 44:
@@ -193,13 +204,14 @@ def test_ortak_ilkeller_tabani_kaynakta_tasiyor():
 
     Chip: UX-076 (Y562, d:G5-M 2a4707b8) tabanı `touch.sm` (40) → `touch.min` (44) YÜKSELTTİ; kapı artık 44'ü arar
     (`minHeight: touch.sm`'ye geri dönüş KIRMIZI — dokunma hedefi KÜÇÜLMEZ). Davranış: components/ui/__tests__/UX076.hedef44.test.tsx.
+    TG2a (Y786): aynı satır artık tasarımın `control.min`ini okur (telefonda 48, bilgisayarda 44; ≥ 44 olduğu aşağıda `design.ts`ten sayılır)
     """
     _arayuz_kaynagi()
     # INC-D-34 (erken inceleme D-G5-M2): çapa YORUMSUZ kaynakta ve stil satırının kendisi aranır — "touch.min" IconButton'ın
     # belge yorumunda da geçtiği için taban silinse de yeşil kalıyordu (boş çapa).
     for ad, beklenen in (
         ("IconButton.tsx", "olcu: { minWidth: touch.min, minHeight: touch.min }"),
-        ("Chip.tsx", "olcu: { minHeight: touch.min }"),
+        ("Chip.tsx", "olcu: { minHeight: d.control.min }"),
     ):
         src = (_PF / "components" / "ui" / ad).read_text(encoding="utf-8")
         kod = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S))
@@ -208,6 +220,12 @@ def test_ortak_ilkeller_tabani_kaynakta_tasiyor():
     assert "Math.max(44, rs(44))" in tokens and "Math.max(40, rs(40))" in tokens, (
         "touch tabanı `rs()`e bırakılmış: 320 px'te 37/34 px'e düşer."
     )
+    design = (_PF / "theme" / "design.ts").read_text(encoding="utf-8")
+    olculer = {
+        ad: [int(n) for n in re.findall(r"\d+", ifade)]
+        for ad, ifade in re.findall(r"\b(min|main|input|row): px\(([^)]*)\)", design)
+    }
+    assert set(olculer) == {"min", "main", "input", "row"} and all(min(v) >= 44 for v in olculer.values()), olculer
 
 
 def test_kapi_gercekten_olcuyor():
@@ -249,6 +267,32 @@ def test_DA22_ic_nesne_stil_sayilmaz():
     """Stilin içindeki nesne (`shadowOffset: {…}`) ayrı bir stil değildir; tek satırda da doğrudan çocuklar okunur."""
     src = "const s = StyleSheet.create({ a: { shadowOffset: { width: 0 }, height: 4 }, b: { flex: 1 } });"
     assert _stil_nesneleri(src) == {"s.a": "{ shadowOffset: { width: 0 }, height: 4 }", "s.b": "{ flex: 1 }"}
+
+
+_FABRIKALI = """
+  const st = useDesignStyles(createStyles);
+<Pressable style={[st.btn, on && st.soluk]} onPress={() => git()}>
+</Pressable>
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    btn: { flexDirection: "row", %s },
+    soluk: { opacity: 0.5 },
+  });
+"""
+
+
+@pytest.mark.parametrize(
+    "olcu, ihlal",
+    [
+        ("minHeight: d.control.min", []),
+        ("minHeight: d.control.row", []),
+        ("minHeight: d.space.xxl", [(3, "")]),
+        ("gap: d.control.min", [(3, "")]),
+    ],
+)
+def test_TG2a_stil_FABRIKASI_kullanan_parca_da_olculur(olcu, ihlal):
+    """Yeni parçaların stili `useDesignStyles(createStyles)`dan gelir: kapı onu göremezse büyük düğme de küçük düğme de ihlal sayılırdı."""
+    assert _kaynagi_tara(_FABRIKALI % olcu) == (ihlal, 0)
 
 
 def test_DA22_uretimdeki_her_stil_nesnesi_cozuluyor():

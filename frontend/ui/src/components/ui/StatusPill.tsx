@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
-import { radius, spacing, typography, rs } from "@/theme/tokens";
+import { colors, radius, spacing, typography, rs } from "@/theme/tokens";
 import { ConnectionState } from "@/types/domain";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -11,13 +11,13 @@ interface StatusPillProps {
 }
 
 const STATE_COLORS: Record<ConnectionState, { bg: string; fg: string; bd: string }> = {
-  online: { bg: "rgba(34,197,94,0.10)", fg: "#22c55e", bd: "rgba(34,197,94,0.42)" },
-  warning: { bg: "rgba(245,158,11,0.10)", fg: "#f59e0b", bd: "rgba(245,158,11,0.42)" },
-  offline: { bg: "rgba(239,68,68,0.10)", fg: "#ef4444", bd: "rgba(239,68,68,0.42)" },
-  // DÜŞÜK fix: error (cihaz-FAULT) ile offline (bağlantı-yok) görsel olarak AYRI ton (rose).
-  error: { bg: "rgba(244,63,94,0.10)", fg: "#fb7185", bd: "rgba(244,63,94,0.45)" },
+  online: { bg: colors.goodSoft, fg: colors.good, bd: colors.goodSoft },
+  warning: { bg: colors.warnSoft, fg: colors.warn, bd: colors.warnSoft },
+  offline: { bg: colors.dangerSoft, fg: colors.dangerText, bd: colors.dangerSoft },
+  // DÜŞÜK fix: error (cihaz-FAULT) ile offline (bağlantı-yok) görsel olarak AYRI: arızada kenar da kırmızı.
+  error: { bg: colors.dangerSoft, fg: colors.dangerText, bd: colors.dangerLine },
   // KURULU DEĞİL ≠ ARIZALI: nötr gri, dikkat çekmez, nabız atmaz.
-  devre_disi: { bg: "rgba(148,163,184,0.08)", fg: "#94a3b8", bd: "rgba(148,163,184,0.28)" },
+  devre_disi: { bg: colors.surfaceAlt, fg: colors.textSecondary, bd: colors.line },
 };
 
 export function StatusPill({ label, state }: StatusPillProps) {

@@ -30,6 +30,7 @@ import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import type { UserMode } from "@/context/UserModeContext";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { PatientScreen } from "@/screens/PatientScreen";
+import { openPatient } from "./patientSheet";
 
 const mockListe = [HASTA("h1", "Mia"), HASTA("h2", "Zeytin")];
 let nav: ReturnType<typeof useAppNav> | null = null;
@@ -74,6 +75,7 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     await act(async () => {});
     await act(async () => { nav!.setSelectedPatient({ id: "h1", name: "Mia", kendiliginden: "pet_owner" }); });
     const duzenle = async (name: string, tel: string) => {
+      await openPatient(u, name);
       await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name }))); });
       fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.vetTelEtiketi")), tel);
       await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });

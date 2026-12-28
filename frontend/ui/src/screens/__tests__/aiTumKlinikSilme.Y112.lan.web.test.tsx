@@ -106,6 +106,7 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
     kayit = await kurAi(s, A, IKI_HEKIM);
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
+    await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
     await s.tikla("Kliniğin tüm AI analiz geçmişini sil");
@@ -124,6 +125,7 @@ describe("Y112 — cihaz DIŞINDAN 'Tüm Klinik' AI silmesi", () => {
 
   it("KARŞIT (Kural 2): operatörsüz klinikte cihaz dışından da 'Kliniğin TÜM' der (kayıtlı başka hekim yok — kapsam fiilen tamamı)", async () => {
     kayit = await kurAi(s, "tek@klinik.com", []);
+    await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
     await s.tikla("Kliniğin tüm AI analiz geçmişini sil");

@@ -104,7 +104,13 @@ afterEach(async () => {
   onay.mockRestore();
 });
 
-const kart = (kimlik: string) => document.querySelector(`[data-testid="hasta-son-analiz-${kimlik}"]`);
+/** Son analiz hastanın sayfasında: satıra bas, oku, kapat. Sayfa açılmadıysa hata verir. */
+async function sayfadaki(kimlik: string): Promise<string | null> {
+  await s.testIdTikla(`hasta-kart-${kimlik}`);
+  const metin = document.querySelector('[data-testid="hasta-sayfasi-son-analiz"]')?.textContent ?? null;
+  await s.testIdTikla("hasta-sayfasi-kapat");
+  return metin;
+}
 
 it("KRİTİK E11/A-62 (Hastalar ekranı): B'nin kartında A'nın analizi YOK; A ve Miami (C) kendi analizlerini gösterir", async () => {
   const sunucu = sahteSunucu([], gercekYanit);
@@ -123,9 +129,9 @@ it("KRİTİK E11/A-62 (Hastalar ekranı): B'nin kartında A'nın analizi YOK; A 
     </AuthProvider>,
   );
   await s.bosalt(10);
-  expect(kart("kimlik-A")?.textContent).toContain("A-ANALIZI"); // ARA + KARŞIT: kendi kaydı görünür
-  expect(kart("kimlik-C")?.textContent).toContain("C-ANALIZI");
-  expect(kart("kimlik-B")).toBeNull();
+  expect(await sayfadaki("kimlik-A")).toContain("A-ANALIZI"); // ARA + KARŞIT: kendi kaydı görünür
+  expect(await sayfadaki("kimlik-C")).toContain("C-ANALIZI");
+  expect(await sayfadaki("kimlik-B")).toBeNull();
 });
 
 // ── (c) EKRAN: Akıllı Teşhis "kaldığın yerden" şeridi (ev sahibi) ─────────────────────────────────────────────────────────

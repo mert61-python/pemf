@@ -13,9 +13,9 @@
  *  2. GÖRSEL DEĞİŞİKLİK YOK ilkesi: `style` / `activeStyle` / `textStyle` / `activeTextStyle`
  *     geçişiyle mevcut renkler aynen taşınır; göç = stil objesini prop'a taşımak.
  *  3. `accessibilityState.selected` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez).
- *  4. Satır boşluğu `spacing.sm` (8) — ChipRow bunu tek yerden verir.
- *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş — pasif `panelSoft` zemin + çerçeve + `textMuted` yazı (6,2 : 1),
- *     seçili `primaryStrong` zemin + beyaz yazı (5,4 : 1, UX-075). Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
+ *  4. Satır boşluğu 8 — ChipRow bunu tek yerden verir.
+ *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş (tasarım s. 5) — pasif panel rengi + `controlLine` kenar, seçili
+ *     `accentSoft` zemin + sarı kenar + ONAY İMİ: seçim yalnız renkle anlatılmaz. Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
  *     seçili belli değil (Sensörler "Zaman"). Renk veren çağıran (`style` / `textStyle`) AYNEN kalır — varsayılan yalnız
  *     o prop VERİLMEDİYSE uygulanır (aktif varsayılan da yalnız `activeStyle` / `activeTextStyle` yoksa).
  *
@@ -23,7 +23,10 @@
  */
 import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from "react-native";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { Check } from "lucide-react-native";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 export interface ChipProps {
   label: string;
@@ -53,6 +56,7 @@ export function Chip({
   left,
   testID,
 }: ChipProps) {
+  const styles = useDesignStyles(createStyles);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -70,7 +74,7 @@ export function Chip({
         styles.olcu,
       ]}
     >
-      {left}
+      {left ?? (active && style === undefined && activeStyle === undefined ? <Check color={colors.accent} size={styles.im.width} /> : null)}
       <Text
         style={[
           styles.metin,
@@ -79,7 +83,7 @@ export function Chip({
           textStyle,
           active && activeTextStyle,
         ]}
-        numberOfLines={1}
+        numberOfLines={2}
       >
         {label}
       </Text>
@@ -89,26 +93,29 @@ export function Chip({
 
 /** Çip satırı — sarmalı ve 8 px boşluğu tek yerden verir (komşu hedefe basma riski). */
 export function ChipRow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useDesignStyles(createStyles);
   return <View style={[styles.satir, style]}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
-  cip: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-  },
-  // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
-  olcu: { minHeight: touch.min }, // UX-076: ≥ 44 (40 idi)
-  // SHP-11: renk vermeyen çağıranın varsayılanı (pasif 6,2 : 1 · seçili 5,4 : 1; seçili zemin pasiften ayrı).
-  varsayilan: { backgroundColor: colors.panelSoft, borderWidth: 1, borderColor: colors.border },
-  varsayilanAktif: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong },
-  varsayilanMetin: { color: colors.textMuted },
-  varsayilanAktifMetin: { color: colors.white },
-  metin: { fontSize: typography.small, fontWeight: "600" },
-  satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    cip: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: d.space.sm - 2,
+      paddingVertical: d.space.sm,
+      paddingHorizontal: d.space.md,
+      borderRadius: radius.pill,
+    },
+    // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
+    olcu: { minHeight: d.control.min }, // UX-076: ≥ 44 (40 idi)
+    // SHP-11: renk vermeyen çağıranın varsayılanı.
+    varsayilan: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.controlLine },
+    varsayilanAktif: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    varsayilanMetin: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
+    varsayilanAktifMetin: { fontWeight: "600" },
+    im: { width: d.type.small + 3 },
+    metin: { flexShrink: 1, fontSize: d.type.small, fontWeight: "600", textAlign: "center" },
+    satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+  });

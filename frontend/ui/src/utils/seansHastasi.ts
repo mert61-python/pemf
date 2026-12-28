@@ -46,3 +46,10 @@ export function adTekMi(hastalar: readonly { name?: string | null }[], ad: strin
   const n = adAnahtari(ad);
   return hastalar.filter((h) => adAnahtari(h.name) === n).length <= 1;
 }
+
+/** Aynı seans iki yanıtta da gelebilir (arama + liste) → kimlikle tekil, yeniden eskiye; yeni okunan satır eskisinin yerine geçer. */
+export function mergeSessions(current: any[], incoming: any[]): any[] {
+  if (incoming.length === 0) return current;
+  const byId = new Map([...current, ...incoming].map((x) => [x.id, x]));
+  return [...byId.values()].sort((a, b) => Number(b.id) - Number(a.id));
+}

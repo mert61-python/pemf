@@ -68,12 +68,13 @@ def test_KRITIK_web_tuvali_DPR_ile_kurulur():
 
 
 def test_KRITIK_seans_sicaklik_grafigi_olculen_genislikte():
-    src = _oku("components/domain/SessionDetailModal.tsx")
-    assert "const width = 720" not in src, (
-        "TempChart sabit 720 px viewBox'a dönmüş: 360 px telefonda eksen yazıları 5-6 px'e düşer."
+    src = _oku("components/domain/SessionMeasureChart.tsx")  # TG2e: grafik kendi dosyasında
+    assert "const width = 720" not in src and "setWidth(" in src, (
+        "Seans grafiği sabit 720 px viewBox'a dönmüş: 360 px telefonda eksen yazıları 5-6 px'e düşer."
     )
     # OYZ4: OTB T-11 (cf2793ed) grafiği sıcaklık + MLX için parametreledi — testID artık varsayılan değer (`testID = "…"`); sözleşme AYNI.
-    assert re.search(r'testID\s*=\s*"seans-sicaklik-grafigi"', src) and "onLayout" in src
+    pencere = _oku("components/domain/SessionDetailModal.tsx")
+    assert re.search(r'<SessionMeasureChart[^>]*testID="seans-sicaklik-grafigi"', pencere) and "onLayout" in src
 
 
 def test_sensor_grafigi_sabit_kapakla_sinirlanmiyor():
@@ -120,8 +121,9 @@ def test_kare_boyutu_alanlari_istemci_tiplerinde_var():
     assert "image_w?: number;" in _oku("screens/AiHubScreen.tsx")
 
 
-def test_KPI_pasta_lejanti_SVG_disinda():
-    """chart-kit lejantı SVG içinde x=width/2.5 sabitinde çizip pastanın üzerine biniyordu."""
-    src = _oku("screens/KpiDashboardScreen.tsx")
-    assert "hasLegend={false}" in src, "chart-kit lejantı yeniden açılmış (pastanın üzerine biner)"
-    assert "pieLejant" in src, "RN lejantı kaldırılmış"
+def test_KPI_mod_adlari_cubugun_USTUNE_BINMEZ():
+    """Pasta grafiğinin lejantı SVG içinde sabit yerde çizilip pastanın üzerine biniyordu. Yeni tasarımda (s. 60) mod adı RN metnidir ve çubukla
+    aynı satırda KENDİ sütunundadır; uzun ad satırın tamamını alır, çubuk altına iner (davranış: SessionModeShares.test.tsx)."""
+    src = _oku("components/domain/SessionModeShares.tsx")
+    assert "chart-kit" not in src and "react-native-svg" not in src, "mod dağılımı yeniden SVG içinde çiziliyor"
+    assert "stacked ? s.grow : s.nameColumn" in src, "mod adı kendi sütununu kaybetmiş (çubuğun üzerine biner)"

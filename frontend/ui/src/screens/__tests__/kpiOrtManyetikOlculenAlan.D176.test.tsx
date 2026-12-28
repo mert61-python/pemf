@@ -33,6 +33,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 import React from "react";
 import { render, waitFor } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 
 function duz(d: any): string {
@@ -50,8 +51,8 @@ const sessiz = (id: number) => ({ ...temel, id, currentA: 0, magneticMt: 0, meas
 // Alan sensörü SUSMUŞ bobin: sayı `_live_state`te DONMUŞ (1,8 mT) ama `measuredFields`ten düşmüş (D1.67).
 const bayat = (id: number) => ({ ...temel, id, currentA: 0, magneticMt: 1.8, measuredFields: [] as string[] });
 
-/** "Ort. Manyetik" kartının metni (etiket + değer). */
-async function kart(coils: any[]) {
+/** Ekranın bütün metni. */
+async function ekran(coils: any[]) {
   (apiGet as jest.Mock).mockResolvedValue({ totalSessions: 3 });
   mockSnap = {
     gateway: "online", mqtt: "online", stm: "online",
@@ -59,33 +60,40 @@ async function kart(coils: any[]) {
     activeTreatment: { isActive: true, mode: "AI Pro", frequencyHz: 1, intensityMt: 1, remainingMin: 5, elapsedSec: 0, durationSec: 300 },
     notifications: [], coils, system: {}, sessions: [],
   };
+  setWindow(1280);
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
-  const m = duz(u.toJSON());
-  const i = m.indexOf("ORT. MANYETİK");
+  return duz(u.toJSON());
+}
+/** "Ort. Manyetik" satırının metni (etiket + değer). */
+async function kart(coils: any[]) {
+  const m = await ekran(coils);
+  const i = m.indexOf("Ort. Manyetik");
   expect(i).toBeGreaterThanOrEqual(0);
   return m.slice(i, i + 40).replace(/\s+/g, " ");
 }
 
 it("KRİTİK: 7 bobin çalışıyor, yalnız bobin 6 alan ölçüyor (1,842 mT) → ortalama 1.84 mT (ölçülmeyenin 0.0'ı ve bayat 1,8'i GİRMEZ)", async () => {
   const s = await kart([akim(1), akim(2), akim(3), akim(4), akim(5), alan(6, 1.842), bayat(7)]);
-  expect(s).toMatch(/ORT\. MANYETİK \(1 BOBİN\)\s*1\.84 mT/);
-  expect(s).not.toMatch(/0\.26/);
+  expect(s).toMatch(/Ort\. Manyetik \(1 bobin\)\s*1,84 mT/);
+  expect(s).not.toMatch(/0,26/);
 });
 
 it("KRİTİK (Y6): hiçbir çalışan bobin alan ölçmüyor → 'ölçüm yok' (0.00 mT DEĞİL)", async () => {
-  const s = await kart([akim(1), akim(2), sessiz(7)]);
-  expect(s).toMatch(/ölçüm yok/);
-  expect(s).not.toMatch(/0\.00 mT/);
+  const s = await ekran([akim(1), akim(2), sessiz(7)]);
+  expect(s).toMatch(/Sıcaklık ve alan ölçümü yok/); // iki ölçüm de yoksa kart değil tek satır
+  expect(s).not.toMatch(/Ort\. Manyetik/);
+  expect(await kart([{ ...akim(1), objectTemp: 30, measuredFields: ["objectTemp"] }, sessiz(7)])).toMatch(/Ort\. Manyetik\s*ölçüm yok/);
+  expect(s).not.toMatch(/0,00 mT/);
 });
 
 it("KARŞIT: çalışan bobinlerin hepsi ölçüyorsa ortalama aynen (1,0 ve 2,0 → 1.50 mT)", async () => {
   const s = await kart([alan(6, 1.0), alan(7, 2.0)]);
-  expect(s).toMatch(/1\.50 mT/);
+  expect(s).toMatch(/1,50 mT/);
 });
 
 it("KARŞIT (sürüm kayması): measuredFields göndermeyen eski backend eski ortalamayı görür", async () => {
   const eski = (id: number, mt: number) => ({ ...temel, id, magneticMt: mt });
   const s = await kart([eski(1, 1.0), eski(2, 3.0)]);
-  expect(s).toMatch(/2\.00 mT/);
+  expect(s).toMatch(/2,00 mT/);
 });

@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 44
+   "dosyaSayisi": 67
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 21
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -244,7 +244,7 @@
    "aciklama": "seans geçmişi, seans ayrıntısı, indirme",
    "durum": "tamam",
    "metin": 152,
-   "dosyaSayisi": 10
+   "dosyaSayisi": 12
   },
   {
    "ad": "arayuz-07b-ai-gecmisi-kpi",
@@ -253,7 +253,7 @@
    "aciklama": "AI geçmişi, KPI panosu",
    "durum": "tamam",
    "metin": 86,
-   "dosyaSayisi": 4
+   "dosyaSayisi": 11
   },
   {
    "ad": "arayuz-08-jeton",
@@ -553,6 +553,314 @@
    "not": ""
   },
   "frontend/ui/src/components/ui/Card.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Badge.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CabinDrawing.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "rotate({{angle}} {{x}} {{y}})",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "oznitelik?"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CloseButton.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CoilPicker.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ListRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/species.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useSidePanel.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ListToolbar.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/FilterMenu.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ActionMenu.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/EmptyState.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Notice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Page.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "calc(100vh - 212px)",
+     "gerekce": "CSS değeri — metin değil",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{controlLine}} transparent",
+     "gerekce": "CSS değeri — metin değil",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Panel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ResultPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Tabs.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/TextField.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ValueRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/cabinPaths.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 6,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "M63 575 226 446 737 527 574 655Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M63 163 226 35 737 115 574 244Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "translate(290 338) scale(1.12)",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M152 200C154 186 150 166 150 150C152 132 160 122 160 108C168 106 178 100 183 92C187 86 185 80 180 74C178 62 172 54 166 50L166 26L150 42C146 41 142 41 138 42L124 28L122 56C120 68 116 78 106 86C84 102 66 126 60 156C58 166 57 176 58 184C46 186 34 184 24 176C18 171 10 174 10 181C14 194 34 201 58 200Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M150 200C153 178 150 160 152 142C156 130 160 122 160 112C172 114 190 112 198 104C202 98 200 90 192 86L178 78C172 64 158 54 142 54C126 48 112 54 108 68C104 82 104 96 110 104C112 98 114 92 116 88C116 100 110 108 102 116C82 128 66 146 60 168C58 176 58 180 58 184C46 182 36 172 30 160C26 154 18 158 20 166C24 184 40 198 58 200Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M282 556 372 482 594 517 504 592Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/tintIcon.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/context/AudienceContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useDesign.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1076,59 +1384,77 @@
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
    "durum": "tamam",
-   "metin": 7,
+   "metin": 1,
    "kritik": false,
    "muaf": [
     {
      "metin": "0 10px 18px rgba(0,0,0,0.24)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 1px 2px rgba(0,0,0,0.35)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 6px 16px rgba(0,0,0,0.40), 0 2px 5px rgba(0,0,0,0.30)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 18px 40px rgba(0,0,0,0.50), 0 6px 14px rgba(0,0,0,0.32)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 26px rgba(79,140,255,0.50)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 26px rgba(239,68,68,0.42)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 24px rgba(34,197,94,0.36)",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "0 14px 34px rgba(0,0,0,0.45)",
      "gerekce": "CSS gölge değeri — görünür metin değil",
      "turler": [
       "nesne"
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/theme/design.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -1988,9 +2314,90 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "{{deger1}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "&patient_uuid={{deger1}}",
+     "gerekce": "sunucu adresi (sorgu parçası) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "UX-024 (Y562, R243 D:G5b-4b) yeni dosya — hasta sayfası (metinler katalogdan)"
+  },
+  "frontend/ui/src/components/domain/SessionStatusBadge.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionNoteDialog.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionSummaryPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionHistoryRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SpeciesIcon.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PatientForm.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/domain/ObservationNotesModal.tsx": {
    "yuzey": "arayuz",
@@ -2083,6 +2490,13 @@
     {
      "metin": "Bu hastayı silmek istediğinizden emin misiniz?",
      "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): soru artık silinen hastanın adını ve geri alınamayacağını söyler (`hasta.sil.govde`, profile göre `utils/deletionWording.ts`); bilinçli içerik değişikliği"
+    },
+    {
+     "metin": "🔬 Son analiz:",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 14, 16): son analiz listeden kalktı; hasta sayfasında, seansların altında (`components/domain/HastaSayfasi.tsx`, `hasta.sayfa.sonAnaliz`)",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -2114,6 +2528,20 @@
       "hasta.form.kiloAraligi"
      ],
      "gerekce": "TR DEĞİŞTİ — BG19 (2.4.4 DA5): 0 kg artık kabul edilmez; ileti 0'dan büyük olduğunu söyler"
+    },
+    {
+     "once": "Kilo:",
+     "sonra": [
+      "hasta.kart.kiloAdi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): kilo listede kendi sütununda; adı sütun başlığı ('Kilo')"
+    },
+    {
+     "once": "Yaş:",
+     "sonra": [
+      "hasta.form.yasEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): yaş listede kendi sütununda; adı sütun başlığı ('Yaş')"
     }
    ],
    "not": ""
@@ -2228,6 +2656,34 @@
     {
      "metin": "Örnek / Denek Veritabanı",
      "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar.",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 35): Geçmiş'te giriş cümlesi yok; ekranın adı üst çubukta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Örneklerinize ait geçmiş seans kayıtları ve raporlamalar.",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 35): Geçmiş'te giriş cümlesi yok; ekranın adı üst çubukta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "📊 Araştırma Göstergeleri & Analitik",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): ekranın adı üst çubukta; profil farkı 'Toplam deney' etiketinde",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "📊 Klinik Göstergeler & Analitik",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): ekranın adı üst çubukta; profil farkı 'Toplam seans' etiketinde",
      "turler": [
       "nesne"
      ]
@@ -4894,24 +5350,81 @@
      "turler": [
       "donus"
      ]
-    }
-   ],
-   "birlesikIstisna": [
-    {
-     "once": "Şiddet (kayıt)",
-     "sonra": [
-      "seans.detay.siddetKayit"
-     ],
-     "gerekce": "TR DEĞİŞTİ — UX-026 (Y562, LİSTE-243-TAMAM): Geçmiş 'Yoğunluk (kayıt)' ile Detay 'Şiddet (kayıt)' aynı değere iki ad → tek ad 'Alan şiddeti (kayıt)' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
     },
     {
-     "once": "{{m}}dk {{s}}sn",
-     "sonra": [
-      "seans.detay.sureDkSn"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): KUSUR '0sn' → '0 sn' (birimle sayı arasında boşluk; anahtar aynı, değer değişti)"
+     "metin": "Şiddet (kayıt)",
+     "gerekce": "UX-026 (tek ad 'Alan şiddeti (kayıt)') + TG2e: bobin tablosu kendi dosyasında (`components/domain/SessionCoilTable.tsx`, `seans.detay.siddetKayit`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "{{m}}dk {{s}}sn",
+     "gerekce": "SHP-10 KUSUR (boşluklu birim) + TG2e: bobin tablosu kendi dosyasında (`components/domain/SessionCoilTable.tsx`, `seans.detay.sureDkSn`)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "⚠️ Bu seans, sistemden çıkarılmış ESP donanımına ait satırlar içeriyor (bobin 8 dahil). Sistem 7 bobinlidir; o satırlar GEÇMİŞ kayıttır ve gerçekten uygulandıkları doğrulanmamıştır. Yeni seanslarda bu satırlar oluşmaz.",
+     "gerekce": "TR DEĞİŞTİ — TG2e: baştaki ⚠️ kalktı (uyarı şeridinin kendi simgesi var); metin `components/domain/SessionCoilTable.tsx`, `seans.detay.sokuluUyari`",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "{{apiBaseUrl}}/history/{{sessionId}}/coil_runs.csv",
+     "gerekce": "API yolu (sunucudan indirilen dosyanın adresi) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "PEMF_Session_{{sessionId}}_Coils.csv",
+     "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "(mT)",
+     "gerekce": "birim (mT) — iki dilde aynı",
+     "turler": [
+      "sablon-parcasi"
+     ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionMeasureChart.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionCoilTable.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/InterruptedSessionNotice.tsx": {
@@ -5021,6 +5534,41 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "Bobin detayını gör ›",
+     "gerekce": "SHP-10 (Y550) + TG2e (istem 144, yeni tasarım s. 35): ayrıntı satıra basınca ya da özetteki 'Ayrıntı' düğmesiyle açılır; satır ve özet ayrı dosyada (`SessionHistoryRow`, `SessionSummaryPanel`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Notlar:",
+     "gerekce": "SHP-10 (Y550) + TG2e (istem 144, yeni tasarım s. 35): not sağdaki özette ve Seans Detayı'nda; satırdan ⋮ › 'Not' ile düzenlenir (`SessionSummaryPanel`, `SessionHistoryRow`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Not eklenmemiş.",
+     "gerekce": "SHP-10 (Y550): boş alan yazılmaz; not varsa satırda küçük işaret (`SessionHistoryRow`, `seans.gecmis.notVar`)",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "{{apiBaseUrl}}/history/{{id}}/coil_runs.csv",
+     "gerekce": "API yolu (sunucudan indirilen dosyanın adresi) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "PEMF_Session_{{id}}_Coils.csv",
+     "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -5046,27 +5594,6 @@
       "seans.gecmis.pdfIndir"
      ],
      "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): üst şeritteki PDF düğmesi 'Dışa aktar ▾' menüsünde ('PDF olarak indir · N seans')"
-    },
-    {
-     "once": "Bobin detayını gör ›",
-     "sonra": [
-      "seans.gecmis.detayiAc"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): satıra dokununca Seans Detayı açılır (SHP-14 b: kesik ipucu satırı kalktı; erişilebilir ad 'Seans detayını aç')"
-    },
-    {
-     "once": "Notlar:",
-     "sonra": [
-      "seans.gecmis.notDuzenle"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): not satırı Seans Detayı'nda; listede ⋮ › 'Not' ile düzenlenir"
-    },
-    {
-     "once": "Not eklenmemiş.",
-     "sonra": [
-      "seans.gecmis.notVar"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): boş alan yazılmaz; not varsa küçük işaret ('Not var')"
     },
     {
      "once": "Bu seans kaydını silmek istediğinizden emin misiniz?",
@@ -5190,59 +5717,114 @@
      "turler": [
       "sablon-parcasi"
      ]
+    },
+    {
+     "metin": "Evcil Sahibi",
+     "gerekce": "BG42 'Evcil Hayvan Sahibi' + TG2e: profilin adı ayrıntıda, yalnız başka profilde yapılmışsa (`AnalysisDetail`, `ai.gecmis.modEvcil`)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{deger1}} kaydi{{deger2}}",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.kayitEtiketi`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": ", acik",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.acikEk`)",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "Ayrintilari kapatir",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.ayrintiKapat`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Ayrintilari acar",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.ayrintiAc`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Girdi tipi:",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 40): ad solda, değer sağda (`AnalysisDetail`, `ai.gecmis.girdi`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Güven: %",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 40): ad solda, değer sağda (`AnalysisDetail`, `ai.pro.metrik.guven`); H4-2.3 yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti` aynı",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Önceki değerlendirmeler (",
+     "gerekce": "TG2e: ayrıntı ayrı dosyada (`AnalysisDetail`, `ai.gecmis.oncekiDegerlendirmeler`)",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
     {
      "once": "Henüz AI analiz kaydı yok. Akıllı Teşhis'ten bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır.",
      "sonra": [
+      "ai.gecmis.bos",
       "ai.gecmis.kayitYok"
      ],
-     "gerekce": "TR DEĞİŞTİ — UX-078 kolu (A:G5-K K5 → R243 D:G5b-4b): 'Akıllı Teşhis' menüde yok (UX-072 / UX-078); ileti profilin menüsündeki gerçek adı söyler («Yapay zekâ» / «Analizler» / «Kedim»), anahtar aynı"
+     "gerekce": "TR DEĞİŞTİ — UX-078 (menüdeki gerçek ad) + TG2e (istem 144, yeni tasarım s. 120, 155): boş ekran kısa başlık + tek cümle ve düğme"
     },
     {
-     "once": "Evcil Sahibi",
+     "once": "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.",
      "sonra": [
-      "ai.gecmis.modEvcil"
+      "ai.gecmis.kaydiSilGovde"
      ],
-     "gerekce": "BG42: profil adıyla aynı terim"
-    },
-    {
-     "once": "{{deger1}} kaydi{{deger2}}",
-     "sonra": [
-      "ai.gecmis.kayitEtiketi"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": ", acik",
-     "sonra": [
-      "ai.gecmis.acikEk"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Ayrintilari kapatir",
-     "sonra": [
-      "ai.gecmis.ayrintiKapat"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Ayrintilari acar",
-     "sonra": [
-      "ai.gecmis.ayrintiAc"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Güven: %",
-     "sonra": [
-      "ai.gecmis.guven"
-     ],
-     "gerekce": "TR DEĞİŞTİ — H4-2.3: %1'in altı '%0' yazılmaz; yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti`"
+     "gerekce": "TR DEĞİŞTİ — TG2e (DA3 notu; seanstaki BG12 ile aynı): silme sorusu hangi kaydın silineceğini (modül · hasta · tarih) söyler"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/AnalysisHistoryRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/AnalysisDetail.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/analysisRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/screens/KpiDashboardScreen.tsx": {
@@ -5253,6 +5835,13 @@
    "metin": 31,
    "kritik": false,
    "muaf": [
+    {
+     "metin": "Cihaz Oranı",
+     "gerekce": "TR KALDIRILDI — INC-D-37 d1 / SHP-9 d (Y631): 'Cihaz Oranı' = Bağlı Bobin'in yüzdesi (tekrar), kart kalktı; ana.kpi.cihazOrani silindi. Bilinçli kaldırma, gerileme değil",
+     "turler": [
+      "oznitelik"
+     ]
+    },
     {
      "metin": "rgba(167, 139, 250, {{opacity}})",
      "gerekce": "renk değeri (rgba) — metin değil",
@@ -5310,10 +5899,31 @@
      ]
     },
     {
-     "metin": "Cihaz Oranı",
-     "gerekce": "TR KALDIRILDI — INC-D-37 d1 / SHP-9 d (Y631): 'Cihaz Oranı' = Bağlı Bobin'in yüzdesi (tekrar), kart kalktı; ana.kpi.cihazOrani silindi. Bilinçli kaldırma, gerileme değil",
+     "metin": "⚡ Anlık Cihaz Durumu",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): anlık değerler ayrı bölüm değil: bağlı bobin sayı şeridinde, ötekiler bobin tablosunda",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "📈 Performans Grafikleri",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): bölüm başlığı yok; her panelin kendi adı var",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Çalışan Bobin",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): çalışan bobin tabloda 'çalışıyor · 50 Hz' yazar, ayrı kart yok",
      "turler": [
       "oznitelik"
+     ]
+    },
+    {
+     "metin": "Toplam",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 60): grafik kendi dosyasında; metin DailySessionsChart'ta ana.kpi.toplamRozet ('Toplam {{n}}')",
+     "turler": [
+      "jsx-metin"
      ]
     }
    ],
@@ -5324,11 +5934,112 @@
       "ana.kpi.durdurulanIptal"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-37 a2 / SHP-9 a (Y631): sunucu sayımı durdurulan + iptal (a1); etiket 'Durdurulan / iptal'. Bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Son 7 Gün — Seans Sayısı",
+     "sonra": [
+      "ana.kpi.sonYediGun"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli başlık; telefonda kısa hâli ana.kpi.sonYediGunKisa"
+    },
+    {
+     "once": "Seans Modu Dağılımı",
+     "sonra": [
+      "ana.kpi.modDagilimi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli başlık"
+    },
+    {
+     "once": "Tamamlanma Oranı",
+     "sonra": [
+      "ana.kpi.tamamlanmaOrani"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): değer yüzde yazıyor, 'oranı' sözcüğü kalktı"
+    },
+    {
+     "once": "Ort. Süre",
+     "sonra": [
+      "ana.kpi.ortSure"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): küçük harfli etiket"
+    },
+    {
+     "once": "⚠️ Bağlantı bayat/çevrimdışı — aşağıdaki anlık değerler son bilinen veriden olabilir, GERÇEK ZAMANLI DEĞİL.",
+     "sonra": [
+      "ana.kpi.bayatUyari"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): uyarı şeridi simgesini kendi çizer, metindeki emoji kalktı; sözler aynı"
+    },
+    {
+     "once": "🔬 Bobin Detayları",
+     "sonra": [
+      "ana.kpi.bobinler"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 60): tablo adı 'Bobinler'"
     }
    ],
    "not": ""
   },
-  "frontend/ui/src/utils/kpiGrafik.ts": {
+  "frontend/ui/src/components/domain/CoilReadings.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} mT",
+     "gerekce": "birim (mT) — iki dilde aynı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{deger1}} · {{frequencyHz}} Hz",
+     "gerekce": "durum katalogdan (sensor.serit.calisiyor); eklenen birim (Hz) iki dilde aynı",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionModeShares.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/DailySessionsChart.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/StatStrip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/sessionReport.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07b-ai-gecmisi-kpi",
    "sira": 7,
@@ -6833,7 +7544,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "{{deger1}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı (değer özeti, TreatmentHistoryScreen'den taşındı)",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "R243 D:G5b-4b yeni dosya — Seans Geçmişi satır yardımcıları TreatmentHistoryScreen'den taşındı (kullanıcı metni yok; durum anahtar haritası)"
   },

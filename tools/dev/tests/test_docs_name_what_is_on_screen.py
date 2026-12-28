@@ -29,6 +29,8 @@ def test_field_checklist_uses_the_labels_on_screen():
     launcher = iy.katalog("launcher")
     assert f'"{hotspot}"' in _row(md, "3.16") and "Kablosuz Bağlantı" not in md
     assert f'"{iy.katalog("sunucu")["seans.durum.aborted_due_to_power"]}"' in _row(md, "1.3")
+    export = iy.katalog("arayuz")["seans.gecmis.disaAktar"]
+    assert all(f'"{export}" menüsünde' in _row(md, number) for number in ("4.16", "4.17"))
     row = _row(md, "8.7")
     assert "donduruldu" not in md + html, "yayın açık; liste hâlâ yeni sürüm gelmemeli diyor"
     for label in (band, launcher["ui.onayGuncelle"], launcher["ui.onaySimdiDegil"]):

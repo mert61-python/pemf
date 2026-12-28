@@ -134,7 +134,11 @@ describe("INC-D-69 — hasta çipi KİMLİKLE süzer, kapsamı taşır, 'bulunam
 
   it("KRİTİK (3): yüklenmemiş sayfa varken 'bulunamadı' DEĞİL 'daha eski kayıtlarda olabilir'; sayfa dolu değilse süzgeç iletisi", async () => {
     gecmisHastaSuzgeciIste(BONCUK);
-    const u = await ekran(Array.from({ length: 50 }, (_, i) => SEANS(100 + i, "Pamuk")));
+    const kalabalik = Array.from({ length: 600 }, (_, i) => SEANS(700 - i, "Pamuk")); // `patient_uuid` tanımayan eski sunucu: hastanınkiler ayıklanmadı
+    mockApiGet.mockReset().mockImplementation(async (yol: string) =>
+      yol === "/history/statistics" ? { total_sessions: 600 } : kalabalik.slice(0, Number(/limit=(\d+)/.exec(yol)?.[1])));
+    const u = render(<TreatmentHistoryScreen />);
+    await act(async () => {});
     expect(u.queryByText(T("seans.gecmis.eslesmeYok"))).not.toBeNull();
     expect(u.queryByText(T("seans.gecmis.kayitYok"))).toBeNull();
     u.unmount();

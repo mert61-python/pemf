@@ -13,7 +13,7 @@
  */
 import React from "react";
 import { Svg } from "react-native-svg";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
@@ -59,15 +59,17 @@ async function ciz(genislik: number) {
 }
 
 describe("sıcaklık grafiği genişliği", () => {
+  const cizimler = (u: ReturnType<typeof render>) => within(u.getByTestId("seans-sicaklik-grafigi")).UNSAFE_queryAllByType(Svg);
+
   it("ölçüm gelmeden grafik çizilmez (NaN koordinat üretilmez)", async () => {
     const u = render(<SessionDetailModal visible sessionId={7} onClose={() => {}} />);
     await waitFor(() => u.getByTestId("seans-sicaklik-grafigi"));
-    expect(u.UNSAFE_queryAllByType(Svg)).toHaveLength(0);
+    expect(cizimler(u)).toHaveLength(0);
   });
 
   it("KRİTİK: SVG genişliği ÖLÇÜLEN kap genişliğidir (sabit 720 değil)", async () => {
     const u = await ciz(300);
-    const svg = u.UNSAFE_getAllByType(Svg)[0];
+    const svg = cizimler(u)[0];
     expect(svg.props.width).toBe(300);
     expect(String(svg.props.viewBox)).toContain("0 0 300");
     expect(String(svg.props.viewBox)).not.toContain("720");
@@ -78,7 +80,7 @@ describe("sıcaklık grafiği genişliği", () => {
     fireEvent(u.getByTestId("seans-sicaklik-grafigi"), "layout", {
       nativeEvent: { layout: { width: 900, height: 0 } },
     });
-    const svg = u.UNSAFE_getAllByType(Svg)[0];
+    const svg = cizimler(u)[0];
     expect(svg.props.width).toBe(900);
     expect(String(svg.props.viewBox)).toContain("0 0 900");
   });
@@ -88,6 +90,6 @@ describe("sıcaklık grafiği genişliği", () => {
     fireEvent(u.getByTestId("seans-sicaklik-grafigi"), "layout", {
       nativeEvent: { layout: { width: 300.4, height: 0 } },
     });
-    expect(u.UNSAFE_getAllByType(Svg)[0].props.width).toBe(300);
+    expect(cizimler(u)[0].props.width).toBe(300);
   });
 });

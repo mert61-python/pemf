@@ -37,6 +37,7 @@ import i18n from "i18next";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { ARASTIRMA, HASTA, SAHIP, VET, ciftTikPayi, type Kip } from "./hastaEkraniAparati";
+import { openPatient } from "./patientSheet";
 
 const ACMA = {
   veterinarian: "hasta.sozluk.klinikEkran.yeniKayit",
@@ -82,7 +83,7 @@ describe("INC-E-24 — form metinleri profile göre (TR)", () => {
     await kaydet(u);
     expect(tostlar()).toContain("Lütfen Örnek adı ve Örnek türü alanlarını doldurun.");
     fireEvent.changeText(u.getByLabelText("Örnek adı"), "P-1");
-    fireEvent.changeText(u.getByLabelText("Örnek türü"), "Petri");
+    fireEvent.press(u.getByTestId("hasta-tur-petri"));
     await ciftTikPayi();
     await kaydet(u);
     expect(tostlar()).toContain("Örnek başarıyla kaydedildi.");
@@ -91,6 +92,7 @@ describe("INC-E-24 — form metinleri profile göre (TR)", () => {
 
   it("KRİTİK: araştırma — düzenleme başlığı 'Örnek Bilgilerini Düzenle', bildirim 'Örnek başarıyla güncellendi.'", async () => {
     const u = await ekran(ARASTIRMA);
+    await openPatient(u, "Mia");
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     expect(metinVar(u, "Örnek Bilgilerini Düzenle")).toBe(true);
     expect(metinVar(u, "Hasta Bilgilerini Düzenle")).toBe(false);
@@ -109,7 +111,7 @@ describe("INC-E-24 — form metinleri profile göre (TR)", () => {
     await kaydet(u);
     expect(tostlar()).toContain("Lütfen Hayvan Adı ve Türü alanlarını doldurun.");
     fireEvent.changeText(u.getByLabelText("Hayvan adı"), "Pamuk");
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
     await ciftTikPayi();
     await kaydet(u);
     expect(tostlar()).toContain("Hayvan başarıyla kaydedildi.");
@@ -117,6 +119,7 @@ describe("INC-E-24 — form metinleri profile göre (TR)", () => {
 
   it("ev sahibi — düzenleme 'Hayvan Bilgilerini Düzenle' + 'Hayvan başarıyla güncellendi.'", async () => {
     const u = await ekran(SAHIP);
+    await openPatient(u, "Mia");
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     expect(metinVar(u, "Hayvan Bilgilerini Düzenle")).toBe(true);
     fireEvent.changeText(u.getByLabelText("Hayvan adı"), "Mia-2");
@@ -131,7 +134,7 @@ describe("INC-E-24 — form metinleri profile göre (TR)", () => {
     await kaydet(u);
     expect(tostlar()).toContain("Lütfen Hasta Adı ve Türü alanlarını doldurun.");
     fireEvent.changeText(u.getByLabelText("Hasta adı"), "Mia");
-    fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
+    fireEvent.press(u.getByTestId("hasta-tur-kedi"));
     await ciftTikPayi();
     await kaydet(u);
     expect(tostlar()).toContain("Hasta başarıyla kaydedildi.");

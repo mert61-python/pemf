@@ -21,6 +21,9 @@ jest.mock("@/services/apiClient", () => ({
 }));
 
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
+
+beforeAll(() => setWindow(1280)); // tam tablo geniş pencerede
 
 const F: any = require("./__fixtures__/alanDuzeltme.CH3.json");
 

@@ -144,11 +144,17 @@
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",
     "gizliSayisi_other": "{{count}} kayıt ekranda değil — seçilmez",
+    "onayNotu": "Silmeden önce bir kez daha sorulur.",
+    "secilenler": "Seçilenler",
     "seciliSayisi_one": "{{count}} kayıt seçildi",
     "seciliSayisi_other": "{{count}} kayıt seçildi",
     "seciliSil": "Seçilenleri Sil",
     "secimiTemizle": "Seçimi Temizle",
     "silmekIcinSecin": "Silmek için kayıt seçin",
     "tumunuSec": "Tümünü Seç"
+  },
+  "suzgec": {
+    "ad": "Süzgeç",
+    "kaldir": "{{ad}} süzgecini kaldır"
   }
 }

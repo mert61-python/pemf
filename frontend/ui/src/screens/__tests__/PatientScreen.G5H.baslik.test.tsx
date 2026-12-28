@@ -145,7 +145,7 @@ describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
   it("KRİTİK SHP-13 b: düğme satırı SARAR (telefon 360'ta 'Yeni Hasta Kayıt' ekran dışına taşmaz)", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
     const yeni = u.getByText(i18n.t("hasta.sozluk.klinikEkran.yeniKayit")) as unknown as Dugum;
-    const satir = ata(yeni, (s) => s.flexDirection === "row" && s.justifyContent === "flex-end");
+    const satir = ata(yeni, (s) => s.flexDirection === "row" && s.gap !== undefined && s.borderWidth === undefined); // araç satırı (düğmenin kendisi değil)
     expect(satir && stil(satir).flexWrap).toBe("wrap");
   });
 });

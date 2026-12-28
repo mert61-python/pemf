@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-D-3 (K-d3, Y585 · UX-075) — Yapay Zekâ Geçmişi "Analizlerim / Tümü" seçili kip düğmesi beyaz yazıyı #4F8CFF zeminde (3,2 : 1) taşıyordu →
- * UX-075 koyu birincil (`primaryStrong`, ≥ 5,4 : 1). Tarih biçimi kolu `KP3-AiHistory-kollari.test.tsx` "tarih" testinde (tek biçim).
+ * yazı ile zemin arasında ≥ 4,5 : 1 (seçili ve seçilmemiş). Tarih biçimi kolu `KP3-AiHistory-kollari.test.tsx` "tarih" testinde (tek biçim).
  */
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => ({ status: "success", items: [] })),
@@ -22,14 +22,14 @@ jest.mock("@/context/UserModeContext", () => ({
 import React from "react";
 import { StyleSheet } from "react-native";
 import { act, render } from "@testing-library/react-native";
-import { colors } from "@/theme/tokens";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
+import { colors } from "@/theme/tokens";
+import { kontrast } from "./hastaEkraniAparati";
 
-it("KRITIK INC-D-3: seçili kip düğmesi (Analizlerim) koyu birincil zeminde — beyaz yazı okunur", async () => {
+it.each([["Benim Analizlerim", "ai-kapsam-mine"], ["Tüm Klinik", "ai-kapsam-all"]])("KRITIK INC-D-3: kapsam sekmesi (%s) okunur", async (label, id) => {
   const u = render(<AiHistoryScreen />);
   await act(async () => {});
-  const metin = u.getByText("Benim Analizlerim");
-  let d: any = metin.parent;
-  while (d && typeof d.props?.onPress !== "function") d = d.parent;
-  expect((StyleSheet.flatten(d.props.style) as { backgroundColor?: string }).backgroundColor).toBe(colors.primaryStrong);
+  const text = StyleSheet.flatten(u.getByText(label).props.style) as { color: string };
+  const ground = StyleSheet.flatten(u.getByTestId(id).props.style) as { backgroundColor?: string };
+  expect(kontrast(text.color, ground.backgroundColor ?? colors.surface)).toBeGreaterThanOrEqual(4.5);
 });

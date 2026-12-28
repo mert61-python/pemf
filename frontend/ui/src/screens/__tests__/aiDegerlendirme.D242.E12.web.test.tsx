@@ -197,7 +197,9 @@ describe("D2.E12 · İG-6.115 — gerekçe sunucu BAŞARI dönene dek korunur", 
     await reddetVeYaz();
     expect(gerekceAlani()?.value).toBe(GEREKCE);
     sunucuDurumu.review = 200;
+    const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000); // aynı düğmeye 400 ms içindeki ikinci basış yutulur (`Button`)
     await s.tikla("Reddi kaydet");
+    saat.mockRestore();
     await s.bosalt(10);
     expect(gerekceAlani()).toBeNull();
     expect(s.metin()).toContain("Hekim reddetti");

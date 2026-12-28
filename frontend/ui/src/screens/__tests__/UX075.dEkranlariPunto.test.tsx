@@ -32,12 +32,6 @@ jest.mock("@/context/LiveDataContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-const mockCubuk: { chartConfig: { propsForLabels: { fontSize: number } } }[] = [];
-const mockPasta: { data: { name: string; population: number }[] }[] = [];
-jest.mock("react-native-chart-kit", () => ({
-  BarChart: (p: { chartConfig: { propsForLabels: { fontSize: number } } }) => { mockCubuk.push(p); return null; },
-  PieChart: (p: { data: { name: string; population: number }[] }) => { mockPasta.push(p); return null; },
-}));
 
 jest.mock("@/components/visual/RealtimeChart", () => ({ RealtimeChart: () => null }));
 // 320 px telefon: ölçek 0,85 → `rf` yumuşak ölçeği 0,895 (tokens.ts formülü). Ekranların DOĞRUDAN `rf(n)` çağrıları bu ölçekte
@@ -80,7 +74,6 @@ const ANLIK = (coils: unknown[]) => ({
 beforeEach(() => {
   mockApiGet.mockReset();
   mockApiGet.mockResolvedValue(null);
-  mockCubuk.length = 0;
 });
 
 it("KRİTİK: Sensörler (ölçen bobin kartı + gezici sonda rozeti dahil) en küçük yazı ≥ 12", async () => {
@@ -95,18 +88,16 @@ it("KRİTİK: Sensörler (ölçen bobin kartı + gezici sonda rozeti dahil) en k
   expect({ ...k, punto: k.punto >= 12 }).toEqual({ ...k, punto: true });
 });
 
-it("KRİTİK: Raporlar (bobin tablosu başlığı dahil) en küçük yazı ≥ 12; grafik etiketi ≥ 12", async () => {
+it("KRİTİK: Raporlar (bobin tablosu, grafiğin tarihleri dahil) en küçük yazı ≥ 12", async () => {
   mockCanli.snapshot = ANLIK([{ id: 1, connected: true, running: false, magneticMt: 0, objectTemp: 30, currentA: 0, frequencyHz: 10, measuredFields: ["objectTemp"] }]);
   mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? {
     totalSessions: 3, completedSessions: 3, stoppedSessions: 0, avgDurationMin: 20,
-    last7Days: [{ date: "2026-12-21", count: 3 }], modeDistribution: { Manuel: 2, Otomatik: 1 }, // iki mod: pasta + lejant ölçülür (tek modda pasta yok — INC-D-37 e3)
+    last7Days: [{ date: "2026-12-21", count: 3 }], modeDistribution: { Manuel: 2, Otomatik: 1 }, // iki mod: çubuklar ve sayı satırı ölçülür (tek modda yok — INC-D-37 e3)
   } : null));
   const u = render(<KpiDashboardScreen />);
-  await act(async () => {});
-  await olc(u);
-  expect(u.queryAllByText("mT").length).toBeGreaterThan(0); // aparat: bobin tablosu çizildi
+  await act(async () => { fireEvent.press(u.getByTestId("report-connected")); });
+  expect(u.getAllByText("30,0 °C")).toHaveLength(2); // aparat: ortalama + bobin tablosu çizildi
+  expect(u.getByText("21.12", { includeHiddenElements: true })).toBeTruthy(); // aparat: grafik çizildi
   const k = enKucuk(u);
   expect({ ...k, punto: k.punto >= 12 }).toEqual({ ...k, punto: true });
-  expect(mockCubuk[mockCubuk.length - 1].chartConfig.propsForLabels.fontSize).toBeGreaterThanOrEqual(12);
-  expect((mockPasta[mockPasta.length - 1].data[0] as unknown as { legendFontSize: number }).legendFontSize).toBeGreaterThanOrEqual(12);
 });

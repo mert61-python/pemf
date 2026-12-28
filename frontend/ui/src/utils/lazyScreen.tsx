@@ -8,10 +8,10 @@ import { createElement, lazy, type ComponentType } from "react";
 
 const resets = new Set<() => void>();
 
-export function lazyScreen(load: () => Promise<{ default: ComponentType }>): ComponentType {
-  let current = lazy(load);
-  resets.add(() => { current = lazy(load); });
-  return function LazyScreen(props) {
+export function lazyScreen<P extends object = object>(load: () => Promise<{ default: ComponentType<P> }>): ComponentType<P> {
+  let current = lazy<ComponentType<P>>(load);
+  resets.add(() => { current = lazy<ComponentType<P>>(load); });
+  return function LazyScreen(props: P) {
     return createElement(current, props);
   };
 }

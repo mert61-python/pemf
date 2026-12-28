@@ -29,6 +29,8 @@ export interface IconButtonProps {
   /** Native ek tampon. Sıkı ızgarada `touch.slopFor(gap)` kullanın. */
   hitSlop?: { top: number; bottom: number; left: number; right: number };
   disabled?: boolean;
+  /** Menü ya da bölüm açan düğme: açık mı? */
+  expanded?: boolean;
   accessibilityHint?: string;
   testID?: string;
 }
@@ -40,6 +42,7 @@ export function IconButton({
   style,
   hitSlop = touch.slop,
   disabled,
+  expanded,
   accessibilityHint,
   testID,
 }: IconButtonProps) {
@@ -51,7 +54,7 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={{ disabled: !!disabled, expanded }}
       testID={testID}
       // Taban ölçüler SONRA: çağıranın stili rengi/çerçeveyi ezer, dokunma tabanını ezemez.
       style={[styles.taban, style, styles.olcu]}

@@ -41,7 +41,8 @@ import { act, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 
-import { GECMIS_AD_TABANI, TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
+import { NAME_MIN_WIDTH } from "@/components/domain/SessionHistoryRow";
+import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { VET, ata, stil, type Dugum, type Kip } from "./hastaEkraniAparati";
 
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
@@ -76,17 +77,17 @@ describe("INC-D-29 — uzun durum etiketi ad / tarih sütununu sıkıştırmaz",
     const u = await ekran([SEANS(7, "Boncuk Prenses", { session_status: "emergency_stopped", durdurma_nedeni: "uyku" })]);
     await waitFor(() => expect(u.getAllByText("Boncuk Prenses").length).toBeGreaterThan(0));
     const ad = u.getAllByText("Boncuk Prenses")[0] as unknown as Dugum;
-    const sutun = ata(ad, (s) => s.minWidth === GECMIS_AD_TABANI);
+    const sutun = ata(ad, (s) => s.minWidth === NAME_MIN_WIDTH);
     expect(sutun).not.toBeNull();
     const s = stil(sutun!);
     expect(s.flex).toBeUndefined(); // flex: 1 (taban 0) adı sıfıra sıkıştırıyordu
-    expect([s.flexBasis, s.flexGrow, s.flexShrink]).toEqual([GECMIS_AD_TABANI, 1, 1]);
+    expect([s.flexBasis, s.flexGrow, s.flexShrink]).toEqual([NAME_MIN_WIDTH, 1, 1]);
     const satir = ata(sutun!.parent!, (x) => x.flexDirection === "row" && x.justifyContent === "space-between");
     expect(satir && stil(satir).flexWrap).toBe("wrap");
     const etiket = u.getByText(/Acil Durduruldu/) as unknown as Dugum;
     const sag = ata(etiket, (x) => x.marginLeft === "auto");
     expect(sag && [stil(sag).maxWidth, stil(sag).flexWrap]).toEqual(["100%", "wrap"]);
-    expect(GECMIS_AD_TABANI).toBeGreaterThanOrEqual(150);
+    expect(NAME_MIN_WIDTH).toBeGreaterThanOrEqual(150);
   });
 });
 

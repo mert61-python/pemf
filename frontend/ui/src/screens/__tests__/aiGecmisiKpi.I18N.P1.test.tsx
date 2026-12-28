@@ -38,6 +38,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { KpiDashboardScreen } from "@/screens/KpiDashboardScreen";
 import { platformConfirm } from "@/services/apiClient";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -104,7 +105,7 @@ describe("AiHistoryScreen", () => {
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Geçmişi Sil");
     expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik analizleri")).toBeTruthy();
@@ -114,10 +115,13 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(kart);
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("Diğer işlemler")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+      fireEvent.press(u.getByTestId("ai-olcumler-1")); // ölçülen değerler "Ayrıntı"nın içinde
+    });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("Diğer işlemler: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Girdi tipi: Klinik değerler", "Güven: %62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil", "Veteriner"]) {
+    for (const s of ["Girdi tipi|Klinik değerler", "Güven|%62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil"]) {
       expect(m).toContain(s);
     }
     expect(u.getByLabelText("Hastalık Analizi kaydı, açık").props.accessibilityHint).toBe("Ayrıntıları kapatır");
@@ -133,7 +137,7 @@ describe("AiHistoryScreen", () => {
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Delete History");
     expect(u.getByLabelText("Delete my AI analysis history")).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Refresh history")).toBeTruthy();
     expect(u.getByLabelText("My analyses")).toBeTruthy();
     expect(u.getByLabelText("All clinic analyses")).toBeTruthy();
@@ -143,13 +147,15 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(kart);
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("More actions")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+      fireEvent.press(u.getByTestId("ai-olcumler-1"));
+    });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("More actions: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Input type: Clinical values", "Confidence: 62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
+    for (const s of ["Input type|Clinical values", "Confidence|62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
       expect(m).toContain(s);
     }
-    expect(m).toMatch(/\|Vet(\||$)/); // profil rozeti kısa biçim (tam sözcük "Veteriner" DEĞİL)
     expect(u.getByLabelText("Hastalık Analizi record, expanded").props.accessibilityHint).toBe("Collapses the details");
     expect(u.getByLabelText("Share the result of Hastalık Analizi")).toBeTruthy();
     expect(u.getByLabelText("Delete the record of Hastalık Analizi")).toBeTruthy();
@@ -163,7 +169,7 @@ describe("AiHistoryScreen", () => {
         fireEvent.press(u.getByLabelText(kartEtiketi));
       });
       await act(async () => {
-        fireEvent.press(u.getByLabelText(/^(Diğer işlemler|More actions)$/)); // UX-104: sil "⋯ Diğer işlemler"in içinde
+        fireEvent.press(u.getByLabelText(/^(Diğer işlemler|More actions): /)); // UX-104: sil "⋮"nin içinde
       });
       await act(async () => {
         fireEvent.press(u.getByLabelText(silEtiketi));
@@ -180,7 +186,7 @@ describe("AiHistoryScreen", () => {
       return { tekil, toplu };
     };
     const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
-    expect(tr.tekil).toEqual(["Kaydı sil", "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
+    expect(tr.tekil).toEqual(["Kaydı sil", "Hastalık Analizi · Tekir · 01.10.2026 10:00 analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
       "Geçmişi sil",
       "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
@@ -190,7 +196,7 @@ describe("AiHistoryScreen", () => {
     expect(mockApiPost).not.toHaveBeenCalled();
     await enYap();
     const en = await kos("Hastalık Analizi record", "Delete the record of Hastalık Analizi", "Delete my AI analysis history");
-    expect(en.tekil).toEqual(["Delete record", "This AI analysis record will be permanently deleted. This cannot be undone.", "Delete", { tehlikeli: true }]);
+    expect(en.tekil).toEqual(["Delete record", expect.stringMatching(/^This AI analysis record will be PERMANENTLY deleted: Hastalık Analizi · Tekir · .+2026.+\. This cannot be undone\.$/), "Delete", { tehlikeli: true }]);
     expect(en.toplu).toEqual([
       "Delete history",
       "ALL of your own and ownerless (old) AI analysis records will be permanently deleted. This cannot be undone.\n\nPatient records and session history are NOT affected.",
@@ -203,12 +209,12 @@ describe("AiHistoryScreen", () => {
   it("boş / hata / filtre iletileri iki dilde; çoğul sayaç (1 / 3 kayıt)", async () => {
     mockKayitlar = [];
     let u = render(<AiHistoryScreen />);
-    await waitFor(() => expect(metin(u)).toContain("Henüz AI analiz kaydı yok. «Yapay zekâ» ekranından bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır." /* UX-078 */));
+    await waitFor(() => expect(metin(u)).toContain("Henüz sonuç yok|Yapay zekâ ekranından bir değerlendirme yapın; sonuç burada saklanır." /* UX-078 */));
     u.unmount();
     await enYap();
     u = render(<AiHistoryScreen />);
     await waitFor(() =>
-      expect(metin(u)).toContain("There are no AI analysis records yet. Run an analysis from the “AI” screen — the result is stored here, encrypted and in detail."),
+      expect(metin(u)).toContain("No results yet|Run an assessment from the AI screen; the result is kept here."),
     );
     u.unmount();
     mockKayitlar = [KAYIT(1), KAYIT(2), KAYIT(3)];
@@ -238,6 +244,7 @@ describe("AiHistoryScreen", () => {
 });
 
 describe("KpiDashboardScreen", () => {
+  afterEach(() => setWindow(750, 1334, 2));
   const KPI = { totalSessions: 3, completedSessions: 2, stoppedSessions: 1, avgDurationMin: 12.4, modeDistribution: { Manuel: 2 }, last7Days: [{ date: "2026-10-01", count: 3 }] };
   const bobin = (id: number, ek: object = {}) => ({
     id, connected: true, running: true, frequencyHz: 100, dutyCycle: 40, magneticMt: 1.5, objectTemp: 40, ambientTemp: 20, currentA: 0,
@@ -246,30 +253,28 @@ describe("KpiDashboardScreen", () => {
   const ac = async () => {
     mockKpi = KPI;
     mockSnap = { coils: [bobin(1), bobin(2)], system: {}, notifications: [], sessions: [], patient: { name: "" } };
+    setWindow(1280); // bobin tablosu geniş düzende açık durur
     const u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toMatch(/12 (dk|min)/));
+    await waitFor(() => expect(metin(u)).toMatch(/12\| \|(dk|min)/));
     return u;
   };
 
-  it("TR: bölüm başlıkları, metrik etiketleri, birimler göç öncesiyle aynı", async () => {
+  it("TR: panel adları, sayı etiketleri, birimler", async () => {
     const m = metin(await ac());
     for (const s of [
-      "Son 7 Gün — Seans Sayısı",
+      "Son 7 gün — seans sayısı",
       "Toplam 3",
-      "Seans Modu Dağılımı",
+      "Seans modu dağılımı",
       "Manuel · 2 seans", // INC-D-37 e3: tek modda pasta yerine tek satır
-      "TOPLAM SEANS",
-      "TAMAMLANMA ORANI",
-      "ORT. SÜRE",
-      "12 dk",
-      "DURDURULAN / İPTAL", // INC-D-37 a2 · DA-42
-      "⚡ Anlık Cihaz Durumu",
-      "BAĞLI BOBİN",
-      "ÇALIŞAN BOBİN",
-      "ORT. SICAKLIK (2 BOBİN)",
-      "ORT. MANYETİK (2 BOBİN)",
-      "📈 Performans Grafikleri",
-      "🔬 Bobin Detayları",
+      "Toplam seans",
+      "Tamamlanma",
+      "Ort. süre",
+      "Durdurulan / iptal", // INC-D-37 a2
+      "Bağlı bobin",
+      "Ort. Sıcaklık (2 bobin)|40,0 °C",
+      "Ort. Manyetik (2 bobin)|1,50 mT",
+      "Bobinler",
+      "çalışıyor · 100 Hz",
     ]) {
       expect(m).toContain(s);
     }
@@ -279,36 +284,35 @@ describe("KpiDashboardScreen", () => {
     await enYap();
     const m = metin(await ac());
     for (const s of [
-      "Last 7 Days — Session Count",
+      "Last 7 days — sessions",
       "Total 3",
-      "Session Mode Distribution",
+      "Session mode split",
       "Manual · 2 sessions",
-      "TOTAL SESSIONS",
-      "COMPLETION RATE",
-      "AVG. DURATION",
-      "12 min",
-      "STOPPED / CANCELED",
-      "⚡ Live Device Status",
-      "RUNNING COILS",
-      "AVG. TEMPERATURE (2 COILS)",
-      "AVG. MAGNETIC (2 COILS)",
-      "📈 Performance Charts",
-      "🔬 Coil Details",
+      "Total sessions",
+      "Completion",
+      "Avg. duration",
+      "Stopped / canceled",
+      "Connected coils",
+      "Avg. Temperature (2 coils)",
+      "Avg. Magnetic (2 coils)",
+      "Coils",
+      "running · 100 Hz",
     ]) {
       expect(m).toContain(s);
     }
   });
 
-  it("KRİTİK: ölçüm yokken SAHTE sayı yok — ölçüm yok / no measurement", async () => {
+  it("KRİTİK: ölçüm yokken SAHTE sayı yok — tek satır 'ölçümü yok' / 'No temperature …'", async () => {
     mockKpi = KPI;
     mockSnap = { coils: [bobin(1, { objectTemp: 0, magneticMt: 0, measuredFields: [] })], system: {}, notifications: [], sessions: [] };
+    setWindow(1280);
     let u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toContain("ölçüm yok"));
-    expect(metin(u)).not.toContain("0.0 °C");
+    await waitFor(() => expect(metin(u)).toContain("Sıcaklık ve alan ölçümü yok"));
+    expect(metin(u)).not.toMatch(/0[.,]0 °C/);
     u.unmount();
     await enYap();
     u = render(<KpiDashboardScreen />);
-    await waitFor(() => expect(metin(u)).toContain("no measurement"));
-    expect(metin(u)).not.toContain("0.0 °C");
+    await waitFor(() => expect(metin(u)).toContain("No temperature or field reading"));
+    expect(metin(u)).not.toMatch(/0[.,]0 °C/);
   });
 });

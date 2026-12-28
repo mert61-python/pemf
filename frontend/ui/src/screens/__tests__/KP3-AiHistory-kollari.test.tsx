@@ -45,6 +45,13 @@ const yerel = (ms: number) => {
   return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 };
 
+// Ürünün `Button`'ı aynı düğmeye 400 ms içindeki ikinci basışı yutar → her okumada saat ilerler (gerçek bekleme yok).
+let clock = 0;
+beforeEach(() => {
+  clock = Date.now();
+  jest.spyOn(Date, "now").mockImplementation(() => (clock += 1000));
+});
+afterEach(() => { jest.mocked(Date.now).mockRestore(); });
 beforeEach(() => mockApiGet.mockReset());
 
 it("tarih: saniye / milisaniye epoch (sayı ya da rakam dizgesi) yerel biçimde; ISO 'T'siz; boş tarih boş", async () => {
@@ -54,8 +61,9 @@ it("tarih: saniye / milisaniye epoch (sayı ya da rakam dizgesi) yerel biçimde;
     kayit(3, { created_at: "2026-09-09T11:53:42.123", result_summary: "s-iso" }),
     kayit(4, { created_at: null, result_summary: "s-bos" }),
   ]));
-  expect(u.queryAllByText(yerel(1_700_000_000_000)).length).toBe(2);
-  expect(u.queryByText("09.09.2026 11:53")).not.toBeNull(); // INC-D-3: tek biçim
+  const [gun, saat] = yerel(1_700_000_000_000).split(" ");
+  expect([u.queryAllByText(gun).length, u.queryAllByText(saat).length]).toEqual([1, 2]); // iki kayıt aynı günün başlığı altında
+  expect([u.queryByText("09.09.2026"), u.queryByText("11:53")]).not.toContain(null); // INC-D-3: tek biçim
   expect(u.queryByText("2026-09-09 11:53")).toBeNull();
   expect(u.getByText("s-bos")).toBeTruthy(); // çökmeden çizildi
 });

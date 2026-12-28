@@ -238,7 +238,7 @@ backend/server/tests/test_klemp_anlatimi_UCLU_AYRIM_D6_04.py :: backend/server/s
 backend/server/tests/test_kok_capasi_derinlikten_bagimsiz.py :: backend/server/src/pemf_backend/api/ai_router.py backend/server/src/pemf_backend/common/path_utils.py backend/server/src/pemf_backend/reports/pdf_report_generator.py
 backend/server/tests/test_konsol_penceresi.py :: backend/server/src/pemf_backend/backend_service.py backend/server/src/pemf_backend/common/gizli_surec.py backend/server/src/pemf_backend/headless_core.py backend/server/src/pemf_backend/security/secrets_manager.py
 backend/server/tests/test_kor_handler_siniflandirici_STACK_INFO_ve_OLU_dal_E2313.py :: backend/server/src/pemf_backend/backend_service.py
-frontend/ui/tests/test_kpi_grafik_kapisi.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx
+frontend/ui/tests/test_kpi_grafik_kapisi.py :: frontend/ui/src/screens/KpiDashboardScreen.tsx frontend/ui/src/components/domain/DailySessionsChart.tsx
 backend/server/tests/test_kullanim_sayaci_DEV_satirlarini_SAYMAZ_D6_13.py :: backend/server/src/pemf_backend/network/sync_worker.py
 backend/server/tests/test_kurtarma_EXE_yolu_LAUNCHERla_ayni_ve_GOSTER_tam_anahtar_basmaz_E238.py :: launcher/core/src/install.rs launcher/core/src/platform.rs
 backend/server/tests/test_kurtarma_kodu_AYNI_metin_degisince_E2_1_9.py :: backend/server/src/pemf_backend/maintenance/backup_recovery.py

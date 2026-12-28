@@ -63,6 +63,12 @@ export function saatMetni(g: TarihGirdisi): string {
   return c && c.saatli ? saat(c.d) : "";
 }
 
+/** Ayın adı, etkin dilde: "Aralık" / "December". Boş ya da çözülemeyen girdi → null. */
+export function ayAdi(g: TarihGirdisi): string | null {
+  const c = bos(g) ? null : coz(g);
+  return c && c.d.toLocaleDateString(etkinBicimYereli(), { month: "long" });
+}
+
 /** SHP-9 (c): grafik gün etiketi — etkin dilin GÜN.AY biçimi (TR "15.12", EN en-GB "15/12"); yıl / saat yok. Boş ya da çözülemeyen
  * girdi → null (çağıran kendi yedeğini yazar; ham değer uydurulmaz). */
 export function gunAyMetni(g: TarihGirdisi): string | null {

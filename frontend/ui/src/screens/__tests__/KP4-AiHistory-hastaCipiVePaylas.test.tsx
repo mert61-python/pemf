@@ -49,12 +49,25 @@ beforeEach(() => {
 });
 afterEach(() => setToastHandler(null));
 
-it("KRİTİK: hasta çipiyle süzülen liste 'tüm liste' çipiyle geri gelir", async () => {
+it("KRİTİK: hastaya göre süzülen liste 'tüm liste' seçeneğiyle ya da çipin kaldırılmasıyla geri gelir", async () => {
   const u = await ekran([kayit(1, { result_summary: "mia-1" }), kayit(2, { patient_name: "Boncuk", result_summary: "boncuk-2" })]);
-  await act(async () => { fireEvent.press(u.getByLabelText(filtre("Boncuk"))); });
+  const sec = async (label: string) => {
+    await act(async () => { fireEvent.press(u.getByTestId("ai-suzgec")); });
+    await act(async () => { fireEvent.press(u.getByLabelText(filtre(label))); });
+  };
+  const saat = jest.spyOn(Date, "now");
+  await sec("Boncuk");
   expect(u.getByText("boncuk-2")).toBeTruthy();
   expect(u.queryByText("mia-1")).toBeNull();
-  await act(async () => { fireEvent.press(u.getByLabelText(filtre(profilSozlugu({}).tumListeCipi))); });
+  saat.mockReturnValue(Date.now() + 1000); // aynı düğmeye 400 ms içindeki ikinci basış yutulur (`Button`)
+  await sec(profilSozlugu({}).tumListeCipi);
+  expect(u.queryByTestId("ai-suzgec-cipi-patient")).toBeNull();
+  expect(u.getByText("mia-1")).toBeTruthy();
+  saat.mockReturnValue(Date.now() + 1000);
+  await sec("Boncuk");
+  saat.mockRestore();
+  expect(u.queryByText("mia-1")).toBeNull();
+  await act(async () => { fireEvent.press(u.getByTestId("ai-suzgec-cipi-patient")); });
   expect(u.getByText("mia-1")).toBeTruthy();
   expect(u.getByText("boncuk-2")).toBeTruthy();
 });

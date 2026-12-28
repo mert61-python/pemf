@@ -76,7 +76,7 @@ const V2: Bolum = {
     },
     { id: "v2.a3", ekran: "patients", acan: "v2.a1", hedef: "hasta-tur-kedi", metin: () => i18n.t("ogreticiVeteriner.v2.a3"), beklenen: "hedef" },
     {
-      id: "v2.a4", ekran: "patients", acan: "v2.a1", hedef: { kapsayan: ["hasta-yas-birimi-ay"] },
+      id: "v2.a4", ekran: "patients", acan: "v2.a1", hedef: { kapsayan: [{ ad: () => i18n.t("hasta.form.yasEtiketi") }, "hasta-yas-birimi-ay"] },
       metin: () => i18n.t("ogreticiVeteriner.v2.a4"), beklenen: "ileri",
     },
     {
@@ -86,8 +86,7 @@ const V2: Bolum = {
     },
     {
       id: "v2.a6", ekran: "patients", metin: () => i18n.t("ogreticiVeteriner.v2.a6"), beklenen: "ileri",
-      hedef: { ad: () => i18n.t("hasta.liste.seansBaslatEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
-      goster: [{ ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) }],
+      hedef: { ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
     },
   ],
 };
@@ -116,7 +115,12 @@ const V4: Bolum = {
       metin: () => i18n.t("ogreticiVeteriner.v4.a1"), beklenen: "ileri",
     },
     { id: "v4.a2", ekran: "gecmis", hedef: SEANS_SATIRI, metin: () => i18n.t("ogreticiVeteriner.v4.a2"), beklenen: "hedef" },
-    { id: "v4.a3", ekran: "gecmis", acan: "v4.a2", hedef: KAPAT, goster: [SEANS_AYRINTISI], metin: () => i18n.t("ogreticiVeteriner.v4.a3"), beklenen: "hedef" },
+    {
+      id: "v4.a3", ekran: "gecmis", acan: "v4.a2", hedef: "gecmis-ozet-ayrinti", goster: ["gecmis-ozet-paneli"],
+      metin: () => i18n.t("ogreticiVeteriner.v4.a3"), beklenen: "hedef",
+    },
+    // Dar pencerede özet yok, satır doğrudan bu pencereyi açar → [İleri] ile buraya gelinir.
+    { id: "v4.a3k", ekran: "gecmis", acan: "v4.a3", hedef: KAPAT, goster: [SEANS_AYRINTISI], metin: () => i18n.t("ogreticiVeteriner.v4.a3k"), beklenen: "hedef" },
     { id: "v4.a4", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.v4.a4"), beklenen: "ileri" },
     { id: "v4.a5", ekran: "gecmis", hedef: "gecmis-sekme-yapayZeka", metin: () => i18n.t("ogreticiVeteriner.v4.a5"), beklenen: "hedef" },
   ],
@@ -231,7 +235,7 @@ const VT4: Bolum = {
       id: "vt4.a3", ekran: "gecmis", acan: "vt4.a2", hedef: KAPAT, goster: [SEANS_AYRINTISI],
       metin: () => i18n.t("ogreticiVeteriner.vt4.a3"), beklenen: "hedef",
     },
-    { id: "vt4.a4", ekran: "gecmis", hedef: SEANS_PDF, metin: () => i18n.t("ogreticiVeteriner.vt4.a4"), beklenen: "ileri" },
+    { id: "vt4.a4", ekran: "gecmis", hedef: `gecmis-diger-${ORNEK_GECMIS_KIMLIGI}`, metin: () => i18n.t("ogreticiVeteriner.vt4.a4"), beklenen: "ileri" },
   ],
 };
 
