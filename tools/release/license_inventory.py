@@ -42,6 +42,7 @@ _HEDEF = KOK / "THIRD_PARTY_LICENSES.md"
 
 _BASLIK_SONU = "## Dağıtılan pakette tespit edilen bileşenler"
 _NPM_BASLIGI = "### Arayüz, site, DEMA ve launcher (npm)"
+_YAZI_TIPI_BASLIGI = "### Site yazı tipi (Roboto)"
 
 #: YH D3 (2026-10-22): npm envanteri TAMAM — her kilit dosyasındaki BÜTÜN çalışma-zamanı (geliştirme bağımlılığı OLMAYAN) girdiler.
 #: Eskiden (I18N-0, Y157) yalnız çok dillilik kütüphaneleri listeleniyordu; react, expo … HİÇ yoktu (S-I18N kaydı) → atıf eksikti.
@@ -668,6 +669,16 @@ def _npm_bolumu() -> str:
     )
 
 
+def _yazi_tipi_bolumu() -> str:
+    """Sitenin kendi sunucusundan verdiği yazı tipi (npm'den gelmez, kilit dosyasında görünmez)."""
+    return (
+        f"\n{_YAZI_TIPI_BASLIGI}\n\n"
+        "Yalnız sitede kullanılır; kullanılan harflere indirgenip WOFF2'ye çevrilmiştir, harf çizimleri aynıdır. Lisans metni\n"
+        "yazı tipinin yanındadır: `frontend/web/src/assets/fonts/LICENSE-Roboto.txt`.\n\n"
+        + _tablo([("Roboto + Roboto Condensed (Google Inc.)", "2.137", "Apache-2.0")])
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--kontrol", action="store_true", help="yazma; yalniz fark varsa 1 don")
@@ -712,6 +723,7 @@ def main() -> int:
         "pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.\n\n"
         + _tablo(satirlar)
         + _npm_bolumu()
+        + _yazi_tipi_bolumu()
         + _rust_bolumu()
         + _stlink_bolumu()
         + _yakici_bolumu()

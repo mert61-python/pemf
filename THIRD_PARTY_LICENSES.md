@@ -989,6 +989,15 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `zod` | 3.25.76 | MIT | arayüz |
 | `zxing-wasm` | 3.0.3 | MIT | arayüz |
 
+### Site yazı tipi (Roboto)
+
+Yalnız sitede kullanılır; kullanılan harflere indirgenip WOFF2'ye çevrilmiştir, harf çizimleri aynıdır. Lisans metni
+yazı tipinin yanındadır: `frontend/web/src/assets/fonts/LICENSE-Roboto.txt`.
+
+| Paket | Sürüm | Lisans |
+|---|---|---|
+| `Roboto + Roboto Condensed (Google Inc.)` | 2.137 | Apache-2.0 |
+
 ### Başlatıcı (Rust crate'leri)
 
 Kaynak: `launcher/Cargo.lock` (sürüm; çalışma alanı üyeleri hariç) + her crate'in `Cargo.toml` `license` alanı

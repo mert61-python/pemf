@@ -71,6 +71,9 @@ def test_calisma_alani_uyeleri_crate_listesine_GIRMEZ_ve_envanter_kilitle_BIREBI
 def test_NOTICE_ureteci_ile_AYNI_rust_ve_LGPL_bolumleri():
     metin = NOTICE.read_text(encoding="utf-8").replace("\r\n", "\n")
     assert u._rust_bolumu() in metin, "Rust bölümü üreteçten farklı — `python tools/release/license_inventory.py`"
+    assert u._yazi_tipi_bolumu() in metin and "Apache-2.0" in u._yazi_tipi_bolumu(), (
+        "site yazı tipi (Roboto) bölümü üreteçten farklı"
+    )
     assert u._lgpl_bolumu() in metin, "LGPL bölümü üreteçten farklı"
 
 

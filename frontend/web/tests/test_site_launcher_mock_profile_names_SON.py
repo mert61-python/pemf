@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """SON-A2.53 (22 · A2b) — sitedeki başlatıcı MAKETİ (`frontend/web/src/components/LauncherMock.tsx`, ana sayfa + özellikler) gerçek başlatıcının
-profil adlarını gösterir; COPY-GUIDE "iki yüzeyin dili ayrışmamalı" (site + launcher). D6.67 başlatıcıda "Araştırma Modu" → "Araştırma"
-(EN "Research Mode" → "Research") yaptı; maket kataloğu (`baslatici.profil.*`) eski adda kaldı. Kapı: TR ve EN'de maketteki üç profil adı
-başlatıcının `ui.profilMeta.<profil>.ad` değeriyle BİREBİR aynı."""
+profil adlarını gösterir; COPY-GUIDE "iki yüzeyin dili ayrışmamalı" (site + launcher). Başlatıcıda ad iki kez değişti ("Araştırma" ve yeniden
+"Araştırma Modu"); ikisinde de maket kataloğu (`baslatici.profil.*`) eski adda kaldı. Kapı: TR ve EN'de maketteki üç profil adı başlatıcının
+`ui.profilMeta.<profil>.ad` değeriyle BİREBİR aynı."""
 
 from __future__ import annotations
 
