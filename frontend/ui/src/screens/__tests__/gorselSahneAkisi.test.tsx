@@ -152,7 +152,7 @@ async function akis() {
   await waitFor(() => expect(u.queryByTestId("petri-sahne")).toBeTruthy());
   fireEvent.press(u.getByText("Değerlendir"));
   await waitFor(() => expect(global.fetch as jest.Mock).toHaveBeenCalled());
-  await waitFor(() => expect(u.queryByTestId("petri-sahne-sayac")).toBeTruthy());
+  await waitFor(() => expect(u.queryByTestId("petri-sahne-cip-01_input")).toBeTruthy()); // sonuç geldi: sayfa seçimi çizildi
   // ⚠️ Oran kilidi dalı `onLayout` olmadan HİÇ koşmaz (sahte-yeşil kaynağı) — genişliği
   // testin KENDİSİ verir. Plan turunda ölçüldü: bugüne dek hiçbir test onLayout ateşlemiyordu.
   fireEvent(u.getByTestId("petri-sahne"), "layout", {
@@ -207,7 +207,8 @@ describe("Görsel sahne — ekran akışı", () => {
     // ⚠️ YENİ İSTEMCİ + ESKİ BACKEND: normalizasyon olmasaydı galeri BOŞ kalırdı.
     aktifYanit = PANELSIZ;
     const u = await akis();
-    expect(sayacMetni(u)).toContain("/2");
+    expect(u.getAllByTestId(/^petri-sahne-cip-/)).toHaveLength(2);
+    expect(u.queryByTestId("petri-sahne-sayac")).toBeNull(); // iki sayfada kaçıncıda olunduğunu seçili çip söyler
     expect(u.getByTestId("petri-sahne-cip-01_input")).toBeTruthy();
     expect(u.getByTestId("petri-sahne-gorsel-sahne").props.source.uri).not.toContain("undefined");
     expect(mockToast).not.toHaveBeenCalled();

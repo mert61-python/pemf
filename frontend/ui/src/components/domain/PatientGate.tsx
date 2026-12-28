@@ -16,23 +16,29 @@
  *   4. Seçim oturum boyunca korunur (AppNavContext) → her modülde yeniden sorulmaz.
  */
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { ChevronDown, PawPrint, Plus, Search, X } from "lucide-react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Cat, ChevronDown, ChevronUp, Dog, FlaskConical, PawPrint, Plus, RotateCw, Search } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { List, ListGroupHeader, ListRow } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
+import { TextField } from "@/components/ui/TextField";
+import { tintIcon } from "@/components/ui/tintIcon";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTapGuard } from "@/hooks/useTapGuard";
 import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { apiGet } from "@/services/apiClient";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
-import { IconButton } from "@/components/ui/IconButton";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { splitBySearch } from "@/utils/searchTier";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
+import { ageText, weightText } from "@/utils/ageWeightText";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -74,6 +80,12 @@ async function readAllPatients(): Promise<Hasta[] | null> {
  */
 function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): string {
   return petOwner ? t("kabuk.menu.hayvanlarim") : researcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar");
+}
+
+/** Türün çizgi simgesi; araştırmada örnek hep şişedir, tanınmayan hayvan pati. */
+function subjectIcon(species: string | undefined, researcher: boolean) {
+  const s = (species ?? "").toLowerCase();
+  return researcher ? <FlaskConical /> : /kedi|cat/.test(s) ? <Cat /> : /köpek|dog/.test(s) ? <Dog /> : <PawPrint />;
 }
 
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
@@ -146,74 +158,66 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const waiting = !!myEmail && rest === "loading";
   const incomplete = !!myEmail && rest === "failed";
   const retry = (
-    <TouchableOpacity style={styles.ghostBtn} onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button" testID="hasta-secici-yeniden">
-      <Text style={[styles.ghostText, { color: colors.primary }]}>{t("ortak.tekrarDene")}</Text>
-    </TouchableOpacity>
+    <Button variant="secondary" label={t("ortak.tekrarDene")} icon={<RotateCw />} onPress={() => setAttempt((n) => n + 1)} testID="hasta-secici-yeniden" />
   );
+  const s = useDesignStyles(createStyles);
+  const row = (h: Hasta) => {
+    const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
+    return (
+      <Fragment key={h.id}>
+        {h === bulunan.similar[0] ? <View testID="hasta-secici-benzer"><ListGroupHeader title={t("hasta.liste.benzerYazilis")} /></View> : null}
+        <ListRow
+          title={h.name}
+          subtitle={[h.species, sahip].filter(Boolean).join(" · ")}
+          icon={subjectIcon(h.species ?? undefined, isResearcher)}
+          selected={h.id === selectedPatient?.id}
+          onPress={() => sec(h)}
+          accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
+        />
+      </Fragment>
+    );
+  };
 
   return (
-    <View style={{ gap: spacing.sm }}>
-      <View style={styles.secHead}>
-        <Text style={styles.secTitle}>{S.secKisa}</Text>
-        <IconButton label={t("ortak.kapat")} onPress={onKapat}>
-          <X color={colors.textMuted} size={rs(17)} />
-        </IconButton>
-      </View>
-
-      {liste === null ? (
-        <ActivityIndicator color={colors.primary} />
-      ) : (
+    <Panel
+      title={S.secKisa}
+      onClose={onKapat}
+      flush
+      footer={liste === null ? undefined : (
+        <Button variant="secondary" label={S.ekle} icon={<Plus />} onPress={hastalaraGit}
+          accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
+      )}
+    >
+      {liste === null ? <View style={s.pad}><ActivityIndicator color={colors.accent} /></View> : (
         <>
           {liste === "okunamadi" ? (
-            <View style={styles.unread} testID="hasta-secici-okunamadi">
-              <Text style={styles.not}>{t("hasta.kapi.hizliOkunamadi")}</Text>
+            <View style={[s.pad, s.unread]} testID="hasta-secici-okunamadi">
+              <Text style={s.note}>{t("hasta.kapi.hizliOkunamadi")}</Text>
               {retry}
             </View>
           ) : null}
-          {(kapsamli.length > 0) && (
-            <TextInput style={styles.input} value={ara} onChangeText={setAra}
-              placeholder={t("hasta.kapi.araYer")} placeholderTextColor={colors.textSubtle}
-              accessibilityLabel={t("hasta.kapi.araEtiketi")} />
-          )}
+          {kapsamli.length > 0 ? (
+            <View style={s.pad}>
+              <TextField label={t("hasta.kapi.araEtiketi")} icon={<Search />} value={ara} onChangeText={setAra} placeholder={t("hasta.kapi.araYer")} />
+            </View>
+          ) : null}
           {liste === "okunamadi" || (none && (waiting || incomplete)) ? null : none ? (
-            <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
+            <Text style={[s.pad, s.note]}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
-            <ScrollView style={telefon ? styles.listeKutuTamBoy : styles.listeKutu} nestedScrollEnabled testID="hasta-secici-liste">
-              {[...bulunan.exact, ...bulunan.similar].map((h) => {
-                const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
-                return (
-                  <Fragment key={h.id}>
-                  {h === bulunan.similar[0] ? (
-                    <Text style={styles.benzer} accessibilityRole="header" testID="hasta-secici-benzer">{t("hasta.liste.benzerYazilis")}</Text>
-                  ) : null}
-                  <TouchableOpacity style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
-                    accessibilityRole="button" accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
-                    <View style={styles.ogeMetin}>
-                      <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
-                      {sahip ? <Text style={styles.ogeTur} numberOfLines={1}>{sahip}</Text> : null}
-                    </View>
-                    {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
-                  </TouchableOpacity>
-                  </Fragment>
-                );
-              })}
+            <ScrollView style={[s.list, !telefon && s.listCapped]} nestedScrollEnabled keyboardShouldPersistTaps="handled" testID="hasta-secici-liste">
+              <List>{[...bulunan.exact, ...bulunan.similar].map(row)}</List>
             </ScrollView>
           )}
-          {liste !== "okunamadi" && waiting ? <ActivityIndicator color={colors.primary} testID="hasta-secici-kalan" /> : null}
+          {liste !== "okunamadi" && waiting ? <View style={s.pad}><ActivityIndicator color={colors.accent} testID="hasta-secici-kalan" /></View> : null}
           {incomplete ? (
-            <View style={styles.unread} testID="hasta-secici-eksik">
-              <Text style={styles.not}>{t("hasta.kapi.kalaniOkunamadi")}</Text>
+            <View style={[s.pad, s.unread]} testID="hasta-secici-eksik">
+              <Text style={s.note}>{t("hasta.kapi.kalaniOkunamadi")}</Text>
               {retry}
             </View>
           ) : null}
-          <TouchableOpacity style={styles.ghostBtn} onPress={hastalaraGit}
-            accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
-            <Plus color={colors.primary} size={rs(14)} />
-            <Text style={[styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
-          </TouchableOpacity>
         </>
       )}
-    </View>
+    </Panel>
   );
 
   // ⚠️ Y469 (istem 110 R1 · tezgâh 09-12 A1, sahip: "silinmemeli"): çocuklar HER İKİ durumda parçanın AYNI sırasında (2.) çizilir.
@@ -233,6 +237,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   secimIcerikte?: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { control, phone } = useDesign();
   const { selectedPatient, setSelectedPatient } = useAppNav();
   const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
@@ -287,38 +293,36 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   if (!selectedPatient?.name) {
     const yalnizEkle = evSahibi && !!benimEposta && secilecekYok; // Y103: kimlik düşünce eski düzene döner
     const kart = (
-        <Card style={styles.gate}>
-          <View style={styles.gateHead}>
-            <PawPrint color={colors.primary} size={rs(20)} />
-            <Text style={styles.gateTitle}>{yalnizEkle ? S.ekle : S.secKisa}</Text>
-          </View>
-          {evSahibi && benimEposta && ilkKurulum ? (
-            <View style={styles.karsilama} testID="kapi-karsilama">
-              <Text style={styles.karsilamaBaslik}>{t("hasta.kapi.karsilama.baslik")}</Text>
-              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim1")}</Text>
-              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim2")}</Text>
-              <Text style={styles.gateHint}>{t("hasta.kapi.karsilama.adim3")}</Text>
-            </View>
-          ) : (
-            <Text style={styles.gateHint}>{S.uyari}</Text>
-          )}
-          {acik ? secici : (
-            <View style={styles.satir}>
-              {yalnizEkle ? null : (
-                <TouchableOpacity style={styles.primaryBtn} onPress={() => setAcik(true)}
-                  accessibilityRole="button" accessibilityLabel={S.secKisa}>
-                  <Search color="#04121F" size={rs(15)} />
-                  <Text style={styles.primaryText}>{S.secKisa}</Text>
-                </TouchableOpacity>
+      <View style={s.stack}>
+        <View style={s.strip}>
+          <View style={s.stripMain}>
+            {tintIcon(isResearcher ? <FlaskConical /> : <PawPrint />, colors.accent, control.icon + 3)}
+            <View style={s.stripText}>
+              <Text style={s.title} accessibilityRole="header">{yalnizEkle ? S.ekle : S.secKisa}</Text>
+              {evSahibi && benimEposta && ilkKurulum ? (
+                <View style={s.steps} testID="kapi-karsilama">
+                  <Text style={s.stepsTitle}>{t("hasta.kapi.karsilama.baslik")}</Text>
+                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim1")}</Text>
+                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim2")}</Text>
+                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim3")}</Text>
+                </View>
+              ) : (
+                <Text style={s.note}>{S.uyari}</Text>
               )}
-              <TouchableOpacity testID="kapi-ekle" style={yalnizEkle ? styles.primaryBtn : styles.ghostBtn} onPress={hastalaraGit}
-                accessibilityRole="button" accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })}>
-                <Plus color={yalnizEkle ? "#04121F" : colors.primary} size={rs(14)} />
-                <Text style={yalnizEkle ? styles.primaryText : [styles.ghostText, { color: colors.primary }]}>{S.ekle}</Text>
-              </TouchableOpacity>
+            </View>
+          </View>
+          {acik ? null : (
+            <View style={[s.buttons, phone && s.buttonsWide]}>
+              <Button testID="kapi-ekle" variant={yalnizEkle ? "primary" : "secondary"} grow={phone} label={S.ekle} icon={<Plus />} onPress={hastalaraGit}
+                accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
+              {yalnizEkle ? null : (
+                <Button grow={phone} label={S.secKisa} accessibilityLabel={S.secKisa} icon={<Search />} onPress={() => setAcik(true)} />
+              )}
             </View>
           )}
-        </Card>
+        </View>
+        {acik ? secici : null}
+      </View>
     );
     // Y469: çocuklar HER durumda parçanın 2. konumunda; SHP-12 c (c): seans sürerken kart 3. konuma (içeriğin altına) iner.
     const gosterilen = soft && secimIcerikte ? null : <View pointerEvents={cardTaps.held ? "none" : "auto"} testID="hasta-kapisi">{kart}</View>;
@@ -332,61 +336,60 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   }
 
   const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
+  const facts = [selectedPatient.species, weightText(selectedPatient.weight), ageText(selectedPatient.age)].filter(Boolean).join(" · ");
   // ── Seçili hasta var → üstte ince şerit + içerik ────────────────────────────
   return (
     <>
       <>
-        <TouchableOpacity style={styles.bar} onPress={() => setAcik((v) => !v)}
-          accessibilityRole="button" accessibilityLabel={t("hasta.kapi.degistirEtiketi", { tekil: S.tekil, name: selectedPatient.name })}>
-          <PawPrint color={colors.primary} size={rs(15)} />
-          <Text style={styles.barLabel}>{S.tekil}:</Text>
-          <Text style={styles.barValue} numberOfLines={1}>{selectedPatient.name}</Text>
-          {sahip ? <Text style={[styles.barLabel, styles.barSahip]} numberOfLines={1} testID="hasta-seridi-sahip">{sahip}</Text> : null}
-          <ChevronDown color={colors.textMuted} size={rs(15)} />
-        </TouchableOpacity>
-        {acik ? <Card style={styles.gate}>{secici}</Card> : null}
+        <Pressable style={[s.strip, s.stripButton]} onPress={() => setAcik((v) => !v)}
+          accessibilityRole="button" accessibilityState={{ expanded: acik }}
+          accessibilityLabel={t("hasta.kapi.degistirEtiketi", { tekil: S.tekil, name: selectedPatient.name })}>
+          {tintIcon(subjectIcon(selectedPatient.species, isResearcher), colors.accent, control.icon + 3)}
+          <Text style={s.selected}>
+            <Text style={s.selectedName}>{selectedPatient.name}</Text>
+            {facts ? ` · ${facts}` : null}
+            {sahip ? <>{" · "}<Text testID="hasta-seridi-sahip">{sahip}</Text></> : null}
+          </Text>
+          {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, control.icon)}
+        </Pressable>
+        {acik ? secici : null}
       </>
       {children}
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  gate: { gap: spacing.sm },
-  gateHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  gateTitle: { color: colors.text, fontSize: rf(15), fontWeight: "800" },
-  gateHint: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  karsilama: { gap: rs(4) },
-  karsilamaBaslik: { color: colors.text, fontSize: rf(13), fontWeight: "700" },
-  // UX-076: PatientGate'in her dokunulabilir öğesi ≥ touch.min (ölçü: şerit 34, düğmeler 36–38, satır 38 px idi).
-  bar: { flexDirection: "row", alignItems: "center", gap: rs(7), backgroundColor: colors.panel,
-         borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, minHeight: touch.min,
-         paddingVertical: rs(8), paddingHorizontal: spacing.md, marginBottom: spacing.sm },
-  barLabel: { color: colors.textMuted, fontSize: rf(12) },
-  barValue: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
-  barSahip: { flexShrink: 1 },
-  secHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  secTitle: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
-           borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(13), minHeight: touch.min },
-  listeKutu: { maxHeight: rs(190), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  listeKutuTamBoy: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  satirOgeTelefon: { minHeight: Math.max(48, touch.min) },
-  satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-              paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
-              borderBottomWidth: 1, borderBottomColor: colors.border },
-  benzer: { color: colors.textMuted, fontSize: rf(12), fontWeight: "600", paddingTop: spacing.sm, paddingHorizontal: spacing.md },
-  ogeMetin: { flex: 1 },
-  ogeAd: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
-  ogeTur: { color: colors.textSubtle, fontSize: rf(11) },
-  satir: { flexDirection: "row", gap: spacing.sm, alignItems: "center", flexWrap: "wrap" },
-  primaryBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), backgroundColor: colors.cyan,
-                borderRadius: radius.md, paddingVertical: rs(10), paddingHorizontal: spacing.md, minHeight: touch.min },
-  primaryText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  ghostBtn: { flexDirection: "row", alignItems: "center", gap: rs(6), borderWidth: 1,
-              borderColor: colors.border, borderRadius: radius.md,
-              paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min },
-  ghostText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-  not: { color: colors.textSubtle, fontSize: rf(11) },
-  unread: { gap: spacing.xs, alignItems: "flex-start" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    stack: { gap: d.layout.gap },
+    strip: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: d.space.md,
+      minHeight: d.control.row,
+      paddingVertical: d.space.md,
+      paddingHorizontal: d.layout.pad,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface,
+    },
+    // UX-076: şeridin tamamı dokunma hedefidir (≥ 44).
+    stripButton: { flexWrap: "nowrap", minHeight: d.control.main },
+    stripMain: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? "100%" : 280, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    stripText: { flex: 1, gap: 2 },
+    title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    note: { color: colors.textSecondary, fontSize: d.type.small, lineHeight: Math.round(d.type.small * 1.45) },
+    steps: { gap: d.space.xs },
+    stepsTitle: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    buttons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    buttonsWide: { flexBasis: "100%", flexWrap: "nowrap" },
+    selected: { flex: 1, color: colors.textSecondary, fontSize: d.type.body },
+    selectedName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    pad: { paddingHorizontal: d.layout.pad, paddingVertical: d.space.md },
+    unread: { gap: d.space.sm, alignItems: "flex-start" },
+    list: { borderTopWidth: 1, borderTopColor: colors.line },
+    // Uzun kayıt listesi sayfayı aşağı itmesin; telefonda sayfa akışında tam boy (UX-105).
+    listCapped: { maxHeight: d.control.row * 5 },
+  });

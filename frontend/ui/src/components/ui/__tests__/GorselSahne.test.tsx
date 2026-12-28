@@ -305,7 +305,10 @@ test("KRITIK: sayfa sayisi KUCULUNCE indeks araliga toparlanir (bos ekran YOK)",
   olc(api);
   fireEvent.press(api.getByTestId("gorsel-sahne-cip-07_combined"));
   api.rerender(<GorselSahne sayfalar={YEDI.slice(0, 2)} tavanY={400} sifirlaAnahtari="a" />);
-  expect(api.getByTestId("gorsel-sahne-sayac").props.children.join("")).toContain("2/2");
+  const secili = YEDI.slice(0, 2).filter((x) => api.getByTestId(`gorsel-sahne-cip-${x.k}`).props.accessibilityState.selected);
+  expect(secili).toHaveLength(1); // iki sayfada sayaç / ok yok: seçim çiplerde
+  expect(api.queryByTestId("gorsel-sahne-sayac")).toBeNull();
+  expect(api.queryByTestId("gorsel-sahne-onceki")).toBeNull();
   expect(api.getByTestId("gorsel-sahne-gorsel-sahne")).toBeTruthy();
 });
 

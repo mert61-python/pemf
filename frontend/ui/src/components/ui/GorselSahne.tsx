@@ -28,7 +28,9 @@ import { Image, Modal, PanResponder, StyleSheet, Text, View } from "react-native
 import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, X } from "lucide-react-native";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius, touch } from "@/theme/tokens";
 import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { dokunmatikMi } from "@/utils/dokunmatik";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
@@ -50,7 +52,7 @@ import { useTranslation } from "react-i18next";
  * (ok satırı `touch.min` + çip satırı `touch.sm` + iki boşluk). Sabit bırakılsaydı çipler iki
  * satıra sardığında bütçe yetmez ve içerik yine taşardı.
  */
-export const KONTROL_TAHMINI = touch.min + touch.sm + spacing.sm * 2;
+export const KONTROL_TAHMINI = touch.min + touch.sm + 16;
 
 /** Kutu çerçevesi (px) — RN border-box olduğu için kutu ölçüsüne EKLENİR (bkz. çizim). */
 export const CERCEVE = 1;
@@ -81,6 +83,8 @@ export interface GorselSahneProps {
 
 export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, testID = "gorsel-sahne" }: GorselSahneProps) {
   const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
+  const { control } = useDesign();
   const [indeks, setIndeks] = useState(() => varsayilanSayfa(sayfalar));
   const [kapW, setKapW] = useState(0);
   const [kontrolY, setKontrolY] = useState(KONTROL_TAHMINI);
@@ -341,33 +345,53 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
         onLayout={(e) => setKontrolY(Math.round(e.nativeEvent.layout.height))}
         testID={`${testID}-kontrol`}
       >
+        {/* Sayfa seçimi solda ("Girdi | Sonuç"), büyüt sağda. Tek sayfada seçilecek bir şey yok. Dokunma tabanı ve `selected` durumu `Chip`ten. */}
+        {adet > 1 ? (
+          <ChipRow style={styles.cipler}>
+            {sayfalar.map((s, i) => (
+              <Chip
+                key={s.k}
+                label={s.ad}
+                active={i === guvenliIndeks}
+                onPress={() => {
+                  setIndeks(i);
+                  setZoom(1);
+                }}
+                style={styles.cip}
+                activeStyle={styles.cipAktif}
+                textStyle={styles.cipMetin}
+                activeTextStyle={styles.cipMetinAktif}
+                testID={`${testID}-cip-${s.k}`}
+              />
+            ))}
+          </ChipRow>
+        ) : null}
+
         <View style={styles.okSatiri}>
-          <IconButton
-            label={t("kabuk.gorsel.oncekiPanel")}
-            onPress={() => git(-1)}
-            disabled={guvenliIndeks === 0}
-            testID={`${testID}-onceki`}
-            style={styles.ok}
-          >
-            <ChevronLeft color={guvenliIndeks === 0 ? colors.textSubtle : colors.text} size={20} />
-          </IconButton>
-
-          {/* ⚠️ `typography.small` (11) — rf(9) gibi daha küçük bir punto "okunmaz yazı"
-              şikâyetinin ta kendisiydi; sayacı küçültmek çözüm olamaz. */}
-          <Text style={styles.sayac} testID={`${testID}-sayac`}>
-            {sayfa.ad} · {guvenliIndeks + 1}/{adet}
-          </Text>
-
-          <IconButton
-            label={t("kabuk.gorsel.sonrakiPanel")}
-            onPress={() => git(1)}
-            disabled={guvenliIndeks === adet - 1}
-            testID={`${testID}-sonraki`}
-            style={styles.ok}
-          >
-            <ChevronRight color={guvenliIndeks === adet - 1 ? colors.textSubtle : colors.text} size={20} />
-          </IconButton>
-
+          {/* İki sayfada oklar çiplerin yinelemesidir; çok sayfada (petri: 7 panel) kaçıncıda olunduğunu sayaç söyler. */}
+          {adet > 2 ? (
+            <>
+              <IconButton
+                label={t("kabuk.gorsel.oncekiPanel")}
+                onPress={() => git(-1)}
+                disabled={guvenliIndeks === 0}
+                testID={`${testID}-onceki`}
+              >
+                <ChevronLeft color={guvenliIndeks === 0 ? colors.textTertiary : colors.text} size={control.icon} />
+              </IconButton>
+              <Text style={styles.sayac} testID={`${testID}-sayac`}>
+                {sayfa.ad} · {guvenliIndeks + 1}/{adet}
+              </Text>
+              <IconButton
+                label={t("kabuk.gorsel.sonrakiPanel")}
+                onPress={() => git(1)}
+                disabled={guvenliIndeks === adet - 1}
+                testID={`${testID}-sonraki`}
+              >
+                <ChevronRight color={guvenliIndeks === adet - 1 ? colors.textTertiary : colors.text} size={control.icon} />
+              </IconButton>
+            </>
+          ) : null}
           <IconButton
             label={t("kabuk.gorsel.tamEkran")}
             accessibilityHint={t("kabuk.gorsel.tamEkranIpucu")}
@@ -376,38 +400,16 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
               setZoom(1);
             }}
             testID={`${testID}-tam-ekran`}
-            style={styles.ok}
           >
-            <Maximize2 color={colors.text} size={18} />
+            <Maximize2 color={colors.text} size={control.icon} />
           </IconButton>
         </View>
-
-        {/* ⚠️ `Chip` kullanılıyor: dokunma tabanı (touch.sm) ve `accessibilityState.selected`
-            tek kaynaktan gelir. Ham `TouchableOpacity` yazmak dokunma-hedefi borcunu artırırdı. */}
-        <ChipRow style={styles.cipler}>
-          {sayfalar.map((s, i) => (
-            <Chip
-              key={s.k}
-              label={s.ad}
-              active={i === guvenliIndeks}
-              onPress={() => {
-                setIndeks(i);
-                setZoom(1);
-              }}
-              style={styles.cip}
-              activeStyle={styles.cipAktif}
-              textStyle={styles.cipMetin}
-              activeTextStyle={styles.cipMetinAktif}
-              testID={`${testID}-cip-${s.k}`}
-            />
-          ))}
-        </ChipRow>
       </View>
 
       <Modal visible={tamEkranCizilir} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
         <View style={styles.tamKap} testID={`${testID}-tam-ekran-kap`}>
           <View style={styles.tamBaslik}>
-            <Text style={styles.tamAd} numberOfLines={1}>
+            <Text style={styles.tamAd}>
               {sayfa.ad} · {guvenliIndeks + 1}/{adet}
             </Text>
             <View style={styles.tamAraclar}>
@@ -416,9 +418,8 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
                 onPress={() => zoomla(oncekiBasamak(basamaklar, zoomRef.current))}
                 disabled={basamaklar.length < 2}
                 testID={`${testID}-uzaklastir`}
-                style={styles.ok}
               >
-                <Minus color={colors.text} size={18} />
+                <Minus color={colors.text} size={control.icon} />
               </IconButton>
               <Text style={styles.zoomEtiket} testID={`${testID}-zoom-etiket`}>
                 {basamakEtiketi(zoom, birebir)}
@@ -428,14 +429,13 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
                 onPress={() => zoomla(sonrakiBasamak(basamaklar, zoomRef.current))}
                 disabled={basamaklar.length < 2}
                 testID={`${testID}-yakinlastir`}
-                style={styles.ok}
               >
-                <Plus color={colors.text} size={18} />
+                <Plus color={colors.text} size={control.icon} />
               </IconButton>
               {/* ⚠️ Kapanışta SAYFA İNDEKSİ KORUNUR — sıfırlamak, operatörün 7 panel içinde
                   bulduğu yeri her tam ekran kapanışında kaybetmesi demekti. */}
-              <IconButton label={t("ortak.kapat")} onPress={() => setTamEkran(false)} testID={`${testID}-tam-ekran-kapat`} style={styles.ok}>
-                <X color={colors.text} size={20} />
+              <IconButton label={t("ortak.kapat")} onPress={() => setTamEkran(false)} testID={`${testID}-tam-ekran-kapat`}>
+                <X color={colors.text} size={control.icon} />
               </IconButton>
             </View>
           </View>
@@ -488,48 +488,47 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
   );
 }
 
-const styles = StyleSheet.create({
-  dis: { width: "100%" },
-  kap: { width: "100%", alignItems: "center" },
-  // Ölçüm gelmeden çizilen yedek kutu: oran kilidi YOK, yalnız yükseklik sınırlı.
-  olcumsuz: { width: "100%" },
-  olcumsuzGorsel: { width: "100%", height: "100%" },
-  kutu: {
-    alignSelf: "center",
-    backgroundColor: colors.bg,
-    borderRadius: radius.md,
-    borderWidth: CERCEVE,
-    borderColor: colors.border,
-    overflow: "hidden",
-  },
-  kontrol: { marginTop: spacing.sm, gap: spacing.sm },
-  okSatiri: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm },
-  ok: { backgroundColor: colors.panelSoft, borderRadius: radius.md, paddingHorizontal: spacing.sm },
-  sayac: { flex: 1, textAlign: "center", color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
-  cipler: { justifyContent: "center" },
-  cip: { backgroundColor: colors.panelSoft, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
-  cipAktif: { backgroundColor: colors.primarySoft },
-  cipMetin: { color: colors.textMuted },
-  cipMetinAktif: { color: colors.text },
-  tamKap: { flex: 1, backgroundColor: colors.bg },
-  tamBaslik: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  tamAd: { flex: 1, color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  tamAraclar: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  zoomEtiket: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", minWidth: 44, textAlign: "center" },
-  // Kirpan kap: gorsel transform ile buyur/kayar, tasan kisim gizlenir.
-  tamAlan: { flex: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  tamIpucu: { color: colors.textSubtle, fontSize: typography.small, textAlign: "center", paddingVertical: spacing.xs },
-  tamKaydirma: { flex: 1 },
-  tamIcerik: { justifyContent: "center", alignItems: "center", flexGrow: 1 },
-  // ⚠️ flexGrow YOK: yatay kaydiricinin yuksekligi ACIK verildigi icin buyumesi gerekmez.
-  tamYatay: { alignItems: "center", justifyContent: "center" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    dis: { width: "100%" },
+    // Görüntü siyah zeminin ortasında durur; oranı kutuya uymayan fotoğrafın yanları boş zemindir.
+    kap: { width: "100%", alignItems: "center", backgroundColor: colors.media, borderRadius: radius.control, overflow: "hidden" },
+    // Ölçüm gelmeden çizilen yedek kutu: oran kilidi YOK, yalnız yükseklik sınırlı.
+    olcumsuz: { width: "100%" },
+    olcumsuzGorsel: { width: "100%", height: "100%" },
+    kutu: { alignSelf: "center", backgroundColor: colors.media, borderWidth: CERCEVE, borderColor: colors.media, overflow: "hidden" },
+    kontrol: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, marginTop: d.space.md },
+    okSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.xs, marginLeft: "auto" },
+    sayac: { flexShrink: 1, textAlign: "center", color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
+    cipler: {
+      flexShrink: 1,
+      gap: d.space.xs,
+      padding: d.space.xs,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: radius.panel,
+    },
+    cip: { borderRadius: radius.control, paddingVertical: d.space.xs, paddingHorizontal: d.space.lg },
+    cipAktif: { backgroundColor: colors.surfaceSelected },
+    cipMetin: { color: colors.textSecondary, fontSize: d.type.body, fontWeight: "500" },
+    cipMetinAktif: { color: colors.text, fontWeight: "600" },
+    tamKap: { flex: 1, backgroundColor: colors.media },
+    tamBaslik: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: d.space.sm,
+      paddingHorizontal: d.layout.pad,
+      paddingVertical: d.space.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line,
+      backgroundColor: colors.surface,
+    },
+    tamAd: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    tamAraclar: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
+    zoomEtiket: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "600", minWidth: 44, textAlign: "center" },
+    // Kırpan kap: görsel transform ile büyür / kayar, taşan kısım gizlenir.
+    tamAlan: { flex: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+    tamIpucu: { color: colors.textTertiary, fontSize: d.type.small, textAlign: "center", padding: d.space.sm },
+  });
