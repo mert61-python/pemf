@@ -78,7 +78,9 @@ class CatThermalPredictor:
     def preprocess(self, image_path):
         """Load and preprocess thermal image."""
         img = Image.open(image_path).convert("RGB")
-        img = img.resize((IMGSZ, IMGSZ), Image.BILINEAR)
+        # İki adım BİLEREK: önce yatay, sonra düşey (Pillow ≤ 12 sırası, modelin eğitildiği hâl). Pillow 13 dar + uzun görüntüde sırayı çeviriyor →
+        # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_SIRASI.py
+        img = img.resize((IMGSZ, img.height), Image.BILINEAR).resize((IMGSZ, IMGSZ), Image.BILINEAR)
         arr = np.array(img, dtype=np.float32) / 255.0
         arr = (arr - MEAN) / STD
         arr = arr.transpose(2, 0, 1)  # HWC → CHW
@@ -221,7 +223,8 @@ def termal_cam_haritasi(image_path: str, hedef_sinif: str | None = None, pt_path
         model_raw = model_raw.to(device)
         model = _NoSqueeze(model_raw).to(device).eval()
 
-        img = Image.open(image_path).convert("RGB").resize((IMGSZ, IMGSZ), Image.BILINEAR)
+        img = Image.open(image_path).convert("RGB")
+        img = img.resize((IMGSZ, img.height), Image.BILINEAR).resize((IMGSZ, IMGSZ), Image.BILINEAR)  # iki adım: preprocess ile aynı
         img_rgb = np.array(img)
         arr = (img_rgb.astype(np.float32) / 255.0 - MEAN) / STD
         x_t = torch.from_numpy(arr.transpose(2, 0, 1)[None]).to(device)

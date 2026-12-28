@@ -93,7 +93,9 @@ def image_to_tensor(image_path: str | os.PathLike) -> np.ndarray:
     """
     from PIL import Image
     img = Image.open(str(image_path)).convert("RGB")
-    img = img.resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
+    # İki adım BİLEREK: önce yatay, sonra düşey (Pillow ≤ 12 sırası, modelin eğitildiği hâl). Pillow 13 dar + uzun görüntüde sırayı çeviriyor →
+    # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_SIRASI.py
+    img = img.resize((IMG_SIZE, img.height), Image.BILINEAR).resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
     arr = np.asarray(img, dtype=np.float32) / 255.0        # (H, W, 3) [0,1]
     arr = arr.transpose(2, 0, 1)                            # (3, H, W)
     arr = (arr - _MEAN[:, None, None]) / _STD[:, None, None]
@@ -339,8 +341,8 @@ def xai_histopat_isi_haritasi(image_path: str, pt_path: str | None = None,
         pred = clf.predict(image_path, top_k=1)
         top1_idx = clf.classes.index(pred["top_1_class"])
 
-        img_pil = Image.open(str(image_path)).convert("RGB").resize(
-            (IMG_SIZE, IMG_SIZE), Image.BILINEAR)
+        img_pil = Image.open(str(image_path)).convert("RGB")
+        img_pil = img_pil.resize((IMG_SIZE, img_pil.height), Image.BILINEAR).resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
         img_np = np.asarray(img_pil)
         x_t = torch.from_numpy(image_to_tensor(image_path)).to(clf.device)
 
