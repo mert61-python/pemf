@@ -14,7 +14,7 @@
 import { Platform, useWindowDimensions } from "react-native";
 import { getLayoutKind, SHORT_HEIGHT } from "@/theme/breakpoints";
 import { COMPACT_CONTENT, estimateContentWidth, getShellKind, shellSidebarWidth } from "@/theme/layout";
-import { spacing } from "@/theme/tokens";
+import { getDesign, isPhoneLayout, LARGE_WIDTH } from "@/theme/design";
 import { useShellLayout } from "@/context/ShellLayoutContext";
 
 export function useResponsive() {
@@ -29,11 +29,12 @@ export function useResponsive() {
   const isLandscape = width > height;
 
   const shellKind = getShellKind(width, isWeb, height);
-  const sidebarWidth = shellSidebarWidth(shellKind, isTablet);
+  const sidebarWidth = shellSidebarWidth(shellKind, width);
 
   // Ölçülen değer (AppShell içinde) > tahmin (kabuk dışı ekranlar / ilk render).
   const olculen = useShellLayout();
-  const contentWidth = olculen ?? estimateContentWidth(width, shellKind, isTablet, spacing.xl);
+  const { edge } = getDesign({ phone: isPhoneLayout(shellKind, height), owner: false, large: width >= LARGE_WIDTH }).layout;
+  const contentWidth = olculen ?? estimateContentWidth(width, shellKind, edge);
 
   // Düzen "kompakt" mı: dar pencere VEYA dar içerik kolonu (kenar çubuğu yüzünden).
   const isCompact = layout === "compact" || layout === "phone" || contentWidth < COMPACT_CONTENT;

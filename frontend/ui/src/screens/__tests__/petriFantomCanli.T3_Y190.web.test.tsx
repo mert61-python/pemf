@@ -79,6 +79,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 import * as ImagePicker from "expo-image-picker";
 
 jest.setTimeout(20000);
@@ -145,26 +146,26 @@ beforeEach(() => {
   }) as any;
 });
 
-async function modulAc(etiket: string, baslik: string) {
+async function modulAc(etiket: string) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await waitFor(() => u.getByText(baslik));
-  // UX-116: fantomda kabin kamerası kartı katlı başlar — kamera seçimi sınamaları önce açar (petride kart AYNEN açık).
-  const kat = u.queryByTestId("fantom-kamera-ac");
+  await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
+  // Kabin kamerası kartı katlı başlar (seçili kameranın adı yazar) — kamera seçimi sınamaları önce açar.
+  const kat = u.queryByTestId(/^(fantom|petri)-kamera-ac$/);
   if (kat) fireEvent.press(kat);
   return u;
 }
 
 describe.each([
-  ["Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir", "/ai/vision/em_petri", PETRI],
-  ["Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir", "/ai/vision/em_fantom", FANTOM],
-])("%s", (etiket, baslik, dugme, uc, sonuc) => {
+  ["Petri Kuyu", "Değerlendir", "/ai/vision/em_petri", PETRI],
+  ["Fantom Tümör", "Değerlendir", "/ai/vision/em_fantom", FANTOM],
+])("%s", (etiket, dugme, uc, sonuc) => {
   beforeEach(() => {
     mockYanit = sonuc;
   });
 
   it("KRİTİK: 'Fotoğraf Çek' bu makinede SEÇİLİ kabin kamerasından (tarayıcı kamerası AÇILMAZ); ayrı 'Kabin kamerasından çek' YOK", async () => {
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     expect(u.queryByText("Kabin kamerasından çek")).toBeNull();
     expect(u.getByText("Dosya seç")).toBeTruthy();
     await act(async () => { fireEvent.press(u.getByText("Fotoğraf Çek")); });
@@ -181,20 +182,20 @@ describe.each([
     const DETAY =
       "Kabin kamerası seçilmedi. Analiz ya da AI Pro ekranındaki \"Kabin kamerası\" bölümünden kabin kamerasını seçip yeniden deneyin.";
     mockOzel["/settings/kabin-kamerasi/kare"] = () => yanit({ detail: DETAY }, 409);
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     await act(async () => { fireEvent.press(u.getByText("Fotoğraf Çek")); });
     await waitFor(() => expect(mockToast).toHaveBeenCalled());
     expect(String(mockToast.mock.calls[0][0])).toBe(DETAY);
   });
 
   it("KRİTİK: kamera seçimi PANELDE ('Kabin kamerası' bölümü + 'Kameraları tara')", async () => {
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     expect(u.getByTestId("kabin-kamerasi-tara")).toBeTruthy();
     expect(u.getAllByText("Kabin kamerası").length).toBeGreaterThan(0);
   });
 
   it("KRİTİK: 'Canlı Kamera' kabin canlı oturumu — önizleme KÜÇÜK kare, analiz TAM kare + canlı oturum başlığı; durdurunca oturum kapanır, son kare elle analiz edilir", async () => {
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(cagrilar("/settings/kabin-kamerasi/canli/baslat")).toHaveLength(1));
     await waitFor(() => expect(cagrilar(uc).length).toBeGreaterThan(0), { timeout: 5000 });
@@ -225,7 +226,7 @@ describe.each([
   it("KRİTİK: canlı oturum açılamazsa (AI Pro kamerayı tutuyor) EYLEM metni, canlı AÇILMAZ", async () => {
     const DETAY = "AI Pro kamerayı şu anda kullanıyor. Hazırlığı ya da seansı durdurup canlı kamerayı yeniden açın.";
     mockOzel["/settings/kabin-kamerasi/canli/baslat"] = () => yanit({ detail: DETAY }, 409);
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith(DETAY, "error"));
     await bekle(1300);
@@ -236,7 +237,7 @@ describe.each([
   it("KRİTİK: canlıyken kamera AI Pro'ya geçerse (409) canlı DURUR ve EYLEM söyler", async () => {
     const DETAY = "Canlı kamera açık değil. \"Canlı Kamera\" düğmesiyle yeniden başlatın.";
     mockOzel["/settings/kabin-kamerasi/canli/kare"] = () => yanit({ detail: DETAY }, 409);
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith(DETAY, "error"));
     await waitFor(() => expect(u.getByText("Canlı Kamera")).toBeTruthy());
@@ -245,14 +246,14 @@ describe.each([
 
   it("KRİTİK: 'tespit yok' karesi durum satırında SONUÇSUZ görünür (dakika ücretlenmez)", async () => {
     mockYanit = { status: "no_detection", success: false, error: "plate_not_found", pemf_valid: false, warnings: [] };
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(String(u.getByTestId("canli-durum").props.children)).toContain("tespit yok"), { timeout: 5000 });
   });
 
   it("KARŞIT: backend başka makinede (LAN) → kabin bölümü YOK; canlı CİHAZIN kamerasıyla, kabin ucuna çağrı YOK", async () => {
     (serviceConfig as any).apiBaseUrl = "http://192.168.1.50:8000/api";
-    const u = await modulAc(etiket, baslik);
+    const u = await modulAc(etiket);
     expect(u.queryByTestId("kabin-kamerasi-tara")).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(cagrilar(uc).length).toBeGreaterThan(0), { timeout: 5000 });

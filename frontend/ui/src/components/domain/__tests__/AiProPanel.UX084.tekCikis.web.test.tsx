@@ -1,13 +1,13 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-084 (istem 136B G5b-3a, B1 AZ; mercek B): araştırmada hazırlık sürerken AYNI işi yapan 4 çıkış vardı — ana düğme "🔎 Hazırlanıyor…"
- * (basınca hazırlığı YENİDEN başlatıyordu), ayrı "⏹ Hazırlığı durdur", şeritte "Vazgeç", üstte "‹ Geri". SÖZLEŞME: ana düğme hazırlıkta
- * "⏹ Hazırlığı durdur" (testID `ai-pro-hazirlik-durdur`, TEK), öbür üçü YOK; basınca hazırlık durur, yeniden BAŞLAMAZ; kilitlenmez (Y47 —
+ * UX-084 (istem 136B G5b-3a, B1 AZ; mercek B): araştırmada hazırlık sürerken AYNI işi yapan 4 çıkış vardı — ana düğme "Hazırlanıyor…"
+ * (basınca hazırlığı YENİDEN başlatıyordu), ayrı "Hazırlığı durdur", şeritte "Vazgeç", üstte "‹ Geri". SÖZLEŞME: ana düğme hazırlıkta
+ * "Hazırlığı durdur" (testID `ai-pro-hazirlik-durdur`, TEK), öbür üçü YOK; basınca hazırlık durur, yeniden BAŞLAMAZ; kilitlenmez (Y47 —
  * kart yoklaması `fantomEksik`'i hazırlık sürerken getirse de). KARŞIT: kedi ekranı AYNEN (ayrı durdur + "Vazgeç").
  * Y556: hazırlıktan çıkış 1 tık (değişmedi), hedef 4 → 1, ana düğme yeri AYNI.
  * Düzen ODD K-3 / K-4 / K-5 (ODK-B keşfi 18-11, sahip 14–15.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" idi (yalnız şeritte
  * küçük "Vazgeç"; düğmeye basmak hazırlığı YENİDEN başlatıyordu) → "Hazırlığı durdur" ve basınca hazırlık durur. Petride gecikme ipucu
- * "örneği" değil "plakayı" der. "✓ Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
+ * "örneği" değil "plakayı" der. "Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -42,7 +42,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
@@ -89,8 +89,8 @@ it("KRİTİK UX-084: araştırma hazırlığında TEK çıkış — ana düğme 
   expect(u.queryByLabelText("AI Pro otonom seansı başlat")).toBeNull(); // ana düğme artık başlatma değil
   const dugme = u.getByTestId("ai-pro-hazirlik-durdur");
   expect(dugme.props.accessibilityLabel).toBe("Hazırlığı durdur — kamera önizlemesi kapanır");
-  expect(metin(u)).toContain("⏹ Hazırlığı durdur");
-  expect(metin(u)).not.toContain("🔎 Hazırlanıyor…");
+  expect(metin(u)).toContain("Hazırlığı durdur");
+  expect(u.queryAllByRole("button").filter((d) => within(d).queryByText("Hazırlanıyor…"))).toHaveLength(0); // durum yazısı var, aynı adlı düğme yok
   const baslatOnce = mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length;
   await act(async () => { fireEvent.press(dugme); });
   expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/durdur").length).toBeGreaterThan(0);
@@ -120,13 +120,18 @@ it("KARŞIT UX-084: hazırlık yokken durdur düğmesi YOK, ana düğme başlat�
   expect(u.queryByLabelText("AI Pro otonom seansı başlat")).not.toBeNull();
 });
 
-it("KARŞIT UX-084: kedi ekranında hazırlık çıkışları AYNEN (ayrı 'Hazırlığı durdur' + şeritte 'Vazgeç')", async () => {
+it("KRİTİK: kedi ekranında da TEK çıkış — ana düğme 'Hazırlığı durdur'; 'Vazgeç' ve 'Hazırlanıyor…' düğmesi YOK", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await ilerle(3000);
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "kedi" };
   await ilerle(3000);
   expect(u.queryAllByTestId("ai-pro-hazirlik-durdur")).toHaveLength(1);
-  expect(u.queryByLabelText("Hazırlığı iptal et")).not.toBeNull();
-  expect(metin(u)).toContain("🔎 Hazırlanıyor…");
+  expect(u.queryByLabelText("Hazırlığı iptal et")).toBeNull();
+  expect(u.queryByText("Hazırlanıyor…")).not.toBeNull(); // durum yazısı
+  expect(u.queryAllByRole("button").filter((d) => within(d).queryByText("Hazırlanıyor…"))).toHaveLength(0);
+  const baslatOnce = mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length;
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });
+  expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/durdur").length).toBeGreaterThan(0);
+  expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length).toBe(baslatOnce);
 });

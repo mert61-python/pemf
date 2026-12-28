@@ -252,61 +252,32 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `@babel/traverse` | 7.29.7 | MIT | arayüz |
 | `@babel/types` | 7.29.0 | MIT | DEMA |
 | `@babel/types` | 7.29.7 | MIT | arayüz |
-| `@emnapi/core` | 1.8.1 | MIT | DEMA |
-| `@emnapi/runtime` | 1.8.1 | MIT | DEMA |
-| `@emnapi/wasi-threads` | 1.1.0 | MIT | DEMA |
 | `@esbuild/aix-ppc64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/aix-ppc64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/android-arm` | 0.25.12 | MIT | DEMA |
-| `@esbuild/android-arm` | 0.27.7 | MIT | DEMA |
 | `@esbuild/android-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/android-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/android-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/android-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/darwin-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/darwin-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/darwin-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/darwin-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/freebsd-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/freebsd-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/freebsd-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/freebsd-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-arm` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-arm` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-ia32` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-ia32` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-loong64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-loong64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-mips64el` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-mips64el` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-ppc64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-ppc64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-riscv64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-riscv64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-s390x` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-s390x` | 0.27.7 | MIT | DEMA |
 | `@esbuild/linux-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/linux-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/netbsd-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/netbsd-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/netbsd-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/netbsd-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/openbsd-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/openbsd-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/openbsd-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/openbsd-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/openharmony-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/openharmony-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/sunos-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/sunos-x64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/win32-arm64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/win32-arm64` | 0.27.7 | MIT | DEMA |
 | `@esbuild/win32-ia32` | 0.25.12 | MIT | DEMA |
-| `@esbuild/win32-ia32` | 0.27.7 | MIT | DEMA |
 | `@esbuild/win32-x64` | 0.25.12 | MIT | DEMA |
-| `@esbuild/win32-x64` | 0.27.7 | MIT | DEMA |
 | `@expo-google-fonts/inter` | 0.4.2 | MIT AND OFL-1.1 | arayüz |
 | `@expo-google-fonts/material-symbols` | 0.4.38 | MIT AND Apache-2.0 | arayüz |
 | `@expo/cli` | 56.1.15 | MIT | arayüz |
@@ -353,7 +324,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `@jridgewell/source-map` | 0.3.11 | MIT | arayüz |
 | `@jridgewell/sourcemap-codec` | 1.5.5 | MIT | arayüz, DEMA |
 | `@jridgewell/trace-mapping` | 0.3.31 | MIT | arayüz, DEMA |
-| `@napi-rs/wasm-runtime` | 1.1.1 | MIT | DEMA |
 | `@postman/form-data` | 3.1.1 | MIT | site |
 | `@postman/tough-cookie` | 4.1.3-postman.1 | BSD-3-Clause | site |
 | `@postman/tunnel-agent` | 0.6.8 | Apache-2.0 | site |
@@ -435,24 +405,8 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `@supabase/storage-js` | 2.109.0 | MIT | site |
 | `@supabase/supabase-js` | 2.108.1 | MIT | arayüz |
 | `@supabase/supabase-js` | 2.109.0 | MIT | site |
-| `@tailwindcss/node` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-android-arm64` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-darwin-arm64` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-darwin-x64` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-freebsd-x64` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-linux-arm-gnueabihf` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-linux-arm64-gnu` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-linux-arm64-musl` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-linux-x64-gnu` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-linux-x64-musl` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-wasm32-wasi` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-win32-arm64-msvc` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/oxide-win32-x64-msvc` | 4.2.2 | MIT | DEMA |
-| `@tailwindcss/vite` | 4.2.2 | MIT | DEMA |
 | `@testing-library/jest-dom` | 6.9.1 | MIT | arayüz |
 | `@testing-library/user-event` | 14.6.1 | MIT | arayüz |
-| `@tybys/wasm-util` | 0.10.1 | MIT | DEMA |
 | `@types/babel__core` | 7.20.5 | MIT | DEMA |
 | `@types/babel__generator` | 7.27.0 | MIT | DEMA |
 | `@types/babel__template` | 7.4.4 | MIT | DEMA |
@@ -569,7 +523,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `delayed-stream` | 1.0.0 | MIT | site |
 | `depd` | 2.0.0 | MIT | arayüz |
 | `destroy` | 1.2.0 | MIT | arayüz |
-| `detect-libc` | 2.1.2 | Apache-2.0 | arayüz, DEMA |
+| `detect-libc` | 2.1.2 | Apache-2.0 | arayüz |
 | `detect-node-es` | 1.1.0 | MIT | arayüz |
 | `dnssd-advertise` | 1.1.6 | MIT | arayüz |
 | `dom-accessibility-api` | 0.6.3 | MIT | arayüz |
@@ -585,7 +539,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `emoji-regex` | 8.0.0 | MIT | arayüz |
 | `encodeurl` | 1.0.2 | MIT | arayüz |
 | `encodeurl` | 2.0.0 | MIT | arayüz |
-| `enhanced-resolve` | 5.20.1 | MIT | DEMA |
 | `entities` | 4.5.0 | BSD-2-Clause | arayüz |
 | `error-stack-parser` | 2.1.4 | MIT | arayüz |
 | `es-define-property` | 1.0.1 | MIT | site |
@@ -645,7 +598,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `flow-enums-runtime` | 0.0.6 | MIT | arayüz |
 | `fontfaceobserver` | 2.3.0 | BSD-2-Clause | arayüz |
 | `forever-agent` | 0.6.1 | Apache-2.0 | site |
-| `framer-motion` | 12.38.0 | MIT | DEMA |
 | `fresh` | 0.5.2 | MIT | arayüz |
 | `fsevents` | 2.3.3 | MIT | DEMA |
 | `function-bind` | 1.1.2 | MIT | arayüz, site |
@@ -658,7 +610,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `getpass` | 0.1.7 | MIT | site |
 | `glob` | 14.0.6 | BlueOak-1.0.0 | arayüz |
 | `gopd` | 1.2.0 | MIT | site |
-| `graceful-fs` | 4.2.11 | ISC | arayüz, DEMA |
+| `graceful-fs` | 4.2.11 | ISC | arayüz |
 | `has-flag` | 3.0.0 | MIT | arayüz |
 | `has-flag` | 4.0.0 | MIT | arayüz |
 | `has-symbols` | 1.1.0 | MIT | site |
@@ -699,7 +651,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `jest-validate` | 29.7.0 | MIT | arayüz |
 | `jest-worker` | 29.7.0 | MIT | arayüz |
 | `jimp-compact` | 0.16.1 | MIT | arayüz |
-| `jiti` | 2.6.1 | MIT | DEMA |
 | `js-tokens` | 4.0.0 | MIT | arayüz, DEMA |
 | `js-yaml` | 4.2.0 | MIT | arayüz |
 | `jsbn` | 0.1.1 | MIT | site |
@@ -713,18 +664,18 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `lan-network` | 0.2.1 | MIT | arayüz |
 | `leven` | 3.1.0 | MIT | arayüz |
 | `lighthouse-logger` | 1.4.2 | Apache-2.0 | arayüz |
-| `lightningcss` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-android-arm64` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-darwin-arm64` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-darwin-x64` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-freebsd-x64` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-linux-arm-gnueabihf` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-linux-arm64-gnu` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-linux-arm64-musl` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-linux-x64-gnu` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-linux-x64-musl` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-win32-arm64-msvc` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
-| `lightningcss-win32-x64-msvc` | 1.32.0 | MPL-2.0 | arayüz, DEMA |
+| `lightningcss` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-android-arm64` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-darwin-arm64` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-darwin-x64` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-freebsd-x64` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-linux-arm-gnueabihf` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-linux-arm64-gnu` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-linux-arm64-musl` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-linux-x64-gnu` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-linux-x64-musl` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-win32-arm64-msvc` | 1.32.0 | MPL-2.0 | arayüz |
+| `lightningcss-win32-x64-msvc` | 1.32.0 | MPL-2.0 | arayüz |
 | `lodash.debounce` | 4.0.8 | MIT | arayüz |
 | `lodash.throttle` | 4.1.1 | MIT | arayüz |
 | `log-symbols` | 2.2.0 | MIT | arayüz |
@@ -732,9 +683,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `lru-cache` | 10.4.3 | ISC | arayüz |
 | `lru-cache` | 11.5.4 | BlueOak-1.0.0 | arayüz |
 | `lru-cache` | 5.1.1 | ISC | arayüz, DEMA |
-| `lucide-react` | 0.546.0 | ISC | DEMA |
 | `lucide-react-native` | 0.546.0 | ISC | arayüz |
-| `magic-string` | 0.30.21 | MIT | DEMA |
 | `makeerror` | 1.0.12 | BSD-3-Clause | arayüz |
 | `marky` | 1.3.0 | Apache-2.0 | arayüz |
 | `math-intrinsics` | 1.1.0 | MIT | site |
@@ -768,9 +717,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `minimatch` | 11.0.10 | BlueOak-1.0.0 | arayüz |
 | `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
-| `motion` | 12.38.0 | MIT | DEMA |
-| `motion-dom` | 12.38.0 | MIT | DEMA |
-| `motion-utils` | 12.36.0 | MIT | DEMA |
 | `ms` | 2.0.0 | MIT | arayüz |
 | `ms` | 2.1.3 | MIT | arayüz, site, DEMA |
 | `multitars` | 1.0.0 | MIT | arayüz |
@@ -924,8 +870,6 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `supports-hyperlinks` | 2.3.0 | MIT | arayüz |
 | `supports-preserve-symlinks-flag` | 1.0.0 | MIT | arayüz |
 | `tagged-tag` | 1.0.0 | MIT | arayüz |
-| `tailwindcss` | 4.2.2 | MIT | DEMA |
-| `tapable` | 2.3.2 | MIT | DEMA |
 | `terminal-link` | 2.1.1 | MIT | arayüz |
 | `terser` | 5.51.4 | BSD-2-Clause | arayüz |
 | `throat` | 5.0.0 | MIT | arayüz |
@@ -936,7 +880,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `toidentifier` | 1.0.1 | MIT | arayüz |
 | `toqr` | 0.1.1 | MIT | arayüz |
 | `tr46` | 0.0.3 | MIT | arayüz |
-| `tslib` | 2.8.1 | 0BSD | arayüz, site, DEMA |
+| `tslib` | 2.8.1 | 0BSD | arayüz, site |
 | `tweetnacl` | 0.14.5 | Unlicense | site |
 | `type-fest` | 0.21.3 | (MIT OR CC0-1.0) | arayüz |
 | `type-fest` | 0.7.1 | (MIT OR CC0-1.0) | arayüz |

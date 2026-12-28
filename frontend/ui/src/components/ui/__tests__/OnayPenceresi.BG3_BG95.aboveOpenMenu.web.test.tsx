@@ -33,6 +33,7 @@ import React, { act } from "react";
 import { Modal, Text } from "react-native";
 import i18n from "i18next";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
+import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
 import { platformConfirm } from "@/services/apiClient";
@@ -70,7 +71,7 @@ it("KRİTİK (BG3): «E-posta hesapları» penceresindeki «Çıkış» sorusu p
 });
 
 it("KRİTİK (BG95): bildirim panelindeki «Temizle» sorusu panelin ÜSTÜNDE açılır; İptal'de bildirimler silinmez", async () => {
-  await menuyleAc(<Modal visible transparent><NotificationCenter /></Modal>);
+  await menuyleAc(<Modal visible transparent><NotificationActions /><NotificationCenter /></Modal>);
   await s.metneTikla(i18n.t("ortak.temizle"));
   expect(enUstte("onay-penceresi")).toBe(true);
   await s.testIdTikla("onay-penceresi-vazgec");

@@ -11,6 +11,7 @@
  *   - onaydan sonra SUSAR,
  *   - ⚠️ SEANS SÜRERKEN gösterilmez (hasta üzerindeyken ekranı bölme),
  *   - kod YALNIZ cihazın kendi ekranında, "Göster" penceresinde (GY-B1; sunucu da yalnız loopback'e verir),
+ *   - "Kaydettim" yalnız kodun gösterildiği pencerede (tasarım s. 74),
  *   - UX-066 (22-12): başlık sade ("Kayıtlarınızın yedek anahtarını saklayın"), dosya yolu bantta DEĞİL "Göster" penceresinde;
  *     telefon / LAN ekranında tek satır (RecoveryCodeBanner.UX066.sadeBant.test.tsx),
  *   - "Kaydettim" DOĞRULANIR: sorulan grup yanlışsa bant KALIR (GY-B2).
@@ -93,8 +94,9 @@ it("KRİTİK: KALICI kapatma YOK — tek erteleme 'Sonra hatırlat' yalnız BU a
   expect(String(ertele[0].props.accessibilityLabel)).toMatch(/bu açılışta/);
 });
 
-/** GY-B2: "Kaydettim" → doğrulama penceresi → sorulan grubu yaz → Doğrula. */
+/** GY-B2: "Göster" → "Kaydettim" → doğrulama sorusu → sorulan grubu yaz → Doğrula. */
 async function dogrulamayiYap(ekran: ReturnType<typeof render>, deger: string) {
+  await act(async () => { fireEvent.press(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")); });
   await act(async () => { fireEvent.press(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)); });
   await waitFor(() => expect(ekran.getByText(/kodun 3\. grubunu/)).toBeTruthy());
   fireEvent.changeText(ekran.getByLabelText(/kodun 3\. grubunu/), deger);
@@ -105,7 +107,7 @@ it("GY-B2: DOĞRU grup yazılınca bant SUSAR ve backend'e {grup, deger} gider",
   mockGet.mockImplementation(async (yol: string) => (yol === "/system/recovery-challenge" ? { grup: 3 } : { warn: true }));
   mockPost.mockResolvedValue({ status: "success" });
   const ekran = render(<RecoveryCodeBanner />);
-  await waitFor(() => expect(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
+  await waitFor(() => expect(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")).toBeTruthy());
   await dogrulamayiYap(ekran, "KLMNO");
   expect(mockPost).toHaveBeenCalledWith("/system/recovery-ack", { grup: 3, deger: "KLMNO" }, null, expect.objectContaining({ silent: true }));
   await waitFor(() => expect(ekran.queryByText(/yedek anahtarını saklayın/)).toBeNull());
@@ -118,7 +120,7 @@ it("KRİTİK GY-B2: YANLIŞ grupla bant KALIR (yalnız beyanla onay YOK)", async
     return f;
   });
   const ekran = render(<RecoveryCodeBanner />);
-  await waitFor(() => expect(ekran.getByLabelText(/Kurtarma kodunu makine dışına/)).toBeTruthy());
+  await waitFor(() => expect(ekran.getByLabelText("Kurtarma kodunu bu ekranda göster")).toBeTruthy());
   await dogrulamayiYap(ekran, "ZZZZZ");
   await waitFor(() => expect(ekran.getByText(/Kod eşleşmedi/)).toBeTruthy());
   expect(ekran.getByText(/yedek anahtarını saklayın/)).toBeTruthy();

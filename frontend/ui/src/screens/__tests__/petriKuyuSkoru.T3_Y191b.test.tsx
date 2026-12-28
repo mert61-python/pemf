@@ -54,6 +54,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 function formAlanlari(body: any): Record<string, string> {
   const cikti: Record<string, string> = {};
@@ -89,7 +90,7 @@ beforeEach(() => {
 async function ac() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   return u;
 }
 async function analiz(u: ReturnType<typeof render>) {
@@ -97,7 +98,7 @@ async function analiz(u: ReturnType<typeof render>) {
   await waitFor(() => u.getByText("Değerlendir"));
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
   await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-  await waitFor(() => u.getByText(/0\.118 mm\/px/));  // sonuç çizildi (A1 metni Gelişmiş panelinde de geçer)
+  await waitFor(() => u.getByText("1 kuyu, hepsi sağlıklı"));  // sonuç çizildi (A1 metni Gelişmiş panelinde de geçer)
 }
 
 it("KRİTİK: plaka kipinde 'Kuyu skoru eşiği' alanı VAR (varsayılan 0.6); girilen değer istekte `kuyu_skor_esigi`", async () => {

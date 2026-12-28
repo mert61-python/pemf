@@ -45,10 +45,10 @@ def _oku(p: pathlib.Path) -> str:
 def test_KRITIK_control_ekraninda_estop_sekme_cubugundan_ONCE():
     """Düğme sekme içeriğinin ALTINDA kalırsa Manuel sekmesinde ~3000 px kaydırma gerekir."""
     src = _oku(_CONTROL)
-    estop = src.find("styles.emergencyBtn")
-    tabbar = src.find("styles.tabBar")
-    assert estop != -1, "ControlScreen'de acil durdurma düğmesi (styles.emergencyBtn) YOK"
-    assert tabbar != -1, "ControlScreen'de sekme çubuğu (styles.tabBar) bulunamadı"
+    estop = src.find('testID="kontrol-acil-durdur-tum"')
+    tabbar = src.find('testID="kontrol-sekmeler"')
+    assert estop != -1, "ControlScreen'de acil durdurma düğmesi (kontrol-acil-durdur-tum) YOK"
+    assert tabbar != -1, "ControlScreen'de sekme çubuğu (kontrol-sekmeler) bulunamadı"
     assert estop < tabbar, (
         "ACİL DURDUR düğmesi sekme çubuğundan SONRA çiziliyor → sekme içeriğinin altında kalır "
         "(Manuel sekmesinde 8 bobin kartı ≈ 3000 px). Düğmeyi tab bar'ın ÜSTÜNE taşıyın."
@@ -86,7 +86,7 @@ def test_belirsizlik_etiketi_nedenini_soyler():
     iy.metin_kapisi(
         "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
         "guvenlik.acilDurdur.dugmeBaglantiYok",
-        "🚨 ACİL DURDUR (bağlantı yok)",
+        "ACİL DURDUR (bağlantı yok)",
     )
 
 

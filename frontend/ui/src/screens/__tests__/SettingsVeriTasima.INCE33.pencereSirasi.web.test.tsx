@@ -23,7 +23,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false, userMode: "veterinarian" }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -41,7 +41,9 @@ import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { tasimaPenceresiniAc } from "./ayarlarAparati";
+import { bilgisayarPenceresi, tasimaPenceresiniAc } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 const PAROLA = "klinik-yedek-2026-ekran";

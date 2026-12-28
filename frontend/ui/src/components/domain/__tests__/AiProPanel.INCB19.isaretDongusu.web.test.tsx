@@ -46,9 +46,11 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet } from "react-native";
 
 import i18n from "@/i18n";
+
+import { colors } from "@/theme/tokens";
 
 import { AiProPanel } from "../AiProPanel";
 
@@ -138,19 +140,20 @@ it("KRİTİK INC-B-19 (2): denetim sürerken model kartları ve 'Hazırlığı B
   expect(mockCagri.filter((c) => c.yol === "/ai/pro/hazirlik/baslat")).toHaveLength(1);
 });
 
-it("KRİTİK INC-B-19 (3): kamera oynamış kilidinde ilerleme satırı '◌ kabin konumu' (yöntem bilinse de); kilit yokken '✓'", async () => {
+it("KRİTİK INC-B-19 (3): kamera oynamış kilidinde hazırlık satırı 'Kabin konumu doğrulanamadı' (yöntem bilinse de); kilit yokken 'ölçüldü'", async () => {
   mockDurum = { ...KILIT };
   let u = await petriHazirlik();
   await ilerle(4);
-  expect(String(u.getByTestId("aipro-hazirlik-ilerleme").props.children)).toContain("◌ kabin konumu");
+  expect(u.getByTestId("aipro-hazirlik-ilerleme-konum-blocked")).toHaveTextContent(i18n.t("ai.pro.hazirlikDurumu.konumDogrulanamadi"));
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-konum-done")).toBeNull();
   u.unmount();
   mockDurum = { ...HAZIRLIK };
   u = await petriHazirlik();
   await ilerle(4);
-  expect(String(u.getByTestId("aipro-hazirlik-ilerleme").props.children)).toContain("✓ kabin konumu");
+  expect(u.getByTestId("aipro-hazirlik-ilerleme-konum-done")).toHaveTextContent(i18n.t("ai.pro.hazirlikDurumu.konumOlculdu"));
 });
 
-it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme SOLUK görünür ve ipucu nedeni söyler (basılabilir sanılmaz)", async () => {
+it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme KAPALI görünür ve ipucu nedeni söyler (basılabilir sanılmaz)", async () => {
   let bitir: (v: unknown) => void = () => {};
   const { apiPost } = jest.requireMock("@/services/apiClient") as { apiPost: jest.Mock };
   mockDurum = { ...KILIT };
@@ -164,9 +167,8 @@ it("INC-B-25 (B-G5b-3b-5 / -03, Y660): denetim sürerken PASİF ana düğme SOLU
   const baslat = u.queryByLabelText("AI Pro otonom seansı başlat");
   expect(baslat).not.toBeNull();
   expect(baslat!.props.accessibilityState?.disabled).toBe(true);
-  // TouchableOpacity konak opaklığı animasyonla (bağlanma anındaki değerde kalabilir) → bileşenin İSTEDİĞİ stil ölçülür
-  const dokunulur = u.UNSAFE_getAllByType(TouchableOpacity).find((n) => n.props.accessibilityLabel === "AI Pro otonom seansı başlat");
-  expect(StyleSheet.flatten(dokunulur!.props.style).opacity).toBe(0.5);
+  // kapalı düğme sarı DEĞİL gri zeminde çizilir (tasarım: soluklaştırma yok)
+  expect(StyleSheet.flatten(baslat!.props.style).backgroundColor).toBe(colors.surfaceAlt);
   expect(baslat!.props.accessibilityHint).toBe(i18n.t("ai.kalibrasyon.isaret.denetleniyor"));
   mockDurum = { ...HAZIRLIK };
   await act(async () => { bitir({ isaret: { gecerli: true, yazildi: true, eylem: null } }); await Promise.resolve(); });

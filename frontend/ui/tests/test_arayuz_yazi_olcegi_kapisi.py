@@ -122,11 +122,14 @@ def test_KRITIK_seans_suresi_tek_satir_ve_sigdirilir():
 
 def test_canli_bobin_okumasi_tek_satir():
     src = _oku("components/domain/CoilParameterPanel.tsx")
-    i = src.find("styles.readingValue")
-    assert i > -1, "readingValue kullanımı bulunamadı"
-    assert "adjustsFontSizeToFit" in src[i : i + 400], (
-        "Canlı okuma (mT/°C/A) sığdırma taşımıyor: ölçek 1,3'te iki satıra bölünür."
-    )
+    satirlar = [s for s in src.splitlines() if "style={s.readingValue}" in s]
+    assert satirlar, "readingValue kullanımı bulunamadı"
+    assert all("numberOfLines={1}" in s for s in satirlar), "Canlı okuma (mT/°C/A) iki satıra bölünebilir."
+    # Sığmayan okuma BÜTÜN hâlinde alt sıraya iner: kap sarar, okumanın kendisi daralmaz (daralırsa değer "…" ile kesilir).
+    kap = re.search(r"\n    readings: \{([^}]*)\}", src)
+    okuma = re.search(r"\n    reading: \{([^}]*)\}", src)
+    assert kap and 'flexWrap: "wrap"' in kap.group(1), "Okuma sırası sarmıyor: ölçek 1,3'te değer kesilir."
+    assert okuma and "flexShrink" not in okuma.group(1), "Okuma daralabiliyor: ölçek 1,3'te değer kesilir."
 
 
 def test_rf_9_ve_10_puntolari_azaliyor():

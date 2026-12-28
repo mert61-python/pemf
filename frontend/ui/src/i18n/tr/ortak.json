@@ -1,5 +1,6 @@
 {
   "cikis": "Çıkış",
+  "geri": "Geri",
   "hata": {
     "agSunucu": "Ağ veya sunucu hatası.",
     "aiGecersizYanit": "Cihaz yazılımı geçersiz yanıt döndürdü (JSON değil). Tekrar deneyin; sürerse uygulama günlüklerini destek ekibine iletin.",

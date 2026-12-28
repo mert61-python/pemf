@@ -48,7 +48,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { apiGet } from "@/services/apiClient";
@@ -104,6 +104,8 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
+/** Satırın yazıları sırayla (ad · alt satır · tarih). */
+const satir = (u: ReturnType<typeof render>, id: string) => within(u.getByTestId(id)).getAllByText(/./).map((x) => x.props.children as string);
 const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as string));
 
 
@@ -141,25 +143,25 @@ describe("MET-4 — modül adı seçili dilde", () => {
     const u = await ciz();
     expect(i18n.t("ai.petri.baslik")).not.toBe("Petri Kuyu Analizi");
     expect(i18n.t("ai.modul.bobrekCt.ad")).not.toBe("Böbrek CT");
-    expect(u.getByTestId("ana-son-analiz-0").props.children).toMatch(new RegExp(`^${i18n.t("ai.petri.baslik")} · `));
-    expect(u.getByTestId("ana-son-analiz-1").props.children).toMatch(new RegExp(`^${i18n.t("ai.fantom.baslik")} · `));
-    expect(u.getByTestId("ana-son-analiz-2").props.children).toMatch(new RegExp(`^${i18n.t("ai.modul.bobrekCt.ad")} · `));
+    expect(satir(u, "ana-son-analiz-0")[0]).toBe(i18n.t("ai.petri.baslik"));
+    expect(satir(u, "ana-son-analiz-1")[0]).toBe(i18n.t("ai.fantom.baslik"));
+    expect(satir(u, "ana-son-analiz-2")[0]).toBe(i18n.t("ai.modul.bobrekCt.ad"));
   });
   it("KARŞIT: TR'de metin BAYT BAYT aynı (sunucu etiketi = başlık anahtarının TR değeri); bilinmeyen kimlik etiketi AYNEN", async () => {
     yanitlar["/ai/log"] = { status: "success", data: [ANALIZ("em_petri", "Petri Kuyu Analizi"), ANALIZ("em_fantom", "Fantom Tümör Analizi"), ANALIZ("yeni_modul", "Yeni Modül")] };
     const u = await ciz();
-    expect(u.getByTestId("ana-son-analiz-0").props.children).toBe("Petri Kuyu Analizi · Petri 24-1 · 21.12.2026 23:22");
-    expect(u.getByTestId("ana-son-analiz-1").props.children).toBe("Fantom Tümör Analizi · Petri 24-1 · 21.12.2026 23:22");
-    expect(u.getByTestId("ana-son-analiz-2").props.children).toBe("Yeni Modül · Petri 24-1 · 21.12.2026 23:22");
+    expect(satir(u, "ana-son-analiz-0")).toEqual(["Petri Kuyu Analizi", "Petri 24-1", "21.12 · 23:22"]);
+    expect(satir(u, "ana-son-analiz-1")).toEqual(["Fantom Tümör Analizi", "Petri 24-1", "21.12 · 23:22"]);
+    expect(satir(u, "ana-son-analiz-2")).toEqual(["Yeni Modül", "Petri 24-1", "21.12 · 23:22"]);
   });
 });
 
 describe("G5b1b-8 — süresiz deney '0 dk' yazmaz", () => {
   it("KRİTİK: süre bilinmiyorsa süre parçası YOK; biliniyorsa AYNEN", async () => {
     const u = await ciz();
-    expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 23:19 · Fantom A · Otomatik · 20 dk");
-    expect(u.getByTestId("ana-son-deney-1").props.children).toMatch(/^20\.12\.2026 \d\d:02 · örnek seçilmedi · Manuel$/);
-    expect(u.getByTestId("ana-son-deney-2").props.children).toBe("— · örnek seçilmedi · —");
+    expect(satir(u, "ana-son-deney-0")).toEqual(["Fantom A", "Otomatik · 20 dk", "21.12 · 23:19"]);
+    expect(satir(u, "ana-son-deney-1")).toEqual(["örnek seçilmedi", "Manuel", expect.stringMatching(/^20\.12 · \d\d:02$/)]);
+    expect(satir(u, "ana-son-deney-2")).toEqual(["örnek seçilmedi", "—", "—"]);
   });
 });
 
@@ -175,7 +177,7 @@ describe("VG-2 — sürüş bitince listeler yeniden okunur (sıra)", () => {
     u.rerender(<DashboardScreen />);
     await act(async () => {});
     expect(istenenler().filter((y) => y === "/history/").length).toBeGreaterThan(ilk);
-    expect(u.getByTestId("ana-son-deney-0").props.children).toMatch(/Yeni Deney · Manuel · 5 dk$/);
+    expect(satir(u, "ana-son-deney-0").slice(0, 2)).toEqual(["Yeni Deney", "Manuel · 5 dk"]);
   });
 });
 

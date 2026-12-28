@@ -44,6 +44,8 @@
     "a2": "Kaydı \"{{durdur}}\" ile siz bitirir, sonra \"{{degerlendir}}\" düğmesine basarsınız. Net bir kedi sesi yoksa yeniden kaydetmeniz istenir.",
     "a3": "Gözlediğiniz belirtileri seçersiniz; en az iki belirti gerekir. Örnek olarak \"{{belirti}}\" düğmesine dokunun.",
     "a4": "Sonra \"{{dugme}}\" düğmesine basarsınız; olası nedenler listelenir. Bu tanı değildir, veterinerinize danışın. Bölüm bitti!",
-    "baslik": "Ses ve belirtiler"
+    "baslik": "Ses ve belirtiler",
+    "belirti": "Gördüğünüz belirtileri seçmek için \"{{soru}}\" düğmesine dokunun.",
+    "ses": "Kedinizin sesini kaydetmek için \"{{soru}}\" düğmesine dokunun."
   }
 }

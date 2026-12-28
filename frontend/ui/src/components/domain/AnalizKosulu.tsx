@@ -14,75 +14,58 @@
  * (`kabinCanli*`). Telefonda / uzak tarayıcıda cihazın kendi kamerası (kamera backend'in makinesine bağlıdır). Hata metni sunucudan
  * gelir ve EYLEM söyler (`KabinKamerasiHatasi`).
  */
-import React from "react";
-import { Platform, Text, TouchableOpacity, View } from "react-native";
+import React, { type ReactNode } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 
+import { Segmented } from "@/components/ai/OptionControls";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { authHeaders } from "@/services/apiClient";
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { serviceConfig } from "@/services/config";
-import { colors, touch, typography } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { aiDetayCumlesi } from "@/utils/aiHataDetayi";
 
 export function KosulSecici({
   kosulsuz,
   onDegis,
   kilitli = false,
+  yan,
   testID = "kosul-secici",
 }: {
   kosulsuz: boolean;
   onDegis: (kosulsuz: boolean) => void;
   kilitli?: boolean;
+  /** Seçimle aynı satırın sağ ucu; varsa açıklama satırın altına iner. */
+  yan?: ReactNode;
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const secenekler: [boolean, string][] = [
-    [false, t("ai.kosul.kosullu")],
-    [true, t("ai.kosul.kosulsuz")],
-  ];
+  const s = useDesignStyles(createStyles);
   return (
-    <View testID={testID} style={{ marginVertical: 6 }}>
-      <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={t("ai.kosul.etiket")}>
-        {secenekler.map(([deger, etiket]) => {
-          const secili = kosulsuz === deger;
-          return (
-            <TouchableOpacity
-              key={String(deger)}
-              testID={deger ? `${testID}-kosulsuz` : `${testID}-kosullu`}
-              disabled={kilitli}
-              onPress={() => onDegis(deger)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: secili, disabled: kilitli }}
-              accessibilityLabel={etiket}
-              style={{
-                flex: 1,
-                minHeight: touch.sm,
-                justifyContent: "center",
-                padding: 8,
-                borderWidth: 1,
-                borderRadius: 8,
-                borderColor: secili ? (deger ? colors.warning : colors.primary) : colors.border,
-                opacity: kilitli ? 0.5 : 1,
-              }}
-            >
-              <Text style={{ fontSize: typography.small, fontWeight: secili ? "bold" : "normal", color: colors.text }}>
-                {secili ? "◉" : "○"} {etiket}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      <Text
-        testID={`${testID}-aciklama`}
-        style={{ fontSize: typography.small, marginTop: 4, color: kosulsuz ? colors.warning : colors.textMuted }}
-      >
-        {kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}
-      </Text>
+    <View testID={testID} style={[s.kutu, !!yan && s.tamSatir]}>
+      <Segmented
+        accessibilityLabel={t("ai.kosul.etiket")} value={kosulsuz} onChange={onDegis} disabled={kilitli}
+        items={[{ key: false, label: t("ai.kosul.kosullu"), testID: `${testID}-kosullu` }, { key: true, label: t("ai.kosul.kosulsuz"), testID: `${testID}-kosulsuz` }]}
+      />
+      {yan ? <View style={s.yan}>{yan}</View> : null}
+      <Text testID={`${testID}-aciklama`} style={[s.aciklama, !!yan && s.tamSatir, kosulsuz && s.uyari]}>{kosulsuz ? t("ai.kosul.kosulsuzUyari") : t("ai.kosul.kosulluAciklama")}</Text>
     </View>
   );
 }
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    // Açıklama seçimin YANINDA; sığmazsa altına iner. Taban genişlik satırdaki yazının: kutunun kendisinde olsa, kutu alt alta dizildiği yerde BOY olurdu.
+    kutu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.sm, maxWidth: "100%" },
+    aciklama: { flexGrow: 1, flexShrink: 1, flexBasis: 280, color: colors.textSecondary, fontSize: d.type.small },
+    tamSatir: { flexBasis: "100%" },
+    yan: { marginLeft: d.phone ? 0 : "auto" },
+    uyari: { color: colors.warn },
+  });
 
 /** Analiz kamerası bu makinenin SEÇİLİ KABİN KAMERASI mı? Yalnız web + yerel backend (yerel uygulamada / uzak tarayıcıda kabin
  *  kamerası kullanıcının cihazına bağlı değildir → cihazın kendi kamerası). */

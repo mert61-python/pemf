@@ -51,6 +51,7 @@ beforeEach(() => {
   mockPost.mockReset().mockImplementation(async (yol: string) => (yol === "/ai/pro/kalibrasyon/kare" ? kare() : null));
 });
 afterEach(async () => {
+  jest.restoreAllMocks();
   await act(async () => {
     await i18n.changeLanguage("tr");
   });
@@ -129,6 +130,7 @@ it("kullanıcının yazdığı lens değeri durum yenilenince EZİLMEZ", async (
     fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-dogrula"));
   });
   expect(mockGet).toHaveBeenCalledTimes(2);
+  jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000); // aynı düğmeye 400 ms içinde ikinci basış yutulur (çift dokunma koruması); hızlı makinede sınav bu süreden önce geliyordu
   await lensAdimi(ekran);
   expect(ekran.getByTestId("kabin-kalibrasyonu-lens-sol").props.value).toBe("30");
   expect(ekran.getByTestId("kabin-kalibrasyonu-lens-on").props.value).toBe("");

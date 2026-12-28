@@ -34,6 +34,12 @@ it.each<[ButtonVariant, string | undefined, string, string]>([
   expect([screen.getByTestId("icon").props.color, screen.getByTestId("icon").props.size]).toEqual([text, 19]);
 });
 
+it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı ikinci satıra iner", () => {
+  render(<Button label="Örnek gözlem notu ekle (isteğe bağlı)" variant="secondary" />);
+  expect(box().maxWidth).toBe("100%");
+  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(2);
+});
+
 it("KRİTİK: kapalı düğme soluklaşmaz — gri zemin + okunur yazı; çerçevesiz türler zeminsiz kalır", () => {
   const u = render(<Button label="Bu ayarı kaydet" disabled />);
   expect(box()).toMatchObject({ backgroundColor: colors.surfaceAlt, borderColor: colors.line });
@@ -50,6 +56,16 @@ it("KRİTİK: kapalı düğmenin nedeni yanında yazar ve ekran okuyucuya gider;
   u.rerender(<Button label="Seans başlat" disabledReason="Önce hasta seçin" />);
   expect(screen.queryByText("Önce hasta seçin")).toBeNull();
   expect(screen.getByRole("button").props.accessibilityHint).toBeUndefined();
+});
+
+it("`accessibilityHint` basınca ne olacağını okutur; kapalı düğmede yerini neden alır", () => {
+  const hint = () => screen.getByRole("button").props.accessibilityHint;
+  const u = render(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" />);
+  expect(hint()).toBe("Seans başlamaz");
+  u.rerender(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" disabled disabledReason="Seans sürüyor" />);
+  expect(hint()).toBe("Seans sürüyor");
+  u.rerender(<Button label="Sayımı iptal et" accessibilityHint="Seans başlamaz" disabled />);
+  expect(hint()).toBe("Seans başlamaz");
 });
 
 it("yüklenirken kendi rengini korur, basılmaz, meşgul olduğunu bildirir ve simge yerine gösterge döner", () => {

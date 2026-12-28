@@ -45,7 +45,7 @@ const T = (k: string) => String(i18n.t(k as never));
 const bos = { stm: "online", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
 const suren = { stm: "online", coils: [{ id: 1, running: true }], activeTreatment: { isActive: true } };
 const sec = async (ad: string) => {
-  const u = render(<AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+  const u = render(<AppShell activeRoute="dashboard" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
   await act(async () => { fireEvent.press(u.getByLabelText("Profil değiştir")); });
   await act(async () => { fireEvent.press(u.getAllByText(ad).slice(-1)[0]); });
   return u;

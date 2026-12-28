@@ -68,7 +68,7 @@ const coils = (runningIds: number[]) => Array.from({ length: 8 }, (_, i) => ({ i
 
 const tumundenCik = async () => {
   const u = render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>,
   );

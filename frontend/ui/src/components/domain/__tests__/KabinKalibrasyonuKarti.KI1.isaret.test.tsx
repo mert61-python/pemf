@@ -4,6 +4,7 @@
  * işaretleri: n / N görünüyor · konum hazır" ya da "konum hazır değil — <sunucunun EYLEM metni>"), "İşaretleri denetle" ve işaretli
  * kare. Eski elle akış yalnız "Elle kalibrasyon" açılınca. Bütün nedenler / eylemler SUNUCUDAN. TR + EN. Sahte yalnız ağ sınırında.
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
@@ -102,21 +103,25 @@ it("KRİTİK: İşaretleri denetle → sunucu (KAMERA süresi) → işaretli kar
   expect(e.queryByTestId("kabin-kalibrasyonu-durum")).toBeNull(); // işaret kaynağında eski durum satırı yok
   // ikinci denetim: aynı poz → güncel; görüntüsüz yanıt → kare kalkar
   cevap = { isaret: { gecerli: true, yazildi: false, eylem: null }, image_base64: null, kareBoyutu: null, durum: HAZIR };
+  laterPress();
   fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.isaret.guncel"]));
   expect(e.queryByTestId("kabin-kalibrasyonu-isaret-kare")).toBeNull();
   // bulunamadı: sunucunun EYLEM metni; eylemsiz yanıt → genel hata metni
   cevap = { isaret: { gecerli: false, yazildi: false, eylem: "SUNUCU: halkalar kapalı" }, image_base64: null, kareBoyutu: null, durum: YOK };
+  laterPress();
   fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe("SUNUCU: halkalar kapalı"));
   cevap = { isaret: { gecerli: false, yazildi: false, eylem: null }, image_base64: "QUJD", kareBoyutu: null, durum: YOK };
+  laterPress();
   fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(e.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe(TR["ai.kalibrasyon.hata"]));
   // ağ hatası (null) → durum değişmez
   cevap = null;
+  laterPress();
   fireEvent.press(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle"));
   await act(async () => bitir());
   await waitFor(() => expect(servisteBul(e, "kabin-kalibrasyonu-isaret-denetle").props.accessibilityState?.disabled).toBe(false));

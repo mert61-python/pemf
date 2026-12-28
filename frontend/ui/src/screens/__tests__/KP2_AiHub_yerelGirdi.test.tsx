@@ -77,6 +77,7 @@ import * as FileSystemLegacy from "expo-file-system/legacy";
 import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { openSection } from "./aiHubNavigation";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -184,15 +185,15 @@ describe("küçültme başarısız → orijinal dosya `file` parçasıyla gider 
   }[] = [
     { ad: "FGS (görsel modül)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", girdi: "kamera", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/landmark", dosya: "upload.jpg" },
-    { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad", girdi: "galeri", dugme: "ai.fantom.analiziBaslat",
+    { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/em_fantom", dosya: "phantom.jpg" },
-    { ad: "Petri", mod: "researcher", modul: "ai.modul.petriKuyu.ad", girdi: "galeri", dugme: "ai.petri.analiziBaslat",
+    { ad: "Petri", mod: "researcher", modul: "ai.modul.petriKuyu.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/em_petri", dosya: "petri.jpg" },
-    { ad: "Böbrek CT", mod: "researcher", modul: "ai.modul.bobrekCt.ad", girdi: "galeri", dugme: "ai.ct.analiziBaslat",
+    { ad: "Böbrek CT", mod: "researcher", modul: "ai.modul.bobrekCt.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/kidney_ct", dosya: "ct.jpg" },
-    { ad: "Böbrek Patoloji", mod: "researcher", modul: "ai.modul.bobrekPatoloji.ad", girdi: "galeri", dugme: "ai.patoloji.analiziBaslat",
+    { ad: "Böbrek Patoloji", mod: "researcher", modul: "ai.modul.bobrekPatoloji.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/histopath", dosya: "histo.jpg" },
-    { ad: "Kedi Organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", girdi: "kamera", dugme: "ai.organ.analiziBaslat",
+    { ad: "Kedi Organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", girdi: "kamera", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/cat_organ", dosya: "cat.jpg" },
   ];
 
@@ -245,8 +246,8 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     expect(ImagePicker.launchCameraAsync).toHaveBeenCalledWith({ allowsEditing: false, quality: 0.8, base64: true });
     expect(ImageManipulator.manipulateAsync).not.toHaveBeenCalled();
     // Görüntü yok → "görüntü seçilmedi" yer tutucusu durur, analiz düğmesi devre dışı
-    expect(u.getByText(T("ai.ortak.goruntuSecilmedi"))).toBeTruthy();
-    await bas(u, T("ai.organ.analiziBaslat"));
+    expect(u.getByText(T("ai.gorsel.bos.fotograf"))).toBeTruthy();
+    await bas(u, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/vision/cat_organ")).toHaveLength(0);
   });
 
@@ -285,14 +286,14 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));
     expect(ImageManipulator.manipulateAsync).not.toHaveBeenCalled();
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
   });
 });
 
 describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
   const KARTLAR: { ad: string; mod: "pet_owner" | "veterinarian"; analiz: string }[] = [
     { ad: "ev sahibi kartı", mod: "pet_owner", analiz: "ai.ses.sesiAnalizEt" },
-    { ad: "Kedi Sesi modülü", mod: "veterinarian", analiz: "ai.ses.analiziBaslat" },
+    { ad: "Kedi Sesi modülü", mod: "veterinarian", analiz: "ai.fgs.analiziBaslat" },
   ];
 
   async function kartiAc(mod: "pet_owner" | "veterinarian") {
@@ -300,6 +301,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     const u = ciz();
     await bosalt();
     if (mod === "veterinarian") await moduluAc(u, T("ai.modul.kediSesi.ad"));
+    else openSection(u, "ses");
     return u;
   }
 
@@ -323,7 +325,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     expect(u.getByText(T("ai.ses.kaydediliyor"))).toBeTruthy();
     await bas(u, T("ai.ses.durdur"));
     expect(mockKaydedici.stop).toHaveBeenCalledTimes(1);
-    expect(u.getByText("🎵 kayıt.m4a")).toBeTruthy();
+    expect(u.getByText("kayıt.m4a")).toBeTruthy();
     await bas(u, T(k.analiz));
     expect(FileSystemLegacy.readAsStringAsync).toHaveBeenCalledWith("file:///kayit-yerel.m4a", { encoding: "base64" });
     expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toEqual([["audio_base64", "U0VTNjQ="]]);
@@ -344,7 +346,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     await bas(u, T("ai.ses.kaydet"));
     await bas(u, T("ai.ses.durdur"));
     expect(u.getByText(T("ai.ses.kayitDurdurulamadi"))).toBeTruthy();
-    expect(u.queryByText("🎵 kayıt.m4a")).toBeNull();
+    expect(u.queryByText("kayıt.m4a")).toBeNull();
     expect(u.queryByText(T("ai.ses.kaydediliyor"))).toBeNull(); // kayıt kipinden çıkıldı (düğme tekrar "Kaydet")
     expect(u.getByText(T("ai.ses.kaydet"))).toBeTruthy();
   });
@@ -357,7 +359,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     const u = await kartiAc("pet_owner");
     await bas(u, T("ai.ses.sesYukle"));
     expect(DocumentPicker.getDocumentAsync).toHaveBeenCalledWith({ type: ["audio/*"], copyToCacheDirectory: true });
-    expect(u.getByText("🎵 miyav.mp3")).toBeTruthy();
+    expect(u.getByText("miyav.mp3")).toBeTruthy();
     await bas(u, T("ai.ses.sesiAnalizEt"));
     expect(FileSystemLegacy.readAsStringAsync).toHaveBeenCalledWith("file:///miyav.mp3", { encoding: "base64" });
     expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toEqual([["audio_base64", "U0VTNjQ="]]);

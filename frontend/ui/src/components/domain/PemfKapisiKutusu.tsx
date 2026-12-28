@@ -5,17 +5,20 @@
  * GPU servisi aynı metni üretir; arayüz kural UYDURMAZ, yalnız gösterir.
  *
  * Gösterilen:
- *  · rozetler — "PEMF girdisi geçerli / GEÇERSİZ", fantomda "tespit güvenilir / güvenilir DEĞİL";
+ *  · hüküm — "PEMF girdisi geçerli / geçersiz", fantomda "tespit güvenilir / güvenilir değil";
  *  · kapı geçmezse EYLEM metinleri (ör. "PEMF değerleri geçersiz: plakanın kabindeki konumu bilinmiyor — kabine ArUco koyun
  *    ya da konumu ayarlayın."; `oblique_view` / `low_resolution` / `ring_partial` → "yeniden çekin");
  *  · laboratuvar VARSAYIMLARI (CST kutusu eksen işareti, halka çapı, A1 köşesi, kontrol kuyucuğu yoksa kanser eşikleri).
  * ⚠️ Eski backend `pemf_kapisi` göndermez → bileşen HİÇBİR ŞEY çizmez (çökmez, uydurmaz).
  */
 import React from "react";
-import { Text, View } from "react-native";
-
-import { colors, typography } from "@/theme/tokens";
+import { StyleSheet, Text, View } from "react-native";
+import { Ban, CircleCheck, TriangleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 export interface PemfKapisi {
   surulebilir?: boolean;
@@ -42,6 +45,7 @@ export function PemfKapisiKutusu({
   kalibrasyonUyarisi?: string | null;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   if (!kapi || typeof kapi !== "object") return null;
   const mesajlar = Array.isArray(kapi.mesajlar) ? kapi.mesajlar : [];
   const varsayimlar = Array.isArray(kapi.varsayimlar) ? kapi.varsayimlar : [];
@@ -49,66 +53,49 @@ export function PemfKapisiKutusu({
   const surulebilir = kapi.surulebilir === true;
   const kosulsuz = kapi.kosulsuz === true;
   const atlanan = new Set(Array.isArray(kapi.atlanan) ? kapi.atlanan : []);
+  const uyari = kosulsuz || !surulebilir;
+  const Simge = !surulebilir ? Ban : kosulsuz ? TriangleAlert : CircleCheck;
   return (
-    <View
-      testID="pemf-kapisi"
-      accessibilityRole="summary"
-      style={{
-        borderWidth: 1,
-        borderColor: kosulsuz ? colors.warning : surulebilir ? colors.border : colors.danger,
-        borderRadius: 8,
-        padding: 8,
-        marginVertical: 6,
-        backgroundColor: surulebilir ? "transparent" : "rgba(220,38,38,0.06)",
-      }}
-    >
-      {/* AII-3.9: başlık kutunun HÜKMÜNÜ söyler — kabin çerçevesi geçerli ama engelleyici neden varsa YEŞİL "✔ geçerli" yazılmaz
-          (kırmızı "ESAS ALINMAZ" ile çelişiyordu; göz ilk satırı okur). */}
-      <Text style={{ fontSize: typography.small, fontWeight: "bold", color: surulebilir ? colors.success : colors.danger }}>
-        {surulebilir
-          ? t("ai.pro.kapi.gecerli")
-          : gecerli
-            ? t("ai.pro.kapi.kullanilamaz")
-            : t("ai.pro.kapi.gecersiz")}
-      </Text>
-      {/* UX-043: tespit güvenilirliği PEMF hükmünden AYRI satırda ("GEÇERSİZ · tespit güvenilir" aynı satırda çelişkili okunuyordu). */}
-      {model === "fantom" && reliable != null ? (
-        <Text testID="pemf-kapisi-tespit" style={{ fontSize: typography.small, fontWeight: "bold", marginTop: 2, color: !reliable ? colors.danger : surulebilir ? colors.success : colors.textMuted }}>
-          {!reliable ? t("ai.pro.kapi.tespitGuvenilirDegil") : surulebilir ? t("ai.pro.kapi.tespitGuvenilirTik") : t("ai.pro.kapi.tespitGuvenilir")}
+    <View testID="pemf-kapisi" accessibilityRole="summary" style={[s.kutu, uyari && s.kutuUyari]}>
+      <Simge color={uyari ? colors.warn : colors.good} size={s.simge.width} />
+      <View style={s.govde}>
+        {/* AII-3.9: başlık kutunun HÜKMÜNÜ söyler — kabin çerçevesi geçerli ama engelleyici neden varsa "geçerli" yazılmaz ("esas alınmaz"
+            ile çelişiyordu; göz ilk satırı okur). */}
+        <Text style={[s.baslik, surulebilir ? s.iyi : s.uyari]}>
+          {surulebilir ? t("ai.pro.kapi.gecerli") : gecerli ? t("ai.pro.kapi.kullanilamaz") : t("ai.pro.kapi.gecersiz")}
         </Text>
-      ) : null}
-      {/* T3 · Y189: koşulsuz sonuç "geçerli" ile karışmasın — kutu bunu AYRICA söyler. */}
-      {kosulsuz ? (
-        <Text testID="pemf-kapisi-kosulsuz" style={{ fontSize: typography.small, fontWeight: "bold", color: colors.warning, marginTop: 4 }}>
-          {t("ai.pro.kapi.kosulsuzBaslik")}
-        </Text>
-      ) : null}
-      {!surulebilir ? (
-        <Text style={{ fontSize: typography.small, color: colors.text, marginTop: 4 }}>
-          {t("ai.pro.kapi.esasAlinmaz")}
-        </Text>
-      ) : null}
-      {/* Y369: eski Y144 satırı ("canlı E göstergesi / 'dozu en çok belirleyen' açıklaması bu sonuçtan kurulmadı") KALKTI — analiz
-          artık canlı E bağlamı ya da EM açıklaması HİÇ kurmaz (hocanın EM doz vekil modelleri silindi). */}
-      {mesajlar.map((m) => (
-        <Text
-          key={m.kod}
-          testID={`pemf-kapisi-${m.kod}`}
-          style={{ fontSize: typography.small, color: atlanan.has(m.kod) ? colors.warning : colors.danger, marginTop: 2 }}
-        >
-          • {m.metin}{atlanan.has(m.kod) ? t("ai.pro.kapi.atlandi") : ""}
-        </Text>
-      ))}
-      {kalibrasyonUyarisi ? (
-        <Text testID="pemf-kapisi-kalibrasyon-eski" style={{ fontSize: typography.small, color: colors.warning, marginTop: 2 }}>
-          ⚠ {kalibrasyonUyarisi}
-        </Text>
-      ) : null}
-      {varsayimlar.map((v) => (
-        <Text key={v.kod} testID={`pemf-varsayim-${v.kod}`} style={{ fontSize: typography.small, color: colors.textMuted, marginTop: 2 }}>
-          ⚠ {v.metin}
-        </Text>
-      ))}
+        {/* UX-043: tespit güvenilirliği PEMF hükmünden AYRI satırda ("geçersiz · tespit güvenilir" aynı satırda çelişkili okunuyordu). */}
+        {model === "fantom" && reliable != null ? (
+          <Text testID="pemf-kapisi-tespit" style={[s.baslik, !reliable ? s.uyari : surulebilir ? s.iyi : s.ikincil]}>
+            {reliable ? t("ai.pro.kapi.tespitGuvenilir") : t("ai.pro.kapi.tespitGuvenilirDegil")}
+          </Text>
+        ) : null}
+        {/* T3 · Y189: koşulsuz sonuç "geçerli" ile karışmasın — kutu bunu AYRICA söyler. */}
+        {kosulsuz ? <Text testID="pemf-kapisi-kosulsuz" style={[s.baslik, s.uyari]}>{t("ai.pro.kapi.kosulsuzBaslik")}</Text> : null}
+        {!surulebilir ? <Text style={s.metin}>{t("ai.pro.kapi.esasAlinmaz")}</Text> : null}
+        {/* Y369: eski Y144 satırı ("canlı E göstergesi / 'dozu en çok belirleyen' açıklaması bu sonuçtan kurulmadı") KALKTI — analiz
+            artık canlı E bağlamı ya da EM açıklaması HİÇ kurmaz (hocanın EM doz vekil modelleri silindi). */}
+        {mesajlar.map((m) => (
+          <Text key={m.kod} testID={`pemf-kapisi-${m.kod}`} style={[s.metin, atlanan.has(m.kod) && s.uyari]}>
+            {m.metin}{atlanan.has(m.kod) ? t("ai.pro.kapi.atlandi") : ""}
+          </Text>
+        ))}
+        {kalibrasyonUyarisi ? <Text testID="pemf-kapisi-kalibrasyon-eski" style={[s.metin, s.uyari]}>{kalibrasyonUyarisi}</Text> : null}
+        {varsayimlar.map((v) => <Text key={v.kod} testID={`pemf-varsayim-${v.kod}`} style={[s.metin, s.ikincil]}>{v.metin}</Text>)}
+      </View>
     </View>
   );
 }
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    kutu: { flexDirection: "row", gap: d.space.md, padding: d.space.md, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surfaceAlt },
+    kutuUyari: { borderColor: colors.warnLine, backgroundColor: colors.warnSoft },
+    simge: { width: d.control.icon },
+    govde: { flex: 1, gap: d.space.xs },
+    baslik: { fontSize: d.type.body, fontWeight: "600" },
+    iyi: { color: colors.good },
+    uyari: { color: colors.warn },
+    ikincil: { color: colors.textSecondary },
+    metin: { color: colors.text, fontSize: d.type.small },
+  });

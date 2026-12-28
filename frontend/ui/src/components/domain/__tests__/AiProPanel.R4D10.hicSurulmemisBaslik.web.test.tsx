@@ -3,7 +3,7 @@
  * R4-D.10 (2.4.2 R4 mercek D, DÜŞÜK) — hiç SÜRÜLMEMİŞ seansta kayıp kutusunun başlığı "⏸ Sürüş duraklatıldı" demez.
  * KÖK: başlık koşulsuz `ai.pro.kayip.baslik`; hemen altındaki ayrıntı (`surusDurduNeden` = `ai.pro.sabitNumune.baslamadi`) "sürüş BAŞLAMADI"
  * diyordu — aynı kutuda çelişki. SÖZLEŞME: sunucu duraklatma yükünde `surusBaslamadi` (muhasebe "hiç sürülmedi") → başlık nötr
- * `ai.pro.kayip.baslikBaslamadi` ("⏸ Sürüş bekliyor — …"); sürüldüyse / bilinmiyorsa eski başlık AYNEN. Sürdür / Bitir / açıklama AYNEN.
+ * `ai.pro.kayip.baslikBaslamadi` ("Sürüş bekliyor — …"); sürüldüyse / bilinmiyorsa eski başlık AYNEN. Sürdür / Bitir / açıklama AYNEN.
  * GEÇ GELEN VERİ: yük her status okumasında gelir — başlık her okumada YENİDEN seçilir (iki sırada da). Düzen `AiProPanel.TE4…web` ile aynı.
  */
 jest.mock("react-native", () => {
@@ -43,7 +43,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import i18n from "@/i18n";
@@ -81,30 +81,30 @@ it("KRİTİK R4-D.10: hiç sürülmemiş seansta başlık NÖTR ('bekliyor'), ay
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "plaka", surusBaslamadi: true } };
   mockV = { surusDurduNeden: "Plaka doğrulanamadı — sürüş BAŞLAMADI (bobin hiç sürülmedi)." };
   const u = await seansPaneli();
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Sürüş bekliyor — plaka doğrulanamadı");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Sürüş bekliyor — plaka doğrulanamadı")).toBeTruthy();
   expect(u.queryByText(/Sürüş duraklatıldı/)).toBeNull();
   expect(u.getByTestId("aipro-kayip-surdur")).toBeTruthy();
   expect(u.getByTestId("aipro-kayip-bitir")).toBeTruthy();
   await act(async () => { await i18n.changeLanguage("en"); });
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Driving on hold — the plate could not be verified");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Driving on hold — the plate could not be verified")).toBeTruthy();
 });
 
 it("GEÇ GELEN VERİ: aynı seansta önce 'hiç sürülmedi', sonra (sürüş başladıktan sonraki kayıp) 'sürüldü' → başlık her okumada yeniden", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "plaka", surusBaslamadi: true } };
   const u = await seansPaneli();
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Sürüş bekliyor — plaka doğrulanamadı");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Sürüş bekliyor — plaka doğrulanamadı")).toBeTruthy();
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "hedef", surusBaslamadi: false } };
   await ilerle(3);
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Sürüş duraklatıldı — hedef görülmedi");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Sürüş duraklatıldı — hedef görülmedi")).toBeTruthy();
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "plaka", surusBaslamadi: true } };
   await ilerle(3);
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Sürüş bekliyor — plaka doğrulanamadı");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Sürüş bekliyor — plaka doğrulanamadı")).toBeTruthy();
 });
 
 it("KARŞIT: alan YOKSA (eski sunucu) ya da duraklatma etkin değilken bayrak gelse başlık 'duraklatıldı' AYNEN / kutu yok", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "kamera" } };
   const u = await seansPaneli();
-  expect(u.getByTestId("aipro-kayip-baslik").props.children).toBe("⏸ Sürüş duraklatıldı — kabin kamerası görüntü vermedi");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getByText("Sürüş duraklatıldı — kabin kamerası görüntü vermedi")).toBeTruthy();
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: false, neden: "", surusBaslamadi: true } };
   await ilerle(3);
   expect(u.queryByTestId("aipro-kayip-duraklatildi")).toBeNull();

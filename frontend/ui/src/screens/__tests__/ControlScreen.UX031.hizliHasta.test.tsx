@@ -46,7 +46,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: jest.fn(), selectedPatient: mockHasta, setSelectedPatient: mockSec, kontrolHafizasi: { current: {} } }),
 }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -55,6 +55,7 @@ jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { textOf } from "./controlScreenKit";
 
 beforeEach(() => {
   mockHasta = null;
@@ -64,8 +65,9 @@ beforeEach(() => {
 });
 
 describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kayıt", () => {
+  // Hazır ayarda Başlat hasta seçilene dek kapalı ve nedeni üstünde yazar: paneli o neden satırı açar. Manuel'de Başlat uyarır.
   it.each([["kontrol-otomatik-baslat", null], ["kontrol-toplu-baslat", "Manuel"]])(
-    "KRİTİK SIRA (%s): uyarı AYNEN + panel (3 kayıt) → seç → panel kalkar, hasta seçili, başlatma YOK",
+    "KRİTİK SIRA (%s): neden söylenir + panel (3 kayıt) → seç → panel kalkar, hasta seçili, başlatma YOK",
     async (dugme, sekme) => {
       const u = render(<ControlScreen />);
       await act(async () => {});
@@ -75,7 +77,14 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
       expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();
       await act(async () => { fireEvent.press(u.getByTestId(dugme)); });
       await act(async () => {});
-      expect(mockAlert.mock.calls[0]?.[0]).toBe("Hasta seçilmedi");
+      if (sekme) expect(mockAlert.mock.calls[0]?.[0]).toBe("Hasta seçilmedi");
+      else {
+        expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull(); // kapalı düğme bir şey yapmaz
+        expect(textOf(u.getByTestId("kontrol-once-hasta"))).toContain("hasta seçin");
+        await act(async () => { fireEvent.press(u.getByTestId("kontrol-once-hasta")); });
+        await act(async () => {});
+        expect(mockAlert).not.toHaveBeenCalled();
+      }
       expect(u.queryByTestId("kontrol-hasta-hizli")).not.toBeNull();
       expect(u.getAllByLabelText(/^Seç: /)).toHaveLength(3);
       await act(async () => { fireEvent.press(u.getByLabelText("Seç: Pamuk")); });
@@ -91,7 +100,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
-    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-once-hasta")); });
     await act(async () => {});
     expect(u.queryByTestId("kontrol-hasta-hizli")).not.toBeNull();
     mockHasta = { id: "h9", name: "Tarçın" };

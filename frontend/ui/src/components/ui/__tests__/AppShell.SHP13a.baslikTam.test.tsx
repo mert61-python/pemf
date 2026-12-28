@@ -68,9 +68,9 @@ import { StyleSheet, Text } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
-const ciz = (title = "Seans Kontrol Merkezi") =>
+const ciz = () =>
   render(
-    <AppShell activeRoute="control" title={title} subtitle="ALT-BASLIK" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="control" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>,
   );
@@ -145,52 +145,36 @@ describe("Y578 — e-posta rozeti geniş ekranda başlıkta, yalnız telefonda p
   });
 });
 
-describe("SHP-13 a / SHP-14 a / SHP-20 — dar ekranda başlık tam", () => {
-  it("KRİTİK: başlık kendi satırında (düğmelerle aynı satırda değil) ve iki satıra iner", () => {
-    const u = ciz("Yapay zekâ ile ön değerlendirme");
-    const satir = u.getByTestId("kabuk-baslik-satir");
-    const baslik = within(satir).getByText("Yapay zekâ ile ön değerlendirme");
-    expect(baslik.props.numberOfLines).toBe(2);
-    expect(within(satir).queryByTestId("kabuk-baslik-sag")).toBeNull();
-  });
-
-  it("KARŞIT: geniş ekranda başlık düğmelerle aynı satırda (düzen aynen); uzun başlık yine kesilmez (en çok iki satır)", () => {
-    mockDar = false;
+// Onaylı tasarım (s. 8, 140): başlık menüdeki kısa addır, alt başlık yok; telefonda sağda yalnız profil ve zil kalır → tek satır yeter.
+describe("SHP-13 a / SHP-14 a / SHP-20 — başlık tam", () => {
+  it("KRİTİK (telefon): sağ blokta YALNIZ profil ve zil var; '?' ve dişli yok; ad kesilmez (en çok iki satır)", () => {
     const u = ciz();
-    const satir = u.getByTestId("kabuk-baslik-satir");
-    expect(within(satir).getByText("Seans Kontrol Merkezi").props.numberOfLines).toBe(2);
-    expect(within(satir).queryByTestId("kabuk-baslik-sag")).not.toBeNull();
+    const satir = within(u.getByTestId("kabuk-baslik-satir"));
+    expect(satir.getByText("Seans").props.numberOfLines).toBe(2);
+    const sag = within(u.getByTestId("kabuk-baslik-sag"));
+    expect(sag.getAllByRole("button").map((b) => b.props.accessibilityLabel)).toEqual(["Profil değiştir", "Bildirimler"]);
   });
 
-  it("KRİTİK (SESSİZ ölçü 22-12, tablet 768 × 1024 rayda: 'Yapay zekâ ile ön değerlendirme' 397 / 416 px KESİKTİ): iki satıra iner", () => {
-    mockRay = true;
-    const u = ciz("Yapay zekâ ile ön değerlendirme");
-    expect(u.getByText("Yapay zekâ ile ön değerlendirme").props.numberOfLines).toBe(2);
-  });
-
-  // G5b-1a gerçek ekran (23-12, iki tarama koşusu): Y578 e-posta çipi tablette başlığa dönünce sağ blok (çip 179 px + profil + bağlantı + zil)
-  // başlığa ~200 px bıraktı → "Yapay zekâ ile ön …" üç satır isteyip KESİLDİ (62 / 93 px). jsdom yerleşim ölçmez → yapısal karşılık:
-  // geniş düzende satır SARAR ve başlık bloğu en az BASLIK_EN_AZ px'te kalır (yer yetmezse sağ blok alt satıra, sağa yaslı iner).
+  // G5b-1a gerçek ekran (23-12): sağ blok sayfa adını sıkıştırıyordu → geniş düzende satır SARAR, ad bloğu en az yedi harf genişliğinde kalır.
   it.each([
     ["tablet ray 768 × 1024", () => { mockRay = true; }],
     ["dizüstü 1366 × 768", () => { mockDar = false; }],
-  ])("KRİTİK: %s — başlık satırı sarar, başlık bloğu en az 280 px (çip başlıkta kalır — Y578)", (_ad, kur) => {
+  ])("KRİTİK: %s — satır sarar, ad bloğunun en az genişliği var (çip başlıkta kalır — Y578)", (_ad, kur) => {
     kur();
-    const u = ciz("Yapay zekâ ile ön değerlendirme");
+    const u = ciz();
     const satir = u.getByTestId("kabuk-baslik-satir");
     expect(StyleSheet.flatten(satir.props.style).flexWrap).toBe("wrap");
     const sol = within(satir).getByTestId("kabuk-baslik-sol");
-    expect(StyleSheet.flatten(sol.props.style).minWidth).toBeGreaterThanOrEqual(280);
+    expect(within(sol).getByText("Seans").props.numberOfLines).toBe(2);
+    expect(StyleSheet.flatten(sol.props.style).minWidth).toBeGreaterThanOrEqual(150);
     const sag = within(satir).getByTestId("kabuk-baslik-sag");
     expect(StyleSheet.flatten(sag.props.style).marginLeft).toBe("auto"); // alt satıra inince de sağda
     expect(within(sag).queryByTestId("operator-cipi")).not.toBeNull();
   });
 
-  it("KARŞIT: dar ekranda başlık bloğuna en az genişlik VERİLMEZ (320 px telefonda yatay taşma olurdu)", () => {
-    const u = ciz("Yapay zekâ ile ön değerlendirme");
-    const satir = u.getByTestId("kabuk-baslik-satir");
-    const sol = within(satir).getByTestId("kabuk-baslik-sol");
-    expect(StyleSheet.flatten(sol.props.style).minWidth).toBe(0);
+  it("KARŞIT: dar ekranda ad bloğuna en az genişlik VERİLMEZ (320 px telefonda yatay taşma olurdu)", () => {
+    const u = ciz();
+    expect(StyleSheet.flatten(u.getByTestId("kabuk-baslik-sol").props.style).minWidth).toBe(0);
   });
 });
 

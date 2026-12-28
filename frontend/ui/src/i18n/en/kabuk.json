@@ -1,15 +1,19 @@
 {
   "baglanti": {
+    "baglan": "Connect",
+    "bekleniyor": "Waiting for device status",
     "cevrimdisi": "Offline",
-    "eslesmemis": "This device is not paired — tap and enter the code shown on the device screen",
-    "gercekDegil": "⚠ Cannot connect to the device — the values shown are NOT REAL. TAP to connect.",
-    "otomatikEslesti": "Device paired automatically ✓",
+    "cihazBagli": "Device connected",
+    "cihazYok": "Device not connected",
+    "eslesmemis": "This device is not paired — enter the code shown on the device screen",
+    "gercekDegil": "Cannot connect to the device — the values shown are NOT REAL.",
+    "otomatikEslesti": "Device paired automatically",
     "secenekleriAc": "Open device connection options",
     "yenile": "Refresh connection"
   },
   "bildirim": {
     "baslik": "Notifications",
-    "merkezBaslik": "🔔 Notifications",
+    "merkezBaslik": "Notifications",
     "okunduIsaretle": "Mark as read",
     "temizleBaslik": "Clear notifications",
     "temizleGovde": "Delete the entire notification history? This cannot be undone.",
@@ -60,17 +64,15 @@
     "veriBekleniyor": "Waiting for sensor data…"
   },
   "guncelleme": {
-    "var": "App update available (v{{surum}}) — Tap to Download"
+    "var": "App update available (v{{surum}})"
   },
   "menu": {
-    "akilliTeshis": "AI preliminary assessment",
     "anaEkran": "Home",
     "analizler": "Analyses",
     "ayarlar": "Settings",
     "dahaFazla": "More",
     "dahaFazlaEtiketi": "More",
     "deney": "Experiment (AI Pro)",
-    "digerEkranlar": "Other Screens",
     "gecmis": "History",
     "hastalar": "Patients",
     "hayvanlarim": "My animals",
@@ -111,35 +113,11 @@
     "degistirEtiketi": "Switch profile",
     "epostaHesaplari": "Email accounts"
   },
-  "sayfa": {
-    "aiGecmisi": "Result history",
-    "aiGecmisiAlt": "Your earlier assessments. Records are stored encrypted.",
-    "anaEkranAlt": "Which Furry Friend Gets a Session Today?",
-    "anaEkranAltArastirma": "Which sample are we working with today?",
-    "ayarlarAlt": "Device preferences and advanced mode.",
-    "ayarlarAltEvSahibi": "App preferences and account settings.",
-    "gecmisAlt": "Sessions · AI results in one place",
-    "gecmisAltArastirma": "Sessions · analysis results in one place",
-    "hastalar": "Patient Records",
-    "hastalarAlt": "Our furry friends' details.",
-    "hayvanlarimAlt": "Your animals' information.",
-    "hosGeldiniz": "Welcome",
-    "kontrol": "Session Control Center",
-    "kontrolAlt": "Smart Prescriptions and Device Management",
-    "kontrolAltArastirma": "Coils, frequency and duration",
-    "ornekler": "Sample Records",
-    "orneklerAlt": "Details of research samples.",
-    "raporlar": "Performance Report",
-    "raporlarAlt": "Device and clinic indicators.",
-    "raporlarAltArastirma": "Device and research indicators.",
-    "sensorler": "Device Status",
-    "sensorlerAlt": "Real-Time Sensor Monitoring",
-    "simulasyon": "Effect Simulation",
-    "simulasyonAlt": "Visualize the effect of the magnetic field on your furry friend.",
-    "simulasyonAltArastirma": "Visualize the effect of the magnetic field on the sample.",
-    "teshisAlt": "A preliminary assessment of pain and disease from photos, sounds and findings.",
-    "teshisAltArastirma": "Research image analyses (phantom, petri dish, tissue, cell).",
-    "teshisAltEvSahibi": "Preliminary assessment from photos, sounds and signs."
+  "seansCipi": {
+    "dogrulanamadi": "remaining time not verified",
+    "durdu": "{{sure}} · timer paused",
+    "ipucu": "Opens the Session screen",
+    "kalan": "{{sure}} left"
   },
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",

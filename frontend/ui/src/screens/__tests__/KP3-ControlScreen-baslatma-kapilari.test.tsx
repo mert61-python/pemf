@@ -51,7 +51,7 @@ jest.mock("@/context/AppNavContext", () => ({
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
@@ -61,6 +61,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { targetButton } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -129,8 +130,8 @@ describe("otomatik başlatma kapıları", () => {
   it("geçersiz yoğunluk → uyarı, başlamaz", async () => {
     const u = await ekran({ calisan: false }, HASTA);
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
-    await bas(u, T("kontrol.sekme.hazirAyar"));
-    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
+    await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "x");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(basliklar()).toEqual([T("kontrol.ekran.gecersizDeger")]);
@@ -140,16 +141,16 @@ describe("otomatik başlatma kapıları", () => {
   it("hiç bobin seçili değilse 'bobin seçin', başlamaz; ikinci basış bobini geri ekler", async () => {
     const u = await ekran({ calisan: false, espBagli: false }, HASTA);
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
-    await bas(u, T("kontrol.sekme.hazirAyar"));
-    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
+    await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      const cip = u.queryAllByText(String(id))[0];
-      if (cip) await act(async () => { fireEvent.press(cip); });
+      const kutu = u.queryAllByLabelText(new RegExp(`^Bobin ${id}, seçili,`))[0];
+      if (kutu) await act(async () => { fireEvent.press(kutu); });
     }
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(mockAlert).toHaveBeenLastCalledWith(T("ayarlar.sistemDurumu.uyari"), T("kontrol.ekran.bobinSecin"));
     expect(mockStart).not.toHaveBeenCalled();
-    await act(async () => { fireEvent.press(u.getAllByText("3")[0]); });
+    await act(async () => { fireEvent.press(u.getByLabelText(/^Bobin 3, seçili değil,/)); });
     // Ürünün Button'ı aynı etiketin 400 ms içindeki ikinci basışını yutar (çift dokunma koruması) → saat ilerletilir.
     const simdi = Date.now();
     const saat = jest.spyOn(Date, "now").mockReturnValue(simdi + 1000);

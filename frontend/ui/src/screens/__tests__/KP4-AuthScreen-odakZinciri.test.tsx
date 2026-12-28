@@ -56,17 +56,17 @@ const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o
 type U = ReturnType<typeof render>;
 const odak = (TextInput as unknown as { prototype: { focus: jest.Mock } }).prototype.focus;
 
-/** `k` alanında klavye "ileri" → odak alan alanın yer tutucusu (odak hiç taşınmadıysa null). */
+/** `k` alanında klavye "ileri" → odak alan alanın etiketi (odak hiç taşınmadıysa null). */
 async function ileri(u: U, k: string): Promise<string | null> {
   odak.mockClear();
-  await act(async () => { fireEvent(u.getByPlaceholderText(T(k)), "submitEditing"); });
-  const c = odak.mock.contexts as { props?: { placeholder?: string } }[];
-  return c.length ? (c[c.length - 1]?.props?.placeholder ?? null) : null;
+  await act(async () => { fireEvent(u.getByLabelText(T(k)), "submitEditing"); });
+  const c = odak.mock.contexts as { props?: { accessibilityLabel?: string } }[];
+  return c.length ? (c[c.length - 1]?.props?.accessibilityLabel ?? null) : null;
 }
 
 it("KRİTİK: kayıt formunda 'ileri' odağı sıradaki alana taşır (unvan → telefon → e-posta → şifre → şifre tekrar → klinik adı)", async () => {
   const u = render(<AuthScreen />);
-  await act(async () => { fireEvent.press(u.getAllByText(T("giris.kayitOl"))[0]); });
+  await act(async () => { fireEvent.press(u.getAllByText(T("giris.gecis.kayitOl"))[0]); });
   expect(await ileri(u, "giris.alan.unvan")).toBe(T("giris.alan.cepTelefonu"));
   expect(await ileri(u, "giris.alan.cepTelefonu")).toBe(T("giris.alan.eposta"));
   expect(await ileri(u, "giris.alan.eposta")).toBe(T("giris.alan.sifre"));
@@ -79,7 +79,7 @@ it("KRİTİK: kayıt formunda 'ileri' odağı sıradaki alana taşır (unvan →
 // şehir → ilçe → adres.
 it("kayıt formunda kalan halkalar: ad → soyad → unvan · klinik adı → şehir → ilçe → adres", async () => {
   const u = render(<AuthScreen />);
-  await act(async () => { fireEvent.press(u.getAllByText(T("giris.kayitOl"))[0]); });
+  await act(async () => { fireEvent.press(u.getAllByText(T("giris.gecis.kayitOl"))[0]); });
   expect(await ileri(u, "giris.alan.ad")).toBe(T("giris.alan.soyad"));
   expect(await ileri(u, "giris.alan.soyad")).toBe(T("giris.alan.unvan"));
   expect(await ileri(u, "giris.klinik.ad")).toBe(T("giris.klinik.sehir"));

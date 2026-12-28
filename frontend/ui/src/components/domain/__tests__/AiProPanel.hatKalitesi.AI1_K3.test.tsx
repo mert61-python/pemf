@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 async function dokumSatiri(guvenDokumu: Record<string, unknown>) {
-  mockDurum = { active: false, localized: true, reliability: 0.62, guvenDokumu };
+  mockDurum = { active: true, localized: true, reliability: 0.62, guvenDokumu };
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
   for (let i = 0; i < 2; i++) {

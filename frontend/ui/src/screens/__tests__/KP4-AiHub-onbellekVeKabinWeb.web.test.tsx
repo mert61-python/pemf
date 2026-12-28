@@ -73,6 +73,7 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import {
   alanlar, blobMetni, ekraniCiz, etiketeBas, ileti, metneBas, postlar, saatiIlerlet, Sahne, web, webKur, webSok,
 } from "./KP3_aiHubWebAparati";
+import { closeModule } from "./aiHubNavigationWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -85,11 +86,11 @@ interface Modul {
 }
 const MODULLER: Modul[] = [
   { ad: "ai.modul.yuzAgrisi.ad", kip: "veterinarian", uc: "/ai/vision/landmark", dosya: "upload.jpg", baslat: "ai.fgs.analiziBaslat" },
-  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.organ.analiziBaslat" },
-  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fantom.analiziBaslat" },
-  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.petri.analiziBaslat" },
-  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.ct.analiziBaslat" },
-  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.patoloji.analiziBaslat" },
+  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.fgs.analiziBaslat" },
 ];
 
 const KAPI = { surulebilir: true, pemf_gecerli: true, kosulsuz: false, atlanan: [], nedenler: [], eylem: "", mesajlar: [], varsayimlar: [] };
@@ -141,7 +142,7 @@ describe.each(MODULLER)("$uc · önbellek", (m) => {
   it("KRİTİK: modül kapatılıp açılınca önbellekteki görüntü nesne URL'sinden okunup modülün dosya adıyla gönderilir", async () => {
     await moduluAc(m.ad, m.kip);
     await galeridenSec(new File(["ONBELLEK"], "secilen.jpg", { type: "image/jpeg" }));
-    await etiketeBas(s, T(m.ad)); // kapat
+    await closeModule();
     expect(s.metin()).not.toContain(T(m.baslat));
     await etiketeBas(s, T(m.ad)); // yeniden aç — seçim kaybolmadı
     await metneBas(s, T(m.baslat));
@@ -156,7 +157,7 @@ describe.each(MODULLER)("$uc · önbellek", (m) => {
 it("KRİTİK: FGS önbellekteki dosya GÖRSEL DEĞİLSE analiz isteği gitmez, hata iletisi çıkar", async () => {
   await moduluAc("ai.modul.yuzAgrisi.ad", "veterinarian");
   await galeridenSec(new File(["DUZ METIN"], "not.txt", { type: "text/plain" }));
-  await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
+  await closeModule();
   await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
   await metneBas(s, T("ai.fgs.analiziBaslat"));
   expect(postlar("/ai/vision/landmark")).toHaveLength(0);
@@ -171,7 +172,7 @@ it("KRİTİK (KP-5 · 6): İngilizce arayüzde görsel olmayan önbellek dosyas�
     await i18n.changeLanguage("en");
     await moduluAc("ai.modul.yuzAgrisi.ad", "veterinarian");
     await galeridenSec(new File(["DUZ METIN"], "not.txt", { type: "text/plain" }));
-    await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
+    await closeModule();
     await etiketeBas(s, T("ai.modul.yuzAgrisi.ad"));
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/vision/landmark")).toHaveLength(0);
@@ -242,8 +243,8 @@ describe.each([
 });
 
 describe.each([
-  ["ai.modul.fantomTumor.ad", "/ai/vision/em_fantom", "ai.fantom.analiziBaslat", FANTOM, "fantom", "ai.kopru.hedefFantom"],
-  ["ai.modul.petriKuyu.ad", "/ai/vision/em_petri", "ai.petri.analiziBaslat", PETRI, "petri", "ai.kopru.hedefPetri"],
+  ["ai.modul.fantomTumor.ad", "/ai/vision/em_fantom", "ai.fgs.analiziBaslat", FANTOM, "fantom", "ai.kopru.hedefFantom"],
+  ["ai.modul.petriKuyu.ad", "/ai/vision/em_petri", "ai.fgs.analiziBaslat", PETRI, "petri", "ai.kopru.hedefPetri"],
 ])("%s · AI Pro köprüsü", (ad, uc, baslat, sonuc, model, hedef) => {
   it("KRİTİK: başarılı sonuçtaki köprü YALNIZ Kontrol'e gider ve modeli ön-seçer; /ai/pro/* isteği ATMAZ", async () => {
     ozel = (y, _g, yon) => (yon === "POST" && y === uc ? [200, sonuc] : undefined);

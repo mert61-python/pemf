@@ -1,12 +1,12 @@
 {
   "acilDurdur": {
-    "dugme": "🚨 ACİL DURDUR",
-    "dugmeBaglantiYok": "🚨 ACİL DURDUR (bağlantı yok)",
-    "dugmeBobin_one": "🚨 ACİL DURDUR ({{count}} bobin)",
-    "dugmeBobin_other": "🚨 ACİL DURDUR ({{count}} bobin)",
-    "dugmeTeyitsiz": "🚨 ACİL DURDUR (cihaz durduğunu bildirmedi)",
-    "durduruldu": "Tüm bobinler durduruldu ✓",
-    "durduruluyor": "🚨 DURDURULUYOR…",
+    "dugme": "ACİL DURDUR",
+    "dugmeBaglantiYok": "ACİL DURDUR (bağlantı yok)",
+    "dugmeBobin_one": "ACİL DURDUR ({{count}} bobin)",
+    "dugmeBobin_other": "ACİL DURDUR ({{count}} bobin)",
+    "dugmeTeyitsiz": "ACİL DURDUR (cihaz durduğunu bildirmedi)",
+    "durduruldu": "Tüm bobinler durduruldu",
+    "durduruluyor": "DURDURULUYOR…",
     "erisimEtiketi": "Acil durdur",
     "erisimIpucu": "Tüm bobinleri anında durdurur ve aktif seansı sonlandırır",
     "gonderiliyor": "Acil durdurma gönderiliyor…",
@@ -15,7 +15,7 @@
     "seansKartiEtiketi": "Acil durdurma — tüm bobinleri anında durdur",
     "teyitsizBaslik": "⚠️ ACİL DURDURMA DOĞRULANAMADI",
     "teyitsizGovde": "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın.",
-    "tumBobinlerDugme": "🚨 ACİL DURDUR — TÜM BOBİNLER",
+    "tumBobinlerDugme": "ACİL DURDUR — TÜM BOBİNLER",
     "tumBobinlerEtiketi": "Tüm bobinleri acil durdur"
   },
   "mandal": {

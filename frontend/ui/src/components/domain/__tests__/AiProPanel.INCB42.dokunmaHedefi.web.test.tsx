@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * INC-B-42 (Y703; A ekran taraması) — kedi AI Pro ekranında organ çipleri ~25 px, "🎯 Yeniden Konumla" ~30 px idi ve dar telefonda düğmenin yazısı
- * tek satıra sığmayıp KESİLİYORDU. KURAL: ikisi de en az `touch.min`; düğme yazısı iki satıra iner.
+ * INC-B-42 (Y703; A ekran taraması) — kedi AI Pro ekranında organ çipleri ~25 px, "Yeniden Konumla" ~30 px idi ve dar telefonda düğmenin yazısı
+ * tek satıra sığmayıp KESİLİYORDU. KURAL: ikisi de en az `MIN`; düğme yazısı iki satıra iner.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -36,11 +36,9 @@ jest.mock("expo-camera", () => {
 jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => ({ KabinKalibrasyonuKarti: () => null }));
 
 import i18n from "i18next";
-import { act, render } from "@testing-library/react-native";
+import { act, render, fireEvent } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
-
-import { touch } from "@/theme/tokens";
 
 import { AiProPanel } from "../AiProPanel";
 
@@ -53,17 +51,20 @@ async function ciz(el: React.ReactElement) {
   return u;
 }
 
+/** Asgari dokunma hedefi (px). */
+const MIN = 44;
 type Dugum = { props: { style?: unknown } };
 const yukseklik = (d: Dugum): number => (StyleSheet.flatten(d.props.style as never) as { minHeight?: number } | undefined)?.minHeight ?? 0;
 
-it("KRİTİK: organ çipleri, frekans seçenekleri ve 'Yeniden Konumla' ≥ touch.min; düğme yazısı iki satıra inebilir", async () => {
+it("KRİTİK: organ çipleri, frekans seçenekleri ve 'Yeniden Konumla' ≥ 44 px; düğme yazısı iki satıra inebilir", async () => {
   const u = await ciz(<AiProPanel patientName="Tekir" />);
   const cipler = u.queryAllByLabelText(new RegExp(i18n.t("ai.pro.hedefOrganEtiket", { name: "" }).trim()));
   expect(cipler.length).toBeGreaterThan(3); // ARA DOĞRULAMA: çipler gerçekten çizildi
-  expect(cipler.map(yukseklik).filter((y) => y < touch.min)).toEqual([]);
+  expect(cipler.map(yukseklik).filter((y) => y < MIN)).toEqual([]);
   const frek = u.queryAllByTestId(/^aipro-frek-/);
   expect(frek.length).toBeGreaterThan(1);
-  expect(frek.map(yukseklik).filter((y) => y < touch.min)).toEqual([]);
-  expect(yukseklik(u.getByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket")))).toBeGreaterThanOrEqual(touch.min);
+  expect(frek.map(yukseklik).filter((y) => y < MIN)).toEqual([]);
+  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))); }); // "Yeniden Konumla" hazırlıkta
+  expect(yukseklik(u.getByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket")))).toBeGreaterThanOrEqual(MIN);
   expect(u.getByText(i18n.t("ai.pro.yenidenKonumla.dugme")).props.numberOfLines).toBe(2);
 });

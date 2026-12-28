@@ -47,5 +47,5 @@ it("EN: halka etiketi ve liste satırı GÖSTERİM alanını basar (VERİ etiket
 it("TR + eski sunucu (alan yok): `label` aynen basılır — göç öncesiyle aynı", () => {
   const h = render(<HedefHalkalari hedefler={ESKI} seciliId={1} onSec={jest.fn()} kutu={{ width: 100, height: 100 }} />);
   expect(h.getByLabelText("Hedef 1 / 1: Tümör T1, güven yüzde 80, seçili")).toBeTruthy();
-  expect(metin(render(<HedefListesi hedefler={ESKI} seciliId={0} onSec={jest.fn()} />))).toContain("○ Tümör T1");
+  expect(metin(render(<HedefListesi hedefler={ESKI} seciliId={0} onSec={jest.fn()} />))).toContain("Tümör T1");
 });

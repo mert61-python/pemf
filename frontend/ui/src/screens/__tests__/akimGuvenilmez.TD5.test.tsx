@@ -83,9 +83,9 @@ it("KRİTİK KPI: 'Anlık Güç' (kart) GİZLİ, tabloda güvenilmez akım sayı
 it("KRİTİK Sensörler: güvenilmez akım sayı DEĞİL, 'Akım ölçümü yok' yazılır", () => {
   mockSnap = snap([guvenilmez1, guvenilir2]);
   const metin = duz(render(<SensorMonitorScreen />).toJSON());
-  expect(metin).not.toMatch(/74\.630/);
+  expect(metin).not.toMatch(/74[.,]630/);
   expect(metin).toContain(akimOlcumuYokMetni());
-  expect(metin).toMatch(/1\.234 A/);
+  expect(metin).toMatch(/Akım 1,234 A/);
 });
 
 it("tek kaynak: bobin direnci 8,9 Ω, A-64 göstergesi kapalı", () => {

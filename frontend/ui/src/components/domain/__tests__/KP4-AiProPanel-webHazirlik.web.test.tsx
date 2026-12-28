@@ -25,7 +25,7 @@ jest.mock("expo-camera", () => {
 });
 
 import React from "react";
-import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
+import { act, fireEvent, render, type RenderResult, within } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiProPanel } from "../AiProPanel";
@@ -82,7 +82,8 @@ async function panel(): Promise<RenderResult> {
   await bosalt();
   return u;
 }
-const hazirlikMetni = (u: RenderResult) => String(u.getByTestId("aipro-hazirlik-metni-metin").props.children);
+/** Hazırlık metni: olağan ilerleme görüntünün başlığında, neden / iş isteyen metin uyarı şeridinde. */
+const hazirlikMetni = (u: RenderResult) => { const d = u.getByTestId("aipro-hazirlik-metni"); return String((within(d).queryAllByText(/./)[0] ?? d).props.children); };
 
 it("KRİTİK: web öneri alınamazsa şerit sunucunun nedenini yazar, konum sıfırlanır; 5 sn dolmadan gelen yoklama yeniden İSTEMEZ", async () => {
   const u = await panel();
@@ -148,23 +149,42 @@ it("KRİTİK: web hazırlık TAVANI (120 sn) — hazırlık biter, operatör uya
   expect(u.getByText(T("ai.pro.kamera.durdu"))).toBeTruthy();
 });
 
-it("KRİTİK: 'Yeniden Konumla' hazırlık komutu sunucuya ulaşmazsa hazırlığa GİRİLMEZ, kamera kutusu nedeni söyler", async () => {
+it("KRİTİK: hazırlık komutu sunucuya ulaşmazsa hazırlığa GİRİLMEZ, kamera kutusu nedeni söyler", async () => {
   hazirlikYaniti = [503, { detail: "Sunucu kamerası meşgul." }];
   const u = await panel();
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); });
+  expect(u.queryByLabelText(T("ai.pro.yenidenKonumla.etiket"))).toBeNull(); // boşta tek başlatma yolu var
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
-  expect(postlar("/ai/pro/calibrate")).toHaveLength(1);
   expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(1);
-  expect(u.getByText(`⚠️ ${T("ai.pro.hata.hazirlikKomutu")}`)).toBeTruthy();
+  expect(u.getByText(T("ai.pro.hata.hazirlikKomutu"))).toBeTruthy();
   expect(u.queryByTestId("aipro-hazirlik-metni")).toBeNull();
   expect(u.queryByText(T("ai.pro.dugme.hazirlaniyor"))).toBeNull();
 });
 
-it("KARŞIT: 'Yeniden Konumla' komutu ulaşırsa (seans yokken) hazırlık başlar", async () => {
+it("KARŞIT: komut ulaşırsa hazırlık başlar; hazırlıkta 'Yeniden Konumla' taze ölçüm ister, hazırlık sürer", async () => {
   const u = await panel();
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
   expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(1);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); });
+  await bosalt();
+  expect(postlar("/ai/pro/calibrate")).toHaveLength(1);
   expect(u.getByTestId("aipro-hazirlik-metni")).toBeTruthy();
   expect(u.getByText(T("ai.pro.dugme.hazirlaniyor"))).toBeTruthy();
+});
+
+it("KRİTİK: hazırlıkta 'Yeniden Konumla'nın komutu ulaşmazsa nedeni yazar; yeniden basınca eski neden silinir", async () => {
+  const u = await panel();
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
+  await bosalt();
+  hazirlikYaniti = [503, { detail: "Sunucu kamerası meşgul." }];
+  const yeniden = async () => { await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); }); await bosalt(); };
+  await yeniden();
+  expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(2);
+  expect(u.getByText(T("ai.pro.hata.hazirlikKomutu"))).toBeTruthy();
+  hazirlikYaniti = [200, { status: "success" }];
+  await ilerle(500); // düğmenin çift dokunma koruması
+  await yeniden();
+  expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(3);
+  expect(u.queryByText(T("ai.pro.hata.hazirlikKomutu"))).toBeNull();
 });

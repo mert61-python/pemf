@@ -57,6 +57,7 @@ import React from "react";
 import i18n from "@/i18n";
 
 import { AiProPanel } from "../AiProPanel";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const WELLS = [{ id: 11, label: "Kuyu C6", pxn: [0.5, 0.5], selectable: true }, { id: 12, label: "Kuyu C7", pxn: [0.6, 0.5], selectable: true }];
 const IDLE = { active: false, localized: false, model: "petri", targetsModel: "petri", targets: WELLS };
@@ -65,8 +66,8 @@ const LATCH = { aktif: true, neden: "stm_kopma" };
 const ON = { stm: "online", estopMandali: { aktif: false } };
 const LOCKED = { stm: "online", estopMandali: LATCH };
 const RUNS = /Seans onaylanan hedefle sürüyor/;
-const STOPPING = "⏳ Durduruluyor…";
-const STOP = "⏹ AI Pro'yu Durdur";
+const STOPPING = "Durduruluyor…";
+const STOP = "AI Pro'yu Durdur";
 
 const panel = () => <AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />;
 type View = ReturnType<typeof render>;
@@ -114,7 +115,7 @@ describe("BG96 — kilit kurulunca", () => {
     mockStatus = { ...IDLE }; // sunucunun döngüsü bir turda biter
     await pass(1000);
     expect(u.queryByText(STOPPING)).toBeNull();
-    expect(u.getByText(/Hazırlığı Başlat/)).toBeTruthy();
+    expect(u.getByText("Hazırlığı Başlat")).toBeTruthy();
     const after = statusReads();
     await pass(1000);
     expect(statusReads() - after).toBeLessThanOrEqual(1); // sık okuma yalnız durdurma sürerken
@@ -187,7 +188,7 @@ describe("BG67 — onaylanan seans başlamadı", () => {
     mockStart = { status: 409, detail: DETAIL };
     await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
     await settle();
-    return String(u.getByTestId("ai-onay-hata").props.children);
+    return textOf(u.getByTestId("ai-onay-hata"));
   }
 
   it("KRİTİK: cihaz kilitliyse pencere kilidin nedenini ve yapılacağı yazar", async () => {

@@ -10,7 +10,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { StyleSheet, type ViewStyle } from "react-native";
 import i18n from "i18next";
-import { touch } from "@/theme/tokens";
 
 let mockOS = "web";
 let mockWs = true;
@@ -72,7 +71,7 @@ test.each([
   expect(ekran.queryByTestId(PAROLA_ID)).toBeNull();
   expect(ekran.queryByText(new RegExp(P1))).toBeNull();
   expect(karekodCagrisi()).toHaveLength(0);
-  expect(ekran.getByTestId(DUGME).props.accessibilityState).toEqual({ expanded: false });
+  expect(ekran.getByTestId(DUGME).props.accessibilityState).toMatchObject({ expanded: false });
 });
 
 test.each([
@@ -108,7 +107,7 @@ test.each([
   expect(ekran.queryByText(yonerge)).not.toBeNull();
   expect(ekran.queryByText(elle)).not.toBeNull();
   expect(ekran.getByTestId(PAROLA_ID).props.selectable).toBe(true);
-  expect(ekran.getByTestId(DUGME).props.accessibilityState).toEqual({ expanded: true });
+  expect(ekran.getByTestId(DUGME).props.accessibilityState).toMatchObject({ expanded: true });
   expect(ekran.queryByText(gizle)).not.toBeNull();
   await act(async () => {
     fireEvent.press(ekran.getByTestId(DUGME));
@@ -236,12 +235,12 @@ test("KARŞIT SHP-4: telefon bağlı DEĞİLSE ya da tarayıcıda (LAN) 'zaten b
   expect(web.queryByTestId(DUGME)).toBeNull();
 });
 
-test("SHP-4: düğme dokunma hedefi ≥ touch.min (44 px) yükseklik", async () => {
+test("SHP-4: düğme dokunma hedefi ≥ 44 px yükseklik", async () => {
   kur([CIHAZ(P1)]);
   const ekran = render(<GatewayStatusPanel />);
   await waitFor(() => expect(ekran.queryByTestId(DUGME)).not.toBeNull());
   const s = StyleSheet.flatten(ekran.getByTestId(DUGME).props.style as ViewStyle) as ViewStyle;
-  expect(Number(s.minHeight)).toBeGreaterThanOrEqual(touch.min);
+  expect(Number(s.minHeight)).toBeGreaterThanOrEqual(44);
 });
 
 test("KRİTİK INC-E-10: 'bu karekodu okutun' yönergesi YALNIZ karekod varken — yüklenirken ve alınamadığında YOK", async () => {

@@ -56,6 +56,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { openCoilRows } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -81,6 +82,7 @@ async function manuelEkran() {
   const u = render(<ControlScreen />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
+  openCoilRows(u); // telefonda bobin satırı kapalı gelir
   return u;
 }
 /** Etiketteki girişler: [0] = Toplu Uygulama, [1..7] = bobin 1..7 kartları. */

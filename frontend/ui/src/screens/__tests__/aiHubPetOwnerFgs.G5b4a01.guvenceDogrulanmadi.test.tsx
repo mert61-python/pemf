@@ -98,12 +98,12 @@ const ozetRengi = (u: ReturnType<typeof render>) => StyleSheet.flatten(ozet(u).p
 const uyariPuandanOnce = (u: ReturnType<typeof render>) => {
   const m = duz(u.toJSON());
   const i = m.indexOf("bir bölge örtülüyse puan yanıltıcı");
-  return i >= 0 && i < m.indexOf("Ağrı puanı:");
+  return i >= 0 && i < m.indexOf("Ağrı puanı");
 };
 
-it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR (🙂 / 'Belirgin ağrı işareti yok' YOK, yeşil DEĞİL); uyarı puandan ÖNCE, soluk değil", async () => {
+it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR ('Belirgin ağrı işareti yok' YOK, yeşil DEĞİL); uyarı puandan ÖNCE, soluk değil", async () => {
   const u = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: true });
-  expect(ozetMetni(u)).toBe("ℹ️ Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı");
+  expect(ozetMetni(u)).toBe("Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı");
   expect(ozetRengi(u)).not.toBe(colors.success);
   expect(uyariPuandanOnce(u)).toBe(true);
   expect(oneri(u)).toBe(
@@ -115,21 +115,21 @@ it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR (�
 
 it("KRİTİK G5b4a-01: ağrılı bantta (FGS 4) başlık AYNEN, uyarı yine puandan ÖNCE", async () => {
   const u = await sahipAnalizi({ fgs_total: 4, pain_level: "Moderate", nokta_gorunurlugu_dogrulanmadi: true });
-  expect(ozetMetni(u)).toBe("🚨 Ağrı belirtisi — veterinerinizi arayın");
+  expect(ozetMetni(u)).toBe("Ağrı belirtisi — veterinerinizi arayın");
   expect(oneri(u)).toContain("Orta derecede ağrı veya stres belirtileri tespit edildi!"); // INC-B-37 (2): yalnız "ağrı yok" bandı nötrleşir
   expect(uyariPuandanOnce(u)).toBe(true);
 });
 
-it("KARŞIT: noktalar DOĞRULANDI (FGS 0) → '🙂 Belirgin ağrı işareti yok' yeşil, uyarı YOK", async () => {
+it("KARŞIT: noktalar DOĞRULANDI (FGS 0) → 'Belirgin ağrı işareti yok', uyarı YOK", async () => {
   const u = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: false });
-  expect(ozetMetni(u)).toBe("🙂 Belirgin ağrı işareti yok");
+  expect(ozetMetni(u)).toBe("Belirgin ağrı işareti yok");
   expect(oneri(u)).toContain("Oldukça rahat görünüyor!");
-  expect(ozetRengi(u)).toBe(colors.success);
+  expect(ozetRengi(u)).toBe(colors.text); // ayrım SÖZDE: hiçbir bantta renk güvence vermez
   expect(u.queryByTestId("pet-fgs-nokta-uyarisi")).toBeNull();
 });
 
 it("KARŞIT: yüz yok → nötr cümle de uyarı da YOK (tespitYok başlığı)", async () => {
   const u = await sahipAnalizi({ detected: false, fgs_total: null, nokta_gorunurlugu_dogrulanmadi: true });
-  expect(ozetMetni(u)).toBe("⚠️ Yüz net görünmüyor — karşıdan çekin");
+  expect(ozetMetni(u)).toBe("Yüz net görünmüyor — karşıdan çekin");
   expect(u.queryByTestId("pet-fgs-nokta-uyarisi")).toBeNull();
 });

@@ -39,7 +39,6 @@ import { performEmergencyStop } from "@/services/emergencyStop";
 import { kritikMetin } from "@/i18n/kritik";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { StyleSheet } from "react-native";
-import { spacing } from "@/theme/tokens";
 import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const BOS_SEANS = { isActive: false, mode: "", frequencyHz: 0, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 };
@@ -89,23 +88,27 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     const kap = u.toJSON() as { children: { props: { testID?: string } }[] };
     expect(kap.children[0].props.testID).toBe("ana-seans-karti");
     const ic = within(k!);
-    expect(ic.getByTestId("ana-seans-hasta").props.children).toBe("Pamuk · Kedi · Sahip: Ayşe");
+    expect(ic.getByTestId("ana-seans-hasta")).toHaveTextContent("Pamuk · Kedi · Sahip: Ayşe");
     expect(ic.getByText("10:00")).toBeTruthy();
     expect(ic.getByText("20:00")).toBeTruthy();
     expect(ic.getByLabelText(i18n.t("seans.kart.durdurEtiketi"))).toBeTruthy();
     expect(ic.getByLabelText(kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi"))).toBeTruthy();
   });
 
-  // G5b-1a gerçek ekran (23-12, 360 × 800, iki tarama koşusu + kare): SessionProgressCard etkin seansta TÜM kartı nabızla 1,08'e büyütür
-  // (merkezden, her yönde ~%4 — telefonda ~15 px). Hasta satırıyla arada 4 px vardı → "Pamuk" kartın altında yarı kesikti, kartın altı
-  // da durum rozetlerine biniyordu (metin-metin ölçüsü kutu örtüşmesini görmez). jsdom yerleşim ölçmez → yapısal karşılık.
-  it("KRİTİK: hasta satırı ile kart arası ve kartın altı nabız taşmasından geniş — hasta adı kartın altında KALMAZ", async () => {
+  // G5b-1a gerçek ekran (23-12, 360 × 800): kartın tümü nabızla 1,08'e büyüyünce hemen üstündeki hasta satırı kartın altında yarı kesik
+  // kalıyordu. TG2b (tasarım s. 12, 146): hasta satırı kartın İÇİNDE, sürenin üstünde; büyüyen tek öğe durum noktası (INC-A-27).
+  it("KRİTİK: hasta satırı kartın içinde, sürelerden ÖNCE; büyüyen yalnız durum noktası — hasta adı kartın altında KALMAZ", async () => {
     oturum = AKTIF;
     mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
     const u = await ciz();
-    const stil = StyleSheet.flatten(kart(u)!.props.style);
-    expect(Number(stil.gap ?? 0)).toBeGreaterThanOrEqual(spacing.xl);
-    expect(Number(stil.paddingBottom ?? 0)).toBeGreaterThanOrEqual(spacing.lg);
+    const metin = JSON.stringify(u.toJSON());
+    expect(metin.indexOf('"ana-seans-hasta"')).toBeGreaterThan(metin.indexOf('"ana-seans-karti"'));
+    expect(metin.indexOf('"ana-seans-hasta"')).toBeLessThan(metin.indexOf('"20:00"'));
+    type Dugum = { props: { style?: unknown }; parent: Dugum | null };
+    for (let n = u.getByTestId("ana-seans-hasta") as unknown as Dugum | null; n; n = n.parent) {
+      expect(StyleSheet.flatten(n.props.style as never) ?? {}).not.toHaveProperty("transform");
+    }
+    expect(StyleSheet.flatten(u.getByTestId("seans-nabiz-noktasi").props.style)).toHaveProperty("transform");
   });
 
   it("KRİTİK: kartın Durdur'u seansı durdurur (/session/stop), ACİL DURDUR'u acil durdurmayı gönderir — Kontrol'le aynı yollar", async () => {
@@ -148,11 +151,11 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     expect(u.queryByText(i18n.t("ana.aktifSeans"))).toBeNull();
   });
 
-  it("KARŞIT (güvenlik aynen): seanssız çalışan bobin → kart YOK, 'Aktif Seans' kartı 'donanım çalışıyor' der, yapışkan ACİL DURDUR çizilir", async () => {
+  it("KARŞIT (güvenlik aynen): seanssız çalışan bobin → kart YOK, durum kartı 'donanım çalışıyor' der, yapışkan ACİL DURDUR çizilir", async () => {
     mockSnap = anlik({ coils: bobinler(true) });
     const u = await ciz();
     expect(kart(u)).toBeNull();
-    expect(u.queryByText(i18n.t("ana.aktifSeans"))).not.toBeNull();
+    expect(within(u.getByTestId("ana-durum-karti")).getByText(i18n.t("ana.donanimCalisiyor"))).toBeTruthy();
     expect(u.getByLabelText(kritikMetin("guvenlik.acilDurdur.erisimEtiketi"))).toBeTruthy();
   });
 });

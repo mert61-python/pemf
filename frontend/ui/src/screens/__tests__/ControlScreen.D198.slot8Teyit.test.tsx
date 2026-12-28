@@ -4,8 +4,8 @@
  * "Bazı bobinler çevrimdışı" uyarısı YOK; gizli slot 8 başlatma seçimine girmez; slot 8 STOP'u KOŞULSUZ gider.
  * ============================================================================================================
  * ÖLÇÜLEN KUSUR (06-2 g5a/g5b; aday İG-6.45, gerçek web + backend ESP=0 + sahte STM):
- *  · her başarılı "⏹ Durdur" → slot 8 yanıtı `mqtt_unavailable` → "bobinler HÂLÂ ÇALIŞIYOR olabilir" (alarm körlüğü);
- *  · her "▶ Başlat" → seçim `{1..8}` → gizli/bağlı olmayan slot 8 için "Bazı bobinler çevrimdışı";
+ *  · her başarılı "Durdur" → slot 8 yanıtı `mqtt_unavailable` → "bobinler HÂLÂ ÇALIŞIYOR olabilir" (alarm körlüğü);
+ *  · her "Başlat" → seçim `{1..8}` → gizli/bağlı olmayan slot 8 için "Bazı bobinler çevrimdışı";
  *  · görünür 7 bobin seçimden çıkarılınca STM çevrimiçiyken "Bağlantı yok" (yanlış tanı).
  * SAHİP KARARLARI: slot 8 STOP kümesinde KOŞULSUZ kalır (orkestratör notu; Ö.4-Y8 gönderim azalmaz) · teyit A-63:
  * ESP kapalıyken STM'e göre · ESP AÇIKKEN başarısız STOP alarmı KALIR (karşıt kol).
@@ -49,8 +49,7 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-// Bobin başı paneller de "⏹ Durdur" çizer; bu kapı ANA Durdur/Başlat akışını ölçer (panel kendi kapısında: D1.82).
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+// Bobin başı paneller de "Durdur" çizer; bu kapı ANA Durdur/Başlat akışını ölçer (panel kendi kapısında: D1.82).
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
@@ -107,7 +106,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
   it("KRİTİK: başarılı Durdur sahte 'Durdurma onaylanamadı' ÜRETMEZ ve slot 8 STOP'u YİNE gider", async () => {
     const u = await ekran(false);
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByTestId("kontrol-durdur"));
     });
     expect(durdurmaYollari()).toEqual(["/coil/8/control", "/coil/batch"]);
     expect(alarmlar()).not.toContain("Durdurma onaylanamadı");
@@ -116,7 +115,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
   it("KRİTİK: Başlat gizli slot 8 için 'Bazı bobinler çevrimdışı' DEMEZ ve seansa 1-7'yi verir", async () => {
     const u = await ekran(false);
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     expect(alarmlar()).not.toContain("Bazı bobinler çevrimdışı");
     expect(mockStart).toHaveBeenCalledTimes(1);
@@ -131,14 +130,14 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
       });
     }
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     expect(alarmlar()).toContain("Uyarı");
     expect(mockAlert.mock.calls.find((c) => c[0] === "Uyarı")?.[1]).toBe("En az bir bobin seçin.");
     expect(alarmlar()).not.toContain("Bağlantı yok");
     expect(mockStart).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByTestId("kontrol-durdur"));
     });
     expect(durdurmaYollari()).toContain("/coil/8/control");
     expect(alarmlar()).not.toContain("Durdurma onaylanamadı");
@@ -151,7 +150,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
     });
     expect(u.getAllByLabelText(/^Bobin 8, seçili değil,/).length).toBeGreaterThan(0); // aparat: seçimden çıktı
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByTestId("kontrol-durdur"));
     });
     expect(durdurmaYollari()).toContain("/coil/8/control");
   });
@@ -159,7 +158,7 @@ describe("D1.98 — ESP bilerek kapalı: slot 8 teyit yorumu, başlatma seçimi,
   it("KARŞIT: ESP AÇIK, slot 8 çalışıyor, STOP yayını başarısız (broker ölü) → alarm KALIR", async () => {
     const u = await ekran(true);
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByTestId("kontrol-durdur"));
     });
     expect(durdurmaYollari()).toContain("/coil/8/control");
     expect(alarmlar()).toContain("Durdurma onaylanamadı");

@@ -90,6 +90,9 @@ describe("hata mesajları", () => {
     expect(r.ok).toBe(false);
     expect(r.error).not.toMatch(/doğrula|gelen kutu|yeniden gönder/i);
     expect(r.error).toMatch(/boşluk/i);
+    expect(r.wrongCredentials).toBe(true); // ekran hatayı şifre kutusunun altına yazar
+    mockAuth.signInWithPassword.mockResolvedValueOnce({ error: { message: "Failed to fetch" } } as never);
+    expect((await signInUser("x@y.com", "Sifre1234")).wrongCredentials).toBeUndefined();
   });
 });
 

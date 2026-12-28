@@ -5,17 +5,24 @@
  * hep tüm bildirimleri gösterir. SettingsScreen "Bildirimler" bölümünde çizilir (yalnız bildirim gösterebilen Android uygulamasında).
  */
 import { useEffect, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/Card";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { List } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
+import { Panel } from "@/components/ui/Panel";
+import { SettingRow } from "@/components/ui/SettingRow";
+import { Toggle } from "@/components/ui/Toggle";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { bildirimSatirlari, VARSAYILAN_TERCIHLER, type BildirimTercihleri } from "@/services/cihazBildirimi";
 import { tercihleriOku, tercihleriYaz } from "@/services/bildirimTercihleri";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
 import { sessionWatchSupported } from "../../../modules/session-watch";
 
 /** `mod`: etkin profil. Bildirim almayan profilde (ev sahibi) `SettingsScreen` bölümü hiç çizmez (Y731 b). */
 export function BildirimlerKarti({ mod }: { mod: string | null | undefined }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const satirlar = bildirimSatirlari(mod).filter((k) => k !== "arkaPlan" || sessionWatchSupported());
   const [tercih, setTercih] = useState<BildirimTercihleri | null>(null);
   // DA-30: "telefon bağlantısı" haberi yalnız seans izleme hizmeti açıkken gelir → Seans satırı ve sınır cümlesi ayarla birlikte değişir.
@@ -39,44 +46,28 @@ export function BildirimlerKarti({ mod }: { mod: string | null | undefined }) {
   };
 
   return (
-    <Card style={styles.kart}>
-      <Text style={styles.baslik} accessibilityRole="header">
-        {t("bildirim.ayar.baslik")}
-      </Text>
-      <Text style={styles.aciklama}>{t("bildirim.ayar.aciklama")}</Text>
+    <>
+      <Panel title={t("bildirim.ayar.baslik")} testID="bildirim-tercihleri">
+        <List>
+          {satirlar.map((k) => (
+            <View key={k} style={s.row}>
+              <SettingRow title={etiket(k)} text={k === "arkaPlan" ? t("bildirim.ayar.arkaPlanAciklama") : undefined}>
+                <Toggle value={tercih?.[k] === true} disabled={tercih === null || (k === "ikiDakika" && tercih.seans === false)} onChange={(v) => degistir(k, v)}
+                  label={etiket(k)} testID={`bildirim-tercih-${k}`} />
+              </SettingRow>
+            </View>
+          ))}
+        </List>
+        {tercih?.guvenlik === false ? <Notice tone="warn" live="assertive" text={t("bildirim.ayar.guvenlikKapaliUyari")} testID="bildirim-guvenlik-kapali-uyari" /> : null}
+      </Panel>
+      <InfoLine text={t("bildirim.ayar.aciklama")} />
       {/* INC-D-81 (3) (Y731): telefon kilitliyken / uygulama arkadayken bağlantı kapanır → haber gelmeyebilir; söz koşulsuz verilmez. */}
-      <Text style={styles.sinir} testID="bildirim-sinir">{izlenir ? t("bildirim.sinirIzlenirken") : t("bildirim.sinir")}</Text>
-      {satirlar.map((k) => (
-        <View key={k} style={styles.satir}>
-          <View style={styles.yazi}>
-            <Text style={styles.etiket}>{etiket(k)}</Text>
-            {k === "arkaPlan" ? <Text style={styles.aciklama}>{t("bildirim.ayar.arkaPlanAciklama")}</Text> : null}
-          </View>
-          <Switch
-            value={tercih?.[k] === true}
-            disabled={tercih === null || (k === "ikiDakika" && tercih.seans === false)}
-            onValueChange={(v) => degistir(k, v)}
-            accessibilityLabel={etiket(k)}
-            testID={`bildirim-tercih-${k}`}
-          />
-        </View>
-      ))}
-      {tercih?.guvenlik === false && (
-        <Text style={styles.uyari} testID="bildirim-guvenlik-kapali-uyari" accessibilityRole="alert" accessibilityLiveRegion="assertive">
-          {t("bildirim.ayar.guvenlikKapaliUyari")}
-        </Text>
-      )}
-    </Card>
+      <InfoLine text={izlenir ? t("bildirim.sinirIzlenirken") : t("bildirim.sinir")} testID="bildirim-sinir" />
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  kart: { gap: rs(8), marginTop: spacing.md },
-  baslik: { color: colors.text, fontSize: rf(15), fontWeight: "700" },
-  aciklama: { color: colors.textMuted, fontSize: rf(12) },
-  sinir: { color: colors.text, fontSize: rf(13) },
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min },
-  yazi: { flex: 1, gap: rs(2) },
-  etiket: { color: colors.text, fontSize: rf(14) },
-  uyari: { color: colors.warning, fontSize: rf(13), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    row: { paddingVertical: d.space.sm },
+  });

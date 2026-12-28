@@ -26,6 +26,8 @@ export interface CabinDrawingProps {
   /** Seçili ama çalışmayan bobinler. */
   selected?: readonly number[];
   content?: CabinContent;
+  /** Bobin numaraları; süs olarak durduğu yerde (giriş ekranı) kapatılır. */
+  numbers?: boolean;
   /** Çizimin en geniş hâli; dar kapta küçülür. */
   maxWidth?: number;
   /** Çizimin yazıyla karşılığı: "7 bobin bağlı, 3'ü çalışıyor". */
@@ -37,7 +39,7 @@ const RINGS = [1, 0.92, 0.84, 0.76];
 /** Uygulamanın yazı tipi SVG yazısına kendiliğinden geçmez (`theme/fonts` yalnız Text'i sarar); ağırlık dosyanın adındadır. */
 const NUMBER_FONT = "Inter_700Bold";
 
-function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShape; running: boolean; connected: boolean; selected: boolean; fontSize: number }) {
+function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShape; running: boolean; connected: boolean; selected: boolean; fontSize: number | null }) {
   const { no, x, y, rx, ry, angle, badge: [bx, by] } = coil;
   const stroke = running || selected ? colors.accent : connected ? colors.textSecondary : colors.textTertiary;
   const present = running || connected;
@@ -56,10 +58,14 @@ function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShap
       >
         {(present ? RINGS : [1]).map((k) => <Ellipse key={k} cx={x} cy={y} rx={Math.round(rx * k)} ry={Math.round(ry * k)} />)}
       </G>
-      <Circle cx={bx} cy={by} r={Math.max(18, fontSize * 0.82)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
-      <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontFamily={NUMBER_FONT} fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
-        {String(no)}
-      </SvgText>
+      {fontSize === null ? null : (
+        <>
+          <Circle cx={bx} cy={by} r={Math.max(18, fontSize * 0.82)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
+          <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontFamily={NUMBER_FONT} fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
+            {String(no)}
+          </SvgText>
+        </>
+      )}
     </>
   );
 }
@@ -87,11 +93,11 @@ function Content({ content }: { content: CabinContent }) {
   return <Path testID={`cabin-${content}`} d={content === "cat" ? CAT : DOG} transform={ANIMAL_TRANSFORM} fill={colors.textSecondary} />;
 }
 
-export function CabinDrawing({ running = [], connected, selected = [], content, maxWidth = 560, accessibilityLabel, testID }: CabinDrawingProps) {
+export function CabinDrawing({ running = [], connected, selected = [], content, numbers = true, maxWidth = 560, accessibilityLabel, testID }: CabinDrawingProps) {
   const d = useDesign();
   const [width, setWidth] = useState(maxWidth);
   // Çizim küçülünce numaralar da küçülmesin: ekranda en az `small` boyunda kalır.
-  const fontSize = Math.max(20, ((d.type.small + 1) * CABIN_VIEW.width) / width);
+  const fontSize = numbers ? Math.max(20, ((d.type.small + 1) * CABIN_VIEW.width) / width) : null;
   const coils = (list: readonly CoilShape[]) =>
     list.map((c) => (
       <Coil key={c.no} coil={c} fontSize={fontSize} running={running.includes(c.no)} connected={connected.includes(c.no)} selected={selected.includes(c.no)} />

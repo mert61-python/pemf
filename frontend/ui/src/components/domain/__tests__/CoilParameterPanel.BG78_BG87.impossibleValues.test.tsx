@@ -5,6 +5,7 @@ jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPos
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
 const temel = {
@@ -15,7 +16,7 @@ const SURE_OLMAZ = "Süre en az 1 dakika olmalı ve tam sayı yazılmalı.";
 const govdeler = () => mockPost.mock.calls.map((c) => c[1] as Record<string, unknown>);
 type U = ReturnType<typeof render>;
 const yaz = (u: U, etiket: string, v: string) => act(async () => { fireEvent.changeText(u.getByLabelText(etiket), v); });
-const bas = (u: U, etiket: string) => act(async () => { fireEvent.press(u.getByLabelText(etiket)); });
+const bas = (u: U, etiket: string) => { laterPress(); return act(async () => { fireEvent.press(u.getByLabelText(etiket)); }); };
 
 beforeEach(() => mockPost.mockReset().mockResolvedValue({ status: "success" }));
 

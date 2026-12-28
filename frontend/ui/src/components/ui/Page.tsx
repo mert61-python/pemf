@@ -22,7 +22,7 @@ export interface PageProps {
   children: ReactNode;
   /** İki sütunun da üstünde duran bölüm (sekmeler, arama, süzgeçler): sağ sütun onun altından başlar. */
   header?: ReactNode;
-  /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. Sonradan açılacaksa kapalıyken `null` verin: açılınca soldaki liste yeniden kurulmaz. */
+  /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. Açılıp kapanınca soldaki içerik yeniden kurulmaz. */
   side?: ReactNode;
   /** Tek sütuna inince yan sütun ÜSTTE mi (ör. açılan form)? Varsayılan altta. */
   sideFirst?: boolean;
@@ -35,14 +35,15 @@ export interface PageProps {
 export function Page({ children, header, side, sideFirst, stickySide, width = "full", testID }: PageProps) {
   const s = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
-  if (side === undefined) return <View style={[s.page, width === "reading" && s.reading]} testID={testID}>{header}{children}</View>;
-  const beside = contentWidth >= SIDE_BY_SIDE_MIN;
+  const beside = !!side && contentWidth >= SIDE_BY_SIDE_MIN;
   const sticky = beside && stickySide && Platform.OS === "web";
-  const aside = side === null ? null : (
+  const reading = !side && width === "reading" && s.reading;
+  const aside = side ? (
     <View style={beside ? [s.side, sticky && s.sideTall] : s.stacked} testID={testID ? `${testID}-side` : undefined}>
       {sticky ? <View style={STICKY}>{side}</View> : side}
     </View>
-  );
+  ) : null;
+  // Ağaç her durumda aynı: yan sütun gelip gidince (sekme değişti, pencere daraldı) içerik yeniden kurulmaz, yazılan kaybolmaz.
   const columns = (
     <>
       {!beside && sideFirst ? aside : null}
@@ -50,9 +51,9 @@ export function Page({ children, header, side, sideFirst, stickySide, width = "f
       {beside || !sideFirst ? aside : null}
     </>
   );
-  if (header === undefined) return <View style={[s.page, beside && s.columns]} testID={testID}>{columns}</View>;
+  if (header === undefined) return <View style={[s.page, beside && s.columns, reading]} testID={testID}>{columns}</View>;
   return (
-    <View style={s.page} testID={testID}>
+    <View style={[s.page, reading]} testID={testID}>
       {header}
       <View style={beside ? s.columns : s.stacked} testID={testID ? `${testID}-columns` : undefined}>{columns}</View>
     </View>

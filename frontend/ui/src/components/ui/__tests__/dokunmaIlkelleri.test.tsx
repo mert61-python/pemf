@@ -108,6 +108,10 @@ describe("Chip", () => {
     expect(stil.minHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it("uzun adlı çip karttan taşmaz: kabın eninden geniş olamaz (adı alt satıra iner)", () => {
+    expect(olc(320, 568, (m) => cipCiz(m), "Uyudu").stil.maxWidth).toBe("100%");
+  });
+
   it("KRİTİK: geçilen stil rengi taşır, tabanı düşüremez (görsel değişiklik yok ilkesi)", () => {
     const { stil } = olc(
       320,

@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
+import { recordSession, screenAsksSession, type SessionActiveResponse } from "@/services/sessionReading";
 import { emitToast } from "@/services/toastBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { kritikMetin } from "@/i18n/kritik";
@@ -81,23 +82,6 @@ export interface SessionControlResult {
 
 // Backend yanıt sözleşmeleri (audit B-10.1: apiPost/apiGet<any> yerine) — alanlar opsiyonel.
 /** GET /api/session/active — aktif seans snapshot'ı. */
-interface SessionActiveResponse {
-  is_active?: boolean;
-  mode?: string;
-  frequency?: number;
-  intensity?: number;
-  duration_minutes?: number;
-  elapsed_sec?: number;
-  remaining_sec?: number;
-  /** BG60 · Y776: süre şu an işliyor mu — AI Pro'da bobinler sürülmüyorken false (eski sunucuda yok → işliyor). */
-  sure_isliyor?: boolean;
-  /** D1.66: seansın DB satır kimliği (gözlem notu O satıra yazılsın). */
-  db_session_id?: number | null;
-  /** KT1b (Y402): Kontrol'ün hangi Başlat'ıyla başladı ("toplu" / "bobin"; yoksa boş). */
-  baslatma_turu?: string;
-  /** BG20: seansın hedefi (Hazır ayar); elle seansta boş, AI Pro'da yok. */
-  target_condition?: string;
-}
 /** POST /api/session/start|stop + /api/hardware/command ortak yanıt zarfı. */
 interface SessionActionResponse {
   status?: string;
@@ -212,9 +196,11 @@ export function useSessionControl(): SessionControlResult {
     // stopTimer'ı boşa çalışır, ardından startTimer YENİ (sahipsiz) bir interval kurar → unmount sonrası
     // setState + dakikalarca yaşayan yetim sayaç. cancelled bayrağı bunu önler.
     let cancelled = false;
+    screenAsksSession();
     apiGet<SessionActiveResponse>("/session/active", {}, { silent: true }).then((sess) => {
       // DA-01: okuma uçuştayken seans benimsendi / başlatıldı → yanıt ÖNCEKİ seansı anlatabilir; no 2 sn'lik mutabakattan öğrenilir.
       if (cancelled || seansNesliRef.current !== 0) return;
+      recordSession(sess);
       if (sess?.is_active) {
         setIsActive(true);
         if (typeof sess.db_session_id === "number") setDbSessionId(sess.db_session_id); // D1.66
@@ -261,9 +247,11 @@ export function useSessionControl(): SessionControlResult {
     if (!isActive) return;
     let cancelled = false;
     const reconcile = async () => {
+      screenAsksSession();
       const sess = await apiGet<SessionActiveResponse | null>("/session/active", null, { silent: true }).catch(() => null);
       if (cancelled) return; // unmount sonrası setState'i önle
       if (!sess) return; // bağlantı yok — yerel timer devam etsin
+      recordSession(sess); // üst çubuk ve kart aynı süreyi yazsın (`useSessionClock`)
       // Y212 · S-D67.11: benimsenen (WS'ten gelen) seansın DB satırı mutabakattan öğrenilir — gözlem notu o satıra yazılır (D1.66).
       if (sess.is_active && typeof sess.db_session_id === "number") setDbSessionId(sess.db_session_id);
       // KT1b (Y402): benimsenen seansın başlatma türü (WS taşımaz) mutabakattan öğrenilir — seans kartı + Uygula kaynağı.

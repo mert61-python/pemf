@@ -112,6 +112,7 @@ jest.mock("expo-haptics", () => ({
 import React, { act } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createRoot, type Root } from "react-dom/client";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
@@ -155,6 +156,11 @@ const tikla = async (el: Element | null) => {
   await bekle();
 };
 const id = (testID: string) => bul(testID);
+/** [İleri]: her adımın balonu okunur, basışlar arası 0,4 sn'den uzundur (kısası çift dokunuş sayılır). */
+const ileriBas = () => {
+  laterPress();
+  return tikla(id("ogretici-ileri"));
+};
 /** jsdom animasyon oynatmaz → kapanan pencere (RN-web `Modal`) ağaçta kalırdı; tarayıcının "animasyon bitti" olayını biz veririz. */
 const animasyonlariBitir = () => act(async () => {
   for (const p of Array.from(document.querySelectorAll('[aria-modal="true"]')))
@@ -236,7 +242,7 @@ async function adimiYuru(a: Adim) {
       expect(ogeler().flat().filter((el) => !delikler.some((d) => d?.contains(el))).map((el) => `${a.id} karartmanın altında: ${el.outerHTML.slice(0, 120)}`)).toEqual([]);
     }
   }
-  if (a.beklenen !== "hedef") return tikla(id("ogretici-ileri"));
+  if (a.beklenen !== "hedef") return ileriBas();
   await tikla(bul(a.hedef!));
   if (a.tamam) await kosulda(`${a.id} ürünün işiyle tamam`, () => a.tamam!(tanitimDeposu.durum()));
 }
@@ -308,7 +314,7 @@ it.each(UYGULAMA)("KRİTİK (DA-45 · TD-7): %s (%s) telefon UYGULAMASINDA %s so
         expect(balon()).toBe(a.metin());
       }
     }
-    await tikla(id("ogretici-ileri"));
+    await ileriBas();
   }
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku("veterinarian")).goruldu).toEqual([bolumId]);

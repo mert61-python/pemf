@@ -17,6 +17,7 @@ import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { seansTarihi } from "@/screens/TreatmentHistoryScreen";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/yogunlukGosterimi";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 jest.mock("@/i18n/kritik", () => ({ ...jest.requireActual("@/i18n/kritik"), useKritikDil: () => undefined }));
 
@@ -47,12 +48,12 @@ it("KRİTİK K-6: harita başlığı seçilen dozu söyler; oran ≈ 1 → 'bu d
   expect(u.getByTestId("odak-harita-baslik").props.children).toBe(
     "Kuyular — seçilen dozda (0,60 mT) beklenen tepe alan (mT), plaka kameradaki yönüyle",
   );
-  expect(u.getByTestId("odak-odak-yok").props.children).toBe(
-    "Bu dozda odak yok: hedef komşularından güçlü değil (oran 1,0×) — komşu kuyular da benzer alan alır.",
+  expect(textOf(u.getByTestId("odak-odak-yok"))).toBe(
+    "Bu dozda odak yok: komşu kuyular da benzer alan alır (oran 1,0×). Bu bobinlerle tek kuyu ayrılamaz.",
   );
   await dil("en");
   const e = render(<OdakOzeti odak={ODAK} />);
-  expect(e.getByTestId("odak-odak-yok").props.children).toContain("No focus at this dose");
+  expect(textOf(e.getByTestId("odak-odak-yok"))).toContain("No focus at this dose");
 });
 
 it("KARŞIT K-6: oran belirgin (≥ 1,1) ya da düzgünlük kipi → 'odak yok' YOK", () => {

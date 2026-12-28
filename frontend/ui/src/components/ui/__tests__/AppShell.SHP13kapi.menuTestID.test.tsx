@@ -42,7 +42,7 @@ import type { RouteKey } from "@/types/domain";
 const ROTALAR: RouteKey[] = ["ai", "dashboard", "control", "patients", "sensors", "gecmis", "kpi", "simulator", "settings"];
 const ciz = (git = jest.fn()) =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={git}>
+    <AppShell activeRoute="dashboard" onRouteChange={git}>
       <Text>içerik</Text>
     </AppShell>,
   );

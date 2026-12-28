@@ -81,7 +81,7 @@ const GOC = "Hasta veritabanı göç bekliyor: at-rest şifreleme göçü tamaml
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="ALT" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );

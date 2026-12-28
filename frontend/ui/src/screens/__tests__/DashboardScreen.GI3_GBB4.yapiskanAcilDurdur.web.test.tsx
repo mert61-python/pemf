@@ -85,7 +85,7 @@ it("KIRMIZI (GB-B4): bobin çalışırken Ana Ekran'ın KENDİ ACİL DURDUR'u ya
   expect(typeof stil.top).toBe("number");
   expect(Number(stil.top)).toBeGreaterThanOrEqual(0);
   expect(Number(stil.zIndex)).toBeGreaterThanOrEqual(10);
-  expect(stil.backgroundColor).toBe("#7f1d1d"); // ekranın kendi düğme görünümü aynen
+  expect(stil.backgroundColor).toBe("#CF2030"); // ekranın kendi düğme görünümü aynen
 });
 
 it("KIRMIZI (GB-B4): yapışkan düğmenin kapsayıcı bloğu EKRAN KABI (kart değil) — kart görünür alandan çıkınca düğme gitmez", () => {
@@ -125,5 +125,6 @@ it("karşıt: bobin çalışmıyorken Ana Ekran ACİL DURDUR çizmez (işaret de
   const u = render(<DashboardScreen />);
   expect(u.queryAllByLabelText(/acil durdur/i)).toHaveLength(0);
   // G5b-1b (UX-008): boşta tek cihaz satırı "Cihaz hazır · N/N bobin bağlı" (eski "Sistem Hazır" özet kartı yerine)
-  expect(u.getByTestId("ana-cihaz-ozeti").props.children).toMatch(/^Cihaz hazır · \d+\/\d+ bobin bağlı$/);
+  expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır");
+  expect(u.getByTestId("ana-cihaz-ozeti-alt").props.children).toMatch(/^\d+\/\d+ bobin bağlı$/);
 });

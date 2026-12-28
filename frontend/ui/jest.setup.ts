@@ -50,7 +50,8 @@ jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ gr
 // Web testleri (`react-native` → `react-native-web`): paketin yerel girişi orada yüklenemez (TurboModuleRegistry yok) → yalnız sıfır inset verilir.
 jest.mock("react-native-safe-area-context", () => {
   const web = !require("react-native").TurboModuleRegistry;
-  const gercek = web ? { SafeAreaProvider: ({ children }: { children?: unknown }) => children } : jest.requireActual("react-native-safe-area-context");
+  const children = ({ children: inside }: { children?: unknown }) => inside;
+  const gercek = web ? { SafeAreaProvider: children, SafeAreaView: children } : jest.requireActual("react-native-safe-area-context");
   return {
     ...gercek,
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),

@@ -43,7 +43,7 @@ it("KRİTİK: sunucu bagli:false derse kart 'BAĞLI DEĞİL' + eylem söyler (ş
   expect(TR["ayarlar.kabinKamerasi.seciliKameraBagliDegil"]).toMatch(/BAĞLI DEĞİL/);
   expect(EN["ayarlar.kabinKamerasi.seciliKameraBagliDegil"]).toMatch(/NOT CONNECTED/);
   expect(EN["ayarlar.kabinKamerasi.seciliKameraBagliDegil"]).not.toMatch(/petri/i);
-  expect([satir.props.style].flat(3)).toEqual(expect.arrayContaining([expect.objectContaining({ color: colors.danger })]));
+  expect([satir.props.style].flat(3)).toEqual(expect.arrayContaining([expect.objectContaining({ color: colors.warn })]));
   await act(async () => {
     await i18n.changeLanguage("en");
   });

@@ -56,7 +56,7 @@ afterEach(async () => {
 describe("UX-078 — 'Teşhis' yerine 'Yapay zekâ ile ön değerlendirme'", () => {
   it("veteriner hub başlığı + hastalık düğmesi; 'Teşhis' / 'Tanı Modülleri' YOK", () => {
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("Bir modül seçin")).not.toBeNull(); // K-b22 #21: sayfa başlığı adı zaten söylüyor
+    expect(u.queryByText("Ne değerlendirelim?")).not.toBeNull(); // K-b22 #21: sayfa başlığı adı zaten söylüyor
     fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
     expect(u.queryAllByText("Belirtileri değerlendir")).toHaveLength(1);
     expect(u.queryAllByText(/Teşhis|Tanı Modülleri/)).toHaveLength(0);
@@ -74,7 +74,7 @@ describe("UX-078 — 'Teşhis' yerine 'Yapay zekâ ile ön değerlendirme'", () 
   it("İngilizce: 'Choose a module' + 'Evaluate'; 'Diagnos' YOK", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("Choose a module")).not.toBeNull();
+    expect(u.queryByText("What shall we evaluate?")).not.toBeNull();
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
     expect(u.queryAllByText("Evaluate signs")).toHaveLength(1);
     expect(u.queryAllByText(/Diagnos/)).toHaveLength(0);

@@ -239,7 +239,7 @@ def test_KRITIK_kapsam_filtresi_kucuk_harf_KIYASI_yapiyor():
 AI_LOG_CAGIRAN_EKRANLAR = (
     "screens/AiHistoryScreen.tsx",
     "screens/PatientScreen.tsx",
-    "screens/AiHubScreen.tsx",
+    "hooks/useRecentAnalyses.ts",  # 2.4.4 TG2c: AiHubScreen'in üç okuması (yan sütun, "kaldığın yerden", son analizler) tek kancada
     "screens/DashboardScreen.tsx",
 )
 

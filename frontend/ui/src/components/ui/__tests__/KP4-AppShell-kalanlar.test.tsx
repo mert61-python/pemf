@@ -66,7 +66,7 @@ import { act, fireEvent, render, within, type RenderResult } from "@testing-libr
 import i18n from "i18next";
 import { AppShell } from "@/components/ui/AppShell";
 import { useShellLayout } from "@/context/ShellLayoutContext";
-import { spacing } from "@/theme/tokens";
+import { getDesign } from "@/theme/design";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -77,7 +77,7 @@ function Olcer() {
 
 async function kur(git = jest.fn()) {
   const u = render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={git}>
+    <AppShell activeRoute="dashboard" onRouteChange={git}>
       <Olcer />
     </AppShell>,
   );
@@ -195,7 +195,7 @@ it("KRİTİK: içerik genişliği ölçülür, iki yan iç boşluk düşülerek 
   expect(u.getByTestId("icerik-genisligi").props.children).toBe("null");
   const kaydirici = u.UNSAFE_getAllByType(ScrollView).find((s) => typeof s.props.onLayout === "function")!;
   await act(async () => { fireEvent(kaydirici, "layout", { nativeEvent: { layout: { width: 800, height: 600 } } }); });
-  expect(u.getByTestId("icerik-genisligi").props.children).toBe(String(800 - 2 * spacing.xl));
+  expect(u.getByTestId("icerik-genisligi").props.children).toBe(String(800 - 2 * getDesign({ phone: true, owner: false, large: false }).layout.edge));
   await act(async () => { fireEvent(kaydirici, "layout", { nativeEvent: { layout: { width: 10, height: 600 } } }); });
   expect(u.getByTestId("icerik-genisligi").props.children).toBe("0"); // negatif genişlik olmaz
 });

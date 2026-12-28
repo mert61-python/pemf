@@ -1,9 +1,16 @@
 // Author: mertaygn, cglrgrkn
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View, Platform, Text, TouchableOpacity, useWindowDimensions, ActivityIndicator } from "react-native";
+import { StyleSheet, View, Platform, Text, useWindowDimensions, ActivityIndicator } from "react-native";
 import { WebView } from "react-native-webview";
-import { Card } from "@/components/ui/Card";
-import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { serviceConfig } from "@/services/config";
 import { dilParametresiEkle } from "@/services/apiClient";
 import { RefreshCcw } from "lucide-react-native";
@@ -16,15 +23,18 @@ import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/ikizKoprusu";
 export const ikizKesifOnbellegi = new Map<string, boolean>();
 
 export function DemaSimulatorScreen() {
+  const s = useDesignStyles(createStyles);
   const { t } = useTranslation();
   const [key, setKey] = useState(0); // WebView'ı yeniden yüklemek için
   // I18N (Y159): simülatör ayrı sayfa — dili başlıkla değil URL'de (`?dil=`) alır; dil değişince çerçeve yeniden yüklenir.
   const { i18n } = useTranslation();
   // İlk açılışta simülatör (ayrı Vite app) yavaş yüklenir → boş kutu yerine "yükleniyor" göster.
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const { height } = useWindowDimensions();
+  const { contentWidth } = useResponsive();
   // Yenile: overlay'i tekrar göster + iframe/WebView'i remount et.
-  const reload = () => { setLoading(true); setKey(k => k + 1); };
+  const reload = () => { setLoading(true); setFailed(false); setKey(k => k + 1); };
   // KÖK NEDEN: WebView dikey dokunuş jestlerini yutuyor → ne dış ScrollView ne de simülatör
   // kayıyordu; ayrıca sabit yükseklik simülatör sayfasından kısaydı → alt kontroller kesik.
   // ÇÖZÜM: WebView'i İÇERİĞİNİN TAM yüksekliğine büyüt (postMessage ile ölç) + nestedScrollEnabled
@@ -35,7 +45,8 @@ export function DemaSimulatorScreen() {
   // aşıyor, alt kontroller kesiliyordu. Ölçüm gelirse (postMessage) o kullanılır, YOKSA pencere
   // yüksekliğinden CANLI türetilir.
   const [olculenH, setOlculenH] = useState<number | null>(null);
-  const webHeight = olculenH ?? Math.max(rs(480), Math.round(height * 0.78));
+  // Dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta): çerçeve ikisini de kaydırmadan gösterecek boyda.
+  const webHeight = olculenH ?? Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
   const setWebHeight = setOlculenH;
 
   // apiBaseUrl'den base URL'yi çıkar: http://IP:8000/api → http://IP:8000
@@ -144,45 +155,37 @@ export function DemaSimulatorScreen() {
     return false;
   };
 
+  // Simülasyon sayfası kendi başlığını, etiketini ve yenile düğmesini çizer; buradaki düğme sayfa gelmeden (ya da gelmezse) gereklidir.
+  const reloadButton = (
+    <Button
+      variant="secondary"
+      icon={<RefreshCcw />}
+      label={t("dema.yenile")}
+      accessibilityLabel={ikiz ? t("dema.ikizYenidenYukle") : t("dema.yenidenYukleEtiketi")}
+      onPress={reload}
+    />
+  );
+
   return (
-    <View style={styles.container}>
-      <Card style={styles.headerCard}>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.title}>{ikiz ? t("dema.ikizBaslik") : t("dema.baslik")}</Text>
-            {/* D1.91 · A-37 (sahip): simülatör tanıtım/eğitim aracıdır — "canlı izleme" demez. DI2: ikiz yalnız gösterim, alan model tahmini. */}
-            <Text style={styles.muted}>
-              {ikiz ? t("dema.ikizEtiketi") : t("dema.egitimEtiketi")}
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={styles.refreshBtn}
-            onPress={reload}
-            accessibilityRole="button"
-            accessibilityLabel={ikiz ? t("dema.ikizYenidenYukle") : t("dema.yenidenYukleEtiketi")}
-          >
-            <RefreshCcw color={colors.textMuted} size={18} />
-          </TouchableOpacity>
-        </View>
-        {/* SHP-12 e (sahip 21-12): makinenin iç adresi ("http://127.0.0.1:…/simulator/index.html") kullanıcıya YAZILMAZ — çerçeve aynı adresten yüklenir. */}
-        {kopruKapali ? (
-          <Text style={styles.kopruKapali}>
-            {engellenen === cerceveAnahtari ? t("dema.ikizGezinmeEngellendi") : t("dema.ikizGezindi")}
-          </Text>
-        ) : null}
-      </Card>
+    <Page>
+      {ikiz ? (
+        <Panel title={t("dema.ikizBaslik")} action={reloadButton}>
+          <InfoLine text={t("dema.ikizEtiketi")} />
+          {kopruKapali ? <Notice tone="warn" text={engellenen === cerceveAnahtari ? t("dema.ikizGezinmeEngellendi") : t("dema.ikizGezindi")} /> : null}
+        </Panel>
+      ) : null}
 
       {/* CANLI E-ALANI (2026-08-06): simülatörün yanında gerçek cihazın ürettiği alan.
           Analiz bağlamı + aktif seans yoksa kendini render ETMEZ (bkz. EFieldBar). */}
       <EFieldBar />
 
-      <View style={[styles.simulatorContainer, { height: webHeight }]}>
+      <View style={[s.frame, { height: webHeight }]} testID="simulasyon-cerceve">
         {Platform.OS === "web" ? (
           <iframe
             key={cerceveAnahtari}
             src={simulatorKaynak}
-            style={{ width: "100%", height: "100%", border: "none", borderRadius: 8 }}
-            title={ikiz ? t("dema.ikizBaslik") : "DEMA Simulator"}
+            style={{ width: "100%", height: "100%", border: "none" }}
+            title={ikiz ? t("dema.ikizBaslik") : t("dema.baslik")}
             // DI2 (sözleşme v2 §2): ikiz uygulama penceresine / depolarına / kimliğe erişemez (aynı köken izni YOK); DEMA BİREBİR.
             sandbox={ikiz ? "allow-scripts" : undefined}
             ref={iframeRef}
@@ -196,7 +199,7 @@ export function DemaSimulatorScreen() {
             key={cerceveAnahtari}
             ref={webViewRef as never}
             source={{ uri: simulatorKaynak }}
-            style={styles.webview}
+            style={s.webview}
             javaScriptEnabled={true}
             domStorageEnabled={true}
             startInLoadingState={false}
@@ -218,8 +221,7 @@ export function DemaSimulatorScreen() {
             {...(ikiz ? { onShouldStartLoadWithRequest: ikizGezinmeDenetimi } : {})}
             injectedJavaScriptBeforeContentLoaded={`
               (function(){
-                // Simülatör Tailwind-responsive (sm:640/md:768). device-width vererek app KENDİ
-                // mobil layout'unu kullanır — width=1024 zorlaması desktop-layout'u küçültüp bozuyordu.
+                // device-width: sayfa KENDİ dar yerleşimini kullanır — width=1024 zorlaması geniş yerleşimi küçültüp bozuyordu.
                 var m=document.querySelector('meta[name=viewport]');
                 if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}
                 m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
@@ -245,94 +247,39 @@ export function DemaSimulatorScreen() {
                 try { new ResizeObserver(postH).observe(document.body); } catch(e){}
               })(); true;
             `}
-            onError={() => setLoading(false)}
+            onError={() => setFailed(true)}
           />
         )}
-        {loading && (
-          <View style={styles.loadingOverlay} pointerEvents="none">
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>{ikiz ? t("dema.ikizYukleniyor") : t("dema.yukleniyor")}</Text>
-            <Text style={styles.loadingHint}>{t("dema.ilkAcilis")}</Text>
+        {loading || failed ? (
+          <View style={s.overlay}>
+            {failed ? null : <ActivityIndicator size="large" color={colors.accent} />}
+            <Text style={s.status}>{failed ? t("dema.yuklenemedi") : ikiz ? t("dema.ikizYukleniyor") : t("dema.yukleniyor")}</Text>
+            {failed ? null : <Text style={s.note}>{t("dema.ilkAcilis")}</Text>}
+            {ikiz ? null : <Text style={s.note}>{t("dema.egitimEtiketi")}</Text>}
+            {ikiz ? null : reloadButton}
           </View>
-        )}
+        ) : null}
       </View>
-    </View>
+    </Page>
   );
 }
 
-
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.lg,
-    width: "100%",
-    maxWidth: layoutMax.icerik,
-    alignSelf: "center",
-  },
-  headerCard: {
-    gap: spacing.xs,
-  },
-  title: {
-    color: colors.text,
-    fontSize: typography.title,
-    fontWeight: "800",
-  },
-  muted: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-  },
-  simulatorContainer: {
-    backgroundColor: colors.bgAlt,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  webview: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  loadingOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bgAlt,
-    gap: spacing.sm,
-  },
-  loadingText: {
-    color: colors.text,
-    fontSize: typography.body,
-    fontWeight: "700",
-    marginTop: spacing.sm,
-  },
-  loadingHint: {
-    color: colors.textMuted,
-    fontSize: rf(12),
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.md,
-  },
-  // SHP-13 h-simulator: dokunma hedefi 38 px idi → ≥ touch.min (44, ölçekle aşağı inmez).
-  refreshBtn: {
-    minWidth: touch.min,
-    minHeight: touch.min,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.sm,
-    backgroundColor: colors.bgAlt,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  kopruKapali: {
-    color: colors.warning,
-    fontSize: typography.caption,
-    fontWeight: "700",
-    marginTop: spacing.xs,
-  },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    frame: { backgroundColor: colors.background, borderRadius: radius.panel, overflow: "hidden" },
+    webview: { flex: 1, backgroundColor: "transparent" },
+    overlay: {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: d.space.md,
+      padding: d.layout.pad,
+      backgroundColor: colors.background,
+    },
+    status: { color: colors.text, fontSize: d.type.row, fontWeight: "600", textAlign: "center" },
+    note: { color: colors.textSecondary, fontSize: d.type.small, textAlign: "center" },
+  });

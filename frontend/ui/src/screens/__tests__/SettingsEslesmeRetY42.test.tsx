@@ -18,7 +18,7 @@ jest.mock("@/services/pairing", () => ({
   eslesmeMesaji: (...a: unknown[]) => mockMesaj(...a),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWsBagli, gercekWsConnected: mockGercekBagli }),
+  useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWsBagli, gercekWsConnected: mockGercekBagli, snapshot: {} }),
 }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({

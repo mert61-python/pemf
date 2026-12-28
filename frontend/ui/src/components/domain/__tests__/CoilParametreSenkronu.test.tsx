@@ -65,7 +65,7 @@ test("KRITIK: panele GONDERILEN komut da yeni degeri tasir", () => {
   // gösterip eski değeri gönderebilirdi.
   const u = render(<CoilParameterPanel {...temel} />);
   u.rerender(<CoilParameterPanel {...temel} defaultFreq={76} defaultDuty={50} defaultDuration={30} />);
-  fireEvent.press(u.getByText("▶ Başlat"));
+  fireEvent.press(u.getByText("Başlat"));
 
   const [, govde] = mockApiPost.mock.calls[0] as unknown as [string, { freq: number; duty: number }];
   expect(govde.freq).toBe(76);
@@ -92,14 +92,14 @@ test("KRITIK: calisan bobinde dugme UYGULA der (Baslat degil)", () => {
   // kesintisiz günceller — düğme zaten bunu yapıyordu ama "Başlat" yazdığı için
   // operatör "tedaviyi baştan mı alır?" diye basmıyordu.
   //
-  // MUTASYON: etiketi sabit "▶ Başlat" yap → KIRMIZI.
+  // MUTASYON: etiketi sabit "Başlat" yap → KIRMIZI.
   const u = render(<CoilParameterPanel {...temel} running />);
-  expect(u.getByText("🔄 Uygula")).toBeTruthy();
-  expect(u.queryByText("▶ Başlat")).toBeNull();
+  expect(u.getByText("Uygula")).toBeTruthy();
+  expect(u.queryByText("Başlat")).toBeNull();
   expect(u.getByLabelText("Bobinin parametrelerini güncelle")).toBeTruthy();
 });
 
 test("durmus bobinde etiket BASLAT kalir", () => {
   const u = render(<CoilParameterPanel {...temel} running={false} />);
-  expect(u.getByText("▶ Başlat")).toBeTruthy();
+  expect(u.getByText("Başlat")).toBeTruthy();
 });

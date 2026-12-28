@@ -1,17 +1,23 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SessionProgressCard — Aktif seans ilerleme kartı.
- *
- * Python unified_control_window'daki seans timer göstergesinin React karşılığı.
+ * SessionProgressCard — süren seansın kartı (tasarım s. 12, 91, 141, 146): kalan süre en büyük yazı, altında Durdur ve ACİL DURDUR; geniş
+ * ekranda sağda çalışan bobinlerin çizimi. Ana Ekran ve Seans aynı kartı çizer.
  */
 import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing } from "react-native";
-import { useEffect as useEff, useRef as useR, type RefObject } from "react";
-import { colors, spacing, typography, rf, rs } from "@/theme/tokens";
+import { useEffect as useEff, useRef as useR, type ReactNode, type RefObject } from "react";
+import { Radio, Square } from "lucide-react-native";
+import { CabinDrawing, type CabinDrawingProps } from "@/components/ui/CabinDrawing";
+import { StopLabel } from "@/components/ui/StopLabel";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/yogunlukGosterimi";
 import { hedefEtiketi, modEtiketi } from "@/utils/seansDegerEtiketi";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { ondalikMetni } from "@/i18n/dil";
+import { clockText } from "@/utils/clockText";
 import type { BaslatmaTuru } from "@/types/domain";
 
 interface Props {
@@ -52,17 +58,19 @@ interface Props {
   stopping?: boolean;
   /** Bağlantı bayat/çevrimdışı: gösterilen süre/değerler GERÇEK ZAMANLI DOĞRULANAMIYOR → görsel işaretle. */
   stale?: boolean;
+  /** Bağlantı ve kart yerinde, yalnız seansın İLK ölçümü bekleniyor: ilk `STARTING_SECONDS` sn "doğrulanamadı" yerine "başlıyor" yazar. */
+  awaitingFirstData?: boolean;
+  /** AI Pro duraklıyor: süre ilerlemiyor; "KALAN" yanında yazar. */
+  paused?: boolean;
+  /** Hastanın / örneğin satırı ("Pamuk · Kedi · Sahip: Ayşe"); rozetin yanında yazar. */
+  subject?: ReactNode;
+  /** Kabin çizimi: genişte sağda, darda sürenin üstünde. */
+  cabin?: Pick<CabinDrawingProps, "running" | "connected" | "content">;
   /** UX-023 gizle mantığı: kartın ACİL DURDUR düğmesinin ref'i — ekran (Kontrol) `KendiDurdurmaIsareti hedef`'ine verir; kayan çubuk
    *  yalnız düğme görünür alandayken gizlenir. İşaret ekranda kalır (D5.E2 kapalı dünya: işaret yalnız ekran bileşeninde). */
   acilDurdurRef?: RefObject<View | null>;
 }
 
-/**
- * [S6 adım 4 / ekranB-8] HER ZAMAN 'mm:ss' — saatli dal KALDIRILDI.
- * Klinik seans kapağı 120 dk olduğu için en fazla 6 karakter çıkar ("120:00"). Saatli biçim
- * ("1:05:30") 320 px'te NORMAL yazı ölçeğinde bile taşıyordu; sistem ölçeği 1,3'te kart genişliğini
- * aşıp kırpılıyordu — hekimin KALAN süreyi okuyamaması hasta güvenliği açısından kabul edilemez.
- */
 /**
  * KRİTİK SAYISAL ALAN sözleşmesi: tek satır, sığmıyorsa KÜÇÜLTÜLEREK sığdırılır, sistem yazı
  * ölçeği burada 1,1 ile daha sıkı tavanlanır. Süre asla kırpılmaz/sarılmaz.
@@ -87,19 +95,11 @@ export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] |
   return enAz === enCok ? String(enAz) : `${enAz}–${enCok}`;
 }
 
-/**
- * SHP-13 d (tara.py 21-12, 360 px): altı karakterlik süre ("175:17", "120:00") 81 px'lik bloğa sığmıyor, web'de `adjustsFontSizeToFit`
- * uygulanmadığı için "175…" diye kesiliyordu. Küçültme BELİRLENİMCİ: altı ve üstü karakter küçük boy (web + yerel aynı).
- */
-function sureStili(metin: string) {
-  return metin.length >= 6 ? styles.timeValueUzun : null;
-}
+/** Başlatınca kartın ilk ölçümü birkaç saniye sonra gelir; bu süre içinde "VERİ DOĞRULANMADI" yanlış alarmdı (tasarım s. 91). */
+const STARTING_SECONDS = 3;
 
-function formatTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
+/** Kabin çizimi ancak bu genişlikte yana sığar: daha darında ACİL DURDUR eski enini koruyamaz. */
+const CABIN_BESIDE_MIN = 940;
 
 export function SessionProgressCard({
   isActive,
@@ -121,11 +121,24 @@ export function SessionProgressCard({
   onEmergencyStop,
   loading = false,
   stopping = false,
-  stale = false,
+  stale: staleData = false,
+  awaitingFirstData = false,
+  paused = false,
+  subject,
+  cabin,
   acilDurdurRef,
 }: Props) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const styles = useDesignStyles(createStyles);
+  const { contentWidth } = useResponsive();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
+  // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
+  const sawFreshData = useR(false);
+  if (!isActive) sawFreshData.current = false;
+  else if (!staleData) sawFreshData.current = true;
+  const starting = staleData && awaitingFirstData && !sawFreshData.current && elapsedSec <= STARTING_SECONDS;
+  const stale = staleData && !starting;
   const progress = durationSec > 0 ? Math.min(1, elapsedSec / durationSec) : 0;
   const indefinite = durationSec <= 0; // #72: süresiz seans → 00:00/%0 yerine "Süresiz"
   const pulseAnim = useR(new RNAnimated.Value(1)).current;
@@ -134,7 +147,7 @@ export function SessionProgressCard({
 
   useEff(() => {
     // Bayat veride nabız animasyonunu DURDUR: "canlı çalışıyor" izlenimi verme.
-    if (!isActive || stale) {
+    if (!isActive || staleData) {
       pulseAnim.setValue(1);
       return;
     }
@@ -149,229 +162,171 @@ export function SessionProgressCard({
     );
     loop.start();
     return () => loop.stop();
-  }, [isActive, stale]);
+  }, [isActive, staleData]);
 
   // INC-D-61: kart yalnız etkin seansta çizilir (UX-005; Kontrol ve Ana Ekran da öyle çağırır) — etkin değilken "AKTİF SEANS" asla görünmez.
   if (!isActive) return null;
 
+  const sureStili = (metin: string) => (metin.length >= 6 ? styles.longTime : null);
+  const remaining = indefinite ? t("seans.kart.suresiz") : clockText(remainingSec);
+  const beside = !d.phone && contentWidth >= CABIN_BESIDE_MIN;
+  const drawing = cabin ? (
+    <CabinDrawing
+      {...cabin}
+      maxWidth={beside ? 260 : 220}
+      accessibilityLabel={t("ana.kabinEtiketi", { bagli: cabin.connected.length, calisan: cabin.running?.length ?? 0 })}
+      testID="seans-kabin"
+    />
+  ) : null;
+  const start = baslatmaTuru ? (baslatmaTuru === "toplu" ? t("seans.kart.baslatmaToplu") : t("seans.kart.baslatmaBobin")) : null;
+
   return (
-    <View style={styles.card}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={[styles.activeBadge, stale && styles.staleBadge]}>
-          <RNAnimated.View testID="seans-nabiz-noktasi" style={[styles.pulseDot, stale && styles.staleDot, { transform: [{ scale: pulseAnim }] }]} />
-          <Text style={[styles.activeBadgeText, stale && styles.staleBadgeText]}>
-            {stale ? t("seans.kart.veriDogrulanmadi") : t("seans.kart.aktifSeans")}
+    <View style={[styles.card, stale && styles.staleCard]}>
+      <View style={styles.body}>
+        <View style={styles.header}>
+          <View style={[styles.badge, (stale || starting) && styles.staleBadge]}>
+            <RNAnimated.View testID="seans-nabiz-noktasi" style={{ transform: [{ scale: pulseAnim }] }}>
+              <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />
+            </RNAnimated.View>
+            <Text style={[styles.badgeText, (stale || starting) && styles.staleText]}>
+              {stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : t("seans.kart.aktifSeans")}
+            </Text>
+          </View>
+          {subject}
+          <View style={styles.modeRow}>
+            <Text style={styles.mode}>{modEtiketi(t, mode)}</Text>
+            {start ? <Text style={styles.mode} testID="seans-baslatma-turu">{start}</Text> : null}
+            {hedef ? <Text style={styles.mode} testID="seans-hedef">{t("seans.kart.hedef", { hedef: hedefEtiketi(t, hedef) })}</Text> : null}
+          </View>
+        </View>
+
+        {stale && (
+          <Text style={styles.staleNote} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {t("seans.kart.bayatBaglanti")}
           </Text>
-        </View>
-        <Text style={styles.modeText}>{modEtiketi(t, mode)}</Text>
-      </View>
-      {baslatmaTuru && (
-        <Text style={styles.baslatmaTuruText} testID="seans-baslatma-turu">
-          {baslatmaTuru === "toplu" ? t("seans.kart.baslatmaToplu") : t("seans.kart.baslatmaBobin")}
-        </Text>
-      )}
-      {hedef ? <Text style={styles.baslatmaTuruText} testID="seans-hedef">{t("seans.kart.hedef", { hedef: hedefEtiketi(t, hedef) })}</Text> : null}
-
-      {stale && (
-        <Text style={styles.staleNote}
-          accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {t("seans.kart.bayatBaglanti")}
-        </Text>
-      )}
-
-      {/* Progress bar */}
-      <View style={styles.progressBg}>
-        <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` as any }]} />
-      </View>
-
-      {/* Times */}
-      <View style={styles.timeRow}>
-        <View style={styles.timeBlock}>
-          <Text style={styles.timeLabel}>{t("seans.kart.gecen")}</Text>
-          <Text style={[styles.timeValue, sureStili(formatTime(elapsedSec))]} {...SURE_METNI}>{formatTime(elapsedSec)}</Text>
-        </View>
-        <View style={styles.timeBlockCenter}>
-          <Text style={styles.progressPct}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
-        </View>
-        <View style={[styles.timeBlock, { alignItems: "flex-end" }]}>
-          <Text style={styles.timeLabel}>{t("seans.kart.kalan")}</Text>
-          <Text
-            style={[
-              styles.timeValue,
-              sureStili(indefinite ? "" : formatTime(remainingSec)),
-              { color: indefinite ? colors.textMuted : remainingSec < 60 ? "#ef4444" : colors.primary },
-            ]}
-            {...SURE_METNI}
-          >
-            {indefinite ? t("seans.kart.suresiz") : formatTime(remainingSec)}
-          </Text>
-        </View>
-      </View>
-
-      {/* Params */}
-      <View style={styles.paramRow}>
-        <ParamChip label={t("seans.kart.frekans")} value={`${frekans} Hz`} />
-        {/* ⚠️ İKİ FARKLI YOĞUNLUK — ETİKET HANGİSİ OLDUĞUNU SÖYLER.
-            M3 (denetim 2026-09-03): reçete mT'si CIHAZA GÖNDERİLMEZ (STM/ESP paketi mT
-            taşımaz), yalnız kayda yazılır; FREKANS ile yan yana eşit gösterilince operatör
-            uygulanan doz sanıyordu → "(kayıt)" etiketi o beklentiyi düzeltir.
-            2026-09-11 (sahip): STM'e MLX90393 bağlandı → GERÇEK ölçüm varken onu göster ve
-            etiketi "(ölçülen)" yap. ⚠️ Ölçüm yokken 0 GÖSTERİLMEZ: reçeteye düşülür ve
-            etiket yine "(kayıt)" olur — "0 mT ölçtük" demek, ölçmediğimizi ölçtük demektir.
-            D1.89: kural TEK KAYNAKTA (`canliYogunluk`): reçete yoksa "—" (eskiden "0 mT"); AI Pro'nun bobin 1 duty'si
-            "DUTY … %x" (eskiden "YOĞUNLUK (kayıt) 37 mT"). */}
-        <ParamChip label={YOGUNLUK_ETIKETI_BUYUK[yogunluk.tur]} value={yogunluk.deger} />
-        {/* SEANS TEPESİ — ayrı rozet, ayrı soru.
-            "Şu an ne veriyoruz" (ölçülen, saniyelik) ile "bu seansta en fazla ne verdik"
-            (tepe) farklı sayılardır: anlık değer darbe fazına ve ayar değişimine göre
-            oynar, tepe ise asla düşmez. Tek rozette birleştirmek operatörü yanıltırdı —
-            frekansı değiştirince düşmeyen bir "ölçüm" görürdü.
-            ⚠️ Ölçüm yokken ÇİZİLMEZ: 0 göstermek "0 mT ölçtük" demektir. */}
-        {measuredPeakMt != null && (
-          <ParamChip label={t("seans.kart.tepe")} value={`${ondalikMetni(measuredPeakMt, 2)} mT`} />
         )}
-      </View>
 
-      {/* Buttons */}
-      <View style={styles.btnRow}>
-        {/* ⚠️ D1.82 · Y47 (sahip): durdurma düğmesi istek sürerken KİLİTLENMEZ. Eskiden `disabled={loading}` idi:
-            başlatma ya da durdurma isteği askıdayken (≤ 8 sn) ikinci basış yutuluyordu. `loading` yalnız etikettir;
-            ikinci basış yeni bir `/session/stop` gönderir (idempotent). */}
-        <TouchableOpacity style={[styles.btnStop, loading && styles.btnBusy]} onPress={onStop}
-          accessibilityRole="button" accessibilityState={{ busy: loading }}
-          accessibilityLabel={t("seans.kart.durdurEtiketi")}>
-          <Text style={styles.btnStopText} numberOfLines={1} adjustsFontSizeToFit>
-            {loading ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
-          </Text>
-        </TouchableOpacity>
-        {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. */}
-        <TouchableOpacity ref={acilDurdurRef} style={styles.btnEmergency} onPress={onEmergencyStop}
-          accessibilityRole="button" accessibilityState={{ busy: stopping }}
-          accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
-          {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. Eskiden
-              `numberOfLines={1} adjustsFontSizeToFit` idi: react-native-web sığdırmayı uygulamaz → 360 px'te "🚨 EMERGEN…". */}
-          <Text style={styles.btnEmergencyText}>
-            {stopping ? kritikMetin("guvenlik.acilDurdur.durduruluyor") : kritikMetin("guvenlik.acilDurdur.dugme")}
-          </Text>
-        </TouchableOpacity>
+        {beside ? null : drawing}
+
+        {/* SHP-13 d: satır sarar, süre bloğu daralmaz — "175:17" gibi altı karakterlik süre kesilmez. */}
+        <View style={styles.figures}>
+          <Figure label={paused && !stale ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
+            <Text
+              style={[styles.remaining, sureStili(indefinite ? "" : remaining), indefinite ? styles.quiet : remainingSec < 60 && styles.lastMinute]}
+              {...SURE_METNI}
+            >
+              {remaining}
+            </Text>
+          </Figure>
+          <Figure label={t("seans.kart.gecen")}>
+            <Text style={styles.figure} {...SURE_METNI}>{clockText(elapsedSec)}</Text>
+          </Figure>
+          <Figure label={t("seans.kart.frekans")}>
+            <Text style={styles.figure}>{`${frekans} Hz`}</Text>
+          </Figure>
+          {/* ⚠️ İKİ FARKLI YOĞUNLUK — ETİKET HANGİSİ OLDUĞUNU SÖYLER.
+              M3 (denetim 2026-09-03): reçete mT'si CIHAZA GÖNDERİLMEZ (STM/ESP paketi mT
+              taşımaz), yalnız kayda yazılır; FREKANS ile yan yana eşit gösterilince operatör
+              uygulanan doz sanıyordu → "(kayıt)" etiketi o beklentiyi düzeltir.
+              2026-09-11 (sahip): STM'e MLX90393 bağlandı → GERÇEK ölçüm varken onu göster ve
+              etiketi "(ölçülen)" yap. ⚠️ Ölçüm yokken 0 GÖSTERİLMEZ: reçeteye düşülür ve
+              etiket yine "(kayıt)" olur — "0 mT ölçtük" demek, ölçmediğimizi ölçtük demektir.
+              D1.89: kural TEK KAYNAKTA (`canliYogunluk`): reçete yoksa "—" (eskiden "0 mT"); AI Pro'nun bobin 1 duty'si
+              "DUTY … %x" (eskiden "YOĞUNLUK (kayıt) 37 mT"). */}
+          <Figure label={YOGUNLUK_ETIKETI_BUYUK[yogunluk.tur]}>
+            <Text style={styles.figure}>{yogunluk.deger}</Text>
+          </Figure>
+          {/* SEANS TEPESİ — ayrı rozet, ayrı soru.
+              "Şu an ne veriyoruz" (ölçülen, saniyelik) ile "bu seansta en fazla ne verdik"
+              (tepe) farklı sayılardır: anlık değer darbe fazına ve ayar değişimine göre
+              oynar, tepe ise asla düşmez. Tek rozette birleştirmek operatörü yanıltırdı —
+              frekansı değiştirince düşmeyen bir "ölçüm" görürdü.
+              ⚠️ Ölçüm yokken ÇİZİLMEZ: 0 göstermek "0 mT ölçtük" demektir. */}
+          {measuredPeakMt != null && (
+            <Figure label={t("seans.kart.tepe")}>
+              <Text style={styles.figure}>{`${ondalikMetni(measuredPeakMt, 2)} mT`}</Text>
+            </Figure>
+          )}
+          <Text style={styles.percent}>{indefinite ? "∞" : t("ai.ortak.yuzde", { deger: Math.round(progress * 100) })}</Text>
+        </View>
+
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` as any }]} />
+        </View>
+
+        <View style={styles.buttons}>
+          {/* ⚠️ D1.82 · Y47 (sahip): durdurma düğmesi istek sürerken KİLİTLENMEZ. Eskiden `disabled={loading}` idi:
+              başlatma ya da durdurma isteği askıdayken (≤ 8 sn) ikinci basış yutuluyordu. `loading` yalnız etikettir;
+              ikinci basış yeni bir `/session/stop` gönderir (idempotent). Ortak `Button` çift basışı yuttuğu için burada kullanılmaz. */}
+          <TouchableOpacity style={styles.stop} onPress={onStop}
+            accessibilityRole="button" accessibilityState={{ busy: loading }}
+            accessibilityLabel={t("seans.kart.durdurEtiketi")}>
+            <Square color={colors.text} size={d.control.icon - 3} />
+            <Text style={styles.stopText}>{loading ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}</Text>
+          </TouchableOpacity>
+          {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. Eni ve boyu eski düğmeden
+              küçük olamaz (Y221, Y551). */}
+          <TouchableOpacity ref={acilDurdurRef} style={[styles.emergency, d.phone && styles.emergencyPhone]} onPress={onEmergencyStop}
+            accessibilityRole="button" accessibilityState={{ busy: stopping }}
+            accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
+            {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. */}
+            <StopLabel
+              textStyle={styles.emergencyText}
+              text={stopping ? kritikMetin("guvenlik.acilDurdur.durduruluyor") : kritikMetin("guvenlik.acilDurdur.dugme")}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
+      {beside && drawing ? <View style={styles.cabin}>{drawing}</View> : null}
     </View>
   );
 }
 
-function ParamChip({ label, value }: { label: string; value: string }) {
+function Figure({ label, children }: { label: string; children: ReactNode }) {
+  const styles = useDesignStyles(createStyles);
   return (
-    <View style={styles.paramChip}>
-      <Text style={styles.paramLabel}>{label}</Text>
-      <Text style={styles.paramValue}>{value}</Text>
+    <View>
+      <Text style={styles.label}>{label}</Text>
+      {children}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-
-  card: {
-    backgroundColor: "#0f1729",
-    borderRadius: 16,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: "#22c55e44",
-    shadowColor: "#22c55e",
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    gap: spacing.md,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  activeBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    backgroundColor: "#22c55e22",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  pulseDot: {
-    width: rs(8),
-    height: rs(8),
-    borderRadius: 4,
-    backgroundColor: "#22c55e",
-  },
-  activeBadgeText: { color: "#22c55e", fontWeight: "700", fontSize: typography.small },
-  modeText: { color: colors.textMuted, fontSize: typography.small },
-  baslatmaTuruText: { color: colors.textMuted, fontSize: typography.small, marginBottom: spacing.xs },
-  staleBadge: { backgroundColor: "#f59e0b22" },
-  staleDot: { backgroundColor: "#f59e0b" },
-  staleBadgeText: { color: "#f59e0b" },
-  staleNote: {
-    color: "#f59e0b",
-    fontSize: typography.small,
-    fontWeight: "600",
-    backgroundColor: "#f59e0b18",
-    borderRadius: 8,
-    padding: spacing.sm,
-  },
-
-  progressBg: {
-    height: rs(8),
-    backgroundColor: "#1e293b",
-    borderRadius: 4,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#22c55e",
-    borderRadius: 4,
-  },
-
-  timeRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  timeBlock: { flex: 1 },
-  // SHP-13 d: yüzde bloğu dar → iki süre bloğuna yer kalır (360 px'te ~81 → ~105 px).
-  timeBlockCenter: { flex: 0.6, alignItems: "center" },
-  // [S6/S7-10] 10 px etiket 320 px'te 9 px'e düşüyordu; taban typography.small (11).
-  timeLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", letterSpacing: 1 },
-  timeValue: { color: colors.text, fontSize: typography.title, fontWeight: "800", fontVariant: ["tabular-nums"] as any },
-  timeValueUzun: { fontSize: rf(19) },
-  progressPct: { color: "#22c55e", fontSize: typography.subtitle, fontWeight: "700" },
-
-  paramRow: { flexDirection: "row", gap: spacing.sm },
-  paramChip: {
-    flex: 1,
-    backgroundColor: "#1e293b",
-    borderRadius: 8,
-    padding: spacing.sm,
-    alignItems: "center",
-  },
-  paramLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700", letterSpacing: 1 },
-  paramValue: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
-
-  btnRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
-  btnStop: {
-    flex: 1,
-    backgroundColor: "#1e293b",
-    borderRadius: 10,
-    padding: spacing.md,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#475569",
-  },
-  btnStopText: { color: colors.text, fontWeight: "700" },
-  btnBusy: { opacity: 0.55 },
-  btnEmergency: {
-    flex: 1,
-    backgroundColor: "#ef4444",
-    borderRadius: 10,
-    padding: spacing.md,
-    alignItems: "center",
-  },
-  btnEmergencyText: { color: "#fff", fontWeight: "800", textAlign: "center" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    card: { flexDirection: "row", backgroundColor: colors.surface, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.accent },
+    staleCard: { borderColor: colors.warnLine },
+    body: { flex: 1, minWidth: 0, gap: d.space.md, padding: d.layout.pad },
+    cabin: { width: 260 + 2 * d.space.lg, paddingHorizontal: d.space.lg, justifyContent: "center", borderLeftWidth: 1, borderLeftColor: colors.line },
+    header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
+    badge: { flexDirection: "row", alignItems: "center", gap: d.space.sm - 2, paddingHorizontal: d.space.md - 2, paddingVertical: d.space.xs, borderRadius: radius.pill, backgroundColor: colors.goodSoft },
+    badgeText: { color: colors.good, fontSize: d.type.small, fontWeight: "700" },
+    staleBadge: { backgroundColor: colors.warnSoft },
+    staleText: { color: colors.warn },
+    modeRow: { flexDirection: "row", flexWrap: "wrap", columnGap: d.space.md },
+    mode: { color: colors.textSecondary, fontSize: d.type.small },
+    staleNote: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+    figures: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", columnGap: d.phone ? d.space.lg : d.space.xl, rowGap: d.space.sm },
+    label: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "600" },
+    remaining: { color: colors.text, fontSize: d.type.figure, lineHeight: Math.round(d.type.figure * 1.15), fontWeight: "700", fontVariant: ["tabular-nums"] },
+    longTime: { fontSize: Math.round(d.type.figure * 0.8) },
+    lastMinute: { color: colors.dangerText },
+    quiet: { color: colors.textSecondary },
+    figure: { color: colors.text, fontSize: d.type.section, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    percent: { marginLeft: "auto", color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    track: { height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, overflow: "hidden" },
+    fill: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.accent },
+    buttons: { flexDirection: "row", gap: d.space.md },
+    stop: {
+      flex: 1, minHeight: d.control.main, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm,
+      paddingHorizontal: d.space.sm, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine,
+    },
+    stopText: { flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    // Eski düğme: telefonda 134 × 62, bilgisayarda kartın yarısı × 48.
+    emergency: {
+      flex: d.phone ? 1.3 : 2.4, minHeight: d.control.main, alignItems: "center", justifyContent: "center",
+      paddingHorizontal: d.space.sm, borderRadius: radius.control, backgroundColor: colors.stop,
+    },
+    emergencyPhone: { minHeight: 62 },
+    emergencyText: { color: colors.onStop, fontSize: d.type.body + 1, fontWeight: "800", textAlign: "center" },
+  });

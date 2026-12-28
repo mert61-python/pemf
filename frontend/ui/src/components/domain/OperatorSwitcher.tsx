@@ -22,16 +22,21 @@
  * menüsünü açar (`HesapMenusu` — açık hesaplar, geçiş, ekleme, hesap başına çıkış). Metin hesap (e-posta) ile hekimi (PIN) AYIRIR.
  */
 import { useCallback, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
-import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
-import { KeyRound, Lock, LogIn, LogOut, UserCheck, UserPlus } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ArrowRightLeft, Check, KeyRound, Lock, LogOut, Mail, User, UserPlus, Users } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { List, ListRow } from "@/components/ui/ListRow";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
 import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { kimlikDbOkunamiyorMetni } from "@/utils/patientScope";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -46,15 +51,18 @@ export const terimler = (t: TFunction) => ({
 
 export type Kip = "veterinarian" | "researcher" | "pet_owner";
 
-export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
-  /** TE-14 (g): dar ekran — çip başlığın altındaki sütuna sığar (genişliği aşmaz). */
-  dar?: boolean;
+/** `full`: ad ya da e-posta · `account`: "Hesap" · `icon`: yalnız simge · `row`: menü satırı (telefon). Sesli okuma hepsinde aynı. */
+export type OperatorChip = "full" | "account" | "icon" | "row";
+
+export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
+  chip?: OperatorChip;
   /** CH1: e-posta hesapları menüsünü aç (AppShell → `HesapMenusu`) — "E-posta hesapları" bağlantısı onu çağırır. */
   onBaskaHesap?: () => void;
   /** Etkin arayüz profili (yalnız metin ve Ev Sahibi tek-kullanıcı sadeleştirmesi için; erişim kapısı DEĞİL). */
   kip?: Kip | null;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { session } = useAuth();
   const sessionEmail = session?.email ?? "";
   // Sağlayıcı yoksa (ör. AppShell'i tek başına render eden testler) çip HİÇ çizilmez —
@@ -150,199 +158,147 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
       : !secili ? t("hesap.operator.pasifListedenSec", { tekil: terim.tekil })
       : pin.length !== PIN_UZUNLUK ? t("hesap.operator.pasifPinGir") : "");
 
+  // Kayıt yazan işlemler seçili kişi ister: kimse seçili değilken çip uyarı renginde (tek kullanıcılı cihazda e-posta uyarı değildir).
+  const secilmeli = !active && (multiUser || kimlikDbOkunamiyor);
+  const renk = secilmeli ? colors.warn : colors.textSecondary;
+  const baslik = kayitKipi
+    ? (eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol"))
+    : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik });
+  const listeyeDon = () => { setKayitKipi(false); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(false); };
+  const kayitAc = () => {
+    setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(!!benimKaydim);
+    if (benimKaydim) setAd(benimKaydim.display_name);
+  };
+  const hesaplariAc = () => { kapat(); onBaskaHesap?.(); };
+  const rakam = (v: string) => v.replace(/\D/g, "").slice(0, PIN_UZUNLUK);
+
   return (
     <>
-      <TouchableOpacity style={[styles.cip, dar && styles.cipDar]} testID="operator-cipi" onPress={() => setAcik(true)}
+      <Pressable style={chip === "row" ? s.row : s.chip} testID="operator-cipi" onPress={() => setAcik(true)}
         accessibilityRole="button"
         accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { display_name: active.display_name })
           : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : t("hesap.operator.operatorSecEtiketi")}>
-        <UserCheck color={active ? colors.primary : colors.warning} size={rs(14)} />
-        <Text style={[styles.cipText, !active && { color: colors.warning }]} numberOfLines={1}>{etiket}</Text>
-      </TouchableOpacity>
+        <User color={renk} size={s.icon.width} />
+        {chip === "icon" ? null : (
+          <Text style={[chip === "row" ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={1}>
+            {chip === "account" ? t("hesap.operator.hesap") : etiket}
+          </Text>
+        )}
+      </Pressable>
 
-      <Modal visible={cizilir} transparent animationType="fade" onRequestClose={kapat}>
-        {/* [S4 adım 5] Perde KAV (yalnız iOS 'padding'; Android Modal kendi penceresini daraltır),
-            kart yüksekliği %92. PIN alanı klavye açılınca yatay telefonda ekran dışında kalıyordu. */}
-        <KeyboardAvoidingView style={styles.perde} behavior={KAV_BEHAVIOR_MODAL}>
-          <Card style={styles.kart}>
-            <ScrollView
-              contentContainerStyle={styles.govde}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-            <Text style={styles.baslik}>
-              {kayitKipi ? (eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")) : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik })}
-            </Text>
-
+      <ScrollableModalCard
+        visible={cizilir}
+        onRequestClose={kapat}
+        title={baslik}
+        icon={<Users />}
+        align="auto"
+        testID="operator-penceresi"
+        footer={(
+          <ModalActions>
+            <Button variant="secondary" size="lg" label={t("ortak.kapat")} onPress={kapat} />
             {yalnizHesap ? (
-              <Text style={styles.not} testID="operator-aciklama">
-                {session?.email ? t("hesap.operator.girisYapilanHesap", { email: session.email }) : ""}{t("hesap.operator.baskaHesapAciklama")}
-              </Text>
+              onBaskaHesap ? <Button label={t("kabuk.profil.epostaHesaplari")} accessibilityLabel={t("kabuk.profil.epostaHesaplari")} icon={<Mail />} onPress={hesaplariAc} /> : null
             ) : kayitKipi ? (
-              <>
-                <Text style={styles.not} testID="operator-aciklama">
-                  {eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: sessionEmail }) : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
-                </Text>
-                <TextInput style={styles.girisAd} value={ad} onChangeText={setAd}
-                  placeholder={t("hesap.operator.gorunenAdYer")} placeholderTextColor={colors.textSubtle}
-                  accessibilityLabel={t("hesap.operator.gorunenAd")} />
-                {eskiPinGerek ? (
-                  <TextInput style={styles.giris} value={eskiPin}
-                    onChangeText={(v) => setEskiPin(v.replace(/\D/g, "").slice(0, PIN_UZUNLUK))}
-                    placeholder={t("hesap.operator.mevcutPinYer")} placeholderTextColor={colors.textSubtle}
-                    keyboardType="number-pad" secureTextEntry maxLength={PIN_UZUNLUK}
-                    accessibilityLabel={t("hesap.operator.mevcutPin")} />
-                ) : null}
-              </>
+              <Button label={mesgul ? t("hesap.operator.kaydediliyor") : eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.kaydol")}
+                accessibilityLabel={eskiPinGerek ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.kaydol")}
+                disabled={kaydolPasif} onPress={kaydet} />
             ) : (
-              <>
-              <Text style={styles.not} testID="operator-aciklama">
-                {t("hesap.operator.ortakKullanimAciklama", { cogul: terim.cogul })}
-              </Text>
-              <ScrollView style={styles.liste} nestedScrollEnabled>
-                {/* Y113: kimlik DB'si okunamıyorsa "kayıtlı operatör yok" DENMEZ — arıza + çare. */}
-                {kimlikDbOkunamiyor ? (
-                  <Text style={[styles.not, { color: colors.warning }]} accessibilityRole="alert">{kimlikDbOkunamiyorMetni()}</Text>
-                ) : null}
-                {operators.length === 0 ? (
-                  kimlikDbOkunamiyor ? null : <Text style={styles.not}>{t("hesap.operator.kayitliYok", { tekil: terim.tekil })}</Text>
-                ) : operators.map((o) => (
-                  <TouchableOpacity key={o.email}
-                    style={[styles.satir, secili === o.email && styles.satirSecili]}
-                    onPress={() => { setSecili(o.email); setPin(""); setHata(""); }}
-                    accessibilityRole="button" accessibilityLabel={t("hesap.operator.secEtiketi", { ad: o.display_name || o.email })}>
-                    <Text style={styles.satirAd} numberOfLines={1}>{o.display_name || o.email}</Text>
-                    {o.locked ? <Lock color={colors.danger} size={rs(13)} /> : null}
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-              </>
+              <Button label={mesgul ? t("hesap.operator.dogrulaniyor") : t("hesap.operator.gecisYap")} icon={<ArrowRightLeft />}
+                accessibilityLabel={t("hesap.operator.gecisYapEtiketi")} disabled={gecisPasif} onPress={gecisYap} />
             )}
+          </ModalActions>
+        )}
+      >
+        <Text style={s.note} testID="operator-aciklama">
+          {yalnizHesap
+            ? `${session?.email ? t("hesap.operator.girisYapilanHesap", { email: session.email }) : ""}${t("hesap.operator.baskaHesapAciklama")}`
+            : !kayitKipi ? t("hesap.operator.ortakKullanimAciklama", { cogul: terim.cogul })
+            : eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: sessionEmail })
+            : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
+        </Text>
 
-            {!yalnizHesap && (secili || kayitKipi) ? (
-              <TextInput style={styles.giris} value={pin} onChangeText={(v) => setPin(v.replace(/\D/g, "").slice(0, PIN_UZUNLUK))}
-                placeholder={eskiPinGerek ? t("hesap.operator.yeniPinYer") : t("hesap.operator.pinYer")}
-                placeholderTextColor={colors.textSubtle}
-                keyboardType="number-pad" secureTextEntry maxLength={PIN_UZUNLUK}
-                accessibilityLabel={t("hesap.operator.pin")} />
+        {yalnizHesap ? null : kayitKipi ? (
+          <>
+            <TextField label={t("hesap.operator.gorunenAd")} value={ad} onChangeText={setAd} placeholder={t("hesap.operator.gorunenAdYer")} />
+            {eskiPinGerek ? (
+              <TextField label={t("hesap.operator.mevcutPin")} value={eskiPin} onChangeText={(v) => setEskiPin(rakam(v))} icon={<Lock />}
+                placeholder={t("hesap.operator.mevcutPinYer")} keyboardType="number-pad" secureTextEntry maxLength={PIN_UZUNLUK} />
             ) : null}
-
-            {hata ? <Text style={styles.hata}>{hata}</Text> : null}
-            {/* SG.G7: pasif düğmenin NEDENİ — düğme basılmıyorsa neden basılmadığı söylenir. */}
-            {!yalnizHesap && pasifNedeni ? <Text style={styles.not} testID="operator-pasif-nedeni">{pasifNedeni}</Text> : null}
-
-            <View style={styles.satirBtn}>
-              {yalnizHesap ? (
-                onBaskaHesap ? (
-                  <TouchableOpacity style={styles.birincil} onPress={() => { kapat(); onBaskaHesap(); }}
-                    accessibilityRole="button" accessibilityLabel={t("kabuk.profil.epostaHesaplari")}>
-                    <Text style={styles.birincilText}>{t("kabuk.profil.epostaHesaplari")}</Text>
-                  </TouchableOpacity>
-                ) : null
-              ) : kayitKipi ? (
-                <TouchableOpacity style={[styles.birincil, kaydolPasif && styles.birincilPasif]} onPress={kaydet}
-                  disabled={kaydolPasif}
-                  accessibilityRole="button" accessibilityState={{ disabled: kaydolPasif }}
-                  accessibilityLabel={eskiPinGerek ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.kaydol")}>
-                  <Text style={[styles.birincilText, kaydolPasif && styles.birincilTextPasif]}>
-                    {mesgul ? t("hesap.operator.kaydediliyor") : eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.kaydol")}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity style={[styles.birincil, gecisPasif && styles.birincilPasif]} disabled={gecisPasif}
-                  onPress={gecisYap} accessibilityRole="button" accessibilityState={{ disabled: gecisPasif }}
-                  accessibilityLabel={t("hesap.operator.gecisYapEtiketi")}>
-                  <Text style={[styles.birincilText, gecisPasif && styles.birincilTextPasif]}>{mesgul ? t("hesap.operator.dogrulaniyor") : t("hesap.operator.gecisYap")}</Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity style={styles.ikincil} onPress={kapat}
-                accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
-                <Text style={styles.ikincilText}>{t("ortak.kapat")}</Text>
-              </TouchableOpacity>
-            </View>
-
-            {!yalnizHesap && !kayitKipi && onBaskaHesap ? (
-              <TouchableOpacity style={[styles.metinBtn, { minHeight: touch.min }]} onPress={() => { kapat(); onBaskaHesap(); }}
-                accessibilityRole="button" accessibilityLabel={t("kabuk.profil.epostaHesaplari")}>
-                <LogIn color={colors.primary} size={rs(13)} />
-                <Text style={styles.metinBtnText}>{t("hesap.operator.epostaHesaplariDegistirEkle")}</Text>
-              </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            {/* Y113: kimlik DB'si okunamıyorsa "kayıtlı operatör yok" DENMEZ — arıza + çare. */}
+            {kimlikDbOkunamiyor ? <Text style={s.warn} accessibilityRole="alert">{kimlikDbOkunamiyorMetni()}</Text>
+              : operators.length === 0 ? <Text style={s.note}>{t("hesap.operator.kayitliYok", { tekil: terim.tekil })}</Text> : null}
+            {operators.length > 0 ? (
+              <View style={s.list}>
+                <List>
+                  {operators.map((o) => {
+                    const kisi = o.display_name || o.email;
+                    const etkin = o.email === active?.email;
+                    return (
+                      <ListRow
+                        key={o.email}
+                        title={kisi}
+                        subtitle={etkin ? t("hesap.operator.buCihazdaEtkin") : t("hesap.operator.kayitliKisi", { tekil: terim.tekil })}
+                        icon={<User />}
+                        selected={secili === o.email}
+                        onPress={() => { setSecili(o.email); setPin(""); setHata(""); }}
+                        accessibilityLabel={t("hesap.operator.secEtiketi", { ad: kisi })}
+                        meta={o.locked ? <Badge tone="danger" icon={<Lock />} label={t("hesap.operator.kilitli")} />
+                          : etkin ? <Badge tone="good" icon={<Check />} label={t("hesap.operator.etkin")} /> : undefined}
+                      />
+                    );
+                  })}
+                </List>
+              </View>
             ) : null}
+          </>
+        )}
 
-            <View style={styles.altSatir}>
-              {yalnizHesap ? <View /> : !kayitKipi ? (
-                <TouchableOpacity style={styles.metinBtn}
-                  onPress={() => {
-                    setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(!!benimKaydim);
-                    if (benimKaydim) setAd(benimKaydim.display_name);
-                  }}
-                  accessibilityRole="button" accessibilityLabel={benimKaydim ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.buCihazaKaydol")}>
-                  {benimKaydim ? <KeyRound color={colors.primary} size={rs(13)} /> : <UserPlus color={colors.primary} size={rs(13)} />}
-                  <Text style={styles.metinBtnText}>{benimKaydim ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")}</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity style={styles.metinBtn}
-                  onPress={() => { setKayitKipi(false); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(false); }}
-                  accessibilityRole="button" accessibilityLabel={t("hesap.operator.listeyeDonEtiketi")}>
-                  <Text style={styles.metinBtnText}>{t("hesap.operator.listeyeDon")}</Text>
-                </TouchableOpacity>
-              )}
-              {active ? (
-                <TouchableOpacity style={styles.metinBtn} onPress={() => { lock(); kapat(); }}
-                  accessibilityRole="button" accessibilityLabel={t("hesap.operator.kilitleEtiketi")}>
-                  <LogOut color={colors.textMuted} size={rs(13)} />
-                  <Text style={[styles.metinBtnText, { color: colors.textMuted }]}>{t("hesap.operator.kilitle")}</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-            </ScrollView>
-          </Card>
-        </KeyboardAvoidingView>
-      </Modal>
+        {!yalnizHesap && (secili || kayitKipi) ? (
+          <TextField label={t("hesap.operator.pin")} value={pin} onChangeText={(v) => setPin(rakam(v))} icon={<Lock />}
+            placeholder={eskiPinGerek ? t("hesap.operator.yeniPinYer") : t("hesap.operator.pinYer")}
+            keyboardType="number-pad" secureTextEntry maxLength={PIN_UZUNLUK} />
+        ) : null}
+
+        {hata ? <Text style={s.error} accessibilityRole="alert">{hata}</Text> : null}
+        {/* SG.G7: pasif düğmenin NEDENİ — düğme basılmıyorsa neden basılmadığı söylenir. */}
+        {!yalnizHesap && pasifNedeni ? <Text style={s.note} testID="operator-pasif-nedeni">{pasifNedeni}</Text> : null}
+
+        {yalnizHesap ? null : (
+          <View style={s.links}>
+            {!kayitKipi && onBaskaHesap ? (
+              <Button variant="link" size="sm" icon={<Mail />} label={t("hesap.operator.epostaHesaplariDegistirEkle")}
+                accessibilityLabel={t("kabuk.profil.epostaHesaplari")} onPress={hesaplariAc} />
+            ) : null}
+            {kayitKipi ? <Button variant="link" size="sm" label={t("hesap.operator.listeyeDon")} accessibilityLabel={t("hesap.operator.listeyeDonEtiketi")} onPress={listeyeDon} />
+              : benimKaydim ? <Button variant="link" size="sm" icon={<KeyRound />} label={t("hesap.operator.pinDegistir")} accessibilityLabel={t("hesap.operator.pinDegistirEtiketi")} onPress={kayitAc} />
+              : <Button variant="link" size="sm" icon={<UserPlus />} label={t("hesap.operator.buCihazaKaydol")} accessibilityLabel={t("hesap.operator.buCihazaKaydol")} onPress={kayitAc} />}
+            {active ? (
+              <Button variant="link" size="sm" icon={<LogOut />} label={t("hesap.operator.kilitle")} accessibilityLabel={t("hesap.operator.kilitleEtiketi")}
+                onPress={() => { lock(); kapat(); }} />
+            ) : null}
+          </View>
+        )}
+      </ScrollableModalCard>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  // K6 (koordinatör 22-12, E:G5b-5): çip başlıktaki öteki dokunulabilirler gibi ölçekle küçülmeyen `touch.min` tabanında (eskiden ~26 px).
-  cip: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(5),
-         paddingHorizontal: spacing.sm, borderRadius: radius.md, borderWidth: 1,
-         borderColor: colors.border, backgroundColor: colors.panel, maxWidth: rs(190), minHeight: touch.min },
-  // TE-14 (g): dar ekranda başlığın altında — sütunun genişliğini AŞMAZ, ad "…" ile kısalır
-  cipDar: { maxWidth: "100%", alignSelf: "flex-start" },
-  cipText: { color: colors.text, fontSize: rf(11), fontWeight: "700", flexShrink: 1 },
-  perde: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center",
-           padding: spacing.md },
-  kart: { width: "100%", maxWidth: rs(420), maxHeight: "92%" },
-  govde: { gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(16), fontWeight: "800" },
-  not: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  // [S4 adım 5] Sabit rs(200) yatay telefonda kartın tamamını yiyordu; kart zaten %92 ile
-  // sınırlı ve gövde kaydırılıyor → iç liste tavanı düşürüldü, nestedScrollEnabled kalıyor.
-  liste: { maxHeight: rs(160), borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  satir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-           paddingVertical: rs(11), paddingHorizontal: spacing.md,
-           borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: touch.min },
-  satirSecili: { backgroundColor: colors.panel },
-  satirAd: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "600" },
-  giris: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
-           borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(14),
-           letterSpacing: rs(2), minHeight: touch.min },
-  // SG.G7: ad alanı PIN'in harf aralıklı stilini TAŞIMAZ ("G ö r ü n e n …" görünüyordu).
-  girisAd: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
-             borderRadius: radius.md, color: colors.text, padding: spacing.sm, fontSize: rf(14), minHeight: touch.min },
-  hata: { color: colors.danger, fontSize: rf(12) },
-  satirBtn: { flexDirection: "row", gap: spacing.sm },
-  birincil: { flex: 1, backgroundColor: colors.cyan, borderRadius: radius.md,
-              paddingVertical: rs(11), alignItems: "center", minHeight: touch.min, justifyContent: "center" },
-  birincilText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  // SG.G7: pasif durum GÖRÜNÜR (eskiden etkin düğmeyle aynıydı → "basılmıyor").
-  birincilPasif: { backgroundColor: colors.border, opacity: 0.6 },
-  birincilTextPasif: { color: colors.textMuted },
-  ikincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
-             paddingVertical: rs(11), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
-  ikincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-  altSatir: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  metinBtn: { flexDirection: "row", alignItems: "center", gap: rs(5), paddingVertical: rs(6) },
-  metinBtnText: { color: colors.primary, fontSize: rf(12), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    // K6 (koordinatör 22-12, E:G5b-5): çip başlıktaki öteki dokunulabilirler gibi en az dokunma hedefi.
+    chip: { flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, minWidth: d.control.min, minHeight: d.control.min, maxWidth: d.layout.side / 2, paddingHorizontal: d.space.sm, borderRadius: radius.control },
+    icon: { width: d.control.icon },
+    chipText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small + 1 },
+    chipWarn: { color: colors.warn },
+    // TE-14 (g): satırın genişliğini AŞMAZ, ad "…" ile kısalır.
+    row: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.input, maxWidth: "100%", flexShrink: 1, paddingHorizontal: d.space.lg },
+    rowText: { flexShrink: 1, color: colors.text, fontSize: d.type.body },
+    note: { color: colors.textSecondary, fontSize: d.type.body },
+    warn: { color: colors.warn, fontSize: d.type.body },
+    error: { color: colors.dangerText, fontSize: d.type.body },
+    list: { marginHorizontal: -d.layout.pad },
+    links: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: d.space.sm, marginHorizontal: -d.space.sm },
+  });

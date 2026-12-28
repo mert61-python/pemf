@@ -69,7 +69,7 @@ jest.mock("@/context/AppNavContext", () => ({
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
@@ -100,7 +100,7 @@ function olcumleriKur() {
 
 async function ciz() {
   const u = render(
-    <AppShell activeRoute="control" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="control" onRouteChange={jest.fn()}>
       <ControlScreen />
     </AppShell>
   );

@@ -1,69 +1,51 @@
 // Author: mertaygn, cglrgrkn
-/** Geçmiş'te seçilen seansın özeti (tasarım s. 35): geniş ekranda listenin sağında durur; bobin tablosu ve grafikler Seans Detayı'ndadır. */
-import { StyleSheet, Text, View } from "react-native";
-import { FileText, LineChart, Pencil, Sheet } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useSessionTexts } from "@/components/domain/SessionHistoryRow";
-import { Button } from "@/components/ui/Button";
+import { CabinDrawing, type CabinDrawingProps } from "@/components/ui/CabinDrawing";
 import { List } from "@/components/ui/ListRow";
-import { Panel, Section } from "@/components/ui/Panel";
+import { Panel } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { bobinListesi } from "@/services/seansSablonlari";
 import type { Design } from "@/theme/design";
-import { colors } from "@/theme/tokens";
-import { statusEtiketi } from "@/utils/seansSatiri";
 
 export interface SessionSummaryPanelProps {
-  session: any;
-  onNote: () => void;
-  onDetails: () => void;
-  onPdf: () => void;
-  onCsv: () => void;
+  cabin: Pick<CabinDrawingProps, "connected" | "content">;
+  /** Hasta satırının adı profile göre: Hasta · Örnek · Hayvan. */
+  subjectLabel: string;
+  /** Boşsa "seçilmedi". */
+  subject: string;
+  target: string;
+  /** Boşsa "—": yarım doz özetlenmez. */
+  dose: string;
+  coils: readonly number[];
+  /** Kapalı düğmenin nedeni ve başlatma düğmesi; telefonda dozun altında durur, burada yinelenmez. */
+  footer?: ReactNode;
 }
 
-export function SessionSummaryPanel({ session, onNote, onDetails, onPdf, onCsv }: SessionSummaryPanelProps) {
+/** "Başlatmadan önce" (tasarım s. 20–23, 83, 145): hangi hayvana, hangi hedefle, hangi dozla, hangi bobinlerle. Yalnız gösterim. */
+export function SessionSummaryPanel({ cabin, subjectLabel, subject, target, dose, coils, footer }: SessionSummaryPanelProps) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
-  const x = useSessionTexts(session);
-  const rows: [string, string][] = [
-    [t("seans.detay.tarih"), x.day],
-    [t("seans.detay.saat"), [x.clock, String(session.end_time ?? "").slice(0, 5)].filter(Boolean).join(" – ")],
-    [t("kontrol.sinir.sure"), x.duration],
-    [t("seans.detay.mod"), x.values],
-    [t("seans.detay.baslatma"), x.kind === "toplu" ? t("seans.detay.baslatmaToplu") : x.kind === "bobin" ? t("seans.detay.baslatmaBobin") : x.start],
-    [t("seans.detay.bobinAyari"), x.range],
-    [t("seans.detay.surusAmaci"), x.purpose],
-    [t("seans.detay.operator"), String(session.operator_name ?? "").trim()],
-    [t("seans.detay.durum"), statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)],
-  ];
+  const missing = t("kontrol.baslatma.secilmedi");
+  const coilList = bobinListesi(coils) || missing;
   return (
-    <Panel
-      title={x.name}
-      action={
-        <Button label={t("seans.gecmis.notDuzenle")} accessibilityLabel={t("seans.gecmis.notDuzenleEtiketi", { ad: x.name })} icon={<Pencil />} variant="ghost" size="sm" onPress={onNote} testID="gecmis-ozet-not" />
-      }
-      footer={
-        <>
-          <Button label={t("seans.gecmis.pdf")} accessibilityLabel={t("seans.gecmis.pdfEtiketi")} icon={<FileText />} variant="secondary" onPress={onPdf} grow testID="gecmis-ozet-pdf" />
-          <Button label={t("seans.detay.csv")} accessibilityLabel={t("seans.detay.csvEtiketi")} icon={<Sheet />} variant="secondary" onPress={onCsv} grow testID="gecmis-ozet-csv" />
-        </>
-      }
-      testID="gecmis-ozet-paneli"
-    >
-      <View>
-        {x.owner ? <Text style={s.text}>{x.owner}</Text> : null}
-        <List>{rows.filter(([, value]) => value).map(([label, value]) => <ValueRow key={label} label={label} value={value} />)}</List>
+    <Panel title={t("kontrol.baslatma.baslik")} footer={footer} testID="kontrol-ozet">
+      <View style={s.drawing}>
+        <CabinDrawing {...cabin} selected={coils} maxWidth={s.drawing.maxWidth} accessibilityLabel={t("kontrol.baslatma.kabin", { liste: coilList })} />
       </View>
-      {x.note ? <Section title={t("hasta.gozlem.notlar")}><Text style={s.text}>{x.note}</Text></Section> : null}
-      <View style={s.link}>
-        <Button label={t("seans.gecmis.grafikler")} icon={<LineChart />} variant="link" onPress={onDetails} testID="gecmis-ozet-ayrinti" />
-      </View>
+      <List>
+        <ValueRow label={subjectLabel} value={subject || missing} testID="kontrol-ozet-hasta" />
+        <ValueRow label={t("kontrol.baslatma.hedef")} value={target || missing} testID="kontrol-ozet-hedef" />
+        <ValueRow label={t("kontrol.baslatma.doz")} value={dose || "—"} testID="kontrol-ozet-doz" />
+        <ValueRow label={t("kontrol.baslatma.bobin")} value={coilList} testID="kontrol-ozet-bobin" />
+      </List>
     </Panel>
   );
 }
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    text: { color: colors.textSecondary, fontSize: d.type.body },
-    link: { alignItems: "flex-start" },
+    drawing: { width: "100%", maxWidth: d.phone ? 220 : 270, alignSelf: "center", alignItems: "center" },
   });

@@ -7,8 +7,7 @@
     "sifreGoster": "Şifreyi göster/gizle",
     "sifreTekrar": "Şifre tekrar",
     "soyad": "Soyad",
-    "unvan": "Ünvan — opsiyonel",
-    "yeniSifreTekrar": "Yeni şifre tekrar"
+    "unvan": "Ünvan — opsiyonel"
   },
   "altBilgi": "PEMF Vet · Hesabınızı başkasıyla paylaşmayın.",
   "arastirmaIpucu": "Akademik e-posta algılandı — Araştırma Modu profili açılacak.",
@@ -19,7 +18,7 @@
     "kayitOl": "Kayıt ol"
   },
   "girisYap": "Giriş Yap",
-  "giriseDon": "← Giriş'e dön",
+  "giriseDon": "Giriş'e dön",
   "hata": {
     "adSoyadEksik": "Lütfen ad ve soyad alanlarını doldurun.",
     "cokFazlaDeneme": "Çok fazla deneme. Biraz bekleyip tekrar dene.",
@@ -32,7 +31,7 @@
     "kayitBasarisiz": "Kayıt başarısız.",
     "kayitTamamlanamadi": "Kayıt tamamlanamadı. Bu adresi zaten kullanıyorsanız giriş yapmayı ya da şifrenizi sıfırlamayı deneyin.",
     "sifreEnAz6": "Şifre en az 8 karakter olmalı.",
-    "sifreGir": "Şifreni gir.",
+    "sifreGir": "Şifrenizi girin.",
     "sifreKurallari": "Şifre kurallarını karşılamıyor.",
     "sifreTekrarYaz": "Şifreyi bir kez daha yazın.",
     "sifrelerEslesmiyor": "Şifreler eşleşmiyor.",
@@ -46,27 +45,26 @@
   },
   "hesapOlustur": "Hesap Oluştur",
   "hosGeldin": {
+    "ac": "Aç",
     "altBaslik": "Bugün nasıl kullanacaksınız?",
-    "arastirmaAciklama": "Kamera destekli klinik kanser araştırma analizleri: fantom tümör, petri kuyu ve böbrek (RNA · CT · patoloji · hastalık) modelleriyle detaylı sonuç kaydı.",
-    "arastirmaEklentisi": "Araştırma eklentisi gerektirir",
+    "arastirmaAciklama": "Fantom tümör, petri kuyu ve böbrek modelleriyle kamera destekli analiz ve deney.",
     "arastirmaIpucu": "Kamera destekli klinik kanser araştırma analizleri: fantom tümör, petri kuyu ve böbrek modelleri",
+    "arastirmaKisa": "Kamera destekli analiz ve deney.",
     "arastirmaProfilEtiketi": "Araştırma Modu profili",
-    "baslik": "PEMF Sistemine Hoş Geldiniz",
-    "gercekZamanli": "Analizler sıra beklemeden yapılır",
     "internetYok": "İnternet yok — çalışmaya devam eder",
-    "plan": "Planınız: {{plan}}",
-    "sahipAciklama": "Kamerayla yapay zekâ ön değerlendirmesi yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün. Karmaşık ayarlarla uğraşmayın.",
+    "sahipAciklama": "Kamerayla yapay zekâ ön değerlendirmesi yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün.",
     "sahipIpucu": "Kamerayla yapay zekâ ön değerlendirmesi, hayvan kayıtları ve analiz geçmişi",
+    "sahipKisa": "Ön değerlendirme yapın, kayıtlarını görün.",
     "sahipProfilEtiketi": "Evcil Hayvan Sahibi profili",
     "seansKalan": "Kalan süre: yaklaşık {{dk}} dk",
     "seansaDon": "Seansı görmek için profilinizi seçin.",
     "urun": "Hayvanlar için manyetik alan seans cihazı ve yapay zekâ ön değerlendirmesi",
-    "veterinerAciklama": "Manuel frekans kontrolü, sensör takibi, geçmiş seans analizleri ve klinik ayarlarına tam erişim sağlayın.",
+    "veterinerAciklama": "Seansı başlatın ve izleyin; hastalar, sensörler, geçmiş ve klinik ayarları tek yerde.",
     "veterinerIpucu": "Manuel frekans kontrolü, sensör takibi ve klinik ayarlarına tam erişim",
+    "veterinerKisa": "Seansı başlatın ve izleyin.",
     "veterinerProfilEtiketi": "Veteriner Hekim profili"
   },
   "internetNotu": "İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.",
-  "kayitOl": "Kayıt Ol",
   "klinik": {
     "acilTelefon": "Klinik acil telefon — opsiyonel",
     "ad": "Klinik / Muayenehane adı",
@@ -86,6 +84,11 @@
   "marka": {
     "altBaslik": "Manyetik Alan Seans Sistemi"
   },
+  "ornek": {
+    "cep": "ör. 0555 000 00 00",
+    "eposta": "ad@ornek.com",
+    "unvan": "ör. Vet. Hekim"
+  },
   "oturumBitti": "Oturumunuz sona erdi, yeniden giriş yapın.",
   "sifirlama": {
     "aciklama": "E-postana bir sıfırlama bağlantısı göndereceğiz.",
@@ -94,5 +97,6 @@
     "gonderildi": "Şifre sıfırlama bağlantısı e-postana gönderildi. Linke tıklayıp yeni şifreni belirle.",
     "gonderilemedi": "Gönderilemedi."
   },
-  "sifremiUnuttum": "Şifremi unuttum?"
+  "sifremiUnuttum": "Şifremi unuttum?",
+  "siz": "Siz"
 }

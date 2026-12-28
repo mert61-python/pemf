@@ -87,3 +87,25 @@ it("BG25: sığmayan etiket üç noktayla KESİLMEZ — ikinci satıra iner, ort
   expect(yazi.props.numberOfLines).toBe(2);
   expect(StyleSheet.flatten(yazi.props.style)).toMatchObject({ textAlign: "center", flexShrink: 1 });
 });
+
+it("KRİTİK `urgent`: durdurma düğmesinin hiçbir basışı yutulmaz, istek sürerken de basılır", () => {
+  const stop = jest.fn();
+  const u = render(<Button label="Durdur" variant="danger" urgent onPress={() => stop()} />);
+  for (let i = 0; i < 3; i++) fireEvent.press(u.getByText("Durdur"));
+  expect(stop).toHaveBeenCalledTimes(3);
+  u.rerender(<Button label="Durdur" variant="danger" urgent loading onPress={() => stop()} />);
+  fireEvent.press(u.getByText("Durdur"));
+  expect(stop).toHaveBeenCalledTimes(4);
+  u.rerender(<Button label="Durdur" variant="danger" urgent disabled onPress={() => stop()} />);
+  fireEvent.press(u.getByText("Durdur"));
+  expect(stop).toHaveBeenCalledTimes(4); // kapalı düğme yine basılmaz
+});
+
+it("KRİTİK: bilgisayarın saati geri alınınca düğme kilitlenmez", () => {
+  const press = jest.fn();
+  const u = render(<Button label="Yeniden hesapla" onPress={() => press()} />);
+  fireEvent.press(u.getByText("Yeniden hesapla"));
+  jest.setSystemTime(Date.now() - 3600_000);
+  fireEvent.press(u.getByText("Yeniden hesapla"));
+  expect(press).toHaveBeenCalledTimes(2);
+});

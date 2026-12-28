@@ -10,6 +10,7 @@
  * GERÇEK: KabinKalibrasyonuKarti, apiClient (zaman aşımı / sessiz / onHttpError sözleşmesi).
  * SAHTE (en alt kat): fetch (yol + yöntem + gövde kaydı).
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { act, fireEvent, render, waitFor, type RenderResult } from "@testing-library/react-native";
@@ -160,6 +161,7 @@ it("KRİTİK: eklenen konum SİLİNİR — liste kısalır, eski sonuç düşer,
 
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-kare-al")); });
   await konumEkle(e, [1, 3], 50); // k3
+  laterPress();
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-hesapla")); });
   await e.findByTestId("kabin-kalibrasyonu-sonuc");
   const hesap = postlar("/ai/pro/kalibrasyon/hesapla");

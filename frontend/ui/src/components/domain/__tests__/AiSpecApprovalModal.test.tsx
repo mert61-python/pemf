@@ -9,6 +9,7 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const SPECS = {
   organ_id: 3,
@@ -123,7 +124,9 @@ it("8 bobinin tamamı tabloda listelenir (iç kaydırıcı kaldırıldı, satır
     <AiSpecApprovalModal visible specs={SEKIZ_BOBIN} organName="Karaciğer"
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(u.getByText("315°")).toBeTruthy();
+  expect(textOf(u.getByTestId("ai-onay-duty"))).toBe(`Bobin duty (%) ${SEKIZ_BOBIN.D.map((x) => String(Math.round(x * 100))).join(" · ")}`);
+  expect(textOf(u.getByTestId("ai-onay-faz"))).toBe(`Faz (°) ${SEKIZ_BOBIN.P.join(" · ")}`);
+  expect(SEKIZ_BOBIN.P).toHaveLength(8);
   expect(u.getByText("Sürülen bobin")).toBeTruthy();
 });
 
@@ -149,7 +152,7 @@ it("KRİTİK: araştırma önerisinde başlık MODEL + HEDEF, alt satırda 'ara�
     <AiSpecApprovalModal visible specs={FANTOM} meta={{ reliability: 0.8, method: "aruco_pnp" }}
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(u.getByText("AI Seans Önerisi — Fantom Tümör · Tümör 2")).toBeTruthy();
+  expect(u.getByText("Seans önerisi — Fantom Tümör · Tümör 2")).toBeTruthy();
   expect(u.getByText("Araştırma amaçlı model tahmini")).toBeTruthy();
   // 'Organ' etiketi araştırmada YANILTICI: hedef bir tümör odağıdır.
   expect(u.queryByText("Organ")).toBeNull();
@@ -166,7 +169,7 @@ it("KRİTİK: konum Türkçe ondalıkla; Y369: eski e_cancer / e_healthy gelse d
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
   fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac")); // UX-037 (G5b-3b): konum araştırmada "Ayrıntılar ▸" katında
-  expect(u.getByText("Konum (mm): x -42,5 · y 7,3 · z 0,0")).toBeTruthy();
+  expect(textOf(u.getByTestId("ai-onay-konum"))).toBe("Konum (mm) x -42,5 · y 7,3 · z 0,0");
   expect(u.queryByText(/Tahmini alan/)).toBeNull();
   expect(u.queryByText(/hedefte|çevrede/)).toBeNull();
 });
@@ -200,7 +203,7 @@ it("KARŞIT-KANIT: kedi önerisi (model alanı YOK) klinik görünümde; hep 0 o
     <AiSpecApprovalModal visible specs={SPECS} meta={{ reliability: 0.8 }} organName="Karaciğer"
       onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(u.getByText("AI Seans Önerisi")).toBeTruthy();
+  expect(u.getByText("Seans önerisi")).toBeTruthy();
   expect(u.getByText("Organ")).toBeTruthy();
   // Öneri yolu bu alanı doldurmaz (sunucu her zaman 0 yazar): "E (öngörü) 0.0000" hekime "alan yok" diye okunuyordu.
   expect(u.queryByText("E (öngörü)")).toBeNull();

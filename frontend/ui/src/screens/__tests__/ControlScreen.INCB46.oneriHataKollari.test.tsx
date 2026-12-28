@@ -30,7 +30,7 @@ jest.mock("@/context/OperatorContext", () => {
   return { useOperator: deger, useOperatorOptional: deger };
 });
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/KabinSensoruKarti", () => ({ KabinSensoruKarti: () => null }));
@@ -42,6 +42,7 @@ import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { setToastHandler } from "@/services/toastBridge";
+import { textOf } from "./controlScreenKit";
 
 const eskiFetch = global.fetch;
 const tost = jest.fn((..._a: unknown[]) => true);
@@ -78,7 +79,7 @@ it.each([["ag", 0], ["sure", 1], ["503", 1]] as const)("KRİTİK: %s kolunda sat
   await act(async () => { fireEvent.press(u.getByText("Kas Spazmı")); });
   await act(async () => { await jest.advanceTimersByTimeAsync(kol === "sure" ? 8_500 : 0); });
   expect(oneriIstegi).toHaveBeenCalledTimes(1);
-  const s = String(u.queryByTestId("kontrol-oneri-alinamadi")?.props.children ?? "");
+  const s = textOf(u.queryByTestId("kontrol-oneri-alinamadi")) ?? "";
   expect(s).toContain('"Kas Spazmı"');
   expect(s).not.toMatch(/Doku İyileşmesi|değişmedi/); // DA-07: seçilmemiş bir hedefin adı / dozu ekranda durmaz
   expect(u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState?.disabled).toBe(true);

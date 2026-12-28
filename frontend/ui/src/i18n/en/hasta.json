@@ -72,21 +72,23 @@
     "yasYer": "Age (number)"
   },
   "gozlem": {
-    "baslik": "📝 Session Observation Note",
-    "baslikNumune": "📝 Sample Observation Note",
+    "baslik": "Session Observation Note",
+    "baslikNumune": "Sample Observation Note",
+    "bitti": "Session ended.",
     "ekGozlem": "Additional observations…",
     "ekGozlemNumune": "Sample observation (color, turbidity, liquid level, contamination…)",
     "gerekceYok": "No reason was given.",
     "hastaTepkisi": "Patient reaction",
     "kaydedilemedi": "Could not save the note",
-    "kaydet": "💾 Save",
+    "kaydet": "Save",
     "kimlikIstemi": "Select an operator — choose which veterinarian you are to save the session note.",
     "notlar": "Notes",
     "notlarEtiketi": "Observation notes",
     "reddedildi": "The server rejected the request ({{durum}}). {{gerekce}}\n\nYour note is still here — you can try again.",
-    "satirAc": "📝 Add an observation note (optional) ›",
-    "satirAcNumune": "📝 Add a sample observation note (optional) ›",
+    "satirAc": "Add an observation note (optional)",
+    "satirAcNumune": "Add a sample observation note (optional)",
     "satirAtla": "Skip the observation note",
+    "tamamlandi": "Session completed.",
     "tepki": {
       "endiseli": "Anxious",
       "hareketEtti": "Moved around",
@@ -116,6 +118,7 @@
     "sekmeyeGit": "{{ekle}} — go to the {{menu}} screen"
   },
   "kart": {
+    "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Not specified",
     "grup": "Group: {{grup}}",
     "kaydeden": "Saved by: {{eposta}}",

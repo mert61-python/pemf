@@ -10,7 +10,7 @@ const mockApiPost = jest.fn();
 const asla = () => new Promise(() => {});
 
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn(() => "") }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }),
@@ -64,7 +64,7 @@ test("KRİTİK D3.18: kimlik kapısının reddettiği adres Kaydet'te TABAN YAPI
   expect(serviceConfig.apiBaseUrl).toBe(once);
   expect(await AsyncStorage.getItem("@pemf_server_address")).toBeNull();
   expect(mockApiPost).not.toHaveBeenCalledWith("/settings/", expect.anything(), expect.anything());
-  expect(u.getByText("❌ Bu adreste bir PEMF cihazı bulunamadı.")).toBeTruthy();
+  expect(u.getByText("Bu adreste bir PEMF cihazı bulunamadı.")).toBeTruthy();
 });
 
 test("KARŞIT D3.18: doğrulanan adres kaydedilir ve ayarlar gönderilir", async () => {

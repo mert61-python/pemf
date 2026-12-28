@@ -10,13 +10,19 @@
  *   ve yeni grup sorulur (sunucu 10 dakikada 5 yanlışta kilitler).
  */
 import { useCallback, useEffect, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Check, FileText, KeyRound, Printer, Usb } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { TextField } from "@/components/ui/TextField";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 export type KurtarmaKipi = "goster" | "dogrula";
@@ -26,18 +32,22 @@ interface KodYaniti {
   usbSuruculeri?: string[];
 }
 
-export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
+export function RecoveryCodeModal({ kip, onKapat, onKaydettim, onDogrulandi, dosyaYolu }: {
   kip: KurtarmaKipi | null;
   onKapat: () => void;
+  /** Kodun gösterildiği pencerede «Kaydettim» → doğrulama sorusu. */
+  onKaydettim?: () => void;
   onDogrulandi: () => void;
   /** UX-066: kodun bu bilgisayardaki dosyası — bantta değil, yalnız "Göster" penceresinde. */
   dosyaYolu?: string;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [kod, setKod] = useState<KodYaniti | null>(null);
   const [grup, setGrup] = useState<number | null>(null);
   const [deger, setDeger] = useState("");
   const [ileti, setIleti] = useState<string | null>(null);
+  const [kaydedildi, setKaydedildi] = useState(false);
   const [mesgul, setMesgul] = useState(false);
 
   const soruAl = useCallback(async () => {
@@ -48,7 +58,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
   }, [t]);
 
   useEffect(() => {
-    setKod(null); setGrup(null); setDeger(""); setIleti(null);
+    setKod(null); setGrup(null); setDeger(""); setIleti(null); setKaydedildi(false);
     if (kip === "goster") {
       void (async () => {
         const r = await apiGet<KodYaniti | null>("/system/recovery-code", null, { silent: true });
@@ -68,6 +78,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
     const r = await apiPost<{ yol?: string } | null>("/system/recovery-code/kaydet", { hedef }, null,
       { silent: true, onHttpError: (_s, d) => { ret = d; } });
     setMesgul(false);
+    setKaydedildi(!!r?.yol);
     setIleti(r?.yol ? t("bant.kurtarma.kaydedildi", { yol: r.yol }) : (ret || t("bant.kurtarma.kaydedilemedi")));
   }, [t]);
 
@@ -83,83 +94,53 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
   }, [grup, deger, onDogrulandi, soruAl, t]);
 
   const talimat = t("bant.kurtarma.talimat");
+  const usb = kod?.usbSuruculeri ?? [];
   return (
-    <Modal visible={cizilir} transparent animationType="fade" onRequestClose={kapat}>
-      <View style={styles.perde}>
-        <Card style={styles.kart}>
-          <ScrollView contentContainerStyle={styles.govde} keyboardShouldPersistTaps="handled">
-            <Text style={styles.baslik}>
-              {kip === "dogrula" ? t("bant.kurtarma.dogrulaBaslik") : t("bant.kurtarma.pencereBaslik")}
-            </Text>
-            {kip === "goster" && kod?.kod ? (
-              <>
-                <Text style={styles.kod} selectable accessibilityLabel={t("bant.kurtarma.pencereBaslik")}>{kod.kod}</Text>
-                <Text style={styles.not}>{talimat}</Text>
-                {dosyaYolu ? <Text style={styles.not} selectable>{t("bant.kurtarma.dosyaYolu", { yol: dosyaYolu })}</Text> : null}
-                <View style={styles.satirBtn}>
-                  <TouchableOpacity style={styles.ikincil} accessibilityRole="button" accessibilityLabel={t("bant.kurtarma.yazdir")}
-                    onPress={() => kurtarmaKodunuYazdir(String(kod.kod), t("bant.kurtarma.pencereBaslik"), talimat)}>
-                    <Text style={styles.ikincilText}>{t("bant.kurtarma.yazdir")}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.ikincil} disabled={mesgul} accessibilityRole="button"
-                    accessibilityLabel={t("bant.kurtarma.pdfKaydet")} onPress={() => void kaydet("raporlar")}>
-                    <Text style={styles.ikincilText}>{t("bant.kurtarma.pdfKaydet")}</Text>
-                  </TouchableOpacity>
-                </View>
-                {kod.usbSuruculeri?.length ? (
-                  <View style={styles.satirBtn}>
-                    {kod.usbSuruculeri.map((s) => (
-                      <TouchableOpacity key={s} style={styles.ikincil} disabled={mesgul} accessibilityRole="button"
-                        accessibilityLabel={t("bant.kurtarma.usbKaydet", { surucu: s })} onPress={() => void kaydet(s)}>
-                        <Text style={styles.ikincilText}>{t("bant.kurtarma.usbKaydet", { surucu: s })}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                ) : (
-                  <Text style={styles.not}>{t("bant.kurtarma.usbYok")}</Text>
-                )}
-              </>
-            ) : null}
-            {kip === "dogrula" && grup ? (
-              <>
-                <Text style={styles.not}>{t("bant.kurtarma.dogrulaSoru", { grup })}</Text>
-                <TextInput style={styles.giris} value={deger} onChangeText={setDeger} autoCapitalize="characters"
-                  autoCorrect={false} maxLength={7} accessibilityLabel={t("bant.kurtarma.dogrulaSoru", { grup })} />
-                <TouchableOpacity style={[styles.birincil, (mesgul || deger.trim().length < 5) && styles.pasif]}
-                  disabled={mesgul || deger.trim().length < 5} accessibilityRole="button"
-                  accessibilityLabel={t("bant.kurtarma.dogrula")} onPress={() => void dogrula()}>
-                  <Text style={styles.birincilText}>{t("bant.kurtarma.dogrula")}</Text>
-                </TouchableOpacity>
-              </>
-            ) : null}
-            {ileti ? <Text style={styles.ileti} accessibilityRole="alert">{ileti}</Text> : null}
-            <TouchableOpacity style={styles.ikincil} onPress={kapat} accessibilityRole="button" accessibilityLabel={t("bant.kurtarma.kapat")}>
-              <Text style={styles.ikincilText}>{t("bant.kurtarma.kapat")}</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </Card>
-      </View>
-    </Modal>
+    <ScrollableModalCard visible={cizilir} onRequestClose={kapat} icon={<KeyRound />} testID="kurtarma-penceresi"
+      title={kip === "dogrula" ? t("bant.kurtarma.dogrulaBaslik") : t("bant.kurtarma.pencereBaslik")}
+      footer={(
+        <ModalActions>
+          <Button label={t("bant.kurtarma.kapat")} variant="secondary" size="lg" onPress={kapat} />
+          {kip === "goster" && onKaydettim ? (
+            <Button label={t("bant.kurtarma.kaydettim")} accessibilityLabel={t("bant.kurtarma.onayEtiketi")} icon={<Check />} onPress={onKaydettim} />
+          ) : null}
+          {kip === "dogrula" && grup ? (
+            <Button label={t("bant.kurtarma.dogrula")} icon={<Check />} disabled={mesgul || deger.trim().length < 5} onPress={() => void dogrula()} />
+          ) : null}
+        </ModalActions>
+      )}>
+      {kip === "goster" && kod?.kod ? (
+        <>
+          <Text style={s.kod} selectable accessibilityLabel={t("bant.kurtarma.pencereBaslik")}>{kod.kod}</Text>
+          <Text style={s.not}>{talimat}</Text>
+          {dosyaYolu ? <Text style={s.not} selectable>{t("bant.kurtarma.dosyaYolu", { yol: dosyaYolu })}</Text> : null}
+          <View style={s.satir}>
+            <Button label={t("bant.kurtarma.yazdir")} icon={<Printer />} variant="secondary" grow
+              onPress={() => kurtarmaKodunuYazdir(String(kod.kod), t("bant.kurtarma.pencereBaslik"), talimat)} />
+            <Button label={t("bant.kurtarma.pdfKaydet")} icon={<FileText />} variant="secondary" grow disabled={mesgul} onPress={() => void kaydet("raporlar")} />
+            {usb.map((s) => (
+              <Button key={s} label={t("bant.kurtarma.usbKaydet", { surucu: s })} icon={<Usb />} variant="secondary" grow disabled={mesgul}
+                onPress={() => void kaydet(s)} />
+            ))}
+          </View>
+          {usb.length ? null : <Text style={s.not}>{t("bant.kurtarma.usbYok")}</Text>}
+        </>
+      ) : null}
+      {kip === "dogrula" && grup ? (
+        <TextField label={t("bant.kurtarma.dogrulaSoru", { grup })} value={deger} onChangeText={setDeger} autoCapitalize="characters"
+          autoCorrect={false} maxLength={7} />
+      ) : null}
+      {ileti ? <Notice text={ileti} tone={kaydedildi ? "good" : "warn"} /> : null}
+    </ScrollableModalCard>
   );
 }
 
-const styles = StyleSheet.create({
-  perde: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center", padding: spacing.md },
-  kart: { width: "100%", maxWidth: rs(480), maxHeight: "92%" },
-  govde: { gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(16), fontWeight: "800" },
-  kod: { color: colors.text, fontSize: rf(20), fontWeight: "800", fontFamily: "monospace", letterSpacing: 1,
-         backgroundColor: colors.bg, borderRadius: radius.md, padding: spacing.sm, textAlign: "center" },
-  not: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  ileti: { color: colors.warning, fontSize: rf(12), lineHeight: rf(18) },
-  giris: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text,
-           padding: spacing.sm, fontSize: rf(16), minHeight: touch.min, letterSpacing: 2 },
-  satirBtn: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  birincil: { backgroundColor: colors.cyan, borderRadius: radius.md, paddingVertical: rs(11), alignItems: "center",
-              minHeight: touch.min, justifyContent: "center" },
-  pasif: { opacity: 0.5 },
-  birincilText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  ikincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: rs(11),
-             paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center", alignItems: "center" },
-  ikincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    kod: {
+      color: colors.text, fontSize: d.type.section, fontWeight: "600", fontFamily: "monospace", letterSpacing: 1, textAlign: "center",
+      backgroundColor: colors.background, borderWidth: 1, borderColor: colors.controlLine, borderRadius: radius.control, padding: d.space.md,
+    },
+    not: { color: colors.textSecondary, fontSize: d.type.body },
+    satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+  });

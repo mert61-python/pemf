@@ -8,12 +8,17 @@
  * cihazdan anahtarsız çalışmaya devam eder (metin bunu söyler — Ö.4-Y8). Liste alınamazsa sessiz kalınmaz: eylem söyleyen ileti.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { MonitorSmartphone } from "lucide-react-native";
-import { Card } from "@/components/ui/Card";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { Globe, Smartphone, Unlink } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { List, ListRow } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -45,10 +50,15 @@ export function gorunenAd(c: EslesmisCihaz, t: TFunction): string {
   return ad;
 }
 
+/** Simge için: adı tarayıcıyı söyleyen kayıt (eski User-Agent ya da sunucunun verdiği varsayılan ad). */
+const tarayiciMi = (c: EslesmisCihaz, t: TFunction): boolean =>
+  UA_TARAYICI.test(c.ad || "") || (c.ad || "").startsWith(t("ayarlar.eslesmisCihazlar.varsayilanAdTarayici"));
+
 /** `onKodYenilendi`: S-LE.3 — yeni eşleştirme kodu (Ayarlar ekrandaki kodu günceller). `profilKipi`: INC-E-38 (3) — açıklamanın dili
  *  (ev sahibinde "hayvanlarınızın bilgileri", araştırmada "örnek kayıtları" — sahip kararı #12; verilmezse klinik metni). */
 export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYenilendi?: (kod: string) => void; profilKipi?: UserMode }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { showToast } = useToast();
   const [cihazlar, setCihazlar] = useState<EslesmisCihaz[] | null>(null);
   const [hata, setHata] = useState(false);
@@ -76,15 +86,12 @@ export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYen
     return () => clearInterval(zamanlayici);
   }, [yukle]);
 
-  /** DA-39: tanıtımda istek gönderilmez — "kaldırılamadı / yenilenemedi, yeniden deneyin" değil gerçek neden söylenir. */
-  const tanitimdaYapilmaz = (): boolean => {
-    if (!tanitimGecidiAcik()) return false;
-    showToast(t("ogretici.gecit.yapilmaz"), "info");
-    return true;
-  };
-
   const kaldir = async (c: EslesmisCihaz) => {
-    if (tanitimdaYapilmaz()) return;
+    // DA-39: tanıtımda istek gönderilmez — "kaldırılamadı, yeniden deneyin" değil gerçek neden söylenir.
+    if (tanitimGecidiAcik()) {
+      showToast(t("ogretici.gecit.yapilmaz"), "info");
+      return;
+    }
     // BG90: yanlış satıra dokunuş telefonu sormadan düşürüyordu; soru hangi telefon olduğunu söyler.
     const onay = await platformConfirm(t("ayarlar.eslesmisCihazlar.kaldirBaslik"), t("ayarlar.eslesmisCihazlar.kaldirGovde", { ad: gorunenAd(c, t) }),
       t("ayarlar.eslesmisCihazlar.kaldir"), { tehlikeli: true });
@@ -105,106 +112,45 @@ export function EslesmisCihazlarKarti({ onKodYenilendi, profilKipi }: { onKodYen
     await yukle();
   };
 
-  // LE1 S-LE.3 (sahip 28-11): kodu yenile — eski kod hemen geçersiz, eşleşmiş telefonlar etkilenmez (backend yalnız loopback + JSON).
-  const koduYenile = async () => {
-    if (tanitimdaYapilmaz()) return;
-    const onay = await platformConfirm(t("ayarlar.eslesmisCihazlar.koduYenileBaslik"), t("ayarlar.eslesmisCihazlar.koduYenileGovde"));
-    if (!onay) return;
-    setMesgul("kod");
-    const r = await apiPost<{ kod?: string } | null>("/auth/eslestirme-kodu/yenile", {}, null, { silent: true });
-    setMesgul("");
-    if (r?.kod) {
-      onKodYenilendi?.(r.kod);
-      showToast(t("ayarlar.eslesmisCihazlar.koduYenilendi", { kod: r.kod }), "success");
-    } else {
-      showToast(t("ayarlar.eslesmisCihazlar.koduYenilenemedi"), "error");
-    }
-  };
+  const kaldirNotu = profilKipi === "pet_owner" ? t("ayarlar.eslesmisCihazlar.aciklamaEvSahibi")
+    : profilKipi === "researcher" ? t("ayarlar.eslesmisCihazlar.aciklamaArastirma") : t("ayarlar.eslesmisCihazlar.aciklama");
+  const altSatir = (c: EslesmisCihaz): string => [
+    t("ayarlar.eslesmisCihazlar.tarih", { tarih: tarihSaatMetni(c.tarih) }),
+    c.sonGorulme === undefined ? "" : c.sonGorulme
+      ? t("ayarlar.eslesmisCihazlar.sonGorulme", { tarih: tarihSaatMetni(c.sonGorulme) })
+      : t("ayarlar.eslesmisCihazlar.sonGorulmeYok"),
+  ].filter(Boolean).join(" · ");
 
   return (
-    <Card style={styles.card}>
-      <View style={styles.baslikSatiri}>
-        <MonitorSmartphone color={colors.primary} size={20} />
-        <Text style={styles.baslik}>{t("ayarlar.eslesmisCihazlar.baslik")}</Text>
-      </View>
-      <Text style={styles.aciklama}>
-        {profilKipi === "pet_owner" ? t("ayarlar.eslesmisCihazlar.aciklamaEvSahibi")
-          : profilKipi === "researcher" ? t("ayarlar.eslesmisCihazlar.aciklamaArastirma") : t("ayarlar.eslesmisCihazlar.aciklama")}
-      </Text>
+    <Panel title={t("ayarlar.eslesmisCihazlar.baslik")} footer={<View style={s.note}><InfoLine text={kaldirNotu} /></View>} flush testID="eslesmis-cihazlar">
       {hata ? (
-        <Text style={styles.hata} testID="eslesmis-hata">{t("ayarlar.eslesmisCihazlar.listeAlinamadi")}</Text>
+        <Text style={[s.message, s.error]} testID="eslesmis-hata">{t("ayarlar.eslesmisCihazlar.listeAlinamadi")}</Text>
       ) : cihazlar && cihazlar.length === 0 ? (
-        <Text style={styles.aciklama} testID="eslesmis-bos">{t("ayarlar.eslesmisCihazlar.bos")}</Text>
+        <Text style={s.message} testID="eslesmis-bos">{t("ayarlar.eslesmisCihazlar.bos")}</Text>
       ) : (
-        (cihazlar ?? []).map((c) => (
-          <View key={c.kimlik} style={styles.satir} testID={`eslesmis-${c.kimlik}`}>
-            <View style={styles.satirMetin}>
-              <Text style={styles.ad} numberOfLines={1}>{gorunenAd(c, t)}</Text>
-              <Text style={styles.tarih}>{t("ayarlar.eslesmisCihazlar.tarih", { tarih: tarihSaatMetni(c.tarih) })}</Text>
-              {c.sonGorulme !== undefined ? (
-                <Text style={styles.tarih} testID={`eslesmis-gorulme-${c.kimlik}`}>
-                  {c.sonGorulme
-                    ? t("ayarlar.eslesmisCihazlar.sonGorulme", { tarih: tarihSaatMetni(c.sonGorulme) })
-                    : t("ayarlar.eslesmisCihazlar.sonGorulmeYok")}
-                </Text>
-              ) : null}
-            </View>
-            <TouchableOpacity
-              style={styles.kaldir}
-              onPress={() => void kaldir(c)}
-              disabled={mesgul === c.kimlik}
-              accessibilityRole="button"
-              accessibilityLabel={t("ayarlar.eslesmisCihazlar.kaldirEtiketi", { ad: gorunenAd(c, t) })}
-              testID={`eslesmis-kaldir-${c.kimlik}`}
-            >
-              <Text style={styles.kaldirMetni}>{t("ayarlar.eslesmisCihazlar.kaldir")}</Text>
-            </TouchableOpacity>
-          </View>
-        ))
+        <List>
+          {(cihazlar ?? []).map((c) => (
+            <ListRow
+              key={c.kimlik}
+              title={gorunenAd(c, t)}
+              subtitle={altSatir(c)}
+              icon={tarayiciMi(c, t) ? <Globe /> : <Smartphone />}
+              testID={`eslesmis-${c.kimlik}`}
+              trailing={(
+                <Button variant="secondary" icon={<Unlink />} label={t("ayarlar.eslesmisCihazlar.kaldir")} accessibilityLabel={t("ayarlar.eslesmisCihazlar.kaldirEtiketi", { ad: gorunenAd(c, t) })}
+                  onPress={() => void kaldir(c)} disabled={mesgul === c.kimlik} testID={`eslesmis-kaldir-${c.kimlik}`} />
+              )}
+            />
+          ))}
+        </List>
       )}
-      <TouchableOpacity
-        style={styles.yenile}
-        onPress={() => void koduYenile()}
-        disabled={mesgul === "kod"}
-        accessibilityRole="button"
-        accessibilityLabel={t("ayarlar.eslesmisCihazlar.koduYenile")}
-        testID="eslesme-kodu-yenile"
-      >
-        <Text style={styles.yenileMetni}>{t("ayarlar.eslesmisCihazlar.koduYenile")}</Text>
-      </TouchableOpacity>
-    </Card>
+    </Panel>
   );
 }
 
-const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md, gap: spacing.sm },
-  baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  baslik: { fontSize: typography.subtitle, fontWeight: "700", color: colors.text },
-  aciklama: { fontSize: typography.caption, color: colors.textMuted },
-  hata: { fontSize: typography.caption, color: colors.danger },
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
-  satirMetin: { flex: 1 },
-  ad: { fontSize: typography.body, fontWeight: "600", color: colors.text },
-  tarih: { fontSize: typography.caption, color: colors.textMuted },
-  kaldir: {
-    minHeight: touch.min,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  kaldirMetni: { color: colors.danger, fontWeight: "700" },
-  yenile: {
-    minHeight: touch.min,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-  yenileMetni: { color: colors.primary, fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    note: { flex: 1 },
+    message: { padding: d.layout.pad, color: colors.textSecondary, fontSize: d.type.body },
+    error: { color: colors.dangerText },
+  });

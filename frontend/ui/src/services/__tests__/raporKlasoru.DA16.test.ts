@@ -11,9 +11,9 @@ import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 afterEach(() => { jest.restoreAllMocks(); jest.clearAllMocks(); });
 
 it("KRİTİK BG40: telefonda 'Veterinere gönder', tarayıcıda 'rapor kaydet'", () => {
-  expect(raporDugmesiEtiketi()).toBe("📤 Veterinere gönder");
+  expect(raporDugmesiEtiketi()).toBe("Veterinere gönder");
   jest.replaceProperty(Platform, "OS", "web");
-  expect(raporDugmesiEtiketi()).toBe("📄 Veteriner için rapor kaydet");
+  expect(raporDugmesiEtiketi()).toBe("Veteriner için rapor kaydet");
 });
 
 it.each([

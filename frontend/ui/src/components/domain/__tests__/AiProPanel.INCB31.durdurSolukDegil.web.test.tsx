@@ -43,9 +43,11 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet } from "react-native";
 
 import i18n from "@/i18n";
+
+import { colors } from "@/theme/tokens";
 
 import { AiProPanel } from "../AiProPanel";
 
@@ -61,8 +63,7 @@ afterEach(() => {
 async function ilerle(sn: number) {
   for (let i = 0; i < sn; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
 }
-const dokunulur = (u: ReturnType<typeof render>, etiket: string) =>
-  u.UNSAFE_getAllByType(TouchableOpacity).find((n) => n.props.accessibilityLabel === etiket);
+const dokunulur = (u: ReturnType<typeof render>, etiket: string) => u.queryByLabelText(etiket);
 
 it("KRİTİK INC-B-31 (DG-3): sürüş sürerken Durdur isteği beklenirken düğme ETKİN ve SOLUK DEĞİL (soluk ⇔ pasif)", async () => {
   mockDurum = { active: true, hazirlikActive: false, model: "petri", localized: true };
@@ -75,7 +76,9 @@ it("KRİTİK INC-B-31 (DG-3): sürüş sürerken Durdur isteği beklenirken dü�
   apiPost.mockImplementationOnce(() => new Promise(() => {})); // /ai/pro/stop beklemede (busy)
   await act(async () => { fireEvent.press(u.getByLabelText(etiket)); await Promise.resolve(); });
   const d = dokunulur(u, etiket);
-  expect(d).toBeDefined();
-  expect(d!.props.disabled).toBe(false);
-  expect(StyleSheet.flatten(d!.props.style).opacity).not.toBe(0.5);
+  expect(d).not.toBeNull();
+  expect(d!.props.accessibilityState).toEqual(expect.objectContaining({ busy: true, disabled: false }));
+  // kapalı düğmenin gri zemini DEĞİL, kırmızı kenar
+  expect(StyleSheet.flatten(d!.props.style).borderColor).toBe(colors.dangerLine);
+  expect(StyleSheet.flatten(d!.props.style).backgroundColor).not.toBe(colors.surfaceAlt);
 });

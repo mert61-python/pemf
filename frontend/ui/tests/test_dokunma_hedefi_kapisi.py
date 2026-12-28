@@ -69,10 +69,16 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # tabanı OLAN 4 düğmeyi ihlal sayıyor, küçük olanı ayırt edemiyordu. Artık her stil nesnesi KENDİ adıyla çözülür (70 → 66). Geriye kalan
 # gerçekten küçük 5 düğme — AI Geçmişi / AI Pro hekim değerlendirmesi (`AiReviewControls` Onayla · Reddet · Düzelt · Vazgeç · Kaydet, ~31 px)
 # → touch.min (66 → 61).
-# 2026-12-28 (sürüm 2.4.4 TG2e): 61 → 55. Hastalar ve Geçmiş (seans + yapay zekâ) yeni ortak parçalara geçti (`Button` / `ListRow` / `Tabs`, taban 44).
-KALAN_IHLAL = 55
-# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular): `ScrollableModalCard` ve `ActionMenu` (ikişer).
-MUAF_SAYISI = 4
+# 2026-12-28 (sürüm 2.4.4 TG2b, yeni tasarım): 61 → 45. Kabuk menüsü, profil menüsü, bildirimler, bantlar ve operatör penceresi ortak parçalara geçti.
+# 2026-12-28 (TG2b): 45 → 43. Ana Ekran'ın iş kartları ve bobin tablosu ortak parçalarda.
+# 2026-12-28 (TG2c): 43 → 20. Yapay zekâ modülleri, AI Pro paneli ve kabin kalibrasyonu ortak parçalarda.
+# 2026-12-28 (TG2b): 43 → 40. Seans ekranı ortak parçalarda (sekmeler, hedef düğmeleri, bobin satırları, kayıtlı ayarlar).
+# 2026-12-28 (TG2c + TG2b birleşik): 20 → 13. Giriş, kayıt, sensör ve simülasyon ekranları da ortak parçalarda.
+# 2026-12-28 (TG2e): Hastalar ve Geçmiş (seans + yapay zekâ) ortak parçalarda (`Button` / `ListRow` / `Tabs`, taban 44): kendi dalında 61 → 55.
+# 2026-12-29 (DB2B, dallar birleşik): 13 → 7.
+KALAN_IHLAL = 7
+# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular): `ScrollableModalCard`, `ActionMenu` ve kabuk menülerinin kartı `MenuPopup` (ikişer).
+MUAF_SAYISI = 6
 
 
 def _arayuz_kaynagi():

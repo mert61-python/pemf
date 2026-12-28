@@ -132,13 +132,15 @@ it.each(["tr", "en"])("sonuç satırı ve düğme adı ürünün KENDİ metninde
   // Balonun «ÖRNEK» sonuç kartı da güvence yazabilir (`ornek`) → bu bölümlerde o kart yok.
   expect(HEPSI.flatMap((b) => b.adimlar).filter((a) => a.ornek === "agriYok" || kosulsuz.some((k) => a.metin().includes(k))).map((a) => a.id)).toEqual([]);
   expect(metin("st4.a4")).toContain(`"${i18n.t("ai.hastalik.teshisiBaslat")}"`);
-  expect(metin("a2.a4")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
+  expect(metin("a2.a3")).toContain(`"${i18n.t("ai.pro.model.deneysel")}"`);
   for (const kimlik of ["st3.a1", "sp1.a3"]) expect(metin(kimlik)).toContain(`"${i18n.t("ai.hayvanSahibi.veterinereGonder")}"`);
+  // Telefonda sorunun KISA adı yazar → balon onu söyler (uzun ad ekranda yok).
+  for (const s of ["ses", "belirti"] as const) expect(metin(`st4.${s}`)).toContain(`"${i18n.t(`ai.hayvanSahibi.kisa.${s}`)}"`);
   // INC-E-41 (5): kayıt kendiliğinden bitmez, sonuç kendiliğinden gelmez — iki dokunuş sırasıyla, ürünün düğme adlarıyla.
   const [durdur, degerlendir] = [`"${i18n.t("ai.ses.durdur")}"`, `"${i18n.t("ai.ses.sesiAnalizEt")}"`].map((ad) => metin("st4.a2").indexOf(ad));
   expect([durdur >= 0, degerlendir > durdur]).toEqual([true, true]);
   // INC-E-41 (4): "Tümörleri göster" yalnız liste uzunken çizilir → konumların zaten yazıldığı söylenir, düğme koşula bağlanır.
-  const goster = i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" ▸")[0];
+  const goster = i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" (")[0];
   expect(metin("a3.a4")).toMatch(new RegExp(dil === "tr" ? `konumlar.*çoksa.*"${goster}"` : `positions.*many tumors.*"${goster}"`));
 });
 
@@ -156,7 +158,7 @@ it.each(["tr", "en"] as const)("INC-E-43 + INC-E-45 (2) (4): düğmenin yeri, on
   // INC-E-45 (4): mikrofon izninden hemen sonra gelen "gerekmiyor" neyin gerekmediğini söyler.
   expect(metin("st4.a1")).toMatch(dil === "tr" ? /Şimdi kaydetmeniz gerekmiyor\./ : /No need to record now\./);
   // DA-45 (TD-G83-4): petri dozu teslimde kapalıdır → kapalıyken ne OLMAYACAĞI söylenir, öneri penceresi koşula bağlanır.
-  expect(metin("a2.a4")).toMatch(dil === "tr" ? /petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz/ : /sessions are off here; you only see wells/);
+  expect(metin("a2.a3")).toMatch(dil === "tr" ? /petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz/ : /sessions are off here; you only see wells/);
   expect(metin("a2.a6")).toMatch(dil === "tr" ? /^Doz açıksa öneri penceresinde/ : /^With sessions on, the recommendation window/);
 });
 
@@ -242,13 +244,15 @@ it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona do
 it("A2: petri dozunun kapalı olabileceği, öneri ve onaydan ÖNCE kartın üstünde söylenir (teslimde kapalı — PEMF_ARASTIRMA_AIPRO)", () => {
   const adimlar = ARASTIRMA_BILGISAYAR[1].adimlar;
   expect(adimlar.map((a) => a.id)).toEqual(["a2.a1", "a2.a2", "a2.a3", "a2.a4", "a2.a5", "a2.a6", "a2.a7"]);
-  expect([adimlar[3].hedef, adimlar[3].beklenen]).toEqual([adimlar[2].hedef, "ileri"]);
+  expect([adimlar[2].hedef, adimlar[2].beklenen]).toEqual([adimlar[1].hedef, "ileri"]);
 });
 
-it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabit ana düğmenin arkasında kalmasın (gerçek tarayıcıda takıldı)", () => {
-  for (const [b, model] of [[ARASTIRMA_BILGISAYAR[0], "a1.a5"], [ARASTIRMA_BILGISAYAR[1], "a2.a3"]] as const) {
-    const i = b.adimlar.findIndex((a) => a.id === model);
-    expect([b.adimlar[i].beklenen, b.adimlar[i - 1].hedef]).toEqual(["hedef", "ai-pro-kamera-kutusu"]);
+it("AI Pro: kamera kutusu model kartından SONRA — kutu, kart seçilince çizilir; adım kartın adımına bağlı (yarıda kalırsa oradan sürer)", () => {
+  for (const [b, model, kamera] of [[ARASTIRMA_BILGISAYAR[0], "a1.a4", "a1.a5"], [ARASTIRMA_BILGISAYAR[1], "a2.a2", "a2.a4"]] as const) {
+    const [i, k] = [model, kamera].map((id) => b.adimlar.findIndex((a) => a.id === id));
+    expect(b.adimlar[i].beklenen).toBe("hedef");
+    expect(k).toBeGreaterThan(i);
+    expect([b.adimlar[k].hedef, b.adimlar[k].beklenen, b.adimlar[k].acan]).toEqual(["ai-pro-kamera-kutusu", "ileri", model]);
   }
   // Örnek yalnız panelde sorulur (DA-11): hedef yazısıyla değil kimliğiyle verilir, üstteki kart geri gelse de ders onu göstermez (DA-45).
   expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).toBe("aipro-ornek-sec");

@@ -37,7 +37,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 
-const ciz = () => render(<AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+const ciz = () => render(<AppShell activeRoute="dashboard" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
 beforeEach(async () => {
   __bayrakTestiAyarla(true);
   await i18n.changeLanguage("en");

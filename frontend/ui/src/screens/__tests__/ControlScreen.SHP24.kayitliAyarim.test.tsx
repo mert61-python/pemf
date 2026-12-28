@@ -64,6 +64,8 @@ import { AppNavProvider } from "@/context/AppNavContext";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { ControlScreen } from "@/screens/ControlScreen";
 import type { SablonAyari } from "@/services/seansSablonlari";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { openCoilRows, textOf } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const AYAR: SablonAyari = {
@@ -109,11 +111,27 @@ beforeEach(() => {
 const Kabuk = () => <AppNavProvider navigateTo={() => {}}><ControlScreen /></AppNavProvider>;
 type Ekran = ReturnType<typeof render>;
 const bekle = () => act(async () => {});
-const bas = async (u: Ekran, id: string) => { await act(async () => { fireEvent.press(u.getByTestId(id)); }); };
+/** Ayarın ad / güncelle / sil düğmeleri satırın ⋮ düğmesiyle açılır; kapalıysa önce o basılır. */
+const bas = async (u: Ekran, id: string) => {
+  laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
+  const ayarDugmesi = /^sablon-(?:ad|guncelle|sil)-([0-9a-f]{12})$/.exec(id);
+  if (ayarDugmesi && !u.queryByTestId(id)) await act(async () => { fireEvent.press(u.getByTestId(`sablon-diger-${ayarDugmesi[1]}`)); });
+  await act(async () => { fireEvent.press(u.getByTestId(id)); });
+};
+/** Kayıtlı ayarım sekmesi; telefonda kaydetme bölümü düğmeyle açılır. */
+const kayitliSekme = async (u: Ekran) => {
+  await bas(u, "kontrol-sekme-sablon");
+  if (u.queryByTestId("sablon-kaydet-ac")) await bas(u, "sablon-kaydet-ac");
+};
+/** Manuel sekmesi; telefonda bobin satırları açılır. */
+const manuelSekme = async (u: Ekran) => {
+  await bas(u, "kontrol-sekme-manual");
+  openCoilRows(u);
+};
 async function sekmeAc(): Promise<Ekran> {
   const u = render(<Kabuk />);
   await bekle();
-  await bas(u, "kontrol-sekme-sablon");
+  await kayitliSekme(u);
   return u;
 }
 const seciliMi = (u: Ekran, id: number) =>
@@ -134,6 +152,7 @@ describe("yükleme ≠ başlatma", () => {
     const icerik = within(u.getByTestId("kontrol-gelismis-icerik"));
     expect(icerik.queryByDisplayValue("47")).not.toBeNull();
     expect(icerik.queryByDisplayValue("30")).not.toBeNull();
+    openCoilRows(u);
     expect(u.queryAllByDisplayValue("87")).toHaveLength(8); // üst satır + 7 kart (kartlar üst satırı izler)
     expect(u.queryAllByDisplayValue("12")).toHaveLength(8);
     expect([1, 2, 3, 4, 5, 6, 7].filter((id) => seciliMi(u, id))).toEqual([1, 3, 5]);
@@ -152,6 +171,7 @@ describe("yükleme ≠ başlatma", () => {
     expect(kart.queryByText("Bobin 1: 60 Hz · duty %20 · faz 0° · 8 dk")).not.toBeNull();
     expect(kart.queryByText("Bobin 2: 75 Hz · duty %35 · faz 90° · 12 dk")).not.toBeNull();
     await bas(u, `sablon-yukle-${B}`);
+    openCoilRows(u);
     expect(u.queryAllByDisplayValue("60")).toHaveLength(1);
     expect(u.queryAllByDisplayValue("75")).toHaveLength(1);
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: "Bobin denemesi", dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull();
@@ -182,7 +202,7 @@ describe("yükleme ≠ başlatma", () => {
     expect(u.queryByTestId("kontrol-sablon")).not.toBeNull();
     expect(u.queryByTestId("sablon-seans-var")).not.toBeNull();
     expect(u.getByTestId(`sablon-yukle-${A}`).props.accessibilityState.disabled).toBe(true);
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     expect(u.queryByDisplayValue("87")).toBeNull();
   });
 
@@ -191,7 +211,7 @@ describe("yükleme ≠ başlatma", () => {
     ozel = (_y, yol) => (yol.endsWith("/yukle") ? new Promise((c) => { coz = c; }) : undefined);
     const u = await sekmeAc();
     await bas(u, `sablon-yukle-${A}`);
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     await act(async () => { coz?.(yanit({ sablon: depo[0] })); });
     expect(u.queryAllByDisplayValue("87")).toHaveLength(0);
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).toBeNull();
@@ -202,7 +222,7 @@ describe("yükleme ≠ başlatma", () => {
     await bas(u, `sablon-yukle-${A}`);
     await bas(u, "kontrol-sablon-yuklendi-kapat");
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).toBeNull();
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     await bas(u, `sablon-yukle-${A}`);
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).not.toBeNull();
     for (const aktif of [true, false]) {
@@ -245,7 +265,7 @@ describe("DA-60 — sürüş kipinin kaynağı ve yeri", () => {
     expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: "1" }))).not.toBeNull();
   });
 
-  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): ⚡ Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
+  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
     mockProfil = profil;
     try {
       const u = render(<Kabuk />);
@@ -287,7 +307,7 @@ describe("kaydetme", () => {
   it("KRİTİK: gövde yalnız ad + ayar; hasta adı / hedef / kip alanı YOK; değerler kaydetmeden önce görünür", async () => {
     const u = await sekmeAc();
     const kart = within(u.getByTestId("sablon-kaydet-karti"));
-    expect(kart.queryByText("100 Hz · duty %25 · faz 0° · 20 dk · bobin 1–7")).not.toBeNull();
+    expect(textOf(kart.getByTestId("sablon-kaydedilecek"))).toBe("Frekans100 HzDuty · faz%25 · 0°Süre20 dkBobin1–7");
     expect(kart.getByTestId("sablon-ad").props.placeholder).toMatch(/hayvan adı yazmayın/);
     expect(kart.queryByText(/hayvan ya da sahip adı yazmayın/)).not.toBeNull();
     expect(u.getByTestId("sablon-kaydet").props.accessibilityState.disabled).toBe(true); // ad yok
@@ -306,6 +326,8 @@ describe("kaydetme", () => {
     });
     expect(JSON.stringify(post[0].govde)).not.toContain("Boncuk");
     expect(u.queryByText(T("kontrol.sablon.kaydedildi", { ad: "Sabah ayarı" }))).not.toBeNull();
+    expect(u.queryByTestId("sablon-kaydet-karti")).toBeNull(); // telefonda kaydedince bölüm kapanır; yeniden açılınca kutu boş
+    await bas(u, "sablon-kaydet-ac");
     expect(u.getByTestId("sablon-ad").props.value).toBe("");
     expect(istekler.filter((i) => i.yontem === "GET")).toHaveLength(2); // liste tazelendi
     expect(surusUclari()).toEqual([]);
@@ -315,14 +337,14 @@ describe("kaydetme", () => {
     mockKip = [false, false, null, false, false, true, true];
     const u = render(<Kabuk />);
     await bekle();
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[0], "40"); }); // üst satır → kartlar izler
     for (const id of [4, 5, 6, 7]) {
       const dugme = u.getAllByRole("button").find((d) => d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]));
       await act(async () => { fireEvent.press(dugme!); });
     }
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("40")[2], "200"); }); // bobin 2'nin kartı
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "Karma"); });
     await bas(u, "sablon-kaydet");
     const ayar = istekler.find((i) => i.yontem === "POST")!.govde.ayar;
@@ -333,25 +355,25 @@ describe("kaydetme", () => {
   it("KRİTİK: geçersiz değer ya da bobin seçilmemişken kaydedilemez, nedeni ve yeri söylenir", async () => {
     const u = render(<Kabuk />);
     await bekle();
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[0], "abc"); });
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "X"); });
     expect(u.queryByText(T("kontrol.sablon.gecersiz", { ham: "abc", alan: T("kontrol.panel.frekansHz") }))).not.toBeNull();
     expect(u.getByTestId("sablon-kaydet").props.accessibilityState.disabled).toBe(true);
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     await act(async () => { fireEvent.changeText(u.getByDisplayValue("abc"), "50"); });
     // INC-D-75 (6): bobin 5 kartının süresi 0 → "0" faz alanında da yazar; ileti alanı VE bobini söyler
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[5], "0"); }); // [0] üst satır
-    await bas(u, "kontrol-sekme-sablon");
-    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(`${T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 })} ${T("kontrol.ekran.sureOlmaz")}`);
-    await bas(u, "kontrol-sekme-manual");
+    await kayitliSekme(u);
+    expect(textOf(u.getByTestId("sablon-kaydedilemez"))).toBe(`${T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 })} ${T("kontrol.ekran.sureOlmaz")}`);
+    await manuelSekme(u);
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[0], "15"); }); // üst satır → kartlar izler
     for (const id of [1, 2, 3, 4, 5, 6, 7]) {
       const dugme = u.getAllByRole("button").find((d) => d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]));
       await act(async () => { fireEvent.press(dugme!); });
     }
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     expect(u.queryByText(T("kontrol.sablon.bobinYok"))).not.toBeNull();
     expect(istekler.filter((i) => i.yontem === "POST")).toHaveLength(0);
   });
@@ -361,7 +383,7 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
   /** Yüklenince çıkan TEK ekran üstü ileti. */
   const ileti = async (u: Awaited<ReturnType<typeof sekmeAc>>): Promise<string> => {
     mockTost.mockClear();
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     await bas(u, `sablon-yukle-${A}`);
     expect(mockTost).toHaveBeenCalledTimes(1);
     expect(mockTost.mock.calls[0][1]).toBe("info");
@@ -441,14 +463,14 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     expect(istekler).toHaveLength(0);
     // INC-D-75 (5): bitmeyen çark yerine nedeni ve ne olacağı söylenir
     expect(u.queryByText(T("kontrol.sablon.baglantiYok"))).not.toBeNull();
-    expect(u.queryByText(T("kontrol.sablon.aliniyor"))).toBeNull();
+    expect(u.queryByLabelText(T("kontrol.sablon.aliniyor"))).toBeNull();
     let coz: (v: Yanit) => void = () => {};
     ozel = (y) => (y === "GET" ? new Promise((c) => { coz = c; }) : undefined);
     mockBagli = true;
     u.rerender(<Kabuk />);
     await bekle();
     expect(u.queryByText(T("kontrol.sablon.baglantiYok"))).toBeNull();
-    expect(u.queryByText(T("kontrol.sablon.aliniyor"))).not.toBeNull();
+    expect(u.queryByLabelText(T("kontrol.sablon.aliniyor"))).not.toBeNull();
     await act(async () => { coz(yanit({ sablonlar: depo, azami: 50 })); });
     expect(u.queryByText("Kısa seans")).not.toBeNull();
     mockBagli = false; // liste geldikten sonra kopan bağlantı listeyi / satırı değiştirmez (kabuk şeridi söyler)
@@ -482,6 +504,19 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     await bas(u, "sablon-yeniden-dene");
     expect(u.queryByTestId("sablon-hata")).toBeNull();
     expect(u.queryByTestId("sablon-bos")).not.toBeNull();
+  });
+
+  it("⋮ ikinci basışta satırın düğmelerini kapatır; telefonda kaydetme bölümü kapatılınca yazılan ad kaybolmaz", async () => {
+    const u = await sekmeAc();
+    await bas(u, `sablon-diger-${A}`);
+    expect(u.queryByTestId(`sablon-sil-${A}`)).not.toBeNull();
+    await bas(u, `sablon-diger-${A}`);
+    expect(u.queryByTestId(`sablon-sil-${A}`)).toBeNull();
+    await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "Yarım kalan"); });
+    await bas(u, "sablon-kaydet-karti-close");
+    expect(u.queryByTestId("sablon-kaydet-karti")).toBeNull();
+    await bas(u, "sablon-kaydet-ac");
+    expect(u.getByTestId("sablon-ad").props.value).toBe("Yarım kalan");
   });
 
   it("ad değiştirme PUT ile yalnız adı gönderir; Vazgeç göndermez", async () => {
@@ -519,9 +554,9 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
 
   it("KRİTİK (DA-14): kartı farklı bobinlerin değerleri de onayda satır satır yazar (yazılacağın tamamı görülmeden üzerine yazılmaz)", async () => {
     const u = await sekmeAc();
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[2], "200"); }); // [0] üst satır → bobin 2'nin kartı
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     mockOnay.mockResolvedValueOnce(false);
     await bas(u, `sablon-guncelle-${A}`);
     const govde = (mockOnay.mock.calls[0] as unknown as string[])[1];
@@ -534,11 +569,11 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     await bas(u, `sablon-guncelle-${A}`);
     expect(within(u.getByTestId("sablon-hata")).queryByText(T("kontrol.sablon.hata.yazilamadi"))).not.toBeNull();
     expect(u.queryByText('"Kısa seans" güncellendi.')).toBeNull();
-    await bas(u, "kontrol-sekme-manual");
+    await manuelSekme(u);
     for (const id of [1, 2, 3, 4, 5, 6, 7]) {
       if (seciliMi(u, id)) await act(async () => { fireEvent.press(u.getAllByRole("button").find((x) => x.props.accessibilityState?.selected && x.props.accessibilityLabel?.startsWith(`Bobin ${id}`))!); });
     }
-    await bas(u, "kontrol-sekme-sablon");
+    await kayitliSekme(u);
     expect(u.queryByText(T("kontrol.sablon.bobinYok"))).not.toBeNull();
     expect(u.queryByTestId(`sablon-guncelle-${A}`)).toBeNull();
   });

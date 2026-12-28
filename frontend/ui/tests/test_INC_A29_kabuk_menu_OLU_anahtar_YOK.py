@@ -68,6 +68,6 @@ def test_KRITIK_dinamik_kabuk_okumasi_YOK_kapi_kor_kalmaz():
 
 def test_KARSIT_olu_anahtar_denetimi_eklenen_kullanilmayan_anahtari_YAKALAR():
     k = _katalog("tr")
-    sahte = {**k, "menu": {**k["menu"], "kontrol": "Kontrol"}, "sayfa": {**k["sayfa"], "bosBaslik": "x"}}
+    sahte = {**k, "menu": {**k["menu"], "kontrol": "Kontrol"}, "sayfa": {**k.get("sayfa", {}), "bosBaslik": "x"}}
     assert olu_anahtarlar(sahte, _kod()) == ["menu.kontrol", "sayfa.bosBaslik"]
     assert olu_anahtarlar(k, "kabuk.menu.seans") != []  # kodu boş say → hepsi ölü (denetim gerçekten koda bakıyor)

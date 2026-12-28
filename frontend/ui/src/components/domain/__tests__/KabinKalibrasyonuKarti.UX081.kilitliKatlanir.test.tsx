@@ -71,7 +71,7 @@ it("UX-081 GEÇ GELEN VERİ: katlıyken yoklama sürer — sonradan gelen durum 
   expect(u.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe("Kabin işaretleri: 8 / 9 görünüyor · konum hazır");
 });
 
-it("KARŞIT UX-081 + G5b-3b: kilitsiz kartta Servis › açıcısı; serviste TEK 'İşaretleri denetle' + açıklama", async () => {
+it("KARŞIT UX-081 + G5b-3b: kilitsiz kartta Servis açıcısı; serviste TEK 'İşaretleri denetle' + açıklama", async () => {
   const u = await ciz(<KabinKalibrasyonuKarti model="petri" />);
   expect(u.queryAllByTestId("kabin-kalibrasyonu-isaret-denetle")).toHaveLength(0); // kabin hazır: günlük kartta düğme yok
   expect(u.queryByTestId("kabin-kalibrasyonu-gelismis-ac")).not.toBeNull();

@@ -69,6 +69,7 @@ it("KRİTİK SIRA: hazırlıkta süre bozulursa öneri istenmez ve şerit nedeni
   const u = render(<AiProPanel patientName="Pamuk" />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(START)); });
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-ayarlar-degistir")); });
   await act(async () => { fireEvent.changeText(u.getByTestId("aipro-duration"), "0,5"); });
   await run(30);
   expect(sent("/ai/pro/calibrate")).toHaveLength(1); // hazırlık açık, kareler akıyor

@@ -64,6 +64,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { scoreLabel } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebAparati";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -132,43 +133,46 @@ async function evSahibiDegerlendir(yanit: unknown) {
 }
 
 describe("ev sahibi (PO) — ilk satır tek cümle, bant sunucuyla aynı", () => {
-  it("KRİTİK TEL-5: FGS 1 → '🙂 Belirgin ağrı işareti yok' İLK satır, öneri 'ağrı yok' (hafif DEĞİL), Kliniği Ara YOK; puan altta", async () => {
+  it("KRİTİK TEL-5: FGS 1 → 'Belirgin ağrı işareti yok' İLK satır, öneri 'ağrı yok' (hafif DEĞİL), Kliniği Ara YOK; puan altta", async () => {
     await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 1 });
-    const baslik = `🙂 ${T("ai.hayvanSahibi.ozet.agriYok")}`;
+    const baslik = T("ai.hayvanSahibi.ozet.agriYok");
     expect(govdeMetni()).toContain(baslik);
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.agriYok"));
     expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.oneri.hafif"));
     expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.klinigiAra"));
-    expect(sira(baslik)).toBeLessThan(sira("1 / 10"));
+    expect(scoreLabel()).toBe(`${T("ai.hayvanSahibi.agriSkoru")}: 1 / 10`);
+    expect(sira(baslik)).toBeLessThan(sira("1/ 10"));
     expect(sira(baslik)).toBeLessThan(sira(T("ai.hayvanSahibi.oneri.agriYok")));
   });
 
-  it("FGS 2 → '⚠️ Hafif rahatsızlık olabilir', öneri hafif, Kliniği Ara YOK", async () => {
+  it("FGS 2 → 'Hafif rahatsızlık olabilir', öneri hafif, Kliniği Ara YOK", async () => {
     await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 });
-    expect(govdeMetni()).toContain(`⚠️ ${T("ai.hayvanSahibi.ozet.hafif")}`);
+    expect(govdeMetni()).toContain(T("ai.hayvanSahibi.ozet.hafif"));
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.hafif"));
     expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.klinigiAra"));
   });
 
-  it("KRİTİK: FGS 4 (sunucunun ağrı eşiği) → '🚨 Ağrı belirtisi — veterinerinizi arayın' + Kliniği Ara; öneri orta", async () => {
+  it("KRİTİK: FGS 4 (sunucunun ağrı eşiği) → 'Ağrı belirtisi — veterinerinizi arayın' + Kliniği Ara; öneri orta", async () => {
     await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 4 });
-    expect(govdeMetni()).toContain(`🚨 ${T("ai.hayvanSahibi.ozet.agri")}`);
+    expect(govdeMetni()).toContain(T("ai.hayvanSahibi.ozet.agri"));
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.orta"));
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.klinigiAra"));
-    expect(renk(`🚨 ${T("ai.hayvanSahibi.ozet.agri")}`)).toBe(hex(colors.warning));
+    expect(renk(T("ai.hayvanSahibi.oneri.orta"))).toBe(hex(colors.warn));
   });
 
-  it("FGS 7 → şiddetli öneri + Kliniği Ara; başlık kırmızı", async () => {
+  it("FGS 7 → şiddetli öneri + Kliniği Ara; öneri uyarı renginde", async () => {
     await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 7 });
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.siddetli"));
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.klinigiAra"));
-    expect(renk(`🚨 ${T("ai.hayvanSahibi.ozet.agri")}`)).toBe(hex(colors.danger));
+    expect(govdeMetni()).toContain(T("ai.hayvanSahibi.ozet.agri"));
+    expect(renk(T("ai.hayvanSahibi.oneri.siddetli"))).toBe(hex(colors.warn));
   });
 
-  it("KARŞIT (güvenlik): yüz bulunamadı → 'ağrı yok' güvencesi YOK — '⚠️ Yüz net görünmüyor…', puan '—', Kliniği Ara yok", async () => {
+  it("KARŞIT (güvenlik): yüz bulunamadı → 'ağrı yok' güvencesi YOK — 'Yüz net görünmüyor…', puan yok, Kliniği Ara yok", async () => {
     await evSahibiDegerlendir({ status: "success", detected: false, fgs_total: null });
-    expect(govdeMetni()).toContain(`⚠️ ${T("ai.hayvanSahibi.ozet.tespitYok")}`);
+    expect(govdeMetni()).toContain(T("ai.hayvanSahibi.ozet.tespitYok"));
     expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.ozet.agriYok"));
+    expect(scoreLabel()).toBeNull();
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.tespitYok"));
     expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.klinigiAra"));
   });

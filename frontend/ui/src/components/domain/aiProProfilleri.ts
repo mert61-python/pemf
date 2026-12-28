@@ -46,16 +46,19 @@ export const MODUL_GEREKSINIMI: Record<HedefModeli, string[]> = {
 export const VARSAYILAN_MODEL: HedefModeli = "kedi";
 
 import i18n from "i18next";
+import { Cat, Grid3x3, Target, type LucideIcon } from "lucide-react-native";
 
 export interface ModelProfili {
   /** Kullanıcıya görünen ad (backend `title` ile aynı). */
   baslik: string;
   /** Kart altındaki bir cümlelik açıklama — ne yaptığını kod bilmeyen birine anlatır. */
   aciklama: string;
-  /** Kart simgesi (metin emoji; ikon kitaplığı bağımlılığı eklemez). */
-  simge: string;
+  /** Kart simgesi. */
+  icon: LucideIcon;
   /** Kadrajda aranan ÖZNE ("fantom", "petri plakası") — şerit metinlerinde kullanılır. */
   ozne: string;
+  /** Öznenin satır başındaki yazımı ("Petri plakası"). */
+  ozneBaslik: string;
   /** Hedeflerin adı ("Tümör", "Kuyu") — kare üstü etiketler ve onay ekranı. */
   hedefEtiketi: string;
   /** Hedef adının cümle içi (küçük harfli) biçimi — dile göre katalogdan (büyük/küçük harf dönüşümü çeviriye yapılmaz). */
@@ -69,8 +72,9 @@ export const modelProfilleri = (): Record<HedefModeli, ModelProfili> => ({
   kedi: {
     baslik: i18n.t("ai.modul.kediOrgan.ad"),
     aciklama: i18n.t("ai.pro.profil.kedi.aciklama"),
-    simge: "🐾",
+    icon: Cat,
     ozne: i18n.t("ai.pro.profil.kedi.ozne"),
+    ozneBaslik: i18n.t("ai.pro.profil.kedi.ozneBaslik"),
     hedefEtiketi: i18n.t("ai.pro.profil.kedi.hedefEtiketi"),
     hedefEtiketiKucuk: i18n.t("ai.pro.profil.kedi.hedefEtiketiKucuk"),
     ozneIpucu: i18n.t("ai.pro.profil.kedi.ozneIpucu"),
@@ -78,8 +82,9 @@ export const modelProfilleri = (): Record<HedefModeli, ModelProfili> => ({
   fantom: {
     baslik: i18n.t("ai.modul.fantomTumor.ad"),
     aciklama: i18n.t("ai.pro.profil.fantom.aciklama"),
-    simge: "🎯",
+    icon: Target,
     ozne: i18n.t("ai.pro.profil.fantom.ozne"),
+    ozneBaslik: i18n.t("ai.pro.profil.fantom.ozneBaslik"),
     hedefEtiketi: i18n.t("ai.pro.profil.fantom.hedefEtiketi"),
     hedefEtiketiKucuk: i18n.t("ai.pro.profil.fantom.hedefEtiketiKucuk"),
     ozneIpucu: i18n.t("ai.pro.profil.fantom.ozneIpucu"),
@@ -87,8 +92,9 @@ export const modelProfilleri = (): Record<HedefModeli, ModelProfili> => ({
   petri: {
     baslik: i18n.t("ai.modul.petriKuyu.ad"),
     aciklama: i18n.t("ai.pro.profil.petri.aciklama"),
-    simge: "🧫",
+    icon: Grid3x3,
     ozne: i18n.t("ai.pro.profil.petri.ozne"),
+    ozneBaslik: i18n.t("ai.pro.profil.petri.ozneBaslik"),
     hedefEtiketi: i18n.t("ai.pro.profil.petri.hedefEtiketi"),
     hedefEtiketiKucuk: i18n.t("ai.pro.profil.petri.hedefEtiketiKucuk"),
     ozneIpucu: i18n.t("ai.pro.profil.petri.ozneIpucu"),

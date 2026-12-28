@@ -138,7 +138,7 @@ it("KRİTİK E11/A-62 (Hastalar ekranı): B'nin kartında A'nın analizi YOK; A 
 it("KRİTİK E11/A-62 (Akıllı Teşhis şeridi): Mia/Köpek (B) seçiliyken Mia/Kedi'nin (A) analizi şeritte GÖRÜNMEZ", async () => {
   await kurAiHub(s, { mod: "pet_owner", hastalar: [], ozel: gercekYanit });
   await hastaSec(s, "Mia", "Köpek");
-  expect(s.metin()).toContain("Evcil Hayvanım:Mia"); // ARA: B seçildi
+  expect(s.metin()).toContain("Mia · Köpek"); // ARA: B seçildi
   await s.bosalt(10);
   expect(document.querySelector('[data-testid="pet-son-analiz"]')).toBeNull();
 });

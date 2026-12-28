@@ -4,7 +4,7 @@
  *  BG56 — alan kalibrasyonu yokken sunucu nedeni ve çözümü yazıyor, panel "tekrar deneniyor" deyip bekletiyordu → sunucunun cümlesi şeritte.
  *  BG68 — X'ten sonra «Öneriyi göster» ~5 sn geç çıkıyordu → hemen; ret sonrası ekranda iz yoktu → "Öneri reddedildi …".
  *  BG73 — yeni hazırlık ilk ölçüme dek önceki hazırlığın iletisini gösteriyordu → "ilk ölçüm bekleniyor"; model kartı yanıt gelmeden "okunamadı" diyordu.
- *  BG75 — "✓ Bulundu" beş kutuluk tek sırada "✓ B…" oluyordu → kutular alt satıra geçer.
+ *  BG75 — "Bulundu" beş kutuluk tek sırada "✓ B…" oluyordu → kutular alt satıra geçer.
  *  TG 12 — kamera kutusu ilk ölçülen genişlikte kalıyordu → her yerleşimde yeniden ölçülür.
  */
 jest.mock("react-native", () => {
@@ -213,7 +213,7 @@ describe("BG73 — yeni hazırlığın ilk saniyeleri", () => {
     expect(u.getByText("Kurulum durumu okunuyor…")).toBeTruthy();
     expect(u.queryByText("Kurulum durumu okunamadı")).toBeNull();
     await act(async () => { coz({ moduller: [{ modul: "em_petri", hazir: true }, { modul: "petri_yolo", hazir: true }] }); });
-    expect(u.getByText("Model kurulu ✓")).toBeTruthy();
+    expect(u.getByText("Model kurulu")).toBeTruthy();
     u.unmount();
     mockHazirlik = async () => null;
     const u2 = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
@@ -274,7 +274,9 @@ describe("BG75 + TG 12 — dar ekran", () => {
   it("KRİTİK BG75: ölçüm kutuları alt satıra geçebilir (taban genişliği var), değer tek satıra zorlanmaz", async () => {
     mockAiVision = { imageBase64: "AAAA", detected: true, reliability: 0.9 };
     const u = await hazirla();
-    const deger = u.getByText("✓ Bulundu");
+    mockDurum = { ...BOS, active: true, model: "petri" }; // ölçüm paneli hazırlıkta ve seansta
+    await ilerle(3000);
+    const deger = u.getByText("Bulundu");
     expect(deger.props.numberOfLines).toBe(2);
     type Dugum = { parent: Dugum | null; props: { style?: unknown } };
     let kutu: Record<string, unknown> | undefined;
@@ -287,6 +289,7 @@ describe("BG75 + TG 12 — dar ekran", () => {
 
   it("KRİTİK TG 12: genişlik değişince (telefon yan döndü) kutu yeniden hesaplanır", async () => {
     const u = await hazirla();
+    await baslat(u); // telefonda görüntü kutusu hazırlıkta çizilir
     const boy = () => StyleSheet.flatten(u.getByTestId("ai-pro-kamera-kutusu").props.style).width as number;
     const olc = (width: number) => fireEvent(u.getByTestId("ai-pro-kamera-alani"), "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height: 200 } } });
     olc(320);

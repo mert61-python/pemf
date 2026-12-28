@@ -5,14 +5,14 @@
  * ÖLÇÜLEN KÖRLÜK (D5): `firmware/tests/test_bobin_sayisi_tek_kaynak.py` sabit iki dosyada dosya başına TEK `gorunurBobinler(` metnini
  * yeterli sayıyordu → ControlScreen'in iki `<CoilSelector gorunur={gorunurBobinler}>` çağrı noktası kimlik işleviyle
  * (`gorunur={(l) => l}`) değiştirilince ve SensorMonitorScreen'in süzgeci kimlik yapılınca kapılar YEŞİL kalıyordu; tek kaynak
- * dışındaki bobin sabitleri (LiveDataContext `STM_COIL_MAX_ID = 5`, SurusKipiSecici `STM_BOBIN = 7` + `id <= 5`, CoilCard
- * `id <= 7`, CoilSelector / SensorMonitor / AiProPanel `{ length: 7 }`) hiç aranmıyordu.
+ * dışındaki bobin sabitleri (LiveDataContext `STM_COIL_MAX_ID = 5`, SurusKipiSecici `STM_BOBIN = 7` + `id <= 5`, eski bobin kartı
+ * `id <= 7`, o günkü CoilSelector / SensorMonitor / AiProPanel `{ length: 7 }`) hiç aranmıyordu.
  *
  * Bu kapı kaynağı TypeScript AST ile okur (yorum / dize kapıyı kandıramaz):
  *  1) ÇİZİM ÇAĞRI NOKTALARI: JSX döndüren her `.map(...)`un alıcısı bir canlı bobin listesine (`*.coils`) dayanıyorsa, o liste
- *     `gorunurBobinler(...)` (ya da CoilSelector'a enjekte edilen `gorunur(...)`) çağrısından geçmiş olmalı — aynı dosyadaki
+ *     `gorunurBobinler(...)` (`CoilPicker` bunu kendi içinde yapar) çağrısından geçmiş olmalı — aynı dosyadaki
  *     `const` tanımları izlenir. Tüketici kümesi elle yazılmaz, bu kuraldan TÜRETİLİR (en az 4 dosya).
- *  2) `<CoilSelector>` HER çağrı noktası `gorunur={gorunurBobinler}` geçmeli.
+ *  2) `<CoilPicker>` HER çağrı noktası listeyi SÜZMEDEN geçmeli (süzme tek kaynakta).
  *  3) TEK KAYNAK (`services/bobinGorunurlugu.ts`) DIŞINDA bobin sayısı sabiti YOK: adı COIL/BOBIN içeren sayısal sabit,
  *     `id`/`coilId`/`i` ile 5–8 sıralama karşılaştırması, `Array.from({ length: 5|7|8 })`, `[1, 2, …, N≥5]` dizisi.
  * A-65 (sahip): sürüş kipi seçicisinde bipolar yetenek YALNIZ backend alanından (`bipolarYetenek`) — `id <= 5` yedeği kalkar.
@@ -96,7 +96,7 @@ function kokSinifi(sf: ts.SourceFile, e: ts.Expression, derinlik = 0): Kok {
   if (ts.isIdentifier(n)) {
     const t = tanim(sf, n.text);
     if (t) return kokSinifi(sf, t, derinlik + 1);
-    return n.text === "coils" ? "ham_bobin" : "ilgisiz"; // bileşen özelliği `coils` (ör. CoilSelector) ham listedir
+    return n.text === "coils" ? "ham_bobin" : "ilgisiz"; // bileşen özelliği `coils` (ör. CoilPicker) ham listedir
   }
   return "ilgisiz";
 }
@@ -109,6 +109,11 @@ function jsxDondururMu(cb: ts.Node): boolean {
   };
   z(cb);
   return var_;
+}
+
+/** `liste.map(satir)`: ada göre verilen geri çağrı aynı dosyadaki tanımına indirilir (TG2b: bobin tablosu satırını böyle çizer). */
+function cizenIslev(sf: ts.SourceFile, cb: ts.Expression): ts.Node {
+  return (ts.isIdentifier(cb) && tanim(sf, cb.text)) || cb;
 }
 
 const SAYI_ADI = /^(id|coilId|bobinId)$/;
@@ -131,20 +136,20 @@ export function bobinKapisiTara(dosyalar: { ad: string; kaynak: string }[]) {
         ts.isPropertyAccessExpression(n.expression) &&
         n.expression.name.text === "map" &&
         n.arguments[0] &&
-        jsxDondururMu(n.arguments[0])
+        jsxDondururMu(cizenIslev(sf, n.arguments[0]))
       ) {
         const sinif = kokSinifi(sf, n.expression.expression);
         if (sinif !== "ilgisiz") (cizenler[ad] ??= []).push(`${satir(n)}:${sinif}`);
         if (sinif === "ham_bobin") ihlaller.push(`${ad}:${satir(n)} bobin listesi gorunurBobinler'den GEÇMEDEN çiziliyor`);
       }
-      // 2) CoilSelector çağrı noktası
-      if ((ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) && n.tagName.getText(sf) === "CoilSelector") {
-        const g = n.attributes.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText(sf) === "gorunur") as
+      // 2) CoilPicker çağrı noktası: listeyi süzülmeden alır, tek kaynaktan kendisi geçirir (çizimi 1. kural tarar) → çağıran süzmez
+      if ((ts.isJsxSelfClosingElement(n) || ts.isJsxOpeningElement(n)) && n.tagName.getText(sf) === "CoilPicker") {
+        const g = n.attributes.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText(sf) === "coils") as
           | ts.JsxAttribute
           | undefined;
         const deger = g?.initializer && ts.isJsxExpression(g.initializer) ? g.initializer.expression?.getText(sf) : undefined;
         selektorler.push(`${ad}:${satir(n)}`);
-        if (deger !== "gorunurBobinler") ihlaller.push(`${ad}:${satir(n)} <CoilSelector gorunur=${deger ?? "YOK"}> tek kaynak değil`);
+        if (deger === undefined || /\.(filter|slice)\(/.test(deger)) ihlaller.push(`${ad}:${satir(n)} <CoilPicker coils=${deger ?? "YOK"}> tek kaynak değil`);
       }
       // 3) tek kaynak dışı bobin sabitleri
       if (!tekKaynak) {
@@ -200,15 +205,15 @@ const URETIM = uretimDosyalari()
 describe("D5.42 — bobin tek kaynak: türetilmiş tüketiciler, çağrı noktaları, sabit yasağı", () => {
   const sonuc = bobinKapisiTara(URETIM);
 
-  it("KRİTİK: tek kaynak dışında bobin sayısı sabiti ve tek kaynaktan geçmeyen çizim / CoilSelector çağrı noktası YOK", () => {
+  it("KRİTİK: tek kaynak dışında bobin sayısı sabiti ve tek kaynaktan geçmeyen çizim / CoilPicker çağrı noktası YOK", () => {
     expect(sonuc.ihlaller).toEqual([]);
   });
 
-  it("vakum değil: türetilen çizen dosyalar ve CoilSelector çağrı noktaları gerçekten bulundu", () => {
+  it("vakum değil: türetilen çizen dosyalar ve CoilPicker çağrı noktaları gerçekten bulundu", () => {
     const cizen = Object.keys(sonuc.cizenler).sort();
-    for (const beklenen of ["screens/DashboardScreen.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx", "components/domain/CoilReadings.tsx"])
+    for (const beklenen of ["components/domain/CoilTable.tsx", "components/domain/CoilReadings.tsx", "components/ui/CoilPicker.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx"])
       expect(cizen).toContain(beklenen);
-    expect(sonuc.selektorler.filter((s) => s.startsWith("screens/ControlScreen.tsx")).length).toBeGreaterThanOrEqual(2);
+    expect(sonuc.selektorler.filter((s) => s.startsWith("screens/ControlScreen.tsx")).length).toBeGreaterThanOrEqual(1);
   });
 
   it("KRİTİK A-65: sürüş kipi seçicisinin bipolar yeteneği YALNIZ backend alanından (`bipolarYetenek`)", () => {
@@ -236,9 +241,11 @@ describe("D5.42 — bobin tek kaynak: türetilmiş tüketiciler, çağrı noktal
   it.each([
     ["ham liste çizimi", "const X = () => snap.coils.map((c) => <A key={c.id} />);", 1],
     ["const üzerinden ham liste", "const coils = snapshot.coils ?? [];\nconst X = () => coils.map((c) => <A key={c.id} />);", 1],
+    ["adla verilen çizen işlev", "const satir = (c: C) => <A key={c.id} />;\nconst X = ({ coils }: P) => <L>{coils.map(satir)}</L>;", 1],
     ["tek kaynak", "const coils = gorunurBobinler(snapshot.coils ?? []);\nconst X = () => coils.map((c) => <A key={c.id} />);", 0],
-    ["kimlik selektör", "const X = () => <CoilSelector coils={coils} gorunur={(l) => l} />;", 1],
-    ["tek kaynak selektör", "const X = () => <CoilSelector coils={coils} gorunur={gorunurBobinler} />;", 0],
+    ["kendi süzgeciyle seçici", "const X = () => <CoilPicker coils={coils.filter((c) => c.connected)} />;", 1],
+    ["listesiz seçici", "const X = () => <CoilPicker selected={s} />;", 1],
+    ["süzülmemiş listeli seçici", "const X = () => <CoilPicker coils={coils} />;", 0],
     ["kimlik işlevinden geçen ham liste", "const coils = snapshot.coils ?? [];\nconst ids = ((l: C[]) => l)(coils).map((c) => c.id);\nconst X = () => ids.map((id) => <A key={id} />);", 1],
     ["sabit adı", "const STM_COIL_MAX_ID = 5;", 1],
     ["sınır", "const f = (c: { id: number }) => c.id <= 7;", 1],

@@ -57,6 +57,7 @@ import {
   aiLogGovdeleri, aparat, Askida, cihazSahteleriniKur, cihazSahteleriniSok, hastaSec, kurAiHub, Sahne,
 } from "./aiHubAparati";
 import type { UserMode } from "@/context/UserModeContext";
+import { openSection } from "./aiHubNavigationWeb";
 
 const SAHIP = "sahip@ev.com";
 const HASTALAR = [
@@ -90,7 +91,7 @@ async function ucustaHastaDegisir(mod: UserMode, uc: string, veri: unknown, basl
   expect(aparat.ham.filter((i) => i.yontem === "POST" && i.yol === uc)).toHaveLength(1); // ARA: analiz uçuşta
   expect(aiLogGovdeleri()).toHaveLength(0);
   await hastaSec(s, "Pamuk");
-  expect(s.metin()).toMatch(/(Evcil Hayvanım|Hasta)\s*:\s*Pamuk/); // ARA: seçim değişti
+  expect(s.metin()).toContain("Pamuk · Kedi"); // ARA: seçim değişti
   await act(async () => { bekle.serbest(200, veri); });
   await s.bosalt(10);
   return aiLogGovdeleri();
@@ -108,6 +109,7 @@ it("KRİTİK E09/Y87: ev sahibi FGS uçuştayken hasta değişirse kayıt BAŞLA
 
 it("KRİTİK E09/Y87: ev sahibi SES analizi uçuştayken hasta değişirse kayıt BAŞLATILAN hastaya yazılır", async () => {
   const g = await ucustaHastaDegisir("pet_owner", "/ai/sound/cat", SES, async () => {
+    await openSection("ses");
     aparat.dosyaSiradaki = new File([new Uint8Array([2])], "mia.wav", { type: "audio/wav" });
     await s.metneTikla("Ses Yükle");
     await s.metneTikla("Sesi değerlendir");

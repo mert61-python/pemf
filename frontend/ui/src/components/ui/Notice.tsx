@@ -18,18 +18,24 @@ const TONES: Record<NoticeTone, { background: string; border: string; text: stri
 };
 
 export interface NoticeProps {
-  /** Ne oldu ve ne yapılacak, tek cümle. */
+  /** Uzun uyarıda kısa ad; `text` altında okunur renkte yazar. */
+  title?: string;
+  /** Ne oldu ve ne yapılacak, tek cümle. Boşsa yalnız `title` yazar. */
   text: string;
   tone?: NoticeTone;
   /** Verilmezse türün simgesi. */
   icon?: ReactNode;
   /** Sağdaki düğme; yer daralınca alta iner. */
   action?: ReactNode;
+  /** Yazının altında: ilerleme, açılan ayrıntı. */
+  children?: ReactNode;
+  /** Kullanıcının az önceki işine yanıtsa: Android ekran okuyucusu belirdiği an okur (`role="alert"` orada tek başına okutmaz). */
+  live?: "polite" | "assertive";
   testID?: string;
 }
 
 /** Ekrandaki uyarı / bilgi şeridi (tasarım s. 5). Uyarı ve hata, belirdiği an ekran okuyucuya duyurulur. */
-export function Notice({ text, tone = "info", icon, action, testID }: NoticeProps) {
+export function Notice({ title, text, tone = "info", icon, action, children, live, testID }: NoticeProps) {
   const s = useDesignStyles(createStyles);
   const c = TONES[tone];
   const urgent = tone === "warn" || tone === "danger";
@@ -37,11 +43,16 @@ export function Notice({ text, tone = "info", icon, action, testID }: NoticeProp
     <View
       style={[s.notice, { backgroundColor: c.background, borderColor: c.border }]}
       accessibilityRole={urgent ? "alert" : undefined}
+      accessibilityLiveRegion={live}
       testID={testID}
     >
       <View style={s.main}>
         {tintIcon(icon ?? c.symbol, c.icon, s.icon.width)}
-        <Text style={[s.text, { color: c.text }]}>{text}</Text>
+        <View style={s.body}>
+          {title ? <Text style={[s.title, { color: c.text }]}>{title}</Text> : null}
+          {text ? <Text style={[s.text, { color: title ? colors.text : c.text }]}>{text}</Text> : null}
+          {children}
+        </View>
       </View>
       {urgent && isValidElement<ButtonProps>(action) && action.type === Button ? cloneElement(action, { edgeColor: c.icon }) : action}
     </View>
@@ -64,5 +75,7 @@ const createStyles = (d: Design) =>
     },
     main: { flex: 1, minWidth: 200, flexDirection: "row", alignItems: "center", gap: d.space.md },
     icon: { width: d.control.icon + 3 },
-    text: { flex: 1, fontSize: d.type.body },
+    body: { flex: 1, gap: 2 },
+    title: { fontSize: d.type.body, fontWeight: "600" },
+    text: { fontSize: d.type.body },
   });

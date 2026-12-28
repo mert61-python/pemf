@@ -44,12 +44,15 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet, Text } from "react-native";
 
 import { apiPost } from "@/services/apiClient";
 
 import { AiProPanel } from "../AiProPanel";
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
+import { KosulSecici } from "../AnalizKosulu";
 import { PemfKapisiKutusu } from "../PemfKapisiKutusu";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const metin = (el: any): string => {
   const c = el.props.children;
@@ -97,7 +100,7 @@ it("KRİTİK: koşulsuz öneri ONAY penceresinde söylenir; koşulluda satır YO
   const k = render(
     <AiSpecApprovalModal visible specs={{ ...specs, kosulsuz: true } as any} meta={{}} organName="A3" onApprove={bos} onReject={bos} onDismiss={bos} />,
   );
-  expect(metin(k.getByTestId("ai-onay-kosulsuz"))).toContain("KOŞULSUZ öneri");
+  expect(textOf(k.getByTestId("ai-onay-kosulsuz"))).toContain("KOŞULSUZ öneri");
   const c = render(<AiSpecApprovalModal visible specs={specs as any} meta={{}} organName="A3" onApprove={bos} onReject={bos} onDismiss={bos} />);
   expect(c.queryByTestId("ai-onay-kosulsuz")).toBeNull();
 });
@@ -131,4 +134,14 @@ it("KARŞIT: veteriner (kedi) AI Pro ekranında Koşullu | Koşulsuz YOK", async
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
   expect(u.queryByTestId("ai-pro-kosul")).toBeNull();
+});
+
+it("seçimin yanına konan düğme aynı satırda, açıklama altta tam satır; yanında bir şey yoksa açıklama seçimle aynı satırda kalır", () => {
+  const taban = (u: ReturnType<typeof render>, id: string) => StyleSheet.flatten(u.getByTestId(id).props.style).flexBasis;
+  const u = render(<KosulSecici testID="k" kosulsuz={false} onDegis={() => {}} yan={<Text testID="yandaki">Kabin kamerası</Text>} />);
+  expect(textOf(u.getByTestId("k"))).toMatch(/Koşulsuz.*Kabin kamerası.*\S+/);
+  expect([taban(u, "k"), taban(u, "k-aciklama")]).toEqual(["100%", "100%"]);
+  u.rerender(<KosulSecici testID="k" kosulsuz={false} onDegis={() => {}} />);
+  expect(u.queryByTestId("yandaki")).toBeNull();
+  expect(taban(u, "k-aciklama")).not.toBe("100%");
 });

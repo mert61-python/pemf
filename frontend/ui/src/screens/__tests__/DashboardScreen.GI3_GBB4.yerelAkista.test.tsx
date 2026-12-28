@@ -73,7 +73,7 @@ const snap = (running: boolean) => ({
   notifications: [], system: {},
 });
 const kabuk = () => (
-  <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+  <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
     <DashboardScreen />
   </AppShell>
 );
@@ -97,7 +97,7 @@ it("yerelde yapışkan stil YOK (akışta), düğme çizilir; kabukta TEK durdur
   expect(u.queryByText(/ACİL DURDUR \(1 bobin\)/)).toBeNull(); // görünen tek düğme Ana Ekran'ınki
   const stil = StyleSheet.flatten(u.getByLabelText("Acil durdur").props.style) as Record<string, unknown>;
   expect(stil.position).toBeUndefined();
-  expect(stil.backgroundColor).toBe("#7f1d1d");
+  expect(stil.backgroundColor).toBe("#CF2030");
 });
 
 it("karşıt: bobin çalışmıyorken Ana Ekran düğme çizmez ve işaret takmaz — kabuk kuralı aynen (boşta kayan düğme de yok)", () => {

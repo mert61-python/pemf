@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-089 (istem 136B G5b-3a, B1 AZ; mercek B) — bobin tablosu kolu: araştırma panelinde boştayken 7 satır "0 Hz 0% 0°" sayfayı uzatıyordu.
- * SÖZLEŞME: araştırmada seans sürmüyorken tablo katlı ("📊 Bobin ayrıntısı ▸"; dokununca açılır / kapanır); kedi ekranında tablo AYNEN açık.
+ * SÖZLEŞME: araştırmada seans sürmüyorken tablo katlı ("Bobin ayrıntısı"; dokununca açılır / kapanır); kedi ekranında tablo AYNEN açık.
  * (Seans sürerken tablo açık — AiProPanel.YS2d_B3 KARŞIT kolu.) Y556: boştaki panelde kaydırma azaldı, tık artmadı.
  */
 jest.mock("react-native", () => {
@@ -36,7 +36,7 @@ jest.mock("expo-camera", () => {
 });
 jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => ({ KabinKalibrasyonuKarti: () => null }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, render } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
@@ -50,21 +50,14 @@ async function ciz(el: React.ReactElement) {
   return u;
 }
 
-it("KRİTİK UX-089: araştırmada boştaki bobin tablosu KATLI — dokununca açılır, yine dokununca kapanır", async () => {
-  const u = await ciz(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
-  expect(u.queryByText("📊 Bobin ayrıntısı ▸")).not.toBeNull();
-  expect(u.queryByText("Faz")).toBeNull();
-  expect(u.queryAllByText("0 Hz")).toHaveLength(0);
-  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-bobin-ayrintisi-ac")); });
-  expect(u.queryByText("📊 Bobin ayrıntısı ▾")).not.toBeNull();
-  expect(u.queryAllByText("0 Hz")).toHaveLength(7);
-  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-bobin-ayrintisi-ac")); });
-  expect(u.queryAllByText("0 Hz")).toHaveLength(0);
-});
-
-it("KARŞIT UX-089: kedi ekranında bobin tablosu AYNEN açık (başlık 'Bobin durumu')", async () => {
-  const u = await ciz(<AiProPanel patientName="Tekir" />);
+it.each([
+  ["araştırma", { patientName: "Örnek-1", secilebilirModeller: ["petri" as const], kullaniciKipi: "researcher" }],
+  ["kedi", { patientName: "Tekir" }],
+])("KRİTİK UX-089: boşta 0'lı bobin tablosu YOK (%s)", async (_ad, props) => {
+  const u = await ciz(<AiProPanel {...props} />);
+  expect(u.queryByTestId("ai-pro-ayarlar")).not.toBeNull(); // ARA DOĞRULAMA: panel çizildi
+  expect(u.queryByTestId("ai-pro-bobin-satirlari")).toBeNull();
   expect(u.queryByTestId("ai-pro-bobin-ayrintisi-ac")).toBeNull();
-  expect(u.queryByText("📊 Bobin durumu")).not.toBeNull();
-  expect(u.queryAllByText("0 Hz")).toHaveLength(7);
+  expect(u.queryByText("Bobin durumu")).toBeNull();
+  expect(u.queryAllByText(/^%0$|^0 Hz$/)).toHaveLength(0);
 });

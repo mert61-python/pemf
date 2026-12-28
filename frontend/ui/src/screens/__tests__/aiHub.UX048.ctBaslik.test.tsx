@@ -54,6 +54,7 @@ import { colors } from "@/theme/tokens";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 const det = (cls: string, conf?: number) => ({ class_name: cls, bbox_xyxy: [10, 10, 50, 50], ...(conf === undefined ? {} : { conf }) });
 const CT = (dets: any[]) => {
@@ -80,60 +81,68 @@ async function analiz(etiket: string, dugme: string, yanit: any, bekle: RegExp) 
   return u;
 }
 
+const baslik = (u: ReturnType<typeof render>) => u.getByTestId("ct-bulgu").props.children;
+const UZMAN = "Güven düşük — uzman değerlendirsin.";
+const ct = (dets: any[]) => analiz("Böbrek CT", "Değerlendir", CT(dets), /Olası|bulgusu/);
+
 describe("UX-048 · CT başlığı düşük güvende 'olası'", () => {
-  it("taş %41 → '⚠ Olası 1 böbrek taşı (güven düşük, en çok %41) — uzman değerlendirsin'; kesin 'bulgusu' YOK", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney", 0.9), det("Kidney Stone", 0.41)]), /Olası|bulgusu/);
-    expect(u.queryAllByText("⚠ Olası 1 böbrek taşı (güven düşük, en çok %41) — uzman değerlendirsin")).toHaveLength(1);
-    expect(u.queryAllByText(/böbrek taşı bulgusu/)).toHaveLength(0);
+  it("taş %41 → 'Olası böbrek taşı' + 'Güven düşük — uzman değerlendirsin.' + satırda yüzdesi; kesin 'bulgusu' YOK", async () => {
+    const u = await ct([det("Kidney", 0.9), det("Kidney Stone", 0.41)]);
+    expect(baslik(u)).toBe("Olası böbrek taşı");
+    expect(u.queryAllByText(UZMAN)).toHaveLength(1);
+    expect(rowLabels(u, "ct-tespitler")).toEqual(["Böbrek dokusu · %90", "Böbrek taşı · %41 · düşük", "Böbrek kisti · yok"]);
+    expect(u.queryAllByText(/bulgusu/)).toHaveLength(0);
   });
 
-  it("taş %41 + kist %49 → en yüksek %49 ile 'olası'; sınır: %50 → kesin başlık AYNEN", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.41), det("Kidney Cyst", 0.49)]), /Olası|bulgusu/);
-    expect(u.queryAllByText("⚠ Olası 1 böbrek taşı + 1 kist (güven düşük, en çok %49) — uzman değerlendirsin")).toHaveLength(1);
+  it("taş %41 + kist %49 → ikisi de 'olası'; sınır: %50 → kesin başlık", async () => {
+    const u = await ct([det("Kidney Stone", 0.41), det("Kidney Cyst", 0.49)]);
+    expect(baslik(u)).toBe("Olası böbrek taşı + böbrek kisti");
+    expect(rowLabels(u, "ct-tespitler")).toEqual(["Böbrek taşı · %41 · düşük", "Böbrek kisti · %49 · düşük"]);
     u.unmount();
     mockHastaId += 1;
-    const v = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.5)]), /Olası|bulgusu/);
-    expect(v.queryAllByText("⚠ 1 böbrek taşı bulgusu")).toHaveLength(1);
+    const v = await ct([det("Kidney Stone", 0.5)]);
+    expect(baslik(v)).toBe("Böbrek taşı bulgusu");
+    expect(v.queryAllByText(UZMAN)).toHaveLength(0);
   });
 
-  it("KRİTİK (K-b22 #6): eşik ekranda yazılan yuvarlanmış yüzdeyle — %49,4 'olası … en çok %49', %49,6 (ekranda %50) kesin başlık", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.494)]), /Olası|bulgusu/);
-    expect(u.queryAllByText(/en çok %49\)/)).toHaveLength(1);
+  it("KRİTİK (K-b22 #6): eşik ekranda yazılan yuvarlanmış yüzdeyle — %49,4 'olası' (%49 · düşük), %49,6 (ekranda %50) kesin başlık", async () => {
+    const u = await ct([det("Kidney Stone", 0.494)]);
+    expect([baslik(u), ...rowLabels(u, "ct-tespitler")]).toEqual(["Olası böbrek taşı", "Böbrek taşı · %49 · düşük"]);
     u.unmount();
     mockHastaId += 1;
-    const v = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.496)]), /Olası|bulgusu/);
-    expect(v.queryAllByText("⚠ 1 böbrek taşı bulgusu")).toHaveLength(1);
-    expect(v.queryAllByText(/en çok %50/)).toHaveLength(0);
+    const v = await ct([det("Kidney Stone", 0.496)]);
+    expect([baslik(v), ...rowLabels(v, "ct-tespitler")]).toEqual(["Böbrek taşı bulgusu", "Böbrek taşı · %50"]);
   });
 
-  it.each([[0.4, "warning"], [0.8, "danger"]] as const)("KRİTİK (K-b22 #5): taş güveni %s → kutunun zemini ve kenarlığı da '%s' renginde", async (guven, renk) => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", guven)]), /Olası|bulgusu/);
-    expect(StyleSheet.flatten(u.getByTestId("ct-bulgu").props.style)).toMatchObject({ backgroundColor: colors[renk] + "22", borderColor: colors[renk] });
-  });
+  it.each([["Kidney Stone", 0.4, true], ["Kidney Stone", 0.8, false], ["Kidney Cyst", 0.3, true], ["Kidney Cyst", 0.8, false]] as const)(
+    "KRİTİK (K-b22 #5): %s %s → düşük güven YAZIYLA söylenir (%s), renk hiçbirinde anlam taşımaz", async (sinif, guven, dusuk) => {
+      const u = await ct([det(sinif, guven)]);
+      const ad = sinif === "Kidney Stone" ? "öbrek taşı" : "öbrek kisti";
+      expect(baslik(u)).toBe(dusuk ? `Olası b${ad}` : `B${ad} bulgusu`);
+      expect(u.queryAllByText(UZMAN)).toHaveLength(dusuk ? 1 : 0);
+      expect(StyleSheet.flatten(u.getByTestId("ct-bulgu").props.style).color).toBe(colors.text);
+    });
 
-  it("yalnız kist %30 → 'Olası 1 kist …' uyarı renginde; kesin taş (%80) tehlike renginde", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Cyst", 0.3)]), /Olası|bulgusu/);
-    const olasi = u.queryAllByText("⚠ Olası 1 kist (güven düşük, en çok %30) — uzman değerlendirsin")[0];
-    expect(StyleSheet.flatten(olasi?.props.style).color).toBe(colors.warning);
-    u.unmount();
-    mockHastaId += 1;
-    const v = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.8)]), /Olası|bulgusu/);
-    expect(StyleSheet.flatten(v.queryAllByText("⚠ 1 böbrek taşı bulgusu")[0]?.props.style).color).toBe(colors.danger);
-    v.unmount();
-    mockHastaId += 1;
-    const w = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.4)]), /Olası|bulgusu/);
-    expect(StyleSheet.flatten(w.queryAllByText(/^⚠ Olası 1 böbrek taşı/)[0]?.props.style).color).toBe(colors.warning);
-  });
-
-  it("taşlardan biri yüksek güvenli (%30 + %80) → kesin başlık AYNEN ('olası' YOK)", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.3), det("Kidney Stone", 0.8)]), /Olası|bulgusu/);
-    expect(u.queryAllByText("⚠ 2 böbrek taşı bulgusu")).toHaveLength(1);
+  it("taşlardan biri yüksek güvenli (%30 + %80) → kesin başlık ('olası' YOK); düşük olan satırında söylenir", async () => {
+    const u = await ct([det("Kidney Stone", 0.3), det("Kidney Stone", 0.8)]);
+    expect(baslik(u)).toBe("2 böbrek taşı bulgusu");
     expect(u.queryAllByText(/Olası/)).toHaveLength(0);
+    expect(rowLabels(u, "ct-tespitler")).toEqual(["Böbrek taşı (soldan 1.) · %30 · düşük", "Böbrek taşı (soldan 2.) · %80"]);
   });
 
-  it("güven bilinmiyorsa (conf yok) düşük denmez → kesin başlık AYNEN", async () => {
-    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone")]), /Olası|bulgusu/);
-    expect(u.queryAllByText("⚠ 1 böbrek taşı bulgusu")).toHaveLength(1);
-    expect(u.queryAllByText(/Olası/)).toHaveLength(0);
+  it("güven bilinmiyorsa (conf yok) düşük denmez → kesin başlık", async () => {
+    const u = await ct([det("Kidney Stone")]);
+    expect(baslik(u)).toBe("Böbrek taşı bulgusu");
+    expect(u.queryAllByText(/Olası|düşük/)).toHaveLength(0);
+  });
+
+  it("KRİTİK: böbrek dokusu görülmeden taş bulunduysa 'değerlendirilemedi' DENMEZ (bulguyla çelişirdi); hiçbir şey bulunmadıysa denir", async () => {
+    const u = await ct([det("Kidney Stone", 0.8)]);
+    expect(u.queryAllByText(/değerlendirilemedi/)).toHaveLength(0);
+    u.unmount();
+    mockHastaId += 1;
+    const v = await analiz("Böbrek CT", "Değerlendir", CT([]), /bulunamadı/);
+    expect(baslik(v)).toBe("Böbrek dokusu bulunamadı");
+    expect(v.queryAllByText(/taş ve kist değerlendirilemedi/)).toHaveLength(1);
   });
 });

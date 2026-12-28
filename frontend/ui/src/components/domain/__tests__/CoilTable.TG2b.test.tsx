@@ -1,0 +1,86 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * TG2b (tasarım s. 11, 12, 146) — bobin tablosu: hangi bobin çalışıyor, bağlı mı, ne ile çalışıyor. Ölçülmeyen değer "—", 0 uydurulmaz;
+ * bağlantı yokken değerler soluk. Geniş kapta sütunlar, darda iki katlı satır.
+ */
+import React from "react";
+import { StyleSheet, Text } from "react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
+import { CoilTable } from "@/components/domain/CoilTable";
+import type { CoilStatus } from "@/types/domain";
+
+const coil = (id: number, extra: Partial<CoilStatus> = {}): CoilStatus => ({
+  id, connected: true, running: false, frequencyHz: 15, dutyCycle: 40, dutyEtkin: 40, phase: 120, magneticMt: 0, objectTemp: 0, ambientTemp: 0,
+  currentA: 0, stm32Driven: true, measuredFields: [], ...extra,
+});
+const seven = (extra: (id: number) => Partial<CoilStatus> = () => ({})) => [1, 2, 3, 4, 5, 6, 7].map((id) => coil(id, extra(id)));
+type View = ReturnType<typeof render>;
+const row = (u: View, id: number) => within(u.getByTestId(`coil-row-${id}`)).getAllByText(/./).map((x) => x.props.children as string);
+/** Tablo kendi enini ölçer (yan sütun varken pencereden dardır). */
+const measure = (u: View, width: number) => {
+  for (const x of u.UNSAFE_getAllByProps({}).filter((n) => typeof n.props.onLayout === "function" && typeof n.type === "string")) {
+    fireEvent(x as never, "layout", { nativeEvent: { layout: { width } } });
+  }
+  return u;
+};
+
+describe("geniş", () => {
+  it("boşta: durum · senkron · frekans · alan · sıcaklık; başlıkta kaç bobinin bağlı olduğu", () => {
+    const u = measure(render(<CoilTable coils={seven((id) => (id === 6 ? { objectTemp: 31.26, magneticMt: 1.5, measuredFields: ["objectTemp", "magneticMt"] } : {}))} />), 900);
+    expect(u.getByText("7/7 Bağlı")).toBeTruthy();
+    expect(row(u, 1)).toEqual(["Bobin 1", "Hazır", "Kablolu senkron", "—", "—", "—"]);
+    expect(row(u, 6)).toEqual(["Bobin 6", "Hazır", "Kablolu senkron", "—", "1,50 mT", "31,3 °C"]);
+    for (const h of ["Bobin", "Durum", "Senkron", "Frekans", "Alan", "Sıcaklık"]) expect(u.getByText(h, { includeHiddenElements: true })).toBeTruthy();
+    expect(u.queryByText("Duty", { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("çalışırken: frekans · duty · faz; duran bobin çizgi; ölçülen alan yoksa alan sütunu yok", () => {
+    const u = measure(render(<CoilTable coils={seven((id) => ({ running: id <= 3 }))} />), 900);
+    expect(u.getByText("3 çalışıyor")).toBeTruthy();
+    expect(row(u, 2)).toEqual(["Bobin 2", "Çalışıyor", "15 Hz", "%40", "120°", "—"]);
+    expect(row(u, 5)).toEqual(["Bobin 5", "Hazır", "—", "—", "—", "—"]);
+    expect(u.queryByText("Alan", { includeHiddenElements: true })).toBeNull();
+    expect(u.queryByText("Senkron", { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("çalışırken ölçülen alan varsa alan sütunu çizilir; doğrulanamayan sensörün yalnız nedeni", () => {
+    const u = measure(render(<CoilTable coils={seven((id) => ({ running: true, ...(id === 6 ? { alanDogrulanamadi: true, magneticMt: 9, measuredFields: ["magneticMt"] } : {}) }))} />), 900);
+    expect(row(u, 6)).toEqual(["Bobin 6", "Çalışıyor", "15 Hz", "%40", "120°", "—", "sensör doğrulanamadı", "—"]);
+  });
+
+  it("bağlı olmayan ve kablosuz bobin", () => {
+    const u = measure(render(<CoilTable coils={[coil(1, { connected: false }), coil(8, { stm32Driven: false })]} />), 900);
+    expect(row(u, 1).slice(1, 3)).toEqual(["Bağlı değil", "Veri bekleniyor"]);
+    expect(row(u, 8).slice(1, 3)).toEqual(["Hazır", "Kablosuz senkron"]);
+    expect(u.getByText("1/2 Bağlı")).toBeTruthy();
+  });
+});
+
+describe("dar", () => {
+  it("çalışan bobinin ayrıntısı adın altında; duran bağlı bobinde yalnız ad ve durum", () => {
+    const u = measure(render(<CoilTable coils={seven((id) => ({ running: id === 1, dutyEtkin: 36, ...(id === 1 ? { magneticMt: 1.5, measuredFields: ["magneticMt"] } : {}) }))} />), 340);
+    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · 120° · uygulanan %36,0 · 1,50 mT", "Çalışıyor", "%40", "—"]);
+    expect(row(u, 2)).toEqual(["Bobin 2", "Hazır", "—"]);
+    expect(u.queryByText("Frekans", { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("bağlı olmayan bobinin nedeni yazar; ölçülen alan boşta da görünür", () => {
+    const u = measure(render(<CoilTable coils={[coil(1, { connected: false }), coil(6, { magneticMt: 1.5, measuredFields: ["magneticMt"] })]} />), 340);
+    expect(row(u, 1)).toEqual(["Bobin 1", "Veri bekleniyor", "Bağlı değil", "—"]);
+    expect(row(u, 6)).toEqual(["Bobin 6", "1,50 mT", "Hazır", "—"]);
+  });
+
+  it("KRİTİK: sayı olmayan değer çizgi olur, tablo çökmez", () => {
+    const u = measure(render(<CoilTable coils={[{ ...coil(1), running: true, frequencyHz: undefined, dutyCycle: "x", phase: null, dutyEtkin: Number.NaN } as never]} />), 340);
+    expect(row(u, 1)).toEqual(["Bobin 1", "— · — · uygulanan —", "Çalışıyor", "—", "—"]);
+  });
+});
+
+it("KRİTİK: bağlantı yokken değerler soluk, üstünde ne zamanın değeri olduğu; bobin hiç gelmediyse bunu söyler", () => {
+  const u = render(<CoilTable coils={seven()} dimmed note={<Text>Son bilinen</Text>} />);
+  expect(StyleSheet.flatten(u.getByTestId("coil-table-values").props.style).opacity).toBeLessThan(0.5);
+  expect(u.getByText("Son bilinen")).toBeTruthy();
+  const empty = render(<CoilTable coils={[]} />);
+  expect(empty.getByText(/^Bobin verisi bekleniyor/)).toBeTruthy();
+  expect(empty.queryByTestId("coil-table-values")).toBeNull();
+});

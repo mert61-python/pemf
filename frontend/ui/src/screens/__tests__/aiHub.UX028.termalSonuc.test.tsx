@@ -62,6 +62,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import i18n from "i18next";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 function fetchYaniti(govde: any) {
   (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => govde });
@@ -88,42 +89,45 @@ afterEach(() => { jest.restoreAllMocks(); });
 const SICK = (c?: number) => ({ status: "success", image_base64: "IMG64", prediction: { label: "Sick", ...(c === undefined ? {} : { confidence: c }) } });
 const baslik = (u: any, re: RegExp) => u.queryAllByText(re).length;
 
-describe("UX-028: termal sonuç — eylem söyleyen başlık + nitel güven, 'Hasta' yerine 'Riskli'", () => {
+/** Sonuç cümlesi: eylem + düzey ("… Model güveni yüksek."). */
+const EYLEM = "İltihap olabilir, bölgeyi muayene edin.";
+
+describe("UX-028: termal sonuç — eylem söyleyen cümle + nitel güven, 'Hasta' yerine 'Riskli'", () => {
   afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
 
-  it("Sick %100 → 'Sıcaklık farkı var — … · model güveni yüksek'; başlıkta yüzde YOK; ayrıntı 'Riskli'", async () => {
+  it("Sick %100 → 'Sıcaklık farkı var' + eylem + 'Model güveni yüksek.'; başlıkta ve cümlede yüzde YOK; çubuk 'Riskli', yüzdenin doğruluk olmadığı yazar", async () => {
     const u = await termalAnalizi(SICK(1.0));
-    await waitFor(() => expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin · model güveni yüksek$/)).not.toBeNull());
-    expect(baslik(u, /Termal anormallik · model güveni/)).toBe(0);
-    expect(baslik(u, /model güveni %/)).toBe(0); // başlıkta yüzde yok
-    expect(u.queryByText("Termal Tespit: Riskli (model güveni yüksek, %100.0 — modelin kendi tahminine güveni; doğruluk değildir)")).not.toBeNull();
-    expect(baslik(u, /Hasta \(Riskli\)/)).toBe(0);
+    await waitFor(() => expect(u.queryByRole("header", { name: "Sıcaklık farkı var" })).not.toBeNull());
+    expect(u.queryByText(`${EYLEM} Model güveni yüksek.`)).not.toBeNull();
+    expect(baslik(u, /Termal anormallik/)).toBe(0);
+    expect(baslik(u, /model güveni %/i)).toBe(0);
+    expect(rowLabels(u, "termal-olasiliklar")).toEqual(["Riskli %100", "Sağlıklı %0"]);
+    expect(u.queryByText("Yüzde, modelin kendi tahminine güvenidir; doğruluk değildir.")).not.toBeNull();
+    expect(baslik(u, /\bHasta\b/)).toBe(0);
   });
 
   it.each([
-    [0.9, "yüksek"], [0.899, "orta"], [0.7, "orta"], [0.699, "düşük"], [0.51, "düşük"],
-    [0.8996, "yüksek"], // ayrıntıda "%90.0" yazan değer "orta" denmez (düzey gösterilen yüzdeyle aynı yuvarlamada)
-  ])("güven %s → düzey '%s' (sınırlar %90 / %70)", async (c, duzey) => {
+    [0.9, "yüksek", 90], [0.899, "orta", 90], [0.7, "orta", 70], [0.699, "düşük", 70], [0.51, "düşük", 51],
+    [0.8996, "yüksek", 90], // düzey bir ondalığa yuvarlanmış yüzdeyle: %90.0 "orta" denmez
+  ])("güven %s → düzey '%s' (sınırlar %90 / %70)", async (c, duzey, yuzde) => {
     const u = await termalAnalizi(SICK(c));
-    await waitFor(() => expect(u.queryByText(new RegExp(`Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin · model güveni ${duzey}$`))).not.toBeNull());
+    await waitFor(() => expect(u.queryByText(`${EYLEM} Model güveni ${duzey}.`)).not.toBeNull());
+    expect(rowLabels(u, "termal-olasiliklar")).toEqual([`Riskli %${yuzde}`, `Sağlıklı %${100 - yuzde}`]);
   });
 
-  it("Healthy %99 → 'Belirgin sıcaklık farkı yok · model güveni yüksek' + ayrıntı 'Sağlıklı'", async () => {
+  it("Healthy %99 → 'Belirgin sıcaklık farkı yok' + 'Model güveni yüksek.'; çubukta sağlıklı %99", async () => {
     const u = await termalAnalizi({ status: "success", image_base64: "IMG64", prediction: { label: "Healthy", confidence: 0.99 } });
-    await waitFor(() => expect(u.queryByText(/Belirgin sıcaklık farkı yok · model güveni yüksek$/)).not.toBeNull());
-    expect(u.queryByText(/^Termal Tespit: Sağlıklı \(model güveni yüksek, %99\.0/)).not.toBeNull();
+    await waitFor(() => expect(u.queryByRole("header", { name: "Belirgin sıcaklık farkı yok" })).not.toBeNull());
+    expect(u.queryByText(/^Termal dağılımda .* Model güveni yüksek\.$/)).not.toBeNull();
+    expect(rowLabels(u, "termal-olasiliklar")).toEqual(["Riskli %1", "Sağlıklı %99"]);
   });
 
-  it("Healthy + güven gelmezse → yalnız 'Belirgin sıcaklık farkı yok' (düzey uydurulmaz)", async () => {
-    const u = await termalAnalizi({ status: "success", image_base64: "IMG64", prediction: { label: "Healthy" } });
-    await waitFor(() => expect(u.queryByText(/Belirgin sıcaklık farkı yok$/)).not.toBeNull());
-    expect(baslik(u, /Belirgin sıcaklık farkı yok · model güveni/)).toBe(0);
-  });
-
-  it("güven gelmezse → yalnız eylem cümlesi (düzey uydurulmaz)", async () => {
-    const u = await termalAnalizi(SICK());
-    await waitFor(() => expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin$/)).not.toBeNull());
-    expect(baslik(u, /model güveni (yüksek|orta|düşük)$/)).toBe(0);
+  it.each([["Healthy", "Belirgin sıcaklık farkı yok"], ["Sick", "Sıcaklık farkı var"]])("%s + güven gelmezse → yalnız cümle (düzey, çubuk ve yüzde notu uydurulmaz)", async (label, ad) => {
+    const u = await termalAnalizi({ status: "success", image_base64: "IMG64", prediction: { label } });
+    await waitFor(() => expect(u.queryByRole("header", { name: ad })).not.toBeNull());
+    expect(baslik(u, /model güveni/i)).toBe(0);
+    expect(u.queryByTestId("termal-olasiliklar") === null).toBe(true);
+    expect(baslik(u, /doğruluk değildir/)).toBe(0);
   });
 
   it("İngilizce", async () => {
@@ -134,7 +138,8 @@ describe("UX-028: termal sonuç — eylem söyleyen başlık + nitel güven, 'Ha
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     fetchYaniti(SICK(0.95));
     await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
-    await waitFor(() => expect(u.queryByText(/Temperature difference — may be inflammation, examine the area · model confidence high$/)).not.toBeNull());
-    expect(u.queryByText("Thermal Detection: At risk (model confidence high, 95.0% — the model's own confidence in its prediction; not accuracy)")).not.toBeNull();
+    await waitFor(() => expect(u.queryByText("This may be inflammation; examine the area. Model confidence: high.")).not.toBeNull());
+    expect(rowLabels(u, "termal-olasiliklar")).toEqual(["At risk 95%", "Healthy 5%"]);
+    expect(u.queryByText("The percentage is the model's confidence in its own prediction; it is not accuracy.")).not.toBeNull();
   });
 });

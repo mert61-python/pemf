@@ -88,6 +88,9 @@ afterEach(async () => {
 });
 
 const govdeMetni = () => document.body.textContent || "";
+/** Isı haritası üretilemedi kutusunun yazısı (kutu yoksa null). */
+const haritaHatasi = () => document.querySelector('[data-testid="xai-uretilemedi"]')?.textContent ?? null;
+const satirlar = (kap: string) => Array.from(document.querySelectorAll(`[data-testid="${kap}"] > *`)).map((e) => e.textContent).filter(Boolean); // boş eleman = satır ayracı
 /** Metni TAM olarak `m` olan eleman sayısı (D çubuğu etiketi "D1" — açıklamadaki "D1–D7" sayılmaz). */
 const tamMetinSayisi = (m: string) =>
   Array.from(document.querySelectorAll("*")).filter((e) => e.children.length === 0 && (e.textContent || "").trim() === m).length;
@@ -114,46 +117,47 @@ function renk(metin: string): string {
   return getComputedStyle(el).color;
 }
 
-it("Böbrek CT: yalnız kist → uyarı renkli çip (taş yok); iki kist solda / sağda; güvensiz tespit %0; ısı haritası hatası görünür", async () => {
-  await analizEt("researcher", "ai.modul.bobrekCt.ad", "ai.ct.analiziBaslat", "/ai/vision/kidney_ct", {
+it("Böbrek CT: yalnız kist → başlık (taş yok); iki kist soldan sırayla; güvensiz tespit %0; ısı haritası hatası görünür", async () => {
+  await analizEt("researcher", "ai.modul.bobrekCt.ad", "ai.fgs.analiziBaslat", "/ai/vision/kidney_ct", {
     status: "success",
     class_counts: { "Kidney Cyst": 2 },
     detections: [{ class_name: "Kidney Cyst" }, { class_name: "Kidney Cyst", bbox_xyxy: [100, 0, 200, 50], conf: 0.5 }],
     xai_error: "KP8 ısı haritası üretilemedi",
   });
   const g = govdeMetni();
-  const cip = T("ai.ct.bulgu", { parcalar: T("ai.ct.parcaKist", { count: 2 }) });
-  expect(g).toContain(cip);
-  expect(g).not.toContain(T("ai.ct.bulguTas", { count: 0 }));
-  expect(g).toContain(T("ai.ct.solda").trim());
-  expect(g).toContain(T("ai.ct.sagda").trim());
-  expect(g).toContain(T("ai.ortak.yuzde", { deger: 0 }));
-  expect(g).toContain(T("ai.ortak.yuzde", { deger: 50 }));
-  expect(g).toContain("🔍 KP8 ısı haritası üretilemedi");
-  // uyarı (sarı) — tehlike (kırmızı) DEĞİL
+  const bulgu = document.querySelector('[data-testid="ct-bulgu"]')!.textContent;
+  expect(bulgu).toBe(T("ai.ct.bulgu", { parcalar: T("ai.ct.bulguKist", { count: 2 }) }));
+  expect(g).not.toContain(T("ai.ct.bulguDegerlendirilemedi")); // kist bulundu: "değerlendirilemedi" denmez
+  const kist = (sira: number) => T("ai.ct.soldanSira", { ad: T("ai.ct.sinif.kist"), sira });
+  expect(satirlar("ct-tespitler")).toEqual([
+    `${kist(1)}${T("ai.ortak.yuzde", { deger: 0 })}`,
+    `${kist(2)}${T("ai.ortak.yuzde", { deger: 50 })}`,
+  ]);
+  expect(haritaHatasi()).toBe("KP8 ısı haritası üretilemedi");
+  // düz metin — tehlike rengi DEĞİL
   const { colors } = jest.requireActual("@/theme/tokens");
   const hex = (h: string) => { const n = parseInt(h.slice(1, 7), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
-  expect(renk(cip)).toBe(hex(colors.warning));
+  expect(renk(bulgu!)).toBe(hex(colors.text));
 });
 
-it("Böbrek Patoloji: bilinmeyen derece aynen + birincil renk; olasılıksız derece %0; ısı haritası hatası görünür", async () => {
-  await analizEt("researcher", "ai.modul.bobrekPatoloji.ad", "ai.patoloji.analiziBaslat", "/ai/vision/histopath", {
+it("Böbrek Patoloji: bilinmeyen derece aynen; olasılıksız derece %0; ısı haritası hatası görünür", async () => {
+  await analizEt("researcher", "ai.modul.bobrekPatoloji.ad", "ai.fgs.analiziBaslat", "/ai/vision/histopath", {
     status: "success",
     top_1_class: "grade9",
     top_k: [{ class: "grade9" }],
     xai_error: "KP8 konsensüs yok",
   });
   const g = govdeMetni();
-  expect(g).toContain(T("ai.patoloji.tahmin", { derece: "grade9", pct: 0 }));
-  expect(g).toContain("Grade 9");
-  expect(g).toContain("🔍 KP8 konsensüs yok");
-  const cubuk = Array.from(document.querySelectorAll("div")).find((d) => d.style.width === "2%");
-  expect(cubuk).toBeTruthy();
+  expect(g).toContain(T("ai.patoloji.tahmin", { yuzde: T("ai.ortak.yuzde", { deger: 0 }) }));
+  expect(satirlar("patoloji-dereceler")).toEqual([`grade9${T("ai.ortak.yuzde", { deger: 0 })}`]);
+  expect(haritaHatasi()).toBe("KP8 konsensüs yok");
+  // olasılık yoksa çubuk da boş (görünsün diye %2 çizilmez)
+  expect(document.querySelectorAll('[data-testid="patoloji-dereceler"] [style*="width: 0%"]')).toHaveLength(1);
 });
 
 it("Petri (EN): elenen kuyu skoru / eşiği nokta ondalık; kuyu listesi gelmezse kuyu satırı yok", async () => {
   await i18n.changeLanguage("en");
-  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.petri.analiziBaslat", "/ai/vision/em_petri", {
+  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", {
     status: "success", success: true, n_wells: 0, n_cancer: 0, n_healthy: 0,
     mm_per_px: 0.1,
     plate: { elenen_kuyular: [{ well_id: "A1", skor: 0.123 }], kuyu_skor_esigi: 0.5 },
@@ -164,7 +168,7 @@ it("Petri (EN): elenen kuyu skoru / eşiği nokta ondalık; kuyu listesi gelmezs
 });
 
 it("Petri: D dizisi olmayan kuyuda D çubukları çizilmez (kuyu satırı yine görünür)", async () => {
-  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.petri.analiziBaslat", "/ai/vision/em_petri", {
+  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", {
     status: "success", success: true, mm_per_px: 0.1, n_wells: 1, n_cancer: 0, n_healthy: 1,
     wells: [{ well_id: "B2", label: "healthy", D: null }],
   });
@@ -174,16 +178,16 @@ it("Petri: D dizisi olmayan kuyuda D çubukları çizilmez (kuyu satırı yine g
 });
 
 it("Fantom: sayı ve bölge listesi gelmeyen başarılı yanıtta odak 0, bölge satırı yok; D dizisi olmayan bölgede D çubuğu çizilmez", async () => {
-  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fantom.analiziBaslat", "/ai/vision/em_fantom", {
+  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_fantom", {
     status: "success", success: true, mm_per_px: 0.1,
   });
-  expect(govdeMetni()).toContain(T("ai.fantom.odak.baslik", { count: 0 }));
+  expect(govdeMetni()).toContain(T("ai.fantom.odak.yok"));
   expect(govdeMetni()).not.toContain(T("ai.fantom.tumorBaslik", { id: 1 }));
   await s.sok();
   webSok();
   webKur((y) => ozel(y) as never);
   s = new Sahne();
-  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fantom.analiziBaslat", "/ai/vision/em_fantom", {
+  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_fantom", {
     status: "success", success: true, mm_per_px: 0.1, n_tumor: 1, tumor_regions: [{ tumor_id: 7, D: "bozuk" }],
   });
   const g = govdeMetni();

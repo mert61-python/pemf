@@ -86,8 +86,8 @@ it("TE-1 (Y522) mobil: hazırlık iptali SUNUCU önizlemesi durdurmaz (mobilde k
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro analiz ve öneri — kedi sürüşü kapalı")); });
   await ilerlet();
-  await act(async () => { fireEvent.press(u.getByLabelText("Hazırlığı iptal et")); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-hazirlik-durdur")); });
   await ilerlet();
   expect(cagrilar("/ai/pro/hazirlik/durdur")).toHaveLength(0);
-  expect(u.queryByLabelText("Hazırlığı iptal et")).toBeNull();
+  expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
 });

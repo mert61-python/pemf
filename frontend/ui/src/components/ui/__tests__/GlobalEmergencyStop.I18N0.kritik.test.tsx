@@ -44,7 +44,7 @@ afterEach(async () => {
 
 it("Türkçe (bayrak kapalı): göç öncesiyle AYNI etiket / erişim adı; teyitsiz STOP Türkçe uyarı verir", async () => {
   const u = render(<GlobalEmergencyStop />);
-  expect(u.getByText("🚨 ACİL DURDUR (2 bobin)")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR (2 bobin)")).toBeTruthy();
   expect(u.getByLabelText("Acil durdur")).toBeTruthy();
   await act(async () => {
     fireEvent.press(u.getByLabelText("Acil durdur"));
@@ -60,11 +60,11 @@ it("Türkçe (bayrak kapalı): göç öncesiyle AYNI etiket / erişim adı; teyi
 it("İngilizce (bayrak açık): EMERGENCY STOP, bobin sayısı çoğul, dil değişince yeniden çizilir", async () => {
   __bayrakTestiAyarla(true);
   const u = render(<GlobalEmergencyStop />);
-  expect(u.getByText("🚨 ACİL DURDUR (2 bobin)")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR (2 bobin)")).toBeTruthy();
   await act(async () => {
     await dilSec("en", depo);
   });
-  expect(u.getByText("🚨 EMERGENCY STOP (2 coils)")).toBeTruthy();
+  expect(u.getByText("EMERGENCY STOP (2 coils)")).toBeTruthy();
   expect(u.getByLabelText("Emergency stop")).toBeTruthy();
 });
 
@@ -72,7 +72,7 @@ it("katalog BOZUK (çeviri kaynağı kaldırıldı): etiket yedekten, düğme ST
   i18n.removeResourceBundle("tr", "translation");
   try {
     const u = render(<GlobalEmergencyStop />);
-    expect(u.getByText("🚨 ACİL DURDUR (2 bobin)")).toBeTruthy();
+    expect(u.getByText("ACİL DURDUR (2 bobin)")).toBeTruthy();
     await act(async () => {
       fireEvent.press(u.getByLabelText("Acil durdur"));
     });
@@ -90,6 +90,6 @@ it("i18n başlatılmamış / t() ATIYOR: etiket yine boş değil (yedek)", () =>
     throw new Error("i18n bozuk");
   });
   const u = render(<GlobalEmergencyStop />);
-  expect(u.getByText("🚨 ACİL DURDUR (2 bobin)")).toBeTruthy();
+  expect(u.getByText("ACİL DURDUR (2 bobin)")).toBeTruthy();
   expect(u.getByLabelText("Acil durdur")).toBeTruthy();
 });

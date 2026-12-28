@@ -3,14 +3,14 @@
  * Sözleşmeler:
  *  1) Yerel seçici (görüntü kitaplığı / kamera / belge) VAZGEÇİLİRSE hiçbir modülde girdi OLUŞMAZ: küçültücü çağrılmaz, "seçilmedi" yer
  *     tutucusu durur, analiz ucuna istek gitmez.
- *  2) GENİŞ içerik düzeninde (masaüstü / tablet yatay) görüntü modüllerinin girdi düğmeleri YAN YANA eşit pay alır (flex 1); dar
- *     düzende alt alta tam genişlik.
- * SAHTE: KP2 ile aynı + düzen kancası (`useResponsive`) — yalnız `isCompact` testte geniş yapılır, geri kalanı gerçek.
+ *  2) GENİŞ içerik düzeninde (masaüstü / tablet yatay) görüntü modüllerinin girdi düğmeleri YAN YANA, kendi genişliğinde; telefonda da yan
+ *     yana ama satırı doldurur (tasarım s. 145), sığmayan alta iner.
+ * SAHTE: KP2 ile aynı + düzen kancası (`useResponsive`) — geniş testte bilgisayar penceresi (1440 × 900, kenar çubuklu), geri kalanı gerçek.
  */
 const mockDuzen = { genis: false };
 jest.mock("@/hooks/useResponsive", () => {
   const gercek = jest.requireActual("@/hooks/useResponsive");
-  return { useResponsive: () => ({ ...gercek.useResponsive(), ...(mockDuzen?.genis ? { isCompact: false } : {}) }) };
+  return { useResponsive: () => ({ ...gercek.useResponsive(), ...(mockDuzen?.genis ? { isCompact: false, width: 1440, height: 900, shellKind: "sidebar" } : {}) }) };
 });
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
 let mockHastaNo = 71000;
@@ -184,23 +184,23 @@ type Secici = "kitaplik" | "kamera" | "belge";
 const IPTAL: { ad: string; mod: "veterinarian" | "researcher" | "pet_owner"; modul: string | null; dugme: string; secici: Secici;
   yer: string; uc: string }[] = [
   { ad: "FGS galeri", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/landmark" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/landmark" },
   { ad: "FGS kamera", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", dugme: "ai.gorsel.fotografCek", secici: "kamera",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/landmark" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/landmark" },
   { ad: "Fantom galeri", mod: "researcher", modul: "ai.modul.fantomTumor.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_fantom" },
+    yer: "ai.gorsel.bos.fantom", uc: "/ai/vision/em_fantom" },
   { ad: "Fantom kamera", mod: "researcher", modul: "ai.modul.fantomTumor.ad", dugme: "ai.gorsel.fotografCek", secici: "kamera",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_fantom" },
+    yer: "ai.gorsel.bos.fantom", uc: "/ai/vision/em_fantom" },
   { ad: "Petri galeri", mod: "researcher", modul: "ai.modul.petriKuyu.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_petri" },
+    yer: "ai.gorsel.bos.petri", uc: "/ai/vision/em_petri" },
   { ad: "Petri kamera", mod: "researcher", modul: "ai.modul.petriKuyu.ad", dugme: "ai.gorsel.fotografCek", secici: "kamera",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_petri" },
+    yer: "ai.gorsel.bos.petri", uc: "/ai/vision/em_petri" },
   { ad: "Böbrek CT galeri", mod: "researcher", modul: "ai.modul.bobrekCt.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/kidney_ct" },
+    yer: "ai.gorsel.bos.ct", uc: "/ai/vision/kidney_ct" },
   { ad: "Böbrek Patoloji galeri", mod: "researcher", modul: "ai.modul.bobrekPatoloji.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/histopath" },
+    yer: "ai.gorsel.bos.doku", uc: "/ai/vision/histopath" },
   { ad: "Kedi Organ galeri", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", dugme: "ai.ortak.galeridenSec", secici: "kitaplik",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/cat_organ" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/cat_organ" },
   { ad: "Kedi Sesi belge", mod: "veterinarian", modul: "ai.modul.kediSesi.ad", dugme: "ai.ses.sesYukle", secici: "belge",
     yer: "ai.ses.sesSecilmedi", uc: "/ai/sound/cat" },
   { ad: "Böbrek RNA belge", mod: "researcher", modul: "ai.modul.bobrekRna.ad", dugme: "ai.rna.csvSec", secici: "belge",
@@ -229,35 +229,40 @@ describe("yerel seçici vazgeçilirse girdi oluşmaz (her modül)", () => {
   });
 });
 
-describe("geniş içerik düzeninde girdi düğmeleri yan yana (flex 1), dar düzende alt alta", () => {
+describe("girdi düğmeleri yan yana: geniş içerik düzeninde başlık şeridinde kendi genişliğinde, telefonda satırı doldurarak", () => {
   const MODULLER: { ad: string; mod: "veterinarian" | "researcher"; modul: string }[] = [
     { ad: "FGS (görsel modül)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad" },
     { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad" },
     { ad: "Petri", mod: "researcher", modul: "ai.modul.petriKuyu.ad" },
     { ad: "Kedi Organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad" },
   ];
-  /** Düğme metninin en yakın "pay" kabı: stili flex 1 YA DA width 100% olan ata. */
-  function payKabi(u: ReturnType<typeof render>, metin: string) {
-    const hepsi = u.getAllByText(metin);
-    let ata = hepsi[hepsi.length - 1].parent;
-    while (ata) {
-      const st = StyleSheet.flatten(ata.props.style) || {};
-      if (st.flex === 1 || st.width === "100%") return st;
-      ata = ata.parent;
-    }
-    return null;
+  type Oge = ReturnType<ReturnType<typeof render>["getByRole"]>;
+  const kabi = (o: Oge): Oge => { let k = o.parent!; while (typeof k.type !== "string") k = k.parent!; return k; };
+  /** Galeri ve kamera düğmesi aynı satırdadır: düğmelerin, telefondaki gözlerinin ve satırın stili. */
+  function dizilis(u: ReturnType<typeof render>, telefon: boolean) {
+    const dugmeler = [T("ai.ortak.galeridenSec"), T("ai.gorsel.fotografCek")].map((ad) => u.getByRole("button", { name: ad }));
+    const gozler = dugmeler.map(kabi);
+    const satirlar = telefon ? gozler.map(kabi) : gozler;
+    expect(satirlar[0] === satirlar[1]).toBe(true);
+    expect(gozler[0] === gozler[1]).toBe(!telefon);
+    const stil = (o: Oge) => StyleSheet.flatten(o.props.style);
+    return { satir: stil(satirlar[0]), gozler: gozler.map(stil), dugmeler: dugmeler.map(stil) };
   }
-  it.each(MODULLER)("$ad: geniş → galeri ve kamera düğmesi flex 1; dar → width 100%", async (d) => {
+  it.each(MODULLER)("$ad: geniş → aynı satırda, kendi genişliğinde; telefon → aynı satırda, gözünü doldurur", async (d) => {
     mockMode = d.mod;
     mockDuzen.genis = true;
     const u = ciz();
     await moduluAc(u, T(d.modul));
-    expect(payKabi(u, T("ai.ortak.galeridenSec"))).toEqual(expect.objectContaining({ flex: 1 }));
-    expect(payKabi(u, T("ai.gorsel.fotografCek"))).toEqual(expect.objectContaining({ flex: 1 }));
+    const genis = dizilis(u, false);
+    expect(genis.satir).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    for (const b of genis.dugmeler) expect(b.width).toBeUndefined();
     u.unmount();
     mockDuzen.genis = false;
     const u2 = ciz();
     await moduluAc(u2, T(d.modul));
-    expect(payKabi(u2, T("ai.ortak.galeridenSec"))).toEqual(expect.objectContaining({ width: "100%" }));
+    const telefon = dizilis(u2, true);
+    expect(telefon.satir).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    for (const g of telefon.gozler) expect(g).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+    for (const b of telefon.dugmeler) expect(b.width).toBe("100%");
   });
 });

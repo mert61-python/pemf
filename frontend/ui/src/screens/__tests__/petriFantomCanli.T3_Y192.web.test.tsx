@@ -73,6 +73,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 import * as ImagePicker from "expo-image-picker";
 
 jest.setTimeout(20000);
@@ -143,7 +144,7 @@ beforeEach(() => {
 async function canliAc() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
   return u;
 }

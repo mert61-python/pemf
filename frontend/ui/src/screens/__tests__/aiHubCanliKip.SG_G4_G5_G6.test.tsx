@@ -65,9 +65,10 @@ jest.mock("expo-image-manipulator", () => ({
 
 import React from "react";
 import { StyleSheet } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { actionButton, rowLabels } from "./aiHubNavigation";
 
 type Yanit = { ok: boolean; status: number; body: unknown };
 let kuyruk: Yanit[];
@@ -140,10 +141,10 @@ it("KRİTİK G4-2: termal canlıda kapı 422 → ESKİ teşhis ekrandan KALKAR, 
   kuyruk = [TERMAL_HASTA, TERMAL_RED];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
+  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
   await ilerle(1100);
   expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeNull();
+  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeNull();
   expect(u.getByTestId("canli-durum").props.children).toMatch(/^Seçili kamera termal görüntü vermiyor — termal kamerayı seçin\./);
 });
 
@@ -172,10 +173,12 @@ it("KRİTİK G4-3: termal sonuç 'Doğruluk' DEMEZ, 'Model güveni' der; girdi d
   const u = render(<AiHubScreen />);
   fireEvent.press(u.getAllByLabelText(/^Termal/)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
-  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
+  await act(async () => { fireEvent.press(actionButton(u, "Değerlendir")); });
   for (let i = 0; i < 12; i++) await act(async () => { await Promise.resolve(); });
   expect(u.queryByText(/Doğruluk/)).toBeNull();
-  expect(u.getByText(/model güveni yüksek, %95\.3 — modelin kendi tahminine güveni; doğruluk değildir/)).toBeTruthy(); // UX-028
+  expect(u.getByText(/Model güveni yüksek\.$/)).toBeTruthy(); // UX-028
+  expect(rowLabels(u, "termal-olasiliklar")).toEqual(["Riskli %95", "Sağlıklı %5"]);
+  expect(u.getByText("Yüzde, modelin kendi tahminine güvenidir; doğruluk değildir.")).toBeTruthy();
   expect(u.getByTestId("termal-girdi-uyarisi")).toBeTruthy();
 });
 
@@ -199,8 +202,8 @@ it("KRİTİK S-SGI.4: 'doğrulandı' termal sonuçta da palet YÖNÜ notu görü
   })];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
-  expect(u.getByTestId("termal-yon-notu").props.children.join("")).toBe(`ⓘ ${YON_NOTU}`);
+  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
+  expect(within(u.getByTestId("termal-yon-notu")).getByText(YON_NOTU)).toBeTruthy();
   expect(u.queryByTestId("termal-girdi-uyarisi")).toBeNull();
 });
 
@@ -208,7 +211,7 @@ it("KARŞIT S-SGI.4: notu taşımayan (eski) yanıtta yön notu satırı ÇİZİ
   kuyruk = [TERMAL_HASTA];
   const u = await canliAc(/^Termal/);
   await ilerle(1100);
-  expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
+  expect(u.queryByText("İltihap olabilir, bölgeyi muayene edin. Model güveni yüksek.")).toBeTruthy();
   expect(u.queryByTestId("termal-yon-notu")).toBeNull();
 });
 
@@ -219,7 +222,7 @@ it("KRİTİK SIRA (BG38 hekim eşi): fotoğraf değerlendirmesi sürerken canlı
   let u = render(<AiHubScreen />);
   fireEvent.press(u.getAllByLabelText(/^Termal/)[0]);
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
-  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
+  await act(async () => { fireEvent.press(actionButton(u, "Değerlendir")); });
   expect(fetchMock).toHaveBeenCalledTimes(1);
   u.unmount();
   u = render(<AiHubScreen />); // değerlendirmesi süren modül açık gelir

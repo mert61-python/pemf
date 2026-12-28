@@ -34,18 +34,18 @@ it("KRİTİK K-1: numune (araştırma) → tepki çipleri YOK, başlık + not al
   global.fetch = sunucu.fetchSahte as unknown as typeof fetch;
   const kapat = jest.fn();
   await s.ciz(<ObservationNotesModal visible session={OTURUM} onClose={kapat} numune />);
-  expect(metin()).toContain("📝 Örnek Gözlem Notu");
+  expect(metin()).toContain("Örnek Gözlem Notu");
   expect(metin()).not.toContain("Sakinleşti");
   expect(metin()).not.toContain("Hasta tepkisi");
   const alan = s.etiket("Gözlem notları") as HTMLTextAreaElement;
   expect(alan.getAttribute("placeholder")).toBe("Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)");
   await s.yaz("Gözlem notları", "Kuyu C6 hafif bulanık");
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   expect(kapat).toHaveBeenCalled();
 });
 
 it("KARŞIT K-1: veteriner profili (numune yok) çipler ve başlık AYNEN", async () => {
   await s.ciz(<ObservationNotesModal visible session={{ ...OTURUM, patientName: "Boncuk" }} onClose={jest.fn()} />);
-  expect(metin()).toContain("📝 Seans Gözlem Notu");
+  expect(metin()).toContain("Seans Gözlem Notu");
   expect(metin()).toContain("Sakinleşti");
 });

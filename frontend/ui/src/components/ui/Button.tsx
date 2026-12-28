@@ -29,6 +29,8 @@ export interface ButtonProps {
   label: string;
   /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
   accessibilityLabel?: string;
+  /** Basınca ne olacağı; kapalı düğmede yerini `disabledReason` alır. */
+  accessibilityHint?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;
   /** sm: satır içi, her türde en küçük yükseklik · md: tasarımın yüksekliği · lg: her türde asıl düğme yüksekliği. */
@@ -38,6 +40,8 @@ export interface ButtonProps {
   /** Kapalıyken düğmenin yanında yazan neden ("Önce hasta seçin"). */
   disabledReason?: string;
   loading?: boolean;
+  /** Durdurma düğmesi: istek sürerken de basılır, art arda basışların hiçbiri yutulmaz (idempotent STOP). */
+  urgent?: boolean;
   /** Bir bölümü açıp kapatan düğme: açık mı? */
   expanded?: boolean;
   /** Bulunduğu kabın genişliğini doldurur. */
@@ -61,7 +65,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, edgeColor, testID,
+  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, urgent, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -73,7 +77,7 @@ export function Button({
   const reduceMotion = useReducedMotion();
   const fontScaleKey = useFontScaleKey(); // DA-50: yazı boyu uygulama açıkken büyütülünce yazı yeniden ölçülür
 
-  const inactive = disabled || loading;
+  const inactive = disabled || (loading && !urgent);
   const color = disabled ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
   const framed = variant !== "ghost" && variant !== "link";
   const tall = size === "lg" || (size === "md" && variant === "primary");
@@ -103,7 +107,8 @@ export function Button({
     // kullanıcı için aynı eylem) 400ms içinde iki kez ateşlenmez; toggle butonlarda etiket
     // değiştiğinden (Başlat↔Durdur) ikinci dokunuş yine YUTULMAZ.
     const sameAction = onPress === lastFnRef.current || label === lastLabelRef.current;
-    if (sameAction && now - lastPressRef.current < 400) return;
+    const since = now - lastPressRef.current; // saat geriye alınırsa eksi olur: düğme o süre boyunca kilitli kalmasın
+    if (!urgent && sameAction && since >= 0 && since < 400) return;
     lastPressRef.current = now;
     lastFnRef.current = onPress;
     lastLabelRef.current = label;
@@ -114,8 +119,8 @@ export function Button({
   const button = (
     <AnimatedPressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={reason}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={reason ?? accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}
       onPress={handlePress}
@@ -166,6 +171,7 @@ const createStyles = (d: Design) =>
       gap: d.space.sm,
       minHeight: d.control.min,
       minWidth: d.control.min,
+      maxWidth: "100%", // uzun ad kabından taşmaz, ikinci satıra iner
       paddingVertical: d.space.xs,
       paddingHorizontal: d.space.lg,
       borderRadius: radius.control,

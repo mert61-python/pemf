@@ -104,7 +104,7 @@ it("KRİTİK UX-080 GEÇ GELEN VERİ: kilit kodu sonradan gelir → şeritte NED
 
 it("UX-080 saf işlev: kod kamera_oynamis → neden (yöntemden bağımsız); konumlandıysa 'konumlandı'; başka kod AYNEN", () => {
   const ortak = { ozne: "petri plakası", ozneIpucu: "", hedefEtiketi: "Kuyu", hedefEtiketiKucuk: "kuyu", ozneVar: true, hedefSayisi: 0, guvenYuzde: 90, gecikmeIpucu: "" };
-  expect(asamaMetniArastirma({ ...ortak, localized: false, yontem: "", kapiEylemKodu: "kamera_oynamis" })).toMatch(/^⚠️ Kamera yerinden oynamış/);
+  expect(asamaMetniArastirma({ ...ortak, localized: false, yontem: "", kapiEylemKodu: "kamera_oynamis" })).toMatch(/^Kamera yerinden oynamış/);
   expect(asamaMetniArastirma({ ...ortak, localized: true, yontem: "sabit_duzlem", kapiEylemKodu: "kamera_oynamis" })).not.toMatch(/oynamış/);
   expect(asamaMetniArastirma({ ...ortak, localized: false, yontem: "", kapiEylemKodu: "kor_bolge_on" })).not.toMatch(/oynamış/);
 });

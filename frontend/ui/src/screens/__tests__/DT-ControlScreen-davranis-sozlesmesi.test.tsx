@@ -55,6 +55,7 @@ import { setToastHandler } from "@/services/toastBridge";
 import { hedefEtiketi } from "@/utils/seansDegerEtiketi";
 import i18n from "i18next";
 import { bas, etiketeBas, girdiyiYaz, sahteAg, T, type Girdi } from "./davranisAparati";
+import { openCoilRows, targetButton } from "./controlScreenKit";
 
 type Sozlesme = {
   girdi: Girdi & { hasta: { id: string; ad: string }; operator_eposta: string };
@@ -90,6 +91,7 @@ async function manuelEkran(s: Sozlesme) {
   await bas(u, "kontrol.sekme.manuel");
   // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
+  openCoilRows(u); // telefonda bobin satırı kapalı gelir
   return u;
 }
 
@@ -127,7 +129,7 @@ it("sözleşme kendi içinde tutarlı: kullanıcının yazdığı her kart değe
   expect(T(s.girdi.dugme)).not.toBe(s.girdi.dugme); // düğme anahtarı katalogda var (ekranda görünen metin)
 });
 
-// ── Akış 3 · "🔄 Parametreleri Uygula" (seans sürerken; 0 Hz = o bobin DURUR) ───────────────────────────────────────────
+// ── Akış 3 · "Parametreleri Uygula" (seans sürerken; 0 Hz = o bobin DURUR) ───────────────────────────────────────────
 
 type Uygulama = Sozlesme & {
   on_kosul: string;
@@ -158,7 +160,7 @@ it("KRITIK akış 3 — 'Parametreleri Uygula': 0 Hz kart o bobini durdurur, öt
   expect(uyari.mock.calls.map((c) => c[0])).not.toContain(T("kontrol.ekran.guncellenemedi"));
 });
 
-// ── Akış 10 · "⏹ Durdur" (seans sürerken) ────────────────────────────────────────────────────────────────────────────────
+// ── Akış 10 · "Durdur" (seans sürerken) ────────────────────────────────────────────────────────────────────────────────
 
 it("KRITIK akış 10 — 'Durdur': seans kapanır + ÇALIŞAN bütün bobinlere STOP gider; teyitli yanıtta 'onaylanamadı' uyarısı YOK", async () => {
   const on = SOZLESME("bobinAyarlariylaBaslat");
@@ -195,7 +197,7 @@ it("KRITIK akış 11 — bobin kartı: YALNIZ o bobinin ucuna KENDİ değeri gid
   expect(uyari).not.toHaveBeenCalled();
 });
 
-// ── Akış 4 · 🚨 ACİL DURDUR (Ö.4-Y8 · A-63 · Y4) ─────────────────────────────────────────────────────────────────────────
+// ── Akış 4 · ACİL DURDUR (Ö.4-Y8 · A-63 · Y4) ─────────────────────────────────────────────────────────────────────────
 
 type AcilDurdur = Uygulama & {
   girdi: { kritik_etiket: string };
@@ -272,7 +274,7 @@ it("KRITIK akış 4 — mandal bandı 'Sıfırla': onaydan sonra sözleşme göv
   }
 });
 
-// ── Akış 6 · ⚡ Sürüş Kipi (TY2 / Y424 · A-65 · K8 · TY2b) ───────────────────────────────────────────────────────────────
+// ── Akış 6 · Sürüş Kipi (TY2 / Y424 · A-65 · K8 · TY2b) ───────────────────────────────────────────────────────────────
 
 type Surus = {
   canli_bobinler: { id: number; bipolarYetenek: boolean }[];
@@ -443,7 +445,7 @@ it("KRITIK akış 8 — Otomatik: hedef çipi öneri ister, öneri alanlara yaz�
   const u = render(<ControlScreen />);
   await act(async () => {});
   await bas(u, s.girdi.sekme);
-  await act(async () => { fireEvent.press(u.getByText(hedefEtiketi(i18n.t.bind(i18n) as never, s.girdi.hedef))); });
+  await act(async () => { fireEvent.press(targetButton(u, hedefEtiketi(i18n.t.bind(i18n) as never, s.girdi.hedef))); });
   await act(async () => {});
   expect(u.getByText(T(s.oneri.ekran))).toBeTruthy();
   await bas(u, s.girdi.dugme);

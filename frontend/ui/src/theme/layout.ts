@@ -13,19 +13,18 @@
  * içindir; kenar çubuğu bir "yapısal" boyuttur ve PC'de %30 büyümesi ekranB-1/ekranC-1'in kökeniydi.
  */
 import { SHORT_HEIGHT } from "@/theme/breakpoints";
+import { LARGE_SCALE, LARGE_WIDTH } from "@/theme/design";
 
 /** Kabuk türü: alt gezinme çubuğu (telefon) · ikon rayı · tam kenar çubuğu. */
 export type ShellKind = "bottom" | "rail" | "sidebar";
 
-/** Tam kenar çubuğu (masaüstü). */
-export const SIDEBAR_WIDTH = 240;
-/** Tablet dikeyde daraltılmış kenar çubuğu. */
-export const SIDEBAR_WIDTH_TABLET = 200;
-/** İkon-only ray (yatay telefon + dar PC penceresi). */
-export const RAIL_WIDTH = 72;
+/** Tam kenar çubuğu (masaüstü) — tasarım s. 169. */
+export const SIDEBAR_WIDTH = 232;
+/** Simge + altında ad (yatay telefon, tablet, dar PC penceresi): "Yapay zekâ" ve "Daha Fazla" kesilmeden sığar. */
+export const RAIL_WIDTH = 104;
 
 /** Tam kenar çubuğu bu genişlikten itibaren. */
-export const SIDEBAR_MIN = 900;
+export const SIDEBAR_MIN = 1100;
 /** Ray eşiği — native (tablet dikey / yatay telefon). */
 export const RAIL_MIN_NATIVE = 768;
 /** Ray eşiği — web/PC penceresi (launcher min pencere 700 px). */
@@ -44,10 +43,10 @@ export function getShellKind(width: number, isWeb: boolean, height?: number): Sh
   return width >= (isWeb ? RAIL_MIN_WEB : RAIL_MIN_NATIVE) ? "rail" : "bottom";
 }
 
-/** Kabuk türüne göre kenar çubuğu genişliği (bottom → 0). */
-export function shellSidebarWidth(kind: ShellKind, isTablet: boolean): number {
+/** Kabuk türüne göre kenar çubuğu genişliği (bottom → 0). Çok geniş pencerede yazıyla birlikte büyür. */
+export function shellSidebarWidth(kind: ShellKind, width: number): number {
   if (kind === "rail") return RAIL_WIDTH;
-  if (kind === "sidebar") return isTablet ? SIDEBAR_WIDTH_TABLET : SIDEBAR_WIDTH;
+  if (kind === "sidebar") return width >= LARGE_WIDTH ? Math.round(SIDEBAR_WIDTH * LARGE_SCALE) : SIDEBAR_WIDTH;
   return 0;
 }
 
@@ -56,6 +55,6 @@ export function shellSidebarWidth(kind: ShellKind, isTablet: boolean): number {
  * Gerçek değer AppShell'in `onLayout` ölçümünden gelir (ShellLayoutContext); bu tahmin ilk
  * render'da ve kabuk dışındaki ekranlarda kullanılır → "1 sütun sonra N sütun" titremesi olmaz.
  */
-export function estimateContentWidth(width: number, kind: ShellKind, isTablet: boolean, pad: number): number {
-  return Math.max(0, width - shellSidebarWidth(kind, isTablet) - 2 * pad);
+export function estimateContentWidth(width: number, kind: ShellKind, pad: number): number {
+  return Math.max(0, width - shellSidebarWidth(kind, width) - 2 * pad);
 }

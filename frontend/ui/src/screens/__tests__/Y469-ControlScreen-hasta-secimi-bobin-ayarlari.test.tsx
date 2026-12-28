@@ -59,6 +59,8 @@ import React from "react";
 import i18n from "i18next";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { openCoilRows } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -92,6 +94,7 @@ async function kartlaraYaz(u: ReturnType<typeof render>) {
   }
 }
 async function bobinAyarlariylaBaslat(u: ReturnType<typeof render>) {
+  laterPress(); // aynı düğmeye ikinci bilinçli basış
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslat"))); });
 }
 const sonBaslatma = () => mockStart.mock.calls[mockStart.mock.calls.length - 1]?.[0] as Record<string, any>;
@@ -102,6 +105,7 @@ async function manuelEkran() {
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
   // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
+  openCoilRows(u); // telefonda bobin satırı kapalı gelir
   return u;
 }
 
@@ -154,7 +158,8 @@ it("KRITIK (üst menü): Hastalar'a gidip dönünce (Kontrol sökülür) toplu s
   u.rerender(<Kabuk kontrol />);
   await act(async () => {});
 
-  // AP-B1: son sekme (Manuel) bellekten → sekmeye yeniden basılmadan kartlar görünür
+  // AP-B1: son sekme (Manuel) bellekten → sekmeye yeniden basılmadan satırlar görünür
+  openCoilRows(u);
   expect(degerler(u, "kontrol.panel.dutyYuzde")[0]).toBe("40");
   expect(degerler(u, "kontrol.panel.sureDk")[0]).toBe("30");
   expect(degerler(u, "kontrol.panel.frekansHz").slice(1)).toEqual(FREKANS.map(String));
@@ -184,6 +189,8 @@ it("KARŞIT (O-A3.6 / AP-B1): kimlik değişince bellek SİLİNİR — önceki h
   u.rerender(<Kabuk kontrol />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
+  openCoilRows(u);
   expect(degerler(u, "kontrol.panel.dutyYuzde")[0]).toBe("25"); // varsayılan
   expect(degerler(u, "kontrol.panel.frekansHz").slice(1)).toEqual(Array(7).fill("100")); // toplu satırı izler
 });

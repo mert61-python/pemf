@@ -35,10 +35,11 @@ def _arayuz_kaynagi():
     capraz.atla_yoksa("frontend/ui/src/components/ui/GorselSahne.tsx", izlenen=True)
 
 
-#: `<GorselSahne` beklenen sayısı — 5 AI Hub modülü + PetOwner ekranı (aynı dosyada).
+#: `<GorselSahne` beklenen sayısı — 5 AI Hub modülü + PetOwner ekranı (aynı dosyada) + 2.4.4 TG2c: Patoloji (ısı haritaları kendi `<Image>`
+#: listesinden sahneye geçti).
 #: ⚠️ SABİT SAYAÇ, ">= 1" DEĞİL: bir modül sessizce eski `<Image>`a geri dönerse yalnız O modülde
 #: girdi kaybolur ve arıza tek bir sekmede yaşamaya devam eder (bu deponun tekrar eden sınıfı).
-BEKLENEN_SAHNE_SAYISI = 6
+BEKLENEN_SAHNE_SAYISI = 7
 
 
 def _kod(bagil: str) -> str:
@@ -76,7 +77,7 @@ def test_KRITIK_bes_modul_ve_petowner_SAHNEYI_kullaniyor():
     n = src.count("<GorselSahne")
     assert n == BEKLENEN_SAHNE_SAYISI, (
         f"<GorselSahne> sayisi {n}, beklenen {BEKLENEN_SAHNE_SAYISI} "
-        "(5 AI Hub modulu + PetOwner). Bir modul eski gosterime dondurulmus olabilir."
+        "(6 AI Hub modulu + PetOwner). Bir modul eski gosterime dondurulmus olabilir."
     )
 
 

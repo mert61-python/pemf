@@ -48,7 +48,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: jest.fn(), selectedPatient: mockHasta, kontrolHafizasi: { current: {} } }),
 }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -110,7 +110,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     expect(u.queryByTestId("kontrol-seans-suruyor")).not.toBeNull();
     expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: seans sürerken "önce hedef seçin" denmez
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
-    await act(async () => { fireEvent.press(u.getByText("⏹ Seansı durdur")); });
+    await act(async () => { fireEvent.press(u.getByText("Seansı durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
   });
 
@@ -141,7 +141,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     expect(Object.values(p)).not.toContain("0.33");
   });
 
-  it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in '⏹ Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {
+  it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in 'Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {
     mockAktif = true;
     mockSnap.patient = { name: "Pamuk" };
     const u = render(<ControlScreen />);
@@ -150,7 +150,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     await act(async () => {});
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
     expect(u.queryByTestId("kontrol-seans-suruyor-durdur")).toBeNull();
-    expect(u.queryAllByText("⏹ Durdur")).toHaveLength(1);
+    expect(u.queryAllByText("Durdur")).toHaveLength(1);
   });
 
   it("KARŞIT: adı bilinmeyen (benimsenen) seansta 'Seans sürüyor' (boş ad yazılmaz)", async () => {
@@ -208,8 +208,8 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
   // INC-B-40 (4) (R4a16-GUV-3 / MET-1): seans kartı bağlantı düşünce "VERİ DOĞRULANMADI" derken bu satır "sürüyor" demeye devam ediyordu.
   it.each([
     // DA-05: bağlantı yokken o arada BAŞKA hayvanın seansı başlamış olabilir → eski ad yazılmaz.
-    ["bağlantı düştü", () => { mockBagli = false; }, "⚠️ Seans sürüyor olabilir — durum doğrulanamadı"],
-    ["canlı veri bayatladı", () => { mockBayat = true; }, "⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı"],
+    ["bağlantı düştü", () => { mockBagli = false; }, "Seans sürüyor olabilir — durum doğrulanamadı"],
+    ["canlı veri bayatladı", () => { mockBayat = true; }, "Pamuk için seans sürüyor olabilir — durum doğrulanamadı"],
   ])("KRİTİK SIRA (INC-B-40 · DA-05): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun, bayatMetin) => {
     mockAktif = true;
     mockSnap.patient = { name: "Pamuk" };
@@ -224,7 +224,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     expect(mockStop).toHaveBeenCalledTimes(1);
     mockSnap.patient = null;
     await act(async () => { u.rerender(<ControlScreen />); });
-    expect(u.queryByText("⚠️ Seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
+    expect(u.queryByText("Seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
     mockBagli = true;
     mockBayat = false;
     mockSnap.patient = { name: "Pamuk" };
@@ -237,8 +237,8 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockDurduruluyor = true;
     const u = render(<ControlScreen />);
     await act(async () => {});
-    expect(u.queryByText("⏹ Seansı durdur")).toBeNull();
-    expect(u.queryByText("⏳ Durduruluyor…")).not.toBeNull();
+    expect(u.queryByText("Seansı durdur")).toBeNull();
+    expect(u.queryByText("Durduruluyor…")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-seans-suruyor-durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
   });

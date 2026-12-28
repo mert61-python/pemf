@@ -107,15 +107,14 @@ describe("UX-075 — belirteçler (tokens.ts)", () => {
 });
 
 describe("UX-075 — ekranlar (D şeridinin dosyaları)", () => {
-  it("KRİTİK: giriş ekranı — seçili sekme ve 'Giriş Yap' gönder düğmesi yazısı zemininde ≥ 4,5 : 1", async () => {
+  it("KRİTİK: giriş ekranı — başlık ve 'Giriş Yap' gönder düğmesi yazısı zemininde ≥ 4,5 : 1", async () => {
     const u = render(<AuthScreen />);
     await act(async () => {});
-    // Gönder düğmesi ancak geçerli girişle ETKİN (devre dışı zemini ayrı) — ölçü etkin hâlde.
-    fireEvent.changeText(u.getByPlaceholderText("E-posta adresi"), "v@klinik.com");
-    fireEvent.changeText(u.getByPlaceholderText("Şifre"), "Gizli1234");
-    const [sekme, gonder] = u.getAllByText("Giriş Yap"); // sekme önce, gönder düğmesi sonra (ekran sırası)
-    expect(zemin(gonder)).not.toBe(colors.panelSoft); // etkin (devre dışı zemini DEĞİL)
-    for (const m of [sekme, gonder]) {
+    fireEvent.changeText(u.getByLabelText("E-posta adresi"), "v@klinik.com");
+    fireEvent.changeText(u.getByLabelText("Şifre"), "Gizli1234");
+    const [baslik, gonder] = u.getAllByText("Giriş Yap"); // başlık önce, gönder düğmesi sonra (ekran sırası)
+    expect(zemin(gonder)).toBe(colors.accent);
+    for (const m of [baslik, gonder]) {
       const z = zemin(m);
       expect(z).toBeDefined();
       expect(kontrast(yaziRengi(m), z!)).toBeGreaterThanOrEqual(4.5);

@@ -188,6 +188,8 @@ const B_KUCUK = { uri: "file:///boncuk-kucuk.jpg", base64: "Qk9OQ1VL" };
 function landmarkIstekleri() { return postlar("/ai/vision/landmark"); }
 function aiKayitlari() { return postlar("/ai/log"); }
 
+const PUAN = (n: number) => `${T("ai.hayvanSahibi.agriSkoru")}: ${n} / 10`;
+
 describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçim", () => {
   it("KRİTİK (sıra): A seçildi → Yeni Fotoğraf → B seçildi → A'nın yanıtı ne ekrana ne kayda; B'ninki ekranda + TEK kayıt", async () => {
     const bekleyen: ((v: unknown) => void)[] = [];
@@ -209,10 +211,10 @@ describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçi
     // A'nın yanıtı (iptale rağmen) sonradan gelir: şiddetli ağrı
     await act(async () => { bekleyen[0](yanit({ status: "success", fgs_total: 7, detected: true })); });
     await bosalt();
-    expect(u.queryByText("7 / 10")).toBeNull();
+    expect(u.queryByLabelText(PUAN(7))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.klinigiAra"))).toBeNull();
     expect(aiKayitlari()).toHaveLength(0);
-    expect(u.queryByText(T("ai.ortak.analizEdiliyor"))).not.toBeNull(); // B sürüyor — bekleme kapanmadı
+    expect(u.queryByTestId("analiz-bekleme")).not.toBeNull(); // B sürüyor — bekleme kapanmadı
     await act(async () => { bekleyen[1](yanit({ status: "success", fgs_total: 0, detected: true })); });
     await bosalt();
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.agriYok"))).not.toBeNull();
@@ -234,7 +236,7 @@ describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçi
       await bas(u, T("ai.hayvanSahibi.yeniFotograf"));
       await bosalt();
       expect(u.queryByTestId("pet-galeri")).not.toBeNull(); // ilk ekran
-      expect(u.queryByText(T("ai.ortak.analizEdiliyor"))).toBeNull();
+      expect(u.queryAllByText(T("ai.ortak.analizEdiliyor"))).toHaveLength(0);
       expect(JSON.stringify(u.toJSON())).not.toMatch(/zaman aşımı|bağlantı|Bağlantı/);
       // iptal edilen istek "yükleniyor"u açık BIRAKMAZ — görüntüsüz ilk ekranda bekleme satırı kalmaz
       await act(async () => { jest.advanceTimersByTime(9000); });
@@ -249,7 +251,7 @@ describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçi
     const u = ciz();
     await bosalt();
     await galeridenSec(u);
-    expect(u.queryByText("7 / 10")).not.toBeNull();
+    expect(u.queryByLabelText(PUAN(7))).not.toBeNull();
     expect(aiKayitlari()).toHaveLength(1);
   });
 });

@@ -14,6 +14,7 @@ import React from "react";
 import i18n from "i18next";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
+import { textOf } from "@/screens/__tests__/controlScreenKit";
 
 const T = (k: string): string => (i18n.t as unknown as (a: string) => string)(k);
 
@@ -36,7 +37,7 @@ it("GA: anahtar — kilitli → kapalı → aç / yazılamadı", async () => {
   mockApi.gorunurlukYaz.mockResolvedValueOnce({ tamam: false, hata: { kod: "ayarYazilamadi", alan: "" } });
   await act(async () => fireEvent(a(), "valueChange", false));
   expect(a().props.value).toBe(true);
-  expect(u.getByTestId("gelistirici-modulleri-hata").props.children).toBe(T("ayarlar.gelistiriciModulleri.hata"));
+  expect(textOf(u.getByTestId("gelistirici-modulleri-hata"))).toBe(T("ayarlar.gelistiriciModulleri.hata"));
   u.unmount();
   mockApi.listele.mockResolvedValue({ tamam: false, hata: { kod: "baglanti", alan: "" } });
   const y = render(<GelistiriciModulleriKarti />);

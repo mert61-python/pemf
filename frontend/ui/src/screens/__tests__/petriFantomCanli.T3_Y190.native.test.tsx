@@ -63,6 +63,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 jest.setTimeout(20000);
 
@@ -88,13 +89,13 @@ beforeEach(() => {
 });
 
 describe.each([
-  ["Petri Kuyu", "Petri Kuyu Analizi", "/ai/vision/em_petri"],
-  ["Fantom Tümör", "Fantom Tümör Analizi", "/ai/vision/em_fantom"],
-])("%s (telefon)", (etiket, baslik, uc) => {
+  ["Petri Kuyu", "/ai/vision/em_petri"],
+  ["Fantom Tümör", "/ai/vision/em_fantom"],
+])("%s (telefon)", (etiket, uc) => {
   it("KRİTİK: 'Fotoğraf Çek' telefonun kamerasını açar; kabin ucu çağrılmaz, kabin bölümü YOK", async () => {
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText(etiket)[0]);
-    await waitFor(() => u.getByText(baslik));
+    await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
     expect(u.queryByTestId("kabin-kamerasi-tara")).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Fotoğraf Çek")); });
     await waitFor(() => expect(ImagePicker.launchCameraAsync).toHaveBeenCalledTimes(1));
@@ -104,7 +105,7 @@ describe.each([
   it("KRİTİK: 'Canlı Kamera' telefonun kamerasıyla — kare `image_base64` + canlı oturum başlığı", async () => {
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText(etiket)[0]);
-    await waitFor(() => u.getByText(baslik));
+    await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
     await act(async () => { fireEvent.press(u.getByText("Canlı Kamera")); });
     await waitFor(() => expect(cagrilar(uc).length).toBeGreaterThan(0), { timeout: 5000 });
     expect(mockFoto).toHaveBeenCalled();

@@ -30,7 +30,7 @@ let mockKartBayat: boolean | undefined;
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: (p: { stale?: boolean }) => { mockKartBayat = p.stale; return null; } }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
@@ -104,5 +104,5 @@ describe("BG96 — süren seans satırı", () => {
 it("BG31: tek başına açılan bobinde 'seans bağlamı dışında' denmez, durdurma yolu yazar", async () => {
   mockSnap = anlik({ coils: [bobin(1, true)] });
   const u = await ekran();
-  expect(u.getByText("⚠️ DONANIM ÇALIŞIYOR — 1 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.")).toBeTruthy();
+  expect(u.getByText("DONANIM ÇALIŞIYOR — 1 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.")).toBeTruthy();
 });

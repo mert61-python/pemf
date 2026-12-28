@@ -58,7 +58,7 @@ def test_KRITIK_C2_1_14_red_gerekcesi_etiketi_KAYDA_GECER_diyorsa_metin_kayitta(
     # I18N: etiket katalogda — kaynak anahtari KULLANIYOR, TR degeri birebir ve EN dolu (metin_kapisi); kapi metni bu degerden okur.
     from pemf_testkit import i18n_yardimci as iy
 
-    anahtar = re.search(r'<Text style=\{s\.rejectLabel\}>\{t\("([^"]+)"\)\}</Text>', kaynak).group(1)
+    anahtar = re.search(r'<TextField\s+label=\{t\("([^"]+)"\)\}', kaynak).group(1)
     iy.metin_kapisi("frontend/ui/src/components/domain/AiSpecApprovalModal.tsx", anahtar, "Red gerekçesi (kayda geçer)")
     etiket = iy.katalog("arayuz", "tr")[anahtar]
     o.air._ai_organ_id = 2

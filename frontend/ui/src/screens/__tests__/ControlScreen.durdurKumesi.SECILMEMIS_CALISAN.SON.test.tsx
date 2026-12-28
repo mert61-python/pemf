@@ -44,7 +44,6 @@ jest.mock("@/context/AppNavContext", () => ({
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
@@ -99,7 +98,7 @@ it("KRİTİK: çalışan bobin 3 seçimden ÇIKARILDIKTAN sonra 'Durdur' STOP k�
   expect(u.queryAllByLabelText("Bobin 3, seçili değil, çevrimiçi").length).toBeGreaterThan(0); // aparat: seçimden çıktı
   istekler.length = 0;
   await act(async () => {
-    fireEvent.press(u.getByText("⏹ Durdur"));
+    fireEvent.press(u.getByTestId("kontrol-durdur"));
   });
   await act(async () => {});
   const toplu = istekler.filter((i) => i.yol === "/coil/batch" && i.govde.start === false);

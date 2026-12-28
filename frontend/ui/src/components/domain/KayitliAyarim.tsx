@@ -4,18 +4,33 @@
  * sonra yükler. YÜKLEME ≠ BAŞLATMA: bu bileşen seans / bobin / sürüş kipi ucu ÇAĞIRMAZ; yüklenen değerler Manuel sekmesine yazılır,
  * orada görünür, seansı kullanıcı oradaki Başlat'la başlatır (hasta / bağlantı / ACİL DURDUR kapıları orada, AYNEN).
  * Hazır tedavi önerisi / tıbbi ad uygulamadan gelmez; ad kutusu hayvan adı yazılmamasını söyler (INC-E-4 — ad serbest metin).
+ *
+ * İki parça döner (tasarım s. 26): `list` ana sütunda, `save` sağda. Kanca ekranın kendisindedir (parçalar iki ayrı sütunda); sekme her
+ * açıldığında baştan başlar, kapanınca bekleyen yanıt yok sayılır.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { EllipsisVertical, RefreshCw, Save, Star, Upload } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { List, ListSkeleton } from "@/components/ui/ListRow";
+import { LockReason } from "@/components/ui/LockReason";
+import { Notice } from "@/components/ui/Notice";
+import { Panel } from "@/components/ui/Panel";
+import { TextField } from "@/components/ui/TextField";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { platformConfirm } from "@/services/apiClient";
 import {
   ayariTopla, bobinListesi, sablonApi,
   type GecersizDeger, type KartMetinleri, type ManuelGirdisi, type Sablon, type SablonAyari, type SablonHatasi,
 } from "@/services/seansSablonlari";
-import { colors, radius, rs, spacing, touch, typography } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 /** Ayarın değerleri: ilk satır özet, kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
 const ayarSatirlari = (t: TFunction, ayar: SablonAyari): string[] => [
@@ -23,15 +38,6 @@ const ayarSatirlari = (t: TFunction, ayar: SablonAyari): string[] => [
   ...ayar.bobin_parametreleri.map((b) =>
     t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })),
 ];
-
-function AyarOzeti({ ayar }: { ayar: SablonAyari }) {
-  const { t } = useTranslation();
-  return (
-    <View>
-      {ayarSatirlari(t, ayar).map((satir, i) => <Text key={satir} style={i === 0 ? styles.deger : styles.ipucu}>{satir}</Text>)}
-    </View>
-  );
-}
 
 function hataMetni(t: TFunction, hata: SablonHatasi, azami: number): string {
   switch (hata) {
@@ -55,18 +61,7 @@ function gecersizMetni(t: TFunction, { ham, alan, bobin }: GecersizDeger): strin
   return alan === "duration" ? `${metin} ${t("kontrol.ekran.sureOlmaz")}` : metin; // BG78: "0,5" okunur ama olmaz — neden yazılır
 }
 
-function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID }: {
-  metin: string; etiket?: string; onPress: () => void; pasif?: boolean; birincil?: boolean; testID: string;
-}) {
-  return (
-    <TouchableOpacity style={[styles.dugme, birincil && styles.dugmeBirincil, pasif && styles.pasif]} onPress={onPress} disabled={pasif}
-      accessibilityRole="button" accessibilityLabel={etiket ?? metin} accessibilityState={{ disabled: pasif }} testID={testID}>
-      <Text style={[styles.dugmeMetni, birincil && styles.dugmeMetniBirincil]}>{metin}</Text>
-    </TouchableOpacity>
-  );
-}
-
-export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle, research }: {
+interface SavedSettingsInput {
   /** Manuel sekmesinin üst satırı + seçili görünür bobinler + bilinen sürüş kipi. */
   manuel: Omit<ManuelGirdisi, "kartlar">;
   /** Bobin kartlarının son giriş metinleri (sekme açılırken bir kez okunur — bu sekme açıkken kartlar çizili değildir, değişmez). */
@@ -76,10 +71,16 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
   onYukle: (sablon: Sablon) => void;
   /** BG61: araştırmada ipucu "hasta / sahip" demez. */
   research: boolean;
-}) {
+}
+
+export function useSavedSettings(
+  active: boolean, { manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle, research }: SavedSettingsInput,
+): { list: ReactNode; save: ReactNode } {
   const { t } = useTranslation();
+  const design = useDesign();
+  const styles = useDesignStyles(createStyles);
   const nameHint = research ? t("kontrol.sablon.adIpucuArastirma") : t("kontrol.sablon.adIpucu");
-  const [kartlar] = useState(kartlariAl);
+  const [kartlar, setKartlar] = useState<Record<number, KartMetinleri>>({});
   const [liste, setListe] = useState<Sablon[] | null>(null);
   const [azami, setAzami] = useState(0);
   const [listeHatasi, setListeHatasi] = useState<SablonHatasi | null>(null);
@@ -88,30 +89,48 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
   const [ad, setAd] = useState("");
   const [duzenlenen, setDuzenlenen] = useState<{ kimlik: string; ad: string } | null>(null);
   const [mesgul, setMesgul] = useState(false);
-  const takiliRef = useRef(true);
+  /** ⋮ ile düğmeleri açılan ayar. */
+  const [acikMenu, setAcikMenu] = useState<string | null>(null);
+  /** Telefonda kaydetme bölümü düğmeyle açılır (tasarım s. 144). */
+  const [kaydetAcik, setKaydetAcik] = useState(false);
+  const [acildi, setAcildi] = useState(false);
+  if (active !== acildi) {
+    setAcildi(active);
+    if (active) {
+      setKartlar(kartlariAl());
+      setListe(null); setListeHatasi(null); setIslemHatasi(null);
+      setBilgi(""); setAd(""); setDuzenlenen(null); setMesgul(false); setAcikMenu(null); setKaydetAcik(false);
+    }
+  }
+  /** Sekmenin kaçıncı açılışı: kapanmış sekmenin geç gelen yanıtı yok sayılır. */
+  const acilisRef = useRef(0);
   const siraRef = useRef(0);
   // Yükleme yanıtı beklerken başlayan seans (başka cihaz) — değerler çalışan seansın "Parametreleri Uygula" kaynağına yazılmaz.
   const seansRef = useRef(seansSuruyor);
   useEffect(() => { seansRef.current = seansSuruyor; }, [seansSuruyor]);
-  useEffect(() => { takiliRef.current = true; return () => { takiliRef.current = false; }; }, []);
+  useEffect(() => {
+    if (!active) return undefined;
+    return () => { acilisRef.current += 1; siraRef.current += 1; };
+  }, [active]);
 
   const listele = useCallback(async () => {
     const sira = ++siraRef.current;
     const r = await sablonApi.listele();
-    if (!takiliRef.current || sira !== siraRef.current) return; // yalnız SON isteğin yanıtı
+    if (sira !== siraRef.current) return; // yalnız SON isteğin yanıtı
     setListeHatasi(r.tamam ? null : r.hata);
     if (r.tamam) { setListe(r.veri.sablonlar); setAzami(r.veri.azami); }
   }, []);
   // GEÇ GELEN VERİ: bağlantı yokken açılan sekme, bağlantı gelince listeyi yeniden ister (eski "ulaşılamadı" kalmaz).
   useEffect(() => {
-    if (!baglantiYok) void listele();
-  }, [baglantiYok, listele]);
+    if (active && !baglantiYok) void listele();
+  }, [active, baglantiYok, listele]);
 
   /** Tek işlem kuralı: ikinci dokunuş yutulur; hata metni eylem söyler; şablon başka cihazda silindiyse liste tazelenir. */
   const calistir = async <T,>(is: () => Promise<{ tamam: true; veri: T } | { tamam: false; hata: SablonHatasi }>, bitti: (veri: T) => void) => {
+    const acilis = acilisRef.current;
     setMesgul(true); setIslemHatasi(null); setBilgi("");
     const r = await is();
-    if (!takiliRef.current) return;
+    if (acilis !== acilisRef.current) return;
     setMesgul(false);
     if (r.tamam) { bitti(r.veri); return; }
     setIslemHatasi(r.hata);
@@ -121,7 +140,7 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
   const hata = islemHatasi ?? listeHatasi;
   const toplanan = ayariTopla({ ...manuel, kartlar });
   const kaydet = (ayar: SablonAyari) => calistir(() => sablonApi.kaydet(ad.trim(), ayar), (v) => {
-    setAd(""); setBilgi(t("kontrol.sablon.kaydedildi", { ad: v.sablon.ad }));
+    setAd(""); setKaydetAcik(false); setBilgi(t("kontrol.sablon.kaydedildi", { ad: v.sablon.ad }));
     void listele();
   });
   const yukle = (s: Sablon) => calistir(() => sablonApi.yukle(s.kimlik), (v) => { if (!seansRef.current) onYukle(v.sablon); });
@@ -143,107 +162,115 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
     await calistir(() => sablonApi.sil(s.kimlik), () => { void listele(); });
   };
 
-  return (
-    <View style={styles.kutu} testID="kontrol-sablon">
-      <Text style={styles.baslik} accessibilityRole="header">{t("kontrol.sablon.baslik")}</Text>
-      <Text style={styles.ipucu}>{t("kontrol.sablon.aciklama")}</Text>
-      {seansSuruyor ? <Text style={styles.uyari} testID="sablon-seans-var">{t("kontrol.sablon.seansVar")}</Text> : null}
-
+  const list = (
+    <Panel title={t("kontrol.sablon.baslik")} testID="kontrol-sablon">
+      {seansSuruyor ? <Notice tone="warn" text={t("kontrol.sablon.seansVar")} testID="sablon-seans-var" /> : null}
       {hata !== null ? (
-        <View style={styles.hataKutusu} testID="sablon-hata" accessibilityLiveRegion="polite">
-          <Text style={styles.hataMetni}>{hataMetni(t, hata, azami)}</Text>
-          {listeHatasi !== null ? (
-            <Dugme metin={t("kontrol.sablon.yenidenDene")} onPress={() => void listele()} testID="sablon-yeniden-dene" />
-          ) : null}
-        </View>
+        <Notice tone="danger" live="polite" text={hataMetni(t, hata, azami)} testID="sablon-hata"
+          action={listeHatasi !== null ? (
+            <Button variant="secondary" icon={<RefreshCw />} label={t("kontrol.sablon.yenidenDene")} onPress={() => void listele()} testID="sablon-yeniden-dene" />
+          ) : undefined} />
       ) : null}
-      {bilgi ? <Text style={styles.bilgi} accessibilityLiveRegion="polite">{bilgi}</Text> : null}
+      {bilgi ? <Text style={styles.done} accessibilityLiveRegion="polite">{bilgi}</Text> : null}
 
       {/* INC-D-75 (5): bağlantı yokken istek gitmez → bitmeyen çark yerine nedeni (bağlantı gelince liste kendiliğinden istenir). */}
-      {liste === null && listeHatasi === null && baglantiYok ? <Text style={styles.uyari}>{t("kontrol.sablon.baglantiYok")}</Text> : null}
-      {liste === null && listeHatasi === null && !baglantiYok ? (
-        <View style={styles.satir}><ActivityIndicator color={colors.primary} /><Text style={styles.ipucu}>{t("kontrol.sablon.aliniyor")}</Text></View>
+      {liste === null && listeHatasi === null && baglantiYok ? <Text style={styles.hint}>{t("kontrol.sablon.baglantiYok")}</Text> : null}
+      {liste === null && listeHatasi === null && !baglantiYok ? <ListSkeleton label={t("kontrol.sablon.aliniyor")} /> : null}
+      {liste?.length === 0 ? <Text style={styles.hint} testID="sablon-bos">{t("kontrol.sablon.bos")}</Text> : null}
+      {liste?.length ? (
+        <List>
+          {liste.map((s) => (
+            <View key={s.kimlik} style={styles.item} testID={`sablon-${s.kimlik}`}>
+              {duzenlenen?.kimlik === s.kimlik ? (
+                <>
+                  <TextField label={t("kontrol.sablon.adEtiketi")} hint={nameHint} value={duzenlenen.ad} maxLength={60}
+                    onChangeText={(v) => setDuzenlenen({ kimlik: s.kimlik, ad: v })} testID="sablon-yeni-ad" />
+                  <View style={styles.buttons}>
+                    <Button label={t("kontrol.sablon.adDegistir")} disabled={mesgul || !duzenlenen.ad.trim()}
+                      onPress={() => void adYaz(duzenlenen)} testID="sablon-ad-kaydet" />
+                    <Button variant="secondary" label={t("ortak.vazgec")} onPress={() => setDuzenlenen(null)} testID="sablon-ad-vazgec" />
+                  </View>
+                </>
+              ) : (
+                <>
+                  <View style={styles.itemRow}>
+                    <View style={styles.slot}><Star color={colors.textSecondary} size={design.control.icon} /></View>
+                    <View style={styles.itemText}>
+                      <Text style={styles.name}>{s.ad}</Text>
+                      {ayarSatirlari(t, s.ayar).map((satir) => <Text key={satir} style={styles.hint}>{satir}</Text>)}
+                    </View>
+                    <Button variant="secondary" icon={<Upload />} label={t("kontrol.sablon.yukle")} accessibilityLabel={t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
+                      disabled={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
+                    <IconButton label={t("kontrol.sablon.dahaFazla", { ad: s.ad })} onPress={() => setAcikMenu(acikMenu === s.kimlik ? null : s.kimlik)}
+                      testID={`sablon-diger-${s.kimlik}`}>
+                      <EllipsisVertical color={colors.textSecondary} size={design.control.icon} />
+                    </IconButton>
+                  </View>
+                  {acikMenu === s.kimlik ? (
+                    <View style={styles.buttons}>
+                      <Button variant="secondary" label={t("kontrol.sablon.adDegistir")} accessibilityLabel={t("kontrol.sablon.adDegistirEtiketi", { ad: s.ad })}
+                        disabled={mesgul} onPress={() => setDuzenlenen({ kimlik: s.kimlik, ad: s.ad })} testID={`sablon-ad-${s.kimlik}`} />
+                      {toplanan.tamam ? (
+                        <Button variant="secondary" label={t("kontrol.sablon.guncelle")} accessibilityLabel={t("kontrol.sablon.guncelleEtiketi", { ad: s.ad })}
+                          disabled={mesgul} onPress={() => void uzerineYaz(s, toplanan.ayar)} testID={`sablon-guncelle-${s.kimlik}`} />
+                      ) : null}
+                      <Button variant="dangerOutline" label={t("ortak.sil")} accessibilityLabel={t("kontrol.sablon.silEtiketi", { ad: s.ad })}
+                        disabled={mesgul} onPress={() => void sil(s)} testID={`sablon-sil-${s.kimlik}`} />
+                    </View>
+                  ) : null}
+                </>
+              )}
+            </View>
+          ))}
+        </List>
       ) : null}
-      {liste?.length === 0 ? <Text style={styles.ipucu} testID="sablon-bos">{t("kontrol.sablon.bos")}</Text> : null}
-      {(liste ?? []).map((s) => (
-        <View key={s.kimlik} style={styles.kart} testID={`sablon-${s.kimlik}`}>
-          {duzenlenen?.kimlik === s.kimlik ? (
-            <>
-              <TextInput style={styles.girdi} value={duzenlenen.ad} onChangeText={(v) => setDuzenlenen({ kimlik: s.kimlik, ad: v })}
-                maxLength={60} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-yeni-ad" />
-              <Text style={styles.ipucu}>{nameHint}</Text>
-              <View style={styles.satir}>
-                <Dugme birincil metin={t("kontrol.sablon.adDegistir")} pasif={mesgul || !duzenlenen.ad.trim()}
-                  onPress={() => void adYaz(duzenlenen)} testID="sablon-ad-kaydet" />
-                <Dugme metin={t("ortak.vazgec")} onPress={() => setDuzenlenen(null)} testID="sablon-ad-vazgec" />
-              </View>
-            </>
-          ) : (
-            <>
-              <Text style={styles.ad}>{s.ad}</Text>
-              <AyarOzeti ayar={s.ayar} />
-              <View style={styles.satir}>
-                <Dugme birincil metin={t("kontrol.sablon.yukle")} etiket={t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
-                  pasif={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
-                <Dugme metin={t("kontrol.sablon.adDegistir")} etiket={t("kontrol.sablon.adDegistirEtiketi", { ad: s.ad })}
-                  pasif={mesgul} onPress={() => setDuzenlenen({ kimlik: s.kimlik, ad: s.ad })} testID={`sablon-ad-${s.kimlik}`} />
-                {toplanan.tamam ? (
-                  <Dugme metin={t("kontrol.sablon.guncelle")} etiket={t("kontrol.sablon.guncelleEtiketi", { ad: s.ad })}
-                    pasif={mesgul} onPress={() => void uzerineYaz(s, toplanan.ayar)} testID={`sablon-guncelle-${s.kimlik}`} />
-                ) : null}
-                <Dugme metin={t("ortak.sil")} etiket={t("kontrol.sablon.silEtiketi", { ad: s.ad })}
-                  pasif={mesgul} onPress={() => void sil(s)} testID={`sablon-sil-${s.kimlik}`} />
-              </View>
-            </>
-          )}
-        </View>
-      ))}
-
-      <View style={styles.kart} testID="sablon-kaydet-karti">
-        <Text style={styles.ad}>{t("kontrol.sablon.kaydetBaslik")}</Text>
-        {toplanan.tamam ? (
-          <>
-            <Text style={styles.ipucu}>{t("kontrol.sablon.kaydedilecek")}</Text>
-            <AyarOzeti ayar={toplanan.ayar} />
-          </>
-        ) : (
-          <Text style={styles.uyari} testID="sablon-kaydedilemez">
-            {toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : gecersizMetni(t, toplanan)}
-          </Text>
-        )}
-        <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60}
-          placeholder={research ? t("kontrol.sablon.adYerArastirma") : t("kontrol.sablon.adYer")}
-          placeholderTextColor={colors.textSubtle} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-ad" />
-        <Text style={styles.ipucu}>{nameHint}</Text>
-        <Dugme birincil metin={t("kontrol.sablon.kaydet")} pasif={mesgul || !toplanan.tamam || !ad.trim()}
-          onPress={() => void kaydet((toplanan as { ayar: SablonAyari }).ayar)} testID="sablon-kaydet" />
-      </View>
-    </View>
+      <InfoLine text={t("kontrol.sablon.aciklama")} />
+    </Panel>
   );
+
+  const ayar = toplanan.tamam ? toplanan.ayar : null;
+  const save = design.phone && !kaydetAcik ? (
+    <Button variant="secondary" size="lg" block icon={<Save />} label={t("kontrol.sablon.kaydetBaslik")} onPress={() => setKaydetAcik(true)} testID="sablon-kaydet-ac" />
+  ) : (
+    <Panel title={t("kontrol.sablon.kaydetBaslik")} onClose={design.phone ? () => setKaydetAcik(false) : undefined} testID="sablon-kaydet-karti"
+      footer={(
+        <View style={styles.footer}>
+          <Button block icon={<Save />} label={t("kontrol.sablon.kaydet")} disabled={mesgul || !ayar || !ad.trim()}
+            onPress={() => void kaydet(ayar as SablonAyari)} testID="sablon-kaydet" />
+          {ayar && !ad.trim() ? <LockReason text={t("kontrol.sablon.onceAd")} testID="sablon-once-ad" /> : null}
+        </View>
+      )}
+    >
+      {toplanan.tamam ? (
+        <View>
+          <Text style={styles.hint}>{t("kontrol.sablon.kaydedilecek")}</Text>
+          <List testID="sablon-kaydedilecek">
+            <ValueRow label={t("kontrol.sablon.deger.frekans")} value={t("kontrol.sablon.deger.frekansDegeri", { hz: toplanan.ayar.frequency })} />
+            <ValueRow label={t("kontrol.sablon.deger.dutyFaz")} value={t("kontrol.sablon.deger.dutyFazDegeri", { duty: toplanan.ayar.duty, faz: toplanan.ayar.phase })} />
+            <ValueRow label={t("kontrol.sablon.deger.sure")} value={t("ana.dakika", { dk: toplanan.ayar.duration_minutes })} />
+            <ValueRow label={t("kontrol.baslatma.bobin")} value={bobinListesi(toplanan.ayar.coil_ids)} />
+          </List>
+          {ayarSatirlari(t, toplanan.ayar).slice(1).map((satir) => <Text key={satir} style={styles.hint}>{satir}</Text>)}
+        </View>
+      ) : (
+        <Notice tone="warn" text={toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : gecersizMetni(t, toplanan)} testID="sablon-kaydedilemez" />
+      )}
+      <TextField label={t("kontrol.sablon.adEtiketi")} value={ad} onChangeText={setAd} maxLength={60} hint={nameHint}
+        placeholder={research ? t("kontrol.sablon.adYerArastirma") : t("kontrol.sablon.adYer")} testID="sablon-ad" />
+    </Panel>
+  );
+  return { list, save };
 }
 
-const styles = StyleSheet.create({
-  kutu: { gap: spacing.md },
-  baslik: { color: colors.text, fontSize: typography.subtitle, fontWeight: "700" },
-  kart: { backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
-  ad: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  deger: { color: colors.text, fontSize: typography.body },
-  ipucu: { color: colors.textMuted, fontSize: typography.small },
-  uyari: { color: colors.warning, fontSize: typography.small },
-  bilgi: { color: colors.success, fontSize: typography.small, fontWeight: "700" },
-  hataKutusu: { borderWidth: 1, borderColor: colors.danger, borderRadius: radius.md, padding: spacing.sm, gap: spacing.sm },
-  hataMetni: { color: colors.text, fontSize: typography.small, fontWeight: "600" },
-  satir: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
-  girdi: {
-    backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, color: colors.text,
-    paddingHorizontal: spacing.md, paddingVertical: rs(8), fontSize: typography.body, minHeight: touch.min,
-  },
-  dugme: {
-    minHeight: touch.min, justifyContent: "center", alignItems: "center", paddingHorizontal: spacing.md, paddingVertical: rs(8),
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
-  },
-  dugmeBirincil: { backgroundColor: colors.primary, borderColor: colors.primary },
-  dugmeMetni: { color: colors.text, fontSize: typography.small, fontWeight: "700" },
-  dugmeMetniBirincil: { color: colors.bg }, // açık mavi üstünde beyaz 3,3:1 kalıyordu
-  pasif: { opacity: 0.45 },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    hint: { color: colors.textSecondary, fontSize: d.type.small },
+    done: { color: colors.good, fontSize: d.type.body, fontWeight: "600" },
+    item: { gap: d.space.md, paddingVertical: d.space.md },
+    itemRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    itemText: { flex: 1, minWidth: 140, gap: 2 },
+    slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSelected },
+    name: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+    footer: { flex: 1, gap: d.space.sm },
+  });

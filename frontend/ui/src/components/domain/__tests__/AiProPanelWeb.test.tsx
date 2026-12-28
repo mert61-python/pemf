@@ -101,7 +101,7 @@ it("KRİTİK WEB: /status `localized` görününce öneri OTOMATİK istenir + ö
 it("KRİTİK WEB: status guvenDokumu → panel 'Güven dökümü' satırını NEDENLERİYLE gösterir", async () => {
   // Sunum-katmanı XAI (2026-08-26): reliability bileşen dökümü — düşük güvenin NEDENİ görünür.
   mockDurum = {
-    active: false,
+    active: true, // ölçüm paneli hazırlıkta ve seansta çizilir
     localized: true,
     reliability: 0.21,
     guvenDokumu: {

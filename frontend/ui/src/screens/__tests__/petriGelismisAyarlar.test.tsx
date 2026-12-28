@@ -78,6 +78,7 @@ import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 /** `FormData`nın gerçekten taşıdığı alanlar (RN polyfill `_parts`, jsdom `forEach`). */
 function formAlanlari(body: any): Record<string, string> {
@@ -123,7 +124,7 @@ beforeEach(() => {
 async function petriAc() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByText("Galeriden Seç"));
   await waitFor(() => expect(u.getByText("Değerlendir")).toBeTruthy());
   return u;

@@ -11,10 +11,11 @@
  * launcher penceresinde içerik taştı ve oklar kırpıldı. Kutu yüksekliğini TEK BAŞINA ölçen bir
  * kapı bu taşmayı YEŞİL geçer — bu yüzden toplam yükseklik ayrı ölçülür (G11).
  */
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { CERCEVE, GorselSahne, KONTROL_TAHMINI } from "@/components/ui/GorselSahne";
 import type { SahneSayfasi } from "@/utils/gorselSahneSayfalari";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { colors } from "@/theme/tokens";
 
 const KAP_W = 900;
 
@@ -43,9 +44,9 @@ function olc(api: ReturnType<typeof render>, kontrolY = KONTROL_TAHMINI, testID 
   fireEvent(api.getByTestId(testID), "layout", {
     nativeEvent: { layout: { width: KAP_W, height: 400 } },
   });
-  fireEvent(api.getByTestId(`${testID}-kontrol`), "layout", {
-    nativeEvent: { layout: { width: KAP_W, height: kontrolY } },
-  });
+  // Tek sayfada kontrol satırı yoktur (büyüt düğmesi görüntünün köşesinde).
+  const kontrol = api.queryByTestId(`${testID}-kontrol`);
+  if (kontrol) fireEvent(kontrol, "layout", { nativeEvent: { layout: { width: KAP_W, height: kontrolY } } });
 }
 
 /**
@@ -305,7 +306,10 @@ test("KRITIK: sayfa sayisi KUCULUNCE indeks araliga toparlanir (bos ekran YOK)",
   olc(api);
   fireEvent.press(api.getByTestId("gorsel-sahne-cip-07_combined"));
   api.rerender(<GorselSahne sayfalar={YEDI.slice(0, 2)} tavanY={400} sifirlaAnahtari="a" />);
-  expect(api.getByTestId("gorsel-sahne-sayac").props.children.join("")).toContain("2/2");
+  const secili = YEDI.slice(0, 2).filter((x) => api.getByTestId(`gorsel-sahne-cip-${x.k}`).props.accessibilityState.selected);
+  expect(secili).toHaveLength(1); // iki sayfada sayaç / ok yok: seçim çiplerde
+  expect(api.queryByTestId("gorsel-sahne-sayac")).toBeNull();
+  expect(api.queryByTestId("gorsel-sahne-onceki")).toBeNull();
   expect(api.getByTestId("gorsel-sahne-gorsel-sahne")).toBeTruthy();
 });
 
@@ -489,6 +493,35 @@ test("KRITIK: DEV mozaikte 1:1 basamagi YOK, zoom %200'de durur (Android doku si
   expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("%200");
 });
 
+test("tek sayfa: kontrol satiri yok, yeri goruntuye kalir; buyut dugmesi goruntunun KOSESINDE. KARSIT: cok sayfada satirda", () => {
+  const dugme = (api: ReturnType<typeof render>) => StyleSheet.flatten(api.getByTestId("gorsel-sahne-tam-ekran").props.style);
+  const tek = render(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 1000, 1000)]} tavanY={400} />);
+  olc(tek);
+  expect(tek.queryByTestId("gorsel-sahne-kontrol")).toBeNull();
+  expect(kutuOlcusu(tek).height).toBe(400);
+  expect(dugme(tek)).toMatchObject({ position: "absolute", backgroundColor: colors.scrim, minWidth: 48, minHeight: 48 }); // telefon dokunma tabanı
+  const cok = render(<GorselSahne sayfalar={YEDI} tavanY={400} />);
+  olc(cok);
+  expect(dugme(cok).position).toBeUndefined();
+});
+
+test("ust katman goruntunun KENDI boyutunu alir: sunucu bildirdiyse o, bildirmediyse olculen, olculene dek null", () => {
+  const gelen: unknown[] = [];
+  const katman = (_kutu: unknown, s: SahneSayfasi, kaynak: unknown) => { gelen.push([s.k, kaynak]); return null; };
+  const u = render(<GorselSahne sayfalar={[{ k: "01_input", ad: "Girdi", uri: "file:///foto.jpg" }]} tavanY={400} ustKatman={katman} />);
+  olc(u);
+  expect(gelen.at(-1)).toEqual(["01_input", null]);
+  fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { source: { width: 1920, height: 1080 } } });
+  expect(gelen.at(-1)).toEqual(["01_input", { w: 1920, h: 1080 }]);
+  // Tarayıcıda boyut olayın hedefindedir (`<img>`in doğal ölçüsü).
+  u.rerender(<GorselSahne sayfalar={[{ k: "dikey", ad: "Girdi", uri: "blob:foto" }]} tavanY={400} ustKatman={katman} />);
+  fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { target: { naturalWidth: 600, naturalHeight: 800 } } });
+  expect(gelen.at(-1)).toEqual(["dikey", { w: 600, h: 800 }]);
+  expect(kutuOlcusu(u)).toEqual({ width: 300, height: 400 }); // dikey fotoğrafın yanında boşluk kalmaz
+  u.rerender(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 640, 480)]} tavanY={400} ustKatman={katman} />);
+  expect(gelen.at(-1)).toEqual(["07_combined", { w: 640, h: 480 }]);
+});
+
 test("sayfa degisince zoom SIFIRLANIR", () => {
   // Aksi halde yeni panel rastgele bir yakınlıkta açılır ve kullanıcı kaybolur.
   const api = render(<GorselSahne sayfalar={YEDI} tavanY={400} />);
@@ -542,4 +575,21 @@ test("KRITIK: KISA EKRANDA tam ekran KAPATILABILIR (kaydirma yok, kapat SABIT)",
   // Kapandı: satır içi sahne yeniden görünür durumda.
   expect(api.queryByTestId("gorsel-sahne-gorsel-tam")).toBeNull();
   expect(api.getByTestId("gorsel-sahne-gorsel-sahne")).toBeTruthy();
+});
+
+test("`eylem` sayfa secimiyle ayni satirda, buyutun solunda; tek sayfada satir da eylem de yok", () => {
+  const eylem = <Text testID="yeni-fotograf">Yeni Fotoğraf</Text>;
+  const cok = render(<GorselSahne sayfalar={YEDI} tavanY={400} eylem={eylem} />);
+  const satir = JSON.stringify(cok.toJSON());
+  expect(within(cok.getByTestId("gorsel-sahne-kontrol")).getByTestId("yeni-fotograf")).toBeTruthy();
+  expect(satir.indexOf("yeni-fotograf")).toBeLessThan(satir.indexOf("gorsel-sahne-tam-ekran"));
+  cok.rerender(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 1000, 1000)]} tavanY={400} eylem={eylem} />);
+  expect(cok.queryByTestId("yeni-fotograf")).toBeNull();
+});
+
+test("yazı büyükken gezinme satırı karttan taşmaz: kabın eninden geniş olamaz, sayaç alt satıra iner", () => {
+  const api = render(<GorselSahne sayfalar={YEDI} tavanY={400} />);
+  olc(api);
+  expect(StyleSheet.flatten(api.getByTestId("gorsel-sahne-gezinme").props.style)).toMatchObject({ flexShrink: 1, maxWidth: "100%" });
+  expect(StyleSheet.flatten(api.getByTestId("gorsel-sahne-sayac").props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 });
 });

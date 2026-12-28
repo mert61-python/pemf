@@ -4,6 +4,7 @@
  * sonuç → Kaydet (lens uyarısı AÇIK onay ister) · Doğrula (≥ 1 köşe → MERKEZ farkı) · örnek tabanı (lens → taban uzaklığı) · kalibre
  * etmeden devam · fantom ayarı. Kurallar ve nedenler SUNUCUDAN (arayüz uydurmaz). TR + EN. Sahte yalnız ağ sınırında.
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
@@ -267,6 +268,7 @@ it("KRİTİK: kalibre etmeden devam — KAMERA süresiyle istek, sonra kalıcı 
     op.onHttpError?.(409, "SUNUCU: fazla oynamış — yeniden kalibre edin", {});
     return null;
   });
+  laterPress();
   fireEvent.press(ekran.getByTestId("kabin-kalibrasyonu-devam-et"));
   await waitFor(() =>
     expect(ekran.getByTestId("kabin-kalibrasyonu-mesaj").props.children).toBe("SUNUCU: fazla oynamış — yeniden kalibre edin")

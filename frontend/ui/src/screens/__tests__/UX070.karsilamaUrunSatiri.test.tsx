@@ -70,11 +70,10 @@ describe("UX-070 — ürün satırı + çevrimdışı rozet", () => {
     expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
   });
 
-  it("KARŞIT: hak biliniyorsa rozet bugünkü gibi (deneme) — internet satırı YOK", () => {
+  it("KARŞIT: hak biliniyorsa internet satırı da plan rozeti de YOK (onaylı tasarım s. 126: açıklanmayan rozetler kalktı)", () => {
     mockHak = { ...YER_TUTUCU, dogrulanamadi: false };
     const u = render(<WelcomeScreen />);
-    expect(u.queryAllByText("Deneme · 14 gün kaldı")).toHaveLength(1);
-    expect(u.queryByText("İnternet yok — çalışmaya devam eder")).toBeNull();
+    expect(u.queryAllByText(/Deneme · |İnternet yok/)).toHaveLength(0);
   });
 
   it("EN: ürün satırı ve çevrimdışı rozet İngilizce", async () => {

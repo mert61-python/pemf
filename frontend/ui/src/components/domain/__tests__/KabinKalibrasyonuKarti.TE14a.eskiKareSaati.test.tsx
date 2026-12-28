@@ -64,8 +64,8 @@ it("KRİTİK TE-14 (a): denetim karesi SAATİYLE yazılır ('canlı değil'); s�
   expect(saatMetni(e)).toBe("Denetim anındaki görüntü — 16:14:32 (canlı değil)");
   expect(stil(e, "kabin-kalibrasyonu-isaret-kare").opacity).toBeUndefined();
   await ilerle(ISARET_KARE_TAZE_MS);
-  expect(saatMetni(e)).toBe("⚠ ESKİ görüntü — 16:14:32 denetiminden, canlı değil. Güncel görüntü için \"İşaretleri denetle\" düğmesine basın.");
-  expect(stil(e, "kabin-kalibrasyonu-isaret-kare-saati").color).toBe(colors.warning);
+  expect(saatMetni(e)).toBe("ESKİ görüntü — 16:14:32 denetiminden, canlı değil. Güncel görüntü için \"İşaretleri denetle\" düğmesine basın.");
+  expect(stil(e, "kabin-kalibrasyonu-isaret-kare-saati").color).toBe(colors.warn);
   expect(stil(e, "kabin-kalibrasyonu-isaret-kare").opacity).toBeLessThan(1);
 });
 
@@ -143,12 +143,12 @@ describe("Doğrula karesi iletisinin rengi", () => {
   it("KRİTİK TE-14 (a): 'Görüntü çok karanlık' SARI uyarı (kırmızı hata değil)", async () => {
     const e = await dogrulaKaresi({ neden: "kalite:karanlik", metin: KARANLIK });
     expect(e.getByTestId("kabin-kalibrasyonu-plaka-yok").props.children).toBe(KARANLIK);
-    expect(stil(e, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.warning);
+    expect(stil(e, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.warn);
   });
   it("KARŞIT TE-14 (a): plaka bulunamadı / geometri reddi kırmızı KALIR", async () => {
     const e = await dogrulaKaresi({ neden: "geometri", metin: "Plaka bulunamadı" });
-    expect(stil(e, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.danger);
+    expect(stil(e, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.dangerText);
     const e2 = await dogrulaKaresi({ metin: "Plaka bulunamadı (eski backend)" });
-    expect(stil(e2, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.danger);
+    expect(stil(e2, "kabin-kalibrasyonu-plaka-yok").color).toBe(colors.dangerText);
   });
 });

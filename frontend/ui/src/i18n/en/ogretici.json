@@ -6,6 +6,7 @@
   "bitir": "Finish",
   "cik": "Exit tour",
   "dil": {
+    "aciklama": "The tour uses this language; you can change it later in Settings.",
     "en": "English",
     "soru": "Which language shall we continue in?",
     "tr": "Türkçe"
@@ -25,7 +26,6 @@
     "raporYok": "No file is created in the tour. In a real session the report opens here.",
     "yapilmaz": "This isn't done in the tour; the real device and records don't change."
   },
-  "geri": "‹ Back",
   "gosterim": {
     "aciklama": "Shows the whole program with sample data. The real device does not run and nothing is recorded.",
     "dugme": "Demo mode"
@@ -43,7 +43,8 @@
     "aciklama": "Runs with sample data; the real device does not run and nothing is saved.",
     "baslik": "Tours",
     "dugme": "Tour of this screen",
-    "goruldu": "{{ad}} — watched"
+    "goruldu": "{{ad}} — watched",
+    "izlendi": "watched"
   },
   "oneri": {
     "aciklama": "We will show the program with sample data; the real device does not run and nothing is saved.",

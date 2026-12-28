@@ -84,7 +84,7 @@ it("KRİTİK TE-4: duraklatma seans sürerken SONRADAN gelir → neden + açıkl
   await ilerle(3);
   const kutu = u.getByTestId("aipro-kayip-duraklatildi");
   expect(kutu.props.accessibilityRole).toBe("alert");
-  expect(u.getByText("⏸ Sürüş duraklatıldı — hedef görülmedi")).toBeTruthy();
+  expect(u.getByText("Sürüş duraklatıldı — hedef görülmedi")).toBeTruthy();
   expect(u.getByText(i18n.t("ai.pro.kayip.aciklama"))).toBeTruthy();
   expect(i18n.t("ai.pro.kayip.aciklama")).toContain("kendiliğinden sürülmez");
   expect(u.getByLabelText("Sürüşü sürdür (operatör onayı)")).toBeTruthy();
@@ -102,12 +102,13 @@ it("KRİTİK TE-4: duraklatma seans sürerken SONRADAN gelir → neden + açıkl
 it("KRİTİK TE-4: Sürdür reddedilirse (yanıt yok / hata) kutu KALIR ve operatöre söylenir", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "kamera" } };
   const u = await seansPaneli();
-  expect(u.getByText("⏸ Sürüş duraklatıldı — kabin kamerası görüntü vermedi")).toBeTruthy();
+  expect(u.getByText("Sürüş duraklatıldı — kabin kamerası görüntü vermedi")).toBeTruthy();
   mockPostYaniti = null;
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(platformAlert).toHaveBeenCalledWith(i18n.t("ai.pro.uyari.surdurulemedi"), i18n.t("ai.pro.uyari.surdurulemediGovde"));
   expect(u.getByTestId("aipro-kayip-duraklatildi")).toBeTruthy();
   mockPostYaniti = { status: "error" };
+  await ilerle(1); // hızlı çift dokunuş tek sayılır; ikinci deneme sonra
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(platformAlert).toHaveBeenCalledTimes(2);
   expect(u.getByTestId("aipro-kayip-duraklatildi")).toBeTruthy();
@@ -125,12 +126,12 @@ it("TE-4: sabit numunede sunucunun ayrıntılı nedeni kutunun İÇİNDE; eski �
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "plaka" } };
   mockV = { detected: false, surusDurduNeden: "Plaka 8 sn boyunca doğrulanamadı — …" };
   const u = await seansPaneli();
-  expect(u.getByText("⏸ Sürüş duraklatıldı — plaka doğrulanamadı")).toBeTruthy();
+  expect(u.getByText("Sürüş duraklatıldı — plaka doğrulanamadı")).toBeTruthy();
   expect(u.getByTestId("aipro-kayip-ayrinti")).toBeTruthy();
   expect(u.getByText("Plaka 8 sn boyunca doğrulanamadı — …")).toBeTruthy();
   expect(u.queryByTestId("aipro-surus-durdu-neden")).toBeNull();
   await act(async () => { await i18n.changeLanguage("en"); });
-  expect(u.getByText("⏸ Driving paused — the plate could not be verified")).toBeTruthy();
+  expect(u.getByText("Driving paused — the plate could not be verified")).toBeTruthy();
   expect(i18n.t("ai.pro.kayip.aciklama")).toContain("not driven automatically");
   expect(u.getByText(i18n.t("ai.pro.kayip.aciklama"))).toBeTruthy();
   expect(u.getByText("Resume")).toBeTruthy();
@@ -143,7 +144,7 @@ it("TE-4: bilinmeyen neden kodu genel metne düşer; Sürdür sürerken (busy) S
   let bitir: (v: unknown) => void = () => {};
   (apiPost as jest.Mock).mockImplementationOnce(() => new Promise((r) => { bitir = r; }));
   const u = await seansPaneli();
-  expect(u.getByText("⏸ Sürüş duraklatıldı — hedef ya da kamera kaybı")).toBeTruthy();
+  expect(u.getByText("Sürüş duraklatıldı — hedef ya da kamera kaybı")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-surdur")); });
   expect(u.getByTestId("aipro-kayip-surdur").props.accessibilityState?.disabled).toBe(true);
   expect(u.getByTestId("aipro-kayip-bitir").props.accessibilityState?.disabled).toBeFalsy();
@@ -154,7 +155,7 @@ it("TE-4: bilinmeyen neden kodu genel metne düşer; Sürdür sürerken (busy) S
 it("TE-4: neden kodu YOKSA (aktif ama neden alanı boş) kutu yine çizilir, genel neden metniyle", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true } };
   const u = await seansPaneli();
-  expect(u.getByText("⏸ Sürüş duraklatıldı — hedef ya da kamera kaybı")).toBeTruthy();
+  expect(u.getByText("Sürüş duraklatıldı — hedef ya da kamera kaybı")).toBeTruthy();
   expect(u.getByTestId("aipro-kayip-surdur")).toBeTruthy();
 });
 
