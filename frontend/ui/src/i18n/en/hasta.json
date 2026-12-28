@@ -27,8 +27,9 @@
     "irkEtiketi": "Breed",
     "irkYer": "Breed",
     "islemHatasi": "An error occurred during the operation.",
+    "istegeBagli": "optional",
     "kaydedildi": "Patient saved successfully.",
-    "kiloAraligi": "Weight must be a number between 0 and 200 kg.",
+    "kiloAraligi": "Weight must be more than 0 and at most 200 kg.",
     "kiloEtiketi": "Weight (kg)",
     "notEtiketi": "Note",
     "notYer": "e.g. 24 h incubation",
@@ -99,6 +100,7 @@
     "eslesmeYok": "No matches.",
     "hizliBaslik": "Choose to start — recent records:",
     "hizliOkunamadi": "The record list could not be read — this does not mean there are no records. Try again before creating a new record.",
+    "kalaniOkunamadi": "The rest of the list could not be read — if the record you are looking for is missing, try again before creating a new one.",
     "karsilama": {
       "adim1": "1. Add your animal (name and species).",
       "adim2": "2. Take a photo or choose one.",
@@ -124,15 +126,21 @@
   },
   "kimlik": {
     "baskaHekimSilme": "From this device you can only delete your own records — delete other veterinarians' and ownerless records from the device's own screen.",
+    "baskaHekimSilmeDiger": "From this device you can only delete your own records — delete other users' and ownerless records from the device's own screen.",
     "dbOkunamiyor": "The device's identity database cannot be read — it cannot be verified which veterinarian the records belong to; the record list, evaluation, deletion and adding patients are disabled for now. Fix: close and reopen the app; if the problem persists, contact technical support. EMERGENCY STOP and STOP keep working.",
     "eklemeIstem": "Select your operator to add a patient",
     "istem": "Select your operator to see the records",
+    "silinmeyecekNotCihazdanDiger_one": "\n\n{{count}} record belongs to another user or has no owner — it will NOT be deleted; you can delete it from the device's own screen.",
+    "silinmeyecekNotCihazdanDiger_other": "\n\n{{count}} records belong to another user or have no owner — they will NOT be deleted; you can delete them from the device's own screen.",
     "silinmeyecekNotCihazdan_one": "\n\n{{count}} record belongs to another veterinarian or has no owner — it will NOT be deleted; you can delete it from the device's own screen.",
     "silinmeyecekNotCihazdan_other": "\n\n{{count}} records belong to another veterinarian or have no owner — they will NOT be deleted; you can delete them from the device's own screen.",
+    "silinmeyecekNotDiger_one": "\n\n{{count}} record belongs to another user — it will NOT be deleted.",
+    "silinmeyecekNotDiger_other": "\n\n{{count}} records belong to another user — they will NOT be deleted.",
     "silinmeyecekNot_one": "\n\n{{count}} record belongs to another veterinarian — it will NOT be deleted.",
     "silinmeyecekNot_other": "\n\n{{count}} records belong to another veterinarian — they will NOT be deleted.",
     "silmeIstem": "Select your operator to delete",
-    "yalnizKendiSilme": "You can only delete your own records — this record belongs to another veterinarian or has no owner."
+    "yalnizKendiSilme": "You can only delete your own records — this record belongs to another veterinarian or has no owner.",
+    "yalnizKendiSilmeDiger": "You can only delete your own records — this record belongs to another user or has no owner."
   },
   "kontrolePaneli": "Opening the Session screen for {{name}}.",
   "kontrolePaneliArastirma": "Opening the Experiment screen for {{name}}.",
@@ -140,6 +148,7 @@
     "araEtiketi": "Search patient or owner",
     "araYer": "Search Patient or Owner...",
     "aramaBos": "No records match the search.",
+    "benzerYazilis": "Similar spellings",
     "bos": "No patient records yet.",
     "dahaFazlaEtiketi_one": "Show {{count}} more patient",
     "dahaFazlaEtiketi_other": "Show {{count}} more patients",
@@ -245,7 +254,6 @@
       "kayitlarAd": "samples",
       "kpiBaslik": "📊 Research Indicators & Analytics",
       "menuAd": "Samples",
-      "ozetBaslik": "Sample Summary",
       "sahipsizKayit": "Not linked to a sample",
       "seansGecmisiGiris": "Past session records and reports for your samples.",
       "secKisa": "Select a sample",
@@ -295,6 +303,7 @@
       "tekilKisa": "Your animal",
       "tumKapsam": "Entire Clinic",
       "tumKapsamKucuk": "clinic",
+      "tumListeCipi": "All my animals",
       "uyari": "Select your animal first for the analysis — the result will be saved to its history."
     }
   }

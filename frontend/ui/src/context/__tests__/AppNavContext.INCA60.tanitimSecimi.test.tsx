@@ -57,6 +57,15 @@ describe("INC-A-60 — örnek hasta gerçek kullanıma SIZMAZ", () => {
     expect(cizimler.some(([acik, id]) => !acik && id === ORNEK_HASTA_KIMLIGI)).toBe(false);
   });
 
+  it("KRİTİK SIRA (H4-2.2): gerçek kayıt sürerken tanıtım açılırsa seçim damgası DEĞİŞİR — geç yanıt tanıtımın içine hasta seçmez", () => {
+    render(<Agac />);
+    const once = nav.selectionMark?.();
+    ac();
+    expect(nav.selectionMark?.()).not.toBe(once);
+    kapat();
+    expect(nav.selectionMark?.()).toBe(once); // tanıtım kapandı, seçim değişmedi → kayıt seçimi kurabilir
+  });
+
   it("GEÇ GELEN seçim: tanıtım kapandıktan sonra örnek kimlikle seçim yapılamaz (uçuşta kalan yanıt / bayat liste)", () => {
     render(<Agac />);
     ac();

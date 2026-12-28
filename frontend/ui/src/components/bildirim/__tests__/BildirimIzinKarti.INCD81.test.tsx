@@ -8,6 +8,13 @@ let mockCanli: Record<string, unknown>;
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCanli }));
 let mockModul = false;
 jest.mock("@/services/moduller", () => ({ useModulSuruyor: () => mockModul }));
+/** Düğmenin çizildiği HER an (etiketiyle): `rerender` dönmeden kalkan ama bir çizim geciken düğmeyi de görür. */
+const mockDugmeCizimi: string[] = [];
+jest.mock("@/components/ui/Button", () => {
+  const { Button } = jest.requireActual("@/components/ui/Button");
+  const { createElement } = jest.requireActual("react");
+  return { Button: (p: { label: string }) => { mockDugmeCizimi.push(p.label); return createElement(Button, p); } };
+});
 
 import React from "react";
 import { act, render } from "@testing-library/react-native";
@@ -71,9 +78,12 @@ describe.each([["sorulmadı", SORULMADI], ["reddedildi", REDDEDILDI]] as const)(
     for (const yer of m === REDDEDILDI ? [false] : [true, false]) {
       mockCanli = bosta();
       const u = await ciz(m, yer);
+      expect(mockDugmeCizimi.length).toBeGreaterThan(0); // ara doğrulama: ölçü düğmenin çizimini görüyor
       SURUS[0][1]();
+      mockDugmeCizimi.length = 0;
       u.rerender(<BildirimIzinKarti mod={m} seansEkrani={yer} />);
       expect(dugmeSayisi(u)).toBe(0);
+      expect(mockDugmeCizimi).toEqual([]); // DA-60 (G6c-TD-5): sürüş başladıktan sonra düğme BİR KEZ BİLE çizilmedi
       mockCanli = bosta();
       u.rerender(<BildirimIzinKarti mod={m} seansEkrani={yer} />);
       expect(dugmeSayisi(u)).toBe(1);

@@ -15,6 +15,8 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => moc
 let mockAktif = false;
 let mockBagli = true;
 let mockKip: (boolean | null)[] = [false, false, false, false, false, true, true];
+/** Kartın bildirdiği kip (`unipolar`); null = bildirmedi. */
+let mockKartKipi: boolean[] | null = null;
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null), apiPost: (...a: unknown[]) => mockApiPost(...a), platformAlert: jest.fn(),
   platformConfirm: (...a: unknown[]) => mockOnay(...a), authHeaders: jest.fn(() => ({ "X-API-Key": "anahtar" })),
@@ -35,7 +37,7 @@ jest.mock("@/context/LiveDataContext", () => ({
       notifications: [], system: {}, sessions: [],
       coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({
         id, running: false, connected: true, stm32Driven: true, frequencyHz: 0, dutyCycle: 0, objectTemp: 0, magneticMt: 0,
-        bipolarYetenek: id < 6, unipolarIstek: mockKip[id - 1],
+        bipolarYetenek: id < 6, unipolarIstek: mockKip[id - 1], ...(mockKartKipi ? { unipolar: mockKartKipi[id - 1] } : {}),
       })),
     },
     wsConnected: mockBagli, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
@@ -80,7 +82,7 @@ let istekler: { yontem: string; yol: string; govde: any; baslik: any }[] = [];
 
 beforeEach(() => {
   mockAktif = false; mockBagli = true;
-  mockKip = [false, false, false, false, false, true, true];
+  mockKip = [false, false, false, false, false, true, true]; mockKartKipi = null;
   mockApiPost.mockClear(); mockStart.mockClear(); mockTost.mockClear();
   mockOnay.mockReset().mockResolvedValue(true);
   depo = [sablon(A, "Kısa seans"), sablon(B, "Bobin denemesi", {
@@ -227,6 +229,43 @@ describe("yükleme ≠ başlatma", () => {
     await bekle();
     expect(uyari()).toBeNull();
     expect(surusUclari()).toEqual([]);
+  });
+});
+
+describe("DA-60 — sürüş kipinin kaynağı ve yeri", () => {
+  it("KRİTİK (B-G7b-TD-3): sunucu yeni açıldı, kip isteği hiç yazılmadı → kartın bildirdiği kip kullanılır: farkı söyler, yeni ayara yazılır", async () => {
+    depo = [sablon(A, "Kipli", { unipolar: [true, false, false, false, false, true, true], coil_ids: [1, 3, 5] })];
+    mockKip = [null, null, null, null, null, null, null];
+    mockKartKipi = [false, false, false, false, false, true, true];
+    const u = await sekmeAc();
+    await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "Yeni"); });
+    await bas(u, "sablon-kaydet");
+    expect(istekler.find((i) => i.yontem === "POST")!.govde.ayar.unipolar).toEqual(mockKartKipi);
+    await bas(u, `sablon-yukle-${A}`);
+    expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: "1" }))).not.toBeNull();
+  });
+
+  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): ⚡ Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
+    mockProfil = profil;
+    try {
+      const u = render(<Kabuk />);
+      await bekle();
+      const sekmeler = u.getAllByTestId(/^kontrol-sekme-/).map((x) => x.props.testID as string);
+      expect([...new Set(sekmeler)].sort()).toEqual(["kontrol-sekme-aipro", "kontrol-sekme-automatic", "kontrol-sekme-manual", "kontrol-sekme-sablon"]);
+      const gorulen: string[] = [];
+      for (const s of new Set(sekmeler)) {
+        await bas(u, s);
+        const gelismis = u.queryByTestId("kontrol-gelismis");
+        if (gelismis && !u.queryByTestId("kontrol-gelismis-icerik")) {
+          expect(u.queryByText(T("kontrol.surus.baslik"))).toBeNull(); // katlıyken başlığı da yok
+          await act(async () => { fireEvent.press(gelismis); });
+        }
+        if (u.queryByText(T("kontrol.surus.baslik"))) gorulen.push(s);
+      }
+      expect(gorulen).toEqual(["kontrol-sekme-manual"]);
+    } finally {
+      mockProfil = "veterinarian";
+    }
   });
 });
 

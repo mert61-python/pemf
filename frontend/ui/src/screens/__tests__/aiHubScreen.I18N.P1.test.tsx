@@ -1463,8 +1463,8 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     en.unmount();
     mockHastaNo += 1;
     const en2 = render(<AiHubScreen />);
+    const enOnce = logKayitlari().length; // analizden ÖNCE (DA-60: sonra okununca iddia kendisiyle karşılaştırılıyordu)
     await organAnaliz(en2, "Feline Organ", "Choose from Gallery", "Evaluate", yok);
-    const enOnce = logKayitlari().length;
     expect(en2.getByText(/Cat not found$/)).toBeTruthy();
     expect(logKayitlari()).toHaveLength(enOnce);
   });

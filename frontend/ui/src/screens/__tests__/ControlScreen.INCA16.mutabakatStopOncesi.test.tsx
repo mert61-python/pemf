@@ -90,7 +90,9 @@ const bobin = (id: number) => ({
 type Secenek = { onHttpError?: (k: number, d?: string, g?: unknown) => void };
 let durdurmaYaniti: ((tur: "409" | "ok") => void) | null;
 
+afterEach(() => jest.useRealTimers());
 beforeEach(() => {
+  jest.useFakeTimers();
   mockApiPost.mockReset();
   mockAlert.mockReset();
   mockGorunur.length = 0;
@@ -126,8 +128,8 @@ async function seansliEkran() {
   await act(async () => {});
   return u;
 }
-/** Mutabakat aralığı (2 sn) en az bir kez işlesin. */
-const mutabakatBekle = () => act(async () => { await new Promise((r) => setTimeout(r, 2300)); });
+/** Mutabakat aralığı (2 sn) en az bir kez işlesin. DA-60 (B-G7b-TD-7): sahte saat — kalan süresi 1 sn olan sıra makinenin yüküne bağlı değil. */
+const mutabakatBekle = () => act(async () => { await jest.advanceTimersByTimeAsync(2300); });
 
 describe("INC-A-16 — durdurma uçuştayken gelen mutabakat seansı kapatmaz; 409 pencereyi HİÇBİR karede açtırmaz", () => {
   it("KRİTİK: Durdur → mutabakat is_active:false (409'dan ÖNCE) → 409 → uyarı VAR, pencere HİÇBİR karede görünmez", async () => {

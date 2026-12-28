@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-22 (D:G6a) — İzin kartı (izin İLK seansta, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
+ * SHP-22 (D:G6a) — İzin kartı (izin bobinler DURURKEN, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
  * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Ekrana bağlantı: SettingsBolumleri.SHP22.
  */
 let mockHizmetVar = false;
@@ -240,7 +240,7 @@ describe("INC-D-81 (3) (Y731) — haberin SINIRI söylenir: uygulama arkadayken 
     expect(ayarlar.queryAllByText(SINIR[d])).toHaveLength(1);
   });
 
-  it.each(["veterinarian", "researcher", "pet_owner"])("KRİTİK: %s — Ayarlar kartı sınırı Güvenlik kapalıyken de söyler (iki cümle çelişmez)", async (m) => {
+  it.each(["veterinarian", "researcher", "pet_owner"])("KRİTİK: %s — Güvenlik kapalıyken sınır cümlesi DURUR; kapalı uyarısı yalnız güvenlik haberi alabilen profilde yanında yazar", async (m) => {
     await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
     const u = render(<BildirimlerKarti mod={m} />);
     await act(async () => undefined);

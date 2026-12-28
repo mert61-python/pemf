@@ -17,7 +17,7 @@ jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async (yol: string) =>
     yol === "/ai/hazirlik"
       ? { moduller: [{ modul: "em_fantom", hazir: true }, { modul: "em_petri", hazir: true }, { modul: "petri_yolo", hazir: true }] }
-      : yol === "/patients"
+      : yol.split("?")[0] === "/patients"
         ? { data: [{ id: "p7", name: "Örnek-7" }] }
         : { active: false, localized: false },
   ),

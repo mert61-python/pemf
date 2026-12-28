@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 16
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -244,7 +244,7 @@
    "aciklama": "seans geçmişi, seans ayrıntısı, indirme",
    "durum": "tamam",
    "metin": 152,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "arayuz-07b-ai-gecmisi-kpi",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 111
+   "dosyaSayisi": 114
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -2065,11 +2065,40 @@
       "hasta.kontrolePaneliArastirma"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-E-45 (3) (R4a20-MET-4, INC-D-79'un kalanı): ileti açılan ekranın menüdeki adını söyler — 'Seans', araştırmada 'Deney' (R243 E:G8.7)"
+    },
+    {
+     "once": "Kilo 0–200 kg aralığında sayısal olmalıdır.",
+     "sonra": [
+      "hasta.form.kiloAraligi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG19 (2.4.4 DA5): 0 kg artık kabul edilmez; ileti 0'dan büyük olduğunu söyler"
     }
    ],
    "not": ""
   },
   "frontend/ui/src/utils/aramaNormalize.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/searchTier.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/heldPatientForm.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -2163,6 +2192,17 @@
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/utils/reportIdentity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/utils/retentionWording.ts": {
@@ -3050,6 +3090,13 @@
       "ana.aktifHastaYok"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-61 (Y691): satır artık yalnız seans dışında enerjili donanım kartında; 'seans başlatınca görünür' çalışan bobinle çelişiyordu (K-5 listesinde kalır; R243 D:G6a2)"
+    },
+    {
+     "once": "Hasta Özeti",
+     "sonra": [
+      "ana.aktifHastaYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-46 (2.4.4 DA5): 'Hasta Özeti' kartı INC-D-61 (Y691) ile kalkmıştı; başlığı hiçbir ekranda çizilmiyordu, ölü anahtar silindi"
     }
    ],
    "not": ""
@@ -4715,8 +4762,15 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "metin": "/history/?{{deger1}}",
      "gerekce": "API yolu (sunucuya giden) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "gerekce": "API yolu (taban sürümündeki yazım) — metin değil",
      "turler": [
       "cagri"
      ]
@@ -4857,6 +4911,17 @@
    "not": ""
   },
   "frontend/ui/src/services/raporKlasoru.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/reportCache.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
    "sira": 7,
@@ -5242,6 +5307,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/modules/file-opener/index.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/bildirim/BildirimIzinKarti.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5463,6 +5539,28 @@
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
   "frontend/ui/src/hooks/useCokluSecim.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useDebouncedValue.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useTapGuard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

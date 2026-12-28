@@ -22,7 +22,6 @@
   "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
   "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
-  "hastaOzeti": "Hasta Özeti",
   "internetYok": "İnternet yok — uzaktan erişim kapalı",
   "jeton": {
     "aciklama": "Kalan analiz hakkı: {{kalan}}. Görüntü/ses {{goruntu}} · araştırma {{arastirma}} · otonom seans {{otonom}} jeton. Seans ve acil durdurma jetondan etkilenmez.",

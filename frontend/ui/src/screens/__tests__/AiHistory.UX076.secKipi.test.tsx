@@ -52,7 +52,7 @@ beforeEach(() => {
   mockEposta = "a@x.com";
   mockApiGet.mockReset();
   mockApiPost.mockReset();
-  mockApiPost.mockImplementation(async () => ({ status: "success" }));
+  mockApiPost.mockImplementation(async (_y: string, g: { ids?: number[] }) => ({ status: "success", silinen: g.ids, silinemeyen: [] })); // DS-08: tek istek
   mockOnay.mockClear();
   mockOnay.mockImplementation(async () => true);
   mockToast.mockClear();
@@ -84,7 +84,7 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     const [baslik, govde] = mockOnay.mock.calls[0] as unknown as [string, string];
     expect(baslik).toBe(T("ai.gecmis.secilenleriSilBaslik"));
     expect(govde).toBe(`${T("ai.gecmis.secilenleriSilGovde", { count: 2 })} ${T("ai.gecmis.secilenlerdenKalan", { count: 1 })}`);
-    expect(mockApiPost.mock.calls.map((c) => [c[0], (c[1] as { id: number }).id])).toEqual([["/ai/log/delete", 1], ["/ai/log/delete", 2]]);
+    expect(mockApiPost.mock.calls.map((c) => [c[0], (c[1] as { ids: number[] }).ids])).toEqual([["/ai/log/delete_bulk", [1, 2]]]);
     expect(mockApiPost.mock.calls.every((c) => (c[1] as { operator_email: string }).operator_email === "a@x.com")).toBe(true);
     expect(u.queryByText("özet-1")).toBeNull();
     expect(u.queryByText("özet-3")).not.toBeNull();
@@ -108,7 +108,7 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
 
   it("KRİTİK: yarıda kalan silme kaç tanesinin gittiğini SÖYLER; yalnız silinenler listeden çıkar", async () => {
     const u = await ekran([kayit(1), kayit(2)]);
-    mockApiPost.mockImplementation(async (_y: string, g: { id: number }) => (g.id === 2 ? null : { status: "success" }));
+    mockApiPost.mockImplementation(async () => ({ status: "success", silinen: [1], silinemeyen: [2] }));
     await bas(u, "ai-secim-kipi");
     await bas(u, "ai-secim-cubugu-tumunu");
     await bas(u, "ai-secim-cubugu-sil");
@@ -161,7 +161,7 @@ describe("UX-076 — 'Geçmişi Sil' Seç kipinde", () => {
     await act(async () => { cubuk().onSil(); }); // silme sürüyor
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect(mockApiPost).toHaveBeenCalledTimes(1);
-    await act(async () => { bitir({ status: "success" }); });
+    await act(async () => { bitir({ status: "success", silinen: [1], silinemeyen: [] }); });
   });
 
   it("KRİTİK (kimlik, Y103): kimliksizken kayıt gösterilmez → seçilecek kayıt YOK, silme isteği GİTMEZ (sahipsiz kayıt boş e-postayla eşleşmez)", async () => {
@@ -183,7 +183,7 @@ describe("INC-D-70 — Seç kipi düşük bulguları", () => {
     await bas(u, "ai-secim-cubugu-tumunu");
     await bas(u, "ai-secim-cubugu-sil");
     expect((mockOnay.mock.calls[0] as unknown[])[1]).toContain("Başka bir hekime ait ya da sahipsiz 1 kayıt silinmeyecek.");
-    expect(mockApiPost.mock.calls.map((c) => (c[1] as { id: number }).id)).toEqual([1]);
+    expect(mockApiPost.mock.calls.map((c) => (c[1] as { ids: number[] }).ids)).toEqual([[1]]);
   });
 
   it("KRİTİK (TD-8): yüklü sayfanın tamamı silinince eski kayıtlar yeniden okunur — 'kayıt yok' denmez", async () => {
@@ -192,7 +192,7 @@ describe("INC-D-70 — Seç kipi düşük bulguları", () => {
     await bas(u, "ai-secim-cubugu-tumunu");
     mockVeri = [kayit(900)]; // sunucuda kalan eski kayıt
     await bas(u, "ai-secim-cubugu-sil");
-    expect(mockApiPost).toHaveBeenCalledTimes(300);
+    expect(mockApiPost.mock.calls.map((c) => (c[1] as { ids: number[] }).ids.length)).toEqual([300]);
     expect(u.queryByText("özet-900")).not.toBeNull();
   });
 

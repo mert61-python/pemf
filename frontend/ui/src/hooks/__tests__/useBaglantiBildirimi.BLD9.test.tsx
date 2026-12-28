@@ -107,7 +107,7 @@ beforeEach(async () => {
   seans = { isActive: true, durationSec: 1800, elapsedSec: 60 };
 });
 afterEach(() => {
-  h.unmount();
+  h?.unmount(); // kancayı kurmayan test tek başına (`-t`) koşunca da iddiasıyla geçer / kalır
   jest.useRealTimers();
 });
 

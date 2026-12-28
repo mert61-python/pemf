@@ -53,12 +53,11 @@ export interface ProfilSozlugu {
    *  bugünkü "Bilinmeyen Hasta" (petri seansı geçmişte "Bilinmeyen Hasta" görünüyordu). */
   sahipsizKayit: string;
   /** ODD K-2 (ODK-B keşfi 18-11): araştırmada menü "Hastalar", arama "Hasta veya Sahip Ara…", boş liste "Henüz hasta kaydı yok.",
-   *  Ana Ekran "Hasta Özeti", geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek Kayıtları" (INC-A-42). Klinik / ev sahibi AYNEN. */
+   *  geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek Kayıtları" (INC-A-42). Klinik / ev sahibi AYNEN. */
   menuAd: string;
   araYer: string;
   araEtiketi: string;
   bosListe: string;
-  ozetBaslik: string;
   gecmisAraYer: string;
 }
 
@@ -70,7 +69,6 @@ const klinikEkranMetinleri = () =>
     araYer: i18n.t("hasta.liste.araYer"),
     araEtiketi: i18n.t("hasta.liste.araEtiketi"),
     bosListe: i18n.t("hasta.liste.bos"),
-    ozetBaslik: i18n.t("ana.hastaOzeti"),
     gecmisAraYer: i18n.t("seans.gecmis.araPlaceholder"),
     veritabani: i18n.t("hasta.sozluk.klinikEkran.veritabani"),
     yeniKayit: i18n.t("hasta.sozluk.klinikEkran.yeniKayit"),
@@ -109,7 +107,6 @@ export function profilSozlugu({
       araYer: i18n.t("hasta.sozluk.arastirma.araYer"),
       araEtiketi: i18n.t("hasta.sozluk.arastirma.araEtiketi"),
       bosListe: i18n.t("hasta.sozluk.arastirma.bosListe"),
-      ozetBaslik: i18n.t("hasta.sozluk.arastirma.ozetBaslik"),
       gecmisAraYer: i18n.t("hasta.sozluk.arastirma.gecmisAraYer"),
     };
   }
@@ -129,6 +126,7 @@ export function profilSozlugu({
       kayitlarAd: i18n.t("hasta.sozluk.sahip.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.sahip.kpiBaslik"),
       ...klinikEkranMetinleri(),
+      tumListeCipi: i18n.t("hasta.sozluk.sahip.tumListeCipi"), // BG43: kendi hayvanına "hasta" denmez
     };
   }
   return {

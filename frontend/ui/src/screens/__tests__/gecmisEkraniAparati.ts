@@ -27,10 +27,10 @@ export async function csvIndir(u: Ekran): Promise<void> {
   await disaAktarMenusunuAc(u);
   await bas(u, "gecmis-disa-csv");
 }
-/** Menüden klasör satırı ("rapor" = 📂 Raporlar klasörü, "csv" = 📂 Seans CSV klasörü). */
-export async function klasoruAc(u: Ekran, hangisi: "rapor" | "csv"): Promise<void> {
+/** Menüden "📂 Klasörü aç" (DS-08: raporlar ve seans CSV'leri tek üst klasörde). */
+export async function klasoruAc(u: Ekran): Promise<void> {
   await disaAktarMenusunuAc(u);
-  await bas(u, hangisi === "rapor" ? "gecmis-rapor-klasoru" : "gecmis-csv-klasoru");
+  await bas(u, "gecmis-klasor");
 }
 /** Satırın "⋮" menüsünü açar (Not · Sil). */
 export async function digerMenusunuAc(u: Ekran, id: number | string): Promise<void> {

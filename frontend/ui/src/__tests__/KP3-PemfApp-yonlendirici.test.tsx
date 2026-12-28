@@ -9,6 +9,8 @@
  * GERÇEK: PemfApp + AuthGate + MainRouter + erişim kuralları (config/access) + ErrorBoundary + Suspense + tembel fabrikaların modül/ad eşlemesi.
  */
 jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(() => Promise.resolve(null)) }));
+const mockClearReportCache = jest.fn(async () => undefined);
+jest.mock("@/services/reportCache", () => ({ clearReportCache: () => mockClearReportCache() }));
 let mockAuth: Record<string, unknown> = {};
 let mockKip: string | null = null;
 jest.mock("@/context/AuthContext", () => ({ AuthProvider: ({ children }: { children: unknown }) => children, useAuth: () => mockAuth }));
@@ -156,4 +158,14 @@ describe("yönlendirici", () => {
     expect(u.queryByText("EKRAN:control")).toBeNull();
     expect(mockKabuk!.activeRoute).toBe("ai");
   });
+});
+
+it("#84 KVKK: uygulama açılırken önceki oturumdan kalan geçici raporlar bir kez silinir", async () => {
+  mockClearReportCache.mockClear();
+  const u = render(<PemfApp />);
+  await act(async () => {});
+  mockKip = null;
+  u.rerender(<PemfApp />);
+  await act(async () => {});
+  expect(mockClearReportCache).toHaveBeenCalledTimes(1);
 });

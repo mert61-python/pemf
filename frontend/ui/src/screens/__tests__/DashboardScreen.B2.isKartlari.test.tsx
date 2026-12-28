@@ -132,7 +132,7 @@ describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => 
     mockNav.navigateTo.mockClear();
     fireEvent.press(u.getByTestId("ana-hasta-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
-    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24: form açık gelir
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true, false]]); // BG24: form açık gelir
   });
 
   it("veteriner yalnız hasta listesini ister (geçmiş / analiz istenmez)", async () => {
@@ -198,7 +198,7 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(u.queryByTestId("ana-son-hastalar")).toBeNull();
     fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
-    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true, false]]); // BG24
     fireEvent.press(u.getByTestId("ana-karsilama-baslat"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
     expect(u.queryByTestId("ana-yeni-seans")).not.toBeNull();
@@ -218,7 +218,7 @@ describe("UX-071 — hiç kayıt yokken 3 adımlı karşılama", () => {
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
     fireEvent.press(u.getByTestId("ana-karsilama-ekle"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("patients");
-    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true]]); // BG24
+    expect(mockNav.yeniKayitIste.mock.calls).toEqual([[true, false]]); // BG24
   });
 });
 

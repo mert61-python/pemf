@@ -27,9 +27,9 @@ def test_KRITIK_INCD50_baslangic_bildirimi_alan_kaydinin_GERCEK_yerini_soyler_TR
         yer = f"{kabuk['menu']['gecmis']} › {kabuk['gecmis']['seanslar']}"
         assert yer in m, f"{dil}: menü yolu ({yer}) yok: {m!r}"
         # INC-D-54 (Y676, Bİ-9j tara) + INC-D-53 DG-4: Ana Ekran son bildirim satırı telefon / tablette ~59 karakterden sonra KESİLİYORDU
-        # ve zil iletisi telefona / uzak istemciye de gider — orada «📂 Seans CSV klasörü» düğmesi YOK (yalnız cihaz bilgisayarında) → ileti
+        # ve zil iletisi telefona / uzak istemciye de gider — orada «📂 Klasörü aç» düğmesi YOK (yalnız cihaz bilgisayarında) → ileti
         # kısa kalır ve yalnız HER istemcide var olan yolu (menü › sekme) anar.
-        assert seans["gecmis"]["csvKlasoru"] not in m, (
+        assert seans["indir"]["klasoruAc"] not in m, (
             f"{dil}: yalnız cihaz bilgisayarında olan düğmeyi anıyor (DG-4): {m!r}"
         )
         assert len(m) <= 58, f"{dil}: Ana Ekran satırına sığmaz ({len(m)} > 58, INC-D-54): {m!r}"

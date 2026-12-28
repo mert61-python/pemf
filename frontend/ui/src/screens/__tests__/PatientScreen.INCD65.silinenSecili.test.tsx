@@ -43,7 +43,7 @@ const LISTE = [HASTA("mia-1", "Mia"), HASTA("mia-2", "Mia"), HASTA("boncuk", "Bo
 const sec = (id: string | undefined, name: string) => act(async () => { nav.setSelectedPatient({ id, name, species: "Kedi" }); });
 
 async function ekran() {
-  mockApiGet.mockImplementation(async (yol: string) => ({ status: "success", data: yol === "/patients" ? LISTE : [] }));
+  mockApiGet.mockImplementation(async (yol: string) => ({ status: "success", data: yol.split("?")[0] === "/patients" ? LISTE : [] }));
   const u = render(<AppNavProvider navigateTo={jest.fn()}><Gozcu /><PatientScreen /></AppNavProvider>);
   await act(async () => {});
   return u;

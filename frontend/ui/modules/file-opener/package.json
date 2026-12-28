@@ -1,0 +1,7 @@
+{
+  "name": "file-opener",
+  "version": "1.0.0",
+  "description": "PEMF Vet — indirilen raporu telefonun kendi görüntüleyicisinde açar.",
+  "main": "index.ts",
+  "private": true
+}

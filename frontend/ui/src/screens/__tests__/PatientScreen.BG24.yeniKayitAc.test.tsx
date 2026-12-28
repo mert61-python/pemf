@@ -5,7 +5,7 @@
  * kullanımlık (menüden gelişte kapalı).
  */
 let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean };
-const mockApiGet = jest.fn(async (yol: string) => (yol === "/patients" ? { status: "success", data: [] } : null));
+const mockApiGet = jest.fn(async (yol: string) => (yol.split("?")[0] === "/patients" ? { status: "success", data: [] } : null));
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockApiGet(...(a as [string])),
   apiPost: jest.fn(async () => ({ status: "success" })),
