@@ -110,6 +110,8 @@ GOLDEN_SHAPES = {
         # 2-F incelemesi §10 #7 (D5, BILINCLI sekil eki): sensor telemetri kaydi yazilabiliyor mu {acik, hata, sonHata, yazilan,
         # atilan}. Yol tasimaz; yerel/LAN'a dict, tunel istemcisine None. Bkz. backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py.
         "sensorKaydi",
+        # DS-11 (2026-12-28, BILINCLI sekil eki): modul kilidi uygulaniyor mu (bool; gizli degil, herkese ayni).
+        "moduleLockEnforced",
     },
     "/api/gateway/status": {
         "bridgeConnected",
@@ -128,6 +130,8 @@ GOLDEN_SHAPES = {
         # açmıyor (PEMF_HOTSPOT=0) · (a) açık erişim noktası başka adla (kullanıcının kendi hotspot'u). Yalnız cihazın kendi ekranına dolu.
         "hotspotPemfAcmiyor",
         "hotspotSsid",
+        # DS-09 (2026-12-28, BILINCLI sekil eki): acik olan Wi-Fi PEMF'in degil (bool). Telefona da dolu gider ama agin ADI gitmez.
+        "hotspotYabanciAcik",
         "hotspotYabanciSsid",
         "internetBilinmiyor",
         "mosquitto",

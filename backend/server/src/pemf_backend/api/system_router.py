@@ -61,6 +61,7 @@ def _cihaz_ekrani(request: Request) -> bool:
 async def system_info(request: Request):
     """Return software/hardware version, device ID, uptime."""
     from pemf_backend.api import api_server as _api
+    from pemf_backend.security import entitlement
 
     try:
         from pemf_backend.common.path_utils import get_unique_device_id
@@ -99,6 +100,9 @@ async def system_info(request: Request):
         # eskiden yazım hatası yalnız DEBUG'dı ve `durum()` hiçbir uçta yoktu. Yol taşımaz; yalnız yerel/LAN, tünel (uzak) istemcisine None.
         # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_sikistirma).
         "sensorKaydi": (_sensor_kaydi_durumu() if _local else None),
+        # DS-11 (K-b50 · BG63): araştırma modüllerinin kilidi gerçekten uygulanıyor mu — kapının okuduğu değerin aynısı. Kapalıyken ekran
+        # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: tests/test_module_lock_state_is_reported.py
+        "moduleLockEnforced": entitlement.TIER_ENFORCED,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
 
