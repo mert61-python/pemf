@@ -13,9 +13,9 @@ export function LockReason({ text, onPress, testID }: { text: string; onPress?: 
   const s = useDesignStyles(createStyles);
   const line = (
     <>
-      <Lock style={s.icon} color={colors.textSecondary} size={s.icon.width} />
+      <Lock color={colors.textSecondary} size={s.icon.width} />
       <Text style={s.text}>{text}</Text>
-      {onPress ? <ChevronDown style={s.icon} color={colors.textSecondary} size={s.icon.width} /> : null}
+      {onPress ? <ChevronDown color={colors.textSecondary} size={s.icon.width} /> : null}
     </>
   );
   return onPress ? (
@@ -29,6 +29,6 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     target: { minHeight: d.control.min },
-    icon: { width: d.type.row, flexShrink: 0 }, // web'de svg uzun yazının yanında ezilir
+    icon: { width: d.type.row },
     text: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
   });

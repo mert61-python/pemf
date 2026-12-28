@@ -130,7 +130,7 @@ export function EstopMandalBandi() {
   return (
     <View style={s.band} accessibilityRole="alert" testID="estop-mandal-kutusu">
       <View style={s.row} testID="estop-mandal-metin-satiri">
-        <Lock style={s.icon} color={colors.dangerText} size={s.icon.width} />
+        <Lock color={colors.dangerText} size={s.icon.width} />
         <View style={s.body}>
           <Text style={s.title}>{t("guvenlik.mandal.baslik")}</Text>
           {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
@@ -157,7 +157,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     band: { flexDirection: "column", gap: d.space.md, marginTop: d.space.md, marginHorizontal: d.layout.edge, padding: d.space.lg, borderWidth: 1, borderColor: colors.dangerLine, borderRadius: radius.panel, backgroundColor: colors.dangerSoft },
     row: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md },
-    icon: { width: d.control.icon + 3, flexShrink: 0 },
+    icon: { width: d.control.icon + 3 },
     body: { flex: 1, gap: d.space.xs },
     title: { color: colors.dangerText, fontSize: d.type.body + 1, fontWeight: "700" },
     text: { color: colors.text, fontSize: d.type.body },

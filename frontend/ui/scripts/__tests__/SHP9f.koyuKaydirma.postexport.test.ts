@@ -48,4 +48,12 @@ it("SHP-9 f: zaten varsa İKİNCİ kez eklenmez", () => {
   const h = oku();
   expect(h.split('name="color-scheme"').length - 1).toBe(1);
   expect(h.split("color-scheme: dark").length - 1).toBe(1);
+  expect(h.split("svg { flex-shrink: 0; }").length - 1).toBe(1);
+});
+
+it("çizgi simge uzun yazının yanında ezilmez: tarayıcı svg'yi küçültür, telefon küçültmez → sayfanın ortak kuralı", () => {
+  // 320 px'te ölçüldü: kilit simgesi 17 yerine 4, ACİL DURDUR simgesi 20 yerine 17 px çiziliyordu
+  yaz('<!DOCTYPE html><html lang="en"><head><title>x</title></head><body></body></html>');
+  kos();
+  expect(oku()).toMatch(/<style>svg \{ flex-shrink: 0; \}<\/style>[\s\S]*<\/head>/);
 });

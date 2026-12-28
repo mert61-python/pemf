@@ -253,7 +253,7 @@ export function SurusKipiSecici({
       </View>
 
       <View style={s.lockLine}>
-        <Lock style={s.lockIcon} color={colors.textSecondary} size={s.lockIcon.width} />
+        <Lock color={colors.textSecondary} size={s.lockIcon.width} />
         <Text style={[s.note, s.fill]}>{t("kontrol.surus.bobin67")}</Text>
       </View>
       {stmCoils.every((c) => typeof c.unipolar !== "boolean") ? (
@@ -303,7 +303,7 @@ const createStyles = (d: Design) =>
     boxMode: { color: colors.text, fontSize: d.type.small - 1, fontWeight: "600" },
     boxQuiet: { color: colors.textSecondary },
     lockLine: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
-    lockIcon: { width: d.type.body, flexShrink: 0 },
+    lockIcon: { width: d.type.body },
     note: { color: colors.textSecondary, fontSize: d.type.small },
     result: { color: colors.text },
     mismatchText: { color: colors.dangerText, fontWeight: "600" },

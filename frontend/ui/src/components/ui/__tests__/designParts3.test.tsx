@@ -11,7 +11,6 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
-import { ChevronDown, Lock } from "lucide-react-native";
 import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
@@ -34,10 +33,6 @@ describe("Kapalı düğmenin nedeni", () => {
     u.rerender(<LockReason testID="why" text="Süre tam dakika olmalı." />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("Süre tam dakika olmalı.")).toBeTruthy();
-  });
-  it("uzun neden sarar, kilit simgesi EZİLMEZ (320 px'te 17 yerine 4 px çiziliyor, kilit nokta gibi görünüyordu)", () => {
-    render(<LockReason text={"Satırlar kilitli — ".repeat(12)} onPress={() => undefined} />);
-    for (const icon of [Lock, ChevronDown]) expect(flat(screen.UNSAFE_getByType(icon).props.style)).toMatchObject({ flexShrink: 0 });
   });
 });
 
