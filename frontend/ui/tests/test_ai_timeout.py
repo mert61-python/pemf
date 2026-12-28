@@ -32,7 +32,9 @@ import re
 from pemf_testkit import kok
 
 KOK = kok()
-from pemf_testkit import cross as capraz  # noqa: E402  — `frontend/ui/` bu depoda izlenmez; yoksa atla (zorunlu kipte düşür)
+from pemf_testkit import (
+    cross as capraz,  # noqa: E402  — `frontend/ui/` bu depoda izlenmez; yoksa atla (zorunlu kipte düşür)
+)
 
 EKRAN = "frontend/ui/src/screens/AiHubScreen.tsx"
 YARDIMCI = "frontend/ui/src/services/apiClient.ts"  # aiHataMesaji + AI_ZAMAN_ASIMI_MESAJI tek kaynağı (2026-09-08)

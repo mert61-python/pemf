@@ -46,8 +46,8 @@ import time
 import urllib.error
 from pathlib import Path
 
-from pemf_backend.update import version_compat as su
 from pemf_backend.update import update_manager as um
+from pemf_backend.update import version_compat as su
 
 logger = logging.getLogger("firmware_manager")
 

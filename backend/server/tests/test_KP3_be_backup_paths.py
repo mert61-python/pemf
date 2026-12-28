@@ -24,8 +24,8 @@ import os
 import sqlite3
 
 import pytest
-from pemf_backend.database import sqlcipher_util as su
 from pemf_backend.database import backup_file as yd
+from pemf_backend.database import sqlcipher_util as su
 from pemf_backend.maintenance import backup_recovery as br
 
 LOG = logging.getLogger("kp3.yedek")

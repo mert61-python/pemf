@@ -18,7 +18,7 @@ _KOK = kok()
 
 
 def _kabuk_bantlari() -> dict[str, Path]:
-    """Kabuğun (AppShell) ve açılış ekranının üst satırlarını dizen `PemfApp`in ÇİZDİĞİ her `<XBanner />` / `<XBandi />` → bileşen dosyası
+    """Kabuğun (AppShell) ve açılış ekranının üst satırlarını dizen `PemfApp`in ÇİZDİĞİ her `<XBanner />` / `<XBand />` → bileşen dosyası
     (dosyanın kendi import'undan çözülür; liste elle yazılmaz — yeni bant eklenince kapıya kendiliğinden girer)."""
     from pemf_testkit.c_strip import c_soy
 
@@ -27,7 +27,7 @@ def _kabuk_bantlari() -> dict[str, Path]:
     for dosya in (src / "components" / "ui" / "AppShell.tsx", src / "PemfApp.tsx"):
         kod = c_soy(dosya.read_text(encoding="utf-8"))
         importlar = dict(re.findall(r'import\s*\{\s*(\w+)\s*\}\s*from\s*"@/([^"]+)"', kod))
-        for ad in sorted(set(re.findall(r"<(\w+(?:Banner|Bandi))\b", kod))):
+        for ad in sorted(set(re.findall(r"<(\w+(?:Banner|Band))\b", kod))):
             assert ad in importlar, f"{dosya.name} {ad} çiziyor ama import yolu çözülemedi"
             out[ad] = src / (importlar[ad] + ".tsx")
     return out

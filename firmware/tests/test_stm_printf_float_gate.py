@@ -51,7 +51,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.current_sensing_rig import akim_olcumu_acik  # noqa: F401  (CH4 · Y154: akım sensörü AÇIKKEN yolu)
 
 KOK = kok()

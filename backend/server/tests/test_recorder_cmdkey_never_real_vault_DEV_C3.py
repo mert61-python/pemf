@@ -29,7 +29,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, recorder_cmdkey, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, recorder_cmdkey
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="cmdkey / Credential Manager yalnız Windows")
 

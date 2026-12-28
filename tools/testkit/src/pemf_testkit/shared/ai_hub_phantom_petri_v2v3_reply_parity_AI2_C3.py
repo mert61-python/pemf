@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KAHIN = kok() / "backend" / "ai" / "tests" / "oracle" / "prof_cv_2026_10"
 FANTOM = KAHIN / "phantom" / "WhatsApp Image 2026-10-02 at 19.40.11.jpeg"

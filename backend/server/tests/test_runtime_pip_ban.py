@@ -35,7 +35,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _KOK = kok()
 # Üç giriş noktası: her biri yasağı ultralytics'i çeken ilk importtan ÖNCE kendisi kurar (pemf_ai'yi doğrudan import eden yollar için üçüncü kilit).

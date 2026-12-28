@@ -59,10 +59,13 @@ def birlesme_tabani(taban: str | None, kok: Path = KOK) -> str | None:
 
 
 def degisen_satirlar(taban_sha: str, kok: Path = KOK) -> dict[str, set[int]]:
-    """depo-göreli yol (/) → eklenen / değişen satır numaraları (yeni dosyada)."""
+    """depo-göreli yol (/) → eklenen / değişen satır numaraları (yeni dosyada).
+
+    `-M -l0`: ad eşlemesi SINIRSIZ. C12 (3 500 dosya) git'in öntanımlı sınırını (1 000) aşıyordu; aşınca git eşlemeyi sessizce bırakır ve
+    adı değişen dosyanın her satırı "yeni" sayılır (ölçüldü: 2 611 dosya)."""
     sonuc: dict[str, set[int]] = {}
     dosya = None
-    for s in _git("diff", "-U0", "--no-color", "--no-ext-diff", taban_sha, kok=kok).splitlines():
+    for s in _git("diff", "-U0", "-M", "-l0", "--no-color", "--no-ext-diff", taban_sha, kok=kok).splitlines():
         if s.startswith("+++ "):
             dosya = None if s[4:] == "/dev/null" else s[6:] if s.startswith("+++ b/") else s[4:]
             if dosya is not None:

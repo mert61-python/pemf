@@ -128,7 +128,7 @@ def test_KRITIK_sifreleme_testi_karantina_SONRASINDA_da_gecer(tmp_path, monkeypa
                 sonuc = alt.tag
         sonuclar.append((tc.get("classname", ""), tc.get("name", ""), sonuc))
 
-    karantina = [s for s in sonuclar if "anahtar_uyusmazligi_karantina" in s[0]]
+    karantina = [s for s in sonuclar if "key_mismatch_quarantine" in s[0]]
     sifreleme = [s for s in sonuclar if s[0].endswith("test_patient_encryption")]
     # ── Senaryo GERÇEKTEN kuruldu mu? (kurulmadıysa bu koşu hiçbir şey kanıtlamaz) ──
     assert karantina and all(s[2] == "passed" for s in karantina), (

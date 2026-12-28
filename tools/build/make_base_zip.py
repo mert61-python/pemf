@@ -110,6 +110,7 @@ ADD_SCRIPTS = [
 # envanter her bagimlilik / crate degisikliginde degisir — DEPS'te olsaydi her degisiklik kliniklere ~1,5 GB indirtirdi.
 # Baslatici kurucusu ayni dosyalari `launcher/app/tauri.conf.json::bundle.resources` ile kurulum dizinine koyar.
 # Kapi: tools/build/tests/test_OYZ4_TA_license_texts_in_pack_and_setup.py.
+# Adlar PAKET İÇİ yoldur; depodaki yer `_lisans_kaynagi` (Y366-9: metinler `docs/licenses/` altında, pakette `licenses/` KALIR).
 LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses/LGPL-2.1.txt', 'licenses/LGPL-3.0.txt']
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
@@ -193,14 +194,24 @@ for s in ADD_SCRIPTS:
     sp = os.path.join(SCRIPTS, s)
     if os.path.exists(sp):
         app_items.append((sp, 'PEMF_Backend/' + s))
-_lisans_eksik = [s for s in LISANS_DOSYALARI if not os.path.isfile(os.path.join(GUII, *s.split('/')))]
+
+
+def _lisans_kaynagi(s):
+    return 'docs/' + s if s.startswith('licenses/') else s
+
+
+_lisans_eksik = [
+    _lisans_kaynagi(s)
+    for s in LISANS_DOSYALARI
+    if not os.path.isfile(os.path.join(GUII, *_lisans_kaynagi(s).split('/')))
+]
 if _lisans_eksik:
     sys.exit(
         'HATA: lisans dosyasi yok: ' + ', '.join(_lisans_eksik) + f' ({GUII}) — lisans metni olmadan paket uretilmez '
         '(TA i; envanter: `python tools/release/license_inventory.py`)'
     )
 for s in LISANS_DOSYALARI:
-    app_items.append((os.path.join(GUII, *s.split('/')), 'PEMF_Backend/' + s))
+    app_items.append((os.path.join(GUII, *_lisans_kaynagi(s).split('/')), 'PEMF_Backend/' + s))
 
 # OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
 # Kaynak depo DISI (`assets/release/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `tools/build/stm32prog_dosyalari.json` ile

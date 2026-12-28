@@ -167,7 +167,7 @@ def test_KRITIK_karisim_basligindaki_ANA_SINIF_uyeleri_OLCUME_esit_D6_60(yol):
 
 def test_aparat_karisim_kumesi_TAM_D6_60():
     adlar = {p.stem for p in _karisimlar()}
-    assert {"thdb_seans", "thdb_telemetri", "thdb_pii", "thdb_outbox", "thdb_sema", "thdb_bakim"} <= adlar, adlar
+    assert {"thdb_session", "thdb_telemetry", "thdb_pii", "thdb_outbox", "thdb_schema", "thdb_maint"} <= adlar, adlar
 
 
 def test_README_ana_sinif_satiri_YALNIZ_ana_sinif_uyelerini_anar_D6_60():

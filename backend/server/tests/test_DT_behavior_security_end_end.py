@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """DT (istem 100 · Y440) — GÜVENLİK akışları UÇTAN UCA: ACİL DURDUR (akış 4) · kart reddi / NACK (akış 9).
 
-Ortak sözleşme `frontend/ui/src/screens/__tests__/__fixtures__/behavior/{acilDurdur,kartReddi}.json` — jest yarısı ekranın gönderdiği
+Ortak sözleşme `frontend/ui/src/screens/__tests__/__fixtures__/behavior/{estop,boardNack}.json` — jest yarısı ekranın gönderdiği
 istekleri ve sunucu yanıtına göre gösterdiğini sınar; bu dosya AYNI istekleri GERÇEK uçlara gönderip karta giden baytları, mandalı ve
 yanıtları sınar. Beklenen değerler sahip kararlarından (Ö.4-Y8 · A-63 · BI-B1 · Y4 · Y74 · Y20 / Y221), koddan DEĞİL.
 

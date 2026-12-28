@@ -105,7 +105,8 @@ def test_propose_arastirma_OTOMATIK_hedefin_secili_kimligi_GECERSIZSE_409(ns, mo
 
 def test_propose_doz_modeli_SIFIR_doz_uretirse_422_oneri_KAYDEDILMEZ(ns, monkeypatch):
     """Kedi organ 2, taze konum; doz modeli [0]*7 → 422 `ai.pro.hata.dozUretmedi`; onay kaydı oluşmaz."""
-    from pemf_backend.ai import ai_approval, ai_pro_target as ai_pro_hedef
+    from pemf_backend.ai import ai_approval
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     monkeypatch.setattr(ns.air, "_predict_and_drive", _GERCEK_TAHMIN)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "predict", lambda self, *a, **k: ([0.0] * 7, [0.0] * 7, 0.0))

@@ -134,8 +134,8 @@ def test_the_app_root_uses_it():
 @pytest.mark.parametrize("reason", ["yetersiz", "kamera_yeri", "isaret_yok", "aday", None])
 def test_without_a_cabin_setup_no_missing_button_is_named(monkeypatch, reason, lang, button):
     from pemf_backend.ai import ai_pro_target as ai_pro_hedef
-    from pemf_backend.cabin import cabin_marker_pos as kik
     from pemf_backend.cabin import cabin_calibration as kk
+    from pemf_backend.cabin import cabin_marker_pos as kik
 
     monkeypatch.setattr(kik, "_son", {"neden": reason} if reason else {})
     monkeypatch.setattr(kk._sd(), "yukle", lambda kok: (None, None))

@@ -151,7 +151,10 @@ def test_KRITIK_DI2_depoda_IKIZ_DERLEMESI_yok():
     izlenen = subprocess.run(
         ["git", "-C", KOK, "ls-files", "frontend/digital-twin"], capture_output=True, text=True, check=True
     ).stdout.split()
-    assert sorted(izlenen) == ["frontend/digital-twin/README.md", "frontend/digital-twin/twin-pack.example.json"] or izlenen == []
+    assert (
+        sorted(izlenen) == ["frontend/digital-twin/README.md", "frontend/digital-twin/twin-pack.example.json"]
+        or izlenen == []
+    )
     assert not os.path.exists(os.path.join(KOK, "frontend", "digital-twin", "dist", "index.html")), (
         "V0.8 / ikiz derlemesi ürün dalına KONMAZ (S-DI.2)"
     )

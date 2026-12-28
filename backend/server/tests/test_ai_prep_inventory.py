@@ -32,7 +32,8 @@ from pathlib import Path
 import pytest
 from pemf_backend.api.ai_router import _AI_MODUL_ENVANTERI, _model_hazir_mi, _xai_zinciri_durumu
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _KOK = kok()
 

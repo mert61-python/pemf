@@ -22,7 +22,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 KESIT = KOK / "backend" / "ai" / "tests" / "xai_data" / "wound_0H_crop_640x600.png"

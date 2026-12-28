@@ -13,13 +13,14 @@ import json
 import pytest
 
 from pemf_testkit import kok
+from tools.i18n.common import katalog_yolu
 
 KOK = kok()
 OLU = {"tr": ("AI Geçmişi",), "en": ("AI History",)}
 
 
 def _oku(dil: str, ad: str) -> dict:
-    return json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+    return json.loads(katalog_yolu("arayuz", dil, ad).read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

@@ -83,7 +83,8 @@ def _gpu_kolu(o, monkeypatch):
             gpu["em_kedi"] += 1
         raise AssertionError(f"aparat: beklenmeyen senkron GPU çağrısı {url!r}")
 
-    from pemf_backend.ai import ai_client, ai_pro_target as ai_pro_hedef
+    from pemf_backend.ai import ai_client
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     monkeypatch.setattr(o.air, "ai_service_enabled", lambda: True)
     monkeypatch.setattr(ai_client, "_post_sync", _servis)

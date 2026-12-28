@@ -152,7 +152,7 @@ def test_karsit_FANTOM_tumor_yaricapi_6px_ALTINDA_hat_low_resolution_VERIR():
     import cv2
     from pemf_ai.inference_em_phantom.phantom_cv_v3.tumor_detect import TumorDetectCfg, detect_phantom_tumors
 
-    img = _oku("fantom", _FANTOM)
+    img = _oku("phantom", _FANTOM)
     tam = detect_phantom_tumors(img, TumorDetectCfg())
     assert tam.success and "low_resolution" not in _kodlar(tam.warnings), (tam.error, tam.warnings)
     kucuk = cv2.resize(img, None, fx=_FANTOM_OLCEK, fy=_FANTOM_OLCEK, interpolation=cv2.INTER_AREA)

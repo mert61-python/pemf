@@ -30,7 +30,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _KOK = kok()
 _SERVIS = _KOK / "backend/ai/src/pemf_ai_service" / "app.py"

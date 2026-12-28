@@ -171,8 +171,8 @@ def test_K7_kart_notu_olmayan_surum_ve_bilinmeyen_surum(tmp_path):
 # Onay kartı açılınca BİR KEZ görünür alana kaydırılıyordu; depolama satırı (boyut hesabı saniyeler sürer) ya da yedek kartı sonra kartın
 # ÜSTÜNE eklenince kart ~23 px aşağı itiliyor, "Güncelle"nin altı alt çubuğun arkasında kalıyordu — NOT UZUNLUĞUNDAN BAĞIMSIZ (notsuz kartta
 # da düğme alt kenarı 567 px > 557). Düzeltmeyle 544–545 px. Sıra testi: GERÇEK depolamaCiz / yedekSorusuCiz / eylemKartiGorunsun.
-from pemf_testkit import launcher_order_rig as d  # noqa: E402
 from pemf_testkit import cross as capraz  # noqa: E402
+from pemf_testkit import launcher_order_rig as d  # noqa: E402
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 

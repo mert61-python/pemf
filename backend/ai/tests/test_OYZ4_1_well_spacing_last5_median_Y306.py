@@ -147,8 +147,8 @@ def test_KRITIK_saglayici_penceresi_HATTA_verilir_ve_AYNI_liste():
 def test_KRITIK_pencere_SEANS_basinda_durdurmada_ve_REFERANS_kurulurken_BOSALIR():
     from pemf_backend.ai import ai_pro_target as hedef
 
-    from pemf_testkit.shared.OTB_T8_fixed_sample_grid_reference import _saglayici
     from pemf_testkit.petri_plate_rig import plaka_adaylari
+    from pemf_testkit.shared.OTB_T8_fixed_sample_grid_reference import _saglayici
 
     ref = plaka_adaylari()
     s = _saglayici([ref])
@@ -168,8 +168,8 @@ def test_KRITIK_T8_kayma_REDDI_penceredeki_olcumlerden_BAGIMSIZ(dx):
     """Pencere "her şey yolunda" ölçümleriyle doluyken plaka kayarsa kare yine `plakaKaydi` ile reddedilir (Y300 30 sn + STOP AYNEN)."""
     from pemf_backend.ai import ai_pro_target as hedef
 
-    from pemf_testkit.shared.OTB_T8_fixed_sample_grid_reference import _kayik, _saglayici
     from pemf_testkit.petri_plate_rig import plaka_adaylari
+    from pemf_testkit.shared.OTB_T8_fixed_sample_grid_reference import _kayik, _saglayici
 
     ref = plaka_adaylari()
     s = _saglayici([ref, _kayik(ref, dx=dx)])

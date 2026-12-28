@@ -18,7 +18,8 @@ import importlib.util
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok, time_limit
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, time_limit
 
 # D5-F (K5-F P5): eskiden düz `importorskip` / `pytest.skip(allow_module_level=True)` — yayın makinesinin ZORUNLU kipinde de
 # modül sessizce atlanıyordu. Artık `capraz` (varsayılanda atlar, ZORUNLU=1'de toplama HATASI).

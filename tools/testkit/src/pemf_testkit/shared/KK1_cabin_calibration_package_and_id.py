@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-from pemf_testkit import kok
 from pemf_testkit import fixed_plane_scene as sh
+from pemf_testkit import kok
 
 KOK = kok()
 ORNEK_ALAN = KOK / "backend" / "server" / "tests" / "data" / "focus_calib_example.json"

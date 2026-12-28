@@ -33,7 +33,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.install_backend_service_FW_rule_by_content_D5H1 import (
     API,
     BETIK,

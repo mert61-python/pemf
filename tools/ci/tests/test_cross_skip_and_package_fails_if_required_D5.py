@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, temp_repo
+from pemf_testkit import cross as capraz
+from pemf_testkit import temp_repo
 
 _OLMAYAN = "pemf_k5f_olmayan_paket_6b1d"
 
@@ -109,7 +110,7 @@ def test_KRITIK_DEPO_modulu_eksikse_ATLAMAYA_gizlenmez(tmp_path, monkeypatch, zo
 
 def _alt_kosu(tmp_path: Path, ad: str, govde: str, zorunlu: bool) -> tuple[int, str]:
     """`cross.py` + tek test dosyası olan geçici bir kökte AYRI süreçte pytest (modül düzeyi davranış süreç içinde ölçülemez)."""
-    kok = temp_repo.kur(tmp_path / ad, "capraz")
+    kok = temp_repo.kur(tmp_path / ad, "cross")
     (kok / "tests" / "test_modul_duzeyi.py").write_text(govde, encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k != "PEMF_CAPRAZ_KAYNAK_ZORUNLU"}
     if zorunlu:

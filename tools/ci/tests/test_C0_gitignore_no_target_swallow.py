@@ -80,8 +80,8 @@ ORNEKLER = [
 #: Hedef ağacın klasör adları (PLAN-C §a) — kök `.gitignore`'da bunlara uyan ÇAPASIZ kural olmamalı.
 HEDEF_KLASORLER = {
     "frontend", "ui", "web", "dema-simulator", "backend", "server", "src", "pemf_backend", "api", "ai", "cabin", "field", "device", "session", "security", "database", "maintenance", "reports", "update", "network", "modules", "common",
-    "i18n", "config", "bin", "mosquitto", "moduller", "scripts", "tests", "pemf_ai", "oneri", "pemf_ai_service",
-    "kahin", "golden", "xai_veri", "launcher", "firmware", "tools", "build", "ci", "release", "dev", "python", "testkit", "pemf_testkit",
+    "i18n", "config", "bin", "mosquitto", "modules", "scripts", "tests", "pemf_ai", "recommendation", "pemf_ai_service",
+    "oracle", "golden", "xai_data", "launcher", "firmware", "tools", "build", "ci", "release", "dev", "python", "testkit", "pemf_testkit",
     "infra", "supabase", "deploy", "docker", "assets", "models", "icons", "brand", "docs", "licenses",
 }  # fmt: skip
 #: Bilinçli çapasız çıktı adları (hiçbir hedef KAYNAK klasörü bu adda değil).

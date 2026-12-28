@@ -157,7 +157,9 @@ def test_arayuz_her_bozuk_durumu_TANIYOR(durum):
     # ve `secret_mismatch`i DOSYA BAŞINDAKİ YORUMDA buluyordu → `case` dalını silen mutasyon
     # kapıyı YEŞİL bırakıyordu (ölçüldü). Bu projede aynı zayıf-çıpa hatası daha önce iki kez
     # ısırdı; kural: çıpayı gerçek koda pinle, açıklama metnine değil.
-    kaynak = (pemf_testkit.kok() / "frontend" / "ui" / "src" / "services" / "cloudSignup.ts").read_text(encoding="utf-8")
+    kaynak = (pemf_testkit.kok() / "frontend" / "ui" / "src" / "services" / "cloudSignup.ts").read_text(
+        encoding="utf-8"
+    )
     assert f'case "{durum}":' in kaynak, (
         f"arayüz '{durum}' durumu için bir `case` dalı taşımıyor → o durumda rozet SUSAR"
     )

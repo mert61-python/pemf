@@ -18,8 +18,8 @@ import os
 import shutil
 
 from pemf_testkit import kok
-from pemf_testkit.shared import TE16_TE6_grid_unverified_real_reason_drive_not_started as T
 from pemf_testkit.petri_plate_rig import plaka_adaylari
+from pemf_testkit.shared import TE16_TE6_grid_unverified_real_reason_drive_not_started as T
 
 KOK = str(kok())
 

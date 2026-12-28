@@ -15,7 +15,8 @@ from collections import OrderedDict
 
 import pytest
 
-from pemf_testkit import cross as capraz, xdist_group
+from pemf_testkit import cross as capraz
+from pemf_testkit import xdist_group
 
 
 class _Config:

@@ -183,7 +183,8 @@ _DEGISKEN = [
 
 def katalog_degeri(ad_alani: str, anahtar: str, kok: Path = KATALOG) -> str:
     """TR kataloğundan `ad_alani.anahtar` değeri (noktalı yol)."""
-    d = json.loads((kok / f"{ad_alani}.json").read_text(encoding="utf-8"))
+    adlar = json.loads((KOK / "tools" / "i18n" / "namespaces.json").read_text(encoding="utf-8"))["arayuz"]
+    d = json.loads((kok / f"{adlar.get(ad_alani, ad_alani)}.json").read_text(encoding="utf-8"))
     for parca in anahtar.split("."):
         d = d[parca]
     return d

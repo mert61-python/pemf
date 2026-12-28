@@ -45,8 +45,24 @@ KAL_ALANLARI = (
 )
 
 
+#: Tezgâh klasöründeki Türkçe sahne / kare adı → fikstür dosyası adı (C12: depodaki dosya adları İngilizce).
+_FIKSTUR_ADI = (
+    ("plaka_orta", "plate_mid"),
+    ("plaka_halkakenari", "plate_ringedge"),
+    ("gecis", "shift"),
+    ("akis", "flow"),
+    ("a_oto", "a_auto"),
+    ("b_odak", "b_focus"),
+    ("d_donus", "d_turn"),
+    ("acilis", "start"),
+)
+
+
 def ad(sahne: str, dosya: str) -> str:
-    return f"{sahne}__{Path(dosya).stem}.jpg"
+    cikti = f"{sahne}__{Path(dosya).stem}.jpg"
+    for eski, yeni in _FIKSTUR_ADI:
+        cikti = cikti.replace(eski, yeni)
+    return cikti
 
 
 def uret(veri: Path, ref_poz: Path, hedef: Path) -> list[Path]:

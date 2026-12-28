@@ -16,11 +16,13 @@ import os
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 
-from tools.i18n import catalog as katalog, common as ortak  # noqa: E402
+from tools.i18n import catalog as katalog  # noqa: E402
+from tools.i18n import common as ortak
 
 # CT1 c (Y324): Y sınıfı modül — TR tabanı yalnız yayın / denetim makinesinde; CI'da gerekçeli atlar, Y30'da atlarsa KIRMIZI.
 pytestmark = pytest.mark.yalniz_yayin_makinesi

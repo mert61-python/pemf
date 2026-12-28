@@ -15,7 +15,8 @@ import importlib.util
 
 import pytest
 
-from pemf_testkit import cross as capraz, suit_dosyasi
+from pemf_testkit import cross as capraz
+from pemf_testkit import suit_dosyasi
 
 _HEDEF = suit_dosyasi("test_pdf_turkish_chars.py")
 

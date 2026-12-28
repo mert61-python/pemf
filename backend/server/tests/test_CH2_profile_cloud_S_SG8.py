@@ -184,9 +184,7 @@ def test_README_dosyalari_SIRASIYLA_anar():
     for ad in ("supabase_profile.sql", "supabase_profile_revert.sql"):
         assert re.search(r"(?<![\w.-])" + re.escape(ad) + r"(?![\w.-])", metin), f"README {ad} anmıyor"
     bolum = metin[metin.find("supabase_profile.sql") - 1500 : metin.find("supabase_profile.sql") + 1500]
-    assert "session_id_composite_key.sql" in bolum and "supabase_secure_v2.sql" in bolum, (
-        "ön koşul sırası yazılı değil"
-    )
+    assert "session_id_composite_key.sql" in bolum and "supabase_secure_v2.sql" in bolum, "ön koşul sırası yazılı değil"
 
 
 # ══ b–d) SENKRON — sahte bulut (eski / yeni şema) ════════════════════════════════════════════════════════════════════════════════

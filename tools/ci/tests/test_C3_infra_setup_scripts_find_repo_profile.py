@@ -17,7 +17,8 @@ import sys
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.C3_infra_setup_scripts_find_repo_profile import BETIKLER, _bulunan
 
 if sys.platform != "win32":

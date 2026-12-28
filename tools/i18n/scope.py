@@ -331,7 +331,7 @@ def metin_tarayan_testler(kok: Path) -> list[tuple[str, list[str], bool]]:
             if f in metin or son_iki in metin or (desen is not None and desen.search(metin)):
                 andigi.append(f)
         if andigi:
-            sonuc.append((t, andigi, "i18n_yardimci" in metin))
+            sonuc.append((t, andigi, "i18n_helper" in metin))
     return sonuc
 
 

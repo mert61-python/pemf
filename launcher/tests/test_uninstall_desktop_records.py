@@ -14,8 +14,9 @@ from pathlib import Path
 import pytest
 from pemf_backend.session import session_field_log as records
 
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit import launcher_order_rig as d
-from pemf_testkit import cross as capraz, kok
 
 KOK = kok()
 _INSTALL = (KOK / "launcher/core/src/install.rs").read_text(encoding="utf-8")

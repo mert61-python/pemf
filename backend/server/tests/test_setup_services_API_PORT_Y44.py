@@ -21,7 +21,8 @@ import sys
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.setup_services_API_PORT_Y44 import _PWSH, _kos, _profil
 
 KOK = kok()

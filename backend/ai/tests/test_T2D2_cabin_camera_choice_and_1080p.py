@@ -29,7 +29,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.T2D2_cabin_camera_choice_and_1080p import _SahteCv2, veri
 
 KOK = kok()

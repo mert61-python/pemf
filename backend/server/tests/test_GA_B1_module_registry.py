@@ -132,7 +132,7 @@ def test_KRITIK_GA_B1_kok_LISTE_bul(tmp_path, monkeypatch):
         assert e.value.kod == "modulYok"
     # kök çözümü: açık değişken yoksa kaynakta depo kökü / donmuşta paket
     monkeypatch.delenv("PEMF_MODULLER_KOKU")
-    assert module_registry.kok() == Path(module_registry.__file__).resolve().parents[3] / "moduller"
+    assert module_registry.kok() == Path(module_registry.__file__).resolve().parents[3] / "modules"
     assert (module_registry.kok() / "ornek" / "modul.json").is_file()
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
@@ -208,8 +208,8 @@ def test_KRITIK_GA_B1_arayuz_VARSAYILANLAR_ve_KLASOR_ICI_yol(tmp_path):
 
 
 def test_KRITIK_GA_B1_surucu_YUKLEME(tmp_path):
-    from pemf_backend.modules.module_registry import ModulHatasi
     from pemf_backend.modules.module_driver import SurucuHatasi, surucuyu_yukle
+    from pemf_backend.modules.module_registry import ModulHatasi
 
     d = _modul(
         tmp_path,

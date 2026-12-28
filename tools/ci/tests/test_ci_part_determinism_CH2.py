@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import temp_repo, kok, suit_yollari
+from pemf_testkit import kok, suit_yollari, temp_repo
 
 KOK = kok()
 _spec = importlib.util.spec_from_file_location("ci_parca_ch2", KOK / "tools" / "ci" / "ci_part.py")

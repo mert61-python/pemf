@@ -132,7 +132,7 @@ def test_KRITIK_C9_AI_paketindeki_GUI_importu_da_KIRMIZI(tmp_path, alt_modulden)
     ai = k / "backend" / "ai" / "src" / "pemf_ai"
     ai.mkdir(parents=True)
     (ai / "__init__.py").write_text("", encoding="utf-8")
-    (ai / "common.py").write_text("from . import cizim\n" if alt_modulden else "import PyQt6\n", encoding="utf-8")
+    (ai / "ortak.py").write_text("from . import cizim\n" if alt_modulden else "import PyQt6\n", encoding="utf-8")
     (ai / "cizim.py").write_text("import PyQt6\n", encoding="utf-8")
     r = _kos(k)
     beklenen = "pemf_ai.cizim" if alt_modulden else "pemf_ai.ortak"

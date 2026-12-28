@@ -216,11 +216,11 @@ def test_ARAC_T2_tarayicisi_KOR_DEGIL():
         "from tools.ci.tests.test_a import x",
         "from tools.ci.tests import test_a",
         "import backend.ai.tests.test_a",
-        "import capraz",
-        "from capraz import atla",
+        "import cross",
+        "from cross import atla",
         "import conftest",
         "importlib.import_module('test_a')",
-        "__import__('kayitci_donanim')",
+        "__import__('recorder_hardware')",
     ):
         assert yabanci_import(kaynak), kaynak
     for kaynak in (

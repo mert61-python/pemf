@@ -44,7 +44,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, recorder_cmdkey, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, recorder_cmdkey
 
 _KOK = kok()
 _TEARDOWN = _KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"
