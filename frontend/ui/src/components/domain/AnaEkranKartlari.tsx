@@ -21,6 +21,7 @@ import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/anaEkran";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import { modEtiketi } from "@/utils/seansDegerEtiketi";
+import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
 
 export const SON_HASTA_SAYISI = 3;
 export const SON_DENEY_SAYISI = 5;
@@ -49,7 +50,10 @@ export interface AnaSeans {
   start_time?: string;
   started_epoch?: number | null;
   treatment_mode?: string;
+  end_time?: string;
   duration_minutes?: number | null;
+  /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
+  surus_sn?: number | null;
   operator_email?: string | null;
 }
 
@@ -208,10 +212,11 @@ export function SonDeneylerKarti({
             ornek: s.patient_name || t("ana.sonDeneyler.ornekYok"),
             mod: modEtiketi(t, s.treatment_mode || "") || "—",
           };
+          const kisaSn = kisaSeansSaniyesi(s); // BG60: 1 dakikadan kısa deney "0 dk" değil saniye (Geçmiş'le aynı kural)
           return (
             <Text key={s.id ?? i} style={styles.satirAlt} testID={`ana-son-deney-${i}`}>
               {/* G5b1b-8: süresi bilinmeyen deney "0 dk" yazmaz (uydurma) — süresiz satır. */}
-              {s.duration_minutes == null
+              {kisaSn !== null ? t("ana.sonDeneyler.satirSn", { ...alan, s: kisaSn }) : s.duration_minutes == null
                 ? t("ana.sonDeneyler.satirSuresiz", alan)
                 : t("ana.sonDeneyler.satir", { ...alan, sure: s.duration_minutes })}
             </Text>

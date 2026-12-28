@@ -91,6 +91,8 @@ interface SessionInfo {
   start_time?: string;
   end_time?: string;
   duration_minutes?: number;
+  /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
+  surus_sn?: number | null;
   started_epoch?: number;
   ended_epoch?: number;
   treatment_mode?: string;

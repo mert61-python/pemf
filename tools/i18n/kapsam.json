@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 113
+   "dosyaSayisi": 114
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -6400,6 +6400,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "İstem 110 R1 yeni dosya (< 1 dk seans süresi saniye; metin katalogdan `seans.detay.sureSn`)"
+  },
+  "frontend/ui/src/utils/reportIdentity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/tarihBicimi.ts": {
    "yuzey": "arayuz",

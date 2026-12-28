@@ -87,7 +87,7 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
   const kalanSn = seansSuruyor && seans.durationSec > 0 ? seans.durationSec - (gecenSn(seans, Date.now() / 1000) ?? 0) : null;
   const izleniyor = useSessionWatch({
     enabled: arkaPlan && mod !== null && sessionWatchSupported() && cihazBildirimiAlirMi(etkinProfil()),
-    sessionRunning: seansSuruyor, remainingSec: kalanSn, inForeground: onPlanda, t,
+    sessionRunning: seansSuruyor, remainingSec: kalanSn, clockRunning: !seansSuruyor || seans.sureIsliyor !== false, inForeground: onPlanda, t,
     canNotify: async () => (await izinDurumu(mod)) === "verildi",
   });
   useBaglantiBildirimi({ acik: izleniyor, bagli: wsConnected, seansSuruyor, onPlanda, t, gonder, kalanSn, kaldir: (kimlik) => bildirimKaldir(kimlik, mod) });

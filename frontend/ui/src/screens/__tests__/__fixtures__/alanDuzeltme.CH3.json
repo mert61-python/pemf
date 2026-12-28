@@ -78,6 +78,7 @@
    "session_status": "SABIT",
    "start_time": "SABIT",
    "started_epoch": null,
+   "surus_sn": null,
    "target_condition": null,
    "treatment_mode": "SABIT"
   }
@@ -127,6 +128,7 @@
    "session_status": "SABIT",
    "start_time": "SABIT",
    "started_epoch": null,
+   "surus_sn": null,
    "target_condition": null,
    "treatment_mode": "SABIT"
   }
