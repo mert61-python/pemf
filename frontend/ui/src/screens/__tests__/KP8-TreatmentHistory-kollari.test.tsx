@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 
 
-const araKutusu = (u: U) => u.getByPlaceholderText(T("seans.gecmis.araPlaceholder"));
+const araKutusu = (u: U) => u.getByLabelText(T("seans.gecmis.araPlaceholder"));
 async function ara(u: U, q: string) { await act(async () => { fireEvent.changeText(araKutusu(u), q); }); }
 
 it("arama hasta notunda ve seans tarihinde de eşleşir", async () => {

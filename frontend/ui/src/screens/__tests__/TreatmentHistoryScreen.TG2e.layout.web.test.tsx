@@ -115,6 +115,18 @@ it("KRİTİK: seçim kipinde sağda silinecekler yazar, Sil oradadır; yalnız s
   expect(mockApiPost.mock.calls[0]).toEqual(["/history/delete_bulk", expect.objectContaining({ session_ids: [2] }), expect.anything()]);
 });
 
+it("hastası yazılmamış seans da silinirken adıyla anılır: 'Bilinmeyen Hasta' ve tarihi", async () => {
+  rows = [row(4, "", { patient_name: null })];
+  const unknown = T("seans.gecmis.bilinmeyenHasta");
+  await open();
+  await s.testIdTikla("gecmis-diger-4");
+  await s.testIdTikla("gecmis-sil-4");
+  expect(String(mockConfirm.mock.calls[0][1])).toContain(`${unknown} · 26.12.2026 16:40`);
+  await s.testIdTikla("gecmis-secim-kipi");
+  await s.testIdTikla("gecmis-secim-4");
+  expect(side()).toContain(`${unknown}26.12.2026 16:40`);
+});
+
 it("telefon: sekmeler araç satırının üstünde; kapsam süzgeç menüsünde ve seçilince çip olarak yazar; çipe basınca kalkar", async () => {
   await open(390, { sections: <span data-testid="sections" /> });
   const before = (a: string, b: string) => Boolean(byId(a)!.compareDocumentPosition(byId(b)!) & Node.DOCUMENT_POSITION_FOLLOWING);

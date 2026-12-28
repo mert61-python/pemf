@@ -1945,21 +1945,21 @@
    "yuzey": "arayuz",
    "anahtar": "seans.detay.sokuluUyari",
    "tur": "donanim",
-   "kaynak": "frontend/ui/src/components/domain/SessionDetailModal.tsx",
+   "kaynak": "frontend/ui/src/components/domain/SessionCoilTable.tsx",
    "aciklama": "sökülü ESP donanımına ait eski kayıt uyarısı"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "seans.detay.stmNotu",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/SessionDetailModal.tsx",
+   "kaynak": "frontend/ui/src/components/domain/SessionCoilTable.tsx",
    "aciklama": "sıcaklık / alan yalnız sensör takılı bobinde ölçülür notu (D6.24)"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "seans.detay.alanDuzeltmeNotu",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/SessionDetailModal.tsx",
+   "kaynak": "frontend/ui/src/components/domain/SessionCoilTable.tsx",
    "aciklama": "eski firmware alan ölçümü ÷5 düzeltme notu"
   },
   {

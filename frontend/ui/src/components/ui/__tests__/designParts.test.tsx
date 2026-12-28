@@ -63,6 +63,8 @@ describe("Page", () => {
     u.rerender(tree({ header, sideFirst: true }));
     expect(flat(screen.getByTestId("page-columns").props.style).flexDirection).toBeUndefined();
     expect(all()).toEqual(["ana üst", "yan", "ana"]);
+    u.rerender(<Page header={header} side={<Text>yan</Text>}><Text>ana</Text></Page>); // kimliksiz de çizilir
+    expect(all()).toEqual(["ana üst", "ana", "yan"]);
     u.rerender(<Page header={header}><Text>ana</Text></Page>);
     expect(all()).toEqual(["ana üst", "ana"]);
   });

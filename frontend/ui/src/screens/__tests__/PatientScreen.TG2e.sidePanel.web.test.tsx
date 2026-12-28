@@ -100,6 +100,16 @@ it("KRİTİK: başta sağ sütun boş, hiçbir hasta kendiliğinden seçilmez; s
   expect(side()).toBeNull();
 });
 
+it("son seanslar: tarih solda, frekans ve süre sağda; frekansı yazılmamış kayıtta yalnız süre", async () => {
+  const visit = (id: number, more: object) => ({ id, patient_uuid: "h1", patient_name: "Mia", session_date: "2026-12-26", start_time: "14:10:00", session_status: "completed", duration_minutes: 20, ...more });
+  mockApiGet.mockImplementation(async (path: string) =>
+    (path === "/patients" ? { status: "success", data: rows } : path.startsWith("/history/") ? [visit(9, { frequency_hz: 7.8 }), visit(8, { frequency_hz: null })] : null));
+  await open();
+  await s.testIdTikla("hasta-kart-h1");
+  await s.bosalt(5);
+  expect([text("hasta-sayfasi-seans-9"), text("hasta-sayfasi-seans-8")]).toEqual(["26.12.2026 14:107,8 Hz · 20 dk", "26.12.2026 14:1020 dk"]);
+});
+
 it("KRİTİK (güvenlik): sürüş sırasında da sağ sütun açılır — ACİL DURDUR'u örten bir pencere değildir", async () => {
   mockLive = { snapshot: { stm: "online", coils: [], activeTreatment: { isActive: true } }, wsConnected: true, donanimBelirsiz: false };
   await open();
@@ -165,6 +175,13 @@ it("KRİTİK: seçim kipinde silinecekler sağda adlarıyla yazar; şeritte ikin
   expect(mockApiPost).toHaveBeenCalledWith("/patients/delete_bulk", expect.objectContaining({ patient_ids: ["h1", "h2"] }), expect.anything());
 });
 
+it("sayı olmayan eski kilo olduğu gibi yazılır", async () => {
+  rows = [ROW("h1", "Mia", { weight: "4-5" })];
+  await open();
+  await s.testIdTikla("hasta-kart-h1");
+  expect(text("hasta-sayfasi")).toContain("4-5 kg");
+});
+
 it("hayvan sahibi: seans yok, 'Değerlendir' hayvanı seçip Kedim ekranını açar", async () => {
   await open(OWNER);
   await s.testIdTikla("hasta-kart-h1");
@@ -189,6 +206,10 @@ it("KRİTİK (telefon genişliği): sütunlar yok; aynı adlı iki hastanın sah
   await open(VET, 390);
   expect(byId("hasta-bilgi-h1")).toBeNull();
   expect(["h1", "h2", "h3"].map((id) => text(`hasta-kart-${id}`))).toEqual(["BoncukKedi · Tekir · Ayşe", "BoncukKedi · Tekir · Mehmet", "MiaKedi · Tekir"]);
+  rows = [ROW("h1", "Boncuk"), { id: "h2", name: "Boncuk", species: "Kedi", breed: "Tekir", age: "", weight: "", operator_email: "a@x.com" }]; // sahibi hiç yazılmamış eski kayıt
+  await s.ciz(<></>);
+  await open(VET, 390);
+  expect(text("hasta-kart-h2")).toBe("BoncukKedi · Tekir");
 });
 
 it("KRİTİK (yan çevrik telefon, s. 162): liste iki sütun, sıra önce solda sonra sağda; dik telefonda ve benzer kayıtlar ayrı yazılınca tek sütun", async () => {

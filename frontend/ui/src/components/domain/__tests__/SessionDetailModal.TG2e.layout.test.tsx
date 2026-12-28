@@ -64,6 +64,11 @@ describe("geniş pencere", () => {
     expect(grow("seans-kabin-sensoru-satiri")).toBe(grow("seans-bobin-satiri-1"));
   });
 
+  it("başlangıcı yazılmamış iki satır aynı bobinden de olsa ikisi de çizilir", async () => {
+    const u = await open(1280, details({ coil_runs: [run(1, { started_epoch: null }), run(1, { started_epoch: null, duty_percent: 40 })] }));
+    expect(u.getAllByTestId("seans-bobin-satiri-1").map((n) => texts(within(n))[1])).toEqual(["—", "—"]);
+  });
+
   it("AI Pro ve bobin ayarlı seansın ek alanları yazar; alanı olmayan seansta çıkmaz", async () => {
     const range = { frequency: [63, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 5] };
     const u = await open(1280, details({ session: session({ baslatma_turu: "bobin", odak_amac: "odakli", bobin_ayar_araligi: range, target_condition: "Eklem" }) }));

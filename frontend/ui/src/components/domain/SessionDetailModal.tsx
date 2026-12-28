@@ -166,9 +166,9 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
   }, [visible, sessionId, surum]);
 
   // Yanlış hasta gösterilmez: seans değişince eski seansın yanıtı bir çizim boyunca durur → yalnız GÜNCEL seansa ait yanıt çizilir.
-  const isCurrent = details?.session != null && String(details.session.id) === String(sessionId);
-  const session = isCurrent ? (details?.session ?? null) : null;
-  const samples = isCurrent ? (details?.sensor_samples ?? []) : [];
+  const current = details?.session != null && String(details.session.id) === String(sessionId) ? details : null;
+  const session = current?.session ?? null;
+  const samples = current?.sensor_samples ?? [];
   const name = session ? session.patient_name || adsizAd || t("seans.gecmis.bilinmeyenHasta") : "";
   const note = session?.patient_notes ?? "";
 
@@ -211,15 +211,15 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
       ) : (
         <>
           <Summary session={session} name={name} subject={subject} wide={wide} />
-          <SessionCoilTable runs={isCurrent ? (details.coil_runs ?? []) : []} wide={wide} />
+          <SessionCoilTable runs={current?.coil_runs ?? []} wide={wide} />
           <Charts samples={samples} wide={wide}>
             {wide && note ? <Section title={t("hasta.gozlem.notlar")}><Text style={s.text}>{note}</Text></Section> : null}
           </Charts>
           <KonumDilimleriBolumu
             seansId={sessionId as string | number}
             baslangicEpoch={session?.started_epoch ?? null}
-            konumlar={isCurrent ? (details.sensor_konumlari ?? []) : []}
-            dilimler={isCurrent ? (details.konum_dilimleri ?? []) : []}
+            konumlar={current?.sensor_konumlari ?? []}
+            dilimler={current?.konum_dilimleri ?? []}
             alanVar={samples.some((x) => kabinSensoruKanaliMi(x.coil_id) && Number.isFinite(x.magnetic_field_mt))}
             onDegisti={() => setSurum((n) => n + 1)}
           />
@@ -253,7 +253,7 @@ function Summary({ session, name, subject, wide }: { session: SessionInfo | null
   const operator: Field = [t("seans.detay.operator"), session.operator_name || NONE];
   const status: Field = [t("seans.detay.durum"), statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)];
   // KA KP13: AI Pro seansının sürüş amacı · KT1b: bobin başına ayar aralıkları (PDF ile aynı kaynak); yoksa alan yok.
-  const purpose: Field = [t("seans.detay.surusAmaci"), surusAmaciEtiketi(t, session.odak_amac) ?? ""];
+  const purpose: Field = [t("seans.detay.surusAmaci"), surusAmaciEtiketi(t, session.odak_amac)];
   const range: Field = [t("seans.detay.bobinAyari"), session.bobin_ayar_araligi ? bobinAyarOzeti(t, session.bobin_ayar_araligi) : ""];
   const dateLabel = t("seans.detay.tarih");
   const known = ([, value]: Field) => value !== "";

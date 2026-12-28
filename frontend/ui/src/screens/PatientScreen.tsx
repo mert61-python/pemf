@@ -704,7 +704,7 @@ export function PatientScreen() {
     />
   ) : null;
 
-  const secilenler = secim.seciliKimlikler.flatMap((k) => filteredPatients.find((p) => kayitAnahtari(p) === k) ?? []);
+  const secilenler = filteredPatients.filter((p) => secim.secilimi(kayitAnahtari(p)));
   const sagSutun = form_ ?? (secim.secimModu ? (
     <SelectionPanel
       items={secilenler.map((p) => ({
