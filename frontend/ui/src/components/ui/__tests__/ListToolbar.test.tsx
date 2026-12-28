@@ -11,6 +11,7 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ ...jest.requ
 
 import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton } from "@/components/ui/ListToolbar";
 import { SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { setWindow } from "../../domain/__tests__/windowSize";
 import { colors } from "@/theme/tokens";
 
 const onPress = jest.fn();
@@ -69,11 +70,25 @@ it("telefon: asıl olmayan düğme dolu değil; kapalıysa basılmaz; ayrı eri�
 });
 
 it("arama kutusu: adı, yer tutucusu ve yazılanı iletir", () => {
-  const u = draw(320);
+  setWindow(1280);
+  const u = draw(1000);
   const box = u.getByLabelText("Hasta ara");
   expect([box.props.placeholder, box.props.value]).toEqual(["Ad ya da sahip", "Mi"]);
   fireEvent.changeText(box, "Mia");
   expect(onText).toHaveBeenCalledWith("Mia");
+});
+
+it("KRİTİK: yer tutucu kutuya sığmıyorsa yarım kalmaz, 'Ara…' yazar; ekran okuyucunun duyduğu ad değişmez. Yazı büyütülünce de öyle", () => {
+  const shown = (boxWidth: number | null, fontScale = 1, screenWidth = 390) => {
+    setWindow(screenWidth, 844, fontScale);
+    const u = render(<SearchField label="Hasta ara" placeholder="Hasta veya Sahip Ara..." value="" onChangeText={onText} testID="ara" />);
+    if (boxWidth !== null) fireEvent(u.getByTestId("ara").parent!.parent!, "layout", { nativeEvent: { layout: { width: boxWidth } } });
+    const text = u.getByLabelText("Hasta ara").props.placeholder;
+    u.unmount();
+    return text;
+  };
+  expect([shown(214), shown(280), shown(280, 1.3)]).toEqual(["Ara…", "Hasta veya Sahip Ara...", "Ara…"]);
+  expect([shown(null), shown(null, 1, 1280)]).toEqual(["Ara…", "Hasta veya Sahip Ara..."]); // ölçülmeden önce
 });
 
 it("ekranın bölümleri iki düzende de en önde: geniş ekranda aynı satırda, telefonda aramanın üstünde", () => {

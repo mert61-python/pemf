@@ -7,13 +7,14 @@
  *   <ListToolbar tabs={<Tabs … />} search={<SearchField label={…} placeholder={…} value={…} onChangeText={…} />}
  *     actions={<ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={…} />} />
  */
-import { ReactNode } from "react";
-import { Platform, StyleSheet, TextInput, View } from "react-native";
+import { ReactNode, useState } from "react";
+import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { Search } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { tintIcon } from "@/components/ui/tintIcon";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -40,19 +41,29 @@ export function ListToolbar({ sections, tabs, search, actions }: { sections?: Re
   );
 }
 
+/** Bir harfin yazı boyuna göre ortalama eni. */
+const CHARACTER_WIDTH = 0.5;
+
 const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
 
+/** Yer tutucu kutuya sığmıyorsa (telefon, büyütülmüş yazı) yarım yazılmaz, "Ara…" yazar; neyin arandığını ekran okuyucuya `label` söyler. */
 export function SearchField({ label, placeholder, value, onChangeText, testID }: {
   label: string; placeholder: string; value: string; onChangeText: (text: string) => void; testID?: string;
 }) {
+  const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
+  const d = useDesign();
+  const { fontScale } = useWindowDimensions();
+  const [width, setWidth] = useState<number | null>(null);
+  const room = width === null ? null : width - d.control.icon - d.space.sm - 2 * d.space.md;
+  const fits = room === null ? !d.phone : placeholder.length * d.type.body * fontScale * CHARACTER_WIDTH <= room; // ölçülene dek (bir kare) telefonda kısası
   return (
-    <View style={s.search}>
+    <View style={s.search} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Search color={colors.textTertiary} size={s.icon.width} />
       <TextInput
         style={[s.input, NO_BROWSER_RING]}
         accessibilityLabel={label}
-        placeholder={placeholder}
+        placeholder={fits ? placeholder : t("hasta.kapi.araYer")}
         placeholderTextColor={colors.textTertiary}
         value={value}
         onChangeText={onChangeText}

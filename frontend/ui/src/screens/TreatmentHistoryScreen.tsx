@@ -591,7 +591,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
         <ListToolbar
           sections={sections}
           tabs={myEmail && !dar ? <Tabs items={kapsamlar} value={scope} onChange={setScope} /> : undefined}
-          search={<SearchField label={SK.gecmisAraYer} placeholder={dar ? t("hasta.kapi.araYer") : SK.gecmisAraYer} value={searchQuery} onChangeText={setSearchQuery} testID="gecmis-arama" />}
+          search={<SearchField label={SK.gecmisAraYer} placeholder={SK.gecmisAraYer} value={searchQuery} onChangeText={setSearchQuery} testID="gecmis-arama" />}
           actions={
             <>
               {myEmail && dar ? (

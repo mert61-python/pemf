@@ -579,7 +579,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     <ListToolbar
       sections={sections}
       tabs={kapsamSecilir && !dar ? <Tabs items={kapsamlar} value={scope} onChange={setScope} /> : undefined}
-      search={<SearchField label={SK.gecmisAraYer} placeholder={dar ? t("hasta.kapi.araYer") : SK.gecmisAraYer} value={query} onChangeText={setQuery} testID="ai-arama" />}
+      search={<SearchField label={SK.gecmisAraYer} placeholder={SK.gecmisAraYer} value={query} onChangeText={setQuery} testID="ai-arama" />}
       actions={
         <>
           {suzgecler.length > 0 ? <FilterMenu items={suzgecler.map((x, i) => (i === 0 ? { ...x, divided: false } : x))} testID="ai-suzgec" /> : null}
