@@ -506,6 +506,19 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     expect(u.queryByTestId("sablon-bos")).not.toBeNull();
   });
 
+  it("⋮ ikinci basışta satırın düğmelerini kapatır; telefonda kaydetme bölümü kapatılınca yazılan ad kaybolmaz", async () => {
+    const u = await sekmeAc();
+    await bas(u, `sablon-diger-${A}`);
+    expect(u.queryByTestId(`sablon-sil-${A}`)).not.toBeNull();
+    await bas(u, `sablon-diger-${A}`);
+    expect(u.queryByTestId(`sablon-sil-${A}`)).toBeNull();
+    await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "Yarım kalan"); });
+    await bas(u, "sablon-kaydet-karti-close");
+    expect(u.queryByTestId("sablon-kaydet-karti")).toBeNull();
+    await bas(u, "sablon-kaydet-ac");
+    expect(u.getByTestId("sablon-ad").props.value).toBe("Yarım kalan");
+  });
+
   it("ad değiştirme PUT ile yalnız adı gönderir; Vazgeç göndermez", async () => {
     const u = await sekmeAc();
     await bas(u, `sablon-ad-${A}`);

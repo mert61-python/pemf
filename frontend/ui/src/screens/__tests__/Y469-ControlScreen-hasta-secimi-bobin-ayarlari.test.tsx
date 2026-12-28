@@ -59,6 +59,7 @@ import React from "react";
 import i18n from "i18next";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { openCoilRows } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -93,6 +94,7 @@ async function kartlaraYaz(u: ReturnType<typeof render>) {
   }
 }
 async function bobinAyarlariylaBaslat(u: ReturnType<typeof render>) {
+  laterPress(); // aynı düğmeye ikinci bilinçli basış
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslat"))); });
 }
 const sonBaslatma = () => mockStart.mock.calls[mockStart.mock.calls.length - 1]?.[0] as Record<string, any>;

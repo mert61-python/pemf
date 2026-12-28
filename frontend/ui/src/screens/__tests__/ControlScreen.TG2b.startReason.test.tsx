@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Onaylı tasarım s. 20, 83, 144 (Y771–Y780) — "Siz seçene kadar başlatma düğmesi kapalıdır ve nedeni üstünde yazar." Hazır ayarda hasta ya da
+ * Onaylı tasarım s. 19–23, 83, 144, 161 (Y771–Y780) — "Siz seçene kadar başlatma düğmesi kapalıdır ve nedeni üstünde yazar." Hazır ayarda hasta ya da
  * hedef eksikken "Otomatik Seansı Başlat" pasif; nedeni düğmenin üstünde, basınca son kayıtlar açılır (UX-031'in hızlı seçimi). GERÇEK:
  * ControlScreen + hızlı seçim. SAHTE: ağ, seans kancası, bağlamlar.
  */
@@ -9,11 +9,12 @@ let mockHasta: { id: string; name: string } | null = null;
 const mockSec = jest.fn((h: { id: string; name: string } | null) => { mockHasta = h; });
 const mockStart = jest.fn(async () => true);
 const mockAlert = jest.fn();
+let mockSession: object = {};
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0, loading: false, stopping: false, sessionStopping: false, error: null,
     lastError: () => null, startSession: mockStart, stopSession: jest.fn(), emergencyStop: jest.fn(), benimse: jest.fn(),
-    durdurmaTeyitsiz: () => false, dbSessionId: null,
+    durdurmaTeyitsiz: () => false, dbSessionId: null, ...mockSession,
   }),
 }));
 jest.mock("@/services/apiClient", () => ({
@@ -49,8 +50,10 @@ jest.mock("@/context/OperatorContext", () => ({
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: jest.fn(), selectedPatient: mockHasta, setSelectedPatient: mockSec, kontrolHafizasi: mockMemory }),
 }));
-jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
+const mockCard = jest.fn((_p: { cabin?: object }) => null);
+const mockRow = jest.fn((_p: { layout?: string }) => null);
+jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: (p: object) => mockCard(p) }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: (p: object) => mockRow(p), CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -76,6 +79,9 @@ const startDisabled = (u: Screen) => u.getByTestId("kontrol-otomatik-baslat").pr
 beforeEach(() => {
   mockHasta = null;
   mockMode = "veterinarian";
+  mockSession = {};
+  mockCard.mockClear();
+  mockRow.mockClear();
   mockMemory.current = { sekme: "automatic" };
   windowSize(PHONE);
   mockSec.mockClear();
@@ -160,5 +166,50 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(mockAlert.mock.calls[0]?.[0]).toBe("Hasta seçilmedi");
     expect(u.queryByTestId("kontrol-hasta-hizli")).not.toBeNull();
     expect(mockStart).not.toHaveBeenCalled();
+  });
+});
+
+describe("Seans sürerken ve bitince", () => {
+  const ON = {
+    isActive: true, elapsedSec: 605, remainingSec: 595, dbSessionId: 7,
+    treatment: { isActive: true, mode: "Otomatik", patientName: "Tarçın", frequencyHz: 87, intensityMt: 1, elapsedSec: 605, durationSec: 1200, remainingMin: 10 },
+  };
+  it("genişte bobin tablosu özetin yerine sağa geçer; kabin çizimi seans kartındadır, yan çevrik telefonda yer yoktur", async () => {
+    mockSession = ON;
+    windowSize(WIDE);
+    const u = await open();
+    expect(u.queryByTestId("kontrol-ozet")).toBeNull();
+    expect(u.queryByTestId("kontrol-otomatik-baslat")).toBeNull();
+    expect(u.getAllByTestId("coil-table")).toHaveLength(1);
+    expect(mockCard.mock.calls[mockCard.mock.calls.length - 1][0].cabin).toEqual(expect.objectContaining({ content: expect.anything() }));
+    windowSize({ width: 844, height: 390, scale: 1, fontScale: 1 });
+    u.rerender(<ControlScreen />);
+    expect(mockCard.mock.calls[mockCard.mock.calls.length - 1][0].cabin).toBeUndefined();
+  });
+
+  it.each([
+    [0, "20 dk"],      // süre doldu: planlanan süre
+    [595, "10:05"],    // yarıda durduruldu: gerçekten geçen süre
+  ])("bitince satır ne kadar sürdüğünü yazar (kalan %i sn → %s)", async (remainingSec, text) => {
+    mockSession = { ...ON, remainingSec, elapsedSec: 1200 - remainingSec };
+    const u = await open();
+    mockSession = {};
+    u.rerender(<ControlScreen />);
+    await act(async () => {});
+    expect(u.getByTestId("kontrol-gozlem-satiri")).toHaveTextContent(new RegExp(text));
+  });
+
+  it("Manuel'de satırların düzeni genişliğe uyar: telefonda katlı, gelişmiş kutulara yer yoksa iki sıra, genişte sütun", async () => {
+    mockMemory.current = { sekme: "manual" };
+    const narrow = { ...WIDE, width: 780 };
+    for (const [size, advanced, layout] of [[PHONE, false, "compact"], [narrow, false, "columns"], [narrow, true, "stacked"], [{ ...WIDE, width: 1700 }, true, "columns"]] as const) {
+      windowSize(size);
+      const u = await open();
+      if (advanced) await press(u, "kontrol-gelismis");
+      mockRow.mockClear();
+      u.rerender(<ControlScreen />);
+      expect([size.width, advanced, [...new Set(mockRow.mock.calls.map(([p]) => p.layout))]]).toEqual([size.width, advanced, [layout]]);
+      u.unmount();
+    }
   });
 });

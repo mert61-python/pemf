@@ -882,17 +882,16 @@ export function ControlScreen() {
 
   // ── Seans-sonrası gözlem notu prompt'u (PyQt observation-notes) ──
   type ObsSess = {
-    patientName: string; mode?: string; frequency?: number; intensity?: number; durationMinutes?: number; obsKey?: number;
+    patientName: string; mode?: string; frequency?: number; intensity?: number; durationMinutes: number; obsKey?: number;
     /** D1.66: notun yazılacağı seansın DB kimliği. */
     dbSessionId?: number | null;
-    /** Seans planlanan süreyi doldurdu mu; doldurmadıysa kaç saniye sürdü (satırda yazar). */
-    tamam?: boolean;
-    gecenSn?: number;
   };
+  /** Biten seansın satırı: planlanan süreyi doldurdu mu; doldurmadıysa kaç saniye sürdü. */
+  type EndedSess = ObsSess & { tamam: boolean; gecenSn: number };
   /** Süren seansın son görülen geçen / kalan süresi — bitince sayaç sıfırlanır, satır ne kadar sürdüğünü buradan yazar. */
   const sonSureRef = useRef({ gecenSn: 0, kalanSn: 0 });
   if (isActive) sonSureRef.current = { gecenSn: shownElapsed, kalanSn: shownRemaining };
-  const [obsSession, setObsSession] = useState<ObsSess | null>(null);
+  const [obsSession, setObsSession] = useState<EndedSess | null>(null);
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSess | null>(null);
@@ -982,7 +981,7 @@ export function ControlScreen() {
     // bayrağı seansı kapatmadan ÖNCE kurar. `?.`: kancayı sahte eden eski kapılar alanı vermez (teyitli sayılır).
     if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current && !durdurmaTeyitsiz?.()) {
       const { gecenSn, kalanSn } = sonSureRef.current;
-      setObsSession({ ...lastSessionRef.current, gecenSn, tamam: (lastSessionRef.current.durationMinutes ?? 0) > 0 && kalanSn <= BITIS_PAYI_SN });
+      setObsSession({ ...lastSessionRef.current, gecenSn, tamam: lastSessionRef.current.durationMinutes > 0 && kalanSn <= BITIS_PAYI_SN });
     }
     if (prevActiveRef.current && !isActive) {
       setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
@@ -1451,7 +1450,7 @@ export function ControlScreen() {
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
         <Notice testID="kontrol-gozlem-satiri" icon={<CircleCheck />}
           title={obsSession.tamam ? t("hasta.gozlem.tamamlandi") : t("hasta.gozlem.bitti")}
-          text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn ?? 0)].filter(Boolean).join(" · ")}
+          text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn)].filter(Boolean).join(" · ")}
           action={(
             <View style={styles.noteActions}>
               <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}

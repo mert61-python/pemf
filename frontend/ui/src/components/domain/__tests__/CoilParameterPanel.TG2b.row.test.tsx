@@ -6,6 +6,7 @@ jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPos
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
+import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { CoilColumnsHeader, CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
 const coil = {
@@ -58,6 +59,9 @@ describe("telefonda satır", () => {
 });
 
 describe("bilgisayarda satır", () => {
+  beforeEach(() => { wideWindow(); });
+  afterEach(() => { jest.restoreAllMocks(); });
+
   it("kutuların adı sütun başlığında yazar, sesli okumada kutuda kalır; duty ve faz yalnız Gelişmiş açıkken", () => {
     const u = draw({ layout: "columns", showAdvanced: false });
     expect(u.getByLabelText("Frekans (Hz)")).toBeTruthy();
@@ -137,5 +141,9 @@ describe("seans sürerken", () => {
   it("bildirilmeyen değer kısa çizgidir, 0 uydurulmaz", () => {
     const u = draw({ ...RUNNING, frequencyHz: 0, dutyCycle: 0, dutyEtkin: null, fazDerece: null });
     expect(u.getAllByText("-")).toHaveLength(6); // Hz · DC% · uygulanan · faz · mT · sıcaklık
+    u.rerender(<CoilParameterPanel {...coil} {...RUNNING} frequencyHz={0} dutyCycle={0} dutyEtkin={null} fazDerece={null} akimOlcumu />);
+    expect(u.getAllByText("-")).toHaveLength(7); // akım kanalı açık ama bu bobinde ölçülmedi
+    u.rerender(<CoilParameterPanel {...coil} {...RUNNING} akimOlcumu currentA={1.2345} measuredFields={["currentA"]} />);
+    expect(u.getByText(/^1[.,]23[45]$/)).toBeTruthy();
   });
 });
