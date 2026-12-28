@@ -24,6 +24,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { serviceConfig, servisTabanlariniCoz, setStoredDeviceId, updateServiceConfig } from "@/services/config";
+import { deviceConnected } from "@/services/deviceData";
 import { uzakCihaziKimlikleCoz, uzakCihaziKodlaCoz } from "@/services/deviceRegistry";
 import { checkHealth, exchangeCodeForToken, kimlikYoluErisimi } from "@/services/discovery";
 import { isPrivateHost } from "@/services/duzHttpKapisi";
@@ -240,6 +241,7 @@ async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
     } catch {
       // Adres kalıcı yazılamadıysa oturum içi bağlantı yine çalışır; sonraki açılışta keşif devreye girer.
     }
+    deviceConnected(deviceId); // DA-57: önceki cihazın hastası / listesi yeni cihazda kalmaz
 
     return { durum: "ok", url, deviceId };
   } catch {

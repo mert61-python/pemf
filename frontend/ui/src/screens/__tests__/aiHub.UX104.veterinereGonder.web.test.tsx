@@ -162,6 +162,33 @@ it("KRİTİK BG40: bilgisayarda düğme 'gönder' demez; PDF Raporlar klasörün
   expect(kutu()).toBeNull();
 });
 
+/** Tarayıcının indirdiği dosyaların adı (`<a download>` tıklanınca). */
+async function inenAdlar(is: () => Promise<void>): Promise<string[]> {
+  const adlar: string[] = [];
+  const tikla = jest.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { adlar.push(this.download); });
+  try { await is(); } finally { tikla.mockRestore(); }
+  return adlar;
+}
+
+it("KRİTİK BG21: inen raporun adında hayvan ve analiz günü var (sunucunun verdiği ad); bilgisayarda ekrana yazılan ad da odur", async () => {
+  mockHastaAdi = "Şeker";
+  const ad = "PEMF_Yapay_Zeka_Şeker_2026-12-28_51.pdf";
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 51, (y) => (y === "/ai/log/51/pdf"
+    ? { blob: new Blob(["%PDF-1.4"], { type: "application/pdf" }), basliklar: { "content-disposition": `attachment; filename*=utf-8''${encodeURIComponent(ad)}` } }
+    : undefined));
+  expect(await inenAdlar(async () => { await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu")); await s.bosalt(6); })).toEqual([ad]);
+
+  await s.sok(); s = new Sahne();
+  mockBuMakinede = true;
+  mockHastaNo += 1;
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 52,
+    (y) => (y === "/ai/log/52/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf", ad: ad.replace("_51", "_52") }] : undefined));
+  await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
+  await s.bosalt(6);
+  expect(document.querySelector('[data-testid="pet-rapor-kaydedildi"]')!.textContent)
+    .toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_Yapay_Zeka_Şeker_2026-12-28_52.pdf" }));
+});
+
 const isaret = () => document.querySelector('[data-testid="gecmise-kaydet"] [role="checkbox"]') as HTMLElement | null;
 
 it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir, düğmesi kalkar; yeniden konunca yeni kayıt + düğmesi gelir; ekrandan çıkıp dönünce aynı", async () => {

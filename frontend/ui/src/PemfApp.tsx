@@ -28,6 +28,7 @@ import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
+import { forgetDeviceData, onDeviceDataForgotten } from "@/services/deviceData";
 import { clearReportCache } from "@/services/reportCache";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
 import { useEslesmemis } from "@/hooks/useEslesmemis";
@@ -97,7 +98,8 @@ function SeansSonuIletisi() {
 /**
  * BG90: bu telefonun eşleşmesi kaldırıldı → açık ekran (hasta adları) yerinde kalmaz; seçili hasta düşer, ekran yeniden kurulur. İki koşul
  * birlikte ve hangi sırada gelirse gelsin (geç gelen veri): "eşleştirilmemiş" yanıtı + kapalı soket — başka cihazın yanıtı canlı bağlantıyla açık
- * ekranı bozmaz. Reddedilen soket 30 sn'de bir yeniden açılıp kapanır → kayıp başına BİR kez.
+ * ekranı bozmaz. Reddedilen soket 30 sn'de bir yeniden açılıp kapanır → kayıp başına BİR kez. Bağlantı başka cihaza geçince de aynısı
+ * (`services/deviceData`, DA-57).
  */
 function PairingLossGuard({ onLost }: { onLost: () => void }) {
   const { wsConnected, gercekWsConnected } = useLiveData();
@@ -105,13 +107,16 @@ function PairingLossGuard({ onLost }: { onLost: () => void }) {
   const unpaired = useEslesmemis();
   const connected = gercekWsConnected ?? wsConnected;
   const handled = useRef(false);
+  useEffect(() => onDeviceDataForgotten(() => {
+    silinenHastayiBirak?.("hepsi");
+    onLost();
+  }), [silinenHastayiBirak, onLost]);
   useEffect(() => {
     if (!unpaired) handled.current = false;
     if (!unpaired || connected || handled.current) return;
     handled.current = true;
-    silinenHastayiBirak?.("hepsi");
-    onLost();
-  }, [unpaired, connected, silinenHastayiBirak, onLost]);
+    forgetDeviceData();
+  }, [unpaired, connected]);
   return null;
 }
 
