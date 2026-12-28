@@ -17,6 +17,7 @@ import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, Vie
 import * as Haptics from "expo-haptics";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Design } from "@/theme/design";
 import { colors, motion, radius } from "@/theme/tokens";
@@ -66,6 +67,7 @@ export function Button({
   const lastLabelRef = useRef<string | undefined>(undefined);
   const scale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
+  const fontScaleKey = useFontScaleKey(); // DA-50: yazı boyu uygulama açıkken büyütülünce yazı yeniden ölçülür
 
   const inactive = disabled || loading;
   const color = disabled ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
@@ -130,6 +132,7 @@ export function Button({
       {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
           ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
       <Text
+        key={fontScaleKey}
         style={[s.label, variant === "primary" && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
         numberOfLines={2}
         adjustsFontSizeToFit

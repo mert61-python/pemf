@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   baslikSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.md },
-  baslikMetni: { flexGrow: 1, flexShrink: 1, flexBasis: rs(160) },
+  baslikMetni: { flexGrow: 1, flexShrink: 1, flexBasis: rs(160), minWidth: rs(160) }, // DA-50: uzun adda düğme alt satıra iner, ad sıkışmaz
   baslik: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
   alt: { color: colors.textMuted, fontSize: typography.small },
   govde: { gap: spacing.md },

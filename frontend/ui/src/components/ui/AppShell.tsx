@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
@@ -8,6 +8,7 @@ import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
@@ -39,6 +40,7 @@ import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
 import type { Olculebilir } from "@/utils/gorunurAlan";
+import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
@@ -198,10 +200,13 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
+  const fontScaleKey = useFontScaleKey();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
   // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
   const kaydirmaRef = useRef<ScrollView>(null);
+  // DA-52: the open screen asks for one of its parts (Settings section) to be brought to the top.
+  const scrollTo = useCallback((target: Olculebilir) => scrollAreaTo(kaydirmaRef.current as ScrollArea, target, spacing.md), []);
   const altOrtuRef = useRef(0);
   // INC-A-1: telefonda altta görünen tostun bandı da alanın altını örter (tost düğmeyi 3–4 sn gizler) → ölçü payı ikisinin büyüğü.
   const tostBandi = useAltTostBandi();
@@ -668,7 +673,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
 
         <TanitimlarPenceresi acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
-        <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} />
+        <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
 
         {/* ⚠️ 2026-08-13 — İKİNCİ TUR. İlk denemede şerit "daha önce eşleşilmiş mi" diye
             `getStoredDeviceId()`e bakıyordu ve eşleşme yoksa rehberi açıyordu. YANLIŞ SİNYALDİ:
@@ -759,7 +764,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <RecoveryCodeBanner rota={activeRoute} klavyeAcik={klavye.acik} />
           )}
           <ShellLayoutProvider value={icerikGenislik}>
-            <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
+            <ScrollToProvider value={scrollTo}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -820,7 +825,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               testID="menu-daha-fazla"
             >
               <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
-              <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
+              <Text key={fontScaleKey} style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -910,6 +915,8 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
   icon: LucideIcon; active: boolean; compact: boolean; rail?: boolean; danger?: boolean; onPress: () => void;
 }) {
   const tint = danger ? colors.danger : active ? colors.primary : colors.textMuted;
+  const fontScaleKey = useFontScaleKey();
+  const shrinks = compact === true && Platform.OS !== "web" && !/\s/.test(text ?? label);
   return (
     <Pressable
       accessibilityLabel={label}
@@ -927,13 +934,17 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
       <Icon size={18} color={tint} />
       {/* UX-108 (yan telefon 824×384: "yazısız 7 simgelik sütun"): rayda da ad yazılır — kısa ad, ortalı, iki satıra iner (kesilmez). */}
       <Text
+        key={fontScaleKey}
         style={[
           compact ? styles.bottomLabel : rail ? styles.railLabel : styles.navLabel,
           active && styles.navLabelActive,
           danger && { color: colors.danger },
         ]}
         // SHP-13 e + SHP-20: ad iki satıra iner, kesilmez ("Daha Fa…", büyük yazıda "Ana Ekra…"); BG72: kenar çubuğunda da ("Experiment (AI …").
-        numberOfLines={2}
+        // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
+        numberOfLines={shrinks ? 1 : 2}
+        adjustsFontSizeToFit={shrinks}
+        minimumFontScale={0.7}
       >
         {text ?? label}
       </Text>

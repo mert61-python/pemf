@@ -24,6 +24,8 @@ try {
 } catch {
   /* ignore */
 }
+/** Uygulamanın sürümü; okunamadıysa boş ("0.0.0" kullanıcıya gösterilmez). */
+export const appVersion = (): string => (APP_VERSION === "0.0.0" ? "" : APP_VERSION);
 
 function vtuple(v: string): number[] {
   try {

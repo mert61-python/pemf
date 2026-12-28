@@ -73,7 +73,7 @@ it("KRİTİK R4b-F.2 (S5): taban Uygula, SİLİNMİŞ fantom derinliğini geri D
   await yaz(e, "taban-uzaklik", "36,84");
   mockPost.mockResolvedValue({ durum: { ...DURUM, tabanYukseltmesiCm: 1.96 } });
   await bas(e, "taban-uygula");
-  expect(kutular(e)).toEqual(["3", "", "9.9", "8.6", "36.8"]);
+  expect(kutular(e)).toEqual(["3", "", "9,9", "8,6", "36,8"]);
 });
 
 it("KRİTİK R4b-F.2: fantom Kaydet, SİLİNMİŞ taban uzaklığını geri DOLDURMAZ; fantom kutuları sunucudaki değeri gösterir", async () => {
@@ -82,7 +82,7 @@ it("KRİTİK R4b-F.2: fantom Kaydet, SİLİNMİŞ taban uzaklığını geri DOLD
   await yaz(e, "fantom-kalinlik", "4");
   mockPost.mockResolvedValue({ durum: { ...DURUM, fantom: { kalinlikCm: 4, tumorDerinligiCm: 1.5, boyCm: [9.9, 8.6] } } });
   await bas(e, "fantom-kaydet");
-  expect(kutular(e)).toEqual(["4", "1.5", "9.9", "8.6", ""]);
+  expect(kutular(e)).toEqual(["4", "1,5", "9,9", "8,6", ""]);
 });
 
 it("KRİTİK R4b-F.2 (S2): Kaydet SÜRERKEN fantom ve taban kutuları KİLİTLİ; yanıt gelince açılır, kutu sunucudaki değeri gösterir", async () => {
@@ -96,7 +96,7 @@ it("KRİTİK R4b-F.2 (S2): Kaydet SÜRERKEN fantom ve taban kutuları KİLİTLİ
   await act(async () => { coz({ durum: { ...DURUM, fantom: { kalinlikCm: 3, tumorDerinligiCm: 2, boyCm: [9.9, 8.6] } } }); });
   await act(async () => {});
   expect(yazilabilir(e)).toEqual([true, true, true, true, true]);
-  expect(kutular(e)).toEqual(["3", "2", "9.9", "8.6", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "2", "9,9", "8,6", "38,8"]);
 });
 
 it("GEÇ GELEN VERİ: açılışta fantom ayarı GELMEMİŞKEN taban Uygula yanıtındaki fantom değerleri YİNE yazılır (hiç gelmemiş alan)", async () => {
@@ -105,11 +105,11 @@ it("GEÇ GELEN VERİ: açılışta fantom ayarı GELMEMİŞKEN taban Uygula yan�
   await act(async () => {});
   // UX-034: fantom ayarı yokken kat KENDİLİĞİNDEN açık — kapalıysa aç
   if (!e.queryByTestId("kabin-kalibrasyonu-numune")) await bas(e, "numune-ac");
-  expect(kutular(e)).toEqual(["", "", "", "", "38.8"]);
+  expect(kutular(e)).toEqual(["", "", "", "", "38,8"]);
   await yaz(e, "taban-uzaklik", "36,84");
   mockPost.mockResolvedValue({ durum: { ...DURUM, tabanYukseltmesiCm: 1.96 } });
   await bas(e, "taban-uygula");
-  expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "36.8"]);
+  expect(kutular(e)).toEqual(["3", "1,5", "9,9", "8,6", "36,8"]);
 });
 
 it("KARŞIT (R4-B.2 AYNEN): İşaretleri denetle (kullanıcı eylemi) boş kutuyu sunucudaki değerle DOLDURUR — kayıt değil, denetim", async () => {
@@ -117,5 +117,5 @@ it("KARŞIT (R4-B.2 AYNEN): İşaretleri denetle (kullanıcı eylemi) boş kutuy
   await yaz(e, "fantom-derinlik", "");
   mockPost.mockResolvedValue({ isaret: { gecerli: true, yazildi: false, eylem: null }, image_base64: null, kareBoyutu: null, durum: DURUM });
   await bas(e, "isaret-denetle");
-  expect(kutu(e, "fantom-derinlik")).toBe("1.5");
+  expect(kutu(e, "fantom-derinlik")).toBe("1,5");
 });

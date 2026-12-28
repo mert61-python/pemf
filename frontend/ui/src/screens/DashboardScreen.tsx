@@ -217,8 +217,6 @@ export function DashboardScreen() {
   // INC-A-39 (1): pencere (RN Modal, içinde ACİL DURDUR yok) kayan ACİL DURDUR görünürken AÇILMAZ — kural Kontrol'le tek kaynak.
   const gozlemGosterilebilir = useGozlemNotuGosterilebilir(snapshot);
   const { isCompact } = useResponsive();
-  // INC-A-79 (2) (Y743, telefon kontrolü): veterinerin cihaz özeti dar ekranda dört satıra sıkışmaz.
-  const darTekSutun = isCompact && !arastirmaProfili;
   // Geç gelen veri: listeler bağlantı gelince ve seans / sürüş bitince yeniden okunur (S-242.5).
   const tazele = `${wsConnected}|${hardwareRunning}`;
   // INC-A-38 + DOG-3: sayfalı istek (limitsiz /patients tüm tabloyu deşifre eder); kapsam aşağıda istemcide süzülür.
@@ -321,7 +319,7 @@ export function DashboardScreen() {
           </Text>
         </View>
         <Text
-          style={[styles.cihazOzet, darTekSutun && styles.cihazOzetDar, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
+          style={[styles.cihazOzet, isCompact && styles.cihazOzetDar, ozet.ton === "uyari" && styles.ozetUyari, ozet.ton === "tehlike" && styles.ozetTehlike]}
           // P8 (INC-A-39 (3)): satır sınırı YOK — EN uzun özet kırpılmaz, sarar.
           testID="ana-cihaz-ozeti"
         >
@@ -587,7 +585,7 @@ const styles = StyleSheet.create({
   // UX-008 / UX-007: tek cihaz satırı + katlı ayrıntı.
   cihazSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   cihazOzet: { flexShrink: 1, flexGrow: 1, flexBasis: rs(160), color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  // INC-A-79 (2): en az genişlik yoksa satır hiç kırılmıyor, özet 41 birime sıkışıp dört satır oluyordu; varken "Ayrıntı" alt satıra iner.
+  // INC-A-79 (2) · DA-50 (araştırmada da): en az genişlik yoksa satır hiç kırılmıyor, özet 41 birime sıkışıp dört satır oluyordu; varken "Ayrıntı" alt satıra iner.
   cihazOzetDar: { minWidth: rs(160) },
   ozetUyari: { color: colors.warning },
   ozetTehlike: { color: colors.danger },

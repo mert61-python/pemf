@@ -56,6 +56,7 @@
     "yakinlastir": "Yakınlaştır"
   },
   "grafik": {
+    "bosIpucu": "Bobinler çalışınca grafik dolar.",
     "veriBekleniyor": "Sensör verisi bekleniyor…"
   },
   "guncelleme": {
@@ -136,7 +137,7 @@
     "simulasyon": "Etki Simülasyonu",
     "simulasyonAlt": "Manyetik alanın dostumuza etkisini görselleştirin.",
     "simulasyonAltArastirma": "Manyetik alanın örnek üzerindeki etkisini görselleştirin.",
-    "teshisAlt": "Kamera üzerinden otonom ağrı analizi ve seans.",
+    "teshisAlt": "Fotoğraf, ses ve bulgulardan ağrı ve hastalık ön değerlendirmesi.",
     "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre).",
     "teshisAltEvSahibi": "Fotoğraf, ses ve belirtilerden ön değerlendirme."
   },

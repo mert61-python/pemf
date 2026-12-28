@@ -156,14 +156,16 @@ describe("INC-A-79 (2) — dar veteriner Ana Ekran: cihaz özeti dört satıra s
     expect(duz(u.getByTestId("ana-cihaz-durumu").props.style).flexWrap).toBe("wrap"); // alt satıra inebilmesinin koşulu
   });
 
-  it("KARŞIT: geniş ekranda ve araştırmada özetin stili AYNEN (en az genişlik yok)", async () => {
+  it("KRİTİK (DA-50, K-G88-1): araştırmada da aynı kural", async () => {
+    mockMod = "researcher";
+    pencere(384, 800);
+    expect(ozet(await ciz()).minWidth).toBe(rs(160));
+  });
+
+  it("KARŞIT: geniş ekranda özetin stili AYNEN (en az genişlik yok)", async () => {
     pencere(1366, 768);
     const genis = await ciz();
     expect(ozet(genis)).toMatchObject({ flexShrink: 1, flexGrow: 1, flexBasis: rs(160) });
     expect(ozet(genis).minWidth).toBeUndefined();
-    genis.unmount();
-    mockMod = "researcher";
-    pencere(384, 800);
-    expect(ozet(await ciz()).minWidth).toBeUndefined();
   });
 });

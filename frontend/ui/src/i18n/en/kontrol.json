@@ -212,6 +212,7 @@
       "hazir": "Preset points — tap to fill in the position:",
       "kaydedilemedi": "The position could not be saved — check the connection and try again.",
       "kaydet": "Save position",
+      "kutuBos": "Type a number in: {{alanlar}}. If the position is not known, press “{{serbest}}”.",
       "not": "Note (optional)",
       "on": "From the front ledge (cm)",
       "saatGecersiz": "Enter the time as HH:MM:SS (e.g. 18:07:30).",
