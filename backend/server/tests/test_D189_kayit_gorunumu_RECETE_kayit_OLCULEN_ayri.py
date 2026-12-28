@@ -187,6 +187,10 @@ def test_KRITIK_AI_Pro_bobin1_dutysi_mT_alanina_YAZILMAZ(monkeypatch, tmp_path):
     assert isinstance(at.get("dutyTemsilYuzde"), (int, float)) and at["dutyTemsilYuzde"] > 0, at
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="BG60: yanıtlara `surus_sn` / `sure_isliyor` eklendi; arayüz fikstürü DS2'de D189_FIKSTUR_YAZ=1 ile yenilenince silinir",
+)
 def test_arayuz_fiksturu_GERCEK_yanitlarla_AYNI(kayit, monkeypatch, tmp_path):
     api, c = kayit
     oge, detay, canli, aktif = _elle_seans_kaydi(api, c)

@@ -103,8 +103,9 @@ def install(
 
     ap.muhurlu_seans_yaz(ns.api, model=model, onay_hedefi=organ, sure_dk=minutes, db_session_id=db_session_id)
     for provider in ai_pro_hedef.SAGLAYICILAR.values():
-        monkeypatch.setattr(provider, "yukle", lambda: None, raising=False)
-        monkeypatch.setattr(provider, "son_odak_engel", None, raising=False)
+        # `setattr` geri alınırken sınıf yöntemini NESNEYE yazıp bırakır; sonraki testin sınıf yaması etkisiz kalır → sözlükten yamalanır.
+        monkeypatch.setitem(vars(provider), "yukle", lambda: None)
+        monkeypatch.setitem(vars(provider), "son_odak_engel", None)
     monkeypatch.setattr(ns.air, "_arastirma_aipro_kapisi", lambda s: None)
     monkeypatch.setattr(ns.air, "_kedi_aipro_surus_acik", lambda: True)
     monkeypatch.setattr(ns.air, "_localize_organ", cabin.localize)

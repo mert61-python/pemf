@@ -164,3 +164,14 @@ def test_a_frame_from_an_older_session_does_not_count_as_a_loss(ns, monkeypatch)
     monkeypatch.setattr(ns.air, "_ai_relocalize", False)
     assert ns.air._frame_kaybi({"onay": "eski-onay"}) == (0, False)
     assert ns.air._ai_relocalize is False and ns.air._dogrulama["kayip"] is False
+
+
+def test_the_rig_leaves_no_trace_on_the_shared_providers(ns):
+    """Sağlayıcılar tekildir: benzetim kabini yamasını nesnede bırakırsa sonraki testin sınıf yaması sessizce etkisiz kalır."""
+    from pemf_backend.ai import ai_pro_hedef
+
+    once = {ad: dict(vars(s)) for ad, s in ai_pro_hedef.SAGLAYICILAR.items()}
+    with pytest.MonkeyPatch.context() as mp:
+        sim.install(ns, mp, sim.SimulatedCabin(ns, measure_s=0.3, end_s=1.0), "petri", sim.MODELS[0][1])
+        assert "yukle" in vars(ai_pro_hedef.SAGLAYICILAR["petri"]), "aparat modeli yamalamadı"
+    assert {ad: dict(vars(s)) for ad, s in ai_pro_hedef.SAGLAYICILAR.items()} == once
