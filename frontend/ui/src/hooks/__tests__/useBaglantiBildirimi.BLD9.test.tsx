@@ -132,6 +132,18 @@ it("KRİTİK (DG-2, sıra): önce ÖNDEYKEN kopup sonra ekran kilitlenirse haber
   expect(telefon.gorulen).toEqual([KOPTU]);
 });
 
+it("KRİTİK (geç gelen veri): hizmetin çalıştığı bilgisi kopmadan SONRA gelirse haber yine kurulur", async () => {
+  mockIzleniyor = false; // Android hizmeti başlattı ama olayı henüz ulaşmadı (seans başlar başlamaz ekran kilitlendi)
+  await kur();
+  await ciz({ onPlanda: false });
+  await ciz({ bagli: false });
+  expect(telefon.alarmlar.size).toBe(0);
+  mockIzleniyor = true;
+  await ciz();
+  await gecsin(31);
+  expect(telefon.gorulen).toEqual([KOPTU]);
+});
+
 it("bağlantının arkadayken 30 sn dolmadan döndüğü görülürse alarm iptal; sonraki kopma baştan sayılır", async () => {
   await kur();
   await ciz({ onPlanda: false });

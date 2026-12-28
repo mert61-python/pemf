@@ -144,6 +144,10 @@ describe("BG61 — araştırmada yedek iletileri 'hasta / örnek' der", () => {
     yanit = (yol) => (yol === "/data/export" ? sahteYanit({ status: "success", data_b64: "UEVNRg==", counts: { patients: 3 } })
       : yol === "/data/import" ? sahteYanit({ status: "success", counts: { patients: 1, patient_db_zaten_vardi: 2, patient_db_basarisiz: 1 } }) : null);
     try {
+      mockArastirma = false; // GEÇ GELEN VERİ: profil ekran çizildikten sonra öğrenilir → iletiler yine araştırmanın
+      serviceConfig.apiBaseUrl = "http://192.168.1.50:8000/api";
+      await s.ciz(<SettingsScreen baslangicBolumu="yedek" />);
+      mockArastirma = true;
       await ekran("http://192.168.1.50:8000/api");
       await s.tikla("Bu cihazdaki tüm kayıtları şifreli dosyaya aktar");
       await s.yaz("Yedek parolası", PAROLA);

@@ -225,7 +225,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     } catch {
       showToast(t("ayarlar.yedek.kaydedilemedi"), "error");
     }
-  }, [showToast, parolaSor, tasimaBitti, t]);
+  }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
 
   const iceAktar = useCallback(async () => {
     const inp = document.createElement("input");
@@ -282,7 +282,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       );
     };
     inp.click();
-  }, [showToast, parolaSor, tasimaBitti, t]);
+  }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
   // Klinik/profil bilgisi artık KAYIT (login) formunda toplanır (Supabase user_metadata) → burada salt-okunur gösterilir.
   const [settings, setSettings] = useState({
     ble_gateway_mac: "",

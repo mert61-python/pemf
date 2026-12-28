@@ -74,7 +74,7 @@ export function useBaglantiBildirimi(g: BaglantiBildirimiGirdisi): void {
     ekle(async () => {
       yeni.kabul = await ref.current.gonder(ileti("bildirim.baglanti.koptu"), KOPMA_ESIGI_SN);
     });
-  }, [g.bagli, g.onPlanda]);
+  }, [g.bagli, g.onPlanda, g.acik]); // `acik` sonradan gelir: hizmetin başladığı olayı kopmadan sonra ulaşabilir
 
   // Uygulama kapatılıp yeniden açıldıysa önceki çalışmadan kalan alarm / haber artık doğru değildir.
   useEffect(() => {
