@@ -61,6 +61,13 @@ it("KRİTİK: iki kutu da boşken basınca iki neden kendi kutusunun altında ya
   expect(mockSignIn).not.toHaveBeenCalled();
 });
 
+it("yalnız şifre boşsa yalnız o kutu işaretlenir", async () => {
+  const u = render(<AuthScreen />);
+  await type(u, "E-posta adresi", "a@ornek.com");
+  await press(u, "Giriş Yap");
+  expect(invalid(u)).toEqual(["Şifre"]);
+});
+
 it.each([
   ["e-posta / şifre uyuşmadı → iki kutu da işaretli, neden şifre kutusunun altında (s. 129)", { ok: false, error: "E-posta veya şifre hatalı.", wrongCredentials: true }, "E-posta veya şifre hatalı.", ["E-posta adresi", "Şifre"]],
   ["sunucuya ulaşılamadı → kutular suçlanmaz", { ok: false, error: "Sunucuya ulaşılamadı." }, "Sunucuya ulaşılamadı.", []],

@@ -25,6 +25,7 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://x/api" } }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+let mockHaveRealData = true;
 const mockSnap = {
   gateway: "online", mqtt: "online", stm: "online", patient: null,
   activeTreatment: { isActive: false, mode: "Manuel", frequencyHz: 10, intensityMt: 1, remainingMin: 10, elapsedSec: 0, durationSec: 600 },
@@ -34,7 +35,7 @@ const mockSnap = {
 };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
+    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: mockHaveRealData, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -78,6 +79,7 @@ const press = async (u: Screen, id: string) => { await act(async () => { fireEve
 const startDisabled = (u: Screen) => u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState.disabled;
 
 beforeEach(() => {
+  mockHaveRealData = true;
   mockHasta = null;
   mockMode = "veterinarian";
   mockSession = {};
@@ -227,6 +229,16 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(row("bobin")).toHaveTextContent("Bobin1, 3");
     for (const id of [1, 3]) await act(async () => { fireEvent.press(u.getByLabelText(`Bobin ${id}, seçili, çevrimiçi`)); });
     expect(row("bobin")).toHaveTextContent("Bobinseçilmedi");
+  });
+
+  it("SIRA (veri geç gelir): ilk durum gelmeden 'cihaz bulunamadı' denmez; gelince yazar", async () => {
+    mockSnap.stm = "warning";
+    mockHaveRealData = false;
+    const u = await open();
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    mockHaveRealData = true;
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-cihaz-yok")).toBeTruthy();
   });
 
   it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, takılınca kalkar; düğmenin kilidi değişmez", async (sekme) => {
