@@ -901,6 +901,7 @@
       "yapayZeka": "PEMF_Yapay_Zeka"
     },
     "hata": {
+      "adBirdenCokHasta": "Rapor hazırlanmadı: bu adla birden çok hasta kayıtlı, seansları birbirine karışırdı. Geçmiş ekranında yalnız istediğiniz hastanın seanslarını seçip raporu oradan alın.",
       "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
       "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
       "dbHazirDegil": "Geçmiş veritabanı hazır değil",

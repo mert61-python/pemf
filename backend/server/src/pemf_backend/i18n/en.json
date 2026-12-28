@@ -901,6 +901,7 @@
       "yapayZeka": "PEMF_AI"
     },
     "hata": {
+      "adBirdenCokHasta": "The report was not created: more than one patient has this name, so their sessions would be mixed. On the History screen, select only the sessions of the patient you want and create the report there.",
       "aiKaydiSecilmedi": "No records were selected to delete.",
       "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "dbHazirDegil": "The history database is not ready",

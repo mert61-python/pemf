@@ -92,7 +92,9 @@ def _seans(o, *, hasta=True, sure_sn=4.0, dakika=0, kosular=((5, 7.8, 25.0, 0.0)
     """Sahibin seansının eşi: hasta kaydı (hasta DB) + ayna satır bağı + gerçek damgalar + bobin koşuları (bobin, Hz, duty, mT)."""
     pid = None
     if hasta:
-        kimlik = o.hdb.add_patient(dict(HASTA))
+        # her çağrı AYNI hastanın yeni bir seansı: ikinci bir "Pamuk" açılmaz (aynı adlı iki hastada adla istenen rapor verilmez)
+        kayitli = [p["id"] for p in o.hdb.get_all_patients() if p["name"] == HASTA["name"]]
+        kimlik = kayitli[0] if kayitli else o.hdb.add_patient(dict(HASTA))
         # başlatmadaki ayna satır (yalnız ad + kimlik — tür / ırk / yaş TAŞIMAZ)
         pid = o.db.upsert_patient({"name": "Pamuk", "patient_uuid": kimlik})
     sid = o.db.start_session(treatment_mode="Manuel", patient_name="Pamuk")

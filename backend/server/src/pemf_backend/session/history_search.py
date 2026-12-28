@@ -42,14 +42,15 @@ def matches(session: dict, query: str) -> bool:
 
 
 def find_sessions(
-    db, query: str, *, limit: int, before_id: int | None = None, profile: str | None = None
+    db, query: str, *, limit: int, before_id: int | None = None, profile: str | None = None, **patient
 ) -> list[dict]:
-    """Eşleşen seanslar (yeniden eskiye), en çok `limit`. `limit`ten az dönerse geçmişte başka eşleşme YOKTUR."""
+    """Eşleşen seanslar (yeniden eskiye), en çok `limit`. `limit`ten az dönerse geçmişte başka eşleşme YOKTUR. `patient`: tek hastanın
+    süzgeci (`patient_identity.session_filter`)."""
     wanted = _plain(query)
     limit = max(1, min(int(limit), _PAGE))
     found: list[dict] = []
     while True:
-        page = db.get_session_history(limit=_PAGE, before_id=before_id, profil=profile)
+        page = db.get_session_history(limit=_PAGE, before_id=before_id, profil=profile, **patient)
         for s in page:
             if matches(s, wanted):
                 found.append(s)
