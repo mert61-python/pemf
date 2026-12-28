@@ -6,7 +6,7 @@
  * native'de RN Modal ayrı penceredir, kabuğun kayan ACİL DURDUR'unu ve Kontrol'ün yapışkan düğmesini ÖRTER; sihirbaz perdesi dokunuşu
  * yutuyordu (çıkış yalnız ✕ / Bitir / geri tuşu).
  * SÖZLEŞME (native): donanım sürülürken / durumu belirsizken (bobin çalışıyor · seans · STM koptu · modül sürüyor · teyitsiz durdurma)
- * 'Servis ›' ve 'Kabini hazırla' PASİF + neden GÖRÜNÜR; pencere açıkken sürüş BAŞLARSA pencere KAPANIR (Modal'ın üstüne ACİL DURDUR
+ * 'Servis' ve 'Kabini hazırla' PASİF + neden GÖRÜNÜR; pencere açıkken sürüş BAŞLARSA pencere KAPANIR (Modal'ın üstüne ACİL DURDUR
  * konamaz — kabuğunki görünür kalır). Sihirbaz perdesine dokunuş pencereyi kapatır. Web kolu: `….web.test.tsx` (pencere açık kalır,
  * KENDİ ACİL DURDUR'unu çizer).
  */
@@ -61,7 +61,7 @@ const yeniden = async (e: ReturnType<typeof render>) => {
 };
 const pasif = (e: ReturnType<typeof render>, id: string) => e.getByTestId(id).props.accessibilityState?.disabled === true;
 
-it("KRİTİK INC-B-23: Manuel sürüş (bobin çalışıyor, AI Pro DIŞI) varken 'Servis ›' PASİF + neden görünür; basınca pencere AÇILMAZ", async () => {
+it("KRİTİK INC-B-23: Manuel sürüş (bobin çalışıyor, AI Pro DIŞI) varken 'Servis' PASİF + neden görünür; basınca pencere AÇILMAZ", async () => {
   mockSnap = MANUEL;
   const e = await kart();
   expect(pasif(e, "kabin-kalibrasyonu-gelismis-ac")).toBe(true);
@@ -104,7 +104,7 @@ it("KRİTİK INC-B-23 (sıra): kurulum sihirbazı AÇIKKEN sürüş başlarsa (n
   expect(e.queryByTestId("kabin-kurulum")).toBeNull();
 });
 
-it("KRİTİK INC-B-23: STM koptuktan sonra (bobin durumu BİLİNMİYOR) 'Servis ›' PASİF kalır", async () => {
+it("KRİTİK INC-B-23: STM koptuktan sonra (bobin durumu BİLİNMİYOR) 'Servis' PASİF kalır", async () => {
   mockSnap = MANUEL;
   const e = await kart();
   mockSnap = { stm: "offline", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
@@ -114,7 +114,7 @@ it("KRİTİK INC-B-23: STM koptuktan sonra (bobin durumu BİLİNMİYOR) 'Servis 
   expect(e.queryByTestId("kabin-kalibrasyonu-surus-engeli")).not.toBeNull();
 });
 
-it("KRİTİK INC-B-23: geliştirici modülü sürerken ve teyitsiz durdurmadan sonra 'Servis ›' PASİF", async () => {
+it("KRİTİK INC-B-23: geliştirici modülü sürerken ve teyitsiz durdurmadan sonra 'Servis' PASİF", async () => {
   mockModul = true;
   const e = await kart();
   expect(pasif(e, "kabin-kalibrasyonu-gelismis-ac")).toBe(true);
@@ -129,7 +129,7 @@ it("KRİTİK INC-B-23: geliştirici modülü sürerken ve teyitsiz durdurmadan s
   expect(e.queryByTestId("kabin-kalibrasyonu-surus-engeli")).toBeNull();
 });
 
-it("KARŞIT INC-B-23: boştayken 'Servis ›' ve 'Kabini hazırla' etkin, neden satırı YOK", async () => {
+it("KARŞIT INC-B-23: boştayken 'Servis' ve 'Kabini hazırla' etkin, neden satırı YOK", async () => {
   const e = await kart();
   expect(pasif(e, "kabin-kalibrasyonu-gelismis-ac")).toBe(false);
   expect(e.queryByTestId("kabin-kalibrasyonu-surus-engeli")).toBeNull();

@@ -588,6 +588,7 @@
     "segmentasyon": {
       "altBaslik": "Outlines the cat's body."
     },
+    "tamamlandi": "Evaluation complete",
     "termal": {
       "altBaslik": "Evaluates temperature differences in the thermal image."
     },
@@ -830,8 +831,8 @@
       "kaydedildi": "Phantom setting saved.",
       "kaydet": "Save phantom setting"
     },
-    "fantomEksik": "⚠ Enter the phantom thickness — AI Pro preparation does not start without it (below, Sample settings). An empty tumor depth counts as 0 (surface).",
-    "fantomEksikKilitli": "⚠ The phantom thickness has not been entered. Stop the preparation, then enter it under Sample settings on this card.",
+    "fantomEksik": "Enter the phantom thickness — AI Pro preparation does not start without it (below, Sample settings). An empty tumor depth counts as 0 (surface).",
+    "fantomEksikKilitli": "The phantom thickness has not been entered. Stop the preparation, then enter it under Sample settings on this card.",
     "gorusAlani": "On the floor the camera does not see the first ~{{on}} cm from the front profile lip (blind zone) — place the sample inside the rings.",
     "hata": "The calibration request failed — try again.",
     "hesapla": "Calculate",
@@ -849,7 +850,7 @@
       "elleKalibrasyon": "Position from a manual (ruler) calibration ({{tarih}}). Once the cabin markers are visible, the position is found from the markers automatically.",
       "elleKapat": "Hide manual calibration",
       "guncel": "The position is up to date — the saved position matches the markers.",
-      "kareEski": "⚠ OLD image — from the {{saat}} check, not live. Press \"{{denetle}}\" for a current image.",
+      "kareEski": "OLD image — from the {{saat}} check, not live. Press \"{{denetle}}\" for a current image.",
       "kareEtiketi": "Cabin camera frame — markers found in green, not visible in gray",
       "kareSaati": "Image from the moment of the check — {{saat}} (not live)",
       "konumHesaplanmadi": "the position has not been calculated yet. Press 'Check markers'.",
@@ -927,8 +928,8 @@
     "lensBaslik": "Lens position and height (measured, cm) — checks the calibration; the base height setting uses it too",
     "lensSonKalibrasyondan": "From the last calibration (measured values) — use them as they are if the camera has not moved.",
     "numune": {
-      "ac": "Sample settings ▸",
-      "kapat": "Sample settings ▾",
+      "ac": "Sample settings",
+      "kapat": "Sample settings",
       "ozetFantom": "Phantom {{kalinlik}} cm",
       "ozetTaban": "Sample base +{{cm}} cm"
     },
@@ -966,7 +967,7 @@
     "plakaYuksekligi": "Plate height (cm)",
     "sahneYok": "The fixed scene in the calibration frame is weak — camera movement is checked only by the well spacing and the phantom cannot be driven. Stick a patterned tape on the cabin floor and calibrate again.",
     "servis": {
-      "ac": "Service ›",
+      "ac": "Service",
       "acEtiket": "Open cabin service (installer / technical support)",
       "baslik": "Cabin service",
       "belirsizKapali": "The connection to the board was lost and the coil state is unknown — cabin service and setup open once the board reconnects (EMERGENCY STOP is always available).",
@@ -1287,8 +1288,8 @@
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "hepsiSaglikli_one": "{{count}} well, healthy",
       "hepsiSaglikli_other": "{{count}} wells, all healthy",
-      "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position is listed below for each well.",
-      "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. A 3D position is listed below for each well.",
+      "kanserSiniflandi_one": "Cancer was classified in {{count}} well. The 3D positions of the wells are in the details.",
+      "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. The 3D positions of the wells are in the details.",
       "kanserYok": "No cancer finding was classified in the wells.",
       "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
@@ -1300,32 +1301,39 @@
   },
   "pro": {
     "adim": {
-      "hedef": "Target"
+      "etiket": "AI Pro steps: {{sira}} / {{toplam}}, {{ad}}",
+      "hazirlik": "Preparation",
+      "hedef": "Target",
+      "oneri": "Recommendation",
+      "seans": "Session"
     },
     "asama": {
-      "dogrulaniyor": "✓ {{organAdi}} seen — verifying ({{ardisik}}/{{onay}}) · waiting for the second measurement…",
-      "hayvanAraniyor": "🐾 Looking for the animal… point the camera at the patient{{gecikmeIpucu}}",
-      "hayvanGorunuyor": "🔎 The animal is visible, looking for {{organAdi}}… (turn the camera slightly){{gecikmeIpucu}}",
-      "konumlandi": "✓ {{organAdi}} located — confidence {{guvenYuzde}}%{{sinirda}} · calculating the recommendation…",
-      "sinirda": " ⚠️ borderline"
+      "dogrulaniyor": "{{organAdi}} seen — verifying ({{ardisik}}/{{onay}}) · waiting for the second measurement…",
+      "hayvanAraniyor": "Looking for the animal… point the camera at the patient{{gecikmeIpucu}}",
+      "hayvanGorunuyor": "The animal is visible, looking for {{organAdi}}… (turn the camera slightly){{gecikmeIpucu}}",
+      "konumlandi": "{{organAdi}} located — confidence {{guvenYuzde}}%{{sinirda}} · calculating the recommendation…",
+      "sinirda": " · borderline"
     },
     "asamaArastirma": {
-      "hedefAraniyor": "🔎 The {{ozne}} is visible, looking for the {{hedefEtiketiKucuk}}…{{gecikmeIpucu}}",
-      "kalibrasyonEngeli": "⚠️ {{hedefEtiketi}} position not measured — {{eylem}}",
-      "kameraOynamis": "⚠️ The camera has moved — the {{hedefEtiketi}} position cannot be verified, the coils will not run. Press «Check markers and continue»: the position is found again from the cabin markers.",
-      "kapiUyari": "⚠️ {{hedefEtiketi}} position not verified — {{uyari}}{{gecikmeIpucu}}",
-      "konumOlculemedi": "✓ {{hedefEtiketi}} found, but the position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
-      "konumlandi": "✓ {{hedefEtiketi}} located — confidence {{guvenYuzde}}% · calculating the recommendation…",
-      "ozneAraniyor": "🔎 Looking for the {{ozne}}… {{ozneIpucu}}{{gecikmeIpucu}}"
+      "hedefAraniyor": "The {{ozne}} is visible, looking for the {{hedefEtiketiKucuk}}…{{gecikmeIpucu}}",
+      "kalibrasyonEngeli": "{{hedefEtiketi}} position not measured — {{eylem}}",
+      "kameraOynamis": "The camera has moved — the {{hedefEtiketi}} position cannot be verified, the coils will not run. Press «Check markers and continue»: the position is found again from the cabin markers.",
+      "kapiUyari": "{{hedefEtiketi}} position not verified — {{uyari}}{{gecikmeIpucu}}",
+      "konumOlculemedi": "{{hedefEtiketi}} found, but the position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
+      "konumlandi": "{{hedefEtiketi}} located — confidence {{guvenYuzde}}% · calculating the recommendation…",
+      "ozneAraniyor": "Looking for the {{ozne}}… {{ozneIpucu}}{{gecikmeIpucu}}"
+    },
+    "ayarlar": {
+      "degistir": "Change settings",
+      "deney": "Experiment settings"
     },
     "baslatKapali": {
-      "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings ▸",
+      "fantomKalinligi": "Enter the phantom thickness first — Cabin calibration › Sample settings",
       "mobil": "This model needs the desktop cabin camera — use the Experiment (AI Pro) → AI Pro screen on the computer.",
-      "modelYok": "First choose a target model above."
+      "modelYok": "First choose a target model."
     },
-    "bobinAyrintisiAc": "📊 Coil details ▸",
-    "bobinAyrintisiKapat": "📊 Coil details ▾",
-    "bobinDiagnostigi": "📊 Coil status",
+    "bobinAyrintisi": "Coil details",
+    "bobinDiagnostigi": "Coil status",
     "degerlendirme": {
       "arastirmaciDuzeltti": "Researcher corrected",
       "arastirmaciOnayladi": "Researcher approved",
@@ -1355,18 +1363,18 @@
     },
     "dogrulamaSuruyor": "Re-verifying the plate — driving continues with the last approved plan (for at most {{sn}} s more).",
     "dugme": {
-      "analizOneri": "🔎 Analysis and Recommendation (driving off)",
+      "analizOneri": "Analysis and Recommendation (driving off)",
       "analizOneriEtiket": "AI Pro analysis and recommendation — cat driving is off",
       "analizOneriIpucu": "Locates the organ and prepares a dose recommendation; no coil is driven",
-      "baslat": "🚀 Start AI Pro ({{f}} Hz)",
+      "baslat": "Start AI Pro ({{f}} Hz)",
       "baslatEtiket": "Start the AI Pro autonomous session",
       "baslatIpucu": "Drives the coils automatically with the camera closed loop",
-      "durdur": "⏹ Stop AI Pro",
+      "durdur": "Stop AI Pro",
       "durdurEtiket": "Stop the AI Pro autonomous session",
       "durdurIpucu": "Stops the coils",
-      "hazirlaniyor": "🔎 Preparing…",
-      "hazirligiBaslat": "🚀 Start Preparation",
-      "hazirligiDurdur": "⏹ Stop preparation",
+      "hazirlaniyor": "Preparing…",
+      "hazirligiBaslat": "Start Preparation",
+      "hazirligiDurdur": "Stop preparation",
       "hazirligiDurdurEtiket": "Stop preparation — the camera preview closes"
     },
     "frekans": {
@@ -1393,21 +1401,31 @@
       "oneriDeneniyor": "The recommendation could not be obtained — localization is continuing, it is being retried.",
       "oneriNeden": "The recommendation could not be obtained: {{neden}}"
     },
-    "hazirlikIlerleme": "{{kamera}} camera · {{konum}} cabin position · {{ozne}} {{ozneAdi}}",
+    "hazirlikDurumu": {
+      "bobinNotu": "The coils are not running. You will be asked to approve when the recommendation is ready.",
+      "kameraAcik": "Camera on",
+      "kameraAciliyor": "Camera opening",
+      "konumDogrulanamadi": "Cabin position not verified",
+      "konumOlculdu": "Cabin position measured",
+      "konumOlculuyor": "Measuring the cabin position",
+      "ozneAraniyor": "Looking for: {{ozne}}",
+      "ozneGorunuyor": "{{ozne}} visible",
+      "sure": "Duration",
+      "surer": "Measuring the position"
+    },
     "hazirlikIptal": "Cancel the preparation",
     "hedef": {
       "adsiz": "target",
-      "baslik": "🎯 Targets (select on the frame or here)",
+      "baslik": "Targets (select on the frame or here)",
       "durumOtomatik": ", selected automatically",
       "durumSecili": ", selected",
       "etiket": "Target {{sira}} / {{toplam}}: {{ad}}, confidence {{guven}} percent{{durum}}",
-      "katliAc": "🎯 Targets ({{n}}) ▸",
-      "katliKapat": "🎯 Targets ({{n}}) ▾",
+      "katli": "Targets ({{n}})",
       "numara": "Target {{sira}}",
       "otomatik": "selected automatically",
       "seansKilit": "The session runs on the approved target — to change the target, stop the session and get a new recommendation."
     },
-    "hedefOrgan": "🧠 Target Organ",
+    "hedefOrgan": "Target Organ",
     "hedefOrganEtiket": "Target organ: {{name}}",
     "ilkOlcumBekleniyor": "Preparation started, waiting for the first measurement…",
     "isaretDenetle": {
@@ -1417,23 +1435,31 @@
     "kalan": "Remaining",
     "kalibrasyon": {
       "bekliyor": "3D position: not measured yet — it is measured once the camera opens.",
-      "dogrulandi": "3D position: verified with the cabin marker ✓",
+      "dogrulandi": "3D position: verified with the cabin marker",
       "duzlemBekliyor": "3D position: will be measured with the cabin calibration — looking for the sample.",
-      "duzlemOlculdu": "3D position: measured with the cabin calibration ✓",
+      "duzlemOlculdu": "3D position: measured with the cabin calibration",
       "duzlemOlculemedi": "Position not measured — {{eylem}}",
       "olculemedi": "The position could not be measured — the cabin marker (the square code on the back wall) is not visible in the frame. Adjust the camera so that the marker and the target stay in the same frame.",
       "olculuyor": "3D position being measured — the camera is on, waiting for the first measurement."
     },
     "kalibrasyonYok": "The cabin is not calibrated — the position cannot be measured. Press «Set up the cabin» on the Cabin calibration card (stop the preparation first if it is running).",
     "kamera": {
+      "baslatIpucu": "Start → the camera opens.",
+      "baslik": "Cabin view",
+      "baslikTelefon": "Camera view",
       "cevirEtiketi": "Flip the camera (front/back)",
-      "durdu": "AI Pro stopped.",
-      "durduBaslat": "AI Pro stopped. Start → the camera opens.",
+      "durdu": "AI Pro stopped",
       "goruntuBekleniyor": "Waiting for image…",
       "goruntuYok": "The camera is not sending images — stop the preparation and press «Scan for cameras» on the Cabin camera card.",
+      "hazirlikIpucu": "Start Preparation → the camera opens.",
+      "hedef": "Target: {{ad}}",
+      "hedefGorunmuyor": "{{ad}} not visible",
+      "hedefGorunuyor": "{{ad}} visible · confidence {{guven}}%",
       "izinBekleniyor": "Waiting for camera permission…",
+      "konumDogrulanmadi": "{{ad}} position not verified",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
-      "sonGoruntu": "Last image — not live",
+      "modelSecildi": "{{ad}} model selected",
+      "sonGoruntu": "AI Pro stopped — last image, not live",
       "sunucuAciliyor": "Opening the server camera… waiting for image",
       "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
@@ -1450,8 +1476,8 @@
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
       "aciklamaYavas": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.",
-      "baslik": "⏸ Driving paused — {{neden}}",
-      "baslikBaslamadi": "⏸ Driving on hold — {{neden}}",
+      "baslik": "Driving paused — {{neden}}",
+      "baslikBaslamadi": "Driving on hold — {{neden}}",
       "bitir": "End",
       "bitirEtiket": "End the session",
       "neden": {
@@ -1467,16 +1493,18 @@
     "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
-      "bulundu": "✓ Found",
-      "dogrulanmadi": "⚠ Not verified",
+      "bulundu": "Found",
+      "dogrulanmadi": "Not verified",
       "guven": "Confidence",
       "organ": "Organ"
     },
     "model": {
-      "baslik": "🔬 Target Model",
+      "baslik": "Target model",
+      "degistirIpucu": "Changes the target model",
       "deneysel": "Experimental — view-only for now",
       "dozOnaylanamaz": "In this version a dose for a phantom/well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement.",
-      "kurulu": "Model installed ✓",
+      "dugme": "Target model · installed",
+      "kurulu": "Model installed",
       "kurulumBilinmiyor": "Installation status could not be read",
       "kurulumEksik": "The research model package is not installed on this device",
       "kurulumOkunuyor": "Reading installation status…",
@@ -1484,17 +1512,17 @@
     },
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
     "not": {
-      "arastirmaGiris": "🔬 This screen finds the experiment target with the cabin camera, recommends a dose for the 7 coils, and does NOT run any coil until YOU approve.",
-      "arastirmaMobil": "🔬 These models need the desktop CABIN camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment (AI Pro) → AI Pro screen on the computer; here you can only watch.",
-      "kediMobilOneri": "📷 Point your phone camera at the CAT — organ localization and a dose RECOMMENDATION from the field calculation (CST simulation); driving is off, no coil is driven.",
-      "kediMobilSeans": "📷 Point your phone camera at the CAT — the 7 coils are driven per coil using organ localization and the field calculation (CST simulation).",
-      "kediWebOneri": "📷 Feline organ localization from the server camera → dose RECOMMENDATION from the field calculation (CST simulation) — driving is off, no coil is driven.",
-      "kediWebSeans": "📷 Live autonomous session from the server camera: feline organ localization → field calculation (CST simulation) → 7 coils."
+      "arastirmaGiris": "The camera finds the target and recommends a dose for the 7 coils; no coil runs until you approve.",
+      "arastirmaMobil": "These models need the desktop cabin camera: the position is measured relative to the cabin marker, and a phone cannot do this. Use the Experiment (AI Pro) → AI Pro screen on the computer; here you can only watch.",
+      "kediMobilOneri": "Point the phone camera at the animal: it finds the organ and recommends a plan; driving is off on this device, no coil runs.",
+      "kediMobilSeans": "Point the phone camera at the animal: it finds the organ and recommends a plan; no coil runs until you approve.",
+      "kediWebOneri": "The camera finds the organ and recommends a plan; driving is off on this device, no coil runs.",
+      "kediWebSeans": "The camera finds the organ and recommends a plan; no coil runs until you approve."
     },
     "onay": {
       "altBaslik": "Model estimate for research purposes",
-      "ayrintilarAc": "Details ▸ — position · calculation · coil table",
-      "ayrintilarKapat": "Details ▾",
+      "ayrintilarAc": "Details — position · calculation · coil table",
+      "ayrintilarKapat": "Details",
       "baslatiliyor": "Starting…",
       "baslik": "AI Session Recommendation",
       "baslikArastirma": "AI Session Recommendation — {{modelAdi}} · {{hedefAdi}}",
@@ -1507,8 +1535,8 @@
       "konumEskiOnayPasif": "Approval is disabled: the position measurement is more than 2 minutes old — press «Refresh position and recalculate» first (what you approve must be the plan shown).",
       "konumEskidi": "The position measurement is more than two minutes old — close this window, start the preparation again, then recalculate.",
       "konumTazelenemedi": "The position could not be refreshed: the camera did not find the target again within 30 s. Check that the sample has not moved and try again, or close the window and start the preparation again.",
-      "kosulsuz": "⚠ UNCONDITIONAL proposal: plate, quality and confidence checks were skipped; the position may be unverified. If you approve, the session runs in this mode.",
-      "kuyuAraligiUyari": "⚠ Well spacing deviates by {{sapma}}% — the target position may be off; check the plate riser / sample base height.",
+      "kosulsuz": "UNCONDITIONAL proposal: plate, quality and confidence checks were skipped; the position may be unverified. If you approve, the session runs in this mode.",
+      "kuyuAraligiUyari": "Well spacing deviates by {{sapma}}% — the target position may be off; check the plate riser / sample base height.",
       "leadDeney": "An experiment session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "leadOtonom": "An autonomous session <kalin>does not start without approval</kalin>. Review the parameters below and approve, or reject with a reason.",
       "odak": {
@@ -1529,7 +1557,7 @@
         "dozSecKuyuSec": "Dose (mT) — first pick a well on the map",
         "duzeltme": "Physics correction applied: amplitude ×{{kat}} (first expected {{ilk}} mT).",
         "duzgunluk": "Uniformity (weakest / strongest): {{oran}}",
-        "enYuksekDene": "Try the highest field at the target ({{hedef}} mT) ›",
+        "enYuksekDene": "Try the highest field at the target ({{hedef}} mT)",
         "enYuksekUyari": "Highest field at target: the direction is chosen only to maximize the field at the target, ignoring the surroundings — the surroundings also receive a strong field and the coils heat up more (at full power all coils run at 50%).",
         "fizikTavan": "At this position the model can reach at most {{tavan}} mT (physics ceiling {{fizik}} mT).",
         "frekans": "Frequency: {{f}} Hz (proposal from this frequency's model and calibration)",
@@ -1597,6 +1625,7 @@
         "hedefEtiketi": "Tumor",
         "hedefEtiketiKucuk": "tumor",
         "ozne": "phantom",
+        "ozneBaslik": "Phantom",
         "ozneIpucu": "Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too."
       },
       "kedi": {
@@ -1604,6 +1633,7 @@
         "hedefEtiketi": "Organ",
         "hedefEtiketiKucuk": "organ",
         "ozne": "animal",
+        "ozneBaslik": "Animal",
         "ozneIpucu": "Point the camera at the patient."
       },
       "petri": {
@@ -1611,18 +1641,31 @@
         "hedefEtiketi": "Well",
         "hedefEtiketiKucuk": "well",
         "ozne": "well plate",
+        "ozneBaslik": "Well plate",
         "ozneIpucu": "Place the plate flat on the tray, in the middle of the cabin camera's view."
       }
     },
-    "sure": "⏱ Duration (min)",
+    "sonSeans": {
+      "deney": "Last experiment",
+      "doz": "Dose",
+      "hedef": "Target",
+      "konum": "Position (mm)",
+      "konumDeger": "x {{x}} · y {{y}} · z {{z}}",
+      "seans": "Last session",
+      "sure": "{{sure}} · time the coils ran",
+      "yeniden": "{{hedef}} · {{f}} Hz · {{dk}} min"
+    },
+    "sure": "Duration (min)",
     "tablo": {
       "bobin": "Coil",
+      "calisiyor": "running",
       "planDisi": "removed from the plan",
+      "satir": "Coil {{id}}",
       "surulmedi": "not driven",
       "surulmediPlan": "not driven (plan {{duty}}%)"
     },
     "takip": {
-      "baslik": "📈 {{ad}} · {{baslik}} change",
+      "baslik": "{{ad}} · {{baslik}} change",
       "disarida_one": "Only analyses of the same type are compared — {{count}} analysis of a different type was not included in the chart.",
       "disarida_other": "Only analyses of the same type are compared — {{count}} analyses of a different type were not included in the chart."
     },
@@ -1643,7 +1686,7 @@
       "konumlandirmaTamamlanamadiGovdeArastirma": "For two minutes the {{ozne}} could not be located by the cabin camera; the preview was stopped. {{neden}}{{ozneIpucu}} Then start the preparation again.",
       "konumlandirmaTamamlanamadiGovdeKabin": "The animal could not be found by the cabin camera for two minutes; the preview was stopped. Place the animal in the middle of the cabin, check the cabin light and start again.",
       "modelSecilmedi": "No model selected",
-      "modelSecilmediGovde": "First select the Tumor Phantom or Well Plate card in Step 1.",
+      "modelSecilmediGovde": "Select the Phantom or Well Plate card first.",
       "organDegistirilemedi": "Could not change the organ",
       "sunucuKamerasi": "The server camera could not be started",
       "sunucuReddetti": "The server rejected the request ({{durum}}).",
@@ -1653,9 +1696,9 @@
       "yenidenKonumlanamadi": "Could not re-locate"
     },
     "yenidenKonumla": {
-      "dugme": "🎯 Re-locate",
+      "dugme": "Re-locate",
       "etiket": "Re-locate the target organ",
-      "konumlandi": "✓ Located",
+      "konumlandi": "Located",
       "konumlandiEtiket": "Target organ located, re-locate"
     }
   },

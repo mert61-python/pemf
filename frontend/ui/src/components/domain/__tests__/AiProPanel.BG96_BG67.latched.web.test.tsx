@@ -66,7 +66,7 @@ const ON = { stm: "online", estopMandali: { aktif: false } };
 const LOCKED = { stm: "online", estopMandali: LATCH };
 const RUNS = /Seans onaylanan hedefle sürüyor/;
 const STOPPING = "Durduruluyor…";
-const STOP = "⏹ AI Pro'yu Durdur";
+const STOP = "AI Pro'yu Durdur";
 
 const panel = () => <AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />;
 type View = ReturnType<typeof render>;
@@ -114,7 +114,7 @@ describe("BG96 — kilit kurulunca", () => {
     mockStatus = { ...IDLE }; // sunucunun döngüsü bir turda biter
     await pass(1000);
     expect(u.queryByText(STOPPING)).toBeNull();
-    expect(u.getByText(/Hazırlığı Başlat/)).toBeTruthy();
+    expect(u.getByText("Hazırlığı Başlat")).toBeTruthy();
     const after = statusReads();
     await pass(1000);
     expect(statusReads() - after).toBeLessThanOrEqual(1); // sık okuma yalnız durdurma sürerken

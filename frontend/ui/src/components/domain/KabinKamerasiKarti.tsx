@@ -69,11 +69,15 @@ const secimIzleyicileri = new Set<() => void>();
  * `kimlikBulunamadi` metni GİZLİ karta yönlendiriyordu. `sorun` (YALNIZ AI Pro: kamera kare vermiyor / kamera koptu / hazırlık kamera
  * hatasıyla durdu): kart gizlenmez ve sorun belirdiğinde durum YENİDEN okunur (GEÇ GELEN VERİ); odak yoklaması bağlılığı da tazeler.
  */
-export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = false, basliksiz = false }: {
+export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = false, basliksiz = false, satir = false, cercevesiz = false }: {
   kilitli?: boolean;
   /** `"katli"` (AI Hub fantom, K-b22 #13): `ozet` gibi, ayrıca durum okunana dek de çizilmez — katlı kart açılışta bir an görünüp kaybolmaz. */
   ozet?: boolean | "katli";
   sorun?: boolean;
+  /** AI Pro: tek satır (simge · ad ve seçili kamera · düğme); açıklama ve odak satırı yazılmaz. */
+  satir?: boolean;
+  /** Çerçeveyi çağıran çizer (kalibrasyon satırıyla aynı panelde). */
+  cercevesiz?: boolean;
   /** Adını çağıran söylüyorsa (AI Hub «Kabin kamerası» düğmesi) kart başlıksız ve çerçevesiz. */
   basliksiz?: boolean;
 }) {
@@ -182,44 +186,58 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
   if (ozet === "katli" && !yuklendi) return null;
   if (ozet && !sorun && yuklendi && secili && bagli === true && !adaylar && !taraniyor) return null;
 
+  const secim = !yuklendi ? null : secili ? (
+    <Text style={[satir ? s.aciklama : s.durum, secili.kimlik?.ad && bagli === false ? s.uyari : null]} testID="kabin-kamerasi-secili">
+      {secili.kimlik?.ad
+        ? bagli === false
+          ? t("ayarlar.kabinKamerasi.seciliKameraBagliDegil", { ad: secili.kimlik.ad, vidpid: secili.kimlik.vidpid ?? "?" })
+          : t("ayarlar.kabinKamerasi.seciliKameraAdli", {
+              indeks: guncelIndeks ?? secili.indeks,
+              ad: secili.kimlik.ad,
+              vidpid: secili.kimlik.vidpid ?? "?",
+            })
+        : t("ayarlar.kabinKamerasi.seciliKamera", { indeks: secili.indeks })}
+    </Text>
+  ) : (
+    <Text style={[satir ? s.aciklama : s.durum, s.uyari]} testID="kabin-kamerasi-secilmedi">{t("ayarlar.kabinKamerasi.secilmedi")}</Text>
+  );
+  const taraDugmesi = (
+    <Button variant="secondary" icon={<RefreshCw />} label={t("ayarlar.kabinKamerasi.tara")} loading={taraniyor} disabled={kilitli} onPress={() => void tara()} testID="kabin-kamerasi-tara" />
+  );
+
   return (
-    <View style={[s.kutu, basliksiz ? s.gomulu : s.cerceve]} testID="kabin-kamerasi-bolumu">
-      {basliksiz ? null : (
-        <View style={s.baslikSatiri}>
-          <Camera color={colors.accent} size={s.simge.width} />
-          <Text style={s.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
+    <View style={[s.kutu, basliksiz ? s.gomulu : cercevesiz ? s.panelde : s.cerceve]} testID="kabin-kamerasi-bolumu">
+      {satir ? (
+        <View style={s.satir}>
+          <Camera color={colors.textSecondary} size={s.simge.width} />
+          <View style={s.satirMetni}>
+            <Text style={s.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
+            {secim}
+          </View>
+          {taraDugmesi}
         </View>
+      ) : (
+        <>
+          {basliksiz ? null : (
+            <View style={s.baslikSatiri}>
+              <Camera color={colors.accent} size={s.simge.width} />
+              <Text style={s.baslik}>{t("ayarlar.kabinKamerasi.baslik")}</Text>
+            </View>
+          )}
+          {ozet ? null : <Text style={s.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>}
+          {secim}
+          {!ozet && secili && odak?.kip ? (
+            <Text style={s.aciklama} testID="kabin-kamerasi-odak">
+              {odak.kip === "sabit"
+                ? t("ayarlar.kabinKamerasi.odakSabit", { deger: odak.deger })
+                : odak.neden === "net_degil"
+                  ? t("ayarlar.kabinKamerasi.odakOtomatikNetDegil")
+                  : t("ayarlar.kabinKamerasi.odakOtomatik")}
+            </Text>
+          ) : null}
+          <View style={s.dugmeler}>{taraDugmesi}</View>
+        </>
       )}
-      {ozet ? null : <Text style={s.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>}
-      {yuklendi ? (
-        secili ? (
-          <Text style={[s.durum, secili.kimlik?.ad && bagli === false ? s.uyari : null]} testID="kabin-kamerasi-secili">
-            {secili.kimlik?.ad
-              ? bagli === false
-                ? t("ayarlar.kabinKamerasi.seciliKameraBagliDegil", { ad: secili.kimlik.ad, vidpid: secili.kimlik.vidpid ?? "?" })
-                : t("ayarlar.kabinKamerasi.seciliKameraAdli", {
-                    indeks: guncelIndeks ?? secili.indeks,
-                    ad: secili.kimlik.ad,
-                    vidpid: secili.kimlik.vidpid ?? "?",
-                  })
-              : t("ayarlar.kabinKamerasi.seciliKamera", { indeks: secili.indeks })}
-          </Text>
-        ) : (
-          <Text style={[s.durum, s.uyari]} testID="kabin-kamerasi-secilmedi">{t("ayarlar.kabinKamerasi.secilmedi")}</Text>
-        )
-      ) : null}
-      {!ozet && secili && odak?.kip ? (
-        <Text style={s.aciklama} testID="kabin-kamerasi-odak">
-          {odak.kip === "sabit"
-            ? t("ayarlar.kabinKamerasi.odakSabit", { deger: odak.deger })
-            : odak.neden === "net_degil"
-              ? t("ayarlar.kabinKamerasi.odakOtomatikNetDegil")
-              : t("ayarlar.kabinKamerasi.odakOtomatik")}
-        </Text>
-      ) : null}
-      <View style={s.dugmeler}>
-        <Button variant="secondary" icon={<RefreshCw />} label={t("ayarlar.kabinKamerasi.tara")} loading={taraniyor} disabled={kilitli} onPress={() => void tara()} testID="kabin-kamerasi-tara" />
-      </View>
       {taraniyor ? <Text style={s.aciklama} testID="kabin-kamerasi-taraniyor">{t("ayarlar.kabinKamerasi.taraniyor")}</Text> : null}
       {adaylar && adaylar.length === 0 ? <Text style={s.aciklama}>{t("ayarlar.kabinKamerasi.bulunamadi")}</Text> : null}
       {adaylar?.map((a) => {
@@ -251,6 +269,10 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     kutu: { gap: d.space.sm },
     cerceve: { padding: d.space.md, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    panelde: { paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
+    satir: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    // Dar panelde düğme alt satıra iner, ad ve seçili kamera ezilmez.
+    satirMetni: { flexGrow: 1, flexShrink: 1, flexBasis: 200, gap: 2 },
     gomulu: { flexBasis: "100%", paddingTop: d.space.sm },
     baslikSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     simge: { width: d.control.icon },

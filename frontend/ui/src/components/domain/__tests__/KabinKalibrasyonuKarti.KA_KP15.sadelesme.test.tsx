@@ -62,15 +62,15 @@ async function ekran(model: "petri" | "fantom" = "petri", kilitli = false) {
 /** UX-094 / UX-095 (G5b-3b): kurulum / servis işleri (İşaretleri denetle, Doğrula, elle kalibrasyon, devam, paket) "Kabin servisi" penceresinde. */
 const servis = (e: ReturnType<typeof render>) => fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
 
-it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servis › + Örnek ayarları — denetle / Doğrula / elle / devam / notlar GİZLİ", async () => {
+it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servis + Örnek ayarları — denetle / Doğrula / elle / devam / notlar GİZLİ", async () => {
   const e = await ekran("fantom");
   expect(e.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeNull();
   expect(e.queryByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeNull();
   for (const id of GIZLI) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ac")).toBeTruthy();
-  expect(e.getByText("Örnek ayarları ▸")).toBeTruthy();
+  expect(e.getByText("Örnek ayarları")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1,5 cm · Fantom 3,0 cm");
-  expect(e.getByText("Servis ›")).toBeTruthy();
+  expect(e.getByText("Servis")).toBeTruthy();
   expect(e.queryByTestId("kabin-servisi")).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
 });
@@ -94,7 +94,7 @@ it("KRİTİK KP15: Doğrula Serviste — kare + köşe girişleri (profil etiket
 it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski uçları çağırır; kapanınca gizlenir", async () => {
   const e = await ekran("fantom");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
-  expect(e.getByText("Örnek ayarları ▾")).toBeTruthy();
+  expect(e.getByText("Örnek ayarları")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune")).toBeTruthy();
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik"), "36");
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-taban-uygula")); });
@@ -164,12 +164,12 @@ it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
     await i18n.changeLanguage("en");
   });
   const e = await ekran("fantom");
-  expect(e.getByText("Sample settings ▸")).toBeTruthy();
-  expect(e.getByText("Service ›")).toBeTruthy();
+  expect(e.getByText("Sample settings")).toBeTruthy();
+  expect(e.getByText("Service")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Sample base +1.5 cm · Phantom 3.0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
-  await waitFor(() => expect(e.getByText("Sample settings ▾")).toBeTruthy());
+  await waitFor(() => expect(e.getByText("Sample settings")).toBeTruthy());
   expect(e.getByText("Cabin service")).toBeTruthy();
 });
 

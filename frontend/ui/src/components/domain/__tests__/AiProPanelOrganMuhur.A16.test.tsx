@@ -66,7 +66,7 @@ import { AiProPanel } from "../AiProPanel";
 
 beforeEach(() => {
   jest.useFakeTimers();
-  mockDurum = { active: true, localized: true, organId: 2, remainingSec: 300 };
+  mockDurum = { active: false, hazirlikActive: true, localized: false, organId: 2 }; // seans sürerken organ düğmesi çizilmez; seçim hazırlıkta
   (apiPost as jest.Mock).mockClear();
   (platformAlert as jest.Mock).mockClear();
 });
@@ -80,8 +80,11 @@ async function cizVeSec(hedef: string) {
   await act(async () => {
     await Promise.resolve();
   });
-  // Seans aktif → panel organı sunucudan (2 = Böbrek) senkronlar.
-  expect(u.getByLabelText("Hedef organ: Böbrek").props.accessibilityState).toEqual({ selected: true });
+  await act(async () => {
+    fireEvent.press(u.getByTestId("aipro-ayarlar-degistir"));
+  });
+  // Hazırlık açık → panel organı sunucudan (2 = Böbrek) senkronlar.
+  expect(u.getByLabelText("Hedef organ: Böbrek").props.accessibilityState).toEqual({ selected: true, disabled: false });
   await act(async () => {
     fireEvent.press(u.getByLabelText(`Hedef organ: ${hedef}`));
     await Promise.resolve();

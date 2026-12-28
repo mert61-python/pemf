@@ -83,7 +83,7 @@ it("KRİTİK UX-037: fantomda odak zayıf → 'çevre doku' (kuyu DEĞİL) + eyl
   expect(uyari).toContain("çevre doku da benzer alan alır");
   expect(uyari).not.toMatch(/kuyu/i);
   const dene = u.getByTestId("odak-en-yuksek-dene");
-  expect(metin(u)).toContain("Hedefte en yüksek alanı dene (1,61 mT) ›");
+  expect(metin(u)).toContain("Hedefte en yüksek alanı dene (1,61 mT)");
   fireEvent.press(dene);
   // seçim KİRLİ: onay pasif, altlıkta "Yeniden hesapla" en yüksek amaçla ve o amacın dozuyla ister
   expect(u.getByTestId("ai-onay-onayla").props.accessibilityState.disabled).toBe(true);
@@ -191,7 +191,7 @@ it("EN: özet metinleri", async () => {
   const u = ac();
   expect(u.getByTestId("odak-hedefte").props.children).toBe("At the target ≈ 1.07 mT (requested 1.16 mT)");
   expect(u.getByTestId("odak-odak-yok").props.children).toContain("the surrounding tissue receives a similar field");
-  expect(metin(u)).toContain("Try the highest field at the target (1.61 mT) ›");
+  expect(metin(u)).toContain("Try the highest field at the target (1.61 mT)");
   expect(metin(u)).toContain("Details");
   expect(u.getByTestId("ai-onay-tablo-ozet").props.children).toContain("Coil duty (%): 50");
   await i18n.changeLanguage("tr");

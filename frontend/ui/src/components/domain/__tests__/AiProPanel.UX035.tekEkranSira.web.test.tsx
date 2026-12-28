@@ -83,22 +83,23 @@ it("KRİTİK UX-035: araştırmada sahte adım göstergesi YOK; 'model yok' nede
   await ilerle(3000);
   const m = metin(u);
   expect(m).not.toMatch(/Adım \d/);
-  expect(m).toContain("Önce yukarıdan bir hedef modeli seçin.");
+  expect(m).toContain("Önce bir hedef modeli seçin.");
   expect(m).not.toContain("Adım 1'de");
 });
 
 it("KRİTİK UX-035: ana düğme kamera görüntüsünden SONRA, canlı metriklerden ve hedef listesinden ÖNCE", async () => {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  const [kamera, dugme, metrik, frekans] = sira(u, [
-    '"testID":"ai-pro-kamera-kutusu"',
-    '"accessibilityLabel":"AI Pro otonom seansı başlat"',
-    '"X (mm)"',
-    '"testID":"aipro-frek-',
-  ]);
+  const [frekans, baslat] = sira(u, ['"testID":"aipro-frek-', '"accessibilityLabel":"AI Pro otonom seansı başlat"']);
+  expect(frekans).toBeGreaterThan(-1);
+  expect(frekans).toBeLessThan(baslat);
+  // görüntü ve ölçüm hazırlıkta
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  mockDurum = { active: false, localized: false, hazirlikActive: true, model: "fantom" };
+  await ilerle(3000);
+  const [kamera, dugme, metrik] = sira(u, ['"testID":"ai-pro-kamera-kutusu"', '"testID":"ai-pro-ana-dugme-kabi"', '"X (mm)"']);
   expect(kamera).toBeGreaterThan(-1);
   expect(kamera).toBeLessThan(dugme);
-  expect(frekans).toBeLessThan(dugme);
   expect(dugme).toBeLessThan(metrik);
 });
 
@@ -114,7 +115,10 @@ it("KRİTİK UX-091: web araştırmada ana düğme kabı YAPIŞKAN (alttan sabit
 it("KARŞIT UX-035: kedi ekranında sıra AYNEN (metrikler ana düğmeden önce) ve düğme kabı yapışkan DEĞİL", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await ilerle(3000);
-  const [dugme, metrik] = sira(u, ['"accessibilityLabel":"AI Pro otonom seansı başlat"', '"Organ"']);
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+  mockDurum = { active: false, localized: false, hazirlikActive: true, model: "kedi" };
+  await ilerle(3000);
+  const [dugme, metrik] = sira(u, ['"testID":"ai-pro-ana-dugme-kabi"', '"Organ"']);
   expect(metrik).toBeGreaterThan(-1);
   expect(metrik).toBeLessThan(dugme);
   const kap = StyleSheet.flatten(u.getByTestId("ai-pro-ana-dugme-kabi").props.style) as Record<string, unknown> | undefined;

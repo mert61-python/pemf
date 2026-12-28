@@ -117,6 +117,6 @@ it("EN: 'Cabin service' · 'AI Pro › Cabin calibration › Service' · 'Open A
   expect(s.metin()).toContain("Open AI Pro");
   // INC-E-37 (6): ön koşul EN'de de — AI Pro'nun EN kart adları ("Tumor Phantom" / "Well Plate") + bölüm adı (INC-D-62)
   for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
-  expect(t("ai.pro.model.baslik")).toBe("🔬 Target Model"); // EN katalog gerçekten etkin
+  expect(t("ai.pro.model.baslik")).toBe("Target model"); // EN katalog gerçekten etkin
   expect(s.metin()).toContain(`'${t("ai.pro.model.baslik")}'`);
 });

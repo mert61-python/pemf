@@ -114,13 +114,13 @@ const URUN_ADLARI: Record<string, () => string[]> = {
   "at1.a4": () => [i18n.t("kabuk.menu.gecmis")], "vt1.a4": () => [i18n.t("kabuk.menu.seans")],
   "v2.a4": () => [i18n.t("hasta.form.yasBirimAy")], "v2.a5": () => [i18n.t("ayarlar.kaydet")], "a4.a5": () => [i18n.t("ayarlar.kaydet")], "st1.a4": () => [i18n.t("ayarlar.kaydet")],
   "v3.a4": () => [i18n.t("guvenlik.mandal.sifirla")], "vt4.a3": () => [i18n.t("ortak.kapat")],
-  "v5.a5": () => [i18n.t("ai.fgs.ayrintiAc").split(" ▸")[0]],
+  "v5.a5": () => [i18n.t("ai.fgs.ayrintiAc").split(" — ")[0]],
   "v6.a1": () => [i18n.t("ayarlar.bolum.telefonlar")], "v6.a3": () => [i18n.t("ayarlar.eslesmisCihazlar.kaldir")],
   "vt3.a1": () => [i18n.t("ayarlar.bolum.bildirimler")], "vt3.a2": () => [i18n.t("ayarlar.bolum.bildirimler")],
-  "a1.a5": () => [i18n.t("ai.modul.fantomTumor.ad")], "a2.a3": () => [i18n.t("ai.modul.petriKuyu.ad")],
-  "a1.a8": () => [i18n.t("ai.pro.onay.ayrintilarAc").split(" ▸")[0]], "a1.a9": () => [i18n.t("ai.pro.onay.onaylaBaslat")],
+  "a1.a4": () => [i18n.t("ai.modul.fantomTumor.ad")], "a2.a2": () => [i18n.t("ai.modul.petriKuyu.ad")],
+  "a1.a8": () => [i18n.t("ai.pro.onay.ayrintilarAc").split(" — ")[0]], "a1.a9": () => [i18n.t("ai.pro.onay.onaylaBaslat")],
   "a2.a7": () => [i18n.t("ai.pro.onay.odak.yenidenHesapla")], "a3.a2": () => [i18n.t("ai.fgs.analiziBaslat")],
-  "a3.a4": () => [i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" ▸")[0]], "st1.a1": () => [i18n.t("hasta.sozluk.sahip.ekle")],
+  "a3.a4": () => [i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" (")[0]], "st1.a1": () => [i18n.t("hasta.sozluk.sahip.ekle")],
 };
 
 it.each(["tr", "en"])("KRİTİK (DA-45): balonun andığı düğme, ürünün BUGÜNKÜ adıyla yazılı; tırnaklı her ad tabloda (%s)", async (dil) => {

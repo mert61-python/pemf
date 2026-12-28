@@ -141,7 +141,7 @@ export const DOGRULAMA_SONUCU_MS = 60000;
 /** Sunucunun yerel zaman damgasından ("2026-12-15T16:14:32+0300") saat. Damga yoksa (eski backend) karenin geldiği an. */
 const denetimSaati = (zaman: string | null | undefined) => (zaman ? zaman.slice(11, 19) : new Date().toTimeString().slice(0, 8));
 
-export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, onKalibrasyonYok, kameraOynamis = false }: {
+export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, onKalibrasyonYok, kameraOynamis = false, cercevesiz = false }: {
   model: "petri" | "fantom";
   kilitli?: boolean;
   /** UX-034: fantom modelinde kalibrasyon geçerli ama fantom kalınlığı girilmemiş → true (AI Pro "Hazırlığı Başlat"ı kapatır). */
@@ -150,6 +150,8 @@ export function KabinKalibrasyonuKarti({ model, kilitli = false, onFantomEksik, 
   onKalibrasyonYok?: (yok: boolean) => void;
   /** UX-080: AI Pro kapısı şu an "kamera oynamış" diyor (panel hazırlığı) → durum satırı yeşil "konum hazır" DEMEZ (son denetim eski). */
   kameraOynamis?: boolean;
+  /** Çerçeveyi çağıran çizer (görüntü panelinin altlığı, kabin paneli). */
+  cercevesiz?: boolean;
 }) {
   const { t } = useTranslation();
   const [durum, setDurum] = useState<Durum | null>(null);

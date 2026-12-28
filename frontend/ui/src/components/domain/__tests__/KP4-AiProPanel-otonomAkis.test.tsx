@@ -35,7 +35,7 @@ jest.mock("expo-camera", () => {
 
 import React from "react";
 import { Alert } from "react-native";
-import { act, fireEvent, render, type RenderResult } from "@testing-library/react-native";
+import { act, fireEvent, render, type RenderResult, within } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { serviceConfig } from "@/services/config";
@@ -111,7 +111,8 @@ async function baslat(u: RenderResult) {
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
 }
-const hazirlikMetni = (u: RenderResult) => String(u.getByTestId("aipro-hazirlik-metni-metin").props.children);
+/** Hazırlık metni: olağan ilerleme görüntünün başlığında, neden / iş isteyen metin uyarı şeridinde. */
+const hazirlikMetni = (u: RenderResult) => { const d = u.getByTestId("aipro-hazirlik-metni"); return String((within(d).queryAllByText(/./)[0] ?? d).props.children); };
 
 it("KRİTİK: kamera izni reddedilirse hazırlık BAŞLAMAZ — /calibrate gitmez, kare akmaz, düğme yeniden basılabilir", async () => {
   mockIzin = { granted: false };

@@ -64,7 +64,7 @@ it("KRİTİK TE-14 (a): denetim karesi SAATİYLE yazılır ('canlı değil'); s�
   expect(saatMetni(e)).toBe("Denetim anındaki görüntü — 16:14:32 (canlı değil)");
   expect(stil(e, "kabin-kalibrasyonu-isaret-kare").opacity).toBeUndefined();
   await ilerle(ISARET_KARE_TAZE_MS);
-  expect(saatMetni(e)).toBe("⚠ ESKİ görüntü — 16:14:32 denetiminden, canlı değil. Güncel görüntü için \"İşaretleri denetle\" düğmesine basın.");
+  expect(saatMetni(e)).toBe("ESKİ görüntü — 16:14:32 denetiminden, canlı değil. Güncel görüntü için \"İşaretleri denetle\" düğmesine basın.");
   expect(stil(e, "kabin-kalibrasyonu-isaret-kare-saati").color).toBe(colors.warning);
   expect(stil(e, "kabin-kalibrasyonu-isaret-kare").opacity).toBeLessThan(1);
 });

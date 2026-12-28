@@ -184,16 +184,16 @@ const seansKarti = () => [
 ];
 /** Balonun "burada" dediği, vurgulanan öğenin İÇİNDE (vurgu yoksa ekranda) olması gereken öğeler — her küme için en az biri. */
 const METNIN_OGELERI: Record<string, () => Element[][]> = {
-  "a2.a4": () => [yazili(i18n.t("ai.pro.model.deneysel"))],
+  "a2.a3": () => [yazili(i18n.t("ai.pro.model.deneysel"))],
   "at1.a1": seansKarti,
   "gosterim.a2": seansKarti,
   "st1.a5": () => [etiketli(`${i18n.t("hasta.sozluk.sahip.tekil")}: `)],
 };
 /** Balon yalnız vurgulanan öğenin kendisini anlatıyor ("sonra" basılacağı söylenen ya da yalnız anılan düğme bilerek karartmanın altında). */
 const KENDISI = [
-  "a1.a1", "a1.a2", "a1.a3", "a1.a4", "a1.a5", "a1.a6", "a1.a7", "a1.a10", "a2.a1", "a2.a2", "a2.a3", "a2.a5", "a3.a1", "a3.a2", "a3.a3", "a3.a7",
+  "a1.a1", "a1.a2", "a1.a3", "a1.a4", "a1.a5", "a1.a6", "a1.a7", "a1.a10", "a2.a1", "a2.a2", "a2.a4", "a2.a5", "a3.a1", "a3.a2", "a3.a3", "a3.a7",
   "a4.a1", "a4.a2", "a4.a3", "a4.a4", "a4.a5", "a4.a6", "at1.a2", "at1.a3", "at1.a4", "st1.a1", "st1.a2", "st1.a3", "st1.a4", "st2.a1", "st2.a2", "st3.a3",
-  "st4.a1", "st4.a3", "st4.a4", "sp1.a1", "sp1.a4", "gosterim.a3", "gosterim.a4", "gosterim.a5", "gosterim.a6",
+  "st4.ses", "st4.a1", "st4.belirti", "st4.a3", "st4.a4", "sp1.a1", "sp1.a4", "gosterim.a3", "gosterim.a4", "gosterim.a5", "gosterim.a6",
 ];
 
 async function adimiYuru(a: Adim) {
@@ -285,7 +285,7 @@ it("KRİTİK (DA-43 · INC-E-40 (2)): petri model paketi kurulu değilken A2 son
     await bolumuAc("researcher", b);
     for (const a of b.adimlar) {
       await kosulda(`${a.id} balonu`, () => balon() === a.metin());
-      if (a.id === "a2.a3") {
+      if (a.id === "a2.a2") {
         await kosulda("kart soluk", () => bul(a.hedef!)?.getAttribute("aria-disabled") === "true");
         await kosulda("[İleri] çıktı", () => id("ogretici-hedef-kapali") && id("ogretici-ileri"));
         soluk += 1;

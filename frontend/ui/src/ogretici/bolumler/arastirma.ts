@@ -6,8 +6,8 @@
  * - AI Pro'nun hazırlığı, önerisi ve onayı ANLATILIR, canlandırılmaz: tanıtımda sunucuya hazırlık isteği gitmez, uydurma öneri gösterilmez.
  *   Ana düğmenin KABI vurgulanır (fantom kalınlığı girilmemiş cihazda düğme soluktur; soluk düğme hedef olmaz).
  * - Petri dozu teslimde KAPALI, yalnız doğrulanmış cihazda açık (`PEMF_ARASTIRMA_AIPRO`) → A2 kartın rozetini gösterir, sonrasını koşula bağlar.
- * - Ana düğme ekranın altına SABİT: arkasında kalan öğe "görünür" ölçülür ama dokunulamaz. Kamera kutusu bu yüzden model kartından ÖNCE
- *   anlatılır — ekran oraya kayınca kart sabit düğmenin üstünde kalır.
+ * - Görüntü kutusu geniş ekranda model seçilince çizilir → kart kamera kutusundan ÖNCE anlatılır. Telefon genişliğindeki tarayıcıda kutu
+ *   hazırlık başlayınca çıkar; adım orada vurgusuz okunur ([İleri] ile geçilir).
  * - AI Pro deneyi uygulamada (telefon VE tablet) başlatılamaz: kabin kamerası bilgisayara bağlı, `AiProPanel` ana düğmesi orada hep soluk →
  *   A1 / A2 yalnız web'de listelenir; deneyin bilgisayarda başlatıldığını AT1 (telefon + tablet) ve A3 söyler (INC-E-41 (2)).
  * - AT1 tablet uygulamasında İLK bölümdür (K-e68): başkasının bilgisayarda başlattığı deneyi izleme ve durdurma. Bilgisayarda listelenmez.
@@ -45,8 +45,8 @@ const A1: Bolum = {
     { id: "a1.a1", ekran: "dashboard", hedef: "ana-yeni-deney", metin: () => i18n.t("ogreticiArastirma.a1.a1"), beklenen: "hedef" },
     { id: "a1.a2", ekran: "control", acan: "a1.a1", hedef: ORNEK_SEC, metin: () => i18n.t("ogreticiArastirma.a1.a2"), beklenen: "hedef" },
     { id: "a1.a3", ekran: "control", acan: "a1.a2", hedef: ORNEK_SATIRI, metin: () => i18n.t("ogreticiArastirma.a1.a3"), beklenen: "hedef", yap: (a) => a.hastaSec() },
-    { id: "a1.a4", ekran: "control", acan: "a1.a1", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "ileri" },
-    { id: "a1.a5", ekran: "control", acan: "a1.a1", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "hedef" },
+    { id: "a1.a4", ekran: "control", acan: "a1.a1", hedef: FANTOM_KARTI, metin: () => i18n.t("ogreticiArastirma.a1.a4"), beklenen: "hedef" },
+    { id: "a1.a5", ekran: "control", acan: "a1.a4", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a1.a5"), beklenen: "ileri" },
     { id: "a1.a6", ekran: "control", acan: "a1.a1", hedef: "kabin-kalibrasyonu", metin: () => i18n.t("ogreticiArastirma.a1.a6"), beklenen: "ileri" },
     { id: "a1.a7", ekran: "control", acan: "a1.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a1.a7"), beklenen: "ileri" },
     { id: "a1.a8", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a1.a8"), beklenen: "ileri" },
@@ -63,12 +63,12 @@ const A2: Bolum = {
   hazirla: (a) => a.hastaSec(),
   adimlar: [
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },
-    { id: "a2.a2", ekran: "control", acan: "a2.a1", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "ileri" },
-    { id: "a2.a3", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3"), beklenen: "hedef" },
+    { id: "a2.a2", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "hedef" },
     {
-      id: "a2.a4", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a4", { rozet: i18n.t("ai.pro.model.deneysel") }),
+      id: "a2.a3", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3", { rozet: i18n.t("ai.pro.model.deneysel") }),
       beklenen: "ileri",
     },
+    { id: "a2.a4", ekran: "control", acan: "a2.a2", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a4"), beklenen: "ileri" },
     { id: "a2.a5", ekran: "control", acan: "a2.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
     { id: "a2.a6", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a6"), beklenen: "ileri" },
     { id: "a2.a7", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a7"), beklenen: "ileri" },

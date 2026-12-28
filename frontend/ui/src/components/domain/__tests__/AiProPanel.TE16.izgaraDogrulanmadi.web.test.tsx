@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * TE-16 (sahip 16-12; tezgâh 15-12 seans #65): koşulsuz kipte plaka makullikte REDDEDİLMİŞKEN (ızgara oturmadı) panel "Kuyu ✓ Bulundu
- * %99" gösteriyordu. Sunucu artık `izgaraDogrulanmadi` der (status + WS `ai_vision`): metrik "⚠ Doğrulanmadı", güven "—".
+ * TE-16 (sahip 16-12; tezgâh 15-12 seans #65): koşulsuz kipte plaka makullikte REDDEDİLMİŞKEN (ızgara oturmadı) panel "Kuyu Bulundu
+ * %99" gösteriyordu. Sunucu artık `izgaraDogrulanmadi` der (status + WS `ai_vision`): metrik "Doğrulanmadı", güven "—".
  * GEÇ GELEN VERİ: bayrak sonradan gelir / kalkar — her status okumasında ve her WS karesinde yeniden hesaplanır.
  * Düzen `AiProPanel.KA_KP4.kameraKoptu.web.test.tsx` ile aynı.
  */
@@ -71,7 +71,7 @@ afterEach(async () => {
   await act(async () => { await i18n.changeLanguage("tr"); });
 });
 
-it("KRİTİK TE-16 GEÇ GELEN VERİ: makullik sonucu status'ta SONRADAN gelir → '✓ Bulundu %99' YENİDEN hesaplanır ('Doğrulanmadı', güven —)", async () => {
+it("KRİTİK TE-16 GEÇ GELEN VERİ: makullik sonucu status'ta SONRADAN gelir → 'Bulundu %99' YENİDEN hesaplanır ('Doğrulanmadı', güven —)", async () => {
   mockDurum = { ...KONUMLU, izgaraDogrulanmadi: false };
   mockAiVision = { detected: true, reliability: 0.99, imageW: 1920, imageH: 1080 };
   const u = await petriHazirlik();
@@ -100,8 +100,8 @@ it("TE-16: WS ai_vision karesi izgaraDogrulanmadi taşırsa status gecikse de 'D
   expect(u.queryByText("%99")).toBeNull();
   await act(async () => { await i18n.changeLanguage("en"); });
   await ilerle(1);
-  expect(i18n.t("ai.pro.metrik.dogrulanmadi")).toBe("⚠ Not verified");
-  expect(u.getByText("⚠ Not verified")).toBeTruthy();
+  expect(i18n.t("ai.pro.metrik.dogrulanmadi")).toBe("Not verified");
+  expect(u.getByText("Not verified")).toBeTruthy();
 });
 
 it("KARŞIT TE-16: alan yoksa (eski backend) ya da kamera koptuysa 'Doğrulanmadı' YOK", async () => {

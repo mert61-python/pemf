@@ -63,7 +63,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 
@@ -96,9 +96,9 @@ it("KRİTİK AP-10: seans sürerken hedef satırı KİLİTLİ, /organ GİTMEZ, n
 it("AP-12: kedi başlat düğmesi seçili frekansı yazar", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
-  expect(u.getByText("🚀 AI Pro Başlat (100 Hz)")).toBeTruthy();
+  expect(u.getByText("AI Pro Başlat (100 Hz)")).toBeTruthy();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-frek-147")); });
-  expect(u.getByText("🚀 AI Pro Başlat (147 Hz)")).toBeTruthy();
+  expect(u.getByText("AI Pro Başlat (147 Hz)")).toBeTruthy();
 });
 
 it("AP-21: hazırlık şeridinde metin kabı ESNER (flex 1, minWidth 0) — uzun kapı nedeni şeritten taşmaz (UX-084: araştırmada 'Vazgeç' YOK, çıkış ana düğme)", async () => {
@@ -106,10 +106,19 @@ it("AP-21: hazırlık şeridinde metin kabı ESNER (flex 1, minWidth 0) — uzun
     kapiUyari: "Kuyu ızgarası doğrulanamadı — kuyular görünür olsun (sensör ya da kablo üstlerini örtmesin), plaka düz dursun ve kabin ışığı açık olsun." };
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
-  expect(u.getByTestId("aipro-hazirlik-metni")).toBeTruthy();
-  const kap = StyleSheet.flatten(u.getByTestId("aipro-hazirlik-metin-kap").props.style);
+  // neden uyarı şeridinde: yazının kabı esner, düğme sığmazsa alt satıra iner
+  const serit = u.getByTestId("aipro-hazirlik-metni");
+  expect(serit).toHaveTextContent(/Kuyu ızgarası doğrulanamadı/);
+  expect(StyleSheet.flatten(serit.props.style).flexWrap).toBe("wrap");
+  const kap = StyleSheet.flatten(within(serit).getByText(/Kuyu ızgarası doğrulanamadı/).parent!.parent!.props.style);
   expect(kap.flex).toBe(1);
-  expect(kap.minWidth).toBe(0);
+  expect(u.queryByTestId("aipro-hazirlik-metin-kap")).toBeNull();
+  // olağan ilerleme metni görüntünün başlığında: kabı yine esner
+  mockDurum = { ...mockDurum, kapiUyari: "" };
+  await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
+  const baslikKabi = StyleSheet.flatten(u.getByTestId("aipro-hazirlik-metin-kap").props.style);
+  expect(baslikKabi.flex).toBe(1);
+  expect(baslikKabi.minWidth).toBe(0);
   expect(u.queryByLabelText("Hazırlığı iptal et")).toBeNull();
   expect(u.queryAllByTestId("ai-pro-hazirlik-durdur")).toHaveLength(1);
 });

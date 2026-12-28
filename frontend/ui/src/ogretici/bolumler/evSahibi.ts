@@ -78,17 +78,23 @@ const ST4: Bolum = {
   ekranlar: ["ai"],
   hazirla: (a) => a.hastaSec(),
   adimlar: [
-    { id: "st4.a1", ekran: "ai", hedef: { ad: () => i18n.t("ai.ses.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a1"), beklenen: "ileri" },
+    // Ev sahibinin üç sorusundan yalnız SEÇİLİ olan çizilir → kayıt düğmesinden ve belirtilerden önce kendi sorusuna dokunulur.
+    { id: "st4.ses", ekran: "ai", hedef: "pet-ses-baslik", metin: () => i18n.t("ogreticiEvSahibi.st4.ses", { soru: i18n.t("ai.hayvanSahibi.kisa.ses") }), beklenen: "hedef" },
+    { id: "st4.a1", ekran: "ai", acan: "st4.ses", hedef: { ad: () => i18n.t("ai.ses.kaydet") }, metin: () => i18n.t("ogreticiEvSahibi.st4.a1"), beklenen: "ileri" },
     {
       id: "st4.a2", ekran: "ai", hedef: null, beklenen: "ileri",
       metin: () => i18n.t("ogreticiEvSahibi.st4.a2", { durdur: i18n.t("ai.ses.durdur"), degerlendir: i18n.t("ai.ses.sesiAnalizEt") }),
     },
     {
-      id: "st4.a3", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.semptom.istahKaybi") }, beklenen: "hedef",
+      id: "st4.belirti", ekran: "ai", hedef: "pet-belirti-baslik", beklenen: "hedef",
+      metin: () => i18n.t("ogreticiEvSahibi.st4.belirti", { soru: i18n.t("ai.hayvanSahibi.kisa.belirti") }),
+    },
+    {
+      id: "st4.a3", ekran: "ai", acan: "st4.belirti", hedef: { ad: () => i18n.t("ai.hastalik.semptom.istahKaybi") }, beklenen: "hedef",
       metin: () => i18n.t("ogreticiEvSahibi.st4.a3", { belirti: i18n.t("ai.hastalik.semptom.istahKaybi") }),
     },
     {
-      id: "st4.a4", ekran: "ai", hedef: { ad: () => i18n.t("ai.hastalik.teshisiBaslat") },
+      id: "st4.a4", ekran: "ai", acan: "st4.belirti", hedef: { ad: () => i18n.t("ai.hastalik.teshisiBaslat") },
       metin: () => i18n.t("ogreticiEvSahibi.st4.a4", { dugme: i18n.t("ai.hastalik.teshisiBaslat") }), beklenen: "ileri",
     },
   ],

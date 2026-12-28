@@ -588,6 +588,7 @@
     "segmentasyon": {
       "altBaslik": "Kedinin vücut sınırlarını çıkarır."
     },
+    "tamamlandi": "Değerlendirme tamamlandı",
     "termal": {
       "altBaslik": "Termal görüntüde sıcaklık farklarını değerlendirir."
     },
@@ -830,8 +831,8 @@
       "kaydedildi": "Fantom ayarı kaydedildi.",
       "kaydet": "Fantom ayarını kaydet"
     },
-    "fantomEksik": "⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
-    "fantomEksikKilitli": "⚠ Fantom kalınlığı girilmemiş. Hazırlığı durdurun, sonra bu kartta Örnek ayarları'ndan girin.",
+    "fantomEksik": "Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
+    "fantomEksikKilitli": "Fantom kalınlığı girilmemiş. Hazırlığı durdurun, sonra bu kartta Örnek ayarları'ndan girin.",
     "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
@@ -849,7 +850,7 @@
       "elleKalibrasyon": "Konum elle (cetvelle) yapılmış kalibrasyondan ({{tarih}}). Kabin işaretleri görününce konum kendiliğinden işaretlerden bulunur.",
       "elleKapat": "Elle kalibrasyonu gizle",
       "guncel": "Konum güncel — kayıtlı konum işaretlerle uyuşuyor.",
-      "kareEski": "⚠ ESKİ görüntü — {{saat}} denetiminden, canlı değil. Güncel görüntü için \"{{denetle}}\" düğmesine basın.",
+      "kareEski": "ESKİ görüntü — {{saat}} denetiminden, canlı değil. Güncel görüntü için \"{{denetle}}\" düğmesine basın.",
       "kareEtiketi": "Kabin kamerası karesi — bulunan işaretler yeşil, görünmeyenler gri",
       "kareSaati": "Denetim anındaki görüntü — {{saat}} (canlı değil)",
       "konumHesaplanmadi": "konum henüz hesaplanmadı. 'İşaretleri denetle'ye basın.",
@@ -927,8 +928,8 @@
     "lensBaslik": "Lens konumu ve yüksekliği (ölçü, cm) — kalibrasyonu denetler; taban yüksekliği ayarı da buna göre",
     "lensSonKalibrasyondan": "Son kalibrasyondan (ölçülen değerler) — kamera oynamadıysa aynen kullanın.",
     "numune": {
-      "ac": "Örnek ayarları ▸",
-      "kapat": "Örnek ayarları ▾",
+      "ac": "Örnek ayarları",
+      "kapat": "Örnek ayarları",
       "ozetFantom": "Fantom {{kalinlik}} cm",
       "ozetTaban": "Örnek tabanı +{{cm}} cm"
     },
@@ -966,7 +967,7 @@
     "plakaYuksekligi": "Plaka yüksekliği (cm)",
     "sahneYok": "Kalibrasyon karesinde sabit sahne zayıf — kamera kayması yalnız kuyu aralığından denetlenir; fantom sürülemez. Kabin tabanına desenli bir bant yapıştırıp yeniden kalibre edin.",
     "servis": {
-      "ac": "Servis ›",
+      "ac": "Servis",
       "acEtiket": "Kabin servisini aç (kurulum yapan / teknik destek)",
       "baslik": "Kabin servisi",
       "belirsizKapali": "Kartla bağlantı koptu, bobinlerin durumu bilinmiyor — kabin servisi ve kurulum kart yeniden bağlanınca açılır (ACİL DURDUR her zaman kullanılabilir).",
@@ -1287,8 +1288,8 @@
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "hepsiSaglikli_one": "{{count}} kuyu, hepsi sağlıklı",
       "hepsiSaglikli_other": "{{count}} kuyu, hepsi sağlıklı",
-      "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
-      "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
+      "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
+      "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Kuyuların 3B konumu ayrıntıda.",
       "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
       "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyucuğu yanlış sınıflandı; öteki kuyucukların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
     },
@@ -1300,32 +1301,39 @@
   },
   "pro": {
     "adim": {
-      "hedef": "Hedef"
+      "etiket": "AI Pro adımları: {{sira}} / {{toplam}}, {{ad}}",
+      "hazirlik": "Hazırlık",
+      "hedef": "Hedef",
+      "oneri": "Öneri",
+      "seans": "Seans"
     },
     "asama": {
-      "dogrulaniyor": "✓ {{organAdi}} görüldü — doğrulanıyor ({{ardisik}}/{{onay}}) · ikinci ölçüm bekleniyor…",
-      "hayvanAraniyor": "🐾 Hayvan aranıyor… kamerayı hastaya doğrultun{{gecikmeIpucu}}",
-      "hayvanGorunuyor": "🔎 Hayvan görünüyor, {{organAdi}} aranıyor… (kamerayı biraz çevirin){{gecikmeIpucu}}",
-      "konumlandi": "✓ {{organAdi}} konumlandı — güven %{{guvenYuzde}}{{sinirda}} · öneri hesaplanıyor…",
-      "sinirda": " ⚠️ sınırda"
+      "dogrulaniyor": "{{organAdi}} görüldü — doğrulanıyor ({{ardisik}}/{{onay}}) · ikinci ölçüm bekleniyor…",
+      "hayvanAraniyor": "Hayvan aranıyor… kamerayı hastaya doğrultun{{gecikmeIpucu}}",
+      "hayvanGorunuyor": "Hayvan görünüyor, {{organAdi}} aranıyor… (kamerayı biraz çevirin){{gecikmeIpucu}}",
+      "konumlandi": "{{organAdi}} konumlandı — güven %{{guvenYuzde}}{{sinirda}} · öneri hesaplanıyor…",
+      "sinirda": " · sınırda"
     },
     "asamaArastirma": {
-      "hedefAraniyor": "🔎 {{ozne}} görünüyor, {{hedefEtiketiKucuk}} aranıyor…{{gecikmeIpucu}}",
-      "kalibrasyonEngeli": "⚠️ {{hedefEtiketi}} konumu ölçülemedi — {{eylem}}",
-      "kameraOynamis": "⚠️ Kamera yerinden oynamış — {{hedefEtiketi}} konumu doğrulanamıyor, bobin sürülmez. «İşaretleri denetle ve sürdür»e basın: konum kabin işaretlerinden yeniden bulunur.",
-      "kapiUyari": "⚠️ {{hedefEtiketi}} konumu doğrulanamadı — {{uyari}}{{gecikmeIpucu}}",
-      "konumOlculemedi": "✓ {{hedefEtiketi}} bulundu, konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
-      "konumlandi": "✓ {{hedefEtiketi}} konumlandı — güven %{{guvenYuzde}} · öneri hesaplanıyor…",
-      "ozneAraniyor": "🔎 {{ozne}} aranıyor… {{ozneIpucu}}{{gecikmeIpucu}}"
+      "hedefAraniyor": "{{ozne}} görünüyor, {{hedefEtiketiKucuk}} aranıyor…{{gecikmeIpucu}}",
+      "kalibrasyonEngeli": "{{hedefEtiketi}} konumu ölçülemedi — {{eylem}}",
+      "kameraOynamis": "Kamera yerinden oynamış — {{hedefEtiketi}} konumu doğrulanamıyor, bobin sürülmez. «İşaretleri denetle ve sürdür»e basın: konum kabin işaretlerinden yeniden bulunur.",
+      "kapiUyari": "{{hedefEtiketi}} konumu doğrulanamadı — {{uyari}}{{gecikmeIpucu}}",
+      "konumOlculemedi": "{{hedefEtiketi}} bulundu, konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
+      "konumlandi": "{{hedefEtiketi}} konumlandı — güven %{{guvenYuzde}} · öneri hesaplanıyor…",
+      "ozneAraniyor": "{{ozne}} aranıyor… {{ozneIpucu}}{{gecikmeIpucu}}"
+    },
+    "ayarlar": {
+      "degistir": "Ayarları değiştir",
+      "deney": "Deney ayarı"
     },
     "baslatKapali": {
-      "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸",
+      "fantomKalinligi": "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları",
       "mobil": "Bu model masaüstü kabin kamerası ister — bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın.",
-      "modelYok": "Önce yukarıdan bir hedef modeli seçin."
+      "modelYok": "Önce bir hedef modeli seçin."
     },
-    "bobinAyrintisiAc": "📊 Bobin ayrıntısı ▸",
-    "bobinAyrintisiKapat": "📊 Bobin ayrıntısı ▾",
-    "bobinDiagnostigi": "📊 Bobin durumu",
+    "bobinAyrintisi": "Bobin ayrıntısı",
+    "bobinDiagnostigi": "Bobin durumu",
     "degerlendirme": {
       "arastirmaciDuzeltti": "Araştırmacı düzeltti",
       "arastirmaciOnayladi": "Araştırmacı onayladı",
@@ -1355,18 +1363,18 @@
     },
     "dogrulamaSuruyor": "Plaka yeniden doğrulanıyor — son onaylı planla sürüş sürüyor (en çok {{sn}} sn daha).",
     "dugme": {
-      "analizOneri": "🔎 Analiz ve Öneri (sürüş kapalı)",
+      "analizOneri": "Analiz ve Öneri (sürüş kapalı)",
       "analizOneriEtiket": "AI Pro analiz ve öneri — kedi sürüşü kapalı",
       "analizOneriIpucu": "Organı konumlar ve doz önerisi hazırlar; bobin sürmez",
-      "baslat": "🚀 AI Pro Başlat ({{f}} Hz)",
+      "baslat": "AI Pro Başlat ({{f}} Hz)",
       "baslatEtiket": "AI Pro otonom seansı başlat",
       "baslatIpucu": "Kamera kapalı-döngüsüyle bobinleri otomatik sürer",
-      "durdur": "⏹ AI Pro'yu Durdur",
+      "durdur": "AI Pro'yu Durdur",
       "durdurEtiket": "AI Pro otonom seansı durdur",
       "durdurIpucu": "Bobinleri durdurur",
-      "hazirlaniyor": "🔎 Hazırlanıyor…",
-      "hazirligiBaslat": "🚀 Hazırlığı Başlat",
-      "hazirligiDurdur": "⏹ Hazırlığı durdur",
+      "hazirlaniyor": "Hazırlanıyor…",
+      "hazirligiBaslat": "Hazırlığı Başlat",
+      "hazirligiDurdur": "Hazırlığı durdur",
       "hazirligiDurdurEtiket": "Hazırlığı durdur — kamera önizlemesi kapanır"
     },
     "frekans": {
@@ -1393,21 +1401,31 @@
       "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor.",
       "oneriNeden": "Öneri alınamadı: {{neden}}"
     },
-    "hazirlikIlerleme": "{{kamera}} kamera · {{konum}} kabin konumu · {{ozne}} {{ozneAdi}}",
+    "hazirlikDurumu": {
+      "bobinNotu": "Bobinler çalışmıyor. Öneri hazır olunca onayınız istenir.",
+      "kameraAcik": "Kamera açık",
+      "kameraAciliyor": "Kamera açılıyor",
+      "konumDogrulanamadi": "Kabin konumu doğrulanamadı",
+      "konumOlculdu": "Kabin konumu ölçüldü",
+      "konumOlculuyor": "Kabin konumu ölçülüyor",
+      "ozneAraniyor": "{{ozne}} aranıyor",
+      "ozneGorunuyor": "{{ozne}} görünüyor",
+      "sure": "Süre",
+      "surer": "Konum ölçülüyor"
+    },
     "hazirlikIptal": "Hazırlığı iptal et",
     "hedef": {
       "adsiz": "hedef",
-      "baslik": "🎯 Hedefler (kare üstünden ya da buradan seçin)",
+      "baslik": "Hedefler (kare üstünden ya da buradan seçin)",
       "durumOtomatik": ", otomatik seçildi",
       "durumSecili": ", seçili",
       "etiket": "Hedef {{sira}} / {{toplam}}: {{ad}}, güven yüzde {{guven}}{{durum}}",
-      "katliAc": "🎯 Hedefler ({{n}}) ▸",
-      "katliKapat": "🎯 Hedefler ({{n}}) ▾",
+      "katli": "Hedefler ({{n}})",
       "numara": "Hedef {{sira}}",
       "otomatik": "otomatik seçildi",
       "seansKilit": "Seans onaylanan hedefle sürüyor — hedefi değiştirmek için seansı durdurup yeni öneri alın."
     },
-    "hedefOrgan": "🧠 Hedef Organ",
+    "hedefOrgan": "Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
     "ilkOlcumBekleniyor": "Hazırlık başladı, ilk ölçüm bekleniyor…",
     "isaretDenetle": {
@@ -1417,23 +1435,31 @@
     "kalan": "Kalan",
     "kalibrasyon": {
       "bekliyor": "3B konum: henüz ölçülmedi — kamera açılınca ölçülür.",
-      "dogrulandi": "3B konum: kabin işaretiyle doğrulandı ✓",
+      "dogrulandi": "3B konum: kabin işaretiyle doğrulandı",
       "duzlemBekliyor": "3B konum: kabin kalibrasyonuyla ölçülecek — örnek aranıyor.",
-      "duzlemOlculdu": "3B konum: kabin kalibrasyonuyla ölçüldü ✓",
+      "duzlemOlculdu": "3B konum: kabin kalibrasyonuyla ölçüldü",
       "duzlemOlculemedi": "Konum ölçülemedi — {{eylem}}",
       "olculemedi": "Konum ölçülemedi — kabin işareti (arka duvardaki kare kod) kadrajda görünmüyor. Kamerayı işaret ve hedef aynı karede kalacak şekilde ayarlayın.",
       "olculuyor": "3B konum ölçülüyor — kamera açık, ilk ölçüm bekleniyor."
     },
     "kalibrasyonYok": "Kabin kalibre edilmedi — konum ölçülemez. Kabin kalibrasyonu kartında «Kabini hazırla»ya basın (hazırlık sürüyorsa önce durdurun).",
     "kamera": {
+      "baslatIpucu": "Başlat → kamera açılır.",
+      "baslik": "Kabin görüntüsü",
+      "baslikTelefon": "Kamera görüntüsü",
       "cevirEtiketi": "Kamerayı çevir (ön/arka)",
-      "durdu": "AI Pro durdu.",
-      "durduBaslat": "AI Pro durdu. Başlat → kamera açılır.",
+      "durdu": "AI Pro durdu",
       "goruntuBekleniyor": "Görüntü bekleniyor…",
       "goruntuYok": "Kamera görüntü vermiyor — hazırlığı durdurup Kabin kamerası kartında «Kameraları tara»ya basın.",
+      "hazirlikIpucu": "Hazırlığı Başlat → kamera açılır.",
+      "hedef": "Hedef: {{ad}}",
+      "hedefGorunmuyor": "{{ad}} görünmüyor",
+      "hedefGorunuyor": "{{ad}} görünüyor · güven %{{guven}}",
       "izinBekleniyor": "Kamera izni bekleniyor…",
+      "konumDogrulanmadi": "{{ad}} konumu doğrulanmadı",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
-      "sonGoruntu": "Son görüntü — canlı değil",
+      "modelSecildi": "{{ad}} modeli seçildi",
+      "sonGoruntu": "AI Pro durdu — son görüntü, canlı değil",
       "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",
       "yenidenBaglandi": "Kamera yeniden bağlandı — konum yeniden ölçülüyor."
     },
@@ -1450,8 +1476,8 @@
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
       "aciklamaYavas": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
-      "baslik": "⏸ Sürüş duraklatıldı — {{neden}}",
-      "baslikBaslamadi": "⏸ Sürüş bekliyor — {{neden}}",
+      "baslik": "Sürüş duraklatıldı — {{neden}}",
+      "baslikBaslamadi": "Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
       "bitirEtiket": "Seansı bitir",
       "neden": {
@@ -1467,16 +1493,18 @@
     "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
-      "bulundu": "✓ Bulundu",
-      "dogrulanmadi": "⚠ Doğrulanmadı",
+      "bulundu": "Bulundu",
+      "dogrulanmadi": "Doğrulanmadı",
       "guven": "Güven",
       "organ": "Organ"
     },
     "model": {
-      "baslik": "🔬 Hedef Modeli",
+      "baslik": "Hedef modeli",
+      "degistirIpucu": "Hedef modelini değiştirir",
       "deneysel": "Deneysel — şimdilik yalnız görüntüleme",
       "dozOnaylanamaz": "Bu sürümde fantom/petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz.",
-      "kurulu": "Model kurulu ✓",
+      "dugme": "Hedef modeli · kurulu",
+      "kurulu": "Model kurulu",
       "kurulumBilinmiyor": "Kurulum durumu okunamadı",
       "kurulumEksik": "Araştırma model paketi bu cihazda kurulu değil",
       "kurulumOkunuyor": "Kurulum durumu okunuyor…",
@@ -1484,17 +1512,17 @@
     },
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {
-      "arastirmaGiris": "🔬 Bu ekran deney hedefini kabin kamerasıyla bulur, 7 bobin için doz önerir ve SİZ onaylamadan hiçbir bobini çalıştırmaz.",
-      "arastirmaMobil": "🔬 Bu modeller masaüstü KABİN kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
-      "kediMobilOneri": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabından (CST simülasyonu) doz ÖNERİSİ; sürüş kapalı, bobin sürülmez.",
-      "kediMobilSeans": "📷 Telefon kameranızı KEDİYE doğrultun — organ lokalizasyonu ve alan hesabıyla (CST simülasyonu) 7 bobin per-coil sürülür.",
-      "kediWebOneri": "📷 Sunucu kamerasından kedi organ lokalizasyonu → alan hesabından (CST simülasyonu) doz ÖNERİSİ — sürüş kapalı, bobin sürülmez.",
-      "kediWebSeans": "📷 Sunucu kamerasından canlı otonom seans: kedi organ lokalizasyonu → alan hesabı (CST simülasyonu) → 7 bobin."
+      "arastirmaGiris": "Kamera hedefi bulur, 7 bobin için doz önerir; siz onaylamadan hiçbir bobin çalışmaz.",
+      "arastirmaMobil": "Bu modeller masaüstü kabin kamerası ister: konum kabin işaretine göre ölçülür, telefon bunu yapamaz. Bilgisayardaki Deney (AI Pro) → AI Pro ekranını kullanın; burada yalnız izleyebilirsiniz.",
+      "kediMobilOneri": "Telefonun kamerasını hayvana doğrultun: kamera organı bulur ve bir plan önerir; bu cihazda sürüş kapalı, bobin çalışmaz.",
+      "kediMobilSeans": "Telefonun kamerasını hayvana doğrultun: kamera organı bulur ve bir plan önerir; siz onaylamadan bobin çalışmaz.",
+      "kediWebOneri": "Kamera organı bulur ve bir plan önerir; bu cihazda sürüş kapalı, bobin çalışmaz.",
+      "kediWebSeans": "Kamera organı bulur ve bir plan önerir; siz onaylamadan bobin çalışmaz."
     },
     "onay": {
       "altBaslik": "Araştırma amaçlı model tahmini",
-      "ayrintilarAc": "Ayrıntılar ▸ — konum · hesap · bobin tablosu",
-      "ayrintilarKapat": "Ayrıntılar ▾",
+      "ayrintilarAc": "Ayrıntılar — konum · hesap · bobin tablosu",
+      "ayrintilarKapat": "Ayrıntılar",
       "baslatiliyor": "Başlatılıyor…",
       "baslik": "AI Seans Önerisi",
       "baslikArastirma": "AI Seans Önerisi — {{modelAdi}} · {{hedefAdi}}",
@@ -1507,8 +1535,8 @@
       "konumEskiOnayPasif": "Onay pasif: konum ölçümü 2 dakikadan eski — önce «Konumu tazele ve yeniden hesapla»ya basın (onaylanan, ekrandaki plan olmalı).",
       "konumEskidi": "Konum ölçümü iki dakikadan eski — pencereyi kapatıp hazırlığı yeniden başlatın, sonra yeniden hesaplayın.",
       "konumTazelenemedi": "Konum tazelenemedi: kamera 30 sn içinde hedefi yeniden bulamadı. Örneğin yerinde durduğunu kontrol edip yeniden deneyin ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
-      "kosulsuz": "⚠ KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız seans bu kipte sürer.",
-      "kuyuAraligiUyari": "⚠ Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / örnek tabanı yüksekliğini denetleyin.",
+      "kosulsuz": "KOŞULSUZ öneri: plaka, kalite ve güven engelleri atlandı; konum doğrulanmamış olabilir. Onaylarsanız seans bu kipte sürer.",
+      "kuyuAraligiUyari": "Kuyu aralığı %{{sapma}} saptı — hedef konumu kayık olabilir; plaka altlığı / örnek tabanı yüksekliğini denetleyin.",
       "leadDeney": "Deney seansı <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "leadOtonom": "Otonom seans <kalin>onaylanmadan başlamaz</kalin>. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
       "odak": {
@@ -1529,7 +1557,7 @@
         "dozSecKuyuSec": "Doz (mT) — önce haritadan bir kuyu seçin",
         "duzeltme": "Fizik düzeltmesi uygulandı: genlik ×{{kat}} (ilk beklenen {{ilk}} mT).",
         "duzgunluk": "Düzgünlük (en zayıf / en güçlü): {{oran}}",
-        "enYuksekDene": "Hedefte en yüksek alanı dene ({{hedef}} mT) ›",
+        "enYuksekDene": "Hedefte en yüksek alanı dene ({{hedef}} mT)",
         "enYuksekUyari": "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
         "fizikTavan": "Bu konumda modelin ulaşabildiği en çok {{tavan}} mT (fizik tavanı {{fizik}} mT).",
         "frekans": "Frekans: {{f}} Hz (öneri bu frekansın modeli ve kalibrasyonuyla)",
@@ -1597,6 +1625,7 @@
         "hedefEtiketi": "Tümör",
         "hedefEtiketiKucuk": "tümör",
         "ozne": "fantom",
+        "ozneBaslik": "Fantom",
         "ozneIpucu": "Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın."
       },
       "kedi": {
@@ -1604,6 +1633,7 @@
         "hedefEtiketi": "Organ",
         "hedefEtiketiKucuk": "organ",
         "ozne": "hayvan",
+        "ozneBaslik": "Hayvan",
         "ozneIpucu": "Kamerayı hastaya doğrultun."
       },
       "petri": {
@@ -1611,18 +1641,31 @@
         "hedefEtiketi": "Kuyu",
         "hedefEtiketiKucuk": "kuyu",
         "ozne": "petri plakası",
+        "ozneBaslik": "Petri plakası",
         "ozneIpucu": "Plakayı tepsiye düz yerleştirin; kabin kamerasının görüş alanının ortasında olsun."
       }
     },
-    "sure": "⏱ Süre (dk)",
+    "sonSeans": {
+      "deney": "Son deney",
+      "doz": "Doz",
+      "hedef": "Hedef",
+      "konum": "Konum (mm)",
+      "konumDeger": "x {{x}} · y {{y}} · z {{z}}",
+      "seans": "Son seans",
+      "sure": "{{sure}} · bobinlerin çalıştığı süre",
+      "yeniden": "{{hedef}} · {{f}} Hz · {{dk}} dk"
+    },
+    "sure": "Süre (dk)",
     "tablo": {
       "bobin": "Bobin",
+      "calisiyor": "çalışıyor",
       "planDisi": "plandan çıkarıldı",
+      "satir": "Bobin {{id}}",
       "surulmedi": "sürülmedi",
-      "surulmediPlan": "sürülmedi (plan {{duty}}%)"
+      "surulmediPlan": "sürülmedi (plan %{{duty}})"
     },
     "takip": {
-      "baslik": "📈 {{ad}} · {{baslik}} değişimi",
+      "baslik": "{{ad}} · {{baslik}} değişimi",
       "disarida_one": "Yalnız aynı tür analizler karşılaştırılır — {{count}} farklı analiz grafiğe alınmadı.",
       "disarida_other": "Yalnız aynı tür analizler karşılaştırılır — {{count}} farklı analiz grafiğe alınmadı."
     },
@@ -1643,7 +1686,7 @@
       "konumlandirmaTamamlanamadiGovdeArastirma": "İki dakikadır {{ozne}} kabin kamerasında konumlandırılamadı; önizleme durduruldu. {{neden}}{{ozneIpucu}} Sonra Hazırlığı yeniden başlatın.",
       "konumlandirmaTamamlanamadiGovdeKabin": "Hayvan iki dakikadır kabin kamerasında bulunamadı; önizleme durduruldu. Hayvanı kabinin ortasına alın, kabin ışığını kontrol edin ve tekrar başlatın.",
       "modelSecilmedi": "Model seçilmedi",
-      "modelSecilmediGovde": "Önce Adım 1'de Fantom ya da Petri kartını seçin.",
+      "modelSecilmediGovde": "Önce Fantom ya da Petri kartını seçin.",
       "organDegistirilemedi": "Organ değiştirilemedi",
       "sunucuKamerasi": "Sunucu kamerası başlatılamadı",
       "sunucuReddetti": "Sunucu isteği reddetti ({{durum}}).",
@@ -1653,9 +1696,9 @@
       "yenidenKonumlanamadi": "Yeniden konumlandırılamadı"
     },
     "yenidenKonumla": {
-      "dugme": "🎯 Yeniden Konumla",
+      "dugme": "Yeniden Konumla",
       "etiket": "Hedef organı yeniden konumla",
-      "konumlandi": "✓ Konumlandı",
+      "konumlandi": "Konumlandı",
       "konumlandiEtiket": "Hedef organ konumlandırıldı, yeniden konumla"
     }
   },

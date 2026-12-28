@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-090 (istem 136B G5b-3a, B1 AZ; mercek B): araştırma AI Pro'sunda "🎯 Yeniden Konumla" ana düğmeyle (Hazırlığı Başlat) AYNI işi
+ * UX-090 (istem 136B G5b-3a, B1 AZ; mercek B): araştırma AI Pro'sunda "Yeniden Konumla" ana düğmeyle (Hazırlığı Başlat) AYNI işi
  * yapıyordu — üstelik `start()`'ın kapılarını (model seçimi, fantom kalınlığı, örneksiz onayı) ATLAYARAK hazırlık açabiliyordu — ve
- * seans bitince yeşil "✓ Konumlandı" kalıyordu. SÖZLEŞME: araştırmada (fantom / petri) düğme YOK; kedi ekranında AYNEN (işlev orada).
+ * seans bitince yeşil "Konumlandı" kalıyordu. SÖZLEŞME: araştırmada (fantom / petri) düğme YOK; kedi ekranında AYNEN (işlev orada).
  * Y556: araştırma günlük işinde tıklama / kaydırma ARTMAZ (bir hedef eksildi).
  */
 jest.mock("react-native", () => {
@@ -38,7 +38,7 @@ jest.mock("expo-camera", () => {
 jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => ({ KabinKalibrasyonuKarti: () => null }));
 
 import i18n from "i18next";
-import { act, render } from "@testing-library/react-native";
+import { act, render, fireEvent } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
@@ -59,8 +59,10 @@ it.each([["fantom"], ["petri"]] as const)("UX-090: araştırma (%s) — 'Yeniden
   expect(u.queryByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))).not.toBeNull();
 });
 
-it("KARŞIT UX-090: kedi ekranında 'Yeniden Konumla' AYNEN", async () => {
+it("KARŞIT UX-090: kedi ekranında 'Yeniden Konumla' hazırlıkta VAR (boşta ana düğmeyle aynı işi yapardı)", async () => {
   const u = await ciz(<AiProPanel patientName="Tekir" />);
+  expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).toBeNull();
+  await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("ai.pro.dugme.baslatEtiket"))); });
   expect(u.queryByLabelText(i18n.t("ai.pro.yenidenKonumla.etiket"))).not.toBeNull();
   expect(u.queryByText(i18n.t("ai.pro.yenidenKonumla.dugme"))).not.toBeNull();
 });

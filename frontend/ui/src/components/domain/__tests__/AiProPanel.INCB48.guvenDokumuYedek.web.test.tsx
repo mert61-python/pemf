@@ -37,7 +37,7 @@ afterEach(() => { jest.useRealTimers(); });
 
 /** Ekrandaki güven dökümü cümlesi (çizilmediyse null). */
 async function dokum(guvenDokumu: Record<string, unknown>): Promise<string | null> {
-  mockDurum = { active: false, localized: true, reliability: 0.62, guvenDokumu };
+  mockDurum = { active: true, localized: true, reliability: 0.62, guvenDokumu };
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
   for (let i = 0; i < 2; i++) await act(async () => { await jest.advanceTimersByTimeAsync(3000); });

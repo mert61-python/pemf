@@ -79,7 +79,7 @@ const createStyles = (d: Design) =>
       borderRadius: radius.panel,
       backgroundColor: colors.surface,
     },
-    cardMain: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minHeight: d.control.slot, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    cardMain: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
     slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, alignItems: "center", justifyContent: "center" },
     icon: { width: d.control.icon + 3 },
     text: { flex: 1, minWidth: 0, gap: 2 },
