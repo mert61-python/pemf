@@ -65,6 +65,7 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { UpgradeModal, type UpgradeFeature } from "@/components/UpgradeModal";
 import { useResponsive } from "@/hooks/useResponsive";
 import { PatientGate } from "@/components/domain/PatientGate";
+import { ResultAnchor } from "@/components/domain/ResultAnchor";
 import { GecmisKaydi } from "@/components/domain/GecmisKaydi";
 import { EvSahibiTanitimKartlari, type TanitimKarti } from "@/components/domain/EvSahibiTanitimKartlari";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
@@ -942,6 +943,7 @@ function PetOwnerAiScreen() {
 
           return (
             <View style={styles.petOwnerResult}>
+              <ResultAnchor of={result} />
               <Text style={[styles.petOwnerOzet, { color: tonRengi }]} testID="pet-fgs-ozet" accessibilityRole="header">
                 {guvenceNotr ? t("ai.fgs.agriYokDogrulanmadi") : `${FGS_TON[bant].emoji} ${ozet}`}
               </Text>
@@ -1149,6 +1151,7 @@ function PetOwnerSoundCard() {
 
       {advice && (
         <View style={styles.petOwnerResult}>
+          <ResultAnchor of={result!} />
           <Text style={styles.petOwnerResultTitle}>{t("ai.ses.yorumBaslik")}</Text>
           {/* ⚠️ Model "kedi sesi yok" DİYEMEZ: 10 sınıfın hepsi kedi duygusu, softmax her
               girdiye mutlaka bir duygu atar. Sunucu belirsizliği ölçüp `guvenilir` alanıyla
@@ -1743,6 +1746,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {result.length === 0 ? (
             <ResultInterpretation tone="info" emoji="🔍" title={t("ai.hastalik.sonuc.eslesmeYok")}
               text={t("ai.hastalik.sonuc.eslesmeYokMetin")} />
@@ -2411,6 +2415,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
 
       {result && !autoAdjust && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {/* SG.G4: termal girdi doğrulanamadıysa (akromatik / kararsız / denetim kapalı) sonuçtan ÖNCE ve görünür söylenir. */}
           {result.girdi_dogrulama && result.girdi_dogrulama.dogrulandi === false && result.girdi_dogrulama.uyari ? (
             <Text style={styles.scUyari} testID="termal-girdi-uyarisi">⚠ {result.girdi_dogrulama.uyari}</Text>
@@ -3117,6 +3122,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {(result.status === "no_detection" || !result.success) ? (
             <ResultInterpretation tone="alert" emoji="⚠️" title={t("ai.fantom.tespitYok.baslik")}
               text={t("ai.fantom.tespitYok.metin")} />
@@ -3495,6 +3501,7 @@ function PetriModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {(result.status === "no_detection" || !result.success) ? (
             /* Ölçülen saha nedeni (BULGULAR.md): tam kare telefon fotoğrafında kuyucuklar
                640 px'lik model girdisine inince kayboluyor. "Tekrar deneyin" tek başına
@@ -3719,6 +3726,7 @@ function RnaModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {(() => {
             const preds = result.predictions || [];
             const kirc = preds.filter((p: AiPrediction) => p.prediction === "KIRC").length;
@@ -3878,6 +3886,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {(() => {
             const isCkd = result.label === "ckd";
             const pct = result.prob_pct;
@@ -4067,6 +4076,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {/* D6.23 (B-6.31): sunucu belirsizliği `guvenilir` ile taşır — ev sahibi kartı gibi hekim modülü de zayıf sonucu kesin bulgu
               gibi sunmaz (reddetmez: gerçek ağrı kaydı da düşük güvende olabilir; sahip kararı 2026-08-15). */}
           {result.guvenilir === false && (
@@ -4251,6 +4261,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           <Text style={styles.resultTitle}>{t("ai.ortak.analizSonucu")}</Text>
 
           {/* Özet cümle */}
@@ -4407,6 +4418,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           <Text style={styles.resultTitle}>{t("ai.ortak.analizSonucu")}</Text>
           <View style={[styles.ctFindingChip, { backgroundColor: (HISTO_COLOR[topClass] || colors.text) + "22", borderColor: HISTO_COLOR[topClass] || colors.text }]}>
             <Text style={[styles.resultText, { fontWeight: "800", color: HISTO_COLOR[topClass] || colors.text }]}>
@@ -4727,6 +4739,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {result.uyari ? (
             <Text style={styles.scUyari}>⚠ {result.uyari}</Text>
           ) : (
@@ -5067,6 +5080,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
       {result && (
         <View style={styles.resultBox}>
+          <ResultAnchor of={result} />
           {(result as any).mirror_warning ? (
             <Text style={styles.scUyari}>{t("ai.organ.ayna")}</Text>
           ) : null}
