@@ -111,7 +111,8 @@ def test_KRITIK_eksik_ya_da_okunamayan_liste_TEMIZ_sayilmaz(tmp_path, capsys):
 
 def test_KRITIK_hizli_kume_HER_degisiklikte_bu_kapiyi_kosar():
     """Türkçe adı herhangi bir yere eklenen dosya getirir; küme değişen dosyanın adından seçildiği için kapı sabit olmalı."""
-    assert "tools/ci/tests/test_C12_english_names_gate.py" in ci_quick_set.kume(["docs/anything.png"], KOK)
+    ad = "zq" * 6  # bitişik yazılırsa küme bu dosyayı ADI İÇİNDE GEÇTİĞİ İÇİN seçer, sabit satır silinse de yeşil kalır
+    assert "tools/ci/tests/test_C12_english_names_gate.py" in ci_quick_set.kume([f"docs/{ad}.png"], KOK)
 
 
 def test_git_hatasi_ACIK_hata(tmp_path, monkeypatch):
