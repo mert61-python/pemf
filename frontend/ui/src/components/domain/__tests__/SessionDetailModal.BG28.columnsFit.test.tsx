@@ -2,7 +2,8 @@
 /**
  * BG28 (V24) — bilgisayarda (1366 px) Seans Detayı'nın bobin tablosu pencereye sığmıyor, son sütunlar kesiliyordu ("Dona…").
  * Sütunların toplamı pencerenin iç genişliğini aşmaz; her başlık (TR + EN) ve en uzun değer kendi sütununa sığar.
- * Ölçü: Inter 12 px, karakter başına 0,5 × punto (ölçülen: "Alan şiddeti (kayıt)" 112 px = 0,47).
+ * Ölçü: yazıların 12 px'teki genişliği gerçek tarayıcıda ölçüldü (`MEASURED`); karakter sayısından kestirim "Bobin 1"in "Bobi…" diye
+ * kesildiğini kaçırmıştı — bobin adının yanında renk noktası ve kendi kenar boşluğu da var.
  */
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({
@@ -27,7 +28,7 @@ const run = (coil_id: number, extra: object = {}) => ({
 });
 beforeEach(() => {
   mockApiGet.mockReset().mockImplementation(async (url: string, fb: unknown) =>
-    /^\/history\/7\/details/.test(url) ? { session: { id: 7, patient_name: "Pamuk" }, coil_runs: [run(1), run(2), run(6)], sensor_samples: [] } : fb ?? null);
+    /^\/history\/7\/details/.test(url) ? { session: { id: 7, patient_name: "Pamuk" }, coil_runs: [run(1), run(4), run(6)], sensor_samples: [] } : fb ?? null);
 });
 afterEach(async () => { await act(async () => { await dilSec("tr", store); }); });
 
@@ -50,6 +51,14 @@ async function table(): Promise<Node[]> {
   walk(u.toJSON() as unknown as Node);
   return found;
 }
+/** Tarayıcıda ölçülen genişlik (Inter, 12 px). */
+const MEASURED: Record<string, number> = {
+  "Bobin": 34.1, "Coil": 23.2, "Başlangıç": 58.2, "Start": 29.5, "Süre": 27.5, "Duration": 51.2, "Frekans": 47.4, "Frequency": 63.2, "Duty": 28.6,
+  "Alan şiddeti (kayıt)": 112, "Field strength (recorded)": 148, "Alan (ölçülen)": 82.9, "Field (measured)": 100.7, "Donanım": 52.9, "Hardware": 57.7,
+  "Ort. °C": 40.2, "Avg. °C": 44.3, "Maks. °C": 53.4, "Max. °C": 46.6, "Bobin 1": 41.6, "Coil 1": 30.8, "Bobin 4": 45, "Coil 4": 34, "119 dk 59 sn": 71.8, "119 min 59 s": 71.3,
+};
+/** Listede olmayan kısa değer (sayı, birim): ölçülen en geniş oran 0,55 × punto ("≈12,34 mT" 59,3 px). */
+const need = (t: string, font: number) => (MEASURED[t] ?? t.length * 0.55 * 12) * (font / 12);
 const SCROLLBAR = 15; // Windows'ta içerik uzunsa pencerenin sağındaki dikey kaydırma çubuğu
 const inner = layoutMax.modal - 2 - 2 * spacing.lg - SCROLLBAR;
 
@@ -57,12 +66,14 @@ it.each(["tr", "en"] as const)("KRİTİK (%s): tablo pencereye sığar; başlık
   await act(async () => { await dilSec(lang, store); });
   const [header, ...rows] = await table();
   expect(rowWidth(header)).toBeLessThanOrEqual(inner);
-  for (const row of [header, rows[0]]) {
+  for (const row of [header, rows[0], rows[1]]) {
     for (const c of cells(row)) {
       const s = style(c);
-      const font = s.fontSize ?? 12;
-      const room = (s.width - 2 * (s.paddingHorizontal ?? 0)) * (c.props.numberOfLines ?? 1);
-      expect({ text: text(c), fits: text(c).length * 0.5 * font <= room }).toEqual({ text: text(c), fits: true });
+      const [dot, label] = cells(c); // bobin adı: renk noktası + ad (kendi kenar boşluğuyla)
+      const taken = label ? style(dot).width + s.gap + 2 * style(label).paddingHorizontal : 0;
+      const font = style(label ?? c).fontSize;
+      const room = (s.width - 2 * s.paddingHorizontal - taken) * ((label ?? c).props.numberOfLines ?? 1);
+      expect({ text: text(c), fits: need(text(c), font) <= room }).toEqual({ text: text(c), fits: true });
     }
   }
 });
