@@ -39,6 +39,7 @@ import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiC
 import { korunanFetch } from "@/services/duzHttpKapisi";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
+import { sessionPersonLine } from "@/utils/reportIdentity";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
 import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { degerAdi } from "@/utils/aiDetail";
@@ -362,10 +363,13 @@ export function AiProPanel({
   patientName = "",
   secilebilirModeller = ["kedi"],
   kullaniciKipi = "",
+  sessionPerson = "",
 }: {
   patientName?: string;
   secilebilirModeller?: HedefModeli[];
   kullaniciKipi?: string;
+  /** DS-07: seans kaydına yazılacak ad (ControlScreen okur) — onay penceresinde yazar, onayla gider; hayvan sahibinde boş. */
+  sessionPerson?: string;
 }) {
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
@@ -1123,7 +1127,7 @@ export function AiProPanel({
       const hataYakala = { silent: true, onHttpError: (durum: number, detay?: string) => { red = { durum, detay }; } };
       const ok = await apiPost<{ status?: string } | null>(
         "/ai/pro/approve",
-        { proposal_id: proposal.proposalId, operator_email: operatorEmail || "" },
+        { proposal_id: proposal.proposalId, operator_email: operatorEmail || "", ...(sessionPerson ? { operator_name: sessionPerson } : {}) },
         null,
         hataYakala
       );
@@ -1156,7 +1160,7 @@ export function AiProPanel({
     } finally {
       onayAkisiRef.current = false;
     }
-  }, [proposal, operatorEmail, patientName, kediSurusAcik]);
+  }, [proposal, operatorEmail, sessionPerson, patientName, kediSurusAcik]);
 
   /** ODAK (istem 45 · Y273): hekim dozu / petri kipini değiştirdi → AYNI lokalizasyonla yeni öneri (yeni mühür). Başarısızsa (ör. doz
    *  tavanın üstünde, lokalizasyon bayat) sunucunun eylem söyleyen 409 metni bildirim olarak gösterilir, eski öneri açık kalır. */
@@ -1773,6 +1777,7 @@ export function AiProPanel({
         specs={proposal?.specs ?? null}
         meta={proposal?.meta ?? null}
         hedefGosterim={proposal?.hedefGosterim}
+        personLine={sessionPersonLine(kullaniciKipi, sessionPerson)}
         organName={
           arastirmaKipi
             ? hedefEtiket || modelProf.hedefEtiketi

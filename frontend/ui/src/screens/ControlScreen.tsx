@@ -36,6 +36,7 @@ import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
 import { modelleriAl } from "@/components/domain/aiProProfilleri";
 import { useUserMode } from "@/context/UserModeContext";
+import { sessionPerson, sessionPersonLine } from "@/utils/reportIdentity";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { AlanHaritasiKarti } from "@/components/domain/AlanHaritasiKarti";
 import { ModulPaneli, ModulSecici } from "@/components/domain/ModulSecici";
@@ -133,7 +134,7 @@ export function ControlScreen() {
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
   const { selectedPatient, kontrolHafizasi } = useAppNav();
   const { session } = useAuth();
-  const { operatorEmail } = useOperator();
+  const { operatorEmail, active: etkinHekim } = useOperator();
   const {
     isActive, treatment, elapsedSec, remainingSec,
     // `error` state'i YERİNE `lastError()`: state, onu tetikleyen `await startSession(...)`
@@ -163,6 +164,8 @@ export function ControlScreen() {
   // DA-12 (INC-M-3 (1)): araştırmada menü adı "Deney (AI Pro)" → ilk açılış AI Pro. Belleğe yalnız SEÇİLEN sekme yazılır: varsayılan yazılsaydı
   // veteriner profilinde açılan "Hazır ayar", araştırmaya geçince seçilmiş sekme sanılırdı.
   const { userMode } = useUserMode();
+  /** DS-07: seans kaydına yazılacak ad (hayvan sahibinde boş) — Başlat'ın yanında yazar, seansla ve AI Pro onayıyla gider. */
+  const seansiYapan = sessionPerson(userMode, session?.profile, etkinHekim);
   const [activeTab, setActiveTab] = useState<TabKey>(() =>
     kontrolHafizasi ? kontrolHafizasi.current.sekme ?? (userMode === "researcher" ? "aipro" : "automatic") : "manual");
   const sekmeSec = useCallback((sekme: TabKey) => {
@@ -491,6 +494,7 @@ export function ControlScreen() {
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
+  const seansiYapanSatiri = seansiYapan ? <Text style={styles.hint} testID="kontrol-seansi-yapan">{sessionPersonLine(userMode, seansiYapan)}</Text> : null;
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   const seansBayat = isActive && (telemetryStale || baglantiYok);
@@ -537,6 +541,7 @@ export function ControlScreen() {
       durationMinutes: p.duration,
       coilIds: effective,
       operatorEmail: operatorEmail,
+      operatorName: seansiYapan,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.seansBaslatilamadi"));
     else basladiIletisi(p.duration);
@@ -627,6 +632,7 @@ export function ControlScreen() {
       bobinParametreleri,
       baslatmaTuru: tur,
       operatorEmail: operatorEmail,
+      operatorName: seansiYapan,
     });
     if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
     else basladiIletisi(dk);
@@ -1229,6 +1235,7 @@ export function ControlScreen() {
             </Text>
           )}
           {hizliHastaSecimi}
+          {seansiYapanSatiri}
           {seansSuruyorSatiri(true)}
           {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
               değerleriyle sürer). Nedeni yukarıda: "Literatür önerisi alınıyor…". */}
@@ -1293,6 +1300,7 @@ export function ControlScreen() {
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}
             {hizliHastaSecimi}
+            {seansiYapanSatiri}
             {seansSuruyorSatiri(false)}
             <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
               <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
@@ -1424,6 +1432,7 @@ export function ControlScreen() {
             patientName={patientName}
             secilebilirModeller={aiProModelleri}
             kullaniciKipi={userMode || ""}
+            sessionPerson={seansiYapan}
           />
         </View>
       )}

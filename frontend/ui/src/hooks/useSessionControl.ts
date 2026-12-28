@@ -40,6 +40,7 @@ export interface SessionStartParams {
   /** KT1b (Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin") — seans kaydına ve seans kartına gider. */
   baslatmaTuru?: BaslatmaTuru;
   operatorEmail?: string;  // klinik-içi sahiplik — seansı başlatan hekim
+  operatorName?: string;   // DS-07: hesaptaki ad (raporun "Veteriner" satırı); hayvan sahibinde verilmez
 }
 
 export interface SessionControlResult {
@@ -401,6 +402,7 @@ export function useSessionControl(): SessionControlResult {
           : {}),
         ...(params.baslatmaTuru ? { baslatma_turu: params.baslatmaTuru } : {}),
         operator_email: params.operatorEmail ?? "",
+        ...(params.operatorName ? { operator_name: params.operatorName } : {}),
         // TE-14 (d): ret gerekçesi YALNIZ çağıranın penceresinde (`lastError()`) — genel "Sunucu Hatası" tostu ikinci kopya olurdu.
       }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; }, gerekceyiCagiranGosterir: true });
 
