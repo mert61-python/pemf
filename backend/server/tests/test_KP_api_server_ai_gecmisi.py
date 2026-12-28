@@ -268,8 +268,8 @@ def test_AI_LISTE_okuma_yurutucusu_KAPALIYSA_hata_durumu_bos_liste(o, monkeypatc
     assert "get_ai_log failed" in _log(caplog)
 
 
-def test_AI_PDF_uretici_DISK_hatasi_500_rapor_olusmadi(o, monkeypatch, caplog):
-    """Kayıt var; PDF üreticisi OSError(ENOSPC) → 500 `ai.hata.raporOlusmadi`, günlükte "ai_analiz_pdf failed"."""
+def test_AI_PDF_uretici_DISK_DOLU_507_neden_soylenir(o, monkeypatch, caplog):
+    """Kayıt var; PDF üreticisi OSError(ENOSPC) → 507 `hata.diskDolu` (BG88), günlükte "ai_analiz_pdf failed"."""
     import errno
 
     from pemf_backend.reports import pdf_report_generator as prg
@@ -284,7 +284,7 @@ def test_AI_PDF_uretici_DISK_hatasi_500_rapor_olusmadi(o, monkeypatch, caplog):
     caplog.set_level(logging.ERROR)
     with TestClient(o.a.app, client=CIHAZ) as c:
         r = c.get(f"/api/ai/log/{rid}/pdf")
-    assert (r.status_code, r.json()["detail"]) == (500, _tr("ai.hata.raporOlusmadi"))
+    assert (r.status_code, r.json()["detail"]) == (507, _tr("hata.diskDolu"))
     assert "ai_analiz_pdf failed" in _log(caplog)
 
 

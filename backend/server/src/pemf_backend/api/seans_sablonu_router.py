@@ -33,6 +33,7 @@ import secrets
 import shutil
 import tempfile
 import threading
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -58,6 +59,9 @@ DOSYA_ADI = "seans_sablonlari.json"
 SURUM = 1
 AZAMI_SABLON = 50
 _KILIT = threading.Lock()
+#: DS-14: dosya bir anlığına kilitliyken (virüs tarayıcı, yedekleme) okuma ~0,3 sn yeniden denenir.
+_OKU_DENEME = 7
+_OKU_BEKLE_SN = 0.05
 _Kimlik = Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")]
 
 #: INC-E-3: denetim (Cc — C0 / DEL / C1 ör. U+0085), biçim (Cf — sıfır genişlikli boşluk, yön denetimi / bidi, yumuşak tire) ve
@@ -238,13 +242,18 @@ def _oku() -> list[Sablon]:
     """Kilit ALTINDA çağrılır."""
     yol = _dosya()
     # INC-E-2: erişim / paylaşım hatası (AV, yedekleme aracı kilidi) dosya BOZUK DEĞİL — ayrılmaz; `{kod}` gövdeli 503 (eskiden genel 500).
-    try:
-        if not yol.exists():
-            return []
-        ham = yol.read_bytes()
-    except OSError:
-        logger.warning("seans şablonları dosyası okunamadı (erişim hatası) — dosyaya dokunulmadı")
-        raise _hata(503, "okunamadi") from None
+    # DS-14: kilit çoğu zaman bir anlıktır → 503'ten önce kısa yeniden deneme.
+    for deneme in range(_OKU_DENEME):
+        try:
+            if not yol.exists():
+                return []
+            ham = yol.read_bytes()
+            break
+        except OSError:
+            if deneme == _OKU_DENEME - 1:
+                logger.warning("seans şablonları dosyası okunamadı (erişim hatası) — dosyaya dokunulmadı")
+                raise _hata(503, "okunamadi") from None
+            time.sleep(_OKU_BEKLE_SN)
     try:
         # INC-E-21 (R4a-4 VG-1): BOM'lu UTF-8 (PS 5.1 `Set-Content -Encoding UTF8`, eski Notepad — elle düzenleme) GEÇERLİ dosyadır;
         # eskiden `json.loads` düşüp dosya BOZUK sayılıyor, tüm "Kayıtlı ayarım" şablonları ekrandan kayboluyordu.

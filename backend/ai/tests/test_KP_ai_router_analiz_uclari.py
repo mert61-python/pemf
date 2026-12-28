@@ -369,20 +369,17 @@ def test_reticulocytes_MIKROSERVIS_kipinde_explain_bayragi_iletilir(istemci, mon
     assert istekler[0]["yol"] == "/infer/reticulocytes" and b'name="explain"' in istekler[0]["govde"]
 
 
-def test_reticulocytes_kutular_SINIF_basina_sayilir_motorun_kaydettigi_gorsel_doner(istemci, monkeypatch, _yalitim):
-    """yolov8s.onnx (task=detect) yüklenir; kutular [0,2,2] → eritrosit 1 / agregat 2; motorun kaydettiği 40×30 görsel yanıt
-    boyutunu belirler; XAI hatası analizi düşürmez (xai_error); geçici girdi silinemese de 200."""
+def test_reticulocytes_kutular_SINIF_basina_sayilir_isaretli_gorsel_GIRDI_boyutunda(istemci, monkeypatch, _yalitim):
+    """yolov8s.onnx (task=detect) yüklenir; kutular [0,2,2] → eritrosit 1 / agregat 2; kutular girdinin üstüne çizilir (BG22 — motor
+    diske görsel YAZMAZ); XAI hatası analizi düşürmez (xai_error); geçici girdi silinemese de 200."""
     from pemf_ai.feline_reticulocytes import inference_feline_reticulocytes as ifr
 
     istenen = _indirici(monkeypatch)
 
     def _tahmin(*a, **k):
-        kaynak = _kaynak(a, k)
-        hedef = os.path.join(k["project"], k["name"])
-        os.makedirs(hedef, exist_ok=True)
-        cv2.imwrite(os.path.join(hedef, os.path.basename(kaynak)), np.full((30, 40, 3), 90, np.uint8))
-        os.unlink(kaynak)
-        kutular = [types.SimpleNamespace(cls=[c]) for c in (0, 2, 2)]
+        assert not k.get("save"), "motor diske işaretli görsel yazar (geçici klasörde birikir)"
+        os.unlink(_kaynak(a, k))
+        kutular = [types.SimpleNamespace(cls=[c], xyxy=[[2 + 8 * i, 2, 8 + 8 * i, 8]]) for i, c in enumerate((0, 2, 2))]
         return [types.SimpleNamespace(boxes=kutular), types.SimpleNamespace(boxes=None)]
 
     def _xai(yol):
@@ -390,12 +387,14 @@ def test_reticulocytes_kutular_SINIF_basina_sayilir_motorun_kaydettigi_gorsel_do
 
     kayit = _sahte_ultralytics(monkeypatch, _tahmin)
     monkeypatch.setattr(ifr, "xai_retikulosit_isi_haritasi", _xai)
-    r = istemci.post("/api/ai/vision/reticulocytes", data={"image_base64": _b64(_jpg()), "explain": "true"})
+    girdi = _jpg()
+    r = istemci.post("/api/ai/vision/reticulocytes", data={"image_base64": _b64(girdi), "explain": "true"})
     assert r.status_code == 200, r.text[:300]
     j = r.json()
     assert istenen == ["ai_hub/feline_reticulocytes/yolov8s.onnx"] and kayit["kurulum"][0][1] == "detect"
     assert j["counts"] == {"erythrocyte": 1, "punctate reticulocyte": 0, "aggregate reticulocyte": 2}
-    assert (j["image_w"], j["image_h"]) == (40, 30)
+    yukseklik, genislik = cv2.imdecode(np.frombuffer(girdi, np.uint8), cv2.IMREAD_COLOR).shape[:2]
+    assert (j["image_w"], j["image_h"]) == (genislik, yukseklik)
     assert j["xai_error"] == ceviri.t("ai.sonuc.aciklamaUretilemedi") and "xai_image_base64" not in j
     assert _gecici_kalan(_yalitim) == []
 
@@ -551,12 +550,15 @@ _CKD = {"age": 61, "bp": 80, "sg": 1.015, "al": 2, "su": 0, "bgr": 140, "bu": 60
 
 
 def test_ckd_MIKROSERVIS_kipinde_explain_bayragiyla_devredilir(istemci, monkeypatch):
-    """Asgari kapıdan geçen form → /infer/kidney_disease, gövdede explain=True + alanlar; yanıt aynen."""
+    """Asgari kapıdan geçen form → /infer/kidney_disease, gövdede explain=True + alanlar; yanıt aynen + formda girilen değerler (BG57)."""
     import json
 
     istekler = _servis(monkeypatch, lambda r: httpx.Response(200, json={"status": "success", "prob_ckd": 0.9}))
     r = istemci.post("/api/ai/disease/kidney", json={**_CKD, "explain": True})
-    assert r.status_code == 200 and r.json() == {"status": "success", "prob_ckd": 0.9}
+    assert r.status_code == 200
+    yanit = r.json()
+    girilen = yanit.pop("entered_values")
+    assert yanit == {"status": "success", "prob_ckd": 0.9} and girilen == _CKD
     govde = json.loads(istekler[0]["govde"])
     assert istekler[0]["yol"] == "/infer/kidney_disease" and govde["explain"] is True and govde["sc"] == 2.4
 
@@ -624,7 +626,7 @@ class _SesSiniflandirici:
 
 
 def test_ses_25MB_ustu_dosya_reddedilir():
-    """25 MB + 1 bayt ses → 500 + `ai.hata.sesAnaliz` (ffmpeg'e gitmez)."""
+    """25 MB + 1 bayt ses → 413, sınırı söyler (BG58; ffmpeg'e gitmez)."""
     import asyncio
 
     dosya = UploadFile(file=io.BytesIO(b"\x00" * (25 * 1024 * 1024 + 1)), filename="dev.wav")
@@ -637,14 +639,14 @@ def test_ses_25MB_ustu_dosya_reddedilir():
     finally:
         dongu.run_until_complete(dongu.shutdown_default_executor())
         dongu.close()
-    assert ex.value.status_code == 500 and ex.value.detail == ceviri.t("ai.hata.sesAnaliz")
+    assert ex.value.status_code == 413 and "25 MB" in ex.value.detail
 
 
-def test_ses_COZUMLENEMEZSE_500_model_yuklenmez_gecici_dosyalar_silinir(istemci, monkeypatch, _yalitim):
-    """ffmpeg rc=1 → 500 + `ai.hata.sesAnaliz`; model yüklenmez; tmp boş kalır."""
+def test_ses_COZUMLENEMEZSE_422_model_yuklenmez_gecici_dosyalar_silinir(istemci, monkeypatch, _yalitim):
+    """ffmpeg rc=1 → 422, dosyanın okunamadığını söyler (BG58); model yüklenmez; tmp boş kalır."""
     cagri = _sahte_ffmpeg(monkeypatch, rc=1)
     r = istemci.post("/api/ai/sound/cat", files={"file": ("k.m4a", b"\x01" * 400, "audio/mp4")})
-    assert r.status_code == 500 and r.json()["detail"] == ceviri.t("ai.hata.sesAnaliz")
+    assert r.status_code == 422 and r.json()["detail"] == ceviri.t("ai.hata.dosyaBozuk")
     assert len(cagri) == 1 and "-protocol_whitelist" in cagri[0] and cagri[0][cagri[0].index("-ar") + 1] == "22050"
     assert "cat_sound" not in air._models
     assert _gecici_kalan(_yalitim) == []

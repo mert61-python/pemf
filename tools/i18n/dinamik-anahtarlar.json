@@ -500,6 +500,46 @@
    "onek": "gecmis.dosyaAdi.",
    "degerler": ["rapor", "gecmis", "bobinler", "yapayZeka"],
    "gerekce": "BG21 (2.4.4): indirilen dosyanın türü — `file_name(kind, …)` yalnız sabit dizgiyle çağrılır (history_router, api_server)"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_kapi_metni.py",
+   "ifade": "ceviri.t(secenek, dil=dil) if secenek",
+   "onek": "",
+   "degerler": ["ai.bobrek.secenek.abnormal", "ai.bobrek.secenek.good", "ai.bobrek.secenek.no", "ai.bobrek.secenek.normal", "ai.bobrek.secenek.notpresent", "ai.bobrek.secenek.poor", "ai.bobrek.secenek.present", "ai.bobrek.secenek.yes"],
+   "gerekce": "BG57 (2.4.4): böbrek formunun seçenek adı — değer kümesi `_BOBREK_SECENEKLERI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_kapi_metni.py",
+   "ifade": "satirlar.append(f\"{ceviri.t(anahtar, dil=dil)}: {deger}\")",
+   "onek": "",
+   "degerler": ["ai.bobrek.alan.age", "ai.bobrek.alan.al", "ai.bobrek.alan.ane", "ai.bobrek.alan.appet", "ai.bobrek.alan.ba", "ai.bobrek.alan.bgr", "ai.bobrek.alan.bp", "ai.bobrek.alan.bu", "ai.bobrek.alan.cad", "ai.bobrek.alan.dm", "ai.bobrek.alan.hemo", "ai.bobrek.alan.htn", "ai.bobrek.alan.pc", "ai.bobrek.alan.pcc", "ai.bobrek.alan.pcv", "ai.bobrek.alan.pe", "ai.bobrek.alan.pot", "ai.bobrek.alan.rbc", "ai.bobrek.alan.rc", "ai.bobrek.alan.sc", "ai.bobrek.alan.sg", "ai.bobrek.alan.sod", "ai.bobrek.alan.su", "ai.bobrek.alan.wc"],
+   "gerekce": "BG57 (2.4.4): böbrek formunun alan adı — değer kümesi `BOBREK_ALANLARI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/ai/ai_kapi_metni.py",
+   "ifade": "ad = ceviri.t(anahtar, dil=dil)",
+   "onek": "",
+   "degerler": ["ai.bobrek.alan.age", "ai.bobrek.alan.al", "ai.bobrek.alan.ane", "ai.bobrek.alan.appet", "ai.bobrek.alan.ba", "ai.bobrek.alan.bgr", "ai.bobrek.alan.bp", "ai.bobrek.alan.bu", "ai.bobrek.alan.cad", "ai.bobrek.alan.dm", "ai.bobrek.alan.hemo", "ai.bobrek.alan.htn", "ai.bobrek.alan.pc", "ai.bobrek.alan.pcc", "ai.bobrek.alan.pcv", "ai.bobrek.alan.pe", "ai.bobrek.alan.pot", "ai.bobrek.alan.rbc", "ai.bobrek.alan.rc", "ai.bobrek.alan.sc", "ai.bobrek.alan.sg", "ai.bobrek.alan.sod", "ai.bobrek.alan.su", "ai.bobrek.alan.wc"],
+   "gerekce": "BG57 (2.4.4): «Şu değerler olamaz» satırının alan adı — değer kümesi `BOBREK_ALANLARI` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_record_language.py",
+   "ifade": "for k in NAME_KEYS if ceviri.t(k, dil=\"tr\")",
+   "onek": "",
+   "degerler": ["ai.kayitAdi.yuzAgrisi", "ai.kayitAdi.agriAnalizi", "ai.kayitAdi.segmentasyon", "ai.kayitAdi.termal", "ai.kayitAdi.retikulosit", "ai.kayitAdi.kediSesi", "ai.kayitAdi.hastalik", "ai.kayitAdi.fantom", "ai.kayitAdi.petri", "ai.kayitAdi.bobrekRna", "ai.kayitAdi.bobrekHastaligi", "ai.kayitAdi.bobrekCt", "ai.kayitAdi.patoloji", "ai.kayitAdi.yaraKapanma", "ai.kayitAdi.kediOrgan"],
+   "gerekce": "BG35 (2.4.4): kaydın Türkçe adı → anahtar eşlemesi — değer kümesi `NAME_KEYS` sabit dizisi"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_record_language.py",
+   "ifade": "return ceviri.t(key) if key else label",
+   "onek": "",
+   "degerler": ["ai.kayitAdi.yuzAgrisi", "ai.kayitAdi.agriAnalizi", "ai.kayitAdi.segmentasyon", "ai.kayitAdi.termal", "ai.kayitAdi.retikulosit", "ai.kayitAdi.kediSesi", "ai.kayitAdi.hastalik", "ai.kayitAdi.fantom", "ai.kayitAdi.petri", "ai.kayitAdi.bobrekRna", "ai.kayitAdi.bobrekHastaligi", "ai.kayitAdi.bobrekCt", "ai.kayitAdi.patoloji", "ai.kayitAdi.yaraKapanma", "ai.kayitAdi.kediOrgan"],
+   "gerekce": "BG35 (2.4.4): kayıt adının istek dilindeki karşılığı — değer kümesi `NAME_KEYS` sabit dizisi"
   }
  ]
 }

@@ -560,11 +560,14 @@ def durum_ozeti() -> dict:
     kabin = _kabin_ozeti(kok)
     if kal is None:
         isaret = _isaret_ozeti(None)
+        from pemf_backend.cabin import kabin_isaret_konumu
+
+        eylem = kabin_isaret_konumu.hazirlikta_eylem()
         return {
             "var": hata is not None,
             "gecerli": False,
             "hata": hata,
-            "hataMetni": _kalibrasyon_yok_metni(hata) + ("" if not isaret.get("eylem") else " " + str(isaret["eylem"])),
+            "hataMetni": _kalibrasyon_yok_metni(hata) + ("" if not eylem else " " + eylem),
             "kaynak": None,
             "isaret": isaret,
             **kabin,

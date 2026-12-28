@@ -528,8 +528,8 @@ def plaka_engel_plani(meta) -> dict | None:
         if str((meta or {}).get("hata") or "") != "plate_geometry":
             return None
         geo = dict((meta or {}).get("plaka_geometri") or {})
-        olcu = {a: ("?" if geo.get(f"{a}_mm") is None else str(round(float(geo[f"{a}_mm"])))) for a in ("uzun", "kisa")}
-        return {"engel": "plakaUyumsuz", "engel_ek": olcu, "geometri": True}
+        olcu = {a: str(round(float(geo[f"{a}_mm"]))) for a in ("uzun", "kisa") if geo.get(f"{a}_mm") is not None}
+        return {"engel": "plakaUyumsuz", "engel_ek": olcu if len(olcu) == 2 else {}, "geometri": True}
     ek = dict((meta or {}).get("plaka_ayrinti") or {})
     return {"engel": kod, "engel_ek": {a: ("?" if ek.get(a) is None else ek[a]) for a in _PLAKA_EK_ALANLARI[kod]}}
 
@@ -540,6 +540,8 @@ def odak_engel_metni(plan: dict, dil: str | None = None) -> str:
         k: (ceviri.sayi_metni(v, 2, dil=dil) if isinstance(v, float) else v)
         for k, v in (plan.get("engel_ek") or {}).items()
     }
+    if plan.get("geometri") and not ek:  # BG69: boş kabin / yanlış nesne — ölçü yok, "? × ? mm" yazılmaz
+        return ceviri.t("ai.pemf.canliUyari.plakaGeometriOlcusuz", dil=dil)
     if plan.get("geometri"):
         return ceviri.t("ai.pemf.canliUyari.plakaGeometri", dil=dil, **ek)  # KA KP1: ölçüyü söyleyen metin
     if plan.get("engel") == "izgaraOturmadi":
@@ -817,7 +819,7 @@ def kapi_metni(kod: str, olcum=None) -> str | None:
     if kod == "kalibrasyon_yok":
         from pemf_backend.cabin import kabin_isaret_konumu
 
-        eylem = (kabin_isaret_konumu.son_durum() or {}).get("eylem")
+        eylem = kabin_isaret_konumu.hazirlikta_eylem()
         return ceviri.t("ai.pemf.kapi.kalibrasyonYok") + ("" if not eylem else " " + str(eylem))
     if kod == "kalibrasyon_bozuk":
         return ceviri.t("ai.pemf.kapi.kalibrasyonBozuk")

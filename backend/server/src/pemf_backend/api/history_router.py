@@ -17,6 +17,7 @@ from pemf_backend.cabin.kabin_sensoru import kabin_sensoru_kanali_mi
 from pemf_backend.cabin.sensor_konumu import SensorKonumuGovde
 from pemf_backend.common import ceviri, export_format
 from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.common.user_errors import http_error
 from pemf_backend.database import mt_duzeltme
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.akim_olcumu import akim_olcumu_acik
@@ -277,7 +278,7 @@ def export_pdf(
         )
     except Exception as e:
         logger.error(f"Error generating PDF: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 #: D2.16: CSV dışa aktarmasının geçmiş SAYFA boyu (tavan DEĞİL — sayfalar sonuna kadar okunur).
@@ -444,7 +445,7 @@ def export_csv(
         )
     except Exception as e:
         logger.error(f"Error generating CSV: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 @router.get("/export_patient_pdf")
@@ -467,7 +468,7 @@ def export_patient_pdf(patient_name: str, kurum: str = "", pdf_gen=Depends(get_p
         )
     except Exception as e:
         logger.error(f"Error generating patient PDF: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
@@ -1029,7 +1030,7 @@ def export_coil_runs_csv(
         )
     except Exception as e:
         logger.error(f"Error generating coil runs CSV for session {session_id}: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 @router.get("/{session_id}")

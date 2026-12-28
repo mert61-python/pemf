@@ -598,13 +598,15 @@ def _saglik_db_durumu(_api) -> tuple:
 
 _eslesme_ucusta = None  # concurrent.futures.Future — sürmekte olan TEK eşleştirme kodu okuması (INC-D-28)
 _eslesme_kilit = threading.Lock()
+_eslesme_son = (-1, None)  # DS-14: (kod nesli, son başarıyla okunan kod)
 
 
 async def _eslesme_kodu_dongu_disi(sinir_sn: float = 1.0):
     """INC-D-28 (erken inceleme D-G2a INCG16): eşleştirme kodu kendi daemon iş parçacığında (`_saglik_db_durumu_dongu_disi` deseni) —
     INC-G1-6 okumayı ortak `asyncio.to_thread` havuzuna bağlamıştı; asılı diskte her yoklama bir havuz işçisini sonsuza dek tutar.
     Önceki okuma bitmediyse YENİSİ BAŞLAMAZ (N eşzamanlı yoklama → tek okuma). `sinir_sn` (R4-A.3 PermissionError yeniden denemesi
-    ≈ 0,8 sn'yi kapsar) içinde sonuç yoksa ya da okuma hata verirse None — kod uydurulmaz, uç yine 200."""
+    ≈ 0,8 sn'yi kapsar) içinde sonuç yoksa ya da okuma hata verirse son başarılı kod (DS-14: yavaş diskte kod ekrandan kaybolmasın);
+    kod bu arada yenilendiyse ya da hiç okunmadıysa None — kod uydurulmaz, uç yine 200."""
     global _eslesme_ucusta
     with _eslesme_kilit:
         f = _eslesme_ucusta
@@ -612,19 +614,31 @@ async def _eslesme_kodu_dongu_disi(sinir_sn: float = 1.0):
             f = concurrent.futures.Future()
 
             def _is(gelecek=f):
+                global _eslesme_son
                 try:
-                    from pemf_backend.common.path_utils import get_pairing_code
+                    from pemf_backend.common.path_utils import eslestirme_kodu_nesli, get_pairing_code
 
-                    gelecek.set_result(get_pairing_code())
+                    nesil = (
+                        eslestirme_kodu_nesli()
+                    )  # okumadan ÖNCE: okurken yenilenen kod eski nesle yazılır, gösterilmez
+                    kod = get_pairing_code()
+                    _eslesme_son = (nesil, kod)
+                    gelecek.set_result(kod)
                 except BaseException:
                     gelecek.set_result(None)
 
             threading.Thread(target=_is, daemon=True, name="pemf-eslesme-kodu").start()
             _eslesme_ucusta = f
     try:
-        return await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(f)), timeout=sinir_sn)
+        kod = await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(f)), timeout=sinir_sn)
     except Exception:
-        return None
+        kod = None
+    if kod is not None:
+        return kod
+    from pemf_backend.common.path_utils import eslestirme_kodu_nesli
+
+    nesil, son = _eslesme_son
+    return son if nesil == eslestirme_kodu_nesli() else None
 
 
 async def _saglik_db_durumu_dongu_disi(_api, sinir_sn: float = 2.5) -> tuple:

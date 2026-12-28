@@ -37,6 +37,44 @@
       "has_Sneezing": "Hapşırma",
       "has_Weight_Loss": "Kilo kaybı"
     },
+    "bobrek": {
+      "alan": {
+        "age": "Yaş",
+        "al": "Albümin",
+        "ane": "Anemi",
+        "appet": "İştah",
+        "ba": "Bakteri",
+        "bgr": "Kan şekeri",
+        "bp": "Tansiyon",
+        "bu": "Üre",
+        "cad": "Koroner arter hast.",
+        "dm": "Diyabet",
+        "hemo": "Hemoglobin",
+        "htn": "Hipertansiyon",
+        "pc": "Pus hücresi",
+        "pcc": "Pus hücre kümesi",
+        "pcv": "Hematokrit",
+        "pe": "Ödem (pedal)",
+        "pot": "Potasyum",
+        "rbc": "Kırmızı küre (idrar)",
+        "rc": "Kırmızı küre",
+        "sc": "Kreatinin",
+        "sg": "İdrar öz.ağ.",
+        "sod": "Sodyum",
+        "su": "Şeker",
+        "wc": "Beyaz küre"
+      },
+      "secenek": {
+        "abnormal": "Anormal",
+        "good": "İyi",
+        "no": "Hayır",
+        "normal": "Normal",
+        "notpresent": "Yok",
+        "poor": "Kötü",
+        "present": "Var",
+        "yes": "Evet"
+      }
+    },
     "deger": {
       "abnormal": "Anormal",
       "aggregate_reticulocyte": "Kümeli retikülosit (genç alyuvar)",
@@ -207,6 +245,8 @@
       "analizYok": "Analiz kaydı bulunamadı.",
       "bobrekCt": "Böbrek CT analiz hatası",
       "bobrekHastalik": "Böbrek hastalığı analizi yapılamadı — model dosyası veya bağımlılık eksik olabilir; sunucu günlüğünü (kidney_disease inference error) kontrol edin.",
+      "dosyaBozuk": "Dosya bozuk ya da eksik inmiş. Başka bir dosya seçin.",
+      "dosyaBuyuk": "Dosya çok büyük (sınır {{sinir}}). Daha küçük bir dosya seçin.",
       "durumGecersiz": "status 'approved', 'rejected' veya 'corrected' olmalı.",
       "fantomAnaliz": "Fantom analiz hatası",
       "gecersizParametre": "Geçersiz parametre",
@@ -223,6 +263,7 @@
       "landmark": "Landmark model hatası",
       "logOkunamadi": "Log okunamadı",
       "modelButunluk": "AI modeli bütünlük denetimini GEÇMEDİ ({{dosya}}: dosya beklenen sürümle aynı değil) — bu analiz kapatıldı. Manuel seans ve ACİL DURDUR etkilenmez; model paketini yeniden kurun.",
+      "modelPaketiYok": "Bu analizin model paketi bilgisayarda kurulu değil. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile ilgili profili kurun; profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
       "oneriHatasi": "AI öneri hatası",
       "onericiYok": "AI recommender bulunamadı.",
       "petriAnaliz": "Petri analiz hatası",
@@ -240,7 +281,7 @@
       "rnaCsvOkunamadi": "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği; dosyanın virgülle ayrılmış metin olduğunu denetleyin.",
       "rnaCsvYok": "CSV verisi bulunamadı — bir .csv dosyası seçin.",
       "scratchHazirlaniyor": "Yara-kapanma modeli hazırlanıyor — birazdan yeniden deneyin.",
-      "scratchKurulum": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
+      "scratchKurulum": "Yara kapanma modeli bilgisayarda kurulu değil ya da eksik. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile Araştırma profilini kurun; profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
       "scratchMesgul": "Yara-kapanma modeli şu anda meşgul (model hazırlanıyor ya da başka bir analiz sürüyor) — birazdan yeniden deneyin.",
       "scratchYonu": "scratch_yonu 'dikey' ya da 'yatay' olmalı",
       "segmentasyon": "Segmentasyon hatası",
@@ -266,7 +307,8 @@
           "isaretYok": "Kabin işaretleri görünmüyor — kameranın önünü ve kabin ışığını kontrol edin (iki yeşil halka ve taban çerçevesindeki siyah klipsler görünmeli).",
           "kameraYeri": "Kamera yeri değişmiş görünüyor — işaretler görünüyor ama kayıtlı kabin konumuyla uyuşmuyor. Kamerayı eski yerine oturtup 'İşaretleri denetle'ye basın; düzelmezse 'Kalibre et'.",
           "tanimYok": "Kabin tanımı okunamadı — uygulamayı yeniden kurun ya da güncelleyin.",
-          "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın."
+          "yetersiz": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir; üstlerindekini kaldırıp 'İşaretleri denetle'ye basın.",
+          "yetersizHazirlikta": "Yeterli işaret görülmedi — plaka ya da örnek halkaları / taban klipslerini örtüyor olabilir."
         }
       },
       "kareYok": "Kalibrasyon karesi bulunamadı ya da süresi doldu — yeni kare alın.",
@@ -332,6 +374,37 @@
       "karanlik": "Görüntü çok karanlık — kabin ışığını açın; ölçüm ışık gelince sürer.",
       "parlak": "Görüntü çok parlak (patlama / yansıma) — oda ışığını azaltın ya da plakayı yansımadan uzaklaştırın."
     },
+    "kayitAdi": {
+      "agriAnalizi": "Ağrı Analizi (FGS)",
+      "bobrekCt": "Böbrek CT",
+      "bobrekHastaligi": "Böbrek Hastalığı (CKD)",
+      "bobrekRna": "Böbrek RNA (KIRC)",
+      "fantom": "Fantom Tümör Analizi",
+      "hastalik": "Hastalık Analizi",
+      "kediOrgan": "Kedi Organ",
+      "kediSesi": "Kedi Sesi",
+      "patoloji": "Böbrek Patoloji",
+      "petri": "Petri Kuyu Analizi",
+      "retikulosit": "Retikülosit Sayımı",
+      "segmentasyon": "Kedi Segmentasyonu",
+      "termal": "Termal Görüntü Analizi",
+      "yaraKapanma": "Yara Kapanma (Scratch)",
+      "yuzAgrisi": "Yüz Ağrısı Skoru (FGS)"
+    },
+    "kayitOzeti": {
+      "bt": "{{n}} tespit (taş:{{tas}} kist:{{kist}})",
+      "fgs": "FGS {{puan}}/10 ({{duzey}})",
+      "hasta": "{{n}} hasta",
+      "hucre": "Eritrosit {{eritrosit}} / Retikülosit {{retikulosit}}",
+      "kapanma": "Kapanma %{{yuzde}} · {{n}} hücre",
+      "kedi": "{{n}} kedi tespit edildi",
+      "kuyu": "{{n}} kuyu ({{kanser}} kanser)",
+      "organ": "{{n}} organ lokalize",
+      "sinifYuzde": "{{sinif}} %{{yuzde}}",
+      "termal": "Termal: {{sinif}}",
+      "termalEki": " · girdi termal olarak doğrulanamadı",
+      "tumor": "{{n}} tümör"
+    },
     "kimlik": {
       "degerlendirme": "Operatör seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
       "oncekiDegerlendirmeler": "Operatör seçin — önceki değerlendirmeleri görmek için üst bardan hangi hekim olduğunuzu seçin."
@@ -348,6 +421,9 @@
       "kategorikGecersiz": "Geçersiz kategorik değer: {{alanlar}}. Bu alanlar yalnız sözlükteki değerleri kabul eder; model başka bir değeri sessizce ilk kategoriye ('no', 'notpresent', 'abnormal', 'good') çevirir ve sonucun klinik anlamı tersine dönebilir — değeri düzeltip yeniden gönderin.",
       "kilo": "kilo (kg) 0-30 aralığında girilmeli",
       "nabiz": "nabız (bpm) girilmeli (makul: ~120-220)",
+      "olmazDeger": "{{alan}} {{deger}} ({{aralik}} arasında olmalı)",
+      "olmazDegerler": "Şu değerler olamaz: {{alanlar}}. Değeri ve birimini kontrol edip yeniden değerlendirin.",
+      "sayiDegil": "{{alan}} '{{deger}}' sayı değil ({{aralik}} arasında olmalı)",
       "sicaklik": "vücut sıcaklığı (°C) girilmeli (makul: ~37-39.5)",
       "vitalGerekli": "Güvenilir hastalık tahmini için geçerli vital veriler gerekli: {{sorunlar}}",
       "yas": "yaş negatif olamaz",
@@ -393,6 +469,7 @@
         "obliqueView": "Plaka kameraya dik görünmüyor — plakayı tepsiye düz yerleştirin.",
         "plakaDogrulanmadi": "Plaka doğrulanmadı: görülen kuyular 24'lük plaka düzenine oturmadı (boş kabinde ya da plaka eğikken hedef gösterilmez). Plakayı kabinin ortasına düz yerleştirin ve tüm kuyuların kamerada göründüğünden emin olun.",
         "plakaGeometri": "Plaka doğrulanmadı: bulunan dörtgen {{uzun}} × {{kisa}} mm (beklenen 128 × 85 mm) — hedef gösterilmez. Işığı / yansımayı azaltın, plakayı cam tabana düz koyun.",
+        "plakaGeometriOlcusuz": "Plaka bulunamadı ya da doğrulanamadı — hedef gösterilmez. Plakayı cam tabana düz koyun, ışığı / yansımayı azaltın.",
         "plateCropped": "Plakanın bir kısmı görüntünün dışında — plakayı kabin kamerasının görüş alanının ortasına kaydırın."
       },
       "gecerlilikHesaplanamadi": "PEMF geçerliliği hesaplanamadı — sonuç kullanılmamalı; analizi yineleyin.",
@@ -523,6 +600,7 @@
       "etkileyenAciklama": "Yapay zekânın bu sonuca varırken en çok dikkate aldığı bilgiler. Belirtinin hayvanda bulunması ya da bulunmaması sonucu bu yönde etkiledi.",
       "etkileyenBelirtiler": "Sonucu en çok etkileyen belirtiler",
       "evet": "Evet",
+      "girilenDegerler": "Girilen değerler",
       "goruntuKontrolu": "Görüntü kontrolü",
       "gucluEtki": "güçlü etki",
       "guven": "Yapay zekânın bu sonuca güveni",
@@ -574,7 +652,9 @@
     "scratch": {
       "duz": "Görüntü düz / boş görünüyor; hücre bulunamadı. Yara kapanma analizi için hücre kültürünün mikroskop kamerasıyla çekilmiş görüntüsünü yükleyin.",
       "gurultu": "Görüntüde gürültü baskın; hücre yapısı ayırt edilemiyor. Mikroskop kamerasıyla çekilmiş, net (gürültüsüz) bir faz-kontrast / parlak alan hücre kültürü görüntüsü yükleyin.",
-      "yapiYok": "Bu görüntü yara kapanma (scratch) mikroskopi görüntüsüne benzemiyor; hücre tabakası dokusu bulunamadı. Mikroskop kamerasıyla çekilmiş hücre kültürü (faz-kontrast / parlak alan) görüntüsü yükleyin; fotoğraf ya da ekran görüntüsü analiz edilmez."
+      "hucreYok": "Hücre bulunamadı. Görüntüyü ve objektif seçimini kontrol edin.",
+      "yapiYok": "Bu görüntü yara kapanma (scratch) mikroskopi görüntüsüne benzemiyor; hücre tabakası dokusu bulunamadı. Mikroskop kamerasıyla çekilmiş hücre kültürü (faz-kontrast / parlak alan) görüntüsü yükleyin; fotoğraf ya da ekran görüntüsü analiz edilmez.",
+      "yonSupheli": "Yara, seçilen yönde görünmüyor: 'Yara yönü' ayarını değiştirip yeniden analiz edin. Bu yönle ölçülen kapanma yaranın değil, çevresinin ölçüsüdür."
     },
     "sonuc": {
       "aciklamaUretilemedi": "Açıklama üretilemedi"
@@ -912,7 +992,9 @@
     "authKatmani": "Auth katmani kullanilamiyor",
     "beklenmeyen": "Sunucu hatası (beklenmeyen).",
     "cokIstek": "Cok fazla istek, biraz bekleyin",
-    "gecersizIstek": "Geçersiz istek verisi."
+    "diskDolu": "Diskte yer yok, işlem kaydedilemedi. Bilgisayarda yer açıp yeniden deneyin.",
+    "gecersizIstek": "Geçersiz istek verisi.",
+    "sureEnAzBirDakika": "Süre en az 1 dakika olmalı ve tam sayı yazılmalı. Seans başlamadı."
   },
   "jeton": {
     "mesaj": {
@@ -952,6 +1034,18 @@
       "yalnizCihazEkrani": "Eşleşmiş cihazlar yalnız cihazın kendi ekranından yönetilir.",
       "yeniSifreKurali": "Yeni şifre en az 8 karakter olmalı; bir büyük harf, bir küçük harf ve bir rakam içermeli.",
       "yoneticiKodu": "Yönetici kodu hatalı. Kodu cihaz Ayarlar'ında veya ProgramData'daki api_token.txt'de bulabilirsiniz."
+    }
+  },
+  "modulHatasi": {
+    "surucuNedeni": {
+      "ayarYok": "önce ayarları uygulayın",
+      "baglantiKoptu": "kartla bağlantı koptu",
+      "bagliDegil": "kart bağlı değil",
+      "diger": "modülün hata kodu: {{kod}}",
+      "kartBulunamadi": "kart bulunamadı",
+      "kartSinirDisi": "değer kartın sınırları dışında",
+      "kartYanitsiz": "kart yanıt vermedi",
+      "surucuAcilmadi": "modülün sürücüsü açılamadı"
     }
   },
   "onay": {

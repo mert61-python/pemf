@@ -32,7 +32,12 @@ from pemf_backend.config import get_config
 # ile `pysqlcipher3`u de. Yani yalniz pysqlcipher3 bulunan bir ortamda tedavi DB'si
 # sqlite3-only demete dusuyor ve sifreli yolda firlayan hatayi YAKALAMADAN geciyordu.
 # TEK KAYNAK: database/db_hatalari.py (guclu olan, yani buradaki davranis korundu).
-from pemf_backend.database.db_hatalari import _DB_ERROR, _DB_INTEGRITY, _DB_OPERATIONAL  # noqa: E402,F401
+from pemf_backend.database.db_hatalari import (  # noqa: E402,F401
+    _DB_ERROR,
+    _DB_INTEGRITY,
+    _DB_OPERATIONAL,
+    disk_full,
+)
 from pemf_backend.database.sqlcipher_util import (
     anahtar_uyusmazligi_mi,
     anahtarsiz_sifreli_iletisi,
@@ -931,8 +936,10 @@ class PatientDatabase:
                         self._refresh_search_index_for_patient(cursor, patient_id)
                     conn.commit()
                     return guncellendi
-            except _DB_ERROR:
+            except _DB_ERROR as e:
                 self._db_hatasini_yaz("hasta guncelleme")
+                if disk_full(e):
+                    raise  # BG88: "kaydedilemedi" değil "diskte yer yok" denir (uç 507)
                 return False
 
     def touch_last_treatment(self, patient_id: str) -> None:

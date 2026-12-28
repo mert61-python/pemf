@@ -28,6 +28,7 @@ from pemf_backend.database.db_hatalari import (  # noqa: E402,F401
     _DB_INTEGRITY,
     _DB_OPERATIONAL,
     _DB_VEYA_RUNTIME,
+    DiskSpaceCritical,
 )
 
 # Anahtar-uyusmazliginda karantina (tuglalasma korumasi) — hasta DB'siyle TEK KAYNAK.
@@ -445,7 +446,9 @@ class TreatmentHistoryDB(
         """Kritik düşük disk alanında yazma işlemini engelle."""
         status = self.get_disk_space_status()
         if bool(status.get('critical', False)):
-            raise RuntimeError(f"Disk free space critical: {status.get('free_mb')}MB < {status.get('threshold_mb')}MB")
+            raise DiskSpaceCritical(
+                f"Disk free space critical: {status.get('free_mb')}MB < {status.get('threshold_mb')}MB"
+            )
 
     def _prune_dead_pool_entries(self):
         """Ölmüş thread'lere ait bağlantıları defterden düşür ve kapat.

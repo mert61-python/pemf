@@ -7489,6 +7489,34 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Şu değerler olamaz:",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "sayı değil",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "dizgi"
+     ]
+    },
+    {
+     "metin": "({{deger1}}–{{deger2}} olmalı)",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "dizgi"
+     ]
+    },
+    {
+     "metin": ". Düzeltip yeniden değerlendirin.",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -7523,16 +7551,16 @@
    "muaf": [
     {
      "metin": "Görüntü çok büyük (base64 girdi > {{deger1}} MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
      "metin": "Görüntü çok büyük (> {{deger1}} MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7544,9 +7572,9 @@
     },
     {
      "metin": "Görüntü çözünürlüğü çok yüksek ({{_w}}x{{_h}}px > {{deger3}}MP sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7558,9 +7586,9 @@
     },
     {
      "metin": "Geçersiz görüntü verisi. Alınan boyut: {{deger1}} bytes.",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7761,9 +7789,9 @@
     },
     {
      "metin": "Ses dosyası çok büyük (> 25 MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7775,16 +7803,16 @@
     },
     {
      "metin": "Ses verisi boş/çok küçük ({{deger1}} bytes).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
      "metin": "Ses çözümlenemedi (desteklenmeyen format?).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7865,6 +7893,13 @@
       "ai.pro.hata.kediSurusKapali"
      ],
      "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
+     "sonra": [
+      "ai.hata.scratchKurulum"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG58 (2.4.4): kullanıcıya ne yapacağını söyler"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (dilim: PDF başlık/bilgi/altbilgi · AI sonuç metni) — dosyanın kalanı bekliyor"
@@ -11313,9 +11348,9 @@
     },
     {
      "metin": "Disk free space critical: {{deger1}}MB < {{deger2}}MB",
-     "gerekce": "iç istisna iletisi — çağıran günlüğe yazar / genel 500 döner; DB açılış nedeninde operatöre YALNIZ istisna sınıf adı gider (`headless_core.db_acilis_metni`)",
+     "gerekce": "iç istisna iletisi — çağıran günlüğe yazar; kullanıcı 507 + «Bilgisayarda yer kalmadı» katalog iletisini görür (`user_errors.as_http`, BG88)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -17297,6 +17332,39 @@
    ],
    "birlesikIstisna": [],
    "not": "DS2 (2.4.4) yeni dosya: CSV biçimi + indirilen dosya adı — adlar katalogdan (gecmis.dosyaAdi.*)"
+  },
+  "backend/server/src/pemf_backend/common/user_errors.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10c-ai",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: kullanıcının çaresine bakabileceği hatalar — metinler katalogdan (hata.diskDolu, ai.hata.dosyaBuyuk / dosyaBozuk / modelPaketiYok)"
+  },
+  "backend/server/src/pemf_backend/reports/ai_record_language.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10e-pdf",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: AI kaydının adı ve özeti istek dilinde (ai.kayitAdi.*, ai.kayitOzeti.*)"
+  },
+  "backend/server/src/pemf_backend/session/history_search.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10g-veritabani",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: geçmiş araması — kullanıcı metni YOK"
   }
  }
 }

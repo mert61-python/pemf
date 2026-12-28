@@ -134,6 +134,15 @@ def eylem_metni(neden: str | None, kalite: str | None = None) -> str | None:
     return None
 
 
+def hazirlikta_eylem() -> str | None:
+    """DS-13: kabin konumu HİÇ kurulmamışken son denetimin eylemi. Kilit metni 'Kabini hazırla' adımını zaten söyler; o ekranda
+    olmayan 'İşaretleri denetle' düğmesi ANILMAZ."""
+    d = son_durum()
+    if d.get("neden") == "yetersiz":
+        return ceviri.t("ai.kalibrasyon.isaret.neden.yetersizHazirlikta")
+    return None if d.get("neden") == "kamera_yeri" else d.get("eylem")
+
+
 def son_durum() -> dict:
     """Son işaret denetiminin özeti (bellekte; uygulama yeniden başlayınca boş). `eylem` OKUNURKEN istek dilinde üretilir (TR denetim
     sonrası EN istekte karışık dil olmasın)."""

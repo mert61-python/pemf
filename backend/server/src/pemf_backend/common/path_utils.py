@@ -745,6 +745,14 @@ _KOD_YAZ_DENEME = 50
 _KOD_YAZ_BEKLE_SN = 0.01
 
 
+_kod_nesli = 0
+
+
+def eslestirme_kodu_nesli() -> int:
+    """DS-14: kod her yenilendiğinde artar — ekranın tuttuğu son kod yalnız AYNI nesilde geçerlidir (harcanan kod gösterilmez)."""
+    return _kod_nesli
+
+
 def eslestirme_kodunu_yaz(kod: str) -> None:
     """R4-A.3: kodu ATOMİK yaz — geçici dosya + `os.replace` (okuyucu ya eski ya yeni kodu görür; dosya hiç yokken görülmez, o arada
     okuyucu kendi kodunu üretip ekranı sırdan ayıramaz). Paylaşım hatasında kısa yeniden deneme; tükenirse istisna ÇAĞIRANA gider
@@ -752,6 +760,8 @@ def eslestirme_kodunu_yaz(kod: str) -> None:
     import threading
     import time
 
+    global _kod_nesli
+    _kod_nesli += 1
     hedef = get_app_data_directory() / "pairing_code.txt"
     gecici = hedef.with_name(f"{hedef.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     gecici.write_text(kod, encoding="utf-8")

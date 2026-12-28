@@ -13,6 +13,7 @@ import base64
 
 import numpy as np
 import pytest
+from pemf_backend.common import ceviri
 
 from pemf_testkit import capraz, kok
 
@@ -112,7 +113,7 @@ def test_KRITIK_model_kurulu_degilse_zarif_503(istemci, monkeypatch, tmp_path):
     monkeypatch.setattr(ipd, "scratch_analiz", kurulu_degil)
     r = client.post("/api/ai/vision/scratch", data={"image_base64": _ornek_goruntu_b64(tmp_path)})
     assert r.status_code == 503, r.text
-    assert "hazır değil" in r.json()["detail"]
+    assert r.json()["detail"] == ceviri.t("ai.hata.scratchKurulum")
 
 
 def test_KARSIT_gecersiz_parametreler_422(istemci, tmp_path):
@@ -182,7 +183,7 @@ def test_KRITIK_delegate_503_429_AYNEN_gecer(istemci, monkeypatch, tmp_path):
     b64 = _ornek_goruntu_b64(tmp_path)
     monkeypatch.setattr(air, "_kapili_devret", durum_hatasi(503))
     r = client.post("/api/ai/vision/scratch", data={"image_base64": b64})
-    assert r.status_code == 503 and "hazır değil" in r.json()["detail"], r.text
+    assert (r.status_code, r.json()["detail"]) == (503, ceviri.t("ai.hata.scratchKurulum")), r.text
 
     monkeypatch.setattr(air, "_kapili_devret", durum_hatasi(429))
     r2 = client.post("/api/ai/vision/scratch", data={"image_base64": b64})
@@ -205,7 +206,7 @@ def test_KRITIK_mesgul_429_ve_OOM_500_ayrimi(istemci, monkeypatch, tmp_path):
     )
     r2 = client.post("/api/ai/vision/scratch", data={"image_base64": b64})
     assert r2.status_code == 500, "OOM 503-model-yok sanıldı (yanlış teşhis)"
-    assert "hazır değil" not in (r2.json().get("detail") or "")
+    assert r2.json()["detail"] != ceviri.t("ai.hata.scratchKurulum")
 
 
 # ── Yapısal pariteler ────────────────────────────────────────────────────────

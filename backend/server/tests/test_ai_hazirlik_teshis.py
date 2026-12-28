@@ -22,6 +22,7 @@ import logging
 
 import pytest
 from fastapi.testclient import TestClient
+from pemf_backend.common import ceviri
 
 from pemf_testkit import capraz, kok
 
@@ -87,8 +88,8 @@ def test_KRITIK_scratch_kurulum_eksigi_503_ama_LOGLANIR(client, monkeypatch, cap
         apis.app.dependency_overrides.pop(air.require_research, None)
 
     assert r.status_code == 503
-    # Kullanıcıya giden metin DEĞİŞMEZ (sade, teknik detay sızdırmaz)
-    assert "hazır değil" in r.json()["detail"]
+    # Kullanıcıya giden metin sade kalır, teknik ayrıntı sızdırmaz (BG89: ne yapılacağını söyler)
+    assert r.json()["detail"] == ceviri.t("ai.hata.scratchKurulum") and "Kurulumu onar" in r.json()["detail"]
     assert "sahte_bagimlilik" not in r.text, "iç hata istemciye SIZDI"
     # ...ama sunucu kaydında kök neden VAR (saha teşhisinin tek dayanağı)
     kayit = "\n".join(caplog.messages)

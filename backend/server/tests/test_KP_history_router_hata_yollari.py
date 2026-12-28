@@ -94,8 +94,8 @@ def test_LISTE_DB_okumasi_PATLARSA_500(o, monkeypatch):
     assert (r.status_code, r.json()["detail"]) == (500, _tr("gecmis.hata.islemBasarisiz"))
 
 
-def test_SEANS_PDF_uretici_DISK_hatasi_500_rapor_dizini_olusur(o):
-    """PDF üreticisi OSError (disk dolu) → GET /export_pdf?session_ids=1,2 500 `islemBasarisiz`; çıktı `temp_reports` altına
+def test_SEANS_PDF_uretici_DISK_DOLU_507_rapor_dizini_olusur(o):
+    """PDF üreticisi OSError (disk dolu) → GET /export_pdf?session_ids=1,2 507 `hata.diskDolu` (BG88: neden söylenir); çıktı `temp_reports` altına
     `report_1_` önekiyle istenmişti."""
     istenen: list = []
 
@@ -105,7 +105,7 @@ def test_SEANS_PDF_uretici_DISK_hatasi_500_rapor_dizini_olusur(o):
 
     o.pdf.append(SimpleNamespace(generate_session_report=_uret))
     r = o.c.get("/api/history/export_pdf", params={"session_ids": "1,2"})
-    assert (r.status_code, r.json()["detail"]) == (500, _tr("gecmis.hata.islemBasarisiz"))
+    assert (r.status_code, r.json()["detail"]) == (507, _tr("hata.diskDolu"))
     assert istenen == [([1, 2], "temp_reports", True)]
 
 

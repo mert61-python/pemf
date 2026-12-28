@@ -16,15 +16,16 @@ from datetime import datetime
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from pemf_backend.api.ai_router import ai_router
 from pemf_backend.api.history_router import router as history_router
 from pemf_backend.api.settings_router import router as settings_router
-from pemf_backend.common import ceviri
+from pemf_backend.common import ceviri, user_errors
 from pemf_backend.common.path_utils import get_app_version, get_build_id  # audit B-8.1: tek versiyon kaynağı
 from pemf_backend.device import (
     estop_mandali,  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
@@ -553,10 +554,10 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
     logging.getLogger("api_server").exception(
         "Yakalanmayan istisna [error_id=%s] %s %s", err_id, request.method, request.url.path
     )
-    return JSONResponse(
-        status_code=500,
-        content={"detail": ceviri.t("hata.beklenmeyen", dil=ceviri.istekten_dil(request)), "error_id": err_id},
-    )
+    dil = ceviri.istekten_dil(request)
+    if user_errors.disk_full(exc):  # BG88
+        return JSONResponse(status_code=507, content={"detail": ceviri.t("hata.diskDolu", dil=dil), "error_id": err_id})
+    return JSONResponse(status_code=500, content={"detail": ceviri.t("hata.beklenmeyen", dil=dil), "error_id": err_id})
 
 
 @app.exception_handler(RequestValidationError)
@@ -7469,11 +7470,10 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
             filename=_ad,
             background=_BGT(_safe_unlink, yol),  # gönderim sonrası PII PDF'i sil
         )
-    except HTTPException:
-        raise
-    except Exception:
-        logging.exception("ai_analiz_pdf failed")
-        raise HTTPException(status_code=500, detail=ceviri.t("ai.hata.raporOlusmadi"))
+    except Exception as e:
+        if not isinstance(e, HTTPException):
+            logging.exception("ai_analiz_pdf failed")
+        raise user_errors.http_error(e, ceviri.t("ai.hata.raporOlusmadi"))
 
 
 def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -> tuple:
@@ -8988,6 +8988,21 @@ class OnbellekPolitikaliStatik(StaticFiles):
         return yanit
 
 
+class UygulamaKoku(OnbellekPolitikaliStatik):
+    """BG46: adres çubuğuna yazılan bilinmeyen sayfa adresi (`/control`, `/kpi` …) ham `{"detail": "Not Found"}` göstermez, uygulamaya döner.
+    Yalnız tarayıcı GEZİNTİSİ (`Accept: text/html`): `/api/…`, `/ws/…` ve uzantılı dosya isteği 404 KALIR — istemci "yok"u ayırt eder."""
+
+    async def get_response(self, path, scope):  # type: ignore[override]
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as e:
+            ad = path.replace("\\", "/").strip("/")
+            kabul = dict(scope.get("headers") or {}).get(b"accept", b"")
+            if e.status_code != 404 or b"text/html" not in kabul or ad.split("/")[0] in ("api", "ws") or "." in ad:
+                raise
+            return RedirectResponse("/", status_code=302, headers={"Cache-Control": "no-store"})
+
+
 # 2. DEMA Simülatörü host etme
 # C0: paket içi yerler TEK tablodan (`common/paket_yollari.py`; spec aynı sabitlerle gömer, başlatıcı `frontend/dist/index.html` arar)
 from pemf_backend.common.paket_yollari import DEMA_DIST as _DEMA_DIST  # noqa: E402
@@ -9050,7 +9065,7 @@ frontend_path = next((str(path) for path in frontend_candidates if (path / "inde
 if frontend_path:
     # DİKKAT: / endpoint'i diğer tüm API rotalarından (örn: /api) SONRA tanımlanmalıdır.
     # Bu yüzden mount işlemini en alta (API router'larından sonra) ekliyoruz.
-    app.mount("/", OnbellekPolitikaliStatik(directory=frontend_path, html=True), name="frontend")
+    app.mount("/", UygulamaKoku(directory=frontend_path, html=True), name="frontend")
 else:
     import logging
 

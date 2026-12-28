@@ -208,10 +208,13 @@ ESKI = [
     ),
     ("ai.hata.scratchYonu", {}, "scratch_yonu 'dikey' ya da 'yatay' olmalı"),
     ("ai.hata.pixelMm", {}, "pixel_mm 0.00001-0.01 aralığında olmalı (mm/px)"),
+    # BG89 TR DEĞİŞTİ: kullanıcının ekranda bulabileceği yolu söyler
     (
         "ai.hata.scratchKurulum",
         {},
-        "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
+        "Yara kapanma modeli bilgisayarda kurulu değil ya da eksik. "
+        "Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile Araştırma profilini kurun; "
+        "profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
     ),
     # INC-B-34 DOG-1 (Y688) TR DEĞİŞTİ: ısıtma sürerken de 429 — iki gerçek neden
     (

@@ -37,6 +37,44 @@
       "has_Sneezing": "Sneezing",
       "has_Weight_Loss": "Weight loss"
     },
+    "bobrek": {
+      "alan": {
+        "age": "Age",
+        "al": "Albumin",
+        "ane": "Anemia",
+        "appet": "Appetite",
+        "ba": "Bacteria",
+        "bgr": "Blood glucose",
+        "bp": "Blood pressure",
+        "bu": "Urea",
+        "cad": "Coronary artery dis.",
+        "dm": "Diabetes",
+        "hemo": "Hemoglobin",
+        "htn": "Hypertension",
+        "pc": "Pus cells",
+        "pcc": "Pus cell clumps",
+        "pcv": "Hematocrit",
+        "pe": "Edema (pedal)",
+        "pot": "Potassium",
+        "rbc": "Red blood cells (urine)",
+        "rc": "Red blood cells",
+        "sc": "Creatinine",
+        "sg": "Urine sp. gravity",
+        "sod": "Sodium",
+        "su": "Sugar",
+        "wc": "White blood cells"
+      },
+      "secenek": {
+        "abnormal": "Abnormal",
+        "good": "Good",
+        "no": "No",
+        "normal": "Normal",
+        "notpresent": "Absent",
+        "poor": "Poor",
+        "present": "Present",
+        "yes": "Yes"
+      }
+    },
     "deger": {
       "abnormal": "Abnormal",
       "aggregate_reticulocyte": "Aggregate reticulocyte (young red blood cell)",
@@ -207,6 +245,8 @@
       "analizYok": "Analysis record not found.",
       "bobrekCt": "Kidney CT analysis error",
       "bobrekHastalik": "The kidney disease analysis could not be performed — the model file or a dependency may be missing; check the server log (kidney_disease inference error).",
+      "dosyaBozuk": "The file is damaged or was only partly downloaded. Choose another file.",
+      "dosyaBuyuk": "The file is too large (limit {{sinir}}). Choose a smaller file.",
       "durumGecersiz": "status must be 'approved', 'rejected' or 'corrected'.",
       "fantomAnaliz": "Phantom analysis error",
       "gecersizParametre": "Invalid parameter",
@@ -223,6 +263,7 @@
       "landmark": "Landmark model error",
       "logOkunamadi": "The log could not be read",
       "modelButunluk": "The AI model failed its integrity check ({{dosya}}: the file does not match the expected version) — this analysis is disabled. Manual sessions and EMERGENCY STOP are not affected; reinstall the model package.",
+      "modelPaketiYok": "The model package for this analysis is not installed on the computer. In the PEMF launcher on the computer, use 'Change profiles' to install the matching profile; if it is already installed, use 'Settings' › 'Repair installation' to restore the missing files.",
       "oneriHatasi": "AI recommendation error",
       "onericiYok": "The AI recommender was not found.",
       "petriAnaliz": "Well plate analysis error",
@@ -240,7 +281,7 @@
       "rnaCsvOkunamadi": "The CSV could not be read — expected: row = patient, column = gene, 1st column the patient ID; check that the file is comma-separated text.",
       "rnaCsvYok": "No CSV data was found — choose a .csv file.",
       "scratchHazirlaniyor": "The wound closure model is loading — try again in a moment.",
-      "scratchKurulum": "The wound closure model is not ready in this installation — a GPU AI service or the model package is required.",
+      "scratchKurulum": "The wound closure model is missing or incomplete on the computer. In the PEMF launcher on the computer, use 'Change profiles' to install the Research profile; if it is already installed, use 'Settings' › 'Repair installation' to restore the missing files.",
       "scratchMesgul": "The wound closure model is busy right now (the model is loading or another analysis is running) — try again in a moment.",
       "scratchYonu": "scratch_yonu must be 'dikey' or 'yatay'",
       "segmentasyon": "Segmentation error",
@@ -266,7 +307,8 @@
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
           "kameraYeri": "The camera position seems to have changed — the markers are visible but do not match the saved cabin position. Put the camera back in its place and press 'Check markers'; if that does not help, use 'Calibrate'.",
           "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
-          "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'."
+          "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'.",
+          "yetersizHazirlikta": "Not enough markers were seen — a plate or sample may be covering the rings / floor clips."
         }
       },
       "kareYok": "The calibration frame was not found or has expired — take a new frame.",
@@ -332,6 +374,37 @@
       "karanlik": "The image is too dark — turn on the cabin light; measuring resumes when there is light.",
       "parlak": "The image is too bright (overexposed / reflection) — dim the room light or move the plate away from the reflection."
     },
+    "kayitAdi": {
+      "agriAnalizi": "Pain Analysis (FGS)",
+      "bobrekCt": "Kidney CT",
+      "bobrekHastaligi": "Kidney Disease (CKD)",
+      "bobrekRna": "Kidney RNA (KIRC)",
+      "fantom": "Tumor Phantom Analysis",
+      "hastalik": "Disease Analysis",
+      "kediOrgan": "Feline Organ",
+      "kediSesi": "Cat Sound",
+      "patoloji": "Kidney Pathology",
+      "petri": "Well Plate Analysis",
+      "retikulosit": "Reticulocyte Count",
+      "segmentasyon": "Cat Segmentation",
+      "termal": "Thermal Image Analysis",
+      "yaraKapanma": "Wound Closure (Scratch)",
+      "yuzAgrisi": "Facial Pain Score (FGS)"
+    },
+    "kayitOzeti": {
+      "bt": "Findings: {{n}} (stones: {{tas}}, cysts: {{kist}})",
+      "fgs": "FGS {{puan}}/10 ({{duzey}})",
+      "hasta": "Patients: {{n}}",
+      "hucre": "Erythrocytes {{eritrosit}} / Reticulocytes {{retikulosit}}",
+      "kapanma": "Closure {{yuzde}}% · cells: {{n}}",
+      "kedi": "Cats detected: {{n}}",
+      "kuyu": "Wells: {{n}} (cancer: {{kanser}})",
+      "organ": "Organs located: {{n}}",
+      "sinifYuzde": "{{sinif}} {{yuzde}}%",
+      "termal": "Thermal: {{sinif}}",
+      "termalEki": " · input could not be verified as thermal",
+      "tumor": "Tumors: {{n}}"
+    },
     "kimlik": {
       "degerlendirme": "Select an operator — to review, first choose which veterinarian you are from the top bar.",
       "oncekiDegerlendirmeler": "Select an operator — to see earlier reviews, first choose which veterinarian you are from the top bar."
@@ -348,6 +421,9 @@
       "kategorikGecersiz": "Invalid categorical value: {{alanlar}}. These fields accept only the dictionary values; the model silently turns any other value into the first category ('no', 'notpresent', 'abnormal', 'good') and the clinical meaning of the result can be reversed — correct the value and send it again.",
       "kilo": "weight (kg) must be entered in the 0-30 range",
       "nabiz": "pulse (bpm) must be entered (reasonable: ~120-220)",
+      "olmazDeger": "{{alan}} {{deger}} (must be {{aralik}})",
+      "olmazDegerler": "These values are not possible: {{alanlar}}. Check the value and its unit, then evaluate again.",
+      "sayiDegil": "{{alan}} '{{deger}}' is not a number (must be {{aralik}})",
       "sicaklik": "body temperature (°C) must be entered (reasonable: ~37-39.5)",
       "vitalGerekli": "Valid vital signs are required for a reliable disease prediction: {{sorunlar}}",
       "yas": "age cannot be negative",
@@ -393,6 +469,7 @@
         "obliqueView": "The plate does not appear square to the camera — place the plate flat on the tray.",
         "plakaDogrulanmadi": "Plate not verified: the visible wells do not fit the 24-well plate layout (no targets are shown in an empty cabin or with a tilted plate). Place the plate flat in the center of the cabin and make sure all wells are visible to the camera.",
         "plakaGeometri": "Plate not verified: detected outline {{uzun}} × {{kisa}} mm (expected 128 × 85 mm) — no target is shown. Reduce light / reflection and place the plate flat on the glass floor.",
+        "plakaGeometriOlcusuz": "No plate was found or it could not be verified — no target is shown. Place the plate flat on the glass floor and reduce light / reflection.",
         "plateCropped": "Part of the plate is outside the image — move the plate to the middle of the cabin camera's view."
       },
       "gecerlilikHesaplanamadi": "PEMF validity could not be calculated — the result must not be used; repeat the analysis.",
@@ -523,6 +600,7 @@
       "etkileyenAciklama": "The information the AI took into account most when reaching this result. The presence or absence of the sign in the animal pushed the result in this direction.",
       "etkileyenBelirtiler": "Signs that influenced the result most",
       "evet": "Yes",
+      "girilenDegerler": "Entered values",
       "goruntuKontrolu": "Image check",
       "gucluEtki": "strong effect",
       "guven": "AI confidence in this result",
@@ -574,7 +652,9 @@
     "scratch": {
       "duz": "The image looks flat / empty; no cells were found. For wound closure analysis, upload an image of the cell culture captured with a microscope camera.",
       "gurultu": "Noise dominates the image; the cell structure cannot be distinguished. Upload a clear (noise-free) phase-contrast / bright-field cell culture image captured with a microscope camera.",
-      "yapiYok": "This image does not look like a wound closure (scratch) microscopy image; no cell layer texture was found. Upload a cell culture image (phase-contrast / bright-field) captured with a microscope camera; photographs or screenshots are not analyzed."
+      "hucreYok": "No cells were found. Check the image and the selected objective.",
+      "yapiYok": "This image does not look like a wound closure (scratch) microscopy image; no cell layer texture was found. Upload a cell culture image (phase-contrast / bright-field) captured with a microscope camera; photographs or screenshots are not analyzed.",
+      "yonSupheli": "No wound is visible in the selected direction: change 'Wound direction' and analyze again. The closure measured with this direction describes the surroundings, not the wound."
     },
     "sonuc": {
       "aciklamaUretilemedi": "Explanation could not be generated"
@@ -912,7 +992,9 @@
     "authKatmani": "The authentication layer is unavailable",
     "beklenmeyen": "An unexpected server error occurred.",
     "cokIstek": "Too many requests, please wait a moment",
-    "gecersizIstek": "The request data is invalid."
+    "diskDolu": "The disk is full, so nothing was saved. Free up space on the computer and try again.",
+    "gecersizIstek": "The request data is invalid.",
+    "sureEnAzBirDakika": "The duration must be a whole number of at least 1 minute. The session did not start."
   },
   "jeton": {
     "mesaj": {
@@ -952,6 +1034,18 @@
       "yalnizCihazEkrani": "Paired devices can only be managed from the device's own screen.",
       "yeniSifreKurali": "The new password must be at least 8 characters and contain one uppercase letter, one lowercase letter and one digit.",
       "yoneticiKodu": "Wrong administrator code. You can find the code in the device Settings or in api_token.txt in ProgramData."
+    }
+  },
+  "modulHatasi": {
+    "surucuNedeni": {
+      "ayarYok": "apply the settings first",
+      "baglantiKoptu": "the connection to the board was lost",
+      "bagliDegil": "the board is not connected",
+      "diger": "module error code: {{kod}}",
+      "kartBulunamadi": "the board was not found",
+      "kartSinirDisi": "the value is outside the board's limits",
+      "kartYanitsiz": "the board did not answer",
+      "surucuAcilmadi": "the module's driver could not be started"
     }
   },
   "onay": {

@@ -317,6 +317,7 @@ def test_KRITIK_SHP24_router_SURUS_SEANS_DONANIM_modulu_ICE_ALMAZ_ve_YALNIZ_kend
         "shutil",
         "tempfile",
         "threading",
+        "time",  # DS-14: bir anlık dosya kilidinde kısa yeniden deneme
         "unicodedata",
         "datetime",
         "typing",

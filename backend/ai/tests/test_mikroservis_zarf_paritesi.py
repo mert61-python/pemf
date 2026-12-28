@@ -141,14 +141,10 @@ def test_KRITIK_counts_sinif_adlari_gomulu_yolla_AYNI():
     servis = _SERVIS.read_text(encoding="utf-8")
     router = _ROUTER.read_text(encoding="utf-8")
 
-    def _adlar(metin: str, degisken: str) -> list[str]:
-        m = re.search(rf"{degisken}\s*=\s*\[(.*?)\]", metin, re.DOTALL)
-        assert m, f"{degisken} bulunamadı"
-        return re.findall(r"['\"]([^'\"]+)['\"]", m.group(1))
-
-    assert _adlar(servis, "SINIF_ADLARI") == _adlar(router, "CLASS_NAMES"), (
-        "mikroservis ve gömülü yol farklı sınıf adları kullanıyor → sayımlar arayüzde eşleşmez"
-    )
+    # BG22: sınıf adları, sayım ve çizim tek yerde (`cell_boxes`) — iki yol da oradan alır, kendi listesini tutmaz
+    for ad, metin in (("mikroservis", servis), ("gömülü yol", router)):
+        assert "cell_boxes.draw_and_count(" in metin, f"{ad} ortak sayım işlevini kullanmıyor"
+        assert "punctate reticulocyte" not in metin, f"{ad} kendi sınıf listesini tutuyor → sayımlar ayrışabilir"
 
 
 # ── Docker imajında yan model dosyaları ──────────────────────────────────────

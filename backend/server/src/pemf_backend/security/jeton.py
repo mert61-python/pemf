@@ -808,6 +808,8 @@ _SERBEST_AI_UCLARI: frozenset = frozenset(
         "/api/ai/pro/hazirlik/baslat",
         "/api/ai/pro/hazirlik/durdur",
         "/api/ai/hazirlik",
+        # DS-13 (K-b40): yara modelini ISITIR (modül açılınca), analiz DEĞİL — ücret analizin kendisinde alınır.
+        "/api/ai/vision/scratch/isit",
         # KD · Y260: kabin kalibrasyonu KURULUM adımıdır (analiz değil, bobin sürmez) — ücretlenmez.
         "/api/ai/pro/kalibrasyon",
         "/api/ai/pro/kalibrasyon/kare",

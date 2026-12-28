@@ -95,7 +95,7 @@ from pemf_backend.ai.panel_yayin import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLAR
 from pemf_backend.ai.panel_yayin import kok_gorseli_sec as _kok_gorseli_sec
 from pemf_backend.ai.panel_yayin import panelleri_yayina_hazirla as _panelleri_hazirla
 from pemf_backend.cabin import kabin_kamerasi
-from pemf_backend.common import ceviri
+from pemf_backend.common import ceviri, user_errors
 
 
 def _panel_adlarini_cevir(yanit, adlar: dict):
@@ -121,13 +121,14 @@ def _ai_fail(label, e: Exception) -> HTTPException:
         return e
     # D3.48 · Y18 (sahip): model bütünlük reddi → 503 + AÇIK uyarı (hangi dosya); manuel seans ve ACİL DURDUR etkilenmez. Modüller
     # indirme / yükleme hatasını sarabildiği için zincire ve iletiye bakılır (ör. em_kedi `MODEL_DOWNLOAD_ERROR` metni).
+    # BG58 / BG88 / BG89: kullanıcının çaresine bakabileceği hata (paket kurulu değil, dosya bozuk, disk dolu) kendi iletisiyle döner.
     _b = _butunluk_hatasi(e)
     if _b is not None or _BUTUNLUK_ILETISI in str(e):
         logger.error("%s — MODEL BÜTÜNLÜK REDDİ (analiz kapatıldı): %s", label("tr") if callable(label) else label, e)
         _dosya = os.path.basename(_b.dosya) if _b is not None else "?"
         return HTTPException(status_code=503, detail=ceviri.t("ai.hata.modelButunluk", dosya=_dosya))
     logger.exception("%s", label("tr") if callable(label) else label)
-    return HTTPException(status_code=500, detail=label(None) if callable(label) else label)
+    return user_errors.http_error(e, label(None) if callable(label) else label)
 
 
 #: `pemf_backend.ai.model_downloader.ModelButunlukHatasi` iletisinin değişmez başı (sarılmış hata metinlerinde aranır).
@@ -240,6 +241,16 @@ _MAX_IMAGE_PIXELS = 50_000_000  # 50 MP — dekompresyon-bombası koruması (kü
 _IZINLI_GORSEL_BICIMLERI = ("JPEG", "PNG", "WEBP", "BMP", "TIFF")
 
 
+def _bayt_siniri() -> str:
+    return f"{_MAX_IMAGE_BYTES // (1024 * 1024)} MB"
+
+
+def _goruntu_cok_buyuk() -> user_errors.FileTooLarge:
+    return user_errors.FileTooLarge(
+        f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).", _bayt_siniri()
+    )
+
+
 async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     """UploadFile veya base64'ten BGR görüntü çöz. İki yaygın hatayı TEK yerde, tutarlı ele alır:
       (1) girdi yok, (2) 'görüntü yerine HTML geldi' (React fallback index.html gönderdi).
@@ -250,13 +261,15 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
     if image_base64:
         # base64 çözülünce ~%75'ine iner; çözmeden ÖNCE kaba string sınırı (dev RAM allocation'ı önle).
         if len(image_base64) > (_MAX_IMAGE_BYTES * 4) // 3 + 1024:
-            raise ValueError(f"Görüntü çok büyük (base64 girdi > {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
+            raise user_errors.FileTooLarge(
+                f"Görüntü çok büyük (base64 girdi > {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).", _bayt_siniri()
+            )
         return await asyncio.to_thread(lambda: _gorsel_coz(base64.b64decode(image_base64), label))
     if file:
         # UploadFile.read(N): en fazla N bayt oku → tüm dosyayı RAM'e almadan sınırı aşanı reddet.
         content = await file.read(_MAX_IMAGE_BYTES + 1)
         if len(content) > _MAX_IMAGE_BYTES:
-            raise ValueError(f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
+            raise _goruntu_cok_buyuk()
         return await asyncio.to_thread(_gorsel_coz, content, label)
     raise ValueError("Görüntü verisi bulunamadı.")
 
@@ -265,7 +278,7 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
     """`_decode_image`in işlemciyi tutan yarısı: boyut / biçim denetimi, çözme, modalite kapısı. İş parçacığında çağrılır (DS-02);
     `asyncio.to_thread` bağlamı kopyaladığı için ret metni istek dilinde kalır."""
     if len(content) > _MAX_IMAGE_BYTES:
-        raise ValueError(f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
+        raise _goruntu_cok_buyuk()
     # Audit P2: dekompresyon-bombası guard — byte-limit yetmez (küçük PNG → dev BGR ayırma → OOM).
     # Decode ÖNCESİ header'dan boyutu oku (PIL lazy; piksel decode etmez); megapiksel eşiğini aşan reddet.
     try:
@@ -278,8 +291,9 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
         with _PILImage.open(_io.BytesIO(content), formats=_IZINLI_GORSEL_BICIMLERI) as _im:
             _w, _h = _im.size
             if _w * _h > _MAX_IMAGE_PIXELS:
-                raise ValueError(
-                    f"Görüntü çözünürlüğü çok yüksek ({_w}x{_h}px > {_MAX_IMAGE_PIXELS // 1_000_000}MP sınırı)."
+                raise user_errors.FileTooLarge(
+                    f"Görüntü çözünürlüğü çok yüksek ({_w}x{_h}px > {_MAX_IMAGE_PIXELS // 1_000_000}MP sınırı).",
+                    f"{_MAX_IMAGE_PIXELS // 1_000_000} MP",
                 )
     except ValueError:
         raise
@@ -298,7 +312,7 @@ def _gorsel_coz(content: bytes, label: str) -> np.ndarray:
     img = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         logger.error("%s: görüntü decode edilemedi (boyut=%d, baş=%r)", label, len(content), content[:40])
-        raise ValueError(f"Geçersiz görüntü verisi. Alınan boyut: {len(content)} bytes.")
+        raise user_errors.DamagedFile(f"Geçersiz görüntü verisi. Alınan boyut: {len(content)} bytes.")
     # ALAN (modalite) DENETİMİ — 2026-08-06: sınıflandırıcılar eğitim dağılımının DIŞINDAKİ bir
     # girdiye de softmax ile %100 "güvenir" (Böbrek Patoloji'ye CT kesiti → "Grade 4 · %100").
     # Modelin güvenine güvenmek yerine girdinin modalitesini bağımsız ölç; kesin uyuşmazlıkta
@@ -396,7 +410,7 @@ async def _kapili_devret(name: str, label: str = None, *, file=None, image_base6
             raise ValueError("Görüntü verisi bulunamadı.")
         content = await file.read(_MAX_IMAGE_BYTES + 1)
         if len(content) > _MAX_IMAGE_BYTES:
-            raise ValueError(f"Görüntü çok büyük (> {_MAX_IMAGE_BYTES // (1024 * 1024)} MB sınırı).")
+            raise _goruntu_cok_buyuk()
         b64 = base64.b64encode(content).decode("ascii")
     # Boyut/piksel sınırları + modalite denetimi KAPISI (uyuşmazlıkta HTTPException(422)).
     await _decode_image(None, b64, label=label)
@@ -5656,11 +5670,11 @@ async def analyze_cat_sound(
             # eder. Ses üst-sınırı ~25MB.
             content = await file.read(25 * 1024 * 1024 + 1)
             if len(content) > 25 * 1024 * 1024:
-                raise ValueError("Ses dosyası çok büyük (> 25 MB sınırı).")
+                raise user_errors.FileTooLarge("Ses dosyası çok büyük (> 25 MB sınırı).", "25 MB")
         else:
             raise ValueError("Ses verisi bulunamadı.")
         if len(content) < 200:
-            raise ValueError(f"Ses verisi boş/çok küçük ({len(content)} bytes).")
+            raise user_errors.DamagedFile(f"Ses verisi boş/çok küçük ({len(content)} bytes).")
 
         def _load_cat_sound():
             try:
@@ -5719,7 +5733,7 @@ async def analyze_cat_sound(
             )
         )
         if proc.returncode != 0 or not os.path.exists(tmp_wav):
-            raise ValueError("Ses çözümlenemedi (desteklenmeyen format?).")
+            raise user_errors.DamagedFile("Ses çözümlenemedi (desteklenmeyen format?).")
 
         # ⚠️ SESSİZLİK KAPISI (saha bildirimi 2026-08-15): modelin 10 sınıfının HEPSİ kedi
         # duygusu; "kedi değil" sınıfı YOK → softmax sessizliğe bile mutlaka bir duygu atar.
