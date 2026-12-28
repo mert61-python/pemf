@@ -386,7 +386,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
             ))}
           </ChipRow>
 
-          <View style={styles.okSatiri}>
+          <View style={styles.okSatiri} testID={`${testID}-gezinme`}>
             {/* İki sayfada oklar çiplerin yinelemesidir; çok sayfada (petri: 7 panel) kaçıncıda olunduğunu sayaç söyler. */}
             {adet > 2 ? (
               <>
@@ -511,8 +511,8 @@ const createStyles = (d: Design) =>
     // Tek sayfada seçilecek bir şey yok: büyüt düğmesi görüntünün köşesindedir (ayrı satır açılmaz).
     kosede: { position: "absolute", top: d.space.sm, right: d.space.sm, borderRadius: radius.control, backgroundColor: colors.scrim },
     kontrol: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, marginTop: d.space.md },
-    okSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.xs, marginLeft: "auto" },
-    sayac: { flexShrink: 1, textAlign: "center", color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
+    okSatiri: { flexDirection: "row", alignItems: "center", flexShrink: 1, maxWidth: "100%", gap: d.space.xs, marginLeft: "auto" },
+    sayac: { flexShrink: 1, minWidth: 0, textAlign: "center", color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     cipler: {
       flexShrink: 1,
       gap: d.space.xs,

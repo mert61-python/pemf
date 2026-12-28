@@ -80,6 +80,11 @@ describe("örnek tablosu", () => {
     render(table);
     expect(texts()).toEqual(["Örnek 1", "KIRC", "Güven %92 · Skor 0,8", "Örnek 2", "Normal", "Güven %99 · Skor 0,1"]);
   });
+  it("boşluksuz uzun ad (örnek numarası) satırı taşırmaz: hüküm rozeti kartın içinde kalır", () => {
+    mockWindow.now = phone;
+    render(table);
+    expect(flat(screen.getByText("Örnek 1").props.style)).toMatchObject({ flex: 1.3, minWidth: 0 });
+  });
   it.each([["geniş ekran", desktop], ["telefon", phone]])("%s: satır tek cümle okunur", (_ad, size) => {
     mockWindow.now = size;
     render(table);

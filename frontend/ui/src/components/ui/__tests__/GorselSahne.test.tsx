@@ -586,3 +586,10 @@ test("`eylem` sayfa secimiyle ayni satirda, buyutun solunda; tek sayfada satir d
   cok.rerender(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 1000, 1000)]} tavanY={400} eylem={eylem} />);
   expect(cok.queryByTestId("yeni-fotograf")).toBeNull();
 });
+
+test("yazı büyükken gezinme satırı karttan taşmaz: kabın eninden geniş olamaz, sayaç alt satıra iner", () => {
+  const api = render(<GorselSahne sayfalar={YEDI} tavanY={400} />);
+  olc(api);
+  expect(StyleSheet.flatten(api.getByTestId("gorsel-sahne-gezinme").props.style)).toMatchObject({ flexShrink: 1, maxWidth: "100%" });
+  expect(StyleSheet.flatten(api.getByTestId("gorsel-sahne-sayac").props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 });
+});

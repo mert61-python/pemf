@@ -4978,7 +4978,7 @@ const createStyles = (d: Design) =>
     durum: { flexDirection: "row", flexShrink: 1, alignItems: "center", gap: d.space.sm },
     durumMetni: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
     dosya: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min },
-    dosyaAdi: { flex: 1, color: colors.text, fontSize: d.type.body - 1, fontWeight: "600" },
+    dosyaAdi: { flex: 1, minWidth: 0, color: colors.text, fontSize: d.type.body - 1, fontWeight: "600" },
     // Hata ve bekleme
     hataKutusu: { gap: d.space.md, padding: d.layout.pad, borderWidth: 1, borderColor: colors.dangerLine, borderRadius: radius.panel, backgroundColor: colors.dangerSoft },
     hataSatiri: { flexDirection: "row", gap: d.space.sm },

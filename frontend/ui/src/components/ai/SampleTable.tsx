@@ -50,6 +50,6 @@ const createStyles = (d: Design) =>
     cell: { flex: 1.3 },
     head: { flex: 1, color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     right: { textAlign: "right" },
-    name: { flex: 1.3, color: colors.text, fontSize: d.type.body - 1, fontWeight: "600" },
+    name: { flex: 1.3, minWidth: 0, color: colors.text, fontSize: d.type.body - 1, fontWeight: "600" },
     value: { flex: 1, textAlign: "right", color: colors.text, fontSize: d.type.body - 1, fontWeight: "600", fontVariant: ["tabular-nums"] },
   });

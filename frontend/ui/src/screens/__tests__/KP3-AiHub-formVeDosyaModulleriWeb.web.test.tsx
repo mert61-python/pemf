@@ -148,6 +148,8 @@ describe("Böbrek RNA (CSV)", () => {
     await metneBas(s, T("ai.rna.csvSec"));
     expect(web.acilanSeciciler).toEqual([{ accept: ".csv,text/csv", capture: null }]);
     expect(s.metin()).toContain("kirc_genler.csv");
+    // Boşluksuz uzun dosya adı kartın dışına taşmaz, bölünür.
+    expect(getComputedStyle([...document.querySelectorAll("*")].find((e) => e.childElementCount === 0 && e.textContent === "kirc_genler.csv")!).minWidth).toBe("0px");
     expect(s.metin()).toContain(T("ai.rna.baskaCsv"));
     await metneBas(s, T("ai.rna.genleriGoster"));
     await metneBas(s, T("ai.fgs.analiziBaslat"));
