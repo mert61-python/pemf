@@ -48,8 +48,8 @@ export interface Design extends DesignInput {
   space: { xs: number; sm: number; md: number; lg: number; xl: number; xxl: number };
   /** Yükseklikler. min: çerçeveli / sade düğme, çip, sekme · main: asıl ve kapalı düğme · input: giriş kutusu · icon: düğme simgesi. */
   control: { min: number; main: number; input: number; icon: number; row: number; slot: number };
-  /** edge: ekran kenarı · gap: paneller arası · pad: panel içi · side: sağ sütun · max: içerik tavanı · reading: form / ayar sütunu tavanı. */
-  layout: { edge: number; gap: number; pad: number; side: number; max: number; reading: number };
+  /** edge: ekran kenarı · gap: paneller arası · pad: panel içi · side: sağ sütun · max: içerik tavanı · reading: form / ayar sütunu tavanı · dialog: pencere. */
+  layout: { edge: number; gap: number; pad: number; side: number; max: number; reading: number; dialog: number };
 }
 
 export function getDesign({ phone, owner, large }: DesignInput): Design {
@@ -70,7 +70,7 @@ export function getDesign({ phone, owner, large }: DesignInput): Design {
     },
     space: { xs: px(4), sm: px(8), md: px(12), lg: px(16), xl: px(24), xxl: px(32) },
     control: { min: px(phone ? 48 : 44), main: px(phone ? 54 : 52), input: px(phone ? 48 : 46), icon: px(19), row: px(68), slot: px(44) },
-    layout: { edge: px(phone ? 14 : 24), gap: px(phone ? 12 : 20), pad: px(phone ? 14 : 20), side: px(440), max: px(1640), reading: px(900) },
+    layout: { edge: px(phone ? 14 : 24), gap: px(phone ? 12 : 20), pad: px(phone ? 14 : 20), side: px(440), max: px(1640), reading: px(900), dialog: px(520) },
   };
 }
 

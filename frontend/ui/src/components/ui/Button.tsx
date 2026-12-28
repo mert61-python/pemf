@@ -38,6 +38,8 @@ export interface ButtonProps {
   /** Kapalıyken düğmenin yanında yazan neden ("Önce hasta seçin"). */
   disabledReason?: string;
   loading?: boolean;
+  /** Bir bölümü açıp kapatan düğme: açık mı? */
+  expanded?: boolean;
   /** Bulunduğu kabın genişliğini doldurur. */
   block?: boolean;
   /** Satırdaki öteki `grow` düğmelerle genişliği eşit paylaşır. */
@@ -57,7 +59,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, block, grow, testID,
+  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -112,7 +114,9 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={reason}
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
+      aria-expanded={expanded}
+      aria-busy={loading || undefined}
       disabled={inactive}
       onPress={handlePress}
       onPressIn={() => springTo(motion.pressScale)}
@@ -133,7 +137,7 @@ export function Button({
           ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
       <Text
         key={fontScaleKey}
-        style={[s.label, variant === "primary" && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
+        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
@@ -167,7 +171,7 @@ const createStyles = (d: Design) =>
       borderWidth: 1,
       borderColor: "transparent",
     },
-    tall: { minHeight: d.control.main },
+    tall: { minHeight: d.control.main, minWidth: d.control.main },
     block: { alignSelf: "stretch", width: "100%" },
     grow: { flex: 1 },
     primary: { backgroundColor: colors.accent, borderColor: colors.accent },
@@ -180,6 +184,7 @@ const createStyles = (d: Design) =>
     icon: { alignItems: "center", justifyContent: "center" },
     iconBox: { width: d.control.icon },
     label: { fontSize: d.type.body, fontWeight: "600", flexShrink: 1, textAlign: "center" },
+    largeLabel: { fontSize: d.type.body + 1 },
     primaryLabel: { fontSize: d.type.body + 1, fontWeight: "700" },
     smallLabel: { fontSize: d.type.body - 1 },
     withReason: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },

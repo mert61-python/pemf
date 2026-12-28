@@ -68,6 +68,15 @@ describe("Panel · Section · Card", () => {
     expect(padding()).toBeUndefined();
     expect(flat(screen.getByTestId("p").props.style).overflow).toBe("hidden");
   });
+  it("sağda açılan form: `onClose` verilen panelin başlığında X vardır ve kapatır", () => {
+    const onClose = jest.fn();
+    const u = render(<Panel title="Hasta Düzenle" onClose={onClose} testID="p"><Text>x</Text></Panel>);
+    fireEvent.press(screen.getByTestId("p-close"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    u.rerender(<Panel onClose={onClose}><Text>x</Text></Panel>);
+    fireEvent.press(screen.getByLabelText("Kapat"));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
   it("bölüm ÇERÇEVESİZDİR (panel içinde kart olmaz); açıklaması ve sağ işi varsa çizilir", () => {
     const u = render(<Section title="Bobinler" hint="3. bobin sensörün altında" action={<Text>Tümü</Text>} testID="s"><Text>x</Text></Section>);
     const s = flat(screen.getByTestId("s").props.style);

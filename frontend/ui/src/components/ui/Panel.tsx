@@ -6,10 +6,13 @@
  *   <Panel title="Doz" footer={<Button label="Kaydet" … />}>…</Panel>
  *   <Section title="Bobin seçimi" hint="Kabin sensörü 3. bobinin altında">…</Section>        // panelin İÇİNDEKİ bölüm: çerçevesiz
  *
+ *   <Page sideFirst side={<Panel title="Hasta Düzenle" onClose={…} footer={…}>…</Panel>}>…</Page>                          // sağda açılan form
+ *
  * Panel içinde panel / kart kullanılmaz; alt bölüm `Section`dır.
  */
 import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -20,6 +23,8 @@ export interface PanelProps {
   icon?: ReactNode;
   /** Başlık şeridinin sağı. */
   action?: ReactNode;
+  /** Verilirse başlıkta X çizilir. */
+  onClose?: () => void;
   /** Alt şerit: düğmeler. */
   footer?: ReactNode;
   /** Gövde dolgusuz: içinde `List` ya da görüntü varsa. */
@@ -30,15 +35,16 @@ export interface PanelProps {
   testID?: string;
 }
 
-export function Panel({ title, icon, action, footer, flush, children, style, testID }: PanelProps) {
+export function Panel({ title, icon, action, onClose, footer, flush, children, style, testID }: PanelProps) {
   const s = useDesignStyles(createStyles);
   return (
     <View style={[s.panel, flush && s.clip, style]} testID={testID}>
-      {title || action ? (
+      {title || action || onClose ? (
         <View style={s.header}>
           {icon ? tintIcon(icon, colors.textSecondary, s.iconBox.width) : null}
           <Text style={s.title} accessibilityRole="header">{title}</Text>
           {action}
+          {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
         </View>
       ) : null}
       <View style={flush ? null : s.body}>{children}</View>

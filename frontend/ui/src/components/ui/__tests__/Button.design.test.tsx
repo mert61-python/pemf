@@ -74,6 +74,15 @@ it("yükseklik: asıl düğme 52, ötekiler 44 (telefonda 54 / 48); `sm` her tü
   expect([h(<Button label="a" />).minHeight, h(<Button label="a" variant="secondary" />).minHeight]).toEqual([54, 48]);
 });
 
+it("açılır düğme açık / kapalı olduğunu ekran okuyucuya söyler; açılır olmayan düğme söylemez", () => {
+  const u = render(<Button label="Ayrıntılı ölçüm" variant="link" expanded={false} />);
+  expect(screen.getByRole("button").props.accessibilityState.expanded).toBe(false);
+  u.rerender(<Button label="Ayrıntılı ölçüm" variant="link" expanded />);
+  expect(screen.getByRole("button").props.accessibilityState.expanded).toBe(true);
+  u.rerender(<Button label="Kaydet" />);
+  expect(screen.getByRole("button").props.accessibilityState.expanded).toBeUndefined();
+});
+
 it("metin simge olarak verilirse olduğu gibi çizilir (rengi değiştirilecek öğe yok)", () => {
   render(<Button label="Kaydet" icon={"" + "✓"} accessibilityLabel="Ayarı kaydet" testID="kaydet" />);
   expect(screen.getByTestId("kaydet").props.accessibilityLabel).toBe("Ayarı kaydet");

@@ -84,6 +84,7 @@ export function ListRow({
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
           accessibilityState={{ selected }}
+          aria-current={selected ? "true" : undefined}
           testID={testID}
         >
           {content}

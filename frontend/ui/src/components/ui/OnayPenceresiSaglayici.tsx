@@ -6,7 +6,8 @@
  * gösterilir (aynı anda gelen ikinci soru birincinin yanıtını ezmez). Esc / geri tuşu = "Vazgeç" (onay türünde false).
  * MENÜ / PANEL ALTINDA KALMAZ (BG3, BG95): RN-web Modal'ı body'ye TAKILDIĞI anda eklenir ve hepsi aynı z-index'tedir → sonra takılan üstte
  * kalır. Kart bu yüzden yalnız SORU VARKEN ve her soru için yeniden (`key`) takılır; kökte hazır bekletilirse açık menünün arkasında kalır.
- * TEHLİKELİ (TG 3): geri alınamaz silmede onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır.
+ * TEHLİKELİ (TG 3): geri alınamaz işte onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır. Görünüş tasarım s. 18: başlıkta simge
+ * (silmede çöp kutusu, öteki geri alınamaz işte uyarı üçgeni), dipte düğmeler sağda, telefonda yarı yarıya.
  * ⚠️ ACİL DURDUR bu pencerenin ALTINDA KALMAZ: kayan ACİL DURDUR `document.body` portalıyla her RN-web Modal'ının üstündedir
  * (`UstKatman.web.tsx`, D1.E05 · İG-6.6); bu pencere de sıradan bir Modal'dır (Ö.4-Y8: STOP hiçbir pencereye bağlanmaz).
  * Sağlayıcı sökülürse bekleyen sorular "vazgeç" (false) ile çözülür — askıda söz kalmaz.
@@ -17,10 +18,15 @@
  * kazara verilmez / geçilmez); Esc / geri tuşu = Vazgeç.
  */
 import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { CircleQuestionMark, Info, Trash2, TriangleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/Button";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { OnayIstegi, setOnayIsleyici } from "@/services/onayKoprusu";
 import { tanitimGecidiNesli, tanitimGecidiniDinle } from "@/services/tanitimGecidi";
 
@@ -33,6 +39,7 @@ interface Bekleyen extends OnayIstegi {
 
 export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [kuyruk, setKuyruk] = useState<Bekleyen[]>([]);
   const kuyrukRef = useRef<Bekleyen[]>([]);
   kuyrukRef.current = kuyruk;
@@ -72,6 +79,7 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
     setKuyruk((k) => k.filter((b) => b.id !== ust.id));
   };
   const uyari = ust?.tur === "uyari";
+  const deletes = ust?.tehlikeli === true && ust.onayEtiketi === t("ortak.sil");
 
   return (
     <>
@@ -81,47 +89,46 @@ export function OnayPenceresiSaglayici({ children }: { children: ReactNode }) {
           key={ust.id}
           visible
           onRequestClose={() => kapat(uyari)}
-          maxWidth={rs(440)}
           testID="onay-penceresi-kart"
           header={
-            <View accessibilityRole="alert" testID="onay-penceresi">
-              <Text style={styles.baslik} testID="onay-penceresi-baslik">{ust.baslik}</Text>
+            <View style={s.header} accessibilityRole="alert" testID="onay-penceresi">
+              {tintIcon(deletes ? <Trash2 /> : ust.tehlikeli ? <TriangleAlert /> : uyari ? <Info /> : <CircleQuestionMark />, ust.tehlikeli ? colors.dangerText : colors.accent, 26)}
+              <Text style={s.title} testID="onay-penceresi-baslik">{ust.baslik}</Text>
             </View>
           }
           footer={
-            <View style={styles.satirBtn}>
+            <View style={s.actions}>
               {uyari ? null : (
-                <TouchableOpacity style={styles.ikincil} onPress={() => kapat(false)} accessibilityRole="button"
-                  testID="onay-penceresi-vazgec">
-                  <Text style={styles.ikincilText}>{t("ortak.iptal")}</Text>
-                </TouchableOpacity>
+                <View style={s.action}>
+                  <Button label={t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(false)} testID="onay-penceresi-vazgec" />
+                </View>
               )}
-              <TouchableOpacity style={[styles.birincil, ust.tehlikeli && styles.tehlikeli]} onPress={() => kapat(true)}
-                accessibilityRole="button" testID="onay-penceresi-onay">
-                <Text style={[styles.birincilText, ust.tehlikeli && styles.tehlikeliText]}>
-                  {uyari ? t("ortak.kapat") : ust.onayEtiketi || t("ortak.onayla")}
-                </Text>
-              </TouchableOpacity>
+              <View style={s.action}>
+                <Button
+                  label={uyari ? t("ortak.kapat") : ust.onayEtiketi || t("ortak.onayla")}
+                  icon={deletes ? <Trash2 /> : undefined}
+                  variant={ust.tehlikeli ? "danger" : "primary"}
+                  size="lg"
+                  block
+                  onPress={() => kapat(true)}
+                  testID="onay-penceresi-onay"
+                />
+              </View>
             </View>
           }
         >
-          {ust.govde ? <Text style={styles.metin} testID="onay-penceresi-govde">{ust.govde}</Text> : null}
+          {ust.govde ? <Text style={s.text} testID="onay-penceresi-govde">{ust.govde}</Text> : null}
         </ScrollableModalCard>
       ) : null}
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  baslik: { color: colors.text, fontSize: rf(16), fontWeight: "800" },
-  metin: { color: colors.textMuted, fontSize: rf(13), lineHeight: rf(19) },
-  satirBtn: { flexDirection: "row", gap: spacing.sm },
-  birincil: { flex: 1, backgroundColor: colors.cyan, borderRadius: radius.md, paddingVertical: rs(11), alignItems: "center",
-              minHeight: touch.min, justifyContent: "center" },
-  birincilText: { color: "#04121F", fontWeight: "800", fontSize: rf(13), textAlign: "center" },
-  tehlikeli: { backgroundColor: colors.dangerStrong },
-  tehlikeliText: { color: colors.white },
-  ikincil: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: rs(11), alignItems: "center",
-             minHeight: touch.min, minWidth: touch.min, justifyContent: "center" }, // UX-112: dar İptal ≥ 44
-  ikincilText: { color: colors.text, fontWeight: "800", fontSize: rf(13), textAlign: "center" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    header: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    text: { color: colors.text, fontSize: d.type.body, lineHeight: Math.round(d.type.body * 1.45) },
+    actions: { flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },
+    action: d.phone ? { flex: 1 } : { minWidth: 136, maxWidth: "60%" },
+  });
