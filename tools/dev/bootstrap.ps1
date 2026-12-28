@@ -8,8 +8,8 @@
 # KURAR:  Node.js, Git, GitHub CLI, JDK 17, Inno Setup 6,
 #         Rust (+ cargo-tauri), MSVC C++ Build Tools,
 #         Android cmdline-tools + NDK 27.1.12297006 + CMake 3.22.1
-# KURMAZ: Python -> myenv KLASORDE self-contained (Scripts\python310.dll +
-#         python310.zip). Yine de dogrulanir; calismazsa uyarir.
+# KURMAZ: Python -> myenv KLASORDE self-contained (kok python311.dll +
+#         python311.zip). Yine de dogrulanir; calismazsa uyarir.
 # TASIMAZ: gh/Vercel oturumu makineye ozeldir -> her makinede `gh auth login`.
 #
 # KULLANIM (yonetici PowerShell onerilir; MSVC + winget icin):

@@ -186,7 +186,7 @@ jobs:
           python -c "from sqlcipher3 import dbapi2; print('sqlcipher3 hazir, SQLite', dbapi2.sqlite_version)"
 
       # YS1g (sahip 26-11: "başka eksik varsa CI'da kuralım hepsini … koşmamış hiç test olmamalı"): ÜRÜN ortamı = DERLEME KİLİDİ
-      # (tools/build/myenv-requirements.txt, 237 sabit; tools/dev/bootstrap.ps1 ile AYNI komut: --no-deps + PyTorch CPU dizini), sonra
+      # (tools/build/myenv-requirements.txt, 231 sabit; tools/dev/bootstrap.ps1 ile AYNI komut: --no-deps + PyTorch CPU dizini), sonra
       # test eklentileri. Eskiden ağır AI hariçti → ~300 test "paket yok" diye ATLANIYOR, 114'ü kırmızıydı (0cf83c06).
       - name: Test bağımlılıkları
         if: env.CI_PARCA_BOS != '1' && steps.pyortam.outputs.cache-hit != 'true'
