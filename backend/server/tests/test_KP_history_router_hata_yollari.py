@@ -125,7 +125,7 @@ def test_CSV_geri_yukleme_SURERKEN_409(o):
 
 
 def test_HASTA_PDF_gonderilir_ve_gecici_PII_dosyasi_SILINIR(o):
-    """Üretici `temp_reports/patient_report_*.pdf` yazar → 200 `application/pdf`, gövde aynen, dosya adı "Mia_PEMF_Report.pdf";
+    """Üretici `temp_reports/patient_report_*.pdf` yazar → 200 `application/pdf`, gövde aynen, dosya adı "PEMF_Rapor_Mia_<gün>.pdf" (BG21);
     gönderim sonrası geçici dosya SİLİNMİŞ."""
     yazilan: list = []
 
@@ -138,7 +138,7 @@ def test_HASTA_PDF_gonderilir_ve_gecici_PII_dosyasi_SILINIR(o):
     r = o.c.get("/api/history/export_patient_pdf", params={"patient_name": "Mia"})
     assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
     assert r.content == b"%PDF-1.4 kp Mia"
-    assert 'filename="Mia_PEMF_Report.pdf"' in r.headers["content-disposition"]
+    assert 'filename="PEMF_Rapor_Mia_' in r.headers["content-disposition"]
     assert (
         len(yazilan) == 1
         and yazilan[0].parent == o.tmp / "temp_reports"

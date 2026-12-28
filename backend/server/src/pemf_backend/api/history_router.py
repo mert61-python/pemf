@@ -1,5 +1,4 @@
 # Author: mertaygn, cglrgrkn
-import csv
 import io
 import logging
 import math
@@ -16,7 +15,7 @@ from starlette.background import BackgroundTask
 from pemf_backend.api.settings_router import rapor_kurum_alani
 from pemf_backend.cabin.kabin_sensoru import kabin_sensoru_kanali_mi
 from pemf_backend.cabin.sensor_konumu import SensorKonumuGovde
-from pemf_backend.common import ceviri
+from pemf_backend.common import ceviri, export_format
 from pemf_backend.common.path_utils import get_app_data_directory
 from pemf_backend.database import mt_duzeltme
 from pemf_backend.database.treatment_history_db import get_treatment_db
@@ -213,6 +212,25 @@ def get_statistics(request: Request, db=Depends(get_db)):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
+def _rapor_dosya_adi(pdf_gen, kimlikler: list) -> str:
+    """BG21: seans raporunun adı — tek hastaysa adı, tek seanssa seansın günü, çoksa seans sayısı + bugün. Ad için okuma başarısızsa rapor
+    yine verilir (yalnız tarihli ad)."""
+    try:
+        seanslar = pdf_gen.db.get_session_history(
+            limit=len(kimlikler), internal_full=True, session_ids=sorted(set(kimlikler))
+        )
+        return export_format.file_name(
+            "rapor",
+            "pdf",
+            names=[s.get("patient_name") for s in seanslar],
+            count=len(seanslar),
+            day=seanslar[0].get("session_date") if len(seanslar) == 1 else None,
+        )
+    except Exception:
+        logger.warning("Rapor dosya adi icin seanslar okunamadi", exc_info=True)
+        return export_format.file_name("rapor", "pdf")
+
+
 @router.get("/export_pdf")
 def export_pdf(
     session_ids: str = Query(..., description="Virgülle ayrılmış session id listesi. Örn: 1,2,3"),
@@ -249,12 +267,12 @@ def export_pdf(
                 veri = Path(pdf_path).read_bytes()
             finally:
                 _safe_unlink(pdf_path)  # geçici PII PDF'i her durumda sil
-            return _diske_kaydet(veri, f"PEMF_Rapor_{len(id_list)}_seans.pdf")
+            return _diske_kaydet(veri, _rapor_dosya_adi(pdf_gen, id_list))
 
         return FileResponse(
             path=pdf_path,
             media_type='application/pdf',
-            filename="PEMF_Report.pdf",
+            filename=_rapor_dosya_adi(pdf_gen, id_list),
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
@@ -325,7 +343,7 @@ def export_csv(
         sessions = []
         _once = None
         # SG.G1: "Tümünü dışa aktar" da ekrandaki listeyle AYNI profil kümesi (başlıksız eski istemci süzgeçsiz).
-        from pemf_backend.database.profil import istek_profili
+        from pemf_backend.database.profil import ARASTIRMA, EV_SAHIBI, istek_profili
 
         _profil = istek_profili(request) if request is not None else None
         while True:
@@ -350,18 +368,18 @@ def export_csv(
             return Response(content=ceviri.t("gecmis.csv.veriYok"), media_type="text/plain")
 
         output = io.StringIO()
-        writer = csv.writer(output)
-
-        def _csv_safe(value):
-            # CSV formula-injection koruması (OWASP): Excel/LibreOffice '=','+','-','@',TAB,CR ile başlayan
-            # hücreyi FORMÜL sanıp çalıştırır (komut yürütme/veri sızdırma). Başına ' ekleyip metne zorla.
-            s = "" if value is None else str(value)
-            return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+        writer = export_format.CsvWriter(output)  # BG10: TR'de ";" ayraç + ondalık virgül
+        _csv_safe = export_format.csv_safe
+        # BG62 / BG43: araştırmada "Örnek", hayvan sahibinde "Hayvan" (başlıksız eski istemci "Hasta")
+        _ad_basligi = {
+            ARASTIRMA: ceviri.t("gecmis.csv.hastaOrnek"),
+            EV_SAHIBI: ceviri.t("gecmis.csv.hastaHayvan"),
+        }.get(_profil, ceviri.t("gecmis.csv.hasta"))
 
         # Headers
         headers = [
             "ID",
-            ceviri.t("gecmis.csv.hasta"),
+            _ad_basligi,
             ceviri.t("gecmis.csv.hedef"),
             ceviri.t("gecmis.csv.mod"),
             ceviri.t("gecmis.csv.sure"),
@@ -393,7 +411,9 @@ def export_csv(
                     _csv_safe(hedef_etiketi(s.get("target_condition", ""))),
                     _csv_safe(mod_etiketi(s.get("treatment_mode", ""))),
                     _sure_hucresi(s),
-                    bobin_ayarlari.satir_frekansi(s),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
+                    writer.number(
+                        bobin_ayarlari.satir_frekansi(s)
+                    ),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
                     s.get("intensity_mt", ""),
                     s.get("session_date", ""),
                     s.get("start_time", ""),
@@ -401,7 +421,7 @@ def export_csv(
                         durum_etiketi(s.get("session_status", ""), s.get("durdurma_nedeni"), s.get("kapanis_nedeni"))
                     ),  # YS2 a · KP14
                     _csv_safe(s.get("patient_notes", "")),
-                    _dutyler.get(s.get("id"), ""),
+                    writer.number(_dutyler.get(s.get("id"), "")),
                     surus_amaci_etiketi(s.get("odak_amac")),
                 ]
             )
@@ -412,14 +432,15 @@ def export_csv(
         # Excel (özellikle Türkçe Windows) BOM'suz UTF-8'i sistem codepage'i (Windows-1254)
         # sanıp Türkçe karakterleri bozuyor. utf-8-sig ile BOM ekleyip charset belirtiyoruz.
         csv_bytes = csv_data.encode("utf-8-sig")
+        _ad = export_format.file_name("gecmis", "csv", names=[s.get("patient_name") for s in sessions])  # BG21
 
         if _masaustune_yazilir_mi(kaydet, request):
-            return _diske_kaydet(csv_bytes, "PEMF_Gecmis.csv")
+            return _diske_kaydet(csv_bytes, _ad)
 
         return Response(
             content=csv_bytes,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": "attachment; filename=PEMF_History.csv"},
+            headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
     except Exception as e:
         logger.error(f"Error generating CSV: {e}")
@@ -441,7 +462,7 @@ def export_patient_pdf(patient_name: str, kurum: str = "", pdf_gen=Depends(get_p
         return FileResponse(
             path=pdf_path,
             media_type='application/pdf',
-            filename=f"{patient_name}_PEMF_Report.pdf",
+            filename=export_format.file_name("rapor", "pdf", names=[patient_name]),  # BG21
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
@@ -883,7 +904,7 @@ def export_coil_runs_csv(
         summaries = db.get_run_summaries(session_id)
 
         output = io.StringIO()
-        writer = csv.writer(output)
+        writer = export_format.CsvWriter(output)  # BG10
 
         headers = [
             ceviri.t("gecmis.csv.bobin"),
@@ -993,14 +1014,18 @@ def export_coil_runs_csv(
         # Excel (Türkçe Windows) BOM'suz UTF-8'i Windows-1254 sanip bozuyor;
         # utf-8-sig ile BOM ekleyip charset belirtiyoruz.
         csv_bytes = csv_data.encode("utf-8-sig")
+        _seans = db.get_session_details(session_id) or {}
+        _ad = export_format.file_name(  # BG21
+            "bobinler", "csv", names=[_seans.get("patient_name")], day=_seans.get("session_date"), number=session_id
+        )
 
         if _masaustune_yazilir_mi(kaydet, request):
-            return _diske_kaydet(csv_bytes, f"PEMF_Session_{session_id}_Coils.csv")
+            return _diske_kaydet(csv_bytes, _ad)
 
         return Response(
             content=csv_bytes,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": f"attachment; filename=PEMF_Session_{session_id}_Coils.csv"},
+            headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
     except Exception as e:
         logger.error(f"Error generating coil runs CSV for session {session_id}: {e}")

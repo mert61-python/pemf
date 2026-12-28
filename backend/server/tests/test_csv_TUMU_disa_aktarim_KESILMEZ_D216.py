@@ -9,11 +9,10 @@ APARAT: gerçek `TreatmentHistoryDB` (10.001 seans, ürünün kendi tablosuna to
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit.csv_rows import csv_rows
 
 N = 10_001
 
@@ -47,7 +46,7 @@ def o(tmp_path, monkeypatch):
 def _satirlar(r) -> list:
     assert r.status_code == 200, r.text[:200]
     metin = r.content.decode("utf-8-sig")
-    return list(csv.reader(io.StringIO(metin)))[1:]
+    return csv_rows(metin)[1:]
 
 
 def test_KRITIK_D216_TUMU_csv_10001_seansin_HEPSINI_icerir_en_eski_kayit_DUSMEZ(o):

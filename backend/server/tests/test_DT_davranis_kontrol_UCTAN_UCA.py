@@ -21,6 +21,7 @@ import types
 
 import pytest
 
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.sanal_kart import (
     acik_kosular,
     bekle,
@@ -376,8 +377,6 @@ def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_
     """DT-K2 (DT2 kusuru, DT3 düzeltmesi): "Bobin Ayarlarıyla Başlat"ta üst satırın frekansı (60 Hz) HİÇBİR bobine gitmez —
     geçmiş kaydı, seans CSV'si, seans PDF'i ve hasta raporu PDF'i "Frekans" alanında onu göstermez; karta giden bobin
     frekanslarının aralığını gösterir (Y395: ekran = kartın aldığı; tıbbi kayıt uygulanan doz)."""
-    import csv
-    import io
     import re
 
     from pemf_backend.common import ceviri
@@ -401,7 +400,7 @@ def test_DT_akis7_DT_K2_gecmis_CSV_seans_ve_hasta_PDF_Frekans_alani_KARTA_GIDEN_
     # Seans CSV'si: "Frekans" sütunu.
     r = o.c.get("/api/history/export_csv")
     assert r.status_code == 200, r.text[:200]
-    tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    tablo = csv_rows(r.content)
     j = tablo[0].index(ceviri.t("gecmis.csv.frekans"))
     assert tablo[1][j] == k2["csv_frekans"] and not _karta_gitmis(tablo[1][j]), f"CSV Frekans hücresi {tablo[1][j]!r}"
     # Hasta raporu PDF'i: tedavi geçmişi tablosunda bu seansın satırı (Tarih · Süre · Mod · Frekans · Hedef).

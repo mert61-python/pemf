@@ -37,13 +37,14 @@ Bu yüzden hedef dizin ADAYLAR arasından seçilir, `systemprofile` REDDEDİLİR
 
 from __future__ import annotations
 
-import csv
 import logging
 import os
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
+
+from pemf_backend.common.export_format import CsvWriter
 
 logger = logging.getLogger(__name__)
 
@@ -196,7 +197,7 @@ class SeansAlanKaydi:
             yol = dizin / ad
             # utf-8-sig: Excel'in Türkçe karakterleri doğru açması için BOM ŞART.
             dosya = open(yol, "w", encoding="utf-8-sig", newline="")
-            yazici = csv.writer(dosya)
+            yazici = CsvWriter(dosya)  # BG10: TR'de Excel sütunlara ayırabilsin (";" + ondalık virgül)
             # Üst bilgi: seansın kim/ne olduğunu dosyanın KENDİSİ taşısın (dosya adı yeter
             # sanılıp taşındığında/yeniden adlandırıldığında bağlam kaybolur).
             yazici.writerow(["# PEMF seans alan kaydı"])

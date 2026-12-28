@@ -11,12 +11,10 @@ TreatmentHistoryDB, gerçek uçlar. Beklenen metinler BURADA sabit.
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 
 from pemf_testkit import capraz
+from pemf_testkit.csv_rows import csv_rows
 
 ZINCIR = {"tr": "Durduruldu (plaka kaydı → operatör durdurdu)", "en": "Stopped (plate moved → stopped by the operator)"}
 YALIN = {"tr": "Durduruldu (plaka kaydı)", "en": "Stopped (plate moved)"}
@@ -118,7 +116,7 @@ def test_KRITIK_CSV_durum_sutunu_ZINCIRLI_iki_dilde(tmp_path):
         for d in ("tr", "en"):
             r = c.get("/api/history/export_csv", headers={"X-PEMF-Dil": d})
             assert r.status_code == 200, r.text[:200]
-            tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+            tablo = csv_rows(r.content)
             sutun = tablo[0].index("Durum" if d == "tr" else "Status")
             satir = {s[0]: s for s in tablo[1:]}
             assert satir[str(sid)][sutun] == ZINCIR[d] and satir[str(yalin)][sutun] == YALIN[d], (d, satir)

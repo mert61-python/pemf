@@ -11,22 +11,21 @@ başlatma isteğinde yoğunluk yoksa reçete NULL. APARAT: gerçek `TreatmentHis
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit.csv_rows import csv_rows
 
 ESKI_TR = [
     "ID",
     "Hasta",
     "Hedef",
     "Mod",
-    "Sure(dk)",
+    "Süre(dk)",  # BG10 (2.4.4): Türkçe harf + ";" ayraç + ondalık virgül; sütunların SIRASI aynı
     "Frekans(Hz)",
     "Ayarlanan(mT)",
     "Tarih",
-    "Baslangic",
+    "Başlangıç",
     "Durum",
     "Notlar",
 ]
@@ -77,7 +76,7 @@ def o(tmp_path, monkeypatch):
 
 def _tablo(r) -> list[list[str]]:
     assert r.status_code == 200, r.text[:200]
-    return list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    return csv_rows(r.content)
 
 
 def test_KRITIK_seans_csv_DUTY_sutunu_SONDA_eski_11_sutun_AYNI(o):
@@ -86,10 +85,10 @@ def test_KRITIK_seans_csv_DUTY_sutunu_SONDA_eski_11_sutun_AYNI(o):
     # KA KP13 (istem 112): "Sürüş amacı" Duty'nin ARDINA eklendi — eski 11 sütun + Duty(%) yeri AYNEN
     assert t[0][11:] == ["Duty(%)", "Sürüş amacı"], t[0]
     satir = {r[0]: r for r in t[1:]}
-    assert satir["5"][6] == "" and satir["5"][11] == "50.0", (
+    assert satir["5"][6] == "" and satir["5"][11] == "50,0", (
         f"reçetesiz elle seansta duty mT sütununda / eksik: {satir['5']}"
     )
-    assert satir["6"][6] == "2.5" and satir["6"][11] == "25.0/50.0", satir["6"]
+    assert satir["6"][6] == "2,5" and satir["6"][11] == "25,0/50,0", satir["6"]
     assert satir["7"][11] == "", "koşusuz seansa duty uyduruldu"
     assert all(len(r) == 13 for r in t), "satır / başlık sütun sayısı tutmuyor"
 
@@ -100,15 +99,16 @@ def test_KRITIK_EN_baslik_eski_11_sutun_AYNI_ve_Duty_sonda(o):
 
 
 def test_KRITIK_ESKI_okuyucu_bildigi_sutunlari_AYNI_degerle_okur(o):
-    """Eski okuyucu (başlık adıyla `DictReader`, bildiği 11 sütun) yeni dosyada aynı değerleri bulur; fazladan sütun onu bozmaz."""
-    r = o.c.get("/api/history/export_csv")
-    okunan = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig"))))
+    """Bildiği 11 sütunu SIRASIYLA okuyan, yeni dosyada aynı değerleri bulur; fazladan sütun onu bozmaz. (Ayraç ve ondalık 2.4.4'te
+    dile bağlandı: `test_exported_csv_and_file_names.py`.)"""
+    baslik, *veri = csv_rows(o.c.get("/api/history/export_csv").content)
+    okunan = [dict(zip(baslik, s)) for s in veri]
     s6 = next(x for x in okunan if x["ID"] == "6")
     assert {k: s6[k] for k in ("Hasta", "Mod", "Frekans(Hz)", "Ayarlanan(mT)", "Durum")} == {
         "Hasta": "Iki Bobin",
         "Mod": "Manuel",
-        "Frekans(Hz)": "100.0",
-        "Ayarlanan(mT)": "2.5",
+        "Frekans(Hz)": "100,0",
+        "Ayarlanan(mT)": "2,5",
         "Durum": "Tamamlandı",
     }
 

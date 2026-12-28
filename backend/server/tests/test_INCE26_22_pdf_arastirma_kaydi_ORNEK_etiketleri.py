@@ -220,7 +220,7 @@ def test_KRITIK_INCE26_GERCEK_yol_seansin_YAZILI_profili_okunur_INCD41_esi(o):
     kayit = dict(ORNEK, profil="")
     hasta_bolumu, d = _seans_tablosu(o, "tr", kayit, "researcher")
     assert hasta_bolumu == S["tr"]["ornek"], hasta_bolumu
-    assert d["Veteriner"] == "Belirtilmemiş", f"araştırma notu seans tablosunda veteriner diye: {d['Veteriner']!r}"
+    assert d["Araştırmacı"] == "Belirtilmemiş", d  # BG62: satırın adı da klinik değil
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
@@ -313,7 +313,7 @@ def test_INCE36_seans_raporu_not_basligi_profile_gore(o, dil, kip):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_KRITIK_INCE36_TD1_arastirma_raporlarinda_klinik_HASTA_terimi_YOK(o, dil):
     """TD-1 genel karşıtı: araştırma örneğinin (yaş / kilo DOLU eski kayıt dahil) hasta + seans raporunun HİÇBİR tablo etiketi ve paragrafı
-    "Hasta" / "Patient" demez. (INC-D-41: seans tablosunun "Veteriner" satırı bilerek kalır — klinik terim değil, kurum alanı.)"""
+    "Hasta" / "Patient" demez. (BG62: seans tablosunun yürüten satırı "Araştırmacı".)"""
     sid = _notlu_seans(o, dict(ORNEK, age="2", weight="0.03"), "researcher")
     metinler = []
     for tur, sidler in (("hasta", ["hasta"]), ("seans", [sid])):

@@ -28,13 +28,13 @@ KAPININ ÖLÇTÜĞÜ
 
 from __future__ import annotations
 
-import csv
 import io
 import re
 
 import pytest
 
 from pemf_testkit import capraz, kok
+from pemf_testkit.csv_rows import csv_rows
 
 KOK = kok()
 MAIN = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
@@ -116,15 +116,15 @@ def test_KRITIK_CSV_satiri_UCLARI_ve_TURETILMIS_pp_yi_yazar(tmp_path, monkeypatc
     k.seans_bitti("test")
 
     with io.open(yol, encoding="utf-8-sig", newline="") as f:
-        satirlar = list(csv.reader(f))
+        satirlar = csv_rows(f.read())
     bas = next(s for s in satirlar if s and s[0] == "zaman")
     veri = satirlar[satirlar.index(bas) + 1]
     d = dict(zip(bas, veri))
 
-    assert float(d["x_min"]) == pytest.approx(-1.2), "x_min yazilmadi"
-    assert float(d["z_max"]) == pytest.approx(2.1), "z_max yazilmadi"
-    assert float(d["pp_x"]) == pytest.approx(2.5), f"pp_x TURETILMEDI (x_max-x_min): {d['pp_x']}"
-    assert float(d["pp_z"]) == pytest.approx(4.1), "pp_z TURETILMEDI"
+    assert d["x_min"] == "-1,2", "x_min yazilmadi"
+    assert d["z_max"] == "2,1", "z_max yazilmadi"
+    assert d["pp_x"] == "2,5", f"pp_x TURETILMEDI (x_max-x_min): {d['pp_x']}"
+    assert d["pp_z"] == "4,1", "pp_z TURETILMEDI"
 
 
 def test_KRITIK_UC_YOKSA_sutun_BOS_kalir_SIFIR_DEGIL(tmp_path, monkeypatch):
@@ -136,7 +136,7 @@ def test_KRITIK_UC_YOKSA_sutun_BOS_kalir_SIFIR_DEGIL(tmp_path, monkeypatch):
     k.seans_bitti("test")
 
     with io.open(yol, encoding="utf-8-sig", newline="") as f:
-        satirlar = list(csv.reader(f))
+        satirlar = csv_rows(f.read())
     bas = next(s for s in satirlar if s and s[0] == "zaman")
     d = dict(zip(bas, satirlar[satirlar.index(bas) + 1]))
     for k2 in ("x_min", "x_max", "pp_x", "pp_z"):

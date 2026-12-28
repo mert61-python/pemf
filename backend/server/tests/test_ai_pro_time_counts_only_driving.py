@@ -11,8 +11,6 @@ enerjili kaldığı süre kart durumundan toplanır.
 
 from __future__ import annotations
 
-import csv
-import io
 import threading
 import time
 import types
@@ -22,6 +20,7 @@ import pytest
 from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit import ai_pro_simulated_cabin as sim
 from pemf_testkit import capraz
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.dongu_tek_tur import bir_tur_kos
 from pemf_testkit.kayitci_donanim import gercek_hc
 
@@ -259,9 +258,9 @@ def test_history_list_detail_and_csv_show_the_driven_time(ns):
         r = ap.istemci(ns.api.app).get("/api/history/export_csv")
     finally:
         ns.api.app.dependency_overrides.pop(hr.get_db, None)
-    table = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    table = csv_rows(r.content)
     minutes = {row[0]: row[4] for row in table[1:]}
-    assert minutes[str(sid)] == "1.5" and minutes[str(manual)] == "7", table
+    assert minutes[str(sid)] == "1,5" and minutes[str(manual)] == "7", table
 
 
 @pytest.mark.parametrize("seconds, cell", [(120.0, 2), (30.0, 0.5), (0.0, 0)])

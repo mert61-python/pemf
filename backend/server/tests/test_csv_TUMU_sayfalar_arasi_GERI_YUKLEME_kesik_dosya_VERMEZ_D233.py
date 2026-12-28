@@ -13,12 +13,11 @@ Depo yeri: backend/server/tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_
 from __future__ import annotations
 
 import asyncio
-import csv
-import io
 import threading
 
 import httpx
 
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.veri_tasima_aparati import PAROLA, cihaz_kur, disa_aktar, doldur, kapat, uclari_bagla
 
 N = 10_001
@@ -79,7 +78,7 @@ def test_KRITIK_D233_TUMU_csv_sayfalar_arasinda_GERI_YUKLEME_olursa_KESIK_dosya_
             sonra = c.execute("SELECT count(*) FROM treatment_sessions").fetchone()[0]
         assert sonra == 3, f"aparat: geri yükleme sonrası {sonra} seans"
         if rc.status_code == 200:
-            satirlar = list(csv.reader(io.StringIO(rc.content.decode("utf-8-sig"))))[1:]
+            satirlar = csv_rows(rc.content)[1:]
             eski = sum(1 for s in satirlar if s[1].startswith("Hasta"))
             yeni = sum(1 for s in satirlar if s[1].startswith("Yedek"))
             assert (eski, yeni) in ((N, 0), (0, 3)), (
@@ -94,7 +93,7 @@ def test_KRITIK_D233_TUMU_csv_sayfalar_arasinda_GERI_YUKLEME_olursa_KESIK_dosya_
 
         r2 = TestClient(api.app, client=("127.0.0.1", 53219)).get("/api/history/export_csv")
         assert r2.status_code == 200, f"geri yükleme bittikten sonra CSV {r2.status_code} {r2.text[:200]}"
-        adlar2 = [s[1] for s in list(csv.reader(io.StringIO(r2.content.decode("utf-8-sig"))))[1:]]
+        adlar2 = [s[1] for s in csv_rows(r2.content)[1:]]
         assert sorted(adlar2) == ["Yedek1", "Yedek2", "Yedek3"], adlar2[:5]
     finally:
         api.app.dependency_overrides.pop(hr.get_db, None)
@@ -119,7 +118,7 @@ def test_KARSIT_D233_geri_yukleme_yokken_TUMU_csv_eksiksiz(tmp_path, monkeypatch
 
         r = TestClient(api.app, client=("127.0.0.1", 53218)).get("/api/history/export_csv")
         assert r.status_code == 200
-        assert len(list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))[1:]) == N
+        assert len(csv_rows(r.content)[1:]) == N
     finally:
         api.app.dependency_overrides.pop(hr.get_db, None)
         kapat(tb, hb)

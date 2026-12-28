@@ -6962,12 +6962,6 @@ async def stop_session():
     return JSONResponse(status_code=409, content=_yanit)
 
 
-def _dosya_adi_guvenli(ad: str) -> str:
-    """Dosya adına girecek metni güvenli hâle getirir (yol ayıracı / PII kaçağı yok)."""
-    temiz = "".join(c for c in str(ad or "") if c.isalnum() or c in ("_", "-"))
-    return temiz[:40] or "kayit"
-
-
 class AiLogPayload(BaseModel):
     # Geriye-uyumlu alanlar (eski istemci yalnız bunları gönderir):
     patient_name: str = ""
@@ -7424,6 +7418,8 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
         from fastapi.responses import FileResponse
 
         from pemf_backend.api.settings_router import rapor_kurum_alani
+        from pemf_backend.common import export_format
+        from pemf_backend.database.profil import ARASTIRMA, ai_kaydi_profili
         from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
         ogeler = analiz_pdf_ogeleri(kayit)
@@ -7435,6 +7431,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
 
         from pemf_backend.reports.pdf_report_generator import get_pdf_generator
 
+        _arastirma = ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id")) == ARASTIRMA
         uretici = get_pdf_generator(_app_data_dir())
         yol = await asyncio.to_thread(
             uretici.generate_xai_report,
@@ -7442,12 +7439,15 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
             ogeler,
             cikti,
             ceviri.t("pdf.ai.rapor"),
-            ceviri.t("pdf.ai.ozet"),
+            ceviri.t("pdf.ai.ozetArastirma") if _arastirma else ceviri.t("pdf.ai.ozet"),  # BG62
             ceviri.t("pdf.ai.dipnot"),
             **rapor_kurum_alani(kurum),
         )
 
-        _ad = f"PEMF_AI_{_dosya_adi_guvenli(kayit.get('patient_name') or 'analiz')}_{analiz_id}.pdf"
+        # BG21: hasta + analiz günü (+ kayıt no: aynı gün ikinci analiz)
+        _ad = export_format.file_name(
+            "yapayZeka", "pdf", names=[kayit.get("patient_name")], day=kayit.get("created_at"), number=analiz_id
+        )
         from pemf_backend.api.history_router import _masaustune_yazilir_mi
 
         if _masaustune_yazilir_mi(kaydet, request):  # D3.05: yalnız cihazın kendi ekranı; LAN / uzak → akış

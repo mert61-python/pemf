@@ -97,7 +97,7 @@ ESKI_TR = [
     {'etiket': 'Ağrı düzeyi', 'aciklama': 'Ağrı yok'},
     {'etiket': 'Risk düzeyi', 'aciklama': 'Hafif ağrı'},
     {'etiket': 'Görüntüdeki kedi sayısı', 'aciklama': '1, 2, 3, 4, 5, 6, 7, 8 … (10 öğe)'},
-    {'etiket': 'Uyarılar', 'aciklama': '0, 1, 2'},
+    {'etiket': 'Uyarılar', 'satirlar': ['0', '1', '2']},
     {'etiket': 'Bulgu sayıları', 'aciklama': 'Eritrosit (alyuvar): 5; Noktalı retikülosit (genç alyuvar): 2'},
     {
         'etiket': 'Not',

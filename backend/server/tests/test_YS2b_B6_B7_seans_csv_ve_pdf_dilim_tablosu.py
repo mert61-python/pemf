@@ -65,7 +65,7 @@ def test_KRITIK_B6_coil_runs_csv_CIHAZ_EKRANINDAN_kaydet_1_masaustune_YAZAR(o):
         "masaüstü uygulamasının indirme yolu (kaydet=1) desteklenmiyor: uç CSV baytı döndü (WebView2 dosyayı alamaz)"
     )
     g = r.json()
-    assert g["status"] == "success" and g["ad"] == f"PEMF_Session_{o.sid}_Coils.csv", g
+    assert g["status"] == "success" and g["ad"].startswith("PEMF_Bobinler_"), g  # BG21: ad + gün
     dizin, _ = sak.raporlar_dizini()  # conftest: sahte Raporlar (Y342)
     yazilan = dizin / g["ad"]
     assert yazilan.is_file() and yazilan.read_bytes().startswith(b"\xef\xbb\xbf"), (

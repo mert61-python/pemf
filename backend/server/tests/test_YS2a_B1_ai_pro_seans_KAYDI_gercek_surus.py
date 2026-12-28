@@ -22,6 +22,7 @@ from __future__ import annotations
 import time
 
 from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.ortak.YS2a_B1_ai_pro_seans_KAYDI_gercek_surus import D_PLAN, _dongu_bitmesini_bekle, _ortam
 
 ENGEL_KAYDI = {"engel": "plakaKaydi", "engel_ek": {"gorulen": 17, "sapma": 17.0}}
@@ -183,8 +184,6 @@ def test_KRITIK_B1_kedi_HEDEF_KAYBI_ile_biten_seans_DURDURULDU_neden_hedef_kaybi
 
 
 # ── AYNI KAYNAK: geçmiş listesi · seans detayı · CSV · PDF (iki dil) aynı satırdan + aynı etiket ─────────────────────────────────
-import csv  # noqa: E402
-import io  # noqa: E402
 
 import pytest  # noqa: E402
 
@@ -241,7 +240,7 @@ def test_KRITIK_B1_CSV_durum_sutunu_NEDENLI_iki_dilde(tmp_path, monkeypatch):
         for d, beklenen in BEKLENEN.items():
             r = c.get("/api/history/export_csv", headers={"X-PEMF-Dil": d})
             assert r.status_code == 200, r.text[:200]
-            tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+            tablo = csv_rows(r.content)
             sutun = tablo[0].index("Durum" if d == "tr" else "Status")
             assert [s[sutun] for s in tablo[1:] if s[0] == str(sid)] == [beklenen], (d, tablo)
     finally:

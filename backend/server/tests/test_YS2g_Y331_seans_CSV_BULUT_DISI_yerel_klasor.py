@@ -13,7 +13,6 @@ Eski Masaüstü CSV'lerine DOKUNULMAZ. Testler gerçek eve / Masaüstüne YAZMAZ
 
 from __future__ import annotations
 
-import csv
 import io
 import os
 from pathlib import Path
@@ -21,6 +20,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.ortak.KP_api_server_seans_baslat import GOVDE, o  # noqa: F401 — gerçek /session/start aparatı
 
 
@@ -64,7 +64,7 @@ def test_KRITIK_Y331_OneDrive_a_yonlendirilmis_masaustunde_CSV_BULUTA_yazilmaz(e
     assert yol.name.startswith("PEMF_alan_seans42_") and yol.suffix == ".csv", yol.name
     assert "Boncuk" not in yol.name, "dosya ADINDA hasta adı (Y331: seans no + tarih)"
     with io.open(yol, encoding="utf-8-sig", newline="") as f:
-        duz = [",".join(s) for s in csv.reader(f)]
+        duz = [",".join(s) for s in csv_rows(f.read())]
     assert any("Boncuk" in s for s in duz), (
         "hasta adı dosyanın İÇİNDEKİ üst bilgiden de silindi (yalnız ad değişmeliydi)"
     )

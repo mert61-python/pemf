@@ -27,6 +27,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.csv_rows import csv_rows
 
 #: Tezgâh / TD5 satırları (gerçek biçim).
 GERCEK = "-> STM_TELE: C=3,I=2.000"
@@ -306,11 +307,11 @@ def test_KRITIK_kapaliyken_seans_ayrintisi_ve_CSV_AKIM_VERMEZ(kapali):
     ozet = d["coil_runs"][0]["summary"]
     assert ozet.get("current_avg") is None and ozet["temp_avg"] == 30.0, ozet
     r = h.export_coil_runs_csv(7, db=_SahteDb())
-    satirlar = list(csv.reader(io.StringIO(r.body.decode("utf-8-sig"))))
+    satirlar = csv_rows(r.body)
     baslik, veri = satirlar[0], satirlar[1]
     assert "74.6" not in veri, veri
-    assert veri[baslik.index("Ort.Akim(A)")] == "", (baslik, veri)
-    assert veri[baslik.index("Ort.Sicaklik(C)")] == "30.0", veri
+    assert veri[baslik.index("Ort.Akım(A)")] == "", (baslik, veri)
+    assert veri[baslik.index("Ort.Sıcaklık(C)")] == "30,0", veri
 
 
 def test_KARSIT_acikken_seans_ayrintisi_akimi_VERIR(acik):

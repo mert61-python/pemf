@@ -18,12 +18,11 @@ SÖZLEŞME:
 
 from __future__ import annotations
 
-import csv
-import io
 import json
 
 import pytest
 
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.ortak.KT1_seans_bobin_basina_parametre_TEK_paket_Y395 import _BOBINLER, _govde, ortam
 from pemf_testkit.ortak.OYZ4_7_sensor_konumu_Y308 import _seans, db, kok
 from pemf_testkit.ortak.TY2b_canli_alan_SURUS_KIPI_ve_seansta_KIP_REDDI import (
@@ -203,9 +202,9 @@ def test_KRITIK_TY2d_DETAY_ve_CSV_kayittaki_kiple(db, sahte_tahmin, kip, tahmin,
     sid = _konumlu_seans(db, kip)
     d = h.get_session_full_details(sid, db=db)
     assert [x["tahmin_mt"] for x in d["konum_dilimleri"]] == [None, tahmin]
-    satirlar = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))
+    satirlar = csv_rows(h.export_coil_runs_csv(sid, db=db).body)
     i = satirlar.index([])
-    assert satirlar[i + 4][5] == str(tahmin)
+    assert satirlar[i + 4][5] == str(tahmin).replace(".", ",")
     assert sahte_tahmin == [bip, bip]
 
 

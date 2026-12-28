@@ -10,14 +10,13 @@ Arayüz karşılığı `frontend/ui/src/utils/seansDegerEtiketi.ts`: iki tablo A
 
 from __future__ import annotations
 
-import csv
-import io
 import json
 import re
 
 import pytest
 
 from pemf_testkit import capraz, kok
+from pemf_testkit.csv_rows import csv_rows
 
 KOK = kok()
 
@@ -232,7 +231,7 @@ def uc(tmp_path, monkeypatch):
 def _csv(istemci, dil_kodu):
     r = istemci.get("/api/history/export_csv", headers={"X-PEMF-Dil": dil_kodu})
     assert r.status_code == 200, r.text[:200]
-    satirlar = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+    satirlar = csv_rows(r.content)
     return {s[1]: (s[2], s[3]) for s in satirlar[1:]}  # hasta → (hedef, mod)
 
 

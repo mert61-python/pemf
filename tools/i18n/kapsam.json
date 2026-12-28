@@ -5917,7 +5917,43 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Veri bulunamadi",
+     "sonra": [
+      "gecmis.csv.veriYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV metni Türkçe harfle"
+    },
+    {
+     "once": "Baslangic",
+     "sonra": [
+      "gecmis.csv.baslangic"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Bitis",
+     "sonra": [
+      "gecmis.csv.bitis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Donanim",
+     "sonra": [
+      "gecmis.csv.donanim"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Ornek",
+     "sonra": [
+      "gecmis.csv.ornek"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/api/modul_router.py": {
@@ -17224,6 +17260,43 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "backend/server/src/pemf_backend/session/last_seen.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10f-bildirim-ws",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: seansın son görülme anı — kullanıcı metni YOK (yalnız Türkçe günlük)"
+  },
+  "backend/server/src/pemf_backend/common/export_format.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10e-pdf",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "attachment; filename=\"{{name}}\"",
+     "gerekce": "HTTP başlığı (dosya adı) — metin değil",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "attachment; filename*=utf-8''{{encoded}}",
+     "gerekce": "HTTP başlığı (dosya adı) — metin değil",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: CSV biçimi + indirilen dosya adı — adlar katalogdan (gecmis.dosyaAdi.*)"
   }
  }
 }

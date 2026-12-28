@@ -10,12 +10,10 @@ Gerçek TreatmentHistoryDB (şifresiz tmp), gerçek uçlar. Beklenen metinler BU
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 
 from pemf_testkit import capraz
+from pemf_testkit.csv_rows import csv_rows
 
 AMAC = {"tr": "Hedefte en yüksek alan", "en": "Highest field at target"}
 ETIKET = {"tr": "Sürüş amacı", "en": "Drive goal"}
@@ -70,7 +68,7 @@ def test_KRITIK_CSV_SON_sutun_SURUS_AMACI_iki_dilde_eski_sutunlar_AYNEN(tmp_path
         for d in ("tr", "en"):
             r = c.get("/api/history/export_csv", headers={"X-PEMF-Dil": d})
             assert r.status_code == 200, r.text[:200]
-            tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+            tablo = csv_rows(r.content)
             assert len(tablo[0]) == 13 and tablo[0][-1] == ETIKET[d], tablo[0]
             assert tablo[0][9] == ("Durum" if d == "tr" else "Status"), "eski sütun sırası değişmez"
             satir = {s[0]: s for s in tablo[1:]}

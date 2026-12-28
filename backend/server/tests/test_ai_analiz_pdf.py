@@ -152,9 +152,9 @@ def test_KRITIK_liste_OKUNUR_bicimde_yazilir():
     """
     from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
 
-    # 2026-10-18: bilinmeyen alan adı HAM yazılmaz → bilinen bir liste alanı ("warnings" → "Uyarılar").
-    ogeler = analiz_pdf_ogeleri({"result_detail": {"warnings": list(range(30))}})
-    metin = next(o["aciklama"] for o in ogeler if o["etiket"] == "Uyarılar")
+    # 2026-10-18: bilinmeyen alan adı HAM yazılmaz → bilinen bir liste alanı ("counts"; "warnings" BG62'den beri madde madde).
+    ogeler = analiz_pdf_ogeleri({"result_detail": {"counts": list(range(30))}})
+    metin = ogeler[0]["aciklama"]
     assert "[" not in metin and "]" not in metin, f"Python sozdizimi sizdi: {metin[:60]}"
     assert "(30 öğe)" in metin, f"uzun liste kirpildigi SOYLENMIYOR: {metin[:80]}"
     assert metin.startswith("0, 1, 2"), metin[:40]

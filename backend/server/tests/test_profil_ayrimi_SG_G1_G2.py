@@ -189,7 +189,7 @@ def test_tumunu_CSV_disa_aktarim_PROFILIN_seanslari(tdb):
         r = c.get("/api/history/export_csv", headers=_h(ARS))
         assert r.status_code == 200, r.text[:200]
         satir = [s for s in r.text.splitlines()[1:] if s.strip()]
-        assert sorted(int(s.split(",")[0]) for s in satir) == sorted([k["ars"], k["eski_ars"]])
+        assert sorted(int(s.split(";")[0]) for s in satir) == sorted([k["ars"], k["eski_ars"]])
         r0 = c.get("/api/history/export_csv")
         assert len([s for s in r0.text.splitlines()[1:] if s.strip()]) == 5, "başlıksız 'Tümünü' süzüldü"
     finally:

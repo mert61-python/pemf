@@ -15,8 +15,6 @@ GERÇEK: geçici kökte gerçek şema (düz kip — CH3 düzeneği), history_rou
 
 from __future__ import annotations
 
-import csv
-import io
 import math
 import sqlite3
 import time
@@ -25,6 +23,7 @@ import numpy as np
 import pytest
 from starlette.requests import Request
 
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.ortak.OYZ4_7_sensor_konumu_Y308 import _seans, db, kok
 
 
@@ -380,7 +379,7 @@ def test_KRITIK_GIRIS_YOKKEN_detay_ve_CSV_BIREBIR(db, monkeypatch):
     sid = _seans(db)
     govde = h.get_session_full_details(sid, db=db)
     assert set(govde) == {"session", "coil_runs", "sensor_samples"}, "giriş yokken yanıta anahtar eklendi"
-    satirlar = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))
+    satirlar = csv_rows(h.export_coil_runs_csv(sid, db=db).body)
     assert len(satirlar) == 1, "giriş yokken CSV'ye konum bölümü eklendi"
 
 
@@ -408,15 +407,15 @@ def test_KRITIK_gecmis_EKLE_DUZELT_SIL_detayda_dilimler_CSV_de_ayni_tablo(db, mo
         sid, kid, _istek(), sk.SensorKonumuGovde(solCm=11, onCm=20, yukseklikCm=3, zamanEpoch=1250.0), db=db
     )
     assert db.sensor_konumlari(sid)[0]["sol_cm"] == 11.0 and db.sensor_konumlari(sid)[0]["zaman_epoch"] == 1250.0
-    satirlar = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))
+    satirlar = csv_rows(h.export_coil_runs_csv(sid, db=db).body)
     i = satirlar.index([])
-    assert satirlar[i + 1] == ["Kabin sensoru (MLX) konum dilimleri"]
+    assert satirlar[i + 1] == ["Kabin sensörü (MLX) konum dilimleri"]
     assert (
-        satirlar[i + 2][2] == "Konum(sol/on/yukseklik cm)"
+        satirlar[i + 2][2] == "Konum(sol/ön/yükseklik cm)"
         and satirlar[i + 3][2] == "serbest"
         and satirlar[i + 4][2] == "11 / 20 / 3"
     )
-    assert satirlar[i + 4][5] == "2.0" and satirlar[i + 4][6] == "10.0"
+    assert satirlar[i + 4][5] == "2,0" and satirlar[i + 4][6] == "10,0"
     h.sensor_konumu_sil(sid, kid, _istek(), db=db)
     assert db.sensor_konumlari(sid) == []
 

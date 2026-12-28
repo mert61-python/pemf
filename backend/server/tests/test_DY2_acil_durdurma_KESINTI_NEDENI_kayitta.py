@@ -14,12 +14,10 @@ GERÇEK zincir (D1.03 düzeni, `test_stm_red_ve_watchdog_seansi_DURDURUR` aparat
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.csv_rows import csv_rows
 from pemf_testkit.ortak.stm_red_ve_watchdog_seansi_DURDURUR import _aktif_seans_kur, _estop_bekle, ortam  # noqa: F401
 
 ETIKET = {
@@ -93,7 +91,7 @@ def test_KRITIK_DY2_acil_durdurma_nedeni_LISTE_DETAY_ve_CSV_iki_dilde(ortam, tet
         for dil in ("tr", "en"):
             r = c.get("/api/history/export_csv", headers={"X-PEMF-Dil": dil})
             assert r.status_code == 200, r.text[:200]
-            tablo = list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+            tablo = csv_rows(r.content)
             sutun = tablo[0].index("Durum" if dil == "tr" else "Status")
             satirlar = {s[0]: s for s in tablo[1:]}
             assert satirlar[str(sid)][sutun] == ETIKET[(kod, dil)], (dil, satirlar[str(sid)])

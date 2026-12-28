@@ -14,12 +14,10 @@ Gösterim: seans ayrıntısı + `coil_runs.csv` "düzeltildi (÷5, yaklaşık �
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.csv_rows import csv_rows
 
 NOT_METNI = "düzeltildi (÷5, yaklaşık — tezgâhta 4–5× ölçüldü)"
 _YENI_SUTUNLAR = ("alan_duzeltme", "magnetic_field_mt_orijinal", "field_avg_orijinal")
@@ -225,14 +223,14 @@ def test_KRITIK_seans_ayrintisi_ve_CSV_DUZELTILDI_notu(temp_app_data, monkeypatc
     ornek = [s for s in d["sensor_samples"] if s.get("magnetic_field_mt") is not None]
     assert ornek and all(s.get("alan_duzeltildi") is True for s in ornek), ornek
     r = h.export_coil_runs_csv(sid, db=db)
-    satirlar = list(csv.reader(io.StringIO(r.body.decode("utf-8-sig"))))
+    satirlar = csv_rows(r.body)
     # Y306 (madde 6): kanal 6 = kabin sensörü → alan ve ÷5 notu bobin satırında değil, AYRI "Kabin sensörü (MLX)" satırında.
     baslik, veri = satirlar[0], next(s for s in satirlar[1:] if s[0] == "Kabin sensörü (MLX)")
     assert satirlar[1][0] == "6" and satirlar[1][-1] == "" and satirlar[1][baslik.index("Ort.Alan(mT)")] == "", (
         satirlar[1]
     )
     assert baslik[-1] == "Alan notu" and veri[-1] == NOT_METNI, (baslik, veri)
-    assert float(veri[baslik.index("Ort.Alan(mT)")]) == pytest.approx(2.33)
+    assert veri[baslik.index("Ort.Alan(mT)")] == "2,33"
 
 
 def test_KARSIT_yeni_seans_NOT_tasimaz(temp_app_data, monkeypatch):
@@ -258,7 +256,7 @@ def test_KARSIT_yeni_seans_NOT_tasimaz(temp_app_data, monkeypatch):
     assert d["coil_runs"][0]["summary"]["field_avg"] == 2.5 and not d["coil_runs"][0]["summary"].get("alan_notu")
     assert not d["session"].get("alan_notu")
     assert all(s.get("alan_duzeltildi") is False for s in d["sensor_samples"])
-    veri = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))[1]
+    veri = csv_rows(h.export_coil_runs_csv(sid, db=db).body)[1]
     assert veri[-1] == ""
 
 

@@ -6,10 +6,15 @@ GERÇEK: şifreli tedavi DB'si (geçici kök) + `export_coil_runs_csv` + katalog
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
+
+from pemf_testkit.csv_rows import csv_rows
+
+
+def _num(cell: str) -> float:
+    """CSV hücresi: ondalık ayraç TR `,` · EN `.`."""
+
+    return float(cell.replace(",", "."))
 
 
 def test_tek_sabit_ve_kanal_denetimi():
@@ -63,17 +68,17 @@ def test_KRITIK_CSV_kanal_6_alani_bobin_satirinda_BOS_AYRI_kabin_satirinda(db, d
     _kosu(db, sid, 6, 1.5, 120)
     jeton = ceviri.istek_dili_var.set(dil)
     try:
-        satirlar = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))
+        satirlar = csv_rows(h.export_coil_runs_csv(sid, db=db).body)
     finally:
         ceviri.istek_dili_var.reset(jeton)
     baslik, veri = satirlar[0], satirlar[1:]
     i_alan = len(baslik) - 3
     assert len(baslik) == 15 and all(len(s) == 15 for s in veri), (baslik, veri)
     bobin = {s[0]: s for s in veri if s[0] in ("1", "6")}
-    assert float(next(s for s in veri if s[0] == "1")[i_alan]) == pytest.approx(0.8)  # başka bobin AYNEN
+    assert _num(next(s for s in veri if s[0] == "1")[i_alan]) == pytest.approx(0.8)  # başka bobin AYNEN
     assert [s[i_alan] for s in veri if s[0] == "6"] == ["", ""], "kabin alanı bobin 6 satırında kaldı"
     kabin = [s for s in veri if s[0] == ad]
-    assert len(kabin) == 1 and float(kabin[0][i_alan]) == pytest.approx((1.2 * 60 + 1.5 * 120) / 180), kabin
+    assert len(kabin) == 1 and _num(kabin[0][i_alan]) == pytest.approx((1.2 * 60 + 1.5 * 120) / 180), kabin
     assert kabin[0][i_alan + 1] == "6" and set(kabin[0][1:i_alan]) == {""}
     assert bobin
 
@@ -84,7 +89,7 @@ def test_KARSIT_kabin_kanalinda_alan_YOKSA_kabin_satiri_YOK(db):
     sid = _seans(db)
     _kosu(db, sid, 1, 0.8, 60)
     _kosu(db, sid, 6, None, 60)
-    veri = list(csv.reader(io.StringIO(h.export_coil_runs_csv(sid, db=db).body.decode("utf-8-sig"))))[1:]
+    veri = csv_rows(h.export_coil_runs_csv(sid, db=db).body)[1:]
     assert len(veri) == 2 and {s[0] for s in veri} == {"1", "6"}
 
 

@@ -12,12 +12,13 @@ yazılır ve içeriği okunur. Kapının ölçtüğü şey kodun VARLIĞI değil
 
 from __future__ import annotations
 
-import csv
 import io
 from pathlib import Path
 
 import pytest
 from pemf_backend.session.seans_alan_kaydi import SeansAlanKaydi, masaustu_dizini
+
+from pemf_testkit.csv_rows import csv_rows
 
 
 @pytest.fixture()
@@ -31,7 +32,7 @@ def kayit(tmp_path, monkeypatch):
 
 def _satirlar(yol: Path) -> list[list[str]]:
     with io.open(yol, encoding="utf-8-sig", newline="") as f:
-        return list(csv.reader(f))
+        return csv_rows(f.read())
 
 
 def test_KRITIK_seans_basinca_CSV_olusur_ve_baslik_tasir(kayit, tmp_path):
@@ -68,8 +69,8 @@ def test_KRITIK_olcumler_SATIR_SATIR_yazilir_sonda_toplu_DEGIL(kayit):
     satirlar = _satirlar(yol)
     veri = [s for s in satirlar if s and s[0] and not s[0].startswith("#") and s[0] != "zaman"]
     assert len(veri) == 2, f"olcumler diske ANINDA yazilmiyor (bulunan {len(veri)}) -> cokusde KAYBOLUR"
-    assert veri[0][2] == "6" and veri[0][3] == "1.234"
-    assert veri[1][3] == "2.5"
+    assert veri[0][2] == "6" and veri[0][3] == "1,234"
+    assert veri[1][3] == "2,5"
 
 
 def test_KRITIK_zirve_SEANS_BOYU_en_buyuk(kayit):
@@ -126,7 +127,7 @@ def test_KRITIK_bitiste_OZET_yazilir_ve_yol_doner(kayit):
     yol = kayit.seans_bitti("operator durdurdu")
     assert yol is not None and yol.exists()
     duz = [",".join(s) for s in _satirlar(yol)]
-    assert any("seans_tepe_mt,4.0" in s for s in duz), "ozet satirinda seans tepesi YOK"
+    assert any("seans_tepe_mt,4,0" in s for s in duz), "ozet satirinda seans tepesi YOK"
     assert any("operator durdurdu" in s for s in duz), "bitis sebebi YAZILMIYOR"
     # Doygunluk gorulduyse dosyanin KENDISI uyarmali (CSV baska makinede acilir).
     assert any("GUVENILMEZ" in s for s in duz), "doygunluk uyarisi dosyaya YAZILMIYOR"

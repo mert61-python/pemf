@@ -19,6 +19,17 @@ from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import HASTA
 NOT = "24 saat inkübasyon"
 
 
+#: BG62 (2.4.4): araştırma raporunda satırın adı da klinik değil — "Araştırmacı" (değer kuralı INC-D-41 AYNEN).
+ARASTIRMACI = {"tr": "Araştırmacı", "en": "Researcher"}
+
+
+def _etiket(session, hasta, dil):
+    klinik = "researcher" not in (session.get("profil"), hasta.get("profil")) and not str(
+        session.get("treatment_mode")
+    ).startswith("AI Pro")
+    return E[dil]["veteriner"] if klinik else ARASTIRMACI[dil]
+
+
 def _vet(session, parameters, hasta, dil="tr"):
     from pemf_backend.common import ceviri
     from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
@@ -26,7 +37,9 @@ def _vet(session, parameters, hasta, dil="tr"):
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     jeton = ceviri.istek_dili_var.set(dil)
     try:
-        return dict(map(tuple, g._session_info_rows(session, parameters, False, hasta=hasta)))[E[dil]["veteriner"]]
+        return dict(map(tuple, g._session_info_rows(session, parameters, False, hasta=hasta)))[
+            _etiket(session, hasta, dil)
+        ]
     finally:
         ceviri.istek_dili_var.reset(jeton)
 
@@ -69,10 +82,8 @@ def test_KRITIK_INCD41_GERCEK_yol_arastirma_seansinin_PDFinde_veteriner_NOT_degi
     o.db.set_session_meta(sid, started_epoch=T0, ended_epoch=T0 + 4.0, patient_id=pid)
     o.db.end_session(sid, duration_minutes=0, session_status="stopped")
     _yol, story = _rapor(o, [sid], dil)
-    b = _iki_sutunlu(story, E[dil]["veteriner"])
-    assert b[E[dil]["veteriner"]] == E[dil]["bos"], (
-        f"araştırma seansının PDF'inde veteriner: {b[E[dil]['veteriner']]!r}"
-    )
+    b = _iki_sutunlu(story, ARASTIRMACI[dil])
+    assert b[ARASTIRMACI[dil]] == E[dil]["bos"], f"araştırma seansının PDF'inde yürüten: {b[ARASTIRMACI[dil]]!r}"
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

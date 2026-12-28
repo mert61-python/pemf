@@ -21,14 +21,13 @@ BU DOSYA NE ÖLÇER
 
 from __future__ import annotations
 
-import csv
-import io
 import re
 from pathlib import Path
 
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.csv_rows import csv_rows
 
 KOK = kok()
 
@@ -71,7 +70,7 @@ def dolu_db(tmp_path):
 
 def _csv_satirlari(govde: bytes) -> list[list[str]]:
     metin = govde.decode("utf-8-sig")
-    return list(csv.reader(io.StringIO(metin)))
+    return csv_rows(metin)
 
 
 # ============================================================================

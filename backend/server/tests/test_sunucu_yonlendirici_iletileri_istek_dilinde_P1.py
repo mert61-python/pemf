@@ -8,12 +8,10 @@ GERÇEK: modül işlevleri + `ceviri` bağlam değişkeni + gerçek uç (CSV dı
 
 from __future__ import annotations
 
-import csv
-import io
-
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.csv_rows import csv_rows
 
 KOK = kok()
 
@@ -145,17 +143,17 @@ def dolu_db(tmp_path):
 def test_CSV_basliklari_istek_dilinde_TR_bayt_bayt_ayni(istemci, dolu_db):
     tr = istemci.get("/api/history/export_csv")
     assert tr.status_code == 200, tr.text
-    satirlar = list(csv.reader(io.StringIO(tr.content.decode("utf-8-sig"))))
+    satirlar = csv_rows(tr.content)
     assert satirlar[0] == [
         "ID",
         "Hasta",
         "Hedef",
         "Mod",
-        "Sure(dk)",
+        "Süre(dk)",  # BG10
         "Frekans(Hz)",
         "Ayarlanan(mT)",
         "Tarih",
-        "Baslangic",
+        "Başlangıç",
         "Durum",
         "Notlar",
         "Duty(%)",  # T-d (Tezgâh-2 #9): SONA eklendi — ilk 11 sütun bayt bayt aynı
@@ -163,7 +161,7 @@ def test_CSV_basliklari_istek_dilinde_TR_bayt_bayt_ayni(istemci, dolu_db):
     ]
     en = istemci.get("/api/history/export_csv", headers={"X-PEMF-Dil": "en"})
     assert en.status_code == 200, en.text
-    satirlar_en = list(csv.reader(io.StringIO(en.content.decode("utf-8-sig"))))
+    satirlar_en = csv_rows(en.content)
     assert satirlar_en[0] == [
         "ID",
         "Patient",

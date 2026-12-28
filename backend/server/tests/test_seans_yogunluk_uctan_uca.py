@@ -15,10 +15,11 @@ eder. Bu deponun tekrarlayan arıza sınıfı: "her modül doğru, zincir kopuk"
 Tasarım: `_event_loop` None → `_ws_broadcast_sync` yakalanır; CSV tmp_path'e yönlendirilir.
 """
 
-import csv
 import io
 
 import pytest
+
+from pemf_testkit.csv_rows import csv_rows
 
 
 class _Olay:
@@ -102,10 +103,10 @@ def test_KRITIK_zincir_TAM_telemetri_karta_ve_CSVye_ulasir(kur):
 
     # 3c) CSV — satır ANINDA diskte (çöküşte kaybolmamalı)
     with io.open(yol, encoding="utf-8-sig", newline="") as f:
-        satirlar = list(csv.reader(f))
+        satirlar = csv_rows(f.read())
     veri = [s for s in satirlar if s and s[0] and not s[0].startswith("#") and s[0] != "zaman"]
     assert len(veri) == 1, f"CSV'ye olcum YAZILMADI: {satirlar}"
-    assert veri[0][2] == "6" and veri[0][3] == "3.412" and veri[0][4] == "407"
+    assert veri[0][2] == "6" and veri[0][3] == "3,412" and veri[0][4] == "407"
 
 
 def test_KRITIK_kartta_ANLIK_ve_SEANS_TEPESI_AYRI_alanlarda(kur):

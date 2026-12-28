@@ -99,6 +99,9 @@ def kur(monkeypatch, tmp_path, *, dongu_noop: bool = True):
     monkeypatch.setattr(crt, "_treatment_db_getter", lambda: db)
     monkeypatch.setattr(api, "_kayit_db_hazir", lambda: (True, ""))
     bildirim: list = []
+    monkeypatch.setitem(
+        api._tamamlandi_bildirilen, "seans", None
+    )  # testler aynı seans kimliğini kullanır; önceki testin izi kalmasın
     monkeypatch.setattr(api, "_push_notification", lambda m, t="info": bildirim.append((m, t)))
     ws: list = []
     monkeypatch.setattr(api, "_ws_broadcast_sync", ws.append)
