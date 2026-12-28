@@ -104,6 +104,15 @@ def test_an_old_choice_moves_to_five_years_without_its_approval(o, secim):
     assert len(o.db.denetim_oku(10, "retention.sure")) == 1, "geçiş izi her bakım turunda yeniden yazılıyor"
 
 
+def test_a_five_year_approval_left_under_another_choice_is_not_revived(o):
+    """5 yıl onaylanıp sonra 1 yıl seçilmiş (süre değişince onay düşer): 5 yıla geçiş o eski onayı canlandırmaz — maskeleme geri alınamaz."""
+    _seans(o.db, "Altı Yıl", 2200)
+    _eski_ayar(o.db, "365", onay_gunu=BES_YIL)
+    _tur(o.db)
+    assert _adlar(o.db) == ["Altı Yıl"], "eski onay canlandı, ad geri dönüşsüz maskelendi"
+    assert o.durum()["acknowledged"] is False
+
+
 def test_an_approval_given_for_five_years_stays(o):
     _seans(o.db, "Dört Yüz", 400)
     _seans(o.db, "Altı Yıl", 2200)

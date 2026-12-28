@@ -83,3 +83,17 @@ def test_a_failing_write_never_blocks_the_session(o, monkeypatch):
     pid = o.pdb.add_patient({"name": "Zeytin", "owner": "Ayşe Deneme", "owner_email": "a@ornek.com"})
     sid = _manual(o, pid)
     assert _rows(o)[sid] is None
+
+
+def test_a_failing_email_write_does_not_lose_the_name(o, monkeypatch):
+    real = o.db.set_session_parameter
+
+    def _patla(sid, name, value, unit=""):
+        if name == "patient_owner_email":
+            raise RuntimeError("yazılamadı")
+        return real(sid, name, value, unit)
+
+    monkeypatch.setattr(o.db, "set_session_parameter", _patla)
+    pid = o.pdb.add_patient({"name": "Zeytin", "owner": "Ayşe Deneme", "owner_email": "a@ornek.com"})
+    sid = _manual(o, pid)
+    assert _rows(o)[sid] == "Ayşe Deneme"
