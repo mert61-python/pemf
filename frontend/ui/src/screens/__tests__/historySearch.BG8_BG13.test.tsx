@@ -110,6 +110,8 @@ it("GEÇ GELEN VERİ: yanıt gelmeden 'yok' ya da sayı yazılmaz; her harfte is
   await type(u, "karabaş");
   await settle(SEARCH_DELAY_MS - 1);
   expect(urls()).toEqual([]); // yazma sürüyor
+  expect(u.queryByTestId("gecmis-araniyor")).not.toBeNull(); // istek gitmeden de "yok" denmez
+  expect(u.queryByText(T("hasta.liste.aramaBos"))).toBeNull();
   await settle(1);
   expect(urls()).toEqual([`/history/?limit=${PAGE}&q=${encodeURIComponent("karabaş")}`]);
   expect(u.getByTestId("gecmis-araniyor").props.children).toBe(T("seans.gecmis.araniyor"));
@@ -156,6 +158,15 @@ it("arama silinince liste baştan kurulur: arada eksik gün kalmaz", async () =>
   expect(urls().at(-1)).toBe(`/history/?limit=${PAGE}&cursor=71`);
 });
 
+it("'Daha fazla' her basışta sıradaki sayfayı getirir", async () => {
+  const u = await open();
+  const more = async () => { await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.dahaFazlaEtiket"))); }); };
+  await more();
+  await more();
+  expect(urls().filter((x) => x.includes("cursor="))).toEqual([`/history/?limit=${PAGE}&cursor=71`, `/history/?limit=${PAGE}&cursor=21`]);
+  expect(ids(u)).toHaveLength(120);
+});
+
 it("'Daha fazla' uçarken arama yapılırsa geç gelen sayfa aramanın durumunu bozmaz", async () => {
   let answer: (v: unknown) => void = () => undefined;
   const u = await open();
@@ -199,6 +210,14 @@ it("hasta süzgeci bütün geçmişte: en eski seans da gelir, adı sonradan de�
   await type(u, "05.12.2026"); // süzgeçliyken arama eldeki seanslarda, beklemeden
   expect(ids(u)).toEqual([3]);
   expect(u.queryByTestId("gecmis-araniyor")).toBeNull();
+});
+
+it("hasta süzgecinde bütün geçmiş ilk sayfaya sığıyorsa ikinci istek gitmez", async () => {
+  data = ALL.slice(0, 20);
+  gecmisHastaSuzgeciIste({ id: "h1", ad: "Boncuk", adTek: true, kapsam: "mine" });
+  const u = await open();
+  expect(ids(u)).toHaveLength(5);
+  expect(urls().filter((x) => x.includes("q="))).toEqual([]);
 });
 
 it("BG13: benzer yazılış tam eşleşenin ALTINDA, kendi başlığıyla; dışa aktarma ikisini de kapsar", async () => {

@@ -31,6 +31,7 @@ import {
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
 import { downloadFileWithAuth } from "@/services/dosyaIndir";
+import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
 import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
 import i18n from "i18next";
@@ -91,6 +92,8 @@ const modeEtiketi = (mode: string): string =>
 const noktaDogrulanmadiMi = (ayrinti: unknown): boolean =>
   (ayrinti as { nokta_gorunurlugu_dogrulanmadi?: unknown } | null)?.nokta_gorunurlugu_dogrulanmadi === true;
 const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend before_id keyset-pagination'a hazır)
+/** `/ai/log/delete_bulk` tek istekte en çok bu kadar kayıt alır. */
+const BULK_DELETE_MAX = 1000;
 
 function fmtDate(iso: unknown): string {
   // YÜKSEK fix: created_at her zaman ISO string OLMAYABİLİR (backend epoch/number dönebilir). Ham `.replace`
@@ -102,7 +105,8 @@ function fmtDate(iso: unknown): string {
     const d = new Date(n < 1e12 ? n * 1000 : n); // 10-haneli epoch = saniye → ms
     if (!isNaN(d.getTime())) return tarihSaatMetni(d);
   }
-  return tarihSaatMetni(String(iso).slice(0, 19));
+  // BG7: saat dilimi eki ("Z", "+03:00") KORUNUR — atılınca UTC saat yerel saatmiş gibi yazılıyordu (onay saati 3 saat geri). Yalnız kesirli saniye düşer.
+  return tarihSaatMetni(String(iso).replace(/^(.{19})\.\d+/, "$1"));
 }
 
 export function AiHistoryScreen() {
@@ -154,7 +158,9 @@ export function AiHistoryScreen() {
   // "Akıllı Teşhis" adı menüde yok.
   const aiMenuAdi = evSahibi ? t("kabuk.menu.kedim") : isResearcher ? t("kabuk.menu.analizler") : t("kabuk.menu.yapayZeka");
   // SG.G2: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
-  const SK = profilSozlugu({ researcher: !!isResearcher });
+  const SK = profilSozlugu({ petOwner: evSahibi, researcher: !!isResearcher });
+  // BG43: ev sahibinin ve araştırmanın iletileri de kendi sözüyle ("hayvan" / "örnek"); veteriner metinleri AYNEN.
+  const filterEmpty = evSahibi ? t("ai.gecmis.filtreKayitYokSahip") : isResearcher ? t("ai.gecmis.filtreKayitYokArastirma") : t("ai.gecmis.filtreKayitYok");
   // Y115: kayıtlı operatörlü cihazda ev sahibinin kapsamı sahipsiz kayıtları içermez.
   const roller = { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 };
   const etkinScope = effectiveScope(scope, roller);
@@ -237,17 +243,21 @@ export function AiHistoryScreen() {
   // ⚠️ INC-D-69 (6): düğmenin yanındaki ipucu da onay penceresi de BU metni gösterir — ipucu eskiden her kapsamda "sahipsiz kayıtlar
   // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.kapsamVeUyari.test.tsx
   const kapsamMetni = kendiKapsami
-    ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : t("ai.gecmis.kapsam.kendiSahipsiz"))
+    ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : evSahibi ? t("ai.gecmis.kapsam.kendiSahipsizSahip") : t("ai.gecmis.kapsam.kendiSahipsiz"))
     : !isDesktopHost() && roller.operatorKayitli
       ? t("ai.gecmis.kapsam.uzaktan")
       : t("ai.gecmis.kapsam.klinik");
+
+  const deleteAllBody = evSahibi
+    ? t("ai.gecmis.gecmisiSilGovdeSahip", { kapsamMetni })
+    : isResearcher ? t("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }) : t("ai.gecmis.gecmisiSilGovde", { kapsamMetni });
 
   const tumunuSil = useCallback(async () => {
     if (kimlikYok) {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
       return;
     }
-    const onay = await platformConfirm(i18n.t("ai.gecmis.gecmisiSilBaslik"), i18n.t("ai.gecmis.gecmisiSilGovde", { kapsamMetni }));
+    const onay = await platformConfirm(i18n.t("ai.gecmis.gecmisiSilBaslik"), deleteAllBody);
     if (!onay) return;
     const res = await apiPost<{ status?: string; deleted?: number } | null>(
       "/ai/log/delete_all",
@@ -259,7 +269,7 @@ export function AiHistoryScreen() {
     );
     if (!res) return;
     await load();
-  }, [silmeKapsami, kapsamMetni, kimlikYok, kimlikIste]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [silmeKapsami, deleteAllBody, kimlikYok, kimlikIste]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Onay/red/düzeltme gönder. Başarılıysa kaydı YERİNDE güncelle — tüm listeyi yeniden
    *  çekmek açık kartı kapatır ve hekimin yerini kaybettirir. */
@@ -426,16 +436,27 @@ export function AiHistoryScreen() {
       return;
     }
     const kalan = secilen.length - kendi.length;
-    const govde = i18n.t("ai.gecmis.secilenleriSilGovde", { count: kendi.length }) + (kalan > 0 ? ` ${i18n.t("ai.gecmis.secilenlerdenKalan", { count: kalan })}` : "");
+    const kept = evSahibi ? t("ai.gecmis.secilenlerdenKalanSahip", { count: kalan }) : t("ai.gecmis.secilenlerdenKalan", { count: kalan });
+    const govde = i18n.t("ai.gecmis.secilenleriSilGovde", { count: kendi.length }) + (kalan > 0 ? ` ${kept}` : "");
     if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde))) return;
     setTopluSiliniyor(true);
-    // Sunucuda toplu AI kaydı silme ucu YOK → kayıt başına (tekil uç, aynı kimlik kuralı); yarıda kalırsa kaç tanesinin gittiği SÖYLENİR.
-    const silinen: number[] = [];
-    for (const id of kendi) {
-      const r = await apiPost<{ status?: string } | null>("/ai/log/delete", { id, operator_email: myEmail }, null, { silent: true });
-      if (r) silinen.push(id);
-    }
+    // DS-08: TEK istek, sunucuda tek işlem (bağlantı koparsa yarısı silinmiş kalmaz); yanıt silinenlerin kimliğini verir (`silinen`).
+    let neden = "";
+    const r = await apiPost<{ silinen?: number[] } | null>(
+      "/ai/log/delete_bulk",
+      { ids: kendi.slice(0, BULK_DELETE_MAX), operator_email: myEmail, confirm: TOPLU_SILME_ONAYI },
+      null,
+      { silent: true, timeoutMs: 30_000, onHttpError: (_durum, detay) => { neden = detay || ""; } },
+    );
+    const silinen = Array.isArray(r?.silinen) ? r.silinen : null;
     setTopluSiliniyor(false);
+    if (!silinen) {
+      // Yanıt gelmediyse silinip silinmediği bilinmez → liste yeniden okunur, ekranda gerçek durum kalır.
+      secim.temizle();
+      emitToast(neden || i18n.t("ai.gecmis.silmeYanitiYok"), "error");
+      await load();
+      return;
+    }
     setItems((prev) => prev.filter((x) => !silinen.includes(x.id)));
     secim.temizle();
     // INC-D-70 (TD-8): ekrandakilerin HEPSİ silindi ama yüklenmemiş eski kayıt var → liste yeniden okunur ("kayıt yok" denmez).
@@ -553,7 +574,7 @@ export function AiHistoryScreen() {
           {!myEmail
             ? kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)
             : filter !== "__all__"
-            ? t("ai.gecmis.filtreKayitYok")
+            ? filterEmpty
             : t("ai.gecmis.kayitYok", { ekran: aiMenuAdi })}
         </Text>
       ) : (

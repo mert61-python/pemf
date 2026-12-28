@@ -66,6 +66,13 @@ describe.each([["Hastalar", <PatientScreen key="h" />], ["hasta seçici", <Ornek
     expect(sira(u, ADLAR)).toEqual(["Ayse", T("hasta.liste.benzerYazilis"), "Ayşe"]);
   });
 
+  it("birden çok benzer yazılış tek başlık altında, listedeki sırasıyla", async () => {
+    mockListe = [HASTA("1", "Şeker", { owner: "Can" }), HASTA("2", "Pamuk", { owner: "Can" }), HASTA("3", "Şekerpare", { owner: "Can" })];
+    const u = await ciz(ekran);
+    ara(u, "seker");
+    expect(sira(u, ["Şeker", "Şekerpare", "Pamuk"])).toEqual([T("hasta.liste.benzerYazilis"), "Şeker", "Şekerpare"]);
+  });
+
   it("KRİTİK: tam eşleşen yokken de benzer yazılış bulunur; 'eşleşme yok' denmez", async () => {
     const u = await ciz(ekran);
     ara(u, "karabas");

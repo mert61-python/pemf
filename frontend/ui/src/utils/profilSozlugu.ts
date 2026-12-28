@@ -129,6 +129,7 @@ export function profilSozlugu({
       kayitlarAd: i18n.t("hasta.sozluk.sahip.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.sahip.kpiBaslik"),
       ...klinikEkranMetinleri(),
+      tumListeCipi: i18n.t("hasta.sozluk.sahip.tumListeCipi"), // BG43: kendi hayvanına "hasta" denmez
     };
   }
   return {
