@@ -308,7 +308,7 @@
     left: 1rem;
   }
 
-  /* Kabin çizimi (components/KabinCizimi.tsx) */
+  /* Kabin çizimi (components/CabinDrawing.tsx) */
   .kabin-cam {
     fill: rgb(210 240 232 / 0.05);
   }

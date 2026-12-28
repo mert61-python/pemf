@@ -27,8 +27,8 @@ import { serviceConfig, servisTabanlariniCoz, setStoredDeviceId, updateServiceCo
 import { deviceConnected } from "@/services/deviceData";
 import { uzakCihaziKimlikleCoz, uzakCihaziKodlaCoz } from "@/services/deviceRegistry";
 import { checkHealth, exchangeCodeForToken, kimlikYoluErisimi } from "@/services/discovery";
-import { isPrivateHost } from "@/services/duzHttpKapisi";
-import { eslesmeTamam } from "@/services/eslesmeDurumu";
+import { isPrivateHost } from "@/services/plainHttpGate";
+import { eslesmeTamam } from "@/services/pairingState";
 import i18n from "i18next";
 
 /** Girdi 8 karakteri aşmıyorsa EŞLEŞTİRME KODU, aşıyorsa CİHAZ KİMLİĞİ kabul edilir. */

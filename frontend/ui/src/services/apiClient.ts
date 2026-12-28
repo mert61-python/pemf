@@ -3,13 +3,13 @@ import { serviceConfig } from "@/services/config";
 import { activeProfile, setActiveProfile } from "@/services/activeProfile";
 import { Alert, Platform } from "react-native";
 import { emitToast } from "@/services/toastBridge";
-import { uygulamaIciOnay } from "@/services/onayKoprusu";
-import { etkinDilDegeri } from "@/i18n/durum";
+import { uygulamaIciOnay } from "@/services/okBridge";
+import { etkinDilDegeri } from "@/i18n/state";
 import i18n from "i18next";
-import { isCleartextAllowed, isPrivateHost } from "@/services/duzHttpKapisi";
-import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tanitimGecidi";
-import { durdurmaOnaylandi } from "@/services/durdurmaTeyidi";
-import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/eslesmeDurumu";
+import { isCleartextAllowed, isPrivateHost } from "@/services/plainHttpGate";
+import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tourGateway";
+import { durdurmaOnaylandi } from "@/services/stopConfirm";
+import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/pairingState";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
   GuvensizBaglantiHatasi,
@@ -19,9 +19,9 @@ export {
   isPrivateHost,
   korunanFetch,
   soketAdresiGuvenliMi,
-} from "@/services/duzHttpKapisi";
+} from "@/services/plainHttpGate";
 
-/** Web-güvenli uyarı — Alert.alert web'de no-op. YH-A4: web'de önce UYGULAMA İÇİ pencere (`onayKoprusu`; tarayıcı yerlisi
+/** Web-güvenli uyarı — Alert.alert web'de no-op. YH-A4: web'de önce UYGULAMA İÇİ pencere (`okBridge`; tarayıcı yerlisi
  *  "127.0.0.1:8000 şunu diyor:" başlığı yok); sağlayıcı takılı değilse window.alert'e düşer. */
 export function platformAlert(title: string, message: string) {
   if (Platform.OS === "web") {
@@ -65,7 +65,7 @@ function showError(title: string, message: string) {
   if (!emitToast(`${title}: ${message}`, "error")) platformAlert(title, message);
 }
 
-/** Jeton 402'sinin ret sebebi (backend `security/jeton.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
+/** Jeton 402'sinin ret sebebi (backend `security/token.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
  *  yetersiz · borc_tavani · cevrimdisi · kimlik_yok. */
 export const JETON_SEBEP_BASLIGI = "X-PEMF-Jeton-Sebep";
 
@@ -118,7 +118,7 @@ export interface ApiOpts {
   /** Zaman aşımında gösterilecek metin (yalnız `apiPost`; verilmezse varsayılan "Tekrar deneyin — model yüklemesi" metni).
    *
    *  ⚠️ D2.E03 (Y84): varsayılan metin AI çıkarımı içindir; yedek alma / geri yüklemede "Tekrar deneyin" demek kayıtları
-   *  ÇOĞALTIYORDU (ikinci istek ilk geri yükleme sürerken). Çağıran işine uygun metni verir (`services/veriTasima.ts`).
+   *  ÇOĞALTIYORDU (ikinci istek ilk geri yükleme sürerken). Çağıran işine uygun metni verir (`services/dataMove.ts`).
    *  EKLEMELİ: mevcut çağıranlar etkilenmez. */
   zamanAsimiMesaji?: string;
   /** Bağlantı reddi / kopmasında (fetch reddi — zaman aşımı DEĞİL) gösterilecek metin (yalnız `apiPost`). Verilmezse bugünkü gibi
@@ -130,7 +130,7 @@ export interface ApiOpts {
   /** ⚠️ D3I-A1.3 · Ö.4-Y8: YALNIZ durdurma çağrıları (ACİL DURDUR yedekleri, `stop_all_coils`, seans / bobin Durdur) — düz-HTTP
    *  kapısına BAĞLANMAZ (yalnız `apiPost`). Eskiden genel `http://` tabanında ACİL DURDUR 4 yerine 1 istek, Durdur 0 istek
    *  gönderiyordu. Başlıklar AYNI (`authHeaders`: Bearer / operatör jetonu güvenli taban kapısında kalır). Kullanım yerleri
-   *  kapıda sabit: `acilDurdur.Y8.duzHttp.D3I.test.tsx`. */
+   *  kapıda sabit: `estop.Y8.plainHttp.D3I.test.tsx`. */
   durdurma?: boolean;
   /** SHP-23 (1) (A:G8.1): tanıtım kipi açıkken bile GERÇEK sunucudan oku (yalnız `apiGet`) — canlı veri sağlayıcısının kendi
    *  yenilemesi gerçek kartın durumunu izlemeye devam eder (gerçek kart sürerse tanıtım kapanır). */
@@ -147,7 +147,7 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
   return fallback;
 }
 
-/** INC-A-76 (2): sunucunun kimlik kararı bu adres + anahtara aittir (`tanitimGecidi.kimlikKarariniIsle`). */
+/** INC-A-76 (2): sunucunun kimlik kararı bu adres + anahtara aittir (`tourGateway.kimlikKarariniIsle`). */
 const istemciKimligi = (): string => `${serviceConfig.apiBaseUrl}|${serviceConfig.apiToken}`;
 
 /** Kontrol'ün Durdur'u iki istek yollar (seans + bobinler): ikisi de doğrulanmazsa uyarı BİR kez çıkar. */
@@ -251,7 +251,7 @@ export function setOperatorToken(token: string | null): void {
  * ETKİN ARAYÜZ PROFİLİ (SG.G1 / G2, sahip gözlemi 2026-10-13: "raporlar seans geçmişi vs de ayrılmalı profillere göre").
  *
  * `UserModeContext.setUserMode` günceller (profil KALICI DEĞİL — yalnız bellekte). Backend liste / rapor / KPI uçları
- * `X-PEMF-Profil` VARSA o profilin kayıtlarını döndürür ve yeni kaydı profiliyle yazar (`backend/server/src/pemf_backend/database/profil.py`);
+ * `X-PEMF-Profil` VARSA o profilin kayıtlarını döndürür ve yeni kaydı profiliyle yazar (`backend/server/src/pemf_backend/database/profile.py`);
  * başlıksız (eski) istemci bugünkü gibi süzgeçsiz görür. ERİŞİM KAPISI DEĞİL (profiller herkese açık) — kimlik / sır taşımaz,
  * bu yüzden güvenli-taban kapısına bağlı değildir.
  */
@@ -260,7 +260,7 @@ export const setProfilBasligi = setActiveProfile;
 
 /**
  * ARAYÜZ DİLİ (I18N · Y157–Y161): `X-PEMF-Dil: tr|en` HER istekte — sunucu iletileri, PDF ve AI metinleri bu dilde döner
- * (`backend/server/src/pemf_backend/common/ceviri.py`). Değer `i18n/durum.ts`'ten (i18n katmanı dil değişiminde EŞZAMANLI günceller; ayrı modül → içe
+ * (`backend/server/src/pemf_backend/common/translate.py`). Değer `i18n/state.ts`'ten (i18n katmanı dil değişiminde EŞZAMANLI günceller; ayrı modül → içe
  * aktarma döngüsü yok). ⚠️ `Accept-Language` KULLANILMAZ: WebView2 / tarayıcı onu işletim sistemi dilinden kendisi doldurur; İngilizce
  * Windows'ta Türkçe seçili arayüze İngilizce yanıt dönerdi. Başlıksız eski istemci (yayındaki APK) = tr. Kimlik / sır TAŞIMAZ.
  */
@@ -284,7 +284,7 @@ export function setAuthBearer(token: string | null): void {
 }
 
 /**
- * HESAP KUŞAĞI (CH1 · Y151, çoklu hesap) — e-posta hesabı her değiştiğinde (`hesapKusagiArtir`, `services/hesapGecisi`) artar.
+ * HESAP KUŞAĞI (CH1 · Y151, çoklu hesap) — e-posta hesabı her değiştiğinde (`hesapKusagiArtir`, `services/accountHop`) artar.
  * `apiGet` / `apiPost` / `apiDelete` isteğin BAŞLADIĞI kuşağı tutar; yanıt geldiğinde kuşak değişmişse yanıt ATILIR (çağırana
  * `fallback`, hata balonu / `onHttpError` YOK). Yarış: eski hesabın belirteciyle başlamış uçuştaki bir istek (jeton bakiyesi, liste,
  * abonelik) geçişten SONRA dönüp yeni hesabın ekranına eski hesabın verisini yazamaz.
@@ -546,7 +546,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
         eslesmeGerekli();
         return fallback;
       }
-      // JETON-SISTEMI Adım 4.4 (2026-08-22): 402 = TİCARİ red (jeton kapısı) — genel "Sunucu
+      // TOKEN-SYSTEM Adım 4.4 (2026-08-22): 402 = TİCARİ red (jeton kapısı) — genel "Sunucu
       // Hatası" kutusuna KARIŞTIRILMAZ. Karışırsa kullanıcı "cihaz bozuldu" sanır; oysa durum
       // "jeton bitti, tedavi çalışıyor" ve kapının `detail` mesajı bunu zaten Türkçe söylüyor.
       // Bayrak (PEMF_JETON_ENFORCED) kapalıyken bu dal HİÇ tetiklenmez — bugünkü canlı davranış.

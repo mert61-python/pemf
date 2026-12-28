@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * DA-58 (sahip Y771 (4)) — telefon eşleştirme kodunu kamerayla okur; elle yazma KALIR.
- * GERÇEK: `DevicePairingGuide`, `PairingQrScanner`, `IzinKutusu`, `pairingQr`; SAHTE: kamera modülü, `cihazaBaglan`, ağ tanısı.
+ * GERÇEK: `DevicePairingGuide`, `PairingQrScanner`, `PermitBox`, `pairingQr`; SAHTE: kamera modülü, `cihazaBaglan`, ağ tanısı.
  */
 let mockPermission: { granted: boolean } | null = { granted: true };
 const mockRequest = jest.fn();
@@ -15,7 +15,7 @@ jest.mock("@/services/pairing", () => ({ ...jest.requireActual("@/services/pairi
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: false }) }));
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
-jest.mock("@/services/agTanisi", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), hazirlikSaatiniSifirla: jest.fn(), taniMesaji: () => null }));
+jest.mock("@/services/netDiag", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), hazirlikSaatiniSifirla: jest.fn(), taniMesaji: () => null }));
 
 import React from "react";
 import { Linking, Modal, Platform } from "react-native";

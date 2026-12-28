@@ -21,7 +21,7 @@ import inspect
 import pemf_backend.api.api_server as api
 
 from pemf_testkit import kok
-from pemf_testkit.c_soyucu import c_soy
+from pemf_testkit.c_strip import c_soy
 
 KOK = kok()
 

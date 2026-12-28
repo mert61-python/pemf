@@ -15,10 +15,10 @@ jest.mock("@/components/ui/ModalEmergencyStop", () => ({
 
 import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
-import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { ScrollableModalCard, type ScrollableModalCardProps } from "@/components/ui/ScrollableModalCard";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
-import { setOnayIsleyici } from "@/services/onayKoprusu";
+import { setOnayIsleyici } from "@/services/okBridge";
 import { colors } from "@/theme/tokens";
 
 const desktop = { width: 1707, height: 960, shellKind: "sidebar" as const };
@@ -94,7 +94,7 @@ describe("Seans sürerken açılan pencere", () => {
 describe("Onay sorusu", () => {
   const ask = async (fn: () => unknown) => {
     (Platform as { OS: string }).OS = "web";
-    render(<OnayPenceresiSaglayici><></></OnayPenceresiSaglayici>);
+    render(<ApprovalDialogProvider><></></ApprovalDialogProvider>);
     await act(async () => { void fn(); });
   };
   const iconColor = () => screen.getByTestId("onay-penceresi").children[0] as unknown as { props: { color: string } };
@@ -124,7 +124,7 @@ describe("Onay sorusu", () => {
     };
     expect(slot()).toMatchObject({ minWidth: 136 });
     mockWindow.now = phone;
-    screen.rerender(<OnayPenceresiSaglayici><></></OnayPenceresiSaglayici>);
+    screen.rerender(<ApprovalDialogProvider><></></ApprovalDialogProvider>);
     expect(slot()).toMatchObject({ flex: 1 });
   });
 });

@@ -2,7 +2,7 @@
 /**
  * DA-35 (K-d53, Y221 "ACİL DURDUR her zaman görünür"): telefonda (native) RN `Modal` ayrı penceredir, kabuğun kayan ACİL DURDUR'u ALTINDA kalır.
  * Sürüş sırasında kapatılamayan pencereler (kabuğun menüleri = gezinme; eşleştirme rehberi = kopan cihaza dönüş yolu) kendi çubuğunu
- * bununla çizer — ötekiler sürüşte kapanır (`useSurusteKapananPencere`). Görünürlüğe yalnız `GlobalEmergencyStop` karar verir.
+ * bununla çizer — ötekiler sürüşte kapanır (`useCloseDialogOnDrive`). Görünürlüğe yalnız `GlobalEmergencyStop` karar verir.
  * Web'de çizilmez: kabuğun çubuğu body portalıyla zaten her Modal'ın üstünde (D1.E05), ikincisi üst üste binerdi.
  * `onHeight`: çizilen yükseklik + boşluk (görünmezken 0) — pencere içeriği çubuğun altında kalmasın.
  */

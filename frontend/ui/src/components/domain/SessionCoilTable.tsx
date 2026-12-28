@@ -15,12 +15,12 @@ import { List } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
 import { Section } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
-import { etkinBicimYereli, ondalikMetni } from "@/i18n/dil";
+import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
+import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
 import { measureText } from "@/utils/measureText";
-import { kayitYogunlugu, olculenAlanOrt } from "@/utils/yogunlukGosterimi";
+import { kayitYogunlugu, olculenAlanOrt } from "@/utils/intensityView";
 
 export interface CoilRunSummary {
   sample_count?: number;

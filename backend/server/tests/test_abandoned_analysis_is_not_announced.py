@@ -115,7 +115,7 @@ def test_direct_call_without_a_request_still_announces(sent):
 
 
 def test_broken_disconnect_check_does_not_lose_the_result(sent, monkeypatch, caplog):
-    from pemf_backend.security import jeton
+    from pemf_backend.security import token as jeton
 
     async def _boom(_r):
         raise RuntimeError("kopma sorulamadı")

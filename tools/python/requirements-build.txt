@@ -1,6 +1,6 @@
-# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/kilit_hashle.py uret --tekerlek-dizini <dizin>
+# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/lock_hash.py uret --tekerlek-dizini <dizin>
 # Grup: build · kaynak: setuptools + wheel (kaynak paket derlemesi) + ürüne giren kilitsizler (S-C1.3)
-# Kurulum (kur.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-build.txt
+# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-build.txt
 #   (çevrimiçi: --extra-index-url https://download.pytorch.org/whl/cpu · çevrimdışı: --no-index --find-links <paket>\tekerlekler)
 aiohappyeyeballs==2.6.1 \
     --hash=sha256:f349ba8f4b75cb25c99c5c2d84e997e485204d2902a9597802b0371f09331fb8

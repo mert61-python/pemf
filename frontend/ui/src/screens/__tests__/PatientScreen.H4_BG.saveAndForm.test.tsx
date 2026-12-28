@@ -4,7 +4,7 @@
  * sahibinin sayısı kendi hayvanları) · BG88 (kayıt hatasında sunucunun nedeni) · BG92 (çift basış alttaki karta gitmez) · DA-46 ("Hayvan
  * Ekle"den gelen kayıttan sonra geldiği ekrana döner) · araştırma kartındaki boş şerit. GERÇEK: PatientScreen + AppNavProvider. SAHTE: ağ, kimlik.
  */
-import { ARASTIRMA, HASTA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
+import { ARASTIRMA, HASTA, SAHIP, VET, type Kip } from "./patientScreenRig";
 
 let mockKip: Kip = SAHIP;
 let mockKimlik = "a@x.com";
@@ -26,7 +26,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ wsConnected: true }) }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";

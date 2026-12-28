@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 from pemf_backend.config import get_config
 
 # P0 audit 2026-06-28: hasta PII whole-DB SQLCipher sifrelemesi (paylasilan yardimci modul).
@@ -31,8 +31,8 @@ from pemf_backend.config import get_config
 # ikisi ZATEN AYRISMISTI — oradaki yalniz `sqlcipher3` deniyordu, burasi `import_sqlcipher()`
 # ile `pysqlcipher3`u de. Yani yalniz pysqlcipher3 bulunan bir ortamda tedavi DB'si
 # sqlite3-only demete dusuyor ve sifreli yolda firlayan hatayi YAKALAMADAN geciyordu.
-# TEK KAYNAK: database/db_hatalari.py (guclu olan, yani buradaki davranis korundu).
-from pemf_backend.database.db_hatalari import (  # noqa: E402,F401
+# TEK KAYNAK: database/db_errors.py (guclu olan, yani buradaki davranis korundu).
+from pemf_backend.database.db_errors import (  # noqa: E402,F401
     _DB_ERROR,
     _DB_INTEGRITY,
     _DB_OPERATIONAL,
@@ -142,13 +142,13 @@ class PatientDatabase:
                 conn.execute("PRAGMA foreign_keys=ON")  # B-7.3: patient_search_index ON DELETE CASCADE aktif
                 conn.execute("PRAGMA busy_timeout=5000")  # B-6.2: 'database is locked' yerine bekle
                 # ⚠️ D2.29 (Y13): GÜVENLİ SİLME — silinen hastanın (alan şifreli) saklanan değerleri sıfırlanır; eskiden serbest
-                # listede kalıyor, aynı cihazın anahtarıyla ÇÖZÜLEBİLİYORDU. Kapı: backend/server/tests/test_sifresiz_kurulumda_GUVENLI_SILME_Y13_D229.py
+                # listede kalıyor, aynı cihazın anahtarıyla ÇÖZÜLEBİLİYORDU. Kapı: backend/server/tests/test_plain_install_secure_delete_Y13_D229.py
                 conn.execute("PRAGMA secure_delete=ON")
             except BaseException:
                 # ⚠️ Y98 (O-2A.2): PRAGMA hatasında ("file is not a database" = DatabaseError) açılan bağlantı
                 # KAPATILIR. Eskiden istisna izindeki çerçevede açık kalıyor, istisnayı tutan her şey dosya tutamağını da
                 # tutuyordu → Windows'ta karantina/göç taşıması WinError 32 ile ~6 sn bekliyordu (ölçüldü).
-                # Kapı: backend/server/tests/test_PRAGMA_hatasinda_baglanti_KAPANIR_Y98.py.
+                # Kapı: backend/server/tests/test_pragma_error_connection_closed_Y98.py.
                 try:
                     conn.close()
                 except Exception:
@@ -199,7 +199,7 @@ class PatientDatabase:
     def _db_hatasini_yaz(self, ne: str) -> None:
         """⚠️ D2.66 (B-3.110): hasta DB'si okunamaz / yazılamazken yöntemler boş / None / False / 0 döner — ama artık SESSİZ DEĞİL:
         WARNING + istisna izi. Eskiden operatör "hasta yok" görüyor, günlükte hiçbir iz olmuyordu; arıza sırasında alınan cihaz-taşıma
-        yedeği hasta listesiz "başarılı" çıkıyordu. Kapı: backend/server/tests/test_hasta_DB_okunamazken_SESSIZ_DEGIL_D266.py"""
+        yedeği hasta listesiz "başarılı" çıkıyordu. Kapı: backend/server/tests/test_patient_DB_unreadable_not_silent_D266.py"""
         self.logger.warning(
             "Hasta DB'si %s basarisiz (DB okunamiyor/yazilamiyor) — sonuc bos/False dondu; bu 'hasta yok' DEMEK DEGIL.",
             ne,
@@ -210,10 +210,10 @@ class PatientDatabase:
         """Çalışan hasta DB'sinden dosya yedeği (online backup API). DB ŞİFRELİYSE yedek de AYNI
         anahtarla ŞİFRELİ olur (düz hedefe yedek PII sızdırır). audit B-7.2: PatientDB'nin yedeği yoktu.
 
-        ⚠️ D2.61 (B-3.70) · D2.63 (B-3.20): tedavi DB'siyle AYNI kural ve AYNI yazıcı (`database/yedek_dosyasi.yedek_yaz`) —
+        ⚠️ D2.61 (B-3.70) · D2.63 (B-3.20): tedavi DB'siyle AYNI kural ve AYNI yazıcı (`database/backup_file.yedek_yaz`) —
         geçici ad → açılarak doğrulama → son ada taşıma; başarısız deneme hedefte 0 baytlık / yarım dosya BIRAKMAZ.
-        Kapılar: backend/server/tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py"""
-        from pemf_backend.database.yedek_dosyasi import yedek_yaz
+        Kapılar: backend/server/tests/test_at_rest_flag_and_half_backup_D261.py · backend/server/tests/test_local_backup_window_kept_D263.py"""
+        from pemf_backend.database.backup_file import yedek_yaz
 
         try:
             bdir = os.path.dirname(backup_path)
@@ -231,7 +231,7 @@ class PatientDatabase:
 
     def yedek_acilir_mi(self, yol, tam: bool = False) -> bool:
         """Bu kurulumun anahtarıyla hasta DB yedeği açılıyor mu? (D2.63 rotasyon / tazelik) ASLA istisna atmaz."""
-        from pemf_backend.database.yedek_dosyasi import yedek_acilir_mi
+        from pemf_backend.database.backup_file import yedek_acilir_mi
 
         if self.at_rest_encrypted and self._sqlcipher_mod is not None:
             return yedek_acilir_mi(yol, self._sqlcipher_mod, self._cipher_key, tam=tam)
@@ -243,8 +243,8 @@ class PatientDatabase:
 
         ⚠️ D2.24 (B-3.81 · Y9): BAŞKA her `OperationalError` (kilit, G-Ç, disk dolu) WARNING ile loglanır ve YÜKSELİR →
         `_init_database` `RuntimeError` verir (karantina YOK — anahtar uyuşmazlığı değil) → backend DB'siz kısıtlı kipte
-        açılır. Eskiden hepsi yutuluyor, hasta tablosu KOLONSUZ açılıyordu. İkiz: `thdb_sema._safe_add_column`.
-        Kapı: backend/server/tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py."""
+        açılır. Eskiden hepsi yutuluyor, hasta tablosu KOLONSUZ açılıyordu. İkiz: `thdb_schema._safe_add_column`.
+        Kapı: backend/server/tests/test_locked_schema_migration_loud_D224.py."""
         try:
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column_def}")
         except _DB_OPERATIONAL as e:
@@ -284,7 +284,7 @@ class PatientDatabase:
             # ⚠️ D2.46 (B-3.48): karar anahtarın VARLIĞINA değil ŞİFRELİ BAĞLANTIYA bakar. Anahtar var ama sqlcipher3
             # binding YOKSA düz bağlantı şifreli dosyayı açamaz — bu uyuşmazlık DEĞİLDİR; eskiden sağlam şifreli
             # patients.db karantinaya gidiyor, yerine DÜZ-METİN DB kuruluyordu (ölçüldü). Artık fail-closed, dosyaya
-            # dokunulmaz. Kapı: backend/server/tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
+            # dokunulmaz. Kapı: backend/server/tests/test_quarantine_only_real_mismatch_D246.py.
             if not (self.at_rest_encrypted and anahtar_uyusmazligi_mi(e)):
                 if self._cipher_key and not self.at_rest_encrypted and anahtar_uyusmazligi_mi(e):
                     self.logger.error(
@@ -293,7 +293,7 @@ class PatientDatabase:
                     )
                 elif not self._cipher_key and anahtar_uyusmazligi_mi(e) and sifreli_gorunur_mu(self.db_file):
                     # O-A2-2.a: anahtar YOKKEN şifreli dosya — eylem söyleyen ileti (davranış aynı: karantina YOK, yükselir).
-                    # Kapı: backend/server/tests/test_sifreli_DB_anahtar_YOKKEN_eylem_soyler_OA22a.py
+                    # Kapı: backend/server/tests/test_encrypted_DB_no_key_tells_action_OA22a.py
                     anahtarsiz_sifreli_iletisi(self.logger, self.db_file)
                 raise RuntimeError(f"Database initialization failed: {e}") from e
             self.logger.error("Hasta veritabani mevcut at-rest anahtariyla ACILAMADI (%s) → karantina denenecek.", e)
@@ -445,7 +445,7 @@ class PatientDatabase:
         (`_init_database`) yeniden kurulumu içeren işlem COMMIT edildikten SONRA `_parmak_izini_yaz` ile yazar.
         Eskiden burada, commit'ten ÖNCE yazılıyordu: commit düşerse yeniden kurma geri alınıyor ama dosya YENİ
         sürümü taşıyordu → sonraki açılışlar yeniden kurmuyor, hasta Türkçe aramada bulunamıyordu (ölçüldü).
-        Kapı: backend/server/tests/test_hasta_arama_turkce.py::test_KRITIK_D225_…"""
+        Kapı: backend/server/tests/test_patient_search_tr.py::test_KRITIK_D225_…"""
         cursor.execute("SELECT COUNT(*) FROM patient_search_index")
         count = cursor.fetchone()[0]
         # ⚠️ Parmak izi HMAC anahtarını VE normalize sürümünü kapsar: normalize mantığı
@@ -462,7 +462,7 @@ class PatientDatabase:
         # ⚠️ Y101 (S3 · O-A2-9.b, 2-C): parmak izi DOSYASI YOKKEN (silinmiş / okunamamış / taşımada geride kalmış) dolu indeks
         # de BİR KEZ yeniden kurulur — eskiden kurulmuyor, dosyaya güncel sürüm yazılıyordu → eski kuralla kurulmuş indeks bir
         # daha tazelenmiyordu (ölçüldü). Kurulumdan sonra dosya yazılır (D2.25: commit SONRASI) → tek seferlik.
-        # Kapı: backend/server/tests/test_arama_indeksi_PARMAK_IZI_YOKSA_bir_kez_kurulur_Y101.py.
+        # Kapı: backend/server/tests/test_search_index_built_once_if_no_fingerprint_Y101.py.
         if count == 0 or _stored_fp != _fp:
             if count > 0:
                 self.logger.warning(
@@ -490,19 +490,19 @@ class PatientDatabase:
             )
 
     # ⚠️ NORMALİZE SÜRÜMÜ — arama indeksi parmak-izine dahil (bkz. _ensure_search_index).
-    # ORTAK KAYNAK: `pemf_backend.common.turkce_metin.SURUM` (arama katlaması orada tek yerde tanımlı;
+    # ORTAK KAYNAK: `pemf_backend.common.turkish_text.SURUM` (arama katlaması orada tek yerde tanımlı;
     # aynı tuzak PDF rapor filtresinde de vardı — iki yüzey artık aynı fonksiyonu kullanır).
-    # Katlama mantığı her değişince `pemf_backend.common.turkce_metin.SURUM`ı ARTIR → sahadaki indeks açılışta
+    # Katlama mantığı her değişince `pemf_backend.common.turkish_text.SURUM`ı ARTIR → sahadaki indeks açılışta
     # KENDİLİĞİNDEN yeniden kurulur.
-    from pemf_backend.common.turkce_metin import SURUM as _SEARCH_NORM_VERSION
+    from pemf_backend.common.turkish_text import SURUM as _SEARCH_NORM_VERSION
 
     def _normalize_search_value(self, value: str) -> str:
-        """Arama token'ı — Türkçe-güvenli katlamaya delege eder (bkz. pemf_backend.common.turkce_metin).
+        """Arama token'ı — Türkçe-güvenli katlamaya delege eder (bkz. pemf_backend.common.turkish_text).
 
         ⚠️ TÜRKÇE COLLATION TUZAĞI (saha bulgusu 2026-08-30): `str.lower()` 'İ'yi birleşik-noktalı
         'i̇'ye, 'I'yı 'i'ye çeviriyordu → "İhsan" kaydedip "ihsan" arayan doktor hastayı bulamıyordu.
         Katlama TEK yerde toplandı ki PDF rapor filtresiyle ayrışmasın."""
-        from pemf_backend.common.turkce_metin import arama_katla
+        from pemf_backend.common.turkish_text import arama_katla
 
         return arama_katla(value)
 
@@ -622,7 +622,7 @@ class PatientDatabase:
         # ⚠️ D2.26 (B-3.108): `enc:` dalıyla AYNI zincir (birincil → legacy MAC-türevli anahtar). Eskiden burada YALNIZ
         # birincil anahtar deneniyordu → legacy anahtarla şifrelenmiş öneksiz alan '[okunamayan kayıt]' görünüyor ve
         # cihaz taşımada (get_all_patients → add_patient) yer-tutucu hedefe KALICI yazılıyordu (ölçüldü). `sessiz`:
-        # değer düz-metin de olabilir — başarısızlık ERROR değildir. Kapı: test_hasta_alani_ESKI_anahtar_oneksiz_COZULUR_D226.py
+        # değer düz-metin de olabilir — başarısızlık ERROR değildir. Kapı: test_patient_field_old_key_no_prefix_decoded_D226.py
         try:
             dec = self.config_manager._decrypt_value(value, sessiz=True)
         except Exception:
@@ -659,7 +659,7 @@ class PatientDatabase:
         Eski/elle duzenlenmis paketlerde bozuk `id` olabilir; tek bozuk satirin tum klinik
         gecmisinin tasinmasini engellemesi daha kotu olurdu.
 
-        Kilit: `backend/server/tests/test_ice_aktarma_hasta_uuid_zinciri.py` (karsit-kanit testleri dahil).
+        Kilit: `backend/server/tests/test_import_patient_uuid_chain.py` (karsit-kanit testleri dahil).
         """
         with self.lock:
             # Verilen id yalnizca GERCEK bir UUID ise onurlandirilir; aksi halde uretilir.
@@ -681,7 +681,7 @@ class PatientDatabase:
             #     aktarma anına SIFIRLANIYOR, KVKK'nın 5 yıllık inaktiflik saati baştan başlıyor, anonim hasta "anonim değil" oluyordu;
             #   · çözülemeyen alan (`_sifreli_ham`, bkz. `disa_aktarim_hastalari`) ÖZGÜN şifreli değeriyle AYNEN yazılır ve arama
             #     dizinine katılmaz — eskiden "[okunamayan kayıt]" yer tutucusu gerçek değer diye şifreleniyor, özgün değer kayboluyordu.
-            # Yeni hasta (patient_id yok) bugünkü gibi. Kapı: backend/server/tests/test_cihaz_tasima_hasta_satiri_EKSIKSIZ_D253.py
+            # Yeni hasta (patient_id yok) bugünkü gibi. Kapı: backend/server/tests/test_device_move_patient_row_complete_D253.py
             ice_aktarma = bool(_verilen)
             ham = patient_info.get("_sifreli_ham") if ice_aktarma else None
             ham = {k: v for k, v in (ham or {}).items() if k in self._ENCRYPTED_FIELDS and isinstance(v, str) and v}
@@ -705,7 +705,7 @@ class PatientDatabase:
             son_tedavi = _tarih("last_treatment_at", None)
             anonim = 1 if ice_aktarma and str(patient_info.get("anonymized") or 0) in ("1", "True", "true") else 0
             # SG.G1: yeni kayıtta isteğin profili (router), içe aktarmada paketteki değer AYNEN (cihaz taşıma korur).
-            from pemf_backend.database.profil import gecerli_profil
+            from pemf_backend.database.profile import gecerli_profil
 
             profil = gecerli_profil(patient_info.get("profil")) or ""
             dizin_icin = {k: ("" if k in ham else v) for k, v in patient_info.items()}
@@ -805,7 +805,7 @@ class PatientDatabase:
     def _profil_kosulu(profil: Optional[str]) -> tuple:
         """SG.G1: hasta listesi / sayımı / toplu silme için TEK profil koşulu (`database/profil.hasta_profilde_mi` ile aynı kural):
         yazılmış profil → yalnız o; boş (eski) kayıt → `ESKI_HASTA_PROFILLERI`. Profil yok → koşul YOK (eski istemci)."""
-        from pemf_backend.database.profil import ESKI_HASTA_PROFILLERI, gecerli_profil
+        from pemf_backend.database.profile import ESKI_HASTA_PROFILLERI, gecerli_profil
 
         p = gecerli_profil(profil)
         if not p:
@@ -930,7 +930,7 @@ class PatientDatabase:
                     # ⚠️ D2.27 (B-3.111): sonuç UPDATE'in KENDİ rowcount'undan, indeks tazelemesinden ÖNCE alınır. Tazeleme
                     # aynı imleçte DELETE (+ varsa INSERT) koşar → eskiden dönüş SON ifadenin sayısıydı: aranabilir
                     # alanları boş hastada 0 → False → uç "error", arayüz "hata oluştu" diyordu; oysa yazım COMMIT
-                    # edilmişti (ölçüldü). Kapı: backend/server/tests/test_hasta_kismi_guncelleme.py::test_KRITIK_D227_…
+                    # edilmişti (ölçüldü). Kapı: backend/server/tests/test_patient_partial_update.py::test_KRITIK_D227_…
                     guncellendi = cursor.rowcount > 0
                     if guncellendi:
                         self._refresh_search_index_for_patient(cursor, patient_id)
@@ -1065,7 +1065,7 @@ class PatientDatabase:
     def _silme_sonrasi_denetim_noktasi(self, conn, ne: str) -> bool:
         """D2.29 (Y13): silmeden sonra WAL denetim noktası (TRUNCATE) — `secure_delete` yeni sayfa sürümünü sıfırlar ama WAL kipinde
         eski sayfa denetim noktasına kadar ana dosyada, eklemenin çerçevesi WAL dosyasında durur (ölçüldü). Okuyucu varsa
-        tamamlanamayabilir → uyarı; silme sonucu DEĞİŞMEZ. (Tedavi DB'sindeki eşi: `thdb_ai_gecmisi._silme_sonrasi_denetim_noktasi`.)
+        tamamlanamayabilir → uyarı; silme sonucu DEĞİŞMEZ. (Tedavi DB'sindeki eşi: `thdb_ai_history._silme_sonrasi_denetim_noktasi`.)
         ⚠️ F2-4.3: TRUNCATE okuyucuyu beklerken yeni yazarları da bloklar → kısa bekleme (`DENETIM_NOKTASI_BEKLEME_MS`); tamamlanamazsa
         kalıcı işaret (F2-2.5) ve günlük bakımda yeniden."""
         try:
@@ -1169,7 +1169,7 @@ class PatientDatabase:
                     exc_info=True,
                 )
                 # ⚠️ Y121 (S-C.3 · D2.57): eskiden kimse yeniden denemiyordu — silinen kayıtlar süresiz dosyada kalıyordu.
-                # Kapı: backend/server/tests/test_hasta_DB_VACUUM_bekliyor_KALICI_Y121.py
+                # Kapı: backend/server/tests/test_patient_DB_VACUUM_pending_kept_Y121.py
                 self._vacuum_isaretini_yaz("1")
                 return silinen, False
 

@@ -22,10 +22,10 @@ import re
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.ortak.mt_dose_honesty import _APARATLAR, _SEANS_SAYISI, _rapor_ogeleri, _rapor_yolu
+from pemf_testkit.shared.mt_dose_honesty import _APARATLAR, _SEANS_SAYISI, _rapor_ogeleri, _rapor_yolu
 
 KOK = kok()
-from pemf_testkit import capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
+from pemf_testkit import cross as capraz  # noqa: E402  — kardeş-depo kaynakları için atlama yardımcısı
 
 # ── dayanak: mT gerçekten taşınmıyor ─────────────────────────────────────────
 
@@ -252,7 +252,7 @@ def test_klinik_ici_tablo_AYARLANAN_der_siddet_DEMEZ():
     # ⚠️ D5.59 (B-10.146): eskiden burada `'"Ayarlanan (mT)"' in pdf` vardı — I18N göçünden beri o dize YALNIZ bir YORUMDA (başlık
     # `ceviri.t("pdf.seans.ayarlananMt")`); başlık "Yoğunluk (mT)" literaline ya da başka anahtara çevrilse de YEŞİLDİ (ölçüldü).
     # Başlığın KENDİSİ rapor üretim yolunda (gerçek DB → generate_session_report → bobin tablosu başlık hücresi, TR + EN) ölçülür:
-    # backend/server/tests/test_pdf_rapor_URETIM_YOLU_kapilari_D5_59.py::test_KRITIK_D559a_bobin_kosu_tablosu_basligi_AYARLANAN_mT_rapor_yolunda.
+    # backend/server/tests/test_pdf_report_real_path_gates_D5_59.py::test_KRITIK_D559a_bobin_kosu_tablosu_basligi_AYARLANAN_mT_rapor_yolunda.
     # Burada kalan: "Şiddet (mT)" bir veri DİZESİ olarak geri gelmesin (yorum satırları elenir).
     #
     # ⚠️ Eskiden `pdf.split("table_data = [[")` ile ayrıştırılıyordu — `ruff format` listeyi
@@ -267,7 +267,7 @@ def test_CSV_basliklari_AYARLANAN_der():
     hr = (KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "history_router.py").read_text(encoding="utf-8")
     assert "Siddet(mT)" not in hr, "CSV basligi hala 'Siddet(mT)'"
     # I18N: CSV basligi kataloga tasindi — olcut GEVSEMEDI, yer degistirdi (kaynak anahtari KULLANIR + TR birebir "Ayarlanan(mT)" + EN dolu).
-    from pemf_testkit import i18n_yardimci as iy
+    from pemf_testkit import i18n_helper as iy
 
     iy.metin_kapisi(
         "backend/server/src/pemf_backend/api/history_router.py", "gecmis.csv.ayarlanan", "Ayarlanan(mT)", yuzey="sunucu"
@@ -288,8 +288,8 @@ def test_KRITIK_UI_alani_YALNIZ_KAYIT_oldugunu_soyler():
     """
     cs = capraz.oku("frontend/ui/src/screens/ControlScreen.tsx")
     # I18N: etiket kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (aynı alan etiketi `t(anahtar)`; kaynak anahtarı kullanıyor + TR birebir + EN dolu).
-    # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız capraz.py + c_soyucu.py kopyalar (dosya yoksa yukarıda atlanır).
-    from pemf_testkit import i18n_yardimci as iy
+    # İşlev içinde içe aktarım: meta kapılar (D404) asgari ağaca yalnız cross.py + c_strip.py kopyalar (dosya yoksa yukarıda atlanır).
+    from pemf_testkit import i18n_helper as iy
 
     iy.metin_kapisi(
         "frontend/ui/src/screens/ControlScreen.tsx", "kontrol.ekran.yogunlukKayit", "Yoğunluk (mT, yalnız kayıt)"

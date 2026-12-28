@@ -20,8 +20,8 @@ Bu dosya hasta gecmisini bir kez kaybettiren kod yolunda — davranis degisiklig
 ⚠️ OUTBOX "DRAIN-ONLY"DIR (sahip karari, bellek `pemf-dead-code-2026-07-12`): MEKANIZMA SILINMEZ.
 Bu modulu "kullanilmiyor" diye kaldirmayin. ⚠️ D6.60 (B-3.82, olculdu): bugun uretimde enqueue cagirani YOK
 (tek cagiran `SessionManager.start_session` / `end_session`; `SessionManager` ornegi kullanilmiyor) ve bosaltici
-(`get_pending_outbox_messages`) da cagrilmiyor — yalniz sayim ve olu-ileti budamasi (`thdb_bakim`) kosar.
-Kapi: backend/server/tests/test_database_README_ve_karisim_basliklari_GERCEK_D6_60.py (README satiri AST olcumune uyar).
+(`get_pending_outbox_messages`) da cagrilmiyor — yalniz sayim ve olu-ileti budamasi (`thdb_maint`) kosar.
+Kapi: backend/server/tests/test_database_README_and_mixed_titles_real_D6_60.py (README satiri AST olcumune uyar).
 
 `self` uzerinden kullandigi ve ANA SINIFTA kalan uyeler: `_ensure_write_guardrail`, `_get_connection`,
 `_retry_backoff_seconds`, `logger`.
@@ -34,8 +34,8 @@ import uuid
 from datetime import datetime
 from typing import Dict, List, Optional
 
-# SQLCipher + sqlite3 istisna demetleri TEK KAYNAKTAN (bkz. database/db_hatalari.py).
-from pemf_backend.database.db_hatalari import _DB_ERROR, _DB_INTEGRITY  # noqa: F401
+# SQLCipher + sqlite3 istisna demetleri TEK KAYNAKTAN (bkz. database/db_errors.py).
+from pemf_backend.database.db_errors import _DB_ERROR, _DB_INTEGRITY  # noqa: F401
 
 
 class OutboxKarisimi:
@@ -43,7 +43,7 @@ class OutboxKarisimi:
         """Uzun süreli dead outbox kayıtlarını temizle."""
         # ⚠️ D2.49 (B-3.1): süre <= 0 → "adım kapalı" — HİÇBİR şey silinmez. Eskiden `max(1, …)` 0'ı 1 GÜNE çeviriyordu:
         # çağıran "0 = kapalı" kuralını bir kez unutursa bir günden eski TÜMÜ gidiyordu (2026-08-17 doz olayı ve B2-1.6'da iki kez oldu).
-        # Kapı: backend/server/tests/test_silme_fonksiyonlari_SIFIRDA_hicbir_sey_silmez_D249.py
+        # Kapı: backend/server/tests/test_delete_functions_at_zero_delete_nothing_D249.py
         if int(retain_days) <= 0:
             return 0
         cutoff_ts = datetime.now().timestamp() - (int(retain_days) * 86400)
@@ -63,7 +63,7 @@ class OutboxKarisimi:
             self.logger.warning(f"Dead outbox retention temizleme uyarısı: {e}")
             return 0
         # Y204 (S-D5.5): geri dönüşsüz ölü-outbox silmesi denetim izine TEK satır — yalnız sayı + süre, YÜK (içerik) YOK; yalnız silinen
-        # turda. İz `with` DIŞINDA (`denetim_yaz` kilidi alır, istisna atmaz). Kapı: backend/server/tests/test_saklama_SENSOR_ve_OLU_OUTBOX_silmesi_IZ_birakir_Y204.py
+        # turda. İz `with` DIŞINDA (`denetim_yaz` kilidi alır, istisna atmaz). Kapı: backend/server/tests/test_retention_sensor_and_dead_outbox_delete_trail_Y204.py
         if removed:
             self.denetim_yaz(
                 "retention.olu_outbox_silindi", scope="otomatik", item_count=removed, detail={"gun": int(retain_days)}

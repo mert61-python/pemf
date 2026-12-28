@@ -380,7 +380,7 @@ def xai_ses_isi_haritasi(audio_path: str, pt_path: str | None = None,
     from pemf_ai.xai_utils.overlay import blend_to_array
 
     if pt_path is None:
-        from pemf_ai.xai_utils.pt_yolu import pt_coz
+        from pemf_ai.xai_utils.pt_path import pt_coz
 
         pt_path = pt_coz("ai_hub/inference_cat_sound/EfficientNet_Lite0.pt")
 

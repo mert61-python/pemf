@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { Link } from 'react-router-dom'
 import { COMPANY, FAQ, FAQ_KUMELERI } from '../config'
-import { SayfaBasi } from '../components/SayfaParcalari'
+import { SayfaBasi } from '../components/PageParts'
 import { useTranslation } from 'react-i18next'
 
 /** SSS kümesi → başlığının katalog anahtarı. */

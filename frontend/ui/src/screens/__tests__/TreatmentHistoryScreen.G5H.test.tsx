@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 E:G5-H — Seans Geçmişi (TreatmentHistoryScreen): UX-079 (boş listede ölü dışa aktarma / klasör düğmesi yok; ileti + tek düğme).
- * ⚠️ Beklenen metinler katalogdan (`i18n.t`); ortak yardımcılar `hastaEkraniAparati`.
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`); ortak yardımcılar `patientScreenRig`.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -30,8 +30,8 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: jest.fn() }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: jest.fn() }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///", downloadAsync: jest.fn(), deleteAsync: jest.fn() }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
@@ -41,8 +41,8 @@ import React from "react";
 import i18n from "i18next";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { profilSozlugu } from "@/utils/profilSozlugu";
-import { ARASTIRMA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { ARASTIRMA, SAHIP, VET, type Kip } from "./patientScreenRig";
 
 const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
   id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",

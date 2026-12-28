@@ -13,15 +13,15 @@ import time
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
-from pemf_testkit.dongu_tek_tur import bir_tur_kos
+from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.loop_one_turn import bir_tur_kos
 
 START = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
 
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     real = time.monotonic
@@ -144,7 +144,7 @@ def test_two_groups_at_the_same_moment_never_leave_the_card_with_another_end(o, 
 
 def test_an_emergency_stop_during_the_change_wins(o, monkeypatch):
     """ACİL DURDUR, seans denetimi ile canlı yazım arasında gelir: süre yazılmaz, istemcinin aldığı son durum "sürüyor" değildir."""
-    from pemf_backend.device import estop_mandali, live_state
+    from pemf_backend.device import estop_latch, live_state
 
     _start(o)
     real, results = live_state.sure_degisti, []
@@ -153,9 +153,9 @@ def test_an_emergency_stop_during_the_change_wins(o, monkeypatch):
     def raced(*a, **k):
         stop.start()
         limit = time.monotonic() + 5
-        while not estop_mandali.mandalli_mi() and time.monotonic() < limit:
+        while not estop_latch.mandalli_mi() and time.monotonic() < limit:
             time.sleep(0.005)
-        assert estop_mandali.mandalli_mi(), "ölçüm aracı: ACİL DURDUR mandalı kurulmadı"
+        assert estop_latch.mandalli_mi(), "ölçüm aracı: ACİL DURDUR mandalı kurulmadı"
         results.append(real(*a, **k))
         return results[-1]
 
@@ -171,16 +171,16 @@ def test_an_emergency_stop_during_the_change_wins(o, monkeypatch):
 
 def test_a_change_asked_before_a_stop_is_not_written_after_it(o):
     """Bayat niyet: istek alındıktan sonra durdurma geldi (nesil ilerledi), mandal sonradan sıfırlandı."""
-    from pemf_backend.device import estop_mandali, live_state
+    from pemf_backend.device import estop_latch, live_state
 
     _start(o)
-    asked = estop_mandali.nesil()
+    asked = estop_latch.nesil()
     end = time.monotonic() + 290  # 4 dk 50 sn: ekranda 5 dakika
-    estop_mandali.nesil_artir()
+    estop_latch.nesil_artir()
     o.ws.clear()
     assert live_state.sure_degisti(end, asked) is False
     assert _card(o)["durationSec"] == 1200 and not _published(o)
-    assert live_state.sure_degisti(end, estop_mandali.nesil()) is True
+    assert live_state.sure_degisti(end, estop_latch.nesil()) is True
     assert (_card(o)["durationSec"], _card(o)["remainingMin"]) == (pytest.approx(290, abs=1), 5)
 
 

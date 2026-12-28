@@ -19,8 +19,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
-from pemf_testkit.kd_kalibrasyon_yardimci import (
+from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.kd_calibration_helper import (
     kd_gecerli_kalibrasyon,  # noqa: F401,E402  KD · Y259: kalibrasyon ön koşulu sağlanmış (bu dosya başka kuralı ölçer)
 )
 
@@ -47,7 +47,7 @@ def _bayrak(mp, deger):
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), list(P7), 0.5))
@@ -83,7 +83,7 @@ def _gpu_kolu(o, monkeypatch):
             gpu["em_kedi"] += 1
         raise AssertionError(f"aparat: beklenmeyen senkron GPU çağrısı {url!r}")
 
-    from pemf_backend.ai import ai_client, ai_pro_hedef
+    from pemf_backend.ai import ai_client, ai_pro_target as ai_pro_hedef
 
     monkeypatch.setattr(o.air, "ai_service_enabled", lambda: True)
     monkeypatch.setattr(ai_client, "_post_sync", _servis)
@@ -222,19 +222,19 @@ def test_KARSIT_Y142_bayrak_ACIKKEN_oneri_ve_durum_SURUS_ACIK_der(o, monkeypatch
 
 
 def test_KRITIK_Y142_EN_ALT_KAT_muhurlu_kedi_seansinda_surus_BOBIN_SURMEZ(o, monkeypatch):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     _bayrak(monkeypatch, "0")
     ap.muhurlu_seans_yaz(o.api, sure_dk=10, model="kedi")
     once = ap.paket_sayisi(o)
-    with estop_mandali.surus_baglami(estop_mandali.nesil()):
+    with estop_latch.surus_baglami(estop_latch.nesil()):
         surulen = o.air._drive_coils_ai_pro(D7, P7)
     assert surulen == [] and not ap.surus_paketleri(o, once) and not ap.calisan(o), (
         f"bayrak kapalıyken mühürlü kedi seansı EN ALT katta sürüldü: {surulen} çalışan={ap.calisan(o)}"
     )
     # Mühürde model YOKSA (eski seans) kedi sayılır → yine sürülmez.
     ap.muhurlu_seans_yaz(o.api, sure_dk=10, model="")
-    with estop_mandali.surus_baglami(estop_mandali.nesil()):
+    with estop_latch.surus_baglami(estop_latch.nesil()):
         assert o.air._drive_coils_ai_pro(D7, P7) == [] and not ap.calisan(o)
 
 
@@ -269,10 +269,10 @@ def test_KRITIK_Y142_kare_yolu_muhurlu_kedi_seansinda_SURMEZ_ve_seans_SURULEBILI
 
 def _dongu_bir_tur(o, monkeypatch):
     """GERÇEK `_ai_pro_loop` bir tur (sahte kamera; mühür + döngü mührü VAR) → (uyku, hatalar, önceki paket sayısı)."""
-    from pemf_backend.ai import ai_pro_hedef
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
+    from pemf_backend.device import estop_latch
 
-    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+    from pemf_testkit.loop_one_turn import bir_tur_kos
 
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
 
@@ -295,7 +295,7 @@ def _dongu_bir_tur(o, monkeypatch):
     o.air._ai_relocalize = True
     ap.muhurlu_seans_yaz(o.api, sure_dk=10, model="kedi", onay_hedefi=2)
     monkeypatch.setattr(o.air, "_ai_dongu_no", o.air._ai_dongu_no + 1)
-    muhur = {"nesil": estop_mandali.nesil(), "onay": "test-onay", "dongu": o.air._ai_dongu_no, "hedef": 2}
+    muhur = {"nesil": estop_latch.nesil(), "onay": "test-onay", "dongu": o.air._ai_dongu_no, "hedef": 2}
     o.air._ai_loop_active = True
     once = ap.paket_sayisi(o)
     try:
@@ -341,7 +341,7 @@ def test_KARSIT_Y142_bayrak_ACIKKEN_GPU_acik_ODAK_muhurlu_kedi_GERCEK_saglayicid
     """Karşıt kanıt (GPU servisi AÇIK, doz yolu GERÇEK sağlayıcıdan): bayrak açıkken ODAK mühürlü kedi seansı 7 bobini ODAK planıyla
     sürer → `..._GPU_kolu_dahil_baslatma_REDDEDILIR` boşuna yeşil değil. AP-17 (sahip 14 Kasım, BİLİNÇLİ sözleşme değişikliği): sürüş
     kaynağı yalnız ODAK — hocanın em_kedi modeli (GPU servisi) ÇAĞRILMAZ (eski hâli "GPU kolu em_kedi ile SÜRER" idi)."""
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     _bayrak(monkeypatch, "1")
     gpu = _gpu_kolu(o, monkeypatch)
@@ -404,7 +404,7 @@ def test_KRITIK_Y142_ELLE_seans_ve_ACIL_DURDUR_ETKILENMEZ(o, monkeypatch):
 
 def test_KRITIK_Y142_ARASTIRMA_saglayicisi_kedi_bayragindan_ETKILENMEZ(o, monkeypatch):
     """Kedi bayrağı KAPALI, araştırma bayrağı AÇIK → araştırma modeli bugünkü gibi başlar ve sürer."""
-    from pemf_backend.ai import ai_pro_hedef
+    from pemf_backend.ai import ai_pro_target as ai_pro_hedef
 
     class _Sag:
         ad = "sahte"

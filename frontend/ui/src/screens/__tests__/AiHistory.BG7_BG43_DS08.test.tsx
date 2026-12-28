@@ -25,9 +25,9 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
-import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
-import { tarihSaatMetni } from "@/utils/tarihBicimi";
-import { ARASTIRMA, SAHIP, VET, type Kip } from "./hastaEkraniAparati";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
+import { tarihSaatMetni } from "@/utils/dateFormat";
+import { ARASTIRMA, SAHIP, VET, type Kip } from "./patientScreenRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const kayit = (id: number, ek: Record<string, unknown> = {}) => ({

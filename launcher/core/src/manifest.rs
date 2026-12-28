@@ -16,15 +16,15 @@ use crate::platform;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ManifestError {
-    #[error("{}", crate::dil::t_ile("rust.manifest.ayristirilamadi", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.manifest.ayristirilamadi", &[("hata", &(.0).to_string())]))]
     Json(#[from] serde_json::Error),
-    #[error("{}", crate::dil::t_ile("rust.manifest.alanYok", &[("alan", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.manifest.alanYok", &[("alan", &(.0).to_string())]))]
     MissingField(&'static str),
-    #[error("{}", crate::dil::t_ile("rust.manifest.platformPaketiYok", &[("platform", &(.platform).to_string()), ("available", &(.available).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.manifest.platformPaketiYok", &[("platform", &(.platform).to_string()), ("available", &(.available).to_string())]))]
     UnsupportedPlatform { platform: String, available: String },
-    #[error("{}", crate::dil::t_ile("rust.manifest.profilYok", &[("profile", &(.profile).to_string()), ("available", &(.available).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.manifest.profilYok", &[("profile", &(.profile).to_string()), ("available", &(.available).to_string())]))]
     UnknownProfile { profile: String, available: String },
-    #[error("{}", crate::dil::t_ile("rust.manifest.sha256Gecersiz", &[("key", &(.key).to_string()), ("got", &format!("{:?}", .got))]))]
+    #[error("{}", crate::lang::t_ile("rust.manifest.sha256Gecersiz", &[("key", &(.key).to_string()), ("got", &format!("{:?}", .got))]))]
     BadDigest { key: String, got: String },
 }
 
@@ -73,8 +73,8 @@ pub struct LauncherInfo {
     /// Dilim kurulum kimliğinden türer → KARARLIDIR (aynı cihaz hep aynı dilimde).
     #[serde(default = "yuzde_yuz")]
     pub rollout: u8,
-    /// GÜNCELLEME ONAYI (Y254 a, 2026-11-06): onay penceresinin kısa sürüm notu — kaynak `docs/surum_notlari.json`
-    /// (`launcher.<sürüm>`), yayında `tools/release/surum_notlari.py baslatici` manifest'e yazar. `notes` Türkçe, `notes_en` İngilizce
+    /// GÜNCELLEME ONAYI (Y254 a, 2026-11-06): onay penceresinin kısa sürüm notu — kaynak `docs/release_notes.json`
+    /// (`launcher.<sürüm>`), yayında `tools/release/release_notes.py baslatici` manifest'e yazar. `notes` Türkçe, `notes_en` İngilizce
     /// (mobil bloğuyla AYNI adlar). Opsiyonel: yoksa pencere notsuz açılır (eski manifest kırılmaz).
     #[serde(default)]
     pub notes: Option<String>,
@@ -122,7 +122,7 @@ pub struct Manifest {
     pub layers: HashMap<String, RuntimeLayers>,
     /// profil adı -> model paketi
     pub models: HashMap<String, Package>,
-    /// FAZ 4.5 (2026-08-26, scratch-entegrasyon-plani.md): profil adı -> EK model
+    /// FAZ 4.5 (2026-08-26, scratch-integration-plan.md): profil adı -> EK model
     /// zip'leri. GitHub release asset sınırı 2 GiB (ÖLÇÜLDÜ: HTTP 422) büyük PT'leri
     /// (renal 858MB + scratch CPN 872MB) tek research.zip'e sığdırmıyor. `models`
     /// girdisi AYNEN kalır (ana zip); parçalar bu OPSİYONEL alanda gelir — layers
@@ -140,9 +140,9 @@ pub struct Manifest {
     /// güncellemeye ZORLAMAKTIR. Bu alan doluysa ve kurulu sürüm ondan eskiyse güncelleme
     /// `rollout` dilimine BAKILMAKSIZIN uygulanır.
     pub min_supported_version: Option<String>,
-    /// GÜNCELLEME ONAYI (Y254 a): uygulama (`version`) için kısa sürüm notu — kaynak `docs/surum_notlari.json` `app.<sürüm>.kart` /
+    /// GÜNCELLEME ONAYI (Y254 a): uygulama (`version`) için kısa sürüm notu — kaynak `docs/release_notes.json` `app.<sürüm>.kart` /
     /// `kart_en` (K7: TAM `notes` 880 × 600 kartta onay düğmelerini alt çubuğun arkasına itti — kullanılmaz), yayında
-    /// `tools/release/surum_notlari.py uygulama` yazar (karta sığmazsa yazmaz). `notes` Türkçe, `notes_en` İngilizce. Opsiyonel (yoksa onay
+    /// `tools/release/release_notes.py uygulama` yazar (karta sığmazsa yazmaz). `notes` Türkçe, `notes_en` İngilizce. Opsiyonel (yoksa onay
     /// penceresi uygulama satırını notsuz gösterir).
     pub notes: Option<String>,
     pub notes_en: Option<String>,

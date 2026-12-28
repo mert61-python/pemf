@@ -17,7 +17,7 @@ import threading
 import time
 from pathlib import Path
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ class AuthDB:
     # kilitli DB'de tek okuma ~26 sn sürüyor, döngü donuyor ve ACİL DURDUR isteği bekliyordu (ölçüldü: 24–85 sn; Ö.4-Y8).
     # Bu okuma `self._lock`'u BEKLEMEZ (her çağrı kendi bağlantısı; WAL okuyucuları yazıcıyla eşzamanlı güvenli), journal
     # pragması yapmaz (WAL kalıcıdır, `_init` kurar), dosya YARATMAZ (`mode=rw`), kısa zaman aşımıyla düşer ve bağlantıyı
-    # kapatır → çağıran FAIL-CLOSED (B2-1.1). Kapı: backend/server/tests/test_kimlik_DB_KILITLIYKEN_ACIL_DURDUR_BEKLEMEZ_B2B2_1.py
+    # kapatır → çağıran FAIL-CLOSED (B2-1.1). Kapı: backend/server/tests/test_auth_DB_locked_estop_no_wait_B2B2_1.py
     _KATI_OKUMA_BEKLEME_SN = 0.25
 
     def _kati_baglan(self):
@@ -81,7 +81,7 @@ class AuthDB:
         # yönlendirilmiş %APPDATA%; `\\?\` öneki) URI'nin otorite alanı dolar ve SQLite reddeder ("invalid uri authority") →
         # her kimlik kararı fail-closed kalıyordu (operatörsüz klinik dahil 428). `abspath`: `resolve()` eşlenmiş ağ sürücüsünü
         # UNC'ye çözerdi. `\\` dalı `_conn` ile aynı düz yolu açar; dosya YOKSA açmaz (yaratmasın — `mode=rw` eşdeğeri).
-        # Kapı: backend/server/tests/test_kimlik_DB_UNC_yolunda_KATI_okuma_ACILIR_B2B2_3.py
+        # Kapı: backend/server/tests/test_auth_DB_UNC_path_strict_read_opens_B2B2_3.py
         yol = os.path.abspath(str(self.db_path))
         if yol.startswith("\\\\"):
             if not os.path.isfile(yol):
@@ -98,7 +98,7 @@ class AuthDB:
     # birden çok katı okuma (beyanlı değerlendirme 3) × eşzamanlı istek ÇARPILIYOR (ölçüldü: kilitte 3 istemciyle ACİL DURDUR
     # 12,9 sn). Bir katı okuma düşünce aynı dosyaya kısa süre (bekletme) yeniden GİDİLMEZ: okuma hemen hata verir → çağıran yine
     # FAIL-CLOSED; döngü kilitte en çok bir okuma süresi tutulur. Başarılı okuma bekletmeyi kaldırır; yol değişince uygulanmaz.
-    # Kapı: backend/server/tests/test_kimlik_DB_KILITLIYKEN_ESZAMANLI_beyanli_istekler_ACIL_DURDUR_BEKLEMEZ_C2_3_1.py
+    # Kapı: backend/server/tests/test_auth_DB_locked_concurrent_claimed_estop_no_wait_C2_3_1.py
     _KATI_ARIZA_BEKLETME_SN = 1.0
     _kati_ariza = None  # (db yolu, monotonik bitiş) — son katı okuma arızası
 
@@ -128,7 +128,7 @@ class AuthDB:
         try:
             # S-F2-2.4 (2-F incelemesi · Y13): çıkarılan hekimin e-postası / adı / PIN özeti serbest bırakılan sayfada kalmasın (tedavi ve
             # hasta DB'leriyle aynı). İLK sırada: WAL kipi kilitte düşse de kurulur.
-            # Kapı: backend/server/tests/test_kimlik_DB_operator_cikarma_DOSYADA_kalinti_birakmaz_SF224.py
+            # Kapı: backend/server/tests/test_auth_DB_operator_remove_no_residue_in_file_SF224.py
             c.execute("PRAGMA secure_delete=ON")
             c.execute("PRAGMA journal_mode=WAL")
             c.execute("PRAGMA busy_timeout=5000")
@@ -253,7 +253,7 @@ class AuthDB:
 
         `kati=True`: okuma hatası YUTULMAZ (bkz. `operator_exists`) — boş liste "operatörsüz klinik" (Kural 2) demektir;
         auth DB okunamazken `[]` dönmek kayıtlı operatörlü kliniği sessizce operatörsüz sayıyordu (ölçüldü: jetonsuz LAN
-        isteği başka hekimin hastasını sildi). Kapı: backend/server/tests/test_kimlik_kapisi_GERCEK_auth_arizasi_FAIL_CLOSED_B221.py."""
+        isteği başka hekimin hastasını sildi). Kapı: backend/server/tests/test_id_gate_real_auth_fault_fail_closed_B221.py."""
         sql = (
             "SELECT email, display_name, enrolled_at, last_active, locked_until "
             "FROM device_operators ORDER BY last_active DESC, email ASC"

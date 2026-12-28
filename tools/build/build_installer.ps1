@@ -135,7 +135,7 @@ if ($env:PEMF_BUILD_PYTHON) {
 }
 if ($env:PEMF_PYTHON) { $PythonCandidates += $env:PEMF_PYTHON }
 # C1 (B §d-11): ölü adaylar (myenv — 2026-08-01'de silindi · C:\build_envs) ve PATH'teki "python"a SESSİZ düşüş kaldırıldı
-# (Windows'ta PATH'teki python çoğu zaman Store yönlendiricisi). Yorumlayıcı = KÖK\python.exe (kur.ps1 kurar).
+# (Windows'ta PATH'teki python çoğu zaman Store yönlendiricisi). Yorumlayıcı = KÖK\python.exe (setup.ps1 kurar).
 $PythonCandidates += @(
     (Join-Path (Split-Path -Parent $ProjectRoot) "python.exe")    # embedded (klasor koku) — ASIL
 )
@@ -246,8 +246,8 @@ Write-Step "React Frontend Web Export"
 # Olculdu: `frontend/` 15 commit GERIDE idi -> arayuz degisiklikleri masaustu paketine HIC
 # ULASMIYORDU (dogrulanan ornek: web'de canli ses kaydi coken hata `pf/`de duzeltildi ama
 # paket eski agactan uretiliyordu). Ikinci klon kaldirildi; tekrar olusmasi
-# tools/build/tests/test_frontend_tek_kaynak.py ile kilitlendi.
-# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tools/build/tests/test_installer_frontend_aynalama.py)
+# tools/build/tests/test_frontend_one_source.py ile kilitlendi.
+# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tools/build/tests/test_installer_frontend_mirror.py)
 $FrontendDir = Join-Path $ProjectRoot "frontend/ui"
 
 if ($env:PEMF_SKIP_FRONTEND -eq '1') {
@@ -389,13 +389,13 @@ Write-OK "Klasor boyutu: $DirSizeMB MB ($FileCount dosya)"
 # --- Adim 6.5: Release Artifact Config/Secret Kontrolu ---
 Write-Step "Release Artifact Config/Secret Kontrolu"
 
-# 18K K4 · D3.26 + D3.43 · Y38: sir taramasi TEK KAYNAK `tools\build\paket_sir_taramasi.py` (make_base_zip / make_manifest ile AYNI
+# 18K K4 · D3.26 + D3.43 · Y38: sir taramasi TEK KAYNAK `tools\build\package_secrets.py` (make_base_zip / make_manifest ile AYNI
 # kural): yasak dosya adi (pemf_secrets*.json, credentials*.json, .env*, Secrets.h, cloud_mqtt_provision*, hivemq_users*,
 # mosquitto_passwords*, bridge_hivemq*), config\credentials\ dizini, _internal\config\config.json / _internal\data\config.json ya da
 # metin dosyasinda HF / GitHub belirteci -> Write-Fail (cikis 1). Eskiden ad isabeti yalniz UYARIYDI ve uyari her derlemede iki
 # mosquitto.conf yuzunden yandigi icin gercek isabet gurultude kayboluyordu; mosquitto.conf / mosquitto_acl.conf artik gerekceli izin
 # listesinde (kimlik / parola yok). Deger YAZDIRILMAZ (yalniz konum + tur). Cikis kodu $LASTEXITCODE ile okunur.
-$SirTaramasi = Join-Path $ProjectRoot "tools\build\paket_sir_taramasi.py"
+$SirTaramasi = Join-Path $ProjectRoot "tools\build\package_secrets.py"
 & $PythonExe $SirTaramasi $OutputDir
 if ($LASTEXITCODE -ne 0) {
     Write-Fail "Release artifact icinde SIR bulundu (yukaridaki [SIR] satirlari) - paket YAYINLANAMAZ; dosyayi derleme agacindan cikarin."

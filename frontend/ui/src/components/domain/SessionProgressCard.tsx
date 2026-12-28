@@ -7,11 +7,11 @@
 import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easing as RNEasing } from "react-native";
 import { useEffect as useEff, useRef as useR, type RefObject } from "react";
 import { colors, spacing, typography, rf, rs } from "@/theme/tokens";
-import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/yogunlukGosterimi";
-import { hedefEtiketi, modEtiketi } from "@/utils/seansDegerEtiketi";
+import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
+import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
-import { kritikMetin, useKritikDil } from "@/i18n/kritik";
-import { ondalikMetni } from "@/i18n/dil";
+import { kritikMetin, useKritikDil } from "@/i18n/critical";
+import { ondalikMetni } from "@/i18n/lang";
 import type { BaslatmaTuru } from "@/types/domain";
 
 interface Props {

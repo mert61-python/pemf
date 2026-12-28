@@ -1,9 +1,9 @@
 ﻿<#
-  test.ps1 — PEMF Vet testlerini CI ile AYNI bayraklarla koşar (C1 · istem 91 · PLAN-C §e). Bayraklar tools\ci\ci_sozlesmesi.json'dan
-  (`pytest_bayraklari`, `cargo_test`) — CI (tests.yml) ile tek kaynak; kapı tools\ci\tests\test_C1_tasinabilirlik_KUR_TEST.py.
+  test.ps1 — PEMF Vet testlerini CI ile AYNI bayraklarla koşar (C1 · istem 91 · PLAN-C §e). Bayraklar tools\ci\ci_contract.json'dan
+  (`pytest_bayraklari`, `cargo_test`) — CI (tests.yml) ile tek kaynak; kapı tools\ci\tests\test_C1_portability_setup.py.
 
     .\test.ps1                 # = -Tam: pytest (bütün test kökleri) + jest (frontend\ui) + vitest (frontend\web) + cargo test (launcher)
-    .\test.ps1 -Hizli          # CI hızlı kümesi (tools\ci\ci_hizli_kume.py — değişen dosyalara göre pytest alt kümesi)
+    .\test.ps1 -Hizli          # CI hızlı kümesi (tools\ci\ci_quick_set.py — değişen dosyalara göre pytest alt kümesi)
     .\test.ps1 -Alan launcher  # alanın kendi pytest'leri (aşağıda $AlanKok) + launcher → cargo · frontend → jest + vitest · firmware → kart
                                # yazılımı koşum takımını kullanan öteki testler
     .\test.ps1 -Kuru           # komutları YAZ, koşma
@@ -28,13 +28,13 @@ if (-not (Test-Path $Py) -and (Test-Path (Join-Path $Depo '.git') -PathType Leaf
     $ust = Join-Path (Split-Path -Parent (Split-Path -Parent $Depo)) 'python.exe'   # worktree KÖK\is\<ad> (TK1)
     if (Test-Path $ust) { $Py = $ust }
 }
-$Ci = Get-Content (Join-Path $Depo 'tools\ci\ci_sozlesmesi.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$Ci = Get-Content (Join-Path $Depo 'tools\ci\ci_contract.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $PytestBayrak = @($Ci.pytest_bayraklari)
 $CargoTest = @($Ci.cargo_test)
 $env:PYTHONIOENCODING = 'utf-8'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 $Kirmizi = New-Object System.Collections.ArrayList
-# Alan → pytest kökleri (birleşimi pyproject testpaths; kapı tools\ci\tests\test_C10_test_yerlesimi.py)
+# Alan → pytest kökleri (birleşimi pyproject testpaths; kapı tools\ci\tests\test_C10_test_layout.py)
 $AlanKok = @{
     backend  = @('backend\server\tests')
     ai       = @('backend\ai\tests')
@@ -55,12 +55,12 @@ function Kos([string]$Ad, [string]$Dizin, [string]$Exe, [string[]]$Argv) {
 }
 
 if (-not ($Hizli -or $Alan)) { $Tam = $true }
-if (-not $Kuru -and -not (Test-Path $Py)) { Write-Host "[KIRMIZI] Python yok: $Py. EYLEM: .\kur.ps1" -ForegroundColor Red; exit 1 }
+if (-not $Kuru -and -not (Test-Path $Py)) { Write-Host "[KIRMIZI] Python yok: $Py. EYLEM: .\setup.ps1" -ForegroundColor Red; exit 1 }
 
 if ($Hizli) {
     $kume = Join-Path ([IO.Path]::GetTempPath()) ("pemf-hizli-kume-{0}.txt" -f $PID)
     $dal = (& git -C $Depo rev-parse --abbrev-ref HEAD) 2>$null
-    Kos 'hızlı küme seçimi' '.' $Py @('tools\ci\ci_hizli_kume.py', 'kip', '--olay', 'push', '--dal', "$dal", '--kume-dosyasi', $kume)
+    Kos 'hızlı küme seçimi' '.' $Py @('tools\ci\ci_quick_set.py', 'kip', '--olay', 'push', '--dal', "$dal", '--kume-dosyasi', $kume)
     if ($Kuru -or (Test-Path $kume)) { Kos 'pytest (hızlı küme)' '.' $Py (@('-m', 'pytest', "@$kume") + $PytestBayrak + @("--junitxml=$Junit")) }
     else { Write-Host "  hızlı küme yok (tam kip seçildi) → tam pytest" -ForegroundColor Yellow; Kos 'pytest' '.' $Py (@('-m', 'pytest') + $PytestBayrak + @("--junitxml=$Junit")) }
     if (Test-Path $kume) { Remove-Item -LiteralPath $kume }
@@ -86,7 +86,7 @@ if ($Tam -or $Alan -eq 'launcher') {
 }
 if ($Alan -eq 'firmware') {
     $fw = Join-Path ([IO.Path]::GetTempPath()) ("pemf-fw-{0}.txt" -f $PID)
-    Kos 'kart yazılımı test listesi' '.' $Py @('tools\ci\ci_hizli_kume.py', 'firmware-testleri', '--kume-dosyasi', $fw)
+    Kos 'kart yazılımı test listesi' '.' $Py @('tools\ci\ci_quick_set.py', 'firmware-testleri', '--kume-dosyasi', $fw)
     Kos 'pytest (kart yazılımı)' '.' $Py (@('-m', 'pytest') + $AlanKok['firmware'] + @("@$fw") + $PytestBayrak + @("--junitxml=$Junit"))
     if (Test-Path $fw) { Remove-Item -LiteralPath $fw }
 }

@@ -20,11 +20,11 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from pemf_backend.device.stm32_kimlik import PAKET_RED_CRC_ESIGI, banner_ayristir
+from pemf_backend.device.stm32_id import PAKET_RED_CRC_ESIGI, banner_ayristir
 
 BAUD = 115200
 
-#: T-a (Tezgâh-2 #1, 2026-10-23) — SERVİS ARAÇLARININ (kimlik betiği, `stm_yak` yakma sonrası doğrulaması) yoklama sayısı red eşiğinin
+#: T-a (Tezgâh-2 #1, 2026-10-23) — SERVİS ARAÇLARININ (kimlik betiği, `stm_put` yakma sonrası doğrulaması) yoklama sayısı red eşiğinin
 #: ÜÇ KATI. Saha imajlı kart telemetri basarken NACK'i DÜŞÜRÜR (eski firmware TX meşgulken yanıtı atar): 3 yoklamaya 2 `STM_NACK: CRC`
 #: geldi, eşik (3) dolmadı → eski kart "doğrulanamadı" sayıldı, uyumsuz ikili kartta KALDI. Kabul / red görülünce yoklama erken biter.
 #: Backend el sıkışması BUNU KULLANMAZ (bkz. `stm32_transport.DOGRULAMA_*` notu: ACİL DURDUR gecikmesi + geç NACK sızıntısı).
@@ -33,7 +33,7 @@ ARAC_DOGRULAMA_YOKLAMA_SAYISI = 3 * PAKET_RED_CRC_ESIGI
 ARAC_OKUMA_ZAMAN_ASIMI_SN = 0.3
 
 #: Banner'ın yanı sıra toplanan ilgi çekici satırlar (tanılama için). TD1: `STM_ID` (Y68 kimlik yanıtı) ve `STM_OK` (paket
-#: kabulü) de toplanır — uyum kararı bunlardan verilir (`pemf_backend.device.stm32_kimlik.satirlardan_karar`).
+#: kabulü) de toplanır — uyum kararı bunlardan verilir (`pemf_backend.device.stm32_id.satirlardan_karar`).
 ILGI_ANAHTARLARI = ("STM_READY", "STM_ID", "STM_OK", "STM_NACK", "STM_SENS", "STM_ERR", "STM_TELE")
 
 
@@ -104,7 +104,7 @@ def kart_dogrula(port: str, sure: float = 12.0) -> tuple[list[str], dict]:
     banner'dan "doğruladı". (1) `sure` boyunca banner beklenir (kart RESET'te basar; resetsiz kart basmaz — yine de doğrulanır),
     (2) backend'in el sıkışmasıyla AYNI doğrulama yoklaması (`Stm32SerialTransport._dogrulama_yoklamasi`): Y68 kimlik sorgusu +
     en çok `ARAC_DOGRULAMA_YOKLAMA_SAYISI` sıfır-duty paketi (STOP — çıkışlara güvenli; T-a: red eşiğinin üç katı — eski kart telemetri
-    basarken NACK düşürür). Karar çağıranda: `stm32_kimlik.satirlardan_karar(satirlar)`.
+    basarken NACK düşürür). Karar çağıranda: `stm32_id.satirlardan_karar(satirlar)`.
     ⚠️ Seri port TEK KULLANICILIDIR: backend çalışıyorsa `SerialException` yükselir (çağıran "port meşgul" der)."""
     import serial  # yerel import: modül, pyserial olmayan ortamda da import edilebilsin
 

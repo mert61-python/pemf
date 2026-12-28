@@ -31,9 +31,9 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ isExpert: true, isResearcher: false }) }));
 const mockIndir = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockIndir(...a) }));
 let mockBuMakine = true;
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockBuMakine }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockBuMakine }));
 jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///", downloadAsync: jest.fn(), deleteAsync: jest.fn() }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
 
@@ -41,8 +41,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { disaAktarMenusunuAc, klasoruAc, pdfIndir } from "./gecmisEkraniAparati";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { disaAktarMenusunuAc, klasoruAc, pdfIndir } from "./historyScreenRig";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };

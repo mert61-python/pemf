@@ -21,7 +21,7 @@ import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeL
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
-import { SecimCubugu, SelectionPanel } from "@/components/ui/SecimCubugu";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/components/ui/ToastProvider";
 import { canAccess } from "@/config/access";
@@ -30,32 +30,32 @@ import { useAuth } from "@/context/AuthContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
-import { useCokluSecim } from "@/hooks/useCokluSecim";
+import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSidePanel } from "@/hooks/useSidePanel";
-import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistorySinirlari";
+import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendKonumu";
+import { backendBuMakinede } from "@/services/backendPlace";
 import { serviceConfig } from "@/services/config";
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
-import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/gecmisHastaSuzgeci";
-import { sahipYazisi } from "@/utils/hastaKimligi";
+import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/pastPatientFilter";
+import { sahipYazisi } from "@/utils/patientIdentity";
 import {
   baskaHekimSilmeMetni, inScope, kimlikIstemi, kimlikIstemiMetni, silinebilir, silinmeyecekNotu, silmeKimlikIstemiMetni,
 } from "@/utils/patientScope";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
-import { mergeSessions, seansHastaEslesmesi } from "@/utils/seansHastasi";
-import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
+import { mergeSessions, seansHastaEslesmesi } from "@/utils/sessionPatient";
+import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/sessionRow";
 import { searchableDates, splitBySearch } from "@/utils/searchTier";
-import { tarihMetni } from "@/utils/tarihBicimi";
+import { tarihMetni } from "@/utils/dateFormat";
 
-// Durum etiketi / tarih / süre `utils/seansSatiri`dedir (tek kaynak); eski içe aktaranlar için buradan yeniden dışa verilir.
+// Durum etiketi / tarih / süre `utils/sessionRow`dedir (tek kaynak); eski içe aktaranlar için buradan yeniden dışa verilir.
 export { seansSureMetni, seansTarihi, statusEtiketi };
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
@@ -88,7 +88,7 @@ const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
 /** Seansın bobin tablosu (CSV): adresi ve dosya adı — Seans Detayı ile aynı. */
 const coilRunsCsv = (id: number | string): [string, string] => [`${serviceConfig.apiBaseUrl}/history/${id}/coil_runs.csv`, `PEMF_Session_${id}_Coils.csv`];
 
-/** `sections`: Geçmiş'in "Seanslar | Yapay zekâ" sekmeleri (`GecmisScreen`); araç satırının başında durur. */
+/** `sections`: Geçmiş'in "Seanslar | Yapay zekâ" sekmeleri (`HistoryScreen`); araç satırının başında durur. */
 export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
@@ -321,9 +321,9 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     : 0;
 
   // ── TOPLU SEÇİM (sahip bildirimi 2026-09-12) ──────────────────────────────────
-  // ⚠️ Seçim YALNIZ EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useCokluSecim "hayalet seçim"):
+  // ⚠️ Seçim YALNIZ EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useMultiPick "hayalet seçim"):
   // operatör seçtikten sonra aramayı/kapsamı değiştirirse, artık göremediği kayıtlar silinmez.
-  const secim = useCokluSecim<number>(filteredSessions.map((s) => s.id));
+  const secim = useMultiPick<number>(filteredSessions.map((s) => s.id));
   // SHP-10 (Y550): "Seç" açıkken dışa aktarma YALNIZ seçilenlere uygulanır (toplu silme KALIR).
   const seciliSeanslar = filteredSessions.filter((s) => secim.secilimi(s.id));
 
@@ -353,7 +353,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // KVKK (#49): CSV artık aktif KAPSAM+ARAMA'yı onurlandırır (eskiden filtreyi yok sayıp TÜM
   // kliniğin PII'sini döküyordu). "Benim Seanslarım" veya arama aktifse yalnız GÖRÜNEN kayıtları
   // gönder; "Tüm Klinik" + aramasız ise operatör bilinçli tam-export istemiştir (parametresiz).
-  // CSV_MAX: URL 414 olmasın; aşımda uyar + kırp (PDF deseniyle tutarlı) — sınırlar `treatmentHistorySinirlari` (KP-5 · 8).
+  // CSV_MAX: URL 414 olmasın; aşımda uyar + kırp (PDF deseniyle tutarlı) — sınırlar `treatmentHistoryLimits` (KP-5 · 8).
 
   /**
    * ⚠️ DÜĞME ETİKETİ GERÇEĞİ SÖYLEMELİ (denetim 2026-09-12).
@@ -573,7 +573,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
       {secim.secimModu ? (
         /* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç" onları KAPSAMAZ. Sunucu süzülmüş toplamı vermiyor →
            gerçek sayı bilinmiyor; 1 vererek "daha var" bilgisi verilir (uydurma sayı yazmak daha kötü olurdu). */
-        <SecimCubugu
+        <SelectBar
           seciliSayi={secim.seciliSayi}
           hepsiSecili={secim.hepsiSecili}
           onTumunuSec={secim.tumunuSec}
@@ -586,7 +586,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
           testID="gecmis-secim-cubugu"
         >
           {disaAktar}
-        </SecimCubugu>
+        </SelectBar>
       ) : (
         <ListToolbar
           sections={sections}

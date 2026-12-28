@@ -36,7 +36,7 @@ _USERS_SID = "*S-1-5-32-545"  # BUILTIN\Users
 _AUTHUSERS_SID = "*S-1-5-11"  # NT AUTHORITY\Authenticated Users
 # ⚠️ E2-1.3 (2-E incelemesi): Users / AU dışındaki GENİŞ gruplar da açık ACE taşıyabilir (yönetici "izinleri düzeltirken"
 # Everyone'a tam denetim verir; kopyalama aracı açık ACE taşır) → kilit True der, dosya herkese açık kalırdı. Onlar da kaldırılır.
-# Everyone · Interactive · Local · Console Logon · Guests · Anonymous · Network. Kapı: backend/server/tests/test_file_acl_ACIK_genis_grup_E2_1_3.py
+# Everyone · Interactive · Local · Console Logon · Guests · Anonymous · Network. Kapı: backend/server/tests/test_file_acl_open_wide_group_E2_1_3.py
 _EK_GENIS_SIDLER = ("*S-1-1-0", "*S-1-5-4", "*S-1-2-0", "*S-1-2-1", "*S-1-5-32-546", "*S-1-5-7", "*S-1-5-2")
 _EK_KALDIR = [x for s in _EK_GENIS_SIDLER for x in ("/remove:g", s)]
 
@@ -47,13 +47,13 @@ _EK_KALDIR = [x for s in _EK_GENIS_SIDLER for x in ("/remove:g", s)]
 # ve `auth_users.db` yerel Users'a açık kalır (sahip ölçtü, 2026-09-24). Artık sürecin GERÇEK kimliği belirteçten SID olarak
 # okunur (LocalSystem'de S-1-5-18); SID ad çözümlemesine ve dile bağlı değildir. SID okunamazsa kilit UYGULANMAZ (False +
 # uyarı): eksik bir ACE ile sürecin KENDİNİ dışarı atması kilidin hiç olmamasından kötüdür (DENETİM P3 — sahada yaşandı).
-# Kapı: backend/server/tests/test_file_acl_SUREC_SID_ile_LocalSystem_kilidi_D279.py
+# Kapı: backend/server/tests/test_file_acl_process_SID_and_LocalSystem_lock_D279.py
 def _surec_sid():
     """Sürecin kullanıcı SID'i (`S-1-5-21-…`; LocalSystem'de `S-1-5-18`). Okunamazsa None.
 
     ⚠️ E2-1.1 (2-E incelemesi): yalnız BAŞARILI okuma önbellekte kalır (belirteç süreç boyunca değişmez). None önbelleğe girerse tek bir
     geçici belirteç hatası bu süreçteki her `keep_current_user` kilidini yeniden başlatmaya kadar düşürürdü (sır dizininin 60 sn
-    geri çekilmesi boşa yeniden denerdi). Kapı: backend/server/tests/test_file_acl_SUREC_SID_gecici_hata_KALICI_degil_E2_1_1.py"""
+    geri çekilmesi boşa yeniden denerdi). Kapı: backend/server/tests/test_file_acl_process_SID_transient_error_E2_1_1.py"""
     sid = _surec_sid_oku()
     if sid is None:
         _surec_sid_oku.cache_clear()
@@ -132,7 +132,7 @@ def _surec_ace(kalitim: str):
 # YEREL grubu kabul edilir (`S-1-5-21-…` biçimi, hesap türü yerel grup, etki alanı = bu bilgisayar): Users / Authenticated Users /
 # Everyone / Interactive (biçim dışı), None (makine grubu ama yerel grup türü değil), bir KULLANICI hesabı ya da etki alanı grubu
 # REDDEDİLİR → yerel Users yine DIŞARIDA. Bu makinede ÇÖZÜLEMEYEN (silinmiş) grup VERİLMEZ: icacls hep-ya-hiç olduğundan tek bir
-# çözülemeyen SID bütün kilidi düşürürdü (1332). Kapı: backend/server/tests/test_file_acl_PAYLASILAN_GRUP_Y96.py
+# çözülemeyen SID bütün kilidi düşürürdü (1332). Kapı: backend/server/tests/test_file_acl_shared_group_Y96.py
 _GRUP_ORTAM_DEGISKENI = "PEMF_DATA_GROUP_SID"
 _OZEL_GRUP_SID_RE = re.compile(r"^S-1-5-21-\d+-\d+-\d+-\d+$")
 _grup_uyarisi_verilen: set = set()

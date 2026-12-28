@@ -35,7 +35,7 @@ import { StyleSheet, Text } from "react-native";
 import { render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import i18n from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 
 const ciz = () => render(<AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
 beforeEach(async () => {

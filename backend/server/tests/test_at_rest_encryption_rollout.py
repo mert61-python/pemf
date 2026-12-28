@@ -46,7 +46,7 @@ veritabanı yaratır ve klinik hasta geçmişini **BOŞ** görür (veri `.plain.
 Düzeltme (`backend/server/src/pemf_backend/database/sqlcipher_util.py`): sınırlı yeniden-deneme (`_tasi_yeniden_dene`) +
 ikinci taşıma kalıcı olarak düşerse **orijinali geri koyma** + açılışta **yarım-göç
 toparlama** (`_yarim_goc_toparla`).
-Kapı: `backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py` (4 test, 3/3 mutasyon KIRMIZI).
+Kapı: `backend/server/tests/test_half_migration_db_not_lost.py` (4 test, 3/3 mutasyon KIRMIZI).
 
 ⚠️ KENDİ HATAM, KAYDA GEÇSİN: ilk koşuda çıktıyı `tail -5` ile kestiğim için traceback
 kayboldu ve teşhis gecikti. Süit çıktısını kesmeyin (`--tb=long`, tam çıktı saklayın).

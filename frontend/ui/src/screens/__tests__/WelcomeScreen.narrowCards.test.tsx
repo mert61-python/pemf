@@ -6,7 +6,7 @@
 jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null) }));
 jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
-jest.mock("@/components/ui/EstopMandalBandi", () => ({ EstopMandalBandi: () => null }));
+jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("expo-blur", () => ({ BlurView: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));

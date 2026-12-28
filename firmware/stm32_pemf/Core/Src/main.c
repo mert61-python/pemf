@@ -37,7 +37,7 @@
  *  │  (stm32_pemf / stm32_pemf_unipolar)" yazıyordu. O ayna proje         │
  *  │  2026-09-11'de KALDIRILDI; TEK kaynak bu projedir.                   │
  *  │                                                                     │
- *  │  KATMAN 1 — DONANIM YETENEĞİ (derleme zamanı, pemf_surus.h):        │
+ *  │  KATMAN 1 — DONANIM YETENEĞİ (derleme zamanı, pemf_drive.h):        │
  *  │    PEMF_BOBIN_UNIPOLAR_MASKESI = 0x60 → g_yalniz_unipolar[]         │
  *  │    Bit i set = bobin i+1 YALNIZ unipolar sürülebilir. Bu bir TABAN, │
  *  │    seçim DEĞİL: hiçbir istek onu kaldıramaz.                        │
@@ -149,7 +149,7 @@
  *   ⚠️ "kablo YOK" İDDİASI DÜZELTİLDİ (sahip, 2026-09-11): bobin 1-5'te İKİ PWM DE
  *   BAĞLIDIR (tam köprü). Yalnız bobin 6-7'nin sürücüsünde ikinci yarım köprü yoktur.
  *
- *   SÜRÜŞ KİPİ — bobin başına, ÇALIŞMA ZAMANINDA (Core/Inc/pemf_surus.h + paket baytı):
+ *   SÜRÜŞ KİPİ — bobin başına, ÇALIŞMA ZAMANINDA (Core/Inc/pemf_drive.h + paket baytı):
  *     etkin[i] = g_yalniz_unipolar[i] || istenen[i]
  *       · g_yalniz_unipolar ← PEMF_BOBIN_UNIPOLAR_MASKESI (0x60) = donanım TABANI
  *       · istenen           ← BinaryCmdPacket_t.unipolar_maskesi = arayüz düğmesi
@@ -164,9 +164,9 @@
  */
 
 #include "main.h"
-#include "pemf_surus.h" /* PEMF_BOBIN_UNIPOLAR_MASKESI: bobin basina kip (bit set = tek-bacak) */
+#include "pemf_drive.h" /* PEMF_BOBIN_UNIPOLAR_MASKESI: bobin basina kip (bit set = tek-bacak) */
 #include "pemf_sensor.h" /* Bobin 6-7 I2C sensorleri (MLX90614 + MLX90393) — BLOKLAMAYAN */
-#include "pemf_akim.h"   /* Bobin 1-5 ACS712-30A akim olcumu (ADC1) — BLOKLAMAYAN */
+#include "pemf_amps.h"   /* Bobin 1-5 ACS712-30A akim olcumu (ADC1) — BLOKLAMAYAN */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -181,7 +181,7 @@
  *
  * SEBEP: proje `-specs=nano.specs` (newlib-nano) ile bağlanıyor ve newlib-nano'da
  * `printf` ailesinin FLOAT dönüşümü VARSAYILAN OLARAK BAĞLANMAZ. `-u _printf_float`
- * bayrağı ne `.cproject`te ne de `tools/build/firmware_derle.py`de vardı. Sonuç:
+ * bayrağı ne `.cproject`te ne de `tools/build/firmware_build.py`de vardı. Sonuç:
  * `snprintf(..., "%.3f", x)` o dönüşüm için HİÇBİR ŞEY basmaz — hata da vermez.
  *
  * Yani hatta giden satır şuydu:
@@ -198,8 +198,8 @@
  * KAYNAĞIN İÇİNDE: hangi IDE, hangi makine, hangi ayar olursa olsun taşınır.
  * Ölçülen maliyet: ~13,8 KB flash (2 MB'ın %0,7'si).
  *
- * Kapılar: `firmware/tests/test_stm_printf_float_kapisi.py` (kaynak) +
- * `tools/build/firmware_derle.py` (bağlanan ELF'te sembolü ARAR, yoksa derleme DÜŞER).
+ * Kapılar: `firmware/tests/test_stm_printf_float_gate.py` (kaynak) +
+ * `tools/build/firmware_build.py` (bağlanan ELF'te sembolü ARAR, yoksa derleme DÜŞER).
  * ⚠️ Bu yüzden derleme betiğine `-u _printf_float` EKLENMEZ: eklenirse betik kendi
  * sağladığı bayrağı doğrulamış olur ve CubeIDE'nin ürettiği ikiliyi ölçmez.
  */
@@ -562,7 +562,7 @@ _Static_assert(DDS_BIPOLAR_GAP_TICKS < 255, "g_kapali_tick 8 bit: DDS_BIPOLAR_GA
  *
  * ⚠️ DUTY KLEMPİ İLE ÇIKIŞ AŞAMASI AYNI DİZİYİ OKUMAK ZORUNDA: ayrışırlarsa bipolar bir
  * bobin yarım-periyottan uzun duty alır, A ve B pencereleri ÇAKIŞIR ve iki bacak aynı anda
- * HIGH olur → SHOOT-THROUGH (sürücü yanar). Kapı: firmware/tests/test_stm_bobin_basina_kip.py
+ * HIGH olur → SHOOT-THROUGH (sürücü yanar). Kapı: firmware/tests/test_stm_per_coil_mode.py
  */
 static uint8_t g_unipolar[NUM_COILS];
 
@@ -647,7 +647,7 @@ static volatile uint32_t g_rxLastByteMs = 0;
  * sonra telemetri (sensör + akım) DÖNÜŞÜMLÜ (hiçbiri aç kalmaz). Akım telemetrisine hız sınırı
  * (AKIM_TELE_PERIYOT_MS). Bobin kesme yolları (ölü adam, süre, ACİL) bu sıraya BAĞLI DEĞİL — satır
  * yalnız bildirimdir; termal kesme EKLENMEZ (sahip kararı).
- * Kapı: firmware/tests/test_firmware_ANA_DONGU_UART_teslimi_D1106.py. ⚠️ TEZGÂH (Oturum 13): gerçek UART.
+ * Kapı: firmware/tests/test_firmware_main_loop_UART_handoff_D1106.py. ⚠️ TEZGÂH (Oturum 13): gerçek UART.
  */
 #define AKIM_TELE_PERIYOT_MS 500U /**< bobin başına akım satırı en çok 2 Hz (backend tazelik penceresi 5 sn) */
 typedef enum {
@@ -669,7 +669,7 @@ typedef struct {
 } TxYuva_t;
 static char g_tx_wdt[80], g_tx_durdu[64], g_tx_nack[160], g_tx_ready[160], g_tx_magchk[176];
 static char g_tx_kimlik[160]; /* Y68: "-> STM_ID: <banner gövdesi>" (banner gövdesi init_msg'den TÜRER) */
-/* ACK yuvası: adı `ack_msg` KALIR — ACK biçimi kapıları (test_stm_ack_firmwareden_TURETILIR) yorumsuz kaynaktan
+/* ACK yuvası: adı `ack_msg` KALIR — ACK biçimi kapıları (test_stm_ack_derived_from_firmware) yorumsuz kaynaktan
  * `Coil_AckMetin(ack_msg, sizeof(ack_msg), …)` çağrılarını okur; dizi olduğu için sizeof doğru boyu verir. */
 static char ack_msg[420];
 static char g_tx_tele[PEMF_SENSOR_BOBIN_SAYISI][192];
@@ -790,7 +790,7 @@ void PEMF_ForceAllCoilOutputsLow(void);
  * ile acilir. Dongu, sayiyi NUM_COILS'ten TUREUTIR; ayrisma imkansiz.
  *
  * ⚠️ CAGRI SIRASI: `Coil_TimInit()`ten (ISR'i baslatir) ve g_shadow→g_active memcpy'sinden
- * ONCE cagrilmalidir. Kapi: firmware/tests/test_stm_bobin_sayisi_tek_kaynak.py
+ * ONCE cagrilmalidir. Kapi: firmware/tests/test_stm_coil_count_one_source.py
  */
 /** `PEMF_BOBIN_UNIPOLAR_MASKESI`i bobin başına diziye çözer (bir kez, açılışta). */
 static void Coil_KipInit(void) {
@@ -869,7 +869,7 @@ static int Coil_AckSayi(char *buf, size_t cap, int pos, long deger) {
  * hedef = (int32)(max(duty, DUTY_MIN)·tpp) · tavan = tek-bacak ? tpp−1 : tpp/2 − GAP (en az 1) · hedef ≤ 0 → çıkış
  * kapalı; kararlı durum = min(hedef, tavan). Binde = yuvarlanmış tavan-sonrası tick / tpp.
  * ⚠️ SÜRÜŞÜ DEĞİŞTİRMEZ — YALNIZ RAPOR eder; ISR bu işlevi ÇAĞIRMAZ. ISR'la eşitliği ÖLÇÜMLE kilitli (ISR takımının GPIO
- * kenarlarından ölçülen oran = bu işlev, bir ızgarada): firmware/tests/test_firmware_ETKIN_duty_ACK_Y69.py. ⚠️ TEZGÂH (Oturum 13).
+ * kenarlarından ölçülen oran = bu işlev, bir ızgarada): firmware/tests/test_fw_active_duty_ACK_Y69.py. ⚠️ TEZGÂH (Oturum 13).
  * hedef ≤ tpp ≤ 50000 (FREQ_MIN 1 Hz) → hedef·1000 ≤ 5·10^7: 32 bit taşmaz.
  */
 static long Coil_EtkinDutyBinde(float duty, float freq, uint8_t tek_bacak) {
@@ -1060,7 +1060,7 @@ static uint8_t Coil_DecodeAndValidatePacket(const BinaryCmdPacket_t *pkt,
  *
  * Bu blok TAM bir NTC termal kesme uygular ama ⚠️ DONANIM HENÜZ BAĞLI DEĞİL:
  * PEMF_NTC_TERMAL_ENABLED=0 iken hiçbir kod derlenmez (davranış birebir eski).
- * ⛔ A-47: NTC termal kesme YAPILMAYACAK — bayrak 0 kalır (1 yapılırsa `pemf_akim.c` `#error` ile derleme DURUR,
+ * ⛔ A-47: NTC termal kesme YAPILMAYACAK — bayrak 0 kalır (1 yapılırsa `pemf_amps.c` `#error` ile derleme DURUR,
  * D5.06). Aşağıdaki blok TARİHÇEDİR; "NTC'ler bağlanınca bayrağı aç" önerisi geçersiz.
  *
  * Devre (bobin başına): 3V3 ── NTC(10k, B=3950) ──●── R(10k) ── GND, ● → ADC pini.
@@ -1076,7 +1076,7 @@ static uint8_t Coil_DecodeAndValidatePacket(const BinaryCmdPacket_t *pkt,
  * Registre-seviyesi ADC (HAL_ADC_MODULE kapalı kalır → kapalıyken ikili birebir).
  * ============================================================================
  */
-/* PEMF_NTC_TERMAL_ENABLED (varsayılan 0) `pemf_akim.h`'te TANIMLI — D5.06: pemf_akim.c'nin NTC↔ACS712 ADC çakışma korkuluğu
+/* PEMF_NTC_TERMAL_ENABLED (varsayılan 0) `pemf_amps.h`'te TANIMLI — D5.06: pemf_amps.c'nin NTC↔ACS712 ADC çakışma korkuluğu
  * (#error) aynı tanımı görsün diye ortak başlıkta. ⚠️ NTC'ler fiziksel bağlanmadan 1 YAPMAYIN. */
 
 #if PEMF_NTC_TERMAL_ENABLED
@@ -1237,13 +1237,13 @@ int main(void) {
    * GÖVDESİNİ yankılar (aşağıda, ana döngü) → sürüm dizesi tek yerde. */
   /* Y80 (YH D7, 2026-10-22): sürüm dizesi 2026-09'dan beri `DDS v2.3`tü ve HİÇ artırılmadı — 120 ve 121 baytlık imajlar aynı
    * sürümü bastı (tezgâh 2026-10-14). Yayın adayı → `DDS v2.4`. Simülatör (tools/dev/stm32_simulator.py) ve firmware README'si
-   * AYNI sürümü yazar (kapı: firmware/tests/test_YH_D7_firmware_surum_dizesi_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
+   * AYNI sürümü yazar (kapı: firmware/tests/test_YH_D7_firmware_version_text_Y80.py). Bir sonraki firmware yayınında YİNE artırın.
    * Y285 (sahip 2026-11-13): `DDS v2.6` — kayıp MLX90393 çalışırken 2 sn'de bir yeniden aranır (`pemf_sensor.c`); protokol / paket AYNI.
    * T2D-3 (Tezgâh-2, 2026-10-23): `DDS v2.5` — açılışta I2C hat kurtarması (yazılım reset'inden sonra MLX90393 kaybolmasın);
    * protokol / paket AYNI (proto=3 pkt=121).
    * OF1b (istem 64, sahip Y341-3, 2026-11-28): `DDS v2.7` — banner (ve ondan türeyen kimlik yanıtı STM_ID) kartın 96 bit
    * BENZERSİZ KİMLİĞİNİ basar: ` uid=<w0><w1><w2>` (F429 UID_BASE 0x1FFF7A10, HAL_GetUIDw0..2; her sözcük 8 BÜYÜK onaltılık
-   * hane). Kabin kimliği artık ST-Link aparatından bağımsız (aparat değişse de kabin aynı — `utils/kabin_kimligi.py`).
+   * hane). Kabin kimliği artık ST-Link aparatından bağımsız (aparat değişse de kabin aynı — `utils/cabin_id.py`).
    * YER: `pkt=`'den SONRA, " Waiting"den ÖNCE → kimlik gövdesi UID'i taşır; sürüm İLK sırada kalır ve uid NOKTASIZ (O-1.3)
    * → yayındaki 1.9.53'ün ayrıştırıcısı sürüm / kanal / kip / proto / pkt'yi AYNI okur (kanıt: OF1b a, `5509697f`).
    * Uzunluk: en uzun kip ("UNIPOLAR tek-bacak") ile ~142 bayt < 160 (init_msg · g_tx_ready · g_tx_kimlik). Protokol / paket AYNI. */
@@ -1253,7 +1253,7 @@ int main(void) {
                  (unsigned)NUM_COILS,
                  /* ⚠️ KIP DIZESI DE MASKEDEN TURER: elle yazilan etiket 2026-09-11 karma
                   * yapilandirmasinda YALAN soylerdi. Banner, flash sonrasi TEK dogrulama
-                  * noktasidir (tools/dev/stm_firmware_kimligi.py bu satiri okur) — maske de
+                  * noktasidir (tools/dev/stm_firmware_id.py bu satiri okur) — maske de
                   * basilir ki hangi bobinin hangi kiple surulecegi UART'tan GORUNSUN. */
                  (PEMF_BOBIN_UNIPOLAR_MASKESI == 0x00U) ? "SYM-BIPOLAR"
                  : (PEMF_BOBIN_UNIPOLAR_MASKESI == ((1U << NUM_COILS) - 1U))
@@ -1355,7 +1355,7 @@ int main(void) {
      * ayrica DC OFSETI soyler (unipolar min~0, bipolar min~-max). Dik eksenler AYRI:
      * faz deneyinde alan buyuklukte degil DOGRULTUDA degisir.
      *
-     * Bicim (docs/stm32-sensor-protokolu.md):
+     * Bicim (docs/stm32-sensor-protocol.md):
      *   -> STM_TELE: C=6,T=34.20,A=27.10,B=1.842,N=412,XN=-1.203,XP=1.198,...
      * Backend ayristiricisi eksik alani TOLERE eder (headless_core._parse_stm_tele). */
     if (PEMF_Sensor_Poll(HAL_GetTick())) {
@@ -1454,7 +1454,7 @@ int main(void) {
      * "0.0 °C olculdu" yazdirmisti. Olculmeyen alan HIC GONDERILMEZ; arayuz onlari
      * kisa cizgi (—) gosterir.
      *
-     * ⚠️ `X=1` = ADC TAVANINA DAYANDI (bolucusuz ~12 A ustu, bkz. pemf_akim.h).
+     * ⚠️ `X=1` = ADC TAVANINA DAYANDI (bolucusuz ~12 A ustu, bkz. pemf_amps.h).
      * Deger yine gonderilir ama GUVENILMEZ isaretlidir; sessizce yanlis sayi gondermek
      * yasak. Backend bunu bildirime cevirir.
      *
@@ -1880,7 +1880,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
        * ⚠️ Enerjiyi ARTIRAN yönün slew ile sınırlanması (inrush/EMI) DEĞİŞMEDİ: burada yalnız
        * mevcut ORAN korunur, hedefe yaklaşma yine `period_reset` içindeki slew ile olur.
        * ⚠️ TEZGÂHTA DOĞRULANMADI (denetim ortamında donanım yok). Kilit:
-       * `firmware/tests/test_firmware_frekans_artisi_duty.py` (ISR modeli + yapısal kapı). */
+       * `firmware/tests/test_firmware_freq_raise_duty.py` (ISR modeli + yapısal kapı). */
       const uint32_t eski_tpp = g_tpp[i];
       g_tpp[i] = (uint32_t)(50000.0f / f);
       if ((eski_tpp > 0U) && (g_tpp[i] != eski_tpp) && (g_duty_ticks[i] > 0)) {
@@ -2126,7 +2126,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
      * → her duty'de net DC = 0; duty artık S3/8266'daki gibi yarım-periyot doluluk oranıdır.
      * duty ≤ yarım − DDS_BIPOLAR_GAP_TICKS klempi yukarıda → pencereler yapısal olarak çakışmaz.
      * ⚠️ TEZGÂH ZORUNLU: aynı sayısal duty'de teslim edilen enerji/alan ESKİ dalgadan FARKLIDIR
-     * (doz yeniden kalibre edilmeli — skop + alan probu; bkz. DONANIM-UYUM-ANALIZI-2026-08-19). */
+     * (doz yeniden kalibre edilmeli — skop + alan probu; bkz. HARDWARE-COMPAT-2026-08-19). */
     uint8_t state;
     if (g_unipolar[i]) {
       /* TEK-BACAK DÜZ SÜRÜŞ: yalnız bir bacak darbelenir [0,duty), kalan periyot LOW;
@@ -2149,7 +2149,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
       }
     }
 
-    /* POLARİTE TERSLEME — İKİ KİPTE ORTAK (pemf_surus.h PEMF_BOBIN_TERS_MASKESI, tezgâh ölçümü
+    /* POLARİTE TERSLEME — İKİ KİPTE ORTAK (pemf_drive.h PEMF_BOBIN_TERS_MASKESI, tezgâh ölçümü
      * 2026-09-08: bobin 1 ve 2 sargısı diğerlerine ters). Seçili bobinde A↔B rolleri yer değiştirir:
      * bipolarda dalga aynalanır (faz 180° eşdeğeri, dead-time aynen korunur), unipolarda darbe
      * IN_B'den çıkar ve IN_A kalıcı LOW kalır. Boşluk (3) ve IDLE (2) etkilenmez. */

@@ -72,7 +72,7 @@ it("KRİTİK #98: Supabase ERİŞİLEMEZSE ücretli tier SIFIRLANMAZ (internetsi
   await waitFor(() => expect(getByTestId("tier").props.children).toBe("pro_plus"));
 
   // Ağ koptu → sonraki refresh patlıyor (fırlatan yol; gerçek supabase-js'in DÖNDÜRDÜĞÜ ağ hatası
-  // `EntitlementContext.D163.cevrimdisiHak.test.tsx`te). ⚠️ D1.63: eskiden burada yeniden RENDER EDİLMİYORDU —
+  // `EntitlementContext.D163.offlineRight.test.tsx`te). ⚠️ D1.63: eskiden burada yeniden RENDER EDİLMİYORDU —
   // refresh hiç koşmuyor, kapı her mutantta yeşildi. Artık refresh'in koştuğu çağrı sayısıyla kanıtlanır.
   mockSb.auth.getUser.mockRejectedValue(new Error("network"));
   const once = mockSb.auth.getUser.mock.calls.length;

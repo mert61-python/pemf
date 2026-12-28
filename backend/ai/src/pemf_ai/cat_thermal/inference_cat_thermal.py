@@ -200,7 +200,7 @@ def termal_cam_haritasi(image_path: str, hedef_sinif: str | None = None, pt_path
     from pemf_ai.xai_utils.grad_cam import GradCAMExplainer
 
     if pt_path is None:
-        from pemf_ai.xai_utils.pt_yolu import pt_coz
+        from pemf_ai.xai_utils.pt_path import pt_coz
 
         pt_path = pt_coz("ai_hub/cat_thermal/GhostNetV2.pt")
 

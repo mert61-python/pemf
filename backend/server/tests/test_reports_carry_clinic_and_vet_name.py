@@ -16,9 +16,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import capraz
-from pemf_testkit.ortak.ai_analiz_pdf import analiz  # noqa: F401
-from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import _pdf_metni, _seans, o  # noqa: F401
+from pemf_testkit import cross as capraz
+from pemf_testkit.shared.ai_report_pdf import analiz  # noqa: F401
+from pemf_testkit.shared.TE7_pdf_session_report_patient_coil_version import _pdf_metni, _seans, o  # noqa: F401
 
 fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok -> PDF metni cikarilamaz")
 CLINIC = "Çınaraltı Veteriner Kliniği"
@@ -76,7 +76,7 @@ def test_unreadable_settings_never_block_the_report(routes, monkeypatch):
 
 @pytest.mark.parametrize("lang", ["tr", "en"])
 def test_session_pdf_starts_with_the_clinic_name_and_stays_on_one_page(o, tmp_path, lang):  # noqa: F811
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     sid = _seans(o)
     token = ceviri.istek_dili_var.set(lang)
@@ -116,8 +116,8 @@ def test_ai_analysis_pdf_carries_the_clinic_name(analiz):  # noqa: F811
 def pro(monkeypatch, tmp_path):
     from pemf_backend.security import operator_tokens
 
-    from pemf_testkit import ai_pro_aparati as apa
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit import ai_pro_rig as apa
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = apa.kur(monkeypatch, tmp_path)
     ns.local = TestClient(ns.api.app, client=("127.0.0.1", 51242), backend_options=dict(apa.ISTEMCI_SECENEKLERI))
@@ -178,7 +178,7 @@ def test_ai_pro_session_in_a_single_vet_clinic_takes_the_account_name(pro):
     "profile,shown", [("veterinarian", "Mert Yılmaz"), ("pet_owner", "Klinik 0000"), (None, "Mert Yılmaz")]
 )
 def test_pet_owner_account_is_never_printed_as_the_vet(profile, shown):
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
     from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
 
     g = PDFReportGenerator.__new__(PDFReportGenerator)

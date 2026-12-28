@@ -7,9 +7,9 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { AiReviewControls, reviewEtiketi, ReviewBadge } from "@/components/domain/AiReviewControls";
-import { SensorKonumuFormu } from "@/components/domain/SensorKonumuFormu";
+import { SensorPosForm } from "@/components/domain/SensorPosForm";
 import { authHeaders, PROFIL_BASLIGI, setProfilBasligi } from "@/services/apiClient";
 import * as scope from "@/utils/patientScope";
 
@@ -68,7 +68,7 @@ it.each([["tr", "Nokta 2 · sol 11,6 · ön 20 cm"], ["en", "Point 2 · left 11.
     await dil(d);
     setProfilBasligi("researcher");
     const kaydet = jest.fn(async () => null);
-    const u = render(<SensorKonumuFormu hazir={NOKTALAR} onKaydet={kaydet} onVazgec={() => undefined} />);
+    const u = render(<SensorPosForm hazir={NOKTALAR} onKaydet={kaydet} onVazgec={() => undefined} />);
     expect(yazilar(u)).not.toMatch(KLINIK[d]);
     expect(u.getByTestId("sensor-konumu-hazir-1")).toHaveTextContent(ad);
     fireEvent.press(u.getByTestId("sensor-konumu-hazir-1"));
@@ -78,6 +78,6 @@ it.each([["tr", "Nokta 2 · sol 11,6 · ön 20 cm"], ["en", "Point 2 · left 11.
 
 it("veterinerde hazır nokta planın adıyla kalır", () => {
   setProfilBasligi("veterinarian");
-  const u = render(<SensorKonumuFormu hazir={NOKTALAR} onKaydet={async () => null} onVazgec={() => undefined} />);
+  const u = render(<SensorPosForm hazir={NOKTALAR} onKaydet={async () => null} onVazgec={() => undefined} />);
   expect(u.getByTestId("sensor-konumu-hazir-0")).toHaveTextContent("Kedi orta · Tüm Vücut");
 });

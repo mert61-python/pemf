@@ -27,7 +27,7 @@ import threading
 import time
 import uuid
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 
 # Onay ömrü. Kısa tutuldu: hekim öneriyi görüp karar verip başlatana kadar dakikalar yeter.
 TTL_S = 600.0

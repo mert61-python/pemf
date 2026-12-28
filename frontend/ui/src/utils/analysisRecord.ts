@@ -2,10 +2,10 @@
 /** Yapay zekâ geçmişindeki bir kaydın okunuşu: zamanı, adı, ağrı puanı ve hayvan sahibine söylenen sonuç — satır, ayrıntı ve arama aynı yerden. */
 import i18n from "i18next";
 import type { ReviewStatus } from "@/components/domain/AiReviewControls";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
-import { fgsBandi, type FgsBant } from "@/utils/fgsBandi";
-import { hastalikAciklamasi } from "@/utils/hastalikAciklamasi";
-import { saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/tarihBicimi";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { fgsBandi, type FgsBant } from "@/utils/fgsBand";
+import { hastalikAciklamasi } from "@/utils/diseaseHint";
+import { saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/dateFormat";
 
 /** Şifreli `ai_analyses` tablosundan bir kayıt (sunucu `get_ai_log`); `result_detail` modüle göre değişen ham sonuçtur. */
 export interface AnalysisRecord {

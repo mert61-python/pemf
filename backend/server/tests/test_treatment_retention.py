@@ -86,7 +86,7 @@ def test_retention_env_overrides_are_read(monkeypatch):
     assert M._retain_days("PEMF_RETAIN_SENSOR_DAYS", 90) == 0, "0 = kapalı olarak okunmalı"
     monkeypatch.setenv("PEMF_RETAIN_SENSOR_DAYS", "bozuk")
     # S-F2-1.5 (2-F incelemesi · Y123): geçersiz değer adımı KAPATIR — eskiden varsayılana düşüyor, niyeti okunamayan silme sürüyordu.
-    # Davranış kapısı: backend/server/tests/test_saklama_GECERSIZ_ya_da_BOS_deger_adimi_KAPATIR_SF215.py
+    # Davranış kapısı: backend/server/tests/test_retention_invalid_or_empty_turns_step_off_SF215.py
     assert M._retain_days("PEMF_RETAIN_SENSOR_DAYS", 90) == 0, (
         "geçersiz değer adımı KAPATMALI (niyeti okunamayan silme yapılmaz)"
     )
@@ -103,7 +103,7 @@ def test_startup_backup_skipped_when_recent_one_exists(temp_app_data, monkeypatc
 
     ⚠️ D2.63 (B-3.20): "taze yedek" artık AÇILABİLEN yedektir — eskiden bu test 1 baytlık bir dosyayı taze sayılmaya
     KİLİTLİYORDU (başarısız yedeğin 0 baytlık artığı da aynı yoldan açılış yedeğini 24 saat bastırıyordu). Taze yedek GERÇEK bir
-    yedektir; 1 baytlık dosya taze SAYILMAZ. Ayrıntılı kapı: backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py
+    yedektir; 1 baytlık dosya taze SAYILMAZ. Ayrıntılı kapı: backend/server/tests/test_local_backup_window_kept_D263.py
     """
     import os
     import time

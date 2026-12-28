@@ -21,14 +21,14 @@ jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ op
 let mockMode = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, isExpert: mockMode === "veterinarian", isResearcher: mockMode === "researcher" }) }));
 const mockDownload = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
 
 import React, { act } from "react";
 import { Text } from "react-native";
 import i18n from "i18next";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
-import { ekranEni, Sahne } from "../../context/__tests__/operatorAparati";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { ekranEni, Sahne } from "../../context/__tests__/operatorRig";
+import { profilSozlugu } from "@/utils/profileTerms";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const row = (id: number, patient: string, extra: object = {}) => ({

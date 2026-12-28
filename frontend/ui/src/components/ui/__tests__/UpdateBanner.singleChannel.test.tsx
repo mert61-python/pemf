@@ -18,7 +18,7 @@ jest.mock("@/services/apiClient", () => ({ apiGet: mockApiGet, apiPost: mockApiP
 
 // Donanim kapisi (M5) — kanca testte dogrudan surulur.
 let mockDonanimCalisiyor = false;
-jest.mock("@/hooks/useDonanimCalisiyor", () => ({ useDonanimCalisiyor: () => mockDonanimCalisiyor }));
+jest.mock("@/hooks/useHardwareRunning", () => ({ useHardwareRunning: () => mockDonanimCalisiyor }));
 
 import { render, waitFor } from "@testing-library/react-native";
 import { Platform } from "react-native";
@@ -89,7 +89,7 @@ it("services/updates backend güncelleme fonksiyonu İHRAÇ ETMEZ", () => {
  * DONANIM KAPISI (denetim 2026-08-23, bulgu M5).
  *
  * OLCULEN DURUM: bu bant HICBIR seans/bobin kapisi tanimiyordu. Digerlerinde (MobileUpdateBanner,
- * SurumFarkiBanner) kapi VAR ve 2026-08-23'te ortak `useDonanimCalisiyor()` kancasina baglandi —
+ * VersionGapBanner) kapi VAR ve 2026-08-23'te ortak `useHardwareRunning()` kancasina baglandi —
  * bu ucuncu yuzey geride kaldi. Yani bobin hastanin uzerinde ENERJILIYKEN bant cizilebiliyor ve
  * uzerine DOKUNMAK operatoru ACIL DURDUR'un bulundugu uygulamadan TARAYICIYA cikariyordu.
  *

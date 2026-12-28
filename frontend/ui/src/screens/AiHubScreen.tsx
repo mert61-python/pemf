@@ -10,14 +10,14 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { useGaleriYuksekligi, useStageHeight } from "@/hooks/useStageHeight";
-import { GorselSahne } from "@/components/ui/GorselSahne";
-import { sahneSayfalari } from "@/utils/gorselSahneSayfalari";
-import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
+import { ImageStage } from "@/components/ui/ImageStage";
+import { sahneSayfalari } from "@/utils/imageStagePages";
+import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import { colors, radius, spacing, typography, rf, rs, layoutMax, touch } from "@/theme/tokens";
-import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDozSatiri";
-import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/sonucDisaAktar";
-import { IzinKutusu, IzinNedeni, useIzinRed } from "@/components/domain/IzinKutusu";
-import { PemfKapisiKutusu, type PemfKapisi } from "@/components/domain/PemfKapisiKutusu";
+import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDoseRow";
+import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/resultExport";
+import { PermitBox, IzinNedeni, useIzinRed } from "@/components/domain/PermitBox";
+import { PemfGateBox, type PemfKapisi } from "@/components/domain/PemfGateBox";
 import {
   KabinKamerasiHatasi,
   kabinCanliBaslat,
@@ -26,19 +26,19 @@ import {
   kabinKamerasiKullanilir,
   kabinKaresiAl,
   KosulSecici,
-} from "@/components/domain/AnalizKosulu";
-import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
+} from "@/components/domain/RunCondition";
+import { CabinCameraCard } from "@/components/domain/CabinCameraCard";
 import { useToast } from "@/components/ui/ToastProvider";
-import { aranacakNumara } from "@/utils/telefonNumarasi";
-import { ucuslariUnut, ucusVar, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
+import { aranacakNumara } from "@/utils/phoneNumber";
+import { ucuslariUnut, ucusVar, useAnalysisFlight } from "@/hooks/useAnalysisFlight";
 import { useModuleLockEnforced } from "@/hooks/useModuleLockEnforced";
-import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analizKaydi";
-import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
-import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
+import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord";
+import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
+import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
 import { apiGet, apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
-import { korunanFetch } from "@/services/duzHttpKapisi";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { aiDetayCumlesi } from "@/utils/aiHataDetayi";
+import { korunanFetch } from "@/services/plainHttpGate";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
+import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
 import { localeUpperCase } from "@/utils/localeUpperCase";
 import {
   CANLI_ASGARI_ARALIK_MS,
@@ -48,16 +48,16 @@ import {
   canliOturumBaslat,
   canliSonrakiBekleme,
   type CanliDurum,
-} from "@/utils/canliKare";
-import { jetonBakiyesiGetir } from "@/services/jetonBakiye";
+} from "@/utils/liveFrame";
+import { jetonBakiyesiGetir } from "@/services/tokenFunds";
 import { CKD_CATEGORICAL, CKD_NUMERIC, ckdEtiket } from "@/utils/ckdFields";
-import { ckdOnKontrol } from "@/utils/ckdOnKontrol"; // B5: CKD gönderim-öncesi eyleme dönük ön-kontrol (klinik_asgari paritesi)
+import { ckdOnKontrol } from "@/utils/ckdPrecheck"; // B5: CKD gönderim-öncesi eyleme dönük ön-kontrol (klinik_asgari paritesi)
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { serviceConfig } from "@/services/config";
 import { deviceDataGeneration } from "@/services/deviceData";
 import { useUserMode, UserMode } from "@/context/UserModeContext";
 import { cleanDetail, degerAdi, trValue, yuzdeMetni } from "@/utils/aiDetail";
-import { sesFormDataHazirla } from "@/utils/sesYukleme";
+import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { useAuth } from "@/context/AuthContext";
@@ -67,20 +67,20 @@ import { UpgradeModal, type UpgradeFeature } from "@/components/UpgradeModal";
 import { useResponsive } from "@/hooks/useResponsive";
 import { PatientGate } from "@/components/domain/PatientGate";
 import { ResultAnchor } from "@/components/domain/ResultAnchor";
-import { GecmisKaydi } from "@/components/domain/GecmisKaydi";
-import { EvSahibiTanitimKartlari, type TanitimKarti } from "@/components/domain/EvSahibiTanitimKartlari";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
-import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
+import { HistorySaveToggle } from "@/components/domain/HistorySaveToggle";
+import { PetOwnerTourCards, type TanitimKarti } from "@/components/domain/PetOwnerTourCards";
+import { ExpandableText } from "@/components/ui/ExpandableText";
+import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/lastResult";
 import { effectiveScope } from "@/utils/patientScope";
-import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsOtonom";
-import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/guvenBandi";
-import { hastalikAciklamasi } from "@/utils/hastalikAciklamasi";
-import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
+import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsAutonomous";
+import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/confBand";
+import { hastalikAciklamasi } from "@/utils/diseaseHint";
+import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBand";
 import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 
 type AiModule = "disease" | "landmark" | "segmentation" | "thermal" | "reticulocytes" | "em_fantom" | "em_petri" | "kidney_rna" | "kidney_disease" | "cat_sound" | "kidney_ct" | "histopath" | "cat_organ" | "cell_scratch";
-/** Değerlendirmesi ekrandan bağımsız süren modüller ve uçuş anahtarları (`useAnalizUcusu`). */
+/** Değerlendirmesi ekrandan bağımsız süren modüller ve uçuş anahtarları (`useAnalysisFlight`). */
 const UCUSLU_MODULLER: readonly (readonly [AiModule, string])[] = [
   ["landmark", "/vision/landmark"], ["segmentation", "/vision/segmentation"], ["thermal", "/vision/thermal"],
   ["reticulocytes", "/vision/reticulocytes"], ["cat_sound", "cat_sound"], ["disease", "disease"],
@@ -140,11 +140,11 @@ type HastaAnligi = { id: string; name: string; operatorJetonu: string | null; op
  * ⚠️ D2.E09 (İG-6.24) · SAHİP KARARI Y87: uçuştaki analiz, hasta değiştirilse bile BAŞLATILDIĞI hastaya yazılır. Her analiz işlevi
  * İLK `await`'ten ÖNCE `const hasta = hastaAnligi()` alır ve kaydı onunla yazar. Eskiden ad çağıranın kapanışından (başlangıçtaki
  * hasta), KİMLİK bu modül değişkeninden (tamamlanma anındaki hasta) okunuyordu → satır iki hayvanın geçmişinde görünüyordu
- * (ölçüldü: "Mia" + Pamuk'un kimliği). Kapı: __tests__/aiHubUcustakiAnaliz.E09.Y87.web.test.tsx (çağıranlar kaynaktan türetilir).
+ * (ölçüldü: "Mia" + Pamuk'un kimliği). Kapı: __tests__/aiHubInFlightRun.E09.Y87.web.test.tsx (çağıranlar kaynaktan türetilir).
  * ⚠️ C2-4.3 (2-C incelemesi, aynı ilke — hekim için): görüntü analizi BAŞLATAN hekimin operatör jetonunu ve e-postasını da taşır.
  * Eskiden kayıt tamamlanma anındaki jetonla gidiyordu → Dr. A'nın başlattığı analiz, uçuşta "Geçiş yap" ile Dr. B'ye geçilince
  * Dr. B'ye imzalanıyordu (ölçüldü, SQL: `('dr.b', 'u-mia', 'Mia')`). Kilitle (D2.E14) jetonu sunucuda iptal ettiğinden o durumda
- * kayıt bugünkü gibi sahipsiz yazılır (Y109). Kapı: __tests__/aiHubUcustaOperatorDegisimi.C2_4_3.web.test.tsx.
+ * kayıt bugünkü gibi sahipsiz yazılır (Y109). Kapı: __tests__/aiHubInFlightOperator.C2_4_3.web.test.tsx.
  */
 function hastaAnligi(): HastaAnligi {
   // Jeton `authHeaders()`'tan: gönderimle AYNI güvenli-taban kapısı (güvensiz tabana jeton zaten gitmez).
@@ -159,8 +159,8 @@ let currentOperatorEmail: string = "";
 
 // D5 (D3 devri · 2-C inc. §9 #8): kilitli DB'de tek `/ai/log` ~40 sn sürebilir. Varsayılan 8 sn sınırında istek iptal edilip ekran
 // "Tekrar deneyin" diyordu; sunucu kaydı SONRA yazıyor, analizi yeniden koşan hekim aynı analizi İKİ kez kaydediyordu. Emsal Y84
-// (`services/veriTasima`): ayrı uzun sınır + "sürüyor olabilir, tekrarlamayın" metni. Çağıranlar kaydı BEKLEMEZ (ekran bloklanmaz).
-// Kapı: screens/__tests__/aiKaydiZamanAsimi.D5.web.test.tsx
+// (`services/dataMove`): ayrı uzun sınır + "sürüyor olabilir, tekrarlamayın" metni. Çağıranlar kaydı BEKLEMEZ (ekran bloklanmaz).
+// Kapı: screens/__tests__/aiRecordTimeout.D5.web.test.tsx
 const AI_KAYIT_ZAMAN_ASIMI_MS = 60_000;
 
 // Tüm AI modelleri sonuçlarını buradan ŞİFRELİ ai_analyses geçmişine yazar (profesyonel + detaylı).
@@ -208,7 +208,7 @@ function errorMessage(e: unknown): string {
 }
 
 // `aiHataMesaji` (zaman aşımı / gönderilemedi / geçersiz yanıt sınıflandırması) 2026-09-08'de
-// `@/services/apiClient`e taşındı: saf fonksiyon, testi `services/__tests__/aiHataMesaji.test.ts`.
+// `@/services/apiClient`e taşındı: saf fonksiyon, testi `services/__tests__/aiErrorMessage.test.ts`.
 
 
 // audit B-2.4: AI-sonuç eleman şekilleri — .map/.filter/.reduce callback'lerini tiplemek için
@@ -275,7 +275,7 @@ interface AiResult {
   xai_disagreement_base64?: string;  // histopat: 3-model kararsızlık haritası
   // top-k sınıflandırma (cat_sound / histopath / reticulocytes)
   top_1_class?: string; top_1_prob?: number; top_k?: AiTopK[];
-  // cat_sound BELİRSİZLİK (sunucu ölçer — ai/ses_kalitesi). Model "kedi sesi yok" DİYEMEZ
+  // cat_sound BELİRSİZLİK (sunucu ölçer — ai/sound_quality). Model "kedi sesi yok" DİYEMEZ
   // (10 sınıfın hepsi kedi duygusu), bu yüzden sunucu dağılımın entropisini gönderir ve
   // `guvenilir === false` iken sonuç kesin bir bulgu gibi GÖSTERİLMEZ. Sessiz kayıt zaten
   // sunucuda reddedilir; bu alan yalnız "analiz edildi ama zayıf" durumu içindir.
@@ -283,7 +283,7 @@ interface AiResult {
   // kidney_ct / cat_organ
   class_counts?: Record<string, number>; detections?: AiDetection[];
   n_organs?: number; organs?: AiOrgan[]; pose_type?: string; pnp_residual_px?: number;
-  // cell_scratch (Yara Kapanma — plan: scratch-entegrasyon-plani.md v3). Görsel alanlar
+  // cell_scratch (Yara Kapanma — plan: scratch-integration-plan.md v3). Görsel alanlar
   // TOP-LEVEL tutulur (cleanDetail depth≥2 iç-nesneyi olduğu gibi kopyalar — ölçüldü).
   n_cells?: number; coverage_ratio?: number; score_mean?: number;
   scratch_yonu?: string; pixel_mm?: number;
@@ -314,12 +314,12 @@ function basarisizGorselSonuc(d: any): boolean {
 }
 
 /**
- * UX-104: "Veterinere gönder"in indirme / paylaşım modülü YALNIZ basışta yüklenir — `services/dosyaIndir` `expo-sharing` yerel modülünü
+ * UX-104: "Veterinere gönder"in indirme / paylaşım modülü YALNIZ basışta yüklenir — `services/downloadFile` `expo-sharing` yerel modülünü
  * çeker; üstte içe aktarılınca bu ekranı çizen her (web) jest süiti "Cannot find native module 'ExpoSharing'" ile yüklenemiyordu (ölçüldü;
- * `utils/sonucDisaAktar.ts` / `services/backendKonumu.ts` ile aynı ders). Dinamik `import()` jest'te çalışmaz (mobileUpdate.ts notu).
+ * `utils/resultExport.ts` / `services/backendPlace.ts` ile aynı ders). Dinamik `import()` jest'te çalışmaz (mobileUpdate.ts notu).
  */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const paylasimModulu = (): typeof import("@/services/dosyaIndir") => require("@/services/dosyaIndir");
+const paylasimModulu = (): typeof import("@/services/downloadFile") => require("@/services/downloadFile");
 
 function summarizeVision(d: any): string {
   if (d?.fgs_total !== undefined) return `FGS ${d.fgs_total}/10${d?.pain_level ? ` (${trValue(d.pain_level)})` : ""}`;
@@ -407,7 +407,7 @@ export function AiHubScreen() {
           <PetOwnerAiScreen key={aiCacheOwnerKey} />
         </PatientGate>
         {/* UX-052: hayvan seçilmeden de ne yapılabildiği görünür (yüz · ses · belirti); seçim kartın içinde, kapı AYNEN. */}
-        {!selectedPatient?.name && <EvSahibiTanitimKartlari onKart={tanitimKartiniYaz} />}
+        {!selectedPatient?.name && <PetOwnerTourCards onKart={tanitimKartiniYaz} />}
       </>
     );
   }
@@ -604,7 +604,7 @@ const evFotografHatasi = (durum: number, detay: unknown): AnalizHatasi =>
   typeof detay === "string" && GORUNTU_TURU_REDDI.test(detay.trim()) ? { hata: i18n.t("ai.hayvanSahibi.renkliFotograf"), nedenli: true }
     : sunucuHatasi(durum, detay, i18n.t("ai.hata.teshisSirasinda"));
 
-/** Fotoğrafı değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalizUcusu`): bileşen kapansa da biter. `sinyal` = kullanıcı bıraktı. */
+/** Fotoğrafı değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalysisFlight`): bileşen kapansa da biter. `sinyal` = kullanıcı bıraktı. */
 async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, sinyal: AbortSignal): Promise<EvYaniti> {
   try {
     const formData = new FormData();
@@ -675,7 +675,7 @@ async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: strin
   try {
     // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada
     // native dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. Yükleme
-    // artık platform+veri'ye göre tek yerde kuruluyor (utils/sesYukleme).
+    // artık platform+veri'ye göre tek yerde kuruluyor (utils/soundLoad).
     const formData = await sesFormDataHazirla(ses, Platform.OS === "web",
       (uri) => FileSystemLegacy.readAsStringAsync(uri, { encoding: "base64" as any }));
     // Sunum-katmanı XAI (Faz 2): kullanıcı açıkça istediyse mel ısı haritası.
@@ -728,7 +728,7 @@ function PetOwnerAiScreen() {
   const [kaydedilenRapor, setKaydedilenRapor] = useState<string | null>(null);
   // BG38: değerlendirme ekrandan bağımsız sürer; dönen ekran "sürüyor"u ya da sonucu bulur (ikinci kez basıp ikinci kayıt açılmaz).
   // INC-B-29 (Y666): "Yeni Fotoğraf" ve yeni seçim uçuştakini iptal eder — eski yanıt ne ekrana ne kayda.
-  const ucus = useAnalizUcusu<EvYaniti>("ev_fotograf", (y) => {
+  const ucus = useAnalysisFlight<EvYaniti>("ev_fotograf", (y) => {
     if (y.hata !== undefined) { hataGoster(y); return; }
     setResult(y.veri);
     setKayit(y.kayit);
@@ -784,7 +784,7 @@ function PetOwnerAiScreen() {
   };
   const goruntuyuKoy = (g: SecilenGorsel) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); };
   const izin = useIzinRed(); // DA-15: kamera reddi kalıcı kutu + [Telefon ayarlarını aç]
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: "pet_owner", duzenle: true, kalite: 0.7, gorunen: imageUri, izin,
     baslarken: goruntuyuKaldir,
     // UX-053 / UX-103: seçim = değerlendirme (tek dokunuş; ayrıca "Değerlendir"e basmak yok). Yarım kalan çekim geri alınınca BAŞLAMAZ.
@@ -866,7 +866,7 @@ function PetOwnerAiScreen() {
                 <Text style={kameraVar ? styles.secondaryActionText : styles.bigActionText}>{galeriEtiketi()}</Text>
               </TouchableOpacity>
             </View>
-            <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+            <PermitBox tur={izin.red} onKapat={izin.kapat} />
             <Text style={styles.modelHint}>{t("ai.hayvanSahibi.secimDegerlendirir")}</Text>
             <View style={styles.photoGuide}>
               <Text style={styles.photoGuideTitle}>{t("ai.hayvanSahibi.netSonucIcin")}</Text>
@@ -881,7 +881,7 @@ function PetOwnerAiScreen() {
                 işaretleriyle çizilmiş bir görsel döndürüyordu — ama burada YALNIZ yerel fotoğraf
                 gösteriliyordu, işaretli kare hiç çizilmiyordu ("üretildi ama kimse görmedi").
                 Galeri hem girdiyi hem işaretli sonucu erişilebilir kılar. */}
-            <GorselSahne
+            <ImageStage
               sayfalar={sahneSayfalari(result, imageUri)}
               tavanY={galeriH}
               sifirlaAnahtari={imageUri}
@@ -1000,7 +1000,7 @@ function PetOwnerAiScreen() {
                 </View>
               ) : null}
               {/* DA-21: işaret kalkınca kaydın PDF düğmesi de kalkar (silinen kaydın raporu yok). */}
-              <GecmisKaydi sonuc={result} onDegis={setKayit} />
+              <HistorySaveToggle sonuc={result} onDegis={setKayit} />
             </View>
           );
         })()}
@@ -1054,7 +1054,7 @@ function PetOwnerSoundCard() {
   useEffect(() => { moduleCache.pet_owner_sound = { result, audioUri, fileName, webFile }; }, [result, audioUri, fileName, webFile]);
 
   // BG38: ses değerlendirmesi de ekrandan bağımsız sürer; yeni ses seçilince uçuştaki bırakılır (sonucu yeni sesin altına düşmez).
-  const ucus = useAnalizUcusu<EvYaniti>("ev_ses", (y) => {
+  const ucus = useAnalysisFlight<EvYaniti>("ev_ses", (y) => {
     if (y.hata !== undefined) { hataGoster(y); return; }
     setResult(y.veri);
   });
@@ -1136,7 +1136,7 @@ function PetOwnerSoundCard() {
 
       {/* INC-B-10: izin reddi kutusu düğme satırının DIŞINDA, tam genişlikte (Kedi Sesi modülüyle aynı) — yarım sütunda telefonda
           [Telefon ayarlarını aç] kırpılıyordu. */}
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
       <View style={styles.btnRow}>
         <View style={{ flex: 1 }}>
           <Button label={isRecording ? t("ai.ses.durdur") : t("ai.ses.kaydet")} variant={isRecording ? "danger" : "primary"} icon={isRecording ? <Square color={colors.white} size={16} /> : <Mic color={colors.white} size={16} />} onPress={isRecording ? stopRecording : startRecording} />
@@ -1182,7 +1182,7 @@ function PetOwnerSoundCard() {
           )}
           {/* BG39: ses tek başına sağlık güvencesi değil — her ses sonucunun altında (fotoğraf / belirti sonucundaki gibi). */}
           <Text testID="pet-ses-on-degerlendirme" style={[styles.body, { marginTop: spacing.sm }]}>{t("ai.ses.onDegerlendirmeNotu")}</Text>
-          <GecmisKaydi sonuc={result!} />
+          <HistorySaveToggle sonuc={result!} />
         </View>
       )}
     </Card>
@@ -1283,7 +1283,7 @@ function DegerlendirilenYuz({ base64 }: { base64?: string | null }) {
   );
 }
 
-/** UX-043: kabin konumu çözülmüş mü — EmDozSatiri.konumMetni ile AYNI ölçüt (3 sonlu sayı). */
+/** UX-043: kabin konumu çözülmüş mü — EmDoseRow.konumMetni ile AYNI ölçüt (3 sonlu sayı). */
 function konumCozuldu(c: number[] | null | undefined): boolean {
   return Array.isArray(c) && c.length >= 3 && c.every((v) => typeof v === "number" && Number.isFinite(v));
 }
@@ -1495,7 +1495,7 @@ const TONE_COLOR: Record<InterpTone, string> = {
  *
  * ⚠️ HİÇBİR `/ai/pro/*` ÇAĞRISI YAPMAZ. Bu ekrandan otonom başlatma denemesi 2026-08-17
  * denetiminde kaldırıldı (onay kapısı olmadan `/start` çağrılıyordu; eski bir backend'e karşı
- * ONAYSIZ seans başlatabilirdi). Kapı: src/screens/__tests__/aiHubOtonomOnayKapisi.test.tsx
+ * ONAYSIZ seans başlatabilirdi). Kapı: src/screens/__tests__/aiHubAutoApprovalGate.test.tsx
  */
 function AiProKopruDugmesi({ model }: { model: "fantom" | "petri" }) {
   const { t } = useTranslation();
@@ -1566,7 +1566,7 @@ const DISEASE_FEATURE_TR: Record<string, string> = {
   has_Dehydration: "ai.hastalik.semptom.dehidrasyon",
   has_Fever: "ai.hastalik.ozellik.atesSemptom",
 };
-// Bilinmeyen özellik kimliği HAM gösterilir (eski davranış: `?? f`). Dinamik anahtar → tools/i18n/dinamik-anahtarlar.json (kapalı küme).
+// Bilinmeyen özellik kimliği HAM gösterilir (eski davranış: `?? f`). Dinamik anahtar → tools/i18n/dynamic-keys.json (kapalı küme).
 const diseaseFeatureAdi = (f: string): string => {
   const k = DISEASE_FEATURE_TR[f];
   return k ? i18n.t(k as never) : f;
@@ -1624,7 +1624,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
   useEffect(() => { moduleCache.disease = { result, xai, form, symptoms: selectedSymptoms, ortalamalar, belirtiSayisi: resultBelirtiSayisi }; }, [result, xai, form, selectedSymptoms, ortalamalar, resultBelirtiSayisi]);
 
   // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. Boş yanıt = hata; nedenini `apiPost` söyledi.
-  const ucus = useAnalizUcusu<{ sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number } | null>("disease", (y) => {
+  const ucus = useAnalysisFlight<{ sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number } | null>("disease", (y) => {
     if (!y) return;
     setResult(y.sonuclar);
     setXai(y.xai); // sunum-katmanı XAI (alan yoksa satır gizli)
@@ -1794,7 +1794,7 @@ function DiseaseModule({ patientName }: { patientName: string }) {
               })}
             </Text>
           )}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -1876,7 +1876,7 @@ function CanliKameraKutusu({ cameraRef, facing, onFlip, sonKareB64, sonKareYasMs
   );
 }
 
-/** SG.G5: son canlı karenin durumu — SÜREKLİ görünür satır (toast yağmuru yok); metin backend yanıtından (`utils/canliKare`). */
+/** SG.G5: son canlı karenin durumu — SÜREKLİ görünür satır (toast yağmuru yok); metin backend yanıtından (`utils/liveFrame`). */
 function CanliDurumSatiri({ durum, jeton }: { durum: CanliDurum; jeton?: number | null }) {
   const uyari = durum.tur === "red" || durum.tur === "hata";
   return (
@@ -1967,7 +1967,7 @@ async function goruntuGonder(yol: string, dosyaAdi: string, g: GorselGirdi, ekle
 
 /** Görüntü modülünün uçuşu: yanıt yalnız BAŞLADIĞI görüntü hâlâ ekrandaysa gösterilir (INC-B-37 (4) DOG-C); kaydı uçuşun kendisi yazar. */
 function useGoruntuUcusu(anahtar: string, gorunuyorMu: (uri: string) => boolean, hataGoster: (h: AnalizHatasi) => void, goster: (r: AiResult) => void) {
-  const ucus = useAnalizUcusu<AnalizYaniti & { uri: string }>(anahtar, (y) => {
+  const ucus = useAnalysisFlight<AnalizYaniti & { uri: string }>(anahtar, (y) => {
     if (!gorunuyorMu(y.uri)) return;
     if (y.hata !== undefined) hataGoster(y);
     else goster(y.veri);
@@ -1975,7 +1975,7 @@ function useGoruntuUcusu(anahtar: string, gorunuyorMu: (uri: string) => boolean,
   return { baslat: ucus.baslat, bas: ucus.bas, loading: ucus.bas !== null, longLoading: useUzunBekleme(ucus.bas) };
 }
 
-/** Hekimin görüntü modülü: değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalizUcusu`): modül kapansa / hasta değişse de biter ve
+/** Hekimin görüntü modülü: değerlendir + Geçmiş'e yaz. Ekrandan bağımsızdır (`useAnalysisFlight`): modül kapansa / hasta değişse de biter ve
  *  BAŞLATILAN hastaya yazılır (D2.E09, Y87 — "atılmaz"). */
 async function gorseliDegerlendir(endpoint: string, g: GorselGirdi & { isiHaritasi: boolean }, hasta: HastaAnligi): Promise<AnalizYaniti> {
   const y = await goruntuGonder(endpoint, "upload.jpg", g, (f) => {
@@ -2045,7 +2045,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   }, [autoAdjust]);
 
   // Unmount'ta uçuştaki CANLI kare analizi iptal edilir; mountedRef await-sonrası setState'leri kapılar.
-  // ⚠️ D2.E09 (Y87): süren MANUEL değerlendirme İPTAL EDİLMEZ (`useAnalizUcusu`): başladığı hastaya kaydedilir, dönen ekran sonucu bulur.
+  // ⚠️ D2.E09 (Y87): süren MANUEL değerlendirme İPTAL EDİLMEZ (`useAnalysisFlight`): başladığı hastaya kaydedilir, dönen ekran sonucu bulur.
   const mountedRef = useRef(true);
   /** Canlı kamera döngüsündeki uçuştaki kare analizi (unmount'ta iptal edilir). */
   const liveAbortRef = useRef<AbortController | null>(null);
@@ -2099,7 +2099,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
   // Canlı kamera (otonom-OLMAYAN mod): telefon kamerasından kare yakala → analiz et.
   // SG.G5 / G6 / G4-2 (sahip gözlemleri 2026-10-13): eskiden sabit `setInterval(capture, 2500)` + HER hata sessiz yutuluyordu
   // (`catch {}`) ve yalnız başarılı yanıt gösteriliyordu → modalite kapısının 422'si alan segmentasyon karesi "hiç analiz yapmıyor"
-  // gibi görünüyor, termalde normal kamera reddedilince ESKİ teşhis ekranda kalıyordu. Artık (`utils/canliKare`): uyarlamalı döngü
+  // gibi görünüyor, termalde normal kamera reddedilince ESKİ teşhis ekranda kalıyordu. Artık (`utils/liveFrame`): uyarlamalı döngü
   // (önceki kare bitince, başlangıçlar arası en az ~1 sn; kuyruk birikmez) · son karenin durumu backend yanıtından türetilip SÜREKLİ
   // görünür (toast yok) · ret (4xx) gelince bu kare için geçerli sonuç YOK → teşhis ekrandan kalkar.
   useEffect(() => {
@@ -2205,7 +2205,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
     if (imageUri && imageUri.startsWith("blob:")) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: endpoint, duzenle: true, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
     secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
   });
@@ -2243,7 +2243,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-        {/* UX-029: iki düğme bu sürümde işlevsiz → gizli (bayrak config/fgsOtonom.ts; kod park edildi). */}
+        {/* UX-029: iki düğme bu sürümde işlevsiz → gizli (bayrak config/fgsAutonomous.ts; kod park edildi). */}
         {endpoint === "/vision/landmark" && FGS_OTONOM_DUGMELERI_GORUNUR && (
           <View style={{ alignItems: "flex-end", gap: 6 }}>
             {/* a11y: DONANIM SÜREN bir anahtarda rol/durum yoktu. */}
@@ -2301,7 +2301,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           ⚠️ Canlı daldaki `kameraKutusu(onizlemeW…)` oran kilidi DOKUNULMADAN kalır — kamera
           karesi ile üzerine bindirilen organ işaretlerinin hizası ona bağlı. */}
       {!isLive ? (
-        <GorselSahne
+        <ImageStage
           sayfalar={sahneSayfalari(result, imageUri)}
           tavanY={galeriH}
           sifirlaAnahtari={imageUri}
@@ -2395,7 +2395,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
           </View>
         )}
       </View>
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         {explainDestegi && (
@@ -2579,7 +2579,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
               not={result.counts && Object.values(result.counts).every((v) => !Number(v)) ? tespitYokHaritaNotu() : undefined} />
           )}
           {result.xai_error && <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text>}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -2587,7 +2587,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       {/* L1-7.3 · L1-7.16 · i3-F-9: "DONANIM SONUCU" bloğu ("⚡ Cihaz otonom olarak sürülüyor" / "⚠️ Cihaz SÜRÜLMEDİ" + skipped_*
           nedenleri) KALDIRILDI — ÖLÜ idi. D1.88'den (A-19) beri bu ekranın İKİ analiz yolu da `auto_adjust` alanını SABİT "false"
           gönderir; backend landmark ucu sürüş istemez, `hw_status`u her yanıtta "idle" yazar (eski backend de non-idle değeri YALNIZ
-          `auto_adjust=true`da üretirdi). Otonom sürüş YALNIZ Kontrol → AI Pro onay akışıyla başlar. Kapı: frontend/ui/tests/test_ai_donanim_rozeti_gurultusu.py */}
+          `auto_adjust=true`da üretirdi). Otonom sürüş YALNIZ Kontrol → AI Pro onay akışıyla başlar. Kapı: frontend/ui/tests/test_ai_hardware_badge_noise.py */}
 
       {isLive && autoAdjust && aiVisionData && (
         <View style={styles.resultBox}>
@@ -2667,9 +2667,9 @@ const KABIN_ONIZLEME_MS = 250;
  * otomatik analiz · telefonda telefonun kamerası · jeton dakika başı 1).
  * KAMERA: bu makinede (`kabinKamerasiKullanilir`) SEÇİLİ KABİN KAMERASI — backend canlı oturumu kamerayı açık tutar
  * (`/settings/kabin-kamerasi/canli/*`); önizleme küçük kare, analiz TAM kare (1920×1080, kalibrasyonla aynı). Telefonda / uzak
- * tarayıcıda cihazın kendi kamerası (`CameraView`). DÖNGÜ VisionModule kuralıyla (`utils/canliKare`): önceki analiz bitince,
+ * tarayıcıda cihazın kendi kamerası (`CameraView`). DÖNGÜ VisionModule kuralıyla (`utils/liveFrame`): önceki analiz bitince,
  * başlangıçlar arası ≥ 1 sn; son karenin durumu sürekli görünür; her kare `X-PEMF-Canli-Oturum` taşır (dakika başı jeton, sonuçsuz
- * kare ücretsiz — `security/jeton.py`). Kamera AI Pro'ya geçerse (409) canlı DURUR ve sunucunun eylem metni gösterilir.
+ * kare ücretsiz — `security/token.py`). Kamera AI Pro'ya geçerse (409) canlı DURUR ve sunucunun eylem metni gösterilir.
  * Canlı kareler AI geçmişine YAZILMAZ (VisionModule ile aynı); durdurunca son analiz edilen kare ve sonucu ekranda kalır →
  * "Analizi Başlat" o kareyi elle (kayıtlı, kare başı) analiz eder.
  */
@@ -2983,7 +2983,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
   const izin = useIzinRed();  // UX-102 / TEL-2: "Fotoğraf Çek" ve canlı kamera AYNI ret kutusu
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
     secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
   });
@@ -3055,7 +3055,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
       {/* T3 · Y190: canlı kamera (önizleme + otomatik analiz) — son analiz edilen kare ve sonucu aşağıdaki galeride. */}
       <EmCanliKutusu c={canli} yukseklik={sahneH} />
 
-      <GorselSahne
+      <ImageStage
         sayfalar={sahneSayfalari(result, imageUri)}
         tavanY={galeriH}
         sifirlaAnahtari={canli.isLive ? "canli" : imageUri}
@@ -3091,7 +3091,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
             <Text style={styles.gelismisDugmeMetni}>{kameraAcik ? t("ai.fantom.kameraGizle") : t("ai.fantom.kameraGoster")}</Text>
           </TouchableOpacity>
           {/* K-b22 #13: katlıyken de seçilmemiş / takılı olmayan kamera görünür (kart yalnız sorun varken çizilir). */}
-          <KabinKamerasiKarti ozet={kameraAcik ? false : "katli"} kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} />
+          <CabinCameraCard ozet={kameraAcik ? false : "katli"} kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} />
         </>
       ) : null}
 
@@ -3115,7 +3115,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
           {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.fantom.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${canli.isLive}`} />
@@ -3138,7 +3138,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
               })()}
               <Text style={styles.resultText}><Trans i18nKey="ai.fantom.ozet" values={{ n: result.n_tumor ?? "", olcek: olcekMetni(result) }} components={{ kalin: <Text style={{ fontWeight: "bold" }} /> }} /></Text>
               {/* AI-2: hocanın tüketim kontrolleri (pemf_valid / reliable / uyarılar / VARSAYIMLAR) — metin backend'den. */}
-              <PemfKapisiKutusu kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
+              <PemfGateBox kapi={result.pemf_kapisi} reliable={result.reliable} model="fantom" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {/* UX-116: köprü listenin SONUNDAYDI (telefonda ~9 ekran aşağıda) → listenin üstünde. K-b22 #14: geçerlilik hükmünün ALTINDA. */}
               <AiProKopruDugmesi model="fantom" />
               {(() => {
@@ -3175,7 +3175,7 @@ function PhantomModule({ patientName }: { patientName: string }) {
           )}
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
               Kontrol → AI Pro'ya geçer ve model kartını ön-seçer. */}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3193,15 +3193,15 @@ function PhantomModule({ patientName }: { patientName: string }) {
  * bu iki kolu sahada çevirebilmesi gerekiyor.
  *
  * ⚠️ SINIR TABLOSU BİR TEL SÖZLEŞMESİDİR: tek kaynak
- * `backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
- * import edemediği için değerler burada KOPYA duruyor; `backend/server/tests/test_petri_ayar_parametreleri.py`
+ * `backend/ai/src/pemf_ai/inference_petri_dish/petri_config.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
+ * import edemediği için değerler burada KOPYA duruyor; `backend/server/tests/test_petri_setting_params.py`
  * eşitliği kilitler → sessizce ayrışamaz (`_PETRI_NOT_PLATE` ile aynı desen).
  */
 /** Alan etiketi / ipucu katalog ANAHTARIDIR (gösterimde `t(a.etiket as never)` çevirir — K-3 izni: kapalı 4 anahtar); `vars` / `alt` / `ust` / `ad` VERİDİR
- *  (backend `petri_ayar` ile eşitlik kapısı bu alanları okur: backend/server/tests/test_petri_ayar_parametreleri.py).
+ *  (backend `petri_ayar` ile eşitlik kapısı bu alanları okur: backend/server/tests/test_petri_setting_params.py).
  *  T3 · Y193 (sahip 2026-10-24: "sadece 24 kalsın"): tekil petri kabı kipi arayüzden KALKTI → yalnız 24'lük plaka kipinde anlamlı alanlar
  *  kaldı. Tespit güveni / örtüşme / üç "petri değil" eşiği plaka kipinde sonucu DEĞİŞTİRMEDİĞİ için (ölçüldü, 6/6 + 12/12 kare) burada
- *  yok; sınırları `petri_ayar.SINIRLAR`da durur (API ile hâlâ ayarlanabilir). */
+ *  yok; sınırları `petri_config.SINIRLAR`da durur (API ile hâlâ ayarlanabilir). */
 const PETRI_AYAR_ALANLARI: {
   ad: string; etiket: string; vars: string; alt: number; ust: number; ipucu: string;
 }[] = [
@@ -3219,7 +3219,7 @@ const PETRI_AYAR_ALANLARI: {
 /** Ayar alanının "varsayılan" gösterimi: sayısal alanlar tablodaki değer, `resize_max` "kapalı" sözcüğü (gösterimde çevrilir). */
 const ayarVarsayilani = (a: { ad: string; vars: string }): string => (a.ad === "resize_max" ? i18n.t("ai.petri.kapali") : a.vars);
 
-/** A1 köşesi seçenekleri (backend `petri_ayar.A1_KOSELERI`). */
+/** A1 köşesi seçenekleri (backend `petri_config.A1_KOSELERI`). */
 const a1KoseAdi = (k: "auto" | "tl" | "tr" | "br" | "bl"): string =>
   k === "auto" ? i18n.t("ai.petri.a1KoseAdi.otomatik")
     : k === "tl" ? i18n.t("ai.petri.a1KoseAdi.solUst")
@@ -3268,7 +3268,7 @@ function PetriModule({ patientName }: { patientName: string }) {
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
   const izin = useIzinRed();  // UX-102 / TEL-2: "Fotoğraf Çek" ve canlı kamera AYNI ret kutusu
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
     secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
   });
@@ -3366,7 +3366,7 @@ function PetriModule({ patientName }: { patientName: string }) {
       {/* T3 · Y190: canlı kamera (önizleme + otomatik analiz) — son analiz edilen kare ve sonucu aşağıdaki galeride. */}
       <EmCanliKutusu c={canli} yukseklik={sahneH} />
 
-      <GorselSahne
+      <ImageStage
         sayfalar={sahneSayfalari(result, imageUri)}
         tavanY={galeriH}
         sifirlaAnahtari={canli.isLive ? "canli" : imageUri}
@@ -3472,7 +3472,7 @@ function PetriModule({ patientName }: { patientName: string }) {
       )}
 
       {/* T3 · Y190: kabin kamerası seçimi burada (Ayarlar'dan kalktı) — bu makinede; canlı / çekim sürerken kilitli. */}
-      {canli.kabin ? <KabinKamerasiKarti kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
+      {canli.kabin ? <CabinCameraCard kilitli={canli.isLive || canli.aciliyor || kabinKaresi.cekiyor} /> : null}
 
       <View style={[styles.btnRow, isCompact && { flexDirection: "column" }]}>
         <View style={isCompact ? { width: "100%" } : { flex: 1 }}>
@@ -3494,7 +3494,7 @@ function PetriModule({ patientName }: { patientName: string }) {
           {!canli.kabin && !canli.isLive && !canli.kameraIzinli ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
 
       <View style={styles.analyzeBtn}>
         <ModulDugmesi variant="primary" label={loading ? t("ai.ortak.analizEdiliyor") : t("ai.petri.analiziBaslat")} icon={loading ? <ActivityIndicator color={colors.white} /> : <Sparkles color={colors.white} size={16} />} disabled={!imageUri || loading || canli.isLive} onPress={analyze} /><AnalizBekleme yukleniyor={loading} bas={ucus.bas} /><AnalizHataKutusu durum={analizHatasi} yukleniyor={loading} onTekrar={analyze} tekrarOlmaz={!imageUri || canli.isLive} girdi={`${imageUri ?? ""}|${JSON.stringify([adv, kontrolSaglikli, kontrolKanser, a1Kose])}`} />
@@ -3553,7 +3553,7 @@ function PetriModule({ patientName }: { patientName: string }) {
                 );
               })()}
               {/* AI-2: hocanın tüketim kontrolleri — pemf_valid / kontrol QC / çekim uyarıları / VARSAYIMLAR (metin backend'den). */}
-              <PemfKapisiKutusu kapi={result.pemf_kapisi} model="petri" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
+              <PemfGateBox kapi={result.pemf_kapisi} model="petri" kalibrasyonUyarisi={result.kalibrasyon_uyarisi} />
               {(() => {
                 const kuyular = result.wells || [];
                 const eksik = ortakEksikler(kuyular);
@@ -3616,7 +3616,7 @@ function PetriModule({ patientName }: { patientName: string }) {
           {/* Analizden seansa köprü (Faz 3): bu ekran otonom seans BAŞLATMAZ, yalnız
               Kontrol → AI Pro'ya geçer ve model kartını ön-seçer. */}
           {result.success ? <AiProKopruDugmesi model="petri" /> : null}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3681,7 +3681,7 @@ function RnaModule({ patientName }: { patientName: string }) {
   };
 
   // Y779 (2): değerlendirme ekrandan bağımsız sürer. Sonuç yalnız BAŞLADIĞI dosya hâlâ seçiliyse gösterilir; kayıt yine yazılır (Y87).
-  const ucus = useAnalizUcusu<AnalizYaniti & { girdi: unknown }>("kidney_rna", (y) => {
+  const ucus = useAnalysisFlight<AnalizYaniti & { girdi: unknown }>("kidney_rna", (y) => {
     if (y.girdi !== file) return;
     if (y.hata !== undefined) hataGoster(y);
     else setResult(y.veri);
@@ -3763,16 +3763,16 @@ function RnaModule({ patientName }: { patientName: string }) {
                     // ⚠️ Sahip 2026-09-12: "ai analiz detaylarında yine üç nokta sorunu ve
                     // devamını göremeyiş". Beş genlik gerekçe iki satıra sığmıyordu ve son
                     // genler (çoğu zaman ters yönlü olanlar) üç noktanın arkasında kalıyordu.
-                    <GenisletilebilirMetin style={styles.xaiSatiri} satir={2} testID="xai-genler">
+                    <ExpandableText style={styles.xaiSatiri} satir={2} testID="xai-genler">
                       {t("ai.rna.surukleyenGenler", { genler: h.top_genes.slice(0, 5).map((g) => `${g.gene} ${g.attribution >= 0 ? "↑" : "↓"}`).join("  ·  ") })}
-                    </GenisletilebilirMetin>
+                    </ExpandableText>
                   );
                 })()}
               </View>
             );
           })}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3801,7 +3801,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
   useEffect(() => { moduleCache.kidney_disease = { result, num, cat }; }, [result, num, cat]);
 
   // Y779 (2): değerlendirme ekrandan bağımsız sürer; dönen ekran gerçek süreyi, bitmişse sonucu bulur.
-  const ucus = useAnalizUcusu<AnalizYaniti>("kidney_disease", (y) => {
+  const ucus = useAnalysisFlight<AnalizYaniti>("kidney_disease", (y) => {
     if (y.hata !== undefined) hataGoster(y);
     else setResult(y.veri);
   });
@@ -3818,7 +3818,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
       payload[k] = Number.isFinite(v) ? v : ham; // BG57: sayı olmayan değer atılmaz; sunucu hangi kutu olduğunu söyler
     });
     CKD_CATEGORICAL.forEach(({ k }) => { if (cat[k]) payload[k] = cat[k]; });
-    // B5 (2026-09-03): GÖNDERİM ÖNCESİ eyleme dönük ön-kontrol — ai/klinik_asgari.py
+    // B5 (2026-09-03): GÖNDERİM ÖNCESİ eyleme dönük ön-kontrol — ai/clinical_min.py
     // (CKD_MIN_ALAN=6 / CKD_CEKIRDEK {sc,bu,sg,al,hemo}) ile hizalı; sunucu 422 kapısı NİHAİ.
     // Eskiden yalnız bulgu düğmeleriyle basınca sunucu 422 dönüyor, UI bunu jenerik
     // "Analiz sırasında hata oluştu."a çeviriyordu → operatör "ne seçersem seçeyim çalışmıyor" görüyordu.
@@ -3912,7 +3912,7 @@ function KidneyDiseaseModule({ patientName }: { patientName: string }) {
               </>
             );
           })()}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -3957,7 +3957,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
   const [result, setResult] = useState<AiResult | null>(moduleCache.cat_sound?.result ?? null);
   // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. Sonuç yalnız BAŞLADIĞI ses hâlâ seçiliyse gösterilir; kayıt yine yazılır (Y87).
   const girdi = webFile ?? audioUri;
-  const ucus = useAnalizUcusu<EvYaniti & { girdi: unknown }>("cat_sound", (y) => {
+  const ucus = useAnalysisFlight<EvYaniti & { girdi: unknown }>("cat_sound", (y) => {
     if (y.girdi !== girdi) return;
     if (y.hata !== undefined) hataGoster(y);
     else setResult(y.veri);
@@ -4048,7 +4048,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
         )}
       </View>
 
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
       <View style={styles.btnRow}>
         <View style={{ flex: 1 }}>
           <Button
@@ -4128,7 +4128,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
             <XaiIsiHaritasi base64={result.xai_image_base64} etiket={t("ai.ses.melIsiHaritasi")} />
           )}
           {result.xai_error && <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text>}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4165,7 +4165,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
 
   useEffect(() => { visionCache[CK] = { imageUri, imageBase64, result }; }, [imageUri, imageBase64, result]);
 
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: CK, gorunen: imageUri,
     baslarken: () => {
       if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
@@ -4240,7 +4240,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
           → sonuç gelir gelmez kullanıcının GİRDİSİ ekrandan siliniyordu; üstelik gösterilen tek
           şey okunmaz `07_combined` mozaiğiydi (panel başına ~81 px). Artık backend'in ürettiği
           7 panel de gezilebilir ve girdi bir çip uzaklıkta. */}
-      <GorselSahne
+      <ImageStage
         sayfalar={sahneSayfalari(result, imageUri)}
         tavanY={galeriH}
         sifirlaAnahtari={imageUri}
@@ -4323,7 +4323,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
                 : tespitYokHaritaNotu()} />
           ) : null}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4360,7 +4360,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
 
   useEffect(() => { visionCache[CK] = { imageUri, imageBase64, result }; }, [imageUri, imageBase64, result]);
 
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: CK, gorunen: imageUri,
     baslarken: () => {
       if (imageUri && imageUri.startsWith("blob:")) URL.revokeObjectURL(imageUri);
@@ -4455,7 +4455,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
               not={t("ai.patoloji.kararsizlikNot")} />
           ) : null}
           {result.xai_error ? <Text style={styles.xaiSatiri}>🔍 {result.xai_error}</Text> : null}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4517,7 +4517,7 @@ type ScratchKayit = { etiket: string; closure_pct: number; mean_gap_um: number }
 type YaraDosyasi = { uri: string | null; name: string; file: File | null };
 type YaraYaniti = AnalizHatasi | { hata?: undefined; veri: any; ad: string };
 
-/** Yara kapanma isteği + kaydı. Ekrandan bağımsızdır (`useAnalizUcusu`); `sinyal` = ayar değişti, sonuç istenmiyor. `hazirlaniyor`: model
+/** Yara kapanma isteği + kaydı. Ekrandan bağımsızdır (`useAnalysisFlight`); `sinyal` = ayar değişti, sonuç istenmiyor. `hazirlaniyor`: model
  *  belleğe giriyor, istek kendiliğinden yinelenecek. */
 async function yarayiDegerlendir(g: { dosya: YaraDosyasi; yon: string; pmm: string; xaiAc: boolean }, hasta: HastaAnligi, sinyal: AbortSignal,
   hazirlaniyor: () => void): Promise<YaraYaniti> {
@@ -4612,7 +4612,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
   useEffect(() => { moduleCache[CK] = { dosya, yon, pmm, xaiAc, result, galeri, yenidenGerek, kayitlar, imageUri: dosya?.uri ?? null }; });
 
   // Y779 (2): değerlendirme ekrandan bağımsız sürer; dönen ekran gerçek süreyi, bitmişse sonucu bulur. Kayıt başlatılan hastaya (Y87).
-  const ucus = useAnalizUcusu<YaraYaniti>(CK, (y) => {
+  const ucus = useAnalysisFlight<YaraYaniti>(CK, (y) => {
     isitRef.current++; setModelIsiniyor(false); // INC-D-20: model yanıt verdi → artık bellekte (sonraki analizde ipucu yok)
     if (y.hata !== undefined) { hataGoster(y); return; }
     const { veri, ad } = y;
@@ -4824,7 +4824,7 @@ function ScratchModule({ patientName }: { patientName: string }) {
               )}
             </>
           )}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -4860,7 +4860,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
   const [facing, setFacing] = useState<"back" | "front">("back");
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<any>(null);
-  // SG.G5 / G6: son canlı karenin durumu + son analiz karesinin yaşı (VisionModule ile AYNI kural — `utils/canliKare`).
+  // SG.G5 / G6: son canlı karenin durumu + son analiz karesinin yaşı (VisionModule ile AYNI kural — `utils/liveFrame`).
   const [canliDurum, setCanliDurum] = useState<CanliDurum | null>(null);
   // TD9 (Y148): canlı oturumun dakika-başı jetonu (sayaç yalnız ücretlendirme etkinken).
   const [canliJeton, setCanliJeton] = useState(0);
@@ -4875,7 +4875,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
 
   useEffect(() => { visionCache[CK] = { imageUri, imageBase64, result }; }, [imageUri, imageBase64, result]);
 
-  // Canlı kare döngüsü — SG.G5 / G6: VisionModule ile AYNI kural (`utils/canliKare`): uyarlamalı (3 modelli ağır hat kendi
+  // Canlı kare döngüsü — SG.G5 / G6: VisionModule ile AYNI kural (`utils/liveFrame`): uyarlamalı (3 modelli ağır hat kendi
   // hızında; önceki kare bitmeden yenisi başlamaz), hata YUTULMAZ (son kare durumu sürekli görünür), "kedi / organ bulunamadı"
   // backend'in BİLGİ yanıtıdır (eskiden 500 → sessiz). Eski sabit `setInterval(capture, 3500)` + `catch {}` kalktı.
   useEffect(() => {
@@ -4976,7 +4976,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
     if (imageUri && imageUri.startsWith("blob:")) { try { URL.revokeObjectURL(imageUri); } catch { /* ignore */ } }
     setImageUri(null); setImageBase64(null); setImageFile(null); setResult(null);
   };
-  const gorsel = useGorselSecimi({
+  const gorsel = useImagePick({
     modul: CK, gorunen: imageUri, izin, baslarken: goruntuyuKaldir,
     secildi: (g) => { setImageFile(g.file); setImageBase64(g.base64); setImageUri(g.uri); },
   });
@@ -5023,7 +5023,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
           `kameraKutusu(onizlemeW…)` oran kilidi DOKUNULMADAN kalır: kamera karesi ile üzerine
           bindirilen organ işaretlerinin hizası ona bağlı (tıbbi karar ekranı). */}
       {!isLive ? (
-        <GorselSahne
+        <ImageStage
           sayfalar={sahneSayfalari(result, imageUri)}
           tavanY={galeriH}
           sifirlaAnahtari={imageUri}
@@ -5075,7 +5075,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
           {!isLive && !permission?.granted ? <IzinNedeni tur="kamera" /> : null}
         </View>
       </View>
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
 
       {!isLive && (
         <View style={styles.analyzeBtn}>
@@ -5157,7 +5157,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
             );
           })}
           {organAyrintiAcik ? <Text style={styles.ctHint}>{t("ai.organ.koordinatNotu")}</Text> : null}
-          <GecmisKaydi sonuc={result} />
+          <HistorySaveToggle sonuc={result} />
           <MedicalDisclaimer />
         </View>
       )}
@@ -5286,7 +5286,7 @@ const styles = StyleSheet.create({
   fantomLenInput: { flex: 1, minWidth: 0, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.text, fontSize: typography.body },
   petriHint: { color: colors.textMuted, fontSize: typography.small, fontStyle: "italic", marginTop: spacing.xs },
   // Petri gelişmiş (araştırma) ayarları. `touch.min` ZORUNLU: 320 px telefonda `rs()` ölçeği
-  // 44 px erişilebilirlik tabanını 37 px'e düşürürdü (bkz. frontend/ui/tests/test_dokunma_hedefi_kapisi.py).
+  // 44 px erişilebilirlik tabanını 37 px'e düşürürdü (bkz. frontend/ui/tests/test_touch_target_gate.py).
   advBaslik: { minHeight: touch.min, justifyContent: "center", marginTop: spacing.sm },
   advBaslikMetin: { color: colors.primary, fontSize: typography.small, fontWeight: "600" },
   advGovde: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.md, gap: spacing.sm },

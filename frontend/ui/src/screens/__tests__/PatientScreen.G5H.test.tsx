@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 E:G5-H — Hastalar ekranı (PatientScreen): UX-076 (dokunma hedefi ≥ 44 px) · INC-D-5 ("Hastalarım" sekmesi kontrastı).
- * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `hastaEkraniAparati`).
+ * ⚠️ Beklenen metinler katalogdan (`i18n.t`) okunur; profil `useUserMode` sahtesiyle seçilir (ortak yardımcılar `patientScreenRig`).
  */
 const mockApiGet = jest.fn();
 const mockApiPost = jest.fn(async (..._a: unknown[]) => ({ status: "success" }) as Record<string, unknown>);
@@ -26,7 +26,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 let mockKip: { userMode: string; isExpert: boolean; isResearcher: boolean } = { userMode: "veterinarian", isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 let mockMasaustu = true;
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => mockMasaustu }));
 
@@ -37,8 +37,8 @@ import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
 import { colors, touch } from "@/theme/tokens";
-import { profilSozlugu } from "@/utils/profilSozlugu";
-import { ARASTIRMA, HASTA, VET, kontrast, stil, yukseklikTabani, type AgacDugumu, type Hasta, type Kip, ata, type Dugum } from "./hastaEkraniAparati";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { ARASTIRMA, HASTA, VET, kontrast, stil, yukseklikTabani, type AgacDugumu, type Hasta, type Kip, ata, type Dugum } from "./patientScreenRig";
 
 function liste(hastalar: Hasta[]) {
   mockApiGet.mockReset();

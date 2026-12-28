@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MODULES, CLIENT_BASE_MB, FREE_MODE } from '../config'
 import { Check } from './Icons'
-import { tl } from '../lib/para'
+import { tl } from '../lib/cash'
 import { useTranslation } from 'react-i18next'
 
 

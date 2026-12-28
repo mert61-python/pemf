@@ -5,19 +5,19 @@
  *   çeviriyi BEKLEMEZ.
  * - İlk dil: bayrak kapalıyken `tr`. Açıkken web'de kayıtlı seçim eşzamanlı okunur; yoksa cihaz dili. Yerelde (Android / iOS) kayıtlı
  *   seçim AsyncStorage'tan zaman uyumsuz gelir → `kayitliDiliUygula()` (aşağıda, içe aktarmada tetiklenir) dili düzeltir.
- * - Başlatma ya da depo okuma hatası uygulamayı DÜŞÜRMEZ: dil `tr`'de kalır; kritik metinler `kritik.ts` yedeğinden gelir.
- * - Dil her değiştiğinde `durum.ts` eşzamanlı güncellenir → `apiClient` `X-PEMF-Dil` başlığını doğru taşır.
+ * - Başlatma ya da depo okuma hatası uygulamayı DÜŞÜRMEZ: dil `tr`'de kalır; kritik metinler `critical.ts` yedeğinden gelir.
+ * - Dil her değiştiğinde `state.ts` eşzamanlı güncellenir → `apiClient` `X-PEMF-Dil` başlığını doğru taşır.
  * - Çoğul: i18next `Intl.PluralRules` yoksa kendi `dummyRule`'una düşer (`count === 1 ? one : other`) — tr / en kuralıyla aynı; şim YOK.
  * - Test (jest.setup): `globalThis.__PEMF_I18N_KATI__ = true` → eksik anahtar HATA atar (sessizce anahtarı basmaz).
  */
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { kaynaklar } from "./kaynaklar";
-import { _etkinDiliAyarla, type Dil } from "./durum";
-import { DIL_DEPO_ANAHTARI, cihazYereli, etkinDil, gecerliDil, kayitliDilEszamanli } from "./dil";
+import { kaynaklar } from "./resources";
+import { _etkinDiliAyarla, type Dil } from "./state";
+import { DIL_DEPO_ANAHTARI, cihazYereli, etkinDil, gecerliDil, kayitliDilEszamanli } from "./lang";
 
-export { DIL_DEPO_ANAHTARI, etkinDil, dilSecimiGorunur, bicimYereli, gecerliDil, bayrakAcik } from "./dil";
-export type { Dil } from "./durum";
+export { DIL_DEPO_ANAHTARI, etkinDil, dilSecimiGorunur, bicimYereli, gecerliDil, bayrakAcik } from "./lang";
+export type { Dil } from "./state";
 
 let _baslatmaHatasi: unknown = null;
 
@@ -69,7 +69,7 @@ type Depo = { getItem(k: string): Promise<string | null>; setItem(k: string, v: 
 /**
  * AsyncStorage TEMBEL yüklenir. ⚠️ Ölçüldü (I18N-0 A2, tam jest): jest kurulumu i18n'i her test dosyasından ÖNCE yükler; AsyncStorage'ı
  * modül düzeyinde içe aktarmak kurulumun sahtesini ÖRNEKLİYOR ve kendi `jest.mock(AsyncStorage, …)` fabrikasını yazan test dosyasının
- * sahtesi artık uygulanmıyordu (`SurumFarkiBanner.test.tsx` kırmızı). Tembel yükleme + test kipinde açılış okumasının atlanması bunu önler.
+ * sahtesi artık uygulanmıyordu (`VersionGapBanner.test.tsx` kırmızı). Tembel yükleme + test kipinde açılış okumasının atlanması bunu önler.
  */
 function varsayilanDepo(): Depo {
   // eslint-disable-next-line @typescript-eslint/no-require-imports

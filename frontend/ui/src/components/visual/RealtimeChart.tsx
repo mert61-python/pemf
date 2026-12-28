@@ -15,7 +15,7 @@ import {
   hesaplaPad, cizimAlani, canvasBoyutla, gorunurAralik, zamanIsaretleri,
   type TuvalGibi, type BaglamGibi, type ZamanPenceresi,
 } from "@/components/visual/chartLayout";
-import { alanGosterilebilir } from "@/utils/olculenAlan";
+import { alanGosterilebilir } from "@/utils/fieldRead";
 import { useTranslation } from "react-i18next";
 
 /**

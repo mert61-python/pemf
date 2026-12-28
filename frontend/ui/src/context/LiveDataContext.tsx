@@ -19,18 +19,18 @@ import { Platform } from "react-native";
 import { serviceConfig, loadStoredApiToken } from "@/services/config";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { connectPemfWebSocket, WsMessage, type WsKontrol } from "@/services/wsClient";
-import type { AlanHaritasiVerisi } from "@/services/alanHaritasi";
-import type { CihazBildirimi } from "@/services/cihazBildirimi";
+import type { AlanHaritasiVerisi } from "@/services/fieldMap";
+import type { CihazBildirimi } from "@/services/deviceNotice";
 import { discoverBackend } from "@/services/discovery";
-import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { eslesmeDinle, eslesmeGerekliMi, eslesmeTamam } from "@/services/pairingState";
 import { mockSnapshot } from "@/services/mockData";
-import { gelisDamgala } from "@/services/ikizKoprusu";
-import { CihazBildirimiKaynagi } from "@/components/bildirim/CihazBildirimiKaynagi";
+import { gelisDamgala } from "@/services/twinBridge";
+import { DeviceNoticeSource } from "@/components/notice/DeviceNoticeSource";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
-import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
-import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
-import { stmBobiniMi } from "@/services/bobinGorunurlugu";
+import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli } from "@/tutorial/tourCard";
+import { stmBobiniMi } from "@/services/coilVisibility";
 import type {
   ActiveTreatment,
   AppNotification,
@@ -117,7 +117,7 @@ export interface AiVisionData {
 }
 
 // D5.42 · İG-6.66: STM bobin aralığı TEK KAYNAKTAN (1..7). Eskiden yerel `STM_COIL_MAX_ID = 5` bobin 6-7'yi ESP sayıyordu:
-// STM koptuğunda 6-7 eski `running`/`connected` değeriyle kalıyordu (yanlış "bağlı"). Kopuşta durdurma görünürlüğü `useStmBelirsiz`'de.
+// STM koptuğunda 6-7 eski `running`/`connected` değeriyle kalıyordu (yanlış "bağlı"). Kopuşta durdurma görünürlüğü `useStmUnknown`'de.
 function isStmCoil(coilId: number): boolean {
   return stmBobiniMi(coilId);
 }
@@ -210,9 +210,9 @@ export interface LiveDataContextValue {
    *  son kare kalıcıdır → yayın dursa bile "canlı" görünürdü. Yalnız otonom panelde kullanılır. */
   aiVisionFresh: boolean;
   /** D1.E03 · A-59: bobin durumu BİLİNMİYOR (bir kez çalıştı, STM şimdi çevrimdışı) — "çalışıyor" sayılır.
-   *  Kural `useStmBelirsiz`'de; kilit sağlayıcıda (uygulama boyu). Kabuk söküm kapısı bunu okur. */
+   *  Kural `useStmUnknown`'de; kilit sağlayıcıda (uygulama boyu). Kabuk söküm kapısı bunu okur. */
   donanimBelirsiz?: boolean;
-  /** GA (istem 53): son canlı alan haritası (yalnız en az bir abone varken; abonelik bitince null). Kanca: `useAlanHaritasi`. */
+  /** GA (istem 53): son canlı alan haritası (yalnız en az bir abone varken; abonelik bitince null). Kanca: `useFieldMap`. */
   alanHaritasi?: AlanHaritasiVerisi | null;
   /** GA: alan haritası aboneliği — SAYAÇLI (Kontrol kartı + Simülasyon köprüsü birlikte); 0 → 1 sunucuya abone, 1 → 0 çık. */
   alanAbone?: (acik: boolean) => void;
@@ -222,7 +222,7 @@ export interface LiveDataContextValue {
    *  dönen işlev dinleyiciyi bırakır. */
   ikizDinle?: (dinleyici: IkizDinleyici) => () => void;
   /** SHP-22 (D:G6a): WS `cihaz_bildirimi` dinleyicisi (zilin sunucuda SEÇİLMİŞ alt kümesi) — React durumuna YAZILMAZ, zile dokunmaz;
-   *  tüketici `useCihazBildirimi`. Dönen işlev dinleyiciyi bırakır. */
+   *  tüketici `useDeviceNotice`. Dönen işlev dinleyiciyi bırakır. */
   cihazBildirimiDinle?: (dinleyici: CihazBildirimiDinleyici) => () => void;
   /** SHP-6: bu telefon cihazla eşleştirilmemiş (ya da eşleşmesi kaldırıldı) — `eslesmeDurumu` sinyali. Göstergeler "canlı" demez. */
   eslesmemis?: boolean;
@@ -561,7 +561,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
         break;
       }
 
-      // TD1: kart ↔ uygulama paket uyumu kararı değişti → kalıcı bant (StmUyumBandi) ve "Donanım" rozeti buradan.
+      // TD1: kart ↔ uygulama paket uyumu kararı değişti → kalıcı bant (StmCompatBand) ve "Donanım" rozeti buradan.
       case "stm_uyum": {
         updateSnapshot({ stmUyum: msg.data as StmUyum });
         break;
@@ -757,7 +757,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // SHP-6 (istem 136 G1): eşleşmesi kaldırılan / eşleştirilmemiş telefon cihazın ESKİ canlı durumunu göstermez (hasta adı, bobinler,
   // seans, "Cihaz Ağı" yeşil). Yalnız canlı soket de KAPALIYKEN (kaldırılan eşleşmenin soketini backend 1008 ile kapatır) — başka bir
   // cihazın 401'i (keşif) açık ve geçerli bir bağlantının verisini silmesin. Sinyal ve soket kapanışı İKİ SIRADA da gelebilir (geç
-  // gelen veri): koşul ikisinin her değişiminde yeniden değerlendirilir. ACİL DURDUR görünürlüğü `useStmBelirsiz` kilidiyle KALIR.
+  // gelen veri): koşul ikisinin her değişiminde yeniden değerlendirilir. ACİL DURDUR görünürlüğü `useStmUnknown` kilidiyle KALIR.
   useEffect(() => {
     if (!eslesmemis || wsConnected) return;
     // INC-G1-12: ACİL DURDUR teyidi + mandal cihazın ESKİ canlı verisi DEĞİL, güvenlik durumudur → korunur (teyitsiz durdurmadan sonra kayan
@@ -869,7 +869,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // frekansta değiştiğinden telemetri sırasındaki render'ları tam elemek için ileride
   // context'i canlı-veri / durağan-API olarak İKİYE bölmek gerekir — bu ayrı bir refactor.)
   // D1.E03 · A-59: STM belirsizliği uygulama boyu kilitli (kabuk söküm kapısı ekran değişse de görür).
-  const donanimBelirsiz = useStmBelirsiz(snapshot);
+  const donanimBelirsiz = useStmUnknown(snapshot);
   // SHP-23 (1) (A:G8.1) TANITIM KİPİ: açıkken ekranlar sahte kart + örnek veriyi görür. GÜVENLİK: kayan ACİL DURDUR'u gerektiren HER
   // neden (gerçek kart / modül sürüyor · belirsiz A-59 · durdurma teyitsiz — INC-A-61 (2)) ya da ACİL DURDUR mandalı → tanıtım GÖRÜNMEZ (aynı çizimde gerçek görüntü) ve kapanır — gerçek durum bir an bile gizlenmez (şart 2).
   // `donanimBelirsiz` GERÇEK görüntüden (kabuk söküm kapısı + ACİL DURDUR görünürlüğü gerçeği okur).
@@ -933,7 +933,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   return (
     <LiveDataContext.Provider value={value}>
       {/* INC-D-76 (1): telefon bildirimi yalnız Android uygulamasında (tarayıcı ve masaüstü pencere zili kullanır). */}
-      {Platform.OS === "android" ? <CihazBildirimiKaynagi canli={value} /> : null}
+      {Platform.OS === "android" ? <DeviceNoticeSource canli={value} /> : null}
       {children}
     </LiveDataContext.Provider>
   );

@@ -11,11 +11,11 @@
  *   - kapanınca kod EKRANDAN gider; kip yokken hiçbir şey çizilmez.
  */
 jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(), apiPost: jest.fn() }));
-jest.mock("@/utils/kurtarmaBaski", () => ({ kurtarmaKodunuYazdir: jest.fn(() => true) }));
+jest.mock("@/utils/recoveryPrint", () => ({ kurtarmaKodunuYazdir: jest.fn(() => true) }));
 
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
+import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
 import { RecoveryCodeModal } from "@/components/domain/RecoveryCodeModal";
 
 const mockGet = apiGet as jest.Mock;

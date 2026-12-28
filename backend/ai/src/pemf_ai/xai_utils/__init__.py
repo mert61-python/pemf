@@ -5,7 +5,7 @@ Kullanim (PEMF vendored kopya, 2026-08-26 — pemf_ai paketi icinden):
     ⚠️ grad_cam/yolo_cam torch ister ve KOSULLU yuklenir (asagida) — torch'suz ortamda
     (CI test seti, agir-AI'siz kurulum) overlay/report_html/disagreement YINE calisir;
     GradCAMExplainer/YoloEigenCAM None kalir (TORCH_XAI_AVAILABLE bayragi). Gradient-XAI
-    tercihen backend/ai/src/pemf_ai_service/PT'li yollarda (docs/xai-entegrasyon-plani.md §2).
+    tercihen backend/ai/src/pemf_ai_service/PT'li yollarda (docs/xai-integration-plan.md §2).
 
     from pemf_ai.xai_utils.overlay import blend_and_save
     from pemf_ai.xai_utils.report_html import build_report

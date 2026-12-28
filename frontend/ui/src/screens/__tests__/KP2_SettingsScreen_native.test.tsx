@@ -58,7 +58,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
-import { acikFormVarMi } from "@/ogretici/acikForm";
+import { acikFormVarMi } from "@/tutorial/openForm";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";

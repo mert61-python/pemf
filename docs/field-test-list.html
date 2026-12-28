@@ -1,0 +1,635 @@
+<title>PEMF Vet Saha Testi</title>
+
+<style>
+  /* ── PEMF Vet tasarım dizgesi (pf/src/theme/tokens.ts) — ürünle aynı kimlik.
+     Koyu birincil; açık tema aynı tonlardan türetildi (klinikte gün ışığı). ── */
+  :root {
+    --ground:   #121827;
+    --surface:  #1B2336;
+    --raised:   #26324F;
+    --hairline: #34415F;
+    --ink:      #F7FAFC;
+    --muted:    #AAB6CE;
+    --subtle:   #75829B;
+    --accent:   #22D3EE;
+    --accent-ink: #04121F;
+    --pass:     #22C55E;
+    --pass-bg:  #16301F;
+    --fail:     #EF4444;
+    --fail-bg:  #38191D;
+    --block:    #F59E0B;
+    --shadow:   0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.22);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --ground:   #EEF1F8;
+      --surface:  #FFFFFF;
+      --raised:   #F4F6FB;
+      --hairline: #D2DAEA;
+      --ink:      #101728;
+      --muted:    #4C5872;
+      --subtle:   #6E7A94;
+      --accent:   #0E7490;
+      --accent-ink: #FFFFFF;
+      --pass:     #15803D;
+      --pass-bg:  #E4F6EA;
+      --fail:     #C2262B;
+      --fail-bg:  #FBE7E7;
+      --block:    #A65B06;
+      --shadow:   0 1px 2px rgba(16,23,40,.06), 0 8px 24px rgba(16,23,40,.07);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground:   #EEF1F8;
+    --surface:  #FFFFFF;
+    --raised:   #F4F6FB;
+    --hairline: #D2DAEA;
+    --ink:      #101728;
+    --muted:    #4C5872;
+    --subtle:   #6E7A94;
+    --accent:   #0E7490;
+    --accent-ink: #FFFFFF;
+    --pass:     #15803D;
+    --pass-bg:  #E4F6EA;
+    --fail:     #C2262B;
+    --fail-bg:  #FBE7E7;
+    --block:    #A65B06;
+    --shadow:   0 1px 2px rgba(16,23,40,.06), 0 8px 24px rgba(16,23,40,.07);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .kabuk { max-width: 60rem; margin: 0 auto; padding: 0 1rem 5rem; }
+
+  /* ── Başlık ── */
+  header.tepe { padding: 2.25rem 0 1.25rem; }
+  .etiket {
+    font-size: .69rem; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 .5rem;
+  }
+  h1 {
+    margin: 0 0 .6rem; font-size: clamp(1.6rem, 5vw, 2.15rem);
+    line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance;
+  }
+  .giris { margin: 0; color: var(--muted); max-width: 62ch; font-size: .95rem; }
+
+  .kanit {
+    margin: 1.25rem 0 0; padding: .85rem 1rem;
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-left: 3px solid var(--block); border-radius: 0 10px 10px 0;
+    color: var(--muted); font-size: .85rem; max-width: 64ch;
+  }
+  .kanit b { color: var(--ink); font-weight: 650; }
+
+  /* ── Yapışkan ilerleme çubuğu ── */
+  .panel {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--ground);
+    border-bottom: 1px solid var(--hairline);
+    padding: .7rem 0 .65rem; margin-bottom: 1.5rem;
+  }
+  .sayaclar { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.1rem; }
+  .sayac { font-size: .82rem; color: var(--subtle); }
+  .sayac b {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .sayac.gecti b { color: var(--pass); }
+  .sayac.kaldi b { color: var(--fail); }
+  .cubuk {
+    height: 6px; border-radius: 999px; background: var(--raised);
+    overflow: hidden; display: flex; margin: .6rem 0 .65rem;
+  }
+  .cubuk i { display: block; height: 100%; transition: width .25s ease; }
+  .cubuk .c-gecti { background: var(--pass); }
+  .cubuk .c-kaldi { background: var(--fail); }
+
+  .suzgecler { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .suzgec {
+    font: inherit; font-size: .78rem; font-weight: 650;
+    padding: .42rem .8rem; min-height: 34px;
+    background: var(--surface); color: var(--muted);
+    border: 1px solid var(--hairline); border-radius: 999px;
+    cursor: pointer;
+  }
+  .suzgec[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .suzgec.sifirla { margin-left: auto; }
+  .suzgec:focus-visible, .satir:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── Kademeler ── */
+  section.kademe { margin-bottom: 2.5rem; }
+  .kademe-bas { display: flex; align-items: baseline; flex-wrap: wrap; gap: .55rem; margin-bottom: .3rem; }
+  .kademe-no {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: .8rem; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--hairline); border-radius: 6px; padding: .1rem .42rem;
+  }
+  h2 { margin: 0; font-size: 1.12rem; font-weight: 750; letter-spacing: -.01em; }
+  .rozet {
+    font-size: .66rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 800;
+    padding: .18rem .5rem; border-radius: 5px;
+    background: color-mix(in srgb, var(--block) 18%, transparent);
+    color: var(--block); border: 1px solid color-mix(in srgb, var(--block) 40%, transparent);
+  }
+  .kademe-not { margin: 0 0 .9rem; color: var(--subtle); font-size: .85rem; max-width: 60ch; }
+  h3.altbas {
+    margin: 1.5rem 0 .6rem; font-size: .74rem; letter-spacing: .11em;
+    text-transform: uppercase; color: var(--subtle); font-weight: 700;
+  }
+
+  /* ── Satırlar ── */
+  .liste { display: flex; flex-direction: column; gap: .4rem; }
+  .satir {
+    display: grid; grid-template-columns: 30px 3.1rem 1fr; gap: .1rem .7rem;
+    align-items: start; width: 100%; text-align: left;
+    padding: .8rem .9rem; min-height: 48px;
+    background: var(--surface); color: inherit;
+    border: 1px solid var(--hairline); border-left: 3px solid var(--hairline);
+    border-radius: 9px; box-shadow: var(--shadow);
+    font: inherit; cursor: pointer;
+  }
+  .satir[data-durum="gecti"] { background: var(--pass-bg); border-color: color-mix(in srgb, var(--pass) 45%, var(--hairline)); border-left-color: var(--pass); }
+  .satir[data-durum="kaldi"] { background: var(--fail-bg); border-color: color-mix(in srgb, var(--fail) 50%, var(--hairline)); border-left-color: var(--fail); }
+
+  .kutu {
+    grid-row: 1 / span 2; align-self: start; margin-top: .1rem;
+    width: 26px; height: 26px; border-radius: 7px;
+    border: 2px solid var(--subtle); background: transparent;
+    display: grid; place-items: center;
+    font-size: .95rem; font-weight: 800; line-height: 1; color: transparent;
+  }
+  .satir[data-durum="gecti"] .kutu { border-color: var(--pass); background: var(--pass); color: #06210F; }
+  .satir[data-durum="kaldi"] .kutu { border-color: var(--fail); background: var(--fail); color: #2B0A0C; }
+
+  .no {
+    grid-row: 1 / span 2;
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    color: var(--subtle); padding-top: .18rem;
+  }
+  .satir[data-durum="kaldi"] .no { color: var(--fail); }
+  .senaryo { margin: 0; font-size: .93rem; font-weight: 600; line-height: 1.4; }
+  .beklenen { margin: .3rem 0 0; font-size: .85rem; color: var(--muted); line-height: 1.45; }
+  .beklenen::before {
+    content: "Beklenen"; display: inline-block; margin-right: .45rem;
+    font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+    font-weight: 800; color: var(--subtle); vertical-align: .09em;
+  }
+  .satir.gizli { display: none; }
+
+  code {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: .88em; background: var(--raised); padding: .08em .34em; border-radius: 4px;
+  }
+
+  /* ── Bulgu kaydı ── */
+  .kayit {
+    margin-top: 2.5rem; padding: 1.3rem 1.35rem;
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px;
+  }
+  .kayit h2 { margin-bottom: .35rem; }
+  .kayit p { margin: 0 0 .9rem; color: var(--muted); font-size: .88rem; max-width: 60ch; }
+  .kayit ul { margin: 0; padding-left: 1.15rem; color: var(--muted); font-size: .9rem; }
+  .kayit li { margin-bottom: .35rem; }
+  .kayit li b { color: var(--ink); font-weight: 650; }
+
+  .bos { padding: 1.6rem; text-align: center; color: var(--subtle); font-size: .9rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 30rem) {
+    .satir { grid-template-columns: 26px 2.6rem 1fr; padding: .72rem .7rem; gap: .1rem .55rem; }
+    .kabuk { padding: 0 .75rem 4rem; }
+  }
+</style>
+
+<div class="kabuk">
+  <header class="tepe">
+    <p class="etiket">PEMF Vet · sürüm öncesi denetim</p>
+    <h1>Saha Testi</h1>
+    <p class="giris">
+      Otomatik süitler (pytest 2945 · jest 1041 · vitest · cargo) mutlu yolu ve kod
+      düzeyindeki değişmezleri koruyor. Bu liste onların yapısal olarak göremediği sınıfı
+      hedefler: gerçek donanım, gerçek işletim sistemi, gerçek kullanıcı davranışı.
+    </p>
+    <p class="kanit">
+      <b>Neden gerekli:</b> 2026-08-17'de sahada yakalanan “indirme bitince paylaşım ekranı
+      açılıyor” hatası. Kod okununca kurulum açılıyormuş gibi duruyordu; kullanılan API'nin
+      o ekranı <b>hiçbir zaman</b> sunamayacağı ancak cihazda görülünce anlaşıldı. Hiçbir
+      statik denetim bunu bulamazdı. <b>İkinci kanıt (2026-09-12):</b> makinede internet
+      VARKEN uygulama “İnternet yok” diyordu, aynı ekranın alt kartı “İnternet Bağlantısı:
+      Aktif”. İki ölçüm birbirini yalanlıyordu ve ikisi de yanlıştı — süitler yeşildi.
+    </p>
+    <p class="kanit">
+      <b>Tek kaynak:</b> bu sayfa <code>docs/FIELD-TEST-LIST.md</code> dosyasından üretilir
+      (<code>tools/dev/field_test_html.py</code>). Senaryo eklerken Markdown düzenlenir.
+    </p>
+  </header>
+
+  <div class="panel">
+    <div class="sayaclar">
+      <span class="sayac"><b id="s-ilerleme">0/0</b> tamamlandı</span>
+      <span class="sayac gecti"><b id="s-gecti">0</b> geçti</span>
+      <span class="sayac kaldi"><b id="s-kaldi">0</b> kaldı</span>
+      <span class="sayac" id="s-blok"></span>
+    </div>
+    <div class="cubuk" aria-hidden="true">
+      <i class="c-gecti" id="c-gecti" style="width:0%"></i>
+      <i class="c-kaldi" id="c-kaldi" style="width:0%"></i>
+    </div>
+    <div class="suzgecler">
+      <button class="suzgec" data-suzgec="tumu" aria-pressed="true" type="button">Tümü</button>
+      <button class="suzgec" data-suzgec="kalanlar" aria-pressed="false" type="button">Denenmemişler</button>
+      <button class="suzgec" data-suzgec="kaldi" aria-pressed="false" type="button">Başarısızlar</button>
+      <button class="suzgec sifirla" id="sifirla" type="button">Sıfırla</button>
+    </div>
+  </div>
+
+  <main id="govde"></main>
+
+  <section class="kayit">
+    <h2>Bir senaryo saparsa ne yazılmalı</h2>
+    <p>Düzeltme bunlar olmadan tahmine dönüşür — özellikle mobilde, çünkü ekran görüntüsü
+      olmadan “yanlış ekran açıldı” türü hatalar kodda görünmüyor.</p>
+    <ul>
+      <li><b>Senaryo no</b> ve tam adımlar — kaçıncı denemede oldu, her seferinde mi?</li>
+      <li><b>Ne bekliyordun / ne oldu</b> — ikisi de yazılı olsun</li>
+      <li><b>Ekran görüntüsü veya video</b> — 2026-08-17 hatası tek ekran görüntüsüyle çözüldü</li>
+      <li><b>Sürümler</b> — client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)</li>
+      <li><b>Ortam</b> — hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı</li>
+      <li><b>Log</b> — client log dosyası, <code>adb logcat</code> (mobil), backend konsolu</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  const VERI = [
+    {
+      no: "1", ad: "Hasta güvenliği", blok: true,
+      not: "Her yayında, istisnasız. Bu bölümdeki her başarısızlık yayını durdurur.",
+      gruplar: [
+        { items: [
+          ["1.1", "Seans sürerken uygulamayı normal yoldan kapat", "Bobinler <b>kapanmadan önce</b> durur; kayıt tutarlı kapanır"],
+          ["1.2", "Seans sürerken client'ı Görev Yöneticisi'nden <b>öldür</b>", "Bobinler durur (kill öncesi durdurma yolu çalışır)"],
+          ["1.3", "Seans sürerken makinenin <b>fişini çek</b>, tekrar aç", "Açılışta bobinler kapalı başlar; yarım seans \"Yarıda Kesildi\" olarak görünür, geçmişi bozmaz"],
+          ["1.4", "Seans sürerken STM/USB kablosunu çek", "Arayüz bağlantı kaybını <b>söyler</b>; sahte \"çalışıyor\" göstergesi kalmaz"],
+          ["1.5", "Seans sürerken makineyi uyku moduna al, uyandır", "Ya seans güvenli durdurulmuş ya da tutarlı sürüyor; \"hayalet seans\" olmaz"],
+          ["1.6", "Mobilden <b>ACİL DURDUR</b> — cihazla aynı Wi-Fi'da", "Bobinler durur, telefon onayı görür"],
+          ["1.7", "Mobilden ACİL DURDUR — telefon <b>uçak modunda</b>", "Komut gönderilemediği <b>açıkça</b> yazılır; \"durduruldu\" yalanı YOK"],
+          ["1.8", "ACİL DURDUR sonrası yeni seans başlat", "Temiz başlar; önceki seansın parametreleri sızmaz"],
+          ["1.9", "Seans sürerken mobilde güncelleme çıksın (manifest'i geçici yükselt)", "Güncelleme bandı <b>gösterilmez</b>; operatörün ekranı bölünmez"],
+          ["1.10", "Seans sürerken profil değiştirmeyi / çıkış yapmayı dene", "Önce onay + durdurma istenir; sessizce kesilmez"],
+          ["1.11", "<b>Firmware sürümü uyumsuzken seans başlat</b> (eski firmware'li STM tak)", "Ana Ekran'da kalıcı KIRMIZI bant \"Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).\" Seans <b>BAŞLAMAZ</b> — <b>409</b> + \"Seans BAŞLATILMADI: Cihaz kartı komutları reddediyor … (kod: FW-PAKET)\"; sahte ilerleme çubuğu YOK. *(TD8 2026-10-15: eskiden \"503 + hiçbir bobin komutu kabul etmedi\" yazıyordu — tezgâh Oturum 13 409 ölçtü; metin TD1 sonrası.)*"],
+          ["1.12", "1.11'in karşıtı: firmware doğruyken aynı seansı başlat", "Normal başlar — kapı her seansı engellemiyor"],
+          ["1.13", "Seans ortasında STM komutları reddetmeye başlasın (kabloyu gevşet)", "Arayüz <b>durdurur</b> ve söyler; ekranda \"sürüyor\" kalmaz"],
+          ["1.14", "Seans sürerken ACİL DURDUR'a bas, <b>hemen</b> ardından geç bir telemetri paketi gelsin", "Bobin yeniden \"çalışıyor\" görünmez (yapışkan E-stop)"],
+          ["1.15", "AI Pro / Otomatik seans sürerken uygulamayı kapat", "Bobinler durur; otonom seans \"sahipsiz\" kayıt bırakmaz"],
+          ["1.16", "Bobin 6-7 uzun süre çalıştır, sıcaklığı elle izle", "⚠️ <b>Cihazda termal kesme YOK</b> (sahip kararı). Sıcaklık ekranda <b>görünür</b>; durdurma operatörün işidir. Görünmüyorsa bu bir bulgudur"],
+        ]},
+      ]
+    },
+    {
+      no: "2", ad: "Güncelleme ve kurulum", blok: false,
+      not: "En taze kod, en yüksek risk. Güncelleme/kurulum kodu her değiştiğinde koşulur.",
+      gruplar: [
+        { alt: "Mobil açılış kapısı ve APK kurulumu", items: [
+          ["2.1", "Uygulamayı <b>uçak modunda</b> aç", "Kapı beklemez; uygulama hemen açılır"],
+          ["2.2", "Yeni sürüm varken aç", "Uygulama yerine güncelleme ekranı gelir"],
+          ["2.3", "Güncelleme ekranında <b>\"Şimdilik devam et\"</b>", "Uygulama açılır; içerideki bant aynı sürümü <b>hemen yeniden dayatmaz</b>"],
+          ["2.4", "2.3'ten sonra uygulamayı tamamen kapat, tekrar aç", "Kapı <b>yeniden sorar</b> (erteleme kalıcı değil)"],
+          ["2.5", "Kontrol takılsın (çok yavaş ağ / kaynağı engelle)", "2,5 sn'de \"Atla\" çıkar, en geç 7 sn'de kapı kendiliğinden açılır"],
+          ["2.6", "İndirmeyi başlat, <b>%40'ta uygulamayı kapat</b>, tekrar aç ve devam et", "Kaldığı yerden sürer, <b>%0'a dönmez</b>"],
+          ["2.7", "İndirme bitince", "<b>Doğrudan kurulum ekranı</b> açılır — paylaşım sayfası DEĞİL"],
+          ["2.8", "Kurulumu reddet, geri dön, düğmeye tekrar bas", "Yeniden <b>indirmez</b>; kurulum anında açılır (\"Kurulumu tekrar aç\")"],
+          ["2.9", "Ayarlardan \"bilinmeyen kaynak\" iznini <b>kapat</b>, güncelle", "İzin ekranına götürür ve ne yapılacağını yazar; anlaşılmaz ret vermez"],
+          ["2.10", "Kapıda indirmeye başla → \"Şimdilik devam et\" → banttan \"Güncelle\"", "Bant <b>kaldığı yüzdeden</b> devam eder; ikinci indirme başlamaz"],
+          ["2.11", "İndirme sırasında mobil veri ↔ Wi-Fi geçişi yap", "İndirme ya sürer ya kaldığı yerden toparlar; bozuk paket kurulmaya çalışılmaz"],
+          ["2.12", "İndirme sırasında telefonu kilitle, 5 dk bekle, aç", "İndirme durmaz (arka planda tamamlanır)"],
+          ["2.13", "Telefonun deposunu neredeyse doldur, güncelle", "Anlaşılır hata; yarım paket kurulmaya çalışılmaz"],
+          ["2.14", "Kurulum bitince uygulamayı aç", "Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet Mobil ekranında yeni sürüm numarası görünür; oturum ve ayarlar korunur"],
+        ]},
+        { alt: "Windows client", items: [
+          ["2.15", "İnternetsiz makinede client'ı aç", "\"Hazır!\" ekranı <b>anında</b> çizilir, \"Başlat\" hemen açılır"],
+          ["2.16", "Güncelleme varken aç", "\"Başlat\" beklemede kalır, üstünde \"Güncelleme kontrol ediliyor…\" yazar; kurulum bitince açılır"],
+          ["2.17", "Client'ı <b>24 saatten uzun</b> açık bırak (klinik gerçeği)", "Periyodik tur yeni sürümü fark eder ve bildirir; seansı kesmez"],
+          ["2.18", "Güncelleme kurulurken <b>elektriği kes</b>, tekrar aç", "Eski sürüm sağlam açılır (atomik takas + geri alma); tuğlalaşma yok"],
+          ["2.19", "Client açıkken ikinci bir kopyasını başlat", "İkinci pencere aynı ağaca yazmaya çalışmaz"],
+          ["2.20", "Diski neredeyse doldur, güncelleme al", "Disk kapısı uyarır; yarım indirme ağacı bozmaz"],
+          ["2.21", "<b>Kur → kaldır → tekrar kur</b> (aynı makine)", "Kalıntı süreç kalmaz (mosquitto/cloudflared), ikinci kurulum sorunsuz"],
+          ["2.22", "Kaldırma sonrası hasta verisi", "<b>Duruyor</b> (kasıtlı: kaldırma tıbbi veriyi silmez)"],
+          ["2.23", "Seans sürerken uygulamayı <b>kaldırmayı</b> dene", "Kaldırma önce bobinleri güvene alır (E-stop), sonra devam eder"],
+        ]},
+      ]
+    },
+    {
+      no: "3", ad: "Ağ ve bağlantı", blok: false,
+      not: "Klinik gerçeği: ağ kopar, IP değişir, internet gider. Yanlış renk = uyarı körlüğü.",
+      gruplar: [
+        { items: [
+          ["3.1", "Wi-Fi'yi kapat, 30 sn bekle, aç", "Bağlantı kendiliğinden toparlar; elle yeniden başlatma gerekmez"],
+          ["3.2", "Modemi yeniden başlat", "Cihaz bulma (mDNS) tekrar çalışır"],
+          ["3.3", "Modemde <b>istemci izolasyonu (AP Isolation)</b> açık", "Mobil bunu tespit edip <b>sebebini</b> yazar; genel \"bağlanamadı\" demez"],
+          ["3.4", "Telefonu farklı bir ağa al, <b>eşleştirme kodu</b> ile bağlan", "Bağlanır; kod süresi dolmuşsa açıkça söyler"],
+          ["3.5", "Uzaktan erişim tüneli koparken kullan", "Durum \"çevrimdışı\" olur; sahte canlı değer gösterilmez"],
+          ["3.6", "<b>İki telefon</b> aynı anda bağlan", "İkisi de canlı veri görür; komutlar çakışmaz"],
+          ["3.7", "Bilgisayarda birden fazla ağ arayüzü açıkken (Ethernet + Wi-Fi + hotspot)", "Cihaz yine bulunur (çok-homed multicast)"],
+          ["3.8", "Backend'i kapat, mobili kullanmayı dene", "Anlaşılır hata; sonsuz dönen çark yok"],
+          ["3.9", "Çok yavaş ağ (throttle) altında liste/geçmiş aç", "Zaman aşımı mesajı gelir; ekran donmaz"],
+          ["3.10", "<b>İnterneti kes, uygulamayı açık bırak</b>", "Ana ekranda \"İnternet yok — uzaktan erişim kapalı\" rozeti <b>çıkar</b>; cihaz ağı/donanım <b>kırmızı olmaz</b>"],
+          ["3.11", "3.10'un devamı: interneti <b>geri ver</b>, ekranı izle", "Rozet en geç ~1 dk içinde <b>kendiliğinden kaybolur</b>. ⚠️ Kalıyorsa bu 2026-09-12'de düzeltilen donmuş rozet hatasının nüksüdür"],
+          ["3.12", "İnternet KAPALIYKEN \"Sistem Durumu\" kartına bak", "\"İnternet Bağlantısı\" satırı <b>Kapalı</b> der. ⚠️ Yeşil \"Aktif\" diyorsa yalan-yeşil hatası geri gelmiştir"],
+          ["3.13", "İnterneti kes ama hotspot açık kalsın", "\"Cihaz Köprüsü\" Aktif kalır — internet yokluğu cihaz ağını düşürmez"],
+          ["3.14", "Uygulamayı internet YOKKEN aç (baştan)", "Rozet doğru (yok) başlar; internet gelince düzelir"],
+          ["3.15", "Uygulamayı internet VARKEN aç (baştan)", "Rozet <b>hiç çıkmaz</b>; yanlış alarm yok"],
+          ["3.16", "Hotspot'u (PEMF-Gateway) kapat", "\"Cihaz Wi-Fi'si (PEMF-Gateway)\" Kapalı der; başka satırlar bundan etkilenmez"],
+          ["3.17", "Backend ile arayüz arasındaki WS bağlantısını kes (backend'i 10 sn durdur)", "Tüm durum satırları \"Bilinmiyor\"a düşer — <b>bayat yeşil kalmaz</b>"],
+        ]},
+      ]
+    },
+    {
+      no: "4", ad: "Veri, AI, yetki", blok: false,
+      not: "Veri, dışa aktarma, AI ve kim-neyi-görür. Sessiz veri kaybı bu bölümde yakalanır.",
+      gruplar: [
+        { alt: "Hasta verisi", items: [
+          ["4.1", "Hasta adında Türkçe karakter (<code>İhsan</code>, <code>Işık</code>, <code>Çağla</code>, <code>Ğ</code>) ara/kaydet/raporla", "Arama ve sıralama doğru; kayıt bozulmaz"],
+          ["4.2", "Çok uzun ad / not (500+ karakter), emoji", "Kesilirse <b>belirtilir</b>; kayıt bozulmaz"],
+          ["4.3", "Aynı hastayı iki cihazdan aynı anda düzenle", "Son yazan kazanır ama diğer alanlar <b>kaybolmaz</b>"],
+          ["4.4", "Makinenin saatini 1 gün geri al, seans yap, saati düzelt", "Geçmiş sıralaması tutarlı kalır; kayıt kaybolmaz"],
+          ["4.5", "Yaz saati geçişi civarında süre hesabı", "Seans süresi doğru; negatif/atlamalı süre yok"],
+          ["4.6", "Kurtarma kodu ile yedeği başka makinede aç", "Açılır; kod yanlışsa anlaşılır hata"],
+          ["4.7", "<code>mia</code> ve <code>MIA</code> adlı iki ayrı hasta oluştur", "<b>Ayrı</b> hastalar olarak durur — Türkçe katlama ikisini birleştirmez"],
+          ["4.8", "Hasta adını değiştir (ör. <code>Mia</code> → <code>MİA</code>), AI geçmişine bak", "Eski analizler <b>kaybolmaz</b> (kimlik bağı; ad yedeği)"],
+        ]},
+        { alt: "Toplu silme (yeni)", items: [
+          ["4.9", "Geçmiş › Seanslar'da \"Seç\" ile birkaç kayıt seç, \"Seçilenleri Sil\"", "Onay ister; yalnız seçilenler silinir"],
+          ["4.10", "Seçim yaptıktan sonra <b>filtreyi değiştir</b> (seçili kayıtlar ekrandan çıksın), sil", "Ekranda olmayan kayıt <b>silinmez</b>; \"N kayıt ekranda değil\" uyarısı çıkar"],
+          ["4.11", "Hasta veritabanında toplu sil", "Aynı davranış; hasta + arama dizini birlikte temizlenir"],
+          ["4.12", "Toplu silme onayını iptal et", "Hiçbir şey silinmez"],
+          ["4.13", "Çok sayıda (100+) kayıt seçip sil", "Ya hepsi silinir ya hiçbiri (yarım kalmaz); sınır aşılırsa açıkça söyler"],
+        ]},
+        { alt: "Dışa aktarma ve rapor", items: [
+          ["4.14", "Seans geçmişini CSV indir, Excel'de aç", "\"Durum\" sütunu <b>Türkçe</b> (\"Tamamlandı\", \"Acil Durduruldu\", \"Donanım Reddetti\") — İngilizce <code>completed</code> YOK"],
+          ["4.15", "Türkçe karakterli hasta için seans PDF'i indir, aç", "<code>ı ş ğ İ Ş Ğ</code> harfleri <b>doğru</b> basılır — siyah kutucuk YOK. Başlıklar/kalın yazılar dahil kontrol et"],
+          ["4.16", "Kapsam \"Benim Seanslarım\" iken dışa aktar", "\"Dışa aktar\" menüsünde \"Excel olarak indir · <b>N seans</b>\" yazar (N = görünen seans sayısı) ve gerçekten yalnız görünenleri indirir"],
+          ["4.17", "Kapsam \"Tüm Klinik\" iken dışa aktar", "\"Dışa aktar\" menüsünde \"Excel olarak indir · <b>tüm seanslar</b>\" yazar"],
+          ["4.18", "AI analizi detayından \"Sonucu paylaş (PDF)\"", "PDF açılır; sayısal detaylar ve hasta adı içinde"],
+          ["4.19", "Masaüstünde indirme düğmesine bas", "Dosya gerçekten kaydedilir ve <b>nereye kaydedildiği söylenir</b> — sessiz ölüm yok"],
+        ]},
+        { alt: "AI", items: [
+          ["4.20", "<b>Boş/sessiz</b> ses kaydı analiz et", "Reddedilir ve sebebi yazılır (sonuç uydurmaz)"],
+          ["4.21", "Kedi olmayan ses (müzik, insan konuşması, gürültü)", "Ya reddeder ya <b>düşük güven</b> uyarısı verir"],
+          ["4.22", "Çok kısa (1 sn) kayıt", "Anlaşılır ret"],
+          ["4.23", "Kamera izni reddedilmişken analiz", "İzin isteğine yönlendirir; çökmez"],
+          ["4.24", "Karanlık / çok bulanık fotoğraf", "Düşük güven ya da ret; kesin sonuç iddiası yok"],
+          ["4.25", "AI servisi kapalıyken analiz", "Zaman aşımı mesajı; sonsuz bekleme yok"],
+          ["4.26", "Analiz sürerken ekrandan çık, geri gel", "Ya sonuç durur ya temiz sıfırlanır; yarım sonuç gösterilmez"],
+          ["4.27", "Analiz sonucunda <b>uzun bir metin</b> (kapanma metrikleri vb.)", "Üç noktayla kesilen metne <b>dokun</b> → tamamı açılır, tekrar dokun → kapanır"],
+          ["4.28", "Girdi fotoğrafını yükle, analiz et", "Girdi fotoğrafı <b>kaybolmaz</b>; ileri/geri ile sonuç ve girdi arasında gezinilir"],
+          ["4.29", "Sonuç görselini büyüt (zoom)", "Yakınlaşır, okunur; tam ekranda da kapatma düğmesi hep görünür"],
+          ["4.30", "Seans ekranında \"Hazır ayar (literatür)\" ile seans öner", "Literatürden öneri gelir; parametreler <b>düzenlenebilir</b>; \"AI Modu\" diye ikinci bir sekme YOK"],
+        ]},
+        { alt: "Profiller ve sahiplik", items: [
+          ["4.31", "Üç profille de aç, kapalı rotalara URL/gezinme ile gitmeye çalış", "Erişilemeyen rota panoya düşer"],
+          ["4.32", "Ev sahibi (pet_owner) profiliyle tedavi başlatmayı dene", "Mümkün olmaz (yalnız analiz)"],
+          ["4.33", "Ev sahibi profiliyle aç", "<b>\"Ana Ekran\" sekmesi YOK</b>; uygulama AI ekranında açılır (boş/erişilemez rotaya düşmez)"],
+          ["4.34", "Operatör değiştir, hareketsiz bekle (kilit süresi)", "Seans sürerken kilit <b>ertelenir</b>; seans yokken kilitlenir"],
+          ["4.35", "<b>İki farklı e-posta</b> ile seans yap, sonra \"Benim Seanslarım\" filtresi", "Her hekim yalnız kendi seanslarını görür"],
+          ["4.36", "4.35'in devamı: \"Tüm Klinik\" seç", "İkisinin de seansları görünür"],
+          ["4.37", "Otomatik (AI) seans yap, \"Benim Seanslarım\"a bak", "Otonom seans da <b>sahipli</b> kaydedilir — herkesin listesinde çıkmaz"],
+          ["4.38", "Ev sahibi profiliyle AI geçmişine bak", "Yalnız <b>kendi</b> analizleri; başka hekimin analiz özeti görünmez"],
+          ["4.39", "Hastalar'da bir hastaya dokun", "Açılan hasta sayfasındaki \"Son analiz\" bölümü o hastaya ait"],
+        ]},
+      ]
+    },
+    {
+      no: "5", ad: "Dayanıklılık", blok: false,
+      not: "Sürüm turlarında. Uzun süre açık kalan klinik makinesinde ortaya çıkan sınıf.",
+      gruplar: [
+        { items: [
+          ["5.1", "Arka arkaya 10 seans (mola vermeden)", "Bellek/handle sızıntısı yok; 10. seans 1. kadar hızlı"],
+          ["5.2", "Azami süreli tek seans, sonuna kadar", "Otomatik kapanır, kayıt tam"],
+          ["5.3", "Client 72 saat açık", "Bellek şişmez, bağlantı canlı, güncelleme kontrolü çalışıyor"],
+          ["5.4", "Mobil uygulamayı 24 saat arka planda bırak, geri dön", "Yeniden bağlanır; bayat veriyi canlı gibi göstermez"],
+          ["5.5", "Bobinlerin bir kısmını fiziksel olarak çıkar, seans dene", "Eksik bobin <b>söylenir</b>; sessizce eksik tedavi verilmez"],
+          ["5.6", "500+ seans biriktikten sonra geçmiş/KPI ekranlarını aç", "Liste ve grafikler makul sürede açılır; donma yok"],
+          ["5.7", "Aynı anda 20+ AI analizi kuyruğa at", "Ya sıraya alır ya sınırı söyler; çökmez"],
+          ["5.8", "Uygulamayı 1 hafta hiç kapatmadan kullan (klinik gerçeği)", "Oturum, bağlantı ve bildirimler sağlam kalır"],
+        ]},
+      ]
+    },
+    {
+      no: "6", ad: "Mobil", blok: false,
+      not: "En az bakılan katman. Masaüstünde geçen senaryo burada geçmeyebilir: kabuk, izin, klavye, dosya yolu ve ağ farklı.",
+      gruplar: [
+        { alt: "Kurulum, açılış, sürüm", items: [
+          ["6.1", "APK'yı temiz telefona kur, ilk açılış", "Açılır; hangi izinleri neden istediği anlaşılır"],
+          ["6.2", "Telefonun kendi Ayarlar → Uygulamalar → PEMF Vet Mobil → sürüm numarasına bak (uygulama içinde APK sürümü gösterilmez; Ayarlar → Hakkında'da sürüm YOK)", "Kurduğun APK'nın sürümüyle <b>aynı</b>"],
+          ["6.3", "Uygulamayı kapat-aç 5 kez üst üste", "Her seferinde aynı ekrana açılır; rastgele beyaz ekran yok"],
+          ["6.4", "Telefonu yeniden başlat, uygulamayı aç", "Oturum korunur (yeniden giriş istemez)"],
+          ["6.5", "Uygulamayı <b>arka plandan öldür</b>, hemen aç", "Bağlantı yeniden kurulur; \"bağlanıyor\" sonsuza kadar dönmez"],
+        ]},
+        { alt: "Cihaz bulma ve eşleştirme", items: [
+          ["6.6", "Telefon ve cihaz <b>aynı Wi-Fi'da</b>, uygulamayı aç", "Cihaz otomatik bulunur (elle IP girmek gerekmez)"],
+          ["6.7", "Telefonu <b>PEMF-Gateway hotspot'una</b> bağla", "Cihaz bulunur"],
+          ["6.8", "Telefonu <b>mobil veriye</b> al (cihazla farklı ağ)", "Eşleştirme kodu istenir; \"bulunamadı\" belirsizliği değil, <b>sebep</b> yazar"],
+          ["6.9", "Yanlış eşleştirme kodu gir", "\"Kod yanlış\" der — \"cihaz kapalı\" demez (sebepler karışmaz)"],
+          ["6.10", "Süresi dolmuş kod gir", "\"Kodun süresi doldu\" der"],
+          ["6.11", "Cihaz kapalıyken doğru kod gir", "\"Cihaz çevrimdışı\" der — \"kod yanlış\" demez"],
+          ["6.12", "Bağlandıktan sonra telefonu uçak moduna al, 1 dk sonra geri getir", "Kendiliğinden yeniden bağlanır"],
+          ["6.13", "Cihazın IP'si değişsin (modemi yeniden başlat)", "Uygulama yeni IP'yi bulur; elle müdahale gerekmez"],
+        ]},
+        { alt: "Canlı veri ve güvenlik", items: [
+          ["6.14", "Masaüstünde seans başlat, telefonda izle", "Süre/frekans/yoğunluk canlı akar; masaüstüyle <b>aynı</b> değerler"],
+          ["6.15", "Telefonu 30 sn kilitle, aç", "Değerler tazelenir; kilitlenmeden önceki donmuş değer \"canlı\" gösterilmez"],
+          ["6.16", "Backend'i kapat, telefonda ekranı izle", "\"Çevrimdışı\" olur; son değerler canlı gibi durmaz"],
+          ["6.17", "Telefondan ACİL DURDUR (seans sürerken)", "Bobinler durur; telefonda <b>onay</b> görünür"],
+          ["6.18", "Telefondan ACİL DURDUR, ağ tam o anda kopsun", "Başarısızlık <b>açıkça</b> yazılır; \"durduruldu\" yalanı YOK"],
+          ["6.19", "İki telefondan aynı anda ACİL DURDUR", "İkisi de çalışır; çakışma hatası yok"],
+          ["6.20", "Telefondan seans başlatmayı dene (yetkili profil)", "Ya başlar ya neden başlamadığını söyler"],
+        ]},
+        { alt: "Ekran, klavye, erişilebilirlik", items: [
+          ["6.21", "Dar telefonda (≤375 px) her ekranı gez", "Yatay kaydırma YOK; yazılar kesilmez"],
+          ["6.22", "Telefonu <b>yatay</b> çevir", "Kabuk ikon rayına geçer; alt bar ekranı yemez"],
+          ["6.23", "Tablette dikey ve yatay", "Düzen sığar; kartlar üst üste binmez"],
+          ["6.24", "Sistem yazı tipi ölçeğini <b>en büyüğe</b> al", "Yazılar büyür ama düzen bozulmaz (tavan %120)"],
+          ["6.25", "Bir form alanına dokun (klavye açılsın)", "<b>ACİL DURDUR klavyenin üstüne taşınır</b>, gizlenmez"],
+          ["6.26", "Klavye açıkken \"Kaydet\"e bas", "<b>Tek</b> dokunuşta çalışır (iki dokunuş gerekiyorsa bulgudur)"],
+          ["6.27", "Çentikli telefonda üst/alt kenar", "İçerik çentiğin altında kalmaz"],
+          ["6.28", "Karanlık/aydınlık tema değiştir", "Okunurluk her ikisinde de korunur"],
+          ["6.29", "Küçük dokunma hedeflerini dene (ikon düğmeler)", "Parmakla rahat basılır; yanlış düğmeye basılmaz"],
+        ]},
+        { alt: "Mobilde dosya, kamera, mikrofon", items: [
+          ["6.30", "Telefonda CSV/PDF indir", "<b>Paylaşım menüsü</b> açılır ve dosya gerçekten kaydedilebilir/gönderilebilir"],
+          ["6.31", "6.30'daki PDF'i telefonda aç", "Türkçe harfler doğru; siyah kutucuk yok"],
+          ["6.32", "Kamera iznini <b>reddet</b>, sonra analiz dene", "İzin ekranına yönlendirir; çökmez"],
+          ["6.33", "Kamerayla fotoğraf çek → analiz", "Fotoğraf yüklenir, sonuç gelir, <b>girdi fotoğrafı kaybolmaz</b>"],
+          ["6.34", "Galeriden çok büyük (12 MP+) fotoğraf seç", "Yüklenir veya anlaşılır sınır mesajı; sessiz başarısızlık yok"],
+          ["6.35", "Mikrofon iznini reddet, ses analizi dene", "İzin isteğine yönlendirir; çökmez"],
+          ["6.36", "Ses kaydı sırasında telefona çağrı gelsin", "Kayıt temiz durur; bozuk dosya analize gitmez"],
+          ["6.37", "Analiz sürerken uygulamayı arka plana at, geri gel", "Sonuç ya durur ya temiz sıfırlanır; yarım sonuç gösterilmez"],
+        ]},
+        { alt: "Mobil profil ve yetki", items: [
+          ["6.38", "Ev sahibi (pet_owner) profiliyle mobilde aç", "\"Ana Ekran\" sekmesi YOK; AI ekranı açılır"],
+          ["6.39", "Ev sahibi profiliyle kontrol/tedavi ekranına gitmeye zorla", "Erişemez; rota panoya düşer, boş/yarım ekran açılmaz"],
+          ["6.40", "Mobilde \"Tüm Klinik\" kapsamını seç (ev sahibi)", "Kilitli/gizli — kendi verisi dışına çıkamaz"],
+          ["6.41", "Mobilde çıkış yap", "Yalnız <b>bu cihazın</b> oturumu kapanır; masaüstü oturumu düşmez"],
+          ["6.42", "Mobilde bildirime dokun (uzun metinli)", "Metnin tamamı açılır; \"…\" ile kesik kalmaz"],
+        ]},
+      ]
+    },
+    {
+      no: "7", ad: "Bu turun değişiklikleri", blok: false,
+      not: "Bu turun regresyonu. Soru 'bozuldu mu' değil — 'istenen gerçekten oldu mu'.",
+      gruplar: [
+        { items: [
+          ["7.1", "Seans detayını aç", "\"Donanım: ESP\" <b>yazmaz</b> (sökülü olduğu belirtilir); hayalet bobin 8 kaydı yok"],
+          ["7.2", "Ana ekranda bobin sayacına bak", "<b>7 bobin</b> üzerinden sayar (<code>x / 7</code>); sökülü ESP slotu kart olarak çizilmez"],
+          ["7.3", "7.2'nin karşıtı: ESP geri takılırsa", "Slot 8 görünür olur ve payda kendiliğinden 8'e çıkar"],
+          ["7.4", "Seans başlat, sol alt köşeye bak", "Ayrı \"ACİL DURDUR\" kutusu <b>çıkmaz</b> (kontrol ekranının kendi düğmesi zaten var)"],
+          ["7.5", "Seans ekranı ve Ana Ekran dışındaki bir sekmede seans sürerken", "Global ACİL DURDUR <b>görünür</b> (kendi düğmesi olmayan ekranlarda korunmuş)"],
+          ["7.6", "\"Son 7 Gün\" grafiğine bak", "Eksen etiketleri tam sayı; değerler barların üstünde; toplam rozeti var"],
+          ["7.7", "Ayarlar'da uzun bir bilgi değerine dokun", "Tamamı açılır"],
+          ["7.8", "AI Hub'da \"kaldığın yerden devam\" şeridine bak", "Son analiz doğru hastayla eşleşir"],
+          ["7.9", "AI geçmişinde takip grafiğine bak", "Aynı modül + aynı metrik, ≥2 nokta; grafiğe alınmayanlar <b>söylenir</b>"],
+          ["7.10", "Seans ekranında \"Hazır ayar (literatür)\"ı kullan", "Öneri gelir, parametre değiştirilebilir; \"AI Modu\" sekmesi yok"],
+          ["7.11", "Seans başına paylaşım düğmesine bak", "Tek düğme kaldı (PDF); ikiz \"Raporu Paylaş\" yok"],
+          ["7.12", "Türkçe karakterli hasta için PDF üret (7.15 ile birlikte)", "Kutucuk yok — <b>kalın ve italik</b> başlıklar dahil"],
+        ]},
+      ]
+    },
+    {
+      no: "8", ad: "Bilinen açıklar", blok: false,
+      not: "Bunlar bulgu DEĞİL: bilinçli kararlar ve kapanmamış işler. Beklenen sonuç 'belgelenen davranışın aynısı'. Farklıysa BELGE yanlıştır.",
+      gruplar: [
+        { items: [
+          ["8.1", "Bobin 1-5'i uzun süre yüksek duty'de sür, sıcaklığı ölç", "<b>Cihazda termal kesme YOK</b> (NTC derleme-kapılı). Yalnız süre sınırı ve operatör keser. ⚠️ Canlı üzerinde denemeyin — fantom/boş bobin"],
+          ["8.2", "Bobin 6-7 sıcaklığına bak", "Ölçülür ve <b>gösterilir</b>; otomatik kesme yok (sahip kararı)"],
+          ["8.3", "Bobinlerin akım değerine bak", "<b>Akım hiç gösterilmez</b> (Y154 · CH4: akım sensörü tümden kapalı, <code>PEMF_AKIM_OLCUMU</code> kapalı): Sensörler'de \"Akım\" satırı, Seans ekranında \"A\" okuması ve Performans Raporu bobin tablosunda \"A\" sütunu YOK; \"Anlık Güç\" gizli; akım bildirimi gelmez. Herhangi bir ekranda akım değeri (ör. 10–115 A) görünüyorsa bulgudur. *(CH4 2026-10-15. Önceki hâli TD8: bobin 6–7 \"—\", bobin 1–5'te doğrulanamayan akım gizli; daha önce \"<code>0.0</code> gösterir\".)*"],
+          ["8.4", "Ödeme/abonelik ekranlarını dene; bir AI analizi iste", "Satış <b>kapalı</b> (FREE_MODE); jeton <b>KOD düzeyinde kapalı</b> (Y194 — servis ortamında <code>PEMF_JETON_ENFORCED=1</code> olsa bile). Ücret istiyorsa ya da AI analizi jeton / bakiye yüzünden reddediliyorsa (402) bulgudur"],
+          ["8.5", "Uzaktan erişim (tünel) ile bağlan", "Çalışır; ⚠️ <code>resolve_device</code> tazelik SQL'i canlı Supabase'e uygulanmadıysa bayat cihaz görünebilir"],
+          ["8.6", "Araştırma AI Pro'da <b>fantom</b> sürüşünü dene (bobinin üstünde yalnız fantom)", "Sürüş <b>AÇIK</b> (Y422): düzlem kalibrasyonu yapılmışsa öneriyi onaylayıp Başlat'a basınca bobinler GERÇEKTEN sürülür (duty en çok %50). Kalibrasyon yoksa başlamaz ve nedenini yazar. Kalibrasyonsuz sürüyorsa bulgudur"],
+          ["8.7", "Güncelleme kartına (bilgisayar) ve sürüm bandına (telefon) bak", "Yeni sürüm yayınlanmışsa PEMF Vet Client açılışta \"Güncelle\" / \"Şimdi değil\" diye <b>sorar</b>, telefonda \"Telefon sürümü eski\" bandı çıkar. Yeni sürüm yoksa ikisi de görünmez. Onay verilmeden kurulum başlıyorsa bulgudur"],
+          ["8.8", "Araştırma AI Pro'da <b>petri</b> sürüşünü dene", "Yalnız <code>PEMF_ARASTIRMA_AIPRO</code> bayrağı açık kurulumda sürer; kapalıysa (varsayılan) sürüş yok, yalnız görüntüleme. Bayrak kapalıyken bobin sürüyorsa bulgudur"],
+        ]},
+      ]
+    },
+  ];
+
+  const ANAHTAR = "pemf-saha-test-v1";
+  const SIRA = { yok: "gecti", gecti: "kaldi", kaldi: "yok" };
+  const ISARET = { yok: "", gecti: "✓", kaldi: "✕" };
+  let durumlar = {};
+  let suzgec = "tumu";
+
+  try { durumlar = JSON.parse(localStorage.getItem(ANAHTAR) || "{}"); } catch (_) { durumlar = {}; }
+  const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(durumlar)); } catch (_) {} };
+
+  const govde = document.getElementById("govde");
+  const parcalar = [];
+
+  for (const kademe of VERI) {
+    const sec = document.createElement("section");
+    sec.className = "kademe";
+    const bas = document.createElement("div");
+    bas.className = "kademe-bas";
+    bas.innerHTML = '<span class="kademe-no">Kademe ' + kademe.no + '</span><h2>' + kademe.ad + '</h2>' +
+      (kademe.blok ? '<span class="rozet">Yayını durdurur</span>' : '');
+    sec.appendChild(bas);
+    const not = document.createElement("p");
+    not.className = "kademe-not";
+    not.textContent = kademe.not;
+    sec.appendChild(not);
+
+    for (const grup of kademe.gruplar) {
+      if (grup.alt) {
+        const h3 = document.createElement("h3");
+        h3.className = "altbas";
+        h3.textContent = grup.alt;
+        sec.appendChild(h3);
+      }
+      const liste = document.createElement("div");
+      liste.className = "liste";
+      for (const [no, senaryo, beklenen] of grup.items) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "satir";
+        b.dataset.no = no;
+        b.dataset.durum = durumlar[no] || "yok";
+        b.innerHTML =
+          '<span class="kutu" aria-hidden="true"></span>' +
+          '<span class="no">' + no + '</span>' +
+          '<p class="senaryo">' + senaryo + '</p>' +
+          '<p class="beklenen">' + beklenen + '</p>';
+        b.addEventListener("click", () => {
+          const yeni = SIRA[b.dataset.durum];
+          b.dataset.durum = yeni;
+          if (yeni === "yok") delete durumlar[no]; else durumlar[no] = yeni;
+          kaydet(); tazele();
+        });
+        liste.appendChild(b);
+        parcalar.push({ dugme: b, no, blok: kademe.blok });
+      }
+      sec.appendChild(liste);
+    }
+    const bos = document.createElement("p");
+    bos.className = "bos";
+    bos.hidden = true;
+    bos.textContent = "Bu kademede bu süzgece uyan senaryo yok.";
+    sec.appendChild(bos);
+    sec.__bos = bos;
+    govde.appendChild(sec);
+  }
+
+  function tazele() {
+    const n = parcalar.length;
+    let gecti = 0, kaldi = 0, blokKaldi = 0;
+    for (const p of parcalar) {
+      const d = p.dugme.dataset.durum;
+      if (d === "gecti") gecti++;
+      if (d === "kaldi") { kaldi++; if (p.blok) blokKaldi++; }
+      const gizle = (suzgec === "kalanlar" && d !== "yok") || (suzgec === "kaldi" && d !== "kaldi");
+      p.dugme.classList.toggle("gizli", gizle);
+      p.dugme.setAttribute("aria-pressed", d !== "yok");
+      const kutu = p.dugme.querySelector(".kutu");
+      kutu.textContent = ISARET[d];
+    }
+    document.getElementById("s-ilerleme").textContent = (gecti + kaldi) + "/" + n;
+    document.getElementById("s-gecti").textContent = gecti;
+    document.getElementById("s-kaldi").textContent = kaldi;
+    document.getElementById("c-gecti").style.width = (gecti / n * 100) + "%";
+    document.getElementById("c-kaldi").style.width = (kaldi / n * 100) + "%";
+    const blok = document.getElementById("s-blok");
+    blok.innerHTML = blokKaldi
+      ? '<b style="color:var(--fail)">' + blokKaldi + '</b> hasta güvenliği — yayını durdurur'
+      : "";
+    for (const sec of govde.children) {
+      const gorunen = sec.querySelectorAll(".satir:not(.gizli)").length;
+      sec.__bos.hidden = gorunen > 0;
+    }
+  }
+
+  for (const d of document.querySelectorAll("[data-suzgec]")) {
+    d.addEventListener("click", () => {
+      suzgec = d.dataset.suzgec;
+      for (const o of document.querySelectorAll("[data-suzgec]"))
+        o.setAttribute("aria-pressed", o === d);
+      tazele();
+    });
+  }
+  document.getElementById("sifirla").addEventListener("click", () => {
+    durumlar = {}; kaydet();
+    for (const p of parcalar) p.dugme.dataset.durum = "yok";
+    tazele();
+  });
+
+  tazele();
+</script>

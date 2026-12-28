@@ -21,9 +21,9 @@ except Exception:  # isteğe bağlı bağımlılık — keyring yoksa eski anaht
 # SQLCipher + sqlite3 istisna demetleri TEK KAYNAKTAN. Eskiden bu blok BURADA ve
 # `patient_database.py` icinde AYRI AYRI duruyordu; iki kopya ZATEN AYRISMISTI (bu dosya
 # yalniz `sqlcipher3` deniyordu, oteki `import_sqlcipher()` ile pysqlcipher3'u de).
-# Bkz. database/db_hatalari.py bas yorumu — A1b ile ayni sinif.
-from pemf_backend.common import ceviri  # noqa: E402
-from pemf_backend.database.db_hatalari import (  # noqa: E402,F401
+# Bkz. database/db_errors.py bas yorumu — A1b ile ayni sinif.
+from pemf_backend.common import translate as ceviri  # noqa: E402
+from pemf_backend.database.db_errors import (  # noqa: E402,F401
     _DB_ERROR,
     _DB_INTEGRITY,
     _DB_OPERATIONAL,
@@ -48,17 +48,17 @@ from pemf_backend.database.sqlcipher_util import (  # noqa: E402
 # yerinden aliniyor ve metotlar dogrudan cagriliyor. Isbirlikciye cevirmek TUM cagri
 # yerlerini degistirirdi. Karisim GENEL API'yi BIREBIR korur (ayni nesne, ayni metotlar).
 # Govdeler bayt bayt tasindi; davranis degisikligi AYRI commit'e.
-from pemf_backend.database.thdb_ai_gecmisi import AiGecmisiKarisimi  # noqa: E402
-from pemf_backend.database.thdb_bakim import BakimKarisimi  # noqa: E402
-from pemf_backend.database.thdb_denetim import DenetimKarisimi  # noqa: E402
+from pemf_backend.database.thdb_ai_history import AiGecmisiKarisimi  # noqa: E402
+from pemf_backend.database.thdb_maint import BakimKarisimi  # noqa: E402
+from pemf_backend.database.thdb_audit import DenetimKarisimi  # noqa: E402
 from pemf_backend.database.thdb_outbox import OutboxKarisimi  # noqa: E402
 from pemf_backend.database.thdb_pii import PiiKarisimi  # noqa: E402
-from pemf_backend.database.thdb_seans import SeansKarisimi  # noqa: E402
-from pemf_backend.database.thdb_sema import SemaKarisimi  # noqa: E402
-from pemf_backend.database.thdb_sensor_konumu import SensorKonumuKarisimi  # noqa: E402
-from pemf_backend.database.thdb_telemetri import TelemetriKarisimi  # noqa: E402
+from pemf_backend.database.thdb_session import SeansKarisimi  # noqa: E402
+from pemf_backend.database.thdb_schema import SemaKarisimi  # noqa: E402
+from pemf_backend.database.thdb_sensor_pos import SensorKonumuKarisimi  # noqa: E402
+from pemf_backend.database.thdb_telemetry import TelemetriKarisimi  # noqa: E402
 
-# `_DB_VEYA_RUNTIME` de TEK KAYNAKTA (database/db_hatalari.py) — yukarida import ediliyor.
+# `_DB_VEYA_RUNTIME` de TEK KAYNAKTA (database/db_errors.py) — yukarida import ediliyor.
 # Gerekcesi orada: `_DB_ERROR` zaten bir demet olabilir, `except (_DB_ERROR, RuntimeError)`
 # ic-ice demet uretir ve Python "catching classes that do not inherit from BaseException" der.
 
@@ -73,7 +73,7 @@ from pemf_backend.database.thdb_telemetri import TelemetriKarisimi  # noqa: E402
 #
 # ⚠️ Bu sabiti değiştirirsen KPI sorgusunu da güncelle (`api/system_router.py`): yazan ile
 # okuyan ayrı yerlerde ve ayrışırsa `stoppedSessions` SESSİZCE 0 kalır.
-# `backend/server/tests/test_acil_durdurma_gecmiste_gorunur.py` bu ayrışmayı kilitler.
+# `backend/server/tests/test_estop_visible_in_history.py` bu ayrışmayı kilitler.
 SEANS_DURUMU_ACIL_DURDURMA = "EMERGENCY_STOPPED"
 
 #: Donanım komutu REDDETTİĞİ için hiç başlayamayan seansın `session_status` değeri.
@@ -87,8 +87,8 @@ SEANS_DURUMU_ACIL_DURDURMA = "EMERGENCY_STOPPED"
 # BAŞLAMIŞ ve kesilmiştir (hasta bir doz almıştır). Burada HİÇ başlamamıştır. İkisini tek
 # kutuya koymak, "bu hastaya ne uygulandı?" sorusunu yine cevapsız bırakırdı.
 #
-# ⚠️ Değiştirirsen Türkçe etiket haritalarını da güncelle (`session/seans_durum.py` +
-# `TreatmentHistoryScreen.tsx`); `backend/server/tests/test_seans_durum_etiketi.py` bu ayrışmayı kilitler.
+# ⚠️ Değiştirirsen Türkçe etiket haritalarını da güncelle (`session/session_status.py` +
+# `TreatmentHistoryScreen.tsx`); `backend/server/tests/test_session_status_tag.py` bu ayrışmayı kilitler.
 SEANS_DURUMU_DONANIM_REDDI = "HARDWARE_REJECTED"
 
 
@@ -214,7 +214,7 @@ class TreatmentHistoryDB(
         DOKUNULMAZ, backend DB'siz kısıtlı kipte açılır. Eskiden her istisna legacy'e düşüyordu; legacy kaynakta FARKLI
         bir anahtar varsa tek aday o oluyor, açmayınca "uyuşmazlık" sayılıp kurtarılabilir geçmiş KARANTİNAYA gidiyor,
         yerine bayat anahtarla BOŞ DB kuruluyordu (ölçüldü). D-3 kurtarma adayı (legacy) yalnız birincil HATASIZ
-        döndüğünde denenir. Kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py."""
+        döndüğünde denenir. Kapı: backend/server/tests/test_key_path_fail_closed_Decision6_D245.py."""
         from pemf_backend.database.sqlcipher_util import get_sqlcipher_key
 
         return get_sqlcipher_key(self.app_data_dir, self.logger)
@@ -338,7 +338,7 @@ class TreatmentHistoryDB(
         # dala girer girmez False yazılıyor, ardından `PEMF_ENCRYPT_AT_REST=1` için `RuntimeError` geliyordu: tek bir iş
         # parçacığındaki GEÇİCİ şifreli bağlantı arızası örnek düzeyindeki bayrağı düşürüyor → `/api/health` şifreli DB'yi
         # "şifresiz" diyor, `create_backup` havuzdaki şifreli bağlantıdan DÜZ hedefe sapıp yedek almadan 0 baytlık dosya
-        # bırakıyordu (ölçüldü). Kapı: backend/server/tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py
+        # bırakıyordu (ölçüldü). Kapı: backend/server/tests/test_at_rest_flag_and_half_backup_D261.py
         sqlcipher_conn = self._connect_sqlcipher_if_configured()
         if sqlcipher_conn is not None:
             conn = sqlcipher_conn
@@ -358,7 +358,7 @@ class TreatmentHistoryDB(
                 self._encryption_warned = True
                 # ⚠️ D6.11 (B-3.72): bu uyarı eskiden PII'nin "MASKELENIR" olduğunu söylüyordu; SAHİP KARARI (2026-07-28)
                 # maske VARSAYILAN KAPALI (`thdb_pii._redact_pii`) → adlar düz yazılıyor. Metin her iki durumu doğru anlatır.
-                # Kapı: backend/server/tests/test_sifresiz_DB_uyarisi_PII_DUZ_yazildigini_soyler_D6_11.py
+                # Kapı: backend/server/tests/test_plain_DB_alert_tells_PII_in_clear_text_D6_11.py
                 self.logger.warning(
                     "AT-REST SIFRELEME KAPALI: tedavi gecmisi DUZ-METIN SQLite olarak yaziliyor. "
                     "Maske VARSAYILAN KAPALI (sahip karari 2026-07-28): kisi-tanimlayici PII (hasta/sahip/operator adi, "
@@ -371,13 +371,13 @@ class TreatmentHistoryDB(
         # ⚠️ Y98 (O-2A.2): ayarlar sırasında HERHANGİ bir hata (ilk okuyan `PRAGMA journal_mode`'un "file is not a
         # database"ı `DatabaseError`dır, OperationalError DEĞİL) o anki bağlantıyı KAPATIR. Eskiden bağlantı istisnanın
         # izindeki çerçevede açık kalıyor, istisnayı tutan her şey dosya tutamağını da tutuyordu → Windows'ta karantina
-        # taşıması WinError 32 ile ~6 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_PRAGMA_hatasinda_baglanti_KAPANIR_Y98.py.
+        # taşıması WinError 32 ile ~6 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_pragma_error_connection_closed_Y98.py.
         try:
             conn.execute('PRAGMA foreign_keys=ON')
             conn.execute('PRAGMA busy_timeout=5000')
             # ⚠️ D2.29 (B-3.91 · Y13): GÜVENLİ SİLME her bağlantıda — silinen satırın içeriği sıfırlanır; eskiden serbest
             # listede OKUNABİLİR kalıyordu (şifresiz kurulumda haftalık VACUUM'a kadar). Şifreli (SQLCipher) kurulumda zararsız.
-            # Kapı: backend/server/tests/test_sifresiz_kurulumda_GUVENLI_SILME_Y13_D229.py
+            # Kapı: backend/server/tests/test_plain_install_secure_delete_Y13_D229.py
             conn.execute('PRAGMA secure_delete=ON')
 
             # WAL bazı disk/ortam kombinasyonlarında başarısız olabilir.
@@ -405,7 +405,7 @@ class TreatmentHistoryDB(
                 # açılıyordu: doğru anahtarla açılmış şifreli geçmiş "file is not a database" ile UYUŞMAZLIK sayılıp
                 # karantinaya gidiyor, ilk kurulumda şema + PII DÜZ-METİN yazılıyor, `at_rest_encrypted` True kalıyordu
                 # (ölçüldü). Şifreli bağlantı aynı (önbellekli) anahtarla YENİDEN açılır; açılamazsa fail-closed.
-                # Kapı: backend/server/tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
+                # Kapı: backend/server/tests/test_quarantine_only_real_mismatch_D246.py.
                 if sqlcipher_conn is not None:
                     conn = self._connect_sqlcipher_if_configured()
                     if conn is None:
@@ -423,7 +423,7 @@ class TreatmentHistoryDB(
                     conn.execute('PRAGMA synchronous=FULL')
                 except _DB_OPERATIONAL as fallback_err:
                     # O-A2-2.b (2-A inceleme): başka bir bağlantı WAL'de açıkken DELETE'e geçilemez; bağlantı mevcut
-                    # kipte (WAL) sürer ve çalışır (ölçüldü) — zararsız, ERROR değil. Kapı: test_WAL_DELETE_gecisi_UYARI_OA22b.
+                    # kipte (WAL) sürer ve çalışır (ölçüldü) — zararsız, ERROR değil. Kapı: test_WAL_delete_switch_alert_OA22b.
                     self.logger.warning(
                         "WAL ayarlanamadi, DELETE kipine de gecilemedi (%s) — baglanti MEVCUT kipte suruyor (baska bir "
                         "baglanti WAL'de acik olabilir; zararsiz).",
@@ -646,7 +646,7 @@ class TreatmentHistoryDB(
                     and sifreli_gorunur_mu(self.db_path)
                 ):
                     # O-A2-2.a: anahtar YOKKEN şifreli dosya — eylem söyleyen ileti (davranış aynı: karantina YOK, yükselir).
-                    # Kapı: backend/server/tests/test_sifreli_DB_anahtar_YOKKEN_eylem_soyler_OA22a.py
+                    # Kapı: backend/server/tests/test_encrypted_DB_no_key_tells_action_OA22a.py
                     anahtarsiz_sifreli_iletisi(self.logger, self.db_path)
                 raise
             self.logger.error("Tedavi gecmisi DB'si at-rest anahtariyla ACILAMADI (%s) → karantina.", e)
@@ -755,7 +755,7 @@ class TreatmentHistoryDB(
         "ai_analyses",
         # GI3 · GI2-C.4 = GB-C1: Y308 sensör konumları (seansa bağlı) + Y119 hekimin AI Pro onay / ret gerekçesi — eskiden pakete
         # girmiyordu (eski cihaz silinince geri dönüşsüz kayıp). Eski paket bu anahtarları taşımaz → boş geçilir; 1.9.53 bilmediği
-        # anahtarı yok sayar. Kapı: backend/server/tests/test_GI3_C4_veri_tasima_YENI_tablolari_tasir.py
+        # anahtarı yok sayar. Kapı: backend/server/tests/test_GI3_C4_data_move_carries_new_tables.py
         "sensor_konumlari",
         "ai_pro_kararlari",
     )

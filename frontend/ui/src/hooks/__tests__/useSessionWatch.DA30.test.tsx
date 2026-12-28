@@ -1,16 +1,16 @@
 // Author: mertaygn, cglrgrkn
 /**
  * DA-30 (BLD-12, Y771) — seans izleme hizmeti ne zaman başlar / biter. Hizmet yalnız AYAR AÇIK + SEANS SÜRÜYOR iken; Android yalnız uygulama
- * öndeyken başlatır. GERÇEK: useCihazBildirimi + useSessionWatch + tercihler + izin okuma + süzgeç. Sahte: yerel hizmet, telefonun bildirim modülü.
+ * öndeyken başlatır. GERÇEK: useDeviceNotice + useSessionWatch + tercihler + izin okuma + süzgeç. Sahte: yerel hizmet, telefonun bildirim modülü.
  */
 let mockOnPlanda = true;
-jest.mock("@/hooks/useSayfaGorunur", () => ({ useSayfaGorunur: () => mockOnPlanda }));
+jest.mock("@/hooks/usePageVisible", () => ({ usePageVisible: () => mockOnPlanda }));
 let mockMod: string | null = "veterinarian";
 jest.mock("@/services/apiClient", () => ({
   PROFIL_BASLIGI: "X-PEMF-Profil",
   authHeaders: () => (mockMod ? { "X-PEMF-Profil": mockMod } : {}),
 }));
-jest.mock("@/hooks/useYeniSurumBildirimi", () => ({ useYeniSurumBildirimi: () => undefined }));
+jest.mock("@/hooks/useNewVersionNotice", () => ({ useNewVersionNotice: () => undefined }));
 const mockHizmet = { var: true, kabul: true, calisiyor: false, basladi: [] as { title: string; text: string }[], dinleyen: new Set<(a: boolean) => void>() };
 const mockDuyur = (a: boolean) => { mockHizmet.calisiyor = a; mockHizmet.dinleyen.forEach((f) => f(a)); };
 jest.mock("../../../modules/session-watch", () => ({
@@ -27,12 +27,12 @@ jest.mock("../../../modules/session-watch", () => ({
 
 import { act, renderHook } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useCihazBildirimi, type CanliBildirimKaynagi } from "@/hooks/useCihazBildirimi";
+import { useDeviceNotice, type CanliBildirimKaynagi } from "@/hooks/useDeviceNotice";
 import { END_GRACE_MS, MARGIN_SEC, UNKNOWN_REMAINING_SEC } from "@/hooks/useSessionWatch";
-import { tercihleriYaz } from "@/services/bildirimTercihleri";
-import { VARSAYILAN_TERCIHLER } from "@/services/cihazBildirimi";
-import type { ExpoBildirimModulu } from "@/services/bildirimKoprusu";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { tercihleriYaz } from "@/services/noticePrefs";
+import { VARSAYILAN_TERCIHLER } from "@/services/deviceNotice";
+import type { ExpoBildirimModulu } from "@/services/noticeBridge";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 let izin: boolean;
@@ -50,7 +50,7 @@ let seans: { isActive: boolean; durationSec: number; elapsedSec: number; sureIsl
 const canli = () => ({ snapshot: { activeTreatment: seans }, wsConnected: true }) as unknown as CanliBildirimKaynagi;
 let h: ReturnType<typeof renderHook<void, object>>;
 const bosalt = () => act(async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); });
-const kur = async (mod: ExpoBildirimModulu | null = MOD) => { h = renderHook(() => useCihazBildirimi(canli(), mod), { initialProps: {} }); await bosalt(); };
+const kur = async (mod: ExpoBildirimModulu | null = MOD) => { h = renderHook(() => useDeviceNotice(canli(), mod), { initialProps: {} }); await bosalt(); };
 const ciz = async () => { h.rerender({}); await bosalt(); };
 const seansDurumu = async (isActive: boolean) => { seans = { ...seans, isActive }; await ciz(); };
 const ayar = async (arkaPlan: boolean) => { await act(async () => { await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan }); }); await bosalt(); };

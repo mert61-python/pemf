@@ -13,18 +13,18 @@ from unittest.mock import Mock
 
 import pytest
 
-from pemf_testkit import TESTKIT_YOLU, capraz, kok, model_memory, xdist_grup
+from pemf_testkit import TESTKIT_YOLU, cross as capraz, kok, model_memory, xdist_group
 
 CONFTEST = """\
 import sys
 import pytest
 sys.path.insert(0, {testkit!r})
-from pemf_testkit import xdist_grup
+from pemf_testkit import xdist_group
 
 
 @pytest.hookimpl(optionalhook=True, tryfirst=True)
 def pytest_xdist_make_scheduler(config, log):
-    return xdist_grup.zamanlayici(config, log)
+    return xdist_group.zamanlayici(config, log)
 """
 
 BUSY = """\
@@ -85,7 +85,7 @@ def test_work_of_a_crashed_worker_is_not_run_next_to_the_timing_test():
     """Çöken işçinin işi kuyruğun sonuna geri eklenir; sıra yine süre ölçende değil onda."""
     capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel süit")
     config = SimpleNamespace(getvalue=lambda name: "loadgroup" if name == "dist" else ["popen"], option=SimpleNamespace(tx=["popen"], maxprocesses=None, numprocesses=1))  # fmt: skip
-    s = xdist_grup.zamanlayici(config, None)
+    s = xdist_group.zamanlayici(config, None)
     sent = []
     node = Mock(shutting_down=False, send_runtest_some=sent.append)
     s.assigned_work[node] = {}
@@ -97,8 +97,8 @@ def test_work_of_a_crashed_worker_is_not_run_next_to_the_timing_test():
 
 
 def test_the_emergency_stop_timing_file_runs_alone():
-    path = "backend/server/tests/test_R4B4_TE10_AI_Pro_onizlemesi_ACIL_DURDURU_bekletmez.py"
-    assert f'pytestmark = pytest.mark.xdist_group("{xdist_grup.TEK_BASINA}")' in (kok() / path).read_text(
+    path = "backend/server/tests/test_R4B4_TE10_AI_Pro_preview_no_estop_wait.py"
+    assert f'pytestmark = pytest.mark.xdist_group("{xdist_group.TEK_BASINA}")' in (kok() / path).read_text(
         encoding="utf-8"
     )
 
@@ -127,7 +127,7 @@ def test_leaving_a_model_file_empties_only_the_model_caches(caches, monkeypatch)
     calls = []
     monkeypatch.setattr(gc, "unfreeze", lambda: calls.append("unfreeze"))
     monkeypatch.setattr(gc, "collect", lambda *a: calls.append("collect"))
-    heavy, other = "backend/ai/tests/test_scratch_gercek_model.py", "backend/ai/tests/test_renal_xai.py"
+    heavy, other = "backend/ai/tests/test_scratch_real_model.py", "backend/ai/tests/test_renal_xai.py"
     assert model_memory.release_after(heavy, heavy) == []  # aynı dosyanın testleri modeli paylaşır
     assert model_memory.release_after("backend/ai/tests/test_x.py", None) == []  # model dosyası değil
     assert calls == [] and caches["pemf_ai_service.predictors"]._cache

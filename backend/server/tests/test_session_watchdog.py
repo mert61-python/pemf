@@ -159,7 +159,7 @@ def test_KARSIT_KANIT_duvar_saati_eski_monotonic_taze_DURMAZ(tek_tur):
 def test_KRITIK_arka_plan_baslaticisi_SURE_WATCHDOG_unu_baslatir(monkeypatch):
     """Lifespan'ın çağırdığı GERÇEK `_start_background_threads` süre-watchdog'unu başlatıyor mu —
     gerçek daemon AÇILMADAN: Thread kaydediciyle. (Lifespan'ın bu başlatıcıyı çağırdığını
-    `test_lifespan_mdns_kaydi.py` conftest kaydıyla doğrular.)"""
+    `test_lifespan_mdns_entry.py` conftest kaydıyla doğrular.)"""
     from pemf_backend.api import api_server
     from pemf_backend.field import efield_live
 

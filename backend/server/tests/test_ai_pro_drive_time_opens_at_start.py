@@ -14,9 +14,9 @@ import time
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
-from pemf_testkit.dongu_tek_tur import bir_tur_kos
-from pemf_testkit.kayitci_donanim import gercek_hc
+from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.loop_one_turn import bir_tur_kos
+from pemf_testkit.recorder_hardware import gercek_hc
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def _start(ns) -> int:
 
 
 def test_start_opens_the_drive_time_counter(ns):
-    from pemf_backend.ai import ai_pro_surus_muhasebesi as counter
+    from pemf_backend.ai import ai_pro_drive_accounting as counter
 
     sid = _start(ns)
     assert counter.surulen_s(sid) == 0.0, f"sayaç açılmamış: {counter.surulen_s(sid)!r}"
@@ -75,11 +75,11 @@ def test_a_rejected_resume_does_not_blind_the_position_guard(ns):
 
 def test_an_accepted_resume_restarts_the_position_guard(ns):
     """Duraklatma VARKEN sıfırlama kalır (BG76): yoksa bekçi eski görülme anıyla sürüşü hemen yeniden duraklatır."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     _start(ns)
     ns.air._dogrulandi(time.monotonic() - 60.0)
-    estop_mandali.kayip_nesli_artir("hedef")
+    estop_latch.kayip_nesli_artir("hedef")
     r = ns.c.post("/api/ai/pro/surdur", json={"onay": True})
     assert r.status_code == 200, r.text
     assert ns.air._gorulmeyeli_s() is None, "eski görülme anı kaldı"
@@ -87,10 +87,10 @@ def test_an_accepted_resume_restarts_the_position_guard(ns):
 
 def test_the_slower_of_two_resume_presses_is_told_there_is_nothing_to_resume(ns, monkeypatch):
     """İki Sürdür yarışır: duraklatmayı öteki kaldırdıysa bu istek 409 alır (sürüşe dokunmaz)."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     _start(ns)
-    estop_mandali.kayip_nesli_artir("hedef")
-    monkeypatch.setattr(estop_mandali, "kayip_surdur", lambda: False)
+    estop_latch.kayip_nesli_artir("hedef")
+    monkeypatch.setattr(estop_latch, "kayip_surdur", lambda: False)
     r = ns.c.post("/api/ai/pro/surdur", json={"onay": True})
     assert r.status_code == 409, r.text

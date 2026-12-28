@@ -23,8 +23,8 @@ jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => ({ op
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
 const mockDownload = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 const mockDetails = jest.fn();
 jest.mock("@/components/domain/SessionDetailModal", () => ({
   SessionDetailModal: (p: { visible: boolean; onClose: () => void }) => { mockDetails(p); return null; },
@@ -33,7 +33,7 @@ jest.mock("@/components/domain/SessionDetailModal", () => ({
 import React, { act } from "react";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { ekranEni, Sahne } from "../../context/__tests__/operatorAparati";
+import { ekranEni, Sahne } from "../../context/__tests__/operatorRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const row = (id: number, name: string, extra: object = {}) => ({

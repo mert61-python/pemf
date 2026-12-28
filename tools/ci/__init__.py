@@ -8,10 +8,10 @@ olarak cozuluyordu. Ortam paketlerinde bir ad cakismasi ya da `sys.path` sirasi
 degisikligi SESSIZCE baska bir dizini ayni ada baglayabilir; hata vermez, yanlis modulu
 yukler. Acik `__init__.py` paketi TEK bir dizine sabitler.
 
-⚠️ SILMEYIN. Kapi: tools/ci/tests/test_paket_sinirlari.py
+⚠️ SILMEYIN. Kapi: tools/ci/tests/test_package_limits.py
 
 Not: Buradaki dosyalar hem `python tools/ci/x.py` seklinde DOGRUDAN calistirilir hem de
-`from tools.ci.x import y` ile import edilir (or. `tools/build/tests/test_notice_envanteri.py` ->
-`tools.release.lisans_envanteri_uret`). `__init__.py` ikinci kullanimi saglamlastirir, birincisini
+`from tools.ci.x import y` ile import edilir (or. `tools/build/tests/test_notice_inventory.py` ->
+`tools.release.license_inventory`). `__init__.py` ikinci kullanimi saglamlastirir, birincisini
 DEGISTIRMEZ.
 """

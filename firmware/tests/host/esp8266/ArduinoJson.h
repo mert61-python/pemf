@@ -1,6 +1,6 @@
 /* firmware/tests/host/esp8266 — ArduinoJson taklidi (1-G · Y48 komut aparatı). Yalnız 8266 `processControlCommand`'ın
  * kullandığı yüzey: `doc["k"] | "varsayılan"`, `doc.containsKey("k")`, `doc["k"].as<float|long|int>()`,
- * `doc["k"].is<float|int>()`. Belge senaryodan anahtar=değer olarak kurulur (`komut_kosum.cpp`); JSON ayrıştırma YOK. */
+ * `doc["k"].is<float|int>()`. Belge senaryodan anahtar=değer olarak kurulur (`command_run.cpp`); JSON ayrıştırma YOK. */
 #ifndef PEMF_HOST_ARDUINOJSON_H
 #define PEMF_HOST_ARDUINOJSON_H
 

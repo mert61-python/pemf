@@ -16,7 +16,7 @@
  *
  * ⚠️ HASTA GÜVENLİĞİ: donanım çalışırken gösterilmez — bobinler hastanın üzerindeyken operatörün
  * ekranını yönetimsel bir uyarıyla bölmek kabul edilemez (MobileUpdateBanner ile aynı ilke).
- * D5.08 (B-6.14): ölçü TEK KAYNAK `useDonanimCalisiyor` (seans VEYA çalışan bobin). Eskiden yalnız
+ * D5.08 (B-6.14): ölçü TEK KAYNAK `useHardwareRunning` (seans VEYA çalışan bobin). Eskiden yalnız
  * `activeTreatment.isActive` bakılıyordu → seanssız sürülen bobin (AI Pro, bobin paneli) varken bant çiziliyordu.
  *
  * GY-B1 / GY-B2 (Y337 · istem 61 5b): "Kodu göster" YALNIZ cihazın kendi ekranında (backend bu makinede — sunucu da kodu yalnız
@@ -37,10 +37,10 @@ import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-nativ
 import { ShieldAlert } from "lucide-react-native";
 
 import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
-import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendKonumu";
+import { backendBuMakinede } from "@/services/backendPlace";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import type { RouteKey } from "@/types/domain";
 import { useTranslation } from "react-i18next";
@@ -60,7 +60,7 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
   klavyeAcik?: boolean;
 }) {
   const { t } = useTranslation();
-  const donanimCalisiyor = useDonanimCalisiyor();
+  const donanimCalisiyor = useHardwareRunning();
   // UX-106: ACİL DURDUR mandalı kuruluyken ikinci uyarı bandı yok (ekranın yarısını iki uyarı dolduruyordu); mandal kalkınca geri gelir.
   const mandalKurulu = useLiveData().snapshot?.estopMandali?.aktif === true;
   const [durum, setDurum] = useState<KurtarmaDurumu | null>(null);

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""CAT_DISEASE SHAP AÇIKLAMASI — Faz 1 kalem 3 (docs/xai-entegrasyon-plani.md §4/1.3).
+"""CAT_DISEASE SHAP AÇIKLAMASI — Faz 1 kalem 3 (docs/xai-integration-plan.md §4/1.3).
 
 ÖLÇÜLEN DURUM: /api/ai/disease 18-hastalık tahmini döner ama NEDEN'i dönmez; XGBoost.pkl
 guii'de ANA model olduğu için SHAP TreeExplainer ek ağırlık/GPU gerektirmeden ms
@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz, kok
 
 
 def _sahte_predictor():
@@ -156,8 +156,8 @@ _KEDI_ESERLERI = (
 
 def test_KRITIK_GERCEK_XGBoost_modeliyle_XAI_URETILIR():
     capraz.paket_yoksa_atla("xgboost")
-    # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/eser.py).
-    from golden import eser as _eser
+    # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/artifact.py).
+    from golden import artifact as _eser
     from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
 
     p = _eser.yukle(CatDiseasePredictor, _KEDI_ESERLERI, "cat_disease")
@@ -180,8 +180,8 @@ def test_KRITIK_XGBoost_yolu_shap_TreeExplainer_KULLANMAZ(monkeypatch):
     capraz.paket_yoksa_atla("xgboost")
     import shap
 
-    # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/eser.py).
-    from golden import eser as _eser
+    # D3.03: eser (XGBoost.pkl + scaler) VARKEN yükleme hatası FAIL — yalnız eser yoksa atla (golden/artifact.py).
+    from golden import artifact as _eser
     from pemf_ai.cat_disease.inference_cat_disease import CatDiseasePredictor, xai_top_features
 
     p = _eser.yukle(CatDiseasePredictor, _KEDI_ESERLERI, "cat_disease")

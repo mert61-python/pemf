@@ -63,22 +63,22 @@ from pemf_backend.ai.image_domain import termal_girdi_dogrulamasi as _termal_gir
 # Ölçüldü: bu iki uç boş gövdeyle 200 dönüyordu — `/infer/disease` → "Conjunctivitis %53" ve
 # `low_confidence: false`; `/infer/kidney_disease` → `prob_pct 78.0, label "ckd"`. O %78 hastanın
 # verisinden değil eğitim setinin ön-olasılığından gelir (sahip bildirimi 2026-08-07).
-from pemf_backend.ai.klinik_asgari import AsgariGirdiYok as _AsgariGirdiYok
-from pemf_backend.ai.klinik_asgari import ckd_kapisi as _ckd_kapisi
-from pemf_backend.ai.klinik_asgari import vital_kapisi as _vital_kapisi
+from pemf_backend.ai.clinical_min import AsgariGirdiYok as _AsgariGirdiYok
+from pemf_backend.ai.clinical_min import ckd_kapisi as _ckd_kapisi
+from pemf_backend.ai.clinical_min import vital_kapisi as _vital_kapisi
 
 # ⚠️ ÜST DÜZEY, `try/except` DEĞİL — BİLİNÇLİ. `docker/Dockerfile.ai` bu modülü imaja
 # kopyalamayı unutursa servis ImportError ile AÇILMAZ; fail-open bir dal olsaydı panel
 # yayını GPU profilinde SESSİZCE boş dönerdi ve kimse fark etmezdi (bu deponun beş kez
-# ölçtüğü "gömülü'de var, GPU'da yok" sınıfı). Kapı: test_ai_servis_8100_kapisi.py.
-from pemf_backend.ai.panel_yayin import PANEL_ADLARI as _PANEL_ADLARI
-from pemf_backend.ai.panel_yayin import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
-from pemf_backend.ai.panel_yayin import kok_gorseli_sec as _kok_gorseli_sec
-from pemf_backend.ai.panel_yayin import panelleri_yayina_hazirla as _panelleri_hazirla
-from pemf_backend.ai.ses_kalitesi import guvenilir_mi as _ses_guvenilir_mi
-from pemf_backend.ai.ses_kalitesi import normalize_entropi as _ses_entropi
-from pemf_backend.ai.ses_kalitesi import sessiz_mi as _ses_sessiz_mi
-from pemf_backend.ai.ses_kalitesi import wav_rms_dbfs as _ses_wav_rms
+# ölçtüğü "gömülü'de var, GPU'da yok" sınıfı). Kapı: test_ai_service_8100_gate.py.
+from pemf_backend.ai.panel_publish import PANEL_ADLARI as _PANEL_ADLARI
+from pemf_backend.ai.panel_publish import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
+from pemf_backend.ai.panel_publish import kok_gorseli_sec as _kok_gorseli_sec
+from pemf_backend.ai.panel_publish import panelleri_yayina_hazirla as _panelleri_hazirla
+from pemf_backend.ai.sound_quality import guvenilir_mi as _ses_guvenilir_mi
+from pemf_backend.ai.sound_quality import normalize_entropi as _ses_entropi
+from pemf_backend.ai.sound_quality import sessiz_mi as _ses_sessiz_mi
+from pemf_backend.ai.sound_quality import wav_rms_dbfs as _ses_wav_rms
 
 from pemf_ai_service import predictors
 from pemf_ai_service.gpu import gpu_ok as _gpu_ok
@@ -106,11 +106,11 @@ def _scratch_warmup():
 
     # ⚠️ ALT-MODULE bakilir: cell/ artik ISKELET olarak repoda (sahip talimati) —
     # paket-varligi yanlis-pozitif olur; gercek teslim gostergesi cell/cpn.py'dir.
-    if importlib.util.find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn") is None:
+    if importlib.util.find_spec("pemf_ai.inference_scratch_assay.cell.cpn") is None:
         return
     import threading
 
-    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
     threading.Thread(target=_ipd.isit, daemon=True, name="scratch-warmup").start()
 
@@ -208,7 +208,7 @@ def _jpg_b64(bgr) -> str:
 
 #: Çok panelli mozaiklerin en uzun kenar kapağı (px).
 #: ⚠️ `backend/server/src/pemf_backend/api/ai_router.MOZAIK_AZAMI_KENAR` ile AYNI olmalı — ayrışırsa aynı analiz
-#: dağıtıma göre farklı çözünürlükte döner. Kapı: `test_ai_panel_yayini.py`.
+#: dağıtıma göre farklı çözünürlükte döner. Kapı: `test_ai_panel_feed.py`.
 MOZAIK_AZAMI_KENAR = 1600
 
 
@@ -439,7 +439,7 @@ def infer_scratch(
     her alan Form(None) + burada default'lanır (plan v2 bulgu 3)."""
     tmp = None
     try:
-        from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+        from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
         yon = scratch_yonu or "dikey"
         if yon not in _ipd.GECERLI_SCRATCH_YONLERI:
@@ -612,7 +612,7 @@ def infer_kidney_ct(file: UploadFile = File(...), explain: str = Form(None)):
     """
     tmp = None
     try:
-        from pemf_ai.cv_ortak import image_findings
+        from pemf_ai.cv_common import image_findings
 
         data = file.file.read()
         if len(data) < 200:
@@ -666,7 +666,7 @@ def infer_segmentation(file: UploadFile = File(...)):
 
     tmp = None
     try:
-        from pemf_ai.cv_ortak import image_findings
+        from pemf_ai.cv_common import image_findings
 
         data = file.file.read()
         if len(data) < 200:
@@ -889,7 +889,7 @@ def infer_cat_organ(file: UploadFile = File(...), target_oid: int = Form(None), 
 
     tmp = None
     try:
-        from pemf_ai.cv_ortak import image_findings
+        from pemf_ai.cv_common import image_findings
 
         data = file.file.read()
         if len(data) < 200:
@@ -1172,7 +1172,7 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
     """
     tmp = None
     try:
-        from pemf_ai.cv_ortak import image_findings
+        from pemf_ai.cv_common import image_findings
 
         data = file.file.read()
         if len(data) < 200:
@@ -1236,7 +1236,7 @@ def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
     """AI-2 router paritesi (`ai_router._pemf_alanlari`): hocanın v2/v3 alanları + tüketim kapısı; üretilemezse FAIL-CLOSED.
     T3 · Y189: `kosulsuz` router paritesi (GPU dağıtımında arayüzün düğmesi sessizce ÖLÜ kalmasın)."""
     try:
-        from pemf_ai.cv_ortak import pemf_kapisi as _pk
+        from pemf_ai.cv_common import pemf_gate as _pk
 
         return _pk.yanit_alanlari(payload, model=model, kosulsuz=kosulsuz)
     except Exception:
@@ -1271,7 +1271,7 @@ def infer_em_fantom(
         kosulsuz is True
     )  # T3 · Y189: doğrudan çağrıda Form varsayılanı FieldInfo'dur (truthy) — yalnız gerçek True
     try:
-        from pemf_ai.cv_ortak import image_findings
+        from pemf_ai.cv_common import image_findings
 
         data = file.file.read()
         _red = _kapi(data, "em_fantom")
@@ -1316,7 +1316,7 @@ def infer_em_fantom(
             "image_base64": _b64,
             **_boyut,
             "image_findings": image_findings.region_block(result, ctx, _boyut, _kapakli_kodla_servis),
-            # AI-2 router paritesi: hocanın v3 alanları + tüketim kapısı (TEK KAYNAK pemf_ai.cv_ortak.pemf_kapisi).
+            # AI-2 router paritesi: hocanın v3 alanları + tüketim kapısı (TEK KAYNAK pemf_ai.cv_common.pemf_gate).
             **_pemf,
         }
     except Exception as e:
@@ -1338,7 +1338,7 @@ def infer_em_petri(
     plaus_conf: float = Form(None),
     plaus_area_frac: float = Form(None),
     plaus_guard: bool = Form(None),
-    # AI-2 router paritesi (hocanın petri v2'si): kip + laboratuvar protokolü; doğrulama TEK KAYNAK petri_ayar.
+    # AI-2 router paritesi (hocanın petri v2'si): kip + laboratuvar protokolü; doğrulama TEK KAYNAK petri_config.
     plate_type: int = Form(None),
     control_healthy: str = Form(None),
     control_cancer: str = Form(None),
@@ -1351,10 +1351,10 @@ def infer_em_petri(
     """Petri kuyu (hocanın v2'si): 24'lük plaka ızgarası / tekil kap YOLO-seg + klasik CV (Y369: EM doz modeli silindi).
 
     Ayarlanabilir parametreler ve sınırları TEK KAYNAK:
-    `backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py` (gömülü uç `backend/server/src/pemf_backend/api/ai_router.py` da onu
+    `backend/ai/src/pemf_ai/inference_petri_dish/petri_config.py` (gömülü uç `backend/server/src/pemf_backend/api/ai_router.py` da onu
     kullanır → iki uç ayrışamaz).
     """
-    from pemf_ai.inference_petri_dish import petri_ayar as _pa
+    from pemf_ai.inference_petri_dish import petri_config as _pa
 
     kosulsuz = (
         kosulsuz is True

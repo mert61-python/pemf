@@ -11,7 +11,7 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { statusEtiketi } from "@/utils/seansSatiri";
+import { statusEtiketi } from "@/utils/sessionRow";
 
 export interface SessionSummaryPanelProps {
   session: any;

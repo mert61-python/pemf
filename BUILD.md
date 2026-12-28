@@ -35,7 +35,7 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 
 ---
 
-> **Akış mı arıyorsunuz (ne, hangi sırayla)?** → **[`docs/TEMIZ-MAKINE.md`](docs/TEMIZ-MAKINE.md)**
+> **Akış mı arıyorsunuz (ne, hangi sırayla)?** → **[`docs/CLEAN-MACHINE.md`](docs/CLEAN-MACHINE.md)**
 > temiz makinede klinik-kurulum (Yol A) ve build/yayın (Yol B) adımlarını sıralı verir.
 > Bu dosya (BUILD.md) başvurudur: her adımın nedeni + tuzakları.
 
@@ -45,7 +45,7 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 
 | Betik | Ne kurar |
 |---|---|
-| `kur.ps1` (depo kökü) | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
+| `setup.ps1` (depo kökü) | Python + kilitli paketler, npm, modeller, git kancaları. Sürümler ve SHA-256 depodan; internetsiz de çalışır (`-Kaynak <dizin> -Cevrimdisi`). Denetim: `-SadeceDogrula` |
 | `tools/dev/bootstrap.ps1` | Derleyiciler ve araçlar: Node, Git, gh, JDK, Inno, Rust, MSVC, Android |
 
 Kurulumdan sonra `.\test.ps1 -Tam` CI ile aynı bayraklarla bütün testleri koşar.
@@ -63,7 +63,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_bagimlilik_sabitleri_kurulu_surumle_ayni.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/kilit_denetimi.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_dependency_pins_same_as_installed.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/lock_check.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -86,7 +86,7 @@ geçmiyor). Bu yüzden bölünme şöyle:
 | **git** | kaynak kod + yayınlanmış hiçbir pakette kopyası **olmayan** 11 küçük model (6 MB) |
 | **Releases** | büyük ağırlıklar — `home.zip` / `vet.zip` / `research.zip` **+ `research-2.zip`** (FAZ 4.5, launcher 1.9.39): iki büyük `.pt` (renal ~858 MB + scratch CPN ~872 MB) 2 GiB tek-asset sınırı gereği ana zip'e sığmaz, **ayrı parça zip'iyle** iner (manifest `model_parts`; eski launcher'lar alanı yok sayar, davranışları değişmez) |
 
-`backend/ai/tests/test_yedek_kapsami.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
+`backend/ai/tests/test_backup_scope.py` bu ayrımı kilitler: yedeği olmayan bir dosya `.gitignore`'a düşerse
 ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 
 **Boş makinede sıra:**
@@ -95,7 +95,7 @@ ya da 100 MiB üstü bir dosya git'e girerse test kırılır.
 git clone https://github.com/mert61-python/pemf.git guii
 cd guii
 .\tools\dev\bootstrap.ps1                  # toolchain (Node/Rust/MSVC/JDK/Android/Inno/gh)
-.\kur.ps1 -ModelAtla                     # Python + kilitli paketler + npm + git kancaları
+.\setup.ps1 -ModelAtla                     # Python + kilitli paketler + npm + git kancaları
 .\tools\release\restore_assets.ps1     # AI model ağırlıkları (Releases'ten, SHA256 doğrulamalı; model_parts parçaları dahil — D4.16)
 .\tools\build\build_backend_exe.ps1  # artık derlenebilir
 ```
@@ -374,14 +374,14 @@ Kurulu uygulamada denemek için çıktıyı **mirror**'la (robocopy /MIR):
 #    "URL KORUNDU" satiriyla bildirilir → onlar YENIDEN YUKLENMEZ (eski etiketlerinde durur).
 #    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). make_manifest'i DOGRUDAN cagirmak Y30'u ATLAR.
 #    Y312: pytest-xdist kuruluysa (requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
-#    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: yayin_oncesi_suit.ps1 -Isci 0.
-pwsh -File tools\release\katmanli_yayin_hazirla.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
+#    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: prerelease_suite.ps1 -Isci 0.
+pwsh -File tools\release\layered_release_prep.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 # 1) ONCE paketler → client-app-v<sürüm> ETIKETI  (siradan surumde YALNIZ base-app.zip degisir)
 #    ⚠️ 2. TUR DENETIMI [3.4] (2026-08-20): burasi eskiden SABIT client-app-v1.8.0 diyordu —
 #    1.9.16'dan beri paket URL'leri SURUM-BASINA etikete yazilir; v1.8.0'a yuklenen paket
 #    manifest'in isaret ettigi adreste OLMAZ → sahadaki her guncelleme + taze kurulum 404 alir
 #    (net.rs 404'u deterministik sayar, TEKRAR DENEMEZ). Sabit olan YALNIZ manifest'in adresi
-#    (asagida adim 2). Kilit: tools/build/tests/test_yayin_runbook_etiketi.py
+#    (asagida adim 2). Kilit: tools/build/tests/test_release_runbook_tag.py
 gh release create client-app-v<sürüm> -R mert61-python/pemf-update --title "PEMF app <sürüm>" --notes "..."
 gh release upload client-app-v<sürüm> -R mert61-python/pemf-update assets\release\base-app.zip
 #    (bagimliliklar degistiyse ayrica:)  ... assets\release\base-deps.zip
@@ -396,12 +396,12 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber asset
 #      · SURUMSUZ ad  -> makine okur:   manifest.launcher.installer_url (self-update) + mobile.android.url (OTA)
 #      · SURUMLU  ad  -> SITE okur:     config.ts adi ETIKETTEN/SURUMDEN turetir (windowsAsset/androidAsset)
 #    Yalniz surumsuzu yuklemek indirme butonunu SESSIZCE 404 yapar. 2026-08-22'de once APK'da,
-#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: frontend/web/tests/test_site_indirme_varligi_URETILDI.py (uretim)
+#    sonra EXE'de (1.9.34) TAM BU OLDU. Kilit: frontend/web/tests/test_site_download_asset_produced.py (uretim)
 #    + adim 5 (yukleme). Silme YOK, yalniz ek ad -> --clobber GEREKMEZ.
 # ⚠️ SURUMSUZ Setup.exe de assets\release\'ten (TAZE) alinir — APK ile SIMETRIK (denetim 2026-08-24, C7):
 #    depo KOKUNDEKI PEMFVetClient-Setup.exe gitignore'lu ve BAYAT (hicbir build tazelemiyor); kokten
 #    yuklenirse ayni etikete eski launcher gider ve manifest sha taze kopyadan alininca saha
-#    self-update'i fail-closed 404 duser. Kilit: tools/build/tests/test_yayin_runbook_etiketi.py (C7 kapisi).
+#    self-update'i fail-closed 404 duser. Kilit: tools/build/tests/test_release_runbook_tag.py (C7 kapisi).
 gh release create launcher-v1.9.13 -R mert61-python/pemf-update --title "PEMF Vet Client 1.9.13" --notes "..." assets\release\PEMFVetClient-Setup.exe assets\release\PEMF_Vet_Mobil.apk
 gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\PEMFVetClient-Setup-1.9.13.exe assets\release\PEMF_Vet_Mobil-2.3.22.apk
 # 3b) APK YUKLENDIKTEN SONRA manifest'in mobil blogunu tazele ve manifest'i YENIDEN yukle.
@@ -412,8 +412,8 @@ gh release upload launcher-v1.9.13 -R mert61-python/pemf-update assets\release\P
 #    ile AYNI olmali; kucuk/esit birakmak guncellemeyi sessizce kapatir).
 gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber assets\release\manifest.json
 # 4b) HESAP SAYFALARI (sifre sifirlama / e-posta onayi) — GitHub Pages, SAHIBIN ELLE kopyasi (betik / is akisi YOK):
-#    frontend/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_katalog.js
-#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: frontend/ui/tests/test_YH_B5_auth_sayfa_dagitim.py
+#    frontend/ui/auth-pages'teki ÜÇ DOSYA BİRLİKTE kopyalanir: reset.html · verified.html · i18n_catalog.js
+#    (HTML'de metin YOK — katalog eksikse sayfa metinsiz acilir). Kapi: frontend/ui/tests/test_YH_B5_auth_page_deploy.py
 # 4) web sitesi (indirme sayfasi)
 #    ⚠️ SIRA: site EN SON. config.ts surumleri (windowsTag/androidVersion) yayindaki dosya
 #    adlarini belirler; varliklar yuklenmeden deploy edilirse butonlar 404 verir.
@@ -424,7 +424,7 @@ cd frontend/web; git push                        # Vercel GitHub'a BAGLI -> push
 # 5) INDIRME DOGRULAMASI — yayin BU ADIM YESIL OLMADAN bitmis SAYILMAZ.
 #    Sitenin URETTIGI her indirme adresine gercekten bakar (yerel testler yalniz "uretildi mi"
 #    diye sorar; 1.9.34 arizasinda dosya URETILMIS ama YUKLENMEMISTI).
-..\python.exe tools\release\site_indirme_dogrula.py    # cikis 0 = tum butonlar canli
+..\python.exe tools\release\site_download_check.py    # cikis 0 = tum butonlar canli
 ```
 
 > ⚠️ **SIRA: paketler ÖNCE, manifest SONRA.** Manifest yeni sha'yı ilan ettiği anda tüm client'lar
@@ -485,13 +485,13 @@ guii\
 ├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
 ├─ keys/                      # 🔑 Android imzalama anahtarı YEDEĞİ (gitignore'lu — bkz. keys/README.md)
 ├─ BUILD.md                    # bu dosya
-├─ kur.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
+├─ setup.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
 ├─ pyproject.toml              # Python yapılandırması (test kökleri, import yolları, lint, tip, kapsam)
 ├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
 ├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
 ├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
-├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (kur.ps1 okur)
+├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (setup.ps1 okur)
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
@@ -510,7 +510,7 @@ guii\
 └─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)
 ```
 
-Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
+Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/FOLDER-LAYOUT-PLAN.md`](docs/FOLDER-LAYOUT-PLAN.md).
 
 ---
 
@@ -552,5 +552,5 @@ uçlarının hepsi `success` döndü → runtime çözücü frozen ortamda çal�
 ### ✅ `.pyd` derleme — YAPILDI (1.9.32)
 Asıl koruma `tools/build/compile_pyd.py`; `tools/build/build_backend_exe.ps1` build sırasında onu
 otomatik çalıştırır. Korumasız düz `.py` kalırsa `tools/build/make_base_zip.py` /
-`tools/build/build_installer.ps1` / `tools/build/pyz_koruma_kapisi.py` paketi ÜRETMEZ.
+`tools/build/build_installer.ps1` / `tools/build/pyz_protect_gate.py` paketi ÜRETMEZ.
 Şifreleme (`.pyenc`) bunun tamamlayıcısıdır.

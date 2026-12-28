@@ -11,7 +11,7 @@
 # kurulur: at-rest şifreleme (PEMF_ENCRYPT_AT_REST), veri kökü (PEMF_DATA_DIR — LocalSystem profili DEĞİL, operatörün görüp
 # yedekleyebildiği ProgramData), STM portu (auto), DNS-rebinding koruması (PEMF_ALLOWED_HOSTS). Eskiden yalnız 3 değişken
 # yazılıyordu: taze makinede hasta/seans DB'leri DÜZ METİN, veri kökü LocalSystem profilinde, ALLOWED_HOSTS='*'.
-# Profil bulunamazsa kurulum, servise DOKUNMADAN durur. Kapı: backend/server/tests/test_install_backend_service_PROFIL_ORTAMI_D273.py
+# Profil bulunamazsa kurulum, servise DOKUNMADAN durur. Kapı: backend/server/tests/test_install_backend_service_profile_ENV_D273.py
 #
 # Yönetici PowerShell:  .\install_backend_service.ps1                 (yalnız-LAN, güvenli)
 #   Uzaktan erişim (internete açar):  .\install_backend_service.ps1 -EnableTunnel
@@ -119,7 +119,7 @@ function Get-PemfProfilEnvDosyasi([string]$AppDir, [string]$Mode, [string]$Betik
 # D5 M-4 (ürün kararı): profil UTF-8 okunur — Windows PowerShell 5.1 `Get-Content` kodlamasız ANSI (Türkçe Windows'ta cp1254) varsayar;
 # BOM'suz UTF-8 profilde ASCII dışı her değer bozulurdu (Arap-Hint rakamlı geçerli port Y44'te kurulumu durdururdu, Türkçe karakterli
 # yol / ad servise bozuk giderdi). PS 7 zaten UTF-8 okur; BOM'lu UTF-8 de aynı okunur. Profili YAZAN kod yolu yok: infra\deploy\*.env depodan
-# AYNEN (UTF-8, BOM'suz) paketlenir. İki betikte BİREBİR. Kapı: backend/server/tests/test_profil_env_UTF8_okunur_PS51_PS7_AYNI_karar_D5M4.py
+# AYNEN (UTF-8, BOM'suz) paketlenir. İki betikte BİREBİR. Kapı: backend/server/tests/test_profile_env_UTF8_read_PS51_PS7_same_D5M4.py
 function Read-PemfProfilEnv([string]$Dosya) {
     $d = [ordered]@{}
     foreach ($ln in (Get-Content $Dosya -Encoding UTF8)) {
@@ -190,7 +190,7 @@ function Get-PemfServisApiPortu([string[]]$AppEnv) {
 # (SurecNo + Yol) ya da $null. "Kendi" = değiştirilecek servisin süreç ağacı (nssm + çocukları; python ara başlatıcısı için 4 kuşağa dek) —
 # bu betik eski servisi `nssm stop/remove` ile durdurur. setup_services'ten TEK fark: o betik kurulum dizinindeki ({app}) süreçleri kendisi
 # öldürür (Stop-PemfKurulumBackendi), bu betik öldürmez → dizin ölçütü burada yanlış olurdu (elle başlatılmış EXE portu tutmaya devam eder).
-# Kapı: backend/server/tests/test_install_backend_service_PORT_DOLU_servise_DOKUNMADAN_durur_D5M2.py (setup_services E2-2.4 eşliği dahil)
+# Kapı: backend/server/tests/test_install_backend_service_port_busy_stop_no_touch_D5M2.py (setup_services E2-2.4 eşliği dahil)
 function Get-PemfPortDisSahibi([int]$Port, [string]$ServisAdi) {
     $Surecler = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
     $Servis = Get-CimInstance Win32_Service -Filter "Name='$ServisAdi'" -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -217,7 +217,7 @@ function Get-PemfPortDisSahibi([int]$Port, [string]$ServisAdi) {
 # ikinci koşuda doğrusu uyar → birikme yok), sonuç yine $false + eylemli UYARI; kurulamaz → eylemli UYARI + $false. Uzak adres KAPSAMINA dokunulmaz (A-01: LAN güvenilir —
 # yeni kural uzak adres vermeden kurulur, mevcut kuralın uzak adresi değiştirilmez). Son doğrulama adla değil içerikle → [bool] özete girer.
 # D5 M-1: setup_services.ps1 API / keşif döngüsü AYNI işlevi kullanır (BİREBİR kopya; yalnız günlükçü `Log`) — birini değiştiren ötekini de
-# değiştirir. Kapılar: backend/server/tests/test_install_backend_service_FW_kurali_ICERIKLE_D5H1.py · eşlik: backend/server/tests/test_setup_services_API_FW_kurali_ICERIKLE_ozete_girer_D5M1.py
+# değiştirir. Kapılar: backend/server/tests/test_install_backend_service_FW_rule_by_content_D5H1.py · eşlik: backend/server/tests/test_setup_services_API_FW_rule_content_in_summary_D5M1.py
 function Ensure-PemfBackendFirewallKurali([string]$Ad, [string]$Protokol, [int]$Port, [string]$Program) {
     # İçerik süzgeci `Where-Object $IcerikUygun` ile uygulanır (`& $blok` DEĞİL): izin listeli kurulum aparatları (D2.74 / E2-2.4) değişkenle
     # yapılan çağrıyı denetleyemeyip işlevi ATLAR; süzgeç gövdesindeki komutlar ise denetlenir.
@@ -329,7 +329,7 @@ Write-Status "Profil ($Mode): $ProfilDosyasi" "Cyan"
 # kurulumu servise / NSSM'e / günlük dizinine DOKUNMADAN durdurur (eskiden servis bozuk değerle kuruluyor, backend çalışma anında uyarıyla
 # 8000'e düşüyor, güvenlik duvarı 8000'i açıyor — profil niyeti sessizce aşılıyordu; M-2 port-dolu denetimi de asıl nedeni söylemeden
 # "8000 dolu" diyebilirdi). Çalışma anındaki uyarılı 8000'e düşüş (ACİL DURDUR ucu) AYNEN kalır; Get-PemfServisApiPortu'nun UYARI dalı
-# savunma olarak kalır. Kapı: backend/server/tests/test_install_backend_service_BOZUK_API_PORT_DURDURUR_Y44_D5M3.py (setup_services Y44 eşliği dahil)
+# savunma olarak kalır. Kapı: backend/server/tests/test_install_backend_service_bad_API_port_stops_Y44_D5M3.py (setup_services Y44 eşliği dahil)
 if ($ProfilDosyasi) {
     $OnProfil = Read-PemfProfilEnv $ProfilDosyasi
     if ($OnProfil.Contains("PEMF_API_PORT")) {

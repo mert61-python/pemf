@@ -2,7 +2,7 @@
 /**
  * BG60 · Y776 — AI Pro duraklayınca seansın süresi durur; istemci saymayı SÜRDÜRMEZ. Eskiden seans kartı, telefon izlemesi, alan haritası ve
  * "Seans tamamlandı" iletisi duvar saatiyle saymaya devam ediyordu: kart duraklarken sıfıra inip süren seansı bitmiş gösterebiliyordu.
- * Alan yoksa (eski sunucu, elle seans) davranış AYNEN. GERÇEK: useSessionControl, useSeansBenimseme, useSessionEndNotice, gecenSn. Sahte: ağ, canlı durum.
+ * Alan yoksa (eski sunucu, elle seans) davranış AYNEN. GERÇEK: useSessionControl, useSessionAdoption, useSessionEndNotice, gecenSn. Sahte: ağ, canlı durum.
  */
 jest.mock("@/services/apiClient", () => ({
   apiPost: jest.fn(), apiGet: jest.fn(async () => ({})), platformAlert: jest.fn(), authHeaders: jest.fn(() => ({})),
@@ -16,10 +16,10 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 
 import { act, renderHook } from "@testing-library/react-native";
 import { apiGet } from "@/services/apiClient";
-import { PAUSE_STEP_BACK_SEC, useSeansBenimseme, type BenimsemeGirdisi } from "@/hooks/useSeansBenimseme";
+import { PAUSE_STEP_BACK_SEC, useSessionAdoption, type BenimsemeGirdisi } from "@/hooks/useSessionAdoption";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { SETTLE_MS, useSessionEndNotice } from "@/hooks/useSessionEndNotice";
-import { durumIletisi, gecenSn, gelisDamgala } from "@/services/ikizKoprusu";
+import { durumIletisi, gecenSn, gelisDamgala } from "@/services/twinBridge";
 import type { ActiveTreatment } from "@/types/domain";
 
 const mockApiGet = apiGet as jest.Mock;
@@ -114,11 +114,11 @@ describe("gelişten bu yana geçen süre (gecenSn: telefon izlemesi, alan harita
   });
 });
 
-describe("duraklamada geçen süre biraz geri gider: yeni seans SANILMAZ (useSeansBenimseme)", () => {
+describe("duraklamada geçen süre biraz geri gider: yeni seans SANILMAZ (useSessionAdoption)", () => {
   const say = (once: ActiveTreatment, sonra: ActiveTreatment) => {
     const benimse = jest.fn();
     const g: BenimsemeGirdisi = { wsSeans: once, hastaAdi: "Pamuk", isActive: true, seansNesli: 1, mesgul: false, benimse };
-    const h = renderHook((x: BenimsemeGirdisi) => useSeansBenimseme(x), { initialProps: g });
+    const h = renderHook((x: BenimsemeGirdisi) => useSessionAdoption(x), { initialProps: g });
     h.rerender({ ...g, wsSeans: sonra });
     h.unmount();
     return benimse.mock.calls.length;

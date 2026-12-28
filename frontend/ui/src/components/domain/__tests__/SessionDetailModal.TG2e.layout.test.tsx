@@ -6,7 +6,7 @@
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({ apiGet: (...a: unknown[]) => mockApiGet(...a), apiPost: jest.fn(), platformAlert: jest.fn(), authHeaders: jest.fn(() => ({})) }));
 const mockDownload = jest.fn();
-jest.mock("@/services/dosyaIndir", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
+jest.mock("@/services/downloadFile", () => ({ downloadFileWithAuth: (...a: unknown[]) => mockDownload(...a) }));
 
 import React from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";

@@ -48,7 +48,7 @@ export function resolveDownload(t: DownloadTarget): ResolvedDownload {
 
 /** Kapının okuduğu oturum durumu. `loading` AYRI tutulur: AuthContext ilk getSession'ı
  *  bitirene kadar `authed` false görünür — bu arada tıklamayı "giriş yok" sayarsak giriş
- *  yapmış kullanıcıya gereksiz modal açılır (Odeme.tsx da bu yüzden `ready && !session` bakar). */
+ *  yapmış kullanıcıya gereksiz modal açılır (Pay.tsx da bu yüzden `ready && !session` bakar). */
 export type GateAuth = { loading: boolean; authed: boolean }
 
 /** 'wait' = oturum henüz okunuyor (buton devre dışı), 'unavailable' = platform "Yakında",

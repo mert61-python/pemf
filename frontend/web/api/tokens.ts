@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /* JETON UÇLARI — bakiye okuma + tüketim + (satış açılınca) yükleme.
    ==============================================================================================
-   Sahip kararı 2026-08-20: ücretlendirme jeton tüketimine bağlı (bkz. database/supabase_jetonlar.sql).
+   Sahip kararı 2026-08-20: ücretlendirme jeton tüketimine bağlı (bkz. database/supabase_tokens.sql).
 
    TASARIM KARARLARI:
    · Bakiye SUNUCU-OTORİTER: istemci (klinik uygulaması / mobil) yalnız okur ve tüketim İSTER;
@@ -10,7 +10,7 @@
    · İDEMPOTANS ZORUNLU: `istek_id` benzersizdir. Ağ kopar da istemci yeniden denerse jeton İKİ
      KEZ düşmez (defterdeki UNIQUE ihlali yakalanır ve mevcut bakiye döner). Düşüm anında kopan
      bağlantının cihazda bekleyen (yolda kalan) ödemesinin uzlaştırılması da bu anahtara dayanır.
-   · ⚠️ TIBBİ CİHAZ GÜVENLİĞİ: bu uç TİCARİ bir kapıdır. Cihaz tarafı (security/jeton.py) yetersiz
+   · ⚠️ TIBBİ CİHAZ GÜVENLİĞİ: bu uç TİCARİ bir kapıdır. Cihaz tarafı (security/token.py) yetersiz
      bakiyede YALNIZ yeni yapay zekâ analizini reddeder; süren seansı, acil durdurmayı, sensör
      okumayı ve cihaz kontrolünü ASLA engellemez. Bakiye okunamazsa (internet yok) yeni ANALİZ
      başlatılmaz (sahip kararı 2026-10-19, S-4B.5) — tedavi / acil durdurma internetsiz sürer.
@@ -68,13 +68,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'GET') {
       const okuma = await bakiyeOku(token)
       if (okuma.durum === 'okunamadi') {
-        // Bakiye BİLİNMİYOR: sıfır diye sunulmaz (istemci okunamayan bakiyeyi hiç göstermez — src/lib/jeton.ts).
+        // Bakiye BİLİNMİYOR: sıfır diye sunulmaz (istemci okunamayan bakiyeyi hiç göstermez — src/lib/token.ts).
         console.error('[jeton] bakiye RPC hatası:', okuma.kod)
         return res.status(502).json({ error: 'altyapi', message: 'Jeton işlemi tamamlanamadı.' })
       }
       if (okuma.durum === 'yok') {
         // Satırı olmayan kullanıcı: henüz jeton yüklenmemiş — gerçek okuma, bakiye sıfır (cihaz
-        // `security/jeton.py::_bakiye_satiri_oku` aynı anlamı kullanır).
+        // `security/token.py::_bakiye_satiri_oku` aynı anlamı kullanır).
         return res.status(200).json({
           kalan: 0, aylik_hak: 0, satin_alinan: 0, odeme_modeli: 'on_odemeli', kullandikca_borc: 0,
           kayit_yok: true,

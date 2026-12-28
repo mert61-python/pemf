@@ -17,7 +17,7 @@ Var PEMF_VeriKoku
 
 ; 18K K1 · İG-8.27 NSIS ikizi (launcher LN L6 `orphan_durdurma_hedefleri`): `backend.port` YOK / bozuk / bayatken varsayılan portta
 ; çalışan backend de STOP alır — aşağıdaki `taskkill /F /IM PEMF_Backend.exe` onu ADLA öldürür. Değer launcher `install::DEFAULT_PORT`
-; ile AYNI (kapı: test_18K_K1_nsis_estop_VARSAYILAN_port.py). Port dosyasındaki port bu geçişte yinelenmez.
+; ile AYNI (kapı: test_18K_K1_nsis_estop_default_port.py). Port dosyasındaki port bu geçişte yinelenmez.
 !define PEMF_VARSAYILAN_PORT 8000
 Var PEMF_EstopDosyaPortu
 Var PEMF_EstopVarsayilanDenendi
@@ -34,10 +34,10 @@ Var PEMF_EstopVarsayilanDenendi
   !endif
 !macroend
 
-; I18N (Y157): kullanıcı iletileri launcher/i18n/{tr,en}.json → nsis.* içinde; aşağıdaki blok ÜRETİLİR (tools/i18n/launcher_uret.py).
+; I18N (Y157): kullanıcı iletileri launcher/i18n/{tr,en}.json → nsis.* içinde; aşağıdaki blok ÜRETİLİR (tools/i18n/launcher_make.py).
 ; Hooks dosyası MUI_LANGUAGE'dan ÖNCE !include edilir → dil kimliği sayısal (1055 Türkçe, 1033 İngilizce); yalnız tauri.conf.json
 ; bundle.windows.nsis.languages dilleri yazılır (yüklenmemiş dile LangString = yarım tablo; ölçüldü, -WX kırmızı).
-; >>> I18N-DIL — ÜRETİLMİŞ (tools/i18n/launcher_uret.py): ELLE DÜZENLEMEYİN. Kaynak launcher/i18n/{tr,en}.json → nsis.*
+; >>> I18N-DIL — ÜRETİLMİŞ (tools/i18n/launcher_make.py): ELLE DÜZENLEMEYİN. Kaynak launcher/i18n/{tr,en}.json → nsis.*
 ; Yalnız tauri.conf.json bundle.windows.nsis.languages dilleri yazılır (yüklenmemiş dil = yarım tablo, -WX kırmızı).
 LangString PEMF_estopDogrulanamadi 1055 "PEMF: bobin E-stop DOĞRULANAMADI (nsExec=$0 $1) — bobinleri ELLE kontrol edin; iz: $PEMF_VeriKoku\logs\uninstall_estop.log"
 LangString PEMF_estopDogrulanamadiKutu 1055 "PEMF: bobin acil-durdurma DOĞRULANAMADI ($0).$\r$\n$\r$\nBobinleri ELLE kontrol edin (cihaz üzerindeki göstergeler / fiziksel kapatma).$\r$\n$\r$\nAyrıntı: $1$\r$\nKayıt: $PEMF_VeriKoku\logs\uninstall_estop.log"
@@ -318,7 +318,7 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     ; (`veri_koku.txt` — yeniden kurulum aynı hasta veri kökünü bulsun) KORUNUR, ama `backend.port` SİLİNİR: PREUNINSTALL her yolda
     ; önce bobin E-stop'unu POST'ladı, sonra `taskkill /F /IM PEMF_Backend.exe` ile backend'i öldürdü → dosya ölü bir portun bayat
     ; ipucudur (işaretli dal aşağıda onu zaten siliyor). Yükseltmede (`/UPDATE`) hiçbir şey silinmez — launcher yeni backend'i
-    ; başlatınca dosyayı yeniden yazar. Kapı: launcher/tests/test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py.
+    ; başlatınca dosyayı yeniden yazar. Kapı: launcher/tests/test_YH_SYH2_silent_uninstall_backend_port_deleted_data_kept.py.
     ${If} $UpdateMode <> 1
       Delete "$INSTDIR\backend.port"
     ${EndIf}
@@ -342,10 +342,10 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     Delete "$INSTDIR\pending_install.json"
     Delete "$INSTDIR\selfupdate_attempt.json"
     Delete "$INSTDIR\selfupdate_inprogress.json"
-    ; GK · güncelleme onayı kaydı (Y253 / Y254; core/src/guncelleme_onayi.rs) + atomik yazımın geçici dosyası.
+    ; GK · güncelleme onayı kaydı (Y253 / Y254; core/src/update_approval.rs) + atomik yazımın geçici dosyası.
     Delete "$INSTDIR\guncelleme_onayi.json"
     Delete "$INSTDIR\guncelleme_onayi.json.tmp"
-    ; DK (istem 61): profil dosya listeleri (core/src/model_listesi.rs) + atomik yazımın geçici dosyası.
+    ; DK (istem 61): profil dosya listeleri (core/src/model_list.rs) + atomik yazımın geçici dosyası.
     Delete "$INSTDIR\model_listeleri.json"
     Delete "$INSTDIR\model_listeleri.json.yaziliyor"
     Delete "$INSTDIR\backend.port"
@@ -400,7 +400,7 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     DetailPrint "$(PEMF_veriSilIsaretsiz)"
     ; YH B2 · Y296 (sahip): etkileşimli kaldırmada kutu İŞARETSİZKEN de sessiz kaldırmanın (S-YH.2) aynısı — ölü backend'in bayat
     ; `backend.port`'u SİLİNİR, veri kökü kaydı (`veri_koku.txt`) ve indirilenler KALIR. Bu dala yükseltme (`/UPDATE`) GİRMEZ
-    ; (yukarıdaki `$UpdateMode = 1` dalı). Kapı: launcher/tests/test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py.
+    ; (yukarıdaki `$UpdateMode = 1` dalı). Kapı: launcher/tests/test_YH_Y296_interactive_uninstall_unchecked_port_deleted.py.
     Delete "$INSTDIR\backend.port"
   ${EndIf}
   ; ── KVKK AÇIKLIĞI (2026-08-08) ────────────────────────────────────────────────────────────

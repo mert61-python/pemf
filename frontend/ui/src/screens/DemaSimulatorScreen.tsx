@@ -9,8 +9,8 @@ import { dilParametresiEkle } from "@/services/apiClient";
 import { RefreshCcw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { EFieldBar } from "@/components/domain/EFieldBar";
-import { useIkizKoprusu } from "@/hooks/useIkizKoprusu";
-import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/ikizKoprusu";
+import { useTwinBridge } from "@/hooks/useTwinBridge";
+import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/twinBridge";
 
 /** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (sekmeye her dönüşte DEMA ↔ ikiz sıçraması olmasın). */
 export const ikizKesifOnbellegi = new Map<string, boolean>();
@@ -119,7 +119,7 @@ export function DemaSimulatorScreen() {
     }
     return (m: string) => webViewRef.current?.postMessage(m);
   }, [yuklenen, cerceveAnahtari, koken, kopruKapali, ikiz, elSikisti, kanal]);
-  const { gelen } = useIkizKoprusu(gonder);
+  const { gelen } = useTwinBridge(gonder);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
     const dinle = (e: MessageEvent) => {

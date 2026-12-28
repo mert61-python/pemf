@@ -12,17 +12,17 @@ use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ExtractError {
-    #[error("{}", crate::dil::t_ile("rust.acma.dosyaSistemi", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.acma.dosyaSistemi", &[("hata", &(.0).to_string())]))]
     Io(#[from] io::Error),
-    #[error("{}", crate::dil::t_ile("rust.acma.zipOkunamadi", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.acma.zipOkunamadi", &[("hata", &(.0).to_string())]))]
     Zip(#[from] zip::result::ZipError),
-    #[error("{}", crate::dil::t_ile("rust.acma.disinaYazma", &[("yol", &format!("{:?}", .0))]))]
+    #[error("{}", crate::lang::t_ile("rust.acma.disinaYazma", &[("yol", &format!("{:?}", .0))]))]
     PathEscape(String),
-    #[error("{}", crate::dil::t_ile("rust.acma.kaynakLimiti", &[("ayrinti", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.acma.kaynakLimiti", &[("ayrinti", &(.0).to_string())]))]
     ResourceLimit(String),
     /// Kullanıcı açma sırasında İPTAL etti. Yarım açılmış `runtime/` bir sonraki kurulumda
     /// zaten silinir (bkz. `flow::install_profiles`), durum dosyaları güncellenmez.
-    #[error("{}", crate::dil::t("rust.acma.iptal"))]
+    #[error("{}", crate::lang::t("rust.acma.iptal"))]
     Cancelled,
 }
 
@@ -51,7 +51,7 @@ const MAX_SYMLINK_LEN: u64 = 4096;
 /// düzeltmesi taşıyan bir yayın o cihaza hiç ulaşmaz ve kullanıcıya hiçbir belirti yansımaz.
 /// `runtime.old` ise geri dönüş yoludur: ezilirse sağlık kapısı düştüğünde dönülecek sürüm kalmaz.
 ///
-/// Listenin bir daha eskimemesi `launcher/tests/test_profil_paketi_kok_dosyalari.py` ile sağlanır: kapı
+/// Listenin bir daha eskimemesi `launcher/tests/test_profile_package_root_files.py` ile sağlanır: kapı
 /// adları değil KAYNAĞI ölçer — `install_root.join("...")` ile üretilen her kök girdisi ya bu
 /// listede olmalı ya da açıkça meşru sayılmalı (tek istisna `ai_models`, profillerin hedefi).
 const PROFILE_FORBIDDEN_TOP: [&str; 22] = [
@@ -151,7 +151,7 @@ pub fn extract_zip_cancellable(
     fs::create_dir_all(dest)?;
 
     if zip.len() > MAX_ENTRIES {
-        return Err(ExtractError::ResourceLimit(crate::dil::t_ile("rust.acma.cokGirdi", &[("adet", &(zip.len()).to_string())])));
+        return Err(ExtractError::ResourceLimit(crate::lang::t_ile("rust.acma.cokGirdi", &[("adet", &(zip.len()).to_string())])));
     }
 
     let mut written = 0usize;
@@ -189,7 +189,7 @@ pub fn extract_zip_cancellable(
                     // bu da ikinci bir atlatma yazımıdır. Normalize edip karşılaştırıyoruz.
                     let norm = t.trim_end_matches(['.', ' ']).to_ascii_lowercase();
                     if PROFILE_FORBIDDEN_TOP.iter().any(|f| f.eq_ignore_ascii_case(&norm)) {
-                        return Err(ExtractError::PathEscape(crate::dil::t_ile("rust.acma.profilAltinaYazamaz", &[("ad", &(raw_name).to_string()), ("profil", &(t).to_string())])));
+                        return Err(ExtractError::PathEscape(crate::lang::t_ile("rust.acma.profilAltinaYazamaz", &[("ad", &(raw_name).to_string()), ("profil", &(t).to_string())])));
                     }
                 }
             }
@@ -212,7 +212,7 @@ pub fn extract_zip_cancellable(
         };
         if last_checked_parent.as_deref() != Some(hedef_dizin) {
             if !is_within(dest, hedef_dizin) {
-                return Err(ExtractError::PathEscape(crate::dil::t_ile("rust.acma.symlinkDisari", &[("ad", &(raw_name).to_string())])));
+                return Err(ExtractError::PathEscape(crate::lang::t_ile("rust.acma.symlinkDisari", &[("ad", &(raw_name).to_string())])));
             }
             last_checked_parent = Some(hedef_dizin.to_path_buf());
         }
@@ -236,7 +236,7 @@ pub fn extract_zip_cancellable(
             *used = used.saturating_add(target.len() as u64);
             if *used > MAX_TOTAL_UNCOMPRESSED {
                 return Err(ExtractError::ResourceLimit(
-                    crate::dil::t("rust.acma.butceSymlink"),
+                    crate::lang::t("rust.acma.butceSymlink"),
                 ));
             }
             create_symlink(&target, &out, dest, &raw_name)?;
@@ -255,7 +255,7 @@ pub fn extract_zip_cancellable(
             drop(target);
             let _ = fs::remove_file(&out);
             return Err(ExtractError::ResourceLimit(
-                crate::dil::t("rust.acma.butce"),
+                crate::lang::t("rust.acma.butce"),
             ));
         }
         written += 1;
@@ -344,12 +344,12 @@ fn create_symlink(
 ) -> Result<(), ExtractError> {
     let target_path = Path::new(target);
     if target_path.is_absolute() {
-        return Err(ExtractError::PathEscape(crate::dil::t_ile("rust.acma.mutlakHedef", &[("ad", &(raw_name).to_string()), ("hedef", &(target).to_string())])));
+        return Err(ExtractError::PathEscape(crate::lang::t_ile("rust.acma.mutlakHedef", &[("ad", &(raw_name).to_string()), ("hedef", &(target).to_string())])));
     }
     // Linkin bulunduğu dizine göre normalize et; `..` fazlaysa kökten çıkar.
     let base = link_path.parent().unwrap_or(root);
     if !stays_within(root, base, target_path) {
-        return Err(ExtractError::PathEscape(crate::dil::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", &(raw_name).to_string()), ("hedef", &(target).to_string())])));
+        return Err(ExtractError::PathEscape(crate::lang::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", &(raw_name).to_string()), ("hedef", &(target).to_string())])));
     }
     if let Some(parent) = link_path.parent() {
         fs::create_dir_all(parent)?;
@@ -366,7 +366,7 @@ fn create_symlink(
     // sessizce düz dosya yazmaktansa açıkça reddet.
     #[cfg(not(unix))]
     {
-        Err(ExtractError::PathEscape(crate::dil::t_ile("rust.acma.symlinkDesteklenmiyor", &[("ad", &(raw_name).to_string())])))
+        Err(ExtractError::PathEscape(crate::lang::t_ile("rust.acma.symlinkDesteklenmiyor", &[("ad", &(raw_name).to_string())])))
     }
 }
 
@@ -904,7 +904,7 @@ mod tests {
         let out = tempfile::tempdir().unwrap();
         match extract_zip(&z, out.path()).unwrap_err() {
             ExtractError::PathEscape(m) => {
-                assert_eq!(m, crate::dil::t_ile("rust.acma.symlinkDesteklenmiyor", &[("ad", "PEMF_Backend/_internal/Python")]))
+                assert_eq!(m, crate::lang::t_ile("rust.acma.symlinkDesteklenmiyor", &[("ad", "PEMF_Backend/_internal/Python")]))
             }
             e => panic!("beklenen PathEscape(symlinkDesteklenmiyor), gelen {e:?}"),
         }
@@ -920,7 +920,7 @@ mod tests {
         let (_d, z) = kp3_zip(|w, o| w.add_symlink("link", mutlak, o).unwrap());
         let out = tempfile::tempdir().unwrap();
         match extract_zip(&z, out.path()).unwrap_err() {
-            ExtractError::PathEscape(m) => assert_eq!(m, crate::dil::t_ile("rust.acma.mutlakHedef", &[("ad", "link"), ("hedef", mutlak)])),
+            ExtractError::PathEscape(m) => assert_eq!(m, crate::lang::t_ile("rust.acma.mutlakHedef", &[("ad", "link"), ("hedef", mutlak)])),
             e => panic!("{e:?}"),
         }
         let (_d2, z2) = kp3_zip(|w, o| w.add_symlink("a/b/link", "../../../../disari.txt", o).unwrap());
@@ -928,7 +928,7 @@ mod tests {
         match extract_zip(&z2, out2.path()).unwrap_err() {
             ExtractError::PathEscape(m) => assert_eq!(
                 m,
-                crate::dil::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", "a/b/link"), ("hedef", "../../../../disari.txt")])
+                crate::lang::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", "a/b/link"), ("hedef", "../../../../disari.txt")])
             ),
             e => panic!("{e:?}"),
         }
@@ -941,7 +941,7 @@ mod tests {
         let out = tempfile::tempdir().unwrap();
         let mut used = MAX_TOTAL_UNCOMPRESSED - 7; // 8 baytlık hedef → tavan + 1
         match extract_zip_cancellable(&z, out.path(), &mut used, false, &|| false).unwrap_err() {
-            ExtractError::ResourceLimit(m) => assert_eq!(m, crate::dil::t("rust.acma.butceSymlink")),
+            ExtractError::ResourceLimit(m) => assert_eq!(m, crate::lang::t("rust.acma.butceSymlink")),
             e => panic!("{e:?}"),
         }
         assert_eq!(used, MAX_TOTAL_UNCOMPRESSED + 1, "symlink gövdesi bütçeye sayılmadı");
@@ -965,7 +965,7 @@ mod tests {
         let out2 = tempfile::tempdir().unwrap();
         let mut used2 = MAX_TOTAL_UNCOMPRESSED - 9;
         match extract_zip_cancellable(&z, out2.path(), &mut used2, false, &|| false).unwrap_err() {
-            ExtractError::ResourceLimit(m) => assert_eq!(m, crate::dil::t("rust.acma.butce")),
+            ExtractError::ResourceLimit(m) => assert_eq!(m, crate::lang::t("rust.acma.butce")),
             e => panic!("{e:?}"),
         }
         assert!(!out2.path().join("veri.bin").exists(), "bütçeyi aşan dosya diskte bırakıldı");
@@ -997,7 +997,7 @@ mod tests {
         let out = tempfile::tempdir().unwrap();
         match extract_zip(&z, out.path()).unwrap_err() {
             ExtractError::ResourceLimit(m) => {
-                assert_eq!(m, crate::dil::t_ile("rust.acma.cokGirdi", &[("adet", &(MAX_ENTRIES + 1).to_string())]))
+                assert_eq!(m, crate::lang::t_ile("rust.acma.cokGirdi", &[("adet", &(MAX_ENTRIES + 1).to_string())]))
             }
             e => panic!("{e:?}"),
         }
@@ -1051,7 +1051,7 @@ mod tests {
         match extract_zip(&path, out.path()).unwrap_err() {
             ExtractError::PathEscape(m) => assert_eq!(
                 m,
-                crate::dil::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", "a/b/link"), ("hedef", "../../../../dis/hedef")]),
+                crate::lang::t_ile("rust.acma.dizinDisinaCikiyor", &[("ad", "a/b/link"), ("hedef", "../../../../dis/hedef")]),
                 "kaçış denetimi değil başka bir red (ör. desteklenmeyen symlink) yakaladı"
             ),
             e => panic!("kaçan symlink başka hatayla düştü: {e:?}"),

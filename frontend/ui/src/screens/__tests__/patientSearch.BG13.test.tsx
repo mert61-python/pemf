@@ -3,7 +3,7 @@
  * BG13 (gerçek kullanıcı denemesi V10) — Hastalar'da "ayse" 0 sonuç veriyordu ("ayşe" bulur); hekim hastayı yok sanıp ikinci kez kaydedebilirdi.
  * Hastalar listesi ve Seans / Teşhis'teki hasta seçici: önce tam eşleşen, altında "Benzer yazılışlar". GERÇEK: iki yüzey + arama kuralı.
  */
-import { ARASTIRMA, HASTA, VET, type Hasta, type Kip } from "./hastaEkraniAparati";
+import { ARASTIRMA, HASTA, VET, type Hasta, type Kip } from "./patientScreenRig";
 
 let mockKip: Kip = VET;
 let mockListe: Hasta[] = [];
@@ -21,7 +21,7 @@ const mockOp = { operatorEmail: "a@x.com", operators: [], kimlikDbOkunamiyor: fa
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockOp }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ wsConnected: true }) }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 
 import React from "react";

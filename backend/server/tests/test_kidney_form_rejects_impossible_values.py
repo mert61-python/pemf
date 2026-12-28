@@ -64,7 +64,7 @@ def test_a_decimal_comma_is_a_number_and_an_empty_box_stays_empty(o):
     "field", ["age", "bp", "sg", "al", "su", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc"]
 )
 def test_every_number_box_has_a_range_with_open_edges(o, field):
-    from pemf_backend.ai.klinik_asgari import CKD_SAYISAL
+    from pemf_backend.ai.clinical_min import CKD_SAYISAL
 
     low, high = CKD_SAYISAL[field]
     for v in (low, high):
@@ -75,7 +75,7 @@ def test_every_number_box_has_a_range_with_open_edges(o, field):
 
 def test_the_ranges_cover_the_values_the_model_was_trained_on():
     """UCI-CKD eğitim aralığı içeride kalır; yalnız veri kümesinin bilinen yazım hataları (sodyum 4,5; potasyum 39 / 47) dışarıda."""
-    from pemf_backend.ai.klinik_asgari import CKD_SAYISAL
+    from pemf_backend.ai.clinical_min import CKD_SAYISAL
 
     trained = {
         "age": (2, 90), "bp": (50, 180), "sg": (1.005, 1.025), "al": (0, 5), "su": (0, 5), "bgr": (22, 490), "bu": (1.5, 391),
@@ -103,7 +103,7 @@ def test_the_remote_service_answer_carries_the_values_too(o, monkeypatch):
 
 
 def test_the_pdf_lists_the_entered_values():
-    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.reports.ai_report_items import analiz_pdf_ogeleri
 
     values = {"htn": "yes", "sc": 1.25, "wc": 8000, "rbc": "tuhaf", "bilinmeyen": 3}
     items = analiz_pdf_ogeleri(
@@ -119,8 +119,8 @@ def test_the_pdf_lists_the_entered_values():
 
 
 def test_every_field_and_option_of_the_form_has_a_name_in_both_languages():
-    from pemf_backend.ai import ai_kapi_metni as km
-    from pemf_backend.ai.klinik_asgari import CKD_KATEGORIK, CKD_SAYISAL, CKD_TOPLAM_ALAN
+    from pemf_backend.ai import ai_gate_text as km
+    from pemf_backend.ai.clinical_min import CKD_KATEGORIK, CKD_SAYISAL, CKD_TOPLAM_ALAN
 
     assert (
         set(km.BOBREK_ALANLARI) == set(CKD_SAYISAL) | set(CKD_KATEGORIK) and len(km.BOBREK_ALANLARI) == CKD_TOPLAM_ALAN
@@ -134,7 +134,7 @@ def test_every_field_and_option_of_the_form_has_a_name_in_both_languages():
 
 def test_the_plain_message_of_the_shared_gate_names_the_box():
     """GPU servisi katalog taşımaz: kapının kendi iletisi de kutuyu ve aralığı söyler."""
-    from pemf_backend.ai.klinik_asgari import AsgariGirdiYok, ckd_kapisi
+    from pemf_backend.ai.clinical_min import AsgariGirdiYok, ckd_kapisi
 
     with pytest.raises(AsgariGirdiYok) as e:
         ckd_kapisi({**FORM, "sc": -5, "bu": "abc"})

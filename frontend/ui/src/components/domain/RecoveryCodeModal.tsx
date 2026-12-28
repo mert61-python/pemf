@@ -13,9 +13,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { kurtarmaKodunuYazdir } from "@/utils/kurtarmaBaski";
+import { kurtarmaKodunuYazdir } from "@/utils/recoveryPrint";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
@@ -60,7 +60,7 @@ export function RecoveryCodeModal({ kip, onKapat, onDogrulandi, dosyaYolu }: {
   }, [kip, soruAl, t]);
 
   const kapat = useCallback(() => { setKod(null); onKapat(); }, [onKapat]);
-  const cizilir = useSurusteKapananPencere(kip !== null, kapat); // DA-35 (K-d53)
+  const cizilir = useCloseDialogOnDrive(kip !== null, kapat); // DA-35 (K-d53)
 
   const kaydet = useCallback(async (hedef: string) => {
     setMesgul(true);

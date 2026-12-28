@@ -76,7 +76,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ...(donem ? { current_period_end: donem } : {}),
         updated_at: new Date().toISOString(),
       })
-      // JETON-SISTEMI Adım 3.3 (2026-08-22): yenileme olayında da jeton yüklenir — aksi hâlde
+      // TOKEN-SYSTEM Adım 3.3 (2026-08-22): yenileme olayında da jeton yüklenir — aksi hâlde
       // ilk ay (callback) jeton gelir, ikinci ay gelmezdi. ⚠️ YALNIZ CANLI durumlarda:
       // iptal/past_due olayına hak yazmak, ödenmemiş hak dağıtmaktır. RPC hakkı SET eder
       // (toplamaz) → webhook'un aynı dönemde tekrar tetiklenmesi bakiyeyi şişirmez.

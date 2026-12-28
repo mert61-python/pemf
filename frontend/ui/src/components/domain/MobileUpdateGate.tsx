@@ -43,7 +43,7 @@ import { Download } from "lucide-react-native";
 
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { LiveDataProvider } from "@/context/LiveDataContext";
-import { useApkGuncelleme } from "@/hooks/useApkGuncelleme";
+import { useApkUpdate } from "@/hooks/useApkUpdate";
 import { guncellemeVarMi, guncellemeyiAtla, kurulumunuErtele, surumNotu, type MobilSurum } from "@/services/mobileUpdate";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -85,7 +85,7 @@ export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
   const [surum, setSurum] = useState<MobilSurum | null>(null);
   const bittiRef = useRef(false);
 
-  const { oran, eta, hata, bilgi, kurulumAcildi, paketHazir, guncelle } = useApkGuncelleme(surum);
+  const { oran, eta, hata, bilgi, kurulumAcildi, paketHazir, guncelle } = useApkUpdate(surum);
 
   /** Kapıyı aç ve BİR DAHA kapanmayacağını işaretle (geç gelen sonuç ekranı geri almasın). */
   const kapiyiAc = useCallback(() => {

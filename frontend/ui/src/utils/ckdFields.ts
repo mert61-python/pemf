@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import i18n from "i18next";
 
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 
 /**
  * Böbrek hastalığı formunun alanları (UCI-CKD, 24 özellik): 14 sayısal + 10 seçmeli. Seçmeli değerler modelin beklediği yazılarla aynıdır

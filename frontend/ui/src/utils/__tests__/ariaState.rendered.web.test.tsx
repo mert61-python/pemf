@@ -8,9 +8,9 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 import React, { useState } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
-import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
-import { KosulSecici } from "@/components/domain/AnalizKosulu";
-import { Sahne } from "../../context/__tests__/operatorAparati";
+import { SettingsSections } from "@/components/domain/SettingsSections";
+import { KosulSecici } from "@/components/domain/RunCondition";
+import { Sahne } from "../../context/__tests__/operatorRig";
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });
@@ -30,7 +30,7 @@ it("a chip is announced as pressed / not pressed and follows the choice", async 
 });
 
 it("a menu item says 'current page', not 'pressed'", async () => {
-  await s.ciz(<AyarBolumListesi bolumler={["hesap", "hakkinda"]} secili="hakkinda" onSec={() => undefined} etiket={(b) => b} yanYana={false} />);
+  await s.ciz(<SettingsSections bolumler={["hesap", "hakkinda"]} secili="hakkinda" onSec={() => undefined} etiket={(b) => b} yanYana={false} />);
   expect(aria(el("ayar-bolum-hakkinda"))).toEqual({ "aria-current": "page" });
   expect(aria(el("ayar-bolum-hesap"))).toEqual({});
 });

@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit import kok
-from pemf_testkit.kd_kalibrasyon_yardimci import kd_gecerli_kalibrasyon  # noqa: F401 — kalibrasyon ön koşulu sağlanmış
+from pemf_testkit.kd_calibration_helper import kd_gecerli_kalibrasyon  # noqa: F401 — kalibrasyon ön koşulu sağlanmış
 
 FLAG = "PEMF_KEDI_AIPRO_SURUS"
 ON = ["1", "true", "yes", "on", " ON "]
@@ -22,7 +22,7 @@ D7 = [0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36]
 
 @pytest.fixture
 def o(monkeypatch, tmp_path):
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
     monkeypatch.setattr(ns.air, "_predict_and_drive", lambda *a, **k: (list(D7), [0.0] * 7, 0.5))

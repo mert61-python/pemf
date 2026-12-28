@@ -12,12 +12,12 @@
  */
 import { readFileSync } from "fs";
 import { join } from "path";
-import { EN, TR, gorunenMetinler } from "@/i18n/__tests__/kaynakMetni";
+import { EN, TR, gorunenMetinler } from "@/i18n/__tests__/sourceText";
 
 const SRC = readFileSync(join(__dirname, "..", "SettingsScreen.tsx"), "utf8");
 
 /**
- * I18N-0: etiketler kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (`kaynakMetni.ts`): yapısal koşul (isExpert / isResearcher)
+ * I18N-0: etiketler kataloğa taşındı — ölçüt GEVŞEMEDİ, yer değiştirdi (`sourceText.ts`): yapısal koşul (isExpert / isResearcher)
  * ANAHTARIN kullanıldığı yerde aranır, anahtarın TR değeri eski metinle BİREBİR, EN değeri dolu olmalı.
  */
 function etiket(anahtar: string, tr: string): string {

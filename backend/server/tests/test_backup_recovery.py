@@ -178,7 +178,7 @@ def test_kurtarilacak_ANAHTAR_YOKSA_zarf_YAZILMAZ_ve_anahtar_URETILMEZ(tmp_path,
     açıp mevcut düz-metin DB'yi okunamaz yapardı.
 
     ⚠️ D2.60 (B-3.64): eski adı "şifreleme kapalıysa zarf YAZILMAZ" idi — plan bu öncülü YANLIŞ sayar: `sqlcipher_key` yokken de
-    `patient_fernet_key` (hasta alanları) varsa zarf yazılır (kapı: test_kurtarma_zarfi_FERNET_ve_kod_dosyasi_YENIDEN_denenir_D260)."""
+    `patient_fernet_key` (hasta alanları) varsa zarf yazılır (kapı: test_recovery_envelope_fernet_and_code_file_retry_D260)."""
     izole_sirlar.clear()
     app = tmp_path / "app"
     app.mkdir()
