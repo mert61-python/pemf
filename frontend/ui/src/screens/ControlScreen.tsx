@@ -75,6 +75,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { adVeSahip, sahipYazisi } from "@/utils/hastaKimligi";
+import { cihazYok } from "@/utils/anaEkran";
 import { cabinContent } from "@/utils/cabinContent";
 import { clockText } from "@/utils/clockText";
 import { speciesLabel } from "@/utils/species";
@@ -1070,6 +1071,8 @@ export function ControlScreen() {
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+  ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
+    <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
   ) : null;
   /** Kapalı "Otomatik Seansı Başlat"ın nedeni hemen üstünde (DA-07 · tasarım s. 20): bağlantı → hasta → hedef / boş alan. */
   const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (

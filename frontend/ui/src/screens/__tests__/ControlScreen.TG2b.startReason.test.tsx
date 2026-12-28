@@ -88,6 +88,7 @@ beforeEach(() => {
   mockSec.mockClear();
   mockStart.mockClear();
   mockAlert.mockClear();
+  mockSnap.stm = "online";
 });
 
 describe("Sekmeler ve altındaki ilk içerik", () => {
@@ -226,6 +227,23 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(row("bobin")).toHaveTextContent("Bobin1, 3");
     for (const id of [1, 3]) await act(async () => { fireEvent.press(u.getByLabelText(`Bobin ${id}, seçili, çevrimiçi`)); });
     expect(row("bobin")).toHaveTextContent("Bobinseçilmedi");
+  });
+
+  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, takılınca kalkar; düğmenin kilidi değişmez", async (sekme) => {
+    mockMemory.current = { sekme };
+    mockHasta = { id: "h9", name: "Tarçın" };
+    const u = await open();
+    if (sekme === "automatic") await press(u, "kontrol-hedef-0");
+    const id = sekme === "automatic" ? "kontrol-otomatik-baslat" : "kontrol-toplu-baslat";
+    const locked = u.getByTestId(id).props.accessibilityState?.disabled;
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    mockSnap.stm = "warning";
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-cihaz-yok")).toHaveTextContent("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
+    mockSnap.stm = "online";
+    u.rerender(<ControlScreen />);
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
   });
 
   it("KARŞIT: Manuel'de Başlat açık kalır; hasta yokken basınca uyarı ve hızlı seçim (UX-031 AYNEN)", async () => {

@@ -2,7 +2,7 @@
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
+import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, RefreshCw, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
@@ -588,13 +588,13 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             durumda olduğunu TAHMİN ETMEYE çalışmıyoruz; kullanıcıya ikisini de veriyoruz. */}
         {eslesmemis && (
           <ShellBand tone="warn" icon={<Unplug />} text={t("kabuk.baglanti.eslesmemis")} action={
-            <Button variant="secondary" size="sm" label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.eslesmemis")}
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.eslesmemis")}
               onPress={() => setRehberAcik(true)} testID="eslesme-banner" />
           } />
         )}
         {connectionQuality === "offline" && !eslesmemis && (
           <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : t("kabuk.baglanti.gercekDegil")} action={
-            <Button variant="secondary" size="sm" label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.secenekleriAc")}
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.secenekleriAc")}
               onPress={() => setRehberAcik(true)} testID="conn-banner" />
           } />
         )}

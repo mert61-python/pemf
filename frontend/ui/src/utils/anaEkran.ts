@@ -26,6 +26,9 @@ export interface CihazGirdisi {
   eslesmemis: boolean;
   /** `donanimRozetDurumu(snapshot)` — kart bağlı + yazılımı uyumlu mu. */
   donanim: ConnectionState;
+  /** Kartın ham durumu (`snapshot.stm`). Sunucu kablo çıkınca "offline" değil "warning" yollar; `donanim`daki "warning" ise "yazılımı
+   *  doğrulanamadı" da olabilir → ikisini yalnız bu alan ayırır. */
+  kart?: ConnectionState;
   bagli: number;
   toplam: number;
   /** Canlı durum en az bir kez geldi mi (`haveRealData`). `false` iken kart "yok" sayılmaz, "bekleniyor" denir (açılışta sahte uyarı olmaz). */
@@ -38,8 +41,8 @@ export interface CihazGirdisi {
 }
 
 /** BG80 · TG 9: uygulamayla bağlantı var ama cihaz (kart) yok — "CANLI" ve "Yeni seans" çağrısı bu durumda yanıltır. */
-export function cihazYok(g: Pick<CihazGirdisi, "wsConnected" | "donanim" | "veriGeldi">): boolean {
-  return g.wsConnected && g.veriGeldi !== false && (g.donanim === "offline" || g.donanim === "devre_disi");
+export function cihazYok(g: Pick<CihazGirdisi, "wsConnected" | "donanim" | "kart" | "veriGeldi">): boolean {
+  return g.wsConnected && g.veriGeldi !== false && (g.donanim === "offline" || g.donanim === "devre_disi" || g.kart === "warning");
 }
 
 /** Bağlantı rozetinin yanındaki özet. Sıra güvenlik önceliğidir: eşleşme → bağlantı → kart → bobin. */
@@ -47,13 +50,13 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   if (g.eslesmemis && !g.wsConnected) return { ton: "tehlike", metin: t("ana.onceBaglanin") };
   // UX-101 kararı: "Sistem Hazır" yerine "Cihaza bağlı değil" (eski değerler gerçek gibi sunulmaz).
   if (!g.wsConnected) return { ton: "uyari", metin: t("ana.cihazaBagliDegil") };
+  if (cihazYok(g)) return { ton: "uyari", metin: t("ana.cihaz.bulunamadi") };
   if (g.donanim === "error") {
     return { ton: "tehlike", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmUyumsuz")}` };
   }
   if (g.donanim === "warning") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBilinmiyor")}` };
   }
-  if (cihazYok(g)) return { ton: "uyari", metin: t("ana.cihaz.bulunamadi") };
   if (g.donanim !== "online") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` };
   }

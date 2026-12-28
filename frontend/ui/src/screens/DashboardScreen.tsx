@@ -177,7 +177,7 @@ export function DashboardScreen() {
     };
   }, [wsConnected, ayrintiAcik]);
   const estopTeyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
-  const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), veriGeldi: haveRealData };
+  const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), kart: snapshot.stm, veriGeldi: haveRealData };
   // BG80 · TG 9: kart takılı değilken yeşil "CANLI" ve öne çıkan "Yeni seans" yok (karar her çizimde canlı durumdan — kart takılınca döner).
   const kartYok = cihazYok(cihazDurumu);
   const ozetHam = cihazOzeti(t, {

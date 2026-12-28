@@ -28,6 +28,13 @@ it("KRİTİK SIRA (veri geç gelir): bekleniyor → cihaz bağlı → cihaz bağ
   expect(u.getByText(T("kabuk.baglanti.cevrimdisi"))).toBeTruthy();
 });
 
+it("KRİTİK SIRA (kablo çıkar, geri takılır): sunucu 'warning' yollar → 'Cihaz bağlı değil', takılınca döner; ilk durum gelmeden iddia edilmez", () => {
+  const u = render(<DeviceStatus showText />);
+  const text = (next: Record<string, unknown>) => { mockLive = next; u.rerender(<DeviceStatus showText />); return u.getByTestId("kabuk-cihaz-durumu").props.accessibilityValue.text; };
+  expect([text(live("warning", { haveRealData: false })), text(live("online")), text(live("warning")), text(live("online"))])
+    .toEqual(["bekleniyor", "cihazBagli", "cihazYok", "cihazBagli"].map((k) => T(`kabuk.baglanti.${k}`)));
+});
+
 it("dar üst çubukta yalnız nokta; durum ekran okuyucuda kalır, dokununca bağlantı yenilenir", () => {
   mockLive = live("online");
   const u = render(<DeviceStatus showText={false} />);

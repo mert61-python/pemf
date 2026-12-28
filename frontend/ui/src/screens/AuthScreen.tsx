@@ -211,6 +211,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       onChangeText={edit(setEmail)}
       placeholder={t("giris.ornek.eposta")}
       error={errors.email}
+      invalid={!!errors.email || (!isRegister && !!password && !!errors.password)} // e-posta ile şifre uyuşmadı: hangisinin yanlış olduğu bilinmez
       hint={academic ? t("giris.arastirmaIpucu") : undefined}
       keyboardType="email-address"
       autoCapitalize="none"
@@ -307,7 +308,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const registerForm = (
     <View style={s.register}>
       <View style={s.registerHead}>
-        <Text style={[s.heading, s.grow]} accessibilityRole="header">{heading}</Text>
+        <Text style={[s.heading, s.registerTitle]} accessibilityRole="header">{heading}</Text>
         {switchLink}
       </View>
       <View style={[s.panel, twoColumns && s.panelColumns]}>
@@ -515,6 +516,8 @@ const createStyles = (d: Design) =>
 
     register: { width: "100%", maxWidth: Math.round(d.layout.max * 0.7), alignSelf: "center", gap: d.layout.gap, paddingTop: d.phone ? d.space.md : d.space.xxl },
     registerHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    // Tabanı kendi genişliği: dar telefonda bölünmez, giriş bağlantısı alt satıra iner.
+    registerTitle: { flexGrow: 1, flexShrink: 1 },
     panel: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
     panelColumns: { flexDirection: "row" },
     section: { padding: d.phone ? d.layout.pad : d.space.xl + d.space.xs, gap: d.space.md + 2 },
