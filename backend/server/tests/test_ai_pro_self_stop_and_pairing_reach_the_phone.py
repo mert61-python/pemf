@@ -196,11 +196,18 @@ def test_mobile_frame_loss_also_reaches_the_phone(monkeypatch, tmp_path):
 
 
 def test_fixed_sample_stop_reaches_the_phone_with_the_reason_of_the_panel(rig, monkeypatch):
+    from pemf_backend.device import estop_mandali
+
     monkeypatch.setattr(rig.api, "_stop_session_coils", lambda *a, **k: [])
     text = rig.air._sabit_numune_stopu(None, bildir=True)
     notes = _stops(rig)
     assert len(notes) == 1 and notes[0]["mesajlar"]["tr"] == text, notes
+    assert estop_mandali.kayip_duraklatmasi()["neden"] == "plaka", "aparat: plaka duraklatması kurulmadı"
+    rig.air._duraklatma_stopu(True)  # duraklatmada STOP her turda yinelenir
+    assert len(_stops(rig)) == 1, "plaka durması ikinci kez, başka bir nedenle haber verildi"
     rig.sent.clear()
+    rig.ls._cihaz_son.clear()  # yoksa aynı haberin yineleme süzgeci ölçülür, teyit kuralı değil
+    rig.ls._son_bildirim.clear()
     monkeypatch.setattr(rig.api, "_stop_session_coils", lambda *a, **k: [3])
     rig.air._sabit_numune_stopu(None, bildir=True)
     assert _stops(rig) == [] and [n["tur"] for n in _phone(rig)] == ["BLD-1"], (

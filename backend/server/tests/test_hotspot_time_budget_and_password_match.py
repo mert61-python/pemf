@@ -73,6 +73,19 @@ def test_starts_that_never_finish_stop_at_the_total_budget(m):
 
 
 @ps51
+def test_a_single_wait_never_outlives_the_total_budget(m):
+    """Tek bekleme 20 sn'ye dek sürebilir; toplam süreden 4 sn kaldıysa en çok 4 sn beklenir."""
+    m.conf_yaz("PEMF-Gateway", PAROLA)
+    m.sureleri_kisalt(ToplamButceMs=4000)
+    _, gunluk, _ = m.kos(
+        "yok", ap={"ssid": "PEMF-Gateway", "parola": PAROLA, "durum": "Off"}, ortam_ek={"SAHTE_BASLAT_ASILI": "99"}
+    )
+    beklenen = [int(s) for s in re.findall(r"WinRT islemi (\d+) sn'de bitmedi", gunluk)]
+    assert all(s <= 4 for s in beklenen), f"toplam süre 4 sn iken {beklenen} sn beklendi"
+    assert "toplam sure siniri" in gunluk, gunluk[-700:]
+
+
+@ps51
 def test_a_start_that_times_out_counts_as_one_failed_try(m):
     m.conf_yaz("PEMF-Gateway", PAROLA)
     m.sureleri_kisalt(WinRtBeklemeMs=300)
@@ -202,6 +215,8 @@ def test_a_password_that_was_applied_behind_the_timeout_is_saved(m, ne_zaman):
     assert m.conf_oku()["pass"] == ap["parola"], "ekrandaki parola ağın gerçek parolası DEĞİL"
     assert _kayit(m) is None
     assert ap["parola"] not in gunluk and ESKI_242 not in gunluk, "parola günlüğe yazıldı"
+    if ne_zaman == "uygulandi":
+        assert "UYGULANAMADI" not in gunluk, "parola uygulanmıştı, günlük 'uygulanamadı' diyor"
 
 
 @ps51

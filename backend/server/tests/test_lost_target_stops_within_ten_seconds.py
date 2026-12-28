@@ -86,6 +86,43 @@ def test_the_position_is_measured_often_enough_while_driving(ns, monkeypatch):
     assert max(aralik) <= 4.0, f"sürüş sırasında iki ölçüm arası {max(aralik):.1f} sn"
 
 
+@pytest.mark.parametrize("model, organ", [m for m in sim.MODELS if m[0] != "petri"])
+def test_each_lost_turn_is_a_new_measurement(ns, monkeypatch, model, organ):
+    """Üç kayıp turda duran modellerde her tur AYRI ölçümdür: tek kötü ölçüm yinelenip sürüşü durdurmaz."""
+    d = sim.run(ns, monkeypatch, model, organ, measure_s=0.3, lost_s=2.6, end_s=30.0)
+    kayip = [t for t in d.measured_at if d.first_drive + 2.6 <= t <= d.first_stop]
+    assert len(kayip) >= 3, f"{model}: {len(kayip)} ölçümle durdu"
+
+
+@pytest.mark.parametrize("model, organ", sim.MODELS)
+def test_a_measurement_that_hangs_does_not_extend_the_limit(ns, monkeypatch, model, organ):
+    """Ürünün gerçek sınırıyla: sürüş başladıktan sonraki ölçüm hiç dönmezken de görülen son kareden 10 sn dolmadan durulur."""
+    d = sim.SimulatedCabin(ns, measure_s=0.3, lost_s=0.2, end_s=40.0)
+    d.events = [(0.1, lambda: setattr(d, "measure_s", 60.0))]
+    ns.air._ai_pro_loop(sim.install(ns, monkeypatch, d, model, organ))
+    assert d.first_stop is not None, f"{model}: ölçüm takıldı, bobinler HİÇ durmadı"
+    assert d.first_stop - (d.first_drive + 0.2) <= SINIR_S, (
+        f"{model}: {d.first_stop - d.first_drive:.1f} sn sonra durdu"
+    )
+
+
+@pytest.mark.parametrize("model, organ", sim.MODELS)
+def test_a_position_older_than_the_limit_is_never_driven(ns, monkeypatch, model, organ):
+    """Ölçüm 9 sn sürerse elindeki konum 9 sn önceki karenindir → bobin hiç sürülmez."""
+    d = sim.SimulatedCabin(ns, measure_s=9.0, end_s=40.0)
+    ns.air._ai_pro_loop(sim.install(ns, monkeypatch, d, model, organ))
+    assert len(d.measured_at) >= 3, "aparat: ölçüm yapılmadı"
+    assert d.first_drive is None, f"{model}: 9 sn önceki konumla bobin sürüldü"
+
+
+def test_the_guard_ends_with_the_session(ns, monkeypatch):
+    d, bitti = sim.SimulatedCabin(ns, measure_s=0.3, end_s=3.0), threading.Event()
+    muhur = sim.install(ns, monkeypatch, d, "petri", 1)
+    monkeypatch.setattr(ns.air, "_dogrulama_bekcisi_baslat", lambda *a, **k: bitti)
+    ns.air._ai_pro_loop(muhur)
+    assert bitti.is_set(), "seans bitti, bekçi iş parçacığına haber verilmedi"
+
+
 # ── Ölçüm / kamera takılırsa: bekçinin GERÇEK iş parçacığı ────────────────────────────────────────────────────────────────
 def test_coils_stop_even_when_the_measurement_never_returns(ns, monkeypatch):
     from pemf_backend.ai import ai_pro_hedef

@@ -34,14 +34,23 @@ def _run(make):
     return asyncio.run(_go())
 
 
-def test_decode_and_domain_check_run_off_the_loop_thread(monkeypatch):
+class _Upload:
+    """Arayüzün gönderdiği dosya alanı (`UploadFile`)."""
+
+    async def read(self, n):
+        return base64.b64decode(PNG)[:n]
+
+
+@pytest.mark.parametrize("source", ["base64", "file"])
+def test_decode_and_domain_check_run_off_the_loop_thread(monkeypatch, source):
     from pemf_backend.ai import image_domain
 
     seen = {}
     real = cv2.imdecode
     monkeypatch.setattr(air.cv2, "imdecode", lambda *a: seen.setdefault("decode", threading.get_ident()) and real(*a))
     monkeypatch.setattr(image_domain, "check", lambda img, label: seen.setdefault("check", threading.get_ident()))
-    img, loop = _run(lambda: air._decode_image(None, PNG, label="landmark"))
+    given = (None, PNG) if source == "base64" else (_Upload(), None)
+    img, loop = _run(lambda: air._decode_image(*given, label="landmark"))
     assert img.shape == (32, 48, 3)
     assert set(seen) == {"decode", "check"} and loop not in seen.values(), (seen, loop)
 

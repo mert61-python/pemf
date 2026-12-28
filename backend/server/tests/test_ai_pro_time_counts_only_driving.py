@@ -199,6 +199,32 @@ def test_emergency_stop_records_the_driven_time(ns, monkeypatch):
     assert record["reason"] == "operator_acil", "acil durdurmanın nedeni ezildi"
 
 
+def test_emergency_stop_while_driving_freezes_the_time_at_the_stop(ns, monkeypatch):
+    """Süre STOP anında durur: ardından gelen ağ yayınları ve kayıt 8 sn sürse de sürülen süreye eklenmez."""
+    sid = _row(ns)
+    cabin = sim.SimulatedCabin(
+        ns, measure_s=0.3, end_s=200.0, events=[(65.0, lambda: ns.api._emergency_stop_all("manual"))]
+    )
+    seal = sim.install(ns, monkeypatch, cabin, "fantom", 1, minutes=20, db_session_id=sid)
+    monkeypatch.setattr(ns.api, "_modullere_acil_durdur", lambda: cabin.advance(8.0))
+    ns.air._ai_pro_loop(seal)
+    record = _record(ns, sid)
+    assert (record["status"], record["minutes"]) == (ns.api_status, 1), record
+    assert abs(record["driven"] - cabin.driven_s) <= 1.0 and record["driven"] <= 66.5, (record, cabin.driven_s)
+
+
+def test_the_sleep_message_names_the_driven_minute(ns):
+    """ "Seans N. dakikada kesildi": AI Pro'da N, Geçmiş'teki süreyle aynı sayaçtan; elle seansta duvar saatinden."""
+    from pemf_backend.ai import ai_pro_surus_muhasebesi as m
+
+    sid, bir_saat_once = _row(ns), time.monotonic() - 3600.0
+    m.basla(sid, an=0.0)
+    m.surdu(sid, an=100.0)
+    m.bobinler_durdu(an=225.0)
+    assert ns.api._uyku_kesinti_dakikasi(bir_saat_once, None, sid) == 3
+    assert ns.api._uyku_kesinti_dakikasi(bir_saat_once, None, None) == 61
+
+
 @pytest.fixture(autouse=True)
 def _status_name(ns):
     from pemf_backend.database.treatment_history_db import SEANS_DURUMU_ACIL_DURDURMA
