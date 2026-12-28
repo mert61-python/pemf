@@ -117,6 +117,7 @@ _R243_BASLATICI = {
 #: R244 (istem 143 DC · 2.4.4): yayındaki 2.4.3'ten sonra ilk kez KODU değişen başlatıcı dosyaları (ötekiler yukarıdaki listelerde) — DAR.
 _R244_BASLATICI = {
     "launcher/core/src/firewall.rs",  # DC-07 (INC-C-36): durum sorgusu düşerse "sorun yok" değil "okunamadı"
+    "launcher/core/src/guncelleme_onayi.rs",  # DC-08: kurulamayan paket özette ayrı söylenir
     "launcher/core/src/lib.rs",  # DC-01 / BG97: iki yeni modülün kaydı
     "launcher/core/src/single_instance.rs",  # DC-01 (INC-C-36): ikinci başlatıcı açık olanı öne getirir (yeni)
     "launcher/core/src/overall_progress.rs",  # BG97: akışın tek toplam yüzdesi (yeni)

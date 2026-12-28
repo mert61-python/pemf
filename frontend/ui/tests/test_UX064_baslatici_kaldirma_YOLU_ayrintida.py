@@ -130,11 +130,16 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     seans = f"{k['menu']['gecmis']} › {g['seanslar']} › {sec} → \"{s['tumunuSec']}\" → \"{s['seciliSil']}\""
     gecmis = f"{k['menu']['gecmis']} › {g['yapayZeka']} › {sec} → \"{a['gecmis']['gecmisiSil']}\""
     ui = _ui(dil)
-    metin = ui["uninBody"]
+    # TG 62 (istem 143 DC): soru üç satır; silme yolları «Ayrıntı»nın başında. Soru onun GERÇEK adını söyler ve neyin silinmediğini ana metinde bırakır.
+    ana, metin = ui["uninBody"], ui["uninBodyAyrinti"]
+    assert f"‘{ui['ayrinti']}’" in ana and len(ana.split("\n")) == 3, (
+        f"soru, silme yolunun nerede olduğunu söylemiyor: {ana}"
+    )
+    assert ana.split("\n")[1].endswith({"tr": "SİLİNMEZ.", "en": "NOT deleted."}[dil]), ana
     assert f"({hasta}, {seans}, {gecmis})" in metin, (
         f"kaldırma sorusu silme yolunu yanlış / eksik söylüyor; beklenen ({hasta}, {seans}, {gecmis}): {metin}"
     )
-    # Sıra: korunan üç tür → HER profilde geçerli klasör yolu (öteki konumlar "Ayrıntı"da) → yalnız Veteriner profilinin yolu → soru
+    # Sıra: korunan üç tür → HER profilde geçerli klasör yolu (bulunan öteki yerler altında) → yalnız Veteriner profilinin yolu; soru ana metinde
     klasor, profil, once, soru = {
         "tr": (
             "kaldırma bitince gösterilen veri klasörünü",
@@ -149,7 +154,8 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
             "Continue?",
         ),
     }[dil]
-    parca = [metin.count("\n• ") == 3, klasor in metin, profil in metin, once in metin, f'"{ui["ayrinti"]}"' in metin]
+    bulunan = {"tr": "bulunan yerler aşağıda yazar", "en": "the locations found are listed below"}[dil]
+    parca = [metin.count("\n• ") == 3, klasor in metin, profil in metin, once in metin, bulunan in metin]
     assert all(parca), f"kaldırma sorusunun silme bölümü eksik {parca}: {metin}"
     yerler = [
         metin.rindex("\n• "),
@@ -157,9 +163,10 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
         metin.index(profil),
         metin.index(once),
         metin.index(hasta),
-        metin.index("\n\n" + soru),
     ]
-    assert yerler == sorted(yerler) and metin.endswith(soru), f"sıra bozuk {yerler}: {metin}"
+    assert yerler == sorted(yerler) and ana.endswith(soru) and soru not in metin, (
+        f"sıra bozuk {yerler}: {ana} / {metin}"
+    )
     # yol gerçekten böyle: üç ekranda da silme düğmesi aynı 'Seç' anahtarını kullanan seçim kipinde
     ekranlar = {
         ad: (KOK / "frontend" / "ui" / "src" / "screens" / f"{ad}.tsx").read_text(encoding="utf-8")

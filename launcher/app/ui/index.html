@@ -1791,9 +1791,8 @@
         let d;
         try { d = await invoke("firewall_durumu"); } catch (_) { return false; }
         if (!d) return false;
-        fwUnread = d.okunamadi === true;
+        fwUnread = d.okunamadi === true; // DC-07: okunamadı ≠ engelli / kural yok (Rust ikisini de `false` verir) → uyarı yok, «Ayrıntı» var
         if (typeof drawFwUnread === "function") drawFwUnread();
-        if (fwUnread) return true; // DC-07: okunamadı ≠ engelli / kural yok → yanlış alarm yok
         const engel = !!d.engelli;
         const kuralYok = !!d.kural_yok && backendCalisti === true;
         if (d.gereksiz || (!engel && !kuralYok)) return true;
@@ -2620,8 +2619,8 @@
        */
       function iptalTiklandi() {
         // BG86 (istem 143 DC): inen kısmı SİLEN İptal önce sorar (güncelleme indirmesindeki soruyla aynı; güvenli varsayılan "İndirmeye devam
-        // et"). Duraklatılmışken `.part` korunur, indirme dışı adımda silinecek indirme yoktur → orada sorulmaz.
-        if (!pausedOp && dl.what && dl.done > 0 && dlActive && !$("btn-pause").hidden) {
+        // et"). Duraklatılmışken ("Duraklat" gizli) `.part` korunur, indirme dışı adımda silinecek indirme yoktur → orada sorulmaz.
+        if (dl.what && dl.done > 0 && dlActive && !$("btn-pause").hidden) {
           askConfirm(t().instCancelTitle, t().instCancelConfirm, () => { if (busy && !$("btn-cancel").hidden) cancelNow(); }, { danger: true, yesLabel: t().bgCancelYes, noLabel: t().bgCancelNo });
           cancelAsking = true;
           return;

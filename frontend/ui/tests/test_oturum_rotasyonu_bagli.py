@@ -126,12 +126,15 @@ def test_KRITIK_4_SAHIPLENILEN_backend_de_senkronlar():
     SessionRevoked -> "Beni hatirla" SILINIR (saha arizasinin sahiplenme yolunda acik kalan kolu).
     """
     s = _oku(_MAIN)
-    # start_installed sahiplenme dalinin GOVDESINI yakala (`Some(port) = detect_running_backend`
-    # blogu, kapanan `}`e kadar). repair'daki dal `Some(p)` oldugundan bu regex onu secmez.
+    # start_installed sahiplenme dalinin GOVDESINI yakala (DC-06: `baslat_karari` → `BaslatKarari::Sahiplen(port)`, kapanan `}`e kadar).
     # KP-6 D4: gövde `start_installed_ile`de; çalışan backend algılama ve rotasyon başlatma `KomutOrtami` bağında (üretim impl'i
     # kabuk.rs: `calisan_backend` → `backend::detect_running_backend`, `rotasyonu_baslat` → `oturum_rotasyon_senkronu_baslat`).
-    m = re.search(r"if let Some\(port\) = ortam\.calisan_backend\(&root\) \{(.*?)\n    \}", s, re.S)
+    m = re.search(r"if let BaslatKarari::Sahiplen\(port\) = karar \{(.*?)\n    \}", s, re.S)
     assert m, "start_installed sahiplenme dali bulunamadi — main.rs bicimi degismis"
+    k = re.search(r"\nfn baslat_karari<.*?\n\}", s, re.S)
+    assert k and re.search(
+        r"if let Some\(port\) = ortam\.calisan_backend\(root\) \{\s*return BaslatKarari::Sahiplen\(port\);", k.group(0)
+    ), "çalışan backend sahiplenme kararına bağlı değil"
     impl = _oku(_KABUK)
     r = impl.find("fn rotasyonu_baslat(")
     assert r != -1 and "oturum_rotasyon_senkronu_baslat" in impl[r : r + 300], "rotasyon bağı senkronu başlatmıyor"

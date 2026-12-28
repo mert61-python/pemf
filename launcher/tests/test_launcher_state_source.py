@@ -227,6 +227,7 @@ def test_KRITIK_DC03_kapali_iletisi_DIL_degisince_yeni_dilde(tmp_path):
   setRunningUi(true); setBackendState("closed", "kurulum"); OUT.tr = err();
   $("lang-en").onclick(); await bekle(); OUT.en = err(); $("lang-tr").onclick(); await bekle(); OUT.again = err();
   setBackendState("ok"); OUT.none = err();
+  $("lang-en").onclick(); await bekle(); OUT.running = look(); $("lang-tr").onclick(); await bekle();
   fail("HTTP 503"); OUT.detail = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
   $("lang-en").onclick(); await bekle(); OUT.detailEn = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
 """,
@@ -236,6 +237,9 @@ def test_KRITIK_DC03_kapali_iletisi_DIL_degisince_yeni_dilde(tmp_path):
     tr, en = _catalog("tr"), _catalog("en")
     assert out["tr"] == out["again"] == tr["uygulamaKapaliKaldi"] and out["en"] == en["uygulamaKapaliKaldi"], out
     assert out["none"] is None, out
+    assert out["running"]["running"] is True and out["running"]["title"] == "PEMF Vet", (
+        f"dil değişince açık uygulama 'Hazır!' görünüyor: {out}"
+    )
     assert out["detail"][:2] == [tr["errSunucu"], tr["ayrinti"]] and out["detailEn"][:2] == [
         en["errSunucu"],
         en["ayrinti"],
@@ -251,6 +255,7 @@ def test_KRITIK_DC03_kapali_iletisi_akisin_KENDI_hatasini_EZMEZ_ve_yalniz_HAZIRd
   clearErr(); EKRAN = "s-select"; drawClosedMessage(); OUT.select = err();
   busy = true; EKRAN = "s-ready"; drawClosedMessage(); OUT.busy = err(); busy = false; drawClosedMessage(); OUT.ready = err();
   setBackendState("closed", "kilit"); OUT.changed = err(); fail("yeni hata"); setBackendState("ok"); OUT.kept = err();
+  clearErr(); setRunningUi(false); setBackendState("closed", "kurulum"); OUT.noWindow = err(); // ileti "açık kalan pencere" der: pencere yok
 """,
         tmp_path,
     )
@@ -262,6 +267,7 @@ def test_KRITIK_DC03_kapali_iletisi_akisin_KENDI_hatasini_EZMEZ_ve_yalniz_HAZIRd
         "ready": x["uygulamaKapaliKaldi"],
         "changed": x["uygulamaKapaliBaskaPencere"],
         "kept": "yeni hata",
+        "noWindow": None,
     }, out
 
 
@@ -447,6 +453,22 @@ def test_KRITIK_DC08_durdurulan_guncelleme_DOGRU_cumleyi_yazar(tmp_path, flag, k
     assert _catalog(lang)["rtBlockedKurulamadi"] != _catalog(lang)["rtBlocked"]
 
 
+@_needs_node
+@pytest.mark.parametrize(("flag", "key"), [("true", "rtBlockedKurulamadi"), ("false", "rtBlocked")])
+def test_KRITIK_DC08_acilistaki_OZET_de_DOGRU_cumleyi_yazar(tmp_path, flag, key):
+    """Aynı ayrım açılıştaki sürüm denetiminde (`guncelleme_ozeti`): kullanıcının ilk gördüğü ileti budur."""
+    real = d.fonksiyon(d.ham(), "async function guncellemeyiDegerlendir(info)")
+    out = _run(
+        f"""
+  CEVAP.guncelleme_ozeti = {{ karar: "yok", katmanDurduruldu: true, katmanKurulamadi: {flag} }};
+  OUT.ran = await guncellemeyiDegerlendir(null); OUT.note = note();
+""",
+        tmp_path,
+        extra=("onayAkisiSuruyor = false; sonBildirim = '';", real),
+    )
+    assert out == {"ran": "", "note": _catalog("tr")[key]}, out
+
+
 # ─────────────────────────── BG85: YENİ hata her ekranda görünür alana gelir ───────────────────────────
 
 
@@ -583,6 +605,7 @@ def test_KRITIK_BG97_yuzde_TEK_ve_GERI_GITMEZ_paket_sirasi_yazar(tmp_path, lang)
     step("reconnecting", "deps", 2, 2 * g, { attempt: 1, max: 5 }),
     step("downloading", "deps", 2, 1.5 * g, { done: 0.5 * g, total: 3 * g }),   // bozuk parça baştan iniyor: çubuk geri gitmez
     step("downloading", "deps", 2, 3 * g, { done: 2 * g, total: 3 * g }),
+    step("downloading", "deps", 2, 2 * g, { done: 1 * g, total: 3 * g }),       // iki indirme görüntüsü arasında da geri gitmez
     step("cached", "vet-p2", 2, 4 * g) ];
   pausedOp = true; resetInstallUI(); OUT.resumed = step("downloading", "deps", 2, 1 * g, { done: 0, total: 3 * g })[0];
   pausedOp = false; resetInstallUI(); OUT.fresh = step("downloading", "deps", 2, 1 * g, { done: 0, total: 3 * g })[0];
@@ -593,7 +616,7 @@ def test_KRITIK_BG97_yuzde_TEK_ve_GERI_GITMEZ_paket_sirasi_yazar(tmp_path, lang)
     )
     x = _catalog(lang)
     pct = [int(row[0].strip("%")) for row in out["list"]]
-    assert pct == [25, 25, 25, 50, 50, 75, 100], f"BG97: yüzde tek değil / geri gitti: {out}"
+    assert pct == [25, 25, 25, 50, 50, 75, 75, 100], f"BG97: yüzde tek değil / geri gitti: {out}"
     assert all(row[3] is False for row in out["list"]), out
     texts = [row[2] for row in out["list"]]
     assert texts[0] == f"{x['appName']} {x['dl']} (1/2)" and texts[2] == f"{x['appName']} {x['dl']} (2/2)", texts
@@ -601,6 +624,28 @@ def test_KRITIK_BG97_yuzde_TEK_ve_GERI_GITMEZ_paket_sirasi_yazar(tmp_path, lang)
     assert out["resumed"] == "%100" and out["fresh"] == "%25", (
         f"'Devam Et' tabanı / yeni akış sıfırlaması yanlış: {out}"
     )
+
+
+@_needs_node
+def test_KRITIK_BG97_ARKA_PLAN_indirmesi_de_TEK_yuzde_GERI_GITMEZ(tmp_path):
+    out = _run(
+        """
+  const g = 1e9, step = (what, no, done) => { renderPrefetch({ step: "downloading", what, no, count: 2, done: 1, total: 2, overall_done: done, overall_total: 4 * g });
+    return [$("notice").querySelector(".bgpct").textContent, $("notice").querySelector(".bgsub").textContent]; };
+  OUT.list = [step("deps", 1, 1 * g), step("deps", 1, 3 * g), step("app", 2, 2 * g), step("app", 2, 4 * g)];
+""",
+        tmp_path,
+        extra=(
+            "performance.now = () => 0;",
+            d.fonksiyon(d.ham(), "function renderPrefetch(p)"),
+            "function bgDenetimKur() {}",
+        ),
+    )
+    assert [row[0] for row in out["list"]] == ["%25", "%75", "%75", "%100"], (
+        f"BG97: arka plan yüzdesi geri gitti: {out}"
+    )
+    name = _catalog("tr")["appName"]
+    assert out["list"][0][1].startswith(f"{name} (1/2)") and out["list"][2][1].startswith(f"{name} (2/2)"), out
 
 
 @_needs_node

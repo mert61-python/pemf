@@ -115,10 +115,26 @@ mod tests {
     const KISA: Duration = Duration::from_millis(300);
 
     fn dinleyici(a: Acilis) -> Dinleyici {
-        match a {
-            Acilis::Normal(Some(d)) => d,
-            x => panic!("normal açılış beklenirdi: {x:?}"),
+        let Acilis::Normal(Some(d)) = a else { panic!("normal açılış beklenirdi: {a:?}") };
+        d
+    }
+
+    /// Olay kurulamazsa (ad başka tür bir nesnede: burada mutex) başlatıcı yine NORMAL açılır, yalnız dinleyicisi olmaz (fail-open).
+    #[test]
+    fn DC01_olay_KURULAMAZSA_baslatici_yine_acilir() {
+        use std::os::windows::io::{FromRawHandle, OwnedHandle};
+        let d = tempfile::tempdir().unwrap();
+        for tur in ["goster", "tamam"] {
+            let ad = format!(r"Local\pemf-baslatici-{tur}-{}", crate::install::kok_ozeti(d.path()));
+            let ad: Vec<u16> = ad.encode_utf16().chain(Some(0)).collect();
+            // SAFETY: `ad` NUL ile biter; dönen tutamaç yalnız `OwnedHandle`a devredilir (null değil: aşağıda ölçülür).
+            let h = unsafe { windows_sys::Win32::System::Threading::CreateMutexW(std::ptr::null(), 0, ad.as_ptr()) };
+            assert!(!h.is_null(), "ÖN KOŞUL: mutex kurulamadı");
+            // SAFETY: yukarıda null olmadığı ölçüldü; tek sahibi bu değer.
+            let _tut = unsafe { OwnedHandle::from_raw_handle(h) };
+            assert!(matches!(acilis(d.path(), KISA), Acilis::Normal(None)), "{tur}");
         }
+        dinleyici(acilis(d.path(), KISA));
     }
 
     /// DC-01: ilk açılış normal; pencere AYAKTAYKEN ikinci açılış onu öne getirtir ve çıkar; başka kökün penceresi karışmaz.
