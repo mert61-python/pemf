@@ -10,12 +10,13 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { EllipsisVertical, Info, RefreshCw, Save, Star, Upload } from "lucide-react-native";
+import { EllipsisVertical, RefreshCw, Save, Star, Upload } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
+import { InfoLine } from "@/components/ui/InfoLine";
 import { List, ListSkeleton } from "@/components/ui/ListRow";
 import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
@@ -165,7 +166,7 @@ export function useSavedSettings(
     <Panel title={t("kontrol.sablon.baslik")} testID="kontrol-sablon">
       {seansSuruyor ? <Notice tone="warn" text={t("kontrol.sablon.seansVar")} testID="sablon-seans-var" /> : null}
       {hata !== null ? (
-        <Notice tone="danger" text={hataMetni(t, hata, azami)} testID="sablon-hata"
+        <Notice tone="danger" live="polite" text={hataMetni(t, hata, azami)} testID="sablon-hata"
           action={listeHatasi !== null ? (
             <Button variant="secondary" icon={<RefreshCw />} label={t("kontrol.sablon.yenidenDene")} onPress={() => void listele()} testID="sablon-yeniden-dene" />
           ) : undefined} />
@@ -223,10 +224,7 @@ export function useSavedSettings(
           ))}
         </List>
       ) : null}
-      <View style={styles.noteRow}>
-        <Info color={colors.textSecondary} size={design.type.row} />
-        <Text style={[styles.hint, styles.itemText]}>{t("kontrol.sablon.aciklama")}</Text>
-      </View>
+      <InfoLine text={t("kontrol.sablon.aciklama")} />
     </Panel>
   );
 
@@ -274,6 +272,5 @@ const createStyles = (d: Design) =>
     slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSelected },
     name: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
-    noteRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     footer: { flex: 1, gap: d.space.sm },
   });

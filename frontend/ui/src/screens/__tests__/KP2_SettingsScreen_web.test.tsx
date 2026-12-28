@@ -48,6 +48,7 @@ import { tasimaPenceresiniAc } from "./ayarlarAparati";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o as never) as unknown as string;
 const PAROLA = "klinik-yedek-2026-kp2";
@@ -132,6 +133,7 @@ const istek = (yol: string, yontem = "POST") => cagrilar.filter((c) => c.yol ===
 
 // ── Veri taşıma (yedek) ─────────────────────────────────────────────────────────────────────────────────────────────────────
 async function disaAktarBaslat() {
+  laterPress();
   await s.tikla(t("ayarlar.veriTasima.disaAktarEtiketi"));
   await s.yaz(t("ayarlar.yedekParola.parolaEtiketi"), PAROLA);
   await s.yaz(t("ayarlar.yedekParola.tekrarEtiketi"), PAROLA);
@@ -293,7 +295,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
     const yaz = jest.fn(async (_v: string) => undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText: yaz }, configurable: true });
     await ekran();
-    await s.metneTikla("KP2KOD");
+    await s.tikla(t("ayarlar.kopyala.etiket", { etiket: t("ayarlar.eslestirme.kod") }));
     expect(yaz).toHaveBeenCalledWith("KP2KOD");
     expect(toastlar()).toEqual([[t("ayarlar.kopyala.kopyalandi", { etiket: t("ayarlar.eslestirme.kod") }), "success"]]);
   });
@@ -303,7 +305,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
     const uyari = jest.spyOn(window, "alert").mockImplementation(() => {});
     try {
       await ekran();
-      await s.metneTikla("KP2KOD");
+      await s.tikla(t("ayarlar.kopyala.etiket", { etiket: t("ayarlar.eslestirme.kod") }));
       expect(uyari).toHaveBeenCalledWith(`${t("ayarlar.eslestirme.kod")}\nKP2KOD`);
       expect(mockToast).not.toHaveBeenCalled();
     } finally {
@@ -316,7 +318,7 @@ describe("eşleştirme kimliğini kopyalama (web)", () => {
     try {
       await ekran();
       await s.testIdTikla("eslestirme-ayrinti"); // UX-030: cihaz kimliği "Ayrıntı" altında
-      await s.metneTikla("cihaz-kp2-0001");
+      await s.tikla(t("ayarlar.kopyala.etiket", { etiket: t("ayarlar.eslestirme.cihazKimligi") }));
       expect(uyari).toHaveBeenCalledWith(
         `${t("ayarlar.eslestirme.cihazKimligi")}\n${t("ayarlar.kopyala.elle", { deger: "cihaz-kp2-0001" })}`,
       );
@@ -382,6 +384,7 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
       await s.bosalt(5);
       expect(onay).not.toHaveBeenCalled();
       mockGuard.mockResolvedValue(true);
+      laterPress();
       await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
       await s.bosalt(5);
       expect(onay).toHaveBeenCalledTimes(1);
@@ -399,19 +402,22 @@ describe("donanım bakım — onaysız komut GİTMEZ, sonuç sunucu durumuna gö
     const onay = jest.spyOn(window, "confirm").mockReturnValue(false);
     try {
       await ekran();
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      laterPress();
+      await s.testIdTikla("servis-pwm-sifirla");
       await s.bosalt(5);
       expect(onay.mock.calls[0][0]).toContain(t("ayarlar.bakim.pwmBaslik"));
       expect(istek("/hardware/reset_pwm")).toHaveLength(0);
       expect(mockGuard).not.toHaveBeenCalled(); // bu eylemin kendisi durdurmadır — söküm kapısı sorulmaz
       onay.mockReturnValue(true);
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      laterPress();
+      await s.testIdTikla("servis-pwm-sifirla");
       await s.bosalt(5);
       expect(istek("/hardware/reset_pwm")).toHaveLength(1);
       expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmSifirlandi"), "success"]]);
       durum = "error";
       mockToast.mockReset();
-      await s.metneTikla(t("ayarlar.bakim.pwmDugme"));
+      laterPress();
+      await s.testIdTikla("servis-pwm-sifirla");
       await s.bosalt(5);
       expect(toastlar()).toEqual([[t("ayarlar.bakim.pwmBasarisiz"), "error"]]);
     } finally {

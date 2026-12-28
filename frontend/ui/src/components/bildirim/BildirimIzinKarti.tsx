@@ -16,13 +16,17 @@
 import { useEffect, useState } from "react";
 import { Linking, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/Card";
+import { Bell, ExternalLink } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { Panel } from "@/components/ui/Panel";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useSayfaGorunur } from "@/hooks/useSayfaGorunur";
 import { useDonanimSuruluyorYaDaBelirsiz } from "@/hooks/useSurusteKapananPencere";
 import { expoBildirimModulu, izinDurumu, izinIste, type ExpoBildirimModulu, type IzinDurumu } from "@/services/bildirimKoprusu";
-import { colors, rf, rs, spacing } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 export function BildirimIzinKarti({
   mod = expoBildirimModulu(),
@@ -35,6 +39,8 @@ export function BildirimIzinKarti({
   onSonuc?: (durum: IzinDurumu) => void;
 }) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   const [durum, setDurum] = useState<IzinDurumu | null>(null);
   const onPlanda = useSayfaGorunur();
   const { tanitimAcik, wsConnected, haveRealData, snapshot } = useLiveData();
@@ -43,8 +49,8 @@ export function BildirimIzinKarti({
   useEffect(() => {
     if (!onPlanda) return undefined;
     let canli = true;
-    void izinDurumu(mod).then((d) => {
-      if (canli) setDurum(d);
+    void izinDurumu(mod).then((x) => {
+      if (canli) setDurum(x);
     });
     return () => {
       canli = false;
@@ -57,44 +63,34 @@ export function BildirimIzinKarti({
   if (seansEkrani && (durum === "reddedildi" || suruste || !canli || snapshot.stm !== "online")) return null;
 
   const iste = async () => {
-    const d = await izinIste(mod);
-    setDurum(d);
-    onSonuc?.(d);
+    const sonuc = await izinIste(mod);
+    setDurum(sonuc);
+    onSonuc?.(sonuc);
   };
 
+  const ayarlariAc = durum === "reddedildi" && canli && !suruste;
   return (
-    <Card style={styles.kart}>
-      <Text style={styles.baslik} accessibilityRole="header">
-        {t("bildirim.izin.baslik")}
-      </Text>
-      <Text style={styles.metin}>{t("bildirim.izin.neden")}</Text>
+    <Panel title={t("bildirim.izin.baslik")} testID="bildirim-izin">
+      <Text style={s.text}>{t("bildirim.izin.neden")}</Text>
       {/* INC-D-81 (3): haberin sınırı. Ayarlar'da aynı cümle hemen alttaki `BildirimlerKarti`nda — iki kez yazılmaz. */}
-      {seansEkrani ? <Text style={styles.metin}>{t("bildirim.sinir")}</Text> : null}
+      {seansEkrani ? <Text style={s.text}>{t("bildirim.sinir")}</Text> : null}
       {suruste ? (
-        <Text style={styles.uyari} testID="bildirim-izin-suruste">
-          {t("bildirim.izin.suruste")}
-        </Text>
+        <Notice tone="warn" text={t("bildirim.izin.suruste")} testID="bildirim-izin-suruste" />
       ) : !canli ? (
-        <Text style={styles.uyari} testID="bildirim-izin-baglanti-yok">
-          {t("bildirim.izin.baglantiYok")}
-        </Text>
+        <Notice tone="warn" text={t("bildirim.izin.baglantiYok")} testID="bildirim-izin-baglanti-yok" />
       ) : durum === "reddedildi" ? (
         <>
-          <Text style={styles.uyari} testID="bildirim-izin-reddedildi">
-            {t("bildirim.izin.reddedildi")}
-          </Text>
-          <Button variant="secondary" label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} />
+          <Notice tone="warn" text={t("bildirim.izin.reddedildi")} testID="bildirim-izin-reddedildi" />
+          <Button variant="secondary" size="lg" block={d.phone} icon={<ExternalLink />} label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} />
         </>
       ) : (
-        <Button label={t("bildirim.izin.dugme")} onPress={() => void iste()} />
+        <Button size="lg" block={d.phone} icon={<Bell />} label={t("bildirim.izin.dugme")} onPress={() => void iste()} />
       )}
-    </Card>
+    </Panel>
   );
 }
 
-const styles = StyleSheet.create({
-  kart: { gap: rs(8), marginTop: spacing.md },
-  baslik: { color: colors.text, fontSize: rf(15), fontWeight: "700" },
-  metin: { color: colors.textMuted, fontSize: rf(13) },
-  uyari: { color: colors.warning, fontSize: rf(13), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    text: { color: colors.text, fontSize: d.type.body },
+  });

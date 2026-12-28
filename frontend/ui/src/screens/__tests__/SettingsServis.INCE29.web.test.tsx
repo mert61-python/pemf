@@ -13,7 +13,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 let mockKip = { isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), ...mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 const mockGit = jest.fn();
 const mockBellek: { current: Record<string, unknown> } = { current: {} };
 jest.mock("@/context/AppNavContext", () => ({
@@ -35,7 +35,9 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { tumBolumlerMetni } from "./ayarlarAparati";
+import { bilgisayarPenceresi, tumBolumlerMetni } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -94,7 +96,7 @@ it("KRİTİK INC-E-34 (2): VETERİNERDE 'Kabin servisi' satırı YOK (kedi AI Pr
   expect(document.querySelector('[data-testid="servis-kabin-git"]')).toBeNull();
   expect(s.metin().includes(t("ayarlar.servis.kabinBaslik"))).toBe(false);
   expect(s.metin().includes(t("ayarlar.servis.kabinYol"))).toBe(false);
-  expect(s.metin()).toContain(t("ayarlar.bakim.pwmDugme")); // Servis'in kendi içeriği yerinde
+  expect(s.metin()).toContain(t("ayarlar.bakim.pwmBaslik")); // Servis'in kendi içeriği yerinde
   await s.sok();
   s = new Sahne();
   await ekran("hesap");

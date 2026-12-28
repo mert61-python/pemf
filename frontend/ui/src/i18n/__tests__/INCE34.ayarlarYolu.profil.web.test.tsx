@@ -38,7 +38,7 @@ import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
-import { bolumKimlikleri } from "../../screens/__tests__/ayarlarAparati";
+import { bilgisayarPenceresi, bolumKimlikleri } from "../../screens/__tests__/ayarlarAparati";
 import RETENTION from "../../screens/__tests__/__fixtures__/retentionOnaysizBekleyen.F235.json";
 import { ayarlarAdlari, BEKLEYEN, degerler, type Dil, yollar } from "./ayarlarYolu";
 
@@ -72,7 +72,12 @@ async function ciz(kip: string, yer: string): Promise<Cizim> {
   mockKip = KIPLER[kip];
   mockYerel = YERLER[yer];
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
+  bilgisayarPenceresi();
   const s = new Sahne();
+  const kartlari = (b: string) => {
+    const icerik = document.querySelector(`[data-testid="ayar-bolumu-${b}"]`)?.textContent ?? "";
+    return new Set(kartlar.filter(([, ad]) => icerik.includes(ad)).map(([k]) => k));
+  };
   try {
     await s.ciz(<SettingsScreen />);
     await s.bosalt(10);
@@ -84,9 +89,10 @@ async function ciz(kip: string, yer: string): Promise<Cizim> {
       if (!bolumAnahtari) throw new Error(`bölüm etiketi katalogda yok: "${etiket}" (${kip}/${yer})`);
       await s.testIdTikla(id);
       await s.bosalt(5);
-      const icerik = document.querySelector(`[data-testid="ayar-bolumu-${id.replace(/^ayar-bolum-/, "")}"]`)?.textContent ?? "";
-      bolumler.set(bolumAnahtari, new Set(kartlar.filter(([, ad]) => icerik.includes(ad)).map(([k]) => k)));
+      bolumler.set(bolumAnahtari, kartlari(id.replace(/^ayar-bolum-/, "")));
     }
+    // "Dil" ve "Hakkında" bilgisayarda sekme değil, yanda hep görünür (tasarım s. 63)
+    for (const b of ["dil", "hakkinda"]) if (document.querySelector(`[data-testid="ayar-bolumu-${b}"]`)) bolumler.set(`bolum.${b}`, kartlari(b));
     return { ad: `${kip}/${yer}`, bolumler };
   } finally {
     await s.sok();
@@ -130,7 +136,7 @@ describe.each(["tr", "en"] as const)("INC-E-37 (7) (%s): Ayarlar yolunun kartı 
 
   it("kapı körleşmesin: kartlı yollar gerçekten sınanıyor (rehber + sunucu eşleşme iletileri)", () => {
     const kartli = degerler(dil).filter(([, v]) => yollar(v, dil).some((y) => !y.hata && y.kartAnahtari)).map(([k]) => k);
-    for (const k of ["ayarlar.eslestirmeRehberi.ekranAciklama", "sunucu:kimlik.hata.eslesmeKaydiDolu", "sunucu:kimlik.hata.kaldirJson"]) {
+    for (const k of ["sunucu:kimlik.hata.eslesmeKaydiDolu", "sunucu:kimlik.hata.kaldirJson"]) {
       expect([k, kartli.includes(k)]).toEqual([k, true]);
     }
   });
@@ -140,8 +146,9 @@ describe.each(["tr", "en"] as const)("INC-E-37 (7) (%s): Ayarlar yolunun kartı 
     const ad = (k: string) => (ayarlarAdlari(dil).kartlar.find(([a]) => a === k) as [string, string])[1];
     expect(gorunurlukHatalari(`${bas} → ${tel} → ${ad("eslestirme.baslik")}`, dil)).toEqual([]);
     expect(gorunurlukHatalari(`${bas} → ${tel} → ${ad("eslesmisCihazlar.baslik")}`, dil)).toEqual([]);
-    // E5b-1: INC-E-35 ev sahibinin cihaz ekranında uzak erişim başlığını gizler — yalnız o profilde / yerde hata
-    expect(gorunurlukHatalari(`${bas} → ${tel} → ${ad("uzakErisim.baslik")}`, dil)).toEqual([`evSahibi/cihazEkrani: "${tel}" bölümünde "${ad("uzakErisim.baslik")}" görünmüyor`]);
+    // Uzak erişim başlığı yalnız telefonda / tarayıcıda: cihazın kendi ekranında hiçbir profilde yok (SHP-7)
+    expect(gorunurlukHatalari(`${bas} → ${tel} → ${ad("uzakErisim.baslik")}`, dil))
+      .toEqual(Object.keys(KIPLER).map((k) => `${k}/cihazEkrani: "${tel}" bölümünde "${ad("uzakErisim.baslik")}" görünmüyor`));
     expect(gorunurlukHatalari(`${bas} → ${hesap} → ${ad("eslesmisCihazlar.baslik")}`, dil).length).toBeGreaterThan(0); // başka bölümün kartı
     expect(gorunurlukHatalari(`${bas} → ${tel} → ${ad("kabinKamerasi.baslik")}`, dil).length).toBeGreaterThan(0); // Y190: hiç çizilmez
   });
@@ -160,10 +167,10 @@ it("çizim körleşmesin: dört profil × iki yer çizildi; ev sahibinde 'Telefo
 // Veriye bağlı bir kart çizimde kaybolursa ("görünmüyor" sahte kırmızısı ya da yolun hiç sınanmaması) yakalansın: Ayarlar'ın HER kart başlığı
 // en az bir çizimde görünür — Ayarlar'ın BÖLÜMLERİNDE olmayanlar dışında: rehber penceresi (kabuk) · bağlanmamış ilk giriş kartı (A:G8.1) ·
 // kabin kamerası (Y190) · Sistem Bilgileri / Sistem Durumu (Ana sayfa paneli) · veri taşıma PENCERESİNİN başlığı (bölümde yalnız açma satırı,
-// SHP-8 c) · `bakim.baslik` (katalogda, hiçbir ekranda çizilmiyor — servis kartının başlığı `bakim.*` başka anahtarlarla).
+// SHP-8 c) · uzak erişim başlığı (bağlantı kurulmadan önce yazar; bağlıyken yerini "Bağlı" alır).
 const AYARLARDA_YOK = [
-  "bakim.baslik", "eslestirmeRehberi.baslik", "ilkGiris.baslik", "kabinKamerasi.baslik", "sistemBilgi.baslik", "sistemDurumu.baslik",
-  "veriTasima.baslik",
+  "eslestirmeRehberi.baslik", "ilkGiris.baslik", "kabinKamerasi.baslik", "sistemBilgi.baslik", "sistemDurumu.baslik",
+  "uzakErisim.baslik", "veriTasima.baslik",
 ];
 it("çizim körleşmesin: Ayarlar'ın her kart başlığı en az bir profilde / yerde çizildi (veriye bağlı saklama kartı dahil)", () => {
   const gorulen = new Set(CIZIMLER.flatMap((c) => [...c.bolumler.values()].flatMap((k) => [...k])));

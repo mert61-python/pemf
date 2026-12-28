@@ -13,7 +13,7 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -33,6 +33,9 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { pairingQrMatrix } from "@/utils/pairingQr";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { bilgisayarPenceresi } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -74,24 +77,25 @@ it("KRİTİK SHP-7: cihazın KENDİ ekranında kalan yalnız eşleştirme kodu +
 // INC-E-36 (Y682, R4a-12 MET-2): SHP-7'den beri cihaz ekranında kartın altında YALNIZ kod + Eşleşmiş cihazlar var; açıklama yine "Aşağısı yalnız
 // otomatik bağlantı olmazsa MANUEL yedektir", ipucu "aşağıdaki KİMLİĞİ paylaşın" diyordu (kimlik UX-030'dan beri "Ayrıntı" altında katlı) →
 // hekim kodu "yedek" sanıp telefona söylemiyordu (LE1: aynı Wi-Fi'de de ilk bağlantıda bir kez kod gerekir). Cihaz ekranına AYRI metin.
-it("INC-E-36 MET-2: cihaz ekranında açıklama kodu ilk bağlantıda GEREKLİ diye söyler ('MANUEL yedek' DEMEZ), ipucu 'kodu' der; tarayıcıda eski metin AYNEN", async () => {
+it("INC-E-36 MET-2: cihaz ekranında açıklama kodu ilk bağlantıda GEREKLİ diye söyler ('MANUEL yedek' DEMEZ), yönerge kodu söyler; tarayıcıda otomatik bağlantı metni", async () => {
   await ekran();
-  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklamaCihazEkrani")), s.metin().includes(t("ayarlar.eslestirme.paylasinKod"))]).toEqual([true, true]);
-  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklama").split("\n")[0]), s.metin().includes(t("ayarlar.eslestirme.paylasin"))]).toEqual([false, false]);
-  expect(t("ayarlar.uzakErisim.aciklamaCihazEkrani")).not.toMatch(/MANUEL|yedek/i);
+  expect(s.metin()).toContain("Aynı Wi-Fi'de de ilk bağlantıda bir kez kod gerekir");
+  expect(s.metin()).toContain(t("ayarlar.eslestirme.karekodYonerge"));
+  expect(s.metin()).not.toContain(t("ayarlar.uzakErisim.aciklama"));
+  expect(document.querySelector('[data-testid="ayar-bolumu-baglanti"]')!.textContent).not.toMatch(/MANUEL|yedek/i);
   await s.sok();
   s = new Sahne();
   mockYerel = false;
   await ekran();
-  expect([s.metin().includes(t("ayarlar.uzakErisim.aciklama").split("\n")[0]), s.metin().includes(t("ayarlar.eslestirme.paylasin"))]).toEqual([true, true]);
-  expect(s.metin().includes(t("ayarlar.uzakErisim.aciklamaCihazEkrani"))).toBe(false);
+  expect(s.metin()).toContain(t("ayarlar.uzakErisim.aciklama"));
+  expect(s.metin()).not.toContain(t("ayarlar.eslestirme.karekodYonerge"));
 });
 
 it("KRİTİK (DA-58): cihazın KENDİ ekranında kodun karekodu çizilir ve kod değişince (telefon eşleşti — geç gelen veri) o da değişir; uzak tarayıcıda yok", async () => {
   await ekran();
   const path = () => document.querySelector('[data-testid="eslestirme-karekodu"] rnsvgpath')?.getAttribute("d") ?? null;
   const modules = (code: string) => pairingQrMatrix(code)!.flat().filter(Boolean).length;
-  expect(document.querySelector('[data-testid="eslestirme-karekodu"] [role="img"]')?.getAttribute("aria-label")).toBe("Eşleştirme karekodu");
+  expect(document.querySelector('[data-testid="eslestirme-karekodu"][role="img"]')?.getAttribute("aria-label")).toBe("Eşleştirme karekodu");
   const first = path();
   expect(first?.split("M").length).toBe(modules("AB12CD34") + 1);
   mockCode = "N3W8K0DX"; // kart 5 sn'de bir yoklar, kod her eşleşmede yenilenir
@@ -111,6 +115,7 @@ it("KRİTİK SHP-7: TARAYICIDAN uzaktan erişimde kod girişi + 'Cihaza Bağlan'
   await ekran();
   const m = s.metin();
   expect(s.varMi(t("ayarlar.eslestirme.uzakBaglanEtiketi"))).toBe(true);
+  expect(s.etiket(t("ayarlar.eslestirme.uzakBaglanEtiketi")).getAttribute("placeholder")).toBe(t("ayarlar.eslestirmeRehberi.kodOrnek")); // INC-E-19: rehberle AYNI örnek
   expect(m).toContain(t("ayarlar.eslestirme.baglan"));
   const yok = KALKAN().filter((k) => k !== t("ayarlar.eslestirme.uzakBaglanBaslik") && k !== t("ayarlar.eslestirme.baglan"));
   expect(yok.filter((k) => m.includes(k))).toEqual([]);

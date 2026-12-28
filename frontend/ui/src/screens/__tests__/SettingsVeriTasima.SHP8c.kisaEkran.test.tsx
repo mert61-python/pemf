@@ -8,7 +8,7 @@
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => async () => true }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(async () => true), discoverBackend: jest.fn(async () => null) }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -30,12 +30,11 @@ import { Platform, ScrollView, StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
-import { spacing, touch } from "@/theme/tokens";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
-/** gövdenin yükseklik tavanı; tavan YOKSA sonsuz (iddia düşer — eşleyici istisnası değil). */
+/** Kartın yükseklik tavanı; tavan YOKSA sonsuz (iddia düşer — eşleyici istisnası değil). Gövde kartın içinde küçülür ve kayar. */
 const tavanOf = (u: ReturnType<typeof render>) =>
-  (StyleSheet.flatten(u.getByTestId("veri-tasima-govde").props.style).maxHeight as number | undefined) ?? Number.POSITIVE_INFINITY;
+  (StyleSheet.flatten(u.getByTestId("veri-tasima").props.style).maxHeight as number | undefined) ?? Number.POSITIVE_INFINITY;
 const orijinalOS = Platform.OS;
 // veri taşıma yalnız web kolunda çizilir (SettingsScreen); yerel çizici + web kolu = kısa ekran ölçüsü (jsdom'da Modal / boyut ölçülmez)
 beforeAll(() => { Object.defineProperty(Platform, "OS", { configurable: true, get: () => "web" }); });
@@ -54,11 +53,12 @@ it("KRİTİK: kısa ekranda pencere gövdesi KAYAR (ScrollView, tavan pencere y�
   const u = await pencereAc();
   const govde = u.getByTestId("veri-tasima-govde");
   expect(govde.type === ScrollView || u.UNSAFE_getAllByType(ScrollView).some((k) => k.props.testID === "veri-tasima-govde")).toBe(true);
-  const tavan = tavanOf(u);
-  // gövde + sabit "Kapat" satırı + perde ve kart dolguları (2 × 2 × spacing.md) pencereye sığar
-  expect(tavan).toBeLessThanOrEqual(360 - touch.min - 4 * spacing.md);
-  // içerik (açıklama, iki düğme, SİLER uyarısı) gövdede; "Kapat" DEĞİL → kaydırmadan ulaşılır
-  expect(within(govde).queryByText(t("ayarlar.veriTasima.geriYukleDugme"))).not.toBeNull();
+  // kart perde boşluğuyla pencereye sığar; fazlası gövdede kayar (gövde küçülebilir)
+  expect(tavanOf(u)).toBeLessThanOrEqual(360 - 24);
+  expect(StyleSheet.flatten(govde.props.style).flexShrink).toBe(1);
+  // uyarılar gövdede; düğmeler DEĞİL → kaydırmadan ulaşılır
+  expect(within(govde).queryByText(t("ayarlar.veriTasima.geriYukleUyari"))).not.toBeNull();
+  expect(within(govde).queryByTestId("veri-tasima-ice")).toBeNull();
   expect(within(govde).queryByTestId("veri-tasima-kapat")).toBeNull();
   expect(u.queryByTestId("veri-tasima-kapat")).not.toBeNull();
 });
@@ -66,7 +66,7 @@ it("KRİTİK: kısa ekranda pencere gövdesi KAYAR (ScrollView, tavan pencere y�
 it("tavan pencereyle büyür (uzun ekranda içerik kırpılmaz) ama en az bir taban yüksekliği korur", async () => {
   mockYukseklik = 1000;
   const uzun = tavanOf(await pencereAc());
-  mockYukseklik = 100; // aşırı kısa: taban (rs(160)) altına inmez
+  mockYukseklik = 100; // aşırı kısa: başlık ve düğme satırı sığacak tabanın altına inmez
   const kisa = tavanOf(await pencereAc());
   expect(uzun).toBeGreaterThan(700);
   expect(kisa).toBeGreaterThan(100);

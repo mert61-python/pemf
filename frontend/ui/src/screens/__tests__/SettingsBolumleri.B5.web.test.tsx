@@ -3,8 +3,8 @@
  */
 /**
  * B5 (LİSTE-243-TAMAM §2 "Ayarlar bölümlü + Servis", istem 136 G5b grup 5 → E:G5b-5) — Ayarlar ×4,8 ekran tek uzun sayfaydı (UX1 ölçümü:
- * profil · dil · hesap · bağlantı · bakım · taşıma · saklama · geliştirici · künye alt alta). Taslak `ux3\png\ayarlar-ideal-*`: bölüm
- * listesi (geniş ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Bölümler profile göre `config/access.ts` `ayarBolumleri` (TEK KAYNAK):
+ * profil · dil · hesap · bağlantı · bakım · taşıma · saklama · geliştirici · künye alt alta). Onaylı düzen (tasarım s. 63–70, 149–150):
+ * bilgisayarda bölümler sekme + SEÇİLİ tek bölüm, dil ve hakkında yanda; telefonda liste ve her bölüm kendi sayfasında. Bölümler profile göre `config/access.ts` `ayarBolumleri` (TEK KAYNAK):
  * Ev Sahibi'nde yedek / servis YOK; "Bildirimler" YER (D:G6b içeriği bağlayınca görünür); "Dil" bayrak kapalıyken yok.
  * GERÇEK: SettingsScreen, AyarBolumListesi, access.ts, apiClient, i18n, useResponsive. Sahte: fetch, bağlamlar.
  */
@@ -13,15 +13,12 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 let mockKip = { isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), ...mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "dr@klinik.com", profile: { first_name: "Ada" } } }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 let mockYerel = false;
-/** jsdom pencere genişliği 0 → içerik genişliği testte denetimli (geniş / dar düzen kolu). */
-let mockGenislik = 1000;
-jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ contentWidth: mockGenislik }) }));
 jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => mockYerel }));
 jest.mock("expo-linear-gradient", () => {
   const R = require("react");
@@ -36,13 +33,14 @@ import { serviceConfig } from "@/services/config";
 import { eslesmeRehberiDinle } from "@/services/eslesmeDurumu";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { bilgisayarPenceresi, telefonPenceresi } from "./ayarlarAparati";
 import BEKLEYEN from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
 
 let s: Sahne;
 beforeEach(() => {
   mockKip = { isExpert: true, isResearcher: false };
   mockYerel = false;
-  mockGenislik = 1000;
+  bilgisayarPenceresi();
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
     const veri = yol === "/settings/retention" && (init?.method || "GET").toUpperCase() === "GET" ? BEKLEYEN.govde
@@ -64,16 +62,16 @@ async function ekran(props: React.ComponentProps<typeof SettingsScreen> = {}) {
 }
 const liste = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolum-"]')) as HTMLElement[])
   .filter((e) => e.getAttribute("data-testid") !== "ayar-bolum-listesi")
-  // INC-E-34 (3) (E-G5b-5 PUI-4): seçili bölüm `aria-current="page"` — `aria-selected` `button` rolünde geçersiz (ARIA 1.2; Chromium /
-  // WebView2 + NVDA / Narrator duyurmaz). Öğe yine `role="button"` (dokunulabilir); seçili OLMAYANDA aria-current hiç yok.
-  .map((e) => `${e.textContent}${e.getAttribute("aria-current") === "page" ? " ✓" : ""}`);
+  // INC-E-34 (3) (E-G5b-5 PUI-4): seçili durum rolün TANIDIĞI öznitelikle söylenir — sekmede `aria-selected` (`button` rolünde geçersizdir).
+  .map((e) => `${e.textContent}${e.getAttribute("role") === "tab" && e.getAttribute("aria-selected") === "true" ? " ✓" : ""}`);
+const yandakiler = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolumu-"]')) as HTMLElement[]).slice(1).map((e) => e.getAttribute("data-testid"));
 const bolumu = () => document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid");
 
 describe("B5 — bölümlü Ayarlar (ekran)", () => {
   it("KRİTİK: veteriner — bölüm listesi + yalnız SEÇİLİ bölüm; açılışta 'Hesap ve klinik' (profil + hesap kartı)", async () => {
     await ekran();
-    expect(liste()).toEqual(["Hesap ve klinik ✓", "Cihaz bağlantısı", "Dil", "Yedek ve veri saklama", "Hakkında", "Servis (kurulumu yapan)"]);
-    expect(bolumu()).toBe("ayar-bolumu-hesap");
+    expect(liste()).toEqual(["Hesap ve klinik ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
+    expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-hesap", ["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]]);
     expect(s.metin()).toContain("Farklı Bir Profile Geçiş Yap");
     // öteki bölümlerin içeriği ÇİZİLMEZ (tek uzun sayfa değil)
     expect(s.metin()).not.toContain("AB12CD34");
@@ -81,19 +79,19 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     expect(s.metin()).not.toContain("Geliştirici modülleri");
   });
 
-  it("KRİTİK: bölüme dokununca içerik o bölüme geçer; seçili durum aria-current ile söylenir (button rolünde aria-selected YOK)", async () => {
+  it("KRİTİK: bölüme dokununca içerik o bölüme geçer; seçili durum sekme rolünde aria-selected ile söylenir; dil ve hakkında yerinde kalır", async () => {
     await ekran();
     const ogeler = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolum-"]')) as HTMLElement[])
       .filter((e) => e.getAttribute("data-testid") !== "ayar-bolum-listesi");
-    expect(ogeler().map((e) => [e.getAttribute("role"), e.hasAttribute("aria-selected")])).toEqual(ogeler().map(() => ["button", false]));
-    expect(ogeler().filter((e) => e.hasAttribute("aria-current")).length).toBe(1);
-    await s.testIdTikla("ayar-bolum-hakkinda");
-    expect(bolumu()).toBe("ayar-bolumu-hakkinda");
-    expect(liste()).toContain("Hakkında ✓");
+    expect(ogeler().map((e) => [e.getAttribute("role"), e.hasAttribute("aria-selected")])).toEqual(ogeler().map(() => ["tab", true]));
+    expect(ogeler().filter((e) => e.getAttribute("aria-selected") === "true").length).toBe(1);
+    await s.testIdTikla("ayar-bolum-baglanti");
+    expect(bolumu()).toBe("ayar-bolumu-baglanti");
+    expect(liste()).toContain("Cihaz bağlantısı ✓");
     expect(liste()).toContain("Hesap ve klinik");
     expect(s.metin()).not.toContain("Farklı Bir Profile Geçiş Yap");
-    await s.testIdTikla("ayar-bolum-baglanti");
-    expect(s.metin()).toContain("AB12CD34");
+    expect(yandakiler()).toEqual(["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]);
+    expect(s.varMi("Uzak cihaza bağlan: eşleştirme kodu veya cihaz kimliği")).toBe(true);
     await s.testIdTikla("ayar-bolum-servis");
     expect(s.metin()).toContain("Geliştirici modülleri");
     await s.testIdTikla("ayar-bolum-yedek");
@@ -117,8 +115,8 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     mockKip = { isExpert: false, isResearcher: false };
     await ekran({ baslangicBolumu: "servis" });
     // UX-057 (E:G5b-5): ev sahibi sırası Dil · Hesabım · Hayvanlarım · (Bildirimler) · Hakkında — bağlantı da YOK
-    expect(liste()).toEqual(["Dil ✓", "Hesabım", "Hayvanlarım", "Hakkında"]);
-    expect(bolumu()).toBe("ayar-bolumu-dil");
+    expect(liste()).toEqual(["Hesabım ✓", "Hayvanlarım"]);
+    expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-hesap", ["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]]);
     expect(s.metin()).not.toContain("Geliştirici modülleri");
   });
 
@@ -145,30 +143,35 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
   it("araştırma: 'Hesap ve kurum'; yedek / servis VAR (SG.G3)", async () => {
     mockKip = { isExpert: false, isResearcher: true };
     await ekran();
-    expect(liste()).toEqual(["Hesap ve kurum ✓", "Cihaz bağlantısı", "Dil", "Yedek ve veri saklama", "Hakkında", "Servis (kurulumu yapan)"]);
+    expect(liste()).toEqual(["Hesap ve kurum ✓", "Cihaz bağlantısı", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
   });
 
-  it("Dil bölümü dil seçimi görünürken (Y161) seçilir; bayrak KAPALIYKEN listede yok", async () => {
+  it("Dil bölümü dil seçimi görünürken (Y161) vardır (bilgisayarda yanda, telefonda kendi sayfasında); bayrak KAPALIYKEN hiç yok", async () => {
     await ekran({ baslangicBolumu: "dil" });
-    expect(bolumu()).toBe("ayar-bolumu-dil");
+    expect(yandakiler()).toContain("ayar-bolumu-dil");
     expect(s.metin()).toContain("Dil / Language");
+    await s.sok();
+    s = new Sahne();
+    telefonPenceresi();
+    await ekran({ baslangicBolumu: "dil" });
+    expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-dil", []]);
+    bilgisayarPenceresi();
     await s.sok();
     s = new Sahne();
     __bayrakTestiAyarla(false);
     await ekran({ baslangicBolumu: "dil" });
-    expect(liste()).not.toContain("Dil");
-    expect(bolumu()).toBe("ayar-bolumu-hesap");
+    expect([bolumu(), yandakiler()]).toEqual(["ayar-bolumu-hesap", ["ayar-bolumu-hakkinda"]]);
   });
 
-  it("düzen: geniş içerikte liste SOLDA (satır), dar telefonda içeriğin ÜSTÜNDE (sütun)", async () => {
+  it("düzen: bilgisayarda seçili bölüm listenin altında; telefonda önce yalnız liste, bölüm açılınca yalnız bölüm", async () => {
+    const listeVar = () => !!document.querySelector('[data-testid="ayar-bolum-listesi"]');
     await ekran();
-    const kap = () => document.querySelector('[data-testid="ayar-bolum-listesi"]')!.parentElement as HTMLElement;
-    expect(window.getComputedStyle(kap()).flexDirection).toBe("row");
-    await s.sok();
-    s = new Sahne();
-    mockGenislik = 360;
-    await ekran();
-    expect(window.getComputedStyle(kap()).flexDirection).not.toBe("row");
+    expect([listeVar(), bolumu()]).toEqual([true, "ayar-bolumu-hesap"]);
+    telefonPenceresi();
+    await s.bosalt(5);
+    expect([listeVar(), bolumu()]).toEqual([true, undefined]);
+    await s.testIdTikla("ayar-bolum-yedek");
+    expect([listeVar(), bolumu()]).toEqual([false, "ayar-bolumu-yedek"]);
   });
 });
 

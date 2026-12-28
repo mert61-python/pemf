@@ -29,11 +29,13 @@ export interface NoticeProps {
   action?: ReactNode;
   /** Yazının altında: ilerleme, açılan ayrıntı. */
   children?: ReactNode;
+  /** Kullanıcının az önceki işine yanıtsa: Android ekran okuyucusu belirdiği an okur (`role="alert"` orada tek başına okutmaz). */
+  live?: "polite" | "assertive";
   testID?: string;
 }
 
 /** Ekrandaki uyarı / bilgi şeridi (tasarım s. 5). Uyarı ve hata, belirdiği an ekran okuyucuya duyurulur. */
-export function Notice({ title, text, tone = "info", icon, action, children, testID }: NoticeProps) {
+export function Notice({ title, text, tone = "info", icon, action, children, live, testID }: NoticeProps) {
   const s = useDesignStyles(createStyles);
   const c = TONES[tone];
   const urgent = tone === "warn" || tone === "danger";
@@ -41,6 +43,7 @@ export function Notice({ title, text, tone = "info", icon, action, children, tes
     <View
       style={[s.notice, { backgroundColor: c.background, borderColor: c.border }]}
       accessibilityRole={urgent ? "alert" : undefined}
+      accessibilityLiveRegion={live}
       testID={testID}
     >
       <View style={s.main}>

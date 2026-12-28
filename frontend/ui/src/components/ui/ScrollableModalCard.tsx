@@ -66,6 +66,8 @@ export interface ScrollableModalCardProps {
   /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
    *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
   altBosluk?: number;
+  /** Üstüne başka pencere açılıp hemen gizlenen pencere için `false`: kapanış geçişi alttakini örtmesin. */
+  animate?: boolean;
 }
 
 export function ScrollableModalCard({
@@ -86,6 +88,7 @@ export function ScrollableModalCard({
   testID,
   accessibilityLabel,
   altBosluk = 0,
+  animate = true,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
@@ -111,7 +114,7 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
+    <Modal visible={visible} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
       <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
         <Pressable

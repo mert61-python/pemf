@@ -20,6 +20,7 @@ import i18n from "i18next";
 import { act, render } from "@testing-library/react-native";
 
 import { EslesmisCihazlarKarti, LISTE_YENILEME_MS, gorunenAd } from "@/components/domain/EslesmisCihazlarKarti";
+import { textOf } from "@/screens/__tests__/controlScreenKit";
 
 const ESKI = { kimlik: "e1", ad: "okhttp/4.12.0", tarih: "2026-12-09T17:28:00", sonGorulme: "" };
 const YENI = { kimlik: "y2", ad: "samsung SM-S918B", tarih: "2026-12-15T20:19:45", sonGorulme: "2026-12-15T20:26:10" };
@@ -65,10 +66,10 @@ it("KRİTİK S-242.4 · TE-13: UA adı 'Telefon (tarih)' / 'Tarayıcı (tarih)';
   expect(u.getByText("Telefon (09.12.2026 17:28)")).toBeTruthy();
   expect(u.getByText("samsung SM-S918B")).toBeTruthy();
   expect(u.getByText("Tarayıcı (15.12.2026 20:27)")).toBeTruthy();
-  expect(u.queryByText("Eşleştirildi: 15.12.2026 20:19")).toBeTruthy(); // assert ile düşer (mutant "ölçülemedi"ye kaçmaz)
-  expect(u.getByTestId("eslesmis-gorulme-e1").props.children).toBe("Son görülme: bu açılıştan beri görülmedi");
-  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Son görülme: 15.12.2026 20:26");
-  expect(u.queryByTestId("eslesmis-gorulme-w3")).toBeNull(); // eski backend alanı göndermez → satır yok
+  const satir = (kimlik: string) => textOf(u.getByTestId(`eslesmis-${kimlik}`));
+  expect(satir("e1")).toContain("Eşleştirildi: 09.12.2026 17:28 · Son görülme: bu açılıştan beri görülmedi");
+  expect(satir("y2")).toContain("Eşleştirildi: 15.12.2026 20:19 · Son görülme: 15.12.2026 20:26");
+  expect(satir("w3")).not.toContain("Son görülme"); // eski backend alanı göndermez → yazmaz
   expect(u.getByTestId("eslesmis-kaldir-e1").props.accessibilityLabel).toBe("Telefon (09.12.2026 17:28) eşleştirmesini kaldır");
 });
 
@@ -79,8 +80,8 @@ it("S-242.4 EN: Phone / Browser / Last seen", async () => {
   await bekle();
   expect(u.getByText("Phone (09/12/2026 17:28)")).toBeTruthy(); // INC-D-6: EN biçimi en-GB (gün/ay/yıl, 24 saat)
   expect(u.getByText("Browser (15/12/2026 20:27)")).toBeTruthy();
-  expect(u.getByTestId("eslesmis-gorulme-e1").props.children).toBe("Last seen: not since this start");
-  expect(u.getByTestId("eslesmis-gorulme-y2").props.children).toBe("Last seen: 15/12/2026 20:26");
+  expect(textOf(u.getByTestId("eslesmis-e1"))).toContain("· Last seen: not since this start");
+  expect(textOf(u.getByTestId("eslesmis-y2"))).toContain("· Last seen: 15/12/2026 20:26");
 });
 
 it("gorunenAd: boş ad 'Adı bilinmeyen'; kısa / bozuk tarih olduğu gibi; ad içinde '/' olsa da UA değilse AYNEN", () => {

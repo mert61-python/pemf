@@ -15,7 +15,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: mockArastirmaci, userMode: mockArastirmaci ? "researcher" : "veterinarian" }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -32,6 +32,10 @@ import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorAparati";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { bilgisayarPenceresi } from "./ayarlarAparati";
+
+beforeEach(bilgisayarPenceresi);
 
 const MASKE = i18n.t("ayarlar.saklama.maskeOnayEtiketi");
 const ANONIM = i18n.t("ayarlar.saklama.anonimOnayEtiketi");
@@ -69,6 +73,7 @@ it("KRİTİK: maskeleme düğmesi SORAR (kaç kayıt + GERİ ALINAMAZ); İptal'd
   expect(soru()).toMatch(/^12 seans kaydı 365 günlük süreyle .*GERİ ALINAMAZ/);
   await s.testIdTikla("onay-penceresi-vazgec");
   expect([gonderilen, soru()]).toEqual([[], null]);
+  laterPress();
   await s.tikla(MASKE);
   await s.testIdTikla("onay-penceresi-onay");
   await s.bosalt(10);
@@ -86,6 +91,7 @@ it("KRİTİK: maskeleme onaylanıp kaybolunca aynı yere kayan anonimleştirme d
   expect(soru()).toMatch(/^3 hasta 1825 gündür .*GERİ ALINAMAZ/);
   await s.testIdTikla("onay-penceresi-vazgec");
   expect(gonderilen).toHaveLength(1);
+  laterPress();
   await s.tikla(ANONIM);
   await s.testIdTikla("onay-penceresi-onay");
   await s.bosalt(10);
