@@ -35,7 +35,7 @@ export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, chi
   const s = useDesignStyles(createStyles);
   const { fontScale } = useWindowDimensions();
   const { contentWidth } = useResponsive();
-  const words = [s.main, { minWidth: Math.min(WORDS_MIN * fontScale, contentWidth - 2 * d.space.lg) }];
+  const wordsWidth = { minWidth: Math.min(WORDS_MIN * fontScale, contentWidth - 2 * d.space.lg) };
   const open = !!children;
   const Chevron = open ? ChevronUp : ChevronDown;
   const body = (
@@ -52,11 +52,11 @@ export function LaunchNotice({ icon, title, text, action, dismiss, onToggle, chi
     <View style={[s.notice, open && s.noticeOpen]} testID={testID}>
       <View style={s.line}>
         {onToggle ? (
-          <Pressable style={words} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+          <Pressable style={[s.main, wordsWidth]} onPress={onToggle} accessibilityRole="button" accessibilityState={{ expanded: open }}>
             {body}
           </Pressable>
         ) : (
-          <View style={words}>{body}</View>
+          <View style={[s.main, wordsWidth]}>{body}</View>
         )}
         <View style={s.actions}>
           {dismiss && !d.phone ? (

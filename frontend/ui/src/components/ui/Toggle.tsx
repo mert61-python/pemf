@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, StyleSheet, Switch, View } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
-import { colors } from "@/theme/tokens";
+import { colors, radius } from "@/theme/tokens";
 
 interface ToggleProps {
   value: boolean;
@@ -43,17 +43,17 @@ export function Toggle({ value, onChange, label, disabled, testID }: ToggleProps
   );
 }
 
-const createStyles = (d: Design) => {
-  const height = Math.round(d.control.min * 0.64);
-  const thumb = height - 10;
-  return StyleSheet.create({
-    box: { width: height + 20, height: d.control.min, justifyContent: "center", overflow: "hidden" },
-    track: { height, borderRadius: height / 2, borderWidth: 2, borderColor: colors.controlLine, justifyContent: "center", alignItems: "flex-start", paddingHorizontal: 3 },
+/** Çizilen anahtarın boyu; basılan alan `control.min`. */
+const trackHeight = (d: Design) => Math.round(d.control.min * 0.64);
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    box: { width: trackHeight(d) + 20, height: d.control.min, justifyContent: "center", overflow: "hidden" },
+    track: { height: trackHeight(d), borderRadius: radius.pill, borderWidth: 2, borderColor: colors.controlLine, justifyContent: "center", alignItems: "flex-start", paddingHorizontal: 3 },
     trackOn: { backgroundColor: colors.accent, borderColor: colors.accent, alignItems: "flex-end" },
     trackDisabled: { opacity: 0.5 },
     trackFocused: { borderColor: colors.text },
-    thumb: { width: thumb, height: thumb, borderRadius: thumb / 2, backgroundColor: colors.textSecondary },
+    thumb: { width: trackHeight(d) - 10, height: trackHeight(d) - 10, borderRadius: radius.pill, backgroundColor: colors.textSecondary },
     thumbOn: { backgroundColor: colors.onAccent },
     control: { position: "absolute", right: 0, height: d.control.min, opacity: 0 },
   });
-};
