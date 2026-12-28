@@ -116,6 +116,14 @@ test("KRİTİK (S-F2-1.1): onaylıyken son tur SÖYLENİR ve GERİ ALMA düğmes
   expect(post.map((c) => c.govde)).toEqual([{ anonymize_revoke: true }]);
 });
 
+test("son turda kaç hastanın değiştiği kayıtlı değilse cümle yine tam yazılır", async () => {
+  const a = retentionGovde.anonymization as Record<string, unknown>;
+  a.acknowledged = true;
+  a.lastRun = { at: "2026-10-10T13:40:42+00:00", count: null }; // sunucu `item_count`u yoksa null yollar
+  await ekran();
+  expect(s.metin()).toMatch(/Son tur: .+ — 0 hasta\./);
+});
+
 test("KARŞIT (S-F2-1.1): GERÇEK yanıtta tur yok (lastRun null) — 'henüz tur yapılmadı'; onaysızken geri alma düğmesi YOK", async () => {
   expect((FIKSTUR.govde.anonymization as Record<string, unknown>).lastRun).toBeNull();
   (retentionGovde.anonymization as Record<string, unknown>).acknowledged = true;

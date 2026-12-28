@@ -638,7 +638,7 @@ async function evFotografiDegerlendir(g: SecilenGorsel, hasta: HastaAnligi, siny
 }
 
 /** Kedi sesini değerlendir + Geçmiş'e yaz — `evFotografiDegerlendir` ile aynı sözleşme (ev sahibi kartı + hekim modülü). */
-async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: string }, hasta: HastaAnligi, sinyal: AbortSignal, isiHaritasi = false): Promise<EvYaniti> {
+async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: string | null }, hasta: HastaAnligi, sinyal: AbortSignal, isiHaritasi = false): Promise<EvYaniti> {
   try {
     // ⚠️ Web'de CANLI KAYIT `webFile` üretmez (yalnız `blob:` URI) — eskiden burada
     // native dalına düşülüp `expo-file-system` çağrılıyor ve web'de çöküyordu. Yükleme
@@ -4020,7 +4020,7 @@ function CatSoundModule({ patientName }: { patientName: string }) {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     /* istanbul ignore if -- ULASILAMAZ: analiz düğmesi girdi yokken pasif (disabled aynı koşul) — işleyici girdisiz çağrılamaz */
     if (!audioUri) return;
-    const ses = { webFile, uri: audioUri, fileName: fileName || "sound.mp3" };
+    const ses = { webFile, uri: audioUri, fileName };
     ucus.baslat(async (sinyal) => ({ girdi, ...(await sesiDegerlendir(ses, hasta, sinyal, isiHaritasi)) }));
   };
 

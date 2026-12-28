@@ -140,8 +140,8 @@ describe("Hastalar formu — kilit / operatör değişimi (K-d51)", () => {
 describe("Seans Geçmişi — not düzenleme", () => {
   const SEANS = { id: 1, patient_name: "Mia", session_date: "2026-12-21", start_time: "10:00:00", session_status: "completed", operator_email: "",
     treatment_mode: "Manuel", duration_minutes: 5, frequency_hz: 10, patient_notes: "kayıtlı not", patient_uuid: null, treatment_duration: null };
-  async function notAc() {
-    mockApiGet.mockReset().mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 1 } : [SEANS]));
+  async function notAc(seans: object = SEANS) {
+    mockApiGet.mockReset().mockImplementation(async (yol: string) => (yol === "/history/statistics" ? { total_sessions: 1 } : [seans]));
     const u = render(<TreatmentHistoryScreen />);
     await act(async () => {});
     await bas(u.getByTestId("gecmis-diger-1"));
@@ -159,13 +159,16 @@ describe("Seans Geçmişi — not düzenleme", () => {
     expect([notKutusu(u), acikFormVarMi()]).toEqual([undefined, false]);
   });
 
-  it("KRİTİK SIRA (DA-35): hekim değişince yarım not kapanır ve yeni hekimin adıyla kaydedilemez; kutu kayıtlı nota döner", async () => {
-    const u = await notAc(); // operatörsüz eski kayıt: her hekimin listesinde — satır yerinde kalır
+  it.each([
+    ["kayıtlı nota", "kayıtlı not", "kayıtlı not"],
+    ["not hiç yoksa boşa", null, ""],
+  ])("KRİTİK SIRA (DA-35): hekim değişince yarım not kapanır ve yeni hekimin adıyla kaydedilemez; kutu %s döner", async (_ad, patient_notes, beklenen) => {
+    const u = await notAc({ ...SEANS, patient_notes }); // operatörsüz eski kayıt: her hekimin listesinde — satır yerinde kalır
     await kimlik(u, "b@x.com", <TreatmentHistoryScreen />);
     expect([u.queryByTestId("gecmis-satir-1") !== null, notKutusu(u), acikFormVarMi()]).toEqual([true, undefined, false]);
     if (!u.queryByLabelText(T("seans.gecmis.notDuzenleEtiketi", { ad: "Mia" }))) await bas(u.getByTestId("gecmis-diger-1"));
     await bas(u.getByLabelText(T("seans.gecmis.notDuzenleEtiketi", { ad: "Mia" })));
-    expect(notKutusu(u)).toBe("kayıtlı not");
+    expect(notKutusu(u)).toBe(beklenen);
   });
 });
 

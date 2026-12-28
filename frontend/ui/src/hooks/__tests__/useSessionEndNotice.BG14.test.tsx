@@ -83,7 +83,10 @@ it("seans yokken açılan uygulama ileti göstermez; süresi bilinmeyen seans 't
   ciz({ isActive: true, durationSec: 0, elapsedSec: 900 });
   ciz(BITTI);
   ileri(SETTLE_MS);
-  expect(mockTost.mock.calls).toEqual([["Seans durduruldu.", "success"]]);
+  ciz({ isActive: true, durationSec: 600 }); // ne kadar sürdüğü hiç gelmedi: "tamamlandı" denemez
+  ciz(BITTI);
+  ileri(SETTLE_MS);
+  expect(mockTost.mock.calls).toEqual([["Seans durduruldu.", "success"], ["Seans durduruldu.", "success"]]);
   mockTost.mockClear();
   mockLive = { ...ortam, snapshot: { coils: [] } }; // LiveDataContext yokken / kayıt henüz gelmemişken
   h.rerender({});
