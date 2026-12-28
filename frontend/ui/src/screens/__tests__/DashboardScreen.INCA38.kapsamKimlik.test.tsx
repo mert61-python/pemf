@@ -141,7 +141,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.queryByText("Benim 7")).toBeNull(); // süzgeçten SONRA ilk 6
     expect(u.queryByTestId("ana-kimlik-istemi")).toBeNull();
     fireEvent.press(u.getByTestId("ana-son-hasta-0"));
-    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p2", name: "Pamuk", species: "Kedi" });
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p2", name: "Pamuk", species: "Kedi", breed: "Tekir" });
   });
 
   it("kapsamda kayıt yok (yalnız başkalarınınki) → dürüst ileti; karşılama ('ilk kurulum') DEĞİL", async () => {

@@ -12,6 +12,7 @@ export interface HastaKaydi {
   id?: string;
   name: string;
   species?: string | null;
+  breed?: string | null;
   owner?: string | null;
   age?: string | number | null;
   weight?: string | number | null;
@@ -23,6 +24,7 @@ export const secilenHasta = (h: HastaKaydi): SelectedPatient => ({
   id: h.id,
   name: h.name,
   species: h.species || undefined,
+  breed: h.breed || undefined,
   owner: h.owner || undefined,
   age: h.age ? String(h.age) : undefined,
   weight: h.weight ? String(h.weight) : undefined,

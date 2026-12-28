@@ -268,7 +268,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   it("K-b42 / BG2: kart 'Seans başlat' kimlikle birlikte sahibi, yaşı (kayıttaki YIL değeri) ve kiloyu da seçime taşır", async () => {
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Yavru" })));
-    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", owner: "Ayşe", age: "0.33", weight: "4" });
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", breed: "Tekir", owner: "Ayşe", age: "0.33", weight: "4" });
     expect(mockNavigate).toHaveBeenCalledWith("control");
   });
 

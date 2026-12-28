@@ -61,3 +61,17 @@ it("kapalı sekme basılmaz ve kapalı olduğunu söyler", () => {
   fireEvent.press(u.getByTestId("t-saved"));
   expect(onChange).toHaveBeenCalledWith("saved");
 });
+
+it("çubuk kabından taşmaz: sığmayan sekme alta iner; telefonda aralık dar (Sensörler'de 'Son 30 sn' ekranın dışındaydı)", () => {
+  const bar = (width: number) => {
+    windowSize(width, 823);
+    const u = render(<Tabs items={[{ key: "all", label: "Tümü", testID: "t-all" }]} value="all" onChange={jest.fn()} testID="bar" />);
+    const found = [StyleSheet.flatten(u.getByTestId("bar").props.style), StyleSheet.flatten(u.getByTestId("t-all").props.style)];
+    u.unmount();
+    return found;
+  };
+  const [phone, phoneTab] = bar(384);
+  const [, wideTab] = bar(1280);
+  expect(phone).toMatchObject({ flexWrap: "wrap", maxWidth: "100%" });
+  expect(phoneTab.paddingHorizontal).toBeLessThan(wideTab.paddingHorizontal);
+});

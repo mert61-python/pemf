@@ -63,6 +63,7 @@ const createStyles = (d: Design) =>
     bar: {
       flexDirection: "row",
       flexWrap: "wrap",
+      maxWidth: "100%", // sarılan satırdaki çubuk kabından taşmaz, sekmesi alta iner
       gap: d.space.xs,
       padding: d.space.xs,
       borderWidth: 1,
@@ -77,7 +78,7 @@ const createStyles = (d: Design) =>
       justifyContent: "center",
       gap: d.space.sm,
       minHeight: d.control.min,
-      paddingHorizontal: d.space.md,
+      paddingHorizontal: d.phone ? d.space.sm : d.space.md,
       paddingVertical: d.space.xs,
       borderRadius: radius.control,
     },
