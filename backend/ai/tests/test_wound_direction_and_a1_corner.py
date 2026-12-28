@@ -50,6 +50,18 @@ def test_a_closed_or_unclear_wound_stays_silent(mask, direction):
     assert m.yon_supheli(mask, direction) is False
 
 
+@pytest.mark.parametrize("gap, warns", [(0.10, False), (0.45, True)])
+def test_a_small_difference_between_the_directions_is_not_enough(gap, warns):
+    """İki yönde de ortası seyrek doku: obur yön eşiğin altında olsa da aradaki fark küçükse uyarı çıkmaz."""
+    rng = np.random.default_rng(7)
+    density = np.full((600, 800), 0.6)
+    density[:, 280:520] *= 0.5
+    density[210:390, :] *= 0.5 + gap
+    mask = (rng.random(density.shape) < density).astype(np.uint8)
+    assert m._kusak_orani(mask, True) < m.YON_SEYREK_ORANI and m._kusak_orani(mask, False) > m._kusak_orani(mask, True)
+    assert m.yon_supheli(mask, "yatay") is warns
+
+
 class _Predictor:
     device = "cpu"
 

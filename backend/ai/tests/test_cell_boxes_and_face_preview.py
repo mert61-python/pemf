@@ -73,12 +73,12 @@ class _Cells:
     def predict(self, *a, save=False, **k):
         assert not save
         boxes = [SimpleNamespace(cls=[c], xyxy=[_Tensor(b).a]) for c, b in BOXES.items()]
-        extra = SimpleNamespace(cls=[7], xyxy=[_Tensor((500, 200, 560, 260)).a])
+        extra = [SimpleNamespace(cls=[c], xyxy=[_Tensor((500, 200, 560, 260)).a]) for c in (7, -1)]
 
         class _Boxes(list):
             pass
 
-        return [SimpleNamespace(boxes=_Boxes([*boxes, boxes[2], extra]), plot=None)]
+        return [SimpleNamespace(boxes=_Boxes([*boxes, boxes[2], *extra]), plot=None)]
 
 
 def test_boxes_have_the_class_color_and_leave_the_cell_visible(call):

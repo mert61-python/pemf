@@ -20,11 +20,11 @@ Her teşhis modelinin **inference kodunun** evi. **Küçük** modeller (tabular/
 ## Model alt-klasörleri (her birinde `inference_*.py`)
 | Klasör | Model / rol |
 |---|---|
-| `cat_landmark/` | YOLO-pose FGS ağrı skoru (`compute_fgs`) |
+| `cat_landmark/` | YOLO-pose FGS ağrı skoru (`compute_fgs`); `face_crop.py` puanın verildiği yüzün önizlemesini keser |
 | `cat_segmentation/` | YOLOv8m-seg kedi segmentasyonu |
 | `cat_thermal/` | GhostNetV2 ONNX termal ikili sağlık |
 | `cat_disease/` | Semptom→hastalık; **`XGBoost.pkl` (53 MB, gömülü)** + encoder/scaler |
-| `feline_reticulocytes/` | YOLOv8s hücre sayımı |
+| `feline_reticulocytes/` | YOLOv8s hücre sayımı; `cell_boxes.py` kutuları sınıf renginde, yazısız çizer |
 | `inference_cat_sound/` | librosa mel + EfficientNet_Lite0 ONNX (10 sınıf) |
 | `inference_cat_organ/` | **10-organ 3B lokalizasyon** (3 ONNX `/models`'ten) + `lib/` (pipeline/render/geometry/pose/qr/camera); **veteriner modu AI-Pro** hedef konumu bunu kullanır (`KediSaglayici`); sürüş faz / duty'si ODAK'tan, kedi sürüşü bayrakla KAPALI |
 | `inference_em_fantom/` | Fantom-tümör klasik-CV (`phantom_cv_v3`, tümör tespiti — AI Pro hedefi); hat yalnız CV + koordinat üretir. ⚠️ Hocanın BiLSTM doz modeli (`PhantomPredictor`) **Y369 / KU2 (04-12) ile koddan SİLİNDİ** (D / P / E alanları boş kalır) |
@@ -36,6 +36,7 @@ Her teşhis modelinin **inference kodunun** evi. **Küçük** modeller (tabular/
 | `inference_paper_dilek_hoca/` | **Yara Kapanma (Scratch)**: CPN hücre segmentasyonu + TScratch closure metrikleri (872MB PT `/models`'ten; `cell/` paketi ✅ teslim alındı 2026-08-26 — `inference_paper_dilek_hoca/cell/`, modül README'sine bakın) |
 | `odak/` | **ODAK — AI Pro faz + duty'si** (petri / fantom / kedi): `alan.py` (kabin ↔ CST TEK dönüşüm yeri, bobin alanı, duty → tepe akım, zaman domeni doz) · `model.py` (ONNX KNN k = 1 + yerel alan; 5 kip × frekans × çift / tek yönlü; **kalibrasyon başına set** — kurulumdaki kalibrasyonun seti varsa `veri/kal_<kimlik>/` (2.4.2: `backend/ai/src/pemf_ai/odak/veri/kal_e6b7e5775c1ce306/`, TA2 V13 kazancı), yoksa düz `veri/model_*` (önceki kalibrasyon); eşleşmeyen kalibrasyon `modelEski` → SÜRMEZ) · `oneri.py` (plan + fizik denetimi + kuyu haritası) · `kuyu_e.py` (kuyu sıvısı içindeki E). Alan tablosu + modeller **veteriner / araştırma model paketlerinde** (açık depoda yok); kalibrasyon veri kökünde, tezgâhta MLX ile ölçülür. Fizik denetimi karar vermez, denetler: doz sapması > %10, kalibrasyon yok / eski, hedef kabin dışı → SÜRMEZ |
 | `cv_ortak/` | Ortak görüntü katmanı: `sabit_duzlem.py` (**ArUco'suz sabit düzlem kalibrasyonu** — üst kapakta sabit kamera, iki konumlu ortak çözüm, piksel → kabin mm), `coord_transform.py` / `cabin_config.py` (ArUco yolu, kedi hattı), `pemf_kapisi.py` (sürüş kapısı nedenleri), kamera iç parametreleri `kalibrasyon/` |
+| `loading_gc.py` (tek dosya) | Ağır model yüklenirken Python bellek temizliğinin sunucuyu (ACİL DURDUR yanıtı dahil) duraklatmasını önler |
 
 ## Gömme deseni
 - **Gömülü** (kaynakta): küçük tabular/ONNX (kidney_disease, kidney_rna, cat_disease XGBoost) + tüm `scaler_*.pkl`.
