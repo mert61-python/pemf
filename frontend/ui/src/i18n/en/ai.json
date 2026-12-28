@@ -1437,7 +1437,7 @@
       "surdur": "Resume",
       "surdurEtiket": "Resume driving (operator approval)"
     },
-    "kediSurusKapali": "Cat AI Pro driving is off until the cabin position is verified. You can review the analysis and the recommendation; start the session manually from the Session screen.",
+    "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "✓ Found",

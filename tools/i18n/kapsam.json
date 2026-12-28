@@ -4061,7 +4061,7 @@
      "sonra": [
       "ai.pro.kediSurusKapali"
      ],
-     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda) · Y764 (2.4.4): kedi sürüşü açıldı; metin artık yalnız kapatılmış cihazda görünür, bayat gerekçe (\"kabin konumu doğrulanana kadar\") kalktı"
     },
     {
      "once": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
@@ -8523,7 +8523,7 @@
      "sonra": [
       "ai.pro.hata.kediSurusKapali"
      ],
-     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda) · Y764 (2.4.4): kedi sürüşü açıldı; metin artık yalnız kapatılmış cihazda görünür, bayat gerekçe (\"kabin konumu doğrulanana kadar\") kalktı"
     },
     {
      "once": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",

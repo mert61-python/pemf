@@ -122,7 +122,7 @@ backend/server/tests/test_ai_hazirlik_envanteri.py :: backend/server/src/pemf_ba
 backend/server/tests/test_ai_kare_boyutu.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/utils/kameraKutusu.ts
 backend/server/tests/test_ai_mikroservis_modalite_kapisi.py :: backend/server/src/pemf_backend/api/ai_router.py
 backend/server/tests/test_ai_panel_yayini.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
-backend/server/tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py :: launcher/core/src/install.rs
+backend/server/tests/test_cat_ai_pro_drive_default.py :: launcher/core/src/install.rs
 frontend/ui/tests/test_ai_pro_arayuz_profil_tablosu.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/ai/ai_pro_hedef.py frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/aiProProfilleri.ts frontend/ui/src/components/domain/aipro/HedefSecici.tsx frontend/ui/src/components/domain/aipro/KalibrasyonRozeti.tsx frontend/ui/src/components/domain/aipro/ModelSecimKartlari.tsx frontend/ui/src/screens/AiHubScreen.tsx
 backend/server/tests/test_ai_pro_asamali_akis.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/AiProPanel.tsx
 frontend/ui/tests/test_ai_pro_red_gerekcesi_ETIKETI_gercegi_soyler_C2_1_14.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/AiSpecApprovalModal.tsx

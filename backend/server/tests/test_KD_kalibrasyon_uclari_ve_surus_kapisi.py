@@ -120,7 +120,9 @@ def test_KRITIK_SURUS_ANINDA_kalibrasyon_denetlenir_kedi_TABI_DEGIL(env):
         assert air._muhur_surulebilir_mi({"model": "petri"}) is False
     finally:
         hedef.saglayici_al = orj
-    air._duzlem_kalibrasyonu_kapisi(hedef.SAGLAYICILAR["kedi"])  # kedi: kalibrasyonsuz da 409 YOK (Y142 kendi kapısı)
+    air._duzlem_kalibrasyonu_kapisi(
+        hedef.SAGLAYICILAR["kedi"]
+    )  # kedi: kalibrasyonsuz da 409 YOK (kapatma bayrağı ayrı kapı)
 
 
 def test_KRITIK_ACIL_DURDUR_kalibrasyon_kapisina_BAGLI_DEGIL():

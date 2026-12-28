@@ -1514,20 +1514,17 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
         raise HTTPException(status_code=409, detail=ai_pro_hedef.kapi_metni(kod) or kod)
 
 
-#: Y142 (S-AI1.5, sahip 2026-10-13): KEDİ AI Pro kapalı döngü SÜRÜŞÜ — VARSAYILAN KAPALI.
-#: Neden (Y369 · 4a, sahip 04-12 — bayrak KALIR): kedi sürüşü ODAK kedi planıyla (KEDI_TV / KEDI_ORGAN) yapılır ve kedi kabin
-#: çerçevesi ↔ ODAK kedi gövde modelinin aynı olduğu tezgâhta hiçbir ölçümle kanıtlanmadı (eski gerekçe hocanın em_kedi EĞİTİM
-#: çerçevesiydi — model Y369 ile silindi).
-#: Kapalıyken analiz, hazırlık, öneri ve onay ekranı GÖRÜNÜR kalır; AI Pro'dan BAŞLATMA, onay mührü ve BOBİN SÜRÜŞÜ eylem
-#: söyleyen iletiyle reddedilir. Elle seans (Kontrol), araştırma sağlayıcıları (kendi bayrakları) ve ACİL DURDUR ETKİLENMEZ
-#: (Ö.4-Y8). Anlam araştırma bayrağıyla AYNI: yok / boş / bozuk = KAPALI; yalnız `1|true|yes|on` açar. Tezgâhta kabin → EM
-#: çerçevesi doğrulanınca SAHİP onayıyla açılır (TEZGAH-LISTESI §F6). Taşıyıcı (S-AIK.6 açık #1, LN L8): `infra/deploy/device.env`
-#: satırı `=0` (servis kurulumu) + launcher geçişi (`install.rs::ENV_KEDI_AIPRO_SURUS`, varsayılan "0", ortam korunur) — bayrak
-#: yine KAPALI; yokluğu da KAPALI (fail-closed yön). Kapı: backend/server/tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py
+#: Y764 (sahip 26-12, Y142'nin yerine): KEDİ AI Pro kapalı döngü SÜRÜŞÜ üründe AÇIK; bu bayrak KAPATMA bayrağıdır. Sürüş yalnız ODAK kedi
+#: planıyla yapılır (KEDI_TV / KEDI_ORGAN) ve petri / fantomla AYNI korumalar geçerlidir: operatör onayı, tanıma eşiği, kayıptan sonra yalnız
+#: operatör onayıyla sürdürme (Y521), görev oranı ≤ %50, ACİL DURDUR.
+#: Kapatılınca analiz, hazırlık, öneri ve onay ekranı GÖRÜNÜR kalır; AI Pro'dan BAŞLATMA, onay mührü ve BOBİN SÜRÜŞÜ eylem söyleyen
+#: iletiyle reddedilir. Elle seans, araştırma sağlayıcıları (kendi bayrakları) ve ACİL DURDUR ETKİLENMEZ (Ö.4-Y8). Anlam: yok / boş = ürün
+#: varsayılanı; `1|true|yes|on` açar; başka HER değer (yazım hatası dahil) kapatır — kapatmak isteyenin hatası bobini açık bırakmaz.
+#: Taşıyıcılar aynı değeri verir: `infra/deploy/device.env` (servis kurulumu) ve başlatıcı (`install.rs::ENV_KEDI_AIPRO_SURUS`, ortam korunur).
+#: ⚠️ 2.4.3 ve öncesi başlatıcı koşulsuz "0" gönderir: yalnız sunucu paketi yenilenmişse kedi, başlatıcı güncellenene dek kapalı kalır.
+#: Kapılar: test_cat_ai_pro_drive_default.py (varsayılan + taşıyıcılar) · test_cat_ai_pro_kill_switch.py (kapalı kol).
 KEDI_AIPRO_SURUS_BAYRAGI = "PEMF_KEDI_AIPRO_SURUS"
-#: Bayrak hiç verilmemişken (yok / boş) geçerli varsayılan. Y764 (sahip 26-12): 2.4.4'te AÇIK olacak; arayüzün "kapalı" metinleri ve
-#: taşıyıcılar (`device.env`, başlatıcı) hazır olunca AYNI commit kümesinde True yapılır. Kapı: test_cat_ai_pro_drive_default.py
-KEDI_AIPRO_SURUS_VARSAYILAN_ACIK = False
+KEDI_AIPRO_SURUS_VARSAYILAN_ACIK = True
 
 
 def kedi_aipro_surus_kapali_mesaji() -> str:
@@ -1535,7 +1532,7 @@ def kedi_aipro_surus_kapali_mesaji() -> str:
 
 
 def _kedi_aipro_surus_acik() -> bool:
-    """Kedi AI Pro kapalı döngü sürüşüne izin var mı: bayrak verilmemişse varsayılan; yazım hatası KAPATIR (Y142 · Y764)."""
+    """Kedi AI Pro kapalı döngü sürüşüne izin var mı: bayrak verilmemişse ürün varsayılanı (açık); yazım hatası KAPATIR (Y764)."""
     deger = str(os.environ.get(KEDI_AIPRO_SURUS_BAYRAGI, "")).strip().lower()
     return deger in ("1", "true", "yes", "on") if deger else KEDI_AIPRO_SURUS_VARSAYILAN_ACIK
 

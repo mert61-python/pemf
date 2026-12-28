@@ -58,7 +58,7 @@ const ondalik = (n: number, basamak: number): string => ondalikMetni(n, basamak)
 
 const IS_WEB = Platform.OS === "web";
 
-/** Y142 (sahip 2026-10-13): kedi AI Pro sürüşü kapalıyken gösterilen NEDEN + EYLEM (backend `KEDI_AIPRO_SURUS_KAPALI_MESAJI`
+/** Y764: kedi AI Pro sürüşü üründe AÇIK; bu cihazda kapatılmışsa gösterilen NEDEN + EYLEM (backend `KEDI_AIPRO_SURUS_KAPALI_MESAJI`
  *  ile aynı metin; öneri yanıtı kendi metnini taşırsa o gösterilir). */
 const kediSurusKapaliMetni = (): string => i18n.t("ai.pro.kediSurusKapali");
 
@@ -901,7 +901,7 @@ export function AiProPanel({
   /** KA KP10 (istem 112, tezgâh 09-12): öneri penceresi X ile kapatılınca hazırlık SÜRER — öneri gelince önizleme duruyordu, X yalnız
    *  pencereyi kapatıyor, canlı analiz / kaydırma tepkisi görülmüyordu. `start()`un sıfırlamaları (web: `/ai/pro/hazirlik/baslat`, mobil:
    *  taze lokalizasyon + kare akışı); hastasız onay sorusu YENİDEN sorulmaz (başlatırken onaylandı). Komut sunucuya ulaşmazsa hazırlığa
-   *  girilmez (B3 kapısı). Y142: kedi sürüşü kapalı kalır (pencere "Onayla" göstermez — aynen). */
+   *  girilmez (B3 kapısı). Kedi sürüşü kapatılmışsa pencere "Onayla" göstermez (Y142 kapısı). */
   const hazirligiSurdur = useCallback(async () => {
     oneriIstendiRef.current = false;
     oneriBeklemeRef.current = 0;
