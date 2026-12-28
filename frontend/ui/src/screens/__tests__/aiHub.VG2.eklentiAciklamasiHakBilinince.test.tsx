@@ -8,7 +8,7 @@
 let mockMode: "veterinarian" | "researcher" = "researcher";
 let mockHak: { research: boolean; loading?: boolean; dogrulanamadi?: boolean } = { research: false };
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null),
+  apiGet: jest.fn(async () => ({ moduleLockEnforced: true })), // DS-11: kilidi uygulayan sunucu
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -58,12 +58,13 @@ afterEach(async () => {
 });
 
 describe("VG-2 — kilitli modül açıklaması yalnız hak BİLİNİNCE", () => {
-  it("KRİTİK sıra: hak yükleniyor → açıklama YOK; hak geldi (eklenti yok) → açıklama BİR kez (yeniden çizim)", () => {
+  it("KRİTİK sıra: hak yükleniyor → açıklama YOK; hak geldi (eklenti yok) → açıklama BİR kez (yeniden çizim)", async () => {
     mockHak = { research: false, loading: true, dogrulanamadi: false };
     const u = render(<AiHubScreen />);
     expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
     mockHak = { research: false, loading: false, dogrulanamadi: false };
     u.rerender(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
     expect(u.getByTestId("eklenti-aciklama").props.children).toBe(ACIKLAMA);
   });
@@ -78,11 +79,12 @@ describe("VG-2 — kilitli modül açıklaması yalnız hak BİLİNİNCE", () =>
     expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
   });
 
-  it("KARŞIT: hak bilinmez iken bilinene dönerse (eklenti yok) açıklama çıkar; veteriner profilinde hiç YOK", () => {
+  it("KARŞIT: hak bilinmez iken bilinene dönerse (eklenti yok) açıklama çıkar; veteriner profilinde hiç YOK", async () => {
     mockHak = { research: false, loading: false, dogrulanamadi: true };
     const u = render(<AiHubScreen />);
     mockHak = { research: false, loading: false, dogrulanamadi: false };
     u.rerender(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
     mockMode = "veterinarian";
     u.rerender(<AiHubScreen />);

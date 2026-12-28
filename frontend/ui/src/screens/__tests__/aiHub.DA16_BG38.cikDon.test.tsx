@@ -72,6 +72,7 @@ import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -472,7 +473,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: `file:///${ad}`, name: ad }] });
       await bas(u, T("ai.ses.sesYukle"));
     };
-    const sonucSayisi = (u: ReturnType<typeof render>) => u.queryAllByText(T("ai.ses.enOlasi3")).length; // yalnız sonuç kartında
+    const sonucSayisi = (u: ReturnType<typeof render>) => u.queryAllByText(localeUpperCase(T("ai.ses.enOlasi3"))).length; // yalnız sonuç kartında
 
     it("KRİTİK SIRA: sürerken çık → dön: 'sürüyor' → yanıt: sonuç; TEK istek (mel ısı haritası isteğiyle), TEK kayıt", async () => {
       const cevapla = bekleyen("/ai/sound/cat");

@@ -7,9 +7,11 @@
  * hak YENİLENİRKEN (loading=true) son bilinen durum KALIR (B4a2-PUI-5: her yenilemede satır kaybolup ızgara kayıyordu).
  */
 let mockMode: "veterinarian" | "researcher" = "researcher";
+/** DS-11: `/system/info` yanıtı (varsayılan: kilidi uygulayan sunucu). */
+const mockBilgi = jest.fn(async (..._a: unknown[]): Promise<unknown> => ({ moduleLockEnforced: true }));
 let mockHak: { research: boolean; loading?: boolean; dogrulanamadi?: boolean } = { research: false };
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null),
+  apiGet: (...a: unknown[]) => mockBilgi(...a),
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -64,7 +66,7 @@ afterEach(async () => {
 });
 
 describe("INC-B-39 — kilit rozeti yalnız hak BİLİNİNCE", () => {
-  it("KRİTİK sıra: hak yükleniyor → rozet / 'eklenti gerekli' adı YOK; hak geldi (eklenti yok) → araştırma kartlarının HEPSİNDE", () => {
+  it("KRİTİK sıra: hak yükleniyor → rozet / 'eklenti gerekli' adı YOK; hak geldi (eklenti yok) → araştırma kartlarının HEPSİNDE", async () => {
     hak(false, true, false);
     const u = render(<AiHubScreen />);
     expect(rozetler(u)).toHaveLength(0);
@@ -72,6 +74,7 @@ describe("INC-B-39 — kilit rozeti yalnız hak BİLİNİNCE", () => {
     expect(yalinAd(u)).toHaveLength(1);
     hak(false, false, false);
     u.rerender(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     expect(rozetler(u)).toHaveLength(7);
     expect(kilitliAd(u)).toHaveLength(1);
     expect(u.queryAllByText(T("ai.hub.eklenti"))).toHaveLength(7);
@@ -88,9 +91,10 @@ describe("INC-B-39 — kilit rozeti yalnız hak BİLİNİNCE", () => {
     expect(yalinAd(u)).toHaveLength(1);
   });
 
-  it("B4a2-PUI-5: bilinen hak YENİLENİRKEN rozet ve açıklama KALIR; yenileme 'doğrulanamadı' biterse kalkar", () => {
+  it("B4a2-PUI-5: bilinen hak YENİLENİRKEN rozet ve açıklama KALIR; yenileme 'doğrulanamadı' biterse kalkar", async () => {
     hak(false, false, false);
     const u = render(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     hak(false, true, false);
     u.rerender(<AiHubScreen />);
     expect(rozetler(u)).toHaveLength(7);
@@ -104,8 +108,55 @@ describe("INC-B-39 — kilit rozeti yalnız hak BİLİNİNCE", () => {
   it("KARŞIT: hak biliniyor, eklenti yok → rozete dokununca yükseltme penceresi açılır (kilit AYNEN çalışır)", async () => {
     hak(false, false, false);
     const u = render(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     const once = JSON.stringify(u.toJSON());
     await act(async () => { fireEvent.press(rozetler(u)[0]); });
     expect(JSON.stringify(u.toJSON())).not.toBe(once);
+  });
+
+  it("BG63 sıra: hak biliniyor ama kilidin uygulandığı henüz bilinmiyor → 'Kilitli' YOK; bilgi gelince (uygulanıyor) çıkar", async () => {
+    let gelsin: (v: unknown) => void = () => undefined;
+    mockBilgi.mockImplementationOnce(() => new Promise((r) => { gelsin = r; }));
+    hak(false, false, false);
+    const u = render(<AiHubScreen />);
+    await act(async () => {});
+    expect(rozetler(u)).toHaveLength(0);
+    expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
+    await act(async () => { gelsin({ moduleLockEnforced: true }); });
+    expect(rozetler(u)).toHaveLength(7);
+    expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
+  });
+
+  it.each([["uygulanmıyor", { moduleLockEnforced: false }], ["eski sunucu", {}], ["yanıt yok", null]])(
+    "BG63 kilit üründe %s → rozet, açıklama, 'eklenti gerekli' adı YOK; modül dokununca açılır", async (_ad, bilgi) => {
+      mockBilgi.mockResolvedValueOnce(bilgi);
+      hak(false, false, false);
+      const u = render(<AiHubScreen />);
+      await act(async () => {});
+      expect(mockBilgi).toHaveBeenLastCalledWith("/system/info", null, { silent: true });
+      expect(rozetler(u)).toHaveLength(0);
+      expect(kilitliAd(u)).toHaveLength(0);
+      expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
+      await act(async () => { fireEvent.press(yalinAd(u)[0]); });
+      expect(u.queryAllByText(T("ai.fantom.baslik")).length).toBeGreaterThan(0);
+    });
+
+  it("eklentisi olana ve hakkı bilinmeyene kilit bilgisi SORULMAZ; ekran kapandıktan sonra gelen yanıt yok sayılır", async () => {
+    mockBilgi.mockClear();
+    hak(true, false, false);
+    const u = render(<AiHubScreen />);
+    hak(false, false, true);
+    u.rerender(<AiHubScreen />);
+    await act(async () => {});
+    expect(mockBilgi).not.toHaveBeenCalled();
+    let gelsin: (v: unknown) => void = () => undefined;
+    mockBilgi.mockImplementationOnce(() => new Promise((r) => { gelsin = r; }));
+    const hata = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    hak(false, false, false);
+    u.rerender(<AiHubScreen />);
+    u.unmount();
+    await act(async () => { gelsin({ moduleLockEnforced: true }); });
+    expect(hata).not.toHaveBeenCalled();
+    hata.mockRestore();
   });
 });

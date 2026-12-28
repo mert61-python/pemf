@@ -101,8 +101,8 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("%29.3"));
-    expect(u.queryByText("Ort. boşluk")).not.toBeNull();
-    expect(u.queryByText("En geniş boşluk")).not.toBeNull();
+    expect(u.queryByText("ORT. BOŞLUK")).not.toBeNull();
+    expect(u.queryByText("EN GENİŞ BOŞLUK")).not.toBeNull();
     expect(u.queryByText("Boşluk alanı 1.0422 mm² · kaplama 0.47 · skor 0.61")).not.toBeNull();
     expect(u.queryAllByText(/cihaz:|cuda|coverage|Gap|gap\b/)).toHaveLength(0);
     expect(u.queryByText("Bindirme")).not.toBeNull();

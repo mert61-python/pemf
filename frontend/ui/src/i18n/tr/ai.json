@@ -61,8 +61,9 @@
     "bulgular": "Bulgular",
     "laboratuvar": "Laboratuvar / Vital",
     "model": "Model: ",
-    "nokta1": "Sonuç girilen 24 klinik değere dayanır; boş alanlar tahmin edilir (impute).",
     "nokta2": "Bu bir tarama tahminidir, kesin tanı değildir.",
+    "noktaDolu": "{{toplam}} değerden {{dolu}} tanesi girildi; boş kalanları model tahmin etti.",
+    "noktaTam": "{{toplam}} değerin hepsi girildi.",
     "onKontrol": "Analiz için en az {{minAlan}} alan doldurun (şu an {{dolu}}) ve böbrek işlevine dair en az bir değer girin: {{eksik}}. Bulgu düğmeleri tek başına yeterli değildir.",
     "secenek": {
       "anormal": "Anormal",
@@ -439,6 +440,7 @@
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← bant dışı",
     "bantNotu": "Bant, sağlıklı kalibrasyon popülasyonunun p5–p95 aralığıdır; bant dışı değer tek başına tanı değildir.",
+    "degerlendirilenYuz": "Değerlendirilen yüz",
     "hafif": {
       "baslik": "Hafif bulgu — FGS {{s}}/10",
       "metin": "Hafif bir rahatsızlık ya da gerginlik olabilir. Gözlemlemeye devam edin; isterseniz PEMF ile rahatlatabilirsiniz.",
@@ -575,6 +577,7 @@
     },
     "tespitEdilenKedi": "Tespit Edilen Kedi: ",
     "yanlisFoto": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.",
+    "yanlisFotoGenel": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir.",
     "yarimCekimGeriAlindi": "Yarıda kalan fotoğrafınız geri alındı. Değerlendirmek için \"Değerlendir\" düğmesine basın.",
     "yuzAgrisi": {
       "altBaslik": "Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.",
@@ -1205,14 +1208,17 @@
     "denetimKapaliUyari": "⚠️ Denetim kapalı: yanlış modüle yüklenen bir fotoğrafa da sonuç üretilir ve o sonuç yanıltıcı olur.",
     "elenenKuyular": "{{n}} hücre kuyu sayılmadı (skor {{esik}} altında): {{kuyular}}",
     "etkin": {
+      "a1Kose": "A1 köşesi {{kose}}",
       "alanOrani": "alan oranı",
       "baslik": "⚙️ Bu sonuç değiştirilmiş ayarlarla üretildi: {{ayarlar}}",
+      "boyaliKontrol": "boyalı kontrol {{kuyular}}",
       "dairesellik": "dairesellik",
       "denetim": "denetim {{etiket}} {{deger}}",
       "denetimKapali": "denetim KAPALI",
       "guven": "güven",
       "kucultme": "küçültme {{a}}×{{b}} → {{c}}×{{d}}",
-      "kuyuSkor": "kuyu skoru eşiği {{deger}}"
+      "kuyuSkor": "kuyu skoru eşiği {{deger}}",
+      "saglikliKontrol": "sağlıklı kontrol {{kuyular}}"
     },
     "gelismis": " ⚙️ Gelişmiş (araştırma) ayarları",
     "gelismisAc": "Tespit ve denetim eşiklerini açar",
@@ -1249,11 +1255,14 @@
       "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
       "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "baslikKontrolYanlis_one": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
+      "baslikKontrolYanlis_other": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
       "baslik_one": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
       "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
-      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı."
+      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
+      "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyucuğu yanlış sınıflandı; öteki kuyucukların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
     },
     "tekilKipNotu": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",

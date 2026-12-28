@@ -103,7 +103,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
   afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
 
   it("termal: sunucu reddi → kutu (son hata tostuyla AYNI ileti + 'Ne yapmalı'); [Tekrar dene] isteği yeniden yollar; başarıda kutu yok", async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ detail: "Bu görüntü termal kamera görüntüsüne benzemiyor." }) });
+    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ detail: "Termal analiz sırasında hata oluştu." }) });
     const u = await termalAc();
     expect(kutu(u)).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });

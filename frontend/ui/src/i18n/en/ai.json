@@ -61,8 +61,9 @@
     "bulgular": "Findings",
     "laboratuvar": "Laboratory / Vitals",
     "model": "Model: ",
-    "nokta1": "The result is based on the 24 clinical values entered; empty fields are estimated (imputed).",
     "nokta2": "This is a screening prediction, not a definitive diagnosis.",
+    "noktaDolu": "{{dolu}} of {{toplam}} values were entered; the model estimated the empty ones.",
+    "noktaTam": "All {{toplam}} values were entered.",
     "onKontrol": "Fill in at least {{minAlan}} fields (currently {{dolu}}) and enter at least one value related to kidney function: {{eksik}}. The finding buttons alone are not enough.",
     "secenek": {
       "anormal": "Abnormal",
@@ -439,6 +440,7 @@
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← outside band",
     "bantNotu": "The band is the p5–p95 range of the healthy calibration population; a value outside the band is not a diagnosis on its own.",
+    "degerlendirilenYuz": "The face that was evaluated",
     "hafif": {
       "baslik": "Mild finding — FGS {{s}}/10",
       "metin": "There may be a mild discomfort or tension. Keep observing; if you wish, you can ease it with PEMF.",
@@ -575,6 +577,7 @@
     },
     "tespitEdilenKedi": "Cats Detected: ",
     "yanlisFoto": "⚠️ A wrong or blurry photo gives wrong results. A warning is shown if the face cannot be detected clearly.",
+    "yanlisFotoGenel": "⚠️ A wrong or blurry photo gives wrong results.",
     "yarimCekimGeriAlindi": "Your unfinished photo was recovered. Press \"Evaluate\" to evaluate it.",
     "yuzAgrisi": {
       "altBaslik": "Measures the pain-expression points on the face (ears, eyes, whiskers …).",
@@ -1205,14 +1208,17 @@
     "denetimKapaliUyari": "⚠️ The check is off: a photo uploaded to the wrong module also produces a result, and that result will be misleading.",
     "elenenKuyular": "{{n}} grid cells were not counted as wells (score below {{esik}}): {{kuyular}}",
     "etkin": {
+      "a1Kose": "A1 corner {{kose}}",
       "alanOrani": "area ratio",
       "baslik": "⚙️ This result was produced with changed settings: {{ayarlar}}",
+      "boyaliKontrol": "stained control {{kuyular}}",
       "dairesellik": "circularity",
       "denetim": "check {{etiket}} {{deger}}",
       "denetimKapali": "check OFF",
       "guven": "confidence",
       "kucultme": "downscaling {{a}}×{{b}} → {{c}}×{{d}}",
-      "kuyuSkor": "well score threshold {{deger}}"
+      "kuyuSkor": "well score threshold {{deger}}",
+      "saglikliKontrol": "healthy control {{kuyular}}"
     },
     "gelismis": " ⚙️ Advanced (research) settings",
     "gelismisAc": "Opens the detection and verification thresholds",
@@ -1249,11 +1255,14 @@
       "baslikDogrulanmamis_other": "{{count}} wells · {{nc}} possible cancer, {{n_healthy}} healthy (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_one": "{{count}} well · no cancer finding (no control well — unverified)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} wells · no cancer finding (no control well — unverified)",
+      "baslikKontrolYanlis_one": "{{count}} well · a control well came out wrong, do not use this result",
+      "baslikKontrolYanlis_other": "{{count}} wells · a control well came out wrong, do not use this result",
       "baslik_one": "{{count}} well · {{nc}} cancer, {{n_healthy}} healthy",
       "baslik_other": "{{count}} wells · {{nc}} cancer, {{n_healthy}} healthy",
       "kanserSiniflandi_one": "Cancer was classified in {{count}} well. A 3D position is listed below for each well.",
       "kanserSiniflandi_other": "Cancer was classified in {{count}} wells. A 3D position is listed below for each well.",
-      "kanserYok": "No cancer finding was classified in the wells."
+      "kanserYok": "No cancer finding was classified in the wells.",
+      "kontrolYanlisMetin": "The control well whose result you know was misclassified, so the cancer / healthy results of the other wells cannot be trusted either. Check the control wells and the light, then take the photo again."
     },
     "tekilKipNotu": "If the image shows single petri dishes rather than a 24-well plate, choose the \"Single petri dishes\" mode.",
     "tespitYokMetin": "Try photographing the plate so that it fills the frame, from directly above and well lit.",

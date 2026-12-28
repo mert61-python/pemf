@@ -2,7 +2,7 @@
 /**
  * UX-022 (istem 136B G5-AI): termal ısı haritası termal görüntünün kendi kırmızı-sarısıyla karışıyordu, ölçeği yoktu, başlığı
  * büyük harfle ~26 sözcüktü. Sunucu artık termal haritayı TEK RENK KONTUR çizer ve `xai_gosterim: "kontur"` döner
- * (backend/ai/tests/test_UX022_*.py). Arayüz: konturlu haritada başlık KISA ("Modelin dikkat ettiği bölge" + açıklanan karar) ve altında
+ * (backend/ai/tests/test_UX022_*.py). Arayüz: konturlu haritada başlık KISA ("MODELİN DİKKAT ETTİĞİ BÖLGE" + açıklanan karar) ve altında
  * "ince ↔ kalın" ölçeği. KARŞIT: `xai_gosterim` yoksa (eski sunucu, jet harita) eski başlık kalır, ölçek YAZILMAZ.
  */
 let mockMode = "veterinarian";
@@ -94,31 +94,31 @@ describe("UX-022: konturlu termal harita — kısa başlık + ince ↔ kalın ö
 
   it("Hasta + kontur → 'Modelin dikkat ettiği bölge — “riskli” kararı' + ölçek; eski uzun başlık YOK", async () => {
     const u = await termalAnalizi({ ...KONTUR, xai_hedef: "Sick", prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
-    await waitFor(() => expect(u.queryByText("Modelin dikkat ettiği bölge — “riskli” kararı")).not.toBeNull());
-    expect(u.queryByText(/Isı haritası — /)).toBeNull(); // eski uzun başlık (üret düğmesi "Isı haritası üret" kalır)
+    await waitFor(() => expect(u.queryByText("MODELİN DİKKAT ETTİĞİ BÖLGE — “RİSKLİ” KARARI")).not.toBeNull());
+    expect(u.queryByText(/ISI HARİTASI — /)).toBeNull(); // eski uzun başlık (üret düğmesi "Isı haritası üret" kalır)
     expect(olcek(u)).not.toBeNull();
     expect(olcek(u).props.children).toBe("Camgöbeği çizgi: ince = az etkili ↔ kalın = çok etkili. Öteki renkler görüntünün kendi sıcaklık renkleridir.");
   });
 
   it("Sağlıklı + kontur → '… “sağlıklı” kararı' + ölçek", async () => {
     const u = await termalAnalizi({ ...KONTUR, xai_hedef: "Healthy", prediction: { label: "Healthy", confidence: 0.99, probability_sick: 0.01 } });
-    await waitFor(() => expect(u.queryByText("Modelin dikkat ettiği bölge — “sağlıklı” kararı")).not.toBeNull());
+    await waitFor(() => expect(u.queryByText("MODELİN DİKKAT ETTİĞİ BÖLGE — “SAĞLIKLI” KARARI")).not.toBeNull());
     expect(olcek(u)).not.toBeNull();
   });
 
   it("kontur + karar iddiası yok (sınıf ayırmayan yöntem) → yalnız 'Modelin dikkat ettiği bölge'", async () => {
     const u = await termalAnalizi({ ...KONTUR, prediction: { label: "Healthy", confidence: 0.99, probability_sick: 0.01 } });
-    await waitFor(() => expect(u.queryByText("Modelin dikkat ettiği bölge")).not.toBeNull());
-    expect(u.queryByText(/kararı$/)).toBeNull();
+    await waitFor(() => expect(u.queryByText("MODELİN DİKKAT ETTİĞİ BÖLGE")).not.toBeNull());
+    expect(u.queryByText(/KARARI$/)).toBeNull();
     expect(olcek(u)).not.toBeNull();
   });
 
   it("KARŞIT: xai_gosterim YOK (eski sunucu, jet harita) → eski başlık, ölçek YAZILMAZ", async () => {
     const u = await termalAnalizi({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_hedef: "Sick",
       prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
-    await waitFor(() => expect(u.queryByText(/Isı haritası — modeli “Riskli” kararına/)).not.toBeNull());
+    await waitFor(() => expect(u.queryByText(/ISI HARİTASI — MODELİ “RİSKLİ” KARARINA/)).not.toBeNull());
     expect(olcek(u)).toBeNull();
-    expect(u.queryByText(/Modelin dikkat ettiği bölge/)).toBeNull();
+    expect(u.queryByText(/MODELİN DİKKAT ETTİĞİ BÖLGE/)).toBeNull();
   });
 
   it("İngilizce: kısa başlık + ölçek", async () => {
@@ -130,7 +130,7 @@ describe("UX-022: konturlu termal harita — kısa başlık + ince ↔ kalın ö
     fireEvent.press(u.getByText(/Generate heat map \(the regions the model looked at/));
     fetchYaniti({ ...KONTUR, xai_hedef: "Sick", prediction: { label: "Sick", confidence: 0.97, probability_sick: 0.97 } });
     await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
-    await waitFor(() => expect(u.queryByText("Where the model focused — “at risk” decision")).not.toBeNull());
+    await waitFor(() => expect(u.queryByText("WHERE THE MODEL FOCUSED — “AT RISK” DECISION")).not.toBeNull());
     expect(olcek(u).props.children).toBe("Cyan line: thin = little influence ↔ thick = strong influence. The other colors are the image's own temperature colors.");
   });
 });

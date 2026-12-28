@@ -114,7 +114,7 @@ async function hekimSesAnalizi(guvenilir: boolean) {
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("En olası 3 durum"); // ARA: hekim modülünün sonuç kutusu çizildi
+  expect(s.metin()).toContain("EN OLASI 3 DURUM"); // ARA: hekim modülünün sonuç kutusu çizildi
 }
 
 async function ctAnalizi(tas: number, bobrek: number, kist: number) {
@@ -127,7 +127,7 @@ async function ctAnalizi(tas: number, bobrek: number, kist: number) {
   await s.bosalt(10);
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("Tespit sayıları"); // ARA: CT sonuç kutusu çizildi
+  expect(s.metin()).toContain("TESPİT SAYILARI"); // ARA: CT sonuç kutusu çizildi
 }
 
 test("KRİTİK B-6.31: hekim Kedi Sesi — sunucu `guvenilir: false` derse 'güvenilir değil' uyarısı GÖRÜNÜR", async () => {
@@ -202,6 +202,6 @@ test("SINIR B-6.31: `guvenilir` alanı YOK — 'güvenilir değil' uyarısı Ç�
   await s.metneTikla("Ses Yükle");
   await s.metneTikla("Değerlendir");
   await s.bosalt(10);
-  expect(s.metin()).toContain("En olası 3 durum"); // ARA: hekim modülünün sonuç kutusu çizildi
+  expect(s.metin()).toContain("EN OLASI 3 DURUM"); // ARA: hekim modülünün sonuç kutusu çizildi
   expect(s.metin()).not.toContain("Bu sonuç güvenilir değil");
 });
