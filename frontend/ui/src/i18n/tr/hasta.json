@@ -69,6 +69,7 @@
   "gozlem": {
     "baslik": "Seans Gözlem Notu",
     "baslikNumune": "Örnek Gözlem Notu",
+    "bitti": "Seans bitti.",
     "ekGozlem": "Ek gözlemler…",
     "ekGozlemNumune": "Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)",
     "gerekceYok": "Gerekçe bildirilmedi.",
@@ -82,6 +83,7 @@
     "satirAc": "Gözlem notu ekle (isteğe bağlı)",
     "satirAcNumune": "Örnek gözlem notu ekle (isteğe bağlı)",
     "satirAtla": "Gözlem notunu atla",
+    "tamamlandi": "Seans tamamlandı.",
     "tepki": {
       "endiseli": "Endişeli",
       "hareketEtti": "Hareket etti",
@@ -111,6 +113,7 @@
     "sekmeyeGit": "{{ekle}} — {{menu}} ekranına git"
   },
   "kart": {
+    "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Belirtilmemiş",
     "grup": "Grup: {{grup}}",
     "kaydeden": "Kaydeden: {{eposta}}",

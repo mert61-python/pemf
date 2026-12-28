@@ -35,6 +35,7 @@ import { sonAnalizOzeti } from "@/utils/sonAnaliz";
 import { takipSerisiKur } from "@/utils/takipSerisi";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { dilSec } from "@/i18n";
+import { colors } from "@/theme/tokens";
 
 const depo = { setItem: async () => undefined };
 const dil = (d: "tr" | "en") => act(async () => { await dilSec(d, depo); });
@@ -92,7 +93,7 @@ it("SurusKipiSecici: her yazı ≥ 12 px; kip yazısı kutusunun zemininde ≥ 4
     expect(b.height).toBeUndefined(); // sabit yükseklik üç satırı (no · kip · 🔒) kırpar
     expect(Number(b.minHeight)).toBeGreaterThanOrEqual(44);
     const y = within(kutu).getByText(kip);
-    expect(karsitlik(String(bicim(y).color), String(b.backgroundColor))).toBeGreaterThanOrEqual(4.5);
+    expect(karsitlik(String(bicim(y).color), String(b.backgroundColor ?? colors.surface))).toBeGreaterThanOrEqual(4.5); // boyasız kutu panelin zemininde
   }
 });
 

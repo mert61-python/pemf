@@ -27,11 +27,11 @@ export interface PageProps {
 export function Page({ children, side, sideFirst, width = "full", testID }: PageProps) {
   const s = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
-  if (!side) return <View style={[s.page, width === "reading" && s.reading]} testID={testID}>{children}</View>;
-  const beside = contentWidth >= SIDE_BY_SIDE_MIN;
-  const aside = <View style={beside ? s.side : s.stacked} testID={testID ? `${testID}-side` : undefined}>{side}</View>;
+  const beside = !!side && contentWidth >= SIDE_BY_SIDE_MIN;
+  const aside = side ? <View style={beside ? s.side : s.stacked} testID={testID ? `${testID}-side` : undefined}>{side}</View> : null;
+  // Ağaç her durumda aynı: yan sütun gelip gidince (sekme değişti, pencere daraldı) içerik yeniden kurulmaz, yazılan kaybolmaz.
   return (
-    <View style={[s.page, beside && s.columns]} testID={testID}>
+    <View style={[s.page, beside && s.columns, !side && width === "reading" && s.reading]} testID={testID}>
       {!beside && sideFirst ? aside : null}
       <View style={beside ? s.main : s.stacked}>{children}</View>
       {beside || !sideFirst ? aside : null}

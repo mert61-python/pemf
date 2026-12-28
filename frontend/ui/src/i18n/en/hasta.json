@@ -69,6 +69,7 @@
   "gozlem": {
     "baslik": "Session Observation Note",
     "baslikNumune": "Sample Observation Note",
+    "bitti": "Session ended.",
     "ekGozlem": "Additional observations…",
     "ekGozlemNumune": "Sample observation (color, turbidity, liquid level, contamination…)",
     "gerekceYok": "No reason was given.",
@@ -82,6 +83,7 @@
     "satirAc": "Add an observation note (optional)",
     "satirAcNumune": "Add a sample observation note (optional)",
     "satirAtla": "Skip the observation note",
+    "tamamlandi": "Session completed.",
     "tepki": {
       "endiseli": "Anxious",
       "hareketEtti": "Moved around",
@@ -111,6 +113,7 @@
     "sekmeyeGit": "{{ekle}} — go to the {{menu}} screen"
   },
   "kart": {
+    "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Not specified",
     "grup": "Group: {{grup}}",
     "kaydeden": "Saved by: {{eposta}}",

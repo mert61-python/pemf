@@ -51,7 +51,7 @@ jest.mock("@/components/domain/SessionProgressCard", () => {
 });
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 const mockGorunur: boolean[] = [];
 let mockModal: { visible?: boolean; session?: unknown } = {};
 jest.mock("@/components/domain/ObservationNotesModal", () => ({

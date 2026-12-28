@@ -103,7 +103,7 @@ async function miaAnalizleri() {
 it("KRİTİK E08: Mia → Pamuk: önceki hastanın fotoğrafı, ses dosyası ve üç sonucu ekranda KALMAZ", async () => {
   await miaAnalizleri();
   await hastaSec(s, "Pamuk");
-  expect(s.metin()).toContain("Evcil Hayvanım:Pamuk"); // ARA: seçim gerçekten değişti
+  expect(s.metin()).toContain("Pamuk · Kedi"); // ARA: seçim gerçekten değişti
   expect(metinVar("Değerlendir")).toBe(false); // Mia'nın fotoğrafı yüklü değil → "Değerlendir" yok
   expect(s.metin()).not.toContain("Ağrı puanı:");
   expect(s.metin()).not.toContain("Yapay zekâ yorumu");

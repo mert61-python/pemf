@@ -193,7 +193,7 @@ describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
     const u = ciz();
     await bosalt();
     expect(u.getByTestId("pet-baslik").props.children).toBe("Pamuk nasıl?");
-    expect(u.queryByText(T("kabuk.menu.akilliTeshis"))).toBeNull();
+    expect(u.queryByText("Yapay zekâ ile ön değerlendirme")).toBeNull(); // eski sayfa alt başlığı
     expect(u.queryByText(T("ai.hayvanSahibi.aciklama"))).not.toBeNull();
   });
 

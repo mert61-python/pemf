@@ -49,7 +49,7 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 let mockModal: { visible?: boolean; session?: unknown } = {};
 jest.mock("@/components/domain/ObservationNotesModal", () => ({
   ObservationNotesModal: (p: { visible?: boolean; session?: unknown }) => {

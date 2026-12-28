@@ -93,7 +93,7 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest
 // ⚠️ `SessionProgressCard` MOCK'LANMAK ZORUNDA: onun içinde de "Durdur" metni var →
 // `getByText` ÇOKLU EŞLEŞME hatası verirdi.
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
@@ -104,6 +104,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const mockYollar = () => mockCagrilar.map((c) => c.yol).sort();
 
@@ -195,6 +196,7 @@ it("SAHİP KARARI: guard KALICI kilit değil — tur bitince yeniden basılabili
     for (const c of mockCagrilar) c.res({ status: "success" });
   });
 
+  laterPress(); // ikinci basış ayrı ve bilinçli: çift dokunuş koruması devreye girmesin
   fireEvent.press(u.getByText("Durdur"));
   await act(async () => {});
 

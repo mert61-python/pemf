@@ -45,12 +45,13 @@ const mockPanel: { sessionPerson?: string }[] = [];
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: (p: { sessionPerson?: string }) => { mockPanel.push(p); return null; } }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { textOf } from "./controlScreenKit";
 
 let govdeler: Record<string, unknown>[];
 const yanit = (o: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => o, text: async () => JSON.stringify(o) });
@@ -80,7 +81,7 @@ async function topluBaslat(u: ReturnType<typeof render>) {
 it("KRİTİK: hesaptaki ad Başlat'ın yanında yazar ve seansla gönderilir", async () => {
   const u = await ekran();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-sekme-manual")); });
-  expect(u.getByTestId("kontrol-seansi-yapan").props.children).toBe("Veteriner: Ada Demir");
+  expect(textOf(u.getByTestId("kontrol-seansi-yapan"))).toBe("Veteriner: Ada Demir");
   await topluBaslat(u);
   expect(govdeler).toHaveLength(1);
   expect(govdeler[0]).toMatchObject({ patient_id: "p1", operator_email: "v@x.com", operator_name: "Ada Demir" });
@@ -89,8 +90,9 @@ it("KRİTİK: hesaptaki ad Başlat'ın yanında yazar ve seansla gönderilir", a
 it("PIN'le seçilen hekim varsa onun adı yazar ve gider", async () => {
   mockEtkin = { email: "can@x.com", display_name: "Dr. Can" };
   const u = await ekran();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-sekme-manual")); });
+  expect(textOf(u.getByTestId("kontrol-seansi-yapan"))).toBe("Veteriner: Dr. Can");
   await topluBaslat(u);
-  expect(u.getByTestId("kontrol-seansi-yapan").props.children).toBe("Veteriner: Dr. Can");
   expect(govdeler[0].operator_name).toBe("Dr. Can");
 });
 
@@ -103,13 +105,18 @@ it("KRİTİK KARŞIT: hayvan sahibinde satır yok, ad GÖNDERİLMEZ", async () =
 
 it("GEÇ GELEN VERİ: hesap adı sonradan gelir → satır çizilir; ad yokken gövdeye alan eklenmez", async () => {
   mockProfil = undefined;
-  const u = await ekran();
-  await topluBaslat(u);
-  expect(u.queryByTestId("kontrol-seansi-yapan")).toBeNull();
+  const adsiz = await ekran();
+  await topluBaslat(adsiz);
   expect(govdeler[0]).not.toHaveProperty("operator_name");
+  adsiz.unmount();
+  const u = await ekran();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-sekme-manual")); });
+  expect(u.queryByTestId("kontrol-seansi-yapan")).toBeNull();
   mockProfil = { first_name: "Ada", last_name: "Demir" };
   await act(async () => { u.rerender(<ControlScreen />); });
-  expect(u.getByTestId("kontrol-seansi-yapan").props.children).toBe("Veteriner: Ada Demir");
+  expect(textOf(u.getByTestId("kontrol-seansi-yapan"))).toBe("Veteriner: Ada Demir");
+  await topluBaslat(u);
+  expect(govdeler[1]).toMatchObject({ operator_name: "Ada Demir" });
 });
 
 it("AI Pro paneline aynı ad geçer (onay penceresi yazar, onayla gönderir)", async () => {

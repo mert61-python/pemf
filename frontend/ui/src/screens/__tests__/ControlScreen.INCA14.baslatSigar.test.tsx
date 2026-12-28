@@ -55,7 +55,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -69,7 +69,7 @@ import { StyleSheet } from "react-native";
 
 import { ControlScreen } from "@/screens/ControlScreen";
 
-type Stil = { flexWrap?: string; flex?: number; flexGrow?: number; flexBasis?: number; flexDirection?: string };
+type Stil = { flexWrap?: string; flex?: number; flexGrow?: number; flexBasis?: number; flexDirection?: string; width?: unknown };
 const stil = (el: { props: { style?: unknown } } | null) => (StyleSheet.flatten(el?.props.style as never) ?? {}) as Stil;
 
 async function manuel() {
@@ -79,29 +79,27 @@ async function manuel() {
 }
 
 describe("INC-A-14 + SHP-14 c — Kontrol Başlat düğmeleri telefonda kesilmez", () => {
-  it.each([["Toplu Başlat"], ["Bobin Ayarlarıyla Başlat"], ["Durdur"]])("KRİTİK: '%s' metni satır sınırına kilitli değil", async (ad) => {
+  it.each([["Toplu Başlat"], ["Bobin Ayarlarıyla Başlat"], ["Durdur"]])("KRİTİK: '%s' metni tek satıra kilitli değil (iki satıra iner, sığmazsa küçülür)", async (ad) => {
     const s = await manuel();
-    expect(s.getByText(ad).props.numberOfLines).toBeUndefined();
+    expect(s.getByText(ad).props).toMatchObject({ numberOfLines: 2, adjustsFontSizeToFit: true });
   });
 
-  it("KRİTİK: iki Başlat'ın satırı sarar; hücreler sabit ikiye bölünmez (esnek taban genişliği)", async () => {
+  it("KRİTİK: iki Başlat alt alta, panelin tam eninde (yan yana ikiye bölünmez)", async () => {
     const s = await manuel();
     const satir = s.getByTestId("kontrol-baslat-satiri");
-    expect(stil(satir).flexDirection).toBe("row");
-    expect(stil(satir).flexWrap).toBe("wrap");
+    expect(stil(satir).flexDirection ?? "column").toBe("column");
     const hucreler = s.getAllByTestId("kontrol-baslat-hucre");
     expect(hucreler).toHaveLength(2);
     for (const h of hucreler) {
       expect(stil(h).flex).toBeUndefined();
-      expect(stil(h).flexGrow).toBe(1);
-      expect(stil(h).flexBasis ?? 0).toBeGreaterThanOrEqual(180); // 360 px telefonda iki hücre yan yana sığmaz → alt alta, tam genişlik
+      expect(stil(h).width).toBe("100%"); // telefonda ve bilgisayarda düğme panelin tam eninde
     }
     expect(s.getByTestId("kontrol-baslat-satiri").findAllByProps({ testID: "kontrol-bobin-ayarlariyla-baslat" }).length).toBeGreaterThan(0);
   });
 
-  it("KRİTİK: Durdur'un satırı da sarar (Parametreleri Uygula yanında)", async () => {
+  it("KRİTİK: Durdur da kendi sırasında ve tam enli (Parametreleri Uygula'nın altında)", async () => {
     const s = await manuel();
-    expect(stil(s.getByTestId("kontrol-durdur-satiri")).flexWrap).toBe("wrap");
-    expect(stil(s.getByTestId("kontrol-durdur-hucre")).flexGrow).toBe(1);
+    expect(stil(s.getByTestId("kontrol-durdur-satiri")).flexDirection ?? "column").toBe("column");
+    expect(stil(s.getByTestId("kontrol-durdur-hucre")).width).toBe("100%");
   });
 });

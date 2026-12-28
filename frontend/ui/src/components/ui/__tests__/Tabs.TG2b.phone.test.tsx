@@ -1,0 +1,49 @@
+// Author: mertaygn, cglrgrkn
+/** Telefonda sekmeler tek sırada: simge üstte, kısa ad altta (tasarım s. 140, 144); büyük yazıda iki sıraya iner, ad kesilmez. */
+import React from "react";
+import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { Star } from "lucide-react-native";
+import { Tabs } from "@/components/ui/Tabs";
+
+const windowSize = (width: number, height: number, fontScale = 1) =>
+  jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale });
+const style = (node: { props: { style?: unknown } }) => StyleSheet.flatten(node.props.style as never) as { flexBasis?: number | string; flexDirection?: string };
+const items = (short = true) => [
+  { key: "preset", label: "Hazır ayar (literatür)", shortLabel: short ? "Hazır ayar" : undefined, icon: <Star />, testID: "t-preset" },
+  { key: "manual", label: "Manuel", testID: "t-manual" },
+  { key: "saved", label: "Kayıtlı ayarım", shortLabel: short ? "Kayıtlı" : undefined, testID: "t-saved" },
+  { key: "broken", label: "Bozuk", disabled: true, testID: "t-broken" },
+];
+const draw = (short?: boolean, onChange = jest.fn()) => render(<Tabs items={items(short)} value="manual" onChange={onChange} />);
+
+it("telefonda kısa ad yazar, sesli okumada tam ad; genişte tam ad", () => {
+  windowSize(390, 844);
+  const phone = draw();
+  expect(phone.getByText("Hazır ayar")).toBeTruthy();
+  expect(phone.getByLabelText("Hazır ayar (literatür)")).toBeTruthy();
+  expect(style(phone.getByTestId("t-preset"))).toMatchObject({ flexDirection: "column", flexBasis: 0 });
+  phone.unmount();
+  windowSize(1280, 800);
+  const wide = draw();
+  expect(wide.getByText("Hazır ayar (literatür)")).toBeTruthy();
+  expect(style(wide.getByTestId("t-preset")).flexDirection).toBe("row");
+});
+
+it("yazı büyütülünce dört sekme iki sıraya iner; kısa adı olmayan sekme çubuğu eskisi gibi kalır", () => {
+  windowSize(360, 800, 2);
+  const large = draw();
+  expect(style(large.getByTestId("t-preset"))).toMatchObject({ flexDirection: "column", flexBasis: "40%" });
+  large.unmount();
+  expect(style(draw(false).getByTestId("t-preset")).flexDirection).toBe("row");
+});
+
+it("kapalı sekme basılmaz ve kapalı olduğunu söyler", () => {
+  const onChange = jest.fn();
+  const u = draw(true, onChange);
+  fireEvent.press(u.getByTestId("t-broken"));
+  expect(onChange).not.toHaveBeenCalled();
+  expect(u.getByTestId("t-broken").props.accessibilityState).toEqual({ selected: false, disabled: true });
+  fireEvent.press(u.getByTestId("t-saved"));
+  expect(onChange).toHaveBeenCalledWith("saved");
+});

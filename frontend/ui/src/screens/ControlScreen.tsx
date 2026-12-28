@@ -5,19 +5,34 @@
  * Python unified_control_window.py'nin React karşılığı.
  * Sekmeler: Otomatik Mod | Manuel Mod | AI Pro
  */
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, type ReactElement } from "react";
 import { useOperator } from "@/context/OperatorContext";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import {
-  Text,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-} from "react-native";
-import { colors, spacing, typography, radius, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
+} from "lucide-react-native";
+import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
+import { COMPACT_CONTENT } from "@/theme/layout";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useTapGuard } from "@/hooks/useTapGuard";
+import { Button } from "@/components/ui/Button";
+import { CabinDrawing } from "@/components/ui/CabinDrawing";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { CoilPicker } from "@/components/ui/CoilPicker";
+import { List } from "@/components/ui/ListRow";
+import { LockReason } from "@/components/ui/LockReason";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { Panel, Section } from "@/components/ui/Panel";
+import { StopLabel } from "@/components/ui/StopLabel";
+import { Tabs } from "@/components/ui/Tabs";
+import { TextField } from "@/components/ui/TextField";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { sessionStopStyles } from "@/screens/sessionStopStyles";
 import { emitToast } from "@/services/toastBridge";
 import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
-import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
+import type { ActiveTreatment, BaslatmaTuru } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
 import { useSessionClock } from "@/hooks/useSessionClock";
@@ -28,7 +43,9 @@ import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
 import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
-import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
+import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
+import { CoilTable } from "@/components/domain/CoilTable";
+import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/durdurmaTeyidi";
 import { clampTherapyParams } from "@/services/therapyLimits";
@@ -37,29 +54,32 @@ import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
 import { modelleriAl } from "@/components/domain/aiProProfilleri";
-import { useUserMode } from "@/context/UserModeContext";
+import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { sessionPerson, sessionPersonLine } from "@/utils/reportIdentity";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { AlanHaritasiKarti } from "@/components/domain/AlanHaritasiKarti";
 import { ModulPaneli, ModulSecici } from "@/components/domain/ModulSecici";
 import { PatientGate } from "@/components/domain/PatientGate";
+import { PatientPickerOutlet } from "@/components/domain/PatientPickerOutlet";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
-import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { kipOzeti, SurusKipiSecici } from "@/components/domain/SurusKipiSecici";
-import { KayitliAyarim } from "@/components/domain/KayitliAyarim";
+import { useSavedSettings } from "@/components/domain/KayitliAyarim";
 import { bobinListesi, type Sablon } from "@/services/seansSablonlari";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/bobinGorunurlugu";
 import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
 import { akimOlcumuAcik } from "@/utils/olculenAlan";
 import { hedefEtiketi } from "@/utils/seansDegerEtiketi";
 import { useTranslation } from "react-i18next";
-import i18n from "i18next";
+import type { TFunction } from "i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
-import { adVeSahip } from "@/utils/hastaKimligi";
+import { adVeSahip, sahipYazisi } from "@/utils/hastaKimligi";
+import { cabinContent } from "@/utils/cabinContent";
+import { clockText } from "@/utils/clockText";
+import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
-import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
+import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 import { latchNotice } from "@/services/latchNotice";
 
@@ -87,14 +107,6 @@ type BobinOkumasi = BobinParametresi & { durationMinutes: number };
  * ⚠️ AI PRO AYRI KALIR: o, kameradan organ lokalizasyonu yapan ve bobin başına doz üreten
  * KAPALI-DÖNGÜ sistemdir — `auto_preset` ile hiçbir ortak yolu yoktur.
  */
-const TABS: { key: TabKey; label: string; icon: string }[] = [
-  // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
-  { key: "automatic", get label() { return i18n.t("kontrol.sekme.hazirAyar"); }, icon: "🤖" },
-  // SHP-12 c (a): "🎛" renkli emoji (koyu gri düğmeler) koyu zeminde görünmüyordu → metin sunumlu glif, sekme yazısının renginde.
-  { key: "manual",    get label() { return i18n.t("kontrol.sekme.manuel"); },   icon: "⚙\uFE0E" },
-  { key: "sablon",    get label() { return i18n.t("kontrol.sekme.kayitliAyarim"); }, icon: "★" },
-  { key: "aipro",     get label() { return i18n.t("kontrol.sekme.aiPro"); },   icon: "🎯" },
-];
 
 // ─── Target conditions ─────────────────────────────────────────────────────
 /** UX-014: sunucunun (`hybrid_recommender.CLINICAL_PROTOCOLS.evidence`) bildirdiği kanıt düzeyleri — başka değer YAZILMAZ (uydurulmaz). */
@@ -107,6 +119,8 @@ const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "med
 const ILETI_AD_SINIRI = 20;
 /** Hazır ayar'ın CİHAZA giden alanları ("Yoğunluk (kayıt)" yalnız kayda yazılır). */
 const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
+/** Kalan süre en çok bu kadarken biten seans "tamamlandı" sayılır (son sayaç adımı + ağ gecikmesi). */
+const BITIS_PAYI_SN = 3;
 /** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
 const GENEL_DOZ = "default_wellness";
 
@@ -122,19 +136,14 @@ const AUTO_TARGETS = [
 export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
-  const { isCompact } = useResponsive(); // yalnız sekme çubuğunun payları
+  const design = useDesign();
+  const styles = useDesignStyles(createStyles);
+  const { contentWidth, isLandscapePhone } = useResponsive();
   const { snapshot, telemetryStale, wsConnected, haveRealData, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
   const eslesmemis = useEslesmemis(); // DA-13: eşleştirilmemiş telefonda neden ve düğme ("önce bağlanın" ne yapılacağını söylemez)
-  const onceBaglanin = baglantiYok && eslesmemis ? (
-    <TouchableOpacity style={styles.eslesmeSatiri} onPress={eslesmeRehberiniAc} accessibilityRole="button" testID="kontrol-eslesme">
-      <Text style={styles.onceBaglanin}>{t("kabuk.baglanti.eslesmemis")}</Text>
-    </TouchableOpacity>
-  ) : baglantiYok ? (
-    <Text style={styles.onceBaglanin} testID="kontrol-once-baglanin">{t("kontrol.ekran.onceBaglanin")}</Text>
-  ) : null;
   // D1.89: WS'teki AKTİF seans (ölçülen yoğunluk + AI Pro duty temsili bunun alanlarıdır). Etkin değilse null.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
   const { selectedPatient, kontrolHafizasi } = useAppNav();
@@ -190,9 +199,6 @@ export function ControlScreen() {
   // ⚠️ Bazı testler `useUserMode`u yalnız `{ userMode }` ile mock'lar; liste bilinmeyen profilde
   // kediye düşer → ESKİ veteriner davranışı korunur.
   const aiProModelleri = modelleriAl(userMode);
-  const aiProBaslik = aiProModelleri.includes("kedi")
-    ? t("kontrol.ekran.aiProKamera")
-    : t("kontrol.ekran.aiProFantomPetri");
 
   // ── Otomatik Mod state ─────────────────────────────────────────────────
   // INC-B-40 (1) (Y701 · Y469 "hasta seçimi değerleri silmemeli"): hedef + doz + kaynak satırı Kontrol belleğinden (Manuel'in eşi).
@@ -276,6 +282,12 @@ export function ControlScreen() {
       return next;
     });
   }, []);
+
+  const bobinSecimEtiketi = (id: number, bagli: boolean) => t("kontrol.ekran.bobinSecimEtiketi", {
+    id,
+    secim: selectedCoils.has(id) ? t("kontrol.ekran.secili") : t("kontrol.ekran.seciliDegil"),
+    baglanti: bagli ? t("kontrol.ekran.cevrimici") : t("kontrol.ekran.cevrimdisi"),
+  });
 
   const patientName = selectedPatient?.name || snapshot.patient?.name || "";
   // INC-B-38 (1): seans SÜRERKEN ad SEANSIN hastasıdır (canlı durum; Ana Ekran'ın INC-A-40 kuralı) — son SEÇİLEN hasta başka hayvan olabilir
@@ -495,7 +507,7 @@ export function ControlScreen() {
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
-  const seansiYapanSatiri = seansiYapan ? <Text style={styles.hint} testID="kontrol-seansi-yapan">{sessionPersonLine(userMode, seansiYapan)}</Text> : null;
+  const seansiYapanSatiri = seansiYapan ? <Text style={styles.quiet} testID="kontrol-seansi-yapan">{sessionPersonLine(userMode, seansiYapan)}</Text> : null;
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
@@ -505,17 +517,11 @@ export function ControlScreen() {
     ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
     : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
-    <View style={[styles.suruyorSatiri, seansBayat && styles.suruyorSatiriBayat]} testID="kontrol-seans-suruyor">
-      <Text style={styles.suruyorMetin}>
-        {suruyorMetni}
-      </Text>
-      {durdurlu ? (
-        <TouchableOpacity style={styles.suruyorDurdur} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur"
-          accessibilityRole="button" accessibilityLabel={t("seans.kart.durdurEtiketi")}>
-          <Text style={styles.suruyorDurdurYazi}>{sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}</Text>
-        </TouchableOpacity>
-      ) : null}
-    </View>
+    <Notice tone={seansBayat ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
+      action={durdurlu ? (
+        <Button variant="dangerOutline" icon={<Square />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
+          accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
+      ) : undefined} />
   ) : null);
 
   const handleStartAuto = async () => {
@@ -879,7 +885,13 @@ export function ControlScreen() {
     patientName: string; mode?: string; frequency?: number; intensity?: number; durationMinutes?: number; obsKey?: number;
     /** D1.66: notun yazılacağı seansın DB kimliği. */
     dbSessionId?: number | null;
+    /** Seans planlanan süreyi doldurdu mu; doldurmadıysa kaç saniye sürdü (satırda yazar). */
+    tamam?: boolean;
+    gecenSn?: number;
   };
+  /** Süren seansın son görülen geçen / kalan süresi — bitince sayaç sıfırlanır, satır ne kadar sürdüğünü buradan yazar. */
+  const sonSureRef = useRef({ gecenSn: 0, kalanSn: 0 });
+  if (isActive) sonSureRef.current = { gecenSn: shownElapsed, kalanSn: shownRemaining };
   const [obsSession, setObsSession] = useState<ObsSess | null>(null);
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
@@ -905,6 +917,8 @@ export function ControlScreen() {
   const [stopRound, setStopRound] = useState(false);
   const lastSessionRef = useRef<ObsSess | null>(null);
   const prevActiveRef = useRef(isActive);
+  const baslatmaDokunusu = useTapGuard();
+  const { hold: baslatmaDokunusunuTut } = baslatmaDokunusu;
   /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
   const teyitsizDurdurmaRef = useRef(false);
   /** UX-023 gizle mantığı: yapışkan "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir). */
@@ -967,9 +981,13 @@ export function ControlScreen() {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
     // bayrağı seansı kapatmadan ÖNCE kurar. `?.`: kancayı sahte eden eski kapılar alanı vermez (teyitli sayılır).
     if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current && !durdurmaTeyitsiz?.()) {
-      setObsSession(lastSessionRef.current);
+      const { gecenSn, kalanSn } = sonSureRef.current;
+      setObsSession({ ...lastSessionRef.current, gecenSn, tamam: (lastSessionRef.current.durationMinutes ?? 0) > 0 && kalanSn <= BITIS_PAYI_SN });
     }
-    if (prevActiveRef.current && !isActive) setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
+    if (prevActiveRef.current && !isActive) {
+      setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
+      baslatmaDokunusunuTut(); // BG92: Durdur'a çift basışın ikincisi, yerine gelen Başlat'a gitmesin
+    }
     prevActiveRef.current = isActive;
   }, [isActive]);
 
@@ -1010,6 +1028,9 @@ export function ControlScreen() {
     const kisa = { ad: harfler.length > ILETI_AD_SINIRI ? `${harfler.slice(0, ILETI_AD_SINIRI - 1).join("")}…` : s.ad, dugme: baslatDugmesi(s) };
     emitToast(kipFarki(s).length > 0 ? t("kontrol.sablon.iletiKipFarkli", kisa) : t("kontrol.sablon.iletiYuklendi", kisa), "info");
   };
+  const kayitliAyarlar = useSavedSettings(etkinModul === null && activeTab === "sablon", {
+    manuel: sablonGirdisi, kartlariAl: () => ({ ...panelDegerleriRef.current }), seansSuruyor: isActive, baglantiYok, onYukle: (s) => sablonYuklendi(s), research: userMode === "researcher",
+  });
   const baslatDugmesi = (s: Sablon): string => (s.ayar.baslatma_turu === "bobin" ? t("kontrol.ekran.bobinAyarlariylaBaslat") : t("kontrol.ekran.topluBaslat"));
   /** Ayar kaydedilirkenki kipten farklı bobinler — GEÇ GELEN VERİ: canlı durumdan her çizimde; kip bilinmiyorsa fark iddia edilmez. */
   const kipFarki = (s: Sablon): number[] => (s.ayar.unipolar ?? []).flatMap((kayitli, i) => {
@@ -1024,13 +1045,342 @@ export function ControlScreen() {
   /** INC-A-34 (VG-2): kaydın toplam süresi (benimsemede / başlatmada kurulur; süre uzayınca ESKİ kalır — kart toplamı mutabakattan alır). */
   const kayitToplamSn = treatment?.durationSec ?? 0;
 
+  const gorunur = gorunurBobinler(coils);
+  const seciliBobinler = sablonGirdisi.secili;
+  const canli = isActive || hardwareRunningOutOfSession;
+  const arastirma = userMode === "researcher";
+  const hedefYok = autoTarget === "";
+  /** `requirePatient` ile AYNI ölçüt: hangi hayvana yapıldığı bilinmeyen seans başlamaz. */
+  const hastaYok = !(selectedPatient?.id || patientName.trim());
+  const kabinIcerigi = hastaYok ? undefined : cabinContent(t, arastirma, selectedPatient?.species || snapshot.patient?.species);
+  const bagliBobinler = baglantiYok ? [] : gorunur.filter(isCoilConnected).map((c) => c.id);
+  const dozMetni = hedefYok || dozBos || autoLoading || elleDozBekliyor ? ""
+    : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: autoDuration });
+
+  // Yerleşim (tasarım s. 20–33, 140–145): genişte iki sütun; bobin tablosunun kendi eni sütun başlıklı düzeni belirler.
+  const yanYana = contentWidth >= SIDE_BY_SIDE_MIN;
+  const tabloEni = yanYana ? contentWidth - Math.min(design.layout.side, contentWidth * 0.45) - design.layout.gap : contentWidth;
+  const satirDuzeni: CoilRowLayout = design.phone ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
+  const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
+
+  const baglantiNedeni = baglantiYok && eslesmemis ? (
+    <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
+  ) : baglantiYok ? (
+    <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+  ) : null;
+  /** Kapalı "Otomatik Seansı Başlat"ın nedeni hemen üstünde (DA-07 · tasarım s. 20): bağlantı → hasta → hedef / boş alan. */
+  const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (
+    <LockReason text={hastaNedeni(t, userMode, hedefYok && !yanYana)} onPress={() => setHastaIstendi(true)} testID="kontrol-once-hasta" />
+  ) : autoLoading || !dozBos ? null : (
+    <LockReason text={hedefYok ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
+  ));
+
+  const bobinKutulari = (
+    <CoilPicker
+      coils={coils.length > 0 ? coils.map((c) => ({ ...c, connected: isCoilConnected(c) })) : BILINMEYEN_BOBINLER}
+      selected={selectedCoils}
+      onToggle={toggleCoil}
+      labelFor={(id) => bobinSecimEtiketi(id, isCoilConnected(coils.find((c) => c.id === id) ?? { id }))}
+    />
+  );
+  const seciliSayisi = <Text style={styles.quiet}>{t("kontrol.baslatma.seciliBobin", { count: seciliBobinler.length })}</Text>;
+
+  // ── Hazır ayar ──
+  const hedefVeDoz = (
+    <>
+      <Section title={t("kontrol.ekran.seansHedefi")}>
+        <View style={styles.wrap}>
+          {AUTO_TARGETS.map((hedef, i) => (
+            <Pressable
+              key={hedef}
+              style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
+              onPress={() => applyAutoPreset(hedef)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: autoTarget === hedef }}
+              testID={`kontrol-hedef-${i}`}
+            >
+              <Text style={styles.targetText}>{hedefEtiketi(t, hedef)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </Section>
+      {/* DA-07: doz hedefle gelir (öneri uçuştayken de yazılabilir). Genişte kutular baştan görünür ama hedef seçilmeden yazılamaz. */}
+      {hedefYok && !yanYana ? null : (
+        <View style={styles.wrap}>
+          <ParamField style={kutuEni} label={t("kontrol.panel.frekansHz")} unit="Hz" value={autoFreq} editable={!hedefYok} onChangeText={elleDegis("freq", setAutoFreq)} />
+          <ParamField style={kutuEni} label={t("kontrol.panel.dutyYuzde")} unit="%" value={autoDuty} editable={!hedefYok} onChangeText={elleDegis("duty", setAutoDuty)} />
+          {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
+              (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
+              TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
+              yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
+              Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
+          <ParamField style={kutuEni} label={t("kontrol.ekran.yogunlukKayit")} unit="mT" value={hedefYok ? "" : autoIntensity} editable={!hedefYok}
+            onChangeText={elleDegis("intensity", setAutoIntensity)} />
+          <ParamField style={kutuEni} label={t("kontrol.panel.sureDk")} unit={t("kontrol.sinir.birimDk")} value={autoDuration} editable={!hedefYok}
+            onChangeText={elleDegis("duration", setAutoDuration)}
+            hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
+        </View>
+      )}
+      {hedefYok && yanYana ? <InfoLine icon={<Info />} text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
+      {autoLoading && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturAliniyor")} />}
+      {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
+          INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
+      {oneriSatiri !== null && (
+        <Notice tone="warn" text={oneriMetni(oneriSatiri)} testID="kontrol-oneri-alinamadi"
+          action={oneriSatiri.hedef !== autoTarget ? (
+            <Button variant="secondary" label={t("kontrol.ekran.oneriElleSec", { hedef: hedefEtiketi(t, oneriSatiri.hedef) })}
+              onPress={() => elleDozlaSec(oneriSatiri.hedef)} testID="kontrol-oneri-elle-sec" />
+          ) : undefined} />
+      )}
+      {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
+          literatürde karşılığı yok, genel dozla devam ediliyor — operatör bunu bilmeli. */}
+      {!autoLoading && autoKaynak === GENEL_DOZ && <InfoLine warn icon={<TriangleAlert />} text={t("kontrol.ekran.literaturYok")} />}
+      {!autoLoading && autoKaynak === "literature_exact" && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturUygulandi")} />}
+      {/* UX-014: kısmi eşleşme de söylenir (eskiden hiçbir satır yoktu); kanıt düzeyi yalnız sunucu verirse. */}
+      {!autoLoading && autoKaynak === "literature_partial" && <InfoLine icon={<BookOpen />} text={t("kontrol.ekran.literaturKismi")} />}
+      {!autoLoading && autoKanit !== null && (
+        <InfoLine icon={<Info />} text={t("kontrol.ekran.kanitDuzeyi", {
+          duzey: autoKanit === "high" ? t("kontrol.ekran.kanit.high")
+            : autoKanit === "medium" ? t("kontrol.ekran.kanit.medium") : t("kontrol.ekran.kanit.low"),
+        })} />
+      )}
+    </>
+  );
+  // Seans bitince form, basılan "Durdur"un yerine gelir: çift basışın ikincisi Başlat'a gitmesin (BG92). Durdurma düğmeleri bu bölgede DEĞİL.
+  const dokunusKapisi = baslatmaDokunusu.held ? "none" : "auto";
+  const otomatikBaslat = (
+    <View style={styles.start} pointerEvents={dokunusKapisi}>
+      {otomatikNedeni}
+      {hizliHastaSecimi}
+      {seansiYapanSatiri}
+      {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
+          değerleriyle sürer). Nedeni yukarıda: "Literatür önerisi alınıyor…". */}
+      <Button
+        size="lg"
+        block
+        icon={<Play />}
+        label={t("kontrol.ekran.otomatikBaslat")}
+        onPress={handleStartAuto}
+        disabled={loading || baglantiYok || hastaYok || autoLoading || elleDozBekliyor || dozBos}
+        testID="kontrol-otomatik-baslat"
+      />
+    </View>
+  );
+  const ozetPaneli = (
+    <SessionSummaryPanel
+      cabin={{ connected: bagliBobinler, content: kabinIcerigi }}
+      subjectLabel={arastirma ? t("kontrol.baslatma.ornek") : userMode === "pet_owner" ? t("kontrol.baslatma.hayvan") : t("kontrol.baslatma.hasta")}
+      subject={patientName}
+      target={hedefYok ? "" : hedefEtiketi(t, autoTarget)}
+      dose={dozMetni}
+      coils={seciliBobinler}
+      footer={yanYana ? otomatikBaslat : undefined}
+    />
+  );
+  const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} />;
+  const hazirAyar = isActive ? (
+    <>
+      {seansSuruyorSatiri(true)}
+      {yanYana ? null : bobinTablosu}
+    </>
+  ) : yanYana ? (
+    <Panel testID="kontrol-hazir-ayar">
+      {hedefVeDoz}
+      <Section title={t("kontrol.ekran.bobinSecimi")}>
+        <View style={styles.coilLine}>{bobinKutulari}{seciliSayisi}</View>
+      </Section>
+    </Panel>
+  ) : (
+    <>
+      <View style={styles.bare} testID="kontrol-hazir-ayar">{hedefVeDoz}</View>
+      {otomatikBaslat}
+      <Panel title={t("kontrol.ekran.bobinSecimi")} action={seciliSayisi}>{bobinKutulari}</Panel>
+      {ozetPaneli}
+    </>
+  );
+
+  // ── Manuel ──
+  /** TE-14 (f): seans sürerken satırlar kilitli — neden ve gerçek yol (düğme adlarıyla) tablonun üstünde BİR kez; kaynak her çizimde seanstan okunur. */
+  const kilitNedeni = uygulaKaynagi === "toplu"
+    ? t("kontrol.ekran.kartKilidiToplu", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") })
+    : t("kontrol.ekran.kartKilidiBobin", { uygula: t("kontrol.ekran.parametreleriUygula") });
+  /* ── BOBİNLER (1–7) — FAZ 4, sahip kararı 2026-09-10 ──────────────────
+     Eskiden İKİ grup vardı: "🔌 STM32 Bobinler (1–5)" ve "📶 WiFi ESP
+     Bobinler (6–8)". Bobin 6-7 ESP8266'dan STM32'ye taşındı (PE13 / PE15,
+     firmware NUM_COILS=7, paket 120 bayt) → ayrım kalktı, TEK grup.
+
+     ⚠️ Slot 8 KOŞULLU çizilir (bkz. `gorunurBobinler`): cihaz yokken hayalet
+     bir kart göstermemek için gizli, ama ESP bağlandığında ya da o slot
+     ÇALIŞIYORKEN mutlaka görünür — görünmeyen bobin durdurulamıyordu
+     (2026-09-11 saha arızası).
+
+     ⚠️ TERMAL: hiçbir katmanda termal kesme YOK (sahip kararı A-47 + Y2;
+     istemcideki 48 °C otomatik durdurması da 2026-10-02'de kaldırıldı). Panel
+     48 °C üstünde YALNIZ görsel uyarı verir; ölçüm gelmeyen bobinde rozet
+     "ölçüm yok" (—) gösterir. Bilinçli. */
+  const bobinSatirlari = (
+    <Panel flush title={espSlotuGorunur(coils) ? t("kontrol.ekran.bobinler18") : t("kontrol.ekran.bobinler17")} action={seciliSayisi} testID="kontrol-bobinler">
+      {isActive && !baglantiYok && isStmConnected ? (
+        <View style={styles.inset}><LockReason text={kilitNedeni} testID="kontrol-kart-kilidi" /></View>
+      ) : null}
+      {gorunur.length === 0 ? <View style={styles.inset}>{bobinKutulari}</View> : null}
+      {gorunur.length > 0 && satirDuzeni === "columns" ? (
+        <CoilColumnsHeader showAdvanced={gelismisAcik} values={!(isActive && uygulaKaynagi === "toplu")} />
+      ) : null}
+      <List>
+        {gorunur.map((coil, i) => (
+          <CoilParameterPanel
+            key={coil.id}
+            coilId={coil.id}
+            layout={satirDuzeni}
+            showAdvanced={gelismisAcik}
+            selected={selectedCoils.has(coil.id)}
+            onToggleSelected={toggleCoil}
+            selectLabel={bobinSecimEtiketi(coil.id, isCoilConnected(coil))}
+            connectionNote={i === 0}
+            // INC-A-5 (UX-101): bağlantı yokken kartın durumu bilinmez → "bağlı değil" (Başlat + girişler pasif; DURDUR panelde bundan BAĞIMSIZ).
+            connected={isCoilConnected(coil) && !baglantiYok}
+            cihazBaglantisiYok={baglantiYok}
+            eslesmemis={eslesmemis}
+            running={coil.running}
+            objectTemp={coil.objectTemp}
+            frequencyHz={coil.frequencyHz}
+            dutyCycle={coil.dutyCycle}
+            dutyEtkin={coil.dutyEtkin}
+            fazDerece={coil.phase}
+            onDegerler={panelDegeriniKaydet}
+            onBaslatmaUcusta={bobinUcusu}
+            baslangicAl={kartBaslangici}
+            magneticMt={coil.magneticMt}
+            currentA={coil.currentA}
+            akimOlcumu={akimOlcumuAcik(snapshot)}
+            measuredFields={bobinOlcumAlanlari(coil.id, coil.measuredFields)}
+            defaultFreq={readNumber(masterFreq, 100) ?? 100}
+            defaultDuty={readNumber(masterDuty, 25) ?? 25}
+            defaultPhase={readNumber(masterPhase, 0) ?? 0}
+            defaultDuration={kartSuresi}
+            // ⚠️ SABİT `true` DEĞİL: slot 8 ESP/MQTT ile sürülür. Sabit kalsaydı panel
+            // o bobini `stmConnected`e kapatır ve ESP ACK'ini (`command_id`) hiç
+            // beklemezdi → STM kopukken ESP bobini başlatılamaz, başlatılınca da
+            // onayı doğrulanmazdı.
+            stm32Driven={coil.stm32Driven ?? stmBobiniMi(coil.id)}
+            stmConnected={isStmConnected}
+            disabled={isActive}
+            // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
+            girisAcik={isActive && uygulaKaynagi === "bobin"}
+            kilitNedeni={kilitNedeni}
+          />
+        ))}
+      </List>
+    </Panel>
+  );
+  const topluPaneli = (
+    <Panel
+      title={t("kontrol.ekran.topluUygulama")}
+      testID="kontrol-toplu"
+      footer={(
+        <View style={styles.start}>
+          {seansSuruyorSatiri(false)}
+          {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
+              söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
+          {isActive ? null : (
+            <View style={styles.start} pointerEvents={dokunusKapisi}>
+              {baglantiNedeni}
+              {hizliHastaSecimi}
+              {seansiYapanSatiri}
+              <View style={styles.start} testID="kontrol-baslat-satiri">
+                <View style={styles.action} testID="kontrol-baslat-hucre">
+                  <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baglantiYok}
+                    testID="kontrol-toplu-baslat" />
+                  <Text style={styles.quiet}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
+                </View>
+                <View style={styles.action} testID="kontrol-baslat-hucre">
+                  <Button block variant="secondary" size="lg" icon={<SlidersVertical />} label={t("kontrol.ekran.bobinAyarlariylaBaslat")} onPress={handleStartBobin}
+                    disabled={loading || baglantiYok} testID="kontrol-bobin-ayarlariyla-baslat" />
+                  <Text style={styles.quiet}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+          <View style={styles.start} testID="kontrol-durdur-satiri">
+            {/* PARAMETRE GÜNCELLE — yalnız donanım ÇALIŞIRKEN görünür.
+                ⚠️ Seans kapalıyken göstermek anlamsız (güncellenecek sürüş yok) ve
+                operatörü "başlat" ile karıştırırdı. */}
+            {hardwareRunningOutOfSession && (
+              <View style={styles.action}>
+                <Button block variant="secondary" size="lg" icon={<RefreshCw />} label={t("kontrol.ekran.parametreleriUygula")} onPress={handleParametreGuncelle}
+                  disabled={loading} testID="kontrol-parametreleri-uygula" />
+                {/* KT1b (Y402): Uygula'nın KAYNAĞI — seansı başlatan düğmeyle aynı (toplu → üst satır, bobin → kartlar). */}
+                <InfoLine icon={<Info />} text={uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
+                  testID="kontrol-uygula-kaynagi" />
+              </View>
+            )}
+            <View style={styles.action} testID="kontrol-durdur-hucre">
+              {/* ⚠️ D1.82 · Y47 (sahip): durdurma kontrolü HİÇBİR istek sürerken kilitlenmez. Eskiden
+                  `disabled={loading}` idi: `/session/start` askıdayken (≤ 8 sn) Durdur basılamıyordu (ölçüldü).
+                  Etiket, sessizce yutulan dokunuş yerine geri bildirim verir. */}
+              <Button block variant="dangerOutline" size="lg" icon={<Square />} label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
+                onPress={handleStopManual} testID="kontrol-durdur" />
+            </View>
+          </View>
+        </View>
+      )}
+    >
+      {yuklenen !== null && !isActive ? (
+        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} testID="kontrol-sablon-yuklendi"
+          text={t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
+          action={<CloseButton onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat" />}>
+          {kipiFarkli.length > 0 ? <Text style={styles.warnText}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text> : null}
+        </Notice>
+      ) : null}
+      {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
+          sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
+      <View style={styles.wrap}>
+        <ParamField style={styles.halfWidth} label={t("kontrol.panel.frekansHz")} unit="Hz" value={masterFreq} onChangeText={setMasterFreq} varsayilan="100" />
+        <ParamField style={styles.halfWidth} label={t("kontrol.panel.sureDk")} unit={t("kontrol.sinir.birimDk")} value={masterDuration} onChangeText={setMasterDuration}
+          hata={masterDk === null ? t("kontrol.ekran.sureOlmaz") : null} />
+      </View>
+      <View style={styles.linkLine}>
+        <Button variant="link" icon={gelismisAcik ? <ChevronDown /> : <ChevronRight />} onPress={gelismisDegistir} expanded={gelismisAcik} testID="kontrol-gelismis"
+          label={gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0", kip: kipOzeti(coils) }) /* boş alan → Başlat'ın kullandığı varsayılan */} />
+      </View>
+      {gelismisAcik ? (
+        <View style={styles.wrap} testID="kontrol-gelismis-icerik">
+          <ParamField style={styles.halfWidth} label={t("kontrol.panel.dutyYuzde")} unit="%" value={masterDuty} onChangeText={setMasterDuty} varsayilan="25" />
+          <ParamField style={styles.halfWidth} label={t("kontrol.panel.fazDerece")} unit="°" value={masterPhase} onChangeText={setMasterPhase} varsayilan="0" />
+        </View>
+      ) : null}
+      {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
+          gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
+          aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
+          tanımını bozar. DA-10: katlıyken seçilen kip başlıkta yazar; kart başka kiple sürüyorsa uyarı katlıyken de görünür. */}
+      <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
+    </Panel>
+  );
+  const manuelYani = (
+    <>
+      {topluPaneli}
+      {yanYana && !isActive ? (
+        <Panel>
+          <CabinDrawing connected={bagliBobinler} running={gorunur.filter((c) => c.running).map((c) => c.id)} selected={seciliBobinler} content={kabinIcerigi}
+            maxWidth={260} accessibilityLabel={t("kontrol.baslatma.kabin", { liste: bobinListesi(seciliBobinler) || t("kontrol.baslatma.secilmedi") })} />
+        </Panel>
+      ) : null}
+    </>
+  );
+
+  const sekme = etkinModul === null ? activeTab : null;
+  const yan = sekme === "automatic" ? (yanYana ? (isActive ? bobinTablosu : ozetPaneli) : undefined)
+    : sekme === "manual" ? manuelYani
+      : sekme === "sablon" ? kayitliAyarlar.save : undefined;
+
   return (
-    <View style={styles.container}>
+    <Page testID="kontrol-ekrani">
       {/* HASTA KAPISI — `soft` (2026-08-07): seçim kartı üstte durur ama EKRAN GİZLENMEZ.
           ⚠️ Sert kapı burada TEHLİKELİ olurdu: hasta seçili değilken ACİL DURDUR butonu da
           gizlenir, bobinler çalışırken operatör onlara ULAŞAMAZDI. Seansı asıl engelleyen
           şey başlatma yolundaki `requirePatient` sert kontrolüdür. */}
-      <PatientGate soft seansSuruyor={isActive} secimIcerikte={userMode === "researcher" && activeTab === "aipro" && etkinModul === null}>
+      <PatientGate soft pickerInContent seansSuruyor={isActive} secimIcerikte={arastirma && sekme === "aipro"}>
       {/* ── Active Session Progress ────────────────────────────── */}
       {/* DONANIM UYARISI: kart yalnız KENDİ seans state'ine (useSessionControl) bakıyordu. AI Pro,
           AI-Auto, fiziksel kontrol veya başka bir istemci bobinleri enerjileyebilir ama session_*
@@ -1040,19 +1390,28 @@ export function ControlScreen() {
           `/session/active` okur) "seans bağlamı dışında" diyordu — YANLIŞ. O durumda metin AKTİF SEANS'ı söyler. Yalnız METİN
           değişir: bandın görünme koşulu, ACİL DURDUR ve kartın Durdur yolu AYNI. Kapı: ControlScreen.L1_7_10.seansKartDisinda.test.tsx */}
       {!isActive && hardwareRunningOutOfSession && (
-        <View style={styles.hwWarnBanner}>
-          <Text style={styles.hwWarnText}>
-            {wsSeans
-              ? t("kontrol.ekran.seansKartDisinda", { count: runningCount })
-              : t("kontrol.ekran.donanimCalisiyor", { count: runningCount })}
-          </Text>
-        </View>
+        <Notice tone="danger" text={wsSeans
+          ? t("kontrol.ekran.seansKartDisinda", { count: runningCount })
+          : t("kontrol.ekran.donanimCalisiyor", { count: runningCount })} testID="kontrol-donanim-uyarisi" />
       )}
       {/* UX-005 (+099): seans YOKKEN boş "Seans Bekleniyor" kartı çizilmez — sekmeler hasta kartının hemen altında. */}
       {isActive ? (
       <View testID="kontrol-seans-karti">
       <SessionProgressCard
         isActive={isActive}
+        // DA-05: bağlantı yokken ad da bayattır → yazılmaz.
+        subject={seansHastaAdi && !baglantiYok ? (
+          <Text style={styles.subject} numberOfLines={2} testID="kontrol-seans-hasta">
+            <Text style={styles.subjectName}>{seansHastaAdi}</Text>
+            {(canliHastaAdi ? [speciesLabel(t, snapshot.patient?.species), sahipYazisi(t, snapshot.patient?.owner, userMode)] : []).filter(Boolean).map((x) => ` · ${x}`).join("")}
+          </Text>
+        ) : null}
+        // Yan tutulan telefonda kart kısa kalır (tasarım s. 161); dik telefonda ve genişte çizim kartın içinde (s. 29, 140).
+        cabin={isLandscapePhone ? undefined : {
+          connected: bagliBobinler,
+          running: gorunur.filter((c) => c.running).map((c) => c.id),
+          content: cabinContent(t, arastirma, snapshot.patient?.species ?? selectedPatient?.species, treatment?.mode),
+        }}
         mode={treatment?.mode ?? "Sistem Hazır"}
         elapsedSec={shownElapsed}
         remainingSec={shownRemaining}
@@ -1082,6 +1441,7 @@ export function ControlScreen() {
         // INC-A-34 (VG-1): soket kopunca / eşleşme düşünce (SHP-6 canlı durumu boşaltır, `telemetryStale` de false olur) kart BAYAT — nabız
         // atan "AKTİF SEANS" kalmaz (UX-101). Kart ve ACİL DURDUR'u yerinde kalır (durdurma erişimi azaltılmaz).
         stale={seansBayat}
+        awaitingFirstData={wsConnected && !sessionUnverified(snapshot, haveRealData)}
         acilDurdurRef={kartAcilDurdurRef}
       />
       </View>
@@ -1089,16 +1449,16 @@ export function ControlScreen() {
       {/* UX-001 (+087): gözlem notu satırı — güvenlik koşulları penceresiyle AYNI (durdurma turu yok · `useGozlemNotuGosterilebilir`: teyitsiz
           durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
-        <View style={styles.gozlemSatiri} testID="kontrol-gozlem-satiri">
-          <TouchableOpacity style={styles.gozlemSatirAc} onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac"
-            accessibilityRole="button">
-            <Text style={styles.gozlemSatirYazi}>{userMode === "researcher" ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.gozlemSatirAtla} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla"
-            accessibilityRole="button" accessibilityLabel={t("hasta.gozlem.satirAtla")}>
-            <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
-          </TouchableOpacity>
-        </View>
+        <Notice testID="kontrol-gozlem-satiri" icon={<CircleCheck />}
+          title={obsSession.tamam ? t("hasta.gozlem.tamamlandi") : t("hasta.gozlem.bitti")}
+          text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn ?? 0)].filter(Boolean).join(" · ")}
+          action={(
+            <View style={styles.noteActions}>
+              <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+                onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
+              <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />
+            </View>
+          )} />
       ) : null}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Ana Ekran'la aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!isActive && !hardwareRunningOutOfSession && !tanitimAcik} connected={wsConnected} profile={userMode} showName={!!operatorEmail} />
@@ -1116,342 +1476,49 @@ export function ControlScreen() {
           `running || activeTreatment` iken çizilir ve STM çevrimdışıyken bobin durumu
           BİLİNMEDİĞİ için gizleniyordu. Düğme artık sekme çubuğunun ÜSTÜNDE: hangi sekme
           açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA. */}
-      <TouchableOpacity ref={tumAcilDurdurRef} style={[styles.emergencyBtn, YAPISKAN_ACIL_DURDUR]} onPress={emergencyStop}
+      <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} onPress={emergencyStop}
         testID="kontrol-acil-durdur-tum"
         accessibilityRole="button"
         accessibilityLabel={kritikMetin("guvenlik.acilDurdur.tumBobinlerEtiketi")}
         accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}>
-        <Text style={styles.emergencyBtnText} numberOfLines={2} adjustsFontSizeToFit>{kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")}</Text>
+        <StopLabel textStyle={sessionStopStyles.text} numberOfLines={2} adjustsFontSizeToFit text={kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")} />
       </TouchableOpacity>
       {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür.
           UX-023 gizle mantığı (G5-K SESSİZ ölçü, yan telefon 800 × 360): hasta + seans kartı düğmeyi görünür alanın altına itiyordu →
           işaret YALNIZ düğme görünür alandayken sayılır (UX-098 yöntemi); seans kartının ACİL DURDUR'u da kendi işaretini taşır. */}
       <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
-      {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
-      <KabinSensoruKarti />
+      {/* Hasta listesi ACİL DURDUR'un ALTINDA açılır, onu ne örter ne iter (tasarım s. 21). */}
+      <PatientPickerOutlet />
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
       <ModulSecici etkin={etkinModul} onSec={setEtkinModul} />
-      {etkinModul !== null && <ModulPaneli kimlik={etkinModul} />}
 
-      {/* ── Tab bar ───────────────────────────────────────────── */}
-      {etkinModul === null && (
-      <View style={styles.tabBar}>
-        {TABS.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.tab, isCompact && styles.tabDar, isCompact && tab.key === "automatic" && styles.tabUzunAd, activeTab === tab.key && styles.tabActive]}
-            onPress={() => sekmeSec(tab.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === tab.key }}
-            accessibilityLabel={tab.label}
-            testID={`kontrol-sekme-${tab.key}`}
-          >
-            <Text style={[styles.tabIcon, styles.tabLabel, activeTab === tab.key && styles.tabLabelActive, styles.tabIconBoyut]}>{tab.icon}</Text>
-            {/* SHP-13 (SESSİZ ölçü 22-12): web `adjustsFontSizeToFit` uygulamaz → tek satırda "Hazır ayar (literatür)" 360'ta kesikti. */}
-            <Text style={[styles.tabLabel, activeTab === tab.key && styles.tabLabelActive]} numberOfLines={2} adjustsFontSizeToFit>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      )}
-
-      {/* ── TAB: Otomatik ─────────────────────────────────────── */}
-      {etkinModul === null && activeTab === "automatic" && (
-        <View style={styles.section}>
-          <SectionTitle text={t("kontrol.ekran.otomatikBaslik")} />
-          <Text style={styles.hint}>
-            {t("kontrol.ekran.otomatikAciklama")}
-          </Text>
-
-          <FormLabel text={t("kontrol.ekran.seansHedefi")} />
-          <View style={styles.targetGrid}>
-            {AUTO_TARGETS.map((hedef, i) => (
-              <TouchableOpacity
-                key={hedef}
-                style={[styles.targetChip, autoTarget === hedef && styles.targetChipActive]}
-                onPress={() => applyAutoPreset(hedef)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: autoTarget === hedef }}
-                testID={`kontrol-hedef-${i}`}
-              >
-                <Text style={[styles.targetChipText, autoTarget === hedef && styles.targetChipTextActive]}>
-                  {hedefEtiketi(t, hedef)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          {/* DA-07: doz alanları hedef seçilince gelir (öneri uçuştayken de yazılabilir). */}
-          {autoTarget !== "" && (
-            <View style={styles.paramRow}>
-              <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
-              <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
-              {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
-                  (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
-                  TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
-                  yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
-                  Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
-              <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
-                onChangeText={elleDegis("intensity", setAutoIntensity)} />
-              <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)}
-                hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
-            </View>
-          )}
-          {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
-          {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
-              INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
-          {oneriSatiri !== null && (
-            <Text style={styles.kaynakUyari} testID="kontrol-oneri-alinamadi" accessibilityLiveRegion="polite">
-              {oneriMetni(oneriSatiri)}
-            </Text>
-          )}
-          {oneriSatiri !== null && oneriSatiri.hedef !== autoTarget && (
-            <TouchableOpacity style={styles.elleSec} onPress={() => elleDozlaSec(oneriSatiri.hedef)} accessibilityRole="button" testID="kontrol-oneri-elle-sec">
-              <Text style={styles.elleSecYazi}>{t("kontrol.ekran.oneriElleSec", { hedef: hedefEtiketi(t, oneriSatiri.hedef) })}</Text>
-            </TouchableOpacity>
-          )}
-          {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
-              literatürde karşılığı yok, genel dozla devam ediliyor — operatör bunu bilmeli. */}
-          {!autoLoading && autoKaynak === GENEL_DOZ && (
-            <Text style={styles.kaynakUyari}>
-              {t("kontrol.ekran.literaturYok")}
-            </Text>
-          )}
-          {!autoLoading && autoKaynak === "literature_exact" && (
-            <Text style={styles.kaynakBilgi}>{t("kontrol.ekran.literaturUygulandi")}</Text>
-          )}
-          {/* UX-014: kısmi eşleşme de söylenir (eskiden hiçbir satır yoktu); kanıt düzeyi yalnız sunucu verirse. */}
-          {!autoLoading && autoKaynak === "literature_partial" && (
-            <Text style={styles.kaynakBilgi}>{t("kontrol.ekran.literaturKismi")}</Text>
-          )}
-          {!autoLoading && autoKanit !== null && (
-            <Text style={styles.kaynakBilgi}>
-              {t("kontrol.ekran.kanitDuzeyi", {
-                duzey: autoKanit === "high" ? t("kontrol.ekran.kanit.high")
-                  : autoKanit === "medium" ? t("kontrol.ekran.kanit.medium") : t("kontrol.ekran.kanit.low"),
-              })}
-            </Text>
-          )}
-
-          <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
-
-          {onceBaglanin}
-          {/* DA-07: kapalı Başlat'ın nedeni hemen üstünde. */}
-          {autoLoading || isActive || baglantiYok || !dozBos ? null : (
-            <Text style={styles.onceBaglanin} testID="kontrol-once-hedef">
-              {autoTarget === "" ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")}
-            </Text>
-          )}
-          {hizliHastaSecimi}
-          {seansiYapanSatiri}
-          {seansSuruyorSatiri(true)}
-          {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
-              değerleriyle sürer). Nedeni yukarıda: "Literatür önerisi alınıyor…". */}
-          <StartButton
-            label={t("kontrol.ekran.otomatikBaslat")}
-            onPress={handleStartAuto}
-            disabled={isActive || loading || baglantiYok || autoLoading || elleDozBekliyor || dozBos}
-            testID="kontrol-otomatik-baslat"
-          />
-        </View>
-      )}
-
-      {/* ── TAB: Manuel ───────────────────────────────────────── */}
-      {etkinModul === null && activeTab === "manual" && (
-        <View style={styles.section}>
-          <SectionTitle text={t("kontrol.ekran.manuelBaslik")} />
-          {yuklenen !== null && !isActive ? (
-            <View style={styles.sablonSatiri} testID="kontrol-sablon-yuklendi">
-              <View style={styles.sablonSatirMetin}>
-                <Text style={styles.suruyorMetin} accessibilityLiveRegion="polite">
-                  {t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
-                </Text>
-                {kipiFarkli.length > 0 ? (
-                  <Text style={styles.kaynakUyari}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text>
-                ) : null}
-              </View>
-              <TouchableOpacity style={styles.gozlemSatirAtla} onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat"
-                accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}>
-                <Text style={styles.gozlemSatirAtlaYazi}>✕</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-
-          {/* Master controls */}
-          <View style={styles.masterCard}>
-            <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
-            {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
-                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
-            <View style={styles.paramRow}>
-              <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} varsayilan="100" />
-              <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration}
-                hata={masterDk === null ? t("kontrol.ekran.sureOlmaz") : null} />
-            </View>
-            <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
-              accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
-              <Text style={styles.gelismisYazi}>
-                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0", kip: kipOzeti(coils) }) /* boş alan → Başlat'ın kullandığı varsayılan */}
-              </Text>
-            </TouchableOpacity>
-            {gelismisAcik ? (
-              <View style={styles.paramRow} testID="kontrol-gelismis-icerik">
-                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} varsayilan="25" />
-                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} varsayilan="0" />
-              </View>
-            ) : null}
-            {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
-                gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
-                aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
-                tanımını bozar. DA-10: katlıyken seçilen kip başlıkta yazar; kart başka kiple sürüyorsa uyarı katlıyken de görünür. */}
-            <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
-            <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
-            {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
-                söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
-            {onceBaglanin}
-            {hizliHastaSecimi}
-            {seansiYapanSatiri}
-            {seansSuruyorSatiri(false)}
-            <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
-              <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
-                <StartButton
-                  label={t("kontrol.ekran.topluBaslat")}
-                  onPress={handleStartToplu}
-                  disabled={isActive || loading || baglantiYok}
-                  testID="kontrol-toplu-baslat"
-                />
-                <Text style={styles.hint}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
-              </View>
-              <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
-                <StartButton
-                  label={t("kontrol.ekran.bobinAyarlariylaBaslat")}
-                  onPress={handleStartBobin}
-                  disabled={isActive || loading || baglantiYok}
-                  color="#7c3aed"
-                  testID="kontrol-bobin-ayarlariyla-baslat"
-                />
-                <Text style={styles.hint}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
-              </View>
-            </View>
-            <View style={styles.manualBtnRow} testID="kontrol-durdur-satiri">
-              {/* PARAMETRE GÜNCELLE — yalnız donanım ÇALIŞIRKEN görünür.
-                  ⚠️ Seans kapalıyken göstermek anlamsız (güncellenecek sürüş yok) ve
-                  operatörü "başlat" ile karıştırırdı. */}
-              {hardwareRunningOutOfSession && (
-                <View style={styles.manualBtnHucre}>
-                  <StartButton
-                    label={t("kontrol.ekran.parametreleriUygula")}
-                    onPress={handleParametreGuncelle}
-                    disabled={loading}
-                    color="#0ea5e9"
-                  />
-                  {/* KT1b (Y402): Uygula'nın KAYNAĞI — seansı başlatan düğmeyle aynı (toplu → üst satır, bobin → kartlar). */}
-                  <Text style={styles.hint} testID="kontrol-uygula-kaynagi">
-                    {uygulaKaynagi === "toplu" ? t("kontrol.ekran.uygulaKaynakToplu") : t("kontrol.ekran.uygulaKaynakBobin")}
-                  </Text>
-                </View>
-              )}
-              <View style={styles.manualBtnHucre} testID="kontrol-durdur-hucre">
-                {/* ⚠️ D1.82 · Y47 (sahip): durdurma kontrolü HİÇBİR istek sürerken kilitlenmez. Eskiden
-                    `disabled={loading}` idi: `/session/start` askıdayken (≤ 8 sn) Durdur basılamıyordu (ölçüldü).
-                    Etiket, sessizce yutulan dokunuş yerine geri bildirim verir. */}
-                <StartButton
-                  label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
-                  onPress={handleStopManual}
-                  disabled={false}
-                  color="#ef4444"
-                />
-              </View>
-            </View>
-          </View>
-
-          {/* ── BOBİNLER (1–7) — FAZ 4, sahip kararı 2026-09-10 ──────────────────
-              Eskiden İKİ grup vardı: "🔌 STM32 Bobinler (1–5)" ve "📶 WiFi ESP
-              Bobinler (6–8)". Bobin 6-7 ESP8266'dan STM32'ye taşındı (PE13 / PE15,
-              firmware NUM_COILS=7, paket 120 bayt) → ayrım kalktı, TEK grup.
-
-              ⚠️ Slot 8 KOŞULLU çizilir (bkz. `gorunurBobinler`): cihaz yokken hayalet
-              bir kart göstermemek için gizli, ama ESP bağlandığında ya da o slot
-              ÇALIŞIYORKEN mutlaka görünür — görünmeyen bobin durdurulamıyordu
-              (2026-09-11 saha arızası).
-
-              ⚠️ TERMAL: hiçbir katmanda termal kesme YOK (sahip kararı A-47 + Y2;
-              istemcideki 48 °C otomatik durdurması da 2026-10-02'de kaldırıldı). Panel
-              48 °C üstünde YALNIZ görsel uyarı verir; ölçüm gelmeyen bobinde rozet
-              "ölçüm yok" (—) gösterir. Bilinçli. */}
-          <Text style={styles.subTitle}>
-            {espSlotuGorunur(coils) ? t("kontrol.ekran.bobinler18") : t("kontrol.ekran.bobinler17")}
-          </Text>
-          <ResponsiveGrid minItemWidth={320}>
-            {gorunurBobinler(coils).map((coil) => (
-              <CoilParameterPanel
-                key={coil.id}
-                coilId={coil.id}
-                // INC-A-5 (UX-101): bağlantı yokken kartın durumu bilinmez → "bağlı değil" (Başlat + girişler pasif; DURDUR panelde bundan BAĞIMSIZ).
-                connected={isCoilConnected(coil) && !baglantiYok}
-                cihazBaglantisiYok={baglantiYok}
-                eslesmemis={eslesmemis}
-                running={coil.running}
-                objectTemp={coil.objectTemp}
-                frequencyHz={coil.frequencyHz}
-                dutyCycle={coil.dutyCycle}
-                dutyEtkin={coil.dutyEtkin}
-                fazDerece={coil.phase}
-                onDegerler={panelDegeriniKaydet}
-                onBaslatmaUcusta={bobinUcusu}
-                baslangicAl={kartBaslangici}
-                magneticMt={coil.magneticMt}
-                currentA={coil.currentA}
-                akimOlcumu={akimOlcumuAcik(snapshot)}
-                measuredFields={bobinOlcumAlanlari(coil.id, coil.measuredFields)}
-                defaultFreq={readNumber(masterFreq, 100) ?? 100}
-                defaultDuty={readNumber(masterDuty, 25) ?? 25}
-                defaultPhase={readNumber(masterPhase, 0) ?? 0}
-                defaultDuration={kartSuresi}
-                // ⚠️ SABİT `true` DEĞİL: slot 8 ESP/MQTT ile sürülür. Sabit kalsaydı panel
-                // o bobini `stmConnected`e kapatır ve ESP ACK'ini (`command_id`) hiç
-                // beklemezdi → STM kopukken ESP bobini başlatılamaz, başlatılınca da
-                // onayı doğrulanmazdı.
-                stm32Driven={coil.stm32Driven ?? stmBobiniMi(coil.id)}
-                stmConnected={isStmConnected}
-                disabled={isActive}
-                // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
-                girisAcik={isActive && uygulaKaynagi === "bobin"}
-                // TE-14 (f): kilitli kart nedenini ve gerçek yolu (düğme adlarıyla) yazar; kaynak her çizimde seanstan okunur.
-                kilitNedeni={uygulaKaynagi === "toplu"
-                  ? t("kontrol.ekran.kartKilidiToplu", { toplu: t("kontrol.ekran.topluBaslat"), uygula: t("kontrol.ekran.parametreleriUygula") })
-                  : t("kontrol.ekran.kartKilidiBobin", { uygula: t("kontrol.ekran.parametreleriUygula") })}
-              />
-            ))}
-          </ResponsiveGrid>
-        </View>
-      )}
-
-      {/* ── TAB: Kayıtlı ayarım (SHP-24) ──────────────────────── */}
-      {etkinModul === null && activeTab === "sablon" && (
-        <KayitliAyarim manuel={sablonGirdisi} kartlariAl={() => ({ ...panelDegerleriRef.current })} seansSuruyor={isActive}
-          baglantiYok={baglantiYok} onYukle={sablonYuklendi} research={userMode === "researcher"} />
-      )}
-
-      {/* ── TAB: AI ───────────────────────────────────────────── */}
-      {/* ── TAB: AI Pro ───────────────────────────────────────── */}
-      {etkinModul === null && activeTab === "aipro" && (
-        <View style={styles.section}>
-          <SectionTitle text={aiProBaslik} />
+      <Page side={yan} sideFirst={sekme === "manual"} testID="kontrol-sutunlar">
+        {etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
+          <Tabs value={activeTab} onChange={sekmeSec} testID="kontrol-sekmeler" items={[
+            // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
+            { key: "automatic", label: t("kontrol.sekme.hazirAyar"), shortLabel: t("kontrol.sekme.hazirAyarKisa"), icon: <BookOpen />, testID: "kontrol-sekme-automatic" },
+            { key: "manual", label: t("kontrol.sekme.manuel"), icon: <SlidersHorizontal />, testID: "kontrol-sekme-manual" },
+            { key: "sablon", label: t("kontrol.sekme.kayitliAyarim"), shortLabel: t("kontrol.sekme.kayitliKisa"), icon: <Star />, testID: "kontrol-sekme-sablon" },
+            { key: "aipro", label: t("kontrol.sekme.aiPro"), icon: <Focus />, testID: "kontrol-sekme-aipro" },
+          ]} />
+        )}
+        {sekme === "automatic" ? hazirAyar : sekme === "manual" ? bobinSatirlari : sekme === "sablon" ? kayitliAyarlar.list : null}
+        {sekme === "aipro" ? (
           <AiProPanel
             patientName={patientName}
             secilebilirModeller={aiProModelleri}
             kullaniciKipi={userMode || ""}
             sessionPerson={seansiYapan}
           />
-        </View>
-      )}
-
-      {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
-          gösterim, açıkken sunucuya abone olur. */}
-      <AlanHaritasiKarti />
+        ) : null}
+        {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA, sekme içeriğinin arkasında (tasarım s. 20). */}
+        <KabinSensoruKarti />
+        {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
+            gösterim, açıkken sunucuya abone olur. */}
+        <AlanHaritasiKarti />
+      </Page>
 
       {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221).
           DA-24 (INC-D-83 PUI-1): sayfanın SONUNDA — kart bağlantıyla / seansla gelip gidince üstündeki Başlat / Durdur düğmeleri kaymaz.
@@ -1467,122 +1534,69 @@ export function ControlScreen() {
         visible={obsSession !== null && acikNot === obsSession && !stopRound && gozlemGosterilebilir}
         session={obsSession}
         onClose={() => setObsSession(null)}
-        numune={userMode === "researcher"}
+        numune={arastirma}
       />
       </PatientGate>
-    </View>
+    </Page>
   );
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-function SectionTitle({ text }: { text: string }) {
-  return <Text style={styles.sectionTitle}>{text}</Text>;
+/** Hiç anlık durum gelmemişken seçilebilen bobinler: yedi STM bobini, bağlı sayılmaz (ESP'nin varlığı BİLİNMEZ). */
+const BILINMEYEN_BOBINLER = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => ({ id: i + 1, connected: false, running: false }));
+
+/** Hasta eksikken yazan neden, profilin kendi sözcüğüyle; telefonda hedef de eksikse ikisi tek cümlede (tasarım s. 144). */
+function hastaNedeni(t: TFunction, mode: UserMode, withTarget: boolean): string {
+  if (mode === "researcher") return withTarget ? t("kontrol.baslatma.onceOrnekHedef") : t("kontrol.baslatma.onceOrnek");
+  if (mode === "pet_owner") return withTarget ? t("kontrol.baslatma.onceHayvanHedef") : t("kontrol.baslatma.onceHayvan");
+  return withTarget ? t("kontrol.baslatma.onceHastaHedef") : t("kontrol.baslatma.onceHasta");
 }
 
-function FormLabel({ text }: { text: string }) {
-  return <Text style={styles.formLabel}>{text}</Text>;
+/** Kutuların altındaki açıklama: dozun kaynağı, ne yapılacağı. */
+function InfoLine({ icon, text, warn, testID }: { icon: ReactElement; text: string; warn?: boolean; testID?: string }) {
+  const styles = useDesignStyles(createStyles);
+  return (
+    <View style={styles.info}>
+      {tintIcon(icon, warn ? colors.warn : colors.textSecondary, styles.infoIcon.width)}
+      <Text style={[styles.quiet, styles.fill, warn && styles.warnText]} testID={testID}>{text}</Text>
+    </View>
+  );
 }
 
 function ParamField({
-  label, value, onChangeText, varsayilan, hata = null,
+  label, unit, value, onChangeText, varsayilan, editable, hata = null, style,
 }: {
-  label: string; value: string; onChangeText: (v: string) => void;
+  label: string; unit: string; value: string; onChangeText: (v: string) => void;
   /** Kutu boş bırakılırsa sürülecek değer — kutuda soluk yazar (BG78: boş kutu sessizce varsayılana dönmez). */
   varsayilan?: string;
+  editable?: boolean;
   /** Olmaz değerin nedeni — kutunun hemen altında. */
   hata?: string | null;
+  style: ViewStyle;
 }) {
+  const styles = useDesignStyles(createStyles);
   return (
-    <View style={styles.paramField}>
-      <Text style={styles.paramFieldLabel}>{label}</Text>
+    <View style={style}>
       {/* TR klavyede ondalık ayırıcı VİRGÜLDÜR. `parseFloat("1,5")` → 1 döndüğü için "1,5 mT"
-          yazan operatör sessizce 1 mT ile seans başlatıyordu. Girişte virgülü noktaya çevir
-          (ekranda da düzeltilmiş görünür → operatör ne gönderdiğini görür).
+          yazan operatör sessizce 1 mT ile seans başlatıyordu. Değer noktayla SAKLANIR, kutuda
+          dilin ayırıcısıyla yazar (`decimalText`) → operatör ne gönderdiğini görür.
           `keyboardType="decimal-pad"`: iOS'ta "numeric" ondalık tuşu göstermiyordu. */}
-      <TextInput
-        style={[styles.paramFieldInput, hata !== null && styles.paramFieldInputHatali]}
-        value={value}
+      <TextField
+        label={label}
+        unit={unit}
+        accessibilityLabel={label}
+        value={decimalText(value)}
         onChangeText={(v) => onChangeText(v.replace(",", "."))}
+        editable={editable}
+        invalid={hata !== null}
         keyboardType="decimal-pad"
         placeholder={varsayilan}
-        placeholderTextColor={colors.textMuted}
         selectTextOnFocus
-        accessibilityLabel={label}
       />
       {hata !== null ? (
-        <Text style={styles.paramFieldHata} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="kontrol-kutu-hatasi">{hata}</Text>
+        <Text style={styles.fieldError} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="kontrol-kutu-hatasi">{hata}</Text>
       ) : null}
     </View>
-  );
-}
-
-function CoilSelector({
-  coils, selected, onToggle, stmConnected, gorunur,
-}: {
-  coils: CoilStatus[];
-  selected: Set<number>;
-  onToggle: (id: number) => void;
-  stmConnected: boolean;
-  /** Ekranın geri kalanıyla AYNI görünürlük kuralı (tek kaynak) — bkz. `gorunurBobinler`. */
-  gorunur: (liste: CoilStatus[]) => CoilStatus[];
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.coilSelector}>
-      <Text style={styles.formLabel}>{t("kontrol.ekran.bobinSecimi")}</Text>
-      <View style={styles.coilSelectorGrid}>
-        {/* Faz 4: 7 fiziksel STM bobini. Slot 8 (ESP) YALNIZ ortaya çıkınca listelenir —
-            `gorunur` süzgeci ekranın geri kalanıyla AYNI kuralı uygular, yoksa seçilemeyen
-            ama çizilen (ya da çizilen ama seçilemeyen) bir bobin olurdu.
-            Yedek liste 7 üretir: hiç snapshot yokken ESP'nin varlığı BİLİNMEZ. */}
-        {(coils.length > 0
-          ? gorunur(coils)
-          : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => ({ id: i + 1, connected: false, running: false }))
-         ).map((c) => {
-          const connected = stmBobiniMi(c.id) ? stmConnected : Boolean(c.connected);
-          return (
-            <TouchableOpacity
-              key={c.id}
-              style={[
-                styles.coilSelectorBtn,
-                selected.has(c.id) && styles.coilSelectorBtnActive,
-                !connected && styles.coilSelectorBtnOffline,
-              ]}
-              onPress={() => onToggle(c.id)}
-              // ⚠️ [S3 adım 6 / ekranB-15] hitSlop ≤ gap/2. Eski 8 px tampon + 4 px ızgara boşluğu
-              // ile komşu kutuların dokunma alanları ÜST ÜSTE biniyordu: aralığa yapılan dokunuş
-              // sağdaki bobine gidiyor, operatör YANLIŞ BOBİNİ seansa sokabiliyordu.
-              hitSlop={touch.slopFor(spacing.sm)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: selected.has(c.id) }}
-              accessibilityLabel={t("kontrol.ekran.bobinSecimEtiketi", { id: c.id, secim: selected.has(c.id) ? t("kontrol.ekran.secili") : t("kontrol.ekran.seciliDegil"), baglanti: connected ? t("kontrol.ekran.cevrimici") : t("kontrol.ekran.cevrimdisi") })}
-            >
-              <Text style={[styles.coilSelectorText, selected.has(c.id) && styles.coilSelectorTextActive]}>
-                {c.id}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-function StartButton({
-  label, onPress, disabled, color = "#22c55e", testID,
-}: {
-  label: string; onPress: () => void; disabled: boolean; color?: string; testID?: string;
-}) {
-  return (
-    <TouchableOpacity
-      style={[styles.startBtn, { backgroundColor: color }, disabled && styles.startBtnDisabled]}
-      onPress={onPress}
-      disabled={disabled}
-      testID={testID}
-    >
-      {/* INC-A-14 / Y222: satır sınırı YOK — dar ekranda / büyük yazıda metin sarar, kırpılmaz. */}
-      <Text style={styles.startBtnText}>{label}</Text>
-    </TouchableOpacity>
   );
 }
 
@@ -1595,208 +1609,37 @@ function StartButton({
  */
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
-  container: {
-    padding: spacing.md,
-    gap: spacing.md,
-    // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı veriyor (mobil rs(160)+güvenli
-    // alan / masaüstü rs(84)); ekranın kendi dolgusu üstüne binip ~200 px ölü alan bırakıyordu.
-    width: "100%",
-    maxWidth: layoutMax.icerik,
-    alignSelf: "center",
-  },
-  tabBar: {
-    flexDirection: "row",
-    backgroundColor: "#0f172a",
-    borderRadius: 12,
-    padding: 4,
-    gap: 4,
-  },
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.sm,
-    borderRadius: 10,
-    gap: 2,
-    minHeight: touch.min, // UX-076: 34 px idi
-  },
-  // SHP-24: dört sekme 360 px'e eşit paylarla sığmıyordu ("Hazır ayar (literatür)" kesikti) — uzun adlı sekme daha geniş, yan boşluk dar.
-  tabDar: { paddingHorizontal: spacing.xs },
-  tabUzunAd: { flex: 1.6 },
-  tabActive: { backgroundColor: "#1e3a5f" },
-  tabIcon: { fontSize: rf(18) },
-  tabIconBoyut: { fontSize: rf(18), fontWeight: "400" }, // yazı rengini alır, boyutu simge boyu (SHP-12 c (a))
-  tabLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600", textAlign: "center" },
-  tabLabelActive: { color: colors.primary, fontWeight: "700" },
-
-  section: { gap: spacing.md },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: typography.subtitle,
-    fontWeight: "700",
-  },
-  subTitle: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-    fontWeight: "600",
-    marginTop: spacing.xs,
-  },
-  hint: {
-    color: colors.textMuted,
-    fontSize: typography.small,
-    lineHeight: rf(20),
-  },
-  // Doz kaynağı rozetleri (denetim #01) — sessiz düşüşü görünür kılar.
-  kaynakUyari: {
-    color: colors.warning,
-    fontSize: typography.small,
-    lineHeight: rf(20),
-    marginTop: spacing.xs,
-  },
-  kaynakBilgi: {
-    color: colors.textMuted,
-    fontSize: typography.small,
-    lineHeight: rf(20),
-    marginTop: spacing.xs,
-  },
-  formLabel: {
-    color: colors.textMuted,
-    fontSize: typography.small,
-    fontWeight: "700",
-    marginBottom: spacing.xs,
-  },
-  targetGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  targetChip: {
-    backgroundColor: "#1e293b",
-    borderRadius: 20,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    minHeight: touch.min, // UX-076 (R4a16-TD-3): 25 px idi, ölçüt ≥ 44
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  targetChipActive: {
-    backgroundColor: "#1d4ed8",
-    borderColor: "#3b82f6",
-  },
-  targetChipText: { color: colors.textMuted, fontSize: typography.small },
-  targetChipTextActive: { color: "#fff", fontWeight: "700" },
-
-  paramRow: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  // [S1/ekranB-12] Tavan ÖLÇEKSİZ: PC'de rs() ile çarpılırsa 260 px kabul ölçütü aşılır.
-  paramField: { flex: 1, minWidth: rs(140), maxWidth: layoutMax.alan },
-  paramFieldLabel: { color: colors.textMuted, fontSize: rf(11), fontWeight: "600", marginBottom: 4 },
-  paramFieldHata: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginTop: 4 },
-  paramFieldInputHatali: { borderColor: colors.warning },
-  paramFieldInput: {
-    backgroundColor: "#1e293b",
-    borderRadius: 8,
-    padding: spacing.sm,
-    color: colors.text,
-    fontSize: typography.body,
-    fontWeight: "700",
-    borderWidth: 1,
-    borderColor: "#334155",
-    textAlign: "center",
-  },
-
-  masterCard: {
-    backgroundColor: "#0f172a",
-    borderRadius: 14,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: "#1e3a5f",
-    gap: spacing.md,
-  },
-  masterTitle: { color: colors.text, fontWeight: "700", fontSize: typography.body },
-
-  coilGrid: { gap: spacing.sm },
-
-  coilSelector: { gap: spacing.xs },
-  // Boşluk 4 → 8: hitSlop kuralının ön koşulu (4 px boşlukta güvenli tampon 2 px kalırdı).
-  coilSelectorGrid: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  coilSelectorBtn: {
-    // Ölçekle AŞAĞI inmez: 320 px'te rs(40) = 34 px'ti (erişilebilirlik tabanı 44).
-    width: touch.min,
-    height: touch.min,
-    borderRadius: 10,
-    backgroundColor: "#1e293b",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  // Seçili durum yalnız RENKLE anlatılmıyor: çerçeve kalınlığı da değişiyor (renk körlüğü).
-  coilSelectorBtnActive: { backgroundColor: "#1d4ed8", borderColor: "#3b82f6", borderWidth: 2 },
-  coilSelectorBtnOffline: { opacity: 0.4 },
-  coilSelectorText: { color: colors.textMuted, fontWeight: "700" },
-  coilSelectorTextActive: { color: "#fff" },
-
-  startBtn: {
-    borderRadius: 12,
-    padding: spacing.md,
-    alignItems: "center",
-    marginTop: spacing.xs,
-  },
-  startBtnDisabled: { opacity: 0.4 },
-  // UX-006: "Gelişmiş ▸" başlığı (≥ dokunma hedefi)
-  gelismisBaslik: { minHeight: touch.min, justifyContent: "center" },
-  gelismisYazi: { color: colors.primary, fontSize: typography.body, fontWeight: "700" },
-  // UX-001: isteğe bağlı gözlem notu satırı (≥ dokunma hedefi)
-  gozlemSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: "#0f172a" },
-  gozlemSatirAc: { flex: 1, minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
-  gozlemSatirYazi: { color: colors.text, fontSize: typography.body, fontWeight: "600" },
-  gozlemSatirAtla: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
-  gozlemSatirAtlaYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
-  // SHP-24: "yüklendi — seans BAŞLAMADI" satırı
-  sablonSatiri: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.sm, borderRadius: 10, borderWidth: 1,
-    borderColor: colors.primary, backgroundColor: "#0f172a" },
-  sablonSatirMetin: { flex: 1, gap: spacing.xs },
-  // UX-004: seans sürerken Başlat'ın üstündeki durum satırı + Durdur (≥ dokunma hedefi)
-  suruyorSatiri: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm, padding: spacing.sm,
-    borderRadius: 10, borderWidth: 1, borderColor: colors.success, backgroundColor: "#052e1a" },
-  suruyorSatiriBayat: { borderColor: colors.warning, backgroundColor: "#2a1f05" },
-  suruyorMetin: { flex: 1, minWidth: 160, color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  suruyorDurdur: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: 10, backgroundColor: "#ef4444" },
-  elleSec: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  elleSecYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
-  suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },
-  // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
-  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
-  onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
-  // INC-A-14 + SHP-14 c: satır SARAR — telefonda (360 px) iki hücre yan yana sığmaz, her düğme tam genişlikte tek satır; genişte yan yana.
-  manualBtnRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  manualBtnHucre: { flexGrow: 1, flexBasis: 200 },
-  startBtnText: { color: "#fff", fontWeight: "800", fontSize: typography.body, textAlign: "center", alignSelf: "stretch" },
-
-
-
-
-  emergencyBtn: {
-    backgroundColor: "#7f1d1d",
-    borderRadius: 14,
-    padding: spacing.lg,
-    alignItems: "center",
-    marginTop: spacing.md,
-    borderWidth: 2,
-    borderColor: "#ef4444",
-  },
-  emergencyBtnText: { color: "#fff", fontWeight: "800", fontSize: typography.body, letterSpacing: 0.3, textAlign: "center", alignSelf: "stretch" },
-  // Seans bağlamı DIŞINDA donanım çalışıyor uyarısı (bkz. hardwareRunningOutOfSession).
-  hwWarnBanner: {
-    backgroundColor: "#7f1d1d",
-    borderColor: "#ef4444",
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-  },
-  hwWarnText: { color: "#fecaca", fontWeight: "700", fontSize: typography.small, textAlign: "center" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+    warnText: { color: colors.warn, fontSize: d.type.small },
+    /** Telefonda hedefler ve doz çerçevesiz durur (tasarım s. 140). */
+    bare: { gap: d.space.lg },
+    inset: { paddingHorizontal: d.layout.pad, paddingVertical: d.space.md },
+    wrap: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    quarter: { flexGrow: 1, flexBasis: "22%", minWidth: 110 },
+    halfWidth: { flexGrow: 1, flexBasis: "45%", minWidth: 110 },
+    target: {
+      minHeight: d.control.min,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: d.space.xs,
+      paddingHorizontal: d.space.sm,
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      borderRadius: radius.control,
+    },
+    targetSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    targetText: { color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
+    fieldError: { marginTop: d.space.xs, color: colors.dangerText, fontSize: d.type.small },
+    coilLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    info: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    infoIcon: { width: d.type.row },
+    linkLine: { flexDirection: "row" },
+    start: { flexGrow: 1, flexShrink: 1, width: "100%", gap: d.space.md },
+    action: { width: "100%", gap: d.space.sm - 2 },
+    noteActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    subject: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    subjectName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+  });

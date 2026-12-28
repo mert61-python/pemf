@@ -41,7 +41,7 @@ describe("Y69 — CoilParameterPanel: DC% + Uyg.%", () => {
   it("KRİTİK: istenen DC%'nin yanında uygulanan okunur", () => {
     const ekran = render(<CoilParameterPanel {...temel} dutyEtkin={46} />);
     expect(ekran.getByText("DC%")).toBeTruthy();
-    expect(uygulanan(ekran)).toBe("46.0");
+    expect(uygulanan(ekran)).toBe("46,0");
   });
 
   it.each([
@@ -52,8 +52,8 @@ describe("Y69 — CoilParameterPanel: DC% + Uyg.%", () => {
     expect(uygulanan(ekran)).toBe("-");
   });
 
-  it("KARŞIT: 0 tick'e nicelenen bobin 0.0 okunur", () => {
+  it("KARŞIT: 0 tick'e nicelenen bobin 0,0 okunur", () => {
     const ekran = render(<CoilParameterPanel {...temel} frequencyHz={10000} dutyCycle={10} dutyEtkin={0} />);
-    expect(uygulanan(ekran)).toBe("0.0");
+    expect(uygulanan(ekran)).toBe("0,0");
   });
 });

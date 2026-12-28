@@ -90,7 +90,7 @@ async function ucustaHastaDegisir(mod: UserMode, uc: string, veri: unknown, basl
   expect(aparat.ham.filter((i) => i.yontem === "POST" && i.yol === uc)).toHaveLength(1); // ARA: analiz uçuşta
   expect(aiLogGovdeleri()).toHaveLength(0);
   await hastaSec(s, "Pamuk");
-  expect(s.metin()).toMatch(/(Evcil Hayvanım|Hasta)\s*:\s*Pamuk/); // ARA: seçim değişti
+  expect(s.metin()).toContain("Pamuk · Kedi"); // ARA: seçim değişti
   await act(async () => { bekle.serbest(200, veri); });
   await s.bosalt(10);
   return aiLogGovdeleri();

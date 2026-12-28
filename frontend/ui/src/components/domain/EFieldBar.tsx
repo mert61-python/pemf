@@ -18,7 +18,10 @@ import { StyleSheet, Text, View } from "react-native";
 import { Zap } from "lucide-react-native";
 
 import { useLiveData } from "@/context/LiveDataContext";
-import { colors, rf, rs, spacing } from "@/theme/tokens";
+import { Badge } from "@/components/ui/Badge";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import type { EFieldLive } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 import { ondalikMetni } from "@/i18n/dil";
@@ -33,6 +36,7 @@ const oranYuvarla = (v: number): number => Math.round(v * 100) / 100;
 
 export function EFieldBar() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { snapshot } = useLiveData();
   const e = (snapshot as { eField?: EFieldLive | null } | null)?.eField ?? null;
 
@@ -92,18 +96,18 @@ export function EFieldBar() {
   const cevreMetni = e.ortam === "kuyu" ? t("kontrol.efield.cevreKuyular") : kediOrgan ? t("kontrol.efield.vucudunKalani") : t("kontrol.efield.saglikli");
 
   return (
-    <View style={styles.card} accessibilityLabel={t("kontrol.efield.etiket")}>
-      <View style={styles.head}>
-        <Zap size={rs(16)} color={colors.warning} />
-        <Text style={styles.title}>{t("kontrol.efield.baslik")}</Text>
-        <Text style={stale ? styles.stale : styles.live}>{stale ? t("kontrol.efield.duraklandi") : t("kontrol.efield.canli")}</Text>
+    <View style={s.card} accessibilityLabel={t("kontrol.efield.etiket")}>
+      <View style={s.head}>
+        <Zap size={s.icon.width} color={colors.textSecondary} />
+        <Text style={s.title}>{t("kontrol.efield.baslik")}</Text>
+        <Badge tone={stale ? "warn" : "good"} label={stale ? t("kontrol.efield.duraklandi") : t("kontrol.efield.canli")} />
       </View>
       {/* ODK6 (istem 45): ODAK seansında E = sürülen planın E'si (hesaplanan; E ölçülmedi). ODK10: petri → kuyu SIVISI içinde; diğer → havada.
           Y369: eski vekil model ("yaklaşık") etiketi kalktı — backend yalnız `kaynak: "cst"` gönderir; kaynaksız değere kaynak etiketi YAZILMAZ. */}
       {e.kaynak === "cst" && e.ortam === "kuyu" ? (
-        <Text testID="efield-cst-kuyu" style={styles.foot}>{t("kontrol.efield.cstKuyu")}</Text>
+        <Text testID="efield-cst-kuyu" style={s.foot}>{t("kontrol.efield.cstKuyu")}</Text>
       ) : e.kaynak === "cst" ? (
-        <Text testID="efield-cst" style={styles.foot}>{kediTumVucut || kediOrgan ? t("kontrol.efield.cstKedi") : t("kontrol.efield.cst")}</Text>
+        <Text testID="efield-cst" style={s.foot}>{kediTumVucut || kediOrgan ? t("kontrol.efield.cstKedi") : t("kontrol.efield.cst")}</Text>
       ) : null}
 
       {/* AP-15: petri ODAK (ortam "kuyu") E'si HEDEF kuyu ve ÇEVRE kuyulardır — "Tümör / Sağlıklı" yanıltıcıydı. */}
@@ -111,7 +115,7 @@ export function EFieldBar() {
         label={hedefMetni}
         value={cancer}
         pct={pct(cancer)}
-        tint={colors.danger}
+        tint={colors.accent}
         fmt={fmt}
       />
       {kediTumVucut || (tumPetri && healthy === null) ? null : (
@@ -119,7 +123,7 @@ export function EFieldBar() {
           label={cevreMetni}
           value={healthy}
           pct={pct(healthy)}
-          tint={colors.success}
+          tint={colors.good}
           fmt={fmt}
         />
       )}
@@ -127,7 +131,7 @@ export function EFieldBar() {
       {/* UX-038: iki değer varsa yorum — "Tümör 0,0835 · Sağlıklı 0,0962" tek başına okunmuyordu (sağlıklı yüksek = odak yok).
           Çevre 0 / yoksa bölme yapılmaz, yorum uydurulmaz. */}
       {cancer !== null && healthy !== null && healthy > 0 ? (
-        <Text testID="efield-oran" style={styles.foot}>
+        <Text testID="efield-oran" style={s.foot}>
           {oranYuvarla(cancer / healthy) >= ODAK_ORANI
             ? t("ai.efield.oranOdak", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })
             : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
@@ -135,11 +139,11 @@ export function EFieldBar() {
       ) : null}
       {/* Özet KRİTİK metin (`kontrol.efield.ozet`, tools/i18n/kritik-anahtarlar.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
           kolu ayrı anahtarla YAPILMAZ (kritik metni listeden kaçırırdı) → KRİTİK-ADAY (Σduty'siz değer) raporda; D değiştirene dek AYNEN. */}
-      <Text style={styles.foot}>
+      <Text style={s.foot}>
         {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}
       </Text>
       {e.activeCoils === 0 && (
-        <Text style={styles.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>
+        <Text style={s.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>
       )}
     </View>
   );
@@ -149,46 +153,34 @@ function Row({ label, value, pct, tint, fmt }: {
   label: string; value: number | null; pct: number; tint: string; fmt: (v: number | null) => string;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   return (
     <View
-      style={styles.row}
+      style={s.row}
       accessibilityLabel={t("kontrol.efield.satirEtiketi", { label, deger: value === null ? fmt(value) : `${fmt(value)} ${E_BIRIMI}` })}
     >
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct}%`, backgroundColor: tint }]} />
+      <Text style={s.label}>{label}</Text>
+      <View style={s.track}>
+        <View style={[s.fill, { width: `${pct}%`, backgroundColor: tint }]} />
       </View>
-      <Text style={[styles.value, { color: tint }]}>{fmt(value)}</Text>
+      <Text style={s.value}>{fmt(value)}</Text>
       {/* Y306 (tezgâh 4c): değer BİRİMLİ (V/m, tepe |E|) — ölçüm / hesap yokken ('—') birim yazılmaz */}
-      {value === null ? <View style={styles.birim} /> : <Text style={styles.birim} testID="efield-birim">{E_BIRIMI}</Text>}
+      {value === null ? <View style={s.birim} /> : <Text style={s.birim} testID="efield-birim">{E_BIRIMI}</Text>}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.panel,
-    borderRadius: rs(14),
-    padding: rs(14),
-    gap: rs(8),
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  title: { flex: 1, color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  live: { color: colors.success, fontSize: rf(11), fontWeight: "700" },
-  stale: { color: colors.textMuted, fontSize: rf(11), fontWeight: "700" },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  label: { width: rs(64), color: colors.textMuted, fontSize: rf(12) },
-  track: {
-    flex: 1,
-    height: rs(10),
-    borderRadius: rs(5),
-    backgroundColor: colors.bg,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", borderRadius: rs(5) },
-  value: { width: rs(66), textAlign: "right", fontSize: rf(12), fontWeight: "700" },
-  birim: { width: rs(30), color: colors.textMuted, fontSize: rf(11) }, // rf(9|10) cırcırı: en az 11
-  foot: { color: colors.textMuted, fontSize: rf(11) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    card: { gap: d.space.sm, padding: d.layout.pad, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    head: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    icon: { width: d.control.icon },
+    title: { flex: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    row: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    label: { width: "24%", minWidth: d.control.main + d.space.xl, color: colors.textSecondary, fontSize: d.type.body },
+    track: { flex: 1, height: d.space.sm, borderRadius: radius.control, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+    fill: { height: "100%", borderRadius: radius.control },
+    value: { minWidth: d.control.main + d.space.md, textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    birim: { width: d.control.icon + d.space.md, color: colors.textSecondary, fontSize: d.type.small },
+    foot: { color: colors.textSecondary, fontSize: d.type.small },
+  });

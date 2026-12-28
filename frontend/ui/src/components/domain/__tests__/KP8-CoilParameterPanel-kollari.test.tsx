@@ -23,6 +23,7 @@ import React from "react";
 import { Alert, TextInput } from "react-native";
 import i18n from "i18next";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
 const istekler: { start?: boolean }[] = [];
@@ -51,11 +52,10 @@ const bobin = {
 };
 
 
-it("bağlı olmayan ESP yuvası: 'bağlı değil' bandı + 'çevrim dışı' etiketi; girişler kilitli", () => {
+it("bağlı olmayan ESP yuvası: durumda 'Bobin bağlı değil' + 'çevrim dışı' etiketi; girişler kilitli", () => {
   const u = render(<CoilParameterPanel coilId={8} connected={false} running={false} objectTemp={0} frequencyHz={0} dutyCycle={0}
     magneticMt={0} currentA={0} />);
   expect(u.getByText(T("kontrol.panel.bobinBagliDegil"))).toBeTruthy();
-  expect(u.getByText(T("kontrol.bobin.offline"))).toBeTruthy();
   expect(u.getByLabelText(T("kontrol.panel.durumCevrimdisiEtiketi"))).toBeTruthy();
   expect(u.UNSAFE_getAllByType(TextInput).every((x) => x.props.editable === false)).toBe(true);
 });
@@ -67,6 +67,7 @@ it("boş frekans / duty / faz → başlatma panelin VARSAYILANLARIYLA (40 Hz · 
   expect(istekler).toEqual([]);
   for (const x of u.UNSAFE_getAllByType(TextInput).slice(0, 3)) await act(async () => { fireEvent.changeText(x, ""); });
   await act(async () => { fireEvent.changeText(u.getByLabelText(T("kontrol.panel.sureDk")), "7"); });
+  laterPress();
   await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.panel.baslatEtiketi"))); });
   await act(async () => { startCoz?.({ status: "success", transport: "stm32" }); });
   expect(istekler[0]).toMatchObject({ start: true, freq: 40, duty: 30, phase: 15, duration: 7 * 60 });
