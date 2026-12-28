@@ -146,13 +146,13 @@ it("KARŞIT: kayıt isteği AĞ HATASIYLA düştü (kimlik yok) → düğme YOK,
 it("KRİTİK BG40: bilgisayarda düğme 'gönder' demez; PDF Raporlar klasörüne yazılır, dosya adı + [Klasörü aç] + nasıl gönderileceği EKRANDA kalır; yeni fotoğrafta kalkar", async () => {
   mockBuMakinede = true;
   mockHastaAdi = "";
-  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 43, // ayrı kayıt: aynı rapora kısa sürede ikinci basış yutulur (dosyaIndir)
-    (y) => (y === "/ai/log/43/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
+  await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 2 }, 61,
+    (y) => (y === "/ai/log/61/pdf?kaydet=1" ? [200, { status: "success", yol: "C:/Raporlar/x.pdf" }] : undefined));
   await metneBas(s, T("ai.hayvanSahibi.veterinerRaporu"));
   await s.bosalt(6);
-  expect(web.istekler.some((i) => i.yol === "/ai/log/43/pdf?kaydet=1")).toBe(true);
+  expect(web.istekler.some((i) => i.yol === "/ai/log/61/pdf?kaydet=1")).toBe(true);
   const kutu = () => document.querySelector('[data-testid="pet-rapor-kaydedildi"]');
-  expect(kutu()!.textContent).toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_43.pdf" }));
+  expect(kutu()!.textContent).toContain(T("seans.indir.raporlaraKaydedildiYalin", { ad: "PEMF_AI_analiz_61.pdf" }));
   expect(ileti()).toBeNull(); // kaybolan bildirim değil, kalıcı satır
   expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinereGonder"));
   expect(govdeMetni()).toContain(T("ai.hayvanSahibi.raporNasilGider"));
