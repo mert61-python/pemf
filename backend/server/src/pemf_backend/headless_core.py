@@ -630,11 +630,14 @@ class HeadlessCore:
             # kullanmıyor (STM seri hatta; ESP STOP'u `devre_disi`), ama mosquitto 0.0.0.0:1883 dinliyordu. Gözetim / durum yine koşar;
             # ESP açılınca (`PEMF_ESP_ENABLED=1`) eskisi gibi başlatılır. Ayar dosyası (deps katmanı) DEĞİŞMEZ.
             from pemf_backend.device.live_state import esp_etkin
+            from pemf_backend.network.auto_discovery import announcements_allowed
 
+            esp = esp_etkin()
             self.mosquitto_supervisor = MosquittoSupervisor(
                 port=1883,
-                ensure_running=ensure_mosquitto and esp_etkin(),
-                start_mdns=True,
+                ensure_running=ensure_mosquitto and esp,
+                # DS-23: ağa kapalı sunucu broker'ı da ilan etmez; ESP AÇIKSA eder (ESP broker'ı ve STOP iletisini bu adla bulur).
+                start_mdns=announcements_allowed() or esp,
                 event_bus=self.event_bus,
             )
             self.mosquitto_supervisor.start()

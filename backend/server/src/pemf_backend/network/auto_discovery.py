@@ -43,6 +43,25 @@ _mdns_device_name = "PEMF-Vet"
 # "Audit P3: stop() sonrası callback re-publish etmesin").
 _mdns_started = False
 
+#: DS-23: `--no-headless-services` verildiyse False. Ortam değişkeni DEĞİL — çocuk süreçlere (güncelleyici → yeni sunucu) sızardı.
+_announcements_enabled = True
+
+
+def set_announcements_enabled(enabled: bool) -> None:
+    """Sunucu girişinin (`backend_service.apply_discovery_choice`) ağ keşfi kararı."""
+    global _announcements_enabled
+    _announcements_enabled = bool(enabled)
+
+
+def announcements_allowed() -> bool:
+    """Bu sunucu kendini ağa duyurabilir mi (DS-23)?
+
+    Yalnız loopback'e bağlı sunucuya başka cihaz bağlanamaz: ilan, telefona ulaşamayacağı bir cihaz gösterir ve UDP 5353'ü dışarı
+    açar (Windows güvenlik duvarı sorusu). Ağa açık olağan kurulumda (varsayılan `0.0.0.0`) True — telefon cihazı böyle bulur."""
+    from pemf_backend.security.auth import _loopback_only_bind
+
+    return _announcements_enabled and not _loopback_only_bind()
+
 
 def get_api_port(default: int = 8000) -> int:
     """Backend'in GERÇEKTEN dinlediği API portu.
@@ -195,6 +214,9 @@ def start_mdns(port: int = 8000, device_name: str = "PEMF-Vet") -> bool:
     """
     global _zeroconf_instance, _mdns_service_info, _mdns_port, _mdns_device_name, _mdns_started
     try:
+        if not announcements_allowed():
+            logger.info("mDNS ilanı yapılmadı: sunucu ağa açık değil ya da ağ keşfi kapalı.")
+            return False
         from pemf_backend.network.zeroconf_singleton import add_reregister_callback, get_shared_zeroconf
 
         # Denetim #08: sabit ad yerine cihaza özgü KARARLI ad — aynı ağdaki ikinci cihaz

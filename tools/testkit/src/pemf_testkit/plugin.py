@@ -956,6 +956,7 @@ def _bulut_provizyonu_yok_kalir():
 _MDNS_ENGELLENEN: list = []
 _ARKA_PLAN_ENGELLENEN: list = []
 _GERCEK_ARKA_PLAN_BASLATICI = None  # kablolama testi gerçek başlatıcıyı Thread kaydediciyle çağırır
+_GERCEK_MDNS_BASLATICI = None  # DS-23: ilan kararını lifespan'dan sınayan test gerçeğini SAHTE zeroconf ile koşturur
 
 
 def _mdns_baslatici_yerine() -> None:
@@ -970,7 +971,7 @@ def _arka_plan_baslatici_yerine() -> None:
 
 @pytest.fixture(autouse=True, scope="session")
 def _lifespan_yan_etkilerini_engelle():
-    global _GERCEK_ARKA_PLAN_BASLATICI
+    global _GERCEK_ARKA_PLAN_BASLATICI, _GERCEK_MDNS_BASLATICI
     try:
         from pemf_backend.api import api_server as _api
     except ImportError:  # api_server içe aktarılamıyorsa lifespan da koşamaz
@@ -978,6 +979,7 @@ def _lifespan_yan_etkilerini_engelle():
         return
     mp = pytest.MonkeyPatch()
     _GERCEK_ARKA_PLAN_BASLATICI = _api._start_background_threads
+    _GERCEK_MDNS_BASLATICI = _api._start_mdns_service
     mp.setattr(_api, "_start_mdns_service", _mdns_baslatici_yerine)
     mp.setattr(_api, "_start_background_threads", _arka_plan_baslatici_yerine)
     yield

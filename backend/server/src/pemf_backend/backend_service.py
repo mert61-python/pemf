@@ -279,6 +279,13 @@ def publish_bind_port(port: int) -> int:
     return int(port)
 
 
+def apply_discovery_choice(args: argparse.Namespace) -> None:
+    """DS-23: `--no-headless-services` ağ keşfini de kapatır — lifespan'ın mDNS ilanı bu bayrağa bakmıyordu."""
+    from pemf_backend.network.auto_discovery import set_announcements_enabled
+
+    set_announcements_enabled(not args.no_headless_services)
+
+
 _VARSAYILAN_PORT = 8000
 
 
@@ -313,7 +320,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-headless-services",
         action="store_true",
-        help="Do not start Mosquitto/network/UDP discovery support services.",
+        help="Do not start Mosquitto/network/UDP discovery support services or announce over mDNS.",
     )
     parser.add_argument(
         "--no-mosquitto-ensure",
@@ -1422,6 +1429,7 @@ def main(argv: list[str] | None = None) -> int:
     os.environ.setdefault("PEMF_HEADLESS", "1")
     publish_bind_host(args.host)
     publish_bind_port(args.port)
+    apply_discovery_choice(args)
 
     app_data_dir = get_app_data_directory()
     _configure_logging(app_data_dir, args.log_level)
