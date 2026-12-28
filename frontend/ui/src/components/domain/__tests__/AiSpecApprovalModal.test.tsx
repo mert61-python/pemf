@@ -204,7 +204,7 @@ it("KARŞIT-KANIT: kedi önerisi (model alanı YOK) klinik görünümde; hep 0 o
   expect(u.getByText("Organ")).toBeTruthy();
   // Öneri yolu bu alanı doldurmaz (sunucu her zaman 0 yazar): "E (öngörü) 0.0000" hekime "alan yok" diye okunuyordu.
   expect(u.queryByText("E (öngörü)")).toBeNull();
-  expect(u.queryByText("0.0000")).toBeNull();
+  expect(u.queryByText(/^\d+[.,]\d{4}$/)).toBeNull(); // dört ondalıklı alan sayısı hiçbir kutuda yok
   expect(u.queryByText("Araştırma amaçlı model tahmini")).toBeNull();
   expect(u.queryByText(/Tahmini alan/)).toBeNull();
   expect(u.queryByText(/kabin işareti/)).toBeNull();
