@@ -465,6 +465,11 @@
           & .title { margin-bottom: 8px; }
           & .card { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
         }
+        .stage:has(> #s-ready:not([hidden]) ~ #error:not([hidden])) { /* Hazır ekranında üç satırlık hata kaydırmadan okunur */
+          & .ready-line { margin-bottom: 12px; }
+          & .subactions { margin-top: 6px; }
+          & #error { margin-top: 8px; padding-top: 10px; padding-bottom: 6px; }
+        }
         #s-ready:has(.bakim:not([hidden])) {
           & .ready-line { margin-bottom: 12px; }
           & .storage { padding-top: 8px; padding-bottom: 8px; }
