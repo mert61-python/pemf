@@ -226,3 +226,72 @@ describe("DS-08 — seçili analizler tek istekle silinir", () => {
     expect(u.queryByText("özet-2")).not.toBeNull();
   });
 });
+
+describe("H4-B.2 — bilgisayar henüz 2.4.3: toplu silme ucu yok", () => {
+  type Opts = { silent?: boolean; onHttpError: (s: number, d?: string) => void };
+  /** Uç yokken çerçevenin kendi yanıtı; tek kayıt ucu `answer`a göre davranır. */
+  const oldServer = (missing: [number, string], answer: (id: number, o: Opts) => unknown = () => ({ status: "success" })) =>
+    mockApiPost.mockImplementation(async (yol: string, g: { id: number }, fb: unknown, o: Opts) => {
+      if (yol === "/ai/log/delete_bulk") { o.onHttpError(...missing); return fb; }
+      return answer(g.id, o) ?? fb;
+    });
+  const single = () => mockApiPost.mock.calls.filter((c) => c[0] === "/ai/log/delete");
+  const deleteAll = async (u: U) => { await bas(u, "ai-secim-kipi"); await bas(u, "ai-secim-cubugu-tumunu"); await bas(u, "ai-secim-cubugu-sil"); };
+
+  // 2.4.3'te `GET /ai/log/<id>` yolu eşleştiği için yanıt 404 değil 405'tir (ölçüldü 28-12); yol hiç yoksa 404.
+  it.each<[number, string]>([[405, "Method Not Allowed"], [404, "Not Found"]])("KRİTİK (%s): kayıtlar tek tek silinir; çerçevenin İngilizce sözü ekrana çıkmaz", async (status, text) => {
+    const u = await ekran([kayit(1), kayit(2)]);
+    oldServer([status, text]);
+    await deleteAll(u);
+    expect(single().map((c) => c[1])).toEqual([{ id: 1, operator_email: "a@x.com" }, { id: 2, operator_email: "a@x.com" }]);
+    expect(single().every((c) => (c[3] as Opts).silent)).toBe(true); // genel hata kutusu kayıt başına yinelenmesin
+    expect(u.queryByText("özet-1")).toBeNull();
+    expect(u.queryByText("özet-2")).toBeNull();
+    expect(mockToast.mock.calls).toEqual([[T("ai.gecmis.silindi", { count: 2 }), "success"]]);
+  });
+
+  it("KRİTİK: biri reddedilirse öteki yine silinir, kaçının silindiği yazar", async () => {
+    const u = await ekran([kayit(1), kayit(2), kayit(3)]);
+    oldServer([405, "Method Not Allowed"], (id, o) => { if (id === 2) { o.onHttpError(404, "Kayıt bulunamadı."); return null; } return { status: "success" }; });
+    await deleteAll(u);
+    expect(single()).toHaveLength(3);
+    expect(u.queryByText("özet-2")).not.toBeNull();
+    expect(mockToast.mock.calls).toEqual([[T("ai.gecmis.silindiKismi", { n: 2, adet: 3 }), "error"]]);
+  });
+
+  it("KRİTİK: bağlantı yarıda koparsa kalan kayıtlar için beklenmez; silinenler listeden çıkar", async () => {
+    const u = await ekran([kayit(1), kayit(2), kayit(3)]);
+    oldServer([405, "Method Not Allowed"], (id) => (id === 1 ? { status: "success" } : null));
+    await deleteAll(u);
+    expect(single().map((c) => (c[1] as { id: number }).id)).toEqual([1, 2]);
+    expect(u.queryByText("özet-1")).toBeNull();
+    expect(u.queryByText("özet-3")).not.toBeNull();
+    expect(mockToast.mock.calls).toEqual([[T("ai.gecmis.silindiKismi", { n: 1, adet: 3 }), "error"]]);
+  });
+
+  it("hiçbiri silinmediyse sunucunun nedeni yazar, liste yeniden okunur", async () => {
+    const u = await ekran([kayit(1)]);
+    oldServer([405, "Method Not Allowed"], (_id, o) => { o.onHttpError(428, "Önce operatör seçin."); return null; });
+    await bas(u, "ai-secim-kipi");
+    await bas(u, "ai-secim-cubugu-tumunu");
+    const once = okuma();
+    await bas(u, "ai-secim-cubugu-sil");
+    expect(mockToast.mock.calls).toEqual([["Önce operatör seçin.", "error"]]);
+    expect(okuma()).toBe(once + 1);
+  });
+
+  it("bağlantı ilk kayıtta koparsa çerçevenin sözü değil, yanıt gelmediği yazar", async () => {
+    const u = await ekran([kayit(1)]);
+    oldServer([405, "Method Not Allowed"], () => null);
+    await deleteAll(u);
+    expect(mockToast.mock.calls).toEqual([[T("ai.gecmis.silmeYanitiYok"), "error"]]);
+  });
+
+  it("KARŞIT: yeni sunucunun kendi 404'ü (hiçbiri silinemedi) eski sunucu sanılmaz, nedeni yazar", async () => {
+    const u = await ekran([kayit(1)]);
+    oldServer([404, "Seçilen kayıtların hiçbiri silinemedi."]);
+    await deleteAll(u);
+    expect(single()).toHaveLength(0);
+    expect(mockToast.mock.calls).toEqual([["Seçilen kayıtların hiçbiri silinemedi.", "error"]]);
+  });
+});

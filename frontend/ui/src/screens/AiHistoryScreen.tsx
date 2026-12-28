@@ -31,7 +31,7 @@ import {
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
 import { downloadFileWithAuth } from "@/services/downloadFile";
-import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
+import { deleteAiRecords } from "@/services/aiRecordDelete";
 import { tarihSaatMetni } from "@/utils/dateFormat";
 import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 import i18n from "i18next";
@@ -93,8 +93,6 @@ const modeEtiketi = (mode: string): string =>
 const noktaDogrulanmadiMi = (ayrinti: unknown): boolean =>
   (ayrinti as { nokta_gorunurlugu_dogrulanmadi?: unknown } | null)?.nokta_gorunurlugu_dogrulanmadi === true;
 const AI_HISTORY_LIMIT = 300; // sayfa başına çekilen maks. kayıt (backend before_id keyset-pagination'a hazır)
-/** `/ai/log/delete_bulk` tek istekte en çok bu kadar kayıt alır. */
-const BULK_DELETE_MAX = 1000;
 
 function fmtDate(iso: unknown): string {
   // YÜKSEK fix: created_at her zaman ISO string OLMAYABİLİR (backend epoch/number dönebilir). Ham `.replace`
@@ -445,14 +443,7 @@ export function AiHistoryScreen() {
     if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde, i18n.t("ortak.sil"), { tehlikeli: true }))) return;
     setTopluSiliniyor(true);
     // DS-08: TEK istek, sunucuda tek işlem (bağlantı koparsa yarısı silinmiş kalmaz); yanıt silinenlerin kimliğini verir (`silinen`).
-    let neden = "";
-    const r = await apiPost<{ silinen?: number[] } | null>(
-      "/ai/log/delete_bulk",
-      { ids: kendi.slice(0, BULK_DELETE_MAX), operator_email: myEmail, confirm: TOPLU_SILME_ONAYI },
-      null,
-      { silent: true, timeoutMs: 30_000, onHttpError: (_durum, detay) => { neden = detay || ""; } },
-    );
-    const silinen = Array.isArray(r?.silinen) ? r.silinen : null;
+    const { silinen, neden } = await deleteAiRecords(kendi, myEmail);
     setTopluSiliniyor(false);
     if (!silinen) {
       // Yanıt gelmediyse silinip silinmediği bilinmez → liste yeniden okunur, ekranda gerçek durum kalır.
