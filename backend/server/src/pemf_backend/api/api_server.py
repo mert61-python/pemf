@@ -6273,7 +6273,7 @@ def _hardware_simulation_loop():
                     coil["running"] = running
                     if running:
                         d = sduty or 25.0
-                        coil["frequencyHz"] = round(sfreq or 50.0, 1)
+                        coil["frequencyHz"] = round(sfreq or 50.0, 2)
                         coil["dutyCycle"] = round(d, 1)
                         coil["magneticMt"] = round(
                             d / 25.0 * 2.0 + 0.25 * math.sin(el * 2 + idx) + random.uniform(-0.04, 0.04), 3

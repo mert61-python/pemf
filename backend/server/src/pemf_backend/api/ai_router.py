@@ -4417,6 +4417,16 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
         # Kilit sırası _ai_loop_lock → _ai_cache_lock (ters sıra depoda YOK → deadlock riski yok).
         with _ai_cache_lock:
             _ai_organ_cache["localized"] = False
+            # BG73: ilk ölçüme dek (4–10 sn) panel bir önceki hazırlığın "plaka bulunamadı / kamera oynamış" iletisini gösteriyordu
+            for _alan in (
+                "kapi_eylem",
+                "kapi_eylem_kodu",
+                "kapi_uyari",
+                "kamera_koptu",
+                "izgara_dogrulanmadi",
+                "method",
+            ):
+                _ai_organ_cache.pop(_alan, None)
         if _ai_hazirlik_active:
             return {"status": "success", "message": ceviri.t("ai.pro.mesaj.hazirlikCalisiyor")}
         _ai_hazirlik_active = True

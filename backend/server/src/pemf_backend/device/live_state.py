@@ -1016,7 +1016,7 @@ def update_live_coil_from_stm(
             {
                 "connected": _live_state["stm"] == "online",
                 "running": running,
-                "frequencyHz": int(freq),
+                "frequencyHz": round(float(freq), 2),  # BG59: 7,83 Hz sürülürken "7 Hz" yazıyordu
                 "dutyCycle": float(duty),
                 "phase": float(phase),
                 "durationMin": int(duration_min),
