@@ -100,12 +100,12 @@ Bu bölümdeki her başarısızlık yayını durdurur.
 | 3.7 | Bilgisayarda birden fazla ağ arayüzü açıkken (Ethernet + Wi-Fi + hotspot) | Cihaz yine bulunur (çok-homed multicast) |
 | 3.8 | Backend'i kapat, mobili kullanmayı dene | Anlaşılır hata; sonsuz dönen çark yok |
 | 3.9 | Çok yavaş ağ (throttle) altında liste/geçmiş aç | Zaman aşımı mesajı gelir; ekran donmaz |
-| 3.10 | **İnterneti kes, uygulamayı açık bırak** | Ana ekranda "İnternet yok — uzaktan erişim kapalı" rozeti **çıkar**; cihaz ağı/donanım **kırmızı olmaz** |
-| 3.11 | 3.10'un devamı: interneti **geri ver**, ekranı izle | Rozet en geç ~1 dk içinde **kendiliğinden kaybolur**. ⚠️ Kalıyorsa bu 2026-09-12'de düzeltilen donmuş rozet hatasının nüksüdür |
+| 3.10 | **İnterneti kes, uygulamayı açık bırak** | Ana Ekran › "Ayrıntı" altındaki "İnternet Bağlantısı" satırı **Kapalı** olur; cihaz ağı/donanım **kırmızı olmaz** |
+| 3.11 | 3.10'un devamı: interneti **geri ver**, ekranı izle | Satır en geç ~1 dk içinde **kendiliğinden "Aktif"e döner**. ⚠️ Kapalı kalıyorsa bu 2026-09-12'de düzeltilen donmuş gösterge hatasının nüksüdür |
 | 3.12 | İnternet KAPALIYKEN "Sistem Durumu" kartına bak | "İnternet Bağlantısı" satırı **Kapalı** der. ⚠️ Yeşil "Aktif" diyorsa yalan-yeşil hatası geri gelmiştir |
 | 3.13 | İnterneti kes ama hotspot açık kalsın | "Cihaz Köprüsü" Aktif kalır — internet yokluğu cihaz ağını düşürmez |
-| 3.14 | Uygulamayı internet YOKKEN aç (baştan) | Rozet doğru (yok) başlar; internet gelince düzelir |
-| 3.15 | Uygulamayı internet VARKEN aç (baştan) | Rozet **hiç çıkmaz**; yanlış alarm yok |
+| 3.14 | Uygulamayı internet YOKKEN aç (baştan) | "İnternet Bağlantısı" satırı **Kapalı** başlar; internet gelince düzelir |
+| 3.15 | Uygulamayı internet VARKEN aç (baştan) | Satır **hiç "Kapalı" demez**; yanlış alarm yok |
 | 3.16 | Hotspot'u (PEMF-Gateway) kapat | "Cihaz Wi-Fi'si (PEMF-Gateway)" Kapalı der; başka satırlar bundan etkilenmez |
 | 3.17 | Backend ile arayüz arasındaki WS bağlantısını kes (backend'i 10 sn durdur) | Tüm durum satırları "Bilinmiyor"a düşer — **bayat yeşil kalmaz** |
 
@@ -323,6 +323,6 @@ Bir senaryo beklenenden saparsa şunları yaz — düzeltme bunlar olmadan tahmi
 - **Senaryo no** ve tam adımlar (kaçıncı denemede oldu, her seferinde mi?)
 - **Ne bekliyordun / ne oldu**
 - **Ekran görüntüsü / video** (özellikle mobil — 2026-08-17 hatası ekran görüntüsüyle çözüldü)
-- **Sürümler**: client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)
+- **Sürümler**: client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı → Sistem Bilgileri → Yazılım Sürümü)
 - **Ortam**: hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı
 - **Log**: client log dosyası, `adb logcat` (mobil), backend konsolu
