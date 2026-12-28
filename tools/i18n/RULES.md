@@ -121,7 +121,8 @@ showToast(`Yedek oluşturuldu ve doğrulandı: ${res.yol} (${sayim}).`)   →   
 // "Şu anki mod: {…}"  →  {t("ayarlar.profil.suankiMod", { mod: isExpert ? t("ayarlar.profil.modVeteriner") : … })}
 ```
 Koşullu PARÇA ("güncellendi" / "kaydedildi") → İKİ TAM CÜMLE anahtarı (parça birleştirme YOK). Taban karşılaştırması parçayı dosyanın KENDİ
-anahtarının TR değerinde arar; başka biçim gerekiyorsa defterde `birlesikIstisna`: `{"once": "<cikar metni>", "sonra": [anahtarlar]}`.
+anahtarının TR değerinde arar; başka biçim gerekiyorsa defterde `birlesikIstisna`: `{"once": "<cikar metni>", "sonra": [anahtarlar]}`; cümle
+ortak bir modüle taşındıysa ayrıca `"tasindi": "<modülün yolu>"` (dosya onu içe aktarmalı).
 
 ### 4.4 Sayıya bağlı metin → çoğul
 ```tsx

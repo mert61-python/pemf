@@ -108,8 +108,8 @@ it("KRİTİK: hayvan sahibinde yalnız sade sonuç, puan, tarih ve veterinere g�
   expect(screen.getByText("Yüz Ağrısı · 26.12.2026 17:10")).toBeTruthy();
   expect(screen.getAllByText("Mutlu")).toHaveLength(1); // başlıkta yazan özet yinelenmez
   // Başlık günlük dildeyse kayıttaki sonuç (ad ve olasılık) altında durur.
-  u.rerender(<AnalysisDetail {...props({ record: record({ module_id: "disease", result_summary: "Gastroenterit (%74)", result_detail: { results: [{ disease: "Gastroenteritis" }] } }) })} />);
-  expect([T("ai.hastalik.aciklama.gastroenterit"), "Gastroenterit (%74)"].map((x) => screen.queryByText(x) !== null)).toEqual([true, true]);
+  u.rerender(<AnalysisDetail {...props({ record: record({ module_id: "disease", result_summary: "Gastroenterit (%74)", result_detail: { results: [{ disease: "Gastroenteritis", probability: 0.74 }] } }) })} />);
+  expect([`${T("ai.hastalik.aciklama.gastroenterit")} · ${T("ai.hastalik.olasilik.olasi")}`, "Gastroenterit (%74)"].map((x) => screen.queryByText(x) !== null)).toEqual([true, true]);
 });
 
 it("KRİTİK: önceki değerlendirmeler yüklenir, okunur ya da nedeni ve 'Tekrar Dene' ile söylenir; hiç yoksa bölüm çizilmez", () => {

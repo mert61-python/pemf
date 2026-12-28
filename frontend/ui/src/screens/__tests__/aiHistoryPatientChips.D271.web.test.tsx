@@ -35,6 +35,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import React, { useEffect } from "react";
+import i18n from "i18next";
 import { AuthProvider } from "@/context/AuthContext";
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { OperatorProvider } from "@/context/OperatorContext";
@@ -100,11 +101,14 @@ async function hastaCipleri(): Promise<string[]> {
 
 it("KRİTİK D2.71 (B-6.18 · O-B.2): ev sahibi başka hekimin hastasının ADINI çipte GÖRMEZ", async () => {
   await kur("pet_owner", "sahip@ev.com");
-  expect(s.metin()).toContain("FGS 2/10"); // ARA: gerçek yanıt yüklendi, kendi kayıtları görünüyor
+  expect(s.metin()).toContain(i18n.t("ai.hayvanSahibi.ozet.hafif")); // ARA: gerçek yanıt yüklendi, kendi kayıtları görünüyor (FGS 2, günlük dille)
   expect((await hastaCipleri()).length).toBeGreaterThan(0);
   expect((await hastaCipleri()).some((c) => c.includes("Pamuk"))).toBe(false);
   expect(s.metin()).not.toContain("Pamuk");
 });
+
+/** Görünen kayıtların günleri. */
+const days = () => [...new Set(s.metin().match(/\d{2}\.10\.2026/g))].sort();
 
 it("KRİTİK D2.71 (B-6.20): aynı adlı iki hayvan AYRI çip; biri seçilince yalnız ONUN kayıtları (kimlikle süzülür)", async () => {
   await kur("pet_owner", "sahip@ev.com");
@@ -114,10 +118,7 @@ it("KRİTİK D2.71 (B-6.20): aynı adlı iki hayvan AYRI çip; biri seçilince y
   expect(m1).toBeDefined();
   await s.tikla(`Filtre: ${m1!}`);
   expect(s.metin()).toContain("2 kayıt (filtreli)");
-  expect(s.metin()).toContain("FGS 2/10");
-  expect(s.metin()).toContain("FGS 4/10");
-  expect(s.metin()).not.toContain("FGS 1/10"); // aynı adlı ÖTEKİ hayvan
-  expect(s.metin()).not.toContain("FGS 3/10 (eski)"); // kimliksiz eski kayıt ayrı çipte
+  expect(days()).toEqual(["01.10.2026", "02.10.2026"]); // aynı adlı ÖTEKİ hayvan (03.10) ile kimliksiz eski kayıt (04.10) ayrı çipte
 });
 
 it("KRİTİK D2.71 (kapsam, hekim): \"Benim\" kapsamında hekim YALNIZ kendi hastasının çipini görür", async () => {

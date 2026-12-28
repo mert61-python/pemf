@@ -240,7 +240,7 @@ describe("UX-103 — 'Kamerayı Aç' / galeri ilk görünümde", () => {
 
 describe("UX-053 — seçim = değerlendirme", () => {
   it("KRİTİK: galeriden seçince istek HEMEN gider (basış yok); sonuç gelince 'Değerlendir' KALKAR, 'Yeni Fotoğraf' kalır", async () => {
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     const u = ciz();
     await bosalt();
     await galeridenSec(u);
@@ -263,7 +263,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
       const ad = T("ai.hayvanSahibi.yeniFotograf");
       expect(u.getAllByText(ad)).toHaveLength(1); // beklerken tek sayfa: düğme görüntünün altında
       expect(u.queryByTestId("petowner-sahne-kontrol")).toBeNull();
-      yolla(yanit({ status: "success", fgs_total: 0, detected: true, image_base64: "U09OVUM=" }));
+      yolla(yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false, image_base64: "U09OVUM=" }));
       await bosalt();
       expect(u.getAllByText(ad)).toHaveLength(1);
       fireEvent.press(within(u.getByTestId("petowner-sahne-kontrol")).getByText(ad));
@@ -282,7 +282,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
   });
 
   it("kameradan çekince de istek HEMEN gider", async () => {
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     (ImagePicker.launchCameraAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: "file:///cek.jpg" }] });
     (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue(KUCUK);
     const u = ciz();
@@ -304,7 +304,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
     fireEvent.press(dugme);
     await bosalt();
     expect(postlar("/ai/vision/landmark")).toHaveLength(1);
-    await act(async () => { bitir(yanit({ status: "success", fgs_total: 0, detected: true })); });
+    await act(async () => { bitir(yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false })); });
     await bosalt();
     expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
   });
@@ -324,7 +324,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
   });
 
   it("KRİTİK (INC-B-2): yarıda kalan çekim geri alınınca fotoğraf gelir ama istek kendiliğinden GİTMEZ; düğmeyle başlar", async () => {
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     const ilkOs = Platform.OS;
     (Platform as { OS: string }).OS = "android";
     try {

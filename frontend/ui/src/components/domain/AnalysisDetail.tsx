@@ -21,8 +21,7 @@ import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
-import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, type AnalysisRecord } from "@/utils/analysisRecord";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
 
 /** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
 export interface EarlierReview { status: ReviewStatus; note?: string; reviewed_by?: string; reviewed_at?: string }
@@ -122,7 +121,7 @@ function OwnerBody({ record }: { record: AnalysisRecord }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const pain = recordPain(record);
-  const summary = pain ? "" : aiOzetGosterimi(record.result_summary);
+  const summary = pain ? "" : recordSummary(record);
   return (
     <>
       {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.gecmis.agriPuani")} /> : null}

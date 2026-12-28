@@ -132,7 +132,7 @@ describe("ev sahibi: 'son analiz' paneli", () => {
   }
 
   it.each([["1", "agriYok"], ["2", "hafif"], ["7,5", "agri"]])("KRİTİK: ağrı puanı %s → sade cümle, puan yanında; ham 'FGS' yazmaz", async (puan, ozet) => {
-    const g = await ac({ module_id: "landmark", module_label: "Yüz Ağrısı Skoru (FGS)", result_summary: `FGS ${puan}/10 — kayıt` });
+    const g = await ac({ module_id: "landmark", module_label: "Yüz Ağrısı Skoru (FGS)", result_summary: `FGS ${puan}/10 — kayıt`, result_detail: { nokta_gorunurlugu_dogrulanmadi: false } });
     expect(g).toBe(`${T(`ai.hayvanSahibi.ozet.${ozet}`)}${tarihMetni(ZAMAN)} · ${T("ai.hayvanSahibi.yuzBaslik")}${puan} / 10`);
   });
 

@@ -83,7 +83,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { serviceConfig } from "@/services/config";
 import { deviceDataGeneration } from "@/services/deviceData";
 import { useUserMode, UserMode } from "@/context/UserModeContext";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { ownerSentence, recordPain } from "@/utils/analysisRecord";
+import { catSoundAdvice } from "@/utils/catSound";
 import { cleanDetail, degerAdi, trValue, yuzdeMetni } from "@/utils/aiDetail";
 import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
@@ -99,10 +100,11 @@ import { HistorySaveToggle } from "@/components/domain/HistorySaveToggle";
 import { PetOwnerTourCards, type TanitimKarti } from "@/components/domain/PetOwnerTourCards";
 import { ExpandableText } from "@/components/ui/ExpandableText";
 import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsAutonomous";
-import { ondalikMetni } from "@/i18n/lang";
-import { guvenBandi, guvenBandiMetni as guvenDuzeyi } from "@/utils/confBand";
+import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
+import { guvenBandi, guvenBandiMetni as guvenDuzeyi, probabilityText as olasilikMetni } from "@/utils/confBand";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
 import { fgsBandi, fgsVeterinerGerekir, type FgsBant } from "@/utils/fgsBand";
+import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
 import { tarihMetni } from "@/utils/dateFormat";
 import i18n, { type TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -821,15 +823,6 @@ function PetOwnerAiScreen() {
 
 const evBasligi = (ad: string | undefined): string => (ad ? i18n.t("ai.hayvanSahibi.nasil", { ad }) : i18n.t("ai.hayvanSahibi.nasilGenel"));
 
-/** Ağrı puanının ev sahibine tek cümlesi. */
-const evFgsOzeti = (bant: FgsBant): string => ({
-  tespitYok: i18n.t("ai.hayvanSahibi.ozet.tespitYok"),
-  agriYok: i18n.t("ai.hayvanSahibi.ozet.agriYok"),
-  hafif: i18n.t("ai.hayvanSahibi.ozet.hafif"),
-  orta: i18n.t("ai.hayvanSahibi.ozet.agri"),
-  siddetli: i18n.t("ai.hayvanSahibi.ozet.agri"),
-})[bant];
-
 /**
  * "KALDIĞIN YERDEN" (sahip isteği 2026-09-12, ev sahibi önerisi #2): seçili hayvanın SON analizi. Yalnız ekranda sonuç YOKKEN çizilir —
  * ikisi birden durursa hangisine bakıldığı karışır. Kapsam süzgeci kancada (`useRecentAnalyses`: ev sahibi yalnız kendi kayıtlarını görür).
@@ -840,9 +833,9 @@ function EvSonAnaliz() {
   const { selectedPatient: secili } = useAppNav();
   const [kayit] = useRecentAnalyses({ patient: secili });
   if (!secili?.name || !kayit) return null;
-  const puan = /^FGS (\d+(?:[.,]\d+)?)\/10/.exec(kayit.result_summary ?? "")?.[1];
+  const puan = recordPain(kayit)?.score;
   const soru = { landmark: t("ai.hayvanSahibi.yuzBaslik"), cat_sound: t("ai.tanitim.ses.baslik"), disease: t("ai.tanitim.belirti.baslik") }[String(kayit.module_id)] ?? kayit.module_label;
-  const ozet = puan ? evFgsOzeti(fgsBandi({ fgs_total: formSayisi(puan) })) : aiOzetGosterimi(kayit.result_summary);
+  const ozet = ownerSentence(kayit);
   return (
     <Panel title={t("ai.hayvanSahibi.sonAnaliz", { ad: secili.name })} testID="pet-son-analiz">
       <View style={styles.sonAnaliz}>
@@ -850,7 +843,7 @@ function EvSonAnaliz() {
           <Text style={styles.kalin}>{ozet || soru}</Text>
           <Text style={styles.kucuk}>{[kayit.created_at ? tarihMetni(kayit.created_at) : "", ozet ? soru : ""].filter(Boolean).join(" · ")}</Text>
         </View>
-        {puan ? <Text style={styles.sonPuan}>{puan}<Text style={styles.sonPuanTavan}> / 10</Text></Text> : null}
+        {puan !== undefined ? <Text style={styles.sonPuan}>{puan.toLocaleString(etkinBicimYereli())}<Text style={styles.sonPuanTavan}> / 10</Text></Text> : null}
       </View>
     </Panel>
   );
@@ -1015,8 +1008,8 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
   // D1.E09 · 1-D inceleme i3-F-2: hekimsiz kullanıcıya örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. INC-B-34 (2) G5b4a-01:
   // nokta görünürlüğü doğrulanmadıysa ilk satır güvence DEĞİL, nötr cümle; uyarı puandan ÖNCE, soluk değil. INC-B-37 (2): öneri de
   // "Oldukça rahat görünüyor!" demez.
-  const noktaDogrulanmadi = !yuzYok && !!result.nokta_gorunurlugu_dogrulanmadi;
-  const guvenceNotr = noktaDogrulanmadi && bant === "agriYok";
+  const noktaDogrulanmadi = !yuzYok && !faceVerified(result);
+  const guvenceNotr = painFreeUnverified(result);
   const oneri = {
     tespitYok: t("ai.hayvanSahibi.oneri.tespitYok"),
     agriYok: guvenceNotr ? t("ai.fgs.agriYokDogrulanmadiOneri") : t("ai.hayvanSahibi.oneri.agriYok"),
@@ -1028,7 +1021,7 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
     <SonucPaneli
       sonuc={result}
       baslik={evBasligi(ad)}
-      headline={guvenceNotr ? t("ai.fgs.agriYokDogrulanmadi") : evFgsOzeti(bant)}
+      headline={ownerPainText(bant, !noktaDogrulanmadi)}
       caution={noktaDogrulanmadi ? <Text testID="pet-fgs-nokta-uyarisi" style={styles.metin}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}
       score={yuzYok ? undefined : { value: result.fgs_total!, max: 10, label: t("ai.hayvanSahibi.agriSkoru") }}
       // BG100: yüz bulunamadıysa ortada değerlendirme yok → "ön değerlendirmedir" denmez.
@@ -1055,19 +1048,9 @@ function EvAgriSonucu({ result, ad, kayit, onKayit }: { result: AiResult; ad?: s
 const sesNetDegil = (r: { guvenilir?: boolean; top_1_class?: string } | null | undefined): boolean =>
   r?.guvenilir === false && r.top_1_class !== "Paining";
 
-/** Kedi sesinin tek sınıfı → dostça yorum. Tanınmayan sınıfın kendi adı yazar. */
-const catSoundAdvice = (sinif: string | undefined): { title: string; text: string } => ({
-  Happy: { title: i18n.t("ai.ses.oneri.mutlu.baslik"), text: i18n.t("ai.ses.oneri.mutlu.metin") },
-  Resting: { title: i18n.t("ai.ses.oneri.sakin.baslik"), text: i18n.t("ai.ses.oneri.sakin.metin") },
-  MotherCall: { title: i18n.t("ai.ses.oneri.anneCagrisi.baslik"), text: i18n.t("ai.ses.oneri.anneCagrisi.metin") },
-  Mating: { title: i18n.t("ai.ses.oneri.ciftlesme.baslik"), text: i18n.t("ai.ses.oneri.ciftlesme.metin") },
-  HuntingMind: { title: i18n.t("ai.ses.oneri.avOyun.baslik"), text: i18n.t("ai.ses.oneri.avOyun.metin") },
-  Warning: { title: i18n.t("ai.ses.oneri.uyari.baslik"), text: i18n.t("ai.ses.oneri.uyari.metin") },
-  Defence: { title: i18n.t("ai.ses.oneri.savunma.baslik"), text: i18n.t("ai.ses.oneri.savunma.metin") },
-  Angry: { title: i18n.t("ai.ses.oneri.kizgin.baslik"), text: i18n.t("ai.ses.oneri.kizgin.metin") },
-  Fighting: { title: i18n.t("ai.ses.oneri.kavga.baslik"), text: i18n.t("ai.ses.oneri.kavga.metin") },
-  Paining: { title: i18n.t("ai.ses.oneri.agri.baslik"), text: i18n.t("ai.ses.oneri.agri.metin") },
-} as Record<string, { title: string; text: string }>)[sinif ?? ""] ?? { title: sinif || i18n.t("ai.gorsel.tamamlandi"), text: i18n.t("ai.ses.analizEdildi") };
+/** Tanınmayan ses sınıfının kendi adı yazar. */
+const soundAdvice = (sinif: string | undefined): { title: string; text: string } =>
+  catSoundAdvice(sinif) ?? { title: sinif || i18n.t("ai.gorsel.tamamlandi"), text: i18n.t("ai.ses.analizEdildi") };
 
 /** Ses kaydının yeri: kaydederken sayaç yerine durum, ses varken dalgası, yokken boş alan. */
 function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { kaydediyor: boolean; kaynak: string | Blob | null; ad: string; bosBaslik: string; bosIpucu: string; children?: ReactNode }) {
@@ -1163,7 +1146,7 @@ function PetOwnerSoundCard() {
   // Evcil Hayvan Sahibi = YALNIZ ANALİZ: ses ağrı bulgusunda otonom terapi (auto_preset) KALDIRILDI;
   // ev kullanıcısı cihaz sürmez, veteriner hekime yönlendirilir.
 
-  const oneri = catSoundAdvice(result?.top_1_class);
+  const oneri = soundAdvice(result?.top_1_class);
   const agri = result?.top_1_class === "Paining";
   return (
     <ModuleWorkspace
@@ -1701,14 +1684,6 @@ const diseaseFeatureAdi = (f: string): string => {
 
 type DiseaseXai = { disease?: string; top_features?: { feature: string; attribution: number }[] } | null;
 
-/**
- * UX-015 (B6, G5b-4a): hastalık olasılığı başlıkta NİTEL (yüzde kesinlik izlenimi verir: "%100 Gastroenteritis") — `guvenBandi` bantları
- * (≥ %90 çok olası · ≥ %70 olası · altı düşük olasılık). Yüzdeler listede (`olasilikYuzdesi`).
- */
-const olasilikMetni = (p: number): string => {
-  const b = guvenBandi(p);
-  return b === "yuksek" ? i18n.t("ai.hastalik.olasilik.cokOlasi") : b === "orta" ? i18n.t("ai.hastalik.olasilik.olasi") : i18n.t("ai.hastalik.olasilik.dusuk");
-};
 /** Listedeki yüzde tam sayıdır; yuvarlama nitel sözün bandını değiştirecekse (%69,9 → "%70 · düşük olasılık") tek ondalıkla yazılır. */
 const olasilikYuzdesi = (p: number): string =>
   guvenBandi(Math.round(p * 100) / 100) === guvenBandi(p) ? yuzdeMetni(p) : i18n.t("ai.ortak.yuzde", { deger: ondalikMetni(p * 100, 1) });
@@ -2589,17 +2564,17 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
       return <SonucPaneli sonuc={result} headline={t("ai.fgs.yuzYok.baslik")}><Text style={styles.metin}>{t("ai.fgs.yuzYok.metin")}</Text></SonucPaneli>;
     }
     // B6 / UX-068: hekim yorum bandı ev sahibi kartıyla ve Geçmiş / PDF'le AYNI tablo (sunucunun `compute_fgs` bandı, `fgsBandi`)
-    const { baslik, metin } = FGS_YORUMU[bant](t);
     return (
       <SonucPaneli
-        sonuc={result} headline={baslik}
+        sonuc={result} headline={clinicianPainText(bant, faceVerified(result))}
         score={{ value: result.fgs_total!, max: 10, label: t("ai.fgs.skoru") }}
         // D1.E09 (İG-5.31): model nokta görünürlüğünü bildirmiyor → örtülü yüzde skor yanıltıcı olabilir.
-        note={result.nokta_gorunurlugu_dogrulanmadi ? noktaGorunurluguUyarisi() : undefined}
+        note={faceVerified(result) ? undefined : noktaGorunurluguUyarisi()}
         // UX-029: ham ölçüler ve eylem birimleri kapalı başlar; puan ve yorum hep üstte.
         details={result.raw_fgs?.action_units || result.raw_fgs?.measurements ? { label: t("ai.fgs.ayrintiAc"), testID: "ai-fgs-ayrinti", content: <FgsAyrintisi result={result} /> } : undefined}
       >
-        <Text style={styles.metin}>{metin}</Text>
+        {/* "kedi rahat görünüyor" yalnız yüz doğrulandıysa */}
+        {painFreeUnverified(result) ? null : <Text style={styles.metin}>{FGS_YORUMU[bant](t)}</Text>}
         <DegerlendirilenYuz base64={result.face_image_base64} />
       </SonucPaneli>
     );
@@ -2676,11 +2651,11 @@ const yerelSayi = (v: number): string => (i18n.language === "en" ? String(v) : S
 /** Ondalık ayracı arayüz dilinde ("4,2" / "4.2"). */
 const ondalik = (v: number, basamak: number): string => (i18n.language === "en" ? v.toFixed(basamak) : v.toFixed(basamak).replace(".", ","));
 
-const FGS_YORUMU: Record<Exclude<FgsBant, "tespitYok">, (t: TFunction) => { baslik: string; metin: string }> = {
-  agriYok: (t) => ({ baslik: t("ai.fgs.agriYok.baslik"), metin: t("ai.fgs.agriYok.metin") }),
-  hafif: (t) => ({ baslik: t("ai.fgs.hafif.baslik"), metin: t("ai.fgs.hafif.metin") }),
-  orta: (t) => ({ baslik: t("ai.fgs.orta.baslik"), metin: t("ai.fgs.orta.metin") }),
-  siddetli: (t) => ({ baslik: t("ai.fgs.siddetli.baslik"), metin: t("ai.fgs.siddetli.metin") }),
+const FGS_YORUMU: Record<Exclude<FgsBant, "tespitYok">, (t: TFunction) => string> = {
+  agriYok: (t) => t("ai.fgs.agriYok.metin"),
+  hafif: (t) => t("ai.fgs.hafif.metin"),
+  orta: (t) => t("ai.fgs.orta.metin"),
+  siddetli: (t) => t("ai.fgs.siddetli.metin"),
 };
 
 /** "Ayrıntı — eylem birimleri ve ölçüler": 5 eylem biriminin puanı + 8 ölçü ile sağlıklı kedilerin bandı. */
@@ -4069,7 +4044,7 @@ function SesSonucu({ result }: { result: AiResult }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const sinif = result.top_1_class ?? "";
-  const { title, text } = catSoundAdvice(sinif);
+  const { title, text } = soundAdvice(sinif);
   const netDegil = sesNetDegil(result);
   return (
     <SonucPaneli sonuc={result} headline={netDegil ? t("ai.ses.netDegil") : title} note={t("ai.ses.onDegerlendirme")}>

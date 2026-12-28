@@ -8,7 +8,7 @@ import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { recordSummary } from "@/utils/analysisRecord";
 import type { AnalizKaydi } from "@/utils/lastResult";
 import { tarihMetni, tarihSaatMetni } from "@/utils/dateFormat";
 
@@ -27,7 +27,7 @@ export function PatientAnalysesPanel({ title, records, lookup, testID }: { title
         {records.map((k, i) => (
           <View key={k.id ?? i} style={s.record}>
             <Text style={s.when}>{[k.created_at ? tarihMetni(k.created_at) : "", nameOf(k, lookup)].filter(Boolean).join(" · ")}</Text>
-            <Text style={s.summary}>{aiOzetGosterimi(k.result_summary)}</Text>
+            <Text style={s.summary}>{recordSummary(k)}</Text>
           </View>
         ))}
       </List>
@@ -49,7 +49,7 @@ export function RecentAnalysesList({ title, allLabel, onAll, records, lookup, te
             <ListRow
               key={k.id ?? i}
               title={nameOf(k, lookup)}
-              subtitle={[k.patient_name, aiOzetGosterimi(k.result_summary)].filter(Boolean).join(" · ")}
+              subtitle={[k.patient_name, recordSummary(k)].filter(Boolean).join(" · ")}
               icon={Icon ? <Icon /> : undefined}
               meta={k.created_at ? <Text style={s.date}>{tarihSaatMetni(k.created_at)}</Text> : undefined}
             />

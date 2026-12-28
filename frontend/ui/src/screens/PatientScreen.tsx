@@ -504,7 +504,7 @@ export function PatientScreen() {
 
   /** UX-024: hasta sayfası YALNIZ açıkken çizilir (kapanınca sökülür) — eylemler açık hastayla, kuralları aşağıdaki işlevlerde AYNEN. */
   const hastaSayfasi = (h: Patient) => {
-    const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h));
+    const ozet = sonAnalizOzeti(hastaninSonAnalizi(sonAnalizler, h), evSahibi);
     const esleme = { id: h.id, ad: h.name, adTek: adTekMi(patients, h.name), kayitliKimlikler: patients.map((p) => p.id) };
     /** Pencere önce kapanır (üstüne form / onay penceresi açılacak); sağ sütun yerinde kalır, silinen hastanınki kendiliğinden kapanır. */
     const pencereyiKapat = () => { if (!yanda) setAcikHasta(null); };

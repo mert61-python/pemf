@@ -1,6 +1,7 @@
 import i18n from "i18next";
 
 import { ckdDegerleri } from "@/utils/ckdFields";
+import { painFreeUnverified } from "@/utils/painWording";
 // Author: mertaygn, cglrgrkn
 // AI analiz sonuç-detayı için PAYLAŞILAN yardımcılar — TEK KAYNAK (config/access.ts prensibi).
 // Yazma tarafı (cleanDetail) ile okuma/gösterim tarafı (detailRows) aynı gizli-anahtar + Türkçe
@@ -286,6 +287,7 @@ export function detailRows(detail: unknown): { label: string; value: string }[] 
   for (const [k, v] of Object.entries(detail as Record<string, unknown>)) {
     if (INTERNAL_KEYS.has(k) || GOSTERIM_DISI.has(k) || isHeavyKey(k)) continue;
     if (typeof v === "string" && v.length > DISPLAY_STRING_LEN) continue;
+    if ((k === "pain" || k === "pain_level") && painFreeUnverified(detail)) continue; // "Ağrı yok" yazılmaz: sonuç satırı görülmediğini söylüyor
     if (k === "entered_values") { // BG57: böbrek formunda girilenler (PDF'teki bölümün eşi)
       const girilen = ckdDegerleri(v);
       if (girilen) rows.push({ label: etiketAdi(k), value: girilen });

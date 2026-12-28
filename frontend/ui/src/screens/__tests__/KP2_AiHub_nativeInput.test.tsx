@@ -227,7 +227,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
   it("FGS 'Fotoğraf Çek' → kamera { allowsEditing: true, quality: 0.8, base64: true }; küçük kare image_base64 olarak gider", async () => {
     (ImagePicker.launchCameraAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: "file:///cek.jpg" }] });
     (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue({ uri: "file:///cek-kucuk.jpg", base64: "S1VDVUs=" });
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     const u = ciz();
     await moduluAc(u, T("ai.modul.yuzAgrisi.ad"));
     await bas(u, T("ai.gorsel.fotografCek"));
@@ -255,7 +255,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     mockMode = "pet_owner";
     (ImagePicker.launchCameraAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: "file:///sahip.jpg" }] });
     (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue({ uri: "file:///sahip-kucuk.jpg", base64: "U0FISVA=" });
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     const u = ciz();
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));
@@ -270,7 +270,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     mockMode = "pet_owner";
     (ImagePicker.launchCameraAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: "file:///sahip-ham.jpg" }] });
     (ImageManipulator.manipulateAsync as jest.Mock).mockRejectedValue(new Error("çözülemedi"));
-    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false });
     const u = ciz();
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));

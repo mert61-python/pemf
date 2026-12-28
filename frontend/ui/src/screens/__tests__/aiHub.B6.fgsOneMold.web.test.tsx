@@ -134,7 +134,7 @@ async function evSahibiDegerlendir(yanit: unknown) {
 
 describe("ev sahibi (PO) — ilk satır tek cümle, bant sunucuyla aynı", () => {
   it("KRİTİK TEL-5: FGS 1 → 'Belirgin ağrı işareti yok' İLK satır, öneri 'ağrı yok' (hafif DEĞİL), Kliniği Ara YOK; puan altta", async () => {
-    await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 1 });
+    await evSahibiDegerlendir({ status: "success", detected: true, fgs_total: 1, nokta_gorunurlugu_dogrulanmadi: false });
     const baslik = T("ai.hayvanSahibi.ozet.agriYok");
     expect(govdeMetni()).toContain(baslik);
     expect(govdeMetni()).toContain(T("ai.hayvanSahibi.oneri.agriYok"));
@@ -186,7 +186,7 @@ describe("hekim (VM) yorum bandı — aynı tablo", () => {
     [7, "ai.fgs.siddetli.baslik"],
   ])("FGS %s → %s (sunucu bandı)", async (puan, anahtar) => {
     await analizEt("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.ortak.dosyaSec", foto("V"), "ai.fgs.analiziBaslat", "/ai/vision/landmark", [
-      { status: "success", detected: true, fgs_total: puan },
+      { status: "success", detected: true, fgs_total: puan, nokta_gorunurlugu_dogrulanmadi: false },
     ]);
     expect(govdeMetni()).toContain(T(anahtar, { s: puan }));
   });

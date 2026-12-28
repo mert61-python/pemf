@@ -82,9 +82,8 @@ def test_unknown_or_incomplete_records_keep_their_own_text(o):
 
 def test_the_english_pdf_has_the_english_name_and_result(o):
     fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok")
-    rid = _add(
-        o, "landmark", "Yüz Ağrısı Skoru (FGS)", "FGS 1/10 (Ağrı yok)", {"fgs_total": 1, "pain_level": "No Pain"}
-    )
+    verified = {"fgs_total": 1, "pain_level": "No Pain", "nokta_gorunurlugu_dogrulanmadi": False}
+    rid = _add(o, "landmark", "Yüz Ağrısı Skoru (FGS)", "FGS 1/10 (Ağrı yok)", verified)
     r = o.c.get(f"/api/ai/log/{rid}/pdf", headers=EN)
     assert r.status_code == 200
     with fitz.open(stream=r.content, filetype="pdf") as d:

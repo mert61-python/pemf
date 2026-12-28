@@ -15,6 +15,12 @@ export function guvenBandi(guven: number): GuvenBandi {
   return "dusuk";
 }
 
+/** UX-015: hastalık olasılığının sözü ("çok olası" · "olası" · "düşük olasılık"); yüzde kesinlik izlenimi verir. */
+export function probabilityText(p: number): string {
+  const b = guvenBandi(p);
+  return b === "yuksek" ? i18n.t("ai.hastalik.olasilik.cokOlasi") : b === "orta" ? i18n.t("ai.hastalik.olasilik.olasi") : i18n.t("ai.hastalik.olasilik.dusuk");
+}
+
 /** Bandın ekran adı (katalogdan). */
 export function guvenBandiMetni(guven: number): string {
   const b = guvenBandi(guven);

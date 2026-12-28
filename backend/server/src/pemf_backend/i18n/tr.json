@@ -592,6 +592,7 @@
       }
     },
     "rapor": {
+      "agriYokDogrulanmadi": "FGS {{puan}}/10 (ağrı işareti görülmedi, yüz doğrulanamadı)",
       "analizTarihi": "Analiz tarihi",
       "analizTuru": "Analiz türü",
       "arastirmaNotu": "Bu rapor yapay zekâ ile hazırlandı ve araştırma içindir. Sonucu kendi ölçümünüzle doğrulayın.",

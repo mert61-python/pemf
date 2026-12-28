@@ -23,8 +23,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
-import { ownerResult, recordClock, recordDateTime, recordModule, type AnalysisRecord } from "@/utils/analysisRecord";
+import { ownerResult, recordClock, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
 
 const ICONS: Record<string, LucideIcon> = {
   landmark: ScanFace, disease: Stethoscope, thermal: Thermometer, reticulocytes: Microscope, cat_sound: AudioLines, cat_organ: Crosshair, segmentation: Scan,
@@ -80,7 +79,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
   const module = recordModule(record);
   const patient = record.patient_name;
-  const summary = aiOzetGosterimi(record.result_summary);
+  const summary = recordSummary(record);
   const clock = recordClock(record.created_at);
   const Icon = (owner && record.module_id === "disease" ? ClipboardList : ICONS[record.module_id]) ?? ScanSearch;
   const choosing = checked !== undefined;

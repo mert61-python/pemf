@@ -46,11 +46,11 @@ beforeEach(() => {
 it("KRİTİK SHP-14 e: eski 'FGS null/10 (Kedi yüzü tespit edilemedi)' özeti 'Kedi yüzü bulunamadı' — öteki özet AYNEN", async () => {
   const u = await ekran([
     kayit(1, { result_summary: "FGS null/10 (Kedi yüzü tespit edilemedi)" }),
-    kayit(2, { result_summary: "FGS 1/10 (Ağrı yok)", module_label: "Yüz" }),
+    kayit(2, { result_summary: "6 kuyu (1 kanser)", module_id: "em_petri", module_label: "Petri" }),
   ]);
   expect(u.queryByText(/null\/10/)).toBeNull();
   expect(u.queryByText(T("ai.sonucOzeti.yuzBulunamadi"))).not.toBeNull();
-  expect(u.queryByText("FGS 1/10 (Ağrı yok)")).not.toBeNull();
+  expect(u.queryByText("6 kuyu (1 kanser)")).not.toBeNull();
 });
 
 it("KRİTİK UX-104: açılan kayıtta paylaş ÜSTTE; 'Bu kaydı sil' '⋯' açılmadan YOK, açılınca onaylı siler", async () => {

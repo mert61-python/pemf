@@ -65,11 +65,22 @@ def test_birlesik_istisna_sonra_anahtarlari_VAR_ve_DOSYADA_kullanilir():
     sorun = []
     for f, k in DEFTER["dosyalar"].items():
         tr = ortak.duzlestir(ortak.katalog_yukle(k["yuzey"], "tr")) if k.get("birlesikIstisna") else {}
-        kaynak = (KOK / f).read_text(encoding="utf-8") if k.get("birlesikIstisna") else ""
         for b in k.get("birlesikIstisna", []):
+            kaynak = katalog.istisna_kaynagi(KOK, f, b)
             for a in b.get("sonra", []):
                 if not ortak.anahtar_kullanilabilir(a, tr):
                     sorun.append(f"{f}: '{b.get('once')}' → {a} katalogda YOK")
                 elif a not in kaynak:
                     sorun.append(f"{f}: '{b.get('once')}' → {a} dosyada KULLANILMIYOR")
     assert not sorun, "birlesikIstisna gerekçesi doğrulanmıyor:\n" + "\n".join(sorun)
+
+
+def test_ortak_module_tasinan_cumle_YALNIZ_dosya_onu_ice_aktariyorsa_sayilir(tmp_path):
+    (tmp_path / "ekran.tsx").write_text('import { x } from "@/utils/words";\nt("a.b");\n', encoding="utf-8")
+    (tmp_path / "words.ts").write_text('t("c.d");\n', encoding="utf-8")
+    oku = lambda **k: katalog.istisna_kaynagi(tmp_path, "ekran.tsx", {"once": "m", "sonra": ["c.d"], **k})  # noqa: E731
+    assert "a.b" in oku(tasindi="words.ts") and "c.d" in oku(tasindi="words.ts")
+    assert "c.d" not in oku() and "c.d" not in oku(tasindi="yok.ts")
+    (tmp_path / "ekran.tsx").write_text('t("a.b"); // words\n', encoding="utf-8")
+    assert "c.d" not in oku(tasindi="words.ts"), "içe aktarılmayan modülün cümlesi sayıldı"
+    assert katalog.istisna_kaynagi(tmp_path, "yok.tsx", {}) == ""

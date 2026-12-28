@@ -21,7 +21,7 @@
 import { aramaNormalize } from "@/utils/findNormalize";
 import { inScope, type PatientScope } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import { ownerSentence, recordSummary } from "@/utils/analysisRecord";
 
 /** `/api/ai/log` kaydının bu modülün ihtiyaç duyduğu asgari şekli. */
 export interface AnalizKaydi {
@@ -49,6 +49,8 @@ export interface AnalizKaydi {
   module_label?: string | null;
   module_id?: string | null;
   confidence?: number | null;
+  /** Modülün ham sonucu: yüzün doğrulanıp doğrulanmadığı yalnız burada yazar (H4-D.3). */
+  result_detail?: unknown;
 }
 
 /**
@@ -137,12 +139,12 @@ export function adAnahtari(ad: string | null | undefined): string {
   return aramaNormalize(String(ad ?? "").trim());
 }
 
-/** Kart altına yazılacak kısa özet (TR "12.09.2026 · Kapanma %42" · EN "12/09/2026 · …" — Y295) — yoksa null. */
-export function sonAnalizOzeti(k: AnalizKaydi | undefined | null): string | null {
+/** Kart altına yazılacak kısa özet; hayvan sahibine (`owner`) günlük dille (TR "12.09.2026 · Kapanma %42" · EN "12/09/2026 · …" — Y295) — yoksa null. */
+export function sonAnalizOzeti(k: AnalizKaydi | undefined | null, owner = false): string | null {
   if (!k) return null;
   const parcalar: string[] = [];
   if (Number.isFinite(Date.parse(k.created_at ?? ""))) parcalar.push(tarihMetni(k.created_at)); // INC-D-7: tek tarih biçimi
-  const ozet = aiOzetGosterimi(k.result_summary); // SHP-14 e: eski "FGS null/10 (…)" özeti etkin dilde "Kedi yüzü bulunamadı"
+  const ozet = owner ? ownerSentence(k) : recordSummary(k); // SHP-14 e: eski "FGS null/10 (…)" özeti etkin dilde "Kedi yüzü bulunamadı"
   if (ozet) parcalar.push(ozet);
   else {
     const modul = (k.module_label || k.module_id || "").trim();

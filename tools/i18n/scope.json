@@ -253,7 +253,7 @@
    "aciklama": "AI geçmişi, KPI panosu",
    "durum": "tamam",
    "metin": 86,
-   "dosyaSayisi": 11
+   "dosyaSayisi": 13
   },
   {
    "ad": "arayuz-08-jeton",
@@ -5036,14 +5036,16 @@
       "ai.hayvanSahibi.ozet.agri",
       "ai.hayvanSahibi.ozet.tespitYok"
      ],
-     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — ev sahibi kartının ilk satırı genel başlık yerine bant cümlesi (UX-054); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — ev sahibi kartının ilk satırı genel başlık yerine bant cümlesi (UX-054); bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)",
+     "tasindi": "frontend/ui/src/utils/painWording.ts"
     },
     {
      "once": "Ağrı belirtisi yok (FGS 0/10)",
      "sonra": [
       "ai.fgs.agriYok.baslik"
      ],
-     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — 'ağrı yok' bandı 0–1 (sunucu), başlık puanı söyler; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "B6 / TEL-5 / UX-054 / UX-068 (istem 136B G5b-4a): FGS tek bant tablosu (sunucunun compute_fgs bandı) — 'ağrı yok' bandı 0–1 (sunucu), başlık puanı söyler; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)",
+     "tasindi": "frontend/ui/src/utils/painWording.ts"
     },
     {
      "once": "En olası: {{disease}} · %{{pct}}",
@@ -5128,7 +5130,8 @@
       "ai.ses.oneri.mutlu.metin",
       "ai.ses.onDegerlendirmeNotu"
      ],
-     "gerekce": "BG39: ses sağlık güvencesi değil"
+     "gerekce": "BG39: ses sağlık güvencesi değil",
+     "tasindi": "frontend/ui/src/utils/catSound.ts"
     },
     {
      "once": "Ağrı Skoru (FGS):",
@@ -5452,7 +5455,8 @@
      "sonra": [
       "ai.fgs.hafif.baslik"
      ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor",
+     "tasindi": "frontend/ui/src/utils/painWording.ts"
     },
     {
      "once": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
@@ -5466,14 +5470,16 @@
      "sonra": [
       "ai.fgs.orta.baslik"
      ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor",
+     "tasindi": "frontend/ui/src/utils/painWording.ts"
     },
     {
      "once": "Şiddetli ağrı — FGS {{s}}/10",
      "sonra": [
       "ai.fgs.siddetli.baslik"
      ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor"
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): puan başlığın yanında büyük yazılıyor",
+     "tasindi": "frontend/ui/src/utils/painWording.ts"
     },
     {
      "once": "Ciddi ağrı bulgusu tespit edildi. Vakit kaybetmeden veteriner hekime başvurulması önerilir.",
@@ -22764,6 +22770,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/utils/painWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "H4-D.3: ağrı sonucunun sözü tek yerde — metin katalogdan (ai.fgs.* · ai.hayvanSahibi.ozet.*)"
+  },
+  "frontend/ui/src/utils/catSound.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "kedi sesinin günlük adı ve yorumu — metin katalogdan (ai.ses.oneri.*)"
   }
  }
 }

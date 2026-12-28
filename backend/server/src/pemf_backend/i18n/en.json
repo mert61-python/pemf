@@ -592,6 +592,7 @@
       }
     },
     "rapor": {
+      "agriYokDogrulanmadi": "FGS {{puan}}/10 (no pain signs seen, face not verified)",
       "analizTarihi": "Analysis date",
       "analizTuru": "Analysis type",
       "arastirmaNotu": "This report was prepared with artificial intelligence for research use. Verify the result with your own measurement.",

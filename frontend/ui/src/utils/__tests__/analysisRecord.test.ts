@@ -2,7 +2,7 @@
 /** Yapay zekâ kaydının okunuşu: zaman (ISO / epoch / boş), ağrı puanı, hayvan sahibine ve hekime söylenen sonuç, güne göre gruplar. */
 import i18n from "i18next";
 import {
-  clinicianResult, faceUnverified, groupByDay, ownerResult, recordClock, recordDateTime, recordDay, recordModule, recordPain, type AnalysisRecord,
+  clinicianResult, faceUnverified, groupByDay, ownerResult, recordClock, recordDateTime, recordDay, recordModule, recordPain, recordSummary, type AnalysisRecord,
 } from "@/utils/analysisRecord";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -27,7 +27,16 @@ it("modül adı: etiket, yoksa kimlik, o da yoksa 'AI'", () => {
 
 it("KRİTİK: ağrı puanı yalnız sayıysa ve yüz bulunduysa vardır", () => {
   expect(recordPain(record())).toEqual({ score: 2, band: "hafif" });
-  for (const result_detail of [null, "ham", {}, { fgs_total: "2" }, { fgs_total: 0, detected: false }]) expect(recordPain(record({ result_detail }))).toBeNull();
+  for (const result_detail of [null, "ham", {}, { fgs_total: "2" }]) expect(recordPain(record({ result_detail, result_summary: "" }))).toBeNull();
+  expect(recordPain(record({ result_detail: { fgs_total: 0, detected: false }, result_summary: "FGS 0/10" }))).toBeNull();
+});
+
+it("KRİTİK: ayrıntısı yazılmamış eski kayıtta puan özetten okunur (ondalığıyla); kayıttaki puan özetten önce gelir; başka özet puan sayılmaz", () => {
+  const read = (result_summary: string, result_detail: unknown = null) => recordPain(record({ result_summary, result_detail }));
+  expect([read("FGS 1/10 (Ağrı yok)"), read("FGS 3,5/10"), read("FGS 6.5/10")])
+    .toEqual([{ score: 1, band: "agriYok" }, { score: 3.5, band: "orta" }, { score: 6.5, band: "siddetli" }]);
+  expect(read("FGS 1/10 (Ağrı yok)", { fgs_total: 8 })).toEqual({ score: 8, band: "siddetli" });
+  for (const text of ["FGS null/10 (Ağrı yok)", "FGS -1/10", "Önce FGS 1/10", "12 kuyu", ""]) expect(read(text)).toBeNull();
 });
 
 it("yüz noktaları doğrulanmadı bilgisi yalnız yanıt açıkça öyle diyorsa", () => {
@@ -37,10 +46,24 @@ it("yüz noktaları doğrulanmadı bilgisi yalnız yanıt açıkça öyle diyors
 
 it.each([
   [0, "agriYok", "ai.hayvanSahibi.ozet.agriYok"], [2, "hafif", "ai.hayvanSahibi.ozet.hafif"], [5, "orta", "ai.hayvanSahibi.ozet.agri"], [9, "siddetli", "ai.hayvanSahibi.ozet.agri"],
-])("puan %p: hekim bandın adını, hayvan sahibi günlük dili okur", (score, band, owner) => {
-  const r = record({ result_detail: { fgs_total: score } });
+])("puan %p, yüz doğrulandı: hekim bandın adını, hayvan sahibi günlük dili okur", (score, band, owner) => {
+  const r = record({ result_detail: { fgs_total: score, nokta_gorunurlugu_dogrulanmadi: false } });
   expect(clinicianResult(r)).toBe(T(`ai.fgs.${band}.baslik`, { s: score }));
   expect(ownerResult(r)).toBe(T(owner));
+});
+
+it("KRİTİK (H4-D.3): yüz doğrulanmadıysa ya da kayıtta yazmıyorsa kimseye kesin 'ağrı yok' denmez; ağrı bulunan sonucun sözü değişmez", () => {
+  const unsaid = T("ai.fgs.agriYokDogrulanmadi");
+  for (const flag of [true, undefined, "false"]) {
+    const r = record({ result_summary: "FGS 1/10 (Ağrı yok)", result_detail: { fgs_total: 1, nokta_gorunurlugu_dogrulanmadi: flag } });
+    expect([ownerResult(r), clinicianResult(r), recordSummary(r)]).toEqual([unsaid, unsaid, T("ai.sonucOzeti.agriYokDogrulanmadi", { s: "1" })]);
+  }
+  const bare = record({ result_summary: "FGS 0,5/10 (Ağrı yok)", result_detail: null }); // ayrıntısı hiç yazılmamış
+  expect([ownerResult(bare), clinicianResult(bare), recordSummary(bare)]).toEqual([unsaid, unsaid, T("ai.sonucOzeti.agriYokDogrulanmadi", { s: "0,5" })]);
+  const seen = record({ result_summary: "FGS 1/10 (Ağrı yok)", result_detail: { fgs_total: 1, nokta_gorunurlugu_dogrulanmadi: false } });
+  expect(recordSummary(seen)).toBe("FGS 1/10 (Ağrı yok)");
+  const pain = record({ result_summary: "FGS 5/10 (Orta)", result_detail: { fgs_total: 5, nokta_gorunurlugu_dogrulanmadi: true } });
+  expect([ownerResult(pain), clinicianResult(pain), recordSummary(pain)]).toEqual([T("ai.hayvanSahibi.ozet.agri"), T("ai.fgs.orta.baslik"), "FGS 5/10 (Orta)"]);
 });
 
 it("puansız kayıtta ikisi de kayıttaki özeti okur; özet yoksa hayvan sahibinde modülün adı yazar", () => {
@@ -59,8 +82,12 @@ it("KRİTİK: hayvan sahibi ses ve belirti sonucunu da Kedim'deki günlük adıy
   for (const [name, key] of Object.entries(moods)) expect(sound(name)).toBe(T(`ai.ses.oneri.${key}.baslik`));
   expect([sound("Yeni"), sound()]).toEqual(["Mutlu %91", "Mutlu %91"]);
   const disease = (results?: unknown) => ownerResult(record({ module_id: "disease", result_summary: "Gastroenterit (%74)", result_detail: { results } }));
-  expect(disease([{ disease: "Gastroenteritis", probability: 0.74 }, { disease: "Ringworm", probability: 0.1 }])).toBe(T("ai.hastalik.aciklama.gastroenterit"));
-  for (const results of [undefined, [], [{ disease: "Yeni hastalık" }], [{ disease: 5 }]]) expect(disease(results)).toBe("Gastroenterit (%74)");
+  // H4-D.1: hastalık adı tek başına tanı gibi okunur; sonuç kartındaki gibi olasılığının sözüyle yazar. Olasılık yoksa ad tek başına yazılmaz.
+  const name = T("ai.hastalik.aciklama.gastroenterit");
+  for (const [probability, word] of [[0.95, "cokOlasi"], [0.74, "olasi"], [0.4, "dusuk"]] as const) {
+    expect(disease([{ disease: "Gastroenteritis", probability }, { disease: "Ringworm", probability: 0.1 }])).toBe(`${name} · ${T(`ai.hastalik.olasilik.${word}`)}`);
+  }
+  for (const results of [undefined, [], [{ disease: "Yeni hastalık", probability: 0.9 }], [{ disease: 5 }], [{ disease: "Gastroenteritis" }]]) expect(disease(results)).toBe("Gastroenterit (%74)");
   // Başka modülün ayrıntısında aynı alan bulunsa da sonuç çevrilmez; hekim kayıttaki özeti okur.
   expect(ownerResult(record({ module_id: "histopath", result_summary: "Özet", result_detail: { top_1_class: "Happy" } }))).toBe("Özet");
   expect(clinicianResult(record({ module_id: "cat_sound", result_summary: "Mutlu %91", result_detail: { top_1_class: "Happy" } }))).toBe("Mutlu %91");

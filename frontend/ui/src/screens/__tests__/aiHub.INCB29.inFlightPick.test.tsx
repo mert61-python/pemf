@@ -215,7 +215,7 @@ describe("INC-B-29 — uçuştaki değerlendirme ↔ Yeni Fotoğraf + yeni seçi
     expect(u.queryByText(T("ai.hayvanSahibi.klinigiAra"))).toBeNull();
     expect(aiKayitlari()).toHaveLength(0);
     expect(u.queryByTestId("analiz-bekleme")).not.toBeNull(); // B sürüyor — bekleme kapanmadı
-    await act(async () => { bekleyen[1](yanit({ status: "success", fgs_total: 0, detected: true })); });
+    await act(async () => { bekleyen[1](yanit({ status: "success", fgs_total: 0, detected: true, nokta_gorunurlugu_dogrulanmadi: false })); });
     await bosalt();
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.agriYok"))).not.toBeNull();
     const k = aiKayitlari();

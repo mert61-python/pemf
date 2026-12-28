@@ -1933,6 +1933,7 @@
     "digerIslemler": "Diğer işlemler"
   },
   "sonucOzeti": {
+    "agriYokDogrulanmadi": "FGS {{s}}/10 (ağrı işareti görülmedi, yüz doğrulanamadı)",
     "yuzBulunamadi": "Kedi yüzü bulunamadı"
   },
   "sonucTablo": {

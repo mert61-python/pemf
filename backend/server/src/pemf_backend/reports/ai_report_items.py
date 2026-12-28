@@ -581,9 +581,30 @@ def _etkileyen_belirtiler(xai: Any) -> list[str]:
 _YUZ_YOK_OZETI = re.compile(r"^(FGS (null|undefined|-1)/10\b.*|Kedi yüzü bulunamadı)$")
 
 
-def _sonuc_ozeti(ozet):
-    s = str(ozet or "").strip()
-    return ceviri.t("ai.rapor.yuzBulunamadi") if _YUZ_YOK_OZETI.match(s) else ozet
+#: Ayrıntısı yazılmamış eski kayıtta puan yalnız özettedir: "FGS 1/10 (Ağrı yok)".
+_SCORE_IN_SUMMARY = re.compile(r"^FGS (\d+(?:[.,]\d+)?)/10")
+
+
+def _painless_unverified_score(kayit: dict) -> float | None:
+    """Puan "ağrı yok" bandındaysa (0–1) ama yüz noktalarının göründüğü doğrulanmadıysa ya da kayıtta yazmıyorsa puan; değilse None (H4-D.3).
+
+    Örtülü kulak / göz puanı DÜŞÜRÜR → raporda kesin "Ağrı yok" yazılmaz. Ekrandaki eşi: `utils/painWording.ts:painFreeUnverified`."""
+    detay = kayit.get("result_detail")
+    detay = detay if isinstance(detay, dict) else {}
+    score = detay.get("fgs_total")
+    if score is None and (m := _SCORE_IN_SUMMARY.match(str(kayit.get("result_summary") or ""))):
+        score = float(m[1].replace(",", "."))
+    if isinstance(score, bool) or not isinstance(score, (int, float)) or not 0 <= score <= 1:
+        return None
+    shown = detay.get("detected") is False or detay.get("nokta_gorunurlugu_dogrulanmadi") is False
+    return None if shown else score
+
+
+def _sonuc_ozeti(kayit: dict):
+    ozet, puan = kayit.get("result_summary"), _painless_unverified_score(kayit)
+    if puan is not None:
+        return ceviri.t("ai.rapor.agriYokDogrulanmadi", puan=_sayi(puan))
+    return ceviri.t("ai.rapor.yuzBulunamadi") if _YUZ_YOK_OZETI.match(str(ozet or "").strip()) else ozet
 
 
 def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
@@ -614,7 +635,7 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     if tarih != "—":
         ogeler.append({"etiket": ceviri.t("ai.rapor.analizTarihi"), "aciklama": tarih})
     ekle(ceviri.t("ai.rapor.analizTuru"), kayit.get("module_label") or kayit.get("module_id"))
-    ekle(ceviri.t("ai.rapor.sonuc"), _sonuc_ozeti(kayit.get("result_summary")))
+    ekle(ceviri.t("ai.rapor.sonuc"), _sonuc_ozeti(kayit))
     g = kayit.get("confidence")
     if isinstance(g, (int, float)) and not isinstance(g, bool) and _yuzde(g):
         ogeler.append(
@@ -670,6 +691,8 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
                 bolum(ceviri.t("ai.etiket.warnings"), satirlar)
                 atlanan += kodsuz
                 continue
+            if anahtar in ("pain", "pain_level") and _painless_unverified_score(kayit) is not None:
+                continue  # "Ağrı seviyesi: Ağrı yok" yazılmaz: sonuç satırı ağrı işaretinin görülmediğini söylüyor
             if anahtar == "entered_values" and isinstance(deger, dict):
                 bolum(ceviri.t("ai.rapor.girilenDegerler"), ai_gate_text.bobrek_degerleri(deger))
                 continue

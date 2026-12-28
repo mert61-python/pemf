@@ -240,6 +240,17 @@ def _kenar_yer_tutucusuz(s: str) -> str:
     return re.sub(r"^(?:\s|\{\{\}\})+|(?:\s|\{\{\}\})+$", "", s)
 
 
+def istisna_kaynagi(kok: Path, dosya: str, istisna: dict) -> str:
+    """`birlesikIstisna` anahtarlarının arandığı kaynak: dosyanın kendisi; cümle ortak bir modüle taşındıysa (`tasindi`) o modül de, ama yalnız
+    dosya onu hâlâ içe aktarıyorsa: aktarmıyorsa cümle bu dosyanın ekranından kalkmıştır."""
+    p = kok / dosya
+    metin = p.read_text(encoding="utf-8") if p.exists() else ""
+    modul = istisna.get("tasindi")
+    if not modul or not (kok / modul).exists() or not re.search(rf'from "[^"]*/{re.escape(Path(modul).stem)}"', metin):
+        return metin
+    return metin + (kok / modul).read_text(encoding="utf-8")
+
+
 def taban_karsilastir(kok: Path, dosyalar: list[str], taban_yolu: Path) -> list[str]:
     """Göç ÖNCESİ TR metni hâlâ kullanıcıya ulaşıyor mu? Karşılanma sırası:
       1) katalogda BİREBİR (yer tutucu adları yok sayılarak: `{{days}}` → `{{gun}}` yeniden adlandırma gerileme DEĞİL);
@@ -276,11 +287,13 @@ def taban_karsilastir(kok: Path, dosyalar: list[str], taban_yolu: Path) -> list[
             ]
         kayit = defter["dosyalar"].get(m["dosya"], {})
         # I18NI-A2.1: birlesikIstisna yalnız `sonra` anahtarlarının HEPSİ katalogda VAR ve dosyada KULLANILIYORSA karşılar
-        kaynak_metni = (kok / m["dosya"]).read_text(encoding="utf-8") if (kok / m["dosya"]).exists() else ""
         birlesik = {
-            x.get("once")
+            x["once"]
             for x in kayit.get("birlesikIstisna", [])
-            if x.get("sonra") and all(ortak.anahtar_kullanilabilir(a, duz[y]) and a in kaynak_metni for a in x["sonra"])
+            if x.get("once") == m["metin"]
+            and x.get("sonra")
+            and all(ortak.anahtar_kullanilabilir(a, duz[y]) for a in x["sonra"])
+            and all(a in istisna_kaynagi(kok, m["dosya"], x) for a in x["sonra"])
         }
         ham = m.get("ham") or m["metin"]
         # I18NI-A2.1: ara katman JSON gövdesi (`{"detail":"…"}` → `_json_detay(ceviri.t(…))`) — karşılaştırılan GÖRÜNEN metin içtekidir

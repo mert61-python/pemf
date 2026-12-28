@@ -3,8 +3,12 @@
 import i18n from "i18next";
 import type { ReviewStatus } from "@/components/domain/AiReviewControls";
 import { aiOzetGosterimi } from "@/utils/aiSummaryView";
-import { fgsBandi, type FgsBant } from "@/utils/fgsBand";
+import { etkinBicimYereli } from "@/i18n/lang";
+import { catSoundAdvice } from "@/utils/catSound";
+import { probabilityText } from "@/utils/confBand";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
+import { fgsBandi, type FgsBant } from "@/utils/fgsBand";
+import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
 import { saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/dateFormat";
 
 /** Şifreli `ai_analyses` tablosundan bir kayıt (sunucu `get_ai_log`); `result_detail` modüle göre değişen ham sonuçtur. */
@@ -32,6 +36,9 @@ export interface AnalysisRecord {
   review_history_count?: number;
 }
 
+/** Sonucu okumak için kaydın yeten alanları: geçmiş kaydı da "son analiz" kaydı da verir. */
+export type RecordedResult = { [K in "module_id" | "module_label" | "result_summary"]?: AnalysisRecord[K] | null } & { result_detail?: unknown };
+
 /**
  * Kaydın zamanı her zaman ISO dizgesi olmayabilir: saniye ya da milisaniye epoch da gelir. BG7: saat dilimi eki ("Z", "+03:00") KORUNUR —
  * atılınca UTC saat yerel saatmiş gibi yazılıyordu (onay saati 3 saat geri). Yalnız kesirli saniye düşer.
@@ -55,20 +62,24 @@ export const recordDateTime = (value: unknown): string => written(value, tarihSa
 export const recordDay = (value: unknown): string => written(value, tarihMetni);
 export const recordClock = (value: unknown): string => written(value, saatMetni);
 
-export const recordModule = (r: Pick<AnalysisRecord, "module_label" | "module_id">): string => r.module_label || r.module_id || "AI";
+export const recordModule = (r: RecordedResult): string => r.module_label || r.module_id || "AI";
 
 interface ResultDetail {
   fgs_total?: unknown; detected?: boolean; nokta_gorunurlugu_dogrulanmadi?: unknown;
   /** cat_sound: en olası sınıf. */
   top_1_class?: unknown;
   /** disease: olasılığa göre sıralı liste. */
-  results?: { disease?: unknown }[];
+  results?: { disease?: unknown; probability?: unknown }[];
 }
-const detail = (r: AnalysisRecord) => r.result_detail as ResultDetail | null;
+const detail = (r: RecordedResult) => r.result_detail as ResultDetail | null | undefined;
+
+/** Ayrıntısı yazılmamış eski kayıtta puan yalnız özettedir: "FGS 1/10 (Ağrı yok)". */
+const SCORE_IN_SUMMARY = /^FGS (\d+(?:[.,]\d+)?)\/10/;
 
 /** Kedi yüzü ağrı puanı (0–10); puanı olmayan ya da yüzü bulunamamış kayıtta null. */
-export function recordPain(r: AnalysisRecord): { score: number; band: Exclude<FgsBant, "tespitYok"> } | null {
-  const score = detail(r)?.fgs_total;
+export function recordPain(r: RecordedResult): { score: number; band: Exclude<FgsBant, "tespitYok"> } | null {
+  const written = SCORE_IN_SUMMARY.exec(r.result_summary ?? "")?.[1];
+  const score = detail(r)?.fgs_total ?? (written ? Number(written.replace(",", ".")) : null);
   if (typeof score !== "number") return null;
   const band = fgsBandi({ fgs_total: score, detected: detail(r)?.detected });
   return band === "tespitYok" ? null : { score, band };
@@ -77,45 +88,36 @@ export function recordPain(r: AnalysisRecord): { score: number; band: Exclude<Fg
 /** Yanıt "yüz noktalarının görünürlüğü doğrulanmadı" diyor mu (D1.E09)? */
 export const faceUnverified = (r: AnalysisRecord): boolean => detail(r)?.nokta_gorunurlugu_dogrulanmadi === true;
 
-/** Kedi sesinin sınıfı → Kedim'in ses sonucunda yazan başlık. */
-const SOUND_MOOD: Readonly<Record<string, () => string>> = {
-  Happy: () => i18n.t("ai.ses.oneri.mutlu.baslik"),
-  Resting: () => i18n.t("ai.ses.oneri.sakin.baslik"),
-  MotherCall: () => i18n.t("ai.ses.oneri.anneCagrisi.baslik"),
-  Mating: () => i18n.t("ai.ses.oneri.ciftlesme.baslik"),
-  HuntingMind: () => i18n.t("ai.ses.oneri.avOyun.baslik"),
-  Warning: () => i18n.t("ai.ses.oneri.uyari.baslik"),
-  Defence: () => i18n.t("ai.ses.oneri.savunma.baslik"),
-  Angry: () => i18n.t("ai.ses.oneri.kizgin.baslik"),
-  Fighting: () => i18n.t("ai.ses.oneri.kavga.baslik"),
-  Paining: () => i18n.t("ai.ses.oneri.agri.baslik"),
-};
-
-/** Ses ve belirti sonucunun günlük adı; tanınmayan sonuçta boş. */
-function everydayResult(r: AnalysisRecord): string {
-  if (r.module_id === "cat_sound") return SOUND_MOOD[String(detail(r)?.top_1_class)]?.() ?? "";
-  if (r.module_id === "disease") return hastalikAciklamasi(String(detail(r)?.results?.[0]?.disease ?? ""));
-  return "";
+/** Ses ve belirti sonucunun günlük adı; tanınmayan sonuçta boş. Hastalık, sonuç kartındaki gibi olasılığıyla yazar: kesin tanı değildir. */
+function everydayResult(r: RecordedResult): string {
+  if (r.module_id === "cat_sound") return catSoundAdvice(detail(r)?.top_1_class)?.title ?? "";
+  if (r.module_id !== "disease") return "";
+  const top = detail(r)?.results?.[0];
+  const name = hastalikAciklamasi(String(top?.disease ?? ""));
+  return name && typeof top?.probability === "number" ? `${name} · ${probabilityText(top.probability)}` : "";
 }
 
-/** Hayvan sahibinin satırında sonuç günlük dille yazar (tasarım s. 121); karşılığı yoksa kayıttaki özet, o da yoksa modülün adı. */
-export function ownerResult(r: AnalysisRecord): string {
+/** Hayvan sahibine sonuç günlük dille (tasarım s. 121); karşılığı yoksa kayıttaki özet, o da yoksa boş. */
+export function ownerSentence(r: RecordedResult): string {
   const pain = recordPain(r);
-  if (!pain) return everydayResult(r) || aiOzetGosterimi(r.result_summary) || recordModule(r);
-  return pain.band === "agriYok" ? i18n.t("ai.hayvanSahibi.ozet.agriYok") : pain.band === "hafif" ? i18n.t("ai.hayvanSahibi.ozet.hafif") : i18n.t("ai.hayvanSahibi.ozet.agri");
+  return pain ? ownerPainText(pain.band, faceVerified(r.result_detail)) : everydayResult(r) || aiOzetGosterimi(r.result_summary);
 }
+
+/** Hayvan sahibinin satırı ve ayrıntı başlığı: sonuç, yoksa modülün adı. */
+export const ownerResult = (r: RecordedResult): string => ownerSentence(r) || recordModule(r);
 
 /** Hekimin sonuç başlığı: ağrı puanında bandın adı, öteki modüllerde kayıttaki özet. */
-export function clinicianResult(r: AnalysisRecord): string {
+export function clinicianResult(r: RecordedResult): string {
   const pain = recordPain(r);
-  if (!pain) return aiOzetGosterimi(r.result_summary);
-  const s = pain.score;
-  switch (pain.band) {
-    case "agriYok": return i18n.t("ai.fgs.agriYok.baslik", { s });
-    case "hafif": return i18n.t("ai.fgs.hafif.baslik", { s });
-    case "orta": return i18n.t("ai.fgs.orta.baslik", { s });
-    case "siddetli": return i18n.t("ai.fgs.siddetli.baslik", { s });
-  }
+  return pain ? clinicianPainText(pain.band, faceVerified(r.result_detail)) : aiOzetGosterimi(r.result_summary);
+}
+
+/** Kayıttaki kısa özet ("FGS 2/10 (Hafif)"): satır, arama, "son analiz". Yüz doğrulanmadıysa özetteki "Ağrı yok" yerine görülmediği yazar. */
+export function recordSummary(r: RecordedResult): string {
+  const pain = recordPain(r);
+  return pain && painFreeUnverified({ ...detail(r), fgs_total: pain.score })
+    ? i18n.t("ai.sonucOzeti.agriYokDogrulanmadi", { s: pain.score.toLocaleString(etkinBicimYereli()) })
+    : aiOzetGosterimi(r.result_summary);
 }
 
 /** Kayıtlar günlere bölünür; listenin sırası korunur (sunucu yeniden eskiye verir). */

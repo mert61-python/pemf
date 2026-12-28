@@ -39,8 +39,7 @@ import { downloadFileWithAuth } from "@/services/downloadFile";
 import { emitToast } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiSummaryView";
-import { groupByDay, recordDateTime, recordModule, type AnalysisRecord } from "@/utils/analysisRecord";
+import { groupByDay, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
 import {
   canChooseScope,
   deleteScope,
@@ -351,7 +350,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const arama = evSahibi ? "" : query.trim();
   const { exact, similar } = useMemo(
     () => splitBySearch(scoped, arama, (it) => [
-      it.patient_name, recordModule(it), aiOzetGosterimi(it.result_summary), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
+      it.patient_name, recordModule(it), recordSummary(it), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
       ...searchableDates(String(it.created_at ?? "")), recordDateTime(it.created_at),
     ]),
     [scoped, arama, hekimAdi],
