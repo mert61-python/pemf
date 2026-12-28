@@ -9,6 +9,8 @@
  *  - Sınır, Error OLMAYAN bir değer fırlatılırsa: rapora değerin kendisi, ekranda "bilinmeyen hata" metni; YIĞIN gelmezse rapor boş yığın.
  */
 const mockPost = jest.fn((..._a: unknown[]) => Promise.resolve(null));
+// Düğmenin titreşim modülü yüklenirken kendi genel işleyicisini arar; bu dosya yalnız BİZİM kurduğumuz işleyiciyi ölçer.
+jest.mock("expo-haptics", () => ({ impactAsync: async () => undefined, ImpactFeedbackStyle: {} }));
 jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPost(...a) }));
 
 import React from "react";

@@ -22,7 +22,7 @@ describe("ErrorBoundary", () => {
     );
     expect(getByText("Beklenmeyen bir hata oluştu")).toBeTruthy();
     expect(getByText("Yeniden dene")).toBeTruthy();
-    fireEvent.press(getByText("▸ Ayrıntı"));
+    fireEvent.press(getByText("Ayrıntı"));
     expect(getByText("test-patlama")).toBeTruthy();
   });
 

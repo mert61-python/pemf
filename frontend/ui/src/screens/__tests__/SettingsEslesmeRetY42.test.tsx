@@ -48,7 +48,7 @@ async function kodReddet() {
   const u = render(<SettingsScreen baslangicBolumu="baglanti" />);
   await act(async () => {});
   fireEvent.changeText(u.getByLabelText(KOD_ALANI), "MVPDDN");
-  fireEvent.press(u.getByText("Cihaza Bağlan"));
+  fireEvent.press(u.getByText("Bağlan"));
   await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
   return u;
 }

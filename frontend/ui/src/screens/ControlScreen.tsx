@@ -1453,8 +1453,10 @@ export function ControlScreen() {
           text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn)].filter(Boolean).join(" · ")}
           action={(
             <View style={styles.noteActions}>
-              <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
-                onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
+              <View style={styles.noteOpen}>
+                <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+                  onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
+              </View>
               <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />
             </View>
           )} />
@@ -1626,7 +1628,9 @@ const createStyles = (d: Design) =>
     linkLine: { flexDirection: "row" },
     start: { flexGrow: 1, flexShrink: 1, width: "100%", gap: d.space.md },
     action: { width: "100%", gap: d.space.sm - 2 },
-    noteActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    // Telefonda uzun düğme yazısı ikinci satıra iner; kapatma düğmesi kartın içinde kalır.
+    noteActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, flexShrink: 1, maxWidth: "100%" },
+    noteOpen: { flexShrink: 1 },
     subject: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
     subjectName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
   });
