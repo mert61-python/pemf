@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 67
+   "dosyaSayisi": 68
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 114
+   "dosyaSayisi": 120
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1077,6 +1077,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/StopLabel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/ToastProvider.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1497,6 +1508,17 @@
    ],
    "not": ""
   },
+  "frontend/ui/src/components/domain/HomeHero.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/OperatorSwitcher.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
@@ -1632,6 +1654,17 @@
      "gerekce": "BG48: rozet ne işe yaradığını söyler"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/screens/homeStopStyles.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/RunningSessionStrip.tsx": {
@@ -2737,7 +2770,7 @@
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/ui/src/components/domain/CoilCard.tsx": {
+  "frontend/ui/src/components/domain/CoilTable.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
    "sira": 5,
@@ -3270,6 +3303,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/cabinContent.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/olculenAlan.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-05a-kontrol-kritik",
@@ -3352,14 +3396,16 @@
      "metin": "{{frekans}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
-      "oznitelik"
+      "oznitelik",
+      "jsx-ifade"
      ]
     },
     {
      "metin": "{{deger1}} mT",
      "gerekce": "birim biçimi (\"N mT\") — sayı + birim, kullanıcı metni değil",
      "turler": [
-      "oznitelik"
+      "oznitelik",
+      "jsx-ifade"
      ]
     }
    ],
@@ -3409,6 +3455,17 @@
    "durum": "tamam",
    "metin": 6,
    "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SubjectIcon.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
@@ -3788,6 +3845,14 @@
      "turler": [
       "jsx-ifade"
      ]
+    },
+    {
+     "metin": "Cihaz Ağı",
+     "gerekce": "TG2b (tasarım s. 11): ayrı rozet kalktı; bilgi «Sistem Durumu» panelindeki «Cihaz Köprüsü» satırında"
+    },
+    {
+     "metin": "İnternet yok — uzaktan erişim kapalı",
+     "gerekce": "TG2b (tasarım s. 11): ayrı satır kalktı; bilgi «Sistem Durumu» panelindeki «İnternet Bağlantısı» satırında"
     }
    ],
    "birlesikIstisna": [
@@ -5342,6 +5407,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/shortDateTime.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/fgsBandi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
@@ -5459,6 +5535,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-043 (istem 136B G5-AI): CSV / pano yardımcısı — kullanıcıya görünen metin YOK (başlıklar çağırandan, katalogdan)"
+  },
+  "frontend/ui/src/utils/species.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/takipSerisi.ts": {
    "yuzey": "arayuz",

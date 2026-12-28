@@ -197,6 +197,7 @@
     "aktifSeans": "ACTIVE SESSION",
     "baslatmaBobin": "Started with: Start with Coil Settings",
     "baslatmaToplu": "Started with: Bulk Start",
+    "basliyor": "STARTING",
     "bayatBaglanti": "Connection is stale/offline — the time and values shown cannot be verified in real time.",
     "durdurEtiketi": "Stop the session",
     "frekans": "FREQUENCY",

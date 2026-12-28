@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-6 (2) (istem 136 G1) — Ana Ekran'ın bağlantı rozeti: eşleşmesi kaldırılmış telefon, soketi de kapalıyken "ÇEVRİMDIŞI" değil
- * kırmızı "EŞLEŞTİRİLMEMİŞ" der (cihaz ağda; eksik olan eşleşme — "Düğme etiketi gerçeği söylesin"). Açık ve geçerli soket varken
- * (başka cihazın 401'i) CANLI doğrudur. "Cihaz Ağı" rozeti boşalan anlık görüntüden (gateway offline) gelir — LiveDataContext.SHP6.
+ * SHP-6 (2) (istem 136 G1) — Ana Ekran'ın cihaz satırı: eşleşmesi kaldırılmış telefon, soketi de kapalıyken "bağlı değil" değil kırmızı
+ * "EŞLEŞTİRİLMEMİŞ" der (cihaz ağda; eksik olan eşleşme — "Düğme etiketi gerçeği söylesin"). Açık ve geçerli soket varken (başka cihazın
+ * 401'i) cihaz bağlıdır. TG2b (tasarım s. 9, 165): ayrı CANLI / BAĞLI DEĞİL rozeti kalktı — aynı bilgi cihaz satırının başlığındadır.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),
@@ -39,33 +39,26 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 
 import { render } from "@testing-library/react-native";
+import i18n from "i18next";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { colors } from "@/theme/tokens";
 
+const baslik = (u: ReturnType<typeof render>) => u.getByTestId("ana-cihaz-ozeti").props.children as string;
 const renk = (u: ReturnType<typeof render>, metin: string) => StyleSheet.flatten(u.getByText(metin).props.style)?.color;
 
-it("KRİTİK: eşleştirilmemiş + soket kapalı → rozet kırmızı 'EŞLEŞTİRİLMEMİŞ' (ÇEVRİMDIŞI / CANLI değil)", () => {
+it("KRİTİK: eşleştirilmemiş + soket kapalı → cihaz satırının başlığı kırmızı 'EŞLEŞTİRİLMEMİŞ' ('Cihaza bağlı değil' / hazır değil)", () => {
   mockCanli = { wsConnected: false, eslesmemis: true };
   const u = render(<DashboardScreen />);
-  expect(u.queryByText("CANLI")).toBeNull();
-  expect(u.queryByText("BAĞLI DEĞİL")).toBeNull(); // UX-101: TR rozet "OFFLINE" → "BAĞLI DEĞİL"
-  // INC-G1-11: "kırmızı" rozetin KENDİSİ (zemin + kenar); metin okunur kontrastta (aşağıda).
-  type Dugum = { parent?: Dugum | null; props: { style?: unknown } };
-  let n: Dugum | null | undefined = (u.getByText("EŞLEŞTİRİLMEMİŞ") as unknown as Dugum).parent;
-  let rozet: { borderColor?: string; backgroundColor?: string } = {};
-  for (let i = 0; i < 6 && n; i++, n = n.parent) {
-    rozet = (StyleSheet.flatten(n.props.style as never) ?? {}) as typeof rozet;
-    if (rozet.backgroundColor) break;
-  }
-  expect(rozet.borderColor).toBe(colors.danger);
-  expect(rozet.backgroundColor).toBe(colors.dangerSoft);
+  expect(baslik(u)).toBe("EŞLEŞTİRİLMEMİŞ");
+  expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).toBe(colors.dangerText);
+  // Alt satır ne yapılacağını söyler, "bağlı değil" demekle kalmaz.
+  expect(u.getByTestId("ana-cihaz-ozeti-alt").props.children).toBe(i18n.t("ana.onceBaglanin"));
 });
 
-// INC-G1-11 (erken inceleme G1-PLT-4, DÜŞÜK · SHP-6): kırmızı metin (#EF4444) koyu kırmızı zeminde (#481F28) ≈ 3,7:1 — 11 px kalın küçük metin
-// için WCAG AA 4,5:1'in ALTINDA (güneşte / düşük parlaklıkta "telefon canlı sanılmasın" amacı zayıflıyordu). Öteki dangerSoft bantları açık metin
-// kullanır. Yeni belirteç gerekmedi (tokens.ts D:G5-M'nin) — mevcut `colors.text`.
+// INC-G1-11 (erken inceleme G1-PLT-4, DÜŞÜK · SHP-6): kırmızı metin (#EF4444) koyu kırmızı zeminde ≈ 3,7:1 idi — WCAG AA 4,5:1'in ALTINDA
+// (güneşte / düşük parlaklıkta "telefon canlı sanılmasın" amacı zayıflıyordu). Başlık artık panel zemininde okunur kırmızı (`dangerText`).
 const parlaklik = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -77,35 +70,32 @@ const kontrast = (a: string, b: string) => {
 it("KRİTİK INC-G1-11: 'EŞLEŞTİRİLMEMİŞ' metni zemininde ≥ 4,5:1 (WCAG AA küçük metin)", () => {
   mockCanli = { wsConnected: false, eslesmemis: true };
   const u = render(<DashboardScreen />);
-  expect(kontrast(String(renk(u, "EŞLEŞTİRİLMEMİŞ")), colors.dangerSoft)).toBeGreaterThanOrEqual(4.5);
-  // Uygulamanın öteki dangerSoft bantlarıyla (StmUyumBandi, EstopMandalBandi) AYNI metin rengi — sarı "BAĞLI DEĞİL" ile karışmaz.
-  expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).toBe(colors.text);
+  expect(kontrast(String(renk(u, "EŞLEŞTİRİLMEMİŞ")), colors.surface)).toBeGreaterThanOrEqual(4.5);
+  expect(renk(u, "EŞLEŞTİRİLMEMİŞ")).not.toBe(colors.warn); // sarı "Cihaza bağlı değil" ile karışmaz
 });
 
-it("KARŞIT: eşleştirilmemiş sinyali var ama soket AÇIK ve geçerli → CANLI (başka cihazın 401'i bu bağlantıyı yalanlamaz)", () => {
+it("KARŞIT: eşleştirilmemiş sinyali var ama soket AÇIK ve geçerli → bağlı (başka cihazın 401'i bu bağlantıyı yalanlamaz)", () => {
   mockCanli = { wsConnected: true, eslesmemis: true };
   const u = render(<DashboardScreen />);
-  expect(u.queryByText("CANLI")).not.toBeNull();
-  expect(u.queryByText("EŞLEŞTİRİLMEMİŞ")).toBeNull();
+  expect([baslik(u) === "EŞLEŞTİRİLMEMİŞ", baslik(u) === "Cihaza bağlı değil"]).toEqual([false, false]);
 });
 
 it("KRİTİK SIRA (DA-37): tanıtımda (örnek kart 'bağlı') cihaz satırı gerçeği söyler: kopuk → eşleştirilmemiş → bağlı", () => {
-  const satir = () => ["CANLI", "BAĞLI DEĞİL", "EŞLEŞTİRİLMEMİŞ"].filter((m) => u.queryByText(m));
   mockCanli = { wsConnected: true, gercekWsConnected: false };
   const u = render(<DashboardScreen />);
-  expect([satir(), u.getByTestId("ana-cihaz-ozeti").props.children]).toEqual([["BAĞLI DEĞİL"], "Cihaza bağlı değil"]);
+  expect(baslik(u)).toBe("Cihaza bağlı değil");
   mockCanli = { wsConnected: true, gercekWsConnected: false, eslesmemis: true };
   u.rerender(<DashboardScreen />);
-  expect(satir()).toEqual(["EŞLEŞTİRİLMEMİŞ"]);
+  expect(baslik(u)).toBe("EŞLEŞTİRİLMEMİŞ");
   mockCanli = { wsConnected: true, gercekWsConnected: true };
   u.rerender(<DashboardScreen />);
-  expect(satir()).toEqual(["CANLI"]);
-  expect(u.getByTestId("ana-cihaz-ozeti").props.children).not.toBe("Cihaza bağlı değil");
+  expect(["EŞLEŞTİRİLMEMİŞ", "Cihaza bağlı değil"]).not.toContain(baslik(u));
 });
 
-it("KARŞIT: eşleşmiş, soket kapalı → eskisi gibi ÇEVRİMDIŞI (sarı; UX-101'den beri TR 'BAĞLI DEĞİL')", () => {
+it("KARŞIT: eşleşmiş, soket kapalı → 'Cihaza bağlı değil' (sarı), eşleştirme DENMEZ", () => {
   mockCanli = { wsConnected: false };
   const u = render(<DashboardScreen />);
   expect(u.queryByText("EŞLEŞTİRİLMEMİŞ")).toBeNull();
-  expect(renk(u, "BAĞLI DEĞİL")).toBe("#f59e0b");
+  expect(baslik(u)).toBe("Cihaza bağlı değil");
+  expect(renk(u, "Cihaza bağlı değil")).toBe(colors.warn);
 });

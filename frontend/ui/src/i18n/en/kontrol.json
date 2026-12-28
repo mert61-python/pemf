@@ -58,7 +58,10 @@
   "bobin": {
     "alan": "Field",
     "baslik": "Coil {{id}}",
+    "calisanSayisi": "{{sayi}} running",
+    "calisiyor": "Running",
     "duty": "Duty",
+    "faz": "Phase",
     "frekans": "Frequency",
     "hazir": "Ready",
     "kablolu": "Wired sync",
@@ -66,6 +69,9 @@
     "offline": "Offline",
     "sensorDogrulanamadi": "sensor not verified",
     "sicaklik": "Temperature",
+    "sutunBobin": "Coil",
+    "sutunDurum": "Status",
+    "sutunSenkron": "Sync",
     "uygulanan": "applied {{uygulanan}}",
     "veriBekleniyor": "Waiting for data"
   },
@@ -230,7 +236,8 @@
       "tasidim": "I moved the sensor — save",
       "vazgec": "Cancel",
       "yukseklik": "Height above the base (cm)"
-    }
+    },
+    "olcumYok": "No measurement"
   },
   "modul": {
     "hata": {

@@ -19,8 +19,8 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" } }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
-jest.mock("@/components/domain/GatewayStatusPanel", () => ({ GatewayStatusPanel: () => null }));
-jest.mock("@/components/domain/SystemInfoPanel", () => ({ SystemInfoPanel: () => null }));
+jest.mock("@/components/domain/GatewayStatusPanel", () => ({ GatewayStatusPanel: () => "Sistem Durumu paneli" }));
+jest.mock("@/components/domain/SystemInfoPanel", () => ({ SystemInfoPanel: () => "Sistem Bilgileri paneli" }));
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0, loading: false, stopping: false, sessionStopping: false,
@@ -45,7 +45,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
@@ -105,7 +105,7 @@ const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as strin
 describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
   it("KRİTİK: boşta rozet + özet + 'Ayrıntı'; rozetler, ölçüler, bobinler ÇİZİLMEZ", async () => {
     const u = await ciz();
-    expect(u.getByText("CANLI")).toBeTruthy();
+    expect(u.queryByText("CANLI")).toBeNull(); // Y786: bağlantıyı üst çubuk söyler, aynı bilgi bir kez yazılır
     expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 7/7 bobin bağlı");
     expect(u.getByTestId("ana-ayrinti").props.accessibilityState).toMatchObject({ expanded: false });
     expect(u.getByText("Ayrıntı")).toBeTruthy();
@@ -114,14 +114,16 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
 
-  it("'Ayrıntı' açar / kapatır (erişilebilir genişleme durumu); içerikte rozetler + bobin ızgarası + ölçüler", async () => {
+  it("'Ayrıntı' açar / kapatır (erişilebilir genişleme durumu); içerikte yedi bobin + sistem bilgileri", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
     expect(u.getByTestId("ana-ayrinti").props.accessibilityState).toMatchObject({ expanded: true });
     expect(u.getByText("Ayrıntıyı gizle")).toBeTruthy();
-    expect(u.getByText("Cihaz Ağı")).toBeTruthy();
+    // Y786 (s. 11): bobin tablosu + sistem bilgileri; boşta "0 Hz / —" ölçüleri ve panelde zaten yazan rozetler çizilmez.
     expect(u.getByText("Bobin Durumları")).toBeTruthy();
-    expect(u.queryByTestId("ana-olcumler")).not.toBeNull();
+    expect(u.getAllByTestId(/^coil-row-/)).toHaveLength(7);
+    expect(JSON.stringify(u.toJSON())).toMatch(/Sistem Bilgileri paneli.*Sistem Durumu paneli/);
+    expect(u.queryByTestId("ana-olcumler")).toBeNull();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
@@ -147,22 +149,25 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
 
-  it("KRİTİK (BG80 · TG 9 · GEÇ GELEN): kart takılı değilken 'CANLI' yok, ne yapılacağı yazar, 'Yeni seans' öne çıkmaz; takılınca döner", async () => {
+  it("KRİTİK (BG80 · TG 9 · GEÇ GELEN): kart takılı değilken 'hazır' demez, ne yapılacağı yazar, kabin boş, 'Yeni seans' öne çıkmaz; takılınca döner", async () => {
     const dugme = (u: ReturnType<typeof render>) => StyleSheet.flatten(u.getByTestId("ana-yeni-seans").props.style);
     const u = await ciz();
-    expect(u.getByText("CANLI")).toBeTruthy();
+    expect(u.getByLabelText("Kabin: 7 bobin bağlı, 0 bobin çalışıyor")).toBeTruthy();
     const dolu = dugme(u).backgroundColor;
+    expect(dolu).toBe(colors.accent);
     mockSnap = anlik({ stm: "offline" });
     u.rerender(<DashboardScreen />);
-    expect(u.queryByText("CANLI")).toBeNull();
-    expect(StyleSheet.flatten(u.getByText("CİHAZ YOK").props.style).color).toBe("#f59e0b");
+    expect(u.getByLabelText("Kabin: 0 bobin bağlı, 0 bobin çalışıyor")).toBeTruthy();
+    expect(u.queryByTestId("cabin-cat")).toBeNull();
+    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.warn);
     expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
-    expect(dugme(u)).toMatchObject({ backgroundColor: "transparent", borderWidth: 1 });
+    expect(dugme(u)).toMatchObject({ borderColor: colors.controlLine, borderWidth: 1 });
+    expect(dugme(u).backgroundColor).toBeUndefined();
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
     expect(mockNav.navigateTo).toHaveBeenCalledWith("control"); // ikincil ama basılabilir
     mockSnap = anlik();
     u.rerender(<DashboardScreen />);
-    expect(u.getByText("CANLI")).toBeTruthy();
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 7/7 bobin bağlı");
     expect(dugme(u).backgroundColor).toBe(dolu);
   });
 
@@ -170,18 +175,19 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     mockVeri = false;
     mockSnap = anlik({ stm: "offline" });
     const u = await ciz();
-    expect(u.queryByText("CİHAZ YOK")).toBeNull();
-    expect(u.getByText("CANLI")).toBeTruthy();
+    expect(u.queryByText(/Cihaz bulunamadı/)).toBeNull();
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Donanım · Bekleniyor");
+    expect(StyleSheet.flatten(u.getByTestId("ana-yeni-seans").props.style).backgroundColor).toBe(colors.accent);
   });
 
   it("özet tonu: kart uyumsuzken TEHLİKE rengi; eksik bobinde uyarı rengi", async () => {
     mockSnap = anlik({ stmUyum: { uyumlu: false } });
     const u = await ciz();
-    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.danger);
+    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.dangerText);
     mockSnap = anlik({ coils: bobinler(0).map((c) => (c.id === 7 ? { ...c, connected: false } : c)) });
     u.rerender(<DashboardScreen />);
     expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 6/7 bobin bağlı");
-    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.warning);
+    expect(StyleSheet.flatten(u.getByTestId("ana-cihaz-ozeti").props.style).color).toBe(colors.warn);
   });
 });
 
@@ -190,9 +196,9 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     mockSnap = anlik({ coils: bobinler(1) });
     const u = await ciz();
     const olcumler = u.getByTestId("ana-olcumler");
-    // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. kartı (eski "3 + 1") yakalamazdı.
-    expect(u.getAllByText(/AKTİF FREKANS|BAĞLI BOBİN|YOĞUNLUK/, { includeHiddenElements: true })).toHaveLength(3);
-    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).toBeNull();
+    // G5b1b-6 (INC-A-39 (3)): TAM 3 — "≥ 3" 4. satırı yakalamazdı.
+    expect(u.getAllByText(/^(Aktif Frekans|Bağlı Bobin|Yoğunluk.*)$/)).toHaveLength(3);
+    expect(u.queryByText("Kalan Süre")).toBeNull();
     expect(olcumler).toBeTruthy();
   });
 
@@ -211,11 +217,11 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByText("Otomatik")).toBeTruthy();
     expect(u.getByText("Çalışan bobin: 1 | Kalan: 12 dk")).toBeTruthy();
     // seans kartı YOKKEN kalan süre ölçü kartında da (kritik `ana.kalanSure`; kart varken yalnız kartta — UX-010)
-    expect(u.queryByText("KALAN SÜRE", { includeHiddenElements: true })).not.toBeNull();
+    expect(u.queryByText("Kalan Süre")).not.toBeNull();
     expect(u.queryByText("12 dk")).not.toBeNull();
     mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, mode: "" } });
     u.rerender(<DashboardScreen />);
-    expect(u.getAllByText("Aktif Seans")).toHaveLength(2);
+    expect(within(u.getByTestId("ana-durum-karti")).getByText("Aktif Seans")).toBeTruthy();
   });
 
   it("sahip doluysa satır çizilir; hasta yoksa hasta satırı yok", async () => {

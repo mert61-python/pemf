@@ -19,6 +19,7 @@ import { KarsilamaKarti } from "@/components/domain/AnaEkranKartlari";
 import { bolumKaydet, defteriBosalt } from "@/ogretici/kayit";
 import { OgreticiProvider, useOgretici } from "@/ogretici/OgreticiContext";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { colors } from "@/theme/tokens";
 
 let o: ReturnType<typeof useOgretici> = null;
 const Yakala = () => ((o = useOgretici()), null);
@@ -34,11 +35,15 @@ const ciz = async () => {
   return u;
 };
 type Cizim = Awaited<ReturnType<typeof ciz>>;
-const bas = (u: Cizim) => act(async () => void fireEvent.press(u.getByTestId("ana-karsilama-tanitim")));
-const soluk = (u: Cizim) => (StyleSheet.flatten(u.getByTestId("ana-karsilama-tanitim").props.style) as { opacity?: number }).opacity !== undefined;
+let saat = 1_000_000;
+/** Ortak düğme 400 ms içindeki ikinci basışı yutar → basışlar arasında saat ilerler. */
+const bas = (u: Cizim) => act(async () => (void (saat += 1000), void fireEvent.press(u.getByTestId("ana-karsilama-tanitim"))));
+/** Engel varken düğme öne çıkmaz (sarı değil); açılabiliyorken vurgu rengindedir. */
+const sakin = (u: Cizim) => (StyleSheet.flatten(u.getByText("Tanıtımı izle").props.style) as { color?: string }).color !== colors.accent;
 
 beforeAll(() => void tanitimDeposu.seridiBagla());
 beforeEach(() => {
+  jest.spyOn(Date, "now").mockImplementation(() => saat);
   mockGercek = { snapshot: {}, donanimBelirsiz: false };
   mockTost.mockClear();
   defteriBosalt();
@@ -49,16 +54,16 @@ afterEach(() => act(() => tanitimDeposu.kapat("kullanici")));
 
 it("KRİTİK: profilin İLK bölümünü açar; tanıtım sürerken düğme yok", async () => {
   const u = await ciz();
-  expect([u.queryAllByText("Tanıtımı izle").length, soluk(u)]).toEqual([1, false]);
+  expect([u.queryAllByText("Tanıtımı izle").length, sakin(u)]).toEqual([1, false]);
   await bas(u);
   expect([o!.durum.bolum?.id, u.queryAllByTestId("ana-karsilama-tanitim").length, mockTost.mock.calls]).toEqual(["v1", 0, []]);
 });
 
-it("KRİTİK SIRA: gerçek cihaz çalışmaya başlayınca solar; dokununca tanıtım açılmaz, nedeni söylenir; cihaz durunca açılır", async () => {
+it("KRİTİK SIRA: gerçek cihaz çalışmaya başlayınca öne çıkmaz; dokununca tanıtım açılmaz, nedeni söylenir; cihaz durunca açılır", async () => {
   const u = await ciz();
   mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
   u.rerender(<Agac />);
-  expect([soluk(u), u.getByTestId("ana-karsilama-tanitim").props.accessibilityHint]).toEqual([true, "Seans bitince açılır"]);
+  expect([sakin(u), u.getByTestId("ana-karsilama-tanitim").props.accessibilityHint]).toEqual([true, "Seans bitince açılır"]);
   await bas(u);
   expect([o!.durum.bolum, mockTost.mock.calls]).toEqual([null, [["Seans bitince açılır", "info"]]]);
   mockGercek = { snapshot: {}, donanimBelirsiz: false };

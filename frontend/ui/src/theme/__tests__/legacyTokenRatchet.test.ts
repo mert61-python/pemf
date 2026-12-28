@@ -11,7 +11,7 @@ import { join, relative, sep } from "path";
 
 const ROOT = join(__dirname, "..", "..", "..");
 const CEILING: Record<string, number> = {
-  typography: 466, layoutMax: 16, "rs()": 347, "rf()": 237, spacing: 937, colors: 1215, radius: 179, hex: 365, maxWidth: 3,
+  typography: 419, layoutMax: 15, "rs()": 308, "rf()": 226, spacing: 873, colors: 1146, radius: 172, hex: 304, maxWidth: 3,
 };
 const PATTERNS: Record<string, RegExp> = {
   typography: /\btypography\.\w/g,

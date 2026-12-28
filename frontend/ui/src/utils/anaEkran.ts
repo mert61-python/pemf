@@ -10,6 +10,7 @@
  */
 import type { TFunction } from "i18next";
 import type { ConnectionState } from "@/types/domain";
+import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 
 export type CihazTonu = "iyi" | "uyari" | "tehlike";
 
@@ -62,6 +63,20 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   if (g.calisiyor) return { ton: "uyari", metin: t("ana.donanimCalisiyor") };
   if (g.toplam === 0) return { ton: "uyari", metin: t("ana.bobinVerisiBekleniyor") };
   return { ton: g.bagli < g.toplam ? "uyari" : "iyi", metin: t("ana.cihaz.hazir", { bagli: g.bagli, toplam: g.toplam }) };
+}
+
+export interface SummaryParts {
+  /** "Cihaz hazır" */
+  title: string;
+  /** "7/7 bobin bağlı" — yoksa boş */
+  detail: string;
+}
+
+/** Özet tek cümle olarak kurulur; büyük panelde ilk ayraçtan (" · ", ". ", " — ") başlık ve alt satıra bölünür (tasarım s. 9, 163). */
+export function splitSummary(text: string): SummaryParts {
+  const clean = withoutLeadingSymbol(text);
+  const m = /^(.+?)(?: · | — |\. )(.+)$/.exec(clean);
+  return m ? { title: m[1], detail: m[2] } : { title: clean.replace(/\.$/, ""), detail: "" };
 }
 
 export type ListeDurumu<T> = { tur: "yukleniyor" } | { tur: "okunamadi" } | { tur: "tamam"; liste: T[] };

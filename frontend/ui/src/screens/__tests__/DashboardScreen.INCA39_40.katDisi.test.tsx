@@ -56,6 +56,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 
 const mockGet = apiGet as jest.Mock;
 const bobinler = (calisan: number) =>
@@ -332,7 +333,7 @@ describe("INC-A-56 (3) MET-3 — teyitsiz ACİL DURDUR / mandal 'Cihaz hazır' D
     iyi.unmount();
     mockSnap = anlik({ estopTeyit: { teyitli: false, calisiyordu: true, zaman: 3 } });
     const u = await ciz();
-    expect(ozetMetni(u)).toBe(i18n.t("guvenlik.acilDurdur.teyitsizBaslik"));
+    expect(ozetMetni(u)).toBe(withoutLeadingSymbol(i18n.t("guvenlik.acilDurdur.teyitsizBaslik")));
     expect(ozetStili(u).color).not.toBe(iyiRenk);
     expect(u.queryByTestId("ana-yeni-seans")).toBeNull();
   });

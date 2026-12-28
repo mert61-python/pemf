@@ -7,10 +7,10 @@
  * `alanDogrulanamadi: true` koyar (backend/server/tests/test_TD2_alan_dogrulanmadan_GOSTERILMEZ_KAYDEDILMEZ.py).
  * SÖZLEŞME: bayrak varken değer "—" ve kısa neden ("sensör doğrulanamadı"); `measuredFields` alanı içerse BİLE (geçiş anı)
  * sayı görünmez. Bayrak yokken ölçülen değer olduğu gibi görünür.
- * ⚠️ MUTASYON: CoilCard'daki `!coil.alanDogrulanamadi` koşulu ya da `alt` satırı kaldırılırsa KIRMIZI.
+ * ⚠️ MUTASYON: CoilTable'daki `!c.alanDogrulanamadi` koşulu ya da neden yazısı kaldırılırsa KIRMIZI.
  */
 import { render } from "@testing-library/react-native";
-import { CoilCard } from "@/components/domain/CoilCard";
+import { CoilTable } from "@/components/domain/CoilTable";
 import { alanDogrulanamadiMetni } from "@/utils/olculenAlan";
 import { CoilStatus } from "@/types/domain";
 
@@ -28,18 +28,18 @@ const temel: CoilStatus = {
   measuredFields: ["magneticMt"],
 };
 
-describe("TD2 — CoilCard: doğrulanmamış alan gösterilmez", () => {
+describe("TD2 — bobin tablosu: doğrulanmamış alan gösterilmez", () => {
   it("KRİTİK: bayrak varken değer kısa çizgi ve neden yazılır (measuredFields içerse bile)", () => {
-    const { getByText, queryByText } = render(<CoilCard coil={{ ...temel, alanDogrulanamadi: true }} />);
-    expect(queryByText("13.30 mT")).toBeNull();
-    expect(queryByText(/mT$/)).toBeNull();
-    expect(getByText("sensör doğrulanamadı")).toBeTruthy();
+    const { getByText, queryByText } = render(<CoilTable coils={[{ ...temel, alanDogrulanamadi: true }]} />);
+    expect(queryByText(/13,30/)).toBeNull();
+    expect(queryByText(/mT/)).toBeNull();
+    expect(getByText(/sensör doğrulanamadı/)).toBeTruthy();
   });
 
   it("KARŞIT: doğrulanmış ölçüm olduğu gibi görünür, neden satırı yok", () => {
-    const { getByText, queryByText } = render(<CoilCard coil={{ ...temel, alanDogrulanamadi: false }} />);
-    expect(getByText("13.30 mT")).toBeTruthy();
-    expect(queryByText("sensör doğrulanamadı")).toBeNull();
+    const { getByText, queryByText } = render(<CoilTable coils={[{ ...temel, alanDogrulanamadi: false }]} />);
+    expect(getByText(/13,30 mT/)).toBeTruthy();
+    expect(queryByText(/sensör doğrulanamadı/)).toBeNull();
   });
 
   it("metin üç ekranda AYNI kaynaktan", () => {

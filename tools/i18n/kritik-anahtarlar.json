@@ -307,7 +307,7 @@
    "yuzey": "arayuz",
    "anahtar": "kontrol.bobin.sensorDogrulanamadi",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "alan sensörü doğrulanamadı (kart)"
   },
   {
@@ -601,21 +601,21 @@
    "yuzey": "arayuz",
    "anahtar": "kontrol.bobin.kablolu",
    "tur": "donanim",
-   "kaynak": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "K-5 bekleyen: Kablolu senkron"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "kontrol.bobin.kablosuz",
    "tur": "donanim",
-   "kaynak": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "K-5 bekleyen: Kablosuz senkron"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "kontrol.bobin.alan",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "K-5 bekleyen: Alan"
   },
   {
@@ -1194,13 +1194,6 @@
   },
   {
    "yuzey": "arayuz",
-   "anahtar": "ana.cihazAgi",
-   "tur": "donanim",
-   "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
-   "aciklama": "K-5 bekleyen: Cihaz Ağı"
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "ana.donanim",
    "tur": "donanim",
    "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
@@ -1273,14 +1266,14 @@
    "yuzey": "arayuz",
    "anahtar": "ana.bobinDurumlari",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "K-5 bekleyen: Bobin Durumları"
   },
   {
    "yuzey": "arayuz",
    "anahtar": "ana.bobinVerisiBekleniyor",
    "tur": "bobin",
-   "kaynak": "frontend/ui/src/screens/DashboardScreen.tsx",
+   "kaynak": "frontend/ui/src/components/domain/CoilTable.tsx",
    "aciklama": "K-5 bekleyen: Bobin verisi bekleniyor… (bağlantı kurulunca görünecek)"
   },
   {
@@ -5132,31 +5125,31 @@
    "ham": "ileri gidilemedi; client {{client}} → {{onceki_client}} ile mevcut firmware {{firmware}} uyumlu olacak"
   },
   {
-   "dosya": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "dosya": "frontend/ui/src/components/domain/CoilTable.tsx",
    "satir": 25,
    "metin": "Kablolu senkron",
    "ham": "Kablolu senkron"
   },
   {
-   "dosya": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "dosya": "frontend/ui/src/components/domain/CoilTable.tsx",
    "satir": 25,
    "metin": "Kablosuz senkron",
    "ham": "Kablosuz senkron"
   },
   {
-   "dosya": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "dosya": "frontend/ui/src/components/domain/CoilTable.tsx",
    "satir": 32,
    "metin": "Bobin",
    "ham": "Bobin "
   },
   {
-   "dosya": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "dosya": "frontend/ui/src/components/domain/CoilTable.tsx",
    "satir": 57,
    "metin": "Alan",
    "ham": "Alan"
   },
   {
-   "dosya": "frontend/ui/src/components/domain/CoilCard.tsx",
+   "dosya": "frontend/ui/src/components/domain/CoilTable.tsx",
    "satir": 59,
    "metin": "sensör doğrulanamadı",
    "ham": "sensör doğrulanamadı"

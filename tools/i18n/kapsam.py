@@ -142,7 +142,7 @@ KURALLAR = [
         "arayuz-04-hasta",
     ),
     (
-        r"^frontend/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilCard|SurusKipiSecici|EFieldBar|EmDozSatiri)\.tsx|services/(therapyLimits|bobinGorunurlugu)\.ts|utils/(bobinGucu|olculenAlan|yogunlukGosterimi)\.ts)",
+        r"^frontend/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilTable|SurusKipiSecici|EFieldBar|EmDozSatiri)\.tsx|services/(therapyLimits|bobinGorunurlugu)\.ts|utils/(bobinGucu|olculenAlan|yogunlukGosterimi)\.ts)",
         "arayuz-05a-kontrol-kritik",
     ),
     (

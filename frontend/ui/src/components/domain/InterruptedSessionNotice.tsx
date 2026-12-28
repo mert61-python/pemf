@@ -9,10 +9,14 @@
  * Okunamayan yanıt = satır yok. `showName` false iken (kimlik seçilmedi / kilitli) hayvanın adı YAZILMAZ — Ana Ekran kartlarıyla aynı kural.
  */
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { History } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { colors, spacing, touch, typography } from "@/theme/tokens";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { genitive } from "@/utils/genitive";
 
 interface InterruptedSession {
@@ -31,6 +35,8 @@ interface Props {
 
 export function InterruptedSessionNotice({ idle, connected, profile, showName }: Props) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const styles = useDesignStyles(createStyles);
   const [session, setSession] = useState<InterruptedSession | null>(null);
   const dismissedId = useRef<number | null>(null);
 
@@ -66,19 +72,15 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
 
   return (
     <View style={styles.row} testID="yarida-kalan-seans" accessibilityLiveRegion="polite">
+      <History color={colors.warn} size={d.control.icon} />
       <Text style={styles.text} testID="yarida-kalan-seans-metin">{metin}</Text>
-      <TouchableOpacity style={styles.close} onPress={dismiss} testID="yarida-kalan-seans-kapat" accessibilityRole="button"
-        accessibilityLabel={t("seans.yaridaKalan.kapat")}>
-        <Text style={styles.closeText}>✕</Text>
-      </TouchableOpacity>
+      <CloseButton onPress={dismiss} label={t("seans.yaridaKalan.kapat")} testID="yarida-kalan-seans-kapat" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderRadius: 10, borderWidth: 1, borderColor: colors.border,
-    backgroundColor: "#0f172a", paddingLeft: spacing.md },
-  text: { flex: 1, color: colors.text, fontSize: typography.body, fontWeight: "600", paddingVertical: spacing.sm },
-  close: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
-  closeText: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    row: { flexDirection: "row", alignItems: "center", gap: d.space.md, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface, paddingLeft: d.layout.pad },
+    text: { flex: 1, color: colors.text, fontSize: d.type.body, paddingVertical: d.space.sm },
+  });

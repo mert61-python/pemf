@@ -55,7 +55,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { apiGet } from "@/services/apiClient";
@@ -70,7 +70,7 @@ const HASTALAR = [
   { id: "p3", name: "Sahipsiz Eski", species: "Köpek", breed: "", operator_email: null },
   { id: "p4", name: "Ötekinin Köpeği", species: "Köpek", breed: "", operator_email: OTEKI },
   { id: "p5", name: "Boncuk", species: "Kedi", breed: "", operator_email: BEN },
-  { id: "p6", name: "Dördüncü Benim", species: "Kedi", breed: "", operator_email: BEN },
+  ...[4, 5, 6, 7].map((n) => ({ id: `b${n}`, name: `Benim ${n}`, species: "Kedi", breed: "", operator_email: BEN })),
 ];
 const SEANSLAR = [
   { id: 9, patient_name: "Ötekinin Örneği", session_date: "2026-12-21", start_time: "23:19:00", treatment_mode: "Otomatik", duration_minutes: 20, operator_email: OTEKI },
@@ -97,6 +97,8 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
+/** Satırın yazıları sırayla (ad · alt satır · tarih). */
+const satir = (u: ReturnType<typeof render>, id: string) => within(u.getByTestId(id)).getAllByText(/./).map((x) => x.props.children as string);
 const KIMLIK_ISTEMI = () => i18n.t("hasta.kimlik.istem");
 const BASKA_ADLAR = ["Ötekinin Kedisi", "Ötekinin Köpeği", "Ötekinin Örneği", "Ötekinin Analizi"];
 
@@ -129,13 +131,14 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.getByTestId("ana-kimlik-istemi").props.children).toBe(i18n.t("hasta.kimlik.dbOkunamiyor"));
   });
 
-  it("kimlikli: 'Benim' = kendi + sahipsiz (büyük / küçük harf ayrımsız), BAŞKA hekimin hastası YOK; en çok 3", async () => {
+  it("kimlikli: 'Benim' = kendi + sahipsiz (büyük / küçük harf ayrımsız), BAŞKA hekimin hastası YOK; en çok 6", async () => {
     const u = await ciz();
     for (const ad of BASKA_ADLAR) expect(u.queryByText(ad)).toBeNull();
     expect(u.queryByText("Pamuk")).not.toBeNull();
     expect(u.queryByText("Sahipsiz Eski")).not.toBeNull();
     expect(u.queryByText("Boncuk")).not.toBeNull();
-    expect(u.queryByText("Dördüncü Benim")).toBeNull(); // süzgeçten SONRA ilk 3
+    expect(u.queryByText("Benim 6")).not.toBeNull();
+    expect(u.queryByText("Benim 7")).toBeNull(); // süzgeçten SONRA ilk 6
     expect(u.queryByTestId("ana-kimlik-istemi")).toBeNull();
     fireEvent.press(u.getByTestId("ana-son-hasta-0"));
     expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "p2", name: "Pamuk", species: "Kedi" });
@@ -191,9 +194,9 @@ describe("INC-A-38 — araştırma: Son deneyler / Son analizler kapsam + kimlik
 
   it("kimlikli: başka hekimin deneyi / analizi YOK, kendininki VAR; listeler sayfalı istenir", async () => {
     const u = await ciz();
-    expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 22:00 · Petri 24-1 · Manuel · 10 dk");
+    expect(satir(u, "ana-son-deney-0")).toEqual(["Petri 24-1", "Manuel · 10 dk", "21.12 · 22:00"]);
     expect(u.queryByTestId("ana-son-deney-1")).toBeNull();
-    expect(u.getByTestId("ana-son-analiz-0").props.children).toBe("Fantom · Fantom B · 21.12.2026 21:00");
+    expect(satir(u, "ana-son-analiz-0")).toEqual(["Fantom", "Fantom B", "21.12 · 21:00"]);
     expect(u.queryByTestId("ana-son-analiz-1")).toBeNull();
     for (const ad of BASKA_ADLAR) expect(u.queryByText(new RegExp(ad))).toBeNull();
     const yollar = mockGet.mock.calls.map((c) => c[0] as string);

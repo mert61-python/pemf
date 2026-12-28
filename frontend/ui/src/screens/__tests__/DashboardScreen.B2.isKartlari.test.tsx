@@ -4,7 +4,7 @@
  *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
  *    donanım çalışırken AÇIK (geç gelen veri: bobin sonradan çalışınca kendiliğinden açılır; kullanıcı seçimi kazanır).
  *  - SHP-12 b: ölçü kartları tek sıra (3 — "3 + 1" yok); durum kartında boş alan tek başına "·" / "Sahip:" bırakmaz.
- *  - UX-003 + UX-111: veteriner boşta büyük [Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
+ *  - UX-003 + UX-111: veteriner boşta büyük [Yeni seans] + son 6 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
  *  - UX-042: araştırma [Yeni deney] (Kontrol › AI Pro) + son 5 deney + son analizler + [Geçmiş'te dışa aktar].
  *  - UX-071: hiç kayıt yokken 3 adımlı karşılama — YALNIZ liste okundu ve boşsa (yüklenirken / okunamadıysa DEĞİL).
  *  - GEÇ GELEN VERİ (S-242.5): listeler sonradan gelir; bağlantı gelince yeniden okunur.
@@ -49,7 +49,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ ...mockNav, selectedPatient: null, aiProModeli: "", setAiProModeli: jest.fn() }),
 }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { StyleSheet } from "react-native";
@@ -69,7 +69,10 @@ const HASTALAR = [
   { id: "u1", name: "Pamuk", species: "Kedi", breed: "Tekir" },
   { id: "u2", name: "Boncuk", species: "Kedi", breed: "" },
   { name: "Zeytin", species: "Köpek", breed: "" }, // eski kayıt: kimliksiz (taşıma öncesi) — satır yine çizilir
-  { id: "u4", name: "Dördüncü", species: "Kedi", breed: "" },
+  { id: "u4", name: "Dördüncü", species: "Kedi", breed: "British" },
+  { id: "u5", name: "Beşinci", species: "Kedi", breed: "Van" },
+  { id: "u6", name: "Altıncı", species: "Kedi", breed: "Siyam" },
+  { id: "u7", name: "Yedinci", species: "Kedi", breed: "Ankara" },
 ];
 const SEANSLAR = [
   { id: 9, patient_name: "Fantom A", session_date: "2026-12-21", start_time: "23:19:00", treatment_mode: "Otomatik", duration_minutes: 20 },
@@ -104,9 +107,11 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
+/** Satırın yazıları sırayla (ad · alt satır · tarih). */
+const satir = (u: ReturnType<typeof render>, id: string) => within(u.getByTestId(id)).getAllByText(/./).map((x) => x.props.children as string);
 const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as string));
 
-describe("UX-003 + UX-111 — veteriner: [Yeni seans] + son 3 hasta", () => {
+describe("UX-003 + UX-111 — veteriner: [Yeni seans] + son 6 hasta", () => {
   it("KRİTİK: Yeni seans → Kontrol (seans BAŞLATMAZ, hasta seçmez)", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
@@ -116,10 +121,11 @@ describe("UX-003 + UX-111 — veteriner: [Yeni seans] + son 3 hasta", () => {
     expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toBe(i18n.t("ana.kontrolPanelinden"));
   });
 
-  it("son 3 hasta (4'ten) — 'Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
+  it("son 6 hasta (7'den) — 'Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
     const u = await ciz();
     expect(u.queryByText("Son hastalar")).not.toBeNull();
-    expect(u.queryByTestId("ana-son-hasta-3")).toBeNull();
+    expect(u.queryByTestId("ana-son-hasta-5")).not.toBeNull();
+    expect(u.queryByTestId("ana-son-hasta-6")).toBeNull();
     expect(u.queryByText("Kedi · Tekir")).not.toBeNull();
     expect(u.queryAllByText("Kedi")).toHaveLength(1);
     expect(u.getByTestId("ana-son-hasta-1").props.accessibilityLabel).toBe("Boncuk için seans ekranını aç");
@@ -229,7 +235,7 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
 
   it("KRİTİK: [Yeni deney] Kontrol'ü AI Pro sekmesinde açar (sürmez); hasta seçmez", async () => {
     const u = await ciz();
-    expect(u.queryByText("Yeni deney")).not.toBeNull();
+    expect(u.getByTestId("ana-yeni-deney").props.accessibilityLabel).toBe("AI Pro'yu aç");
     expect(u.getByTestId("ana-yeni-deney").props.accessibilityHint).toBe(i18n.t("ana.yeniDeney.aciklama"));
     fireEvent.press(u.getByTestId("ana-yeni-deney"));
     expect(mockNav.kontrolHafizasi.current.sekme).toBe("aipro");
@@ -237,11 +243,11 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
   });
 
-  it("son deneyler (tarih · örnek · mod · süre; örneksiz / süresiz kayıt dürüst) + Geçmiş'te dışa aktar / Tümü → Geçmiş", async () => {
+  it("son deneyler (örnek · mod · süre · tarih; örneksiz / süresiz kayıt dürüst) + Geçmiş'te dışa aktar / Tümü → Geçmiş", async () => {
     const u = await ciz();
-    expect(u.getByTestId("ana-son-deney-0").props.children).toBe("21.12.2026 23:19 · Fantom A · Otomatik · 20 dk");
-    expect(u.getByTestId("ana-son-deney-1").props.children).toMatch(/^20\.12\.2026 \d\d:02 · örnek seçilmedi · Manuel$/); // G5b1b-8: süresiz "0 dk" uydurmaz
-    expect(u.getByTestId("ana-son-deney-2").props.children).toBe("— · örnek seçilmedi · —");
+    expect(satir(u, "ana-son-deney-0")).toEqual(["Fantom A", "Otomatik · 20 dk", "21.12 · 23:19"]);
+    expect(satir(u, "ana-son-deney-1")).toEqual(["örnek seçilmedi", "Manuel", expect.stringMatching(/^20\.12 · \d\d:02$/)]); // G5b1b-8: süresiz "0 dk" uydurmaz
+    expect(satir(u, "ana-son-deney-2")).toEqual(["örnek seçilmedi", "—", "—"]);
     fireEvent.press(u.getByTestId("ana-disa-aktar"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
     mockNav.navigateTo.mockClear();
@@ -253,8 +259,8 @@ describe("UX-042 — araştırma Ana Ekranı: deney · son deneyler · son anali
 
   it("son analizler (modül · örnek · tarih) + Tümü → Geçmiş; okunamayan / boş liste dürüst", async () => {
     const u = await ciz();
-    expect(u.getByTestId("ana-son-analiz-0").props.children).toBe("Petri · Petri 24-1 · 21.12.2026 23:22");
-    expect(u.getByTestId("ana-son-analiz-1").props.children).toBe("Fantom · örnek seçilmedi · —");
+    expect(satir(u, "ana-son-analiz-0")).toEqual(["Petri", "Petri 24-1", "21.12 · 23:22"]);
+    expect(satir(u, "ana-son-analiz-1")).toEqual(["Fantom", "örnek seçilmedi", "—"]);
     fireEvent.press(u.getByTestId("ana-son-analizler-tumu"));
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("gecmis");
   });

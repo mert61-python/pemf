@@ -5,7 +5,7 @@
  * ÖLÇÜLEN KÖRLÜK (D5): `firmware/tests/test_bobin_sayisi_tek_kaynak.py` sabit iki dosyada dosya başına TEK `gorunurBobinler(` metnini
  * yeterli sayıyordu → ControlScreen'in iki `<CoilSelector gorunur={gorunurBobinler}>` çağrı noktası kimlik işleviyle
  * (`gorunur={(l) => l}`) değiştirilince ve SensorMonitorScreen'in süzgeci kimlik yapılınca kapılar YEŞİL kalıyordu; tek kaynak
- * dışındaki bobin sabitleri (LiveDataContext `STM_COIL_MAX_ID = 5`, SurusKipiSecici `STM_BOBIN = 7` + `id <= 5`, CoilCard
+ * dışındaki bobin sabitleri (LiveDataContext `STM_COIL_MAX_ID = 5`, SurusKipiSecici `STM_BOBIN = 7` + `id <= 5`, eski bobin kartı
  * `id <= 7`, CoilSelector / SensorMonitor / AiProPanel `{ length: 7 }`) hiç aranmıyordu.
  *
  * Bu kapı kaynağı TypeScript AST ile okur (yorum / dize kapıyı kandıramaz):
@@ -111,6 +111,11 @@ function jsxDondururMu(cb: ts.Node): boolean {
   return var_;
 }
 
+/** `liste.map(satir)`: ada göre verilen geri çağrı aynı dosyadaki tanımına indirilir (TG2b: bobin tablosu satırını böyle çizer). */
+function cizenIslev(sf: ts.SourceFile, cb: ts.Expression): ts.Node {
+  return (ts.isIdentifier(cb) && tanim(sf, cb.text)) || cb;
+}
+
 const SAYI_ADI = /^(id|coilId|bobinId)$/;
 function sayisalDeger(n: ts.Node): number | null {
   return ts.isNumericLiteral(n) ? Number(n.text) : null;
@@ -131,7 +136,7 @@ export function bobinKapisiTara(dosyalar: { ad: string; kaynak: string }[]) {
         ts.isPropertyAccessExpression(n.expression) &&
         n.expression.name.text === "map" &&
         n.arguments[0] &&
-        jsxDondururMu(n.arguments[0])
+        jsxDondururMu(cizenIslev(sf, n.arguments[0]))
       ) {
         const sinif = kokSinifi(sf, n.expression.expression);
         if (sinif !== "ilgisiz") (cizenler[ad] ??= []).push(`${satir(n)}:${sinif}`);
@@ -206,7 +211,7 @@ describe("D5.42 — bobin tek kaynak: türetilmiş tüketiciler, çağrı noktal
 
   it("vakum değil: türetilen çizen dosyalar ve CoilSelector çağrı noktaları gerçekten bulundu", () => {
     const cizen = Object.keys(sonuc.cizenler).sort();
-    for (const beklenen of ["screens/DashboardScreen.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx", "screens/KpiDashboardScreen.tsx"])
+    for (const beklenen of ["components/domain/CoilTable.tsx", "screens/ControlScreen.tsx", "screens/SensorMonitorScreen.tsx", "screens/KpiDashboardScreen.tsx"])
       expect(cizen).toContain(beklenen);
     expect(sonuc.selektorler.filter((s) => s.startsWith("screens/ControlScreen.tsx")).length).toBeGreaterThanOrEqual(2);
   });
@@ -236,6 +241,7 @@ describe("D5.42 — bobin tek kaynak: türetilmiş tüketiciler, çağrı noktal
   it.each([
     ["ham liste çizimi", "const X = () => snap.coils.map((c) => <A key={c.id} />);", 1],
     ["const üzerinden ham liste", "const coils = snapshot.coils ?? [];\nconst X = () => coils.map((c) => <A key={c.id} />);", 1],
+    ["adla verilen çizen işlev", "const satir = (c: C) => <A key={c.id} />;\nconst X = ({ coils }: P) => <L>{coils.map(satir)}</L>;", 1],
     ["tek kaynak", "const coils = gorunurBobinler(snapshot.coils ?? []);\nconst X = () => coils.map((c) => <A key={c.id} />);", 0],
     ["kimlik selektör", "const X = () => <CoilSelector coils={coils} gorunur={(l) => l} />;", 1],
     ["tek kaynak selektör", "const X = () => <CoilSelector coils={coils} gorunur={gorunurBobinler} />;", 0],

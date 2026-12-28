@@ -95,17 +95,18 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     ["ESP kapalı", false, false],
     ["eski backend (alan yok)", undefined, false],
     ["ESP açık (PEMF_ESP_ENABLED=1)", true, true],
-  ])("KRİTİK: Ana Ekran 'ESP / MQTT' rozeti — %s (espEtkin=%s) → görünür: %s (mqtt 'online' olsa da)", (_ad, esp, gorunur) => {
+  ])("KRİTİK: Ana Ekran'da ESP satırları (Sistem durumu) — %s (espEtkin=%s) → görünür: %s (mqtt 'online' olsa da)", (_ad, esp, gorunur) => {
     mockSnap = snap(esp);
     const u = render(
       <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <DashboardScreen />
       </AppShell>
     );
-    // G5b-1b (UX-008): bağlantı rozetleri Ana Ekran'da "Ayrıntı" altında — açılınca ESP kuralı AYNEN; katlıyken hiç çizilmez.
-    expect(u.queryByText("ESP / MQTT")).toBeNull();
+    // TG2b (tasarım s. 11): ayrı "ESP / MQTT" rozeti kalktı, aynı bilgi "Ayrıntı" altındaki Sistem durumu panelinde; katlıyken hiç çizilmez.
+    expect(u.queryByTestId("sistem-durumu-kopru")).toBeNull();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
-    expect(u.queryByText("ESP / MQTT") !== null).toBe(gorunur);
+    expect(u.queryByTestId("sistem-durumu-kopru") !== null).toBe(gorunur);
+    expect(u.queryByText("ESP / MQTT")).toBeNull();
   });
 
   it.each([

@@ -20,11 +20,13 @@ const depo = { setItem: async () => undefined };
 const previous = { id: 1, zaman_epoch: 1, serbest: false, sol_cm: 10, on_cm: 12.5, yukseklik_cm: 8, not_metni: "plaka yanı" };
 type View = ReturnType<typeof render>;
 const boxes = (u: View) => ["sol", "on", "yukseklik", "not"].map((k) => u.getByTestId(`sensor-konumu-${k}`).props.value);
-const save = (u: View) => act(async () => { fireEvent.press(u.getByTestId("sensor-konumu-kaydet")); });
+let now = 1_000_000;
+/** Ortak düğme 400 ms içindeki ikinci basışı yutar (çift kayıt gitmez) → denemeler arasında saat ilerler. */
+const save = (u: View) => act(async () => { now += 1000; fireEvent.press(u.getByTestId("sensor-konumu-kaydet")); });
 const error = (u: View) => u.getByTestId("sensor-konumu-hata").props.children;
 
-beforeEach(() => { mockGet.mockReset(); mockPost.mockReset(); mockPost.mockResolvedValue({ status: "success" }); });
-afterEach(async () => { __bayrakTestiAyarla(null); await act(async () => { await dilSec("tr", depo); }); });
+beforeEach(() => { jest.spyOn(Date, "now").mockImplementation(() => now); mockGet.mockReset(); mockPost.mockReset(); mockPost.mockResolvedValue({ status: "success" }); });
+afterEach(async () => { jest.restoreAllMocks(); __bayrakTestiAyarla(null); await act(async () => { await dilSec("tr", depo); }); });
 
 async function open(konum: unknown) {
   mockGet.mockResolvedValue({ aktif: true, konum });
