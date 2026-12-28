@@ -199,6 +199,8 @@ export function SensorMonitorScreen() {
             width={chartW}
             height={grafikY}
             pencere={pencere}
+            // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
+            emptyHint={coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu")}
             onAralikSec={(bas, son) => setPencere({ tip: "sabit", bas, son })}
           />
         )}

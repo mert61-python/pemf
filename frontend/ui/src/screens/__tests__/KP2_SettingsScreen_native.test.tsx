@@ -345,6 +345,19 @@ describe("Ayarları Kaydet (yerel)", () => {
   // INC-E-38 (1) (Y686, R4a-13 VG-1 / MET-4): adres kimlik sondasından geçip KALICI yazıldıktan ve bağlantı ona geçtikten SONRA giden ilgisiz
   // /settings/ POST'u sonucu belirliyordu — POST düşerse (eşleşmemiş cihaz 401, sunucu 500) adres kaydedildiği hâlde "Kaydetme hatası." deniyordu
   // (Y151). Sonuç adres adımına bağlı: adres kaydedildiyse bunu söyler, POST hatası AYRI ve eylemli; adres kalıcılaşmadıysa "Kaydetme hatası.".
+  // DA-53 (INC-E-39): ekranda karşılığı olmayan `ble_gateway_mac` / `mqtt_broker` / `mqtt_port` / `server_ip` her kayıtta gidip cihazdakini eziyordu.
+  test("DA-53: adres kaydı cihazın HİÇBİR ayarını değiştirmez (boş gövde) ve ekran açılışta /settings/ okumaz", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success", mqtt_broker: "10.0.0.9" }];
+    const u = await ciz();
+    await kaydetBas(u);
+    await waitFor(() => expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeTruthy());
+    const settings = cagrilar.filter((k) => /\/settings\/$/.test(k.url));
+    expect(settings.map((k) => [k.yontem, k.govde])).toEqual([["POST", {}]]);
+    // Alan ve düğme aynı şeyi "cihaz adresi" diye adlandırır.
+    expect(MANUEL()).toBe("Cihaz adresi");
+    expect(u.getByLabelText("Cihaz adresi").props.value).toBe("127.0.0.1");
+  });
+
   test("KRİTİK INC-E-38 (1): /settings/ reddedilirse (500) adres YİNE kaydedilmiştir — satır bunu söyler + ayarların gönderilemediğini ve ne yapılacağını", async () => {
     yanitlar["http://127.0.0.1:8000/api/settings/"] = [500, { detail: "db kilitli" }];
     const u = await ciz();

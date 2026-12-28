@@ -7,18 +7,11 @@ import { UserMode } from "@/context/UserModeContext";
  * bunu kullanır → iki yerin sürüklenmesi (drift) engellenir = medikal-güvenlik: yanlış profile
  * cihaz/tedavi ekranı SIZMAZ. Değişiklik yalnız burada yapılır.
  *
- * - pet_owner   : basit AI teşhis + ana ekran (cihaz/klinik yok).
- * - veterinarian: tam klinik — kontrol/tedavi, sensör, hasta, geçmiş, KPI, simülatör, AI (kedi modelleri).
- * - researcher  : Araştırma Modu — AI (6 araştırma modeli) + hasta/örnek kaydı + geçmiş. CİHAZ YOK
- *                 (kontrol/sensör/KPI/simülatör YOK — bilinçli izolasyon).
- *
- * SAHİP KARARI 2026-08-06 — DEĞİŞTİ: yukarıdaki "researcher = CİHAZ YOK" izolasyonu BİLEREK
- * kaldırıldı. Araştırma profiline control (tedavi kontrolü), sensors, kpi (raporlar) ve simulator
- * eklendi → cihaz erişimi artık veteriner ile AYNI. Eski gerekçe tarihsel kayıt olarak bırakıldı
- * (neyin, ne zaman, neden değiştiğini görebilmek için).
- * SONUÇ (bilinerek kabul edildi): araştırma profili ControlScreen üzerinden AI Pro / AI-Auto
- * otonom tedavi sekmelerine de erişir. ACİL DURDUR (GlobalEmergencyStop) AppShell'de
- * profil-BAĞIMSIZ render edildiği için her rotada erişilebilir kalır — bu invaryant bozulmamalı.
+ * - pet_owner   : yapay zekâ ile ön değerlendirme + hayvanlarım + geçmiş + ayarlar. Cihaz rotaları ve Ana Ekran YOK.
+ * - veterinarian: bütün rotalar.
+ * - researcher  : veteriner ile AYNI rotalar (SAHİP KARARI 2026-08-06; önceki "araştırmada cihaz yok" kuralı kalktı). Kontrol
+ *                 üzerinden AI Pro / Otomatik sekmelerine de erişir.
+ * ACİL DURDUR (GlobalEmergencyStop) AppShell'de profilden BAĞIMSIZ çizilir, her rotada erişilir — bu bozulmamalı.
  *
  * B4 Geçmiş KABUĞU (istem 136 G5b-1a): eski "history" (Seans Geçmişi) + "ai_history" (AI Analiz Geçmişi) TEK rota "gecmis"; içindeki
  * sekmeler aşağıdaki `GECMIS_SEKMELERI`'nden (TEK KAYNAK burada).
@@ -82,7 +75,7 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  * B5 — AYARLAR BÖLÜMLERİ (istem 136 G5b grup 5 · LİSTE-243-TAMAM B5 · E:G5b-5). Ayarlar tek uzun sayfa DEĞİL: bölüm listesi (geniş
  * ekranda solda, telefonda üstte) + SEÇİLİ tek bölüm. Profil → görünür bölümler burada (TEK KAYNAK; rotalarla aynı ilke: ekran kendi
  * kopyasını tutmaz). Sıra = çizim sırası; ilk bölüm açılışta seçili.
- * - `bildirimler`: YER — içerik D:G6b'nin (SHP-22 / BLD); içerik yokken (`bildirim: false`) listede GÖRÜNMEZ (boş bölüm gösterilmez).
+ * - `bildirimler`: yalnız bu kurulumda gösterecek içeriği varken (`bildirim: true`) listede (boş bölüm gösterilmez).
  * - `dil`: İngilizce bayrağı kapalıyken görünmez (Y161 `dilSecimiGorunur`; Türkçe görünüm aynen).
  * - `yedek` (veri taşıma + saklama) ve `servis` (kurulumu yapan: self-test, PWM sıfırla, geliştirici modülleri, ikiz kamerası): UZMAN
  *   profillerde (veteriner / araştırma — SG.G3). Kabin servisi (alan kalibrasyonu paketi vb.) BURADA DEĞİL: B'nin AI Pro › Kabin

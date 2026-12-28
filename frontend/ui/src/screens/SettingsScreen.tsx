@@ -41,6 +41,9 @@ import { useTranslation } from "react-i18next";
 import { GelistiriciModulleriKarti } from "@/components/domain/GelistiriciModulleriKarti";
 import { IkizKamerasiKarti } from "@/components/domain/IkizKamerasiKarti";
 import { AyarBolumListesi } from "@/components/domain/AyarBolumListesi";
+import { useScrollTo } from "@/context/ScrollToContext";
+import type { Olculebilir } from "@/utils/gorunurAlan";
+import { appVersion } from "@/services/updates";
 import { useAcikForm } from "@/ogretici/acikForm";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { BildirimlerKarti } from "@/components/bildirim/BildirimlerKarti";
@@ -109,6 +112,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // Bayrak alt pencere AÇILMADAN konur, ikisi de kapanınca kalkar (parola → onay arasında taşıma penceresi bir kare bile geri gelmez).
   const [tasimaGizli, setTasimaGizli] = useState(false);
   // INC-D-68 (Y221): native'de pencere kabuğun ACİL DURDUR'unu örter → sürüşte çizilmez (satır bugün yalnız web'de; koruma pencerede).
+  // BG33: geri yükleme reddinin nedeni pencerede kalır (3 sn'lik ileti kaçıyordu); yeni denemede ve pencere yeniden açılınca silinir.
+  const [tasimaHata, setTasimaHata] = useState("");
   const tasimaKapat = useCallback(() => setTasimaAcik(false), []);
   const tasimaCizilir = useSurusteKapananPencere(tasimaAcik, tasimaKapat);
   // İşlem BİTİNCE pencere kapanır: sonuç / hata tostu (ToastProvider portalsız, kök içinde) pencerenin karartma perdesinin ALTINDA kalırdı
@@ -260,6 +265,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       setTasimaGizli(false);
       if (!onay) return;
       setTasimaMesgul("import");
+      setTasimaHata("");
       // ⚠️ D2-3.5 (2-D incelemesi): dosya okunamazsa (arrayBuffer reddi) kilit açılır ve neden söylenir — eskiden düğmeler KALICI
       // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/VeriTasimaAgHatasi.D2_3_5.web.test.tsx
       let s = "";
@@ -272,10 +278,20 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         return;
       }
       // ⚠️ D2.E03 (Y84): UZUN zaman aşımı; zaman aşımında metin "Tekrar deneyin" DEMEZ — geri yükleme cihazda sürüyor olabilir.
+      let ret = "";
       const res = await apiPost<{ status?: string; counts?: Record<string, number>; uyari?: string } | null>(
         "/data/import", { passphrase: parola, blob_b64: btoa(s), confirm: "REPLACE_ALL" }, null,
         { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: iceAktarmaZamanAsimiMesaji(),
-          agHatasiMesaji: iceAktarmaAgHatasiMesaji() });
+          agHatasiMesaji: iceAktarmaAgHatasiMesaji(), gerekceyiCagiranGosterir: true,
+          onHttpError: (durum, detay) => {
+            const neden = detay || t("ortak.hata.gondermeHatasi");
+            ret = durum === 400 ? t("ayarlar.yedek.geriYuklenmedi", { neden }) : neden; // 400: dosya açılamadı, hiçbir şey yazılmadı
+          } });
+      if (ret) {
+        setTasimaMesgul("");
+        setTasimaHata(ret);
+        return;
+      }
       tasimaBitti();
       if (!res?.counts) return;
       const c = res.counts;
@@ -300,12 +316,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     inp.click();
   }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
   // Klinik/profil bilgisi artık KAYIT (login) formunda toplanır (Supabase user_metadata) → burada salt-okunur gösterilir.
-  const [settings, setSettings] = useState({
-    ble_gateway_mac: "",
-    mqtt_broker: "localhost",
-    mqtt_port: "1883",
-    server_ip: "127.0.0.1"
-  });
+  const [deviceAddress, setDeviceAddress] = useState("127.0.0.1");
 
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
@@ -408,7 +419,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         const savedIp = await AsyncStorage.getItem("@pemf_server_address") ||
                         await AsyncStorage.getItem("@pemf_server_ip");
         if (savedIp) {
-          setSettings(prev => ({ ...prev, server_ip: savedIp }));
+          setDeviceAddress(savedIp);
           // WEB: cihazın KENDİ paneli origin'den (localhost) serve edilir. Kayıtlı adrese
           // (ör. ESKİ/ölü tünel URL'si — quick tünel her restart değişir) yönlendirirsek
           // /health + /settings origin yerine ölü adrese gider → pairing kodu YAZILMAZ.
@@ -416,16 +427,6 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           if (Platform.OS !== "web") updateServiceConfig(savedIp);
         }
       } catch (e) {}
-
-      const data = await apiGet<any>("/settings/", {});
-      if (mounted && data) {
-        setSettings(prev => ({
-          ...prev,
-          ble_gateway_mac: data.ble_gateway_mac || "",
-          mqtt_broker: data.mqtt_broker || "localhost",
-          mqtt_port: data.mqtt_port?.toString() || "1883"
-        }));
-      }
 
       // Bağlı cihazın eşleştirme kimliğini al (operatör başka bir cihaza paylaşsın diye).
       const health = await apiGet<any>("/health", {}, { silent: true });
@@ -445,7 +446,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     setSearching(true);
     setConnectionStatus("idle");
     try {
-      const addr = settings.server_ip;
+      const addr = deviceAddress;
       // GÜVENLİK (#24): eskiden yalnız `res.ok` kontrol ediliyordu → /api/health'e 200 dönen
       // HERHANGİ bir host (router paneli, NAS, saldırganın sunucusu) kabul ediliyor, ardından
       // updateServiceConfig ile taban oraya çevriliyordu; sonraki her istek cihaz X-API-Key'ini
@@ -491,7 +492,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const found = await discoverBackend();
       if (found) {
         const ipOnly = found.address.replace(/^https?:\/\//, "").replace(/:\d+$/, "");
-        setSettings(prev => ({ ...prev, server_ip: ipOnly }));
+        setDeviceAddress(ipOnly);
         setConnectionStatus("ok");
         showToast(t("ayarlar.baglanti.bulundu", { adres: ipOnly }), "success");
         liveReconnect(); // doğrulanmış/yeni adrese WS'i bağla
@@ -521,7 +522,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       // güvenlik değişmezlerinden biri sessizce eskiyebilirdi.
       const sonuc = await cihazaBaglan(input);
       if (sonuc.durum === "ok") {
-        setSettings(prev => ({ ...prev, server_ip: sonuc.url }));
+        setDeviceAddress(sonuc.url);
         // Yeni serviceConfig ile WS'i HEMEN yeniden bağla → önceki cihazın telemetrisi
         // gösterilmeye devam etmesin (yanlış-cihaz görüntüsü).
         liveReconnect();
@@ -558,7 +559,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const handleSave = async () => {
     // INC-E-36 (R4a-12 MET-5): düğme "Adresi kaydet" — kutu BOŞKEN hiçbir adres kaydedilmez; eskiden /settings/ gönderilip genel
     // "Ayarlar başarıyla kaydedildi." deniyordu. İstek YOK, neden söylenir.
-    const addr = (settings.server_ip || "").trim();
+    const addr = deviceAddress.trim();
     if (!addr) {
       setSaveStatus(t("ayarlar.baglanti.adresBos"));
       return;
@@ -598,7 +599,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       adresKalici = true;
       liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
     } catch(e) {}
-    const result = await apiPost<any>("/settings/", settings, { status: "error" });
+    // DA-53 (INC-E-39): ekranda karşılığı olmayan bluetooth / mqtt alanları gönderilmez (cihazdaki değerleri eziyordu). Boş gövde hiçbir ayarı
+    // değiştirmez; yanıt yalnız cihazın bu telefonu kabul edip etmediğini söyler (INC-E-38).
+    const result = await apiPost<any>("/settings/", {}, { status: "error" });
     setLoading(false);
     // INC-E-38 (1) (R4a-13 VG-1 / MET-4): sonuç ADRES adımına bağlı. Adres kalıcı yazılamadıysa (depolama hatası) "Adres kaydedildi"
     // denmez; adres kaydedildi ama ardından giden /settings/ düştüyse (eşleşmemiş cihaz 401, sunucu hatası) bu AYRI ve eylemle söylenir —
@@ -627,7 +630,15 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
   const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
-  const bolumSec = (b: AyarBolumu) => (b === "hayvanlarim" ? navigateTo("patients") : setBolumSecimi(b));
+  // DA-52: on a phone the list stands above the section, so the choice (or the section a notification asked for) is brought into view.
+  const scrollTo = useScrollTo();
+  const sectionRef = useRef<View>(null);
+  const [scrollRequest, setScrollRequest] = useState(() => (bolumSecimi === "hesap" ? 0 : 1));
+  const bolumSec = (b: AyarBolumu) => {
+    if (b === "hayvanlarim") { navigateTo("patients"); return; }
+    setBolumSecimi(b);
+    setScrollRequest((n) => n + 1);
+  };
   // INC-A-22 (UX-109 Ayarlar kolu — A:G5b-1a K14): ev sahibinde "Çıkış yap" Ayarlar'ın SONUNDA. Kabuktaki çıkışla (`AppShell.handleLogout`)
   // AYNI korumalı yol: seans sürerken söküm kapısı; boştayken onay; birden çok açık hesapta "Tümünden çık" (CH1 · Y151).
   const evSahibi = profilKipi === "pet_owner";
@@ -647,6 +658,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfilleri`) türetilir.
   const kabinServisiVar = modelleriAl(profilKipi).some((m) => m === "petri" || m === "fantom");
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
+  useEffect(() => {
+    if (scrollRequest > 0 && !yanYana) scrollTo(sectionRef.current as Olculebilir);
+    // Only a new request scrolls; turning the phone must not move the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollRequest]);
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
     hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
@@ -673,7 +689,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           `config/access.ts` `ayarBolumleri` (TEK KAYNAK). */}
       <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
         <AyarBolumListesi bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
-        <View style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
+        <View ref={sectionRef} collapsable={false} style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
 
       {bolum === "bildirimler" ? (
         <>
@@ -978,7 +994,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <Text style={{ color: connectionStatus === "ok" ? "#4ade80" : "#f87171", fontWeight: "700" }}>
                   {connectionStatus === "ok" ? t("ayarlar.baglanti.durumBagli") : t("ayarlar.baglanti.durumBaglanamadi")}
                 </Text>
-                <Text style={{ color: colors.textMuted, fontSize: rf(12), marginTop: 2 }}>{settings.server_ip}</Text>
+                <Text style={{ color: colors.textMuted, fontSize: rf(12), marginTop: 2 }}>{deviceAddress}</Text>
               </View>
             )}
 
@@ -1003,8 +1019,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <TextInput
                   style={styles.input}
                   accessibilityLabel={t("ayarlar.baglanti.manuelEtiketi")}
-                  value={settings.server_ip}
-                  onChangeText={val => setSettings({...settings, server_ip: val})}
+                  value={deviceAddress}
+                  onChangeText={setDeviceAddress}
                   placeholder={t("ayarlar.baglanti.manuelIpucu")}
                   autoCapitalize="none"
                   keyboardType="default"
@@ -1054,7 +1070,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           web — iç içe pencere yerel platformda yok). Kapı: SettingsVeriTasima.INCE33.pencereSirasi.web.test.tsx */}
       {uzmanProfil && Platform.OS === "web" && (
         <Card style={styles.card}>
-          <TouchableOpacity style={styles.tekSatir} onPress={() => setTasimaAcik(true)} testID="veri-tasima-ac"
+          <TouchableOpacity style={styles.tekSatir} onPress={() => { setTasimaHata(""); setTasimaAcik(true); }} testID="veri-tasima-ac"
             accessibilityRole="button" accessibilityLabel={t("ayarlar.veriTasima.tekSatir")}>
             <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.tekSatir")}</Text>
             <Text style={styles.tekSatirOk}>›</Text>
@@ -1089,6 +1105,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               {tasimaMesgul === "import" ? t("ayarlar.veriTasima.yukleniyor") : t("ayarlar.veriTasima.geriYukleDugme")}
             </Text>
           </TouchableOpacity>
+          {tasimaHata ? <Text style={[styles.intro, { color: colors.danger }]} accessibilityRole="alert" testID="veri-tasima-hata">{tasimaHata}</Text> : null}
 
           <Text style={[styles.intro, { color: colors.warning }]}>
             {isResearcher
@@ -1250,6 +1267,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <Text style={styles.cardTitle}>{t("ayarlar.hakkinda.baslik")}</Text>
         </View>
         <Text style={styles.label}>{FIRMA.urun}</Text>
+        {/* DA-59 (BG30): destek ararken ilk sorulan bilgi. */}
+        {appVersion() ? <Text style={styles.kunyeSatir} selectable testID="uygulama-surumu">{t("ayarlar.hakkinda.surum", { surum: appVersion() })}</Text> : null}
         <Text style={styles.kunyeSatir}>{FIRMA.unvan}</Text>
         <Text style={styles.kunyeSatir}>{FIRMA.adres}</Text>
         <Text style={styles.kunyeSatir}>{t("ayarlar.hakkinda.tel")}{FIRMA.tel}  ·  {FIRMA.eposta}</Text>

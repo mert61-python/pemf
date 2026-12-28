@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
@@ -40,6 +40,7 @@ import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
 import type { Olculebilir } from "@/utils/gorunurAlan";
+import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { HesapMenusu } from "@/components/domain/HesapMenusu";
@@ -204,6 +205,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
   const kaydirmaRef = useRef<ScrollView>(null);
+  // DA-52: the open screen asks for one of its parts (Settings section) to be brought to the top.
+  const scrollTo = useCallback((target: Olculebilir) => scrollAreaTo(kaydirmaRef.current as ScrollArea, target, spacing.md), []);
   const altOrtuRef = useRef(0);
   // INC-A-1: telefonda altta görünen tostun bandı da alanın altını örter (tost düğmeyi 3–4 sn gizler) → ölçü payı ikisinin büyüğü.
   const tostBandi = useAltTostBandi();
@@ -670,7 +673,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
 
         <TanitimlarPenceresi acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
-        <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} />
+        <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
 
         {/* ⚠️ 2026-08-13 — İKİNCİ TUR. İlk denemede şerit "daha önce eşleşilmiş mi" diye
             `getStoredDeviceId()`e bakıyordu ve eşleşme yoksa rehberi açıyordu. YANLIŞ SİNYALDİ:
@@ -761,7 +764,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <RecoveryCodeBanner rota={activeRoute} klavyeAcik={klavye.acik} />
           )}
           <ShellLayoutProvider value={icerikGenislik}>
-            <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
+            <ScrollToProvider value={scrollTo}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
       </KeyboardAvoidingView>

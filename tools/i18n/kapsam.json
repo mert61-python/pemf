@@ -893,6 +893,13 @@
       "kabuk.sayfa.aiGecmisiAlt"
      ],
      "gerekce": "BG42: günlük dil"
+    },
+    {
+     "once": "Kamera üzerinden otonom ağrı analizi ve seans.",
+     "sonra": [
+      "kabuk.sayfa.teshisAlt"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-54: ekran seans başlatmıyor; yaptığı işi söyler"
     }
    ],
    "not": ""
@@ -1168,7 +1175,16 @@
    "metin": 24,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan hekimler arasında geçmek için \"Hekim Değiştir (bu cihaz)\" (PIN) kullanılır.",
+     "sonra": [
+      "hesap.menu.aciklama",
+      "hesap.menu.aciklamaEvSahibi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG45: açıklama profile göre — hayvan sahibine jeton, abonelik, PIN anlatılmaz; araştırmada düğmenin adı 'Araştırmacı Değiştir'"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/OperatorSwitcher.tsx": {
@@ -1257,6 +1273,13 @@
       "giris.alan.unvan"
      ],
      "gerekce": "BG18: telefonda ipucu kesiliyordu, kısaltıldı"
+    },
+    {
+     "once": "PEMF Vet · Yalnız yetkili operatör kullanımı içindir.",
+     "sonra": [
+      "giris.altBilgi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y779 (1): giriş cümlesi hayvan sahibini de kapsar"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -1520,6 +1543,34 @@
       "ayarlar.veriTasima.geriYukleUyariArastirma"
      ],
      "gerekce": "TR DEĞİŞTİ — BG61: araştırma ekranlarında kaydın adı 'örnek' (Hayvanlar · Fantomlar · Numuneler); 'denek' yalnız bu iki cümlede kalmıştı"
+    },
+    {
+     "once": "Geçersiz sunucu adresi — kaydedilmedi.",
+     "sonra": [
+      "ayarlar.baglanti.adresKaydedilmedi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel Sunucu Adresi",
+     "sonra": [
+      "ayarlar.baglanti.manuelBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel sunucu adresi",
+     "sonra": [
+      "ayarlar.baglanti.manuelEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel yedek: aynı Wi-Fi'de IP (192.168.x.x:8000), farklı ağda tünel linki (https://...trycloudflare.com).",
+     "sonra": [
+      "ayarlar.baglanti.manuelAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
     }
    ],
    "not": "I18N-0 pilotu"

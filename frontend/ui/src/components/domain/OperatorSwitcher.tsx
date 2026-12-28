@@ -38,13 +38,13 @@ import type { TFunction } from "i18next";
 const PIN_UZUNLUK = 6;
 
 /** Profile göre kişi terimi (karar #12: araştırmacı bir HEKİM değildir). Varsayılan: klinik (hekim). */
-const terimler = (t: TFunction) => ({
+export const terimler = (t: TFunction) => ({
   veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik") },
   researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik") },
   pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik") },
 });
 
-type Kip = "veterinarian" | "researcher" | "pet_owner";
+export type Kip = "veterinarian" | "researcher" | "pet_owner";
 
 export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
   /** TE-14 (g): dar ekran — çip başlığın altındaki sütuna sığar (genişliği aşmaz). */
@@ -170,7 +170,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               showsVerticalScrollIndicator={false}
             >
             <Text style={styles.baslik}>
-              {kayitKipi ? t(eskiPinGerek ? "hesap.operator.pinDegistir" : "hesap.operator.buCihazaKaydol") : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik })}
+              {kayitKipi ? (eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")) : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik })}
             </Text>
 
             {yalnizHesap ? (
@@ -275,9 +275,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
                     setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(!!benimKaydim);
                     if (benimKaydim) setAd(benimKaydim.display_name);
                   }}
-                  accessibilityRole="button" accessibilityLabel={t(benimKaydim ? "hesap.operator.pinDegistirEtiketi" : "hesap.operator.buCihazaKaydol")}>
+                  accessibilityRole="button" accessibilityLabel={benimKaydim ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.buCihazaKaydol")}>
                   {benimKaydim ? <KeyRound color={colors.primary} size={rs(13)} /> : <UserPlus color={colors.primary} size={rs(13)} />}
-                  <Text style={styles.metinBtnText}>{t(benimKaydim ? "hesap.operator.pinDegistir" : "hesap.operator.buCihazaKaydol")}</Text>
+                  <Text style={styles.metinBtnText}>{benimKaydim ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")}</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity style={styles.metinBtn}
