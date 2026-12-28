@@ -4551,6 +4551,35 @@ mod kp2_testleri {
         assert_eq!(install::read_installed_packages(&root).models.get("vet"), None);
     }
 
+    /// Profil kaldırma kurulum klasörünün DIŞINDA dosya silmez: model klasörü bir klasör bağıyla (`mklink /J`, yönetici istemez) dışarıyı
+    /// gösteriyorsa işlem durur, dışarıdaki dosya yerinde kalır, profil "kurulu" kaydını korur (yarım kaldırma "bitti" görünmez).
+    #[cfg(windows)]
+    #[test]
+    fn profile_removal_never_deletes_through_a_junction() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        let disari = d.path().join("disari");
+        fs::create_dir_all(&disari).unwrap();
+        fs::write(disari.join("a.onnx"), b"BASKASININ").unwrap();
+        let girdi = "ai_models/ai_hub/em_kedi/a.onnx";
+        let vet = onbellege(&root, "vet.zip", &zip_bayt(&[(girdi, b"AAA")]), true);
+        let home = onbellege(&root, "home.zip", &zip_bayt(&[("ai_models/ai_hub/ortak/s.onnx", b"S")]), true);
+        let m = Manifest::parse(&man(None, None, &[("home", &home), ("vet", &vet)], &[("vet", vec![&vet])])).unwrap();
+        let hub = install::models_dir(&root).join("ai_hub");
+        fs::create_dir_all(&hub).unwrap();
+        let bag = std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(hub.join("em_kedi")).arg(&disari).output().unwrap();
+        assert!(bag.status.success(), "klasör bağı kurulamadı: {bag:?}");
+        assert!(root.join(girdi).exists(), "düzenek: dosya bağın üstünden görünmüyor");
+        let kurulu = vec!["home".to_string(), "vet".to_string()];
+        install::add_installed_profiles(&root, &kurulu);
+
+        let e = remove_profiles(&root, &m, &["vet".to_string()], &mut |_| {}).unwrap_err();
+        let beklenen = crate::lang::t_ile("rust.kurulum.silmeKokDisi", &[("yol", girdi)]);
+        assert!(matches!(&e, FlowError::ProfilKaldirma(s) if *s == beklenen), "{e:?}");
+        assert_eq!(fs::read(disari.join("a.onnx")).unwrap(), b"BASKASININ", "kurulum dışındaki dosya silindi");
+        assert_eq!(install::read_installed_profiles(&root), kurulu);
+    }
+
     /// Zip listesi okunamazsa (dosya yok) → ProfilKaldirma `onbellekOkunamadi` (profil + dosya adı + işletim sistemi hatası).
     #[test]
     fn kp2_zip_listesi_dosya_yoksa_eyleme_donuk_hata() {
