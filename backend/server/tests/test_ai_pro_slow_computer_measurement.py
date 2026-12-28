@@ -23,7 +23,8 @@ from pemf_testkit import ai_pro_aparati as ap
 from pemf_testkit import ai_pro_simulated_cabin as sim
 from pemf_testkit.kayitci_donanim import gercek_hc
 
-#: ÖLÇÜLDÜ (28-12, bu bilgisayar, gerçek kareler, EN UZUN ölçüm) × 3: model → (tam, kısa) sn.
+#: Model → (tam, kısa) sn. ÖLÇÜLDÜ (28-12, bu bilgisayar, gerçek kareler): en uzun ölçümün 3 katı petri 12,4 / 2,9 · fantom 12,2 / 2,3 ·
+#: kedi 3,8 / 3,7. Test daha ağırını, makine tam yüklüyken ölçülenin 3 katını koşar.
 THREE_TIMES_SLOWER = {"petri": (16.1, 4.4), "fantom": (15.2, 2.9), "kedi": (4.4, 4.0)}
 LIMIT_S = 10.0
 
