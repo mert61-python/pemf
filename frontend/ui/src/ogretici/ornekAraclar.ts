@@ -10,7 +10,7 @@ import { secilenHasta } from "@/utils/hastaKimligi";
 import type { SablonAyari } from "@/services/seansSablonlari";
 
 export interface OrnekAraclari {
-  /** Örnek hastayı ("Pamuk (örnek)") seç. */
+  /** Örnek kaydı ("Pamuk (örnek)", araştırmada "Fantom (örnek)") seç. */
   hastaSec(): void;
   /** Örnek hastayla 20 dakikalık örnek seans (sürüyorsa dokunmaz). */
   seansBaslat(): void;

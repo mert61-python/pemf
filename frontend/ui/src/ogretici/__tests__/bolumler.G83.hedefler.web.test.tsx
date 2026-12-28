@@ -100,10 +100,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/dil";
-import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
+import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TABLET, ARASTIRMA_TELEFON, kaydetArastirma } from "@/ogretici/bolumler/arastirma";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/ogretici/bolumler/evSahibi";
 import { GOSTERIM, kaydetGosterim } from "@/ogretici/bolumler/gosterim";
-import { BOS_KAYIT, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
+import { BOS_KAYIT, bolumKaydet, kaydiOku, kaydiYaz } from "@/ogretici/kayit";
 import type { Adim, Bolum, Cihaz } from "@/ogretici/motor";
 import { bul } from "@/ogretici/olcucu";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
@@ -232,8 +232,12 @@ const yazmaIstekleri = (yurunen: readonly Adim[]) => {
   return fetchMock.mock.calls.filter(([, i]) => (i?.method ?? "GET") !== "GET").map(([y]) => y).filter((y) => !(y.endsWith("/session/stop") && pay-- > 0));
 };
 
+/** Tablet uygulaması bilgisayar düzenindedir ama bu bölüm web'de listelenmez → hedefler aynı düzende, koşulsuz kopyayla ölçülür (K-e68). */
+const TABLET: readonly Bolum[] = ARASTIRMA_TABLET.map((b) => ({ ...b, id: `${b.id}-tablet`, kosul: undefined }));
+
 beforeAll(() => {
   kaydetArastirma();
+  TABLET.forEach((b) => bolumKaydet("researcher", "masaustu", b));
   kaydetEvSahibi();
   kaydetGosterim();
 });
@@ -254,7 +258,7 @@ afterEach(async () => {
 });
 
 const LISTE: [Profil, Cihaz, readonly Bolum[]][] = [
-  ["researcher", "masaustu", ARASTIRMA_BILGISAYAR], ["researcher", "telefon", ARASTIRMA_TELEFON],
+  ["researcher", "masaustu", [...ARASTIRMA_BILGISAYAR, ...TABLET]], ["researcher", "telefon", ARASTIRMA_TELEFON],
   ["pet_owner", "telefon", EV_SAHIBI_TELEFON], ["pet_owner", "masaustu", EV_SAHIBI_BILGISAYAR],
 ];
 const DILLER = ["tr", "en"] as const;
@@ -267,6 +271,43 @@ it.each(DURUMLAR)("KRİTİK: %s (%s, %s, %s) — her hedef ekranda; bölüm ger�
   await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
   expect((await kaydiOku(profil)).goruldu).toEqual([bolumId]);
   expect(yazmaIstekleri(b.adimlar)).toEqual([]);
+});
+
+it("KRİTİK (DA-43 · INC-E-40 (2)): petri model paketi kurulu değilken A2 sonuna dek yürür — kart soluk, [İleri] ile geçilir (fantom paket istemez)", async () => {
+  await pencereKur("masaustu", "tr");
+  YANITLAR["/ai/hazirlik"] = { moduller: [] };
+  const b = ARASTIRMA_BILGISAYAR[1];
+  let soluk = 0;
+  try {
+    await bolumuAc("researcher", b);
+    for (const a of b.adimlar) {
+      await kosulda(`${a.id} balonu`, () => balon() === a.metin());
+      if (a.id === "a2.a3") {
+        await kosulda("kart soluk", () => bul(a.hedef!)?.getAttribute("aria-disabled") === "true");
+        await kosulda("[İleri] çıktı", () => id("ogretici-hedef-kapali") && id("ogretici-ileri"));
+        soluk += 1;
+        await tikla(id("ogretici-ileri"));
+      } else if (a.beklenen === "hedef") {
+        await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
+        await tikla(bul(a.hedef!));
+      } else await tikla(id("ogretici-ileri"));
+    }
+  } finally {
+    delete YANITLAR["/ai/hazirlik"];
+  }
+  await kosulda("tanıtım kapandı", () => !tanitimDeposu.acikMi() && balon() === null);
+  expect(soluk).toBe(1);
+  expect(yazmaIstekleri(b.adimlar)).toEqual([]);
+});
+
+it("KRİTİK (DA-43 · INC-E-40 (1)): araştırma tanıtımının örneği fantom — ekranda kedi / 'Pamuk' yok", async () => {
+  await pencereKur("masaustu", "tr");
+  await bolumuAc("researcher", ARASTIRMA_BILGISAYAR[0]);
+  await adimiYuru(ARASTIRMA_BILGISAYAR[0].adimlar[0]);
+  await adimiYuru(ARASTIRMA_BILGISAYAR[0].adimlar[1]);
+  await kosulda("örnek listede", () => yazili("Fantom (örnek)").length > 0);
+  expect(tanitimDeposu.durum().hastalar.map((h) => [h.name, h.species])).toEqual([["Fantom (örnek)", "Fantom"]]);
+  expect(yazili("Pamuk")).toEqual([]);
 });
 
 it("KRİTİK (Y727): vurgusu olan her adım ya METNIN_OGELERI'nde ya KENDISI'nde (yeni adım, balonun söz ettiği öğeyi söylemeden eklenemez)", () => {

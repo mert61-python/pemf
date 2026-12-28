@@ -88,10 +88,11 @@ const ornekYaz = (adim: Adim, olcucu: HedefOlcucu) => {
   if (adim.hedef && adim.yaz) olcucu.yaz(adim.hedef, adim.yaz());
 };
 
-/** Balonun içi: dil sorusu ya da etkin adım. `ileriAcik`: dokunuş adımı [İleri] ile de geçilir (dokunuş dinlenemiyor / hedef ekranda yok).
- *  `tekSatir` (DA-38): alçak ekranda balona yer yoksa metin ve düğmeler yan yana — ince şerit. */
-function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = null }:
-  { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu; tekSatir?: boolean; hint?: string | null }) {
+/** Balonun içi: dil sorusu ya da etkin adım. `ileriAcik`: dokunuş adımı [İleri] ile de geçilir (dokunuş dinlenemiyor / hedef ekranda yok ya da
+ *  soluk). `tekSatir` (DA-38): alçak ekranda balona yer yoksa metin ve düğmeler yan yana — ince şerit. `targetOff` (DA-43): öğe soluk —
+ *  "Şuraya dokunun" yerine [İleri]'yi söyler. */
+function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = null, targetOff = false }:
+  { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu; tekSatir?: boolean; hint?: string | null; targetOff?: boolean }) {
   const { t } = useTranslation();
   const tanitim = useTanitimDurumu();
   if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} bekle={o.formSoruluyor} />;
@@ -115,7 +116,9 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = 
       <Text style={[styles.metin, tekSatir && styles.metinSerit]} testID="ogretici-balon-metni">{adim.metin()}</Text>
       {hint ? <Text style={styles.sayac} testID="ogretici-hedef-adi">{t("ogretici.hedefAdi", { ad: hint })}</Text> : null}
       {adim.ornek ? <OrnekUyari tur={adim.ornek} /> : null}
-      {o.durum.yanlis > 0 ? (
+      {targetOff && dokunus ? (
+        <Text style={styles.uyari} testID="ogretici-hedef-kapali">{t("ogretici.hedefKapali")}</Text>
+      ) : o.durum.yanlis > 0 ? (
         <Text style={styles.uyari} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
       ) : null}
       <View style={styles.satir}>
@@ -170,8 +173,10 @@ interface EkranOlcumu {
   goster: Olcum[];
   acil: Olcum[];
   pencere: AcikPencere | null;
-  /** Hedef art arda kaç ölçümdür ekranda yok. */
+  /** Hedef art arda kaç ölçümdür ekranda yok ya da soluk (DA-43: model paketi kurulu değil) — bir anlık soluklukta [İleri] yanıp sönmesin. */
   yok: number;
+  /** Hedef ekranda ama soluk. */
+  off: boolean;
 }
 
 /** Web: karartma + vurgu + balon (yeri ölçülür). Ölçüm adım değişince ve kısa aralıkla (kaydırma / yerleşim / pencere değişir). */
@@ -201,8 +206,9 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
         if (!gorunurMu(ekran, hedef) || olcucu.ortulu(id)) olcucu.kaydir(id);
       }
       setOlcum((onceki) => {
-        const yok = id && !hedef ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
-        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok };
+        const off = !!id && !!hedef && olcucu.kapali(id);
+        const yok = id && (!hedef || off) ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
+        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok, off };
         return JSON.stringify(yeni) === JSON.stringify(onceki) ? onceki : yeni;
       });
     };
@@ -221,6 +227,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   // DA-38 (K-G82-5): yan tutulan telefonda ACİL DURDUR kartı açıkken balon sığmaz → aynı adım tam genişlikte ince şerit olarak.
   const tekSatir = !balonYeri && !!adim;
   const yer = tekSatir ? yerBul({ w: tamGenislik, h: seritYuksekligi }) : balonYeri;
+  const skippable = olcum.yok >= HEDEF_YOK_ESIGI;
   cizilenRef.current = !yer ? null : tekSatir ? "serit" : "balon";
   return (
     <>
@@ -237,7 +244,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
         <View key={tekSatir ? "serit" : "balon"} testID={tekSatir ? "ogretici-serit-yeri" : "ogretici-balon-yeri"}
           style={{ position: "absolute", left: yer.x, top: yer.y, width: tekSatir ? tamGenislik : Math.min(BALON_AZAMI, tamGenislik) }}
           onLayout={(e: LayoutChangeEvent) => (tekSatir ? setSeritYuksekligi : setYukseklik)(e.nativeEvent.layout.height)}>
-          <Balon o={o} olcucu={olcucu} ileriAcik={olcum.yok >= HEDEF_YOK_ESIGI} yon={yer.yon} tekSatir={tekSatir} />
+          <Balon o={o} olcucu={olcucu} ileriAcik={skippable} yon={yer.yon} tekSatir={tekSatir} targetOff={skippable && olcum.off} />
         </View>
       ) : null}
     </>

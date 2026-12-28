@@ -934,8 +934,8 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
           active && styles.navLabelActive,
           danger && { color: colors.danger },
         ]}
-        // SHP-13 e + SHP-20: alt menüde ("Daha Fa…", büyük yazıda "Ana Ekra…") ve rayda ad iki satıra iner — kesilmez.
-        numberOfLines={rail || compact ? 2 : 1}
+        // SHP-13 e + SHP-20: ad iki satıra iner, kesilmez ("Daha Fa…", büyük yazıda "Ana Ekra…"); BG72: kenar çubuğunda da ("Experiment (AI …").
+        numberOfLines={2}
       >
         {text ?? label}
       </Text>
@@ -1041,6 +1041,7 @@ const styles = StyleSheet.create({
     ...elevation("glowPrimary"),
   },
   navLabel: {
+    flexShrink: 1, // BG72: uzun ad çubuğa sığmayınca alt satıra iner
     color: colors.textMuted,
     fontSize: typography.body,
     fontWeight: "700"
@@ -1163,10 +1164,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0
   },
+  // DA-43 (INC-E-40 (3)): eşit yuvada (360 px → 61 px) İngilizce "Experiment" sözcük ortasından bölünüyordu → yuva adının eni kadar, boşluk eşit
+  // paylaşılır. Dokunma hedefi tabanı `minWidth`.
   bottomItem: {
     alignItems: "center",
     borderRadius: radius.md,
-    flex: 1,
+    flexBasis: "auto",
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: touch.min,
     gap: spacing.xs,
     minHeight: rs(56),
     justifyContent: "center",

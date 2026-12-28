@@ -30,6 +30,7 @@
     "dugme": "Gösterim kipi"
   },
   "hedefAdi": "Ekranda arayın: \"{{ad}}\"",
+  "hedefKapali": "Bu düğme şimdi kapalı. İleri'ye basıp sürdürün.",
   "ileri": "İleri",
   "kapanis": {
     "acilDurdur": "ACİL DURDUR gönderildi — tanıtım durdu. Sonucu ekrandan izleyin.",
@@ -51,6 +52,7 @@
   },
   "ornek": {
     "etiket": "ÖRNEK",
+    "fantomAdi": "Fantom (örnek)",
     "hastaAdi": "Pamuk (örnek)",
     "tur": "Kedi"
   },

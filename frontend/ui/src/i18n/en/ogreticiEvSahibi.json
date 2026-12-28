@@ -29,12 +29,12 @@
     "a2": "You can also choose an existing photo. The assessment then starts by itself; it may take a little while.",
     "a3": "The answer comes first, e.g. \"{{ornek}}\"; advice below.",
     "a4": "The result is not a diagnosis; your veterinarian decides. If you are worried, call without waiting for a result.",
-    "a5": "If the face is not clear, no result is given; retake it from the front. End of this part!",
+    "a5": "Only \"{{satir}}\" means no result; retake it from the front. End of this part!",
     "baslik": "Pain assessment from a photo"
   },
   "st3": {
     "a1": "The \"{{dugme}}\" button appears below the result and makes a PDF of it.",
-    "a2": "Send it to your vet by WhatsApp or e-mail; the phone app opens the share window. The tour sends nothing.",
+    "a2": "Send it by WhatsApp or e-mail; the PEMF Vet app opens the share window. The tour sends nothing.",
     "a3": "Earlier results are in History in the menu. Tap it.",
     "a4": "Your results are listed here; you can share them as a PDF from here too. End of this part!",
     "baslik": "Sending the result to your vet"

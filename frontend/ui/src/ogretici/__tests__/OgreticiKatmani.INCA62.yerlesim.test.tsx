@@ -45,6 +45,7 @@ let ekranBoyu = 800;
 let dinlenen: Hedef[] = [];
 const kaydir = jest.fn();
 let ortulu = false;
+let kapali = false;
 const bas = jest.fn((_id: string) => true);
 const olcucu: HedefOlcucu = {
   olcer: true,
@@ -57,6 +58,7 @@ const olcucu: HedefOlcucu = {
     return () => undefined;
   },
   ortulu: () => ortulu,
+  kapali: () => kapali,
   kaydir,
   bas,
   yaz: jest.fn(),
@@ -111,6 +113,7 @@ beforeEach(async () => {
   pencere = null;
   ekranBoyu = 800;
   ortulu = false;
+  kapali = false;
   dinlenen = [];
   mockYan = { left: 0, right: 0 };
   kurulum = 0;
@@ -302,6 +305,43 @@ describe("(4) kapanış iletisi ve balon ACİL DURDUR'u örtmez", () => {
   it("katman sırası: açık pencerelerin (RN-web Modal 9999) üstünde, kayan ACİL DURDUR'un ALTINDA", () => {
     expect(OGRETICI_WEB_KATMANI).toBeGreaterThan(9999);
     expect(OGRETICI_WEB_KATMANI).toBeLessThan(GES_WEB_KATMAN);
+  });
+});
+
+describe("DA-43 (INC-E-40 (2)): vurgulanan düğme SOLUK (model paketi kurulu değil)", () => {
+  const KAPALI = "Bu düğme şimdi kapalı. İleri'ye basıp sürdürün.";
+  it("KRİTİK SIRA: durum sonradan gelir → bir anlık soluklukta düğme çıkmaz; kalıcıysa [İleri] ve nedeni çıkar, adım geçilir", async () => {
+    kaydet(adim("1", { hedef: "h", beklenen: "hedef" }), adim("2", { hedef: "h2", beklenen: "hedef" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    expect(u.queryAllByTestId("ogretici-ileri")).toHaveLength(0);
+    kapali = true; // hazırlık envanteri kart çizildikten sonra okunur
+    await olcumBekle();
+    expect([u.queryAllByTestId("ogretici-ileri").length, u.queryAllByText(KAPALI).length]).toEqual([0, 0]);
+    kapali = false;
+    await olcumBekle(5);
+    expect(u.queryAllByTestId("ogretici-ileri")).toHaveLength(0);
+    kapali = true;
+    await olcumBekle(5);
+    await act(async () => void o!.yanlis());
+    expect(u.queryAllByText(KAPALI)).toHaveLength(1);
+    expect(u.queryAllByTestId("ogretici-suraya")).toHaveLength(0); // "Şuraya dokunun" basılamayan düğmeyi istemez
+    expect(u.queryAllByTestId("ogretici-vurgu")).toHaveLength(1);
+    await bas_(u, "ogretici-ileri");
+    expect(o!.adim?.id).toBe("2");
+  });
+
+  it("KARŞIT: [İleri] ile geçilen adımda ve hiç çizilmeyen öğede bu yazı çıkmaz", async () => {
+    kapali = true;
+    kaydet(adim("1", { hedef: "h" }), adim("2", { hedef: "h2", beklenen: "hedef" }));
+    const u = await ciz(olcucu);
+    await baslat();
+    await olcumBekle(5);
+    expect(u.queryAllByText(KAPALI)).toHaveLength(0);
+    hedefOlcumu = undefined;
+    await bas_(u, "ogretici-ileri");
+    await olcumBekle(5);
+    expect([u.queryAllByTestId("ogretici-ileri").length, u.queryAllByText(KAPALI).length]).toEqual([1, 0]);
   });
 });
 

@@ -5,7 +5,7 @@
  * Tanıtım açıkken bütün ağ kapıları her isteği önce buraya sorar (`services/tanitimGecidi`). Buradaki depo:
  *  - SAHTE KART: seans ve bobin başlatma yalnız bu depoda "çalışır" — gerçek kartı SÜREN hiçbir komut gitmez (kabul (1)); DURDURMA gerçek
  *    sunucuya da gider (INC-A-69 (2): `services/tanitimGecidi`);
- *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
+ *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)" (araştırmada "Fantom (örnek)"), tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
  *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
  *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: geçit `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
  *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "acilDurdur" nedeniyle kapanır (kabul / şart 3).

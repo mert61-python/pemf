@@ -27,8 +27,8 @@
     "a2": "Choose the phantom photo here, then press Evaluate. You do not need to choose one now.",
     "a3": "If the photo has no ring or marker, enter the phantom length here for scale.",
     "a4": "The result shows the tumor count, scale and positions. With many tumors, \"Show tumors\" opens the list of positions.",
-    "a5": "\"Download CSV\" saves the result to a file; use \"Copy to clipboard\" to paste it into your paper.",
-    "a6": "The AI Pro button below the result opens the phantom's Experiment screen. Experiments start on the computer, only after approval.",
+    "a5": "\"{{csv}}\" gives you the result as a file; use \"{{kopyala}}\" to paste it into your paper.",
+    "a6": "The AI Pro button below the result opens Experiment. AI Pro experiments start on the device's computer, only after approval.",
     "a7": "Download finished experiments together from here as PDF or Excel. End of this part!",
     "baslik": "Analysis and export"
   },
@@ -45,8 +45,8 @@
   "at1": {
     "a1": "During an experiment the card stays on top: sample, remaining time, stop.",
     "a2": "If something goes wrong, EMERGENCY STOP stops all coils at once. Do not press it now.",
-    "a3": "You can stop the experiment on the phone too. Try it now.",
-    "a4": "AI Pro experiments are started on the computer; see the result on the phone in History. End of this part!",
-    "baslik": "Watching an experiment on the phone"
+    "a3": "You can stop the experiment from here too. Try it now.",
+    "a4": "AI Pro experiments are started on the computer; see the result here in History. End of this part!",
+    "baslik": "Watching an experiment remotely"
   }
 }

@@ -30,6 +30,7 @@
     "dugme": "Demo mode"
   },
   "hedefAdi": "Look on the screen for: \"{{ad}}\"",
+  "hedefKapali": "This button is off right now. Press Next to continue.",
   "ileri": "Next",
   "kapanis": {
     "acilDurdur": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
@@ -51,6 +52,7 @@
   },
   "ornek": {
     "etiket": "EXAMPLE",
+    "fantomAdi": "Phantom (sample)",
     "hastaAdi": "Pamuk (sample)",
     "tur": "Cat"
   },

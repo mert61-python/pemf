@@ -61,7 +61,11 @@ const OgreticiContext = createContext<OgreticiDegeri | null>(null);
 
 // INC-A-76 (3): metinler ÇAĞRI anındaki dilden (`i18n.t`). Dil balonu, basıldığı çizimin işlevlerini dil değiştikten SONRA çağırır;
 // `useTranslation`ın `t`si o çizimin diline sabittir → form sorusu ve örnek hasta eski dilde kalırdı.
-const ornekDil = () => ({ ornekHastaAdi: i18n.t("ogretici.ornek.hastaAdi"), ornekTur: i18n.t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" });
+// DA-43 (INC-E-40 (1)): araştırmanın örneği fantomdur — kedi değil.
+const ornekDil = (profil: UserMode) =>
+  profil === "researcher"
+    ? { ornekHastaAdi: i18n.t("ogretici.ornek.fantomAdi"), ornekTur: i18n.t("hasta.form.turFantom"), ornekIrk: "", ornekSahip: "" }
+    : { ornekHastaAdi: i18n.t("ogretici.ornek.hastaAdi"), ornekTur: i18n.t("ogretici.ornek.tur"), ornekIrk: "", ornekSahip: "" };
 /** Kullanıcının istediği tanıtım açılamadıysa nedenini söyler. */
 const nedeniSoyle = (sonuc: AcmaSonucu): void => {
   if (sonuc && sonuc !== "seritYok") emitToast(engelMetni(i18n.t, sonuc), "info");
@@ -124,7 +128,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
       const kaldigi = kayitRef.current.kaldigi;
       const adim = kaldigi && kaldigi.bolum === bolum.id ? surdurulecekAdim(bolum, kaldigi.adim) : 0;
       const dilSor = secenek?.ilkAcilis === true;
-      const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil());
+      const sonuc = dilSor ? null : tanitimDeposu.ac(engel, ornekDil(userMode));
       if (sonuc) return sonuc; // geçit açılmadıysa balon da çizilmez (balon varken gerçek karta komut gitmesin)
       sonBolumRef.current = { id: bolum.id, profil: userMode };
       if (!dilSor) sahneyiKur(bolum, adim);
@@ -177,7 +181,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     const ac = () => {
       const { bekleyen, engel: sonEngel } = sonHalRef.current;
       if (!bekleyen) return;
-      const sonuc = tanitimDeposu.ac(sonEngel, ornekDil());
+      const sonuc = tanitimDeposu.ac(sonEngel, ornekDil(sonBolumRef.current!.profil)); // bölüm başlarken yazıldı (`baslatSimdi`)
       if (sonuc) {
         nedeniSoyle(sonuc);
         return gonder({ tur: "cik" });
@@ -196,7 +200,7 @@ export function OgreticiProvider({ children }: { children: ReactNode }) {
     if (!gosterimIsteginiAl()) return;
     const bolum = gosterimBolumu(cihaz, installedModes());
     if (!bolum) return;
-    const sonuc = tanitimDeposu.ac(engel, ornekDil());
+    const sonuc = tanitimDeposu.ac(engel, ornekDil(userMode));
     if (sonuc) {
       nedeniSoyle(sonuc);
       setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ

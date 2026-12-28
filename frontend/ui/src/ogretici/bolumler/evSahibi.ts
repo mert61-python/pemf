@@ -12,15 +12,14 @@
 import i18n from "@/i18n";
 import { bolumKaydet } from "@/ogretici/kayit";
 import { raporDugmesiEtiketi } from "@/services/raporKlasoru";
-import type { Adim, Bolum } from "@/ogretici/motor";
-
-/** `acan`: adımın öğesini açan form / sekme adımı — yarıda bırakılan bölüm oradan sürer (motor alanı INC-A-69 (4), A:G8.4). */
-type SurenBolum = Bolum & { adimlar: (Adim & { acan?: string })[] };
+import type { Bolum } from "@/ogretici/motor";
 
 /** Balonda simgesiz (alıntının içinde "ℹ️" okunmaz). */
 const ornekSonuc = () => i18n.t("ai.fgs.agriYokDogrulanmadi").replace("ℹ️ ", "");
+/** Ürünün "sonuç yok" satırının ilk yarısı ("Yüz net görünmüyor — karşıdan çekin"). */
+const noResultLine = () => i18n.t("ai.hayvanSahibi.ozet.tespitYok").split(" — ")[0];
 
-const ST1: SurenBolum = {
+const ST1: Bolum = {
   id: "st1",
   baslik: () => i18n.t("ogreticiEvSahibi.st1.baslik"),
   ekranlar: ["patients"],
@@ -56,7 +55,7 @@ const ST2: Bolum = {
     { id: "st2.a2", ekran: "ai", hedef: "pet-galeri", metin: () => i18n.t("ogreticiEvSahibi.st2.a2"), beklenen: "ileri" },
     { id: "st2.a3", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a3", { ornek: ornekSonuc() }), beklenen: "ileri" },
     { id: "st2.a4", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a4"), beklenen: "ileri" },
-    { id: "st2.a5", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a5"), beklenen: "ileri" },
+    { id: "st2.a5", ekran: "ai", hedef: null, metin: () => i18n.t("ogreticiEvSahibi.st2.a5", { satir: noResultLine() }), beklenen: "ileri" },
   ],
 };
 
