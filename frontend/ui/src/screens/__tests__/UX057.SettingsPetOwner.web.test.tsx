@@ -38,7 +38,9 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { tumBolumlerMetni } from "./settingsRig";
+import { bilgisayarPenceresi, tumBolumlerMetni } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
 let s: Sahne;
@@ -65,15 +67,17 @@ async function ekran() {
 }
 const liste = () => (Array.from(document.querySelectorAll('[data-testid^="ayar-bolum-"]')) as HTMLElement[])
   .filter((e) => e.getAttribute("data-testid") !== "ayar-bolum-listesi").map((e) => e.textContent);
+const yanda = () => Array.from(document.querySelectorAll('[data-testid^="ayar-bolumu-"]')).slice(1).map((e) => e.getAttribute("data-testid"));
 const CIHAZ = () => [
   "AB12CD34", "cihaz-kimligi-1", t("ayarlar.eslestirme.baslik"), t("ayarlar.eslesmisCihazlar.baslik"), t("ayarlar.eslestirme.baglan"),
   t("ayarlar.gelistiriciModulleri.baslik"), t("ayarlar.bakim.selfTestDugme"), t("ayarlar.uzakErisim.baslik"),
 ];
 
-it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Dil · Hesabım · Hayvanlarım · Hakkında; HİÇBİR bölümde cihaz öğesi yok (ESP etkin)", async () => {
+it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Hesabım · Hayvanlarım (yanda Dil · Hakkında); HİÇBİR bölümde cihaz öğesi yok (ESP etkin)", async () => {
   mockYerel = false; // backend bu makinede DEĞİL (LAN tarayıcısı; telefon kolu SHP7 native'de)
   await ekran();
-  expect(liste()).toEqual(["Dil", "Hesabım", "Hayvanlarım", "Hakkında"]);
+  expect(liste()).toEqual(["Hesabım", "Hayvanlarım"]);
+  expect(yanda()).toEqual(["ayar-bolumu-dil", "ayar-bolumu-hakkinda"]);
   const m = await tumBolumlerMetni(s);
   expect(CIHAZ().filter((c) => m.includes(c))).toEqual([]);
   expect(m).toContain(t("ayarlar.hakkinda.baslik"));
@@ -84,10 +88,10 @@ it("KRİTİK UX-057: telefonda / tarayıcıda Ev Sahibi Ayarlar'ı Dil · Hesab�
 it("KRİTİK INC-E-35: cihaz ekranında Ev Sahibi'ne 'Telefonlar' — YALNIZ eşleştirme kodu + Eşleşmiş cihazlar; öteki bölümlerde cihaz öğesi yok", async () => {
   mockSaglikEk = { cloudRegistry: "secret_mismatch" }; // bulut rozeti üretir (veterinerde görünür — aşağıdaki KARŞIT)
   await ekran();
-  expect(liste()).toEqual(["Dil", "Hesabım", "Hayvanlarım", "Telefonlar", "Hakkında"]);
+  expect(liste()).toEqual(["Hesabım", "Hayvanlarım", "Telefonlar"]);
   const bolumMetni: Record<string, string> = {};
   const rozet: Record<string, boolean> = {};
-  for (const id of ["ayar-bolum-dil", "ayar-bolum-hesap", "ayar-bolum-baglanti", "ayar-bolum-hakkinda"]) {
+  for (const id of ["ayar-bolum-hesap", "ayar-bolum-baglanti"]) { // dil ve hakkında ikisinde de yanda görünür → ikisinin metnine girer
     await s.testIdTikla(id);
     await s.bosalt(5);
     bolumMetni[id] = s.metin();
@@ -98,22 +102,20 @@ it("KRİTİK INC-E-35: cihaz ekranında Ev Sahibi'ne 'Telefonlar' — YALNIZ eş
   expect([tel.includes("AB12CD34"), tel.includes(t("ayarlar.eslesmisCihazlar.baslik"))]).toEqual([true, true]);
   const yasak = [
     "cihaz-kimligi-1", t("ayarlar.eslestirme.ayrinti"), t("ayarlar.eslestirme.baglan"), t("ayarlar.uzakErisim.baslik"),
-    t("ayarlar.uzakErisim.aciklama").split("\n")[0], t("ayarlar.gelistiriciModulleri.baslik"), t("ayarlar.bakim.selfTestDugme"),
+    t("ayarlar.uzakErisim.aciklama"), t("ayarlar.gelistiriciModulleri.baslik"), t("ayarlar.bakim.selfTestDugme"),
   ];
   expect(yasak.filter((c) => tel.includes(c))).toEqual([]);
-  for (const id of ["ayar-bolum-dil", "ayar-bolum-hesap", "ayar-bolum-hakkinda"]) {
-    expect([id, CIHAZ().filter((c) => bolumMetni[id].includes(c))]).toEqual([id, []]);
-  }
+  expect(CIHAZ().filter((c) => bolumMetni["ayar-bolum-hesap"].includes(c))).toEqual([]);
 });
 
-it("KARŞIT INC-E-35: veterinerin cihaz ekranındaki 'Telefonlar' AYNEN — uzak erişim başlığı, bulut rozeti, 'Ayrıntı' (cihaz kimliği) görünür", async () => {
+it("KARŞIT INC-E-35: veterinerin cihaz ekranındaki 'Telefonlar' AYNEN — eşleştirme başlığı, bulut rozeti, 'Ayrıntı' (cihaz kimliği) görünür", async () => {
   mockKip = { isExpert: true, isResearcher: false };
   mockSaglikEk = { cloudRegistry: "secret_mismatch" };
   await ekran();
   await s.testIdTikla("ayar-bolum-baglanti");
   await s.bosalt(5);
   expect([
-    s.metin().includes(t("ayarlar.uzakErisim.baslik")), !!document.querySelector('[data-testid^="bulut-kayit-"]'),
+    s.metin().includes(t("ayarlar.eslestirme.baslik")), !!document.querySelector('[data-testid^="bulut-kayit-"]'),
     !!document.querySelector('[data-testid="eslestirme-ayrinti"]'), s.metin().includes("AB12CD34"),
   ]).toEqual([true, true, true, true]);
 });
@@ -183,40 +185,37 @@ it("derin bağlantı 'hayvanlarim' istenirse Ayarlar İLK SEÇİLEBİLİR bölü
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
   await s.ciz(<SettingsScreen baslangicBolumu="hayvanlarim" />);
   await s.bosalt(10);
-  expect(document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid")).toBe("ayar-bolumu-dil");
+  expect(document.querySelector('[data-testid^="ayar-bolumu-"]')?.getAttribute("data-testid")).toBe("ayar-bolumu-hesap");
   expect(mockGit).not.toHaveBeenCalled();
 });
 
 it("KARŞIT: veteriner Ayarlar'ında bağlantı bölümü ve 'Hayvanlarım' geçişi yok değişmedi — uzman sırası AYNEN", async () => {
   mockKip = { isExpert: true, isResearcher: false };
   await ekran();
-  expect(liste()).toEqual(["Hesap ve klinik", "Telefonlar", "Dil", "Yedek ve veri saklama", "Hakkında", "Servis (kurulumu yapan)"]);
+  expect(liste()).toEqual(["Hesap ve klinik", "Telefonlar", "Yedek ve veri saklama", "Servis (kurulumu yapan)"]);
 });
 
 it("profil SEÇİLMEDEN (userMode null) bağlantı bölümü KALIR — eşleştirme profil seçiminden önce gerekebilir", async () => {
   mockKip = { isExpert: false, isResearcher: false, userMode: null };
   await ekran();
-  expect(liste()).toEqual(["Hesabım", "Telefonlar", "Dil", "Hakkında"]);
+  expect(liste()).toEqual(["Hesabım", "Telefonlar"]);
 });
 
 // INC-E-34 (3) (Y679, E-G5b-5 PUI-6): UX-057'den beri ev sahibinin Ayarlar'ında cihaz bölümü yok; üst satır yine de "cihaz bağlantı ayarları"
-// vaat ediyordu. Alt başlık profile göre: ev sahibinde cihazsız metin; bağlantı bölümü olan profillerde (uzman / profilsiz) eskisi AYNEN.
+// vaat ediyordu. Onaylı düzende (tasarım s. 63) alt başlık yok; ekranın kendisi vaat etmemeli: ev sahibinin hiçbir bölümünde geçmez.
 // INC-E-37 (8) (Y685, erken inceleme E-G5b-5b UI-3): gerekçe ("ev sahibinde cihaz bölümü yok") yalnız telefon / tarayıcı kolunda doğru —
 // INC-E-35'ten beri cihazın kendi ekranında ev sahibine "Telefonlar" var. İddia o kola daraltıldı (cihaz ekranı varsayılanı mockYerel = true idi).
-it("KRİTİK INC-E-34 (3): telefonda / tarayıcıda ev sahibinin alt başlığı cihaz bağlantısı VAAT ETMEZ; veteriner ve profilsizde eski metin aynen", async () => {
+it("KRİTİK INC-E-34 (3): telefonda / tarayıcıda ev sahibinin Ayarlar'ı cihaz bağlantısı VAAT ETMEZ; veteriner ve profilsizde bağlantı bölümü durur", async () => {
   mockYerel = false; // backend bu makinede DEĞİL — ev sahibinde bağlantı bölümü yok (UX-057)
   await ekran();
   expect(liste()).not.toContain(t("ayarlar.bolum.telefonlar")); // ARA: gerçekten cihaz bölümsüz kol
   expect(liste()).not.toContain(t("ayarlar.bolum.baglanti"));
-  expect(s.metin()).not.toContain(t("ayarlar.altBaslik"));
-  expect(s.metin()).toContain(t("ayarlar.altBaslikEvSahibi"));
-  expect(t("ayarlar.altBaslikEvSahibi")).not.toMatch(/cihaz|bağlantı/i);
+  expect(await tumBolumlerMetni(s)).not.toMatch(/cihaz bağlantı|cihaza bağlan$/i);
   for (const kip of [{ isExpert: true, isResearcher: false }, { isExpert: false, isResearcher: false, userMode: null }]) {
     await s.sok();
     s = new Sahne();
     mockKip = kip;
     await ekran();
-    expect(s.metin()).toContain(t("ayarlar.altBaslik"));
-    expect(s.metin()).not.toContain(t("ayarlar.altBaslikEvSahibi"));
+    expect(liste()).toContain(t("ayarlar.bolum.baglanti"));
   }
 });

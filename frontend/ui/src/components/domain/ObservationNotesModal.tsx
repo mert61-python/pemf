@@ -6,14 +6,21 @@
  * birlikte history'ye yazar (/api/session/notes). "Atla" → kaydetmeden kapatır.
  */
 import { useState, useEffect } from "react";
-import { KeyboardAvoidingView, Modal, View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView } from "react-native";
-import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
+import { StyleSheet, Text, View } from "react-native";
+import { Check, Pencil, UserRound } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
 import { Chip, ChipRow } from "@/components/ui/Chip";
-import { colors, spacing, typography, rs } from "@/theme/tokens";
+import { Notice } from "@/components/ui/Notice";
+import { Section } from "@/components/ui/Panel";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { TextField } from "@/components/ui/TextField";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { apiPost, platformAlert } from "@/services/apiClient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { kimlikDbArizaMi } from "@/utils/patientScope";
+import { tarihMetni } from "@/utils/dateFormat";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -59,7 +66,7 @@ export function ObservationNotesModal({
   numune?: boolean;
 }) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const s = useDesignStyles(createStyles);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -176,140 +183,50 @@ export function ObservationNotesModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={skip}>
-      {/* [S4 adım 4] Perde KeyboardAvoidingView oldu. Android'de RN Modal KENDİ penceresini açar ve
-          adjustResize ile zaten daralır → padding eklemek ÇİFT boşluk yapar; bu yüzden davranış
-          yalnız iOS'ta 'padding' (KAV_BEHAVIOR_MODAL, tek kaynak). */}
-      <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_MODAL}>
-        <View style={styles.card}>
-          <ScrollView
-            contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            style={styles.govde}
-          >
-          <Text style={styles.title}>{numune ? t("hasta.gozlem.baslikNumune") : t("hasta.gozlem.baslik")}</Text>
-          {session?.patientName ? <Text style={styles.sub}>{session.patientName}</Text> : null}
-
-          {numune ? null : <Text style={styles.label}>{t("hasta.gozlem.hastaTepkisi")}</Text>}
-          {/* [S3 adım 5] Ortak çip: eski gövde paddingVertical spacing.xs ile 320 px'te 26 px
-              yükseklikteydi ve aralık 4 px'ti — hekim komşu tepkiyi işaretliyordu. */}
-          {numune ? null : (
+    <ScrollableModalCard
+      visible={visible}
+      onRequestClose={skip}
+      align="auto"
+      icon={<Pencil />}
+      title={numune ? t("hasta.gozlem.baslikNumune") : t("hasta.gozlem.baslik")}
+      footer={
+        <ModalActions>
+          <Button variant="secondary" label={t("guncelleme.atla")} onPress={skip} disabled={saving} />
+          <Button icon={<Check />} label={saving ? t("hesap.operator.kaydediliyor") : t("hasta.gozlem.kaydet")} onPress={save} disabled={saving} />
+        </ModalActions>
+      }
+    >
+      <Text style={s.who}>{[session?.patientName, tarihMetni(new Date())].filter(Boolean).join(" · ")}</Text>
+      {numune ? null : (
+        <Section title={t("hasta.gozlem.hastaTepkisi")}>
           <ChipRow>
-            {REACTIONS.map((r) => (
-              <Chip
-                key={r}
-                label={tepkiEtiketi(t, r)}
-                active={selected.has(r)}
-                onPress={() => toggle(r)}
-                style={styles.chip}
-                activeStyle={styles.chipActive}
-                textStyle={styles.chipText}
-                activeTextStyle={styles.chipTextActive}
-              />
-            ))}
+            {REACTIONS.map((r) => <Chip key={r} label={tepkiEtiketi(t, r)} active={selected.has(r)} onPress={() => toggle(r)} />)}
           </ChipRow>
-          )}
-
-          <Text style={styles.label}>{t("hasta.gozlem.notlar")}</Text>
-          <TextInput
-            style={styles.input}
-            accessibilityLabel={t("hasta.gozlem.notlarEtiketi")}
-            value={notes}
-            onChangeText={setNotes}
-            placeholder={numune ? t("hasta.gozlem.ekGozlemNumune") : t("hasta.gozlem.ekGozlem")}
-            placeholderTextColor={colors.textMuted}
-            multiline
-            numberOfLines={3}
-          />
-
-          {kimlikIstemi ? (
-            <View style={styles.kimlikKutusu}>
-              <Text style={styles.kimlikMetni}>{kimlikIstemi}</Text>
-              {/* ⚠️ C2-2.2 (Ö.4-Y8): seçicinin PIN penceresi AYRI portaldır; pencere ACİL DURDUR için gizlenince (bobin
-                  çalışıyor) RN-web dış pencerenin çocuklarını ancak kayma animasyonu bitince söker — o arada PIN penceresi
-                  ACİL DURDUR'u örtüyordu. Seçici yalnız pencere GÖRÜNÜRKEN çizilir; istem ve not durur. */}
-              {kimlikDbArizaMi(kimlikIstemi) || !visible ? null : <OperatorSwitcher />}
-            </View>
-          ) : null}
-
-          </ScrollView>
-
-          {/* [S4 adım 4] Atla/Kaydet ScrollView'ın DIŞINDA: yatay telefonda (sheet ≈160 px) ve klavye
-              açıkken düğmeler kaydırma alanının altında kalıp görünmüyordu. Artık kartın sabit alt
-              şeridi; güvenli alan dolgusu da buraya taşındı. */}
-          <View style={[styles.btnRow, { paddingBottom: insets.bottom + spacing.lg }]}>
-            <TouchableOpacity style={[styles.btn, styles.btnSkip]} onPress={skip} disabled={saving}>
-              <Text style={styles.btnText} numberOfLines={1}>{t("guncelleme.atla")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.btn, styles.btnSave, saving && { opacity: 0.5 }]}
-              onPress={save}
-              disabled={saving}
-            >
-              <Text style={styles.btnText} numberOfLines={1} adjustsFontSizeToFit>{saving ? t("hesap.operator.kaydediliyor") : t("hasta.gozlem.kaydet")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+        </Section>
+      )}
+      <TextField
+        label={t("hasta.gozlem.notlar")}
+        accessibilityLabel={t("hasta.gozlem.notlarEtiketi")}
+        value={notes}
+        onChangeText={setNotes}
+        placeholder={numune ? t("hasta.gozlem.ekGozlemNumune") : t("hasta.gozlem.ekGozlem")}
+        multiline
+        numberOfLines={3}
+      />
+      {kimlikIstemi ? (
+        <Notice tone="warn" icon={<UserRound />} text={kimlikIstemi}>
+          {/* ⚠️ C2-2.2 (Ö.4-Y8): seçicinin PIN penceresi AYRI portaldır; pencere ACİL DURDUR için gizlenince (bobin
+              çalışıyor) RN-web dış pencerenin çocuklarını ancak kayma animasyonu bitince söker — o arada PIN penceresi
+              ACİL DURDUR'u örtüyordu. Seçici yalnız pencere GÖRÜNÜRKEN çizilir; istem ve not durur. */}
+          {kimlikDbArizaMi(kimlikIstemi) || !visible ? null : <View style={s.switcher}><OperatorSwitcher /></View>}
+        </Notice>
+      ) : null}
+    </ScrollableModalCard>
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  card: {
-    backgroundColor: "#0f172a",
-    borderTopLeftRadius: rs(20),
-    borderTopRightRadius: rs(20),
-    borderWidth: 1,
-    borderColor: "#1e3a5f",
-    width: "100%",
-    maxWidth: rs(560),
-    alignSelf: "center",
-    maxHeight: "90%",
-  },
-  title: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  sub: { color: colors.primary, fontSize: typography.small, fontWeight: "700" },
-  label: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-  kimlikKutusu: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: rs(12),
-    borderWidth: 1,
-    borderColor: colors.warning,
-    backgroundColor: colors.warningSoft,
-  },
-  kimlikMetni: { color: colors.text, fontSize: typography.small, fontWeight: "700" },
-  // Satır boşluğu ve yükseklik ChipRow/Chip'ten; burada yalnız RENK ve çerçeve kalır.
-  chip: {
-    backgroundColor: "#1e293b",
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  chipActive: { backgroundColor: "#1d4ed8", borderColor: "#3b82f6" },
-  chipText: { color: colors.textMuted, fontSize: typography.small },
-  chipTextActive: { color: "#fff", fontWeight: "700" },
-  input: {
-    backgroundColor: "#1e293b",
-    borderRadius: 10,
-    padding: spacing.md,
-    color: colors.text,
-    borderWidth: 1,
-    borderColor: "#334155",
-    textAlignVertical: "top",
-    minHeight: rs(70),
-  },
-  // Gövde kaydırılır, düğme şeridi kartın altında SABİT kalır (flexShrink/flexGrow ile).
-  govde: { flexShrink: 1, flexGrow: 0 },
-  btnRow: {
-    flexDirection: "row", gap: spacing.sm,
-    paddingHorizontal: spacing.lg, paddingTop: spacing.sm,
-    borderTopWidth: 1, borderTopColor: "#1e3a5f",
-  },
-  btn: { flex: 1, borderRadius: 12, padding: spacing.md, alignItems: "center" },
-  btnSkip: { backgroundColor: "#334155" },
-  btnSave: { backgroundColor: "#22c55e" },
-  btnText: { color: "#fff", fontWeight: "800", fontSize: typography.body },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    who: { color: colors.textSecondary, fontSize: d.type.body },
+    switcher: { paddingTop: d.space.sm },
+  });

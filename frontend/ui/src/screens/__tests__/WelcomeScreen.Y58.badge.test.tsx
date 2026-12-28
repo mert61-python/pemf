@@ -54,10 +54,8 @@ it("KRİTİK: hak doğrulanamadıysa rozet 'İnternet yok — çalışmaya devam
   expect(u.queryByText("Araştırma eklentisi gerektirir")).toBeNull();
 });
 
-it("KARŞIT: hak BİLİNİYORSA rozet bugünkü gibi (deneme / tier) ve notlar görünür", () => {
+it("KARŞIT: hak bilinince internet satırı kalkar; açıklanmayan rozetler yok (onaylı tasarım s. 126)", () => {
   mockHak = { ...YER_TUTUCU, dogrulanamadi: false };
   const u = render(<WelcomeScreen />);
-  expect(u.getByText("Deneme · 14 gün kaldı")).toBeTruthy();
-  expect(u.getByText("Analizler sıra beklemeden yapılır")).toBeTruthy();
-  expect(u.getByText("Araştırma eklentisi gerektirir")).toBeTruthy();
+  expect(u.queryAllByText(/İnternet yok|Deneme · |sıra beklemeden|eklentisi gerektirir/)).toHaveLength(0);
 });

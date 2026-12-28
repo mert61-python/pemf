@@ -13,8 +13,10 @@
  * bırakmak, düğmeyi hiç koymamaktan kötüdür.
  */
 import { useCallback, useEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet, Linking } from "react-native";
-import { colors, spacing, rf, rs } from "@/theme/tokens";
+import { Linking } from "react-native";
+import { Download } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { ShellBand } from "@/components/ui/ShellBand";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { checkMobileUpdate, type MobileUpdate } from "@/services/updates";
 import { useTranslation } from "react-i18next";
@@ -45,27 +47,7 @@ export function UpdateBanner() {
   if (!mobile.available || donanimCalisiyor) return null;
 
   return (
-    <View style={styles.wrap}>
-      <Pressable style={styles.row} onPress={downloadMobile} accessibilityRole="button">
-        <Text style={styles.icon}>📲</Text>
-        <Text style={styles.txt} numberOfLines={2}>
-          {t("kabuk.guncelleme.var", { surum: mobile.latestVersion })}
-        </Text>
-      </Pressable>
-    </View>
+    <ShellBand icon={<Download />} text={t("kabuk.guncelleme.var", { surum: mobile.latestVersion })}
+      action={<Button size="sm" label={t("guncelleme.guncelle")} onPress={downloadMobile} />} />
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    backgroundColor: "#0a2740",
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    gap: spacing.xs,
-  },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: rs(30) },
-  icon: { fontSize: rf(14) },
-  txt: { color: "#7dd3fc", fontSize: rf(13), fontWeight: "700", flex: 1 },
-});

@@ -84,7 +84,7 @@ test("KRITIK: kartin UYGULADIGI kip secimden farkliysa METINLE soylenir (bobin l
   jest.useRealTimers();
   const metin = getByText(/seçiminizden farklı/);
   expect(metin.props.children).toBe(
-    "⚠️ Kartın şu an uyguladığı kip seçiminizden farklı: bobin 1, 2. Seçim kayıtlı; karta bir sonraki sürüşte (bobin başlatılınca) gider.",
+    "Kartın şu an uyguladığı kip seçiminizden farklı: bobin 1, 2. Seçim kayıtlı; karta bir sonraki sürüşte (bobin başlatılınca) gider.",
   );
 });
 
@@ -101,7 +101,7 @@ test("EN: uyusmazlik metni Ingilizce ve cogul", async () => {
   act(() => { jest.advanceTimersByTime(3000); });
   jest.useRealTimers();
   expect(getByText(/different mode than your selection/).props.children).toBe(
-    "⚠️ The board is currently applying a different mode than your selection: coils 1, 2. Your selection is saved and reaches the board on the next drive (when a coil starts).",
+    "The board is currently applying a different mode than your selection: coils 1, 2. Your selection is saved and reaches the board on the next drive (when a coil starts).",
   );
   expect(getByLabelText(/^Coil 1, bipolar, the board applied unipolar$/)).toBeTruthy();
 });

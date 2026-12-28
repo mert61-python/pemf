@@ -54,7 +54,6 @@ jest.mock("@/context/AppNavContext", () => ({
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
@@ -64,6 +63,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { targetButton, textOf } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -96,6 +97,7 @@ async function yaz(u: ReturnType<typeof render>, etiket: string, deger: string) 
   await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), deger); });
 }
 async function bas(u: ReturnType<typeof render>, metin: string) {
+  laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
   await act(async () => { fireEvent.press(u.getByText(metin)); });
 }
 const basliklar = () => mockAlert.mock.calls.map((c) => String(c[0]));
@@ -182,10 +184,11 @@ describe("başlatma kolları", () => {
   it("otomatik seans: hasta seçilmeden BAŞLAMAZ; seçiliyken hedef + parametrelerle başlar; başarısızsa seans hatası gösterilir", async () => {
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
     let u = await ekran({ calisan: false });
-    await bas(u, T("kontrol.sekme.hazirAyar"));
-    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
+    await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
-    expect(basliklar()).toEqual([T("kontrol.ekran.hastaSecilmedi")]);
+    expect(textOf(u.getByTestId("kontrol-once-hasta"))).toContain("hasta seçin"); // düğme kapalı, nedeni üstünde yazar
+    expect(basliklar()).toEqual([]);
     expect(mockStart).not.toHaveBeenCalled();
     u.unmount();
 
@@ -193,8 +196,8 @@ describe("başlatma kolları", () => {
     mockSonHata = "Bobin 3 yanıt vermedi";
     mockStart.mockImplementation(async () => false);
     u = await ekran({ calisan: false, espBagli: false }, { id: "p-1", name: "Boncuk" });
-    await bas(u, T("kontrol.sekme.hazirAyar"));
-    await bas(u, T("kontrol.hedef.dokuIyilesmesi"));
+    await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "2,5");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(mockStart).toHaveBeenCalledWith(expect.objectContaining({
@@ -210,7 +213,7 @@ describe("başlatma kolları", () => {
     mockSnap.coils[7] = bobin(8, { running: true, connected: false, stm32Driven: false });
     u.rerender(<ControlScreen />);
     await act(async () => {});
-    await act(async () => { fireEvent.press(u.getAllByText("3")[0]); });
+    await act(async () => { fireEvent.press(u.getByLabelText(/^Bobin 3, seçili,/)); });
     await bas(u, T("kontrol.ekran.topluBaslat"));
     expect(basliklar()).toContain(T("kontrol.ekran.bazilariCevrimdisi"));
     expect((mockStart.mock.calls[0][0] as { coilIds: number[] }).coilIds).toEqual([1, 2, 4, 5, 6, 7]);

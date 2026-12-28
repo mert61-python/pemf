@@ -12,9 +12,14 @@
  * ACİL DURDUR bu bileşene bağlı DEĞİL; bobin sürmez.
  */
 import { useState } from "react";
-import { ActivityIndicator, Platform, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { Download, Upload } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { AI_TIMEOUT_MS, apiPost } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { tarihSaatMetni } from "@/utils/dateFormat";
@@ -85,6 +90,7 @@ export function CabinCalibrationPack({
   onDurum: (d: unknown) => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [mesgul, setMesgul] = useState<Mesgul>(null);
   const [mesaj, setMesaj] = useState<string | null>(null);
   const [paket, setPaket] = useState<{ b64: string; ozet: PaketOzeti } | null>(null);
@@ -181,11 +187,9 @@ export function CabinCalibrationPack({
   };
 
   return (
-    <View style={styles.kutu} testID="kabin-kalibrasyonu-paket">
-      <Text style={styles.altBaslik}>{t("ai.kalibrasyon.paket.baslik")}</Text>
-      <Text style={styles.not}>{t("ai.kalibrasyon.paket.aciklama")}</Text>
+    <Section title={t("ai.kalibrasyon.paket.baslik")} hint={t("ai.kalibrasyon.paket.aciklama")} testID="kabin-kalibrasyonu-paket">
       {alan ? (
-        <Text style={[styles.durum, !alan.gecerli && styles.uyari]} testID="kabin-kalibrasyonu-alan">
+        <Text style={[s.status, !alan.gecerli && s.bad]} testID="kabin-kalibrasyonu-alan">
           {alan.gecerli
             ? t("ai.kalibrasyon.alan.var", { kimlik: alan.kimlik ?? "—" })
             : alan.var
@@ -195,129 +199,91 @@ export function CabinCalibrationPack({
       ) : null}
       {kimlik ? <KimlikSatiri k={kimlik} /> : null}
       {kimlik?.durum === "farkli" && !kimlik.onaylandi ? (
-        <TouchableOpacity
-          style={[styles.dugme, styles.ikincil, (kilitli || mesgul !== null) && styles.kilitli]}
-          onPress={() => void kimlikOnayla()}
-          disabled={kilitli || mesgul !== null}
-          accessibilityRole="button"
-          testID="kabin-kalibrasyonu-kimlik-onayla"
-        >
-          <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.kimlik.onayla")}</Text>
-        </TouchableOpacity>
+        <Button variant="secondary" label={t("ai.kalibrasyon.kimlik.onayla")} onPress={() => void kimlikOnayla()} disabled={kilitli || mesgul !== null} testID="kabin-kalibrasyonu-kimlik-onayla" />
       ) : null}
-      <View style={styles.satir}>
-        <TouchableOpacity
-          style={[styles.dugme, styles.ikincil, mesgul !== null && styles.kilitli]}
-          onPress={() => void disaAktar()}
-          disabled={mesgul !== null}
-          accessibilityRole="button"
-          testID="kabin-kalibrasyonu-disa-aktar"
-        >
-          <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.paket.disaAktar")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.dugme, styles.ikincil, (kilitli || mesgul !== null) && styles.kilitli]}
-          onPress={dosyaSec}
-          disabled={kilitli || mesgul !== null}
-          accessibilityRole="button"
-          testID="kabin-kalibrasyonu-ice-aktar"
-        >
-          <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ai.kalibrasyon.paket.iceAktar")}</Text>
-        </TouchableOpacity>
+      <View style={s.row}>
+        <Button variant="secondary" icon={<Download />} label={t("ai.kalibrasyon.paket.disaAktar")} onPress={() => void disaAktar()} disabled={mesgul !== null} testID="kabin-kalibrasyonu-disa-aktar" />
+        <Button variant="secondary" icon={<Upload />} label={t("ai.kalibrasyon.paket.iceAktar")} onPress={dosyaSec} disabled={kilitli || mesgul !== null} testID="kabin-kalibrasyonu-ice-aktar" />
         {mesgul !== null ? (
-          <View style={styles.satir} testID="kabin-kalibrasyonu-paket-mesgul">
-            <ActivityIndicator color={colors.primary} />
-            <Text style={styles.not}>
+          <View style={s.row} testID="kabin-kalibrasyonu-paket-mesgul">
+            <ActivityIndicator color={colors.accent} />
+            <Text style={s.note}>
               {mesgul === "disa" ? t("ai.kalibrasyon.paket.hazirlaniyor") : t("ai.kalibrasyon.paket.inceleniyor")}
             </Text>
           </View>
         ) : null}
       </View>
       {oz ? (
-        <View style={styles.ozet} testID="kabin-kalibrasyonu-paket-ozet">
-          <Text style={styles.altBaslik}>{t("ai.kalibrasyon.paket.ozetBaslik")}</Text>
-          <Text style={styles.durum}>
+        <View style={s.summary} testID="kabin-kalibrasyonu-paket-ozet">
+          <Text style={s.title}>{t("ai.kalibrasyon.paket.ozetBaslik")}</Text>
+          <Text style={s.status}>
             {t("ai.kalibrasyon.paket.ozetPaket", { tarih: tarihMetni(oz.paket.olusturma), surum: oz.paket.uygulamaSurumu || "—" })}
           </Text>
-          {oz.alan.var ? <Text style={styles.durum}>{t("ai.kalibrasyon.paket.ozetAlan", { kimlik: oz.alan.kimlik ?? "—" })}</Text> : null}
+          {oz.alan.var ? <Text style={s.status}>{t("ai.kalibrasyon.paket.ozetAlan", { kimlik: oz.alan.kimlik ?? "—" })}</Text> : null}
           {oz.duzlem.var ? (
-            <Text style={styles.durum}>{t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: tarihMetni(oz.duzlem.tarih) })}</Text>
+            <Text style={s.status}>{t("ai.kalibrasyon.paket.ozetDuzlem", { tarih: tarihMetni(oz.duzlem.tarih) })}</Text>
           ) : null}
           {oz.plan?.var ? (
-            <Text style={styles.durum} testID="kabin-kalibrasyonu-paket-plan">
+            <Text style={s.status} testID="kabin-kalibrasyonu-paket-plan">
               {t("ai.kalibrasyon.paket.ozetPlan", { count: oz.plan.noktaSayisi ?? 0 })}
             </Text>
           ) : null}
-          <Text style={styles.durum} testID="kabin-kalibrasyonu-paket-kabin">
+          <Text style={s.status} testID="kabin-kalibrasyonu-paket-kabin">
             {oz.paket.kabinKimligi
               ? t("ai.kalibrasyon.paket.ozetKabin", { deger: oz.paket.kabinKimligi.deger })
               : t("ai.kalibrasyon.paket.ozetKabinYok")}
           </Text>
           {oz.dosyalar.map((d) => (
-            <Text key={d.ad} style={styles.not} testID={`kabin-kalibrasyonu-paket-dosya-${d.ad}`}>
+            <Text key={d.ad} style={s.note} testID={`kabin-kalibrasyonu-paket-dosya-${d.ad}`}>
               {dosyaSatiri(d)}
             </Text>
           ))}
           {oz.degismeyecek.length > 0 ? (
-            <Text style={styles.not}>{t("ai.kalibrasyon.paket.degismeyecek", { adlar: oz.degismeyecek.join(", ") })}</Text>
+            <Text style={s.note}>{t("ai.kalibrasyon.paket.degismeyecek", { adlar: oz.degismeyecek.join(", ") })}</Text>
           ) : null}
           {oz.onayGerekli ? (
             <>
-              <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-paket-kimlik-uyari">
+              <Text style={[s.status, s.bad]} testID="kabin-kalibrasyonu-paket-kimlik-uyari">
                 {t("ai.kalibrasyon.kimlik.farkli", { kal: oz.kimlik.paket?.deger ?? "—", bagli: oz.kimlik.bagli?.deger ?? "—" })}
               </Text>
-              <View style={styles.satir}>
+              <View style={s.row}>
                 <Switch value={kimlikOnay} onValueChange={setKimlikOnay} testID="kabin-kalibrasyonu-paket-kimlik-onay" />
-                <Text style={[styles.not, styles.uyari]}>{t("ai.kalibrasyon.paket.kimlikOnay")}</Text>
+                <Text style={[s.note, s.bad]}>{t("ai.kalibrasyon.paket.kimlikOnay")}</Text>
               </View>
             </>
           ) : null}
-          <View style={styles.satir}>
-            <TouchableOpacity
-              style={[styles.dugme, (kilitli || mesgul !== null || (oz.onayGerekli && !kimlikOnay)) && styles.kilitli]}
-              onPress={() => void iceAktar()}
-              disabled={kilitli || mesgul !== null || (oz.onayGerekli && !kimlikOnay)}
-              accessibilityRole="button"
-              testID="kabin-kalibrasyonu-paket-onayla"
-            >
-              <Text style={styles.dugmeMetni}>{t("ai.kalibrasyon.paket.onayla")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.dugme, styles.ikincil]}
-              onPress={() => setPaket(null)}
-              accessibilityRole="button"
-              testID="kabin-kalibrasyonu-paket-vazgec"
-            >
-              <Text style={[styles.dugmeMetni, styles.ikincilMetin]}>{t("ortak.vazgec")}</Text>
-            </TouchableOpacity>
+          <View style={s.row}>
+            <Button label={t("ai.kalibrasyon.paket.onayla")} onPress={() => void iceAktar()} disabled={kilitli || mesgul !== null || (oz.onayGerekli && !kimlikOnay)} testID="kabin-kalibrasyonu-paket-onayla" />
+            <Button variant="secondary" label={t("ortak.vazgec")} onPress={() => setPaket(null)} testID="kabin-kalibrasyonu-paket-vazgec" />
           </View>
         </View>
       ) : null}
       {mesaj ? (
-        <Text style={styles.durum} testID="kabin-kalibrasyonu-paket-mesaj">
+        <Text style={s.status} testID="kabin-kalibrasyonu-paket-mesaj">
           {mesaj}
         </Text>
       ) : null}
-    </View>
+    </Section>
   );
 }
 
 function KimlikSatiri({ k }: { k: KabinKimligiDurumu }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const deger = k.kalibrasyon ?? "—";
   if (k.durum === "farkli") {
     return k.onaylandi ? (
-      <Text style={[styles.durum, styles.dikkat]} testID="kabin-kalibrasyonu-kimlik">
+      <Text style={[s.status, s.warn]} testID="kabin-kalibrasyonu-kimlik">
         {t("ai.kalibrasyon.kimlik.onaylandi", { bagli: k.bagli ?? "—" })}
       </Text>
     ) : (
-      <Text style={[styles.durum, styles.uyari]} testID="kabin-kalibrasyonu-kimlik">
+      <Text style={[s.status, s.bad]} testID="kabin-kalibrasyonu-kimlik">
         {t("ai.kalibrasyon.kimlik.farkli", { kal: deger, bagli: k.bagli ?? "—" })}
       </Text>
     );
   }
   return (
-    <Text style={styles.not} testID="kabin-kalibrasyonu-kimlik">
+    <Text style={s.note} testID="kabin-kalibrasyonu-kimlik">
       {k.durum === "ayni"
         ? t("ai.kalibrasyon.kimlik.ayni", { deger })
         : k.durum === "bilinmiyor"
@@ -327,25 +293,13 @@ function KimlikSatiri({ k }: { k: KabinKimligiDurumu }) {
   );
 }
 
-const styles = StyleSheet.create({
-  kutu: { gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  ozet: { gap: spacing.xs, padding: spacing.sm, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm },
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
-  altBaslik: { fontSize: typography.small, fontWeight: "700", color: colors.text },
-  not: { fontSize: typography.small, color: colors.textMuted },
-  durum: { fontSize: typography.small, color: colors.text },
-  uyari: { color: colors.danger },
-  dikkat: { color: colors.warning },
-  dugme: {
-    minHeight: touch.min,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ikincil: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.primary },
-  ikincilMetin: { color: colors.primary },
-  dugmeMetni: { color: "#fff", fontWeight: "700", fontSize: typography.small },
-  kilitli: { opacity: 0.5 },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    summary: { gap: d.space.sm, paddingTop: d.space.md, borderTopWidth: 1, borderTopColor: colors.line },
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    note: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
+    status: { flexShrink: 1, color: colors.text, fontSize: d.type.body },
+    bad: { color: colors.dangerText },
+    warn: { color: colors.warn },
+  });

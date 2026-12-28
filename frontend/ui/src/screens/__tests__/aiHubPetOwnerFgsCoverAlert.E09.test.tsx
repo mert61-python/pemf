@@ -63,6 +63,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { scoreLabel } from "./aiHubNavigation";
 
 function duz(d: any): string {
   if (d == null || typeof d === "boolean") return "";
@@ -89,28 +90,28 @@ async function sahipAnalizi(ek: object) {
   await act(async () => {});
   const cagrilar = (global as any).fetch.mock.calls.filter((c: any[]) => String(c[0]).endsWith("/ai/vision/landmark"));
   expect(cagrilar).toHaveLength(1); // ARA DOĞRULAMA: gerçek akış istek attı
-  const metin = duz(u.toJSON());
-  expect(metin).toMatch(/Ağrı puanı:/); // ARA DOĞRULAMA: sahip kartı çizildi
-  return metin;
+  expect(u.queryAllByTestId("pet-fgs-ozet")).toHaveLength(1); // ARA DOĞRULAMA: sahip kartı çizildi
+  return { metin: duz(u.toJSON()), puan: scoreLabel(u) };
 }
 
 it("KRİTİK E09: güven kanalı olmayan modelde hayvan sahibi kartı (FGS 0 'ağrı yok') örtü uyarısını gösterir", async () => {
-  const metin = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: true });
-  expect(metin).toMatch(/Ağrı puanı:\s*0 \/ 10/);
+  const { metin, puan } = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: true });
+  expect(puan).toBe("Ağrı puanı: 0 / 10");
   expect(metin).toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
 it("KRİTİK E09: ağrı belirtili skorda (FGS 4) da uyarı görünür", async () => {
-  const metin = await sahipAnalizi({ fgs_total: 4, pain_level: "Moderate", nokta_gorunurlugu_dogrulanmadi: true });
+  const { metin } = await sahipAnalizi({ fgs_total: 4, pain_level: "Moderate", nokta_gorunurlugu_dogrulanmadi: true });
   expect(metin).toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
 it("KARŞIT E09: güven kanalı olan modelde hayvan sahibi kartında uyarı YOK", async () => {
-  const metin = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: false });
+  const { metin } = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: false });
   expect(metin).not.toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });
 
-it("KARŞIT E09: yüz tespit edilemediyse (skor '—') örtü uyarısı gösterilmez", async () => {
-  const metin = await sahipAnalizi({ detected: false, fgs_total: null, nokta_gorunurlugu_dogrulanmadi: false });
+it("KARŞIT E09: yüz tespit edilemediyse puan da örtü uyarısı da gösterilmez", async () => {
+  const { metin, puan } = await sahipAnalizi({ detected: false, fgs_total: null, nokta_gorunurlugu_dogrulanmadi: false });
+  expect(puan).toBeNull();
   expect(metin).not.toMatch(/bir bölge örtülüyse puan yanıltıcı/);
 });

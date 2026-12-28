@@ -1,82 +1,62 @@
 # Author: mertaygn, cglrgrkn
-"""INC-D-1 (K-d1, Y585 · SHP-14 g) — DEMA simülatörü diyagramında etiketler dar kutuda (telefon / dar iframe) ÜST ÜSTE biniyordu:
-  · "Doku kesiti" hapı DİKEY ORTALI (`-translate-y-1/2`, top 57 %) → alt yarısı 60,5 %'te başlayan doku sütununun (DERİ / YAĞ / KAS DOKU) üstüne;
-  · "yoğun alan" / "indüklenen alan" rozetleri kutuya göre YÜZDEYLE (left 26 %) — doku sütunu left 22,5 % ve yazısı dar kutuda 26 %'yı geçiyor
-    (EN "MUSCLE/TISSUE" 5 px ≈ 44 px; 280 px kutuda sütun 63 → 107 px, rozet 73 px'te başlıyordu).
-Artık kesit hapı sütunun ÜSTÜNDE (`-translate-y-full`: alt kenarı 57 %'te biter) ve doku sütunu + iki rozet TEK akış kabında yan yana (arada boşluk)
-— akıştaki öğeler birbirine binemez; rozetlerin kutuya göre yüzdeli konumu YOK.
-DEMA'nın birim test koşucusu yok (Vite uygulaması) → sözleşme kaynağın yerleşim sınıflarından ölçülür; görsel teyit gerçek ekranda (rapor).
-INC-D-47 (Y658, erken inceleme D:G5-S G5S-INCD1-T1): kap artık düzeltmenin KENDİ yorumuyla değil YAPIYLA bulunur (doku sütunundan önceki
-son `absolute flex … gap-` kabı) ve rozet / sütun bloklarında Tailwind konum sınıfları da (`left-[`, `top-[`, `translate-`, `relative`,
-negatif kenar boşluğu) yasak — yorum silinince sahte kırmızı, yorum kalıp yerleşim bozulunca sahte yeşil olmasın.
+"""INC-D-1 (K-d1, Y585 · SHP-14 g) — DEMA simülatörü çiziminde etiketler dar kutuda (telefon / dar çerçeve) ÜST ÜSTE biniyordu: rozetler kutuya
+göre yüzdeyle, yazılar sabit boyda yerleşiyordu. Onaylı tasarımda (s. 62, 150) çizim iki ölçüde SVG'dir: her doku adı KENDİ katman bandının içinde,
+derinlik yazısı dokunun sağındaki boşlukta durur. DEMA'nın birim test koşucusu yok (Vite uygulaması) → sözleşme çizimin ölçülerinden hesaplanır:
+yazının boyu bandına sığar, dar pencerede bile ekranda okunur; görsel teyit gerçek ekranda (rapor).
 """
 
 from __future__ import annotations
 
 import re
 
+import pytest
+
 from pemf_testkit import kok
 
-KOK = kok()
-APP = KOK / "frontend" / "dema-simulator" / "src" / "App.tsx"
+DEMA = kok() / "frontend" / "dema-simulator" / "src"
+APP = (DEMA / "App.tsx").read_text(encoding="utf-8")
+CSS = (DEMA / "index.css").read_text(encoding="utf-8")
+#: `.drawing text` boyları: pencere tavanı (px; yoksa sınırsız) → SVG biriminde yazı boyu.
+BOYLAR = {
+    int(w): float(b)
+    for w, b in re.findall(r"@media \(max-width: (\d+)px\) \{ \.drawing text \{ font-size: ([\d.]+)px", CSS)
+}
+TABAN_BOY = float(re.search(r"^\.drawing text \{ font-size: ([\d.]+)px", CSS, re.M).group(1))
+TELEFON_ESIGI = int(re.search(r"matchMedia\('\(max-width: (\d+)px\)'\)", APP).group(1))
 
 
-def _kaynak() -> str:
-    return APP.read_text(encoding="utf-8")
+def _olcu(ad: str) -> dict:
+    govde = re.search(rf"const {ad}: Layout = \{{(.*?)\n\}};", APP, re.S).group(1)
+    sayi = {k: float(v) for k, v in re.findall(r"(\w+): ([\d.]+)", govde)}
+    return {**sayi, "layers": [float(x) for x in re.search(r"layers: \[([^\]]+)\]", govde).group(1).split(",")]}
 
 
-def _blok(kaynak: str, yorum: str) -> str:
-    i = kaynak.index(yorum)
-    return kaynak[i : kaynak.index("</div>", i)]
+def _boylar(ad: str) -> list[float]:
+    dar = {w: b for w, b in BOYLAR.items() if w <= TELEFON_ESIGI}
+    return list(dar.values()) if ad == "PHONE" else [TABAN_BOY, *(b for w, b in BOYLAR.items() if w not in dar)]
 
 
-#: Kutuya göre konum (biner) — satır içi stil ya da Tailwind sınıfı.
-_KONUM = (
-    "absolute",
-    "left:",
-    "top:",
-    "left-[",
-    "top-[",
-    "right-[",
-    "bottom-[",
-    "translate-",
-    "relative",
-    "-ml-",
-    "ml-[-",
-    "-mt-",
-)
+@pytest.mark.parametrize("ad", ["WIDE", "PHONE"])
+def test_KRITIK_INCD1_her_doku_adi_KENDI_bandinda_en_buyuk_yazida_bile(ad):
+    o = _olcu(ad)
+    deri, yag, kas, son = o["layers"]
+    for bas, bit, y in ((deri, yag, (deri + yag) / 2), (yag, kas, (yag + kas) / 2), (kas, son, kas + 26)):
+        for boy in _boylar(ad):
+            assert bas <= y - boy * 0.6 and y + boy * 0.6 <= bit, f"{ad}: {boy} px yazı bandından taşıyor ({bas}–{bit})"
+    assert o["left"] < o["labelX"] < o["right"] <= o["width"]
 
 
-def _kap(kaynak: str) -> tuple[int, str]:
-    """Doku sütunu + rozetlerin ortak akış kabı: `{/* Tissue Layer Labels */}`'tan önceki SON `<div` (yapıyla, yorumla değil)."""
-    i_sutun = kaynak.index("{/* Tissue Layer Labels */}")
-    i_kap = kaynak.rfind("<div", 0, i_sutun)
-    return i_kap, kaynak[i_kap : kaynak.index("{/* Field Concentration Zone Label */}")]
+def test_KRITIK_INCD1_adlar_bant_ortasina_yazilir_ve_derinlik_dokunun_SAGINDA():
+    assert "y={(skin + fat) / 2}" in APP and "y={(fat + muscle) / 2}" in APP and "y={muscle + 26}" in APP
+    assert "x={o.right + 46}" in APP and "dominant-baseline: central" in CSS
 
 
-def test_KRITIK_INCD1_kesit_hapi_doku_sutununun_USTUNDE_biter():
-    k = _kaynak()
-    blok = _blok(k, "{/* Doku Kesiti Label */}")
-    assert "-translate-y-full" in blok and "-translate-y-1/2" not in blok, (
-        "kesit hapı dikey ortalı → doku sütununun üstüne biner"
+@pytest.mark.parametrize("pencere", [290, 326, 600, 819, 820, 1000, 1099, 1100, 1250, 1399, 1400, 1700])
+def test_KRITIK_yazi_her_pencerede_OKUNUR(pencere):
+    """Çizim kutusu daralınca SVG yazısı da küçülür; pencere basamakları bunu geri alır: ekranda ≥ 11 px (290 px çerçeve dahil)."""
+    o = _olcu("PHONE" if pencere <= TELEFON_ESIGI else "WIDE")
+    boy = (
+        BOYLAR[min((w for w in BOYLAR if pencere <= w), default=0)] if any(pencere <= w for w in BOYLAR) else TABAN_BOY
     )
-    top = float(re.search(r"top:\s*`([\d.]+)%`", blok).group(1))
-    _i, kap = _kap(k)
-    sutun_top = float(re.search(r"top:\s*`([\d.]+)%`", kap).group(1))
-    assert top <= sutun_top, (top, sutun_top)
-
-
-def test_KRITIK_INCD1_doku_sutunu_ve_rozetler_TEK_akis_kabinda_yuzdeli_konum_YOK():
-    k = _kaynak()
-    for yorum in ("{/* Dielectric Info Badge */}", "{/* Induced E-Field Legend */}"):
-        b = _blok(k, yorum)
-        assert not [t for t in _KONUM if t in b], f"{yorum}: kutuya göre konum (dar kutuda biner)"
-    i_kap, kap = _kap(k)
-    i_sutun = k.index("{/* Tissue Layer Labels */}")
-    i_yogun = k.index("{/* Dielectric Info Badge */}")
-    i_alan = k.index("{/* Induced E-Field Legend */}")
-    assert i_kap < i_sutun < i_yogun < i_alan, "sütun ve rozetler aynı kapta, bu sırada değil"
-    assert re.search(r'className="absolute flex[^"]*gap-', kap), "kap yan yana dizen akış kabı değil"
-    for yorum in ("{/* Dielectric Info Badge */}", "{/* Induced E-Field Legend */}", "{/* Tissue Layer Labels */}"):
-        b = _blok(k, yorum)
-        assert not [t for t in _KONUM if t in b], f"{yorum}: kutuya göre konum kaldı (dar kutuda biner)"
+    kutu = pencere - 30 if pencere <= 819 else pencere - 20 - min(440, pencere * 0.45) - 42
+    assert boy * kutu / o["width"] >= 11, f"{pencere} px: {boy * kutu / o['width']:.1f} px"

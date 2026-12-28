@@ -62,7 +62,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 
 import React from "react";
 import { Text } from "react-native";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { AppShell } from "@/components/ui/AppShell";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
@@ -72,7 +72,7 @@ const depo = { setItem: async () => undefined };
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -90,11 +90,12 @@ afterEach(async () => {
 });
 
 describe("KRİTİK: cihaza bağlanılamıyor şeridi — iki dilde metin görünür, eylem AYNI", () => {
-  it("Türkçe: göç öncesiyle aynı metin ve erişim adı; dokunuş rehberi açar", async () => {
+  it("Türkçe metin ve erişim adı; 'Bağlan' rehberi açar", async () => {
     const u = setup();
     const serit = await waitFor(() => u.getByTestId("conn-banner"));
-    expect(u.getByText("⚠ Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL. Bağlanmak için DOKUNUN.")).toBeTruthy();
+    expect(u.getByText("Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.")).toBeTruthy();
     expect(serit.props.accessibilityLabel).toBe("Cihaza bağlanma seçeneklerini aç");
+    expect(within(serit).getByText("Bağlan")).toBeTruthy();
     fireEvent.press(serit);
     expect(u.getByText("REHBER-ACIK")).toBeTruthy();
   });
@@ -107,13 +108,13 @@ describe("KRİTİK: cihaza bağlanılamıyor şeridi — iki dilde metin görün
       await dilSec("en", depo);
     });
     const serit = u.getByTestId("conn-banner");
-    expect(u.getByText("⚠ Cannot connect to the device — the values shown are NOT REAL. TAP to connect.")).toBeTruthy();
+    expect(u.getByText("Cannot connect to the device — the values shown are NOT REAL.")).toBeTruthy();
     expect(serit.props.accessibilityLabel).toBe("Open device connection options");
     fireEvent.press(serit);
     expect(u.getByText("REHBER-ACIK")).toBeTruthy();
     await act(async () => {
       await dilSec("tr", depo);
     });
-    expect(u.getByText("⚠ Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL. Bağlanmak için DOKUNUN.")).toBeTruthy();
+    expect(u.getByText("Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.")).toBeTruthy();
   });
 });

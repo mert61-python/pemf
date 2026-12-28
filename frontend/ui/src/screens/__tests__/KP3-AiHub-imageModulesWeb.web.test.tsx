@@ -90,11 +90,11 @@ interface Modul {
 }
 const MODULLER: Modul[] = [
   { ad: "ai.modul.yuzAgrisi.ad", kip: "veterinarian", uc: "/ai/vision/landmark", dosya: "upload.jpg", baslat: "ai.fgs.analiziBaslat", kamera: true },
-  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.organ.analiziBaslat", kamera: true, ipucu: "ai.organ.modelHazirlaniyor" },
-  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fantom.analiziBaslat", kamera: true, kabinli: true },
-  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.petri.analiziBaslat", kamera: true, kabinli: true },
-  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.ct.analiziBaslat", kamera: false },
-  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.patoloji.analiziBaslat", kamera: false, ipucu: "ai.patoloji.modelHazirlaniyor" },
+  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.fgs.analiziBaslat", kamera: true, ipucu: "ai.organ.modelHazirlaniyor" },
+  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fgs.analiziBaslat", kamera: true, kabinli: true },
+  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.fgs.analiziBaslat", kamera: true, kabinli: true },
+  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.fgs.analiziBaslat", kamera: false },
+  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.fgs.analiziBaslat", kamera: false, ipucu: "ai.patoloji.modelHazirlaniyor" },
 ];
 const RET = "Görüntü çözünürlüğü yetersiz, yeniden çekin.";
 

@@ -15,10 +15,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { kayitBagi, kaydiUnut, kaydiYenidenYaz, type AnalizKaydiBagi, type KayitKimligi, type KayitSozu } from "@/services/analysisRecord";
 import { apiPost } from "@/services/apiClient";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?: (kayit: KayitSozu) => void }) {
   const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
   const { session } = useAuth();
   const op = useOperatorOptional();
   const benimEpostam = (op ? op.operatorEmail : session?.email || "").toLowerCase();
@@ -63,7 +66,7 @@ export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?:
         aria-busy={mesgul}
         accessibilityLabel={t("ai.kayit.gecmiseKaydet")}
       >
-        <View style={[styles.kutu, soz ? styles.kutuDolu : null, mesgul && styles.mesgul]}>{soz ? <Check color={colors.white} size={rs(14)} /> : null}</View>
+        <View style={[styles.kutu, soz ? styles.kutuDolu : null, mesgul && styles.mesgul]}>{soz ? <Check color={colors.onAccent} size={styles.im.width} strokeWidth={3} /> : null}</View>
         <Text style={styles.yazi}>{t("ai.kayit.gecmiseKaydet")}</Text>
       </TouchableOpacity>
       {soz ? null : <Text style={styles.not} accessibilityLiveRegion="polite">{t("ai.kayit.kaydedilmedi")}</Text>}
@@ -71,11 +74,13 @@ export function HistorySaveToggle({ sonuc, onDegis }: { sonuc: object; onDegis?:
   );
 }
 
-const styles = StyleSheet.create({
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min, alignSelf: "flex-start" },
-  kutu: { width: rs(22), height: rs(22), borderRadius: rs(6), borderWidth: 2, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
-  kutuDolu: { backgroundColor: colors.primary, borderColor: colors.primary },
-  mesgul: { opacity: 0.45 },
-  yazi: { color: colors.text, fontSize: rf(14), fontWeight: "600" },
-  not: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    satir: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min, alignSelf: "flex-start" },
+    kutu: { width: d.control.icon + 3, height: d.control.icon + 3, borderRadius: 4, borderWidth: 2, borderColor: colors.controlLine, alignItems: "center", justifyContent: "center" },
+    kutuDolu: { backgroundColor: colors.accent, borderColor: colors.accent },
+    mesgul: { opacity: 0.45 },
+    im: { width: d.type.small + 1 },
+    yazi: { color: colors.text, fontSize: d.type.body },
+    not: { color: colors.textSecondary, fontSize: d.type.small },
+  });

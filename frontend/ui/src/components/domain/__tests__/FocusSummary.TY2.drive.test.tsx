@@ -9,6 +9,7 @@ import i18n from "i18next";
 import React from "react";
 
 import { acPayi, FocusSummary, type OdakOzet, surusTuru } from "../aipro/FocusSummary";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const odak = (ek: Partial<OdakOzet>): OdakOzet => ({
   kip: "FANTOM",
@@ -29,30 +30,30 @@ afterEach(async () => {
 it("KRİTİK TY2: çift yönlü plan — 'Sürüş kipi: çift yönlü · doz = tepe alan' (TR + EN)", async () => {
   await i18n.changeLanguage("tr");
   const u = render(<FocusSummary odak={odak({ surus: "cift", doz_tanimi: "tepe" })} />);
-  expect(u.getByTestId("odak-surus-kipi").props.children).toBe("Sürüş kipi: çift yönlü · doz = tepe alan (|B|)");
+  expect(textOf(u.getByTestId("odak-surus-kipi"))).toBe("Sürüş kipi çift yönlü · doz = tepe alan");
   await i18n.changeLanguage("en");
   const e = render(<FocusSummary odak={odak({ surus: "cift", doz_tanimi: "tepe" })} />);
-  expect(e.getByTestId("odak-surus-kipi").props.children).toBe("Drive mode: two-way · dose = peak field (|B|)");
+  expect(textOf(e.getByTestId("odak-surus-kipi"))).toBe("Drive mode two-way · dose = peak field");
 });
 
 it("KRİTİK TY2: tek yönlü + doz tepe |B| — değişen alan (AC) ve tepeye oranı yazılır", async () => {
   await i18n.changeLanguage("tr");
   const u = render(<FocusSummary odak={odak({ surus: "tek", doz_tanimi: "tepe", tepe_mT: 0.6, ac_mT: 0.27 })} />);
-  expect(u.getByTestId("odak-surus-kipi").props.children).toBe(
-    "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = tepe alan (|B|, sabit kısım dahil) — hedefte değişen alan ≈ 0,27 mT (tepe alanın %45 kadarı)",
+  expect(textOf(u.getByTestId("odak-surus-kipi"))).toBe(
+    "Sürüş kipi tek yönlü (bütün bobinler) · doz = tepe alan; hedefte değişen alan ≈ 0,27 mT (tepenin %45 kadarı)",
   );
   await i18n.changeLanguage("en");
   const e = render(<FocusSummary odak={odak({ surus: "tek", doz_tanimi: "tepe", tepe_mT: 0.6, ac_mT: 0.27 })} />);
-  expect(e.getByTestId("odak-surus-kipi").props.children).toBe(
-    "Drive mode: ONE-WAY (all coils) · dose = peak field (|B|, including the constant part) — changing field at the target ≈ 0.27 mT (about 45% of the peak field)",
+  expect(textOf(e.getByTestId("odak-surus-kipi"))).toBe(
+    "Drive mode one-way (all coils) · dose = peak field; changing field at the target ≈ 0.27 mT (about 45% of the peak)",
   );
 });
 
 it("KRİTİK TY2: tek yönlü + doz değişen alan (S-TY.1 'ac') — tepe alan yanında", async () => {
   await i18n.changeLanguage("tr");
   const u = render(<FocusSummary odak={odak({ surus: "tek", doz_tanimi: "ac", tepe_mT: 1.32, ac_mT: 0.6 })} />);
-  expect(u.getByTestId("odak-surus-kipi").props.children).toBe(
-    "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = değişen alan (sabit kısım hariç) — hedefte tepe alan ≈ 1,32 mT",
+  expect(textOf(u.getByTestId("odak-surus-kipi"))).toBe(
+    "Sürüş kipi tek yönlü (bütün bobinler) · doz = değişen alan; hedefte tepe ≈ 1,32 mT",
   );
 });
 
@@ -71,7 +72,7 @@ it("YAPISAL TY2: surusTuru / acPayi — eksik / sıfır tepede oran hesaplanmaz 
   expect(Number.isNaN(acPayi(odak({ tepe_mT: 0.6 })))).toBe(true);
   await i18n.changeLanguage("tr");
   const u = render(<FocusSummary odak={odak({ surus: "tek", doz_tanimi: "tepe" })} />);
-  expect(u.getByTestId("odak-surus-kipi").props.children).toBe(
-    "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = tepe alan (|B|, sabit kısım dahil) — hedefte değişen alan ≈ — mT (tepe alanın %— kadarı)",
+  expect(textOf(u.getByTestId("odak-surus-kipi"))).toBe(
+    "Sürüş kipi tek yönlü (bütün bobinler) · doz = tepe alan; hedefte değişen alan ≈ — mT (tepenin %— kadarı)",
   );
 });

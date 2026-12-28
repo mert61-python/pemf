@@ -50,8 +50,6 @@ jest.mock("expo-image-manipulator", () => ({
 }));
 
 import React from "react";
-import { StyleSheet } from "react-native";
-import { colors } from "@/theme/tokens";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
@@ -89,9 +87,7 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(24), ["a1_kosesi", "kanser_esikleri"]), /24 kuyu/);
     expect(u.queryAllByText(/24 kuyu · kanser bulgusu yok \(kontrol kuyucuğu olmadan — doğrulanmamış\)$/)).toHaveLength(1);
     expect(u.queryAllByText(/0 kanser, 24 sağlıklı/)).toHaveLength(0);
-    // ton yeşil (başarı) DEĞİL — bilgi rengi
-    const baslik = u.queryAllByText(/kanser bulgusu yok \(kontrol kuyucuğu olmadan/)[0];
-    expect(StyleSheet.flatten(baslik?.props.style).color).toBe(colors.primary);
+    expect(u.queryAllByText(/hepsi sağlıklı/)).toHaveLength(0);
   });
 
   it("kontrol kuyucuğu yok + 2 kanser → '2 olası kanser, 22 sağlıklı (… doğrulanmamış)'", async () => {
@@ -105,16 +101,17 @@ describe("UX-044 · petri başlığı varsayımı söyler", () => {
     expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
-  it("KARŞIT: kontrol kuyucuğu var + kanser yok → başlık AYNEN, ton yeşil", async () => {
+  it("KARŞIT: kontrol kuyucuğu var + kanser yok → başlık kesin: 'hepsi sağlıklı'", async () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI(BUTUN(4), ["a1_kosesi"]), /4 kuyu/);
-    const baslik = u.queryAllByText(/4 kuyu · 0 kanser, 4 sağlıklı$/)[0];
-    expect(StyleSheet.flatten(baslik?.props.style).color).toBe(colors.success);
+    expect(u.queryAllByText("4 kuyu, hepsi sağlıklı")).toHaveLength(1);
+    expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 
   it("varsayım listesi hiç yoksa (eski sunucu) → başlık AYNEN", async () => {
     const y: any = PETRI(BUTUN(3), []);
     delete y.pemf_kapisi.varsayimlar;
     const u = await analiz("Petri Kuyu", "Değerlendir", y, /3 kuyu/);
-    expect(u.queryAllByText(/3 kuyu · 0 kanser, 3 sağlıklı$/)).toHaveLength(1);
+    expect(u.queryAllByText("3 kuyu, hepsi sağlıklı")).toHaveLength(1);
+    expect(u.queryAllByText(/doğrulanmamış/)).toHaveLength(0);
   });
 });

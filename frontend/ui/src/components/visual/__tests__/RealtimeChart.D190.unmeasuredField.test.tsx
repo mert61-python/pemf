@@ -42,18 +42,17 @@ import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
 
 const dizi: any[] = require("./__fixtures__/sensorChart.D190.ws.json");
-const MT_RENGI = "#22c55e";
-const C_RENGI = "#fb923c";
+type Alan = "magneticMt" | "objectTemp";
 
-function Grafik({ bobinler }: { bobinler: number[] }) {
+function Grafik({ bobinler, alan }: { bobinler: number[]; alan: Alan }) {
   const { sensorHistory } = useLiveData();
-  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} width={600} height={300} />;
+  return <RealtimeChart history={sensorHistory} visibleCoils={new Set(bobinler)} field={alan} name={(id) => `Bobin ${id}`} width={600} height={300} />;
 }
 
-async function ciz(bobinler: number[], mesajlar: any[] = dizi) {
+async function ciz(bobinler: number[], mesajlar: any[] = dizi, alan: Alan = "magneticMt") {
   const u = render(
     <LiveDataProvider>
-      <Grafik bobinler={bobinler} />
+      <Grafik bobinler={bobinler} alan={alan} />
     </LiveDataProvider>
   );
   await act(async () => {});
@@ -68,27 +67,27 @@ async function ciz(bobinler: number[], mesajlar: any[] = dizi) {
   return u;
 }
 
-/** Eksen etiketleri (5 adet, alttan üste): `fill` rengine göre seçilir. */
-function eksen(u: ReturnType<typeof render>, renk: string): number[] {
+/** Soldaki eksen sayıları (sağa dayalı yazılar). */
+function eksen(u: ReturnType<typeof render>): number[] {
   return u
     .UNSAFE_queryAllByType(SvgText)
-    .filter((t) => t.props.fill === renk)
-    .map((t) => Number(t.props.children));
+    .filter((t) => t.props.textAnchor === "end")
+    .map((t) => Number(String(t.props.children).replace(",", ".")));
 }
 const mTEgrileri = (u: ReturnType<typeof render>) =>
-  u.UNSAFE_queryAllByType(Polyline).filter((p) => p.props.strokeWidth === 1.5);
+  u.UNSAFE_queryAllByType(Polyline);
 
 describe("D1.90 / İG-6.90 — native grafik: ölçülmeyen alan eksene ve eğriye girmez", () => {
   it("aparat: yalnız bobin 6 görünürken mT ekseni 12,2–12,4 (gerçek yayın)", async () => {
     const u = await ciz([6]);
-    const mt = eksen(u, MT_RENGI);
-    expect(mt).toHaveLength(5);
+    const mt = eksen(u);
+    expect(mt.length).toBeGreaterThanOrEqual(3);
     expect(Math.min(...mt)).toBeGreaterThan(12);
   });
 
   it("KRİTİK: bobin 6 + 7 görünürken mT ekseni 0'a ÇEKİLMEZ (bobin 7 alan ölçmüyor)", async () => {
     const u = await ciz([6, 7]);
-    expect(Math.min(...eksen(u, MT_RENGI))).toBeGreaterThan(10);
+    expect(Math.min(...eksen(u))).toBeGreaterThan(10);
   });
 
   it("KRİTİK: bobin 7'nin ölçülmeyen 0 mT'si EĞRİ olarak çizilmez (yalnız bobin 6'nın mT eğrisi)", async () => {
@@ -100,14 +99,14 @@ describe("D1.90 / İG-6.90 — native grafik: ölçülmeyen alan eksene ve eğri
     // 1-E incelemesi (i-14.1): "son-değer ucu yalnız ölçülmüşse" kuralını kaldıran mutant native ve web'de 628/628 YEŞİL
     // kalıyordu — ölçülmeyen alan grafiğin sağ ucunda "şu anki değer" noktası olarak çiziliyordu.
     const u = await ciz([6, 7]);
-    const uclar = u.UNSAFE_queryAllByType(Circle).filter((c) => c.props.r === 3);
+    const uclar = u.UNSAFE_queryAllByType(Circle).filter((c) => c.props.r === 4);
     expect(uclar).toHaveLength(1);
+    expect(u.UNSAFE_queryAllByType(SvgText).some((t) => String(t.props.children).includes("Bobin 7"))).toBe(false);
   });
 
   it("KRİTİK: sıcaklık ekseni, sıcaklık ölçmeyen bobin 1 yüzünden 0'a ÇEKİLMEZ", async () => {
-    const u = await ciz([1, 6, 7]);
-    expect(Math.min(...eksen(u, C_RENGI))).toBeGreaterThan(30);
-    expect(Math.min(...eksen(u, MT_RENGI))).toBeGreaterThan(10);
+    expect(Math.min(...eksen(await ciz([1, 6, 7], dizi, "objectTemp")))).toBeGreaterThan(30);
+    expect(Math.min(...eksen(await ciz([1, 6, 7])))).toBeGreaterThan(10);
   });
 
   it("KARŞIT: `measuredFields` göndermeyen ESKİ backend'de eski davranış (değer çizilir; sessizce kaybolmaz)", async () => {
@@ -116,7 +115,7 @@ describe("D1.90 / İG-6.90 — native grafik: ölçülmeyen alan eksene ve eğri
       return { ...m, data };
     });
     const u = await ciz([6, 7], eski);
-    expect(Math.min(...eksen(u, MT_RENGI))).toBe(0);
+    expect(Math.min(...eksen(u))).toBe(0);
     expect(mTEgrileri(u)).toHaveLength(2);
   });
 });

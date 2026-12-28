@@ -16,6 +16,7 @@
  * ⚠️ MUTASYON: `contentWidth < COMPACT_CONTENT` koşulu silinirse tablet satırı, `isShort`
  * kaldırılırsa yatay telefon satırı KIRILIR.
  */
+import { getDesign } from "@/theme/design";
 import { cihaziKur } from "@/theme/__tests__/scale";
 
 afterEach(() => {
@@ -69,8 +70,7 @@ describe("useResponsive", () => {
     expect(r.contentWidth).toBeLessThan(768); // pencere genişliği DEĞİL
     // Beklenti ÖLÇEKTEN BAĞIMSIZ hesaplanır (S1 tavanı değişince literal pin kırılırdı):
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { spacing } = require("@/theme/tokens") as typeof import("@/theme/tokens");
-    expect(r.contentWidth).toBe(768 - r.sidebarWidth - 2 * spacing.xl);
+    expect(r.contentWidth).toBe(768 - r.sidebarWidth - 2 * getDesign({ phone: false, owner: false, large: false }).layout.edge);
   });
 
   it("geniş PC: sidebar kabuğu, kompakt değil", () => {

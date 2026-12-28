@@ -3,21 +3,24 @@
  * NotificationCenter — Python notification_panel.py'nin React karşılığı.
  * WebSocket üzerinden gelen bildirimleri listeler.
  */
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Animated } from "react-native";
+import { StyleSheet, Text, View, Animated } from "react-native";
 import { useRef, useEffect } from "react";
-import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
+import { BellOff, CircleCheck, CircleX, Info, TriangleAlert, type LucideIcon } from "lucide-react-native";
 import { useLiveData } from "@/context/LiveDataContext";
-import { platformConfirm } from "@/services/apiClient";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import type { AppNotification, NotificationLevel } from "@/types/domain";
 import { ExpandableText } from "@/components/ui/ExpandableText";
+import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useTranslation } from "react-i18next";
 import { etkinBicimYereli } from "@/i18n/lang";
 
-const LEVEL_CONFIG: Record<NotificationLevel, { color: string; bg: string; icon: string }> = {
-  success: { color: "#22c55e", bg: "#052e16", icon: "✅" },
-  warning: { color: "#f59e0b", bg: "#451a03", icon: "⚠️" },
-  error:   { color: "#ef4444", bg: "#450a0a", icon: "❌" },
-  info:    { color: "#60a5fa", bg: "#0c1a2e", icon: "ℹ️" },
+const LEVELS: Record<NotificationLevel, { color: string; Icon: LucideIcon }> = {
+  success: { color: colors.good, Icon: CircleCheck },
+  warning: { color: colors.warn, Icon: TriangleAlert },
+  error: { color: colors.dangerText, Icon: CircleX },
+  info: { color: colors.textSecondary, Icon: Info },
 };
 
 interface Props {
@@ -32,80 +35,36 @@ function gorunecekler(hepsi: AppNotification[], enFazla: number): AppNotificatio
   return hepsi.filter((n) => secilen.has(n));
 }
 
+/** Başlığı (`kabuk.bildirim.merkezBaslik`) ve düğmeleri (`NotificationActions`) çağıran çizer; kaydırma da onundur (iç içe kaydırıcı telefonda takılıyordu, S4 adım 3). */
 export function NotificationCenter({ maxVisible = 20, compact = false }: Props) {
   const { t } = useTranslation();
-  const { snapshot, unreadCount, markAllRead, clearNotifications } = useLiveData();
+  const { snapshot } = useLiveData();
+  const s = useDesignStyles(createStyles);
   const notifications = gorunecekler(snapshot.notifications ?? [], maxVisible);
-
-  // DÜŞÜK fix: "Temizle" tüm bildirim geçmişini geri-DÖNÜLEMEZ siler (yanlış-dokunuşla tıbbi uyarı geçmişi
-  // kaybolur) → onay iste.
-  const handleClear = async () => {
-    if (await platformConfirm(t("kabuk.bildirim.temizleBaslik"), t("kabuk.bildirim.temizleGovde"), t("ortak.temizle"), { tehlikeli: true })) {
-      clearNotifications();
-    }
-  };
-
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.title}>{t("kabuk.bildirim.merkezBaslik")}</Text>
-          {unreadCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
-            </View>
-          )}
-        </View>
-        <View style={styles.headerActions}>
-          {unreadCount > 0 && (
-            <TouchableOpacity style={styles.actionBtn} onPress={markAllRead}>
-              <Text style={styles.actionBtnText}>{t("kabuk.bildirim.okunduIsaretle")}</Text>
-            </TouchableOpacity>
-          )}
-          {notifications.length > 0 && (
-            <TouchableOpacity style={styles.actionBtn} onPress={handleClear}>
-              <Text style={[styles.actionBtnText, { color: "#ef4444" }]}>{t("ortak.temizle")}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+  if (notifications.length === 0) {
+    return (
+      <View style={s.empty}>
+        <BellOff size={s.icon.width} color={colors.textTertiary} />
+        <Text style={s.emptyText}>{t("kabuk.bildirim.yok")}</Text>
       </View>
-
-      {notifications.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyIcon}>🔕</Text>
-          <Text style={styles.emptyText}>{t("kabuk.bildirim.yok")}</Text>
-        </View>
-      ) : (
-        // [S4 adım 3] KOMPAKT kipte ScrollView YOK. Dashboard kartındaki bu liste, kabuğun
-        // ScrollView'ı içinde iç içe kaydırıcıydı: Android'de `nestedScrollEnabled` olmadığı için
-        // HİÇ kaydırılamıyor (120 px'e sığmayan bildirimlere ulaşılamıyordu), iOS'ta ise sayfa
-        // kaydırmasını takıyordu. Tam listeye üst bardaki zil ikonundan (maxVisible 20) ulaşılır.
-        // Modal içindeki TAM kipte kaydırıcı kalır ve artık nestedScrollEnabled taşır.
-        compact ? (
-          <View style={styles.listCompact}>
-            {notifications.map((n, idx) => (
-              <NotificationItem key={`${n.id ?? "n"}-${(n as { timestamp?: string }).timestamp ?? idx}`} notification={n} compact />
-            ))}
-          </View>
-        ) : (
-          <ScrollView style={styles.list} showsVerticalScrollIndicator={false} nestedScrollEnabled>
-            {notifications.map((n, idx) => (
-              // ORTA fix: n.id backend sayacı — benzersiz garanti DEĞİL (backend restart→1'e döner çakışma / id
-              // yoksa undefined). timestamp+idx ile stabil bileşik key → yanlış-satır render/animasyon önlenir.
-              <NotificationItem key={`${n.id ?? "n"}-${(n as { timestamp?: string }).timestamp ?? idx}`} notification={n} compact={compact} />
-            ))}
-          </ScrollView>
-        )
-      )}
+    );
+  }
+  return (
+    <View>
+      {notifications.map((n, idx) => (
+        // `n.id` sunucu sayacıdır, sunucu yeniden başlayınca 1'e döner → saat ve sıra ile birlikte anahtar olur.
+        <NotificationItem key={`${n.id ?? "n"}-${(n as { timestamp?: string }).timestamp ?? idx}`} notification={n} compact={compact} />
+      ))}
     </View>
   );
 }
 
 function NotificationItem({ notification: n, compact }: { notification: AppNotification; compact: boolean }) {
   const { i18n } = useTranslation();
-  const cfg = LEVEL_CONFIG[n.level] ?? LEVEL_CONFIG.info;
+  const s = useDesignStyles(createStyles);
+  const { color, Icon } = LEVELS[n.level] ?? LEVELS.info;
   // I18N-P1: sunucu bildirimi iki dilli gelir (`mesajlar`); seçili dilin metni, yoksa (eski sunucu) Türkçe `message`.
-  const metin = n.mesajlar?.[i18n.language === "en" ? "en" : "tr"] || n.message;
+  const metin = withoutLeadingSymbol(n.mesajlar?.[i18n.language === "en" ? "en" : "tr"] || n.message);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -118,9 +77,9 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
   }, [fadeAnim]);
 
   return (
-    <Animated.View style={[styles.item, { backgroundColor: cfg.bg, borderLeftColor: cfg.color, opacity: fadeAnim }]}>
-      <Text style={styles.itemIcon}>{cfg.icon}</Text>
-      <View style={styles.itemBody}>
+    <Animated.View style={[s.item, { opacity: fadeAnim }]}>
+      <View style={s.icon}><Icon size={s.icon.width} color={color} /></View>
+      <View style={s.itemBody}>
         {/* ⚠️ SAHİP BİLDİRİMİ (2026-09-12): "bildirim sığmayınca üç noktadan sonrasını
             kullanıcı hiçbir şekilde okuyamıyor, bildirimin üzerine tıklayınca tamamının
             açılması lazım aslında."
@@ -130,16 +89,14 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
         <ExpandableText
           // INC-A-11: sıkışık kipte (Ana Ekran) de iki satır — tek satır uzun bildirimi baştan kesiyordu (tamamı yine dokununca açılır).
           satir={compact ? 2 : 3}
-          style={StyleSheet.flatten([styles.itemMsg, compact && styles.itemMsgCompact])}
-          kapStili={styles.itemMsgKap}
+          style={s.message}
+          kapStili={s.messageBox}
           testID="bildirim-metni"
         >
           {metin}
         </ExpandableText>
-        {!compact && (
-          <Text style={styles.itemTime}>{formatTime(n.timestamp)}</Text>
-        )}
       </View>
+      {compact ? null : <Text style={s.time}>{formatTime(n.timestamp)}</Text>}
     </Animated.View>
   );
 }
@@ -148,69 +105,23 @@ function formatTime(iso: string): string {
   try {
     const d = new Date(iso);
     // Y295: biçim etkin dilde (en-GB de 24 saat — "2:05 PM" değil).
-    return d.toLocaleTimeString(etkinBicimYereli(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    return d.toLocaleTimeString(etkinBicimYereli(), { hour: "2-digit", minute: "2-digit" });
   } catch {
     /* istanbul ignore next -- SAVUNMA: toLocaleTimeString geçerli seçeneklerle fırlatmaz */
     return iso;
   }
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: "#0a0f1e",
-    borderRadius: 14,
-    padding: spacing.md,
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: "#1e293b",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  title: { color: colors.text, fontWeight: "700", fontSize: typography.body },
-  badge: {
-    backgroundColor: "#ef4444",
-    borderRadius: 10,
-    minWidth: rs(20),
-    height: rs(20),
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
-  },
-  badgeText: { color: "#fff", fontSize: rf(11), fontWeight: "800" },
-  headerActions: { flexDirection: "row", gap: spacing.sm },
-  // [S3 adım 7] "Temizle"/"Tümünü okundu say" dokunma alanı 20 px'ti; taban 44 px.
-  actionBtn: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.sm },
-  actionBtnText: { color: colors.primary, fontSize: touch.linkFont, fontWeight: "600" },
-
-  list: { maxHeight: rs(240) },
-  // Kompakt liste artık kaydırılmıyor → maxHeight kırpardı. Öge sayısı çağıranda sınırlı (maxVisible).
-  listCompact: { gap: 0 },
-
-  item: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: 8,
-    borderLeftWidth: 3,
-    marginBottom: spacing.xs,
-  },
-  itemIcon: { fontSize: rf(14), marginTop: 1 },
-  itemBody: { flex: 1, gap: 2 },
-  // INC-A-11 → INC-A-18: genişlet / daralt düğmesinin KABI en az dokunma hedefi (≥ 44 px; 37 idi) — satır sınırlı metne minHeight verilmez
-  // (web'de line-clamp + minHeight kırpılan 3. satırın üstünü gösterebiliyordu).
-  itemMsg: { color: colors.text, fontSize: typography.small, lineHeight: rf(18) },
-  itemMsgKap: { minHeight: touch.min, justifyContent: "center" },
-  itemMsgCompact: { fontSize: rf(12) },
-  itemTime: { color: colors.textMuted, fontSize: rf(11) },
-
-  empty: { alignItems: "center", paddingVertical: spacing.xl, gap: spacing.xs },
-  emptyIcon: { fontSize: rf(28) },
-  emptyText: { color: colors.textMuted, fontSize: typography.small },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    item: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md, paddingVertical: d.space.xs, paddingHorizontal: d.space.lg, borderTopWidth: 1, borderTopColor: colors.line },
+    icon: { width: d.control.icon, minHeight: d.control.min, justifyContent: "center" },
+    itemBody: { flex: 1 },
+    // INC-A-11 → INC-A-18: genişlet / daralt düğmesinin KABI en az dokunma hedefi — satır sınırlı metne minHeight verilmez
+    // (web'de line-clamp + minHeight kırpılan 3. satırın üstünü gösterebiliyordu).
+    message: { color: colors.text, fontSize: d.type.body },
+    messageBox: { minHeight: d.control.min, justifyContent: "center" },
+    time: { color: colors.textTertiary, fontSize: d.type.small, lineHeight: d.control.min, fontVariant: ["tabular-nums"] },
+    empty: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, paddingVertical: d.space.xl, paddingHorizontal: d.space.lg },
+    emptyText: { color: colors.textSecondary, fontSize: d.type.body },
+  });

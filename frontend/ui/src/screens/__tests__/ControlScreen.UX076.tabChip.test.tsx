@@ -52,7 +52,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -65,7 +65,8 @@ import React from "react";
 import { StyleSheet } from "react-native";
 
 import { ControlScreen } from "@/screens/ControlScreen";
-import { spacing, touch } from "@/theme/tokens";
+import { touch } from "@/theme/tokens";
+import { targetButton, textOf } from "./controlScreenKit";
 
 type Dugum = { props: { style?: unknown; accessibilityRole?: string; onPress?: unknown }; parent: Dugum | null };
 const yukseklik = (d: Dugum) => (StyleSheet.flatten(d.props.style as never) as { minHeight?: number } | undefined)?.minHeight ?? 0;
@@ -81,13 +82,19 @@ describe("UX-076 — Kontrol sekmeleri ve hedef çipleri dokunma hedefinde", () 
     render(<ControlScreen />);
     await act(async () => {});
     for (const ad of ["Hazır ayar (literatür)", "Manuel", "Kayıtlı ayarım", "AI Pro"]) {
-      expect(yukseklik(dokunulan(screen.getByText(ad) as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
+      expect(yukseklik(dokunulan(screen.getByLabelText(ad) as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
     }
   });
 
   // SHP-24 dördüncü sekmeyi ekleyince 360 px'te sekme başına ~49 px yazı kaldı → "Hazır ayar (literatür)" kesildi (ekran taraması 24-12).
-  it("SHP-24: telefonda uzun adlı sekme daha geniş, yan boşluklar dar; masaüstünde dört sekme eşit", async () => {
-    const sekme = (k: string) => StyleSheet.flatten(screen.getByTestId(`kontrol-sekme-${k}`).props.style as never) as { flex: number; padding: number; paddingHorizontal?: number };
+  it("SHP-24: telefonda dört sekme eşit enli, simge üstte ve ad kısa (okunan ad uzun); masaüstünde ad uzun; hiçbirinde yazı kesilmez", async () => {
+    const sekme = (k: string) => {
+      const dugum = screen.getByTestId(`kontrol-sekme-${k}`);
+      const { flexDirection, flexGrow, flexBasis, minWidth } = StyleSheet.flatten(dugum.props.style as never) as Record<string, unknown>;
+      const yazi = screen.getByText(textOf(dugum) ?? "");
+      expect(yazi.props.numberOfLines).toBeUndefined();
+      return { yazan: textOf(dugum), okunan: dugum.props.accessibilityLabel, yon: flexDirection, en: [flexGrow, flexBasis, minWidth] };
+    };
     const olc = async (width: number, height: number) => {
       const casus = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
       const u = render(<ControlScreen />);
@@ -98,18 +105,21 @@ describe("UX-076 — Kontrol sekmeleri ve hedef çipleri dokunma hedefinde", () 
       return s;
     };
     const dar = await olc(360, 800);
-    expect(dar.map((s) => s.paddingHorizontal)).toEqual([spacing.xs, spacing.xs, spacing.xs, spacing.xs]);
-    expect(dar[0].flex).toBeGreaterThan(1.5);
-    expect(dar.slice(1).map((s) => s.flex)).toEqual([1, 1, 1]);
+    const uzun = ["Hazır ayar (literatür)", "Manuel", "Kayıtlı ayarım", "AI Pro"];
+    expect(dar.map((s) => s.yazan)).toEqual(["Hazır ayar", "Manuel", "Kayıtlı", "AI Pro"]);
+    expect(dar.map((s) => s.okunan)).toEqual(uzun);
+    expect(dar.map((s) => s.yon)).toEqual(uzun.map(() => "column"));
+    expect(dar.map((s) => s.en)).toEqual(uzun.map(() => [1, 0, 0])); // eşit pay: uzun ad ötekileri daraltmaz
     const genis = await olc(1366, 768);
-    expect(genis.map((s) => [s.flex, s.paddingHorizontal])).toEqual([[1, undefined], [1, undefined], [1, undefined], [1, undefined]]);
+    expect(genis.map((s) => s.yazan)).toEqual(uzun);
+    expect(genis.map((s) => s.yon)).toEqual(uzun.map(() => "row"));
   });
 
   it("KRİTİK: hazır ayar hedef çipleri ≥ touch.min (UX-076 ölçütü 44 px; 40'tı)", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
     await act(async () => {});
-    expect(yukseklik(dokunulan(screen.getByText("Enflamasyon Azaltma") as unknown as Dugum))).toBeGreaterThanOrEqual(touch.min);
+    expect(yukseklik(targetButton(screen, "Enflamasyon Azaltma") as unknown as Dugum)).toBeGreaterThanOrEqual(touch.min);
   });
 });

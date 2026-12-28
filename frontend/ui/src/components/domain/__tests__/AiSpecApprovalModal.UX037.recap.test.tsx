@@ -13,6 +13,8 @@ import i18n from "i18next";
 import React from "react";
 
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const KIPLER = {
   odakli: { doz_mT: 1.16, beklenen_mT: 1.07, tavan_mT: 1.45, cevre_mT: 1.19, oran: 0.9 },
@@ -48,22 +50,23 @@ beforeEach(async () => {
 
 it("KRİTİK UX-086: tek sayı 'Hedefte ≈ 1,07 mT (istenen 1,16 mT)'; Doz / Beklenen / iki kip satırları Ayrıntılar'a dek YOK", () => {
   const u = ac();
-  expect(u.getByTestId("odak-hedefte").props.children).toBe("Hedefte ≈ 1,07 mT (istenen 1,16 mT)");
+  expect(textOf(u.getByTestId("odak-hedefte"))).toBe("Hedefte beklenen ≈ 1,07 mT istenen 1,16 mT · en çok 1,45 mT");
+  expect(u.getByTestId("odak-hedefte").props.accessibilityLabel).toBe("Hedefte ≈ 1,07 mT (istenen 1,16 mT)");
   const m = metin(u);
-  for (const yok of ["Doz: 1,16", "Beklenen (fizik denetimi)", "İki kip", "Çevre ortalaması", "Faz / duty:", "Konum (mm)"]) {
+  for (const yok of ["konum payı", "Beklenen (fizik denetimi)", "İki kip", "Çevre ortalaması", "Faz / duty:", "Konum (mm)"]) {
     expect(m).not.toContain(yok);
   }
   expect(u.queryByTestId("ai-onay-tablo")).toBeNull();
   expect(u.queryByTestId("odak-kipler")).toBeNull();
   expect(u.queryByTestId("odak-amac-odakli")).toBeNull();
   fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
-  const a = metin(u);
-  expect(a).toContain("Doz: 1,16 mT");
-  expect(a).toContain("Beklenen (fizik denetimi): 1,07 mT · tavan 1,45 mT");
+  expect(textOf(u.getByTestId("odak-doz-satiri"))).toBe("Doz 1,16 mT (± %6 konum payı)");
+  expect(textOf(u.getByTestId("odak-beklenen"))).toBe("Beklenen (fizik denetimi) 1,07 mT · tavan 1,45 mT");
   expect(u.getByTestId("odak-kipler")).toBeTruthy();
   expect(u.getByTestId("ai-onay-tablo")).toBeTruthy();
   expect(u.getByTestId("ai-onay-konum")).toBeTruthy();
   expect(u.getByTestId("odak-amac-odakli")).toBeTruthy();
+  laterPress();
   fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
   expect(u.queryByTestId("ai-onay-tablo")).toBeNull();
 });
@@ -79,11 +82,11 @@ it("KRİTİK UX-037: bobin değerleri sürüşten önce GÖRÜNÜR — tek satı
 it("KRİTİK UX-037: fantomda odak zayıf → 'çevre doku' (kuyu DEĞİL) + eylem 'Hedefte en yüksek alanı dene (1,61 mT)' seçimi değiştirir", () => {
   const hesapla = jest.fn();
   const u = ac({}, { onYenidenHesapla: hesapla });
-  const uyari = u.getByTestId("odak-odak-yok").props.children as string;
+  const uyari = textOf(u.getByTestId("odak-odak-yok"));
   expect(uyari).toContain("çevre doku da benzer alan alır");
   expect(uyari).not.toMatch(/kuyu/i);
   const dene = u.getByTestId("odak-en-yuksek-dene");
-  expect(metin(u)).toContain("Hedefte en yüksek alanı dene (1,61 mT) ›");
+  expect(metin(u)).toContain("Hedefte en yüksek alanı dene (1,61 mT)");
   fireEvent.press(dene);
   // seçim KİRLİ: onay pasif, altlıkta "Yeniden hesapla" en yüksek amaçla ve o amacın dozuyla ister
   expect(u.getByTestId("ai-onay-onayla").props.accessibilityState.disabled).toBe(true);
@@ -92,15 +95,15 @@ it("KRİTİK UX-037: fantomda odak zayıf → 'çevre doku' (kuyu DEĞİL) + eyl
   expect(hesapla).toHaveBeenCalledWith(1.61, "KUYUCUK_YOK", undefined, "en_yuksek");
 });
 
-it("UX-037: petride odak zayıf → 'komşu kuyular' (metin AYNEN); odak iyi → 'Odak ✓', eylem yok", () => {
+it("UX-037: petride odak zayıf → 'komşu kuyular'; odak iyi → hedefin kaç kat güçlü olduğu, eylem yok", () => {
   const petri = { ...FANTOM_ODAK, kip: "KUYUCUK" };
   let u = ac({ model: "petri", odak: petri });
-  expect(u.getByTestId("odak-odak-yok").props.children).toBe(
-    "Bu dozda odak yok: hedef komşularından güçlü değil (oran 0,9×) — komşu kuyular da benzer alan alır.",
+  expect(textOf(u.getByTestId("odak-odak-yok"))).toBe(
+    "Bu dozda odak yok: komşu kuyular da benzer alan alır (oran 0,9×). Bu bobinlerle tek kuyu ayrılamaz.",
   );
   u.unmount();
   u = ac({ odak: { ...FANTOM_ODAK, oran: 1.6 } });
-  expect(u.getByTestId("odak-odak-var").props.children).toBe("Odak ✓ — hedef çevresinden 1,6× güçlü");
+  expect(u.getByTestId("odak-odak-var").props.children).toBe("Hedef, çevresinden 1,6× güçlü");
   expect(u.queryByTestId("odak-odak-yok")).toBeNull();
   expect(u.queryByTestId("odak-en-yuksek-dene")).toBeNull();
 });
@@ -150,9 +153,9 @@ it("KRİTİK UX-117: taze konumda 'Konumu tazele' Ayrıntılar'da; konum ESKİYK
 
 it("UX-037: olağan güven yüzdesi ve konum rozeti Ayrıntılar'da; DÜŞÜK güven her zaman görünür", () => {
   let u = ac();
-  expect(metin(u)).not.toContain("Lokalizasyon güveni: %93");
+  expect(metin(u)).not.toContain("Lokalizasyon güveni");
   fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
-  expect(metin(u)).toContain("Lokalizasyon güveni: %93");
+  expect(textOf(u.getByTestId("ai-onay-guven"))).toBe("Lokalizasyon güveni %93");
   u.unmount();
   u = render(
     <AiSpecApprovalModal
@@ -165,8 +168,9 @@ it("UX-037: olağan güven yüzdesi ve konum rozeti Ayrıntılar'da; DÜŞÜK g�
     />,
   );
   expect(u.queryByTestId("ai-onay-ayrintilar-ac")).toBeTruthy();
-  expect(metin(u)).toContain("Lokalizasyon güveni: %30"); // Ayrıntılar kapalıyken de
-  expect(metin(u)).toContain("DÜŞÜK, konumu doğrulayın");
+  expect(textOf(u.getByTestId("ai-onay-guven-dusuk"))).toBe("Lokalizasyon güveni düşük (%30) — konumu doğrulayın."); // Ayrıntılar kapalıyken de
+  fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac"));
+  expect(u.queryByTestId("ai-onay-guven")).toBeNull(); // aynı sayı iki yerde yazmaz
 });
 
 it("KARŞIT: kedi önerisi AYNEN — Ayrıntılar düğmesi yok, tablo ve doz satırları görünür", () => {
@@ -174,7 +178,7 @@ it("KARŞIT: kedi önerisi AYNEN — Ayrıntılar düğmesi yok, tablo ve doz sa
   expect(u.queryByTestId("ai-onay-ayrintilar-ac")).toBeNull();
   expect(u.queryByTestId("ai-onay-tablo-ozet")).toBeNull();
   expect(u.getByTestId("ai-onay-tablo")).toBeTruthy();
-  expect(metin(u)).toContain("Doz: 1,16 mT");
+  expect(textOf(u.getByTestId("odak-doz-satiri"))).toContain("Doz 1,16 mT");
   expect(u.queryByTestId("odak-hedefte")).toBeNull();
 });
 
@@ -182,17 +186,18 @@ it("KARŞIT: kedi önerisinde (özet kipi yok) odağı zayıf plan — özet sat
   const u = ac({ model: "kedi", odak: FANTOM_ODAK });
   expect(u.queryByTestId("odak-hedefte")).toBeNull();
   expect(u.queryByTestId("odak-en-yuksek-dene")).toBeNull();
-  expect(u.getByTestId("odak-odak-yok").props.children).toContain("komşu kuyular"); // özet kipi yokken metin AYNEN
+  expect(textOf(u.getByTestId("odak-odak-yok"))).toContain("komşu kuyular"); // özet kipi yokken petri metni
   expect(u.getByTestId("odak-amac-odakli")).toBeTruthy();
 });
 
 it("EN: özet metinleri", async () => {
   await i18n.changeLanguage("en");
   const u = ac();
-  expect(u.getByTestId("odak-hedefte").props.children).toBe("At the target ≈ 1.07 mT (requested 1.16 mT)");
-  expect(u.getByTestId("odak-odak-yok").props.children).toContain("the surrounding tissue receives a similar field");
-  expect(metin(u)).toContain("Try the highest field at the target (1.61 mT) ›");
-  expect(metin(u)).toContain("Details ▸");
+  expect(textOf(u.getByTestId("odak-hedefte"))).toBe("Expected at the target ≈ 1.07 mT requested 1.16 mT · max 1.45 mT");
+  expect(u.getByTestId("odak-hedefte").props.accessibilityLabel).toBe("At the target ≈ 1.07 mT (requested 1.16 mT)");
+  expect(textOf(u.getByTestId("odak-odak-yok"))).toContain("the surrounding tissue receives a similar field");
+  expect(metin(u)).toContain("Try the highest field at the target (1.61 mT)");
+  expect(metin(u)).toContain("Details");
   expect(u.getByTestId("ai-onay-tablo-ozet").props.children).toContain("Coil duty (%): 50");
   await i18n.changeLanguage("tr");
 });

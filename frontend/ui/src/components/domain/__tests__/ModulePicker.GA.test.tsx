@@ -68,11 +68,11 @@ describe("GA ModulePicker", () => {
     expect(u.getByTestId("modul-sec-bozuk").props.accessibilityState.disabled).toBe(true);
     await act(async () => fireEvent.press(u.getByTestId("modul-sec-bozuk")));
     expect(mockApi.sec).not.toHaveBeenCalled(); // bozuk modül SEÇİLEMEZ
-    expect(u.getByTestId("modul-bozuk-bozuk").props.children).toBe(T("kontrol.modul.secici.bozuk", { kimlik: "bozuk", hata: "semaUyumsuz" }));
+    expect(u.getByTestId("modul-bozuk-bozuk")).toHaveTextContent(T("kontrol.modul.secici.bozuk", { kimlik: "bozuk", hata: "semaUyumsuz" }));
     mockApi.sec.mockResolvedValueOnce({ tamam: false, hata: { kod: "baglanamadi", alan: "kartBulunamadi" } });
     await act(async () => fireEvent.press(u.getByTestId("modul-sec-ornek")));
     expect(onSec).not.toHaveBeenCalled();
-    expect(u.getByTestId("modul-secici-hata").props.children).toBe(T("kontrol.modul.hata.baglanamadi", { neden: "kartBulunamadi" }));
+    expect(u.getByTestId("modul-secici-hata")).toHaveTextContent(T("kontrol.modul.hata.baglanamadi", { neden: "kartBulunamadi" }));
     mockApi.sec.mockResolvedValueOnce({ tamam: true, veri: {} });
     await act(async () => fireEvent.press(u.getByTestId("modul-sec-ornek")));
     expect(onSec).toHaveBeenLastCalledWith("ornek");
@@ -107,6 +107,6 @@ describe("GA ModulePicker", () => {
     await act(async () => {});
     expect(u.getByTestId("sahte-panel")).toBeTruthy();
     const y = render(<ModulPaneli kimlik="yok" />);
-    expect(y.getByTestId("modul-panel-yok").props.children).toBe(T("kontrol.modul.panel.yok"));
+    expect(y.getByTestId("modul-panel-yok")).toHaveTextContent(T("kontrol.modul.panel.yok"));
   });
 });

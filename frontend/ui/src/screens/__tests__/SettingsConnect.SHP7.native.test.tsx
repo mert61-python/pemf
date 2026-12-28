@@ -9,7 +9,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 const mockKip = { isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), ...mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: false, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => async () => true }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(async () => false), discoverBackend: jest.fn(async () => null) }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -24,12 +24,13 @@ jest.mock("@/services/apiClient", () => ({
 import React from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { checkHealth } from "@/services/discovery";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 const orijinalOS = Platform.OS;
@@ -50,15 +51,16 @@ it("KRİTİK SHP-7: telefonda kod girişi + 'Cihaza Bağlan' + 'Ağı Yeniden Ta
   expect(u.queryByText(t("ayarlar.eslestirme.baglan"))).toBeTruthy();
   expect(u.queryByText(t("ayarlar.baglanti.yenidenTara"))).toBeTruthy();
   const g = u.getByTestId("baglanti-gelismis");
-  expect(g.props.accessibilityState).toEqual({ expanded: false });
+  expect(g.props.accessibilityState.expanded).toBe(false);
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeNull();
   expect(u.queryByText(t("ayarlar.baglanti.testEt"))).toBeNull();
   expect(u.queryByText(t("ayarlar.baglanti.adresiKaydet"))).toBeNull();
   fireEvent.press(g);
-  expect(u.getByTestId("baglanti-gelismis").props.accessibilityState).toEqual({ expanded: true });
+  expect(u.getByTestId("baglanti-gelismis").props.accessibilityState.expanded).toBe(true);
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeTruthy();
   expect(u.queryByText(t("ayarlar.baglanti.testEt"))).toBeTruthy();
   expect(u.queryByText(t("ayarlar.baglanti.adresiKaydet"))).toBeTruthy();
+  laterPress();
   fireEvent.press(u.getByTestId("baglanti-gelismis"));
   expect(u.queryByLabelText(t("ayarlar.baglanti.manuelEtiketi"))).toBeNull(); // yeniden katlanır
 });
@@ -105,6 +107,7 @@ it("KRİTİK INC-E-36 MET-5: adres kutusu BOŞKEN kaydet → kimlik sondası YOK
   expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeNull(); // kilit / "Kaydediliyor…" kalmaz
   // tamamen BOŞ kutu (yalnız boşluk değil) — aynı sonuç
   fireEvent.changeText(u.getByLabelText(t("ayarlar.baglanti.manuelEtiketi")), "");
+  laterPress();
   await act(async () => { fireEvent.press(u.getByText(t("ayarlar.baglanti.adresiKaydet"))); });
   await act(async () => {});
   expect([(apiPost as jest.Mock).mock.calls.length, (checkHealth as jest.Mock).mock.calls.length]).toEqual([0, 0]);
@@ -118,8 +121,9 @@ it("KRİTİK INC-E-34 (1): telefonda (ilk kurulum, taban loopback) bağlantı b�
   const eski = serviceConfig.apiBaseUrl;
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
   try {
-    const u = await ciz();
-    expect(u.getByTestId("ayar-bolum-baglanti").props.accessibilityLabel).toBe(t("ayarlar.bolum.baglanti"));
+    const u = render(<SettingsScreen />);
+    await act(async () => {});
+    expect(within(u.getByTestId("ayar-bolum-baglanti")).queryByText(t("ayarlar.bolum.baglanti"))).toBeTruthy();
     expect(u.queryByText(t("ayarlar.bolum.telefonlar"))).toBeNull();
   } finally {
     serviceConfig.apiBaseUrl = eski;
@@ -137,7 +141,7 @@ it("KRİTİK INC-E-37 (3): telefonda (ilk kurulum, taban loopback) 'Eşleşmiş 
     const u = await ciz();
     expect(u.queryByText(t("ayarlar.eslesmisCihazlar.baslik"))).toBeNull();
     expect((apiGet as jest.Mock).mock.calls.map((c) => c[0])).not.toContain("/auth/eslesmis-cihazlar");
-    expect(u.queryByText(t("ayarlar.eslestirme.baslik"))).toBeTruthy(); // bölüm çizildi (kod girişi kutusu) — boş ekran değil
+    expect(u.queryByLabelText(t("ayarlar.eslestirme.uzakBaglanEtiketi"))).toBeTruthy(); // bölüm çizildi (kod girişi kutusu) — boş ekran değil
   } finally {
     serviceConfig.apiBaseUrl = eski;
   }

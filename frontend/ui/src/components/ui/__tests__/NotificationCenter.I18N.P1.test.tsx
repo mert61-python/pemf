@@ -29,6 +29,8 @@ const depo = { setItem: async () => undefined };
 
 const TR_STOP =
   "⚠️ Süre doldu — otomatik durdurma: bobin(ler) [2, 5] için donanım STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da bobinleri elle kontrol edin.";
+/** Baştaki ⚠️ satırın kendi çizgi simgesine dönüşür; cümle BAYT BAYT kalır. */
+const ekranda = (s: string) => s.replace(/^⚠️ /, "");
 const EN_STOP =
   "⚠️ Time is up — automatic stop: the hardware STOP could NOT be VERIFIED for coil(s) [2, 5] — they may STILL BE RUNNING. Press EMERGENCY STOP or check the coils by hand.";
 const TR_KOPTU = "Sistem bağlantısı kesildi";
@@ -51,7 +53,7 @@ describe("KRİTİK: bildirim merkezi — sunucu bildirimi seçili dilde", () => 
     const u = render(<NotificationCenter />);
     await waitFor(() => u.getAllByTestId("bildirim-metni"));
     expect(u.getAllByTestId("bildirim-metni")).toHaveLength(2);
-    expect(u.getByText(TR_STOP)).toBeTruthy();
+    expect(u.getByText(ekranda(TR_STOP))).toBeTruthy();
     expect(u.getByText(TR_KOPTU)).toBeTruthy();
   });
 
@@ -62,14 +64,14 @@ describe("KRİTİK: bildirim merkezi — sunucu bildirimi seçili dilde", () => 
     await act(async () => {
       await dilSec("en", depo);
     });
-    expect(u.getByText(EN_STOP)).toBeTruthy();
+    expect(u.getByText(ekranda(EN_STOP))).toBeTruthy();
     expect(u.getByText(TR_KOPTU)).toBeTruthy();
-    expect(u.queryByText(TR_STOP)).toBeNull();
+    expect(u.queryByText(ekranda(TR_STOP))).toBeNull();
     await act(async () => {
       await dilSec("tr", depo);
     });
-    expect(u.getByText(TR_STOP)).toBeTruthy();
-    expect(u.queryByText(EN_STOP)).toBeNull();
+    expect(u.getByText(ekranda(TR_STOP))).toBeTruthy();
+    expect(u.queryByText(ekranda(EN_STOP))).toBeNull();
   });
 });
 

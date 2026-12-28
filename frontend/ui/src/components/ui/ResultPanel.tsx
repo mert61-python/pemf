@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * ResultPanel — yapay zekâ sonucunun kabı (tasarım s. 5, 46, 47, 115): cümle → puan → ne yapılacağı → açılır ayrıntı → sorumluluk notu.
+ * ResultPanel — yapay zekâ sonucunun kabı (tasarım s. 5, 46, 47, 115): cümle → (varsa uyarı) → puan → ne yapılacağı → açılır ayrıntı → sorumluluk notu.
  * Görüntünün YANINDA durur: `<Page side={<ResultPanel … />}>`.
  *
  *   <ResultPanel title="Sonuç" headline="Hafif bulgu" score={{ value: 2, max: 10, label: "FGS Skoru" }} note="Kulak örtülüyse skor yanıltıcı olabilir."
@@ -32,6 +32,8 @@ export interface ResultPanelProps {
   title: string;
   headline: string;
   score?: ResultScore;
+  /** Puandan ÖNCE okunması gereken uyarı (puan tek başına yanıltıyorsa). */
+  caution?: ReactNode;
   /** Ne yapılacağı. */
   children?: ReactNode;
   /** Sonucu yanıltabilecek durum. */
@@ -41,6 +43,8 @@ export interface ResultPanelProps {
   actions?: ReactNode;
   disclaimer: string;
   testID?: string;
+  /** Parçaların kendi kimlikleri. */
+  partIDs?: { headline?: string; disclaimer?: string };
 }
 
 /** Büyük puan + parçalı cetvel. */
@@ -70,17 +74,17 @@ export function ScoreScale({ value, max, label, text = String(value) }: ResultSc
   );
 }
 
-function Remark({ icon, text }: { icon: ReactNode; text: string }) {
+function Remark({ icon, text, testID }: { icon: ReactNode; text: string; testID?: string }) {
   const s = useDesignStyles(createStyles);
   return (
     <View style={s.remark}>
       {tintIcon(icon, colors.textSecondary, s.remarkIcon.width)}
-      <Text style={s.remarkText}>{text}</Text>
+      <Text style={s.remarkText} testID={testID}>{text}</Text>
     </View>
   );
 }
 
-export function ResultPanel({ title, headline, score, children, note, details, actions, disclaimer, testID }: ResultPanelProps) {
+export function ResultPanel({ title, headline, score, caution, children, note, details, actions, disclaimer, testID, partIDs }: ResultPanelProps) {
   const s = useDesignStyles(createStyles);
   const [open, setOpen] = useState(false);
   return (
@@ -90,11 +94,12 @@ export function ResultPanel({ title, headline, score, children, note, details, a
       footer={
         <View style={s.footer}>
           {actions}
-          <Remark icon={<TriangleAlert />} text={disclaimer} />
+          <Remark icon={<TriangleAlert />} text={disclaimer} testID={partIDs?.disclaimer} />
         </View>
       }
     >
-      <Text style={s.headline} accessibilityRole="header">{headline}</Text>
+      <Text style={s.headline} accessibilityRole="header" testID={partIDs?.headline}>{headline}</Text>
+      {caution}
       {score ? <ScoreScale {...score} /> : null}
       {children}
       {note ? <Remark icon={<Info />} text={note} /> : null}

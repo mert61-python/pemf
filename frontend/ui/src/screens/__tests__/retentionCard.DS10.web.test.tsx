@@ -14,7 +14,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 const mockKip = { isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), ...mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -33,6 +33,9 @@ import { Sahne } from "../../context/__tests__/operatorRig";
 import ANONIM from "./__fixtures__/retentionAnon.D254.json";
 import BEKLEYEN from "./__fixtures__/retentionUnapprovedWait.F235.json";
 import YENI from "./__fixtures__/retentionNewClinic.F235.json";
+import { bilgisayarPenceresi } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const BASLIK = "Veri Saklama Süresi";
 const GERI_AL = "Anonimleştirme onayını geri al";

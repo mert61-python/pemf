@@ -66,6 +66,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels, scoreLabel } from "./aiHubNavigation";
 
 function fetchYaniti(govde: any) {
   (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => govde });
@@ -116,21 +117,21 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     fetchYaniti(FGS_TAM);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    // UX-029 (B6, G5b-4a): ölçüm paneli "Ayrıntı ▸" katında — kapalı başlar
-    await waitFor(() => u.getByText(/FGS Skoru:/));
+    // UX-029 (B6, G5b-4a): ölçüm paneli "Ayrıntı" katında — kapalı başlar
+    await waitFor(() => expect(scoreLabel(u)).toBe("FGS Skoru: 3 / 10"));
     expect(u.queryByTestId("ai-fgs-ayrinti")).not.toBeNull();
-    expect(u.queryByText("ÖLÇÜMLER · POPÜLASYON BANDI (P5–P95)")).toBeNull();
+    expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
     fireEvent.press(u.getByTestId("ai-fgs-ayrinti"));
-    await waitFor(() => u.getByText("ÖLÇÜMLER · POPÜLASYON BANDI (P5–P95)"));
-    // ear_angle: 0.9 > 0.8 → satırında bant-dışı işareti VAR; eye_ratio_avg içeride → YOK
-    // (sayım yerine satır-birleşik regex: iç içe Text'ler aynı metni iki düğümde eşletiyor)
-    expect(u.getByText(/Kulak açısı[\s\S]*bant dışı/)).toBeTruthy();
-    expect(u.getByText(/\[0\.20 – 0\.80\]/)).toBeTruthy();
-    expect(u.getByText(/Göz oranı/)).toBeTruthy();
-    expect(u.queryByText(/Göz oranı[\s\S]*bant dışı/)).toBeNull();
-    // kat yeniden kapanır
+    await waitFor(() => u.getByText("Ölçümler · popülasyon bandı (p5–p95)"));
+    // ear_angle: 0.9 > 0.8 → satırında "Bant dışı" VAR; eye_ratio_avg içeride → YOK
+    expect(rowLabels(u, "ai-sonuc").filter((x) => /Kulak açısı|Göz oranı/.test(x))).toEqual([
+      "Kulak açısı · 0.900 · Bant dışı · 0.20–0.80",
+      "Göz oranı · 0.300 · Bant 0.10–0.50",
+    ]);
+    // kat yeniden kapanır (400 ms çift-tık koruması)
+    await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
     fireEvent.press(u.getByTestId("ai-fgs-ayrinti"));
-    expect(u.queryByText("ÖLÇÜMLER · POPÜLASYON BANDI (P5–P95)")).toBeNull();
+    expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
   });
 
   it("A4 KARŞIT: eski backend (fgs_bantlari YOK) → panel hiç yok, skor yine görünür", async () => {
@@ -140,9 +141,9 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     fetchYaniti(eski);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText(/FGS Skoru:/));
+    await waitFor(() => expect(scoreLabel(u)).toBe("FGS Skoru: 3 / 10"));
     fireEvent.press(u.getByTestId("ai-fgs-ayrinti")); // UX-029: kat açık da olsa bantsız yanıtta panel yok
-    expect(u.queryByText("ÖLÇÜMLER · POPÜLASYON BANDI (P5–P95)")).toBeNull();
+    expect(u.queryByText("Ölçümler · popülasyon bandı (p5–p95)")).toBeNull();
   });
 
   it("A2 KRITIK: Kedi Organ — ayna + anatomik-tutarlılık rozetleri ('passed' anahtarı)", async () => {
@@ -188,9 +189,9 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText(/gerekçe: 42 mavi piksel \(eşik ≥30\)/));
+    await waitFor(() => u.getByText("Gerekçe: 42 mavi piksel (eşik ≥30)"));
     // sağlıklı kuyuda gerekçe satırı OLMAMALI (tek satır var: yalnız W1)
-    expect(u.getAllByText(/gerekçe:/)).toHaveLength(1);
+    expect(u.getAllByText(/gerekçe:/i)).toHaveLength(1);
   });
 
   it("A1 KRITIK: Böbrek CT — anahtar açıkken explain=true GİDER, ısı haritası GÖRÜNÜR", async () => {
@@ -198,14 +199,14 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     const u = render(<Ekran />);
     await acVeSec(u, "Böbrek CT");
     // AI1.X3: BT ısı haritası EigenCAM yerine tespit hedefli HiRes-CAM (hoca XAI v3) — metin de onu söyler
-    fireEvent.press(u.getByText(/Isı haritası üret \(tespit hedefli HiRes-CAM/));
+    fireEvent.press(u.getByText(/^Isı haritası üret \(modeli tespitlere götüren bölgeler\)/));
     fetchYaniti({
       status: "success", n_detections: 1, image_base64: "IMG64", xai_image_base64: "XAI64",
       class_counts: { "Kidney Stone": 1 }, detections: [{ class_name: "Kidney Stone", conf: 0.9, bbox_xyxy: [0, 0, 10, 10] }],
     });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText(/ISI HARİTASI \(TESPİT HEDEFLİ HİRES-CAM\)/));
+    await waitFor(() => u.getByText("Isı haritası (tespit hedefli HiRes-CAM)"));
     expect(u.queryByText(/E[iİ]genCAM/i)).toBeNull();
     expect(sonIstekParcalari().explain).toBe("true");
   });
@@ -217,7 +218,7 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     fetchYaniti({ status: "success", n_detections: 0, image_base64: "IMG64", class_counts: {}, detections: [] });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
 
-    await waitFor(() => u.getByText(/böbrek yapısı tespit edilemedi/));
+    await waitFor(() => u.getByText("Böbrek dokusu bulunamadı"));
     expect("explain" in sonIstekParcalari()).toBe(false);
   });
 });

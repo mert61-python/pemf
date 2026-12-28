@@ -10,20 +10,18 @@
  * bobinler hastanın üzerindeyken operatörün ekranını elinden almak kabul edilemez.
  */
 import { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Download, X } from "lucide-react-native";
+import { Platform } from "react-native";
+import { Download } from "lucide-react-native";
 
 import { useApkUpdate } from "@/hooks/useApkUpdate";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { atlandiMi, guncellemeVarMi, surumNotu, type MobilSurum } from "@/services/mobileUpdate";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
-import { useResponsive } from "@/hooks/useResponsive";
+import { ShellBand } from "@/components/ui/ShellBand";
+import { UpdateBandActions } from "@/components/domain/UpdateBandActions";
 import { useTranslation } from "react-i18next";
 
 export function MobileUpdateBanner() {
   const { t, i18n } = useTranslation();
-  const { width } = useResponsive();
-  const dar = width < 360;
   // ⚠️ Ölçü `useHardwareRunning`: seans kaydı açık olmasa da çalışan bobin bandı susturur
   // (bobinler seanssız da sürülebilir — denetim bulgusu M4, 2026-08-23).
   const seansAktif = useHardwareRunning();
@@ -49,59 +47,22 @@ export function MobileUpdateBanner() {
   if (Platform.OS !== "android" || !surum || gizli || seansAktif || atlandiMi(surum.versionCode))
     return null;
 
+  // ⚠️ KIRPMA YOK (denetim 2026-08-23, M12): kancanın iletisi NE YAPILACAĞINI söyler ("Bobinler durduktan sonra 'Güncelle'ye dokunun…"),
+  // şerit uzar. Dar ekranda düğmeler alta iner (`Notice`).
   return (
-    // [S6 adım 8 / kapsam-7] Dar telefonda (< 360 px) ve büyük yazı ölçeğinde ikon + iki satır
-    // metin + "Güncelle" + X aynı satıra sığmıyor, düğme metni kırpılıyordu. Dar ekranda bant
-    // sütuna iner ve eylemler alta, tam genişlikte yerleşir.
-    <View style={[styles.bant, dar && styles.bantDar]} testID="guncelleme-bandi">
-      <Download color={colors.primary} size={rs(16)} />
-      {/* INC-A-79 (4): dar bant SÜTUN — orada `flex: 1` metin kabını 0 yüksekliğe indirir, yazı [Güncelle]'nin üstüne biner (Yoga ölçümü). */}
-      <View style={dar ? undefined : { flex: 1 }} testID="guncelleme-bandi-metin">
-        <Text style={styles.baslik}>{t("guncelleme.hazir", { version: surum.version })}</Text>
-        {/* ⚠️ KIRPMA YOK (denetim 2026-08-23, M12): `numberOfLines={3}` kancanın ~180-200
-            karakterlik mesajlarını kesiyordu ve kesilen kısım tam da kullanıcıya NE YAPACAĞINI
-            söyleyen cümleydi ("Bobinler durduktan sonra 'Güncelle'ye dokunun; paket hazır,
-            yeniden indirilmeyecek"). Aynı metin kapıda (MobileUpdateGate) kırpılmadan
-            gösteriliyordu — iki yüzey aynı durumda farklı şey söylüyordu. Bant kendi
-            yüksekliğini alsın; bilgi kaybı, birkaç piksel yükseklikten pahalıdır. */}
-        <Text style={[styles.alt, hata ? styles.altHata : null]}>
-          {hata || bilgi ||
-            (oran !== null
-              // Yüzdenin yanında MB: 128 MB'lık pakette kullanıcı kotasını görsün.
-              // Kalan süre anlık hızdan (launcher paritesi, 2026-08-27) — ölçülemediyse gizli.
-              ? t("guncelleme.indiriliyor", { yuzde: Math.round(oran * 100), mb: Math.round((oran * surum.size) / 1_000_000), toplam: Math.round(surum.size / 1_000_000), eta: eta ? ` · ${eta}` : "" })
-              : surumNotu(surum, i18n.language) || t("guncelleme.dokunun"))}
-        </Text>
-      </View>
-      {oran === null ? (
-        <View style={dar ? styles.eylemlerDar : undefined}>
-          <TouchableOpacity style={[styles.btn, dar && { flex: 1 }]} onPress={guncelle}
-            accessibilityRole="button" accessibilityLabel={t("guncelleme.indirKurEtiketi", { version: surum.version })}>
-            {/* Kurulum bir kez açıldıysa ikinci dokunuş İNDİRMEZ (dosya diskte tam),
-                doğrudan yükleyiciyi tekrar açar. */}
-            <Text style={styles.btnText}>{kurulumAcildi ? t("guncelleme.kur") : t("guncelleme.guncelle")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setGizli(true)}
-            accessibilityRole="button" accessibilityLabel={t("guncelleme.bildirimiKapat")}>
-            <X color={colors.textMuted} size={rs(15)} />
-          </TouchableOpacity>
-        </View>
-      ) : null}
-    </View>
+    <ShellBand
+      tone={hata ? "warn" : "info"}
+      icon={<Download />}
+      title={t("guncelleme.hazir", { version: surum.version })}
+      text={hata || bilgi ||
+        (oran !== null
+          // Yüzdenin yanında MB: 128 MB'lık pakette kullanıcı kotasını görsün. Kalan süre anlık hızdan; ölçülemediyse gizli.
+          ? t("guncelleme.indiriliyor", { yuzde: Math.round(oran * 100), mb: Math.round((oran * surum.size) / 1_000_000), toplam: Math.round(surum.size / 1_000_000), eta: eta ? ` · ${eta}` : "" })
+          : surumNotu(surum, i18n.language) || t("guncelleme.dokunun"))}
+      action={oran === null ? (
+        <UpdateBandActions version={surum.version} installOpened={kurulumAcildi} onUpdate={guncelle} closeLabel={t("guncelleme.bildirimiKapat")} onClose={() => setGizli(true)} />
+      ) : undefined}
+      testID="guncelleme-bandi"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  bant: { flexDirection: "row", alignItems: "center", gap: spacing.sm,
-          backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.border,
-          borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  // 11 px 320 px'te 9 px'e düşüyordu; bant metni EYLEM anlatıyor, okunur kalmalı.
-  alt: { color: colors.textMuted, fontSize: Math.max(12, rf(11)), marginTop: rs(2) },
-  bantDar: { flexDirection: "column", alignItems: "stretch" },
-  eylemlerDar: { flexDirection: "row", alignItems: "center", gap: spacing.sm, justifyContent: "flex-end" },
-  altHata: { color: colors.warning },
-  btn: { backgroundColor: colors.cyan, borderRadius: radius.md,
-         paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
-  btnText: { color: "#04121F", fontWeight: "800", fontSize: rf(12) },
-});

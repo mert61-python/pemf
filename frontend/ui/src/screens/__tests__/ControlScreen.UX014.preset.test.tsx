@@ -57,7 +57,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -73,14 +73,15 @@ import { ControlScreen } from "@/screens/ControlScreen";
 
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
+import { targetButton } from "./controlScreenKit";
 
 const depo = { setItem: async () => undefined };
 async function hedefSec(hedef: string, sekme = "Hazır ayar (literatür)") {
   const u = render(<ControlScreen />);
   await act(async () => {});
-  fireEvent.press(screen.getByText(sekme));
+  fireEvent.press(screen.getByLabelText(sekme));
   await act(async () => {});
-  fireEvent.press(screen.getByText(hedef));
+  fireEvent.press(targetButton(screen, hedef));
   await act(async () => {});
   return u;
 }
@@ -99,29 +100,30 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
   it("KRİTİK: sekme adı 'Hazır ayar (literatür)' — 'Otomatik' YOK", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    expect(screen.queryByText("Hazır ayar (literatür)")).not.toBeNull();
+    expect(screen.queryByLabelText("Hazır ayar (literatür)")).not.toBeNull();
+    expect(screen.queryByText("Hazır ayar")).not.toBeNull(); // telefonda simgenin altında kısa ad; ekran okuyucu tam adı söyler
     expect(screen.queryByText("Otomatik")).toBeNull();
   });
 
-  it("KRİTİK (SESSİZ ölçü 22-12, telefon 360: '…(literatür)' 71 / 116 px KESİKTİ): sekme adları iki satıra iner, ortalı, kesilmez", async () => {
+  it("KRİTİK (SESSİZ ölçü 22-12, telefon 360: '…(literatür)' 71 / 116 px KESİKTİ): sekme adları satıra iner, ortalı, kesilmez", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    for (const ad of ["Hazır ayar (literatür)", "Manuel"]) {
+    for (const ad of ["Hazır ayar", "Manuel"]) {
       const metin = screen.getByText(ad);
-      expect(metin.props.numberOfLines).toBe(2); // web `adjustsFontSizeToFit` uygulamaz → tek satır = kesik
+      expect(metin.props.numberOfLines).toBeUndefined(); // satır sınırı yok → ad hiçbir ende ve yazı boyunda kesilmez
       expect((StyleSheet.flatten(metin.props.style) as { textAlign?: string }).textAlign).toBe("center");
     }
   });
 
   it("KRİTİK: tam eşleşmede kaynak satırı 'bu hedefe özel doz'", async () => {
     await hedefSec("Enflamasyon Azaltma");
-    expect(screen.queryByText("📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.")).not.toBeNull();
+    expect(screen.queryByText("Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.")).not.toBeNull();
   });
 
   it("KRİTİK: KISMİ eşleşmede (önce hiç satır yoktu) 'yakın hedefin dozu — birebir değil'", async () => {
     mockKaynak = "literature_partial";
     await hedefSec("Doku İyileşmesi");
-    expect(screen.queryByText("📖 Kaynak: uygulamadaki literatür protokol tablosu — yakın hedefin dozu (bu hedefe birebir değil).")).not.toBeNull();
+    expect(screen.queryByText("Kaynak: uygulamadaki literatür protokol tablosu — yakın hedefin dozu (bu hedefe birebir değil).")).not.toBeNull();
   });
 
   it("KRİTİK: sunucu kanıt düzeyi verirse yazılır ('yüksek')", async () => {
@@ -153,7 +155,7 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
     await act(async () => { await dilSec("en", depo); });
     mockKanit = "high";
     await hedefSec("Inflammation Reduction", "Preset (literature)");
-    expect(screen.queryByText("📖 Source: the in-app literature protocol table — dose specific to this goal.")).not.toBeNull();
+    expect(screen.queryByText("Source: the in-app literature protocol table — dose specific to this goal.")).not.toBeNull();
     expect(screen.queryByText("Evidence level: high")).not.toBeNull();
   });
 });
@@ -162,7 +164,7 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
 // istek başarısız olunca (ya da parametresiz yanıt) YENİ hedefin altında ÖNCEKİ hedefin "… bu hedefe özel doz" satırı kalıyor; değerler elle
 // değiştirilince de satır silinmiyordu; önce gönderilen geç gelirse sonraki hedefin satırını eziyordu. Satır yalnız GÖSTERİLEN değerlerin kaynağıdır.
 describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
-  const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+  const TAM = "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 
   it("KRİTİK: ikinci hedefte istek BAŞARISIZ → önceki hedefin kaynak satırı ve kanıt düzeyi GÖRÜNMEZ", async () => {
     mockKanit = "high";
@@ -175,7 +177,7 @@ describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
     expect(screen.queryByText("Kanıt düzeyi: yüksek")).toBeNull();
   });
 
-  it.each([["87", "90"], ["47", "40"], ["27", "30"], ["1.25", "2"]])(
+  it.each([["87", "90"], ["47", "40"], ["27", "30"], ["1,25", "2"]])(
     "KRİTİK: değer elle değişince (%s → %s) kaynak satırı silinir — gösterilen doz artık literatürün değil",
     async (eski, yeni) => {
       await hedefSec("Enflamasyon Azaltma");
@@ -190,9 +192,9 @@ describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (ilkCoz = r)) as never);
     render(<ControlScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
     await act(async () => {});
-    fireEvent.press(screen.getByText("Enflamasyon Azaltma")); // yanıtı bekliyor
+    fireEvent.press(targetButton(screen, "Enflamasyon Azaltma")); // yanıtı bekliyor
     await act(async () => {});
     mockKaynak = "literature_partial";
     fireEvent.press(screen.getByText("Sinir Rejenerasyonu")); // hemen yanıtlanır (87 / partial)

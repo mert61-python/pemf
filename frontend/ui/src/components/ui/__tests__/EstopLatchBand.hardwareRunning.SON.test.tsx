@@ -99,7 +99,7 @@ describe("SON-A1.1 — ACİL DURDUR mandal bandı donanım çalışırken GİZLE
   it.each(DURUMLAR)("KRİTİK kabuk: AppShell mandal kuruluyken (%s) GERÇEK bandı çizer", async (durum) => {
     kur(durum);
     const u = render(
-      <AppShell activeRoute="dashboard" title="T" subtitle="ALT" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <Text>içerik</Text>
       </AppShell>
     );

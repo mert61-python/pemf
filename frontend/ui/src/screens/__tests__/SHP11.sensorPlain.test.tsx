@@ -8,8 +8,8 @@
  *  (c) gerçekte TEK sensör var (kabin sensörü MLX, kanal 6, Y306): 7 bobin çipi + 7 "Bağlı değil" / "—" kartı boş kalabalıktı;
  *  (d) dört başlık (kabuk "Cihaz Durumu" + alt başlık · ekranın "Sensör Monitörü" + açıklaması) ve "Anlık Değerler".
  * SÖZLEŞME: ana grafik kabin sensörü (tek çizgi); bobin çipleri + sıcaklık YALNIZ kabin dışında ölçen bobin / sıcaklık ölçen sensör
- * varken (ESP); bobinler tek satırlık durum şeridinde ("Bobin N · çalışıyor · Hz · %"); bobin kartı yalnız ölçen / uyarısı olan bobinde
- * (TD2 / TD5 / CH4 metinleri korunur). ZG-1 zaman penceresi + sürükleyerek yakınlaştırma KALIR. Başlık kabukta TEK.
+ * varken (ESP); bobinler tek tabloda ("Bobin N · çalışıyor · Hz · %"); ölçülen değer ve uyarı (TD2 / TD5 / CH4) o bobinin satırında.
+ * TG2b (tasarım s. 61): büyüklük başına bir grafik — alan ve sıcaklık aynı eksende değil. ZG-1 zaman penceresi + sürükleyerek yakınlaştırma KALIR. Başlık kabukta TEK.
  * ⚠️ MUTASYON: kabin dışı bobinler grafiğe geri verilirse, `showTemp` ölçüm şartından kurtulursa, şerit / başlık kuralı bozulursa ya da
  * Chip varsayılan rengi kalkarsa KIRMIZI.
  */
@@ -18,24 +18,23 @@ let mockSnap: { coils: Bobin[] } = { coils: [] };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: mockSnap, sensorHistory: {}, connectionQuality: "live", telemetryStale: false }),
 }));
-const mockGrafik: { visibleCoils: Set<number>; showMagnetic?: boolean; showTemp?: boolean }[] = [];
-jest.mock("@/components/visual/RealtimeChart", () => ({
-  RealtimeChart: (p: { visibleCoils: Set<number>; showMagnetic?: boolean; showTemp?: boolean }) => {
-    mockGrafik.push(p);
-    return null;
-  },
-}));
+type Grafik = { visibleCoils: Set<number>; field: string; emptyHint?: string };
+const mockGrafik: Grafik[] = [];
+jest.mock("@/components/visual/RealtimeChart", () => ({ RealtimeChart: (p: Grafik) => { mockGrafik.push(p); return null; } }));
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 import { Chip } from "@/components/ui/Chip";
 import { alanDogrulanamadiMetni } from "@/utils/fieldRead";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
-const son = () => mockGrafik[mockGrafik.length - 1];
+/** O büyüklüğün son çizilen grafiği; ekranda yoksa null. */
+let gosterim: ReturnType<typeof render>;
+const grafik = (field: string) => (gosterim.queryAllByTestId(`sensor-chart-${field}`).length ? mockGrafik.filter((g) => g.field === field).at(-1)! : null);
+const satir = (u: ReturnType<typeof render>, id: number) => within(u.getByTestId(`sensor-serit-${id}`));
 async function olc(u: ReturnType<typeof render>) {
   const kutular = u.UNSAFE_getAllByType(View).filter((v) => typeof v.props.onLayout === "function");
   await act(async () => {
@@ -45,6 +44,7 @@ async function olc(u: ReturnType<typeof render>) {
 async function ekran(coils: Bobin[]) {
   mockSnap = { coils };
   const u = render(<SensorMonitorScreen />);
+  gosterim = u;
   await olc(u);
   return u;
 }
@@ -105,85 +105,102 @@ describe("SHP-11 (a) — Chip varsayılan rengi (stil verilmeyen çağıran)", (
     expect((StyleSheet.flatten(u.getByText("Kedi").props.style) as { color: string }).color).toBe("#999999");
   });
 
-  it("Sensörler 'Zaman' çipleri varsayılan rengi kullanır (seçili 'Tümü' pasif 'Son 2 dk'dan ayrı)", async () => {
+  it("Sensörler zaman sekmeleri: seçili 'Tümü' pasif 'Son 2 dk'dan ayrı zeminde ve seçili olduğu okunur", async () => {
     const u = await ekran(STM());
     const z = (id: string) => (StyleSheet.flatten(u.getByTestId(id).props.style) as { backgroundColor?: string }).backgroundColor;
     expect(z("zaman-tumu")).toBeDefined();
     expect(z("zaman-tumu")).not.toBe(z("zaman-120"));
+    expect(["zaman-tumu", "zaman-120"].map((id) => u.getByTestId(id).props.accessibilityState.selected)).toEqual([true, false]);
   });
 });
 
 describe("SHP-11 (b) — sıcaklık ölçülmüyorsa sıcaklık çizilmez", () => {
-  it("KRİTİK: hiçbir bobin / sensör `objectTemp` ölçmüyorsa grafiğe showTemp=false, °C eksen düğmesi YOK", async () => {
+  it("KRİTİK: hiçbir bobin / sensör `objectTemp` ölçmüyorsa sıcaklık grafiği de tabloda 'sensör yok' / '—' sütunu da YOK", async () => {
     const u = await ekran(STM());
-    expect(son().showTemp).toBe(false);
-    expect(u.queryByText(T("sensor.sicaklik"))).toBeNull();
+    expect(grafik("objectTemp")).toBe(null);
+    expect(u.queryAllByText(T("sensor.sicaklik"))).toHaveLength(0);
+    expect(u.queryAllByText(T("sensor.sensorYok"))).toHaveLength(0);
+    expect(u.queryAllByText("—")).toHaveLength(0);
   });
 
-  it("KARŞIT: bir sensör sıcaklık ölçüyorsa °C çizilir ve eksen düğmesi kapatır / açar", async () => {
+  it("KARŞIT: bir bobin sıcaklık ölçüyorsa kendi grafiği çizilir; tabloda ölçen değeri, ölçmeyen 'sensör yok' ile söyler", async () => {
     const c = STM();
-    c[5] = { ...c[5], measuredFields: ["magneticMt", "objectTemp"] };
+    c[0] = { ...c[0], measuredFields: ["objectTemp"], objectTemp: 33.4 };
     const u = await ekran(c);
-    expect(son().showTemp).toBe(true);
-    await act(async () => {
-      fireEvent.press(u.getByText(T("sensor.sicaklik")));
-    });
-    expect(son().showTemp).toBe(false);
+    expect([...grafik("objectTemp")!.visibleCoils]).toEqual([1]);
+    expect([...grafik("magneticMt")!.visibleCoils]).toEqual([6]);
+    expect(satir(u, 1).getAllByText("33,4 °C")).toHaveLength(1);
+    expect(satir(u, 1).queryAllByText(T("sensor.sensorYok"))).toHaveLength(0);
+    expect(satir(u, 2).getAllByText(T("sensor.sensorYok"))).toHaveLength(1);
+    expect(satir(u, 2).getAllByText("—")).toHaveLength(1);
   });
 });
 
 describe("SHP-11 (c) — tek sensör: ana grafik kabin sensörü, bobinler durum şeridinde", () => {
   it("KRİTİK: gerçek STM kurulumunda grafik YALNIZ kabin sensörü (kanal 6); bobin çipi YOK", async () => {
     const u = await ekran(STM());
-    expect([...son().visibleCoils]).toEqual([6]);
+    expect([...grafik("magneticMt")!.visibleCoils]).toEqual([6]);
     for (let id = 1; id <= 8; id++) expect(u.queryAllByLabelText(T("sensor.grafikGosterGizle", { id }))).toHaveLength(0);
     expect(u.queryAllByLabelText(T("sensor.kabinGrafikGosterGizle"))).toHaveLength(0); // INC-D-10: kabin çipinin kendi etiketi
   });
 
-  it("KRİTİK: durum şeridi her görünür bobini TEK satırda söyler — çalışan: Hz + %, boşta: hazır, bağlı değil", async () => {
+  it("KRİTİK: tablo her görünür bobini TEK satırda söyler — çalışan: Hz + %, boşta: hazır, bağlı değil", async () => {
     const u = await ekran(STM());
     expect(u.getByTestId("sensor-bobin-serit")).toBeTruthy();
-    expect(u.getByTestId("sensor-serit-1").props.children).toBe(
-      `${T("kontrol.bobin.baslik", { id: 1 })} · ${T("sensor.serit.calisiyor")} · 50 Hz · ${T("ai.ortak.yuzde", { deger: 25 })}`,
-    );
-    expect(u.getByTestId("sensor-serit-3").props.children).toBe(`${T("kontrol.bobin.baslik", { id: 3 })} · ${T("sensor.serit.hazir")}`);
-    expect(u.getByTestId("sensor-serit-7").props.children).toBe(`${T("kontrol.bobin.baslik", { id: 7 })} · ${T("sensor.serit.bagliDegil")}`);
+    const yazilar = (id: number) => u.getByTestId(`sensor-serit-${id}`).findAllByType("Text" as never).map((n: { props: { children: unknown } }) => String(n.props.children));
+    expect(yazilar(1)).toEqual([T("kontrol.bobin.baslik", { id: 1 }), `50 Hz · ${T("ai.ortak.yuzde", { deger: 25 })}`, T("sensor.serit.calisiyor")]);
+    expect(yazilar(3)).toEqual([T("kontrol.bobin.baslik", { id: 3 }), T("sensor.serit.hazir")]);
+    expect(yazilar(7)).toEqual([T("kontrol.bobin.baslik", { id: 7 }), T("sensor.serit.bagliDegil")]);
   });
 
   it("çalışan ama frekans / duty bildirmeyen bobin: yalnız 'çalışıyor' (uydurma '0 Hz' / '%0' YOK)", async () => {
     const c = STM();
     c[1] = { ...c[1], frequencyHz: 0, dutyCycle: 0 };
     const u = await ekran(c);
-    expect(u.getByTestId("sensor-serit-2").props.children).toBe(`${T("kontrol.bobin.baslik", { id: 2 })} · ${T("sensor.serit.calisiyor")}`);
+    expect(satir(u, 2).getAllByText(T("sensor.serit.calisiyor"))).toHaveLength(1);
+    expect(satir(u, 2).queryAllByText(/Hz|%/)).toHaveLength(0);
   });
 
-  it("KRİTİK: ölçmeyen bobinin boş kartı ('Bağlı değil' / '—' kalabalığı) ÇİZİLMEZ", async () => {
-    const u = await ekran(STM());
-    expect(u.queryByText(T("sensor.bagliDegil"))).toBeNull();
-    expect(u.queryAllByText(T("kontrol.bobin.frekans"))).toHaveLength(0);
+  it("KRİTİK: cihaz hiç bağlı değilken boş eksen yerine ne yapılacağı yazar; bağlantı SONRADAN gelince grafik çizilir (geç gelen veri)", async () => {
+    const u = await ekran(STM().map((c) => ({ ...c, connected: false, running: false })));
+    expect(u.getAllByTestId("sensor-cihaz-yok")).toHaveLength(1);
+    expect(u.getAllByText(T("sensor.bos.metin"))).toHaveLength(1);
+    expect([grafik("magneticMt"), u.queryAllByTestId("kabin-sensoru-karti").length]).toEqual([null, 0]);
+    mockSnap = { coils: STM() };
+    await act(async () => u.rerender(<SensorMonitorScreen />));
+    await olc(u);
+    expect(u.queryAllByTestId("sensor-cihaz-yok")).toHaveLength(0);
+    expect([...grafik("magneticMt")!.visibleCoils]).toEqual([6]);
   });
 
   it("KARŞIT (ESP): kabin dışında alan ölçen bobin varsa çipler (kabin + o bobin) çizilir, grafik ikisini gösterir, çip kapatır", async () => {
     const c = [...STM(), { id: 8, connected: true, running: false, measuredFields: ["magneticMt", "objectTemp"], objectTemp: 30 }];
     const u = await ekran(c);
-    expect([...son().visibleCoils].sort()).toEqual([6, 8]);
+    expect([...grafik("magneticMt")!.visibleCoils].sort()).toEqual([6, 8]);
+    expect([...grafik("objectTemp")!.visibleCoils]).toEqual([8]);
     expect(u.getByLabelText(T("sensor.grafikGosterGizle", { id: 8 }))).toBeTruthy();
     expect(u.getByLabelText(T("sensor.kabinGrafikGosterGizle"))).toBeTruthy(); // INC-D-10 (Y306): kanal 6 = kabin sensörü, "Bobin 6" değil
     expect(u.queryByLabelText(T("sensor.grafikGosterGizle", { id: 1 }))).toBeNull();
     await act(async () => {
       fireEvent.press(u.getByLabelText(T("sensor.grafikGosterGizle", { id: 8 })));
     });
-    expect([...son().visibleCoils]).toEqual([6]);
-    // Ölçen bobinin kartı (sıcaklık değeriyle) KALIR.
-    expect(u.getByText("30.0 °C")).toBeTruthy();
+    expect([...grafik("magneticMt")!.visibleCoils]).toEqual([6]);
+    expect(grafik("objectTemp")).toBe(null); // çizecek bobin kalmadı: boş grafik durmaz
+    // Ölçen bobinin değeri tabloda KALIR.
+    expect(satir(u, 8).getByText("30,0 °C")).toBeTruthy();
+    // Kalan son çizgi kapatılmaz: ekran boş kalmaz.
+    await act(async () => {
+      fireEvent.press(u.getByLabelText(T("sensor.kabinGrafikGosterGizle")));
+    });
+    expect([...grafik("magneticMt")!.visibleCoils]).toEqual([6]);
   });
 
-  it("KARŞIT (TD2): alan doğrulanamayan bobinin kartı ve nedeni KALIR — ölçüm listesi boş olsa da (uyarı şeride gömülmez)", async () => {
+  it("KARŞIT (TD2): alan doğrulanamayan bobinin nedeni kendi satırında YAZAR — ölçüm listesi boş olsa da", async () => {
     const c = STM();
     c[0] = { ...c[0], measuredFields: [], alanDogrulanamadi: true };
     const u = await ekran(c);
-    expect(u.queryAllByText(T("kontrol.bobin.frekans"))).toHaveLength(1);
     expect(u.queryAllByText(alanDogrulanamadiMetni())).toHaveLength(1);
+    expect(satir(u, 1).queryAllByText(alanDogrulanamadiMetni())).toHaveLength(1);
   });
 });
 

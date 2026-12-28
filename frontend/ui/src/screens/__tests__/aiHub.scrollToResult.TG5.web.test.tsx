@@ -136,9 +136,11 @@ it("hata gelince sayfa oynamaz (hata kutusu düğmenin yanında)", async () => {
   expect(mockKaydir).not.toHaveBeenCalled();
 });
 
-it("kaynakta sonuç çizen HER kart işareti ilk çocuk olarak taşır (yeni modül işaretsiz eklenirse kırmızı)", () => {
-  const kaynak = readFileSync(resolve(__dirname, "../AiHubScreen.tsx"), "utf8");
-  const kart = kaynak.match(/<HistorySaveToggle sonuc=/g)!.length;
-  expect(kart).toBe(13);
-  expect(kaynak.match(/<ResultAnchor of=\{result!?\} \/>/g)).toHaveLength(kart);
+it("kaynakta sonuç çizen HER kart aynı sonuç panelinden geçer; panel kaydırma işaretini taşır (yeni modül işaretsiz eklenirse kırmızı)", () => {
+  const kaynak = readFileSync(resolve(__dirname, "../AiHubScreen.tsx"), "utf8").replace(/\r\n/g, "\n"); // Windows çekiminde CRLF
+  const panel = /\nfunction SonucPaneli\([\s\S]*?\n}\n/.exec(kaynak)![0];
+  expect(panel.match(/<ResultAnchor of=\{sonuc\} \/>/g)).toHaveLength(1);
+  expect(kaynak.match(/<ResultAnchor/g)).toHaveLength(1);
+  expect(kaynak.match(/<ResultPanel\b/g)).toHaveLength(1); // paneli atlayan sonuç kartı yok
+  expect(panel).toContain("<ResultPanel");
 });

@@ -182,6 +182,13 @@ export const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_KEY, {
 export interface AuthResult {
   ok: boolean;
   error?: string;
+  /** E-posta ile şifre uyuşmadı: hata sunucuya değil şifre kutusuna aittir. */
+  wrongCredentials?: boolean;
+}
+
+function isWrongCredentials(msg: string): boolean {
+  const m = msg.toLowerCase();
+  return m.includes("invalid login") || m.includes("invalid credentials");
 }
 
 /** Supabase hata mesajını kullanıcı-dostu Türkçe'ye çevir. */
@@ -197,7 +204,7 @@ function mapError(msg: string): string {
   // Doğrulama akışı kaldırıldığı için mesaj artık SADE: hesap doğrulanmamış olamaz
   // (Supabase autoconfirm açık). Kullanıcıyı olmayan bir e-postayı beklemeye yönlendirme.
   // Boşluk ipucu bilinçli: şifrenin sonundaki görünmez boşluk gerçek bir giriş hatası sebebiydi.
-  if (m.includes("invalid login") || m.includes("invalid credentials"))
+  if (isWrongCredentials(m))
     return i18n.t("giris.hata.epostaVeyaSifreHatali");
   if (m.includes("rate") || m.includes("too many") || m.includes("29 seconds") || m.includes("security purposes"))
     return i18n.t("giris.hata.cokFazlaDeneme");
@@ -254,7 +261,7 @@ export async function signInUser(email: string, password: string): Promise<AuthR
       email: (email || "").trim(),
       password: trimPw(password),
     });
-    if (error) return { ok: false, error: mapError(error.message) };
+    if (error) return { ok: false, error: mapError(error.message), wrongCredentials: isWrongCredentials(error.message) || undefined };
     return { ok: true };
   } catch (e: any) {
     return { ok: false, error: mapError(String(e?.message || e)) };

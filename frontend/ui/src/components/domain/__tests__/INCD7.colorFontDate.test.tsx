@@ -35,6 +35,7 @@ import { sonAnalizOzeti } from "@/utils/lastResult";
 import { takipSerisiKur } from "@/utils/followSeries";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
+import { colors } from "@/theme/tokens";
 
 const depo = { setItem: async () => undefined };
 const dil = (d: "tr" | "en") => act(async () => { await dilSec(d, depo); });
@@ -72,7 +73,6 @@ it("LangPicker: seçili dilin yazısı zemininde ≥ 4,5 : 1; seçili olmayan ze
   const secili = bicim(u.getByTestId("dil-secici-tr"));
   const yazi = bicim(u.getByText("Türkçe"));
   expect(karsitlik(String(yazi.color), String(secili.backgroundColor))).toBeGreaterThanOrEqual(4.5);
-  expect(secili.borderColor).toBe(secili.backgroundColor);
   const oteki = bicim(u.getByTestId("dil-secici-en"));
   expect(oteki.backgroundColor).toBeUndefined();
   expect([secili.minHeight, oteki.minHeight].every((h) => Number(h) >= 44)).toBe(true);
@@ -92,20 +92,23 @@ it("DriveModePicker: her yazı ≥ 12 px; kip yazısı kutusunun zemininde ≥ 4
     expect(b.height).toBeUndefined(); // sabit yükseklik üç satırı (no · kip · 🔒) kırpar
     expect(Number(b.minHeight)).toBeGreaterThanOrEqual(44);
     const y = within(kutu).getByText(kip);
-    expect(karsitlik(String(bicim(y).color), String(b.backgroundColor))).toBeGreaterThanOrEqual(4.5);
+    expect(karsitlik(String(bicim(y).color), String(b.backgroundColor ?? colors.surface))).toBeGreaterThanOrEqual(4.5); // boyasız kutu panelin zemininde
   }
 });
 
 it("CabinSensorCard: açıklama / doğrulanamadı uyarısı / konum yazıları 320 px telefonda da ≥ 12 px", async () => {
-  mockSnap = {
-    coils: [{ id: 6, magneticMt: 1.2, measuredFields: ["magneticMt"], alanDogrulanamadi: true }],
-    activeTreatment: { isActive: true },
-  };
-  const u = render(<CabinSensorCard />);
-  await act(async () => {});
-  const y = yazilar(u);
-  expect(y.length).toBeGreaterThanOrEqual(5); // başlık · değer · uyarı · açıklama · konum · düğme
-  expect(y.filter(([, p]) => !(p >= 12))).toEqual([]);
+  for (const alanDogrulanamadi of [true, false]) {
+    mockSnap = {
+      coils: [{ id: 6, magneticMt: 1.2, measuredFields: ["magneticMt"], alanDogrulanamadi }],
+      activeTreatment: { isActive: true },
+    };
+    const u = render(<CabinSensorCard />);
+    await act(async () => {});
+    const y = yazilar(u);
+    expect(y.length).toBeGreaterThanOrEqual(4); // başlık · değer + konum · uyarı ya da açıklama · düğme
+    expect(y.filter(([, p]) => !(p >= 12))).toEqual([]);
+    u.unmount();
+  }
 });
 
 const kayit = (gun: string, g: number) => ({ created_at: `2026-11-${gun}T10:00:00`, module_id: "incd7", confidence: g });

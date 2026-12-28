@@ -17,8 +17,19 @@ import {
   AD_KLINIK_ATLANDI_ANAHTARI, FirstLoginForm, adKlinikAtlandiMi, adKlinikSorulsunMu, adiBol,
 } from "@/components/domain/FirstLoginForm";
 
+/** Aynı düğmeye 0,4 sn içinde ikinci basış çift dokunuş sayılır; adımlar arasında o süre geçer. */
+let shift = 0;
+const realNow = Date.now.bind(Date);
+const later = () => { shift += 500; };
+/** Kart tek satır açılır; form «Yaz» ile gelir (tasarım s. 79). */
+function openForm(kart: React.ReactElement) {
+  const u = render(kart);
+  fireEvent.press(u.getByTestId("ilk-giris-ac"));
+  return u;
+}
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 beforeEach(async () => {
+  jest.spyOn(Date, "now").mockImplementation(() => realNow() + shift);
   mockGuncelle.mockReset();
   mockGuncelle.mockResolvedValue({ ok: true });
   await AsyncStorage.clear();
@@ -61,10 +72,11 @@ describe("adKlinikAtlandiMi / adiBol", () => {
 describe("FirstLoginForm — kart", () => {
   it("KRİTİK: veteriner — ad + klinik yazılır, YALNIZ bu alanlar kaydedilir, kart kapanır", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{}} onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{}} onBitti={bitti} />);
     expect(u.queryByText(t("ayarlar.ilkGiris.baslik"))).toBeTruthy();
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")), "Ada  Nur Demir");
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), " Pati Klinik ");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).toHaveBeenCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir", clinic_name: "Pati Klinik" });
     expect(bitti).toHaveBeenCalledTimes(1);
@@ -72,17 +84,18 @@ describe("FirstLoginForm — kart", () => {
 
   it("KRİTİK: ad BOŞKEN sunucuya gidilmez, neden söylenir, kart açık kalır", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" onBitti={bitti} />);
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).not.toHaveBeenCalled();
-    expect(u.queryByTestId("ilk-giris-hata")?.props.children).toBe(t("ayarlar.ilkGiris.adBos"));
+    expect(u.getByTestId("ilk-giris-hata")).toHaveTextContent(t("ayarlar.ilkGiris.adBos"));
     expect(bitti).not.toHaveBeenCalled();
   });
 
   it("KRİTİK (BG74): 'Adınızı yazın' uyarısı ad yazılınca kalkar; ad yine boşken Kaydet'e basılırsa geri gelir", async () => {
-    const u = render(<FirstLoginForm kip="researcher" onBitti={jest.fn()} />);
+    const u = openForm(<FirstLoginForm kip="researcher" onBitti={jest.fn()} />);
     const kutu = u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi"));
-    const kaydet = () => act(async () => void fireEvent.press(u.getByTestId("ilk-giris-kaydet")));
+    const kaydet = () => { later(); return act(async () => void fireEvent.press(u.getByTestId("ilk-giris-kaydet"))); };
     await kaydet();
     expect(u.queryAllByTestId("ilk-giris-hata")).toHaveLength(1);
     fireEvent.changeText(kutu, "Ada");
@@ -96,18 +109,20 @@ describe("FirstLoginForm — kart", () => {
   it("kayıt başarısızsa sunucunun (eşlenmiş) iletisi ya da genel 'güncellenemedi' söylenir; kart KAPANMAZ", async () => {
     const bitti = jest.fn();
     mockGuncelle.mockResolvedValueOnce({ ok: false, error: "Sunucuya ulaşılamadı." }).mockResolvedValueOnce({ ok: false });
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati"); // yazılacak alan var (INC-E-34 (3))
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
-    expect(u.queryByTestId("ilk-giris-hata")?.props.children).toBe("Sunucuya ulaşılamadı.");
+    expect(u.getByTestId("ilk-giris-hata")).toHaveTextContent("Sunucuya ulaşılamadı.");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
-    expect(u.queryByTestId("ilk-giris-hata")?.props.children).toBe(t("ayarlar.hesap.guncellenemedi"));
+    expect(u.getByTestId("ilk-giris-hata")).toHaveTextContent(t("ayarlar.hesap.guncellenemedi"));
     expect(bitti).not.toHaveBeenCalled();
   });
 
   it("araştırma: kurum alanı + institution yazılır; mevcut değerler kutularda; klavyede 'Bitti' kaydeder; boş kurum yazılmaz", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="researcher" profil={{ first_name: "Ada", last_name: "Demir", institution: "İKÇÜ" }} onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="researcher" profil={{ first_name: "Ada", last_name: "Demir", institution: "İKÇÜ" }} onBitti={bitti} />);
     expect(u.queryByText(t("ayarlar.ilkGiris.baslikArastirma"))).toBeTruthy();
     const kurum = u.getByLabelText(t("ayarlar.ilkGiris.kurumEtiketi"));
     expect(kurum.props.value).toBe("İKÇÜ");
@@ -117,13 +132,14 @@ describe("FirstLoginForm — kart", () => {
     expect(mockGuncelle).toHaveBeenLastCalledWith({ institution: "İKÇÜ" });
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")), "Ada Nur Demir");
     fireEvent.changeText(kurum, "  ");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir" }); // boş kurum yazılmaz
   });
 
   it("KRİTİK: 'Şimdi değil' kalıcı işareti yazar ve kartı kapatır (sunucuya gidilmez); işaret yazılamasa da kapanır", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" onBitti={bitti} />);
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-atla")); });
     expect(await AsyncStorage.getItem(AD_KLINIK_ATLANDI_ANAHTARI)).toBe("1");
     expect(bitti).toHaveBeenCalledTimes(1);
@@ -136,8 +152,9 @@ describe("FirstLoginForm — kart", () => {
   it("kaydederken düğmeler kilitli ve 'Kaydediliyor…' der", async () => {
     let coz: (v: unknown) => void = () => {};
     mockGuncelle.mockReturnValueOnce(new Promise((r) => (coz = r)));
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada" }} onBitti={jest.fn()} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada" }} onBitti={jest.fn()} />);
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(u.queryByText(t("ayarlar.kaydediliyor"))).toBeTruthy();
     expect(u.getByTestId("ilk-giris-atla").props.accessibilityState?.disabled ?? u.getByTestId("ilk-giris-atla").props.disabled).toBeTruthy();
@@ -149,29 +166,33 @@ describe("FirstLoginForm — kart", () => {
 describe("FirstLoginForm — INC-E-34 (3)", () => {
   it("KRİTİK E-G5b-5-3: ad DEĞİŞMEDİYSE ad alanları YAZILMAZ — Ayarlar'da ayrı girilmiş birleşik soyad ('Kaya Demir') bozulmaz", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{ first_name: "Ayşe", last_name: "Kaya Demir", full_name: "Ayşe Kaya Demir" }} onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{ first_name: "Ayşe", last_name: "Kaya Demir", full_name: "Ayşe Kaya Demir" }} onBitti={bitti} />);
     expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ayşe Kaya Demir"); // ARA: ön dolu
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle.mock.calls).toEqual([[{ clinic_name: "Pati" }]]);
     expect(bitti).toHaveBeenCalledTimes(1);
   });
 
   it("ad DEĞİŞTİYSE bölünüp yazılır (fazla boşluk değişiklik sayılmaz)", async () => {
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={jest.fn()} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={jest.fn()} />);
     const ad = u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi"));
     fireEvent.changeText(ad, "  Ada   Demir ");
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.klinikEtiketi")), "Pati");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).toHaveBeenLastCalledWith({ clinic_name: "Pati" });
     fireEvent.changeText(ad, "Ada Nur Demir");
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).toHaveBeenLastCalledWith({ first_name: "Ada Nur", last_name: "Demir", full_name: "Ada Nur Demir", clinic_name: "Pati" });
   });
 
   it("yazılacak değişiklik YOKSA (ad aynı, kurum boş) sunucuya gidilmez, kart kapanır", async () => {
     const bitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada Demir" }} onBitti={bitti} />);
+    later();
     await act(async () => { fireEvent.press(u.getByTestId("ilk-giris-kaydet")); });
     expect(mockGuncelle).not.toHaveBeenCalled();
     expect(bitti).toHaveBeenCalledTimes(1);
@@ -179,7 +200,7 @@ describe("FirstLoginForm — INC-E-34 (3)", () => {
 
   it("açıklama Ayarlar'daki GERÇEK bölüm adını söyler: veteriner 'Hesap ve klinik', araştırma 'Hesap ve kurum' (TR + EN)", async () => {
     const metin = (kip: "veterinarian" | "researcher") => {
-      const u = render(<FirstLoginForm kip={kip} onBitti={jest.fn()} />);
+      const u = openForm(<FirstLoginForm kip={kip} onBitti={jest.fn()} />);
       const m = u.toJSON() ? JSON.stringify(u.toJSON()) : "";
       u.unmount();
       return m;
@@ -199,7 +220,7 @@ describe("FirstLoginForm — INC-E-34 (3)", () => {
   });
 
   it("PUI-7 a: ad kutusunda 'İleri' odağı klinik / kurum kutusuna geçirir (klavye kapanmaz)", () => {
-    const u = render(<FirstLoginForm kip="researcher" onBitti={jest.fn()} />);
+    const u = openForm(<FirstLoginForm kip="researcher" onBitti={jest.fn()} />);
     // bileşik TextInput örnekleri (sahte `focus` ORTAK jest.fn — `mock.contexts` HANGİ kutunun odaklandığını söyler; G5H.form deseni)
     const [ad, kurum] = u.UNSAFE_getAllByType(TextInput);
     expect([ad.props.accessibilityLabel, kurum.props.accessibilityLabel]).toEqual([t("ayarlar.ilkGiris.adEtiketi"), t("ayarlar.ilkGiris.kurumEtiketi")]);
@@ -216,7 +237,7 @@ describe("FirstLoginForm — INC-E-34 (3)", () => {
 describe("INC-A-46 — profil kart çizildikten SONRA gelir", () => {
   it("KRİTİK SIRA: profilsiz çizim → profil gelir → kutular dolar; dokunmadan Kaydet adı YAZMAZ (taban yeni profil)", async () => {
     const onBitti = jest.fn();
-    const u = render(<FirstLoginForm kip="veterinarian" profil={null} onBitti={onBitti} />);
+    const u = openForm(<FirstLoginForm kip="veterinarian" profil={null} onBitti={onBitti} />);
     expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("");
     u.rerender(<FirstLoginForm kip="veterinarian" profil={{ full_name: "Ada  Demir", clinic_name: "" }} onBitti={onBitti} />);
     expect(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")).props.value).toBe("Ada Demir");
@@ -229,7 +250,7 @@ describe("INC-A-46 — profil kart çizildikten SONRA gelir", () => {
 
   it("KARŞIT: kullanıcının ELLE yazdığı ad / kurum geç gelen profille EZİLMEZ (taban yine güncellenir)", async () => {
     const onBitti = jest.fn();
-    const u = render(<FirstLoginForm kip="researcher" profil={undefined} onBitti={onBitti} />);
+    const u = openForm(<FirstLoginForm kip="researcher" profil={undefined} onBitti={onBitti} />);
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi")), "Ada Nur Demir");
     fireEvent.changeText(u.getByLabelText(t("ayarlar.ilkGiris.kurumEtiketi")), "İKÇÜ");
     u.rerender(<FirstLoginForm kip="researcher" profil={{ full_name: "Eski Ad", institution: "Eski Kurum" }} onBitti={onBitti} />);

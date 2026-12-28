@@ -8,7 +8,7 @@
  * false), GES rota kümesinde gizli → 0. Sahip kararı A-51: rota adına göre gizleme KALKAR; hata kartında ya da düğme
  * yoksa kayan düğme GÖRÜNÜR (Ö.4-Y8: durdurma hiçbir koşulda kaybolmaz).
  *
- * Gerçek olanlar: `AppShell`, `GlobalEmergencyStop`, `ErrorBoundary`, `DashboardScreen` (+ `CoilCard` vb.). Sahte olan:
+ * Gerçek olanlar: `AppShell`, `GlobalEmergencyStop`, `ErrorBoundary`, `DashboardScreen` (+ `CoilTable` vb.). Sahte olan:
  * canlı veri kaynağı (`useLiveData`), ağ/servisler, kabuk süsleri.
  *
  * KARŞIT (sahip 2026-09-12 "zaten bir sürü var"): Ana Ekran kendi düğmesini çizerken kayan kutu GİZLİ kalır (tek düğme).
@@ -87,7 +87,7 @@ function Patlayan(): React.ReactElement {
 }
 
 const kabuk = (rota: RouteKey, icerik: React.ReactNode) => (
-  <AppShell activeRoute={rota} title="T" subtitle="" onRouteChange={jest.fn()}>
+  <AppShell activeRoute={rota} onRouteChange={jest.fn()}>
     <ErrorBoundary key={rota}>{icerik}</ErrorBoundary>
   </AppShell>
 );

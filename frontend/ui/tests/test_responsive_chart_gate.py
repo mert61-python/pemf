@@ -14,7 +14,7 @@ BU KAPI kaynak-düzeyi ÇIPALARI kilitler; DAVRANIŞ jest ile ölçülür:
   · frontend/ui/src/utils/__tests__/cameraBox.test.ts (oran kilidi)
 
 ⚠️ NEDEN KAYNAK ÇIPASI DA GEREKLİ (ölçüldü): saf hesap testleri, bileşenin o hesabı KULLANMAYI
-bırakmasını yakalayamıyor. `RealtimeChart`teki `hesaplaPad(...)` çağrısı elle sabit PAD'e geri
+bırakmasını yakalayamıyor. Grafiğin `hesaplaPad(...)` çağrısı elle sabit PAD'e geri
 çevrildiğinde jest süiti YEŞİL kalıyordu; bağlantıyı bu dosya kilitler.
 """
 
@@ -54,12 +54,19 @@ def _oku(bagil: str) -> str:
 
 
 def test_KRITIK_realtime_grafik_bosluklari_genislikten_turer():
-    src = _oku("components/visual/RealtimeChart.tsx")
-    assert src.count("hesaplaPad(width, showTemp)") == 2, (
-        "RealtimeChart'ın web ve native dallarının İKİSİ de hesaplaPad kullanmalı "
-        "(sabit PAD 320 px'te çizim alanını 200 px'e düşürüyordu)."
+    # TG2b: ne çizileceği tek yerde (`chartModel`) hesaplanır; tuval ve SVG aynı sonucu çizer.
+    model = _oku("components/visual/chartModel.ts")
+    assert model.count("hesaplaPad(width, fontSize,") == 1, (
+        "Eksen boşlukları hesaplaPad'den gelmeli (sabit PAD 320 px'te çizim alanını 200 px'e düşürüyordu)."
     )
-    assert "top: 20, right: 60, bottom: 40, left: 60" not in src, "sabit PAD geri gelmiş"
+    src = _oku("components/visual/RealtimeChart.tsx")
+    assert src.count("chartModel({") == 1 and "paint(ctx, model," in src and "<SvgChart model={model}" in src, (
+        "Web ve native dallarının İKİSİ de aynı chartModel sonucunu çizmeli."
+    )
+    for kaynak in (model, src):
+        assert not re.search(r"\bleft:\s*\d", kaynak) and not re.search(r"\bright:\s*\d", kaynak), (
+            "sabit PAD geri gelmiş"
+        )
 
 
 def test_KRITIK_web_tuvali_DPR_ile_kurulur():

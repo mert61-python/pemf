@@ -18,7 +18,11 @@ import { StyleSheet, Text, View } from "react-native";
 import { Zap } from "lucide-react-native";
 
 import { useLiveData } from "@/context/LiveDataContext";
-import { colors, rf, rs, spacing } from "@/theme/tokens";
+import { Badge } from "@/components/ui/Badge";
+import { Panel } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import type { EFieldLive } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 import { ondalikMetni } from "@/i18n/lang";
@@ -33,6 +37,7 @@ const oranYuvarla = (v: number): number => Math.round(v * 100) / 100;
 
 export function EFieldBar() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { snapshot } = useLiveData();
   const e = (snapshot as { eField?: EFieldLive | null } | null)?.eField ?? null;
 
@@ -91,104 +96,83 @@ export function EFieldBar() {
     : kediTumVucut ? t("kontrol.efield.tumVucut") : kediOrgan ? t("kontrol.efield.hedefOrgan") : t("kontrol.efield.tumor");
   const cevreMetni = e.ortam === "kuyu" ? t("kontrol.efield.cevreKuyular") : kediOrgan ? t("kontrol.efield.vucudunKalani") : t("kontrol.efield.saglikli");
 
+  /** Tek satırda (kedi Tüm Vücut, çevresi olmayan petri) çubuk çizilmez: karşılaştıracağı değer yok, kendi tepesine göre hep dolu görünürdü. */
+  const cevreVar = !(kediTumVucut || (tumPetri && healthy === null));
+
   return (
-    <View style={styles.card} accessibilityLabel={t("kontrol.efield.etiket")}>
-      <View style={styles.head}>
-        <Zap size={rs(16)} color={colors.warning} />
-        <Text style={styles.title}>{t("kontrol.efield.baslik")}</Text>
-        <Text style={stale ? styles.stale : styles.live}>{stale ? t("kontrol.efield.duraklandi") : t("kontrol.efield.canli")}</Text>
-      </View>
-      {/* ODK6 (istem 45): ODAK seansında E = sürülen planın E'si (hesaplanan; E ölçülmedi). ODK10: petri → kuyu SIVISI içinde; diğer → havada.
-          Y369: eski vekil model ("yaklaşık") etiketi kalktı — backend yalnız `kaynak: "cst"` gönderir; kaynaksız değere kaynak etiketi YAZILMAZ. */}
-      {e.kaynak === "cst" && e.ortam === "kuyu" ? (
-        <Text testID="efield-cst-kuyu" style={styles.foot}>{t("kontrol.efield.cstKuyu")}</Text>
-      ) : e.kaynak === "cst" ? (
-        <Text testID="efield-cst" style={styles.foot}>{kediTumVucut || kediOrgan ? t("kontrol.efield.cstKedi") : t("kontrol.efield.cst")}</Text>
-      ) : null}
+    <View accessibilityLabel={t("kontrol.efield.etiket")}>
+      <Panel
+        icon={<Zap />} title={t("kontrol.efield.baslik")}
+        action={<Badge tone={stale ? "neutral" : "good"} label={stale ? t("kontrol.efield.duraklandi") : t("kontrol.efield.canli")} />}
+      >
+        {/* AP-15: petri ODAK (ortam "kuyu") E'si HEDEF kuyu ve ÇEVRE kuyulardır — "Tümör / Sağlıklı" yanıltıcıydı. */}
+        <Row label={hedefMetni} value={cancer} pct={cevreVar ? pct(cancer) : null} tint={colors.accent} fmt={fmt} />
+        {cevreVar ? <Row label={cevreMetni} value={healthy} pct={pct(healthy)} tint={colors.data} fmt={fmt} /> : null}
 
-      {/* AP-15: petri ODAK (ortam "kuyu") E'si HEDEF kuyu ve ÇEVRE kuyulardır — "Tümör / Sağlıklı" yanıltıcıydı. */}
-      <Row
-        label={hedefMetni}
-        value={cancer}
-        pct={pct(cancer)}
-        tint={colors.danger}
-        fmt={fmt}
-      />
-      {kediTumVucut || (tumPetri && healthy === null) ? null : (
-        <Row
-          label={cevreMetni}
-          value={healthy}
-          pct={pct(healthy)}
-          tint={colors.success}
-          fmt={fmt}
-        />
-      )}
-
-      {/* UX-038: iki değer varsa yorum — "Tümör 0,0835 · Sağlıklı 0,0962" tek başına okunmuyordu (sağlıklı yüksek = odak yok).
-          Çevre 0 / yoksa bölme yapılmaz, yorum uydurulmaz. */}
-      {cancer !== null && healthy !== null && healthy > 0 ? (
-        <Text testID="efield-oran" style={styles.foot}>
-          {oranYuvarla(cancer / healthy) >= ODAK_ORANI
-            ? t("ai.efield.oranOdak", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })
-            : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
-        </Text>
-      ) : null}
-      {/* Özet KRİTİK metin (`kontrol.efield.ozet`, tools/i18n/critical-keys.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
-          kolu ayrı anahtarla YAPILMAZ (kritik metni listeden kaçırırdı) → KRİTİK-ADAY (Σduty'siz değer) raporda; D değiştirene dek AYNEN. */}
-      <Text style={styles.foot}>
-        {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}
-      </Text>
-      {e.activeCoils === 0 && (
-        <Text style={styles.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text>
-      )}
+        {/* UX-038: iki değer varsa yorum — "Tümör 0,0835 · Sağlıklı 0,0962" tek başına okunmuyordu (sağlıklı yüksek = odak yok).
+            Çevre 0 / yoksa bölme yapılmaz, yorum uydurulmaz. */}
+        {cancer !== null && healthy !== null && healthy > 0 ? (
+          <Text testID="efield-oran" style={s.comment}>
+            {oranYuvarla(cancer / healthy) >= ODAK_ORANI
+              ? t("ai.efield.oranOdak", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })
+              : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
+          </Text>
+        ) : null}
+        {/* Özet KRİTİK metin (`kontrol.efield.ozet`, tools/i18n/critical-keys.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
+            kolu ayrı anahtarla YAPILMAZ (kritik metni listeden kaçırırdı) → KRİTİK-ADAY (Σduty'siz değer) raporda; D değiştirene dek AYNEN. */}
+        <Text style={s.foot}>{t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}</Text>
+        {e.activeCoils === 0 ? <Text style={s.foot}>{t("kontrol.efield.bobinlerDurdu")}</Text> : null}
+        {/* ODK6 (istem 45): ODAK seansında E = sürülen planın E'si (hesaplanan; E ölçülmedi). ODK10: petri → kuyu SIVISI içinde; diğer → havada.
+            Y369: eski vekil model ("yaklaşık") etiketi kalktı — backend yalnız `kaynak: "cst"` gönderir; kaynaksız değere kaynak etiketi YAZILMAZ. */}
+        {e.kaynak === "cst" && e.ortam === "kuyu" ? (
+          <Text testID="efield-cst-kuyu" style={s.foot}>{t("kontrol.efield.cstKuyu")}</Text>
+        ) : e.kaynak === "cst" ? (
+          <Text testID="efield-cst" style={s.foot}>{kediTumVucut || kediOrgan ? t("kontrol.efield.cstKedi") : t("kontrol.efield.cst")}</Text>
+        ) : null}
+      </Panel>
     </View>
   );
 }
 
 function Row({ label, value, pct, tint, fmt }: {
-  label: string; value: number | null; pct: number; tint: string; fmt: (v: number | null) => string;
+  label: string;
+  value: number | null;
+  /** Çubuğun doluluğu; `null` → çubuk yok. */
+  pct: number | null;
+  tint: string;
+  fmt: (v: number | null) => string;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   return (
     <View
-      style={styles.row}
+      style={s.row}
       accessibilityLabel={t("kontrol.efield.satirEtiketi", { label, deger: value === null ? fmt(value) : `${fmt(value)} ${E_BIRIMI}` })}
     >
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${pct}%`, backgroundColor: tint }]} />
+      <View style={s.line}>
+        <Text style={s.label}>{label}</Text>
+        <Text style={s.value}>{fmt(value)}</Text>
+        {/* Y306 (tezgâh 4c): değer BİRİMLİ (V/m, tepe |E|) — ölçüm / hesap yokken ('—') birim yazılmaz */}
+        {value === null ? null : <Text style={s.unit} testID="efield-birim">{E_BIRIMI}</Text>}
       </View>
-      <Text style={[styles.value, { color: tint }]}>{fmt(value)}</Text>
-      {/* Y306 (tezgâh 4c): değer BİRİMLİ (V/m, tepe |E|) — ölçüm / hesap yokken ('—') birim yazılmaz */}
-      {value === null ? <View style={styles.birim} /> : <Text style={styles.birim} testID="efield-birim">{E_BIRIMI}</Text>}
+      {pct === null ? null : (
+        <View style={s.track} testID="efield-cubuk">
+          <View style={[s.fill, { width: `${pct}%`, backgroundColor: tint }]} />
+        </View>
+      )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.panel,
-    borderRadius: rs(14),
-    padding: rs(14),
-    gap: rs(8),
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  title: { flex: 1, color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  live: { color: colors.success, fontSize: rf(11), fontWeight: "700" },
-  stale: { color: colors.textMuted, fontSize: rf(11), fontWeight: "700" },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  label: { width: rs(64), color: colors.textMuted, fontSize: rf(12) },
-  track: {
-    flex: 1,
-    height: rs(10),
-    borderRadius: rs(5),
-    backgroundColor: colors.bg,
-    overflow: "hidden",
-  },
-  fill: { height: "100%", borderRadius: rs(5) },
-  value: { width: rs(66), textAlign: "right", fontSize: rf(12), fontWeight: "700" },
-  birim: { width: rs(30), color: colors.textMuted, fontSize: rf(11) }, // rf(9|10) cırcırı: en az 11
-  foot: { color: colors.textMuted, fontSize: rf(11) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    row: { gap: d.space.xs },
+    line: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: d.space.xs },
+    label: { flexGrow: 1, flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    value: { color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    unit: { color: colors.textSecondary, fontSize: d.type.small },
+    track: { height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: "hidden" },
+    fill: { height: "100%", borderRadius: radius.pill },
+    comment: { color: colors.text, fontSize: d.type.body },
+    foot: { color: colors.textSecondary, fontSize: d.type.small },
+  });

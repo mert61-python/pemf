@@ -8,7 +8,8 @@
 import React from "react";
 import { StyleSheet } from "react-native";
 import { render } from "@testing-library/react-native";
-import { typography } from "@/theme/tokens";
+import { getDesign } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { SessionProgressCard } from "../SessionProgressCard";
 
 const temel = {
@@ -22,37 +23,37 @@ const temel = {
   onStop: () => {},
   onEmergencyStop: () => {},
 };
+/** jest penceresi (750 px) telefon düzeni. */
+const FIGURE = getDesign({ phone: true, owner: false, large: false }).type.figure;
 const boyut = (e: { props: { style?: unknown } }) => (StyleSheet.flatten(e.props.style as never) as { fontSize: number }).fontSize;
 
 describe("SHP-13 d — 100 dakikanın üstündeki süre kesilmez", () => {
-  it("KRİTİK: altı karakterlik kalan süre ('175:17') başlık boyundan KÜÇÜK yazılır, tek satır", () => {
+  it("KRİTİK: altı karakterlik kalan süre ('175:17') normal süre boyundan KÜÇÜK yazılır, tek satır", () => {
     const u = render(<SessionProgressCard {...temel} durationSec={10800} remainingSec={175 * 60 + 17} elapsedSec={300} />);
     const kalan = u.getByText("175:17");
-    expect(boyut(kalan)).toBeLessThan(typography.title);
+    expect(boyut(kalan)).toBeLessThan(FIGURE);
     expect(kalan.props.numberOfLines).toBe(1);
   });
 
   it("son dakikada kalan süre kırmızı (yeniden düzenlenen stil dizisinde renk kuralı AYNEN)", () => {
     const u = render(<SessionProgressCard {...temel} durationSec={600} remainingSec={45} elapsedSec={555} />);
-    expect((StyleSheet.flatten(u.getByText("00:45").props.style) as { color: string }).color).toBe("#ef4444");
+    expect((StyleSheet.flatten(u.getByText("00:45").props.style) as { color: string }).color).toBe(colors.dangerText);
   });
 
-  it("beş karakterlik süre ('25:00') başlık boyunda kalır", () => {
+  it("beş karakterlik süre ('25:00') normal boyda kalır", () => {
     const u = render(<SessionProgressCard {...temel} durationSec={3000} remainingSec={1500} elapsedSec={1500} />);
-    expect(boyut(u.getAllByText("25:00")[0])).toBe(typography.title);
+    expect(boyut(u.getAllByText("25:00")[0])).toBe(FIGURE);
   });
 
-  it("KRİTİK: ortadaki yüzde bloğu süre bloklarından dar (esneklik payı < 1)", () => {
+  it("KRİTİK: yüzde süreye yer bırakır — satır sığmayınca sarar, süre bloğu daralmaz", () => {
     const u = render(<SessionProgressCard {...temel} remainingSec={600} elapsedSec={600} />);
-    type Dugum = { parent?: unknown; props?: { style?: unknown } };
-    let n: Dugum | undefined = u.getByText("%8") as unknown as Dugum;
-    let esnek: number | undefined;
-    for (let i = 0; i < 6 && n; i++) {
-      const st = StyleSheet.flatten(n.props?.style as never) as { flex?: number } | undefined;
-      if (st && st.flex !== undefined) { esnek = st.flex; break; }
-      n = n.parent as typeof n;
+    type Dugum = { parent: Dugum | null; props: { style?: unknown } };
+    const satir = u.getByText("%8").parent as unknown as Dugum;
+    let n: Dugum | null = satir;
+    while (n && (StyleSheet.flatten(n.props.style as never) as { flexDirection?: string } | undefined)?.flexDirection !== "row") n = n.parent;
+    expect(StyleSheet.flatten(n!.props.style as never)).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    for (let b = u.getAllByText("10:00")[0].parent as unknown as Dugum | null; b && b !== n; b = b.parent) {
+      expect(StyleSheet.flatten(b.props.style as never) ?? {}).not.toHaveProperty("flexShrink");
     }
-    expect(esnek).toBeDefined();
-    expect(esnek!).toBeLessThan(1);
   });
 });

@@ -9,6 +9,7 @@
     "varsayilanSebep": "Tıbbi kayıt veritabanı hazır değil; yeni seans başlatılamaz."
   },
   "kurtarma": {
+    "aciklamaKisa": "Bilgisayar bozulursa kayıtlar yalnız bu anahtarla açılır.",
     "aciklamaSade": "Bilgisayar bozulursa kayıtlarınız yalnız bu yedek anahtarla (kurtarma kodu) açılır; bir kopyasını bilgisayarın dışında saklayın.",
     "baslik": "Kayıtlarınızın yedek anahtarını saklayın",
     "dogrula": "Doğrula",
@@ -31,7 +32,7 @@
     "sonraHatirlatEtiketi": "Sonra hatırlat: bu açılışta gizler, uygulama yeniden açılınca geri gelir",
     "soruAlinamadi": "Doğrulama sorusu alınamadı — pencereyi kapatıp yeniden açın.",
     "talimat": "Bu kodu kâğıda yazıp evinizde ya da iş yerinizde güvenli bir yere koyun; isterseniz parola yöneticinize de kaydedin. Kodu yalnızca bu bilgisayarda bırakmayın.",
-    "telefonSatiri": "Bilgisayarda bekleyen güvenlik işi var ›",
+    "telefonSatiri": "Bilgisayarda bekleyen güvenlik işi var",
     "usbKaydet": "USB belleğe kaydet ({{surucu}})",
     "usbYok": "USB belleğe kaydetmek için belleği takın ve bu pencereyi yeniden açın.",
     "yazdir": "Yazdır"

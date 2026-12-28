@@ -49,7 +49,10 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { herBolumde, tumBolumlerMetni } from "./settingsRig";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { bilgisayarPenceresi, herBolumde, tumBolumlerMetni } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -92,7 +95,7 @@ it("KRİTİK SHP-8 a: ESP KAPALIYKEN Ayarlar'ın HİÇBİR bölümünde bakım k
   // Eski bakım kartının başlığı / açıklaması katalogdan da silindi (INC-D-55; geri gelmesini ölü anahtar kapısı yakalar)
   expect(m.includes(t("ayarlar.bakim.selfTestDugme"))).toBe(false);
   const nerede: string[] = [];
-  await herBolumde(s, (b) => { if (s.metin().includes(t("ayarlar.bakim.pwmDugme"))) nerede.push(b); });
+  await herBolumde(s, (b) => { if (s.metin().includes(t("ayarlar.bakim.pwmBaslik"))) nerede.push(b); });
   expect(nerede).toEqual(["ayar-bolum-servis"]);
 });
 
@@ -113,11 +116,13 @@ it("KRİTİK: seans sürüyorsa (söküm kapısı reddi) ya da onay reddedilirse
   await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
   mockSokumIzni = true;
   mockOnay = false;
+  laterPress();
   await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
   await s.bosalt(5);
   expect(istekler.filter((i) => i.yol === "/hardware/selftest")).toEqual([]);
   mockOnay = true;
   selfTestYaniti = { status: "error" };
+  laterPress();
   await s.metneTikla(t("ayarlar.bakim.selfTestDugme"));
   await s.bosalt(5);
   expect(mockToast).toHaveBeenCalledWith(t("ayarlar.bakim.selfTestGonderilemedi"), "error");

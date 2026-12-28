@@ -9,6 +9,8 @@ import { render } from "@testing-library/react-native";
 const mockLive: { snapshot: any } = { snapshot: null };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockLive }));
 
+import { StyleSheet } from "react-native";
+import { colors } from "@/theme/tokens";
 import { EFieldBar } from "../EFieldBar";
 
 const ciz = (over: Record<string, unknown>) => {
@@ -47,4 +49,20 @@ it("fantom seansı değişmedi: 'Tümör' / 'Sağlıklı'", () => {
   const u = ciz({ kip: "FANTOM", healthy: 0.04 });
   expect(u.getByText("Tümör")).toBeTruthy();
   expect(u.getByText("Sağlıklı")).toBeTruthy();
+});
+
+it("KRİTİK: karşılaştıracağı değer olmayan tek satırda çubuk YOK, sayı kalır (hep dolu ve kırmızı görünürdü)", () => {
+  for (const tek of [{ kip: "KEDI_TV" }, { kip: "TUM_PETRI", ortam: "kuyu" }]) {
+    const u = ciz(tek);
+    expect(u.getByText("0,0562")).toBeTruthy();
+    expect(u.queryAllByTestId("efield-cubuk")).toHaveLength(0);
+    u.unmount();
+  }
+});
+
+it("KARŞIT: iki değerde ikisinin de çubuğu var, uzunlukları sayılarının oranında; kırmızı kullanılmaz", () => {
+  const u = ciz({ kip: "KEDI_ORGAN", healthy: 0.03, cancer: 0.06 });
+  const cubuk = u.getAllByTestId("efield-cubuk").map((b) => StyleSheet.flatten((b.children[0] as { props: { style: object } }).props.style) as { width: string; backgroundColor: string });
+  expect(cubuk.map((b) => b.width)).toEqual(["100%", "50%"]);
+  expect(cubuk.map((b) => b.backgroundColor)).toEqual([colors.accent, colors.data]);
 });

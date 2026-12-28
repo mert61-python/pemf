@@ -1,31 +1,52 @@
 // Author: mertaygn, cglrgrkn
 /**
- * AuthScreen — operatör giriş/kayıt ekranı (web + mobil, tek kod).
- * Koyu-premium tasarım: aurora-glow arka plan, logo, sekmeli giriş/kayıt, canlı şifre-kural göstergesi.
- * .edu e-postası → sonraki profil-seçimde araştırma modu açılır (bilgilendirme ipucu gösterilir).
+ * Giriş · kayıt · şifre sıfırlama (web + telefon, tek kod; tasarım s. 128–131, 158). Geniş pencerede solda ürünün kabini, sağda form; kayıt
+ * iki sütunlu panel. Eksik ve yanlış kutunun nedeni kutunun ALTINDA, sunucu hatası düğmenin üstünde yazar.
  */
-import { useRef, useState } from "react";
-import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, Image,
-  ActivityIndicator, ScrollView, KeyboardAvoidingView, useWindowDimensions,
-} from "react-native";
-import Svg, { Defs, RadialGradient, Stop, Rect } from "react-native-svg";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { type RefObject, useRef, useState } from "react";
+import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Mail, Lock, Eye, EyeOff, Check, X, ArrowRight, GraduationCap, User, Phone, Building2, MapPin, Home, Stethoscope } from "lucide-react-native";
-import type { ComponentType } from "react";
-import { colors, spacing, radius, typography, rf, rs, touch } from "@/theme/tokens";
-import { localeUpperCase } from "@/utils/localeUpperCase";
-import { passwordChecks, isPasswordValid, isEmailValid, isResearchEmail } from "@/services/authApi";
-import { signUpUser, signInUser, sendPasswordReset } from "@/services/supabaseAuth";
+import { ArrowLeft, Check, Circle, CircleCheck, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+
+import { LangPicker } from "@/components/domain/LangPicker";
+import { Button } from "@/components/ui/Button";
+import { CabinDrawing } from "@/components/ui/CabinDrawing";
+import { CABIN_VIEW } from "@/components/ui/cabinPaths";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { LangPicker } from "@/components/domain/LangPicker";
-import { useTranslation } from "react-i18next";
+import { IconButton } from "@/components/ui/IconButton";
+import { InfoLine } from "@/components/ui/InfoLine";
+import { Notice } from "@/components/ui/Notice";
+import { TextField, type TextFieldProps } from "@/components/ui/TextField";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { useResponsive } from "@/hooks/useResponsive";
+import { isEmailValid, isPasswordValid, isResearchEmail, passwordChecks } from "@/services/authApi";
+import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 const LOGO = require("../../assets/icon.png");
 
 type Mode = "login" | "register" | "reset";
+type Field = "firstName" | "lastName" | "email" | "password" | "confirm";
+
+/** Kabin çizimi ile formun yan yana sığdığı en dar pencere. */
+const SPLIT_MIN = 1100;
+/** Kayıt panelinin iki sütuna ayrıldığı en dar pencere. */
+const TWO_COLUMNS_MIN = 900;
+/** Sol yarıda çizimin dışında kalan yükseklik: marka, ürün cümlesi, boşluklar. */
+const AROUND_CABIN = 320;
+const CABIN_RATIO = CABIN_VIEW.width / CABIN_VIEW.height;
+const MIN_CABIN = 210;
+/** Çizim, kutuları ekranın altına itmeyecek kadar yer varsa durur. */
+const CABIN_MIN_HEIGHT = 760;
+const ALL_COILS = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
+const LIT_COILS = [4, 5, 7];
+
+const trimEnds = (v: string) => v.replace(/^\s+|\s+$/g, "");
 
 /**
  * CH1 · Y151 (çoklu hesap): `hesapEkleme` → "Hesap ekle" kipi. Etkin hesap bu cihazda AÇIK KALIR (park edildi); giriş yapılan yeni hesap
@@ -36,13 +57,17 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   hesapEkleme?: boolean; onVazgec?: () => void; sessionEnded?: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const d = useDesign();
+  const { width } = useResponsive();
   const insets = useSafeAreaInsets();
-  const { width: winW, height: winH } = useWindowDimensions();
+  // Yüzen ACİL DURDUR çubuğu görünürken formun sonu altında kalmasın.
+  const [stopHeight, setStopHeight] = useState(0);
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  // Kayıt profili (yalnız Kayıt Ol modunda) — Supabase user_metadata'ya yazılır.
+  // Kayıt profili (yalnız Kayıt ol kipinde) — Supabase user_metadata'ya yazılır.
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [title, setTitle] = useState("");         // ünvan (örn. Vet. Hekim)
@@ -56,15 +81,16 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const [loading, setLoading] = useState(false);
   // Klavye "Git/Bitti" tuşu devre-dışı butonu ATLAYIP submit'i çağırabildiği için senkron kilit.
   const submittingRef = useRef(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");                      // olumlu mesaj (yeşil)
-  const pwRef = useRef<TextInput>(null);       // klavye "İleri" → şifreye odak
-  const confirmRef = useRef<TextInput>(null);  // klavye "İleri" → şifre-tekrara odak
-  // Kayıt profil alanları klavye "İleri" odak zinciri (ad→soyad→…→e-posta; klinik→şehir→…→gönder).
-  const emailRef = useRef<TextInput>(null);
+  const [error, setError] = useState("");                                      // sunucunun yanıtı
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});    // kutunun altında yazanlar
+  const [notice, setNotice] = useState("");                                    // olumlu mesaj (yeşil)
+  // Klavye "İleri" odak zinciri (ad → soyad → … → e-posta → şifre → tekrar; klinik → şehir → … → gönder).
   const lastNameRef = useRef<TextInput>(null);
   const titleRef = useRef<TextInput>(null);
   const phoneRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const pwRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInput>(null);
   const clinicNameRef = useRef<TextInput>(null);
   const cityRef = useRef<TextInput>(null);
   const districtRef = useRef<TextInput>(null);
@@ -73,39 +99,37 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
 
   const isRegister = mode === "register";
   const isReset = mode === "reset";
-  const showRules = isRegister;                // yeni-şifre kuralları yalnız KAYIT'ta (reset = e-posta linki)
   const checks = passwordChecks(password);
-  const emailOk = isEmailValid(email);
-  const pwOk = isPasswordValid(password);
   const confirmOk = !isRegister || (confirm.length > 0 && confirm === password);
-  const isResearchReg = isRegister && isResearchEmail(email); // .edu: "Klinik" yerine "Kurum" yazar
-  // Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7) — hayvan sahibinin kliniği yoktur).
-  const profileOk = !isRegister || !!(firstName.trim() && lastName.trim());
-  /** BG18 · BG36: gönderilemiyorsa İLK eksik. Basınca hata olarak, kayıtta basmadan da düğmenin üstünde yazar — düğme sessizce ölü kalmaz. */
-  const eksik = ((): string | null => {
-    if (!profileOk) return t("giris.hata.adSoyadEksik");
-    if (!emailOk) return email.trim() ? t("giris.hata.gecersizEposta") : t("giris.hata.epostaYaz");
-    if (isRegister && !pwOk) return t("giris.hata.sifreKurallari");
-    if (!confirmOk) return confirm ? t("giris.hata.sifrelerEslesmiyor") : t("giris.hata.sifreTekrarYaz");
-    return mode === "login" && password.length === 0 ? t("giris.hata.sifreGir") : null;
-  })();
-  const canSubmit = !eksik && !loading;
+
+  /** Eksik ya da yanlış kutular; sıra ekrandaki sıradır. Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7)). */
+  const problems: [Field, string][] = [];
+  if (isRegister && !(firstName.trim() && lastName.trim())) problems.push([firstName.trim() ? "lastName" : "firstName", t("giris.hata.adSoyadEksik")]);
+  if (!isEmailValid(email)) problems.push(["email", email.trim() ? t("giris.hata.gecersizEposta") : t("giris.hata.epostaYaz")]);
+  if (isRegister && !isPasswordValid(password)) problems.push(["password", t("giris.hata.sifreKurallari")]);
+  if (!confirmOk) problems.push(["confirm", confirm ? t("giris.hata.sifrelerEslesmiyor") : t("giris.hata.sifreTekrarYaz")]);
+  if (mode === "login" && password.length === 0) problems.push(["password", t("giris.hata.sifreGir")]);
+  /** BG18 · BG36: gönderilemiyorsa İLK eksik; kayıtta basmadan da düğmenin üstünde yazar — düğme sessizce ölü kalmaz. */
+  const missing = problems[0]?.[1];
+
+  const clearErrors = () => { setError(""); setErrors({}); };
+  /** Kutuya yazmaya başlayınca hatalar silinir. */
+  const edit = (set: (v: string) => void) => (v: string) => { set(v); clearErrors(); };
 
   const switchMode = (m: Mode) => {
     setMode(m);
-    setError("");
+    clearErrors();
     setConfirm("");
-    // Mod değişince kayıt profil alanlarını temizle (giriş↔kayıt geçişinde eski değerler kalmasın).
+    // Kip değişince kayıt profil alanlarını temizle (giriş ↔ kayıt geçişinde eski değerler kalmasın).
     setFirstName(""); setLastName(""); setTitle(""); setPhone("");
     setClinicName(""); setClinicPhone(""); setCity(""); setDistrict(""); setAddress("");
-    if (m !== "login") setNotice(""); // sıfırlama/doğrulama bilgisi login'e taşınır, diğerlerinde temizlenir
+    if (m !== "login") setNotice(""); // sıfırlama bilgisi girişe taşınır, diğerlerinde temizlenir
   };
 
   const submit = async () => {
-    // YENİDEN-GİRİŞ KİLİDİ: buton `loading` iken devre dışı, AMA klavyedeki "Git/Bitti" tuşu
-    // (`onSubmitEditing`) submit'i DOĞRUDAN çağırdığından butonu atlıyordu → arka arkaya iki
-    // kayıt/giriş isteği (Supabase rate-limit hatası, çift hesap denemesi). Ref ile kapıla:
-    // state güncellemesi asenkron olduğundan `loading` tek başına yeterli değil.
+    // YENİDEN-GİRİŞ KİLİDİ: buton `loading` iken devre dışı, AMA klavyedeki "Git/Bitti" tuşu (`onSubmitEditing`) submit'i DOĞRUDAN
+    // çağırdığından butonu atlıyordu → arka arkaya iki kayıt / giriş isteği (Supabase hız sınırı hatası, çift hesap denemesi). Ref ile
+    // kapıla: state güncellemesi asenkron olduğundan `loading` tek başına yeterli değil.
     if (submittingRef.current) return;
     submittingRef.current = true;
     try {
@@ -116,11 +140,15 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   };
 
   const doSubmit = async () => {
-    setError(""); setNotice("");
-    if (eksik) { setError(eksik); return; }
+    clearErrors(); setNotice("");
+    if (problems.length > 0) {
+      // "Şifreler eşleşmiyor" kutunun altında zaten canlı yazar.
+      setErrors(Object.fromEntries(problems.filter(([field]) => field !== "confirm" || !confirm)));
+      return;
+    }
     setLoading(true);
 
-    // Şifre sıfırlama — e-postaya bağlantı gider; yeni şifre onay-sayfasında belirlenir (Supabase).
+    // Şifre sıfırlama — e-postaya bağlantı gider; yeni şifre onay sayfasında belirlenir (Supabase).
     if (isReset) {
       const r = await sendPasswordReset(email);
       setLoading(false);
@@ -147,8 +175,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
         address: address.trim(),
       });
       setLoading(false);
-      // Kayıt başarılıysa oturum zaten açıldı → AuthContext.onAuthStateChange uygulamayı
-      // OTOMATİK açar. Kullanıcıyı login formuna geri atıp e-posta beklettirmiyoruz.
+      // Kayıt başarılıysa oturum zaten açıldı → AuthContext.onAuthStateChange uygulamayı OTOMATİK açar.
       if (!r.ok) setError(r.error || t("giris.hata.kayitBasarisiz"));
       return;
     }
@@ -156,456 +183,362 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
     // Giriş — başarıda AuthContext (onAuthStateChange) uygulamayı OTOMATİK açar.
     const r = await signInUser(email, password);
     setLoading(false);
-    if (!r.ok) setError(r.error || t("giris.hata.girisBasarisiz"));
+    if (r.ok) return;
+    if (r.wrongCredentials) setErrors({ password: r.error });
+    else setError(r.error || t("giris.hata.girisBasarisiz"));
   };
 
-  const showResearchHint = isRegister && email.length > 3 && isResearchEmail(email);
+  // .edu: "Klinik" yerine "Kurum" yazar ve Araştırma Modu'nun açılacağı söylenir.
+  const academic = isRegister && isResearchEmail(email);
+  const split = !d.phone && width >= SPLIT_MIN && !isRegister;
+  const twoColumns = !d.phone && width >= TWO_COLUMNS_MIN;
+  const hasErrors = !!error || Object.keys(errors).length > 0;
+
+  const heading = isReset ? t("giris.sifirlama.baslik") : isRegister ? t("giris.hesapOlustur") : t("giris.girisYap");
+  const switchLink = (
+    <View style={s.switchRow}>
+      <Text style={s.switchText}>{(isRegister ? t("giris.gecis.hesapVar") : t("giris.gecis.hesapYok")).trim()}</Text>
+      <Button variant="link" label={isRegister ? t("giris.gecis.girisYap") : t("giris.gecis.kayitOl")} onPress={() => switchMode(isRegister ? "login" : "register")} />
+    </View>
+  );
+
+  const emailField = (
+    <TextField
+      label={t("giris.alan.eposta")}
+      icon={<Mail />}
+      inputRef={emailRef}
+      value={email}
+      onChangeText={edit(setEmail)}
+      placeholder={t("giris.ornek.eposta")}
+      error={errors.email}
+      hint={academic ? t("giris.arastirmaIpucu") : undefined}
+      keyboardType="email-address"
+      autoCapitalize="none"
+      autoCorrect={false}
+      autoComplete="email"
+      textContentType="emailAddress"
+      returnKeyType="next"
+      blurOnSubmit={false}
+      onSubmitEditing={() => pwRef.current?.focus()}
+    />
+  );
+  const passwordField = (
+    <TextField
+      label={t("giris.alan.sifre")}
+      icon={<Lock />}
+      right={
+        <IconButton label={t("giris.alan.sifreGoster")} onPress={() => setShowPw((v) => !v)}>
+          {showPw ? <EyeOff size={s.eye.width} color={colors.textSecondary} /> : <Eye size={s.eye.width} color={colors.textSecondary} />}
+        </IconButton>
+      }
+      inputRef={pwRef}
+      value={password}
+      // SESSİZ GİRİŞ HATASI: şifre alanı boşluğu kırpmıyordu. Mobil klavye, panodan yapıştırma ve şifre yöneticileri şifrenin SONUNA
+      // sıklıkla boşluk ekler; Supabase bunu farklı bir şifre sayıp reddeder ve kullanıcı "E-posta veya şifre hatalı" görür — alanda
+      // hiçbir görünür fark olmadığı için sebebi anlaşılamaz. (Canlı doğrulandı: kırpılmış parola 200, sonunda boşluklu aynısı 400 —
+      // D3.16: değer burada YAZILMAZ.) Baştaki / sondaki boşluğu GİRİŞTE at → GÖRDÜĞÜ ile GÖNDERİLEN aynı olur; iç boşluğa dokunulmaz.
+      onChangeText={edit((v) => setPassword(trimEnds(v)))}
+      placeholder={t("giris.alan.sifre")}
+      error={errors.password}
+      secureTextEntry={!showPw}
+      autoCapitalize="none"
+      autoCorrect={false}
+      autoComplete={isRegister ? "new-password" : "current-password"}
+      textContentType={isRegister ? "newPassword" : "password"}
+      returnKeyType={isRegister ? "next" : "go"}
+      blurOnSubmit={!isRegister}
+      onSubmitEditing={isRegister ? () => confirmRef.current?.focus() : submit}
+    />
+  );
+
+  /** Kayıt kutuları: klavyede "İleri" sıradaki kutuya geçer. */
+  const profileField = (
+    label: string, value: string, set: (v: string) => void, next: () => void, ref: RefObject<TextInput | null> | undefined, extra: Partial<TextFieldProps> = {},
+  ) => (
+    <TextField label={label} value={value} onChangeText={edit(set)} inputRef={ref} autoCapitalize="words" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={next} {...extra} />
+  );
+  const focus = (ref: RefObject<TextInput | null>) => () => ref.current?.focus();
+
+  const messages = (
+    <>
+      {notice ? <Notice tone="good" text={notice} live="polite" /> : null}
+      {error ? <Notice tone="danger" text={error} live="assertive" /> : null}
+    </>
+  );
+  // Eksik varken de BASILIR: basınca neden olmadığını kutunun altında söyler (BG18).
+  const submitButton = (
+    <Button
+      icon={isReset ? <Send /> : isRegister ? <Check /> : <LogIn />}
+      label={isReset ? t("giris.sifirlama.gonder") : heading}
+      onPress={submit}
+      loading={loading}
+      block={!isRegister || !twoColumns}
+    />
+  );
+
+  const signInForm = (
+    <View style={[s.form, split && s.formCentered]}>
+      {split ? null : <Brand />}
+      <View style={s.headingGroup}>
+        <Text style={s.heading} accessibilityRole="header">{heading}</Text>
+        {isReset ? <Text style={s.lead}>{t("giris.sifirlama.aciklama")}</Text> : null}
+      </View>
+      {emailField}
+      {isReset ? null : passwordField}
+      {isReset ? null : (
+        <View style={s.forgot}><Button variant="link" label={t("giris.sifremiUnuttum")} onPress={() => switchMode("reset")} /></View>
+      )}
+      {messages}
+      {submitButton}
+      {isReset ? (
+        <View style={s.back}><Button variant="link" icon={<ArrowLeft />} label={t("giris.giriseDon")} onPress={() => switchMode("login")} /></View>
+      ) : (
+        <>
+          {/* UX-073 (Y562): ilk girişte internetin ŞART olduğu, sonra gerekmediği söylenir. Giriş + kayıtta (ikisi de sunucuya gider). */}
+          <Text style={s.note} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
+          <View style={s.divider} />
+          {switchLink}
+          <Text style={s.footnote}>{t("giris.altBilgi")}</Text>
+        </>
+      )}
+    </View>
+  );
+
+  const registerForm = (
+    <View style={s.register}>
+      <View style={s.registerHead}>
+        <Text style={[s.heading, s.grow]} accessibilityRole="header">{heading}</Text>
+        {switchLink}
+      </View>
+      <View style={[s.panel, twoColumns && s.panelColumns]}>
+        <View style={[s.section, twoColumns && s.half]}>
+          <Text style={s.sectionTitle} accessibilityRole="header">{t("giris.siz")}</Text>
+          <View style={s.row}>
+            <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { error: errors.firstName })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
+          </View>
+          <View style={s.row}>
+            <View style={s.cell}>{profileField(t("giris.alan.unvan"), title, setTitle, focus(phoneRef), titleRef, { placeholder: t("giris.ornek.unvan") })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.cepTelefonu"), phone, setPhone, focus(emailRef), phoneRef, { placeholder: t("giris.ornek.cep"), keyboardType: "phone-pad" })}</View>
+          </View>
+          {emailField}
+          <View style={s.row}>
+            <View style={s.cell}>{passwordField}</View>
+            <View style={s.cell}>
+              <TextField
+                label={t("giris.alan.sifreTekrar")}
+                icon={<Lock />}
+                right={confirm.length === 0 ? null : confirmOk ? <Check size={s.eye.width} color={colors.good} /> : <X size={s.eye.width} color={colors.dangerText} />}
+                inputRef={confirmRef}
+                value={confirm}
+                // Şifre alanıyla AYNI kural — yoksa "Şifreler eşleşmiyor" hatası, iki alan ekranda birebir aynı görünürken ortaya çıkardı.
+                onChangeText={edit((v) => setConfirm(trimEnds(v)))}
+                placeholder={t("giris.alan.sifre")}
+                error={errors.confirm}
+                invalid={!!errors.confirm || (confirm.length > 0 && !confirmOk)}
+                secureTextEntry={!showPw}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="new-password"
+                textContentType="newPassword"
+                returnKeyType="next"
+                blurOnSubmit={false}
+                onSubmitEditing={focus(clinicNameRef)}
+              />
+              {confirm.length > 0 && !confirmOk ? <Text style={s.fieldError} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text> : null}
+            </View>
+          </View>
+          <View style={s.row}>
+            <Rule ok={checks.length} label={t("giris.kural.enAz8")} />
+            <Rule ok={checks.lower} label={t("giris.kural.kucukHarf")} />
+            <Rule ok={checks.upper} label={t("giris.kural.buyukHarf")} />
+            <Rule ok={checks.digit} label={t("giris.kural.rakam")} />
+          </View>
+        </View>
+        <View style={[s.section, twoColumns ? [s.half, s.sectionRight] : s.sectionBelow]}>
+          <Text style={s.sectionTitle} accessibilityRole="header">{academic ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
+          {profileField(academic ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad"), clinicName, setClinicName, focus(cityRef), clinicNameRef)}
+          <View style={s.row}>
+            <View style={s.cell}>{profileField(t("giris.klinik.sehir"), city, setCity, focus(districtRef), cityRef)}</View>
+            <View style={s.cell}>{profileField(t("giris.klinik.ilce"), district, setDistrict, focus(addressRef), districtRef)}</View>
+          </View>
+          {profileField(t("giris.klinik.adres"), address, setAddress, focus(clinicPhoneRef), addressRef, { autoCapitalize: "sentences" })}
+          {profileField(t("giris.klinik.acilTelefon"), clinicPhone, setClinicPhone, submit, clinicPhoneRef, { keyboardType: "phone-pad", returnKeyType: "done", blurOnSubmit: true })}
+        </View>
+      </View>
+      {messages}
+      {missing && !hasErrors ? <InfoLine text={missing} testID="giris-eksik" /> : null}
+      <View style={twoColumns ? s.registerFoot : s.registerFootStacked}>
+        <Text style={[s.note, twoColumns && s.grow]} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
+        {submitButton}
+      </View>
+    </View>
+  );
 
   return (
-    <View style={styles.root}>
-      {/* Aurora arka plan — react-native-svg radyal-gradyanlar: RN'de blur-kütüphanesi olmadığından
-          sert-daire yerine GERÇEK gradyan → yumuşak premium glow (web + native uyumlu). */}
-      <Svg width={winW} height={winH} style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs>
-          <RadialGradient id="gV" cx="16%" cy="10%" r="62%">
-            <Stop offset="0%" stopColor={colors.violet} stopOpacity={0.4} />
-            <Stop offset="100%" stopColor={colors.violet} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="gB" cx="86%" cy="92%" r="66%">
-            <Stop offset="0%" stopColor={colors.primary} stopOpacity={0.34} />
-            <Stop offset="100%" stopColor={colors.primary} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id="gT" cx="97%" cy="15%" r="46%">
-            <Stop offset="0%" stopColor="#0ea5e9" stopOpacity={0.16} />
-            <Stop offset="100%" stopColor="#0ea5e9" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect x={0} y={0} width={winW} height={winH} fill="url(#gV)" />
-        <Rect x={0} y={0} width={winW} height={winH} fill="url(#gB)" />
-        <Rect x={0} y={0} width={winW} height={winH} fill="url(#gT)" />
-      </Svg>
-
-      {/* [S4 adım 6] Android 11+ (API 30) edge-to-edge pencerede aktivite klavyeyle DARALMAZ;
-          manifest adjustResize tek başına yetmez → orada da 'padding' gerekir. Karar tek
-          kaynakta (hooks/useKeyboard.KAV_BEHAVIOR_PENCERE). */}
-      <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={styles.flex}>
+    <View style={s.root}>
+      {/* [S4 adım 6] Android 11+ (API 30) edge-to-edge pencerede aktivite klavyeyle DARALMAZ; manifest adjustResize tek başına yetmez → orada
+          da 'padding' gerekir. Karar tek kaynakta (hooks/useKeyboard.KAV_BEHAVIOR_PENCERE). */}
+      <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={s.columns}>
         <ScrollView
-          contentContainerStyle={[
-            styles.scroll,
-            {
-              paddingTop: insets.top + spacing.xl,
-              paddingBottom: insets.bottom + spacing.xxl,
-              paddingLeft: Math.max(spacing.xl, insets.left),
-              paddingRight: Math.max(spacing.xl, insets.right),
-            },
-          ]}
+          style={s.grow}
+          contentContainerStyle={[s.content, {
+            paddingTop: insets.top + s.edge.paddingVertical,
+            paddingBottom: insets.bottom + s.edge.paddingVertical + stopHeight,
+            paddingLeft: Math.max(s.edge.paddingHorizontal, insets.left),
+            paddingRight: Math.max(s.edge.paddingHorizontal, insets.right),
+          }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* D1.81 · Y4 (Y23 ile tutarlı): oturum açılmamışken de mandal durumu ve "Sıfırla" görünür
-              (masaüstü yerel istemcidir: sıfırlama ucu oturum istemez). */}
-          <EstopLatchBand />
-          {/* Y184: oturum açmadan da dil seçilebilsin (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
-          <View style={styles.dilSatiri}>
-            <LangPicker />
-          </View>
-          {hesapEkleme ? (
-            <View style={styles.eklemeBandi} testID="hesap-ekleme-bandi">
-              <Text style={styles.eklemeMetni}>
-                {t("giris.hesapEkleme.aciklama")}
-              </Text>
-              {onVazgec ? (
-                <TouchableOpacity
-                  style={[styles.eklemeVazgec, { minHeight: touch.min }]}
-                  onPress={onVazgec}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("giris.hesapEkleme.vazgecEtiketi")}
-                >
-                  <Text style={styles.eklemeVazgecMetni}>{t("giris.hesapEkleme.vazgec")}</Text>
-                </TouchableOpacity>
+          <View style={s.topBar}>
+            <View style={s.topBrand}>
+              {isRegister ? (
+                <>
+                  <Image source={LOGO} style={s.logoSmall} resizeMode="contain" />
+                  <Text style={s.topBrandText}>PEMF Vet</Text>
+                </>
               ) : null}
             </View>
-          ) : null}
-          {sessionEnded ? (
-            <View style={styles.eklemeBandi} accessibilityRole="alert" testID="giris-oturum-bitti">
-              <Text style={styles.eklemeMetni}>{t("giris.oturumBitti")}</Text>
-            </View>
-          ) : null}
-          <View style={styles.card}>
-            {/* Logo + marka */}
-            <View style={styles.brand}>
-              <View style={styles.logoRing}>
-                <Image source={LOGO} style={styles.logo} resizeMode="contain" />
-              </View>
-              <Text style={styles.brandTitle}>PEMF Vet</Text>
-              <Text style={styles.brandSub}>{t("giris.marka.altBaslik")}</Text>
-            </View>
-
-            {/* Sekmeler (giriş/kayıt) veya sıfırlama başlığı */}
-            {isReset ? (
-              <View style={styles.resetHead}>
-                <Text style={styles.resetTitle}>{t("giris.sifirlama.baslik")}</Text>
-                <Text style={styles.resetSub}>{t("giris.sifirlama.aciklama")}</Text>
-              </View>
-            ) : (
-              <View style={styles.tabs}>
-                <TouchableOpacity
-                  style={[styles.tab, !isRegister && styles.tabActive]}
-                  onPress={() => switchMode("login")}
-                  accessibilityRole="button"
-                >
-                  <Text style={[styles.tabText, !isRegister && styles.tabTextActive]}>{t("giris.girisYap")}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.tab, isRegister && styles.tabActive]}
-                  onPress={() => switchMode("register")}
-                  accessibilityRole="button"
-                >
-                  <Text style={[styles.tabText, isRegister && styles.tabTextActive]}>{t("giris.kayitOl")}</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Kişisel bilgiler (yalnız Kayıt) */}
-            {isRegister && (
-              <>
-                <View style={styles.row}>
-                  <ProfileField Icon={User} value={firstName} onChange={(t) => { setFirstName(t); setError(""); }} placeholder={t("giris.alan.ad")} flex autoCapitalize="words" onSubmitEditing={() => lastNameRef.current?.focus()} />
-                  <ProfileField Icon={User} value={lastName} onChange={(t) => { setLastName(t); setError(""); }} placeholder={t("giris.alan.soyad")} flex autoCapitalize="words" inputRef={lastNameRef} onSubmitEditing={() => titleRef.current?.focus()} />
-                </View>
-                <ProfileField Icon={Stethoscope} value={title} onChange={setTitle} placeholder={t("giris.alan.unvan")} autoCapitalize="words" inputRef={titleRef} onSubmitEditing={() => phoneRef.current?.focus()} />
-                <ProfileField Icon={Phone} value={phone} onChange={setPhone} placeholder={t("giris.alan.cepTelefonu")} keyboardType="phone-pad" inputRef={phoneRef} onSubmitEditing={() => emailRef.current?.focus()} />
-              </>
-            )}
-
-            {/* E-posta */}
-            <View style={styles.field}>
-              <Mail size={18} color={colors.textMuted} style={styles.fieldIcon} />
-              <TextInput
-                ref={emailRef}
-                style={styles.input}
-                value={email}
-                onChangeText={(t) => { setEmail(t); setError(""); }}
-                placeholder={t("giris.alan.eposta")}
-                placeholderTextColor={colors.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="email"
-                textContentType="emailAddress"
-                returnKeyType="next"
-                blurOnSubmit={false}
-                onSubmitEditing={() => pwRef.current?.focus()}
-              />
-            </View>
-
-            {/* Şifre (giriş + kayıt; sıfırlamada YOK — orada yalnız e-posta) */}
-            {!isReset && (
-              <View style={styles.field}>
-                <Lock size={18} color={colors.textMuted} style={styles.fieldIcon} />
-                <TextInput
-                  ref={pwRef}
-                  style={[styles.input, { paddingRight: rs(40) }]}
-                  value={password}
-                  // SESSİZ GİRİŞ HATASI: şifre alanı boşluğu kırpmıyordu. Mobil klavye, panodan
-                  // yapıştırma ve şifre yöneticileri şifrenin SONUNA sıklıkla boşluk ekler; Supabase
-                  // bunu farklı bir şifre sayıp reddeder ve kullanıcı "E-posta veya şifre hatalı"
-                  // görür — alanda hiçbir görünür fark olmadığı için sebebi anlaşılamaz.
-                  // (Canlı doğrulandı: kırpılmış parola 200, sonunda boşluklu aynısı 400 — D3.16: değer burada YAZILMAZ.)
-                  // Baştaki/sondaki boşluğu GİRİŞTE at → kullanıcının GÖRDÜĞÜ ile GÖNDERİLEN aynı olur.
-                  // İç boşluklara dokunulmaz (gerçek bir parola karakteri olabilir).
-                  onChangeText={(t) => { setPassword(t.replace(/^\s+|\s+$/g, "")); setError(""); }}
-                  placeholder={t("giris.alan.sifre")}
-                  placeholderTextColor={colors.textMuted}
-                  secureTextEntry={!showPw}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete={isRegister ? "new-password" : "current-password"}
-                  textContentType={isRegister ? "newPassword" : "password"}
-                  returnKeyType={isRegister ? "next" : "go"}
-                  blurOnSubmit={!isRegister}
-                  onSubmitEditing={isRegister ? () => confirmRef.current?.focus() : submit}
-                />
-                <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowPw((v) => !v)} accessibilityLabel={t("giris.alan.sifreGoster")}>
-                  {showPw ? <EyeOff size={18} color={colors.textMuted} /> : <Eye size={18} color={colors.textMuted} />}
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Şifremi unuttum (yalnız giriş) */}
-            {mode === "login" && (
-              <TouchableOpacity onPress={() => switchMode("reset")} style={styles.forgotRow} accessibilityRole="button">
-                <Text style={styles.forgotText}>{t("giris.sifremiUnuttum")}</Text>
-              </TouchableOpacity>
-            )}
-
-            {/* Şifre tekrar (kayıt + sıfırlama) */}
-            {showRules && (
-              <View style={styles.field}>
-                <Lock size={18} color={colors.textMuted} style={styles.fieldIcon} />
-                <TextInput
-                  ref={confirmRef}
-                  style={styles.input}
-                  value={confirm}
-                  // Şifre alanıyla AYNI kural — yoksa "Şifreler eşleşmiyor" hatası, iki alan
-                  // ekranda birebir aynı görünürken ortaya çıkardı.
-                  onChangeText={(t) => { setConfirm(t.replace(/^\s+|\s+$/g, "")); setError(""); }}
-                  placeholder={isReset ? t("giris.alan.yeniSifreTekrar") : t("giris.alan.sifreTekrar")}
-                  placeholderTextColor={colors.textMuted}
-                  secureTextEntry={!showPw}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="new-password"
-                  textContentType="newPassword"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => clinicNameRef.current?.focus()}
-                />
-                {confirm.length > 0 && (
-                  <View style={styles.eyeBtn}>
-                    {confirmOk ? <Check size={18} color={colors.success} /> : <X size={18} color={colors.danger} />}
-                  </View>
-                )}
-              </View>
-            )}
-            {showRules && confirm.length > 0 && !confirmOk ? (
-              <Text style={styles.alanNotu} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text>
-            ) : null}
-
-            {/* Şifre kuralları (kayıt + sıfırlama) — canlı gösterge */}
-            {showRules && (
-              <View style={styles.rules}>
-                <Rule ok={checks.length} label={t("giris.kural.enAz8")} />
-                <Rule ok={checks.upper} label={t("giris.kural.buyukHarf")} />
-                <Rule ok={checks.lower} label={t("giris.kural.kucukHarf")} />
-                <Rule ok={checks.digit} label={t("giris.kural.rakam")} />
-              </View>
-            )}
-
-            {/* Klinik bilgileri (yalnız Kayıt) */}
-            {isRegister && (
-              <>
-                <Text style={styles.sectionLabel}>{localeUpperCase(isResearchReg ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik"))}</Text>
-                <ProfileField Icon={Building2} value={clinicName} onChange={(t) => { setClinicName(t); setError(""); }} placeholder={isResearchReg ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad")} autoCapitalize="words" inputRef={clinicNameRef} onSubmitEditing={() => cityRef.current?.focus()} />
-                <View style={styles.row}>
-                  <ProfileField Icon={MapPin} value={city} onChange={(t) => { setCity(t); setError(""); }} placeholder={t("giris.klinik.sehir")} flex autoCapitalize="words" inputRef={cityRef} onSubmitEditing={() => districtRef.current?.focus()} />
-                  <ProfileField Icon={MapPin} value={district} onChange={(t) => { setDistrict(t); setError(""); }} placeholder={t("giris.klinik.ilce")} flex autoCapitalize="words" inputRef={districtRef} onSubmitEditing={() => addressRef.current?.focus()} />
-                </View>
-                <ProfileField Icon={Home} value={address} onChange={setAddress} placeholder={t("giris.klinik.adres")} autoCapitalize="sentences" inputRef={addressRef} onSubmitEditing={() => clinicPhoneRef.current?.focus()} />
-                <ProfileField Icon={Phone} value={clinicPhone} onChange={setClinicPhone} placeholder={t("giris.klinik.acilTelefon")} keyboardType="phone-pad" inputRef={clinicPhoneRef} returnKeyType="done" onSubmitEditing={submit} />
-              </>
-            )}
-
-            {/* .edu ipucu */}
-            {showResearchHint && (
-              <View style={styles.eduHint}>
-                <GraduationCap size={16} color={colors.violet} />
-                <Text style={styles.eduHintText}>{t("giris.arastirmaIpucu")}</Text>
-              </View>
-            )}
-
-            {/* Bilgi (yeşil) + Hata */}
-            {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-
-            {/* "Doğrulama e-postasını tekrar gönder" düğmesi KALDIRILDI (2026-08-06):
-                Supabase autoconfirm açık → gönderilecek doğrulama e-postası YOK. Düğme
-                "gönderildi" deyip hiçbir şey yapmıyor, kullanıcıyı gelmeyen bir e-postayı
-                beklemeye itiyordu. Şifre unutulduysa "Şifremi unuttum" akışı zaten var. */}
-
-            {isRegister && eksik && !error ? <Text style={styles.eksik} testID="giris-eksik">{eksik}</Text> : null}
-            {/* Gönder — eksik varken soluk ama BASILIR: basınca neden olmadığını söyler (BG18). */}
-            <TouchableOpacity
-              style={[styles.submit, !canSubmit && styles.submitDisabled]}
-              onPress={submit}
-              disabled={loading}
-              accessibilityRole="button"
-            >
-              {loading ? (
-                <ActivityIndicator color={colors.white} />
-              ) : (
-                <>
-                  <Text style={styles.submitText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{isReset ? t("giris.sifirlama.gonder") : isRegister ? t("giris.hesapOlustur") : t("giris.girisYap")}</Text>
-                  <ArrowRight size={18} color={colors.white} />
-                </>
-              )}
-            </TouchableOpacity>
-
-            {/* UX-073 (Y562): ilk girişte internetin ŞART olduğu, sonra gerekmediği söylenir (çevrimdışı ilk girişte "Sunucuya ulaşılamadı"
-                iletisi neden çıktığını açıklamıyordu). Giriş + kayıt kipinde (ikisi de sunucuya gider). */}
-            {!isReset ? <Text style={styles.internetNotu} testID="giris-internet-notu">{t("giris.internetNotu")}</Text> : null}
-
-            {/* Alt geçiş */}
-            {isReset ? (
-              <TouchableOpacity onPress={() => switchMode("login")} style={styles.switchRow}>
-                <Text style={styles.switchText}><Text style={styles.switchLink}>{t("giris.giriseDon")}</Text></Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity onPress={() => switchMode(isRegister ? "login" : "register")} style={styles.switchRow}>
-                <Text style={styles.switchText}>
-                  {isRegister ? t("giris.gecis.hesapVar") : t("giris.gecis.hesapYok")}
-                  <Text style={styles.switchLink}>{isRegister ? t("giris.gecis.girisYap") : t("giris.gecis.kayitOl")}</Text>
-                </Text>
-              </TouchableOpacity>
-            )}
+            {/* Y184: oturum açmadan da dil seçilebilsin (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
+            <LangPicker short={d.phone} />
           </View>
-
-          <Text style={styles.footer}>{t("giris.altBilgi")}</Text>
+          <View style={isRegister ? s.bandsWide : s.bands}>
+            {/* D1.81 · Y4 (Y23 ile tutarlı): oturum açılmamışken de mandal durumu ve "Kilidi aç" görünür (masaüstü yerel istemcidir:
+                sıfırlama ucu oturum istemez). */}
+            <EstopLatchBand />
+            {hesapEkleme ? (
+              <Notice
+                text={t("giris.hesapEkleme.aciklama")}
+                action={onVazgec ? <Button variant="secondary" label={t("giris.hesapEkleme.vazgec")} accessibilityLabel={t("giris.hesapEkleme.vazgecEtiketi")} onPress={onVazgec} /> : undefined}
+                testID="hesap-ekleme-bandi"
+              />
+            ) : null}
+            {sessionEnded ? <Notice tone="warn" text={t("giris.oturumBitti")} testID="giris-oturum-bitti" /> : null}
+          </View>
+          {isRegister ? registerForm : signInForm}
         </ScrollView>
+        {split ? <BrandPanel /> : null}
       </KeyboardAvoidingView>
-      {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR.
-          Eskiden burada yalnız mandal bandı ("Sıfırla") vardı — ekran durduramadan mandalı kaldırabiliyordu. Görünürlük
-          kuralı kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz). */}
-      <GlobalEmergencyStop />
+      {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
+          kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, boyu bileşenin. */}
+      <GlobalEmergencyStop onYukseklik={setStopHeight} />
     </View>
   );
 }
 
-function ProfileField({ Icon, value, onChange, placeholder, keyboardType, autoCapitalize, flex, inputRef, returnKeyType, onSubmitEditing }: {
-  Icon: ComponentType<{ size?: number; color?: string; style?: any }>;
-  value: string;
-  onChange: (t: string) => void;
-  placeholder: string;
-  keyboardType?: "default" | "phone-pad";
-  autoCapitalize?: "none" | "words" | "sentences";
-  flex?: boolean;
-  inputRef?: React.RefObject<TextInput | null>;
-  returnKeyType?: "next" | "done";
-  onSubmitEditing?: () => void;
-}) {
+/** Kabin çizimi süstür: ekran okuyucu atlar, bobin durumu ANLATMAZ (oturum açılmadan kart durumu bilinmez). */
+function Cabin({ maxWidth }: { maxWidth: number }) {
+  const { t } = useTranslation();
   return (
-    <View style={[styles.field, flex ? { flex: 1, minWidth: rs(150) } : null]}>
-      <Icon size={18} color={colors.textMuted} style={styles.fieldIcon} />
-      <TextInput
-        ref={inputRef}
-        style={styles.input}
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
-        keyboardType={keyboardType ?? "default"}
-        autoCapitalize={autoCapitalize ?? "sentences"}
-        autoCorrect={false}
-        returnKeyType={returnKeyType ?? "next"}
-        onSubmitEditing={onSubmitEditing}
-        blurOnSubmit={returnKeyType === "done"}
-      />
+    <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="giris-kabin">
+      <CabinDrawing connected={ALL_COILS} running={LIT_COILS} content="cat" numbers={false} maxWidth={maxWidth} accessibilityLabel={t("giris.marka.altBaslik")} />
     </View>
+  );
+}
+
+/** Geniş pencerede sol yarı: ürünün adı, kabini ve ne işe yaradığı. */
+function BrandPanel() {
+  const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { width, height } = useResponsive();
+  const room = Math.min(width / 2 - 2 * s.brandPanel.paddingHorizontal, (height - AROUND_CABIN) * CABIN_RATIO);
+  return (
+    <View style={s.brandPanel}>
+      <Image source={LOGO} style={s.logo} resizeMode="contain" />
+      <Text style={s.brandName}>PEMF Vet</Text>
+      <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
+      <View style={s.brandCabin}><Cabin maxWidth={Math.max(MIN_CABIN, Math.min(s.cabin.width, room))} /></View>
+      <Text style={s.brandSub}>{t("giris.hosGeldin.urun")}</Text>
+    </View>
+  );
+}
+
+/** Telefonda ve dar pencerede formun üstü. Kısa ekranda ve büyük yazıda çizim yerini kutulara bırakır. */
+function Brand() {
+  const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { height } = useResponsive();
+  const { fontScale } = useWindowDimensions();
+  return (
+    <>
+      <View style={s.brandRow}>
+        <Image source={LOGO} style={s.logo} resizeMode="contain" />
+        <View style={s.grow}>
+          <Text style={s.brandName}>PEMF Vet</Text>
+          <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
+        </View>
+      </View>
+      {height / fontScale >= CABIN_MIN_HEIGHT ? <Cabin maxWidth={MIN_CABIN} /> : null}
+    </>
   );
 }
 
 function Rule({ ok, label }: { ok: boolean; label: string }) {
+  const s = useDesignStyles(createStyles);
+  const Icon = ok ? CircleCheck : Circle;
   return (
-    <View style={styles.rule}>
-      <View style={[styles.ruleDot, ok ? styles.ruleDotOk : styles.ruleDotOff]}>
-        {ok ? <Check size={11} color={colors.white} /> : null}
-      </View>
-      <Text style={[styles.ruleText, ok && styles.ruleTextOk]}>{label}</Text>
+    <View style={[s.cell, s.rule]}>
+      <Icon size={s.ruleIcon.width} color={ok ? colors.good : colors.textSecondary} />
+      <Text style={[s.ruleText, ok && s.ruleTextOk]}>{label}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  dilSatiri: { flexDirection: "row", justifyContent: "flex-end", marginBottom: spacing.sm },
-  root: { flex: 1, backgroundColor: colors.bg },
-  // CH1 · Y151: "Hesap ekle" kipinin bandı (etkin hesap açık kalır + vazgeç).
-  eklemeBandi: {
-    width: "100%", maxWidth: rs(460), marginBottom: spacing.md, padding: spacing.md, gap: spacing.sm,
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.panel,
-  },
-  eklemeMetni: { color: colors.text, fontSize: rf(13), lineHeight: rf(19) },
-  eklemeVazgec: { alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: spacing.md },
-  eklemeVazgecMetni: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
-  flex: { flex: 1 },
-  // Yatay dolgu inline verilir (çentik güvenli alanı) — bkz. render.
-  scroll: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingVertical: spacing.xxl },
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.background },
+    // Kabin solda görünür ama ağaçta formdan SONRA gelir: klavye ve ekran okuyucu önce dile ve kutulara ulaşır.
+    columns: { flex: 1, flexDirection: "row-reverse" },
+    grow: { flex: 1, minWidth: 0 },
+    content: { flexGrow: 1 },
+    edge: { paddingVertical: d.phone ? d.space.md : d.space.xl, paddingHorizontal: d.phone ? d.space.lg + d.space.xs : d.space.xxl },
+    topBar: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min },
+    topBrand: { flex: 1, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    topBrandText: { color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    logoSmall: { width: d.space.xxl + d.space.sm, height: d.space.xxl + d.space.sm },
+    bands: { width: "100%", maxWidth: d.layout.side, alignSelf: "center", gap: d.space.md },
+    bandsWide: { width: "100%", maxWidth: d.layout.reading, alignSelf: "center", gap: d.space.md },
 
-  card: {
-    width: "100%", maxWidth: rs(430), alignSelf: "center",
-    backgroundColor: "rgba(24,32,51,0.92)",
-    borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.xl, gap: spacing.md,
-    shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 24, shadowOffset: { width: 0, height: rs(12) }, elevation: 12,
-  },
+    form: { width: "100%", maxWidth: d.layout.side, alignSelf: "center", gap: d.space.lg, paddingTop: d.space.md },
+    formCentered: { flexGrow: 1, justifyContent: "center", paddingTop: 0 },
+    headingGroup: { gap: d.space.sm },
+    heading: { color: colors.text, fontSize: d.phone ? d.type.screen : d.type.screen + 6, fontWeight: "700" },
+    lead: { color: colors.textSecondary, fontSize: d.type.row },
+    forgot: { alignItems: "flex-end", marginVertical: -d.space.sm },
+    back: { alignItems: "flex-start" },
+    note: { color: colors.textSecondary, fontSize: d.type.body },
+    divider: { height: 1, backgroundColor: colors.line },
+    switchRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.sm },
+    switchText: { color: colors.textSecondary, fontSize: d.type.body },
+    footnote: { color: colors.textTertiary, fontSize: d.type.small },
 
-  brand: { alignItems: "center", gap: spacing.xs, marginBottom: spacing.sm },
-  logoRing: {
-    width: rs(84), height: rs(84), borderRadius: rs(24),
-    alignItems: "center", justifyContent: "center",
-    backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary,
-    shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, elevation: 8,
-  },
-  logo: { width: rs(60), height: rs(60), borderRadius: rs(14) },
-  brandTitle: { color: colors.text, fontSize: rf(26), fontWeight: "900", marginTop: spacing.xs },
-  brandSub: { color: colors.textMuted, fontSize: typography.small },
+    register: { width: "100%", maxWidth: Math.round(d.layout.max * 0.7), alignSelf: "center", gap: d.layout.gap, paddingTop: d.phone ? d.space.md : d.space.xxl },
+    registerHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    panel: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
+    panelColumns: { flexDirection: "row" },
+    section: { padding: d.phone ? d.layout.pad : d.space.xl + d.space.xs, gap: d.space.md + 2 },
+    half: { flex: 1, minWidth: 0 },
+    sectionRight: { borderLeftWidth: 1, borderLeftColor: colors.line },
+    sectionBelow: { borderTopWidth: 1, borderTopColor: colors.line },
+    sectionTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    // Yan yana iki kutu; yer daralınca (320 px, büyük yazı) alt alta iner.
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
+    cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
+    fieldError: { color: colors.dangerText, fontSize: d.type.small },
+    rule: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    ruleIcon: { width: d.type.body + 2 },
+    ruleText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
+    ruleTextOk: { color: colors.good },
+    registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
+    registerFootStacked: { gap: d.space.md },
+    eye: { width: d.control.icon },
 
-  tabs: {
-    flexDirection: "row", backgroundColor: colors.bg, borderRadius: radius.md,
-    padding: rs(4), borderWidth: 1, borderColor: colors.border, marginBottom: spacing.xs,
-  },
-  tab: { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: "center" },
-  tabActive: { backgroundColor: colors.primaryStrong }, // UX-075: beyaz yazı 5,4 : 1 (primary zeminde 3,2 idi)
-  tabText: { color: colors.textMuted, fontWeight: "700", fontSize: typography.body },
-  tabTextActive: { color: colors.white },
-
-  resetHead: { alignItems: "center", gap: rs(2), marginBottom: spacing.xs },
-  resetTitle: { color: colors.text, fontSize: typography.title, fontWeight: "800" },
-  resetSub: { color: colors.textMuted, fontSize: typography.small, textAlign: "center" },
-  adminHint: { color: colors.textMuted, fontSize: typography.caption, marginTop: rs(4), marginLeft: rs(2) },
-  // [S3 adım 7 / ampirik-4] Metin bağlantısının dokunma alanı metin kutusuyla sınırlıydı (~20 px).
-  // Yükseklik tabanı + yatay dolgu ile 44 px; negatif marj görsel ritmi korur.
-  forgotRow: {
-    alignSelf: "flex-end", minHeight: touch.min, justifyContent: "center",
-    paddingHorizontal: spacing.sm, marginTop: rs(-4) - spacing.sm, marginRight: -spacing.sm,
-  },
-  forgotText: { color: colors.primary, fontSize: touch.linkFont, fontWeight: "700" },
-
-  field: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: colors.bg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-  },
-  fieldIcon: { marginRight: spacing.sm },
-  // UX-076 (Y562): kutu ≥ 44 px dokunma hedefi (39 px idi; 320 px telefonda daha az) — taban ölçekle aşağı inmez.
-  input: { flex: 1, color: colors.text, fontSize: typography.body, paddingVertical: spacing.md, minHeight: touch.min },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  sectionLabel: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "800", letterSpacing: 0.5, marginTop: spacing.xs },
-  eyeBtn: { position: "absolute", right: spacing.md, height: "100%", justifyContent: "center", paddingLeft: spacing.sm },
-
-  rules: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: rs(-2) },
-  // [S6 adım 7 / ekranA-19] Sabit %48 genişlik, yazı ölçeği 1,3'te kural metnini kırpıyordu.
-  // flexBasis + flexGrow: sığdığında 2 sütun, sığmadığında tek sütuna iner.
-  rule: { flexDirection: "row", alignItems: "center", gap: rs(6), flexBasis: "48%", flexGrow: 1, minWidth: rs(130) },
-  ruleDot: { width: rs(16), height: rs(16), borderRadius: rs(8), alignItems: "center", justifyContent: "center" },
-  ruleDotOk: { backgroundColor: colors.success },
-  ruleDotOff: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: colors.border },
-  ruleText: { color: colors.textMuted, fontSize: typography.caption, flexShrink: 1 },
-  ruleTextOk: { color: colors.text },
-
-  eduHint: {
-    flexDirection: "row", alignItems: "center", gap: spacing.sm,
-    backgroundColor: "rgba(139,92,246,0.12)", borderRadius: radius.sm,
-    borderWidth: 1, borderColor: "rgba(139,92,246,0.4)", padding: spacing.sm,
-  },
-  eduHintText: { color: colors.violet, fontSize: typography.caption, flex: 1 },
-
-  error: { color: colors.danger, fontSize: typography.small, textAlign: "center" },
-  alanNotu: { color: colors.danger, fontSize: typography.small },
-  eksik: { color: colors.textMuted, fontSize: typography.small, textAlign: "center" },
-  notice: { color: colors.success, fontSize: typography.small, textAlign: "center" },
-  submit: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm,
-    backgroundColor: colors.primaryStrong, borderRadius: radius.md, minHeight: rs(54), // UX-075: seçili / ana zemin
-    paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginTop: spacing.xs,
-    shadowColor: colors.primary, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: rs(4) }, elevation: 6,
-  },
-  submitDisabled: { backgroundColor: colors.panelSoft, shadowOpacity: 0, elevation: 0 },
-  submitText: { color: colors.white, fontSize: rf(18), fontWeight: "800", textAlign: "center", flexShrink: 1 },
-
-  switchRow: { alignItems: "center", justifyContent: "center", minHeight: touch.min, marginTop: 0 },
-  switchText: { color: colors.textMuted, fontSize: touch.linkFont },
-  switchLink: { color: colors.primary, fontWeight: "800" },
-
-  internetNotu: { color: colors.textMuted, fontSize: typography.caption, textAlign: "center" },
-  footer: { color: colors.textMuted, fontSize: typography.caption, textAlign: "center", marginTop: spacing.lg, opacity: 0.7 },
-});
+    brandPanel: { width: "50%", paddingVertical: d.space.xxl + d.space.lg, paddingHorizontal: d.space.xxl + d.space.xl, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.line },
+    brandRow: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    brandName: { color: colors.text, fontSize: d.phone ? d.type.screen + 2 : d.type.screen + 10, fontWeight: "700", letterSpacing: -0.4 },
+    brandSub: { color: colors.textSecondary, fontSize: d.phone ? d.type.body : d.type.row },
+    brandCabin: { flex: 1, justifyContent: "center" },
+    logo: { width: d.phone ? 52 : d.space.xxl * 2, height: d.phone ? 52 : d.space.xxl * 2 },
+    cabin: { width: d.layout.side + d.space.xxl * 5 },
+  });

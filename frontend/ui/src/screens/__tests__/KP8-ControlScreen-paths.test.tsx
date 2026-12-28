@@ -47,7 +47,7 @@ jest.mock("@/context/AppNavContext", () => ({
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
@@ -57,6 +57,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { targetButton } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -87,6 +89,7 @@ async function yaz(u: ReturnType<typeof render>, etiket: string, deger: string) 
   await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), deger); });
 }
 async function bas(u: ReturnType<typeof render>, metin: string) {
+  laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
   await act(async () => { fireEvent.press(u.getByText(metin)); });
 }
 const basliklar = () => mockAlert.mock.calls.map((c) => String(c[0]));
@@ -115,8 +118,8 @@ const ilkHedef = () => T("kontrol.hedef.dokuIyilesmesi");
 it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; süre negatifse BAŞLAMAZ ve nedeni yazar (BG78)", async () => {
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { parameters: {} } : null));
   const u = await ekran({ calisan: false, espBagli: false }, HASTA);
-  await bas(u, T("kontrol.sekme.hazirAyar"));
-  await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+  await act(async () => { fireEvent.press(targetButton(u, ilkHedef())); });
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-oneri-elle-sec")); }); // DA-07: ilk hedefin önerisi yok → doz elle
   await yaz(u, T("kontrol.panel.frekansHz"), "33");
@@ -125,7 +128,7 @@ it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; sür
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   expect(yollar()).toContain("/hardware/auto_preset");
   mockApiPost.mockImplementation(async () => null);
-  await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
+  await act(async () => { fireEvent.press(targetButton(u, ilkHedef())); });
   await act(async () => {});
   await yaz(u, T("kontrol.panel.sureDk"), "");
   expect(u.queryByText(T("kontrol.ekran.sureOlmaz"))).toBeNull(); // boş kutu hata değil, doldurulmamış
@@ -152,8 +155,8 @@ it("servis nedensiz başarısız: otomatik → 'seans başlatılamadı', manuel 
   mockStart.mockImplementation(async () => false);
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
   let u = await ekran({ calisan: false, espBagli: false }, HASTA);
-  await bas(u, T("kontrol.sekme.hazirAyar"));
-  await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+  await act(async () => { fireEvent.press(targetButton(u, ilkHedef())); });
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
   expect(mockAlert).toHaveBeenLastCalledWith(T("ayarlar.sistemDurumu.hata"), T("kontrol.ekran.seansBaslatilamadi"));

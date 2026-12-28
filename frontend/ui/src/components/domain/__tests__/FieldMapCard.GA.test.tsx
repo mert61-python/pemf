@@ -15,6 +15,7 @@ jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCtx }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { FieldMapCard, sensorOlcumu } from "@/components/domain/FieldMapCard";
 
 /** Dinamik anahtarlı test yardımcısı (katalog türü literal anahtar ister). */
@@ -203,5 +204,18 @@ describe("GA FieldMapCard", () => {
     mockCtx.snapshot = null as unknown as Record<string, unknown>;
     u.rerender(<FieldMapCard />);
     expect(u.queryByTestId("alan-haritasi-mlx")).toBeNull();
+  });
+
+  it("harita ile değerler kabın ÖLÇÜLEN enine göre yan yana ya da alt alta durur (tasarım s. 26)", () => {
+    mockCtx.alanHaritasi = harita();
+    const u = render(<FieldMapCard />);
+    ac(u);
+    const direction = (width: number) => {
+      fireEvent(u.getByText(t("kontrol.alanHaritasi.yon.arka")), "layout", { nativeEvent: { layout: { width, height: 10, x: 0, y: 0 } } });
+      for (let node = u.getByText(t("kontrol.alanHaritasi.yon.arka")).parent; node; node = node.parent)
+        if (node.props.onLayout) return (StyleSheet.flatten(node.props.style) as { flexDirection?: string }).flexDirection ?? "column";
+      return null;
+    };
+    expect([direction(900), direction(420), direction(560)]).toEqual(["row", "column", "row"]);
   });
 });

@@ -84,7 +84,7 @@ import { AppShell } from "@/components/ui/AppShell";
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );

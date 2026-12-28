@@ -16,11 +16,15 @@
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { Cpu } from "lucide-react-native";
 
 import { useLiveData } from "@/context/LiveDataContext";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { ShellBand } from "@/components/ui/ShellBand";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import type { ConnectionState, DashboardSnapshot, KartGuncelleme, StmUyum } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
@@ -67,44 +71,26 @@ export function donanimRozetDurumu(s: Pick<DashboardSnapshot, "stm" | "stmUyum">
 export function StmCompatBand() {
   const { t } = useTranslation();
   const { snapshot } = useLiveData();
+  const s = useDesignStyles(createStyles);
   const [ayrintiAcik, setAyrintiAcik] = useState(false);
   const bant = stmUyumBandiMetni(snapshot.stmUyum, snapshot.kartGuncelleme);
   if (!bant) return null;
-  const kirmizi = bant.tur === "kirmizi";
+  const label = ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : t("guvenlik.stmUyum.ayrintiGoster");
   return (
-    <View style={[styles.bant, kirmizi ? styles.kirmizi : styles.sari]} accessibilityRole="alert" testID="stm-uyum-bandi">
-      <Cpu color={kirmizi ? colors.danger : colors.warning} size={rs(16)} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.baslik}>{bant.mesaj}</Text>
-        {bant.ayrinti ? (
-          <Pressable
-            onPress={() => setAyrintiAcik((a) => !a)}
-            accessibilityRole="button"
-            accessibilityLabel={ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : t("guvenlik.stmUyum.ayrintiGosterEtiketi")}
-            style={styles.ayrintiDugme}
-          >
-            <Text style={styles.ayrintiDugmeYazi}>
-              {ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : t("guvenlik.stmUyum.ayrintiGoster")}
-            </Text>
-          </Pressable>
-        ) : null}
-        {ayrintiAcik && bant.ayrinti ? (
-          <Text style={styles.alt} selectable>
-            {bant.ayrinti}
-          </Text>
-        ) : null}
-      </View>
-    </View>
+    <ShellBand
+      tone={bant.tur === "kirmizi" ? "danger" : "warn"}
+      icon={<Cpu />}
+      text={bant.mesaj}
+      action={bant.ayrinti ? (
+        <Button variant="secondary" size="sm" label={label} expanded={ayrintiAcik} onPress={() => setAyrintiAcik((a) => !a)}
+          accessibilityLabel={ayrintiAcik ? label : t("guvenlik.stmUyum.ayrintiGosterEtiketi")} />
+      ) : undefined}
+      testID="stm-uyum-bandi"
+    >
+      {ayrintiAcik && bant.ayrinti ? <Text style={s.detail} selectable>{bant.ayrinti}</Text> : null}
+    </ShellBand>
   );
 }
 
-const styles = StyleSheet.create({
-  bant: { flexDirection: "row", alignItems: "center", gap: spacing.sm, borderWidth: 1,
-          borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  kirmizi: { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
-  sari: { backgroundColor: colors.panel, borderColor: colors.warning },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  ayrintiDugme: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start" },
-  ayrintiDugmeYazi: { color: colors.textMuted, fontSize: rf(11), textDecorationLine: "underline" },
-  alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({ detail: { color: colors.textSecondary, fontSize: d.type.small } });

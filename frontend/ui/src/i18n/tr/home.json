@@ -10,19 +10,18 @@
   "calisanBobinKalan": "Çalışan bobin: {{count}} | Kalan: {{kalan}} dk",
   "cihaz": {
     "ayrintiEtiketi": "Bağlantı, bobin ve sistem ayrıntısı",
-    "ayrintiGizle": "Ayrıntıyı gizle ▾",
-    "ayrintiGoster": "Ayrıntı ▸",
+    "ayrintiGizle": "Ayrıntıyı gizle",
+    "ayrintiGoster": "Ayrıntı",
+    "bobinBilinmiyor": "Bobinlerin durumu bilinmiyor.",
     "bulunamadi": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
     "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
     "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
   },
-  "cihazAgi": "Cihaz Ağı",
   "cihazaBagliDegil": "Cihaza bağlı değil",
   "dakika": "{{dk}} dk",
   "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
-  "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
-  "internetYok": "İnternet yok — uzaktan erişim kapalı",
+  "donanimCalisiyor": "DONANIM ÇALIŞIYOR",
   "jeton": {
     "aciklama": "Kalan analiz hakkı: {{kalan}}. Görüntü/ses {{goruntu}} · araştırma {{arastirma}} · otonom seans {{otonom}} jeton. Seans ve acil durdurma jetondan etkilenmez.",
     "birim": "jeton",
@@ -34,6 +33,7 @@
     "kullanim_other": "{{count}} kullanım",
     "okunamadi": "Jeton bakiyesi okunamadı (internet yok). Yapay zekâ analizi için internet gerekir; seans, acil durdurma ve sensör izleme internetsiz de çalışır."
   },
+  "kabinEtiketi": "Kabin: {{bagli}} bobin bağlı, {{calisan}} bobin çalışıyor",
   "kalanSure": "Kalan Süre",
   "karsilama": {
     "adim1": "Hastayı kaydedin",
@@ -85,9 +85,6 @@
     "deneme_other": "Deneme · {{count}} gün kaldı",
     "dogrulanamadi": "Abonelik doğrulanamadı (internet yok)"
   },
-  "rozetCanli": "CANLI",
-  "rozetCevrimdisi": "BAĞLI DEĞİL",
-  "rozetCihazYok": "CİHAZ YOK",
   "rozetEslesmemis": "EŞLEŞTİRİLMEMİŞ",
   "sonAnalizler": {
     "baslik": "Son analizler",
@@ -98,31 +95,28 @@
   "sonBilinen": "Son bilinen değerler · {{saat}}",
   "sonDeneyler": {
     "baslik": "Son deneyler",
-    "disaAktar": "Geçmiş'te dışa aktar ›",
+    "disaAktar": "Geçmiş'te dışa aktar",
     "kapsamdaYok": "Son kayıtlarda size ait deney yok.",
     "okunamadi": "Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.",
-    "ornekYok": "örnek seçilmedi",
-    "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk",
-    "satirSn": "{{tarih}} · {{ornek}} · {{mod}} · {{s}} sn",
-    "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
+    "ornekYok": "örnek seçilmedi"
   },
   "sonHastalar": {
     "baslik": "Son hastalar",
-    "ekle": "+ Hasta ekle",
+    "ekle": "Hasta ekle",
     "kapsamdaYok": "Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: {{hastalar}} › {{tumKapsam}}",
     "okunamadi": "Hasta listesi okunamadı — Hastalar ekranından yeniden deneyin.",
-    "seans": "▶ Seans",
+    "seans": "Seans",
     "seansEtiketi": "{{ad}} için seans ekranını aç",
-    "tumu": "Tümü ›"
+    "tumu": "Tümü"
   },
   "yeniDeney": {
     "aciklama": "Örneği kabine koyun; Deney (AI Pro) ekranı hazırlar, sürüşten önce değerleri görüp onaylarsınız.",
     "baslik": "Yeni deney",
-    "dugme": "🎯 AI Pro'yu aç"
+    "dugme": "AI Pro'yu aç"
   },
   "yeniSeans": {
     "aciklama": "Hasta seçin, değerleri görün, başlatın.",
     "baslik": "Yeni seans",
-    "dugme": "▶ Yeni seans"
+    "dugme": "Yeni seans"
   }
 }

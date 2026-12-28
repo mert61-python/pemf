@@ -4,7 +4,6 @@
  *  - Kapatma kaydı OKUNAMAZSA (depolama arızası) bant yine gösterilir — "kapatılmamış" varsayılır (ertelenen güncelleme gizlenmez).
  *  - Güncelleme bilgisi alınamazsa (ağ yok) bant üretilmez ve çökmez.
  * SAHTE: canlı veri (seans yok) · AsyncStorage · expo-constants · mobileUpdate (girdi). GERÇEK: VersionGapBanner + i18n.
- * ⚠️ Sıra önemli: "sabitler okunamaz" İLK test (modül bir kez yüklenince önbelleğe alınır).
  */
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -19,10 +18,13 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
   setItem: jest.fn(async () => undefined),
 }));
 let mockSabitlerAtar = true;
-jest.mock("expo-constants", () => {
-  if (mockSabitlerAtar) throw new Error("yerel sabitler modülü yok (aparat)");
-  return { default: { expoConfig: { version: "2.3.21" } } };
-});
+// Okunduğu an fırlatır: modülü başka bir parça önceden yüklemiş olsa da "okunamaz" kalır.
+jest.mock("expo-constants", () => ({
+  get default() {
+    if (mockSabitlerAtar) throw new Error("yerel sabitler modülü yok (aparat)");
+    return { expoConfig: { version: "2.3.21" } };
+  },
+}));
 let mockDurum: () => Promise<unknown> = async () => ({ varMi: false });
 jest.mock("@/services/mobileUpdate", () => ({
   guncellemeVarMi: jest.fn(() => mockDurum()),

@@ -150,16 +150,11 @@ async function canliAc(etiket: string): Promise<RenderResult> {
   await bas(u, T("ai.gorsel.canliKamera"));
   return u;
 }
-/** Canlı kutu: canlı önizlemenin ölçüm (onLayout) yapan atası. */
-function canliKutu(u: RenderResult) {
-  const ic = u.queryByTestId("canli-onizleme-kose") ?? u.getByTestId("canli-onizleme-tam");
-  let n: any = ic;
-  while (n && !n.props?.onLayout) n = n.parent;
-  if (!n) throw new Error("canli kutu (onLayout) bulunamadi");
-  return n;
-}
+/** Yer ölçümünü yapan dış kap; oranı kilitli kutu onun içindedir. */
+const canliKutu = (u: RenderResult) => u.getByTestId("canli-kutu");
 const kutuBoyu = (u: RenderResult) => {
-  const st = StyleSheet.flatten(canliKutu(u).props.style) as { width?: number; height?: number };
+  const [kutu] = canliKutu(u).children as { props: { style: object } }[];
+  const st = StyleSheet.flatten(kutu.props.style) as { width?: number; height?: number };
   return { width: st.width, height: st.height };
 };
 const durum = (u: RenderResult) => [u.getByTestId("canli-durum").props.children].flat().join("");
@@ -185,7 +180,7 @@ describe("VisionModule canlı kip", () => {
     expect(durum(u)).toBe(T("ai.canli.sonKareHata", { hata: T("ortak.hata.agSunucu") }));
   });
 
-  it("KRİTİK: canlı kutu karenin ORANINDA (4:3 kare → 300×225); ikinci ölçüm kutuyu DEĞİŞTİRMEZ; kamera ön ↔ arka çevrilir", async () => {
+  it("KRİTİK: canlı kutu karenin ORANINDA (4:3 kare → 300×225); pencere büyüyünce ve küçülünce kutu İZLER (LISTE 12); kamera ön ↔ arka çevrilir", async () => {
     rotalar["/ai/vision/thermal"] = [basari({
       status: "success", image_base64: "TERMAL", image_w: 640, image_h: 480, prediction: { label: "Healthy", confidence: 0.9 },
     })];
@@ -195,15 +190,37 @@ describe("VisionModule canlı kip", () => {
     expect(kutuBoyu(u)).toEqual({ width: 300, height: 400 }); // sonuç yokken dikey telefon varsayılanı 3:4
     await ilerle(1100);
     expect(kutuBoyu(u)).toEqual({ width: 300, height: 225 });
-    fireEvent(canliKutu(u), "layout", { nativeEvent: { layout: { width: 500, height: 600 } } });
-    await bosalt(3);
-    expect(kutuBoyu(u)).toEqual({ width: 300, height: 225 });
+    for (const [width, height] of [[500, 375], [240, 180]]) {
+      fireEvent(canliKutu(u), "layout", { nativeEvent: { layout: { width, height: 600 } } });
+      await bosalt(3);
+      expect(kutuBoyu(u)).toEqual({ width, height });
+    }
 
     expect(mockFacing).toBe("back");
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.canli.kamerayiCevir"))); });
     expect(mockFacing).toBe("front");
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.canli.kamerayiCevir"))); });
     expect(mockFacing).toBe("back");
+  });
+});
+
+describe("canlı oturumun jetonu", () => {
+  const YANIT = { segmentasyon: { status: "success", cat_count: 1, image_base64: "SEG" }, kediOrgan: { status: "success", n_organs: 1, organs: [{ name: "kalp", reliability: 0.8 }], image_base64: "ORG" } };
+  it.each([["segmentasyon", "/ai/vision/segmentation"], ["kediOrgan", "/ai/vision/cat_organ"]] as const)("%s: ücretlendirme etkinken harcanan jeton durum satırının altında; kapalıyken yazmaz", async (modul, uc) => {
+    rotalar[uc] = [basari(YANIT[modul])];
+    rotalar["/jeton/bakiye"] = [basari({ etkin: true, kalan: 40 })];
+    const u = await canliAc(T(`ai.modul.${modul}.ad`));
+    await ilerle(1100);
+    expect(u.getByTestId("canli-jeton").props.children).toBe(T("ai.canli.jetonMetni", { count: 1 }));
+    await bas(u, T("ai.gorsel.canliyiDurdur"));
+    expect(u.queryByTestId("canli-jeton")).toBeNull();
+    u.unmount();
+    rotalar["/jeton/bakiye"] = [basari({ etkin: false })];
+    mockHastaNo += 1;
+    const v = await canliAc(T(`ai.modul.${modul}.ad`));
+    await ilerle(1100);
+    expect(durum(v)).toBe(T("ai.canli.durum.analizEdildi"));
+    expect(v.queryByTestId("canli-jeton")).toBeNull();
   });
 });
 
@@ -227,7 +244,7 @@ describe("Kedi Organ canlı kip", () => {
     expect(durum(u)).toContain("Görüntü bulanık");
   });
 
-  it("KRİTİK: ağ koparsa kare hatası durum satırında; oran kilidi yalnız ilk ölçüm; kamera çevrilir", async () => {
+  it("KRİTİK: ağ koparsa kare hatası durum satırında; kutu her ölçümde oranıyla yeniden kurulur (LISTE 12); kamera çevrilir", async () => {
     rotalar["/ai/vision/cat_organ"] = [AG_KOPUK(), ORGAN];
     const u = await canliAc(T("ai.modul.kediOrgan.ad"));
     fireEvent(canliKutu(u), "layout", { nativeEvent: { layout: { width: 300, height: 600 } } });
@@ -238,7 +255,7 @@ describe("Kedi Organ canlı kip", () => {
     expect(kutuBoyu(u)).toEqual({ width: 300, height: 225 });
     fireEvent(canliKutu(u), "layout", { nativeEvent: { layout: { width: 480, height: 600 } } });
     await bosalt(3);
-    expect(kutuBoyu(u)).toEqual({ width: 300, height: 225 });
+    expect(kutuBoyu(u)).toEqual({ width: 480, height: 360 });
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.canli.kamerayiCevir"))); });
     expect(mockFacing).toBe("front");
   });
@@ -340,12 +357,14 @@ describe("Görüntü modülü yorumları", () => {
     const u = await modulAc(T("ai.modul.yuzAgrisi.ad"));
     await bas(u, T("ai.ortak.galeridenSec"));
     await bas(u, T("ai.fgs.analiziBaslat"));
-    expect(u.getByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 7 })}`)).toBeTruthy();
+    expect(u.getByText(T("ai.fgs.siddetli.baslik"))).toBeTruthy();
+    expect(u.getByLabelText(`${T("ai.fgs.skoru")}: 7 / 10`)).toBeTruthy();
     await ilerle(500);
     await bas(u, T("ai.fgs.analiziBaslat"));
     expect(cagrilar("/ai/vision/landmark")).toHaveLength(2);
-    expect(u.getByText(`😾 ${T("ai.fgs.orta.baslik", { s: 6 })}`)).toBeTruthy();
-    expect(u.queryByText(`🚨 ${T("ai.fgs.siddetli.baslik", { s: 6 })}`)).toBeNull();
+    expect(u.getByText(T("ai.fgs.orta.baslik"))).toBeTruthy();
+    expect(u.getByLabelText(`${T("ai.fgs.skoru")}: 6 / 10`)).toBeTruthy();
+    expect(u.queryByText(T("ai.fgs.siddetli.baslik"))).toBeNull();
   });
 
   it("KRİTİK: tanınan alan taşımayan başarılı yanıtta yorum UYDURULMAZ; kayıt özeti 'Analiz tamamlandı'", async () => {
@@ -358,7 +377,9 @@ describe("Görüntü modülü yorumları", () => {
     const govde = JSON.parse(String((kayit[0][1] as { body: string }).body));
     expect(govde.summary).toBe("Analiz tamamlandı");
     expect(govde.module).toBe("Retikülosit Sayımı");
-    expect(u.queryByText(/^🔬 /)).toBeNull(); // retikülosit yorum başlığı (🔬) çizilmez
+    expect(u.queryByText(T("ai.retikulosit.hucreYok"))).toBeNull(); // sayım gelmedi → "hücre yok" denmez
+    expect(u.queryByText(T("ai.retikulosit.hucreYokMetin"))).toBeNull();
+    expect(u.getByText(T("ai.gorsel.tamamlandi"))).toBeTruthy();
     expect(u.queryByText(T("ai.retikulosit.yuksek"))).toBeNull();
     expect(u.queryByText(T("ai.retikulosit.dusuk"))).toBeNull();
   });

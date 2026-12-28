@@ -1,443 +1,277 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SensorMonitorScreen — Gerçek Zamanlı Sensör Grafikleri
+ * Sensörler — canlı ölçüm (tasarım s. 61, 108, 148). Solda büyüklük başına bir grafik, sağda bobinler tablosu ve kabin sensörü.
  *
- * Python sensor_data_window.py'nin React karşılığı.
- *
- * SHP-11 (SAHİP ONAYLI Y551): gerçekte TEK sensör var (kabin sensörü MLX, kanal 6, Y306) → ana grafik kabin sensörünün TEK çizgisi;
- * bobin çipleri ve °C YALNIZ kabin dışında ölçen bobin / sıcaklık ölçen sensör varken (ESP); bobinler tek satırlık DURUM ŞERİDİNDE
- * ("Bobin N · çalışıyor · Hz · %"); bobin kartı yalnız ölçen ya da uyarısı (TD2 / TD5) olan bobinde. Başlık kabukta TEK
- * ("Cihaz Durumu"); ekranın kendi başlığı / açıklaması / "Anlık Değerler" kalktı. ZG-1 zaman penceresi + sürükleme KALIR.
- * Ölçüm kanıtı backend'in `measuredFields`i (Y6 / D1.67) — bobin numarasından TAHMİN EDİLMEZ.
+ * SHP-11 (SAHİP ONAYLI Y551): gerçekte TEK sensör var (kabin sensörü MLX, kanal 6, Y306) → alan grafiği onun tek çizgisidir. Sıcaklık grafiği,
+ * bobin çipleri ve tablonun sıcaklık sütunu YALNIZ kabin dışında ölçen bobin / sıcaklık ölçen sensör varken çizilir. Ölçüm kanıtı backend'in
+ * `measuredFields`i (Y6 / D1.67), bobin numarasından TAHMİN EDİLMEZ; ölçülmeyen "—", 0 uydurulmaz. ZG-1 zaman penceresi + sürükleme KALIR.
  */
-import { useState, useCallback, useMemo, memo } from "react";
-import {
-  Text,
-  View,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
-import { saatMetni, type ZamanPenceresi } from "@/components/visual/chartLayout";
-import { colors, spacing, typography, rf, rs, layoutMax } from "@/theme/tokens";
-import { useLiveData } from "@/context/LiveDataContext";
-import { RealtimeChart } from "@/components/visual/RealtimeChart";
-import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coilVisibility";
-import { Chip } from "@/components/ui/Chip";
-import { dokunmatikMi } from "@/utils/touchDevice";
-import { akimOlcumuYokMetni, alanDogrulanamadiMetni, akimOlcumuAcik } from "@/utils/fieldRead";
-import { useResponsive } from "@/hooks/useResponsive";
+import { type ComponentProps, type ReactNode, useCallback, useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import Svg, { Polyline } from "react-native-svg";
+import { Radio, Unplug } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
-import { bobinOlcumAlanlari, KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { List } from "@/components/ui/ListRow";
+import { Page } from "@/components/ui/Page";
+import { Panel } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
+import { saatMetni, type ZamanPenceresi } from "@/components/visual/chartLayout";
+import type { ChartField } from "@/components/visual/chartModel";
+import { RealtimeChart } from "@/components/visual/RealtimeChart";
+import { useLiveData } from "@/context/LiveDataContext";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import { ondalikMetni } from "@/i18n/lang";
+import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coilVisibility";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
+import type { CoilStatus, SensorDataPoint } from "@/types/domain";
+import { dokunmatikMi } from "@/utils/touchDevice";
+import { KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { akimOlcumuAcik, akimOlcumuYokMetni, alanDogrulanamadiMetni, alanGosterilebilir } from "@/utils/fieldRead";
 
-// Grafikteki çizgi renkleriyle BİREBİR aynı kategorik palet (legend/filtre butonu + stat kartı tutarlılığı).
-const COIL_COLORS = [
-  "#EF4444", "#3B82F6", "#22C55E", "#F97316",
-  "#A855F7", "#06B6D4", "#EC4899", "#EAB308",
-];
+/** Bobin bilgisi hiç gelmediyse yalnız numara bilinir. */
+type Coil = Partial<CoilStatus> & { id: number };
+
+const measures = (c: Coil | undefined, field: string) => Array.isArray(c?.measuredFields) && c.measuredFields.includes(field);
+/** Bobinin KENDİ alan ölçümü: kanal 6'nın alanı kabin sensörünündür (Y306). */
+const measuresOwnField = (c: Coil) => !kabinSensoruKanaliMi(c.id) && measures(c, "magneticMt");
+
+/** Bu sıcaklığın üstü kırmızı yazılır. */
+const HOT = 45;
+/** Tablodaki küçük çizginin nokta sayısı. */
+const TREND_POINTS = 40;
 
 export function SensorMonitorScreen() {
   const { t } = useTranslation();
-  // [S5 adım 11 / ekranB-3] Grafik yüksekliği pencereye bağlı: sabit rs(280) yatay telefonda
-  // (yükseklik 360-430) ekranın neredeyse tamamını yiyor, kart ızgarası görünmüyordu.
-  // Taban rs(160): RealtimeChart PAD sabitleriyle çizim alanı ~100 px'in altına düşmesin.
-  const { height: pencereY } = useResponsive();
-  const grafikY = Math.max(rs(160), Math.min(rs(280), Math.round(pencereY * 0.45)));
-  // YÜKSEK fix: ham wsConnected yerine connectionQuality (live/stale/offline). WS soketi açık ama backend
-  // sensör yayınını durdurduysa (STM/köprü/MQTT donması) "CANLI" göstermek operatörü DONMUŞ veriyi canlı
-  // sanmaya iter (medikal yanıltma). connectionQuality 'stale' bunu "GECİKMELİ" olarak ayırt eder.
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   const { snapshot, sensorHistory, connectionQuality, telemetryStale } = useLiveData();
-  // Grafik genişliği, sarmalayıcının GERÇEK genişliğinden (onLayout) ölçülür → her telefon/
-  // yön için container'a tam oturur; tablet/geniş ekranda 1200'de sınırlanır.
-  const [chartW, setChartW] = useState(0);
   // ZG-1 (sahip 13-11): zaman penceresi — tümü / son N (canlıyı izler) / sabit (web'de grafikte sürükleyerek).
   const [pencere, setPencere] = useState<ZamanPenceresi>({ tip: "tumu" });
-  const sonMu = (sn: number) => pencere.tip === "son" && pencere.sn === sn;
-  const coils = snapshot.coils ?? [];
-  // CH4 · Y154: akım sensörü KAPALIYKEN (varsayılan) "Akım" satırı hiç çizilmez.
-  const akimOlcumu = akimOlcumuAcik(snapshot);
-  /**
-   * ÇİZİLECEK BOBİNLER — Kontrol sekmesiyle AYNI kural (tek kaynak).
-   *
-   * ⚠️ Bu ekran `Array.from({length: 8})` ile KOŞULSUZ 8 bobin çiziyordu: cihazı olmayan
-   * slot 8 dahil, hepsi "Bağlı değil" ya da kısa çizgi dolu kartlar. Sahip tek bir gezici
-   * manyetik sonda kullanıyor; ekranın çoğu boş kutuyla doluyordu ve gerçek ölçüm o
-   * kalabalığın içinde kayboluyordu.
-   */
-  const cizilecek = gorunurBobinler<{ id: number; connected?: boolean; running?: boolean }>(
-    coils.length > 0 ? coils : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => ({ id: i + 1 })),
-  ).map((c) => c.id);
+  // Seçim varsayılanı TÜM slotlar: slot 8 ortaya çıkınca (ESP bağlı / çalışıyor) çipi seçili gelsin.
+  const [selected, setSelected] = useState<Set<number>>(new Set(tumSlotIdleri()));
 
-  // Seçim varsayılanı TÜM slotlar (slot 8 ortaya çıkınca — ESP bağlı / çalışıyor — çipi seçili gelsin).
-  const [visibleCoils, setVisibleCoils] = useState<Set<number>>(new Set(tumSlotIdleri()));
-  // ⚠️ İG-6.92: grafiğe YALNIZ çipi çizilen (görünür) VE seçili bobinler girer. Süzülmemiş küme gizli slot 8'in serisini de
-  // çiziyordu (ESP kapalı simde slot 8 `sensor_data` yayınlar; çipi olmadığı için kapatılamaz, ≈0 mT'si mT eksenini 0'a çeker).
-  // Çalışan slot 8 `gorunurBobinler` gereği görünür kalır → eğrisi de çizilir. Kapı: sensorChartHiddenSlot.IG692.test.tsx
-  // SHP-11 (c): grafik adayları = kabin sensörü + kabin DIŞINDA alan / sıcaklık ÖLÇEN görünür bobinler (ESP). Ölçmeyen bobinin serisi
-  // (sim döngüsünün uydurma mT'si dahil) grafiğe girmez → İG-6.92'nin gizli slot 8'i de, boş 7 eğri kalabalığı da yok.
-  const olcuyor = (c: { measuredFields?: string[] } | undefined, alan: string) =>
-    Array.isArray(c?.measuredFields) && c.measuredFields.includes(alan);
-  const ekOlcenler = cizilecek.filter((id) => {
-    const c = coils.find((x) => x.id === id);
-    return !kabinSensoruKanaliMi(id) && (olcuyor(c, "magneticMt") || olcuyor(c, "objectTemp"));
-  });
-  // SHP-11 (b) · Y6: °C yalnız bir kanal sıcaklık ÖLÇÜYORSA çizilir (ölçülmeyen 0,0 °C kesikli çizgi + −1…1 °C ekseni yoktu).
-  const sicaklikOlculuyor = coils.some((c) => olcuyor(c, "objectTemp"));
-  const grafikAnahtar = [KABIN_SENSORU_KANALI, ...ekOlcenler].join(",");
-  // INC-D-11: çip satırı YALNIZ kabin dışında ölçen bobin varken çizilir — tek aday (kabin) kaldığında seçim gizli satırda takılı kalmasın
-  // (kapatılmış kabin çipi + satır kalktı = boş grafik, geri açacak düğme yok): tek aday HER ZAMAN çizilir.
-  const grafikBobinleri = useMemo(() => {
-    const adaylar = grafikAnahtar.split(",").map(Number);
-    return new Set(adaylar.length === 1 ? adaylar : adaylar.filter((id) => visibleCoils.has(id)));
-  }, [grafikAnahtar, visibleCoils]);
-  const [showMagnetic, setShowMagnetic] = useState(true);
-  const [showTemp, setShowTemp] = useState(true);
-  // INC-D-11: eksen satırı yalnız sıcaklık ÖLÇÜLÜYORKEN çizilir — satır gizliyken mT kapalı kalamaz (boş grafik); seçim satır dönünce geçerli.
-  const mtEtkin = showMagnetic || !sicaklikOlculuyor;
+  // CH4 · Y154: akım sensörü KAPALIYKEN (varsayılan) akım hiç yazılmaz.
+  const showCurrent = akimOlcumuAcik(snapshot);
+  // Görünür bobinler — Seans ekranıyla AYNI kural (tek kaynak). İG-6.92: gizli slot 8 grafiğe de tabloya da girmez.
+  const coils = gorunurBobinler<Coil>(snapshot.coils?.length ? snapshot.coils : Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => ({ id: i + 1 })));
+  const extraSources = coils.filter((c) => !kabinSensoruKanaliMi(c.id) && (measures(c, "magneticMt") || measures(c, "objectTemp"))).map((c) => c.id);
+  const showTemperature = coils.some((c) => measures(c, "objectTemp"));
 
-  const toggleCoil = useCallback((id: number) => {
-    setVisibleCoils((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) { next.delete(id); } else { next.add(id); }
-      return next;
-    });
-  }, []);
+  const sources = [KABIN_SENSORU_KANALI, ...extraSources];
+  // INC-D-11: çip satırı kalkınca (kabin dışı ölçen kalmadı) kapatılmış seçim gizlide kalmasın: tek kaynak HER ZAMAN çizilir.
+  const shown = sources.length === 1 ? sources : sources.filter((id) => selected.has(id));
+  const fieldKey = shown.filter((id) => kabinSensoruKanaliMi(id) || measures(coils.find((c) => c.id === id), "magneticMt")).join();
+  const temperatureKey = shown.filter((id) => measures(coils.find((c) => c.id === id), "objectTemp")).join();
+  const toggle = (id: number) => {
+    if (shown.length === 1 && shown[0] === id) return; // son çizgi kapatılmaz: ekran boş kalırdı
+    const next = new Set(selected);
+    if (!next.delete(id)) next.add(id);
+    setSelected(next);
+  };
+
+  // Grafik bir ölçüm gelene dek boştur; cihaz hiç bağlı değilse boş eksen yerine ne yapılacağı yazar. Bağlantı sonradan gelince grafik çizilir.
+  const noDevice = !coils.some((c) => c.connected || c.running) && !sources.some((id) => sensorHistory[id]?.length);
+  const badge = connectionQuality === "offline"
+    ? <Badge tone="danger" icon={<Unplug />} label={t("sensor.baglantiYok")} />
+    : telemetryStale
+      ? <Badge tone="warn" icon={<Radio />} label={t("sensor.gecikmeli")} />
+      : <Badge tone="good" icon={<Radio />} label={t("sensor.rozetCanli")} />;
+  // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
+  const emptyHint = coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu");
+  const chart = (field: ChartField, key: string, title: string, withBadge: boolean, alone: boolean) => (
+    <ChartPanel
+      field={field}
+      coilKey={key}
+      title={title}
+      badge={withBadge ? badge : null}
+      alone={alone}
+      history={sensorHistory}
+      pencere={pencere}
+      onAralikSec={(bas, son) => setPencere({ tip: "sabit", bas, son })}
+      emptyHint={emptyHint}
+    />
+  );
+  const fieldTitle = extraSources.some((id) => measures(coils.find((c) => c.id === id), "magneticMt")) ? t("sensor.manyetik") : t("sensor.manyetikKabin");
+
+  // Anahtar: son kaç saniye; "tumu" hepsi. Grafikten aralık seçiliyken hiçbiri seçili görünmez.
+  const windows = [
+    { key: "tumu", label: t("sensor.zaman.tumu"), testID: "zaman-tumu" },
+    { key: "600", label: t("sensor.zaman.son10dk"), testID: "zaman-600" },
+    { key: "120", label: t("sensor.zaman.son2dk"), testID: "zaman-120" },
+    { key: "30", label: t("sensor.zaman.son30sn"), testID: "zaman-30" },
+  ];
 
   return (
-    <View style={styles.container}>
-  {/* [S4 adım 3] İç dikey ScrollView KALDIRILDI: kabuk (AppShell) zaten tek kaydırıcı ve
-  keyboardShouldPersistTaps='handled' taşıyor. İç ScrollView'ın yükseklik sınırı
-  olmadığı için kendi kaydırmasını hiç üretmiyordu; ama klavye açıkken dokunuşu
-  yutup 'Kaydet/Bağlan' düğmelerini İKİ dokunuş gerektiriyordu. */}
-      {/* SHP-11 (d): başlık kabukta TEK ("Cihaz Durumu") — burada yalnız bağlantı rozeti. */}
-      <View style={styles.header}>
-        <View style={[styles.wsBadge, telemetryStale && styles.wsBadgeStale, connectionQuality === "offline" && styles.wsBadgeOff]}>
-          <View style={[styles.wsDot, telemetryStale && styles.wsDotStale, connectionQuality === "offline" && styles.wsDotOff]} />
-          <Text style={[styles.wsText, telemetryStale && { color: "#f59e0b" }, connectionQuality === "offline" && { color: "#ef4444" }]}>
-            {connectionQuality === "offline" ? t("sensor.baglantiYok") : telemetryStale ? t("sensor.gecikmeli") : t("sensor.rozetCanli")}
-          </Text>
-        </View>
-      </View>
-
-      {/* Chart controls — SHP-11 (b): tek eksen (mT) varken eksen seçimi anlamsız → yalnız sıcaklık ölçülüyorsa. */}
-      {sicaklikOlculuyor ? (
-      <View style={styles.controlRow}>
-        <Text style={styles.controlLabel}>{t("sensor.eksen")}</Text>
-        <TouchableOpacity
-          style={[styles.axisChip, showMagnetic && styles.axisChipMag]}
-          onPress={() => setShowMagnetic((v) => !v)}
-        >
-          <Text style={styles.axisChipText}>{t("sensor.manyetik")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.axisChip, showTemp && styles.axisChipTemp]}
-          onPress={() => setShowTemp((v) => !v)}
-        >
-          <Text style={styles.axisChipText}>{t("sensor.sicaklik")}</Text>
-        </TouchableOpacity>
-      </View>
-      ) : null}
-
-      {/* ZG-1: zaman penceresi (yakınlaştırma) */}
-      <View style={styles.controlRow}>
-        <Text style={styles.controlLabel}>{t("sensor.zaman.etiket")}</Text>
-        <Chip testID="zaman-tumu" label={t("sensor.zaman.tumu")} active={pencere.tip === "tumu"} onPress={() => setPencere({ tip: "tumu" })} />
-        <Chip testID="zaman-600" label={t("sensor.zaman.son10dk")} active={sonMu(600)} onPress={() => setPencere({ tip: "son", sn: 600 })} />
-        <Chip testID="zaman-120" label={t("sensor.zaman.son2dk")} active={sonMu(120)} onPress={() => setPencere({ tip: "son", sn: 120 })} />
-        <Chip testID="zaman-30" label={t("sensor.zaman.son30sn")} active={sonMu(30)} onPress={() => setPencere({ tip: "son", sn: 30 })} />
+    <View style={s.screen}>
+      <View style={s.bar}>
+        <Tabs
+          items={windows}
+          value={pencere.tip === "son" ? String(pencere.sn) : pencere.tip}
+          onChange={(key) => setPencere(key === "tumu" ? { tip: "tumu" } : { tip: "son", sn: Number(key) })}
+        />
         {pencere.tip === "sabit" ? (
           <>
-            <Text testID="zaman-secili" style={styles.controlLabel}>
-              {t("sensor.zaman.secili", { bas: saatMetni(pencere.bas), son: saatMetni(pencere.son) })}
-            </Text>
-            <Chip testID="zaman-canli" label={t("sensor.zaman.canliyaDon")} active onPress={() => setPencere({ tip: "tumu" })} />
+            <Text testID="zaman-secili" style={s.selected}>{t("sensor.zaman.secili", { bas: saatMetni(pencere.bas), son: saatMetni(pencere.son) })}</Text>
+            <Button variant="secondary" testID="zaman-canli" label={t("sensor.zaman.canliyaDon")} onPress={() => setPencere({ tip: "tumu" })} />
           </>
-        ) : null}
+        ) : dokunmatikMi() ? null : <Text style={s.hint}>{t("sensor.zaman.ipucu")}</Text>}
       </View>
-      {!dokunmatikMi() ? <Text style={styles.zamanIpucu}>{t("sensor.zaman.ipucu")}</Text> : null}
-
-      {/* Coil filter buttons — SHP-11 (c): YALNIZ kabin dışında ölçen bobin varken (kabin + o bobinler). */}
-      {ekOlcenler.length > 0 ? (
-      <View style={styles.coilBtnRow}>
-        {[KABIN_SENSORU_KANALI, ...ekOlcenler].map((id) => {
-          const coil = coils.find((c) => c.id === id);
-          const connected = coil?.connected ?? false;
-          const active = visibleCoils.has(id);
-          const color = COIL_COLORS[id - 1];
-          return (
-            // [S3 adım 5] Ortak çip: eski gövde paddingVertical 6 ile 320 px'te 28 px yükseklikteydi
-            // ve 8 düğme 4 px aralıkla diziliyordu → komşu bobin filtresine basılıyordu.
+      {extraSources.length > 0 ? (
+        <ChipRow>
+          {sources.map((id) => (
             <Chip
               key={id}
               label={kabinSensoruKanaliMi(id) ? t("kontrol.kabinSensoru.baslik") : t("kontrol.bobin.baslik", { id })}
-              active={active}
-              onPress={() => toggleCoil(id)}
-              // INC-D-10 (Y306): kabin sensörü çipi ekran okuyucuda da "Kabin sensörü" — "Bobin 6" DEĞİL
+              active={shown.includes(id)}
+              onPress={() => toggle(id)}
+              // INC-D-10 (Y306): kabin sensörü ekran okuyucuda da "Kabin sensörü", "Bobin 6" DEĞİL.
               accessibilityLabel={kabinSensoruKanaliMi(id) ? t("sensor.kabinGrafikGosterGizle") : t("sensor.grafikGosterGizle", { id })}
-              style={[styles.coilBtn, !connected && styles.coilBtnOffline]}
-              activeStyle={{ backgroundColor: color + "33", borderColor: color }}
-              textStyle={styles.coilBtnText}
-              activeTextStyle={{ color }}
-              left={<View style={[styles.coilBtnDot, { backgroundColor: active ? color : "#475569" }]} />}
             />
-          );
-        })}
-      </View>
+          ))}
+        </ChipRow>
       ) : null}
-
-      {/* Main chart */}
-      <View style={styles.chartArea} onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
-        {chartW > 0 && (
-          <RealtimeChart
-            history={sensorHistory}
-            visibleCoils={grafikBobinleri}
-            showMagnetic={mtEtkin}
-            showTemp={showTemp && sicaklikOlculuyor}
-            // [S7 adım 2] 1200 px kapağı kaldırıldı: eksen boşlukları artık genişlikten
-            // türetiliyor, geniş ekranda grafik kabı tam kullanır.
-            width={chartW}
-            height={grafikY}
-            pencere={pencere}
-            // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
-            emptyHint={coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu")}
-            onAralikSec={(bas, son) => setPencere({ tip: "sabit", bas, son })}
-          />
-        )}
-      </View>
-
-      {/* Y306 (madde 6): MLX alanı AYRI kabin sensörü kartında (bobin kartında değil). */}
-      <CabinSensorCard />
-      {/* SHP-11 (c): bobinler TEK satırlık durum şeridinde (çalışıyor · Hz · % / hazır / bağlı değil). */}
-      <View style={styles.serit} testID="sensor-bobin-serit" accessibilityLabel={t("sensor.serit.etiket")}>
-        {cizilecek.map((id) => {
-          const coil = coils.find((c) => c.id === id);
-          // ⚠️ ÇALIŞAN (enerjili) bobin bağlantısı düşse de "çalışıyor" der — "bağlı değil" diye boşta sanılmaz (İG-6.92 KARŞIT).
-          const durum = coil?.running
-            ? [
-                t("sensor.serit.calisiyor"),
-                ...(coil.frequencyHz > 0 ? [`${coil.frequencyHz} Hz`] : []),
-                ...(coil.dutyCycle > 0 ? [t("ai.ortak.yuzde", { deger: coil.dutyCycle })] : []),
-              ].join(" · ")
-            : coil?.connected
-              ? t("sensor.serit.hazir")
-              : t("sensor.serit.bagliDegil");
-          return (
-            <View key={id} style={styles.seritOge}>
-              <View style={[styles.statDot, { backgroundColor: coil?.running ? "#22c55e" : coil?.connected ? COIL_COLORS[id - 1] : "#334155" }]} />
-              <Text style={styles.seritMetin} testID={`sensor-serit-${id}`}>{`${t("kontrol.bobin.baslik", { id })} · ${durum}`}</Text>
+      <Page
+        side={
+          <>
+            <Panel title={t("sensor.bobinler")} flush testID="sensor-bobin-serit">
+              <List>
+                {coils.map((c) => <CoilRow key={c.id} coil={c} points={sensorHistory[c.id] ?? []} showTemperature={showTemperature} showCurrent={showCurrent} />)}
+              </List>
+            </Panel>
+            {noDevice ? null : <CabinSensorCard table />}
+          </>
+        }
+      >
+        {noDevice ? (
+          <Panel testID="sensor-cihaz-yok">
+            <View style={s.empty}>
+              <Unplug color={colors.warn} size={d.space.xxl + d.space.lg} />
+              <Text style={s.emptyTitle}>{t("sensor.bos.baslik")}</Text>
+              <Text style={s.emptyText}>{t("sensor.bos.metin")}</Text>
             </View>
-          );
-        })}
-      </View>
-      {/* Bobin kartı YALNIZ ölçen (kabin alanı hariç) ya da TD2 / TD5 uyarısı olan bobinde — boş "Bağlı değil" / "—" kartı yok. */}
-      <ResponsiveGrid minItemWidth={160}>
-        {cizilecek.filter((id) => {
-          const coil = coils.find((c) => c.id === id);
-          const alanlar = (bobinOlcumAlanlari(id, coil?.measuredFields) ?? []).filter((f) => f !== "currentA" || akimOlcumu);
-          return alanlar.length > 0 || (!kabinSensoruKanaliMi(id) && coil?.alanDogrulanamadi === true) || (akimOlcumu && coil?.akimGuvenilmez === true);
-        }).map((id) => {
-          const coil = coils.find((c) => c.id === id);
-          const pts = sensorHistory[id] ?? [];
-          const latest = pts[pts.length - 1];
-          const color = COIL_COLORS[id - 1];
-          return (
-            <CoilStatCard
-              key={id}
-              id={id}
-              color={color}
-              connected={coil?.connected ?? false}
-              running={coil?.running ?? false}
-              magneticMt={latest?.magneticMt ?? coil?.magneticMt ?? 0}
-              objectTemp={latest?.objectTemp ?? coil?.objectTemp ?? 0}
-              currentA={latest?.currentA ?? coil?.currentA ?? 0}
-              frequencyHz={coil?.frequencyHz ?? 0}
-              measuredFields={bobinOlcumAlanlari(id, coil?.measuredFields)}
-              alanDogrulanamadi={!kabinSensoruKanaliMi(id) && coil?.alanDogrulanamadi === true}
-              akimGuvenilmez={coil?.akimGuvenilmez === true}
-              akimOlcumu={akimOlcumu}
-            />
-          );
-        })}
-      </ResponsiveGrid>
+          </Panel>
+        ) : (
+          <>
+            {temperatureKey ? chart("objectTemp", temperatureKey, t("sensor.sicaklik"), true, !fieldKey) : null}
+            {fieldKey ? chart("magneticMt", fieldKey, fieldTitle, !temperatureKey, !temperatureKey) : null}
+          </>
+        )}
+      </Page>
     </View>
   );
 }
 
-// F-3: memo → yalnız kendi bobininin değeri değişince render (WS her tick'te 8 kartı yeniden
-// reconcile etmesin). Tüm prop'lar primitive → shallow-compare kesin.
-const CoilStatCard = memo(function CoilStatCard({
-  id, color, connected, running,
-  magneticMt, objectTemp, currentA, frequencyHz, measuredFields, alanDogrulanamadi = false, akimGuvenilmez = false,
-  akimOlcumu = false,
-}: {
-  id: number; color: string; connected: boolean; running: boolean;
-  magneticMt: number; objectTemp: number; currentA: number; frequencyHz: number;
-  measuredFields?: string[];
-  /** TD2: alan sensörü ayarı doğrulanamadı → değer gösterilmez, neden yazılır. */
-  alanDogrulanamadi?: boolean;
-  /** TD5: akım ölçümü güvenilmez → değer gösterilmez, "Akım ölçümü yok". */
-  akimGuvenilmez?: boolean;
-  /** CH4 · Y154: akım sensörü açık mı (backend bayrağı). Kapalıyken "Akım" satırı ve TD5 metni ÇİZİLMEZ. */
-  akimOlcumu?: boolean;
-}) {
+function ChartPanel({ field, coilKey, title, badge, alone, ...chart }: {
+  field: ChartField;
+  /** Çizilecek bobinler, "6,8": aynı küme her çizimde aynı kalsın. */
+  coilKey: string;
+  title: string;
+  badge: ReactNode;
+  /** Ekranda tek grafik var: yer onun. */
+  alone: boolean;
+} & Pick<ComponentProps<typeof RealtimeChart>, "history" | "pencere" | "onAralikSec" | "emptyHint">) {
   const { t } = useTranslation();
-  // ⚠️ ÖLÇÜLMEYEN ALAN KISA ÇİZGİ (—), SIFIR DEĞİL. Bobin 1-5'te yalnız ACS712 (akım),
-  // bobin 6-7'de yalnız MLX (sıcaklık/alan) var. `0.00 mT` / `0.0 °C` yazmak "ölçtüm,
-  // sıfır çıktı" diye okunur → operatör var olmayan bir sensöre güvenir. Kaynak backend'in
-  // GELEN telemetriden türettiği `measuredFields`; bobin numarasından TAHMİN edilmez.
-  // ⚠️ memo shallow-compare: `measuredFields` bir DİZİ, ama backend onu yalnız ölçüm
-  // kümesi DEĞİŞİNCE yeniden üretir (`sorted(set)`), her tick'te değil — yine de referans
-  // değişebilir; en kötü hâl gereksiz bir render, yanlış değer değil.
-  const olcum = (alan: string) =>
-    !(alan === "magneticMt" && alanDogrulanamadi) &&
-    !(alan === "currentA" && akimGuvenilmez) &&
-    Array.isArray(measuredFields) &&
-    measuredFields.includes(alan);
-  return (
-    <View style={[styles.statCard, { borderColor: connected ? color + "44" : "#1e293b" }]}>
-      <View style={styles.statCardHeader}>
-        <View style={[styles.statDot, { backgroundColor: running ? "#22c55e" : connected ? color : "#334155" }]} />
-        <Text style={styles.statCardTitle}>{t("kontrol.bobin.baslik", { id })}</Text>
-        {/* ⚠️ GEZİCİ SONDA ROZETİ (sahip kurulumu 2026-09-11: "1 tane sensör kullanıp
-            onu kutu içerisinde gezdirmeyi planlıyorum").
-            Manyetik değer, firmware'in o sensörü BAĞLADIĞI bobin numarasıyla geliyor
-            (`PEMF_SENSOR_BOBIN_IDLERI` → bugün bobin 6). Ama sonda kabinde GEZİYOR:
-            "Bobin 6: 1,84 mT" satırı "bobin 6 bu alanı üretiyor" diye okunur — oysa
-            değer, sondanın O AN durduğu noktadaki TOPLAM alandır (tüm bobinlerin katkısı
-            + dünya alanı). Rozet bu yanlış okumayı keser.
-            ⚠️ Bobin numarasından TAHMİN EDİLMEZ: hangi bobinin `magneticMt` ölçtüğü
-            `measuredFields`ten gelir → sensör başka bir kanala taşınırsa rozet onu izler. */}
-        {olcum("magneticMt") && <Text style={styles.sondaRozet}>{t("sensor.geziciSonda")}</Text>}
-      </View>
-      {connected ? (
-        <>
-          <Metric
-            label={olcum("magneticMt") ? t("sensor.alanSonda") : t("sensor.manyetikEtiket")}
-            value={olcum("magneticMt") ? `${magneticMt.toFixed(2)} mT` : "—"}
-            color="#22c55e"
-          />
-          {alanDogrulanamadi ? <Text style={styles.offlineText}>{alanDogrulanamadiMetni()}</Text> : null}
-          {akimOlcumu && akimGuvenilmez ? <Text style={styles.offlineText}>{akimOlcumuYokMetni()}</Text> : null}
-          <Metric
-            label={t("kontrol.bobin.sicaklik")}
-            value={olcum("objectTemp") ? `${objectTemp.toFixed(1)} °C` : "—"}
-            color={olcum("objectTemp") && objectTemp > 45 ? "#ef4444" : "#fb923c"}
-          />
-          {akimOlcumu ? (
-            <Metric
-              label={t("sensor.akim")}
-              value={olcum("currentA") ? `${currentA.toFixed(3)} A` : "—"}
-              color="#60a5fa"
-            />
-          ) : null}
-          <Metric label={t("kontrol.bobin.frekans")} value={frequencyHz > 0 ? `${frequencyHz} Hz` : "—"} color="#a78bfa" />
-        </>
-      ) : (
-        <Text style={styles.offlineText}>{t("sensor.bagliDegil")}</Text>
-      )}
-    </View>
+  const { phone } = useDesign();
+  const { height } = useResponsive();
+  const [width, setWidth] = useState(0); // kabın GERÇEK eni ölçülmeden çizilmez
+  const coils = useMemo(() => new Set(coilKey.split(",").map(Number)), [coilKey]);
+  const name = useCallback(
+    (id: number) => (field === "magneticMt" && kabinSensoruKanaliMi(id) ? t("sensor.kabin") : t("kontrol.bobin.baslik", { id })),
+    [field, t],
   );
-});
-
-function Metric({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <View style={styles.metric}>
-      <Text style={styles.metricLabel}>{label}</Text>
-      <Text style={[styles.metricValue, { color }]}>{value}</Text>
+    <Panel title={title} action={badge}>
+      <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={`sensor-chart-${field}`}>
+        {width > 0 ? (
+          <RealtimeChart {...chart} field={field} visibleCoils={coils} name={name} width={width} height={phone ? 190 : Math.max(190, Math.round(height * (alone ? 0.42 : 0.26)))} />
+        ) : null}
+      </View>
+    </Panel>
+  );
+}
+
+function CoilRow({ coil: c, points, showTemperature, showCurrent }: { coil: Coil; points: SensorDataPoint[]; showTemperature: boolean; showCurrent: boolean }) {
+  const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
+  const latest = points[points.length - 1];
+  const value = (field: "magneticMt" | "objectTemp" | "currentA", digits: number, unit: string) => `${ondalikMetni(Number(latest?.[field] ?? c[field]), digits)} ${unit}`;
+  const unverified = !kabinSensoruKanaliMi(c.id) && c.alanDogrulanamadi === true; // TD2: değer yerine nedeni
+  const unreliable = showCurrent && c.akimGuvenilmez === true; // TD5
+  const hasTemperature = measures(c, "objectTemp");
+  const hot = hasTemperature && Number(latest?.objectTemp ?? c.objectTemp) > HOT;
+  const details = [
+    c.running && c.frequencyHz ? `${c.frequencyHz} Hz` : null,
+    c.running && c.dutyCycle ? t("ai.ortak.yuzde", { deger: c.dutyCycle }) : null,
+    measuresOwnField(c) && !unverified ? `${t("sensor.alanSonda")} ${value("magneticMt", 2, "mT")}` : null,
+    showCurrent && !unreliable && measures(c, "currentA") ? `${t("sensor.akim")} ${value("currentA", 3, "A")}` : null,
+  ].filter(Boolean).join(" · ");
+  return (
+    <View style={s.row} testID={`sensor-serit-${c.id}`}>
+      <View style={s.rowLine}>
+        <View style={s.rowName}>
+          <Text style={s.name}>{t("kontrol.bobin.baslik", { id: c.id })}</Text>
+          {details ? <Text style={s.details}>{details}</Text> : null}
+        </View>
+        {/* ⚠️ ÇALIŞAN (enerjili) bobin bağlantısı düşse de "çalışıyor" der: "bağlı değil" diye boşta sanılmaz (İG-6.92 KARŞIT). */}
+        <Text style={[s.state, c.running ? s.running : c.connected ? null : s.missing]}>
+          {c.running ? t("sensor.serit.calisiyor") : c.connected ? t("sensor.serit.hazir") : t("sensor.serit.bagliDegil")}
+        </Text>
+        {showTemperature ? (
+          <>
+            {hasTemperature ? (d.phone ? null : <Trend points={points} />) : <Text style={s.details}>{t("sensor.sensorYok")}</Text>}
+            <Text style={[s.value, hot && s.hot]}>{hasTemperature ? value("objectTemp", 1, "°C") : "—"}</Text>
+          </>
+        ) : null}
+      </View>
+      {unverified ? <Text style={s.warning}>{alanDogrulanamadiMetni()}</Text> : null}
+      {unreliable ? <Text style={s.warning}>{akimOlcumuYokMetni()}</Text> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  // UX-075 (Y562): en küçük yazı 12 px — sabit 9 / rf(11) / rf(12) (320 px telefonda 9–11) yerine taban belirteçler.
-  sondaRozet: { color: "#22c55e", fontSize: typography.small, fontWeight: "700", marginLeft: "auto" },
-  // [S4 adım 3] Alt boşluk TEK yerde: AppShell içerik ScrollView'ı rs(160)+güvenli alan (mobil) /
-  // rs(84) (masaüstü) veriyor. Ekranın kendi paddingBottom'ı bunun ÜSTÜNE binip sayfa sonunda
-  // ~200 px ölü alan bırakıyordu.
-  container: { padding: spacing.md, gap: spacing.md, width: "100%", maxWidth: layoutMax.genis, alignSelf: "center" },
-  chartArea: { width: "100%", alignItems: "center" },
-  header: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "flex-start",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-  },
-  wsBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#052e16",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#16a34a",
-  },
-  wsBadgeStale: { backgroundColor: "#1c1917", borderColor: "#78350f" }, // amber — WS açık ama telemetri donuk
-  wsBadgeOff: { backgroundColor: "#1f1315", borderColor: "#7f1d1d" },   // red — gerçek bağlantı yok
-  wsDot: { width: rs(8), height: rs(8), borderRadius: 4, backgroundColor: "#22c55e" },
-  wsDotStale: { backgroundColor: "#f59e0b" },
-  wsDotOff: { backgroundColor: "#ef4444" },
-  wsText: { color: "#22c55e", fontWeight: "700", fontSize: typography.small },
+/** Son sıcaklıkların küçük çizgisi: yönü gösterir, sayı yanında yazar. */
+function Trend({ points }: { points: SensorDataPoint[] }) {
+  const d = useDesign();
+  const width = d.space.xxl * 2.5, height = d.space.xl;
+  const values = points.filter((p) => alanGosterilebilir({ measuredFields: p.olculen }, "objectTemp")).slice(-TREND_POINTS).map((p) => p.objectTemp);
+  const min = Math.min(...values), range = Math.max(...values) - min || 1;
+  return (
+    <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {values.length > 1 ? (
+        <Polyline
+          points={values.map((v, i) => `${(i / (values.length - 1)) * width},${2 + (1 - (v - min) / range) * (height - 4)}`).join(" ")}
+          fill="none" stroke={colors.data} strokeWidth={1.5} strokeLinejoin="round"
+        />
+      ) : null}
+    </Svg>
+  );
+}
 
-  controlRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    flexWrap: "wrap",
-  },
-  controlLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
-  zamanIpucu: { color: colors.textSubtle, fontSize: typography.small, marginTop: -spacing.xs, marginBottom: spacing.xs },
-  axisChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: 20,
-    backgroundColor: "#1e293b",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  axisChipMag: { borderColor: "#22c55e", backgroundColor: "#052e16" },
-  axisChipTemp: { borderColor: "#fb923c", backgroundColor: "#431407" },
-  axisChipText: { color: colors.text, fontSize: typography.small, fontWeight: "600" },
-
-  // [S3 adım 5] Boşluk 4 → 8: komşu çipe basma riski (hitSlop ≤ gap/2 kuralının ön koşulu).
-  coilBtnRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-  },
-  // Yükseklik/padding artık Chip ilkelinden; burada yalnız RENK ve çerçeve kalır.
-  coilBtn: {
-    borderRadius: 8,
-    backgroundColor: "#1e293b",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  coilBtnOffline: { opacity: 0.4 },
-  coilBtnDot: { width: rs(6), height: rs(6), borderRadius: 3 },
-  coilBtnText: { color: colors.textMuted, fontSize: typography.caption, fontWeight: "600" },
-
-  // SHP-11 (c): bobin durum şeridi — sarmalı tek satır (dar ekranda alta iner).
-  serit: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, alignItems: "center" },
-  seritOge: { flexDirection: "row", alignItems: "center", gap: rs(6) },
-  seritMetin: { color: colors.textMuted, fontSize: typography.small, fontWeight: "600" },
-  // [S1 adım 6] statsGrid kaldırıldı: sütun kararı artık ResponsiveGrid'de, GERÇEK kap
-  // genişliğinden veriliyor. Eski flexWrap+flex:1 son satırdaki kartları da geriyordu
-  // (3 sütunda son 2 kart komşularından geniş çıkıyordu).
-  statCard: {
-    backgroundColor: "#0a0f1e",
-    borderRadius: 12,
-    padding: spacing.md,
-    borderWidth: 1,
-    gap: spacing.xs,
-  },
-  statCardHeader: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
-  statDot: { width: rs(8), height: rs(8), borderRadius: 4 },
-  statCardTitle: { color: colors.text, fontWeight: "700", fontSize: typography.small },
-  metric: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  metricLabel: { color: colors.textMuted, fontSize: typography.small },
-  metricValue: { fontWeight: "700", fontSize: typography.caption, fontVariant: ["tabular-nums"] as any },
-  offlineText: { color: "#475569", fontSize: typography.small, textAlign: "center", paddingVertical: spacing.sm },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    screen: { width: "100%", maxWidth: d.layout.max, alignSelf: "center", gap: d.layout.gap },
+    bar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    hint: { flex: 1, minWidth: 200, color: colors.textSecondary, fontSize: d.type.small, textAlign: "right" },
+    selected: { color: colors.text, fontSize: d.type.body, fontVariant: ["tabular-nums"] },
+    empty: { alignItems: "center", justifyContent: "center", gap: d.space.md, minHeight: d.phone ? 220 : 380, alignSelf: "center", maxWidth: d.layout.dialog },
+    emptyTitle: { color: colors.text, fontSize: d.type.section, fontWeight: "600", textAlign: "center" },
+    emptyText: { color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },
+    row: { justifyContent: "center", gap: d.space.xs, minHeight: d.control.min + d.space.sm, paddingVertical: d.space.xs, paddingHorizontal: d.layout.pad },
+    rowLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    rowName: { flex: 1, minWidth: d.type.body * 5 },
+    name: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    details: { color: colors.textSecondary, fontSize: d.type.small, fontVariant: ["tabular-nums"] },
+    state: { flexGrow: 1, color: colors.textSecondary, fontSize: d.type.body },
+    running: { color: colors.accent, fontWeight: "600" },
+    missing: { color: colors.warn },
+    value: { minWidth: d.type.body * 4.6, textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    hot: { color: colors.dangerText },
+    warning: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+  });

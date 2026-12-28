@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Profile cards on a narrow phone. The cards share one wrapper style whose `flexBasis: 280` decides wrapping on wide screens. When they are stacked
- * the same number is a HEIGHT: a card with longer text (320 px wide phone) shrank to 280 and its bottom went under the next card.
+ * Profile cards on a narrow phone. Side by side the cards share the row (`flex: 1`). When they are stacked the same rule is a HEIGHT:
+ * a card with longer text (320 px wide phone) shrank and its bottom went under the next card.
  */
 jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null) }));
 jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
@@ -28,32 +28,20 @@ import { StyleSheet, type ViewStyle } from "react-native";
 import { render } from "@testing-library/react-native";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 
-type Node = { props: { style?: unknown }; parent: Node | null };
-/** Style of the nearest ancestor that sets `flexBasis` — the card's wrapper. */
-function wrapperOf(node: Node): ViewStyle {
-  for (let n: Node | null = node; n; n = n.parent) {
-    const s = StyleSheet.flatten(n.props.style as ViewStyle) ?? {};
-    if (s.flexBasis !== undefined) return s;
-  }
-  throw new Error("wrapper not found");
-}
+const cardOf = (u: ReturnType<typeof render>, name: string) => StyleSheet.flatten(u.getByLabelText(`${name} profili`).props.style) as ViewStyle;
 const NAMES = ["Evcil Hayvan Sahibi", "Veteriner Hekim", "Araştırma Modu"];
 
-it.each(NAMES)("telefonda alt alta: '%s' kartı içeriği kadar uzar, kısılıp sonrakinin altında kalmaz", (name) => {
-  mockSize = "sahteTelefon";
-  const s = wrapperOf(render(<WelcomeScreen />).getByText(name) as unknown as Node);
-  expect(s).toMatchObject({ flexBasis: "auto", flexShrink: 0, flexGrow: 0 });
+it.each([["telefonda", "sahteTelefon"], ["tablette", "sahteRay"]] as const)("%s alt alta: kart içeriği kadar uzar, kısılıp sonrakinin altında kalmaz", (_where, size) => {
+  mockSize = size;
+  const u = render(<WelcomeScreen />);
+  for (const name of NAMES) expect(cardOf(u, name)).toMatchObject({ flexBasis: "auto", flexShrink: 0, flexGrow: 0, flexDirection: "row" });
+  expect(u.getByText("Seansı başlatın ve izleyin.")).toBeTruthy(); // dar kartta kısa cümle
 });
 
-it.each(NAMES)("bilgisayarda yan yana: '%s' kartının sarma genişliği durur", (name) => {
+it("bilgisayarda yan yana: üç kart eşit genişlikte ve eşit boyda", () => {
   mockSize = "sahteMasaustu";
-  const s = wrapperOf(render(<WelcomeScreen />).getByText(name) as unknown as Node);
-  expect(s.flexShrink).toBe(1);
-  expect(typeof s.flexBasis).toBe("number");
-});
-
-it("tablette iki kart yan yana: genişliğin yarısı", () => {
-  mockSize = "sahteRay";
-  const s = wrapperOf(render(<WelcomeScreen />).getByText(NAMES[0]) as unknown as Node);
-  expect(s).toMatchObject({ flexBasis: "47%", flexShrink: 1 });
+  const u = render(<WelcomeScreen />);
+  const cards = NAMES.map((name) => cardOf(u, name));
+  for (const c of cards) expect(c).toMatchObject({ flex: 1, minWidth: 0, minHeight: cards[0].minHeight });
+  expect(cards[0].minHeight).toBeGreaterThanOrEqual(220);
 });

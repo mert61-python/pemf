@@ -48,6 +48,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { closeModule, isModuleOpen } from "./aiHubNavigation";
 
 const TEKNIK = /XGBoost|YOLO|GhostNet|Grad-CAM|EfficientNet|ResNet/;
 
@@ -56,9 +57,16 @@ afterEach(async () => {
   await act(async () => { await i18n.changeLanguage("tr"); });
 });
 
-function hepsiniAc(u: ReturnType<typeof render>, adlar: string[]) {
+/** Her modülü sırayla açar, içinde teknik ad arar, `aciklama` bekler, listeye döner. */
+function hepsiniDolas(u: ReturnType<typeof render>, moduller: [ad: string, aciklama?: string][]) {
   fireEvent.press(u.getByTestId("gelismis-moduller"));
-  for (const ad of adlar) fireEvent.press(u.getAllByLabelText(ad)[0]);
+  for (const [ad, aciklama] of moduller) {
+    fireEvent.press(u.getAllByLabelText(ad)[0]);
+    expect([ad, isModuleOpen(u, ad)]).toEqual([ad, true]);
+    expect([ad, u.queryAllByText(TEKNIK).length, u.queryAllByLabelText(TEKNIK).length]).toEqual([ad, 0, 0]);
+    if (aciklama) expect(u.queryByText(aciklama)).not.toBeNull();
+    closeModule(u);
+  }
 }
 
 describe("SHP-14 k — hekime teknik model adı yok", () => {
@@ -66,11 +74,12 @@ describe("SHP-14 k — hekime teknik model adı yok", () => {
     const u = render(<AiHubScreen />);
     expect(u.queryByText("Yüz ifadesinden ağrı puanı")).not.toBeNull();
     expect(u.queryByText("Belirti, nabız ve ateşten değerlendirme")).not.toBeNull();
-    hepsiniAc(u, ["Yüz Ağrısı (FGS)", "Termal", "Segmentasyon", "Kedi Sesi", "Hastalık", "Retikülosit", "Kedi Organ"]);
     expect(u.queryAllByText(TEKNIK)).toHaveLength(0);
     expect(u.queryAllByLabelText(TEKNIK)).toHaveLength(0);
-    expect(u.queryByText("Kedinin vücut sınırlarını çıkarır.")).not.toBeNull();
-    expect(u.queryByText("Termal görüntüde sıcaklık farklarını değerlendirir.")).not.toBeNull();
+    hepsiniDolas(u, [
+      ["Yüz Ağrısı (FGS)"], ["Termal", "Termal görüntüde sıcaklık farklarını değerlendirir."], ["Segmentasyon", "Kedinin vücut sınırlarını çıkarır."],
+      ["Kedi Sesi"], ["Hastalık"], ["Retikülosit"], ["Kedi Organ"],
+    ]);
   });
 
   it("araştırma: CT açıklamasında '(YOLOv8s)' YOK", () => {
@@ -78,15 +87,14 @@ describe("SHP-14 k — hekime teknik model adı yok", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Böbrek CT")[0]);
     expect(u.queryAllByText(/YOLOv8s/)).toHaveLength(0);
-    expect(u.queryByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti.")).not.toBeNull();
+    expect(u.queryByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu bulur.")).not.toBeNull();
   });
 
   it("İngilizce veteriner: teknik ad YOK", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    fireEvent.press(u.getByTestId("gelismis-moduller"));
-    for (const ad of ["Facial Pain (FGS)", "Thermal", "Segmentation", "Cat Sound", "Disease"]) fireEvent.press(u.getAllByLabelText(ad)[0]);
     expect(u.queryAllByText(TEKNIK)).toHaveLength(0);
     expect(u.queryAllByLabelText(TEKNIK)).toHaveLength(0);
+    hepsiniDolas(u, [["Facial Pain (FGS)"], ["Thermal"], ["Segmentation"], ["Cat Sound"], ["Disease"]]);
   });
 });

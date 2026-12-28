@@ -15,7 +15,7 @@
  * `hardwareRunning` mantığının aynısı).
  */
 import { useEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
@@ -28,6 +28,7 @@ import { useModulSuruyor } from "@/services/modules";
 // react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tools/i18n/tests/test_i18n_crit_K5.py + GlobalEmergencyStop.I18N0.critical.test.tsx.
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { StopLabel } from "@/components/ui/StopLabel";
 import { TopLayer } from "@/components/ui/TopLayer";
 
 /**
@@ -174,8 +175,9 @@ export function GlobalEmergencyStop({
           {/* INC-A-7 + INC-D-45 (Y222 metin KESİLMEZ): HER kipte (menü altı · yüzen · compact · ray) satır sınırı / küçültme YOK — web
               (telefon da react-native-web) `adjustsFontSizeToFit` uygulamaz, tek satır sınırı "…" ile keser: teyitsiz etiketin olumsuzluğu
               ("bildirmedi") düşüyor, metin tersine okunabiliyordu. Çubuk ortalı ikinci satıra iner; düğme yalnız minHeight taşır (büyür). */}
-          <Text style={styles.text}>
-            {busy
+          <StopLabel
+            textStyle={styles.text}
+            text={busy
               ? kritikMetin("guvenlik.acilDurdur.durduruluyor")
               : teyitsiz
                 ? kritikMetin("guvenlik.acilDurdur.dugmeTeyitsiz")
@@ -184,7 +186,7 @@ export function GlobalEmergencyStop({
                   : running > 0
                     ? kritikMetin("guvenlik.acilDurdur.dugmeBobin", { count: running })
                     : kritikMetin("guvenlik.acilDurdur.dugme")}
-          </Text>
+          />
         </Pressable>
       </View>
     </TopLayer>

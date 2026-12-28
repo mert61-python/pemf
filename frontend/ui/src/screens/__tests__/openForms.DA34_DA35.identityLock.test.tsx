@@ -177,6 +177,7 @@ describe("Seans Geçmişi — not düzenleme", () => {
 it("KRİTİK (DA-34): ilk girişte yazılan ad ya da klinik açık form sayılır; yalnız profilden dolan (geç de gelse) kutu sayılmaz", () => {
   const Kart = (p: { profil?: object }) => <FirstLoginForm kip="veterinarian" onBitti={jest.fn()} {...p} />;
   const u = render(<Kart />);
+  fireEvent.press(u.getByTestId("ilk-giris-ac"));
   expect(acikFormVarMi()).toBe(false);
   u.rerender(<Kart profil={{ full_name: "Ada Demir", clinic_name: "Pati" }} />);
   expect([u.getByLabelText(T("ayarlar.ilkGiris.adEtiketi")).props.value, acikFormVarMi()]).toEqual(["Ada Demir", false]);

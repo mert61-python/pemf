@@ -81,7 +81,7 @@ async function fantomHazirlik() {
   return u;
 }
 const GORUNTU_YOK = "Kamera görüntü vermiyor";
-const SON = "Son görüntü — canlı değil";
+const SON = "AI Pro durdu — son görüntü, canlı değil";
 const kareVer = (ek: Record<string, unknown> = {}) => { mockVision = { imageBase64: "QUJD", detected: true, reliability: 0.94, target: { x: 1, y: 2, z: 3 }, ...ek }; };
 const goruntuVar = (u: ReturnType<typeof render>) => metin(u).includes("data:image/jpeg;base64,");
 async function vazgec(u: ReturnType<typeof render>) {
@@ -98,7 +98,7 @@ it("KRİTİK DA-20 (sıra): 1. hazırlık kare verdi → durdu → 2. hazırlık
   const u = await fantomHazirlik();
   kareVer({ detected: false, reliability: 0 });
   await ilerle(3000);
-  expect(metin(u)).toContain("✓ kamera");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-done")).not.toBeNull();
   expect(goruntuVar(u)).toBe(true);
   expect(u.queryByTestId("aipro-son-goruntu")).toBeNull(); // hazırlık sürüyor: görüntü canlı
   await vazgec(u);
@@ -107,15 +107,15 @@ it("KRİTİK DA-20 (sıra): 1. hazırlık kare verdi → durdu → 2. hazırlık
   await yenidenBaslat(u);
   await ilerle(3000);
   expect(goruntuVar(u)).toBe(false);
-  expect(metin(u)).toContain("◌ kamera");
-  expect(metin(u)).not.toContain("✓ kamera");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-pending")).not.toBeNull();
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-done")).toBeNull();
   expect(metin(u)).toContain("Sunucu kamerası açılıyor");
   await ilerle(9000);
   expect(metin(u)).toContain(GORUNTU_YOK);
   kareVer({ detected: false, reliability: 0 });
   await ilerle(3000);
   expect(goruntuVar(u)).toBe(true);
-  expect(metin(u)).toContain("✓ kamera");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-kamera-done")).not.toBeNull();
   expect(metin(u)).not.toContain(GORUNTU_YOK);
   expect(u.queryByTestId("aipro-son-goruntu")).toBeNull();
 });
@@ -129,7 +129,7 @@ it("KRİTİK DA-20 (sıra): önceki hazırlığın 'Bulundu' / güveni yeni haz�
   await yenidenBaslat(u);
   await ilerle(3000);
   expect(metin(u)).not.toContain("%94");
-  expect(metin(u)).not.toContain("✓ Bulundu");
+  expect(metin(u)).not.toContain("Bulundu");
   kareVer({ reliability: 0.88 });
   await ilerle(3000);
   expect(metin(u)).toContain("%88");

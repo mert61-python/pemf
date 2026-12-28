@@ -1,24 +1,27 @@
 // Author: mertaygn, cglrgrkn
 /**
- * CoilParameterPanel — Tekil bobin için parametre ayar paneli.
+ * CoilParameterPanel — bobin tablosunun bir satırı (tasarım s. 24, 25, 144): seçim kutusu, durum, değer kutuları, Başlat ve Durdur.
  *
- * Python unified_control_window'daki per-coil kontrol panelinin karşılığı.
- * Frekans, duty, faz, süre girişleri ve start/stop butonu içerir.
+ * Yerleşim (`layout`) davranışı değiştirmez: "columns" bilgisayarda tek satır (başlıklar `CoilColumnsHeader`da), "stacked" dar pencerede
+ * kutular alt satırda, "compact" telefonda değerler tek yazı ("100 Hz · 20 dk"), dokununca kutular açılır. Durdur her yerleşimde görünür.
  */
-import { StyleSheet, Text, View, TextInput, TouchableOpacity } from "react-native";
-import { useState, useCallback, useEffect, useRef } from "react";
-import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState, useCallback, useEffect, useRef, type ReactNode } from "react";
+import { ChevronDown, ChevronUp, CircleAlert, Play, RefreshCw, Square, TriangleAlert } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { TextField } from "@/components/ui/TextField";
+import { tintIcon } from "@/components/ui/tintIcon";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { ondalikMetni } from "@/i18n/lang";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import type { CoilDeviceAck } from "@/types/domain";
 import { useTranslation } from "react-i18next";
-
-const COIL_COLORS = [
-  "#FF5252", "#FF4081", "#E040FB", "#7C4DFF",
-  "#536DFE", "#448AFF", "#40C4FF", "#18FFFF",
-];
 
 // Bobin yüzey sıcaklığı UYARI eşiği (°C) — üstünde YALNIZ görsel uyarı.
 // ⚠️ SAHİP KARARI A-47 + Y2 (2026-09-29): 48 °C'de otomatik durdurma/engelleme KALDIRILDI; hiçbir
@@ -69,6 +72,15 @@ interface Props {
   /** TE-14 (f) (tezgâh 15-12): seans yüzünden kilitli kartta NEDEN + ne yapılacağı (üst ekran seansın kaynağına göre verir). Yalnız
    *  kilit seanstan geliyorsa çizilir; bağlantı kilidinin kendi iletisi var. Durdur düğmesi hiçbir zaman kilitlenmez. */
   kilitNedeni?: string;
+  layout?: CoilRowLayout;
+  /** Duty ve faz kutuları görünür mü ("Gelişmiş")? Kapalıyken üst satırdan farklı bir duty / faz satırda YAZAR: görünmeyen değerle sürüş olmaz. */
+  showAdvanced?: boolean;
+  /** Bobin seansa seçili mi; `onToggleSelected` yoksa numara yalnız yazıdır. */
+  selected?: boolean;
+  onToggleSelected?: (coilId: number) => void;
+  selectLabel?: string;
+  /** Bağlantı yokluğunun nedeni bu satırda yazsın mı? Tablo aynı nedeni yedi kez yazmaz, yalnız ilk satırda. */
+  connectionNote?: boolean;
   /** Y469 (istem 110 R1): kart KURULURKEN son bilinen giriş metinlerini verir (Kontrol belleği) — hasta seçimi / rota dönüşünde
    *  kart yeniden kurulsa da operatörün girdiği değerler silinmez. Yalnız başlangıç durumunda okunur; yoksa toplu satır değeri. */
   baslangicAl?: (coilId: number) => BobinPanelDegerleri | undefined;
@@ -82,6 +94,8 @@ export interface BobinPanelDegerleri {
   /** KT1b (Y402): kartın SÜRE alanı (dk) — "Bobin Ayarlarıyla Başlat" bobini bu süre dolunca durdurur. */
   duration: string;
 }
+
+export type CoilRowLayout = "columns" | "stacked" | "compact";
 
 export function CoilParameterPanel({
   coilId,
@@ -110,9 +124,18 @@ export function CoilParameterPanel({
   onBaslatmaUcusta,
   girisAcik = false,
   kilitNedeni,
+  layout = "stacked",
+  showAdvanced = true,
+  selected = false,
+  onToggleSelected,
+  selectLabel,
+  connectionNote = true,
   baslangicAl,
 }: Props) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
+  const [expanded, setExpanded] = useState(false);
   const [freq, setFreq] = useState(() => baslangicAl?.(coilId)?.freq ?? String(defaultFreq));
   const [duty, setDuty] = useState(() => baslangicAl?.(coilId)?.duty ?? String(defaultDuty));
   const [duration, setDuration] = useState(() => baslangicAl?.(coilId)?.duration ?? String(defaultDuration));
@@ -143,11 +166,11 @@ export function CoilParameterPanel({
     duration: defaultDuration,
   });
   useEffect(() => {
-    const s = sonMaster.current;
-    if (defaultFreq !== s.freq) { s.freq = defaultFreq; setFreq(String(defaultFreq)); }
-    if (defaultDuty !== s.duty) { s.duty = defaultDuty; setDuty(String(defaultDuty)); }
-    if (defaultPhase !== s.phase) { s.phase = defaultPhase; setPhase(String(defaultPhase)); }
-    if (defaultDuration !== s.duration) { s.duration = defaultDuration; setDuration(String(defaultDuration)); }
+    const son = sonMaster.current;
+    if (defaultFreq !== son.freq) { son.freq = defaultFreq; setFreq(String(defaultFreq)); }
+    if (defaultDuty !== son.duty) { son.duty = defaultDuty; setDuty(String(defaultDuty)); }
+    if (defaultPhase !== son.phase) { son.phase = defaultPhase; setPhase(String(defaultPhase)); }
+    if (defaultDuration !== son.duration) { son.duration = defaultDuration; setDuration(String(defaultDuration)); }
   }, [defaultFreq, defaultDuty, defaultPhase, defaultDuration]);
 
   // KT1 (Y395): girişler (elle ya da toplu senkronla) değişince üst ekrana bildir — toplu "Başlat" bu değerleri okur.
@@ -166,8 +189,6 @@ export function CoilParameterPanel({
   const startUcustaRef = useRef(false);
   const startSonrasiDurdurRef = useRef(false);
 
-  const color = COIL_COLORS[(coilId - 1) % 8];
-
   // BG78: olmaz süre (eksi, boş, ondalık) bobini başlatmaz, nedeni kutunun altında. "0" AYRI: süresiz sürüş, basınca açıkça uyarılır.
   const sureDk = readNumber(duration, NaN) === 0 ? 0 : sessionMinutes(duration);
 
@@ -182,6 +203,7 @@ export function CoilParameterPanel({
           : !running && okunan.duty! <= 0 && okunan.freq !== 0 ? t("kontrol.panel.dutySifir") : null; // BG87
       if (neden !== null) {
         setError(`${neden} ${running ? t("kontrol.ekran.degisiklikUygulanmadi") : t("kontrol.panel.bobinBaslamadi")}`);
+        setExpanded(true); // telefonda düzeltilecek kutu kapalı satırda kalmasın
         return false;
       }
     }
@@ -199,18 +221,18 @@ export function CoilParameterPanel({
       // `parseFloat("0") || defaultFreq` 0'ı falsy sayıp default'a döndürüp bobini süründürüyordu.
       // Arka uç 0 Hz BAŞLATMAYI o bobin için DURDURMA olarak işler (A-05, D1.53; yanıtta `sifirHzDurdurma`).
       let f = okunan.freq ?? defaultFreq;
-      let d = okunan.duty ?? defaultDuty;
+      let dc = okunan.duty ?? defaultDuty;
       let ph = okunan.phase ?? defaultPhase;
       // Durdurmada kutudaki değer ne olursa olsun komut GİDER (olmaz süre yalnız başlatmayı durdurur, yukarıda).
       let durMin = sureDk ?? defaultDuration;
       if (start) {
         // Güvenlik: yalnızca BAŞLAT'ta sınır uygula (stop meşru biçimde 0 olabilir).
-        const c = clampTherapyParams({ freq: f, duty: d, phase: ph, duration: durMin });
-        f = c.values.freq; d = c.values.duty; ph = c.values.phase; durMin = c.values.duration;
+        const c = clampTherapyParams({ freq: f, duty: dc, phase: ph, duration: durMin });
+        f = c.values.freq; dc = c.values.duty; ph = c.values.phase; durMin = c.values.duration;
         const warns = [...c.warnings];
         const aralik = frequencyRangeNotice(f, coilId);
         if (aralik) warns.push(aralik);
-        if (d <= 0 && f !== 0) warns.push(t("kontrol.panel.dutySifir"));
+        if (dc <= 0 && f !== 0) warns.push(t("kontrol.panel.dutySifir"));
         // Süre 0/süresiz: operatör süre girmediğini BİLMELİ — sessiz süresiz-seans olmasın.
         // ⚠️ DENETİM 2026-08-17 — ESKİ METİN DAYANAKSIZDI. Burada "donanım watchdog'u DURATION_MAX'a
         // kaplar (kontrolsüz kalmaz)" yazıyordu ve kullanıcıya "bobin donanım üst-sınırına kadar
@@ -229,7 +251,7 @@ export function CoilParameterPanel({
       // bobinin durduğunu sanıyordu (bobin ÇALIŞMAYA DEVAM). null/status:error → açık uyarı ver.
       // ⚠️ D3I çapraz (C2) · Ö.4-Y8: DURDUR düz-HTTP kapısına BAĞLANMAZ (`durdurma: true`, yalnız start:false gövdeyle — AST kapısı
       // `estop.Y8.plainHttp.D3I.test.tsx`); BAŞLAT kapıda KALIR. Eskiden ikisi tek çağrıydı → genel http'de Durdur HİÇ gitmiyordu.
-      const govde = { freq: f, duty: d, phase: ph, duration: durMin * 60 };
+      const govde = { freq: f, duty: dc, phase: ph, duration: durMin * 60 };
       type KomutYaniti = { status?: string; command_id?: string; mesaj?: string } | null;
       const res = start
         ? await apiPost<KomutYaniti>(`/coil/${coilId}/control`, { ...govde, start: true }, null)
@@ -292,404 +314,274 @@ export function CoilParameterPanel({
   // `measuredFields`ten düşer (D1.67) → ne sayı ne uyarı (Y6: '—').
   const sicaklikUyarisi = olcum("objectTemp") && objectTemp > SICAKLIK_UYARI_ESIGI_C;
 
-  const isDisabled = disabled || !connected || (stm32Driven && !stmConnected);
-  // KT1b: girişler — seans kilidi (`disabled`) `girisAcik` ile kalkar; bağlantı kilidi kalkmaz.
-  const girisKilitli = (disabled && !girisAcik) || !connected || (stm32Driven && !stmConnected);
+  const baglantiKilidi = !connected || (stm32Driven && !stmConnected);
+  const isDisabled = disabled || baglantiKilidi;
+  /** "Toplu Başlat" seansı: bu satırın değerleri KULLANILMAZ → kutu yerine kartın bildirdiği değerler yazar, tekil Başlat çizilmez. */
+  const usesBulkValues = disabled && !girisAcik && !baglantiKilidi;
 
   // Cihaz onayı metni: YALNIZ bekleyen START'ın command_id'siyle eşleşen ack sayılır (eski/başka
   // komutun onayı sahte güvence olmasın). ok=true → PWM cihazda uygulandı; false → cihaz reddetti
   // (termal kilit / doğrulama); null → 2 sn içinde onay gelmedi.
   const guncelAck = bekleyenKomut && deviceAck && deviceAck.commandId === bekleyenKomut ? deviceAck : null;
   let ackMetni: string | null = null;
-  let ackRenk = "#94a3b8";
+  let ackRenk: string = colors.textSecondary;
   if (bekleyenKomut && !guncelAck) {
     ackMetni = t("kontrol.panel.ackBekleniyor");
   } else if (guncelAck?.ok === true) {
     const ms = typeof guncelAck.latencyMs === "number" ? ` (${guncelAck.latencyMs} ms)` : "";
     ackMetni = t("kontrol.panel.ackOk", { ms });
-    ackRenk = "#22c55e";
+    ackRenk = colors.good;
   } else if (guncelAck?.ok === false) {
     ackMetni = t("kontrol.panel.ackRed");
-    ackRenk = "#ef4444";
+    ackRenk = colors.dangerText;
   } else if (guncelAck) {
     ackMetni = t("kontrol.panel.ackGelmedi");
-    ackRenk = "#f59e0b";
+    ackRenk = colors.warn;
   }
 
+  const columns = layout === "columns";
+  const compact = layout === "compact";
+  const bildirilen = (deger: number | null | undefined, basamak = 0) =>
+    typeof deger === "number" && Number.isFinite(deger) ? ondalikMetni(deger, basamak) : "-";
+
+  const sicaklik = olcum("objectTemp") ? (
+    /* #121: >45 °C uyarısı yalnız-RENK değil: simge + metin. */
+    <View style={s.temperature}
+      accessible accessibilityLabel={objectTemp > 45 ? t("kontrol.panel.sicaklikYuksekEtiketi", { sicaklik: ondalikMetni(objectTemp, 1) }) : t("kontrol.panel.sicaklikEtiketi", { sicaklik: ondalikMetni(objectTemp, 1) })}>
+      {objectTemp > 45 ? <TriangleAlert color={colors.warn} size={d.type.body} /> : null}
+      <Text style={[s.quiet, s.number, objectTemp > 45 && s.warm]}>{ondalikMetni(objectTemp, 1)} °C</Text>
+    </View>
+  ) : running ? (
+    /* "ÖLÇÜLMÜYOR" İLE "SERİN" AYRILIR: ölçülmeyen bobinde kısa çizgi, sesli okumada "ölçüm yok, otomatik termal durdurma uygulanmaz".
+       Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). */
+    <View accessible accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}><Text style={[s.quiet, s.number]}>-</Text></View>
+  ) : null;
+
+  /* A11y (#67): durum YALNIZ-RENK değil: nokta + metin. */
+  const durum = (
+    <View style={s.status}>
+      <View style={[s.dot, running ? s.dotRunning : !connected && s.dotMissing]} accessibilityElementsHidden importantForAccessibility="no" />
+      <Text
+        style={[s.quiet, running ? s.running : !connected && s.warm]}
+        accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : connected ? t("kontrol.panel.durumHazirEtiketi") : t("kontrol.panel.durumCevrimdisiEtiketi")}
+      >
+        {running ? t("ayarlar.sistemDurumu.aktif") : connected ? t("kontrol.bobin.hazir") : cihazBaglantisiYok ? t("kontrol.bobin.offline") : t("kontrol.panel.bobinBagliDegil")}
+      </Text>
+      {sicaklik}
+    </View>
+  );
+
+  /* ÖLÇÜLMEYEN ALAN KISA ÇİZGİ, SIFIR DEĞİL: `0,00 mT` "ölçtüm, sıfır çıktı" diye okunur. Akım sensörü kapalıyken (CH4 · Y154) "A" hiç
+     çizilmez. Y69: istenen DC%'nin yanında kartın UYGULADIĞI duty; bildirilmediyse "-", 0 gerçek değerdir. KT1 (Y395): faz da kartın
+     bildirdiğidir, giriş kutusu değil. */
+  const okumalar = running ? (
+    <View style={s.readings}>
+      <Reading label="Hz" value={frequencyHz > 0 ? bildirilen(frequencyHz) : "-"} />
+      <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? bildirilen(dutyCycle) : "-"} />
+      <Reading label={t("kontrol.panel.uygYuzde")} value={bildirilen(dutyEtkin, 1)} />
+      <Reading label="°" value={bildirilen(fazDerece)} />
+      <Reading label="mT" value={olcum("magneticMt") ? bildirilen(magneticMt, 2) : "-"} />
+      {akimOlcumu ? <Reading label="A" value={olcum("currentA") ? bildirilen(currentA, 3) : "-"} /> : null}
+    </View>
+  ) : null;
+
+  const sureHatasi = !baglantiKilidi && sureDk === null;
+  const kutu = (label: string, value: string, onChangeText: (v: string) => void, style: object, hatali = false) => (
+    <View style={columns ? style : s.field}>
+      <TextField label={label} hideLabel={columns} invalid={hatali} value={value} onChangeText={onChangeText} editable={!baglantiKilidi} keyboardType="numeric" selectTextOnFocus />
+    </View>
+  );
+  const kutular = usesBulkValues || (compact && !expanded) ? null : (
+    <View style={columns ? s.columnFields : s.fields}>
+      {kutu(t("kontrol.panel.frekansHz"), freq, setFreq, s.colFrequency)}
+      {showAdvanced ? kutu(t("kontrol.panel.dutyYuzde"), duty, setDuty, s.colSmall) : null}
+      {showAdvanced ? kutu(t("kontrol.panel.fazDerece"), phase, setPhase, s.colSmall) : null}
+      {kutu(t("kontrol.panel.sureDk"), duration, setDuration, s.colDuration, sureHatasi)}
+    </View>
+  );
+
+  /** Kutuları görünmeyen duty / faz üst satırdan farklıysa yazılır. */
+  const gizliFark = !usesBulkValues && (!showAdvanced || (compact && !expanded)) && (duty !== String(defaultDuty) || phase !== String(defaultPhase))
+    ? t("kontrol.panel.ozetGelismis", { duty: duty.trim() || defaultDuty, faz: phase.trim() || defaultPhase }) : null;
+
+  const numara = (
+    onToggleSelected ? (
+      <Pressable style={[s.box, !connected && s.boxMissing, selected && s.boxSelected]} onPress={() => onToggleSelected(coilId)}
+        accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={selectLabel} testID={`coil-select-${coilId}`}>
+        <Text style={s.boxText}>{coilId}</Text>
+      </Pressable>
+    ) : <View style={s.box} accessible accessibilityLabel={t("kontrol.bobin.baslik", { id: coilId })}><Text style={s.boxText}>{coilId}</Text></View>
+  );
+
+  const ozet = t("kontrol.panel.ozet", { hz: freq.trim() || defaultFreq, dk: duration.trim() || "-" });
+  const orta = compact && !usesBulkValues ? (
+    <Pressable style={s.summary} onPress={() => setExpanded((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded }}
+      accessibilityLabel={`${t("kontrol.bobin.baslik", { id: coilId })}, ${ozet}`} testID={`coil-row-toggle-${coilId}`}>
+      <View style={s.grow}>
+        <Text style={s.summaryText}>{ozet}</Text>
+        {gizliFark ? <Text style={s.quiet}>{gizliFark}</Text> : null}
+        {running || !connected ? durum : null}
+      </View>
+      {tintIcon(expanded ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
+    </Pressable>
+  ) : (
+    <View style={s.grow}>
+      {durum}
+      {gizliFark ? <Text style={s.quiet}>{gizliFark}</Text> : null}
+    </View>
+  );
+
+  /* ⚠️ ETİKET DURUMA GÖRE (sahip isteği 2026-09-11): bobin ÇALIŞIRKEN bu düğme güncellemedir, bobin yeniden başlamaz → "Uygula".
+     DURDURMA ASLA KİLİTLENMEZ (D1.82 · Y47): telemetri kaybında bobin "çalışmıyor" görünse de, kendi START isteği uçuştayken de basılır;
+     durdurma komutu idempotenttir. Boştayken küçük simge, çalışırken adıyla. */
+  const dugmeler = (
+    <View style={s.actions}>
+      {usesBulkValues ? null : (
+        <Button
+          variant="secondary"
+          icon={running ? <RefreshCw /> : <Play />}
+          label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
+          accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
+          accessibilityHint={disabled ? kilitNedeni : undefined}
+          onPress={() => void sendCommand(true)}
+          disabled={isDisabled || loading}
+        />
+      )}
+      {running ? (
+        <Button variant="dangerOutline" icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={t("kontrol.panel.durdurEtiketi")}
+          onPress={() => void sendCommand(false)} />
+      ) : (
+        <IconButton label={t("kontrol.panel.durdurEtiketi")} onPress={() => void sendCommand(false)}>
+          <Square color={colors.dangerText} size={d.control.icon} />
+        </IconButton>
+      )}
+    </View>
+  );
+
   return (
-    <View style={[styles.card, { borderColor: connected ? color + "44" : "#334155" }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View style={[styles.colorDot, { backgroundColor: connected ? color : "#475569" }]} />
-          <Text style={styles.coilTitle}>{t("kontrol.bobin.baslik", { id: coilId })}</Text>
-          {stm32Driven ? (
-            <View style={styles.sourceBadgeStm}><Text style={styles.sourceBadgeText}>STM32</Text></View>
-          ) : (
-            <View style={styles.sourceBadgeEsp}><Text style={styles.sourceBadgeText}>WiFi</Text></View>
-          )}
-        </View>
-        <View style={styles.headerRight}>
-          {olcum("objectTemp") ? (
-            <View style={[styles.tempBadge, objectTemp > 45 && styles.tempWarning]}
-              accessibilityLabel={objectTemp > 45 ? t("kontrol.panel.sicaklikYuksekEtiketi", { sicaklik: objectTemp.toFixed(1) }) : t("kontrol.panel.sicaklikEtiketi", { sicaklik: objectTemp.toFixed(1) })}>
-              {/* #121: >45°C uyarısı yalnız-RENK değil — ⚠ ikonu + metin (renk-körü operatör görsün). */}
-              <Text style={styles.tempText}>{objectTemp > 45 ? "⚠ " : ""}{objectTemp.toFixed(1)}°C</Text>
-            </View>
-          ) : (
-            /* ⚠️ DENETİM 2026-08-09 (Tier 2) — "ÖLÇÜLMÜYOR" İLE "SERİN" AYIRT EDİLEBİLMELİ.
-               Eskiden sıcaklık yoksa rozet HİÇ çizilmiyordu; operatör bunu "sorun yok" diye
-               okuyabiliyordu. Oysa STM üzerinden sürülen bobiller (`live_state.STM_COIL_IDS`)
-               için STM protokolünde SICAKLIK ALANI YOKTUR — o bobinlerden hiçbir zaman ölçüm
-               gelmez. (A-47 ile 48 °C otomatik durdurması TÜM bobinlerden kaldırıldı; ölçülen
-               bobinde de yalnız görsel uyarı vardır — `SICAKLIK_UYARI_ESIGI_C`.)
-               ⚠️ BURAYA SAYI YAZMAYIN. 2026-09-10'a kadar bu yorumda sabit bir bobin sayısı
-               duruyordu; bobin 6-7 ESP'den STM'e taşınınca yorum sessizce BAYATLADI. Kapsam tek
-               kaynak `live_state.STM_COIL_IDS`'tedir. Kapı: backend/server/tests/test_sim_within_truth.py Koruma donanım tarafında yapılana kadar bu sınır GÖRÜNÜR olmalı;
-               sessiz bir boşluk, operatörün var olmayan bir korumaya güvenmesine yol açar.
-               (Gerçek çözüm: 1-5 için sıcaklık sensörü + STM telemetrisi + firmware kesmesi.) */
-            /* Sahip isteği 2026-09-10: ölçüm olmayan yerde KISA ÇİZGİ dursun.
-               ⚠️ Ekran-okuyucu etiketi AÇIK KALIYOR: görsel çizgi kısa ama "ölçüm yok +
-               otomatik termal durdurma uygulanmaz" bilgisi kaybolmamalı (görme engelli
-               operatör için tek kaynak). */
-            <View style={styles.tempBadge}
-              accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}>
-              <Text style={[styles.tempText, { color: colors.textMuted }]}>-</Text>
-            </View>
-          )}
-          {/* A11y (#67): durum YALNIZ-RENK değil — nokta + kısa metin (renk-körü operatör AKTİF ile
-              HAZIR/durmuş bobini ayırt edebilsin; ekran-okuyucu için accessibilityLabel). */}
-          <View style={styles.statusWrap}>
-            <View
-              style={[styles.statusDot, { backgroundColor: running ? "#22c55e" : connected ? "#f59e0b" : "#ef4444" }]}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
-            <Text
-              style={[styles.statusLabel, { color: running ? "#22c55e" : connected ? "#f59e0b" : "#ef4444" }]}
-              accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : connected ? t("kontrol.panel.durumHazirEtiketi") : t("kontrol.panel.durumCevrimdisiEtiketi")}
-            >
-              {running ? t("ayarlar.sistemDurumu.aktif") : connected ? t("kontrol.bobin.hazir") : t("kontrol.bobin.offline")}
-            </Text>
-          </View>
-        </View>
+    <View style={s.panel} testID={`coil-params-${coilId}`}>
+      <View style={s.row}>
+        {numara}
+        {orta}
+        {columns ? kutular ?? okumalar : null}
+        {dugmeler}
       </View>
-
-      {/* Live readings
-          ⚠️ ÖLÇÜLMEYEN ALAN KISA ÇİZGİ (—), SIFIR DEĞİL. Bobin 1-5'te yalnız ACS712
-          (akım) var, bobin 6-7'de yalnız MLX (sıcaklık/alan). `0.00 mT` yazmak
-          "ölçtüm, sıfır çıktı" diye okunur ve operatör var olmayan bir sensöre güvenir.
-          Kaynak `measuredFields` — backend bunu GELEN telemetriden türetir, bobin
-          numarasından TAHMİN ETMEZ (topoloji değişince arayüz kendiliğinden doğru kalır). */}
-      <View style={styles.readings}>
-        <Reading label="mT" value={olcum("magneticMt") ? magneticMt.toFixed(2) : "-"} active={running} />
-        {/* CH4 · Y154: akım sensörü KAPALIYKEN (varsayılan) "A" okuması hiç çizilmez. */}
-        {akimOlcumu ? (
-          <Reading label="A" value={olcum("currentA") ? currentA.toFixed(3) : "-"} active={running} />
-        ) : null}
-        <Reading label="Hz" value={frequencyHz > 0 ? String(frequencyHz) : "-"} active={running} />
-        <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? String(dutyCycle) : "-"} active={running} />
-        {/* Y69 (sahip, S-G4): İSTENEN DC%'nin yanında kartın UYGULADIĞI (ACK `E=`; 1 kHz bipolar %50 → 46.0).
-            Bildirilmediyse "-"; 0 gerçek değerdir (0 tick'e nicelenmiş bobin SÜRÜLMÜYOR). */}
-        <Reading
-          label={t("kontrol.panel.uygYuzde")}
-          value={typeof dutyEtkin === "number" && Number.isFinite(dutyEtkin) ? dutyEtkin.toFixed(1) : "-"}
-          active={running}
-        />
-        {/* KT1 (Y395, sahip: "UI da öyle göründü"): kartın UYGULADIĞI faz (ACK) — giriş kutusu değil. 0° gerçek değerdir;
-            yalnız sürülürken ve kart bildirdiyse yazılır. Etiket birim simgesi ("Hz" / "mT" gibi; giriş kutusunun
-            "Faz (°)" etiketiyle karışmasın). */}
-        <Reading
-          label="°"
-          value={running && typeof fazDerece === "number" && Number.isFinite(fazDerece) ? String(fazDerece) : "-"}
-          active={running}
-        />
-      </View>
-
-      {/* TE-14 (f): seans kilidinin nedeni — kilitli girişin / düğmenin hemen üstünde. */}
-      {kilitNedeni && disabled && connected && !(stm32Driven && !stmConnected) ? (
-        <Text style={styles.kilitText} testID={`bobin-kilit-nedeni-${coilId}`}>{kilitNedeni}</Text>
-      ) : null}
-
-      {/* Parameter inputs */}
-      <View style={styles.paramGrid}>
-        <ParamInput
-          label={t("kontrol.panel.frekansHz")}
-          value={freq}
-          onChangeText={setFreq}
-          disabled={girisKilitli}
-          keyboardType="numeric"
-        />
-        <ParamInput
-          label={t("kontrol.panel.dutyYuzde")}
-          value={duty}
-          onChangeText={setDuty}
-          disabled={girisKilitli}
-          keyboardType="numeric"
-        />
-        <ParamInput
-          label={t("kontrol.panel.fazDerece")}
-          value={phase}
-          onChangeText={setPhase}
-          disabled={girisKilitli}
-          keyboardType="numeric"
-        />
-        <ParamInput
-          label={t("kontrol.panel.sureDk")}
-          value={duration}
-          onChangeText={setDuration}
-          disabled={girisKilitli}
-          keyboardType="numeric"
-          hata={!girisKilitli && sureDk === null ? t("kontrol.ekran.sureOlmaz") : null}
-        />
-      </View>
+      {columns ? null : kutular}
+      {columns && !kutular ? null : okumalar}
+      {sureHatasi && kutular ? <Message text={t("kontrol.ekran.sureOlmaz")} live="polite" /> : null}
 
       {/* A-47: 48 °C üstü YALNIZ GÖRSEL UYARI. Otomatik durdurma YOK (sahip kararı) — metin bunu
           AÇIKÇA söyler ki operatör var olmayan bir korumaya güvenmesin; durdurma kararı operatörde
-          (⏹ Durdur / ACİL DURDUR). A11y (#68): yanık riski ekran-okuyucuya duyurulur. */}
+          (Durdur / ACİL DURDUR). A11y (#68): yanık riski ekran-okuyucuya duyurulur. */}
       {sicaklikUyarisi ? (
-        <Text
-          style={styles.errorText}
-          testID="sicaklik-uyarisi"
-          accessibilityRole="alert"
-          accessibilityLiveRegion="assertive"
-        >
-          {t("kontrol.panel.sicaklikUyari", { esik: SICAKLIK_UYARI_ESIGI_C, sicaklik: objectTemp.toFixed(1) })}
-        </Text>
+        <Message testID="sicaklik-uyarisi" text={t("kontrol.panel.sicaklikUyari", { esik: SICAKLIK_UYARI_ESIGI_C, sicaklik: ondalikMetni(objectTemp, 1) })} />
       ) : null}
 
-      {/* A11y (#68): komut/durdurma-onaylanamadı gibi güvenlik uyarıları ekran-okuyucuya
-          DUYURULSUN. accessibilityLiveRegion='assertive' + role='alert'. */}
-      {error ? (
-        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="assertive">
-          {error}
-        </Text>
-      ) : null}
+      {/* A11y (#68): komut / durdurma-onaylanamadı gibi güvenlik uyarıları ekran-okuyucuya DUYURULUR. */}
+      {error ? <Message text={error} /> : null}
 
       {/* CİHAZ ONAYI (saha 2026-09-08): "butona dokundum, PWM başladı mı?" — broker PUBACK'i değil,
           ESP'nin kendi `ack`i (firmware isActive()). Backend `coil_ack` WS olayı ms içinde gelir;
           'Aktif' rozeti 3 sn'lik status telemetrisinden geldiği için tek başına geç kalıyordu. */}
       {ackMetni ? (
-        <Text
-          style={[styles.ackText, { color: ackRenk }]}
-          testID="cihaz-onayi"
-          accessibilityRole="text"
-          accessibilityLiveRegion="polite"
-        >
-          {ackMetni}
-        </Text>
+        <Text style={[s.quiet, { color: ackRenk }]} testID="cihaz-onayi" accessibilityRole="text" accessibilityLiveRegion="polite">{ackMetni}</Text>
       ) : null}
 
-      {/* Control buttons */}
-      <View style={styles.btnRow}>
-        {/* ⚠️ ETİKET DURUMA GÖRE (sahip isteği 2026-09-11: "parametre güncelle butonu lazım").
-            Bobin ÇALIŞIRKEN bu düğme zaten bir güncellemedir — firmware çalışan bobinde
-            frekans/duty/faz/süreyi kesintisiz değiştirir, yeniden başlatma YOKTUR.
-            Ama üzerinde "Başlat" yazdığı için operatör basmaya çekiniyordu ("tedaviyi
-            baştan mı alır?"). Etiket artık ne yaptığını söylüyor; DAVRANIŞ AYNI. */}
-        <TouchableOpacity
-          style={[styles.btnStart, isDisabled && styles.btnDisabled]}
-          onPress={() => sendCommand(true)}
-          disabled={isDisabled || loading}
-          accessibilityRole="button"
-          accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
-        >
-          <Text style={styles.btnStartText}>{running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}</Text>
-        </TouchableOpacity>
-        {/* DURDURMA ASLA KİLİTLENMEZ: buton `running`'e bağlıydı ve `running` telemetriden gelir.
-            STM çevrimdışı raporlandığında LiveDataContext bu bobinleri `running:false`'a
-            normalize ettiğinden (bağlantı yokken "çalışıyor" gösterme kuralı), bobin gerçekte
-            sürülüyor olsa bile Durdur butonu DEVRE DIŞI kalıyordu — yani telemetri kaybı, durdurma
-            yeteneğini de götürüyordu. Durdurma komutu idempotenttir; her zaman gönderilebilmeli. */}
-        {/* ⚠️ D1.82 · Y47: `disabled={loading}` KALKTI — kendi START isteği askıdayken (≤ 8 sn) durdurma basılamıyordu
-            (ölçüldü: STOP isteği 0, bobin sürmeye devam etti). `loading` yalnız görünüm. */}
-        <TouchableOpacity
-          style={[styles.btnStop, loading && styles.btnDisabled]}
-          onPress={() => sendCommand(false)}
-          accessibilityRole="button"
-          accessibilityLabel={t("kontrol.panel.durdurEtiketi")}
-        >
-          <Text style={styles.btnStopText}>{t("kontrol.panel.durdur")}</Text>
-        </TouchableOpacity>
-      </View>
-
-      {!connected && cihazBaglantisiYok && eslesmemis ? (
-        <TouchableOpacity style={[styles.offlineBanner, styles.eslesmeSatiri]} onPress={eslesmeRehberiniAc} accessibilityRole="button"
-          testID={`bobin-eslesme-${coilId}`}>
-          <Text style={styles.offlineText}>{t("kabuk.baglanti.eslesmemis")}</Text>
-        </TouchableOpacity>
-      ) : !connected && (
-        <View style={styles.offlineBanner}>
-          <Text style={styles.offlineText}>{cihazBaglantisiYok ? t("kontrol.panel.cihazaBaglantiYok") : t("kontrol.panel.bobinBagliDegil")}</Text>
+      {connected || !cihazBaglantisiYok || !connectionNote ? null : eslesmemis ? (
+        <View style={s.noteAction}>
+          <Button variant="link" label={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID={`bobin-eslesme-${coilId}`} />
         </View>
+      ) : (
+        <Text style={[s.quiet, s.warm]}>{t("kontrol.panel.cihazaBaglantiYok")}</Text>
       )}
     </View>
   );
 }
 
-function Reading({ label, value, active }: { label: string; value: string; active: boolean }) {
+/** "columns" yerleşiminin sütun başlıkları; sütun enleri satırla aynı stilden. `values` kapalıysa (Toplu Başlat seansı) kutu başlığı yazılmaz. */
+export function CoilColumnsHeader({ showAdvanced, values }: { showAdvanced: boolean; values: boolean }) {
+  const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const cell = (label: string, style: object) => <Text style={[s.head, style]}>{label}</Text>;
   return (
-    <View style={styles.reading}>
-      {/* [S6 adım 4] Canlı okuma (mT / °C / A) tek satır ve sığdırılarak yazılır: sistem yazı
-          ölçeği 1,3'te "12.34 mT" iki satıra bölünüp kart yüksekliğini kaydırıyordu. */}
-      <Text
-        style={[styles.readingValue, !active && { color: "#475569" }]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        maxFontSizeMultiplier={1.1}
-      >
-        {value}
-      </Text>
-      <Text style={styles.readingLabel}>{label}</Text>
+    <View style={[s.panel, s.row]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {cell(t("kontrol.panel.sutunSecim"), s.headBox)}
+      {cell(t("kontrol.bobin.sutunDurum"), s.grow)}
+      {values ? (
+        <View style={s.columnFields}>
+          {cell(t("kontrol.panel.frekansHz"), s.colFrequency)}
+          {showAdvanced ? cell(t("kontrol.panel.dutyYuzde"), s.colSmall) : null}
+          {showAdvanced ? cell(t("kontrol.panel.fazDerece"), s.colSmall) : null}
+          {cell(t("kontrol.panel.sureDk"), s.colDuration)}
+        </View>
+      ) : null}
+      <View style={s.actions} />
     </View>
   );
 }
 
-function ParamInput({
-  label,
-  value,
-  onChangeText,
-  disabled,
-  keyboardType,
-  hata = null,
-}: {
-  label: string;
-  value: string;
-  onChangeText: (v: string) => void;
-  disabled: boolean;
-  keyboardType: "numeric" | "default";
-  hata?: string | null;
-}) {
+function Message({ text, testID, live = "assertive" }: { text: string; testID?: string; live?: "assertive" | "polite" }) {
+  const s = useDesignStyles(createStyles);
   return (
-    <View style={styles.paramInputWrap}>
-      <Text style={styles.paramLabel}>{label}</Text>
-      <TextInput
-        style={[styles.paramInput, disabled && styles.paramInputDisabled]}
-        value={value}
-        onChangeText={onChangeText}
-        editable={!disabled}
-        keyboardType={keyboardType}
-        selectTextOnFocus
-        accessibilityLabel={label}
-      />
-      {hata !== null ? <Text style={styles.paramHata} accessibilityRole="alert" accessibilityLiveRegion="polite">{hata}</Text> : null}
+    <View style={s.message}>
+      <CircleAlert color={colors.dangerText} size={s.messageIcon.width} />
+      <Text style={s.messageText} testID={testID} accessibilityRole="alert" accessibilityLiveRegion={live}>{text}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#0f172a",
-    borderRadius: 14,
-    padding: spacing.md,
-    borderWidth: 1,
-    gap: spacing.sm,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  colorDot: { width: rs(10), height: rs(10), borderRadius: 5 },
-  coilTitle: { color: colors.text, fontWeight: "700", fontSize: typography.body },
-  statusDot: { width: rs(8), height: rs(8), borderRadius: 4 },
-  statusWrap: { flexDirection: "row", alignItems: "center", gap: rs(4) },
-  // [S6/S7-10] 320 px'te 9 px'e düşüyordu (okunmuyordu).
-  statusLabel: { fontSize: typography.small, fontWeight: "700", letterSpacing: 0.3 },
-  tempBadge: {
-    backgroundColor: "#1e293b",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  tempWarning: { backgroundColor: "#7f1d1d" },
-  tempText: { color: colors.text, fontSize: rf(11), fontWeight: "700" },
+function Reading({ label, value }: { label: string; value: string }): ReactNode {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.reading}>
+      <Text style={s.readingValue} numberOfLines={1}>{value}</Text>
+      <Text style={s.quiet}>{label}</Text>
+    </View>
+  );
+}
 
-  readings: {
-    flexDirection: "row",
-    gap: spacing.xs,
-    backgroundColor: "#1e293b",
-    borderRadius: 8,
-    padding: spacing.sm,
-  },
-  reading: { flex: 1, alignItems: "center" },
-  readingValue: { color: colors.primary, fontSize: typography.body, fontWeight: "800", fontVariant: ["tabular-nums"] as any },
-  readingLabel: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-
-  paramGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-  },
-  paramInputWrap: { width: "48%", gap: 2 },
-  paramLabel: { color: colors.textMuted, fontSize: rf(11), fontWeight: "600" },
-  paramInput: {
-    backgroundColor: "#1e293b",
-    borderRadius: 6,
-    padding: spacing.sm,
-    color: colors.text,
-    fontSize: typography.body,
-    fontWeight: "700",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  paramInputDisabled: { opacity: 0.4 },
-  paramHata: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
-
-  btnRow: { flexDirection: "row", gap: spacing.xs },
-  btnStart: {
-    flex: 1,
-    backgroundColor: "#16a34a",
-    borderRadius: 8,
-    padding: spacing.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    // [S3] 320 px'te dolgu ile 32 px kalıyordu; bobin başlat/durdur hedefi 44 px tabanında.
-    minHeight: touch.min,
-  },
-  btnStartText: { color: "#fff", fontWeight: "700", fontSize: typography.small },
-  btnStop: {
-    flex: 1,
-    backgroundColor: "#7f1d1d",
-    borderRadius: 8,
-    padding: spacing.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    // [S3] 320 px'te dolgu ile 32 px kalıyordu; bobin başlat/durdur hedefi 44 px tabanında.
-    minHeight: touch.min,
-  },
-  btnStopText: { color: "#fff", fontWeight: "700", fontSize: typography.small },
-  btnDisabled: { opacity: 0.4 },
-
-  errorText: { color: "#ef4444", fontSize: typography.small },
-  ackText: { fontSize: typography.small, fontWeight: "600", marginTop: spacing.xs },
-  kilitText: { color: colors.textMuted, fontSize: typography.small, marginBottom: spacing.xs },
-  offlineBanner: {
-    backgroundColor: "#1e293b",
-    borderRadius: 6,
-    padding: spacing.xs,
-    alignItems: "center",
-  },
-  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
-  offlineText: { color: "#f59e0b", fontSize: typography.small, fontWeight: "600" },
-  sourceBadgeStm: {
-    backgroundColor: "#1e3a5f",
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: "#3b82f6",
-  },
-  sourceBadgeEsp: {
-    backgroundColor: "#14532d",
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: "#22c55e",
-  },
-  sourceBadgeText: { color: "#fff", fontSize: typography.small, fontWeight: "800" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    panel: { gap: d.space.sm, paddingVertical: d.space.sm, paddingHorizontal: d.layout.pad },
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    grow: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? 90 : 110, minWidth: 0 },
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+    number: { fontVariant: ["tabular-nums"] },
+    warm: { color: colors.warn },
+    running: { color: colors.accent, fontWeight: "600" },
+    head: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
+    headBox: { width: d.control.main },
+    box: {
+      width: d.control.main,
+      minHeight: d.control.min,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      borderRadius: radius.control,
+    },
+    boxMissing: { borderStyle: "dashed" },
+    boxSelected: { borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    boxText: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    status: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.sm },
+    dot: { width: d.space.sm, height: d.space.sm, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.textSecondary },
+    dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
+    dotMissing: { borderColor: colors.warn },
+    temperature: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
+    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    summaryText: { color: colors.text, fontSize: d.type.body },
+    readings: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg, rowGap: d.space.xs },
+    reading: { flexDirection: "row", alignItems: "baseline", gap: d.space.xs },
+    readingValue: { color: colors.text, fontSize: d.type.body - 1, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    columnFields: { flexDirection: "row", gap: d.space.sm },
+    colFrequency: { width: d.control.main * 2 },
+    colSmall: { width: d.control.main * 1.4 },
+    colDuration: { width: d.control.main * 1.8 },
+    fields: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    field: { flexGrow: 1, flexBasis: d.phone ? "40%" : 110 },
+    actions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minWidth: d.phone ? 0 : 160 },
+    message: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    messageIcon: { width: d.type.body },
+    messageText: { flex: 1, color: colors.dangerText, fontSize: d.type.small },
+    noteAction: { flexDirection: "row" },
+  });

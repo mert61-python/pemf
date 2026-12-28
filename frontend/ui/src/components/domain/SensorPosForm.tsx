@@ -7,9 +7,14 @@
  * BG5: önceki konum kutulara dolu gelir; boş ya da sayı olmayan kutu sıfır sayılmaz, adıyla söylenir ve kaydedilmez.
  */
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { TextField } from "@/components/ui/TextField";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { inResearchProfile } from "@/services/activeProfile";
 import { measureText } from "@/utils/measureText";
 import type { HazirNokta, SensorKonumuGovde, SensorKonumuKaydi } from "@/services/sensorPos";
@@ -53,6 +58,7 @@ export function SensorPosForm({
   testID?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const styles = useDesignStyles(createStyles);
   const dil: "tr" | "en" = i18n.language === "en" ? "en" : "tr";
   const [sol, setSol] = useState(sayiMetni(ilk?.sol_cm));
   const [on, setOn] = useState(sayiMetni(ilk?.on_cm));
@@ -118,40 +124,31 @@ export function SensorPosForm({
 
   const alan = (etiket: string, deger: string, degis: (v: string) => void, id: string, klavye: "decimal-pad" | "default") => (
     <View style={styles.alan}>
-      <Text style={styles.etiket}>{etiket}</Text>
-      <TextInput
-        style={styles.girdi}
+      <TextField
+        label={etiket}
         value={deger}
         onChangeText={(v) => {
           yazildi.current = true;
           degis(v);
         }}
         keyboardType={klavye}
-        accessibilityLabel={etiket}
         testID={id}
       />
     </View>
   );
+  const kaydet = tasindi ? t("kontrol.kabinSensoru.konum.tasidim") : t("kontrol.kabinSensoru.konum.kaydet");
 
   return (
     <View style={styles.form} testID={testID}>
       <Text style={styles.aciklama}>{t("kontrol.kabinSensoru.konum.aciklama")}</Text>
       {hazir.length > 0 ? (
         <View style={styles.hazir} testID="sensor-konumu-hazir">
-          <Text style={styles.etiket}>{t("kontrol.kabinSensoru.konum.hazir")}</Text>
-          <View style={styles.satir}>
+          <Text style={styles.aciklama}>{t("kontrol.kabinSensoru.konum.hazir")}</Text>
+          <ChipRow>
             {hazir.map((n, i) => (
-              <TouchableOpacity
-                key={`${i}-${n.ad.tr}`}
-                style={styles.cip}
-                onPress={() => hazirSec(n, i)}
-                accessibilityRole="button"
-                testID={`sensor-konumu-hazir-${i}`}
-              >
-                <Text style={styles.cipMetni}>{noktaAdi(n, i)}</Text>
-              </TouchableOpacity>
+              <Chip key={`${i}-${n.ad.tr}`} label={noktaAdi(n, i)} onPress={() => hazirSec(n, i)} testID={`sensor-konumu-hazir-${i}`} />
             ))}
-          </View>
+          </ChipRow>
         </View>
       ) : null}
       <View style={styles.satir}>
@@ -164,74 +161,38 @@ export function SensorPosForm({
         : null}
       {alan(t("kontrol.kabinSensoru.konum.not"), not, setNot, "sensor-konumu-not", "default")}
       {hata ? (
-        <Text style={styles.hata} testID="sensor-konumu-hata">
+        <Text style={styles.hata} accessibilityRole="alert" testID="sensor-konumu-hata">
           {hata}
         </Text>
       ) : null}
-      <View style={styles.dugmeler}>
-        <TouchableOpacity
-          style={[styles.dugme, styles.ana]}
-          disabled={mesgul}
-          onPress={() => gonder(false)}
-          accessibilityRole="button"
-          testID="sensor-konumu-kaydet"
-        >
-          <Text style={styles.dugmeMetni}>
-            {tasindi ? t("kontrol.kabinSensoru.konum.tasidim") : t("kontrol.kabinSensoru.konum.kaydet")}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.dugme}
+      <View style={styles.satir}>
+        <Button size="sm" label={kaydet} accessibilityLabel={kaydet} disabled={mesgul} onPress={() => gonder(false)} testID="sensor-konumu-kaydet" />
+        <Button
+          variant="secondary"
+          label={t("kontrol.kabinSensoru.konum.serbest")}
+          accessibilityLabel={t("kontrol.kabinSensoru.konum.serbest")}
           disabled={mesgul}
           onPress={() => gonder(true)}
-          accessibilityRole="button"
           testID="sensor-konumu-serbest"
-        >
-          <Text style={styles.dugmeMetni}>{t("kontrol.kabinSensoru.konum.serbest")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.dugme} onPress={onVazgec} accessibilityRole="button" testID="sensor-konumu-vazgec">
-          <Text style={styles.dugmeMetni}>{t("kontrol.kabinSensoru.konum.vazgec")}</Text>
-        </TouchableOpacity>
+        />
+        <Button
+          variant="ghost"
+          label={t("kontrol.kabinSensoru.konum.vazgec")}
+          accessibilityLabel={t("kontrol.kabinSensoru.konum.vazgec")}
+          onPress={onVazgec}
+          testID="sensor-konumu-vazgec"
+        />
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  form: { gap: rs(6), paddingTop: rs(6), borderTopWidth: 1, borderTopColor: colors.border },
-  aciklama: { color: colors.textMuted, fontSize: rf(11) },
-  satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  alan: { minWidth: rs(110), flexGrow: 1, gap: rs(2) },
-  etiket: { color: colors.textMuted, fontSize: rf(11) },
-  girdi: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: rs(8),
-    paddingHorizontal: rs(8),
-    paddingVertical: rs(6),
-    color: colors.text,
-    fontSize: rf(13),
-  },
-  hata: { color: colors.warning, fontSize: rf(12), fontWeight: "700" },
-  dugmeler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  dugme: {
-    minHeight: touch.min,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: rs(8),
-    paddingHorizontal: rs(10),
-  },
-  ana: { backgroundColor: colors.primary, borderColor: colors.primary },
-  hazir: { gap: rs(4) },
-  cip: {
-    minHeight: touch.min,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.cyan,
-    borderRadius: rs(16),
-    paddingHorizontal: rs(10),
-  },
-  cipMetni: { color: colors.cyan, fontSize: rf(12), fontWeight: "700" },
-  dugmeMetni: { color: colors.text, fontSize: rf(12), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    form: { gap: d.space.md, paddingTop: d.space.md, borderTopWidth: 1, borderTopColor: colors.line },
+    aciklama: { color: colors.textSecondary, fontSize: d.type.small },
+    satir: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    alan: { minWidth: d.space.xxl * 4, flexGrow: 1 },
+    hazir: { gap: d.space.sm },
+    hata: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+  });

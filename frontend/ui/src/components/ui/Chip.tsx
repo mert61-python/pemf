@@ -107,6 +107,7 @@ const createStyles = (d: Design) =>
       paddingVertical: d.space.sm,
       paddingHorizontal: d.space.md,
       borderRadius: radius.pill,
+      maxWidth: "100%",
     },
     // Taban SONRA uygulanır → çağıranın stili yüksekliği düşüremez.
     olcu: { minHeight: d.control.min }, // UX-076: ≥ 44 (40 idi)

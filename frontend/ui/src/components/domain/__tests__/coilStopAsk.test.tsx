@@ -9,7 +9,7 @@
  *
  * ⚠️ 2026-10-02 (A-47, 1-D): bu dosya eskiden iddiayı 48 °C OTOMATİK durdurması üzerinden ölçüyordu.
  * Sahip kararıyla o otomatik durdurma KALDIRILDI (yalnız görsel uyarı — CoilTempAlert.A47.test.tsx).
- * İddia DEĞİŞMEDİ, yalnız tetik operatörün "⏹ Durdur"una taşındı: aynı `sendCommand(false)` yolu.
+ * İddia DEĞİŞMEDİ, yalnız tetik operatörün "Durdur"una taşındı: aynı `sendCommand(false)` yolu.
  *
  * ⚠️ Testler DAVRANIŞSAL: gerçek bileşen çizilir, apiPost'un backend-gerçeği yanıtlarıyla
  * panelin hangi metni bastığı ölçülür.
@@ -25,7 +25,7 @@ import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 const { apiPost } = jest.requireMock("@/services/apiClient");
 const mockApiPost = apiPost as jest.Mock;
 
-// ESP bobini (8), çalışıyor — operatör ⏹ Durdur'a basar.
+// ESP bobini (8), çalışıyor — operatör Durdur'a basar.
 const calisan = {
   coilId: 8,
   connected: true,

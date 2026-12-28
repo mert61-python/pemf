@@ -26,7 +26,7 @@ it("KRİTİK: düğme satırı kabına sığar ve sarar; silme etiketi tek satı
   expect(satir).toHaveLength(1);
   expect(stil(satir[0])).toMatchObject({ flexDirection: "row", flexShrink: 1 });
   expect(stil(yazi)).toMatchObject({ flexShrink: 1 });
-  const kap = u.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown } }) => typeof n.type === "string" && stil(n).maxWidth === "100%" && stil(n).flexWrap === undefined);
+  const kap = u.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown; accessibilityRole?: string } }) => typeof n.type === "string" && n.props.accessibilityRole !== "button" && stil(n).maxWidth === "100%" && stil(n).flexWrap === undefined);
   expect(kap.map((n: { props: { style?: unknown } }) => stil(n).flexShrink)).toEqual([1]); // düğmenin kabı da küçülür
   fireEvent.press(u.getByTestId("s-sil"));
   expect(onSil).toHaveBeenCalledTimes(1);

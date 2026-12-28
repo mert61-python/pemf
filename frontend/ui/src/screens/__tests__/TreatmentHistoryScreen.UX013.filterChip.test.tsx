@@ -74,6 +74,7 @@ describe("UX-013 — Geçmiş arama kutusu kendiliğinden dolmaz; bilinçli süz
     expect(u.queryByText("Pamuk")).toBeNull();
     expect(u.queryAllByText(/^boncuk$/i)).toHaveLength(2);
     expect(u.getByPlaceholderText(ara()).props.value).toBe("");
+    await act(async () => { fireEvent.press(u.getByTestId("gecmis-suzgec")); }); // dar düzende kapsam, süzgeç menüsündedir
     await act(async () => { fireEvent.press(u.getByLabelText(T("seans.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: "klinik" }))); });
     await csvIndir(u);
     expect(String(mockIndir.mock.calls[0][0])).toMatch(/export_csv\?session_ids=1,3$/); // süzgeçli kapsam: tam döküm DEĞİL

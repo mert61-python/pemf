@@ -35,7 +35,7 @@ afterEach(async () => {
 
 it("KRİTİK: kalibrasyon ESKİ uyarısı sunucu metniyle görünür; alan yoksa satır yok", () => {
   const u = render(<PemfGateBox model="petri" kapi={KAPI} kalibrasyonUyarisi="SUNUCU: kalibrasyon eski" />);
-  expect(u.getByTestId("pemf-kapisi-kalibrasyon-eski").props.children).toEqual(["⚠ ", "SUNUCU: kalibrasyon eski"]);
+  expect(u.getByTestId("pemf-kapisi-kalibrasyon-eski").props.children).toBe("SUNUCU: kalibrasyon eski");
   const y = render(<PemfGateBox model="petri" kapi={KAPI} />);
   expect(y.queryByTestId("pemf-kapisi-kalibrasyon-eski")).toBeNull();
 });

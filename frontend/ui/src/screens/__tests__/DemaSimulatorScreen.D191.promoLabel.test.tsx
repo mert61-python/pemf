@@ -2,7 +2,8 @@
 /**
  * D1.91 · A-37 (sahip) — ürün menüsünden açılan DEMA simülatörü ekranı "tanıtım/eğitim amaçlıdır, cihaz davranışını temsil
  * etmez" der; "canlı olarak izleyebilirsiniz" DEMEZ (simülatörün değeri ölçüm değil, frekans × yoğunluk formülü).
- * GERÇEK `DemaSimulatorScreen`; sahte: WebView ve gerçek-cihaz E barı (ayrı kapılarda).
+ * Etiket sayfa yüklenirken burada yazar, yüklenince simülasyon sayfasının kendi "Ayarlar" panelinde SÜREKLİ durur (`alt.uyari`;
+ * kapısı `test_D191_dema_simulator_A37_promo_label_no_claim.py`). GERÇEK `DemaSimulatorScreen`; sahte: WebView ve gerçek-cihaz E barı (ayrı kapılarda).
  * ⚠️ MUTASYON: eski alt başlık geri konursa KIRMIZI.
  */
 jest.mock("react-native-webview", () => ({ WebView: () => null }));

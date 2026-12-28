@@ -109,9 +109,9 @@ function govde(yol: string): Record<string, unknown> | undefined {
 it("KRİTİK: araştırmada KEDİ ekranı yok — organ çipleri ve 'Hayvan aranıyor' GÖRÜNMEZ", async () => {
   const u = ciz();
   await act(async () => {});
-  expect(u.queryByText("🧠 Hedef Organ")).toBeNull();
+  expect(u.queryByText("Hedef Organ")).toBeNull();
   expect(u.queryByLabelText(/Hedef organ: Karaciğer/)).toBeNull();
-  expect(u.getByText("🔬 Hedef Modeli")).toBeTruthy();
+  expect(u.getByText("Hedef modeli")).toBeTruthy();
   expect(u.getByText("Fantom Tümör")).toBeTruthy();
   expect(u.getByText("Petri Kuyu")).toBeTruthy();
   // Hazırlık başlatılınca da kedi şeridi ÇIKMAZ (özne fantomdur).
@@ -121,14 +121,14 @@ it("KRİTİK: araştırmada KEDİ ekranı yok — organ çipleri ve 'Hayvan aran
   expect(u.getByText("Hazırlık başladı, ilk ölçüm bekleniyor…")).toBeTruthy(); // BG73: ölçüm gelmeden "aranıyor" denmez
   for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
   expect(u.queryByText(/Hayvan aranıyor/)).toBeNull();
-  expect(u.getByText(/fantom aranıyor/)).toBeTruthy();
+  expect(u.getByTestId("aipro-hazirlik-metni")).toHaveTextContent(/^Fantom aranıyor…/);
 });
 
 it("KARŞIT-KANIT: veteriner (varsayılan prop) ekranı BİREBİR — model kartı YOK, organ çipi VAR", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await act(async () => {});
-  expect(u.queryByText("🔬 Hedef Modeli")).toBeNull();
-  expect(u.getByText("🧠 Hedef Organ")).toBeTruthy();
+  expect(u.queryByText("Hedef modeli")).toBeNull();
+  expect(u.getByText("Hedef Organ")).toBeTruthy();
   // Envanter isteği veteriner ekranında HİÇ atılmaz (gereksiz pahalı tarama).
   expect((apiGet as jest.Mock).mock.calls.some((k: unknown[]) => k[0] === "/ai/hazirlik")).toBe(false);
 });
@@ -140,12 +140,12 @@ it("KRİTİK: model seçilmeden başlatılamaz — düğme PASİF, sebep GÖRÜN
   expect(dugme.props.accessibilityState?.disabled).toBe(true);
   // ⚠️ Sebep yalnız a11y ipucunda kalmamalı: ekran okuyucu kullanmayan operatör "düğme bozuk"
   // sanardı (eylem söyleyen hata kuralı).
-  expect(u.getByText("Önce yukarıdan bir hedef modeli seçin.")).toBeTruthy();
+  expect(u.getByText("Önce bir hedef modeli seçin.")).toBeTruthy();
   await act(async () => { fireEvent.press(dugme); });
   expect(govde("/ai/pro/hazirlik/baslat")).toBeUndefined();
   // Model seçilince kapı KALKAR (karşıt kanıt: kapı sabit değil, duruma bağlı).
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
-  expect(u.queryByText("Önce yukarıdan bir hedef modeli seçin.")).toBeNull();
+  expect(u.queryByText("Önce bir hedef modeli seçin.")).toBeNull();
 });
 
 it("KRİTİK: seçilen model hazırlık gövdesinde TAŞINIR (fantom)", async () => {
@@ -256,7 +256,7 @@ it("KRİTİK Y369: envanterde em_* YOK (doz modelleri silindi) — fantom ağır
   let u = ciz();
   await act(async () => {});
   await bekle(u);
-  expect(u.getAllByText("Model kurulu ✓")).toHaveLength(2);
+  expect(u.getAllByText("Model kurulu")).toHaveLength(2);
   expect(u.queryByText(/Araştırma model paketi bu cihazda kurulu değil/)).toBeNull();
   expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.disabled).toBe(false);
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.disabled).toBe(false);
@@ -266,24 +266,29 @@ it("KRİTİK Y369: envanterde em_* YOK (doz modelleri silindi) — fantom ağır
   u = ciz();
   await act(async () => {});
   await bekle(u);
-  expect(u.getAllByText("Model kurulu ✓")).toHaveLength(1);
+  expect(u.getAllByText("Model kurulu")).toHaveLength(1);
   expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.disabled).toBe(false);
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.disabled).toBe(true);
 });
 
-it("KRİTİK: seans sürerken model DEĞİŞTİRİLEMEZ (kart kilitli; sebep yalnız dokununca — UX-092)", async () => {
-  mockDurum = { active: true, localized: true, model: "fantom", method: "aruco_pnp" };
+it("KRİTİK: hazırlık ve seans sürerken model DEĞİŞTİRİLEMEZ (kilitli düğme; sebep yalnız dokununca — UX-092; seansta seçim hiç yok)", async () => {
+  mockDurum = { active: false, hazirlikActive: true, localized: false, model: "fantom" };
   const u = ciz();
   await act(async () => {});
   await bekle(u);
-  // UX-092: neden SÜREKLİ görünmez — yalnız kilitli karta dokununca; dokunuş modeli DEĞİŞTİRMEZ
+  // UX-092: neden SÜREKLİ görünmez — yalnız kilitli düğmeye dokununca; öteki model hazırlıkta seçilemez
   expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).toBeNull();
-  const kart = u.getByLabelText(/Petri Kuyu/);
+  expect(u.queryByLabelText(/Petri Kuyu/)).toBeNull();
+  const kart = u.getByLabelText(/Fantom Tümör/);
   expect(kart.props.accessibilityHint).toMatch(/model değiştirilemez/); // ekran okuyucu kilidi ipucundan duyar
   await act(async () => { fireEvent.press(kart); });
   expect(u.queryByText(/Seans\/hazırlık sürerken model değiştirilemez/)).not.toBeNull();
-  expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.selected).toBe(false);
+  expect(u.queryByLabelText(/Petri Kuyu/)).toBeNull(); // kartlar açılmaz
   expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.selected).toBe(true);
+  mockDurum = { active: true, localized: true, model: "fantom", method: "aruco_pnp" };
+  await bekle(u);
+  expect(u.getByLabelText("AI Pro otonom seansı durdur")).toBeTruthy(); // ARA DOĞRULAMA: seans sürüyor
+  expect(u.queryByLabelText(/Petri Kuyu|Fantom Tümör/)).toBeNull();
 });
 
 it("KRİTİK: hazırlıktan TEK çıkış (UX-084: '‹ Geri' kalktı, ana düğme 'Hazırlığı durdur') sunucu önizlemesini BIRAKIR; sahte adım göstergesi YOK (UX-035)", async () => {
@@ -316,6 +321,12 @@ it("KARŞIT-KANIT: seans SÜRERKEN ön-seçim hedefi DEĞİŞTİRMEZ", async () 
   const u = ciz();
   await act(async () => {});
   await bekle(u);
+  expect(u.getByLabelText("AI Pro otonom seansı durdur")).toBeTruthy(); // ARA DOĞRULAMA: seans sürüyor
+  mockOnSecim = "";
+  mockDurum = { active: false, localized: false }; // seans bitti: panel hâlâ sürülen modelde
+  await bekle(u);
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-ayarlara-don")); });
+  expect(u.getByLabelText(/Fantom Tümör/).props.accessibilityState?.selected).toBe(true);
   expect(u.getByLabelText(/Petri Kuyu/).props.accessibilityState?.selected).toBeFalsy();
 });
 
@@ -323,7 +334,7 @@ it("KARŞIT-KANIT: profilin göremediği model ön-seçilse bile UYGULANMAZ", as
   mockOnSecim = "kedi";   // araştırmacı listesinde YOK (karar #13)
   const u = ciz();
   await act(async () => {});
-  expect(u.queryByText("🧠 Hedef Organ")).toBeNull();
+  expect(u.queryByText("Hedef Organ")).toBeNull();
   const dugme = u.getByLabelText("AI Pro otonom seansı başlat");
   expect(dugme.props.accessibilityState?.disabled).toBe(true);   // model seçilmemiş sayılır
 });

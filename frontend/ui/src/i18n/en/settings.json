@@ -9,40 +9,38 @@
     "izolasyonBaslik": "Your modem is isolating devices from each other",
     "izolasyonMetin": "The device can be reached over the internet, but not directly on the same Wi-Fi ({{cihazIp}}). \"Client isolation\" (AP Isolation) may be enabled on your modem, or your phone may be on a guest network. Turn this option off in the modem settings or move your phone to the main Wi-Fi network. If you prefer, you can also connect over the internet with the code below."
   },
-  "altBaslik": "App preferences and device connection settings.",
-  "altBaslikEvSahibi": "App preferences and account settings.",
   "baglanti": {
     "adresBos": "Enter the device address first.",
     "adresKaydedildi": "Address saved.",
     "adresKaydedilmedi": "Invalid device address — not saved.",
     "adresiKaydet": "Save address",
-    "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
+    "agdaYok": "No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
     "araniyor": "Searching...",
     "ayarlarGonderilemedi": "Address saved; the device did not confirm it. If this phone is not paired with the device, enter the pairing code and try again.",
-    "basarili": "✅ Connection successful! Address saved.",
-    "bulundu": "✅ PEMF device found: {{adres}}",
-    "cihazYok": "❌ No PEMF device was found at this address.",
-    "durumBaglanamadi": "❌ Could not connect",
-    "durumBagli": "✅ Connected",
-    "gecersizAdres": "❌ Invalid address format.",
+    "basarili": "Connection successful! Address saved.",
+    "bulundu": "PEMF device found: {{adres}}",
+    "cihazYok": "No PEMF device was found at this address.",
+    "durumBaglanamadi": "Could not connect",
+    "durumBagli": "Connected",
+    "gecersizAdres": "Invalid address format.",
     "gelismis": "Advanced: enter the device address manually",
     "manuelAciklama": "On the same Wi-Fi: the device's IP address (192.168.x.x:8000). On a different network: the remote access link (https://...trycloudflare.com).",
     "manuelBaslik": "Device address",
     "manuelEtiketi": "Device address",
     "manuelIpucu": "192.168.1.100 or https://xxxx.trycloudflare.com",
-    "taramaBasarisiz": "⚠️ Scan failed. Enter the device IP manually.",
-    "taraniyor": "🔍 Scanning the network...",
+    "taramaBasarisiz": "Scan failed. Enter the device IP manually.",
+    "taraniyor": "Scanning the network...",
     "testEt": "Test Connection",
     "yenidenTara": "Rescan Network",
-    "zamanAsimi": "❌ The connection timed out."
+    "zamanAsimi": "The connection timed out."
   },
   "bakim": {
-    "pwmBasarisiz": "PWM reset failed.",
-    "pwmBaslik": "Reset all PWM signals",
-    "pwmDugme": "Reset All PWM Signals (Reset)",
+    "baslik": "Coils",
+    "pwmBasarisiz": "The coil signals could not be reset.",
+    "pwmBaslik": "Reset all coil signals",
     "pwmGovde": "The output of all coils will be reset. Any session in progress will be INTERRUPTED.",
     "pwmSifirla": "Reset",
-    "pwmSifirlandi": "All coil PWM signals were reset.",
+    "pwmSifirlandi": "All coil signals were reset.",
     "selfTestBaslat": "Start test",
     "selfTestBaslik": "Hardware Self-Test",
     "selfTestDugme": "Start Hardware Self-Test",
@@ -51,7 +49,6 @@
     "selfTestGonderilemedi": "Self-test could not be sent.",
     "selfTestGovde": "The device will test itself; the coils may be energized briefly during the test. Make sure the animal is NOT in the cabin."
   },
-  "baslik": "System Settings",
   "bolum": {
     "baglanti": "Device connection",
     "bildirimler": "Notifications",
@@ -71,6 +68,10 @@
     "istemciYok": "Cloud connection was not established: the device is not registering for remote access. Connections on the same network are not affected.",
     "rpcEksik": "The cloud record is being written with an incomplete configuration: the pairing code is not sent to the cloud, so connecting remotely with the code will not work. Connections on the same network are not affected.",
     "secretUyusmazligi": "Remote access is not updating: this device's identity is registered in the cloud with a different security key (usually happens after a reinstall). The pairing code below will NOT work for connecting remotely. Connections on the same network are not affected. Ask the support team to reset the device's cloud record."
+  },
+  "deger": {
+    "acik": "On",
+    "kapali": "Off"
   },
   "dil": {
     "aciklama": "App language. Your choice is remembered on this device and does not depend on your account or profile.",
@@ -110,16 +111,13 @@
     "ayrinti": "Details: device ID",
     "baglan": "Connect to Device",
     "baglaniyor": "Connecting...",
-    "baslik": "Device Pairing",
+    "baslik": "Connect a phone",
     "cihazKimligi": "Device ID",
     "cihazKimligiEtiketi": "Device ID: ",
     "karekodEtiketi": "Pairing QR code",
     "karekodYonerge": "In the PEMF Vet app on the phone, press \"Scan QR code\" and point the camera at this QR code, or type the code.",
     "kimlikYalnizBagliyken": "This device's pairing ID is shown only while connected to the device.",
     "kod": "Pairing code",
-    "koduEtiketi": "This device's pairing code: ",
-    "paylasin": "To open this device remotely, share the identity below with another device.",
-    "paylasinKod": "Enter the code below on the phone's pairing screen.",
     "sonuc": {
       "adresYok": "The device was found but has no remote access address. If the device is on and remote access is enabled, check the cloud record warning on the device's Settings screen.",
       "adresYokBayat_one": "The device is registered but has no remote access address, and its cloud record has not been updated for {{count}} day. This usually means the device cannot write to the cloud (even if the device is on). Check the warning on the device's Settings screen; if the problem persists, tell the support team.",
@@ -139,11 +137,10 @@
       "kodReddiOnceki": "The device was found but the pairing code was not accepted — the connection stayed on the previous device. Check the code and try again.",
       "ulasilamiyor": "The device was found but is offline right now, or its identity could not be verified."
     },
-    "sonucOk": "Device paired and connected ✓",
+    "sonucOk": "Device paired and connected",
     "tekKullanimlik": "The code is single-use: a new one is generated after each successful pairing and shown here.",
     "uzakBaglanBaslik": "Connect to a remote device (code or ID)",
     "uzakBaglanEtiketi": "Connect to a remote device: pairing code or device ID",
-    "uzakBaglanIpucu": "Pairing code (e.g. A3F9K2MP) or device ID",
     "uzaktanGecersiz": " (invalid remotely)",
     "yalnizAyniAg": " (valid on the same Wi-Fi only)"
   },
@@ -156,7 +153,7 @@
     "baslik": "Connect to the device",
     "birKezEslesme": "Once paired, this screen won't appear again — the app connects automatically on later launches.",
     "bulunamadi": "Device not found. This is normal if your phone is <kalin>not on the same Wi-Fi as the device</kalin> (mobile data or another network).",
-    "ekranAciklama": "In the PEMF Vet app, the <kalin>8-character pairing code</kalin> appears under <kalin>Settings → Phones → Device Pairing</kalin>.",
+    "ekranAciklama": "In the PEMF Vet app, the <kalin>8-character pairing code</kalin> appears under <kalin>Settings → Phones → Connect a phone</kalin>.",
     "ekranaBakin": "Check the device screen",
     "eslesmemis": "This device is not paired — enter the pairing code shown on the device screen below. It is needed once on the same Wi-Fi too; EMERGENCY STOP works without pairing.",
     "farkliAg": "if you're on a different network",
@@ -200,6 +197,7 @@
     "duzenleEtiketi": "Edit profile",
     "eposta": "Email",
     "epostaAciklama": "Email is the account identity and cannot be changed. You can update the other details with \"Edit\".",
+    "epostaDegismez": "Email is the account identity and cannot be changed: {{eposta}}",
     "guncellendi": "Profile updated.",
     "guncellenemedi": "Profile could not be updated.",
     "ilce": "District",
@@ -209,7 +207,6 @@
     "klinikAdi": "Clinic name",
     "kurum": "University / Institution",
     "kurumOrnek": "University / institute / institution",
-    "sehir": "City",
     "sehirIl": "City (province)",
     "sehirIlce": "City / District",
     "soyad": "Last name",
@@ -234,7 +231,8 @@
     "baslikArastirma": "Your name and your institution",
     "klinikEtiketi": "Your clinic's name",
     "kurumEtiketi": "Your institution",
-    "simdiDegil": "Not now"
+    "simdiDegil": "Not now",
+    "yaz": "Fill in"
   },
   "iptal": "Cancel",
   "kabinKamerasi": {
@@ -263,16 +261,17 @@
   "kayitHatasi": "Save error.",
   "kopyala": {
     "elle": "Copy this value:\n\n{{deger}}",
-    "kopyalandi": "{{etiket}} copied to clipboard ✓"
+    "etiket": "Copy: {{etiket}}",
+    "kopyalandi": "{{etiket}} copied to clipboard"
   },
   "profil": {
     "baslik": "Profile Settings",
     "degistirmekEylem": "Changing the profile",
     "gecisYap": "Switch to a Different Profile",
     "modArastirma": "Research Mode",
+    "modEtiketi": "Current mode",
     "modSahip": "Pet Owner",
-    "modVeteriner": "Veterinarian",
-    "suankiMod": "Current mode: {{mod}}"
+    "modVeteriner": "Veterinarian"
   },
   "saklama": {
     "anonimBaslat": "Start anonymization",
@@ -289,13 +288,14 @@
     "bekleyenOkunamadi": "The number of session records waiting to be masked could not be read — check the treatment database. Approval cannot be given without seeing the number; no record is touched until approval.",
     "henuzTurYok": " No anonymization run yet.",
     "kapsam": "The retention period applies to ALL session records on this device (clinical and research).",
+    "kararBekliyor": "Waiting for your approval",
     "maskeBaslat": "Start masking",
     "maskeBekleyen_one": "{{count}} session record is waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient names are permanently deleted. No record is touched until you approve.",
     "maskeBekleyen_other": "{{count}} session records are waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient names are permanently deleted. No record is touched until you approve.",
     "maskeOnay": "I understand, start masking",
     "maskeOnayEtiketi": "Confirm and start the irreversible masking",
     "maskeSoru": "Mask the names permanently?",
-    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient and operator names in records older than {{gun}} days are permanently masked ([REDACTED]); treatment data (dose, duration, sensor) REMAINS.",
+    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient and operator names in records older than {{gun}} days are permanently masked; session data (dose, duration, sensor) REMAINS.",
     "oncekiOnayEski": "The previous approval does not record which period it was given for (old version); a new approval is required.",
     "oncekiOnaySure": "The previous approval was for a {{gun}}-day period; a new approval is required because the period or the masking scope changed.",
     "saatOnay": "The clock is correct, continue retention",
@@ -310,16 +310,16 @@
     "anonimOnayli": "Anonymization approved — patient and sample records with no session for {{gun}} days (5 years) are anonymized automatically.",
     "maskeBekleyen_one": "{{count}} session record is waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient and sample names are permanently deleted. No record is touched until you approve.",
     "maskeBekleyen_other": "{{count}} session records are waiting to be masked under the {{gun}}-day period. This action CANNOT BE UNDONE: patient and sample names are permanently deleted. No record is touched until you approve.",
-    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient, sample and operator names in records older than {{gun}} days are permanently masked ([REDACTED]); session data (dose, duration, sensor) REMAINS.",
+    "onayBekliyor": "Masking is waiting for your approval: no session record is masked without approval. If you approve, patient, sample and operator names in records older than {{gun}} days are permanently masked; session data (dose, duration, sensor) REMAINS.",
     "sonTur": " Last run: {{zaman}} — records: {{sayi}}."
   },
   "servis": {
     "kabinBaslik": "Cabin service",
     "kabinGit": "Open AI Pro",
-    "kabinYol": "The field calibration package, continuing without calibration and manual calibration are in AI Pro › Cabin calibration › Service. The Cabin calibration card appears once Tumor Phantom or Well Plate is selected under '🔬 Target Model' in AI Pro."
+    "kabinYol": "The field calibration package, continuing without calibration and manual calibration are in AI Pro › Cabin calibration › Service. Cabin calibration is below the 'Target model' choice (Tumor Phantom or Well Plate) in AI Pro."
   },
   "sistemBilgi": {
-    "baslik": "💻 System Information",
+    "baslik": "System Information",
     "calismaSuresi": "Uptime",
     "cihazId": "Device ID",
     "kartYazilimi": "Board firmware",
@@ -329,17 +329,17 @@
     "seansSayisi_one": "{{count}} session",
     "seansSayisi_other": "{{count}} sessions",
     "stmBaglantisi": "STM32 Connection",
-    "stmBagli": "Connected ✅",
-    "stmBekleniyor": "Waiting ⏳",
-    "stmBilinmiyor": "Unknown ⚠️",
-    "stmUyumsuz": "Connected · firmware incompatible ⛔",
+    "stmBagli": "Connected",
+    "stmBekleniyor": "Waiting",
+    "stmBilinmiyor": "Unknown",
+    "stmUyumsuz": "Connected · firmware incompatible",
     "toplamSeans": "Total Sessions",
     "yazilimSurumu": "Software Version"
   },
   "sistemDurumu": {
     "aciliyor": "Starting…",
     "aktif": "Active",
-    "baslik": "🌐 System Status",
+    "baslik": "System Status",
     "bilinmiyor": "Unknown",
     "cihazKoprusu": "Device Bridge",
     "devreDisi": "Disabled",
@@ -367,8 +367,7 @@
     "yenileEtiketi": "Refresh system status"
   },
   "uzakErisim": {
-    "aciklama": "The device connects AUTOMATICALLY — you do not need to enter an IP.\n📡 Same Wi-Fi → found instantly via mDNS.\n🌐 Different network → after pairing once, it connects automatically to the device's current address in the cloud.\nThe options below are only a MANUAL fallback if the automatic connection fails.",
-    "aciklamaCihazEkrani": "To connect a phone to this device, enter the pairing code below on the phone — it is needed once on the first connection, even on the same Wi-Fi; later connections are automatic.",
+    "aciklama": "The device connects AUTOMATICALLY — you do not need to enter an IP. It is found instantly on the same Wi-Fi, and on another network once you have paired. The options below are only needed if the automatic connection fails.",
     "baslik": "Remote Access Connection"
   },
   "veriTasima": {
@@ -386,6 +385,9 @@
     "hazirlaniyor": "Preparing…",
     "iceAgHatasi": "Connection lost — the restore may have started on the device. Do not repeat the operation; once the connection returns, open History › Sessions again after a few minutes.",
     "iceZamanAsimi": "The restore may still be running on the device — your records will appear when it finishes. Do not repeat the operation or restart the app; open History › Sessions again in a few minutes.",
+    "ozet": "Patient records, session history and AI results in a single encrypted file.",
+    "ozetArastirma": "All records on this device (clinical and research) in a single encrypted file.",
+    "panelBaslik": "Backup",
     "parolaUyarisi": "It is restored on the new computer with the same password. The file cannot be opened without the password — if you lose the password, the backup cannot be recovered.",
     "tekSatir": "Back up / restore",
     "yedekOlustur": "Create Encrypted Backup",

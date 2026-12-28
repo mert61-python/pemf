@@ -44,7 +44,7 @@ jest.mock("@/context/OperatorContext", () => {
   return { useOperator: deger, useOperatorOptional: deger };
 });
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -55,6 +55,7 @@ import i18n from "i18next";
 import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { targetButton, textOf } from "./controlScreenKit";
 
 const A = "Eklem Ağrısı";
 const B = "Enflamasyon Azaltma";
@@ -65,15 +66,15 @@ const Kabuk = ({ kontrol = true }: { kontrol?: boolean }) => (
 const doz = (freq: number, duty: number, duration: number) =>
   ({ status: "success", parameters: { freq, duty, duration, intensity: 1.25, source: "literature_exact", evidence: "high" } });
 type Ekran = ReturnType<typeof render>;
-const hedef = async (u: Ekran, ad: string) => { await act(async () => { fireEvent.press(u.getByText(ad)); }); };
+const hedef = async (u: Ekran, ad: string) => { await act(async () => { fireEvent.press(targetButton(u, ad)); }); };
 const yanitla = async (i: number, v: unknown) => { await act(async () => { cozucu[i](v); }); };
 const yaz = async (u: Ekran, eski: string, yeni: string) => { await act(async () => { fireEvent.changeText(u.getByDisplayValue(eski), yeni); }); };
 /** Kullanıcının gördüğü satır (hangi hedef alınamadı, hangisi seçili). */
 const satir = (u: Ekran): string | null => {
   const s = u.queryByTestId("kontrol-oneri-alinamadi");
-  return s === null ? null : String(s.props.children);
+  return textOf(s);
 };
-const KAYNAK = /^📖 Kaynak: .* bu hedefe özel doz/;
+const KAYNAK = /^Kaynak: .* bu hedefe özel doz/;
 /** Hazır ayar'ın Başlat'ına basar → `/session/start`a giden hedef + doz (basılamıyorsa undefined). */
 const baslat = async (u: Ekran) => {
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
@@ -317,7 +318,7 @@ describe("DA-03 — yarısı elle yazılmış hedefin uyarısı", () => {
   it("KRİTİK SIRA (GUV-2): B uçuştayken yalnız 'Yoğunluk (kayıt)' yazıldı, istek düştü → doz ve seçim A'nın; yazılan yoğunluk A'nın kaydına geçmez", async () => {
     const u = await aYuklu();
     await hedef(u, B);
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     await yanitla(1, null);
     expect(satir(u)).toMatch(/hedef ve değerler değişmedi/);
     expect(await baslat(u)).toMatchObject({ targetCondition: A, frequency: 75, duty: 40, durationMinutes: 30, intensity: 1.25 });
@@ -325,7 +326,7 @@ describe("DA-03 — yarısı elle yazılmış hedefin uyarısı", () => {
 
   it("KARŞIT: yoğunluk B istenmeden ÖNCE A için yazılmıştı → B düşünce A'nın yazılan yoğunluğu durur; satır A'yı söyler", async () => {
     const u = await aYuklu();
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     await hedef(u, B);
     await yanitla(1, null);
     expect(await baslat(u)).toMatchObject({ targetCondition: A, intensity: 3 });
@@ -334,7 +335,7 @@ describe("DA-03 — yarısı elle yazılmış hedefin uyarısı", () => {
   it("KRİTİK SIRA: B uçuştayken yoğunluk + frekans yazıldı, B düştü, sonra C düştü → B, yazılan ikisiyle", async () => {
     const u = await aYuklu();
     await hedef(u, B);
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     await yaz(u, "75", "87");
     await yanitla(1, null);
     await hedef(u, C);
@@ -347,7 +348,7 @@ describe("DA-03 — yarısı elle yazılmış hedefin uyarısı", () => {
   it("geç öneri: B uçuştayken yazılan yoğunluk korunur; sonraki hedef düşünce B'nin dozu ve bu yoğunluk durur", async () => {
     const u = await aYuklu();
     await hedef(u, B);
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     await yanitla(1, doz(87, 47, 27));
     await hedef(u, C);
     await yanitla(2, null);
@@ -362,14 +363,14 @@ describe("DA-04 — önerisi alınamayan hedef elle dozla seçilir", () => {
     await hedef(u, B);
     expect(u.queryByTestId("kontrol-oneri-elle-sec")).toBeNull(); // istek uçuşta
     await yanitla(1, null);
-    expect(u.queryByText(`✍️ "${B}" için dozu elle yaz`)).not.toBeNull();
+    expect(u.queryByText(`"${B}" için dozu elle yaz`)).not.toBeNull();
     await elleSec(u);
     expect(u.queryByTestId("kontrol-oneri-elle-sec")).toBeNull();
     expect(satir(u)).toContain(`"${B}" seçildi, literatür önerisi yok`);
     expect(satir(u)).toMatch(/dozu elle yazın\. Siz yazana kadar seans başlatılamaz/);
     expect(u.queryByText(KAYNAK)).toBeNull();
     expect(await baslat(u)).toBeUndefined();
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     expect(await baslat(u)).toBeUndefined();
     await yaz(u, "75", "87");
     expect(satir(u)).toMatch(/yazmadığınız alanlar önceki değerinde/);
@@ -413,7 +414,7 @@ describe("DA-04 — önerisi alınamayan hedef elle dozla seçilir", () => {
       const [bEn, cEn] = [i18n.t("kontrol.hedef.enflamasyonAzaltma"), i18n.t("kontrol.hedef.kasSpazmi")];
       await hedef(u, bEn);
       await yanitla(1, null);
-      expect(u.queryByText(`✍️ Enter the dose for "${bEn}" manually`)).not.toBeNull();
+      expect(u.queryByText(`Enter the dose for "${bEn}" manually`)).not.toBeNull();
       await elleSec(u);
       expect(satir(u)).toContain(`"${bEn}" is selected without a literature recommendation`);
       expect(satir(u)).toContain("The session cannot be started until you do");
@@ -445,7 +446,7 @@ describe("DA-06 — 'literatür protokolü yok' uyarısı", () => {
     expect(u.queryByText(GENEL)).not.toBeNull();
     await yaz(u, "30", "12");
     expect(u.queryByText(GENEL)).not.toBeNull();
-    await yaz(u, "1.25", "3");
+    await yaz(u, "1,25", "3");
     await yaz(u, "75", "87");
     expect(u.queryByText(GENEL)).not.toBeNull();
     await yaz(u, "40", "47");
@@ -497,7 +498,7 @@ describe("DA-07 (Y771 · K-b59) — hedef seçilmeden doz yok", () => {
   const yazAlan = async (u: Ekran, etiket: string, v: string) => { await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), v); }); };
   const secililer = (u: Ekran) => [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => u.getByTestId(`kontrol-hedef-${i}`).props.accessibilityState.selected === true);
   const kapali = (u: Ekran) => u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState?.disabled === true;
-  const neden = (u: Ekran) => u.queryByTestId("kontrol-once-hedef")?.props.children as string | undefined;
+  const neden = (u: Ekran) => textOf(u.queryByTestId("kontrol-once-hedef")) ?? undefined;
 
   it("KRİTİK: ilk açılışta hiçbir hedef seçili değil, doz alanı yok, Başlat kapalı ve nedenini söyler; çıkıp dönünce de öyle", async () => {
     const u = await ac();

@@ -64,7 +64,7 @@ describe("UX-078 — karşılama ekranında 'teşhis' yok", () => {
     const u = render(<WelcomeScreen />);
     expect(
       u.queryAllByText(
-        "Kamerayla yapay zekâ ön değerlendirmesi yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün. Karmaşık ayarlarla uğraşmayın.",
+        "Kamerayla yapay zekâ ön değerlendirmesi yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün.",
       ),
     ).toHaveLength(1);
     expect(u.queryAllByText(/teşhis/i)).toHaveLength(0);

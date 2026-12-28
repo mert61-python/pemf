@@ -57,8 +57,10 @@ jest.mock("expo-image-manipulator", () => ({
 
 import React from "react";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { Ban } from "lucide-react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen, rowLabels } from "./aiHubNavigation";
 
 const EYLEM = "PEMF değerleri geçersiz: plakanın kabindeki konumu bilinmiyor — kabine ArUco koyun ya da konumu ayarlayın.";
 
@@ -111,10 +113,10 @@ beforeEach(() => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
 
-async function modulAc(etiket: string, baslik: string, dugme: string) {
+async function modulAc(etiket: string, dugme: string) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await waitFor(() => u.getByText(baslik));
+  await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
   // act: görsel seçici + küçültme SÖZLERİ çözülsün (yoksa analiz düğmesi görselsiz basılır, istek atılmaz — E07 deseni)
   await act(async () => {
     fireEvent.press(u.getByText("Galeriden Seç"));
@@ -134,23 +136,23 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 describe("AI-2 C5 · petri v2 kartı", () => {
   it("KRİTİK: PEMF geçersizken EYLEM metni ve GEÇERSİZ rozeti AYNEN görünür; A1–D6 + v2 kanser gerekçesi", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
+    expect(u.getByText("PEMF girdisi geçersiz")).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-pemf_gecersiz").props.children.join("")).toContain(EYLEM);
     expect(u.getByTestId("pemf-varsayim-a1_kosesi")).toBeTruthy();
-    expect(u.getByText(/Bu sonuç bobin sürüşüne ESAS ALINMAZ/)).toBeTruthy();
+    expect(u.getByText(/Bu sonuç bobin sürüşüne esas alınmaz/)).toBeTruthy();
     // Y369: yanıt eski D / E_cancer alanlarını taşısa da kuyu satırında E / D çubuğu YOK (hocanın EM doz vekil modeli silindi).
     expect(u.queryByText(/E_kanser|D \/ P \/ E/)).toBeNull();
     expect(u.queryAllByText("D1")).toHaveLength(0);
-    expect(u.getAllByText(/^A1/).length).toBeGreaterThan(0);
-    expect(u.getByText(/gerekçe: delta_b/)).toBeTruthy();
+    expect(rowLabels(u, "petri-plaka")).toEqual(["A1 · Sağlıklı", "B2 · Kanser"]);
+    expect(rowLabels(u, "petri-kanserli")).toEqual(["B2 · Kanser · Gerekçe: delta_b"]);
   });
 
   it("KRİTİK: varsayılan PLAKA kipi kip alanı GÖNDERMEZ; conf / IoU / denetim eşikleri GÖRÜNMEZ", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();
     expect(u.queryByLabelText("Denetim: güven ≥")).toBeNull();
@@ -164,7 +166,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 
   it("KRİTİK: plaka kipinde KONTROL KUYUCUKLARI ve A1 köşesi GİDER", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
     fireEvent.changeText(u.getByLabelText("Sağlıklı kontrol kuyucukları"), "a1, D6");
     fireEvent.changeText(u.getByLabelText("Boyalı kontrol kuyucukları"), "B2");
@@ -178,7 +180,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 
   it("KRİTİK (T3 · Y193): kip seçici YOK — tekil kap kipi seçilemez, plate_type hiçbir yolda GİTMEZ; küçültme gider", async () => {
     mockYanit = PETRI_V2;
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
     expect(u.queryByLabelText("24 kuyucuklu plaka")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
@@ -193,7 +195,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
   it("KARŞIT: eski backend (pemf_kapisi YOK) → kutu çizilmez, kart çökmez", async () => {
     const { pemf_kapisi, pemf_valid, ...eski } = PETRI_V2 as any;
     mockYanit = { ...eski, wells: [{ ...kuyu("W1"), cancer_reasons: undefined }] };
-    const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
+    const u = await modulAc("Petri Kuyu", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByText(/kuyu ·/));
     expect(u.queryByTestId("pemf-kapisi")).toBeNull();
@@ -203,24 +205,25 @@ describe("AI-2 C5 · petri v2 kartı", () => {
 describe("AI-2 C5 · fantom v3 kartı", () => {
   it("KRİTİK: tümör kimliği T1–T5, geçerli + güvenilir rozetleri ve CST VARSAYIMI görünür", async () => {
     mockYanit = FANTOM_V3;
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    const u = await modulAc("Fantom Tümör", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText(/^Tümör T1/)).toBeTruthy();
-    expect(u.getByText(/^Tümör T2/)).toBeTruthy();
-    expect(u.getByText(/✔ PEMF girdisi geçerli/)).toBeTruthy();
-    expect(u.getByText(/✔ Tümör tespiti: güvenilir/)).toBeTruthy(); // UX-043: ayrı satır
+    expect(rowLabels(u, "fantom-tumorler").map((x) => x.split(" · ")[0])).toEqual(["Tümör T1", "Tümör T2"]);
+    expect(u.getByText("PEMF girdisi geçerli")).toBeTruthy();
+    expect(u.getByText("Tümör tespiti: güvenilir")).toBeTruthy(); // UX-043: ayrı satır
+    expect(u.UNSAFE_queryAllByType(Ban)).toHaveLength(0);
     expect(u.getByTestId("pemf-varsayim-pemf_axis_sign_assumed")).toBeTruthy();
-    expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
+    expect(u.queryByText(/esas alınmaz/i)).toBeNull();
   });
 
   it("KRİTİK: güvenilmez fantom sonucu GÜVENİLİR DEĞİL rozeti + backend eylemi", async () => {
     const m = "Tümör tespiti güvenilir değil (test) — yeniden çekin.";
     mockYanit = { ...FANTOM_V3, reliable: false, pemf_kapisi: { ...FANTOM_V3.pemf_kapisi, surulebilir: false, nedenler: ["guvenilir_degil"], eylem: m, mesajlar: [{ kod: "guvenilir_degil", metin: m }] } };
-    const u = await modulAc("Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir");
+    const u = await modulAc("Fantom Tümör", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText(/⛔ Tümör tespiti: güvenilir DEĞİL/)).toBeTruthy();
+    expect(u.getByText("Tümör tespiti: güvenilir değil")).toBeTruthy();
+    expect(u.UNSAFE_queryAllByType(Ban)).toHaveLength(1); // yasak simgesi
     expect(u.getByTestId("pemf-kapisi-guvenilir_degil").props.children.join("")).toContain(m);
   });
 });

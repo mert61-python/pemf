@@ -4,11 +4,11 @@
  * "Gelişmiş" altında bir tık uzaktaydı; kurulum işleri (işaret ayrıntısı, Doğrula, paket) günlük ekranla aynı ağırlıktaydı; kabin hiç
  * kurulmamışsa kart "Kalibrasyon yok" deyip kullanıcıyı elle kalibrasyona yolluyordu.
  * SÖZLEŞME: günlük kart = başlık + TEK durum satırı + yalnız ENGEL varsa onun TEK düğmesi (kurulum yok → "Kabini hazırla"; son denetim
- * geçersiz → "İşaretleri denetle"; kalibrasyon eski → "Doğrula") + Örnek ayarları. "Servis ›" → "Kabin servisi" penceresi: işaretler +
+ * geçersiz → "İşaretleri denetle"; kalibrasyon eski → "Doğrula") + Örnek ayarları. "Servis" → "Kabin servisi" penceresi: işaretler +
  * Doğrula + kamera / kaynak / oynama notları + "Kalibre etmeden devam et" (KARAR 3: taşındı, KALDIRILMADI — kendi satırında) + elle
  * kalibrasyon (katlı) + paket + "Kurulum sihirbazını aç". Kurulum sihirbazı 5 adım (kamera · işaretler · kör bölge · örnek altlığı · alan
  * kalibrasyonu), Geri / İleri / Bitir; Bitir durumu yeniden okur. Uçlar ve doğruluk kapıları AYNEN. Y556: günlük fantom / petri işinde
- * kartta 0 tık; kalibre etmeden devam 3 → 2 tık (Servis › → Devam); elle kalibrasyon 3 → 3.
+ * kartta 0 tık; kalibre etmeden devam 3 → 2 tık (Servis → Devam); elle kalibrasyon 3 → 3.
  */
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
@@ -191,7 +191,7 @@ it("KRİTİK engel → tek düğme: son işaret denetimi geçersizken (KP11 sar�
   expect(within(e.getByTestId("kabin-servisi")).getByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeTruthy();
 });
 
-it("KARŞIT: kilitliyken (hazırlık / seans) kart yalnız durum satırı — Servis ›, Kabini hazırla YOK", async () => {
+it("KARŞIT: kilitliyken (hazırlık / seans) kart yalnız durum satırı — Servis, Kabini hazırla YOK", async () => {
   mockGet.mockResolvedValue(YOK);
   const e = render(<CabinCalibrationCard model="petri" kilitli />);
   await act(async () => {});
@@ -205,7 +205,7 @@ it("EN: Servis ve kurulum metinleri İngilizce", async () => {
   });
   mockGet.mockResolvedValue(YOK);
   const e = await kart();
-  expect(e.getByText("Service ›")).toBeTruthy();
+  expect(e.getByText("Service")).toBeTruthy();
   expect(e.getByText("The cabin is not ready — setup is not complete.")).toBeTruthy();
   fireEvent.press(e.getByTestId("kabin-kurulum-ac"));
   expect(e.getByTestId("kabin-kurulum-adim-no").props.children).toBe("Cabin setup · Step 1 / 5");

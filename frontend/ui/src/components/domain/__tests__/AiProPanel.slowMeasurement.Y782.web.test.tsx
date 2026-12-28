@@ -41,7 +41,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 
 import i18n from "@/i18n";
@@ -81,18 +81,19 @@ const ACIKLAMA_TR =
 const ACIKLAMA_EN =
   "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.";
 const GORUNTU = /Görüntü geri gelse de/;
-const baslik = (u: Awaited<ReturnType<typeof seansPaneli>>) => u.getByTestId("aipro-kayip-baslik").props.children;
+/** Uyarı kutusunun ilk yazısı: başlık. */
+const baslik = (u: Awaited<ReturnType<typeof seansPaneli>>) => within(u.getByTestId("aipro-kayip-duraklatildi")).getAllByText(/./)[0].props.children;
 
 it("KRİTİK Y782: ölçüm yavaşsa kutu nedeni ve yapılacağı söyler, kayıp demez; Sürdür / Bitir durur (TR + EN)", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "yavas", surusBaslamadi: false } };
   const u = await seansPaneli();
-  expect(baslik(u)).toBe("⏸ Sürüş duraklatıldı — konum ölçümü bu bilgisayarda çok uzun sürdü");
+  expect(baslik(u)).toBe("Sürüş duraklatıldı — konum ölçümü bu bilgisayarda çok uzun sürdü");
   expect(u.getByText(ACIKLAMA_TR)).toBeTruthy();
   expect(u.queryByText(GORUNTU)).toBeNull();
   expect(u.getByTestId("aipro-kayip-surdur")).toBeTruthy();
   expect(u.getByTestId("aipro-kayip-bitir")).toBeTruthy();
   await act(async () => { await i18n.changeLanguage("en"); });
-  expect(baslik(u)).toBe("⏸ Driving paused — measuring the position took too long on this computer");
+  expect(baslik(u)).toBe("Driving paused — measuring the position took too long on this computer");
   expect(u.getByText(ACIKLAMA_EN)).toBeTruthy();
 });
 
@@ -100,8 +101,8 @@ it("Y782: sunucunun ayrıntılı metni geldiyse yapılacak bir kez yazılır; bo
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "yavas", surusBaslamadi: true } };
   mockV = { surusDurduNeden: AYRINTI };
   const u = await seansPaneli();
-  expect(baslik(u)).toBe("⏸ Sürüş bekliyor — konum ölçümü bu bilgisayarda çok uzun sürdü");
-  expect(u.getByTestId("aipro-kayip-ayrinti").props.children).toBe(AYRINTI);
+  expect(baslik(u)).toBe("Sürüş bekliyor — konum ölçümü bu bilgisayarda çok uzun sürdü");
+  expect(within(u.getByTestId("aipro-kayip-duraklatildi")).getAllByText(AYRINTI)).toHaveLength(1);
   expect(u.queryByText(ACIKLAMA_TR)).toBeNull();
   expect(u.queryByText(GORUNTU)).toBeNull();
 });
@@ -109,11 +110,11 @@ it("Y782: sunucunun ayrıntılı metni geldiyse yapılacak bir kez yazılır; bo
 it("GEÇ GELEN VERİ + KARŞIT: neden sonradan değişince başlık ve açıklama birlikte değişir; hedef kaybında eski açıklama AYNEN", async () => {
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "hedef", surusBaslamadi: false } };
   const u = await seansPaneli();
-  expect(baslik(u)).toBe("⏸ Sürüş duraklatıldı — hedef görülmedi");
+  expect(baslik(u)).toBe("Sürüş duraklatıldı — hedef görülmedi");
   expect(u.getByText(GORUNTU)).toBeTruthy();
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "yavas", surusBaslamadi: false } };
   await ilerle(3);
-  expect(baslik(u)).toBe("⏸ Sürüş duraklatıldı — konum ölçümü bu bilgisayarda çok uzun sürdü");
+  expect(baslik(u)).toBe("Sürüş duraklatıldı — konum ölçümü bu bilgisayarda çok uzun sürdü");
   expect(u.queryByText(GORUNTU)).toBeNull();
   mockDurum = { ...SEANS, kayipDuraklatma: { aktif: true, neden: "hedef", surusBaslamadi: false } };
   mockV = { surusDurduNeden: "Hedef görülmedi." };

@@ -11,6 +11,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
 
 const KUYULAR = Array.from({ length: 24 }, (_, i) => ({
@@ -66,10 +67,12 @@ it("UX-085: doz / kip değişince de altlık düğmesi aynı argümanlarla; geç
   fireEvent.press(u.getByTestId("odak-yeniden-hesapla"));
   expect(hesapla).toHaveBeenLastCalledWith(0.8, "KUYUCUK", undefined, "odakli");
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
+  laterPress();
   fireEvent.press(u.getByTestId("odak-yeniden-hesapla"));
   expect(hesapla).toHaveBeenLastCalledWith(0.8, "TUM_PETRI", undefined, "odakli");
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "abc");
   expect(u.getByTestId("odak-yeniden-hesapla").props.accessibilityState.disabled).toBe(true);
+  laterPress();
   fireEvent.press(u.getByTestId("odak-yeniden-hesapla"));
   expect(hesapla).toHaveBeenCalledTimes(2);
 });

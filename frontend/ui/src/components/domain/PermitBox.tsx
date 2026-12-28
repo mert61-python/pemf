@@ -10,12 +10,15 @@
  * Telefon metni yalnız telefonda; masaüstünde Windows gizlilik ayarı + yeniden açma; tarayıcıda (LAN) kilit simgesi ipucu.
  */
 import { useEffect, useState } from "react";
-import { Linking, Platform, Text, View } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { getRecordingPermissionsAsync } from "expo-audio";
 import { useTranslation } from "react-i18next";
+import { Camera, Mic, TriangleAlert } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { backendBuMakinede } from "@/services/backendPlace";
-import { colors, spacing, typography } from "@/theme/tokens";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 export type IzinTuru = "mikrofon" | "kamera";
 
@@ -37,6 +40,7 @@ async function mikrofonIzni(): Promise<boolean | null> {
  *  verilmişken de her açılışta "izin istenir" yazıyordu). Kayıt bitince satır yeniden kurulur → yeni verilen izin de görülür. */
 export function IzinNedeni({ tur }: { tur: IzinTuru }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [gerekli, setGerekli] = useState(tur === "kamera");
   useEffect(() => {
     if (tur === "kamera") return undefined;
@@ -45,15 +49,18 @@ export function IzinNedeni({ tur }: { tur: IzinTuru }) {
     return () => { iptal = true; };
   }, [tur]);
   if (!gerekli) return null;
+  const Simge = tur === "mikrofon" ? Mic : Camera;
   return (
-    <Text testID={`izin-nedeni-${tur}`} style={{ color: colors.textMuted, fontSize: typography.small, marginTop: spacing.xs }}>
-      {tur === "mikrofon" ? t("ai.izin.mikrofonNeden") : t("ai.izin.kameraNeden")}
-    </Text>
+    <View style={s.neden}>
+      <Simge color={colors.textSecondary} size={s.kucukSimge.width} />
+      <Text testID={`izin-nedeni-${tur}`} style={s.nedenMetni}>{tur === "mikrofon" ? t("ai.izin.mikrofonNeden") : t("ai.izin.kameraNeden")}</Text>
+    </View>
   );
 }
 
 export function PermitBox({ tur, onKapat }: { tur: IzinTuru | null; onKapat: () => void }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   if (!tur) return null;
   const web = Platform.OS === "web";
   const mikrofon = tur === "mikrofon";
@@ -68,21 +75,32 @@ export function PermitBox({ tur, onKapat }: { tur: IzinTuru | null; onKapat: () 
       ? [mikrofon ? t("ai.izin.masaustuMikrofon") : t("ai.izin.masaustuKamera"), t("ai.izin.webIpucu")]
       : [t("ai.izin.webIpucu")];
   return (
-    <View
-      testID="izin-kutusu"
-      accessibilityRole="alert"
-      style={{ borderWidth: 1, borderColor: colors.warning, borderRadius: 8, padding: spacing.sm, marginTop: spacing.sm, gap: spacing.xs }}
-    >
-      <Text style={{ color: colors.text, fontSize: typography.small, fontWeight: "600" }}>{ileti}</Text>
-      {ipuclari.map((ipucu) => (
-        <Text key={ipucu} style={{ color: colors.textMuted, fontSize: typography.small }}>{ipucu}</Text>
-      ))}
-      <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
-        {!web ? (
-          <Button size="sm" variant="primary" label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} />
-        ) : null}
+    <View testID="izin-kutusu" accessibilityRole="alert" style={s.kutu}>
+      <View style={s.ileti}>
+        <TriangleAlert color={colors.warn} size={s.simge.width} />
+        <View style={s.metinler}>
+          <Text style={s.baslik}>{ileti}</Text>
+          {ipuclari.map((ipucu) => <Text key={ipucu} style={s.ipucu}>{ipucu}</Text>)}
+        </View>
+      </View>
+      <View style={s.dugmeler}>
+        {!web ? <Button size="sm" variant="secondary" label={t("ai.izin.ayarlariAc")} onPress={() => { Linking.openSettings().catch(() => undefined); }} /> : null}
         <Button size="sm" variant="secondary" label={t("ai.izin.kapat")} onPress={onKapat} />
       </View>
     </View>
   );
 }
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    neden: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    kucukSimge: { width: d.type.body },
+    nedenMetni: { flex: 1, color: colors.textSecondary, fontSize: d.type.small },
+    kutu: { gap: d.space.md, padding: d.space.md, borderWidth: 1, borderColor: colors.warnLine, borderRadius: radius.panel, backgroundColor: colors.warnSoft },
+    ileti: { flexDirection: "row", gap: d.space.md },
+    simge: { width: d.control.icon },
+    metinler: { flex: 1, gap: d.space.xs },
+    baslik: { color: colors.warn, fontSize: d.type.body, fontWeight: "600" },
+    ipucu: { color: colors.text, fontSize: d.type.small },
+    dugmeler: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+  });

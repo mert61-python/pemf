@@ -68,7 +68,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
@@ -98,7 +98,7 @@ async function seansBitirVeNotKaydet(dbSeans: number | null) {
   u.rerender(<ControlScreen />);
   await act(async () => {});
   fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-ac")); // UX-001: not isteğe bağlı satırdan açılır (pencere kendiliğinden değil)
-  fireEvent.press(u.getByText("💾 Kaydet"));
+  fireEvent.press(u.getByText("Kaydet"));
   await waitFor(() => expect(notIstekleri().length).toBe(1));
   return notIstekleri()[0];
 }

@@ -69,6 +69,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import i18n from "i18next";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { field, openSection } from "./aiHubNavigation";
 
 beforeEach(() => {
   mockHastaId += 1;
@@ -132,19 +133,19 @@ describe("K-b22 #1 — girdi değişince eski analiz hatası kalkar", () => {
     await act(async () => { fireEvent.press(u.getAllByText(etiket).pop()!); });
   };
   const MODULLER: [string, string, string | null, (u: U, n: number) => Promise<void>, string][] = [
-    ["Kedi Organ", "veterinarian", "ai.modul.kediOrgan.ad", galeri, "ai.organ.analiziBaslat"],
-    ["Fantom", "researcher", "ai.modul.fantomTumor.ad", galeri, "ai.fantom.analiziBaslat"],
-    ["Petri", "researcher", "ai.modul.petriKuyu.ad", galeri, "ai.petri.analiziBaslat"],
-    ["Böbrek CT", "researcher", "ai.modul.bobrekCt.ad", galeri, "ai.ct.analiziBaslat"],
-    ["Histopatoloji", "researcher", "ai.modul.bobrekPatoloji.ad", galeri, "ai.patoloji.analiziBaslat"],
-    ["RNA", "researcher", "ai.modul.bobrekRna.ad", belge(/CSV Seç$/, "gen.csv"), "ai.rna.analiziBaslat"],
-    ["Yara Kapanma", "researcher", "ai.modul.yaraKapanma.ad", belge(/^Görüntü seç|yara\.png$/, "yara.png"), "ai.scratch.analizEt"],
+    ["Kedi Organ", "veterinarian", "ai.modul.kediOrgan.ad", galeri, "ai.fgs.analiziBaslat"],
+    ["Fantom", "researcher", "ai.modul.fantomTumor.ad", galeri, "ai.fgs.analiziBaslat"],
+    ["Petri", "researcher", "ai.modul.petriKuyu.ad", galeri, "ai.fgs.analiziBaslat"],
+    ["Böbrek CT", "researcher", "ai.modul.bobrekCt.ad", galeri, "ai.fgs.analiziBaslat"],
+    ["Histopatoloji", "researcher", "ai.modul.bobrekPatoloji.ad", galeri, "ai.fgs.analiziBaslat"],
+    ["RNA", "researcher", "ai.modul.bobrekRna.ad", belge(/CSV seç$/i, "gen.csv"), "ai.fgs.analiziBaslat"],
+    ["Yara Kapanma", "researcher", "ai.modul.yaraKapanma.ad", belge(/^Görüntü seç$/, "yara.png"), "ai.fgs.analiziBaslat"],
     ["ev sahibinin ses kartı", "pet_owner", null, belge(/^Ses Yükle$/, "miyav.m4a"), "ai.ses.sesiAnalizEt"],
   ];
   it.each(MODULLER)("KRİTİK %s: ret → kutu; girdi değişince kutu kalkar, istek gitmeden", async (_ad, profil, modul, sec, dugme) => {
     mockMode = profil;
     const u = render(<Ekran />);
-    if (modul) await act(async () => { fireEvent.press(u.getAllByLabelText(i18n.t(modul as never) as string)[0]); });
+    await act(async () => { if (modul) fireEvent.press(u.getAllByLabelText(i18n.t(modul as never) as string)[0]); else openSection(u, "ses"); });
     await sec(u, 1);
     (global.fetch as jest.Mock).mockResolvedValue({ ok: false, status: 422, headers: { get: () => null }, json: async () => ({ detail: "Bu girdi uygun değil." }) });
     await act(async () => { fireEvent.press(u.getAllByText(i18n.t(dugme as never) as string).pop()!); });
@@ -162,11 +163,11 @@ describe("K-b22 #1 — girdi değişince eski analiz hatası kalkar", () => {
     await act(async () => { fireEvent.press(u.getAllByLabelText(i18n.t("ai.modul.bobrekHastaligi.ad"))[0]); });
     const degerlendir = async () => {
       saatIleri();
-      await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.ckd.analiziBaslat")).pop()!); });
+      await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.fgs.analiziBaslat")).pop()!); });
       expect(kutu(u)).not.toBeNull();
     };
     await degerlendir();
-    await act(async () => { fireEvent.changeText(u.getAllByPlaceholderText("—")[0], "4"); });
+    await act(async () => { fireEvent.changeText(field(u, i18n.t("hasta.form.yasEtiketi")), "4"); });
     expect(kutu(u)).toBeNull();
     await degerlendir();
     await act(async () => { fireEvent.press(u.getAllByText(i18n.t("ai.ckd.secenek.normal"))[0]); });

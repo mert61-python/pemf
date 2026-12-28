@@ -36,10 +36,11 @@ jest.mock("@/context/AppNavContext", () => ({
 }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { kritikMetin } from "@/i18n/critical";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { wideWindow } from "./controlScreenKit";
 
 beforeEach(() => {
   mockProfil = "researcher"; mockHafiza = { current: {} }; mockHasta = null;
@@ -82,6 +83,19 @@ describe("DA-12 — ilk açılan sekme", () => {
 
 describe("DA-11 — örnek bir kez sorulur", () => {
   const kart = "Analiz için önce bir örnek seçin — sonuç o kayda işlenecek.";
+  // Açıklama satırı bilgisayar düzeninde yazılır; telefonda kart tek sıradır (aşağıdaki sınav).
+  let pencere: jest.SpyInstance;
+  beforeEach(() => { pencere = wideWindow(); });
+  afterEach(() => pencere.mockRestore());
+
+  it("KRİTİK (telefon): kart tek sıra — açıklama yok, 'Örnek seçin' düğmesi var; AI Pro'da kart yine YOK", async () => {
+    pencere.mockRestore();
+    const u = await ac();
+    expect(u.queryByTestId("hasta-kapisi")).toBeNull();
+    fireEvent.press(u.getByTestId("kontrol-sekme-manual"));
+    expect(within(u.getByTestId("hasta-kapisi")).queryAllByText("Örnek seçin").length).toBeGreaterThan(0);
+    expect(u.queryByText(kart)).toBeNull();
+  });
 
   it("KRİTİK: araştırma AI Pro'da üstteki 'örnek seçin' kartı YOK, ACİL DURDUR yerinde; başka sekmede kart GELİR", async () => {
     const u = await ac();

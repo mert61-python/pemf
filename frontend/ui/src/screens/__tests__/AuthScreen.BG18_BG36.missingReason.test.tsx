@@ -22,12 +22,13 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { AuthScreen } from "@/screens/AuthScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const mockAuth = (jest.requireMock("@supabase/supabase-js") as { __auth: Record<"signUp" | "signInWithPassword" | "resetPasswordForEmail", jest.Mock> }).__auth;
 type U = ReturnType<typeof render>;
-const alan = (u: U, k: string) => u.getByPlaceholderText(i18n.t(k as never) as unknown as string);
+const alan = (u: U, k: string) => u.getByLabelText(i18n.t(k as never) as unknown as string);
 const yaz = (u: U, k: string, v: string) => act(async () => void fireEvent.changeText(alan(u, k), v));
-const metneBas = (u: U, k: string) => act(async () => void fireEvent.press(u.getAllByText(i18n.t(k as never) as unknown as string).at(-1)!));
+const metneBas = (u: U, k: string) => act(async () => { laterPress(); fireEvent.press(u.getAllByText(i18n.t(k as never) as unknown as string).at(-1)!); });
 const neden = (u: U) => u.queryByTestId("giris-eksik")?.props.children ?? null;
 
 beforeEach(() => Object.values(mockAuth).forEach((f) => f.mockClear()));
@@ -41,7 +42,7 @@ it.each(["tr", "en"])("KRİTİK (%s): kayıtta düğmenin üstünde hep İLK eks
   await i18n.changeLanguage(dil);
   const t = (k: string) => i18n.t(k as never) as unknown as string;
   const u = render(<AuthScreen />);
-  await metneBas(u, "giris.kayitOl");
+  await metneBas(u, "giris.gecis.kayitOl");
   const gorulen = [neden(u)];
   for (const [k, v] of [["ad", "Ayşe"], ["soyad", "Kaya"], ["eposta", "ayse@"], ["eposta", "ayse@ornek.com"], ["sifre", "kisa"], ["sifre", "Parola123"], ["sifreTekrar", "Parola"]]) {
     await yaz(u, `giris.alan.${k}`, v);

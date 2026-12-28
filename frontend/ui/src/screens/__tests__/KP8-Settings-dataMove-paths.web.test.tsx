@@ -17,7 +17,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: !mockArastirma, isResearcher: mockArastirma }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -33,7 +33,9 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { tasimaPenceresiniAc } from "./settingsRig";
+import { bilgisayarPenceresi, tasimaPenceresiniAc } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const PAROLA = "klinik-yedek-2026-ekran";
 const mockHata = jest.fn();

@@ -35,12 +35,12 @@ function startEditBody(): string {
 
 describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
   it("VETERİNER alanları isExpert ile koşullanır", () => {
-    expect(SRC).toMatch(/isExpert && \(\s*<>\s*<Text style=\{styles\.label\}>\{t\("ayarlar\.hesap\.klinik"\)\}/);
+    expect(SRC).toMatch(/isExpert \? kutu\("clinic_name", t\("ayarlar\.hesap\.klinik"\)/);
     expect(SRC).toContain(etiket("ayarlar.hesap.klinik", "Klinik / Muayenehane")); // test İÇİNDE: kırmızı, çökme değil
   });
 
   it("ARAŞTIRMA alanları (kurum/bölüm) isResearcher ile koşullanır", () => {
-    expect(SRC).toMatch(/isResearcher && \(/);
+    expect(SRC).toMatch(/isResearcher \? \(\s*<>\s*\{kutu\("institution", /);
     expect(gorunenMetinler(SRC)).toContain("Üniversite / Kurum");
     expect(gorunenMetinler(SRC)).toContain("Bölüm / Anabilim Dalı");
   });
@@ -48,7 +48,8 @@ describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
   // BG37 (Y770): ev sahibinde de sorulur (ağrı sonucunda aranır), kendi adıyla. Davranış: KP2_SettingsScreen_native.test.tsx.
   it("klinik acil telefon veterinerde 'Klinik Acil Telefon', ev sahibinde 'Veterinerinizin telefonu'; araştırmada YOK", () => {
     expect(SRC).toContain(`const klinikTelefonuAdi = isExpert ? ${etiket("ayarlar.hesap.klinikAcilTelefon", "Klinik Acil Telefon")} : ${etiket("ayarlar.hesap.veterinerTelefonu", "Veterinerinizin telefonu")};`);
-    expect(SRC).toMatch(/!isResearcher && \(\s*<>\s*<Text style=\{styles\.label\}>\{klinikTelefonuAdi\}/);
+    // araştırma kolunun KARŞISINDA: iki kol arasında başka koşul yok
+    expect(SRC).toMatch(/isResearcher \? \(\s*<>[^?]*<\/>\s*\) : \(\s*(?:\/\/[^\n]*\n\s*)*kutu\("clinic_phone", klinikTelefonuAdi/);
   });
 
   it("SALT-OKUNUR görünümde klinik bilgisi isExpert'e bağlı", () => {
@@ -79,11 +80,8 @@ describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
 
   it("EV SAHİBİ için klinik ya da kurum alanı KOŞULSUZ render EDİLMEZ", () => {
     // Koşulsuz bir "Klinik / Muayenehane" etiketi kalmamalı — ev sahibi onu görürdü.
-    const kosulsuz = SRC.match(/\n\s*<Text style=\{styles\.label\}>\{t\("ayarlar\.hesap\.klinik"\)\}<\/Text>/g) || [];
+    const kosulsuz = SRC.split("\n").filter((l) => l.includes('t("ayarlar.hesap.klinik")'));
     expect(kosulsuz.length).toBeGreaterThan(0); // I18N-0: boş eşleşme kapıyı sessizce geçirmesin (anahtar değişirse KIRMIZI)
-    for (const m of kosulsuz) {
-      const idx = SRC.indexOf(m);
-      expect(SRC.slice(Math.max(0, idx - 200), idx)).toContain("isExpert");
-    }
+    for (const m of kosulsuz) expect(m).toContain("isExpert");
   });
 });

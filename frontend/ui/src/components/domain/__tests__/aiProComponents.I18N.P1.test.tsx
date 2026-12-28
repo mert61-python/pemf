@@ -127,68 +127,53 @@ async function arastirmaPanel(ekstra: Record<string, unknown> = {}) {
 }
 
 describe("AiProPanel — kedi hattı", () => {
-  it("TR: göç öncesiyle aynı etiketler, şerit ve tablo başlıkları", async () => {
+  /** Boşta, hazırlıkta ve seans sürerken ekranda yazanlar (üç durumun paneli ayrı). */
+  async function durumlar(baslatEtiketi: string) {
     const u = await panelCiz();
-    for (const s of [
-      "🧠 Hedef Organ",
-      "Tüm Vücut",
-      "Mide",
-      "Böbrek",
-      "Bağırsak",
-      "⏱ Süre (dk)",
-      "Kalan",
-      "🎯 Yeniden Konumla",
-      "📊 Bobin durumu",
-      "Bobin",
-      "Frekans",
-      "Duty",
-      "Faz",
-      "Organ",
-      "Güven",
-      "X (mm)",
-      "🚀 AI Pro Başlat (100 Hz)", // AP-12 (S-AP.7): seçili frekans (varsayılan 100) — TR DEĞİŞTİ
-      "AI Pro durdu.",
-      "📷 Sunucu kamerasından canlı otonom seans: kedi organ lokalizasyonu → alan hesabı (CST simülasyonu) → 7 bobin.", // AP-24 — TR DEĞİŞTİ
-    ]) {
-      expect(u.getAllByText(s).length).toBeGreaterThan(0);
-    }
+    const bosta = metin(u);
+    await act(async () => {
+      fireEvent.press(u.getByLabelText(baslatEtiketi));
+    });
+    const hazirlikta = metin(u);
+    mockDurum = { active: true, localized: false, organId: 0 };
+    await ilerlet(1);
+    return { u, bosta, hazirlikta, seansta: metin(u) };
+  }
+  const iceriyor = (m: string, beklenen: string[]) => expect(beklenen.filter((b) => !m.includes(b))).toEqual([]);
+
+  it("TR: etiketler ve düğme ipuçları — boşta, hazırlıkta, seansta", async () => {
+    const u = await panelCiz();
     expect(u.getByLabelText("Hedef organ: Mide")).toBeTruthy();
     expect(u.getByLabelText("AI Pro otonom seansı başlat").props.accessibilityHint).toBe("Kamera kapalı-döngüsüyle bobinleri otomatik sürer");
-    expect(u.getByLabelText("Hedef organı yeniden konumla")).toBeTruthy();
+    u.unmount();
+    const d = await durumlar("AI Pro otonom seansı başlat");
+    iceriyor(d.bosta, [
+      "Hedef Organ", "Tüm Vücut", "Mide", "Böbrek", "Bağırsak", "Süre (dk)",
+      "AI Pro Başlat (100 Hz)", // AP-12 (S-AP.7): seçili frekans (varsayılan 100)
+      "Kamera organı bulur ve bir plan önerir; siz onaylamadan bobin çalışmaz.",
+    ]);
+    iceriyor(d.hazirlikta, ["Hazırlanıyor…", "Hazırlığı durdur", "Yeniden Konumla", "Ayarları değiştir", "Organ", "Güven", "X (mm)", "Frekans", "100 Hz", "20 dk"]);
+    iceriyor(d.seansta, ["Bobin durumu", "Bobin 1", "Bobin 7", "Frekans", "Kalan", "AI Pro'yu Durdur", "Güven", "X (mm)"]);
+    expect(d.u.getByLabelText("Hedef organı yeniden konumla")).toBeTruthy();
   });
 
-  it("EN: etiketler, şerit, organ adları ve düğme ipuçları", async () => {
+  it("EN: etiketler, organ adları ve düğme ipuçları — boşta, hazırlıkta, seansta", async () => {
     await enYap();
     const u = await panelCiz();
-    for (const s of [
-      "🧠 Target Organ",
-      "Whole Body",
-      "Stomach",
-      "Kidney",
-      "Intestine",
-      "⏱ Duration (min)",
-      "Remaining",
-      "🎯 Re-locate",
-      "📊 Coil status",
-      "Coil",
-      "Frequency",
-      "Duty",
-      "Phase",
-      "Organ",
-      "Confidence",
-      "X (mm)",
-      "🚀 Start AI Pro (100 Hz)",
-      "AI Pro stopped.",
-      "📷 Live autonomous session from the server camera: feline organ localization → field calculation (CST simulation) → 7 coils.", // AP-24
-    ]) {
-      expect(u.getAllByText(s).length).toBeGreaterThan(0);
-    }
     expect(u.getByLabelText("Target organ: Stomach")).toBeTruthy();
     expect(u.getByLabelText("Start the AI Pro autonomous session").props.accessibilityHint).toBe(
       "Drives the coils automatically with the camera closed loop",
     );
-    expect(u.getByLabelText("Re-locate the target organ")).toBeTruthy();
-    expect(u.queryByText(/[çğıöşüÇĞİÖŞÜ]/)).toBeNull();
+    u.unmount();
+    const d = await durumlar("Start the AI Pro autonomous session");
+    iceriyor(d.bosta, [
+      "Target Organ", "Whole Body", "Stomach", "Kidney", "Intestine", "Duration (min)", "Start AI Pro (100 Hz)",
+      T("ai.pro.not.kediWebSeans"),
+    ]);
+    iceriyor(d.hazirlikta, ["Preparing…", "Stop preparation", "Re-locate", "Organ", "Confidence", "X (mm)", "Frequency", "100 Hz", "20 min"]);
+    iceriyor(d.seansta, ["Coil status", "Coil 1", "Coil 7", "Frequency", "Remaining", "Confidence", "X (mm)"]);
+    expect(d.u.getByLabelText("Re-locate the target organ")).toBeTruthy();
+    for (const m of [d.bosta, d.hazirlikta, d.seansta]) expect(m).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/);
   });
 
   it("KRİTİK: sürüş kapalı — neden + eylem ve düğme etiketi iki dilde (TR birebir, EN doğru)", async () => {
@@ -202,7 +187,7 @@ describe("AiProPanel — kedi hattı", () => {
         "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
       ).length,
     ).toBeGreaterThan(0);
-    expect(u.getAllByText("🔎 Analiz ve Öneri (sürüş kapalı)").length).toBeGreaterThan(0);
+    expect(u.getAllByText("Analiz ve Öneri (sürüş kapalı)").length).toBeGreaterThan(0);
     u.unmount();
     await enYap();
     u = await panelCiz();
@@ -214,7 +199,7 @@ describe("AiProPanel — kedi hattı", () => {
         "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
       ).length,
     ).toBeGreaterThan(0);
-    expect(u.getAllByText("🔎 Analysis and Recommendation (driving off)").length).toBeGreaterThan(0);
+    expect(u.getAllByText("Analysis and Recommendation (driving off)").length).toBeGreaterThan(0);
   });
 
   it("KRİTİK: durdurma komutu ulaşmadı → uyarı (ACİL DURDUR yönlendirmesiyle) iki dilde; istek gövdesi dilden bağımsız", async () => {
@@ -286,15 +271,15 @@ describe("AiProPanel — kedi hattı", () => {
       ayna_uyarisi: true,
       anatomik_gecti: false,
     };
-    mockDurum = { active: false, localized: true, reliability: 0.62, guvenDokumu: bilesen };
+    mockDurum = { active: true, localized: true, reliability: 0.62, guvenDokumu: bilesen }; // ölçüm paneli hazırlıkta ve seansta
     let u = await panelCiz();
     await ilerlet(2);
     const tr = String(u.getByText(/Güven dökümü:/).props.children);
     expect(tr).toBe(
-      "Güven dökümü: poz %70 × derinlik 0,95 × maske-dışı ×0,6 × belirsizlik 0,93 · ⚠️ kalibrasyonsuz — tavan %25" +
+      "Güven dökümü: poz %70 × derinlik 0,95 × maske-dışı ×0,6 × belirsizlik 0,93 · kalibrasyonsuz — tavan %25" +
         " · PnP uyum hatası ≈ 2,6 cm" +
-        " · ⚠️ sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin" +
-        " · ⚠️ anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
+        " · sağ-sol (ayna) belirsizliği — kamerayı biraz çevirip açıyı değiştirin" +
+        " · anatomik tutarsızlık — organ yerleşimi doğrulanamadı; açıyı değiştirip yeniden konumlayın",
     );
     u.unmount();
     await enYap();
@@ -302,10 +287,10 @@ describe("AiProPanel — kedi hattı", () => {
     await ilerlet(2);
     const en = String(u.getByText(/Confidence breakdown:/).props.children);
     expect(en).toBe(
-      "Confidence breakdown: pose 70% × depth 0.95 × outside-mask ×0.6 × uncertainty 0.93 · ⚠️ uncalibrated — cap 25%" +
+      "Confidence breakdown: pose 70% × depth 0.95 × outside-mask ×0.6 × uncertainty 0.93 · uncalibrated — cap 25%" +
         " · PnP fit error ≈ 2.6 cm" +
-        " · ⚠️ left-right (mirror) ambiguity — turn the camera slightly to change the angle" +
-        " · ⚠️ anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
+        " · left-right (mirror) ambiguity — turn the camera slightly to change the angle" +
+        " · anatomical inconsistency — the organ placement could not be verified; change the angle and re-locate",
     );
   });
 
@@ -328,17 +313,18 @@ describe("AiProPanel — kedi hattı", () => {
     };
     let r = await kos("AI Pro otonom seansı başlat");
     expect(r.bekleme).toContain("Hazırlık başladı, ilk ölçüm bekleniyor…");
-    expect(r.ilk).toContain("🐾 Hayvan aranıyor… kamerayı hastaya doğrultun");
-    expect(r.ikinci).toContain("🔎 Hayvan görünüyor, Tüm Vücut aranıyor… (kamerayı biraz çevirin)");
+    expect(r.ilk).toContain("Hayvan aranıyor… kamerayı hastaya doğrultun");
+    expect(r.ikinci).toContain("Hayvan görünüyor, Tüm Vücut aranıyor… (kamerayı biraz çevirin)");
     r.u.unmount();
     await enYap();
     r = await kos("Start the AI Pro autonomous session");
     expect(r.bekleme).toContain("Preparation started, waiting for the first measurement…");
-    expect(r.ilk).toContain("🐾 Looking for the animal… point the camera at the patient");
-    expect(r.ikinci).toContain("🔎 The animal is visible, looking for Whole Body… (turn the camera slightly)");
+    expect(r.ilk).toContain("Looking for the animal… point the camera at the patient");
+    expect(r.ikinci).toContain("The animal is visible, looking for Whole Body… (turn the camera slightly)");
   });
   it("KRİTİK: organ değiştirme / yeniden konumlama / hazırlık komutu ulaşmadı → uyarılar iki dilde", async () => {
-    mockBos = ["/ai/pro/organ", "/ai/pro/calibrate", "/ai/pro/hazirlik/baslat"];
+    const hepsi = ["/ai/pro/organ", "/ai/pro/calibrate", "/ai/pro/hazirlik/baslat"];
+    mockBos = hepsi;
     const kos = async (organEtiketi: string, konumlaEtiketi: string, baslatEtiketi: string) => {
       const u = await panelCiz();
       await act(async () => {
@@ -347,27 +333,36 @@ describe("AiProPanel — kedi hattı", () => {
       await act(async () => {});
       const organUyari = (platformAlert as jest.Mock).mock.calls.pop();
       await act(async () => {
-        fireEvent.press(u.getByLabelText(konumlaEtiketi));
+        fireEvent.press(u.getByLabelText(baslatEtiketi));
       });
       await act(async () => {});
-      const konumUyari = (platformAlert as jest.Mock).mock.calls.pop();
+      const m = metin(u);
+      // "Yeniden Konumla" hazırlıkta: önizleme açık, taze ölçüm isteği ulaşmıyor
+      mockBos = ["/ai/pro/calibrate"];
+      await ilerlet(1); // aynı düğmeye hızlı çift dokunuş tek sayılır
       await act(async () => {
         fireEvent.press(u.getByLabelText(baslatEtiketi));
       });
       await act(async () => {});
-      return { organUyari, konumUyari, m: metin(u), u };
+      await act(async () => {
+        fireEvent.press(u.getByLabelText(konumlaEtiketi));
+      });
+      await act(async () => {});
+      const konumUyari = (platformAlert as jest.Mock).mock.calls.pop();
+      mockBos = hepsi;
+      return { organUyari, konumUyari, m, u };
     };
     let r = await kos("Hedef organ: Mide", "Hedef organı yeniden konumla", "AI Pro otonom seansı başlat");
     expect(r.organUyari).toEqual(["Organ değiştirilemedi", "Komut sunucuya ulaşmadı — tekrar deneyin."]);
     expect(r.konumUyari).toEqual(["Yeniden konumlandırılamadı", "Komut sunucuya ulaşmadı — tekrar deneyin."]);
-    expect(r.m).toContain("⚠️ Hazırlık komutu sunucuya ulaşmadı — bağlantıyı kontrol edip tekrar deneyin.");
+    expect(r.m).toContain("Hazırlık komutu sunucuya ulaşmadı — bağlantıyı kontrol edip tekrar deneyin.");
     r.u.unmount();
     await enYap();
     (platformAlert as jest.Mock).mockClear();
     r = await kos("Target organ: Stomach", "Re-locate the target organ", "Start the AI Pro autonomous session");
     expect(r.organUyari).toEqual(["Could not change the organ", "The command did not reach the server — try again."]);
     expect(r.konumUyari).toEqual(["Could not re-locate", "The command did not reach the server — try again."]);
-    expect(r.m).toContain("⚠️ The preparation command did not reach the server — check the connection and try again.");
+    expect(r.m).toContain("The preparation command did not reach the server — check the connection and try again.");
   });
 
   it("KRİTİK: sunucu kamerası başlatılamadı uyarısı (başlık dile göre; sunucunun hata metni AYNEN)", async () => {
@@ -393,30 +388,29 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
   it("TR: model kartları, seçilmeden başlatma sebebi", async () => {
     const u = await arastirmaPanel();
     const m = metin(u);
-    expect(m).toContain("🔬 Hedef Modeli");
+    expect(m).toContain("Hedef modeli");
     expect(m).toContain("Fantom Tümör");
     expect(m).toContain("Silikon fantomdaki mavi tümör odaklarını bulur; odağa doz önerir.");
     expect(m).toContain("Petri plakasındaki kuyuları bulur; kanserli kuyuya doz önerir.");
     expect(m).not.toContain("Adım 1/5"); // UX-035 (G5b-3b): sahte adım göstergesi (AdimGostergesi) kaldırıldı — tek ekran
-    expect(m).toContain("Önce yukarıdan bir hedef modeli seçin.");
-    expect(m).toContain("🚀 Hazırlığı Başlat");
-    expect(m).toContain("🔬 Bu ekran deney hedefini kabin kamerasıyla bulur, 7 bobin için doz önerir ve SİZ onaylamadan hiçbir bobini çalıştırmaz.");
+    expect(m).toContain("Önce bir hedef modeli seçin.");
+    expect(m).toContain("Hazırlığı Başlat");
+    expect(m).toContain("Kamera hedefi bulur, 7 bobin için doz önerir; siz onaylamadan hiçbir bobin çalışmaz.");
   });
 
   it("EN: model kartları, seçilmeden başlatma sebebi; veriye giden `model` değeri aynı", async () => {
     await enYap();
     const u = await arastirmaPanel();
     const m = metin(u);
-    expect(m).toContain("🔬 Target Model");
+    expect(m).toContain("Target model");
     expect(m).toContain("Tumor Phantom");
     expect(m).toContain("Finds the blue tumor foci in the silicone phantom; recommends a dose for the focus.");
     expect(m).toContain("Finds the wells in the well plate; recommends a dose for the cancerous well.");
     expect(m).not.toContain("Step 1/5");
-    expect(m).toContain("First choose a target model above.");
-    expect(m).toContain("🚀 Start Preparation");
-    expect(m).toContain(
-      "🔬 This screen finds the experiment target with the cabin camera, recommends a dose for the 7 coils, and does NOT run any coil until YOU approve.",
-    );
+    expect(m).toContain(T("ai.pro.baslatKapali.modelYok"));
+    expect(m).toContain("Start Preparation");
+    expect(m).toContain(T("ai.pro.not.arastirmaGiris"));
+    expect(m).not.toMatch(/[çğışÇĞİŞ]/);
     await act(async () => {
       fireEvent.press(u.getByLabelText(/Tumor Phantom/));
     });
@@ -428,7 +422,11 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     expect(m).not.toContain("Adım");
   });
 
-  it("hazırlık şeridi (özne aranıyor): TR özne + ilerleme satırı, 10 sn sonra ipucu (UX-083); EN 'Looking for the phantom…'", async () => {
+  /** Hazırlık satırlarının durumu, sırayla: kamera · konum · örnek. */
+  const satirlar = (u: ReturnType<typeof render>) =>
+    ["kamera", "konum", "ozne"].map((ad) => ["done", "pending", "blocked"].filter((d) => u.queryByTestId(`aipro-hazirlik-ilerleme-${ad}-${d}`)).join("+") || "yok").join(" ");
+
+  it("hazırlık şeridi (özne aranıyor): TR özne + ilerleme satırları, 10 sn sonra ipucu (UX-083); EN 'Looking for the phantom…'", async () => {
     let u = await arastirmaPanel();
     mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 }; // UX-046: kamera kare veriyor (yoksa 10 sn sonra "görüntü vermiyor")
     await act(async () => {
@@ -440,12 +438,13 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     await act(async () => {});
     // UX-083: yerleştirme ipucu yalnız özne 10 sn'de bulunamadıysa — önce yalnız "aranıyor" + ilerleme satırı
     expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
-    expect(metin(u)).toContain("◌ kamera · ◌ kabin konumu · ◌ fantom"); // DA-20: hazırlıktan ÖNCEKİ kare kamerayı açık göstermez
+    expect(satirlar(u)).toBe("pending pending pending"); // DA-20: hazırlıktan ÖNCEKİ kare kamerayı açık göstermez
     mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
     await act(async () => { jest.advanceTimersByTime(1000); });
-    expect(metin(u)).toContain("✓ kamera · ◌ kabin konumu · ◌ fantom");
+    expect(satirlar(u)).toBe("done pending pending");
+    expect(metin(u)).toContain("Fantom aranıyor");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
-    expect(metin(u)).toContain("🔎 fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
+    expect(metin(u)).toContain("Fantom aranıyor… Fantomu tepsinin ortasına düz yerleştirin; kabin işareti de kadrajda kalsın.");
     u.unmount();
     await enYap();
     u = await arastirmaPanel();
@@ -458,9 +457,10 @@ describe("AiProPanel — araştırma (fantom / petri)", () => {
     await act(async () => {});
     mockKare = { imageBase64: "QUJD", detected: false, reliability: 0 };
     await act(async () => { jest.advanceTimersByTime(1000); });
-    expect(metin(u)).toContain("✓ camera · ◌ cabin position · ◌ phantom");
+    expect(satirlar(u)).toBe("done pending pending");
+    expect(metin(u)).toContain("Looking for the phantom");
     for (let i = 0; i < 11; i++) await act(async () => { jest.advanceTimersByTime(1000); });
-    expect(metin(u)).toContain("🔎 Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");
+    expect(metin(u)).toContain("Looking for the phantom… Place the phantom flat in the middle of the tray; keep the cabin marker in the frame too.");
     mockKare = undefined;
   });
 });
@@ -505,24 +505,24 @@ describe("AiSpecApprovalModal", () => {
   it("TR (araştırma): göç öncesiyle aynı başlık / lead / ölçüler / açıklama satırları", () => {
     const m = metin(ciz());
     for (const s of [
-      "AI Seans Önerisi — Fantom Tümör · Tümör 1",
+      "Seans önerisi — Fantom Tümör · Tümör 1",
       "Araştırma amaçlı model tahmini",
-      "Deney seansı onaylanmadan başlamaz. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.",
+      "Deney seansı onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.",
       "Örnek",
       "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
       "Süre",
       "20 dk",
       "Sürülen bobin",
       "2/3",
-      "Konum (mm): x 1,5 · y 2,5 · z 3,0",
-      "3B konum: kabin işaretiyle doğrulandı ✓",
-      "Otomatik seçim bu hedefe mühürlendi: seans boyunca yalnız «Tümör 1» sürülür; hedef kaybolursa sürüş durur.",
-      "Lokalizasyon güveni: %40 — DÜŞÜK, konumu doğrulayın",
-      "%30.0",
-      "%12.5",
-      "%0.0",
-      "Bobin",
-      "Faz",
+      "Konum (mm)",
+      "x 1,5 · y 2,5 · z 3,0",
+      "3B konum: kabin işaretiyle doğrulandı",
+      "Otomatik seçilen hedef mühürlendi: seans boyunca yalnız Tümör 1 sürülür; hedef kaybolursa sürüş durur.",
+      "Lokalizasyon güveni düşük (%40) — konumu doğrulayın.",
+      "Bobin duty (%)",
+      "30 · 12,5 · 0",
+      "Faz (°)",
+      "0 · 10 · 20",
     ]) {
       expect(m).toContain(s);
     }
@@ -538,24 +538,24 @@ describe("AiSpecApprovalModal", () => {
     const u = ciz();
     const m = metin(u);
     for (const s of [
-      "AI Session Recommendation — Tumor Phantom · Tümör 1",
+      "Session recommendation — Tumor Phantom · Tümör 1",
       "Model estimate for research purposes",
-      "An experiment session does not start without approval. Review the parameters below and approve, or reject with a reason.",
+      "An experiment session does not start without approval. Review the values and approve, or reject with a reason.",
       "Sample",
       "— not selected (saved without being linked to a record)",
       "Duration",
       "20 min",
       "Driven coils",
       "2/3",
-      "Position (mm): x 1.5 · y 2.5 · z 3.0",
-      "3D position: verified with the cabin marker ✓",
-      "The automatic selection was sealed to this target: only «Tümör 1» is driven during the session; if the target is lost, driving stops.",
-      "Localization confidence: 40% — LOW, verify the position",
-      "30.0%",
-      "12.5%",
-      "0.0%",
-      "Coil",
-      "Phase",
+      "Position (mm)",
+      "x 1.5 · y 2.5 · z 3.0",
+      "3D position: verified with the cabin marker",
+      "The automatically selected target is sealed: only Tümör 1 is driven during the session; if the target is lost, driving stops.",
+      "Localization confidence is low (40%) — verify the position.",
+      "Coil duty (%)",
+      "30 · 12.5 · 0",
+      "Phase (°)",
+      "0 · 10 · 20",
     ]) {
       expect(m).toContain(s);
     }
@@ -586,13 +586,13 @@ describe("AiSpecApprovalModal", () => {
 
   it("kedi (araştırma değil): lead 'Otonom seans' ve hasta etiketi; EN 'An autonomous session' / 'Patient'", async () => {
     let m = metin(ciz({ specs: { ...SPECS, model: "kedi", patient_name: "Tekir" }, meta: {} }));
-    expect(m).toContain("AI Seans Önerisi");
-    expect(m).toContain("Otonom seans onaylanmadan başlamaz. Aşağıdaki parametreleri inceleyip onaylayın veya gerekçesiyle reddedin.");
+    expect(m).toContain("Seans önerisi");
+    expect(m).toContain("Otonom seans onaylanmadan başlamaz. Değerleri inceleyip onaylayın ya da gerekçesiyle reddedin.");
     expect(m).toContain("Hasta");
     expect(m).toContain("Tekir");
     await enYap();
     m = metin(ciz({ specs: { ...SPECS, model: "kedi", patient_name: "Tekir" }, meta: {} }));
-    expect(m).toContain("An autonomous session does not start without approval. Review the parameters below and approve, or reject with a reason.");
+    expect(m).toContain("An autonomous session does not start without approval. Review the values and approve, or reject with a reason.");
     expect(m).toContain("Patient");
   });
 
@@ -672,37 +672,37 @@ describe("PemfGateBox", () => {
 
   it("TR: başlıklar ve rozetler göç öncesiyle aynı; Y369: bağlam satırı YOK", () => {
     let m = metin(render(<PemfGateBox model="fantom" reliable={false} kapi={KAPI({})} />));
-    expect(m).toContain("⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)");
-    expect(m).toContain("⛔ Tümör tespiti: güvenilir DEĞİL"); // UX-043: ayrı satır, ayraçsız
+    expect(m).toContain("Sonuç bobin sürüşüne kullanılamaz (kabin konumu geçerli — nedenler aşağıda)");
+    expect(m).toContain("Tümör tespiti: güvenilir değil"); // UX-043: ayrı satır, ayraçsız
     // Y369: "esas alınmaz" satırı artık D / P / E değerlerinden söz etmez (bölge satırında D / P / E yok); eski Y144 bağlam satırı YOK.
-    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).toContain("Bu sonuç bobin sürüşüne esas alınmaz:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("dozu en çok belirleyen");
     m = metin(render(<PemfGateBox model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
-    expect(m).toContain("⛔ PEMF girdisi GEÇERSİZ");
-    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).toContain("PEMF girdisi geçersiz");
+    expect(m).toContain("Bu sonuç bobin sürüşüne esas alınmaz:");
     expect(m).not.toContain("Dozu en çok belirleyen");
     m = metin(render(<PemfGateBox model="fantom" reliable kapi={KAPI({ surulebilir: true, mesajlar: [{ kod: "k", metin: "Sunucu metni" }] })} />));
-    expect(m).toContain("✔ PEMF girdisi geçerli");
-    expect(m).toContain("✔ Tümör tespiti: güvenilir");
-    expect(m).toContain("• Sunucu metni"); // sunucudan gelen metin AYNEN (sunucu dil katmanı ayrı grup)
+    expect(m).toContain("PEMF girdisi geçerli");
+    expect(m).toContain("Tümör tespiti: güvenilir");
+    expect(m).toContain("Sunucu metni"); // sunucudan gelen metin AYNEN (sunucu dil katmanı ayrı grup)
   });
 
   it("KRİTİK EN: başlıklar ve rozetler; Y369: bağlam satırı YOK", async () => {
     await enYap();
     let m = metin(render(<PemfGateBox model="fantom" reliable={false} kapi={KAPI({})} />));
-    expect(m).toContain("⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)");
-    expect(m).toContain("⛔ Tumor detection: NOT reliable");
-    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).toContain("The result cannot be used for coil driving (cabin position is valid — reasons below)");
+    expect(m).toContain("Tumor detection: not reliable");
+    expect(m).toContain("This result is not used as the basis for coil driving:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfGateBox model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
-    expect(m).toContain("⛔ PEMF input is INVALID");
-    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).toContain("PEMF input is invalid");
+    expect(m).toContain("This result is not used as the basis for coil driving:");
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfGateBox model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
-    expect(m).toContain("✔ PEMF input is valid");
-    expect(m).toContain("✔ Tumor detection: reliable");
+    expect(m).toContain("PEMF input is valid");
+    expect(m).toContain("Tumor detection: reliable");
     // INC-B-15 (R4a3-T2): UX-043 sonrası EN metinlerde "detection is" YOK → eski iddia boşta geçiyordu. Ölçülmemiş güvenilirlik
     // (reliable null / alan yok) tespit satırı ÇİZMEZ — "NOT reliable" diye gösterilmez.
     const yok = render(<PemfGateBox model="fantom" reliable={null} kapi={KAPI({})} />);
@@ -754,7 +754,7 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
     expect(h.getByLabelText("Hedef 2 / 2: hedef, güven yüzde 50")).toBeTruthy();
     const l = render(<HedefListesi hedefler={HEDEFLER} seciliId={0} onSec={jest.fn()} />);
     const lm = metin(l);
-    expect(lm).toContain("🎯 Hedefler (kare üstünden ya da buradan seçin)");
+    expect(lm).toContain("Hedefler (kare üstünden ya da buradan seçin)");
     expect(lm).toContain("Hedef 2");
     expect(lm).toContain("%80");
     expect(l.getByLabelText("Hedef 2 / 2: hedef, güven yüzde 50")).toBeTruthy();
@@ -767,7 +767,7 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
         <ModelChoiceCards modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} kilitli kilitNedeni="K" kurulum={{ fantom: "hazir", petri: "eksik" }} arastirmaAcik={false} />,
       ),
     );
-    for (const s of ["Model kurulu ✓", "Araştırma model paketi bu cihazda kurulu değil", "Deneysel — şimdilik yalnız görüntüleme"]) expect(k).toContain(s);
+    for (const s of ["Model kurulu", "Araştırma model paketi bu cihazda kurulu değil", "Deneysel — şimdilik yalnız görüntüleme"]) expect(k).toContain(s);
     expect(k).toContain("Bu sürümde fantom/petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz.");
     const p = modelProfili("petri");
     expect([p.baslik, p.ozne, p.hedefEtiketi, p.hedefEtiketiKucuk, p.ozneIpucu]).toEqual([
@@ -788,7 +788,7 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
     expect(h.getByLabelText("Target 2 / 2: target, confidence 50 percent")).toBeTruthy();
     const l = render(<HedefListesi hedefler={HEDEFLER} seciliId={0} onSec={jest.fn()} />);
     const lm = metin(l);
-    expect(lm).toContain("🎯 Targets (select on the frame or here)");
+    expect(lm).toContain("Targets (select on the frame or here)");
     expect(lm).toContain("Target 2");
     expect(lm).toContain("80%");
     expect(metin(render(<CalibrationBadge yontem="" />))).toBe("3D position: not measured yet — it is measured once the camera opens.");
@@ -800,7 +800,7 @@ describe("aipro/* alt bileşenler ve profil tablosu", () => {
         <ModelChoiceCards modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} kilitli kilitNedeni="K" kurulum={{ fantom: "hazir", petri: "eksik" }} arastirmaAcik={false} />,
       ),
     );
-    for (const s of ["Model installed ✓", "The research model package is not installed on this device", "Experimental — view-only for now"]) expect(k).toContain(s);
+    for (const s of ["Model installed", "The research model package is not installed on this device", "Experimental — view-only for now"]) expect(k).toContain(s);
     expect(k).toContain(
       "In this version a dose for a phantom/well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement.",
     );

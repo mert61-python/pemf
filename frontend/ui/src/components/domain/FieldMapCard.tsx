@@ -12,7 +12,8 @@
  *   ALTINDA durur, ACİL DURDUR düğmesinin yeri değişmez).
  */
 import { useMemo, useState } from "react";
-import { StyleSheet, Switch, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { Magnet } from "lucide-react-native";
 import Svg, { Circle, Rect } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -37,7 +38,16 @@ import {
 } from "@/services/fieldMap";
 import { alanGosterilebilir } from "@/utils/fieldRead";
 import { stmBobiniMi } from "@/services/coilVisibility";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Panel } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
+import { Toggle } from "@/components/ui/Toggle";
+import { useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+
+/** Kartın bu eninden sonra harita solda, sayılar sağda (tasarım s. 30). */
+const TWO_COLUMN_MIN = 560;
 
 function durumMetni(t: TFunction, durum: string): string {
   switch (durum) {
@@ -92,42 +102,41 @@ export function sensorOlcumu(coils: unknown): number | null {
 
 export function FieldMapCard() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [acik, setAcik] = useState(false);
   const veri = useFieldMap(acik);
   const { snapshot } = useLiveData();
   const mlx = sensorOlcumu((snapshot as { coils?: unknown } | null)?.coils);
   return (
-    <View style={styles.card} testID="alan-haritasi-karti">
-      <View style={styles.head}>
-        <Text style={styles.title}>{t("kontrol.alanHaritasi.baslik")}</Text>
-        <Switch
-          value={acik}
-          onValueChange={setAcik}
-          testID="alan-haritasi-ac"
-          accessibilityLabel={t("kontrol.alanHaritasi.acKapat")}
-        />
+    <Panel testID="alan-haritasi-karti">
+      <View style={s.head}>
+        <Magnet color={colors.textSecondary} size={s.headIcon.width} />
+        <View style={s.headText}>
+          <Text style={s.title}>{t("kontrol.alanHaritasi.baslik")}</Text>
+          {acik ? (
+            <Text style={s.model} testID="alan-haritasi-model-tahmini">{t("kontrol.alanHaritasi.modelTahmini")}</Text>
+          ) : (
+            <Text style={s.foot}>{t("kontrol.alanHaritasi.kapali")}</Text>
+          )}
+        </View>
+        <Toggle value={acik} onChange={setAcik} label={t("kontrol.alanHaritasi.acKapat")} testID="alan-haritasi-ac" />
       </View>
-      {!acik ? (
-        <Text style={styles.foot}>{t("kontrol.alanHaritasi.kapali")}</Text>
-      ) : (
+      {acik ? (
         <>
-          <Text style={styles.model} testID="alan-haritasi-model-tahmini">
-            {t("kontrol.alanHaritasi.modelTahmini")}
-          </Text>
           <Govde veri={veri} mlx={mlx} />
           {!veri?.sensor && mlx !== null && (
-            <Text style={styles.foot} testID="alan-haritasi-mlx">
+            <Text style={s.foot} testID="alan-haritasi-mlx">
               {t("kontrol.alanHaritasi.mlx", { deger: mTBicimle(mlx) })}
             </Text>
           )}
           {!veri?.sensor && mlx === null && veri?.durum === "tamam" && (
-            <Text style={styles.foot} testID="alan-haritasi-sensor-yok">
+            <Text style={s.foot} testID="alan-haritasi-sensor-yok">
               {t("kontrol.alanHaritasi.sensor.konumYok")}
             </Text>
           )}
         </>
-      )}
-    </View>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -144,6 +153,9 @@ function sensorMetni(t: TFunction, s: SensorVerisi, mlx: number | null): string 
 
 function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | null }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const { contentWidth } = useResponsive();
+  const [width, setWidth] = useState(contentWidth);
   const [katman, setKatman] = useState<Katman | "sensor">("taban");
   const [secili, setSecili] = useState<{ satir: number; sutun: number } | null>(null);
   const [genislik, setGenislik] = useState(0);
@@ -153,10 +165,10 @@ function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | n
   const iy = !harita ? 0 : katman === "sensor" ? (yer ? yer.iy : 0) : katmanIndeksi(harita, katman);
   const satirlar = useMemo(() => (harita ? kesit(harita, iy) : []), [harita, iy]);
 
-  if (!veri) return <Text style={styles.foot}>{t("kontrol.alanHaritasi.bekleniyor")}</Text>;
+  if (!veri) return <Text style={s.foot}>{t("kontrol.alanHaritasi.bekleniyor")}</Text>;
   if (!harita) {
     return (
-      <Text style={veri.durum === "sifir" ? styles.foot : styles.uyari} testID="alan-haritasi-durum">
+      <Text style={veri.durum === "sifir" ? s.foot : s.warning} testID="alan-haritasi-durum">
         {durumMetni(t, veri.durum === "tamam" ? "hata" : String(veri.durum))}
       </Text>
     );
@@ -169,165 +181,149 @@ function Govde({ veri, mlx }: { veri: AlanHaritasiVerisi | null; mlx: number | n
   const kesitY = harita.kok[1] + iy * harita.adim;
   const sec: KesitHucresi | null = secili ? satirlar[secili.satir]?.[secili.sutun] ?? null : null;
   const en = veri.enYuksek;
+  const columns = width >= TWO_COLUMN_MIN;
   return (
-    <View style={styles.govde}>
-      <View style={styles.katmanlar}>
-        {[...KATMANLAR, ...(yer ? (["sensor"] as const) : [])].map((k) => (
-          <TouchableOpacity
-            key={k}
-            style={[styles.chip, katman === k && styles.chipAktif]}
-            onPress={() => {
-              setKatman(k);
-              setSecili(null);
-            }}
-            accessibilityRole="button"
-            accessibilityState={{ selected: katman === k }}
-            testID={`alan-katman-${k}`}
+    <View style={[s.body, columns && s.columns]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={[s.map, columns && s.half]}>
+        <Text style={s.edge}>{t("kontrol.alanHaritasi.yon.arka")}</Text>
+        <View style={s.mapRow}>
+          <Text style={s.edge}>{t("kontrol.alanHaritasi.yon.sol")}</Text>
+          <View
+            style={s.mapBox}
+            onLayout={(e: LayoutChangeEvent) => setGenislik(e.nativeEvent.layout.width)}
+            testID="alan-haritasi-svg-kutu"
           >
-            <Text style={[styles.chipText, katman === k && styles.chipTextAktif]}>
-              {k === "sensor" ? t("kontrol.alanHaritasi.katman.sensor") : katmanEtiketi(t, k)}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      {Number.isFinite(tabanY) && (
-        <Text style={styles.foot} testID="alan-haritasi-kesit">
-          {t("kontrol.alanHaritasi.kesitYuksekligi", { mm: Math.round(kesitY - tabanY) })}
-        </Text>
-      )}
-      <Text style={styles.yon}>{t("kontrol.alanHaritasi.yon.arka")}</Text>
-      <View style={styles.haritaSatir}>
-        <Text style={styles.yonYan}>{t("kontrol.alanHaritasi.yon.sol")}</Text>
-        <View
-          style={styles.haritaKutu}
-          onLayout={(e: LayoutChangeEvent) => setGenislik(e.nativeEvent.layout.width)}
-          testID="alan-haritasi-svg-kutu"
-        >
-          {hucre > 0 && (
-            <Svg width={genislik} height={hucre * nz} testID="alan-haritasi-svg">
-              {satirlar.map((s) =>
-                s.map((h) => (
-                  <Rect
-                    key={`${h.satir}-${h.sutun}`}
-                    x={h.sutun * hucre}
-                    y={h.satir * hucre}
-                    width={hucre}
-                    height={hucre}
-                    fill={h.mT === null ? colors.bg : renk(tavan > 0 ? h.mT / tavan : 0)}
-                    stroke={secili && secili.satir === h.satir && secili.sutun === h.sutun ? colors.white : undefined}
-                    strokeWidth={secili && secili.satir === h.satir && secili.sutun === h.sutun ? 2 : 0}
-                    onPress={() => setSecili({ satir: h.satir, sutun: h.sutun })}
-                    testID={`alan-hucre-${h.satir}-${h.sutun}`}
+            {hucre > 0 && (
+              <Svg width={genislik} height={hucre * nz} testID="alan-haritasi-svg">
+                {satirlar.map((satir) =>
+                  satir.map((h) => {
+                    const isaretli = secili !== null && secili.satir === h.satir && secili.sutun === h.sutun;
+                    return (
+                      <Rect
+                        key={`${h.satir}-${h.sutun}`}
+                        x={h.sutun * hucre}
+                        y={h.satir * hucre}
+                        width={hucre}
+                        height={hucre}
+                        fill={h.mT === null ? colors.background : renk(tavan > 0 ? h.mT / tavan : 0)}
+                        stroke={isaretli ? colors.accent : undefined}
+                        strokeWidth={isaretli ? 2 : 0}
+                        onPress={() => setSecili({ satir: h.satir, sutun: h.sutun })}
+                        testID={`alan-hucre-${h.satir}-${h.sutun}`}
+                      />
+                    );
+                  }),
+                )}
+                {yer && yer.iy === iy ? (
+                  <Circle
+                    cx={(yer.sutun + 0.5) * hucre}
+                    cy={(yer.satir + 0.5) * hucre}
+                    r={Math.max(4, hucre * 0.3)}
+                    fill="none"
+                    stroke={colors.accent}
+                    strokeWidth={3}
+                    accessibilityLabel={t("kontrol.alanHaritasi.sensor.isaret")}
+                    testID="alan-haritasi-sensor-isaret"
                   />
-                )),
-              )}
-              {yer && yer.iy === iy ? (
-                <Circle
-                  cx={(yer.sutun + 0.5) * hucre}
-                  cy={(yer.satir + 0.5) * hucre}
-                  r={Math.max(4, hucre * 0.3)}
-                  fill="none"
-                  stroke={colors.white}
-                  strokeWidth={3}
-                  accessibilityLabel={t("kontrol.alanHaritasi.sensor.isaret")}
-                  testID="alan-haritasi-sensor-isaret"
-                />
-              ) : null}
-            </Svg>
-          )}
+                ) : null}
+              </Svg>
+            )}
+          </View>
+          <Text style={s.edge}>{t("kontrol.alanHaritasi.yon.sag")}</Text>
         </View>
-        <Text style={styles.yonYan}>{t("kontrol.alanHaritasi.yon.sag")}</Text>
-      </View>
-      <Text style={styles.yon}>{t("kontrol.alanHaritasi.yon.on")}</Text>
-      <View style={styles.olcek}>
-        <Text style={styles.olcekMetin}>{mTBicimle(0)}</Text>
-        <View style={styles.olcekCubuk}>
-          {[0, 0.2, 0.4, 0.6, 0.8, 1].map((o) => (
-            <View key={o} style={[styles.olcekParca, { backgroundColor: renk(o) }]} />
-          ))}
-        </View>
-        <Text style={styles.olcekMetin} testID="alan-haritasi-olcek-ust">
-          {t("kontrol.alanHaritasi.olcekUst", { deger: mTBicimle(tavan) })}
-        </Text>
-      </View>
-      {en && (
-        <Text style={styles.deger} testID="alan-haritasi-en-yuksek">
-          {t("kontrol.alanHaritasi.enYuksek", {
-            deger: mTBicimle(en.mT),
-            x: Math.round(en.konum[0]),
-            y: Math.round(en.konum[1]),
-            z: Math.round(en.konum[2]),
-          })}
-        </Text>
-      )}
-      <Text style={styles.foot} testID="alan-haritasi-katman-en-yuksek">
-        {t("kontrol.alanHaritasi.katmanEnYuksek", { deger: mTBicimle(kesitEnBuyuk(satirlar)) })}
-      </Text>
-      <Text style={styles.deger} testID="alan-haritasi-nokta">
-        {sec === null
-          ? t("kontrol.alanHaritasi.noktaIpucu")
-          : sec.mT === null
-            ? t("kontrol.alanHaritasi.noktaYok", { x: Math.round(sec.x), z: Math.round(sec.z) })
-            : t("kontrol.alanHaritasi.nokta", { x: Math.round(sec.x), z: Math.round(sec.z), deger: mTBicimle(sec.mT) })}
-      </Text>
-      {veri.sensor ? (
-        <Text style={styles.deger} testID="alan-haritasi-sensor">
-          {sensorMetni(t, veri.sensor, mlx)}
-        </Text>
-      ) : null}
-      {yer && yer.iy !== iy ? (
-        <Text style={styles.foot} testID="alan-haritasi-sensor-kesit">
-          {t("kontrol.alanHaritasi.sensor.baskaKesitte")}
-        </Text>
-      ) : null}
-      {(veri.uyarilar ?? []).map((u) => {
-        const m = uyariMetni(t, u);
-        return m === null ? null : (
-          <Text key={u} style={styles.uyari} testID={`alan-haritasi-uyari-${u}`}>
-            {m}
+        <Text style={s.edge}>{t("kontrol.alanHaritasi.yon.on")}</Text>
+        <View style={s.scale}>
+          <Text style={s.foot}>{mTBicimle(0)}</Text>
+          <View style={s.scaleBar}>
+            {[0, 0.2, 0.4, 0.6, 0.8, 1].map((o) => (
+              <View key={o} style={[s.scaleStep, { backgroundColor: renk(o) }]} />
+            ))}
+          </View>
+          <Text style={s.foot} testID="alan-haritasi-olcek-ust">
+            {t("kontrol.alanHaritasi.olcekUst", { deger: mTBicimle(tavan) })}
           </Text>
-        );
-      })}
+        </View>
+      </View>
+      <View style={[s.values, columns && s.half]}>
+        <Tabs
+          value={katman}
+          onChange={(k) => {
+            setKatman(k);
+            setSecili(null);
+          }}
+          items={[...KATMANLAR, ...(yer ? (["sensor"] as const) : [])].map((k) => ({
+            key: k,
+            label: k === "sensor" ? t("kontrol.alanHaritasi.katman.sensor") : katmanEtiketi(t, k),
+            testID: `alan-katman-${k}`,
+          }))}
+        />
+        {en && (
+          <Text style={s.value} testID="alan-haritasi-en-yuksek">
+            {t("kontrol.alanHaritasi.enYuksek", {
+              deger: mTBicimle(en.mT),
+              x: Math.round(en.konum[0]),
+              y: Math.round(en.konum[1]),
+              z: Math.round(en.konum[2]),
+            })}
+          </Text>
+        )}
+        <Text style={s.value} testID="alan-haritasi-katman-en-yuksek">
+          {t("kontrol.alanHaritasi.katmanEnYuksek", { deger: mTBicimle(kesitEnBuyuk(satirlar)) })}
+        </Text>
+        {Number.isFinite(tabanY) && (
+          <Text style={s.value} testID="alan-haritasi-kesit">
+            {t("kontrol.alanHaritasi.kesitYuksekligi", { mm: Math.round(kesitY - tabanY) })}
+          </Text>
+        )}
+        <Text style={sec === null ? s.foot : s.value} testID="alan-haritasi-nokta">
+          {sec === null
+            ? t("kontrol.alanHaritasi.noktaIpucu")
+            : sec.mT === null
+              ? t("kontrol.alanHaritasi.noktaYok", { x: Math.round(sec.x), z: Math.round(sec.z) })
+              : t("kontrol.alanHaritasi.nokta", { x: Math.round(sec.x), z: Math.round(sec.z), deger: mTBicimle(sec.mT) })}
+        </Text>
+        {veri.sensor ? (
+          <Text style={s.value} testID="alan-haritasi-sensor">
+            {sensorMetni(t, veri.sensor, mlx)}
+          </Text>
+        ) : null}
+        {yer && yer.iy !== iy ? (
+          <Text style={s.foot} testID="alan-haritasi-sensor-kesit">
+            {t("kontrol.alanHaritasi.sensor.baskaKesitte")}
+          </Text>
+        ) : null}
+        {(veri.uyarilar ?? []).map((u) => {
+          const m = uyariMetni(t, u);
+          return m === null ? null : (
+            <Text key={u} style={s.warning} testID={`alan-haritasi-uyari-${u}`}>
+              {m}
+            </Text>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.panel,
-    borderRadius: rs(14),
-    padding: rs(14),
-    gap: rs(8),
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: spacing.md,
-  },
-  head: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  title: { flex: 1, color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  model: { color: colors.warning, fontSize: rf(12), fontWeight: "700" },
-  govde: { gap: rs(6) },
-  katmanlar: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  chip: {
-    minHeight: touch.sm,
-    justifyContent: "center",
-    paddingHorizontal: rs(10),
-    paddingVertical: rs(6),
-    borderRadius: rs(12),
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipAktif: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  chipText: { color: colors.textMuted, fontSize: rf(12) },
-  chipTextAktif: { color: colors.text, fontWeight: "700" },
-  yon: { color: colors.textSubtle, fontSize: rf(11), textAlign: "center" },
-  haritaSatir: { flexDirection: "row", alignItems: "center", gap: rs(4) },
-  yonYan: { color: colors.textSubtle, fontSize: rf(11), width: rs(28), textAlign: "center" },
-  haritaKutu: { flex: 1 },
-  olcek: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  olcekCubuk: { flex: 1, flexDirection: "row", height: rs(10), borderRadius: rs(5), overflow: "hidden" },
-  olcekParca: { flex: 1 },
-  olcekMetin: { color: colors.textMuted, fontSize: rf(11) },
-  deger: { color: colors.text, fontSize: rf(12), fontWeight: "600" },
-  foot: { color: colors.textMuted, fontSize: rf(11) },
-  uyari: { color: colors.warning, fontSize: rf(11), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    head: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    headIcon: { width: d.control.icon + 3 },
+    headText: { flex: 1, gap: 2 },
+    title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    model: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+    foot: { color: colors.textSecondary, fontSize: d.type.small },
+    warning: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
+    value: { color: colors.text, fontSize: d.type.body },
+    body: { gap: d.space.lg },
+    columns: { flexDirection: "row", alignItems: "flex-start" },
+    half: { flex: 1, minWidth: 0 },
+    map: { gap: d.space.sm },
+    mapRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    mapBox: { flex: 1, borderRadius: radius.control, overflow: "hidden" },
+    edge: { color: colors.textSecondary, fontSize: d.type.small, textAlign: "center" },
+    scale: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    scaleBar: { flex: 1, flexDirection: "row", height: d.space.sm, borderRadius: radius.control, overflow: "hidden" },
+    scaleStep: { flex: 1 },
+    values: { gap: d.space.md },
+  });

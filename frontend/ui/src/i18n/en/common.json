@@ -1,5 +1,6 @@
 {
   "cikis": "Sign out",
+  "geri": "Back",
   "hata": {
     "agSunucu": "Network or server error.",
     "aiGecersizYanit": "The device software returned an invalid response (not JSON). Try again; if it continues, send the application logs to the support team.",

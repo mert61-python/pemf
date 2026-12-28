@@ -7,18 +7,27 @@
  * `inScope(` arar (frontend/ui/tests/test_scope_ownership.py).
  */
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { Plus, RefreshCw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
+import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
+import { Button } from "@/components/ui/Button";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { List, ListRow } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
 import { useAppNav } from "@/context/AppNavContext";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { apiGet } from "@/services/apiClient";
-import { colors, radius, rf, spacing, touch } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/patientIdentity";
 import { profilSozlugu } from "@/utils/profileTerms";
+import { speciesLabel } from "@/utils/species";
 
 interface Hasta extends HastaKaydi { id: string; species?: string; operator_email?: string | null }
 
@@ -29,6 +38,7 @@ export const HIZLI_SECIM_SAYFASI = 30;
 
 export function QuickPatient({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const { setSelectedPatient } = useAppNav();
   const yeniKayitAc = useOpenNewRecord(true);
   const { isExpert, isResearcher } = useUserMode();
@@ -51,63 +61,48 @@ export function QuickPatient({ onKapat }: { onKapat: () => void }) {
   const son = (Array.isArray(liste) ? liste : []).filter((h) => inScope(h, kapsam, myEmail)).slice(0, HIZLI_SECIM_SAYISI);
 
   return (
-    <View style={styles.kap} testID="kontrol-hasta-hizli">
-      <View style={styles.basSatir}>
-        <Text style={styles.baslik}>{t("hasta.kapi.hizliBaslik")}</Text>
-        <TouchableOpacity style={styles.kapat} onPress={onKapat} accessibilityRole="button" accessibilityLabel={t("ortak.kapat")}
-          testID="kontrol-hasta-hizli-kapat">
-          <Text style={styles.kapatYazi}>✕</Text>
-        </TouchableOpacity>
+    <Panel testID="kontrol-hasta-hizli" flush>
+      <View style={s.head}>
+        <Text style={s.title}>{t("hasta.kapi.hizliBaslik")}</Text>
+        <CloseButton onPress={onKapat} testID="kontrol-hasta-hizli-kapat" />
       </View>
       {liste === null ? (
-        <ActivityIndicator color={colors.primary} />
+        <View style={s.block}><ActivityIndicator color={colors.accent} /></View>
       ) : liste === "okunamadi" ? (
-        <View style={styles.okunamadi} testID="kontrol-hasta-hizli-okunamadi">
-          <Text style={styles.not}>{t("hasta.kapi.hizliOkunamadi")}</Text>
-          <TouchableOpacity style={styles.ekle} onPress={() => { setListe(null); setDeneme((n) => n + 1); }} accessibilityRole="button"
-            testID="kontrol-hasta-hizli-yeniden">
-            <Text style={styles.ekleYazi}>{t("ortak.tekrarDene")}</Text>
-          </TouchableOpacity>
+        <View style={s.block} testID="kontrol-hasta-hizli-okunamadi">
+          <Text style={s.note}>{t("hasta.kapi.hizliOkunamadi")}</Text>
+          <Button variant="secondary" icon={<RefreshCw />} label={t("ortak.tekrarDene")} onPress={() => { setListe(null); setDeneme((n) => n + 1); }}
+            testID="kontrol-hasta-hizli-yeniden" />
         </View>
       ) : son.length === 0 ? (
-        <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
+        <View style={s.block}>
+          <Text style={s.note}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : S.bos}</Text>
+        </View>
       ) : (
-        son.map((h) => {
-          const sahip = sahipYazisi(t, h.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner"); // BG2
-          return (
-            <TouchableOpacity key={h.id} style={styles.satir} accessibilityRole="button"
-              accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
-              onPress={() => { setSelectedPatient(secilenHasta(h)); onKapat(); }}>
-              <View style={styles.metin}>
-                <Text style={styles.ad} numberOfLines={1}>{h.name}</Text>
-                {sahip ? <Text style={styles.tur} numberOfLines={1}>{sahip}</Text> : null}
-              </View>
-              {h.species ? <Text style={styles.tur}>{h.species}</Text> : null}
-            </TouchableOpacity>
-          );
-        })
+        <List>
+          {son.map((h) => {
+            const sahip = sahipYazisi(t, h.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner"); // BG2
+            return (
+              <ListRow key={h.id} title={h.name} subtitle={[speciesLabel(t, h.species), sahip].filter(Boolean).join(" · ")}
+                icon={isResearcher ? <SampleIcon hint={h.species} /> : <SpeciesIcon species={h.species} />}
+                accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
+                onPress={() => { setSelectedPatient(secilenHasta(h)); onKapat(); }} />
+            );
+          })}
+        </List>
       )}
-      <TouchableOpacity style={styles.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} accessibilityRole="button"
-        testID="kontrol-hasta-hizli-ekle">
-        <Text style={styles.ekleYazi}>{S.ekle}</Text>
-      </TouchableOpacity>
-    </View>
+      <View style={s.foot}>
+        <Button variant="link" icon={<Plus />} label={S.ekle} onPress={() => { onKapat(); yeniKayitAc(); }} testID="kontrol-hasta-hizli-ekle" />
+      </View>
+    </Panel>
   );
 }
 
-const styles = StyleSheet.create({
-  kap: { gap: spacing.xs, padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.panel },
-  basSatir: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  baslik: { flex: 1, color: colors.text, fontSize: rf(13), fontWeight: "700" },
-  kapat: { minHeight: touch.min, minWidth: touch.min, alignItems: "center", justifyContent: "center" },
-  kapatYazi: { color: colors.textMuted, fontSize: rf(14), fontWeight: "700" },
-  satir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: touch.min, paddingHorizontal: spacing.md,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  metin: { flex: 1 },
-  ad: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
-  tur: { color: colors.textSubtle, fontSize: rf(11) },
-  not: { color: colors.textSubtle, fontSize: rf(12) },
-  okunamadi: { gap: spacing.xs },
-  ekle: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
-  ekleYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    head: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingLeft: d.layout.pad, paddingRight: d.space.xs },
+    title: { flex: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    block: { alignItems: "flex-start", gap: d.space.sm, paddingHorizontal: d.layout.pad, paddingVertical: d.space.sm },
+    note: { color: colors.textSecondary, fontSize: d.type.body },
+    foot: { flexDirection: "row", paddingHorizontal: d.space.xs },
+  });

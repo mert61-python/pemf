@@ -47,7 +47,7 @@ async function notuKaydet(notlarYaniti: [number, unknown]) {
     <ObservationNotesModal visible session={{ patientName: "Boncuk", mode: "Manuel", obsKey: 1, dbSessionId: 1 }} onClose={kapat} />,
   );
   await s.yaz("Gözlem notları", NOT);
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   const istekler = sunucu.kayit.filter((i) => i.yontem === "POST" && i.yol === "/session/notes");
   expect(istekler).toHaveLength(1); // ARA: not GERÇEKTEN gönderildi
   return kapat;

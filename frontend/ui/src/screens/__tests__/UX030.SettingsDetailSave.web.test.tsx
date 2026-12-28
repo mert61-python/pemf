@@ -11,7 +11,7 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -27,7 +27,10 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { herBolumde } from "./settingsRig";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { bilgisayarPenceresi, herBolumde } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -65,6 +68,7 @@ it("KRİTİK UX-030: cihaz kimliği bağlantı bölümünde KATLI ('Ayrıntı');
   await s.testIdTikla("eslestirme-ayrinti");
   expect(s.metin()).toContain("1e3473d5-cihaz");
   expect(s.etiket(t("ayarlar.eslestirme.ayrinti")).getAttribute("aria-expanded")).toBe("true");
+  laterPress();
   await s.testIdTikla("eslestirme-ayrinti");
   expect(s.metin()).not.toContain("1e3473d5-cihaz");
 });

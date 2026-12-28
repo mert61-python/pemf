@@ -72,21 +72,23 @@
     "yasYer": "Yaş (Sayı)"
   },
   "gozlem": {
-    "baslik": "📝 Seans Gözlem Notu",
-    "baslikNumune": "📝 Örnek Gözlem Notu",
+    "baslik": "Seans Gözlem Notu",
+    "baslikNumune": "Örnek Gözlem Notu",
+    "bitti": "Seans bitti.",
     "ekGozlem": "Ek gözlemler…",
     "ekGozlemNumune": "Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)",
     "gerekceYok": "Gerekçe bildirilmedi.",
     "hastaTepkisi": "Hasta tepkisi",
     "kaydedilemedi": "Not kaydedilemedi",
-    "kaydet": "💾 Kaydet",
+    "kaydet": "Kaydet",
     "kimlikIstemi": "Operatör seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin.",
     "notlar": "Notlar",
     "notlarEtiketi": "Gözlem notları",
     "reddedildi": "Sunucu isteği reddetti ({{durum}}). {{gerekce}}\n\nNotunuz burada duruyor — tekrar deneyebilirsiniz.",
-    "satirAc": "📝 Gözlem notu ekle (isteğe bağlı) ›",
-    "satirAcNumune": "📝 Örnek gözlem notu ekle (isteğe bağlı) ›",
+    "satirAc": "Gözlem notu ekle (isteğe bağlı)",
+    "satirAcNumune": "Örnek gözlem notu ekle (isteğe bağlı)",
     "satirAtla": "Gözlem notunu atla",
+    "tamamlandi": "Seans tamamlandı.",
     "tepki": {
       "endiseli": "Endişeli",
       "hareketEtti": "Hareket etti",
@@ -116,6 +118,7 @@
     "sekmeyeGit": "{{ekle}} — {{menu}} ekranına git"
   },
   "kart": {
+    "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Belirtilmemiş",
     "grup": "Grup: {{grup}}",
     "kaydeden": "Kaydeden: {{eposta}}",

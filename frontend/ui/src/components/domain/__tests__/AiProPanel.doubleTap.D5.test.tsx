@@ -70,6 +70,7 @@ import { apiPost } from "@/services/apiClient";
 import { AiProPanel } from "../AiProPanel";
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
 import i18n from "i18next";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const cagrilar = (yol: string) => (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === yol);
 
@@ -142,6 +143,7 @@ it("KARŞIT: onay geçmezse (yanıt yok) bekçi BIRAKILIR — hekim yeniden doku
   await act(async () => { fireEvent.press(u.getByLabelText("Öneriyi onayla ve seansı başlat")); });
   await act(async () => {});
   expect(cagrilar("/ai/pro/approve").length).toBe(1);
+  laterPress(); // 400 ms içindeki ikinci basışı düğme yutar (çift dokunma); burada hekim sonradan basıyor
   await act(async () => { fireEvent.press(u.getByLabelText("Öneriyi onayla ve seansı başlat")); });
   await act(async () => {});
   expect(cagrilar("/ai/pro/approve").length).toBe(2);

@@ -11,7 +11,7 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -27,7 +27,9 @@ import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { tasimaPenceresiniAc } from "./settingsRig";
+import { bilgisayarPenceresi, tasimaPenceresiniAc } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -46,18 +48,21 @@ async function ekran() {
 }
 const PENCERE = () => [
   t("ayarlar.veriTasima.baslik"), t("ayarlar.veriTasima.aciklama"), t("ayarlar.veriTasima.parolaUyarisi"),
-  t("ayarlar.veriTasima.yedekOlustur"), t("ayarlar.veriTasima.geriYukleDugme"), t("ayarlar.veriTasima.geriYukleUyari"),
+  t("ayarlar.veriTasima.geriYukleUyari"),
 ];
 const gorunen = () => PENCERE().filter((m) => s.metin().includes(m));
 
-it("KRİTİK SHP-8 c: ekranda TEK SATIR 'Yedek al / geri yükle'; açıklama, parola / SİLER uyarısı ve düğmeler pencere açılana dek YOK", async () => {
+const perde = () => document.querySelector('[data-testid="veri-tasima"]');
+
+it("KRİTİK SHP-8 c (tasarım s. 67): ekranda tek satır ve iki düğme; açıklama, parola / SİLER uyarısı ve geri yüklemenin kendisi pencere açılana dek YOK", async () => {
   await ekran();
   expect(s.metin()).toContain("Yedek al / geri yükle");
-  expect(gorunen()).toEqual([]);
-  expect(s.varMi(t("ayarlar.veriTasima.disaAktarEtiketi"))).toBe(false);
+  expect([gorunen(), perde()]).toEqual([[], null]);
+  expect(s.varMi(t("ayarlar.veriTasima.geriYukleEtiketi"))).toBe(false); // dosya seçtiren düğme yalnız uyarının altında
+  expect(s.varMi(t("ayarlar.veriTasima.disaAktarEtiketi"))).toBe(true);
 });
 
-it("KRİTİK: satıra dokununca pencere açılır — açıklama, parola uyarısı, iki düğme ve SİLER uyarısı; 'Kapat' kapatır", async () => {
+it("KRİTİK: satıra dokununca pencere açılır — açıklama, parola uyarısı, geri yükleme düğmesi ve SİLER uyarısı; 'Kapat' kapatır", async () => {
   await ekran();
   await tasimaPenceresiniAc(s);
   expect(gorunen()).toEqual(PENCERE());

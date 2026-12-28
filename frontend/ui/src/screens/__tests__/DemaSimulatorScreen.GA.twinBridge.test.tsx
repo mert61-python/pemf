@@ -16,11 +16,12 @@ const mockCtx: { snapshot: unknown; alanHaritasi: unknown; alanAbone: jest.Mock 
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCtx }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
-import i18n from "i18next";
+import { act, render } from "@testing-library/react-native";
 import { DemaSimulatorScreen } from "@/screens/DemaSimulatorScreen";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
+import { dilSec } from "@/i18n";
 
-const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
+const depo = { setItem: async () => undefined };
 const KOKEN = "http://192.168.1.5:8000";
 
 describe("GA DEMA / ikiz köprüsü — web", () => {
@@ -43,8 +44,10 @@ describe("GA DEMA / ikiz köprüsü — web", () => {
     });
     ekle = undefined;
   });
-  afterEach(() => {
+  afterEach(async () => {
     jest.useRealTimers();
+    __bayrakTestiAyarla(null);
+    await act(async () => dilSec("tr", depo));
     ekle?.mockRestore();
     const w = globalThis as unknown as { addEventListener?: unknown; removeEventListener?: unknown };
     delete w.addEventListener;
@@ -63,7 +66,7 @@ describe("GA DEMA / ikiz köprüsü — web", () => {
   const cerceve = (u: ReturnType<typeof render>) => u.UNSAFE_getByType("iframe" as unknown as React.ComponentType);
   const turler = (p: { postMessage: jest.Mock }) => p.postMessage.mock.calls.map((c) => JSON.parse(c[0]).tur);
 
-  it("yüklenmeden ileti yok; yüklenince durum ÇERÇEVE KÖKENİNE; hazir yalnız o çerçeve + köken; yeniden yükleme sıfırlar", () => {
+  it("yüklenmeden ileti yok; yüklenince durum ÇERÇEVE KÖKENİNE; hazir yalnız o çerçeve + köken; yeni çerçeve (dil değişti) sıfırlar", async () => {
     const u = ciz();
     act(() => jest.advanceTimersByTime(1500));
     expect(pencereler[0].postMessage).not.toHaveBeenCalled();
@@ -80,7 +83,8 @@ describe("GA DEMA / ikiz köprüsü — web", () => {
     expect(mockCtx.alanAbone).not.toHaveBeenCalled();
     act(() => dinleyiciler[0]({ source: pencereler[0], origin: KOKEN, data: hazir }));
     expect(mockCtx.alanAbone.mock.calls).toEqual([[true]]);
-    act(() => fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))));
+    __bayrakTestiAyarla(true);
+    await act(async () => dilSec("en", depo));
     expect(mockCtx.alanAbone.mock.calls).toEqual([[true], [false]]); // yeni çerçeve — yeniden hazir beklenir
     const onceki = pencereler[0].postMessage.mock.calls.length;
     act(() => jest.advanceTimersByTime(1500));

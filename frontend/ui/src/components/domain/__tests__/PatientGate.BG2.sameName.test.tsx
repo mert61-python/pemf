@@ -41,8 +41,8 @@ it("KRİTİK: seçicide iki Zeytin sahibiyle ayrılır; seçilen doğru kayıtt�
   await act(async () => void fireEvent.press(u.getByLabelText("Hasta seçin")));
   await act(async () => {});
   expect(u.queryAllByText("Zeytin")).toHaveLength(2);
-  expect(u.queryByText("Sahip: Ayşe Deneme")).not.toBeNull();
-  expect(u.queryAllByText(/^Sahip: /)).toHaveLength(2); // sahibi yazılmamış Boncuk'ta boş satır / tek başına "Sahip:" yok
+  expect(u.queryByText(/Sahip: Ayşe Deneme$/)).not.toBeNull();
+  expect(u.queryAllByText(/(^| · )Sahip: /)).toHaveLength(2); // sahibi yazılmamış Boncuk'ta boş satır / tek başına "Sahip:" yok
   await act(async () => void fireEvent.press(u.getByLabelText(/Zeytin.*, Sahip: Murat Kaya$/)));
   expect(nav.selectedPatient).toMatchObject({ id: "z2", name: "Zeytin", owner: "Murat Kaya" });
   expect(u.getByTestId("hasta-seridi-sahip").props.children).toBe("Sahip: Murat Kaya");
@@ -50,7 +50,7 @@ it("KRİTİK: seçicide iki Zeytin sahibiyle ayrılır; seçilen doğru kayıtt�
 
 it("hızlı seçimde de (Başlat'ın üstü) sahibi yazar; yaş ve kilo seçime taşınır", async () => {
   const u = await kur(<QuickPatient onKapat={jest.fn()} />);
-  expect(u.queryByText("Sahip: Murat Kaya")).not.toBeNull();
+  expect(u.queryByText(/Sahip: Murat Kaya$/)).not.toBeNull();
   await act(async () => void fireEvent.press(u.getByLabelText(/Zeytin.*, Sahip: Ayşe Deneme$/)));
   expect(nav.selectedPatient).toMatchObject({ id: "z1", owner: "Ayşe Deneme", age: "3", weight: "12", species: "Köpek" });
 });
@@ -58,7 +58,7 @@ it("hızlı seçimde de (Başlat'ın üstü) sahibi yazar; yaş ve kilo seçime 
 it("araştırmada örneğin grubu yazar; ev sahibinde (hepsi kendi hayvanı) sahip satırı ve şerit eki YOK", async () => {
   mockMod = "researcher";
   const a = await kur(<><QuickPatient onKapat={jest.fn()} /><PatientGate>{null}</PatientGate></>);
-  expect(a.queryByText("Grup: Murat Kaya")).not.toBeNull();
+  expect(a.queryByText(/Grup: Murat Kaya$/)).not.toBeNull();
   await act(async () => nav.setSelectedPatient({ id: "o1", name: "Petri 1", owner: "Kontrol" }));
   expect(a.getByTestId("hasta-seridi-sahip").props.children).toBe("Grup: Kontrol");
   a.unmount();

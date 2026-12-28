@@ -18,7 +18,6 @@
  "frontend/ui/src/components/ui/JetonRozeti.tsx": "frontend/ui/src/components/ui/TokenBadge.tsx",
  "frontend/ui/src/components/ui/SecimCubugu.tsx": "frontend/ui/src/components/ui/SelectBar.tsx",
  "frontend/ui/src/config/firma.ts": "frontend/ui/src/config/company.ts",
- "frontend/ui/src/config/sayfaBasliklari.ts": "frontend/ui/src/config/pageTitles.ts",
  "frontend/ui/src/hooks/useApkGuncelleme.ts": "frontend/ui/src/hooks/useApkUpdate.ts",
  "frontend/ui/src/services/agTanisi.ts": "frontend/ui/src/services/netDiag.ts",
  "frontend/ui/src/services/bulutKayit.ts": "frontend/ui/src/services/cloudSignup.ts",

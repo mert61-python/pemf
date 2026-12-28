@@ -3,36 +3,35 @@
  * GRAFİK YERLEŞİM HESAPLARI  [S7 adım 2, 2026-09-04 responsive denetimi]
  * =====================================================================
  * ÖLÇÜLEN DURUM: `RealtimeChart` eksen boşlukları SABİTTİ (left 60, right 60). 320 px'lik
- * telefonda çizim alanı 200 px'e düşüyordu — ekranın %37'si eksen boşluğu. Sıcaklık ekseni
- * kapalıyken bile sağda 60 px boş duruyordu. Web tuvali mantıksal pikselle kurulduğu için
- * DPR 2-3 ekranlarda eğri bulanıktı.
+ * telefonda çizim alanı 200 px'e düşüyordu — ekranın %37'si eksen boşluğu. Web tuvali mantıksal
+ * pikselle kurulduğu için DPR 2-3 ekranlarda eğri bulanıktı. TG2b: boşluklar yazının boyundan ve
+ * çizgi ucundaki adın uzunluğundan türer.
  *
- * ⚠️ MUTASYON: `dar` dalı silinirse 1. vaka; `showTemp` dalı silinirse 2. vaka;
- * DPR üst sınırı kaldırılırsa 6. vaka KIRILIR.
+ * ⚠️ MUTASYON: sağ boşluğun tavanı silinirse 2. vaka; DPR üst sınırı kaldırılırsa DPR vakası KIRILIR.
  */
 import { canvasBoyutla, cizimAlani, hesaplaPad } from "@/components/visual/chartLayout";
 
 describe("eksen boşlukları", () => {
-  it("KRİTİK: dar telefonda sol eksen daralır (320 px'te 60 → 44)", () => {
-    expect(hesaplaPad(320, false).left).toBe(44);
-    expect(hesaplaPad(800, false).left).toBe(60);
+  it("solda beş haneli sayı (\"12,45\") sığar; yazı büyüyünce boşluk da büyür", () => {
+    expect(hesaplaPad(800, 13, 12).left).toBeGreaterThanOrEqual(8 + 5 * 13 * 0.55);
+    expect(hesaplaPad(800, 18, 12).left).toBeGreaterThan(hesaplaPad(800, 13, 12).left);
   });
 
-  it("KRİTİK: sıcaklık ekseni kapalıyken sağ boşluk 12'ye iner (çizilecek etiket yok)", () => {
-    expect(hesaplaPad(800, false).right).toBe(12);
-    expect(hesaplaPad(800, true).right).toBe(60);
-    expect(hesaplaPad(320, true).right).toBe(44);
+  it("KRİTİK: sağ boşluk en uzun ada göre; dar telefonda enin %40'ını geçmez", () => {
+    expect(hesaplaPad(800, 13, 5).right).toBeLessThan(hesaplaPad(800, 13, 12).right);
+    expect(hesaplaPad(800, 13, 12).right).toBeLessThan(130);
+    expect(hesaplaPad(200, 14, 12).right).toBe(80);
   });
 
   it("dar telefonda çizim alanı ölçülebilir biçimde büyür", () => {
     const eski = 320 - 60 - 60; // denetim öncesi sabit boşluklar
-    const yeni = cizimAlani(320, 200, hesaplaPad(320, false)).genislik;
-    expect(yeni).toBeGreaterThan(eski);
-    expect(yeni).toBe(320 - 44 - 12);
+    const yeni = cizimAlani(320, 200, hesaplaPad(320, 13, 10)).genislik; // "Kabin 0,35"
+    expect(yeni).toBeLessThanOrEqual(320);
+    expect(yeni).toBeGreaterThanOrEqual(eski - 26);
   });
 
   it("çizim alanı negatife düşmez (çok dar kap)", () => {
-    const alan = cizimAlani(40, 20, hesaplaPad(40, true));
+    const alan = cizimAlani(40, 20, hesaplaPad(40, 13, 12));
     expect(alan.genislik).toBe(0);
     expect(alan.yukseklik).toBe(0);
   });

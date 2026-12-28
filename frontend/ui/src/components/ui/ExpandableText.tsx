@@ -21,8 +21,11 @@
  * bir sonrakinde arızayı yeniden doğururdu — bu deponun tekrar eden sınıfı.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
-import { colors, touch, typography } from "@/theme/tokens";
+import { Platform, StyleProp, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from "react-native";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { kirpikOlabilir, kirpildiMi } from "@/utils/textTrim";
 import { useTranslation } from "react-i18next";
 
@@ -47,6 +50,7 @@ export function ExpandableText({
   kapatEtiketi?: string;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [acik, setAcik] = useState(false);
   const metinRef = useRef<Text>(null);
   const [olculen, setOlculen] = useState<boolean | null>(null);
@@ -64,7 +68,7 @@ export function ExpandableText({
       accessibilityState={{ expanded: acik }}
       accessibilityHint={acik ? t("kabuk.genisletilebilir.kisaltIpucu") : t("kabuk.genisletilebilir.tamamiIpucu")}
       activeOpacity={0.7}
-      style={[styles.kap, kapStili]}
+      style={[s.kap, kapStili]}
       testID={testID}
     >
       {/* ⚠️ `numberOfLines` AÇIKKEN `undefined` OLMALI, 0 DEĞİL: React Native'de 0 da
@@ -75,20 +79,21 @@ export function ExpandableText({
         {children}
       </Text>
       {ipucuGoster ? (
-        <Text style={styles.ipucu} testID={testID ? `${testID}-ipucu` : undefined}>
-          {acik ? `▴ ${kapatEtiketi ?? t("kabuk.genisletilebilir.dahaAz")}` : `▾ ${acEtiketi ?? t("kabuk.genisletilebilir.tumunuGor")}`}
-        </Text>
+        <View style={s.ipucuSatiri}>
+          <Text style={s.ipucu} testID={testID ? `${testID}-ipucu` : undefined}>
+            {acik ? kapatEtiketi ?? t("kabuk.genisletilebilir.dahaAz") : acEtiketi ?? t("kabuk.genisletilebilir.tumunuGor")}
+          </Text>
+          {acik ? <ChevronUp color={colors.accent} size={s.ok.width} /> : <ChevronDown color={colors.accent} size={s.ok.width} />}
+        </View>
       ) : null}
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
-  kap: { minHeight: touch.min, justifyContent: "center" },
-  ipucu: {
-    color: colors.primary,
-    fontSize: typography.small,
-    fontWeight: "700",
-    marginTop: 2,
-  },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    kap: { minHeight: d.control.min, justifyContent: "center" },
+    ipucuSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.xs, marginTop: 2 },
+    ipucu: { color: colors.accent, fontSize: d.type.small, fontWeight: "600" },
+    ok: { width: d.type.small + 3 },
+  });

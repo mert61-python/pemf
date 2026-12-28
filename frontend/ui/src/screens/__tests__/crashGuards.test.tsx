@@ -74,9 +74,9 @@ it("Ana Ekran: snapshot TAMAMEN boş `{}` olsa da çökmez (parseJsonSafe zincir
   expect(() => render(<DashboardScreen />)).not.toThrow();
 });
 
-// TD-1 (INC-A-40, R4a-9): B2'den beri bildirimler / sistem bilgisi / ağ geçidi / bobin ızgarası "Ayrıntı ▸" KATINDA — yalnız katlı görünümü çizen
+// TD-1 (INC-A-40, R4a-9): B2'den beri bildirimler / sistem bilgisi / ağ geçidi / bobin ızgarası "Ayrıntı" KATINDA — yalnız katlı görünümü çizen
 // çökme kapıları o bileşenleri hiç çizmiyordu (ör. NotificationCenter `notifications ?? []` kalkarsa yeşil kalırdı). Katı da açıp ölç.
-it("KRİTİK (TD-1): snapshot `{}` + 'Ayrıntı ▸' AÇIK (bildirimler, sistem bilgisi, ağ geçidi, bobin ızgarası) çökmez", () => {
+it("KRİTİK (TD-1): snapshot `{}` + 'Ayrıntı' AÇIK (bildirimler, sistem bilgisi, ağ geçidi, bobin ızgarası) çökmez", () => {
   mockSnap = {};
   let u!: ReturnType<typeof render>;
   expect(() => {
@@ -102,9 +102,9 @@ it("Ana Ekran: donanım seans DIŞINDA çalışıyorsa uyarır (isActive false a
 });
 
 it("KRİTİK: bobin verisi NORMALİZE EDİLMEMİŞ gelse de (undefined/string alanlar) Ana Ekran çökmez", () => {
-  // Bu testi yazarken bulundu: CoilCard `coil.magneticMt.toFixed(2)` çağırıyordu ve alanların
+  // Bu testi yazarken bulundu: bobin kartı `coil.magneticMt.toFixed(2)` çağırıyordu ve alanların
   // sayı olmasına LiveDataContext'in normalize etmesine GÜVENİYORDU. Normalize etmeyen tek bir
-  // çağrı yeri Ana Ekran'ı (dolayısıyla ACİL DURDUR'u) çökertirdi. Kart artık kendi girdisini doğrular.
+  // çağrı yeri Ana Ekran'ı (dolayısıyla ACİL DURDUR'u) çökertirdi. Tablo (CoilTable) kendi girdisini doğrular.
   mockSnap = {
     ...FULL_SNAPSHOT,
     coils: [
@@ -113,7 +113,7 @@ it("KRİTİK: bobin verisi NORMALİZE EDİLMEMİŞ gelse de (undefined/string al
     ],
   };
   const { getAllByText } = render(<DashboardScreen />);
-  expect(getAllByText(/—|44\.50/).length).toBeGreaterThan(0);
+  expect(getAllByText(/—|44,50/).length).toBeGreaterThan(0);
 });
 
 // ── Tedavi Geçmişi ───────────────────────────────────────────────────────────

@@ -13,12 +13,15 @@
  * ile ayrıca uygular (istemci kontrolü kolaylıktır, kapı sunucudadır).
  */
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
-import { Eye, EyeOff } from "lucide-react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Archive, Check, Eye, EyeOff, Lock } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { TextField } from "@/components/ui/TextField";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 /** Backend `maintenance/data_export.MIN_PAROLA` ile AYNI olmalı. */
@@ -36,6 +39,7 @@ export function BackupPassphraseDialog({
   onSubmit: (parola: string) => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [p1, setP1] = useState("");
   const [p2, setP2] = useState("");
   const [gizli, setGizli] = useState(true);
@@ -51,91 +55,41 @@ export function BackupPassphraseDialog({
     ? p1.length >= MIN_PAROLA && p1 === p2
     : p1.length > 0;
 
+  const goster = (
+    <Button variant="link" icon={gizli ? <Eye /> : <EyeOff />} label={gizli ? t("ayarlar.yedekParola.goster") : t("ayarlar.yedekParola.gizle")} onPress={() => setGizli((g) => !g)} />
+  );
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      {/* [S4 adım 5] Perde KAV oldu (yalnız iOS 'padding'; Android Modal kendi penceresini daraltır)
-          ve kart yüksekliği %92 ile sınırlandı. Yatay telefonda (yükseklik 360-430) parola alanları
-          klavye açılınca ekran dışında kalıyordu; kart içeriği artık kaydırılabiliyor. */}
-      <KeyboardAvoidingView style={styles.perde} behavior={KAV_BEHAVIOR_MODAL}>
-        <Card style={styles.kart}>
-          <ScrollView
-            contentContainerStyle={styles.govde}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-          <Text style={styles.baslik}>
-            {olustur ? t("ayarlar.yedekParola.belirleBaslik") : t("ayarlar.yedekParola.girBaslik")}
-          </Text>
-          <Text style={styles.not}>
-            {olustur
-              ? t("ayarlar.yedekParola.belirleAciklama", { min: MIN_PAROLA })
-              : t("ayarlar.yedekParola.girAciklama")}
-          </Text>
-
-          <View style={styles.girisSatiri}>
-            <TextInput style={styles.giris} value={p1} onChangeText={setP1}
-              placeholder={olustur ? t("ayarlar.yedekParola.parolaEnAzYer", { min: MIN_PAROLA }) : t("ayarlar.yedekParola.parolaYer")}
-              placeholderTextColor={colors.textSubtle}
-              secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false}
-              accessibilityLabel={t("ayarlar.yedekParola.parolaEtiketi")} />
-            <TouchableOpacity onPress={() => setGizli((g) => !g)} style={styles.goz}
-              accessibilityRole="button"
-              accessibilityLabel={gizli ? t("ayarlar.yedekParola.goster") : t("ayarlar.yedekParola.gizle")}>
-              {gizli ? <Eye color={colors.textMuted} size={rs(16)} />
-                     : <EyeOff color={colors.textMuted} size={rs(16)} />}
-            </TouchableOpacity>
-          </View>
-
-          {olustur ? (
-            <TextInput style={styles.giris} value={p2} onChangeText={setP2}
-              placeholder={t("ayarlar.yedekParola.tekrarYer")} placeholderTextColor={colors.textSubtle}
-              secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false}
-              accessibilityLabel={t("ayarlar.yedekParola.tekrarEtiketi")} />
-          ) : null}
-
-          {kisa ? <Text style={styles.hata}>{t("ayarlar.yedekParola.enAz", { min: MIN_PAROLA })}</Text> : null}
-          {uyusmuyor ? <Text style={styles.hata}>{t("ayarlar.yedekParola.uyusmuyor")}</Text> : null}
-
-          <View style={styles.satirBtn}>
-            <TouchableOpacity style={[styles.birincil, !gecerli && styles.pasif]}
-              disabled={!gecerli} onPress={() => onSubmit(p1)}
-              accessibilityRole="button" accessibilityLabel={olustur ? t("ayarlar.yedekParola.olusturEtiketi") : t("ayarlar.yedekParola.devamEtiketi")}>
-              <Text style={styles.birincilText}>{olustur ? t("ayarlar.yedekParola.olustur") : t("ayarlar.yedekParola.devam")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.ikincil} onPress={onCancel}
-              accessibilityRole="button" accessibilityLabel={t("ortak.vazgec")}>
-              <Text style={styles.ikincilText}>{t("ortak.vazgec")}</Text>
-            </TouchableOpacity>
-          </View>
-          </ScrollView>
-        </Card>
-      </KeyboardAvoidingView>
-    </Modal>
+    <ScrollableModalCard
+      visible={visible}
+      onRequestClose={onCancel}
+      title={olustur ? t("ayarlar.yedekParola.belirleBaslik") : t("ayarlar.yedekParola.girBaslik")}
+      icon={<Lock />}
+      testID="yedek-parola"
+      footer={(
+        <ModalActions>
+          <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={onCancel} />
+          <Button size="lg" icon={olustur ? <Archive /> : <Check />} label={olustur ? t("ayarlar.yedekParola.olustur") : t("ayarlar.yedekParola.devam")}
+            accessibilityLabel={olustur ? t("ayarlar.yedekParola.olusturEtiketi") : t("ayarlar.yedekParola.devamEtiketi")} disabled={!gecerli} onPress={() => onSubmit(p1)} />
+        </ModalActions>
+      )}
+    >
+      <Text style={s.note}>{olustur ? t("ayarlar.yedekParola.belirleAciklama", { min: MIN_PAROLA }) : t("ayarlar.yedekParola.girAciklama")}</Text>
+      <TextField label={olustur ? t("ayarlar.yedekParola.parolaEnAzYer", { min: MIN_PAROLA }) : t("ayarlar.yedekParola.parolaYer")}
+        accessibilityLabel={t("ayarlar.yedekParola.parolaEtiketi")} icon={<Lock />} value={p1} onChangeText={setP1}
+        error={kisa ? t("ayarlar.yedekParola.enAz", { min: MIN_PAROLA }) : undefined} secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false} />
+      {olustur ? (
+        <TextField label={t("ayarlar.yedekParola.tekrarYer")} accessibilityLabel={t("ayarlar.yedekParola.tekrarEtiketi")} icon={<Lock />} value={p2} onChangeText={setP2}
+          error={uyusmuyor ? t("ayarlar.yedekParola.uyusmuyor") : undefined} secureTextEntry={gizli} autoCapitalize="none" autoCorrect={false} />
+      ) : null}
+      <View style={s.show}>
+        <Button variant="link" icon={gizli ? <Eye /> : <EyeOff />} label={gizli ? t("ayarlar.yedekParola.goster") : t("ayarlar.yedekParola.gizle")} onPress={() => setGizli((g) => !g)} />
+      </View>
+    </ScrollableModalCard>
   );
 }
 
-const styles = StyleSheet.create({
-  perde: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center",
-           justifyContent: "center", padding: spacing.md },
-  // gap karttan ScrollView içeriğine taşındı: kart artık yalnız kaydırıcıyı barındırıyor.
-  kart: { width: "100%", maxWidth: rs(440), maxHeight: "92%" },
-  govde: { gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(16), fontWeight: "800" },
-  not: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  girisSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  giris: { flex: 1, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
-           borderRadius: radius.md, color: colors.text, padding: spacing.sm,
-           fontSize: rf(14), minHeight: touch.min },
-  goz: { padding: spacing.sm, minHeight: touch.min, justifyContent: "center" },
-  hata: { color: colors.danger, fontSize: rf(12) },
-  satirBtn: { flexDirection: "row", gap: spacing.sm },
-  birincil: { flex: 1, backgroundColor: colors.cyan, borderRadius: radius.md,
-              paddingVertical: rs(11), alignItems: "center", minHeight: touch.min,
-              justifyContent: "center" },
-  pasif: { opacity: 0.5 },
-  birincilText: { color: "#04121F", fontWeight: "800", fontSize: rf(13) },
-  ikincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
-             paddingVertical: rs(11), paddingHorizontal: spacing.md, minHeight: touch.min,
-             justifyContent: "center" },
-  ikincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    note: { color: colors.text, fontSize: d.type.body },
+    show: { alignItems: "flex-start" },
+  });

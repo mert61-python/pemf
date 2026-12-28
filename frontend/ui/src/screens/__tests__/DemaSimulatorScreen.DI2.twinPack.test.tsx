@@ -154,10 +154,10 @@ describe("DI2 ikiz paketi — web", () => {
     let coz: (v: boolean) => void = () => {};
     mockKesif.mockReturnValue(new Promise<boolean>((ok) => (coz = ok)));
     const u = ciz();
-    expect(u.getByText(T("dema.baslik"))).toBeTruthy();
+    expect(u.getByText(T("dema.yukleniyor"))).toBeTruthy();
     expect(u.getByText(T("dema.egitimEtiketi"))).toBeTruthy();
     expect(cerceve(u).props.sandbox).toBeUndefined();
-    expect(cerceve(u).props.title).toBe("DEMA Simulator");
+    expect(cerceve(u).props.title).toBe(T("dema.baslik"));
     act(() => cerceve(u).props.onLoad());
     expect(son().postMessage.mock.calls[0][1]).toBe(KOKEN);
     u.unmount();

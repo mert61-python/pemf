@@ -102,6 +102,9 @@ async function ekran() {
 }
 
 describe("TreatmentHistoryScreen", () => {
+  // Araç satırı düğmelerin adını içerik en az 600 px iken yazar (dar düzen: TG2e.layout testleri).
+  beforeEach(() => setWindow(760, 1334, 2));
+  afterAll(() => setWindow(750, 1334, 2));
   it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar, satırda PDF + ⋮)", async () => {
     const u = await ekran();
     await disaAktarMenusunuAc(u);

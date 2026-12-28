@@ -3,7 +3,7 @@
  * INC-B-30 (Y670 — YÜKSEK, yayını tıkar; erken inceleme B:G5b-3c, 4 mercek): INC-B-23'ün `useKabinSurusu`'su "STM belirsiz" kolunu
  * `useStmUnknown(snapshot)` ile okuyordu — kilidin ömrü KULLANAN bileşeninki (`useState(false)`). SIRA: Kontrol › Manuel sürüş sürerken
  * STM USB'si koptu (bobinler `running:false`a normalleşir, durum BİLİNMİYOR) → SONRA AI Pro açılıp kart YENİ takıldı → kartın kilidi hiç
- * "çalışıyor" görmediği için `surus=false`: "Servis ›" / "Kabini hazırla" ETKİN, pencere açılınca ACİL DURDUR örtülüyordu (Y221).
+ * "çalışıyor" görmediği için `surus=false`: "Servis" / "Kabini hazırla" ETKİN, pencere açılınca ACİL DURDUR örtülüyordu (Y221).
  * SÖZLEŞME: kart uygulama boyu kilidi okur (`useLiveData().donanimBelirsiz` — sağlayıcıda, AccountMenu / useTeardownGuard ile aynı kaynak)
  * → belirsizken iki pencere de AÇILAMAZ, neden görünür. Pencere açıkken sürüş başlayıp STM koparsa pencerenin ACİL DURDUR'u kalır.
  * KARŞIT: hiç sürülmemiş (donanımsız) makinede STM çevrimdışı olması pencereyi kilitlemez (gürültü yok).
@@ -60,7 +60,7 @@ async function kart() {
   return e;
 }
 
-it("KRİTİK INC-B-30 (sıra): Manuel sürüşte STM koptu → SONRA kart takıldı → 'Servis ›' PASİF + neden görünür, pencere AÇILAMAZ", async () => {
+it("KRİTİK INC-B-30 (sıra): Manuel sürüşte STM koptu → SONRA kart takıldı → 'Servis' PASİF + neden görünür, pencere AÇILAMAZ", async () => {
   mockSnap = KOPUK;
   mockBelirsiz = true; // uygulama boyu kilit (sağlayıcı) sürüşü gördü
   const e = await kart();
@@ -101,7 +101,7 @@ it("KRİTİK INC-B-30 (sıra, web): Servis AÇIKKEN sürüş başlar, SONRA STM 
   expect(mockStop).toHaveBeenCalledTimes(1);
 });
 
-it("KARŞIT INC-B-30: hiç sürülmemiş makinede STM çevrimdışı (kilit yok) → 'Servis ›' ETKİN, pencere açılır", async () => {
+it("KARŞIT INC-B-30: hiç sürülmemiş makinede STM çevrimdışı (kilit yok) → 'Servis' ETKİN, pencere açılır", async () => {
   mockSnap = KOPUK;
   mockBelirsiz = false;
   const e = await kart();
@@ -120,7 +120,7 @@ function Uygulama({ snap, aiProAcik }: { snap: Record<string, unknown>; aiProAci
   return aiProAcik ? <CabinCalibrationCard model="petri" /> : null;
 }
 
-it("KRİTİK INC-B-32 GUV-1 (sıra): Ana Ekran'da Manuel sürüş → STM kopar → 'Yeni deney' → AI Pro: 'Servis ›' PASİF, pencere AÇILAMAZ", async () => {
+it("KRİTİK INC-B-32 GUV-1 (sıra): Ana Ekran'da Manuel sürüş → STM kopar → 'Yeni deney' → AI Pro: 'Servis' PASİF, pencere AÇILAMAZ", async () => {
   const e = render(<Uygulama snap={BOSTA} aiProAcik={false} />);
   await act(async () => {});
   e.rerender(<Uygulama snap={MANUEL} aiProAcik={false} />);
@@ -136,7 +136,7 @@ it("KRİTİK INC-B-32 GUV-1 (sıra): Ana Ekran'da Manuel sürüş → STM kopar 
   expect(e.queryByTestId("kabin-servisi")).toBeNull();
 });
 
-it("KARŞIT INC-B-32 GUV-1: hiç sürülmeden STM çevrimdışı → 'Yeni deney' → 'Servis ›' ETKİN (gürültü yok)", async () => {
+it("KARŞIT INC-B-32 GUV-1: hiç sürülmeden STM çevrimdışı → 'Yeni deney' → 'Servis' ETKİN (gürültü yok)", async () => {
   const e = render(<Uygulama snap={BOSTA} aiProAcik={false} />);
   await act(async () => {});
   e.rerender(<Uygulama snap={KOPUK} aiProAcik={false} />);

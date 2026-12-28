@@ -54,6 +54,8 @@ export interface ScrollableModalCardProps {
   onClose?: () => void;
   /** Başlıkta, X'in solunda duran düğmeler (`title` ile). */
   actions?: ReactNode;
+  /** Verilmezse `<testID>-close`. */
+  closeTestID?: string;
   /** Kendi başlığını çizen eski pencereler için; yeni pencere `title` verir. */
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
@@ -71,6 +73,10 @@ export interface ScrollableModalCardProps {
   altBosluk?: number;
   /** Seans sürerken de açılan pencere: telefon uygulamasında kabuğun ACİL DURDUR'unu örterdi → kendi çubuğunu çizer (Y221) ve kart onun üstünde kalır. */
   ownStop?: boolean;
+  /** Kartın DIŞINDA, pencerenin üstünde duran öğe: telefonda pencere kabuğun ACİL DURDUR'unu örter, kendi çubuğunu burada çizer. */
+  overlay?: ReactNode;
+  /** Üstüne başka pencere açılıp hemen gizlenen pencere için `false`: kapanış geçişi alttakini örtmesin. */
+  animate?: boolean;
 }
 
 export function ScrollableModalCard({
@@ -82,6 +88,7 @@ export function ScrollableModalCard({
   tone = "accent",
   onClose,
   actions,
+  closeTestID,
   header,
   footer,
   children,
@@ -93,6 +100,8 @@ export function ScrollableModalCard({
   accessibilityLabel,
   altBosluk: reserved = 0,
   ownStop,
+  overlay,
+  animate = true,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
@@ -120,7 +129,7 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
+    <Modal visible={visible} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
       <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
         <Pressable
@@ -150,7 +159,7 @@ export function ScrollableModalCard({
                 {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                 <Text style={s.title} accessibilityRole="header">{title}</Text>
                 {actions}
-                {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
+                {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
               </View>
             ) : null}
             {header ? <View style={s.header}>{header}</View> : null}
@@ -170,8 +179,15 @@ export function ScrollableModalCard({
         </Pressable>
       </KeyboardAvoidingView>
       {ownStop ? <ModalEmergencyStop onHeight={setStopSpace} /> : null}
+      {overlay}
     </Modal>
   );
+}
+
+/** Pencerenin alt düğmeleri: sağa yaslı tek satır, sığmayan alta iner. `footer` içine konur. */
+export function ModalActions({ children }: { children: ReactNode }) {
+  const s = useDesignStyles(createStyles);
+  return <View style={s.actions}>{children}</View>;
 }
 
 /** Çok kısa pencerede bile başlık + eylem satırı sığar. */
@@ -207,4 +223,5 @@ const createStyles = (d: Design) =>
       borderTopWidth: 1,
       borderTopColor: colors.line,
     },
+    actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.md },
   });

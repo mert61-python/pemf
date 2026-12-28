@@ -8,14 +8,15 @@ import { ondalikMetni } from "@/i18n/lang";
  * (yes / no, normal / abnormal, present / notpresent, good / poor). Tablo değerleri katalog ANAHTARIDIR (KURALLAR §4.5; kapalı küme, K-3 izni).
  * Tek kaynak: form (`AiHubScreen`) ve kaydın ayrıntısı (`aiDetail.detailRows`).
  */
-export const CKD_NUMERIC: { k: string; label: string }[] = [
-  { k: "age", label: "hasta.form.yasEtiketi" }, { k: "bp", label: "ai.ckd.alan.bp" },
-  { k: "sg", label: "ai.ckd.alan.sg" }, { k: "al", label: "ai.ckd.alan.al" },
-  { k: "su", label: "ai.ckd.alan.su" }, { k: "bgr", label: "ai.ckd.alan.bgr" },
-  { k: "bu", label: "ai.ckd.alan.bu" }, { k: "sc", label: "ai.ckd.alan.sc" },
-  { k: "sod", label: "ai.ckd.alan.sod" }, { k: "pot", label: "ai.ckd.alan.pot" },
-  { k: "hemo", label: "ai.ckd.alan.hemo" }, { k: "pcv", label: "ai.ckd.alan.pcv" },
-  { k: "wc", label: "ai.ckd.alan.wc" }, { k: "rc", label: "ai.ckd.alan.rc" },
+/** `ornek`: boş kutuda soluk yazan örnek değer. */
+export const CKD_NUMERIC: { k: string; label: string; ornek: string }[] = [
+  { k: "age", label: "hasta.form.yasEtiketi", ornek: "48" }, { k: "bp", label: "ai.ckd.alan.bp", ornek: "80" },
+  { k: "sg", label: "ai.ckd.alan.sg", ornek: "1.020" }, { k: "al", label: "ai.ckd.alan.al", ornek: "1" },
+  { k: "su", label: "ai.ckd.alan.su", ornek: "0" }, { k: "bgr", label: "ai.ckd.alan.bgr", ornek: "121" },
+  { k: "bu", label: "ai.ckd.alan.bu", ornek: "36" }, { k: "sc", label: "ai.ckd.alan.sc", ornek: "1.2" },
+  { k: "sod", label: "ai.ckd.alan.sod", ornek: "138" }, { k: "pot", label: "ai.ckd.alan.pot", ornek: "4.5" },
+  { k: "hemo", label: "ai.ckd.alan.hemo", ornek: "15.4" }, { k: "pcv", label: "ai.ckd.alan.pcv", ornek: "44" },
+  { k: "wc", label: "ai.ckd.alan.wc", ornek: "7800" }, { k: "rc", label: "ai.ckd.alan.rc", ornek: "5.2" },
 ];
 
 export const CKD_CATEGORICAL: { k: string; label: string; opts: [string, string][] }[] = [

@@ -4,10 +4,10 @@ import React from "react";
 import { render } from "@testing-library/react-native";
 import { PairingQrCode } from "@/components/domain/PairingQrCode";
 
-it("kod varken karekod ve ne yapılacağı yazar; kod gelmediyse ya da bozuksa hiçbir şey çizilmez", () => {
+// Ne yapılacağı kodun yanında yazar (`SettingsConnect.SHP7.web`).
+it("kod varken karekod çizilir ve adı okunur; kod gelmediyse ya da bozuksa hiçbir şey çizilmez", () => {
   const u = render(<PairingQrCode code="48NCY487" />);
   expect(u.getByLabelText("Eşleştirme karekodu")).toBeTruthy();
-  expect(u.getByText(/Karekodu okut/)).toBeTruthy();
   for (const bad of ["", "abc"]) {
     u.rerender(<PairingQrCode code={bad} />);
     expect(u.toJSON()).toBeNull();

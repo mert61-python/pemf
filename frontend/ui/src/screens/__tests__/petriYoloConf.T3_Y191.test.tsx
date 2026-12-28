@@ -54,6 +54,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 function formAlanlari(body: any): Record<string, string> {
   const cikti: Record<string, string> = {};
@@ -89,7 +90,7 @@ async function analiz(conf: number) {
   mockYanit = PETRI(conf);
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
   await waitFor(() => u.getByText("Değerlendir"));
   await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
@@ -111,7 +112,7 @@ it("KARŞIT (T3 · Y193): tespit güveni arayüzden ayarlanmadığı için sonu�
 it("KRİTİK (T3 · Y193): 'Tespit güveni' alanı arayüzde YOK (plaka kipinde YOLO yalnız ipucu; sunucu varsayılanı 0,6)", async () => {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
   await waitFor(() => u.getByLabelText("Kuyu skoru eşiği"));
   expect(u.queryByLabelText("Tespit güveni (conf)")).toBeNull();

@@ -55,7 +55,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -66,25 +66,28 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
+import { SlidersHorizontal } from "lucide-react-native";
 
 import { ControlScreen } from "@/screens/ControlScreen";
+import { colors } from "@/theme/tokens";
+import { textOf } from "./controlScreenKit";
 
 const renk = (el: { props: { style?: unknown } }) => (StyleSheet.flatten(el.props.style as never) as { color?: string } | undefined)?.color;
 
 describe("SHP-12 c (a) — Manuel sekme simgesi koyu zeminde görünür", () => {
-  it("KRİTİK: Manuel simgesi metin glifi (renkli emoji değil) ve sekme yazısıyla AYNI renkte; seçilince birlikte değişir", async () => {
+  it("KRİTİK: Manuel simgesi çizgi (renkli emoji değil); seçiliyken vurgu renginde, değilken sekme yazısıyla aynı renkte", async () => {
     render(<ControlScreen />);
     await act(async () => {});
     const sekme = screen.getByTestId("kontrol-sekme-manual");
-    const [simge, yazi] = sekme.findAll((n: { type: unknown; props: { children?: unknown } }) => n.type === "Text" && typeof n.props.children === "string") as never[];
-    expect((simge as { props: { children: string } }).props.children).toBe("⚙\uFE0E");
-    expect(renk(simge)).toBe(renk(yazi));
-    const seciliRenk = renk(simge);
+    expect(textOf(sekme)).toBe("Manuel"); // simge yazı glifi değil çizgi: emoji yazı tipine düşemez
+    const simgeRengi = () => sekme.findByType(SlidersHorizontal as never).props.color as string;
+    const yaziRengi = () => renk(screen.getByText("Manuel"));
+    expect(simgeRengi()).toBe(colors.accent);
+    expect(yaziRengi()).toBe(colors.text);
     fireEvent.press(screen.getByTestId("kontrol-sekme-automatic"));
     await act(async () => {});
-    const [simge2, yazi2] = screen.getByTestId("kontrol-sekme-manual").findAll((n: { type: unknown; props: { children?: unknown } }) => n.type === "Text" && typeof n.props.children === "string") as never[];
-    expect(renk(simge2)).toBe(renk(yazi2));
-    expect(renk(simge2)).not.toBe(seciliRenk);
+    expect(simgeRengi()).toBe(colors.textSecondary);
+    expect(yaziRengi()).toBe(simgeRengi());
   });
 });
 

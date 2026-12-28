@@ -6,7 +6,7 @@
  * `numberOfLines={1} adjustsFontSizeToFit` idi; react-native-web `adjustsFontSizeToFit`'i UYGULAMAZ, tek satır sınırı ise
  * CSS `text-overflow: ellipsis` olur → metin üç noktayla kesilir.
  *
- * SÖZLEŞME: yazı KISALTILMAZ ("🚨 EMERGENCY STOP" / "🚨 ACİL DURDUR" aynen) ve SATIR SINIRI YOKTUR — dar ekranda iki satıra
+ * SÖZLEŞME: yazı KISALTILMAZ ("EMERGENCY STOP" / "ACİL DURDUR" aynen) ve SATIR SINIRI YOKTUR — dar ekranda iki satıra
  * iner (ortalı); basış aynı işlevi çağırır (istekler bit bit aynı — `performEmergencyStop` değişmedi). Profil ekranındaki
  * büyük ACİL DURDUR barı (`GlobalEmergencyStop`) bu sözleşmenin dışında ve DEĞİŞMEZ (Y221).
  *
@@ -63,23 +63,23 @@ function kesilmez(p: MetinProps) {
   expect(StyleSheet.flatten(p.style)?.textAlign).toBe("center");
 }
 
-it("KRİTİK (EN, 360 px): '🚨 EMERGENCY STOP' tam metin, satır sınırı yok; basış aynı işlevi çağırır", async () => {
+it("KRİTİK (EN, 360 px): 'EMERGENCY STOP' tam metin, satır sınırı yok; basış aynı işlevi çağırır", async () => {
   await enYap();
   temel.onEmergencyStop.mockClear();
   const u = render(<SessionProgressCard {...temel} />);
-  kesilmez(u.getByText("🚨 EMERGENCY STOP").props as MetinProps);
+  kesilmez(u.getByText("EMERGENCY STOP").props as MetinProps);
   fireEvent.press(u.getByLabelText("Emergency stop — stop all coils immediately"));
   expect(temel.onEmergencyStop).toHaveBeenCalledTimes(1);
 });
 
-it("KRİTİK (EN): durdurulurken '🚨 STOPPING…' de kesilmez", async () => {
+it("KRİTİK (EN): durdurulurken 'STOPPING…' de kesilmez", async () => {
   await enYap();
   const u = render(<SessionProgressCard {...temel} stopping />);
-  kesilmez(u.getByText("🚨 STOPPING…").props as MetinProps);
+  kesilmez(u.getByText("STOPPING…").props as MetinProps);
 });
 
-it("KRİTİK (TR, 360 px): '🚨 ACİL DURDUR' tam metin, satır sınırı yok", () => {
+it("KRİTİK (TR, 360 px): 'ACİL DURDUR' tam metin, satır sınırı yok", () => {
   const u = render(<SessionProgressCard {...temel} />);
-  kesilmez(u.getByText("🚨 ACİL DURDUR").props as MetinProps);
+  kesilmez(u.getByText("ACİL DURDUR").props as MetinProps);
   expect(u.getByLabelText("Acil durdurma — tüm bobinleri anında durdur")).toBeTruthy();
 });

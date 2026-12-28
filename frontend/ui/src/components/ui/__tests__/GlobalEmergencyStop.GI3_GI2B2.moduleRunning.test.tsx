@@ -76,7 +76,7 @@ import type { RouteKey } from "@/types/domain";
 const SURUYOR = { durum: 200, govde: { etkin: "ornek", canli: true, hata: null, surucu: { bobin: true } } };
 const DURDU = { durum: 200, govde: { etkin: "ornek", canli: true, hata: null, surucu: { bobin: false } } };
 const kabuk = (rota: RouteKey, icerik: React.ReactNode) => (
-  <AppShell activeRoute={rota} title="T" subtitle="" onRouteChange={jest.fn()}>
+  <AppShell activeRoute={rota} onRouteChange={jest.fn()}>
     {icerik}
   </AppShell>
 );

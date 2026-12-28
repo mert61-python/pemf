@@ -13,6 +13,7 @@
 import {
   BIRLESIK_ANAHTARI,
   GIRDI_ANAHTARI,
+  NUMARALI_ANAHTARI,
   sahneSayfalari,
   varsayilanSayfa,
   VARSAYILAN_SAYFA_SIRASI,
@@ -174,4 +175,40 @@ test("KRITIK: petri anahtarlari (02_yolo_dets/03_yolo_masks) DUSURULMEZ", () => 
   const sayfalar = sahneSayfalari({ paneller: petri }, YEREL);
   expect(sayfalar.map((s) => s.k)).toEqual(petri.map((p) => p.k));
   expect(sayfalar.map((s) => s.ad)).toContain("Sınıflama");
+});
+
+// ============================================================================
+// Numaralı bulgular (`image_findings`): yazısız görüntü sonuç sayfasıdır, numaraları ekran çizer
+// ============================================================================
+describe("numaralı bulgular", () => {
+  const bulgular = { image_base64: "YAZISIZ", image_w: 640, image_h: 480 };
+
+  it("panelsiz modülde sonuç sayfası yazısız görüntüdür (çizili kopya ayrıca durmaz) ve açılışta o gösterilir", () => {
+    const s = sahneSayfalari({ image_base64: "CIZILI", image_w: 10, image_h: 10, image_findings: bulgular }, YEREL);
+    expect(s.map((x) => [x.k, x.uri, x.numarali])).toEqual([[GIRDI_ANAHTARI, YEREL, undefined], [BIRLESIK_ANAHTARI, "data:image/jpeg;base64,YAZISIZ", true]]);
+    expect([s[1].image_w, s[1].image_h]).toEqual([640, 480]);
+    expect(varsayilanSayfa(s)).toBe(1);
+  });
+
+  it("alanın kendi görüntüsü yoksa kök görüntü zaten yazısızdır → numaralar onun üstüne", () => {
+    const s = sahneSayfalari({ image_base64: "KOK", image_w: 10, image_h: 20, image_findings: { ...bulgular, image_base64: null } }, YEREL);
+    expect(s[1]).toMatchObject({ uri: "data:image/jpeg;base64,KOK", image_w: 10, image_h: 20, numarali: true });
+  });
+
+  it("KARŞIT: eski sunucu alanı göndermez → sonuç sayfası numarasız", () => {
+    expect(sahneSayfalari({ image_base64: "KOK" }, YEREL)[1].numarali).toBeUndefined();
+  });
+
+  it("panelli modülde girdinin hemen ardında ayrı sayfa; açılışta tahmin paneli değil o gösterilir", () => {
+    const s = sahneSayfalari({ paneller: YEDI_PANEL, image_findings: bulgular }, YEREL);
+    expect(s).toHaveLength(8);
+    expect(s.slice(0, 2).map((x) => x.k)).toEqual([GIRDI_ANAHTARI, NUMARALI_ANAHTARI]);
+    expect(varsayilanSayfa(s)).toBe(1);
+  });
+
+  it("yerel dosya yoksa (girdi sayfası yok) en başta; görüntüsü yoksa panellere sayfa eklenmez", () => {
+    expect(sahneSayfalari({ paneller: YEDI_PANEL, image_findings: bulgular }, null)[0].k).toBe(NUMARALI_ANAHTARI);
+    expect(sahneSayfalari({ paneller: YEDI_PANEL, image_findings: { ...bulgular, image_base64: null } }, YEREL)).toHaveLength(7);
+    expect(sahneSayfalari({ paneller: [{ k: GIRDI_ANAHTARI }], image_findings: bulgular }, null).map((x) => x.k)).toEqual([NUMARALI_ANAHTARI]);
+  });
 });

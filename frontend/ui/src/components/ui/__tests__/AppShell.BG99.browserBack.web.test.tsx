@@ -81,7 +81,7 @@ function Form() {
 const draw = (route: RouteKey, child: React.ReactNode = <Text>içerik</Text>) =>
   s.ciz(
     <ApprovalDialogProvider>
-      <AppShell activeRoute={route} title="T" subtitle="S" onRouteChange={navigate}>{child}</AppShell>
+      <AppShell activeRoute={route} onRouteChange={navigate}>{child}</AppShell>
     </ApprovalDialogProvider>,
   );
 /** Tarayıcının geri tuşu (jsdom geçmişi; popstate zamanlayıcıyla gelir). */

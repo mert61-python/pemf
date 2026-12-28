@@ -175,12 +175,12 @@ export function kesitEnBuyuk(satirlar: KesitHucresi[][]): number {
   return m;
 }
 
-/** Renk ölçeği (0 → 1): koyu mavi → camgöbeği → sarı → kırmızı (renk körlüğüne dayanıklı sıra, açık / koyu temada okunur). */
+/** Renk ölçeği (0 → 1), tasarım s. 30: koyu yeşilden açığa TEK renk — parlaklık değerle hep artar, renk körlüğünde de okunur; kırmızı yalnız
+ *  ACİL DURDUR'undur. */
 const _DURAKLAR: [number, [number, number, number]][] = [
-  [0, [30, 41, 99]],
-  [0.35, [14, 165, 233]],
-  [0.7, [250, 204, 21]],
-  [1, [220, 38, 38]],
+  [0, [26, 65, 68]],
+  [0.5, [96, 150, 146]],
+  [1, [222, 245, 238]],
 ];
 
 export function renk(oran: number): string {

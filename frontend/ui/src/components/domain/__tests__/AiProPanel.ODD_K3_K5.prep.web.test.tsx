@@ -2,7 +2,7 @@
 /**
  * ODD K-3 / K-4 / K-5 (ODK-B keşfi 18-11, sahip 14–15.png): hazırlık sürerken ana düğme pasif görünümlü "Hazırlanıyor…" idi (yalnız şeritte
  * küçük "Vazgeç"; düğmeye basmak hazırlığı YENİDEN başlatıyordu) → "Hazırlığı durdur" ve basınca hazırlık durur. Petride gecikme ipucu
- * "örneği" değil "plakayı" der. "✓ Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
+ * "örneği" değil "plakayı" der. "Konumlandı" yalnız önizleme / seans sürerken (seans bitince yeşil kalıyordu). Düzen `AP22` ile aynı.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -70,7 +70,7 @@ it("KRİTİK K-3: hazırlık sürerken GÖRÜNÜR 'Hazırlığı durdur' düğme
   // UX-084: araştırmada ana düğme hazırlıkta "Hazırlığı durdur" (kritik anahtarın DEĞERİ aynı; kedi ekranında AYNEN gösterilir — AiProPanel.UX084)
   const dugme = u.getByTestId("ai-pro-hazirlik-durdur");
   expect(dugme.props.accessibilityLabel).toBe("Hazırlığı durdur — kamera önizlemesi kapanır");
-  expect(metin(u)).toContain("⏹ Hazırlığı durdur");
+  expect(metin(u)).toContain("Hazırlığı durdur");
   const baslatOnce = mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/baslat").length;
   await act(async () => { fireEvent.press(dugme); });
   expect(mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/hazirlik/durdur").length).toBeGreaterThan(0);
@@ -92,9 +92,9 @@ it("KRİTİK K-5: petride 45 sn sonra gecikme ipucu 'plakayı' der ('örneği' D
   expect(metin(u)).not.toContain("örneği kabinin ortasına");
 });
 
-it("KRİTİK K-4: hazırlık / seans yokken '✓ Konumlandı' gösterilmez (sunucu önbelleği lokalize olsa da)", async () => {
+it("KRİTİK K-4: hazırlık / seans yokken 'Konumlandı' gösterilmez (sunucu önbelleği lokalize olsa da)", async () => {
   mockDurum = { active: false, localized: true, model: "petri" };
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />);
   await ilerle(3000);
-  expect(metin(u)).not.toContain("✓ Konumlandı");
+  expect(metin(u)).not.toContain("Konumlandı");
 });

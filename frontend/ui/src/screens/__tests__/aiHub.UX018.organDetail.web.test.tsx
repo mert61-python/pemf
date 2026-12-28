@@ -60,7 +60,6 @@ jest.mock("expo-linear-gradient", () => {
 
 import i18n from "i18next";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
-import { localeUpperCase } from "@/utils/localeUpperCase";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -108,42 +107,46 @@ const ORGAN = (r1: number, r2: number) => ({ status: "success", n_organs: 2, pos
   organs: [{ name: "kalp", reliability: r1, coord_cabin_cm: [1, 2, 3] }, { name: "akciger_sag", reliability: r2, coord_3d_cm: [4, 5, 6] }] });
 
 it("KRİTİK UX-018: en iyi organ %90 ama biri %30 → 'güvenilir' DENMEZ (düşük güven metni)", async () => {
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.3)]);
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.3)]);
   expect(govdeMetni()).toContain(T("ai.organ.dusukGuven"));
   expect(govdeMetni()).not.toContain(T("ai.organ.guvenilir"));
 });
 
 it("KARŞIT: bütün organlar ≥ %60 → 'güvenilir'", async () => {
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.6)]);
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.6)]);
   expect(govdeMetni()).toContain(T("ai.organ.guvenilir"));
 });
 
-it("KRİTİK UX-018: koordinatlar + teknik satır 'Ayrıntı ▸' katında — kapalı başlar, açılır, kapanır; organ adları HER ZAMAN görünür", async () => {
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.6)]);
+it("KRİTİK UX-018: koordinatlar + teknik satır 'Ayrıntı' katında — kapalı başlar, açılır, kapanır; organ adları HER ZAMAN görünür", async () => {
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.6)]);
   const teknik = T("ai.organ.teknik", { poz: "epnp", pnp: "1.2px" });
   expect(govdeMetni()).not.toContain(teknik);
   expect(govdeMetni()).not.toContain("(1.0, 2.0, 3.0) cm");
   expect(govdeMetni()).not.toContain(T("ai.organ.koordinatNotu"));
-  expect(govdeMetni()).toContain(localeUpperCase(T("ai.organ.ayrintiAc")));
-  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiAc")));
+  expect(govdeMetni()).toContain(T("ai.organ.ayrinti"));
+  await metneBas(s, T("ai.organ.ayrinti"));
   expect(govdeMetni()).toContain(teknik);
   expect(govdeMetni()).toContain("(1.0, 2.0, 3.0) cm");
   expect(govdeMetni()).toContain(T("ai.organ.koordinatNotu"));
-  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiKapat")));
+  await metneBas(s, T("ai.organ.ayrinti"));
   expect(govdeMetni()).not.toContain(teknik);
 });
 
 it("eski / GPU profili yanıtı poz ve PnP taşımıyorsa teknik satır '?' / '—' der (0 uydurulmaz)", async () => {
   const { pose_type: _p, pnp_residual_px: _r, ...eksik } = ORGAN(0.9, 0.6);
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [eksik]);
-  await metneBas(s, localeUpperCase(T("ai.organ.ayrintiAc")));
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [eksik]);
+  await metneBas(s, T("ai.organ.ayrinti"));
   expect(govdeMetni()).toContain(T("ai.organ.teknik", { poz: "?", pnp: "—" }));
 });
 
-it.each(["tr", "en"])("KRİTİK (DA-17 PUI-2 · %s): sonuç metni konumların / puanların kapalı katta olduğunu düğmenin GERÇEK adıyla söyler", (dil) => {
-  const kat = (k: string) => T(k, { lng: dil }).split(" —")[0]; // "Ayrıntı ▸" / "Details ▸"
-  expect(kat("ai.organ.ayrintiAc")).toMatch(/▸$/);
-  expect(T("ai.organ.guvenilir", { lng: dil })).toContain(`"${kat("ai.organ.ayrintiAc")}"`);
-  expect(T("ai.fgs.hafif.nokta1", { lng: dil })).toContain(`"${kat("ai.fgs.ayrintiAc")}"`);
-  for (const k of ["ai.organ.guvenilir", "ai.fgs.hafif.nokta1"]) expect(T(k, { lng: dil })).not.toMatch(/aşağı|below/i);
+it.each(["tr", "en"])("KRİTİK (DA-17 PUI-2 · %s): sonuç metni konumların kapalı katta olduğunu düğmenin GERÇEK adıyla söyler", (dil) => {
+  const kat = (k: string) => T(k, { lng: dil }).split(" —")[0].toLocaleLowerCase(dil); // "Ayrıntı — koordinatlar …" → "ayrıntı"
+  for (const [metin, dugme] of [
+    ["ai.organ.guvenilir", "ai.organ.ayrinti"], ["ai.petri.sonuc.kanserSiniflandi", "ai.petri.ayrinti"],
+  ]) {
+    expect(kat(dugme).length).toBeGreaterThan(3);
+    expect(T(metin, { lng: dil, count: 2 }).toLocaleLowerCase(dil)).toContain(kat(dugme));
+    expect(T(metin, { lng: dil, count: 2 })).not.toMatch(/aşağı|below/i);
+  }
+  expect(T("ai.fgs.hafif.metin", { lng: dil })).not.toMatch(/aşağı|below/i);
 });

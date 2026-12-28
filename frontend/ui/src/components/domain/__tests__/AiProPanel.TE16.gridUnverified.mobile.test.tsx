@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * TE-16 — MOBİL karşıt: telefon araştırma modeli (petri ızgarası) sürmez; kare yanıtı `izgaraDogrulanmadi` taşısa bile telefondaki kedi
- * metriği "✓ Bulundu" AYNEN (bayrak yalnız web panelinde). Düzen `AiProPanel.KA_KP10.recCloseKeepsPrep.mobile.test.tsx` ile aynı.
+ * metriği "Bulundu" AYNEN (bayrak yalnız web panelinde). Düzen `AiProPanel.KA_KP10.recCloseKeepsPrep.mobile.test.tsx` ile aynı.
  */
 let mockDurum: Record<string, unknown> = { active: false };
 jest.mock("@/services/apiClient", () => ({
@@ -69,7 +69,12 @@ it("KARŞIT TE-16 mobil: kare yanıtındaki ızgara bayrağı telefonda 'Doğrul
   const u = render(<AiProPanel />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro analiz ve öneri — kedi sürüşü kapalı")); });
-  for (let i = 0; i < 6; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
-  expect(u.queryByText(i18n.t("ai.pro.metrik.dogrulanmadi"))).toBeNull();
-  expect(u.queryAllByText(i18n.t("ai.pro.metrik.bulundu")).length).toBeGreaterThan(0);
+  // ölçüm paneli hazırlıkta çizilir; öneri gelince hazırlık biter → her adımda bakılır
+  let bulundu = 0;
+  for (let i = 0; i < 12; i++) {
+    await act(async () => { jest.advanceTimersByTime(500); await Promise.resolve(); });
+    expect(u.queryByText(i18n.t("ai.pro.metrik.dogrulanmadi"))).toBeNull();
+    bulundu += u.queryAllByText(i18n.t("ai.pro.metrik.bulundu")).length;
+  }
+  expect(bulundu).toBeGreaterThan(0);
 });

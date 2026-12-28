@@ -93,7 +93,7 @@ async function ciz() {
     else if (DUGME_ETIKETI.test(String(this.props?.accessibilityLabel ?? ""))) (cb as Olcum)(16, olcu.dugmeY, 352, olcu.dugmeH);
   });
   const u = render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <DashboardScreen />
     </AppShell>,
   );
@@ -159,7 +159,7 @@ describe("INC-G1-3 — görünürlük ölçüsü alt güvenli alanı (3 tuşlu g
     mockAlt = 48;
     await act(async () => {
       u.rerender(
-        <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+        <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
           <DashboardScreen />
         </AppShell>,
       );

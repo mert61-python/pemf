@@ -75,7 +75,7 @@ it("KRİTİK: plan dışı bobin için 'Bobin X AI Pro planından çıkarıldı'
   expect(m).toContain("Bobin 2 AI Pro planından çıkarıldı");
   expect(m).toContain("Bobin 6 AI Pro planından çıkarıldı");
   expect(m).not.toContain("sürülmedi");
-  expect(m).toContain("31%"); // bobin 1 sürüyor
+  expect(m).toContain("%31"); // bobin 1 sürüyor
 });
 
 it("KARŞIT: plan dışı bobin yoksa uyarı satırı YOK", async () => {

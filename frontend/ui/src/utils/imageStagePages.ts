@@ -50,10 +50,14 @@ export interface SahneSayfasi {
   /** Kodlanan karenin boyutu — oran kilidi ve 1:1 zoom basamağı bunu okur. */
   image_w?: number | null;
   image_h?: number | null;
+  /** Yazısız sonuç görüntüsü: bulguların numarasını ekran çizer. */
+  numarali?: boolean;
 }
 
 /** Girdi panelinin anahtarı — yerel dosyayla DEĞİŞTİRİLEN tek panel. */
 export const GIRDI_ANAHTARI = "01_input";
+/** Panelli modülde sunucunun yazısız sonuç görüntüsü (`image_findings`). */
+export const NUMARALI_ANAHTARI = "numbered";
 /** Mozaik panelin anahtarı. */
 export const BIRLESIK_ANAHTARI = "07_combined";
 
@@ -78,10 +82,16 @@ interface YanitBenzeri {
   image_base64?: string | null;
   image_w?: number | null;
   image_h?: number | null;
+  /** Numaralı bulgular: görüntüsü varsa sonuç sayfası odur (yazısız; numaraları ekran çizer). */
+  image_findings?: { image_base64?: string | null; image_w: number; image_h: number } | null;
 }
 
 function _dataUri(b64: string): string {
   return `data:image/jpeg;base64,${b64}`;
+}
+
+function sonucSayfasi(k: string, b64: string, { image_w, image_h }: Pick<YanitBenzeri, "image_w" | "image_h">, numarali: boolean): SahneSayfasi {
+  return { k, ad: sonucAdi(), uri: _dataUri(b64), image_w, image_h, ...(numarali ? { numarali } : null) };
 }
 
 /**
@@ -99,6 +109,7 @@ function _dataUri(b64: string): string {
 export function sahneSayfalari(yanit: YanitBenzeri | null | undefined, yerelUri: string | null | undefined): SahneSayfasi[] {
   const sayfalar: SahneSayfasi[] = [];
   const paneller = yanit?.paneller;
+  const bulgular = yanit?.image_findings;
 
   if (Array.isArray(paneller) && paneller.length > 0) {
     for (const p of paneller) {
@@ -130,20 +141,16 @@ export function sahneSayfalari(yanit: YanitBenzeri | null | undefined, yerelUri:
         image_h: p.image_h,
       });
     }
+    // Numaralı görüntü girdinin hemen ardındadır ve açılışta o gösterilir (`varsayilanSayfa`).
+    if (bulgular?.image_base64) sayfalar.splice(sayfalar[0]?.k === GIRDI_ANAHTARI ? 1 : 0, 0, sonucSayfasi(NUMARALI_ANAHTARI, bulgular.image_base64, bulgular, true));
     return sayfalar;
   }
 
   // Panelsiz yol: Girdi + Sonuç.
   if (yerelUri) sayfalar.push({ k: GIRDI_ANAHTARI, ad: girdiSayfaAdi(), uri: yerelUri });
-  if (yanit?.image_base64) {
-    sayfalar.push({
-      k: BIRLESIK_ANAHTARI,
-      ad: sonucAdi(),
-      uri: _dataUri(yanit.image_base64),
-      image_w: yanit.image_w,
-      image_h: yanit.image_h,
-    });
-  }
+  // Numaralı bulguların yazısız görüntüsü varsa sonuç sayfası odur: kökteki çizili görüntünün üstündeki yabancı yazılar numaraların altında kalmaz.
+  const sonuc = bulgular?.image_base64 ? bulgular : yanit;
+  if (sonuc?.image_base64) sayfalar.push(sonucSayfasi(BIRLESIK_ANAHTARI, sonuc.image_base64, sonuc, !!bulgular));
   return sayfalar;
 }
 
@@ -155,6 +162,8 @@ export function sahneSayfalari(yanit: YanitBenzeri | null | undefined, yerelUri:
  */
 export function varsayilanSayfa(sayfalar: SahneSayfasi[]): number {
   if (!sayfalar.length) return 0;
+  const numarali = sayfalar.findIndex((s) => s.numarali);
+  if (numarali >= 0) return numarali;
   for (const tercih of VARSAYILAN_SAYFA_SIRASI) {
     const i = sayfalar.findIndex((s) => s.k === tercih);
     if (i >= 0) return i;

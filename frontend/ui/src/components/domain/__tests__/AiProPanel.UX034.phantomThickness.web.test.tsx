@@ -94,7 +94,7 @@ async function panel() {
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
   return u;
 }
-const NEDEN = "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları ▸";
+const NEDEN = "Önce fantom kalınlığını girin — Kabin kalibrasyonu › Örnek ayarları";
 
 it("UX-034: fantom kalınlığı YOK → başlat PASİF + neden; basılsa da hazırlık BAŞLAMAZ (web: /ai/pro/hazirlik/baslat GİTMEZ)", async () => {
   mockFantomEksik = true;

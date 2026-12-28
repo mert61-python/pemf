@@ -58,6 +58,13 @@ describe("Pencere · yaprak", () => {
     expect(card().maxWidth).toBe(520);
   });
 
+  it("`animate` kapalıyken pencere geçişsiz açılır ve gizlenir (üstüne açılan soruyu örtmesin)", () => {
+    const u = render(show());
+    expect(motionOf()).toBe("fade");
+    u.rerender(show({ animate: false, align: "bottom" }));
+    expect(motionOf()).toBe("none");
+  });
+
   it("`auto`: telefonda alttan açılan yaprak (tam en, alt köşeler düz), bilgisayarda ortada pencere", () => {
     const u = render(show({ align: "auto" }));
     expect([motionOf(), card().borderBottomLeftRadius]).toEqual(["fade", undefined]);

@@ -52,7 +52,7 @@ it("KRİTİK: işaret pozu hatası Doğrula panelinde SARI eylem notu (plaka bul
   const e = await dogrulaKaresi({ gecerli: false, neden: "hata", eylem: HATA, yazildi: false });
   const not = e.getByTestId("kabin-kalibrasyonu-isaret-hata");
   expect(not.props.children).toBe(HATA);
-  expect((StyleSheet.flatten(not.props.style) as { color?: string }).color).toBe(colors.warning);
+  expect((StyleSheet.flatten(not.props.style) as { color?: string }).color).toBe(colors.warn);
   expect(e.getByTestId("kabin-kalibrasyonu-kare")).toBeTruthy();
 });
 

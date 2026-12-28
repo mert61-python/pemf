@@ -1,12 +1,13 @@
 // Author: mertaygn, cglrgrkn
 /**
- * [Gösterim kipi] (INC-A-64 (3), senaryo §9) — profil seçim ekranında. Gösterimin ilk adımının profiliyle açılır; bitince / çıkılınca yeniden
- * bu ekrana dönülür (profil SEÇİLMİŞ sayılmaz). Gerçek cihaz sürerken / kilitliyken soluktur ve nedenini yazar. Oynatılacak adım yoksa çizilmez.
+ * [Gösterim kipi] (INC-A-64 (3), senaryo §9; tasarım s. 126) — profil seçim ekranında. Gösterimin ilk adımının profiliyle açılır; bitince / çıkılınca yeniden
+ * bu ekrana dönülür (profil SEÇİLMİŞ sayılmaz). Gerçek cihaz sürerken / kilitliyken kapalıdır ve nedenini yazar. Oynatılacak adım yoksa çizilmez.
  */
-import { Presentation } from "lucide-react-native";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { CirclePlay, Play } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useOgreticiCihazi } from "@/tutorial/device";
@@ -14,7 +15,6 @@ import { engelMetni } from "@/tutorial/blockText";
 import { gosterimBolumu, gosterimIste } from "@/tutorial/demo";
 import { useTanitimEngeli } from "@/tutorial/tourCard";
 import { installedModes } from "@/services/installedProfiles";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 
 export function DemoButton() {
   const { t } = useTranslation();
@@ -25,28 +25,17 @@ export function DemoButton() {
   const gosterim = gosterimBolumu(cihaz, installedModes());
   if (!gosterim) return null;
   return (
-    <View style={styles.kap}>
-      <TouchableOpacity style={[styles.dugme, !!engel && styles.soluk]} disabled={!!engel} testID="gosterim-kipi" accessibilityRole="button"
-        accessibilityState={{ disabled: !!engel }}
-        onPress={() => {
-          gosterimIste();
-          setUserMode(gosterim.adimlar[0].profil);
-        }}>
-        <Presentation size={18} color={colors.text} />
-        <Text style={styles.yazi}>{t("ogretici.gosterim.dugme")}</Text>
-      </TouchableOpacity>
-      <Text style={styles.aciklama}>{engel ? engelMetni(t, engel) : t("ogretici.gosterim.aciklama")}</Text>
-    </View>
+    <Notice
+      icon={<Play />}
+      title={t("ogretici.gosterim.dugme")}
+      text={engel ? engelMetni(t, engel) : t("ogretici.gosterim.aciklama")}
+      action={
+        <Button variant="secondary" icon={<CirclePlay />} label={t("ogretici.gosterim.dugme")} disabled={!!engel} testID="gosterim-kipi"
+          onPress={() => {
+            gosterimIste();
+            setUserMode(gosterim.adimlar[0].profil);
+          }} />
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  kap: { alignItems: "center", gap: spacing.xs, marginTop: spacing.xl },
-  dugme: {
-    minHeight: touch.min, flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.lg,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgAlt,
-  },
-  soluk: { opacity: 0.45 },
-  yazi: { color: colors.text, fontSize: typography.body, fontWeight: "700" },
-  aciklama: { color: colors.textMuted, fontSize: typography.small, textAlign: "center" },
-});

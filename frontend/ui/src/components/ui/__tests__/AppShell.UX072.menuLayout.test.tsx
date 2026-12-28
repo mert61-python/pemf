@@ -47,7 +47,7 @@ type ReactTestInstance = ReturnType<ReturnType<typeof render>["getByTestId"]>;
 
 const ciz = (aktif: RouteKey = "dashboard", git = jest.fn()) =>
   render(
-    <AppShell activeRoute={aktif} title="T" subtitle="S" onRouteChange={git}>
+    <AppShell activeRoute={aktif} onRouteChange={git}>
       <Text>içerik</Text>
     </AppShell>,
   );
@@ -157,10 +157,13 @@ describe("UX-111 / UX-109 — telefon alt menüsü", () => {
     expect(u.getByText("Çıkış Yap")).toBeTruthy();
   });
 
-  it("veteriner telefonda başlıktaki Ayarlar dişlisi KALIR (Ayarlar çekmecede — tek dokunuş yolu)", () => {
+  // Onaylı tasarım (s. 140): telefonun üst çubuğunda dişli yok; Ayarlar çekmecede, iki dokunuş.
+  it("KRİTİK: veteriner telefonda Ayarlar 'Daha Fazla' çekmecesinde; başlıkta ikinci bir Ayarlar düğmesi yok", () => {
     mockKabuk = "bottom";
     const u = ciz();
-    expect(u.getAllByLabelText("Ayarlar").filter((n) => n.props.testID !== "menu-settings").length).toBeGreaterThan(0);
+    expect(u.queryAllByLabelText("Ayarlar")).toHaveLength(0);
+    fireEvent.press(u.getByTestId("menu-daha-fazla"));
+    expect(u.getAllByLabelText("Ayarlar").map((n) => n.props.testID)).toEqual(["menu-settings"]);
   });
 });
 

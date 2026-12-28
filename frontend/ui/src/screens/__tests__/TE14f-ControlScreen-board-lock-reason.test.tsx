@@ -54,6 +54,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { openCoilRows, textOf } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -79,10 +80,11 @@ async function manuelEkran() {
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
   return u;
 }
-const neden = (u: ReturnType<typeof render>, id: number) => {
-  const d = u.queryByTestId(`bobin-kilit-nedeni-${id}`);
-  return d ? String(d.props.children) : null;
-};
+/** Neden bobin tablosunun üstünde BİR kez yazar (`queryByTestId` ikincisini bulursa düşer). */
+const neden = (u: ReturnType<typeof render>) => textOf(u.queryByTestId("kontrol-kart-kilidi"));
+/** Satırların kendi Başlat / Uygula düğmeleri (hepsi kilitli mi). */
+const satirKilitleri = (u: ReturnType<typeof render>) =>
+  u.getAllByLabelText(T("kontrol.panel.guncelleEtiketi")).map((d) => d.props.accessibilityState?.disabled === true);
 const TOPLU = () => T("kontrol.ekran.kartKilidiToplu", { toplu: T("kontrol.ekran.topluBaslat"), uygula: T("kontrol.ekran.parametreleriUygula") });
 const BOBIN = () => T("kontrol.ekran.kartKilidiBobin", { uygula: T("kontrol.ekran.parametreleriUygula") });
 
@@ -94,53 +96,57 @@ beforeEach(() => {
   mockApiPost.mockResolvedValue({ status: "success" });
 });
 
-it("KRİTİK TE-14 (f): Toplu Başlat seansında HER kilitli kart nedeni + yolu GERÇEK düğme adlarıyla yazar", async () => {
+it("KRİTİK TE-14 (f): Toplu Başlat seansında satırlar kilitli; tablonun üstünde neden + yol GERÇEK düğme adlarıyla yazar", async () => {
   seans("toplu");
   const u = await manuelEkran();
-  for (const id of IDLER) expect(neden(u, id)).toBe(TOPLU());
-  expect(neden(u, 1)).toContain("\"▶ Toplu Başlat\"");
-  expect(neden(u, 1)).toContain("\"🔄 Parametreleri Uygula\"");
-  // Anılan düğmeler ekranda gerçekten var
-  expect(u.getByText(T("kontrol.ekran.topluBaslat"))).toBeTruthy();
+  expect(neden(u)).toBe(TOPLU());
+  expect(neden(u)).toContain("\"Toplu Başlat\"");
+  expect(neden(u)).toContain("\"Parametreleri Uygula\"");
+  expect(u.queryAllByLabelText(T("kontrol.panel.guncelleEtiketi"))).toHaveLength(0); // satır değerleri kullanılmıyor → düğmesi de yok
+  // Anılan düğme ekranda gerçekten var ve basılabilir
+  expect(u.getByTestId("kontrol-parametreleri-uygula").props.accessibilityState?.disabled).toBeFalsy();
   expect(u.getByText(T("kontrol.ekran.parametreleriUygula"))).toBeTruthy();
 });
 
-it("TE-14 (f): Bobin Ayarlarıyla Başlat seansında girişler açık — kart yalnız KENDİ düğmesinin kilidini söyler", async () => {
+it("TE-14 (f): Bobin Ayarlarıyla Başlat seansında girişler açık — yalnız satırların KENDİ düğmesinin kilidi söylenir", async () => {
   seans("bobin");
   const u = await manuelEkran();
-  expect(neden(u, 3)).toBe(BOBIN());
-  expect(neden(u, 3)).not.toContain(T("kontrol.ekran.topluBaslat"));
+  openCoilRows(u);
+  expect(satirKilitleri(u)).toEqual(IDLER.map(() => true));
+  expect(u.getAllByLabelText(T("kontrol.panel.frekansHz")).slice(1).every((g) => g.props.editable)).toBe(true);
+  expect(neden(u)).toBe(BOBIN());
+  expect(neden(u)).not.toContain(T("kontrol.ekran.topluBaslat"));
 });
 
-it("KARŞIT TE-14 (f): seans yokken kart kilitli değil → neden satırı YOK", async () => {
+it("KARŞIT TE-14 (f): seans yokken satırlar kilitli değil → neden satırı YOK", async () => {
   const u = await manuelEkran();
-  for (const id of IDLER) expect(neden(u, id)).toBeNull();
+  expect(neden(u)).toBeNull();
 });
 
 it("KARŞIT TE-14 (f): kilit BAĞLANTIDAN geliyorsa (STM çevrimdışı) seans nedeni yazılmaz", async () => {
   seans("toplu");
   mockSnap = snap("offline");
   const u = await manuelEkran();
-  expect(neden(u, 1)).toBeNull();
+  expect(neden(u)).toBeNull();
   expect(u.getAllByText(T("kontrol.panel.bobinBagliDegil")).length).toBeGreaterThan(0);
 });
 
 it("GEÇ GELEN VERİ TE-14 (f): başlatma türü sonradan 'toplu' öğrenilir → neden yeniden hesaplanır; seans bitince kalkar", async () => {
   seans(null);
   const u = await manuelEkran();
-  expect(neden(u, 2)).toBe(BOBIN());
+  expect(neden(u)).toBe(BOBIN());
   seans("toplu");
   u.rerender(<ControlScreen />);
   await act(async () => {});
-  expect(neden(u, 2)).toBe(TOPLU());
+  expect(neden(u)).toBe(TOPLU());
   mockAktif = false;
   mockTedavi = null;
   u.rerender(<ControlScreen />);
   await act(async () => {});
-  expect(neden(u, 2)).toBeNull();
+  expect(neden(u)).toBeNull();
 });
 
-it("TE-14 (f): kilitliyken de kartın Durdur'u çalışır (durdurma hiçbir kapıya bağlanmaz)", async () => {
+it("TE-14 (f): kilitliyken de satırın Durdur'u çalışır (durdurma hiçbir kapıya bağlanmaz)", async () => {
   seans("toplu");
   const u = await manuelEkran();
   mockApiPost.mockClear();
@@ -153,7 +159,7 @@ it("TE-14 (f) EN: the lock reason in English", async () => {
   try {
     seans("toplu");
     const u = await manuelEkran();
-    expect(neden(u, 1)).toContain("Card locked — the session was started with \"▶ Bulk Start\"");
+    expect(neden(u)).toContain("Rows locked — the session was started with \"Bulk Start\"");
   } finally {
     await act(async () => { await i18n.changeLanguage("tr"); });
   }

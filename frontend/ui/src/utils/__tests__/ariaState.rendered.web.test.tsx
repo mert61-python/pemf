@@ -6,9 +6,10 @@
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 
 import React, { useState } from "react";
+import { Settings } from "lucide-react-native";
 import { Chip } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
-import { SettingsSections } from "@/components/domain/SettingsSections";
+import { ShellNavButton } from "@/components/ui/ShellNavButton";
 import { KosulSecici } from "@/components/domain/RunCondition";
 import { Sahne } from "../../context/__tests__/operatorRig";
 
@@ -30,9 +31,9 @@ it("a chip is announced as pressed / not pressed and follows the choice", async 
 });
 
 it("a menu item says 'current page', not 'pressed'", async () => {
-  await s.ciz(<SettingsSections bolumler={["hesap", "hakkinda"]} secili="hakkinda" onSec={() => undefined} etiket={(b) => b} yanYana={false} />);
-  expect(aria(el("ayar-bolum-hakkinda"))).toEqual({ "aria-current": "page" });
-  expect(aria(el("ayar-bolum-hesap"))).toEqual({});
+  await s.ciz(<>{[true, false].map((on) => <ShellNavButton key={String(on)} label="Ayarlar" active={on} onPress={() => undefined} place="sidebar" icon={Settings} testID={`menu-${on}`} />)}</>);
+  expect(aria(el("menu-true"))).toEqual({ "aria-current": "page" });
+  expect(aria(el("menu-false"))).toEqual({});
 });
 
 it("a one-of-several choice is announced as checked / not checked", async () => {

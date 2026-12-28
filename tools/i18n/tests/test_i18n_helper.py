@@ -53,15 +53,15 @@ def test_EN_bos_anahtar_metni_GORUNUR_SAYMAZ(monkeypatch):
     monkeypatch.setattr(iy, "katalog", sahte)
     assert not iy.gorunen_metin_var(GES, "bağlantı yok"), "yarım çeviri (EN boş) ölçütü geçememeli"
     with pytest.raises(AssertionError, match="EN değeri BOŞ"):
-        iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "🚨 ACİL DURDUR (bağlantı yok)")
+        iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "ACİL DURDUR (bağlantı yok)")
 
 
 def test_metin_kapisi_yanlis_anahtar_ve_yanlis_TR_KIRMIZI():
-    iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "🚨 ACİL DURDUR (bağlantı yok)")
+    iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "ACİL DURDUR (bağlantı yok)")
     with pytest.raises(AssertionError, match="KULLANMIYOR"):
         iy.metin_kapisi(GES, "guvenlik.acilDurdur.olmayan", "x")
     with pytest.raises(AssertionError, match="TR değeri değişmiş"):
-        iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "🚨 ACİL DURDUR (bağlantı kesik)")
+        iy.metin_kapisi(GES, "guvenlik.acilDurdur.dugmeBaglantiYok", "ACİL DURDUR (bağlantı kesik)")
 
 
 def test_gorunur_satir_NSIS_iletisini_TR_degeriyle_acar():

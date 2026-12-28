@@ -86,7 +86,7 @@ const SERIT = {
 describe("KD-3a sabit düzlem rozeti", () => {
   it("TR: ölçüldü / kapı eylemi / örnek aranıyor — ArUco metni YOK", () => {
     const olc = metin(render(<CalibrationBadge yontem="sabit_duzlem" localized />));
-    expect(olc).toBe("3B konum: kabin kalibrasyonuyla ölçüldü ✓");
+    expect(olc).toBe("3B konum: kabin kalibrasyonuyla ölçüldü");
     const eng = metin(render(<CalibrationBadge yontem="sabit_duzlem" kapiEylem={EYLEM_TR} />));
     expect(eng).toBe(`Konum ölçülemedi — ${EYLEM_TR}`);
     const bek = metin(render(<CalibrationBadge yontem="sabit_duzlem" />));
@@ -97,7 +97,7 @@ describe("KD-3a sabit düzlem rozeti", () => {
   it("EN: measured / gate action / looking for the sample", async () => {
     await enYap();
     expect(metin(render(<CalibrationBadge yontem="sabit_duzlem" localized />))).toBe(
-      "3D position: measured with the cabin calibration ✓",
+      "3D position: measured with the cabin calibration",
     );
     expect(metin(render(<CalibrationBadge yontem="sabit_duzlem" kapiEylem={EYLEM_EN} />))).toBe(
       `Position not measured — ${EYLEM_EN}`,
@@ -108,7 +108,7 @@ describe("KD-3a sabit düzlem rozeti", () => {
   });
 
   it("KARŞIT: ArUco kipi değişmedi (aruco_pnp doğrulandı, pixel kare kod uyarısı)", () => {
-    expect(metin(render(<CalibrationBadge yontem="aruco_pnp" />))).toBe("3B konum: kabin işaretiyle doğrulandı ✓");
+    expect(metin(render(<CalibrationBadge yontem="aruco_pnp" />))).toBe("3B konum: kabin işaretiyle doğrulandı");
     expect(metin(render(<CalibrationBadge yontem="pixel" kapiEylem={EYLEM_TR} />))).toContain("kare kod");
   });
 
@@ -125,7 +125,7 @@ describe("KD-3a sabit düzlem rozeti", () => {
     );
     fireEvent.press(u.getByTestId("ai-onay-ayrintilar-ac")); // UX-037 (G5b-3b): konum rozeti araştırmada "Ayrıntılar ▸" katında
     const m = metin(u);
-    expect(m).toContain("3B konum: kabin kalibrasyonuyla ölçüldü ✓");
+    expect(m).toContain("3B konum: kabin kalibrasyonuyla ölçüldü");
     expect(m).not.toContain("kare kod");
   });
 });
@@ -133,14 +133,14 @@ describe("KD-3a sabit düzlem rozeti", () => {
 describe("KD-3a araştırma şeridi (sabit düzlem)", () => {
   it("TR: kapı FİZİKSEL nedenle kestiyse NEDEN + EYLEM (plaka bulundu, konum kalibrasyonda kesildi)", () => {
     expect(asamaMetniArastirma({ ...SERIT, yontem: "sabit_duzlem", kapiEylem: EYLEM_TR })).toBe(
-      `⚠️ Kuyu konumu ölçülemedi — ${EYLEM_TR}`,
+      `Kuyu konumu ölçülemedi — ${EYLEM_TR}`,
     );
   });
 
   it("EN: gate action", async () => {
     await enYap();
     expect(asamaMetniArastirma({ ...SERIT, yontem: "sabit_duzlem", kapiEylem: EYLEM_EN })).toBe(
-      `⚠️ Kuyu position not measured — ${EYLEM_EN}`,
+      `Kuyu position not measured — ${EYLEM_EN}`,
     );
   });
 

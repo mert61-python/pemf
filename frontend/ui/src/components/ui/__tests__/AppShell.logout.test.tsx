@@ -69,7 +69,7 @@ const coils = (runningIds: number[]) =>
 
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={mockRouteChange}>
+    <AppShell activeRoute="dashboard" onRouteChange={mockRouteChange}>
       <Text>içerik</Text>
     </AppShell>
   );

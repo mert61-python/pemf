@@ -96,7 +96,7 @@ describe("düğme", () => {
     gosterimKaydet("masaustu", GOSTERIM);
     mockGercek = { snapshot: { activeTreatment: { isActive: true } }, donanimBelirsiz: false };
     const u = await ciz();
-    expect(u.getByTestId("gosterim-kipi").props.accessibilityState).toEqual({ disabled: true });
+    expect(u.getByTestId("gosterim-kipi").props.accessibilityState).toMatchObject({ disabled: true });
     expect(u.queryAllByText("Seans bitince açılır")).toHaveLength(1);
     await bas(u);
     expect(kip.userMode).toBeNull();

@@ -2,8 +2,12 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef, useCallback, useMemo } from "react";
 import { StyleSheet, Text, View, Animated, AccessibilityInfo } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CheckCircle, AlertCircle, Info } from "lucide-react-native";
-import { colors, radius, spacing, typography, rs, touch } from "@/theme/tokens";
+import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
+import { bottomMenuSpace, STOP_BAR_GAP, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
+import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
@@ -33,6 +37,13 @@ export const TOST_AZAMI_MS = 20_000;
 export const tostSuresi = (metin: string): number =>
   Math.min(TOST_AZAMI_MS, Math.max(TOST_ASGARI_MS, TOST_ILK_BAKIS_MS + metin.length * TOST_KARAKTER_MS));
 
+/** Zemin panel rengi, tür kenarda ve simgede (tasarım s. 5): renkli zeminde beyaz yazı okunmuyordu (yeşilde 2,3:1). */
+const TONES: Record<ToastType, { edge: string; symbol: string; Icon: LucideIcon }> = {
+  success: { edge: colors.good, symbol: colors.good, Icon: CircleCheck },
+  error: { edge: colors.dangerLine, symbol: colors.dangerText, Icon: CircleX },
+  info: { edge: colors.controlLine, symbol: colors.accent, Icon: Info },
+};
+
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 export function useToast() {
@@ -43,14 +54,15 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const s = useDesignStyles(createStyles);
   // UX-107 (telefon): tost başlığın TAMAMINI 4 sn örtüyordu (zil / dişli / profil dokunulamıyordu) → alt menü kabuğunda ALTTA, alt
   // menünün ve yüzen ACİL DURDUR yerinin üstünde (çubuğu örtmez). Masaüstü / rayda (alt menü yok) üstte kalır.
   const responsive = useResponsive();
   const altta = responsive.shellKind === "bottom";
   const klavye = useKeyboard();
-  // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (spacing.md) AŞMAZ — +20 tostu
+  // INC-A-1 (G5K-GY-1): altta giriş / çıkış kayması tost ile ACİL DURDUR çubuğu arasındaki boşluğu (`STOP_BAR_GAP`) AŞMAZ — +20 tostu
   // çubuğun üst ≈ 8 px'ine bindiriyordu.
-  const kayma = altta ? spacing.md : -20;
+  const kayma = altta ? STOP_BAR_GAP : -20;
   const kaymaRef = useRef(kayma);
   kaymaRef.current = kayma;
   const [gelen, setToast] = useState<ToastMessage | null>(null);
@@ -118,14 +130,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
-  const altPay = klavye.acik ? klavye.yukseklik : responsive.isShort ? rs(60) : rs(76);
-  const altBosluk = insets.bottom + altPay + Math.max(touch.min, rs(52)) + 2 * spacing.md;
-  const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, touch.min) : 0;
+  const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
+  const altBosluk = insets.bottom + altPay + STOP_BAR_MIN_HEIGHT + 2 * STOP_BAR_GAP;
+  const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
+  const tone = toast ? TONES[toast.type] : null;
 
   return (
     <ToastContext.Provider value={contextValue}>
       <AltTostBandi.Provider value={bant}>{children}</AltTostBandi.Provider>
-      {toast && (
+      {toast && tone && (
         // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
         // 3+ saniye boyunca altındaki AppShell başlık kontrollerini (profil çipi, bildirimler,
         // yeniden bağlan) dokunulmaz yapıyordu. Artık dokunuşlar konteynerin BOŞ alanından geçer.
@@ -137,26 +150,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           pointerEvents="box-none"
           onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
           style={[
-            styles.toastContainer,
+            s.place,
             {
-              ...(altta ? { bottom: altBosluk } : { top: insets.top + spacing.md }),
-              left: Math.max(spacing.md, insets.left),
-              right: Math.max(spacing.md, insets.right),
+              ...(altta ? { bottom: altBosluk } : { top: insets.top + STOP_BAR_GAP }),
+              left: Math.max(STOP_BAR_GAP, insets.left),
+              right: Math.max(STOP_BAR_GAP, insets.right),
             },
             { opacity, transform: [{ translateY }] },
           ]}
         >
           <View
             pointerEvents="none"
-            style={[styles.toast, styles[toast.type]]}
+            style={[s.toast, { borderColor: tone.edge }]}
             accessibilityRole="alert"
             accessibilityLiveRegion={toast.type === "error" ? "assertive" : "polite"}
           >
-            {toast.type === "success" && <CheckCircle color={colors.white} size={20} />}
-            {toast.type === "error" && <AlertCircle color={colors.white} size={20} />}
-            {toast.type === "info" && <Info color={colors.white} size={20} />}
+            <tone.Icon color={tone.symbol} size={s.icon.width} />
             {/* DA-28: satır sınırı YOK — dördüncü satırdan sonrası (çoğu kez ne yapılacağı) kesiliyordu. Tost dokunuş almaz, altındaki düğme basılır. */}
-            <Text style={styles.message}>{toast.message}</Text>
+            <Text style={s.message}>{withoutLeadingSymbol(toast.message)}</Text>
           </View>
         </Animated.View>
       )}
@@ -164,35 +175,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
-  toastContainer: {
-    position: "absolute",
-    // top/left/right inline verilir (güvenli alan) — bkz. render.
-    alignItems: "center",
-    zIndex: 9999
-  },
-  toast: {
-    flexDirection: "row",
-    alignItems: "center",
-    maxWidth: rs(480),
-    alignSelf: "center",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    gap: spacing.md,
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    shadowOffset: { width: rs(0), height: rs(4) },
-    elevation: 5
-  },
-  success: { backgroundColor: colors.success },
-  error: { backgroundColor: colors.danger },
-  info: { backgroundColor: colors.primary },
-  message: {
-    flexShrink: 1,
-    color: colors.white,
-    fontSize: typography.body,
-    fontWeight: "700"
-  }
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    // top / left / right çizimde verilir (güvenli alan).
+    place: { position: "absolute", alignItems: "center", zIndex: 9999 },
+    toast: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "center",
+      gap: d.space.md,
+      maxWidth: d.layout.dialog,
+      minHeight: d.control.min,
+      paddingHorizontal: d.space.lg,
+      paddingVertical: d.space.md,
+      borderRadius: radius.panel,
+      borderWidth: 1,
+      backgroundColor: colors.surfaceAlt,
+    },
+    icon: { width: d.control.icon + 3 },
+    message: { flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+  });

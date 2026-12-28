@@ -14,12 +14,20 @@
  *  - IK1 · Y386 (sahip 03-12 "iki kip olsun"): SÜRÜŞ AMACI seçilir — "Odaklı" (varsayılan) | "Hedefte en yüksek alan"; iki amacın hedef /
  *    çevre / oranı yan yana (öneri `kipler`), en yüksek kipte uyarı (çevre de güçlü alır, bobinler daha çok ısınır); amaç değişimi de KİRLİ.
  */
-import { useEffect, useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
+import { ChevronRight, Crosshair, RefreshCw } from "lucide-react-native";
 
-import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
+import { Segmented } from "@/components/ai/OptionControls";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { TextField } from "@/components/ui/TextField";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, touch } from "@/theme/tokens";
 
 /** ODK11: `bos` = kamerada sıvı görülmeyen kuyu (yeri plakanın görülen kuyularından hesaplandı) — soluk çizilir, hedef olamaz. */
 export type OdakKuyu = { etiket: string; px?: number[] | null; mT: number | null; secili?: boolean; bos?: boolean };
@@ -110,20 +118,36 @@ export function dozCoz(metin: string): number {
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
 }
 
-const DUSUK = [37, 99, 235]; // mavi (düşük)
-const YUKSEK = [220, 38, 38]; // kırmızı (yüksek)
+const DUSUK = rgb(colors.dataDeep);
+const YUKSEK = rgb(colors.dataPale);
 
-/** mT → renk "#rrggbb" (düşük mavi → yüksek kırmızı, doğrusal). */
+function rgb(hex: string): number[] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+const hex = (c: number[]): string => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+/** Renk ölçeğinin basamakları: tek ton, koyu düşük → açık yüksek. 13 basamağın her birinde kuyunun yazısı ≥ 4,5:1 okunur (`kuyuYaziRengi`). */
+const OLCEK = Array.from({ length: 13 }, (_, i) => hex(DUSUK.map((v, k) => v + ((YUKSEK[k] - v) * i) / 12)));
+
+/** mT → ölçekteki renk. Renk körlüğünde de sıra açıklıktan okunur, sayı her kuyuda yazar. */
 export function kuyuRengi(v: number | null, min: number, maks: number): string {
-  if (typeof v !== "number" || !Number.isFinite(v)) return colors.bgAlt;
+  if (typeof v !== "number" || !Number.isFinite(v)) return colors.surfaceAlt;
   const t = maks > min ? Math.min(1, Math.max(0, (v - min) / (maks - min))) : 1;
-  return "#" + DUSUK.map((d, i) => Math.round(d + (YUKSEK[i] - d) * t).toString(16).padStart(2, "0")).join("");
+  return OLCEK[Math.round(t * (OLCEK.length - 1))];
+}
+
+/** Kuyunun yazısı: zeminin üstünde kontrastı yüksek olan (açık ya da koyu). */
+export function kuyuYaziRengi(zemin: string): string {
+  const [r, g, b] = rgb(zemin).map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.175 ? colors.media : colors.text;
 }
 
 const SATIR = "ABCD";
-const HUCRE = 40;
-const KUTU_G = 6 * (HUCRE + 4);
-const KUTU_Y = 4 * (HUCRE + 4);
+/** Haritanın en büyük boyu; dar pencerede eni kadar küçülür, kuyu dokunma hedefinin altına inmez. */
+const HARITA_G = 324;
+const ARA = 6;
 
 /** Kuyunun haritadaki yeri (0..1): kameradaki piksel konumu (yön korunur); px yoksa etiketten ızgara (A1 sol üst). */
 export function kuyuKonumlari(kuyular: OdakKuyu[]): { x: number; y: number }[] {
@@ -150,6 +174,7 @@ export function KuyuHaritasi({
   onSec,
   doz,
   eski = false,
+  komsuUyarisi = true,
 }: {
   kuyular: OdakKuyu[];
   /** AP-B3: kullanıcının haritada seçtiği kuyu (yoksa mühürdeki `secili`). */
@@ -158,21 +183,27 @@ export function KuyuHaritasi({
   onSec?: (etiket: string) => void;
   /** ODD B-2: seçim değişti, harita hâlâ ÖNCEKİ planı gösteriyor → soluk, değerler "—" (ileti pencerenin altlığında, UX-085). */
   eski?: boolean;
-  /** ODD K-6: haritanın hesaplandığı doz (mT) — başlık "seçilen dozda beklenen" der (tavanla karıştırılıyordu). */
+  /** ODD K-6: haritanın hesaplandığı doz (mT) — açıklama "seçilen dozda beklenen" der (tavanla karıştırılıyordu). */
   doz?: number;
+  /** "Komşu kuyular da alan alır": odak uyarısı bunu zaten söylüyorsa çizilmez. */
+  komsuUyarisi?: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
+  const [en, setEn] = useState(HARITA_G);
   const degerler = kuyular.map((k) => k.mT).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
   const min = degerler.length ? Math.min(...degerler) : 0;
   const maks = degerler.length ? Math.max(...degerler) : 0;
   const yer = kuyuKonumlari(kuyular);
   const bosSayi = kuyular.filter((k) => k.bos).length;
+  const cap = Math.max(touch.min, Math.min(en, HARITA_G) / 6 - ARA);
+  const boy = 4 * (cap + ARA) - ARA;
   return (
-    <View testID="odak-kuyu-haritasi" accessibilityLabel={t("ai.pro.onay.odak.haritaBaslik")}>
-      <Text style={s.haritaBaslik} testID="odak-harita-baslik">
-        {typeof doz === "number" ? t("ai.pro.onay.odak.haritaBaslikDoz", { doz: sayi(doz) }) : t("ai.pro.onay.odak.haritaBaslik")}
-      </Text>
-      <View style={[s.kutu, { width: rs(KUTU_G), height: rs(KUTU_Y) }, eski && s.eski]}>
+    <View
+      style={s.map} testID="odak-kuyu-haritasi" accessibilityLabel={t("ai.pro.onay.odak.haritaBaslik")}
+      onLayout={(e) => setEn(Math.round(e.nativeEvent.layout.width))}
+    >
+      <View style={[s.plate, { height: boy }, eski && s.stale]}>
         {kuyular.map((k, i) => {
           const isaretli = secilen ? k.etiket === secilen : !!k.secili;
           // OTB T-4: kirliyken erişilebilirlik etiketi de önceki planın sayısını SÖYLEMEZ
@@ -182,26 +213,31 @@ export function KuyuHaritasi({
             : k.bos
               ? t("ai.pro.onay.odak.kuyuEtiketBos", { etiket: k.etiket, deger })
               : t("ai.pro.onay.odak.kuyuEtiket", { etiket: k.etiket, deger });
+          const zemin = kuyuRengi(k.mT, min, maks);
+          const yazi = { color: k.bos ? colors.textSecondary : kuyuYaziRengi(zemin) };
           const stil = [
-            s.hucre,
+            s.well,
             {
-              left: yer[i].x * rs(KUTU_G - HUCRE - 4),
-              top: yer[i].y * rs(KUTU_Y - HUCRE - 4),
-              backgroundColor: kuyuRengi(k.mT, min, maks),
+              left: yer[i].x * (Math.min(en, HARITA_G) - cap),
+              top: yer[i].y * (boy - cap),
+              width: cap,
+              height: cap,
+              borderRadius: cap / 2,
+              backgroundColor: zemin,
             },
-            isaretli && s.hucreSecili,
-            k.bos && s.hucreBos,
+            k.bos && s.wellEmpty,
+            isaretli && s.wellSelected,
           ];
           const icerik = (
             <>
-              <Text style={s.hucreEtiket}>{k.etiket}</Text>
+              <Text style={[s.wellName, yazi]} maxFontSizeMultiplier={1.1}>{k.etiket}</Text>
               {/* OTB T-4: önceki planın sayısı GİZLİ (tezgâhta sahip haritadaki sayıyı doz diye girmişti) */}
-              {eski ? null : <Text style={s.hucreDeger}>{sayi(k.mT)}</Text>}
+              {eski ? null : <Text style={[s.wellValue, yazi]} maxFontSizeMultiplier={1.1}>{sayi(k.mT)}</Text>}
             </>
           );
           // AP-B3: dolu kuyu dokunulabilir; boş kuyu (ODK11) ve harita salt gösterimken (onSec yok) eskisi gibi düz kutu.
           return onSec && !k.bos ? (
-            <TouchableOpacity
+            <Pressable
               key={k.etiket}
               testID={k.secili ? "odak-kuyu-secili" : `odak-kuyu-${k.etiket}`}
               accessibilityLabel={etiket}
@@ -212,7 +248,7 @@ export function KuyuHaritasi({
               style={[...stil, { minHeight: touch.min, minWidth: touch.min }]}
             >
               {icerik}
-            </TouchableOpacity>
+            </Pressable>
           ) : (
             <View key={k.etiket} testID={k.secili ? "odak-kuyu-secili" : `odak-kuyu-${k.etiket}`} accessibilityLabel={etiket} style={stil}>
               {icerik}
@@ -220,28 +256,58 @@ export function KuyuHaritasi({
           );
         })}
       </View>
-      <Text style={s.olcek}>{t("ai.pro.onay.odak.olcek", { min: sayi(min), maks: sayi(maks) })}</Text>
-      <Text style={s.uyari}>{t("ai.pro.onay.odak.komsuUyari")}</Text>
+      <View style={s.scale} accessible accessibilityLabel={t("ai.pro.onay.odak.olcek", { min: sayi(min), maks: sayi(maks) })} testID="odak-olcek">
+        <Text style={s.note}>{sayi(min)}</Text>
+        <View style={s.ramp}>
+          {OLCEK.map((renk) => <View key={renk} style={[s.rampStep, { backgroundColor: renk }]} />)}
+        </View>
+        <Text style={s.note}>{t("ai.pro.onay.odak.mT", { deger: sayi(maks) })}</Text>
+      </View>
+      <Text style={s.note} testID="odak-harita-baslik">
+        {typeof doz === "number" ? t("ai.pro.onay.odak.haritaBaslikDoz", { doz: sayi(doz) }) : t("ai.pro.onay.odak.haritaBaslik")}
+      </Text>
       {bosSayi > 0 ? (
-        <Text testID="odak-bos-kuyu" style={s.olcek}>{t("ai.pro.onay.odak.bosKuyu", { sayi: bosSayi })}</Text>
+        <Text testID="odak-bos-kuyu" style={s.note}>{t("ai.pro.onay.odak.bosKuyu", { sayi: bosSayi })}</Text>
       ) : null}
+      {komsuUyarisi ? <Text style={[s.note, s.warn]} testID="odak-komsu-uyari">{t("ai.pro.onay.odak.komsuUyari")}</Text> : null}
+    </View>
+  );
+}
+
+/** Öneri penceresinin ayrıntı satırları: geniş pencerede iki sütun, dar pencerede alt alta. */
+export function DetailColumns({ left, right, beside }: { left: ReactNode; right: ReactNode; beside: boolean }) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={beside ? s.columns : null}>
+      <View style={beside ? s.column : null}>{left}</View>
+      <View style={beside ? s.column : null}>{right}</View>
+    </View>
+  );
+}
+
+/** Tek ayrıntı satırı: ad solda, değer sağda, altı çizgili. */
+export function DetailRow({ label, value, testID }: { label: string; value: string; testID?: string }) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.detailRow}>
+      <ValueRow label={label} value={value} testID={testID} />
     </View>
   );
 }
 
 export function FocusSummary({
-  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, ayrinti,
+  odak, busy, onYenidenHesapla, onKirli, konumEski, onKonumTazele, onSecim, ayrinti, beside = false, detailToggle, leftRows, rightRows,
 }: {
-  /** UX-037 / UX-086 / UX-117 (istem 136B G5b-3b, B1 İDEAL): araştırma onay penceresi ÖZET kipi — verilirse önce tek sayı "Hedefte ≈ X mT
-   *  (istenen Y)" + odak satırı (✓ / ⚠ + eylem) görünür; doz ± konum payı, sürüş amacı, frekans, sürüş kipi, beklenen / tavan, çevre
-   *  sayıları, fizik tavanı, düzeltme, kaynak, iki kip karşılaştırması, amaç seçici ve (konum tazeyken) "Konumu tazele" YALNIZ `true`
-   *  iken (üstteki "Ayrıntılar ▸"). Verilmezse (tek başına çizim) her şey eskisi gibi görünür. Doz girişi, petri kipi ve kuyu haritası
-   *  her iki kipte görünür; konum ESKİYKEN "Konumu tazele" özet kipinde de görünür (onayın tek çaresi — gizlenmez). */
+  /** UX-037 / UX-086 / UX-117 (istem 136B G5b-3b, B1 İDEAL): araştırma onay penceresi ÖZET kipi — verilirse önce hedefte beklenen alan ve
+   *  odak durumu görünür; doz ± konum payı, sürüş amacı, frekans, sürüş kipi, tavan, çevre sayıları, fizik tavanı, düzeltme, kaynak, iki kip
+   *  karşılaştırması, amaç seçici ve (konum tazeyken) "Konumu tazele" YALNIZ `true` iken ("Ayrıntılar"). Verilmezse (tek başına çizim,
+   *  kedi) her şey görünür. Doz girişi, petri kipi ve kuyu haritası her iki kipte görünür; konum ESKİYKEN "Konumu tazele" özet kipinde de
+   *  görünür (onayın tek çaresi — gizlenmez). */
   ayrinti?: boolean;
   odak: OdakOzet;
   busy?: boolean;
   /** Doz / petri kipi / (AP-B3) haritadan seçilen kuyu / (IK1) sürüş amacı değişince yeni öneri istenebilir mi — verilmezse seçici
-   *  gösterilmez. "Yeniden hesapla" düğmesi ve kirli iletisi onay penceresinin altlığındadır (UX-085); seçim oraya `onSecim` ile gider. */
+   *  gösterilmez. Dar pencerede "Yeniden hesapla" onay penceresinin altlığındadır (UX-085); seçim oraya `onSecim` ile gider. */
   onYenidenHesapla?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** ODD B-2: ekrandaki seçim ile önerinin (mühürün) planı ayrıştı mı — üst bileşen onayı buna göre PASİF yapar. */
   onKirli?: (kirli: boolean) => void;
@@ -251,8 +317,16 @@ export function FocusSummary({
   onKonumTazele?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** OTB T-5: seçili kip / kuyu (başlık ve mühür metni kirliyken buna göre). */
   onSecim?: (secim: OdakSecim) => void;
+  /** Geniş pencere: harita solda, beklenen alan ve doz sağda; "Yeniden hesapla" doz kutusunun yanında. */
+  beside?: boolean;
+  /** Uyarılar ile ayrıntı satırları arasına çizilir (pencerenin "Ayrıntılar" düğmesi). */
+  detailToggle?: ReactNode;
+  /** Pencerenin ayrıntı sütunlarına eklediği satırlar (konum, güven · bobin tablosu). */
+  leftRows?: ReactNode;
+  rightRows?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [dozMetni, setDozMetni] = useState(sayi(odak.doz_mT));
   const [kip, setKip] = useState(odak.kip);
   /** AP-B3: mühürdeki kuyu (öneri) ve kullanıcının haritada seçtiği kuyu. */
@@ -317,275 +391,250 @@ export function FocusSummary({
   const detay = ayrinti !== false;
   const odakZayif = !duzgunluk && typeof odak.oran === "number" && odak.oran < ODAK_YOK_ORANI;
   /** UX-037: odak zayıfken EYLEM — öbür amaç (hedefte en yüksek alan) bu hedefte hesaplanabildiyse onu denemek tek dokunuş (seçim KİRLİ
-   *  olur → altlıkta "Yeniden hesapla"; onay kapısı AYNEN). Satır yalnız KİRLİ DEĞİLKEN çizilir → penceredeki amaç = planın amacı. */
+   *  olur → "Yeniden hesapla"; onay kapısı AYNEN). Satır yalnız KİRLİ DEĞİLKEN çizilir → penceredeki amaç = planın amacı. */
   const enYuksek = odak.kipler?.en_yuksek;
   const enYuksekDenenebilir =
-    ozetKipi && odakZayif && !!onYenidenHesapla && ayniHedef && planAmaci === "odakli" &&
+    ozetKipi && !kirli && odakZayif && !!onYenidenHesapla && ayniHedef && planAmaci === "odakli" &&
     !!enYuksek && !enYuksek.engel && typeof enYuksek.beklenen_mT === "number";
+  const kuyuVar = Array.isArray(odak.kuyular) && odak.kuyular.length > 0;
+  const odakUyarisi = !kirli && odakZayif;
+  const dozEtiketi = tavanGecerli
+    ? t("ai.pro.onay.odak.dozSec", { tavan: sayi(tavan) })
+    : kuyuSecilmeli
+      ? t("ai.pro.onay.odak.dozSecKuyuSec")
+      : t("ai.pro.onay.odak.dozSecKipDegisti");
+
+  const harita = kuyuVar ? (
+    <View style={beside ? s.mapColumn : null}>
+      <KuyuHaritasi
+        kuyular={odak.kuyular!}
+        doz={odak.doz_mT}
+        eski={kirli}
+        komsuUyarisi={!(odakUyarisi && petri)}
+        secilen={secilenKuyu || undefined}
+        onSec={
+          onYenidenHesapla
+            ? (e) => {
+                setSecilenKuyu(e);
+                if (kip !== "KUYUCUK") setKip("KUYUCUK"); // tek kuyu hedefi KUYUCUK kipindedir
+              }
+            : undefined
+        }
+      />
+      {onYenidenHesapla && !kuyuDegisti ? <Text testID="odak-kuyu-sec-ipucu" style={s.note}>{t("ai.pro.onay.odak.haritaSecIpucu")}</Text> : null}
+    </View>
+  ) : null;
+
+  const secici = (
+    <View style={[s.group, beside && kuyuVar && s.doseColumn]}>
+      {/* UX-086: üç sayı ("Doz", "Beklenen", "Odaklı: hedefte …") yerine TEK sayı — hedefe giden (beklenen) + istenen; öbürleri Ayrıntılar'da. */}
+      {ozetKipi && !kirli ? (
+        typeof odak.beklenen_mT === "number" ? (
+          <View accessible accessibilityLabel={t("ai.pro.onay.odak.hedefte", { beklenen: sayi(odak.beklenen_mT), doz: sayi(odak.doz_mT) })} testID="odak-hedefte">
+            <Text style={s.note}>{t("ai.pro.onay.odak.hedefBeklenen")}</Text>
+            <Text style={s.figure}>
+              {`≈ ${sayi(odak.beklenen_mT)}`}
+              <Text style={s.figureUnit}> mT</Text>
+            </Text>
+            <Text style={s.requested}>
+              {typeof odak.tavan_mT === "number"
+                ? t("ai.pro.onay.odak.istenenTavan", { doz: sayi(odak.doz_mT), tavan: sayi(odak.tavan_mT) })
+                : t("ai.pro.onay.odak.istenen", { doz: sayi(odak.doz_mT) })}
+            </Text>
+          </View>
+        ) : (
+          <Text testID="odak-hedefte" style={s.strong}>{t("ai.pro.onay.odak.doz", { doz: sayi(odak.doz_mT), pay: sayi(odak.pay_yuzde, 0) })}</Text>
+        )
+      ) : null}
+      {onYenidenHesapla ? (
+        <>
+          {petri ? (
+            <Segmented
+              items={PETRI_KIPLERI.map((k) => ({ key: k as string, label: t(`ai.pro.onay.odak.kip.${k}`), testID: `odak-kip-${k}` }))}
+              value={kip} onChange={setKip} accessibilityLabel={t("ai.pro.onay.odak.kipEtiket")} block
+            />
+          ) : null}
+          {/* UX-117: amaç seçici özet kipinde Ayrıntılar'da (odak zayıfken "Hedefte en yüksek alanı dene" eylemi aşağıda). */}
+          {detay && odak.kipler ? (
+            <Segmented
+              items={AMACLAR.map((a) => ({ key: a, label: amacAdi(a), testID: `odak-amac-${a}` }))}
+              value={amac} onChange={amacSec} accessibilityLabel={t("ai.pro.onay.odak.amacEtiket")} block
+            />
+          ) : null}
+          <View style={s.doseRow}>
+            <View style={s.dose}>
+              <TextField
+                label={dozEtiketi} accessibilityLabel={dozEtiketi} unit="mT" value={dozMetni} onChangeText={setDozMetni} keyboardType="decimal-pad"
+                error={dozGecerli ? undefined : tavanGecerli ? t("ai.pro.onay.odak.dozGecersiz", { tavan: sayi(tavan) }) : t("ai.pro.onay.odak.dozGecersizTavansiz")}
+                testID="odak-doz-girdi" partIDs={{ label: "odak-doz-etiket", error: "odak-doz-hata" }}
+              />
+            </View>
+            {beside ? (
+              <Button
+                variant="secondary" size="lg" icon={<RefreshCw />} label={t("ai.pro.onay.odak.yenidenHesapla")} disabled={!kirli || !dozGecerli || busy}
+                onPress={() => onYenidenHesapla(doz, kip, kuyuDegisti ? secilenKuyu : undefined, amac)} testID="odak-yeniden-hesapla"
+              />
+            ) : null}
+          </View>
+        </>
+      ) : null}
+      {enYuksekDenenebilir ? (
+        <View style={s.start}>
+          <Button
+            variant="link" icon={<ChevronRight />} label={t("ai.pro.onay.odak.enYuksekDene", { hedef: sayi(enYuksek!.beklenen_mT) })}
+            onPress={() => amacSec("en_yuksek")} testID="odak-en-yuksek-dene"
+          />
+        </View>
+      ) : null}
+      {ozetKipi && !kirli && !odakZayif && !duzgunluk && typeof odak.oran === "number" ? (
+        <Text testID="odak-odak-var" style={s.good}>{t("ai.pro.onay.odak.odakVar", { oran: sayi(odak.oran, 1) })}</Text>
+      ) : null}
+    </View>
+  );
+
+  const tazeleDugmesi = onYenidenHesapla && onKonumTazele && (detay || konumEski) ? (
+    <Button
+      variant="secondary" icon={<Crosshair />} label={t("ai.pro.onay.odak.konumTazele")} disabled={!dozGecerli || busy}
+      onPress={() => onKonumTazele(doz, kip, kuyuDegisti ? secilenKuyu : undefined, amac)} testID="odak-konum-tazele"
+    />
+  ) : null;
 
   return (
     <View testID="odak-ozeti" style={s.wrap}>
-      {kirli ? null : (
-        <>
-      {/* UX-086: üç sayı ("Doz", "Beklenen", "Odaklı: hedefte …") yerine TEK sayı — hedefe giden (beklenen) + istenen; öbürleri Ayrıntılar'da. */}
-      {ozetKipi ? (
-        <Text testID="odak-hedefte" style={s.satirKalin}>
-          {typeof odak.beklenen_mT === "number"
-            ? t("ai.pro.onay.odak.hedefte", { beklenen: sayi(odak.beklenen_mT), doz: sayi(odak.doz_mT) })
-            : t("ai.pro.onay.odak.doz", { doz: sayi(odak.doz_mT), pay: sayi(odak.pay_yuzde, 0) })}
-        </Text>
-      ) : null}
-      {/* UX-037: odak durumu tek satır — zayıfsa NE YAPILACAĞI (fantomda "çevre doku", petride "komşu kuyular"). */}
-      {ozetKipi && odakZayif ? (
-        <Text testID="odak-odak-yok" style={s.uyari}>
-          {petri
-            ? t("ai.pro.onay.odak.odakYok", { oran: sayi(odak.oran, 1) })
-            : t("ai.pro.onay.odak.odakYokCevre", { oran: sayi(odak.oran, 1) })}
-        </Text>
-      ) : ozetKipi && !duzgunluk && typeof odak.oran === "number" ? (
-        <Text testID="odak-odak-var" style={s.satir}>{t("ai.pro.onay.odak.odakVar", { oran: sayi(odak.oran, 1) })}</Text>
-      ) : null}
-      {enYuksekDenenebilir ? (
-        <TouchableOpacity
-          testID="odak-en-yuksek-dene"
-          style={[s.baglanti, { minHeight: touch.min }]}
-          onPress={() => amacSec("en_yuksek")}
-          accessibilityRole="button"
-        >
-          <Text style={s.baglantiYazi}>{t("ai.pro.onay.odak.enYuksekDene", { hedef: sayi(enYuksek!.beklenen_mT) })}</Text>
-        </TouchableOpacity>
-      ) : null}
-      {detay ? (
-        <>
-      <Text style={s.satirKalin}>
-        {t("ai.pro.onay.odak.doz", { doz: sayi(odak.doz_mT), pay: sayi(odak.pay_yuzde, 0) })}
-      </Text>
-      <Text testID="odak-amac" style={s.satir}>
-        {t("ai.pro.onay.odak.amacSatiri", { amac: amacAdi(planAmaci) })}
-      </Text>
-      <Text testID="odak-frekans" style={s.satir}>
-        {t("ai.pro.onay.odak.frekans", { f: odak.frek_hz ?? 100 })}
-      </Text>
-      {surus ? (
-        <Text testID="odak-surus-kipi" style={s.satir}>
-          {surus === "cift"
-            ? t("ai.pro.onay.odak.surusCift")
-            : surus === "tekAc"
-              ? t("ai.pro.onay.odak.surusTekAc", { tepe: sayi(odak.tepe_mT) })
-              : t("ai.pro.onay.odak.surusTekTepe", { ac: sayi(odak.ac_mT), pay: sayi(acPayi(odak), 0) })}
-        </Text>
-      ) : null}
-      <Text style={s.satir}>
-        {t("ai.pro.onay.odak.beklenen", { beklenen: sayi(odak.beklenen_mT), tavan: sayi(odak.tavan_mT) })}
-      </Text>
-      {duzgunluk ? (
-        <Text style={s.satir}>{t("ai.pro.onay.odak.duzgunluk", { oran: sayi(odak.oran) })}</Text>
-      ) : (
-        <Text style={s.satir}>{t("ai.pro.onay.odak.cevre", { cevre: sayi(odak.cevre_mT), oran: sayi(odak.oran, 1) })}</Text>
-      )}
-      {!ozetKipi && odakZayif ? (
-        <Text testID="odak-odak-yok" style={s.uyari}>{t("ai.pro.onay.odak.odakYok", { oran: sayi(odak.oran, 1) })}</Text>
-      ) : null}
-      {typeof odak.fizik_tavan_mT === "number" && typeof odak.tavan_mT === "number" && odak.fizik_tavan_mT > odak.tavan_mT * 1.01 ? (
-        <Text testID="odak-fizik-tavan" style={s.kaynak}>
-          {t("ai.pro.onay.odak.fizikTavan", { tavan: sayi(odak.tavan_mT), fizik: sayi(odak.fizik_tavan_mT) })}
-        </Text>
-      ) : null}
-      {odak.duzeltme && typeof odak.duzeltme.kat === "number" ? (
-        <Text testID="odak-duzeltme" style={s.kaynak}>
-          {t("ai.pro.onay.odak.duzeltme", { kat: sayi(odak.duzeltme.kat), ilk: sayi(odak.duzeltme.ilk_beklenen_mT) })}
-        </Text>
-      ) : null}
-        </>
-      ) : null}
-        </>
-      )}
-      {detay ? (
-      <Text style={s.kaynak}>
-        {planAmaci === "en_yuksek" ? t("ai.pro.onay.odak.kaynakEnYuksek") : t("ai.pro.onay.odak.kaynak")}
-      </Text>
-      ) : null}
-      {/* IK1 · Y386: iki amaç yan yana (aynı hedefte; öbür amaç kendi önerilen dozuyla) — kullanıcı seçer. */}
-      {detay && odak.kipler && ayniHedef ? (
-        <View testID="odak-kipler" style={s.wrap}>
-          <Text style={s.satir}>{t("ai.pro.onay.odak.karsilastirmaBaslik")}</Text>
-          {AMACLAR.map((a) => {
-            const k = odak.kipler?.[a];
-            if (!k) return null;
-            const ad = amacAdi(a);
-            const metin = k.engel
-              ? t("ai.pro.onay.odak.karsilastirmaEngel", { amac: ad })
-              : duzgunluk
-                ? t("ai.pro.onay.odak.karsilastirmaDuzgunluk", { amac: ad, hedef: sayi(k.beklenen_mT), oran: sayi(k.oran) })
-                : t("ai.pro.onay.odak.karsilastirmaSatiri", {
-                    amac: ad,
-                    hedef: sayi(k.beklenen_mT),
-                    cevre: sayi(k.cevre_mT),
-                    oran: sayi(k.oran, 1),
-                  });
-            return (
-              <Text key={a} testID={`odak-kipler-${a}`} style={a === planAmaci ? s.satirKalin : s.satir}>
-                {metin}
-              </Text>
-            );
-          })}
-        </View>
-      ) : null}
-      {amac === "en_yuksek" ? (
-        <Text testID="odak-en-yuksek-uyari" style={s.uyari}>{t("ai.pro.onay.odak.enYuksekUyari")}</Text>
-      ) : null}
-
-      {Array.isArray(odak.kuyular) && odak.kuyular.length ? (
-        <KuyuHaritasi
-          kuyular={odak.kuyular}
-          doz={odak.doz_mT}
-          eski={kirli}
-          secilen={secilenKuyu || undefined}
-          onSec={
-            onYenidenHesapla
-              ? (e) => {
-                  setSecilenKuyu(e);
-                  if (kip !== "KUYUCUK") setKip("KUYUCUK"); // tek kuyu hedefi KUYUCUK kipindedir
-                }
-              : undefined
-          }
+      <View style={beside && kuyuVar ? s.columns : s.group}>
+        {harita}
+        {secici}
+      </View>
+      {/* UX-037: odak zayıfsa NE OLDUĞU tek uyarıda (fantomda "çevre doku", petride "komşu kuyular"). */}
+      {odakUyarisi ? (
+        <Notice
+          tone="warn" testID="odak-odak-yok"
+          text={petri || !ozetKipi ? t("ai.pro.onay.odak.odakYok", { oran: sayi(odak.oran, 1) }) : t("ai.pro.onay.odak.odakYokCevre", { oran: sayi(odak.oran, 1) })}
         />
       ) : null}
-      {onYenidenHesapla && Array.isArray(odak.kuyular) && odak.kuyular.length && !kuyuDegisti ? (
-        <Text testID="odak-kuyu-sec-ipucu" style={s.olcek}>{t("ai.pro.onay.odak.haritaSecIpucu")}</Text>
-      ) : null}
-
-      {onYenidenHesapla ? (
-        <View style={s.secici}>
-          {/* UX-117: amaç seçici özet kipinde Ayrıntılar'da (odak zayıfken "Hedefte en yüksek alanı dene" eylemi yukarıda). */}
-          {detay && odak.kipler ? (
-            <View style={s.kipSatiri} accessibilityRole="radiogroup" accessibilityLabel={t("ai.pro.onay.odak.amacEtiket")}>
-              {AMACLAR.map((a) => (
-                <TouchableOpacity
-                  key={a}
-                  testID={`odak-amac-${a}`}
-                  style={[s.kipDugme, amac === a && s.kipDugmeSecili, { minHeight: touch.min }]}
-                  onPress={() => amacSec(a)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: amac === a }}
-                >
-                  <Text style={[s.kipYazi, amac === a && s.kipYaziSecili]}>{amacAdi(a)}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : null}
-          {petri ? (
-            <View style={s.kipSatiri} accessibilityRole="radiogroup" accessibilityLabel={t("ai.pro.onay.odak.kipEtiket")}>
-              {PETRI_KIPLERI.map((k) => (
-                <TouchableOpacity
-                  key={k}
-                  testID={`odak-kip-${k}`}
-                  style={[s.kipDugme, kip === k && s.kipDugmeSecili, { minHeight: touch.min }]}
-                  onPress={() => setKip(k)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: kip === k }}
-                >
-                  <Text style={[s.kipYazi, kip === k && s.kipYaziSecili]}>{t(`ai.pro.onay.odak.kip.${k}`)}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : null}
-          <Text testID="odak-doz-etiket" style={s.satir}>
-            {tavanGecerli
-              ? t("ai.pro.onay.odak.dozSec", { tavan: sayi(tavan) })
-              : kuyuSecilmeli
-                ? t("ai.pro.onay.odak.dozSecKuyuSec")
-                : t("ai.pro.onay.odak.dozSecKipDegisti")}
-          </Text>
-          <View style={s.dozSatiri}>
-            <TextInput
-              testID="odak-doz-girdi"
-              style={[s.girdi, { minHeight: touch.min }]}
-              value={dozMetni}
-              onChangeText={setDozMetni}
-              keyboardType="decimal-pad"
-              accessibilityLabel={
-                tavanGecerli
-                  ? t("ai.pro.onay.odak.dozSec", { tavan: sayi(tavan) })
-                  : kuyuSecilmeli
-                    ? t("ai.pro.onay.odak.dozSecKuyuSec")
-                    : t("ai.pro.onay.odak.dozSecKipDegisti")
-              }
-            />
-          </View>
-          {!dozGecerli ? (
-            <Text testID="odak-doz-hata" style={s.uyari}>
-              {tavanGecerli ? t("ai.pro.onay.odak.dozGecersiz", { tavan: sayi(tavan) }) : t("ai.pro.onay.odak.dozGecersizTavansiz")}
+      {amac === "en_yuksek" ? <Notice tone="warn" text={t("ai.pro.onay.odak.enYuksekUyari")} testID="odak-en-yuksek-uyari" /> : null}
+      {/* KA KP10 (istem 112): "Konumu tazele" ölçüm taze iken de GÖRÜNÜR (kaydırılan numune / hayvan için); eski uyarısı yalnız eskiyken.
+          UX-117: özet kipinde taze konumda Ayrıntılar'da; ESKİYKEN onayın tek çaresi olduğu için gizlenmez. */}
+      {tazeleDugmesi && konumEski ? <Notice tone="warn" text={t("ai.pro.onay.odak.konumEskiUyari")} action={tazeleDugmesi} testID="odak-konum-eski" /> : null}
+      {detailToggle}
+      {detay ? (
+        <View style={s.group}>
+          <DetailColumns
+            beside={beside}
+            left={
+              <>
+                {leftRows}
+                {kirli ? null : (
+                  <>
+                    <DetailRow label={t("ai.pro.onay.odak.satir.doz")} value={t("ai.pro.onay.odak.satir.dozDeger", { doz: sayi(odak.doz_mT), pay: sayi(odak.pay_yuzde, 0) })} testID="odak-doz-satiri" />
+                    <DetailRow label={t("ai.pro.onay.odak.satir.beklenen")} value={t("ai.pro.onay.odak.satir.beklenenDeger", { beklenen: sayi(odak.beklenen_mT), tavan: sayi(odak.tavan_mT) })} testID="odak-beklenen" />
+                    {duzgunluk ? (
+                      <DetailRow label={t("ai.pro.onay.odak.satir.duzgunluk")} value={sayi(odak.oran)} testID="odak-cevre" />
+                    ) : (
+                      <DetailRow label={t("ai.pro.onay.odak.satir.cevre")} value={t("ai.pro.onay.odak.satir.cevreDeger", { cevre: sayi(odak.cevre_mT), oran: sayi(odak.oran, 1) })} testID="odak-cevre" />
+                    )}
+                  </>
+                )}
+              </>
+            }
+            right={
+              <>
+                {kirli ? null : (
+                  <>
+                    <DetailRow label={t("ai.pro.onay.odak.amacEtiket")} value={amacAdi(planAmaci)} testID="odak-amac" />
+                    {surus ? (
+                      <DetailRow
+                        label={t("ai.pro.onay.odak.satir.surus")} testID="odak-surus-kipi"
+                        value={
+                          surus === "cift"
+                            ? t("ai.pro.onay.odak.satir.surusCift")
+                            : surus === "tekAc"
+                              ? t("ai.pro.onay.odak.satir.surusTekAc", { tepe: sayi(odak.tepe_mT) })
+                              : t("ai.pro.onay.odak.satir.surusTekTepe", { ac: sayi(odak.ac_mT), pay: sayi(acPayi(odak), 0) })
+                        }
+                      />
+                    ) : null}
+                  </>
+                )}
+                {rightRows}
+              </>
+            }
+          />
+          {!kirli && typeof odak.fizik_tavan_mT === "number" && typeof odak.tavan_mT === "number" && odak.fizik_tavan_mT > odak.tavan_mT * 1.01 ? (
+            <Text testID="odak-fizik-tavan" style={s.note}>
+              {t("ai.pro.onay.odak.fizikTavan", { tavan: sayi(odak.tavan_mT), fizik: sayi(odak.fizik_tavan_mT) })}
             </Text>
           ) : null}
-          {/* KA KP10 (istem 112): "Konumu tazele" ölçüm taze iken de GÖRÜNÜR (kaydırılan numune / hayvan için); eski uyarısı yalnız eskiyken.
-              UX-117: özet kipinde taze konumda Ayrıntılar'da (üç yeniden hesap düğmesi Onayla'nın üstünde üst üste duruyordu); ESKİYKEN
-              onayın tek çaresi olduğu için gizlenmez. */}
-          {onKonumTazele && (detay || konumEski) ? (
-            <>
-              {konumEski ? <Text testID="odak-konum-eski" style={s.uyari}>{t("ai.pro.onay.odak.konumEskiUyari")}</Text> : null}
-              <TouchableOpacity
-                testID="odak-konum-tazele"
-                style={[s.dugme, s.dugmeGenis, (!dozGecerli || busy) && s.dugmePasif, { minHeight: touch.min }]}
-                disabled={!dozGecerli || !!busy}
-                onPress={() => onKonumTazele(doz, kip, kuyuDegisti ? secilenKuyu : undefined, amac)}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !dozGecerli || !!busy }}
-              >
-                <Text style={s.dugmeYazi}>{t("ai.pro.onay.odak.konumTazele")}</Text>
-              </TouchableOpacity>
-            </>
+          {!kirli && odak.duzeltme && typeof odak.duzeltme.kat === "number" ? (
+            <Text testID="odak-duzeltme" style={s.note}>
+              {t("ai.pro.onay.odak.duzeltme", { kat: sayi(odak.duzeltme.kat), ilk: sayi(odak.duzeltme.ilk_beklenen_mT) })}
+            </Text>
           ) : null}
+          {/* IK1 · Y386: iki amaç yan yana (aynı hedefte; öbür amaç kendi önerilen dozuyla) — kullanıcı seçer. */}
+          {odak.kipler && ayniHedef ? (
+            <View testID="odak-kipler">
+              <Text style={s.note}>{t("ai.pro.onay.odak.karsilastirmaBaslik")}</Text>
+              {AMACLAR.map((a) => {
+                const k = odak.kipler?.[a];
+                if (!k) return null;
+                const ad = amacAdi(a);
+                const metin = k.engel
+                  ? t("ai.pro.onay.odak.karsilastirmaEngel", { amac: ad })
+                  : duzgunluk
+                    ? t("ai.pro.onay.odak.karsilastirmaDuzgunluk", { amac: ad, hedef: sayi(k.beklenen_mT), oran: sayi(k.oran) })
+                    : t("ai.pro.onay.odak.karsilastirmaSatiri", {
+                        amac: ad,
+                        hedef: sayi(k.beklenen_mT),
+                        cevre: sayi(k.cevre_mT),
+                        oran: sayi(k.oran, 1),
+                      });
+                return (
+                  <Text key={a} testID={`odak-kipler-${a}`} style={a === planAmaci ? s.strong : s.plain}>
+                    {metin}
+                  </Text>
+                );
+              })}
+            </View>
+          ) : null}
+          <Text style={s.note}>
+            {planAmaci === "en_yuksek" ? t("ai.pro.onay.odak.kaynakEnYuksek") : t("ai.pro.onay.odak.kaynak")}
+          </Text>
+          {tazeleDugmesi && !konumEski ? <View style={s.start}>{tazeleDugmesi}</View> : null}
         </View>
       ) : null}
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  wrap: { gap: spacing.xs, marginTop: spacing.xs },
-  satir: { color: colors.text, fontSize: rf(12), fontWeight: "600" },
-  satirKalin: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  kaynak: { color: colors.textMuted, fontSize: rf(11) },
-  uyari: { color: colors.warning, fontSize: rf(11), fontWeight: "700" },
-  haritaBaslik: { color: colors.text, fontSize: rf(12), fontWeight: "700", marginTop: spacing.xs },
-  kutu: { position: "relative", marginTop: spacing.xs, backgroundColor: colors.bgAlt, borderRadius: radius.md },
-  hucre: {
-    position: "absolute",
-    width: rs(HUCRE),
-    height: rs(HUCRE),
-    borderRadius: rs(HUCRE / 2),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  hucreSecili: { borderWidth: 3, borderColor: colors.text },
-  hucreBos: { opacity: 0.35, borderWidth: 1, borderStyle: "dashed", borderColor: colors.textMuted },
-  eski: { opacity: 0.4 },
-  // KP-5: punto kapısı (test_ui_font_scale_gate) — en küçük okunur punto typography.small (11); 40 px dairede iki satır sığar.
-  hucreEtiket: { color: "#FFFFFF", fontSize: typography.small, fontWeight: "800" },
-  hucreDeger: { color: "#FFFFFF", fontSize: typography.small, fontWeight: "700" },
-  olcek: { color: colors.textMuted, fontSize: rf(11) },
-  secici: { gap: spacing.xs, marginTop: spacing.sm },
-  kipSatiri: { flexDirection: "row", gap: spacing.xs },
-  kipDugme: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
-  kipDugmeSecili: { backgroundColor: colors.primary, borderColor: colors.primary },
-  kipYazi: { color: colors.text, fontSize: rf(12), fontWeight: "700" },
-  kipYaziSecili: { color: "#04121F" },
-  dozSatiri: { flexDirection: "row", gap: spacing.xs, alignItems: "center" },
-  girdi: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm,
-    color: colors.text,
-    fontSize: rf(13),
-  },
-  dugme: { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing.md, justifyContent: "center" },
-  dugmePasif: { opacity: 0.5 },
-  dugmeGenis: { alignItems: "center", paddingVertical: spacing.xs },
-  dugmeYazi: { color: "#04121F", fontSize: rf(12), fontWeight: "800" },
-  // UX-037: odak zayıfken eylem bağlantısı (ikincil — Onayla ile yarışmaz)
-  baglanti: { justifyContent: "center", alignSelf: "flex-start" },
-  baglantiYazi: { color: colors.primary, fontSize: rf(12), fontWeight: "800" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    wrap: { gap: d.space.lg },
+    group: { gap: d.space.md },
+    columns: { flexDirection: "row", alignItems: "flex-start", gap: d.space.xl },
+    column: { flex: 1, minWidth: 0 },
+    mapColumn: { width: HARITA_G, gap: d.space.xs },
+    doseColumn: { flex: 1, minWidth: 0 },
+    map: { gap: d.space.xs, maxWidth: HARITA_G },
+    plate: { width: "100%", marginBottom: d.space.xs },
+    well: { position: "absolute", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.controlLine },
+    wellSelected: { borderWidth: 3, borderColor: colors.accent },
+    wellEmpty: { borderStyle: "dashed", backgroundColor: colors.background },
+    wellName: { fontSize: d.type.small, fontWeight: "700", lineHeight: d.type.small + 3 },
+    wellValue: { fontSize: d.type.small - 1, fontWeight: "500", lineHeight: d.type.small + 1 },
+    stale: { opacity: 0.4 },
+    scale: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    ramp: { flex: 1, flexDirection: "row", height: d.space.sm, borderRadius: 2, overflow: "hidden" },
+    rampStep: { flex: 1 },
+    figure: { color: colors.text, fontSize: d.type.figure, fontWeight: "700", fontVariant: ["tabular-nums"] },
+    figureUnit: { color: colors.textSecondary, fontSize: d.type.section, fontWeight: "500" },
+    requested: { color: colors.textSecondary, fontSize: d.type.body },
+    doseRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: d.space.md },
+    dose: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0 },
+    start: { flexDirection: "row" },
+    strong: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    plain: { color: colors.text, fontSize: d.type.body },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+    good: { color: colors.good, fontSize: d.type.body },
+    warn: { color: colors.warn },
+    detailRow: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  });

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-20 (Y596 · erken inceleme A:G5-K2 A-G5K2-PLT-2, DÜŞÜK) — INC-A-5 bağlantı yokken bobin kartlarını "bağlı değil" yaptı (Başlat +
- * girişler pasif — doğru), ama 7 kartın HEPSİ "⚡ Bobin bağlı değil" diyordu: sorun uygulama ile cihaz arasındaki bağlantıydı, bobinler değil
+ * girişler pasif — doğru), ama 7 kartın HEPSİ "Bobin bağlı değil" diyordu: sorun uygulama ile cihaz arasındaki bağlantıydı, bobinler değil
  * (yanlış teşhis — operatör kabloları kurcalar). KURAL: bağlantı yokken bant "Cihaza bağlantı yok" der; bobin gerçekten bağlı değilken
  * "Bobin bağlı değil" AYNEN. DURDUR `connected`'dan bağımsız (DURDURMA ASLA KİLİTLENMEZ) — bu madde ona dokunmaz.
  */

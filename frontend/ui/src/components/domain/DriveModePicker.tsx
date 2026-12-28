@@ -30,8 +30,13 @@
  * istek değişince (başka istemci) eşitlenir; kartın uyguladığı kip seçimden farklıysa bu METİNLE söylenir.
  */
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { Text, View, StyleSheet, TouchableOpacity } from "react-native";
-import { colors, spacing, typography, touch } from "@/theme/tokens";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Lock } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
 import { apiPost, platformConfirm } from "@/services/apiClient";
 import { STM_BOBIN_SAYISI as STM_BOBIN } from "@/services/coilVisibility";
@@ -91,6 +96,7 @@ export function DriveModePicker({
   katli?: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const stmCoils = useMemo(
     () =>
       Array.from({ length: STM_BOBIN }, (_, i) => coils.find((c) => c.id === i + 1) ?? ({ id: i + 1 } as CoilStatus)),
@@ -197,45 +203,27 @@ export function DriveModePicker({
   const uyusmazlikKalici = surusVar && farkli.length > 0 && kaliciAnahtar === farkliAnahtar;
 
   const uyusmazlikSatiri = uyusmazlikKalici ? (
-    <Text style={[styles.not, styles.uyusmazlik]} testID="surus-kipi-uyusmazlik">
+    <Text style={[s.note, s.mismatchText]} testID="surus-kipi-uyusmazlik">
       {t("kontrol.surus.uyusmazlik", { count: farkli.length, liste: farkliAnahtar })}
     </Text>
   ) : null;
   if (katli) return uyusmazlikSatiri;
 
   return (
-    <View style={styles.kok}>
-      <Text style={styles.baslik}>{t("kontrol.surus.baslik")}</Text>
-      <Text style={styles.altBaslik}>
-        {t("kontrol.surus.aciklama")}
-      </Text>
+    <Section title={t("kontrol.surus.baslik")} hint={t("kontrol.surus.aciklama")}>
       {/* KT1-f (istem 89 · Y395): seans sürerken kilit SESSİZ değil — kip ancak durdurup yeniden başlatınca değişir; seçilen kip
           İLK Başlat'ın paketinde karta gider (sunucu kaydeder, başlatma paketi taşır). Kilit nedeni: tek çağıran `isActive` verir. */}
-      {disabled && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.seansKilitli")}</Text>}
-      {!disabled && surusVar && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.seansDisiAninda")}</Text>}
+      {disabled && <Text style={s.note}>{t("kontrol.surus.seansKilitli")}</Text>}
+      {!disabled && surusVar && <Text style={s.note}>{t("kontrol.surus.seansDisiAninda")}</Text>}
 
-      <View style={styles.hepsiSatir}>
-        <TouchableOpacity
-          style={[styles.hepsiBtn, kilitli && styles.pasif]}
-          onPress={() => hepsi(false)}
-          disabled={kilitli}
-          accessibilityRole="button"
-          accessibilityLabel={t("kontrol.surus.hepsiBipolarEtiketi")}
-        >
-          <Text style={styles.hepsiMetin}>{t("kontrol.surus.hepsiBipolar")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.hepsiBtn, kilitli && styles.pasif]}
-          onPress={() => hepsi(true)}
-          disabled={kilitli}
-          accessibilityRole="button"
-          accessibilityLabel={t("kontrol.surus.hepsiUnipolarEtiketi")}
-        >
-          <Text style={styles.hepsiMetin}>{t("kontrol.surus.hepsiUnipolar")}</Text>
-        </TouchableOpacity>
+      <View style={s.row}>
+        <Button variant="secondary" grow label={t("kontrol.surus.hepsiBipolar")} accessibilityLabel={t("kontrol.surus.hepsiBipolarEtiketi")}
+          onPress={() => hepsi(false)} disabled={kilitli} />
+        <Button variant="secondary" grow label={t("kontrol.surus.hepsiUnipolar")} accessibilityLabel={t("kontrol.surus.hepsiUnipolarEtiketi")}
+          onPress={() => hepsi(true)} disabled={kilitli} />
       </View>
 
-      <View style={styles.izgara}>
+      <View style={[s.row, s.wrap]}>
         {stmCoils.map((c, i) => {
           const yetenekli = bipolarYetenek(c);
           const uni = yetenekli ? istek[i] : true;
@@ -243,18 +231,11 @@ export function DriveModePicker({
           const etkin = typeof c.unipolar === "boolean" ? c.unipolar : null;
           const uyusmazlik = uyusmazlikKalici && etkin !== null && etkin !== uni;
           return (
-            <TouchableOpacity
+            <Pressable
               key={c.id}
-              style={[
-                styles.kutu,
-                uni ? styles.kutuUni : styles.kutuBip,
-                !yetenekli && styles.kutuKilitli,
-                uyusmazlik && styles.kutuUyusmaz,
-                kilitli && styles.pasif,
-              ]}
+              style={[s.box, !uni && s.boxTwoWay, !yetenekli && s.boxLocked, uyusmazlik && s.boxMismatch]}
               onPress={() => cevir(i)}
               disabled={kilitli || !yetenekli}
-              hitSlop={touch.slopFor(spacing.sm)}
               accessibilityRole="button"
               accessibilityLabel={
                 t("kontrol.surus.kutuEtiketi", { id: c.id, tip: uni ? t("kontrol.surus.tipUnipolar") : t("kontrol.surus.tipBipolar") }) +
@@ -263,21 +244,22 @@ export function DriveModePicker({
                 (etkin === null ? t("kontrol.surus.kutuBildirmedi") : t("kontrol.surus.kutuUyguladi", { tip: etkin ? t("kontrol.surus.tipUnipolar") : t("kontrol.surus.tipBipolar") }))
               }
             >
-              <Text style={styles.kutuNo}>{c.id}</Text>
-              <Text style={styles.kutuKip}>{uni ? t("kontrol.surus.uni") : t("kontrol.surus.bip")}</Text>
-              {!yetenekli && <Text style={styles.kutuKilit}>🔒</Text>}
-            </TouchableOpacity>
+              {/* Kip yalnız RENKLE anlatılmaz: kutuda METİN de var. */}
+              <Text style={[s.boxNumber, !yetenekli && s.boxQuiet]}>{c.id}</Text>
+              <Text style={[s.boxMode, (kilitli || !yetenekli) && s.boxQuiet]}>{uni ? t("kontrol.surus.uni") : t("kontrol.surus.bip")}</Text>
+            </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.not}>
-        {t("kontrol.surus.bobin67")}
-      </Text>
+      <View style={s.lockLine}>
+        <Lock color={colors.textSecondary} size={s.lockIcon.width} />
+        <Text style={[s.note, s.fill]}>{t("kontrol.surus.bobin67")}</Text>
+      </View>
       {stmCoils.every((c) => typeof c.unipolar !== "boolean") ? (
-        <Text style={styles.not}>{t("kontrol.surus.uygulananKip")}</Text>
+        <Text style={s.note}>{t("kontrol.surus.uygulananKip")}</Text>
       ) : (
-        <Text style={styles.not}>
+        <Text style={s.note}>
           {t("kontrol.surus.uyguladigi")}{" "}
           {stmCoils
             .map((c) => `${c.id}:${typeof c.unipolar === "boolean" ? (c.unipolar ? t("kontrol.surus.uni") : t("kontrol.surus.bip")) : "—"}`)
@@ -286,55 +268,40 @@ export function DriveModePicker({
       )}
       {uyusmazlikSatiri}
       {!surusVar && farkli.length > 0 && (
-        <Text style={[styles.not, styles.durum]}>
+        <Text style={s.note}>
           {t("kontrol.surus.kayitliBaslatincaUygulanir", { count: farkli.length, liste: farkliAnahtar })}
         </Text>
       )}
-      {durum && <Text style={[styles.not, styles.durum]}>{durum}</Text>}
-      {!stmConnected && <Text style={[styles.not, styles.durum]}>{t("kontrol.surus.stmBagliDegil")}</Text>}
-    </View>
+      {durum && <Text style={[s.note, s.result]}>{durum}</Text>}
+      {!stmConnected && <Text style={[s.note, s.result]}>{t("kontrol.surus.stmBagliDegil")}</Text>}
+    </Section>
   );
 }
 
-const styles = StyleSheet.create({
-  kok: { gap: spacing.xs, marginTop: spacing.sm },
-  baslik: { color: colors.text, fontWeight: "800", fontSize: typography.body },
-  altBaslik: { color: colors.textSubtle, fontSize: typography.caption },
-  hepsiSatir: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
-  hepsiBtn: {
-    flex: 1,
-    paddingVertical: spacing.sm,
-    borderRadius: 10,
-    backgroundColor: colors.bgAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: "center",
-    minHeight: touch.min,
-    justifyContent: "center",
-  },
-  hepsiMetin: { color: colors.text, fontWeight: "700", fontSize: typography.caption },
-  izgara: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", marginTop: spacing.xs },
-  kutu: {
-    width: touch.min + 8,
-    // INC-D-7: sabit yükseklik 12 px yazıyla kilitli kutunun üç satırını (no · kip · 🔒) kırpardı.
-    minHeight: touch.min,
-    paddingVertical: spacing.xs,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  // Kip yalnız RENKLE anlatılmıyor: kutuda METİN de var (renk körlüğü + ekran görüntüsü).
-  kutuBip: { backgroundColor: "#1d4ed8", borderColor: "#3b82f6" },
-  kutuUni: { backgroundColor: colors.warningSoft, borderColor: colors.warning },
-  kutuKilitli: { opacity: 0.75 },
-  kutuUyusmaz: { borderColor: colors.danger, borderWidth: 2 },
-  kutuNo: { color: colors.text, fontWeight: "800", fontSize: typography.caption },
-  // INC-D-7 (UX-075): 9 px idi → en küçük yazı 12 px; mavi zeminde `textMuted` 3,3 : 1 kalıyordu → `text`.
-  kutuKip: { color: colors.text, fontWeight: "700", fontSize: typography.caption },
-  kutuKilit: { fontSize: typography.caption },
-  pasif: { opacity: 0.4 },
-  not: { color: colors.textSubtle, fontSize: typography.caption },
-  durum: { color: colors.textMuted },
-  uyusmazlik: { color: colors.danger, fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    row: { flexDirection: "row", gap: d.space.sm },
+    wrap: { flexWrap: "wrap" },
+    box: {
+      width: d.control.main,
+      minHeight: d.control.min,
+      paddingVertical: d.space.xs,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      borderRadius: radius.control,
+    },
+    boxTwoWay: { borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    boxLocked: { borderStyle: "dashed" },
+    boxMismatch: { borderWidth: 2, borderStyle: "solid", borderColor: colors.dangerLine },
+    boxNumber: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    boxMode: { color: colors.text, fontSize: d.type.small - 1, fontWeight: "600" },
+    boxQuiet: { color: colors.textSecondary },
+    lockLine: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    lockIcon: { width: d.type.body },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+    result: { color: colors.text },
+    mismatchText: { color: colors.dangerText, fontWeight: "600" },
+  });

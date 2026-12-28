@@ -25,6 +25,7 @@ jest.mock("@/services/therapyLimits", () => ({
 }));
 
 import { render } from "@testing-library/react-native";
+import { TriangleAlert } from "lucide-react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
 const temel = {
@@ -68,13 +69,13 @@ it("KRİTİK: ölçüm yoksa KISA ÇİZGİ yazar (sessiz boşluk bırakmaz)", ()
 it("KRİTİK: DEĞER gelse bile measuredFields yoksa ölçüm SAYILMAZ", () => {
   // Sahte/bayat bir sayı paneli "ölçüyorum" göstermeye ikna edemez.
   const u = ciz({ objectTemp: 38.4 });   // measuredFields YOK
-  expect(u.queryByText("38.4°C")).toBeNull();
+  expect(u.queryByText("38,4 °C")).toBeNull();
   expect(u.getAllByText("-").length).toBeGreaterThanOrEqual(1);
 });
 
 it("KRİTİK: GERÇEK 0.0 °C ölçümü 'yok' SAYILMAZ (eski kuralın hatası)", () => {
   const u = ciz({ objectTemp: 0, measuredFields: ["objectTemp"] });
-  expect(u.getByText("0.0°C")).toBeTruthy();
+  expect(u.getByText("0,0 °C")).toBeTruthy();
 });
 
 it("KRİTİK: ölçüm yokken ekran-okuyucu 'termal durdurma uygulanmaz' der", () => {
@@ -86,12 +87,12 @@ it("KRİTİK: ölçüm yokken SAHTE bir sıcaklık değeri gösterilmez", () => 
   // Eski davranışta rozet hiç çizilmiyordu; yeni davranışta "0.0°C" gibi güven veren bir
   // sayı GÖSTERİLMEMELİ — 0 °C "serin" diye okunur.
   const u = ciz({ objectTemp: 0 });
-  expect(u.queryByText(/0\.0°C/)).toBeNull();
+  expect(u.queryByText(/0,0 °C/)).toBeNull();
 });
 
 it("ölçüm VARSA sıcaklık normal gösterilir", () => {
   const u = ciz({ coilId: 7, stm32Driven: false, objectTemp: 38.4, measuredFields: ["objectTemp"] });
-  expect(u.getByText("38.4°C")).toBeTruthy();
+  expect(u.getByText("38,4 °C")).toBeTruthy();
   expect(u.queryByText("ölçüm yok")).toBeNull();
 });
 
@@ -99,13 +100,14 @@ it("KRİTİK: bobin 1-5 AKIM ölçer, sıcaklık/alan KISA ÇİZGİ", () => {
   // Sahip kararı 2026-09-10: bobin 1-5'e ACS712-30A bağlanıyor, MLX sensörü YOK.
   // CH4 · Y154: akım sensörü varsayılan KAPALI ("A" hiç çizilmez) — bu karşıt yalnız bayrak AÇIKKEN geçerli (`akimOlcumu`).
   const u = ciz({ coilId: 2, objectTemp: 0, magneticMt: 0, currentA: 0.412, measuredFields: ["currentA"], akimOlcumu: true });
-  expect(u.getByText("0.412")).toBeTruthy();   // akım GÖSTERİLİR
+  expect(u.getByText("0,412")).toBeTruthy();   // akım GÖSTERİLİR
   expect(u.getAllByText("-").length).toBeGreaterThanOrEqual(2);  // sıcaklık + mT
 });
 
-it("yüksek sıcaklık uyarısı YALNIZ-RENK değil (⚠ + metin)", () => {
+it("yüksek sıcaklık uyarısı YALNIZ-RENK değil (simge + metin)", () => {
   const u = ciz({ coilId: 7, stm32Driven: false, objectTemp: 46.2, measuredFields: ["objectTemp"] });
-  expect(u.getByText(/⚠ 46\.2°C/)).toBeTruthy();
+  expect(u.getByLabelText("Sıcaklık 46,2 derece, yüksek")).toHaveTextContent("46,2 °C");
+  expect(u.UNSAFE_queryAllByType(TriangleAlert).length).toBeGreaterThan(0);
 });
 
 /**

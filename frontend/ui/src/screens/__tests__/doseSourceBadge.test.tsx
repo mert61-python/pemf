@@ -61,7 +61,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -78,7 +78,7 @@ import { ControlScreen } from "@/screens/ControlScreen";
 async function hedefSec(hedef: string) {
   const u = render(<ControlScreen />);
   await act(async () => {});
-  fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+  fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
   await act(async () => {});
   fireEvent.press(screen.getByText(hedef));
   await act(async () => {});
@@ -136,7 +136,7 @@ it("KRİTİK: 'AI Modu' sekmesi KALDIRILDI (Otomatik ile aynı işi yapıyordu)"
   // kapalı-döngü sistem; `auto_preset` ile hiçbir ortak yolu yok. Onu da silmek, sahibin
   // istemediği bir yeteneği götürürdü.
   expect(screen.getByText("AI Pro")).toBeTruthy();
-  expect(screen.getByText("Hazır ayar (literatür)")).toBeTruthy();
+  expect(screen.getByLabelText("Hazır ayar (literatür)")).toBeTruthy();
   expect(screen.getByText("Manuel")).toBeTruthy();
 });
 

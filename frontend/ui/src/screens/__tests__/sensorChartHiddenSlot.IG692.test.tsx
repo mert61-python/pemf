@@ -38,14 +38,13 @@ jest.mock("@/services/wsClient", () => ({
 }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
-import { Polyline, Text as SvgText } from "react-native-svg";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
+import { Text as SvgText } from "react-native-svg";
 import { LiveDataProvider } from "@/context/LiveDataContext";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 
-// Grafik paleti (RealtimeChart COIL_COLORS ile aynı sıra) — slot 8'in rengi.
-const SLOT8_RENGI = "#EAB308";
-const MT_EKSEN_RENGI = "#22c55e";
+// Çizgiler tek renktedir; bobini çizginin ucundaki ad söyler (TG2b).
+const SLOT8 = "Bobin 8";
 
 type Durum = { connected: boolean; running: boolean };
 
@@ -108,62 +107,59 @@ async function ekran(slot8: Durum, olcenler: number[] = []) {
   return u;
 }
 
-const mTEgrileri = (u: ReturnType<typeof render>) =>
-  u.UNSAFE_queryAllByType(Polyline).filter((p) => p.props.strokeWidth === 1.5);
+/** Çizilen eğrilerin uçlarındaki adlar. */
+const mTEgrileri = (u: ReturnType<typeof render>): string[] =>
+  u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.fontWeight === "600").map((t) => t.props.children[0]);
 const mtEkseni = (u: ReturnType<typeof render>) =>
-  u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.fill === MT_EKSEN_RENGI).map((t) => Number(t.props.children));
+  u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.textAnchor === "end").map((t) => Number(String(t.props.children).replace(",", ".")));
 const ciplerdeSlot8 = (u: ReturnType<typeof render>) => u.queryAllByLabelText(/Bobin 8/).length;
 const ciplerinHepsi = (u: ReturnType<typeof render>) => u.queryAllByLabelText(/grafiğini göster\/gizle/).length;
-const KABIN_RENGI = "#06B6D4"; // kanal 6 (kabin sensörü MLX) — palet sırası
+const KABIN = "Kabin"; // kanal 6 (kabin sensörü MLX)
 
 describe("İG-6.92 — Sensör grafiği gizli slot 8 serisini çizmez (ESP kapalı sim yayını)", () => {
   it("aparat (SHP-11): sim yayınında (ölçüm listesi yok) YALNIZ kabin sensörü eğrisi çizilir (vakum değil), hiç çip YOK", async () => {
     const u = await ekran({ connected: false, running: false });
     expect(ciplerinHepsi(u)).toBe(0);
-    const egriler = mTEgrileri(u);
-    expect(egriler).toHaveLength(1);
-    expect(egriler[0].props.stroke).toBe(KABIN_RENGI);
+    expect(mTEgrileri(u)).toEqual([KABIN]);
   });
 
   it("KRİTİK: gizli slot 8 (bağlı değil, boşta) için mT eğrisi ÇİZİLMEZ", async () => {
     const u = await ekran({ connected: false, running: false }, [8]);
-    expect(mTEgrileri(u).filter((p) => p.props.stroke === SLOT8_RENGI)).toHaveLength(0);
+    expect(mTEgrileri(u)).toEqual([KABIN]);
     expect(ciplerdeSlot8(u)).toBe(0);
   });
 
   it("KRİTİK: gizli slot 8'in ≈0 mT'si mT eksenini 0'a ÇEKMEZ (STM bobinleri ~2 mT)", async () => {
     const u = await ekran({ connected: false, running: false }, [8]);
     const eksen = mtEkseni(u);
-    expect(eksen).toHaveLength(5);
+    expect(eksen.length).toBeGreaterThanOrEqual(2);
     expect(Math.min(...eksen)).toBeGreaterThan(1);
   });
 
   it("KARŞIT: seçim hâlâ etkili — ÖLÇEN bir bobinin çipi kapatılınca o eğri grafikten ÇIKAR (süzgeç seçimi yok saymaz)", async () => {
     const u = await ekran({ connected: false, running: false }, [3]);
-    expect(mTEgrileri(u)).toHaveLength(2); // kabin + bobin 3
+    expect(mTEgrileri(u)).toEqual([KABIN, "Bobin 3"]);
     await act(async () => {
       fireEvent.press(u.getByLabelText("Bobin 3 grafiğini göster/gizle"));
     });
-    const egriler = mTEgrileri(u);
-    expect(egriler).toHaveLength(1);
-    expect(egriler.filter((p) => p.props.stroke === "#22C55E")).toHaveLength(0);
+    expect(mTEgrileri(u)).toEqual([KABIN]);
   });
 
   it("KARŞIT: ÖLÇEN slot 8 ÇALIŞIYORSA (bağlantı düşse bile) görünür kalır ve eğrisi ÇİZİLİR — enerjili bobin gizlenmez", async () => {
     const u = await ekran({ connected: false, running: true }, [8]);
     expect(ciplerdeSlot8(u)).toBe(1);
-    expect(mTEgrileri(u).filter((p) => p.props.stroke === SLOT8_RENGI)).toHaveLength(1);
+    expect(mTEgrileri(u)).toEqual([KABIN, SLOT8]);
   });
 
   it("KARŞIT: ölçmeyen slot 8 ÇALIŞIYORSA eğrisi yok ama durum şeridinde 'çalışıyor' — gizlenmez", async () => {
     const u = await ekran({ connected: false, running: true });
-    expect(mTEgrileri(u).filter((p) => p.props.stroke === SLOT8_RENGI)).toHaveLength(0);
-    expect(String(u.getByTestId("sensor-serit-8").props.children)).toMatch(/^Bobin 8 · çalışıyor/);
+    expect(mTEgrileri(u)).toEqual([KABIN]);
+    expect(within(u.getByTestId("sensor-serit-8")).getAllByText("çalışıyor")).toHaveLength(1);
   });
 
   it("KARŞIT: slot 8 BAĞLIYKEN ve ölçerken (ESP açık) çipi var ve eğrisi varsayılan olarak ÇİZİLİR", async () => {
     const u = await ekran({ connected: true, running: false }, [8]);
     expect(ciplerdeSlot8(u)).toBe(1);
-    expect(mTEgrileri(u)).toHaveLength(2); // kabin + slot 8
+    expect(mTEgrileri(u)).toEqual([KABIN, SLOT8]);
   });
 });

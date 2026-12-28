@@ -37,7 +37,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, render } from "@testing-library/react-native";
 import React from "react";
 
 import { AiProPanel } from "../AiProPanel";
@@ -65,21 +65,21 @@ async function ciz() {
   return u;
 }
 
-it("KRİTİK B3: seans DURDUKTAN sonra tablo son karenin duty'lerini (36% / 17%) GÖSTERMEZ", async () => {
+it("KRİTİK B3: seans DURDUKTAN sonra son karenin duty'leri (%36 / %17) bobin durumu gibi GÖSTERİLMEZ", async () => {
   mockVision = SON_KARE; // durdurmadan önceki son kare bağlamda kaldı
   const u = await ciz();
-  expect(u.queryByText("36%")).toBeNull();
-  // UX-089: araştırmada boştaki tablo katlı — açınca da son karenin duty'leri YOK
-  await act(async () => { fireEvent.press(u.getByTestId("ai-pro-bobin-ayrintisi-ac")); });
-  expect(u.queryByText("36%")).toBeNull();
-  expect(u.queryByText("17%")).toBeNull();
-  expect(u.getAllByText("0%").length).toBeGreaterThan(0); // boş satırlar (bobinler durdu)
+  expect(u.getByTestId("ai-pro-ayarlar")).toBeTruthy(); // ARA DOĞRULAMA: boştaki panel çizildi
+  // UX-089: boşta bobin satırı hiç yok, bu panelin görmediği bir seansın değerleri "son seans" diye de yazılmaz
+  expect(u.queryByTestId("ai-pro-bobin-satirlari")).toBeNull();
+  expect(u.queryByTestId("ai-pro-son-seans")).toBeNull();
+  expect(u.queryByText("%36")).toBeNull();
+  expect(u.queryByText("%17")).toBeNull();
 });
 
 it("KARŞIT B3: seans SÜRERKEN tablo canlı karenin duty'lerini gösterir", async () => {
   mockVision = SON_KARE;
   mockDurum = { active: true, ownerClientId: "web-id", model: "petri", organId: 11, targetsModel: "petri", targets: [] };
   const u = await ciz();
-  expect(u.getByText("36%")).toBeTruthy();
-  expect(u.getByText("17%")).toBeTruthy();
+  expect(u.getByText("%36")).toBeTruthy();
+  expect(u.getByText("%17")).toBeTruthy();
 });

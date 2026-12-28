@@ -241,6 +241,8 @@ describe("DA-47 — ev sahibinin kapısı (tek hayvan kendiliğinden seçilir)",
 describe("BG92 — seans bitince kart yukarı çıkar", () => {
   it("KRİTİK: kart yarım saniye dokunuş almaz, 'Durdur' HER AN basılır; süre dolunca kart açılır; seans başlarken / hiç yokken kapanmaz", async () => {
     jest.useFakeTimers();
+    // Geniş pencere: telefonda Seans'ın hasta satırında yalnız "Hasta seçin" durur (tasarım s. 144), "Hasta Ekle" açılan listededir.
+    jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width: 1280, height: 800, scale: 1, fontScale: 1 });
     const u = render(<Agac />);
     const kart = () => u.getByTestId("hasta-kapisi").props.pointerEvents;
     expect(kart()).toBe("auto");

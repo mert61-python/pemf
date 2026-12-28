@@ -12,7 +12,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192
 jest.mock("@/tutorial/TutorialContext", () => ({ useOgretici: () => ({ acik: false }) }));
 
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { SonDeneylerKarti, type AnaSeans } from "@/components/domain/HomeCards";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -44,6 +44,7 @@ it("KRİTİK: araştırma Ana Ekranı'nda kısa deney '0 dk' değil saniye; uzun
   const ortak = { patient_name: "Fantom A", treatment_mode: "Manuel", started_epoch: null, session_date: "2026-12-28", start_time: "16:00:00" };
   const liste = [{ id: 1, ...ortak, ...KAYIT }, { id: 2, ...ortak, duration_minutes: 20 }, { id: 3, ...ortak, duration_minutes: null }] as AnaSeans[];
   const u = render(<SonDeneylerKarti durum={{ tur: "tamam", liste, hamBos: false }} kimlikIstemi="" onTumu={jest.fn()} />);
-  const satir = (i: number) => String(u.getByTestId(`ana-son-deney-${i}`).props.children);
-  expect([satir(0), satir(1), satir(2)].map((s) => s.split(" · ").slice(1).join(" · "))).toEqual(["Fantom A · Manuel · 30 sn", "Fantom A · Manuel · 20 dk", "Fantom A · Manuel"]);
+  // Satır: ad · altında kip ve süre · sağda tarih (tasarım s. 78).
+  const satir = (i: number) => within(u.getByTestId(`ana-son-deney-${i}`)).getAllByText(/./).slice(0, 2).map((x) => x.props.children);
+  expect([satir(0), satir(1), satir(2)]).toEqual([["Fantom A", "Manuel · 30 sn"], ["Fantom A", "Manuel · 20 dk"], ["Fantom A", "Manuel"]]);
 });

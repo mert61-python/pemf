@@ -55,7 +55,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: 
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -67,6 +67,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
 
 import { ControlScreen } from "@/screens/ControlScreen";
+import { targetButton } from "./controlScreenKit";
 
 beforeEach(() => {
   mockApiPost.mockClear();
@@ -74,22 +75,22 @@ beforeEach(() => {
   mockKanit = undefined;
 });
 
-const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+const TAM = "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 
 describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yazılan alanı ezmez, ötekileri doldurur", () => {
   it.each([
     ["frekans", "Frekans (Hz)", "33", "87"],
     ["duty", "Duty (%)", "34", "47"],
     ["süre", "Süre (dk)", "35", "27"],
-    ["yoğunluk", "Yoğunluk", "1.5", "1.25"],
+    ["yoğunluk", "Yoğunluk", "1,5", "1,25"],
   ])("KRİTİK: %s elle yazılınca geç yanıt o alanı ve kaynak satırını yazmaz; öteki üç alan yeni hedefin değerini alır", async (_ad, etiket, yeni, onerilen) => {
     let coz!: (v: unknown) => void;
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (coz = r)) as never);
     render(<ControlScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
     await act(async () => {});
-    fireEvent.press(screen.getByText("Enflamasyon Azaltma")); // yanıt uçuşta
+    fireEvent.press(targetButton(screen, "Enflamasyon Azaltma")); // yanıt uçuşta
     await act(async () => {});
     expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull();
     fireEvent.changeText(screen.getByLabelText(new RegExp(`^${etiket.replace(/[()]/g, "\\$&")}`)), yeni);
@@ -100,7 +101,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     });
     expect(screen.queryByDisplayValue(yeni)).not.toBeNull();
     expect(screen.queryByDisplayValue(onerilen)).toBeNull();
-    for (const v of ["87", "47", "27", "1.25"].filter((x) => x !== onerilen)) expect(screen.queryByDisplayValue(v)).not.toBeNull();
+    for (const v of ["87", "47", "27", "1,25"].filter((x) => x !== onerilen)) expect(screen.queryByDisplayValue(v)).not.toBeNull();
     expect(screen.queryByText(TAM)).toBeNull();
     expect(screen.queryByText("Literatür önerisi alınıyor…")).toBeNull();
   });
@@ -108,14 +109,14 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
   it("KARŞIT: elle yazma YENİ hedef seçilince unutulur — sonraki hedefin yanıtı dört alanı ve kaynak satırını yazar", async () => {
     render(<ControlScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
     await act(async () => {});
-    fireEvent.press(screen.getByText("Eklem Ağrısı"));
+    fireEvent.press(targetButton(screen, "Eklem Ağrısı"));
     await act(async () => {});
     fireEvent.changeText(screen.getByLabelText("Frekans (Hz)"), "33");
-    fireEvent.press(screen.getByText("Enflamasyon Azaltma"));
+    fireEvent.press(targetButton(screen, "Enflamasyon Azaltma"));
     await act(async () => {});
-    for (const v of ["87", "47", "27", "1.25"]) expect(screen.queryByDisplayValue(v)).not.toBeNull();
+    for (const v of ["87", "47", "27", "1,25"]) expect(screen.queryByDisplayValue(v)).not.toBeNull();
     expect(screen.queryByText(TAM)).not.toBeNull();
   });
 
@@ -124,9 +125,9 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     mockApiPost.mockImplementationOnce(() => new Promise((r) => (coz = r)) as never);
     render(<ControlScreen />);
     await act(async () => {});
-    fireEvent.press(screen.getByText("Hazır ayar (literatür)"));
+    fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
     await act(async () => {});
-    fireEvent.press(screen.getByText("Enflamasyon Azaltma"));
+    fireEvent.press(targetButton(screen, "Enflamasyon Azaltma"));
     await act(async () => {});
     await act(async () => {
       coz({ status: "success", parameters: { freq: 87, duty: 47, duration: 27, intensity: 1.25, source: "literature_exact" } });

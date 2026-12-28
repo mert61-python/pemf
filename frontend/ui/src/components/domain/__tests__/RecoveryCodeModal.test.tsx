@@ -23,7 +23,12 @@ const mockPost = apiPost as jest.Mock;
 const KOD = "ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z2345";
 type Hata = { onHttpError?: (s: number, d?: string) => void };
 
+/** Aynı düğmeye 0,4 sn içinde ikinci basış çift dokunuş sayılır; adımlar arasında o süre geçer. */
+let shift = 0;
+const realNow = Date.now.bind(Date);
+const later = () => { shift += 500; };
 beforeEach(() => {
+  jest.spyOn(Date, "now").mockImplementation(() => realNow() + shift);
   mockGet.mockReset();
   mockPost.mockReset();
   (kurtarmaKodunuYazdir as jest.Mock).mockClear();
@@ -45,6 +50,7 @@ it("KRİTİK GY-B1: kod gösterilir, Yazdır kod + talimatla çağrılır, PDF /
   expect(e.getByText(/parola yöneticinize de kaydedin/)).toBeTruthy();
   fireEvent.press(e.getByLabelText("Yazdır"));
   expect(kurtarmaKodunuYazdir).toHaveBeenCalledWith(KOD, "Kurtarma kodu", expect.stringContaining("parola yöneticinize"));
+  later();
   await act(async () => { fireEvent.press(e.getByLabelText("PDF olarak kaydet")); });
   expect(mockPost).toHaveBeenCalledWith("/system/recovery-code/kaydet", { hedef: "raporlar" }, null, expect.objectContaining({ silent: true }));
   expect(e.getByText(/Kaydedildi: .*PEMF-Kurtarma-Kodu\.pdf/)).toBeTruthy();
@@ -53,6 +59,7 @@ it("KRİTİK GY-B1: kod gösterilir, Yazdır kod + talimatla çağrılır, PDF /
   expect(mockPost).toHaveBeenLastCalledWith("/system/recovery-code/kaydet", { hedef: "E:\\" }, null, expect.anything());
   expect(e.getByText("USB bellek bulunamadı")).toBeTruthy();
   mockPost.mockResolvedValueOnce(null); // gerekçesiz düşüş
+  later();
   await act(async () => { fireEvent.press(e.getByLabelText("PDF olarak kaydet")); });
   expect(e.getByText("Kaydedilemedi — yeniden deneyin.")).toBeTruthy();
   await act(async () => { fireEvent.press(e.getByLabelText("Kapat")); });
@@ -80,12 +87,14 @@ it("KRİTİK GY-B2: sorulan grup — kısa giriş kapalı, doğru → onDogrulan
   expect(e.getByLabelText("Doğrula").props.accessibilityState?.disabled ?? e.getByLabelText("Doğrula").props.disabled).toBe(true);
   mockPost.mockResolvedValueOnce(null); // yanlış, gerekçesiz → katalog metni
   fireEvent.changeText(e.getByLabelText(/kodun 2\. grubunu/), "ZZZZZ");
+  later();
   await act(async () => { fireEvent.press(e.getByLabelText("Doğrula")); });
   await waitFor(() => expect(e.getByText(/kodun 5\. grubunu/)).toBeTruthy());
   expect(e.getByText("Kod eşleşmedi — kaydettiğiniz kodu kontrol edin.")).toBeTruthy();
   expect(dogrulandi).not.toHaveBeenCalled();
   mockPost.mockResolvedValueOnce({ status: "success" });
   fireEvent.changeText(e.getByLabelText(/kodun 5\. grubunu/), "uvwxy");
+  later();
   await act(async () => { fireEvent.press(e.getByLabelText("Doğrula")); });
   expect(mockPost).toHaveBeenLastCalledWith("/system/recovery-ack", { grup: 5, deger: "uvwxy" }, null, expect.anything());
   expect(dogrulandi).toHaveBeenCalledTimes(1);
@@ -96,4 +105,16 @@ it("GY-B2: soru alınamazsa eylem söyler, giriş alanı çizilmez", async () =>
   const e = render(<RecoveryCodeModal kip="dogrula" onKapat={jest.fn()} onDogrulandi={jest.fn()} />);
   await waitFor(() => expect(e.getByText(/pencereyi kapatıp yeniden açın/)).toBeTruthy());
   expect(e.queryByLabelText("Doğrula")).toBeNull();
+});
+
+it("KRİTİK (tasarım s. 74): kodun gösterildiği pencerede asıl düğme «Kaydettim»; basınca doğrulama istenir, pencere kapanmaz", async () => {
+  mockGet.mockResolvedValue({ kod: KOD });
+  const [kapat, kaydettim] = [jest.fn(), jest.fn()];
+  const e = render(<RecoveryCodeModal kip="goster" onKapat={kapat} onKaydettim={kaydettim} onDogrulandi={jest.fn()} />);
+  await act(async () => {});
+  fireEvent.press(e.getByText("Kaydettim"));
+  expect([kaydettim.mock.calls.length, kapat.mock.calls.length]).toEqual([1, 0]);
+  e.rerender(<RecoveryCodeModal kip="dogrula" onKapat={kapat} onKaydettim={kaydettim} onDogrulandi={jest.fn()} />);
+  await act(async () => {});
+  expect([e.queryByText(KOD), e.queryByText("Kaydettim")]).toEqual([null, null]); // kod bellekten silinir
 });

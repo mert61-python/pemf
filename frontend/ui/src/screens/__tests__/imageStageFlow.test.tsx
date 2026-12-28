@@ -71,6 +71,7 @@ import React from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 /** `FormData`nın gerçekten taşıdığı alanlar (RN polyfill `_parts`, jsdom `forEach`). */
 function formAlanlari(body: any): Record<string, string> {
@@ -122,7 +123,7 @@ beforeEach(() => {
 async function petriAc() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByText("Galeriden Seç"));
   await waitFor(() => expect(u.getByText("Değerlendir")).toBeTruthy());
   return u;
@@ -143,7 +144,7 @@ function paneliAc(u: ReturnType<typeof render>) {
 async function akis() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByText("Galeriden Seç"));
   // ⚠️ "Başlat" düğmesini beklemek GERÇEK BİR BEKLEME DEĞİL: düğme görüntü seçilmeden de
   // render ediliyor (yalnız `disabled`). Foto seçimi async (`shrinkForUpload`) olduğu için
@@ -152,7 +153,7 @@ async function akis() {
   await waitFor(() => expect(u.queryByTestId("petri-sahne")).toBeTruthy());
   fireEvent.press(u.getByText("Değerlendir"));
   await waitFor(() => expect(global.fetch as jest.Mock).toHaveBeenCalled());
-  await waitFor(() => expect(u.queryByTestId("petri-sahne-sayac")).toBeTruthy());
+  await waitFor(() => expect(u.queryByTestId("petri-sahne-cip-01_input")).toBeTruthy()); // sonuç geldi: sayfa seçimi çizildi
   // ⚠️ Oran kilidi dalı `onLayout` olmadan HİÇ koşmaz (sahte-yeşil kaynağı) — genişliği
   // testin KENDİSİ verir. Plan turunda ölçüldü: bugüne dek hiçbir test onLayout ateşlemiyordu.
   fireEvent(u.getByTestId("petri-sahne"), "layout", {
@@ -207,7 +208,8 @@ describe("Görsel sahne — ekran akışı", () => {
     // ⚠️ YENİ İSTEMCİ + ESKİ BACKEND: normalizasyon olmasaydı galeri BOŞ kalırdı.
     aktifYanit = PANELSIZ;
     const u = await akis();
-    expect(sayacMetni(u)).toContain("/2");
+    expect(u.getAllByTestId(/^petri-sahne-cip-/)).toHaveLength(2);
+    expect(u.queryByTestId("petri-sahne-sayac")).toBeNull(); // iki sayfada kaçıncıda olunduğunu seçili çip söyler
     expect(u.getByTestId("petri-sahne-cip-01_input")).toBeTruthy();
     expect(u.getByTestId("petri-sahne-gorsel-sahne").props.source.uri).not.toContain("undefined");
     expect(mockToast).not.toHaveBeenCalled();
@@ -216,9 +218,9 @@ describe("Görsel sahne — ekran akışı", () => {
   it("KRİTİK: görüntü seçilmeden sahne çizilmez, yer tutucu gösterilir", async () => {
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-    await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+    await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
     expect(u.queryByTestId("petri-sahne-kutu")).toBeNull();
-    expect(u.getByText("Görüntü seçilmedi")).toBeTruthy();
+    expect(u.getByText("Petri fotoğrafı seçilmedi")).toBeTruthy();
   });
 
   it("KRİTİK: galeri YALNIZ analiz panellerini taşır, XAI ısı haritasını DEĞİL", async () => {

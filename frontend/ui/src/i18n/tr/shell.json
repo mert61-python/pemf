@@ -1,15 +1,19 @@
 {
   "baglanti": {
+    "baglan": "Bağlan",
+    "bekleniyor": "Cihaz durumu bekleniyor",
     "cevrimdisi": "Çevrimdışı",
-    "eslesmemis": "Bu cihaz eşleştirilmemiş — dokunup cihaz ekranındaki kodu girin",
-    "gercekDegil": "⚠ Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL. Bağlanmak için DOKUNUN.",
-    "otomatikEslesti": "Cihaz otomatik eşleştirildi ✓",
+    "cihazBagli": "Cihaz bağlı",
+    "cihazYok": "Cihaz bağlı değil",
+    "eslesmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki kodu girin",
+    "gercekDegil": "Cihaza bağlanılamıyor — gösterilen değerler GERÇEK DEĞİL.",
+    "otomatikEslesti": "Cihaz otomatik eşleştirildi",
     "secenekleriAc": "Cihaza bağlanma seçeneklerini aç",
     "yenile": "Bağlantıyı yenile"
   },
   "bildirim": {
     "baslik": "Bildirimler",
-    "merkezBaslik": "🔔 Bildirimler",
+    "merkezBaslik": "Bildirimler",
     "okunduIsaretle": "Okundu işaretle",
     "temizleBaslik": "Bildirimleri temizle",
     "temizleGovde": "Tüm bildirim geçmişi silinsin mi? Bu işlem geri alınamaz.",
@@ -60,17 +64,15 @@
     "veriBekleniyor": "Sensör verisi bekleniyor…"
   },
   "guncelleme": {
-    "var": "Uygulama güncellemesi var (v{{surum}}) — Dokun ve İndir"
+    "var": "Uygulama güncellemesi var (v{{surum}})"
   },
   "menu": {
-    "akilliTeshis": "Yapay zekâ ile ön değerlendirme",
     "anaEkran": "Ana Ekran",
     "analizler": "Analizler",
     "ayarlar": "Ayarlar",
     "dahaFazla": "Daha Fazla",
     "dahaFazlaEtiketi": "Daha Fazla",
     "deney": "Deney (AI Pro)",
-    "digerEkranlar": "Diğer Ekranlar",
     "gecmis": "Geçmiş",
     "hastalar": "Hastalar",
     "hayvanlarim": "Hayvanlarım",
@@ -111,35 +113,11 @@
     "degistirEtiketi": "Profil değiştir",
     "epostaHesaplari": "E-posta hesapları"
   },
-  "sayfa": {
-    "aiGecmisi": "Sonuç geçmişi",
-    "aiGecmisiAlt": "Önceki değerlendirmeleriniz. Kayıtlar şifreli saklanır.",
-    "anaEkranAlt": "Bugün Hangi Dostumuza Seans Yapıyoruz?",
-    "anaEkranAltArastirma": "Bugün hangi örnekle çalışıyoruz?",
-    "ayarlarAlt": "Cihaz tercihleri ve gelişmiş mod.",
-    "ayarlarAltEvSahibi": "Uygulama tercihleri ve hesap ayarları.",
-    "gecmisAlt": "Seanslar · yapay zekâ sonuçları tek yerde",
-    "gecmisAltArastirma": "Seanslar · analiz sonuçları tek yerde",
-    "hastalar": "Hasta Kayıtları",
-    "hastalarAlt": "Dostlarımızın bilgileri.",
-    "hayvanlarimAlt": "Hayvanlarınızın bilgileri.",
-    "hosGeldiniz": "Hoş Geldiniz",
-    "kontrol": "Seans Kontrol Merkezi",
-    "kontrolAlt": "Akıllı Reçeteler ve Cihaz Yönetimi",
-    "kontrolAltArastirma": "Bobinler, frekans ve süre",
-    "ornekler": "Örnek Kayıtları",
-    "orneklerAlt": "Araştırma örneklerinin bilgileri.",
-    "raporlar": "Performans Raporu",
-    "raporlarAlt": "Cihaz ve klinik göstergeleri.",
-    "raporlarAltArastirma": "Cihaz ve araştırma göstergeleri.",
-    "sensorler": "Cihaz Durumu",
-    "sensorlerAlt": "Gerçek Zamanlı Sensör İzleme",
-    "simulasyon": "Etki Simülasyonu",
-    "simulasyonAlt": "Manyetik alanın dostumuza etkisini görselleştirin.",
-    "simulasyonAltArastirma": "Manyetik alanın örnek üzerindeki etkisini görselleştirin.",
-    "teshisAlt": "Fotoğraf, ses ve bulgulardan ağrı ve hastalık ön değerlendirmesi.",
-    "teshisAltArastirma": "Araştırma görüntü analizleri (fantom, petri, doku, hücre).",
-    "teshisAltEvSahibi": "Fotoğraf, ses ve belirtilerden ön değerlendirme."
+  "seansCipi": {
+    "dogrulanamadi": "kalan süre doğrulanamadı",
+    "durdu": "{{sure}} · süre durdu",
+    "ipucu": "Seans ekranını açar",
+    "kalan": "{{sure}} kaldı"
   },
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",

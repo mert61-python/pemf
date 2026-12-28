@@ -122,15 +122,15 @@ async function oneriyiAl() {
 }
 
 const oneriGovdeleri = () => kayit.filter((i) => i.yontem === "POST" && i.yol === "/ai/pro/propose").map((i) => i.govde as Record<string, unknown>);
-const metinVar = (m: string) => Array.from(document.querySelectorAll("*")).some((e) => (e.textContent || "").trim() === m);
+const frekans = () => document.querySelector('[data-testid="odak-frekans"]')?.textContent;
 
-it("KRİTİK ODK8: frekans SEÇİLMEDEN öneri 100 Hz taşır; onay penceresi 'Frekans: 100 Hz' der", async () => {
+it("KRİTİK ODK8: frekans SEÇİLMEDEN öneri 100 Hz taşır; onay penceresi 'Frekans 100 Hz' der", async () => {
   await kur(true);
   await oneriyiAl();
   const g = oneriGovdeleri();
   expect(g.length).toBeGreaterThan(0);
   expect(g[0].frek_hz).toBe(100);
-  expect(metinVar("Frekans: 100 Hz (öneri bu frekansın modeli ve kalibrasyonuyla)")).toBe(true);
+  expect(frekans()).toBe("Frekans100 Hz");
 });
 
 it("KRİTİK ODK8: 147 Hz seçilince öneri isteği frek_hz 147 taşır ve onay penceresi mühürdeki 147 Hz'i gösterir", async () => {
@@ -141,5 +141,5 @@ it("KRİTİK ODK8: 147 Hz seçilince öneri isteği frek_hz 147 taşır ve onay 
   const g = oneriGovdeleri();
   expect(g.length).toBeGreaterThan(0);
   expect(g[g.length - 1].frek_hz).toBe(147);
-  expect(metinVar("Frekans: 147 Hz (öneri bu frekansın modeli ve kalibrasyonuyla)")).toBe(true);
+  expect(frekans()).toBe("Frekans147 Hz");
 });

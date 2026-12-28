@@ -5,7 +5,7 @@
 /**
  * UX-104 sonuç kolu (B6, istem 136B G5b-4a; TELEFONDA-BAK 12). ÖLÇÜLEN (yayin 464f3193): ev sahibi "Sonucu veterinere nasıl
  * göndereceğim?" — sonuç kartında paylaş yoktu; Geçmiş → kayıt → kaydır → "Sonucu paylaş (PDF)" (3 dokunuş + 962 px kaydırma).
- * SÖZLEŞME: sonuç kartında tek dokunuşla [📤 Veterinere gönder] — analizin Geçmiş KAYDININ PDF'i (`/ai/log/{kimlik}/pdf`; kimlik
+ * SÖZLEŞME: sonuç kartında tek dokunuşla [Veterinere gönder] — analizin Geçmiş KAYDININ PDF'i (`/ai/log/{kimlik}/pdf`; kimlik
  * `POST /ai/log` yanıtından). Kayıt yokken (yüz bulunamadı → kayıt yazılmaz, UX-069) düğme YOK; "Yeni Fotoğraf"ta kalkar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -197,14 +197,14 @@ it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir
     (y) => (y === "/ai/log" ? [200, { status: "success", id: ++no }] : y === "/ai/log/delete" ? [200, { status: "success" }] : undefined));
   expect(isaret()!.getAttribute("aria-checked")).toBe("true");
   expect(postlar("/ai/log")).toHaveLength(1);
+  /** "Son analiz" satırının okuması. */
   const seritOkuma = () => web.istekler.filter((i) => i.yontem === "GET" && i.yol.startsWith("/ai/log?limit=20")).length;
-  const once = seritOkuma();
   await etiketeBas(s, T("ai.kayit.gecmiseKaydet"));
   await s.bosalt(6);
   expect(postlar("/ai/log/delete").map((i) => i.govde)).toEqual([{ id: 41, operator_email: "dr@klinik.com" }]);
   expect(isaret()!.getAttribute("aria-checked")).toBe("false");
   expect(govdeMetni()).not.toContain(T("ai.hayvanSahibi.veterinerRaporu"));
-  expect(seritOkuma()).toBeGreaterThan(once); // "son analiz" şeridi silinen kaydı göstermeyi bırakır
+  expect(document.querySelector('[data-testid="pet-son-analiz"]')).toBeNull(); // sonuç ekrandayken "son analiz" yok
   await s.sok(); s = new Sahne();
   await ekraniCiz(s);
   await s.bosalt(6);
@@ -215,6 +215,10 @@ it("KRİTİK DA-21: 'Geçmişe kaydet' açık gelir; kaldırınca kayıt silinir
   expect(postlar("/ai/log")).toHaveLength(2);
   expect(postlar("/ai/log")[1].govde).toEqual(postlar("/ai/log")[0].govde); // aynı hayvan, aynı özet, aynı hekim
   expect(govdeMetni()).toContain(T("ai.hayvanSahibi.veterinerRaporu"));
+  const once = seritOkuma();
+  await metneBas(s, T("ai.hayvanSahibi.yeniFotograf"));
+  await s.bosalt(4);
+  expect(seritOkuma()).toBe(once + 1); // sonuç kapanınca satır TAZE okunur (silinen kaydı göstermez)
 });
 
 it("DA-21 KARŞIT: yüz bulunamadı → kayıt yok, işaret de yok", async () => {

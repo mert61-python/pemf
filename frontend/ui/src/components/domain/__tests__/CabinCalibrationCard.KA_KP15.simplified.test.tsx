@@ -6,8 +6,10 @@
  * kalibre etmeden devam, elle kalibrasyon notları, paket dışa / içe aktar (web; KK1 web testi). Katlar açılınca HEPSİ erişilebilir ve eski eylemleri çağırır;
  * kilitliyken düğmeler pasif. testID'ler korunur. TR + EN. Sahte yalnız ağ sınırında. Beklenen metinler BURADA sabit.
  */
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
+import { StyleSheet } from "react-native";
 
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a),
@@ -62,15 +64,15 @@ async function ekran(model: "petri" | "fantom" = "petri", kilitli = false) {
 /** UX-094 / UX-095 (G5b-3b): kurulum / servis işleri (İşaretleri denetle, Doğrula, elle kalibrasyon, devam, paket) "Kabin servisi" penceresinde. */
 const servis = (e: ReturnType<typeof render>) => fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
 
-it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servis › + Örnek ayarları — denetle / Doğrula / elle / devam / notlar GİZLİ", async () => {
+it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servis + Örnek ayarları — denetle / Doğrula / elle / devam / notlar GİZLİ", async () => {
   const e = await ekran("fantom");
   expect(e.queryByTestId("kabin-kalibrasyonu-isaret-denetle")).toBeNull();
   expect(e.queryByTestId("kabin-kalibrasyonu-dogrula-baslat")).toBeNull();
   for (const id of GIZLI) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ac")).toBeTruthy();
-  expect(e.getByText("Örnek ayarları ▸")).toBeTruthy();
+  expect(e.getByText("Örnek ayarları")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1,5 cm · Fantom 3,0 cm");
-  expect(e.getByText("Servis ›")).toBeTruthy();
+  expect(e.getByText("Servis")).toBeTruthy();
   expect(e.queryByTestId("kabin-servisi")).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
 });
@@ -94,13 +96,14 @@ it("KRİTİK KP15: Doğrula Serviste — kare + köşe girişleri (profil etiket
 it("KRİTİK KP15: Örnek ayarları açılınca taban + fantom erişilir ve eski uçları çağırır; kapanınca gizlenir", async () => {
   const e = await ekran("fantom");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
-  expect(e.getByText("Örnek ayarları ▾")).toBeTruthy();
+  expect(e.getByText("Örnek ayarları")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune")).toBeTruthy();
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik"), "36");
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-taban-uygula")); });
   expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/taban")?.[1]).toEqual({ lensUzaklikCm: 36 });
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-fantom-kaydet")); });
   expect(mockPost.mock.calls.some((c) => c[0] === "/ai/pro/kalibrasyon/fantom")).toBe(true);
+  laterPress();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   expect(e.queryByTestId("kabin-kalibrasyonu-taban")).toBeNull();
 });
@@ -164,12 +167,12 @@ it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
     await i18n.changeLanguage("en");
   });
   const e = await ekran("fantom");
-  expect(e.getByText("Sample settings ▸")).toBeTruthy();
-  expect(e.getByText("Service ›")).toBeTruthy();
+  expect(e.getByText("Sample settings")).toBeTruthy();
+  expect(e.getByText("Service")).toBeTruthy();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Sample base +1.5 cm · Phantom 3.0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
-  await waitFor(() => expect(e.getByText("Sample settings ▾")).toBeTruthy());
+  await waitFor(() => expect(e.getByText("Sample settings")).toBeTruthy());
   expect(e.getByText("Cabin service")).toBeTruthy();
 });
 
@@ -236,6 +239,14 @@ it("KP15 kolları: Hesapla sonucunda ölçülmeyen alanlar yazılmaz; sahne dene
   // HAZIR'da kalibrasyonun sahne denetimi yok → Gelişmiş notunda bir kez; sonucun kendi uyarısı yalnız sonucun sahne denetimi yoksa
   expect(e.getAllByText(i18n.t("ai.kalibrasyon.sahneYok")).length).toBe(1);
   sonuc = { ...BOS, sahne: { oznitelik: 10, denetim: false } };
+  laterPress();
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-hesapla")); });
   await waitFor(() => expect(e.getAllByText(i18n.t("ai.kalibrasyon.sahneYok")).length).toBe(2));
+});
+
+it("büyük yazıda düğmeler karttan taşmaz: satır kabın eninden geniş olamaz, sığmayan düğme alta iner", async () => {
+  const e = await ekran();
+  let row = e.getByTestId("kabin-kalibrasyonu-gelismis-ac").parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexWrap !== "wrap") row = row.parent;
+  expect(StyleSheet.flatten(row!.props.style)).toMatchObject({ flexShrink: 1, maxWidth: "100%" });
 });

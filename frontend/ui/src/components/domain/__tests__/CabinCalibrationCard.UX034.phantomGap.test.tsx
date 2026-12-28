@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-034 (istem 136B G5-AI; AYRI commit, mercek B): fantom kalınlığı girilmeden "Hazırlığı Başlat" → hazırlık 120 sn bekleyip
- * nedeni (iki kez) görünüm dışında yazıyordu, "Kabin kalibrasyonu bölümünden girin" diyordu ama alan kapalı "Örnek ayarları ▸"
+ * nedeni (iki kez) görünüm dışında yazıyordu, "Kabin kalibrasyonu bölümünden girin" diyordu ama alan kapalı "Örnek ayarları"
  * katındaydı (+7 tık). SONRA (kart kolu): fantom modelinde geçerli kalibrasyon + kalınlık yok → uyarı satırı, "Örnek ayarları"
  * katı KENDİLİĞİNDEN açık, ebeveyne `onFantomEksik(true)` (AI Pro "Hazırlığı Başlat"ı kapatır — panel testi ayrı). Petride YOK.
  */
@@ -62,7 +62,7 @@ it("fantom + kalınlık YOK → uyarı, Örnek ayarları kendiliğinden açık (
   const bildir = jest.fn();
   const e = await ekran("fantom", bildir);
   await waitFor(() => expect(e.queryByTestId("kabin-kalibrasyonu-fantom-eksik")).not.toBeNull());
-  expect(e.queryByText("⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.")).not.toBeNull();
+  expect(e.queryByText("Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.")).not.toBeNull();
   expect(e.queryByTestId("kabin-kalibrasyonu-numune")).not.toBeNull();
   expect(bildir).toHaveBeenLastCalledWith(true);
 });

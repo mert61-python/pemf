@@ -70,14 +70,14 @@ async function metin(v: unknown) {
 
 it("KRİTİK: telde sürülmeyen bobin (6) 'sürülmedi' gösterilir, plan duty'si 'uygulandı' gibi YAZILMAZ", async () => {
   const m = await metin(veri((id) => id !== 6));
-  expect(m).toContain("sürülmedi (plan 36%)");
-  expect(m).toContain("35%"); // bobin 5 sürüldü
+  expect(m).toContain("sürülmedi (plan %36)");
+  expect(m).toContain("%35"); // bobin 5 sürüldü
 });
 
 it("KARŞIT: tüm bobinler sürüldüyse 'sürülmedi' YOK", async () => {
   const m = await metin(veri(() => true));
   expect(m).not.toContain("sürülmedi");
-  expect(m).toContain("37%");
+  expect(m).toContain("%37");
 });
 
 it("KARŞIT (sürüm kayması): alanı göndermeyen eski backend eski gösterimi korur", async () => {

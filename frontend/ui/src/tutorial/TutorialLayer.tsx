@@ -1,28 +1,33 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-23 (1) (A:G8.1 · INC-A-62) — ÖĞRETİCİ KATMANI. Uygulamayı SARAR: mor TANITIM şeridi + balon (metin · "Şuraya dokunun" · [Benim yerime
- * yap] · [‹ Geri] [Atla] [İleri / Anladım / Bitir]) + DIL-3 dil sorusu + dışarıdan kapanış iletisi. Klavye: Enter = sonraki, Esc = çık (web);
- * Android geri = ‹ Geri. Balon ekran okuyucuya okunur (canlı bölge); düğmeler ≥ 44 px.
+ * SHP-23 (1) (A:G8.1 · INC-A-62) — ÖĞRETİCİ KATMANI (tasarım s. 76–77, 124–125). Uygulamayı SARAR: açık renk TANITIM şeridi + balon (sayaç ·
+ * metin · "Şuraya dokunun" · [Atla] … [‹ Geri] [İleri / Anladım / Bitir / Benim yerime yap]) + DIL-3 dil sorusu + dışarıdan kapanış iletisi.
+ * Klavye: Enter = sonraki, Esc = çık (web); Android geri = ‹ Geri. Balon ekran okuyucuya okunur (canlı bölge); düğmeler ≥ 44 px.
  *
  * YERLEŞİM — ACİL DURDUR hiçbir kipte örtülmez:
  *  - Şerit ve kapanış iletisi uygulamanın ÜSTÜNDE yer açar (içeriği aşağı iter, üstüne binmez).
- *  - Web (`olcucu.olcer`): şerit, karartma ve balon `TopLayer` portalında — açık pencerelerin (RN Modal) üstünde, kayan ACİL DURDUR'un
- *    altında. Karartmada vurgulanan GERÇEK öğe ve her ACİL DURDUR DELİK; balonun yeri ölçülür (`balonYerlestir`), uygun yer yoksa çizilmez.
+ *  - Web (`olcucu.olcer`): şerit, dokunuş örtüsü ve balon `TopLayer` portalında — açık pencerelerin (RN Modal) üstünde, kayan ACİL DURDUR'un
+ *    altında. Örtü SAYDAMDIR (anlatılan ekran okunur kalır); vurgulanan GERÇEK öğe ve her ACİL DURDUR DELİK. Yalnız dil sorusu arkasını
+ *    karartır, dokunuşu tutmaz. Balonun yeri ölçülür (`balonYerlestir`), uygun yer yoksa çizilmez.
  *  - Native: karartma yok, balon akışta (uygulamayı iter); dokunuş dinlenemez → [İleri] görünür. Öğe halkayla gösterilir (`useNativeTarget`),
  *    gösterilemiyorsa balon adını söyler (DA-41).
  * Tanıtım açılıp kapanınca sarılan uygulama YENİDEN KURULMAZ (aynı yerde, aynı anahtarla çizilir).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BackHandler, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { Check, ChevronLeft, GraduationCap, Languages } from "lucide-react-native";
 
 import { useDilSecimi } from "@/components/domain/LangCard";
+import { Button } from "@/components/ui/Button";
 import { GES_WEB_KATMAN } from "@/components/ui/GlobalEmergencyStop";
 import { TopLayer } from "@/components/ui/TopLayer";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Dil } from "@/i18n/lang";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { type Design, LARGE_SCALE } from "@/theme/design";
+import { colors, elevation, radius } from "@/theme/tokens";
 import { balonYerlestir, gorunurMu, karartmaParcalari, type Boyut, type Dikdortgen, type HedefYonu, type Olcum } from "@/tutorial/dimming";
 import { BENIM_YERIME_ESIGI, type Adim } from "@/tutorial/engine";
 import { useOgretici, type OgreticiDegeri } from "@/tutorial/TutorialContext";
@@ -39,33 +44,38 @@ const webKatman = { position: "fixed", zIndex: OGRETICI_WEB_KATMANI } as unknown
 const OLCUM_ARALIGI_MS = 400;
 /** Hedef bu kadar ölçüm boyunca ekranda yoksa (≈ 1 sn) adım [İleri] ile de geçilir — kullanıcı takılmaz. */
 const HEDEF_YOK_ESIGI = 3;
-const BALON_AZAMI = 520;
+const BALON_AZAMI = 400;
 const BALON_ILK_YUKSEKLIK = 180;
-const SERIT_ILK_YUKSEKLIK = touch.min + 2 * spacing.xs;
+/** Vurgu çizgisi öğenin bu kadar dışından geçer: 4 px boşluk + 3 px çizgi. */
+const RING_OUTSET = 7;
+const seritIlkYukseklik = (d: Design) => d.control.min + 2 * d.space.xs;
 
 /** DIL-3 dil sorusu — seçim Ayarlar'daki AYNI yoldan (`useDilSecimi().sec`: `pemf.dil` + masaüstünde sunucuya), tanıtım geçidi henüz KAPALI. */
 /** `bekle`: "form kapanacak" sorusu ekrandayken dil düğmeleri basılmaz (DA-36) — web'de balon o pencerenin üstünde kalır; ikinci dil dokunuşu
  *  soruyu bir dilde, tanıtımı öteki dilde bırakıyordu. */
 function DilSorusu({ onSecildi, onCik, bekle }: { onSecildi: () => void; onCik: () => void; bekle: boolean }) {
   const { t } = useTranslation();
-  const { sec } = useDilSecimi();
-  const sec_ = async (d: Dil) => {
-    await sec(d);
+  const { etkin, sec } = useDilSecimi();
+  const s = useDesignStyles(createStyles);
+  const sec_ = async (dil: Dil) => {
+    await sec(dil);
     onSecildi();
   };
+  const languages: Dil[] = etkin === "en" ? ["tr", "en"] : ["en", "tr"];
   return (
-    <View style={styles.balon} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
-      <Text style={styles.metin}>{t("ogretici.dil.soru")}</Text>
-      <View style={styles.satir}>
-        <TouchableOpacity style={styles.ikincil} onPress={onCik} accessibilityRole="button" testID="ogretici-dil-cik">
-          <Text style={styles.ikincilYazi}>{t("ogretici.cik")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.birincil, bekle && styles.pasif]} disabled={bekle} onPress={() => void sec_("tr")} accessibilityRole="button" testID="ogretici-dil-tr">
-          <Text style={styles.birincilYazi}>{t("ogretici.dil.tr")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.birincil, bekle && styles.pasif]} disabled={bekle} onPress={() => void sec_("en")} accessibilityRole="button" testID="ogretici-dil-en">
-          <Text style={styles.birincilYazi}>{t("ogretici.dil.en")}</Text>
-        </TouchableOpacity>
+    <View style={[s.card, s.question]} testID="ogretici-dil-sorusu" accessibilityLiveRegion="polite">
+      <View style={s.questionHead}>
+        <Languages color={colors.accent} size={s.questionIcon.width} />
+        <Text style={s.questionTitle} accessibilityRole="header">{t("ogretici.dil.soru")}</Text>
+      </View>
+      <Text style={s.quiet}>{t("ogretici.dil.aciklama")}</Text>
+      <View style={s.questionActions}>
+        <Button variant="ghost" size="lg" label={t("ogretici.cik")} onPress={onCik} testID="ogretici-dil-cik" />
+        {/* Kullanılan dil sarı ve sonda; öteki çerçeveli. */}
+        {languages.map((dil) => (
+          <Button key={dil} size="lg" variant={dil === etkin ? "primary" : "secondary"} icon={dil === etkin ? <Check /> : undefined}
+            label={dil === "en" ? t("ogretici.dil.en") : t("ogretici.dil.tr")} disabled={bekle} onPress={() => void sec_(dil)} testID={`ogretici-dil-${dil}`} />
+        ))}
       </View>
     </View>
   );
@@ -94,6 +104,7 @@ const ornekYaz = (adim: Adim, olcucu: HedefOlcucu) => {
 function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = null, targetOff = false }:
   { o: OgreticiDegeri; olcucu: HedefOlcucu; ileriAcik: boolean; yon?: HedefYonu; tekSatir?: boolean; hint?: string | null; targetOff?: boolean }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const tanitim = useTanitimDurumu();
   if (o.durum.dilSorusu) return <DilSorusu onSecildi={o.dilSecildi} onCik={o.cik} bekle={o.formSoruluyor} />;
   const adim = o.adim;
@@ -111,56 +122,52 @@ function Balon({ o, olcucu, ileriAcik, yon = "yukari", tekSatir = false, hint = 
   };
   const ileriGoster = !dokunus || ileriAcik || zatenTamam;
   return (
-    <View style={[styles.balon, tekSatir && styles.balonSerit]} testID="ogretici-balon" accessibilityLiveRegion="polite">
-      {tekSatir ? null : <Text style={styles.sayac}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>}
-      <Text style={[styles.metin, tekSatir && styles.metinSerit]} testID="ogretici-balon-metni">{adim.metin()}</Text>
-      {hint ? <Text style={styles.sayac} testID="ogretici-hedef-adi">{t("ogretici.hedefAdi", { ad: hint })}</Text> : null}
+    <View style={[s.card, tekSatir && s.cardStrip]} testID="ogretici-balon" accessibilityLiveRegion="polite">
+      {tekSatir ? null : <Text style={s.quiet}>{t("ogretici.adimSayaci", { n: o.durum.adim + 1, toplam })}</Text>}
+      <Text style={[s.message, tekSatir && s.messageStrip]} testID="ogretici-balon-metni">{adim.metin()}</Text>
+      {hint ? <Text style={s.quiet} testID="ogretici-hedef-adi">{t("ogretici.hedefAdi", { ad: hint })}</Text> : null}
       {adim.ornek ? <ExampleAlert tur={adim.ornek} /> : null}
       {targetOff && dokunus ? (
-        <Text style={styles.uyari} testID="ogretici-hedef-kapali">{t("ogretici.hedefKapali")}</Text>
+        <Text style={s.warning} testID="ogretici-hedef-kapali">{t("ogretici.hedefKapali")}</Text>
       ) : o.durum.yanlis > 0 ? (
-        <Text style={styles.uyari} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
+        <Text style={s.warning} testID="ogretici-suraya">{surayaDokunun(t, yon)}</Text>
       ) : null}
-      <View style={styles.satir}>
-        {o.durum.adim > 0 ? (
-          <TouchableOpacity style={styles.ikincil} onPress={o.geri} accessibilityRole="button" testID="ogretici-geri">
-            <Text style={styles.ikincilYazi}>{t("ogretici.geri")}</Text>
-          </TouchableOpacity>
-        ) : null}
-        <TouchableOpacity style={styles.ikincil} onPress={o.atla} accessibilityRole="button" testID="ogretici-atla">
-          <Text style={styles.ikincilYazi}>{t("ogretici.atla")}</Text>
-        </TouchableOpacity>
-        {ileriGoster ? (
-          <TouchableOpacity style={styles.birincil} onPress={gec} accessibilityRole="button" testID="ogretici-ileri">
-            <Text style={styles.birincilYazi}>
-              {o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")}
-            </Text>
-          </TouchableOpacity>
-        ) : o.durum.yanlis >= BENIM_YERIME_ESIGI ? (
-          <TouchableOpacity style={styles.birincil} accessibilityRole="button" testID="ogretici-benim-yerime"
-            onPress={() => {
-              // Web: öğe kendi işini yapar, dokunuş dinleyicisi / `tamam` ilerletir. Adımın kendi işi (`yap`) varsa o kullanılır.
-              if (!adim.yap && adim.hedef && olcucu.bas(adim.hedef)) return;
-              gec();
-            }}>
-            <Text style={styles.birincilYazi}>{t("ogretici.benimYerimeYap")}</Text>
-          </TouchableOpacity>
-        ) : null}
+      <View style={s.actions}>
+        <Button variant="ghost" size="lg" label={t("ogretici.atla")} onPress={o.atla} testID="ogretici-atla" />
+        <View style={s.actionsEnd}>
+          {o.durum.adim > 0 ? (
+            <Button variant="secondary" size="lg" icon={<ChevronLeft />} label={t("ortak.geri")} onPress={o.geri} testID="ogretici-geri" />
+          ) : null}
+          {ileriGoster ? (
+            <Button size="lg" onPress={gec} testID="ogretici-ileri"
+              label={o.durum.adim >= toplam - 1 ? t("ogretici.bitir") : adim.beklenen === "anladim" ? t("ogretici.anladim") : t("ogretici.ileri")} />
+          ) : o.durum.yanlis >= BENIM_YERIME_ESIGI ? (
+            <Button size="lg" label={t("ogretici.benimYerimeYap")} testID="ogretici-benim-yerime"
+              onPress={() => {
+                // Web: öğe kendi işini yapar, dokunuş dinleyicisi / `tamam` ilerletir. Adımın kendi işi (`yap`) varsa o kullanılır.
+                if (!adim.yap && adim.hedef && olcucu.bas(adim.hedef)) return;
+                gec();
+              }} />
+          ) : null}
+        </View>
       </View>
     </View>
   );
 }
 
-/** Mor şerit: geçit açıkken HER ZAMAN çizilir (INC-A-61). `onLayout` → web'de altında o kadar yer açılır. */
+/** Açık renk şerit: geçit açıkken HER ZAMAN çizilir (INC-A-61). `onLayout` → web'de altında o kadar yer açılır. */
 function Serit({ pay, onCik, onYukseklik }: { pay: EdgeInsets; onCik: () => void; onYukseklik?: (h: number) => void }) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   return (
-    <View style={[styles.serit, { paddingTop: pay.top + spacing.xs, paddingLeft: spacing.md + pay.left, paddingRight: spacing.md + pay.right }]} testID="ogretici-tanitim-seridi"
+    <View style={[s.banner, { paddingTop: pay.top + d.space.xs, paddingLeft: d.layout.edge + pay.left, paddingRight: d.layout.edge + pay.right }]} testID="ogretici-tanitim-seridi"
       onLayout={(e: LayoutChangeEvent) => onYukseklik?.(e.nativeEvent.layout.height)}>
-      <Text style={styles.seritYazi}>{t("ogretici.serit")}</Text>
-      <TouchableOpacity style={styles.seritDugme} onPress={onCik} accessibilityRole="button" testID="ogretici-cik">
-        <Text style={styles.seritDugmeYazi}>{t("ogretici.cik")}</Text>
-      </TouchableOpacity>
+      <GraduationCap color={colors.background} size={d.control.icon + 2} />
+      <Text style={s.bannerText}>{t("ogretici.serit")}</Text>
+      <Pressable style={s.bannerButton} onPress={onCik} accessibilityRole="button" testID="ogretici-cik">
+        <Text style={s.bannerButtonText}>{t("ogretici.cik")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -179,20 +186,23 @@ interface EkranOlcumu {
   off: boolean;
 }
 
-/** Web: karartma + vurgu + balon (yeri ölçülür). Ölçüm adım değişince ve kısa aralıkla (kaydırma / yerleşim / pencere değişir). */
+/** Web: dokunuş örtüsü + vurgu + balon (yeri ölçülür). Ölçüm adım değişince ve kısa aralıkla (kaydırma / yerleşim / pencere değişir). */
 function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: HedefOlcucu; ustSinir: number }) {
   const { width } = useWindowDimensions();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
+  const seritIlk = seritIlkYukseklik(d);
   const [olcum, setOlcum] = useState<EkranOlcumu | null>(null);
   const [yukseklik, setYukseklik] = useState(BALON_ILK_YUKSEKLIK);
-  const [seritYuksekligi, setSeritYuksekligi] = useState(SERIT_ILK_YUKSEKLIK);
+  const [seritYuksekligi, setSeritYuksekligi] = useState(seritIlk);
   const adim = o.adim;
   // Ekranda OLMAYAN balonun ölçüsü eski adımındır: yeni adımda ilk tahmine döner (uzun metin sığmadıysa sonraki kısa adım yine denenir).
   // Ekrandakinin ölçüsüne dokunulmaz — boyu değişmezse `onLayout` yeniden gelmez.
   const cizilenRef = useRef<"balon" | "serit" | null>(null);
   useEffect(() => {
     if (cizilenRef.current !== "balon") setYukseklik(BALON_ILK_YUKSEKLIK);
-    if (cizilenRef.current !== "serit") setSeritYuksekligi(SERIT_ILK_YUKSEKLIK);
-  }, [adim]);
+    if (cizilenRef.current !== "serit") setSeritYuksekligi(seritIlk);
+  }, [adim, seritIlk]);
   const kaydirilanRef = useRef<Adim | null>(null);
   useEffect(() => {
     const id = adim?.hedef ?? null;
@@ -221,9 +231,10 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   // Açık pencere hedefi içermiyorsa (ör. Başlat'tan önceki onay) karartma ve vurgu YOK: kullanıcı önce pencereyi yanıtlar.
   const hedef = olcum.pencere && !olcum.pencere.hedefIcinde ? null : olcum.hedef;
   const parcalar = karartmaParcalari(olcum.ekran, hedef, olcum.acil, olcum.goster);
-  const tamGenislik = olcum.ekran.w - 2 * spacing.md;
+  const tamGenislik = olcum.ekran.w - 2 * d.space.md;
+  const balonAzami = !adim ? d.layout.dialog : d.large ? BALON_AZAMI * LARGE_SCALE : BALON_AZAMI;
   const yerBul = (b: Boyut) => balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], b, width < 600);
-  const balonYeri = yerBul({ w: Math.min(BALON_AZAMI, tamGenislik), h: yukseklik });
+  const balonYeri = yerBul({ w: Math.min(balonAzami, tamGenislik), h: yukseklik });
   // DA-38 (K-G82-5): yan tutulan telefonda ACİL DURDUR kartı açıkken balon sığmaz → aynı adım tam genişlikte ince şerit olarak.
   const tekSatir = !balonYeri && !!adim;
   const yer = tekSatir ? yerBul({ w: tamGenislik, h: seritYuksekligi }) : balonYeri;
@@ -231,18 +242,19 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   cizilenRef.current = !yer ? null : tekSatir ? "serit" : "balon";
   return (
     <>
+      {adim ? null : <View pointerEvents="none" testID="ogretici-dil-perdesi" style={[StyleSheet.absoluteFill, s.dimmed]} />}
       {(parcalar ?? []).map((p, i) => (
-        // Dokunuşu YAKALAYAN karartma (düğme değil — boyutu deliğe göre; dokunma hedefi tabanı UYGULANMAZ, uygulanırsa ACİL DURDUR deliği daralır).
+        // Dokunuşu YAKALAYAN örtü (düğme değil — boyutu deliğe göre; dokunma hedefi tabanı UYGULANMAZ, uygulanırsa ACİL DURDUR deliği daralır).
         <View key={i} testID="ogretici-karartma" accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={o.yanlis}
-          style={[styles.karartma, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
+          style={[s.blocker, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
       ))}
       {hedef && parcalar ? (
         <View pointerEvents="none" testID="ogretici-vurgu"
-          style={[styles.vurgu, { left: hedef.x - 4, top: hedef.y - 4, width: hedef.w + 8, height: hedef.h + 8 }]} />
+          style={[s.ring, { left: hedef.x - RING_OUTSET, top: hedef.y - RING_OUTSET, width: hedef.w + 2 * RING_OUTSET, height: hedef.h + 2 * RING_OUTSET }]} />
       ) : null}
       {yer ? (
         <View key={tekSatir ? "serit" : "balon"} testID={tekSatir ? "ogretici-serit-yeri" : "ogretici-balon-yeri"}
-          style={{ position: "absolute", left: yer.x, top: yer.y, width: tekSatir ? tamGenislik : Math.min(BALON_AZAMI, tamGenislik) }}
+          style={{ position: "absolute", left: yer.x, top: yer.y, width: tekSatir ? tamGenislik : Math.min(balonAzami, tamGenislik) }}
           onLayout={(e: LayoutChangeEvent) => (tekSatir ? setSeritYuksekligi : setYukseklik)(e.nativeEvent.layout.height)}>
           <Balon o={o} olcucu={olcucu} ileriAcik={skippable} yon={yer.yon} tekSatir={tekSatir} targetOff={skippable && olcum.off} />
         </View>
@@ -309,7 +321,8 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
   const o = useOgretici();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const [seritYuksekligi, setSeritYuksekligi] = useState(SERIT_ILK_YUKSEKLIK);
+  const s = useDesignStyles(createStyles);
+  const [seritYuksekligi, setSeritYuksekligi] = useState(seritIlkYukseklik(useDesign()));
   const [bantYuksekligi, setBantYuksekligi] = useState(0);
   // INC-A-61 (1): şerit çizili ⟺ tanıtım geçidi AÇIK (depodan okunur, motordan değil). Katman söküldüğü an geçit kapanır.
   const serit = useTanitimDurumu().acik;
@@ -329,7 +342,7 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
   if (!o) return <>{children}</>;
 
   return (
-    <View style={styles.kok}>
+    <View style={s.fill}>
       {ustDolu ? (
         <View key="ust" testID="ogretici-ust-bant" onLayout={(e: LayoutChangeEvent) => setBantYuksekligi(e.nativeEvent.layout.height)}>
           {serit && olcucu.olcer ? <View style={{ height: seritYuksekligi }} /> : null}
@@ -340,15 +353,13 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
             </ScrollView>
           ) : null}
           {kapanis ? (
-            <View style={[styles.balon, { marginTop: insets.top, ...yanPay }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
-              <Text style={styles.metin}>
+            <View style={[s.card, { marginTop: insets.top, ...yanPay }]} accessibilityLiveRegion="assertive" testID="ogretici-kapanis-iletisi">
+              <Text style={s.message}>
                 {kapanis === "acilDurdur" ? t("ogretici.kapanis.acilDurdur")
                   : kapanis === "gercekKart" ? t("ogretici.kapanis.gercekKart") : t("ogretici.kapanis.durdurmaTeyitsiz")}
               </Text>
-              <View style={styles.satir}>
-                <TouchableOpacity style={styles.birincil} onPress={o.kapanisiOkundu} accessibilityRole="button" testID="ogretici-kapanis-tamam">
-                  <Text style={styles.birincilYazi}>{t("ogretici.kapanis.tamam")}</Text>
-                </TouchableOpacity>
+              <View style={s.actionsEnd}>
+                <Button size="lg" label={t("ogretici.kapanis.tamam")} onPress={o.kapanisiOkundu} testID="ogretici-kapanis-tamam" />
               </View>
             </View>
           ) : null}
@@ -356,13 +367,13 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
       ) : null}
       <SafeAreaInsetsContext.Provider key="uygulama" value={icInsets}>
         <TopBandHeightContext.Provider value={ustDolu ? bantYuksekligi : 0}>
-          <View style={styles.kok}>{children}</View>
+          <View style={s.fill}>{children}</View>
         </TopBandHeightContext.Provider>
       </SafeAreaInsetsContext.Provider>
       {balonAkista ? (
         <View key="halka" ref={native.layerRef} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill} testID="ogretici-halka-katmani">
           {native.rect ? (
-            <View testID="ogretici-halka" style={[styles.vurgu, { left: native.rect.x, top: native.rect.y, width: native.rect.w, height: native.rect.h }]} />
+            <View testID="ogretici-halka" style={[s.ring, { left: native.rect.x, top: native.rect.y, width: native.rect.w, height: native.rect.h }]} />
           ) : null}
         </View>
       ) : null}
@@ -371,7 +382,7 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
           <View style={[StyleSheet.absoluteFill, Platform.OS === "web" && webKatman]} pointerEvents="box-none" testID="ogretici-katmani">
             <OlculuKatman o={o} olcucu={olcucu} ustSinir={serit ? seritYuksekligi : insets.top} />
             {serit ? (
-              <View style={styles.seritYeri} pointerEvents="box-none">
+              <View style={s.bannerSlot} pointerEvents="box-none">
                 <Serit pay={insets} onCik={o.cik} onYukseklik={setSeritYuksekligi} />
               </View>
             ) : null}
@@ -382,31 +393,38 @@ export function TutorialLayer({ olcucu = Platform.OS === "web" ? webOlcucu : olc
   );
 }
 
-const MOR = "#6d28d9";
-const styles = StyleSheet.create({
-  pasif: { opacity: 0.5 },
-  kok: { flex: 1 },
-  karartma: { position: "absolute", backgroundColor: "rgba(2, 6, 23, 0.72)" },
-  vurgu: { position: "absolute", borderWidth: 3, borderColor: "#facc15", borderRadius: radius.md },
-  seritYeri: { position: "absolute", top: 0, left: 0, right: 0 },
-  serit: {
-    flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.xs, backgroundColor: MOR,
-  },
-  seritYazi: { flex: 1, minWidth: 160, color: colors.white, fontSize: typography.body, fontWeight: "800" },
-  seritDugme: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.white },
-  seritDugmeYazi: { color: colors.white, fontSize: typography.body, fontWeight: "700" },
-  balon: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.panel, borderWidth: 2, borderColor: MOR },
-  balonSerit: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", paddingVertical: spacing.xs },
-  sayac: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-  metin: { color: colors.text, fontSize: typography.body, lineHeight: 22 },
-  metinSerit: { flex: 1, minWidth: 240 },
-  uyari: { color: colors.warning, fontSize: typography.body, fontWeight: "700" },
-  satir: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end" },
-  birincil: { minHeight: touch.min, minWidth: touch.min, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radius.md, backgroundColor: MOR },
-  birincilYazi: { color: colors.white, fontSize: typography.body, fontWeight: "800" },
-  ikincil: {
-    minHeight: touch.min, minWidth: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1,
-    borderColor: colors.border,
-  },
-  ikincilYazi: { color: colors.textMuted, fontSize: typography.body, fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    blocker: { position: "absolute" },
+    dimmed: { backgroundColor: colors.scrim },
+    ring: { position: "absolute", borderWidth: 3, borderColor: colors.accent, borderRadius: radius.control + RING_OUTSET },
+    bannerSlot: { position: "absolute", top: 0, left: 0, right: 0 },
+    banner: { flexDirection: "row", alignItems: "center", gap: d.space.md, paddingBottom: d.space.xs, backgroundColor: colors.text },
+    bannerText: { flex: 1, color: colors.background, fontSize: d.type.body, fontWeight: "700" },
+    bannerButton: {
+      flexShrink: 0, minHeight: d.control.min, justifyContent: "center", paddingHorizontal: d.space.lg, borderRadius: radius.control, borderWidth: 1,
+      borderColor: colors.background,
+    },
+    bannerButtonText: { color: colors.background, fontSize: d.type.body, fontWeight: "600" },
+    card: {
+      gap: d.space.sm, paddingVertical: d.space.md, paddingHorizontal: d.space.lg, borderRadius: radius.panel, borderWidth: 1,
+      borderColor: colors.controlLine, backgroundColor: colors.surfaceAlt, ...elevation("floating"),
+    },
+    // Alçak ekranda balona yer yoksa: metin ile düğmeler yan yana tek şerit (DA-38).
+    cardStrip: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", paddingVertical: d.space.xs },
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+    message: { color: colors.text, fontSize: d.type.row, lineHeight: Math.round(d.type.row * 1.45) },
+    messageStrip: { flex: 1, minWidth: 240 },
+    warning: { color: colors.warn, fontSize: d.type.body, fontWeight: "600" },
+    actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.sm },
+    actionsEnd: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: d.space.sm, marginLeft: "auto" },
+    question: { padding: d.layout.pad, gap: d.space.md, backgroundColor: colors.surface },
+    questionHead: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    questionIcon: { width: d.control.icon + 4 },
+    questionTitle: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "700" },
+    questionActions: {
+      flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.sm, marginHorizontal: -d.layout.pad, marginTop: d.space.xs,
+      paddingTop: d.space.md, paddingHorizontal: d.layout.pad, borderTopWidth: 1, borderTopColor: colors.line,
+    },
+  });

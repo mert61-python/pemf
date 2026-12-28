@@ -55,16 +55,17 @@ def test_INCB27_alan_haritasi_iletileri_SERVIS_basamagini_soyler(dil):
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_INCD75_harita_iletileri_surus_kipinin_MANUEL_sekmesini_soyler(dil):
     kontrol = _ui(dil, "kontrol")
-    surus_kipi = [(a, m) for a, m in kontrol["alanHaritasi"]["durum"].items() if "⚡" in m]
+    # 2.4.4 TG2b: arayüz metinlerinde simge yok → kart adıyla (katalogdan) aranır
+    kart = kontrol["surus"]["baslik"]
+    surus_kipi = [(a, m) for a, m in kontrol["alanHaritasi"]["durum"].items() if kart in m]
     assert len(surus_kipi) >= 2, surus_kipi
     for a, m in surus_kipi:
-        assert kontrol["sekme"]["manuel"] in m.split("⚡")[0], (
-            f"{dil} {a}: ⚡ Sürüş Kipi'nin sekmesi söylenmiyor: {m!r}"
-        )
+        assert kontrol["sekme"]["manuel"] in m.split(kart)[0], f"{dil} {a}: Sürüş Kipi'nin sekmesi söylenmiyor: {m!r}"
 
 
-def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmanin_fantom_petri_hedefinde_cizilir():
-    """İletinin söylediği yer koddan: tek çağıran AI Pro paneli, koşul araştırma + fantom / petri. Kart taşınırsa metin de değişmeli."""
+def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmada_ve_AI_Pro_panelinde_cizilir():
+    """İletinin söylediği yer koddan: tek çağıran AI Pro paneli, koşul araştırma (hedefleri yalnız fantom / petri). Kart taşınırsa metin de
+    değişmeli. Kart model seçilmeden de çizilir: kabin durumu hazırlıktan önce görülür."""
     ui = KOK / "frontend/ui/src"
     cagiran = [
         p.relative_to(ui).as_posix()
@@ -73,9 +74,14 @@ def test_INCD75_kalibrasyon_karti_YALNIZ_arastirmanin_fantom_petri_hedefinde_ciz
     ]
     assert cagiran == ["components/domain/AiProPanel.tsx"]
     panel = (ui / cagiran[0]).read_text(encoding="utf-8")
-    kosul = panel[: panel.index("<CabinCalibrationCard")].rstrip().splitlines()[-1]
-    for parca in ("arastirmaKipi", '"petri"', '"fantom"'):
-        assert parca in kosul, f"kalibrasyon kartının koşulu değişti: {kosul!r}"
+    kosul = panel[: panel.index("<CabinCalibrationCard")].rstrip().splitlines()[-1].strip()
+    assert kosul == "const calibrationCard = calibrationRow ? (", f"kalibrasyon kartının koşulu değişti: {kosul!r}"
+    tanim = next(s.strip() for s in panel.splitlines() if s.strip().startswith("const calibrationRow ="))
+    assert tanim.startswith("const calibrationRow = arastirmaKipi && "), (
+        f"kalibrasyon kartı araştırma dışında çiziliyor: {tanim!r}"
+    )
+    kart = panel[panel.index("<CabinCalibrationCard") :]
+    assert 'model={hedefModeli === "fantom" ? "fantom" : "petri"}' in kart[: kart.index("/>")]
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

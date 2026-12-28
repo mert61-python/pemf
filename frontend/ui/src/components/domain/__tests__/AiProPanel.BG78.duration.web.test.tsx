@@ -49,6 +49,8 @@ jest.mock("expo-camera", () => {
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { textOf } from "@/components/ui/__tests__/textOf";
 import { AiProPanel } from "../AiProPanel";
 
 const IDLE = { active: false, localized: false, model: "petri" };
@@ -76,6 +78,8 @@ async function panel(memory?: Record<string, unknown>) {
 type U = Awaited<ReturnType<typeof panel>>;
 const type = (u: U, value: string) => act(async () => { fireEvent.changeText(u.getByTestId("aipro-duration"), value); });
 const press = (u: U) => act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
+/** Hazırlıkta ayarlar değer satırı olarak durur; düğmesiyle açılır. */
+const openSettings = (u: U) => act(async () => { fireEvent.press(u.getByTestId("aipro-ayarlar-degistir")); });
 const localize = async () => {
   mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
   for (let i = 0; i < 4; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
@@ -85,7 +89,7 @@ it.each(["0", "-5", "0,5", "2.5", "", "abc", "20dk"])("KRİTİK: kutuda %j varke
   const u = await panel();
   expect(u.queryByText(REASON)).toBeNull();
   await type(u, value);
-  expect(u.getByText(REASON).props.accessibilityRole).toBe("alert");
+  expect(u.getByRole("alert")).toHaveTextContent(REASON);
   mockPost.mockClear();
   await press(u);
   await localize();
@@ -115,6 +119,7 @@ it.each([["35", 35], [" 5 ", 5], ["1", 1], ["240", 240]])("KARŞIT: %j → %i da
 it("KRİTİK SIRA: hazırlık sürerken süre bozulursa konum bulununca öneri İSTENMEZ, şerit nedeni söyler; düzelince yeni süreyle istenir", async () => {
   const u = await panel();
   await press(u);
+  await openSettings(u);
   await type(u, "0");
   expect(u.getByTestId("aipro-hazirlik-metni")).not.toHaveTextContent(REASON); // konum bulunana dek şerit yerleştirmeyi anlatır (neden kutunun altında)
   await localize();
@@ -129,16 +134,18 @@ it("KRİTİK: onay penceresinde yeniden hesap — mühürde süre yoksa olmaz ku
   mockSealed = {}; // eski sunucu süreyi mühürle döndürmez
   const u = await panel();
   await press(u);
+  await openSettings(u);
   await localize();
   expect(proposed()).toEqual([20]);
   const recalc = async (dose: string) => {
+    laterPress();
     fireEvent.changeText(u.getByTestId("odak-doz-girdi"), dose);
     await act(async () => { fireEvent.press(u.getByTestId("odak-yeniden-hesapla")); });
   };
   await type(u, "0,5");
   await recalc("0,55");
   expect(proposed()).toEqual([20]);
-  expect(u.getByTestId("ai-onay-hata")).toHaveTextContent(`⚠️ ${REASON}`);
+  expect(textOf(u.getByTestId("ai-onay-hata"))).toBe(REASON);
   await type(u, "30");
   await recalc("0,5");
   expect(proposed()).toEqual([20, 30]);
@@ -148,6 +155,7 @@ it("KRİTİK: onay penceresinde yeniden hesap — mühürde süre yoksa olmaz ku
 it("mühürdeki süre kutudan önce gelir (yeniden hesapta kutu değişse de)", async () => {
   const u = await panel();
   await press(u);
+  await openSettings(u);
   await localize();
   await type(u, "45");
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "0,55");
@@ -155,10 +163,11 @@ it("mühürdeki süre kutudan önce gelir (yeniden hesapta kutu değişse de)", 
   expect(proposed()).toEqual([20, 20]);
 });
 
-it("seans sürerken kutu kilitlidir: neden yazılmaz", async () => {
+it("seans sürerken süre kutusu yok: neden de yazılmaz", async () => {
   mockStatus = { ...IDLE, active: true, ownerClientId: "web-id", remainingSec: 60 };
   const u = await panel({ duration: "0" });
   await act(async () => { jest.advanceTimersByTime(3000); await Promise.resolve(); });
-  expect(u.getByTestId("aipro-duration").props.editable).toBe(false);
+  expect(u.queryByTestId("ai-pro-suren")).not.toBeNull(); // ARA DOĞRULAMA: seans paneli çizildi
+  expect(u.queryByTestId("aipro-duration")).toBeNull();
   expect(u.queryByText(REASON)).toBeNull();
 });

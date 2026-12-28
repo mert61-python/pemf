@@ -57,6 +57,8 @@ export interface ListRowProps {
   checked?: boolean;
   /** Ayrıntısı satırın altında açılıyor: açık mı? */
   expanded?: boolean;
+  /** Şimdi açılamaz: soluklaşmaz, yazısı ikincil renge döner. Nedeni listenin üstünde yazar. */
+  disabled?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -64,7 +66,7 @@ export interface ListRowProps {
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, chevron, checked, expanded, selected = checked ?? expanded ?? false, onPress, accessibilityLabel, accessibilityHint, testID,
+  title, subtitle, icon, leading, meta, trailing, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, onPress, accessibilityLabel, accessibilityHint, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
   const Chevron = expanded ? ChevronDown : ChevronRight;
@@ -78,7 +80,7 @@ export function ListRow({
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
       <View style={s.text}>
-        <Text style={s.title}>{title}</Text>
+        <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
         {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
       </View>
       {meta}
@@ -92,10 +94,11 @@ export function ListRow({
         <Pressable
           style={s.main}
           onPress={onPress}
+          disabled={disabled}
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
           accessibilityLabel={accessibilityLabel}
           accessibilityHint={accessibilityHint}
-          accessibilityState={state}
+          accessibilityState={{ ...state, disabled }}
           aria-current={"selected" in state && selected ? "true" : undefined}
           testID={testID}
         >
@@ -175,6 +178,7 @@ const createStyles = (d: Design) =>
     slotIcon: { width: d.control.icon + 3 },
     text: { flex: 1, minWidth: 0, gap: 2 },
     title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    titleDisabled: { color: colors.textSecondary },
     subtitle: { color: colors.textSecondary, fontSize: d.type.small },
     group: {
       color: colors.textSecondary,

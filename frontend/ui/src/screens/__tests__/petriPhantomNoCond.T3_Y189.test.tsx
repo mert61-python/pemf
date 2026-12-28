@@ -58,6 +58,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { serviceConfig } from "@/services/config";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 function formAlanlari(body: any): Record<string, string> {
   const cikti: Record<string, string> = {};
@@ -99,10 +100,10 @@ beforeEach(() => {
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
 
-async function modulAc(etiket: string, baslik: string, dugme: string, galeri = true) {
+async function modulAc(etiket: string, dugme: string, galeri = true) {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText(etiket)[0]);
-  await waitFor(() => u.getByText(baslik));
+  await waitFor(() => expect(isModuleOpen(u, etiket)).toBe(true));
   if (galeri) {
     await act(async () => { fireEvent.press(u.getByText("Galeriden Seç")); });
     await waitFor(() => expect(u.getByText(dugme)).toBeTruthy());
@@ -122,12 +123,12 @@ async function analizEt(u: ReturnType<typeof render>, dugme: string) {
 }
 
 describe.each([
-  ["Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir", "petri-kosul", PETRI],
-  ["Fantom Tümör", "Fantom Tümör Analizi", "Değerlendir", "fantom-kosul", FANTOM],
-])("%s", (etiket, baslik, dugme, testID, yanit) => {
+  ["Petri Kuyu", "Değerlendir", "petri-kosul", PETRI],
+  ["Fantom Tümör", "Değerlendir", "fantom-kosul", FANTOM],
+])("%s", (etiket, dugme, testID, yanit) => {
   it("KRİTİK: varsayılan KOŞULLU — istekte `kosulsuz` YOK (eski istek); Koşulsuz seçilince `kosulsuz=true` + uyarı", async () => {
     mockYanit = yanit;
-    const u = await modulAc(etiket, baslik, dugme);
+    const u = await modulAc(etiket, dugme);
     expect(u.getByTestId(testID)).toBeTruthy();
     expect(u.getByLabelText("Koşullu").props.accessibilityState?.selected).toBe(true);
     const f0 = await analizEt(u, dugme);

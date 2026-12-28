@@ -50,6 +50,7 @@ import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { gecmisSekmeleri } from "@/config/access";
 import { SAHIP, VET } from "./patientScreenRig";
 import { disaAktarMenusunuAc, klasoruAc } from "./historyScreenRig";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 
 const SEANS = (id: number, ad: string) => ({
   id, patient_name: ad, session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com",
@@ -57,7 +58,9 @@ const SEANS = (id: number, ad: string) => ({
 });
 
 let mockListe: unknown[] = [];
+afterAll(() => setWindow(750, 1334, 2));
 beforeEach(() => {
+  setWindow(1280); // düğme adları geniş düzende yazılır
   mockKip = VET;
   mockCanli = null;
   mockBuMakine = true;

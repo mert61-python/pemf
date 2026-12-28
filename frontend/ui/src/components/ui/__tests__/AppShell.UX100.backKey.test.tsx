@@ -68,7 +68,7 @@ afterEach(async () => {
 const ciz = (rota: RouteKey) => {
   const git = jest.fn();
   const u = render(
-    <AppShell activeRoute={rota} title="T" subtitle="S" onRouteChange={git}>
+    <AppShell activeRoute={rota} onRouteChange={git}>
       <Text>içerik</Text>
     </AppShell>,
   );

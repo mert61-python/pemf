@@ -60,6 +60,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { openSection } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -84,25 +85,25 @@ const metinVar = (m: string) => (document.body.textContent || "").includes(m);
 const IPTAL: { ad: string; kip: "veterinarian" | "researcher" | "pet_owner"; modul: string | null; dugme: string; accept: string;
   yer: string; uc: string }[] = [
   { ad: "FGS galeri", kip: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/landmark" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/landmark" },
   { ad: "FGS kamera", kip: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", dugme: "ai.gorsel.fotografCek", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/landmark" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/landmark" },
   { ad: "Fantom galeri", kip: "researcher", modul: "ai.modul.fantomTumor.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_fantom" },
+    yer: "ai.gorsel.bos.fantom", uc: "/ai/vision/em_fantom" },
   { ad: "Fantom kamera", kip: "researcher", modul: "ai.modul.fantomTumor.ad", dugme: "ai.gorsel.fotografCek", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_fantom" },
+    yer: "ai.gorsel.bos.fantom", uc: "/ai/vision/em_fantom" },
   { ad: "Petri galeri", kip: "researcher", modul: "ai.modul.petriKuyu.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_petri" },
+    yer: "ai.gorsel.bos.petri", uc: "/ai/vision/em_petri" },
   { ad: "Petri kamera", kip: "researcher", modul: "ai.modul.petriKuyu.ad", dugme: "ai.gorsel.fotografCek", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/em_petri" },
+    yer: "ai.gorsel.bos.petri", uc: "/ai/vision/em_petri" },
   { ad: "Böbrek CT galeri", kip: "researcher", modul: "ai.modul.bobrekCt.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/kidney_ct" },
+    yer: "ai.gorsel.bos.ct", uc: "/ai/vision/kidney_ct" },
   { ad: "Böbrek Patoloji galeri", kip: "researcher", modul: "ai.modul.bobrekPatoloji.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/histopath" },
+    yer: "ai.gorsel.bos.doku", uc: "/ai/vision/histopath" },
   { ad: "Kedi Organ galeri", kip: "veterinarian", modul: "ai.modul.kediOrgan.ad", dugme: "ai.ortak.dosyaSec", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/cat_organ" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/cat_organ" },
   { ad: "Kedi Organ kamera", kip: "veterinarian", modul: "ai.modul.kediOrgan.ad", dugme: "ai.gorsel.fotografCek", accept: "image/*",
-    yer: "ai.ortak.goruntuSecilmedi", uc: "/ai/vision/cat_organ" },
+    yer: "ai.gorsel.bos.fotograf", uc: "/ai/vision/cat_organ" },
   { ad: "Kedi Sesi ses", kip: "veterinarian", modul: "ai.modul.kediSesi.ad", dugme: "ai.ses.sesYukle", accept: "audio/*",
     yer: "ai.ses.sesSecilmedi", uc: "/ai/sound/cat" },
   { ad: "Böbrek RNA CSV", kip: "researcher", modul: "ai.modul.bobrekRna.ad", dugme: "ai.rna.csvSec", accept: ".csv,text/csv",
@@ -112,7 +113,7 @@ const IPTAL: { ad: string; kip: "veterinarian" | "researcher" | "pet_owner"; mod
   { ad: "Ev sahibi galeri", kip: "pet_owner", modul: null, dugme: "ai.ortak.dosyaSec", accept: "image/*",
     yer: "ai.hayvanSahibi.kamerayiAc", uc: "/ai/vision/landmark" },
   { ad: "Ev sahibi ses", kip: "pet_owner", modul: null, dugme: "ai.ses.sesYukle", accept: "audio/*",
-    yer: "ai.ses.sesYukle", uc: "/ai/sound/cat" },
+    yer: "ai.ses.kayitYok", uc: "/ai/sound/cat" },
 ];
 
 describe.each([false, true])("web seçicisi dosyasız kapanırsa girdi oluşmaz (her modül) · boş change olayı: %s", (bosDegisim) => {
@@ -121,6 +122,7 @@ describe.each([false, true])("web seçicisi dosyasız kapanırsa girdi oluşmaz 
     web.bosDegisim = bosDegisim;
     await ekraniCiz(s);
     if (d.modul) await etiketeBas(s, T(d.modul));
+    else if (d.uc === "/ai/sound/cat") await openSection("ses");
     web.dosyaSiradaki = null;
     await metneBas(s, T(d.dugme));
     expect(web.acilanSeciciler.map((x) => x.accept)).toEqual([d.accept]);

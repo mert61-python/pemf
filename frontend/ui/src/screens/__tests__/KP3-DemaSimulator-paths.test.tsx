@@ -2,7 +2,7 @@
  * KP-3 C · DemaSimulatorScreen (native WebView yolu) — her test bir DAVRANIŞ iddiası:
  *  - Yükleme göstergesi sayfa yüklenmeye başlayınca görünür, bitince ya da HATADA kalkar (sonsuz dönme yok).
  *  - Sayfanın bildirdiği içerik yüksekliği (240–12000 px arası) çerçeveye uygulanır; sayı olmayan / aralık dışı bildirim yok sayılır.
- *  - "Yeniden yükle" çerçeveyi yeniden kurar (yeni anahtar) ve göstergeyi geri getirir.
+ *  - "Yenile" çerçeveyi yeniden kurar (yeni anahtar); düğme yalnız sayfa yokken çizilir, sayfanın kendi yenile düğmesi vardır.
  * SAHTE: react-native-webview (platform; aldığı props kaydedilir) · E-alanı bandı (bu dosyanın konusu değil).
  */
 const mockGorunum: Record<string, any>[] = [];
@@ -34,6 +34,12 @@ it("gösterge: yükleme başlayınca görünür, bitince ve HATADA kalkar", () =
   expect(yukleniyor(u)).toBe(true);
   act(() => { son().onError(); });
   expect(yukleniyor(u)).toBe(false);
+  // Hata kendini açıklar ve ne yapılacağını söyler; WebView hatadan sonra "yükleme bitti" de bildirir, katman kalkmaz.
+  act(() => { son().onLoadEnd(); });
+  expect(u.getByText(T("dema.yuklenemedi"))).toBeTruthy();
+  act(() => { fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))); });
+  expect(u.queryAllByText(T("dema.yuklenemedi"))).toHaveLength(0);
+  expect(yukleniyor(u)).toBe(true);
 });
 
 it("bildirilen içerik yüksekliği 240–12000 arasındaysa uygulanır; sayı olmayan / aralık dışı yok sayılır", () => {
@@ -47,10 +53,11 @@ it("bildirilen içerik yüksekliği 240–12000 arasındaysa uygulanır; sayı o
 
 it("'Yeniden yükle' çerçeveyi yeniden kurar ve göstergeyi geri getirir", async () => {
   const u = render(<DemaSimulatorScreen />);
-  act(() => { son().onLoadEnd(); });
   const ilkAnahtar = mockGorunum.length;
   await act(async () => { fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))); });
   expect(yukleniyor(u)).toBe(true);
   expect(mockGorunum.length).toBeGreaterThan(ilkAnahtar);
   expect(son().source.uri).toContain("/simulator/index.html");
+  act(() => { son().onLoadEnd(); });
+  expect(u.queryAllByLabelText(T("dema.yenidenYukleEtiketi"))).toHaveLength(0);
 });

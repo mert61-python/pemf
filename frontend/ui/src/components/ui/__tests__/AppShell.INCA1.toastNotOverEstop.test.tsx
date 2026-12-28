@@ -97,7 +97,7 @@ async function ciz() {
   const u = render(
     <ToastProvider>
       <Tuketici />
-      <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <DashboardScreen />
       </AppShell>
     </ToastProvider>,

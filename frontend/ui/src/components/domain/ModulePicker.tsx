@@ -9,14 +9,23 @@
  * - Büyük ACİL DURDUR düğmesi bu bileşenin DIŞINDA ve ÖNÜNDE (Kontrol ekranı); modül ona dokunamaz, ACİL DURDUR modüllere de gider.
  */
 import { Suspense, useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { PANELLER } from "@/modules/registry";
 import { modulAdi, modulApi, modulHataMetni, type ModulHata, type ModulListesi } from "@/services/modules";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Notice } from "@/components/ui/Notice";
+import { Panel as PanelCard } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
+
+/** `Tabs` anahtarı boş olamaz: "PEMF cihazı" seçimi (modül yok = null) bu adla taşınır; modül kimlikleri küçük harf + rakamdır. */
+const PEMF = "PEMF";
 
 export function ModulePicker({ etkin, onSec }: { etkin: string | null; onSec: (kimlik: string | null) => void }) {
   const { t, i18n } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [liste, setListe] = useState<ModulListesi | null>(null);
   const [hata, setHata] = useState<ModulHata | null>(null);
   const [mesgul, setMesgul] = useState(false);
@@ -50,91 +59,50 @@ export function ModulePicker({ etkin, onSec }: { etkin: string | null; onSec: (k
   };
 
   return (
-    <View style={styles.kutu} testID="modul-secici">
-      <Text style={styles.baslik}>{t("kontrol.modul.secici.baslik")}</Text>
-      <View style={styles.cipler}>
-        <TouchableOpacity
-          style={[styles.cip, etkin === null && styles.cipAktif]}
-          onPress={() => void sec(null)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: etkin === null }}
-          testID="modul-sec-pemf"
-        >
-          <Text style={[styles.cipMetin, etkin === null && styles.cipMetinAktif]}>{t("kontrol.modul.secici.pemf")}</Text>
-        </TouchableOpacity>
-        {liste.moduller.map((m) => (
-          <TouchableOpacity
-            key={m.kimlik}
-            style={[styles.cip, etkin === m.kimlik && styles.cipAktif, !!m.hata && styles.cipBozuk]}
-            disabled={!!m.hata}
-            onPress={() => void sec(m.kimlik)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: etkin === m.kimlik, disabled: !!m.hata }}
-            testID={`modul-sec-${m.kimlik}`}
-          >
-            <Text style={[styles.cipMetin, etkin === m.kimlik && styles.cipMetinAktif]}>{modulAdi(m, i18n.language)}</Text>
-          </TouchableOpacity>
-        ))}
+    <PanelCard testID="modul-secici">
+      <View style={s.line}>
+        <Text style={s.title}>{t("kontrol.modul.secici.baslik")}</Text>
+        <Tabs
+          value={etkin ?? PEMF}
+          onChange={(key) => void sec(key === PEMF ? null : key)}
+          items={[
+            { key: PEMF, label: t("kontrol.modul.secici.pemf"), testID: "modul-sec-pemf" },
+            ...liste.moduller.map((m) => ({ key: m.kimlik, label: modulAdi(m, i18n.language), disabled: !!m.hata, testID: `modul-sec-${m.kimlik}` })),
+          ]}
+        />
       </View>
       {liste.moduller
         .filter((m) => m.hata)
         .map((m) => (
-          <Text key={m.kimlik} style={styles.uyari} testID={`modul-bozuk-${m.kimlik}`}>
-            {t("kontrol.modul.secici.bozuk", { kimlik: m.kimlik, hata: m.hata })}
-          </Text>
+          <Notice key={m.kimlik} tone="warn" text={t("kontrol.modul.secici.bozuk", { kimlik: m.kimlik, hata: m.hata })} testID={`modul-bozuk-${m.kimlik}`} />
         ))}
-      {hata && (
-        <Text style={styles.uyari} testID="modul-secici-hata">
-          {modulHataMetni(t, hata)}
-        </Text>
-      )}
-    </View>
+      {hata && <Notice tone="warn" text={modulHataMetni(t, hata)} testID="modul-secici-hata" />}
+    </PanelCard>
   );
 }
 
 /** Seçili modülün paneli (tembel yüklenir). Kayıtta paneli olmayan modül için eylem söyleyen metin. */
 export function ModulPaneli({ kimlik }: { kimlik: string }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const Panel = PANELLER[kimlik];
   if (!Panel) {
     return (
-      <Text style={styles.uyari} testID="modul-panel-yok">
-        {t("kontrol.modul.panel.yok")}
-      </Text>
+      <Notice tone="warn" text={t("kontrol.modul.panel.yok")} testID="modul-panel-yok" />
     );
   }
   return (
-    <View style={styles.kutu} testID={`modul-panel-${kimlik}`}>
-      <Suspense fallback={<Text style={styles.baslik}>{t("kontrol.modul.panel.yukleniyor")}</Text>}>
+    <PanelCard testID={`modul-panel-${kimlik}`}>
+      <Suspense fallback={<Text style={s.quiet}>{t("kontrol.modul.panel.yukleniyor")}</Text>}>
         <Panel />
       </Suspense>
-    </View>
+    </PanelCard>
   );
 }
 
-const styles = StyleSheet.create({
-  kutu: {
-    backgroundColor: colors.panel,
-    borderRadius: rs(14),
-    padding: rs(14),
-    gap: rs(8),
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: spacing.md,
-  },
-  baslik: { color: colors.textMuted, fontSize: rf(12), fontWeight: "700" },
-  cipler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  cip: {
-    minHeight: touch.sm,
-    justifyContent: "center",
-    paddingHorizontal: rs(12),
-    borderRadius: rs(12),
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  cipAktif: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  cipBozuk: { opacity: 0.5 },
-  cipMetin: { color: colors.textMuted, fontSize: rf(13) },
-  cipMetinAktif: { color: colors.text, fontWeight: "700" },
-  uyari: { color: colors.warning, fontSize: rf(12), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
+    title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
+  });

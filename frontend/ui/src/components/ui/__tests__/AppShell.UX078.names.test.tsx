@@ -51,17 +51,17 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 
 import React from "react";
 import { Text } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 
 import { AppShell } from "@/components/ui/AppShell";
-import { sayfaBasligi } from "@/config/pageTitles";
+import type { RouteKey } from "@/types/domain";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };
 const setup = () =>
   render(
-    <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>
   );
@@ -101,23 +101,33 @@ describe("UX-078 — menü ve sayfa başlığı 'Teşhis' demez", () => {
     expect(u.queryByLabelText("Yapay zekâ")).toBeNull();
   });
 
-  it("sayfa başlığı 'Yapay zekâ ile ön değerlendirme' (veteriner + ev sahibi + araştırma)", () => {
-    for (const kip of ["veterinarian", "pet_owner", "researcher"]) {
-      expect(sayfaBasligi(kip, "ai").title).toBe("Yapay zekâ ile ön değerlendirme");
-    }
+  // Onaylı tasarım (s. 8): başlık = menüdeki ad, alt başlık yok. SG.G1 / G2, karar #12: araştırmada klinik dili, ev sahibinde "Hasta" yok.
+  it.each([
+    ["veterinarian", ["Ana Ekran", "Seans", "Hastalar", "Yapay zekâ", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
+    ["researcher", ["Ana Ekran", "Deney (AI Pro)", "Örnekler", "Analizler", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
+    ["pet_owner", ["Ana Ekran", "Seans", "Hayvanlarım", "Kedim", "Geçmiş", "Ayarlar", "Sensörler", "Raporlar", "Simülasyon"]],
+  ])("KRİTİK: %s — üst çubukta menüdeki ad", (kip, adlar) => {
+    mockMod = kip;
+    const rotalar: RouteKey[] = ["dashboard", "control", "patients", "ai", "gecmis", "settings", "sensors", "kpi", "simulator"];
+    const basliklar = rotalar.map((r) => {
+      const u = render(<AppShell activeRoute={r} onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+      const ad = within(u.getByTestId("kabuk-baslik-sol")).getByRole("header").props.children;
+      u.unmount();
+      return ad;
+    });
+    expect(basliklar).toEqual(adlar);
   });
 
-  it("İngilizce: 'AI' · 'My cat' · 'AI preliminary assessment'", async () => {
+  it("İngilizce: 'AI' · 'My cat'", async () => {
     __bayrakTestiAyarla(true);
     const u = setup();
     await act(async () => {
       await dilSec("en", depo);
     });
     expect(u.queryByLabelText("AI")).not.toBeNull();
-    expect(sayfaBasligi("veterinarian", "ai").title).toBe("AI preliminary assessment");
     mockMod = "pet_owner";
     u.rerender(
-      <AppShell activeRoute="dashboard" title="T" subtitle="S" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <Text>içerik</Text>
       </AppShell>
     );

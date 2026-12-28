@@ -5,7 +5,7 @@
  * Uygulama tek sayfadır; ekranlar `useState` ile değişir. Geri tuşu bu yüzden Android'de uygulamadan, tarayıcıda siteden çıkarıyordu: seans
  * sürerken ACİL DURDUR ekrandan kalkıyor, bobinler çalışmayı sürdürüyordu.
  *
- * Kural: açık pencere kapanır · alt ekrandan profilin ana ekranına dönülür (kaydedilmemiş form varsa önce sorulur) · ana ekranda ilk basış
+ * Kural: açık pencere kapanır · ekranın alt sayfasından (`useSubPage`) o ekrana · alt ekrandan profilin ana ekranına dönülür (kaydedilmemiş form varsa önce sorulur) · ana ekranda ilk basış
  * uyarır, 2 sn içindeki ikincisi çıkar. Tarayıcıda bobinler çalışırken / durumu belirsizken çıkış sorulur ve önce durdurulur (`useTeardownGuard`).
  *
  * Tarayıcı düzeneği: geçmişe bir bekçi kaydı eklenir; geri tuşu önce onu tüketir (`popstate`), sayfa açık kalır, kayıt yeniden konur. Tarayıcı
@@ -121,7 +121,7 @@ export function LeaveGuard(): null {
   return null;
 }
 
-export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteChange: (route: RouteKey) => void): void {
+export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteChange: (route: RouteKey) => void, closeSubPage?: () => void): void {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const leave = useLeaveProtection(true);
@@ -129,6 +129,10 @@ export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteCh
 
   /** Dönen değer: basış burada karşılandı mı (`false` = çıkışa bırakılır). */
   const press = useCallback((): boolean => {
+    if (closeSubPage) {
+      closeSubPage();
+      return true;
+    }
     if (activeRoute !== homeRoute) {
       if (!acikFormVarMi()) onRouteChange(homeRoute);
       else {
@@ -142,11 +146,12 @@ export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteCh
     // INC-A-8: uyarı hata tostunca YUTULDUYSA (false) çıkış penceresi açılmaz — görünmeyen uyarıdan sonra ikinci basış çıkmasın.
     if (showToast(t("kabuk.geri.cikmakIcinTekrar"), "info") !== false) lastPress.current = now;
     return true;
-  }, [activeRoute, homeRoute, onRouteChange, showToast, t]);
+  }, [activeRoute, closeSubPage, homeRoute, onRouteChange, showToast, t]);
 
   // Dinleyiciler bir kez kurulur, basış ANINDAKİ duruma bakar.
-  const now = useRef({ press, atHome: activeRoute === homeRoute });
-  now.current = { press, atHome: activeRoute === homeRoute };
+  const atHome = activeRoute === homeRoute && !closeSubPage;
+  const now = useRef({ press, atHome });
+  now.current = { press, atHome };
 
   useEffect(() => {
     if (Platform.OS !== "web") {
@@ -159,16 +164,16 @@ export function useBackKey(activeRoute: RouteKey, homeRoute: RouteKey, onRouteCh
       if (onGuardEntry()) return; // "ileri" ile bekçi kaydına dönüldü
       event.stopImmediatePropagation(); // yönlendirici bunu sayfa değişimi sanmasın
       clearTimeout(timer);
-      const { atHome } = now.current;
+      const { atHome: home } = now.current;
       if (!closeOpenWindow()) {
-        if (atHome && leave.current.driving) void leave.current.leaveWhileDriving();
+        if (home && leave.current.driving) void leave.current.leaveWhileDriving();
         else {
           const before = lastPress.current;
           if (!now.current.press()) {
             leave.current.leaveSite(1);
             return;
           }
-          if (atHome && lastPress.current !== before) {
+          if (home && lastPress.current !== before) {
             // Uyarı göründü: bekçi süre dolana dek konmaz, bu sürede ikinci basış tarayıcıya kalır.
             timer = setTimeout(placeGuard, EXIT_WINDOW_MS);
             return;

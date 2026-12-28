@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { SessionHistoryRow } from "@/components/domain/SessionHistoryRow";
 import { SessionNoteDialog } from "@/components/domain/SessionNoteDialog";
-import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
+import { PastSessionPanel } from "@/components/domain/PastSessionPanel";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -558,7 +558,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
       testID="gecmis-secim-cubugu"
     />
   ) : yandaki ? (
-    <SessionSummaryPanel session={yandaki} onCsv={() => indir(...coilRunsCsv(yandaki.id))} {...satirEylemleri(yandaki)} />
+    <PastSessionPanel session={yandaki} onCsv={() => indir(...coilRunsCsv(yandaki.id))} {...satirEylemleri(yandaki)} />
   ) : null;
   const sayac = searchPending && !loading ? (
     <Text style={s.counter} testID="gecmis-araniyor">{t("seans.gecmis.araniyor")}</Text>

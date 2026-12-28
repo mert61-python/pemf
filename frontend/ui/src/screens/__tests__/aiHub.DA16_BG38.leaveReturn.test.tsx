@@ -72,7 +72,7 @@ import * as Audio from "expo-audio";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
-import { localeUpperCase } from "@/utils/localeUpperCase";
+import { actionButton, isModuleOpen, openSection } from "./aiHubNavigation";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -157,11 +157,10 @@ function ciz() {
   );
 }
 
-/** Düğmeye bas. Aynı metin ipucu satırında da geçebilir (Kedi Organ: "… **Fotoğraf Çek** …") → düğme EN SONDAKİ eşleşmedir. */
+/** Düğmeye bas (aynı söz ipucu satırında ve bekleme kutusunda da yazabilir). */
 async function bas(u: ReturnType<typeof render>, metin: string) {
   saatiIlerlet();
-  const hepsi = u.getAllByText(metin);
-  await act(async () => { fireEvent.press(hepsi[hepsi.length - 1]); });
+  await act(async () => { fireEvent.press(actionButton(u, metin)); });
   await bosalt();
 }
 
@@ -187,6 +186,12 @@ function bekleyen(yol: string) {
 }
 const kayitlar = () => postlar("/ai/log").map((i) => JSON.parse(i.init.body));
 const SURUYOR = () => T("ai.ortak.analizEdiliyor");
+/** "Sürüyor" iki yerde yazar: düğmede ve sonucun geleceği yerde. */
+const suruyorMu = (u: ReturnType<typeof render>) => {
+  const n = u.queryAllByText(SURUYOR()).length;
+  expect([0, 2]).toContain(n);
+  return n > 0;
+};
 const HAFIF = { status: "success", fgs_total: 2, detected: true };
 const kapatAc = async (u: ReturnType<typeof render>) => { u.unmount(); const y = ciz(); await bosalt(); return y; };
 
@@ -198,16 +203,16 @@ describe("DA-16 / BG38 — fotoğraf", () => {
     let u = ciz();
     await bosalt();
     await galeridenSec(u);
-    expect(u.queryByText(SURUYOR())).not.toBeNull();
+    expect(suruyorMu(u)).toBe(true);
     kayma += 20_000;
     u = await kapatAc(u);
-    expect(u.queryByText(SURUYOR())).not.toBeNull();
+    expect(suruyorMu(u)).toBe(true);
     expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66); // 20 / 30 sn
     expect(u.queryByTestId("pet-secim")).toBeNull();
     await bas(u, SURUYOR());
     await cevapla(HAFIF);
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.hafif"))).not.toBeNull();
-    expect(u.queryByText(SURUYOR())).toBeNull();
+    expect(suruyorMu(u)).toBe(false);
     expect(u.queryByText(T("ai.hayvanSahibi.veterinereGonder"))).not.toBeNull();
     expect(postlar("/ai/vision/landmark")).toHaveLength(1);
     expect(kayitlar()).toHaveLength(1);
@@ -244,11 +249,11 @@ describe("DA-16 / BG38 — fotoğraf", () => {
     u = ciz();
     await bosalt();
     expect(u.queryAllByText(/Görüntü okunamadı/).length).toBeGreaterThan(0);
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).not.toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).not.toBeNull();
     u = await kapatAc(u);
     expect(u.queryAllByText(/Görüntü okunamadı/)).toHaveLength(0);
     mockYanitlar["/ai/vision/landmark"] = () => yanit(HAFIF);
-    await bas(u, T("ai.hayvanSahibi.teshisEt"));
+    await bas(u, T("ai.fgs.analiziBaslat"));
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.hafif"))).not.toBeNull();
     expect(parcalar(postlar("/ai/vision/landmark")[1].init.body)).toEqual(parcalar(postlar("/ai/vision/landmark")[0].init.body)); // aynı fotoğraf
   });
@@ -263,7 +268,7 @@ describe("DA-16 / BG38 — fotoğraf", () => {
     u.rerender(<ToastProvider><AiHubScreen /></ToastProvider>);
     await bosalt();
     expect(u.queryByTestId("pet-secim")).not.toBeNull();
-    expect(u.queryByText(SURUYOR())).toBeNull();
+    expect(suruyorMu(u)).toBe(false);
     await cevapla(HAFIF);
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.hafif"))).toBeNull();
     expect(kayitlar().map((k) => k.patient_id)).toEqual([ilk]);
@@ -299,6 +304,7 @@ describe("BG38 — ses", () => {
   const MUTLU = { status: "success", top_1_class: "Happy", top_1_prob: 0.9 };
   const sesSec = async (u: ReturnType<typeof render>, ad: string) => {
     (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: `file:///${ad}`, name: ad }] });
+    openSection(u, "ses");
     await bas(u, T("ai.ses.sesYukle"));
   };
   beforeEach(() => { mockYanitlar["/ai/log"] = kayitPostu(() => yanit({ status: "success", id: 7 })); });
@@ -310,7 +316,7 @@ describe("BG38 — ses", () => {
     await sesSec(u, "miyav.m4a");
     await bas(u, T("ai.ses.sesiAnalizEt"));
     u = await kapatAc(u);
-    expect(u.queryByText(SURUYOR())).not.toBeNull();
+    expect(suruyorMu(u)).toBe(true);
     await cevapla(MUTLU);
     expect(u.queryByText(T("ai.ses.oneri.mutlu.baslik"))).not.toBeNull();
     expect(postlar("/ai/sound/cat")).toHaveLength(1);
@@ -345,13 +351,12 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     await act(async () => { fireEvent.press(u.getAllByLabelText(T(ad))[0]); });
     await bosalt();
   };
-  const acikMi = (u: ReturnType<typeof render>, ad: string) => u.getAllByLabelText(T(ad))[0].props.accessibilityState.expanded;
-  /** Ekrana dön: modüle DOKUNULMADAN açık gelmeli; "Gelişmiş" bölümü yalnız içindeki modül için açılır. */
+  const acikMi = (u: ReturnType<typeof render>, ad: string) => isModuleOpen(u, T(ad));
+  /** Ekrana dön: modüle DOKUNULMADAN açık gelmeli. */
   const don = async (ad: string) => {
     const y = ciz();
     await bosalt();
     expect(acikMi(y, ad)).toBe(true);
-    expect(y.getByTestId("gelismis-moduller").props.accessibilityState.expanded).toBe(ad === "ai.modul.segmentasyon.ad");
     return y;
   };
   const cikDon = (u: ReturnType<typeof render>, ad: string) => { u.unmount(); return don(ad); };
@@ -389,7 +394,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bas(u, SURUYOR());
       await cevapla(veri);
       expect(sonucVar(u)).toBe(true);
-      expect(u.queryByText(SURUYOR())).toBeNull();
+      expect(suruyorMu(u)).toBe(false);
       expect(u.queryByText(T("ai.ortak.modelHazirlaniyor"))).toBeNull();
       expect(postlar(yol)).toHaveLength(1);
       expect(kaydeden()).toEqual([[kimlik, `ux052-${mockHastaNo}`]]);
@@ -443,7 +448,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     u = await kapatAc(u);
     expect(acikMi(u, "ai.modul.termal.ad")).toBe(false); // önceki hastanın modülü yeni hastada açılmaz
     await modulAc(u, "ai.modul.termal.ad");
-    expect(u.queryByText(SURUYOR())).toBeNull();
+    expect(suruyorMu(u)).toBe(false);
     await cevapla(TERMAL);
     expect(sonucVar(u)).toBe(false);
     expect(kaydeden()).toEqual([["thermal", ilk]]);
@@ -459,10 +464,15 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     await goruntuSec(u);
     await bas(u, T("ai.fgs.analiziBaslat"));
     u = await cikDon(u, AD);
-    expect(u.getAllByRole("button", { expanded: true })).toHaveLength(2); // yalnız Gelişmiş + Segmentasyon
+    expect(u.queryAllByRole("button", { expanded: true })).toHaveLength(0);
+    // Listeye dönünce "Gelişmiş" açık durur: modül orada.
+    fireEvent.press(u.getByTestId("modul-geri"));
+    expect(u.getByTestId("gelismis-moduller").props.accessibilityState.expanded).toBe(true);
+    await modulAc(u, AD);
     await cevapla({ status: "success", image_base64: "U09OVUM=" });
     expect(sonucVar(u)).toBe(true);
     u = await kapatAc(u);
+    expect(u.queryByTestId("modul-geri")).toBeNull();
     expect(u.queryAllByRole("button", { expanded: true })).toHaveLength(0);
   });
 
@@ -473,7 +483,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: `file:///${ad}`, name: ad }] });
       await bas(u, T("ai.ses.sesYukle"));
     };
-    const sonucSayisi = (u: ReturnType<typeof render>) => u.queryAllByText(localeUpperCase(T("ai.ses.enOlasi3"))).length; // yalnız sonuç kartında
+    const sonucSayisi = (u: ReturnType<typeof render>) => u.queryAllByText(T("ai.ses.enOlasi3")).length; // yalnız sonuç kartında
 
     it("KRİTİK SIRA: sürerken çık → dön: 'sürüyor' → yanıt: sonuç; TEK istek (mel ısı haritası isteğiyle), TEK kayıt", async () => {
       const cevapla = bekleyen("/ai/sound/cat");
@@ -482,7 +492,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await modulAc(u, AD);
       await sesSec(u, "miyav.m4a");
       await act(async () => { fireEvent.press(u.getByLabelText(T("ai.ses.melEtiketi"))); });
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       kayma += 20_000;
       u = await cikDon(u, AD);
       expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66);
@@ -499,18 +509,18 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bosalt();
       await modulAc(u, AD);
       await sesSec(u, "a.m4a");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       await sesSec(u, "b.m4a");
       await cevapla(MUTLU);
       expect(sonucSayisi(u)).toBe(0);
       expect(kayitlar()).toHaveLength(1);
       cevapla = bekleyen("/ai/sound/cat");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       await sesSec(u, "c.m4a");
       await cevapla({ detail: "Ses okunamadı." }, 422);
       expect(u.queryAllByText(/Ses okunamadı/)).toHaveLength(0);
       mockYanitlar["/ai/sound/cat"] = () => yanit(MUTLU);
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       expect(sonucSayisi(u)).toBe(1);
       expect(parcalar(postlar("/ai/sound/cat")[2].init.body).map(([ad]) => ad)).not.toContain("explain");
     });
@@ -521,12 +531,12 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bosalt();
       await modulAc(u, AD);
       await sesSec(u, "a.m4a");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       u.unmount();
       await cevapla({ detail: "Ses okunamadı." }, 422);
       u = await don(AD);
       expect(u.queryAllByText(/Ses okunamadı/).length).toBeGreaterThan(0);
-      expect(u.queryByText("🎵 a.m4a")).not.toBeNull();
+      expect(u.queryByText("a.m4a")).not.toBeNull();
     });
   });
 
@@ -587,7 +597,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
   describe("Y779 — sekiz modül daha", () => {
     type Modul = {
       ad: string; yol: string; dugme: string; kimlik: string; veri: object; girdi: (u: ReturnType<typeof render>) => Promise<void>;
-      /** Beklerken düğmede yazan. */ suruyor?: string; /** 20 sn sonra çubuğun en az dolusu. */ dolu?: number; hekim?: boolean;
+      /** 20 sn sonra çubuğun en az dolusu. */ dolu?: number; hekim?: boolean;
     };
     const dosyaSec = (dugme: string, ad: string) => async (u: ReturnType<typeof render>) => {
       (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: `file:///${ad}`, name: ad }] });
@@ -597,23 +607,23 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     const YARA = { status: "success", n_cells: 20, coverage_ratio: 0.4, score_mean: 0.6, closure_image_base64: "Q0w2NA==",
       closure: { closure_pct: 29.3, mean_gap_um: 428, max_gap_um: 1278.4, gap_area_mm2: 1.04 } };
     const MODULLER: Modul[] = [
-      { ad: "ai.modul.bobrekCt.ad", yol: "/ai/vision/kidney_ct", dugme: "ai.ct.analiziBaslat", kimlik: "kidney_ct", girdi: goruntuSec,
+      { ad: "ai.modul.bobrekCt.ad", yol: "/ai/vision/kidney_ct", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_ct", girdi: goruntuSec,
         veri: { status: "success", n_detections: 0, class_counts: {}, detections: [] } },
-      { ad: "ai.modul.bobrekPatoloji.ad", yol: "/ai/vision/histopath", dugme: "ai.patoloji.analiziBaslat", kimlik: "histopath", girdi: goruntuSec,
+      { ad: "ai.modul.bobrekPatoloji.ad", yol: "/ai/vision/histopath", dugme: "ai.fgs.analiziBaslat", kimlik: "histopath", girdi: goruntuSec,
         veri: { status: "success", top_1_class: "grade1", top_1_prob: 0.7, top_k: [] } },
-      { ad: "ai.modul.fantomTumor.ad", yol: "/ai/vision/em_fantom", dugme: "ai.fantom.analiziBaslat", kimlik: "em_fantom", girdi: goruntuSec,
+      { ad: "ai.modul.fantomTumor.ad", yol: "/ai/vision/em_fantom", dugme: "ai.fgs.analiziBaslat", kimlik: "em_fantom", girdi: goruntuSec,
         veri: { status: "success", success: true, n_tumor: 1, tumor_regions: [], method: "pixel" } },
-      { ad: "ai.modul.petriKuyu.ad", yol: "/ai/vision/em_petri", dugme: "ai.petri.analiziBaslat", kimlik: "em_petri", girdi: goruntuSec,
+      { ad: "ai.modul.petriKuyu.ad", yol: "/ai/vision/em_petri", dugme: "ai.fgs.analiziBaslat", kimlik: "em_petri", girdi: goruntuSec,
         veri: { status: "success", success: true, n_wells: 2, n_cancer: 1, n_healthy: 1, wells: [], method: "pixel" } },
-      { ad: "ai.modul.kediOrgan.ad", yol: "/ai/vision/cat_organ", dugme: "ai.organ.analiziBaslat", kimlik: "cat_organ", girdi: goruntuSec, hekim: true,
+      { ad: "ai.modul.kediOrgan.ad", yol: "/ai/vision/cat_organ", dugme: "ai.fgs.analiziBaslat", kimlik: "cat_organ", girdi: goruntuSec, hekim: true,
         veri: { status: "success", n_organs: 1, organs: [{ name: "mide", reliability: 0.8 }] } },
-      { ad: "ai.modul.bobrekRna.ad", yol: "/ai/rna/kidney", dugme: "ai.rna.analiziBaslat", kimlik: "kidney_rna", girdi: dosyaSec("ai.rna.csvSec", "gen.csv"),
+      { ad: "ai.modul.bobrekRna.ad", yol: "/ai/rna/kidney", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_rna", girdi: dosyaSec("ai.rna.csvSec", "gen.csv"),
         veri: { status: "success", n_patients: 1, predictions: [{ patient_id: "P1", prediction: "KIRC", confidence: 0.9 }] } },
-      { ad: "ai.modul.bobrekHastaligi.ad", yol: "/ai/disease/kidney", dugme: "ai.ckd.analiziBaslat", kimlik: "kidney_disease",
-        girdi: async (u) => { await act(async () => { u.getAllByPlaceholderText("—").slice(0, 8).forEach((g) => fireEvent.changeText(g, "1")); }); },
+      { ad: "ai.modul.bobrekHastaligi.ad", yol: "/ai/disease/kidney", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_disease",
+        girdi: async (u) => { await act(async () => { u.getAllByPlaceholderText(/^ör\. /).slice(0, 8).forEach((g) => fireEvent.changeText(g, "1")); }); },
         veri: { status: "success", label: "ckd", prob_pct: 91, model: "ExtraTrees" } },
-      { ad: "ai.modul.yaraKapanma.ad", yol: "/ai/vision/scratch", dugme: "ai.scratch.analizEt", kimlik: "cell_scratch", girdi: dosyaSec("ai.scratch.dosyaSec", "yara.png"),
-        veri: YARA, suruyor: "ai.scratch.analizEdiliyor", dolu: 6 },
+      { ad: "ai.modul.yaraKapanma.ad", yol: "/ai/vision/scratch", dugme: "ai.fgs.analiziBaslat", kimlik: "cell_scratch", girdi: dosyaSec("ai.scratch.dosyaSec", "yara.png"),
+        veri: YARA, dolu: 6 },
     ];
     const donus = async (m: Modul) => {
       const y = ciz();
@@ -621,9 +631,9 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       expect(acikMi(y, m.ad)).toBe(true);
       return y;
     };
-    /** Sonuç kartı: rol notu yalnız sonuçla çizilir. */
+    /** Sonuç kartı; rol notu kartın içindedir. */
     const kart = (u: ReturnType<typeof render>, m: Modul) =>
-      u.queryAllByText(T(m.hekim ? "ai.ortak.tibbiSorumlulukReddi" : "ai.ortak.arastirmaSorumlulukReddi")).length;
+      u.queryAllByTestId("ai-sonuc").reduce((n, k) => n + within(k).queryAllByText(T(m.hekim ? "ai.ortak.tibbiSorumlulukReddi" : "ai.ortak.arastirmaSorumlulukReddi")).length, 0);
     const baslat = async (m: Modul) => {
       mockMode = m.hekim ? "veterinarian" : "researcher";
       const cevapla = bekleyen(m.yol);
@@ -642,12 +652,11 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
         kayma += 20_000;
         ilk.unmount();
         const u = await donus(m);
-        const suruyor = T(m.suruyor ?? "ai.ortak.analizEdiliyor");
         expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(m.dolu ?? 66);
-        await bas(u, suruyor);
+        await bas(u, SURUYOR());
         await cevapla(m.veri);
         expect(kart(u, m)).toBe(1);
-        expect(u.queryByText(suruyor)).toBeNull();
+        expect(suruyorMu(u)).toBe(false);
         expect(postlar(m.yol)).toHaveLength(1);
         expect(kaydeden()).toEqual([[m.kimlik, `ux052-${mockHastaNo}`]]);
       });
@@ -831,15 +840,15 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
         await cevapla(YARA);
         let u = await donus(SCRATCH);
         (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri: "file:///yara24.png", name: "yara24.png" }] });
-        await act(async () => { fireEvent.press(u.getByText("yara.png")); });
+        await act(async () => { fireEvent.press(actionButton(u, T("ai.scratch.dosyaSec"))); });
         await bosalt();
         const ikinci = bekleyen(SCRATCH.yol);
         await bas(u, T(SCRATCH.dugme));
         u.unmount();
         await ikinci({ ...YARA, closure: { ...YARA.closure, closure_pct: 41.3 } });
         u = await donus(SCRATCH);
-        await act(async () => { fireEvent.press(u.getByText(T("ai.scratch.karsilastir"))); });
-        expect(JSON.stringify(u.toJSON())).toContain("+12.0");
+        await act(async () => { fireEvent.press(actionButton(u, T("ai.scratch.karsilastir"))); });
+        expect(within(u.getByTestId("scratch-fark")).queryByText(/\+12,0/)).not.toBeNull();
       });
     });
   });

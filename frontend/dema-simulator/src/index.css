@@ -1,11 +1,82 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-@import "tailwindcss";
+/* Renkler ve ölçüler uygulamanınkiyle aynı (frontend/ui/src/theme/tokens.ts, design.ts). Yazı tipi pakette: sayfa dışarıya bağlanmaz. */
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url('./fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url('./fonts/inter-700.woff2') format('woff2'); }
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+:root {
+  color-scheme: dark;
+  --background: #071a1c;
+  --surface: #0c2628;
+  --selected: #1a4144;
+  --line: #1f4346;
+  --control-line: #4f8583;
+  --text: #eef6f3;
+  --text-secondary: #bcd3cd;
+  --accent: #ffc24b;
+  --on-accent: #1d1600;
+  --data: #62aeaa;
 }
+* { box-sizing: border-box; margin: 0; }
+/* 2200 px'ten geniş pencerede uygulamanın yazısı 1,35 kat büyür; çerçeve o zaman 1700 px'i geçer. */
+@media (min-width: 1700px) { html { font-size: 21.6px; } }
+body { background: var(--background); color: var(--text); font: 400 0.9375rem/1.45 Inter, 'Segoe UI', system-ui, sans-serif; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) min(27.5rem, 45%); gap: 1.25rem; align-items: start; }
+b, h1, h2 { font-weight: 600; }
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+.panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.panel header { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.25rem 1.25rem; border-bottom: 1px solid var(--line); }
+.panel h1, .panel h2 { flex: 1; font-size: 1.0625rem; }
+.panel .body { padding: 1.25rem; }
+.panel footer { display: flex; gap: 0.5rem; padding: 1rem 1.25rem; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: 0.8125rem; }
+.panel footer svg, .icon svg { width: 1.2rem; height: 1.2rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: -0.75rem; color: var(--text-secondary); }
+
+.drawing { display: block; width: 100%; max-height: min(35rem, calc(100vh - 6.25rem)); }
+.drawing text { font-size: 14px; font-weight: 600; dominant-baseline: central; fill: var(--text); }
+.drawing .on-light { fill: #1c0f08; }
+.drawing .on-dark { fill: #fff; }
+/* Çizim küçüldükçe yazısı büyür: ekranda hep ~13 px ve üstü. */
+@media (max-width: 1399px) { .drawing text { font-size: 20px; } }
+@media (max-width: 1099px) { .drawing text { font-size: 10.5px; } }
+@media (max-width: 819px) { .drawing text { font-size: 15px; } }
+.skin { fill: #b98f74; }
+.fat { fill: #d9b978; }
+.muscle { fill: #7d3f45; }
+.glow { stop-color: var(--accent); }
+.coil { fill: none; stroke: var(--accent); stroke-width: 3; }
+.field path { fill: none; stroke: var(--data); stroke-width: 1.6; }
+.depth path { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; }
+/* Çizgi boyunca akan ışık; hızı frekanstan gelir. */
+.pulses { animation: flow linear infinite; }
+.pulses path { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 4 46; stroke-dashoffset: inherit; }
+@keyframes flow { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
+
+.settings .body { display: grid; gap: 1.25rem; }
+.slider { display: block; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.value { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.ends { color: var(--text-secondary); font-size: 0.8125rem; }
+input[type='range'] { appearance: none; display: block; width: 100%; height: 2.75rem; background: none; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--fill), var(--selected) var(--fill)); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent); }
+input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--selected); }
+input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent); }
+
+.toggle { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 2.75rem; padding: 0; text-align: left; }
+.toggle i { position: relative; width: 48px; height: 28px; border: 2px solid var(--control-line); border-radius: 14px; }
+.toggle i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-secondary); }
+.toggle[aria-checked='true'] i { border-color: var(--accent); background: var(--accent); }
+.toggle[aria-checked='true'] i::after { left: auto; right: 3px; background: var(--on-accent); }
+
+/* Tek sütun: çizim üstte, ayarlar altta. */
+@media (max-width: 819px) {
+  body { font-size: 1rem; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .panel header { min-height: 3.125rem; padding: 0.25rem 0.875rem; }
+  .panel .body { padding: 0.875rem; }
+  .panel footer { padding: 0.75rem 0.875rem; font-size: 0.875rem; }
+  .drawing { max-height: 60vh; }
 }

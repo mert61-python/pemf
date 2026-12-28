@@ -24,6 +24,7 @@ import { dilSec } from "@/i18n";
 import i18n from "i18next";
 import trBildirim from "@/i18n/tr/notice.json";
 import enBildirim from "@/i18n/en/notice.json";
+import { textOf } from "@/screens/__tests__/controlScreenKit";
 
 const depo = { setItem: async () => undefined };
 function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { granted: true, status: "granted" }) {
@@ -119,7 +120,7 @@ describe("NoticePermitCard — INC-D-53 / INC-D-56", () => {
     const u = render(<NoticePermitCard mod={mod({ status: "denied" })} />);
     await act(async () => undefined);
     const ad = (require("../../../../app.json") as { expo: { name: string } }).expo.name;
-    expect(u.getByTestId("bildirim-izin-reddedildi").props.children).toContain(`› ${ad} ›`);
+    expect(textOf(u.getByTestId("bildirim-izin-reddedildi"))).toContain(`› ${ad} ›`);
     await act(async () => {
       fireEvent.press(u.getByText(i18n.t("ai.izin.ayarlariAc")));
     });
@@ -174,7 +175,7 @@ describe("NoticesCard", () => {
       fireEvent(u.getByTestId("bildirim-tercih-guvenlik"), "valueChange", false);
     });
     const uyari = u.getByTestId("bildirim-guvenlik-kapali-uyari");
-    expect(uyari.props.children).toBe(
+    expect(textOf(uyari)).toBe(
       d === "tr"
         ? "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse, kart bağlantısı koparsa ya da yeni bir telefon eşleşirse bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
         : "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted, the board connection drops or a new phone is paired, this phone will not be notified. Warnings appear only in the in-app bell.",

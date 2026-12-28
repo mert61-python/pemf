@@ -28,7 +28,7 @@ jest.mock("@/context/OperatorContext", () => {
   const deger = () => ({ operator: "Dr. X", operatorEmail: "v@x.com", operators: [] });
   return { useOperator: deger, useOperatorOptional: deger };
 });
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));

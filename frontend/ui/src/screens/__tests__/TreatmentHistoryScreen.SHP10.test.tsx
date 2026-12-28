@@ -48,6 +48,7 @@ import { seansDegerOzeti, seansSureMetni } from "@/utils/sessionRow";
 import { colors } from "@/theme/tokens";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./historyScreenRig";
 import { ata, stil, type Dugum } from "./patientScreenRig";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 import { profilSozlugu } from "@/utils/profileTerms";
 
 const T = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string;
@@ -58,6 +59,9 @@ const SEANS = (id: number, ad: string, ek: Record<string, unknown> = {}) => ({
 });
 
 let mockListe: unknown[] = [];
+// Araç satırı düğmelerin adını içerik en az 600 px iken yazar (dar düzen: TG2e.layout testleri).
+beforeEach(() => setWindow(760, 1334, 2));
+afterAll(() => setWindow(750, 1334, 2));
 beforeEach(() => {
   mockBuMakine = true;
   mockApiGet.mockReset();

@@ -61,6 +61,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import i18n from "i18next";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { actionButton } from "./aiHubNavigation";
 
 function fetchYaniti(govde: any) {
   (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => govde });
@@ -88,8 +89,9 @@ describe("UX-118 · analiz beklemesi: süre beklentisi + ilerleme çubuğu", () 
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     expect(bekleme(u)).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    expect(u.queryAllByText("Değerlendiriliyor…").length).toBe(1);
-    expect(bekleme(u)).not.toBeNull();
+    expect(actionButton(u, "Değerlendiriliyor…").props.accessibilityState).toMatchObject({ disabled: true });
+    expect(bekleme(u) === null).toBe(false);
+    expect(u.queryAllByText("Değerlendiriliyor…")).toHaveLength(2); // düğme + bekleme kutusunun başlığı
     expect(u.queryByText("Genelde 5–30 sn sürer · 0 sn geçti")).not.toBeNull();
     expect(dolgu(u)).toBe("0%");
     await act(async () => { jest.advanceTimersByTime(15000); });
@@ -129,7 +131,8 @@ describe("UX-118 · analiz beklemesi: süre beklentisi + ilerleme çubuğu", () 
     await act(async () => { fireEvent.press(adaylar[adaylar.length - 1]); });
     await act(async () => { fireEvent.press(u.getByText("Evaluate")); });
     expect(u.queryByText("Usually takes 5–30 s · 0 s elapsed")).not.toBeNull();
-    expect(u.queryAllByText("Evaluating…").length).toBe(1);
+    expect(actionButton(u, "Evaluating…")).toBeTruthy();
+    expect(u.queryAllByText("Evaluating…")).toHaveLength(2);
     await act(async () => { await i18n.changeLanguage("tr"); });
   });
 });

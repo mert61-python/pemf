@@ -50,7 +50,7 @@ async function kaydet(dil: "tr" | "en") {
   await s.metneTikla(dil === "tr" ? "Sakinleşti" : "Calmed");
   await s.metneTikla(dil === "tr" ? "Uyudu" : "Slept");
   await s.yaz(dil === "tr" ? "Gözlem notları" : "Observation notes", NOT);
-  await s.metneTikla(dil === "tr" ? "💾 Kaydet" : "💾 Save");
+  await s.metneTikla(dil === "tr" ? "Kaydet" : "Save");
   const istekler = sunucu.kayit.filter((i) => i.yontem === "POST" && i.yol === "/session/notes");
   expect(istekler).toHaveLength(1);
   return (istekler[0].govde as { notes: string }).notes;

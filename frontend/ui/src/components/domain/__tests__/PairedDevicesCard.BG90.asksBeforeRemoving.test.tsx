@@ -14,6 +14,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 it("KRİTİK: soru telefonun adını taşır ve tehlikelidir; İptal hiçbir şey göndermez, onay gönderir", async () => {
   mockGet.mockResolvedValue({ cihazlar: [{ kimlik: "a1b2", ad: "samsung SM-S918B", tarih: "2026-11-28T01:20:00" }] });
@@ -31,6 +32,7 @@ it("KRİTİK: soru telefonun adını taşır ve tehlikelidir; İptal hiçbir şe
   expect(mockPost).not.toHaveBeenCalled();
   expect(u.getByTestId("eslesmis-a1b2")).toBeTruthy();
   mockAnswer = true;
+  laterPress();
   await press();
   expect(mockPost).toHaveBeenCalledWith("/auth/eslesmis-cihazlar/a1b2/kaldir", {}, null, { silent: true });
 });

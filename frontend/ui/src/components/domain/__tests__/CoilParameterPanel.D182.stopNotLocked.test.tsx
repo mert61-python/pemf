@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * D1.82 · İG-6.8 · Y47 — bobin panelinin "⏹ Durdur"u kendi START isteği ASKIDAYKEN de basılabilir ve basış STOP gönderir;
+ * D1.82 · İG-6.8 · Y47 — bobin panelinin "Durdur"u kendi START isteği ASKIDAYKEN de basılabilir ve basış STOP gönderir;
  * START yanıtı durdurmadan SONRA gelirse STOP YENİDEN gider.
  * ==========================================================================================================
  * ÖLÇÜLEN KUSUR (aday doğrulaması İG-6.8, gerçek web + backend, CDP ile 5 sn bekletilen `/api/coil/1/control`):

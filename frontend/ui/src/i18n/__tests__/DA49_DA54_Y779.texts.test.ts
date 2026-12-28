@@ -20,9 +20,10 @@ it("DA-49: restore messages say what can really be done — open the tab again",
   }
 });
 
-it("DA-54: the assessment screen's subtitle promises no session and no autonomous analysis", () => {
-  expect(trKabuk.sayfa.teshisAlt).not.toMatch(/seans|otonom/i);
-  expect(enKabuk.sayfa.teshisAlt).not.toMatch(/session|autonomous/i);
+it("DA-54: the assessment screen's name (menu and title; it has no subtitle any more) promises no session and no autonomous analysis", () => {
+  expect(trKabuk).not.toHaveProperty("sayfa");
+  expect(`${trKabuk.menu.yapayZeka} ${trKabuk.menu.kedim} ${trKabuk.menu.analizler}`).not.toMatch(/seans|otonom/i);
+  expect(`${enKabuk.menu.yapayZeka} ${enKabuk.menu.kedim} ${enKabuk.menu.analizler}`).not.toMatch(/session|autonomous/i);
 });
 
 it("Y779 (1): the login footer fits a pet owner too", () => {

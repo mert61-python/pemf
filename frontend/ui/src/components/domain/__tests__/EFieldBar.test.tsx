@@ -59,7 +59,7 @@ describe("EFieldBar", () => {
   it("taze veride 'canlı' rozeti gösterir", () => {
     mockLive.snapshot = { eField: efield() };
     const { getByText } = render(<EFieldBar />);
-    expect(getByText("● canlı")).toBeTruthy();
+    expect(getByText("canlı")).toBeTruthy();
   });
 
   it("BAYAT veride 'canlı' DEMEZ — donmuş sayı canlı sanılmasın", () => {
@@ -69,10 +69,10 @@ describe("EFieldBar", () => {
     try {
       mockLive.snapshot = { eField: efield() };
       const { getByText, queryByText } = render(<EFieldBar />);
-      expect(getByText("● canlı")).toBeTruthy(); // ARA: alındığı an canlı
+      expect(getByText("canlı")).toBeTruthy(); // ARA: alındığı an canlı
       act(() => { jest.advanceTimersByTime(30_000); });
       expect(getByText("duraklandı")).toBeTruthy();
-      expect(queryByText("● canlı")).toBeNull();
+      expect(queryByText("canlı")).toBeNull();
     } finally {
       jest.useRealTimers();
     }

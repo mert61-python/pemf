@@ -9,5 +9,7 @@
   "ikizYukleniyor": "Loading the digital twin…",
   "ilkAcilis": "The first load may take a few seconds",
   "yenidenYukleEtiketi": "Reload the simulator",
+  "yenile": "Refresh",
+  "yuklenemedi": "The simulation could not be opened. Refresh while PEMF Vet is open on the computer.",
   "yukleniyor": "Loading the simulator…"
 }

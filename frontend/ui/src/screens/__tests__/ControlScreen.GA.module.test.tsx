@@ -59,7 +59,7 @@ let mockHasta: { id: string; name: string } | null = null;
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
@@ -127,7 +127,7 @@ describe("GA — geliştirici modülleri Kontrol ekranında", () => {
     mockModulApi.listele.mockResolvedValue({ tamam: true, veri: { ...LISTE, gorunur: false } });
     const u = await ekran();
     expect(u.queryByTestId("modul-secici")).toBeNull();
-    expect(u.queryAllByRole("tab").length).toBeGreaterThan(0);
+    expect(u.queryAllByTestId(/^kontrol-sekme-/).length).toBeGreaterThan(0);
     u.unmount();
   });
 
@@ -142,7 +142,7 @@ describe("GA — geliştirici modülleri Kontrol ekranında", () => {
       fireEvent.press(u.getByTestId("modul-sec-ornek"));
     });
     expect(u.getByTestId("sahte-modul-paneli")).toBeTruthy();
-    expect(u.queryAllByRole("tab")).toHaveLength(0);
+    expect(u.queryAllByTestId(/^kontrol-sekme-/)).toHaveLength(0);
     await act(async () => {
       fireEvent.press(u.getAllByLabelText("Tüm bobinleri acil durdur")[0]);
     });
@@ -152,7 +152,7 @@ describe("GA — geliştirici modülleri Kontrol ekranında", () => {
       fireEvent.press(u.getByTestId("modul-sec-pemf"));
     });
     expect(u.queryByTestId("sahte-modul-paneli")).toBeNull();
-    expect(u.queryAllByRole("tab").length).toBeGreaterThan(0);
+    expect(u.queryAllByTestId(/^kontrol-sekme-/).length).toBeGreaterThan(0);
     u.unmount();
   });
 });

@@ -65,6 +65,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { platformConfirm } from "@/services/apiClient";
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { scoreLabel } from "./aiHubNavigation";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { __toast: showToast } = require("@/components/ui/ToastProvider");
@@ -141,7 +142,7 @@ it("KRİTİK: Otonom açık + galeri fotoğrafı → onay penceresi YOK, gövded
 it("KARŞIT: Otonom kapalı salt analiz aynen çalışır (gövde false, skor görünür)", async () => {
   const { u, govde } = await galeridenAnaliz(false);
   expect(govdeAlani(govde, "auto_adjust")).toBe("false");
-  expect(duz(u.toJSON())).toMatch(/FGS Skoru: 3 \/ 10/);
+  expect(scoreLabel(u)).toBe("FGS Skoru: 3 / 10");
 });
 
 it("KRİTİK E09: güven kanalı olmayan modelde sonuç kartı örtü uyarısını gösterir", async () => {
@@ -158,6 +159,6 @@ it("KRİTİK E09 (1-D inceleme i3-F-6): FGS 0 ('ağrı yok') iken de örtü uyar
   // Örtü en yanıltıcı olduğu yerde: örtülü kulak/göz skoru DÜŞÜRÜR → 0 / 10 "ağrı yok" güvencesi. Uyarı skora bağlanmaz.
   const { u } = await galeridenAnaliz(false, { fgs_total: 0, pain_level: "None", nokta_gorunurlugu_dogrulanmadi: true });
   const metin = duz(u.toJSON());
-  expect(metin).toMatch(/FGS Skoru: 0 \/ 10/); // ARA DOĞRULAMA: kart çizildi
+  expect(scoreLabel(u)).toBe("FGS Skoru: 0 / 10"); // ARA DOĞRULAMA: kart çizildi
   expect(metin).toMatch(/görünürlüğünü bildirmiyor/);
 });

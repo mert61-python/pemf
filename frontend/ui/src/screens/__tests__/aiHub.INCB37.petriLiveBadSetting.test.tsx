@@ -63,6 +63,7 @@ import React from "react";
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { isModuleOpen } from "./aiHubNavigation";
 
 jest.setTimeout(20000);
 
@@ -78,7 +79,7 @@ const kutu = (u: ReturnType<typeof render>) => u.queryByTestId("analiz-hata-kutu
 async function petriAc() {
   const u = render(<Ekran />);
   fireEvent.press(u.getAllByLabelText("Petri Kuyu")[0]);
-  await waitFor(() => u.getByText("Petri Kuyu Analizi"));
+  await waitFor(() => expect(isModuleOpen(u, "Petri Kuyu")).toBe(true));
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
   return u;
 }

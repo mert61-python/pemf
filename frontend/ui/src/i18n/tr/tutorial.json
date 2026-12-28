@@ -6,6 +6,7 @@
   "bitir": "Bitir",
   "cik": "Tanıtımdan çık",
   "dil": {
+    "aciklama": "Tanıtım bu dilde anlatılır; sonra Ayarlar'dan değiştirebilirsiniz.",
     "en": "English",
     "soru": "Hangi dilde devam edelim?",
     "tr": "Türkçe"
@@ -25,7 +26,6 @@
     "raporYok": "Tanıtımda dosya oluşturulmaz. Gerçek seansta rapor burada açılır.",
     "yapilmaz": "Tanıtımda bu işlem yapılmaz; gerçek cihaz ve kayıtlar değişmez."
   },
-  "geri": "‹ Geri",
   "gosterim": {
     "aciklama": "Programı örnek verilerle baştan sona gösterir. Gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "dugme": "Gösterim kipi"
@@ -43,7 +43,8 @@
     "aciklama": "Örnek verilerle çalışır; gerçek cihaz çalışmaz, kayıt yazılmaz.",
     "baslik": "Tanıtımlar",
     "dugme": "Bu ekranın tanıtımı",
-    "goruldu": "{{ad}} — izlendi"
+    "goruldu": "{{ad}} — izlendi",
+    "izlendi": "izlendi"
   },
   "oneri": {
     "aciklama": "Programı örnek verilerle gösterelim; gerçek cihaz çalışmaz, kayıt yazılmaz.",

@@ -13,7 +13,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 let mockKip = { isExpert: true, isResearcher: false };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ setUserMode: jest.fn(), ...mockKip }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 const mockGit = jest.fn();
 const mockBellek: { current: Record<string, unknown> } = { current: {} };
 jest.mock("@/context/AppNavContext", () => ({
@@ -35,7 +35,9 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { tumBolumlerMetni } from "./settingsRig";
+import { bilgisayarPenceresi, tumBolumlerMetni } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
 let s: Sahne;
@@ -94,7 +96,7 @@ it("KRİTİK INC-E-34 (2): VETERİNERDE 'Kabin servisi' satırı YOK (kedi AI Pr
   expect(document.querySelector('[data-testid="servis-kabin-git"]')).toBeNull();
   expect(s.metin().includes(t("ayarlar.servis.kabinBaslik"))).toBe(false);
   expect(s.metin().includes(t("ayarlar.servis.kabinYol"))).toBe(false);
-  expect(s.metin()).toContain(t("ayarlar.bakim.pwmDugme")); // Servis'in kendi içeriği yerinde
+  expect(s.metin()).toContain(t("ayarlar.bakim.pwmBaslik")); // Servis'in kendi içeriği yerinde
   await s.sok();
   s = new Sahne();
   await ekran("hesap");
@@ -117,6 +119,6 @@ it("EN: 'Cabin service' · 'AI Pro › Cabin calibration › Service' · 'Open A
   expect(s.metin()).toContain("Open AI Pro");
   // INC-E-37 (6): ön koşul EN'de de — AI Pro'nun EN kart adları ("Tumor Phantom" / "Well Plate") + bölüm adı (INC-D-62)
   for (const kart of [t("ai.modul.fantomTumor.ad"), t("ai.modul.petriKuyu.ad")]) expect([kart, s.metin().includes(kart)]).toEqual([kart, true]);
-  expect(t("ai.pro.model.baslik")).toBe("🔬 Target Model"); // EN katalog gerçekten etkin
+  expect(t("ai.pro.model.baslik")).toBe("Target model"); // EN katalog gerçekten etkin
   expect(s.metin()).toContain(`'${t("ai.pro.model.baslik")}'`);
 });

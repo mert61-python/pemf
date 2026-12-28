@@ -17,6 +17,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { TwinCameraCard } from "@/components/domain/TwinCameraCard";
 import { IKIZ_KAMERA_ANAHTARI, ikizKameraAyariniSifirla, ikizKameraAyariYaz } from "@/services/twinCameraPref";
+import { textOf } from "@/screens/__tests__/controlScreenKit";
 
 const T = (k: string): string => (i18n.t as unknown as (a: string) => string)(k);
 
@@ -58,7 +59,7 @@ it("DI3: paket varken — varsayılan KAPALI → aç (cihaza '1') → yazılamad
   (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error("disk dolu"));
   await act(async () => fireEvent(a(), "valueChange", false));
   expect(a().props.value).toBe(false);
-  expect(u.getByTestId("ikiz-kamerasi-hata").props.children).toBe(T("ayarlar.ikizKamerasi.hata"));
+  expect(textOf(u.getByTestId("ikiz-kamerasi-hata"))).toBe(T("ayarlar.ikizKamerasi.hata"));
   await act(async () => {
     await ikizKameraAyariYaz(true);
   });

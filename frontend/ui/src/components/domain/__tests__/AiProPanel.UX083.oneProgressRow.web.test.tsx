@@ -77,11 +77,16 @@ async function fantomHazirlik() {
   await ilerle(3000);
   return u;
 }
-const ilerlemeMetni = (u: ReturnType<typeof render>) => String(u.queryByTestId("aipro-hazirlik-ilerleme")?.props.children ?? "");
+const DURUMLAR = ["done", "pending", "blocked"];
+/** Hazırlık satırlarının durumu, sırayla: kamera · konum · örnek (satır yoksa "yok"). */
+const satirlar = (u: ReturnType<typeof render>) =>
+  ["kamera", "konum", "ozne"].map((ad) => DURUMLAR.filter((d) => u.queryByTestId(`aipro-hazirlik-ilerleme-${ad}-${d}`)).join("+") || "yok").join(" ");
 
-it("KRİTİK UX-083: hazırlık başında TEK ilerleyen satır; 'konum ölçülüyor' rozeti ve yerleştirme ipucu YOK", async () => {
+it("KRİTİK UX-083: hazırlık başında TEK ilerleyen liste; 'konum ölçülüyor' rozeti ve yerleştirme ipucu YOK", async () => {
   const u = await fantomHazirlik();
-  expect(ilerlemeMetni(u)).toBe("◌ kamera · ◌ kabin konumu · ◌ fantom");
+  expect(u.queryAllByTestId("aipro-hazirlik-ilerleme")).toHaveLength(1);
+  expect(satirlar(u)).toBe("pending pending pending");
+  expect(u.getByText("Fantom aranıyor")).toBeTruthy();
   expect(metin(u)).not.toContain("3B konum ölçülüyor");
   expect(metin(u)).not.toContain("Fantomu tepsinin ortasına");
 });
@@ -95,30 +100,31 @@ it("UX-083: özne 10 sn'de bulunamazsa yerleştirme ipucu GELİR (önce değil)"
   expect(metin(u)).toContain("Fantomu tepsinin ortasına düz yerleştirin");
 });
 
-it("KRİTİK UX-083 GEÇ GELEN VERİ: kare, konum yöntemi ve özne SONRADAN gelir → satır her adımda yeniden çizilir; rozet yöntemle gelir", async () => {
+it("KRİTİK UX-083 GEÇ GELEN VERİ: kare, konum yöntemi ve özne SONRADAN gelir → satırlar her adımda yeniden çizilir; rozet yöntemle gelir", async () => {
   const u = await fantomHazirlik();
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
   await ilerle(3000);
-  expect(ilerlemeMetni(u)).toBe("✓ kamera · ◌ kabin konumu · ◌ fantom");
+  expect(satirlar(u)).toBe("done pending pending");
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0, method: "sabit_duzlem" };
   mockDurum = { ...mockDurum, subjectDetected: true };
   await ilerle(3000);
-  expect(ilerlemeMetni(u)).toBe("✓ kamera · ✓ kabin konumu · ✓ fantom");
+  expect(satirlar(u)).toBe("done done done");
+  expect(u.getByText("Fantom görünüyor")).toBeTruthy();
   expect(metin(u)).not.toContain("3B konum ölçülüyor");
 });
 
-it("KRİTİK DA-12 (INC-M-3 (3)) GEÇ GELEN VERİ: plaka görünse de ızgarası doğrulanmadıysa '✓ petri plakası' DENMEZ; doğrulanınca ✓ gelir", async () => {
+it("KRİTİK DA-12 (INC-M-3 (3)) GEÇ GELEN VERİ: plaka görünse de ızgarası doğrulanmadıysa 'Petri plakası görünüyor' DENMEZ; doğrulanınca gelir", async () => {
   const u = await hazirlikta();
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
   mockDurum = { ...mockDurum, subjectDetected: true };
   await ilerle(3000);
-  expect(ilerlemeMetni(u)).toContain("✓ petri plakası");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-ozne-done")).toHaveTextContent("Petri plakası görünüyor");
   mockDurum = { ...mockDurum, izgaraDogrulanmadi: true };
   await ilerle(3000);
-  expect(ilerlemeMetni(u)).toContain("◌ petri plakası");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-ozne-pending")).toHaveTextContent("Petri plakası aranıyor");
   mockDurum = { ...mockDurum, izgaraDogrulanmadi: false };
   await ilerle(3000);
-  expect(ilerlemeMetni(u)).toContain("✓ petri plakası");
+  expect(u.queryByTestId("aipro-hazirlik-ilerleme-ozne-done")).toHaveTextContent("Petri plakası görünüyor");
 });
 
 it("KARŞIT UX-083: kedi şeridinde ilerleme satırı YOK (kedi şeridi AYNEN)", async () => {

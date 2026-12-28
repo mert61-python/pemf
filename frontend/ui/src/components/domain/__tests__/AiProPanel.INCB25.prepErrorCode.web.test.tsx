@@ -159,11 +159,10 @@ it("INC-B-31 T2 (sıra, X → hazırlığı sürdür): öneri isteği uçuştayk
   expect(sorun(u)).toBe("false");
 });
 
-it("INC-B-31 T2 (sıra, Yeniden konumla): kamera hatasından SONRA 'Yeniden konumla'nın istemci hatası kamera sorunu SAYILMAZ", async () => {
+it("INC-B-31 T2 (sıra, kedi): kamera hatasından SONRA yeniden başlatmanın istemci hatası kamera sorunu SAYILMAZ", async () => {
   const u = render(<AiProPanel patientName="Pati" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
   await ilerle(3000);
-  // kedi ekranında "Yeniden konumla" hazırlığı (önizlemeyi) kendisi açar
-  await act(async () => { fireEvent.press(u.getByLabelText("Hedef organı yeniden konumla")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   mockDurum = { active: false, localized: false, hazirlikActive: true, model: "kedi" };
   await ilerle(3000);
   mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
@@ -173,7 +172,7 @@ it("INC-B-31 T2 (sıra, Yeniden konumla): kamera hatasından SONRA 'Yeniden konu
   mockDurum = { active: false, localized: false, hazirlikActive: false };
   mockPost.mockImplementation(async (yol: string) => (yol === "/ai/pro/hazirlik/baslat" ? null : { status: "success" }));
   const baslat0 = mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length;
-  await act(async () => { fireEvent.press(u.getByLabelText("Hedef organı yeniden konumla")); });
+  await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   await ilerle(3000);
   expect(mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length).toBe(baslat0 + 1);
   mockVision = { imageBase64: "QkJD", detected: false, reliability: 0 };

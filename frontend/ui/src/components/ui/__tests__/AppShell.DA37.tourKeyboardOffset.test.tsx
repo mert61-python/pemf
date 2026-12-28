@@ -40,7 +40,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { TopBandHeightContext } from "@/tutorial/topBandHeight";
 
 const Agac = ({ bant }: { bant?: number }) => {
-  const kabuk = <AppShell activeRoute="patients" title="T" subtitle="" onRouteChange={jest.fn()}><Text>icerik</Text></AppShell>;
+  const kabuk = <AppShell activeRoute="patients" onRouteChange={jest.fn()}><Text>icerik</Text></AppShell>;
   return bant === undefined ? kabuk : <TopBandHeightContext.Provider value={bant}>{kabuk}</TopBandHeightContext.Provider>;
 };
 

@@ -19,7 +19,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ setUserMode: jest.fn(), isExpert: true, isResearcher: false }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: null }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -35,6 +35,9 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
 import FIKSTUR from "./__fixtures__/retentionAnon.D254.json";
+import { bilgisayarPenceresi } from "./settingsRig";
+
+beforeEach(bilgisayarPenceresi);
 
 const ONAY_ETIKETI = "Cihaz saatinin doğru olduğunu onayla";
 const NEDEN = "ileri: cihaz saati 2036-10-07 13:36, son gorulen 2026-10-10 13:36";

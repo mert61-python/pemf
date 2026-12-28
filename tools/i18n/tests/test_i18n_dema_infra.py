@@ -101,7 +101,7 @@ def _senaryo(
     arama: str = "",
     tarayici: str = "tr-TR",
     bayrak: bool | None = None,
-    anahtar: str = "baslik.uygulama",
+    anahtar: str = "cizim.baslik",
     en: dict | None = None,
     tr: dict | None = None,
     p: dict | None = None,
@@ -152,7 +152,7 @@ def test_bayrak_kaynakta_ANA_DEGERLE_ayni():
 
 @ts_gerekli
 def test_bayrak_KAPALI_her_durumda_turkce(tmp_path):
-    tr = _katalog("tr")["baslik"]["uygulama"]
+    tr = _katalog("tr")["cizim"]["baslik"]
     # I18NI-A3.8: kapalı dal AÇIKÇA (`bayrak=False`) — depo bayrağı açıkken de bu kural sınanır
     sonuc = _kos(
         tmp_path,
@@ -167,7 +167,7 @@ def test_bayrak_KAPALI_her_durumda_turkce(tmp_path):
 
 @ts_gerekli
 def test_bayrak_ACIK_parametre_sonra_tarayici_dili(tmp_path):
-    tr, en = _katalog("tr")["baslik"]["uygulama"], _katalog("en")["baslik"]["uygulama"]
+    tr, en = _katalog("tr")["cizim"]["baslik"], _katalog("en")["cizim"]["baslik"]
     sonuc = _kos(
         tmp_path,
         [
@@ -184,7 +184,7 @@ def test_bayrak_ACIK_parametre_sonra_tarayici_dili(tmp_path):
 
 @ts_gerekli
 def test_eksik_ingilizce_TURKCEYE_duser_yer_tutucu_dolar(tmp_path):
-    tr = _katalog("tr")["baslik"]["uygulama"]
+    tr = _katalog("tr")["cizim"]["baslik"]
     sonuc = _kos(
         tmp_path,
         [

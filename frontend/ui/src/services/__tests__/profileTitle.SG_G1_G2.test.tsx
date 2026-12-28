@@ -16,7 +16,6 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { authHeaders, PROFIL_BASLIGI, setProfilBasligi } from "@/services/apiClient";
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { profilSozlugu } from "@/utils/profileTerms";
-import { sayfaBasligi } from "@/config/pageTitles";
 
 afterEach(() => setProfilBasligi(null));
 
@@ -65,44 +64,5 @@ describe("profile göre metin", () => {
     const v = profilSozlugu({});
     expect([a.tumKapsam, a.benimListe, a.raporToplam]).toEqual(["Tüm Ekip", "Benim Örneklerim", "Toplam deney"]);
     expect([v.tumKapsam, v.benimListe, v.raporToplam]).toEqual(["Tüm Klinik", "Benim Hastalarım", "Toplam seans"]);
-  });
-
-  it("KRİTİK: araştırma sayfa başlıklarında klinik / dostumuz / ağrı dili YOK; veteriner başlıkları AYNEN", () => {
-    const rotalar = ["dashboard", "control", "sensors", "gecmis", "patients", "kpi", "simulator", "ai", "settings"] as const;
-    for (const r of rotalar) {
-      const { title, subtitle } = sayfaBasligi("researcher", r);
-      expect(`${r}: ${title} ${subtitle}`).not.toMatch(/klinik|dostum|ağrı|Hasta Kayıt/i);
-    }
-    // DA-31 (E-G8.7 PUI-3): menü "Deney" derken başlık "Seans Kontrol Merkezi · Akıllı Reçeteler ve Cihaz Yönetimi" idi.
-    expect(sayfaBasligi("researcher", "control")).toEqual({ title: "Deney", subtitle: "Bobinler, frekans ve süre" });
-    expect(sayfaBasligi("veterinarian", "control")).toEqual({ title: "Seans Kontrol Merkezi", subtitle: "Akıllı Reçeteler ve Cihaz Yönetimi" });
-    expect(sayfaBasligi("veterinarian", "kpi").subtitle).toBe("Cihaz ve klinik göstergeleri.");
-    expect(sayfaBasligi("veterinarian", "patients").title).toBe("Hasta Kayıtları");
-    expect(sayfaBasligi(null, "dashboard").subtitle).toBe("Bugün Hangi Dostumuza Seans Yapıyoruz?");
-    // INC-A-42 (Y677 · E:G5b-5 K-e36, UX-041 tek terim): "Örnek / Denek Kayıtları" → "Örnek Kayıtları" (sözlük "Örnek Veritabanı" ile aynı terim).
-    expect(sayfaBasligi("researcher", "patients").title).toBe("Örnek Kayıtları");
-    expect(`${sayfaBasligi("researcher", "patients").title}`).not.toMatch(/Denek/);
-    // INC-A-30 (UX-110 / UX-058 A kolu): ev sahibinin hayvan sayfası "Hayvanlarım" (menüyle aynı ad) — "Hasta Kayıtları" / "Dostlarımız" DEMEZ.
-    expect(sayfaBasligi("pet_owner", "patients")).toEqual({ title: "Hayvanlarım", subtitle: "Hayvanlarınızın bilgileri." });
-    // INC-A-43 B2 (R4a-12, Y682): ev sahibinin Ayarlar'ında cihaz / gelişmiş mod bölümü YOK (UX-057) → alt başlık onları anmaz.
-    // INC-A-45 (Y685 · E-G5b-5b CAPRAZ-1): kabuk alt başlığı E'nin ekran içi metniyle BİREBİR (geniş ekranda iki farklı alt başlık alt alta
-    // görünüyordu; bölüm saymaz — cihaz ekranına gelen "Telefonlar" bölümünde de doğru).
-    expect(sayfaBasligi("pet_owner", "settings").title).toBe("Ayarlar");
-    expect(sayfaBasligi("pet_owner", "settings").subtitle).toBe("Uygulama tercihleri ve hesap ayarları.");
-    expect(sayfaBasligi("pet_owner", "settings").subtitle).not.toMatch(/[Cc]ihaz|gelişmiş|hayvan/);
-    expect(sayfaBasligi("veterinarian", "settings").subtitle).toBe("Cihaz tercihleri ve gelişmiş mod.");
-  });
-
-  // B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK sayfa "Geçmiş" (sekmeli). Ev sahibinin Geçmiş'i yalnız yapay zekâ → başlık eskisi gibi, "Seanslar" DEMEZ.
-  it("KRİTİK (B4): Geçmiş başlığı profile göre — veteriner / araştırma 'Geçmiş', ev sahibi 'Sonuç geçmişi' (seans demez)", () => {
-    expect(sayfaBasligi("veterinarian", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · yapay zekâ sonuçları tek yerde" });
-    expect(sayfaBasligi("researcher", "gecmis")).toEqual({ title: "Geçmiş", subtitle: "Seanslar · analiz sonuçları tek yerde" });
-    const ev = sayfaBasligi("pet_owner", "gecmis");
-    expect(ev).toEqual({ title: "Sonuç geçmişi", subtitle: "Önceki değerlendirmeleriniz. Kayıtlar şifreli saklanır." });
-    expect(`${ev.title} ${ev.subtitle}`).not.toMatch(/seans/i);
-    // ev sahibi farkı: Geçmiş (B4) + Hayvanlarım (INC-A-30) + Ayarlar alt başlığı (INC-A-43 B2) + ön değerlendirme alt başlığı (BG42:
-    // "otonom ağrı analizi ve seans" — ev sahibi cihaz sürmez); başlık ve öteki rotalar AYNEN
-    expect(sayfaBasligi("pet_owner", "ai")).toEqual({ title: sayfaBasligi("veterinarian", "ai").title, subtitle: "Fotoğraf, ses ve belirtilerden ön değerlendirme." });
-    expect(sayfaBasligi("pet_owner", "dashboard")).toEqual(sayfaBasligi("veterinarian", "dashboard"));
   });
 });

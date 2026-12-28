@@ -7,8 +7,7 @@
     "sifreGoster": "Show/hide password",
     "sifreTekrar": "Repeat password",
     "soyad": "Last name",
-    "unvan": "Title — optional",
-    "yeniSifreTekrar": "Repeat new password"
+    "unvan": "Title — optional"
   },
   "altBilgi": "PEMF Vet · Do not share your account with anyone.",
   "arastirmaIpucu": "Academic email detected — the Research Mode profile will be enabled.",
@@ -19,7 +18,7 @@
     "kayitOl": "Sign up"
   },
   "girisYap": "Sign in",
-  "giriseDon": "← Back to sign in",
+  "giriseDon": "Back to sign in",
   "hata": {
     "adSoyadEksik": "Please fill in the first name and last name fields.",
     "cokFazlaDeneme": "Too many attempts. Wait a bit and try again.",
@@ -46,27 +45,26 @@
   },
   "hesapOlustur": "Create account",
   "hosGeldin": {
+    "ac": "Open",
     "altBaslik": "How will you use it today?",
-    "arastirmaAciklama": "Camera-assisted clinical cancer research analyses with tumor phantom, well plate, and kidney (RNA · CT · pathology · disease) models, with detailed result records.",
-    "arastirmaEklentisi": "Requires the Research add-on",
+    "arastirmaAciklama": "Camera-assisted analysis and experiments with tumor phantom, well plate, and kidney models.",
     "arastirmaIpucu": "Camera-assisted clinical cancer research analyses: tumor phantom, well plate, and kidney models",
+    "arastirmaKisa": "Camera-assisted analysis and experiments.",
     "arastirmaProfilEtiketi": "Research Mode profile",
-    "baslik": "Welcome to the PEMF System",
-    "gercekZamanli": "Analyses run without waiting in a queue",
     "internetYok": "No internet — keeps working",
-    "plan": "Your plan: {{plan}}",
-    "sahipAciklama": "Use the camera for an AI preliminary assessment, keep your animals' records and view the analysis history. No need to deal with complex settings.",
+    "sahipAciklama": "Use the camera for an AI preliminary assessment, keep your pets' records, and view the analysis history.",
     "sahipIpucu": "AI preliminary assessment with the camera, animal records and analysis history",
+    "sahipKisa": "Get a preliminary assessment, see their records.",
     "sahipProfilEtiketi": "Pet Owner profile",
     "seansKalan": "Time left: about {{dk}} min",
     "seansaDon": "Choose your profile to see the session.",
     "urun": "Magnetic field session device for animals, with AI preliminary assessment",
-    "veterinerAciklama": "Get manual frequency control, sensor monitoring, past session analyses, and full access to clinic settings.",
+    "veterinerAciklama": "Start and follow sessions; patients, sensors, history, and clinic settings in one place.",
     "veterinerIpucu": "Manual frequency control, sensor monitoring, and full access to clinic settings",
+    "veterinerKisa": "Start and follow sessions.",
     "veterinerProfilEtiketi": "Veterinarian profile"
   },
   "internetNotu": "Internet is needed once, for the first sign-in; after that the device works offline.",
-  "kayitOl": "Sign up",
   "klinik": {
     "acilTelefon": "Clinic emergency phone — optional",
     "ad": "Clinic / Practice name",
@@ -86,6 +84,11 @@
   "marka": {
     "altBaslik": "Magnetic Field Session System"
   },
+  "ornek": {
+    "cep": "e.g., 0555 000 00 00",
+    "eposta": "name@example.com",
+    "unvan": "e.g., Veterinarian"
+  },
   "oturumBitti": "Your session has ended. Please sign in again.",
   "sifirlama": {
     "aciklama": "We will send a reset link to your email.",
@@ -94,5 +97,6 @@
     "gonderildi": "A password reset link was sent to your email. Click the link to set a new password.",
     "gonderilemedi": "Could not be sent."
   },
-  "sifremiUnuttum": "Forgot password?"
+  "sifremiUnuttum": "Forgot password?",
+  "siz": "You"
 }

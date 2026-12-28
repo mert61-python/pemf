@@ -68,7 +68,8 @@ def test_yeni_adlar_arayuz_ve_sunucuda_AYNI_turkce_DEGISMEDI():
         assert ui_tr[ui] == sv_tr[sv] == tr, (ui, sv, ui_tr[ui], sv_tr[sv])
     assert ui_en["fantom.baslik"] == "Tumor Phantom Analysis"
     assert ui_en["petri.baslik"] == "Well Plate Analysis"
-    assert ui_en["organ.baslik"] == "Feline Organ Localization"
+    # 2.4.4 TG2c: organ modülünün ayrı başlığı kalktı — ekranın başlığı modülün adıdır (yukarıda); eski anahtar geri gelirse adı da denetlenir
+    assert "organ.baslik" not in ui_en and "organ.baslik" not in ui_tr
     # sunucunun petri reddi iletisi kullanıcıyı doğru modüle yollar (modül adı ekranda göründüğü gibi)
     assert "'Tumor Phantom' module" in sv_en["ai.hata.petriPlakaDegil"]
     assert "'Tumor Phantom' module" in sv_en["ai.hata.petriGeometriYok"]

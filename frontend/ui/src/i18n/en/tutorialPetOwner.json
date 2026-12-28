@@ -44,6 +44,8 @@
     "a2": "End the recording with \"{{durdur}}\", then press \"{{degerlendir}}\". If no clear cat sound is heard, record again.",
     "a3": "You choose the signs you notice, at least two. As an example, tap \"{{belirti}}\".",
     "a4": "Then press \"{{dugme}}\"; possible causes are listed. This is not a diagnosis; ask your vet. End of this part!",
-    "baslik": "Sound and signs"
+    "baslik": "Sound and signs",
+    "belirti": "To choose the signs you notice, tap \"{{soru}}\".",
+    "ses": "To record your cat's sound, tap \"{{soru}}\"."
   }
 }

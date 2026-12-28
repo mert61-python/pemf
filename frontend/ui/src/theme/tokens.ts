@@ -137,6 +137,9 @@ export const colors = {
   scrim: "rgba(2,10,11,0.72)",
   /** Fotoğraf / kamera kutusunun zemini. */
   media: "#030C0D",
+  /** Karekod: kamera yalnız siyah-beyazı güvenle seçer. */
+  codePaper: "#FFFFFF",
+  codeInk: "#000000",
 
   // ── ESKİ ADLAR ──
   bg: "#071A1C",
@@ -229,16 +232,13 @@ export const typography = {
 
 /**
  * GÖLGE — tasarımda paneller DÜZ: ayrımı zemin rengi ve 1 px çizgi verir. Yalnız içeriğin ÜSTÜNDE açılan katman (menü, balon) gölgelidir.
- * `glowPrimary` eski kabuğun seçili menü ışıltısıydı; kabuk yeni parçalara geçince ad da kalkar.
  */
-type ElevationKey = "floating" | "glowPrimary";
+type ElevationKey = "floating";
 const nativeShadow: Record<ElevationKey, ViewStyle> = {
   floating: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 34, shadowOffset: { width: 0, height: 14 }, elevation: 14 },
-  glowPrimary: {},
 };
 const webShadow: Record<ElevationKey, ViewStyle> = {
   floating: { boxShadow: "0 14px 34px rgba(0,0,0,0.45)" },
-  glowPrimary: {},
 };
 
 /** Platforma uygun gölge: native shadow* prop'ları, web'de boxShadow. */

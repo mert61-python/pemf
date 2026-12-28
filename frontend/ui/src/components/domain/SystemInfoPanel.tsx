@@ -3,13 +3,30 @@
  * SystemInfoPanel — Python'daki "Sistem Bilgileri" panelinin React karşılığı.
  * Yazılım sürümü, donanım sürümü, cihaz ID, uptime, toplam seans (UX-032: seans geçmişinin istatistiğinden).
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useState, useEffect } from "react";
-import { colors, spacing, typography, rs, radius } from "@/theme/tokens";
+import { List } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { formatUptime } from "@/utils/uptime";
 import { apiGet } from "@/services/apiClient";
 import { useTranslation } from "react-i18next";
+
+/** Kartın beyan ettiği yazılım sürümü + uyum durumu (saha desteği; istem 110 R1). Kart bağlı değilse, bağlantı bayatsa ya da sürüm
+ *  bilinmiyorsa "—": yanlış güvence yok. */
+export function useBoardFirmwareText(): string {
+  const { t } = useTranslation();
+  const { snapshot, connectionQuality } = useLiveData();
+  const surum = connectionQuality === "live" && snapshot.stm === "online" ? snapshot.stmUyum?.surum : "";
+  if (!surum) return "—";
+  if (snapshot.stmUyum?.uyumlu === true) return t("ayarlar.sistemBilgi.kartYazilimiUyumlu", { surum });
+  if (snapshot.stmUyum?.uyumlu === false) return t("ayarlar.sistemBilgi.kartYazilimiUyumsuz", { surum });
+  return t("ayarlar.sistemBilgi.kartYazilimiDogrulaniyor", { surum });
+}
 
 export function SystemInfoPanel() {
   const { t } = useTranslation();
@@ -24,16 +41,7 @@ export function SystemInfoPanel() {
   const stmConnected = !stale && snapshot.stm === "online";
   // TD1: "bağlı" ile "uyumlu" AYRI — bağlı ama kartın yazılımı uyumsuzsa yeşil "Bağlı ✅" YALAN olurdu (tezgâh ölçtü).
   const stmUyumsuz = stmConnected && snapshot.stmUyum?.uyumlu === false;
-  // İstem 110 R1 (tezgâh 09-12: "DDS v2.6 / uyum satırı nerede?"): kartın beyan ettiği sürüm + uyum durumu (saha desteği). Kart bağlı
-  // değilse / bağlantı bayatsa / sürüm bilinmiyorsa "—" (yanlış güvence yok).
-  const kartSurum = stmConnected ? snapshot.stmUyum?.surum || "" : "";
-  const kartYazilimi = !kartSurum
-    ? "—"
-    : snapshot.stmUyum?.uyumlu === true
-      ? t("ayarlar.sistemBilgi.kartYazilimiUyumlu", { surum: kartSurum })
-      : snapshot.stmUyum?.uyumlu === false
-        ? t("ayarlar.sistemBilgi.kartYazilimiUyumsuz", { surum: kartSurum })
-        : t("ayarlar.sistemBilgi.kartYazilimiDogrulaniyor", { surum: kartSurum });
+  const kartYazilimi = useBoardFirmwareText();
 
   // Çalışma süresi: WS snapshot'taki startTime'dan (process başlangıcı) her saniye hesaplanır.
   // (/api/system/info `uptime` DÖNDÜRMÜYOR → eski `d.uptime` hep undefined idi, panel "00:00:00"
@@ -66,66 +74,42 @@ export function SystemInfoPanel() {
     };
   }, [stale, seansSurerken]);
 
+  const stm = stale
+    ? t("ayarlar.sistemBilgi.stmBilinmiyor")
+    : stmUyumsuz
+      ? t("ayarlar.sistemBilgi.stmUyumsuz")
+      : stmConnected
+        ? t("ayarlar.sistemBilgi.stmBagli")
+        : t("ayarlar.sistemBilgi.stmBekleniyor");
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{t("ayarlar.sistemBilgi.baslik")}</Text>
-
-      <InfoRow label={t("ayarlar.sistemBilgi.yazilimSurumu")} value={`v${sysInfo?.softwareVersion ?? "1"}`} accent />
-      <InfoRow label={t("ayarlar.sistemBilgi.cihazId")} value={sysInfo?.deviceId ?? "PEMF-001"} />
-      <InfoRow label={t("ayarlar.sistemBilgi.calismaSuresi")} value={uptime} />
-      <InfoRow
-        label={t("ayarlar.sistemBilgi.toplamSeans")}
-        value={toplamSeans === null ? "—" : t("ayarlar.sistemBilgi.seansSayisi", { count: toplamSeans })}
-        valueTestID="sistem-toplam-seans"
-      />
-      <InfoRow
-        label={t("ayarlar.sistemBilgi.stmBaglantisi")}
-        value={
-          stale ? t("ayarlar.sistemBilgi.stmBilinmiyor") : stmUyumsuz ? t("ayarlar.sistemBilgi.stmUyumsuz") : stmConnected ? t("ayarlar.sistemBilgi.stmBagli") : t("ayarlar.sistemBilgi.stmBekleniyor")
-        }
-        valueColor={stale ? "#94a3b8" : stmUyumsuz ? "#ef4444" : stmConnected ? "#22c55e" : "#f59e0b"}
-      />
-      <InfoRow label={t("ayarlar.sistemBilgi.kartYazilimi")} value={kartYazilimi} valueTestID="sistem-kart-yazilimi" />
-    </View>
+    <Panel title={t("ayarlar.sistemBilgi.baslik")} testID="sistem-bilgileri">
+      <List>
+        <ValueRow label={t("ayarlar.sistemBilgi.yazilimSurumu")} value={`v${sysInfo?.softwareVersion ?? "1"}`} />
+        <ValueRow label={t("ayarlar.sistemBilgi.cihazId")} value={sysInfo?.deviceId ?? "PEMF-001"} />
+        <ValueRow label={t("ayarlar.sistemBilgi.calismaSuresi")} value={uptime} />
+        <ValueRow
+          label={t("ayarlar.sistemBilgi.toplamSeans")}
+          value={<Value testID="sistem-toplam-seans" text={toplamSeans === null ? "—" : t("ayarlar.sistemBilgi.seansSayisi", { count: toplamSeans })} />}
+        />
+        <ValueRow
+          label={t("ayarlar.sistemBilgi.stmBaglantisi")}
+          value={<Value text={stm} tone={stmUyumsuz ? "danger" : stale || !stmConnected ? "warn" : undefined} />}
+        />
+        <ValueRow label={t("ayarlar.sistemBilgi.kartYazilimi")} value={<Value testID="sistem-kart-yazilimi" text={kartYazilimi} />} />
+      </List>
+    </Panel>
   );
 }
 
-function InfoRow({
-  label, value, accent = false, valueColor, valueTestID,
-}: {
-  label: string; value: string; accent?: boolean; valueColor?: string; valueTestID?: string;
-}) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, accent && styles.rowValueAccent, valueColor ? { color: valueColor } : {}]} testID={valueTestID}>
-        {value}
-      </Text>
-    </View>
-  );
+/** Sorun yokken değer düz yazıdır; renk yalnız dikkat isteyen durumda (tasarım s. 11). */
+function Value({ text, tone, testID }: { text: string; tone?: "warn" | "danger"; testID?: string }) {
+  const s = useDesignStyles(createStyles);
+  return <Text style={[s.value, tone && s[tone]]} testID={testID}>{text}</Text>;
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#0a0f1e",
-    borderRadius: 14,
-    padding: spacing.md,
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderColor: "#1e293b",
-  },
-  title: { color: colors.text, fontWeight: "700", fontSize: typography.body, marginBottom: spacing.xs },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: rs(6),
-    paddingHorizontal: spacing.sm,
-    backgroundColor: "#0f172a",
-    borderRadius: radius.md,
-  },
-  rowLabel: { flexShrink: 1, color: colors.textMuted, fontSize: typography.small },
-  rowValue: { flexShrink: 0, color: colors.text, fontSize: typography.small, fontWeight: "700", textAlign: "right" },
-  rowValueAccent: { color: colors.primary },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    value: { flexShrink: 1, marginLeft: "auto", textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600", fontVariant: ["tabular-nums"] },
+    warn: { color: colors.warn },
+    danger: { color: colors.dangerText },
+  });

@@ -4,6 +4,9 @@
  * Sahip isteği: araştırma modunda AI Pro kedi yerine iki modelle çalışır. Kart, seçimden ÖNCE üç
  * soruyu yanıtlar: bu model NE yapar, bu cihazda KURULU mu, şu an DOZ verebilir mi.
  *
+ * `compact`: seçilen model tek düğmeye iner (geniş ekranda ayar panelinin başında; hazırlıkta her ekranda). Kilitliyken basınca nedeni söyler,
+ * değilken kartları yeniden açar.
+ *
  * ⚠️ Kartlar yetki vermez: seçim yalnız isteklerin `model` alanını belirler. Doz onayı ve sürüş
  * backend'de mühür + `PEMF_ARASTIRMA_AIPRO` bayrağıyla kapılıdır (bkz. ai/ai_pro_target.py).
  *
@@ -17,10 +20,14 @@
  * T-f dönemi backend fantomu kapalı bildirirse kart genel "Deneysel" rozetini taşır (fantoma özel kilit metni kaldırıldı).
  */
 import { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { colors, spacing, typography, touch } from "@/theme/tokens";
-import { type HedefModeli, modelProfili } from "@/components/domain/aiProProfiles";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronDown, CircleCheck, Lock } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@/components/ui/Badge";
+import { type HedefModeli, modelProfili } from "@/components/domain/aiProProfiles";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 
 /** Modelin kurulum durumu — `GET /api/ai/hazirlik` envanterinden türetilir. */
 export type KurulumDurumu = "hazir" | "eksik" | "bilinmiyor";
@@ -34,6 +41,8 @@ export function ModelChoiceCards({
   kurulum = {},
   arastirmaAcik = null,
   fantomAcik = null,
+  compact = false,
+  onExpand,
 }: {
   modeller: HedefModeli[];
   secili: HedefModeli | "";
@@ -47,8 +56,12 @@ export function ModelChoiceCards({
   arastirmaAcik?: boolean | null;
   /** `arastirmaAiProFantomAcik` (FK1b · Y422: yeni backend hep true): null = bilinmiyor (eski sunucu) → `arastirmaAcik`. */
   fantomAcik?: boolean | null;
+  /** Yalnız seçili model, tek düğme olarak. */
+  compact?: boolean;
+  onExpand?: () => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   // Modelin SÜRÜŞ durumu — fantom backend'in bildirdiğine, öteki araştırma modelleri (petri) genel bayrağa bağlı.
   const surusAcik = (m: HedefModeli): boolean | null => (m === "fantom" && fantomAcik !== null ? fantomAcik : arastirmaAcik);
   const fantomKapali = modeller.includes("fantom") && surusAcik("fantom") === false;
@@ -56,88 +69,115 @@ export function ModelChoiceCards({
    *  yalnız kilitli karta dokununca. Kilitliyken `onSec` ASLA çağrılmaz (ekran yanlış modeli göstermesin); kilit kalkınca neden gizlenir. */
   const [nedenGorunur, setNedenGorunur] = useState(false);
   useEffect(() => { if (!kilitli) setNedenGorunur(false); }, [kilitli]);
+  const reason = kilitli && kilitNedeni && nedenGorunur ? <Text style={s.reason} testID="aipro-model-kilit-nedeni">{kilitNedeni}</Text> : null;
+
+  const closedNote = <Text style={s.note}>{fantomKapali ? t("ai.pro.model.dozOnaylanamaz") : t("ai.pro.model.petriDozOnaylanamaz")}</Text>;
+
+  if (compact) {
+    if (!secili) return null;
+    const { baslik, aciklama, icon: Icon } = modelProfili(secili);
+    return (
+      <View style={s.group}>
+        <Pressable
+          style={[s.card, s.cardSelected, s.compact]}
+          onPress={() => (kilitli ? setNedenGorunur(true) : onExpand?.())}
+          accessibilityRole="button"
+          accessibilityLabel={`${baslik}: ${aciklama}`}
+          accessibilityHint={kilitli ? kilitNedeni : t("ai.pro.model.degistirIpucu")}
+          accessibilityState={{ selected: true }}
+          testID="aipro-model-secili"
+        >
+          <Icon color={colors.accent} size={s.icon.width} />
+          <View style={s.compactText}>
+            <Text style={s.title}>{baslik}</Text>
+            <Text style={s.description}>{kurulum?.[secili] === "hazir" ? t("ai.pro.model.dugme") : t("ai.pro.model.baslik")}</Text>
+            {surusAcik(secili) === false ? <View style={s.badges}><Badge tone="warn" label={t("ai.pro.model.deneysel")} /></View> : null}
+          </View>
+          {kilitli ? <Lock color={colors.textTertiary} size={s.icon.width} /> : <ChevronDown color={colors.textTertiary} size={s.icon.width} />}
+        </Pressable>
+        {reason}
+        {surusAcik(secili) === false ? closedNote : null}
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label}>{t("ai.pro.model.baslik")}</Text>
-      {modeller.map((m) => {
-        const p = modelProfili(m);
-        const secim = secili === m;
-        // BG73: yanıt gelmeden "okunamadı" denmez — null = henüz okunuyor
-        const durum = kurulum ? (kurulum[m] ?? "bilinmiyor") : "okunuyor";
-        const eksik = durum === "eksik";
-        const pasif = kilitli || eksik;
-        return (
-          <TouchableOpacity
-            key={m}
-            style={[styles.kart, secim && styles.kartSecili, pasif && styles.kartPasif]}
-            onPress={() => (kilitli ? setNedenGorunur(true) : onSec(m))}
-            disabled={eksik}
-            accessibilityRole="button"
-            accessibilityLabel={`${p.baslik}: ${p.aciklama}`}
-            // UX-092: kilitli kart dokunulabilir (nedeni gösterir) — RN `disabled` erişilebilirlik durumunu ezer; ekran okuyucu kilidi
-            // ipucundan duyar (görünür neden dokununca).
-            accessibilityHint={kilitli && kilitNedeni ? kilitNedeni : undefined}
-            accessibilityState={{ selected: secim, disabled: eksik }}
-          >
-            <View style={styles.kartUst}>
-              <Text style={styles.simge}>{p.simge}</Text>
-              <Text style={[styles.baslik, secim && styles.baslikSecili]} numberOfLines={1}>
-                {p.baslik}
-              </Text>
-              {secim ? <Text style={styles.tik}>✓</Text> : null}
-            </View>
-            <Text style={styles.aciklama}>{p.aciklama}</Text>
-            <View style={styles.rozetler}>
-              {durum === "hazir" ? (
-                <Text style={[styles.rozet, styles.rozetIyi]}>{t("ai.pro.model.kurulu")}</Text>
-              ) : eksik ? (
-                <Text style={[styles.rozet, styles.rozetKotu]}>{t("ai.pro.model.kurulumEksik")}</Text>
-              ) : durum === "okunuyor" ? (
-                <Text style={styles.rozet}>{t("ai.pro.model.kurulumOkunuyor")}</Text>
-              ) : (
-                <Text style={styles.rozet}>{t("ai.pro.model.kurulumBilinmiyor")}</Text>
-              )}
-              {surusAcik(m) === false ? (
-                <Text style={[styles.rozet, styles.rozetUyari]}>{t("ai.pro.model.deneysel")}</Text>
-              ) : null}
-            </View>
-          </TouchableOpacity>
-        );
-      })}
-      {kilitli && kilitNedeni && nedenGorunur ? <Text style={styles.kilit} testID="aipro-model-kilit-nedeni">{kilitNedeni}</Text> : null}
-      {arastirmaAcik === false ? (
-        <Text style={styles.note}>
-          {fantomKapali ? t("ai.pro.model.dozOnaylanamaz") : t("ai.pro.model.petriDozOnaylanamaz")}
-        </Text>
-      ) : null}
+    <View style={s.group}>
+      <Text style={s.heading} accessibilityRole="header">{t("ai.pro.model.baslik")}</Text>
+      <View style={s.cards}>
+        {modeller.map((m) => {
+          const { baslik, aciklama, icon: Icon } = modelProfili(m);
+          const secim = secili === m;
+          // BG73: yanıt gelmeden "okunamadı" denmez — null = henüz okunuyor
+          const durum = kurulum ? (kurulum[m] ?? "bilinmiyor") : "okunuyor";
+          const eksik = durum === "eksik";
+          return (
+            <Pressable
+              key={m}
+              style={[s.card, secim && s.cardSelected, eksik && s.cardOff]}
+              onPress={() => (kilitli ? setNedenGorunur(true) : onSec(m))}
+              disabled={eksik}
+              accessibilityRole="button"
+              accessibilityLabel={`${baslik}: ${aciklama}`}
+              // UX-092: kilitli kart dokunulabilir (nedeni gösterir) — RN `disabled` erişilebilirlik durumunu ezer; ekran okuyucu kilidi
+              // ipucundan duyar (görünür neden dokununca).
+              accessibilityHint={kilitli && kilitNedeni ? kilitNedeni : undefined}
+              accessibilityState={{ selected: secim, disabled: eksik }}
+            >
+              <View style={s.titleRow}>
+                <Icon color={secim ? colors.accent : colors.textSecondary} size={s.icon.width} />
+                <Text style={[s.title, eksik && s.titleOff]}>{baslik}</Text>
+                {kilitli ? <Lock color={colors.textTertiary} size={s.icon.width} /> : null}
+              </View>
+              <Text style={s.description}>{aciklama}</Text>
+              <View style={s.badges}>
+                {durum === "hazir" ? (
+                  <Badge tone="good" icon={<CircleCheck />} label={t("ai.pro.model.kurulu")} />
+                ) : (
+                  <Badge
+                    tone={eksik ? "danger" : "neutral"}
+                    label={eksik ? t("ai.pro.model.kurulumEksik") : durum === "okunuyor" ? t("ai.pro.model.kurulumOkunuyor") : t("ai.pro.model.kurulumBilinmiyor")}
+                  />
+                )}
+                {surusAcik(m) === false ? <Badge tone="warn" label={t("ai.pro.model.deneysel")} /> : null}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {reason}
+      {arastirmaAcik === false ? closedNote : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm },
-  label: { color: colors.textMuted, fontSize: typography.small, fontWeight: "700" },
-  // Dokunma tabanı ölçekle küçülmez (dokunma-hedefi kapısı: touch.min).
-  kart: {
-    minHeight: touch.min, backgroundColor: "#0f172a", borderRadius: 12, padding: spacing.md,
-    borderWidth: 1, borderColor: "#1e293b", gap: spacing.xs,
-  },
-  kartSecili: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  kartPasif: { opacity: 0.5 },
-  kartUst: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  simge: { fontSize: typography.subtitle },
-  baslik: { color: colors.text, fontSize: typography.body, fontWeight: "800", flex: 1 },
-  baslikSecili: { color: colors.white },
-  tik: { color: colors.primary, fontSize: typography.body, fontWeight: "800" },
-  aciklama: { color: colors.textMuted, fontSize: typography.small },
-  rozetler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  rozet: {
-    color: colors.textSubtle, fontSize: typography.small, fontWeight: "700",
-    backgroundColor: "#1e293b", borderRadius: 6, paddingHorizontal: spacing.sm, paddingVertical: 2,
-  },
-  rozetIyi: { color: "#bbf7d0", backgroundColor: colors.successSoft },
-  rozetKotu: { color: "#fecaca", backgroundColor: colors.dangerSoft },
-  rozetUyari: { color: "#fde68a", backgroundColor: colors.warningSoft },
-  kilit: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
-  note: { color: colors.textMuted, fontSize: typography.small, fontStyle: "italic" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    group: { gap: d.space.md },
+    heading: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    cards: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    card: {
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 240,
+      gap: d.space.sm,
+      minHeight: d.control.min,
+      padding: d.layout.pad,
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surface,
+    },
+    cardSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    cardOff: { borderColor: colors.line, backgroundColor: colors.surfaceAlt },
+    compact: { flexBasis: "auto", flexDirection: "row", alignItems: "center", gap: d.space.md, paddingVertical: d.space.sm, borderRadius: radius.control },
+    compactText: { flex: 1, minWidth: 0, gap: 2 },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    icon: { width: d.control.icon },
+    title: { flex: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    titleOff: { color: colors.textSecondary },
+    description: { color: colors.textSecondary, fontSize: d.type.small },
+    badges: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm, marginTop: "auto" },
+    reason: { color: colors.warn, fontSize: d.type.small, fontWeight: "500" },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+  });

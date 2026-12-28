@@ -47,7 +47,7 @@ GRUPLAR = [
         "arayuz-01-ortak-kabuk",
         1,
         False,
-        "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
+        "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, tema)",
     ),
     ("arayuz-02-giris-hesap", 2, False, "giriş / hesap / operatör (+ Supabase dönüş sayfaları)"),
     ("arayuz-03a-ayarlar-ekran", 3, False, "Ayarlar ekranı (SettingsScreen) + dil kartı"),
@@ -123,7 +123,7 @@ KURALLAR = [
     ),
     (r"^frontend/ui/src/components/ui/TokenBadge\.tsx$", "arayuz-08-jeton"),
     (
-        r"^frontend/ui/(app/|src/PemfApp\.tsx|src/components/ui/|src/components/visual/|src/components/UpgradeModal\.tsx|src/config/pageTitles\.ts|src/theme/|src/context/(AppNavContext|ShellLayoutContext|UserModeContext)\.tsx)",
+        r"^frontend/ui/(app/|src/PemfApp\.tsx|src/components/ui/|src/components/visual/|src/components/UpgradeModal\.tsx|src/theme/|src/context/(AppNavContext|ShellLayoutContext|UserModeContext)\.tsx)",
         "arayuz-01-ortak-kabuk",
     ),
     (
@@ -143,7 +143,7 @@ KURALLAR = [
         "arayuz-04-hasta",
     ),
     (
-        r"^frontend/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilCard|DriveModePicker|EFieldBar|EmDoseRow)\.tsx|services/(therapyLimits|coilVisibility)\.ts|utils/(coilPower|fieldRead|intensityView)\.ts)",
+        r"^frontend/ui/src/(screens/ControlScreen\.tsx|components/domain/(CoilParameterPanel|CoilTable|DriveModePicker|EFieldBar|EmDoseRow)\.tsx|services/(therapyLimits|coilVisibility)\.ts|utils/(coilPower|fieldRead|intensityView)\.ts)",
         "arayuz-05a-kontrol-kritik",
     ),
     (

@@ -96,7 +96,7 @@ it("KRİTİK INC-B-23 (sıra, web): kurulum sihirbazı AÇIKKEN sürüş başlar
   expect(mockStop).toHaveBeenCalledTimes(1);
 });
 
-it("KRİTİK INC-B-23 (web): sürüş sürerken 'Servis ›' PASİF — pencere açılamaz", async () => {
+it("KRİTİK INC-B-23 (web): sürüş sürerken 'Servis' PASİF — pencere açılamaz", async () => {
   mockSnap = MANUEL;
   const e = await kart();
   expect(e.getByTestId("kabin-kalibrasyonu-gelismis-ac").props.accessibilityState?.disabled).toBe(true);

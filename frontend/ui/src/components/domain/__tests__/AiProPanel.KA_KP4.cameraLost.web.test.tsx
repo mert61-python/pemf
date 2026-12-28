@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * KA KP4 (istem 112 · Y476): seans / hazırlık sürerken kabin kamerası kopunca ekranda son kare + "✓ Konumlandı" + "Güven %94" KALIYORDU
+ * KA KP4 (istem 112 · Y476): seans / hazırlık sürerken kabin kamerası kopunca ekranda son kare + "Konumlandı" + "Güven %94" KALIYORDU
  * (bobinler durmuşken). Artık sunucu `kameraKoptu` der (status poll + WS `ai_vision`): kare alanının üstünde koyu zeminli ileti
  * (`ai.pro.kamera.koptu` — kritik metin), "Bulundu" / "Güven" / kalibrasyon rozeti GİZLİ; kamera dönünce 5 sn "yeniden bağlandı".
  * Düzen `AiProPanel.AP_B6.timeoutMessage.web.test.tsx` ile aynı.

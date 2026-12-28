@@ -24,6 +24,12 @@ export function speciesKey(species: string | null | undefined): SpeciesKey | nul
   return (Object.keys(NAMES) as SpeciesKey[]).find((k) => speciesNames(k).some((n) => n.toLocaleLowerCase("tr-TR") === name)) ?? null;
 }
 
+/** Kabin çiziminde ve hayvan simgesinde ayrı resmi olan türler; ötekiler için null. */
+export function speciesKind(species: string | null | undefined): "cat" | "dog" | null {
+  const key = speciesKey(species);
+  return key === "cat" || key === "dog" ? key : null;
+}
+
 export function speciesLabel(t: TFunction, species: string | null | undefined): string {
   const key = speciesKey(species);
   return key ? NAMES[key](t) : String(species ?? "").trim();

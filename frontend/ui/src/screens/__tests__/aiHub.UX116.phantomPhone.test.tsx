@@ -63,6 +63,7 @@ import { colors } from "@/theme/tokens";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { rowLabels } from "./aiHubNavigation";
 
 const tumor = (id: string) => ({ tumor_id: id, centroid_cabin_mm: null, area_mm2: null, area_px: 900 });
 const FANTOM = (n: number) => ({
@@ -88,22 +89,37 @@ async function fantom(n: number) {
   return u;
 }
 const KOPRU = /AI Pro seansı/;
+/** Aç / kapat düğmesine bas. `Button` aynı düğmenin 400 ms içindeki ikinci basışını yutar → saat ileri alınır. */
+let kayma = 0;
+const gercekSimdi = Date.now.bind(Date);
+function acKapat(u: ReturnType<typeof render>, testID: string) {
+  kayma += 1000;
+  const saat = jest.spyOn(Date, "now").mockImplementation(() => gercekSimdi() + kayma);
+  fireEvent.press(u.getByTestId(testID));
+  saat.mockRestore();
+}
 
 describe("UX-116 · fantom sonucu telefonda okunur", () => {
-  it("8 tümör → liste KATLI ('Tümörleri göster ▸ (8)'), köprü özetin altında ve listeden ÖNCE; açınca 8 satır", async () => {
+  const katKapali = (u: ReturnType<typeof render>, n: number) => {
+    expect(u.queryByTestId("fantom-tumorler") === null).toBe(true);
+    expect(u.getByText(`Tümörleri göster (${n})`)).toBeTruthy(); // kaç satır olduğu düğmede
+    expect(u.getByTestId("fantom-tumorler-ac").props.accessibilityState).toMatchObject({ expanded: false });
+  };
+
+  it("8 tümör → liste KATLI ('Tümörleri göster (8)'), köprü özetin altında ve listeden ÖNCE; açınca 8 satır", async () => {
     const u = await fantom(8);
-    expect(u.queryAllByText(/^Tümör T\d/)).toHaveLength(0);
-    expect(u.queryByText("Tümörleri göster ▸ (8)")).not.toBeNull();
+    katKapali(u, 8);
     const json = JSON.stringify(u.toJSON());
     expect(json.indexOf("AI Pro seansı")).toBeGreaterThan(-1);
     expect(json.indexOf("AI Pro seansı")).toBeLessThan(json.indexOf("Tümörleri göster"));
     expect(json.indexOf('"pemf-kapisi"')).toBeLessThan(json.indexOf("AI Pro seansı")); // K-b22 #14: önce geçerlilik hükmü, sonra eylem
-    expect(u.queryAllByText(KOPRU)).toHaveLength(1);
-    fireEvent.press(u.getByTestId("fantom-tumorler-ac"));
-    expect(u.queryAllByText(/^Tümör T\d/)).toHaveLength(8);
-    expect(u.queryByText("Tümörleri gizle ▾")).not.toBeNull();
-    fireEvent.press(u.getByTestId("fantom-tumorler-ac"));
-    expect(u.queryAllByText(/^Tümör T\d/)).toHaveLength(0);
+    expect(u.queryAllByLabelText(KOPRU)).toHaveLength(1);
+    acKapat(u, "fantom-tumorler-ac");
+    expect(rowLabels(u, "fantom-tumorler")).toHaveLength(8);
+    expect(u.queryAllByText(/^Tümör T\d$/)).toHaveLength(8);
+    expect(u.getByTestId("fantom-tumorler-ac").props.accessibilityState).toMatchObject({ expanded: true });
+    acKapat(u, "fantom-tumorler-ac");
+    katKapali(u, 8);
   });
 
   it("5 tümör (eşik) → katlama YOK, satırlar görünür", async () => {
@@ -114,19 +130,21 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
 
   it("6 tümör → katlı (eşiğin bir üstü)", async () => {
     const u = await fantom(6);
-    expect(u.queryByText("Tümörleri göster ▸ (6)")).not.toBeNull();
+    katKapali(u, 6);
   });
 
-  it("kabin kamerası kartı katlı başlar (yalnız SORUN varken çizilir — K-b22 #13); [Kabin kamerası ▸] tam kartı açar / katlar", () => {
+  it("kabin kamerası kartı katlı başlar (yalnız SORUN varken çizilir — K-b22 #13); [Kabin kamerası] tam kartı açar / katlar", () => {
     const kip = () => u.getByTestId("kabin-kamerasi-karti").props.accessibilityLabel;
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Fantom Tümör")[0]);
     expect(kip()).toBe("katli");
-    expect(u.queryByText("Kabin kamerası ▸")).not.toBeNull();
-    fireEvent.press(u.getByTestId("fantom-kamera-ac"));
+    const dugme = () => u.getByTestId("fantom-kamera-ac");
+    expect(u.getByText("Kabin kamerası")).toBeTruthy();
+    expect(dugme().props.accessibilityState).toMatchObject({ expanded: false });
+    acKapat(u, "fantom-kamera-ac");
     expect(kip()).toBe("false");
-    expect(u.queryByText("Kabin kamerası ▾")).not.toBeNull();
-    fireEvent.press(u.getByTestId("fantom-kamera-ac"));
+    expect(dugme().props.accessibilityState).toMatchObject({ expanded: true });
+    acKapat(u, "fantom-kamera-ac");
     expect(kip()).toBe("katli");
   });
 
@@ -137,6 +155,6 @@ describe("UX-116 · fantom sonucu telefonda okunur", () => {
     await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => expect(u.queryAllByText(/tümör/i).length).toBeGreaterThan(0));
-    expect(u.queryAllByText(KOPRU)).toHaveLength(0);
+    expect(u.queryAllByLabelText(KOPRU)).toHaveLength(0);
   });
 });

@@ -60,6 +60,9 @@ const KAYIT = (id: number, ek: Record<string, unknown> = {}) => ({
   ...ek,
 });
 
+// Araç satırı düğmelerin adını içerik en az 600 px iken yazar (dar düzen: TG2e.layout testleri).
+beforeEach(() => setWindow(760, 1334, 2));
+afterAll(() => setWindow(750, 1334, 2));
 beforeEach(() => {
   mockKayitlar = [KAYIT(1)];
   mockKpi = null;

@@ -42,7 +42,7 @@ it("yanıt yoksa ekran açık, not durur; 'kaydedilmiş olabilir, tekrar denemek
   const kapat = jest.fn();
   await s.ciz(<ObservationNotesModal visible session={OTURUM} onClose={kapat} />);
   await s.yaz("Gözlem notları", NOT);
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   expect(ag).toHaveBeenCalledTimes(1); // POST yeniden DENENMEZ (çift kayıt riski yok)
   expect(kapat).not.toHaveBeenCalled();
   expect(notAlani().value).toBe(NOT);
@@ -60,7 +60,7 @@ it("tepki çipine ikinci basış seçimi kaldırır; notta yalnız seçili kalan
   await s.metneTikla("Sakinleşti");
   await s.metneTikla("Uyudu");
   await s.yaz("Gözlem notları", NOT);
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   const istek = sunucu.kayit.find((i) => i.yontem === "POST" && i.yol === "/session/notes");
   expect((istek?.govde as { notes: string }).notes).toBe(`Uyudu — ${NOT}`);
   expect(kapat).toHaveBeenCalledTimes(1);
@@ -79,7 +79,7 @@ it("'Atla' notu ve tepkileri siler, ekranı kapatır; hiçbir şey gönderilmez"
   expect(sunucu.kayit.filter((i) => i.yol === "/session/notes")).toHaveLength(0);
   // Seçili tepki de silindi: ardından yalnız not yazılıp kaydedilirse tepki ÖNEKİ olmaz.
   await s.yaz("Gözlem notları", "ikinci");
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   const istek = sunucu.kayit.find((i) => i.yontem === "POST" && i.yol === "/session/notes");
   expect((istek?.govde as { notes: string }).notes).toBe("ikinci");
 });

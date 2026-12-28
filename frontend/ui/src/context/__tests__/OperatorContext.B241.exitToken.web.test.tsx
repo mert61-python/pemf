@@ -17,6 +17,7 @@
  * oturum yoksa uygulama ağacı sökülür.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const mockAuth: { cb: ((olay: string, oturum: unknown) => void) | null; eposta: string } = { cb: null, eposta: "dr.a@klinik.com" };
 jest.mock("@/services/supabaseAuth", () => ({
   supabaseAuth: {

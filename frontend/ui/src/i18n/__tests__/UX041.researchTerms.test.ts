@@ -23,7 +23,7 @@ describe("UX-041 — araştırma terimleri tek sözcük: 'örnek'", () => {
 
   it("kalibrasyon kartı bölümü 'Örnek ayarları', taban 'Örnek tabanı'", () => {
     const d = Object.fromEntries(duzlestir(tr as Record<string, unknown>));
-    expect(d["kalibrasyon.numune.ac"]).toBe("Örnek ayarları ▸");
+    expect(d["kalibrasyon.numune.ac"]).toBe("Örnek ayarları");
     expect(d["kalibrasyon.taban.baslik"]).toBe("Örnek tabanı");
     expect(d["pro.onay.hastaSecilmedi"]).toBe("— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)");
   });

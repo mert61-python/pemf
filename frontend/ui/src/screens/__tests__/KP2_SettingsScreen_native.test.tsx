@@ -25,7 +25,7 @@ jest.mock("@/context/UserModeContext", () => ({
 const mockOturum: { session: unknown } = { session: null };
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockOturum }));
 const mockReconnect = jest.fn();
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: mockReconnect, wsConnected: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: mockReconnect, wsConnected: false, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => async () => true }));
 const mockUpdateUser = jest.fn();
 const mockRpc = jest.fn();
@@ -275,13 +275,13 @@ describe("Cihaza Bağlan (eşleştirme kodu) — başarılı yol", () => {
 });
 
 describe("kopyalama (yerel — pano kütüphanesi yok)", () => {
-  test("eşleştirme kodu ve cihaz kimliği 'elle kopyalayın' metniyle yerel uyarı penceresinde gösterilir", async () => {
+  // Eşleştirme kodu telefonda hiç çizilmez: sunucu kodu yalnız cihazın kendi ekranına verir (`/health` `pairingCode`).
+  test("cihaz kimliği 'elle kopyalayın' metniyle yerel uyarı penceresinde gösterilir", async () => {
     const u = await ciz();
-    await waitFor(() => expect(u.getByText("KP2KOD")).toBeTruthy());
-    fireEvent.press(u.getByText("KP2KOD"));
-    expect(alertCasus).toHaveBeenLastCalledWith(t("ayarlar.eslestirme.kod"), t("ayarlar.kopyala.elle", { deger: "KP2KOD" }));
+    await waitFor(() => expect(u.getByTestId("eslestirme-ayrinti")).toBeTruthy());
     fireEvent.press(u.getByTestId("eslestirme-ayrinti")); // UX-030: cihaz kimliği "Ayrıntı" altında
-    fireEvent.press(u.getByText("cihaz-kp2-0001"));
+    expect(u.getByText(/cihaz-kp2-0001/)).toBeTruthy();
+    fireEvent.press(u.getByLabelText(t("ayarlar.kopyala.etiket", { etiket: t("ayarlar.eslestirme.cihazKimligi") })));
     expect(alertCasus).toHaveBeenLastCalledWith(
       t("ayarlar.eslestirme.cihazKimligi"),
       t("ayarlar.kopyala.elle", { deger: "cihaz-kp2-0001" }),
@@ -422,7 +422,7 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     u.rerender(<SettingsScreen baslangicBolumu={bolum} />);
     await act(async () => {});
     expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("Pati Klinik");
-    expect(u.getByPlaceholderText(t("ayarlar.hesap.ad")).props.value).toBe("Ayşe");
+    expect(u.getByLabelText(t("ayarlar.hesap.ad")).props.value).toBe("Ayşe");
     expect(u.getByPlaceholderText(t("ayarlar.hesap.cepTelefonu")).props.value).toBe("0555");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
@@ -435,9 +435,9 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     expect(mockUpdateUser).not.toHaveBeenCalled();
-    expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
+    expect(u.queryByLabelText(t("ayarlar.hesap.ad"))).toBeNull();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
-    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.soyad")), " Demir ");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.soyad")), " Demir ");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
     expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { last_name: "Demir", full_name: "Ayşe Demir" } });
@@ -457,17 +457,17 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
-    expect(u.getByPlaceholderText(t("ayarlar.hesap.ad")).props.value).toBe("Ayşe");
+    expect(u.getByLabelText(t("ayarlar.hesap.ad")).props.value).toBe("Ayşe");
     expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("Pati Klinik");
     expect(u.queryByPlaceholderText(t("ayarlar.hesap.kurumOrnek"))).toBeNull();
     const yaz = (yer: string, v: string) => fireEvent.changeText(u.getByPlaceholderText(yer), v);
-    yaz(t("ayarlar.hesap.ad"), "  Zeynep ");
-    yaz(t("ayarlar.hesap.soyad"), "Demir ");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.ad")), "  Zeynep ");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.soyad")), "Demir ");
     yaz(t("ayarlar.hesap.unvanOrnek"), "Uzm. Vet.");
     yaz(t("ayarlar.hesap.cepTelefonu"), "05551112233");
     yaz(t("ayarlar.hesap.klinikAdi"), "Yeni Klinik");
-    yaz(t("ayarlar.hesap.sehir"), "Ankara");
-    yaz(t("ayarlar.hesap.ilce"), "Çankaya");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.sehirIl")), "Ankara");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.ilce")), "Çankaya");
     yaz(t("ayarlar.hesap.acikAdres"), "Atatürk Blv. 1");
     yaz(t("ayarlar.hesap.klinikAcilTelefonOrnek"), "03120000000");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
@@ -478,7 +478,7 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
       clinic_name: "Yeni Klinik", clinic_phone: "03120000000", city: "Ankara", district: "Çankaya", address: "Atatürk Blv. 1",
       institution: "İKÇÜ", department: "Biyomühendislik", academic_title: "Dr.",
     });
-    expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
+    expect(u.queryByLabelText(t("ayarlar.hesap.ad"))).toBeNull();
     expect(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi"))).toBeTruthy();
   });
 
@@ -517,11 +517,11 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
-    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.soyad")), "   ");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.soyad")), "   ");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     expect(mockUpdateUser).not.toHaveBeenCalled();
     expect(toastlar()).toEqual([[t("ayarlar.hesap.adSoyadBos"), "error"]]);
-    expect(u.getByPlaceholderText(t("ayarlar.hesap.soyad")).props.value).toBe("   ");
+    expect(u.getByLabelText(t("ayarlar.hesap.soyad")).props.value).toBe("   ");
   });
 
   test("Supabase ağ hatası → eşlenmiş 'sunucuya ulaşılamadı' metni (error); eksik profil alanları forma boş gelir, yazılmaz; form AÇIK", async () => {
@@ -530,23 +530,23 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     expect(u.getByPlaceholderText(t("ayarlar.hesap.klinikAdi")).props.value).toBe("");
-    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.sehir")), "İzmir");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.sehirIl")), "İzmir");
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(toastlar()).toEqual([[t("giris.hata.sunucuyaUlasilamadi"), "error"]]));
     expect(mockUpdateUser.mock.calls[0][0].data).toEqual({ city: "İzmir" });
-    expect(u.getByPlaceholderText(t("ayarlar.hesap.ad")).props.value).toBe("Ali");
+    expect(u.getByLabelText(t("ayarlar.hesap.ad")).props.value).toBe("Ali");
   });
 
   test("İptal → form kapanır, Supabase çağrılmaz, salt-okunur görünüm (eski ad) döner", async () => {
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
-    fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.ad")), "Değişti");
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.ad")), "Değişti");
     expect(acikFormVarMi()).toBe(true); // DA-34: tanıtım bu formu sormadan kapatmaz
     fireEvent.press(u.getByText(t("ayarlar.iptal")));
     expect(acikFormVarMi()).toBe(false);
     expect(mockUpdateUser).not.toHaveBeenCalled();
-    expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
+    expect(u.queryByLabelText(t("ayarlar.hesap.ad"))).toBeNull();
     expect(u.queryByText("Değişti")).toBeNull();
     expect(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi"))).toBeTruthy();
   });

@@ -24,7 +24,7 @@ describe("UX-050 — AI Pro jargonu", () => {
     const t = Object.fromEntries(duzlestir(tr as Record<string, unknown>));
     const e = Object.fromEntries(duzlestir(en as Record<string, unknown>));
     expect(t["kosul.kosulluAciklama"]).toBe("Koşullu (önerilen): plaka, akla yatkınlık ve görüntü kalitesi denetimleri analizi ve bobin sürüşünü durdurur.");
-    expect(t["pro.bobinDiagnostigi"]).toBe("📊 Bobin durumu");
-    expect(e["pro.bobinDiagnostigi"]).toBe("📊 Coil status");
+    expect(t["pro.bobinDiagnostigi"]).toBe("Bobin durumu");
+    expect(e["pro.bobinDiagnostigi"]).toBe("Coil status");
   });
 });

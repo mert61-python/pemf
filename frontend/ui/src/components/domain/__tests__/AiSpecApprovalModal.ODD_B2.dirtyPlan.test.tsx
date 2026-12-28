@@ -83,11 +83,14 @@ it("KRİTİK B-2: doz değişince ve haritadan başka kuyu seçilince de KİRLİ
   expect(u.getByTestId("ai-onay-kirli")).toBeTruthy(); // UX-085: tek ileti altlıkta
 });
 
+/** Alanın adı; isteğe bağlı yazı yoksa yerinde boşluk da kalmaz. */
+const label = (u: ReturnType<typeof ac>["u"]) => [u.getByTestId("odak-doz-etiket").props.children].flat().filter(Boolean).join("|");
+
 it("KRİTİK B-2: tavan YALNIZ hesaplandığı kipte — kip değişince 'en çok' sayısı yok, eski kipin tavanıyla doz REDDEDİLMEZ", () => {
   const { u } = ac();
-  expect(u.getByTestId("odak-doz-etiket").props.children).toBe("Doz (mT, en çok 1,70)");
+  expect(label(u)).toBe("Doz (mT, en çok 1,70)");
   fireEvent.press(u.getByTestId("odak-kip-TUM_PETRI"));
-  expect(u.getByTestId("odak-doz-etiket").props.children).toBe(
+  expect(label(u)).toBe(
     "Doz (mT) — bu kipin üst sınırı Yeniden hesapla'dan sonra görünür",
   );
   fireEvent.changeText(u.getByTestId("odak-doz-girdi"), "1,9"); // Kuyucuk tavanının (1,70) üstü — Tüm petri'de geçerli olabilir
@@ -110,7 +113,7 @@ it("KRİTİK B-2: yeni öneri (yeniden hesaplanan plan) gelince pencere TEMİZ v
   act(() => yeniOneri({ ...ODAK, kip: "TUM_PETRI", doz_mT: 1.9, tavan_mT: 2.0, kuyular: KUYULAR.map((k) => ({ ...k, secili: false })) }));
   expect(onay(u).props.accessibilityState.disabled).toBe(false);
   expect(u.queryByTestId("ai-onay-kirli")).toBeNull();
-  expect(u.getByTestId("odak-doz-etiket").props.children).toBe("Doz (mT, en çok 2,00)");
+  expect(label(u)).toBe("Doz (mT, en çok 2,00)");
 });
 
 it("KRİTİK B-2: İngilizce uyarılar", async () => {

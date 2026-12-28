@@ -30,8 +30,9 @@ jest.mock("@/hooks/useResponsive", () => ({
     return mockDar ? m.sahteTelefon({ width: 320, contentWidth: 272 }) : m.sahteMasaustu();
   },
 }));
+const mockYenile = jest.fn();
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: { coils: [], activeTreatment: { isActive: false } }, connectionQuality: "live", unreadCount: 0, reconnect: jest.fn() }),
+  useLiveData: () => ({ snapshot: { coils: [], activeTreatment: { isActive: false } }, connectionQuality: "live", unreadCount: 0, reconnect: () => mockYenile() }),
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn(), session: { email: "uzun.bir.eposta.adresi@klinik-ornek.com" } }) }));
@@ -52,7 +53,7 @@ import { TR } from "@/i18n/__tests__/sourceText";
 
 const ciz = () =>
   render(
-    <AppShell activeRoute="control" title="Seans Kontrol Merkezi" subtitle="ALT-BASLIK" onRouteChange={jest.fn()}>
+    <AppShell activeRoute="control" onRouteChange={jest.fn()}>
       <Text>içerik</Text>
     </AppShell>,
   );
@@ -60,15 +61,14 @@ const stil = (e: { props: { style?: unknown } }) => StyleSheet.flatten(e.props.s
 
 beforeEach(() => { mockDar = true; });
 
-it("KRİTİK TE-14 (g): dar ekranda hekim çipi SAĞ BLOKTA değil, başlığın sütununda — ad görünür, sütunu aşamaz", () => {
+it("KRİTİK TE-14 (g): dar ekranda hekim çipi SAĞ BLOKTA değil, başlığın altındaki satırda — ad görünür, sütunu aşamaz", () => {
   const u = ciz();
   const sag = within(u.getByTestId("kabuk-baslik-sag"));
   expect(sag.queryByTestId("operator-cipi")).toBeNull();
   const cip = within(u.getByTestId("kabuk-baslik")).getByTestId("operator-cipi");
   expect(stil(cip).maxWidth).toBe("100%");
   expect(within(cip).getByText("Dr. Uzun İsimli Veteriner Hekim").props.numberOfLines).toBe(1);
-  expect(u.getByText("Seans Kontrol Merkezi")).toBeTruthy();
-  expect(u.queryByText("ALT-BASLIK")).toBeNull(); // yeri hekim adına ayrıldı (kayıt kimin adına — Y103)
+  expect(within(u.getByTestId("kabuk-baslik-sol")).getByText("Seans")).toBeTruthy();
 });
 
 it("KRİTİK TE-14 (g): 320 px'te sağ blok + kenar boşlukları başlığa ≥ 80 px bırakır; düğmeler 44 px KALIR ve ekranda", () => {
@@ -76,11 +76,10 @@ it("KRİTİK TE-14 (g): 320 px'te sağ blok + kenar boşlukları başlığa ≥ 
   const baslik = stil(u.getByTestId("kabuk-baslik"));
   const sagUc = u.getByTestId("kabuk-baslik-sag");
   const sag = within(sagUc);
-  const dugmeler = [TR["kabuk.menu.ayarlar"], TR["kabuk.baglanti.yenile"], TR["kabuk.menu.bildirimler"] ?? "Bildirimler"].map((ad) => sag.getByLabelText(ad));
+  const dugmeler = [TR["kabuk.profil.degistirEtiketi"], TR["kabuk.bildirim.baslik"]].map((ad) => sag.getByLabelText(ad));
+  expect(sag.getAllByRole("button")).toHaveLength(2); // Ayarlar "Daha Fazla"da, "Bağlantıyı yenile" ve tanıtımlar profil menüsünde
   dugmeler.forEach((d) => expect(Number(stil(d).minWidth)).toBeGreaterThanOrEqual(touch.min));
-  const profil = stil(sag.getByLabelText(TR["kabuk.profil.degistirEtiketi"]));
-  const profilPx = 16 + 14 + Number(profil.gap) + 2 * Number(profil.paddingHorizontal) + 2 * Number(profil.borderWidth);
-  const sagPx = dugmeler.length * touch.min + profilPx + dugmeler.length * Number(stil(sagUc).gap);
+  const sagPx = 2 * 48 + Number(stil(sagUc).gap);
   expect(320 - 2 * Number(baslik.paddingHorizontal) - sagPx).toBeGreaterThanOrEqual(80);
 });
 
@@ -90,11 +89,20 @@ it("TE-14 (g): dardaki çip de hekim penceresini açar", () => {
   expect(u.getByTestId("operator-aciklama")).toBeTruthy();
 });
 
-it("KARŞIT TE-14 (g): geniş ekranda düzen AYNEN — çip sağ blokta, alt başlık görünür", () => {
+it("KARŞIT TE-14 (g): geniş ekranda çip sağ blokta, bir kez", () => {
   mockDar = false;
   const u = ciz();
   const cip = within(u.getByTestId("kabuk-baslik-sag")).getByTestId("operator-cipi");
   expect(stil(cip).maxWidth).not.toBe("100%");
   expect(u.getAllByTestId("operator-cipi")).toHaveLength(1);
-  expect(u.getByText("ALT-BASLIK")).toBeTruthy();
+});
+
+it("KRİTİK (telefon): 'Bağlantıyı yenile' profil menüsünde, cihazın durumuyla", () => {
+  const u = ciz();
+  expect(u.queryByLabelText(TR["kabuk.baglanti.yenile"])).toBeNull();
+  fireEvent.press(u.getByLabelText(TR["kabuk.profil.degistirEtiketi"]));
+  const satir = u.getByLabelText(TR["kabuk.baglanti.yenile"]);
+  expect(within(satir).getByText(/Cihaz/)).toBeTruthy();
+  fireEvent.press(satir);
+  expect(mockYenile).toHaveBeenCalledTimes(1);
 });

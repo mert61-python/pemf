@@ -56,7 +56,7 @@ jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({
   PatientGate: ({ children }: { children: React.ReactNode }) => children,
@@ -95,17 +95,18 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     ["ESP kapalı", false, false],
     ["eski backend (alan yok)", undefined, false],
     ["ESP açık (PEMF_ESP_ENABLED=1)", true, true],
-  ])("KRİTİK: Ana Ekran 'ESP / MQTT' rozeti — %s (espEtkin=%s) → görünür: %s (mqtt 'online' olsa da)", (_ad, esp, gorunur) => {
+  ])("KRİTİK: Ana Ekran'da ESP satırları (Sistem durumu) — %s (espEtkin=%s) → görünür: %s (mqtt 'online' olsa da)", (_ad, esp, gorunur) => {
     mockSnap = snap(esp);
     const u = render(
-      <AppShell activeRoute="dashboard" title="T" subtitle="" onRouteChange={jest.fn()}>
+      <AppShell activeRoute="dashboard" onRouteChange={jest.fn()}>
         <DashboardScreen />
       </AppShell>
     );
-    // G5b-1b (UX-008): bağlantı rozetleri Ana Ekran'da "Ayrıntı ▸" altında — açılınca ESP kuralı AYNEN; katlıyken hiç çizilmez.
-    expect(u.queryByText("ESP / MQTT")).toBeNull();
+    // TG2b (tasarım s. 11): ayrı "ESP / MQTT" rozeti kalktı, aynı bilgi "Ayrıntı" altındaki Sistem durumu panelinde; katlıyken hiç çizilmez.
+    expect(u.queryByTestId("sistem-durumu-kopru")).toBeNull();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
-    expect(u.queryByText("ESP / MQTT") !== null).toBe(gorunur);
+    expect(u.queryByTestId("sistem-durumu-kopru") !== null).toBe(gorunur);
+    expect(u.queryByText("ESP / MQTT")).toBeNull();
   });
 
   it.each([
@@ -131,7 +132,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     const uyari = mockAlert.mock.calls.find((c) => c[0] === "Bağlantı yok");
     expect(uyari).toBeDefined();

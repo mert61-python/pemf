@@ -52,6 +52,7 @@ import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { isModuleOpen } from "./aiHubNavigation";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const HAYVANLAR = [
@@ -110,13 +111,20 @@ it.each(KARTLAR)("KRİTİK: %s kartına dokununca seçim O KARTIN içinde açıl
   await bas(within(kart()).getByLabelText(T("hasta.kapi.secEtiketi", { name: "Mia" })));
   expect(mockSecili).toEqual({ id: "h2", name: "Mia", species: "Kedi" }); // BG2: kart sahibiyle / türüyle taşınır
   expect(u.queryByTestId("ev-sahibi-tanitim")).toBeNull();
-  expect(u.queryByText(T("ai.hayvanSahibi.nasil", { ad: "Mia" }))).not.toBeNull();
-  expect(u.queryByTestId("pet-kamera")).not.toBeNull();
+  expect(u.getByTestId("pet-baslik").props.accessibilityLabel).toBe(T("ai.hayvanSahibi.nasil", { ad: "Mia" }));
+  expect(u.queryByTestId(`pet-bolum-${id}`)).not.toBeNull();
 });
 
 describe("DA-18 (INC-B-43 PLT-4) — değerlendirme dokunulan kartın bölümüyle başlar", () => {
   type U = Awaited<ReturnType<typeof ciz>>;
-  const sira = (u: U) => u.getAllByTestId(/^pet-bolum-/).map((x) => String(x.props.testID).replace("pet-bolum-", ""));
+  const TUMU = ["yuz", "ses", "belirti"];
+  /** Açık bölüm: gövdesi çizilen TEK bölüm; seçili soru da odur. */
+  const acikBolum = (u: U) => {
+    const cizilen = u.getAllByTestId(/^pet-bolum-/).map((x) => String(x.props.testID).replace("pet-bolum-", ""));
+    expect(cizilen).toHaveLength(1);
+    expect(TUMU.filter((b) => u.getByTestId(`pet-${b}-baslik`).props.accessibilityState.selected)).toEqual(cizilen);
+    return cizilen[0];
+  };
   const kartla = async (u: U, id: string, baslik: string, ad = "Mia") => {
     const kart = () => u.getByTestId(`tanitim-${id}`);
     await bas(within(kart()).getByLabelText(T(baslik)));
@@ -124,23 +132,25 @@ describe("DA-18 (INC-B-43 PLT-4) — değerlendirme dokunulan kartın bölümüy
   };
   const hayvan = async (h: { id: string; name: string }) => { mockSecili = h; await act(async () => { mockAboneler.forEach((f) => f()); }); };
 
-  it.each([
-    [KARTLAR[0], ["yuz", "ses", "belirti"]], [KARTLAR[1], ["ses", "yuz", "belirti"]], [KARTLAR[2], ["belirti", "yuz", "ses"]],
-  ] as const)("KRİTİK: %s → o bölüm ilk sırada, ötekiler altında", async ([id, baslik], beklenen) => {
+  it.each(KARTLAR)("KRİTİK: %s → o bölüm açık; ötekiler bir dokunuş uzakta", async (id, baslik) => {
     const u = await ciz();
     await kartla(u, id, baslik);
-    expect(sira(u)).toEqual(beklenen);
+    expect(acikBolum(u)).toBe(id);
+    for (const diger of TUMU) {
+      await bas(u.getByTestId(`pet-${diger}-baslik`));
+      expect(acikBolum(u)).toBe(diger);
+    }
     await hayvan({ id: "", name: "" });
   });
 
-  it("KRİTİK SIRA: ekrandan çıkıp dönünce sıra DEĞİŞMEZ; başka hayvan seçilince yine yüzle başlar", async () => {
+  it("KRİTİK SIRA: ekrandan çıkıp dönünce açık bölüm DEĞİŞMEZ; başka hayvan seçilince yine yüzle başlar", async () => {
     const u = await ciz();
     await kartla(u, "ses", KARTLAR[1][1]);
     u.unmount();
     const v = await ciz();
-    expect(sira(v)[0]).toBe("ses");
+    expect(acikBolum(v)).toBe("ses");
     await hayvan({ id: "h1", name: "Pamuk" });
-    expect(sira(v)[0]).toBe("yuz");
+    expect(acikBolum(v)).toBe("yuz");
     await hayvan({ id: "", name: "" });
   });
 
@@ -150,7 +160,7 @@ describe("DA-18 (INC-B-43 PLT-4) — değerlendirme dokunulan kartın bölümüy
     await bas(within(kart()).getByLabelText(T(KARTLAR[1][1])));
     await bas(within(kart()).getByLabelText(T("ortak.kapat")));
     await hayvan({ id: "h2", name: "Mia" });
-    expect(sira(u)[0]).toBe("yuz");
+    expect(acikBolum(u)).toBe("yuz");
   });
 });
 
@@ -166,6 +176,37 @@ it("aynı anda tek kart açık; ikinci dokunuş ya da Kapat kapatır", async () 
   await bas(dugme("belirti", KARTLAR[2][1]));
   await bas(within(u.getByTestId("tanitim-belirti")).getByLabelText(T("ortak.kapat")));
   expect(u.queryByText("Mia")).toBeNull();
+});
+
+describe("hekim: modül kartları hayvan seçilmeden de görünür; dokununca önce hayvan seçilir", () => {
+  const TERMAL = T("ai.modul.termal.ad");
+  const sec = (ad: string) => T("hasta.kapi.secEtiketi", { name: ad });
+
+  it("KRİTİK: seçici listenin yerine gelir, modül AÇILMAZ, istek gitmez; Kapat listeye döndürür", async () => {
+    mockKip = "veterinarian";
+    const u = await ciz();
+    await bas(u.getByLabelText(TERMAL));
+    expect(isModuleOpen(u, TERMAL)).toBe(false);
+    expect(u.queryByLabelText(TERMAL)).toBeNull();
+    expect(u.queryAllByLabelText(sec("Mia")).length).toBeGreaterThan(0);
+    await bas(u.getByLabelText(T("ortak.kapat")));
+    expect(u.queryByLabelText(TERMAL)).not.toBeNull();
+    expect(istekler.filter((i) => i.yontem !== "GET")).toHaveLength(0);
+  });
+
+  it("KRİTİK: hayvan seçilince dokunulan modül açılır; seçim kalkınca listeye dönülür", async () => {
+    mockKip = "veterinarian";
+    const u = await ciz();
+    await bas(u.getByLabelText(TERMAL));
+    const secenekler = u.getAllByLabelText(sec("Mia"));
+    await bas(secenekler[secenekler.length - 1]);
+    expect(mockSecili).toEqual({ id: "h2", name: "Mia", species: "Kedi" });
+    expect(isModuleOpen(u, TERMAL)).toBe(true);
+    mockSecili = { id: "", name: "" };
+    await act(async () => { mockAboneler.forEach((f) => f()); });
+    expect(isModuleOpen(u, TERMAL)).toBe(false);
+    expect(u.queryByLabelText(TERMAL)).not.toBeNull();
+  });
 });
 
 it("KARŞIT: hayvan seçiliyken ve klinik profilinde tanıtım kartları YOK", async () => {

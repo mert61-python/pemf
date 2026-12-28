@@ -51,6 +51,7 @@ import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { openSection, rowLabels } from "./aiHubNavigation";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -95,6 +96,7 @@ async function fotograf(veri: unknown, durum = 200) {
 async function ses(veri: unknown, durum = 200) {
   yanitlar["/ai/sound/cat"] = { veri, durum };
   const u = await ekran();
+  openSection(u, "ses");
   await bas(u, T("ai.ses.sesYukle"));
   await bas(u, T("ai.ses.sesiAnalizEt"));
   return u;
@@ -165,21 +167,26 @@ describe("BG47 — belirti sonucu", () => {
     mockPost.mockResolvedValue(SONUC);
     const u = await ekran();
     if (mockMode === "veterinarian") fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
+    else openSection(u, "belirti");
     await doldur(u);
     return u;
   };
 
-  it("KRİTİK: ev sahibinde yüzde ve yüzde notu yok; olasılık sözle, tanınan her adın altında günlük açıklama", async () => {
+  it("KRİTİK: ev sahibinde yüzde ve yüzde notu yok; olasılık sözle, tanınan her adın yanında günlük açıklama", async () => {
     const u = await belirti();
+    expect(u.queryByText(T("ai.hastalik.sonuc.uzmanAdi", { disease: "Gastroenterit", olasilik: T("ai.hastalik.olasilik.cokOlasi") }))).not.toBeNull();
+    expect(u.queryByText("Yeni Hastalık")).toBeNull(); // ötekiler kapalı başlar
+    fireEvent.press(u.getByTestId("hastalik-diger-olasiliklar"));
     expect(u.queryByText(/%\d/)).toBeNull();
     expect(u.queryByText(new RegExp(T("ai.hastalik.sonuc.yuzdeNotu").slice(0, 20)))).toBeNull();
-    for (const k of ["cokOlasi", "olasi", "dusuk"]) expect(u.queryByText(T(`ai.hastalik.olasilik.${k}`))).not.toBeNull();
+    for (const k of ["olasi", "dusuk"]) expect(u.queryByText(T(`ai.hastalik.olasilik.${k}`))).not.toBeNull();
     expect(u.queryByText("Mide ve bağırsak iltihabı")).not.toBeNull();
     expect(u.queryByText("Kedi gençlik hastalığı: ağır kusma ve ishal")).not.toBeNull();
-    expect(u.queryByText("3. Yeni Hastalık")).not.toBeNull();
+    expect(u.queryByText("Yeni Hastalık")).not.toBeNull();
   });
   it("KRİTİK: ev sahibinde iki uzman terimi günlük dilde; seçilen belirtinin sırası değişmez", async () => {
     const u = await ekran();
+    openSection(u, "belirti");
     expect(u.queryByText(T("ai.hastalik.semptom.dehidrasyon"))).toBeNull();
     expect(u.queryByText(T("ai.hastalik.semptom.deriLezyonlari"))).toBeNull();
     await bas(u, T("ai.hastalik.semptom.sahip.deriLezyonlari"));
@@ -189,18 +196,20 @@ describe("BG47 — belirti sonucu", () => {
   });
   it("KRİTİK SIRA: sonuç varken geçersiz ateş yazıp değerlendirince eski sonuç kalkar; düzeltince yenisi gelir", async () => {
     const u = await belirti();
-    const ates = u.getByLabelText(T("ai.hastalik.form.atesEtiketi"));
-    fireEvent.changeText(ates, "100");
+    expect(u.queryByTestId("ai-sonuc") === null).toBe(false); // ön koşul: sonuç ekranda
+    fireEvent.press(u.getByTestId("hastalik-olcum-ekle")); // ev sahibinde nabız ve ateş kapalı başlar
+    const ates = () => u.getByLabelText(T("ai.hastalik.form.atesEtiketi"));
+    fireEvent.changeText(ates(), "100");
     await bas(u, T("ai.hastalik.teshisiBaslat"));
-    expect(u.queryByText("1. Gastroenterit")).toBeNull();
-    fireEvent.changeText(ates, "39");
+    expect(u.queryByTestId("ai-sonuc") === null).toBe(true);
+    fireEvent.changeText(ates(), "39");
     await bas(u, T("ai.hastalik.teshisiBaslat"));
-    expect(u.queryByText("1. Gastroenterit")).not.toBeNull();
+    expect(u.queryByText("Mide ve bağırsak iltihabı")).not.toBeNull();
   });
   it("KARŞIT: hekimde yüzde, yüzde notu ve uzman terimleri AYNEN; açıklama satırı yok", async () => {
     mockMode = "veterinarian";
     const u = await belirti();
-    expect(u.queryByText("%100.0")).not.toBeNull();
+    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Gastroenterit %100", expect.stringMatching(/ %75$/), "Yeni Hastalık %10"]);
     expect(u.queryByText(new RegExp(T("ai.hastalik.sonuc.yuzdeNotu").slice(0, 20)))).not.toBeNull();
     expect(u.queryByText(T("ai.hastalik.semptom.dehidrasyon"))).not.toBeNull();
     expect(u.queryByText("Mide ve bağırsak iltihabı")).toBeNull();
@@ -212,6 +221,7 @@ describe("DA-17 (PUI-5) — kayıt gecikti iletisi", () => {
     mockPost.mockResolvedValue({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] });
     const u = await ekran();
     if (mockMode === "veterinarian") fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
+    else openSection(u, "belirti");
     for (const k of ["semptom.kusma", "semptom.ishal", "teshisiBaslat"]) await bas(u, T(`ai.hastalik.${k}`));
     return mockPost.mock.calls.find((c) => c[0] === "/ai/log")?.[3].zamanAsimiMesaji;
   };

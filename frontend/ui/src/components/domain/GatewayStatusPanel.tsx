@@ -3,9 +3,17 @@
  * GatewayStatusPanel — Python gateway_status_widget.py'nin React karşılığı.
  * Mosquitto broker, MQTT, Network, Bridge durumunu gösterir.
  */
-import { Image, Platform, StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { useState, useEffect, useCallback } from "react";
-import { colors, spacing, typography, rf, rs, radius, touch } from "@/theme/tokens";
+import { RefreshCw } from "lucide-react-native";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { List } from "@/components/ui/ListRow";
+import { Panel } from "@/components/ui/Panel";
+import { ValueRow } from "@/components/ui/ValueRow";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import type { ConnectionState } from "@/types/domain";
@@ -43,6 +51,8 @@ type RowState = ConnectionState | "unknown" | "aciliyor" | "hala_aciliyor";
 
 export function GatewayStatusPanel() {
   const { t } = useTranslation();
+  const d = useDesign();
+  const styles = useDesignStyles(createStyles);
   const { snapshot, wsConnected } = useLiveData();
   const [gwInfo, setGwInfo] = useState<GatewayInfo>({
     mqttConnected: false,
@@ -85,19 +95,16 @@ export function GatewayStatusPanel() {
     stale || !gwAlindi || gwInfo.internetBilinmiyor ? "unknown" : gwInfo.networkOnline ? "online" : "offline";
 
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t("ayarlar.sistemDurumu.baslik")}</Text>
-        <TouchableOpacity
-          onPress={refresh}
-          style={styles.refreshBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t("ayarlar.sistemDurumu.yenileEtiketi")}
-        >
-          <Text style={styles.refreshText}>↻</Text>
-        </TouchableOpacity>
-      </View>
-
+    <Panel
+      title={t("ayarlar.sistemDurumu.baslik")}
+      action={
+        <IconButton label={t("ayarlar.sistemDurumu.yenileEtiketi")} onPress={refresh}>
+          <RefreshCw color={colors.textSecondary} size={d.control.icon} />
+        </IconButton>
+      }
+      testID="sistem-durumu"
+    >
+      <List>
       <GatewayRow label={t("ayarlar.sistemDurumu.uygulamaBaglantisi")} state={wsConnected ? "online" : "offline"} />
       {espEtkin && <GatewayRow label={t("ayarlar.sistemDurumu.sistemBaglantisi")} state={gated(snapshot.mqtt, "offline")} />}
       {espEtkin && (
@@ -111,7 +118,7 @@ export function GatewayStatusPanel() {
       <GatewayRow label={t("ayarlar.sistemDurumu.donanimSurucusu")} state={gated(snapshot.stm, "warning")} />
       {/* gwInfo ayrı bir poll'den gelir; başarısız poll SON İYİ değeri korur (bilinçli) → bağlantı
           yokken o değeri de "Bilinmiyor" olarak göster, yeşil "Aktif" bırakma. */}
-      <GatewayRow label={t("ayarlar.sistemDurumu.internetBaglantisi")} state={internetDurumu} testID="sistem-durumu-internet" />
+      <GatewayRow label={t("ayarlar.sistemDurumu.internetBaglantisi")} state={internetDurumu} offIsNormal testID="sistem-durumu-internet" />
       {/* ⚠️ KABLOSUZ BAĞLANTI (2026-08-10). `hotspotActive` zaten çekiliyordu ama HİÇ
           GÖSTERİLMİYORDU — yani PEMF-Gateway kapalıyken 6-8 numaralı bobinler sessizce
           bağlanamıyor, operatör sebebini hiçbir yerden göremiyordu. Backend hotspot'u açılışta
@@ -134,46 +141,48 @@ export function GatewayStatusPanel() {
                     ? "warning"
                     : "online"
         }
+        offIsNormal
         devreDisiMetni={t("ayarlar.sistemDurumu.devreDisi")}
         testID="sistem-durumu-kablosuz"
       />
+      </List>
       {/* HU-242.1 (Y538): parola artık CİHAZ BAŞINA (kurulumda üretilir) — sunucu yalnız cihazın kendi ekranına gönderir; yoksa (LAN /
           tünel / eski backend) çizilmez. SHP-4 (sahip 21-12): parola SÜREKLİ yazılı durmaz — "Telefonu bu Wi-Fi'ye bağla" düğmesi; basınca
           karekod + elle yazmak için okunur parola. Hotspot kapalıyken düğme yok (bağlanılacak ağ yok). */}
       {/* R4b-F.1: hotspot'u PEMF açmadıysa "kapatıp yeniden açın" (R4-A.1) sonuç vermez → nedeni ve DOĞRU yolu yaz. Sunucu alanları
           karşılıklı dışlar; sıra yine de güvenli olandan: (a) başka adla açık AP → (b) PEMF açmıyor → parola → bekliyor. */}
       {!stale && !gwInfo.hotspotActive && gwInfo.hotspotAcilis === "hala_aciliyor" ? (
-        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-hala-aciliyor">
+        <Text style={styles.note} testID="sistem-durumu-hotspot-hala-aciliyor">
           {t("ayarlar.sistemDurumu.hotspotHalaAciliyor")}
         </Text>
       ) : null}
       {gwInfo.hotspotYabanciSsid ? (
-        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-yabanci">
+        <Text style={styles.note} testID="sistem-durumu-hotspot-yabanci">
           {t("ayarlar.sistemDurumu.hotspotYabanci", { ssid: gwInfo.hotspotYabanciSsid })}
         </Text>
       ) : gwInfo.hotspotPemfAcmiyor ? (
-        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-pemf-acmiyor">
+        <Text style={styles.note} testID="sistem-durumu-hotspot-pemf-acmiyor">
           {t("ayarlar.sistemDurumu.hotspotPemfAcmiyor")}
         </Text>
       ) : gwInfo.hotspotYabanciAcik ? (
         // DS-09: telefona ağın adı gelmez; eskiden satır burada yeşil "Aktif" kalıyordu.
-        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-yabanci-adsiz">
+        <Text style={styles.note} testID="sistem-durumu-hotspot-yabanci-adsiz">
           {t("ayarlar.sistemDurumu.hotspotYabanciAdsiz")}
         </Text>
       ) : gwInfo.hotspotParola ? (
         gwInfo.hotspotActive ? <WifiBaglaKutusu ssid={gwInfo.hotspotSsid || "PEMF-Gateway"} parola={gwInfo.hotspotParola} /> : null
       ) : gwInfo.hotspotParolaBekliyor ? (
         // R4-A.1: güncellemede hotspot önceki parolasıyla açık kaldıysa parola satırı yerine neden + yapılacak
-        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-parola-bekliyor">
+        <Text style={styles.note} testID="sistem-durumu-hotspot-parola-bekliyor">
           {t("ayarlar.sistemDurumu.hotspotParolaBekliyor")}
         </Text>
       ) : Platform.OS !== "web" && wsConnected ? (
         // SHP-4: telefon uygulaması cihaza ZATEN bağlı (aynı Wi-Fi, klinik ağı ya da tünel) → Wi-Fi'ye ayrıca bağlanmak gerekmez.
-        <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-telefon-bagli">
+        <Text style={styles.note} testID="sistem-durumu-wifi-telefon-bagli">
           {t("ayarlar.sistemDurumu.wifiTelefonBagli")}
         </Text>
       ) : null}
-    </View>
+    </Panel>
   );
 }
 
@@ -184,6 +193,7 @@ export function GatewayStatusPanel() {
  */
 function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
   const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
   const [acik, setAcik] = useState(false);
   // undefined = alınıyor · null = alınamadı (eski backend / hata) · dizge = data URI
   const [karekod, setKarekod] = useState<string | null | undefined>(undefined);
@@ -202,21 +212,21 @@ function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
 
   return (
     <View style={styles.wifiKutu}>
-      <TouchableOpacity
+      <Button
+        variant="secondary"
+        block
+        label={acik ? t("ayarlar.sistemDurumu.wifiGizle") : t("ayarlar.sistemDurumu.wifiBagla")}
+        accessibilityLabel={acik ? t("ayarlar.sistemDurumu.wifiGizle") : t("ayarlar.sistemDurumu.wifiBagla")}
+        expanded={acik}
         onPress={() => setAcik((a) => !a)}
-        style={styles.wifiDugme}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: acik }}
         testID="sistem-durumu-wifi-bagla"
-      >
-        <Text style={styles.wifiDugmeMetni}>{acik ? t("ayarlar.sistemDurumu.wifiGizle") : t("ayarlar.sistemDurumu.wifiBagla")}</Text>
-      </TouchableOpacity>
+      />
       {acik && (
         <View style={styles.wifiIcerik}>
           {/* INC-E-10: "bu karekodu okutun" yönergesi YALNIZ karekod varken (eskiden yüklenirken / alınamadığında da çiziliyordu). */}
           {karekod ? (
             <>
-              <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-karekod-yonerge">
+              <Text style={styles.note} testID="sistem-durumu-wifi-karekod-yonerge">
                 {t("ayarlar.sistemDurumu.wifiKarekodYonerge")}
               </Text>
               <Image
@@ -228,11 +238,11 @@ function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
               />
             </>
           ) : karekod === null ? (
-            <Text style={styles.hotspotParola} testID="sistem-durumu-wifi-karekod-yok">
+            <Text style={styles.note} testID="sistem-durumu-wifi-karekod-yok">
               {t("ayarlar.sistemDurumu.wifiKarekodYok")}
             </Text>
           ) : null}
-          <Text style={styles.hotspotParola} selectable testID="sistem-durumu-hotspot-parola">
+          <Text style={styles.note} selectable testID="sistem-durumu-hotspot-parola">
             {t("ayarlar.sistemDurumu.hotspotParola", { ssid, parola })}
           </Text>
         </View>
@@ -244,85 +254,47 @@ function WifiBaglaKutusu({ ssid, parola }: { ssid: string; parola: string }) {
 function GatewayRow({
   label,
   state,
+  offIsNormal = false,
   devreDisiMetni,
   testID,
 }: {
   label: string;
   state: RowState;
+  /** İnternet ve cihaz Wi-Fi'si: kapalı olması arıza değildir, kırmızı yazılmaz. */
+  offIsNormal?: boolean;
   /** T-e: bu satırda `devre_disi` için metin (varsayılan "Kurulu değil"); ESP bilinçli kapalıyken "Devre dışı". */
   devreDisiMetni?: string;
   testID?: string;
 }) {
   const { t } = useTranslation();
+  const styles = useDesignStyles(createStyles);
   // KP-3 (Y242): `boolean` kolu ÖLÜYDÜ — tüm çağıranlar `RowState` verir (gated / internetDurumu / sabitler).
   const resolvedState: RowState = state;
 
-  const cfg = {
-    online:  { color: "#22c55e", text: t("ayarlar.sistemDurumu.aktif"),      dot: "#22c55e" },
-    warning: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.uyari"),      dot: "#f59e0b" },
-    aciliyor: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.aciliyor"), dot: "#f59e0b" },
-    hala_aciliyor: { color: "#f59e0b", text: t("ayarlar.sistemDurumu.halaAciliyor"), dot: "#f59e0b" },
-    offline: { color: "#ef4444", text: t("ayarlar.saklama.secenekKapali"),     dot: "#ef4444" },
-    error:   { color: "#ef4444", text: t("ayarlar.sistemDurumu.hata"),       dot: "#ef4444" },
-    unknown: { color: "#94a3b8", text: t("ayarlar.sistemDurumu.bilinmiyor"), dot: "#94a3b8" },
-    // KURULU DEĞİL ≠ ARIZALI (ESP söküldü, 2026-09-11). Nötr gri + açık metin.
-    devre_disi: { color: "#94a3b8", text: devreDisiMetni ?? t("ayarlar.sistemDurumu.kuruluDegil"), dot: "#475569" },
-  }[resolvedState] ?? { color: "#475569", text: t("ayarlar.sistemDurumu.bilinmiyor"), dot: "#475569" };
+  // Sorun yokken satır düz yazıdır; renk yalnız dikkat isteyen durumda (tasarım s. 11). KURULU DEĞİL ≠ ARIZALI (ESP söküldü, 2026-09-11).
+  const [text, tone] = ({
+    online: [t("ayarlar.sistemDurumu.aktif"), undefined],
+    warning: [t("ayarlar.sistemDurumu.uyari"), "warn"],
+    aciliyor: [t("ayarlar.sistemDurumu.aciliyor"), "warn"],
+    hala_aciliyor: [t("ayarlar.sistemDurumu.halaAciliyor"), "warn"],
+    offline: [t("ayarlar.saklama.secenekKapali"), offIsNormal ? undefined : "danger"],
+    error: [t("ayarlar.sistemDurumu.hata"), "danger"],
+    unknown: [t("ayarlar.sistemDurumu.bilinmiyor"), "quiet"],
+    devre_disi: [devreDisiMetni ?? t("ayarlar.sistemDurumu.kuruluDegil"), "quiet"],
+  } as Record<string, [string, "warn" | "danger" | "quiet" | undefined]>)[resolvedState] ?? [t("ayarlar.sistemDurumu.bilinmiyor"), "quiet"];
 
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <View style={styles.rowRight}>
-        <View style={[styles.dot, { backgroundColor: cfg.dot }]} />
-        <Text style={[styles.rowValue, { color: cfg.color }]} testID={testID}>
-          {cfg.text}
-        </Text>
-      </View>
-    </View>
-  );
+  return <ValueRow label={label} value={<Text style={[styles.value, tone && styles[tone]]} testID={testID}>{text}</Text>} />;
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#0a0f1e",
-    borderRadius: 14,
-    padding: spacing.md,
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderColor: "#1e293b",
-  },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.xs },
-  title: { color: colors.text, fontWeight: "700", fontSize: typography.body },
-  // INC-A-13 (Y583 · SHP-13 h): "↻" ölçüde 31 px idi → dokunma hedefi tabanı touch.min (44 px; ölçekle küçülmez).
-  refreshBtn: { minWidth: touch.min, minHeight: touch.min, alignItems: "center", justifyContent: "center" },
-  refreshText: { color: colors.primary, fontSize: rf(18), fontWeight: "700" },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: rs(6),
-    paddingHorizontal: spacing.sm,
-    backgroundColor: "#0f172a",
-    borderRadius: radius.md,
-  },
-  rowLabel: { flexShrink: 1, color: colors.textMuted, fontSize: typography.small },
-  rowRight: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: rs(6) },
-  dot: { width: rs(8), height: rs(8), borderRadius: 4 },
-  rowValue: { fontSize: typography.small, fontWeight: "700" },
-  hotspotParola: { color: colors.textMuted, fontSize: typography.small, paddingHorizontal: spacing.sm },
-  // SHP-4: "Telefonu bu Wi-Fi'ye bağla" — dokunma hedefi touch.min (44 px); karekod beyaz zeminde (kamera okusun), sabit boyut.
-  wifiKutu: { gap: spacing.xs },
-  wifiDugme: {
-    minHeight: touch.min,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  wifiDugmeMetni: { color: colors.primary, fontSize: typography.small, fontWeight: "700", textAlign: "center" },
-  wifiIcerik: { gap: spacing.xs, alignItems: "center" },
-  karekod: { width: rs(200), height: rs(200), backgroundColor: "#ffffff", borderRadius: radius.md },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    value: { flexShrink: 1, marginLeft: "auto", textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    warn: { color: colors.warn },
+    danger: { color: colors.dangerText },
+    quiet: { color: colors.textSecondary },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+    wifiKutu: { gap: d.space.md },
+    wifiIcerik: { gap: d.space.sm, alignItems: "center" },
+    // Karekod beyaz zeminde: kamera okusun.
+    karekod: { width: d.space.xl * 8, height: d.space.xl * 8, backgroundColor: colors.text, borderRadius: radius.control },
+  });

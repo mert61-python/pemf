@@ -50,7 +50,7 @@ function Yakala() {
 const ciz = async (rota: RouteKey = "dashboard") => {
   const u = render(
     <OgreticiProvider>
-      <AppShell activeRoute={rota} title="Hoş Geldiniz" subtitle="S" onRouteChange={jest.fn()}>
+      <AppShell activeRoute={rota} onRouteChange={jest.fn()}>
         <Text>içerik</Text>
       </AppShell>
       <Yakala />
@@ -75,32 +75,38 @@ beforeEach(() => {
 });
 afterEach(() => act(() => tanitimDeposu.kapat("kullanici")));
 
-it.each([["telefon", true, 0], ["bilgisayar", false, 1]])("%s: '?' bir kez çizilir; yalnız bilgisayarda sağ blokta; basınca bu ekranın bölümü oynar", async (_ad, dar, sagBlokta) => {
-  mockDar = dar;
+it("bilgisayar: '?' bir kez, sağ blokta; basınca bu ekranın bölümü oynar", async () => {
+  mockDar = false;
   const u = await ciz();
   expect(u.queryAllByTestId("ogretici-soru")).toHaveLength(1);
-  expect(within(u.getByTestId("kabuk-baslik-sag")).queryAllByTestId("ogretici-soru")).toHaveLength(sagBlokta);
+  expect(within(u.getByTestId("kabuk-baslik-sag")).queryAllByTestId("ogretici-soru")).toHaveLength(1);
   await act(async () => void fireEvent.press(u.getByTestId("ogretici-soru")));
   expect(o!.durum.bolum?.id).toBe("v1");
   expect(u.queryAllByTestId("ogretici-soru")).toHaveLength(0);
 });
 
+// Onaylı tasarım (s. 140): telefonun üst çubuğunda "?" yok → DA-38'in şikâyeti ("'?' sayfa adını bölüyor") kökünden kalkar; bu ekranın
+// tanıtımı profil menüsündeki "Tanıtımlar"da kalır.
 it.each([
-  ["tek kullanıcılı → '?' alt satırda (sayfa adı satırı tam genişlik alır)", null, false],
-  ["hekim çipi başlıktaysa → '?' sayfa adının yanında", { operators: [], active: { id: "1", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false, lock: jest.fn(), refresh: jest.fn(async () => {}) }, true],
-])("DA-38 (telefon): %s", async (_ad, op, basliktaMi) => {
+  ["tek kullanıcılı", null],
+  ["hekim çipi başlıkta", { operators: [], active: { id: "1", display_name: "Dr. Ayşe" }, multiUser: true, kimlikDbOkunamiyor: false, lock: jest.fn(), refresh: jest.fn(async () => {}), switchTo: jest.fn(), enroll: jest.fn() }],
+])("DA-38 (telefon, %s): üst çubukta '?' yok; bu ekranın tanıtımı profil menüsünden açılır", async (_ad, op) => {
   mockOp = op;
   try {
     const u = await ciz();
-    const baslik = within(u.getByTestId("kabuk-baslik"));
-    expect([baslik.queryAllByTestId("ogretici-soru").length, baslik.queryAllByTestId("operator-cipi").length]).toEqual([1, op ? 1 : 0]);
-    expect(within(u.getByTestId("kabuk-baslik-satir")).queryAllByTestId("ogretici-soru").length === 1).toBe(basliktaMi);
+    expect(u.queryAllByTestId("ogretici-soru")).toHaveLength(0);
+    expect(within(u.getByTestId("kabuk-baslik")).queryAllByTestId("operator-cipi")).toHaveLength(op ? 1 : 0);
+    await menuyuAc(u);
+    await act(async () => void fireEvent.press(u.getByTestId("profil-menu-tanitimlar")));
+    await act(async () => void fireEvent.press(u.getByTestId("ogretici-liste-v1")));
+    expect(o!.durum.bolum?.id).toBe("v1");
   } finally {
     mockOp = null;
   }
 });
 
 it("bölümü olmayan ekranda '?' listeyi açar; Kapat kapatır", async () => {
+  mockDar = false;
   const u = await ciz("gecmis");
   expect(u.queryAllByTestId("ogretici-liste")).toHaveLength(0);
   await act(async () => void fireEvent.press(u.getByTestId("ogretici-soru")));

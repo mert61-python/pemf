@@ -132,7 +132,11 @@ function askidaUc(uc: string) {
 
 describe("Böbrek Hastalığı · sağlıklı sonuç", () => {
   const SAYI_SIRA = ["age", "bp", "sg", "al", "su", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc"];
-  const sayiAlani = (k: string) => Array.from(document.querySelectorAll('input[placeholder="—"]'))[SAYI_SIRA.indexOf(k)] as HTMLInputElement;
+  const sayiAlani = (k: string) => {
+    const hepsi = Array.from(document.querySelectorAll("input"));
+    expect(hepsi).toHaveLength(SAYI_SIRA.length); // sıra eşlemesi yalnız kutular bire birken geçerli
+    return hepsi[SAYI_SIRA.indexOf(k)];
+  };
 
   it("ckd DEĞİL → olumlu yorum + düşük olasılık metni; olasılık / XAI yoksa çökmez", async () => {
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? [200, { status: "success", label: "notckd", model: "ExtraTrees" }] : undefined);
@@ -140,7 +144,7 @@ describe("Böbrek Hastalığı · sağlıklı sonuç", () => {
     for (const [k, v] of [["age", "7"], ["sg", "1,02"], ["al", "1"], ["bu", "40"], ["sc", "1,2"], ["hemo", "13"]] as const) {
       await alanaYaz(sayiAlani(k), v);
     }
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     const m = s.metin();
     expect(m).toContain(T("ai.ckd.sonuc.saglikli", { pct: undefined }));
     expect(m).toContain(T("ai.ckd.sonuc.dusukMetin", { pct: undefined }));
@@ -162,18 +166,18 @@ describe("Yara Kapanma · sonuç varyantları", () => {
     await moduluAc("researcher", "ai.modul.yaraKapanma.ad");
     belgeSec.mockResolvedValueOnce({ canceled: false, assets: [{ uri: blobUrl("YARA-X") }] });
     await metneBas(s, T("ai.scratch.dosyaSec"));
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect((alanlar(postlar("/ai/vision/scratch")[0].govde).file as File).name).toBe("goruntu");
     expect(JSON.stringify(postlar("/ai/log").map((p) => p.govde))).toContain("Kapanma %?");
-    expect(s.metin()).toContain("⚠ KP8 kenar bulanık");
+    expect(s.metin()).toContain("KP8 kenar bulanık");
     // karşılaştırma iki FARKLI görüntü (etiket = dosya adı) ister: 0 sa → %60, 24 sa → %40 (kapanma GERİLEDİ)
     belgeSec.mockResolvedValueOnce({ canceled: false, assets: [{ uri: blobUrl("YARA-0"), name: "yara_0s.png" }] });
-    await metneBas(s, "goruntu");
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.scratch.dosyaSec"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     belgeSec.mockResolvedValueOnce({ canceled: false, assets: [{ uri: blobUrl("YARA-24"), name: "yara_24s.png" }] });
-    await metneBas(s, "yara_0s.png");
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.scratch.dosyaSec"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     await metneBas(s, T("ai.scratch.karsilastir"));
-    expect(s.metin()).toContain(T("ai.scratch.delta", { isaret: "", fark: "-20.0" }));
+    expect(s.metin()).toContain(T("ai.scratch.delta", { isaret: "", fark: "-20,0" }));
   });
 });

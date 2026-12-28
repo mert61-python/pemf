@@ -76,6 +76,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import {
   alanlar, blobMetni, ekraniCiz, ileti, kameraDestegi, metneBas, postlar, Sahne, saatiIlerlet, web, webKur, webSok,
 } from "./KP3_aiHubWebRig";
+import { openSection, scoreLabel } from "./aiHubNavigationWeb";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -164,7 +165,7 @@ describe("şiddetli ağrı → klinik araması", () => {
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_total: 7 }] : undefined);
     await ekraniCiz(s);
     await fotografCekVeTeshis();
-    expect(s.metin()).toContain("7 / 10");
+    expect(scoreLabel()).toBe(`${T("ai.hayvanSahibi.agriSkoru")}: 7 / 10`);
     expect(s.metin()).toContain(T("ai.hayvanSahibi.oneri.siddetli"));
   }
 
@@ -245,6 +246,7 @@ describe("KP-7 B · ev sahibi — askıdaki analiz ve açılamayan arama", () =>
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/sound/cat" ? { askida: true } : undefined);
     await ekraniCiz(s);
     web.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "miyav.wav", { type: "audio/wav" });
+    await openSection("ses");
     await metneBas(s, T("ai.ses.sesYukle"));
     await metneBas(s, T("ai.ses.sesiAnalizEt"));
     expect(postlar("/ai/sound/cat")).toHaveLength(1);
@@ -296,6 +298,7 @@ describe("ses kartı hata yolları", () => {
   async function sesYukleVeAnaliz() {
     await ekraniCiz(s);
     web.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "miyav.wav", { type: "audio/wav" });
+    await openSection("ses");
     await metneBas(s, T("ai.ses.sesYukle"));
     await metneBas(s, T("ai.ses.sesiAnalizEt"));
   }
@@ -305,7 +308,7 @@ describe("ses kartı hata yolları", () => {
     await sesYukleVeAnaliz();
     expect(postlar("/ai/sound/cat")).toHaveLength(1);
     expect(ileti()).toBe(T("ai.hata.analizSirasinda"));
-    expect(s.metin()).not.toContain(T("ai.ses.yorumBaslik"));
+    expect(document.querySelector('[data-testid="ai-sonuc"]')).toBeNull();
   });
 
   it("Error OLMAYAN ret (düz dizge) → 'Hata: <ileti>' gösterilir", async () => {

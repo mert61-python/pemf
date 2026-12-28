@@ -16,7 +16,7 @@ jest.mock("@/context/UserModeContext", () => ({
 jest.mock("@/context/AuthContext", () => ({
   useAuth: () => ({ session: { email: "dr@klinik.com", profile: { first_name: "Ada", last_name: "Demir", clinic_name: "Pati" } } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: unknown) => f }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn() }));
@@ -29,14 +29,14 @@ jest.mock("expo-linear-gradient", () => {
 
 import React from "react";
 import i18n from "i18next";
-import { View } from "react-native";
 import { SettingsScreen } from "@/screens/SettingsScreen";
-import { DevModulesCard } from "@/components/domain/DevModulesCard";
 import { serviceConfig } from "@/services/config";
-import { spacing, touch } from "@/theme/tokens";
+import { touch } from "@/theme/tokens";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { herBolumde } from "./settingsRig";
+import { AltSayfaKabugu, bilgisayarPenceresi, herBolumde, telefonPenceresi } from "./settingsRig";
 import BEKLEYEN from "./__fixtures__/retentionUnapprovedWait.F235.json";
+
+beforeEach(bilgisayarPenceresi);
 
 let s: Sahne;
 beforeEach(() => {
@@ -58,36 +58,26 @@ afterEach(async () => { await s.sok(); });
 /** RN-web dokunulabilirleri (`TouchableOpacity` / `Pressable`): rolsüzler odaklanabilir DIV (`tabindex="0"`), `accessibilityRole="button"`
  *  olanlar `role="button"` taşır (tabindex'siz) — İKİSİ birlikte (yalnız birine bakan sayım öbürünü ölçmüyordu). Anahtar (switch) hariç. */
 const dokunulabilirler = () =>
-  (Array.from(document.querySelectorAll('div[tabindex="0"], [role="button"]')) as HTMLElement[]).filter(
-    (e) => e.getAttribute("role") !== "switch" &&
-      // Hesap kartının salt-okunur BİLGİ değerleri (ortak `ExpandableText` — dokununca uzun değer açılır; düğme değil). Bileşen
-      // `components/ui`'de, E'nin dosyası DEĞİL → tabanı K-e32 (raporda); burada ayrıca sayılır ki gizlenmesin:
-      e.getAttribute("data-testid") !== "ayar-bilgi-deger",
-  );
-const bilgiDegerleri = () => document.querySelectorAll('[data-testid="ayar-bilgi-deger"]').length;
+  (Array.from(document.querySelectorAll('div[tabindex="0"], [role="button"], [role="tab"]')) as HTMLElement[]).filter((e) => e.getAttribute("role") !== "switch");
 const ad = (e: HTMLElement) => e.getAttribute("aria-label") || (e.textContent || "").trim().slice(0, 40);
 
-it("KRİTİK SHP-13 h: Ayarlar'daki HER dokunulabilir öğe ≥ touch.min (44 px) yükseklik tabanında", async () => {
+it.each([["bilgisayar", bilgisayarPenceresi], ["telefon", telefonPenceresi]])("KRİTİK SHP-13 h (%s): Ayarlar'daki HER dokunulabilir öğe ≥ touch.min (44 px) yükseklik tabanında", async (_ad, ayarla) => {
+  ayarla();
   serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
-  await s.ciz(<SettingsScreen />);
+  await s.ciz(<AltSayfaKabugu><SettingsScreen /></AltSayfaKabugu>);
   await s.bosalt(10);
   // B5: Ayarlar bölümlü — her bölüm sırayla açılır, her bölümün dokunulabilirleri ölçülür (bölüm listesi dahil).
   const kucuk: string[] = [];
   let sayi = 0;
-  await herBolumde(s, (b) => {
+  const olc = (b: string) => {
     const hepsi = dokunulabilirler();
     sayi += hepsi.length;
     kucuk.push(...hepsi.filter((e) => !(parseFloat(window.getComputedStyle(e).minHeight) >= touch.min)).map((e) => `${b}: ${ad(e)}`));
-  });
-  expect(sayi).toBeGreaterThanOrEqual(20); // ARA DOĞRULAMA: bölüm listesi ×5–6 her bölümde + profil · Düzenle · kopyala · bağlan · tara · bakım …
+  };
+  olc("açılış"); // telefonda bölüm listesi yalnız burada görünür
+  await herBolumde(s, olc);
+  expect(sayi).toBeGreaterThanOrEqual(15); // ARA DOĞRULAMA: profil · Düzenle · kopyala · bağlan · yedek · bakım … (bilgisayarda sekmeler de)
   expect(kucuk).toEqual([]);
-});
-
-it("hariç tutulan yalnız Hesap kartının bilgi değerleri (ad / e-posta / klinik) — başka dokunulabilir hariç DEĞİL", async () => {
-  serviceConfig.apiBaseUrl = "http://127.0.0.1:18080";
-  await s.ciz(<SettingsScreen />);
-  await s.bosalt(10);
-  expect(bilgiDegerleri()).toBe(3);
 });
 
 it("KRİTİK UX-076 / UX-020: Hesap kartının 'Düzenle'si ≥ 44 px düğme (eskiden 48 × 15 px metin bağlantısı)", async () => {
@@ -100,9 +90,12 @@ it("KRİTİK UX-076 / UX-020: Hesap kartının 'Düzenle'si ≥ 44 px düğme (e
   expect(parseFloat(window.getComputedStyle(d).minWidth)).toBeGreaterThanOrEqual(44);
 });
 
-it("SHP-14 f: 'Geliştirici modülleri' kartının altında öteki kartlarla AYNI boşluk (bitişik değil)", async () => {
-  await s.ciz(<View testID="sar"><DevModulesCard /></View>);
+it("SHP-14 f: 'Geliştirici modülleri' kartı öteki kartlarla AYNI boşlukta (bitişik değil): boşluğu bölüm verir, kartların kendi payı yok", async () => {
+  await s.ciz(<SettingsScreen baslangicBolumu="servis" />);
   await s.bosalt(5);
-  const kart = document.querySelector('[data-testid="sar"]')!.firstElementChild as HTMLElement;
-  expect(parseFloat(window.getComputedStyle(kart).marginBottom)).toBe(spacing.md);
+  const bolum = document.querySelector('[data-testid="ayar-bolumu-servis"]') as HTMLElement;
+  expect(bolum.textContent).toContain("Geliştirici modülleri");
+  expect(bolum.children.length).toBeGreaterThanOrEqual(2);
+  expect(parseFloat(window.getComputedStyle(bolum).getPropertyValue("gap"))).toBeGreaterThanOrEqual(12);
+  expect(Array.from(bolum.children).map((e) => parseFloat(window.getComputedStyle(e).marginBottom) || 0)).toEqual(Array.from(bolum.children).map(() => 0));
 });
