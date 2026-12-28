@@ -145,6 +145,13 @@ describe("Değer satırı · rozet · şerit", () => {
     expect(flat(screen.getByText("Tamamlandı").props.style).color).toBe(colors.good);
     expect(screen.getByTestId("i").props.color).toBe(colors.good);
   });
+  it("sarabilen şeritte tek satır içerik dikeyde ortada durur (panel başlığı, liste satırı, uyarı)", () => {
+    // Görüntüde yakalandı: `flexWrap` + `minHeight` varken `alignItems: center` tek başına yetmez, içerik üste yapışıyordu.
+    render(<><Panel title="Doz" testID="p"><Text>x</Text></Panel><ListRow title="Zeytin" testID="r" /><Notice text="u" testID="n" /></>);
+    const strips = screen.UNSAFE_getAllByType(View).map((v) => flat(v.props.style)).filter((s) => s.flexWrap === "wrap" && s.minHeight);
+    expect(strips.length).toBeGreaterThanOrEqual(3);
+    expect(strips.map((s) => s.alignContent)).toEqual(strips.map(() => "center"));
+  });
   it("rozet türü verilmezse nötr", () => {
     render(<Badge label="Durduruldu" testID="b" />);
     expect(flat(screen.getByTestId("b").props.style).backgroundColor).toBe(colors.surfaceSelected);

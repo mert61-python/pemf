@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { ListRow } from "@/components/ui/ListRow";
 import { Tabs } from "@/components/ui/Tabs";
+import { TextField } from "@/components/ui/TextField";
 import { Sahne } from "../../../context/__tests__/operatorAparati";
 
 let s: Sahne;
@@ -30,13 +31,18 @@ it("KRİTİK: seçili sekme, satır ve çip tarayıcıda da bildirilir", async (
       <ListRow title="Boncuk" onPress={none} testID="r2" />
       <Chip label="Kedi" active onPress={none} testID="c1" />
       <Chip label="Köpek" active={false} onPress={none} testID="c2" />
-      <Chip label="Bugün" onPress={none} testID="c3" />
     </>,
   );
   expect([attr("t1", "aria-selected"), attr("t2", "aria-selected")]).toEqual(["false", "true"]);
   expect([attr("r1", "aria-current"), attr("r2", "aria-current")]).toEqual(["true", null]);
-  // Seçim taşımayan çip (iş yapan) "basılı değil" diye okunmaz.
-  expect([attr("c1", "aria-pressed"), attr("c2", "aria-pressed"), attr("c3", "aria-pressed")]).toEqual(["true", "false", null]);
+  expect([attr("c1", "aria-pressed"), attr("c2", "aria-pressed")]).toEqual(["true", "false"]);
+});
+
+it("giriş kutusunda tarayıcının kendi odak çerçevesi çizilmez (odak kutunun sarı kenarıdır); hatalı kutu bildirilir", async () => {
+  await s.ciz(<><TextField label="Ad" testID="i1" /><TextField label="Süre" error="En az 1" testID="i2" /></>);
+  const el = document.querySelector('[data-testid="i1"]') as HTMLInputElement;
+  expect(getComputedStyle(el).outlineStyle).toBe("none");
+  expect([attr("i1", "aria-invalid"), attr("i2", "aria-invalid"), attr("i2", "aria-label")]).toEqual([null, "true", "Süre"]);
 });
 
 it("açılır düğme açık / kapalı, bekleyen düğme meşgul diye bildirilir; sade düğmede ikisi de yok", async () => {

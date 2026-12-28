@@ -7,7 +7,7 @@
  * Kalan her `TextInput` özelliği (klavye türü, `secureTextEntry`, `multiline`, `maxLength`, `onSubmitEditing` …) olduğu gibi geçer.
  */
 import { ReactNode, Ref, useState } from "react";
-import { StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+import { Platform, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
 import { CircleAlert } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -28,6 +28,9 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
   inputRef?: Ref<TextInput>;
 }
 
+/** Odak kutunun kenarında gösterilir; tarayıcının kendi çerçevesi üstüne ikinci bir kutu çiziyordu (genişliği 0 yapmak onu kaldırmaz). */
+const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
+
 export function TextField({
   label, unit, error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, ...input
 }: TextFieldProps) {
@@ -44,7 +47,7 @@ export function TextField({
           ref={inputRef}
           editable={editable}
           multiline={multiline}
-          style={[s.input, multiline && s.inputTall, !editable && s.inputLocked]}
+          style={[s.input, multiline && s.inputTall, !editable && s.inputLocked, NO_BROWSER_RING]}
           placeholderTextColor={colors.textTertiary}
           accessibilityLabel={accessibilityLabel ?? (unit ? `${label} (${unit})` : label)}
           accessibilityHint={error ?? hint}
@@ -85,7 +88,6 @@ const createStyles = (d: Design) =>
     // Kenar 1 → 2 olurken yazı yerinden oynamaz.
     boxFocused: { borderColor: colors.accent, borderWidth: 2, paddingHorizontal: d.space.md - 1 },
     icon: { width: d.control.icon },
-    // Odak kutunun kenarında gösterilir; tarayıcının kendi çerçevesi ikinci bir kutu çizer.
     input: {
       flex: 1,
       minWidth: 0,
@@ -95,7 +97,6 @@ const createStyles = (d: Design) =>
       color: colors.text,
       fontSize: d.type.body + 1,
       fontWeight: "500",
-      outlineWidth: 0,
     },
     inputTall: { paddingVertical: d.space.md, minHeight: Math.round(d.control.input * 2.4) - 2, textAlignVertical: "top" },
     inputLocked: { color: colors.textSecondary },

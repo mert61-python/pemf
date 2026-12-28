@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 44
+   "dosyaSayisi": 61
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -553,6 +553,233 @@
    "not": ""
   },
   "frontend/ui/src/components/ui/Card.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Badge.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CabinDrawing.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "rotate({{angle}} {{x}} {{y}})",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "oznitelik?"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CloseButton.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/CoilPicker.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ListRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Notice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Page.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Panel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ResultPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/Tabs.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/TextField.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ValueRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/cabinPaths.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 6,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "M63 575 226 446 737 527 574 655Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M63 163 226 35 737 115 574 244Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "translate(290 338) scale(1.12)",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M152 200C154 186 150 166 150 150C152 132 160 122 160 108C168 106 178 100 183 92C187 86 185 80 180 74C178 62 172 54 166 50L166 26L150 42C146 41 142 41 138 42L124 28L122 56C120 68 116 78 106 86C84 102 66 126 60 156C58 166 57 176 58 184C46 186 34 184 24 176C18 171 10 174 10 181C14 194 34 201 58 200Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M150 200C153 178 150 160 152 142C156 130 160 122 160 112C172 114 190 112 198 104C202 98 200 90 192 86L178 78C172 64 158 54 142 54C126 48 112 54 108 68C104 82 104 96 110 104C112 98 114 92 116 88C116 100 110 108 102 116C82 128 66 146 60 168C58 176 58 180 58 184C46 182 36 172 30 160C26 154 18 158 20 166C24 184 40 198 58 200Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "M282 556 372 482 594 517 504 592Z",
+     "gerekce": "SVG çizim yolu / dönüşümü — metin değil",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/tintIcon.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/context/AudienceContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useDesign.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1076,59 +1303,77 @@
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
    "durum": "tamam",
-   "metin": 7,
+   "metin": 1,
    "kritik": false,
    "muaf": [
     {
      "metin": "0 10px 18px rgba(0,0,0,0.24)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 1px 2px rgba(0,0,0,0.35)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 6px 16px rgba(0,0,0,0.40), 0 2px 5px rgba(0,0,0,0.30)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 18px 40px rgba(0,0,0,0.50), 0 6px 14px rgba(0,0,0,0.32)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 26px rgba(79,140,255,0.50)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 26px rgba(239,68,68,0.42)",
-     "gerekce": "CSS gölge değeri — görünür metin değil",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
      "turler": [
       "nesne"
      ]
     },
     {
      "metin": "0 8px 24px rgba(34,197,94,0.36)",
+     "gerekce": "CSS gölge değeri — görünür metin değil; TG2a'da (2.4.4) tek pencere gölgesine indi, taban karşılaştırması için durur",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "0 14px 34px rgba(0,0,0,0.45)",
      "gerekce": "CSS gölge değeri — görünür metin değil",
      "turler": [
       "nesne"
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/theme/design.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -2177,6 +2422,17 @@
    "not": ""
   },
   "frontend/ui/src/utils/deletionWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ariaState.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,

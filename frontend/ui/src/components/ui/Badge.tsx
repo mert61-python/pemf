@@ -20,16 +20,20 @@ export function Badge({ label, tone = "neutral", icon, testID }: { label: string
   const s = useDesignStyles(createStyles);
   const { background, text } = TONES[tone];
   return (
-    <View style={[s.badge, { backgroundColor: background }]} testID={testID}>
-      {icon ? tintIcon(icon, text, s.icon.width) : null}
-      <Text style={[s.label, { color: text }]}>{label}</Text>
+    <View style={s.place}>
+      <View style={[s.badge, { backgroundColor: background }]} testID={testID}>
+        {icon ? tintIcon(icon, text, s.icon.width) : null}
+        <Text style={[s.label, { color: text }]}>{label}</Text>
+      </View>
     </View>
   );
 }
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    badge: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 6, minHeight: 26, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill, flexShrink: 1 },
+    // Sütunda enine uzamaz, satırda ortada durur.
+    place: { flexDirection: "row", flexShrink: 1 },
+    badge: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 26, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill, flexShrink: 1 },
     icon: { width: d.type.small + 2 },
     label: { flexShrink: 1, fontSize: d.type.small, fontWeight: "600" },
   });

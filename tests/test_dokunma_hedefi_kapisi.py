@@ -203,13 +203,14 @@ def test_ortak_ilkeller_tabani_kaynakta_tasiyor():
 
     Chip: UX-076 (Y562, d:G5-M 2a4707b8) tabanı `touch.sm` (40) → `touch.min` (44) YÜKSELTTİ; kapı artık 44'ü arar
     (`minHeight: touch.sm`'ye geri dönüş KIRMIZI — dokunma hedefi KÜÇÜLMEZ). Davranış: components/ui/__tests__/UX076.hedef44.test.tsx.
+    TG2a (Y786): aynı satır artık tasarımın `control.min`ini okur (telefonda 48, bilgisayarda 44; ≥ 44 olduğu aşağıda `design.ts`ten sayılır)
     """
     _arayuz_kaynagi()
     # INC-D-34 (erken inceleme D-G5-M2): çapa YORUMSUZ kaynakta ve stil satırının kendisi aranır — "touch.min" IconButton'ın
     # belge yorumunda da geçtiği için taban silinse de yeşil kalıyordu (boş çapa).
     for ad, beklenen in (
         ("IconButton.tsx", "olcu: { minWidth: touch.min, minHeight: touch.min }"),
-        ("Chip.tsx", "olcu: { minHeight: touch.min }"),
+        ("Chip.tsx", "olcu: { minHeight: d.control.min }"),
     ):
         src = (_PF / "components" / "ui" / ad).read_text(encoding="utf-8")
         kod = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S))

@@ -34,6 +34,8 @@ export interface CabinDrawingProps {
 }
 
 const RINGS = [1, 0.92, 0.84, 0.76];
+/** Uygulamanın yazı tipi SVG yazısına kendiliğinden geçmez (`theme/fonts` yalnız Text'i sarar); ağırlık dosyanın adındadır. */
+const NUMBER_FONT = "Inter_700Bold";
 
 function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShape; running: boolean; connected: boolean; selected: boolean; fontSize: number }) {
   const { no, x, y, rx, ry, angle, badge: [bx, by] } = coil;
@@ -55,7 +57,7 @@ function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShap
         {(present ? RINGS : [1]).map((k) => <Ellipse key={k} cx={x} cy={y} rx={Math.round(rx * k)} ry={Math.round(ry * k)} />)}
       </G>
       <Circle cx={bx} cy={by} r={Math.max(18, fontSize * 0.82)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
-      <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontWeight="700" fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
+      <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontFamily={NUMBER_FONT} fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
         {String(no)}
       </SvgText>
     </>

@@ -118,6 +118,7 @@ describe("Kabin çizimi", () => {
     expect(onScreen(200)).toBeCloseTo(14, 1);
     expect(onScreen(300)).toBeCloseTo(14, 1);
     expect(onScreen(1100)).toBeGreaterThan(14);
+    expect(screen.UNSAFE_getAllByType(SvgText).map((t) => t.props.fontFamily)).toEqual(Array(7).fill("Inter_700Bold")); // tarayıcıda tırnaklı yazı tipine düşmez
     onScreen(0); // ölçü 0 gelirse varsayılan genişlik kullanılır, sonsuz büyük yazı çizilmez
     expect(size()).toBeLessThan(30);
   });

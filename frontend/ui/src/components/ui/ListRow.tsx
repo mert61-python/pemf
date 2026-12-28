@@ -130,6 +130,7 @@ const createStyles = (d: Design) =>
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "center",
+      alignContent: "center",
       gap: d.space.md,
       minHeight: d.control.row,
       paddingVertical: d.space.sm,

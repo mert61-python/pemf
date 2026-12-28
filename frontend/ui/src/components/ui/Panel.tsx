@@ -84,6 +84,7 @@ const createStyles = (d: Design) =>
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "center",
+      alignContent: "center", // tek satırlık başlık, sarabilen şeritte üste yapışmasın
       gap: d.space.md,
       minHeight: d.phone ? 50 : d.control.min + d.space.md,
       paddingVertical: d.space.xs,
