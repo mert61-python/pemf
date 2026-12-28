@@ -1316,7 +1316,6 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     ]);
     for (const g of ["Kapanma", "Segmentasyon", "Orijinal"]) expect(tr.getByRole("radio", { name: g })).toBeTruthy();
     expect(tr.getByText("Sarı bant = ilgi bölgesi (yarayı içine alır) · kırmızı = en geniş boşluk hattı · mavi = ort. boşluk hattı")).toBeTruthy();
-    expect(tr.getByText("Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı sonuç panelindedir.")).toBeTruthy();
     await scratchAnaliz(tr, "b.png", SCRATCH(50, 90), "Görüntü seç", "Değerlendir");
     fireEvent.press(tr.getByText("Karşılaştır (son iki analiz)"));
     expect(tr.getByText("Δ +10,0 puan")).toBeTruthy();
@@ -1339,7 +1338,6 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     ]);
     for (const g of ["Closure", "Segmentation", "Original"]) expect(en.getByRole("radio", { name: g })).toBeTruthy();
     expect(en.getByText("Yellow band = region of interest (encloses the wound) · red = max gap line · blue = mean gap line")).toBeTruthy();
-    expect(en.getByText("The counts inside the image belong to the region-of-interest band; the total cell count is in the result panel.")).toBeTruthy();
     await scratchAnaliz(en, "b.png", SCRATCH(50, 90), "Choose image", "Evaluate");
     fireEvent.press(en.getByText("Compare (last two analyses)"));
     expect(en.getByText("Δ +10.0 pts")).toBeTruthy();

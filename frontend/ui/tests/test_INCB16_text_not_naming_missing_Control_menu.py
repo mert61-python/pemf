@@ -160,7 +160,7 @@ def test_INCB16_kabin_kurulum_kilavuzu_GERCEK_menu_adini_soyler():
     assert "Deney (AI Pro) → AI Pro" in adim2, (
         f"INC-B-36 X2 (Y691): ekran son sekmede açılır — sekme basamağı da yazılmalı: {adim2!r}"
     )
-    assert "**Servis ›** ▸ **Kalibre et**" in metin and "**Kabini hazırla**" in metin, (
+    assert "**Servis** ▸ **Kalibre et**" in metin and "**Kabini hazırla**" in metin, (
         "kalibrasyon adımı kartın bugünkü düğmelerini söylemeli"
     )
     assert "GİZLİDİR" in metin and "kalibrasyonun kamerası değilken" in metin, (

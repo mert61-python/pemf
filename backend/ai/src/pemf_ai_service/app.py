@@ -661,12 +661,10 @@ def infer_kidney_ct(file: UploadFile = File(...), explain: str = Form(None)):
 
 @app.post("/infer/segmentation")
 def infer_segmentation(file: UploadFile = File(...)):
-    """Kedi segmentasyon → YOLOv8m-seg maske overlay + kedi sayısı (GPU)."""
-    import cv2
-
+    """Kedi segmentasyon → YOLOv8m-seg sınır çizgisi + kedi sayısı (GPU)."""
     tmp = None
     try:
-        from pemf_ai.cv_common import image_findings
+        from pemf_ai.cv_common import image_findings, mask_outline
 
         data = file.file.read()
         if len(data) < 200:
@@ -681,14 +679,7 @@ def infer_segmentation(file: UploadFile = File(...)):
         results = model.predict(source=tmp, conf=0.25, iou=0.7, imgsz=640, device=_yolo_device(), verbose=False)
         r = results[0]
         cat_count = len(r.boxes) if r.boxes is not None else 0
-        if r.masks is not None and len(r.masks) > 0:
-            for mask_data in r.masks.data:
-                mask_np = mask_data.cpu().numpy()
-                mask_rs = cv2.resize(mask_np, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
-                colored = np.zeros_like(img)
-                colored[:, :, 1] = 160
-                blend = cv2.addWeighted(img, 0.55, colored, 0.45, 0)
-                img = np.where(mask_rs[:, :, None] > 0.5, blend, img).astype(np.uint8)
+        img = mask_outline.ciz(img, r.masks)
         return {
             "status": "success",
             "device": _yolo_device(),

@@ -4928,7 +4928,7 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
         if ai_service_enabled():
             return await _kapili_devret("segmentation", file=file, image_base64=image_base64)
         img = await _decode_image(file, image_base64, label="segmentation")
-        from pemf_ai.cv_common import image_findings
+        from pemf_ai.cv_common import image_findings, mask_outline
 
         def _load_seg():
             from ultralytics import YOLO
@@ -4953,14 +4953,7 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
             )
             r = results[0]
             cat_count = len(r.boxes) if r.boxes else 0
-            if r.masks is not None and len(r.masks) > 0:
-                for mask_data in r.masks.data:
-                    mask_np = mask_data.cpu().numpy()
-                    mask_resized = cv2.resize(mask_np, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
-                    colored = np.zeros_like(img)
-                    colored[:, :, 1] = 160
-                    blend = cv2.addWeighted(img, 0.55, colored, 0.45, 0)
-                    img = np.where(mask_resized[:, :, None] > 0.5, blend, img).astype(np.uint8)
+            img = mask_outline.ciz(img, r.masks)
         finally:
             try:
                 os.unlink(tmp.name)

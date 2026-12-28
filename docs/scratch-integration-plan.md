@@ -46,6 +46,7 @@
 7. 🟡 **EigenCAM kaba-bölgeseldir**; UI "bölgesel model ilgisi" der. Fonksiyon default'u `gradcam++` ≠ CLI default'u `eigencam` → servis metodu AÇIKÇA geçer.
    > ⚠️ **GÜNCEL (2026-10-13, AIK — AI incelemesi §8 #7):** bu madde v2 dönemine aittir. AI-1 X5'ten (hoca XAI v3) beri izin listesi `GECERLI_XAI_YONTEMLERI = ("hirescam", "gradcam")`, varsayılan **`hirescam`** (tespit hedefli; eski hedefte EigenCAM / Grad-CAM++ boş harita veriyordu) — kaynak `backend/ai/src/pemf_ai/inference_scratch_assay/inference_scratch_assay.py`, uç `ai_router` `/api/ai/vision/scratch` ve `pemf_ai_service` `/infer/scratch` aynı listeyi kullanır.
 8. 🟡 Kod tuhaflıkları korunur ama **UI'ya sızanlar ele alınır** (§5): analysis görseli içindeki "Total cells: 114" (binary sayımı) ile metrik kartındaki n_cells=2085 (CPN instance) AYNI ekranda çelişir — görsel altına tek satır açıklama; `"No cancer"` metni ve tamsayı-bölme görsel içinde kalır (Çağlar'ın v4 davranışı).
+   > ⚠️ **GÜNCEL (2.4.4, 2026-12-29):** görüntülerin içine artık YAZI yazılmaz (sayılar sonuç panelinde, ekran dilinde); görsel altındaki "Görsel içi sayımlar …" satırı da kalktı.
 9. 🟢 guii `backend/ai/src/pemf_ai/xai_utils` upstream'le birebir uyumlu — XAI için yeni bağımlılık yok.
 
 ### Denetimde ÖLÇÜLEN yeni bulgular (v2)

@@ -58,19 +58,12 @@ SAMPLES = 16
 TILE_SIZE = 1664
 OVERLAP = 384
 
-# --- Cizim parametreleri (v4 script'ten) ---
-FONT = cv2.FONT_HERSHEY_SIMPLEX
-FONT_SCALE = 0.6
-FONT_THICK = 2
-TEXT_COLOR = (0, 0, 255)                          # BGR — kirmizi
-LINE_SPACE = 24
-
 # --- ROI kusagi (analysis fonksiyonu icin) ---
 # ⚠️ D6.19 (B-5.20 · Y19): "Analiz" paneli (`draw_analysis`) bu YARI-bandla cizer: [orta - max(50, 0.10*eksen),
 # orta + max(50, 0.10*eksen)) → eksenin ~%20'si. "Kapanma" paneli ve closure METRIKLERI (`compute_closure_metrics`) ise
 # SCRATCH_ROI_RATIO (%30) bandini kullanir — IKI BANT BILEREK AYRI (sahip karari Y19: yalniz etiket / yorum duzelir,
 # hesaplanan metrikler degismez; gecmis analizlerle kiyaslanabilirlik korunur). Ornek 1600 px: analiz [640, 960),
-# closure [560, 1040). Analiz panelindeki "ROI cells / ROI bg/cell ratio / Gap distance" sayilari %20 bandindandir.
+# closure [560, 1040). Panellere SAYI / METIN YAZILMAZ (2.4.4): olculer sonuc panelinde, ekran dilinde; cizgi aciklamasi goruntunun altinda.
 HALF_BAND_RATIO = 0.10                            # yari-bant: toplam ~%20 ROI (yalniz Analiz paneli; min 2x50 px)
 BLOB_MAX_DEVIATION = 300                          # sari marker mesafe limiti (px)
 
@@ -503,15 +496,6 @@ def draw_closure(binary: np.ndarray,
         else:
             cv2.line(result, (hat, 0), (hat, h - 1), renk, 3)
 
-    y = LINE_SPACE
-    cv2.putText(result, f"ROI closure: {metrics['closure_pct']:.1f}%",
-                (10, y), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    cv2.putText(result, f"Mean gap width: {metrics['mean_gap_um']:.0f} um (blue line)",
-                (10, y + LINE_SPACE), FONT, FONT_SCALE, (255, 0, 0), FONT_THICK)
-    cv2.putText(result, f"Max gap width: {metrics['max_gap_um']:.0f} um (red line)",
-                (10, y + 2 * LINE_SPACE), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    cv2.putText(result, f"Gap area: {metrics['gap_area_mm2']:.3f} mm^2",
-                (10, y + 3 * LINE_SPACE), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
     return cv2.cvtColor(result, cv2.COLOR_BGR2RGB)
 
 
@@ -529,8 +513,7 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
     ⚠️ BANT GENISLIGI FARKLI (D6.19 · Y19): bu panel HALF_BAND_RATIO ile ~%20'lik bant cizer (yari-bant
     max(50 px, %10)); closure metrikleri ve Kapanma paneli SCRATCH_ROI_RATIO ile %30'luk bandi kullanir
     (`compute_closure_metrics` `roi_bas`/`roi_son`). Eski "closure metrikleri de ayni bandi kullanir"
-    cumlesi YANLISTI. Bant bilerek esitlenmedi (Y19: metrikler degismez); bu panelin ROI sayilari kendi
-    %20 bandina aittir.
+    cumlesi YANLISTI. Bant bilerek esitlenmedi (Y19: metrikler degismez); bu panel sayi yazmaz.
     """
     vis_bgr = cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)
     height, width = binary.shape
@@ -538,22 +521,9 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
     half_band_v = max(50, int(HALF_BAND_RATIO * width))
     half_band_h = max(50, int(HALF_BAND_RATIO * height))
 
-    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL,
-                                   cv2.CHAIN_APPROX_SIMPLE)
-    white = int(np.sum(binary > 0))
-    black = int(binary.size - white)
-    overall_ratio = (black // white) if white > 0 else "No cancer"
-
     if not dikey_kusak:
         cy = height // 2
         top, bot = max(0, cy - half_band_h), min(height, cy + half_band_h)
-        roi = binary[top:bot, :]
-        cnts_roi, _ = cv2.findContours(roi, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        roi_count = len(cnts_roi)
-        roi_white = int(np.sum(roi > 0))
-        roi_black = int(roi.size - roi_white)
-        roi_ratio = (roi_black // roi_white) if roi_white > 0 else "No cancer"
-
         top_y = top_x = bot_y = bot_x = None
         for y in range(top - 1, -1, -1):
             if np.any(binary[y, :] > 0):
@@ -566,9 +536,7 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
                 bot_x = int(np.where(binary[y, :] > 0)[0][0])
                 break
 
-        distance = None
         if top_y is not None and bot_y is not None:
-            distance = bot_y - top_y
             if (top - top_y) <= BLOB_MAX_DEVIATION:
                 cv2.circle(vis_bgr, (top_x, top_y), 10, (0, 255, 255), -1)
             if (bot_y - bot) <= BLOB_MAX_DEVIATION:
@@ -579,13 +547,6 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
     else:
         cx = width // 2
         left, right = max(0, cx - half_band_v), min(width, cx + half_band_v)
-        roi = binary[:, left:right]
-        cnts_roi, _ = cv2.findContours(roi, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        roi_count = len(cnts_roi)
-        roi_white = int(np.sum(roi > 0))
-        roi_black = int(roi.size - roi_white)
-        roi_ratio = (roi_black // roi_white) if roi_white > 0 else "No cancer"
-
         left_x = left_y = right_x = right_y = None
         for x in range(left - 1, -1, -1):
             if np.any(binary[:, x] > 0):
@@ -598,9 +559,7 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
                 right_y = int(np.where(binary[:, x] > 0)[0][0])
                 break
 
-        distance = None
         if left_x is not None and right_x is not None:
-            distance = right_x - left_x
             if (left - left_x) <= BLOB_MAX_DEVIATION:
                 cv2.circle(vis_bgr, (left_x, left_y), 10, (0, 255, 255), -1)
             if (right_x - right) <= BLOB_MAX_DEVIATION:
@@ -608,19 +567,6 @@ def draw_analysis(binary: np.ndarray, dikey_kusak: bool = True) -> np.ndarray:
 
         cv2.line(vis_bgr, (left, 0), (left, height - 1), (0, 0, 255), 3)
         cv2.line(vis_bgr, (right - 1, 0), (right - 1, height - 1), (0, 0, 255), 3)
-
-    y0 = LINE_SPACE
-    cv2.putText(vis_bgr, f"Total cells: {len(contours)}",
-                (10, y0), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    cv2.putText(vis_bgr, f"Bg/Cell area ratio: {overall_ratio}",
-                (10, y0 + LINE_SPACE), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    rx = max(width - 360, 10)
-    cv2.putText(vis_bgr, f"ROI cells: {roi_count}",
-                (rx, y0), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    cv2.putText(vis_bgr, f"ROI bg/cell ratio: {roi_ratio}",
-                (rx, y0 + LINE_SPACE), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
-    cv2.putText(vis_bgr, f"Gap distance (px): {distance}",
-                (rx, y0 + 2 * LINE_SPACE), FONT, FONT_SCALE, TEXT_COLOR, FONT_THICK)
 
     return cv2.cvtColor(vis_bgr, cv2.COLOR_BGR2RGB)
 

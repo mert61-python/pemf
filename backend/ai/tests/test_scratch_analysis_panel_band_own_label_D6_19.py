@@ -34,7 +34,7 @@ def _modul():
 
 
 def _kirmizi_kolonlar(rgb: np.ndarray) -> list[int]:
-    """Analiz panelindeki DİKEY kırmızı bant çizgilerinin kolonları (metin glifleri üst 80 satırda — dışarıda)."""
+    """Analiz panelindeki DİKEY kırmızı bant çizgilerinin kolonları (sarı hücre işareti üst satırda — dışarıda)."""
     govde = rgb[100:, :, :]
     k = (govde[..., 0] > 200) & (govde[..., 1] < 80) & (govde[..., 2] < 80)
     dolu = k.sum(axis=0)

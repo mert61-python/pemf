@@ -95,8 +95,7 @@ def test_KRITIK_analysis_ROI_yonu_yatay_ve_dikey():
     # dikey mod: cx=200, half_band_v=max(50,40)=50 → left=150 kolonu kırmızı
     assert _kirmizi(dikey[:, 150, :]) > 150, "dikey modda sol ROI çizgisi yok"
     # KARŞIT: yatay modda kolon 150'de DİKEY çizgi OLMAMALI. Sondaj bölgesi
-    # kırmızı ÇİZGİLERİN (satır ~49-51 ve ~148-150) ve kırmızı METİN gliflerinin
-    # (putText satır ~10-75) dışında: satır 90-140.
+    # kırmızı ÇİZGİLERİN (satır ~49-51 ve ~148-150) dışında: satır 90-140.
     assert _kirmizi(yatay[90:140, 150, :]) == 0
     assert _kirmizi(dikey[50, 300:, :]) == 0
 
@@ -353,7 +352,7 @@ def _uzun_kirmizi_hatlar(rgb: np.ndarray, oran: float = 0.4) -> tuple[int, int]:
     """(uzun kırmızı KOLON sayısı, uzun kırmızı SATIR sayısı).
 
     "Uzun" = hattın en az `oran` kadarı saf kırmızı. ROI kuşak çizgileri hattın tamamını
-    kaplar; kırmızı METİN glifleri (putText TEXT_COLOR=kırmızı) kısa kalır → eşik ikisini ayırır.
+    kaplar; kısa kırmızı parça (JPEG izi, eski görüntülerdeki yazı) eşiğin altında kalır.
     """
     h, w, _ = rgb.shape
     # ⚠️ GEVŞEK kırmızı ölçütü ŞART: yanıt görselleri JPEG'e sıkıştırılıp ≤1280 px'e

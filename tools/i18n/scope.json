@@ -4856,9 +4856,9 @@
     {
      "once": "ℹ Görsel içi sayımlar ROI bandına aittir; toplam hücre sayısı üstteki karttadır.",
      "sonra": [
-      "ai.scratch.goruntuIciNot"
+      "ai.scratch.hucre"
      ],
-     "gerekce": "UX-047 (istem 136B G5-AI): yara kapanma jargonu sadeleşti (gap → boşluk, coverage → kaplama, ROI → ilgi bölgesi, cihaz gizli) — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "2.4.4 tasarım s. 107 (TG2c ÖTEKİNE 3): sonuç görüntülerinin içine artık sayı yazılmıyor, açıklama satırı bu yüzden kalktı; toplam hücre sayısı sonuç panelindeki satırda — bilinçli TR değişikliği"
     },
     {
      "once": "· ort. gap",

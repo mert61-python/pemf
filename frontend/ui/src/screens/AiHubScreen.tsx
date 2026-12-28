@@ -4552,7 +4552,6 @@ function ScratchModule() {
           />
           <Segmented accessibilityLabel={t("ai.scratch.goruntuler")} value={seciliGorsel.k} onChange={setGaleri} items={aktifGaleri.map((g) => ({ key: g.k, label: t(g.ad as never) }))} />
           <Text style={styles.kucuk}>{t(seciliGorsel.not as never)}</Text>
-          {result?.uyari ? null : <BilgiNotu metin={t("ai.scratch.goruntuIciNot")} />}
         </>
       ) : onizleme ? (
         <Image

@@ -1802,7 +1802,6 @@
         "not": "Detection-targeted HiRes-CAM — the regions driving the cell detections · numbered blue boxes: the 10 most influential cells (cells touching the border are excluded from the evaluation)"
       }
     },
-    "goruntuIciNot": "The counts inside the image belong to the region-of-interest band; the total cell count is in the result panel.",
     "goruntuler": "Result images",
     "hucre": "Cell count",
     "isiHaritasiUret": "Generate heat map (regional model attention)",

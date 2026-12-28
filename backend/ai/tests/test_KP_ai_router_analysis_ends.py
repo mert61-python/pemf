@@ -291,9 +291,9 @@ def test_segmentation_MIKROSERVIS_kipinde_devredilir(istemci, monkeypatch):
     assert [i["yol"] for i in istekler] == ["/infer/segmentation"]
 
 
-def test_segmentation_MASKE_bolgesi_yesille_boyanir_kedi_sayisi_kutu_sayisidir(istemci, monkeypatch, _yalitim):
-    """Model ilk istekte yüklenir (yolov8m-seg.onnx, task=segment); 2 kutu → cat_count 2; maske (sol yarı) yeşile karışır,
-    sağ yarı değişmez; geçici dosya motorca silinmiş olsa da yanıt 200."""
+def test_segmentation_MASKE_siniri_cizilir_ici_boyanmaz_kedi_sayisi_kutu_sayisidir(istemci, monkeypatch, _yalitim):
+    """Model ilk istekte yüklenir (yolov8m-seg.onnx, task=segment); 2 kutu → cat_count 2; maske (sol yarı) yalnız sınırıyla
+    çizilir (tasarım s. 59), iki yarının içi değişmez; geçici dosya motorca silinmiş olsa da yanıt 200."""
     istenen = _indirici(monkeypatch)
     maske = np.zeros((24, 32), dtype=np.float32)
     maske[:, :16] = 1.0
@@ -318,9 +318,9 @@ def test_segmentation_MASKE_bolgesi_yesille_boyanir_kedi_sayisi_kutu_sayisidir(i
     assert kayit["kurulum"][0][1] == "segment"
     assert j["cat_count"] == 2 and (j["image_w"], j["image_h"]) == (64, 48)
     img = cv2.imdecode(np.frombuffer(base64.b64decode(j["image_base64"]), np.uint8), cv2.IMREAD_COLOR)
-    sol, sag = img[:, 4:28].reshape(-1, 3).mean(0), img[:, 36:60].reshape(-1, 3).mean(0)
-    assert sol[1] > sag[1] + 15 and sol[0] < sag[0] - 25, (sol, sag)
-    assert abs(sag[1] - 100) < 8
+    sinir, sol, sag = (img[8:40, a:b].reshape(-1, 3).mean(0) for a, b in ((31, 33), (8, 24), (40, 60)))
+    assert sinir[2] > 180 and sinir[0] < 100, sinir  # sarı çizgi (BGR 75, 194, 255)
+    assert abs(sol - 100).max() < 8 and abs(sag - 100).max() < 8, (sol, sag)
     assert _gecici_kalan(_yalitim) == []
 
 

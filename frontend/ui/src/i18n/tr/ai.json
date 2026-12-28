@@ -1802,7 +1802,6 @@
         "not": "Tespit hedefli HiRes-CAM — hücre tespitlerini sürükleyen bölgeler · numaralı mavi kutular: en etkili 10 hücre (kenara değen hücreler değerlendirme dışı)"
       }
     },
-    "goruntuIciNot": "Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı sonuç panelindedir.",
     "goruntuler": "Sonuç görüntüleri",
     "hucre": "Hücre sayısı",
     "isiHaritasiUret": "Isı haritası üret (bölgesel model ilgisi)",
