@@ -345,8 +345,14 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     await bosalt();
   };
   const acikMi = (u: ReturnType<typeof render>, ad: string) => u.getAllByLabelText(T(ad))[0].props.accessibilityState.expanded;
-  /** Ekrana dön: modüle DOKUNULMADAN açık gelmeli. */
-  const don = async (ad: string) => { const y = ciz(); await bosalt(); expect(acikMi(y, ad)).toBe(true); return y; };
+  /** Ekrana dön: modüle DOKUNULMADAN açık gelmeli; "Gelişmiş" bölümü yalnız içindeki modül için açılır. */
+  const don = async (ad: string) => {
+    const y = ciz();
+    await bosalt();
+    expect(acikMi(y, ad)).toBe(true);
+    expect(y.getByTestId("gelismis-moduller").props.accessibilityState.expanded).toBe(ad === "ai.modul.segmentasyon.ad");
+    return y;
+  };
   const cikDon = (u: ReturnType<typeof render>, ad: string) => { u.unmount(); return don(ad); };
   const kaydeden = () => kayitlar().map((k) => [k.module_id, k.patient_id]);
 
