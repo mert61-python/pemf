@@ -83,6 +83,9 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
         ("next", "SAVUNMA"),
     ],  # KP-7 B: stopSession reddetmez
     "frontend/ui/src/screens/SettingsScreen.tsx": [("next", "SAVUNMA")],
+    "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": [
+        ("next", "ULASILAMAZ")
+    ],  # 2.4.4 DA5: kimliksizken satır çizilmez (D2.70)
     "frontend/ui/src/services/apiClient.ts": [("next", "ULASILAMAZ")],
     "frontend/ui/src/services/desktopSession.ts": [("next", "SAVUNMA")],
     # KP-7 B2: yeniden bağlanma zinciri — çağıranlar aynı korumadan geçer / kapatma zamanlayıcıları temizler
@@ -172,10 +175,10 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 44, "SAVUNMA": 28, "PLATFORM": 2}
+        {"ULASILAMAZ": 45, "SAVUNMA": 28, "PLATFORM": 2}
     ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45
     assert set(toplam) <= set(ETIKETLER)
 
 
