@@ -221,7 +221,6 @@ export function AiSpecApprovalModal({
                 accessibilityRole="button"
                 accessibilityLabel={t("ai.pro.onay.rediOnayla")}
                 accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")}
-                accessibilityState={{ disabled: !reason.trim() || !!busy }}
               >
                 <Text style={s.btnDangerText}>{t("ai.pro.onay.reddet")}</Text>
               </TouchableOpacity>

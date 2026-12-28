@@ -56,6 +56,9 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { genitive } from "@/utils/genitive";
+
+jest.mock("@/utils/genitive", () => ({ genitive: jest.fn(jest.requireActual("@/utils/genitive").genitive) }));
 
 const depo = { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined };
 let sunucu: unknown; // `/session/interrupted` yanıtı; null = sunucu hazır değil (503)
@@ -132,15 +135,32 @@ describe.each([["Ana Ekran", DashboardScreen], ["Seans", ControlScreen]] as cons
 
   it("KRİTİK: tanıtım açılınca gerçek hastanın adı görünmez", async () => {
     const u = await ac();
+    (genitive as jest.Mock).mockClear();
     mockTanitim = true;
     await yenile(u);
     expect(metin(u)).toBeNull();
+    expect(genitive).not.toHaveBeenCalled(); // satır tek karede bile kurulmaz
   });
 
   it("KRİTİK: profil değişince önceki profilin satırı kalmaz", async () => {
     const u = await ac();
     mockKip = "researcher"; sunucu = { session: null };
     await yenile(u);
+    expect(metin(u)).toBeNull();
+  });
+
+  it("GEÇ GELEN VERİ: önceki profilin yanıtı profil değiştikten sonra gelirse yazılmaz", async () => {
+    let birak: (v: unknown) => void = () => undefined;
+    const asil = global.fetch;
+    let ilk = true;
+    (global as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/session/interrupted") && ilk) { ilk = false; return new Promise((r) => { birak = r; }); }
+      return asil(url, init);
+    });
+    const u = await ac();
+    mockKip = "researcher"; sunucu = { session: null };
+    await yenile(u);
+    await act(async () => { birak(await yanit({ session: YARIM })); });
     expect(metin(u)).toBeNull();
   });
 
