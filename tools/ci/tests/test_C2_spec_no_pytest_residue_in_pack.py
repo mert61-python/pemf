@@ -19,18 +19,20 @@ from pemf_testkit import kok
 KOK = kok()
 SPEC = KOK / "tools" / "build" / "PEMF_Backend_onedir.spec"
 YUKLEM = "_pytest_artigi_mi"
+NUMBA = "_numba_onbellegi_mi"
 
 ATILAN = [
     r"torch\_inductor\__pycache__\test_operators.cpython-310-pytest-9.1.1.pyc.21844",
     "torch/_inductor/__pycache__/test_operators.cpython-310-pytest-9.1.1.pyc.7",
     "x/__pycache__/conftest.cpython-310-PYTEST-9.1.1.PYC",
+    "librosa/core/__pycache__/audio._zc_wrapper-1154.py311.1.nbc",  # K2: derleme makinesinin numba önbelleği (üründe okunmaz)
+    r"librosa\core\__pycache__\audio._zc_wrapper-1154.py311.nbi",
 ]
 KALAN = [
-    "librosa/core/__pycache__/audio._zc_wrapper-1154.py310.1.nbc",  # numba önbelleği — ürünün parçası (paket yol tabanında)
-    "librosa/core/__pycache__/audio._zc_wrapper-1154.py310.nbi",
     "a/__pycache__/m.cpython-310.pyc",
     "pytest-notlari/veri.json",
     "surum/kitap.so.6",
+    "numba/nbi_notlari.txt",
     "veri/ornek.pyc.txt",
 ]
 
@@ -48,7 +50,7 @@ def _sira(govde: list[ast.stmt], cagri: str) -> int:
 
 
 def _suzgec_sirasi(govde: list[ast.stmt]) -> list[int]:
-    return [i for i, d in enumerate(govde) if YUKLEM in ast.unparse(d)]
+    return [i for i, d in enumerate(govde) if YUKLEM in ast.unparse(d) or NUMBA in ast.unparse(d)]
 
 
 class _SahteAnaliz:

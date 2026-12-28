@@ -662,12 +662,19 @@ def _pytest_artigi_mi(hedef: str) -> bool:
     """`x.pyc.<pid>` (yarım kalan önbellek yazımı) ya da `x.cpython-310-pytest-9.1.1.pyc`."""
     ad = os.path.basename(str(hedef).replace('\\', '/')).lower()
     govde, _, son = ad.rpartition('.')
-    return (son.isdigit() and govde.endswith('.pyc')) or (ad.endswith('.pyc') and '-pytest-' in ad)
+    return (son.isdigit() and govde.endswith('.pyc')) or (ad.endswith('.pyc') and '-pytest-' in ad) or _numba_onbellegi_mi(ad)
+
+
+# K2 (C1b, 26-12 · Y761): numba önbelleği (`__pycache__/*.nbi|nbc`, 52 dosya, 6,5 MB) yalnız derleme makinesinde test koşulmuşsa vardı → paket
+# makinenin geçmişine göre değişiyordu. Üründe OKUNMAZ: dizin kaydı derleme makinesinin işlemcisine bağlı (ölçüldü 27-12: `znver3`) ve damga
+# kaynak dosyadan değil PEMF_Backend.exe'den alınır. Isıtma ilk açılışta kendi önbelleğini yazar.
+def _numba_onbellegi_mi(ad: str) -> bool:
+    return ad.endswith(('.nbi', '.nbc'))
 
 
 _pytest_atilan = [x[0] for x in a.datas if _pytest_artigi_mi(x[0])]
 a.datas = [x for x in a.datas if not _pytest_artigi_mi(x[0])]
-print(f"[C2] pytest gecici onbellegi pakete ALINMADI: {len(_pytest_atilan)} dosya {_pytest_atilan[:3]}")
+print(f"[C2] pytest / numba onbellegi pakete ALINMADI: {len(_pytest_atilan)} dosya {_pytest_atilan[:3]}")
 
 # ── Y177 (S-YH.11): Windows "API set" saplamaları (`api-ms-win-*.dll`) PAKETE GİRMEZ ──────────────────────────────────────────────
 # YH D5 ölçtü (1.9.51 adayı, 2026-10-22): PyInstaller'ın ikili bağımlılık çözümü 40 `api-ms-win-*.dll`'i derleme makinesinin Windows
