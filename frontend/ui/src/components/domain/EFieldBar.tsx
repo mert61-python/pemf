@@ -21,7 +21,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { colors, rf, rs, spacing } from "@/theme/tokens";
 import type { EFieldLive } from "@/types/domain";
 import { useTranslation } from "react-i18next";
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 
 /** Y306: canlı E değerlerinin birimi (tepe |E|, V/m — `efield_live` ve ODAK planı) — dilden bağımsız SI simgesi. */
 const E_BIRIMI = "V/m";
@@ -126,7 +126,7 @@ export function EFieldBar() {
             : t("ai.efield.oranOdakYok", { oran: ondalikMetni(oranYuvarla(cancer / healthy), 2) })}
         </Text>
       ) : null}
-      {/* Özet KRİTİK metin (`kontrol.efield.ozet`, tools/i18n/kritik-anahtarlar.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
+      {/* Özet KRİTİK metin (`kontrol.efield.ozet`, tools/i18n/critical-keys.json — değeri yalnız D değiştirir): UX-038'in "Σduty gizli"
           kolu ayrı anahtarla YAPILMAZ (kritik metni listeden kaçırırdı) → KRİTİK-ADAY (Σduty'siz değer) raporda; D değiştirene dek AYNEN. */}
       <Text style={styles.foot}>
         {t("kontrol.efield.ozet", { count: e.activeCoils, b: bMetni, duty: dutyMetni })}

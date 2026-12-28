@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { kurtarmaKullanicisi, supabase, supabaseReady } from '../lib/supabase'
-import { authHatasiTurkce, SIFRE_KURALI, sifreGecerliMi } from '../lib/authHatalari'
+import { authHatasiTurkce, SIFRE_KURALI, sifreGecerliMi } from '../lib/authErrors'
 import { useTranslation } from 'react-i18next'
 
 /* Şifre sıfırlama — e-postadaki linkin döndüğü sayfa.
@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 /* ŞİFRE KURALI ARTIK TEK KAYNAKTAN (metin denetimi 2026-08-20): buradaki yorum "kayıt ekranıyla
    AYNI politika" diyordu ama kayıt formu `minLength={6}` ile 6 haneye izin veriyordu — iddia
    gerçek DEĞİLDİ ve kayıtta kabul edilen şifre burada reddediliyordu. Kural + metin
-   `src/lib/authHatalari.ts`'te; iki ekran da oradan okur. */
+   `src/lib/authErrors.ts`'te; iki ekran da oradan okur. */
 
 export default function ResetPassword() {
   const { t } = useTranslation()

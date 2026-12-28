@@ -13,8 +13,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from pemf_backend.ai import ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
-from pemf_backend.ai import ai_pro_surus_muhasebesi as _surus_muhasebesi  # YS2 a (B1): seans kaydının gerçek sürüşü
+from pemf_backend.ai import ai_pro_target as ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
+from pemf_backend.ai import ai_pro_drive_accounting as _surus_muhasebesi  # YS2 a (B1): seans kaydının gerçek sürüşü
 from pemf_backend.ai.ai_client import (
     ai_service_enabled,
     delegate_infer,
@@ -28,16 +28,16 @@ from pemf_backend.security.entitlement import (  # tier-enforcement (flag-gated,
 
 logger = logging.getLogger("ai_router")
 
-# (A9) modul-duzeyi `import threading` KALDIRILDI: _model_lock artik pemf_backend.ai.agir_import._KILIT.
+# (A9) modul-duzeyi `import threading` KALDIRILDI: _model_lock artik pemf_backend.ai.heavy_import._KILIT.
 import time
 
 from pemf_backend.ai.model_downloader import ModelButunlukHatasi, download_model_sync, modul_yani_yolu
-from pemf_backend.ai.ses_kalitesi import guvenilir_mi as ses_guvenilir_mi
-from pemf_backend.ai.ses_kalitesi import normalize_entropi as ses_normalize_entropi
-from pemf_backend.ai.ses_kalitesi import sessiz_mi as ses_sessiz_mi
-from pemf_backend.ai.ses_kalitesi import wav_rms_dbfs as ses_wav_rms_dbfs
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
-from pemf_backend.device import estop_mandali  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
+from pemf_backend.ai.sound_quality import guvenilir_mi as ses_guvenilir_mi
+from pemf_backend.ai.sound_quality import normalize_entropi as ses_normalize_entropi
+from pemf_backend.ai.sound_quality import sessiz_mi as ses_sessiz_mi
+from pemf_backend.ai.sound_quality import wav_rms_dbfs as ses_wav_rms_dbfs
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
+from pemf_backend.device import estop_latch  # D1.81 · Y4: acil durdurma mandalı + sürüş nesli
 from pemf_backend.device.stm32_protocol_limits import (
     AI_PRO_DUTY_MAX_RATIO,
     normalize_ai_pro_duty_ratio,
@@ -59,13 +59,13 @@ async def _allow_large_upload(request: Request) -> None:
         await request.form(max_part_size=_RNA_MAX_PART)
 
 
-# JETON-SISTEMI Adım 4 (2026-08-22): jeton kapısı router-seviyesinde — entitlement/ai_queue_gate
+# TOKEN-SYSTEM Adım 4 (2026-08-22): jeton kapısı router-seviyesinde — entitlement/ai_queue_gate
 # ile aynı desen. `PEMF_JETON_ENFORCED` KAPALIYKEN tam no-op (bugünkü canlı; satış açılmadı).
 # ⚠️ Tedavi/kontrol uçları bu router'da DEĞİL ve jeton onları ASLA kapılamaz — yapısal kilit:
-# backend/server/tests/test_jeton_gate.py::test_KRITIK_GUVENLIK_tedavi_uclari_jeton_kapisinin_ARKASINDA_DEGIL
+# backend/server/tests/test_token_gate.py::test_KRITIK_GUVENLIK_tedavi_uclari_jeton_kapisinin_ARKASINDA_DEGIL
 # SG.G4-5 / G5-4 (2026-10-14): `jeton_gate` yalnız KARAR verir (402 aynen); jeton `jeton_tuketimi` ile uç İSTİSNASIZ dönünce düşer
 # (`scope="function"`: yanıt gönderilmeden önce) — reddedilen (422), düşen (500) ya da istemcisi kopan analiz ücretlenmez.
-from pemf_backend.security.jeton import jeton_gate, jeton_tuketimi, sonuc_izle  # noqa: E402
+from pemf_backend.security.token import jeton_gate, jeton_tuketimi, sonuc_izle  # noqa: E402
 
 ai_router = APIRouter(
     dependencies=[
@@ -78,23 +78,23 @@ ai_router = APIRouter(
 
 
 from pemf_backend.ai import (
-    ai_kapi_metni,
-    yanit_onceligi,  # R4-B.4 / TE-10: CPU-yoğun AI döngüsü ACİL DURDUR'u bekletmesin
+    ai_gate_text,
+    reply_priority,  # R4-B.4 / TE-10: CPU-yoğun AI döngüsü ACİL DURDUR'u bekletmesin
 )
 from pemf_backend.ai.image_domain import DomainMismatch as _ImgDomainMismatch
 
-# ⚠️ ASGARİ GİRDİ KAPILARI — TEK KAYNAK `ai/klinik_asgari.py` (denetim 2026-08-17).
+# ⚠️ ASGARİ GİRDİ KAPILARI — TEK KAYNAK `ai/clinical_min.py` (denetim 2026-08-17).
 # Bu kapılar eskiden BURADA GÖMÜLÜ koddu, dolayısıyla `:8100` (auth-muaf, backend'i atlayan
 # istemci) tarafında HİÇ çalışmıyordu: boş gövdeyle "Conjunctivitis %53" ve "ckd %78" dönüyordu.
-from pemf_backend.ai.klinik_asgari import AsgariGirdiYok as _AsgariGirdiYok
-from pemf_backend.ai.klinik_asgari import ckd_kapisi as _ckd_kapisi
-from pemf_backend.ai.klinik_asgari import vital_kapisi as _vital_kapisi
-from pemf_backend.ai.panel_yayin import PANEL_ADLARI as _PANEL_ADLARI
-from pemf_backend.ai.panel_yayin import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
-from pemf_backend.ai.panel_yayin import kok_gorseli_sec as _kok_gorseli_sec
-from pemf_backend.ai.panel_yayin import panelleri_yayina_hazirla as _panelleri_hazirla
-from pemf_backend.cabin import kabin_kamerasi
-from pemf_backend.common import ceviri
+from pemf_backend.ai.clinical_min import AsgariGirdiYok as _AsgariGirdiYok
+from pemf_backend.ai.clinical_min import ckd_kapisi as _ckd_kapisi
+from pemf_backend.ai.clinical_min import vital_kapisi as _vital_kapisi
+from pemf_backend.ai.panel_publish import PANEL_ADLARI as _PANEL_ADLARI
+from pemf_backend.ai.panel_publish import PETRI_PANEL_ADLARI as _PETRI_PANEL_ADLARI
+from pemf_backend.ai.panel_publish import kok_gorseli_sec as _kok_gorseli_sec
+from pemf_backend.ai.panel_publish import panelleri_yayina_hazirla as _panelleri_hazirla
+from pemf_backend.cabin import cabin_camera
+from pemf_backend.common import translate as ceviri
 
 
 def _panel_adlarini_cevir(yanit, adlar: dict):
@@ -182,7 +182,7 @@ def _petri_reject_message(plausibility) -> str:
     """Boru hattının ürettiği ölçümlü mesajı kullan; yoksa (mikroservis yanıtı `plausibility`
     alanını taşımıyor) ölçümsüz ama aynı yönlendirmeyi veren metne düş.
     I18NI-O.2: ileti istek dilinde katalogdan kurulur (boru hattının metni Türkçedir); Türkçe görünüm aynı."""
-    return ai_kapi_metni.petri_ret_metni(plausibility)
+    return ai_gate_text.petri_ret_metni(plausibility)
 
 
 from pemf_backend.common.path_utils import ai_paket_koku
@@ -192,7 +192,7 @@ from pemf_backend.common.path_utils import ai_paket_koku
 # `os.path.dirname(current_dir)` vardi ve depo kokunu "bir ust dizin" sayiyordu; tasimada
 # SESSIZCE yanlis dizini gosterdi ve FGS bantlari (ve diger model yollari)
 # bulunamaz oldu. Fonksiyon hata ATMIYOR, bos dict donuyordu -> panel sessizce
-# kayboluyordu. Kapi: backend/server/tests/test_xai_kalan_a_grubu.py yakaladi.
+# kayboluyordu. Kapi: backend/server/tests/test_xai_other_group_a.py yakaladi.
 # C9: modülün yanındaki dosya için model adı → `model_downloader.modul_yani_yolu` (yol elle kurulmaz).
 _AI_PAKET_KOKU = ai_paket_koku()
 if _AI_PAKET_KOKU not in sys.path:
@@ -204,8 +204,8 @@ _models: dict = {}
 # Ayrı `threading.Lock()` tutmak, `hazirlik?derin=1`in modelleri yüklerken aynı ağır
 # modülleri paralel import etmesine izin veriyordu (yarı-kurulu torch → NameError: _C).
 # Ayrıca RLock: ağır modüller birbirini import eder, düz Lock kendini kilitlerdi.
-from pemf_backend.ai.agir_import import _KILIT as _model_lock  # noqa: E402  (A9 — tek boğum)
-from pemf_backend.ai.agir_import import agir_import as _agir_import  # noqa: E402
+from pemf_backend.ai.heavy_import import _KILIT as _model_lock  # noqa: E402  (A9 — tek boğum)
+from pemf_backend.ai.heavy_import import agir_import as _agir_import  # noqa: E402
 
 
 def _get_or_load_model(key: str, loader_fn):
@@ -300,7 +300,7 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
 
         _imgdom.check(img, label)
     except _ImgDomainMismatch as _dm:
-        raise HTTPException(status_code=422, detail=ai_kapi_metni.alan_ret_metni(_dm)) from None
+        raise HTTPException(status_code=422, detail=ai_gate_text.alan_ret_metni(_dm)) from None
     except HTTPException:
         raise
     except Exception:
@@ -309,7 +309,7 @@ async def _decode_image(file, image_base64, *, label: str) -> np.ndarray:
         # olmayan etiket `check` içinde bilinçli olarak geçer (hata değil) → buraya düşmez.
         logger.warning("AI modalite kapısı çalıştırılamadı [%s] — analiz REDDEDİLDİ (A-24)", label, exc_info=True)
         try:
-            _mesaj = ai_kapi_metni.denetim_calismadi()
+            _mesaj = ai_gate_text.denetim_calismadi()
         except Exception:
             _mesaj = ceviri.t("ai.alan.denetimKisa")
         raise HTTPException(status_code=422, detail=_mesaj) from None
@@ -362,7 +362,7 @@ async def _kapili_devret(name: str, label: str = None, *, file=None, image_base6
     yapılan çağrılar — deponun kendi kuralına göre (bkz. `backend/ai/src/pemf_ai/inference_petri_dish/
     plausibility.py`) kalıcı çözüm kapıları `pemf_ai/`ye taşımaktır.
 
-    Kilit: `backend/server/tests/test_ai_mikroservis_modalite_kapisi.py` (karşıt-kanıt testleri dahil).
+    Kilit: `backend/server/tests/test_ai_microservice_modality_gate.py` (karşıt-kanıt testleri dahil).
     """
     # ⚠️ `label` VARSAYILAN OLARAK `name`: sekiz çağrı yerinin hepsi aynı dizeyi İKİ KEZ
     # veriyordu ve bu, ileride `("histopath", "kidney_ct")` gibi bir yazım hatasının bobini değil
@@ -462,11 +462,11 @@ async def analyze_disease(data: DiseaseInput):
     # Canlı bir kedide kilo/nabız/sıcaklık 0 olamaz; eksikse SESSİZ yanlış tahmin yerine
     # 422 dönüp kullanıcıdan geçerli vital iste.
     # ⚠️ Kapı `ai_service_enabled()` kontrolünden ÖNCE kalmalı: aksi hâlde mikroservis profilinde
-    # router'daki koruma yine kaybolur. Gövde `ai/klinik_asgari`ye TAŞINDI (tek kaynak).
+    # router'daki koruma yine kaybolur. Gövde `ai/clinical_min`ye TAŞINDI (tek kaynak).
     try:
         _vital_kapisi(data.model_dump())
     except _AsgariGirdiYok as ag:
-        raise HTTPException(status_code=422, detail=ai_kapi_metni.asgari_metni(ag)) from None
+        raise HTTPException(status_code=422, detail=ai_gate_text.asgari_metni(ag)) from None
 
     try:
         if ai_service_enabled():
@@ -742,7 +742,7 @@ _ai_started_at = 0.0
 _AI_PRO_MAX_DURATION_MIN = 120
 # AI Pro freq SABİT 100 Hz — SAHİP KARARI (KD-3a, 11 Kasım tezgâh: kart her AI Pro sürüşünde F=1 alıyordu; "100hz olcak ai pro freq").
 # Eskiden 1 Hz'di (yalnız "eski PyQt DDS varsayılanı"). Vekil doz modellerinin girdisinde frekans YOK → öneri (duty / faz) değişmez,
-# yalnız karta giden F. Sabit; backend'de limit/clamp EKLEME. Kapı: backend/server/tests/test_KD3a_dogrulama_2cm_AIPro_100Hz_kapi_eylemi.py
+# yalnız karta giden F. Sabit; backend'de limit/clamp EKLEME. Kapı: backend/server/tests/test_KD3a_verify_2cm_AIPro_100Hz_gate_action.py
 _AI_PRO_FREQ_HZ = 100.0
 # ODK8 (sahip 13 Kasım 2026: "ai pro kısmına frekans seçme de koy 76 100 107 147"): seçilebilir AI Pro frekansları; seçim ÖNERİ MÜHRÜNE
 # yazılır, `/start` seansın sürüş frekansını mühürden kurar (`_ai_pro_frek_hz`), durdurma 100'e döndürür. Varsayılan 100 (KD-3a kararı).
@@ -991,7 +991,7 @@ def _sabit_numune_neden_metni(odak_engeli, dil: str | None = None) -> str:
 
 
 def _sabit_numune_neden_kodu(odak_engeli) -> str:
-    """YS2 a (B1): tolerans STOP'unun KAYIT nedeni (`ai_pro_surus_muhasebesi` kodu) — panel nedeniyle AYNI kaynak (engel ya da son
+    """YS2 a (B1): tolerans STOP'unun KAYIT nedeni (`ai_pro_drive_accounting` kodu) — panel nedeniyle AYNI kaynak (engel ya da son
     lokalizasyonun plaka engeli): plaka seans başındaki yerinden kaydıysa "plaka kaydı", değilse "plaka doğrulanamadı"."""
     if not (isinstance(odak_engeli, dict) and odak_engeli.get("engel")):
         odak_engeli = ai_pro_hedef.plaka_engel_plani(_saglayici_meta())
@@ -1018,7 +1018,7 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
     STOP'unda (`bildir`). Seans bitmez; TE-4 (Y521): sürüş KAYIP DURAKLATMASINA girer — plaka yeniden doğrulansa da operatör
     Sürdür'e basmadan sürülmez. Döner: panelde gösterilen neden (cihaz dili; boş DEĞİL)."""
     try:
-        estop_mandali.kayip_nesli_artir(neden="plaka")
+        estop_latch.kayip_nesli_artir(neden="plaka")
     except Exception:
         logger.exception("AI Pro (sabit numune): kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -1044,7 +1044,7 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
 # catorgan_predictor RuntimeError("segmentasyon: ...") atar. Bu, "kedi yok" durumudur; pose/PnP
 # hatası (kedi VAR ama organ okluzyon/açı) FARKLI bir şeydir. ⚠️ Mesaj-prefix'e bağlı — kaynak
 # tek yer (catorgan_predictor.py:80 sabit "segmentasyon:"); firmware kadar kırılgan değil ama
-# değişirse test_ai_pro_kedi_yok_mandal kırmızı verir.
+# değişirse test_ai_pro_no_cat_latch kırmızı verir.
 _CAT_ABSENT_ERR_PREFIX = "segmentasyon:"
 
 
@@ -1192,7 +1192,7 @@ def _localize_organ_gpu(frame, organ_id):
 # İSTEK-YEREL hedef bağlamı (2026-09-08): `/propose` HENÜZ AKTİF OLMAYAN bir modelin dozunu
 # hesaplar (model seansla birlikte aktifleşir). Aktif sağlayıcı okunursa öneri, mühre yazılan
 # modelden BAŞKASININ (varsayılan kedinin) duty/faz desenini taşır — mührün amacını boşa çıkaran
-# sessiz bir uyumsuzluk (kapı: backend/server/tests/test_ai_pro_model_muhru.py). Global yerine THREAD-LOCAL:
+# sessiz bir uyumsuzluk (kapı: backend/server/tests/test_ai_pro_model_seal.py). Global yerine THREAD-LOCAL:
 # eş zamanlı koşan hazırlık/seans thread'leri kendi modelini okumaya devam eder.
 _ai_hedef_yerel = _ai_threading.local()
 
@@ -1261,7 +1261,7 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
 #: (Ö.4-Y8). Anlam araştırma bayrağıyla AYNI: yok / boş / bozuk = KAPALI; yalnız `1|true|yes|on` açar. Tezgâhta kabin → EM
 #: çerçevesi doğrulanınca SAHİP onayıyla açılır (TEZGAH-LISTESI §F6). Taşıyıcı (S-AIK.6 açık #1, LN L8): `infra/deploy/device.env`
 #: satırı `=0` (servis kurulumu) + launcher geçişi (`install.rs::ENV_KEDI_AIPRO_SURUS`, varsayılan "0", ortam korunur) — bayrak
-#: yine KAPALI; yokluğu da KAPALI (fail-closed yön). Kapı: backend/server/tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py
+#: yine KAPALI; yokluğu da KAPALI (fail-closed yön). Kapı: backend/server/tests/test_ai_pro_cat_drive_off_by_default_Y142.py
 KEDI_AIPRO_SURUS_BAYRAGI = "PEMF_KEDI_AIPRO_SURUS"
 
 
@@ -1302,7 +1302,7 @@ def _yukle_em_fantom_cv() -> dict:
     (PhantomPredictor / BiLSTM ONNX) SİLİNDİ — sözlük {cfg, cls}; tümör tespiti klasik CV (ağırlıksız).
     """
     # AI-2 (2026-10-12): hocanın fantom v3'ü (T1–T5 sabit kimlik, halka ölçeği, `reliable`, `pemf_valid`) — v1 emekli.
-    from pemf_ai.inference_em_fantom.phantom_cv_v3 import (
+    from pemf_ai.inference_em_phantom.phantom_cv_v3 import (
         PhantomCvPipeline,
         load_cabin_config,
     )
@@ -1347,11 +1347,11 @@ def _yukle_em_petri_cv() -> dict:
 
 
 def _pemf_alanlari(payload: dict, model: str, kosulsuz: bool = False) -> dict:
-    """AI-2: hocanın v2/v3 yanıt alanları + tüketim kapısı (TEK KAYNAK `pemf_ai.cv_ortak.pemf_kapisi`; pemf_ai_service aynısını
+    """AI-2: hocanın v2/v3 yanıt alanları + tüketim kapısı (TEK KAYNAK `pemf_ai.cv_common.pemf_gate`; pemf_ai_service aynısını
     kullanır). `payload` = `result.to_dict()` (NaN-güvenli). Kapı hesaplanamazsa alanlar BOŞ dönmez, FAIL-CLOSED işaret
-    döner: `pemf_valid` False ve `pemf_kapisi.surulebilir` False — arayüz D/P/E'yi "geçersiz" etiketiyle gösterir."""
+    döner: `pemf_valid` False ve `pemf_gate.surulebilir` False — arayüz D/P/E'yi "geçersiz" etiketiyle gösterir."""
     try:
-        from pemf_ai.cv_ortak import pemf_kapisi as _pk
+        from pemf_ai.cv_common import pemf_gate as _pk
 
         _d = _pk.yanit_alanlari(payload, model=model, kosulsuz=kosulsuz)  # T3 · Y189: koşulsuz kip (tek kaynak)
         _d["pemf_kapisi"] = ai_pro_hedef.kapi_cevir(
@@ -1509,12 +1509,12 @@ def _hazirlik_olcum_araligi() -> float:
 
 
 def _kalite_karari(frame) -> str | None:
-    """KA KP2 (istem 112): AI Pro karesinin görüntü kalitesi (`goruntu_kalitesi`) — None (geçti / ölçülemedi) ya da karanlik / parlak /
+    """KA KP2 (istem 112): AI Pro karesinin görüntü kalitesi (`image_quality`) — None (geçti / ölçülemedi) ya da karanlik / parlak /
     bulanik. Ölçüm hatası lokalizasyonu ENGELLEMEZ (kapı bugünkü gibi yalnız hattın kendi kapılarıyla — günlüğe düşer)."""
     try:
-        from pemf_ai.cv_ortak import goruntu_kalitesi
+        from pemf_ai.cv_common import image_quality
 
-        return goruntu_kalitesi.kare_karari(frame)
+        return image_quality.kare_karari(frame)
     except Exception:
         logger.warning("AI Pro: görüntü kalitesi ölçülemedi (kapı uygulanmadı)", exc_info=True)
         return None
@@ -1551,7 +1551,7 @@ def _kapi_fiziksel_eylemi(kapi) -> str:
     dile çevrilmiş) metni; kapı geçtiyse / hesaplanmadıysa / neden fiziksel değilse "" (hocanın kalite nedenleri kendi şeridinde)."""
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
         return ""
-    from pemf_ai.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.cv_common import pemf_gate as _pk
 
     for m in kapi.get("mesajlar") or []:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
@@ -1565,7 +1565,7 @@ def _kapi_fiziksel_kodu(kapi) -> str:
     dallanmasın (metin dile göre değişir); kapı geçtiyse / kod fiziksel değilse ""."""
     if not isinstance(kapi, dict) or kapi.get("surulebilir") is not False:
         return ""
-    from pemf_ai.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.cv_common import pemf_gate as _pk
 
     for m in kapi.get("mesajlar") or []:
         if isinstance(m, dict) and str(m.get("kod") or "") in _pk.FIZIKSEL:
@@ -1790,7 +1790,7 @@ def _localize_organ(frame, organ_id):
 
     ⚠️ Bu ADIN ve 8'li tuple sözleşmesinin korunması bilinçlidir: hazırlık/seans/mobil üç yolu da
     buradan geçer ve 9+ test bu adı monkeypatch'ler. Çağıranlar sonucu YILDIZLI açar (bkz.
-    backend/server/tests/test_ai_pro_seans_dongusu_lokalizasyon.py).
+    backend/server/tests/test_ai_pro_session_loop_localization.py).
     Döner: (localized, x_mm, y_mm, z_mm, reliability, overlay_bgr, ozne_var, guven_dokumu)."""
     return _aktif_saglayici().localize(frame, organ_id)
 
@@ -1909,7 +1909,7 @@ def _drive_coils_ai_pro(D, P) -> list:
     Limit/clamp EKLENMEZ — yalnız mevcut normalize_* yardımcıları (yüzde dönüşümü/0..360 faz).
 
     D1.81 / İG-5.9: SÜRE seans MÜHRÜNDEN (kalan süre) — bayat `_ai_duration_min` globali telde yanlış süre ve erken /
-    geç kesilme demekti. Sürülebilir mühür yoksa HİÇ sürülmez. Niyet nesli çağıranın `estop_mandali.surus_baglami`
+    geç kesilme demekti. Sürülebilir mühür yoksa HİÇ sürülmez. Niyet nesli çağıranın `estop_latch.surus_baglami`
     bağlamından gelir ve `update_coil` onu DURUM KİLİDİ ALTINDA denetler (acil durdurma/durdurma sonrası uçuştaki tur
     reddedilir).
     """
@@ -1991,13 +1991,13 @@ def _ai_pro_kosulari_ac(bobinler: list) -> None:
     ⚠️ OYZ4 (zincir 56 AŞAMA 4 · Y30 bulgusu): kayıt SÜRÜŞ YOLUNDA DEĞİL. Eskiden bobin başına eşzamanlı `_begin_coil_run` sürüş
     döngüsünün İÇİNDEYDİ: ilk turda bobin 2–7'nin START'ı her DB yazımı kadar (kilitli tedavi DB'sinde `busy_timeout` 5 sn × bobin)
     gecikiyor, döngü durdurma denetimine geç varıyordu (ölçüldü: 7 bobin × 0,4 sn yazımda kare 2,93 sn). Artık yazım FIFO kayıt
-    işçisinde BEKLENMEDEN (`dongu_disi_yazim.arka_planda`; sonraki durdurma kapanışı `sirada_calistir` onun ARKASINDA koşar → aç-sonra-
+    işçisinde BEKLENMEDEN (`off_loop_write.arka_planda`; sonraki durdurma kapanışı `sirada_calistir` onun ARKASINDA koşar → aç-sonra-
     kapat sırası korunur). Başlangıç damgası SÜRÜŞ ANINDA alınır (D2.40: kuyrukta bekleme doz kaydına kaymaz); yinelenme denetimi işçide
-    de yapılır (kuyrukta bekleyen iki tur aynı bobine iki koşu açmaz). Kapı: backend/server/tests/test_OYZ4_AI_Pro_kosu_kaydi_SURUS_YOLUNDA_DEGIL.py."""
+    de yapılır (kuyrukta bekleyen iki tur aynı bobine iki koşu açmaz). Kapı: backend/server/tests/test_OYZ4_AI_Pro_run_log_not_on_drive_path.py."""
     if not bobinler:
         return
     try:
-        from pemf_backend.common import dongu_disi_yazim as _kayit_kuyrugu
+        from pemf_backend.common import off_loop_write as _kayit_kuyrugu
         from pemf_backend.session import coil_run_tracker as _crt
 
         with _crt._active_coil_runs_lock:
@@ -2095,10 +2095,10 @@ def _build_ai_pro_percoil(D, P, surulen=(), teldeki=None):
 
 def _ikize_paylas(frame) -> None:
     """DI3 (istem 98 · Y436 "AI Pro okuyucusunu paylaşır"): AI Pro'nun okuduğu karenin REFERANSI dijital ikiz kamera ucuyla paylaşılır
-    (`kabin_kamerasi.paylasilan_kare_yaz` — tek atama, kopya / kodlama YOK; kamera ikinci kez AÇILMAZ, öncelik AI Pro'da). Kanca ne olursa
+    (`cabin_camera.paylasilan_kare_yaz` — tek atama, kopya / kodlama YOK; kamera ikinci kez AÇILMAZ, öncelik AI Pro'da). Kanca ne olursa
     olsun hazırlık / seans döngüsünü durdurmaz."""
     try:
-        kabin_kamerasi.paylasilan_kare_yaz(frame)
+        cabin_camera.paylasilan_kare_yaz(frame)
     except Exception:
         logger.debug("ikiz kare paylasimi atlandi", exc_info=True)
 
@@ -2108,7 +2108,7 @@ def _ikize_paylas(frame) -> None:
 _HAZIRLIK_ISARET_KARE = 3
 #: INC-B-20 (VG-1): kesin olmayan sonuçta (aşağıdaki nedenler / hata) hazırlık başına en çok bu kadar kendiliğinden işaret denetimi.
 _HAZIRLIK_ISARET_AZAMI_DENEME = 3
-#: `kabin_isaret_konumu.guncelle` nedenleri — geçici (görüntü kalitesi · doğrulanmamış tek poz · uç meşgul) → yeniden denenir.
+#: `cabin_marker_pos.guncelle` nedenleri — geçici (görüntü kalitesi · doğrulanmamış tek poz · uç meşgul) → yeniden denenir.
 _ISARET_YENIDEN_NEDENLER = frozenset({"kalite", "aday", "mesgul"})
 #: INC-B-25 (erken inceleme B:G5b-3b DG-4 · B-G5b-3b-4 / -02, Y660): yeniden denemeler arası en az bu kadar sn. KararlilikIzci bir kez tamam
 #: olunca her karede True döner → aralıksız 3 deneme ~1 sn'de tükeniyordu; geçici neden (ışık henüz açılmadı · uç meşgul) o sürede geçmez.
@@ -2118,7 +2118,7 @@ _HAZIRLIK_ISARET_YENIDEN_ARALIK_SN = 3.0
 
 def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
     """UX-080 (istem 136B G5b-3a; LISTE-243 karar 4 "her Hazırla'da kabin işareti denetimi kendiliğinden"): hazırlık önizlemesi kamera
-    KARARLI olunca BİR KEZ kabin işaretlerinden kamera pozunu denetler (`kabin_isaret_konumu.guncelle`, kaynak `hazirlik` — OTOMATİK yol:
+    KARARLI olunca BİR KEZ kabin işaretlerinden kamera pozunu denetler (`cabin_marker_pos.guncelle`, kaynak `hazirlik` — OTOMATİK yol:
     ölçülemeyen sahne referans YAZDIRMAZ, INC-B-5). Kamera oynamışsa (poz farkı > POZ_FARK_MM ya da sahne ölçülüp kaymış) ardışık uyumlu
     çözümle yeni poz yazılır → `kamera_oynamis` kilidi operatör eylemi olmadan kalkar ve hemen yeniden ölçülür; yazılmazsa kilit AYNEN
     (panel nedeni söyler + "İşaretleri denetle ve sürdür"). Kapı GEVŞEMEZ: kare başı sabit sahne denetimi değişmedi; bobin SÜRÜLMEZ.
@@ -2129,7 +2129,7 @@ def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
     if _kedi_modeli_mi(sag):
         return False
     try:
-        from pemf_backend.cabin import kabin_isaret_konumu as kik
+        from pemf_backend.cabin import cabin_marker_pos as kik
 
         kareler = [ilk_kare]
         for _ in range(_HAZIRLIK_ISARET_KARE - 1):
@@ -2151,7 +2151,7 @@ def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
     return ozet.get("neden") in _ISARET_YENIDEN_NEDENLER
 
 
-@yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
+@reply_priority.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
 def _ai_hazirlik_loop():
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
     (cache'i günceller) ama BOBİN SÜRMEZ ve SEANS BAŞLATMAZ (`_active_session`e / `_ai_loop_active`e
@@ -2180,14 +2180,14 @@ def _ai_hazirlik_loop():
         return
     # T2D-2 (Tezgâh-2 #3): sabit `VideoCapture(0)` dahili kamerayı açıyordu → seçili KABİN kamerası, ilk okumadan önce 1920×1080.
     try:
-        cap, _kamera_no = kabin_kamerasi.kamera_ac(cv2)
-    except kabin_kamerasi.KameraSecilmedi as e:
+        cap, _kamera_no = cabin_camera.kamera_ac(cv2)
+    except cabin_camera.KameraSecilmedi as e:
         logger.error(
             "Hazırlık: kabin kamerası SEÇİLMEDİ / kimliği bulunamadı — kamera açılmadı (başka kameraya düşülmez)."
         )
         # AP-23 (ev denemesi 14 Kasım): seçili kamera TAKILI DEĞİLSE kod ayrı (`kamera_bulunamadi`) — eskiden kod `kamera_secilmedi`
         # kalıyor, durum yanıtı metni koddan yeniden üretince kimlik kayboluyor ve "seçilmedi" deniyordu.
-        _bulunamadi = isinstance(e, kabin_kamerasi.KameraBulunamadi)
+        _bulunamadi = isinstance(e, cabin_camera.KameraBulunamadi)
         _ai_hazirlik_hata_kamera = dict(e.secim.get("kimlik") or {}) if _bulunamadi else {}
         _ai_hazirlik_hata_kodu = "kamera_bulunamadi" if _bulunamadi else "kamera_secilmedi"
         _ai_hazirlik_hata = _hazirlik_hata_metni(_ai_hazirlik_hata_kodu, "")
@@ -2214,7 +2214,7 @@ def _ai_hazirlik_loop():
     _okuma_hatasi = 0
     _acma = {"son": 0.0}
     # KA KP5: açılış kararlılığı (ısınmasız ilk kare lokalize edilmez); TE-5: sabit odakta bulanık kalırsa otomatik odak
-    _izci = kabin_kamerasi.KararlilikIzci(cap=cap)
+    _izci = cabin_camera.KararlilikIzci(cap=cap)
     # UX-080: hazırlık başına kendiliğinden işaret denetimi — INC-B-20: kesin sonuca dek, en çok _HAZIRLIK_ISARET_AZAMI_DENEME
     _isaret_denendi = False
     _isaret_deneme = 0
@@ -2261,7 +2261,7 @@ def _ai_hazirlik_loop():
                 # denetim P2): işlem sırasında gelen organ/relocalize isteği YUTULMAZ.
                 _oid = _ai_organ_id
                 _ai_relocalize = False
-                _kayip_damgasi = estop_mandali.kayip_nesli()  # i7-F-1: gözlem LOKALİZASYON BAŞINDA damgalanır
+                _kayip_damgasi = estop_latch.kayip_nesli()  # i7-F-1: gözlem LOKALİZASYON BAŞINDA damgalanır
                 try:
                     # *l_ek: 8. eleman guven_dokumu (2026-08-26) — eski 7'li tuple'lar (test
                     # mock'lari dahil) KIRILMADAN acilir (l_ek bos kalir, dokum None yazilir).
@@ -2382,7 +2382,7 @@ def _kamera_kaybi_stopu(seri: int) -> None:
     (döngü iş parçacığı ölmesin)."""
     _bildir = seri % _AI_LOST_STOP_STREAK == 0
     try:
-        estop_mandali.kayip_nesli_artir(neden="kamera")
+        estop_latch.kayip_nesli_artir(neden="kamera")
     except Exception:
         logger.exception("AI Pro: kayıp nesli artırılamadı (kamera kaybı STOP'u yine gönderilir)")
     try:
@@ -2404,7 +2404,7 @@ def _duraklatma_yuku() -> dict:
     """TE-4 (Y521): panelin okuduğu kayıp duraklatması — {aktif, neden (makine kodu: hedef / kamera / plaka), surusBaslamadi}.
     R4-D.10: `surusBaslamadi` — duraklatma etkin VE bu seansta bobin HİÇ sürülmedi (muhasebe biliyorsa) → panel "Sürüş duraklatıldı"
     yerine nötr başlık gösterir (ayrıntı zaten "sürüş BAŞLAMADI" diyordu); bilinmiyorsa False (eski başlık)."""
-    d = estop_mandali.kayip_duraklatmasi()
+    d = estop_latch.kayip_duraklatmasi()
     aktif = bool(d["aktif"])
     baslamadi = aktif and _surus_muhasebesi.surdu_mu(_muhasebe_sid()) is False
     return {"aktif": aktif, "neden": str(d["neden"] or ""), "surusBaslamadi": baslamadi}
@@ -2473,7 +2473,7 @@ def _kamera_yeniden_ac(cap, acma: dict):
     except Exception:
         logger.debug("AI Pro: kopuk kamera bırakılamadı", exc_info=True)
     try:
-        yeni, no = kabin_kamerasi.kamera_ac(cv2)
+        yeni, no = cabin_camera.kamera_ac(cv2)
     except Exception:
         logger.warning("AI Pro: kabin kamerası yeniden açılamadı (seçim / sürücü)", exc_info=True)
         return cap
@@ -2490,7 +2490,7 @@ def _kamera_yeniden_ac(cap, acma: dict):
 def _yeniden_ac_izle(cap, acma: dict, izci):
     """KA KP4 + KP5: kopuk kamerayı yeniden aç; yeni kamera açıldıysa kararlılık izcisi de baştan (ısınmasız ilk kare ölçülmez)."""
     yeni = _kamera_yeniden_ac(cap, acma)
-    return yeni, (izci if yeni is cap else kabin_kamerasi.KararlilikIzci(cap=yeni))
+    return yeni, (izci if yeni is cap else cabin_camera.KararlilikIzci(cap=yeni))
 
 
 def _kalite_dondu_mu(frame) -> bool:
@@ -2501,9 +2501,9 @@ def _kalite_dondu_mu(frame) -> bool:
 def _isaret_zorla(frame) -> None:
     """KA KP5: seans döngüsünde kalite dönünce kabin işaret pozunu aralık beklemeden dene (hata sürüşü DURDURMAZ)."""
     try:
-        from pemf_backend.cabin import kabin_isaret_konumu
+        from pemf_backend.cabin import cabin_marker_pos
 
-        kabin_isaret_konumu.surus_karesi(
+        cabin_marker_pos.surus_karesi(
             frame,
             {"indeks": ai_pro_hedef.secili_kamera_indeksi(), "kimlik": ai_pro_hedef.secili_kamera_kimligi()},
             zorla=True,
@@ -2512,7 +2512,7 @@ def _isaret_zorla(frame) -> None:
         logger.warning("AI Pro: kalite dönünce işaret pozu tazelenemedi", exc_info=True)
 
 
-@yanit_onceligi.api_oncelikli  # R4-B.4 / TE-10: seans döngüsü de aynı (ACİL DURDUR seans sürerken en kritik)
+@reply_priority.api_oncelikli  # R4-B.4 / TE-10: seans döngüsü de aynı (ACİL DURDUR seans sürerken en kritik)
 def _ai_pro_loop(dongu_muhru=None):
     """Sunucu kameralı AI Pro kapalı döngüsü.
 
@@ -2535,7 +2535,7 @@ def _ai_pro_loop(dongu_muhru=None):
     def _dongu_gecerli() -> bool:
         if dongu_muhru is None:
             return True
-        return dongu_muhru.get("dongu") == _ai_dongu_no and not estop_mandali.baslatma_engeli(_nesil)
+        return dongu_muhru.get("dongu") == _ai_dongu_no and not estop_latch.baslatma_engeli(_nesil)
 
     # WEB handoff (2026-08-25): hazırlık önizlemesi kamerayı henüz bırakıyor olabilir (join,
     # kesintisiz ~4 sn'lik bir lokalizasyonu aşabilir) → açılışı birkaç kez DENE (0,5 sn arayla) ki
@@ -2552,14 +2552,14 @@ def _ai_pro_loop(dongu_muhru=None):
 
     # T2D-2 (Tezgâh-2 #3): seçili KABİN kamerası (sabit 0 değil), ilk okumadan önce 1920×1080; seçim yoksa açılmaz.
     try:
-        cap, _kamera_no = kabin_kamerasi.kamera_ac(cv2)
+        cap, _kamera_no = cabin_camera.kamera_ac(cv2)
         for _ in range(5):
             if cap.isOpened():
                 break
             cap.release()
             time.sleep(0.5)
-            cap, _kamera_no = kabin_kamerasi.kamera_ac(cv2)
-    except kabin_kamerasi.KameraSecilmedi:
+            cap, _kamera_no = cabin_camera.kamera_ac(cv2)
+    except cabin_camera.KameraSecilmedi:
         logger.error(
             "Kabin kamerası SEÇİLMEDİ / kimliği bulunamadı — AI Pro kamerası açılmadı (başka kameraya düşülmez). AI Pro durduruluyor."
         )
@@ -2578,7 +2578,7 @@ def _ai_pro_loop(dongu_muhru=None):
     _lost_streak = 0  # ardisik hedef-kaybi sayaci (bkz. _AI_LOST_STOP_STREAK)
     _okuma_hatasi = 0  # GB-B1 (GI3): ardışık kamera okuma hatası (False ya da istisna) sayacı
     _acma = {"son": 0.0}  # KA KP4: kopuk kamerayı yeniden açma kısıtı (döngüye yerel)
-    _izci = kabin_kamerasi.KararlilikIzci(cap=cap)  # KA KP5: açılış kararlılığı (TE-5: odak yedeği)
+    _izci = cabin_camera.KararlilikIzci(cap=cap)  # KA KP5: açılış kararlılığı (TE-5: odak yedeği)
     # C2-1.1: döngü KENDİ süre sayacıyla bittiyse kapanış "Tamamlandı" yazar (kesinti DEĞİL; süre bekçisiyle aynı sebep).
     _sure_doldu = False
     # Y300 (ODD B-1): sabit numune toleransı — kedi hattında `_sabit_numune` False, aşağıdaki değişkenler KULLANILMAZ.
@@ -2587,7 +2587,7 @@ def _ai_pro_loop(dongu_muhru=None):
     _son_dogrulama = time.monotonic()  # seans başı = pencere başı (ilk ölçüm beklenir)
     _tolerans_neden = ""  # pencere doldu → STOP gönderildi; panelde gösterilen neden ("" = yok)
     # TE-4 (Y521): operatörün Sürdür sayacı — değişince kayıp sayacı / sabit numune penceresi TAZE başlar.
-    _son_surdurme = estop_mandali.kayip_duraklatmasi()["surdurme"]
+    _son_surdurme = estop_latch.kayip_duraklatmasi()["surdurme"]
     _duraklatma_turu = 0  # TE-4: duraklatmadaki tur sayısı (teyitsiz STOP bildirimi N turda bir)
     _surus_muhasebesi.basla(_muhasebe_sid())  # YS2 a (B1): seans kaydının gerçek sürüş süresi / dozu / durdurma nedeni
     while _ai_loop_active and _dongu_gecerli():
@@ -2680,9 +2680,9 @@ def _ai_pro_loop(dongu_muhru=None):
                     # lokalizasyon "too many values to unpack" ile aşağıdaki except'e düşüyor,
                     # localized=False kalıyor ve bobin HİÇ sürülmüyordu (onaylı seans "aktif"
                     # görünürken tedavi uygulanmıyor; 3. turda yanıltıcı "hedef kaybı" STOP'u).
-                    # Kapı: backend/server/tests/test_ai_pro_seans_dongusu_lokalizasyon.py (yıldızsız açılım → KIRMIZI).
+                    # Kapı: backend/server/tests/test_ai_pro_session_loop_localization.py (yıldızsız açılım → KIRMIZI).
                     # 1-C inceleme i7-F-1: gözlem LOKALİZASYON BAŞINDAKİ kayıp nesliyle damgalanır (kare bu andan).
-                    _kayip_damgasi = estop_mandali.kayip_nesli()
+                    _kayip_damgasi = estop_latch.kayip_nesli()
                     # KA KP2: kalite kalan kare LOKALİZE EDİLMEZ = doğrulanamayan tur (tolerans / kayıp / STOP kuralı AYNEN)
                     _kalite = _kalite_karari(frame)
                     lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ_kalite_kapili(frame, _oid, _kalite)
@@ -2740,7 +2740,7 @@ def _ai_pro_loop(dongu_muhru=None):
             _gosterim_oid = _c_oid if (localized and isinstance(_c_oid, int) and _c_oid >= 0) else _ai_organ_id
             # ⚠️ TE-4 (Y521): KAYIP DURAKLATMASI — kayıp STOP'undan sonra kaynak (kamera / hedef / plaka) dönse de sürülmez;
             # yalnız operatörün Sürdür'ü kaldırır. Sürdür sonrası kayıp sayacı + sabit numune penceresi TAZE başlar.
-            _durak = estop_mandali.kayip_duraklatmasi()
+            _durak = estop_latch.kayip_duraklatmasi()
             if _durak["surdurme"] != _son_surdurme:
                 _son_surdurme = _durak["surdurme"]
                 _lost_streak = _duraklatma_turu = 0
@@ -2751,7 +2751,7 @@ def _ai_pro_loop(dongu_muhru=None):
             # ⚠️ 1-C inceleme i7-F-1: bir hedef-kaybı STOP'undan ESKİ "bulundu" gözlemi (ör. STOP'tan sonra biten uçuştaki
             # lokalizasyon) BULUNDU SAYILMAZ: sürülmez, kayıp sayılır. Asıl kapı sürüşte (HC, durum kilidi altında) — TE-4
             # duraklatmasını da o kapı uygular (`gozlem_engeli`).
-            _bulundu = bool(localized) and not estop_mandali.gozlem_engeli(kayip_damgasi)
+            _bulundu = bool(localized) and not estop_latch.gozlem_engeli(kayip_damgasi)
             # ⚠️ D1.60 (A-16, 2. katman): yalnız ONAYLANAN hedef sürülür (`/start`ın döngü mührü). Mühür dışı hedefin
             # koordinatı "hedef yok" sayılır → sürülmez, N turda STOP. Mühürsüz eski çağıranlar (`dongu_muhru` None) aynen.
             _surulebilir_hedef = (
@@ -2791,7 +2791,7 @@ def _ai_pro_loop(dongu_muhru=None):
                     # onu DURUM KİLİDİ ALTINDA denetler → bayatsa reddedilir. Sonra döngü de çıkar.
                     # i7-F-1: gözlem damgası da taşınır — tahmin sırasında kayıp STOP'u geldiyse `update_coil` kilit altında
                     # reddeder.
-                    with estop_mandali.surus_baglami(_nesil), estop_mandali.gozlem_baglami(kayip_damgasi):
+                    with estop_latch.surus_baglami(_nesil), estop_latch.gozlem_baglami(kayip_damgasi):
                         _surulen = _drive_coils_ai_pro(D, P) or []
                     if _surulen:
                         _canli_e_odak()  # ODK6: canlı E = bu turda sürülen ODAK planının CST E'si
@@ -2822,7 +2822,7 @@ def _ai_pro_loop(dongu_muhru=None):
                         # Son onaylı plan AYNI kapılarla sürer: niyet nesli (acil durdurma / durdurma sonrası red) + son
                         # doğrulanmış gözlemin kayıp damgası (arada bir kayıp STOP'u geldiyse `update_coil` reddeder).
                         D, P, _plan_damgasi = _son_plan
-                        with estop_mandali.surus_baglami(_nesil), estop_mandali.gozlem_baglami(_plan_damgasi):
+                        with estop_latch.surus_baglami(_nesil), estop_latch.gozlem_baglami(_plan_damgasi):
                             _surulen = _drive_coils_ai_pro(D, P) or []
                         if _surulen:
                             _surus_muhasebesi.surdu(_muhasebe_sid())
@@ -2853,7 +2853,7 @@ def _ai_pro_loop(dongu_muhru=None):
                     _bildir = _lost_streak % _AI_LOST_STOP_STREAK == 0
                     try:
                         # uçuştaki "bulundu" gözlemleri bu STOP'tan SONRA süremez + TE-4 duraklatması kurulur
-                        estop_mandali.kayip_nesli_artir(neden="hedef")
+                        estop_latch.kayip_nesli_artir(neden="hedef")
                     except Exception:
                         logger.exception("AI Pro: kayıp nesli artırılamadı (STOP yine gönderilir)")
                     try:
@@ -3004,7 +3004,7 @@ def _ai_pro_loop(dongu_muhru=None):
             # süresi dolan T-8 seansından sonra yeni hazırlık eski referansla "Plaka seansın başındaki yerinden kaydı" diyordu.
             # Kilit İÇİNDE: yeni seans ayarını aynı kilitle kurar (`_atla` değilken araya yeni seans giremez).
             _sabit_numune_referansini_birak()
-        _yetki_gecerli = dongu_muhru is None or estop_mandali.mandalli_mi() or not estop_mandali.baslatma_engeli(_nesil)
+        _yetki_gecerli = dongu_muhru is None or estop_latch.mandalli_mi() or not estop_latch.baslatma_engeli(_nesil)
         if not _atla and _yetki_gecerli:
             try:
                 import pemf_backend.api.api_server as _api_k
@@ -3429,7 +3429,7 @@ def approve_ai_pro(payload: AiApprovalPayload, request: Request):
     kanıtsız kayıtlı-hekim beyanı → sahipsiz; operatörsüz klinikte beyan — Kural 2). Seansın sahibi `/start`ta bu
     mühürden okunur. Eskiden tünelden ANONİM bir istek kayıtlı bir hekimin adıyla mühür basıp tedaviyi başlatıyordu
     (ölçüldü). SAHİP KARARI D-2.2: `/api/ai/pro/*` tünelden kimliksiz erişilebilir — ERİŞİM SINIFI DEĞİŞMEZ (onay 200
-    kalır, mühür '' olur, başlatma sürer). Kapı: backend/server/tests/test_kayit_atfi_COZUMLENMIS_operator_D241.py."""
+    kalır, mühür '' olur, başlatma sürer). Kapı: backend/server/tests/test_record_credits_known_operator_D241.py."""
     from pemf_backend.ai import ai_approval
     from pemf_backend.security.auth import cozumlenmis_operator
 
@@ -3465,7 +3465,7 @@ def reject_ai_pro(payload: AiApprovalPayload, request: Request):
         raise HTTPException(status_code=409, detail=str(e)) from None
     # S-F2-1.2 (2-F incelemesi · Y123 · C2-1.14): onay penceresi "Red gerekçesi (kayda geçer)" diyor — karar kaydı yazılamazsa ret yine
     # 200 (tedavi BAŞLAMAZ, akış durmaz) ama yanıt bunu SÖYLER; arayüz hekimi uyarır.
-    # Kapı: backend/server/tests/test_ai_pro_red_GEREKCE_KAYDEDILDI_mi_soyler_SF212.py
+    # Kapı: backend/server/tests/test_ai_pro_reject_tells_if_rationale_saved_SF212.py
     kaydedildi = _kaydet_onay_izi("ai_proposal_rejected", rec)
     return {"status": "success", "proposalId": rec["id"], "gerekceKaydedildi": kaydedildi}
 
@@ -3501,7 +3501,7 @@ def _kaydet_onay_izi(olay: str, rec: dict) -> bool:
         logger.warning("AI onay denetim izi yazılamadı (%s)", olay, exc_info=True)
     # ⚠️ Y119 (S-C.1): kararın kendisi ve ret gerekçesi METNİ şifreli DB'nin AI Pro karar tablosuna — iz metinsiz kalır (yukarıda).
     # Ayrı try: biri düşerse öteki yine yazılır; ikisi de kararı (ve tedaviyi) DURDURMAZ. Onay penceresi "Red gerekçesi (kayda
-    # geçer)" diyor — C2-1.14. Kapı: backend/server/tests/test_ai_pro_red_gerekcesi_KARAR_TABLOSUNDA_Y119.py
+    # geçer)" diyor — C2-1.14. Kapı: backend/server/tests/test_ai_pro_reject_reason_decision_table_Y119.py
     try:
         from pemf_backend.api.api_server import _get_treatment_db
 
@@ -3525,8 +3525,8 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
     # ⚠️ D1.81 (B-5.3 · Y4): START NİYETİ isteğin VARIŞ anındaki nesli taşır (`api_server._SurusNiyetiVarisDamgasi`,
     # i1-F2); seans mührüne yazılır ve döngü / `/frame` bütün sürüşlerini bu nesille yapar. Başlatma sürerken gelen
     # durdurma/acil durdurma bu seansı doğmadan bayatlatır.
-    _niyet_nesli = estop_mandali.niyet_nesli()
-    _giris_engeli = estop_mandali.baslatma_engeli(_niyet_nesli)
+    _niyet_nesli = estop_latch.niyet_nesli()
+    _giris_engeli = estop_latch.baslatma_engeli(_niyet_nesli)
     if _giris_engeli:
         raise HTTPException(status_code=409, detail=_giris_engeli)
     # Güncelleme uygulanıyorken otonom AI Pro tedavisi BAŞLATMA: installer servisi durdurup
@@ -3541,7 +3541,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
     except Exception:
         pass
     # T2D-2: sunucu kamerası döngüsü kabin kamerası seçilmeden başlamaz — onay TÜKETİLMEDEN, eylem söyleyen 409.
-    if kabin_kamerasi.secili_kamera() is None:
+    if cabin_camera.secili_kamera() is None:
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hazirlik.kameraSecilmedi"))
     # ── SERT KAPI (2026-08-06 sahip kararı): ONAYSIZ OTONOM TEDAVİ BAŞLAMAZ ────────────
     # Uygulanacak parametreler onaylananın MÜHÜRLÜ kopyasından okunur → "onayı al, başka parametreyle sür"
@@ -3624,7 +3624,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
             # panelini kapatınca başkasının seansına /stop göndermesin (ownedRef <3sn drift kapanır).
             # D1.E06 (b): onay TÜKETİLMEZ (başlamayan tedavi).
             return {"status": "success", "message": "Already running", "ownerClientId": _ai_owner_client}
-        _engel = estop_mandali.baslatma_engeli(_niyet_nesli)
+        _engel = estop_latch.baslatma_engeli(_niyet_nesli)
         if _engel:
             raise HTTPException(status_code=409, detail=_engel)
         try:
@@ -3659,7 +3659,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         _ai_relocalize = True  # başlangıçta hemen cat_organ lokalizasyonu yap
         _kapi_ardisik_sifirla()  # KA KP9: seans başında kapı iletisi sayacı taze
         # TE-4 (Y521): önceki seansın kayıp duraklatması yeni (hekim onaylı) seansı kilitlemez.
-        estop_mandali.kayip_duraklatmasini_sifirla()
+        estop_latch.kayip_duraklatmasini_sifirla()
         # Kilit sırası _ai_loop_lock → _ai_cache_lock (hazırlık ucuyla aynı; ters sıra depoda YOK).
         with _ai_cache_lock:
             _ai_organ_cache["localized"] = False
@@ -3714,7 +3714,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         logger.exception("start_ai_session failed")
     # D1.81: başlatma sürerken durdurma / acil durdurma geldiyse döngü BAŞLATILMAZ (seans doğmadan bayat). Onay
     # tüketildi: durdurmadan sonra eski onayla yeniden başlatılamaması güvenli yöndür (yeni öneri gerekir).
-    _engel = estop_mandali.baslatma_engeli(_niyet_nesli)
+    _engel = estop_latch.baslatma_engeli(_niyet_nesli)
     if _engel:
         _dongu_bayragini_indir(_dongu_muhru)
         try:
@@ -3850,13 +3850,13 @@ def stop_ai_pro():
     # ⚠️ OYZ (zincir 56 AŞAMA 3 · C2-1.3): OTB T-10'dan beri AI Pro sürüşü bobin ÇALIŞMA KAYDI (coil run) açar; kapanışları eskiden
     # `_stop_session_coils` içinde bu iş parçacığında EŞZAMANLI yazılıyordu → kilitli tedavi DB'sinde yanıt 67 sn bekledi (ölçüldü).
     # Artık satır kapanışıyla AYNI kayıt kuyruğunda, satırdan ÖNCE (elle durdurmadaki sıra) — STOP yukarıda gitti.
-    from pemf_backend.common import dongu_disi_yazim as _kayit_kuyrugu
+    from pemf_backend.common import off_loop_write as _kayit_kuyrugu
 
     def _durdurma_kayitlari() -> None:
         # ⚠️ OYZ4 (zincir 56 AŞAMA 4 · D5 kalıcı kilit): ÖNCE seans satırı — `_finalize_session_db` kilitte SINIRLI yeniden dener ve
         # satırla birlikte seansın açık bobin çalışma kayıtlarını da kapatır (`acik_kosulari_kapat`); SONRA bobin başına koşu kaydı +
         # özet. Eskiden 8 koşu önce tek tek yazılıyordu: kalıcı kilitte her biri `busy_timeout` (5 sn) × 2 bekleyip kayıt kuyruğunu
-        # 35 sn'nin çok üstünde tutuyordu (`test_seans_KAPANISI_uzun_kilitte_DUSMEZ_D5` KARŞIT kırmızıydı). Kapanış bütçesi
+        # 35 sn'nin çok üstünde tutuyordu (`test_session_close_not_lost_long_lock_D5` KARŞIT kırmızıydı). Kapanış bütçesi
         # (`KAPANIS_KILIT_SURESI_SN`) tükendiyse kalan koşular DB'ye yazılmadan bellekten düşer (satırla kapandı / açılış kurtarması).
         _bas = time.monotonic()
         if _elle_kapanacak is not None:
@@ -3932,11 +3932,11 @@ def ai_pro_surdur(payload: AiProSurdurPayload):
     _muhur = _ai_pro_surus_muhru()
     if _muhur is None:
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurSeansYok"))
-    _engel = estop_mandali.baslatma_engeli(_muhur["nesil"])
+    _engel = estop_latch.baslatma_engeli(_muhur["nesil"])
     if _engel:
         raise HTTPException(status_code=409, detail=_engel)
-    _onceki = estop_mandali.kayip_duraklatmasi()
-    if not estop_mandali.kayip_surdur():
+    _onceki = estop_latch.kayip_duraklatmasi()
+    if not estop_latch.kayip_surdur():
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurDuraklatmaYok"))
     # Mobil kare sayacı taze başlar (onaydan önceki "sürülemedi" kareleri yeni bir duraklatma kurmasın) + hemen yeniden ölç.
     with _frame_kayip_kilit:
@@ -4032,8 +4032,8 @@ def calibrate_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
 # Akış: kare al (kabin kamerası, sunucuda saklanır) → 4 köşeye dokun + sol / ön cm + lens → hesapla → kaydet (lens > 2 cm farkta AÇIK onay)
 # → doğrula (plaka başka yerde, 2 köşe) → fantom ayarı. Kayıt / doğrulama / fantom ayarı DENETİM İZİNE (append-only session_events).
 # ⚠️ Seans sürerken kalibrasyon DEĞİŞTİRİLMEZ (hedefler kayar) → 409. ACİL DURDUR bu uçlara bağlı DEĞİL (Ö.4-Y8).
-from pemf_backend.cabin import kabin_kalibrasyon_paketi as _kk_paket_uclari  # noqa: E402
-from pemf_backend.cabin import kabin_kalibrasyonu as _kk_uclari  # noqa: E402
+from pemf_backend.cabin import cabin_calibration_pack as _kk_paket_uclari  # noqa: E402
+from pemf_backend.cabin import cabin_calibration as _kk_uclari  # noqa: E402
 
 ai_router.include_router(_kk_uclari.router)
 # KK1 (istem 65, Y323): kabin kalibrasyonu DIŞA / İÇE AKTARMA (tek zip, bayt bayt + sha256 künyesi) + kabin kimliği onayı — aynı yetki.
@@ -4073,7 +4073,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
             detail=ceviri.t("ai.pro.hata.sahipDegilHedef"),
         )
     # T2D-2: kabin kamerası seçilmediyse önizleme hiç başlamaz — eylem söyleyen 409 (panel 120 sn boş önizleme beklemesin).
-    if kabin_kamerasi.secili_kamera() is None:
+    if cabin_camera.secili_kamera() is None:
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hazirlik.kameraSecilmedi"))
 
     # ⚠️ MUTASYON KİLİT İÇİNDE + AKTİFLİK KONTROLÜNDEN SONRA (2026-09-08 düzeltmesi):
@@ -4084,7 +4084,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload()):
     # (2026-08-06 "organ/süre gövdeden değil mühürden okunur" kararının yan kapısı).
     # ⚠️ 200 yerine 409: sessiz başarı panelde de zararlıydı — `AiProPanel` yanıtı truthy görüp
     # `setHazirlik(true)` yapıyor ve hiç gelmeyecek önizlemeyi 120 sn bekliyordu (B3 dersi).
-    # Kapı: backend/server/tests/test_ai_pro_hazirlik_mutasyon_kilidi.py (mutasyonu kilit öncesine taşı → KIRMIZI).
+    # Kapı: backend/server/tests/test_ai_pro_prep_mutation_lock.py (mutasyonu kilit öncesine taşı → KIRMIZI).
     # ⚠️ ATOMİK (adversaryal inceleme MAJOR-2 TOCTOU): _ai_loop_active + _ai_hazirlik_active kontrolü
     # VE thread spawn'ı AYNI _ai_loop_lock içinde. Eskiden _ai_loop_active kilit DIŞINDA okunuyordu →
     # eş-zamanlı /ai/pro/start ile çift VideoCapture(0) açılabiliyordu (kilit tam bunu önlemek içindi).
@@ -4258,7 +4258,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK) -> No
     gözlemle) sürer. Yinelenen STOP'ta bildirim/günlük N karede bir."""
     _bildir = seri % _AI_LOST_STOP_STREAK == 0
     try:
-        estop_mandali.kayip_nesli_artir(neden="hedef")
+        estop_latch.kayip_nesli_artir(neden="hedef")
     except Exception:
         logger.exception("AI Pro /frame: kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -4323,7 +4323,7 @@ async def ai_pro_frame(
             # bayragini ONCE tuket (islem sirasinda gelen yeni istek yutulmasin).
             _oid = _ai_organ_id
             _ai_relocalize = False
-            _kayip_damgasi = estop_mandali.kayip_nesli()  # i7-F-1: gözlem LOKALİZASYON BAŞINDA damgalanır
+            _kayip_damgasi = estop_latch.kayip_nesli()  # i7-F-1: gözlem LOKALİZASYON BAŞINDA damgalanır
             # *l_ek: 8. eleman guven_dokumu (2026-08-26) — geriye-uyumlu acilim (7'li tuple'da None).
             try:
                 lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = await asyncio.to_thread(_localize_organ, img, _oid)
@@ -4394,7 +4394,7 @@ async def ai_pro_frame(
 
         # ⚠️ 1-C inceleme i7-F-1: bir hedef-kaybı STOP'undan ESKİ "bulundu" gözlemi (STOP'tan sonra biten uçuştaki
         # lokalizasyonun önbelleğe yazdığı) BULUNDU SAYILMAZ — sürülmez ve kayıp sayılır.
-        _bulundu = bool(localized) and not estop_mandali.gozlem_engeli(kayip_damgasi)
+        _bulundu = bool(localized) and not estop_latch.gozlem_engeli(kayip_damgasi)
         # Gösterilen organ = sürülen organ (koordinat bulunduysa); yoksa seçili hedef.
         _gosterim_oid = _c_oid if (localized and isinstance(_c_oid, int) and _c_oid >= 0) else _ai_organ_id
         # ⚠️ D1.60 (A-16, 2. katman): yalnız MÜHÜRDEKİ hedef sürülür. Küresel hedef `/organ` dışında bir yolla değişse
@@ -4409,7 +4409,7 @@ async def ai_pro_frame(
         if session_active and not is_foreign and not _surulebilir_hedef:
             _seri = _frame_hedef_durumu(_muhur, False)
             if _seri >= _AI_LOST_STOP_STREAK:
-                _durakta = estop_mandali.kayip_duraklatmasi()["aktif"]
+                _durakta = estop_latch.kayip_duraklatmasi()["aktif"]
                 await _frame_kayip_stopu(
                     "kayıp duraklatması — Sürdür bekleniyor" if _durakta else "hedef bulunamadı", _seri
                 )
@@ -4435,12 +4435,12 @@ async def ai_pro_frame(
             # için MQTT de) → event-loop'u bloklardi (es-zamanli /emergency_stop yaniti gecikir). to_thread'e al.
             # D1.81: niyet nesli bağlamı `to_thread` iş parçacığına kopyalanır; `update_coil` onu kilit altında denetler.
             # i7-F-1: gözlem damgası da taşınır — tahmin sırasında kayıp STOP'u geldiyse sürüş kilit altında reddedilir.
-            with estop_mandali.surus_baglami(_muhur["nesil"]), estop_mandali.gozlem_baglami(kayip_damgasi):
+            with estop_latch.surus_baglami(_muhur["nesil"]), estop_latch.gozlem_baglami(kayip_damgasi):
                 _surulen = await asyncio.to_thread(_drive_coils_ai_pro, D, P) or []
             # Sürüş GEÇERLİ kaldı mı (tahmin/sürüş sırasında durdurma ya da kayıp STOP'u geldiyse donanım reddetti).
             # D1.84: en az bir bobin telde KABUL edilmediyse "sürüldü" denmez.
             _surdu = bool(_surulen) and not (
-                estop_mandali.baslatma_engeli(_muhur["nesil"]) or estop_mandali.gozlem_engeli(kayip_damgasi)
+                estop_latch.baslatma_engeli(_muhur["nesil"]) or estop_latch.gozlem_engeli(kayip_damgasi)
             )
             if _surdu:
                 _canli_e_odak()  # ODK6: canlı E = bu karede sürülen ODAK planının CST E'si
@@ -4629,7 +4629,7 @@ async def analyze_thermal(
         # (akromatik / kararsız) sonuç bunu SÖYLER — arayüz yalnız gösterir (`ai/image_domain.termal_girdi_dogrulamasi`).
         from pemf_backend.ai import image_domain as _imgdom
 
-        girdi_dogrulama = ai_kapi_metni.termal_dogrulama_cevir(_imgdom.termal_girdi_dogrulamasi(img))
+        girdi_dogrulama = ai_gate_text.termal_dogrulama_cevir(_imgdom.termal_girdi_dogrulamasi(img))
 
         def _load_thermal():
             from pemf_ai.cat_thermal.inference_cat_thermal import CatThermalPredictor
@@ -4800,7 +4800,7 @@ async def analyze_em_fantom(
     image_base64: str = Form(None),
     phantom_length_cm: float = Form(None),
     # T3 · Y189 (sahip + Çağlar Hoca): KOŞULSUZ kip — PEMF kapısının engelleyici / yeniden-çekim / güvenilmez nedenleri
-    # sonucu "kullanılamaz" yapmaz, uyarı olarak gösterilir (`pemf_kapisi.atlanan`). Varsayılan KOŞULLU.
+    # sonucu "kullanılamaz" yapmaz, uyarı olarak gösterilir (`pemf_gate.atlanan`). Varsayılan KOŞULLU.
     kosulsuz: bool = Form(False),
 ):
     """Fantom Tümör Analizi (phantom_cv_v3 — hocanın v3'ü, AI-2).
@@ -4905,7 +4905,7 @@ async def analyze_em_petri(
     petri_diameter_cm: float = Form(None),
     # ── ARAYÜZDEN AYARLANABİLİR (sahip talebi 2026-09-09) ───────────────────────────────
     # Hepsi opsiyonel; verilmeyen alan boru hattı varsayılanında kalır. Sınırlar ve çözüm
-    # TEK KAYNAK: backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py (mikroservis ucu da onu kullanır).
+    # TEK KAYNAK: backend/ai/src/pemf_ai/inference_petri_dish/petri_config.py (mikroservis ucu da onu kullanır).
     yolo_conf: float = Form(None),
     yolo_iou: float = Form(None),
     resize_max: float = Form(None),
@@ -4914,7 +4914,7 @@ async def analyze_em_petri(
     plaus_area_frac: float = Form(None),
     plaus_guard: bool = Form(None),
     # AI-2 (hocanın petri v2'si): kip + laboratuvar protokolü. Verilmezse YAML `multiwell:` (24'lük plaka, A1 auto,
-    # kontrol yok). plate_type 0 = tekil petri kapları (eski YOLO kipi). Doğrulama TEK KAYNAK: petri_ayar.
+    # kontrol yok). plate_type 0 = tekil petri kapları (eski YOLO kipi). Doğrulama TEK KAYNAK: petri_config.
     plate_type: int = Form(None),
     control_healthy: str = Form(None),
     control_cancer: str = Form(None),
@@ -4954,11 +4954,11 @@ async def analyze_em_petri(
     try:
         # Sınır doğrulaması İKİ DALIN DA ÖNÜNDE: uç auth-muaf ve curl ile doğrudan çağrılabilir,
         # yani arayüz doğrulaması atlanabilir (resize_max=1 görüntüyü tek piksele indirir,
-        # yolo_conf=0 on binlerce sahte tespit üretir). petri_ayar pemf_ai'de çünkü aynı kuralı
+        # yolo_conf=0 on binlerce sahte tespit üretir). petri_config pemf_ai'de çünkü aynı kuralı
         # backend/ai/src/pemf_ai_service/app.py::infer_em_petri de uygular — kopyalanırsa sürüklenir.
         # ⚠️ Fonksiyon içi import: petri_cv_v2 paketini modül seviyesinde çekmek her açılışta
         # onnxruntime/ultralytics zincirini yükletirdi (bkz. _PETRI_NOT_PLATE notu).
-        from pemf_ai.inference_petri_dish import petri_ayar as _pa
+        from pemf_ai.inference_petri_dish import petri_config as _pa
 
         try:
             _ayar = _pa.coz(
@@ -5263,7 +5263,7 @@ class KidneyDiseaseInput(BaseModel):
     explain: bool = False
 
 
-# ⚠️ CKD ASGARİ GİRDİ KURALI `ai/klinik_asgari.py`ye TAŞINDI (denetim 2026-08-17): sabitler
+# ⚠️ CKD ASGARİ GİRDİ KURALI `ai/clinical_min.py`ye TAŞINDI (denetim 2026-08-17): sabitler
 # (`CKD_MIN_ALAN`, `CKD_CEKIRDEK`, `CKD_ETIKET`) ve kapı gövdesi artık orada, çünkü `:8100`
 # transportu da AYNI nesneyi çağırmak zorunda. Burada İKİNCİ bir kopya BIRAKILMADI — iki kaynak
 # kalırsa biri sessizce kayar (bu bulgunun kök nedeni tam olarak iki transportun ayrışmasıydı).
@@ -5278,7 +5278,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
     Model EXE'ye gömülü (<5MB); CPU. Foto/CSV DEĞİL — form girişi.
 
     ⚠️ ASGARİ GİRDİ ZORUNLU (2026-08-07): boş/yetersiz istek 422 ile reddedilir;
-    bkz. `pemf_backend.ai.klinik_asgari.CKD_MIN_ALAN`.
+    bkz. `pemf_backend.ai.clinical_min.CKD_MIN_ALAN`.
     """
     features = data.model_dump() if hasattr(data, "model_dump") else data.dict()
     # XAI bayrağını klinik alanlardan AYIR (total_fields=24 şeffaflık sözleşmesi bozulmasın).
@@ -5286,7 +5286,7 @@ async def analyze_kidney_disease(data: KidneyDiseaseInput, _res=Depends(require_
     try:
         dolu = _ckd_kapisi(features)
     except _AsgariGirdiYok as ag:
-        raise HTTPException(status_code=422, detail=ai_kapi_metni.asgari_metni(ag)) from None
+        raise HTTPException(status_code=422, detail=ai_gate_text.asgari_metni(ag)) from None
     try:
         if ai_service_enabled():
             return await delegate_json("kidney_disease", {**features, "explain": explain})
@@ -5391,7 +5391,7 @@ async def analyze_cat_sound(
         # Audit P2: ffmpeg sertleştir — -protocol_whitelist file (HLS/concat SSRF engelle), -nostdin,
         # -t 30 (girdi okuma süresi cap), -fs (çıktı WAV boyut cap) → uzun/kötücül medya disk-dolumu+SSRF keser.
         proc = await asyncio.to_thread(
-            lambda: __import__('pemf_backend.common.gizli_surec', fromlist=['calistir']).calistir(
+            lambda: __import__('pemf_backend.common.hidden_process', fromlist=['calistir']).calistir(
                 [
                     ff,
                     "-nostdin",
@@ -5421,7 +5421,7 @@ async def analyze_cat_sound(
         # duygusu; "kedi değil" sınıfı YOK → softmax sessizliğe bile mutlaka bir duygu atar.
         # Sahip boş bir kayıt analiz edince "Resting" sonucu alıyordu (ölçüldü: %16,7 — şans
         # %10, yani model aslında hiçbir şey söylemiyor). Sessiz kaydı ANALİZ ETME.
-        # Eşik gerçek kayıtlarla kalibre edildi (ai/ses_kalitesi başlığındaki tablo).
+        # Eşik gerçek kayıtlarla kalibre edildi (ai/sound_quality başlığındaki tablo).
         try:
             _rms = await asyncio.to_thread(ses_wav_rms_dbfs, tmp_wav)
         except Exception as _se:  # ölçüm başarısızsa kapıyı ZORLAMA (analiz engellenmesin)
@@ -5441,7 +5441,7 @@ async def analyze_cat_sound(
         # Bu satırlar ESKİDEN fonksiyonun İLK satırıydı; `PEMF_AI_SERVICE_URL` tanımlıyken sessizlik
         # kapısına HİÇ varılmıyordu → sessiz/boş bir kayıt için :8100'den gelen "duygu" sonucu aynen
         # istemciye dönüyordu (kapının var olma sebebi olan 2026-08-15 saha vakası).
-        # Kapı ZORUNLU olarak transcode'dan sonra: `ai/ses_kalitesi.wav_rms_dbfs` WAV'ı `wave`
+        # Kapı ZORUNLU olarak transcode'dan sonra: `ai/sound_quality.wav_rms_dbfs` WAV'ı `wave`
         # ile okur, mp3/m4a'da RIFF hatası verir. Bu yüzden devretme de kapıdan SONRA olmak zorunda.
         # ⚠️ `file` tükendi (yukarıda okundu) → baytlar ELDE, base64 ile geçilir; `file=file`
         # bırakmak BOŞ gövde gönderirdi (bu yamanın en olası hatası, testle kilitli).
@@ -5676,14 +5676,14 @@ async def analyze_scratch(
     """Yara Kapanma (Scratch) — CPN hücre segmentasyonu + wound-closure metrikleri.
 
     TEK girdi → ÇOKLU görsel çıktı (seg/overlay/analysis/closure + opsiyonel XAI),
-    bellek-içi base64 (plan: docs/scratch-entegrasyon-plani.md v3). Karar 0.6: ağır
-    araştırma = 3 jeton (jeton.py::_AGIR_UCLAR). TD11 (Y150): mikroskopi makullik kapısı
+    bellek-içi base64 (plan: docs/scratch-integration-plan.md v3). Karar 0.6: ağır
+    araştırma = 3 jeton (token.py::_AGIR_UCLAR). TD11 (Y150): mikroskopi makullik kapısı
     (`image_domain.scratch_analizi`; eski karar 0.3 "kapı YOK" kalktı) — mikroskopi olmayan görüntü
     422 + eylem metni, jeton düşmez; hücre bulunamayan görüntü `uyari` ile döner. Karar 0.5: explain
     EK jeton değil.
     `/vision/` auth-muaf.
     """
-    from pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca import (
+    from pemf_ai.inference_scratch_assay.inference_scratch_assay import (
         GECERLI_SCRATCH_YONLERI,
         GECERLI_XAI_YONTEMLERI,
     )
@@ -5736,7 +5736,7 @@ async def analyze_scratch(
         tmp.close()
         _gecici_gorsel_yaz(tmp.name, img)
         try:
-            from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+            from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
             # K-b49 (DOG-1): beklemeden ÖNCEKİ durum da saklanır — ısıtma 5 sn'lik kilit beklemesi dolarken bitmiş olabilir.
             hazirlaniyordu = _ipd.durum() == "hazirlaniyor"
@@ -5786,7 +5786,7 @@ async def analyze_scratch(
 
 
 #: INC-D-20 (SHP-15 bellek kolu, K-d13 (2)): yara modeli (CPN, ~2,5 GB özel bellek) son kullanımdan bu kadar sonra bellekten
-#: bırakılır (`inference_paper_dilek_hoca.birak`). Kullanım = ısıtma isteği ya da gömülü yolda analiz; her kullanım saati yeniler.
+#: bırakılır (`inference_scratch_assay.birak`). Kullanım = ısıtma isteği ya da gömülü yolda analiz; her kullanım saati yeniler.
 SCRATCH_BOSTA_BIRAK_SN = 15 * 60
 _scratch_bosta = {"son": 0.0, "zamanlayici": None}
 _scratch_bosta_kilit = _ai_threading.Lock()
@@ -5827,7 +5827,7 @@ def _scratch_bosta_denetle() -> None:
 
     INC-B-36 (GUV-1): bırakma ağırdır (gc + GB'larca boşaltma, GIL altında) → bobin sürülürken yapılmaz ve `_scratch_bosta_kilit`
     TUTULMADAN çağrılır (olay döngüsü aynı kilidi `_scratch_kullanildi`de alır; ACİL DURDUR ucu o döngüde koşar)."""
-    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
     with _scratch_bosta_kilit:
         _scratch_bosta["zamanlayici"] = None
@@ -5861,9 +5861,9 @@ async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)
         return {"status": "success", "durum": "mikroservis"}
     import importlib.util
 
-    if importlib.util.find_spec("pemf_ai.inference_paper_dilek_hoca.cell.cpn") is None:
+    if importlib.util.find_spec("pemf_ai.inference_scratch_assay.cell.cpn") is None:
         return {"status": "success", "durum": "kurulu_degil"}
-    from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as _ipd
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as _ipd
 
     _scratch_kullanildi()
     durum = _ipd.durum()
@@ -6038,7 +6038,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
 # "Gömülü" iddiası da yanlıştı: bu modüllerin çoğunun ağırlığı profil paketlerinde (model zip'i).
 #
 # Yollar `tools/build/make_model_zip.py::PROFILLER` + `make_base_zip.py::CORE_MODELS` ile aynı
-# olmalı; sapmayı `backend/server/tests/test_ai_hazirlik_envanteri.py` kilitler (frozen'da tools/build yok,
+# olmalı; sapmayı `backend/server/tests/test_ai_prep_inventory.py` kilitler (frozen'da tools/build yok,
 # bu yüzden liste burada AÇIK yazılır — tek-kaynak sapması testle yakalanır).
 _AI_MODUL_ENVANTERI = [
     # (ad, import yolu, model göreli yolu) — model yolu None OLAMAZ (kapı testi bunu yasaklar).
@@ -6073,7 +6073,7 @@ _AI_MODUL_ENVANTERI = [
     ),
     # D6.18 (B-5.13): çıkarımın AÇTIĞI ağırlık ONNX'tir (`KidneyRnaPredictor` → `best_model_meta.json` `onnx_file`); `.pt` yalnız
     # XAI (Integrated Gradients, araştırma profili) içindir. Eskiden `.pt` ölçülüyordu → ONNX eksikken hazırlık YEŞİL, ilk analiz
-    # FileNotFoundError. Kapı: backend/ai/tests/test_ai_hazirlik_kidney_rna_CIKARIMIN_ONNXini_olcer_D6_18.py
+    # FileNotFoundError. Kapı: backend/ai/tests/test_ai_prep_kidney_rna_checks_inference_ONNX_D6_18.py
     (
         "kidney_rna",
         "pemf_ai.inference_human_kidney_rna.inference_human_kidney_rna",
@@ -6088,7 +6088,7 @@ _AI_MODUL_ENVANTERI = [
     # klasik CV (ağırlıksız); petri ANALİZİ yalnız kuyucuk tespiti için petri_cv_v2'nin YOLO11m-seg'ini (85,5 MB, research.zip)
     # ister. Denetim 2026-09-08: bu ağırlık envanterde HİÇ YOKTU — dosya eksikken /api/ai/hazirlik YEŞİL kalıyor, ilk petri isteği
     # (ve araştırma AI Pro hazırlığı) FileNotFoundError ile ölüyordu. Kapı:
-    # backend/server/tests/test_ai_hazirlik_envanteri.py::test_KRITIK_URETIMDE_cozulen_her_agirlik_envanterde_OLCULUYOR
+    # backend/server/tests/test_ai_prep_inventory.py::test_KRITIK_URETIMDE_cozulen_her_agirlik_envanterde_OLCULUYOR
     (
         "petri_yolo",
         "pemf_ai.inference_petri_dish.petri_cv_v2.petri_detector",  # AI-2: v1 petri_cv emekli
@@ -6096,7 +6096,7 @@ _AI_MODUL_ENVANTERI = [
     ),
     (
         "scratch",
-        "pemf_ai.inference_paper_dilek_hoca.cell.cpn",
+        "pemf_ai.inference_scratch_assay.cell.cpn",
         "ai_hub/inference_paper_dilek_hoca/ginoro_CpnResNeXt101UNet-fbe875f1a3e5ce2c.pt",
     ),
     # Denetim #03(c): bu iki uç envanterde HİÇ YOKTU — 15 canlı AI rotasından 13'ü kapsanıyordu.
@@ -6138,7 +6138,7 @@ def _model_hazir_mi(rel_yol: str | None) -> tuple[str, str]:
          ⚠️ D4.E01 (İG-9.21): eskiden yalnız `find_installed_model` vardı. Katmanlı launcher düzeninde küçük model dosyaları
          (spec: <5 MB .onnx/.pkl… — D4.27) modülün YANINDA (`_internal/pemf_ai/…`) sevk edilir; çıkarım onları buluyor (ölçüldü:
          böbrek-hastalık 200) ama hazırlık "model_yok" diyordu (sahte kırmızı). Kapı:
-         backend/server/tests/test_ai_hazirlik_CIKARIMLA_AYNI_cozucu_D4E01.py
+         backend/server/tests/test_ai_prep_uses_inference_resolver_D4E01.py
     """
     if not rel_yol:
         return "envanter_eksik", "model yolu tanımsız — envantere gerçek yol yazılmalı (denetim #03)"

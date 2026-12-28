@@ -13,12 +13,12 @@ from pathlib import Path
 from queue import Queue
 from typing import Any, Callable
 
-from pemf_backend.common import ceviri
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.common.simple_signal import SimpleSignal
 from pemf_backend.database.patient_database import get_patient_database
-from pemf_backend.device import canlilik_bekcisi as _cb
-from pemf_backend.device.akim_olcumu import akim_olcumu_acik
+from pemf_backend.device import liveness_guard as _cb
+from pemf_backend.device.current_sensing import akim_olcumu_acik
 from pemf_backend.device.stm32_transport import Stm32SerialTransport, build_stm32_zero_duty_packet
 from pemf_backend.event_bus import EventPriority, get_event_bus
 from pemf_backend.network.headless_services import MosquittoSupervisor, NetworkStatusService, UdpDiscoveryService
@@ -77,7 +77,7 @@ class SeriBaglantiDurumu:
     **yalnızca hâlâ kendisininse** bırakır. Eski kodun "None-ataması yeni atamadan
     önce olur" gerekçesi bir GARANTİ değil, thread zamanlaması VARSAYIMIYDI.
 
-    Kapı: backend/server/tests/test_stm_seri_yeniden_baglanma.py (mutasyonla kanıtlı)
+    Kapı: backend/server/tests/test_stm_serial_reconnect.py (mutasyonla kanıtlı)
     """
 
     def __init__(self) -> None:
@@ -266,7 +266,7 @@ class HeadlessCore:
         self.stm_kimlik = None
         self.stm_uyumlu: bool | None = None
         self.stm_uyumsuzluk_sebebi: str = ""
-        #: TD1: operatör koduna (`pemf_backend.device.stm32_kimlik.UYUM_KODU_*`) göre arayüz bandı / 409 metni; None = bant yok.
+        #: TD1: operatör koduna (`pemf_backend.device.stm32_id.UYUM_KODU_*`) göre arayüz bandı / 409 metni; None = bant yok.
         self.stm_uyum_kodu: str | None = None
         self._stm_state_lock = threading.RLock()
         self.stm_connected_signal.connect(self._on_stm_connected_slot)
@@ -710,7 +710,7 @@ class HeadlessCore:
     def _stm_kimligini_isle(self, banner: str, *, uid_gecerli: bool = True) -> None:
         """`STM_READY` banner'indan kart kimligini cikar ve UYUM kararini sakla.
 
-        ⚠️ KARAR UC DURUMLUDUR (`backend/server/src/pemf_backend/device/stm32_kimlik.uyum_denetle`):
+        ⚠️ KARAR UC DURUMLUDUR (`backend/server/src/pemf_backend/device/stm32_id.uyum_denetle`):
             True  = kanal sayisi paket genisligimizle esitti
             False = KESIN uyumsuz  -> seans baslatma reddedilir
             None  = banner taninmadi ("bilinmiyor") -> seans ENGELLENMEZ, ama GORUNUR
@@ -722,7 +722,7 @@ class HeadlessCore:
         ⚠️ BU KAPI ACIL DURDURMAYI ENGELLEMEZ. Uyumsuz firmware'de bile STOP yolu acik
         kalir (depo degismezi: bobinler her seyden once durur).
         """
-        from pemf_backend.device.stm32_kimlik import KANIT_KABUL, banner_ayristir
+        from pemf_backend.device.stm32_id import KANIT_KABUL, banner_ayristir
 
         kimlik = banner_ayristir(banner)
         ham = kimlik.ham if kimlik else banner.strip()
@@ -776,7 +776,7 @@ class HeadlessCore:
 
     def _stm_kimlik_yanitini_isle(self, satir: str, *, uid_gecerli: bool = True) -> None:
         """Y68: `-> STM_ID: …` (kimlik sorgusunun yanıtı) — kartın BEYAN ettiği paket boyu kesin karardır."""
-        from pemf_backend.device.stm32_kimlik import kimlik_yaniti_ayristir
+        from pemf_backend.device.stm32_id import kimlik_yaniti_ayristir
 
         kimlik = kimlik_yaniti_ayristir(satir)
         if kimlik is None:
@@ -792,7 +792,7 @@ class HeadlessCore:
 
     def _stm_paket_yanitini_isle(self, satir: str) -> None:
         """Kartın paketimize yanıtı: STM_OK / RANGE NACK = paket boyu KABUL; arada kabul olmadan ≥ eşik CRC NACK = RED."""
-        from pemf_backend.device.stm32_kimlik import (
+        from pemf_backend.device.stm32_id import (
             KANIT_KABUL,
             KANIT_RED,
             PAKET_RED_CRC_ESIGI,
@@ -819,7 +819,7 @@ class HeadlessCore:
         """El sıkışma doğrulama yoklamasının özeti (`Stm32OpenResult.dogrulama`): hiç yanıt yoksa "doğrulanamadı"."""
         if not isinstance(ozet, dict):
             return
-        from pemf_backend.device.stm32_kimlik import PAKET_RED_CRC_ESIGI
+        from pemf_backend.device.stm32_id import PAKET_RED_CRC_ESIGI
 
         yanitsiz = (
             not ozet.get("kabul") and not ozet.get("kimlik") and int(ozet.get("crc_nack") or 0) < PAKET_RED_CRC_ESIGI
@@ -836,7 +836,7 @@ class HeadlessCore:
         ama KABUL kanıtı varsa → True · (3) kimlik yok: kabul → True; resetsiz / yanıtsız → None + FW-KIMLIK.
         ⚠️ KAPI DEĞİL, KARAR: False yalnız seans BAŞLATMAYI reddettirir; ACİL DURDUR ve STOP hiçbir koşulda bu karara
         bağlı değildir (Ö.4-Y8). "Bilinmiyor" seansı ENGELLEMEZ (D1.103). Değişince olay yayınlanır (bant / WS)."""
-        from pemf_backend.device.stm32_kimlik import KANIT_KABUL, operator_metni, uyum_karari
+        from pemf_backend.device.stm32_id import KANIT_KABUL, operator_metni, uyum_karari
 
         with self._stm_state_lock:
             d = self._stm_kanit()
@@ -915,7 +915,7 @@ class HeadlessCore:
         """D1.114 (B-4.6): `isaret`ten SONRA okunan ilk `STM_READY` satırını `sure` sn bekler (yoksa None).
 
         ⚠️ NEDEN: oto-firmware yakması sırasında seri port bu çekirdekte AÇIK kalır (ACİL DURDUR'un STM yolu kopmaz);
-        `stm_yakma.banner_dogrula` portu ikinci kez açamaz ("erişim reddedildi") ve sonuç "hiç görülmedi" oluyordu —
+        `stm_flash.banner_dogrula` portu ikinci kez açamaz ("erişim reddedildi") ve sonuç "hiç görülmedi" oluyordu —
         uyumsuz firmware'de otomatik geri dönüş hiç tetiklenemiyordu. Kart `-rst` ile açılınca banner'ı bu okuyucu görür."""
         son = time.monotonic() + max(0.0, float(sure))
         while True:
@@ -937,7 +937,7 @@ class HeadlessCore:
         okunmuş kimlik korunur (yalnız INFO).
         TD1 (Y68): el sıkışma doğrulaması kimlik SORGUSU gönderir — yeni firmware `STM_ID` ile yanıtlar (kimlik okunur);
         kart paketi KABUL ettiyse paket uyumu ölçülmüştür (True). Yalnız ikisi de yoksa "okunamadı" (None + FW-KIMLIK)."""
-        from pemf_backend.device.stm32_kimlik import KANIT_KABUL
+        from pemf_backend.device.stm32_id import KANIT_KABUL
 
         with self._stm_state_lock:
             d = self._stm_kanit()
@@ -1144,7 +1144,7 @@ class HeadlessCore:
             govde["current_saturated"] = True
         # ⚠️ CH4 · Y154 (sahip 2026-10-15): AKIM SENSÖRÜ TÜMDEN KAPALI (varsayılan) → `I=` / `X=` burada ATILIR: canlı duruma, sensör
         # kaydına, doz kaydına ve bildirime hiç girmez (firmware satırı basmayı sürdürür, yok sayılır). Yalnız akım taşıyan satır olay
-        # üretmez (aşağıdaki "taşınacak ölçüm yok"). Tek bayrak: `pemf_backend.device.akim_olcumu` (`PEMF_AKIM_OLCUMU=1` → TD5 yolu aynen).
+        # üretmez (aşağıdaki "taşınacak ölçüm yok"). Tek bayrak: `pemf_backend.device.current_sensing` (`PEMF_AKIM_OLCUMU=1` → TD5 yolu aynen).
         if not akim_olcumu_acik():
             govde.pop("current", None)
             govde.pop("current_saturated", None)
@@ -1227,10 +1227,10 @@ class HeadlessCore:
             )
 
     def _mlx_bekci(self):
-        """Y285: MLX90393 bekçisi (tembel kurulur — `__new__` ile kurulan test çekirdekleri de taşır). `device/mlx_bekci.py`."""
+        """Y285: MLX90393 bekçisi (tembel kurulur — `__new__` ile kurulan test çekirdekleri de taşır). `device/mlx_guard.py`."""
         b = getattr(self, "_mlx_bekci_durumu", None)
         if b is None:
-            from pemf_backend.device.mlx_bekci import MlxBekci
+            from pemf_backend.device.mlx_guard import MlxBekci
 
             b = self._mlx_bekci_durumu = MlxBekci()
         return b
@@ -1238,7 +1238,7 @@ class HeadlessCore:
     def _mlx_bekci_tikla(self) -> None:
         """Y285: `B=` eşik süresince gelmeyen bobin → telemetri olayı `alan_kayip` (arayüz uyarısı `api_server`da). Okuyucu döngüsü her
         okumada (boş okuma dahil: port zaman aşımı 0,3 sn) çağırır. S-OF2.3: oto-firmware yakma penceresinde kartın susması uyarı DEĞİL."""
-        from pemf_backend.device import firmware_yakma_penceresi as yakma_penceresi
+        from pemf_backend.device import firmware_flash_window as yakma_penceresi
 
         for coil_id in self._mlx_bekci().tikla(yakma_acik=yakma_penceresi.acik_mi()):
             gecen, ara = self._mlx_bekci().tani(
@@ -1257,7 +1257,7 @@ class HeadlessCore:
         """MLX sıfır ofseti durumu (tembel kurulur — `__new__` ile kurulan test çekirdekleri de taşır)."""
         o = getattr(self, "_mlx_ofset_durumu", None)
         if o is None:
-            from pemf_backend.device.mlx_ofset import MlxOfset
+            from pemf_backend.device.mlx_offset import MlxOfset
 
             o = self._mlx_ofset_durumu = MlxOfset()
         return o
@@ -1281,7 +1281,7 @@ class HeadlessCore:
             govde = self._parse_stm_tele(decoded)
             _stm_tele_gunluge_yaz(self, decoded, govde)
             if govde is not None:
-                # ODK · sahip 12 Kasım 2026: MLX sıfır ofseti (bobinler kapalıyken öğrenilen eksen merkezi) çıkarılır (`device/mlx_ofset.py`).
+                # ODK · sahip 12 Kasım 2026: MLX sıfır ofseti (bobinler kapalıyken öğrenilen eksen merkezi) çıkarılır (`device/mlx_offset.py`).
                 # Hata satırı DÜŞÜRMEZ — ham değer kalır.
                 try:
                     self._mlx_ofset().pencere(govde)

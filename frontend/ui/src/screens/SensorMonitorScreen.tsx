@@ -23,13 +23,13 @@ import { colors, spacing, typography, rf, rs, layoutMax } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/bobinGorunurlugu";
+import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coilVisibility";
 import { Chip } from "@/components/ui/Chip";
-import { akimOlcumuYokMetni, alanDogrulanamadiMetni, akimOlcumuAcik } from "@/utils/olculenAlan";
+import { akimOlcumuYokMetni, alanDogrulanamadiMetni, akimOlcumuAcik } from "@/utils/fieldRead";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "react-i18next";
-import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
-import { bobinOlcumAlanlari, KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
+import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
+import { bobinOlcumAlanlari, KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
 
 // Grafikteki çizgi renkleriyle BİREBİR aynı kategorik palet (legend/filtre butonu + stat kartı tutarlılığı).
 const COIL_COLORS = [
@@ -73,7 +73,7 @@ export function SensorMonitorScreen() {
   const [visibleCoils, setVisibleCoils] = useState<Set<number>>(new Set(tumSlotIdleri()));
   // ⚠️ İG-6.92: grafiğe YALNIZ çipi çizilen (görünür) VE seçili bobinler girer. Süzülmemiş küme gizli slot 8'in serisini de
   // çiziyordu (ESP kapalı simde slot 8 `sensor_data` yayınlar; çipi olmadığı için kapatılamaz, ≈0 mT'si mT eksenini 0'a çeker).
-  // Çalışan slot 8 `gorunurBobinler` gereği görünür kalır → eğrisi de çizilir. Kapı: sensorGrafigiGizliSlot.IG692.test.tsx
+  // Çalışan slot 8 `gorunurBobinler` gereği görünür kalır → eğrisi de çizilir. Kapı: sensorChartHiddenSlot.IG692.test.tsx
   // SHP-11 (c): grafik adayları = kabin sensörü + kabin DIŞINDA alan / sıcaklık ÖLÇEN görünür bobinler (ESP). Ölçmeyen bobinin serisi
   // (sim döngüsünün uydurma mT'si dahil) grafiğe girmez → İG-6.92'nin gizli slot 8'i de, boş 7 eğri kalabalığı da yok.
   const olcuyor = (c: { measuredFields?: string[] } | undefined, alan: string) =>
@@ -205,7 +205,7 @@ export function SensorMonitorScreen() {
       </View>
 
       {/* Y306 (madde 6): MLX alanı AYRI kabin sensörü kartında (bobin kartında değil). */}
-      <KabinSensoruKarti />
+      <CabinSensorCard />
       {/* SHP-11 (c): bobinler TEK satırlık durum şeridinde (çalışıyor · Hz · % / hazır / bağlı değil). */}
       <View style={styles.serit} testID="sensor-bobin-serit" accessibilityLabel={t("sensor.serit.etiket")}>
         {cizilecek.map((id) => {

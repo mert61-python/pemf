@@ -4,9 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import { useAuthModal } from '../context/AuthModal'
 import { cancelSubscription } from '../lib/checkout'
 import { FREE_MODE } from '../config'
-import { odemeHatasiTurkce } from '../lib/authHatalari'
-import { jetonBakiyesiniOku, type JetonBakiyesi } from '../lib/jeton'
-import { sayi } from '../lib/para'
+import { odemeHatasiTurkce } from '../lib/authErrors'
+import { jetonBakiyesiniOku, type JetonBakiyesi } from '../lib/token'
+import { sayi } from '../lib/cash'
 import { useTranslation } from 'react-i18next'
 
 /* Header hesap kontrolü: giriş yoksa "Giriş yap" (AuthModal); varsa hesap menüsü.

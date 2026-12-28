@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useOperatorOptional } from "@/context/OperatorContext";
 import type { RouteKey } from "@/types/domain";
 import type { GecmisSekmesi } from "@/config/access";
-import { ornekKimlikMi, tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
+import { ornekKimlikMi, tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 export interface SelectedPatient {
   id?: string;
@@ -49,7 +49,7 @@ export interface KontrolHafizasi {
   /** UX-006: Manuel toplu satırın "Gelişmiş ▸" katı (duty / faz) açık mı. */
   gelismisAcik?: boolean;
   /** INC-D-75 (4): Manuel'e yüklenen kayıtlı ayar — "yüklendi, BAŞLAMADI" satırı ve sürüş kipi uyarısı, değerleri gibi ekran sökülünce kalır. */
-  yuklenenAyar?: import("@/services/seansSablonlari").Sablon | null;
+  yuklenenAyar?: import("@/services/sessionPlans").Sablon | null;
   /** Y469: bobin kartlarının giriş METİNLERİ (bobin no → frekans / duty / faz / süre). */
   bobinKartlari?: Record<number, { freq: string; duty: string; phase: string; duration: string }>;
 }
@@ -71,7 +71,7 @@ interface AppNavValue {
    * uygulayınca temizler, böylece sonraki ziyaretlerde kullanıcının seçimini EZMEZ.
    *
    * ⚠️ AI Hub burada YALNIZ niyeti taşır; hiçbir `/ai/pro/*` çağrısı yapmaz (otonom onay kapısı
-   * yalnız Kontrol → AI Pro panelinde — bkz. aiHubOtonomOnayKapisi testi).
+   * yalnız Kontrol → AI Pro panelinde — bkz. aiHubAutoApprovalGate testi).
    */
   aiProModeli: string;
   setAiProModeli: (m: string) => void;
@@ -125,7 +125,7 @@ export function AppNavProvider({
    * INC-A-60 (Y707, yayını tıkar): TANITIMIN seçimleri GERÇEKTEN AYRI. Tanıtımda seçilen "Pamuk (örnek)" tanıtım kapanınca seçili kalıyordu
    * → "hasta seçilmeden tedavi başlamaz" kapısı açık geliyor, gerçek seans var olmayan hastaya yazılabiliyordu; önceden seçili gerçek
    * hastanın adı da tanıtımda görünüyordu. Tanıtım açıkken yalnız O tanıtımın (depo `nesil`i) seçimi / belleği okunur ve yazılır; kapanınca
-   * AYNI çizimde gerçek seçime dönülür. Kapı: AppNavContext.INCA60.tanitimSecimi.test.tsx.
+   * AYNI çizimde gerçek seçime dönülür. Kapı: AppNavContext.INCA60.tourChoice.test.tsx.
    */
   const { acik: tanitimAcik, nesil: tanitimNesli } = useTanitimDurumu();
   const [gercekSecim, setGercekSecim] = useState<SecimHali>(BOS_SECIM);
@@ -167,7 +167,7 @@ export function AppNavProvider({
   // ⚠️ O-A3.6 (2-B incelemesi): seçili hasta KİMLİĞE bağlıdır. Operatör değişince ya da kilitlenince (kimlik düşer) seçim
   // DÜŞER — eskiden kalıyordu: "Kilitle"den sonra önceki hekimin seçtiği hastaya kimliksiz (sahipsiz) analiz/seans
   // başlatılabiliyordu. Kimlik aynı kaldıkça seçim korunur (Kural 2: kimlik oturum e-postası, değişmez). Sağlayıcı yoksa
-  // (eski testler) kimlik '' → hiç değişmez. Kapı: screens/__tests__/aiHubKimlikDegisimi.OA36.web.test.tsx.
+  // (eski testler) kimlik '' → hiç değişmez. Kapı: screens/__tests__/aiHubIdSwitch.OA36.web.test.tsx.
   const kimlik = (useOperatorOptional()?.operatorEmail || "").toLowerCase();
   const sonKimlik = useRef(kimlik);
   useEffect(() => {

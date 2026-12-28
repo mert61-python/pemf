@@ -594,7 +594,7 @@ export function LegalPage() {
       {/* İÇ NOT KALDIRILDI (metin denetimi, 2026-08-20): burada "bu metin bir şablondur; yayına
           almadan önce hukuk danışmanınca gözden geçirilmelidir" uyarısı MÜŞTERİYE gösteriliyordu.
           Satın alma öncesi sözleşme sayfasında belgeyi taslak ilan etmek güveni doğrudan zedeler;
-          hazırlık notu yayına değil, geliştirme akışına aittir. Kilit: src/__tests__/metin-guveni.test.ts */}
+          hazırlık notu yayına değil, geliştirme akışına aittir. Kilit: src/__tests__/text-safety.test.ts */}
 
       {i18n.language === 'en' && (
         <p className="mt-4 rounded-md border border-border/60 px-3 py-2 text-xs text-muted">{t('yasal.kabuk.baglayici')}</p>

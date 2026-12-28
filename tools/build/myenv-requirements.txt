@@ -105,7 +105,7 @@ onnxruntime==1.19.2
 onnxsim==0.6.3
 # İSTİSNA (D3.41): opencv-contrib-python 4.9.0.80 kurulu görünür ama BAYAT İKİZ meta veridir — cv2\ dosyaları opencv-python
 # 4.11.0.86'nın. Kilitten KURULMAZ (kurulursa cv2'yi 4.9'a düşürür → AI çıktısı değişir); `pip uninstall` YAPMA (RECORD paylaşılan
-# cv2\ dosyalarını siler → `import cv2` kırılır). Temizlik sahibin kararı. Kapı: tools/ci/kilit_denetimi.py ISTISNA.
+# cv2\ dosyalarını siler → `import cv2` kırılır). Temizlik sahibin kararı. Kapı: tools/ci/lock_check.py ISTISNA.
 opencv-python==4.11.0.86
 optuna==4.8.0
 packageurl-python==0.17.6

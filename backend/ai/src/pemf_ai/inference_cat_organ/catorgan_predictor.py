@@ -96,7 +96,7 @@ class CatOrganPredictor:
         # 2026-09-08'e kadar burada `load_cabin_config(None)` → DEFAULT geliyordu: fixed_position/
         # to_marker YOK → `has_perspective_data` False → ArUco/perspektif yolu uygulamada HİÇ
         # çalışmıyordu (yaml güncellemeleri etkisizdi). Dosya yok/bozuksa eski davranış (DEFAULT,
-        # kalibrasyonsuz kanonik) korunur — analiz düşmez. Kapı: backend/ai/tests/test_kabin_config_65x50x50.py
+        # kalibrasyonsuz kanonik) korunur — analiz düşmez. Kapı: backend/ai/tests/test_cabin_config_65x50x50.py
         # ⚠️ D1.E08 (İG-5.27): DEFAULT'a düşüş artık SESSİZ ve "kalibre" DEĞİL. Eskiden `cabin_active` yalnız ArUco'ya
         # bağlıydı → YAML yok/bozukken sonuç `calibrated=True`, güven tavansız ve kabin koordinatı DEFAULT geometriden
         # ~84 cm kayık çıkıyordu (ölçüldü). Artık `kabin_yuklendi=False` → pipeline kabini KALİBRE SAYMAZ (calibrated
@@ -145,14 +145,14 @@ class CatOrganPredictor:
 
     @staticmethod
     def _duzlem_hazirla(image_path: str, seg: dict, duzlem, kamera_indeksi, kamera_kimligi):
-        """FK · K1 (KD-3b'nin kedi karşılığı): sabit düzlem kalibrasyonu (`cv_ortak.sabit_duzlem.yukle(veri kökü)` çıktısı (kal, hata))
+        """FK · K1 (KD-3b'nin kedi karşılığı): sabit düzlem kalibrasyonu (`cv_common.fixed_plane.yukle(veri kökü)` çıktısı (kal, hata))
         → `KareDurumu`: kamera kimliği / çözünürlük eşleşmesi + SABİT SAHNE kayması (kedinin maskesi dışlanır — petri / fantomla aynı
         denetimler). Kalibrasyon dosyası YOKSA (ya da `duzlem` verilmediyse — AI Hub fotoğrafı) None: davranış AYNEN (ArUco kipi)."""
         if duzlem is None or (duzlem[0] is None and duzlem[1] is None):
             return None
         import cv2
 
-        from ..cv_ortak import sabit_duzlem as _sd
+        from ..cv_common import fixed_plane as _sd
 
         img = cv2.imdecode(np.fromfile(image_path, np.uint8), cv2.IMREAD_COLOR)
         h, w = img.shape[:2]
@@ -172,7 +172,7 @@ class CatOrganPredictor:
                 duzlem=None, kamera_indeksi: int | None = None, kamera_kimligi: dict | None = None) -> dict:
         """Tek görüntü → organs.json v2.1 dict. render=True ise `_overlay_bgr` ekler.
 
-        FK · K1: `duzlem` = `cv_ortak.sabit_duzlem.yukle(veri kökü)` çıktısı (YALNIZ kabin kamerası karesi — AI Pro). Kalibrasyon geçerliyse
+        FK · K1: `duzlem` = `cv_common.fixed_plane.yukle(veri kökü)` çıktısı (YALNIZ kabin kamerası karesi — AI Pro). Kalibrasyon geçerliyse
         organ kabin konumu hedef düzleminden (`lib.duzlem_organ`); engel varsa (kamera farklı / oynamış / bozuk) konum ÜRETİLMEZ ve
         `kabin_duzlemi.engeller` nedeni söyler."""
         image_path = str(image_path)

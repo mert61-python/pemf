@@ -35,11 +35,11 @@ NOT (2026-08-19): Firmware v2.3'e gecti — dalga sozlesmesi SIMETRIK BIPOLAR
 (A=[0,duty), B=[yarim,yarim+duty), arada LOW; net DC=0; duty tavani ~%50) ve
 derleme-kapili NTC termal kesme eklendi. BU SIM PROTOKOL-SEVIYESIDIR: paket
 cozme/CRC/ACK/watchdog'u taklit eder, DALGA BICIMINI MODELLEMEZ — dalga fizigi
-kilitleri firmware/tests/test_stm_dalga_sozlesmesi.py'dedir. READY dizesi firmware ile
+kilitleri firmware/tests/test_stm_wave_contract.py'dedir. READY dizesi firmware ile
 hizali tutulur (backend 'STM_READY' alt-dizesini esler; surum eki serbesttir).
 
 YANIT FORMATI (ASCII, \r\n ile biten) — firmware ile HİZALI (D0Ö.13):
-  -> STM_READY: DDS v2.7 (7-ch KARMA uni=0x60 SIM) Waiting for commands...\r\n   (kip/maske pemf_surus.h'den)
+  -> STM_READY: DDS v2.7 (7-ch KARMA uni=0x60 SIM) Waiting for commands...\r\n   (kip/maske pemf_drive.h'den)
   ⚠️ OF1b: gerçek kart 2.7'den beri `pkt=`'den sonra ` uid=<24 onaltılık>` (96 bit UID) basar; simülatör BASMAZ → kabin
   kimliği simülatörde "bilinmiyor" kalır (KK1 kararı — simülatör bir kabin değildir; sahte UID kalibrasyonu bağlamasın).
   -> STM_OK: D=<NUM_COILS alan> P=<...> F=<...> T=<...> K=<etkin maske = yetenek | istek> E=<etkin duty, binde>\r\n
@@ -93,7 +93,7 @@ KIMLIK_SORGUSU = bytes((0xA5, 0x5A, 0x49, 0x44))
 DUTY_MIN = 0.0
 #: D1.101 · Y20: duty ÜST sınırı firmware'de NACK'lenir (`main.c` DUTY_MAX_BIPOLAR / DUTY_MAX_UNIPOLAR) — tavan kipe
 #: bağlı: bipolar A ve B periyodu paylaşır (yarım periyot), tek-bacak tam periyot. Değerler `main.c` metnine pinli
-#: (`backend/server/tests/test_stm32_simulator_firmware_hizasi.py`).
+#: (`backend/server/tests/test_stm32_simulator_firmware_align.py`).
 DUTY_MAX_BIPOLAR = 0.5
 DUTY_MAX_UNIPOLAR = 1.0
 PHASE_MIN = 0.0
@@ -108,7 +108,7 @@ DDS_ISR_HZ = 50000.0
 DDS_MIN_TICKS_PER_PERIOD = 2.0
 FREQ_MAX = DDS_ISR_HZ / DDS_MIN_TICKS_PER_PERIOD  # = 25000.0
 #: Y69: bipolar A ve B darbeleri arası yapısal boşluk (tick) — `main.c` DDS_BIPOLAR_GAP_TICKS. Etkin duty raporu
-#: (`firmware_etkin_binde`) firmware işleviyle IZGARADA birebir: firmware/tests/test_firmware_ETKIN_duty_ACK_Y69.py.
+#: (`firmware_etkin_binde`) firmware işleviyle IZGARADA birebir: firmware/tests/test_fw_active_duty_ACK_Y69.py.
 DDS_BIPOLAR_GAP_TICKS = 2
 DUR_MAX = 9999
 REF_MS_MAX = 999
@@ -116,7 +116,7 @@ WATCHDOG_MS = 1500  # ms — main.c ile aynı
 
 # ⚠️ D0Ö.13 (B-10.268): SÜRÜŞ KİPİ YETENEK MASKESİ firmware'in DERLENEN değerinden TÜRER — elle yazılan
 # "SYM-BIPOLAR" 2026-09-11 karma yapılandırmasında YALAN söylüyordu (firmware "KARMA uni=0x60" basar).
-_SURUS_BASLIGI = Path(__file__).resolve().parents[2] / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_surus.h"
+_SURUS_BASLIGI = Path(__file__).resolve().parents[2] / "firmware" / "stm32_pemf" / "Core" / "Inc" / "pemf_drive.h"
 
 
 def _c_yorumsuz(metin: str) -> str:
@@ -142,7 +142,7 @@ def maske_tanimi(baslik_metni: str) -> int:
     derlenen değer başlıktakinden sapar — simülatör ve hizalama kapısı birlikte YEŞİL kalır (D0Ö.13 ek-3, tur 6).
     D0Ö.13 ek-4 (tur 7) kesinlik: `-D` tek başına bugünkü DÜZ tanımı ezemez (GCC önce `-D`'yi işler, başlıktaki
     sonraki `#define` "redefined" uyarısıyla onu değiştirir — başlık kazanır). Bugün (2026-09-30) başlıkta tek düz
-    tanım var (`pemf_surus.h`; tanımı saran koşullu blok yalnız include koruması, :148-150'de ayrı bir `#ifndef`
+    tanım var (`pemf_drive.h`; tanımı saran koşullu blok yalnız include koruması, :148-150'de ayrı bir `#ifndef`
     bloğu var) ve `.cproject`'te PEMF_* için `-D` yok (yalnız DEBUG, USE_HAL_DRIVER, STM32F429xx); desen
     değişirse bu okuyucu da güncellenmeli.
     """
@@ -159,7 +159,7 @@ def maske_tanimi(baslik_metni: str) -> int:
 
 
 def _firmware_unipolar_maskesi() -> int:
-    """`pemf_surus.h` → `PEMF_BOBIN_UNIPOLAR_MASKESI` (bit i = bobin i+1 YALNIZ unipolar sürülebilir)."""
+    """`pemf_drive.h` → `PEMF_BOBIN_UNIPOLAR_MASKESI` (bit i = bobin i+1 YALNIZ unipolar sürülebilir)."""
     try:
         metin = _SURUS_BASLIGI.read_text(encoding="utf-8", errors="replace")
     except OSError as e:
@@ -258,7 +258,7 @@ def decode_packet(raw: bytes):
     doğruluyordu ve `headless_core`daki "sanal-STM ile smoke-test edildi" notu geçersizdi.
     ⚠️ Parite kapısı (`backend/server/tests/test_stm32_source_parity.py`) bunu GÖREMEDİ: yalnız SABİTLERİ
     (`NUM_COILS`, `PKT_SIZE`) eşliyordu, ÇÖZÜMLEME DAVRANIŞINI değil. Davranış kapısı:
-    `backend/server/tests/test_stm32_simulator_cozumleme.py`.
+    `backend/server/tests/test_stm32_simulator_parsing.py`.
     """
     if len(raw) != PKT_SIZE:
         return None, f"boyut={len(raw)} != {PKT_SIZE}"
@@ -350,7 +350,7 @@ class Stm32SimClient:
     def _send_ready(self):
         time.sleep(READY_DELAY_S)  # USB enumerate simülasyonu
         # ⚠️ KANAL SAYISI TÜRETİLİR: elle yazılan "5-ch" 2026-09-10 geçişinde BAYATLADI ve
-        # banner okuyan araçlar (tools/dev/stm_firmware_kimligi.py) simülatörü ESKİ firmware
+        # banner okuyan araçlar (tools/dev/stm_firmware_id.py) simülatörü ESKİ firmware
         # sanardı. Tek kaynak `NUM_COILS`. ⚠️ D0Ö.13: kip ve maske de firmware'in derlenen maskesinden
         # (main.c banner'ı: "%u-ch %s uni=0x%02X"); "SIM" eki gerçek karttan ayırt ettirir. Y68: proto / pkt eki.
         msg = f"-> STM_READY: {self._kimlik_govdesi()} Waiting for commands...\r\n"
@@ -467,7 +467,7 @@ class Stm32SimClient:
                     # ⚠️ D0Ö.12 (B-10.176): `decode_packet` 2026-09-11'den beri 6'lı döner (kip maskesi).
                     # Burada 5'e açılıyordu → ürünün İLK geçerli paketinde ValueError, genel `except`
                     # bağlantıyı KAPATIYORDU (sanal-STM ilk gerçek pakette ölüyordu). Kapı:
-                    # backend/server/tests/test_stm32_simulator_run_yolu.py
+                    # backend/server/tests/test_stm32_simulator_run_path.py
                     duty, phase, freq, duration, ref_ms, kip_istegi = result
                     self._last_pkt_time = time.monotonic()
                     self._any_active = any(d > 0 for d in duty)

@@ -1,15 +1,15 @@
 # Author: mertaygn, cglrgrkn
-"""KABUK + PROFİL KİMLİĞİ (petri v2) — gerçek uygulama `backend/ai/src/pemf_ai/cv_ortak/cabin_config.py`de.
+"""KABUK + PROFİL KİMLİĞİ (petri v2) — gerçek uygulama `backend/ai/src/pemf_ai/cv_common/cabin_config.py`de.
 
 AI-2 (2026-10-12): hocanın `petri_cv_v2/cabin_config.py` KOPYASI ALINMADI — tek farkı `multiwell:` bölümüydü ve o
-bölüm `cv_ortak`a taşındı (plan §3.4, A2). Burada yalnız profilin kendine ait iki şey var: varsayılan YAML
+bölüm `cv_common`a taşındı (plan §3.4, A2). Burada yalnız profilin kendine ait iki şey var: varsayılan YAML
 (`cabin_config_v2.yaml` = saha kabin ölçüsü + hocanın `multiwell:` bölümü) ve MQTT profil kimliği.
 
-⚠️ VARSAYILAN YAML BURADA KALMAK ZORUNDA: ortak modülün `Path(__file__).parent`ı `cv_ortak/`u gösterir ve orada YAML
+⚠️ VARSAYILAN YAML BURADA KALMAK ZORUNDA: ortak modülün `Path(__file__).parent`ı `cv_common/`u gösterir ve orada YAML
 YOKTUR; `load_cabin_config(None)` üretimde yükleyicilerden çağrılır (ai_router `_yukle_em_petri_cv`,
 pemf_ai_service `predictors._load_em_petri`).
 
-Kapı: `backend/ai/tests/test_cv_ortak_tek_uygulama.py`
+Kapı: `backend/ai/tests/test_cv_common_one_impl.py`
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from ...cv_ortak.cabin_config import *  # noqa: F401,F403
-from ...cv_ortak.cabin_config import CabinConfig
-from ...cv_ortak.cabin_config import load_cabin_config as _ortak_yukle
+from ...cv_common.cabin_config import *  # noqa: F401,F403
+from ...cv_common.cabin_config import CabinConfig
+from ...cv_common.cabin_config import load_cabin_config as _ortak_yukle
 
 _DIR = Path(__file__).parent.resolve()
 

@@ -11,10 +11,10 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { aramaEslesir } from "@/utils/aramaNormalize";
-import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/gecmisHastaSuzgeci";
-import { seansHastaEslesmesi } from "@/utils/seansHastasi";
-import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
+import { aramaEslesir } from "@/utils/findNormalize";
+import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/pastPatientFilter";
+import { seansHastaEslesmesi } from "@/utils/sessionPatient";
+import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/sessionValueTag";
 import {
   inScope,
   kimlikIstemiMetni,
@@ -25,29 +25,29 @@ import {
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
 import { useUserMode } from "@/context/UserModeContext";
-import { profilSozlugu } from "@/utils/profilSozlugu";
-import { saatMetni, tarihMetni } from "@/utils/tarihBicimi";
+import { profilSozlugu } from "@/utils/profileTerms";
+import { saatMetni, tarihMetni } from "@/utils/dateFormat";
 import i18n from "i18next";
 import type { TFunction } from "i18next";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
-import { bobinAyarOzeti } from "@/utils/bobinAyarAraligi";
-import { seansDurumTonu, type SeansDurumTonu } from "@/utils/seansDurumTonu";
+import { bobinAyarOzeti } from "@/utils/coilSettingSpan";
+import { seansDurumTonu, type SeansDurumTonu } from "@/utils/sessionTone";
 
 /** D2.43: tekil silmede seans sunucuda yoksa (başka cihaz/hekim az önce silmiş) gösterilen metin. */
 export const zatenSilinmisSeans = (): string => i18n.t("seans.gecmis.zatenSilinmis");
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
-import { backendBuMakinede } from "@/services/backendKonumu";
-import { useCokluSecim } from "@/hooks/useCokluSecim";
-import { SecimCubugu } from "@/components/ui/SecimCubugu";
-import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
-import { kayitYogunlugu } from "@/utils/yogunlukGosterimi";
-import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistorySinirlari";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import { backendBuMakinede } from "@/services/backendPlace";
+import { useMultiPick } from "@/hooks/useMultiPick";
+import { SelectBar } from "@/components/ui/SelectBar";
+import { TOPLU_SILME_ONAYI } from "@/services/bulkDelete";
+import { kayitYogunlugu } from "@/utils/intensityView";
+import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
 import { useTranslation } from "react-i18next";
 import { canAccess } from "@/config/access";
 
-// Durum etiketi haritası / tarih / süre yardımcıları `utils/seansSatiri` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
+// Durum etiketi haritası / tarih / süre yardımcıları `utils/sessionRow` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
 // buradan yeniden dışa verilir.
-import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
+import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/sessionRow";
 export { seansSureMetni, seansTarihi, statusEtiketi };
 
 /** SHP-10 (Y550): GÜNE GÖRE GRUPLU LİSTE — grup başlığı yalnız gün ("21.12.2026"), satırda yalnız saat ("23:08"). Çözülemeyen tarihin
@@ -246,9 +246,9 @@ export function TreatmentHistoryScreen() {
     : 0;
 
   // ── TOPLU SEÇİM (sahip bildirimi 2026-09-12) ──────────────────────────────────
-  // ⚠️ Seçim YALNIZ EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useCokluSecim "hayalet seçim"):
+  // ⚠️ Seçim YALNIZ EKRANDA GÖRÜNEN kayıtlara kapanır (bkz. useMultiPick "hayalet seçim"):
   // operatör seçtikten sonra aramayı/kapsamı değiştirirse, artık göremediği kayıtlar silinmez.
-  const secim = useCokluSecim<number>(filteredSessions.map((s) => s.id));
+  const secim = useMultiPick<number>(filteredSessions.map((s) => s.id));
   // SHP-10 (Y550): "Seç" açıkken dışa aktarma YALNIZ seçilenlere uygulanır (toplu silme KALIR).
   const seciliSeanslar = filteredSessions.filter((s) => secim.secilimi(s.id));
 
@@ -278,7 +278,7 @@ export function TreatmentHistoryScreen() {
   // KVKK (#49): CSV artık aktif KAPSAM+ARAMA'yı onurlandırır (eskiden filtreyi yok sayıp TÜM
   // kliniğin PII'sini döküyordu). "Benim Seanslarım" veya arama aktifse yalnız GÖRÜNEN kayıtları
   // gönder; "Tüm Klinik" + aramasız ise operatör bilinçli tam-export istemiştir (parametresiz).
-  // CSV_MAX: URL 414 olmasın; aşımda uyar + kırp (PDF deseniyle tutarlı) — sınırlar `treatmentHistorySinirlari` (KP-5 · 8).
+  // CSV_MAX: URL 414 olmasın; aşımda uyar + kırp (PDF deseniyle tutarlı) — sınırlar `treatmentHistoryLimits` (KP-5 · 8).
 
   /**
    * ⚠️ DÜĞME ETİKETİ GERÇEĞİ SÖYLEMELİ (denetim 2026-09-12).
@@ -564,7 +564,7 @@ export function TreatmentHistoryScreen() {
               vererek "daha var" bilgisini veriyoruz. Uydurma bir sayı yazmak daha kötü olurdu
               (şerit "137 kayıt ekranda değil" der, oysa 3 olabilir). */}
           {secim.secimModu ? (
-            <SecimCubugu
+            <SelectBar
               seciliSayi={secim.seciliSayi}
               hepsiSecili={secim.hepsiSecili}
               onTumunuSec={secim.tumunuSec}

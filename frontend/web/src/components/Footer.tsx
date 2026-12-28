@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom'
 import { BRAND, COMPANY, LEGAL_DOCS, NAV, tibbiUyari } from '../config'
 import { Logo } from './Icons'
-import DilDugmesi from './DilDugmesi'
+import LangButton from './LangButton'
 import { useTranslation } from 'react-i18next'
 import { dilSecimiGorunur } from '../i18n'
 
@@ -64,7 +64,7 @@ export default function Footer() {
           {dilSecimiGorunur() && (
             <div className="flex items-center gap-2">
               <span>{t('ortak.dil.altBilgi')}</span>
-              <DilDugmesi testId="dil-dugmesi-altbilgi" />
+              <LangButton testId="dil-dugmesi-altbilgi" />
             </div>
           )}
         </div>

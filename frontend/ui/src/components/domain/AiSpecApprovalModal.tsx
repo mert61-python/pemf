@@ -21,9 +21,9 @@ import { IconButton } from "@/components/ui/IconButton";
 import { CheckCircle2, X, XCircle } from "lucide-react-native";
 
 import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
-import { modelProfili } from "@/components/domain/aiProProfilleri";
-import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
-import { OdakOzeti, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/OdakOzeti";
+import { modelProfili } from "@/components/domain/aiProProfiles";
+import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
+import { FocusSummary, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/FocusSummary";
 import { Trans, useTranslation } from "react-i18next";
 import i18n from "i18next";
 
@@ -319,7 +319,7 @@ export function AiSpecApprovalModal({
               Eski "hedefte · çevrede · oran" satırı (hoca modelinin birimsiz E'si) Y369 ile KALKTI (model silindi).
               UX-037 / UX-086: araştırmada ÖZET kipi — tek sayı "Hedefte ≈ …" + odak satırı; hesap ayrıntısı "Ayrıntılar ▸"da. */}
           {specs.odak ? (
-            <OdakOzeti
+            <FocusSummary
               odak={specs.odak}
               busy={busy}
               onYenidenHesapla={onYenidenHesapla}
@@ -336,7 +336,7 @@ export function AiSpecApprovalModal({
           {/* 3B konum rozeti: karar #4 (kabin işareti ZORUNLU) — işaretsiz öneri zaten üretilmez,
               rozet onaylayan kişiye konumun NEYE dayandığını söyler. */}
           {/* KD-3a: öneri YALNIZ lokalize karede üretilir → sabit düzlem kipinde "kabin kalibrasyonuyla ölçüldü" (tezgâhta ArUco metni çıkıyordu). */}
-          {arastirma && ayrintiAcik ? <KalibrasyonRozeti yontem={meta?.method} localized /> : null}
+          {arastirma && ayrintiAcik ? <CalibrationBadge yontem={meta?.method} localized /> : null}
 
           {/* Y143: otomatik seçim onay anında MÜHÜRLENDİ — onaylanan hedef seans boyunca DEĞİŞMEZ (görülen = sürülen). */}
           {/* OTB T-5: kirliyken mühür metni gösterilmez (yeni seçim yeniden hesapla ile mühürlenir; başlık seçimi söyler). */}

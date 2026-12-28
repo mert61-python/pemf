@@ -8,8 +8,8 @@ import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { detailRows, girdiAdi } from "@/utils/aiDetail";
 import { Brain, Check, ChevronDown, ChevronRight, RefreshCcw, Trash2, Share2 } from "lucide-react-native";
-import { useCokluSecim } from "@/hooks/useCokluSecim";
-import { SecimCubugu } from "@/components/ui/SecimCubugu";
+import { useMultiPick } from "@/hooks/useMultiPick";
+import { SelectBar } from "@/components/ui/SelectBar";
 import {
   AiReviewControls,
   reviewEtiketi,
@@ -30,15 +30,15 @@ import {
   kimlikIstemi,
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
-import { tarihSaatMetni } from "@/utils/tarihBicimi";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import { tarihSaatMetni } from "@/utils/dateFormat";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 import i18n from "i18next";
 import { emitToast } from "@/services/toastBridge";
-import { TakipGrafigi } from "@/components/domain/TakipGrafigi";
-import { takipSerisiKur } from "@/utils/takipSerisi";
-import { kapsamda, kayitHastaAnahtari } from "@/utils/sonAnaliz";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { FollowChart } from "@/components/domain/FollowChart";
+import { takipSerisiKur } from "@/utils/followSeries";
+import { kapsamda, kayitHastaAnahtari } from "@/utils/lastResult";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { serviceConfig } from "@/services/config";
 import { isDesktopHost } from "@/services/desktopSession";
 import { useTranslation } from "react-i18next";
@@ -72,7 +72,7 @@ interface OncekiDegerlendirme { status: ReviewStatus; note?: string; reviewed_by
 
 /** 2-F incelemesi §10 #11 (D5): önceki değerlendirmeler NEDEN yüklenemedi — eskiden hepsi "hekim seçin" diyordu (503 / ağ hatasında
  *  yanlış eylem). 428 = kimlik gerekli (Y113 gövdesiyle: kimlik veritabanı okunamıyor) · başka HTTP hatası = sunucu (503 kayıt DB'si vb.)
- *  · yanıt yok = ağ. Kapı: screens/__tests__/aiGecmisiOncekiDegerlendirmeler.Y122.web.test.tsx */
+ *  · yanıt yok = ağ. Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx */
 type OncekiHata = "hataKimlik" | "hataKimlikDb" | "hataSunucu" | "hataAg";
 const oncekiHatasi = (durum: number, detay: string, yanitVar: boolean): OncekiHata =>
   durum === 428 ? (kimlikDbArizaMi(detay) ? "hataKimlikDb" : "hataKimlik") : durum || yanitVar ? "hataSunucu" : "hataAg";
@@ -95,7 +95,7 @@ function fmtDate(iso: unknown): string {
   // YÜKSEK fix: created_at her zaman ISO string OLMAYABİLİR (backend epoch/number dönebilir). Ham `.replace`
   // çağrısı string olmayan değerde TypeError fırlatıp TÜM sekmeyi ErrorBoundary'e düşürüyordu. Güvenli çöz:
   if (iso == null || iso === "") return "";
-  // INC-D-3 (UX-077): uygulamanın TEK tarih biçimi (`utils/tarihBicimi`: TR "21.12.2026 23:22", EN dile göre) — eskiden "2026-12-21 23:22".
+  // INC-D-3 (UX-077): uygulamanın TEK tarih biçimi (`utils/dateFormat`: TR "21.12.2026 23:22", EN dile göre) — eskiden "2026-12-21 23:22".
   if (typeof iso === "number" || /^\d+$/.test(String(iso))) {
     const n = Number(iso);
     const d = new Date(n < 1e12 ? n * 1000 : n); // 10-haneli epoch = saniye → ms
@@ -138,7 +138,7 @@ export function AiHistoryScreen() {
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   // ⚠️ B2B-2 (2-B, D2.E12'nin kendi açığı — ölçüldü): yarım değerlendirme taslağı KİMLİĞE aittir. Kimlik değişince
   // (operatör geçişi, kilit) taslaklar DÜŞER — aksi hâlde Dr. B, Dr. A'nın yazdığı red gerekçesini görüp kendi adıyla
-  // gönderebiliyordu. Kapı: screens/__tests__/aiDegerlendirme.D242.E12.web.test.tsx (B2B-2).
+  // gönderebiliyordu. Kapı: screens/__tests__/aiReview.D242.E12.web.test.tsx (B2B-2).
   useEffect(() => { setTaslaklar({}); }, [myEmail]);
   // ⚠️ Y122 / Y126: önceki değerlendirmelerin METİNLERİ liste ucunda yok — kayıt açılınca ayrıntı ucundan (kimlikli) çekilir.
   // Önbellek YALNIZ BELLEKTE ve KİMLİĞE aittir: kimlik değişince düşer (A'nın jetonuyla çekilen metin B'ye gösterilmez).
@@ -183,7 +183,7 @@ export function AiHistoryScreen() {
   const kimlikYok = !silmeKapsami.izinli;
   // ⚠️ O-B.4 (2-B §6): değerlendirme, tekil silme ve toplu silme AYNI kimlik kapısından (`kimlikYok` — deleteScope.izinli) ve AYNI
   // istemle geçer. Eskiden değerlendirme kendi `!myEmail` koşulunu taşıyordu (eşdeğerdi; biri değişince sessizce ayrışırdı).
-  // Kapı: frontend/ui/tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiKimlikKapisi.OB4.web.test.tsx
+  // Kapı: frontend/ui/tests/test_scope_ownership.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiIdGate.OB4.web.test.tsx
   const kimlikIste = useCallback(async (eylem: string) => {
     if (kimlikDbOkunamiyor) await platformConfirm(i18n.t("hesap.operator.kimlikDbOkunamiyor"), kimlikDbOkunamiyorMetni());
     else await platformConfirm(i18n.t("hesap.operator.operatorSecin"), i18n.t("ai.gecmis.kimlikSecin", { eylem }));
@@ -236,11 +236,11 @@ export function AiHistoryScreen() {
 
   // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ kayıtları siler
   // (backend kapsamı); sahipsizler ve başka hekimlerinki yalnız cihazın kendi ekranından. Metin gerçeği söyler.
-  // Kapı: __tests__/aiTumKlinikSilme.Y112.lan.web.test.tsx (+ .cihaz).
+  // Kapı: __tests__/aiClinicDelete.Y112.lan.web.test.tsx (+ .cihaz).
   // ⚠️ Y105 (S-B.2): operatörsüz (tek kullanıcılı) cihazda "kendi" silmesi SAHİPSİZ eski kayıtları da siler (backend kapsamı);
-  // metin bunu söyler. Kapı: __tests__/aiKendiSilme.Y105.web.test.tsx
+  // metin bunu söyler. Kapı: __tests__/aiOwnDelete.Y105.web.test.tsx
   // ⚠️ INC-D-69 (6): düğmenin yanındaki ipucu da onay penceresi de BU metni gösterir — ipucu eskiden her kapsamda "sahipsiz kayıtlar
-  // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.kapsamVeUyari.test.tsx
+  // dahil" diyordu (KVKK: silinmeyecek kayıt silinecek sanılıyordu). Kapı: __tests__/AiHistory.INCD69.scopeAndAlert.test.tsx
   const kapsamMetni = kendiKapsami
     ? (roller.operatorKayitli ? t("ai.gecmis.kapsam.kendi") : t("ai.gecmis.kapsam.kendiSahipsiz"))
     : !isDesktopHost() && roller.operatorKayitli
@@ -297,12 +297,12 @@ export function AiHistoryScreen() {
     setGecmisler((g) => { const y = { ...g }; delete y[id]; return y; });
     return true;
     // ⚠️ D2.42 (B-6.21): bağımlılık GÜNCEL kimlik (`myEmail`). Eskiden `[session]` — kart açıkken operatör değişince
-    // değerlendirme ESKİ hekimin adıyla imzalanıyordu (ölçüldü). Kapı: screens/__tests__/aiDegerlendirme.D242.E12.web.
+    // değerlendirme ESKİ hekimin adıyla imzalanıyordu (ölçüldü). Kapı: screens/__tests__/aiReview.D242.E12.web.
   }, [myEmail, kimlikYok, kimlikIste]);
 
   // ⚠️ Y122 (S-C.4): açık kartın önceki değerlendirmeleri (sayısı > 0 ise) ayrıntı ucundan — kimlik kuralı backend'de (kayıtlı
   // operatörlü cihazda jeton; operatörsüz klinik serbest). Başarısızsa "yüklenemedi" (sessiz boş liste YOK).
-  // Kapı: screens/__tests__/aiGecmisiOncekiDegerlendirmeler.Y122.web.test.tsx
+  // Kapı: screens/__tests__/aiHistoryPreviousReviews.Y122.web.test.tsx
   useEffect(() => {
     if (expanded == null) return;
     const it = items.find((x) => x.id === expanded);
@@ -370,7 +370,7 @@ export function AiHistoryScreen() {
     // ⚠️ D2.71 (B-6.18 · B-6.20 · O-B.2): çipler KAPSAM İÇİ kayıtlardan ve hasta KİMLİĞİYLE kurulur. Eskiden ham listeden ve
     // ADLA kuruluyordu → ev sahibi başka hekimin hastasının adını çipte görüyordu (KVKK) ve aynı adlı iki hayvan tek çipte
     // birleşiyor, süzme + takip eğrisi iki hayvanı karıştırıyordu. Aynı görünen ad birden çok hastaya aitse etiket ayırt
-    // edici sonek alır (kimliğin son 4 hanesi; kimliksiz ESKİ kayıtlar "eski kayıt"). Kapı: __tests__/aiGecmisiHastaCipleri.D271.web.test.tsx.
+    // edici sonek alır (kimliğin son 4 hanesi; kimliksiz ESKİ kayıtlar "eski kayıt"). Kapı: __tests__/aiHistoryPatientChips.D271.web.test.tsx.
     const anahtarlar = new Map<string, { ad: string; kimlik: string }>();
     for (const it of items) {
       if (!it.patient_name || !kapsamda(it, etkinScope, myEmail)) continue;
@@ -405,8 +405,8 @@ export function AiHistoryScreen() {
   );
 
   // UX-076 (Y562): yıkıcı "Geçmişi Sil" başlıktaki 16 px yazıydı (HEPSİNİ siler) → "Seç" kipine taşındı (onay AYNEN). Seçim YALNIZ ekranda
-  // görünen kayıtlara kapanır (`useCokluSecim` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
-  const secim = useCokluSecim<number>(shown.map((x) => x.id));
+  // görünen kayıtlara kapanır (`useMultiPick` hayalet seçim kuralı); silme isteği yalnız KİMLİĞİN KENDİ kayıtlarıyla gider (D2.20 · Y83).
+  const secim = useMultiPick<number>(shown.map((x) => x.id));
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
   const { secimModu: secimAcik, secimModunuDegistir } = secim;
   // INC-D-42 ile aynı kural: liste BOŞALINCA (tümü silindi) seçim kipi kapanır — sonraki kayıt seçim kipinde gelmez.
@@ -515,16 +515,16 @@ export function AiHistoryScreen() {
 
       {/* ⚠️ TAKİP GRAFİĞİ (sahip isteği 2026-09-12, ev sahibi önerisi #4) — YALNIZ BİR HASTA
           SEÇİLİYKEN. "Tüm hastalar"da farklı hayvanların ölçümlerini tek eksene dizmek
-          bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/takipSerisi.ts başlığı).
+          bilgi değil GÜRÜLTÜ üretirdi (bkz. utils/followSeries.ts başlığı).
           ⚠️ `takipSerisiKur` null dönerse hiçbir şey çizilmez: tek ölçüm "eğilim" değildir
           ve boş bir eksen "veri mi yok, bozuk mu?" sorusunu doğurur. */}
       {!loading && hastaFiltre !== "__all__" && takipSeri ? (
-        <TakipGrafigi seri={takipSeri} hasta={seciliHastaEtiketi} />
+        <FollowChart seri={takipSeri} hasta={seciliHastaEtiketi} />
       ) : null}
 
       {secim.secimModu && items.length > 0 ? (
         <View style={styles.secimAlani} testID="ai-secim-alani">
-          <SecimCubugu
+          <SelectBar
             seciliSayi={secim.seciliSayi}
             hepsiSecili={secim.hepsiSecili}
             onTumunuSec={secim.tumunuSec}
@@ -581,7 +581,7 @@ export function AiHistoryScreen() {
                       Cozum yapisal: dokunus YALNIZ BASLIK bolgesinde; govde (detay + hekim
                       degerlendirmesi + silme) Touchable'in DISINDA. Boylece govdedeki hicbir
                       etkilesim akordeonu kapatamaz.
-                      Kapi: pf/src/screens/__tests__/aiGecmisiAkordeon.test.tsx */}
+                      Kapi: pf/src/screens/__tests__/aiHistoryAccordion.test.tsx */}
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => (secim.secimModu ? secim.degistir(it.id) : setExpanded(open ? null : it.id))}

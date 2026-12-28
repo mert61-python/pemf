@@ -12,7 +12,7 @@
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_offline_and_esp_off.py`.
 
 
 Backend'in okuduğu statik yapılandırma dosyaları. (Çalışma-zamanı özellik bayrakları **burada değil** —
@@ -29,7 +29,7 @@ kök `.env.example`'daki `PEMF_*` değişkenlerindedir.)
 
 ## Notlar
 - **Bobin GPIO haritası yalnız firmware'dedir** (`../../../firmware/stm32_pemf/Core/Src/main.c`), config'te değil.
-- `credentials/` dosyalarını yalnız **elle koşulan CLI** [`backend/server/src/pemf_backend/security/credential_manager.py`](../src/pemf_backend/network/README.md) üretir (`python -m pemf_backend.security.credential_manager …`); çalışan backend onu içe aktarmaz / çağırmaz. Yerel broker kimliğini bugün `PEMF_Backend.exe --mqtt-kimlik hazirla` (`backend/server/src/pemf_backend/network/mqtt_kimlik.py`, A-04) hazırlar.
+- `credentials/` dosyalarını yalnız **elle koşulan CLI** [`backend/server/src/pemf_backend/security/credential_manager.py`](../src/pemf_backend/network/README.md) üretir (`python -m pemf_backend.security.credential_manager …`); çalışan backend onu içe aktarmaz / çağırmaz. Yerel broker kimliğini bugün `PEMF_Backend.exe --mqtt-kimlik hazirla` (`backend/server/src/pemf_backend/network/mqtt_id.py`, A-04) hazırlar.
 - ⚠️ `credentials/` sır içerir → repoya girmemeli / ACL-kilitli olmalı (bkz. [`../src/pemf_backend/security/file_acl.py`](../src/pemf_backend/common/README.md)).
 
 ---

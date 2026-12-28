@@ -61,7 +61,7 @@ def yaz(
 
     ⚠️ C2-4.1 (2-C incelemesi · Ö.4-Y8): async uçlar bunu OLAY DÖNGÜSÜNDE çağırır; tedavi DB'si başka bir yazıcı tarafından
     kilitliyken INSERT `busy_timeout` (5 sn) kadar bekliyor, döngü donuyor ve ACİL DURDUR bekliyordu (ölçüldü: 9,8 sn; STOP
-    donanım kuyruğuna 4,4 sn). Yazım `pemf_backend.common.dongu_disi_yazim.calistir` ile: döngüde tek işçili FIFO yürütücüde, en çok 0,25 sn
+    donanım kuyruğuna 4,4 sn). Yazım `pemf_backend.common.off_loop_write.calistir` ile: döngüde tek işçili FIFO yürütücüde, en çok 0,25 sn
     beklenerek (normal yükte yanıt yine yazımdan SONRA döner; DB meşgulse iz işçide tamamlanır — kaybolmaz). Döngü dışından
     çağrı eskisi gibi eşzamanlı. Dönüş: yazıldı → True, yazılamadı → False, arka planda sürüyor → True."""
     try:
@@ -69,9 +69,9 @@ def yaz(
         if db is None:
             logger.error("DENETIM IZI YAZILAMADI (%s): tedavi DB'si yok", event_type)
             return False
-        from pemf_backend.common import dongu_disi_yazim
+        from pemf_backend.common import off_loop_write
 
-        sonuc = dongu_disi_yazim.calistir(
+        sonuc = off_loop_write.calistir(
             db.denetim_yaz,
             event_type,
             operator_email=operator_email or "",

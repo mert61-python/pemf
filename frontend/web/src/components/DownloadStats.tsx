@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { fetchUsageStats, type UsageStats } from '../lib/usageStats'
 import { useTranslation } from 'react-i18next'
-import { sayi } from '../lib/para'
+import { sayi } from '../lib/cash'
 
 /**
  * KULLANIM SAYACI (2026-08-13) — eskiden İNDİRME sayacıydı.

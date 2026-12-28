@@ -32,8 +32,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from pemf_backend.common import ceviri
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ _MANIFEST_URL = f"https://raw.githubusercontent.com/{_UPDATE_REPO}/exe/latest.js
 #      varlığındadır (`firmware_manager.UYUM_URL` — `releases/download/firmware-uyum/firmware_uyum.json`). Ayrım
 #      aynen sürer: kural yoksa (varlık yayınlanmamış: 404 ya da kuralsız içerik) açılış denetimi
 #      "uyumluluk kuralı YOK → karar verilmiyor" der (eylem `yok`); varlık OKUNAMAZSA eylem `bekle`dir — iki durum AYRI
-#      raporlanır (kilit: backend/server/tests/test_firmware_manifest_KURAL_YOK_ayrimi_D156.py).
+#      raporlanır (kilit: backend/server/tests/test_firmware_manifest_no_rule_split_D156.py).
 #   2) TEHLİKELİ: bir gün o dosya yeniden yayınlanırsa, Inno installer'ı LAUNCHER'IN yönettiği
 #      kurulumun YANINA ikinci bir backend + ikinci bir veri kökü kurar. Sonuç SPLIT-BRAIN
 #      HASTA VERİTABANI: seanslar iki ayrı DB'ye bölünür, ikisi de "eksiksiz" görünür.
@@ -121,7 +121,7 @@ def _path_has_traversal(path: str) -> bool:
 
 
 #: D1.110 (B-4.5) — KAYNAK URL'lerinde kabul edilen OPAK nesne depoları (Rust ikizi `net.rs::SOURCE_OBJECT_HOSTS` ile
-#: BİREBİR; ayna kapısı backend/server/tests/test_ota_host_pini_PYTHON_RUST_aynasi_D1109.py). GitHub bu adreslerde yolu kendisi üretir
+#: BİREBİR; ayna kapısı backend/server/tests/test_ota_host_pin_python_rust_mirror_D1109.py). GitHub bu adreslerde yolu kendisi üretir
 #: (imzalı, geçici) → yol pini uygulanamaz; koruma SHA256'dır. `raw.githubusercontent.com` ve `codeload.github.com`
 #: BİLEREK YOK: yolları `<sahip>/<repo>/…` biçimindedir, ücretsiz bir GitHub hesabı oraya keyfi bayt koyar.
 _SOURCE_OBJECT_HOSTS = frozenset({"objects.githubusercontent.com", "release-assets.githubusercontent.com"})
@@ -496,10 +496,10 @@ def is_update_in_progress() -> bool:
     dolunca temizlenir (bkz. _APPLYING_GRACE_S).
 
     ⚠️ D1.114: oto-firmware YAKMA PENCERESİ de "güncelleme sürüyor"dur (MCU yeniden programlanıyor; seans/AI Pro 409) —
-    bayrak `pemf_backend.device.firmware_yakma_penceresi`'nde, yakma bitince (istisna dahil) kendiliğinden kapanır."""
+    bayrak `pemf_backend.device.firmware_flash_window`'nde, yakma bitince (istisna dahil) kendiliğinden kapanır."""
     global _applying, _applying_since
     try:
-        from pemf_backend.device import firmware_yakma_penceresi as _pencere
+        from pemf_backend.device import firmware_flash_window as _pencere
 
         if _pencere.acik_mi():
             return True
@@ -566,9 +566,9 @@ def _verify_authenticode(path: Path) -> str:
         return "unknown"
     try:
         ps = "$s=(Get-AuthenticodeSignature -LiteralPath '%s').Status; Write-Output $s" % str(path).replace("'", "''")
-        # Konsol penceresi AÇMADAN (bkz. pemf_backend.common.gizli_surec): bu imza denetimi GÜNCELLEME
+        # Konsol penceresi AÇMADAN (bkz. pemf_backend.common.hidden_process): bu imza denetimi GÜNCELLEME
         # sırasında koşar; bayraksız `subprocess.run` kullanıcıya siyah pencere gösteriyordu.
-        from pemf_backend.common.gizli_surec import calistir as _calistir
+        from pemf_backend.common.hidden_process import calistir as _calistir
 
         out = _calistir(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
@@ -665,9 +665,9 @@ def apply_update() -> dict:
                 "error": ceviri.t("guncelleme.apply.indirmedeTedavi"),
             }
         # Detached: installer servisi (bu süreci) durdursa da hayatta kalır → değiştir → yeniden başlat.
-        # Konsol penceresi AÇMADAN + AYRIK (bkz. pemf_backend.common.gizli_surec.bayraklar): installer bu
+        # Konsol penceresi AÇMADAN + AYRIK (bkz. pemf_backend.common.hidden_process.bayraklar): installer bu
         # süreci durdursa da yaşamalı. Eskiden CREATE_NO_WINDOW verilmiyordu.
-        from pemf_backend.common.gizli_surec import bayraklar as _bayraklar
+        from pemf_backend.common.hidden_process import bayraklar as _bayraklar
 
         flags = _bayraklar(ayrik=True)
         # Popen'dan ÖNCE: ileti hatası başlamış kurulumu "uygulanamadı" göstermesin
@@ -777,9 +777,9 @@ def rollback() -> dict:
                 "ok": False,
                 "error": ceviri.t("guncelleme.rollback.indirmedeTedavi"),
             }
-        # Konsol penceresi AÇMADAN + AYRIK (bkz. pemf_backend.common.gizli_surec.bayraklar): installer bu
+        # Konsol penceresi AÇMADAN + AYRIK (bkz. pemf_backend.common.hidden_process.bayraklar): installer bu
         # süreci durdursa da yaşamalı. Eskiden CREATE_NO_WINDOW verilmiyordu.
-        from pemf_backend.common.gizli_surec import bayraklar as _bayraklar
+        from pemf_backend.common.hidden_process import bayraklar as _bayraklar
 
         flags = _bayraklar(ayrik=True)
         _donuluyor_mesaji = ceviri.t("guncelleme.rollback.donuluyor", ver=ver)  # Popen'dan ÖNCE (bkz. apply_update)

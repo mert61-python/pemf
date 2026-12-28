@@ -12,7 +12,7 @@
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_offline_and_esp_off.py`.
 
 
 **Ana fikir:** Aynı frozen EXE (`PEMF_Backend.exe`) her yerde çalışır. Fark **yalnız ortam

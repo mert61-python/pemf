@@ -45,7 +45,7 @@ function Log([string]$m) {
 
 # D6.58 (B-10.204): basari gunlugu ISTENEN degeri ($Ssid) degil, Windows'un UYGULADIGI SSID ve bandi yazar. Eskiden AP yapilandirmasi
 # hata verse de (bos catch) "Hotspot AKTIF: PEMF-Gateway (2.4GHz)" yaziliyordu; hotspot eski SSID / 5 GHz ile acilip ESP bobini
-# baglanamiyordu ve gunluk bunu GIZLIYORDU. Kapi: backend/server/tests/test_start_hotspot_AP_hatasi_GUNLUGE_ve_UYGULANAN_SSID_D6_58.py
+# baglanamiyordu ve gunluk bunu GIZLIYORDU. Kapi: backend/server/tests/test_start_hotspot_AP_error_logged_and_applied_SSID_D6_58.py
 function Get-PemfUygulananAp($Yonetici) {
     try {
         $c = $Yonetici.GetCurrentAccessPointConfiguration()
@@ -60,7 +60,7 @@ function Get-PemfUygulananAp($Yonetici) {
 # PEMF'in calisip calismadigina BAKMADAN kosturuyordu → elle kapatilan hotspot bile 3 dk icinde geri geliyordu; kapatan yol yoktu.
 # Artik: gorev `-BekciKipi` ile cagirir (backend yoksa DOKUNMAZ) ve baslatici backend'i durdurduktan sonra `-Kapat` cagirir.
 # Backend sureci adi = PyInstaller exe'si (`runtime\PEMF_Backend\PEMF_Backend.exe`; servis kurulumunda da ayni ad).
-# Kapilar: backend/server/tests/test_start_hotspot_YALNIZ_PEMF_ACIKKEN_kapat_ve_bekci.py · launcher/core/src/flow.rs `hotspot_kapat`.
+# Kapilar: backend/server/tests/test_start_hotspot_only_while_PEMF_on_off_and_guard.py · launcher/core/src/flow.rs `hotspot_kapat`.
 function Test-PemfBackendCalisiyor {
     return (@(Get-Process -Name 'PEMF_Backend' -ErrorAction SilentlyContinue).Count -gt 0)
 }
@@ -80,7 +80,7 @@ function Stop-PemfHotspot($Yonetici, [string]$Ssid, [scriptblock]$Bekle) {
 # Kullanıcı Windows'ta KENDİ adıyla hotspot açmışsa betik "zaten aktif" deyip çıkar (parola üretmez / uygulamaz), kapanışta `-Kapat`
 # "baska SSID — dokunulmadi" der. Eskiden cihaz ekranı bu ağ için PEMF parolasını ya da sonuç vermeyen "kapatıp yeniden açın"ı
 # gösteriyordu. Artık açık AP'nin adı YALNIZ OKUNUR (yapılandırma / başlatma YOK) ve PEMF'in adı değilse hotspot_durum.json'a yazılır;
-# PEMF'in adıysa dosya silinir; ad okunamadıysa dokunulmaz. Kapı: backend/server/tests/test_R4bF1_hotspot_PEMF_acmadiysa_uc_durum_AYRI.py
+# PEMF'in adıysa dosya silinir; ad okunamadıysa dokunulmaz. Kapı: backend/server/tests/test_R4bF1_hotspot_not_by_PEMF_three_states.py
 function Get-PemfHotspotYoneticisi {
     try {
         Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -162,7 +162,7 @@ if ($BekciKipi -and (Test-PemfHotspotKapali)) {
 # sıkışması / PMKID ile her deneme PBKDF2-SHA1 4096 tur; tek üst düzey GPU ≈ 2,5 milyon deneme / sn (2^21,3). 1024^5 × 100 = 2^56,6
 # olasılık → tam tarama ~1430, ortalama ~710 GPU-yılı. YETMEYENLER (tam tarama; bu ağda düz HTTP LAN trafiği var): 8 haneli rakam 2^26,6
 # (~40 sn) · 3 kelime + 2 rakam 2^36,6 (~12 sa) · 4 kelime + 2 rakam 2^46,6 (~1,4 GPU-yılı; 100 GPU ile ~5 gün). Seçim YANSIZ: kelime = 2 bayt % 1024 (65536 tam
-# bölünür), rakam = bayt < 200 reddederek örnekleme. Kapı: backend/server/tests/test_SHP4_hotspot_okunur_parola_ve_karekod.py
+# bölünür), rakam = bayt < 200 reddederek örnekleme. Kapı: backend/server/tests/test_SHP4_hotspot_readable_password_qrcode.py
 function New-PemfHotspotParolasi {
     $kelimeler = @(@'
 abajur abant abla ada adana adres aerobik afyon ahenk ahtapot ahududu aile akasya akbaba akdeniz akik akordeon akraba aksaray
@@ -305,7 +305,7 @@ function Save-PemfHotspotGocu($Kimlik) {
 # hotspot'u sanip atliyordu -> o makinenin bobinleri oteki makineye bagalaniyor, mDNS adi
 # cakisiyordu ("mDNS adi cakisti" uyarisi). Hotspot'un BIZDE oldugunun kaniti YALNIZ ICS ana
 # bilgisayar adresidir: 192.168.137.1 ve DHCP-DISI (Manual/WellKnown) kaynak. DHCP kaynakli
-# 192.168.137.x = bu makine baska bir PEMF-Gateway'e ISTEMCI. Kapi: backend/server/tests/test_hotspot_kardes_istemci_tespiti.py
+# 192.168.137.x = bu makine baska bir PEMF-Gateway'e ISTEMCI. Kapi: backend/server/tests/test_hotspot_sibling_client_detect.py
 function Test-PemfHotspotDurumu {
     $adresler = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '192.168.137.*' })
     $sahip = @($adresler | Where-Object { $_.IPAddress -eq '192.168.137.1' -and "$($_.PrefixOrigin)" -ne 'Dhcp' })
@@ -342,7 +342,7 @@ $durum = $(if ($Kapat) { $null } else { Test-PemfHotspotDurumu })
 # R4-A.1: hotspot BİZDE açıkken de ÜRETİLMEZ. Açık AP aşağıda atlanır (yeniden yapılandırılmaz); güncelleme eski parolayla açık hotspot
 # bırakabilir → üretilseydi cihaz ekranı ÇALIŞMAYAN parolayı gösterirdi. Hotspot kapanınca (PEMF kapanışı / boşta kalma) sonraki koşu
 # üretir ve AYNI koşuda uygular; ekran o ana dek nedeni söyler (`/api/gateway/status` hotspotParolaBekliyor).
-# Kapı: backend/server/tests/test_R242R4_A1_acik_hotspotta_parola_URETILMEZ_PS51.py
+# Kapı: backend/server/tests/test_R242R4_A1_open_hotspot_no_password_made_PS51.py
 $parolaUret = -not ($Kapat -or $Kontrol) -and $durum.Durum -ne 'sahip'
 $kimlik = Get-PemfHotspotKimligi -Ssid $Ssid -Pass $Pass -Dosyalar @($HotspotConf, $HotspotConfKullanici) `
     -VarsayilanSsid $VarsayilanSsid -Uret:$parolaUret

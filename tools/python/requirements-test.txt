@@ -1,6 +1,6 @@
-# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/kilit_hashle.py uret --tekerlek-dizini <dizin>
+# ÜRETİLDİ — elle düzenleme. Yeniden üret: python tools/python/lock_hash.py uret --tekerlek-dizini <dizin>
 # Grup: test · kaynak: requirements-test.txt kapanışının kilit DIŞI kısmı
-# Kurulum (kur.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-test.txt
+# Kurulum (setup.ps1 ile aynı): python -m pip install --no-deps --require-hashes -r tools/python/requirements-test.txt
 #   (çevrimiçi: --extra-index-url https://download.pytorch.org/whl/cpu · çevrimdışı: --no-index --find-links <paket>\tekerlekler)
 pymupdf==1.28.0 \
     --hash=sha256:e01e90fd86abfeb37ceb921eddb951f988a11d45ff6ce6b7664f2039849068ec

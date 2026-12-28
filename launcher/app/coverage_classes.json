@@ -1,0 +1,744 @@
+{
+ "aciklama": "KP-3 B1 / B4 (istem 38 + 41 C) + KP-4 A1 (istem 42 · Y257 c): başlatıcı uygulamasının (launcher/app/src/main.rs + shell.rs) üst düzey işlevlerinin kapsam sınıfı — T test edilebilir · Y yeniden düzenleme gerekir · S sınırda (pencere / Tauri çalışma zamanı / gerçek platform API'si — test edilemez) · K kapsanıyor. `eksik` = KP-3 AŞAMA 0 (d45d9cf2) cargo-llvm-cov eksik satırı. Kapı: launcher/tests/test_KP3_main_rs_coverage_classes.py — HER üst düzey işlev TAM BİR sınıfta, S / Y gerekçeli, S listesi SAYILIR (`s_sayisi`). Y242: test yazılabilen satıra S YASAK. #[coverage(off)] bu derleyicide (rustc 1.98.1) kararlı DEĞİL (E0658) → KP-4 A1: S işlevleri main.rs'ten DEĞİŞTİRİLMEDEN launcher/app/src/shell.rs'e taşındı (main.rs `include!` ile AYNI modüle katar) ve CI kapsam adımı YALNIZ o dosyayı dışlar; kapı S'nin yalnız shell.rs'te, shell.rs'in yalnız S'den oluştuğunu da sayar. KP-5 B2 / B3 (sahip kararı 2, 11-11): A2c'nin 8 ince kök / Tauri kabuğu S'e taşındı (44 → 52; gövdeleri `_ile` K); kısmen test edilen 3 S işlevinin karar mantığı saf yardımcıya ayrıldı (`indirme_olayi_karari`, `indirme_adresi_denetle`, `yardimci_batch_yolu` + `yardimci_hemen_sonlandi_iletisi`).",
+ "olcum": "d45d9cf2 · main.rs 2840 satır · 1411 eksik",
+ "s_sayisi": 69,
+ "ozet": {
+  "K": {
+   "islev": 64,
+   "eksik_satir": 0
+  },
+  "S": {
+   "islev": 69,
+   "eksik_satir": 589
+  },
+  "T": {
+   "islev": 4,
+   "eksik_satir": 36
+  },
+  "Y": {
+   "islev": 0,
+   "eksik_satir": 0
+  }
+ },
+ "islevler": {
+  "stop_tracked_backend": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A1 (madde 2 · Y257): GÜVENLİK YOLU — `state.proc`tan alma + söküm sırası (STOP → yakma yoklaması → son oturum çekimi süreç CANLIYKEN → kill → artakalan → port dosyası) + AppState belleğinin tazelenmesi B1 sahte süreç + sahte backend ile davranış testli; ürün kodu DEĞİŞMEDİ."
+  },
+  "stop_backend_for_teardown": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yakma_bitene_kadar_bekle": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "kapanis_yakma_siniri": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "son_oturumu_yakala": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "pencere_cikisini_uygula": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "bellek_rotasyonu_gerekli": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "bellek_rotasyonu_uygula": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "clear_port_if_stopped": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "snapshot_yazici": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "progress_reporter": {
+   "sinif": "S",
+   "eksik": 10,
+   "neden": "`AppHandle::emit` (arayüze olay).",
+   "neden_T_Y_degil": "Kısma kararı `snapshot_yazici`da testli; kalan olay yayını."
+  },
+  "on_backend_ready": {
+   "sinif": "S",
+   "eksik": 16,
+   "neden": "`AppHandle` + `State` + iş parçacığı + pencere açma.",
+   "neden_T_Y_degil": "Bileşenleri (`senkron_baslamali`, `rotasyon_ardisik`, `uygulama_url`) ayrı ve testli."
+  },
+  "senkron_baslamali": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "rotasyon_ardisik": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "oturum_rotasyon_senkronu_baslat": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D2 (madde 6): İNCE KABUK — gerçek kurulum kökü (`home_dir()` / `default_install_root`) + üretim aralığı (60 sn) bağlar ve `oturum_rotasyon_senkronu_baslat_ile`yi çağırır; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kök (sahibin 'Beni hatırla' kaydı) okunup yazılır ve 60 sn uyunur; gövde kök + aralık enjekte `_ile` olarak sahte backend + geçici kökle testli."
+  },
+  "hand_off_session": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "`tauri::State` + backend'e HTTP.",
+   "neden_T_Y_degil": "`push_desktop_session` çekirdekte testli."
+  },
+  "uygulama_url": {
+   "sinif": "T",
+   "eksik": 7,
+   "neden": "Saf (zaman damgası dışında) — B2'de test."
+  },
+  "open_app_window": {
+   "sinif": "S",
+   "eksik": 34,
+   "neden": "`WebviewWindowBuilder` ile uygulama penceresi.",
+   "neden_T_Y_degil": "URL ve boyut kararları (`uygulama_url`, `uygulama_pencere_boyutu`) ayrı ve testli."
+  },
+  "yerel_koken_mi": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "indirme_karari": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "indirme_olayi": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "`tauri::webview::DownloadEvent` (non_exhaustive) özeti + GERÇEK tarayıcı açma bağlaması.",
+   "neden_T_Y_degil": "KP-5 B3 (sahip kararı 2b): karar `indirme_olayi_karari`nda (K, açma ENJEKTE, testli); kabukta yalnız olay özeti + `open_browser`."
+  },
+  "home_var_order": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "home_dir": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "Gerçek ortam değişkenleri (USERPROFILE / HOME — süreç geneli; paralel testte yarış).",
+   "neden_T_Y_degil": "Sıra kararı `home_var_order` testli."
+  },
+  "detect_environment": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "detect_environment_blocking": {
+   "sinif": "S",
+   "eksik": 7,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `ortam_algila` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `ortam_algila` gövdesinde (K, sahte kökle testli)."
+  },
+  "ortam_algila": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `detect_environment_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "ortam_ozeti": {
+   "sinif": "T",
+   "eksik": 14,
+   "neden": "Kök parametreli — sahte kökle B2'de test."
+  },
+  "fetch_profiles": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "fetch_profiles_blocking": {
+   "sinif": "S",
+   "eksik": 37,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `profilleri_getir` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `profilleri_getir` gövdesinde (K, sahte kökle testli)."
+  },
+  "profilleri_getir": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `fetch_profiles_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "dil_bilgisi": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "dil_ayarla": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "open_url": {
+   "sinif": "S",
+   "eksik": 2,
+   "neden": "Varsayılan tarayıcıyı açar (görünür pencere).",
+   "neden_T_Y_degil": "KP-5 B3 (sahip kararı 2b): adres denetimi `indirme_adresi_denetle`de (K, testli); kabukta yalnız denetim çağrısı + `open_browser`."
+  },
+  "install_and_launch": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D4 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı) + gerçek kurulum kökü (`home_dir()`) bağlar ve `install_and_launch_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` / `AppHandle` yalnız çalışan uygulamada kurulur; gerçek kök sahibin kurulumudur. Kararın tamamı `_ile` gövdesinde kayıtçı sahte `KomutOrtami` + geçici kökle testli."
+  },
+  "start_installed": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D4 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı) + gerçek kurulum kökü (`home_dir()`) bağlar ve `start_installed_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` / `AppHandle` yalnız çalışan uygulamada kurulur; gerçek kök sahibin kurulumudur. Kararın tamamı `_ile` gövdesinde kayıtçı sahte `KomutOrtami` + geçici kökle testli."
+  },
+  "repair": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D4 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı) + gerçek kurulum kökü (`home_dir()`) bağlar ve `repair_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` / `AppHandle` yalnız çalışan uygulamada kurulur; gerçek kök sahibin kurulumudur. Kararın tamamı `_ile` gövdesinde kayıtçı sahte `KomutOrtami` + geçici kökle testli."
+  },
+  "remove_profiles": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D4 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı) + gerçek kurulum kökü (`home_dir()`) bağlar ve `remove_profiles_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` / `AppHandle` yalnız çalışan uygulamada kurulur; gerçek kök sahibin kurulumudur. Kararın tamamı `_ile` gövdesinde kayıtçı sahte `KomutOrtami` + geçici kökle testli."
+  },
+  "aktif_seans_kapisi": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Varsayılan port 8000'e gider (gerçek port yasak).",
+   "neden_T_Y_degil": "Gövde `aktif_seans_kapisi_portla` enjekte portla testli."
+  },
+  "aktif_seans_kapisi_portla": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A1 (madde 2): yakma-yanıtsız kolu — kimlik + seans yanıtı geldikten sonra yakma yoklaması yanıtsız → güncelleme ertelenir; tam iki isteği yanıtlayan sahte backend ile davranış testli."
+  },
+  "plan_to_json": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "check_runtime_update": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "check_runtime_update_blocking": {
+   "sinif": "S",
+   "eksik": 6,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `check_runtime_update_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `check_runtime_update_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "check_runtime_update_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `check_runtime_update_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "unix_simdi_s": {
+   "sinif": "T",
+   "eksik": 3,
+   "neden": "Saf — B2'de test."
+  },
+  "guncelleme_ozeti": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "guncelleme_ozeti_blocking": {
+   "sinif": "S",
+   "eksik": 24,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `guncelleme_ozeti_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `guncelleme_ozeti_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "guncelleme_ozeti_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `guncelleme_ozeti_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "guncelleme_onayini_kaydet": {
+   "sinif": "S",
+   "eksik": 11,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — Tauri komutu (`spawn_blocking` + hata eşlemesi) + gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `onay_kaydet_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `onay_kaydet_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "onay_kaydet_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `guncelleme_onayini_kaydet`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "guncelleme_onayini_temizle": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "guncelleme_engeli": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "guncelleme_engeli_json": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "prefetch_runtime_update": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D3 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + gerçek kurulum kökü (`home_dir()`) + gerçek indirici (`flow::prefetch_updates`) bağlar ve `prefetch_runtime_update_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` yalnız çalışan uygulamada kurulur ve gerçek kök / ağ kullanılır; kararın tamamı (kilit yoklaması, kanal, duraklat-iptal kablosu, durum eşlemesi) `_ile` gövdesinde sahte indirici + geçici kökle testli."
+  },
+  "apply_runtime_update": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D6 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: seans kapısı, update_installed, start_backend_kimlikli, pencere yenileme) + gerçek kök bağlar ve `apply_runtime_update_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek güncelleme ağdan indirir, ağacı takas eder ve gerçek backend sürecini başlatır; kararın tamamı (kapı, kilit, durum eşlemesi, dbReady / firmware kapıları, söküm, sayaç, geri alma, onay, sıra) `_ile` gövdesinde kayıtçı sahte + sahte süreç + sahte backend ile testli."
+  },
+  "uygulama_penceresini_yenile": {
+   "sinif": "S",
+   "eksik": 7,
+   "neden": "`WebviewWindow::navigate` (GK, katman güncellemesinden sonra).",
+   "neden_T_Y_degil": "Yalnız pencere çağrısı; sıra kaynak-testiyle kilitli (`KRITIK_GK_hazir_kolu_…`)."
+  },
+  "firmware_uyumsuz_geri_al": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D1: Tauri'siz düz işlev — GERÇEK gövde sahte süreç + sahte backend + artakalan gözlemcisiyle davranış testli (E-stop → kill → sayaç → geri alma sırası, yedeksiz hata)."
+  },
+  "uninstall": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D5 (madde 6): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: söküm, UAC'li güvenlik duvarı betiği, kaldırıcı, `app.exit`) + gerçek kök bağlar ve `uninstall_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek kaldırma UAC ister, NSIS kaldırıcısını başlatır ve süreci sonlandırır; kararın tamamı (kilit, sıra, hata yutma, kaldırıcı yoksa çıkmama) `_ile` gövdesinde kayıtçı sahteyle testli."
+  },
+  "auth_status": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-7 A2 (madde 2): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: sessiz yenileme) + gerçek kurulum kökü (`home_dir()`) bağlar ve `auth_status_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "`tauri::State` / `AppHandle` yalnız çalışan uygulamada kurulur; gerçek kök sahibin 'Beni hatırla' kaydıdır ve yenileme gerçek ağa çıkar. Kararın tamamı `_ile` gövdesinde kayıtçı sahte `KomutOrtami` + geçici kökle testli."
+  },
+  "oturum_gunlugu_olayi": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "oturum_karari": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "auth_login": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-7 A2 (madde 2): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: giriş isteği, oturum hedef portu, oturum devri) + gerçek kök bağlar ve `auth_login_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek giriş Supabase'e parola gönderir ve sahibin kaydına yazar; kararın tamamı (kırpma, kayıt, bellek, devir sırası, hata kodu, görev çöküşü) `_ile` gövdesinde kayıtçı sahte + geçici kökle testli."
+  },
+  "auth_logout": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-7 A2 (madde 2): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: oturum hedef portu, backend devir oturumu temizliği, ağ çıkışı) + gerçek kök bağlar ve `auth_logout_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek çıkış sahibin kaydını siler, çalışan backend'e ve Supabase'e istek atar; kararın tamamı (sıra, kayıt / bellek temizliği, görev çöküşü) `_ile` gövdesinde kayıtçı sahte + geçici kökle testli."
+  },
+  "app_window_open": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "get_progress": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "get_prefetch_progress": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "pause_install": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "cancel_install": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "resume_install": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "discard_pending": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "discard_pending_blocking": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `discard_pending_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `discard_pending_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "discard_pending_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `discard_pending_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "apply_self_update": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "KP-6 D7 (madde 6): İNCE Tauri komut KABUĞU — Windows dışı ret (platform dalı) + `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: seans kapısı, kurucu indirme, güncelleme penceresi, NSIS yeniden başlatıcı, `app.exit`) + gerçek kök / TEMP bağlar ve `apply_self_update_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek kendini güncelleme ağdan kurucu indirir, görünür pencere ve NSIS batch'i başlatır ve süreci sonlandırır; kararın tamamı `_ile` gövdesinde kayıtçı sahte + geçici kök / TEMP ile testli."
+  },
+  "guncelleme_modu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "guncelleme_penceresini_ac": {
+   "sinif": "S",
+   "eksik": 15,
+   "neden": "`current_exe` kopyası + süreç başlatma (Windows).",
+   "neden_T_Y_degil": "Günlük satırı `pencere_gunluk_satiri` testli; kalan gerçek süreç."
+  },
+  "pencere_gunluk_satiri": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yardimci_batch_baslat": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Gerçek ayrık süreç (`cmd.exe` + bayraklar `YARDIMCI_BATCH_BAYRAKLARI` testli) + 300 ms erken-ölüm yoklaması.",
+   "neden_T_Y_degil": "KP-5 B3 (sahip kararı 2b): yol denetimi `yardimci_batch_yolu` + ileti `yardimci_hemen_sonlandi_iletisi` saf (K, testli); kalan `Command::spawn` / `try_wait`."
+  },
+  "build_relaunch_script": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "spawn_update_relauncher": {
+   "sinif": "S",
+   "eksik": 17,
+   "neden": "Gerçek ayrık yardımcı süreç (cmd) başlatma.",
+   "neden_T_Y_degil": "Betik içeriği `build_relaunch_script` testli."
+  },
+  "build_uninstall_script": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "spawn_uninstaller_detached": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "Gerçek ayrık kaldırıcı süreci.",
+   "neden_T_Y_degil": "Betik içeriği `build_uninstall_script` testli."
+  },
+  "firewall_durumu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "firewall_durumu_blocking": {
+   "sinif": "S",
+   "eksik": 9,
+   "neden": "Gerçek güvenlik duvarı PowerShell okuması (hafıza: Rust testi gerçek durum() okur).",
+   "neden_T_Y_degil": "Karar çekirdek `firewall` modülünde testli."
+  },
+  "ps_b64": {
+   "sinif": "T",
+   "eksik": 12,
+   "neden": "Saf (UTF-16LE + base64) — B2'de test."
+  },
+  "ps_yukselterek_kos_kodlu": {
+   "sinif": "S",
+   "eksik": 9,
+   "neden": "UAC yükseltmesi (`Start-Process -Verb RunAs`).",
+   "neden_T_Y_degil": "Çıkış kodu yorumu (`izin_ver_sonucu`) ve betik metni testli; UAC penceresi testte açılamaz."
+  },
+  "paylasim_durumu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "paylasim_durumu_blocking": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Gerçek hesap / grup PowerShell okuması.",
+   "neden_T_Y_degil": "Karar çekirdekte testli."
+  },
+  "kendiliginden_baslatilabilir": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` + gerçek kurulum kökü (`home_dir()` / `default_install_root`) bağlaması; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü okunurdu; tüm karar `kendiliginden_baslatilabilir_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "kendiliginden_baslatilabilir_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "INC-C-35 (2)(3)(7): `kendiliginden_baslatilabilir` komutunun gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "paylasim_kur": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "paylasim_kur_blocking": {
+   "sinif": "S",
+   "eksik": 7,
+   "neden": "Gerçek paylaşım grubu / ACL kurulumu (UAC).",
+   "neden_T_Y_degil": "Betik ve karar çekirdek `paylasim` modülünde testli."
+  },
+  "firewall_kurali_ekle": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "firewall_kurali_ekle_blocking": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "Gerçek güvenlik duvarı kuralı yazımı (UAC).",
+   "neden_T_Y_degil": "Sonuç yorumu `izin_ver_sonucu` testli."
+  },
+  "izin_ver_sonucu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yedek_hedefi_durumu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "kaldirma_veri_konumu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "kaldirma_veri_konumu_blocking": {
+   "sinif": "S",
+   "eksik": 7,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `kaldirma_veri_konumu_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `kaldirma_veri_konumu_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "kaldirma_veri_konumu_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `kaldirma_veri_konumu_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "yedek_hedefi_durumu_blocking": {
+   "sinif": "S",
+   "eksik": 8,
+   "neden": "KP-5 B2 (sahip kararı 2a, 11-11): İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) / gerçek saat / ortam bağlaması + `yedek_hedefi_durumu_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü / ortam okunurdu; tüm karar `yedek_hedefi_durumu_ile` gövdesinde (K, sahte kökle testli)."
+  },
+  "yedek_hedefi_durumu_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-4 A2c: `yedek_hedefi_durumu_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "klasor_secici_sonucu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yedek_hedefi_sec": {
+   "sinif": "S",
+   "eksik": 5,
+   "neden": "Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "yedek_hedefi_sec_blocking": {
+   "sinif": "S",
+   "eksik": 18,
+   "neden": "Klasör seçici penceresi (GUI).",
+   "neden_T_Y_degil": "Sonucu yorumlayan `klasor_secici_sonucu` testli."
+  },
+  "ana_pencere_boyutu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "uygulama_pencere_boyutu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "main": {
+   "sinif": "S",
+   "eksik": 109,
+   "neden": "Tauri Builder + olay döngüsü + pencere / tepsi olayları (gerçek pencere ve WebView2).",
+   "neden_T_Y_degil": "İçindeki saf kararlar zaten ayrı ve testli (`ana_pencere_boyutu`, `pencere_cikisini_uygula`, `kapanis_yakma_siniri` …); kalan Tauri kablolaması."
+  },
+  "guncelleme_ekranini_calistir": {
+   "sinif": "S",
+   "eksik": 37,
+   "neden": "Ayrı güncelleme bilgi penceresi kipi (ikinci Tauri Builder).",
+   "neden_T_Y_degil": "Saf parça (`pencere_gunluk_satiri`, işaret dosyası çekirdekte) testli; kalan pencere yaşam döngüsü."
+  },
+  "stop_backend_for_teardown_portla": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "pencere_kapanis_isi": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "indirme_olayi_karari": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "indirme_adresi_denetle": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yardimci_batch_yolu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "yardimci_hemen_sonlandi_iletisi": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "oturum_ilk_durum": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "oturum_yenileme_sonucu": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "giris_kaydini_isle": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "cikis_isle": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "oturum_rotasyon_senkronu_baslat_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D2: rotasyon senkronunun gövdesi — kök + aralık enjekte; rastgele portta sahte backend (oturum / çıkış / meşgul / ölü) + geçici kök + gerçek DPAPI kaydıyla davranış testli."
+  },
+  "prefetch_runtime_update_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D3: ön-indirmenin gövdesi — kök + indirici enjekte; kilit tutuluyken atlama, ayrı kanal (yazar / bitişte kapanır, kurulum kanalına dokunmaz), duraklat / iptal kablosu ve durum eşlemesi sahte indiriciyle testli."
+  },
+  "install_and_launch_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D4: `install_and_launch` komutunun gövdesi — kök + dış bağ (`KomutOrtami`) enjekte; sıra / kilit / kapı / sonuç eşlemesi kayıtçı sahteyle davranış testli."
+  },
+  "sokum_bitene_kadar_bekle": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "YS3 d · B12: Başlat'ın söküm beklemesi — tutamak yerinde, iş yok / bitti / azami dolu kolları gerçek iş parçacığıyla davranış testli."
+  },
+  "pencere_yuklemesini_dogrula": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "YS3 d · B12: pencere yükleme doğrulaması — sağlıklı yükleme / geç gelen sağlık / hiç gelmeyen sağlık kolları sahte yoklama + sayaçla davranış testli."
+  },
+  "start_installed_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D4: `start_installed` komutunun gövdesi — kök + dış bağ (`KomutOrtami`) enjekte; sıra / kilit / kapı / sonuç eşlemesi kayıtçı sahteyle davranış testli."
+  },
+  "repair_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D4: `repair` komutunun gövdesi — kök + dış bağ (`KomutOrtami`) enjekte; sıra / kilit / kapı / sonuç eşlemesi kayıtçı sahteyle davranış testli."
+  },
+  "remove_profiles_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D4: `remove_profiles` komutunun gövdesi — kök + dış bağ (`KomutOrtami`) enjekte; sıra / kilit / kapı / sonuç eşlemesi kayıtçı sahteyle davranış testli."
+  },
+  "uninstall_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D5: kaldırmanın gövdesi — kök + dış bağ enjekte; kilit → söküm (E-stop + kill) → güvenlik duvarı temizliği (hatası yutulur) → kaldırıcı → çıkış sırası, kaldırıcı yoksa / başlamazsa ÇIKMAMA kayıtçı sahteyle testli."
+  },
+  "apply_runtime_update_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D6: katman güncellemesinin gövdesi — kök + dış bağ enjekte; dbReady=false / firmware uyumsuz / sağlık kapısı düştü geri almaları (E-stop'lu söküm → sayaç → eski sürüm), onay + sayaç sıfırlama, duraklat / iptal / değişiklik yok, deterministik hata sayacı, hazır kolu sırası davranış testli."
+  },
+  "apply_self_update_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-6 D7: kendini güncellemenin gövdesi — kök + TEMP + dış bağ enjekte; sha boş reddi, kilit, seans kapısı (önce ve indirme sonrası), kurucu önbelleği + yeniden doğrulama, deneme kaydı, F5 son yakalama, işaret → pencere → batch → çık sırası, pencere hatası akışı durdurmaz, batch hatasında işaret temizlenir davranış testli."
+  },
+  "auth_status_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A2: `auth_status` komutunun gövdesi — kök + dış bağ (`KomutOrtami`) enjekte; kayıtsız / bayat-yenilendi / bellek / çevrimdışı ve iki görev çöküşü kolu davranış testli."
+  },
+  "auth_login_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A2: `auth_login` komutunun gövdesi — kök + dış bağ enjekte; kayıt / bellek / devir sırası, izlenen hedef, hatırla işaretsiz, kimlik hatası kodu ve görev çöküşü davranış testli."
+  },
+  "auth_logout_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A2: `auth_logout` komutunun gövdesi — kök + dış bağ enjekte; backend temizliği → ağ sırası, kayıt / bellek boşalması ve görev çöküşü davranış testli."
+  },
+  "calisan_backend_portu_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "KP-7 A2: oturum devrinin hedef portu — izlenen port + kök enjekte, karar `KomutOrtami::oturum_hedef_portu` (üretim `backend::session_target_port`); giriş / çıkış testlerinde izlenen ve izlenmeyen kolla testli."
+  },
+  "depolama_ozeti": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "onbellegi_temizle": {
+   "sinif": "S",
+   "eksik": 4,
+   "neden": "DK (istem 61) madde 4: Tauri komut kabuğu: `tauri::State` / async çalışma zamanı ister; gövde `*_blocking` ya da çekirdek işlevde (o tarafta testli).",
+   "neden_T_Y_degil": "Komut gövdesi yalnız `spawn_blocking` / `State` kilidi / atomik bayrak; mantık ayrı işlevde."
+  },
+  "depolama_ozeti_blocking": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: İNCE KABUK — gerçek kök (`home_dir()` / `default_install_root`) bağlaması + `depolama_ozeti_ile` çağrısı; karar YOK.",
+   "neden_T_Y_degil": "Testte gerçek kurulum kökü okunurdu; gövde `depolama_ozeti_ile` (K, sahte kökle testli)."
+  },
+  "onbellegi_temizle_blocking": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "DK (istem 61) madde 4: İNCE KABUK — gerçek kök bağlaması + `onbellegi_temizle_ile` çağrısı; karar YOK (kilit + kural çekirdekte).",
+   "neden_T_Y_degil": "Testte GERÇEK kurulum kökünün önbelleği silinirdi; gövde `onbellegi_temizle_ile` (K, sahte kökle + kilitle testli)."
+  },
+  "depolama_ozeti_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DK (istem 61) madde 4: `depolama_ozeti_blocking`'in gövdesi — kök enjekte, sahte kökle testli."
+  },
+  "onbellegi_temizle_ile": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DK (istem 61) madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök enjekte, kilitli / bozuk manifest / boş kural sahte kökle testli."
+  }
+ }
+}

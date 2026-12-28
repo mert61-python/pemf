@@ -2,16 +2,16 @@ name: security-audit
 
 # Bağımlılık CVE taraması (audit B-9.3) — CT2 e (istem 66 · Y326 katman 8): artık BLOKLAYICI.
 # Eskiden `continue-on-error` + her satırda `|| true` → açık bulunsa da iş yeşildi (bilgi amaçlı). Şimdi cargo audit deseni
-# (launcher/.cargo/audit.toml): yalnız `tools/ci/audit_borcu.json`'daki gerekçeli liste yoksayılır —
+# (launcher/.cargo/audit.toml): yalnız `tools/ci/audit_debt.json`'daki gerekçeli liste yoksayılır —
 #   · `uygulanamaz`: bu üründe erişilemeyen tavsiyeler (gerçek açık ASLA eklenmez)
 #   · `bilinen_borc`: 28-11 ölçümünde VAR olan gerçek açıklar (yükseltme kararı [SAHİBE]; Y3: onnx / torch SABİT — kabul edilmiş risk).
 #     CIRCIR: liste yalnız küçülür; listede OLMAYAN YENİ açık bu işi KIRMIZI yapar (sessiz yeni açık biter) · BY1 b: listede olup
 #     artık BULUNMAYAN kimlik de KIRMIZI (kapanan borcun satırı silinir — pip için `tools/ci/ci_audit.py pip`).
 # pip-audit sürümü = derleme kilidindeki (tools/build/myenv-requirements.txt `pip_audit==`). ⚠️ D6.56: torch / torchvision `+cpu`
 # PyPI'da YOK → pip-audit onları ATLAR (torch CVE'leri bu adımda GÖRÜNMEZ) — GitHub güvenlik uyarıları yolu (A-42).
-# Kapı: tools/ci/tests/test_CT2e_tedarik_zinciri_KAPILARI.py
+# Kapı: tools/ci/tests/test_CT2e_supply_chain_gates.py
 # Y320: ubuntu koşucuda kalır (ürün platformu değil). Python yaması burada ÖNEMSİZ: `--no-deps --disable-pip` kurulum / çözümleme
-# yapmaz, yalnız sabit ad + sürümü tavsiye veritabanına sorar (ubuntu-22.04/24.04'te 3.10.2 tekerleği de yok — tools/ci/ci_sozlesmesi.json).
+# yapmaz, yalnız sabit ad + sürümü tavsiye veritabanına sorar (ubuntu-22.04/24.04'te 3.10.2 tekerleği de yok — tools/ci/ci_contract.json).
 
 on:
   # ⚠️ 2026-08-09 (Tier 1): tetikleyici yalnız `main, master` idi ve geliştirme AKTİF DALDA

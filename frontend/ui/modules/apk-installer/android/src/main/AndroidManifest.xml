@@ -18,7 +18,7 @@
                 android:resource="@xml/apk_installer_paths" />
         </provider>
         <service
-            android:name="expo.modules.apkinstaller.IndirmeServisi"
+            android:name="expo.modules.apkinstaller.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
     </application>

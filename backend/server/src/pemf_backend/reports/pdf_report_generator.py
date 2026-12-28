@@ -46,11 +46,11 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 
-from pemf_backend.common import ceviri
-from pemf_backend.database import profil
+from pemf_backend.common import translate as ceviri
+from pemf_backend.database import profile as profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
-from pemf_backend.session import bobin_ayarlari
-from pemf_backend.session.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
+from pemf_backend.session import coil_settings as bobin_ayarlari
+from pemf_backend.session.session_status import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
 # seansin DISINDA kalan kayitlar rapora SESSIZCE girmiyordu (hasta raporunda eksik gecmis;
@@ -87,7 +87,7 @@ _ISO_TARIH = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?")
 
 
 def _tarih_metni(deger, saat: bool = False):
-    """UX-077 (R243 D:G5-S): PDF'in TEK tarih biçimi — arayüzün `utils/tarihBicimi`yle aynı: TR "21.12.2026[ 23:22]", EN (en-GB)
+    """UX-077 (R243 D:G5-S): PDF'in TEK tarih biçimi — arayüzün `utils/dateFormat`yle aynı: TR "21.12.2026[ 23:22]", EN (en-GB)
     "21/12/2026[ 23:22]". Eskiden rapor tarihi "21/12/2026", seans günü ISO "2026-12-21", alt bilgi "21.12.2026" idi. `datetime` ya da
     "YYYY-MM-DD[ HH:MM…]" alır; çözülemeyen değer AYNEN döner (uydurma tarih yok)."""
     an = deger if isinstance(deger, datetime) else None
@@ -408,7 +408,7 @@ class PDFReportGenerator:
         ⚠️ NOKTA DÜZELTME YETMEZ: arıza `styles['Heading3']`te bulundu ama aynı sınıftaki
         `Normal`, `Heading1/2`, `BodyText`, `Italic`, `Bullet`... hepsi Type1'di. Üç çağrıyı
         elle düzeltmek dördüncüsünü bir sonraki geliştiriciye bırakırdı. Kapı: bu döngüden
-        SONRA hiçbir stilde base-14 metin fontu KALMAMALI (test_pdf_turkce_karakter.py).
+        SONRA hiçbir stilde base-14 metin fontu KALMAMALI (test_pdf_turkish_chars.py).
         """
         if self.unicode_font in self.TYPE1_METIN_FONTLARI:
             return  # hicbir Unicode yuz bulunamadi; cevirecek bir sey yok
@@ -495,7 +495,7 @@ class PDFReportGenerator:
             # ⚠️ D2-3.4 (2-D incelemesi): "Toplam Seans" BULUNAN seans sayısıdır; yinelenen kimlik tek seans; bulunamayan (silinmiş)
             # seans PDF'in KENDİSİNDE söylenir. Eskiden başlık istenen kimlik sayısını yazıyor (silinmiş seçimde "2" başlık / 1 seans;
             # hiçbiri yokken "1" başlık / seanssız PDF), eksik seans yalnız günlükte kalıyordu.
-            # Kapı: backend/server/tests/test_pdf_TOPLAM_SEANS_bulunan_seanslarla_TUTARLI_D234.py
+            # Kapı: backend/server/tests/test_pdf_total_sessions_match_found_sessions_D234.py
             session_ids = list(dict.fromkeys(int(x) for x in session_ids))
             bulunan = self._fetch_sessions(session_ids)
             output_path = output_path or self._default_output_path("PEMF_Tedavi_Raporu")
@@ -552,7 +552,7 @@ class PDFReportGenerator:
         alt_baslik: str | None = None,
         alt_bilgi: str | None = None,
     ) -> str:
-        """XAI toplu çıktısını PDF'e derle (xai-entegrasyon-plani §KALAN B — opsiyonel XAI görseli).
+        """XAI toplu çıktısını PDF'e derle (xai-integration-plan §KALAN B — opsiyonel XAI görseli).
 
         Args:
             baslik: rapor üst başlığı (serbest metin — kaçırılır)
@@ -636,8 +636,8 @@ class PDFReportGenerator:
         # `str.lower()` kullanıyordu. `patient_name` bir HTTP parametresi (kullanıcı/istemci
         # girişi); DB'deki adla arasında herhangi bir case-dönüşümü olursa 'İ'/'I' tuzağı
         # yüzünden "seans bulunamadı" hatası doğuyordu (hasta adı raporu üretilemiyordu).
-        # Arama indeksiyle AYNI katlamayı kullanır (pemf_backend.common.turkce_metin) → ayrışma imkânsız.
-        from pemf_backend.common.turkce_metin import arama_katla
+        # Arama indeksiyle AYNI katlamayı kullanır (pemf_backend.common.turkish_text) → ayrışma imkânsız.
+        from pemf_backend.common.turkish_text import arama_katla
 
         _hedef = arama_katla(patient_name or "")
         patient_sessions = [
@@ -657,7 +657,7 @@ class PDFReportGenerator:
 
         ⚠️ D2.28 (B-3.68): istenen kimlikler SQL'e GEÇER (`session_ids`). Eskiden geçmişin en yeni `_HISTORY_FETCH_LIMIT` seansı
         çekilip Python'da eşleniyordu: o pencerenin dışındaki AÇIKÇA seçilmiş seans rapora girmiyor, "Toplam Seans" ile istatistik
-        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: backend/server/tests/test_pdf_secili_seans_SQL_suzgeci_D228.py"""
+        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: backend/server/tests/test_pdf_session_SQL_filter_D228.py"""
         istenen = sorted({int(x) for x in session_ids})
         if not istenen:
             return []
@@ -1055,7 +1055,7 @@ class PDFReportGenerator:
         konumlar = self.db.sensor_konumlari(session_id)
         if not konumlar:
             return
-        from pemf_backend.cabin import sensor_konumu as sk
+        from pemf_backend.cabin import sensor_pos as sk
 
         det = self.db.get_session_details(session_id) or {}
         dilimler = sk.dilimler(

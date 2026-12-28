@@ -2,7 +2,7 @@ name: codeql
 
 # CT2 e (istem 66 · Y326 katman 8): CodeQL statik güvenlik analizi — Python + JavaScript/TypeScript, HAFTALIK (+ elle). Derleme
 # gerektirmez (`build-mode: none`). Bulgular GitHub "Code scanning" sekmesine yazılır (security-events: write — YALNIZ bu iş akışında).
-# Haftalık olduğu için yayın commit'ine durum yazmayabilir → gerekli liste DIŞINDA (tools/ci/ci_sozlesmesi.json). Eylemler tam SHA.
+# Haftalık olduğu için yayın commit'ine durum yazmayabilir → gerekli liste DIŞINDA (tools/ci/ci_contract.json). Eylemler tam SHA.
 
 on:
   schedule:

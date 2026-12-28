@@ -82,7 +82,7 @@ fn engel_kaldir_ve_broker_izni() -> String {
     )
 }
 
-/// #22 (sahip 12 Kasım: "kullanıcı etkileşimini azalt"): paylaşım yönetici adımının (`paylasim::kurma_betigi`) güvenlik duvarı
+/// #22 (sahip 12 Kasım: "kullanıcı etkileşimini azalt"): paylaşım yönetici adımının (`share::kurma_betigi`) güvenlik duvarı
 /// ÖN-İZİN parçası — `$p` (hesabın backend'i) verilince adlı izinleri (API + keşif) kurar, Windows Block'unu kaldırır, broker iznini
 /// kurar. ÇIKMAZ (paylaşımın sonucu bozulmaz); her adım en iyi çaba.
 pub fn on_izin_parcasi(api_port: u16) -> String {
@@ -196,7 +196,7 @@ pub fn ekleme_betigi(backend_exe: &Path, api_port: u16) -> String {
 }
 
 /// Ekleme betiğinin çıkış kodları (D5 J-3). PowerShell'in kendi "yakalanmamış hata" kodu (1) beklenmeyen arızadır — kurulamadı
-/// sayılır. UAC reddi / yükseltilmiş süreç başlatılamadı: `crate::paylasim::KOD_UAC_REDDEDILDI` (1223; `main.rs` sarmalayıcısı).
+/// sayılır. UAC reddi / yükseltilmiş süreç başlatılamadı: `crate::share::KOD_UAC_REDDEDILDI` (1223; `main.rs` sarmalayıcısı).
 pub const KOD_TAMAM: i32 = 0;
 /// En az bir kural KURULAMADI (`New-NetFirewallRule` düştü) — LAN'dan (mobil / web, ACİL DURDUR dahil) erişim yok.
 pub const KOD_KURAL_KURULAMADI: i32 = 2;
@@ -212,7 +212,7 @@ pub const KOD_WINDOWS_ENGEL_KURALI: i32 = 4;
 pub fn ekleme_hata_anahtari(kod: i32) -> Option<&'static str> {
     match kod {
         KOD_TAMAM => None,
-        crate::paylasim::KOD_UAC_REDDEDILDI => Some("rust.hata.guvenlikDuvariIzinYok"),
+        crate::share::KOD_UAC_REDDEDILDI => Some("rust.hata.guvenlikDuvariIzinYok"),
         KOD_BOZUK_KURAL_SILINEMEDI => Some("rust.hata.guvenlikDuvariBozukKuralSilinemedi"),
         KOD_WINDOWS_ENGEL_KURALI => Some("rust.hata.guvenlikDuvariWindowsEngelKurali"),
         _ => Some("rust.hata.guvenlikDuvariKuralEklenemedi"),
@@ -509,7 +509,7 @@ mod tests {
         // ⚠️ D5: bu test eskiden GERÇEK `durum()`u çağırıyordu → her `cargo test` (CI dahil) gerçek PowerShell ile gerçek
         // `Get-NetFirewallRule`ı okuyordu ve makinenin kural tablosu sonucu belirliyordu. Artık yorumlayıcı ve başlatılamayan
         // program kolu ölçülür; betiğin kendisi yalnız `mod golge`de GÖLGE NetSecurity ile koşar
-        // (kapı: launcher/tests/test_launcher_firewall_testleri_GERCEK_guvenlik_duvarini_OKUMAZ_D5.py).
+        // (kapı: launcher/tests/test_launcher_firewall_tests_never_read_real_firewall_D5.py).
         for (basarili, cikti, beklenen) in [
             (true, "ENGEL", Durum::Engelli),
             (true, "YOKSA", Durum::KuralYok),
@@ -634,8 +634,8 @@ mod tests {
     /// kurulum kökünden. Yorumlar (`//` ve — D5 J-3 tur 2 — `/* … */`) atılır (çağrı yalnız yorumda kalırsa KIRMIZI), boşluklar silinir.
     #[test]
     fn KRITIK_I1_main_rs_kural_portu_COCUGUN_portundan() {
-        // KP-4 A1 (Y257 c): güvenlik duvarı komut kabukları (S) app/src/kabuk.rs'te (main.rs onu `include!` ile katar).
-        let kaynak = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/kabuk.rs")).expect("kabuk.rs okunamadı");
+        // KP-4 A1 (Y257 c): güvenlik duvarı komut kabukları (S) app/src/shell.rs'te (main.rs onu `include!` ile katar).
+        let kaynak = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/shell.rs")).expect("shell.rs okunamadı");
         let yalin = rust_yorumsuz(&kaynak).replace("\r\n", "\n");
         for (islev, cagri) in [
             ("fn firewall_durumu_blocking()", "durum_icin(Some(&exe),api_portu(&root))"),
@@ -675,7 +675,7 @@ mod tests {
     /// bozuk kural AYRI iletiyle söylenir (kod iletide). Anahtarlar TR + EN katalogda (`{{kod}}` yer tutucusuyla). Kodlar burada SABİT.
     #[test]
     fn KRITIK_J3_ekleme_cikis_kodu_ARAYUZ_iletisine_cevrilir_UAC_reddi_mevcut_metin() {
-        use crate::dil::{katalog, Dil};
+        use crate::lang::{katalog, Dil};
         assert_eq!(ekleme_hata_anahtari(0), None, "başarı (0) hata sayıldı");
         assert_eq!(ekleme_hata_anahtari(1223), Some("rust.hata.guvenlikDuvariIzinYok"), "UAC reddinin MEVCUT iletisi değişti");
         assert_eq!(ekleme_hata_anahtari(3), Some("rust.hata.guvenlikDuvariBozukKuralSilinemedi"), "silinemeyen bozuk kural ayrı söylenmiyor");
@@ -706,8 +706,8 @@ mod tests {
     /// kod okunmadan "tamam" dönen dal bu gövdede YOK. Yorumlar — `//` ve (tur 2 · n10) `/* … */` — atılır, boşluklar silinir.
     #[test]
     fn KRITIK_J3_main_rs_izin_ver_KODLU_kosar_kodu_Err_e_cevirir() {
-        // KP-4 A1 (Y257 c): güvenlik duvarı komut kabukları (S) app/src/kabuk.rs'te (main.rs onu `include!` ile katar).
-        let kaynak = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/kabuk.rs")).expect("kabuk.rs okunamadı");
+        // KP-4 A1 (Y257 c): güvenlik duvarı komut kabukları (S) app/src/shell.rs'te (main.rs onu `include!` ile katar).
+        let kaynak = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/shell.rs")).expect("shell.rs okunamadı");
         let main_rs = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/src/main.rs")).expect("main.rs okunamadı");
         let main_yalin = rust_yorumsuz(&main_rs).replace("\r\n", "\n");
         let yalin = rust_yorumsuz(&kaynak).replace("\r\n", "\n");
@@ -1204,7 +1204,7 @@ mod tests {
         /// başka programın (servis kurulumu — `install_backend_service.ps1` / `setup_services.ps1` AYNI adları kullanır) aynı adlı
         /// kuralını SİLMEMELİ: launcher kaldırılınca servis backend'ine LAN'dan (mobil / web, ACİL DURDUR dahil) erişim sessizce kapanır
         /// (servis yolu kuralı yeniden denetlemez). Silinen: bu launcher'ın exe'sinin adlı kuralları + programı artık VAR OLMAYAN (yetim,
-        /// saha bulgusu 2026-08-29) adlı kural. Windows'un kendi (exe adlı) kuralına dokunulmaz (`test_kaldirma_tam_temizlik.py` kapsam sınırı).
+        /// saha bulgusu 2026-08-29) adlı kural. Windows'un kendi (exe adlı) kuralına dokunulmaz (`test_uninstall_full_clean.py` kapsam sınırı).
         /// Servis programı GERÇEKTEN var olmalı (yetim sayılmasın) → geçici dizinde boş dosya; gerçek güvenlik duvarına YOL YOK (gölge).
         #[test]
         fn KRITIK_SON_A1_53_kaldirma_BASKA_programin_ayni_adli_kuralini_SILMEZ_yetimi_ve_kendisini_siler() {

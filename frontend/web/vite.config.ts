@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 
 // CT1 f-2 (istem 66 · Y325): kapsam eşikleri depodaki TABANDAN (tek kaynak; CLAUDE.md "Test kapsamı").
 const KAPSAM_TABANI = JSON.parse(
-  readFileSync(new URL('../../tools/ci/kapsam_tabani.json', import.meta.url), 'utf-8'),
+  readFileSync(new URL('../../tools/ci/cov_baseline.json', import.meta.url), 'utf-8'),
 ).paketler.site_vitest
 
 // https://vite.dev/config/
@@ -22,12 +22,12 @@ export default defineConfig({
   // (995 / 1 017; ödeme API'leri, plan fiyatı, sayfalar + 2 SAVUNMA etiketi) → 99 / 99 / 96 / 99.
   test: {
     // YS1c · Y320 (3): testlerin dili makinenin yereline değil TR'ye sabit (GitHub ubuntu koşucusu en-US → 25-11 site-ci 12 dosya kırmızı).
-    setupFiles: ['./src/__tests__/_dilTr.kurulum.ts'],
+    setupFiles: ['./src/__tests__/_langTr.setup.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'api/**/*.ts', 'scripts/**/*.mjs'],
       exclude: ['**/__tests__/**', '**/*.test.*', '**/*.d.ts'],
-      // CT1 f: lcov → fark kapsamı kapısı (tools/ci/fark_kapsami.py). Eşik = TABAN (tools/ci/kapsam_tabani.json; yalnız yukarı).
+      // CT1 f: lcov → fark kapsamı kapısı (tools/ci/diff_cov.py). Eşik = TABAN (tools/ci/cov_baseline.json; yalnız yukarı).
       reporter: ['text-summary', 'json-summary', 'lcov'],
       thresholds: {
         lines: KAPSAM_TABANI.satir,

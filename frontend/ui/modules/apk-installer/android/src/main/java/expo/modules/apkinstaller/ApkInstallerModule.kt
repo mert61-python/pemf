@@ -119,14 +119,14 @@ class ApkInstallerModule : Module() {
     }
 
     /**
-     * Indirme suresince on-plan servisi baslatir (bkz. IndirmeServisi) — ekran kilidi /
+     * Indirme suresince on-plan servisi baslatir (bkz. DownloadService) — ekran kilidi /
      * arka plan, sureci ve ag erisimini kesmesin (saha bildirimi 2026-08-27). Uygulama
      * ON-PLANDAYKEN cagrilir (FGS baslatma kisiti bu yuzden sorun degil). Hata YUTULUR:
      * servis bir guvencedir, baslamamasi indirmeyi dusurmemeli.
      */
     AsyncFunction("indirmeServisiniBaslat") { baslik: String?, metin: String?, kanalAdi: String? ->
       try {
-        val niyet = Intent(context, IndirmeServisi::class.java)
+        val niyet = Intent(context, DownloadService::class.java)
           .putExtra("baslik", baslik)
           .putExtra("metin", metin)
           .putExtra("kanalAdi", kanalAdi)
@@ -155,8 +155,8 @@ class ApkInstallerModule : Module() {
      * servis ya zaten on plandadir ya da hic baslamamistir; iki durumda da guvenlidir.
      */
     AsyncFunction("indirmeServisiniDurdur") {
-      val durNiyeti = Intent(context, IndirmeServisi::class.java)
-        .putExtra(IndirmeServisi.EXTRA_DUR, true)
+      val durNiyeti = Intent(context, DownloadService::class.java)
+        .putExtra(DownloadService.EXTRA_DUR, true)
       try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
           context.startForegroundService(durNiyeti)
@@ -168,7 +168,7 @@ class ApkInstallerModule : Module() {
         // Arka planda FGS baslatma reddedilebilir (Android 12+). Servis o an calisiyorsa
         // zaten on plandadir; duz durdurma bu durumda cokme uretmez.
         try {
-          context.stopService(Intent(context, IndirmeServisi::class.java))
+          context.stopService(Intent(context, DownloadService::class.java))
           true
         } catch (e2: Exception) {
           false

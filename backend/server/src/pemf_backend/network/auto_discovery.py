@@ -34,7 +34,7 @@ _mdns_device_name = "PEMF-Vet"
 # kaydolacak" diyordu (ölçüldü: `get_shared_zeroconf` hiç çağrılmadı). Kardeş yayıncı doğru
 # yapıyor: `network/mdns_service.py` → `MDNSService._reregister_mqtt` ServiceInfo'yu SIFIRDAN kuruyor
 # (`self._build_service_info(ip)` + `register_service`). (Çapa SATIR NUMARASIYLA değil ADLA verilir — satır
-# çapası kaymıştı, D6.07 · B-4.23. Kapı: backend/server/tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py)
+# çapası kaymıştı, D6.07 · B-4.23. Kapı: backend/server/tests/test_doc_anchors_and_backup_claim_D6_07.py)
 #
 # ⚠️ Guard'ı TAMAMEN SİLMEK YANLIŞ OLURDU: `stop_mdns()` `_reregister_cbs`'ten callback'i SİLMİYOR
 # (`network/zeroconf_singleton` kaldırma API'si sunmuyor), dolayısıyla guard kalkarsa bir arayüz

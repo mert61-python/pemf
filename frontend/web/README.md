@@ -24,7 +24,7 @@ src/
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: supabase (istemci), checkout, download, jeton, planFiyat, os, usageStats, authHatalari
+├── lib/                 → yardımcılar: supabase (istemci), checkout, download, jeton, planPrice, os, usageStats, authErrors
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo
 │   ├── Header.tsx / Footer.tsx
@@ -40,7 +40,7 @@ src/
     ├── Features.tsx     → özellik detayı + launcher önizleme
     ├── Pricing.tsx      → seviyeler + karşılaştırma tablosu + profiller + eklentiler
     ├── Download.tsx     → client indir + profil seçimi + sistem gereksinimleri
-    ├── Odeme.tsx        → iyzico ödeme/abonelik akışı (/odeme)
+    ├── Pay.tsx        → iyzico ödeme/abonelik akışı (/odeme)
     ├── Legal.tsx        → yasal belge sayfaları (LEGAL_DOCS'tan üretilir)
     ├── ResetPassword.tsx → şifre sıfırlama (/sifre-sifirla)
     ├── Support.tsx      → SSS + iletişim
@@ -133,7 +133,7 @@ Teal marka (`oklch(66% 0.13 184)`), koyu navy zemin, **Inter**, radius `.625rem`
 ## Kullanım sayacı (2026-08-13; eskiden indirme sayacı)
 
 İndir (`/download`) sayfasındaki sayaç (`DownloadStats.tsx`) Supabase `usage_counts()` RPC'sinden
-beslenir (`src/lib/usageStats.ts`; SQL: [`supabase_kullanim_sayaci.sql`](../../backend/server/src/pemf_backend/database/supabase_kullanim_sayaci.sql)).
+beslenir (`src/lib/usageStats.ts`; SQL: [`supabase_usage_counter.sql`](../../backend/server/src/pemf_backend/database/supabase_usage_counter.sql)).
 Gösterilen iki sayı: e-postası doğrulanmış hesap ("Kayıtlı kullanıcı") ve son 30 günde bağlanan cihaz
 ("Aktif cihaz (30 gün)"). İkisi farklı şeyi ölçer, toplanmaz; kurulu cihaz TOPLAMI bilerek gösterilmez
 (yeniden kurulum yeni cihaz kimliği üretir, toplam şişer).
@@ -143,4 +143,4 @@ Gösterilen iki sayı: e-postası doğrulanmış hesap ("Kayıtlı kullanıcı")
 - Veri çekilemezse (RPC yok / ağ) bölüm **hiç gösterilmez**; uydurma ya da eski sayı gösterilmez.
 - Sayaç tarayıcıdan yalnız Supabase'e bağlanır; GitHub API'sine çağrı YOK. Bu yüzden CSP `connect-src`
   `'self'` + Supabase + iyzico kökenleriyle sınırlıdır — kullanılmayan köken eklenmez
-  (kapı: `src/__tests__/csp-baglanti-kokenleri.D6_28.test.ts`).
+  (kapı: `src/__tests__/csp-connect-origins.D6_28.test.ts`).

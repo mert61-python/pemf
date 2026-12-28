@@ -11,7 +11,7 @@ IZOLASYON (kritik, bozmayin):
   * Gecici PEMF_DATA_DIR - gercek hasta/tedavi verisine DOKUNMAZ.
   * Istemci yalniz 127.0.0.1'e baglanir.
   * PEMF_SIMULATE=1 -> sanal STM+ESP+8 bobin; DONANIM GEREKMEZ.
-  * Backend alt surec ortami TEK YERDE: tools/dev/e2e_ortam.py (STM portu SIM, cihaz kimligi/ProgramData/
+  * Backend alt surec ortami TEK YERDE: tools/dev/e2e_env.py (STM portu SIM, cihaz kimligi/ProgramData/
     ev/APPDATA gecici kokte, null kasa, Supabase kara-delik, bulut MQTT provizyonsuz, dis PEMF_* mirassiz).
     ⚠️ Backend yine de GitHub firmware manifestini okur, mDNS/UDP kesif yayini yapar (headless servisler).
 
@@ -38,7 +38,7 @@ GUII = Path(__file__).resolve().parents[2]
 # ⚠️ Gomulu Python dagitimi (._pth) depo kokunu sys.path'e koymaz → ortak ortam kurucusu icin ac.
 if str(GUII) not in sys.path:
     sys.path.insert(0, str(GUII))
-from tools.dev.e2e_ortam import alt_surec_ortami, surec_agacini_kapat  # noqa: E402
+from tools.dev.e2e_env import alt_surec_ortami, surec_agacini_kapat  # noqa: E402
 
 PY = Path(sys.executable)
 # 8000 KULLANILMAZ - kullanicinin calisan ornegine ve gercek verisine dokunmamak icin alt-port.
@@ -127,7 +127,7 @@ def mandali_sifirla(neden: str) -> int:
 def main():
     data_dir = Path(tempfile.mkdtemp(prefix="pemf_e2e_"))
     # ⚠️ Alt süreç ortamı (sahte ev, APPDATA/ProgramData/cihaz kimliği, STM portu, bulut) TEK YERDE:
-    # tools/dev/e2e_ortam.py (D0Ö.08) — iki araç ayrışmış, burada PEMF_STM_PORT düşmüştü (varsayılan COM10).
+    # tools/dev/e2e_env.py (D0Ö.08) — iki araç ayrışmış, burada PEMF_STM_PORT düşmüştü (varsayılan COM10).
     # 2026-11-14: AI Pro start, ONAY KAPISINDAN ÖNCE kabin kamerası seçimini ister (T2D-2; seçim yoksa 409, onay TÜKETİLMEZ).
     # Onay kapısına varmak için var OLMAYAN bir indeks (63 = azami) seçili sayılır — kamera AÇILMAZ (onaysız istek 428'de düşer).
     env = alt_surec_ortami(data_dir, PORT, GUII, ek={"PEMF_KABIN_KAMERASI": "63"})
@@ -253,9 +253,9 @@ def run_scenarios():
     running = [c for c in coils if c.get("running")]
     check("sim: bobinler calisiyor gorunuyor", len(running) >= 1, f"{len(running)} bobin")
     # D5.58 (B-10.175): sicaklik YALNIZ olcebilen (ESP/MQTT) bobinden gelir; STM protokolunde sicaklik alani YOK ve sim de
-    # STM bobinine sicaklik UYDURMAZ (test_sim_GERCEGI_ASMAZ). Eskiden "herhangi bir calisan bobinde objectTemp > 0" bekleniyordu —
+    # STM bobinine sicaklik UYDURMAZ (test_sim_within_truth). Eskiden "herhangi bir calisan bobinde objectTemp > 0" bekleniyordu —
     # bu seans yalniz STM bobinleriyle (1, 2, 7) kosuyor: ya kontrol hep KALDI ya da biri STM'e sicaklik uydurursa GECTI.
-    # Kapi: tools/dev/tests/test_e2e_SICAKLIK_yalniz_OLCEN_bobinde_D5_58.py
+    # Kapi: tools/dev/tests/test_e2e_temp_only_on_sensing_coil_D5_58.py
     _esp = _esp_bobinleri()
     _stm_calisan = [c for c in running if int(c.get("id") or c.get("coilId") or 0) not in _esp]
     check(

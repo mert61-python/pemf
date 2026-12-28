@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { Link } from 'react-router-dom'
 import { BRAND, CLIENT, FEATURES, FREE_MODE, LAUNCHER_STEPS, MODULES, PLANS } from '../config'
-import { planKisaFiyat } from '../lib/planFiyat'
+import { planKisaFiyat } from '../lib/planPrice'
 import { ICONS } from '../components/Icons'
 import { Sparkle, ArrowRight, Check, Bolt } from '../components/Icons'
 import DownloadButtons from '../components/DownloadButtons'
@@ -173,7 +173,7 @@ export default function Home() {
                     <div className="text-xs text-muted">{p.jetonHakki}</div>
                   </div>
                   <div className="text-sm font-bold">
-                    {/* Fiyat metni TEK KAYNAKTAN (src/lib/planFiyat.ts) — burada ayrıca
+                    {/* Fiyat metni TEK KAYNAKTAN (src/lib/planPrice.ts) — burada ayrıca
                         hesaplanınca kullandıkça-öde planı "₺0/ay" görünüyordu. */}
                     <span className={p.priceLabel || FREE_MODE ? 'text-primary' : undefined}>
                       {planKisaFiyat(p)}

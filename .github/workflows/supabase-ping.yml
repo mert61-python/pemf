@@ -9,7 +9,7 @@ name: supabase-ping
 # NE YAPIYOR: `resolve_device` RPC'sini boş parametreyle çağırır — fonksiyon `devices`
 # tablosuna gerçek bir SELECT atar (WHERE koşulu boş parametreyle 0 satır döndürür ama
 # sorgu ÇALIŞIR = gerçek DB aktivitesi). Cihaz eşleştirme akışının kullandığı fonksiyonun
-# aynısı; anon'a execute hakkı zaten verili (infra/supabase/resolve_device_bayat_gorunur.sql).
+# aynısı; anon'a execute hakkı zaten verili (infra/supabase/resolve_device_stale_visible.sql).
 #
 # ⚠️ ANAHTAR SIR DEĞİL: `sb_publishable_*` Supabase'in TASARIMI GEREĞİ herkese açık anahtar
 # sınıfıdır (istemcilere gömülü dağıtılır; sınırı RLS çizer). Aynı değer zaten public

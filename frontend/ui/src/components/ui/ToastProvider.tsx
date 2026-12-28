@@ -7,7 +7,7 @@ import { colors, radius, spacing, typography, rs, touch } from "@/theme/tokens";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
-import { AltTostBandi } from "@/components/ui/altTostBandi";
+import { AltTostBandi } from "@/components/ui/lowToastBand";
 
 type ToastType = "success" | "error" | "info";
 

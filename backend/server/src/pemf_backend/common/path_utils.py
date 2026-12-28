@@ -46,7 +46,7 @@ def kaynak_kokunu_bul(baslangic=None):
 
 def _kaynak_yolu(goreli):
     """C8 / C9: kaynaktan koşarken paket içi `config/` · `bin/` · `moduller/` · `pemf_ai/` adını kaynaktaki yerine çevirir."""
-    from pemf_backend.common.paket_yollari import KAYNAK_DIZINI
+    from pemf_backend.common.package_paths import KAYNAK_DIZINI
 
     ilk, ayrac, kalan = str(goreli).replace("\\", "/").partition("/")
     return KAYNAK_DIZINI.get(ilk, ilk) + ayrac + kalan
@@ -67,7 +67,7 @@ def ai_paket_koku() -> str:
     """AI paketini (`pemf_ai`) TAŞIYAN dizin — `sys.path`e bu eklenir (kaynakta `backend/ai/src`, donmuş EXE'de `_MEIPASS`).
 
     C9: eskiden AI kodu depo kökündeydi ve kök yola giriyordu. Donmuş EXE'de paket dışına ÇIKILMAZ (`kaynak_kokunu_bul` notu)."""
-    from pemf_backend.common.paket_yollari import KORUMALI_PAKET
+    from pemf_backend.common.package_paths import KORUMALI_PAKET
 
     return str(Path(resource_path(KORUMALI_PAKET)).parent)
 
@@ -646,7 +646,7 @@ def get_app_data_directory():
 # ⚠️ Y118 (sahip kararı · S-B2B2.3): veri klasörünün (`PEMF_DATA_DIR` / `%APPDATA%`) AĞ PAYLAŞIMINDA olması DESTEKLENMEZ — SQLite'ın
 # dosya kilitleri SMB / ağ sürücüsünde güvenilir değil (eşzamanlı yazımda veritabanı bozulabilir). Açılışta günlük + arayüz uyarısı
 # (`backend_service._veri_koku_ag_uyarisi`, `/api/health` `veriKokuAgda`); veri kökü DEĞİŞTİRİLMEZ, açılış DURMAZ (B2B2-3'ün UNC
-# düzeltmesi kalır). Kapı: backend/server/tests/test_veri_koku_AG_PAYLASIMI_uyarisi_Y118.py
+# düzeltmesi kalır). Kapı: backend/server/tests/test_data_root_net_share_alert_Y118.py
 _DRIVE_REMOTE = 4  # GetDriveTypeW: ağ (eşlenmiş) sürücü
 
 
@@ -727,7 +727,7 @@ _PAIRING_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 # TA T5 (çoklu klinik P2, seçenek a — DoS-nötr): YENİ kodlar 8 karakter (31⁸ ≈ 852 milyar; 6'lık 31⁶ ≈ 887 milyon). Bulut
 # `resolve_device` sır almadan kodu çözer ve hız sınırı yok → kaba kuvvet uzayı büyütülür, kilit / sayaç EKLENMEZ.
 # GEÇİŞ: cihazda kayıtlı 6 karakterli kod GEÇERLİ kalır (yeniden üretilmez; telefonlar yeniden eşleşmez) —
-# `infra/supabase/cihaz_kodu_8_karakter.sql` RPC'de 6 VE 8'i kabul eder. Kodu 8'e çevirmek: PEMF_RESET_PAIRING_CODE=1.
+# `infra/supabase/device_code_8_chars.sql` RPC'de 6 VE 8'i kabul eder. Kodu 8'e çevirmek: PEMF_RESET_PAIRING_CODE=1.
 _PAIRING_CODE_LENGTH = 8
 _PAIRING_CODE_ESKI_UZUNLUK = 6
 
@@ -823,7 +823,7 @@ def initialize_database():
     DÜZ-METİN şablon (`database/*_template.db`) veri köküne kopyalanıyordu — 09-13 veri kaybının 3. yolu: yarım göç toparlaması
     düşerse canlı DB'nin yerine BOŞ şablon konuyor, klinik geçmişi kaybolmuş görünüyordu (1.9.50 EXE'si şablonları taşıyor). Şema
     DB sınıflarınca (PatientDatabase / TreatmentHistoryDB) TAM kurulur; şablonlar depodan da silindi (spec'i yeniden yönlendirmek
-    yolu uyandıramaz). Kapı: backend/server/tests/test_sablon_KOPYALAYICI_YOK_sema_DB_siniflarindan_D234.py
+    yolu uyandıramaz). Kapı: backend/server/tests/test_template_copier_none_schema_from_DB_classes_D234.py
     """
     app_data_dir = get_app_data_directory()
     generated_paths = {}
@@ -864,7 +864,7 @@ def packaged_resource_path(*parts):
     Returns the correct absolute path to bundled resources.
     If running as a PyInstaller bundle, resolves via sys.executable parent + _internal.
     If running from source, resolves relative to project root.
-    C6: kaynaktan koşarken web arayüzü / DEMA paket içi adı kendi derleme çıktısına çevrilir (`paket_yollari.KAYNAK_KARSILIGI`).
+    C6: kaynaktan koşarken web arayüzü / DEMA paket içi adı kendi derleme çıktısına çevrilir (`package_paths.KAYNAK_KARSILIGI`).
     """
     if getattr(sys, "frozen", False):
         # PyInstaller bundle. Datas'ın açıldığı kökü _MEIPASS verir:
@@ -877,7 +877,7 @@ def packaged_resource_path(*parts):
         # Kaynaktan koşuyoruz. ⚠️ SABİT DERİNLİK KULLANMA: modül taşınırsa kök sessizce kayar
         # (bkz. `kaynak_kokunu_bul` gerekçesi). Kök, işaret dosyalarıyla aranır.
         base = kaynak_kokunu_bul(__file__)
-        from pemf_backend.common.paket_yollari import KAYNAK_KARSILIGI
+        from pemf_backend.common.package_paths import KAYNAK_KARSILIGI
 
         karsilik = KAYNAK_KARSILIGI.get("/".join(map(str, parts)))
         parts = (karsilik if karsilik is not None else _kaynak_yolu("/".join(map(str, parts))),)
@@ -911,7 +911,7 @@ def get_app_version() -> str:
         return _APP_VERSION
     import json as _json
 
-    from pemf_backend.common.paket_yollari import (  # C0: paket içi yer TEK tablodan
+    from pemf_backend.common.package_paths import (  # C0: paket içi yer TEK tablodan
         FRONTEND_SURUM_DOSYASI,
         SURUM_DOSYASI,
     )

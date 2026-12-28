@@ -5,7 +5,7 @@ import {
 import type { ParseKeys } from 'i18next'
 import { useAuth } from './AuthContext'
 import { Close } from '../components/Icons'
-import { SIFRE_KURALI, sifreGecerliMi } from '../lib/authHatalari'
+import { SIFRE_KURALI, sifreGecerliMi } from '../lib/authErrors'
 import { COMPANY } from '../config'
 import { useTranslation } from 'react-i18next'
 

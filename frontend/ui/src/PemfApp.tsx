@@ -4,13 +4,13 @@ import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 // B4 (G5b-1a): Geçmiş kabuğu küçük (sekme çubuğu) → EAGER; içerik ekranları onun içinde TEMBEL (`tembelEkranlar`).
-import { GecmisScreen } from "@/screens/GecmisScreen";
+import { HistoryScreen } from "@/screens/HistoryScreen";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 import { colors } from "@/theme/tokens";
 import { RouteKey } from "@/types/domain";
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { canAccess, varsayilanRota } from "@/config/access";
-import { sayfaBasligi } from "@/config/sayfaBasliklari";
+import { sayfaBasligi } from "@/config/pageTitles";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
@@ -20,13 +20,13 @@ import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { tembelEkranlar } from "@/tembelEkranlar";
-import { IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/components/domain/IlkGirisAdKlinik";
-import { OgreticiProvider } from "@/ogretici/OgreticiContext";
-import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
-import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
-import { bolumleriKaydet } from "@/ogretici/bolumler";
-import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
+import { tembelEkranlar } from "@/lazyScreens";
+import { FirstLoginForm, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/components/domain/FirstLoginForm";
+import { OgreticiProvider } from "@/tutorial/TutorialContext";
+import { TutorialLayer } from "@/tutorial/TutorialLayer";
+import { TourRecommend } from "@/tutorial/TourRecommend";
+import { bolumleriKaydet } from "@/tutorial/sections";
+import { useTanitimDurumu, useTanitimEngeli } from "@/tutorial/tourCard";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
 // `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazy` bağlanır.
@@ -49,7 +49,7 @@ bolumleriKaydet(); // SHP-23 / INC-A-64 (1): öğretici bölümleri tek noktadan
  * INC-A-62 (7) (DG-9): cihaz çalışırken / durumu belirsizken / durdurma teyitsizken ve tanıtım açıkken İKİSİ DE ÇİZİLMEZ — en üstte seans
  * kartı ve Durdur kalır (Y562 karar 6); durum geçince kart geri gelir.
  */
-/** Dışa açık YALNIZ test için (`__tests__/PemfApp.G81.ilkAcilisSirasi`). */
+/** Dışa açık YALNIZ test için (`__tests__/PemfApp.G81.firstStartOrder`). */
 export function IlkAcilisSirasi() {
   const { userMode } = useUserMode();
   const { session } = useAuth();
@@ -72,8 +72,8 @@ export function IlkAcilisSirasi() {
   if (!userMode || tanitimAcik || engel === "gercekSuruyor" || engel === "teyitsiz") return null;
   const adSor = profil !== undefined && atlandi === false && !bitenler.includes(userMode) && adKlinikSorulsunMu(profil, userMode, false);
   // key: profil yerinde değişince (Y339) kart yeniden kurulur — klinik kutusuna yazılan ad "Kurumunuz" kutusuna taşınmaz.
-  if (adSor) return <IlkGirisAdKlinik key={userMode} kip={userMode} profil={profil} onBitti={() => setBitenler((b) => [...b, userMode])} />;
-  return atlandi === null ? null : <TanitimOnerisi />;
+  if (adSor) return <FirstLoginForm key={userMode} kip={userMode} profil={profil} onBitti={() => setBitenler((b) => [...b, userMode])} />;
+  return atlandi === null ? null : <TourRecommend />;
 }
 
 function MainRouter() {
@@ -104,7 +104,7 @@ function MainRouter() {
     <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
     <OgreticiProvider>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
-    <OgreticiKatmani>
+    <TutorialLayer>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
       <IlkAcilisSirasi />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
@@ -119,7 +119,7 @@ function MainRouter() {
               ulaşamaz. Ekstra kontrol gereksiz + tutarsız olurdu; hepsi effectiveRoute'a güvenir. */}
           {effectiveRoute === "control" ? <ControlScreen /> : null}
           {effectiveRoute === "sensors" ? <SensorMonitorScreen /> : null}
-          {effectiveRoute === "gecmis" ? <GecmisScreen /> : null}
+          {effectiveRoute === "gecmis" ? <HistoryScreen /> : null}
           {effectiveRoute === "patients" ? <PatientScreen /> : null}
           {effectiveRoute === "kpi" ? <KpiDashboardScreen /> : null}
           {effectiveRoute === "simulator" ? <DemaSimulatorScreen /> : null}
@@ -128,20 +128,20 @@ function MainRouter() {
         </Suspense>
       </ErrorBoundary>
     </AppShell>
-    </OgreticiKatmani>
+    </TutorialLayer>
     </OgreticiProvider>
     </AppNavProvider>
   );
 }
 
-/** Giriş kapısı + hesap kapsamı. Dışa açık YALNIZ test için (CH1 yeniden kurulum kapısı: `__tests__/AuthGate.CH1.hesapKapsami`). */
+/** Giriş kapısı + hesap kapsamı. Dışa açık YALNIZ test için (CH1 yeniden kurulum kapısı: `__tests__/AuthGate.CH1.accountScope`). */
 export function AuthGate() {
   const { session, loading, hesapEkleniyor, hesapEklemeVazgec } = useAuth();
   if (loading) {
     // Saklı oturum kontrol edilirken kısa yükleme (splash; tavan `HYDRATE_SPLASH_CEILING_MS` = 6 sn).
     // ⚠️ L1-7.11 (O-9.1 · A-58 deseni): uygulama bobinler çalışırken yeniden açılırsa splash süresince de ACİL DURDUR olmalı —
     // Karşılama / Giriş ekranlarıyla AYNI `GlobalEmergencyStop` (görünürlük yalnız donanım durumuna bağlı; oturuma / yüklemeye /
-    // kataloğa BAĞLANMAZ, Ö.4-Y8). `LiveDataProvider` en dışta → anlık görüntü splash'te de canlı. Kapı: AuthGate.L1_7_11.splashAcilDurdur.test.tsx
+    // kataloğa BAĞLANMAZ, Ö.4-Y8). `LiveDataProvider` en dışta → anlık görüntü splash'te de canlı. Kapı: AuthGate.L1_7_11.splashEstop.test.tsx
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator size="large" color={colors.primary} />

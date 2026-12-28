@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from pemf_backend.common.dongu_guvenligi import dongu_hatasini_bildir
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.event_bus import EventPriority, get_event_bus
 
 logger = logging.getLogger(__name__)
@@ -375,15 +375,15 @@ class MosquittoSupervisor:
 
     def _kimlik_parcasini_onar(self) -> str:
         """Y71 (sahip, S-G6) — YALNIZ AÇILIŞTA (izleme döngüsünden ÖNCE, bir kez; backend yeni başladı → bobin
-        sürülmüyor): kaldır-kur sonrası kimlik deposu VAR + broker dosyaları YOKSA `mqtt_kimlik.parcayi_onar` onları AYNI
+        sürülmüyor): kaldır-kur sonrası kimlik deposu VAR + broker dosyaları YOKSA `mqtt_id.parcayi_onar` onları AYNI
         parolalarla yazar. Broker henüz çalışmıyorsa döngü onu kimlikli çalışma kopyasıyla açar. ÇALIŞIYORSA (önceki
         backend'in AYRIK süreci) YALNIZ backend'in KENDİ ikilisinden (`_find_mosquitto_exe`) çalışan `mosquitto.exe`
         sonlandırılıp kimlikli yeniden başlatılır — Windows SERVİSİNE (eski kurulumun servisi / NSSM) ve yabancı bir
         mosquitto'ya DOKUNULMAZ (1-G G-3.1: sahada broker backend'in kendi sürecidir; servis eski kurulumun artığıdır)."""
         try:
-            from pemf_backend.network import mqtt_kimlik
+            from pemf_backend.network import mqtt_id
 
-            durum = mqtt_kimlik.parcayi_onar()
+            durum = mqtt_id.parcayi_onar()
         except Exception as exc:
             logger.warning("Y71: broker kimlik parcasi denetlenemedi: %s", exc)
             return "hata"
@@ -498,21 +498,21 @@ class MosquittoSupervisor:
         return dirs
 
     def _kimlik_dahil_conf(self, taban: Path) -> Path:
-        """A-04 · D1.104: yerel broker kimliği HAZIRLANMIŞSA (`pemf_backend.network.mqtt_kimlik hazirla`) seçilen taban yapılandırmanın
+        """A-04 · D1.104: yerel broker kimliği HAZIRLANMIŞSA (`pemf_backend.network.mqtt_id hazirla`) seçilen taban yapılandırmanın
         SONUNA kimlik yönergelerini (`allow_anonymous false` + `password_file` + `acl_file`) SATIR İÇİ ekleyen hesaba özel
         çalışma kopyasını döndür — tabandaki anonim izni ezer (kurulum betiğinin NSSM yapılandırması korunmuş `conf.d`'yi
         kendisi içerir; bu, launcher çocuğu / paketli / Linux yolu). Y203 (S-D3I.3): paylaşılan `conf.d` (ProgramData
         mirasıyla her yerel hesap oraya yeni `.conf` bırakabilir — `plugin` / `listener` / `allow_anonymous true`) artık
-        `include_dir` ile İÇERİLMEZ; yönergeler `mqtt_kimlik.calisma_kopyasi_yonergeleri`nden (koddan) gelir, tetik paylaşılan
+        `include_dir` ile İÇERİLMEZ; yönergeler `mqtt_id.calisma_kopyasi_yonergeleri`nden (koddan) gelir, tetik paylaşılan
         parça değil kimlik deposu + parola / yetki dosyalarıdır. Hazırlanmamışsa taban AYNEN (bugünkü davranış). Taban zaten
         kendi `password_file`/`acl_file`'ını ya da paylaşılan `include_dir`'i taşıyorsa da taban AYNEN: mosquitto yinelenen
         `password_file`'da AÇILMAZ — broker'ı düşürmek tüm ESP STOP yolunu keserdi (Ö.4-Y8)."""
         try:
-            from pemf_backend.network import mqtt_kimlik
+            from pemf_backend.network import mqtt_id
 
-            bd = mqtt_kimlik.varsayilan_broker_dizini()
-            parca_dizini = bd / mqtt_kimlik.CONF_DIZINI
-            kimlik = mqtt_kimlik.calisma_kopyasi_yonergeleri(bd)
+            bd = mqtt_id.varsayilan_broker_dizini()
+            parca_dizini = bd / mqtt_id.CONF_DIZINI
+            kimlik = mqtt_id.calisma_kopyasi_yonergeleri(bd)
             if kimlik is None:
                 return taban
             metin = taban.read_text(encoding="utf-8", errors="replace")

@@ -8,7 +8,7 @@
  */
 import tr from './tr.json';
 import en from './en.json';
-import { I18N_EN_ACIK } from './bayrak';
+import { I18N_EN_ACIK } from './flag';
 
 export type Dil = 'tr' | 'en';
 

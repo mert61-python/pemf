@@ -28,12 +28,12 @@ from pemf_backend.common.production_config_manager import get_production_config,
 # `headless_core` `mqtt_port=1883`), ESP yolu kapalı (Y7). Eskiden uç değeri yazıp yalnız "success" diyordu; operatör
 # bağlantının değiştiğini sanıyordu. Değerler aynen okunur / yazılır (fail-closed kayıt DEĞİŞMEZ, kod SİLİNMEZ); GET ve
 # MQTT alanı gönderilen POST yanıtı `mqtt_etkisiz: true` + istek dilinde `mqtt_notu` taşır.
-# Kapı: backend/server/tests/test_ayar_MQTT_broker_ETKISIZ_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
+# Kapı: backend/server/tests/test_MQTT_broker_setting_dead_D6_16.py (ayarı bağlantıya bağlayan kod eklenirse ölçüm kolu KIRMIZI olur).
 _MQTT_ALANLARI = frozenset({"mqtt_broker", "mqtt_port"})
 
 
 def _mqtt_etkisiz_notu() -> dict:
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     return {"mqtt_etkisiz": True, "mqtt_notu": ceviri.t("ayarlar.mqtt.etkisiz")}
 
@@ -136,7 +136,7 @@ def update_settings(payload: SettingsModel):
 
 # ── ARAYÜZ DİLİ — cihaz düzeyi (I18N · Y161, T5) ────────────────────────────────────────────────────────────────────────────
 # Masaüstü arayüz (backend bu makinede) dil seçince buraya bildirir; launcher ve istek DIŞI üretimler (zamanlanmış bildirim, arka plan
-# PDF) bu ayarı kullanır (`pemf_backend.common.ceviri.etkin_dil`). Profil / hesap DEĞİLDİR (Y161) — profil seçiminin kalıcı OLMAMASI kuralı ayrı.
+# PDF) bu ayarı kullanır (`pemf_backend.common.translate.etkin_dil`). Profil / hesap DEĞİLDİR (Y161) — profil seçiminin kalıcı OLMAMASI kuralı ayrı.
 # Bayrak (`I18N_EN_ACIK`) arayüzde: kapalıyken arayüz bu ucu hiç çağırmaz (dil kartı gizli).
 
 
@@ -147,14 +147,14 @@ class ArayuzDiliModel(BaseModel):
 @router.get("/arayuz-dili")
 def arayuz_dili_al():
     """Cihaz düzeyindeki arayüz dili; hiç seçilmemişse `null` (istek dışı üretimler o zaman Türkçe)."""
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     return {"dil": ceviri.cihaz_dili_ayarli_mi()}
 
 
 @router.post("/arayuz-dili")
 def arayuz_dili_yaz(payload: ArayuzDiliModel):
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     if not ceviri.gecerli_dil(payload.dil):
         raise HTTPException(
@@ -169,7 +169,7 @@ def arayuz_dili_yaz(payload: ArayuzDiliModel):
 
 
 # ── Kabin kamerası (T2D-2 · Tezgâh-2 #3) ─────────────────────────────────────────────────────────────────────────────────
-# AI Pro'nun sunucu kamerası CİHAZ düzeyinde seçilir (`pemf_backend.cabin.kabin_kamerasi`); seçim yoksa kamera açılmaz (dahili kameraya
+# AI Pro'nun sunucu kamerası CİHAZ düzeyinde seçilir (`pemf_backend.cabin.cabin_camera`); seçim yoksa kamera açılmaz (dahili kameraya
 # sessiz düşüş yok). Tarama yalnız kullanıcı eylemiyle ve AI Pro kamerayı tutmuyorken.
 
 
@@ -192,7 +192,7 @@ def kabin_kamerasi_al():
     kalibrasyonunun boyutu; `null` = kalibrasyon yok → kameranın en yüksek kendi modu).
     AP-23: `bagli` (seçili kamera bugün takılı mı; None = bilinmiyor) + `guncelIndeks` — kart "şu an kamera 0" yerine "BAĞLI DEĞİL"
     diyebilsin. Kamera AÇILMAZ (yalnız aygıt listesi). TE-5: `odak` = son açılışın odak durumu (kip None → henüz açılmadı)."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.cabin import cabin_camera as kk
 
     istenen = kk.istenen_cozunurluk()
     secili = kk.secili_kamera()
@@ -206,8 +206,8 @@ def kabin_kamerasi_al():
 
 @router.post("/kabin-kamerasi")
 def kabin_kamerasi_yaz(payload: KabinKamerasiModel):
-    from pemf_backend.cabin import kabin_kamerasi as kk
-    from pemf_backend.common import ceviri
+    from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.common import translate as ceviri
 
     try:
         secim = kk.kamera_sec(payload.indeks)
@@ -229,8 +229,8 @@ def kabin_kamerasi_yaz(payload: KabinKamerasiModel):
 @router.post("/kabin-kamerasi/tara")
 def kabin_kamerasi_tara():
     """Bu makinedeki kameraları kısa açıp küçük önizlemeyle listeler (kullanıcı kabin kamerasını görüntüden tanır)."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
-    from pemf_backend.common import ceviri
+    from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.common import translate as ceviri
 
     if _ai_kamerasi_mesgul():
         raise HTTPException(status_code=409, detail=ceviri.t("ayarlar.kabinKamerasi.taramaMesgul"))
@@ -250,8 +250,8 @@ def kabin_kamerasi_tara():
 def kabin_kamerasi_kare():
     """T3 · Y189 (sahip): petri / fantom analizine SEÇİLİ kabin kamerasından tam çözünürlüklü TEK kare (kalibrasyon boyutu ya da kameranın en yüksek modu —
     kalibrasyonla aynı). AI Pro kamerayı tutuyorsa 409; seçim yoksa 409 (dahili kameraya düşüş YOK); kare alınamazsa 503."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
-    from pemf_backend.common import ceviri
+    from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.common import translate as ceviri
 
     if _ai_kamerasi_mesgul():
         raise HTTPException(status_code=409, detail=ceviri.t("ayarlar.kabinKamerasi.kareMesgul"))
@@ -272,9 +272,9 @@ def kabin_kamerasi_kare():
 @router.post("/kabin-kamerasi/canli/baslat")
 def kabin_kamerasi_canli_baslat():
     """Seçili kabin kamerasını AÇIK tutan canlı oturumu başlatır (açıksa aynısı). AI Pro kamerayı tutuyorsa 409; seçim yoksa 409;
-    açılamazsa 503. Kare istenmedikçe oturum kendiliğinden kapanır (`kabin_kamerasi.CANLI_ZAMAN_ASIMI_SN`)."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
-    from pemf_backend.common import ceviri
+    açılamazsa 503. Kare istenmedikçe oturum kendiliğinden kapanır (`cabin_camera.CANLI_ZAMAN_ASIMI_SN`)."""
+    from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.common import translate as ceviri
 
     if _ai_kamerasi_mesgul():
         raise HTTPException(status_code=409, detail=ceviri.t("ayarlar.kabinKamerasi.canliMesgul"))
@@ -298,8 +298,8 @@ def kabin_kamerasi_canli_kare(tam: bool = False):
     """Canlı oturumun son karesi (`tam=true`: kalibrasyon boyutunda, analiz için; değilse küçük önizleme). Oturum yoksa 409.
     T3 · Y192: oturum açık ama ilk kare henüz yoksa kısa süre beklenir, gelmezse 200 `status: "bekliyor"` (`hazir: false`) —
     "kapalı" (409) DEĞİL; arayüz bekleyip yeniden ister."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
-    from pemf_backend.common import ceviri
+    from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.common import translate as ceviri
 
     k = kk.canli_kare(tam=tam is True, bekle_sn=kk.CANLI_ILK_KARE_BEKLE_SN)
     if k is None:
@@ -312,7 +312,7 @@ def kabin_kamerasi_canli_kare(tam: bool = False):
 @router.post("/kabin-kamerasi/canli/durdur")
 def kabin_kamerasi_canli_durdur():
     """Canlı oturumu kapatır, kamera bırakılır (açık değilse de başarı)."""
-    from pemf_backend.cabin import kabin_kamerasi as kk
+    from pemf_backend.cabin import cabin_camera as kk
 
     kk.canli_durdur()
     return {"status": "success"}

@@ -19,9 +19,9 @@
 import { useCallback } from "react";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
-import { kritikMetin } from "@/i18n/kritik";
+import { kritikMetin } from "@/i18n/critical";
 import { useLiveData } from "@/context/LiveDataContext";
-import { onaySonrasiEngel } from "@/services/hesapGecisi";
+import { onaySonrasiEngel } from "@/services/accountHop";
 import { useTranslation } from "react-i18next";
 
 /** Donanım BOŞTAYKEN istenen (opsiyonel) ikinci onay — bkz. `TeardownOpts`. */
