@@ -41,8 +41,8 @@ let clock = 0;
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const side = () => byId("gecmis-yapay-zeka-side")?.textContent ?? null;
 const listed = () => [...document.querySelectorAll('[data-testid^="ai-satir-"]')].map((e) => Number(e.getAttribute("data-testid")!.slice(9)));
-async function open(width = 1280, props: object = {}) {
-  ekranEni(width);
+async function open(width = 1280, props: object = {}, height = 800) {
+  ekranEni(width, height);
   await s.ciz(<AiHistoryScreen {...props} />);
   await s.bosalt(5);
 }
@@ -198,6 +198,13 @@ it("hayvan sahibinde dörtten çok hayvan sekmelere sığmaz: menüde ve seçili
   await s.testIdTikla("ai-suzgec");
   await s.tikla(T("ai.gecmis.filtreEtiketi", { label: "C" }));
   expect([listed(), byId("ai-suzgec-cipi-patient")?.textContent]).toEqual([[7], "C"]);
+});
+
+it("yan çevrik telefon (s. 162): kapsam ile modüller süzgeç menüsünde, araç satırında sekme yok; satıra basınca ayrıntı altında açılır", async () => {
+  await open(780, {}, 360);
+  expect([document.querySelectorAll('[role="tab"]').length, byId("ai-suzgec") !== null, side()]).toEqual([0, true, null]);
+  await open(1280);
+  expect(document.querySelectorAll('[role="tab"]').length).toBeGreaterThan(0);
 });
 
 it("boş geçmiş: ne yapılacağı ve analizi başlatan ekranın düğmesi; Seç yok, Yenile var", async () => {

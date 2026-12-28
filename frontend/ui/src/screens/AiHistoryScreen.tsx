@@ -18,7 +18,7 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterChip, FilterMenu } from "@/components/ui/FilterMenu";
 import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
-import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton } from "@/components/ui/ListToolbar";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
@@ -427,7 +427,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     [shown, hastaFiltre],
   );
 
-  const dar = contentWidth < TOOLBAR_COMPACT;
+  const yanTelefon = useLandscapeList();
+  const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;
   const yandaki = shown.find((x) => x.id === expanded) ?? shown[0]; // sağda hep bir ayrıntı: basılan, yoksa en yenisi
   const openId = secim.secimModu ? null : beside ? yandaki?.id ?? null : expanded;
   // ⚠️ Y122 (S-C.4): açık kartın önceki değerlendirmeleri (sayısı > 0 ise) ayrıntı ucundan — kimlik kuralı backend'de (kayıtlı

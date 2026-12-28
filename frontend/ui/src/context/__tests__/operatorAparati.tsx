@@ -80,8 +80,9 @@ export function supabaseSahte(eposta: string) {
 
 /** react-dom kökü (jsdom). */
 /** Pencere genişliği (jsdom'da 0 = telefon düzeni). Çizimden ÖNCE çağrılır; bilgisayar düzeni 1280. */
-export function ekranEni(px: number): void {
+export function ekranEni(px: number, boy?: number): void {
   Object.defineProperty(document.documentElement, "clientWidth", { value: px, configurable: true });
+  if (boy !== undefined) Object.defineProperty(document.documentElement, "clientHeight", { value: boy, configurable: true });
   window.dispatchEvent(new Event("resize"));
 }
 

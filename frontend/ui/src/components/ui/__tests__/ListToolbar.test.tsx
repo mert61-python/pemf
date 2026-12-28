@@ -6,9 +6,11 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { Plus } from "lucide-react-native";
 
 let mockWidth = 1000;
-jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ ...jest.requireActual("@/hooks/useResponsive").useResponsive(), contentWidth: mockWidth }) }));
+let mockLandscape = false;
+jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ ...jest.requireActual("@/hooks/useResponsive").useResponsive(), contentWidth: mockWidth, isLandscapePhone: mockLandscape }) }));
 
 import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton } from "@/components/ui/ListToolbar";
+import { SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
 const onPress = jest.fn();
@@ -28,7 +30,7 @@ const style = (n: { props: { style?: unknown } }) => (StyleSheet.flatten(n.props
 const order = (u: ReturnType<typeof draw>) =>
   u.UNSAFE_root.findAll((n: { type: unknown; props: { children?: unknown } }) => n.type === TextInput || n.props.children === "sekmeler").map((n: { type: unknown }) => (n.type === TextInput ? "ara" : "sekme"))[0];
 
-beforeEach(() => { onPress.mockClear(); onText.mockClear(); });
+beforeEach(() => { onPress.mockClear(); onText.mockClear(); mockLandscape = false; });
 
 it("geniş: sekmeler başta, düğme yazısıyla; basınca çalışır", () => {
   const u = draw(TOOLBAR_COMPACT);
@@ -47,6 +49,15 @@ it("KRİTİK (telefon): arama ve simge düğmesi önce, sekmeler altta; düğmen
   expect(style(button).backgroundColor).toBe(colors.accent);
   fireEvent.press(button);
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+it("yan çevrik telefon: sekmeler başta, hepsi tek satırda; düğmeler yalnız simge. Yan yana düzenin sığdığı genişlikte yazı geri gelir", () => {
+  mockLandscape = true;
+  for (const [width, words] of [[TOOLBAR_COMPACT, false], [SIDE_BY_SIDE_MIN - 1, false], [SIDE_BY_SIDE_MIN, true]] as const) {
+    const u = draw(width);
+    expect([width, order(u), within(u.getByTestId("ekle")).queryByText("Hasta ekle") !== null]).toEqual([width, "sekme", words]);
+    u.unmount();
+  }
 });
 
 it("telefon: asıl olmayan düğme dolu değil; kapalıysa basılmaz; ayrı erişilebilirlik adı verilebilir", () => {

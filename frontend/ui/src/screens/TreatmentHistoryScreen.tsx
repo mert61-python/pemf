@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterChip, FilterMenu } from "@/components/ui/FilterMenu";
 import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
-import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton } from "@/components/ui/ListToolbar";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
@@ -490,7 +490,8 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   const csvSayisi = kapsamDaraltilmis ? pdfSayisi : null;
   const bilgisayarda = backendBuMakinede();
   const ilkSeansYolu = gecmisBos && Boolean(myEmail) && canAccess(userMode, "control"); // ev sahibi seans ekranına giremez → yalnız ileti
-  const dar = contentWidth < TOOLBAR_COMPACT;
+  const yanTelefon = useLandscapeList();
+  const dar = contentWidth < TOOLBAR_COMPACT || yanTelefon;
   const yandaki = filteredSessions.find((x) => x.id === acikSeans) ?? filteredSessions[0]; // sağda hep bir özet: basılan, yoksa en yenisi
 
   const satirEylemleri = (session: any) => ({

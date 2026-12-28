@@ -7,7 +7,7 @@ import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { List, ListGroupHeader, ListRow, ListSkeleton } from "@/components/ui/ListRow";
-import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton } from "@/components/ui/ListToolbar";
+import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
@@ -677,6 +677,7 @@ export function PatientScreen() {
   const secimiAc = () => { setAcikHasta(null); secim.secimModunuDegistir(); };
   const formuAc = () => setIsAdding(true);
   const kucuk = contentWidth < TOOLBAR_COMPACT;
+  const yanTelefon = useLandscapeList();
   /** Kayıt hiç yok: araç satırında ekleme düğmesi durmaz, boş ekranın tek düğmesi odur (UX-079, s. 167). */
   const kayitYok = !loading && !loadError && !!myEmail && listeBos;
   /** Telefonda hayvan sahibi: ekleme düğmesi listenin altında, adıyla (s. 155). */
@@ -718,7 +719,10 @@ export function PatientScreen() {
     />
   ) : acikHasta ? hastaSayfasi(acikHasta) : null);
   const listeEni = yanda && sagSutun ? contentWidth - Math.min(d.layout.side, contentWidth * 0.45) - d.layout.gap : contentWidth;
-  const sutunlu = listeEni >= COLUMNS_MIN * (d.control.min / 44);
+  // Yan çevrik telefonda liste iki sütundur; sıra önce solda, sonra sağda sürer (s. 162).
+  const yarilar = yanTelefon && !groups[1].length && groups[0].length > 1
+    ? [groups[0].slice(0, Math.ceil(groups[0].length / 2)), groups[0].slice(Math.ceil(groups[0].length / 2))] : null;
+  const sutunlu = !yanTelefon && listeEni >= COLUMNS_MIN * (d.control.min / 44);
 
   /** Sütunların sığmadığı yerde satırın ikinci satırı: hayvan sahibinde kilo / yaş, araştırmada grup, klinikte yalnız adı başka kayıtta da
    *  geçen hastanın sahibi (iki "Boncuk" karışmasın). */
@@ -871,6 +875,10 @@ export function PatientScreen() {
                 text={kayitYok && !search ? (evSahibi ? t("hasta.liste.bosIpucuSahip") : arastirmaProfili ? t("hasta.liste.bosIpucuArastirma") : t("hasta.liste.bosIpucu")) : undefined}
                 action={kayitYok && !altaEkle ? <Button label={SK.yeniKayit} icon={<Plus />} onPress={formuAc} disabled={isAdding} /> : undefined}
               />
+            ) : yarilar ? (
+              <View style={s.halves} testID="hasta-iki-sutun">
+                {yarilar.map((yari, i) => <View key={i} style={s.half}><Panel flush><List>{yari.map(satir)}</List></Panel></View>)}
+              </View>
             ) : (
               <Panel flush>
                 {groups.map((group, similar) => group.length === 0 ? null : (
@@ -906,6 +914,8 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     list: { gap: d.space.md },
     counter: { color: colors.textSecondary, fontSize: d.type.small },
+    halves: { flexDirection: "row", alignItems: "flex-start", gap: d.space.md },
+    half: { flex: 1, minWidth: 0 },
     columns: { flexDirection: "row", alignItems: "center", gap: d.space.md },
     column: { width: d.control.row + d.space.sm, gap: 2 },
     wideColumn: { width: d.control.row * 2 + d.space.lg, gap: 2 },

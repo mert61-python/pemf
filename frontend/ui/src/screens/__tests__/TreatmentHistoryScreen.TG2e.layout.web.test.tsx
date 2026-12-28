@@ -45,8 +45,8 @@ let rows: object[];
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const side = () => byId("gecmis-seanslar-side")?.textContent ?? null;
 const details = () => mockDetails.mock.lastCall![0] as { visible: boolean; sessionId: unknown; onClose: () => void };
-async function open(width = 1280, props: object = {}) {
-  ekranEni(width);
+async function open(width = 1280, props: object = {}, height = 800) {
+  ekranEni(width, height);
   await s.ciz(<TreatmentHistoryScreen {...props} />);
   await s.bosalt(5);
 }
@@ -133,6 +133,14 @@ it("KRİTİK (telefon): özet sütunu yok, satıra basınca Seans Detayı açıl
   expect(["gecmis-ac-3", "gecmis-ac-2"].map((id) => byId(id)?.getAttribute("aria-current") ?? null)).toEqual([null, null]); // özet yokken seçili satır da yok
   await s.testIdTikla("gecmis-ac-2");
   expect([details().visible, details().sessionId]).toEqual([true, 2]);
+});
+
+it("yan çevrik telefon (s. 162): bölümler, arama ve simge düğmeler tek satırda; kapsam süzgeç menüsünde, özet sütunu yok", async () => {
+  await open(780, { sections: <span data-testid="sections" /> }, 360);
+  expect(byId("sections")!.parentElement!.contains(byId("gecmis-arama"))).toBe(true);
+  expect([byId("gecmis-kapsam-mine"), side(), byId("gecmis-disa-aktar")?.textContent, byId("gecmis-disa-aktar")?.getAttribute("aria-label")]).toEqual([null, null, "", T("seans.gecmis.disaAktarEtiketi")]);
+  await s.testIdTikla("gecmis-suzgec");
+  expect(byId("gecmis-kapsam-mine")).not.toBeNull();
 });
 
 it("bilgisayarda bölüm sekmeleri kapsam sekmelerinin solunda, aynı satırda", async () => {

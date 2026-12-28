@@ -48,9 +48,10 @@ let rows: Row[];
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const text = (id: string) => byId(id)?.textContent ?? "";
 const side = () => byId("hastalar-side");
-async function open(mode = VET, width = 1280) {
+async function open(mode = VET, width = 1280, height = 800) {
   mockMode = mode;
   Object.defineProperty(document.documentElement, "clientWidth", { value: width, configurable: true });
+  Object.defineProperty(document.documentElement, "clientHeight", { value: height, configurable: true });
   window.dispatchEvent(new Event("resize"));
   await s.ciz(<PatientScreen />);
   await s.bosalt(5);
@@ -171,6 +172,30 @@ it("KRİTİK (telefon genişliği): sütunlar yok; aynı adlı iki hastanın sah
   await open(VET, 390);
   expect(byId("hasta-bilgi-h1")).toBeNull();
   expect(["h1", "h2", "h3"].map((id) => text(`hasta-kart-${id}`))).toEqual(["BoncukKedi · Tekir · Ayşe", "BoncukKedi · Tekir · Mehmet", "MiaKedi · Tekir"]);
+});
+
+it("KRİTİK (yan çevrik telefon, s. 162): liste iki sütun, sıra önce solda sonra sağda; dik telefonda ve benzer kayıtlar ayrı yazılınca tek sütun", async () => {
+  const COLUMNS = () => Array.from(byId("hasta-iki-sutun")?.children ?? []).map((c) => Array.from(c.querySelectorAll('[data-testid^="hasta-kart-"]')).map((e) => e.getAttribute("data-testid")));
+  rows = [ROW("h1", "Mia"), ROW("h2", "Pamuk"), ROW("h3", "Zeytin")];
+  await open(VET, 780, 360);
+  expect(COLUMNS()).toEqual([["hasta-kart-h1", "hasta-kart-h2"], ["hasta-kart-h3"]]);
+  expect([byId("hasta-bilgi-h1"), text("hasta-kart-h3")]).toEqual([null, "ZeytinKedi · Tekir"]); // yarım sütuna sahip / kilo sütunları sığmaz
+  await s.testIdTikla("hasta-kart-h3");
+  expect(byId("hasta-sayfasi")).not.toBeNull();
+  await s.ciz(<></>);
+  await open(VET, 390);
+  expect([byId("hasta-iki-sutun"), byId("hasta-kart-h3") !== null]).toEqual([null, true]);
+  rows = [ROW("h1", "Mia")];
+  await s.ciz(<></>);
+  await open(VET, 780, 360);
+  expect([byId("hasta-iki-sutun"), byId("hasta-kart-h1") !== null]).toEqual([null, true]);
+});
+
+it("yan çevrik telefonda aramanın 'benzer' kayıtları kendi başlığıyla ayrı durur: sütunlara bölünmez", async () => {
+  rows = [ROW("h1", "Gulya"), ROW("h2", "Gulsum"), ROW("h3", "Gül")];
+  await open(VET, 780, 360);
+  await s.yaz(T("hasta.liste.araEtiketi"), "gul");
+  expect([byId("hasta-iki-sutun"), byId("hasta-kart-h1") !== null, byId("hasta-kart-h3") !== null]).toEqual([null, true, true]);
 });
 
 it("telefon: hayvan sahibinde kilo ve yaş, araştırmada grup adın altında; ekleme düğmesi hayvan sahibinde listenin altında", async () => {

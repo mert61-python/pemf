@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Listenin araç satırı (tasarım s. 14, 35, 142, 143): kapsam sekmeleri · arama · düğmeler. Geniş ekranda tek satır; telefonda arama ile düğmeler
- * ilk satırda, sekmeler altında ve düğmeler yalnız simge. `sections`: ekranın bölümleri ("Seanslar | Yapay zekâ"), telefonda en üstte.
+ * ilk satırda, sekmeler altında ve düğmeler yalnız simge; yan çevrik telefonda hepsi tek satır, düğmeler yine simge (s. 162).
+ * `sections`: ekranın bölümleri ("Seanslar | Yapay zekâ"), telefonda en üstte.
  *
  *   <ListToolbar tabs={<Tabs … />} search={<SearchField label={…} placeholder={…} value={…} onChangeText={…} />}
  *     actions={<ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={…} />} />
@@ -14,11 +15,17 @@ import { IconButton } from "@/components/ui/IconButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import type { Design } from "@/theme/design";
+import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
 /** Bundan dar içerikte yazılı düğmeler aramanın yanına sığmaz. */
 export const TOOLBAR_COMPACT = 600;
+
+/** Yan çevrik telefon: satır geniş ama ekran kısa → liste iki sütun, araç satırı tek satır (s. 162). */
+export function useLandscapeList(): boolean {
+  const { isLandscapePhone, contentWidth } = useResponsive();
+  return isLandscapePhone && contentWidth >= TOOLBAR_COMPACT && contentWidth < SIDE_BY_SIDE_MIN;
+}
 
 export function ListToolbar({ sections, tabs, search, actions }: { sections?: ReactNode; tabs?: ReactNode; search?: ReactNode; actions?: ReactNode }) {
   const s = useDesignStyles(createStyles);
@@ -60,7 +67,8 @@ export function ToolbarButton({ label, accessibilityLabel, icon, primary, onPres
   label: string; accessibilityLabel?: string; icon: ReactNode; primary?: boolean; onPress: () => void; disabled?: boolean; expanded?: boolean; testID?: string;
 }) {
   const s = useDesignStyles(createStyles);
-  const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
+  const landscape = useLandscapeList();
+  const compact = useResponsive().contentWidth < TOOLBAR_COMPACT || landscape;
   if (!compact) {
     return (
       <Button label={label} accessibilityLabel={accessibilityLabel} icon={icon} variant="secondary" onPress={onPress} disabled={disabled} expanded={expanded} testID={testID} />
