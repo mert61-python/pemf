@@ -6,7 +6,8 @@ import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2, LogOut, Trash2 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { updateServiceConfig, loadStoredApiToken, setStoredDeviceId } from "@/services/config";
+import { updateServiceConfig, loadStoredApiToken, getStoredDeviceId } from "@/services/config";
+import { deviceConnected } from "@/services/deviceData";
 import { checkHealth, discoverBackend } from "@/services/discovery";
 import { cihazaBaglan, eslesmeMesaji } from "@/services/pairing";
 import { useUserMode } from "@/context/UserModeContext";
@@ -468,6 +469,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         liveReconnect();
         setConnectionStatus("ok");
         showToast(t("ayarlar.baglanti.basarili"), "success");
+        deviceConnected(await getStoredDeviceId()); // başka cihazsa önceki cihazın hastası / listeleri kalmaz
       } else {
         setConnectionStatus("fail");
         showToast(t("ayarlar.baglanti.cihazYok"), "error");
@@ -567,6 +569,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     }
     setLoading(true);
     setSaveStatus(t("ayarlar.kaydediliyor"));
+    let switched = false; // başka cihaza geçildi → ekran yeniden kurulur, sonuç satırı kaybolur: sonuç bildirim olarak da çıkar
     let adresKalici = false; // INC-E-38 (1): adres kalıcı yazıldı mı (sonuç satırı buna bağlı)
     try {
       // #72: adres eskiden DOĞRULANMADAN kaydediliyor ve updateServiceConfig'in `false` dönüşü
@@ -599,6 +602,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       await AsyncStorage.setItem("@pemf_server_ip", addr);
       adresKalici = true;
       liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
+      switched = deviceConnected(await getStoredDeviceId());
     } catch(e) {}
     // DA-53 (INC-E-39): ekranda karşılığı olmayan bluetooth / mqtt alanları gönderilmez (cihazdaki değerleri eziyordu). Boş gövde hiçbir ayarı
     // değiştirmez; yanıt yalnız cihazın bu telefonu kabul edip etmediğini söyler (INC-E-38).
@@ -612,12 +616,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     } else if (result.status === "success") {
       // MET-5: düğme "Adresi kaydet" — sonuç da adresi söyler (genel "Ayarlar başarıyla kaydedildi." değil).
       setSaveStatus(t("ayarlar.baglanti.adresKaydedildi"));
+      if (switched) showToast(t("ayarlar.baglanti.adresKaydedildi"), "success");
       // #124: bu zamanlayıcı takip edilmiyordu → ekran 3sn dolmadan kapatılırsa unmount sonrası
       // setState (React uyarısı + boşa iş). Ref'te tut, unmount'ta temizle.
       if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
       saveStatusTimerRef.current = setTimeout(() => setSaveStatus(""), 3000);
     } else {
       setSaveStatus(t("ayarlar.baglanti.ayarlarGonderilemedi"));
+      if (switched) showToast(t("ayarlar.baglanti.ayarlarGonderilemedi"), "error");
     }
   };
 

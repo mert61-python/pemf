@@ -42,6 +42,7 @@ jest.mock("@/screens/DashboardScreen", () => {
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { AuthGate } from "@/PemfApp";
+import { deviceConnected } from "@/services/deviceData";
 import { eslesmeGerekli, eslesmeTamam } from "@/services/eslesmeDurumu";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
@@ -64,6 +65,15 @@ it.each([["önce sinyal, sonra soket kapanır", true], ["önce soket kapanır, s
   expect(shown()).toEqual(["Pamuk, Karabaş", "Pamuk", 0]); // tek başına ikisi de yetmez (öteki cihazın 401'i · Wi-Fi kesintisi)
   if (signalFirst) await connection(false);
   else await act(async () => eslesmeGerekli());
+  expect(shown()).toEqual(["", "-", 1]);
+});
+
+it("KRİTİK (DA-57): bağlantı başka cihaza geçince önceki cihazın hastası seçili kalmaz, ekran yeni cihazdan yeniden kurulur", async () => {
+  deviceConnected("PEMF-A");
+  const shown = await open();
+  await act(async () => void deviceConnected("PEMF-A")); // aynı cihaz, yeni adres
+  expect(shown()).toEqual(["Pamuk, Karabaş", "Pamuk", 0]);
+  await act(async () => void deviceConnected("PEMF-B"));
   expect(shown()).toEqual(["", "-", 1]);
 });
 
