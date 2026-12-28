@@ -14,6 +14,13 @@ it("simge, başlık, açıklama ve düğme birlikte çizilir; simgenin rengini p
   expect(StyleSheet.flatten(u.getByTestId("bos").props.style).minHeight).toBeGreaterThanOrEqual(260);
 });
 
+it("okunamayan liste boş listeden ayrılır: simge uyarı renginde ve ekran okuyucuya duyurulur", () => {
+  const u = render(<EmptyState warn icon={<PawPrint />} title="Hastalar yüklenemedi" testID="hata" />);
+  expect([u.UNSAFE_getByType(PawPrint).props.color, u.getByTestId("hata").props.accessibilityRole]).toEqual([colors.warn, "alert"]);
+  u.rerender(<EmptyState icon={<PawPrint />} title="Henüz hasta yok" testID="hata" />);
+  expect(u.getByTestId("hata").props.accessibilityRole).toBeUndefined();
+});
+
 it("açıklama ve düğme yoksa yerleri de çizilmez", () => {
   const u = render(<EmptyState icon={<PawPrint />} title="Eşleşen kayıt yok" testID="bos" />);
   expect(u.UNSAFE_getAllByType(Text)).toHaveLength(1);

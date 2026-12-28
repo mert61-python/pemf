@@ -5,7 +5,7 @@
  */
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal } from "lucide-react-native";
+import { Download, FileText, FolderOpen, History, ListChecks, Sheet, SlidersHorizontal, Unplug } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -653,7 +653,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
       {loading ? (
         <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="gecmis-yukleniyor" /></Panel>
       ) : loadError ? (
-        <Notice tone="warn" text={t("seans.gecmis.yuklenemedi")} action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={fetchHistory} />} />
+        <EmptyState warn icon={<Unplug />} title={t("seans.gecmis.yuklenemedi")} action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={fetchHistory} />} />
       ) : filteredSessions.length === 0 ? (searchPending ? null : (
         <EmptyState
           icon={<History />}

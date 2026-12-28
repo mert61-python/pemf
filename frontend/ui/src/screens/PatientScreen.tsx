@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { Fragment, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
-import { Lightbulb, ListChecks, PawPrint, Plus, Trash2 } from "lucide-react-native";
+import { Lightbulb, ListChecks, PawPrint, Plus, Trash2, Unplug } from "lucide-react-native";
 import { type AgeUnit, PatientForm, type PatientField, type PatientFieldName } from "@/components/domain/PatientForm";
 import { SpeciesIcon } from "@/components/domain/SpeciesIcon";
 import { Button } from "@/components/ui/Button";
@@ -859,10 +859,11 @@ export function PatientScreen() {
             {loading ? (
               <Panel flush><ListSkeleton rows={5} label={t("ayarlar.veriTasima.yukleniyor")} testID="hasta-yukleniyor" /></Panel>
             ) : loadError ? (
-              <Notice
-                tone="warn"
+              <EmptyState
+                warn
+                icon={<Unplug />}
                 // INC-D-63 (Y698): eşleşmemiş / yükleme hatası iletisi profilin dilinde (ev sahibi "hayvanlarınız", araştırma "örnekler").
-                text={loadErrorDetail ||
+                title={loadErrorDetail ||
                   (eslesmemis
                     ? evSahibi ? t("hasta.liste.eslesmeGerekliSahip") : arastirmaProfili ? t("hasta.liste.eslesmeGerekliArastirma") : t("hasta.liste.eslesmeGerekli")
                     : evSahibi ? t("hasta.liste.yuklenemediSahip") : arastirmaProfili ? t("hasta.liste.yuklenemediArastirma") : t("hasta.liste.yuklenemedi"))}

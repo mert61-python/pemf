@@ -5,7 +5,7 @@
  */
 import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Cat, History, ListChecks, RefreshCw, ScanSearch, Trash2 } from "lucide-react-native";
+import { Cat, History, ListChecks, RefreshCw, ScanSearch, Trash2, Unplug } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { AnalysisDetail, type EarlierReview, type EarlierReviews, type EarlierReviewsError } from "@/components/domain/AnalysisDetail";
@@ -19,7 +19,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterChip, FilterMenu } from "@/components/ui/FilterMenu";
 import { List, ListGroupHeader, ListSkeleton } from "@/components/ui/ListRow";
 import { ListToolbar, SearchField, TOOLBAR_COMPACT, ToolbarButton, useLandscapeList } from "@/components/ui/ListToolbar";
-import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
 import { SecimCubugu, SelectionPanel } from "@/components/ui/SecimCubugu";
@@ -669,7 +668,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       {loading ? (
         <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="ai-yukleniyor" /></Panel>
       ) : error ? (
-        <Notice tone="warn" text={t("ai.gecmis.yuklenemedi")} action={<Button label={t("ai.gecmis.yenile")} variant="secondary" onPress={() => void load()} />} />
+        <EmptyState warn icon={<Unplug />} title={t("ai.gecmis.yuklenemedi")} action={<Button label={t("ai.gecmis.yenile")} variant="secondary" onPress={() => void load()} />} />
       ) : shown.length === 0 ? (
         !myEmail ? (
           <EmptyState icon={<ScanSearch />} title={kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)} />
