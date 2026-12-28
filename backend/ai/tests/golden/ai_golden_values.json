@@ -3,11 +3,11 @@
   "_neden": "Uretim on-isleyicileri sklearn 1.8.0 ile serilestirilmis, runtime 1.7.2 sabitli. sklearn her yuklemede 'may lead to INVALID RESULTS' diyor. Bu dosya, sayilarin gercekten kaymadiginin tek kaniti.",
   "_yeniden_olcum": "python backend/ai/tests/golden/measure_goldens.py > backend/ai/tests/golden/ai_golden_values.json  (SADECE bilincli model degisikliginde)",
   "_olcum_ortami": {
-    "tarih": "2026-09-03",
+    "tarih": "2026-12-28",
     "sklearn": "1.7.2",
     "xgboost": "3.2.0",
     "numpy": "1.26.4",
-    "python": "3.10.2",
+    "python": "3.11.9",
     "platform": "win32"
   },
 
