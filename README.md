@@ -92,6 +92,7 @@ Derleyiciler (MSVC, JDK, Android, Inno) için `tools/dev/bootstrap.ps1`; sıral�
 ## Dizin Haritası — Neyin Ne Olduğu
 
 Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığı: [`docs/FOLDER-LAYOUT-PLAN.md`](docs/FOLDER-LAYOUT-PLAN.md).
+Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/english_names_gate.py`](tools/ci/english_names_gate.py) durdurur.
 
 ### Backend (Python, headless)
 | Klasör | Ne işe yarar |

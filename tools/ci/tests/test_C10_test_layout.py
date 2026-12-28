@@ -151,7 +151,7 @@ def test_KRITIK_hizli_kume_HER_alanin_kendi_testini_bulur():
     hk = _hizli_kume()
     assert set(ALAN_ORNEGI) == set(KOKLER), "yeni kök: ürün dosyası örneği ekleyin"
     sabit = {p.relative_to(KOK).as_posix() for d in hk.SABIT for p in KOK.glob(d)}
-    bos = [d for d in hk.SABIT if len(list(KOK.glob(d))) < 5]
+    bos = [d for d in hk.SABIT if len(list(KOK.glob(d))) < (5 if "*" in d else 1)]  # yıldızsız satır = tek dosya
     assert not bos and len(sabit) >= 40, f"sabit kapılar (CI / i18n) kümeye girmiyor: {bos}"
     for test_koku, urun in ALAN_ORNEGI.items():
         assert (KOK / urun).is_file(), urun

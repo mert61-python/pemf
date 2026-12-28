@@ -28,6 +28,10 @@ T6 = "tools/build/tests/test_TA_T6_rust_crate_and_LGPL_licenses.py"
 BU = Path(__file__).relative_to(KOK).as_posix()
 
 
+#: Okuyan testi SABIT kümede olan dosya: test her hızlı kümede zaten koşar. {dosya: test}
+SABITTE_OKUNAN = {"tools/ci/english_names_gate.json": "tools/ci/tests/test_C12_english_names_gate.py"}
+
+
 def _sabit(kok: Path) -> set[str]:
     out: set[str] = set()
     for d in hk.SABIT:
@@ -59,6 +63,9 @@ def test_KAPI_veri_dosyasi_listesi_bos_degil():
 
 @pytest.mark.parametrize("dosya", _veri_dosyalari())
 def test_KAPI_izlenen_veri_dosyasi_hizli_kumede_YETIM_kalmaz(dosya):
+    if dosya in SABITTE_OKUNAN:
+        assert SABITTE_OKUNAN[dosya] in _sabit(KOK), f"{dosya}: okuyan test artık sabit kümede değil"
+        return
     k = set(hk.kume([dosya], KOK)) - _sabit(KOK) - {BU}
     assert k, (
         f"{dosya} tek başına değişince hızlı kipte hiçbir test koşmaz — ESLEME tablosuna bağlayın ya da GENIS'e alın"

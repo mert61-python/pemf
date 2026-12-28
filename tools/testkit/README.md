@@ -4,7 +4,8 @@ Pytest dosyaları **ölçtükleri kodun yanında** durur; hepsinin paylaştığ�
 
 ## Yeni test nereye
 
-Dosya ve klasör adları C12'de İngilizceye çevriliyor; yeni dosya İngilizce adla açılır.
+Dosya ve klasör adları İngilizcedir (C12); yeni test de İngilizce adla açılır, bulgu kimliği (Y128, D224 …)
+adda kalır. Kapı: `tools/ci/english_names_gate.py`.
 
 | Test neyi ölçüyor | Klasör |
 |---|---|
