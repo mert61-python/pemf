@@ -24,6 +24,11 @@ ORNEK_ADI = "sqlcipher-atlama-kapisi"
 
 
 def _neden(report) -> str:
+    beklenen = getattr(report, "wasxfail", None)
+    if (
+        beklenen is not None
+    ):  # `xfail` KOŞTU: ölçüt gerekçesidir (junit ikizi gibi), hata dökümündeki kaynak satırı değil
+        return str(beklenen)
     lr = report.longrepr
     if isinstance(lr, tuple) and len(lr) == 3:  # (yol, satır, "Skipped: <neden>")
         return str(lr[2])

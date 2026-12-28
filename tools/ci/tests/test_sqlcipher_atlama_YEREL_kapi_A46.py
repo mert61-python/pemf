@@ -94,6 +94,28 @@ def test_KARSIT_ilgisiz_atlama_kosuyu_DUSURMEZ(tmp_path):
     assert rc == 0 and "A-46" not in cikti, f"ilgisiz atlama koşuyu düşürdü (rc={rc}):\n{cikti[-1500:]}"
 
 
+_BEKLENEN_KIRMIZI = (
+    "import pytest\n\n" + _GECEN + "\n\n@pytest.mark.xfail(strict=True, reason={neden!r})\n"
+    "def test_beklenen_kirmizi():\n    _import_sqlcipher = None\n    assert _import_sqlcipher, 'fikstur bayat'\n"
+)
+
+
+def test_KARSIT_beklenen_kirmizinin_HATA_DOKUMU_atlama_SAYILMAZ(tmp_path):
+    """`xfail` testi KOŞTU: dökümünde (kaynak satırı) "sqlcipher" geçmesi atlama değildir; junit kapısı da yalnız gerekçeye bakar.
+    MUTASYON: gerekçe yerine hata dökümüne bakmak → KIRMIZI."""
+    rc, cikti = _kos(tmp_path, {"test_ornek.py": _BEKLENEN_KIRMIZI.format(neden="arayuz fiksturu yenilenecek")})
+    assert rc == 0 and "1 xfailed" in cikti and "A-46" not in cikti, (
+        f"koşan test atlanmış sayıldı (rc={rc}):\n{cikti[-1500:]}"
+    )
+
+
+def test_KRITIK_GEREKCESI_sqlcipher_olan_beklenen_kirmizi_KIRMIZI(tmp_path):
+    """`xfail(reason="sqlcipher3 yok")` atlamanın başka adıdır → sayılır.
+    MUTASYON: `xfail` raporlarını bütünüyle dışarıda bırakmak → KIRMIZI."""
+    rc, cikti = _kos(tmp_path, {"test_ornek.py": _BEKLENEN_KIRMIZI.format(neden="sqlcipher3 yok")})
+    assert rc == 1 and "KIRMIZI (A-46): 1 test/modul" in cikti, f"gerekçe sayılmadı (rc={rc}):\n{cikti[-1500:]}"
+
+
 def test_KARSIT_SERBEST_bayragiyla_benzetim_KOSAR_liste_yine_BASILIR(tmp_path):
     """CI-eşdeğeri atlama sayımı (bilinçli benzetim) yapılabilmeli — ama sessiz değil: liste basılır.
     MUTASYON: bayrağı yok saymak → KIRMIZI."""
