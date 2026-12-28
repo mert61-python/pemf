@@ -75,16 +75,20 @@
     "canli": "● canlı",
     "cevreKuyular": "Çevre kuyular",
     "cst": "Havada (ortamsız) hesaplanan değer — doku / tümör içindeki E çok daha düşüktür. E doğrudan ölçülmedi.",
+    "cstKedi": "Havada hesaplanan değer. Hayvanın dokusundaki değer çok daha düşüktür. Elektrik alanı doğrudan ölçülmedi.",
     "cstKuyu": "Kuyu sıvısı içinde hesaplanan değer (ölçülen B + kuyu geometrisi; CST petri benzetimiyle doğrulandı). E doğrudan ölçülmedi.",
     "duraklandi": "duraklandı",
     "etiket": "Canlı elektrik alanı göstergesi",
     "hedefKuyu": "Hedef kuyu",
+    "hedefOrgan": "Hedef organ",
     "ozet_one": "{{count}} bobin · B={{b}} mT · Σduty={{duty}}",
     "ozet_other": "{{count}} bobin · B={{b}} mT · Σduty={{duty}}",
     "saglikli": "Sağlıklı",
     "satirEtiketi": "{{label}} alan {{deger}}",
     "tumKuyular": "Tüm kuyular (ort.)",
-    "tumor": "Tümör"
+    "tumVucut": "Tüm vücut",
+    "tumor": "Tümör",
+    "vucudunKalani": "Vücudun kalanı"
   },
   "ekran": {
     "aiProFantomPetri": "AI Pro — Fantom / Petri Kapalı-Döngü",

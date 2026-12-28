@@ -1473,7 +1473,6 @@
       "baslatiliyor": "Starting…",
       "baslik": "AI Session Recommendation",
       "baslikArastirma": "AI Session Recommendation — {{modelAdi}} · {{hedefAdi}}",
-      "eOngoru": "E (predicted)",
       "gerekceZorunlu": "Write the reason to reject.",
       "guven": "Localization confidence: {{guven}}%",
       "guvenDusuk": " — LOW, verify the position",

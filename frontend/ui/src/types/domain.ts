@@ -227,7 +227,8 @@ export interface EFieldLive {
   /** ODK10: `kaynak: "cst"` iken E'nin hesaplandığı ortam — "kuyu" = petri kuyusu SIVISI içinde (CST petri benzetimiyle doğrulandı),
    *  "hava" / yok = havada (ortamsız; doku içinde çok daha düşük). */
   ortam?: "kuyu" | "hava" | null;
-  /** Y306 (tezgâh 4c): ODAK kipi (`TUM_PETRI` → hedef satırı tüm kuyuların ortalaması, "Hedef kuyu" değil; `KUYUCUK` → seçili kuyu). */
+  /** Y306 (tezgâh 4c): ODAK kipi (`TUM_PETRI` → hedef satırı tüm kuyuların ortalaması, "Hedef kuyu" değil; `KUYUCUK` → seçili kuyu ·
+   *  Y764: `KEDI_TV` → tüm vücut, çevresi yok; `KEDI_ORGAN` → hedef organ / vücudun kalanı). */
   kip?: string | null;
   /** Hesap zamanı (epoch sn) — tazelik denetimi için */
   ts: number;

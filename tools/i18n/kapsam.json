@@ -4116,7 +4116,15 @@
    "durum": "tamam",
    "metin": 51,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "E (öngörü)",
+     "gerekce": "Y764 (2.4.4): öneri yolu bu alanı doldurmaz (sunucu hep 0 yazar), 'E (öngörü) 0.0000' kutusu öneri penceresinden kalktı",
+     "turler": [
+      "oznitelik"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "— seçilmedi (sahipsiz kaydedilir)",

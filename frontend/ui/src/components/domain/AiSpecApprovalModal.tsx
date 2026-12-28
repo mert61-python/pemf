@@ -307,7 +307,6 @@ export function AiSpecApprovalModal({
             <Meta label={hedefEtiketi} value={secimHedefi} />
             <Meta label={t("kontrol.sinir.sure")} value={t("ai.pro.onay.sureDk", { duration_minutes: specs.duration_minutes })} />
             <Meta label={t("ai.pro.onay.surulenBobin")} value={`${surulen}/${rows.length}`} />
-            {arastirma ? null : <Meta label={t("ai.pro.onay.eOngoru")} value={Number(specs.e_field).toFixed(4)} />}
           </View>
           {personLine ? <Text style={s.konum} testID="ai-onay-seansi-yapan">{personLine}</Text> : null}
 
