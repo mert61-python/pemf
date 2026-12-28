@@ -12,6 +12,7 @@ Kullanım:
   ..\\python.exe tools\\i18n\\scope.py durum                  # grup tablosu + SIRADAKİ grup
   ..\\python.exe tools\\i18n\\scope.py isaretle <grup> tamam   # grup + dosyaları (muaf dosyalar muaf kalır)
   ..\\python.exe tools\\i18n\\scope.py dosya <yol> <tamam|bekliyor|muaf> [--gerekce "…"]
+  ..\\python.exe tools\\i18n\\scope.py say                    # elle eklenen satırdan sonra: grup sayaçlarını satırlardan yeniden hesaplar
   ..\\python.exe tools\\i18n\\scope.py metin-tarayan          # tools/i18n/text-scanning-tests.txt'i yeniden üretir
 
 Muaf metin (dosya `muaf` listesi · `genelMuaf` birebir · `genelMuafDesen` düzenli ifade) tek yerde: `muaf_mi` (K-2 + `catalog.py taban`).
@@ -220,7 +221,7 @@ def defter_oku(kok: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def defter_yaz(kok: Path, d: dict) -> None:
+def defter_yaz(kok: Path, d: dict, sirala: bool = True) -> None:
     gruplar = d.get("gruplar", [])
     for g in gruplar:
         dosyalar = [k for k, v in d["dosyalar"].items() if v["grup"] == g["ad"]]
@@ -228,7 +229,10 @@ def defter_yaz(kok: Path, d: dict) -> None:
         g["metin"] = sum(d["dosyalar"][k].get("metin", 0) for k in dosyalar)
         durumlar = {d["dosyalar"][k]["durum"] for k in dosyalar}
         g["durum"] = "tamam" if durumlar <= {"tamam", "muaf"} else "bekliyor"
-    d["dosyalar"] = dict(sorted(d["dosyalar"].items(), key=lambda kv: (_GRUP[kv[1]["grup"]][1], kv[1]["grup"], kv[0])))
+    if sirala:
+        d["dosyalar"] = dict(
+            sorted(d["dosyalar"].items(), key=lambda kv: (_GRUP[kv[1]["grup"]][1], kv[1]["grup"], kv[0]))
+        )
     (kok / DEFTER).parent.mkdir(parents=True, exist_ok=True)
     (kok / DEFTER).write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
@@ -395,6 +399,7 @@ def main(argv=None) -> int:
     u = alt.add_parser("uret")
     u.add_argument("--taban", default=str(VARSAYILAN_TABAN))
     alt.add_parser("durum")
+    alt.add_parser("say")
     i = alt.add_parser("isaretle")
     i.add_argument("grup")
     i.add_argument("durum", choices=["tamam", "bekliyor"])
@@ -435,7 +440,8 @@ def main(argv=None) -> int:
         v["durum"] = a.durum
         if a.gerekce:
             v["not"] = a.gerekce
-    defter_yaz(kok, d)
+    # `say` satır sırasını bozmaz: açık dallar aynı dosyaya satır ekliyor, bütün defterin yeri değişirse hepsi çakışır
+    defter_yaz(kok, d, sirala=a.komut != "say")
     print(durum_tablosu(d))
     return 0
 

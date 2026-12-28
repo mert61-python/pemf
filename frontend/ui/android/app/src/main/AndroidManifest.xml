@@ -14,7 +14,7 @@
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion"/>
   <!-- DA-29 (K-d71): bildirim paketinin kitaplıklarıyla gelen, KULLANILMAYAN izinler — bulut iletisi (c2dm) ve simge sayacı (ShortcutBadger;
-       `shouldSetBadge: false`). Kapı: frontend/ui/tests/test_INCD53_telefon_bildirimi_android_manifesti.py. -->
+       `shouldSetBadge: false`). Kapı: frontend/ui/tests/test_INCD53_phone_notice_android_manifest.py. -->
   <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" tools:node="remove"/>
   <uses-permission android:name="android.permission.READ_APP_BADGE" tools:node="remove"/>
   <uses-permission android:name="com.sec.android.provider.badge.permission.READ" tools:node="remove"/>

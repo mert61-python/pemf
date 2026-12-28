@@ -334,7 +334,7 @@
    "aciklama": "veritabanı / şema / yedek / KVKK iletileri (çoğu muaf: iç / günlük / DB değeri)",
    "durum": "tamam",
    "metin": 190,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 22
   },
   {
    "ad": "sunucu-10h-servis",
@@ -370,7 +370,7 @@
    "aciklama": "launcher Rust iletileri — çekirdek (launcher/core)",
    "durum": "tamam",
    "metin": 139,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 21
   },
   {
    "ad": "launcher-11d-nsis",
@@ -388,7 +388,7 @@
    "aciklama": "site üst menü / alt bilgi / ana sayfa / özellikler / destek / hata sayfaları",
    "durum": "tamam",
    "metin": 109,
-   "dosyaSayisi": 20
+   "dosyaSayisi": 22
   },
   {
    "ad": "site-12b-indirme-hesap",
@@ -415,7 +415,7 @@
    "aciklama": "fiyatlar, ödeme, site işlevleri (api — makine-okur kod → istemcide çeviri)",
    "durum": "tamam",
    "metin": 158,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 16
   },
   {
    "ad": "site-12e-yasal",

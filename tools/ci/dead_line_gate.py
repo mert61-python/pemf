@@ -18,10 +18,7 @@ KOK = Path(__file__).resolve().parents[2]
 #: Depoda ~2 300 Python dosyası var. Çok daha azı görülüyorsa liste eksiktir; boş küme "temiz" sayılmaz.
 EN_AZ_DOSYA = 1500
 #: "yol: satır metni" → gerekçe. Satır düzelince istisna KIRMIZI olur ve silinir.
-ISTISNALAR = {
-    "backend/server/src/pemf_backend/api/ai_router.py: _surus_muhasebesi.basla(_muhasebe_sid())  "
-    "# BG60 · Y776: süre ilk sürüşle işlemeye başlar": "H4-1.1: düzeltmesi ve testleri d24/sunucu dalında (DS4)",
-}
+ISTISNALAR: dict[str, str] = {}
 _CIKIS = (ast.Raise, ast.Return, ast.Continue, ast.Break)
 
 

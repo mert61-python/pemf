@@ -79,7 +79,7 @@ class CatThermalPredictor:
         """Load and preprocess thermal image."""
         img = Image.open(image_path).convert("RGB")
         # İki adım BİLEREK: önce yatay, sonra düşey (Pillow ≤ 12 sırası, modelin eğitildiği hâl). Pillow 13 dar + uzun görüntüde sırayı çeviriyor →
-        # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_SIRASI.py
+        # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_order.py
         img = img.resize((IMGSZ, img.height), Image.BILINEAR).resize((IMGSZ, IMGSZ), Image.BILINEAR)
         arr = np.array(img, dtype=np.float32) / 255.0
         arr = (arr - MEAN) / STD

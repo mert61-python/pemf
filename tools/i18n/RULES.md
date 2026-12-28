@@ -63,6 +63,7 @@ sonrası). Sahip kararları Y157–Y161. Kısa özet kökteki `CLAUDE.md`'de. Ö
 ..\python.exe tools\i18n\catalog.py esle                                   # K-1 ön denetim
 ..\python.exe tools\i18n\catalog.py taban --grup <G> --taban <taban yolu>  # TR gerilemesi: göç öncesi her TR metni katalogda / muaf
 ..\python.exe tools\i18n\scope.py isaretle <G> tamam                      # AYNI commit'te (kısmi dosya: `scope.py dosya <yol> …`)
+..\python.exe tools\i18n\scope.py say                                     # deftere elle satır eklediysen: grup sayaçları (satır sırası aynı kalır)
 ```
 - `uygula` kendiliğinden: `t` kapsamda değilse bileşen gövdesine `const { t } = useTranslation()` + içe aktarma; `useCallback` / `useMemo` /
   `useEffect` içindeki metin çevrilince bağımlılık dizisine `t` (yoksa dil değişince ileti eski dilde kalır — kalıcı jest kapısı denetler);

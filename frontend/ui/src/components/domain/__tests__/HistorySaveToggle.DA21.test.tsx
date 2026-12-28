@@ -6,7 +6,7 @@
  * (kendi e-postasıyla), yeniden konunca aynı kayıt yeniden yazılır · sunucu silmeyi reddederse işaret YERİNDE kalır · kaydı olmayan ya da
  * yazılamayan sonuçta satır YOK · kayıt sonuçtan SONRA biter (geç gelen veri): kimlik gelmeden kaldırılan işaret kimliği BEKLER ·
  * ekrandan çıkıp dönünce aynı sonuç aynı işareti gösterir.
- * GERÇEK: bileşen, `analizKaydi` bağı, katalog. SAHTE: `apiPost` (ağ sınırı), oturum / kişi bağlamı.
+ * GERÇEK: bileşen, `analysisRecord` bağı, katalog. SAHTE: `apiPost` (ağ sınırı), oturum / kişi bağlamı.
  */
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";

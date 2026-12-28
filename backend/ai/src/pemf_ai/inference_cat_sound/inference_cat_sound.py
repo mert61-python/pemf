@@ -120,7 +120,7 @@ def audio_to_mel_image(audio_path: str | os.PathLike):
 
     rgb = np.stack([_norm(mel_db), _norm(delta), _norm(delta2)], axis=2)
     # İki adım BİLEREK: önce yatay, sonra düşey (Pillow ≤ 12 sırası, modelin eğitildiği hâl). Pillow 13 dar + uzun görüntüde sırayı çeviriyor →
-    # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_SIRASI.py
+    # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_order.py
     img = Image.fromarray(rgb)
     img = img.resize((IMGSZ, img.height), Image.BILINEAR).resize((IMGSZ, IMGSZ), Image.BILINEAR)
     return img

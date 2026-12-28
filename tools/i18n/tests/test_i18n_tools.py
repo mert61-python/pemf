@@ -24,6 +24,7 @@ KOK = kok()
 
 from tools.i18n import common as ortak
 from tools.i18n import pull as cikar  # noqa: E402
+from tools.i18n import scope as kapsam  # noqa: E402
 
 _NODE = shutil.which("node")
 _TS_VAR = any(
@@ -398,3 +399,37 @@ def test_ts_jsx_html_varliklari_react_gibi_COZULUR():
     assert a['Üst menüdeki "E-posta hesapları"ndan > geçin']["ham"] == 'Üst menüdeki "E-posta hesapları"ndan > geçin'
     assert a["Kedi & köpek"]["ham"] == "Kedi & köpek"
     assert a["Ham &amp; kalır"]["ham"] == "Ham &amp; kalır"
+
+
+# ── kapsam defteri: grup sayaçları ───────────────────────────────────────────────────────────────────────────
+def _sayac_farki(d: dict) -> list[str]:
+    fark = []
+    for g in d["gruplar"]:
+        satirlar = [v for v in d["dosyalar"].values() if v["grup"] == g["ad"]]
+        olmasi = (len(satirlar), sum(v["metin"] for v in satirlar))
+        if (g["dosyaSayisi"], g["metin"]) != olmasi:
+            fark.append(f"{g['ad']}: yazan {(g['dosyaSayisi'], g['metin'])}, satırlardan {olmasi}")
+    return fark
+
+
+def test_defter_GRUP_SAYACLARI_satirlarla_AYNI():
+    """DB2A (28-12): dosya satırı elle eklenince sayaç eski kalıyordu; dört dalda yedi grup birikmişti, hiçbir kapı görmüyordu."""
+    fark = _sayac_farki(kapsam.defter_oku(KOK))
+    assert not fark, "`scope.py say` koşun:\n" + "\n".join(fark)
+
+
+def test_say_yalniz_sayaclari_duzeltir_satirlara_DOKUNMAZ(tmp_path, capsys):
+    d = kapsam.defter_oku(KOK)
+    d["dosyalar"] = dict(reversed(d["dosyalar"].items()))  # sıra da değişmemeli: açık dalların satırları çakışmasın
+    satirlar = json.dumps(d["dosyalar"], ensure_ascii=False)
+    d["gruplar"][0]["dosyaSayisi"] += 3
+    d["gruplar"][1]["metin"] = 0
+    assert len(_sayac_farki(d)) == 2
+    hedef = tmp_path / kapsam.DEFTER
+    hedef.parent.mkdir(parents=True)
+    hedef.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    assert kapsam.main(["--kok", str(tmp_path), "say"]) == 0
+    sonra = kapsam.defter_oku(tmp_path)
+    assert not _sayac_farki(sonra)
+    assert json.dumps(sonra["dosyalar"], ensure_ascii=False) == satirlar
+    assert "SIRADAKİ GRUP" in capsys.readouterr().out

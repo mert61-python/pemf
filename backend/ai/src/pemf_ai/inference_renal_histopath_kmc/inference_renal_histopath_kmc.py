@@ -94,7 +94,7 @@ def image_to_tensor(image_path: str | os.PathLike) -> np.ndarray:
     from PIL import Image
     img = Image.open(str(image_path)).convert("RGB")
     # İki adım BİLEREK: önce yatay, sonra düşey (Pillow ≤ 12 sırası, modelin eğitildiği hâl). Pillow 13 dar + uzun görüntüde sırayı çeviriyor →
-    # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_SIRASI.py
+    # olasılık kayıyor (ölçüldü 27-12, kedi sesi 0,0013). Kapı: tests/test_PY311_pillow_resize_order.py
     img = img.resize((IMG_SIZE, img.height), Image.BILINEAR).resize((IMG_SIZE, IMG_SIZE), Image.BILINEAR)
     arr = np.asarray(img, dtype=np.float32) / 255.0        # (H, W, 3) [0,1]
     arr = arr.transpose(2, 0, 1)                            # (3, H, W)
