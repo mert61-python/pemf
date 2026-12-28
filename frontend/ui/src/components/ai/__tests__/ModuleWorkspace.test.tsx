@@ -56,6 +56,13 @@ it("telefon: düğmeler görüntünün altında ve tam genişlikte; sonuç gelin
 it("`actionsBelow`: geniş ekranda da düğmeler görüntünün altında; açıklama yoksa başlık şeridi çizilmez", () => {
   render(workspace({ actionsBelow: true, description: undefined, controls: undefined, footer: undefined, below: undefined }));
   expect(order()).toEqual(["görüntü", "Dosya seç", "Değerlendir", "sonuç"]);
+  // Satırı eşit paylaşırlar: ikisi de esneyen kutusunu doldurur.
+  const boxes = screen.getAllByRole("button").map((b: Node) => {
+    let n = b.parent;
+    while (n && flat(n.props.style)?.flexBasis === undefined) n = n.parent;
+    return [flat(b.props.style).alignSelf, flat(n!.props.style).flexGrow, flat(n!.props.style).flexBasis];
+  });
+  expect(boxes).toEqual([["stretch", 1, 160], ["stretch", 1, 160]]);
 });
 
 it("yalnız düğme varsa şerit yine çizilir; hiç düğme yoksa yalnız açıklama", () => {

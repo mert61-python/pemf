@@ -78,10 +78,12 @@ export interface GorselSahneProps {
    * ⚠️ `{width:'100%',height:'100%'}` VERMEYİN — kap oran-kilitsiz kalırsa işaretler kayar.
    */
   ustKatman?: (kutu: { width: number; height: number }, sayfa: SahneSayfasi, /** Gösterilen görüntünün kendi boyutu; ölçülene dek null. */ kaynak: { w: number; h: number } | null) => ReactNode;
+  /** Sayfa seçiminin satırında, büyütün solunda duran düğme (tek sayfada satır yoktur → çizilmez). */
+  eylem?: ReactNode;
   testID?: string;
 }
 
-export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, testID = "gorsel-sahne" }: GorselSahneProps) {
+export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, eylem, testID = "gorsel-sahne" }: GorselSahneProps) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const { control } = useDesign();
@@ -409,6 +411,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
                 </IconButton>
               </>
             ) : null}
+            {eylem}
             {buyut}
           </View>
         </View>

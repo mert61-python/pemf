@@ -206,7 +206,7 @@ describe("bölüm 2 — evcil hayvan sahibi ekranı (FGS + ses) ve ortak metinle
     "ai.hata.baglanti": "Bağlantı hatası.",
     "ai.hata.analizSirasinda": "Analiz sırasında hata oluştu.",
     "ai.hata.hataIleti": "Hata: {{ileti}}",
-    "ai.ortak.tibbiSorumlulukReddi": "Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
+    "ai.ortak.tibbiSorumlulukReddi": "Bu yapay zekâ sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
     "ai.xai.isiHaritasiSaglikli": "Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "ai.xai.isiHaritasiHasta": "Isı haritası — modeli “Riskli” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "ai.xai.isiHaritasiGenel": "Isı haritası — modelin baktığı bölgeler (kırmızı = karara güçlü etki)",

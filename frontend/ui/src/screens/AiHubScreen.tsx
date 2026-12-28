@@ -953,6 +953,9 @@ function PetOwnerFaceCard() {
   // buradan KALDIRILDI. Ev kullanıcısı cihaz sürmez; ağrı bulgusunda veteriner hekime yönlendirilir.
 
   const kameraVar = cihazKamerasiVar();
+  const sayfalar = sahneSayfalari(result, imageUri);
+  const yeniFotograf: ButtonProps = { variant: "secondary", icon: <Camera />, label: t("ai.hayvanSahibi.yeniFotograf"), onPress: () => { gorsel.birak(); goruntuyuKaldir(); } };
+  const sahneninSatirinda = !phone && sayfalar.length > 1; // geniş ekranda "Girdi | Sonuç" ile aynı satırda (tasarım s. 115)
   return (
     <ModuleWorkspace
       description={imageUri ? undefined : t("ai.hayvanSahibi.aciklama")}
@@ -962,7 +965,7 @@ function PetOwnerFaceCard() {
         // UX-053 / UX-103: değerlendirme seçimle başlar; sonuç gelince düğme KALKAR (yeniden basıp geçmişe ikinci kayıt yazılmaz).
         // Sonuç yokken (sürerken pasif / başarısız olunca yeniden dene) görünür.
         !result && degerlendirDugmesi,
-        { variant: "secondary", icon: <Camera />, label: t("ai.hayvanSahibi.yeniFotograf"), onPress: () => { gorsel.birak(); goruntuyuKaldir(); } },
+        !sahneninSatirinda && yeniFotograf,
       ] : []}
       side={(
         <ModulYani
@@ -983,7 +986,7 @@ function PetOwnerFaceCard() {
       {imageUri ? (
         // ⚠️ ÖLÇÜLEN KAYIP (ADIM 4): bu ekran `/ai/vision/landmark` çağırıyor ve uç FGS işaretleriyle çizilmiş bir görsel döndürüyordu — ama
         // burada YALNIZ yerel fotoğraf gösteriliyordu ("üretildi ama kimse görmedi"). Galeri ikisini de erişilebilir kılar.
-        <GorselSahne sayfalar={sahneSayfalari(result, imageUri)} tavanY={galeriH} sifirlaAnahtari={imageUri} testID="petowner-sahne" />
+        <GorselSahne sayfalar={sayfalar} tavanY={galeriH} sifirlaAnahtari={imageUri} eylem={sahneninSatirinda ? <Button {...yeniFotograf} /> : null} testID="petowner-sahne" />
       ) : (
         <EmptyStage icon={Camera} hint={t("ai.hayvanSahibi.secimDegerlendirir")} testID="pet-secim">
           {/* UX-103: büyük düğme ekranın ortasında. BG17: bilgisayarda "Kamerayı Aç" dosya penceresi açıyordu → orada tek düğme "Dosya seç". */}
@@ -1844,7 +1847,7 @@ function DiseaseModule() {
     { alan: "weight", etiket: t("hasta.form.kiloEtiketi"), birim: "kg" },
     { alan: "hr", etiket: t("ai.hastalik.form.nabizEtiketi"), ornek: t("ai.hastalik.form.nabizOrnek"), olcum: true },
     { alan: "temp", etiket: t("ai.hastalik.form.atesEtiketi"), ornek: t("ai.hastalik.form.atesOrnek"), olcum: true },
-    { alan: "duration", etiket: evSahibi ? t("ai.hastalik.form.kacGundur") : t("ai.hastalik.form.sureEtiketi"), ornek: t("ai.hastalik.form.sureOrnek") },
+    { alan: "duration", etiket: evSahibi ? t("ai.hastalik.form.kacGundur") : t("ai.hastalik.form.sureEtiketi"), ornek: t("ai.hastalik.form.sureOrnek"), birim: evSahibi ? t("ai.hastalik.form.gun") : undefined },
   ] as { alan: "age" | "weight" | "hr" | "temp" | "duration"; etiket: string; birim?: string; ornek?: string; olcum?: boolean }[])
     // Ev sahibinde nabız ve ateş kapalı başlar (tasarım s. 116); ölçebilen açıp yazar.
     .filter((a) => !evSahibi || !a.olcum || olcumlerAcik);

@@ -11,7 +11,7 @@
  * launcher penceresinde içerik taştı ve oklar kırpıldı. Kutu yüksekliğini TEK BAŞINA ölçen bir
  * kapı bu taşmayı YEŞİL geçer — bu yüzden toplam yükseklik ayrı ölçülür (G11).
  */
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { CERCEVE, GorselSahne, KONTROL_TAHMINI } from "@/components/ui/GorselSahne";
 import type { SahneSayfasi } from "@/utils/gorselSahneSayfalari";
 import { StyleSheet, Text, View } from "react-native";
@@ -575,4 +575,14 @@ test("KRITIK: KISA EKRANDA tam ekran KAPATILABILIR (kaydirma yok, kapat SABIT)",
   // Kapandı: satır içi sahne yeniden görünür durumda.
   expect(api.queryByTestId("gorsel-sahne-gorsel-tam")).toBeNull();
   expect(api.getByTestId("gorsel-sahne-gorsel-sahne")).toBeTruthy();
+});
+
+test("`eylem` sayfa secimiyle ayni satirda, buyutun solunda; tek sayfada satir da eylem de yok", () => {
+  const eylem = <Text testID="yeni-fotograf">Yeni Fotoğraf</Text>;
+  const cok = render(<GorselSahne sayfalar={YEDI} tavanY={400} eylem={eylem} />);
+  const satir = JSON.stringify(cok.toJSON());
+  expect(within(cok.getByTestId("gorsel-sahne-kontrol")).getByTestId("yeni-fotograf")).toBeTruthy();
+  expect(satir.indexOf("yeni-fotograf")).toBeLessThan(satir.indexOf("gorsel-sahne-tam-ekran"));
+  cok.rerender(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 1000, 1000)]} tavanY={400} eylem={eylem} />);
+  expect(cok.queryByTestId("yeni-fotograf")).toBeNull();
 });

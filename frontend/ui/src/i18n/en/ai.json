@@ -624,6 +624,7 @@
       "ates": "Temperature",
       "atesEtiketi": "Temperature (°C)",
       "atesOrnek": "e.g. 38.5",
+      "gun": "days",
       "kacGundur": "For how many days?",
       "kilo": "Weight",
       "nabiz": "Heart rate",

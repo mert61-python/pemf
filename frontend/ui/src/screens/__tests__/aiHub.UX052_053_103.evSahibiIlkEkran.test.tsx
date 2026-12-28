@@ -67,7 +67,7 @@ jest.mock("expo-file-system/legacy", () => ({ readAsStringAsync: jest.fn(async (
 import React from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -77,6 +77,7 @@ import * as Audio from "expo-audio";
 
 import { YARIM_SECIM_ANAHTARI } from "@/hooks/useGorselSecimi";
 import { AiHubScreen } from "@/screens/AiHubScreen";
+import { textOf } from "@/components/ui/__tests__/textOf";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -174,6 +175,13 @@ async function bas(u: ReturnType<typeof render>, metin: string) {
   await bosalt();
 }
 
+/** Yazı kutusunun satırı: kutu + birimi. */
+const kutuSatiri = (kutu: any): any => {
+  let n = kutu.parent;
+  while (n && !n.findAll((x: any) => x.type === "Text").length) n = n.parent;
+  return n;
+};
+
 async function moduluAc(u: ReturnType<typeof render>, ad: string) {
   await act(async () => { fireEvent.press(u.getAllByLabelText(ad)[0]); });
   await bosalt();
@@ -242,6 +250,35 @@ describe("UX-053 — seçim = değerlendirme", () => {
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.agriYok"))).not.toBeNull();
     expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.yeniFotograf"))).not.toBeNull();
+  });
+
+  it("geniş ekran: 'Yeni Fotoğraf' sonuç gelince 'Girdi | Sonuç' satırına geçer (tek düğme) ve ilk ekrana döndürür", async () => {
+    const pencere = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+    try {
+      let yolla: (y: unknown) => void = () => undefined;
+      mockYanitlar["/ai/vision/landmark"] = () => new Promise((coz) => { yolla = coz; });
+      const u = ciz();
+      await bosalt();
+      await galeridenSec(u);
+      const ad = T("ai.hayvanSahibi.yeniFotograf");
+      expect(u.getAllByText(ad)).toHaveLength(1); // beklerken tek sayfa: düğme görüntünün altında
+      expect(u.queryByTestId("petowner-sahne-kontrol")).toBeNull();
+      yolla(yanit({ status: "success", fgs_total: 0, detected: true, image_base64: "U09OVUM=" }));
+      await bosalt();
+      expect(u.getAllByText(ad)).toHaveLength(1);
+      fireEvent.press(within(u.getByTestId("petowner-sahne-kontrol")).getByText(ad));
+      await bosalt();
+      expect(u.queryByTestId("petowner-sahne")).toBeNull();
+      expect(u.getByTestId("pet-secim")).toBeTruthy();
+    } finally { pencere.mockRestore(); }
+  });
+
+  it("belirti formunda 'Kaç gündür?' kutusunun birimi gün; öteki kutularınki kendi birimi", async () => {
+    const u = ciz();
+    await bosalt();
+    await act(async () => { fireEvent.press(u.getByTestId("pet-belirti-baslik")); });
+    const satir = (ad: string) => textOf(kutuSatiri(u.getByLabelText(T(ad))));
+    expect([satir("ai.hastalik.form.kacGundur"), satir("hasta.form.kiloEtiketi")]).toEqual(["gün", "kg"]);
   });
 
   it("kameradan çekince de istek HEMEN gider", async () => {
