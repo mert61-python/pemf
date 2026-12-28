@@ -4,7 +4,7 @@
  * =====================================================================
  * ÖLÇÜLEN KUSUR: PSU kapalıyken takılı olmayan ACS712 girişleri 10–115 A "ölçtü"; KPI "Anlık Güç" `COIL_R = 0.5` × sahte akım²
  * ile 6,3 W gösterdi (A-64 "gizle" kararı kodlanmamıştı); bobin tablosunda W sütunu da aynı sayıdan.
- * SÖZLEŞME: backend güvenilmez akımı yazmaz ve `akimGuvenilmez: true` koyar (tests/test_TD5_akim_GUVENILMEZ_yazilmaz_TEK_bildirim.py)
+ * SÖZLEŞME: backend güvenilmez akımı yazmaz ve `akimGuvenilmez: true` koyar (backend/server/tests/test_TD5_akim_GUVENILMEZ_yazilmaz_TEK_bildirim.py)
  * → Sensörler ekranı ve KPI tablosu akımı sayı olarak göstermez ("Akım ölçümü yok"); "Anlık Güç" (kart + W sütunu) GİZLİ;
  * bobin direnci tek kaynakta 8,9 Ω (tezgâh LCR).
  * ⚠️ MUTASYON: `ANLIK_GUC_GORUNUR` true yapılırsa ya da `akimGuvenilmez` koşulu kaldırılırsa KIRMIZI.

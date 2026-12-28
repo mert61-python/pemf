@@ -3,7 +3,7 @@
 """CI JUNIT BİRLEŞTİRME + TEST SAYISI DENETİMİ (istem 99 CH2 · Y438) — parçalı backend süitinde KAYBOLAN test olmasın.
 
 İki alt komut:
-  toplama  — `backend toplama` parçasında koşar: pytest'i yalnız TOPLAMA kipinde çalıştırır (`--collect-only`; hedef tam kipte `tests`,
+  toplama  — `backend toplama` parçasında koşar: pytest'i yalnız TOPLAMA kipinde çalıştırır (`--collect-only`; tam kipte hedefsiz = pyproject `testpaths`,
              hızlı / hedefli kipte küme dosyası) ve toplanan her düğümü junit'in yazacağı biçimde ((classname, name) — pytest
              `junitxml.mangle_test_address` + `bin_xml_escape`) JSON'a yazar. Toplama sırasında atlanan modül (modül düzeyi `skip`) junit'e
              classname'siz bir `skipped` kaydı olarak düşer → o da beklenen listeye girer. Toplama hatası → çıkış ≠ 0 (iş kırmızı).
@@ -16,7 +16,7 @@
 Kullanım:
   python tools/ci/ci_junit_birlestir.py toplama --cikti toplama.json -- <pytest argümanları…>
   python tools/ci/ci_junit_birlestir.py birlestir --parca-sayisi K --toplama toplama.json --cikti pytest-junit.xml <parça junit…>
-ÇIKIŞ: 0 tamam · 1 sayım / denetim kırmızı · 2 girdi yok / okunamadı (kör kapı). Kapı: tests/test_ci_junit_birlestir_SAYIM_CH2.py
+ÇIKIŞ: 0 tamam · 1 sayım / denetim kırmızı · 2 girdi yok / okunamadı (kör kapı). Kapı: tools/ci/tests/test_ci_junit_birlestir_SAYIM_CH2.py
 """
 
 from __future__ import annotations
@@ -181,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_intermixed_args(argv)
     if a.komut == "toplama":
         if not pytest_arg:
-            ap.error("toplama: `--` sonrası pytest argümanları gerekli (ör. -- tests)")
+            ap.error("toplama: `--` sonrası pytest argümanları gerekli (ör. -- -p no:cacheprovider)")
         return toplama(a.cikti, pytest_arg)
     if not a.parca_sayisi:
         ap.error("birlestir: --parca-sayisi gerekli")

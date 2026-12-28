@@ -2,7 +2,7 @@
 """ESP32-S3 `CoilController` ANA MAKİNE aparatı (1-G · D1.102). ⚠️ pytest TOPLAMAZ (`test_` ön eki yok).
 
 GERÇEK `firmware/esps3_pemf_coil/CoilController.cpp` + `CoilController.h` + `SharedDefs.h` derleme dizinine BAYT BAYT
-kopyalanır (sha256 doğrulanır — firmware kaynağı değişmeden koşar) ve `tests/firmware_host/esps3/` taklitleriyle
+kopyalanır (sha256 doğrulanır — firmware kaynağı değişmeden koşar) ve `firmware/tests/host/esps3/` taklitleriyle
 derlenir. Koşum takımı (`s3_kosum.cpp`) AYRI çeviri birimidir: kaynağa yalnız public API (`handleCommand` …) ve taklit
 tabloya kaydedilen ISR işaretçileriyle dokunur; senkron girişi GPIO7 SEVİYESİ sürülerek verilir. Senaryo dili ve çıktı
 biçimi: `s3_kosum.cpp` başlığı.
@@ -24,7 +24,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 FW = KOK / "firmware" / "esps3_pemf_coil"
-TAKIM = kok() / "tests" / "firmware_host" / "esps3"
+TAKIM = kok() / "firmware" / "tests" / "host" / "esps3"
 _KOPYALAR = ("CoilController.cpp", "CoilController.h", "SharedDefs.h")
 _METIN = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace"}
 

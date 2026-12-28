@@ -9,7 +9,7 @@ NEDEN VAR (2026-09-11)
 ===============================================================================
 `HardwareController.update_coil` / `start_all_coils` artık **STM kopukken BAŞLATMAYI
 REDDEDİYOR** (saha arızası: donanım bağlı değilken `/api/coil/1/control`
-`{"status":"success"}` dönüyordu — `tests/test_stm_kopukken_baslatma_reddi.py`).
+`{"status":"success"}` dönüyordu — `backend/server/tests/test_stm_kopukken_baslatma_reddi.py`).
 
 `pemf_backend.device.live_state._live_state["stm"]` varsayılanı **"warning"**dir; yani bobin
 SÜRÜŞÜNÜ test eden her dosya kapıya çarpar. O testler bağlantıyı değil parametre/kuyruk

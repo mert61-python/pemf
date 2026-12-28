@@ -3,7 +3,7 @@
  * SHP-4 (sahip 21-12, ÖNCELİKLİ: "bu şifre ne Allah aşkına, hiç kullanıcı dostu değil, veteriner bununla mı uğraşacak"): cihaz Wi-Fi
  * parolası Ana Ekran › Sistem Durumu'nda SÜREKLİ yazılı duruyordu (16 karakter rastgele). Artık: (3) satır yerine "Telefonu bu Wi-Fi'ye
  * bağla" düğmesi — parola düğmeye basılmadan GÖRÜNMEZ; basınca (1) KAREKOD ("telefonun kamerasıyla okutun"; yalnız cihazın kendi ekranına
- * açık uç `/gateway/hotspot-karekod`, `tests/test_SHP4_…`) + (2) elle yazmak için OKUNUR parola. Telefon zaten bağlıysa (uygulama telefonda
+ * açık uç `/gateway/hotspot-karekod`, `backend/server/tests/test_SHP4_…`) + (2) elle yazmak için OKUNUR parola. Telefon zaten bağlıysa (uygulama telefonda
  * ve cihaza bağlı) gerek olmadığını söyler. GEÇ GELEN VERİ: parola sonraki yoklamada gelir ya da değişir (2.4.2 parolasının göçü) →
  * düğme o an çizilir, açık kutunun karekodu YENİDEN alınır. Hotspot kapalıyken düğme yok. Düğme ≥ 44 px. TR + EN.
  */

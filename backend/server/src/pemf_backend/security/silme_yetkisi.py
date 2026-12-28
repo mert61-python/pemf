@@ -15,13 +15,13 @@ KURAL (sahip kararı Y92 — plandan üstün):
     (operatörler kurulmadan önce ortak giriş e-postasıyla yazılanlar) — kimlikli her hekim tarafından HER YERDEN (cihaz, LAN,
     tünel) silinebilir; iz o hekimin adına (uçların `kimlikli_yaz`ı jetondan). Kimlik DB'si okunamıyorsa yalnız sahibi BOŞ kayıt
     sahipsiz sayılır; sahibinin kayıtlı olup olmadığı bilinemeyen kayıt 403 (fail-closed). ⚠️ Risk kaydı (sahip): geri
-    dönüşsüz silme yüzeyi geniş. Kapı: tests/test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104.py
+    dönüşsüz silme yüzeyi geniş. Kapı: backend/server/tests/test_silme_SAHIPSIZ_KIMLIKLI_her_hekim_her_yerden_Y104.py
   * Red izde `reddedildi` olarak kalır (sinyal kaybolmasın); iz kayıt adı/PII taşımaz, yalnız sayılar.
   * Var olmayan kimlikler sahiplik sorusuna girmez (uçların kendi "bulunamadı" davranışı sürer).
   * ⚠️ LE1 c3 (istem 68 · sahip Y329 (3) — Y104'ün TOPLU kolu DEĞİŞTİ): TOPLU istek (birden çok kayıt) SAHİPSİZ kayıt içeriyorsa
     YALNIZ cihazın kendi ekranından (loopback — A-03 / Y111 / Y112 deseni); telefondan / tünelden 403, hiçbiri silinmez (atomik), ileti
     eylem söyler. Tekil silme (tek kayıtlık seçim dahil) ve kendi kayıtlarının toplu silinmesi AYNEN; Kural 2 AYNEN.
-    Kapı: tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py
+    Kapı: backend/server/tests/test_LE1_c3_TOPLU_sahipsiz_silme_YALNIZ_cihazdan_Y329.py
   * ⚠️⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek) YUKARIDAKİ Y92 / Y104 / c3 kollarının YERİNE GEÇER: cihaz DIŞINDAN yalnız
     KENDİ kayıt (tekil + toplu); başkasının ve sahipsiz kayıt YALNIZ cihazın kendi ekranından — orada kimlikli hekim TÜMÜNÜ siler.
 Kliniğin TAMAMINI silme (`/api/patients/delete_all`) ayrı kural: A-03 · D2.11.
@@ -48,7 +48,7 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
     ⚠️ Y349 (sahip 2026-11-28, D2.72 / A-28 — LE1 ek): cihaz DIŞINDAN (telefon / LAN / tünel) kimlikli hekim YALNIZ KENDİ kaydını siler
     (tekil + toplu); BAŞKA hekimin kaydı ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından (loopback) — orada kimlikli hekim TÜMÜNÜ
     siler. Y92 / Y104 / LE1 c3'ün yerine; Kural 2 ve kimliksiz 428 AYNEN. Rol modeli YOK (A-28). Kapı:
-    tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py"""
+    backend/server/tests/test_LE1_Y349_BASKASININ_ve_SAHIPSIZ_kaydi_YALNIZ_cihaz_ekranindan.py"""
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import (
         cihazin_kendisinden_mi,

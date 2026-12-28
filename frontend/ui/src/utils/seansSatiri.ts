@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Seans satırının SAF yardımcıları (R243 D:G5b-4b) — Seans Geçmişi listesi (`TreatmentHistoryScreen`) ve hasta sayfası (`HastaSayfasi`,
- * UX-024) AYNI kaynaktan yazar: durum etiketi (`STATUS_ANAHTARLARI` — sunucu sözlüğüyle eşliği `tests/test_seans_durum_etiketi.py`),
+ * UX-024) AYNI kaynaktan yazar: durum etiketi (`STATUS_ANAHTARLARI` — sunucu sözlüğüyle eşliği `backend/server/tests/test_seans_durum_etiketi.py`),
  * tarih (UX-077 tek biçim), "gerçekleşen / planlanan" süre (SHP-10). Ekran dosyasında kalsalardı hasta sayfası Geçmiş ekranını (ve onun
  * indirme / paylaşım yerel modüllerini) Hastalar ekranına taşırdı.
  */
@@ -68,7 +68,7 @@ export function statusEtiketi(status?: string, neden?: string | null, kapanis?: 
  *  Gerçekleşen bilinmiyorsa (sürüyor / Y207 süre bilinmiyor) süre YAZILMAZ — plan gerçekleşmiş gibi gösterilmez. */
 export function seansSureMetni(
   t: TFunction,
-  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string },
+  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string; surus_sn?: number | null },
 ): string | null {
   const kisaSn = kisaSeansSaniyesi(s);
   const planHam = Number(String(s.treatment_duration ?? "").replace(",", "."));

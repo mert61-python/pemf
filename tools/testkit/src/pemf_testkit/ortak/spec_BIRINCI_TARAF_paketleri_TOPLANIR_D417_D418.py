@@ -32,8 +32,7 @@ BIRINCI_TARAF = (
     "pemf_backend.network",
     "pemf_backend.modules",
     "pemf_backend.common",
-    "ai",
-    "ai_hub",
+    "pemf_ai",
 )
 _SURUCU = r'''
 import json, os, sys, types
@@ -50,8 +49,9 @@ def _collect_submodules(pkg, *a, **k):
     if pkg not in birinci:
         # 4B-2.9: spec pickle-zorunlu üçüncü-taraf paket (sklearn) boşsa durur → sahte toplayıcı üçüncü-taraf için boş OLMAYAN liste
         return [pkg + "._sahte"]
-    hedef = os.path.normcase(os.path.normpath(os.path.join(os.getcwd(), "backend", "server", "src", "pemf_backend")))
-    cagrilar.append([pkg, any(os.path.normcase(os.path.normpath(p)) == os.path.dirname(hedef) for p in sys.path)])
+    taraf = "ai" if pkg.split(".")[0] == "pemf_ai" else "server"
+    hedef = os.path.normcase(os.path.normpath(os.path.join(os.getcwd(), "backend", taraf, "src")))
+    cagrilar.append([pkg, any(os.path.normcase(os.path.normpath(p)) == hedef for p in sys.path)])
     if pkg == bos_donsun:
         return []
     return _gercek.collect_submodules(pkg, *a, **k)

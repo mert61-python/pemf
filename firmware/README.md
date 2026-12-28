@@ -29,7 +29,7 @@ Klinik cihazının bobinlerini süren gömülü firmware'ler. 2026-08-19'dan ber
 Bu dosyanın altı **STM32 firmware'ini** anlatır; kanonik kaynak
 `stm32_pemf/Core/Src/main.c` (elle yazılmış; satır sayısı belgede TUTULMAZ — `wc -l`; SYM-BIPOLAR + derleme-kapılı NTC). Güncel DDS banner'ı, sensör katmanı (MLX90393 yeniden bağlanma dahil) ve uyum eşikleri: [`stm32_pemf/README.md`](stm32_pemf/README.md).
 ⚠️ Eski `firmware/main.c` kök kopyası 2026-08-19'da SİLİNDİ — iki kopya sessiz ayrışma üretiyordu
-(`tests/test_stm_main_saglik.py` geri gelmesini engeller). Derleme: CubeIDE'de `stm32_pemf/` aç → Build.
+(`firmware/tests/test_stm_main_saglik.py` geri gelmesini engeller). Derleme: CubeIDE'de `stm32_pemf/` aç → Build.
 
 - **MCU:** STM32F429ZI (STM32F4, Nucleo-144), SYSCLK 168 MHz.
 - **Ne sürer:** **7-kanal** yazılım DDS bobin PWM. TIM1 @50 kHz ISR, BSRR ile 14 GPIO'yu (bobin-başı IN_A/IN_B) yazılımla sürer; bobin-başı bağımsız frekans/duty/faz.
@@ -123,7 +123,7 @@ watchdog'u (1500 ms) yüzünden aynı paketi (duty>0) 2 Hz göndermeye **devam e
 bir sonraki paket "kapalıyken açıldı" sayılıp süreyi baştan başlatır. Net sonuç: sınır tedaviyi
 **sonlandırmaz**, süre-dolar/yeniden-başlar döngüsüne sokar. Enerjilemeyi gerçekten sınırlayan tek mekanizma host tarafındaki
 `backend/server/src/pemf_backend/device/hardware_controller.py` → `_coil_deadline`'dır; **silinirse bobin süresiz enerjili
-kalır.** Regresyon kapısı: `tests/test_stm32_source_parity.py::test_host_tarafi_sure_deadlineI_hala_uygulaniyor`.
+kalır.** Regresyon kapısı: `backend/server/tests/test_stm32_source_parity.py::test_host_tarafi_sure_deadlineI_hala_uygulaniyor`.
 
 Firmware'de düzeltilmedi çünkü keep-alive'ı "yeni tedavi"den ayırmak **sabit boylu** pakete
 (bugün 121 bayt; o gün 88'di)
@@ -192,15 +192,15 @@ düzeltmeden daha risklidir. Bu madde donanım erişimi olan bir oturuma bırak�
   > önerisi UYGULANMAZ.** ADC1 kanalları (PA0/PA3/PA4/PC0/PC3) 2026-09-10'da ACS712 akım sensörlerine devredildi; bayrak 1
   > yapılırsa `stm32_pemf/Core/Src/pemf_akim.c:35-36` `#error` ile derleme DURUR (D5.06'dan beri gerçekten — tek tanım ortak başlıkta
   > `stm32_pemf/Core/Inc/pemf_akim.h:71-73`; önceden yalnız `main.c`'deydi ve korkuluk ölüydü, B-8.14). Kapılar:
-  > `tests/test_ntc_acs712_korkulugu_ONISLEMDE_D5_06.py` (önişlemci) · `tests/test_ntc_korkulugu_BELGESI_kaynakla_ayni_D6_35.py` (belge).
+  > `firmware/tests/test_ntc_acs712_korkulugu_ONISLEMDE_D5_06.py` (önişlemci) · `firmware/tests/test_ntc_korkulugu_BELGESI_kaynakla_ayni_D6_35.py` (belge).
 - **DALGA SÖZLEŞMESİ DEĞİŞTİ (HG-2, 2026-08-19):** STM DDS artık **simetrik bipolar** —
   A darbesi `[0,duty)`, B darbesi `[yarım, yarım+duty)`, aralarda **ikisi de LOW** → her duty'de
   net DC = 0 (ESP S3/8266 ile aynı anlam; duty = yarım-periyot doluluk oranı, tavan ~%50).
   Eski sözleşme (bir bacak hep enerjili) duty≠%50'de `V·(2·duty−1)` DC-bias üretiyordu →
   denetim HG-2. ⚠️ **Aynı sayısal duty'de teslim edilen enerji/alan ESKİ dalgadan FARKLIDIR** —
   ~~tezgahta doz yeniden kalibre edilmeli (skop + alan probu).~~ ⛔ Doz kalibrasyonu KALDIRILDI — YAPILMAYACAK (sahip
-  kararı 2026-09-21 · Ö.4-Y5; `docs/VERIFICATION.md` §16). Kilit: `tests/test_stm_dalga_sozlesmesi.py`.
-- Protokol-geçerlilik sınırları ve firmware duty klempi **hasta güvenliğidir** — zayıflatma. Backend'de tedavi duty tavanı YOK (Y9, `STM32_DUTY_MAX_RATIO = None`); frekans (STM 1–25000 Hz, ESP ≤1000 Hz) ve faz (0–360°) backend'de TAŞIYICI olarak normalize edilir; duty üst sınırı firmware'dedir (kip tavanı üstü NACK — `DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS`). Testler: [`../tests/`](../tests/README.md) `test_stm32_protocol_limits.py` · `test_hc_protokol_siniri_TASIYICI.py` · `test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
+  kararı 2026-09-21 · Ö.4-Y5; `docs/VERIFICATION.md` §16). Kilit: `firmware/tests/test_stm_dalga_sozlesmesi.py`.
+- Protokol-geçerlilik sınırları ve firmware duty klempi **hasta güvenliğidir** — zayıflatma. Backend'de tedavi duty tavanı YOK (Y9, `STM32_DUTY_MAX_RATIO = None`); frekans (STM 1–25000 Hz, ESP ≤1000 Hz) ve faz (0–360°) backend'de TAŞIYICI olarak normalize edilir; duty üst sınırı firmware'dedir (kip tavanı üstü NACK — `DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS`). Testler: [`firmware/tests/`](../tools/testkit/README.md) `test_stm32_protocol_limits.py` · `test_hc_protokol_siniri_TASIYICI.py` · `test_klemp_anlatimi_UCLU_AYRIM_D6_04.py`.
 
 ---
-İlgili: [backend/server/src/pemf_backend/](../backend/server/src/pemf_backend/device/README.md) · [backend/server/src/pemf_backend/device/stm32_*](../backend/server/src/pemf_backend/device/README.md) · [tests/](../tests/README.md) · [mimari](../docs/ARCHITECTURE.md)
+İlgili: [backend/server/src/pemf_backend/](../backend/server/src/pemf_backend/device/README.md) · [backend/server/src/pemf_backend/device/stm32_*](../backend/server/src/pemf_backend/device/README.md) · [testler](../tools/testkit/README.md) · [mimari](../docs/ARCHITECTURE.md)

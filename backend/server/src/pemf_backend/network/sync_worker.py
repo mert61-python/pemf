@@ -324,7 +324,7 @@ class CloudSyncWorker:
                     # ⚠️ DENETİM 2026-08-17: `row_factory` burada atanıp GERİ YÜKLENMİYORDU ve
                     # bağlantı havuzdan gelip thread-başına yeniden kullanıldığı için kirlenme
                     # süreç ömrü boyunca sürüyordu. Bkz. `dict_satir_fabrikasi` docstring'i +
-                    # `tests/test_row_factory_havuz_kirlenmesi.py`. (SQLCipher-uyumlu dict.)
+                    # `backend/server/tests/test_row_factory_havuz_kirlenmesi.py`. (SQLCipher-uyumlu dict.)
                     with dict_satir_fabrikasi(conn):
                         cursor = conn.cursor()
                         cursor.execute("SELECT * FROM patients WHERE sync_status = 0")
@@ -419,7 +419,7 @@ class CloudSyncWorker:
                                 -- S-CH.11: PUSH BEKLEYEN (0) yerel satır HİÇ güncellenmez. Anonimleştirme adı / sahibi `[ANONIM]` yapıp 0 koyar ve
                                 -- PUSH'un yaymasını bekler; PUSH o turda DÜŞERSE bu PULL buluttaki ESKİ şifreli adı / sahibi geri yazıyor ve bayrağı 1'e
                                 -- çekiyordu → hasta `anonymized=1` iken adı geri geliyor, anonimleştirme buluta hiç gitmiyordu (ölçüldü). Seans yolunun
-                                -- D2.65 kuralının hasta ikizi; kapı: tests/test_S_CH11_hasta_PULL_bekleyen_yerel_kaydi_EZMEZ.py
+                                -- D2.65 kuralının hasta ikizi; kapı: backend/server/tests/test_S_CH11_hasta_PULL_bekleyen_yerel_kaydi_EZMEZ.py
                                 WHERE COALESCE(patients.sync_status, 0) <> 0
                                 """,
                                 (
@@ -544,7 +544,7 @@ class CloudSyncWorker:
                                 -- kaybolur, seans raporda yeniden acik gorunur). Kural: yerel end_time DOLU +
                                 -- buluttan NULL geliyorsa kapanis uclusunu KORU; bulut GERCEK kapanis
                                 -- tasiyorsa (end_time dolu) o kazanir — baska cihazda kapatilan seans yerelde
-                                -- de kapanmali. Kilit: tests/test_sync_pull_bayat_active.py
+                                -- de kapanmali. Kilit: backend/server/tests/test_sync_pull_bayat_active.py
                                 end_time=CASE WHEN treatment_sessions.end_time IS NOT NULL AND excluded.end_time IS NULL
                                               THEN treatment_sessions.end_time ELSE excluded.end_time END,
                                 duration_minutes=CASE WHEN treatment_sessions.end_time IS NOT NULL AND excluded.end_time IS NULL

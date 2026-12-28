@@ -1,7 +1,7 @@
 # Author: mertaygn, cglrgrkn
 """ANA MAKİNE ISR KOŞUM TAKIMI — Python tarafı. ⚠️ pytest TOPLAMAZ (`test_` ön eki yok; `topoloji.py` deseni).
 
-GERÇEK `firmware/stm32_pemf/Core/Src/main.c` `tests/firmware_host/isr_kosum.c` ile aynı çeviri biriminde derlenir;
+GERÇEK `firmware/stm32_pemf/Core/Src/main.c` `firmware/tests/host/isr_kosum.c` ile aynı çeviri biriminde derlenir;
 TIM1 ISR'ı tick tick koşar, her BSRR yazımı (port, değer, öncesindeki NOP sayısı) sırayla kaydedilir (Dalga 1 · 1-B:
 D1.21, D1.25–D1.28). Kaynağın iki satır biçimi derlemeden önce değiştirilir (anlam aynı):
     `X->BSRR = v;`              → `pemf_host_bsrr(X, v);`
@@ -27,7 +27,7 @@ from pemf_testkit import kok
 KOK = kok()
 MAIN_C = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 INC = KOK / "firmware" / "stm32_pemf" / "Core" / "Inc"
-TAKIM = kok() / "tests" / "firmware_host"
+TAKIM = kok() / "firmware" / "tests" / "host"
 
 _VCVARS_ADAYLARI = [
     Path(r"C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"),

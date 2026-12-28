@@ -30,8 +30,11 @@ type Mode = "login" | "register" | "reset";
 /**
  * CH1 · Y151 (çoklu hesap): `hesapEkleme` → "Hesap ekle" kipi. Etkin hesap bu cihazda AÇIK KALIR (park edildi); giriş yapılan yeni hesap
  * etkin olur, ikisi arasında üst menüdeki "E-posta hesapları"ndan geçilir. `onVazgec` → giriş yapmadan önceki hesaba dön.
+ * BG81: `sessionEnded` → oturum kendiliğinden bitti; ekran nedenini söyler (eskiden giriş ekranı birden geliyordu).
  */
-export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: boolean; onVazgec?: () => void } = {}) {
+export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false }: {
+  hesapEkleme?: boolean; onVazgec?: () => void; sessionEnded?: boolean;
+}) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: winW, height: winH } = useWindowDimensions();
@@ -221,6 +224,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec }: { hesapEkleme?: bo
                   <Text style={styles.eklemeVazgecMetni}>{t("giris.hesapEkleme.vazgec")}</Text>
                 </TouchableOpacity>
               ) : null}
+            </View>
+          ) : null}
+          {sessionEnded ? (
+            <View style={styles.eklemeBandi} accessibilityRole="alert" testID="giris-oturum-bitti">
+              <Text style={styles.eklemeMetni}>{t("giris.oturumBitti")}</Text>
             </View>
           ) : null}
           <View style={styles.card}>

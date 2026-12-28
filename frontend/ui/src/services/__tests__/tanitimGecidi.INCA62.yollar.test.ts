@@ -19,7 +19,7 @@ const mockTost = jest.fn();
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
 
 const mockIndir = jest.fn(async () => ({ uri: "/tmp/r.pdf", status: 500 }));
-jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", makeDirectoryAsync: jest.fn(async () => undefined), downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
 
 import { apiDelete, apiPost } from "@/services/apiClient";
@@ -45,6 +45,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /coil/<coilId>/control": ["DURDUR", DUR], "POST /coil/<id>/control": ["DURDUR", DUR], "POST /ai/pro/stop": "DURDUR",
   "POST /patients": ["SAHTE", { name: "Yeni" }], "POST /hardware/auto_preset": "SAHTE", "POST /ai/log": ["SAHTE", { patient_id: "tanitim-ornek-1" }],
   // Tanıtımda yapılmaz
+  "POST /session/interrupted/<session.id>/seen": "RET", // tanıtımda satır zaten çizilmez
   "POST /session/parametre_guncelle": "RET", // seanssız; seans sürerken SAHTE — aşağıda ayrıca
   "POST /hardware/reset_pwm": "RET", "POST /hardware/selftest": "RET", "POST /coil/surus_kipi": "RET",
   "POST <SIFIRLA_YOLU> @EstopMandalBandi.tsx": "RET", "POST /operators/enroll": "RET",
@@ -54,10 +55,11 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /history/delete_bulk": "RET", "POST /history/raporlar_klasoru/ac": "RET",
   "POST <uc> @TreatmentHistoryScreen.tsx": "RET",
   "POST /history/<seansId>/sensor_konumu": "RET", "DELETE /history/<seansId>/sensor_konumu/<kayitId>": "RET", "POST /session/sensor_konumu": "RET",
-  "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/review": "RET",
+  "POST /ai/log/delete": "RET", "POST /ai/log/delete_all": "RET", "POST /ai/log/delete_bulk": "RET", "POST /ai/log/review": "RET",
   "POST /ai/disease": "RET", "POST /ai/disease/kidney": "RET", "POST /ai/vision/scratch/isit": "RET",
   "HAM /ai/vision/landmark": "RET", "HAM /ai/sound/cat": "RET", "HAM /ai/vision/scratch": "RET", "HAM /ai/vision/cat_organ": "RET", "HAM /ai/vision/em_fantom": "RET",
   "HAM /ai/vision/em_petri": "RET", "HAM /ai/vision/histopath": "RET", "HAM /ai/vision/kidney_ct": "RET", "HAM /ai/rna/kidney": "RET", "HAM /ai<endpoint>": "RET",
+  "HAM /ai<yol>": "RET", // görüntü modüllerinin ortak isteği (`analizGonder`); modüllerin uçları yukarıda tek tek
   "HAM /seans-sablonlari<yol>": "RET", // ad değiştirme / silme; kaydetme + yükleme örnek listede (`tanitimKarti.SHP24.kayitliAyar`)
   "HAM /ai/ai_pro/frame": "RET", "HAM /settings/kabin-kamerasi<yol>": "RET",
   "POST /ai/pro/approve": "RET", "POST /ai/pro/calibrate": "RET", "POST /ai/pro/hazirlik/baslat": "RET", "POST /ai/pro/kalibrasyon/isaret": "RET",
@@ -93,6 +95,18 @@ function kaliplar(e: ts.Expression): string[] {
   return [`<${e.getText()}>`];
 }
 
+/** Çağrıyı saran işlevlerdeki `const <ad> = "…"` değeri (modüllerin `CK` sabiti); bulunmazsa ifadenin kendisi. */
+function sabitDegeri(e: ts.Expression): ts.Expression {
+  for (let n: ts.Node = e; ts.isIdentifier(e) && n; n = n.parent) {
+    if (!ts.isBlock(n)) continue;
+    for (const s of n.statements.filter(ts.isVariableStatement))
+      for (const v of s.declarationList.declarations) if (v.name.getText() === e.text && v.initializer && ts.isStringLiteralLike(v.initializer)) return v.initializer;
+  }
+  return e;
+}
+/** AI ekranının ortak istek yardımcıları: ilk bağımsız değişken `/ai` altındaki uçtur. */
+const AI_ISTEKLERI = ["analizGonder", "goruntuGonder"];
+
 /** Dosyadaki yazma çağrıları: "POST /yol" / "DELETE /yol" / "HAM /yol"; yolu bütünüyle değişken olan çağrı dosya adıyla ("POST <uc> @Dosya"). */
 function yazmalar(kaynak: string, ad: string): string[] {
   const sf = ts.createSourceFile(ad, kaynak, ts.ScriptTarget.Latest, true, ad.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -105,6 +119,7 @@ function yazmalar(kaynak: string, ad: string): string[] {
         f === "apiPost" ? "POST" : f === "apiDelete" ? "DELETE"
         : f === "cagir" && c?.kind === ts.SyntaxKind.FalseKeyword ? "POST"
         : f === "korunanFetch" && b && /\bmethod\s*:/.test(b.getText()) ? "HAM" : null;
+      if (AI_ISTEKLERI.includes(f)) for (const k of kaliplar(sabitDegeri(a))) cikti.push(`HAM /ai${k}`);
       for (const k of yontem ? kaliplar(a) : []) {
         const yol = k.replace(/^<[^>]*>(\/api(?=\/))?/, ""); // sunucu tabanı
         cikti.push(`${yontem} ${yol || `${k} @${path.basename(ad)}`}`);
@@ -263,7 +278,6 @@ describe("XS-2 — yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre", () => {
 
   it.each([
     ["örnek hasta", "/ai/log", { patient_id: "tanitim-ornek-1" }],
-    ["hastasız örnek analiz", "/ai/log", { patient_id: "", result_detail: { tanitim: true } }],
     ["örnek hastayla seans", "/session/start", { patient_id: "tanitim-hasta-2" }],
     ["örnek seansın notu", "/session/notes", { session_id: -1, notes: "x" }],
     ["örnek hasta yolu", "/patients/tanitim-ornek-1/delete", {}],
@@ -281,6 +295,13 @@ describe("XS-2 — yapay zekâ kaydı isteğin BAŞLADIĞI kipe göre", () => {
     await apiPost("/patients/9f-tanitim-1/delete", {}, null);
     await korunanFetch(`${TABAN}/ai/vision/landmark`, { method: "POST", body: new FormData() });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("KRİTİK (DA-45 · TD-9): hasta seçilmeden tanıtımda istenen analiz SONUÇ üretmez → kayda yazılacak örnek analiz yoktur", async () => {
+    const y = await korunanFetch(`${TABAN}/ai/vision/landmark`, { method: "POST", body: new FormData() });
+    const govde = await y.json();
+    expect([y.ok, govde.status]).toEqual([false, "error"]); // `logAiResult` yalnız başarılı yanıtta koşar
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("KRİTİK: gerçek analizin 429 yinelemesi (AYNI gövde) tanıtıma düşmez; yeni gövde düşer", async () => {

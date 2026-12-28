@@ -74,7 +74,7 @@ def set_context(regions: list[dict], organ_id: int | None = None, model: str | N
     ``centroid_cabin_mm`` (x,y,z) taşıyan hedef bölgeleri. Boş liste → bağlamı TEMİZLE.
 
     `model` (2026-09-09, yalnız-ek): bağlamı hangi hedef modeli kurdu ("fantom" | "petri" | ...) — `seans_basladi` buna bakar.
-    ⚠️ İmza GERİYE UYUMLU: mevcut çağrılar ve `tests/test_efield_live.py` etkilenmez."""
+    ⚠️ İmza GERİYE UYUMLU: mevcut çağrılar ve `backend/server/tests/test_efield_live.py` etkilenmez."""
     global _ctx, _ctx_nesli
     if not regions:
         with _ctx_lock:

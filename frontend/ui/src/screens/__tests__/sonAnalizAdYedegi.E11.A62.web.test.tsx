@@ -10,7 +10,7 @@
  * Hastalar ekranında B'nin kartı "Son analiz: … A-ANALIZI", Akıllı Teşhis'te B seçiliyken "Mia · son analiz … A-ANALIZI".
  * Kök: `hastayaGoreSonAnaliz` kimlikli kaydı ad anahtarına da yazıyor, `hastaAnahtarlari` kimlik bulunamayınca ada düşüyordu.
  * A-62'nin bilinen bedeli: kimliksiz ESKİ kayıtlar kimlikli hastanın kart/şeridinde görünmez (AI Geçmişi'nde kalır).
- * GİRDİ: `__fixtures__/sonAnaliz.E11.json` — GERÇEK backend yanıtları (`tests/test_son_analiz_UI_fiksturu_GERCEK_backend_E11.py`).
+ * GİRDİ: `__fixtures__/sonAnaliz.E11.json` — GERÇEK backend yanıtları (`backend/server/tests/test_son_analiz_UI_fiksturu_GERCEK_backend_E11.py`).
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (Kural 2), AppNavProvider, PatientScreen, PatientGate, AiHubScreen,
  * apiClient. Sahte: fetch, Supabase, toast, `window.confirm`, cihaz modülleri, abonelik gösterimi.
  */
@@ -59,8 +59,10 @@ import { Sahne, sahteSunucu } from "../../context/__tests__/operatorAparati";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const GERCEK: Record<string, unknown> = require("./__fixtures__/sonAnaliz.E11.json");
-const gercekYanit = (yol: string, _g: unknown, yontem: string): [number, unknown] | undefined =>
-  (yontem === "GET" && yol in GERCEK ? [200, GERCEK[yol]] : undefined);
+const gercekYanit = (istek: string, _g: unknown, yontem: string): [number, unknown] | undefined => {
+  const yol = istek.startsWith("/patients?") ? "/patients" : istek; // DA-47: seçici ilk sayfayı `?limit=` ile ister
+  return yontem === "GET" && yol in GERCEK ? [200, GERCEK[yol]] : undefined;
+};
 
 // ── (a) SAF BİRİM ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 it("KRİTİK E11/A-62 (birim): kimliği olan B, aynı adlı A'nın kimlikli kaydını AD üzerinden BULAMAZ", () => {

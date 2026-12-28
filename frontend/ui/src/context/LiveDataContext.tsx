@@ -315,14 +315,17 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
     // apiGet üzerinden: X-API-Key (uzaktan auth) + zaman aşımı + 401'de token temizleme.
     // (Audit: ham fetch tokensiz/timeout'suzdu → tünelde her 5sn 401, fallback hiç çalışmıyordu.)
     // SHP-23 (1): `gercek` — tanıtım açıkken de GERÇEK kartın durumu okunur (gerçek kart sürerse tanıtım kapanır).
+    const { apiBaseUrl, apiToken } = serviceConfig;
     const data = await apiGet<DashboardSnapshot | null>("/dashboard-snapshot", null, { silent: true, gercek: true });
-    if (!data) return;
+    if (!data || serviceConfig.apiBaseUrl !== apiBaseUrl) return; // bu arada başka cihaza geçildi: geç gelen görüntü ÖNCEKİ cihazın (DA-45)
     const normalized = normalizeStmCoils(data);
     gelisDamgala(normalized.activeTreatment); // R4-A.3: ikiz geçen süresi sunucu elapsedSec + gelişten bu yana
     snapshotRef.current = normalized;
     setSnapshot(normalized);
     markRealData(); // HTTP fallback başarılı → gerçek veri var
-    eslesmeTamam(); // TE-14 (i): korumalı uç yanıt verdi → bu cihazla eşleşik (ör. halkadaki anahtarla öteki cihaza dönüş); şerit kalkar
+    // TE-14 (i): korumalı uç yanıt verdi → bu cihazla eşleşik (ör. halkadaki anahtarla öteki cihaza dönüş); şerit kalkar. Kabul, isteğin GİTTİĞİ
+    // anahtara aittir (DA-45 · TD-G86-2): eski anahtarın geç yanıtı yeni anahtarın reddini silmez.
+    if (serviceConfig.apiToken === apiToken) eslesmeTamam();
   }, [markRealData]);
 
   // ── WebSocket message handler ──────────────────────────────────────────

@@ -36,7 +36,7 @@ import zipfile
 
 import numpy as np
 
-#: CST bobin sırası (1..7) — ürün tablosunun son ekseni bu sırada (`ai_hub.odak.alan`, `DENETIM\\odak\\cst_fantom\\betikler\\ucleme.py`).
+#: CST bobin sırası (1..7) — ürün tablosunun son ekseni bu sırada (`pemf_ai.odak.alan`, `DENETIM\\odak\\cst_fantom\\betikler\\ucleme.py`).
 BOBINLER = ("coil1", "coil1_1", "coil1_1_1", "coil1_2", "coil1_2_1", "coil1_2_1_1", "coil1_2_1_2")
 TEMEL_FREKANS = 100
 VARSAYILAN_FREKANSLAR = (76, 107, 147)

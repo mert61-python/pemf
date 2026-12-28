@@ -11,7 +11,7 @@ geçmişinde veteriner modunun ai analizi geçmişi de görünüyor". Profil (Ev
   · silme / toplu silme kapsamı GENİŞLEMEZ — profil süzgeci kapsamı yalnız DARALTIR (Y104 / Y109 / Y131 aynen).
 ESKİ kayıt (profili boş) TÜRETİLİR (veri DEĞİŞTİRİLMEZ, okumada hesaplanır → geri alınabilir): AI analizi → kendi `mode`u, yoksa
 modülün profili (arayüzün tek kaynağı `frontend/ui/src/screens/AiHubScreen.tsx::ALL_MODULES.modes`; sürüklenme kapısı
-`tests/test_profil_ayrimi_SG_G1_G2.py`); seans → araştırma AI Pro sağlayıcısı (fantom / petri) ise araştırma, değilse veteriner;
+`backend/server/tests/test_profil_ayrimi_SG_G1_G2.py`); seans → araştırma AI Pro sağlayıcısı (fantom / petri) ise araştırma, değilse veteriner;
 hasta → veteriner VE ev sahibi (hangisinde oluşturulduğu bilinmez; araştırmaya düşmez — S-SG.7).
 ⚠️ YAPRAK MODÜL: yalnız stdlib (depo-içi import YOK) — veritabanı katmanı ve uçlar içe aktarır.
 """

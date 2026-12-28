@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """I18N ortak tanımlar — yüzeyler, katalog yolları, katalog okuma / düzleştirme, yer tutucu ve doğal dil sezgisi.
 
-TEK KAYNAK: araçlar (`cikar`, `uygula`, `katalog`, `bayrak`) ve kapılar (`tests/test_i18n_*.py`, `tools/testkit/src/pemf_testkit/i18n_yardimci.py`) bu modülü
+TEK KAYNAK: araçlar (`cikar`, `uygula`, `katalog`, `bayrak`) ve kapılar (`tools/i18n/tests/test_i18n_*.py`, `tools/testkit/src/pemf_testkit/i18n_yardimci.py`) bu modülü
 kullanır. Yüzey / katalog yolu burada değişirse hepsi birlikte değişir.
 
-⚠️ `dogal_mi` JS karşılığı `tools/i18n/cikar_ts.cjs::dogalMi` ile AYNI kuralı uygular; `tests/test_i18n_araclar.py` iki
+⚠️ `dogal_mi` JS karşılığı `tools/i18n/cikar_ts.cjs::dogalMi` ile AYNI kuralı uygular; `tools/i18n/tests/test_i18n_araclar.py` iki
 uygulamayı aynı örnek listesiyle karşılaştırır (sürüklenme kapısı).
 """
 
@@ -166,7 +166,7 @@ KATALOGLAR = {
 YUZEYLER = {
     "arayuz": {
         # I18NI-A2.13: `frontend/ui/modules/` (Expo yerli modülleri — APK kurucu köprüsü) de arayüz yüzeyidir; Kotlin çıkarıcı YOK → yerli
-        # metin JS katalogundan Intent ile gelir (kapı tests/test_I18NI_android_bildirim_metni_katalogdan.py).
+        # metin JS katalogundan Intent ile gelir (kapı tools/i18n/tests/test_I18NI_android_bildirim_metni_katalogdan.py).
         "onek": ("frontend/ui/src/", "frontend/ui/app/", "frontend/ui/auth-pages/", "frontend/ui/modules/"),
         "uzanti": (".ts", ".tsx", ".html"),
     },

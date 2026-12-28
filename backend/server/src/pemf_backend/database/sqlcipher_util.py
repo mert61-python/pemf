@@ -16,7 +16,7 @@ A1 · 2/2 — 157 satirlik ikinci kopya kaldirildi); hasta DB'si (`patient_datab
 Anahtar ADI ayni oldugundan ayni anahtar paylasilir. `database/yedek_dosyasi.py` de `sqlcipher_export`
 cagirir ama goc icin DEGIL — yedek sifreleme / cozme (`duz_dbyi_yedekle`, `sifreli_yedegi_duze_coz`);
 MESRU ikinci cagirandir.
-Kapilar: tests/test_goc_yarim_kalirsa_db_kaybolmaz.py · tests/test_sqlcipher_goc_govdesi_belgesi_D6_10.py
+Kapilar: backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py · backend/server/tests/test_sqlcipher_goc_govdesi_belgesi_D6_10.py
 """
 
 import contextlib
@@ -51,9 +51,9 @@ def dict_satir_fabrikasi(conn):
     ⚠️ RESTORE DEĞERİ SABİTLENEMEZ: havuz bağlantıyı düz SQLite'ta `sqlite3.Row`, at-rest şifreli
     kurulumda `sqlcipher.Row` ile kurar. Bu yüzden ÖNCEKİ değer saklanıp aynen geri konur —
     `None`a sıfırlamak şifreli kurulumda `row["kolon"]` erişimlerini kırardı. (Depoda bunun
-    geçici çözümü TESTTE vardı: `tests/test_prod_readiness_fixes.py` → `c.row_factory = None`.)
+    geçici çözümü TESTTE vardı: `backend/server/tests/test_prod_readiness_fixes.py` → `c.row_factory = None`.)
 
-    Kilit: `tests/test_row_factory_havuz_kirlenmesi.py`.
+    Kilit: `backend/server/tests/test_row_factory_havuz_kirlenmesi.py`.
     """
     onceki = conn.row_factory
     conn.row_factory = lambda c, r: {d[0]: r[i] for i, d in enumerate(c.description)}
@@ -91,7 +91,7 @@ def get_sqlcipher_key(app_data_dir, logger=None) -> str:
     dışındaki her hata eski yola düşüyor, orada YENİ anahtar üretilip keyring + `.sqlcipher_key`e yazılıyordu →
     mevcut şifreli DB'ler o anahtarla AÇILMIYOR, aynı süreçte iki anahtar dolaşıyordu (karantina, yeniden başlatmada
     0 hasta — ölçüldü). `app_data_dir` imza uyumu için durur: anahtarın konumu SecretsManager'ın veri köküdür.
-    Kapı: tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py."""
+    Kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py."""
     _encrypt = os.getenv("PEMF_ENCRYPT_AT_REST", "0") == "1"
     try:
         from pemf_backend.security.secrets_manager import get_secret
@@ -186,6 +186,12 @@ _KILIT_BUTCESI_SN = 6.0
 _KILIT_DENEME = int(_KILIT_BUTCESI_SN / _KILIT_BEKLEME_SN)  # 24
 
 
+def _tam_topla() -> None:
+    """Yetim baglantilari kapatan tam toplama: model yuklemesinde dondurulan (`pemf_ai.loading_gc`) nesneler DAHIL."""
+    gc.unfreeze()
+    gc.collect()
+
+
 def _kilit_direncli_sil(yol, logger=None) -> bool:
     """`os.remove`, gecici Windows kilidine karsi AYNI butceyle yeniden-denemeli.
 
@@ -208,7 +214,7 @@ def _kilit_direncli_sil(yol, logger=None) -> bool:
                     logger.warning("Dosya silinemedi (%.1f sn denendi): %s (%s)", _KILIT_BUTCESI_SN, yol, e)
                 return False
             # gc.collect(): AYNI surecteki toplanmamis sqlite tutamagi olabilir.
-            gc.collect()
+            _tam_topla()
             time.sleep(_KILIT_BEKLEME_SN)
     return False
 
@@ -244,7 +250,7 @@ def _kilit_direncli_tasi(src, dst, logger=None, deneme=_KILIT_DENEME, bekleme_s=
     dosyayi ayrica acan bir kopyalama yok). Karantina DB nesnesi KURULURKEN (`_init_database`) kosar; o anda
     dosyayi tutabilecek okuyucu surec DISINDANDIR: antivirus taramasi, dosya yedekleyici /
     indeksleyici, ikinci bir backend ornegi ya da elle acilmis bir DB goruntuleyicisi. Butce
-    onlar icin KORUNUR. Kapi: tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py
+    onlar icin KORUNUR. Kapi: backend/server/tests/test_belge_capalari_ve_yedek_iddiasi_D6_07.py
 
     24 x 0,25 sn = 6 sn: kisa bir dis okuma buraya rahat sigar. Acilista en kotu
     durumda 6 sn gecikme, ACILMAMAKTAN kiyaslanamayacak kadar iyidir. Kalici bir
@@ -253,11 +259,10 @@ def _kilit_direncli_tasi(src, dst, logger=None, deneme=_KILIT_DENEME, bekleme_s=
     ⚠️ Y97 (O-2A.1): KOPYASIZ taşıma (D2.47 deseni). `shutil.move`un `copy2` geri dönüşü kilitli kaynakta her denemede
     hedefe TAM bir kopya yazıyor, kaynağı silemiyordu → "KARANTINA BASARISIZ" denirken diskte `.acilamadi-*` kopyası
     duruyordu (ölçüldü). Karantina aynı dizinde yeniden adlandırmadır; kilit kalıcıysa taşıma düşer, dosya yerinde kalır.
-    Kapı: tests/test_karantina_KOPYASIZ_tasima_Y97.py.
+    Kapı: backend/server/tests/test_karantina_KOPYASIZ_tasima_Y97.py.
 
     Doner: tasindiysa True.
     """
-    import gc
     import time
 
     son_hata = None
@@ -269,7 +274,7 @@ def _kilit_direncli_tasi(src, dst, logger=None, deneme=_KILIT_DENEME, bekleme_s=
             return True
         except Exception as e:
             son_hata = e
-            gc.collect()  # yetim baglanti nesnelerini kapat → tutamac serbest kalsin
+            _tam_topla()  # yetim baglanti nesnelerini kapat → tutamac serbest kalsin
             time.sleep(bekleme_s)
     if logger:
         logger.error(
@@ -410,7 +415,7 @@ def karantinaya_al(db_path, logger=None, zaman_damgasi=None):
         if not _kilit_direncli_tasi(src, dst, logger):
             # ⚠️ D2.46 (B-3.53): KISMİ karantina GERİ ALINIR. Eskiden ana dosya karantinada, `-wal` yerinde kalıp
             # yalnız None dönülüyordu → sonraki açılış ana dosyayı YOK görüp BOŞ DB kuruyor, yetim `-wal` ona
-            # uygulanmaya çalışılıyordu (ölçüldü). Kapı: tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
+            # uygulanmaya çalışılıyordu (ölçüldü). Kapı: backend/server/tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
             _kismi_karantinayi_geri_al(tasinanlar, src, dst, logger)
             return None  # gercekten tasinamadi → cagiran hatayi gormeli
         tasinanlar.append((src, dst))
@@ -500,7 +505,7 @@ def _tasi_yeniden_dene(kaynak, hedef, denemeler=_KILIT_DENEME, bekleme=_KILIT_BE
                 # basvurulari da kirip kapanmayi TETIKLER. Beklemek tek basina yetmez —
                 # kimse tutamagi birakmaz. (Olculdu 2026-09-13: tam suitte
                 # `test_ikinci_acilis_yeniden_GOCMEZ` bu yuzden araliklarla dusuyordu.)
-                gc.collect()
+                _tam_topla()
                 # ⚠️ SABIT bekleme: artan olsaydi 24 deneme ~75 sn surerdi ve acilisi
                 #    kilitlerdi. Butce `_KILIT_BUTCESI_SN` ile TEK yerde tanimli.
                 time.sleep(bekleme)
@@ -561,7 +566,7 @@ def duz_metin_yedegi_emanete_al_mi(logger=None) -> bool:
     `.plain.bak` TUM duz-metin PII'yi tasir ve SQLCipher'i baypas eder; disk calinir,
     imajlanir ya da buluta senkronlanirsa at-rest garantisi COKER. Varsayilani "1" YAPMAYIN.
 
-    Kapi: tests/test_duz_metin_yedek_bayragi_tek_ad.py
+    Kapi: backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py
     """
     if os.getenv(DUZ_METIN_YEDEK_BAYRAGI, "0") == "1":
         return True
@@ -583,7 +588,7 @@ def _kalan_duz_metin_kopyalari_koru(backup, logger=None) -> list:
     açılıştaki `_harden_secret_file_acls` ile aynı ilke) ve her birini ADIYLA loglar. Döner: kalan kopya yolları.
 
     Eskiden bu kopyalar (önceki kilitli göçün `copy2` artığı / yarım göçün tek kopyası) korumasız diskte kalırken
-    günlük "at-rest PII riski kapatıldı" diyordu (ölçüldü). Kapı: tests/test_goc_duz_metin_kopya_A08_D247.py."""
+    günlük "at-rest PII riski kapatıldı" diyordu (ölçüldü). Kapı: backend/server/tests/test_goc_duz_metin_kopya_A08_D247.py."""
     import glob
 
     kalanlar = []
@@ -639,8 +644,8 @@ def goc_sonrasi_yedek_politikasi(backup, logger=None, etiket="DB"):
       · ⚠️ Log yalnizca GERCEKTEN olani soyler: kilit tutmadiysa "ACL-kilitli" DENMEZ.
 
     `etiket`: log satirlarinda hangi veritabani oldugunu belirtir ("DB", "Tedavi DB").
-    Kapilar: tests/test_escrow_acl_dusunce_fail_closed.py ·
-             tests/test_duz_metin_yedek_bayragi_tek_ad.py · tests/test_goc_duz_metin_kopya_A08_D247.py
+    Kapilar: backend/server/tests/test_escrow_acl_dusunce_fail_closed.py ·
+             backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py · backend/server/tests/test_goc_duz_metin_kopya_A08_D247.py
     """
     # ⚠️ D2.47 (A-08): önceki göçlerden kalan düz-metin kopyalar SİLİNMEZ, korumaya alınır ve ADIYLA bildirilir;
     # varken "PII riski kapatıldı" DENMEZ.
@@ -1095,7 +1100,7 @@ def _duz_kopyayi_sifrele(yol, keyq, sqlcipher, logger=None) -> bool:
     `os.replace` eski düz blokları üzerine YAZMADAN serbest bırakıyordu (hasta adları diskte okunur kalıyordu). Özgün ad
     hiçbir anda eksik kalmaz; değiştirme düşerse yalnız ikinci ad kaldırılır, düz dosya aynen durur; doğrulanmış kopya
     yoksa düz dosyaya HİÇ dokunulmaz. Bağ kurulamazsa (FAT/exFAT) eski davranış + uyarı.
-    Kapı: tests/test_duz_yedek_uzerine_YAZILIR_Y95.py. Döner: eski düz içerik sıfırlandı mı."""
+    Kapı: backend/server/tests/test_duz_yedek_uzerine_YAZILIR_Y95.py. Döner: eski düz içerik sıfırlandı mı."""
     gecici = yol + ".enc.tmp"
     eski = yol + _DUZ_SIL_EK
     st = os.stat(yol)
@@ -1169,7 +1174,7 @@ def duz_metin_yedekleri_sifrele(app_data_dir, keyq, sqlcipher, logger=None, etik
     (zaten şifreli, JSON vb.) dokunulmaz. Şifrelenemeyen kopya DÜZ ama SAĞLAM bırakılır ve adıyla ERROR loglanır.
 
     Eskiden at-rest göçü yalnız canlı DB'yi şifreliyordu; düz dönemde alınmış göç öncesi ve günlük yedekler hasta
-    adlarını diskte düz taşımaya devam ediyordu (ölçüldü). Kapı: tests/test_goc_sonrasi_duz_yedekler_SIFRELENIR_D248.py.
+    adlarını diskte düz taşımaya devam ediyordu (ölçüldü). Kapı: backend/server/tests/test_goc_sonrasi_duz_yedekler_SIFRELENIR_D248.py.
     Döner: {"sifrelendi": [...], "sifrelenemedi": [...]} (listelenemeyen dizin `sifrelenemedi`de dizin yoluyla)."""
     sonuc = {"sifrelendi": [], "sifrelenemedi": []}
     for alt in _DUZ_DONEM_YEDEK_DIZINLERI:

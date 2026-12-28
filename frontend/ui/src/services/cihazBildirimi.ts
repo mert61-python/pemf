@@ -8,7 +8,8 @@
  * `null` döner. Gösterme `bildirimKoprusu.ts`'te (expo-notifications'ı içe alan TEK dosya), abonelik `useCihazBildirimi`'de.
  *
  * KURALLAR (BLD-K):
- *  · ev sahibi profiline (pet_owner) cihaz bildirimi GİTMEZ — yalnız BLD-10 (analiz bitti) · profil seçilmemişse (null) GİTMEZ;
+ *  · ev sahibi profiline (pet_owner) cihaz bildirimi GİTMEZ (Y731 b: "analiz hazır" haberini veren analizleri zaten başlatamaz) ·
+ *    profil seçilmemişse (null) GİTMEZ;
  *  · kanal tercihi (Ayarlar › Bildirimler, `BildirimlerKarti`): Seans / Bilgi kapatılabilir; Güvenlik de kapatılabilir ama kart UYARIR;
  *    BLD-5 ("seansa 2 dk kaldı") ayrıca seçimli, varsayılan AÇIK;
  *  · uygulama ÖNDEYKEN yalnız Güvenlik telefona düşer (Seans / Bilgi zilde zaten görünür);
@@ -41,9 +42,6 @@ export interface BildirimTercihleri {
 }
 
 export const VARSAYILAN_TERCIHLER: BildirimTercihleri = { guvenlik: true, seans: true, bilgi: true, ikiDakika: true, arkaPlan: false };
-
-/** Ev sahibine giden TEK tür (BLD-10; kaynak `ai_router`). */
-export const EV_SAHIBINE_GIDEN_TURLER: ReadonlySet<string> = new Set(["BLD-10"]);
 
 /** Dokununca açılacak ekranın adı (`useBildirimDokunma` açar; Seans · Ayarlar'da eşleşmiş cihazlar · Geçmiş'te yapay zekâ kayıtları). */
 export type BildirimHedefi = "kontrol" | "eslesme" | "gecmis";
@@ -80,19 +78,14 @@ export function bildirimTanimlayici(kimlik: string): string {
   return `pemf-${kimlik}`;
 }
 
-/** BLD-K: bu profil cihaz bildirimi alır mı? Ev sahibi yalnız BLD-10; profil yoksa hiçbiri. */
-export function cihazBildirimiAlirMi(mod: string | null | undefined, tur: string): boolean {
-  if (!mod) return false;
-  if (mod === "pet_owner") return EV_SAHIBINE_GIDEN_TURLER.has(tur);
-  return true;
+/** BLD-K: bu profil cihaz bildirimi alır mı? Ev sahibi ve seçilmemiş profil almaz (Y731 b). */
+export function cihazBildirimiAlirMi(mod: string | null | undefined): boolean {
+  return !!mod && mod !== "pet_owner";
 }
 
-/** Ayarlar › Bildirimler satırı → o satırın yönettiği türlerden biri (satır, profil bu türü alıyorsa çizilir). */
-const SATIR_TURU: Record<keyof BildirimTercihleri, string> = { guvenlik: "BLD-1", seans: "SEANS-BITTI", ikiDakika: "BLD-5", arkaPlan: "BLD-9", bilgi: "BLD-10" };
-
-/** X-G6a-3: bu profilin alabileceği bildirimlerin tercih satırları (ev sahibi yalnız Bilgi; profil yoksa boş → bölüm hiç çizilmez). */
+/** Ayarlar › Bildirimler satırları, ekrandaki sırayla; bildirim almayan profilde boş → bölüm hiç çizilmez. */
 export function bildirimSatirlari(mod: string | null | undefined): (keyof BildirimTercihleri)[] {
-  return (Object.keys(SATIR_TURU) as (keyof BildirimTercihleri)[]).filter((k) => cihazBildirimiAlirMi(mod, SATIR_TURU[k]));
+  return cihazBildirimiAlirMi(mod) ? ["guvenlik", "seans", "ikiDakika", "arkaPlan", "bilgi"] : [];
 }
 
 function gecerliMi(b: unknown): b is CihazBildirimi {
@@ -128,7 +121,7 @@ function adlariCikar(govde: string, adlar: readonly (string | null | undefined)[
 /** Gösterilecek cihaz bildirimi ya da `null` (gösterilmez). HİÇBİR koşulda fırlatmaz. */
 export function bildirimKarari(b: unknown, ctx: KararBaglami): BildirimKarari | null {
   if (!gecerliMi(b)) return null;
-  if (!cihazBildirimiAlirMi(ctx.mod, b.tur)) return null;
+  if (!cihazBildirimiAlirMi(ctx.mod)) return null;
   if (!ctx.tercih[b.kanal]) return null;
   if (b.tur === "BLD-5" && !ctx.tercih.ikiDakika) return null;
   if (ctx.onPlanda && b.kanal !== "guvenlik") return null;

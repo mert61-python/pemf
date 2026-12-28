@@ -39,7 +39,7 @@ Mobil/Web (frontend/ui → dist)           ──LAN http/ws :8000 · uzak: Clou
    GitHub Releases (OTA: base-app/APK/launcher)                                          ├─ backend/server/src/pemf_backend/device/ → STM32 (bobin 1-7, seri)
                                                                                          ├─ backend/server/src/pemf_backend/network/ + backend/server/bin/mosquitto → ESP (slot 8, MQTT) ⚠️ 2026-09-11: ESP SÖKÜLÜ, PEMF_ESP_ENABLED=0
                                                                                          ├─ backend/server/src/pemf_backend/database/ (SQLCipher yerel)
-                                                                                         └─ ai_hub/ (gömülü ONNX teşhis)
+                                                                                         └─ backend/ai/src/pemf_ai/ (gömülü ONNX teşhis)
 ```
 Detaylı bileşen diyagramı, veri akışı ve güven sınırları: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -58,15 +58,15 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 > Sürümü **elle `versions.json`'da** değiştir → `tools/build/sync_versions.ps1` hedef dosyalara yazar
 > (build başında otomatik). CHANGELOG'suz sürüm yükseltmeyi hem pre-commit kancası
-> (`tools/ci/check_changelog_surum.py`) hem CI (`tests/test_version_visibility.py`) durdurur.
+> (`tools/ci/check_changelog_surum.py`) hem CI (`backend/server/tests/test_version_visibility.py`) durdurur.
 
 ## Depo düzeni (2026-08-18'den beri: TEK depo)
 
 - **`mert61-python/pemf`** = bu depo. Eskiden ayrı depolarda duran **`frontend/ui/`** (mobil/web istemci)
   ve **`frontend/web/`** (ödeme/indirme sitesi) artık **burada izleniyor**; eski `pemf-frontend`
   ve `frontend/web` depoları **silindi** (tam aynaları `../*-arsiv-2026-08-18.bundle` paketlerinde).
-- Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; 2.4.1 yayın ucunda (`c8727638`)
-  ikisi AYNI commit'tir. Eski `main`/`vet-client`/`upload-testflight`
+- Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; her yayında
+  ikisi de yayının commit'ine getirilir. Eski `main`/`vet-client`/`upload-testflight`
   uçları `arsiv/*-2026-08-18` etiketlerinde; `esp` dalı silindi — içindeki eğitim arşivi önce
   `training_archive/`'e kurtarıldı; KU2 (Y364-4, 2026-12) ile depodan kaldırıldı — yalnız SSD arşivinde (+ git geçmişi).
 - **Yayın varlıkları hâlâ [`pemf-update`](https://github.com/mert61-python/pemf-update)**
@@ -77,7 +77,21 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 ---
 
+## Yeni bilgisayarda başlamak
+
+```powershell
+.\kur.ps1            # Python, paketler, npm, modeller, git kancaları: hepsi kilitli sürüm + SHA-256 (internetsiz: -Kaynak <dizin> -Cevrimdisi)
+.\kur.ps1 -SadeceDogrula   # hiçbir şey yazmaz, eksikleri söyler
+.\test.ps1 -Tam     # bütün testler; tek alan: .\test.ps1 -Alan backend
+```
+
+Derleyiciler (MSVC, JDK, Android, Inno) için `tools/dev/bootstrap.ps1`; sıralı akış: [`docs/TEMIZ-MAKINE.md`](docs/TEMIZ-MAKINE.md).
+
+---
+
 ## Dizin Haritası — Neyin Ne Olduğu
+
+Ağacın tamamı, yeni dosyanın nereye konacağı ve eski adların karşılığı: [`docs/KLASOR-YAPISI-PLANI.md`](docs/KLASOR-YAPISI-PLANI.md).
 
 ### Backend (Python, headless)
 | Klasör | Ne işe yarar |
@@ -88,14 +102,16 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | [`backend/server/src/pemf_backend/network/`](backend/server/src/pemf_backend/network/README.md) | Mosquitto/ağ-durumu/UDP-keşif süpervizörleri + mDNS + tünel + bulut eşitleme. ⚠️ Mosquitto yolu `PEMF_ESP_ENABLED=0` iken KULLANILMAZ (ESP söküldü) |
 | [`backend/server/src/pemf_backend/database/`](backend/server/src/pemf_backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
 | [`backend/server/src/pemf_backend/common/`](backend/server/src/pemf_backend/common/README.md) | Herkesin kullandığı yardımcılar: yollar, ayar birleştirme, konsolsuz alt süreç, Türkçe metin, çeviri |
-| [`ai/`](ai/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
+| [`backend/server/src/pemf_backend/`](backend/server/README.md) (öteki klasörler) | `ai/` · `cabin/` · `field/` · `session/` · `security/` · `maintenance/` · `reports/` · `update/` · `modules/`: görevleri bağlantıdaki tabloda |
 | [`backend/server/config/`](backend/server/config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
+| [`backend/server/moduller/`](backend/server/moduller/README.md) | Geliştirici modüllerinin tanımları (paketle gelen) |
 
 ### Yapay Zekâ
 | Klasör | Ne işe yarar |
 |---|---|
-| [`ai_hub/`](ai_hub/README.md) | Teşhis modeli **kodu** (14+ model; Yara Kapanma / Scratch CPN dahil) + gömülü küçük ağırlıklar + **ODAK** (`ai_hub/odak/` — AI Pro petri / fantom / kedi faz + duty'si: CST bobin alanı + tezgâh MLX kalibrasyonu + KNN, fizikle denetimli) + **kabin kamerası sabit düzlem kalibrasyonu** (`ai_hub/cv_ortak/sabit_duzlem.py`) + `PEMF_AI_Test_Girdileri/` |
-| [`ai_service/`](ai_service/README.md) | Bağımsız **GPU (CUDA) inference mikroservisi** (:8100, onnxruntime-gpu + torch cu128 — scratch CPN; opsiyonel) |
+| [`backend/ai/src/pemf_ai/`](backend/ai/src/pemf_ai/README.md) | Teşhis modeli **kodu** (14+ model; Yara Kapanma / Scratch CPN dahil) + gömülü küçük ağırlıklar + **ODAK** (`backend/ai/src/pemf_ai/odak/` — AI Pro petri / fantom / kedi faz + duty'si: CST bobin alanı + tezgâh MLX kalibrasyonu + KNN, fizikle denetimli) + **kabin kamerası sabit düzlem kalibrasyonu** (`backend/ai/src/pemf_ai/cv_ortak/sabit_duzlem.py`) + `PEMF_AI_Test_Girdileri/` |
+| [`backend/ai/src/pemf_ai/oneri/`](backend/ai/src/pemf_ai/oneri/README.md) | Kural-tabanlı **tedavi-parametre önerisi** + global AI config (teşhis DEĞİL) |
+| [`backend/ai/src/pemf_ai_service/`](backend/ai/src/pemf_ai_service/README.md) | Bağımsız **GPU (CUDA) inference mikroservisi** (:8100, onnxruntime-gpu + torch cu128 — scratch CPN; opsiyonel) |
 | [`assets/models/`](assets/README.md) | **Model ağırlık deposu (~3,9 GB) TEK-KAYNAK** — git'te yalnız [`assets/models/ai_models/`](assets/models/ai_models/) altındaki küçük dosyalar + `ai_models_sha256.json` izlenir; büyük ağırlıklar yalnız yerelde |
 
 ### Frontend / Web
@@ -103,6 +119,8 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 |---|---|
 | [`frontend/ui/`](frontend/ui/README.md) | **ANA KAYNAK** — mobil (APK/IPA) + web bundle üreten React Native/Expo kaynağı; `dist/` (ÜRETİLEN) = backend'in `/` kökünden sunduğu web bundle |
 | [`frontend/web/`](frontend/web/README.md) | **Canlı pazarlama/indirme sitesi** (Vite+React, Vercel, iyzico ödeme) |
+| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | DEMA terapi simülatörü (React+Vite); derlenmişi üründe `/simulator` adresinde |
+| [`frontend/ikiz/`](frontend/ikiz/README.md) | Dijital ikiz paketinin konacağı yer ve örnek tanımı; paket varsa üründe `/ikiz` adresinde |
 | [`web_static/`](web_static/README.md) · [`templates/`](templates/README.md) | **LEGACY** — eski vanilla UI · eski sunucu-render şablonu (hiçbiri kullanılmıyor; Y364-3: bağımlılık katmanını değiştiren İLK yayında kalkar) |
 
 ### Build / Dağıtım / Launcher
@@ -127,12 +145,14 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 | Klasör | Ne işe yarar |
 |---|---|
 | [`firmware/`](firmware/README.md) | STM32F429 bobin-sürücü firmware'i (`main.c`, yazılım DDS PWM + güvenlik watchdog) |
-| [`tests/`](tests/README.md) | pytest paketi (sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
+| [testler](tools/testkit/README.md) | her kodun yanındaki `tests/` klasörü (pytest; yeni test nereye: `tools/testkit/README.md`; sayı belgede TUTULMAZ — `pytest --collect-only -q`; protokol-güvenlik, auth, KVKK, seans, OTA, CI-kapıları, i18n kapıları). Kapsam eşikleri CI'da ve yalnız YÜKSELİR (backend · istemci jest · site vitest · başlatıcı cargo) |
 | [`tools/`](tools/README.md) | Tek araç ağacı: `build/` derleme · `release/` yayın · `ci/` kapılar · `i18n/` · `python/` kilitler · `dev/` geliştirici araçları (STM32 simülatör :5100, COM sniffer, test-verisi) + **uçtan uca testler** `tools/dev/e2e_smoke.py` / `tools/dev/e2e_full.py` (gerçek backend ayrı süreçte, alt port, sanal donanım) |
 | [`.github/`](.github/README.md) | CI (tests/lint/security/**frontend/site**/linux-mac backend/launcher) + dependabot — **yalnız KÖK `.github/` geçerli** (TestFlight iş akışı arşivli, S-4B.4) |
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
 | `apple-mac-cert/` | **YEREL** (git'te izlenmez, gitignore'lu — kapı ölçer) — ⚠️ Apple kod-imzalama/notarization materyali (SIR — rotate gerekir) |
-| [`frontend/dema-simulator/`](frontend/dema-simulator/README.md) | Bağımsız demo terapi simülatörü (React+Vite; backend'e bağlı değil) |
+| [`assets/icons/`](assets/icons/README.md) · `assets/brand/` | Simge kaynakları · EXE / kurucu simgesi, resimler, kullanım kılavuzu |
+| `licenses/` · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
+| `pyproject.toml` | Tek Python yapılandırması: test kökleri (`testpaths`), import yolları, lint, tip, kapsam |
 
 ---
 
@@ -176,7 +196,7 @@ Ayrıntı ve yayın durumu: [`CHANGELOG.md`](CHANGELOG.md). Eski "2026-08-06" ta
 
 | Alan | Değişiklik |
 |---|---|
-| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `ai_hub/odak/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü bayrakla kapalı kalır (Y142). |
+| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `backend/ai/src/pemf_ai/odak/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü de artık açık (Y764; kapatma: `PEMF_KEDI_AIPRO_SURUS=0`). |
 | **Kabin kamerası** | Üst kapağa sabit kamera + **sabit düzlem kalibrasyonu** (iki konumlu, ArUco'suz; araştırma profilinde kalibrasyon ekranı, "Doğrula" ≤ 2 cm), kör bölge uyarısı, numune altlığı, kamera kimliği ad + VID/PID ile (sıra değişse de doğru kamera). Kedi hattı ArUco'yu kullanmaya devam eder. |
 | **Manyetik alan sensörü** | MLX90393 sıfır kayması backend'de çıkarılır (bobinler kapalıyken ölçülen eksen merkezi); firmware kayıp sensörü kendisi yeniden arar, 10 sn içinde dönmezse uygulama bir kez "sensör düştü" uyarısı verir. |
 | **Güncelleme** | Yeni sürüm **kullanıcı onayıyla** iner ve kurulur (tek pencere, "Şimdi değil"); seans sürerken bekler, bitince bobinler durdurulup kurulur ve uygulama yeniden başlar. |
@@ -190,4 +210,4 @@ Yayındaki sürümler için **[`versions.json`](versions.json)**'a bakın — bu
 > ⚠️ Burada elle yazılmış bir sürüm tablosu vardı ve **üçüncü kez** bayatlamıştı: `1.9.5 /
 > 1.9.9 / 2.3.3` yazarken gerçek sürümler `1.9.50 / 1.9.51 / 2.3.34`tü. Aynı belgenin 47.
 > satırı zaten "bu belgeye sürüm yazılmaz" diyordu — kural vardı, **onu zorlayan kapı yoktu**.
-> Artık var: `tests/test_readme_surum_bayatlamaz.py`.
+> Artık var: `tools/ci/tests/test_readme_surum_bayatlamaz.py`.

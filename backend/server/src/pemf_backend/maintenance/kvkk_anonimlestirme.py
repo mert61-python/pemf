@@ -2,7 +2,7 @@
 """KVKK ANONİMLEŞTİRME TURU — 5 yıl inaktif hastalar (D2.54 · B-3.33 · B-3.34 · SAHİP KARARLARI A-06, A-09, A-27, Y125).
 
 Günlük bakım döngüsü (`pemf_backend.api.api_server._daily_maintenance_loop`) bunu çağırır; kapı fonksiyon zincirine pinlidir
-(tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py).
+(backend/server/tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py).
 
 ⚠️ A-06: anonimleştirme OPERATÖR ONAYINA bağlıdır — sessiz ve geri dönüşsüz işlem olmaz. Onay yoksa hiçbir hastaya dokunulmaz; kaç
 hastanın beklediği sayılır, günlüğe yazılır ve Ayarlar → Veri Saklama ekranı sorar (`/api/settings/retention`).
@@ -95,7 +95,7 @@ def _kalinti_temizle(pdb, tdb) -> None:
     ad/sahip/e-posta JSON'u dahil) -wal'da kalıyordu: tedavi DB'sinde ad, hasta DB'sinde cihaz anahtarıyla çözülen ŞİFRELİ kimlik (ölçüldü).
     Bekleyen listesi düşürüldükten SONRA koşar (yoksa listenin eski sayfası ana dosyaya kopyalanırdı). Açık okuyucu varsa tamamlanamaz →
     WARNING + kalıcı işaret (`_silme_sonrasi_denetim_noktasi`, F2-2.5 · F2-4.3); anonimleştirme sonucu DEĞİŞMEZ.
-    Kapı: tests/test_anonimlestirme_ve_maskeleme_DOSYADA_kalinti_birakmaz_F2_1_5.py"""
+    Kapı: backend/server/tests/test_anonimlestirme_ve_maskeleme_DOSYADA_kalinti_birakmaz_F2_1_5.py"""
     for db, ne in ((tdb, "KVKK anonimlestirme (tedavi DB)"), (pdb, "KVKK anonimlestirme (hasta DB)")):
         try:
             with db._get_connection() as conn:
@@ -111,7 +111,7 @@ def _uzlastir(pdb, tdb) -> None:
     onu bir daha görmüyordu → ad SÜRESİZ kalıyordu (ölçüldü). Ayna satırı hâlâ ad taşıyan ve kanonik tarafı anonim olan hastalar, ayna
     satırının KENDİ kimlik metinleriyle bekleyen listeye yazılır; tedavi adımı `_bekleyenleri_isle`de uygulanır. Onaydan bağımsız (kanonik
     taraf zaten operatör onayıyla anonim — A-06); kartı yeniden adlanan hasta (`anonymized=0`) DOKUNULMAZ.
-    Kapı: tests/test_anonim_hasta_GERI_GELEN_ad_UZLASTIRILIR_F2_1_3.py"""
+    Kapı: backend/server/tests/test_anonim_hasta_GERI_GELEN_ad_UZLASTIRILIR_F2_1_3.py"""
     adli = tdb.adli_ayna_hastalar()
     if not adli:
         return
@@ -129,7 +129,7 @@ def _uzlastir(pdb, tdb) -> None:
         # ⚠️ E-4b (D5): var olan girdi EZİLMEZ — tedavi adımı düşen hastanın girdisi kanonik karttan (sahip adıyla) yazılmıştı; ayna
         # satırında sahip adı yok (üretim `upsert_patient`'a yalnız ad + e-posta verir) → ezilince sahip adı serbest metinde SÜRESİZ
         # kalıyordu (ölçüldü). Ayna satırının girdide olmayan metinleri SONA eklenir (ad başta kalır).
-        # Kapı: tests/test_kvkk_uzlastirma_bekleyen_girdiyi_EZMEZ_D5E4b.py
+        # Kapı: backend/server/tests/test_kvkk_uzlastirma_bekleyen_girdiyi_EZMEZ_D5E4b.py
         mevcut = tdb.anonim_bekleyen_oku()
         tdb.anonim_bekleyen_ekle(
             {
@@ -160,7 +160,7 @@ def _silinen_kartlari_dus(pdb, tdb, bekleyen: dict) -> int:
     (onaylı tur ya da kanonik tarafı zaten anonim — `_uzlastir`); kartı sonradan silinse de tedavi geçmişindeki ad / sahip / e-posta
     `[ANONIM]` olur (eskiden "tedavi geçmişine dokunulmaz" — ad SÜRESİZ kalıyordu). Tedavi adımı düşerse (-1) girdi KALIR, sonraki turda
     yeniden denenir (B-3.34 sözleşmesi). `bekleyen` yerinde güncellenir. @return tedavi adımı uygulanan (düşen) girdi sayısı.
-    Kapılar: tests/test_kvkk_bekleyen_SILINEN_hasta_listeden_DUSER_D5E4.py · tests/test_kvkk_SILINEN_kartin_tedavi_gecmisi_ANONIMLESIR_Y204.py"""
+    Kapılar: backend/server/tests/test_kvkk_bekleyen_SILINEN_hasta_listeden_DUSER_D5E4.py · backend/server/tests/test_kvkk_SILINEN_kartin_tedavi_gecmisi_ANONIMLESIR_Y204.py"""
     try:
         var = pdb.operator_sahipleri(list(bekleyen))
     except Exception:

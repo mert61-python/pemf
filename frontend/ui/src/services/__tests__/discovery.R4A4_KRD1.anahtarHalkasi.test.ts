@@ -250,7 +250,7 @@ describe("KRD-1 — eski tek yuvadaki anahtar ilk doğrulanmış bağlantıda ha
   });
 });
 
-describe("KRD-1 KALICI KAPI — uygulama / paket güncellemesinden sonra eşleşme SÜRER (telefon yarısı; backend: tests/test_KRD1_…)", () => {
+describe("KRD-1 KALICI KAPI — uygulama / paket güncellemesinden sonra eşleşme SÜRER (telefon yarısı; backend: backend/server/tests/test_KRD1_…)", () => {
   it("2.4.2 APK'nın yazdığı halka + anahtar + cihaz kimliği AYNI depolama adlarından okunur (ad değişirse güncellemede eşleşme kaybolur)", async () => {
     // Önceki sürümün yazdığı ham kayıtlar (SecureStore → jest'te "secure:" önekli bellek; kimlik AsyncStorage).
     await AsyncStorage.setItem("secure:pemf_anahtar_halkasi", JSON.stringify({ "cihaz-A": "anahtar-A", "cihaz-B": "anahtar-B" }));

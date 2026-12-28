@@ -58,7 +58,7 @@ from pathlib import Path
 # ⚠️ `_veri_koku` eskiden fonksiyon içinde DEPO KÖKÜNÜ (`parents[1]`) ekliyordu; F4'ten beri
 #    `utils` orada değil → `get_app_data_directory` sessizce düştü ve soak YANLIŞ kökün DB
 #    büyümesini ölçtü. Kök İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
-#    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
+#    Kapı: tools/dev/tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
         if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():

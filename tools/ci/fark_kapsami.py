@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """FARK KAPSAMI KAPISI (CT1 f-3 · istem 66 · Y311 / Y325) — değişen her ölçülen satır testle koşmalı (%100).
 
-NEDEN: kapsam tabanı (`tests/kapsam_tabani.json`) paket TOPLAMINI kilitler; ama büyük bir pakette yeni eklenen testsiz 20 satır toplamı
+NEDEN: kapsam tabanı (`tools/ci/kapsam_tabani.json`) paket TOPLAMINI kilitler; ama büyük bir pakette yeni eklenen testsiz 20 satır toplamı
 ancak 0,05 puan düşürür ve yuvarlamada kaybolabilir. Bu kapı dalın DEĞİŞTİRDİĞİ satırlara bakar: rapordaki (ölçülen) bir satır değiştiyse
 ve hiç koşmadıysa → KIRMIZI. Bilinçli açık kalan kol (CLAUDE.md "Test kapsamı" madde 3) kodda gerekçeli etiketle ölçümden çıkar
 (`pragma: no cover — <neden>` yorumu / `/* istanbul ignore next — <neden> */` / `LCOV_EXCL_LINE`) → rapora hiç girmez, sayılmaz.

@@ -17,7 +17,7 @@ import numpy as np
 from pemf_testkit import kok
 
 KOK = str(kok())
-ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
+ORNEK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 #: CST çerçevesinde bobin merkezleri (X yükseklik, Y genişlik, Z derinlik; mm) ve dipol yönleri — gerçek kabine benzer dağılım.
 _MERKEZ = np.array(
@@ -36,13 +36,13 @@ _YON = np.array([[1, 0, 0], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 
 
 
 def kalibrasyon() -> dict:
-    """12 Kasım tezgâh kalibrasyonunun özü (izlenen `tests/veri/odak_kalibrasyon_ornek.json`) — her çağrıda bağımsız kopya."""
+    """12 Kasım tezgâh kalibrasyonunun özü (izlenen `backend/server/tests/veri/odak_kalibrasyon_ornek.json`) — her çağrıda bağımsız kopya."""
     with open(ORNEK, encoding="utf-8") as fh:
         return copy.deepcopy(json.load(fh))
 
 
 def tablo(adim: float = 40.0, kimlik: str = "sentetik-ga-1") -> dict:
-    """`ai_hub.odak.alan.alan_tablosu()` biçiminde sentetik birim alan tablosu."""
+    """`pemf_ai.odak.alan.alan_tablosu()` biçiminde sentetik birim alan tablosu."""
     kok = np.array([-170.0, -290.0, -230.0])
     boyut = np.array([12, 15, 13]) if adim == 40.0 else np.ceil(np.array([440.0, 560.0, 480.0]) / adim).astype(int) + 1
     eks = [kok[i] + np.arange(boyut[i]) * adim for i in range(3)]
@@ -59,6 +59,6 @@ def tablo(adim: float = 40.0, kimlik: str = "sentetik-ga-1") -> dict:
 
 
 def model(f_hz: float | None = None, K: dict | None = None, T: dict | None = None):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return AlanModeli(K if K is not None else kalibrasyon(), tablo=T if T is not None else tablo(), f_hz=f_hz)

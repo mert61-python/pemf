@@ -23,7 +23,11 @@
  * ⚠️ "Hasta ULAŞILAMAZ" DEĞİL: `PatientGate` arama boşken tam listeyi gösterip seçtiriyor
  * (testle kilitli) ve listeler kaydırılabilir. Kırık olan **arama kısayolu** ve **rapor içeriği**.
  */
-import { aramaNormalize, aramaEslesir } from "@/utils/aramaNormalize";
+import { aramaNormalize } from "@/utils/aramaNormalize";
+import { searchTier } from "@/utils/searchTier";
+
+/** Birinci kademe (tam eşleşme): harf kuralının ekranlara yansıyan hâli. */
+const aramaEslesir = (metin: string | null | undefined, sorgu: string | null | undefined) => searchTier([metin], sorgu) === "exact";
 
 describe("aramaNormalize", () => {
   it("KRİTİK: İ ile yazılmış kaydı küçük 'i' ile arayınca bulur", () => {
@@ -104,6 +108,11 @@ describe("üç arama yüzeyi de tek kaynağı kullanır", () => {
     expect(suzmeSatirlari).toEqual([]);
     // ⚠️ Yalnız "dosyada `aramaEslesir` geçiyor mu" YETMEZ: çağrı varken import EKSİK olabilir
     // (ilk denememde tam bu oldu ve yalnız `tsc` yakaladı). İçe alımı da AÇIKÇA denetle.
-    expect(src).toMatch(/import\s*\{[^}]*aramaEslesir[^}]*\}\s*from\s*["']@\/utils\/aramaNormalize["']/);
+    // BG13: üç yüzey iki kademeli aramayı (`searchTier`) kullanır; o da harf kuralını buradan alır.
+    expect(src).toMatch(/import\s*\{[^}]*splitBySearch[^}]*\}\s*from\s*["']@\/utils\/searchTier["']/);
+  });
+
+  it("iki kademeli arama harf kuralını KOPYALAMAZ, bu modülden alır", () => {
+    expect(fs.readFileSync(path.join(kok, "utils/searchTier.ts"), "utf8")).toMatch(/import\s*\{\s*aramaNormalize\s*\}\s*from\s*["']@\/utils\/aramaNormalize["']/);
   });
 });

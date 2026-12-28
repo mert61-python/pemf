@@ -7,7 +7,7 @@
  * `backend/server/src/pemf_backend/database/mt_duzeltme.NOT_METNI`); arayüz değeri " *" ile işaretler ve tablonun altında notu NEDEN + KAPSAM ile söyler.
  * Yeni (TD2 sonrası) seansta not ÇIKMAZ.
  * Veri ELLE YAZILMADI: `__fixtures__/alanDuzeltme.CH3.json` GERÇEK `/api/history/{id}/details` yanıtından üretilir (bayatlık kapısı
- * `tests/test_CH3_gecmis_mT_BOLU5_Y152.py::test_arayuz_fiksturu_GERCEK_yanitla_AYNI`).
+ * `backend/server/tests/test_CH3_gecmis_mT_BOLU5_Y152.py::test_arayuz_fiksturu_GERCEK_yanitla_AYNI`).
  * ⚠️ MUTASYON: not çizilmezse, yıldız düşerse ya da not her seansta çıkarsa KIRMIZI.
  */
 import React from "react";

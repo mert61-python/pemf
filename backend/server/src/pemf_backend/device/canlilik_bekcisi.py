@@ -20,7 +20,7 @@ kalktıktan sonra ölü-adam süresi içinde işlenen satır da AYNI olaydır (G
 sayılmaz — kopuşun kendi mandal / durdurma yolu var; ilk sürüş yanlışlıkla kesilmesin.
 
 Ölü-adam süresi (firmware 1 500 ms) ve ACİL DURDUR DEĞİŞMEZ. Eşik < 1,5 sn: yazım + iletim gecikmesi payı; > 2 × keep-alive
-(0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0; yükte en uzun olağan aralık 1,31 sn). Kapı: tests/test_DY1_*.py.
+(0,5 sn) — olağan akışta tetiklenmez (DY2: 94 normal seansta boşluk > 1 sn 0; yükte en uzun olağan aralık 1,31 sn). Kapı: backend/server/tests/test_DY1_*.py.
 """
 
 from __future__ import annotations

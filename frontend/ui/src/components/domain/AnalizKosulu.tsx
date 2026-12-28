@@ -4,7 +4,7 @@
  *
  * `KosulSecici` — "Koşullu | Koşulsuz": "engelleri tamamen kaldırdığın bir sürüm, butonla kontrol edilebilir; AI tek başına ne
  * bulacak". Petri / fantom analizinde ve AI Pro'da (araştırma modelleri) AYNI bileşen. Varsayılan KOŞULLU, seçim HATIRLANMAZ
- * (her açılışta koşullu). Kural backend'dedir (`ai_hub/cv_ortak/pemf_kapisi.py` + petri v2 hattı): koşulsuzda engeller analizi /
+ * (her açılışta koşullu). Kural backend'dedir (`backend/ai/src/pemf_ai/cv_ortak/pemf_kapisi.py` + petri v2 hattı): koşulsuzda engeller analizi /
  * sürüşü KESMEZ, uyarı olarak gösterilir; kabin çerçevesinde konum yoksa yine sürülmez. Bileşen yalnız seçimi taşır.
  *
  * KABİN KAMERASI (T3 · Y190, sahip 2026-10-24: "fotoğraf çek direkt kabin kamerasından çekmeliydi … kabin kamerasından çek gereksiz

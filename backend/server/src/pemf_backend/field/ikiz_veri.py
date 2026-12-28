@@ -5,7 +5,7 @@
 Sunucu ikize giden v2 iletilerinin GÖVDELERİNİ burada kurar (arayüz `ikizKoprusu.ts` yalnız beyaz listeyle kopyalayıp `tur` / `surum: 2`
 ekler). Saf işlevler (G/Ç yalnız `geometri_tablosu` / `arsiv` dosya okumasında) — canlı yayın döngüsü `pemf_backend.field.ikiz_yayini`.
 
-ÇERÇEVELER (dönüşüm ürünün alan modeliyle AYNI — `ai_hub.odak.alan` başlığı): kabin (backend) +X önden bakanın SOLU, +Y yukarı, +Z ARKAYA ·
+ÇERÇEVELER (dönüşüm ürünün alan modeliyle AYNI — `pemf_ai.odak.alan` başlığı): kabin (backend) +X önden bakanın SOLU, +Y yukarı, +Z ARKAYA ·
 ölçüm çerçevesi (x SAĞ, y yukarı, z ÖNE) = (−X, Y, −Z) · CST: X = yükseklik, Y = genişlik (+ sol), Z = derinlik (+ ön);
 ölçüm (x, y, z) = (merkez_cst_y − Y, X − taban_cst_x' + taban_y, Z − merkez_cst_z) — `AlanModeli.olcum_to_cst`'nin tersi. Bobin r'nin alanı
 ölçüm çerçevesinde Δ_r (`bobin_oteleme_mm`) kadar ötelenir → bobinin yeri de aynı Δ_r ile ötelenir (ikiz haritayı ve bobinleri AYNI
@@ -25,7 +25,7 @@ import os
 
 SURUM = 2
 N_BOBIN = 7
-#: `ai_hub/odak/veri/` (depoda izlenen küçük veri — Y282 alan tablosu / ağırlık DEĞİL; spec `.json`'u APP katmanına gömer).
+#: `backend/ai/src/pemf_ai/odak/veri/` (depoda izlenen küçük veri — Y282 alan tablosu / ağırlık DEĞİL; spec `.json`'u APP katmanına gömer).
 GEOMETRI_DOSYASI = "bobin_geometrisi.json"
 ARSIV_DOSYASI = "ikiz_arsivi.json"
 #: Cetvel ölçüsü ile kalibre konum arasındaki fark bunu aşarsa bobin "doğrulanmamış" (ön yerleşim) gösterilir (DI1 plan §2).
@@ -37,7 +37,7 @@ AKIM_TAZELIK_S = 3.0
 
 
 def _veri_yolu(ad: str) -> str:
-    from ai_hub.odak.alan import VERI_DIZINI
+    from pemf_ai.odak.alan import VERI_DIZINI
 
     return os.path.join(VERI_DIZINI, ad)
 
@@ -115,7 +115,7 @@ def geometri_verisi(
             "alanIzgarasi": None,
             "kaynakTarihi": None,
         }
-    from ai_hub.odak.alan import bobin_otelemesi, kalibrasyon_kimligi
+    from pemf_ai.odak.alan import bobin_otelemesi, kalibrasyon_kimligi
 
     cer = K["cerceve"]
     cst = {int(b["cst"]): b for b in T["cstBobinler"]}

@@ -56,7 +56,7 @@ def sayiya_cevir(deger, varsayilan=None):
     """Türkçe ondalık-virgül TOLERANSLI sayı çözümü. "3,5" → 3.5, "3.5" → 3.5, 3.5 → 3.5.
 
     ⚠️ NEDEN (saha bulgusu 2026-08-30, hasta güvenliği): Python `float("3,5")` → ValueError.
-    `ai/hybrid_recommender` hasta kilosunu `float(weight)` ile çözüp HATA'da SESSİZCE 15 kg
+    `backend/ai/src/pemf_ai/oneri/hybrid_recommender` hasta kilosunu `float(weight)` ile çözüp HATA'da SESSİZCE 15 kg
     varsayılana düşüyordu → 3,5 kg'lık küçük hayvan "medium" kategoriye girip YANLIŞ DOZ süresi
     alıyordu. Frontend nokta-normalize ediyor ama eski kayıt / import / doğrudan-API virgül
     içerebilir. Kilo ve yaş DOZA girer → parse HER YÜZEYDE virgül-toleranslı olmalı; tek kaynak.

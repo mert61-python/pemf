@@ -6,7 +6,7 @@
  * snapshot'la (WS bağlanınca) gidiyordu. WS ayaktayken HTTP yoklaması koşmadığı için seans boyunca bar 5 sn sonra "duraklandı" diyordu
  * (hesap sürerken). Artık her yeni hesap `efield_update` iletisiyle gelir; hesap bitince (seans / bağlam yok) BİR KEZ `null` → bar gizlenir.
  * GERÇEK: LiveDataProvider (WS iletisi → `snapshot.eField`), EFieldBar, katalog. Sahte (en alt kat): WS istemcisi, apiClient, keşif, ağ
- * kancaları; saat jest sahte zamanlayıcısı. İleti dizisinin biçimi backend kapısında (`tests/test_efield_canli_WS_yayini_Y212.py`) ölçülür.
+ * kancaları; saat jest sahte zamanlayıcısı. İleti dizisinin biçimi backend kapısında (`backend/server/tests/test_efield_canli_WS_yayini_Y212.py`) ölçülür.
  */
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async (_p: string, fb: unknown) => fb),

@@ -4,7 +4,7 @@
  * uyarlanmalı … klinikle araştırma modunun alakası yok").
  *
  * İSTEMCİ YÜZÜ: etkin profil her isteğe `X-PEMF-Profil` olarak gider (backend kayıtları ayırır — `backend/server/src/pemf_backend/database/profil.py`,
- * kapı `tests/test_profil_ayrimi_SG_G1_G2.py`); profil seçilmeden (giriş ekranı) başlık YOK; sağlayıcı kalkınca başlık kalkar.
+ * kapı `backend/server/tests/test_profil_ayrimi_SG_G1_G2.py`); profil seçilmeden (giriş ekranı) başlık YOK; sağlayıcı kalkınca başlık kalkar.
  * Araştırma profilinde "Klinik / dostumuz / ağrı" dili yok; veteriner metinleri AYNEN.
  * ⚠️ DAVRANIŞSAL: GERÇEK `apiClient` + GERÇEK `UserModeProvider`; KPI başlığı GERÇEK `KpiDashboardScreen` çiziminden.
  */

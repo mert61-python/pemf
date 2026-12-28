@@ -152,7 +152,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("XAI"));
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("XAI64"); // sahne XAI ile AÇILDI
-    fireEvent.press(u.getAllByText("Kapanma")[1]); // [0]=metrik etiketi, [1]=sekme chip'i
+    fireEvent.press(u.getByText("Kapanma")); // sekme (metrik etiketi büyük harfli: "KAPANMA")
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("CL64");
     // Eski backend: XAI alanı da xai_error da yok → istenip gelmedi uyarısı
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });

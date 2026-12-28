@@ -53,7 +53,7 @@ from pathlib import Path
 # ⚠️ F4 taşımasından beri `database` depo kökünde DEĞİL; yalnız kök eklendiği için `tatbikat`
 #    `from pemf_backend.database.sqlcipher_util import …` satırında ölüyordu (kurtarma tatbikatı hiç koşamadı).
 #    Kök İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
-#    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
+#    Kapı: tools/dev/tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
         if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
@@ -543,7 +543,7 @@ def main() -> int:
     global _KURTARMA_TOKENI
     # D0Ö §6.4 (D5; hasta_anahtari_emanet'in ikizi): cp1254 Türkçe konsolda "✓" / "⚠️" / "⛔" kodlanamıyordu → `--tatbikat` ve
     # `--dogrula` SONUÇ satırından önce UnicodeEncodeError ile düşüyordu. Kodlama DEĞİŞMEZ; yalnız kodlanamayan simge `?` olur.
-    # Kapı: tests/test_vault_emanet_CP1254_konsolda_COKMEZ_D5.py
+    # Kapı: tools/dev/tests/test_vault_emanet_CP1254_konsolda_COKMEZ_D5.py
     for _akis in (sys.stdout, sys.stderr):
         try:
             _akis.reconfigure(errors="replace")  # type: ignore[union-attr]

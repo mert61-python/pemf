@@ -25,7 +25,7 @@ import { emitToast } from "@/services/toastBridge";
 import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 import { useModulSuruyor } from "@/services/moduller";
 // I18N (T11a): metinler `kritikMetin` ile — katalog bozuk / anahtar eksik / i18n başlatılamamış olsa da sabit iki dilli yedek;
-// react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tests/test_i18n_kritik_K5.py + GlobalEmergencyStop.I18N0.kritik.test.tsx.
+// react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tools/i18n/tests/test_i18n_kritik_K5.py + GlobalEmergencyStop.I18N0.kritik.test.tsx.
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { useStmBelirsiz } from "@/hooks/useStmBelirsiz";
 import { UstKatman } from "@/components/ui/UstKatman";

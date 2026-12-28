@@ -93,7 +93,7 @@
  * ⚠️⚠️ SHOOT-THROUGH: bipolar bobinde duty tavanı `tpp/2 − DDS_BIPOLAR_GAP_TICKS`
  * OLMAK ZORUNDA — A[0,duty) ve B[yarım,yarım+duty) pencereleri çakışırsa iki bacak
  * aynı anda HIGH olur. Duty klempi ile çıkış aşaması AYNI maskeyi okumalıdır;
- * ayrışırlarsa sürücü yanar. Kapı: tests/test_stm_bobin_basina_kip.py
+ * ayrışırlarsa sürücü yanar. Kapı: firmware/tests/test_stm_bobin_basina_kip.py
  * ============================================================================
  */
 /* ⚠️⚠️ BU ARTIK "SECILEN KIP" DEGIL, **DONANIM YETENEGI TABANI**dir (2026-09-11, sahip:

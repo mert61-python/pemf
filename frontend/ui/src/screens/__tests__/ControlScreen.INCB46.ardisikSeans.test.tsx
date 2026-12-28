@@ -122,6 +122,15 @@ it("KRİTİK SIRA (geç gelen veri): telefon öne geldi, kimlik B'ye geçti ama 
   expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 7 });
 });
 
+it("BİLİNÇLİ SINIR (DA-60 · B-G7d-TD-5): canlı hasta B sürerken hiç yenilenmedi ve boşalmadı → not o adla açılır, ama B'nin kaydına yazılır", async () => {
+  // Aynı hayvana arka arkaya iki seanstan ayırt edilemez: adı silmek o olağan durumda adı kaybettirirdi. Kayıt numarası her durumda B'nin.
+  const u = await ac();
+  await adim(u, true, 5, "Boncuk");
+  await adim(u, true, 6, "Boncuk");
+  await adim(u, false, 6, null);
+  expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 6 });
+});
+
 it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırasında düzeltildi) da B'ye ne eski ne yeni ad taşınır", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();

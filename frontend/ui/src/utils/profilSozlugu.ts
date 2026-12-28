@@ -42,10 +42,9 @@ export interface ProfilSozlugu {
   kpiBaslik: string;
   /**
    * SGI-4.1 (bağımsız inceleme 2026-10-17, sahip G1 "metinler de bu profillere göre uyarlanmalı"): ekran İÇİ metinler.
-   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Hasta Veritabanı" / "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza
+   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza
    * ait …", AI Geçmişi "Tüm hastalar" çipi. Veteriner ve ev sahibi metinleri AYNEN (yalnız araştırma farklı).
    */
-  veritabani: string;
   yeniKayit: string;
   seansGecmisiGiris: string;
   tumListeCipi: string;
@@ -53,12 +52,11 @@ export interface ProfilSozlugu {
    *  bugünkü "Bilinmeyen Hasta" (petri seansı geçmişte "Bilinmeyen Hasta" görünüyordu). */
   sahipsizKayit: string;
   /** ODD K-2 (ODK-B keşfi 18-11): araştırmada menü "Hastalar", arama "Hasta veya Sahip Ara…", boş liste "Henüz hasta kaydı yok.",
-   *  Ana Ekran "Hasta Özeti", geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek Kayıtları" (INC-A-42). Klinik / ev sahibi AYNEN. */
+   *  geçmiş araması "Hasta, Not veya Tarih ara…" — sayfa ise "Örnek Kayıtları" (INC-A-42). Klinik / ev sahibi AYNEN. */
   menuAd: string;
   araYer: string;
   araEtiketi: string;
   bosListe: string;
-  ozetBaslik: string;
   gecmisAraYer: string;
 }
 
@@ -70,9 +68,7 @@ const klinikEkranMetinleri = () =>
     araYer: i18n.t("hasta.liste.araYer"),
     araEtiketi: i18n.t("hasta.liste.araEtiketi"),
     bosListe: i18n.t("hasta.liste.bos"),
-    ozetBaslik: i18n.t("ana.hastaOzeti"),
     gecmisAraYer: i18n.t("seans.gecmis.araPlaceholder"),
-    veritabani: i18n.t("hasta.sozluk.klinikEkran.veritabani"),
     yeniKayit: i18n.t("hasta.sozluk.klinikEkran.yeniKayit"),
     seansGecmisiGiris: i18n.t("hasta.sozluk.klinikEkran.seansGecmisiGiris"),
     tumListeCipi: i18n.t("hasta.sozluk.klinikEkran.tumListeCipi"),
@@ -100,7 +96,6 @@ export function profilSozlugu({
       tumKapsamKucuk: i18n.t("hasta.sozluk.arastirma.tumKapsamKucuk"),
       kayitlarAd: i18n.t("hasta.sozluk.arastirma.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.arastirma.kpiBaslik"),
-      veritabani: i18n.t("hasta.sozluk.arastirma.veritabani"),
       yeniKayit: i18n.t("hasta.sozluk.arastirma.yeniKayit"),
       seansGecmisiGiris: i18n.t("hasta.sozluk.arastirma.seansGecmisiGiris"),
       tumListeCipi: i18n.t("hasta.sozluk.arastirma.tumListeCipi"),
@@ -109,7 +104,6 @@ export function profilSozlugu({
       araYer: i18n.t("hasta.sozluk.arastirma.araYer"),
       araEtiketi: i18n.t("hasta.sozluk.arastirma.araEtiketi"),
       bosListe: i18n.t("hasta.sozluk.arastirma.bosListe"),
-      ozetBaslik: i18n.t("hasta.sozluk.arastirma.ozetBaslik"),
       gecmisAraYer: i18n.t("hasta.sozluk.arastirma.gecmisAraYer"),
     };
   }
@@ -129,6 +123,7 @@ export function profilSozlugu({
       kayitlarAd: i18n.t("hasta.sozluk.sahip.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.sahip.kpiBaslik"),
       ...klinikEkranMetinleri(),
+      tumListeCipi: i18n.t("hasta.sozluk.sahip.tumListeCipi"), // BG43: kendi hayvanına "hasta" denmez
     };
   }
   return {

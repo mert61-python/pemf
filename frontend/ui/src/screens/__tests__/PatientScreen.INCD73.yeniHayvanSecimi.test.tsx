@@ -28,6 +28,7 @@ import React from "react";
 import i18n from "i18next";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import type { UserMode } from "@/context/UserModeContext";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { PatientScreen } from "@/screens/PatientScreen";
 
 const mockListe = [HASTA("h1", "Mia"), HASTA("h2", "Zeytin")];
@@ -76,6 +77,7 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
       await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name }))); });
       fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.vetTelEtiketi")), tel);
       await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+      await act(async () => { await new Promise((c) => setTimeout(c, TAP_GUARD_MS + 20)); }); // BG92: liste kısa süre dokunuş almaz
     };
     await duzenle("Zeytin", "0312 000 00 00");
     expect(nav!.selectedPatient).toEqual({ id: "h1", name: "Mia", kendiliginden: "pet_owner" });

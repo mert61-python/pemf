@@ -40,6 +40,7 @@ export interface SessionStartParams {
   /** KT1b (Y402): Kontrol'ün hangi Başlat'ı ("toplu" / "bobin") — seans kaydına ve seans kartına gider. */
   baslatmaTuru?: BaslatmaTuru;
   operatorEmail?: string;  // klinik-içi sahiplik — seansı başlatan hekim
+  operatorName?: string;   // DS-07: hesaptaki ad (raporun "Veteriner" satırı); hayvan sahibinde verilmez
 }
 
 export interface SessionControlResult {
@@ -88,6 +89,8 @@ interface SessionActiveResponse {
   duration_minutes?: number;
   elapsed_sec?: number;
   remaining_sec?: number;
+  /** BG60 · Y776: süre şu an işliyor mu — AI Pro'da bobinler sürülmüyorken false (eski sunucuda yok → işliyor). */
+  sure_isliyor?: boolean;
   /** D1.66: seansın DB satır kimliği (gözlem notu O satıra yazılsın). */
   db_session_id?: number | null;
   /** KT1b (Y402): Kontrol'ün hangi Başlat'ıyla başladı ("toplu" / "bobin"; yoksa boş). */
@@ -157,6 +160,8 @@ export function useSessionControl(): SessionControlResult {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const durationSecRef = useRef(0);
   const elapsedRef = useRef(0); // backend mutabakatının güncelleyebilmesi için
+  /** BG60: süre duruyor (AI Pro duraklama) → yerel sayaç ilerlemez ve seansı bitirmez; her mutabakatta yenilenir. */
+  const clockPausedRef = useRef(false);
   const reconcileRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // useCallback ile sabit referans — startSession/stopSession closure'u için gerekli
@@ -171,8 +176,9 @@ export function useSessionControl(): SessionControlResult {
     }
   }, []);
 
-  const startTimer = useCallback((totalSec: number, alreadyElapsed = 0) => {
+  const startTimer = useCallback((totalSec: number, alreadyElapsed = 0, clockPaused = false) => {
     stopTimer();
+    clockPausedRef.current = clockPaused;
     // KRİTİK fix: totalSec<=0 (süresiz/0-dk seans veya bozuk giriş) durumunda ilk tick
     // 'remaining=max(0,0-1)=0' olduğundan seansı YANLIŞLIKLA ~1sn'de bitirip UI'ı ÇALIŞAN tedaviye
     // KÖR bırakıyordu (isActive=false→reconcile durur; kart "Bekleniyor" der, bobinler enerjili).
@@ -184,6 +190,7 @@ export function useSessionControl(): SessionControlResult {
     setElapsedSec(elapsedRef.current);
     setRemainingSec(indefinite ? 0 : Math.max(0, totalSec - elapsedRef.current));
     timerRef.current = setInterval(() => {
+      if (clockPausedRef.current) return;
       elapsedRef.current += 1;
       setElapsedSec(elapsedRef.current);
       if (indefinite) return; // süresiz: bitiş kontrolü YOK (kör kalma önlenir)
@@ -224,7 +231,7 @@ export function useSessionControl(): SessionControlResult {
           baslatmaTuru: baslatmaTuruOku(sess.baslatma_turu), // KT1b: yeniden açılışta da seans kartı ve Uygula kaynağı
           hedef: sess.target_condition || null, // BG20
         });
-        startTimer(totalSec, elapsed);
+        startTimer(totalSec, elapsed, sess.sure_isliyor === false);
       }
     });
     return () => {
@@ -244,7 +251,7 @@ export function useSessionControl(): SessionControlResult {
     yeniSeans();
     setIsActive(true);
     setTreatment({ ...ws, isActive: true });
-    startTimer(totalSec, elapsed);
+    startTimer(totalSec, elapsed, ws.sureIsliyor === false);
   }, [startTimer, yeniSeans]);
 
   // Backend ile periyodik mutabakat: timer drift'ini (arka plan/yeniden bağlanma) düzeltir
@@ -271,6 +278,7 @@ export function useSessionControl(): SessionControlResult {
         setTreatment((prev) => (prev ? { ...prev, isActive: false } : null));
         return;
       }
+      clockPausedRef.current = sess.sure_isliyor === false;
       if (typeof sess.elapsed_sec === "number") {
         // ⚠️ D1.70 (sahip kararı Y5): seans ORTASINDA girilen süre KALAN süredir; backend bitişi taşır ve kalan süreyi
         // yeni bitişten verir. Toplam = geçen + kalan. Eskiden toplam başlangıçta sabitti → uzatmada sayaç ESKİ bitişte
@@ -401,6 +409,7 @@ export function useSessionControl(): SessionControlResult {
           : {}),
         ...(params.baslatmaTuru ? { baslatma_turu: params.baslatmaTuru } : {}),
         operator_email: params.operatorEmail ?? "",
+        ...(params.operatorName ? { operator_name: params.operatorName } : {}),
         // TE-14 (d): ret gerekçesi YALNIZ çağıranın penceresinde (`lastError()`) — genel "Sunucu Hatası" tostu ikinci kopya olurdu.
       }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; }, gerekceyiCagiranGosterir: true });
 

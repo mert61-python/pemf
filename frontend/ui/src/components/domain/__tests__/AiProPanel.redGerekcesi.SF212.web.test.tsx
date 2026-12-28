@@ -7,7 +7,7 @@
  * ===========================================================================================================================
  * KUSUR: onay penceresi "Red gerekçesi (kayda geçer)" diyor; karar tablosu yazılamazsa ret yine 200 dönüyor (doğru — tedavi başlamaz)
  * ama panel yanıtı OKUMUYORDU → hekim gerekçenin kaydedildiğini sanıyordu. Sunucu artık `gerekceKaydedildi: bool` döndürüyor
- * (GERÇEK uç: tests/test_ai_pro_red_GEREKCE_KAYDEDILDI_mi_soyler_SF212.py, arıza GERÇEK SQLite hatası); panel `false`ta uyarır.
+ * (GERÇEK uç: backend/server/tests/test_ai_pro_red_GEREKCE_KAYDEDILDI_mi_soyler_SF212.py, arıza GERÇEK SQLite hatası); panel `false`ta uyarır.
  * GERÇEK sağlayıcılar + PatientGate + AiProPanel + AiSpecApprovalModal + apiClient (E10 aparatı). Sahte: fetch, Supabase, toast,
  * canlı veri, kamera, `window.confirm`; `window.alert` gözlenir (web'de `platformAlert`).
  */
@@ -79,7 +79,7 @@ afterEach(async () => {
 
 async function kur() {
   const sunucu = sahteSunucu([], (yol, govde, yontem) => {
-    if (yontem === "GET" && yol === "/patients") {
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") {
       return [200, { status: "success", data: [{ id: "u-mia", name: "Mia", operator_email: "dr.a@klinik.com", species: "Kedi" }] }];
     }
     if (yontem === "GET" && yol.startsWith("/ai/pro/status")) return [200, { active: false, localized: durum.localized }];

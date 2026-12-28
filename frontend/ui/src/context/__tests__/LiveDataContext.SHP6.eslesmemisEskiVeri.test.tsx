@@ -3,7 +3,7 @@
  * SHP-6 (2) · GÜVENLİK (istem 136 G1; sahip 21-12: "eşleşmeyi kaldırdım, yeşil görünüyor, hâlâ canlı yazıyor").
  * ==========================================================================================================
  * Eşleşmesi kaldırılan telefon cihazın ESKİ canlı durumunu göstermeyi sürdürüyordu (hasta adı, çalışan bobin, "Cihaz Ağı" yeşil):
- * backend artık o soketi 1008 ile kapatıyor (tests/test_SHP6_…), telefonda ise son anlık görüntü ekranda kalıyordu.
+ * backend artık o soketi 1008 ile kapatıyor (backend/server/tests/test_SHP6_…), telefonda ise son anlık görüntü ekranda kalıyordu.
  * İSTENEN: eşleştirilmemiş sinyali (`eslesmeDurumu`) + canlı soket KAPALI → anlık görüntü boşalır, `haveRealData` false.
  * GEÇ GELEN VERİ: sinyal ve soket kapanışı İKİ SIRADA da gelir; açık ve geçerli bir soket varken (başka cihazın 401'i) veri SİLİNMEZ.
  * ACİL DURDUR: bobin çalışırken eşleşme düşerse kayan düğme "(bağlantı yok)" ile KALIR (eşleştirmesiz çalışır — backend anahtarsız).

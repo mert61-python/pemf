@@ -99,7 +99,7 @@ Sunucu `render_all_panels` ile **zaten 7 panel üretiyor** ve 6'sını aynı sat
 ⚠️ Panel adları iki modülde **FARKLI** → ortak galeri modül-başına anahtar eşlemesi ister
 (SCRATCH_GALERI deseni gibi).
 
-Ölçülen yük (gerçek test girdileri: `ai_hub/PEMF_AI_Test_Girdileri/05_FantomTumor.jpeg`):
+Ölçülen yük (gerçek test girdileri: `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/05_FantomTumor.jpeg`):
 
 | Senaryo | fantom yatay | fantom dikey |
 |---|---|---|
@@ -308,7 +308,7 @@ Yan fayda: gömülü↔mikroservis **q95/q85 sapmasını kapatır** (aynı anali
 
 - `**_kare_boyutu(...)` → **em_fantom (2686), em_petri (2852), cat_organ (3569)**.
   Bugün 6 çağrı var (545, 2316, 2403, 2496, 2589, 3309); bu 3'ü **yok**.
-- `ai_service/app.py`'ye `image_w`/`image_h`: dosyada **hiç yok** (grep 0 eşleşme) →
+- `backend/ai/src/pemf_ai_service/app.py`'ye `image_w`/`image_h`: dosyada **hiç yok** (grep 0 eşleşme) →
   landmark/segmentation/thermal/reticulocytes/kidney_ct'nin oran kilidi **GPU profilinde sessizce
   yön varsayılanına düşüyor**. `ai_client.py:52` mikroservis JSON'unu aynen geçirdiği için
   app.py'ye eklenmeyen her alan GPU dağıtımında kaybolur (bu sınıf depoda 2026-08-27/28'de
@@ -317,7 +317,7 @@ Yan fayda: gömülü↔mikroservis **q95/q85 sapmasını kapatır** (aynı anali
   **"PnP undefinedpx"** yazıyor (AiHubScreen.tsx:3879).
 
 **Kapı:** `**_kare_boyutu(` sayacını **>= 9**'a çıkar + uç adlarını **açık allowlist**'e al +
-`ai_service/app.py` için **ayrı parite kapısı** (uç başına alan KÜMELERİ karşılaştırılır).
+`backend/ai/src/pemf_ai_service/app.py` için **ayrı parite kapısı** (uç başına alan KÜMELERİ karşılaştırılır).
 Mutasyon: tek bir uçtan alanı sil → KIRMIZI.
 
 ### ADIM 3 — Çoklu-panel sözleşmesi (backend)
@@ -335,7 +335,7 @@ fantom/petri yanıtlarına:
   (`test_ai_kare_boyutu.py::test_alan_yalniz_EK_oldugu_icin_geriye_uyumlu` bunu zaten iddia ediyor).
 - Panel adı + kapak + kalite **TEK KAYNAK**: `petri_ayar.py` deseninde küçük bir
   `panel_yayin.py`. Yoksa iki uç sürüklenir (bugün 2643 ve 1045 aynı satırı bağımsız yazıyor).
-- **AYNI COMMIT'te** `ai_service/app.py:1075` ve `:1147`.
+- **AYNI COMMIT'te** `backend/ai/src/pemf_ai_service/app.py:1075` ve `:1147`.
 
 **Kapı (G8):** `TestClient` + monkeypatch'li sahte pipeline (`test_petri_ayar_parametreleri.py::yakala`
 deseni — modeller CI'da yüklü değil). `render_panels` 7 anahtarı **farklı shape'li gerçek numpy
@@ -343,17 +343,17 @@ dizileriyle** döndürür; her panelin `image_w/image_h`'i **o panelin gerçek s
 doğrulanır. Mutasyon: bir paneli yayından çıkar → KIRMIZI.
 
 **DURUM: TAMAMLANDI (2026-09-12).** `ai/panel_yayin.py` (tek kaynak) + dört çağrı yeri
-(`ai_router` fantom/petri, `ai_service/app.py` fantom/petri). Kapı `tests/test_ai_panel_yayini.py`
+(`ai_router` fantom/petri, `backend/ai/src/pemf_ai_service/app.py` fantom/petri). Kapı `backend/server/tests/test_ai_panel_yayini.py`
 — **14 test, 11 mutasyon KIRMIZI** (birim + TestClient/sahte-boru-hattı + AST parite).
 
 Planın ötesinde ölçülüp kapatılan **üç** şey:
-1. **GPU kök görseli KAPAKSIZDI.** `ai_service/app.py` fantom/petri kökü `_jpg_b64(overlay)` ile
+1. **GPU kök görseli KAPAKSIZDI.** `backend/ai/src/pemf_ai_service/app.py` fantom/petri kökü `_jpg_b64(overlay)` ile
    HAM mozaiği gönderiyordu; gömülü yol aynı kareyi 1600 px'e indiriyordu. Yani ADIM 1'in ölçtüğü
    6048×12256'lık dev kare **GPU profilinde yaşamaya devam ediyordu** ve kök görsel `07_combined`
    panelinden farklı çözünürlükteydi (aynı kare, iki ayrı kodlama). Artık iki dağıtım da
    `_kapakli_kodla_servis`/`_kapakli_kodla` kullanıyor.
 2. **Modül YANLIŞ KATMANDAYDI — GPU'da panel yayını ÖLÜ olurdu.** İlk yazımda modül
-   `servers/panel_yayin.py` idi ve `ai_service/app.py` onu `try/except` ile alıyordu.
+   `servers/panel_yayin.py` idi ve `backend/ai/src/pemf_ai_service/app.py` onu `try/except` ile alıyordu.
    `docker/Dockerfile.ai` **`servers/`i HİÇ kopyalamıyor** → konteynerde import başarısız,
    `paneller` her zaman `[]`. Kaynak-metni tarayan AST kapısı bunu göremez (satır yerinde).
    Modül `utils/`e taşındı (iki dağıtımın ortak katmanı), import ÜST DÜZEYE alındı ve
@@ -386,7 +386,7 @@ Bu yoksa yeni istemci eski backend'de **boş galeri** gösterir (yeni↔eski sen
 `frontend/ui/src/utils/zoomMerdiveni.ts` (kaynak-piksele kilitli zoom).
 **5 ternary'nin tamamı kaldırıldı** (kaynak sayacı 0) ve altıncı bir yer olarak PetOwner da bağlandı.
 Kapılar: `GorselSahne.test.tsx` (18) · `gorselSahneSayfalari.test.ts` (12) · `zoomMerdiveni.test.ts` (10) ·
-`gorselSahneAkisi.test.tsx` (7, gerçek ekran akışı) · `tests/test_ai_gorsel_sahne_capalari.py` (8, kaynak çıpaları).
+`gorselSahneAkisi.test.tsx` (7, gerçek ekran akışı) · `frontend/ui/tests/test_ai_gorsel_sahne_capalari.py` (8, kaynak çıpaları).
 **Mutasyon: 19 denemenin 18'i KIRMIZI** (biri bilerek yeşil — aşağıda).
 
 ⚠️ §5'teki **8 kapının hiçbiri kırılmadı** — tasarım onları kırmamak üzere kuruldu:
@@ -435,7 +435,7 @@ fotoğrafında kazanç bundan daha iyi olur.
 ⚠️ Eşik neden 0 değil: küçük yanıtta gzip SAF KAYIP (~20 bayt başlık + CPU) ve sağlık ucu /
 canlı durum anlık görüntüsü saniyede birkaç kez çekiliyor.
 
-Kapı `tests/test_gzip_sikistirma.py` (6 test) — "middleware kayıtlı mı" DEĞİL, **üretimdeki AI
+Kapı `backend/server/tests/test_gzip_sikistirma.py` (6 test) — "middleware kayıtlı mı" DEĞİL, **üretimdeki AI
 yanıtının gerçekten sıkıştığı** ölçülüyor: gövde açılıp JSON olarak doğrulanıyor, küçük yanıtın
 sıkışmadığı, `accept-encoding` göndermeyen istemcinin bozulmadığı ve **WebSocket'in
 etkilenmediği** (Starlette gzip'i `http` olmayan scope'a dokunmaz) kanıtlanıyor.
@@ -454,9 +454,9 @@ Sahne refaktörü **en az 8** mevcut kapıya dokunuyor. Bunlar **aynı commit'te
 
 | Kapı | Bugün | Neden kırılır / çözüm |
 |---|---|---|
-| `tests/test_responsive_grafik_kapisi.py:90` | `kameraKutusu(onizlemeW` **== 2** | **Planın en net kırılma noktası.** 5-6'ya çıkar; ortak bileşene taşınırsa **0'a düşer**. İki durumda da KIRMIZI. Çıpa ortak bileşene **ve onu KULLANAN modüllere** yeniden pinlenecek (kapının gerekçesi: "saf hesap testleri bileşenin o hesabı KULLANMAYI bırakmasını yakalayamaz"). |
-| `tests/test_dokunma_hedefi_kapisi.py:39` | `KALAN_IHLAL = 118` | Yeni ok/çip ham `TouchableOpacity` ile yazılırsa **artar**; Scratch çipleri `Chip`e göçerse **düşer**. → oklar `IconButton` (touch.min), çipler `Chip` (touch.sm). `hitSlop` muafiyet **DEĞİL**. |
-| `tests/test_arayuz_yazi_olcegi_kapisi.py:136` | `rf(9\|10)` **== 7** | Sayfa sayacı/panel açıklaması `rf(9)` ile yazılırsa aşar → `typography.small` (11). Zaten hedef "okunmaz yazı" olmasın; küçük punto **çözüm olamaz**. |
+| `frontend/ui/tests/test_responsive_grafik_kapisi.py:90` | `kameraKutusu(onizlemeW` **== 2** | **Planın en net kırılma noktası.** 5-6'ya çıkar; ortak bileşene taşınırsa **0'a düşer**. İki durumda da KIRMIZI. Çıpa ortak bileşene **ve onu KULLANAN modüllere** yeniden pinlenecek (kapının gerekçesi: "saf hesap testleri bileşenin o hesabı KULLANMAYI bırakmasını yakalayamaz"). |
+| `frontend/ui/tests/test_dokunma_hedefi_kapisi.py:39` | `KALAN_IHLAL = 118` | Yeni ok/çip ham `TouchableOpacity` ile yazılırsa **artar**; Scratch çipleri `Chip`e göçerse **düşer**. → oklar `IconButton` (touch.min), çipler `Chip` (touch.sm). `hitSlop` muafiyet **DEĞİL**. |
+| `frontend/ui/tests/test_arayuz_yazi_olcegi_kapisi.py:136` | `rf(9\|10)` **== 7** | Sayfa sayacı/panel açıklaması `rf(9)` ile yazılırsa aşar → `typography.small` (11). Zaten hedef "okunmaz yazı" olmasın; küçük punto **çözüm olamaz**. |
 | `frontend/ui/src/screens/__tests__/xaiIsiHaritasiBoyut.test.tsx` | XAI64'lü `<Image>` **== 1**; `height !== '100%'` | XAI hem bağımsız blokta hem galeride çizilirse 2 olur. Görselin **kendisi** açık yükseklik/aspectRatio taşımaya devam etmeli (`{%100/%100}` deseni YASAK). |
 | `frontend/ui/src/screens/__tests__/xaiKalanA.test.tsx` A1 | Isı haritası etiketi **varsayılanda** ekranda | Isı haritası galeri sayfasına taşınırsa KIRMIZI. → **XAI bağımsız blokta KALIR**, galeri yalnız fantom/petri panellerini taşır (bu, `toBe(1)` kilidiyle de uyumlu). |
 | `frontend/ui/src/screens/__tests__/catOrganCanliKalinti.test.tsx` | Canlıya geçişte eski sonucun **hiçbir izi** yok | Galeri sayfaları gizli-ama-**mount** kalırsa eski overlay `<Image>` sayısı > 0. → canlıya geçişte **sayfa indeksi + panel listesi de sıfırlanır**. |
@@ -534,7 +534,7 @@ Sıra zorunlu: kapıyı yaz → YEŞİL gör → **üretim satırını** mutasyo
 - Çıpa **yoruma/dokümana değil üretim koduna**, tercihen **AST**'ye pinlenir — bu depoda düz-metin
   araması kendi açıklama yorumunu bulup mutasyonu yeşil bıraktı (bu hata bu depoda **3 kez** tekrarlandı).
 - **Gevşek eşik yasak**: `>= N` bir modülün sessizce kopmasına izin verir. Yeni sayaçlar **TAM**.
-- **TAM SÜİT**: `frontend/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest tests -q`.
+- **TAM SÜİT**: `frontend/ui/` içinde `npm test` VE depo kökünde (`guii/`) `../python.exe -m pytest -q`.
 
 ---
 
@@ -570,5 +570,5 @@ varsayılan olarak tek panel gösterir — galeri kullanıcı çipe basınca dol
 **Ölçüm kaynağı:** 12 paralel envanter ajanı (13 modül + backend yükü + test kapıları),
 2026-09-09 23:00-23:30. Tasarım/hakem turu oturum limitine takıldı; sentez elle yapıldı ve
 plandaki tüm sayılar bu turda **yeniden doğrulandı** (5 ternary satırı, 4 sayaç kapısı,
-`_encode_jpg_b64` 5 argümansız çağrı, `ai_service`'te `image_w` 0 eşleşme, `_kare_boyutu`
+`_encode_jpg_b64` 5 argümansız çağrı, `pemf_ai_service`'te `image_w` 0 eşleşme, `_kare_boyutu`
 6 çağrı, 7 panel anahtarı × 2 modül, web küçültme boşluğu).

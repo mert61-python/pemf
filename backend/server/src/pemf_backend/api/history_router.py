@@ -1,5 +1,4 @@
 # Author: mertaygn, cglrgrkn
-import csv
 import io
 import logging
 import math
@@ -13,16 +12,35 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
 
+from pemf_backend.api.settings_router import rapor_kurum_alani
 from pemf_backend.cabin.kabin_sensoru import kabin_sensoru_kanali_mi
 from pemf_backend.cabin.sensor_konumu import SensorKonumuGovde
-from pemf_backend.common import ceviri
+from pemf_backend.common import ceviri, export_format
 from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.common.user_errors import http_error
 from pemf_backend.database import mt_duzeltme
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.akim_olcumu import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
-from pemf_backend.session import bobin_ayarlari
-from pemf_backend.session.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
+from pemf_backend.session import bobin_ayarlari, history_search
+from pemf_backend.session.seans_durum import (
+    durum_etiketi,
+    hedef_etiketi,
+    mod_etiketi,
+    surus_amaci_etiketi,
+    surus_saniyesi,
+)
+
+
+def _sure_hucresi(seans: dict):
+    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük — 30 sn'lik seans "0" görünmez); ötekilerde
+    kayıtlı dakika."""
+    surus = seans.get("surus_sn")
+    if surus is None:
+        return seans.get("duration_minutes", "")
+    dk = round(surus / 60.0, 1)
+    return int(dk) if dk == int(dk) else dk
+
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 logger = logging.getLogger("HistoryRouter")
@@ -147,7 +165,7 @@ def get_db():
 def _json_sonlu(x):
     """DALGA-1 §7 (1-C §9 #11 — D5): sonlu OLMAYAN sayı (1.9.50'nin tekil bobin ucundan koşu kaydına yazabildiği inf / nan) yanıtta
     None olur — JSON serileştirmesi (`allow_nan=False`) patlayıp seansın kaydını 500'de TUTMASIN. Yapı ve sonlu değerler AYNEN kalır.
-    Kapı: tests/test_gecmis_detay_INF_kosu_satiri_500_vermez_D1S7.py"""
+    Kapı: backend/server/tests/test_gecmis_detay_INF_kosu_satiri_500_vermez_D1S7.py"""
     if isinstance(x, float):
         return x if math.isfinite(x) else None
     if isinstance(x, dict):
@@ -162,18 +180,30 @@ def get_pdf_gen():
 
 
 @router.get("/")
-def get_history(request: Request, limit: int = 100, cursor: int = None, db=Depends(get_db)):
+def get_history(
+    request: Request,
+    limit: int = 100,
+    cursor: int = None,
+    q: str = Query("", max_length=200, description="Hasta adı, not ya da tarih; BÜTÜN geçmişte aranır (BG8)"),
+    db=Depends(get_db),
+):
     """Seans geçmişini listele (audit B-8.2: keyset/cursor pagination).
 
     - `limit`: sayfa boyutu (varsayılan 100).
     - `cursor`: bir önceki sayfanın SON öğesinin `id`'si → ondan ESKİ seanslar (sonraki sayfa).
       Verilmezse en yeni `limit` seans döner (ilk sayfa). "Sonraki sayfa var mı" = dönen kayıt == limit.
     Geriye uyumlu: eski istemci `cursor` göndermez → eski davranış (en yeni `limit`).
-    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profil`); bildirmeyen eski istemci süzgeçsiz."""
+    SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profil`); bildirmeyen eski istemci süzgeçsiz.
+    BG8: `q` verilirse yalnız eşleşenler — yüklenmiş sayfada değil bütün geçmişte aranır; sayfalama aynı (`cursor` = son öğenin id'si)."""
     from pemf_backend.database.profil import istek_profili
 
     try:
-        sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
+        if q.strip():
+            sessions = history_search.find_sessions(
+                db, q, limit=limit, before_id=cursor, profile=istek_profili(request)
+            )
+        else:
+            sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
         # KT1c (istem 89 · Y411): satırın başlatma türü rozeti + bobin ayarlıysa değer aralığı (detay / PDF ile aynı kaynak).
         return [bobin_ayarlari.liste_satiri(s) for s in sessions]
     except Exception as e:
@@ -195,6 +225,25 @@ def get_statistics(request: Request, db=Depends(get_db)):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
+def _rapor_dosya_adi(pdf_gen, kimlikler: list) -> str:
+    """BG21: seans raporunun adı — tek hastaysa adı, tek seanssa seansın günü, çoksa seans sayısı + bugün. Ad için okuma başarısızsa rapor
+    yine verilir (yalnız tarihli ad)."""
+    try:
+        seanslar = pdf_gen.db.get_session_history(
+            limit=len(kimlikler), internal_full=True, session_ids=sorted(set(kimlikler))
+        )
+        return export_format.file_name(
+            "rapor",
+            "pdf",
+            names=[s.get("patient_name") for s in seanslar],
+            count=len(seanslar),
+            day=seanslar[0].get("session_date") if len(seanslar) == 1 else None,
+        )
+    except Exception:
+        logger.warning("Rapor dosya adi icin seanslar okunamadi", exc_info=True)
+        return export_format.file_name("rapor", "pdf")
+
+
 @router.get("/export_pdf")
 def export_pdf(
     session_ids: str = Query(..., description="Virgülle ayrılmış session id listesi. Örn: 1,2,3"),
@@ -203,6 +252,9 @@ def export_pdf(
         description="1 = dosyayı SUNUCUNUN çalıştığı makinenin masaüstüne yaz ve JSON yol döndür "
         "(masaüstü uygulaması için; tarayıcı indirmesi WebView2'de çalışmıyor). "
         "0 = normal akış indirmesi (web/mobil). D3.05: yalnız cihazın kendi ekranından; LAN / uzak isteğe akış döner.",
+    ),
+    kurum: str = Query(
+        "", description="Rapor başlığındaki klinik / kurum adı (hesaptaki ad). Boş = kayıtlı klinik adı."
     ),
     pdf_gen=Depends(get_pdf_gen),
     request: Request = None,
@@ -219,24 +271,26 @@ def export_pdf(
         _purge_old_reports()
         out_path = str(tmp_dir / f"report_{id_list[0]}_{int(time.time() * 1000)}.pdf")
 
-        pdf_path = pdf_gen.generate_session_report(session_ids=id_list, output_path=out_path)
+        pdf_path = pdf_gen.generate_session_report(
+            session_ids=id_list, output_path=out_path, **rapor_kurum_alani(kurum)
+        )
 
         if _masaustune_yazilir_mi(kaydet, request):
             try:
                 veri = Path(pdf_path).read_bytes()
             finally:
                 _safe_unlink(pdf_path)  # geçici PII PDF'i her durumda sil
-            return _diske_kaydet(veri, f"PEMF_Rapor_{len(id_list)}_seans.pdf")
+            return _diske_kaydet(veri, _rapor_dosya_adi(pdf_gen, id_list))
 
         return FileResponse(
             path=pdf_path,
             media_type='application/pdf',
-            filename="PEMF_Report.pdf",
+            filename=_rapor_dosya_adi(pdf_gen, id_list),
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
         logger.error(f"Error generating PDF: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 #: D2.16: CSV dışa aktarmasının geçmiş SAYFA boyu (tavan DEĞİL — sayfalar sonuna kadar okunur).
@@ -269,7 +323,7 @@ def export_csv(
     # ⚠️ O-A3.7 (2-B incelemesi) · S-D.1 [ÖNERİLEN UYGULANDI, Y123]: kimlik LİSTESİZ ("Tümünü") istek kliniğin TÜM seans geçmişini
     # (hasta adı, notlar) verir → kayıtlı operatörlü klinikte KİMLİK ister (jetonsuz 428; Y103 "kimse seçili değilse kayıt
     # gösterilmez" ilkesinin dışa aktarma yüzü). Kimlikli hekim tümünü alır (rol modeli yok — A-28); operatörsüz klinik (Kural 2)
-    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: tests/test_csv_KIMLIK_LISTESIZ_istek_kayitli_klinikte_KIMLIK_ister_OA37.py
+    # ve kimlik listeli istek DEĞİŞMEZ. Kapı: backend/server/tests/test_csv_KIMLIK_LISTESIZ_istek_kayitli_klinikte_KIMLIK_ister_OA37.py
     if not session_ids.strip() and request is not None:
         from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
@@ -292,17 +346,17 @@ def export_csv(
                 )
         # ⚠️ D2.16 (B-3.24): geçmiş anahtar kümesi (keyset, `before_id`) SAYFALARIYLA sonuna kadar okunur — sınır YOK. Eskiden
         # tek sorgu `limit=10000` ile kırpıyordu: yoğun klinikte "Tümünü dışa aktar" CSV'sinde EN ESKİ tıbbi kayıtlar işaretsiz
-        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: tests/test_csv_TUMU_disa_aktarim_KESILMEZ_D216.py
+        # düşüyordu (ölçüldü: 10.001 seansta 10.000 satır). Kapı: backend/server/tests/test_csv_TUMU_disa_aktarim_KESILMEZ_D216.py
         # ⚠️ D2-3.3 (2-D incelemesi): sayfalar TEK anlık görüntü değil — okuma sürerken geri yükleme (REPLACE_ALL) başlar/biterse
         # dosya iki durumun karışımı ya da eski geçmişin ilk sayfası olur (AUTOINCREMENT: yeni kimlikler büyük → sonraki sayfa boş).
-        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
+        # Nesil sayacı (`_ice_aktar`; tek = sürüyor) değiştiyse dosya VERİLMEZ, 409. Kapı: backend/server/tests/test_csv_TUMU_sayfalar_arasi_GERI_YUKLEME_kesik_dosya_VERMEZ_D233.py
         _nesil = _geri_yukleme_nesli(db)
         if _nesil % 2:
             return JSONResponse(status_code=409, content={"detail": _csv_geri_yukleme_suruyor()})
         sessions = []
         _once = None
         # SG.G1: "Tümünü dışa aktar" da ekrandaki listeyle AYNI profil kümesi (başlıksız eski istemci süzgeçsiz).
-        from pemf_backend.database.profil import istek_profili
+        from pemf_backend.database.profil import ARASTIRMA, EV_SAHIBI, istek_profili
 
         _profil = istek_profili(request) if request is not None else None
         while True:
@@ -327,18 +381,18 @@ def export_csv(
             return Response(content=ceviri.t("gecmis.csv.veriYok"), media_type="text/plain")
 
         output = io.StringIO()
-        writer = csv.writer(output)
-
-        def _csv_safe(value):
-            # CSV formula-injection koruması (OWASP): Excel/LibreOffice '=','+','-','@',TAB,CR ile başlayan
-            # hücreyi FORMÜL sanıp çalıştırır (komut yürütme/veri sızdırma). Başına ' ekleyip metne zorla.
-            s = "" if value is None else str(value)
-            return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+        writer = export_format.CsvWriter(output)  # BG10: TR'de ";" ayraç + ondalık virgül
+        _csv_safe = export_format.csv_safe
+        # BG62 / BG43: araştırmada "Örnek", hayvan sahibinde "Hayvan" (başlıksız eski istemci "Hasta")
+        _ad_basligi = {
+            ARASTIRMA: ceviri.t("gecmis.csv.hastaOrnek"),
+            EV_SAHIBI: ceviri.t("gecmis.csv.hastaHayvan"),
+        }.get(_profil, ceviri.t("gecmis.csv.hasta"))
 
         # Headers
         headers = [
             "ID",
-            ceviri.t("gecmis.csv.hasta"),
+            _ad_basligi,
             ceviri.t("gecmis.csv.hedef"),
             ceviri.t("gecmis.csv.mod"),
             ceviri.t("gecmis.csv.sure"),
@@ -369,8 +423,10 @@ def export_csv(
                     _csv_safe(s.get("patient_name", "")),
                     _csv_safe(hedef_etiketi(s.get("target_condition", ""))),
                     _csv_safe(mod_etiketi(s.get("treatment_mode", ""))),
-                    s.get("duration_minutes", ""),
-                    bobin_ayarlari.satir_frekansi(s),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
+                    _sure_hucresi(s),
+                    writer.number(
+                        bobin_ayarlari.satir_frekansi(s)
+                    ),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
                     s.get("intensity_mt", ""),
                     s.get("session_date", ""),
                     s.get("start_time", ""),
@@ -378,7 +434,7 @@ def export_csv(
                         durum_etiketi(s.get("session_status", ""), s.get("durdurma_nedeni"), s.get("kapanis_nedeni"))
                     ),  # YS2 a · KP14
                     _csv_safe(s.get("patient_notes", "")),
-                    _dutyler.get(s.get("id"), ""),
+                    writer.number(_dutyler.get(s.get("id"), "")),
                     surus_amaci_etiketi(s.get("odak_amac")),
                 ]
             )
@@ -389,44 +445,47 @@ def export_csv(
         # Excel (özellikle Türkçe Windows) BOM'suz UTF-8'i sistem codepage'i (Windows-1254)
         # sanıp Türkçe karakterleri bozuyor. utf-8-sig ile BOM ekleyip charset belirtiyoruz.
         csv_bytes = csv_data.encode("utf-8-sig")
+        _ad = export_format.file_name("gecmis", "csv", names=[s.get("patient_name") for s in sessions])  # BG21
 
         if _masaustune_yazilir_mi(kaydet, request):
-            return _diske_kaydet(csv_bytes, "PEMF_Gecmis.csv")
+            return _diske_kaydet(csv_bytes, _ad)
 
         return Response(
             content=csv_bytes,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": "attachment; filename=PEMF_History.csv"},
+            headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
     except Exception as e:
         logger.error(f"Error generating CSV: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 @router.get("/export_patient_pdf")
-def export_patient_pdf(patient_name: str, pdf_gen=Depends(get_pdf_gen)):
+def export_patient_pdf(patient_name: str, kurum: str = "", pdf_gen=Depends(get_pdf_gen)):
     """Belirli bir hasta için genel PDF raporu oluşturup indir"""
     try:
         tmp_dir = _app_data_dir / "temp_reports"
         tmp_dir.mkdir(exist_ok=True)
         out_path = str(tmp_dir / f"patient_report_{int(time.time() * 1000)}.pdf")
 
-        pdf_path = pdf_gen.generate_patient_report(patient_name=patient_name, output_path=out_path)
+        pdf_path = pdf_gen.generate_patient_report(
+            patient_name=patient_name, output_path=out_path, **rapor_kurum_alani(kurum)
+        )
 
         return FileResponse(
             path=pdf_path,
             media_type='application/pdf',
-            filename=f"{patient_name}_PEMF_Report.pdf",
+            filename=export_format.file_name("rapor", "pdf", names=[patient_name]),  # BG21
             background=BackgroundTask(_safe_unlink, pdf_path),  # P1 audit: gonderim sonrasi PII PDF'i sil
         )
     except Exception as e:
         logger.error(f"Error generating patient PDF: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 def _seans_sahipligi(request: Request, db, kimlikler: list, olay: str, scope: str) -> dict:
     """⚠️ D2.72 (B-6.26 · Y92): seans (tıbbi kayıt) silme yalnız KENDİ kaydına; kimlik jetondan; operatörsüz klinik
-    kısıtsız (Kural 2). Kural tek yerde: security/silme_yetkisi.py. Kapı: tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
+    kısıtsız (Kural 2). Kural tek yerde: security/silme_yetkisi.py. Kapı: backend/server/tests/test_silme_SAHIPLIK_jetondan_D272_Y92.py.
     Denetlenen `{kimlik: sahip}` sözlüğünü döner (B2-1.3: DELETE yalnız bunlara)."""
     from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
 
@@ -442,7 +501,7 @@ def _suruyor_detay() -> str:
 def _suren_seans_reddi(request: Request, kimlikler, olay: str, scope: str) -> None:
     """⚠️ B2-1.5: SÜREN seansın satırı silinirse tedavi donanımda sürer ama doz satırları ebeveynsiz yazılır, ACİL DURDUR
     olayı FK'dan YAZILAMAZ (ölçüldü) → 409, hiçbir şey silinmez. ⚠️ Ö.4-Y8: `_session_lock` ALINMAZ (ACİL DURDUR beklemez;
-    `dict.get` atomik). Kapı: tests/test_seans_SURERKEN_kaydi_silinemez_B2_1_5.py"""
+    `dict.get` atomik). Kapı: backend/server/tests/test_seans_SURERKEN_kaydi_silinemez_B2_1_5.py"""
     try:
         from pemf_backend.api import api_server as _api
 
@@ -464,7 +523,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     ⚠️ D2.43 (B-2.7 · B-2.10): tedavi kaydının (uygulanan doz dahil) geri dönüşsüz silinmesi izsizdi ve olmayan seansı
     silmek 'success' dönüyordu → her silme `kimlikli_yaz` ile izlenir (kimlik sunucuda çözülür), olmayan seans 404
     (iz `bulunamadi`). Sıra: önce kimlik/sahiplik (D2.72 — kimliksize varlık bilgisi verilmez), sonra varlık.
-    Kapı: tests/test_seans_tekil_silme_IZ_ve_404_D243.py.
+    Kapı: backend/server/tests/test_seans_tekil_silme_IZ_ve_404_D243.py.
     """
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.silme_yetkisi import sahiplik_kapisi
@@ -478,7 +537,7 @@ def _tekil_seans_sil(request: Request, db, session_id: int) -> dict:
     _suren_seans_reddi(request, [session_id], "history.delete", scope)
     # ⚠️ D2.17 (B-3.27): "bu hastanın acil durdurma kaydını ve dozunu kim sildi" — bağlı kayıtların SAYILARI silmeden
     # ÖNCE alınır ve ize girer (içerik değil). Özet okunamazsa silme KISITLANMAZ; iz bunu söyler.
-    # Kapı: tests/test_seans_tekil_silme_OZETI_IZDE_D217.py.
+    # Kapı: backend/server/tests/test_seans_tekil_silme_OZETI_IZDE_D217.py.
     try:
         ozet = db.seans_silme_ozeti(session_id)
     except Exception:
@@ -530,7 +589,7 @@ def delete_sessions_bulk(request: Request, payload: HistoryBulkDeletePayload, db
     _suren_seans_reddi(request, istenen, "history.delete_bulk", f"{len(istenen)} seans")
     # ⚠️ O-B.7 (D2.17'nin toplu ikizi): silinecek seansların bağlı kayıt SAYILARI (olay, ACİL DURDUR, doz = bobin koşusu, sensör)
     # silmeden ÖNCE ve YALNIZ silinecek (sahipliği denetlenmiş) kimliklerle alınıp ize girer — içerik değil. Özet okunamazsa silme
-    # KISITLANMAZ; iz bunu söyler. Kapı: tests/test_seans_toplu_silme_OZETI_IZDE_OB7.py
+    # KISITLANMAZ; iz bunu söyler. Kapı: backend/server/tests/test_seans_toplu_silme_OZETI_IZDE_OB7.py
     _silinecek = sorted(set(istenen) & set(denetlenen))
     try:
         ozet = db.seans_silme_ozeti_toplu(_silinecek)
@@ -568,7 +627,7 @@ def update_notes(request: Request, payload: HistoryNotesPayload, db=Depends(get_
     # ⚠️ Y107 (S-B.4 · O-B.9): kayıtlı operatörlü klinikte seans notu (tıbbi kayıt) KİMLİK ister — kimliksiz (jetonsuz LAN, kilit
     # sonrası eski jeton) 428, not değişmez, deneme izde `reddedildi`. Kimlikli HER hekim düzenler (klinik içi paylaşım; sahiplik
     # sorulmaz), iz düzenleyenin adına. Operatörsüz klinik (Kural 2) değişmez; kimlik DB'si okunamıyorsa Y113 iletisi.
-    # Kapı: tests/test_seans_notu_KIMLIK_ister_Y107.py
+    # Kapı: backend/server/tests/test_seans_notu_KIMLIK_ister_Y107.py
     from pemf_backend.security import audit_log as _iz
     from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
 
@@ -705,6 +764,8 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
             "odak_amac": ((raw.get("parameters") or {}).get("odak_amac") or {}).get("value"),
             # KA KP14 (istem 112): durdurmadan sonra seansı operatör kapattıysa "operator" (zincir "plaka kaydı → operatör durdurdu").
             "kapanis_nedeni": ((raw.get("parameters") or {}).get("kapanis_nedeni") or {}).get("value"),
+            # BG60 · Y776: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta None (geçmiş listesiyle aynı alan).
+            "surus_sn": surus_saniyesi(raw.get("parameters")),
         }
         # KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı + bobin başına PLANLANAN ayar ve aralıkları (PDF ile aynı kaynak).
         # Eski / Otomatik / AI Pro kaydında üçü de None — ekran satırı çizmez, kayıt bozulmadan okunur.
@@ -826,6 +887,19 @@ def raporlar_klasorunu_ac(request: Request):
     )
 
 
+@router.post("/pemf_vet_klasoru/ac")
+def pemf_vet_klasorunu_ac(request: Request):
+    """DS-08 (K-d43): Raporlar ile Seans CSV'nin üst klasörünü açar — arayüzde tek "Klasörü aç" (`_klasoru_ac`)."""
+    # D5 · 1-C §9 #14 (Sıfırla emsali): basit (ön-uçuşsuz) POST kabul EDİLMEZ — başka bir sayfa cihazın tarayıcısından Gezgin açtıramaz.
+    if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail=ceviri.t("gecmis.csvKlasoru.json"))
+    from pemf_backend.session import seans_alan_kaydi
+
+    return _klasoru_ac(
+        request, seans_alan_kaydi.pemf_vet_dizini, lambda yol: ceviri.t("gecmis.pemfVetKlasoru.acilamadi", yol=yol)
+    )
+
+
 @router.get("/{session_id}/coil_runs.csv")
 def export_coil_runs_csv(
     session_id: int,
@@ -843,7 +917,7 @@ def export_coil_runs_csv(
         summaries = db.get_run_summaries(session_id)
 
         output = io.StringIO()
-        writer = csv.writer(output)
+        writer = export_format.CsvWriter(output)  # BG10
 
         headers = [
             ceviri.t("gecmis.csv.bobin"),
@@ -953,18 +1027,22 @@ def export_coil_runs_csv(
         # Excel (Türkçe Windows) BOM'suz UTF-8'i Windows-1254 sanip bozuyor;
         # utf-8-sig ile BOM ekleyip charset belirtiyoruz.
         csv_bytes = csv_data.encode("utf-8-sig")
+        _seans = db.get_session_details(session_id) or {}
+        _ad = export_format.file_name(  # BG21
+            "bobinler", "csv", names=[_seans.get("patient_name")], day=_seans.get("session_date"), number=session_id
+        )
 
         if _masaustune_yazilir_mi(kaydet, request):
-            return _diske_kaydet(csv_bytes, f"PEMF_Session_{session_id}_Coils.csv")
+            return _diske_kaydet(csv_bytes, _ad)
 
         return Response(
             content=csv_bytes,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": f"attachment; filename=PEMF_Session_{session_id}_Coils.csv"},
+            headers={"Content-Disposition": export_format.content_disposition(_ad)},
         )
     except Exception as e:
         logger.error(f"Error generating coil runs CSV for session {session_id}: {e}")
-        raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.islemBasarisiz"))
+        raise http_error(e, ceviri.t("gecmis.hata.islemBasarisiz"))
 
 
 @router.get("/{session_id}")

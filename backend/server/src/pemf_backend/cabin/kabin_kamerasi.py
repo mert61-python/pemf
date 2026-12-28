@@ -163,7 +163,7 @@ def istenen_cozunurluk() -> tuple[int, int] | None:
     """SABİT DÜZLEM kalibrasyonu (veri kökü) varsa ONUN çözünürlüğü — kalibrasyon yalnız o boyutta geçerlidir; yoksa / okunamazsa None
     (= kameranın en yüksek kendi modu). Bozuk kalibrasyon çözünürlük SEÇMEZ (hat onu zaten "bozuk" diye reddeder)."""
     try:
-        from ai_hub.cv_ortak import sabit_duzlem as sd
+        from pemf_ai.cv_ortak import sabit_duzlem as sd
 
         kal, hata = sd.yukle(_veri_koku())
     except Exception:
@@ -433,7 +433,7 @@ class KararlilikIzci:
     def kare(self, bgr) -> bool:
         if self.tamam:
             return True
-        from ai_hub.cv_ortak import goruntu_kalitesi
+        from pemf_ai.cv_ortak import goruntu_kalitesi
 
         o = goruntu_kalitesi.olc(bgr)
         if o is None:

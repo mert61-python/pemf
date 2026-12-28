@@ -13,7 +13,7 @@ KURAL: döngü iş parçacığında çağrılırsa iş TEK işçili (FIFO — ka
 kayıt varsa (DB meşgul) HİÇ beklenmez: tek tek sınırlı beklemeler eşzamanlı isteklerde TOPLANIYORDU (3 istemcide ACİL DURDUR 1,9 sn).
 Döngü dışından (iş parçacığı havuzu, ACİL DURDUR iş parçacığı, senkron rotalar) çağrı DOĞRUDAN, eşzamanlı koşar (eski davranış).
 Yeni `await` noktası EKLEMEZ (başlatma akışının atomikliği değişmez). Kapı:
-tests/test_kayit_DB_KILITLIYKEN_dongu_yazimi_ACIL_DURDUR_BEKLEMEZ_C2_4_1.py
+backend/server/tests/test_kayit_DB_KILITLIYKEN_dongu_yazimi_ACIL_DURDUR_BEKLEMEZ_C2_4_1.py
 """
 
 from __future__ import annotations

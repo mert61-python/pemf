@@ -4,7 +4,7 @@ Düşük Enerjili Manyetik Alan (DEMA) terapi parametrelerini (frekans, yoğunlu
 etkileri canlandıran tek sayfalık bir React + Vite uygulaması. **Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil
 etmez** (sahip kararı A-37): cihaza bağlanmaz, bobin sürmez, ölçüm göstermez. Dayanaksız uyumluluk iddiası ve fiziksel
 modeli olmayan alan göstergesi D1.91'de kaldırıldı. Dizin CANLI — silinmez (D5.36 kapısı:
-[`tests/test_silinecek_sanilan_dizinler_CANLI.py`](../../tests/test_silinecek_sanilan_dizinler_CANLI.py)).
+[`tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py`](../../tools/ci/tests/test_silinecek_sanilan_dizinler_CANLI.py)).
 
 > Bu dosya eskiden Google AI Studio şablonunun İngilizce README'siydi (yerelde çalıştırma + Gemini API anahtarı
 > talimatı). Simülatörün kaynağı Gemini'yi ÇAĞIRMAZ (`src/` içinde `@google/genai` / `GEMINI_API_KEY` kullanımı yok);
@@ -40,6 +40,6 @@ npm run build    # dist/ — ürüne giren çıktı
 
 ## Kapılar
 
-- [`tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py`](../../tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py) — etiket ve iddiasız kaynak; bayat `dist` derlemeyi durdurur.
-- [`tests/test_i18n_dema_altyapi.py`](../../tests/test_i18n_dema_altyapi.py), [`tests/test_dema_iletileri_P1.py`](../../tests/test_dema_iletileri_P1.py) — dil altyapısı ve katalog.
-- [`tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py`](../../tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py) — bu belge.
+- [`frontend/ui/tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py`](../../frontend/ui/tests/test_D191_dema_simulator_A37_tanitim_etiketi_iddiasiz.py) — etiket ve iddiasız kaynak; bayat `dist` derlemeyi durdurur.
+- [`tools/i18n/tests/test_i18n_dema_altyapi.py`](../../tools/i18n/tests/test_i18n_dema_altyapi.py), [`frontend/ui/tests/test_dema_iletileri_P1.py`](../../frontend/ui/tests/test_dema_iletileri_P1.py) — dil altyapısı ve katalog.
+- [`frontend/ui/tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py`](../../frontend/ui/tests/test_dema_README_GERCEGI_anlatir_L1_7_7.py) — bu belge.

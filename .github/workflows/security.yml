@@ -9,7 +9,7 @@ name: security-audit
 #     artık BULUNMAYAN kimlik de KIRMIZI (kapanan borcun satırı silinir — pip için `tools/ci/ci_audit.py pip`).
 # pip-audit sürümü = derleme kilidindeki (tools/build/myenv-requirements.txt `pip_audit==`). ⚠️ D6.56: torch / torchvision `+cpu`
 # PyPI'da YOK → pip-audit onları ATLAR (torch CVE'leri bu adımda GÖRÜNMEZ) — GitHub güvenlik uyarıları yolu (A-42).
-# Kapı: tests/test_CT2e_tedarik_zinciri_KAPILARI.py
+# Kapı: tools/ci/tests/test_CT2e_tedarik_zinciri_KAPILARI.py
 # Y320: ubuntu koşucuda kalır (ürün platformu değil). Python yaması burada ÖNEMSİZ: `--no-deps --disable-pip` kurulum / çözümleme
 # yapmaz, yalnız sabit ad + sürümü tavsiye veritabanına sorar (ubuntu-22.04/24.04'te 3.10.2 tekerleği de yok — tools/ci/ci_sozlesmesi.json).
 

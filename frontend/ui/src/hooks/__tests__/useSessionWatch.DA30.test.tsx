@@ -46,7 +46,7 @@ const MOD = {
   dismissNotificationAsync: async () => undefined,
   getPermissionsAsync: async () => { if (izinBekle) await izinBekle; return { granted: izin, status: izin ? "granted" : "denied" }; },
 } as unknown as ExpoBildirimModulu;
-let seans: { isActive: boolean; durationSec: number; elapsedSec: number };
+let seans: { isActive: boolean; durationSec: number; elapsedSec: number; sureIsliyor?: boolean };
 const canli = () => ({ snapshot: { activeTreatment: seans }, wsConnected: true }) as unknown as CanliBildirimKaynagi;
 let h: ReturnType<typeof renderHook<void, object>>;
 const bosalt = () => act(async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); });
@@ -172,6 +172,21 @@ it.each([["bilinen bitiş", 1800, 1800 + MARGIN_SEC], ["bilinmeyen bitiş", 0, U
     await seansDurumu(true);
     expect([mockHizmet.calisiyor, mockHizmet.basladi.length]).toEqual([true, 2]);
   });
+
+it("KRİTİK (BG60): AI Pro uzun süre duraklayınca bitiş ileri kayar → hizmet seans sürerken bitmez; pay durup yeniden işlerken baştan sayılır", async () => {
+  await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });
+  await kur();
+  await gecsin(1000 * 1000);
+  seans = { ...seans, elapsedSec: 1000, sureIsliyor: false };
+  await ciz();
+  await gecsin(28 * 60 * 1000);
+  seans = { ...seans, sureIsliyor: true };
+  await ciz();
+  await gecsin((800 + MARGIN_SEC - 1) * 1000);
+  expect([mockHizmet.calisiyor, mockHizmet.basladi.length]).toEqual([true, 1]);
+  await gecsin(1000);
+  expect(mockHizmet.calisiyor).toBe(false);
+});
 
 it("geç gelen dil: süren hizmetin bildirimi yeni dilde yeniden yazılır", async () => {
   await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });

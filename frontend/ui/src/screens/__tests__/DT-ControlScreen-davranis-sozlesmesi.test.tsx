@@ -9,7 +9,7 @@
  * BURADA: ControlScreen + CoilParameterPanel + SurusKipiSecici + GERÇEK `useSessionControl` + GERÇEK `apiClient` +
  * GERÇEK `performEmergencyStop`. SAHTE: yalnız `fetch` (ağ), ağ adresi (`config`) ve ekranın bu zincirle ilgisiz kardeşleri
  * (canlı veri anlık görüntüsü = sunucudan gelen bobin listesi, oturum / hasta bağlamı, ilerleme kartı, AI Pro paneli, E-alanı).
- * Beklenen gövde fikstürde (`__fixtures__/davranis/*.json`) — pytest yarısı (`tests/test_DT_davranis_kontrol_UCTAN_UCA.py`)
+ * Beklenen gövde fikstürde (`__fixtures__/davranis/*.json`) — pytest yarısı (`backend/server/tests/test_DT_davranis_kontrol_UCTAN_UCA.py`)
  * AYNI gövdeyi GERÇEK uca gönderip karta yazılan baytları sınar.
  */
 let mockSnap: any;

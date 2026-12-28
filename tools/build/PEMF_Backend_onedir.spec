@@ -30,7 +30,7 @@ if project_path not in sys.path:
 # controllers) `backend/server/src/pemf_backend` altında. `collect_submodules` aşağıda yalnız depo kökü yoldayken çağrılıyordu ve `except: pass`
 # boş sonucu yutuyordu → beş paketin beşi 0 modül: yalnız DİNAMİK yüklenen (string / importlib) bir ürün modülü donmuş EXE'den
 # SESSİZCE düşerdi (ör. pemf_backend.security.credential_manager). Yol, toplamadan ÖNCE eklenir (Analysis `pathex` ile aynı).
-# Kapı: tests/test_spec_BIRINCI_TARAF_paketleri_TOPLANIR_D417_D418.py
+# Kapı: tools/build/tests/test_spec_BIRINCI_TARAF_paketleri_TOPLANIR_D417_D418.py
 backend_path = os.path.join(project_path, 'backend', 'server', 'src')
 if backend_path not in sys.path:
     sys.path.insert(0, backend_path)
@@ -39,8 +39,13 @@ if backend_path not in sys.path:
 # okur), derleme tarafı `tools/build/paket_sozlesmesi.py`. Eskiden 10 girdi `if os.path.exists(...)` ile SESSİZCE atlanıyordu ve üç hedef
 # KAYNAK yolundan türetiliyordu (config, ai_hub, D4.27) → kaynak taşınınca paket içi yol sessizce değişirdi. Artık: git'te İZLENEN girdi
 # yoksa derleme DURUR; ÜRETİLEN girdi (web dışa aktarımı, DEMA dist, cloudflared) yoksa adı basılır — o paket yayınlanamaz, çünkü
-# `tools/ci/paket_yol_tabani.py` yol listesini birebir ister. Kapı: tests/test_C0_spec_ZORUNLU_girdi_YOKSA_DURUR.py
+# `tools/ci/paket_yol_tabani.py` yol listesini birebir ister. Kapı: tools/ci/tests/test_C0_spec_ZORUNLU_girdi_YOKSA_DURUR.py
 from tools.build import paket_sozlesmesi as _ps
+
+# C9: AI paketi (`pemf_ai`) `backend/ai/src` altında — aynı neden: `collect_submodules` onu ancak yolda ise görür.
+ai_path = os.path.join(project_path, *_ps.KORUMALI_KAYNAK.split('/')[:-1])
+if ai_path not in sys.path:
+    sys.path.insert(0, ai_path)
 
 _zorunlu_eksik = _ps.zorunlu_eksikler(project_path)
 if _zorunlu_eksik:
@@ -221,7 +226,7 @@ print('[spec] Y38: cloud_mqtt_provision.json PAKETE GOMULMEZ (bulut E-stop aynas
 
 # ⚠️ D2.36 (B-10.201) · Y26: DB şablonları GÖMÜLMEZ — `database/*_template.db` F4'ten beri yoktu (girdi sessizce düşüyordu);
 # yeniden yönlendirmek 09-13 veri kaybının 3. yolunu (şablon kopyalayıcı, D2.34'te kaldırıldı) uyandırırdı. Şemayı DB
-# sınıfları kurar. Kapı: tests/test_spec_OLU_paket_girdisi_YOK_onefile_SILINDI_D236.py (depoda olmayan yere bakan girdi YOK).
+# sınıfları kurar. Kapı: tools/build/tests/test_spec_OLU_paket_girdisi_YOK_onefile_SILINDI_D236.py (depoda olmayan yere bakan girdi YOK).
 
 # Mosquitto broker (EXE içinde de bulunsun; ayrıca bağımsız servis de kurulabilir)
 # C0: zorunlu (başlatıcı güvenlik duvarı kuralı `_internal/bin/mosquitto/mosquitto.exe` — PLAN-C §b tablo #3).
@@ -248,7 +253,7 @@ datas.append((nssm_dir, _ps.PY.NSSM))  # C0: zorunlu (git'te izlenen `bin/nssm/n
 # `frontend/` okunuyordu ve `guii/` altında AYNI deponun İKİ klonu vardı (`pf/` geliştirilen, `frontend/` build'in okuduğu). İkisi de
 # .gitignore'da olduğu için ayrışma görünmüyordu; ölçüldü: `frontend/` 15 commit GERİDE →
 # arayüz düzeltmeleri masaüstü paketine HİÇ ulaşmıyordu. İkinci klon kaldırıldı,
-# tests/test_frontend_tek_kaynak.py tekrarını kilitliyor. (Paket İÇİ yol 'frontend/dist'
+# tools/build/tests/test_frontend_tek_kaynak.py tekrarını kilitliyor. (Paket İÇİ yol 'frontend/dist'
 # olarak KALIR — backend ve launcher orayı arar; değişen yalnız KAYNAK dizin.)
 # C0: ÜRETİLEN girdi (web dışa aktarımı) — yoksa adı basıldı; yayında make_base_zip 'web arayuzu APP katmaninda' + paket yol tabanı KIRMIZI.
 frontend_dir = os.path.join(project_path, 'frontend/ui', 'dist')
@@ -269,13 +274,13 @@ datas.append((ver_json, '.'))
 
 # I18N-0 (Y157): sunucu çeviri katalogları — `common/ceviri.py` donmuş EXE'de `_MEIPASS/i18n`'den okur (donmuş dal önce). Katalog YOKSA
 # derleme DURUR: sessizce paketlenmeyen katalog sahada her sunucu iletisini anahtar adıyla gösterirdi. App katmanı kökü:
-# make_base_zip.APP_ROOTS. Kapı: tests/test_i18n_sunucu_altyapi.py (+ K-6).
+# make_base_zip.APP_ROOTS. Kapı: tools/i18n/tests/test_i18n_sunucu_altyapi.py (+ K-6).
 _i18n_dir = os.path.join(backend_path, 'pemf_backend', 'i18n')
 if not (os.path.isfile(os.path.join(_i18n_dir, 'tr.json')) and os.path.isfile(os.path.join(_i18n_dir, 'en.json'))):
     raise SystemExit(f"backend/server/src/pemf_backend/i18n/{{tr,en}}.json yok ({_i18n_dir}) — sunucu çevirileri paketlenemez (I18N K-6)")
 datas.append((_i18n_dir, _ps.PY.I18N))
 
-# D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `assets/models/ai_models_sha256.json`) → `_internal/ai_hub/` (APP katmanı —
+# D3.48 (B-5.14 · Y18): model bütünlük manifesti (D3.45 takipli, `assets/models/ai_models_sha256.json`) → `_internal/pemf_ai/` (APP katmanı —
 # her uygulama sürümüyle tazelenir; make_base_zip.APP_ROOTS). Yoksa derleme DURUR: manifestsiz paket yükleme-anı özet denetimini sessizce kapatırdı.
 _model_manifest = os.path.join(project_path, 'assets', 'models', 'ai_models_sha256.json')
 if not os.path.isfile(_model_manifest):
@@ -327,13 +332,13 @@ else:
     print('[..] _static_password.py yok -> kaynak sifreleme KAPALI (duz .py kalir)')
 
 # ⚠️ D4.27 (B-9.9): assets/models/ai_models'taki, HİÇBİR profil / parça / çekirdek paketine girmeyen küçük (<5 MB) model
-# dosyaları launcher'ın kurduğu katmanlı düzende YALNIZ app katmanından (`_internal/ai_hub/<modül>`) gelebilir
+# dosyaları launcher'ın kurduğu katmanlı düzende YALNIZ app katmanından (`_internal/pemf_ai/<modül>`) gelebilir
 # (`_internal/ai_models` katmanlı pakette çekirdek dışında HARİÇ — make_base_zip EXCLUDE). Eskiden app katmanı onları modül
 # dizinindeki İZLENMEYEN yerel kopyalardan alıyordu (ölçüldü: 10 dosya — böbrek-hastalık 4 ONNX + preprocessor, böbrek-RNA ONNX
 # + scaler, em_petri 3 scaler; `.gitignore` *.onnx / *.pkl) → temiz makinede (clone + restore_assets + build) pakete HİÇ
 # girmezlerdi ve böbrek-hastalık / böbrek-RNA / em_petri sahada sessizce ölürdü. Kaynak artık depoda İZLENEN assets/models
 # kopyasıdır (bu makinede modül yanındakilerle bayt bayt aynı); modül dizinindeki aynı adlı kopya ATLANIR (aynı hedefe iki kaynak yok).
-# Kapı: tests/test_her_model_agirligi_bir_PAKETE_duser_D427.py
+# Kapı: backend/ai/tests/test_her_model_agirligi_bir_PAKETE_duser_D427.py
 from tools.build.make_model_zip import CEKIRDEK_HARIC as _CEKIRDEK_HARIC
 from tools.build.make_model_zip import PAKET_DISI as _PAKET_DISI
 from tools.build.make_model_zip import PARCALAR as _PARCALAR
@@ -342,11 +347,11 @@ from tools.build.make_model_zip import PROFILLER as _PROFILLER
 _paketli_modeller = {_r for _tablo in (_PROFILLER, _PARCALAR) for _liste in _tablo.values() for _r in _liste}
 # KU2 · Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri SİLİNDİ — diskteki kopyaları (assets/models git dışı, modül yanı
 # ölçekleyiciler, CI model paketi) KU2b'ye dek durur ama SEVK EDİLMEZ: app katmanı, modül dizini ve gömülü ai_models üçünde de atlanır.
-# Ölçüldü (KU2 derleme dumanı 04-12): süzgeçsiz `_internal/ai_hub/inference_em_petri/scaler_*.pkl` ×3 sevk ağacına giriyordu (profil
+# Ölçüldü (KU2 derleme dumanı 04-12): süzgeçsiz `_internal/pemf_ai/inference_em_petri/scaler_*.pkl` ×3 sevk ağacına giriyordu (profil
 # tarifinden çıkan küçük EM dosyaları D4.27 döngüsüne de düşerdi). Kaynak tek: make_model_zip PAKET_DISI'nin Y369 kayıtları — o blok
-# KU2b'de silinince süzgeç kendiliğinden boşalır. Kapı: tests/test_spec_Y369_EM_dosyalari_SEVK_EDILMEZ_KU2.py
+# KU2b'de silinince süzgeç kendiliğinden boşalır. Kapı: tools/build/tests/test_spec_Y369_EM_dosyalari_SEVK_EDILMEZ_KU2.py
 _Y369_SEVK_DISI = {_r for _r, (_p, _gerekce) in _PAKET_DISI.items() if _gerekce.startswith('Y369')}
-_app_modelleri = {}  # 'ai_hub/<modül>/<dosya>' -> izlenen assets/models kaynağı
+_app_modelleri = {}  # model adı 'ai_hub/<modül>/<dosya>' -> izlenen assets/models kaynağı
 _ra_ai_models = os.path.join(project_path, 'assets', 'models', 'ai_models')
 for root, _, files in os.walk(os.path.join(_ra_ai_models, _ps.MODEL_DUZENI_ONEKI)):
     for f in files:
@@ -375,6 +380,8 @@ for root, _, files in os.walk(ai_hub_dir):
     if 'results' in root.split(os.sep):
         continue
     _alt = os.path.relpath(root, ai_hub_dir)
+    if _alt.split(os.sep)[0] in _ps.KORUMALI_SEVK_DISI:
+        continue  # C9 (PLAN-C §b K3): git dışı test girdileri klasörünün metin dosyası da pakete giriyordu
     rel = os.path.normpath(os.path.join(_ps.KORUMALI_PAKET, _alt))
     for f in files:
         full = os.path.join(root, f)
@@ -454,16 +461,16 @@ print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---
 hidden = []
-_BIRINCI_TARAF_PAKETLER = ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", 'ai', _ps.KORUMALI_PAKET)
+_BIRINCI_TARAF_PAKETLER = ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", _ps.KORUMALI_PAKET)
 _PICKLE_ZORUNLU_UCUNCU_TARAF = ('sklearn',)
-for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", 'ai',
+for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common",
             _ps.KORUMALI_PAKET, 'cryptography', 'numpy',
             # sklearn: pickled preprocessor/scaler nesneleri unpickle'da sklearn.impute /
             # sklearn.compose / sklearn.pipeline gibi alt modülleri ister; statik import'ta
             # görünmediği için TÜM sklearn toplanmalı (CKD ColumnTransformer "No module
             # named 'sklearn.impute'" hatası). Geleceğe dönük tüm pickled sklearn için.
             'sklearn',
-            # XAI Faz 1 (2026-08-26): ai_hub/xai_tabular lazy-import'lari statik analizde
+            # XAI Faz 1 (2026-08-26): backend/ai/src/pemf_ai/xai_tabular lazy-import'lari statik analizde
             # gorunmez — shap (Tree/Kernel explainer) + slicer frozen'a acikca toplanir.
             'shap', 'slicer',
             # XAI Faz 2 (2026-08-26): ses/termal Grad-CAM — pytorch_grad_cam + timm
@@ -471,7 +478,7 @@ for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend
             'pytorch_grad_cam', 'timm', 'ttach', 'safetensors', 'captum',
             # Scratch/Yara-Kapanma (2026-08-26, KARAR 0.1 docs/scratch-entegrasyon-plani.md):
             # celldetection frozen'a BILEREK girer (sahip karari; deps 6. degisim).
-            # ai_hub/inference_paper_dilek_hoca lazy-import eder — statikte gorunmez.
+            # backend/ai/src/pemf_ai/inference_paper_dilek_hoca lazy-import eder — statikte gorunmez.
             # ⚠️ transitifleri agir (pytorch-lightning/tensorboard/albumentations);
             # albumentations opencv-python-headless CEKER → cift-cv2 tuzagi:
             # myenv kurulumunda headless KALDIRILIP opencv-python force-reinstall edilir
@@ -546,7 +553,7 @@ hidden += [
     # bunu çağırır. Pakete girmezse, makinesi ölmüş bir veteriner elinde yedek + kurtarma kodu
     # olmasına rağmen zarfı AÇAMAZ (sahada Python yok). Yalnız `pemf_backend.kurtarma` ve `pemf_backend.destek_paketi`
     # (D6.47 · Y32: `PEMF_Backend.exe --destek-paketi` — backend çökmüşken destek paketi) bundle edilir;
-    # tools/ altındaki diğer araçlar geliştirme içindir. Kapı: tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py
+    # tools/ altındaki diğer araçlar geliştirme içindir. Kapı: backend/server/tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py
     'pemf_backend.kurtarma', 'pemf_backend.destek_paketi',
     # web
     'fastapi', 'uvicorn', 'uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto',
@@ -594,13 +601,13 @@ a = Analysis(
     # ⚠️ `backend/server/src/pemf_backend` (2026-09-18, F4): urun paketleri oraya tasindi. Modul ADLARI
     # DEGISMEDI (`pemf_backend.api.api_server` vb.) — PyInstaller onlari bu yoldan bulur, yani
     # PYZ girdileri, hiddenimports ve kod-koruma zinciri AYNEN kalir.
-    pathex=[project_path, backend_path],
+    pathex=[project_path, backend_path, ai_path],
     binaries=binaries,
     datas=datas,
     hiddenimports=hidden,
     # ⚠️ D4.E02 (İG-9.23): eskiden `[spec_dir]` (= cwd). Üç ürün derleme yolu da (build_backend_exe.ps1, linux-backend.yml,
     # build_mac.sh) depo KÖKÜNDEN koşar → hookspath depo kökü, `tools/build/hook-paho.mqtt.py` SESSİZCE yüklenmiyordu.
-    # Kancalar spec'in yanında: cwd'den bağımsız. Kapı: tests/test_spec_KANCA_yolu_build_tools_D4E02.py
+    # Kancalar spec'in yanında: cwd'den bağımsız. Kapı: tools/build/tests/test_spec_KANCA_yolu_build_tools_D4E02.py
     hookspath=[os.path.join(project_path, 'tools', 'build')],
     hooksconfig={'matplotlib': {'backends': ['Agg']}},
     runtime_hooks=[],
@@ -628,7 +635,7 @@ a = Analysis(
 # torch/torchvision .py kaynaklarını at (boyut)
 #
 # ⚠️ DENETİM 2026-08-28 #07(a): eski filtre `'torch' in x[0].lower()` idi ve YOL-ÇIPASIZ olduğu
-# için `ai_hub/xai_tabular/ig_torch.py`yi de yiyordu (adında "torch" geçiyor). ÖLÇÜLDÜ: o modül
+# için `backend/ai/src/pemf_ai/xai_tabular/ig_torch.py`yi de yiyordu (adında "torch" geçiyor). ÖLÇÜLDÜ: o modül
 # sevk ağacında HİÇ yoktu (compile_pyd hedef listesi 65, ig_torch orada değil), yalnız PYZ'de
 # bytecode olarak yaşıyordu. `inference_human_kidney_rna.py:219` onu canlı XAI yolunda lazy
 # import eder — yani aşağıdaki PYZ temizliği bu düzeltme OLMADAN yapılsaydı, RNA gen-katkısı
@@ -644,7 +651,7 @@ a.datas = [x for x in a.datas if not _torch_kaynagi_mi(x[0])]
 # ── C2 (istem 91 C1b): pytest'in GEÇİCİ önbelleği pakete girmez ─────────────────────────────────────────────────────────────────
 # Ölçüldü (C1 temiz-oda provası, 04-12): derlemeden ÖNCE koşan xdist süiti `torch/_inductor/__pycache__/` altında
 # `test_operators.cpython-310-pytest-9.1.1.pyc.<pid>` bıraktı (assertion rewrite, işçi yarışı); `collect_data_files` `.pyc`yi dışlar ama
-# `.pyc.<pid>`i "veri dosyası" sayar → ürüne 2 dosya girdi. Kapı: tests/test_C2_spec_PYTEST_artigi_PAKETE_GIRMEZ.py
+# `.pyc.<pid>`i "veri dosyası" sayar → ürüne 2 dosya girdi. Kapı: tools/ci/tests/test_C2_spec_PYTEST_artigi_PAKETE_GIRMEZ.py
 def _pytest_artigi_mi(hedef: str) -> bool:
     """`x.pyc.<pid>` (yarım kalan önbellek yazımı) ya da `x.cpython-310-pytest-9.1.1.pyc`."""
     ad = os.path.basename(str(hedef).replace('\\', '/')).lower()
@@ -661,7 +668,7 @@ print(f"[C2] pytest gecici onbellegi pakete ALINMADI: {len(_pytest_atilan)} dosy
 # Kits (UCRT redist) kurulumundan topluyordu → paket derleme makinesinin SDK kurulumuna bağlıydı. Windows 10 / 11'de UCRT ve API set
 # şeması işletim sisteminde; yükleyici bu adları diske değil şemaya çözer. Sahip kararı Y177: 1.9.51'de dışlanır (deps katmanı bu
 # yayında zaten değişiyor — ek indirme maliyeti yok). Analysis'ten SONRA, COLLECT'ten ÖNCE ve YERİNDE (aynı liste nesnesi COLLECT'e
-# gider). Kapı: tests/test_Y177_spec_api_set_dll_disarida.py · gerçek derlemede pakette 0 ölçülür (AI hazırlık 16/16 + duman).
+# gider). Kapı: tools/build/tests/test_Y177_spec_api_set_dll_disarida.py · gerçek derlemede pakette 0 ölçülür (AI hazırlık 16/16 + duman).
 def _api_set_saplamasi_mi(hedef: str) -> bool:
     """Hedef adı `api-ms-win-*.dll` mi (büyük / küçük harf ve dizin ayırıcısından bağımsız)."""
     ad = os.path.basename(str(hedef).replace('\\', '/')).lower()
@@ -675,18 +682,18 @@ print(f"[Y177] api-ms-win-*.dll pakete ALINMADI: {len(_api_set_atilan)} dosya "
       f"(kaynak dizinleri: {sorted({os.path.dirname(str(x[1])) for x in _api_set_atilan})[:3]})")
 
 # ⚠️ DENETİM 2026-08-28 #07(b) — KOD KORUMASININ ASIL KAPISI.
-# `collect_submodules('ai_hub')` ai_hub'ın tüm modüllerini `a.pure`'a, oradan da PYZ arşivine
+# `collect_submodules('pemf_ai')` pemf_ai'nin tüm modüllerini `a.pure`'a, oradan da PYZ arşivine
 # BYTECODE olarak gömüyordu; `compile_pyd.py` ise yalnız DİSKTEKİ .py'leri .pyd'ye çevirip
 # siliyordu. PyInstaller 6'da `PyiFrozenFinder` aynı dizin için ÖNCE PYZ'ye bakar, orada YOKSA
 # python'un FileFinder'ına düşer → PYZ diski HER ZAMAN yener.
 #
-# ÖLÇÜLDÜ (sevk edilen 1.9.31 EXE'si, çalışan süreçte): yüklü ai_hub `.pyd` sayısı 1/65 — ve o
+# ÖLÇÜLDÜ (sevk edilen 1.9.31 EXE'si, çalışan süreçte): yüklü pemf_ai `.pyd` sayısı 1/65 — ve o
 # tek modül tam olarak `cat_segmentation`, yani PYZ'de ikizi OLMAYAN tek modül. Doğal deney:
 # 64 `.pyd` hiç yüklenmiyordu, Cython katmanının koruma katkısı SIFIRDI. EXE'nin PYZ'sinden
 # okunabilir bytecode çıkarıldı (docstring + fonksiyon adları dahil), dört koruma kapısı da
 # yeşil yanıyordu çünkü dördü de yalnız "DİSKTE düz .py var mı" diye soruyordu.
 #
-# ai_hub PYZ'den ÇIKARILIR → import zorunlu olarak diskteki .pyd/.pyenc'e düşer.
+# pemf_ai PYZ'den ÇIKARILIR → import zorunlu olarak diskteki .pyd/.pyenc'e düşer.
 # ⚠️ YERİNDE (dilim) atama ŞART: PYZ, kod önbelleğini `id(a.pure)` ile arar
 # (build_main.py:953 → api.py:109). Listeyi yeniden bağlarsan önbellek düşer ve tüm PYZ
 # kaynaklardan yeniden derlenir (build belirgin şekilde yavaşlar).

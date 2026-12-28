@@ -73,13 +73,17 @@ async function formAc(kip: Kip = VET) {
   return u;
 }
 
+/** BG88: kayıt reddinde nedeni ekran yazar. */
+const KAYIT_SECENEGI = expect.objectContaining({ gerekceyiCagiranGosterir: true });
+
 describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
   it("KRİTİK: her kutunun ÜSTÜNDE kalıcı etiket — yazınca da görünür (yer tutucu kaybolsa da kutunun ne olduğu okunur)", async () => {
     const u = await formAc();
     for (const k of ["hasta.form.adEtiketi", "hasta.form.irkEtiketi", "hasta.form.kiloEtiketi", "hasta.form.sahipEtiketi"] as const) {
       const etiket = i18n.t(k);
       fireEvent.changeText(u.getByLabelText(etiket), "x");
-      expect([k, u.queryAllByText(etiket).length]).toEqual([k, 1]); // görünür Text (erişilebilirlik adı ayrıca)
+      const yazi = k === "hasta.form.adEtiketi" ? etiket : `${etiket} (${i18n.t("hasta.form.istegeBagli")})`; // BG44
+      expect([k, u.queryAllByText(yazi).length]).toEqual([k, 1]); // görünür Text (erişilebilirlik adı ayrıca)
     }
   });
 
@@ -108,13 +112,13 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.adEtiketi")), "Pamuk");
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.turEtiketi")), "Kedi");
     await act(async () => { fireEvent(son, "submitEditing"); });
-    expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Pamuk", species: "Kedi" }), { status: "error" });
+    expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Pamuk", species: "Kedi" }), { status: "error" }, KAYIT_SECENEGI);
   });
 });
 
 describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () => {
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: veteriner profilinde kutu YOK; düzenlemede kayıtlı değer gönderilmez (korunur)", async () => {
     expect(gorunurAlan("vet_contact", { veteriner: true })).toBe(false);
     const u = await formAc(VET);
@@ -224,7 +228,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.yasEtiketi")), "4");
     await ciftTikPayi();
     await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
-    expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Yavru", species: "Kedi", age: "0.33" }), { status: "error" });
+    expect(mockApiPost).toHaveBeenCalledWith("/patients", expect.objectContaining({ name: "Yavru", species: "Kedi", age: "0.33" }), { status: "error" }, KAYIT_SECENEGI);
   });
 
   it("KARŞIT: yıl biriminde '2,5' → '2.5'; '51' yıl hata; 600 ay = 50 yıl geçer", async () => {
@@ -240,11 +244,11 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     fireEvent.press(u.getByTestId("hasta-yas-birimi-ay"));
     await ciftTikPayi();
     await act(async () => { fireEvent.press(u.getByText(i18n.t("ayarlar.kaydet"))); });
-    expect(mockApiPost).toHaveBeenLastCalledWith("/patients", expect.objectContaining({ age: "50" }), { status: "error" });
+    expect(mockApiPost).toHaveBeenLastCalledWith("/patients", expect.objectContaining({ age: "50" }), { status: "error" }, KAYIT_SECENEGI);
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: düzenlemede '36' ay = kayıtlı 3 yıl → yaş DEĞİŞMEDİ, gönderilmez", async () => {
     mockKip = VET;
     liste([HASTA("h1", "Mia", { age: "3" })]);
@@ -314,6 +318,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
       "/patients",
       expect.objectContaining({ name: "Petri-2", species: i18n.t("hasta.form.turPetri"), breed: "HeLa", owner: i18n.t("hasta.form.grupKontrol"), vet_contact: "24 saat inkübasyon", age: "", weight: "" }),
       { status: "error" },
+      KAYIT_SECENEGI,
     );
   });
 
@@ -328,7 +333,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK (kayıt bozulmaz): araştırmada eski kaydın gizli yaş / kilo değeri düzenlemede GÖNDERİLMEZ (korunur)", async () => {
     mockKip = ARASTIRMA;
     liste([HASTA("o9", "Eski", { age: "3", weight: "4" })]);

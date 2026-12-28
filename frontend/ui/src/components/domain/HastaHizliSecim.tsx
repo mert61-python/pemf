@@ -4,7 +4,7 @@
  * kapanınca seçici 480 px yukarıdaydı. Başlat'ın HEMEN üstünde son 3 kayıt (sunucu sırası yeniden eskiye) + [Hasta ekle] + kapat; seçince
  * hasta seçilir, Başlat'a bir kez daha basılır (başlatma kendiliğinden YAPILMAZ — değer onayı / kapı aynı yol).
  * KAPSAM: seçicinin kuralı AYNEN — `effectiveScope` + `inScope` (D2.68 · Y103 fail-closed · Y115); yapısal kapı `/patients` okuyan her dosyada
- * `inScope(` arar (tests/test_kapsam_sahipligi.py).
+ * `inScope(` arar (frontend/ui/tests/test_kapsam_sahipligi.py).
  */
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -30,7 +30,7 @@ export const HIZLI_SECIM_SAYFASI = 30;
 export function HastaHizliSecim({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
   const { setSelectedPatient } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc();
+  const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   const op = useOperatorOptional();

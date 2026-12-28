@@ -107,7 +107,7 @@ beforeEach(async () => {
   seans = { isActive: true, durationSec: 1800, elapsedSec: 60 };
 });
 afterEach(() => {
-  h.unmount();
+  h?.unmount(); // kancayı kurmayan test tek başına (`-t`) koşunca da iddiasıyla geçer / kalır
   jest.useRealTimers();
 });
 
@@ -361,7 +361,7 @@ describe("DA-30 / INC-D-81 (2): seans izleme hizmeti ÇALIŞMIYORSA bağlantı h
   });
 
   it("KRİTİK: Ayarlar satırı bağlantı haberini yalnız ayar açıkken vaat eder (TR + EN)", () => {
-    expect([trBildirim.ayar.seans, enBildirim.ayar.seans]).toEqual(["Seans (bitti, 2 dk kaldı, kabin sensörü)", "Session (finished, 2 min left, cabin sensor)"]);
+    expect([trBildirim.ayar.seans, enBildirim.ayar.seans]).toEqual(["Seans (bitti, 2 dk kaldı, AI Pro kendiliğinden durdu, kabin sensörü)", "Session (finished, 2 min left, AI Pro stopped on its own, cabin sensor)"]);
     expect(trBildirim.ayar.seansBaglantili).toContain("telefon bağlantısı");
     expect(enBildirim.ayar.seansBaglantili).toContain("phone connection");
   });

@@ -10,7 +10,7 @@ import numpy as np
 
 
 def _ct():
-    from ai_hub.cv_ortak import coord_transform as ct
+    from pemf_ai.cv_ortak import coord_transform as ct
 
     return ct
 

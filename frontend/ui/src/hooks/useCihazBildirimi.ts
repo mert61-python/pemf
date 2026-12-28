@@ -86,14 +86,14 @@ export function useCihazBildirimi(canli: CanliBildirimKaynagi, mod: ExpoBildirim
   // DA-27 (INC-D-82 GUV-2): sunucu `elapsedSec`i yalnız alan ölçümü değişince yeniler → sensörsüz seansta donar; gelişten bu yana geçen eklenir.
   const kalanSn = seansSuruyor && seans.durationSec > 0 ? seans.durationSec - (gecenSn(seans, Date.now() / 1000) ?? 0) : null;
   const izleniyor = useSessionWatch({
-    enabled: arkaPlan && mod !== null && sessionWatchSupported() && cihazBildirimiAlirMi(etkinProfil(), "BLD-9"),
-    sessionRunning: seansSuruyor, remainingSec: kalanSn, inForeground: onPlanda, t,
+    enabled: arkaPlan && mod !== null && sessionWatchSupported() && cihazBildirimiAlirMi(etkinProfil()),
+    sessionRunning: seansSuruyor, remainingSec: kalanSn, clockRunning: !seansSuruyor || seans.sureIsliyor !== false, inForeground: onPlanda, t,
     canNotify: async () => (await izinDurumu(mod)) === "verildi",
   });
   useBaglantiBildirimi({ acik: izleniyor, bagli: wsConnected, seansSuruyor, onPlanda, t, gonder, kalanSn, kaldir: (kimlik) => bildirimKaldir(kimlik, mod) });
   useYeniSurumBildirimi({
     onPlanda, t, gonder,
     mesgul: seansSuruyor || donanimBelirsiz === true || (gercek.coils ?? []).some((c) => c.running),
-    istenir: mod !== null && tercihRef.current.bilgi && cihazBildirimiAlirMi(etkinProfil(), "BLD-11"),
+    istenir: mod !== null && tercihRef.current.bilgi && cihazBildirimiAlirMi(etkinProfil()),
   });
 }

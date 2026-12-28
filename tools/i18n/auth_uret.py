@@ -69,7 +69,7 @@ def js_metni(kok: Path) -> str:
     govde = json.dumps(katalog, ensure_ascii=False, indent=2, sort_keys=True).replace("\n", "\n  ")
     return (
         "// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: frontend/ui/src/i18n/{tr,en}/authSayfa.json · Üreteç: tools/i18n/auth_uret.py\n"
-        "// (katalog / bayrak ile bu dosya ayrışırsa tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)\n"
+        "// (katalog / bayrak ile bu dosya ayrışırsa tools/i18n/tests/test_i18n_auth_sayfa.py ve `bayrak.py --denetle` kırmızı.)\n"
         + CALISMA_ZAMANI
         % {"katalog": govde, "bayrak": "true" if bayrak_acik(kok) else "false"}
     )

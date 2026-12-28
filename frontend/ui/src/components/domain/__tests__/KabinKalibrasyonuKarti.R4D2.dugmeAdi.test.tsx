@@ -2,7 +2,7 @@
  * R4-D.2 (istem 120 R2 · 2.4.1 R4 mercek D, ORTA): Doğrula karesinde plaka yanlış ayrılınca sunucu iletisi (`ai.kalibrasyon.plakaGeometri`)
  * "'Yeniden çek'e basın" diyordu — kartta böyle bir düğme YOK. SÖZLEŞME: iletide tırnak içinde anılan düğme, ileti görünürken kartta
  * GERÇEKTEN bir düğme (accessibilityRole="button") olarak durur ve basılınca yeni kare alınır. İleti metni sunucunun GERÇEK kataloğundan
- * (`backend/server/src/pemf_backend/i18n/<dil>.json`) — sözleşme kopya metne değil kaynağa bağlı. Pytest eşi `tests/test_R4D2_ileti_DUGME_adi_arayuzde_VAR.py`.
+ * (`backend/server/src/pemf_backend/i18n/<dil>.json`) — sözleşme kopya metne değil kaynağa bağlı. Pytest eşi `backend/server/tests/test_R4D2_ileti_DUGME_adi_arayuzde_VAR.py`.
  */
 import { act, fireEvent, render } from "@testing-library/react-native";
 

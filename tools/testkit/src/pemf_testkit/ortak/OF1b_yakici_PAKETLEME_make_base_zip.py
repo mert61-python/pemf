@@ -25,10 +25,10 @@ EXE, SLA = sp.EXE_REL, sp.SLA_REL
 def _sahte_dist(tmp: Path) -> Path:
     """`test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA._sahte_dist` düzeni (paketleme doğrulamasının aradığı asgari ağaç)."""
     d = tmp / "dist" / "PEMF_Backend"
-    for alt in ("ai_hub", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
+    for alt in ("pemf_ai", "frontend/dist", "bin/mosquitto", "torch", "ai_models/ai_hub/inference_cat_organ/models"):
         (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
     (d / "PEMF_Backend.exe").write_bytes(b"EXE")
-    (d / "_internal" / "ai_hub" / "model.pyd").write_bytes(b"PYD")
+    (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
     (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>", encoding="utf-8")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH")
@@ -46,7 +46,7 @@ _ICERIK = {
 
 def _kaynak_ve_liste(tmp: Path, icerik: dict[str, bytes] | None = None, izin: bool = True) -> tuple[Path, Path]:
     """S-OF.7: sahte sabit liste varsayılan olarak yeniden dağıtım İZİNLİ (bu dosyanın kolları paketlemenin kendisini ölçer); izinsiz kol
-    `tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py`."""
+    `tools/build/tests/test_OF1_SOF7_SEGGER_izni_yakici_YAYIN_paketine_girmez.py`."""
     icerik = dict(_ICERIK if icerik is None else icerik)
     kaynak = tmp / "stm32prog"
     for rel, b in icerik.items():

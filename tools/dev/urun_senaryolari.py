@@ -75,7 +75,7 @@ def _bos_loopback_portu() -> int:
     """İşletim sisteminin verdiği BOŞ loopback portu (build AI kapısının `Get-BosLoopbackPortu` deseni).
 
     ⚠️ İG-9.84 (D5): eskiden 8201'den başlayan SABİT bir sayaç vardı; portu tutan yetim / elle açılmış bir backend varken
-    senaryo kendi EXE'si hiç açılmasa da YABANCININ yanıtını ölçüyordu. Kapı: tests/test_urun_senaryolari_saglik_KENDI_COCUGU_IG984.py"""
+    senaryo kendi EXE'si hiç açılmasa da YABANCININ yanıtını ölçüyordu. Kapı: tools/dev/tests/test_urun_senaryolari_saglik_KENDI_COCUGU_IG984.py"""
     for _ in range(20):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.bind(("127.0.0.1", 0))
@@ -110,7 +110,7 @@ def bayat_ikili_nobeti() -> None:
     # ⚠️ D5.54 (B-10.99): turetme eskiden YALNIZ `backend/server/src/pemf_backend/database/` idi + elle yedi dosya — `services/`, `controllers/`,
     # `utils/`un geri kalani, `headless_core.py` vb. degisip ESKI EXE'ye karsi olculse nobet yine SESSIZCE geciyordu.
     # Artik EXE'ye giren backend agacinin TAMAMI: `backend/server/src/pemf_backend/**/*.py`.
-    # Kapi: tests/test_urun_senaryolari_olcum_kapilari_D5_54.py
+    # Kapi: backend/server/tests/test_urun_senaryolari_olcum_kapilari_D5_54.py
     izlenen = sorted(
         p.relative_to(GUII).as_posix() for p in (GUII / "backend" / "server" / "src" / "pemf_backend").rglob("*.py")
     )

@@ -15,7 +15,7 @@ Her çağrı satır olarak kaydedilir (`cagrilar`): betiğin çağrılarının K
 kasaya gitmiş olurdu). Python tarafı kayıtçıyı TAM YOLLA çağırır (`cmdkey`) — Windows CreateProcess System32'yi PATH'ten
 ÖNCE arar, yalın "cmdkey" GERÇEK aracı bulurdu; Python'dan yalın `cmdkey` süreci başlatılırsa test KIRMIZI (bekçi).
 DEV-C3 (D1B §8 #10 · D1C §7 #16): bekçi tüm süreç başlatma yollarında (Popen tabanı + os.system/spawnv/startfile), `kur`
-PATH çözümünü kanıtlar; kapı `tests/test_kayitci_cmdkey_GERCEK_kasaya_gitmez_DEV_C3.py`.
+PATH çözümünü kanıtlar; kapı `backend/server/tests/test_kayitci_cmdkey_GERCEK_kasaya_gitmez_DEV_C3.py`.
 """
 
 from __future__ import annotations

@@ -18,15 +18,15 @@ BETIK = GUII / "tools" / "build" / "make_base_zip.py"
 def _sahte_dist(kok: Path) -> Path:
     """Betiğin YAPI DOĞRULAMA kapılarını geçen en küçük frozen-build taklidi."""
     d = kok / "dist" / "PEMF_Backend"
-    (d / "_internal" / "ai_hub").mkdir(parents=True)
+    (d / "_internal" / "pemf_ai").mkdir(parents=True)
     (d / "_internal" / "frontend" / "dist").mkdir(parents=True)
     (d / "_internal" / "bin" / "mosquitto").mkdir(parents=True)
     (d / "_internal" / "torch").mkdir(parents=True)
     (d / "_internal" / "ai_models").mkdir(parents=True)
 
     (d / "PEMF_Backend.exe").write_bytes(b"EXE-v1")
-    (d / "_internal" / "ai_hub" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "ai_hub" / "__init__.py").write_text("")  # kasıtlı muaf
+    (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
+    (d / "_internal" / "pemf_ai" / "__init__.py").write_text("")  # kasıtlı muaf
     (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH" * 100)

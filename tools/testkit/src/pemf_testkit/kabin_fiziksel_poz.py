@@ -24,7 +24,7 @@ def genis_aci_ic_parametre(ct):
 
 def fiziksel_poz(ct, cfg):
     """→ (CabinPose, R_kabin→kamera, kamera merkezi C [mm])."""
-    from ai_hub.cv_ortak.coord_transform import _axis_vec, _marker_to_cabin_R
+    from pemf_ai.cv_ortak.coord_transform import _axis_vec, _marker_to_cabin_R
 
     C = np.array(cfg.camera.fixed_position_cm, dtype=float) * 10.0
     hedef = np.array(cfg.camera.look_at_cm, dtype=float) * 10.0

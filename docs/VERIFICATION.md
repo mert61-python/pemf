@@ -13,10 +13,10 @@ cihaz/dış-kaynak gerektirir — aşağıdaki komutları **cihazda/panelde** ç
 | 3 | Supabase RLS canlı | ✅ **DOĞRULANDI (yeniden: 2026-09-13)** | 6 tablonun altısı da anon'a **401/42501**; RPC kapısı çalışıyor |
 | 4 | Cloudflare NAMED tünel | ⏳ **HÂLÂ ÖLÇÜLMEDİ** | ⚠️ 2026-09-13'te elle başlatılan backend'de `tunnelUrl` boştu ama o **launcher koşulu DEĞİL**. Doğru ölçüm: uygulamayı launcher'dan aç → `GET /api/health` → `tunnelUrl`. NAMED için Cloudflare token'ı gerekir (sahipte) |
 | 5 | Bağımlılık CVE | ✅ **düşük-riskli 3'ü YAPILDI** / ⛔ onnx+torch YAPILMAYACAK (sahip kararı 2026-09-21 · Ö.4-Y3) | ölçüldü: cryptography 50.0.0 · multipart 0.0.31 · zeroconf 0.149.0 |
-| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `tools/release/model_butunluk.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`tests/test_D3_45_AI_agirliklari_SURUMLU_SHA_manifesti_KAPISI.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
+| 6 | AI model bütünlüğü | ✅ **DOĞRULANDI (2026-09-13)** · **otomatik kapı (D3.45, 2026-10-25)** | `tools/release/model_butunluk.py` — gömülü paket **56/56 bayt-birebir**. Manifest `assets/models/ai_models_sha256.json` artık SÜRÜMLÜ (Y33); git'te izlenen 10 ağırlık HER test koşusunda ürünün doğrulayıcısıyla denetlenir (`backend/ai/tests/test_D3_45_AI_agirliklari_SURUMLU_SHA_manifesti_KAPISI.py`); takipsiz 46'sı ortamda varsa aynı çağrıda |
 | 6b | AI model **lisansı** | ⛔ YAPILMAYACAK | ⛔ **SAHİP KARARI 2026-09-21: YAPILMAYACAK.** Envanter işi kapatıldı; AGPL kalemi `docs/AGPL-KARARI.md`'de duruyor |
 | 7 | Yük/soak | ⚠️ **kısa koşu: RSS/DB temiz · HTTP kaydı yok · WS ÖLÇÜLMEDİ** / ⏳ uzun koşu | 25 dk: RSS +%0,9 (sızıntı YOK), DB sabit. ⚠️ **O koşu WS AÇMIYORDU** (B-9.26; `/ws` istemcisi 2026-09-30'da eklendi): WS kararlılığı o koşuda ÖLÇÜLMEDİ — yeniden koşulmalı. ⚠️ eski betik **MQTT** üzerinden → ESP kapalıyken hiçbir canlı yolu zorlamıyor; yerine `tools/dev/soak_http_ws.py`. 72 saatlik klinik koşusu sahipte |
-| 8 | KVKK anonimleştirme | ✅ **DOĞRULANDI** | `tests/test_kvkk_anonymization.py` — 6/6 (ölçüm 2026-10-28; ilk yazımda 3/3) + `.plain.bak` ACL fix |
+| 8 | KVKK anonimleştirme | ✅ **DOĞRULANDI** | `backend/server/tests/test_kvkk_anonymization.py` — 6/6 (ölçüm 2026-10-28; ilk yazımda 3/3) + `.plain.bak` ACL fix |
 | 9 | firmware `[FIX-1c]` duty geçişi | ⏳ donanım | Bench testi (aşağıda) — **YAYIN ÖNCESİ ZORUNLU** |
 | 16 | ~~STM reflash + doz kalibrasyonu~~ | ⛔ KALDIRILDI | doz kalibrasyonu silindi (sahip 2026-09-21); reflash → otomatik firmware güncellemesi |
 | 17 | **Donmuş EXE ürün senaryoları** | ✅ **DOĞRULANDI (son: 2026-09-20)** | `tools/dev/urun_senaryolari.py` — **48/48**. Sevk edilen ikiliyi çalıştırır; suit'in göremediği açılış sırasını ölçer (§17) |
@@ -42,7 +42,7 @@ kullanıcının kendi projesini **salt-okunur** probladı. Sonuç **5/5 geçti**
 
 ## ✅ 8 — KVKK anonimleştirme (bu ortamda DOĞRULANDI + gap kapatıldı)
 
-`tests/test_kvkk_anonymization.py` (bugün 6 test — 2026-10-28 ölçümü 6 passed; ilk yazımda 3): 5-yıl-inaktif hasta → PII `[ANONIM]` +
+`backend/server/tests/test_kvkk_anonymization.py` (bugün 6 test — 2026-10-28 ölçümü 6 passed; ilk yazımda 3): 5-yıl-inaktif hasta → PII `[ANONIM]` +
 `anonymized=1` + arama-indeksi temizlenir (eski adla bulunamaz); aktif hasta korunur; idempotent.
 
 **YENİ BULGU + FIX:** migration `.plain.bak` (tüm eski düz-metin DB) diskte **ACL'siz** kalıyordu →
@@ -111,7 +111,7 @@ Get-Content "C:\ProgramData\PEMF_System\PEMF_GUI\logs\backend_service.log" | Sel
 #    zaten DÜŞÜK ölçülmüştü (model klasörü yerel, ağdan girdi almıyor). Bu satır tarihsel kayıttır,
 #    iş listesi DEĞİLDİR — yeniden önermeyin.
 ..\python.exe -m pip install -U cryptography python-multipart zeroconf   # depo kökünden (guii/); gömülü build Python'ı
-..\python.exe -m pytest tests -q   # yeşil olmalı (bu ortamda doğrulandı) — kök README "Build Python'ı = gömülü"
+..\python.exe -m pytest -q   # yeşil olmalı (bu ortamda doğrulandı) — kök README "Build Python'ı = gömülü"
 ```
 
 ## ✅ 6 — AI model **bütünlüğü** (DOĞRULANDI) · ⛔ 6b **lisans** envanteri (YAPILMAYACAK)
@@ -220,7 +220,7 @@ ORANIYLA yeniden ölçekliyor ve kip başına klempliyor (`max_d_now`): bipolar 
 `((int32_t)g_tpp[i] - 1)`; ~~`g_tpp - 1 - DDS_DEAD_TIME_TICKS`~~ HG-2 öncesi formüldü (`DDS_DEAD_TIME_TICKS` KULLANIM DIŞI, 0).
 
 ⚠️ **BU DÜZELTME TEZGÂHTA ÖLÇÜLMEDİ.** Koşan şey C kodu değil, ISR'ın Python modelidir
-(`tests/test_firmware_frekans_artisi_duty.py`) — deponun kendi `test_firmware_stop_latency.py`
+(`firmware/tests/test_firmware_frekans_artisi_duty.py`) — deponun kendi `test_firmware_stop_latency.py`
 yaklaşımıyla aynı sınır. C kaynağındaki düzeltmenin VARLIĞINI ayrı bir yapısal kapı denetliyor ve
 mutasyonla doğrulandı, ama **hiçbiri tezgâh doğrulaması değildir**. Gerçek donanımda ölçülmeden
 yayınlanmasını önermiyorum.
@@ -282,7 +282,7 @@ aynısı: kullanıcı defalarca kodu kontrol ediyor.)
 
 **Depoda yapılanlar.** `backend/server/src/pemf_backend/database/supabase_devices.sql` penceresi 30 güne çıkarıldı (yalnız YENİ
 kurulumları etkiler) ve `frontend/ui/src/services/pairing.ts`in `default` mesajı iki sebebi birlikte
-söyleyecek şekilde dürüstleştirildi. Kapı: `tests/test_bayat_cihaz_gorunur.py` (10 mutasyonla
+söyleyecek şekilde dürüstleştirildi. Kapı: `backend/server/tests/test_bayat_cihaz_gorunur.py` (10 mutasyonla
 doğrulandı) — değişmez "**sunucu penceresi istemci `STALE_MS`inden GENİŞ olmalı**".
 
 **⚠️ ELLE YAPILACAK.** Yayında olan projede kurulum betiği **tekrar çalıştırılamaz**
@@ -326,7 +326,7 @@ sonundaki `savePWMState`). Yön fail-safe: resume başına en fazla 30 sn ERKEN 
    `duration>0` (süreli) seans + tek resume → kalan süre eski davranışla aynı (taban uygulanmaz;
    8266'da EEPROM artık resume'da da yazıldığı için kalan süre resume'lar arası KORUNUR).
 
-**Kod-düzeyi kilit:** `tests/test_plan_a_deadman.py` (A-1 TAMAMLAMASI bölümü — yorum-soyulmuş
+**Kod-düzeyi kilit:** `firmware/tests/test_plan_a_deadman.py` (A-1 TAMAMLAMASI bölümü — yorum-soyulmuş
 kaynakta sıra/taban kapıları + ayrıştırıcı model; mutasyonla doğrulandı). Koşan şey C kodu değil
 Python modelidir — bu bölüm tezgâhta ölçülmeden REFLASH yayınlanmamalı.
 
@@ -347,7 +347,7 @@ penceresindeyse boşta gelen 8 darbe sync'i kapatıyor, AYNI frekanslı sonraki 
 4. **Karşıt-kanıt (HG-3 asıl koruması bozulmadı):** STM bobin-1 100 Hz'deyken S3'ü 1 Hz MANUEL
    sürüşe al → seans İÇİNDE latch yine oluşmalı (`sync_disabled:true`, DC-yapışma önlenir).
 
-**Kod-düzeyi kilit:** `tests/test_s3_sync_dc_yapisma.py` ([4.3] bölümü — aktiflik semantiği modele
+**Kod-düzeyi kilit:** `firmware/tests/test_s3_sync_dc_yapisma.py` ([4.3] bölümü — aktiflik semantiği modele
 eklendi + ayrıştırıcı + yorum-soyulmuş yapısal kapı; mutasyonla doğrulandı).
 
 ## ✅ 13 — Kardeş-birim sözleşme paritesi (DONANIM BENCH) — SAHİP TEYİDİ 2026-08-20: reflash + tezgâh sorunsuz
@@ -371,7 +371,7 @@ nöbetçisi raporluyordu); (c) S3 `UPDATE` fazı yalnız `phase` anahtarı VARSA
    KORUNUR (eski firmware ikisini de 0°'a çekerdi). **Karşıt-kanıt:** `phase` AÇIK gönderilen update
    fazı değiştirmeli; fazsız TAZE start 0°'dan başlamalı.
 
-**Kod-düzeyi kilit:** `tests/test_esp_kardes_birim_paritesi.py` (yorum-soyulmuş yapısal kapılar +
+**Kod-düzeyi kilit:** `firmware/tests/test_esp_kardes_birim_paritesi.py` (yorum-soyulmuş yapısal kapılar +
 karşıt-kanıtlar; 4/4 mutasyonla doğrulandı). Koşan şey C değil — tezgâhta ölçülmeden REFLASH yayınlanmamalı.
 
 ## ⏳ 14 — İKİNCİ REFLASH DELTASI: crash-loop ikizi + ölü-yüzey kaldırma + LWT + tek-atımlık olaylar (DONANIM BENCH · S3+8266 REFLASH — STM DEĞİŞMEDİ)
@@ -402,7 +402,7 @@ reflash gerekir; STM32'ye dokunulmadı.
    --retained-only` → HİÇ retained offline KALMAMALI (eski: kalıyordu). E-stop ACK round-trip'i
    mdns penceresinde de teyit olmalı (backend "onay gelmedi" alarmı YOK).
 
-**Kod-düzeyi kilitler:** tests/test_sureli_crashloop_ikizi.py · test_olu_komut_yuzeyleri_kaldirildi.py ·
+**Kod-düzeyi kilitler:** firmware/tests/test_sureli_crashloop_ikizi.py · test_olu_komut_yuzeyleri_kaldirildi.py ·
 test_esp_lwt.py · test_s3_oneshot_kaybi.py (hepsi mutasyonla doğrulandı). C bu makinede
 derlenmediğinden İLK DERLEME Arduino IDE'de yapılacak — derleme hatası çıkarsa kaldırma
 turundaki artık-referans demektir (kapılar yakalamadıysa bildirin).
@@ -420,7 +420,7 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
     fotoğrafta kuyu konumu kabin DIŞINA düştü (−97 · −24 · +1096 cm). Eski (Z=0) düzlemle aynı
     fotoğraf (−2,3 · +7,7 · 0,0) cm veriyor.~~ ⚠️ **L1-7.4 · D1.100:** bu "sığ açı / kabin dışı" ölçümü HATALI POZUN
     ürünüydü (dönüşüm kamera orijinini döndürmüyordu); düzeltilmiş dönüşüm yatay düzlemi fiziksel pozda < 5 mm çözer
-    (`tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`). Bugünkü kabin T2B'de ölçüldü (aşağıda GÜNCEL).
+    (`backend/ai/tests/test_koordinat_donusumu_FIZIKSEL_poz_DOGRULUK_ve_RED.py`). Bugünkü kabin T2B'de ölçüldü (aşağıda GÜNCEL).
   · Fantom doz modelinin eğitim aralığı x −5,7…−3,1 · y −6,0…+6,1 · z −3,6…+4,0 cm — yani model
     kabin ORTASINA yakın duran bir fantomla eğitilmiş. Taban yerleşimi (y ≈ −24 cm) bu aralığın
     tamamen dışında kalır (arayüz bunu "eğitim aralığı dışında" diye yazar ama doğru çerçeve
@@ -446,13 +446,13 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
 > üstünde (`normal_axis_in_cabin: "+Y"`) · lens tavan camının üstünde, `fixed_position_cm: [2.75, 19.5, -12.25]`,
 > `to_marker_cm: 40.3` · petri `hedef_duzlem_cm: -17.2`. Petri deney yerinde **24/24 kuyu** (±1,3 cm) ölçüldü; fantom ölçülmedi.
 > Yukarıdaki 15 cm / 11×11 cm / `-20.0` değerleri ve aşağıdaki adım 1'in arka-duvar formülü (65×50×50) TARİHÇEDİR — güncel
-> yerleşim `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
+> yerleşim `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0. Bayrak yine **0** (Y145 — açma kararı sahibin).
 
-**Yapılacak ölçüm (seçenekler ve tablo: `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0.5):**
+**Yapılacak ölçüm (seçenekler ve tablo: `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0.5):**
 1. Kabin işaretini (15 cm, A4 ArUco) arka duvara DÜZ ve duvara PARALEL yapıştır (merkez sol
    duvardan 11 cm, tavandan 11 cm). YAPIŞTIRDIKTAN SONRA CETVELLE ÖLÇ ve gerçek değeri yaz:
    `qr_to_origin_cm = [32.5 - a, -(25 - b), -25]` (a = sol duvardan, b = tavandan cm);
-   `to_marker_cm`i de yeniden hesapla (kapı: tests/test_kabin_config_65x50x50.py).
+   `to_marker_cm`i de yeniden hesapla (kapı: backend/ai/tests/test_kabin_config_65x50x50.py).
 2. Hedef tepsisinin yüksekliğini ölç ve `hedef_duzlem_eksen: "Y"` + `hedef_duzlem_cm: <ölçülen>`
    yaz (varsayılan hâlâ eski davranış: `"Z"` / 0,0 — AI Hub tek-foto analizi bozulmasın diye).
 3. Kabinde bilinen bir noktaya (ör. tepsi merkezinden 10 cm sağa) hedef koy; Kontrol → AI Pro →
@@ -476,7 +476,7 @@ Kuyu — plan: `docs/arastirma-ai-pro-fantom-petri-plani.md`). Sürüş bilinçl
     "hedef görülmüyor" der; hedef geri konunca sürüş kendiliğinden devam eder.
   · ACİL DURDUR her aşamada bobinleri durdurur (seans tipinden bağımsız).
 
-**Kod-düzeyi kilitler (bunlar tezgâhın YERİNE GEÇMEZ):** tests/test_ai_pro_arastirma_bayragi.py ·
+**Kod-düzeyi kilitler (bunlar tezgâhın YERİNE GEÇMEZ):** backend/server/tests/test_ai_pro_arastirma_bayragi.py ·
 test_ai_pro_arastirma_saglayicilari.py · test_ai_pro_arastirma_gercek_pipeline.py ·
 test_ai_pro_frame_arastirma.py · test_koordinat_donusumu_karakterizasyon.py ·
 test_ai_pro_arayuz_profil_tablosu.py (hepsi mutasyonla doğrulandı).
@@ -511,7 +511,7 @@ devredildi — bkz. [`docs/stm32-uzaktan-guncelleme-plani.md`](stm32-uzaktan-gun
 > (`tools/dev/urun_senaryolari.py`) — bilinçli (Y2: klon / tezgâh backend'i karta yakmaz). Faz 3 commit'leri (2026-09-22)
 > son koşudan SONRADIR.
 
-**Betik:** `tools/dev/urun_senaryolari.py` · **Kapısı:** `tests/test_urun_senaryolari_kapisi.py`
+**Betik:** `tools/dev/urun_senaryolari.py` · **Kapısı:** `tools/dev/tests/test_urun_senaryolari_kapisi.py`
 
 ### Neden test suiti yetmiyor
 
@@ -581,7 +581,7 @@ suçlanmadan önce ölçüm aracı kanıtlanır.
 
 ### Takımın kendi kapısı
 
-`tests/test_urun_senaryolari_kapisi.py` (bugün 14 test — 2026-10-28 ölçümü; ilk 8'i mutasyonla kırmızı görüldü) betiği
+`tools/dev/tests/test_urun_senaryolari_kapisi.py` (bugün 14 test — 2026-10-28 ölçümü; ilk 8'i mutasyonla kırmızı görüldü) betiği
 **koşturmaz** — CI'da EXE yoktur. Koruduğu şey takımın güvenilirliği: senaryo sayısının sessizce
 küçülmemesi, **karşıt-kanıt** senaryolarının (A0 · B9b · C0 · C9) durması, bayat-ikili nöbetinin
 `main`'den çağrılması ve bayatlıkta gerçekten **durması**, senaryo kodlarının benzersizliği,

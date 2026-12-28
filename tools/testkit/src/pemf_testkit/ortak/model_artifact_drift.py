@@ -7,7 +7,7 @@ Kapı: test_C7_testkit_kok_ve_yalitim.py
 # `requirements.txt` içindeki sabit. Değişirse baseline yeniden ölçülmelidir.
 BEKLENEN_RUNTIME_SKLEARN = "1.7.2"
 # ── BASELINE ────────────────────────────────────────────────────────────────
-# `ai_hub/` altındaki (canlı çıkarım ağacı) her .pkl için serileştirme sürümü.
+# `pemf_ai/` altındaki (canlı çıkarım ağacı) her .pkl için serileştirme sürümü.
 # "-" = pickle'da `_sklearn_version` alanı yok (ör. XGBoost native booster) → sapma konusu değil.
 BASELINE = {
     "cat_disease/XGBoost.pkl": "-",

@@ -5,7 +5,7 @@
 /**
  * ODK8 (sahip 13 Kasım 2026: "ai pro kısmına frekans seçme de koy 76 100 107 147") — AI Pro panelinde FREKANS SEÇİCİ.
  * Varsayılan 100 Hz; seçilen frekans öneri isteğine (`frek_hz`) gider (backend mühüre yazar, `/start` karta o frekansı gönderir —
- * backend kapısı `tests/test_ODK8_AI_Pro_FREKANS_secimi_76_100_107_147.py`); onay penceresi mühürdeki frekansı gösterir.
+ * backend kapısı `backend/ai/tests/test_ODK8_AI_Pro_FREKANS_secimi_76_100_107_147.py`); onay penceresi mühürdeki frekansı gösterir.
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, AppNavProvider, PatientGate, AiProPanel, AiSpecApprovalModal + OdakOzeti,
  * apiClient. Sahte: fetch (öneri yanıtı gövdedeki frekansı mühüre yazar), Supabase, toast, canlı veri, kamera, `window.confirm`
  * (aparat: `AiProPanel.E15.hastaMuhru.web.test.tsx` ile aynı).
@@ -80,7 +80,7 @@ afterEach(async () => {
 
 async function kur(yumusak: boolean) {
   const sunucu = sahteSunucu([], (yol, govde, yontem) => {
-    if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: HASTALAR }];
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") return [200, { status: "success", data: HASTALAR }];
     if (yontem === "GET" && yol.startsWith("/ai/pro/status")) return [200, { active: false, localized: durum.localized }];
     if (yontem === "POST" && yol === "/ai/pro/propose") {
       const g = (govde || {}) as Record<string, unknown>;

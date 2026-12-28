@@ -39,7 +39,7 @@ def js_metni(kok: Path) -> str:
     govde = json.dumps(ui, ensure_ascii=False, indent=1, sort_keys=True)
     return (
         "// ÜRETİLMİŞ DOSYA — ELLE DÜZENLEMEYİN. Kaynak: launcher/i18n/{tr,en}.json → ui.* · Üreteç: tools/i18n/launcher_uret.py\n"
-        "// (K-6: katalog ile bu dosya ayrışırsa tests/test_i18n_launcher_altyapi.py kırmızı.)\n"
+        "// (K-6: katalog ile bu dosya ayrışırsa tools/i18n/tests/test_i18n_launcher_altyapi.py kırmızı.)\n"
         f"window.PEMF_I18N_KATALOG = {govde};\n"
     )
 

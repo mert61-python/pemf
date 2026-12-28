@@ -318,7 +318,7 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     ; (`veri_koku.txt` — yeniden kurulum aynı hasta veri kökünü bulsun) KORUNUR, ama `backend.port` SİLİNİR: PREUNINSTALL her yolda
     ; önce bobin E-stop'unu POST'ladı, sonra `taskkill /F /IM PEMF_Backend.exe` ile backend'i öldürdü → dosya ölü bir portun bayat
     ; ipucudur (işaretli dal aşağıda onu zaten siliyor). Yükseltmede (`/UPDATE`) hiçbir şey silinmez — launcher yeni backend'i
-    ; başlatınca dosyayı yeniden yazar. Kapı: tests/test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py.
+    ; başlatınca dosyayı yeniden yazar. Kapı: launcher/tests/test_YH_SYH2_sessiz_kaldirma_backend_port_SILINIR_veri_koku_KALIR.py.
     ${If} $UpdateMode <> 1
       Delete "$INSTDIR\backend.port"
     ${EndIf}
@@ -400,7 +400,7 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     DetailPrint "$(PEMF_veriSilIsaretsiz)"
     ; YH B2 · Y296 (sahip): etkileşimli kaldırmada kutu İŞARETSİZKEN de sessiz kaldırmanın (S-YH.2) aynısı — ölü backend'in bayat
     ; `backend.port`'u SİLİNİR, veri kökü kaydı (`veri_koku.txt`) ve indirilenler KALIR. Bu dala yükseltme (`/UPDATE`) GİRMEZ
-    ; (yukarıdaki `$UpdateMode = 1` dalı). Kapı: tests/test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py.
+    ; (yukarıdaki `$UpdateMode = 1` dalı). Kapı: launcher/tests/test_YH_Y296_etkilesimli_kaldirma_ISARETSIZ_backend_port_SILINIR.py.
     Delete "$INSTDIR\backend.port"
   ${EndIf}
   ; ── KVKK AÇIKLIĞI (2026-08-08) ────────────────────────────────────────────────────────────

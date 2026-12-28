@@ -15,7 +15,7 @@ const mockAlert = jest.fn();
 const mockStart = jest.fn(async (..._a: unknown[]) => true);
 let mockEposta = "v@x.com";
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async (yol: string) => (yol === "/patients" ? { data: [{ id: "p-9", name: "Fındık" }] } : null)),
+  apiGet: jest.fn(async (yol: string) => (yol.split("?")[0] === "/patients" ? { data: [{ id: "p-9", name: "Fındık" }] } : null)),
   apiPost: (...a: unknown[]) => mockApiPost(...a),
   platformAlert: (...a: unknown[]) => mockAlert(...a),
   platformConfirm: jest.fn(async () => true),

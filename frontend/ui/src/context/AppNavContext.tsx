@@ -89,6 +89,10 @@ interface AppNavValue {
    * (silme isteği sürerken tanıtım açılmış olabilir). "hepsi" = kayıtlı bütün hastalar (örnek hasta değil). Yalnız sağlayıcı varken.
    */
   silinenHastayiBirak?: (silinenler: readonly string[] | "hepsi") => void;
+  /** H4-2.2: düzenlenen hayvan ŞU AN hâlâ seçiliyse alanları tazelenir (iki dünyada); yanıt beklenirken başkası seçildiyse o kalır. */
+  refreshSelectedPatient?: (p: SelectedPatient) => void;
+  /** H4-2.2: seçimin işareti — istekten önce ve sonra AYNIYSA arada kimse seçim yapmamış, seçim düşmemiştir. */
+  selectionMark?: () => string;
   /**
    * AI Hub'dan Kontrol ekranına taşınan AI Pro HEDEF MODELİ ön-seçimi (Faz 3, araştırma).
    *
@@ -113,9 +117,13 @@ interface AppNavValue {
   /** DA-26: Ayarlar'ın AÇILIŞ bölümü isteği — TEK KULLANIMLIK (`gecmisSekmesiIste` ile aynı desen). */
   ayarBolumuIste?: (bolum: AyarBolumu | null) => void;
   ayarBolumuIstegiOku?: () => AyarBolumu | null;
-  /** BG24: kayıt sayfası YENİ KAYIT formu açık gelsin — TEK KULLANIMLIK (sayfa açılınca okur ve `false` ile temizler). `useYeniKayitAc`. */
-  yeniKayitIste?: (acik: boolean) => void;
+  /**
+   * BG24: kayıt sayfası YENİ KAYIT formu açık gelsin — TEK KULLANIMLIK (sayfa açılınca okur ve `false` ile temizler). `useYeniKayitAc`.
+   * DA-46: `returnBack` ise kayıttan sonra isteği yapan ekrana dönülür (`yeniKayitDonusu`: o ekranın rotası; dönüş yoksa null).
+   */
+  yeniKayitIste?: (acik: boolean, returnBack?: boolean) => void;
   yeniKayitIstegiOku?: () => boolean;
+  yeniKayitDonusu?: () => RouteKey | null;
 }
 
 /** Bir "dünyanın" (gerçek kullanım ya da TEK bir tanıtım) seçimleri — INC-A-60. */
@@ -152,9 +160,12 @@ export function AppNavProvider({
   navigateTo,
   children,
   profil,
+  route,
 }: {
   navigateTo: (route: RouteKey) => void;
   children: React.ReactNode;
+  /** DA-46: açık olan ekran — "Hayvan Ekle"den sonra buraya dönülür (verilmezse dönüş yok). */
+  route?: RouteKey;
   /** INC-A-56 (1): etkin profil — kendiliğinden seçim yalnız kendi profilinde görünür (verilmezse süzgeç yok: eski çizimler / testler). */
   profil?: import("@/context/UserModeContext").UserMode;
 }) {
@@ -178,8 +189,11 @@ export function AppNavProvider({
     setTanitimProfili(tanitimAcik ? { profil } : null);
   }
   const secim = !tanitimAcik ? gercekSecim : tanitimSecimi.nesil === tanitimNesli ? tanitimSecimi : BOS_SECIM;
+  const selectionSeq = useRef(0);
+  const selectionMark = useCallback(() => `${dunyaNo()}:${selectionSeq.current}`, []);
   const secimYaz = useCallback((yama: Partial<SecimHali>) => {
     const nesil = dunyaNo(); // çağrı ANINDAKİ durum (uçuşta kalan yanıt eski çizimden yazabilir)
+    selectionSeq.current += 1;
     if (nesil) setTanitimSecimi((o) => ({ ...(o.nesil === nesil ? o : BOS_SECIM), ...yama, nesil }));
     else if (!ornekKimlikMi(yama.hasta?.id)) setGercekSecim((o) => ({ ...o, ...yama }));
   }, []);
@@ -191,6 +205,11 @@ export function AppNavProvider({
     const birak = <T extends SecimHali>(o: T): T => (silinenSecili(o.hasta, silinenler) ? { ...o, hasta: null } : o);
     setGercekSecim(birak);
     setTanitimSecimi(birak);
+  }, []);
+  const refreshSelectedPatient = useCallback((p: SelectedPatient) => {
+    const refresh = <T extends SecimHali>(o: T): T => (o.hasta?.id && o.hasta.id === p.id ? { ...o, hasta: { ...o.hasta, ...p } } : o);
+    setGercekSecim(refresh);
+    setTanitimSecimi(refresh);
   }, []);
   const setAiProModeli = useCallback((aiProModeli: string) => secimYaz({ aiProModeli }), [secimYaz]);
   const { hasta: hamSecim, hastaProfili, aiProModeli } = secim;
@@ -207,9 +226,13 @@ export function AppNavProvider({
   const ayarIstegi = useRef<Record<number, AyarBolumu | null>>({});
   const ayarBolumuIste = useCallback((bolum: AyarBolumu | null) => { ayarIstegi.current[dunyaNo()] = bolum; }, []);
   const ayarBolumuIstegiOku = useCallback(() => ayarIstegi.current[dunyaNo()] ?? null, []);
-  const yeniKayitIstegi = useRef<Record<number, boolean>>({}); // BG24: aynı "dünya" ayrımı (tanıtımdaki istek gerçeğe taşınmaz)
-  const yeniKayitIste = useCallback((acik: boolean) => { yeniKayitIstegi.current[dunyaNo()] = acik; }, []);
-  const yeniKayitIstegiOku = useCallback(() => yeniKayitIstegi.current[dunyaNo()] ?? false, []);
+  // BG24: aynı "dünya" ayrımı (tanıtımdaki istek gerçeğe taşınmaz)
+  const yeniKayitIstegi = useRef<Record<number, { returnTo: RouteKey | null } | null>>({});
+  const yeniKayitIste = useCallback((acik: boolean, returnBack = false) => {
+    yeniKayitIstegi.current[dunyaNo()] = acik ? { returnTo: (returnBack && route) || null } : null;
+  }, [route]);
+  const yeniKayitIstegiOku = useCallback(() => !!yeniKayitIstegi.current[dunyaNo()], []);
+  const yeniKayitDonusu = useCallback(() => yeniKayitIstegi.current[dunyaNo()]?.returnTo ?? null, []);
   // ⚠️ O-A3.6 (2-B incelemesi): seçili hasta KİMLİĞE bağlıdır. Operatör değişince ya da kilitlenince (kimlik düşer) seçim
   // DÜŞER — eskiden kalıyordu: "Kilitle"den sonra önceki hekimin seçtiği hastaya kimliksiz (sahipsiz) analiz/seans
   // başlatılabiliyordu. Kimlik aynı kaldıkça seçim korunur (Kural 2: kimlik oturum e-postası, değişmez). Sağlayıcı yoksa
@@ -219,6 +242,7 @@ export function AppNavProvider({
   useEffect(() => {
     if (sonKimlik.current === kimlik) return;
     sonKimlik.current = kimlik;
+    selectionSeq.current += 1; // H4-2.2: önceki kimliğin uçuştaki kaydı yeni kimliğe seçim kurmaz
     setGercekSecim((o) => ({ ...o, hasta: null }));
     setTanitimSecimi((o) => ({ ...o, hasta: null })); // INC-A-60: tanıtımdaki seçim de düşer; kapanınca eski gerçek seçim geri GELMEZ
     gercekHafiza.current = {}; // AP-B1: önceki hekimin seçimleri yeni kimliğe taşınmaz
@@ -226,8 +250,8 @@ export function AppNavProvider({
   // DÜŞÜK fix: value'yu memoize et → her render'da yeni obje üretip tüm useAppNav tüketicilerini
   // gereksiz yere render etme (setSelectedPatient stabil setter, navigateTo stabil prop).
   const value = useMemo(
-    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku }),
-    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku],
+    () => ({ navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, refreshSelectedPatient, selectionMark, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku, yeniKayitDonusu }),
+    [navigateTo, selectedPatient, setSelectedPatient, silinenHastayiBirak, refreshSelectedPatient, selectionMark, aiProModeli, setAiProModeli, kontrolHafizasi, gecmisSekmesiIste, gecmisIstegiOku, ayarBolumuIste, ayarBolumuIstegiOku, yeniKayitIste, yeniKayitIstegiOku, yeniKayitDonusu],
   );
   return (
     <AppNavContext.Provider value={value}>

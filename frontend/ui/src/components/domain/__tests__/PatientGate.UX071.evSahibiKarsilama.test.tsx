@@ -102,7 +102,7 @@ describe("BG48 — hiç hayvan yokken parlak düğme 'Hayvan Ekle'", () => {
   it("KRİTİK BG24: 'Hayvan Ekle' hayvan sayfasını kayıt formu açık açar", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("kapi-ekle"));
-    expect(mockNav.yeniKayitIste).toHaveBeenCalledWith(true);
+    expect(mockNav.yeniKayitIste).toHaveBeenCalledWith(true, true); // DA-46: kayıttan sonra buraya dönülür
     expect(mockNav.navigateTo).toHaveBeenCalledWith("patients");
   });
 

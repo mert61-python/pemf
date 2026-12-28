@@ -65,11 +65,11 @@ async function ekran(liste: unknown[] | null, kip: Kip = VET) {
   return u;
 }
 
-/** SHP-10: üst şerit "Seç" + "Dışa aktar ▾"; menüde PDF · Excel · iki klasör (testID — metin kapsamı izler). */
+/** SHP-10: üst şerit "Seç" + "Dışa aktar ▾"; menüde PDF · Excel · klasör (testID — metin kapsamı izler). */
 const SEC = "gecmis-secim-kipi";
 const MENU = "gecmis-disa-aktar";
 const DISA = ["gecmis-disa-pdf", "gecmis-disa-csv"];
-const KLASOR = ["gecmis-rapor-klasoru", "gecmis-csv-klasoru"];
+const KLASOR = ["gecmis-klasor"];
 const varMi = (u: ReturnType<typeof render>, id: string) => u.queryByTestId(id) !== null;
 async function menuyuAc(u: ReturnType<typeof render>) {
   if (varMi(u, MENU)) await act(async () => { fireEvent.press(u.getByTestId(MENU)); });

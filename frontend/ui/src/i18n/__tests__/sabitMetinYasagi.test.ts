@@ -2,7 +2,7 @@
  * K-2 (jest tarafı) · SABİT METİN YASAĞI — arayüzde kapsam defterinde (`tools/i18n/kapsam.json`) `tamam` işaretli her TS / TSX dosyasında
  * kullanıcıya görünebilecek SABİT metin kalmaz (gerekçeli muaflar hariç). Çıkarıcı pytest tarafıyla AYNI: `tools/i18n/cikar_ts.cjs`
  * (TypeScript derleyici API'si). jest her koşuda TypeScript'e sahip olduğu için bu kapı ATLANMAZ (pytest tarafı node_modules yoksa
- * TS dosyalarını atlar — bkz. tests/test_i18n_sabit_metin_K2.py). Muaf kuralı `tools/i18n/kapsam.py::muaf_mi` ile AYNI: dosyanın
+ * TS dosyalarını atlar — bkz. tools/i18n/tests/test_i18n_sabit_metin_K2.py). Muaf kuralı `tools/i18n/kapsam.py::muaf_mi` ile AYNI: dosyanın
  * `muaf` listesi · `genelMuaf` (birebir) · `genelMuafDesen` (tam eşleşen düzenli ifade) · `durum: muaf` dosya.
  *
  * Aynı dosya çıkarıcının KENDİSİNİ de sınar (kör kapı olmasın): bilinen bir sabit metinli kaynak aday VERMELİ.

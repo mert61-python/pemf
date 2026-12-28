@@ -49,7 +49,7 @@ def surum_demeti(s: str) -> tuple[int, ...] | None:
 
     ⚠️ `update_manager._vtuple` ile AYNI semantik (etiketli sürümlerin sayısal ön-eki
     alınır). Orası backend'in güncelleme yolunda, burası uyum kararında; ikisinin aynı
-    şeyi görmesi ŞART. Kapı: `tests/test_surum_uyumu.py::test_semantik_update_manager_ILE_AYNI`
+    şeyi görmesi ŞART. Kapı: `backend/server/tests/test_surum_uyumu.py::test_semantik_update_manager_ILE_AYNI`
     """
     parcalar = str(s).strip().lstrip("vV").split(".")
     sayilar: list[int] = []

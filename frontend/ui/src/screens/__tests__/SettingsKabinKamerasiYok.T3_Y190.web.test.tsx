@@ -55,7 +55,7 @@ test("KRİTİK: backend bu makinedeyken de Ayarlar'da 'Kabin kamerası' kartı Y
   await s.bosalt(10);
   // B5 (E:G5b-5): Ayarlar bölümlü — "hiçbir yerde yok" iddiası BÜTÜN bölümlerin metnine bakar.
   const m = await tumBolumlerMetni(s);
-  expect(m).toContain("Veri Saklama Süresi"); // aparat: ekran gerçekten çizildi
+  expect(m).toContain("Yedek al / geri yükle"); // aparat: ekran gerçekten çizildi (saklama kartı DS-10 ile yalnız karar beklerken var)
   expect(m).not.toContain("Kabin kamerası");
   expect(m).not.toContain("Kameraları tara");
   expect(document.querySelector('[data-testid="kabin-kamerasi-tara"]')).toBeNull();

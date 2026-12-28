@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, ActivityIndicator, TextInput } from "react-native";
 import { Check, EllipsisVertical, FileText, StickyNote, Trash2, X } from "lucide-react-native";
 import { colors, spacing, typography, rs, radius, layoutMax, touch } from "@/theme/tokens";
@@ -12,7 +12,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useAcikForm } from "@/ogretici/acikForm";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { aramaEslesir } from "@/utils/aramaNormalize";
+import { searchableDates, splitBySearch } from "@/utils/searchTier";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/gecmisHastaSuzgeci";
 import { seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { hedefEtiketi, modEtiketi, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
@@ -49,6 +50,7 @@ import { canAccess } from "@/config/access";
 // Durum etiketi haritası / tarih / süre yardımcıları `utils/seansSatiri` (TEK KAYNAK — hasta sayfası UX-024 de kullanır); eski içe aktaranlar için
 // buradan yeniden dışa verilir.
 import { sahipYazisi } from "@/utils/hastaKimligi";
+import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
 export { seansSureMetni, seansTarihi, statusEtiketi };
 
@@ -70,8 +72,20 @@ export function gunGruplari<T extends SeansZamani>(liste: T[]): { gun: string; s
 export const GECMIS_YENILEME_MS = 30_000;
 /** INC-D-29: seans satırında ad / saat sütununun en az genişliği — uzun durum etiketi sığmazsa alt satıra iner. */
 export const GECMIS_AD_TABANI = 150;
-/** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `aramaEslesir`le). */
+/** BG8: yazma bu kadar durunca arama bütün geçmişte (sunucuda) yapılır; hasta süzgecinin sunucudan istediği en çok seans. */
+export const SEARCH_DELAY_MS = 300;
+const PATIENT_PAGE = 500;
+/** Sunucunun kabul ettiği en uzun arama. */
+const SEARCH_MAX = 200;
+/** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `searchTier`le). */
 const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
+
+/** Aynı seans iki sayfada da gelebilir (arama + liste) → kimlikle tekil, yeniden eskiye; yeni okunan satır eskisinin yerine geçer. */
+function mergeSessions(current: any[], incoming: any[]): any[] {
+  if (incoming.length === 0) return current;
+  const byId = new Map([...current, ...incoming].map((x) => [x.id, x]));
+  return [...byId.values()].sort((a, b) => Number(b.id) - Number(a.id));
+}
 
 export function TreatmentHistoryScreen() {
   const { t } = useTranslation();
@@ -85,6 +99,7 @@ export function TreatmentHistoryScreen() {
   // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("operatörünüzü seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   const { userMode, isExpert, isResearcher } = useUserMode();
+  const clinic = reportClinic(userMode, session?.profile); // DS-07
   // SG.G1: kapsam düğmesinin dili profile göre (araştırmada "Tüm Ekip"; liste zaten profile göre ayrı — `X-PEMF-Profil`).
   const SK = profilSozlugu({ researcher: !!isResearcher });
   // UX-013 (Y562): arama kutusu KENDİLİĞİNDEN dolmaz (eskiden Kontrol'de seçilen hastanın adı yazılıyordu — 13 seanstan 3'ü görünüyor, süzgeç
@@ -105,7 +120,8 @@ export function TreatmentHistoryScreen() {
   };
   const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   const silmeEngeli = (kayit: { operator_email?: string | null }): string | null =>
-    !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni();
+    /* istanbul ignore next -- ULASILAMAZ: kimliksizken satır çizilmez (D2.70 · Y103); kapı bilerek duruyor */
+    !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni(!isResearcher);
   const { showToast } = useToast();
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,11 +151,12 @@ export function TreatmentHistoryScreen() {
     else if (r?.status === "uzak") showToast(m.uzak(r.yol ?? ""), "info");
     else showToast(m.acilamadi(), "error");
   };
-  const csvKlasorunuAc = () =>
-    klasoruAc("/history/seans_csv_klasoru/ac", {
-      acildi: (yol) => t("seans.gecmis.csvKlasoruAcildi", { yol }),
-      uzak: (yol) => t("seans.gecmis.csvKlasoruUzak", { yol }),
-      acilamadi: () => t("seans.gecmis.csvKlasoruAcilamadi"),
+  // DS-08 (K-d43): menüde TEK "Klasörü aç" — ikisini de içeren `~/PEMF Vet`.
+  const openPemfVetFolder = () =>
+    klasoruAc("/history/pemf_vet_klasoru/ac", {
+      acildi: (yol) => t("seans.gecmis.klasorAcildi", { yol }),
+      uzak: (yol) => t("seans.gecmis.klasorUzak", { yol }),
+      acilamadi: () => t("seans.gecmis.klasorAcilamadi"),
     });
   const raporKlasorunuAc = () =>
     klasoruAc("/history/raporlar_klasoru/ac", {
@@ -154,51 +171,92 @@ export function TreatmentHistoryScreen() {
   };
   const indir = (url: string, ad: string) => downloadFileWithAuth(url, ad, showToast, { kaydedildi });
 
-  const fetchHistory = async () => {
-    setLoading(true);
+  // BG8: arama BÜTÜN geçmişte. Eskiden yalnız yüklenmiş 50 satırda aranıyordu: 13 seansı olan hasta "12" görünüyor, eksik olduğu
+  // söylenmiyordu. Yazılan metin (ya da hasta süzgecinin adı) `q` ile sunucuya gider; gelenler eldeki listeye EKLENİR ve ekranda aynı
+  // kuralla süzülür (yazarken anında; `q` bilmeyen eski sunucuda da çalışır). Hasta süzgecinde olağan ilk sayfa da kalır: adı sonradan
+  // değişen hastanın eski seansı kimlikle bulunur (INC-D-69).
+  const [allLoaded, setAllLoaded] = useState(false); // bütün geçmiş zaten ekranda → sunucuya sorulmaz
+  const typed = useDebouncedValue(searchQuery.trim().slice(0, SEARCH_MAX), SEARCH_DELAY_MS);
+  const wanted = hastaSuzgeci?.ad ?? (allLoaded ? "" : typed); // sunucuda aranacak metin
+  const searchPage = hastaSuzgeci === null && wanted !== ""; // sayfalama arama sonuçlarında mı, bütün listede mi
+  const [searching, setSearching] = useState(false);
+  const loadSeq = useRef(0); // geç gelen eski yanıt yeni listeyi EZMEZ
+  const cursor = useRef<unknown>(null);
+  const page = useCallback(
+    (limit: number, q: string, after?: unknown) => {
+      const params = [`limit=${limit}`];
+      if (q) params.push(`q=${encodeURIComponent(q)}`);
+      if (after !== undefined) params.push(`cursor=${after}`);
+      return apiGet<any[] | null>(`/history/?${params.join("&")}`, null);
+    },
+    [],
+  );
+
+  /** `all`: ilk sayfayı da yeniden okur ve listeyi baştan kurar (açılış, yenileme, arama silinince). Değilse yalnız arama. */
+  const load = useCallback(async (all: boolean, quiet: boolean) => {
+    const seq = ++loadSeq.current;
     setLoadError(false);
-    const data = await apiGet<any[] | null>(`/history/?limit=${PAGE_SIZE}`, null);
-    setToplamSeans(null);
-    if (Array.isArray(data) && data.length === PAGE_SIZE) {
-      apiGet<{ total_sessions?: number } | null>("/history/statistics", null).then((s) =>
-        setToplamSeans(typeof s?.total_sessions === "number" ? s.total_sessions : null),
-      );
-    }
+    if (all && !quiet) setLoading(true);
+    else setSearching(true);
+    const first = all ? await page(PAGE_SIZE, "") : null;
+    const failed = all && !Array.isArray(first);
+    const complete = Array.isArray(first) && first.length < PAGE_SIZE;
+    const found = wanted && !failed && !complete ? await page(searchPage ? PAGE_SIZE : PATIENT_PAGE, wanted) : [];
+    if (seq !== loadSeq.current) return;
     // ŞEKİL DOĞRULAMASI: `null` kontrolü tek başına yetmez — backend/proxy dizi OLMAYAN bir 2xx
     // gövdesi (ör. `{detail: ...}`, captive-portal yanıtı) dönerse `sessions.filter` TypeError
     // atıp ekranı beyaza düşürüyordu. Diziden başkasını "veri yok" say.
-    if (!Array.isArray(data)) {
+    if (failed || !Array.isArray(found)) {
       setLoadError(true);
       setSessions([]);
       setHasMore(false);
+      setAllLoaded(false);
     } else {
-      setSessions(data);
-      setHasMore(data.length === PAGE_SIZE);  // tam sayfa → daha fazlası olabilir
+      setSessions((once) => mergeSessions(first ?? once, found));
+      const paged = first && !(searchPage && !complete) ? first : found;
+      cursor.current = paged[paged.length - 1]?.id;
+      setHasMore(paged.length === PAGE_SIZE); // tam sayfa → daha fazlası olabilir
+      if (first) {
+        setAllLoaded(complete);
+        setToplamSeans(first.length === PAGE_SIZE ? null : first.length);
+        if (first.length === PAGE_SIZE) {
+          apiGet<{ total_sessions?: number } | null>("/history/statistics", null).then((s) =>
+            setToplamSeans(typeof s?.total_sessions === "number" ? s.total_sessions : null),
+          );
+        }
+      }
     }
     setLoading(false);
-  };
+    setSearching(false);
+  }, [page, searchPage, wanted]);
+  const fetchHistory = () => load(true, false);
 
-  // audit B-8.2: sonraki sayfa — cursor = yüklü SON seansın id'si (keyset). Büyük geçmişte yalnız
+  // Açılışta ve aranan değişince. Arama silinince / hasta süzgeci kalkınca liste baştan kurulur (arada eksik günler kalmasın).
+  const opened = useRef(false);
+  useEffect(() => {
+    void load(!searchPage || !opened.current, opened.current);
+    opened.current = true;
+  }, [load, searchPage]);
+
+  // audit B-8.2: sonraki sayfa — cursor = son okunan sayfanın SON seansının id'si (keyset). Büyük geçmişte yalnız
   // en yeni sayfayla sınırlı kalmadan tüm kayıtlara sayfalayarak eriş (offset yavaşlığı/kayması yok).
   const loadMore = async () => {
     // `loading` de kapıya dahil: tam yenileme uçarken sayfalama basılırsa, eski listenin son
     // id'siyle istenen sayfa yenileme bittikten SONRA eklenir → kopuk/yinelenen kayıtlar.
-    if (loading || loadingMore || !hasMore || sessions.length === 0) return;
+    if (loading || searching || loadingMore || !hasMore) return;
+    const seq = loadSeq.current;
     setLoadingMore(true);
-    const lastId = sessions[sessions.length - 1]?.id;
-    const data = await apiGet<any[] | null>(`/history/?limit=${PAGE_SIZE}&cursor=${lastId}`, null);
-    if (Array.isArray(data) && data.length > 0) {
-      setSessions((prev) => [...prev, ...data]);
-      setHasMore(data.length === PAGE_SIZE);
-    } else {
-      setHasMore(false);
-    }
+    const data = await page(PAGE_SIZE, searchPage ? typed : "", cursor.current);
     setLoadingMore(false);
+    if (seq !== loadSeq.current) return; // bu arada başka şey arandı / liste yenilendi
+    if (!Array.isArray(data)) { showToast(t("seans.gecmis.yuklenemedi"), "error"); return; } // düğme durur: liste tamamlanmış gibi görünmez
+    if (data.length > 0) {
+      setSessions((prev) => mergeSessions(prev, data));
+      cursor.current = data[data.length - 1].id;
+    }
+    setHasMore(data.length === PAGE_SIZE);
+    if (!searchPage && data.length < PAGE_SIZE) setAllLoaded(true);
   };
-
-  useEffect(() => {
-    fetchHistory();
-  }, []);
 
   // İstem 110 R1 (tezgâh 09-12 A1): geçmiş AÇIKKEN biten seans "Aktif · 0 dk" kalıyordu — liste yalnız açılışta yükleniyordu (kayıt doğru,
   // görünüm bayat). Canlı veride seans AKTİF → BİTTİ geçişinde ve (yedek) listede aktif satır varken her `GECMIS_YENILEME_MS`'de liste
@@ -225,22 +283,20 @@ export function TreatmentHistoryScreen() {
     return () => clearInterval(id);
   }, [aktifSatirVar]);
 
-  const filteredSessions = sessions.filter((s) => {
+  const visible = sessions.filter((s) => {
     // "Benim Seanslarım" = operator_email eşleşen VEYA sahipsiz (eski/migrasyon) kayıtlar → hiçbiri kaybolmaz.
     // ⚠️ D2.70 (B-6.19 · Y103): kural burada KENDİ kopyasıyla yazılıydı (`scope === "mine" && myEmail`) — kimlik düşünce
     // tüm kliniğin seansları "Benim" görünüyordu. TEK KAYNAK `inScope`: kimliksizken kayıt yok (fail-closed).
     if (!inScope(s, scope, myEmail)) return false;
     if (hastaSuzgeci && seansHastaEslesmesi(s, hastaSuzgeci) !== "evet") return false; // INC-D-69 (1): ad değil KİMLİK
-    // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek"
-    // kaydı "ipek" ile aranınca bulunamıyordu. BURADAKİ ETKİ EN AĞIRI: süzme yalnız YÜKLENMİŞ
-    // sayfalar üzerinde çalışır, dolayısıyla hekim "bu hastanın geçmişi yok" sonucuna varıyor ve
-    // PDF/CSV dışa aktarımı `filteredSessions` üzerinden gittiği için BOŞ/EKSİK rapor üretiliyordu.
-    return (
-      aramaEslesir(s.patient_name, searchQuery) ||
-      aramaEslesir(s.patient_notes, searchQuery) ||
-      aramaEslesir(s.session_date, searchQuery)
-    );
+    return true;
   });
+  // BG13: önce tam eşleşenler, altında yalnız harfleri benzeyenler. PDF / Excel / seçim ekranda GÖRÜNENİ (ikisini de) kapsar.
+  const { exact, similar } = splitBySearch(visible, searchQuery, (s) => [s.patient_name, s.patient_notes, ...searchableDates(s.session_date)]);
+  const filteredSessions = [...exact, ...similar];
+  // GEÇ GELEN VERİ: yazılan metnin sunucu yanıtı henüz gelmedi → sayı da "eşleşme yok" da yazılmaz.
+  const text = searchQuery.trim().slice(0, SEARCH_MAX);
+  const searchPending = hastaSuzgeci === null && !allLoaded && text !== "" && (searching || text !== typed);
 
   // INC-D-69 (1): kimliği yazılmamış, adı birden çok hastada geçen eski seanslar listeye (ve PDF / Excel'e) GİRMEZ — sayısı söylenir.
   const belirsizSeans = hastaSuzgeci
@@ -274,7 +330,7 @@ export function TreatmentHistoryScreen() {
       platformAlert(t("seans.gecmis.cokKayit"), t("seans.gecmis.pdfSinir", { adet: list.length, enCok: PDF_MAX }));
     }
     const sessionIds = list.slice(0, PDF_MAX).map(s => s.id).join(",");
-    indir(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${sessionIds}`, `PEMF_Rapor_${list.length}_seans.pdf`);
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${sessionIds}`, clinic), `PEMF_Rapor_${list.length}_seans.pdf`);
   };
 
   // KVKK (#49): CSV artık aktif KAPSAM+ARAMA'yı onurlandırır (eskiden filtreyi yok sayıp TÜM
@@ -324,7 +380,7 @@ export function TreatmentHistoryScreen() {
 
   // YS2 e (B8): "20 seans"; süzgeç / arama / yüklenmemiş sayfa varsa "x / y seans gösteriliyor". Kimliksizken (kayıt gösterilmez,
   // Y103) sayı da yazılmaz.
-  const toplam = toplamSeans ?? (hasMore ? null : sessions.length);
+  const toplam = toplamSeans;
   const sayacMetni =
     !myEmail || toplam == null
       ? null
@@ -343,10 +399,10 @@ export function TreatmentHistoryScreen() {
       const kayit = sessions.find((x) => x.id === k);
       return !!kayit && silinebilir(kayit, silmeBaglami);
     });
-    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(), "error"); return; }
+    if (kimlikler.length === 0) { showToast(baskaHekimSilmeMetni(!isResearcher), "error"); return; }
     const ok = await platformConfirm(
       t("seans.gecmis.topluSilBaslik"),
-      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
+      t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi, !isResearcher) }),
       t("ortak.sil"), { tehlikeli: true },
     );
     if (!ok) return;
@@ -390,6 +446,29 @@ export function TreatmentHistoryScreen() {
   const bilgisayarda = backendBuMakinede();
   // INC-D-48: boşken yalnız klasör satırları (bilgisayarda) — menü düğmesi uzak istemcide boş listede hiç çizilmez.
   const menuVar = !gecmisBos || bilgisayarda;
+  const dayGroup = (g: { gun: string; seanslar: any[] }) => (
+    // INC-D-70 (DG-9 / PUI-10): bilgisayar saati geri alınıp düzeltildiyse aynı gün İKİ kez gelebilir → anahtar ilk seansla tekil.
+    <View key={`${g.gun}-${g.seanslar[0].id}`} style={styles.gun} testID={`gecmis-gun-${g.gun}`}>
+      <Text style={styles.gunBaslik} accessibilityRole="header">{g.gun}</Text>
+      <View style={styles.gunKutu}>
+        {g.seanslar.map((session) => (
+          <SessionRow
+            key={session.id}
+            session={session}
+            kimlik={myEmail}
+            onRefresh={fetchHistory}
+            onOpenDetails={() => setSelectedSessionId(session.id)}
+            silmeEngeli={silmeEngeli(session)}
+            secimModu={secim.secimModu}
+            secili={secim.secilimi(session.id)}
+            onSecimDegistir={() => secim.degistir(session.id)}
+            indir={indir}
+            clinic={clinic}
+          />
+        ))}
+      </View>
+    </View>
+  );
   const menudenSec = (eylem: () => unknown) => () => { setMenuAcik(false); void eylem(); };
 
   return (
@@ -450,20 +529,12 @@ export function TreatmentHistoryScreen() {
             </>
           )}
           {bilgisayarda ? (
-            <>
-              <MenuSatiri
-                etiket={t("seans.gecmis.raporKlasoru")}
-                onPress={menudenSec(raporKlasorunuAc)}
-                erisimEtiketi={t("seans.gecmis.raporKlasoruEtiketi")}
-                testID="gecmis-rapor-klasoru"
-              />
-              <MenuSatiri
-                etiket={t("seans.gecmis.csvKlasoru")}
-                onPress={menudenSec(csvKlasorunuAc)}
-                erisimEtiketi={t("seans.gecmis.csvKlasoruEtiketi")}
-                testID="gecmis-csv-klasoru"
-              />
-            </>
+            <MenuSatiri
+              etiket={t("seans.indir.klasoruAc")}
+              onPress={menudenSec(openPemfVetFolder)}
+              erisimEtiketi={t("seans.gecmis.klasorEtiketi")}
+              testID="gecmis-klasor"
+            />
           ) : null}
         </View>
       ) : null}
@@ -515,10 +586,13 @@ export function TreatmentHistoryScreen() {
           placeholderTextColor={colors.textMuted}
           value={searchQuery}
           onChangeText={setSearchQuery}
+          testID="gecmis-arama"
         />
       </View>
 
-      {!loading && !loadError && sayacMetni ? (
+      {searchPending && !loading ? (
+        <Text style={styles.sayac} testID="gecmis-araniyor">{t("seans.gecmis.araniyor")}</Text>
+      ) : !loading && !loadError && sayacMetni ? (
         <Text style={styles.sayac} testID="gecmis-sayac">{sayacMetni}</Text>
       ) : null}
 
@@ -531,7 +605,7 @@ export function TreatmentHistoryScreen() {
             <Text style={styles.btnOutlineText}>{t("ortak.tekrarDene")}</Text>
           </TouchableOpacity>
         </View>
-      ) : filteredSessions.length === 0 ? (
+      ) : filteredSessions.length === 0 ? (searchPending ? null : (
         <View style={styles.bosDurum}>
           <Text style={[styles.intro, { marginTop: spacing.md, flex: undefined, textAlign: "center" }]}>
             {!myEmail
@@ -559,7 +633,7 @@ export function TreatmentHistoryScreen() {
             </>
           ) : null}
         </View>
-      ) : (
+      )) : (
         <>
           {/* ⚠️ `gizliSayi`: geçmiş sayfalanarak gelir; yüklenmemiş kayıt varsa "Tümünü Seç"
               onları KAPSAMAZ. Sunucu toplam sayıyı vermiyor → gerçek sayı bilinmiyor; 1
@@ -581,28 +655,9 @@ export function TreatmentHistoryScreen() {
           {/* SHP-10 (Y550): kart ızgarası → GÜNE GÖRE GRUPLU LİSTE. Satıra dokun → var olan Seans Detayı (Mod, Hedef, Yoğunluk, notlar,
               bobinler orada). */}
           <View style={styles.liste}>
-            {gunGruplari(filteredSessions).map((g) => (
-              // INC-D-70 (DG-9 / PUI-10): bilgisayar saati geri alınıp düzeltildiyse aynı gün İKİ kez gelebilir → anahtar ilk seansla tekil.
-              <View key={`${g.gun}-${g.seanslar[0].id}`} style={styles.gun} testID={`gecmis-gun-${g.gun}`}>
-                <Text style={styles.gunBaslik} accessibilityRole="header">{g.gun}</Text>
-                <View style={styles.gunKutu}>
-                  {g.seanslar.map((session) => (
-                    <SessionRow
-                      key={session.id}
-                      session={session}
-                      kimlik={myEmail}
-                      onRefresh={fetchHistory}
-                      onOpenDetails={() => setSelectedSessionId(session.id)}
-                      silmeEngeli={silmeEngeli(session)}
-                      secimModu={secim.secimModu}
-                      secili={secim.secilimi(session.id)}
-                      onSecimDegistir={() => secim.degistir(session.id)}
-                      indir={indir}
-                    />
-                  ))}
-                </View>
-              </View>
-            ))}
+            {gunGruplari(exact).map(dayGroup)}
+            {similar.length > 0 ? <Text style={styles.gunBaslik} accessibilityRole="header" testID="gecmis-benzer">{t("hasta.liste.benzerYazilis")}</Text> : null}
+            {gunGruplari(similar).map(dayGroup)}
           </View>
         </>
       )}
@@ -710,6 +765,7 @@ function SessionRow({
   secili = false,
   onSecimDegistir,
   indir,
+  clinic,
 }: {
   session: any;
   /** Etkin kimlik (operatör): değişince açık not düzenlemesi kapanır (DA-35). */
@@ -722,6 +778,8 @@ function SessionRow({
   secili?: boolean;
   onSecimDegistir?: () => void;
   indir: (url: string, ad: string) => void;
+  /** DS-07: PDF başlığına basılacak klinik / kurum adı ("" = yazılmaz). */
+  clinic: string;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -764,7 +822,7 @@ function SessionRow({
   const saat = zaman === "" ? "" : saatMetni(zaman);
 
   const downloadPdf = () => {
-    indir(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
   };
 
   const handleSaveNotes = async () => {

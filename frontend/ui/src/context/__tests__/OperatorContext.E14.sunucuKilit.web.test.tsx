@@ -7,7 +7,7 @@
  * ===================================================================================================================
  * ÖLÇÜLEN KUSUR (aday İG-6.63, jest kaydı): "Kilitle" fazında sunucuya giden istek 0 — jeton yalnız istemciden siliniyor,
  * aynı jetonu tutan diğer kopyalar kilitlenen hekim adına yazmayı sürdürüyordu. Backend yarısı:
- * tests/test_operator_kilit_ucu_E14.py.
+ * backend/server/tests/test_operator_kilit_ucu_E14.py.
  *
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher ("Oturumu kilitle"), apiClient (başlığı ürün kurar).
  * Sahte yalnız `fetch` ve Supabase istemcisi. Kural: sunucu isteğinin başarısızlığı kilidi ENGELLEMEZ; seans sürerken

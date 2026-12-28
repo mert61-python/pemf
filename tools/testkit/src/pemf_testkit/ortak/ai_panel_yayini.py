@@ -6,6 +6,8 @@ Kapı: test_C7_testkit_kok_ve_yalitim.py
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from pemf_testkit import capraz
 
 np = capraz.paket_yoksa_atla("numpy")
@@ -71,6 +73,8 @@ class _SahtePetriSonuc:
 class _SahteFantomSonuc:
     def __init__(self):
         self.success = True
+        self.tumor_regions = [SimpleNamespace(bbox_px=(10, 12, 20, 16), centroid_px=(20.0, 20.0))]
+        self.healthy_regions = [SimpleNamespace(bbox_px=(40, 12, 20, 16), centroid_px=(50.0, 20.0))]
         self.error = None
         self.n_tumor = 1
         self.n_healthy = 1

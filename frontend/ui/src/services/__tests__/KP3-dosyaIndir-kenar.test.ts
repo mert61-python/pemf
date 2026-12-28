@@ -16,6 +16,7 @@ let mockPlatformOS = "web";
 jest.mock("react-native", () => ({ Platform: { get OS() { return mockPlatformOS; } } }));
 jest.mock("expo-file-system/legacy", () => ({
   cacheDirectory: "/tmp/",
+  makeDirectoryAsync: async () => undefined,
   downloadAsync: (...a: unknown[]) => mockDownloadAsync(...(a as [])),
   deleteAsync: (...a: unknown[]) => mockDeleteAsync(...(a as [])),
 }));
@@ -34,7 +35,11 @@ let toastlar: [string, string | undefined][] = [];
 const toast = (m: string, t?: "success" | "error" | "info") => { toastlar.push([m, t]); };
 const birakilan: string[] = [];
 
+/** BG92: aynı dosyanın ikinci isteği bir saniye yok sayılır → her test kendi saatinde koşar. */
+let clock = Date.now();
 beforeEach(() => {
+  clock += 60_000;
+  jest.spyOn(Date, "now").mockReturnValue(clock);
   toastlar = [];
   birakilan.length = 0;
   mockPlatformOS = "web";

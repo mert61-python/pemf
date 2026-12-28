@@ -8,7 +8,7 @@
 let mockMode: "veterinarian" | "researcher" = "veterinarian";
 let mockResearch = true;
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null),
+  apiGet: jest.fn(async (yol: string) => (yol === "/system/info" ? { moduleLockEnforced: true } : null)), // DS-11: kilidi uygulayan sunucu
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -93,11 +93,11 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
     expect(u.getAllByLabelText("Fantom Tümör").length).toBeGreaterThan(0);
   });
 
-  it("modül kartı ayrı işleve taşındı: eklenti kapısı rozeti AYNEN (etiket + dokununca plan penceresi)", () => {
+  it("modül kartı ayrı işleve taşındı: eklenti kapısı rozeti AYNEN (etiket + dokununca plan penceresi)", async () => {
     mockMode = "researcher";
     mockResearch = false;
     const u = render(<AiHubScreen />);
-    expect(u.getByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
+    expect(await u.findByLabelText("Fantom Tümör — araştırma eklentisi gerekli")).toBeTruthy();
     expect(u.queryByText(/^Kanser-araştırma modelleri/)).toBeNull(); // plan penceresi (UX-049 açıklaması da "eklentisiyle açılır" der)
     fireEvent.press(u.getAllByLabelText("Araştırma eklentisi gerekli")[0]);
     expect(u.getByText(/^Kanser-araştırma modelleri/)).toBeTruthy();

@@ -3,7 +3,7 @@
 """KIRMIZI SONRASI HIZLI DOĞRULAMA (istem 99 CH2 · Y438) — kırmızı CI koşusunun düşen testlerini birkaç dakikada yeniden koşturur.
 
 Kaynak: koşunun EN YENİ birleşik junit eseri (`pytest-junit-windows-latest`, `gh api`; yeniden koşturmada denemeler) ya da yerel bir junit (`--junit`). Kırmızı / hatalı
-her testcase pytest düğüm kimliğine çevrilir (`tests/<dosya>.py::[Sınıf::]ad`; xdist `@grup` soneki atılır; toplama hatası → dosya;
+her testcase pytest düğüm kimliğine çevrilir (`<test kökü>/<dosya>.py::[Sınıf::]ad`; xdist `@grup` soneki atılır; toplama hatası → dosya;
 boşluk taşıyan parametre kimliği → dosya). Sonra:
   --liste  düğümleri basar (varsayılan)
   --yerel  düğümleri `ci_kirmizi.txt`ye yazar ve BU depoda `python -m pytest @ci_kirmizi.txt -n auto --dist loadgroup -rfEs` koşar
@@ -15,7 +15,7 @@ Kullanım: python tools/ci/ci_kirmizi_tekrar.py (--kosu <run id> | --junit <dosy
 ÇIKIŞ: 0 tamam (kırmızı yoksa da 0 — "kırmızı yok") · 2 girdi okunamadı / gh yok · 3 dosyaya EŞLENEMEYEN kırmızı var (R4-E.1: koşudan
 sonra yeniden adlandırılmış / silinmiş test — adıyla listelenir, eşlenenler yine koşar; yeşil SAYILMAZ) · --yerel'de pytest'in çıkışı
 (pytest yeşilse ve eşlenemeyen varsa 3).
-Kapı: tests/test_ci_kirmizi_tekrar_CH2.py
+Kapı: tools/ci/tests/test_ci_kirmizi_tekrar_CH2.py
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ AZAMI_GIRDI = 8000
 
 
 def _dosya(sinif: str, kok: Path) -> tuple[str | None, list[str]]:
-    """junit classname → (depo yolu, sınıf zinciri). `tests.test_x.Sinif` → ('tests/test_x.py', ['Sinif'])."""
+    """junit classname → (depo yolu, sınıf zinciri). `tools.ci.tests.test_x.Sinif` → ('tools/ci/tests/test_x.py', ['Sinif'])."""
     parca = [p for p in sinif.split(".") if p]
     for n in range(len(parca), 0, -1):
         aday = "/".join(parca[:n]) + ".py"

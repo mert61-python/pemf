@@ -64,7 +64,7 @@ async def _get_auth_token(request: Request):
             )
         # ⚠️ E2-4.1 (2-E incelemesi · Ö.4-Y8): sır deposu soğuk / okunamazken `get_api_token` `icacls` (alt süreç, 10 sn zaman
         # aşımı) ve dosya G/Ç'si yapar; satır içi koşunca olay döngüsü donuyor, o sürede ACİL DURDUR dağıtılamıyordu (3 sn'lik
-        # icacls → 6,1 sn ölçüldü). Döngü dışında koşar. Kapı: tests/test_auth_uclari_SIR_hatasinda_ACIL_DURDUR_gecikmez_E2_4_1.py
+        # icacls → 6,1 sn ölçüldü). Döngü dışında koşar. Kapı: backend/server/tests/test_auth_uclari_SIR_hatasinda_ACIL_DURDUR_gecikmez_E2_4_1.py
         return {"token": await asyncio.to_thread(get_api_token)}
     except Exception:
         logging.exception("auth token endpoint hatasi")
@@ -209,7 +209,7 @@ _exchange_throttle: dict = {}  # Audit P3: trusted-IP -> {"fails","until"} (eski
 # INC-E-12 (R243 E:G4b2): SEC-1'in kaldırdığı login / reset / admin-code uçlarına ait `_throttle_*` yardımcıları, `_THROTTLE_*` sabitleri ve
 # `_safe_compare` (son çağıranları o uçlardı) SİLİNDİ — çağıransız gövdeler kapsam tabanını harcıyordu (Y439). Eşleştirme kodunun
 # karşılaştırması `eslesme.kodu_tuket`te; bu dosyada kalan TEK kısıtlama takas ucunun aşağıdaki kendi kovası.
-# Kapı: tests/test_INCE12_auth_router_OLU_yardimci_YOK.py
+# Kapı: backend/server/tests/test_INCE12_auth_router_OLU_yardimci_YOK.py
 
 
 def _exchange_bucket(ip: str) -> dict:
@@ -302,15 +302,39 @@ async def _exchange_code_for_token(request: Request):
 
 def _yeni_eslesme_bildir(kayit: dict) -> None:
     """TE-8 (Y529-3): HER yeni eşleşmede cihaz ekranında görünür UYARI bildirimi (iki dilde; kod / anahtar YOK) — sahibin haberi olmadan
-    cihaz eklenemesin. Günlük satırı `eslesme.eslestir`te ("Eşleştirildi: …", S-242.3 (e)). Bildirim takası ASLA düşürmez."""
+    cihaz eklenemesin. DS-05 (BLD-8): eşleşmiş telefonlara da gider (Güvenlik kanalı). Günlük satırı `eslesme.eslestir`te ("Eşleştirildi: …",
+    S-242.3 (e)). Bildirim takası ASLA düşürmez."""
     try:
         from pemf_backend.api import api_server
+        from pemf_backend.device import live_state
 
         ad = str(kayit.get("ad") or "") or "-"
         kimlik = str(kayit.get("kimlik") or "")[:8]
-        api_server._bildir(lambda d: ceviri.t("bildirim.yeniEslesme", dil=d, ad=ad, kimlik=kimlik), "warning")
+        api_server._bildir(
+            lambda d: ceviri.t("bildirim.yeniEslesme", dil=d, ad=ad, kimlik=kimlik),
+            "warning",
+            meta=live_state.cihaz_meta("BLD-8"),
+        )
     except Exception:
         logging.exception("yeni eslesme bildirimi gonderilemedi (eslesme TAMAM)")
+
+
+def _eslesme_kaldirildi_bildir(ad: str, kimlik: str) -> None:
+    """Y778 (2): eşleşmiş telefon silinince de cihaz ekranına ve ÖTEKİ telefonlara haber (Güvenlik kanalı; kaldırılanın soketi zaten
+    kapandı). `olay` cihaza özgü: bir dakika içinde önce eşleşip sonra kaldırılan cihazın iki haberi birbirine karışmaz. Kaldırmayı ASLA
+    düşürmez."""
+    try:
+        from pemf_backend.api import api_server
+        from pemf_backend.device import live_state
+
+        kisa = str(kimlik or "")[:8]
+        api_server._bildir(
+            lambda d: ceviri.t("bildirim.eslesmeKaldirildi", dil=d, ad=ad or "-", kimlik=kisa),
+            "warning",
+            meta=live_state.cihaz_meta("BLD-8", olay=f"kaldirildi:{kisa}"),
+        )
+    except Exception:
+        logging.exception("eslesme kaldirildi bildirimi gonderilemedi (kaldirma TAMAM)")
 
 
 def _istemci_cihaz_adi(ad) -> str:
@@ -398,13 +422,21 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
     if red is not None:
         return red
     # Çapraz köken (cihazdaki tarayıcıda açılmış kötü sayfa) "basit POST"la eşleştirme kaldıramasın: yalnız bilinçli JSON isteği
-    # (Sıfırla emsali `estop_mandalini_sifirla`; envanter kapısı tests/test_basit_POST_kabul_eden_uclar_ENVANTERI_D5.py).
+    # (Sıfırla emsali `estop_mandalini_sifirla`; envanter kapısı backend/server/tests/test_basit_POST_kabul_eden_uclar_ENVANTERI_D5.py).
     if (request.headers.get("content-type") or "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
     from pemf_backend.security import eslesme
 
+    def _kaldir():
+        # Y778 (2): haber cihazın ADINI söyler → ad silmeden ÖNCE okunur (okunamazsa kaldırma yine yapılır, haber adsız gider).
+        try:
+            ad = next((str(c.get("ad") or "") for c in eslesme.listele() if c.get("kimlik") == kimlik), "")
+        except Exception:
+            ad = ""
+        return eslesme.kaldir(kimlik), ad
+
     try:
-        kaldirildi = await asyncio.to_thread(eslesme.kaldir, kimlik)
+        kaldirildi, _ad = await asyncio.to_thread(_kaldir)
     except Exception:
         logging.exception("eslesme kaldirilamadi")
         return Response(
@@ -426,6 +458,7 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
         live_state.ws_eslesme_kapat(kimlik)
     except Exception:
         logging.exception("SHP-6: kaldirilan eslesmenin canli soketleri kapatilamadi (eslesme KALDIRILDI)")
+    _eslesme_kaldirildi_bildir(_ad, kimlik)
     return {"ok": True, "kimlik": kimlik}
 
 
@@ -583,7 +616,7 @@ async def _operators_lock(request: Request):
     Eskiden "Kilitle" jetonu yalnız istemciden siliyordu; jetonu elinde tutan her kopya (ikinci sekme, eski mobil)
     kilitlenen hekimin adına kayıt yazmayı sürdürüyordu (kayan TTL ile 47,9 sa — ölçüldü). Y89: mutlak üst ömür EKLENMEZ.
     Yetki = jetonun KENDİSİ: yalnız gönderilen jeton düşer, başka bir hekim kilitlenemez. ACİL DURDUR/STOP'a DOKUNMAZ.
-    Kapı: tests/test_operator_kilit_ucu_E14.py."""
+    Kapı: backend/server/tests/test_operator_kilit_ucu_E14.py."""
     from pemf_backend.security import operator_tokens
     from pemf_backend.security.auth import _operator_jetonu
 
@@ -600,7 +633,7 @@ async def _operators_remove(payload: _OperatorRemove, request: Request):
 
     # S-F2-2.3 (2-F incelemesi · Y123): iz kimin ÇIKARDIĞINI da taşır — istekte operatör jetonu varsa `cikaran`. Jeton çıkarmadan ÖNCE
     # çözülür (hekim kendini çıkarırsa jetonu aşağıda düşer); `operator_email` = çıkarılan hekim (anlamı değişmez); jetonsuz istek yazmaz.
-    # Kapı: tests/test_operator_cikarma_IZI_cikarani_tasir_SF223.py
+    # Kapı: backend/server/tests/test_operator_cikarma_IZI_cikarani_tasir_SF223.py
     cikaran = await asyncio.to_thread(_jeton_kimligi, request)
     ok = await asyncio.to_thread(get_auth_db().remove_operator, payload.email)
     if not ok:
@@ -625,4 +658,4 @@ async def _operators_remove(payload: _OperatorRemove, request: Request):
 # SEC-1 (Y572 · istem 137 OK1 `OLU-KOD.md` S-OK1.1 · R243 E:G4b): `POST /api/auth/register` · `/login` · `/reset` ve
 # `GET /api/auth/admin-code` KALDIRILDI — sahadaki 2.4.1 / 2.4.2 masaüstü + APK (kaynak, kurulu 2.4.2 demeti, PEMFVetClient.exe) ve
 # web hiçbirini çağırmıyordu (operatör girişi Supabase + cihaz PIN'i: `/api/operators/*`); ilk üçü KİMLİKSİZ (muaf) açık saldırı
-# yüzeyiydi. Bu commit tek başına geri alınabilir. Kapı: tests/test_SEC1_kullanilmayan_kimlik_uclari_KALDIRILDI.py
+# yüzeyiydi. Bu commit tek başına geri alınabilir. Kapı: backend/server/tests/test_SEC1_kullanilmayan_kimlik_uclari_KALDIRILDI.py

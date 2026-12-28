@@ -14,7 +14,7 @@
 --    tekrarlanan kod 0 — 6 cihaz, ölçüldü). Çakışmada `upsert_device` 23505 alır → cihaz yeni kod üretir (backend `sync_worker`).
 -- S3 (DÜŞÜK, yalnız ölçüm): bütün cihazlar 6 karakterde → `length in (6, 8)` KALIR (8 yaygınlaşınca ayrı istem).
 --
--- GERİYE UYUM (önce-kırmızı uyum testi: tests/test_LE1_f_supabase_ESLESME_sertlestirmesi.py): yayındaki istemciler resolve_device'ı
+-- GERİYE UYUM (önce-kırmızı uyum testi: backend/server/tests/test_LE1_f_supabase_ESLESME_sertlestirmesi.py): yayındaki istemciler resolve_device'ı
 -- ADLI parametreyle çağırır (`{p_code}` / `{p_device_id}`) → 3 parametreli sürüm varsayılanlarla aynı çağrıyı karşılar. ESKİ
 -- `(text, text)` aşırı yüklemesi KALDIRILIR (ikisi birden = PostgREST PGRST203 belirsizliği → HER çağrı düşerdi). Kod yolu birebir
 -- aynı (30 gün pencere, `length in (6, 8)`, büyük / küçük harf duyarsız). Kimlik yolu sırsız artık BOŞ döner — bilinçli (açığın kendisi):

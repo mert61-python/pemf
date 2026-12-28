@@ -3,7 +3,7 @@
  * OTB T-9 (ODM tezgâhı 19-11, seans 36) — AI Pro seans KAYDININ hedefi (`target_condition` = mühür etiketi, VERİ, Türkçe saklanır):
  * "Tüm petri" (TÜM PETRİ önerisi artık bütün plakayı mühürler), "Kuyu C2" (KUYUCUK), "Tümör T1" (fantom). Geçmiş kartı / seans detayı
  * `hedefEtiketi` ile basar → İngilizce arayüzde Türkçe kalıyordu. TR görünüm = ham değer (değişmez); tanınmayan serbest metin AYNEN.
- * Python karşılığı `seans_durum.py::hedef_etiketi` (tests/test_OTB_T9_*).
+ * Python karşılığı `seans_durum.py::hedef_etiketi` (backend/server/tests/test_OTB_T9_*).
  */
 import { act } from "@testing-library/react-native";
 import i18n from "i18next";

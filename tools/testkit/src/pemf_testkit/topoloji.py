@@ -3,7 +3,7 @@
 """BOBİN TOPOLOJİSİ — testler için TEK ÇIPA (literal bobin numarası YAZMA).
 
 ⚠️ BU DOSYA BİR TEST DEĞİL, YARDIMCIDIR (`capraz.py` deseni): adı `test_*` olmadığı için
-pytest onu TOPLAMAZ. Kapı testleri `tests/test_bobin_topolojisi.py` içindedir — sabitleri
+pytest onu TOPLAMAZ. Kapı testleri `backend/server/tests/test_bobin_topolojisi.py` içindedir — sabitleri
 buraya, iddiaları oraya koymanın sebebi tam bu: `topoloji.py` içine yazılan bir
 `test_...` fonksiyonu SESSİZCE hiç koşmaz (sahte yeşil).
 

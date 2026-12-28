@@ -16,20 +16,22 @@ import i18n from "i18next";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { CheckCircle2, PencilLine, XCircle } from "lucide-react-native";
 
+import { inResearchProfile } from "@/services/activeProfile";
 import { colors, radius, rf, rs, spacing, touch, typography } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 export type ReviewStatus = "" | "approved" | "rejected" | "corrected";
 
-/** Karar etiketi — çağrı anında katalogdan (dil değişince tazelenir). Bilinmeyen durum → boş dize. */
-export const reviewEtiketi = (durum: string): string =>
-  durum === "approved"
-    ? i18n.t("ai.pro.degerlendirme.hekimOnayladi")
-    : durum === "rejected"
-      ? i18n.t("ai.pro.degerlendirme.hekimReddetti")
-      : durum === "corrected"
-        ? i18n.t("ai.pro.degerlendirme.hekimDuzeltti")
-        : "";
+/** Karar etiketi — çağrı anında katalogdan ve etkin profilin diliyle (BG61: araştırmada "Araştırmacı onayladı"). Bilinmeyen durum → boş dize. */
+export const reviewEtiketi = (durum: string): string => {
+  const arastirma = inResearchProfile();
+  switch (durum) {
+    case "approved": return arastirma ? i18n.t("ai.pro.degerlendirme.arastirmaciOnayladi") : i18n.t("ai.pro.degerlendirme.hekimOnayladi");
+    case "rejected": return arastirma ? i18n.t("ai.pro.degerlendirme.arastirmaciReddetti") : i18n.t("ai.pro.degerlendirme.hekimReddetti");
+    case "corrected": return arastirma ? i18n.t("ai.pro.degerlendirme.arastirmaciDuzeltti") : i18n.t("ai.pro.degerlendirme.hekimDuzeltti");
+    default: return "";
+  }
+};
 
 const REVIEW_COLOR: Record<string, string> = {
   approved: colors.success,
@@ -73,6 +75,7 @@ export function AiReviewControls({
   onTaslakDegis?: (t: DegerlendirmeTaslagi) => void;
 }) {
   const { t } = useTranslation();
+  const arastirma = inResearchProfile();
   const [yerel, setYerel] = useState<DegerlendirmeTaslagi>({ mode: null, text: "" });
   const tas = taslak ?? yerel;
   const taslakYaz = (yeni: DegerlendirmeTaslagi) => (onTaslakDegis ? onTaslakDegis(yeni) : setYerel(yeni));
@@ -110,14 +113,14 @@ export function AiReviewControls({
         </View>
       ) : (
         <Text style={s.prompt}>
-          {t("ai.pro.degerlendirme.degerlendirilmedi")}
+          {arastirma ? t("ai.pro.degerlendirme.degerlendirilmediArastirma") : t("ai.pro.degerlendirme.degerlendirilmedi")}
         </Text>
       )}
 
       {mode ? (
         <View style={s.form}>
           <Text style={s.formLabel}>
-            {mode === "rejected" ? t("ai.pro.degerlendirme.redGerekcesi") : t("ai.pro.degerlendirme.dogruTeshis")}
+            {mode === "rejected" ? t("ai.pro.degerlendirme.redGerekcesi") : arastirma ? t("ai.pro.degerlendirme.dogruSonuc") : t("ai.pro.degerlendirme.dogruTeshis")}
           </Text>
           <TextInput
             style={s.input}
@@ -125,8 +128,8 @@ export function AiReviewControls({
             onChangeText={setText}
             multiline
             placeholder={mode === "rejected"
-              ? t("ai.pro.degerlendirme.redOrnek")
-              : t("ai.pro.degerlendirme.duzeltmeOrnek")}
+              ? (arastirma ? t("ai.pro.degerlendirme.redOrnekArastirma") : t("ai.pro.degerlendirme.redOrnek"))
+              : arastirma ? t("ai.pro.degerlendirme.duzeltmeOrnekArastirma") : t("ai.pro.degerlendirme.duzeltmeOrnek")}
             placeholderTextColor={colors.textSubtle}
             accessibilityLabel={mode === "rejected" ? t("ai.pro.degerlendirme.redGerekcesi") : t("ai.pro.degerlendirme.duzeltmeAciklamasi")}
           />

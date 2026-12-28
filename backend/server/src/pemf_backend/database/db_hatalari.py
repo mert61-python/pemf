@@ -25,7 +25,9 @@ Kullanim:
 
 from __future__ import annotations
 
+import errno
 import sqlite3
+from collections.abc import Iterator
 
 from pemf_backend.database.sqlcipher_util import import_sqlcipher
 
@@ -51,4 +53,40 @@ else:  # binding yok (duz-metin yol) -> yalniz sqlite3
 #: Duzlestirilmis hali:
 _DB_VEYA_RUNTIME = (*_DB_ERROR, RuntimeError) if isinstance(_DB_ERROR, tuple) else (_DB_ERROR, RuntimeError)
 
-__all__ = ["_DB_ERROR", "_DB_INTEGRITY", "_DB_OPERATIONAL", "_DB_VEYA_RUNTIME"]
+
+#: Windows: ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL (`errno` her zaman ENOSPC'ye çevrilmez).
+_DISK_FULL_WINERROR = (39, 112)
+
+
+class DiskSpaceCritical(RuntimeError):
+    """Kayıt DB'sinin yazma korkuluğu: disk boş alanı eşiğin altında (`TreatmentHistoryDB._ensure_write_guardrail`)."""
+
+
+def causes(e: BaseException | None) -> Iterator[BaseException]:
+    """İstisna ve zincirdeki nedenleri (dıştan içe; kendine dönen zincirde durur)."""
+    seen: set[int] = set()
+    while e is not None and id(e) not in seen:
+        seen.add(id(e))
+        yield e
+        e = e.__cause__ or e.__context__
+
+
+def disk_full(e: BaseException) -> bool:
+    """BG88: hatanın (ya da nedenlerinden birinin) gerçek nedeni dolu disk mi? Uçlar `common/user_errors.as_http` ile "diskte yer yok" der."""
+    return any(
+        isinstance(x, DiskSpaceCritical)
+        or (isinstance(x, OSError) and (x.errno == errno.ENOSPC or getattr(x, "winerror", None) in _DISK_FULL_WINERROR))
+        or (isinstance(x, _DB_ERROR) and "disk is full" in str(x).lower())
+        for x in causes(e)
+    )
+
+
+__all__ = [
+    "DiskSpaceCritical",
+    "causes",
+    "disk_full",
+    "_DB_ERROR",
+    "_DB_INTEGRITY",
+    "_DB_OPERATIONAL",
+    "_DB_VEYA_RUNTIME",
+]

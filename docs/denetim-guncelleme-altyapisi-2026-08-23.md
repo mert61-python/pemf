@@ -70,7 +70,7 @@ Sleep 1800
 launcher'ınkinden ayırt edemez. Yabancı bir `PEMF_Backend.exe` varken döngü asla `Break` etmez,
 34×500 ms boşa yanar ve yine 269. satır çalışır.
 
-**Neden mevcut test yakalamıyor:** `tests/test_inno_kurulum_bobin_guvenligi.py:71-79` yalnız
+**Neden mevcut test yakalamıyor:** `tools/build/tests/test_inno_kurulum_bobin_guvenligi.py:71-79` yalnız
 *sırayı* (`graceful < kill`) ve aradaki `Sleep`'i denetliyor. Servis-yok yolunda graceful'ün **hiç
 koşmadığını** görmüyor — bu regresyon testten geçer.
 
@@ -390,7 +390,7 @@ yüklendi (silme yok). Doğrulandı: HTTP 206, sha `9bce6a7dcf32`, 2.965.445 bay
   çevrimdışı dalda da başlıyor. Ağ geri gelince makine kendini toparlar.
 - **C6** — `apply_self_update` kurulum kilidini almıyordu (yıkıcı akışlar arasında **tek** kilitsiz
   akış). Kilit eklendi. ⚠️ Bu hata ikinci kez olduğu için kalıcı kapı yazıldı:
-  `tests/test_kurulum_kilidi_tum_akislarda.py` beş akışın hepsini parametrik denetler ve
+  `launcher/tests/test_kurulum_kilidi_tum_akislarda.py` beş akışın hepsini parametrik denetler ve
   `let _ = ...` (anında düşen bağ) tuzağını ayrıca ölçer.
 - **C9 + C11** — `yarim_takasi_kurtar` iki kesinti sınıfını görmüyordu: (a) yetim `runtime.new`
   disk kapısının istediği alanı işgal ediyordu → kalıcı "Yetersiz disk alanı"; (b) app-katmanı
@@ -469,7 +469,7 @@ eklendi, kanalın kaderi sahibin kararına bırakıldı.
 
 **C1 — profil paketi yasak-listesi.** Altı girdi eksikti (`installed_packages.json`,
 `install_id.txt`, `backup_dir.txt`, `runtime.new/old/bozuk`). ⚠️ Liste üç kez eskidiği için düzeltme
-yalnız girdi eklemek olmadı: `tests/test_profil_paketi_kok_dosyalari.py` artık **adları değil
+yalnız girdi eklemek olmadı: `launcher/tests/test_profil_paketi_kok_dosyalari.py` artık **adları değil
 kaynağı** ölçüyor — `install_root.join("...")` ile üretilen her kök girdisi ya listede olmalı ya da
 açıkça meşru sayılmalı (tek istisna `ai_models`). Kapının işlediği hemen kanıtlandı: C2 için yeni
 bir durum dosyası eklediğimde testi **anında kırmızıya döndü**. İzin-listesine geçilmedi —
@@ -483,7 +483,7 @@ Sınır dolunca yalnız otomatik kurulum durur; `needed()` **değişmez** (arız
 arızadan beterdir), bildirim çıkar ve elle "Onar" açık kalır.
 
 ⚠️ Mekanizmayı yazmak yetmiyor — bu depoda yazılıp bağlanmamış bir mekanizma daha önce sessiz
-no-op olarak kaldı (jeton). Bu yüzden `tests/test_runtime_geri_alma_dongusu_bagli.py` **üç bağlantı
+no-op olarak kaldı (jeton). Bu yüzden `launcher/tests/test_runtime_geri_alma_dongusu_bagli.py` **üç bağlantı
 noktasını birden** ölçüyor: geri almada sayaç artıyor mu, başarıda temizleniyor mu, kararda okunup
 arayüze yansıyor mu. Üçü de ayrı ayrı mutasyonla doğrulandı.
 

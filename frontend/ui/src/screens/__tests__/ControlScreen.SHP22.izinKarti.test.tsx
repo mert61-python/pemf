@@ -168,12 +168,14 @@ it.each([["başlatma", { starting: true, loading: true }], ["durdurma", { sessio
     expect(u.queryByText(neden())).toBeNull();
   });
 
-it("KRİTİK (XS-2): tanıtım açıkken kart YOK — örnek seanstan önce de sürerken de", async () => {
+it("KRİTİK (XS-2): seans yokken de tanıtım açıksa kart YOK; tanıtım kapanınca GELİR (kartı gizleyen tek neden tanıtım)", async () => {
   mockTanitim = true;
   const u = await bosta();
   expect(u.queryByText(neden())).toBeNull();
-  await seans(u, true);
-  expect(u.queryByText(neden())).toBeNull();
+  mockTanitim = false;
+  u.rerender(<ControlScreen />);
+  await bekle();
+  expect(u.getByText(neden())).toBeTruthy();
 });
 
 it("KRİTİK: seans kaydı olmadan bobin çalışıyorsa Seans ekranında kart HİÇ çizilmez (Ayarlar'daki düğmesiz hâli de değil)", async () => {

@@ -9,7 +9,7 @@
  * "30 mT" gösteriyordu. Reçetesiz kayıt "0 mT" yazıyordu.
  *
  * Veri ELLE YAZILMADI: `__fixtures__/kayitGorunumu.D189.json` GERÇEK uçlardan üretilir (bayatlık kapısı
- * `tests/test_D189_kayit_gorunumu_RECETE_kayit_OLCULEN_ayri.py`): reçete 1,5 mT; bobin 1 alanı 0,8 mT ölçer, bobin 2 ÖLÇMEZ
+ * `backend/server/tests/test_D189_kayit_gorunumu_RECETE_kayit_OLCULEN_ayri.py`): reçete 1,5 mT; bobin 1 alanı 0,8 mT ölçer, bobin 2 ÖLÇMEZ
  * (özet `field_avg: null`). GERÇEK: `TreatmentHistoryScreen`, `SessionDetailModal`, `DashboardScreen` + `LiveDataProvider`.
  * ⚠️ MUTASYON: herhangi bir görünümde "(kayıt)" etiketi kalkarsa, `field_avg` okunmazsa, ölçülmeyen alan 0 gösterilirse ya da
  * AI Pro duty'si yeniden mT okunursa KIRMIZI. Etiket render çıktısında aranır (yorumda değil).

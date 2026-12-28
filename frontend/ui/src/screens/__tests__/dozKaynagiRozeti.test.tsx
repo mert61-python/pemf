@@ -7,7 +7,7 @@
  * arayüz hiç okumuyordu — ekranda tek bir fark yoktu. Vet "Enflamasyon Azaltma" seçip 87 Hz
  * beklerken 77 Hz alıyor, farkı göremiyordu; seans kaydına da o hedef adı yazılıyordu.
  *
- * Sözlük tarafı (hangi hedef hangi dozu alır) `tests/test_literatur_hedef_sozlesmesi.py`'de
+ * Sözlük tarafı (hangi hedef hangi dozu alır) `frontend/ui/tests/test_literatur_hedef_sozlesmesi.py`'de
  * kilitli. BU dosya kablolamayı kilitler: kaynak neyse ekranda karşılığı görünsün.
  *
  * ⚠️ Düşüş yolunun KENDİSİ korunuyor: karşılıksız hedefte yine doz döner (seans engellenmez),

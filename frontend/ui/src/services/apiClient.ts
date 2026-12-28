@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { serviceConfig } from "@/services/config";
+import { activeProfile, setActiveProfile } from "@/services/activeProfile";
 import { Alert, Platform } from "react-native";
 import { emitToast } from "@/services/toastBridge";
 import { uygulamaIciOnay } from "@/services/onayKoprusu";
@@ -255,10 +256,7 @@ export function setOperatorToken(token: string | null): void {
  * bu yüzden güvenli-taban kapısına bağlı değildir.
  */
 export const PROFIL_BASLIGI = "X-PEMF-Profil";
-let _profilBasligi: string | null = null;
-export function setProfilBasligi(profil: string | null): void {
-  _profilBasligi = profil || null;
-}
+export const setProfilBasligi = setActiveProfile;
 
 /**
  * ARAYÜZ DİLİ (I18N · Y157–Y161): `X-PEMF-Dil: tr|en` HER istekte — sunucu iletileri, PDF ve AI metinleri bu dilde döner
@@ -336,7 +334,7 @@ export function authHeaders(): Record<string, string> {
     ...(_operatorToken && isSafeBackendBase(serviceConfig.apiBaseUrl)
       ? { "X-PEMF-Operator": _operatorToken } : {}),
     // SG.G1 / G2: etkin profil (bkz. setProfilBasligi) — görünüm ayrımı, kimlik değil.
-    ...(_profilBasligi ? { [PROFIL_BASLIGI]: _profilBasligi } : {}),
+    ...(activeProfile() ? { [PROFIL_BASLIGI]: activeProfile() as string } : {}),
     // I18N: etkin arayüz dili (bkz. DIL_BASLIGI) — her istekte.
     [DIL_BASLIGI]: etkinDilDegeri(),
   };

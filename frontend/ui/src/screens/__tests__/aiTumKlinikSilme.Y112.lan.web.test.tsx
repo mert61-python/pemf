@@ -5,7 +5,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Y112 (S-B2.4) — AI Geçmişi "Tüm Klinik" silmesi CİHAZ DIŞINDAN (LAN / telefon / tünel) yalnız KENDİ + SAHİPSİZ kayıtları siler
- * (backend: tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py); başka hekimlerinki dahil TAMAMI yalnız cihazın kendi
+ * (backend: backend/server/tests/test_ai_gecmisi_TUM_KLINIK_silme_kapsami_Y112.py); başka hekimlerinki dahil TAMAMI yalnız cihazın kendi
  * ekranından. Arayüz onay penceresi bunu SÖYLEMELİ: cihaz dışında "Kliniğin TÜM AI analiz geçmişi silinecek" demek yanlıştır
  * (operatör yapılmayacak bir silmeye onay verir ya da başka hekimlerin kayıtlarının gittiğini sanır).
  * Bu dosya sayfayı LAN adresinden açar (`@jest-environment-options` url — gerçek `window.location`; cihazın kendisi

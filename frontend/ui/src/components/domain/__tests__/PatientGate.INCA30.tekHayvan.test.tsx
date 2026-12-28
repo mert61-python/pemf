@@ -101,7 +101,7 @@ describe("INC-A-30 — ev sahibinde kapsamdaki TEK hayvan kendiliğinden seçili
   it("KARŞIT (Y103): kimliksizken liste İSTENMEZ, seçim YOK", async () => {
     mockOp.operatorEmail = "";
     await ciz();
-    expect(mockApiGet.mock.calls.filter((c) => c[0] === "/patients")).toHaveLength(0);
+    expect(mockApiGet.mock.calls.filter((c) => String(c[0]).startsWith("/patients"))).toHaveLength(0);
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
   });
 

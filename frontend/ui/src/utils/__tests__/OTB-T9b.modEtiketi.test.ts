@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * OTB T-9b (kum havuzu 19-11): TÜM PETRİ seansının mod metni "AI Pro · Petri Kuyu · Tüm petri" (VERİ, Türkçe) — gösterimde istek dilinde;
- * TR ham değerle AYNI. Python karşılığı `seans_durum.mod_etiketi` (tests/test_OTB_T9b_*).
+ * TR ham değerle AYNI. Python karşılığı `seans_durum.mod_etiketi` (backend/server/tests/test_OTB_T9b_*).
  */
 import { act } from "@testing-library/react-native";
 import i18n from "i18next";

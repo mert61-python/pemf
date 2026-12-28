@@ -6,7 +6,7 @@
  * VERİdir — Türkçe kalır, dil değişince DEĞİŞMEZ. Ekrana basılırken (geçmiş kartı, seans detayı, aktif seans kartı, ana ekran, KPI mod
  * dağılımı) değer → katalog anahtarı ile çevrilir; bilinmeyen değer (serbest metin, eski kayıt, "AI") AYNEN gösterilir.
  * Python karşılığı: `backend/server/src/pemf_backend/session/seans_durum.py::mod_etiketi / hedef_etiketi` (PDF + CSV) — tablolar
- * `tests/test_seans_mod_hedef_etiketi_P1.py` ile ANAHTAR ANAHTAR karşılaştırılır.
+ * `backend/server/tests/test_seans_mod_hedef_etiketi_P1.py` ile ANAHTAR ANAHTAR karşılaştırılır.
  */
 import type { TFunction } from "i18next";
 
@@ -89,6 +89,9 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   kart_zaman_asimi: "seans.durdurmaNedeni.kart_zaman_asimi",
   // SHP-21: kartın ölü-adamı uyku / donma boşluğundan (≥ 10 sn) — "Acil Durduruldu (bilgisayar uykuya geçti / yanıt vermedi)".
   uyku: "seans.durdurmaNedeni.uyku",
+  kart_reddetti: "seans.durdurmaNedeni.kart_reddetti", // BG67
+  cikista: "seans.durdurmaNedeni.cikista", // BG91
+  olcum_yavas: "seans.durdurmaNedeni.olcum_yavas", // Y782
 };
 
 /** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `session/seans_durum.KAPANIS_NEDENLERI`

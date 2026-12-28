@@ -158,7 +158,7 @@ def main() -> int:
         # ⚠️ D0Ö.16 (B-10.211): ASLA SİLİNMEZ, YEDEĞE TAŞINIR. Eskiden `shutil.rmtree(hedef)` idi:
         # aynı gün ikinci koşum, sahibin o gün CubeIDE'de yaptığı `main.c` düzenlemesini ve
         # `.metadata`yı onaysız ve GERİ DÖNÜŞSÜZ siliyordu. Taşınamazsa (ör. CubeIDE klasörü
-        # açık tutuyor) silmeye DÜŞÜLMEZ — durulur. Kapı: tests/test_stm_workspace_kopyala_korur.py
+        # açık tutuyor) silmeye DÜŞÜLMEZ — durulur. Kapı: tools/dev/tests/test_stm_workspace_kopyala_korur.py
         yedek = _yedek_yolu(hedef)
         try:
             hedef.rename(yedek)

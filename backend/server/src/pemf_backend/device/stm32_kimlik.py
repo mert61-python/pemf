@@ -89,7 +89,7 @@ class Stm32Kimlik:
 def firmware_paket_boyu(kimlik: Stm32Kimlik) -> int:
     """Banner REVIZYONUNDAN kartin bekledigi paket boyu (bayt; CRC dahil) — D1.103 · B-1.20.
 
-    Git gecmisinden OLCULDU (`tests/test_D1103_firmware_UYUM_karari_REVIZYON_tablosu.py`, iki CubeIDE projesi):
+    Git gecmisinden OLCULDU (`backend/server/tests/test_D1103_firmware_UYUM_karari_REVIZYON_tablosu.py`, iki CubeIDE projesi):
       * 07c2d4c'den (2026-09-10 20:59) once: 5 kanal, kip bayti yok → 16·5 + 8 = 88
       * 07c2d4c … 8aace69 (09-10 20:59 … 09-11 03:04): 7 kanal, kip bayti YOK, banner'da `uni=` YOK → 120
       * e2b63a5 … a280fa4 (09-11 13:53 … 15:21): 7 kanal, kip bayti YOK ama banner `uni=` BASAR → 120.

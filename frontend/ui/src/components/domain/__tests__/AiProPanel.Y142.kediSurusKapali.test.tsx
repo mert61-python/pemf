@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Y142 (sahip 2026-10-13) — KEDİ AI Pro SÜRÜŞÜ KAPALIYKEN ekran GERÇEĞİ söyler.
+ * Y142 · Y764 — KEDİ AI Pro SÜRÜŞÜ KAPATILMIŞKEN ekran GERÇEĞİ söyler (üründe varsayılan AÇIK).
  *
- * Backend kedi AI Pro başlatmasını / onay mührünü / bobin sürüşünü reddeder (`PEMF_KEDI_AIPRO_SURUS` yok = kapalı). Analiz,
+ * Backend kedi AI Pro başlatmasını / onay mührünü / bobin sürüşünü reddeder (`PEMF_KEDI_AIPRO_SURUS=0` ya da 2.4.3 ve öncesi başlatıcı). Analiz,
  * hazırlık, öneri ve onay ekranı GÖRÜNÜR kalır; ama "AI Pro Başlat" ve "Onayla ve Başlat" düğmeleri sürüş BAŞLATMIYOR —
  * etiketleri bunu söylemeli (düğme etiketi gerçeği söyler) ve onay düğmesi `/approve` + `/start` göndermemeli.
  * Kaynak: `/ai/pro/status.kediAiProSurusAcik` ve öneri yanıtının `surusAcik` / `surusKapaliNedeni` alanları (YALNIZ EK —
@@ -13,7 +13,7 @@ let mockDurum: Record<string, unknown> = { active: false };
 let mockOneriEk: Record<string, unknown> = {};
 
 const MESAJ =
-  "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; " +
+  "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; " +
   "seansı Seans ekranından elle başlatın.";
 
 jest.mock("@/services/apiClient", () => ({

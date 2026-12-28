@@ -8,7 +8,7 @@ from __future__ import annotations
 
 
 def _pg():
-    from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
     return plate_grid
 

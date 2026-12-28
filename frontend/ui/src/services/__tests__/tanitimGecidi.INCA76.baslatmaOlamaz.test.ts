@@ -93,6 +93,17 @@ describe("(1) düz-HTTP kapısının engellediği istemci", () => {
       expect([yazilan, cihaz.seansSuruyor, u.depo.durum().seans]).toEqual([[], true, null]);
     });
 
+    it("KRİTİK SIRA (DA-45 · TD-G86-1): burada DENENEN gerçek başlatma ağa çıkmaz → kanıt değildir, örnek Durdur örnekte kalır", async () => {
+      const u = kur(taban);
+      await u.baslat();
+      await u.yaz("/coil/3/control");
+      expect(yazilan).toEqual([]);
+      cihaz.seansSuruyor = true;
+      await ornekSeans(u);
+      expect(await u.durdur()).toMatchObject({ status: "success", tanitim: true });
+      expect([yazilan, cihaz.seansSuruyor]).toEqual([[], true]);
+    });
+
     it("KRİTİK: ACİL DURDUR dört isteğiyle gerçeğe gider", async () => {
       const u = kur(taban);
       cihaz.seansSuruyor = true;
@@ -222,6 +233,48 @@ describe("(2) sunucunun reddi, reddedilen adres + anahtara aittir", () => {
     coz(yanit(200, { coils: [] }));
     await okuma;
     expect(await durdurmaGitti(u)).toEqual([]);
+  });
+});
+
+describe("(2) + DA-45 (TD-G86-2) — aynı kural BAŞLATMANIN (POST) geç yanıtında da", () => {
+  const B = "http://192.168.1.77:8000/api";
+  /** A'ya giden başlatma uçuştayken adres B oldu. */
+  async function gecYanit(bEslesmis: boolean, durum: number) {
+    const u = kur(YEREL);
+    baslatmaAsili = true;
+    const eski = u.baslat();
+    u.serviceConfig.apiBaseUrl = B;
+    cihaz.eslesmis = bEslesmis;
+    await u.canliVeri();
+    asili[0](yanit(durum, {}));
+    await eski;
+    baslatmaAsili = false;
+    await belirsizBaslatma(u);
+    await ornekSeans(u);
+    await u.durdur();
+    return yazilan;
+  }
+
+  it("KRİTİK SIRA: A'nın GEÇ gelen 401'i B'yi reddedilmiş saymaz → durdurma gider", async () => {
+    const u = kur(YEREL);
+    baslatmaAsili = true;
+    const eski = u.baslat();
+    u.serviceConfig.apiBaseUrl = B; // canlı veri henüz okunmadı
+    asili[0](yanit(401, {}));
+    await eski;
+    baslatmaAsili = false;
+    await belirsizBaslatma(u);
+    await ornekSeans(u);
+    await u.durdur();
+    expect(yazilan).toEqual(["/session/stop"]);
+  });
+
+  it("KRİTİK SIRA: A'nın GEÇ gelen 200'ü B'nin reddini silmez → örnek Durdur örnekte kalır", async () => {
+    expect(await gecYanit(false, 200)).toEqual([]);
+  });
+
+  it("KARŞIT: B eşleşikse aynı sırada durdurma gider", async () => {
+    expect(await gecYanit(true, 200)).toEqual(["/session/stop"]);
   });
 });
 

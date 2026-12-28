@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""CH3 (istem 99 · Y438) — CI PARÇASI tek `tests` argümanıyla + dosya listesi süzgeciyle toplanır (açılış ~3,5 dk → saniyeler).
+"""CH3 (istem 99 · Y438) — CI PARÇASI test KÖKLERİ argümanıyla (C10: pyproject `testpaths`; eskiden tek `tests`) + dosya listesi süzgeciyle toplanır (açılış ~3,5 dk → saniyeler).
 
 ÖLÇÜLEN (CH3, 2026-12-06): parça işi `pytest @ci_parca.txt` (~245 test dosyası ARGÜMANI, 2 işçi) ilk teste dek 216 sn bekliyordu
 (koşu 47578054099 parça 4: 22:44:57 → 22:48:33; yerel CI eşi 250 sn kapsamsız / 357 sn kapsamlı); modül içe aktarmalarının toplamı
@@ -10,11 +10,11 @@ Neden pytest 9.1.1 `Session.collect` (`_pytest/main.py`): son parçası DOSYA ol
 yeniden düğüm + kanca + `stat` → 245 × 1 500. Aynı süiti TEK argümanla (`pytest tests`, toplama işi) toplamak 62 sn.
 
 ÇÖZÜM: `tools/ci/ci_parca.py bol` parça yalnız DOSYA hedeflerinden oluşuyorsa `ci_parca.txt`'ye `tests` + `--ci-parca-dosyalari=<liste>`
-yazar; bu süzgeç listede OLMAYAN test dosyalarını `pytest_ignore_collect` ile toplamaz (içe aktarılmaz — eskiden de argüman
+yazar (`tests` = test kökleri); bu süzgeç listede OLMAYAN test dosyalarını `pytest_ignore_collect` ile toplamaz (içe aktarılmaz — eskiden de argüman
 değillerdi). Toplanan düğüm kümesi ve SIRASI aynı (pytest dizin girdilerini adla sıralar; liste de sıralı). Düğüm kimliği (`dosya::test`)
 içeren hedefli parça eski biçimde (argüman) kalır. Listede olmayan / bulunamayan / dosya olmayan satır = kullanım HATASI (eski hâlde
 pytest "file or directory not found" ile dururdu — sessiz eksik parça yok). KAYBOLAN test denetimi (birleştirme işi, toplama listesi) aynen.
-Kapı: tests/test_ci_parca_SUZGECI_CH3.py
+Kapı: tools/ci/tests/test_ci_parca_SUZGECI_CH3.py
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def ekle(parser) -> None:
         dest="ci_parca_dosyalari",
         default=None,
         metavar="LISTE",
-        help="CH3: yalnız bu listedeki test dosyaları toplanır (satır başına depo köküne göre yol; `tests` argümanıyla — CI parçası)",
+        help="CH3: yalnız bu listedeki test dosyaları toplanır (satır başına depo köküne göre yol; test kökleri argümanıyla — CI parçası)",
     )
 
 

@@ -21,7 +21,7 @@ Kullanım:
   python tools/ci/ci_hizli_kume.py kip --olay <github.event_name> --dal <github.ref_name> [--istek <tam|hedefli|>] [--testler "…"]
          [--taban <commit>] --github-env <dosya> [--github-output <dosya>]
   python tools/ci/ci_hizli_kume.py alan <launcher|firmware> [--istek ...] [--olay ...] [--dal ...] --github-env <dosya>
-Kapı: tests/test_CT2c_ci_hizli_kume_KIP.py
+Kapı: tools/ci/tests/test_CT2c_ci_hizli_kume_KIP.py
 """
 
 from __future__ import annotations
@@ -35,6 +35,14 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path[:0] = [y for y in [str(KOK / "tools" / "testkit" / "src")] if y not in sys.path]
+from pemf_testkit import (  # noqa: E402 — test kökleri (pyproject `testpaths`); yalnız standart kitaplık
+    suit_testleri,
+    suit_yollari,
+)
+
+#: C10: test dosyaları ölçtükleri kodun yanında, birden çok kökte (`backend/server/tests`, `tools/ci/tests` …)
+_KOKLER = "(?:" + "|".join(re.escape(y) for y in suit_yollari(KOK)) + ")"
 TAM_DALLAR = {"production-hardening", "main", "master"}
 TABAN_ADAYLARI = ("origin/duzeltme/dalga-2", "origin/production-hardening")
 SINIR = 80
@@ -44,20 +52,25 @@ GENIS = [
     for p in (
         r"^conftest\.py$",
         r"^tools/testkit/",  # C7: ortak eklenti (yalıtım, fikstürler), test yardımcıları / aparatlar, testlerin paylaştığı parçalar
-        r"^tests/(?!test_)[^/]+\.py$",
-        r"^tests/[^/]+\.json$",  # atlanan defteri, kapsam tabanı, temel çizgiler
+        rf"^{_KOKLER}/(?!test_)[^/]+\.py$",  # test kökünde test OLMAYAN kod (conftest, yardımcı)
         r"^pyproject\.toml$",
         r"^requirements[^/]*\.txt$",
         r"^tools/build/myenv-requirements\.txt$",
         r"^\.github/workflows/tests\.yml$",
         r"^tools/ci/(ci_[^/]+|fark_kapsami|kapsam_tabani_kapisi|firmware_kapsam)\.py$",
-        r"^tools/ci/ci_[^/]+\.json$",
+        # CI sözleşmesi, atlanan defteri, kapsam / mutasyon tabanları, temel çizgiler
+        r"^tools/ci/(ci_[^/]+|kapsam_tabani|mutasyon_tabani|ekran_taramasi_taban|responsive_kapisi_baseline)\.json$",
         r"^tools/i18n/[^/]+\.json$",
         r"^backend/server/src/pemf_backend/[^/]+\.py$",  # üst düzey backend modülleri (backend_service, headless_core, event_bus — her yere girer)
     )
 ]
 #: Her hızlı kümede koşan sabit kapılar (CI sözleşmesi, i18n K-kapıları).
-SABIT = ("tests/test_ci_*.py", "tests/test_CT1*.py", "tests/test_CT2*.py", "tests/test_i18n_*.py")
+SABIT = (
+    "tools/ci/tests/test_ci_*.py",
+    "tools/ci/tests/test_CT1*.py",
+    "tools/ci/tests/test_CT2*.py",
+    "tools/i18n/tests/test_i18n_*.py",
+)
 #: CT EŞLEME TABLOSU — etkisi değişen dosyanın ADINDAN kestirilemeyen bağımlılık: (neden, değişen-yol deseni | None, izlenen dosya
 #: SİLİNİNCE / ADI DEĞİŞİNCE de mi, koşacak test). Silinme = değişen yolun ağaçta olmaması (`degisenler` ad değişikliğinde eski yolu da verir).
 ESLEME: tuple[tuple[str, re.Pattern[str] | None, bool, str], ...] = (
@@ -66,32 +79,31 @@ ESLEME: tuple[tuple[str, re.Pattern[str] | None, bool, str], ...] = (
         "README değişti",
         re.compile(r"(?:^|/)[^/]*readme[^/]*$", re.I),
         False,
-        "tests/test_readme_tum_yollar_COZULUR_S242_6.py",
+        "tools/ci/tests/test_readme_tum_yollar_COZULUR_S242_6.py",
     ),
-    ("izlenen dosya silindi / adı değişti", None, True, "tests/test_readme_tum_yollar_COZULUR_S242_6.py"),
+    ("izlenen dosya silindi / adı değişti", None, True, "tools/ci/tests/test_readme_tum_yollar_COZULUR_S242_6.py"),
     # R4-E.3 (istem 120 R2): Rust crate lisans envanteri — adı hiçbir testte geçmez (`tools/release/lisans_envanteri_uret.py` okur); tek başına
     # değişince envanter ↔ NOTICE ↔ Cargo.lock denetçisi koşmalı
     (
         "Rust crate lisans envanteri değişti",
         re.compile(r"^tools/release/rust_crate_lisanslari\.json$"),
         False,
-        "tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py",
+        "tools/build/tests/test_TA_T6_rust_crate_ve_LGPL_lisanslari.py",
     ),
 )
 ALANLAR = {
     "launcher": [
-        r"^launcher/",
+        r"^launcher/(?!tests/)",  # launcher/tests = pytest (backend işi); cargo testleri launcher/{core,app} içinde
         r"^tools/ci/fark_kapsami\.py$",
-        r"^tests/kapsam_tabani\.json$",
+        r"^tools/ci/kapsam_tabani\.json$",
         r"^\.github/workflows/tests\.yml$",
     ],
     "firmware": [
-        r"^firmware/",
-        r"^tests/firmware_",
+        r"^firmware/",  # kart kodu + firmware/tests (koşum takımı kaynakları `host/` dahil)
         r"^tools/testkit/src/pemf_testkit/firmware_",
-        r"^tests/test_(firmware|Y285_firmware|CT1g|CT2f)",
+        r"^tools/ci/tests/test_(CT1g|CT2f)",
         r"^tools/(build/firmware_[^/]+|ci/(firmware_[^/]+|fark_kapsami))\.py$",
-        r"^tests/kapsam_tabani\.json$",
+        r"^tools/ci/kapsam_tabani\.json$",
         r"^\.github/workflows/tests\.yml$",
     ],
 }
@@ -126,6 +138,10 @@ def zorunlu_tam(olay: str, dal: str, istek: str) -> str | None:
     if olay == "push" and dal in TAM_DALLAR:
         return f"{dal} push'u (yayın dalı — tam süit + paket toplamı)"
     return None
+
+
+def test_kokunde_mi(yol: str, kok: Path = KOK) -> bool:
+    return yol.startswith(tuple(f"{y}/" for y in suit_yollari(kok)))
 
 
 def genis_mi(yol: str) -> bool:
@@ -171,9 +187,9 @@ def test_metni(yol: Path, kok: Path = KOK) -> str:
 
 
 def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
-    testler = sorted(str(p.relative_to(kok)).replace("\\", "/") for p in (kok / "tests").glob("test_*.py"))
+    testler = [p.relative_to(kok).as_posix() for p in suit_testleri(kok)]
     secilen: set[str] = {d for d in degisen if d in testler}
-    anahtarlar = {anahtar(d) for d in degisen if not d.startswith("tests/test_")}
+    anahtarlar = {anahtar(d) for d in degisen if not (Path(d).name.startswith("test_") and test_kokunde_mi(d, kok))}
     anahtarlar = {a for a in anahtarlar if len(a) >= 3}
     if anahtarlar:
         desen = re.compile("|".join(re.escape(a) for a in sorted(anahtarlar, key=len, reverse=True)))
@@ -191,14 +207,18 @@ def kume(degisen: list[str], kok: Path = KOK) -> list[str]:
     return sorted(s for s in secilen if (kok / s).is_file())
 
 
-#: hedefli kip hedefi: depo kökünden `tests/…py` dosyası, isteğe bağlı `::düğüm` (boşluksuz — girdi boşlukla bölünür)
-_HEDEF = re.compile(r"^tests/[^\s:]+\.py(::\S+)?$")
+#: hedefli kip hedefi: bir test kökündeki `…/x.py` dosyası, isteğe bağlı `::düğüm` (boşluksuz — girdi boşlukla bölünür)
+_HEDEF = re.compile(r"^[^\s:]+\.py(::\S+)?$")
 
 
 def hedefli_kume(testler: str, taban: str, kok: Path = KOK) -> tuple[str, list[str], list[str]]:
     """→ (neden, değişen dosyalar, küme). Geçersiz / bulunamayan hedef → ValueError (iş açık iletiyle düşer)."""
     hedefler = list(dict.fromkeys(testler.split()))
-    kotu = [h for h in hedefler if not _HEDEF.match(h) or not (kok / h.split("::", 1)[0]).is_file()]
+    kotu = [
+        h
+        for h in hedefler
+        if not (_HEDEF.match(h) and test_kokunde_mi(h, kok) and (kok / h.split("::", 1)[0]).is_file())
+    ]
     if kotu:
         raise ValueError(f"hedefli kip: geçersiz / bulunamayan test hedefi: {', '.join(kotu[:10])}")
     degisen = degisenler(taban) if taban else []
@@ -225,7 +245,7 @@ def kip_belirle(
     genis = [d for d in degisen if genis_mi(d)]
     if genis:
         return "tam", f"geniş etkili dosya değişti: {', '.join(genis[:5])}", degisen, []
-    kaynak = [d for d in degisen if not d.startswith("tests/")]
+    kaynak = [d for d in degisen if not test_kokunde_mi(d)]
     if len(kaynak) > SINIR:
         return "tam", f"{len(kaynak)} kaynak dosya değişti (> {SINIR})", degisen, []
     return "hizli", f"taban {taban[:12]} · {len(degisen)} değişen dosya", degisen, kume(degisen)
@@ -233,15 +253,15 @@ def kip_belirle(
 
 #: koşum takımı aparatlarını kullanan test dosyaları (firmware işi; CT1g sahte .gcda yazdığı için backend işinde kalır)
 APARATLAR = ("firmware_host_aparat", "firmware_dongu_aparat")
-APARAT_DISI = {"tests/test_CT1g_firmware_kapsam.py"}
+APARAT_DISI = {"tools/ci/tests/test_CT1g_firmware_kapsam.py"}
 
 
 def firmware_testleri(kok: Path = KOK) -> list[str]:
     """Yalnız aparatı İÇE AKTARAN testler, paylaşılan parça üzerinden de (adını metin olarak anan kapı testleri — ör. CT2f sahte .gcda
     yazar — kümeye girmez)."""
     sonuc = []
-    for t in sorted((kok / "tests").glob("test_*.py")):
-        rel = str(t.relative_to(kok)).replace("\\", "/")
+    for t in suit_testleri(kok):
+        rel = t.relative_to(kok).as_posix()
         moduller = {m for p in (t, *ortak_parcalar(t, kok)) for m in testkit_modulleri(p)}
         if rel not in APARAT_DISI and moduller & set(APARATLAR):
             sonuc.append(rel)

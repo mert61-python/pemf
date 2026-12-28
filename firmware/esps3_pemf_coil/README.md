@@ -13,7 +13,7 @@
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
 
 
 > ⚠️ **GÜNCELLEME 2026-09-11 — `stm32_pemf_unipolar` AYNA PROJESİ KALDIRILDI.**
@@ -46,7 +46,7 @@ esp_random.h, soc/gpio_struct.h). 2.x çekirdekte DERLENMEZ — sürüm düşür
 ## Flash öncesi
 
 1. `Secrets.h`'taki `<<GERCEK-DEGERI-FLASH-ONCESI-GIR>>` alanlarını doldur — **COMMIT ETME**,
-   gitleaks zaten durdurur. Kaynak: `config/credentials/` altındaki üretilmiş dosyalar
+   gitleaks zaten durdurur. Kaynak: `backend/server/config/credentials/` altındaki üretilmiş dosyalar
    (`secrets_coil_6.h`; yazan `backend/server/src/pemf_backend/security/credential_manager.py`); bulut MQTT için
    `pemf_secrets.json` → `operator.mqtt_cloud_*` (`backend/server/src/pemf_backend/security/secrets_manager.py`).
 2. Bölümleme şeması değiştiği için ilk flash NVS'i taşıyabilir → WiFi/MQTT ayarları

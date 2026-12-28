@@ -22,7 +22,6 @@
   "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
   "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
-  "hastaOzeti": "Hasta Özeti",
   "internetYok": "İnternet yok — uzaktan erişim kapalı",
   "jeton": {
     "aciklama": "Kalan analiz hakkı: {{kalan}}. Görüntü/ses {{goruntu}} · araştırma {{arastirma}} · otonom seans {{otonom}} jeton. Seans ve acil durdurma jetondan etkilenmez.",
@@ -102,6 +101,7 @@
     "okunamadi": "Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.",
     "ornekYok": "örnek seçilmedi",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} dk",
+    "satirSn": "{{tarih}} · {{ornek}} · {{mod}} · {{s}} sn",
     "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {

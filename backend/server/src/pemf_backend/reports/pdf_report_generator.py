@@ -9,6 +9,7 @@ import math
 import os
 import re
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import List
@@ -50,7 +51,13 @@ from pemf_backend.common import ceviri
 from pemf_backend.database import profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.session import bobin_ayarlari
-from pemf_backend.session.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
+from pemf_backend.session.seans_durum import (
+    durum_etiketi,
+    hedef_etiketi,
+    mod_etiketi,
+    surus_amaci_etiketi,
+    surus_saniyesi,
+)
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
 # seansin DISINDA kalan kayitlar rapora SESSIZCE girmiyordu (hasta raporunda eksik gecmis;
@@ -70,7 +77,34 @@ def _esc(text) -> str:
     """
     from xml.sax.saxutils import escape
 
-    return escape("" if text is None else str(text))
+    return escape("" if text is None else _basilabilir(str(text)))
+
+
+#: BG93: kayıtlı yazı tipinin karakter → şekil tablosu (`_register_fonts` doldurur). None: Unicode yazı tipi yok (Helvetica yedeği).
+_SEKILLER: dict = {"tablo": None}
+#: Emoji dizilerini birleştiren görünmez karakterler (ZWJ, çeşitleme seçicileri) — emojisiz kalınca tek başlarına kutu basarlar.
+_EMOJI_BAGLARI = frozenset("\u200d\ufe0e\ufe0f\u20e3")
+
+
+def _basilabilir(metin: str) -> str:
+    """BG93: yazı tipinde karşılığı OLMAYAN emoji / simge PDF'te boş kare çıkıyordu ("Pati □") → atlanır, artan çift boşluk birleşir. Yalnız
+    simgeler: yazı tipinin bilmediği bir HARF yine kare görünür (metin eksilmiş sanılmasın). Tek simge yoksa metin AYNEN."""
+    tablo = _SEKILLER["tablo"]
+
+    def _atilir(c: str) -> bool:
+        if ord(c) < 0x2000 or (tablo is not None and ord(c) in tablo):
+            return False
+        return c in _EMOJI_BAGLARI or 0xE0000 <= ord(c) <= 0xE007F or unicodedata.category(c) in ("So", "Sk", "Cn")
+
+    if not any(_atilir(c) for c in metin):
+        return metin
+    kalan = "".join(c for c in metin if not _atilir(c) and c not in _EMOJI_BAGLARI)
+    return re.sub(r" {2,}", " ", kalan).strip()
+
+
+def _tablo(veri, **secenekler) -> "Table":
+    """BG93: düz metin hücreler de `_basilabilir`den geçer (Paragraph hücreleri `_esc`ten zaten geçti)."""
+    return Table([[_basilabilir(h) if isinstance(h, str) else h for h in satir] for satir in veri], **secenekler)
 
 
 def _fmt_hms(epoch) -> str:
@@ -217,6 +251,25 @@ def _arastirma_kaydi_mi(session: dict, hasta: dict) -> bool:
     )
 
 
+def _kitle(session: dict, hasta: dict) -> str:
+    """BG43 / BG62: raporun kimden söz ettiği — araştırma kaydında "örnek", hayvan sahibi seansında "hayvan", ötekilerde "hasta"."""
+    if _arastirma_kaydi_mi(session, hasta):
+        return profil.ARASTIRMA
+    return profil.seans_profili(session.get("profil"), session.get("treatment_mode"))
+
+
+def _kitle_metni(kitle: str, hasta: str, ornek: str, hayvan: str) -> str:
+    return {profil.ARASTIRMA: ornek, profil.EV_SAHIBI: hayvan}.get(kitle, hasta)
+
+
+def _seansi_yuruten_hekim(session: dict) -> str | None:
+    """DS-07: raporun "Veteriner" satırındaki ad — seansı yürüten hesap. Ev sahibi profilinde o hesap hayvanın SAHİBİDİR, veteriner
+    diye yazılmaz (satır hasta kaydının veteriner iletişimine düşer)."""
+    if profil.seans_profili(session.get("profil"), session.get("treatment_mode")) == profil.EV_SAHIBI:
+        return None
+    return session.get("operator_name")
+
+
 def _yazili_profilli(session: dict, details) -> dict:
     """INC-E-26: raporun seans satırı geçmiş sorgusundan (`get_session_history`) gelir ve seansın YAZILMIŞ profilini (`ts.profil`)
     TAŞIMAZ → `_arastirma_kaydi_mi` yalnız AI Pro önekine bakıyordu (Manuel araştırma seansı veteriner sayılıyordu). Ayrıntı satırı
@@ -225,7 +278,11 @@ def _yazili_profilli(session: dict, details) -> dict:
 
 
 def _seans_saniyesi(details) -> float | None:
-    """Seansın gerçek süresi (sn) — başlangıç / bitiş duvar damgasından (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
+    """Seansın gerçek süresi (sn) — AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776); yoksa başlangıç / bitiş duvar damgasından
+    (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
+    surus = surus_saniyesi((details or {}).get('parameters'))
+    if surus is not None:
+        return surus
     try:
         sure = float((details or {}).get('ended_epoch')) - float((details or {}).get('started_epoch'))
     except (TypeError, ValueError):
@@ -357,6 +414,7 @@ class PDFReportGenerator:
                     continue
                 pdfmetrics.registerFont(TTFont(aile, normal))
                 self.unicode_font = aile
+                _SEKILLER["tablo"] = pdfmetrics.getFont(aile).face.charToGlyph  # BG93
                 self.unicode_font_bold = self._yuz_kaydet(f"{aile}-Bold", kalin, aile)
                 self.unicode_font_italic = self._yuz_kaydet(f"{aile}-Italic", italik, aile)
                 self.unicode_font_bold_italic = self._yuz_kaydet(f"{aile}-BoldItalic", kalin_italik, aile)
@@ -435,6 +493,15 @@ class PDFReportGenerator:
                 alignment=TA_CENTER,
                 textColor=colors.darkblue,
             ),
+            dict(  # DS-07: klinik / kurum adı — ana başlığın üstünde
+                name='KurumAdi',
+                parent=self.styles['Normal'],
+                fontName=font_bold,
+                fontSize=13,
+                leading=16,
+                spaceAfter=4,
+                alignment=TA_CENTER,
+            ),
             dict(
                 name='SectionHeader',
                 parent=self.styles['Heading2'],
@@ -478,6 +545,7 @@ class PDFReportGenerator:
         output_path: str = None,
         include_patient_info: bool = True,
         include_statistics: bool = True,
+        kurum: str = "",
     ) -> str:
         """
         Seçili seanslar için PDF raporu oluştur
@@ -487,6 +555,7 @@ class PDFReportGenerator:
             output_path: Çıktı dosya yolu
             include_patient_info: Hasta bilgilerini dahil et
             include_statistics: İstatistikleri dahil et
+            kurum: başlığın üstündeki klinik / kurum adı (boş = yazılmaz)
 
         Returns:
             str: Oluşturulan PDF dosya yolu
@@ -495,12 +564,13 @@ class PDFReportGenerator:
             # ⚠️ D2-3.4 (2-D incelemesi): "Toplam Seans" BULUNAN seans sayısıdır; yinelenen kimlik tek seans; bulunamayan (silinmiş)
             # seans PDF'in KENDİSİNDE söylenir. Eskiden başlık istenen kimlik sayısını yazıyor (silinmiş seçimde "2" başlık / 1 seans;
             # hiçbiri yokken "1" başlık / seanssız PDF), eksik seans yalnız günlükte kalıyordu.
-            # Kapı: tests/test_pdf_TOPLAM_SEANS_bulunan_seanslarla_TUTARLI_D234.py
+            # Kapı: backend/server/tests/test_pdf_TOPLAM_SEANS_bulunan_seanslarla_TUTARLI_D234.py
             session_ids = list(dict.fromkeys(int(x) for x in session_ids))
             bulunan = self._fetch_sessions(session_ids)
             output_path = output_path or self._default_output_path("PEMF_Tedavi_Raporu")
             story = []
-            self._add_header(story)
+            arastirma = bool(bulunan) and all(self._seans_kitlesi(s) == profil.ARASTIRMA for s in bulunan)  # BG62
+            self._add_header(story, alt_baslik=self._alt_baslik(arastirma), kurum=kurum)
             self._add_report_info(story, len(bulunan))
             if len(bulunan) < len(session_ids):
                 _ek = {"istenen": len(session_ids), "eksik": len(session_ids) - len(bulunan)}
@@ -508,14 +578,19 @@ class PDFReportGenerator:
             if include_statistics:
                 self._add_statistics_section(story, session_ids)
             self._add_sessions_section(story, session_ids, include_patient_info)
-            self._add_footer(story)
+            self._add_footer(story, arastirma=arastirma)
             return self._build_pdf(story, output_path, "PDF raporu")
         except Exception as e:
             self.logger.error(f"PDF raporu oluşturma hatası: {e}")
             raise
 
     def generate_patient_report(
-        self, patient_name: str, start_date: str = None, end_date: str = None, output_path: str = None
+        self,
+        patient_name: str,
+        start_date: str = None,
+        end_date: str = None,
+        output_path: str = None,
+        kurum: str = "",
     ) -> str:
         """
         Belirli bir hasta için kapsamlı rapor oluştur
@@ -525,6 +600,7 @@ class PDFReportGenerator:
             start_date: Başlangıç tarihi (YYYY-MM-DD)
             end_date: Bitiş tarihi (YYYY-MM-DD)
             output_path: Çıktı dosya yolu
+            kurum: başlığın üstündeki klinik / kurum adı (boş = yazılmaz)
 
         Returns:
             str: Oluşturulan PDF dosya yolu
@@ -533,11 +609,13 @@ class PDFReportGenerator:
             patient_sessions = self._get_patient_sessions(patient_name, start_date, end_date)
             output_path = output_path or self._default_output_path("PEMF_Hasta_Raporu", patient_name)
             story = []
-            self._add_header(story)
-            arastirma = self._add_patient_header(story, patient_sessions[0], patient_name)
-            self._add_patient_statistics(story, patient_sessions, arastirma=arastirma)
+            kitle = self._seans_kitlesi(patient_sessions[0])
+            arastirma = kitle == profil.ARASTIRMA
+            self._add_header(story, alt_baslik=self._alt_baslik(arastirma), kurum=kurum)
+            self._add_patient_header(story, patient_sessions[0], patient_name)
+            self._add_patient_statistics(story, patient_sessions, kitle=kitle)
             self._add_patient_treatment_history(story, patient_sessions)
-            self._add_footer(story)
+            self._add_footer(story, arastirma=arastirma)
             return self._build_pdf(story, output_path, "Hasta raporu")
         except Exception as e:
             self.logger.error(f"Hasta raporu oluşturma hatası: {e}")
@@ -551,6 +629,7 @@ class PDFReportGenerator:
         ust_baslik: str | None = None,
         alt_baslik: str | None = None,
         alt_bilgi: str | None = None,
+        kurum: str = "",
     ) -> str:
         """XAI toplu çıktısını PDF'e derle (xai-entegrasyon-plani §KALAN B — opsiyonel XAI görseli).
 
@@ -570,9 +649,9 @@ class PDFReportGenerator:
         output_path = output_path or self._default_output_path("PEMF_XAI_Raporu")
         story = []
         if ust_baslik is None and alt_baslik is None:
-            self._add_header(story)
+            self._add_header(story, kurum=kurum)
         else:
-            self._add_header(story, ust_baslik or "", alt_baslik or "")
+            self._add_header(story, ust_baslik or "", alt_baslik or "", kurum=kurum)
         story.append(Paragraph(_esc(baslik), self.styles['SectionHeader']))
         story.append(Spacer(1, 8))
         for oge in ogeler:
@@ -603,6 +682,16 @@ class PDFReportGenerator:
             story.append(Spacer(1, 12))
         self._add_footer(story, alt_bilgi)
         return self._build_pdf(story, output_path, "XAI raporu")
+
+    def _seans_kitlesi(self, session: dict) -> str:
+        """Geçmiş satırından (`get_session_history` — yazılı profili taşımaz) seansın kitlesi (`_kitle`)."""
+        details = self.db.get_session_details(session.get('id'))
+        return _kitle(_yazili_profilli(session, details), self._hasta_kaydi(session.get('id')))
+
+    @staticmethod
+    def _alt_baslik(arastirma: bool) -> str | None:
+        """BG62: araştırma raporunda "Veteriner Uygulaması" yazmaz; None → varsayılan alt başlık."""
+        return ceviri.t("pdf.baslik.altArastirma") if arastirma else None
 
     def _default_output_path(self, prefix: str, name_hint: str = "") -> str:
         """Masaüstünde zaman-damgalı çıktı yolu üret (opsiyonel güvenli-karakterli hasta-adı parçası)."""
@@ -657,7 +746,7 @@ class PDFReportGenerator:
 
         ⚠️ D2.28 (B-3.68): istenen kimlikler SQL'e GEÇER (`session_ids`). Eskiden geçmişin en yeni `_HISTORY_FETCH_LIMIT` seansı
         çekilip Python'da eşleniyordu: o pencerenin dışındaki AÇIKÇA seçilmiş seans rapora girmiyor, "Toplam Seans" ile istatistik
-        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: tests/test_pdf_secili_seans_SQL_suzgeci_D228.py"""
+        çelişiyordu (her raporda tüm geçmiş belleğe de çekiliyordu). Kapı: backend/server/tests/test_pdf_secili_seans_SQL_suzgeci_D228.py"""
         istenen = sorted({int(x) for x in session_ids})
         if not istenen:
             return []
@@ -678,8 +767,10 @@ class PDFReportGenerator:
         story,
         baslik: str | None = None,
         alt_baslik: str | None = None,
+        kurum: str = "",
     ):
-        """Rapor başlığını ekle (boş başlık / alt başlık yazılmaz; verilmezse varsayılan — rapor dilinde)."""
+        """Rapor başlığını ekle (boş başlık / alt başlık yazılmaz; verilmezse varsayılan — rapor dilinde). `kurum`: klinik / kurum
+        adı, başlığın üstünde (DS-07; boşsa satır yok)."""
         # I18N: varsayılan argüman tanım anında (içe aktarmada) değerlendirilirdi → dil donardı. None → çağrı anında çeviri.
         if baslik is None:
             baslik = ceviri.t("pdf.baslik.varsayilan")
@@ -687,9 +778,13 @@ class PDFReportGenerator:
             alt_baslik = ceviri.t("pdf.baslik.altVarsayilan")
         # KP-3 (Y242): `utils/assets/pemf_logo.png` depoda / pakette HİÇ yoktu → logo kolu ölüydü, silindi.
 
-        # Ana başlık
+        if kurum:
+            story.append(Paragraph(_esc(kurum), self.styles['KurumAdi']))
+
+        # Ana başlık — klinik adı varken altındaki boşluk daralır (UX-019: tek seans raporu tek sayfada kalır)
         if baslik:
-            story.append(Paragraph(_esc(baslik), self.styles['CustomTitle']))
+            stil = self.styles['CustomTitle']
+            story.append(Paragraph(_esc(baslik), stil.clone('KurumluBaslik', spaceAfter=10) if kurum else stil))
 
         # Alt başlık
         if alt_baslik:
@@ -709,7 +804,7 @@ class PDFReportGenerator:
             [ceviri.t("pdf.bilgi.raporTuru"), ceviri.t("pdf.bilgi.seansGecmisiRaporu")],
         ]
 
-        info_table = Table(info_data, colWidths=[3 * cm, 5 * cm])
+        info_table = _tablo(info_data, colWidths=[3 * cm, 5 * cm])
         info_table.setStyle(
             TableStyle(
                 [
@@ -753,7 +848,7 @@ class PDFReportGenerator:
                 [ceviri.t("pdf.seans.modu", mode=mod_etiketi(mode)), ceviri.t("pdf.seans.seansSayisi", count=count)]
             )
 
-        table = Table(stats_data, colWidths=[6 * cm, 4 * cm])
+        table = _tablo(stats_data, colWidths=[6 * cm, 4 * cm])
         table.setStyle(
             TableStyle(
                 [
@@ -796,7 +891,7 @@ class PDFReportGenerator:
             saniye=_seans_saniyesi(details),
         )
 
-        session_table = Table(rows, colWidths=[4 * cm, 6 * cm])
+        session_table = _tablo(rows, colWidths=[4 * cm, 6 * cm])
         session_table.setStyle(
             TableStyle(
                 [
@@ -816,8 +911,12 @@ class PDFReportGenerator:
         patient_notes = session.get('patient_notes', '')
         if patient_notes:
             story.append(Spacer(1, 10))
-            ornek = _arastirma_kaydi_mi(_yazili_profilli(session, details), hasta)
-            notlar = ceviri.t("pdf.seans.ornekNotlari") if ornek else ceviri.t("pdf.seans.hastaNotlari")
+            notlar = _kitle_metni(
+                _kitle(_yazili_profilli(session, details), hasta),
+                ceviri.t("pdf.seans.hastaNotlari"),
+                ceviri.t("pdf.seans.ornekNotlari"),
+                ceviri.t("pdf.seans.hayvanNotlari"),
+            )
             story.append(Paragraph(notlar, self.styles['UnicodeNormal']))
             story.append(Paragraph(_esc(patient_notes), self.styles['PatientInfo']))
 
@@ -948,8 +1047,10 @@ class PDFReportGenerator:
             # "Belirtilmemiş" (eskiden parametre öndeydi, operatör yalnız parametre YOKKEN; hasta kaydı hiç okunmuyordu).
             # INC-D-41: araştırma kaydında `vet_contact` "Not"tur → yedek ATLANIR (operatör → "Belirtilmemiş").
             [
-                ceviri.t("pdf.seans.veteriner"),
-                session.get('operator_name')
+                ceviri.t("pdf.seans.arastirmaci")  # BG62
+                if _arastirma_kaydi_mi(session, hasta or {})
+                else ceviri.t("pdf.seans.veteriner"),
+                _seansi_yuruten_hekim(session)
                 or (
                     None
                     if _arastirma_kaydi_mi(session, hasta or {})
@@ -1001,19 +1102,27 @@ class PDFReportGenerator:
             hasta = hasta or {}
             # INC-E-22 (Y639): araştırma ÖRNEĞİ UX-040 etiketleriyle (Örnek adı · Tür / Hücre hattı · Grup); örnek formunda yaş / kilo
             # yok → BOŞSA satır basılmaz (`_add_patient_header` ile aynı kural ve koşul).
-            ornek = _arastirma_kaydi_mi(session, hasta)
+            kitle = _kitle(session, hasta)
+            ornek = kitle == profil.ARASTIRMA
             tur_irk = [v for v in (_hasta_degeri(parameters, hasta, a) for a in ("species", "breed")) if v is not None]
             yas = _hasta_degeri(parameters, hasta, "age")
             agirlik = _hasta_degeri(parameters, hasta, "weight")
             hasta_satirlari = [
                 [
-                    ceviri.t("pdf.seans.ornekAdi") if ornek else ceviri.t("pdf.seans.hastaAdi"),
+                    _kitle_metni(
+                        kitle,
+                        ceviri.t("pdf.seans.hastaAdi"),
+                        ceviri.t("pdf.seans.ornekAdi"),
+                        ceviri.t("pdf.seans.hayvanAdi"),  # BG43
+                    ),
                     patient_full_name or ceviri.t("ai.deger.unknown"),
                 ]
             ]
             if not ornek or yas is not None:
                 # INC-E-22: "4 ay" · INC-E-34 (3) (G5b5-D5): araştırma örneğinde nötr "Yaş" (başlık tablosu gibi) — klinik "Hasta Yaşı" sızmaz.
-                yas_etiketi = ceviri.t("pdf.seans.yas") if ornek else ceviri.t("pdf.seans.hastaYasi")
+                yas_etiketi = _kitle_metni(
+                    kitle, ceviri.t("pdf.seans.hastaYasi"), ceviri.t("pdf.seans.yas"), ceviri.t("pdf.seans.yas")
+                )
                 hasta_satirlari.append([yas_etiketi, _yas_metni(yas)])
             hasta_satirlari.append(
                 [
@@ -1171,7 +1280,7 @@ class PDFReportGenerator:
             max(taban * cm, pdfmetrics.stringWidth(b, font_bold, 8) + self._HUCRE_DOLGUSU)
             for b, taban in zip(basliklar, self._BOBIN_SUTUN_CM)
         ]
-        table = Table(table_data, colWidths=genislikler)
+        table = _tablo(table_data, colWidths=genislikler)
         table.setStyle(
             TableStyle(
                 [
@@ -1189,8 +1298,8 @@ class PDFReportGenerator:
         )
         return table
 
-    def _add_patient_header(self, story, session, patient_name) -> bool:
-        """Hasta raporu başlığını ekle. Dönüş: araştırma kaydı mı (istatistik başlığı da ona göre — INC-E-36)."""
+    def _add_patient_header(self, story, session, patient_name) -> None:
+        """Hasta raporu başlığını ekle (araştırma kaydında örnek, hayvan sahibinde hayvan diliyle)."""
         # Hasta bilgileri - Parametrelerden al
         session_details = self.db.get_session_details(session.get('id'))
         parameters = session_details.get('parameters', {}) if session_details else {}
@@ -1210,12 +1319,16 @@ class PDFReportGenerator:
 
         ad = parameters.get('patient_name', {}).get('value') or session.get('patient_name') or bos
         ilk = [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))]
-        arastirma = _arastirma_kaydi_mi(_yazili_profilli(session, session_details), hasta)
+        kitle = _kitle(_yazili_profilli(session, session_details), hasta)
+        arastirma = kitle == profil.ARASTIRMA
         # INC-E-36 (Y682, R4a-12 MET-1): araştırma kaydında bölüm BAŞLIĞI da örnek dilinde — tablo UX-040 etiketlerindeyken başlık
         # "HASTA RAPORU" diyordu (belge kendi içinde çelişiyordu; UX-041: araştırmada tek terim "örnek").
-        ad_buyuk = _esc(patient_name).upper()
-        baslik = (
-            ceviri.t("pdf.hasta.baslikOrnek", ad=ad_buyuk) if arastirma else ceviri.t("pdf.hasta.baslik", ad=ad_buyuk)
+        ad_buyuk = _esc(str(patient_name or "").upper())  # önce büyüt sonra kaçır: "&amp;" büyütülünce çözülmüyordu
+        baslik = _kitle_metni(
+            kitle,
+            ceviri.t("pdf.hasta.baslik", ad=ad_buyuk),
+            ceviri.t("pdf.hasta.baslikOrnek", ad=ad_buyuk),
+            ceviri.t("pdf.hasta.baslikHayvan", ad=ad_buyuk),  # BG43
         )
         story.append(Paragraph(baslik, self.styles['SectionHeader']))
         if arastirma:
@@ -1237,12 +1350,14 @@ class PDFReportGenerator:
                 ilk,
             ]
         else:
-            patient_info = [
-                [ceviri.t("pdf.hasta.adi"), ad],
-                [
-                    ceviri.t("pdf.hasta.soyadi"),
-                    parameters.get('patient_surname', {}).get('value') or session.get('patient_surname') or bos,
-                ],
+            hayvan = kitle == profil.EV_SAHIBI
+            soyadi = parameters.get('patient_surname', {}).get('value') or session.get('patient_surname')
+            patient_info = [[ceviri.t("pdf.hasta.hayvanAdi") if hayvan else ceviri.t("pdf.hasta.adi"), ad]]
+            if soyadi or not hayvan:  # hayvan sahibinin formunda soyadı yok → boşsa satır basılmaz
+                patient_info.append(
+                    [ceviri.t("pdf.hasta.hayvanSoyadi") if hayvan else ceviri.t("pdf.hasta.soyadi"), soyadi or bos]
+                )
+            patient_info += [
                 [ceviri.t("pdf.hasta.yas"), _yas_metni(_alan("age"))],  # INC-E-22: arayüz kartıyla aynı
                 [ceviri.t("pdf.hasta.tur"), _alan("species")],
                 [ceviri.t("pdf.hasta.irk"), _alan("breed")],
@@ -1258,7 +1373,7 @@ class PDFReportGenerator:
         ilk_sutun = max(
             [3 * cm] + [pdfmetrics.stringWidth(s[0], kalin, 11) + self._HUCRE_DOLGUSU for s in patient_info]
         )
-        patient_table = Table(patient_info, colWidths=[ilk_sutun, 7 * cm])
+        patient_table = _tablo(patient_info, colWidths=[ilk_sutun, 7 * cm])
         patient_table.setStyle(
             TableStyle(
                 [
@@ -1273,11 +1388,15 @@ class PDFReportGenerator:
 
         story.append(patient_table)
         story.append(Spacer(1, 20))
-        return arastirma
 
-    def _add_patient_statistics(self, story, sessions, arastirma: bool = False):
-        """Hasta istatistiklerini ekle (INC-E-36: araştırma kaydında başlık "ÖRNEK İSTATİSTİKLERİ")."""
-        baslik = ceviri.t("pdf.hasta.istatistiklerOrnek") if arastirma else ceviri.t("pdf.hasta.istatistikler")
+    def _add_patient_statistics(self, story, sessions, kitle: str = profil.VETERINER):
+        """Hasta istatistiklerini ekle (INC-E-36: araştırma kaydında başlık "ÖRNEK İSTATİSTİKLERİ"; BG43: hayvan sahibinde "HAYVANIN …")."""
+        baslik = _kitle_metni(
+            kitle,
+            ceviri.t("pdf.hasta.istatistikler"),
+            ceviri.t("pdf.hasta.istatistiklerOrnek"),
+            ceviri.t("pdf.hasta.istatistiklerHayvan"),
+        )
         story.append(Paragraph(baslik, self.styles['SectionHeader']))
 
         total_sessions = len(sessions)
@@ -1296,7 +1415,7 @@ class PDFReportGenerator:
             [ceviri.t("pdf.hasta.sonTedaviTarihi"), last_date],
         ]
 
-        stats_table = Table(stats_data, colWidths=[5 * cm, 5 * cm])
+        stats_table = _tablo(stats_data, colWidths=[5 * cm, 5 * cm])
         stats_table.setStyle(
             TableStyle(
                 [
@@ -1358,7 +1477,7 @@ class PDFReportGenerator:
             ]
             table_data.append(row)
 
-        history_table = Table(table_data, colWidths=[2.5 * cm, 1.5 * cm, 2 * cm, 2 * cm, 2 * cm, 3 * cm])
+        history_table = _tablo(table_data, colWidths=[2.5 * cm, 1.5 * cm, 2 * cm, 2 * cm, 2 * cm, 3 * cm])
         history_table.setStyle(
             TableStyle(
                 [
@@ -1376,8 +1495,8 @@ class PDFReportGenerator:
 
         story.append(history_table)
 
-    def _add_footer(self, story, metin: str | None = None):
-        """Rapor alt bilgisini ekle (`metin` verilirse o + rapor tarihi)."""
+    def _add_footer(self, story, metin: str | None = None, arastirma: bool = False):
+        """Rapor alt bilgisini ekle (`metin` verilirse o + rapor tarihi). BG62: araştırma raporunda "Veteriner" adı geçmez."""
         story.append(Spacer(1, 12))
         if metin:
             story.append(
@@ -1390,7 +1509,11 @@ class PDFReportGenerator:
 
         # TE-7 (tezgâh 15-12): ürün sürümü TEK kaynaktan (`VERSION` → `get_app_version`) — eskiden katalogda sabit "v1.0" yazıyordu.
         tarih, surum = _tarih_metni(datetime.now(), saat=True), get_app_version()  # UX-077
-        footer_text = ceviri.t("pdf.altBilgi.varsayilan", tarih=tarih, surum=surum)
+        footer_text = (
+            ceviri.t("pdf.altBilgi.arastirma", tarih=tarih, surum=surum)
+            if arastirma
+            else ceviri.t("pdf.altBilgi.varsayilan", tarih=tarih, surum=surum)
+        )
 
         footer = Paragraph(footer_text, self.styles['Footer'])
         story.append(footer)
