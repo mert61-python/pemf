@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 68
+   "dosyaSayisi": 69
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 120
+   "dosyaSayisi": 124
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1693,6 +1693,17 @@
    "yuzey": "arayuz",
    "grup": "arayuz-02-giris-hesap",
    "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/deviceData.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
@@ -3645,6 +3656,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/LaunchNotice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/context/LiveDataContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -5514,6 +5536,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/sessionClock.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/sonAnaliz.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
@@ -6609,6 +6642,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useSessionClock.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/hooks/useIkizKamerasi.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -7399,6 +7443,17 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/sessionReading.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },

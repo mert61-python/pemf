@@ -28,6 +28,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
+import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { gorunurBobinler } from "@/services/bobinGorunurlugu";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
@@ -95,6 +96,10 @@ export function DashboardScreen() {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
     durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
+  // Üst çubuktaki süreyle aynı saat; canlı durum doğrulanamıyorsa kancanın kendi sayacı.
+  const clock = useSessionClock();
+  const shownElapsed = clock?.elapsedSec ?? elapsedSec;
+  const shownRemaining = clock ? (clock.remainingSec ?? 0) : remainingSec;
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
@@ -367,10 +372,11 @@ export function DashboardScreen() {
               content: cabinContent(t, arastirmaProfili, snapshot.patient?.species, seansKarti.mode),
             } : undefined}
             mode={seansKarti.mode}
-            elapsedSec={elapsedSec}
-            remainingSec={remainingSec}
+            elapsedSec={shownElapsed}
+            remainingSec={shownRemaining}
+            paused={clock?.ticking === false}
             // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
-            durationSec={seansKarti.durationSec > 0 ? elapsedSec + remainingSec : seansKarti.durationSec}
+            durationSec={seansKarti.durationSec > 0 ? shownElapsed + shownRemaining : seansKarti.durationSec}
             frequencyHz={seansKarti.frequencyHz}
             intensityMt={seansKarti.intensityMt}
             // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun

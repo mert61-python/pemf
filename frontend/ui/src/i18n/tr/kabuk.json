@@ -115,6 +115,7 @@
   },
   "seansCipi": {
     "dogrulanamadi": "kalan süre doğrulanamadı",
+    "durdu": "{{sure}} · süre durdu",
     "ipucu": "Seans ekranını açar",
     "kalan": "{{sure}} kaldı"
   },

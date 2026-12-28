@@ -5,6 +5,8 @@
  */
 let mockLive: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockLive }));
+let mockResponse: object | null = null;
+jest.mock("@/services/apiClient", () => ({ apiGet: jest.fn(async () => mockResponse) }));
 
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -24,7 +26,10 @@ const live = (activeTreatment: object | null, over: object = {}, snap: object = 
 });
 const left = (sure: string) => T("kabuk.seansCipi.kalan", { sure });
 
-beforeEach(() => jest.useFakeTimers({ now: 1_800_000_000_000 }));
+beforeEach(() => {
+  jest.useFakeTimers({ now: 1_800_000_000_000 });
+  mockResponse = null;
+});
 afterEach(() => jest.useRealTimers());
 
 it("KRİTİK SIRA (veri geç gelir): seans yokken çizilmez, bilgi gelince ad ve kalan süre yazılır, süre saniye saniye azalır, bitince kalkar", () => {
@@ -67,4 +72,26 @@ it.each<[string, object, object?]>([
   const u = render(<SessionChip compact={false} onPress={jest.fn()} />);
   expect(u.getByText("—")).toBeTruthy();
   expect(u.getByLabelText(`Boncuk · ${T("kabuk.seansCipi.dogrulanamadi")}`)).toBeTruthy();
+});
+
+it("KRİTİK (D1.70): seans ortasında süre uzatılınca çip yeni kalan süreyi yazar (canlı yayının toplamı eski kalır)", async () => {
+  mockLive = live(session());
+  mockResponse = { is_active: true, elapsed_sec: 348, remaining_sec: 1200 };
+  const u = render(<SessionChip compact={false} onPress={jest.fn()} />);
+  await act(async () => {});
+  expect(u.getByText(left("20:00"))).toBeTruthy();
+});
+
+it("KRİTİK (Y776): AI Pro duraklayınca süre durur ve durduğu yazar; sürünce kaldığı yerden azalır", () => {
+  const stopped = T("kabuk.seansCipi.durdu", { sure: left("04:12") });
+  mockLive = live(session({ sureIsliyor: false }));
+  const u = render(<SessionChip compact={false} onPress={jest.fn()} />);
+  act(() => { jest.advanceTimersByTime(5000); });
+  expect(u.getByText(stopped)).toBeTruthy();
+  expect(u.getByLabelText(`Boncuk · ${stopped}`)).toBeTruthy();
+  mockLive = live(session({ sureIsliyor: true }));
+  u.rerender(<SessionChip compact={false} onPress={jest.fn()} />);
+  expect(u.getByText(left("04:12"))).toBeTruthy();
+  act(() => { jest.advanceTimersByTime(2000); });
+  expect(u.getByText(left("04:10"))).toBeTruthy();
 });

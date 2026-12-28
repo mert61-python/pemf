@@ -17,6 +17,7 @@ import { hedefEtiketi, modEtiketi } from "@/utils/seansDegerEtiketi";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { ondalikMetni } from "@/i18n/dil";
+import { clockText } from "@/utils/clockText";
 import type { BaslatmaTuru } from "@/types/domain";
 
 interface Props {
@@ -59,6 +60,8 @@ interface Props {
   stale?: boolean;
   /** Bağlantı ve kart yerinde, yalnız seansın İLK ölçümü bekleniyor: ilk `STARTING_SECONDS` sn "doğrulanamadı" yerine "başlıyor" yazar. */
   awaitingFirstData?: boolean;
+  /** AI Pro duraklıyor: süre ilerlemiyor; "KALAN" yanında yazar. */
+  paused?: boolean;
   /** Hastanın / örneğin satırı ("Pamuk · Kedi · Sahip: Ayşe"); rozetin yanında yazar. */
   subject?: ReactNode;
   /** Kabin çizimi: genişte sağda, darda sürenin üstünde. */
@@ -68,12 +71,6 @@ interface Props {
   acilDurdurRef?: RefObject<View | null>;
 }
 
-/**
- * [S6 adım 4 / ekranB-8] HER ZAMAN 'mm:ss' — saatli dal KALDIRILDI.
- * Klinik seans kapağı 120 dk olduğu için en fazla 6 karakter çıkar ("120:00"). Saatli biçim
- * ("1:05:30") 320 px'te NORMAL yazı ölçeğinde bile taşıyordu; sistem ölçeği 1,3'te kart genişliğini
- * aşıp kırpılıyordu — hekimin KALAN süreyi okuyamaması hasta güvenliği açısından kabul edilemez.
- */
 /**
  * KRİTİK SAYISAL ALAN sözleşmesi: tek satır, sığmıyorsa KÜÇÜLTÜLEREK sığdırılır, sistem yazı
  * ölçeği burada 1,1 ile daha sıkı tavanlanır. Süre asla kırpılmaz/sarılmaz.
@@ -104,12 +101,6 @@ const STARTING_SECONDS = 3;
 /** Kabin çizimi ancak bu genişlikte yana sığar: daha darında ACİL DURDUR eski enini koruyamaz. */
 const CABIN_BESIDE_MIN = 940;
 
-function formatTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
 export function SessionProgressCard({
   isActive,
   mode,
@@ -132,6 +123,7 @@ export function SessionProgressCard({
   stopping = false,
   stale: staleData = false,
   awaitingFirstData = false,
+  paused = false,
   subject,
   cabin,
   acilDurdurRef,
@@ -176,7 +168,7 @@ export function SessionProgressCard({
   if (!isActive) return null;
 
   const sureStili = (metin: string) => (metin.length >= 6 ? styles.longTime : null);
-  const remaining = indefinite ? t("seans.kart.suresiz") : formatTime(remainingSec);
+  const remaining = indefinite ? t("seans.kart.suresiz") : clockText(remainingSec);
   const beside = !d.phone && contentWidth >= CABIN_BESIDE_MIN;
   const drawing = cabin ? (
     <CabinDrawing
@@ -218,7 +210,7 @@ export function SessionProgressCard({
 
         {/* SHP-13 d: satır sarar, süre bloğu daralmaz — "175:17" gibi altı karakterlik süre kesilmez. */}
         <View style={styles.figures}>
-          <Figure label={t("seans.kart.kalan")}>
+          <Figure label={paused && !stale ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
             <Text
               style={[styles.remaining, sureStili(indefinite ? "" : remaining), indefinite ? styles.quiet : remainingSec < 60 && styles.lastMinute]}
               {...SURE_METNI}
@@ -227,7 +219,7 @@ export function SessionProgressCard({
             </Text>
           </Figure>
           <Figure label={t("seans.kart.gecen")}>
-            <Text style={styles.figure} {...SURE_METNI}>{formatTime(elapsedSec)}</Text>
+            <Text style={styles.figure} {...SURE_METNI}>{clockText(elapsedSec)}</Text>
           </Figure>
           <Figure label={t("seans.kart.frekans")}>
             <Text style={styles.figure}>{`${frekans} Hz`}</Text>

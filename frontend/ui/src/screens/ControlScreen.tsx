@@ -20,6 +20,7 @@ import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
 import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
+import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useEslesmemis } from "@/hooks/useEslesmemis";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -147,6 +148,10 @@ export function ControlScreen() {
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
     dbSessionId, seansNesli, benimse,
   } = useSessionControl();
+  // Üst çubuktaki süreyle aynı saat; canlı durum doğrulanamıyorsa kancanın kendi sayacı.
+  const clock = useSessionClock();
+  const shownElapsed = clock?.elapsedSec ?? elapsedSec;
+  const shownRemaining = clock ? (clock.remainingSec ?? 0) : remainingSec;
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
@@ -1049,10 +1054,11 @@ export function ControlScreen() {
       <SessionProgressCard
         isActive={isActive}
         mode={treatment?.mode ?? "Sistem Hazır"}
-        elapsedSec={elapsedSec}
-        remainingSec={remainingSec}
+        elapsedSec={shownElapsed}
+        remainingSec={shownRemaining}
+        paused={clock?.ticking === false}
         // INC-A-34 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresiz / kapalıyken kaydın değeri.
-        durationSec={isActive && kayitToplamSn > 0 ? elapsedSec + remainingSec : kayitToplamSn}
+        durationSec={isActive && kayitToplamSn > 0 ? shownElapsed + shownRemaining : kayitToplamSn}
         frequencyHz={treatment?.frequencyHz ?? 0}
         intensityMt={treatment?.intensityMt ?? 0}
         // D1.89 · İG-6.11 (b): ölçülen yoğunluk/tepe ve AI Pro duty temsili WS `activeTreatment`ten gelir — yerel kopya

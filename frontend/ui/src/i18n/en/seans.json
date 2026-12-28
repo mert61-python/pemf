@@ -204,6 +204,7 @@
     "gecen": "ELAPSED",
     "hedef": "Target: {{hedef}}",
     "kalan": "REMAINING",
+    "kalanDurdu": "REMAINING · PAUSED",
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"
