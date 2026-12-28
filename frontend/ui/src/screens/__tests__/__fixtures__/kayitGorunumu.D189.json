@@ -80,7 +80,8 @@
   "mode": "AI Pro · Kedi Organ · Tüm Vücut",
   "odakBobinSayisi": null,
   "odakDozMt": null,
-  "remainingMin": 0
+  "remainingMin": 0,
+  "sureIsliyor": true
  },
  "canliElle": {
   "durationSec": 300,
@@ -95,7 +96,8 @@
   "mode": "Manuel",
   "odakBobinSayisi": null,
   "odakDozMt": null,
-  "remainingMin": 0
+  "remainingMin": 0,
+  "sureIsliyor": null
  },
  "detay": {
   "coil_runs": [
