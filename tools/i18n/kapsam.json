@@ -5685,6 +5685,13 @@
       "ai.gecmis.kayitYok"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 (menüdeki gerçek ad) + TG2e (istem 144, yeni tasarım s. 120, 155): boş ekran kısa başlık + tek cümle ve düğme"
+    },
+    {
+     "once": "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+     "sonra": [
+      "ai.gecmis.kaydiSilGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (DA3 notu; seanstaki BG12 ile aynı): silme sorusu hangi kaydın silineceğini (modül · hasta · tarih) söyler"
     }
    ],
    "not": ""

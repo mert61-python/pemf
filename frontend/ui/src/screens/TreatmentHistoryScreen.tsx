@@ -50,7 +50,7 @@ import {
 } from "@/utils/patientScope";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
-import { seansHastaEslesmesi } from "@/utils/seansHastasi";
+import { mergeSessions, seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/seansSatiri";
 import { searchableDates, splitBySearch } from "@/utils/searchTier";
 import { tarihMetni } from "@/utils/tarihBicimi";
@@ -84,13 +84,6 @@ const PATIENT_PAGE = 500;
 const SEARCH_MAX = 200;
 /** Sürmekte olan seans durumları (ASCII kodlar; arama süzgeci DEĞİL — aramalar `searchTier`le). */
 const AKTIF_SEANS_DURUMLARI = new Set(["active", "running", "in_progress"]);
-
-/** Aynı seans iki sayfada da gelebilir (arama + liste) → kimlikle tekil, yeniden eskiye; yeni okunan satır eskisinin yerine geçer. */
-function mergeSessions(current: any[], incoming: any[]): any[] {
-  if (incoming.length === 0) return current;
-  const byId = new Map([...current, ...incoming].map((x) => [x.id, x]));
-  return [...byId.values()].sort((a, b) => Number(b.id) - Number(a.id));
-}
 
 /** Seansın bobin tablosu (CSV): adresi ve dosya adı — Seans Detayı ile aynı. */
 const coilRunsCsv = (id: number | string): [string, string] => [`${serviceConfig.apiBaseUrl}/history/${id}/coil_runs.csv`, `PEMF_Session_${id}_Coils.csv`];

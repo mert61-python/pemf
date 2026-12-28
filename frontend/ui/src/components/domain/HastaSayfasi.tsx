@@ -6,7 +6,7 @@
  * Satıra dokun → bu sayfa: bilgi · son seanslar · son yapay zekâ sonucu · [Seans başlat], başlıkta düzenle / sil. Geniş ekranda listenin
  * sağında panel (`yanda`), dar ekranda pencere (tasarım s. 14, 81, 118, 142).
  * - Son seanslar Geçmiş listesinden (`/history/`, profil süzgeci sunucuda — `X-PEMF-Profil`) KİMLİKLE süzülür (INC-D-69, `seansHastasi`); en çok
- *   5; "Tüm seansları Geçmiş'te gör ›" Geçmiş'i bu hastanın GÖRÜNÜR süzgeciyle açar (UX-013 tek kullanımlık istek).
+ *   5. İlk sayfa bütün geçmiş değilse hasta sunucuya kimliğiyle ve adıyla ayrıca sorulur: seansı ne kadar eski olursa olsun görünür. "Tüm seansları Geçmiş'te gör ›" Geçmiş'i bu hastanın GÖRÜNÜR süzgeciyle açar (UX-013 tek kullanımlık istek).
  * - "Kayıtlı seans yok" YALNIZ doğruyken yazılır: bakılan sayfa doluysa "daha eski kayıtlar olabilir", "Benim" kapsamında "kendi seanslarınız".
  * - Ev sahibine seans / cihaz kaydı SIZMAZ (Geçmiş'te seanslar sekmesi yok — `gecmisSekmeleri`): çağıran `seanslarGoster` vermez.
  * - Eylemler çağıranın (PatientScreen) mevcut işlevleridir — silme / düzenleme / başlatma kuralları AYNEN orada (kimlik, Y92, Y349).
@@ -31,13 +31,16 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { seansDurumTonu } from "@/utils/seansDurumTonu";
 import { inScope, type PatientScope } from "@/utils/patientScope";
-import { seansHastaEslesmesi } from "@/utils/seansHastasi";
+import { mergeSessions, seansHastaEslesmesi } from "@/utils/seansHastasi";
 import { bobinAraligiMetni, seansSureMetni, seansTarihi, statusEtiketi } from "@/utils/seansSatiri";
 
 /** Son seanslar listesinin en çok satırı (fazlası "Tüm seanslar" ile Geçmiş'te). */
 export const HASTA_SAYFASI_SEANS = 5;
-/** Bakılan en yeni seans sayısı (tek sayfa) — sayfa DOLU geldiyse daha eskisi olabilir. */
+/** Bir istekte okunan en yeni seans sayısı — sayfa DOLU geldiyse daha eskisi olabilir. */
 export const HASTA_SAYFASI_BAKILAN = 50;
+/** Sunucunun kabul ettiği en uzun arama. */
+const ARAMA_EN_UZUN = 200;
+const dolu = (liste: any[]): boolean => liste.length >= HASTA_SAYFASI_BAKILAN;
 /** INC-B-46 (3): gösterilen satırlardan biri sürüyor görünürken yineleme aralığı — Seans Geçmişi'nin yedeğiyle aynı (`GECMIS_YENILEME_MS`). */
 const AKTIF_SATIR_YENILEME_MS = 30_000;
 
@@ -94,7 +97,7 @@ export function HastaSayfasi({
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
-  const [okunan, setOkunan] = useState<any[] | null | "hata">(null);
+  const [okunan, setOkunan] = useState<{ liste: any[]; dahaVar: boolean } | null | "hata">(null);
   const seanslarGoster = onTumSeanslar !== undefined;
   // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
   // Sağ sütun pencere değildir, hiçbir şeyi örtmez.
@@ -102,18 +105,26 @@ export function HastaSayfasi({
 
   const istekRef = useRef(0);
   const sonOkunanRef = useRef(0);
-  const seanslariIste = useCallback(() => {
+  const seanslariIste = useCallback(async () => {
     const sira = ++istekRef.current;
-    void apiGet<any[] | null>(`/history/?limit=${HASTA_SAYFASI_BAKILAN}`, null, { silent: true }).then((liste) => {
-      if (!Array.isArray(liste)) setOkunan((once) => (Array.isArray(once) ? once : "hata")); // okunamayan yenileme listeyi SİLMEZ
-      else if (sira > sonOkunanRef.current) { // önce istenenin GEÇ yanıtı yenisini ezmez
-        sonOkunanRef.current = sira;
-        setOkunan(liste);
-      }
-    });
-  }, []);
+    const iste = (suzgec = "") => apiGet<any[] | null>(`/history/?limit=${HASTA_SAYFASI_BAKILAN}${suzgec}`, null, { silent: true });
+    const sonlar = await iste();
+    const eksik = Array.isArray(sonlar) && dolu(sonlar);
+    // Kimlik ve ad AYRI sorulur: kimlikle hastanın kendi seansları, adla kime ait olduğu yazılmamış eskiler (sayıları söylenir). Eski sunucu iki
+    // süzgeci de tanımaz, son sayfayı verir → eşleme yine aşağıda, çizerken. Kimlik yoksa hiç gönderilmez (boş değeri sunucu reddeder).
+    const [adla, kimlikle] = await Promise.all([
+      eksik ? iste(`&q=${encodeURIComponent(ad.trim().slice(0, ARAMA_EN_UZUN))}`) : [],
+      eksik && id ? iste(`&patient_uuid=${encodeURIComponent(id)}`) : [],
+    ]);
+    if (!Array.isArray(sonlar) || !Array.isArray(adla) || !Array.isArray(kimlikle)) {
+      setOkunan((once) => (once === null ? "hata" : once)); // okunamayan yenileme listeyi SİLMEZ
+    } else if (sira > sonOkunanRef.current) { // önce istenenin GEÇ yanıtı yenisini ezmez
+      sonOkunanRef.current = sira;
+      setOkunan({ liste: mergeSessions(sonlar, [...adla, ...kimlikle]), dahaVar: dolu(id ? kimlikle : adla) });
+    }
+  }, [id, ad]);
   useEffect(() => {
-    if (seanslarGoster) seanslariIste();
+    if (seanslarGoster) void seanslariIste();
   }, [seanslarGoster, seanslariIste]);
   // INC-D-73 (5), GEÇ GELEN VERİ (Seans Geçmişi'nin `sessizTazele` deseni): sayfa açıkken bağlantı gelince ve canlı seans AKTİF → BİTTİ olunca
   // liste çarksız yenilenir ("Seanslar yüklenemedi" kalmaz, biten seans görünür).
@@ -123,11 +134,12 @@ export function HastaSayfasi({
   useEffect(() => {
     const once = oncekiRef.current;
     oncekiRef.current = { wsConnected, canliAktif };
-    if (seanslarGoster && ((wsConnected && !once.wsConnected) || (once.canliAktif && !canliAktif))) seanslariIste();
+    if (seanslarGoster && ((wsConnected && !once.wsConnected) || (once.canliAktif && !canliAktif))) void seanslariIste();
   }, [seanslarGoster, wsConnected, canliAktif, seanslariIste]);
 
   // Süzme ÇİZERKEN (kimlik, kapsam ya da hasta listesi sonradan değişirse yanıt beklenmeden yeniden süzülür).
-  const kapsamdakiler = Array.isArray(okunan) ? okunan.filter((x) => inScope(x, kapsam.scope, kapsam.myEmail)) : [];
+  const okundu = okunan !== null && okunan !== "hata";
+  const kapsamdakiler = okundu ? okunan.liste.filter((x) => inScope(x, kapsam.scope, kapsam.myEmail)) : [];
   const eslesme = (x: any) => seansHastaEslesmesi(x, { id, ad, adTek, kayitliKimlikler });
   const seanslar = kapsamdakiler.filter((x) => eslesme(x) === "evet").slice(0, HASTA_SAYFASI_SEANS);
   const belirsiz = kapsamdakiler.filter((x) => eslesme(x) === "belirsiz").length;
@@ -136,10 +148,10 @@ export function HastaSayfasi({
   const aktifSatirVar = seanslar.some((x) => seansDurumTonu(x.session_status) === "suruyor");
   useEffect(() => {
     if (!aktifSatirVar) return undefined;
-    const saat = setInterval(seanslariIste, AKTIF_SATIR_YENILEME_MS);
+    const saat = setInterval(() => void seanslariIste(), AKTIF_SATIR_YENILEME_MS);
     return () => clearInterval(saat);
   }, [aktifSatirVar, seanslariIste]);
-  const eskisiOlabilir = Array.isArray(okunan) && okunan.length >= HASTA_SAYFASI_BAKILAN && seanslar.length < HASTA_SAYFASI_SEANS;
+  const eskisiOlabilir = okundu && okunan.dahaVar && seanslar.length < HASTA_SAYFASI_SEANS;
 
   /** "50 Hz · 20 dk"; bobin başına ayarlı seansta üst satırın frekansı hiçbir bobine gitmediği için yazılmaz (DT-K2). */
   const seansDegeri = (x: any): string =>
@@ -178,7 +190,7 @@ export function HastaSayfasi({
           ) : okunan === "hata" ? (
             <View style={s.retry}>
               <Text style={s.note}>{t("hasta.sayfa.seanslarYuklenemedi")}</Text>
-              <Button label={t("ortak.tekrarDene")} variant="secondary" size="sm" onPress={() => { setOkunan(null); seanslariIste(); }} testID="hasta-sayfasi-tekrar-dene" />
+              <Button label={t("ortak.tekrarDene")} variant="secondary" size="sm" onPress={() => { setOkunan(null); void seanslariIste(); }} testID="hasta-sayfasi-tekrar-dene" />
             </View>
           ) : seanslar.length === 0 ? (
             eskisiOlabilir ? null : <Text style={s.note}>{kapsam.scope === "all" ? t("hasta.sayfa.seansYok") : t("hasta.sayfa.seansYokBenim")}</Text>

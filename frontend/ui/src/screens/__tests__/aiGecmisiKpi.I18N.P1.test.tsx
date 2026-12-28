@@ -185,7 +185,7 @@ describe("AiHistoryScreen", () => {
       return { tekil, toplu };
     };
     const tr = await kos("Hastalık Analizi kaydı", "Hastalık Analizi kaydını sil", "Kendi AI analiz geçmişimi sil");
-    expect(tr.tekil).toEqual(["Kaydı sil", "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
+    expect(tr.tekil).toEqual(["Kaydı sil", "Hastalık Analizi · Tekir · 01.10.2026 10:00 analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true }]);
     expect(tr.toplu).toEqual([
       "Geçmişi sil",
       "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
@@ -195,7 +195,7 @@ describe("AiHistoryScreen", () => {
     expect(mockApiPost).not.toHaveBeenCalled();
     await enYap();
     const en = await kos("Hastalık Analizi record", "Delete the record of Hastalık Analizi", "Delete my AI analysis history");
-    expect(en.tekil).toEqual(["Delete record", "This AI analysis record will be permanently deleted. This cannot be undone.", "Delete", { tehlikeli: true }]);
+    expect(en.tekil).toEqual(["Delete record", expect.stringMatching(/^This AI analysis record will be PERMANENTLY deleted: Hastalık Analizi · Tekir · .+2026.+\. This cannot be undone\.$/), "Delete", { tehlikeli: true }]);
     expect(en.toplu).toEqual([
       "Delete history",
       "ALL of your own and ownerless (old) AI analysis records will be permanently deleted. This cannot be undone.\n\nPatient records and session history are NOT affected.",

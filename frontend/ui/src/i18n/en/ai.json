@@ -515,7 +515,7 @@
     "kaydiSil": "Delete this record",
     "kaydiSilBaslik": "Delete record",
     "kaydiSilEtiketi": "Delete the record of {{ad}}",
-    "kaydiSilGovde": "This AI analysis record will be permanently deleted. This cannot be undone.",
+    "kaydiSilGovde": "This AI analysis record will be PERMANENTLY deleted: {{kayit}}. This cannot be undone.",
     "kayitEtiketi": "{{ad}} record{{acik}}",
     "kayitSayisiFiltreli_one": "{{count}} record (filtered)",
     "kayitSayisiFiltreli_other": "{{count}} records (filtered)",

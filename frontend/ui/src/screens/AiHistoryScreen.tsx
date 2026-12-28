@@ -168,7 +168,8 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
-    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"), i18n.t("ortak.sil"), { tehlikeli: true });
+    const kayit = [recordModule(hedef), hedef.patient_name, recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
+    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde", { kayit }), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     setSilinen(id);
     const res = await apiPost<{ status?: string } | null>(

@@ -515,7 +515,7 @@
     "kaydiSil": "Bu kaydı sil",
     "kaydiSilBaslik": "Kaydı sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
-    "kaydiSilGovde": "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "kaydiSilGovde": "{{kayit}} analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "kayitEtiketi": "{{ad}} kaydı{{acik}}",
     "kayitSayisiFiltreli_one": "{{count}} kayıt (filtreli)",
     "kayitSayisiFiltreli_other": "{{count}} kayıt (filtreli)",

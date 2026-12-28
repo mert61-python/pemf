@@ -296,6 +296,62 @@ describe("INC-D-69 (2) — kimlik düşünce açık hasta sayfası KAPANIR (Y103
   });
 });
 
+describe("ilk 50 seanstan eski kayıt (hasta kimliğiyle sorulur)", () => {
+  const BASKALARI = Array.from({ length: 50 }, (_, i) => SEANS(500 - i, "Pamuk", { patient_uuid: "h9" }));
+  const ESKILER = [
+    SEANS(40, "Boncuk", { patient_uuid: "h1" }), SEANS(30, "Boncuk", { patient_uuid: "h2" }), SEANS(20, "Boncuk"), SEANS(10, "Boncuk K.", { patient_uuid: "h1" }),
+  ];
+  let adresler: string[];
+  /** Bugünkü sunucu: `q` ad / not arar, `patient_uuid` o hastanın seanslarını verir (boş değer 422). */
+  const sunucu = (kirik?: "q" | "patient_uuid") => {
+    adresler = [];
+    mockApiGet.mockImplementation(async (yol: string) => {
+      if (yol === "/patients") return { status: "success", data: mockHastalar };
+      if (!yol.startsWith("/history/")) return null;
+      adresler.push(yol);
+      const p = new URLSearchParams(yol.split("?")[1]);
+      if (p.get("patient_uuid") === "" || (kirik && p.has(kirik))) return null;
+      const hepsi = [...BASKALARI, ...ESKILER];
+      if (p.has("patient_uuid")) return hepsi.filter((x) => (x as unknown as { patient_uuid?: string }).patient_uuid === p.get("patient_uuid"));
+      return (p.has("q") ? hepsi.filter((x) => x.patient_name.includes(p.get("q")!)) : hepsi).slice(0, Number(p.get("limit")));
+    });
+  };
+  beforeEach(() => { mockHastalar = [HASTA("h1", "Boncuk"), HASTA("h2", "Boncuk", { owner: "Mehmet" })]; });
+
+  it("KRİTİK: aynı adlı iki hayvandan her biri KENDİ eski seanslarını görür; kimliksiz olan sayılır, 'daha eski kayıtlar olabilir' denmez", async () => {
+    const u = await ekran(VET);
+    sunucu();
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual(["40", "10"]); // adı sonradan değişen kayıt da
+    expect(u.queryByTestId("hasta-sayfasi-ad-belirsiz")?.props.children).toBe(T("hasta.sayfa.adBelirsiz", { count: 1 }));
+    expect(u.queryByTestId("hasta-sayfasi-eskisi-olabilir")).toBeNull();
+    expect(adresler).toEqual(["/history/?limit=50", "/history/?limit=50&q=Boncuk", "/history/?limit=50&patient_uuid=h1"]);
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-kapat")); });
+    await ac(u, "h2");
+    expect(sayfadakiler(u)).toEqual(["30"]);
+  });
+
+  it("KRİTİK: hastanın kimliği yoksa patient_uuid HİÇ gönderilmez; adıyla bulunur", async () => {
+    mockHastalar = [HASTA("", "Boncuk K.")];
+    const u = await ekran(VET);
+    sunucu();
+    await act(async () => { fireEvent.press(u.getByText("Boncuk K.")); });
+    expect(sayfadakiler(u)).toEqual(["10"]);
+    expect(adresler).toEqual(["/history/?limit=50", "/history/?limit=50&q=Boncuk%20K."]);
+  });
+
+  it.each(["q", "patient_uuid"] as const)("%s yanıtı gelmezse eksik liste gösterilmez, 'Tekrar Dene' yeniden sorar", async (kirik) => {
+    const u = await ekran(VET);
+    sunucu(kirik);
+    await ac(u, "h1");
+    expect(sayfadakiler(u)).toEqual([]);
+    expect(u.queryByText(T("hasta.sayfa.seanslarYuklenemedi"))).not.toBeNull();
+    sunucu();
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-tekrar-dene")); });
+    expect(sayfadakiler(u)).toEqual(["40", "10"]);
+  });
+});
+
 describe("INC-D-69 (3) — 'kayıtlı seans yok' YALNIZ doğruyken", () => {
   const DOLU_SAYFA = Array.from({ length: 50 }, (_, i) => SEANS(100 + i, "Pamuk"));
   it("KRİTİK: bakılan 50 seans DOLU ve hastanınki yoksa 'daha eski kayıtlar olabilir'", async () => {
