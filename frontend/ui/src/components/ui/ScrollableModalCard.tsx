@@ -163,6 +163,12 @@ export function ScrollableModalCard({
   );
 }
 
+/** Pencerenin alt düğmeleri: sağa yaslı tek satır, sığmayan alta iner. `footer` içine konur. */
+export function ModalActions({ children }: { children: ReactNode }) {
+  const s = useDesignStyles(createStyles);
+  return <View style={s.actions}>{children}</View>;
+}
+
 /** Çok kısa pencerede bile başlık + eylem satırı sığar. */
 const MIN_HEIGHT = 240;
 
@@ -196,4 +202,5 @@ const createStyles = (d: Design) =>
       borderTopWidth: 1,
       borderTopColor: colors.line,
     },
+    actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: d.space.md },
   });

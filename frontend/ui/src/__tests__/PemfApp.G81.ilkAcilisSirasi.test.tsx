@@ -32,7 +32,9 @@ const ciz = async () => {
   await act(async () => {});
   return u;
 };
-const kart = (u: ReturnType<typeof render>) => u.queryByTestId("ilk-giris-kaydet");
+const kart = (u: ReturnType<typeof render>) => u.queryByTestId("ilk-giris");
+/** Form satırın altında «Yaz» ile açılır (tasarım s. 79). */
+const yaz = (u: ReturnType<typeof render>) => fireEvent.press(u.getByTestId("ilk-giris-ac"));
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -70,6 +72,7 @@ describe("G8.1 ilk açılış sırası (UX-020 → SHP-23)", () => {
     u.rerender(<IlkAcilisSirasi />);
     await act(async () => {});
     expect(kart(u)).not.toBeNull();
+    yaz(u);
     expect(u.getByLabelText("Adınız ve soyadınız").props.value).toBe("Ada Demir");
     mockSession = { email: "ada@k.com", profile: TAM }; // profil tamamlandı (başka cihazda / Ayarlar) → kart kapanır
     u.rerender(<IlkAcilisSirasi />);
@@ -99,6 +102,7 @@ describe("G8.1 ilk açılış sırası (UX-020 → SHP-23)", () => {
   it("kart kaydedince (değişiklik yoksa sunucuya gitmeden) kapanır ve öneri gelir", async () => {
     mockSession = { email: "ada@k.com", profile: { ...EKSIK, full_name: "Ada Demir" } };
     const u = await ciz();
+    yaz(u);
     fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati");
     await act(async () => {
       fireEvent.press(u.getByTestId("ilk-giris-kaydet"));
@@ -150,13 +154,16 @@ describe("INC-A-62 (7) (DG-9) — cihaz çalışırken en üstte seans kartı ka
 describe("DG-13 — profil yerinde değişince (Y339) ilk giriş kartı o profile aittir", () => {
   it("KRİTİK: klinik kutusuna yazılan ad araştırmanın 'Kurumunuz' kutusuna TAŞINMAZ; veterinerde bitince araştırmada yine sorulur", async () => {
     const u = await ciz();
+    yaz(u);
     fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati Klinik");
     mockMod = "researcher";
     u.rerender(<IlkAcilisSirasi />);
     expect(kart(u)).not.toBeNull();
+    yaz(u);
     expect(u.queryByDisplayValue("Pati Klinik")).toBeNull();
     mockMod = "veterinarian";
     u.rerender(<IlkAcilisSirasi />);
+    yaz(u);
     fireEvent.changeText(u.getByLabelText("Adınız ve soyadınız"), "Ada Demir");
     fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati Klinik");
     await act(async () => {
@@ -169,5 +176,22 @@ describe("DG-13 — profil yerinde değişince (Y339) ilk giriş kartı o profil
     mockMod = "veterinarian";
     u.rerender(<IlkAcilisSirasi />);
     expect(kart(u)).toBeNull();
+  });
+});
+
+describe("tasarım s. 10, 79, 113 — satırlar yalnız profilin açılış ekranında", () => {
+  it("KRİTİK: başka ekranda ne ad / klinik satırı ne öneri; yazılan ad ekran değişince silinmez", async () => {
+    const u = await ciz();
+    yaz(u);
+    fireEvent.changeText(u.getByLabelText("Kliniğinizin adı"), "Pati");
+    u.rerender(<IlkAcilisSirasi visible={false} />);
+    expect(u.toJSON()).toBeNull();
+    u.rerender(<IlkAcilisSirasi visible />);
+    expect(u.getByLabelText("Kliniğinizin adı").props.value).toBe("Pati");
+    mockSession = { email: "ada@k.com", profile: TAM };
+    u.rerender(<IlkAcilisSirasi visible />);
+    expect(u.queryByTestId("sahte-oneri")).not.toBeNull();
+    u.rerender(<IlkAcilisSirasi visible={false} />);
+    expect(u.toJSON()).toBeNull();
   });
 });

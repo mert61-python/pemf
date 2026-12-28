@@ -35,8 +35,6 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useAltTostBandi } from "@/components/ui/altTostBandi";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { MobileUpdateBanner } from "@/components/domain/MobileUpdateBanner";
-import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
-import { backendBuMakinede } from "@/services/backendKonumu";
 import { SurumFarkiBanner } from "@/components/domain/SurumFarkiBanner";
 import { KayitDbBandi } from "@/components/domain/KayitDbBandi";
 import { AlanSensoruBandi } from "@/components/domain/AlanSensoruBandi";
@@ -388,9 +386,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // 320 px telefonda çip başlığı bölerdi → altındaki satıra iner.
   const cipAltta = phone && responsive.width < 360;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
-  // UX-066 / UX-096 (Y562 karar 7): cihazın kendi ekranında kurtarma bandı içeriğin ÜSTÜNDE (yalnız Ana Ekran + Ayarlar); telefon / LAN
-  // ekranında İÇERİKTE tek satır — kaydırmayla gider, HER profilde (INC-A-3 · Y562 karar 7 a), klavye açıkken gizli (UX-097). Tek örnek: yer buna göre seçilir.
-  const kurtarmaYerel = backendBuMakinede();
 
   const profilDugmesi = userMode ? (
     <Pressable
@@ -613,10 +608,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         {/* Mobil oto-güncelleme (2026-08-08): Android'de yeni APK varsa tek dokunuşla
             indirip kurar — kullanıcı siteden tekrar indirmez. Seans sürerken gizlenir. */}
         <MobileUpdateBanner />
-        {/* ⚠️ FELAKET KURTARMA (2026-08-09 denetimi): hasta kayıtları bu makineye bağlı bir
-            anahtarla şifreli. Kurtarma kodu makine dışına kopyalanmazsa disk arızasında
-            off-site yedekler bile SONSUZA DEK açılamaz. Operatör onaylayana kadar kalıcı. */}
-        {kurtarmaYerel && <RecoveryCodeBanner rota={activeRoute} />}
         {/* Y118: veri klasörü AĞ PAYLAŞIMINDA (SQLite orada güvenilir değil) — giderilene kadar, donanım çalışırken gizli. */}
         <VeriKokuAgBandi />
         {/* Sürüm farkı BİLGİSİ (bloklamaz, kapatılabilir, seansta gizli) — sahip kararı 2026-08-22 */}
@@ -644,9 +635,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             gorunurAlanDegisti();
           }}
         >
-          {!kurtarmaYerel && (
-            <RecoveryCodeBanner rota={activeRoute} klavyeAcik={klavye.acik} />
-          )}
           <ShellLayoutProvider value={icerikGenislik}>
             <ScrollToProvider value={scrollTo}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></ScrollToProvider>
           </ShellLayoutProvider>

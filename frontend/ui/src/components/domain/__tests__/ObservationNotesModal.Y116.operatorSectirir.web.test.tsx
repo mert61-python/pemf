@@ -29,6 +29,7 @@ import { OperatorProvider } from "@/context/OperatorContext";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
 import { Sahne, sahteSunucu, pinleSec, aktifOperator, type Istek, type SahteOperator } from "../../../context/__tests__/operatorAparati";
 import KIMLIKSIZ from "./__fixtures__/notKimliksiz.Y116.json";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 const NOT = "Uyudu — kulaklar gevşek";
 const AYSE: SahteOperator = { email: "dr.ayse@klinik.com", display_name: "Dr Ayşe" };
@@ -88,6 +89,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
   await pinleSec(s, "Dr Ayşe"); // pencerenin İÇİNDEKİ operatör çipi
   expect(aktifOperator()).toBe("Dr Ayşe");
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT); // seçim notu silmedi
+  laterPress(); // ikinci basış ayrı ve bilinçli: çift dokunuş koruması devreye girmesin
   await s.metneTikla("Kaydet");
   const istekler = notIstekleri();
   expect(istekler.map((i) => i.operator)).toEqual([null, `JETON-${AYSE.email}`]);

@@ -43,7 +43,7 @@ jest.mock("@/context/OperatorContext", () => {
   return { useOperator: deger, useOperatorOptional: deger };
 });
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -53,6 +53,8 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
+import { targetButton } from "./controlScreenKit";
 
 const Kabuk = ({ kontrol = true }: { kontrol?: boolean }) => (
   <AppNavProvider navigateTo={() => {}}>{kontrol ? <ControlScreen /> : null}</AppNavProvider>
@@ -61,7 +63,7 @@ const doz = (freq: number, duty: number, duration: number, source = "literature_
   ({ status: "success", parameters: { freq, duty, duration, intensity: 1.25, source } });
 type Ekran = ReturnType<typeof render>;
 const bas = async (u: Ekran, id: string) => { await act(async () => { fireEvent.press(u.getByTestId(id)); }); };
-const hedef = async (u: Ekran, ad: string) => { await act(async () => { fireEvent.press(u.getByText(ad)); }); };
+const hedef = async (u: Ekran, ad: string) => { await act(async () => { fireEvent.press(targetButton(u, ad)); }); };
 const kilitli = (u: Ekran, id = "kontrol-otomatik-baslat") => {
   const d = u.getByTestId(id);
   return d.props.accessibilityState?.disabled === true;
@@ -153,6 +155,10 @@ describe("INC-D-75 (1) — öneri uçuştayken yalnız Hazır ayar'ın Başlat'�
     expect(kilitli(u, "kontrol-bobin-ayarlariyla-baslat")).toBe(false);
     await act(async () => { fireEvent.press(u.getByText("Durdur")); });
     expect(mockApiPost.mock.calls.some((c) => c[0] === "/coil/batch" && (c[1] as { start: boolean }).start === false)).toBe(true);
+    // Seans yeni bitti: form Durdur'un yerine geldi → kısa süre dokunuş almaz (çift basışın ikincisi seans başlatmasın), sonra başlatır.
+    await bas(u, "kontrol-toplu-baslat");
+    expect(mockStart).not.toHaveBeenCalled();
+    await act(async () => { await new Promise((r) => setTimeout(r, TAP_GUARD_MS + 20)); });
     await bas(u, "kontrol-toplu-baslat");
     expect(mockStart).toHaveBeenCalledTimes(1);
   });

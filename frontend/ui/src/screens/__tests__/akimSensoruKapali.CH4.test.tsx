@@ -101,11 +101,11 @@ it("KRİTİK kontrol paneli: bayrak kapalıyken (varsayılan prop) 'A' okuması 
   };
   const kapali = render(<CoilParameterPanel {...ortak} />);
   expect(kapali.queryByText("A")).toBeNull();
-  expect(kapali.queryByText("1.234")).toBeNull();
+  expect(kapali.queryByText("1,234")).toBeNull();
   expect(kapali.getByText("Hz")).toBeTruthy(); // vakum değil
   const acik = render(<CoilParameterPanel {...ortak} akimOlcumu />);
   expect(acik.getByText("A")).toBeTruthy();
-  expect(acik.getByText("1.234")).toBeTruthy();
+  expect(acik.getByText("1,234")).toBeTruthy();
 });
 
 it("KARŞIT açık (sensör takılıp bayrak açılırsa): Sensörler + KPI akımı gösterir, TD5 'Akım ölçümü yok' korunur", async () => {

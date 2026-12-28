@@ -15,15 +15,18 @@
  *      "patients" rotası eklendiği için üç profilde de bu ekran mevcuttur.
  *   4. Seçim oturum boyunca korunur (AppNavContext) → her modülde yeniden sorulmaz.
  */
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Cat, ChevronDown, ChevronUp, Dog, FlaskConical, PawPrint, Plus, RotateCw, Search } from "lucide-react-native";
+import { ChevronDown, ChevronUp, PawPrint, Plus, RefreshCw, Search } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
-import { List, ListGroupHeader, ListRow } from "@/components/ui/ListRow";
-import { Panel } from "@/components/ui/Panel";
+import { CloseButton } from "@/components/ui/CloseButton";
+import { ListDivider } from "@/components/ui/ListRow";
+import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
+import { PatientPickerProvider } from "@/components/domain/PatientPickerOutlet";
+import { SampleIcon, SpeciesIcon } from "@/components/domain/SubjectIcon";
 import { useAppNav } from "@/context/AppNavContext";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
@@ -35,15 +38,16 @@ import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { apiGet } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
+import { animalDetails } from "@/utils/animalDetails";
 import { splitBySearch } from "@/utils/searchTier";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
-import { ageText, weightText } from "@/utils/ageWeightText";
 import { profilSozlugu } from "@/utils/profilSozlugu";
+import { speciesLabel } from "@/utils/species";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-interface Hasta extends HastaKaydi { id: string; species?: string; operator_email?: string | null }
+interface Hasta extends HastaKaydi { id: string; species?: string; breed?: string | null; operator_email?: string | null }
 
 /** DA-47: limitsiz `/patients` bütün tabloyu deşifre ettirir → önce ilk sayfa, kalanı ancak gerekirse. Okunamadıysa null ("kayıt yok" DEĞİL). */
 export const PATIENT_PAGE = 30;
@@ -82,14 +86,10 @@ function hastalarMenuAdi(t: TFunction, petOwner: boolean, researcher: boolean): 
   return petOwner ? t("kabuk.menu.hayvanlarim") : researcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar");
 }
 
-/** Türün çizgi simgesi; araştırmada örnek hep şişedir, tanınmayan hayvan pati. */
-function subjectIcon(species: string | undefined, researcher: boolean) {
-  const s = (species ?? "").toLowerCase();
-  return researcher ? <FlaskConical /> : /kedi|cat/.test(s) ? <Cat /> : /köpek|dog/.test(s) ? <Dog /> : <PawPrint />;
-}
-
 export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const { t } = useTranslation();
+  const d = useDesign();
+  const s = useDesignStyles(createStyles);
   const { setSelectedPatient, selectedPatient } = useAppNav();
   const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
@@ -158,78 +158,76 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const waiting = !!myEmail && rest === "loading";
   const incomplete = !!myEmail && rest === "failed";
   const retry = (
-    <Button variant="secondary" label={t("ortak.tekrarDene")} icon={<RotateCw />} onPress={() => setAttempt((n) => n + 1)} testID="hasta-secici-yeniden" />
+    <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("ortak.tekrarDene")} onPress={() => setAttempt((n) => n + 1)} testID="hasta-secici-yeniden" />
   );
-  const s = useDesignStyles(createStyles);
   const row = (h: Hasta) => {
     const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
+    const tur = [speciesLabel(t, h.species), (h.breed ?? "").trim()].filter(Boolean).join(" · ");
     return (
-      <Fragment key={h.id}>
-        {h === bulunan.similar[0] ? <View testID="hasta-secici-benzer"><ListGroupHeader title={t("hasta.liste.benzerYazilis")} /></View> : null}
-        <ListRow
-          title={h.name}
-          subtitle={[h.species, sahip].filter(Boolean).join(" · ")}
-          icon={subjectIcon(h.species ?? undefined, isResearcher)}
-          selected={h.id === selectedPatient?.id}
-          onPress={() => sec(h)}
-          accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}
-        />
-      </Fragment>
+      <Pressable style={s.row} onPress={() => sec(h)} accessibilityRole="button"
+        accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
+        {tintIcon(isResearcher ? <SampleIcon hint={h.species} /> : <SpeciesIcon species={h.species} />, colors.textSecondary, d.control.icon)}
+        <View style={s.rowText}>
+          <Text style={s.rowName}>{h.name}</Text>
+          {tur ? <Text style={s.quiet}>{tur}</Text> : null}
+        </View>
+        {sahip ? <Text style={[s.quiet, s.rowOwner]}>{sahip}</Text> : null}
+      </Pressable>
     );
   };
 
   return (
-    <Panel
-      title={S.secKisa}
-      onClose={onKapat}
-      flush
-      footer={liste === null ? undefined : (
-        <Button variant="secondary" label={S.ekle} icon={<Plus />} onPress={hastalaraGit}
-          accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
-      )}
-    >
-      {liste === null ? <View style={s.pad}><ActivityIndicator color={colors.accent} /></View> : (
-        <>
-          {liste === "okunamadi" ? (
-            <View style={[s.pad, s.unread]} testID="hasta-secici-okunamadi">
-              <Text style={s.note}>{t("hasta.kapi.hizliOkunamadi")}</Text>
-              {retry}
-            </View>
-          ) : null}
+    <View style={s.picker}>
+      <View style={s.pickerHead}>
+        <View style={s.fill}>
           {kapsamli.length > 0 ? (
-            <View style={s.pad}>
-              <TextField label={t("hasta.kapi.araEtiketi")} icon={<Search />} value={ara} onChangeText={setAra} placeholder={t("hasta.kapi.araYer")} />
-            </View>
-          ) : null}
+            <TextField label={t("hasta.kapi.araEtiketi")} icon={<Search />} value={ara} onChangeText={setAra}
+              placeholder={t("hasta.kapi.araYer")} />
+          ) : <Text style={s.pickerTitle}>{S.secKisa}</Text>}
+        </View>
+        <CloseButton onPress={onKapat} />
+      </View>
+
+      {liste === null ? (
+        <ActivityIndicator color={colors.accent} />
+      ) : (
+        <>
+          {liste === "okunamadi" ? <Notice tone="warn" text={t("hasta.kapi.hizliOkunamadi")} action={retry} testID="hasta-secici-okunamadi" /> : null}
           {liste === "okunamadi" || (none && (waiting || incomplete)) ? null : none ? (
-            <Text style={[s.pad, s.note]}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
+            <Text style={s.quiet}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
-            <ScrollView style={[s.list, !telefon && s.listCapped]} nestedScrollEnabled keyboardShouldPersistTaps="handled" testID="hasta-secici-liste">
-              <List>{[...bulunan.exact, ...bulunan.similar].map(row)}</List>
+            <ScrollView style={telefon ? s.listFull : s.list} nestedScrollEnabled testID="hasta-secici-liste">
+              {[...bulunan.exact, ...bulunan.similar].map((h, i) => (
+                <Fragment key={h.id}>
+                  {h === bulunan.similar[0] ? (
+                    <Text style={[s.quiet, s.similar]} accessibilityRole="header" testID="hasta-secici-benzer">{t("hasta.liste.benzerYazilis")}</Text>
+                  ) : i > 0 ? <ListDivider /> : null}
+                  {row(h)}
+                </Fragment>
+              ))}
             </ScrollView>
           )}
-          {liste !== "okunamadi" && waiting ? <View style={s.pad}><ActivityIndicator color={colors.accent} testID="hasta-secici-kalan" /></View> : null}
-          {incomplete ? (
-            <View style={[s.pad, s.unread]} testID="hasta-secici-eksik">
-              <Text style={s.note}>{t("hasta.kapi.kalaniOkunamadi")}</Text>
-              {retry}
-            </View>
-          ) : null}
+          {liste !== "okunamadi" && waiting ? <ActivityIndicator color={colors.accent} testID="hasta-secici-kalan" /> : null}
+          {incomplete ? <Notice tone="warn" text={t("hasta.kapi.kalaniOkunamadi")} action={retry} testID="hasta-secici-eksik" /> : null}
+          <View style={s.actions}>
+            <Button variant="link" icon={<Plus />} label={S.ekle} onPress={hastalaraGit}
+              accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
+          </View>
         </>
       )}
-    </Panel>
+    </View>
   );
+}
 
   // ⚠️ Y469 (istem 110 R1 · tezgâh 09-12 A1, sahip: "silinmemeli"): çocuklar HER İKİ durumda parçanın AYNI sırasında (2.) çizilir.
   // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
   // Kapı: screens/__tests__/Y469-ControlScreen-hasta-secimi-bobin-ayarlari.test.tsx.
-  // ── Seçili hasta yok → KAPI (soft kipte çocuklar yine render edilir) ────────
-}
-
-export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false }: {
-  children: React.ReactNode;
+export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false }: {
+  children: ReactNode;
   soft?: boolean;
+  /** Açık liste satırın altında değil, içerikteki `PatientPickerOutlet`te çizilir (Seans: ACİL DURDUR'un altı, tasarım s. 21). */
+  pickerInContent?: boolean;
   /** SHP-12 c (c): seans sürerken (hasta seçili değilken) kart içeriğin ALTINA iner — seans kartı / durdurma üstte kalır. */
   seansSuruyor?: boolean;
   /** DA-11 (INC-B-22): içerik seçimi KENDİSİ soruyorsa (araştırma AI Pro'nun "1. adım: örnek" satırı) üstteki kart çizilmez — örnek bir kez
@@ -237,8 +235,8 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   secimIcerikte?: boolean;
 }) {
   const { t } = useTranslation();
+  const d = useDesign();
   const s = useDesignStyles(createStyles);
-  const { control, phone } = useDesign();
   const { selectedPatient, setSelectedPatient } = useAppNav();
   const yeniKayitAc = useYeniKayitAc(true);
   const { isExpert, isResearcher } = useUserMode();
@@ -279,7 +277,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
-  const secici = <OrnekSecici onKapat={() => setAcik(false)} />;
+  const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.
   // Yalnız KART dokunuş almaz; içerik (ACİL DURDUR / Durdur) hiçbir an kapanmaz.
   const cardTaps = useTapGuard();
@@ -290,38 +288,46 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     wasRunning.current = seansSuruyor;
   }, [seansSuruyor, hold]);
 
+  /** Seçici kapının altında mı çizilir, içeriğe mi verilir? Seans sürerken kapı içeriğin altındadır: seçici de onun yanında kalır. */
+  const content = (picker: ReactNode) => <PatientPickerProvider value={pickerInContent ? picker : null}>{children}</PatientPickerProvider>;
+
   if (!selectedPatient?.name) {
     const yalnizEkle = evSahibi && !!benimEposta && secilecekYok; // Y103: kimlik düşünce eski düzene döner
+    const karsilama = evSahibi && !!benimEposta && ilkKurulum;
+    // Telefonda Seans'ın hasta satırı tek sıra (tasarım s. 144): açıklama yazılmaz, "Hasta Ekle" açılan listenin altındadır.
+    const kisa = soft && d.phone && !yalnizEkle && !karsilama;
+    const pickerBelow = soft && pickerInContent && !seansSuruyor;
+    const ekle = (
+      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={S.ekle} onPress={hastalaraGit} testID="kapi-ekle"
+        accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
+    );
     const kart = (
-      <View style={s.stack}>
-        <View style={s.strip}>
-          <View style={s.stripMain}>
-            {tintIcon(isResearcher ? <FlaskConical /> : <PawPrint />, colors.accent, control.icon + 3)}
-            <View style={s.stripText}>
-              <Text style={s.title} accessibilityRole="header">{yalnizEkle ? S.ekle : S.secKisa}</Text>
-              {evSahibi && benimEposta && ilkKurulum ? (
+      <View style={s.gate}>
+        <View style={s.gateRow}>
+          <View style={s.gateMain}>
+            {tintIcon(isResearcher ? <SampleIcon /> : <PawPrint />, colors.accent, d.control.icon + 3)}
+            <View style={s.fill}>
+              <Text style={s.gateTitle}>{yalnizEkle ? S.ekle : S.secKisa}</Text>
+              {kisa ? null : karsilama ? (
                 <View style={s.steps} testID="kapi-karsilama">
-                  <Text style={s.stepsTitle}>{t("hasta.kapi.karsilama.baslik")}</Text>
-                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim1")}</Text>
-                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim2")}</Text>
-                  <Text style={s.note}>{t("hasta.kapi.karsilama.adim3")}</Text>
+                  <Text style={s.gateHint}>{t("hasta.kapi.karsilama.baslik")}</Text>
+                  <Text style={s.gateHint}>{t("hasta.kapi.karsilama.adim1")}</Text>
+                  <Text style={s.gateHint}>{t("hasta.kapi.karsilama.adim2")}</Text>
+                  <Text style={s.gateHint}>{t("hasta.kapi.karsilama.adim3")}</Text>
                 </View>
               ) : (
-                <Text style={s.note}>{S.uyari}</Text>
+                <Text style={s.gateHint}>{S.uyari}</Text>
               )}
             </View>
           </View>
           {acik ? null : (
-            <View style={[s.buttons, phone && s.buttonsWide]}>
-              <Button testID="kapi-ekle" variant={yalnizEkle ? "primary" : "secondary"} grow={phone} label={S.ekle} icon={<Plus />} onPress={hastalaraGit}
-                accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
-              {yalnizEkle ? null : (
-                <Button grow={phone} label={S.secKisa} accessibilityLabel={S.secKisa} icon={<Search />} onPress={() => setAcik(true)} />
-              )}
+            <View style={s.actions}>
+              {kisa ? null : ekle}
+              {yalnizEkle ? null : <Button icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
             </View>
           )}
         </View>
-        {acik ? secici : null}
+        {pickerBelow ? null : secici}
       </View>
     );
     // Y469: çocuklar HER durumda parçanın 2. konumunda; SHP-12 c (c): seans sürerken kart 3. konuma (içeriğin altına) iner.
@@ -329,67 +335,71 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     return (
       <>
         {seansSuruyor ? null : gosterilen}
-        {soft ? children : null}
+        {soft ? content(pickerBelow && gosterilen ? secici : null) : null}
         {seansSuruyor ? gosterilen : null}
       </>
     );
   }
 
   const sahip = sahipYazisi(t, selectedPatient.owner, isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner");
-  const facts = [selectedPatient.species, weightText(selectedPatient.weight), ageText(selectedPatient.age)].filter(Boolean).join(" · ");
-  // ── Seçili hasta var → üstte ince şerit + içerik ────────────────────────────
+  const ayrinti = d.phone ? speciesLabel(t, selectedPatient.species) : animalDetails(t, selectedPatient);
+  // ── Seçili hasta var → üstte tek satır + içerik ─────────────────────────────
   return (
     <>
-      <>
-        <Pressable style={[s.strip, s.stripButton]} onPress={() => setAcik((v) => !v)}
-          accessibilityRole="button" accessibilityState={{ expanded: acik }}
+      <View style={s.gate}>
+        <Pressable style={s.gateRow} onPress={() => setAcik((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: acik }}
           accessibilityLabel={t("hasta.kapi.degistirEtiketi", { tekil: S.tekil, name: selectedPatient.name })}>
-          {tintIcon(subjectIcon(selectedPatient.species, isResearcher), colors.accent, control.icon + 3)}
-          <Text style={s.selected}>
+          {tintIcon(isResearcher ? <SampleIcon hint={selectedPatient.species} /> : <SpeciesIcon species={selectedPatient.species} />, colors.accent, d.control.icon + 3)}
+          <Text style={[s.quiet, s.fill]}>
             <Text style={s.selectedName}>{selectedPatient.name}</Text>
-            {facts ? ` · ${facts}` : null}
-            {sahip ? <>{" · "}<Text testID="hasta-seridi-sahip">{sahip}</Text></> : null}
+            {ayrinti ? ` · ${ayrinti}` : null}
           </Text>
-          {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, control.icon)}
+          {sahip ? <Text style={[s.quiet, s.rowOwner]} testID="hasta-seridi-sahip">{sahip}</Text> : null}
+          {tintIcon(acik ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
         </Pressable>
-        {acik ? secici : null}
-      </>
-      {children}
+        {pickerInContent ? null : secici}
+      </View>
+      {content(secici)}
     </>
   );
 }
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    stack: { gap: d.layout.gap },
-    strip: {
+    fill: { flex: 1, minWidth: 0 },
+    quiet: { color: colors.textSecondary, fontSize: d.type.body - 1 },
+    gate: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel },
+    gateRow: {
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "center",
+      alignContent: "center",
       gap: d.space.md,
-      minHeight: d.control.row,
-      paddingVertical: d.space.md,
+      minHeight: d.control.main,
+      paddingVertical: d.space.sm,
       paddingHorizontal: d.layout.pad,
-      borderWidth: 1,
-      borderColor: colors.line,
-      borderRadius: radius.panel,
-      backgroundColor: colors.surface,
     },
-    // UX-076: şeridin tamamı dokunma hedefidir (≥ 44).
-    stripButton: { flexWrap: "nowrap", minHeight: d.control.main },
-    stripMain: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? "100%" : 280, flexDirection: "row", alignItems: "center", gap: d.space.md },
-    stripText: { flex: 1, gap: 2 },
-    title: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    note: { color: colors.textSecondary, fontSize: d.type.small, lineHeight: Math.round(d.type.small * 1.45) },
-    steps: { gap: d.space.xs },
-    stepsTitle: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
-    buttons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
-    buttonsWide: { flexBasis: "100%", flexWrap: "nowrap" },
-    selected: { flex: 1, color: colors.textSecondary, fontSize: d.type.body },
+    gateMain: { flex: 1, minWidth: 150, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    gateTitle: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    gateHint: { color: colors.textSecondary, fontSize: d.type.small },
+    steps: { gap: 2 },
     selectedName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    pad: { paddingHorizontal: d.layout.pad, paddingVertical: d.space.md },
-    unread: { gap: d.space.sm, alignItems: "flex-start" },
-    list: { borderTopWidth: 1, borderTopColor: colors.line },
-    // Uzun kayıt listesi sayfayı aşağı itmesin; telefonda sayfa akışında tam boy (UX-105).
-    listCapped: { maxHeight: d.control.row * 5 },
+    actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    picker: {
+      gap: d.space.md,
+      padding: d.space.md,
+      borderWidth: 1,
+      borderColor: colors.controlLine,
+      borderRadius: radius.panel,
+      backgroundColor: colors.surfaceAlt,
+    },
+    pickerHead: { flexDirection: "row", alignItems: "flex-end", gap: d.space.sm },
+    pickerTitle: { color: colors.text, fontSize: d.type.body, fontWeight: "600", paddingVertical: d.space.md },
+    list: { maxHeight: d.control.main * 6.5 },
+    listFull: {},
+    row: { flexDirection: "row", alignItems: "center", gap: d.space.md, minHeight: d.control.min, paddingVertical: d.space.sm, paddingHorizontal: d.space.sm },
+    rowText: { flex: 1, minWidth: 0, flexDirection: d.phone ? "column" : "row", flexWrap: "wrap", columnGap: d.space.sm, alignItems: d.phone ? "flex-start" : "center" },
+    rowName: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    rowOwner: { flexShrink: 1, maxWidth: "45%", textAlign: "right" },
+    similar: { paddingTop: d.space.md, paddingHorizontal: d.space.sm, fontWeight: "600" },
   });

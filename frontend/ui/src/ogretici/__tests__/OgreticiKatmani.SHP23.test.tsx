@@ -127,7 +127,7 @@ describe("SHP-23 (1) ilk açılış önerisi + kabul (3): gerçek kart sürerken
     mockBelirsiz = belirsiz as boolean;
     const u = await ciz();
     expect(u.getByTestId("ogretici-oneri-engel").props.children).toBe(neden);
-    expect(u.getByTestId("ogretici-oneri-basla").props.accessibilityState).toEqual({ disabled: true });
+    expect(u.getByTestId("ogretici-oneri-basla").props.accessibilityState).toMatchObject({ disabled: true });
     let sonuc: unknown;
     await act(async () => {
       sonuc = o!.baslat(undefined, { ilkAcilis: true });

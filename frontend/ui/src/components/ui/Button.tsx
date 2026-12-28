@@ -119,7 +119,7 @@ export function Button({
   const button = (
     <AnimatedPressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={reason ?? accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}

@@ -20,7 +20,7 @@ const TONES: Record<NoticeTone, { background: string; border: string; text: stri
 export interface NoticeProps {
   /** Uzun uyarıda kısa ad; `text` altında okunur renkte yazar. */
   title?: string;
-  /** Ne oldu ve ne yapılacak, tek cümle. */
+  /** Ne oldu ve ne yapılacak, tek cümle. Boşsa yalnız `title` yazar. */
   text: string;
   tone?: NoticeTone;
   /** Verilmezse türün simgesi. */
@@ -47,7 +47,7 @@ export function Notice({ title, text, tone = "info", icon, action, children, tes
         {tintIcon(icon ?? c.symbol, c.icon, s.icon.width)}
         <View style={s.body}>
           {title ? <Text style={[s.title, { color: c.text }]}>{title}</Text> : null}
-          <Text style={[s.text, { color: title ? colors.text : c.text }]}>{text}</Text>
+          {text ? <Text style={[s.text, { color: title ? colors.text : c.text }]}>{text}</Text> : null}
           {children}
         </View>
       </View>

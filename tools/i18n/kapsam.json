@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 69
+   "dosyaSayisi": 72
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -659,6 +659,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/LockReason.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/MenuPopup.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1117,6 +1128,17 @@
    ],
    "birlesikIstisna": [],
    "not": "I18N-0 pilotu"
+  },
+  "frontend/ui/src/components/ui/Toggle.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/ui/UpdateBanner.tsx": {
    "yuzey": "arayuz",
@@ -1668,6 +1690,17 @@
    "not": ""
   },
   "frontend/ui/src/screens/homeStopStyles.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/screens/sessionStopStyles.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -2596,6 +2629,17 @@
    ],
    "not": ""
   },
+  "frontend/ui/src/components/domain/PatientPickerOutlet.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/screens/PatientScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
@@ -3197,6 +3241,41 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "AI Pro — Kamera Kapalı-Döngü",
+     "gerekce": "onaylı yeni tasarım (Y786): sekme adı başlığın yerini tutar, bölüm başlığı kalktı",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "AI Pro — Fantom / Petri Kapalı-Döngü",
+     "gerekce": "onaylı yeni tasarım (Y786): sekme adı başlığın yerini tutar, bölüm başlığı kalktı",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "Otomatik Mod — Hedefe Göre Protokol",
+     "gerekce": "onaylı yeni tasarım (Y786): sekme adı başlığın yerini tutar, bölüm başlığı kalktı",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "Manuel Mod — Bobin Bazlı Kontrol",
+     "gerekce": "onaylı yeni tasarım (Y786): sekme adı başlığın yerini tutar, bölüm başlığı kalktı",
+     "turler": [
+      "oznitelik?"
+     ]
+    },
+    {
+     "metin": "Hedef durumu seçin, sistem literatür tabanlı parametreleri otomatik ayarlar.",
+     "gerekce": "onaylı yeni tasarım (Y786): aynı bilgiyi 'Önce hedefi seçin' satırı ve dozun kaynak satırı söyler",
+     "turler": [
+      "jsx?"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -3230,13 +3309,6 @@
      "sonra": [
       "kontrol.ekran.bobinSecimEtiketi"
      ]
-    },
-    {
-     "once": "Otomatik Mod — Hedefe Göre Protokol",
-     "sonra": [
-      "kontrol.ekran.otomatikBaslik"
-     ],
-     "gerekce": "TR DEĞİŞTİ — UX-014 (Y562 karar 9, LISTE-243-TAMAM): Otomatik sekmesi 'Hazır ayar (literatür)', kaynak satırı ne olduğunu söyler; bilinçli içerik değişikliği, gerileme değil"
     },
     {
      "once": "📖 Literatür protokolü uygulandı.",
@@ -3307,6 +3379,13 @@
       "kontrol.ekran.bobinler17"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bobinler {{freq}} Hz'e geçti, ancak seans kartı/kaydı güncellenemedi. Üstteki özet eski değeri gösteriyor olabilir; bobin kartlarındaki değerler doğrudur.",
+     "sonra": [
+      "kontrol.ekran.kartTazelenemediGovde"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): bobinler kart değil tablo satırı"
     }
    ],
    "not": ""
@@ -3487,6 +3566,17 @@
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionSummaryPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/StmUyumBandi.tsx": {
@@ -3682,6 +3772,17 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/LaunchNotice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
@@ -9191,6 +9292,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "B2 Ana Ekran saf kuralları (istem 136 G5b-1b) — metin yalnız t(ana.* / ayarlar.sistemBilgi.*), birleştirici ' · '"
+  },
+  "frontend/ui/src/utils/animalDetails.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/bobinAyarAraligi.ts": {
    "yuzey": "arayuz",

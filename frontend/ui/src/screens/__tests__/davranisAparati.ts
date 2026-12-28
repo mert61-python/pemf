@@ -8,6 +8,7 @@
  */
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 
 export const ADRES = "http://192.168.1.50:8123/api"; // LAN (düz-HTTP kapısı izinli); fetch sahte — gerçek ağ YOK
 
@@ -73,7 +74,10 @@ export async function girdiyiYaz(u: ReturnType<typeof render>, g: Girdi) {
 
 /** Ekranda `anahtar` metinli düğmeye bas; aynı metinden birden çok varsa `sira`ıncısı (0 = ekranda ilk görünen). */
 export async function bas(u: ReturnType<typeof render>, anahtar: string, sira = 0) {
-  await act(async () => { fireEvent.press(u.getAllByText(T(anahtar))[sira]); });
+  laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
+  const yazan = u.queryAllByText(T(anahtar));
+  // Telefonda sekme kısa adını yazar; tam ad sesli okumadadır.
+  await act(async () => { fireEvent.press(yazan.length ? yazan[sira] : u.getAllByLabelText(T(anahtar))[sira]); });
   await act(async () => {}); // apiPost zincirinin mikro görevleri
 }
 

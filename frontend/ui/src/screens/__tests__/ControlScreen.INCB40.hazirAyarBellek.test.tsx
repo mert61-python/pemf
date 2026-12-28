@@ -40,7 +40,7 @@ jest.mock("@/context/OperatorContext", () => {
   return { useOperator: deger, useOperatorOptional: deger };
 });
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
-jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
+jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
@@ -50,6 +50,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { targetButton } from "./controlScreenKit";
 
 /** Kabuk: sağlayıcı HEP takılı; Kontrol rota değişimindeki gibi sökülüp yeniden kurulur. */
 function Kabuk({ kontrol }: { kontrol: boolean }) {
@@ -76,10 +77,10 @@ beforeEach(() => {
 it("KRİTİK: hedef seçildi + süre elle değişti → Hastalar'a gidip dönünce hedef ve değerler GERİ gelir, seans onlarla başlar", async () => {
   const u = render(<Kabuk kontrol />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByText("Enflamasyon Azaltma")); });
+  await act(async () => { fireEvent.press(targetButton(u, "Enflamasyon Azaltma")); });
   await act(async () => { fireEvent.changeText(u.getByDisplayValue("27"), "15"); });
   await gitDon(u);
-  for (const v of ["87", "47", "15", "1.25"]) expect(u.queryByDisplayValue(v)).not.toBeNull();
+  for (const v of ["87", "47", "15", "1,25"]) expect(u.queryByDisplayValue(v)).not.toBeNull();
   expect(u.queryByText(TAM)).toBeNull(); // elle değişen değerin kaynak satırı dönüşte de YOK
   expect(presetSayisi()).toBe(1); // bitmiş öneri yeniden istenmez (elle yazılan ezilmez)
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
@@ -89,7 +90,7 @@ it("KRİTİK: hedef seçildi + süre elle değişti → Hastalar'a gidip dönün
 it("KRİTİK: dokunulmamış önerinin kaynak ve kanıt satırı da değerlerle birlikte döner", async () => {
   const u = render(<Kabuk kontrol />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByText("Enflamasyon Azaltma")); });
+  await act(async () => { fireEvent.press(targetButton(u, "Enflamasyon Azaltma")); });
   await gitDon(u);
   expect(u.queryByText(TAM)).not.toBeNull();
   expect(u.queryByText("Kanıt düzeyi: yüksek")).not.toBeNull();
@@ -99,12 +100,12 @@ it("KRİTİK SIRA: öneri UÇUŞTAYKEN ekrandan çıkıldı → dönüşte yenid
   mockApiPost.mockImplementationOnce(() => new Promise(() => {})); // ilk istek hiç dönmez (ekran söküldü)
   const u = render(<Kabuk kontrol />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByText("Enflamasyon Azaltma")); });
+  await act(async () => { fireEvent.press(targetButton(u, "Enflamasyon Azaltma")); });
   await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "15"); });
   await gitDon(u);
   expect(presetSayisi()).toBe(2);
   expect(mockApiPost.mock.calls[1]?.[1]).toEqual({ target_condition: "Enflamasyon Azaltma" });
-  for (const v of ["87", "47", "15", "1.25"]) expect(u.queryByDisplayValue(v)).not.toBeNull();
+  for (const v of ["87", "47", "15", "1,25"]) expect(u.queryByDisplayValue(v)).not.toBeNull();
   expect(u.queryByDisplayValue("27")).toBeNull();
   expect(u.queryByText("Literatür önerisi alınıyor…")).toBeNull();
 });
@@ -113,7 +114,7 @@ it("KARŞIT: kimlik değişince bellek silinir — önceki hekimin hedefi / dozu
   const u = render(<Kabuk kontrol />);
   await act(async () => {});
   expect(presetSayisi()).toBe(0);
-  await act(async () => { fireEvent.press(u.getByText("Enflamasyon Azaltma")); });
+  await act(async () => { fireEvent.press(targetButton(u, "Enflamasyon Azaltma")); });
   u.rerender(<Kabuk kontrol={false} />);
   await act(async () => {});
   mockEposta = "baska@x.com";

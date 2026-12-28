@@ -1,39 +1,52 @@
 // Author: mertaygn, cglrgrkn
 import { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
 export interface TabItem<K extends string> {
   key: K;
   label: string;
+  /** Telefonda simgenin altında yazan kısa ad; sesli okumada her zaman `label`. Verilirse telefonda sekmeler tek sıraya iner. */
+  shortLabel?: string;
   icon?: ReactNode;
   /** Sesli okumada etiketten farklı ad; verilmezse etiket. */
   accessibilityLabel?: string;
+  disabled?: boolean;
   testID?: string;
 }
+
+/** Simge üstte sekmenin, yazı büyütülmemişken en dar eni. */
+const STACKED_TAB_MIN = 64;
 
 /** Ekran içi sekme (Hazır ayar · Manuel · AI Pro). Sığmayan sekme ikinci satıra iner; adı kesilmez, yana kaydırılmaz. */
 export function Tabs<K extends string>({ items, value, onChange, testID }: { items: TabItem<K>[]; value: K; onChange: (key: K) => void; testID?: string }) {
   const s = useDesignStyles(createStyles);
+  const d = useDesign();
+  const { fontScale } = useWindowDimensions();
+  const { contentWidth } = useResponsive();
+  const stacked = d.phone && items.some((i) => i.shortLabel);
+  const oneRow = STACKED_TAB_MIN * fontScale * items.length + d.space.xl <= contentWidth;
   return (
     <View style={s.bar} accessibilityRole="tablist" testID={testID}>
-      {items.map(({ key, label, icon, accessibilityLabel, testID: id }) => {
+      {items.map(({ key, label, shortLabel, icon, disabled, accessibilityLabel = label, testID: id }) => {
         const selected = key === value;
         return (
           <Pressable
             key={key}
-            style={[s.tab, selected && s.tabSelected]}
+            style={[s.tab, stacked && (oneRow ? s.stacked : s.stackedHalf), selected && s.tabSelected]}
             onPress={() => onChange(key)}
+            disabled={disabled}
             accessibilityRole="tab"
             accessibilityLabel={accessibilityLabel}
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled: !!disabled }}
             testID={id}
           >
             {icon ? tintIcon(icon, selected ? colors.accent : colors.textSecondary, s.icon.width) : null}
-            <Text style={[s.label, selected && s.labelSelected]}>{label}</Text>
+            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(stacked && shortLabel) || label}</Text>
           </Pressable>
         );
       })}
@@ -64,8 +77,12 @@ const createStyles = (d: Design) =>
       paddingVertical: d.space.xs,
       borderRadius: radius.control,
     },
+    stacked: { flexDirection: "column", flexBasis: 0, minWidth: 0, gap: 2, paddingHorizontal: 2, paddingVertical: d.space.sm - 2 },
+    stackedHalf: { flexDirection: "column", flexBasis: "40%", gap: 2, paddingVertical: d.space.sm - 2 },
     tabSelected: { backgroundColor: colors.surfaceSelected },
     icon: { width: d.control.icon },
     label: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
+    shortLabel: { fontSize: d.type.small },
     labelSelected: { color: colors.text, fontWeight: "600" },
+    labelDisabled: { color: colors.textTertiary },
   });

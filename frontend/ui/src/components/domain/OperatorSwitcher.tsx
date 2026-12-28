@@ -28,7 +28,7 @@ import { ArrowRightLeft, Check, KeyRound, Lock, LogOut, Mail, User, UserPlus, Us
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
-import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
+import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
@@ -194,7 +194,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
         align="auto"
         testID="operator-penceresi"
         footer={(
-          <>
+          <ModalActions>
             <Button variant="secondary" size="lg" label={t("ortak.kapat")} onPress={kapat} />
             {yalnizHesap ? (
               onBaskaHesap ? <Button label={t("kabuk.profil.epostaHesaplari")} accessibilityLabel={t("kabuk.profil.epostaHesaplari")} icon={<Mail />} onPress={hesaplariAc} /> : null
@@ -206,7 +206,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
               <Button label={mesgul ? t("hesap.operator.dogrulaniyor") : t("hesap.operator.gecisYap")} icon={<ArrowRightLeft />}
                 accessibilityLabel={t("hesap.operator.gecisYapEtiketi")} disabled={gecisPasif} onPress={gecisYap} />
             )}
-          </>
+          </ModalActions>
         )}
       >
         <Text style={s.note} testID="operator-aciklama">

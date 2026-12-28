@@ -120,6 +120,10 @@ it("KRİTİK TE-14 (e): 'Bobin Ayarlarıyla Başlat' seansında B5 durmuş → U
   expect(g).toContain("\"Durdur\"");
   expect(g).toContain("\"Bobin Ayarlarıyla Başlat\"");
   expect(g).toContain("\"Parametreleri Uygula\"");
+  expect(u.getByTestId("kontrol-durdur")).toBeTruthy();
+  mockAktif = false; // söylenen yol: önce "Durdur" → seans biter, anılan Başlat görünür
+  mockTedavi = null;
+  await act(async () => { u.rerender(<ControlScreen />); });
   expect(u.getAllByText(T("kontrol.ekran.bobinAyarlariylaBaslat")).length).toBeGreaterThan(0);
 });
 

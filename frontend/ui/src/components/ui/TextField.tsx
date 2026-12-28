@@ -20,6 +20,10 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
   unit?: string;
   /** Ne yanlış ve nasıl düzelir. Kutu kırmızı kenar alır. */
   error?: string;
+  /** Etiket sütun başlığında yazıyorsa kutunun üstünde yinelenmez; sesli okumada kalır. */
+  hideLabel?: boolean;
+  /** Yalnız kırmızı kenar: nedeni başka yerde (satırın altında) yazıyor. */
+  invalid?: boolean;
   /** Kutunun altındaki açıklama; hata varken yerini hataya bırakır. */
   hint?: string;
   icon?: ReactNode;
@@ -34,18 +38,18 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
 const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
 
 export function TextField({
-  label, unit, error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, partIDs, ...input
+  label, unit, error, hideLabel, invalid = !!error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, partIDs, ...input
 }: TextFieldProps) {
   const s = useDesignStyles(createStyles);
   const [focused, setFocused] = useState(false);
   return (
     <View style={s.field}>
-      <Text style={s.label} testID={partIDs?.label}>{label}</Text>
-      <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, error ? s.boxError : null, focused && s.boxFocused]}>
+      {hideLabel ? null : <Text style={s.label} testID={partIDs?.label}>{label}</Text>}
+      <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, invalid && s.boxError, focused && s.boxFocused]}>
         {icon ? tintIcon(icon, colors.textTertiary, s.icon.width) : null}
         <TextInput
           {...input}
-          {...(error ? { "aria-invalid": true } : null)}
+          {...(invalid ? { "aria-invalid": true } : null)}
           ref={inputRef}
           editable={editable}
           multiline={multiline}

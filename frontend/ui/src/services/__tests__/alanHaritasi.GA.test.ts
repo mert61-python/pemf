@@ -104,14 +104,15 @@ describe("GA A3 alan haritası çözücüsü", () => {
   });
 
   it("renk ölçeği: uçlar, ara değer, sınır dışı ve geçersiz kırpılır", () => {
-    expect(renk(0)).toBe("rgb(30, 41, 99)");
-    expect(renk(1)).toBe("rgb(220, 38, 38)");
-    expect(renk(0.35)).toBe("rgb(14, 165, 233)");
-    expect(renk(0.7)).toBe("rgb(250, 204, 21)");
+    expect(renk(0)).toBe("rgb(26, 65, 68)");
+    expect(renk(0.5)).toBe("rgb(96, 150, 146)");
+    expect(renk(1)).toBe("rgb(222, 245, 238)");
     expect(renk(-3)).toBe(renk(0));
     expect(renk(7)).toBe(renk(1));
     expect(renk(Number.NaN)).toBe(renk(0));
-    expect(renk(0.175)).toBe("rgb(22, 103, 166)");
+    expect(renk(0.25)).toBe("rgb(61, 108, 107)");
+    const parlaklik = [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1].map((o) => Number(renk(o).split(",")[1])); // tek renk: değer arttıkça açılır
+    expect([...parlaklik].sort((x, y) => x - y)).toEqual(parlaklik);
   });
 
   it("Y295: mT biçimi etkin dilden (tr 1,07 · en 1.07)", async () => {

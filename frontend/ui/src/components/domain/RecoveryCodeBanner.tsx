@@ -31,18 +31,24 @@
  * INC-A-3 (Y562 karar 7 (a), erken inceleme A-G5K-1 / 5 / 9 · A-PLT-2 / 7): satır HER PROFİLDE (ev sahibinde de — sahip "ev sahibinde hiç"
  * seçeneğini REDDETTİ) · klavye açıkken AÇIK doğrulama penceresi sökülmez (yazılan grup kaybolmazdı) · satır metni kırpılmaz (büyük yazı /
  * İngilizce iki satıra iner) · "Sonra hatırlat" erişilebilir adıyla ne yaptığını söyler.
+ * Tasarım (s. 10, 74, 113, 146): tek satır, yalnız profilin AÇILIŞ ekranında (`visible`; yerini `PemfApp` verir). «Kaydettim» kodun gösterildiği
+ * pencerededir. Bileşen öteki ekranlarda da kurulu kalır → "Sonra hatırlat" bütün açılış boyunca geçerlidir. GEÇ GELEN VERİ: durum, açılış
+ * ekranına dönünce ve bağlantı kurulunca yeniden okunur (uygulama cihazdan önce açılırsa satır hiç çıkmıyordu).
  */
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { ShieldAlert } from "lucide-react-native";
+import { StyleSheet, Text } from "react-native";
+import { KeyRound, ShieldAlert } from "lucide-react-native";
 
 import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
+import { Button } from "@/components/ui/Button";
+import { LaunchNotice } from "@/components/ui/LaunchNotice";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendKonumu";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
-import type { RouteKey } from "@/types/domain";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 interface KurtarmaDurumu {
@@ -50,25 +56,26 @@ interface KurtarmaDurumu {
   codeFilePath?: string;
 }
 
-/** UX-066: cihazın kendi ekranında bandın göründüğü rotalar. */
-const BANT_ROTALARI: ReadonlySet<RouteKey> = new Set<RouteKey>(["dashboard", "settings"]);
-
-export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
-  /** Kabuğun etkin rotası — cihazın kendi ekranında bant yalnız Ana Ekran + Ayarlar'da (verilmezse rota kısıtı yok). */
-  rota?: RouteKey;
+export function RecoveryCodeBanner({ visible = true, klavyeAcik = false }: {
+  /** Profilin açılış ekranı mı; değilse satır çizilmez (açık pencere kalır). */
+  visible?: boolean;
   /** UX-097: telefon / LAN ekranında klavye açıkken satır gizli (açık doğrulama penceresi KALIR — INC-A-3). */
   klavyeAcik?: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const donanimCalisiyor = useDonanimCalisiyor();
+  const { snapshot, wsConnected, gercekWsConnected } = useLiveData();
+  const connected = gercekWsConnected ?? wsConnected;
   // UX-106: ACİL DURDUR mandalı kuruluyken ikinci uyarı bandı yok (ekranın yarısını iki uyarı dolduruyordu); mandal kalkınca geri gelir.
-  const mandalKurulu = useLiveData().snapshot?.estopMandali?.aktif === true;
+  const mandalKurulu = snapshot?.estopMandali?.aktif === true;
   const [durum, setDurum] = useState<KurtarmaDurumu | null>(null);
   const [kip, setKip] = useState<KurtarmaKipi | null>(null);
   const [ertelendi, setErtelendi] = useState(false);
   const [satirAcik, setSatirAcik] = useState(false);
 
   useEffect(() => {
+    if (!visible) return;
     let iptal = false;
     void (async () => {
       // `silent`: bu bir bilgilendirmedir; cihaz kapalıyken hata balonu çıkarmamalı.
@@ -76,91 +83,43 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
       if (!iptal && r) setDurum(r);
     })();
     return () => { iptal = true; };
-  }, []);
+  }, [visible, connected]);
 
   const kapat = useCallback(() => setKip(null), []);
+  const dogrula = useCallback(() => setKip("dogrula"), []);
   const dogrulandi = useCallback(() => { setKip(null); setDurum({ warn: false }); }, []);
 
   if (!durum?.warn || donanimCalisiyor || mandalKurulu || ertelendi) return null;
   const ekranda = backendBuMakinede();
-  const pencere = (
-    <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} dosyaYolu={durum.codeFilePath || "KURTARMA-KODU.txt"} />
+  const dismiss = { label: t("bant.kurtarma.sonraHatirlat"), hint: t("bant.kurtarma.sonraHatirlatEtiketi"), onPress: () => setErtelendi(true) };
+  const satir = ekranda ? (
+    <LaunchNotice icon={<KeyRound />} title={t("bant.kurtarma.baslik")} text={t("bant.kurtarma.aciklamaKisa")} dismiss={dismiss}
+      testID="kurtarma-satiri"
+      action={<Button label={t("bant.kurtarma.koduGoster")} accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")} variant="secondary" size="sm"
+        onPress={() => setKip("goster")} />} />
+  ) : (
+    <LaunchNotice icon={<ShieldAlert />} title={t("bant.kurtarma.telefonSatiri")} dismiss={dismiss} onToggle={() => setSatirAcik((a) => !a)}
+      testID="kurtarma-telefon-satiri">
+      {satirAcik ? (
+        <>
+          <Text style={s.text}>{`${t("bant.kurtarma.aciklamaSade")}\n${t("bant.kurtarma.ekranUyarisi")}`}</Text>
+          {/* Telefonda kod gösterilmez: burada tek iş, bilgisayarda kaydedilen kodu doğrulamak (BG53). */}
+          <Button label={t("bant.kurtarma.kaydettim")} accessibilityLabel={t("bant.kurtarma.onayEtiketi")} onPress={dogrula} />
+        </>
+      ) : null}
+    </LaunchNotice>
   );
-  // BG53: cihazın ekranında ilk iş kodu GÖRMEK → parlak düğme «Göster»; «Kaydettim» orada ikincil, telefonda (kod gösterilmez) tek düğme.
-  const kaydettim = (
-    <TouchableOpacity style={ekranda ? styles.btnIkincil : styles.btn} onPress={() => setKip("dogrula")}
-      accessibilityRole="button"
-      accessibilityLabel={t("bant.kurtarma.onayEtiketi")}>
-      <Text style={ekranda ? styles.btnIkincilText : styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
-    </TouchableOpacity>
-  );
-
-  if (!ekranda) {
-    // INC-A-17: pencere iki durumda da AYNI konumda (parçanın 2. çocuğu) — klavye açılınca yalnız satır kalkar; kök öğe değişseydi React
-    // pencereyi söküp yeniden takar, yazılan grup silinir ve sunucudan yeni soru istenirdi (INC-A-3 etkisiz kalırdı).
-    return (
-      <>
-        {!klavyeAcik && (
-          <View style={styles.satirKap} testID="kurtarma-telefon-satiri">
-            <Pressable style={styles.satir} onPress={() => setSatirAcik((a) => !a)} accessibilityRole="button"
-              accessibilityState={{ expanded: satirAcik }}>
-              <ShieldAlert color={colors.warning} size={rs(14)} />
-              <Text style={styles.satirMetin}>{t("bant.kurtarma.telefonSatiri")}</Text>
-            </Pressable>
-            {satirAcik ? (
-              <View style={styles.satirGovde}>
-                <Text style={styles.alt}>{`${t("bant.kurtarma.aciklamaSade")}\n${t("bant.kurtarma.ekranUyarisi")}`}</Text>
-                {kaydettim}
-              </View>
-            ) : null}
-          </View>
-        )}
-        {pencere}
-      </>
-    );
-  }
-
-  if (rota && !BANT_ROTALARI.has(rota)) return null;
+  // INC-A-17: pencere hep AYNI konumda (parçanın 2. çocuğu) — klavye açılınca yalnız satır kalkar; kök öğe değişseydi React pencereyi söküp
+  // yeniden takar, yazılan grup silinir ve sunucudan yeni soru istenirdi (INC-A-3 etkisiz kalırdı).
   return (
-    <View style={styles.bant} accessibilityRole="alert">
-      <ShieldAlert color={colors.warning} size={rs(16)} />
-      <View style={{ flex: 1, minWidth: rs(180) }}>
-        <Text style={styles.baslik}>{t("bant.kurtarma.baslik")}</Text>
-        <Text style={styles.alt}>{t("bant.kurtarma.aciklamaSade")}</Text>
-      </View>
-      <View style={styles.dugmeler}>
-        <TouchableOpacity style={styles.btn} onPress={() => setKip("goster")} accessibilityRole="button"
-          accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")}>
-          <Text style={styles.btnText}>{t("bant.kurtarma.koduGoster")}</Text>
-        </TouchableOpacity>
-        {kaydettim}
-        <TouchableOpacity style={styles.btnIkincil} onPress={() => setErtelendi(true)} accessibilityRole="button"
-          accessibilityLabel={t("bant.kurtarma.sonraHatirlatEtiketi")}>
-          <Text style={styles.btnIkincilText}>{t("bant.kurtarma.sonraHatirlat")}</Text>
-        </TouchableOpacity>
-      </View>
-      {pencere}
-    </View>
+    <>
+      {visible && (ekranda || !klavyeAcik) ? satir : null}
+      <RecoveryCodeModal kip={kip} onKapat={kapat} onKaydettim={dogrula} onDogrulandi={dogrulandi} dosyaYolu={durum.codeFilePath || "KURTARMA-KODU.txt"} />
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  bant: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm,
-          backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.warning,
-          borderRadius: radius.md, padding: spacing.sm, margin: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(13), fontWeight: "800" },
-  alt: { color: colors.textMuted, fontSize: rf(11), marginTop: rs(2), lineHeight: rf(16) },
-  btn: { backgroundColor: colors.cyan, borderRadius: radius.md,
-         paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
-         justifyContent: "center" },
-  btnText: { color: "#04121F", fontWeight: "800", fontSize: rf(12) },
-  btnIkincil: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
-                paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min, justifyContent: "center" },
-  btnIkincilText: { color: colors.textMuted, fontWeight: "700", fontSize: rf(12) },
-  dugmeler: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  // UX-096: telefon satırı — içerikte, tek satır (sığmazsa iki satır — INC-A-3), 44 px dokunma hedefi.
-  satirKap: { borderWidth: 1, borderColor: colors.warning, borderRadius: radius.md, backgroundColor: colors.panel },
-  satir: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: touch.min, paddingHorizontal: spacing.md },
-  satirMetin: { flex: 1, color: colors.text, fontSize: rf(12), fontWeight: "700" },
-  satirGovde: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.md },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    text: { color: colors.textSecondary, fontSize: d.type.body },
+  });

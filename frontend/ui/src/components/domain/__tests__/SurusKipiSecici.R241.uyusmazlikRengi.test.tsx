@@ -42,9 +42,9 @@ test("KRITIK: sürüş YOKKEN uyuşmazlık NÖTR — 'kaydedildi, başlatınca u
   const u = render(<SurusKipiSecici coils={bobinler(false)} stmConnected />);
   act(() => { jest.advanceTimersByTime(10_000); });
   const m = u.getByText(notr());
-  expect(renk(m)).not.toBe(colors.danger);
+  expect(renk(m)).not.toBe(colors.dangerText);
   expect(u.queryByText(KIRMIZI)).toBeNull();
-  expect(cerceve(u, 1).borderColor).not.toBe(colors.danger);
+  expect(cerceve(u, 1).borderColor).not.toBe(colors.dangerLine);
   expect(notr()).toBe("Seçim kaydedildi: bobin 1, 2 — sürüş başlatılınca karta uygulanır.");
 });
 
@@ -52,10 +52,10 @@ test("KRITIK: sürüş sırasında uyuşmazlık 3 sn'den UZUN sürerse kırmız�
   const u = render(<SurusKipiSecici coils={bobinler(true)} stmConnected />);
   act(() => { jest.advanceTimersByTime(2_900); });
   expect(u.queryByText(KIRMIZI)).toBeNull();
-  expect(cerceve(u, 1).borderColor).not.toBe(colors.danger);
+  expect(cerceve(u, 1).borderColor).not.toBe(colors.dangerLine);
   act(() => { jest.advanceTimersByTime(200); });
-  expect(renk(u.getByText(KIRMIZI))).toBe(colors.danger);
-  expect(cerceve(u, 1).borderColor).toBe(colors.danger);
+  expect(renk(u.getByText(KIRMIZI))).toBe(colors.dangerText);
+  expect(cerceve(u, 1).borderColor).toBe(colors.dangerLine);
   expect(u.queryByText(notr())).toBeNull();
 });
 

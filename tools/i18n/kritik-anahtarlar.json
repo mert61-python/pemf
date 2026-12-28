@@ -781,13 +781,6 @@
   },
   {
    "yuzey": "arayuz",
-   "anahtar": "kontrol.ekran.manuelBaslik",
-   "tur": "bobin",
-   "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",
-   "aciklama": "K-5 bekleyen: Manuel Mod — Bobin Bazlı Kontrol"
-  },
-  {
-   "yuzey": "arayuz",
    "anahtar": "kontrol.ekran.durduruluyor",
    "tur": "seans",
    "kaynak": "frontend/ui/src/screens/ControlScreen.tsx",

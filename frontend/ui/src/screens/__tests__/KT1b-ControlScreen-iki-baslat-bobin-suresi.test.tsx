@@ -62,6 +62,8 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { openCoilRows, textOf } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -89,6 +91,7 @@ async function manuelEkran() {
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.sekme.manuel"))); });
   // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
+  openCoilRows(u); // telefonda bobin satırı kapalı gelir
   return u;
 }
 /** Etiketteki girişler: [0] = Toplu Uygulama, [1..7] = bobin 1..7 kartları. */
@@ -97,6 +100,7 @@ async function yaz(u: ReturnType<typeof render>, anahtar: string, sira: number, 
   await act(async () => { fireEvent.changeText(girisler(u, anahtar)[sira], deger); });
 }
 async function bas(u: ReturnType<typeof render>, anahtar: string) {
+  laterPress(); // her basış ayrı ve bilinçli: aynı düğmeye çift dokunuş koruması devreye girmesin
   await act(async () => { fireEvent.press(u.getByText(T(anahtar))); });
 }
 /** Bobin kartlarına sahip senaryosunu yaz: 7 farklı f / duty / faz / süre; üst satır 100 Hz / %25 / 0° / 20 dk kalır. */
@@ -211,18 +215,17 @@ const basariliApi = () =>
 
 it("KRITIK: seans TOPLU başladıysa Uygula üst satırı uygular — kartlar farklı olsa da (tek kayıt satırı)", async () => {
   mockSnap = calisanSnap();
-  mockAktif = true;
-  mockTedavi = { mode: "Manuel", frequencyHz: 100, intensityMt: 0, remainingMin: 20, elapsedSec: 0, durationSec: 1200, isActive: true, baslatmaTuru: "toplu" };
   basariliApi();
   const u = await manuelEkran();
-  // toplu seansta kart girişleri KİLİTLİ (kaynak üst satır — kart değeri uygulanmaz, düzenlenebilir görünmesin)
-  expect(girisler(u, "kontrol.panel.frekansHz")[1].props.editable).toBe(false);
-  await kartlariDoldur(u);
+  await kartlariDoldur(u); // seanstan ÖNCE satırlara yazılmış farklı değerler
+  mockAktif = true;
+  mockTedavi = { mode: "Manuel", frequencyHz: 100, intensityMt: 0, remainingMin: 20, elapsedSec: 0, durationSec: 1200, isActive: true, baslatmaTuru: "toplu" };
+  await act(async () => { u.rerender(<ControlScreen />); });
+  // toplu seansta satır girişleri ÇİZİLMEZ (kaynak toplu değerler — satır değeri uygulanmaz, düzenlenebilir görünmesin)
+  for (const alan of ["frekansHz", "dutyYuzde", "fazDerece", "sureDk"]) expect(girisler(u, `kontrol.panel.${alan}`)).toHaveLength(1);
   await yaz(u, "kontrol.panel.frekansHz", 0, "90");
   await yaz(u, "kontrol.panel.sureDk", 0, "10");
-  // üst satır değişince kartlar o alanı izler — kart 2'yi yeniden farklı yap (kaynak toplu olduğundan YİNE de toplu gitmeli)
-  await yaz(u, "kontrol.panel.frekansHz", 2, "147");
-  expect(u.getByTestId("kontrol-uygula-kaynagi").props.children).toBe(T("kontrol.ekran.uygulaKaynakToplu"));
+  expect(textOf(u.getByTestId("kontrol-uygula-kaynagi"))).toBe(T("kontrol.ekran.uygulaKaynakToplu"));
   await bas(u, "kontrol.ekran.parametreleriUygula");
   const [batch] = cagrilar("/coil/batch");
   expect(batch).toMatchObject({ coil_ids: IDLER, freq: 90, duty: 25, phase: 0, duration: 600, start: true });
@@ -247,7 +250,7 @@ it("KRITIK: seans BOBİN ayarlarıyla başladıysa Uygula kartları + bobin baş
   expect(girisler(u, "kontrol.panel.frekansHz")[1].props.editable).toBe(true);
   expect(u.getAllByLabelText(T("kontrol.panel.guncelleEtiketi"))[0].props.accessibilityState?.disabled).toBe(true);
   await kartlariDoldur(u);
-  expect(u.getByTestId("kontrol-uygula-kaynagi").props.children).toBe(T("kontrol.ekran.uygulaKaynakBobin"));
+  expect(textOf(u.getByTestId("kontrol-uygula-kaynagi"))).toBe(T("kontrol.ekran.uygulaKaynakBobin"));
   await bas(u, "kontrol.ekran.parametreleriUygula");
   const [batch] = cagrilar("/coil/batch");
   expect(batch.bobin_parametreleri).toEqual(
@@ -277,7 +280,7 @@ it("aynı değer, FARKLI süre → ayrı kayıt satırları (süre grubu ayırı
 it("seanssız çalışan donanımda (tür yok) Uygula kaynağı bobin kartlarıdır (KT1 davranışı)", async () => {
   mockSnap = calisanSnap();
   const u = await manuelEkran();
-  expect(u.getByTestId("kontrol-uygula-kaynagi").props.children).toBe(T("kontrol.ekran.uygulaKaynakBobin"));
+  expect(textOf(u.getByTestId("kontrol-uygula-kaynagi"))).toBe(T("kontrol.ekran.uygulaKaynakBobin"));
 });
 
 it("ESP slotu çalışıyorsa Uygula ona KENDİ kart süresini (sn) gönderir", async () => {
