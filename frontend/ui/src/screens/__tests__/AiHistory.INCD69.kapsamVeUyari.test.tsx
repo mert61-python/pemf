@@ -69,13 +69,13 @@ describe("INC-D-69 (6) — 'Geçmişi Sil' ipucu gerçek kapsamı söyler", () =
     expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovde", { kapsamMetni }), T("ortak.sil"), { tehlikeli: true }]);
   });
 
-  it("BG61: araştırmada cihaz dışından 'Tüm Ekip' ipucu da onayı da 'başka kullanıcıların' der", async () => {
+  it("BG61: araştırmada cihaz dışından 'Tüm Ekip' ipucu da onayı da 'başka araştırmacıların' der", async () => {
     mockKip = "researcher"; mockOperatorler = [...BIR]; mockCihaz = false;
     const u = await ekran();
     await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.tumKapsamEtiketi", { tumKapsamKucuk: profilSozlugu({ researcher: true }).tumKapsamKucuk }))); });
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     const kapsamMetni = T("ai.gecmis.kapsam.uzaktanDiger");
-    expect(kapsamMetni).toContain("başka kullanıcıların");
+    expect(kapsamMetni).toContain("başka araştırmacıların");
     expect(u.queryByText(T("ai.gecmis.tumunuSilIpucu", { kapsamMetni }))).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-gecmisi-sil")); });
     expect(mockOnay.mock.calls[0][1]).toBe(T("ai.gecmis.gecmisiSilGovdeArastirma", { kapsamMetni }));
