@@ -41,15 +41,17 @@ const ALL: Row[] = Array.from({ length: 120 }, (_, i) => {
 });
 let data: Row[] = ALL;
 const urls = (): string[] => mockApiGet.mock.calls.map((c) => String(c[0]));
-/** Sunucunun sözleşmesi: `q` bütün geçmişte (ad / not / tarih, ş ≠ s), `cursor`dan eskiler, en çok `limit`. */
+/** Türkçe harfsiz yazılış ("Ayşe" → "ayse"). */
+const plain = (x: string) => x.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Sunucunun sözleşmesi: `q` bütün geçmişte (ad / not / tarih; harfsiz yazılış da, aynı listede yeniden eskiye), `cursor`dan eskiler, en çok `limit`. */
 function server(url: string): unknown {
   if (url === "/history/statistics") return { total_sessions: data.length };
   const p = new URLSearchParams(url.split("?")[1]);
-  const q = (p.get("q") ?? "").toLocaleLowerCase("tr");
+  const q = plain(p.get("q") ?? "");
   const before = p.get("cursor") ? Number(p.get("cursor")) : Infinity;
   return data
     .filter((s) => s.id < before)
-    .filter((s) => !q || `${s.patient_name}|${s.patient_notes}`.toLocaleLowerCase("tr").includes(q) || String(s.session_date).split("-").reverse().join(".").includes(q))
+    .filter((s) => !q || plain(`${s.patient_name}|${s.patient_notes}`).includes(q) || String(s.session_date).split("-").reverse().join(".").includes(q))
     .slice(0, Number(p.get("limit")));
 }
 const settle = async (ms = 0) => { await act(async () => { await jest.advanceTimersByTimeAsync(ms); }); };
@@ -218,6 +220,22 @@ it("hasta süzgecinde bütün geçmiş ilk sayfaya sığıyorsa ikinci istek git
   const u = await open();
   expect(ids(u)).toHaveLength(5);
   expect(urls().filter((x) => x.includes("q="))).toEqual([]);
+});
+
+it("KRİTİK (BG8 + BG13): 'ayse' yüklenmemiş 'Ayşe'yi de bulur; ilk sayfa yalnız benzer yazılışsa 'yok' denmez, sonraki sayfadaki tam eşleşen ÜSTE gelir", async () => {
+  const name = (id: number) => (id === 2 ? "Ayse" : id > 60 ? `Hasta ${id}` : "Ayşe");
+  data = Array.from({ length: 120 }, (_, i) => row(120 - i, name(120 - i)));
+  const u = await open();
+  await search(u, "ayse");
+  expect(ids(u)).toEqual(Array.from({ length: PAGE }, (_, i) => 60 - i));
+  expect(u.queryByTestId("gecmis-benzer") !== null).toBe(true);
+  const more = () => u.queryByLabelText(T("seans.gecmis.dahaFazlaEtiket"));
+  expect(more() !== null).toBe(true); // aranacak kayıt kaldığı görünür
+  await act(async () => { fireEvent.press(more()!); });
+  await settle();
+  expect(ids(u)[0]).toBe(2);
+  expect(ids(u)).toHaveLength(60);
+  expect(more() === null).toBe(true);
 });
 
 it("BG13: benzer yazılış tam eşleşenin ALTINDA, kendi başlığıyla; dışa aktarma ikisini de kapsar", async () => {
