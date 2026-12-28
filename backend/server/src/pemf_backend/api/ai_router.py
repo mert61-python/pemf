@@ -1096,6 +1096,37 @@ def _muhasebe_sid():
         return None
 
 
+def _kalan_surus_s() -> float:
+    """BG60 · Y776: seçilen süreden KALAN sürüş (sn; ≤ 0 = doldu). Süre yalnız bobinler sürülürken işler; muhasebesi olmayan seansta
+    (tedavi satırı yok) eski duvar saati."""
+    gecen = _surus_muhasebesi.surulen_s(_muhasebe_sid())
+    if gecen is None:
+        return _ai_duration_min * 60 - (time.monotonic() - _ai_started_at)
+    import pemf_backend.api.api_server as _apx
+
+    with _apx._session_lock:
+        dk = _apx._active_session.get("duration_minutes")  # onaylanan süre (mühür); global bayat kalabilir (İG-5.9)
+    return float(dk or _ai_duration_min) * 60 - gecen
+
+
+def _sure_doldu_stopu() -> None:
+    """BG60 · Y776: seçilen süre sürüldü → bobinlere STOP (seansı döngü kapatır). Döngü turu ölçümde saniyelerce kalabilir; sürüş o
+    arada seçilen süreyi aşmaz."""
+    import pemf_backend.api.api_server as _apx
+
+    _teyitsiz = _apx._stop_session_coils(range(1, 8))
+    _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d))
+
+
+def _surusu_say(surulen, an: float) -> None:
+    """BG60: bu turun sürüşünü süreye işle (`an` = komuttan ÖNCEKİ an). Hiçbir bobin kabul edilmedi ve telde çalışan da yoksa (operatör
+    bobinleri tek tek durdurdu) süre durur."""
+    if surulen:
+        _surus_muhasebesi.surdu(_muhasebe_sid(), an)
+    elif not _teldeki_ai_pro_bobinleri():
+        _surus_muhasebesi.bobinler_durdu()
+
+
 def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
     """Y300 (ODD B-1): sabit numunede tolerans penceresi doldu → kayıp nesli artar (uçuştaki "bulundu" gözlemi süremez) + STOP.
     STOP doğrulanamayan HER turda yinelenir (idempotent; Ö.4-Y8: STOP yalnız artar); bildirim + günlük yalnız pencerenin İLK
@@ -1208,7 +1239,11 @@ def _tolerans_stopu(odak_engeli) -> None:
 def _dogrulama_bekcisi_turu(gecerli) -> bool:
     """BG76: hedef `_SABIT_NUMUNE_TOLERANS_S`dir (kaybolduğu biliniyor) ya da `_DOGRULAMA_AZAMI_S`dir (ölçüm / kamera hâlâ yanıt vermedi)
     görülmediyse bobinlere STOP + kayıp duraklatması (Sürdür gerekir). Döngü turu ölçümde saniyelerce kalabilir ya da takılabilir —
-    o sırada bobinler kartta son planla sürer; sınırı bu ayrı iş parçacığı uygular. Döner: STOP gönderildi mi."""
+    o sırada bobinler kartta son planla sürer; sınırı bu ayrı iş parçacığı uygular. Döner: STOP gönderildi mi.
+    BG60: seçilen sürenin dolduğu anı da bu tur uygular."""
+    if _surus_muhasebesi.suruyor_mu(_muhasebe_sid()) and _kalan_surus_s() <= 0 and gecerli():
+        _sure_doldu_stopu()
+        return True
     yas = _gorulmeyeli_s()
     with _dogrulama_kilit:
         kayip, engel = _dogrulama["kayip"], _dogrulama["engel"]
@@ -1229,8 +1264,15 @@ def _dogrulama_bekcisi_baslat(gecerli) -> _ai_threading.Event:
     bitti = _ai_threading.Event()
 
     def _kos():
+        son = time.monotonic()
         while gecerli() and not bitti.wait(_DOGRULAMA_BEKCI_ARALIGI_S):
             try:
+                if time.monotonic() - son > _surus_muhasebesi.OLU_ADAM_S:
+                    # Bilgisayar uyudu / dondu: kart kendi ölü-adamıyla durdu; ACİL DURDUR'u ve "uyku" nedenini canlılık bekçisi
+                    # (DY-1, SHP-21) kursun diye 1 sn beklenir — hâlâ sürülüyorsa bu tur yine durdurur.
+                    bitti.wait(1.0)
+                son = time.monotonic()
+                _surus_muhasebesi.yokla()  # BG60: uyku boşluğu sürüş süresine eklenmez
                 _dogrulama_bekcisi_turu(gecerli)
             except Exception:
                 dongu_hatasini_bildir("AI Pro: konum bekçisi turu hatası", logger=logger)
@@ -1839,8 +1881,8 @@ def _ai_pro_surus_muhru():
     Sürüş YALNIZ `/api/ai/pro/start`ın açtığı, hekim onayı TÜKETİLMİŞ seansta: `tur == "ai_pro"`, onay kimliği ve
     sürüş nesli dolu. `mode` (serbest metin; `/api/session/start` "AI…" önekini de kabul eder) ARTIK YETKİ VERMEZ —
     ölçüldü: önekli elle seans 17/17 onaysız AI dozu açıyordu, önek daraltılınca bile 1/17 (İG-5.2).
-    SÜRE MÜHÜRDEN: seans başlangıcı (`start_mono`) + onaylanan süre. AI Pro globalleri (`_ai_duration_min`,
-    `_ai_started_at`) bayat kalabilir — ölçüldü: önceki 1 dk'lık seansın globali 3 dk'lık seansı 58. sn'de kesiyor,
+    SÜRE MÜHÜRDEN: onaylanan süre − bobinlerin SÜRDÜĞÜ süre (BG60 · Y776: duraklarken işlemez; muhasebesi olmayan seansta seans
+    başından — `start_mono` — bu yana geçen süre). AI Pro globalleri (`_ai_duration_min`, `_ai_started_at`) bayat kalabilir — ölçüldü: önceki 1 dk'lık seansın globali 3 dk'lık seansı 58. sn'de kesiyor,
     telde süre 1 dk gidiyordu (İG-5.9)."""
     try:
         import pemf_backend.api.api_server as _api
@@ -1855,7 +1897,10 @@ def _ai_pro_surus_muhru():
     ):
         return None
     try:
-        kalan_s = float(s.get("duration_minutes") or 0) * 60.0 - (time.monotonic() - float(s["start_mono"]))
+        gecen_s = _surus_muhasebesi.surulen_s(s.get("db_session_id"))
+        if gecen_s is None:
+            gecen_s = time.monotonic() - float(s["start_mono"])
+        kalan_s = float(s.get("duration_minutes") or 0) * 60.0 - gecen_s
     except (KeyError, TypeError, ValueError):
         return None
     if kalan_s <= 0:
@@ -2796,7 +2841,8 @@ def _ai_pro_loop(dongu_muhru=None):
     # TE-4 (Y521): operatörün Sürdür sayacı — değişince kayıp sayacı / sabit numune penceresi TAZE başlar.
     _son_surdurme = estop_mandali.kayip_duraklatmasi()["surdurme"]
     _duraklatma_turu = 0  # TE-4: duraklatmadaki tur sayısı (teyitsiz STOP bildirimi N turda bir)
-    _surus_muhasebesi.basla(_muhasebe_sid())  # YS2 a (B1): seans kaydının gerçek sürüş süresi / dozu / durdurma nedeni
+    if _surus_muhasebesi.surulen_s(_muhasebe_sid()) is None:  # YS2 a (B1) · BG60: `/start` açtı; açılmadıysa burada
+        _surus_muhasebesi.basla(_muhasebe_sid())
     _bekci_bitti = _dogrulama_bekcisi_baslat(lambda: _ai_loop_active and _dongu_gecerli())  # BG76
     while _ai_loop_active and _dongu_gecerli():
         start_time = time.time()
@@ -3007,11 +3053,12 @@ def _ai_pro_loop(dongu_muhru=None):
                     # onu DURUM KİLİDİ ALTINDA denetler → bayatsa reddedilir. Sonra döngü de çıkar.
                     # i7-F-1: gözlem damgası da taşınır — tahmin sırasında kayıp STOP'u geldiyse `update_coil` kilit altında
                     # reddeder.
+                    _surus_ani = time.monotonic()
                     with estop_mandali.surus_baglami(_nesil), estop_mandali.gozlem_baglami(kayip_damgasi):
                         _surulen = _drive_coils_ai_pro(D, P) or []
                     if _surulen:
                         _canli_e_odak()  # ODK6: canlı E = bu turda sürülen ODAK planının CST E'si
-                        _surus_muhasebesi.surdu(_muhasebe_sid())
+                    _surusu_say(_surulen, _surus_ani)
                     if not _dongu_gecerli():
                         logger.warning("AI Pro: sürüş sırasında durdurma/acil durdurma geldi → döngü sonlandırılıyor.")
                         break
@@ -3039,10 +3086,10 @@ def _ai_pro_loop(dongu_muhru=None):
                         # Son onaylı plan AYNI kapılarla sürer: niyet nesli (acil durdurma / durdurma sonrası red) + son
                         # doğrulanmış gözlemin kayıp damgası (arada bir kayıp STOP'u geldiyse `update_coil` reddeder).
                         D, P, _plan_damgasi = _son_plan
+                        _surus_ani = time.monotonic()
                         with estop_mandali.surus_baglami(_nesil), estop_mandali.gozlem_baglami(_plan_damgasi):
                             _surulen = _drive_coils_ai_pro(D, P) or []
-                        if _surulen:
-                            _surus_muhasebesi.surdu(_muhasebe_sid())
+                        _surusu_say(_surulen, _surus_ani)
                         if not _dongu_gecerli():
                             logger.warning(
                                 "AI Pro: sürüş sırasında durdurma/acil durdurma geldi → döngü sonlandırılıyor."
@@ -3076,10 +3123,10 @@ def _ai_pro_loop(dongu_muhru=None):
                 ):
                     _hedef_kaybi_stopu(_lost_streak, bildir=_lost_streak % _AI_LOST_STOP_STREAK == 0, doz=_doz_hatali)
 
-            remaining = (
-                max(0, int(_ai_duration_min * 60 - (time.monotonic() - _ai_started_at))) if _ai_started_at else 0
-            )
-            if _ai_started_at and remaining <= 0:
+            _kalan_s = _kalan_surus_s()  # BG60 · Y776: bobinlerin SÜRDÜĞÜ süreden
+            remaining = max(0, int(_kalan_s)) if _ai_started_at else 0
+            _isliyor = _surus_muhasebesi.suruyor_mu(_muhasebe_sid())
+            if _ai_started_at and _kalan_s <= 0:
                 _sure_doldu = True
                 _dongu_bayragini_indir(dongu_muhru)  # süre doldu → otomatik durdur
 
@@ -3094,6 +3141,8 @@ def _ai_pro_loop(dongu_muhru=None):
                 intensity=0.0,
                 duty_temsil=rep_duty,
                 remaining_min=remaining // 60,
+                elapsed_sec=_ai_duration_min * 60 - _kalan_s,
+                sure_isliyor=_isliyor,  # BG60: duraklarken canlı kartın geçen süresi de durur
                 duration_sec=_ai_duration_min * 60,
                 surus_nesli=_nesil,  # D1.81 (İG-5.36): bayat tur acil durdurmadan sonra "aktif" yazamaz
                 # ODD K-11: canlı kart "DUTY (AI planı, bobin 1)" yerine seçilen ODAK dozu (mT, mühür) + planın sürdüğü bobin sayısı.
@@ -3146,6 +3195,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 "targetLabel": _ai_organ_cache.get("target_label") or "",
                 "perCoil": per_coil,
                 "remainingSec": remaining,
+                "sureIsliyor": bool(_isliyor),  # YALNIZ-EK (BG60 · Y776): süre şu an işliyor mu (bobinler sürülüyor)
                 "durationMin": _ai_duration_min,
                 # YALNIZ-EK (Y300 · ODD B-1, sabit numune): doğrulanamayan turda pencerede kalan sn (son onaylı plan sürüyor) ve
                 # pencere dolup bobinler durdurulduysa NEDEN (cihaz dili). Kedi hattında ikisi de boş.
@@ -3213,6 +3263,7 @@ def _ai_pro_loop(dongu_muhru=None):
 
                 if _api_k.state and _api_k.state.hardware:
                     _api_k.state.hardware.stop_all_coils()
+                    _surus_muhasebesi.bobinler_durdu()  # BG60
             except Exception:
                 logger.exception("AI Pro loop sonu STM STOP hatasi")
     if _atla:
@@ -3916,6 +3967,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         _dongu_bayragini_indir(_dongu_muhru)
         ai_approval.geri_ver(payload.proposal_id)
         raise HTTPException(status_code=503, detail=str(_kayitsiz)) from None
+        _surus_muhasebesi.basla(_muhasebe_sid())  # BG60 · Y776: süre ilk sürüşle işlemeye başlar
     except Exception:
         logger.exception("start_ai_session failed")
     # D1.81: başlatma sürerken durdurma / acil durdurma geldiyse döngü BAŞLATILMAZ (seans doğmadan bayat). Onay
@@ -4359,13 +4411,15 @@ def ai_pro_hazirlik_durdur():
 def ai_pro_status():
     remaining = 0
     if _ai_loop_active and _ai_started_at:
-        remaining = max(0, int(_ai_duration_min * 60 - (time.monotonic() - _ai_started_at)))
+        remaining = max(0, int(_kalan_surus_s()))
     return {
         "active": _ai_loop_active,
         "organId": _ai_organ_id,
         "organName": ai_pro_hedef.hedef_gosterim_adi(_aktif_saglayici(), _ai_organ_id),
         "durationMin": _ai_duration_min,
         "remainingSec": remaining,
+        # YALNIZ-EK (BG60 · Y776): seçilen süre bobinler sürülürken işler — panel sayacı duraklarken durur.
+        "sureIsliyor": bool(_ai_loop_active and _surus_muhasebesi.suruyor_mu(_muhasebe_sid())),
         "localized": bool(_ai_organ_cache.get("localized")),
         "catDetected": bool(_ai_organ_cache.get("kedi_var")),
         # YALNIZ-EK alanlar (Faz 1, 2026-09-08): mevcut anahtarlar (organId/organName/
@@ -4487,6 +4541,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: 
 
         # O-1.1 (Ö.4-Y8): KENDİ iş parçacığı — ortak havuz (`to_thread`) asılı G/Ç ile doluyken STOP sıra beklemez.
         _teyitsiz = await _apx._durdurma_is_parcaciginda(_apx._stop_session_coils, range(1, 8), ad="frame-kayip-stop")
+        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)  # BG60: döngüyle aynı kayıt
         if _bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybiMobil", dil=d))
         _kendiliginden_durdu_bildir(_teyitsiz, doz=doz)
@@ -4662,8 +4717,10 @@ async def ai_pro_frame(
             # için MQTT de) → event-loop'u bloklardi (es-zamanli /emergency_stop yaniti gecikir). to_thread'e al.
             # D1.81: niyet nesli bağlamı `to_thread` iş parçacığına kopyalanır; `update_coil` onu kilit altında denetler.
             # i7-F-1: gözlem damgası da taşınır — tahmin sırasında kayıp STOP'u geldiyse sürüş kilit altında reddedilir.
+            _surus_ani = time.monotonic()
             with estop_mandali.surus_baglami(_muhur["nesil"]), estop_mandali.gozlem_baglami(kayip_damgasi):
                 _surulen = await asyncio.to_thread(_drive_coils_ai_pro, D, P) or []
+            _surusu_say(_surulen, _surus_ani)  # BG60
             # Sürüş GEÇERLİ kaldı mı (tahmin/sürüş sırasında durdurma ya da kayıp STOP'u geldiyse donanım reddetti).
             # D1.84: en az bir bobin telde KABUL edilmediyse "sürüldü" denmez.
             _surdu = bool(_surulen) and not (
@@ -4672,7 +4729,8 @@ async def ai_pro_frame(
             if _surdu:
                 _canli_e_odak()  # ODK6: canlı E = bu karede sürülen ODAK planının CST E'si
             if _surdu:
-                remaining = max(0, int(_muhur["bitis_mono"] - time.monotonic()))
+                _kalan_s = (_ai_pro_surus_muhru() or {"kalan_s": 0.0})["kalan_s"]
+                remaining = int(_kalan_s)
                 try:
                     from pemf_backend.api.api_server import update_live_session_state
 
@@ -4684,6 +4742,8 @@ async def ai_pro_frame(
                         intensity=0.0,  # D1.89: duty mT alanına yazılmaz
                         duty_temsil=rep_duty,
                         remaining_min=remaining // 60,
+                        elapsed_sec=max(0.0, _ai_duration_min * 60 - _kalan_s),
+                        sure_isliyor=True,  # BG60: bu kare sürdü
                         duration_sec=_ai_duration_min * 60,
                         surus_nesli=_muhur["nesil"],  # İG-5.36: kilit altında yeniden denetlenir
                     )

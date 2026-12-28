@@ -173,7 +173,7 @@ def _tur(d, yaris: bool = True) -> dict:
     ev = threading.Event()
     d.kanca["girdi"].clear()
     d.kanca["ev"] = ev if yaris else None
-    d.air._ai_started_at = time.monotonic() - 100_000  # A'nın KENDİ süresi doldu (yetki geçerli teardown)
+    ap.sureyi_doldur(d)  # A'nın KENDİ süresi doldu (yetki geçerli teardown)
     if yaris:
         assert d.kanca["girdi"].wait(8), "aparat: A teardown'ı stop_all_coils'e ulaşmadı"
     else:

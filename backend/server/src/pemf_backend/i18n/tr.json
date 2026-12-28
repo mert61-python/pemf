@@ -596,6 +596,7 @@
     "acilDurdurTeyitsiz": "⛔ ACİL DURDUR doğrulanamadı — STOP komutu cihaz kartına ulaşmamış olabilir, bobinler durmamış olabilir. Cihazın gücünü kesin ya da USB kablosunu çıkarın.",
     "acilDurdurUygulandi": "Acil durdurma uygulandı",
     "aiProBaslamadi": "⚠️ AI Pro sürüşü başlamadı: {{neden}}. Bobinler hiç çalışmadı, seans açık. Kabini kontrol edin; ekranda sürüşü başlatmak için Sürdür'e, seansı bitirmek için Bitir'e basın.",
+    "aiProBeklemeDoldu": "AI Pro seansı kapatıldı: bobinler {{dakika}} dakika boyunca çalışmadı. Devam etmek için yeni seans başlatın.",
     "aiProDozUretmedi": "⚠️ AI Pro: doz modeli geçerli doz üretmedi — bobinler bu karede SÜRÜLMEDİ (sürerse durdurulur). AI Pro'yu durdurup yeniden başlatın; tekrarlarsa teknik desteğe başvurun.",
     "aiProDurmaNedeni": {
       "doz": "doz modeli geçerli doz üretmedi",

@@ -23,7 +23,24 @@ from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.akim_olcumu import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
 from pemf_backend.session import bobin_ayarlari
-from pemf_backend.session.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
+from pemf_backend.session.seans_durum import (
+    durum_etiketi,
+    hedef_etiketi,
+    mod_etiketi,
+    surus_amaci_etiketi,
+    surus_saniyesi,
+)
+
+
+def _sure_hucresi(seans: dict):
+    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük — 30 sn'lik seans "0" görünmez); ötekilerde
+    kayıtlı dakika."""
+    surus = seans.get("surus_sn")
+    if surus is None:
+        return seans.get("duration_minutes", "")
+    dk = round(surus / 60.0, 1)
+    return int(dk) if dk == int(dk) else dk
+
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 logger = logging.getLogger("HistoryRouter")
@@ -375,7 +392,7 @@ def export_csv(
                     _csv_safe(s.get("patient_name", "")),
                     _csv_safe(hedef_etiketi(s.get("target_condition", ""))),
                     _csv_safe(mod_etiketi(s.get("treatment_mode", ""))),
-                    s.get("duration_minutes", ""),
+                    _sure_hucresi(s),
                     bobin_ayarlari.satir_frekansi(s),  # DT-K2: bobin ayarlı seansta karta giden frekans aralığı
                     s.get("intensity_mt", ""),
                     s.get("session_date", ""),
@@ -713,6 +730,8 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
             "odak_amac": ((raw.get("parameters") or {}).get("odak_amac") or {}).get("value"),
             # KA KP14 (istem 112): durdurmadan sonra seansı operatör kapattıysa "operator" (zincir "plaka kaydı → operatör durdurdu").
             "kapanis_nedeni": ((raw.get("parameters") or {}).get("kapanis_nedeni") or {}).get("value"),
+            # BG60 · Y776: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta None (geçmiş listesiyle aynı alan).
+            "surus_sn": surus_saniyesi(raw.get("parameters")),
         }
         # KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı + bobin başına PLANLANAN ayar ve aralıkları (PDF ile aynı kaynak).
         # Eski / Otomatik / AI Pro kaydında üçü de None — ekran satırı çizmez, kayıt bozulmadan okunur.

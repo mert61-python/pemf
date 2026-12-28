@@ -54,6 +54,15 @@ def get_active_session():
             elapsed = int(time.monotonic() - float(sess["start_mono"]))
         else:
             elapsed = max(0, int(time.time() - sess.get("start_time", time.time())))
+        # BG60 · Y776 (`sure_isliyor` yalnız-ek): AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir; duraklarken durur.
+        sess["sure_isliyor"] = True
+        if sess.get("tur") == "ai_pro":
+            from pemf_backend.ai import ai_pro_surus_muhasebesi
+
+            _surulen = ai_pro_surus_muhasebesi.surulen_s(sess.get("db_session_id"))
+            if _surulen is not None:
+                elapsed = int(_surulen)
+                sess["sure_isliyor"] = bool(ai_pro_surus_muhasebesi.suruyor_mu(sess.get("db_session_id")))
         total = sess.get("duration_minutes", 0) * 60
         remaining = max(0, total - elapsed)
         # D1.70 (Y5): seans ortası süre değişikliği kesin bitiş anını yazar — kalan süre ondan (bekçiyle AYNI ölçüt).

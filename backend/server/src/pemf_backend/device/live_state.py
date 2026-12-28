@@ -370,7 +370,8 @@ _live_state_lock = threading.Lock()
 #: S-DI.13 (istem 110 R1): aktif seansın GEÇEN süre tabanı — (monotonik an, o andaki geçen sn, duvar saati başlangıcı). Seans AKTİF
 #: olurken (ya da çağıran geçen süreyi verince) kurulur, bitince düşer. `elapsedSec` eskiden yalnız başlat / durdur'da yazılıyordu
 #: (hep 0 — ikiz `seans.gecenSn`, Y212 benimseme); artık canlı durum KOPYASI onu O ANDA hesaplar (`_aktif_tedavi_locked`).
-_gecen_taban: tuple[float, int, float] | None = None
+#: BG60: ilk öge None = süre DURUYOR (AI Pro duraklatmada) — geçen süre donar.
+_gecen_taban: tuple[float | None, float, float] | None = None
 #: Bildirim kimliği SÜREÇLER ARASI benzersiz (1-G inceleme G-13.1): arayüz yerel "okundu" işaretini KİMLİĞE göre oturum
 #: boyu saklar ve yeniden bağlanmada gelen snapshot'a uygular (`LiveDataContext` `readIdsRef`, #46). Sayaç her süreçte
 #: 0'dan başlıyordu → arayüz açıkken backend yeniden başlayınca yeni süreçteki bildirimler (Y64 açılış bildirimi dahil)
@@ -856,8 +857,11 @@ def _aktif_tedavi_locked() -> dict:
     d = dict(_live_state["activeTreatment"])
     if d.get("isActive") and _gecen_taban is not None:
         mono, gecen, epoch = _gecen_taban
-        d["elapsedSec"] = gecen + max(0, int(time.monotonic() - mono))
-        d["baslangicEpoch"] = epoch
+        if mono is None:  # BG60 · Y776: süre duruyor → istemcinin başlangıçtan saydığı süre de aynı kalsın
+            d["elapsedSec"], d["baslangicEpoch"] = int(gecen), time.time() - gecen
+        else:
+            d["elapsedSec"] = int(gecen + max(0.0, time.monotonic() - mono))
+            d["baslangicEpoch"] = epoch
     else:
         d["baslangicEpoch"] = None
     return d
@@ -1029,12 +1033,13 @@ def update_live_session_state(
     freq: float = 0,
     intensity: float = 0,
     remaining_min: int = 0,
-    elapsed_sec: int = 0,
+    elapsed_sec: float = 0,
     duration_sec: int = 0,
     surus_nesli: int | None = None,
     duty_temsil: float | None = None,
     odak_doz: float | None = None,
     odak_bobin: int | None = None,
+    sure_isliyor: bool | None = None,
 ) -> bool:
     """React/WebSocket tarafındaki aktif tedavi özetini günceller. @return yazıldı mı (False = "aktif" yazımı ATLANDI).
 
@@ -1058,6 +1063,9 @@ def update_live_session_state(
         global _gecen_taban
         if not is_active:
             _gecen_taban = None
+        elif sure_isliyor is not None:
+            # BG60 · Y776: AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir; her tur kendi ölçtüğünü verir, duraklarken donar.
+            _gecen_taban = (time.monotonic() if sure_isliyor else None, float(elapsed_sec), time.time() - elapsed_sec)
         elif elapsed_sec or _gecen_taban is None or not _live_state["activeTreatment"].get("isActive"):
             _gecen_taban = (time.monotonic(), int(elapsed_sec or 0), time.time() - int(elapsed_sec or 0))
         _live_state["activeTreatment"].update(
@@ -1071,7 +1079,7 @@ def update_live_session_state(
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
                 "remainingMin": remaining_min,
-                "elapsedSec": elapsed_sec,
+                "elapsedSec": int(elapsed_sec),
                 "durationSec": duration_sec,
             }
         )

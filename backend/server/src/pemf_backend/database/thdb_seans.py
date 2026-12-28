@@ -519,7 +519,8 @@ class SeansKarisimi:
                            sp_baslatma.parameter_value as baslatma_turu,
                            sp_bobin_ayar.parameter_value as bobin_ayarlari,
                            sp_odak_amac.parameter_value as odak_amac,
-                           sp_kapanis.parameter_value as kapanis_nedeni
+                           sp_kapanis.parameter_value as kapanis_nedeni,
+                           CAST(sp_surus.parameter_value AS REAL) as surus_sn
                     FROM treatment_sessions ts
                     LEFT JOIN session_parameters sp_name ON ts.id = sp_name.session_id AND sp_name.parameter_name = 'patient_name'
                     LEFT JOIN session_parameters sp_surname ON ts.id = sp_surname.session_id AND sp_surname.parameter_name = 'patient_surname'
@@ -538,6 +539,7 @@ class SeansKarisimi:
                     LEFT JOIN session_parameters sp_bobin_ayar ON ts.id = sp_bobin_ayar.session_id AND sp_bobin_ayar.parameter_name = 'bobin_ayarlari'
                     LEFT JOIN session_parameters sp_odak_amac ON ts.id = sp_odak_amac.session_id AND sp_odak_amac.parameter_name = 'odak_amac'
                     LEFT JOIN session_parameters sp_kapanis ON ts.id = sp_kapanis.session_id AND sp_kapanis.parameter_name = 'kapanis_nedeni'
+                    LEFT JOIN session_parameters sp_surus ON ts.id = sp_surus.session_id AND sp_surus.parameter_name = 'surus_suresi_sn'
                     LEFT JOIN patients pt ON ts.patient_id = pt.id
                     WHERE 1=1
                 '''

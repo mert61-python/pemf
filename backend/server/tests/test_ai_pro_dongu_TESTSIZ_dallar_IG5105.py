@@ -117,7 +117,7 @@ def test_KRITIK_IG5105_dongu_KENDI_bitince_canli_E_baglamini_TEMIZLER(monkeypatc
                 [{"centroid_cabin_mm": [10.0, 20.0, 30.0], "organ_id": 1}], model="fantom"
             )  # seans içi analiz
             assert ef.get_context() is not None, "aparat: bağlam kurulamadı"
-            ns.air._ai_started_at = time.monotonic() - 60.0  # döngünün KENDİ süre dolumu
+            ap.sureyi_doldur(ns)  # döngünün KENDİ süre dolumu
             assert _dongu_yok(8.0), "aparat: döngü kendi süre dolumunda bitmedi"
             assert ef.get_context() is None, (
                 f"AI Pro döngüsü bitti ama canlı E bağlamı KALDI ({ef.get_context()}) — sonraki seansta E barı eski hedefin "
@@ -151,7 +151,7 @@ def test_KRITIK_IG5105_BASKA_seans_aktifken_biten_dongu_de_E_baglamini_TEMIZLER(
             ef.set_context([{"centroid_cabin_mm": [10.0, 20.0, 30.0], "organ_id": 1}], model="fantom")
             with ns.api._session_lock:  # o arada başka bir onaylı seans açılmış (aktif, onay kimliği FARKLI)
                 ns.api._active_session["onay_kimligi"] = "IG5105-baska-onay"
-            ns.air._ai_started_at = time.monotonic() - 60.0
+            ap.sureyi_doldur(ns)
             assert _dongu_yok(8.0), "aparat: döngü kendi süre dolumunda bitmedi"
             with ns.api._session_lock:
                 assert ns.api._active_session.get("is_active"), (

@@ -79,8 +79,7 @@ def test_KRITIK_C2_1_1_dongunun_KENDI_SURE_DOLUMU_satiri_TAMAMLANDI_yazar(monkey
             with ns.api._session_lock:
                 sid = ns.api._active_session.get("db_session_id")
             assert ap.bekle(lambda: bool(ap.calisan(ns)), 5), "aparat: döngü sürmedi"
-            # Tedavi süresinin SONUNA gelinmiş gibi: döngünün süre sayacı (ürünün kendi `_ai_started_at`'ı) 60 sn geri.
-            ns.air._ai_started_at = time.monotonic() - 60.0
+            ap.sureyi_doldur(ns)  # tedavi süresinin SONUNA gelinmiş gibi (BG60: bobinlerin sürdüğü süre)
             assert _dongu_bitmesini_bekle(8.0), "döngü kendi süre dolumunda bitmedi"
             assert not ap.calisan(ns), (
                 "süre dolumunda bobinler DURMADI (güvenlik — bu kapının konusu değil ama ön koşul)"

@@ -60,7 +60,7 @@ def test_KRITIK_B2_SURESI_DOLAN_seans_odak_ayarini_ve_PLAKA_REFERANSINI_birakir(
             assert ap.bekle(lambda: bool(ap.calisan(ns)), 6), "aparat: döngü sürmedi"
             assert petri.odak_ayari is not None, "aparat: mühürlü ODAK ayarı kurulmadı"
             petri._sabit_izgara = [dict(k) for k in REFERANS]  # seansın ilk doğrulanan ızgarası (T-8 referansı)
-            ns.air._ai_started_at = time.monotonic() - 60.0  # süre doldu (döngünün kendi sayacı)
+            ap.sureyi_doldur(ns)  # süre doldu (döngünün kendi sayacı)
             assert _dongu_bitmesini_bekle(8.0), "döngü süre dolumunda bitmedi"
         assert petri.odak_ayari is None, "süresi dolan seansın mühürlü ODAK ayarı kaldı (yeni hazırlık 'seans' sanılır)"
         assert petri._sabit_izgara is None, "süresi dolan seansın plaka referansı yeni hazırlığa TAŞINDI (B2)"

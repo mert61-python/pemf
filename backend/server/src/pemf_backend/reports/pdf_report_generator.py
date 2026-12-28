@@ -50,7 +50,13 @@ from pemf_backend.common import ceviri
 from pemf_backend.database import profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.session import bobin_ayarlari
-from pemf_backend.session.seans_durum import durum_etiketi, hedef_etiketi, mod_etiketi, surus_amaci_etiketi
+from pemf_backend.session.seans_durum import (
+    durum_etiketi,
+    hedef_etiketi,
+    mod_etiketi,
+    surus_amaci_etiketi,
+    surus_saniyesi,
+)
 
 # DENETIM P2: rapor sorgulari SABIT limit=1000 kullaniyordu → yogun bir klinikte en yeni 1000
 # seansin DISINDA kalan kayitlar rapora SESSIZCE girmiyordu (hasta raporunda eksik gecmis;
@@ -233,7 +239,11 @@ def _yazili_profilli(session: dict, details) -> dict:
 
 
 def _seans_saniyesi(details) -> float | None:
-    """Seansın gerçek süresi (sn) — başlangıç / bitiş duvar damgasından (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
+    """Seansın gerçek süresi (sn) — AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776); yoksa başlangıç / bitiş duvar damgasından
+    (`started_epoch` / `ended_epoch`); damga yoksa / bozuksa None."""
+    surus = surus_saniyesi((details or {}).get('parameters'))
+    if surus is not None:
+        return surus
     try:
         sure = float((details or {}).get('ended_epoch')) - float((details or {}).get('started_epoch'))
     except (TypeError, ValueError):

@@ -13,8 +13,8 @@ Araştırma kaydı / PDF verilmemiş dozu verilmiş gösteriyordu.
 DEĞİŞMEZ (yalnız yeni seanslar). Normal (kesintisiz) seans AYNEN "Tamamlandı".
 
 KAPI: GERÇEK onay akışı + GERÇEK döngü (`ai-pro-dongu`) + GERÇEK HC (kayıtçı kuyruk) + GERÇEK tedavi DB'si (tmp); lokalizasyon /
-doz planı sahte (Y300 kapısıyla aynı düzenek). Tolerans penceresi kısaltılır; süre dolumu ürünün kendi `_ai_started_at`'ı geri
-alınarak (C2-1.1 kapısıyla aynı yol).
+doz planı sahte (Y300 kapısıyla aynı düzenek). Tolerans penceresi kısaltılır. BG60 · Y776 (2.4.4): süre yalnız bobinler sürülürken işler
+→ sürülen seans süresini doldurarak, DURAN seans bekleme tavanıyla kapanır (2.4.3'te ikisi de duvar saatiyle).
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def _satir(ns, sid) -> dict:
 def _kos(
     monkeypatch, tmp_path, *, mod: str, model: str = "petri", organ: int = 1, senaryo=None, pencere_s: float = 1.0
 ) -> dict:
-    """Onaylı seans başlatır, `senaryo(ns, durum)`u koşar, süreyi doldurur, döngü bitince satırı döner."""
+    """Onaylı seans başlatır, `senaryo(ns, durum)`u koşar, seansı kendiliğinden kapattırır, döngü bitince satırı döner."""
     from pemf_testkit.kayitci_donanim import gercek_hc
 
     ns, durum = _ortam(monkeypatch, tmp_path, pencere_s=pencere_s, mod=mod)
@@ -67,11 +67,15 @@ def _kos(
             ns.db.set_session_meta(sid, intensity_mt=HEDEF_DOZ)  # mühürdeki ODAK dozu (ürün başlatmada yazar)
             if senaryo is not None:
                 senaryo(ns, durum)
-            # Tedavi süresinin SONUNA gelinmiş gibi (C2-1.1 kapısının yolu): döngünün kendi süre sayacı 60 sn geri; seansın
-            # kayıt saati (`start_mono`) de 60 sn geri → duvar saati süresi 1 dk (gerçek sürüş ise yalnız birkaç saniye).
+            # Seansın kayıt saati (`start_mono`) 60 sn geri → duvar saati süresi 1 dk (gerçek sürüş yalnız birkaç saniye).
             with ns.api._session_lock:
                 ns.api._active_session["start_mono"] = float(ns.api._active_session["start_mono"]) - 60.0
-            ns.air._ai_started_at = time.monotonic() - 60.0
+            if ap.calisan(ns):
+                ap.sureyi_doldur(ns)
+            else:
+                time.sleep(1.2)  # duraklayan seansın süresi işlemez → döngü duvar saatiyle bitmemeli
+                assert ns.air._ai_loop_active, "duraklayan seans duvar saatiyle süresini doldurdu (BG60)"
+                ap.bekleme_tavaniyla_kapat(ns, monkeypatch)
             assert _dongu_bitmesini_bekle(8.0), "döngü kendi süre dolumunda bitmedi"
             assert not ap.calisan(ns), "süre dolumunda bobinler DURMADI (ön koşul)"
         return _satir(ns, sid)
@@ -126,7 +130,7 @@ def test_KRITIK_B1_1306_T8_plaka_KAYDI_durdurmasi_DURDURULDU_gercek_sure_doz_kor
 
 
 def test_KARSIT_B1_kesintisiz_surulen_seans_TAMAMLANDI_AYNEN_neden_yok(monkeypatch, tmp_path):
-    """Normal seans: baştan sona sürüldü → "Tamamlandı", süre duvar saatiyle (1 dk), doz hedef, neden YOK (davranış değişmez)."""
+    """Normal seans: baştan sona sürüldü → "Tamamlandı", süre sürülen süre (1 dk), doz hedef, neden YOK (davranış değişmez)."""
 
     def _senaryo(ns, durum):
         assert ap.bekle(lambda: bool(ap.calisan(ns)) and _teldeki_duty(ns) == tuple(D_PLAN), 6), (
@@ -160,7 +164,7 @@ def test_KARSIT_B1_durup_YENIDEN_surulen_seans_TAMAMLANDI_kalir(monkeypatch, tmp
     assert satir["durum"] == "completed", satir
     assert satir["neden"] is None, satir
     assert satir["doz"] == HEDEF_DOZ, satir
-    assert satir["sure_dk"] == 0, f"durup yeniden sürülen seansın süresi gerçek sürüş değil: {satir}"
+    assert satir["sure_dk"] == 1, f"durup yeniden sürülen seansın süresi sürülen süre değil: {satir}"
 
 
 def test_KRITIK_B1_kedi_HEDEF_KAYBI_ile_biten_seans_DURDURULDU_neden_hedef_kaybi(monkeypatch, tmp_path):
@@ -286,13 +290,17 @@ def test_muhasebe_birim_kollari():
     assert m.kapanis_duzeltmesi(901, "completed", an=300.0) == {
         "durum": "stopped",
         "sure_dk": 1,
+        "surus_sn": 90.0,
         "doz_sifir": False,
         "neden": m.NEDEN_HEDEF_KAYBI,
         "kapanis": None,  # KA KP14: süre doldu kapanışında zincir YOK
     }
     m.basla(902)
     m.durdu(902, m.NEDEN_PLAKA_KAYDI, an=1.0)
-    assert m.kapanis_duzeltmesi(902, "EMERGENCY_STOPPED") is None, "acil durdurma durumu düzeltilmez"
+    acil = m.kapanis_duzeltmesi(902, "EMERGENCY_STOPPED")
+    assert (acil["durum"], acil["neden"], acil["doz_sifir"]) == ("EMERGENCY_STOPPED", None, False), (
+        "acil durdurma durumu / nedeni / dozu düzeltilmez (BG60: yalnız süre)"
+    )
     m.basla(903)
     m.surdu(903, an=0.0)
     m.durdu(903, m.NEDEN_PLAKA_KAYDI, an=10.0)
@@ -300,6 +308,7 @@ def test_muhasebe_birim_kollari():
     assert m.kapanis_duzeltmesi(903, "completed", an=200.0) == {
         "durum": "completed",
         "sure_dk": 3,
+        "surus_sn": 190.0,
         "doz_sifir": False,
         "neden": None,
         "kapanis": None,

@@ -185,6 +185,15 @@ def surus_amaci_etiketi(kod) -> str:
 KAPANIS_NEDENLERI: dict[str, str] = {"operator": "seans.kapanisNedeni.operator"}
 
 
+def surus_saniyesi(parametreler) -> float | None:
+    """BG60 · Y776: AI Pro seansında bobinlerin SÜRDÜĞÜ süre (sn; `session_parameters.surus_suresi_sn`,
+    `get_session_details()["parameters"]` biçiminden). Eski kayıt, AI Pro dışı seans ya da bozuk değer → None."""
+    try:
+        return max(0.0, float(((parametreler or {}).get("surus_suresi_sn") or {}).get("value")))
+    except (TypeError, ValueError):
+        return None
+
+
 def durum_etiketi(durum, neden=None, kapanis=None) -> str:
     """Ham seans durumunu Türkçe gösterim etiketine çevirir.
 

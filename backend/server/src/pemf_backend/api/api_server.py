@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import re
+import sys
 import threading
 import time
 import uuid as _uuid
@@ -2347,7 +2348,7 @@ def _handle_backend_event(event) -> None:
         _seans_durduruluyor = _sess_active and any(c in STM_COIL_IDS for c in _sess_coils)
         # SHP-21: boşluk uyku / donma sınıfındaysa (≥ 10 sn) operatöre "Seans N. dakikada kesildi" + kayıtta neden "uyku".
         _uyku_dakikasi = (
-            _uyku_kesinti_dakikasi(_sess_start_mono, data.get("surus_bitti_mono"))
+            _uyku_kesinti_dakikasi(_sess_start_mono, data.get("surus_bitti_mono"), _sess_db_id)
             if _seans_durduruluyor and uyku_onleyici.uyku_kesintisi_mi(data.get("bosluk_ms"))
             else None
         )
@@ -5196,6 +5197,17 @@ async def start_session(payload: SessionStartPayload, request: Request):
     return resp
 
 
+def _surus_suresini_durdur(bitis_mono=None) -> None:
+    """BG60 · Y776: AI Pro'nun seçilen süresi yalnız bobinler sürülürken işler → STM bobinlerini durduran her yol buradan sayacı durdurur
+    (STOP kuyruğa verildikten SONRA). Yalnız sayar; AI Pro hiç başlamadıysa (modül yüklü değil) iş yok. ASLA fırlatmaz (Ö.4-Y8)."""
+    try:
+        muhasebe = sys.modules.get("pemf_backend.ai.ai_pro_surus_muhasebesi")
+        if muhasebe is not None:
+            muhasebe.bobinler_durdu(None if bitis_mono is None else _kart_surus_bitisi(bitis_mono))
+    except Exception:
+        logging.getLogger(__name__).warning("AI Pro sürüş süresi durdurulamadı (STOP gitti)", exc_info=True)
+
+
 def _stop_session_coils(coil_ids, yetkiyi_kes: bool = False, kosulari_kapat: bool = True):
     """Verilen bobinlere donanım STOP gönderir (önce STM→update_coil start=False, sonra ESP→MQTT).
     is_running=False yapar → HWKeepAlive tazelemeyi keser → bobinler fiziksel olarak durur.
@@ -5245,6 +5257,8 @@ def _stop_session_coils(coil_ids, yetkiyi_kes: bool = False, kosulari_kapat: boo
                 _kuyrukta.append(coil_id)
     else:
         teyitsiz.extend(_stm_hedef)
+    if set(_stm_hedef) >= set(STM_COIL_IDS):
+        _surus_suresini_durdur()
     for coil_id in [cid for cid in coil_ids if cid in ESP_COIL_IDS]:
         ok = _mqtt_publish(
             f"pemf/coil/{coil_id}/control",
@@ -5659,19 +5673,22 @@ def _kilit_hatasi_mi(e: BaseException) -> bool:
     return "locked" in m or "busy" in m
 
 
-def _ai_pro_kapanis_duzeltmesi(db_session_id, durum: str):
+def _ai_pro_kapanis_duzeltmesi(db_session_id, durum: str, an=None):
     """YS2 a (B1): AI Pro sürüş muhasebesinin kapanış düzeltmesi (`pemf_backend.ai.ai_pro_surus_muhasebesi`); yoksa None (satır aynen)."""
     from pemf_backend.ai import ai_pro_surus_muhasebesi
 
-    return ai_pro_surus_muhasebesi.kapanis_duzeltmesi(db_session_id, durum)
+    return ai_pro_surus_muhasebesi.kapanis_duzeltmesi(db_session_id, durum, an)
 
 
 def _ai_pro_duzeltmesini_yaz(db, db_session_id, duzeltme) -> None:
-    """YS2 a (B1): düzeltmenin doz (hiç sürülmediyse 0) ve neden parametresi — `end_session` satırı kapattıktan SONRA."""
+    """YS2 a (B1): düzeltmenin sürüş süresi (sn, BG60), doz (hiç sürülmediyse 0) ve neden parametresi — `end_session` satırı kapattıktan
+    SONRA."""
     if not duzeltme:
         return
     from pemf_backend.ai import ai_pro_surus_muhasebesi
 
+    if duzeltme.get("surus_sn") is not None:
+        db.set_session_parameter(db_session_id, ai_pro_surus_muhasebesi.SURE_PARAMETRE, str(duzeltme["surus_sn"]), "sn")
     if duzeltme["doz_sifir"]:
         db.set_session_meta(db_session_id, intensity_mt=0.0)
     if duzeltme["neden"]:
@@ -5692,10 +5709,16 @@ ACIL_DURDURMA_NEDENLERI: dict[str, str] = {
 }
 
 
-def _uyku_kesinti_dakikasi(start_mono, surus_bitti_mono):
-    """SHP-21: seansın kesildiği dakika (1'den; kartın sürüşü bittiği an, yoksa şimdi). Başlangıç bilinmiyorsa None (eski ileti)."""
+def _uyku_kesinti_dakikasi(start_mono, surus_bitti_mono, db_session_id=None):
+    """SHP-21: seansın kesildiği dakika (1'den; kartın sürüşü bittiği an, yoksa şimdi). Başlangıç bilinmiyorsa None (eski ileti).
+    BG60 · Y776: AI Pro'da bobinlerin SÜRDÜĞÜ dakika (Geçmiş'teki süreyle aynı; uyku boşluğunu muhasebe saymaz)."""
     if isinstance(start_mono, bool) or not isinstance(start_mono, (int, float)):
         return None
+    from pemf_backend.ai import ai_pro_surus_muhasebesi
+
+    _surulen = ai_pro_surus_muhasebesi.surulen_s(db_session_id)
+    if _surulen is not None:
+        return int(_surulen // 60) + 1
     return int((_kart_surus_bitisi(surus_bitti_mono, start_mono) - start_mono) // 60) + 1
 
 
@@ -5831,7 +5854,7 @@ def _finalize_session_db(
                 elif _sebep.startswith("iptal"):
                     # 1-C §9 #5: başlatma bobin sürülmeden İPTAL edildi (durdurma geldi) → "İptal Edildi".
                     _durum = "cancelled"
-                elif _sebep.startswith("ai-pro-durdurma"):
+                elif _sebep.startswith(("ai-pro-durdurma", "ai-pro-bekleme")):
                     # ODD B-4 (ODK-B keşfi 18-11): operatör AI Pro'yu ELLE durdurdu → "Durduruldu" (`stopped`; KPI "Dur./Hata"da
                     # sayılır). Eskiden "completed" → Raporlar "Tamamlanma %100", planlanan süre verilmemişken tamamlanmış görünüyordu.
                     _durum = "stopped"
@@ -5855,9 +5878,13 @@ def _finalize_session_db(
                     _durum = "completed"
                 # YS2 a (B1): AI Pro seansında bobinler durdurmayla duruyorduysa / hiç sürülmediyse "Tamamlandı" YAZILMAZ —
                 # durum, süre ve doz GERÇEK sürüşten; neden ayrı parametre (geçmiş / detay / PDF / CSV aynı satırı okur).
-                _duzeltme = _ai_pro_kapanis_duzeltmesi(db_session_id, _durum)
+                _duzeltme = _ai_pro_kapanis_duzeltmesi(
+                    db_session_id, _durum, _kart_surus_bitisi(bitis_mono, start_mono)
+                )
                 if _duzeltme:
                     _durum, dur_min = _duzeltme["durum"], _duzeltme["sure_dk"]
+                    if _sebep.startswith("ai-pro-bekleme"):
+                        _duzeltme["kapanis"] = None  # BG60: seansı operatör değil bekleme tavanı kapattı
                 _neden_kodu = _acil_durdurma_nedeni(
                     _sebep
                 )  # DY-2: yalnız "acil-durdurma:<kaynak>" (durum ACİL) kod verir
@@ -5968,12 +5995,35 @@ def kapanis_seans_kaydini_kapat(anlik) -> None:
 SURE_DOLDU_PAYI_SN = 1.0
 
 
+#: BG60: AI Pro duraklarken süre işlemez → bobinleri bu kadar süre KESİNTİSİZ çalışmayan seans kendiliğinden kapanır (kamera ve seans
+#: sonsuza dek açık kalmasın).
+AI_PRO_BEKLEME_TAVANI_S = 30 * 60.0
+
+
+def _ai_pro_bekleme_doldu(sess: dict) -> bool:
+    """BG60: AI Pro seansında bobinler `AI_PRO_BEKLEME_TAVANI_S`dir hiç çalışmadı mı."""
+    from pemf_backend.ai import ai_pro_surus_muhasebesi
+
+    return (
+        sess.get("tur") == "ai_pro"
+        and ai_pro_surus_muhasebesi.bekleme_s(sess.get("db_session_id")) >= AI_PRO_BEKLEME_TAVANI_S
+    )
+
+
 def _planlanan_sure_doldu(sess: dict, pay_s: float = 0.0) -> bool:
     """Seansın planlanan süresi doldu mu — süre bekçisi (pay 0) ve `/api/session/stop`un durum ayrımı (Y306) AYNI ölçütü kullanır.
     D1.70 (Y5): seans ortasında girilen süre KALAN süredir → `bitis_mono` (kesin bitiş) varsa o esas; yoksa planlanan toplam
-    (`duration_minutes`) ile geçen süre (DST-güvenli monotonik; yoksa duvar saati). Planlanan süre yoksa (0) süre DOLMAZ."""
+    (`duration_minutes`) ile geçen süre (DST-güvenli monotonik; yoksa duvar saati). Planlanan süre yoksa (0) süre DOLMAZ.
+    BG60 · Y776: AI Pro'da geçen süre bobinlerin SÜRDÜĞÜ süredir — duraklarken seans dolmaz."""
     import time as _t
 
+    if sess.get("tur") == "ai_pro":
+        from pemf_backend.ai import ai_pro_surus_muhasebesi
+
+        _surulen = ai_pro_surus_muhasebesi.surulen_s(sess.get("db_session_id"))
+        if _surulen is not None:
+            _planlanan = int(sess.get("duration_minutes", 0) or 0) * 60
+            return _planlanan > 0 and _surulen + pay_s >= _planlanan
     _bm = sess.get("bitis_mono")
     if _bm is not None:
         return _t.monotonic() + pay_s >= float(_bm)
@@ -6035,7 +6085,8 @@ def _session_duration_watchdog():
                 _doldu = _planlanan_sure_doldu(sess)
                 if not _doldu:
                     _iki_dakika_denetle(sess)
-                if _doldu:
+                _bekledi = not _doldu and _ai_pro_bekleme_doldu(sess)
+                if _doldu or _bekledi:
                     # Audit P2 (TOCTOU seal): fiziksel STOP'tan HEMEN önce seansın HÂLÂ aynı olduğunu
                     # doğrula — aksi halde operatör A'yı durdurup B'yi aynı bobinlerde başlattıysa bayat
                     # snapshot B'nin TAZE bobinlerini durdurur + coil-run'larını bozar (pencere ~µs'e iner).
@@ -6056,7 +6107,7 @@ def _session_duration_watchdog():
                     _finalize_session_db(
                         sess.get("db_session_id"),
                         sess.get("started_epoch"),
-                        reason="sure-doldu",
+                        reason="ai-pro-bekleme" if _bekledi else "sure-doldu",
                         start_mono=sess.get("start_mono"),
                     )
                     try:
@@ -6068,13 +6119,25 @@ def _session_duration_watchdog():
                         pass
                     # SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK. INC-D-52: STOP teyitsizse
                     # "✅ tamamlandı" DENMEZ (yukarıdaki BLD-1 "HÂLÂ ÇALIŞIYOR olabilirler" ile çelişirdi).
-                    if not _teyitsiz:
+                    if _bekledi:
+                        _bildir(
+                            lambda d: ceviri.t(
+                                "bildirim.aiProBeklemeDoldu", dil=d, dakika=int(AI_PRO_BEKLEME_TAVANI_S // 60)
+                            ),
+                            "warning",
+                            live_state.cihaz_meta("BLD-6"),
+                        )
+                    elif not _teyitsiz:
                         _bildir(
                             lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d),
                             "success",
                             live_state.cihaz_meta("SEANS-BITTI"),
                         )
-                    logging.info("Süre doldu → seans otomatik durduruldu (watchdog): %s", sess.get("session_id"))
+                    logging.info(
+                        "%s → seans otomatik durduruldu (watchdog): %s",
+                        "AI Pro bekleme tavanı doldu" if _bekledi else "Süre doldu",
+                        sess.get("session_id"),
+                    )
         except Exception:
             _dongu_hatasini_bildir("session_duration_watchdog hata")
         _t.sleep(1)
@@ -8325,6 +8388,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
         except Exception:
             logging.exception("STM emergency stop failed")
         _stm_stop_sirasi = _stm_son_stop_sirasi_al()  # i5-F-2: teyit bu STOP'a bağlanır
+    _surus_suresini_durdur(_kart_bitti_es)  # BG60 (DY-3: kart uykuda daha önce durduysa o an)
     # GA (istem 53) B2: geliştirici modüllerine ACİL DURDUR — STM STOP'undan SONRA, ARKA PLANDA (BEKLENMEZ; her modül ≤ 50 ms, takılan
     # sürücü süreci öldürülür). Modül hiç kullanılmadıysa iş yok. Hiçbir koşula / görünürlüğe bağlı DEĞİL.
     _modullere_acil_durdur()

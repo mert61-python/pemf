@@ -596,6 +596,7 @@
     "acilDurdurTeyitsiz": "⛔ EMERGENCY STOP could not be verified — the STOP command may not have reached the device board, the coils may not have stopped. Cut the device's power or unplug the USB cable.",
     "acilDurdurUygulandi": "Emergency stop applied",
     "aiProBaslamadi": "⚠️ AI Pro driving did not start: {{neden}}. The coils never ran, the session is still open. Check the cabin; on the screen, press Resume to start driving or End to finish the session.",
+    "aiProBeklemeDoldu": "AI Pro session closed: the coils did not run for {{dakika}} minutes. Start a new session to continue.",
     "aiProDozUretmedi": "⚠️ AI Pro: the dose model did not produce a valid dose — the coils were NOT driven in this frame (if they were, they are stopped). Stop AI Pro and start it again; if it repeats, contact technical support.",
     "aiProDurmaNedeni": {
       "doz": "the dose model did not produce a valid dose",
