@@ -121,6 +121,8 @@ const ILETI_AD_SINIRI = 20;
 const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
 /** Kalan süre en çok bu kadarken biten seans "tamamlandı" sayılır (son sayaç adımı + ağ gecikmesi). */
 const BITIS_PAYI_SN = 3;
+/** İçerik eni bundan azsa telefon dardır (320 px sınıfı). */
+const NARROW_PHONE = 330;
 /** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
 const GENEL_DOZ = "default_wellness";
 
@@ -1461,7 +1463,8 @@ export function ControlScreen() {
           action={(
             <View style={styles.noteActions}>
               <View style={styles.noteOpen}>
-                <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+                {/* 320 px'te simge, "(isteğe bağlı)"yı üçüncü satıra itip kestiriyordu. */}
+                <Button variant="secondary" icon={contentWidth < NARROW_PHONE ? undefined : <Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
                   onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
               </View>
               <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />

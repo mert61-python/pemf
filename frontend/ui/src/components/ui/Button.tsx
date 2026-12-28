@@ -143,7 +143,7 @@ export function Button({
       <Text
         key={fontScaleKey}
         style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
-        numberOfLines={variant === "link" ? 3 : 2}
+        numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
       >

@@ -62,6 +62,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+import { Pencil } from "lucide-react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { yerelTeyitsizDuyur } from "@/services/acilDurdurNedenleri";
 
@@ -126,6 +127,13 @@ describe("INC-A-39 (1) Kontrol eşi — kayan ACİL DURDUR görünürken gözlem
       u.rerender(<ControlScreen />);
     });
     expect(notuAc()).toBe(true);
+  });
+
+  it.each([[320, 0], [384, 1]])("%i px: satırın adı kesilmez — dar telefonda düğmenin simgesi yer kaplamaz", async (width, icons) => {
+    const spy = jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height: 640, scale: 2, fontScale: 1 });
+    await durdurulmus({});
+    expect(notSatiri()!.findAllByType(Pencil)).toHaveLength(icons);
+    spy.mockRestore();
   });
 
   it("KRİTİK: geliştirici modülü sürüyor → pencere KAPALI; sürüş bitince açılır", async () => {
