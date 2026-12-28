@@ -504,7 +504,7 @@ TABAN_SINIRI = 52
 
 
 def test_KRITIK_taban_buyuyemez_artis_gerekcesi_karar_numarasi_tasir():
-    d = json.loads((KOK / "tests/ekran_taramasi_taban.json").read_text(encoding="utf-8"))
+    d = json.loads((KOK / "tools/ci/ekran_taramasi_taban.json").read_text(encoding="utf-8"))
     assert len(d["bulgular"]) == len(set(d["bulgular"])) <= TABAN_SINIRI
     gecisler = [
         (int(m[1]), int(m[2]), y)

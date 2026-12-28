@@ -181,7 +181,7 @@ def test_KRITIK_birakinca_ayirici_bellegi_GERI_VERIR_kilit_DISINDA(ipd, monkeypa
 def test_KRITIK_birakmada_her_turdan_ONCE_beklenir_bellek_ancak_boyle_geri_doner(monkeypatch):
     """DA-60 (B-G7b-TD-5): ölçülen 3901 → 1540 MB inişi ancak "bekle + ayır" turlarıyla oluyor. Üretim değeri okunur (`ipd` fikstürü onu
     sıfırlıyor); uykunun silinmesi ya da sıfırlanması model bırakıldığı hâlde belleği süreçte bırakır."""
-    import ai_hub.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
+    import pemf_ai.inference_paper_dilek_hoca.inference_paper_dilek_hoca as m
 
     sira: list = []
     monkeypatch.setattr(time, "sleep", lambda sn: sira.append(("bekle", sn)))
