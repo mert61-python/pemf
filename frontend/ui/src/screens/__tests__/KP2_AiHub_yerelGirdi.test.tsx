@@ -184,15 +184,15 @@ describe("küçültme başarısız → orijinal dosya `file` parçasıyla gider 
   }[] = [
     { ad: "FGS (görsel modül)", mod: "veterinarian", modul: "ai.modul.yuzAgrisi.ad", girdi: "kamera", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/landmark", dosya: "upload.jpg" },
-    { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad", girdi: "galeri", dugme: "ai.fantom.analiziBaslat",
+    { ad: "Fantom", mod: "researcher", modul: "ai.modul.fantomTumor.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/em_fantom", dosya: "phantom.jpg" },
-    { ad: "Petri", mod: "researcher", modul: "ai.modul.petriKuyu.ad", girdi: "galeri", dugme: "ai.petri.analiziBaslat",
+    { ad: "Petri", mod: "researcher", modul: "ai.modul.petriKuyu.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/em_petri", dosya: "petri.jpg" },
-    { ad: "Böbrek CT", mod: "researcher", modul: "ai.modul.bobrekCt.ad", girdi: "galeri", dugme: "ai.ct.analiziBaslat",
+    { ad: "Böbrek CT", mod: "researcher", modul: "ai.modul.bobrekCt.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/kidney_ct", dosya: "ct.jpg" },
-    { ad: "Böbrek Patoloji", mod: "researcher", modul: "ai.modul.bobrekPatoloji.ad", girdi: "galeri", dugme: "ai.patoloji.analiziBaslat",
+    { ad: "Böbrek Patoloji", mod: "researcher", modul: "ai.modul.bobrekPatoloji.ad", girdi: "galeri", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/histopath", dosya: "histo.jpg" },
-    { ad: "Kedi Organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", girdi: "kamera", dugme: "ai.organ.analiziBaslat",
+    { ad: "Kedi Organ", mod: "veterinarian", modul: "ai.modul.kediOrgan.ad", girdi: "kamera", dugme: "ai.fgs.analiziBaslat",
       uc: "/ai/vision/cat_organ", dosya: "cat.jpg" },
   ];
 
@@ -246,7 +246,7 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     expect(ImageManipulator.manipulateAsync).not.toHaveBeenCalled();
     // Görüntü yok → "görüntü seçilmedi" yer tutucusu durur, analiz düğmesi devre dışı
     expect(u.getByText(T("ai.ortak.goruntuSecilmedi"))).toBeTruthy();
-    await bas(u, T("ai.organ.analiziBaslat"));
+    await bas(u, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/vision/cat_organ")).toHaveLength(0);
   });
 
@@ -285,14 +285,14 @@ describe("yerel kamera: modüle özgü seçenekler, base64 kare, iptal", () => {
     await bosalt();
     await bas(u, T("ai.hayvanSahibi.kamerayiAc"));
     expect(ImageManipulator.manipulateAsync).not.toHaveBeenCalled();
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
   });
 });
 
 describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
   const KARTLAR: { ad: string; mod: "pet_owner" | "veterinarian"; analiz: string }[] = [
     { ad: "ev sahibi kartı", mod: "pet_owner", analiz: "ai.ses.sesiAnalizEt" },
-    { ad: "Kedi Sesi modülü", mod: "veterinarian", analiz: "ai.ses.analiziBaslat" },
+    { ad: "Kedi Sesi modülü", mod: "veterinarian", analiz: "ai.fgs.analiziBaslat" },
   ];
 
   async function kartiAc(mod: "pet_owner" | "veterinarian") {

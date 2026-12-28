@@ -16,12 +16,12 @@ export function peaksOf(samples: ArrayLike<number>, bars: number): number[] {
   return loudest > 0 ? raw.map((v) => v / loudest) : raw;
 }
 
-export async function readWaveform(uri: string, bars: number): Promise<Waveform | null> {
+export async function readWaveform(source: string | Blob, bars: number): Promise<Waveform | null> {
   const Context = (globalThis as { AudioContext?: typeof AudioContext }).AudioContext;
   if (!Context) return null;
   const context = new Context();
   try {
-    const audio = await context.decodeAudioData(await (await fetch(uri)).arrayBuffer());
+    const audio = await context.decodeAudioData(await (typeof source === "string" ? await fetch(source) : source).arrayBuffer());
     return { peaks: peaksOf(audio.getChannelData(0), bars), seconds: audio.duration };
   } catch {
     return null;

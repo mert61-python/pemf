@@ -20,14 +20,10 @@ const PAGE = 20;
 export interface RecentAnalysesQuery {
   /** Verilmezse son analizler bütün örneklerden gelir. */
   patient?: { id?: string; name?: string } | null;
-  /** false: ekranda sonuç var, liste okunmaz (son okunan kalır). */
-  enabled?: boolean;
-  /** Değişince yeniden okunur (yeni sonuç, silinen kayıt). */
-  refresh?: unknown;
 }
 
-/** En yeniden eskiye. */
-export function useRecentAnalyses({ patient, enabled = true, refresh }: RecentAnalysesQuery): AnalizKaydi[] {
+/** En yeniden eskiye. Yalnız ekranda sonuç YOKKEN bağlanır → her bağlanışta taze okunur (yeni sonuç, silinen kayıt). */
+export function useRecentAnalyses({ patient }: RecentAnalysesQuery): AnalizKaydi[] {
   const { session } = useAuth();
   const { isExpert, isResearcher } = useUserMode();
   const op = useOperatorOptional();
@@ -39,7 +35,6 @@ export function useRecentAnalyses({ patient, enabled = true, refresh }: RecentAn
   const owner = `${id}|${name}|${myEmail}`;
 
   useEffect(() => {
-    if (!enabled) return undefined;
     let stale = false;
     void (async () => {
       // Kimlik varsa KİMLİKLE de istenir: aynı adlı ikinci hayvanın kayıtları karışmasın.
@@ -54,7 +49,7 @@ export function useRecentAnalyses({ patient, enabled = true, refresh }: RecentAn
       });
     })();
     return () => { stale = true; };
-  }, [id, name, owner, myEmail, registered, isExpert, isResearcher, enabled, refresh]);
+  }, [id, name, owner, myEmail, registered, isExpert, isResearcher]);
 
   return records.owner === owner ? records.list : [];
 }

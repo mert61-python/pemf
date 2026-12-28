@@ -27,7 +27,7 @@ it("KRİTİK Y369: sürülemez sonuçta (kabin konumu GEÇERLİ ama fantom güve
       }}
     />,
   );
-  expect(u.getByText("Bu sonuç bobin sürüşüne ESAS ALINMAZ:")).toBeTruthy(); // ARA DOĞRULAMA: sürülemez kolu çizildi
+  expect(u.getByText("Bu sonuç bobin sürüşüne esas alınmaz:")).toBeTruthy(); // ARA DOĞRULAMA: sürülemez kolu çizildi
   expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
   expect(u.queryByText(ESKI_NEDEN)).toBeNull();
 });
@@ -39,7 +39,7 @@ it("KRİTİK Y369: PEMF girdisi GEÇERSİZ sonuçta da (petri) neden satırı YO
       kapi={{ surulebilir: false, pemf_gecerli: false, nedenler: ["pemf_gecersiz"], mesajlar: [], varsayimlar: [] }}
     />,
   );
-  expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
+  expect(u.getByText("PEMF girdisi geçersiz")).toBeTruthy();
   expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
   expect(u.queryByText(ESKI_NEDEN)).toBeNull();
 });

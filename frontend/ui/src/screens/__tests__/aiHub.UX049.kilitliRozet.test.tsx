@@ -65,7 +65,7 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     expect(kilitli).toBeGreaterThan(1);
     expect(kilitli).toBe(u.queryAllByLabelText(/— araştırma eklentisi gerekli$/).length);
     expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
-    expect(u.queryByTestId("eklenti-aciklama")?.props.children).toBe("🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.");
+    expect(u.queryByTestId("eklenti-aciklama")?.props.children).toBe("Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.");
   });
 
   it("eklenti var → rozet de açıklama da YOK", () => {

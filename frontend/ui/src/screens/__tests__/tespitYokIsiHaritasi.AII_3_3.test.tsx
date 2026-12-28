@@ -5,7 +5,7 @@
  * Ölçülen (gerçek yolov8s PT/ONNX, CPU; `_inceleme/kayit/k2_yolo_sonda.json`): siyah / düz gri / beyaz / gürültü görüntüde canlı
  * ONNX tespiti 0 kutu (PT ankraj en yüksek skoru 4e-5…0,19 < 0,25); `YoloDetCAM` bu durumda "en iyi 5 ankraja" düşer ve haritayı
  * maks = 1'e ölçekler → yanıt "başarılı" + parlak kırmızı leke. BT kartı aynı ekranda "Görüntüde böbrek yapısı tespit edilemedi" /
- * "✓ Taş veya kist bulgusu yok" derken haritanın notu "Kırmızı bölgeler modelin KUTULARDAKİ TESPİTLERE karar verirken en çok
+ * "Taş veya kist bulgusu yok" derken haritanın notu "Kırmızı bölgeler modelin KUTULARDAKİ TESPİTLERE karar verirken en çok
  * dayandığı alanlardır … kutuyla birlikte okuyun" diyor; retikülosit kartı 0/0/0 sayımın altında "kırmızı = karara güçlü etki".
  * ONNX ↔ PT kutu kümeleri birebir (14/14, Δgüven 0,0) ve iki eşik de katı `> 0,25` → "ekranda 0 tespit" ⇔ "harita eşik altı aday".
  */

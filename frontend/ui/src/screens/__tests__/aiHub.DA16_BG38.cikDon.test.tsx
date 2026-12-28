@@ -244,11 +244,11 @@ describe("DA-16 / BG38 — fotoğraf", () => {
     u = ciz();
     await bosalt();
     expect(u.queryAllByText(/Görüntü okunamadı/).length).toBeGreaterThan(0);
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).not.toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).not.toBeNull();
     u = await kapatAc(u);
     expect(u.queryAllByText(/Görüntü okunamadı/)).toHaveLength(0);
     mockYanitlar["/ai/vision/landmark"] = () => yanit(HAFIF);
-    await bas(u, T("ai.hayvanSahibi.teshisEt"));
+    await bas(u, T("ai.fgs.analiziBaslat"));
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.hafif"))).not.toBeNull();
     expect(parcalar(postlar("/ai/vision/landmark")[1].init.body)).toEqual(parcalar(postlar("/ai/vision/landmark")[0].init.body)); // aynı fotoğraf
   });
@@ -482,7 +482,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await modulAc(u, AD);
       await sesSec(u, "miyav.m4a");
       await act(async () => { fireEvent.press(u.getByLabelText(T("ai.ses.melEtiketi"))); });
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       kayma += 20_000;
       u = await cikDon(u, AD);
       expect(u.getByTestId("analiz-bekleme").props.accessibilityValue.now).toBeGreaterThanOrEqual(66);
@@ -499,18 +499,18 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bosalt();
       await modulAc(u, AD);
       await sesSec(u, "a.m4a");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       await sesSec(u, "b.m4a");
       await cevapla(MUTLU);
       expect(sonucSayisi(u)).toBe(0);
       expect(kayitlar()).toHaveLength(1);
       cevapla = bekleyen("/ai/sound/cat");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       await sesSec(u, "c.m4a");
       await cevapla({ detail: "Ses okunamadı." }, 422);
       expect(u.queryAllByText(/Ses okunamadı/)).toHaveLength(0);
       mockYanitlar["/ai/sound/cat"] = () => yanit(MUTLU);
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       expect(sonucSayisi(u)).toBe(1);
       expect(parcalar(postlar("/ai/sound/cat")[2].init.body).map(([ad]) => ad)).not.toContain("explain");
     });
@@ -521,7 +521,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bosalt();
       await modulAc(u, AD);
       await sesSec(u, "a.m4a");
-      await bas(u, T("ai.ses.analiziBaslat"));
+      await bas(u, T("ai.fgs.analiziBaslat"));
       u.unmount();
       await cevapla({ detail: "Ses okunamadı." }, 422);
       u = await don(AD);
@@ -597,22 +597,22 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     const YARA = { status: "success", n_cells: 20, coverage_ratio: 0.4, score_mean: 0.6, closure_image_base64: "Q0w2NA==",
       closure: { closure_pct: 29.3, mean_gap_um: 428, max_gap_um: 1278.4, gap_area_mm2: 1.04 } };
     const MODULLER: Modul[] = [
-      { ad: "ai.modul.bobrekCt.ad", yol: "/ai/vision/kidney_ct", dugme: "ai.ct.analiziBaslat", kimlik: "kidney_ct", girdi: goruntuSec,
+      { ad: "ai.modul.bobrekCt.ad", yol: "/ai/vision/kidney_ct", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_ct", girdi: goruntuSec,
         veri: { status: "success", n_detections: 0, class_counts: {}, detections: [] } },
-      { ad: "ai.modul.bobrekPatoloji.ad", yol: "/ai/vision/histopath", dugme: "ai.patoloji.analiziBaslat", kimlik: "histopath", girdi: goruntuSec,
+      { ad: "ai.modul.bobrekPatoloji.ad", yol: "/ai/vision/histopath", dugme: "ai.fgs.analiziBaslat", kimlik: "histopath", girdi: goruntuSec,
         veri: { status: "success", top_1_class: "grade1", top_1_prob: 0.7, top_k: [] } },
-      { ad: "ai.modul.fantomTumor.ad", yol: "/ai/vision/em_fantom", dugme: "ai.fantom.analiziBaslat", kimlik: "em_fantom", girdi: goruntuSec,
+      { ad: "ai.modul.fantomTumor.ad", yol: "/ai/vision/em_fantom", dugme: "ai.fgs.analiziBaslat", kimlik: "em_fantom", girdi: goruntuSec,
         veri: { status: "success", success: true, n_tumor: 1, tumor_regions: [], method: "pixel" } },
-      { ad: "ai.modul.petriKuyu.ad", yol: "/ai/vision/em_petri", dugme: "ai.petri.analiziBaslat", kimlik: "em_petri", girdi: goruntuSec,
+      { ad: "ai.modul.petriKuyu.ad", yol: "/ai/vision/em_petri", dugme: "ai.fgs.analiziBaslat", kimlik: "em_petri", girdi: goruntuSec,
         veri: { status: "success", success: true, n_wells: 2, n_cancer: 1, n_healthy: 1, wells: [], method: "pixel" } },
-      { ad: "ai.modul.kediOrgan.ad", yol: "/ai/vision/cat_organ", dugme: "ai.organ.analiziBaslat", kimlik: "cat_organ", girdi: goruntuSec, hekim: true,
+      { ad: "ai.modul.kediOrgan.ad", yol: "/ai/vision/cat_organ", dugme: "ai.fgs.analiziBaslat", kimlik: "cat_organ", girdi: goruntuSec, hekim: true,
         veri: { status: "success", n_organs: 1, organs: [{ name: "mide", reliability: 0.8 }] } },
-      { ad: "ai.modul.bobrekRna.ad", yol: "/ai/rna/kidney", dugme: "ai.rna.analiziBaslat", kimlik: "kidney_rna", girdi: dosyaSec("ai.rna.csvSec", "gen.csv"),
+      { ad: "ai.modul.bobrekRna.ad", yol: "/ai/rna/kidney", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_rna", girdi: dosyaSec("ai.rna.csvSec", "gen.csv"),
         veri: { status: "success", n_patients: 1, predictions: [{ patient_id: "P1", prediction: "KIRC", confidence: 0.9 }] } },
-      { ad: "ai.modul.bobrekHastaligi.ad", yol: "/ai/disease/kidney", dugme: "ai.ckd.analiziBaslat", kimlik: "kidney_disease",
+      { ad: "ai.modul.bobrekHastaligi.ad", yol: "/ai/disease/kidney", dugme: "ai.fgs.analiziBaslat", kimlik: "kidney_disease",
         girdi: async (u) => { await act(async () => { u.getAllByPlaceholderText("—").slice(0, 8).forEach((g) => fireEvent.changeText(g, "1")); }); },
         veri: { status: "success", label: "ckd", prob_pct: 91, model: "ExtraTrees" } },
-      { ad: "ai.modul.yaraKapanma.ad", yol: "/ai/vision/scratch", dugme: "ai.scratch.analizEt", kimlik: "cell_scratch", girdi: dosyaSec("ai.scratch.dosyaSec", "yara.png"),
+      { ad: "ai.modul.yaraKapanma.ad", yol: "/ai/vision/scratch", dugme: "ai.fgs.analiziBaslat", kimlik: "cell_scratch", girdi: dosyaSec("ai.scratch.dosyaSec", "yara.png"),
         veri: YARA, suruyor: "ai.scratch.analizEdiliyor", dolu: 6 },
     ];
     const donus = async (m: Modul) => {

@@ -74,10 +74,10 @@ export interface GorselSahneProps {
   /** Görsel yokken gösterilecek düğüm. */
   bos?: ReactNode;
   /**
-   * Taban görselin ÜSTÜNE çizilen katman. AYNI sayısal kutuyu alır (organ işareti hizası).
+   * Taban görselin ÜSTÜNE çizilen katman. AYNI sayısal kutuyu alır (organ işareti hizası) + gösterilen sayfa (numaralar girdinin üstüne çizilmez).
    * ⚠️ `{width:'100%',height:'100%'}` VERMEYİN — kap oran-kilitsiz kalırsa işaretler kayar.
    */
-  ustKatman?: (kutu: { width: number; height: number }) => ReactNode;
+  ustKatman?: (kutu: { width: number; height: number }, sayfa: SahneSayfasi) => ReactNode;
   testID?: string;
 }
 
@@ -320,7 +320,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
             testID={`${testID}-kutu`}
           >
             {gorsel(kutu, "sahne")}
-            {ustKatman?.(kutu)}
+            {ustKatman?.(kutu, sayfa)}
           </View>
         ) : (
           // ⚠️ ÖLÇÜM GELMEDEN DE GÖRSEL ÇİZİLİR — "hiçbir şey gösterme" KABUL EDİLEMEZ.

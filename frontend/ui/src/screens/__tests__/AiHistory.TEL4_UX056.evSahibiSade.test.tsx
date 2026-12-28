@@ -2,7 +2,7 @@
 /**
  * R243 D:G5b-4b — TEL-4 + UX-056 (koordinatör, gerçek telefon 22-12; LİSTE UX-056): ev sahibi AI geçmiş ayrıntısında ham alan adı
  * ("fgs_bantlari · 8 alan"), çift olumsuz satır ("Nokta görünürlüğü doğrulanmadı: Evet") ve hekim düğmeleri (Onayla / Reddet / Düzelt)
- * görüyordu. Ev sahibinde YALNIZ sade sonuç + tarih + [📤 Veterinere gönder]; hekim değerlendirmesi ve teknik ayrıntı klinik profilinde AYNEN.
+ * görüyordu. Ev sahibinde YALNIZ sade sonuç + tarih + [Veterinere gönder]; hekim değerlendirmesi ve teknik ayrıntı klinik profilinde AYNEN.
  */
 const mockApiGet = jest.fn();
 jest.mock("@/services/apiClient", () => ({

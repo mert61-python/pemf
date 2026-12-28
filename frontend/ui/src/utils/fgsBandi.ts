@@ -10,7 +10,6 @@
  * false · puan yok · < 0) "ağrı yok" güvencesi VERİLMEZ (`tespitYok`). Veteriner çağrısı sunucunun `pain` eşiğinden (≥ 4).
  */
 export type FgsBant = "tespitYok" | "agriYok" | "hafif" | "orta" | "siddetli";
-export type FgsTon = "positive" | "info" | "alert" | "critical";
 
 export interface FgsSonucu {
   fgs_total?: number | null;
@@ -28,12 +27,3 @@ export function fgsBandi(r: FgsSonucu | null | undefined): FgsBant {
 
 /** Sunucunun `pain` eşiği (fgs ≥ 4): ev sahibine "veterinerinizi arayın" + [Kliniği Ara]. */
 export const fgsVeterinerGerekir = (b: FgsBant): boolean => b === "orta" || b === "siddetli";
-
-/** Ekran tonu (renk) ve simge — ev sahibi başlığı ile hekim yorum bandı aynı tablodan. */
-export const FGS_TON: Record<FgsBant, { ton: FgsTon; emoji: string }> = {
-  tespitYok: { ton: "alert", emoji: "⚠️" },
-  agriYok: { ton: "positive", emoji: "🙂" },
-  hafif: { ton: "info", emoji: "⚠️" },
-  orta: { ton: "alert", emoji: "🚨" },
-  siddetli: { ton: "critical", emoji: "🚨" },
-};

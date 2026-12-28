@@ -174,7 +174,7 @@ describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", ()
     ozel = (y) => (y === "/ai/vision/scratch" ? [422, { detail: "Görüntü yarım kalmış ya da bozuk." }] : undefined);
     await modulAc("researcher", "ai.modul.yaraKapanma.ad");
     await metneBas(s, T("ai.scratch.dosyaSec"));
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(6);
     expect(kutu()?.textContent).toContain("Görüntü yarım kalmış ya da bozuk.");
     expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
@@ -195,7 +195,7 @@ describe("BG57 — böbrek formu", () => {
     ozel = (y) => (y === "/ai/disease/kidney" ? [durum, yanit] : undefined);
     await modulAc("researcher", "ai.modul.bobrekHastaligi.ad");
     for (const [k, v] of [["age", "7"], ["sg", "1,02"], ["al", "1"], ["bu", "40"], ["sc", kreatinin], ["hemo", " "], ["bp", "80"]] as const) await yaz(k, v);
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(4);
   }
 
@@ -219,7 +219,7 @@ describe("BG57 — böbrek formu", () => {
     expect(govde()).toContain(T("ai.ckd.noktaTam", { toplam: 24 }));
     expect(govde()).not.toContain("model tahmin etti");
     ozel = (y) => (y === "/ai/disease/kidney" ? [200, YANIT] : undefined);
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(4);
     expect(govde()).toContain(T("ai.ckd.nokta2"));
     expect(govde()).not.toContain("girildi");
@@ -237,7 +237,7 @@ const PETRI = (ek: { nedenler?: string[]; varsayimlar?: string[]; plate?: object
   };
 };
 const petri = (ek: Parameters<typeof PETRI>[0]) =>
-  analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.petri.analiziBaslat", "/ai/vision/em_petri", PETRI(ek));
+  analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", PETRI(ek));
 
 describe("BG55 — kontrol kuyucuğu yanlış sınıflandı", () => {
   it.each(["control_cancer_missed", "control_healthy_flagged"])("%s: başlık sonucun kullanılamayacağını söyler, yeşil değil", async (kod) => {
@@ -262,7 +262,7 @@ describe("BG65 — elle yapılan seçim sonuçta yazar", () => {
     const satir = T("ai.petri.etkin.baslik", { ayarlar: [
       T("ai.petri.etkin.a1Kose", { kose: T("ai.petri.a1KoseAdi.sagAlt") }),
       T("ai.petri.etkin.saglikliKontrol", { kuyular: "A1, D6" }), T("ai.petri.etkin.boyaliKontrol", { kuyular: "B2" })].join(" · ") });
-    expect(satir).toBe("⚙️ Bu sonuç değiştirilmiş ayarlarla üretildi: A1 köşesi sağ-alt · sağlıklı kontrol A1, D6 · boyalı kontrol B2");
+    expect(satir).toBe("Bu sonuç değiştirilmiş ayarlarla üretildi: A1 köşesi sağ-alt · sağlıklı kontrol A1, D6 · boyalı kontrol B2");
     expect(govde()).toContain(satir);
   });
 
@@ -291,7 +291,7 @@ describe("BG71 — iki yara görüntüsünün farkı", () => {
       mockDosyaAdi = ad;
       await act(async () => { secici.click(); });
       await s.bosalt(4);
-      await metneBas(s, T("ai.scratch.analizEt"));
+      await metneBas(s, T("ai.fgs.analiziBaslat"));
       await s.bosalt(6);
     }
     await metneBas(s, T("ai.scratch.karsilastir"));

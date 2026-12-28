@@ -119,7 +119,7 @@ const URUN_ADLARI: Record<string, () => string[]> = {
   "vt3.a1": () => [i18n.t("ayarlar.bolum.bildirimler")], "vt3.a2": () => [i18n.t("ayarlar.bolum.bildirimler")],
   "a1.a5": () => [i18n.t("ai.modul.fantomTumor.ad")], "a2.a3": () => [i18n.t("ai.modul.petriKuyu.ad")],
   "a1.a8": () => [i18n.t("ai.pro.onay.ayrintilarAc").split(" ▸")[0]], "a1.a9": () => [i18n.t("ai.pro.onay.onaylaBaslat")],
-  "a2.a7": () => [i18n.t("ai.pro.onay.odak.yenidenHesapla")], "a3.a2": () => [i18n.t("ai.fantom.analiziBaslat")],
+  "a2.a7": () => [i18n.t("ai.pro.onay.odak.yenidenHesapla")], "a3.a2": () => [i18n.t("ai.fgs.analiziBaslat")],
   "a3.a4": () => [i18n.t("ai.fantom.tumorleriGoster", { count: 6 }).split(" ▸")[0]], "st1.a1": () => [i18n.t("hasta.sozluk.sahip.ekle")],
 };
 

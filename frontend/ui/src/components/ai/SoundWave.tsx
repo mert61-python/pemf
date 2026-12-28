@@ -11,15 +11,15 @@ import { readWaveform, type Waveform } from "@/utils/waveform";
 const BARS = 96;
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
 
-export function SoundWave({ uri, name, testID }: { uri: string; name: string; testID?: string }) {
+export function SoundWave({ source, name, testID }: { source: string | Blob; name: string; testID?: string }) {
   const s = useDesignStyles(createStyles);
-  const [read, setRead] = useState<{ uri: string; wave: Waveform | null } | null>(null);
+  const [read, setRead] = useState<{ source: string | Blob; wave: Waveform | null } | null>(null);
   useEffect(() => {
     let stale = false;
-    void readWaveform(uri, BARS).then((wave) => { if (!stale) setRead({ uri, wave }); });
+    void readWaveform(source, BARS).then((wave) => { if (!stale) setRead({ source, wave }); });
     return () => { stale = true; };
-  }, [uri]);
-  const wave = read?.uri === uri ? read.wave : null;
+  }, [source]);
+  const wave = read?.source === source ? read.wave : null;
   return (
     <View style={s.box} testID={testID}>
       {wave ? (

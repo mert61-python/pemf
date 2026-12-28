@@ -25,9 +25,11 @@ import { colors, radius } from "@/theme/tokens";
 
 export interface ModuleWorkspaceProps {
   /** Modülün tek cümlesi. */
-  description: string;
+  description?: string;
   /** Sırasıyla düğmeler; `false` olan çizilmez. */
   actions?: (ButtonProps | false | null | undefined)[];
+  /** Düğmeler geniş ekranda da görüntünün altında (Kedim: başlık şeridi yok). */
+  actionsBelow?: boolean;
   /** Görüntüden ÖNCE seçilenler. */
   controls?: ReactNode;
   /** Görüntü, boş alan ya da form. */
@@ -42,9 +44,10 @@ export interface ModuleWorkspaceProps {
   testID?: string;
 }
 
-export function ModuleWorkspace({ description, actions = [], controls, children, footer, below, side, resultFirst, testID }: ModuleWorkspaceProps) {
+export function ModuleWorkspace({ description, actions = [], actionsBelow, controls, children, footer, below, side, resultFirst, testID }: ModuleWorkspaceProps) {
   const s = useDesignStyles(createStyles);
   const { phone } = useDesign();
+  const under = phone || actionsBelow;
   const shown = actions.filter((a): a is ButtonProps => !!a);
   const buttons = shown.length ? (
     <View style={phone ? s.actionsPhone : s.actions}>
@@ -54,14 +57,16 @@ export function ModuleWorkspace({ description, actions = [], controls, children,
   return (
     <Page side={side} sideFirst={resultFirst} testID={testID}>
       <View style={s.panel}>
-        <View style={s.header}>
-          <Text style={s.description}>{description}</Text>
-          {phone ? null : buttons}
-        </View>
+        {description || (buttons && !under) ? (
+          <View style={s.header}>
+            <Text style={s.description}>{description}</Text>
+            {under ? null : buttons}
+          </View>
+        ) : null}
         {controls ? <View style={s.strip}>{controls}</View> : null}
         <View style={s.stage}>
           {children}
-          {phone ? buttons : null}
+          {under ? buttons : null}
         </View>
         {Children.toArray(footer).map((strip, i) => <View key={i} style={s.footer}>{strip}</View>)}
       </View>
@@ -72,7 +77,8 @@ export function ModuleWorkspace({ description, actions = [], controls, children,
 
 export interface EmptyStageProps {
   icon: LucideIcon;
-  title: string;
+  /** Yoksa açıklama düğmelerin altına iner (Kedim: simge → düğme → ne olacağı). */
+  title?: string;
   hint: string;
   /** Alanın içindeki düğmeler (ses kaydı, ev sahibinde kamera). */
   children?: ReactNode;
@@ -87,11 +93,14 @@ export function EmptyStage({ icon: Icon, title, hint, children, testID }: EmptyS
   return (
     <View style={[s.empty, { minHeight: height }]} testID={testID}>
       <Icon color={colors.textTertiary} size={figure} strokeWidth={1.75} />
-      <View style={s.emptyText}>
-        <Text style={s.emptyTitle}>{title}</Text>
-        <Text style={s.emptyHint}>{hint}</Text>
-      </View>
+      {title ? (
+        <View style={s.emptyText}>
+          <Text style={s.emptyTitle}>{title}</Text>
+          <Text style={s.emptyHint}>{hint}</Text>
+        </View>
+      ) : null}
       {children ? <View style={s.emptyActions}>{children}</View> : null}
+      {title ? null : <Text style={s.emptyHint}>{hint}</Text>}
     </View>
   );
 }

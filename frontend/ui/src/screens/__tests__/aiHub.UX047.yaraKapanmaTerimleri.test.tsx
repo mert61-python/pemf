@@ -107,8 +107,8 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     expect(u.queryAllByText(/cihaz:|cuda|coverage|Gap|gap\b/)).toHaveLength(0);
     expect(u.queryByText("Bindirme")).not.toBeNull();
     expect(u.queryAllByText(/ROI|Overlay/)).toHaveLength(0);
-    expect(u.queryByText("ℹ Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı üstteki karttadır.")).not.toBeNull();
-    expect(u.queryByText("⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.")).not.toBeNull();
+    expect(u.queryByText("Görsel içi sayımlar ilgi bölgesi bandına aittir; toplam hücre sayısı sonuç panelindedir.")).not.toBeNull();
+    expect(u.queryByText("Araştırma amaçlıdır; klinik karar için kullanılmaz.")).not.toBeNull();
     expect(u.queryAllByText(/veteriner hekim muayenesi/)).toHaveLength(0);
   });
 

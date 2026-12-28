@@ -331,7 +331,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       durum = "hazir";
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
       expect(u.queryByText(ipucu())).toBeNull();
     });
 
@@ -340,7 +340,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       await moduluAcVeSec(u);
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
       expect(u.queryByText(ipucu())).toBeNull();
     });
 
@@ -356,7 +356,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-      expect(u.queryByText(i18n.t("ai.scratch.analizEdiliyor"))).not.toBeNull();
+      expect(u.queryByText(i18n.t("ai.ortak.analizEdiliyor"))).not.toBeNull();
       expect(gecYanit).toBeDefined();
       await act(async () => { gecYanit?.({ status: "success", durum: "hazirlaniyor" }); });
       expect(u.queryByText(ipucu())).toBeNull();

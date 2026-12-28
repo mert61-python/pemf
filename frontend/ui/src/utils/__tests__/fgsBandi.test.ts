@@ -3,7 +3,7 @@
  * TEL-5 · UX-054 · UX-068 — FGS bant tablosu SUNUCUNUN `compute_fgs` bantlarıyla AYNI (0–1 / 2–3 / 4–6 / 7–10; `pain = fgs >= 4`).
  * Sınır değerler TEST SABİTİDİR (ürün tablosundan okunmaz).
  */
-import { FGS_TON, fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
+import { fgsBandi, fgsVeterinerGerekir } from "@/utils/fgsBandi";
 
 it.each([
   [0, "agriYok"],
@@ -36,12 +36,4 @@ it("veteriner çağrısı sunucunun pain eşiğinden (≥ 4) — hafifte YOK, or
   expect(fgsVeterinerGerekir("hafif")).toBe(false);
   expect(fgsVeterinerGerekir("orta")).toBe(true);
   expect(fgsVeterinerGerekir("siddetli")).toBe(true);
-});
-
-it("ton tablosu: ağrı yok yeşil (positive), şiddetli kırmızı (critical); her bandın simgesi var", () => {
-  expect(FGS_TON.agriYok.ton).toBe("positive");
-  expect(FGS_TON.siddetli.ton).toBe("critical");
-  expect(FGS_TON.orta.ton).toBe("alert");
-  expect(FGS_TON.hafif.ton).toBe("info");
-  for (const v of Object.values(FGS_TON)) expect(v.emoji.length).toBeGreaterThan(0);
 });

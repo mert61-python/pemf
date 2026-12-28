@@ -119,7 +119,7 @@ describe("UX-043 · fantom sonucu", () => {
 
   it("'PEMF girdisi GEÇERSİZ' ile 'Tümör tespiti: güvenilir' AYRI satırlarda", async () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)], true, false));
-    expect(u.queryByText("⛔ PEMF girdisi GEÇERSİZ")).not.toBeNull();
+    expect(u.queryByText("PEMF girdisi geçersiz")).not.toBeNull();
     expect(u.queryByTestId("pemf-kapisi-tespit")?.props.children).toBe("Tümör tespiti: güvenilir");
   });
 

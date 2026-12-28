@@ -34,12 +34,17 @@ export function readFindings(raw: unknown): ImageFindings | null {
   return f && Array.isArray(f.items) && f.image_w > 0 && f.image_h > 0 ? f : null;
 }
 
-/** `order`: türlerin listedeki sırası; verilmeyen tür görüldüğü sırada sona eklenir. `prefix`: "T" → "T1". */
-export function groupFindings(items: ImageFinding[], order: readonly string[] = [], prefix = ""): { marks: FindingMark[]; groups: FindingGroup[] } {
+/** Listede her bulgunun kendi satırı varsa (tümör, organ, CT): sayısı ne olursa olsun tek tek numara. `prefix`: "T" → "T1". */
+export function individualMarks(items: ImageFinding[], prefix = ""): FindingMark[] {
+  return items.map(({ no, box, center }, i) => ({ id: no, label: `${prefix}${i + 1}`, box, center }));
+}
+
+/** `order`: türlerin listedeki sırası; verilmeyen tür görüldüğü sırada sona eklenir. */
+export function groupFindings(items: ImageFinding[], order: readonly string[] = []): { marks: FindingMark[]; groups: FindingGroup[] } {
   const keys = [...new Set([...order.filter((k) => items.some((i) => i.class_key === k)), ...items.map((i) => i.class_key)])];
   const individual = items.length <= INDIVIDUAL_LIMIT;
   let next = 1;
-  const numbered = keys.flatMap((k) => items.filter((i) => i.class_key === k)).map((item) => ({ item, label: `${prefix}${individual ? next++ : keys.indexOf(item.class_key) + 1}` }));
+  const numbered = keys.flatMap((k) => items.filter((i) => i.class_key === k)).map((item) => ({ item, label: String(individual ? next++ : keys.indexOf(item.class_key) + 1) }));
   return {
     marks: numbered.map(({ item, label }) => ({ id: item.no, label, box: item.box, center: item.center })),
     groups: keys.map((classKey) => {

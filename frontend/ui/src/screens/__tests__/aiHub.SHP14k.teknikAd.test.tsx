@@ -78,7 +78,7 @@ describe("SHP-14 k — hekime teknik model adı yok", () => {
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Böbrek CT")[0]);
     expect(u.queryAllByText(/YOLOv8s/)).toHaveLength(0);
-    expect(u.queryByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu tespiti.")).not.toBeNull();
+    expect(u.queryByText("Böbrek CT görüntüsünde taş, kist ve böbrek dokusu bulur.")).not.toBeNull();
   });
 
   it("İngilizce veteriner: teknik ad YOK", async () => {

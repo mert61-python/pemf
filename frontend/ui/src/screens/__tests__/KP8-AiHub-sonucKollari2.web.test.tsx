@@ -133,7 +133,7 @@ function renk(metin: string): string {
 
 
 it("Kedi Sesi: tanınmayan sınıf aynen + %0 (ekran ve kayıt), genel açıklama, ısı haritası hatası; bilgi tonu; adsız sınıf", async () => {
-  await analizEt("veterinarian", "ai.modul.kediSesi.ad", "ai.ses.sesYukle", ses(), "ai.ses.analiziBaslat", "/ai/sound/cat", [
+  await analizEt("veterinarian", "ai.modul.kediSesi.ad", "ai.ses.sesYukle", ses(), "ai.fgs.analiziBaslat", "/ai/sound/cat", [
     { status: "success", top_1_class: "YeniSinif", xai_error: "KP8 mel yok" },
     { status: "success", top_1_class: "MotherCall", top_1_prob: 0.5, top_k: [{ class: "MotherCall", prob: 0.5 }] },
     { status: "success" },
@@ -178,7 +178,7 @@ it("Ev sahibi ses kartı: ağrı kırmızı, uyarı sarı, bilgi birincil; tanı
 });
 
 it("Böbrek RNA: KIRC'siz sonuç olumlu, ısı haritası hatası görünür; tahmin listesi gelmezse hasta satırı yok", async () => {
-  await analizEt("researcher", "ai.modul.bobrekRna.ad", "ai.rna.csvSec", csv(), "ai.rna.analiziBaslat", "/ai/rna/kidney", [
+  await analizEt("researcher", "ai.modul.bobrekRna.ad", "ai.rna.csvSec", csv(), "ai.fgs.analiziBaslat", "/ai/rna/kidney", [
     { status: "success", n_patients: 1, predictions: [{ patient_id: "P-KP8", label: "Normal" }], xai_lime: { yanlis: "bicim" },
       xai_error: "KP8 lime yok" },
     { status: "success", n_patients: 0 },
@@ -220,7 +220,7 @@ it("Termal: güven gelmezse yüzdesiz başlık (anormallik ve normal); Retikülo
 
 // UX-069 (B6, G5b-4a): organ çıkarılamadıysa kayıt YAZILMAZ (eskiden "Organ çıkarılamadı" kaydı düşüyordu)
 it("Kedi Organ: güveni gelmeyen organ %0, en güvenilir başlıkta; 'organ çıkarılamadı' kayda YAZILMAZ", async () => {
-  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.organ.analiziBaslat", "/ai/vision/cat_organ", [
+  await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [
     { status: "success", n_organs: 2, organs: [{ name: "KP8-A" }, { name: "KP8-B", reliability: 0.4 }] },
     { status: "success", bulunamadi: "organ_cikarilamadi", organs: [] },
   ], (i) => {

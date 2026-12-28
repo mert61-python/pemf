@@ -41,6 +41,8 @@ export interface ResultPanelProps {
   actions?: ReactNode;
   disclaimer: string;
   testID?: string;
+  /** Parçaların kendi kimlikleri. */
+  partIDs?: { headline?: string; disclaimer?: string };
 }
 
 /** Büyük puan + parçalı cetvel. */
@@ -70,17 +72,17 @@ export function ScoreScale({ value, max, label, text = String(value) }: ResultSc
   );
 }
 
-function Remark({ icon, text }: { icon: ReactNode; text: string }) {
+function Remark({ icon, text, testID }: { icon: ReactNode; text: string; testID?: string }) {
   const s = useDesignStyles(createStyles);
   return (
     <View style={s.remark}>
       {tintIcon(icon, colors.textSecondary, s.remarkIcon.width)}
-      <Text style={s.remarkText}>{text}</Text>
+      <Text style={s.remarkText} testID={testID}>{text}</Text>
     </View>
   );
 }
 
-export function ResultPanel({ title, headline, score, children, note, details, actions, disclaimer, testID }: ResultPanelProps) {
+export function ResultPanel({ title, headline, score, children, note, details, actions, disclaimer, testID, partIDs }: ResultPanelProps) {
   const s = useDesignStyles(createStyles);
   const [open, setOpen] = useState(false);
   return (
@@ -90,11 +92,11 @@ export function ResultPanel({ title, headline, score, children, note, details, a
       footer={
         <View style={s.footer}>
           {actions}
-          <Remark icon={<TriangleAlert />} text={disclaimer} />
+          <Remark icon={<TriangleAlert />} text={disclaimer} testID={partIDs?.disclaimer} />
         </View>
       }
     >
-      <Text style={s.headline} accessibilityRole="header">{headline}</Text>
+      <Text style={s.headline} accessibilityRole="header" testID={partIDs?.headline}>{headline}</Text>
       {score ? <ScoreScale {...score} /> : null}
       {children}
       {note ? <Remark icon={<Info />} text={note} /> : null}

@@ -5,7 +5,7 @@
 /**
  * UX-104 sonuç kolu (B6, istem 136B G5b-4a; TELEFONDA-BAK 12). ÖLÇÜLEN (yayin 464f3193): ev sahibi "Sonucu veterinere nasıl
  * göndereceğim?" — sonuç kartında paylaş yoktu; Geçmiş → kayıt → kaydır → "Sonucu paylaş (PDF)" (3 dokunuş + 962 px kaydırma).
- * SÖZLEŞME: sonuç kartında tek dokunuşla [📤 Veterinere gönder] — analizin Geçmiş KAYDININ PDF'i (`/ai/log/{kimlik}/pdf`; kimlik
+ * SÖZLEŞME: sonuç kartında tek dokunuşla [Veterinere gönder] — analizin Geçmiş KAYDININ PDF'i (`/ai/log/{kimlik}/pdf`; kimlik
  * `POST /ai/log` yanıtından). Kayıt yokken (yüz bulunamadı → kayıt yazılmaz, UX-069) düğme YOK; "Yeni Fotoğraf"ta kalkar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));

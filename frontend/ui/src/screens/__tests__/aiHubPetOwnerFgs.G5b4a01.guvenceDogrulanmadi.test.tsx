@@ -98,12 +98,12 @@ const ozetRengi = (u: ReturnType<typeof render>) => StyleSheet.flatten(ozet(u).p
 const uyariPuandanOnce = (u: ReturnType<typeof render>) => {
   const m = duz(u.toJSON());
   const i = m.indexOf("bir bölge örtülüyse puan yanıltıcı");
-  return i >= 0 && i < m.indexOf("Ağrı puanı:");
+  return i >= 0 && i < m.indexOf("Ağrı puanı");
 };
 
 it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR (🙂 / 'Belirgin ağrı işareti yok' YOK, yeşil DEĞİL); uyarı puandan ÖNCE, soluk değil", async () => {
   const u = await sahipAnalizi({ nokta_gorunurlugu_dogrulanmadi: true });
-  expect(ozetMetni(u)).toBe("ℹ️ Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı");
+  expect(ozetMetni(u)).toBe("Ağrı işareti görülmedi — ancak yüz tam doğrulanamadı");
   expect(ozetRengi(u)).not.toBe(colors.success);
   expect(uyariPuandanOnce(u)).toBe(true);
   expect(oneri(u)).toBe(

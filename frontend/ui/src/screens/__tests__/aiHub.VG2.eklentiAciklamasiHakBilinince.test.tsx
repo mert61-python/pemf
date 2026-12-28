@@ -49,7 +49,7 @@ import i18n from "i18next";
 
 import { AiHubScreen } from "@/screens/AiHubScreen";
 
-const ACIKLAMA = "🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.";
+const ACIKLAMA = "Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.";
 
 afterEach(async () => {
   mockMode = "researcher";

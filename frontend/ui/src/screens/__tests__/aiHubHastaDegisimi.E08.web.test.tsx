@@ -94,7 +94,7 @@ async function miaAnalizleri() {
   await s.metneTikla("Kusma");
   await s.metneTikla("Belirtileri değerlendir");
   // ARA: üç sonuç da Mia için ekranda, üç kayıt Mia'ya yazıldı
-  expect(s.metin()).toContain("Ağrı puanı:");
+  expect(s.metin()).toContain("Ağrı puanı");
   expect(s.metin()).toContain("Yapay zekâ yorumu");
   expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia", "u-mia", "u-mia"]);
@@ -105,7 +105,7 @@ it("KRİTİK E08: Mia → Pamuk: önceki hastanın fotoğrafı, ses dosyası ve 
   await hastaSec(s, "Pamuk");
   expect(s.metin()).toContain("Evcil Hayvanım:Pamuk"); // ARA: seçim gerçekten değişti
   expect(metinVar("Değerlendir")).toBe(false); // Mia'nın fotoğrafı yüklü değil → "Değerlendir" yok
-  expect(s.metin()).not.toContain("Ağrı puanı:");
+  expect(s.metin()).not.toContain("Ağrı puanı");
   expect(s.metin()).not.toContain("Yapay zekâ yorumu");
   expect(s.metin()).not.toContain("mia.wav");
   expect(s.metin()).not.toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
@@ -129,7 +129,7 @@ it("KRİTİK E08: Pamuk'a 'Sesi Analiz Et' Mia'nın sesini GÖNDEREMEZ; Pamuk'un
 it("KARŞIT E08: aynı hasta yeniden seçilince (sahip değişmez) Mia'nın sonuçları KORUNUR", async () => {
   await miaAnalizleri();
   await hastaSec(s, "Mia");
-  expect(s.metin()).toContain("Ağrı puanı:");
+  expect(s.metin()).toContain("Ağrı puanı");
   expect(s.metin()).toContain("Yapay zekâ yorumu");
   expect(s.metin()).toContain("Gastroenterit" /* UX-015: ad arayüz dilinde */);
   // UX-053 / UX-103: fotoğraf KORUNUR ("Yeni Fotoğraf" görünür); sonuç dururken "Değerlendir" yok (geçmişe ikinci kayıt yazılmaz)

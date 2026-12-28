@@ -156,7 +156,7 @@ describe("AII-3.9: PEMF kapısı başlığı kutunun hükmüyle çelişmez", () 
     mockYanit = PETRI_SURULEBILIR;
     const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
     await analizEt(u, "Değerlendir");
-    await waitFor(() => u.getByText("✔ PEMF girdisi geçerli"));
+    await waitFor(() => u.getByText("PEMF girdisi geçerli"));
     expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
   });
 });

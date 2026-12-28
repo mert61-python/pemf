@@ -137,7 +137,7 @@ describe("AI-2 C5 · petri v2 kartı", () => {
     const u = await modulAc("Petri Kuyu", "Petri Kuyu Analizi", "Değerlendir");
     await analizEt(u, "Değerlendir");
     await waitFor(() => u.getByTestId("pemf-kapisi"));
-    expect(u.getByText("⛔ PEMF girdisi GEÇERSİZ")).toBeTruthy();
+    expect(u.getByText("PEMF girdisi geçersiz")).toBeTruthy();
     expect(u.getByTestId("pemf-kapisi-pemf_gecersiz").props.children.join("")).toContain(EYLEM);
     expect(u.getByTestId("pemf-varsayim-a1_kosesi")).toBeTruthy();
     expect(u.getByText(/Bu sonuç bobin sürüşüne ESAS ALINMAZ/)).toBeTruthy();

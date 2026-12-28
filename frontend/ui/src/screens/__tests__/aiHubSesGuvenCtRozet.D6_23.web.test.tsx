@@ -3,7 +3,7 @@
  */
 /**
  * D6.23 (B-6.31 · B-6.32) — Hekim Kedi Sesi modülü sunucunun `guvenilir: false` işaretini GÖSTERİR; Böbrek CT tespitsiz sonuçta yeşil
- * "✓ Taş veya kist bulgusu yok" rozeti ÇİZİLMEZ.
+ * "Taş veya kist bulgusu yok" rozeti ÇİZİLMEZ.
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSURLAR (HEAD ebf1c3fe):
  *  · B-6.31: `/api/ai/sound/cat` belirsizliği `guvenilir` ile taşır (`api/ai_router.py` dönüşü `"guvenilir": ses_guvenilir_mi(_probs)`;
@@ -11,7 +11,7 @@
  *    alanı HİÇ okumuyordu → zayıf sonuç kesin bulgu gibi ("Ağrılı %41") sunuluyordu.
  *  · B-6.32: `/api/ai/vision/kidney_ct` tespitsiz görüntüde `class_counts = {sınıf: 0 for sınıf in classes}`
  *    (`backend/ai/src/pemf_ai/inference_human_kidney_ct` `cnt = {c: 0 for c in self.classes}`) döner; ekran "Görüntüde böbrek yapısı tespit edilemedi."
- *    derken YANINA yeşil "✓ Taş veya kist bulgusu yok" çiziyordu — böbreği görmeyen model taş / kist yokluğunu söyleyemez.
+ *    derken YANINA yeşil "Taş veya kist bulgusu yok" çiziyordu — böbreği görmeyen model taş / kist yokluğunu söyleyemez.
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider, AppNavProvider, PatientGate, AiHubScreen (+ CatSoundModule, KidneyCTModule),
  * apiClient, katalog. Sahte (en alt kat): fetch, Supabase, toast, dosya seçici, cihaz modülleri, abonelik gösterimi (araştırma açık).
  * Yanıt gövdeleri backend dönüş sözlüklerinin ALAN KÜMESİYLE (değerler örnek).
@@ -102,7 +102,7 @@ afterEach(async () => {
 });
 
 const UYARI = "⚠️ Bu sonuç güvenilir değil — kayıtta net bir kedi sesi ayırt edilemedi.";
-const YESIL = "✓ Taş veya kist bulgusu yok";
+const YESIL = "Taş veya kist bulgusu yok";
 const BELIRSIZ = "Böbrek dokusu bulunamadığı için taş ve kist değerlendirilemedi";
 
 async function hekimSesAnalizi(guvenilir: boolean) {

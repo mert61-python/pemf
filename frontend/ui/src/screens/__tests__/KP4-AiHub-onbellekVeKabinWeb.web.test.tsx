@@ -85,11 +85,11 @@ interface Modul {
 }
 const MODULLER: Modul[] = [
   { ad: "ai.modul.yuzAgrisi.ad", kip: "veterinarian", uc: "/ai/vision/landmark", dosya: "upload.jpg", baslat: "ai.fgs.analiziBaslat" },
-  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.organ.analiziBaslat" },
-  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fantom.analiziBaslat" },
-  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.petri.analiziBaslat" },
-  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.ct.analiziBaslat" },
-  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.patoloji.analiziBaslat" },
+  { ad: "ai.modul.kediOrgan.ad", kip: "veterinarian", uc: "/ai/vision/cat_organ", dosya: "cat.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.fantomTumor.ad", kip: "researcher", uc: "/ai/vision/em_fantom", dosya: "phantom.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.petriKuyu.ad", kip: "researcher", uc: "/ai/vision/em_petri", dosya: "petri.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.bobrekCt.ad", kip: "researcher", uc: "/ai/vision/kidney_ct", dosya: "ct.jpg", baslat: "ai.fgs.analiziBaslat" },
+  { ad: "ai.modul.bobrekPatoloji.ad", kip: "researcher", uc: "/ai/vision/histopath", dosya: "histo.jpg", baslat: "ai.fgs.analiziBaslat" },
 ];
 
 const KAPI = { surulebilir: true, pemf_gecerli: true, kosulsuz: false, atlanan: [], nedenler: [], eylem: "", mesajlar: [], varsayimlar: [] };
@@ -242,8 +242,8 @@ describe.each([
 });
 
 describe.each([
-  ["ai.modul.fantomTumor.ad", "/ai/vision/em_fantom", "ai.fantom.analiziBaslat", FANTOM, "fantom", "ai.kopru.hedefFantom"],
-  ["ai.modul.petriKuyu.ad", "/ai/vision/em_petri", "ai.petri.analiziBaslat", PETRI, "petri", "ai.kopru.hedefPetri"],
+  ["ai.modul.fantomTumor.ad", "/ai/vision/em_fantom", "ai.fgs.analiziBaslat", FANTOM, "fantom", "ai.kopru.hedefFantom"],
+  ["ai.modul.petriKuyu.ad", "/ai/vision/em_petri", "ai.fgs.analiziBaslat", PETRI, "petri", "ai.kopru.hedefPetri"],
 ])("%s · AI Pro köprüsü", (ad, uc, baslat, sonuc, model, hedef) => {
   it("KRİTİK: başarılı sonuçtaki köprü YALNIZ Kontrol'e gider ve modeli ön-seçer; /ai/pro/* isteği ATMAZ", async () => {
     ozel = (y, _g, yon) => (yon === "POST" && y === uc ? [200, sonuc] : undefined);

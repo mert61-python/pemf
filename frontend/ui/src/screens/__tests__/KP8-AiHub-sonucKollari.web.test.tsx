@@ -115,7 +115,7 @@ function renk(metin: string): string {
 }
 
 it("Böbrek CT: yalnız kist → uyarı renkli çip (taş yok); iki kist solda / sağda; güvensiz tespit %0; ısı haritası hatası görünür", async () => {
-  await analizEt("researcher", "ai.modul.bobrekCt.ad", "ai.ct.analiziBaslat", "/ai/vision/kidney_ct", {
+  await analizEt("researcher", "ai.modul.bobrekCt.ad", "ai.fgs.analiziBaslat", "/ai/vision/kidney_ct", {
     status: "success",
     class_counts: { "Kidney Cyst": 2 },
     detections: [{ class_name: "Kidney Cyst" }, { class_name: "Kidney Cyst", bbox_xyxy: [100, 0, 200, 50], conf: 0.5 }],
@@ -137,7 +137,7 @@ it("Böbrek CT: yalnız kist → uyarı renkli çip (taş yok); iki kist solda /
 });
 
 it("Böbrek Patoloji: bilinmeyen derece aynen + birincil renk; olasılıksız derece %0; ısı haritası hatası görünür", async () => {
-  await analizEt("researcher", "ai.modul.bobrekPatoloji.ad", "ai.patoloji.analiziBaslat", "/ai/vision/histopath", {
+  await analizEt("researcher", "ai.modul.bobrekPatoloji.ad", "ai.fgs.analiziBaslat", "/ai/vision/histopath", {
     status: "success",
     top_1_class: "grade9",
     top_k: [{ class: "grade9" }],
@@ -153,7 +153,7 @@ it("Böbrek Patoloji: bilinmeyen derece aynen + birincil renk; olasılıksız de
 
 it("Petri (EN): elenen kuyu skoru / eşiği nokta ondalık; kuyu listesi gelmezse kuyu satırı yok", async () => {
   await i18n.changeLanguage("en");
-  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.petri.analiziBaslat", "/ai/vision/em_petri", {
+  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", {
     status: "success", success: true, n_wells: 0, n_cancer: 0, n_healthy: 0,
     mm_per_px: 0.1,
     plate: { elenen_kuyular: [{ well_id: "A1", skor: 0.123 }], kuyu_skor_esigi: 0.5 },
@@ -164,7 +164,7 @@ it("Petri (EN): elenen kuyu skoru / eşiği nokta ondalık; kuyu listesi gelmezs
 });
 
 it("Petri: D dizisi olmayan kuyuda D çubukları çizilmez (kuyu satırı yine görünür)", async () => {
-  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.petri.analiziBaslat", "/ai/vision/em_petri", {
+  await analizEt("researcher", "ai.modul.petriKuyu.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_petri", {
     status: "success", success: true, mm_per_px: 0.1, n_wells: 1, n_cancer: 0, n_healthy: 1,
     wells: [{ well_id: "B2", label: "healthy", D: null }],
   });
@@ -174,7 +174,7 @@ it("Petri: D dizisi olmayan kuyuda D çubukları çizilmez (kuyu satırı yine g
 });
 
 it("Fantom: sayı ve bölge listesi gelmeyen başarılı yanıtta odak 0, bölge satırı yok; D dizisi olmayan bölgede D çubuğu çizilmez", async () => {
-  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fantom.analiziBaslat", "/ai/vision/em_fantom", {
+  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_fantom", {
     status: "success", success: true, mm_per_px: 0.1,
   });
   expect(govdeMetni()).toContain(T("ai.fantom.odak.baslik", { count: 0 }));
@@ -183,7 +183,7 @@ it("Fantom: sayı ve bölge listesi gelmeyen başarılı yanıtta odak 0, bölge
   webSok();
   webKur((y) => ozel(y) as never);
   s = new Sahne();
-  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fantom.analiziBaslat", "/ai/vision/em_fantom", {
+  await analizEt("researcher", "ai.modul.fantomTumor.ad", "ai.fgs.analiziBaslat", "/ai/vision/em_fantom", {
     status: "success", success: true, mm_per_px: 0.1, n_tumor: 1, tumor_regions: [{ tumor_id: 7, D: "bozuk" }],
   });
   const g = govdeMetni();

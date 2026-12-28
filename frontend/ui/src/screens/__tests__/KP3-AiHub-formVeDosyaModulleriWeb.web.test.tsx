@@ -150,7 +150,7 @@ describe("Böbrek RNA (CSV)", () => {
     expect(s.metin()).toContain("📄 kirc_genler.csv");
     expect(s.metin()).toContain(T("ai.rna.baskaCsv"));
     await metneBas(s, `☐${T("ai.rna.genleriGoster")}`);
-    await metneBas(s, T("ai.rna.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     const a = alanlar(postlar("/ai/rna/kidney")[0].govde);
     expect((a.file as File).name).toBe("kirc_genler.csv");
     expect(await blobMetni(a.file)).toContain("VHL,2.1");
@@ -165,7 +165,7 @@ describe("Böbrek RNA (CSV)", () => {
     await moduluAc("researcher", "ai.modul.bobrekRna.ad");
     web.dosyaSiradaki = CSV();
     await metneBas(s, T("ai.rna.csvSec"));
-    await metneBas(s, T("ai.rna.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(ileti()).toBe(T("ai.rna.basarisiz"));
     expect(s.metin()).not.toContain("Hastalar");
     expect(konsol).toHaveBeenCalledWith("RNA analizi hatası:", hata);
@@ -189,7 +189,7 @@ describe("Böbrek Hastalığı (form)", () => {
     await siradakineBas(T("ai.ckd.secenek.var"), 0); // pcc
     await siradakineBas(T("ai.ckd.secenek.kotu"), 0); // appet …
     await siradakineBas(T("ai.ckd.secenek.kotu"), 0); // … ikinci basış: kaldırıldı
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     const eksik = ["ai.ckd.alan.sc", "ai.ckd.alan.bu", "ai.ckd.alan.sg", "ai.ckd.alan.al", "ai.ckd.alan.hemo"].map((k) => T(k)).join(", ");
     expect(ileti()).toBe(T("ai.ckd.onKontrol", { minAlan: 6, dolu: 2, eksik }));
     expect(postlar("/ai/disease/kidney")).toHaveLength(0);
@@ -200,7 +200,7 @@ describe("Böbrek Hastalığı (form)", () => {
     await moduluAc("researcher", "ai.modul.bobrekHastaligi.ad");
     await cekirdekDoldur();
     await siradakineBas(T("ai.ckd.secenek.evet"), 0); // htn
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/disease/kidney")[0].govde).toEqual({ age: 7, sg: 1.02, al: 1, bu: 40, sc: 1.2, hemo: 13, htn: "yes", explain: true });
     expect(ileti()).toBe("Kreatinin aralık dışı.");
     expect(document.querySelector('[data-testid="analiz-hata-kutusu"]')?.textContent).toContain("Kreatinin aralık dışı.");
@@ -210,11 +210,11 @@ describe("Böbrek Hastalığı (form)", () => {
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? [500, {}] : undefined);
     await moduluAc("researcher", "ai.modul.bobrekHastaligi.ad");
     await cekirdekDoldur();
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(ileti()).toBe(aiDetayCumlesi(undefined, T("ai.ckd.tamamlanamadi")));
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? { hata: new TypeError("Failed to fetch") } : undefined);
-    await metneBas(s, T("ai.ckd.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(postlar("/ai/disease/kidney")).toHaveLength(2);
     expect(ileti()).toBe(T("ai.ckd.tamamlanamadi"));
   });
@@ -228,11 +228,11 @@ describe("Kedi Sesi (hekim)", () => {
     web.dosyaSiradaki = new File([new Uint8Array([1, 2, 3])], "miyav.wav", { type: "audio/wav" });
     await metneBas(s, T("ai.ses.sesYukle"));
     expect(web.acilanSeciciler).toEqual([{ accept: "audio/*", capture: null }]);
-    await metneBas(s, T("ai.ses.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect((alanlar(postlar("/ai/sound/cat")[0].govde).file as File).name).toBe("miyav.wav");
     expect(ileti()).toBe(T("ai.hata.analizSirasinda"));
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/sound/cat" ? { hata: "tünel kapandı" } : undefined);
-    await metneBas(s, T("ai.ses.analiziBaslat"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(ileti()).toBe(T("ai.hata.hataIleti", { ileti: "tünel kapandı" }));
   });
 });
@@ -265,7 +265,7 @@ describe("Yara Kapanma (scratch)", () => {
     await metneBas(s, T("ai.scratch.yatay"));
     await metneBas(s, "20×");
     await metneBas(s, `☐${T("ai.scratch.isiHaritasiUret")}`);
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     const a = alanlar(postlar("/ai/vision/scratch")[0].govde);
     expect((a.file as File).name).toBe("yara_24s.tif");
     expect(await blobMetni(a.file)).toBe("YARA-24");
@@ -279,7 +279,7 @@ describe("Yara Kapanma (scratch)", () => {
     await moduluAc("researcher", "ai.modul.yaraKapanma.ad");
     dugmeMetni = () => T("ai.scratch.dosyaSec");
     await dosyaSecildi(blobUrl("YARA-A"), "yara_a.png");
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(s.metin()).toContain("300 µm");
     expect(s.metin()).not.toContain(T("ai.scratch.parametreDegisti"));
     await metneBas(s, T("ai.scratch.yatay"));
@@ -287,7 +287,7 @@ describe("Yara Kapanma (scratch)", () => {
     // uçuştaki analiz
     const d = askidaUc("/ai/vision/scratch");
     const logOnce = postlar("/ai/log").length;
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     const secimOnce = belgeSec.mock.calls.length;
     await metneBas(s, "yara_a.png"); // analiz sürerken dosya düğmesi
     expect(belgeSec.mock.calls.length).toBe(secimOnce);
@@ -303,7 +303,7 @@ describe("Yara Kapanma (scratch)", () => {
     await moduluAc("researcher", "ai.modul.yaraKapanma.ad");
     dugmeMetni = () => T("ai.scratch.dosyaSec");
     await dosyaSecildi(blobUrl("YARA-N"), "yara_n.png");
-    await metneBas(s, T("ai.scratch.analizEt"));
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
     expect(ileti()).toBe(T("ortak.hata.aiGonderilemedi"));
   });
 });
@@ -313,12 +313,12 @@ describe.each([
   {
     ad: "ai.modul.bobrekRna.ad", kip: "researcher" as const, uc: "/ai/rna/kidney", sinir: AI_TIMEOUT_MS, ipucu: "ai.ortak.modelHazirlaniyor",
     hazirla: async () => { web.dosyaSiradaki = new File(["g\n"], "g.csv", { type: "text/csv" }); await metneBas(s, T("ai.rna.csvSec")); },
-    baslat: "ai.rna.analiziBaslat",
+    baslat: "ai.fgs.analiziBaslat",
   },
   {
     ad: "ai.modul.kediSesi.ad", kip: "veterinarian" as const, uc: "/ai/sound/cat", sinir: AI_TIMEOUT_MS, ipucu: "ai.ortak.modelHazirlaniyor",
     hazirla: async () => { web.dosyaSiradaki = new File([new Uint8Array([9])], "m.wav", { type: "audio/wav" }); await metneBas(s, T("ai.ses.sesYukle")); },
-    baslat: "ai.ses.analiziBaslat",
+    baslat: "ai.fgs.analiziBaslat",
   },
   {
     ad: "ai.modul.yaraKapanma.ad", kip: "researcher" as const, uc: "/ai/vision/scratch", sinir: 300_000, ipucu: "ai.scratch.modelHazirlaniyor",
@@ -326,7 +326,7 @@ describe.each([
       belgeSec.mockResolvedValueOnce({ canceled: false, assets: [{ uri: URL.createObjectURL(new Blob(["Y"], { type: "image/png" })), name: "y.png" }] });
       await metneBas(s, T("ai.scratch.dosyaSec"));
     },
-    baslat: "ai.scratch.analizEt",
+    baslat: "ai.fgs.analiziBaslat",
   },
 ])("$uc · uzun analiz", (m) => {
   it("8 sn'yi aşınca 'model hazırlanıyor' ipucu; zaman sınırı dolunca istek iptal → zaman aşımı iletisi", async () => {

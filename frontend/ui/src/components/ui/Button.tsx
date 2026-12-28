@@ -29,6 +29,8 @@ export interface ButtonProps {
   label: string;
   /** Sesli okumada etiketten farklı ad (aynı adlı düğmeler ayrılsın); verilmezse etiket. */
   accessibilityLabel?: string;
+  /** Ekran okuyucuya ek söz (düğme neyi yapar, neyi yapmaz); kapalıyken yerine `disabledReason` okunur. */
+  accessibilityHint?: string;
   icon?: ReactNode;
   variant?: ButtonVariant;
   /** sm: satır içi, her türde en küçük yükseklik · md: tasarımın yüksekliği · lg: her türde asıl düğme yüksekliği. */
@@ -61,7 +63,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, edgeColor, testID,
+  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -115,7 +117,7 @@ export function Button({
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityHint={reason}
+      accessibilityHint={reason ?? accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}
       onPress={handlePress}

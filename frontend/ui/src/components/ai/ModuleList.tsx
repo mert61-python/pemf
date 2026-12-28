@@ -20,7 +20,7 @@ export interface ModuleItem<K extends string> {
   lock?: { label: string; accessibilityLabel: string; onPress: () => void };
 }
 
-export function ModuleList<K extends string>({ items, columns, hint, onOpen, testID }: { items: ModuleItem<K>[]; columns: 3 | 4; hint: string; onOpen: (id: K) => void; testID?: string }) {
+export function ModuleList<K extends string>({ items, columns, hint, onOpen, testID }: { items: ModuleItem<K>[]; columns: 1 | 3 | 4; hint: string; onOpen: (id: K) => void; testID?: string }) {
   const s = useDesignStyles(createStyles);
   const { phone, space } = useDesign();
   const { contentWidth } = useResponsive();

@@ -240,7 +240,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
     expect(p).toHaveLength(1);
     expect(parcalar(p[0].init.body)).toEqual([["image_base64", KUCUK.base64]]);
     expect(u.queryByText(T("ai.hayvanSahibi.oneri.agriYok"))).not.toBeNull();
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.yeniFotograf"))).not.toBeNull();
   });
 
@@ -268,7 +268,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
     expect(postlar("/ai/vision/landmark")).toHaveLength(1);
     await act(async () => { bitir(yanit({ status: "success", fgs_total: 0, detected: true })); });
     await bosalt();
-    expect(u.queryByText(T("ai.hayvanSahibi.teshisEt"))).toBeNull();
+    expect(u.queryByText(T("ai.fgs.analiziBaslat"))).toBeNull();
   });
 
   it("başarısız olunca 'Değerlendir' görünür ve AYNI görüntüyle yeniden dener", async () => {
@@ -278,7 +278,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
     await galeridenSec(u);
     expect(postlar("/ai/vision/landmark")).toHaveLength(1);
     saatiIlerlet();
-    fireEvent.press(u.getByText(T("ai.hayvanSahibi.teshisEt")));
+    fireEvent.press(u.getByText(T("ai.fgs.analiziBaslat")));
     await bosalt();
     const p = postlar("/ai/vision/landmark");
     expect(p).toHaveLength(2);
@@ -298,7 +298,7 @@ describe("UX-053 — seçim = değerlendirme", () => {
       expect(u.queryByText(T("ai.gorsel.yarimCekimGeriAlindi"))).not.toBeNull();
       expect(postlar("/ai/vision/landmark")).toHaveLength(0);
       saatiIlerlet();
-      fireEvent.press(u.getByText(T("ai.hayvanSahibi.teshisEt")));
+      fireEvent.press(u.getByText(T("ai.fgs.analiziBaslat")));
       await bosalt();
       const p = postlar("/ai/vision/landmark");
       expect(p).toHaveLength(1);

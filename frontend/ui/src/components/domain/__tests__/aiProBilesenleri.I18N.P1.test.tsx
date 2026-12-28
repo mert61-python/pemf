@@ -672,18 +672,18 @@ describe("PemfKapisiKutusu", () => {
 
   it("TR: başlıklar ve rozetler göç öncesiyle aynı; Y369: bağlam satırı YOK", () => {
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
-    expect(m).toContain("⛔ Sonuç bobin sürüşüne KULLANILAMAZ (kabin konumu geçerli — nedenler aşağıda)");
-    expect(m).toContain("⛔ Tümör tespiti: güvenilir DEĞİL"); // UX-043: ayrı satır, ayraçsız
+    expect(m).toContain("Sonuç bobin sürüşüne kullanılamaz (kabin konumu geçerli — nedenler aşağıda)");
+    expect(m).toContain("Tümör tespiti: güvenilir değil"); // UX-043: ayrı satır, ayraçsız
     // Y369: "esas alınmaz" satırı artık D / P / E değerlerinden söz etmez (bölge satırında D / P / E yok); eski Y144 bağlam satırı YOK.
-    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).toContain("Bu sonuç bobin sürüşüne esas alınmaz:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("dozu en çok belirleyen");
     m = metin(render(<PemfKapisiKutusu model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
-    expect(m).toContain("⛔ PEMF girdisi GEÇERSİZ");
-    expect(m).toContain("Bu sonuç bobin sürüşüne ESAS ALINMAZ:");
+    expect(m).toContain("PEMF girdisi geçersiz");
+    expect(m).toContain("Bu sonuç bobin sürüşüne esas alınmaz:");
     expect(m).not.toContain("Dozu en çok belirleyen");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true, mesajlar: [{ kod: "k", metin: "Sunucu metni" }] })} />));
-    expect(m).toContain("✔ PEMF girdisi geçerli");
+    expect(m).toContain("PEMF girdisi geçerli");
     expect(m).toContain("✔ Tümör tespiti: güvenilir");
     expect(m).toContain("• Sunucu metni"); // sunucudan gelen metin AYNEN (sunucu dil katmanı ayrı grup)
   });
@@ -691,17 +691,17 @@ describe("PemfKapisiKutusu", () => {
   it("KRİTİK EN: başlıklar ve rozetler; Y369: bağlam satırı YOK", async () => {
     await enYap();
     let m = metin(render(<PemfKapisiKutusu model="fantom" reliable={false} kapi={KAPI({})} />));
-    expect(m).toContain("⛔ The result CANNOT BE USED for coil driving (cabin position is valid — reasons below)");
-    expect(m).toContain("⛔ Tumor detection: NOT reliable");
-    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).toContain("The result cannot be used for coil driving (cabin position is valid — reasons below)");
+    expect(m).toContain("Tumor detection: not reliable");
+    expect(m).toContain("This result is not used as the basis for coil driving:");
     expect(m).not.toContain("D / P / E");
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="petri" kapi={KAPI({ pemf_gecerli: false })} />));
-    expect(m).toContain("⛔ PEMF input is INVALID");
-    expect(m).toContain("This result is NOT used as the basis for coil driving:");
+    expect(m).toContain("PEMF input is invalid");
+    expect(m).toContain("This result is not used as the basis for coil driving:");
     expect(m).not.toContain("main dose determinant");
     m = metin(render(<PemfKapisiKutusu model="fantom" reliable kapi={KAPI({ surulebilir: true })} />));
-    expect(m).toContain("✔ PEMF input is valid");
+    expect(m).toContain("PEMF input is valid");
     expect(m).toContain("✔ Tumor detection: reliable");
     // INC-B-15 (R4a3-T2): UX-043 sonrası EN metinlerde "detection is" YOK → eski iddia boşta geçiyordu. Ölçülmemiş güvenilirlik
     // (reliable null / alan yok) tespit satırı ÇİZMEZ — "NOT reliable" diye gösterilmez.
