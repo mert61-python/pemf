@@ -91,7 +91,7 @@
   },
   {
    "yuzey": "arayuz",
-   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
+   "dosya": "frontend/ui/src/utils/ckdFields.ts",
    "ifade": "i18n.t(e.label as never)",
    "onek": "",
    "degerler": ["ai.ckd.alan.al", "ai.ckd.alan.ane", "ai.ckd.alan.appet", "ai.ckd.alan.ba", "ai.ckd.alan.bgr", "ai.ckd.alan.bp", "ai.ckd.alan.bu", "ai.ckd.alan.cad", "ai.ckd.alan.dm", "ai.ckd.alan.hemo", "ai.ckd.alan.htn", "ai.ckd.alan.pc", "ai.ckd.alan.pcc", "ai.ckd.alan.pcv", "ai.ckd.alan.pe", "ai.ckd.alan.pot", "ai.ckd.alan.rbc", "ai.ckd.alan.rc", "ai.ckd.alan.sc", "ai.ckd.alan.sg", "ai.ckd.alan.sod", "ai.ckd.alan.su", "ai.ckd.alan.wc", "hasta.form.yasEtiketi"],
@@ -112,6 +112,14 @@
    "onek": "",
    "degerler": ["ai.ckd.secenek.anormal", "ai.ckd.secenek.evet", "ai.ckd.secenek.hayir", "ai.ckd.secenek.iyi", "ai.ckd.secenek.kotu", "ai.ckd.secenek.normal", "ai.ckd.secenek.var", "ai.ckd.secenek.yok"],
    "gerekce": "CKD kategorik seçenek etiketi: CKD_NUMERIC / CKD_CATEGORICAL tablosunda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI, kullanıcı girdisi değil"
+  },
+  {
+   "yuzey": "arayuz",
+   "dosya": "frontend/ui/src/utils/ckdFields.ts",
+   "ifade": "i18n.t(secenek[1] as never)",
+   "onek": "",
+   "degerler": ["ai.ckd.secenek.anormal", "ai.ckd.secenek.evet", "ai.ckd.secenek.hayir", "ai.ckd.secenek.iyi", "ai.ckd.secenek.kotu", "ai.ckd.secenek.normal", "ai.ckd.secenek.var", "ai.ckd.secenek.yok"],
+   "gerekce": "Kayıttaki CKD seçenek değeri (AI geçmişi ayrıntısı): CKD_NUMERIC / CKD_CATEGORICAL tablosunda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI, kullanıcı girdisi değil"
   },
   {
    "yuzey": "arayuz",

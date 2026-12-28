@@ -50,11 +50,12 @@ import {
   type CanliDurum,
 } from "@/utils/canliKare";
 import { jetonBakiyesiGetir } from "@/services/jetonBakiye";
+import { CKD_CATEGORICAL, CKD_NUMERIC, ckdEtiket } from "@/utils/ckdFields";
 import { ckdOnKontrol } from "@/utils/ckdOnKontrol"; // B5: CKD gönderim-öncesi eyleme dönük ön-kontrol (klinik_asgari paritesi)
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { serviceConfig } from "@/services/config";
 import { useUserMode, UserMode } from "@/context/UserModeContext";
-import { cleanDetail, degerAdi, trValue } from "@/utils/aiDetail";
+import { cleanDetail, degerAdi, trValue, yuzdeMetni } from "@/utils/aiDetail";
 import { sesFormDataHazirla } from "@/utils/sesYukleme";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
@@ -3769,36 +3770,6 @@ function RnaModule({ patientName }: { patientName: string }) {
   );
 }
 
-// UCI-CKD 24 özellik. Sayısal (14) + kategorik (10). Kategorik değerler predictor'ın
-// beklediği stringlerle eşleşmeli (yes/no, normal/abnormal, present/notpresent, good/poor).
-const CKD_NUMERIC: { k: string; label: string }[] = [
-  { k: "age", label: "hasta.form.yasEtiketi" }, { k: "bp", label: "ai.ckd.alan.bp" },
-  { k: "sg", label: "ai.ckd.alan.sg" }, { k: "al", label: "ai.ckd.alan.al" },
-  { k: "su", label: "ai.ckd.alan.su" }, { k: "bgr", label: "ai.ckd.alan.bgr" },
-  { k: "bu", label: "ai.ckd.alan.bu" }, { k: "sc", label: "ai.ckd.alan.sc" },
-  { k: "sod", label: "ai.ckd.alan.sod" }, { k: "pot", label: "ai.ckd.alan.pot" },
-  { k: "hemo", label: "ai.ckd.alan.hemo" }, { k: "pcv", label: "ai.ckd.alan.pcv" },
-  { k: "wc", label: "ai.ckd.alan.wc" }, { k: "rc", label: "ai.ckd.alan.rc" },
-];
-
-const CKD_CATEGORICAL: { k: string; label: string; opts: [string, string][] }[] = [
-  { k: "rbc", label: "ai.ckd.alan.rbc", opts: [["normal", "ai.ckd.secenek.normal"], ["abnormal", "ai.ckd.secenek.anormal"]] },
-  { k: "pc", label: "ai.ckd.alan.pc", opts: [["normal", "ai.ckd.secenek.normal"], ["abnormal", "ai.ckd.secenek.anormal"]] },
-  { k: "pcc", label: "ai.ckd.alan.pcc", opts: [["notpresent", "ai.ckd.secenek.yok"], ["present", "ai.ckd.secenek.var"]] },
-  { k: "ba", label: "ai.ckd.alan.ba", opts: [["notpresent", "ai.ckd.secenek.yok"], ["present", "ai.ckd.secenek.var"]] },
-  { k: "htn", label: "ai.ckd.alan.htn", opts: [["no", "ai.ckd.secenek.hayir"], ["yes", "ai.ckd.secenek.evet"]] },
-  { k: "dm", label: "ai.ckd.alan.dm", opts: [["no", "ai.ckd.secenek.hayir"], ["yes", "ai.ckd.secenek.evet"]] },
-  { k: "cad", label: "ai.ckd.alan.cad", opts: [["no", "ai.ckd.secenek.hayir"], ["yes", "ai.ckd.secenek.evet"]] },
-  { k: "appet", label: "ai.ckd.alan.appet", opts: [["good", "ai.ckd.secenek.iyi"], ["poor", "ai.ckd.secenek.kotu"]] },
-  { k: "pe", label: "ai.ckd.alan.pe", opts: [["no", "ai.ckd.secenek.hayir"], ["yes", "ai.ckd.secenek.evet"]] },
-  { k: "ane", label: "ai.ckd.alan.ane", opts: [["no", "ai.ckd.secenek.hayir"], ["yes", "ai.ckd.secenek.evet"]] },
-];
-// Sunum-katmanı XAI + ön-kontrol bildirimi: alan kodu → görünen etiket (form etiketiyle TEK kaynak; tablo ANAHTAR saklar, çağrı anında çevrilir — K-3 izni).
-const ckdEtiket = (k: string): string => {
-  const e = [...CKD_NUMERIC, ...CKD_CATEGORICAL].find((x) => x.k === k);
-  return e ? i18n.t(e.label as never) : k;
-};
-
 /** BG57: sonuç kaç girilen değere dayanıyor (sunucunun saydığı). Eski sunucu saymaz → satır yok. */
 function ckdDayanagi(r: AiResult): string[] {
   const { filled_fields: dolu, total_fields: toplam } = r;
@@ -4125,12 +4096,12 @@ function CatSoundModule({ patientName }: { patientName: string }) {
                       genişlikte: aynı satırda çubuk 30-40 px'e düşüp okunmaz oluyordu. */}
                   <View style={isCompact ? styles.soundBarUst : styles.soundBarSatirIci}>
                     <Text style={styles.soundBarLabel} numberOfLines={1}>{i + 1}. {sesSinifAdi(sk.class)}</Text>
-                    {isCompact ? <Text style={styles.soundBarPct}>{t("ai.ortak.yuzde", { deger: pct })}</Text> : null}
+                    {isCompact ? <Text style={styles.soundBarPct}>{yuzdeMetni(sk.prob)}</Text> : null}
                   </View>
                   <View style={[styles.soundBarTrack, isCompact && { flex: 0, width: "100%" }]}>
                     <View style={[styles.soundBarFill, { width: (`${Math.max(2, pct)}%` as any) }]} />
                   </View>
-                  {isCompact ? null : <Text style={styles.soundBarPct}>{t("ai.ortak.yuzde", { deger: pct })}</Text>}
+                  {isCompact ? null : <Text style={styles.soundBarPct}>{yuzdeMetni(sk.prob)}</Text>}
                 </View>
               );
             })}
@@ -4322,7 +4293,7 @@ function KidneyCTModule({ patientName }: { patientName: string }) {
                   {i + 1}. {ctSinifAdi(d.class_name)}
                   <Text style={{ color: colors.textMuted }}>{posLabel(d)}</Text>
                   {t("ai.ct.guven")}
-                  <Text style={{ fontWeight: "bold" }}>{t("ai.ortak.yuzde", { deger: Math.round((d.conf || 0) * 100) })}</Text>
+                  <Text style={{ fontWeight: "bold" }}>{yuzdeMetni(d.conf || 0)}</Text>
                 </Text>
               ))}
               <Text style={styles.ctHint}>{t("ai.ct.guvenNotu")}</Text>
@@ -4452,7 +4423,7 @@ function HistopathModule({ patientName }: { patientName: string }) {
                 <View style={styles.soundBarTrack}>
                   <View style={[styles.soundBarFill, { width: (`${Math.max(2, pct)}%` as any), backgroundColor: HISTO_COLOR[sk.class] || colors.primary }]} />
                 </View>
-                <Text style={styles.soundBarPct}>{t("ai.ortak.yuzde", { deger: pct })}</Text>
+                <Text style={styles.soundBarPct}>{yuzdeMetni(sk.prob || 0)}</Text>
               </View>
             );
           })}
@@ -5160,7 +5131,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
                   <View style={styles.soundBarTrack}>
                     <View style={[styles.soundBarFill, { width: (`${Math.max(2, pct)}%` as any), backgroundColor: relColor(rel) }]} />
                   </View>
-                  <Text style={styles.soundBarPct}>{t("ai.ortak.yuzde", { deger: pct })}</Text>
+                  <Text style={styles.soundBarPct}>{yuzdeMetni(rel)}</Text>
                 </View>
               </View>
             );

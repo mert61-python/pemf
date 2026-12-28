@@ -231,7 +231,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 17
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 111
+   "dosyaSayisi": 112
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -3935,6 +3935,14 @@
       "ai.ortak.beklemeIpucuGec"
      ],
      "gerekce": "DA-20 (UX-053 / 103 kalanı): beklerken iki ayrı ipucu yerine tek satır; 30 sn geçince cümle değişir"
+    },
+    {
+     "once": "Sonuç girilen 24 klinik değere dayanır; boş alanlar tahmin edilir (impute).",
+     "sonra": [
+      "ai.ckd.noktaDolu",
+      "ai.ckd.noktaTam"
+     ],
+     "gerekce": "BG57 (istem 143 DA4): sonuç kaç girilen değere dayandığını sunucunun sayımıyla söyler; '24 değer' iddiası formu yarım dolduranda yanlıştı — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -4240,6 +4248,17 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ckdFields.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -5353,6 +5372,17 @@
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
   "frontend/ui/src/hooks/useKeyboard.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useModuleLockEnforced.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

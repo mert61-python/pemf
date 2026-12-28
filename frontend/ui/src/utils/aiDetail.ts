@@ -1,4 +1,6 @@
 import i18n from "i18next";
+
+import { ckdDegerleri } from "@/utils/ckdFields";
 // Author: mertaygn, cglrgrkn
 // AI analiz sonuç-detayı için PAYLAŞILAN yardımcılar — TEK KAYNAK (config/access.ts prensibi).
 // Yazma tarafı (cleanDetail) ile okuma/gösterim tarafı (detailRows) aynı gizli-anahtar + Türkçe
@@ -105,7 +107,7 @@ export const DETAIL_LABELS: Record<string, string> = {
   pemf_kapisi: "ai.etiket.pemf_kapisi", surulebilir: "ai.etiket.surulebilir", pemf_gecerli: "ai.etiket.pemf_gecerli",
   bulunamadi_mesaji: "ai.etiket.bulunamadi_mesaji", kabin_uyarisi: "ai.etiket.kabin_uyarisi", mirror_warning: "ai.etiket.mirror_warning",
   guvenilir: "ai.etiket.guvenilir", low_evidence: "ai.etiket.low_evidence", filled_fields: "ai.etiket.filled_fields",
-  total_fields: "ai.etiket.total_fields", imputed_fields: "ai.etiket.imputed_fields",
+  total_fields: "ai.etiket.total_fields", imputed_fields: "ai.etiket.imputed_fields", entered_values: "ai.etiket.entered_values",
   // DA-18 / BG22: termal olasılık + Petri / Fantom'un kullanıcıya anlamlı alanları
   probability_sick: "ai.etiket.probability_sick", kosulsuz: "ai.etiket.kosulsuz", kalibrasyon: "ai.etiket.kalibrasyon",
   gecerli: "ai.etiket.gecerli", tarih: "ai.etiket.tarih", yolo_ayar: "ai.etiket.yolo_ayar", iou: "ai.etiket.iou",
@@ -222,7 +224,9 @@ const OLASILIK_ALANLARI = new Set([
   "prob", "probability", "probability_sick", "top_1_prob", "top_2_prob", "top_3_prob", "confidence", "conf", "score",
 ]);
 const olasilikMi = (k: string, v: unknown): v is number => OLASILIK_ALANLARI.has(k) && typeof v === "number" && v >= 0 && v <= 1;
-const yuzdeMetni = (v: number): string => i18n.t("ai.ortak.yuzde", { deger: Math.round(v * 100) });
+/** 0–1 olasılık → "%78"; 0 ile %1 arasıysa "%1'in altında" (yuvarlanınca "%0" = "olamaz" sanılıyordu; PDF `ai.rapor.yuzdeAlti` ile aynı söz). */
+export const yuzdeMetni = (v: number): string =>
+  v > 0 && v < 0.01 ? i18n.t("ai.ortak.yuzdeAlti") : i18n.t("ai.ortak.yuzde", { deger: Math.round(v * 100) });
 
 /** Düz nesneyi "etiket: değer, ..." biçiminde çevir; iç-içe nesne alt-değerleri ATLANIR ([object Object] önlenir). */
 function fmtFlatObject(o: Record<string, unknown>): string {
@@ -282,6 +286,11 @@ export function detailRows(detail: unknown): { label: string; value: string }[] 
   for (const [k, v] of Object.entries(detail as Record<string, unknown>)) {
     if (INTERNAL_KEYS.has(k) || GOSTERIM_DISI.has(k) || isHeavyKey(k)) continue;
     if (typeof v === "string" && v.length > DISPLAY_STRING_LEN) continue;
+    if (k === "entered_values") { // BG57: böbrek formunda girilenler (PDF'teki bölümün eşi)
+      const girilen = ckdDegerleri(v);
+      if (girilen) rows.push({ label: etiketAdi(k), value: girilen });
+      continue;
+    }
     const value = olasilikMi(k, v) ? yuzdeMetni(v) : fmtVal(v);
     // Anlamsız boş satırları atla (null/boş nesne → "—"), ama gerçek 0/false gösterilir.
     if (value === "—") continue;

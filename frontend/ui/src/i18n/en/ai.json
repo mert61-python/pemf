@@ -286,6 +286,7 @@
     "durationMin": "Total duration (min)",
     "duty": "Duty (%)",
     "eField": "Electric field (E)",
+    "entered_values": "Entered values",
     "eylem": "To do",
     "fgs_score": "FGS pain score",
     "fgs_total": "FGS pain score",
@@ -1102,7 +1103,8 @@
     "otonomOnayHekim": "Autonomous Biofeedback requires veterinarian approval: get the recommendation from the Session → AI Pro tab and approve it.",
     "piksel": "pixel",
     "tibbiSorumlulukReddi": "⚠️ This AI result is for decision support only; it does not replace a veterinary examination and diagnosis. The final decision rests with the veterinarian.",
-    "yuzde": "{{deger}}%"
+    "yuzde": "{{deger}}%",
+    "yuzdeAlti": "below 1%"
   },
   "otonom": {
     "aktifRozet": "AUTONOMOUS BIOFEEDBACK ACTIVE",

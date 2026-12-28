@@ -166,6 +166,7 @@
    "durationMin",
    "duty",
    "eField",
+   "entered_values",
    "filled_fields",
    "freq",
    "guvenilir",

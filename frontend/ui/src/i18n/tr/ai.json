@@ -286,6 +286,7 @@
     "durationMin": "Toplam süre (dk)",
     "duty": "Doluluk (%)",
     "eField": "Elektrik alanı (E)",
+    "entered_values": "Girilen değerler",
     "eylem": "Yapılacak",
     "fgs_score": "FGS ağrı skoru",
     "fgs_total": "FGS ağrı skoru",
@@ -1102,7 +1103,8 @@
     "otonomOnayHekim": "Otonom Biofeedback hekim onayı gerektirir: Seans → AI Pro sekmesinden öneriyi alıp onaylayın.",
     "piksel": "piksel",
     "tibbiSorumlulukReddi": "⚠️ Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
-    "yuzde": "%{{deger}}"
+    "yuzde": "%{{deger}}",
+    "yuzdeAlti": "%1'in altında"
   },
   "otonom": {
     "aktifRozet": "OTONOM BİOFEEDBACK AKTİF",
