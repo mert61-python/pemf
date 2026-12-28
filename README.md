@@ -65,8 +65,8 @@ BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 - **`mert61-python/pemf`** = bu depo. Eskiden ayrı depolarda duran **`frontend/ui/`** (mobil/web istemci)
   ve **`frontend/web/`** (ödeme/indirme sitesi) artık **burada izleniyor**; eski `pemf-frontend`
   ve `frontend/web` depoları **silindi** (tam aynaları `../*-arsiv-2026-08-18.bundle` paketlerinde).
-- Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; 2.4.1 yayın ucunda (`c8727638`)
-  ikisi AYNI commit'tir. Eski `main`/`vet-client`/`upload-testflight`
+- Varsayılan dal: **`production-hardening`**. Aktif geliştirme dalı **`duzeltme/dalga-2`**; her yayında
+  ikisi de yayının commit'ine getirilir. Eski `main`/`vet-client`/`upload-testflight`
   uçları `arsiv/*-2026-08-18` etiketlerinde; `esp` dalı silindi — içindeki eğitim arşivi önce
   `training_archive/`'e kurtarıldı; KU2 (Y364-4, 2026-12) ile depodan kaldırıldı — yalnız SSD arşivinde (+ git geçmişi).
 - **Yayın varlıkları hâlâ [`pemf-update`](https://github.com/mert61-python/pemf-update)**
