@@ -6,6 +6,8 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## app 2.4.4 · launcher 2.4.4 · mobile 2.4.4 — HAZIRLANIYOR (yayınlanmadı; sürüm notu yayın sırasında yazılır, bu satır o zaman kalkar)
+
 ## launcher 2.4.3 — 2026-12-26 · app 2.4.3 · mobile 2.4.3
 
 > **ÖNEMLİ — 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin:** 30 Ağustos 2026'dan (1.9.37) 2.4.2'ye kadarki sürümlerde (2.4.2 dahil) bir
