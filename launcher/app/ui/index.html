@@ -2336,7 +2336,7 @@
         sonra.onclick = () => { yedekSorusuErtelendi = true; yedekHatirlatmaKapat(true); yedekSorusuCiz(); }; // UX-062: bir hafta
         kart.appendChild(sec); kart.appendChild(sonra);
         kart.hidden = false;
-        if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: yedek kartı da onay kartının üstünde
+        if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: yedek kartı onay kartının altındadır; büyürken onay kartı görünür alanda kalır
       }
       /** INC-C-17 (P4): ilk kurulumun sorusu ekrandayken (ya da doInstall onu soracakken) refreshEnv'in hatırlatma kolu ona DOKUNMAZ — eskiden
        *  haftalık kayıt tazeyse kartı siliyordu (WebView deposu korunmuş yeniden kurulum). */

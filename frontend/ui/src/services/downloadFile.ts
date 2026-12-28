@@ -107,7 +107,10 @@ export async function downloadFileWithAuth(
   try {
     done = await (Platform.OS === "web" ? downloadOnWeb(url, filename, request, toast, secenek?.kaydedildi) : downloadOnPhone(url, filename, headers, toast));
   } catch {
-    toast?.(wait.signal.aborted ? i18n.t("seans.indir.sureDoldu", { dakika: WAIT_LIMIT_MS / 60_000 }) : i18n.t("seans.indir.hata"), "error");
+    const dakika = WAIT_LIMIT_MS / 60_000;
+    if (!wait.signal.aborted) toast?.(i18n.t("seans.indir.hata"), "error");
+    // Bilgisayarda dosyayı sunucu yazar: beklemek bırakılsa da rapor sonradan klasöre düşebilir (H4 üçüncü tur, not a).
+    else toast?.(backendBuMakinede() ? i18n.t("seans.indir.sureDolduRaporlar", { dakika }) : i18n.t("seans.indir.sureDoldu", { dakika }), "error");
   } finally {
     clearTimeout(timer);
     // Başarısız indirme hemen yeniden denenebilir.

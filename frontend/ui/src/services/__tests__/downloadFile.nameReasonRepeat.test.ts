@@ -189,7 +189,8 @@ describe("H4-B.3 — yanıt vermeyen sunucu", () => {
   const MINUTE = 60_000;
   /** Sinyal kesilene dek bitmeyen iş (gerçek `fetch` / gövde okuma böyle davranır). */
   const stuck = (signal: AbortSignal) => new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
-  const timedOut = () => [T("seans.indir.sureDoldu", { dakika: 2 }), "error"];
+  /** Bilgisayarda dosyayı sunucu yazar: ileti, raporun sonradan klasöre düşebileceğini de söyler. */
+  const timedOut = (base: string) => [T(base === YEREL ? "seans.indir.sureDolduRaporlar" : "seans.indir.sureDoldu", { dakika: 2 }), "error"];
   beforeEach(() => { jest.useFakeTimers({ doNotFake: ["Date"] }); mockOS = "web"; });
   afterEach(() => jest.useRealTimers());
 
@@ -202,7 +203,7 @@ describe("H4-B.3 — yanıt vermeyen sunucu", () => {
     expect(toasts).toEqual([]);
     await jest.advanceTimersByTimeAsync(1);
     await first;
-    expect(toasts).toEqual([timedOut()]);
+    expect(toasts).toEqual([timedOut(base)]);
     mockFetch.mockResolvedValue(reply({ json: { status: "success", yol: "C:/r.pdf", ad: "r.pdf" } }));
     await downloadFileWithAuth(url, "r.pdf", toast);
     expect(toasts[1][1]).toBe("success");
@@ -219,7 +220,7 @@ describe("H4-B.3 — yanıt vermeyen sunucu", () => {
     expect(toasts).toEqual([]);
     await jest.advanceTimersByTimeAsync(0.5 * MINUTE);
     await first;
-    expect(toasts).toEqual([timedOut()]);
+    expect(toasts).toEqual([timedOut(base)]);
   });
 
   it("biten indirmenin süresi arkada kalmaz", async () => {

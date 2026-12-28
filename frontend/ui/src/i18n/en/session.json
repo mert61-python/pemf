@@ -195,6 +195,7 @@
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response.",
     "sureDoldu": "No response for {{dakika}} minutes, so the app stopped waiting. Check the connection and try again.",
+    "sureDolduRaporlar": "No response for {{dakika}} minutes, so the app stopped waiting. The file may still be prepared and saved to the Reports folder; check that folder before trying again.",
     "suruyor": "This file is still downloading. A message will appear here when it finishes or fails."
   },
   "kapanisNedeni": {

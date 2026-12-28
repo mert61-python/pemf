@@ -195,6 +195,7 @@
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi.",
     "sureDoldu": "{{dakika}} dakikadır yanıt gelmedi, beklemek bırakıldı. Bağlantıyı denetleyip yeniden deneyin.",
+    "sureDolduRaporlar": "{{dakika}} dakikadır yanıt gelmedi, beklemek bırakıldı. Dosya yine de hazırlanıp Raporlar klasörüne yazılabilir; yeniden denemeden önce o klasöre bakın.",
     "suruyor": "Bu dosya hâlâ iniyor. Bitince ya da olmazsa burada yazacak."
   },
   "kapanisNedeni": {
