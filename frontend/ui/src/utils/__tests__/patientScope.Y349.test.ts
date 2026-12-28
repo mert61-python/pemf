@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * LE1 ek · Y349 (sahip 2026-11-28, D2.72 / A-28) — arayüzün "sil" kararı backend `security/silme_yetkisi.py` ile AYNI: cihaz DIŞINDAN
+ * LE1 ek · Y349 (sahip 2026-11-28, D2.72 / A-28) — arayüzün "sil" kararı backend `security/delete_auth.py` ile AYNI: cihaz DIŞINDAN
  * (telefon / LAN / tünel) kimlikli hekim YALNIZ KENDİ kaydını siler; başkasının ve SAHİPSİZ kayıt yalnız cihazın kendi ekranından —
  * orada kimlikli hekim TÜMÜNÜ siler. Eskiden (Y104) sahipsiz kayıt her yerden "silinebilir" görünüyordu; başkasının kaydı cihaz
  * ekranında da gizliydi. Kimliksiz → hiçbiri · operatörsüz klinik (Kural 2) AYNEN. Uyarı metni eylem söyler (TR).

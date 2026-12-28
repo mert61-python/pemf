@@ -59,7 +59,7 @@ AYRICALIKLI = [
     ("/api/ai/log/delete_all", {"confirm": "DELETE_ALL"}),
     ("/api/operators/enroll", {"email": "a@x.com", "display_name": "A", "pin": "123456"}),
     # INC-E-20 (R243 E:G5-H · Y634): `/api/operators/remove` artık DAHA SIKI — yalnız cihazın kendi ekranı (eşleşmiş anahtar da 403);
-    # kapısı `backend/server/tests/test_INCE20_operator_cikarma_YALNIZ_cihaz_ekranindan.py`.
+    # kapısı `backend/server/tests/test_INCE20_operator_remove_only_device_screen.py`.
 ]
 
 
@@ -181,7 +181,7 @@ def test_LAN_okumasi_KORUNUR_karsit_kanit(app, monkeypatch):
     """⚠️ LE1 (istem 68 · sahip Y329 — A-01 / A-02 / Y206 DEĞİŞTİ): auth AÇIKKEN klinik ağındaki EŞLEŞTİRİLMEMİŞ cihaz PII okuyamaz
     (401 + `kod: eslestirilmemis`); EŞLEŞTİRİLMİŞ cihaz (kod takasıyla aldığı cihaza özel anahtar) okur — mobil uygulama ve web
     arayüzü bir kez eşleştirilince kırılmaz. Eski karşı-kanıt ("LAN anahtarsız okur") kararın kendisiyle birlikte ters döndü."""
-    from pemf_backend.security import eslesme
+    from pemf_backend.security import pairing as eslesme
 
     anahtar, _ = eslesme.eslestir("test-telefon")
     # ⚠️ `require_auth()` degeri MODUL DUZEYINDE onbellege alinir (`auth._require`), ilk

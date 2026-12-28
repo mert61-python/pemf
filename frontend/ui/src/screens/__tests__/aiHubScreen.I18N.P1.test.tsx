@@ -26,8 +26,8 @@ jest.mock("@/context/OperatorContext", () => ({
   useOperator: () => ({ operatorEmail: "v@x.com" }),
   useOperatorOptional: () => ({ operatorEmail: "v@x.com", operators: [] }),
 }));
-// UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsOtonom.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
-jest.mock("@/config/fgsOtonom", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
+// UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsAutonomous.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
+jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: mockHastaNo, name: "Test Hasta" } }),
@@ -68,7 +68,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
 const depo = { setItem: async () => undefined };

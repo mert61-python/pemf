@@ -25,11 +25,11 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.ortak.supabase_sql_invariants import _strip_comments
+from pemf_testkit.shared.supabase_sql_invariants import _strip_comments
 
 _KOK = kok()
 # ⚠️ İKİ DİZİN. Kapı başlangıçta yalnız `backend/server/src/pemf_backend/database/`e bakıyordu; 2026-08-09 denetiminde eklenen
-# `infra/supabase/upsert_device_envanter.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
+# `infra/supabase/upsert_device_inventory.sql` bu yüzden HİÇ denetlenmedi ve içinde üretimi kıracak bir
 # imza çakışması vardı (dağıtımdan önce elle yakalandı). Yeni SQL'in nereye konacağı sabit
 # değilse, kapı da tek bir dizine bakmamalı.
 # ⚠️ D4.25 (B-3.58, 2026-10-10): İKİ dizin de YETMEDİ — `frontend/ui/supabase/subscriptions.sql` (abonelik tablosu, RLS +
@@ -532,7 +532,7 @@ def test_security_definer_fonksiyonlari_sabit_search_path_kullanir(sql_bodies):
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # İMZA ÇAKIŞMASI (2026-08-10'da dağıtımdan ÖNCE yakalandı)
 #
-# `infra/supabase/upsert_device_envanter.sql` ilk hâlinde `create or replace function
+# `infra/supabase/upsert_device_inventory.sql` ilk hâlinde `create or replace function
 # public.upsert_device(...11 parametre...)` diyordu. PostgreSQL fonksiyonları (ad + argüman
 # tipleri) ile anahtarlar: bu ifade yayındaki 7-parametreli fonksiyonu DEĞİŞTİRMEZ, yanına
 # İKİNCİSİNİ EKLER. Sonrasında 7 argümanlı her çağrı — geriye-uyum yolu ve güncellenmemiş her
@@ -647,11 +647,11 @@ _ZORUNLU_SQL = frozenset(
         "supabase_devices.sql",
         "supabase_patients.sql",
         "supabase_secure_v2.sql",
-        "supabase_jetonlar.sql",
-        "supabase_okuma_rpc.sql",
-        "supabase_kullanim_sayaci.sql",
-        "supabase_sertlestirme.sql",
-        "upsert_device_envanter.sql",
+        "supabase_tokens.sql",
+        "supabase_read_rpc.sql",
+        "supabase_usage_counter.sql",
+        "supabase_hardening.sql",
+        "upsert_device_inventory.sql",
     }
 )
 
@@ -666,7 +666,7 @@ def test_envanter_SQL_i_bcrypt_modelini_KORUR(sql_bodies):
     """İkinci kusur: envanter dosyasının ilk hâli sırrı DÜZ METİN karşılaştırıyordu
     (`device_secret` sütunu). Yayındaki v2 bcrypt kullanır (`secret_hash` + `crypt`). Envanter
     eklemek bir güvenlik modeli değişikliği DEĞİLDİR."""
-    govde = _zorunlu_govde(sql_bodies, "upsert_device_envanter.sql")
+    govde = _zorunlu_govde(sql_bodies, "upsert_device_inventory.sql")
     low = govde.lower()
     assert "secret_hash" in low and "crypt(" in low, "envanter SQL'i bcrypt modelini terk etmis"
     assert "d.device_secret" not in low and "devices.device_secret" not in low, (
@@ -678,7 +678,7 @@ def test_envanter_SQL_i_bcrypt_modelini_KORUR(sql_bodies):
 
 
 def test_KRITIK_jeton_defterindeki_tur_kisiti_CIHAZIN_gonderdiklerini_KAPSAR(sql_bodies):
-    """8. parti: kullandikca-ode eklendiginde `backend/server/src/pemf_backend/security/jeton.py` tuketimi `tur="kullandikca"`
+    """8. parti: pay-as-you-go eklendiginde `backend/server/src/pemf_backend/security/token.py` tuketimi `tur="kullandikca"`
     ile gonderiyordu ama `token_ledger.tur` CHECK kisiti bu degeri TANIMIYORDU. Sonuc: RPC
     check-ihlaliyle patlar ve TUKETIM KAYBOLUR (kullanici bedava analiz yapar; ya da daha
     kotusu, cevrimdisi uzlastirma sonsuza dek basarisiz doner).
@@ -686,19 +686,19 @@ def test_KRITIK_jeton_defterindeki_tur_kisiti_CIHAZIN_gonderdiklerini_KAPSAR(sql
     Bu, deponun 1 numaralı hata deseninin sema yuzeyi: ayni sozluk iki yerde, biri guncellenir.
     Kapi: cihazin gonderebilecegi HER `tur` degeri kisit listesinde olmalidir.
     """
-    govde = _zorunlu_govde(sql_bodies, "supabase_jetonlar.sql")
+    govde = _zorunlu_govde(sql_bodies, "supabase_tokens.sql")
 
     m = re.search(r"tur\s+text\s+not\s+null\s+check\s*\(\s*tur\s+in\s*\(([^)]*)\)", govde, re.S)
     assert m, "token_ledger.tur CHECK kisiti bulunamadi"
     izinli = set(re.findall(r"'([^']+)'", m.group(1)))
 
     # Cihaz tarafinin GERCEKTEN gonderdigi turler — kaynaktan okunur, elle yazilmaz.
-    jeton_py = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "jeton.py").read_text(
+    jeton_py = (_KOK / "backend" / "server" / "src" / "pemf_backend" / "security" / "token.py").read_text(
         encoding="utf-8", errors="replace"
     )
     gonderilen = set(re.findall(r'tur\s*=\s*"([a-z_]+)"', jeton_py))
     assert gonderilen, (
-        "backend/server/src/pemf_backend/security/jeton.py icinde tur= gonderimi bulunamadi (test kor kalmis)"
+        "backend/server/src/pemf_backend/security/token.py icinde tur= gonderimi bulunamadi (test kor kalmis)"
     )
 
     eksik = gonderilen - izinli
@@ -709,18 +709,18 @@ def test_KRITIK_jeton_defterindeki_tur_kisiti_CIHAZIN_gonderdiklerini_KAPSAR(sql
 
 
 def test_KRITIK_jeton_tuket_KULLANDIKCA_dali_yetersiz_kapisindan_ONCE_gelir(sql_bodies):
-    """8. parti mutasyonu M17 KACMISTI: `jeton_tuket` icindeki kullandikca-ode dali silinse
+    """8. parti mutasyonu M17 KACMISTI: `jeton_tuket` icindeki pay-as-you-go dali silinse
     hicbir test kirmizi olmuyordu. Oysa dal kalkarsa PAYG uyeler `sebep='yetersiz'` alir —
     yani "onden odeme yok" diye satilan uyelik, bakiyesi 0 oldugu icin HIC calismaz.
 
     Sira da onemli: dal, yetersiz-bakiye kapisindan ONCE gelmeli. Sonra gelirse kapi once
     reddeder ve dala hic ulasilmaz (sessiz olu kod).
     """
-    govde = _zorunlu_govde(sql_bodies, "supabase_jetonlar.sql")
+    govde = _zorunlu_govde(sql_bodies, "supabase_tokens.sql")
 
     dal = govde.find("odeme_modeli = 'kullandikca'")
     assert dal > -1, (
-        "jeton_tuket icinde kullandikca-ode dali YOK — onden odemesiz uyelik bakiye 0 oldugu "
+        "jeton_tuket icinde pay-as-you-go dali YOK — onden odemesiz uyelik bakiye 0 oldugu "
         "icin 'yetersiz' alir ve hic calismaz"
     )
     kapi = govde.find("'sebep', 'yetersiz'")

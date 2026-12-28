@@ -19,7 +19,7 @@ import time
 import pemf_backend.api.api_server as api
 import pytest
 
-from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)

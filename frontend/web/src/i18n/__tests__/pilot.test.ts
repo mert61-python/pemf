@@ -15,7 +15,7 @@ vi.stubGlobal('localStorage', {
 vi.stubGlobal('document', { documentElement: { lang: '' } })
 
 const i18nMod = await import('../index')
-const dilMod = await import('../dil')
+const dilMod = await import('../lang')
 const { createElement } = await import('react')
 const { renderToString } = await import('react-dom/server')
 const { MemoryRouter } = await import('react-router-dom')

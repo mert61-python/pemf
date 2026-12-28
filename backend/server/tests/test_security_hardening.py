@@ -215,7 +215,7 @@ def test_sqlcipher_key_does_not_swallow_brick_guard(tmp_path, monkeypatch):
     # ⚠️ D2.45 (B-3.51 · Karar 6): DİĞER hatalar (izin/G-Ç/import) da artık eski yola DÜŞMEZ, yeni anahtar ÜRETMEZ.
     # Burası eskiden "istisna yükseltmemeli, eski yol anahtar üretir" diyordu: o yol sır okunamazken YENİ anahtarı
     # keyring + .sqlcipher_key'e yazıp mevcut şifreli DB'leri açılamaz kılıyordu (ölçüldü, DENETIM-03 B-3.5/B-3.51).
-    # Ayrıntılı kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py
+    # Ayrıntılı kapı: backend/server/tests/test_key_path_fail_closed_Decision6_D245.py
     def _other(*a, **k):
         raise OSError("keyring servisi yok")
 

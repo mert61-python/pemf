@@ -26,7 +26,7 @@ import React from "react";
 import { View } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { dilSec } from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 
 const depo = { setItem: async () => undefined };

@@ -12,7 +12,7 @@
  * ⚠️ MUTASYON: tavan (`Math.min`) kaldırılırsa 1080 px satırı; taban (`Math.max`) kaldırılırsa
  * yatay telefon satırı; kısa-ekran dalı silinirse 5. vaka KIRILIR.
  */
-import { cihaziKur } from "@/theme/__tests__/olcek";
+import { cihaziKur } from "@/theme/__tests__/scale";
 
 afterEach(() => {
   jest.resetModules();

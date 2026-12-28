@@ -11,7 +11,7 @@ donanım/USB gerekmez. Hiç TestClient/thread yok → watchdog kurulan seansı b
 
 import pytest
 
-from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture()

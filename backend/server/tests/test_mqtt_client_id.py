@@ -16,7 +16,7 @@ import concurrent.futures as cf
 import os
 import re
 
-from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.topology import ESP_BOBIN, TUM_ESP  # faz 4: literal bobin numarasi YASAK
 
 
 def _cid(role):

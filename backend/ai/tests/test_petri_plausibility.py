@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 from pemf_ai.inference_petri_dish import plausibility as pl
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz, kok
 
 KOK = kok()
 GIRDI = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"

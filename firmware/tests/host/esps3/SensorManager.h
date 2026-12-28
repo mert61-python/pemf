@@ -1,5 +1,5 @@
 /* firmware/tests/host/esps3 — SensorManager yerine-geçen bildirim (1-G · D1.102). `CoilController.cpp` yalnız
- * `readAll` (self-test), `setPWMActive`, `forceCalibrate` çağırır; davranış `s3_kosum.cpp`'de (sensör takılı değil). */
+ * `readAll` (self-test), `setPWMActive`, `forceCalibrate` çağırır; davranış `s3_run.cpp`'de (sensör takılı değil). */
 #ifndef PEMF_HOST_S3_SENSOR_MANAGER_H
 #define PEMF_HOST_S3_SENSOR_MANAGER_H
 

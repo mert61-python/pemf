@@ -27,7 +27,7 @@ import ast
 import re
 
 from pemf_testkit import kok
-from pemf_testkit.ortak.kvkk_transfer_claims import _CIHAZ_KARSILIK, _cihaz_maddesi, _saklama_maddeleri, metin
+from pemf_testkit.shared.kvkk_transfer_claims import _CIHAZ_KARSILIK, _cihaz_maddesi, _saklama_maddeleri, metin
 
 KOK = kok()
 
@@ -132,7 +132,7 @@ _HEADLESS = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" 
 _ROUTER = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "system_router.py"
 _PII = KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_pii.py"
 _API = KOK / "backend" / "server" / "src" / "pemf_backend" / "api" / "api_server.py"
-_KVKK = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "kvkk_anonimlestirme.py"
+_KVKK = KOK / "backend" / "server" / "src" / "pemf_backend" / "maintenance" / "kvkk_anonymization.py"
 
 
 def _fonksiyon(agac, ad):
@@ -218,7 +218,7 @@ def _modul_sabiti(yol, ad):
 
 
 def _anonimlestirme_esigi() -> int:
-    """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `pemf_backend.maintenance.kvkk_anonimlestirme.tur`u çağırır, eşik o modülün
+    """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `pemf_backend.maintenance.kvkk_anonymization.tur`u çağırır, eşik o modülün
     `ESIK_GUN`ü. Günlük döngüde sabit eşikli eski `anonymize_inactive_patients(<gün>)` çağrısı KALMAMALI (iki eşik = metin birine yanlış)."""
     esik = int(_modul_sabiti(_KVKK, "ESIK_GUN"))
     api = ast.parse(_API.read_text(encoding="utf-8"))
@@ -235,7 +235,7 @@ def _anonimlestirme_esigi() -> int:
     assert any(
         isinstance(d, ast.ImportFrom) and any(a.name == "kvkk_anonimlestirme" for a in d.names) for d in ast.walk(dongu)
     ), (
-        "günlük bakım döngüsü pemf_backend.maintenance.kvkk_anonimlestirme'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
+        "günlük bakım döngüsü pemf_backend.maintenance.kvkk_anonymization'yi çağırmıyor (araç: üretimdeki eşik okunamaz)"
     )
     return esik
 
@@ -270,7 +270,7 @@ def test_KRITIK_A07_kritik_olaylar_SURESIZ_anlatilir(metin):
     """D2.50 · A-07: yazılım kritik seans olaylarını (`KRITIK_OLAY_TURLERI` — ACİL DURDUR dahil) süresiz saklıyorsa §6 'olay' maddesi
     bunu SÖYLEMELİ (A-38). MUTASYON: kod kritik listeyi boşaltır ya da metin 'SÜRESİZ'i düşürür → KIRMIZI."""
     agac = ast.parse(
-        (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_seans.py").read_text(encoding="utf-8")
+        (KOK / "backend" / "server" / "src" / "pemf_backend" / "database" / "thdb_session.py").read_text(encoding="utf-8")
     )
     turler = [
         tuple(e.value for e in d.value.elts)
@@ -296,7 +296,7 @@ def test_KRITIK_maskeleme_suresi_ayar_ucu_ve_bakimda_AYNI():
 
 def test_KRITIK_A09_maskeleme_onayi_SUREYE_bagli_anlatilir(metin):
     """D2.55 · A-09: onay yalnız verildiği süreye geçerli; süre değişince yeniden sorulur. Metin bunu söylemeli ve kod onayı süreyle
-    sormalı (`pii_onayi_var_mi(gun)`) — biri geri dönerse KIRMIZI. Davranış kapısı: backend/server/tests/test_pii_onayi_SUREYE_ve_KAPSAMA_bagli_A09_D255.py"""
+    sormalı (`pii_onayi_var_mi(gun)`) — biri geri dönerse KIRMIZI. Davranış kapısı: backend/server/tests/test_pii_approval_tied_to_time_scope_A09_D255.py"""
     madde = _saklama_maddeleri(metin)["maskeleme"]
     assert "yeniden onay" in madde and "süre değiştirilirse" in madde, (
         f"maskeleme maddesi A-09 yeniden onayını anlatmıyor: {madde!r}"

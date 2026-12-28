@@ -45,10 +45,10 @@ import React, { act } from "react";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
-import { tasimaPenceresiniAc } from "./ayarlarAparati";
+import { tasimaPenceresiniAc } from "./settingsRig";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
-import { Sahne } from "../../context/__tests__/operatorAparati";
+import { Sahne } from "../../context/__tests__/operatorRig";
 
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o as never) as unknown as string;
 const PAROLA = "klinik-yedek-2026-kp2";

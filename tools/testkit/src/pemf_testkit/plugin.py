@@ -17,11 +17,11 @@ import pytest
 # ⚠️ H-11.1 · 1-H §8 #10 (1-H incelemesi) — TestClient OLAY DÖNGÜSÜ Windows'ta SELECTOR (merkezi). TestClient her
 # istekte AYRI bir iş parçacığında YENİ bir asyncio döngüsü açıp kapatır; gömülü CPython 3.10.2'nin Proactor döngüsünde
 # bu desen bekleyen G/Ç'li `Overlapped` nesnesini GC'de serbest bırakır → "Windows fatal exception: access violation"
-# (rc 139, özet satırı YOK). 1-C bunu yalnız `ai_pro_aparati.istemci()`'de kapatmıştı; 1-H kapanışında tam süit
-# `test_ai_log_delete_scope`'ta yine çöktü (`ai_pro_aparati` dışında TestClient kuran 121 dosya Proactor'daydı). Ürün
+# (rc 139, özet satırı YOK). 1-C bunu yalnız `ai_pro_rig.istemci()`'de kapatmıştı; 1-H kapanışında tam süit
+# `test_ai_log_delete_scope`'ta yine çöktü (`ai_pro_rig` dışında TestClient kuran 121 dosya Proactor'daydı). Ürün
 # etkilenmez: uvicorn tek, uzun ömürlü döngü; backend Proactor'a özgü asyncio API'si (alt süreç, boru, `sock_connect`,
 # `open_connection`, `start_server`) kullanmaz — `git grep` 0. Açıkça `backend_options` / başka `backend` veren test
-# kendi seçimini korur. Kapı: tools/ci/tests/test_TESTCLIENT_selector_dongusu_H111.py
+# kendi seçimini korur. Kapı: tools/ci/tests/test_testclient_selector_loop_H111.py
 if sys.platform == "win32":
     import asyncio as _asyncio
 
@@ -60,10 +60,10 @@ if sys.platform == "win32":
 # ÇÖZÜM: izolasyonu süreç başına, conftest IMPORT EDİLİRKEN kur. conftest her zaman test
 # modüllerinden ÖNCE import edilir → import yan etkileri de yakalanır. Test başına izolasyon
 # (aşağıdaki fixture) bunun ÜSTÜNE biner; bu yalnızca taban güvenliktir.
-# (Regresyonu `test_veri_dizini_izolasyonu.py` kilitliyor.)
+# (Regresyonu `test_data_dir_isolation.py` kilitliyor.)
 _OTURUM_IZOLE = Path(tempfile.mkdtemp(prefix="pemf_test_veri_"))
 (_OTURUM_IZOLE / "PEMF_GUI").mkdir(parents=True, exist_ok=True)
-# ⚠️ D0Ö.05 (B-10.51): ezilmeden ÖNCEKİ gerçek değer saklanır — `test_veri_dizini_izolasyonu.py`
+# ⚠️ D0Ö.05 (B-10.51): ezilmeden ÖNCEKİ gerçek değer saklanır — `test_data_dir_isolation.py`
 # "gerçek kök" sentinelini BURADAN türetir. Test modülü toplanırken APPDATA ZATEN ezilmiştir;
 # oradan okunan değer oturum temp kökünü gösterir ve sentinel gerçek hasta dizinini GÖRMEZ.
 # ⚠️ Y312 (PX, paralel süit): xdist işçisi ortamı DENETLEYİCİDEN miras alır ve denetleyicinin bu conftest'i APPDATA'yı ZATEN ezmiştir →
@@ -78,7 +78,7 @@ os.environ["APPDATA"] = str(_OTURUM_IZOLE)
 # `C:\ProgramData\PEMF_System\device_identity.json` dosyasına TEST SIRRI yazdı ve
 # oradaki değer klinik cihazınkinden FARKLIYDI. Sonucu sinsi: veri kökü bir gün
 # yenilendiğinde o yanlış sır kullanılır ve düzeltilen `secret_mismatch` arızası GERİ GELİR.
-# (Aynı sınıf: `test_veri_dizini_izolasyonu.py`nin kilitlediği eski sızıntı.)
+# (Aynı sınıf: `test_data_dir_isolation.py`nin kilitlediği eski sızıntı.)
 os.environ["PEMF_DEVICE_IDENTITY_DIR"] = str(_OTURUM_IZOLE / "makine_kimligi")
 
 
@@ -86,7 +86,7 @@ os.environ["PEMF_DEVICE_IDENTITY_DIR"] = str(_OTURUM_IZOLE / "makine_kimligi")
 # `pemf_test_veri_*` bırakıyor, tam süitler birikiyordu (T9b: 131 klasör). Oturum sonunda (+ atexit: oturum açılmadan düşen
 # süreç / sessionfinish'te tutamacı açık kalan dosya için ikinci deneme) kendi kökünü siler. Yalnız `pemf_test_veri_` önekli
 # kendi köküne: değer bir gün başka yola dönerse (ör. gerçek veri kökü) hiçbir şey silinmez. Kapı: `%TEMP%` `pemf_test_veri_*`
-# sayısı koşu SONRASI = ÖNCESİ — tools/ci/tests/test_T9145_oturum_izole_koku_temizlenir.py (tek süreç + xdist).
+# sayısı koşu SONRASI = ÖNCESİ — tools/ci/tests/test_T9145_login_isolated_root_cleaned.py (tek süreç + xdist).
 def _oturum_izole_sil() -> None:
     kok = _OTURUM_IZOLE
     if not kok.name.startswith("pemf_test_veri_"):
@@ -119,10 +119,10 @@ os.environ["PEMF_AI_WARMUP"] = "0"
 # verse de — silinen dolu değer rapor başlığında söylenir). ⚠️ Sanal donanımı ENV İLE İSTEME: lifespan
 # hw-sim'i süreç başına BİR KEZ başlatırdı ve o daemon durdurulamaz (D0Ö.10'dan beri conftest arka plan
 # başlatıcısını engelliyor). Sim davranışı gereken test döngüyü doğrudan ve sınırlı turla koşturur
-# (test_sim_GERCEGI_ASMAZ.py deseni) ya da canlı durumu elle kurar. Toplama sonundaki değer kaydedilir;
+# (test_sim_within_truth.py deseni) ya da canlı durumu elle kurar. Toplama sonundaki değer kaydedilir;
 # her testten sonra env'de PEMF_SIMULATE ya da canlı `hw-sim` kalırsa o test KIRMIZI (çalışma-anı
 # sızıntısı — modül düzeyi taramanın görmediği fixture/test gövdesi yazımları).
-# Kapı: backend/server/tests/test_pemf_simulate_tek_kaynak.py
+# Kapı: backend/server/tests/test_pemf_simulate_one_source.py
 _PEMF_SIMULATE_DISARIDAN = os.environ.pop("PEMF_SIMULATE", None)
 _PEMF_SIMULATE_TOPLAMA_SONU: list = []
 _HW_SIM_BILDIRILDI: list = []
@@ -134,24 +134,24 @@ def pytest_collection_finish(session):
 
 # Y312 (PX): `--dist loadgroup` (paralel Y30) altında işaretsiz testler DOSYA biriminde, `xdist_group("seri")` işaretliler tek işçide —
 # düğüm kimliğine dokunmadan (yalnız zamanlayıcının birim seçimi). xdist yoksa kanca hiç çağrılmaz (optionalhook); seri koşuda None.
-# Ayrıntı: tools/testkit/src/pemf_testkit/xdist_grup.py · Kapı: tools/ci/tests/test_xdist_dosya_grubu_Y312.py
+# Ayrıntı: tools/testkit/src/pemf_testkit/xdist_group.py · Kapı: tools/ci/tests/test_xdist_file_group_Y312.py
 @pytest.hookimpl(optionalhook=True, tryfirst=True)
 def pytest_xdist_make_scheduler(config, log):
-    from pemf_testkit import xdist_grup
+    from pemf_testkit import xdist_group
 
-    return xdist_grup.zamanlayici(config, log)
+    return xdist_group.zamanlayici(config, log)
 
 
 def pytest_addoption(parser):
-    from pemf_testkit import ci_parca_suzgeci
+    from pemf_testkit import ci_part_filter
 
-    ci_parca_suzgeci.ekle(parser)
+    ci_part_filter.ekle(parser)
 
 
 def pytest_ignore_collect(collection_path, config):
-    from pemf_testkit import ci_parca_suzgeci
+    from pemf_testkit import ci_part_filter
 
-    return ci_parca_suzgeci.yoksay(collection_path, config)
+    return ci_part_filter.yoksay(collection_path, config)
 
 
 def pytest_report_header(config):
@@ -163,25 +163,25 @@ def pytest_report_header(config):
 def pytest_configure(config):
     # A-46 yerel ikizi (2-A inceleme · sahip isteği 2026-10-07): "sqlcipher" nedenli ATLAMA koşuyu KIRMIZI bitirir —
     # CI'daki junit sayacı (D2.07) yerelde koşmuyordu, sqlcipher3'süz ortamda 66 kapı atlanıp koşu YEŞİL bitiyordu.
-    # Bilinçli benzetim: PEMF_SQLCIPHER_ATLAMA_SERBEST=1. Kapı: tools/ci/tests/test_sqlcipher_atlama_YEREL_kapi_A46.py
-    from pemf_testkit import sqlcipher_atlama_kapisi
+    # Bilinçli benzetim: PEMF_SQLCIPHER_ATLAMA_SERBEST=1. Kapı: tools/ci/tests/test_sqlcipher_skip_local_gate_A46.py
+    from pemf_testkit import sqlcipher_skip_gate
 
-    sqlcipher_atlama_kapisi.kur(config)
+    sqlcipher_skip_gate.kur(config)
     # S-A2.5 (2-C incelemesi · Y123): `*_FIKSTUR_YAZ=1` arayüz fikstürü yenilemesi YALNIZ tamamen yeşil koşuda kalıcı (aksi hâlde
-    # geri alınır, koşu kırmızı). Kapı: tools/ci/tests/test_fikstur_yenilemesi_YALNIZ_yesil_kosuda_SA25.py
-    from pemf_testkit import fikstur_yenileme_kapisi
+    # geri alınır, koşu kırmızı). Kapı: tools/ci/tests/test_fixture_refresh_only_on_green_run_SA25.py
+    from pemf_testkit import fixture_refresh_gate
 
-    fikstur_yenileme_kapisi.kur(config)
+    fixture_refresh_gate.kur(config)
     # CT1 c (istem 66 · Y324): Y sınıfı (yalnız yayın makinesi eseri) test Y30'da (`PEMF_YAYIN_MAKINESI=1`) ATLARSA KIRMIZI; CI'da
-    # gerekçeli atlar (`tools/ci/ci_atlanan_defteri.json` + `tools/ci/ci_atlanan_kapisi.py`). Kapı: tools/ci/tests/test_CT1c_ci_atlanan_defteri_KAPI.py
-    from pemf_testkit import yayin_makinesi_kapisi
+    # gerekçeli atlar (`tools/ci/ci_skipped_ledger.json` + `tools/ci/ci_skipped_gate.py`). Kapı: tools/ci/tests/test_CT1c_ci_skipped_ledger_gate.py
+    from pemf_testkit import release_machine_gate
 
-    yayin_makinesi_kapisi.kur(config)
+    release_machine_gate.kur(config)
     # CH3 (istem 99 · Y438): CI parçası test kökleri + `--ci-parca-dosyalari` ile toplanır (245 dosya ARGÜMANI pytest'te açılışı ~3,5 dk
-    # yapıyordu). Kapı: tools/ci/tests/test_ci_parca_SUZGECI_CH3.py
-    from pemf_testkit import ci_parca_suzgeci
+    # yapıyordu). Kapı: tools/ci/tests/test_ci_part_filter_CH3.py
+    from pemf_testkit import ci_part_filter
 
-    ci_parca_suzgeci.kur(config)
+    ci_part_filter.kur(config)
     # Başlık `-q`/`--no-header` altında basılmaz → silme uyarı özetinde de görünsün (her kipte).
     if _PEMF_SIMULATE_DISARIDAN:
         config.issue_config_time_warning(
@@ -230,9 +230,9 @@ def _pemf_simulate_sizmaz():
 # (2) Gerçek Windows arka ucu SAYAN bir engelle sarılır: bir test kendi arka ucunu kurup kasaya
 #     uzanırsa çağrı düşer, `_GERCEK_KASA_CAGRILARI`'na yazılır ve o test kırmızı olur.
 # ⚠️ KAPSAM: yalnız python-keyring kanalı. Kasaya `cmdkey` ALT SÜRECİYLE dokunan teardown testleri
-#    (test_teardown_kimlik_dogrulama.py, test_teardown_system_kasasi.py — yalnız geçici PEMF_GATE_*
+#    (test_teardown_authentication.py, test_teardown_system_vault.py — yalnız geçici PEMF_GATE_*
 #    kayıtları yazıp siler, kasayı listeler) bu bloğun DIŞINDADIR; açık bulgu (DUZELTME-D0O.md).
-# Kapı: tools/ci/tests/test_kasa_yalitimi.py
+# Kapı: tools/ci/tests/test_vault_sandbox.py
 os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.null.Keyring"
 _GERCEK_KASA_CAGRILARI: list = []
 try:
@@ -277,36 +277,36 @@ def _estop_mandali_sizmaz():
     başında ve sonunda operatörün 'Sıfırla'sıyla AYNI işlev çağrılır (nesil artmaya devam eder; bayat niyetler
     bayat kalır)."""
     try:
-        from pemf_backend.device import estop_mandali
+        from pemf_backend.device import estop_latch
     except ImportError:
         yield
         return
     # D1.75: kapanış durumu (backend `_shutdown`) da süreç geneli — Sıfırla onu kaldırmaz (bilerek); ayrıca kaldırılır.
-    _kapanis_kaldir = getattr(estop_mandali, "kapanis_kaldir", lambda: None)
+    _kapanis_kaldir = getattr(estop_latch, "kapanis_kaldir", lambda: None)
     # TE-4 (Y521): AI Pro KAYIP DURAKLATMASI da süreç geneli — kayıp STOP'u yapan testten sonra ilgisiz testin sürüşü reddedilmesin.
-    _duraklatma_kaldir = getattr(estop_mandali, "kayip_duraklatmasini_sifirla", lambda: None)
-    estop_mandali.kalicilik_kapat()  # Y46: bir testin bağladığı mandal dosyası sonrakine sızmasın
+    _duraklatma_kaldir = getattr(estop_latch, "kayip_duraklatmasini_sifirla", lambda: None)
+    estop_latch.kalicilik_kapat()  # Y46: bir testin bağladığı mandal dosyası sonrakine sızmasın
     _kapanis_kaldir()
     _duraklatma_kaldir()
-    estop_mandali.sifirla("pytest-izolasyon")
+    estop_latch.sifirla("pytest-izolasyon")
     yield
-    estop_mandali.kalicilik_kapat()
+    estop_latch.kalicilik_kapat()
     _kapanis_kaldir()
     _duraklatma_kaldir()
-    estop_mandali.sifirla("pytest-izolasyon")
+    estop_latch.sifirla("pytest-izolasyon")
 
 
 @pytest.fixture(autouse=True)
 def _jeton_jwks_test_anahtari():
-    """TA T4 (Y137 · S-D3.9): jeton kapısı JWT imzasını YERELDE (önbellekli JWKS) doğrular. Yüklüyse `pemf_backend.security.jeton`un JWKS
-    taşıması (`_jwks_getir` — EN ALT kat, ağ GET'i) test anahtarına (`pemf_testkit/jwt_test_anahtari.TEST_JWKS`) bağlanır ve önbellek her
+    """TA T4 (Y137 · S-D3.9): jeton kapısı JWT imzasını YERELDE (önbellekli JWKS) doğrular. Yüklüyse `pemf_backend.security.token`un JWKS
+    taşıması (`_jwks_getir` — EN ALT kat, ağ GET'i) test anahtarına (`pemf_testkit/jwt_test_key.TEST_JWKS`) bağlanır ve önbellek her
     testte sıfırlanır; test belirteçleri `imzali_jwt` ile GERÇEKTEN imzalanır (doğrulama kodu sahtelenmez). İmza / kid / exp / alg /
-    iss reddi kolları: backend/server/tests/test_TA_T4_jwt_imza_JWKS.py. `monkeypatch` İSTENMEZ (aşağıdaki AIK notu): öznitelik elle geri yüklenir."""
-    m = sys.modules.get("pemf_backend.security.jeton")
+    iss reddi kolları: backend/server/tests/test_TA_T4_jwt_sign_JWKS.py. `monkeypatch` İSTENMEZ (aşağıdaki AIK notu): öznitelik elle geri yüklenir."""
+    m = sys.modules.get("pemf_backend.security.token")
     if m is None or not hasattr(m, "_jwks_getir"):
         yield
         return
-    from pemf_testkit.jwt_test_anahtari import TEST_JWKS
+    from pemf_testkit.jwt_test_key import TEST_JWKS
 
     eski = m._jwks_getir
     m._jwks_getir = lambda: TEST_JWKS
@@ -323,7 +323,7 @@ def _kedi_aipro_surus_bugunku():
     """Y142 (sahip 2026-10-13): ürünün varsayılanı kedi AI Pro sürüşü KAPALI (`PEMF_KEDI_AIPRO_SURUS` yok = kapalı). Süitin
     kedi AI Pro kapıları (başlatma, döngü, `/frame`, mühür, Y54/Y25/D1.8x …) bayrak AÇIKKEN bugünkü davranışı ölçer —
     Y142'nin "bayrak açıkken davranış AYNEN" şartının süit çapı kâhini onlardır. Varsayılanı ve kapalı kolu ölçen kapılar
-    değişkeni KENDİLERİ siler/bozar (testin `monkeypatch`i): backend/server/tests/test_ai_pro_KEDI_surus_KAPALI_varsayilan_Y142.py.
+    değişkeni KENDİLERİ siler/bozar (testin `monkeypatch`i): backend/server/tests/test_ai_pro_cat_drive_off_by_default_Y142.py.
 
     ⚠️ `monkeypatch` İSTENMEZ (ölçüldü, AIK): autouse fikstür `monkeypatch` isterse o, D1.41 nöbeti gibi sonraki autouse
     fikstürlerden ÖNCE kurulur → testin yamaları nöbet DENETLENDİKTEN SONRA geri alınır (`test_session_watchdog` kablolama
@@ -342,14 +342,14 @@ def _kedi_aipro_surus_bugunku():
 
 @pytest.fixture(autouse=True)
 def _kabin_kamerasi_bugunku():
-    """T2D-2: ürün kabin kamerası SEÇİLMEDEN AI Pro kamerasını açmaz (`pemf_backend.cabin.kabin_kamerasi`). Süitin AI Pro kapıları (başlatma,
+    """T2D-2: ürün kabin kamerası SEÇİLMEDEN AI Pro kamerasını açmaz (`pemf_backend.cabin.cabin_camera`). Süitin AI Pro kapıları (başlatma,
     hazırlık, döngü — sahte `cv2.VideoCapture(0)`) seçili kamerayla (indeks 0 = eski sabit) bugünkü davranışı ölçer. Seçim yok
-    kolunu ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/ai/tests/test_T2D2_kabin_kamerasi_SECIMI_ve_1080p.py.
+    kolunu ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/ai/tests/test_T2D2_cabin_camera_choice_and_1080p.py.
     `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = os.environ.get("PEMF_KABIN_KAMERASI")
     os.environ["PEMF_KABIN_KAMERASI"] = "0"
     # TE-5: odak durumu süreç boyu tutulur — önceki testin sahte kamerası sonrakinin beklemesini değiştirmesin
-    getattr(sys.modules.get("pemf_backend.cabin.kabin_kamerasi"), "_odak", {}).update(kip=None, deger=None, neden=None)
+    getattr(sys.modules.get("pemf_backend.cabin.cabin_camera"), "_odak", {}).update(kip=None, deger=None, neden=None)
     try:
         yield
     finally:
@@ -395,7 +395,7 @@ def _bellek_olcumu(request):
 def _fw_manifest_agi_kapali():
     """CY2 c2 · Y353-7 (sahip 30-11): STM 20 sn bağlanmazsa ürün firmware uyum varlığını GitHub'dan okur (sahada tasarım gereği).
     Süit bu ağ yoluna ÇIKMASIN: `PEMF_FW_MANIFEST_AG=0` (yalnız '0' kapatır; tanımsız = ürünün bugünkü davranışı). Ağ kolunu
-    ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/server/tests/test_CY2c2_fw_manifest_AG_yalitim_anahtari_IG948.py.
+    ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/server/tests/test_CY2c2_fw_manifest_net_isolation_key_IG948.py.
     `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = os.environ.get("PEMF_FW_MANIFEST_AG")
     os.environ["PEMF_FW_MANIFEST_AG"] = "0"
@@ -413,7 +413,7 @@ def _oto_firmware_kapali():
     """OF1 d · Y321 (istem 64): kurulu üründe `PEMF_FW_AUTO_UPDATE` tanımsızsa otomatik kart yazımı AÇIK (`firmware_manager.otomatik_yakma`:
     donmuş EXE + launcher çocuğu). Süit kaynaktan koşar (Y2: 0) — ama kurulu ürün işaretini (`sys.frozen`, `PEMF_LAUNCHER_VERSION`)
     taklit eden bir test bayrağı AÇIKÇA vermeden yazma yoluna girmesin diye her test `0` görür. Açık / tanımsız kollarını ölçen kapılar
-    değişkeni KENDİLERİ yazar / siler (testin `monkeypatch`i): backend/server/tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py.
+    değişkeni KENDİLERİ yazar / siler (testin `monkeypatch`i): backend/server/tests/test_OF1d_auto_firmware_default_on_in_product_Y321.py.
     `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ — hafıza)."""
     once = os.environ.get("PEMF_FW_AUTO_UPDATE")
     os.environ["PEMF_FW_AUTO_UPDATE"] = "0"
@@ -428,10 +428,10 @@ def _oto_firmware_kapali():
 
 @pytest.fixture(autouse=True)
 def _kamera_kimligi_kapali():
-    """KD-2: `pemf_backend.cabin.kamera_kimligi.msmf_kameralar` GERÇEK Media Foundation aygıt listesini okur (Windows) — süit makinenin kameralarına
+    """KD-2: `pemf_backend.cabin.camera_id.msmf_kameralar` GERÇEK Media Foundation aygıt listesini okur (Windows) — süit makinenin kameralarına
     bağlanmasın: varsayılan BOŞ liste (= kimlik bilinmiyor, bugünkü indeks davranışı). Kimliği ölçen kapılar kendi sahtesini kurar
-    (backend/server/tests/test_KD_kamera_kimligi.py). `monkeypatch` İSTENMEZ (yukarıdaki desen)."""
-    from pemf_backend.cabin import kamera_kimligi
+    (backend/server/tests/test_KD_camera_id.py). `monkeypatch` İSTENMEZ (yukarıdaki desen)."""
+    from pemf_backend.cabin import camera_id as kamera_kimligi
 
     once = kamera_kimligi.msmf_kameralar
     kamera_kimligi.msmf_kameralar = lambda: []
@@ -450,13 +450,13 @@ def _kosu_kaydi_sizmaz():
     Gözcü (159 dosya): 15 test / 9 dosya kayıt bırakıyor, 4 dosya dosya sonunda bile; tam süitte sonraki bir seans
     başlatması (`.clear()`) maskeliyor, alt küme koşuları kırmızı. Mandal yalıtımıyla (`_estop_mandali_sizmaz`) aynı
     ilke: her test haritaları kendinden ÖNCEKİ hâline YERİNDE geri alarak biter (`api_server` takma adları aynı nesne).
-    Modül bu testte ilk kez yüklendiyse önceki hâl = boş. Kapı: backend/server/tests/test_kosu_kaydi_testler_arasi_SIZMAZ_G142.py"""
+    Modül bu testte ilk kez yüklendiyse önceki hâl = boş. Kapı: backend/server/tests/test_run_record_no_leak_across_tests_G142.py"""
     crt = sys.modules.get("pemf_backend.session.coil_run_tracker")
     once = (dict(crt._active_coil_runs), dict(crt._coil_run_stats)) if crt is not None else ({}, {})
     yield
-    # OYZ4: AI Pro koşu açılışı kayıt işçisinde ARKA PLANDA (`dongu_disi_yazim.arka_planda`) — test bitmeden yazılsın; kuyrukta kalan
+    # OYZ4: AI Pro koşu açılışı kayıt işçisinde ARKA PLANDA (`off_loop_write.arka_planda`) — test bitmeden yazılsın; kuyrukta kalan
     # iş sonraki testin DB'sine / seansına koşu açmasın.
-    dyz = sys.modules.get("pemf_backend.common.dongu_disi_yazim")
+    dyz = sys.modules.get("pemf_backend.common.off_loop_write")
     if dyz is not None:
         dyz.bosalt(30)
     crt = sys.modules.get("pemf_backend.session.coil_run_tracker")
@@ -477,13 +477,13 @@ def _eslesme_kok(tmp_path_factory):
 
 @pytest.fixture(autouse=True)
 def _eslesme_kaydi_sizmaz(_eslesme_kok):
-    """LE1 (istem 68): eşleştirme kaydı (`pemf_backend.security.eslesme`) DİSKTE kalıcıdır ve modül önbelleği süreç-geneldir. Başarılı kod takası yapan
+    """LE1 (istem 68): eşleştirme kaydı (`pemf_backend.security.pairing`) DİSKTE kalıcıdır ve modül önbelleği süreç-geneldir. Başarılı kod takası yapan
     test (`/api/auth/exchange`) kaydı veri köküne yazıp SONRAKİ testlere sızdırırdı (kayıt sınırı dolunca takas 409 — sıraya bağlı
     kırmızı). Her test işçiye özel geçici kayıtla başlar, kayıt ve önbellek test sonunda silinir. Testin kendi yolu (`monkeypatch`)
     önceliklidir. Modül yalnız stdlib içe aktarır (hafif); `monkeypatch` istenmez (autouse sırası — hafıza)."""
     import importlib
 
-    es = importlib.import_module("pemf_backend.security.eslesme")
+    es = importlib.import_module("pemf_backend.security.pairing")
     yol = _eslesme_kok / es.KAYIT_ADI
     es._dosya_yolu = yol
     es._sifirla_test_icin()
@@ -500,13 +500,13 @@ def _eslesme_kaydi_sizmaz(_eslesme_kok):
 
 @pytest.fixture(autouse=True)
 def _jeton_rezervleri_sizmaz():
-    """S-SGI.3: eşzamanlı analiz ayrımları (`pemf_backend.security.jeton._rezervler`) modül-geneldir. Kararı alıp tüketmeyen test (yalnız kararı
+    """S-SGI.3: eşzamanlı analiz ayrımları (`pemf_backend.security.token._rezervler`) modül-geneldir. Kararı alıp tüketmeyen test (yalnız kararı
     sınayan kapı testleri) ayrımı 300 sn bırakır → aynı sahiple sonraki testin son jetonu SIRAYA bağlı 402 alır. Her test ayrımları
     kendinden ÖNCEKİ hâline YERİNDE geri alarak biter (`_kosu_kaydi_sizmaz` ilkesi; modül İÇE AKTARILMAZ, `monkeypatch` istenmez)."""
-    jt = sys.modules.get("pemf_backend.security.jeton")
+    jt = sys.modules.get("pemf_backend.security.token")
     once = {k: {r: list(v) for r, v in d.items()} for k, d in getattr(jt, "_rezervler", {}).items()}
     yield
-    jt = sys.modules.get("pemf_backend.security.jeton")
+    jt = sys.modules.get("pemf_backend.security.token")
     if jt is None or not hasattr(jt, "_rezervler"):
         return
     with jt._REZERV_KILIT:
@@ -529,12 +529,12 @@ def _bildirim_tekrari_testler_arasi_sizmaz():
 @pytest.fixture(autouse=True)
 def _canli_tedavi_durumu_sizmaz():
     """H-5.2 (1-H incelemesi) — canlı durumun `activeTreatment`'ı (`live_state._live_state`) modül-geneldir. Ölçüldü:
-    `test_nack_gorunurlugu.py` `_active_session`'ı kapatıp `activeTreatment.isActive=True` BIRAKIYOR (D1.41 nöbeti yalnız
+    `test_nack_visibility.py` `_active_session`'ı kapatıp `activeTreatment.isActive=True` BIRAKIYOR (D1.41 nöbeti yalnız
     `_active_session`'a bakar); ardından koşan firmware kapıları (`update_manager._has_active_treatment` → bu alan)
     "[4] AKTİF TEDAVİ … yakılmaz"a düşüyordu — D1.112 3 + D1.115 2 + H-5.1 kolu SIRAYA bağlı KIRMIZI (alt küme / mutasyon
     koşuları); tam süitte arada başka bir seans testi alanı sıfırladığı için MASKELİ. Ters yönde "aktif tedavi varken
     yakılmaz" kollarını sızıntıyla MASKELİ yeşil yapabilirdi. `_kosu_kaydi_sizmaz` ilkesi: her test alanı kendinden
-    ÖNCEKİ hâline YERİNDE geri alarak biter. Kapı: backend/server/tests/test_canli_tedavi_durumu_testler_arasi_SIZMAZ_H52.py
+    ÖNCEKİ hâline YERİNDE geri alarak biter. Kapı: backend/server/tests/test_live_treatment_state_no_test_leak_H52.py
     istem 110 R2: S-DI.13'ün geçen süre tabanı (`_gecen_taban`) da aynı alanın parçası — birlikte geri alınır (H52 3–4. kollar)."""
     ls = sys.modules.get("pemf_backend.device.live_state")
     once = None
@@ -557,17 +557,17 @@ def _canli_tedavi_durumu_sizmaz():
 
 @pytest.fixture(autouse=True)
 def _ai_pro_surus_muhasebesi_sizmaz():
-    """CT3 (istem 66, ilk GitHub koşusu @ 6d1ebb75): YS2 a'nın AI Pro sürüş muhasebesi (`pemf_backend.ai.ai_pro_surus_muhasebesi.
+    """CT3 (istem 66, ilk GitHub koşusu @ 6d1ebb75): YS2 a'nın AI Pro sürüş muhasebesi (`pemf_backend.ai.ai_pro_drive_accounting.
     _kayitlar`, anahtar = `db_session_id`) modül-geneldir. AI Pro döngüsünü (`basla`) koşturup seansı tek kapanış yolundan
     kapatmayan test kaydı BIRAKIR; aynı süreçte sonraki testin TAZE DB'sindeki seans da `id=1` alır → kapanışta bayat kayıt
     "hiç sürülmedi" sayılır, Manuel seans "stopped · 0 dk" yazılır (ölçüldü: GitHub xdist dağılımında
-    `test_seans_ortasi_SURE_KALAN_sure_Y5_D170::test_KRITIK_Y5_KISALTMA…` KIRMIZI; yerel tam koşularda dağılım şansıyla
+    `test_mid_session_time_means_left_Y5_D170::test_KRITIK_Y5_KISALTMA…` KIRMIZI; yerel tam koşularda dağılım şansıyla
     yeşil). `_kosu_kaydi_sizmaz` ilkesi: her test kayıtları kendinden ÖNCEKİ hâline YERİNDE geri alarak biter (modül İÇE
-    AKTARILMAZ, `monkeypatch` istenmez). Kapı: backend/server/tests/test_CT3b_ai_pro_surus_muhasebesi_testler_arasi_SIZMAZ.py"""
-    m = sys.modules.get("pemf_backend.ai.ai_pro_surus_muhasebesi")
+    AKTARILMAZ, `monkeypatch` istenmez). Kapı: backend/server/tests/test_CT3b_ai_pro_drive_accounting_no_test_leak.py"""
+    m = sys.modules.get("pemf_backend.ai.ai_pro_drive_accounting")
     once = {k: dict(v) for k, v in m._kayitlar.items()} if m is not None else {}
     yield
-    m = sys.modules.get("pemf_backend.ai.ai_pro_surus_muhasebesi")
+    m = sys.modules.get("pemf_backend.ai.ai_pro_drive_accounting")
     if m is None:
         return
     with m._kilit:
@@ -586,7 +586,7 @@ def _ai_pro_surus_muhasebesi_sizmaz():
 # YERİNDE geri alınır VE o test KIRMIZI olur (sızıntı görünür kalsın; D0Ö.11 deseni). Testin başında zaten olanlara (modül
 # fikstürü) dokunulmaz. Bilinçli sızdıran tek yer meta kapının 1. kolu: `operator_sizintisi_beklenir` işareti (yalnız
 # kırmızıyı kaldırır, geri alma aynen). Tekil kurulmamışsa boş; okunamazsa o test için karar verilmez.
-# Kapı: backend/server/tests/test_operator_kaydi_testler_arasi_SIZMAZ_OA24.py
+# Kapı: backend/server/tests/test_operator_record_no_test_leak_OA24.py
 _OPERATOR_SIZINTI_KAYDI: list = []
 
 
@@ -618,7 +618,7 @@ def _operator_sizintisini_geri_al(once, request, kapsam: str) -> None:
     if sonra is None:
         # ⚠️ C2-3.5 (2-C incelemesi A3): sonda okunamayan DB "karar yok" DEĞİL — test operatör bırakıp DB'yi kilitli bırakınca gözcü
         # sessiz kalıyor, sızıntı sonraki testlere geçiyordu (ölçüldü). Geri alma yapılamaz; test KIRMIZI olur (işaret yalnız kırmızıyı kaldırır).
-        # Kapı: backend/server/tests/test_operator_gozcusu_KILITLI_DB_de_SESSIZ_KALMAZ_C2_3_5.py
+        # Kapı: backend/server/tests/test_operator_watcher_not_silent_on_locked_DB_C2_3_5.py
         beklenen = request.node.get_closest_marker("operator_sizintisi_beklenir") is not None
         _OPERATOR_SIZINTI_KAYDI.append((request.node.nodeid, kapsam, ("<auth DB okunamadı>",), beklenen))
         if not beklenen:
@@ -666,7 +666,7 @@ def _operator_kaydi_dosyadan_sizmaz(request):
 # yolunu sınayan testler sayacı açıkça sıfırlar (tests/test_KI1_*). Modül içe aktarılmadıysa dokunulmaz (hafif).
 @pytest.fixture(autouse=True)
 def _kabin_isaret_durumu_sizmaz():
-    m = sys.modules.get("pemf_backend.cabin.kabin_isaret_konumu")
+    m = sys.modules.get("pemf_backend.cabin.cabin_marker_pos")
     if m is not None:
         import time as _time
 
@@ -688,11 +688,11 @@ def _ai_pro_kapi_ardisik_sizmaz():
 
 
 # ⚠️ D5 (ortam sızıntısı envanteri · D1B gözcü eklentisi): `PEMF_*` ortam değişkenleri süreç-tekildir; bir test dosyası `os.environ`a
-# DOĞRUDAN yazıp bırakırsa sonraki dosyalar o kipte koşar — ölçüldü: `test_jeton_kullandikca_ode` → `PEMF_JETON_ENFORCED=1` +
-# `PEMF_JETON_BORC_TAVANI`; `test_jeton_yoneticisi` → `PEMF_JETON_ENFORCED`; `test_kesif_gercek_port` → `PEMF_API_PORT=8123`
+# DOĞRUDAN yazıp bırakırsa sonraki dosyalar o kipte koşar — ölçüldü: `test_token_pay_as_you_go` → `PEMF_JETON_ENFORCED=1` +
+# `PEMF_JETON_BORC_TAVANI`; `test_token_manager` → `PEMF_JETON_ENFORCED`; `test_discovery_port` → `PEMF_API_PORT=8123`
 # (değişken yokken `monkeypatch.delenv(raising=False)` geri yüklenecek bir şey kaydetmez). Dosya sonunda `PEMF_*` kümesi başlangıçtakiyle
 # aynı değilse eski hâline döndürülür ve dosya KIRMIZI olur (son testin söküm hatası). Değerler yazılmaz (sır olabilir), yalnız adlar.
-# Kapı: tools/ci/tests/test_PEMF_ortami_dosyadan_SIZMAZ_gozcusu_D5.py
+# Kapı: tools/ci/tests/test_PEMF_env_no_leak_from_file_watcher_D5.py
 def _pemf_ortami() -> dict:
     return {k: v for k, v in os.environ.items() if k.upper().startswith("PEMF_")}
 
@@ -732,7 +732,7 @@ def _pemf_ortami_dosyadan_sizmaz():
 #     (C düzeyi `_socket`) + asyncio IocpProactor.connect/sendto (Windows'ta ConnectEx/WSASendTo
 #     `socket.*`'a uğramaz, audit olayı da üretmez — bu yama kurulamazsa conftest DÜŞER).
 # ⚠️ KAPSAM: yalnız bu pytest süreci; alt süreçler bekçiyi MİRAS ALMAZ (yalnız env'i alır).
-# Kapı: backend/server/tests/test_ag_yalitimi.py
+# Kapı: backend/server/tests/test_net_sandbox.py
 os.environ["PEMF_CLOUD_PROVISION_PATH"] = str(_OTURUM_IZOLE / "YOK_cloud_mqtt_provision.json")
 for _ad in ("PEMF_MQTT_CLOUD_HOST", "PEMF_MQTT_CLOUD_PORT", "PEMF_MQTT_CLOUD_USER", "PEMF_MQTT_CLOUD_PASS"):
     os.environ.pop(_ad, None)
@@ -941,7 +941,7 @@ def _bulut_provizyonu_yok_kalir():
 # kapsamlı bir `with TestClient` fixture'ı da korunur (fonksiyon kapsamlı yama ondan SONRA kurulurdu).
 # mDNS'i SINAYAN testler `start_mdns`/`get_shared_zeroconf`'u, watchdog'u sınayanlar döngüyü doğrudan
 # (sınırlı turla) çağırır. Ad değişirse `setattr` YÜKSEK SESLE düşer (korumasız süit sessizce koşmasın).
-# Kapılar: backend/server/tests/test_lifespan_mdns_kaydi.py, backend/server/tests/test_session_watchdog.py (kablolama)
+# Kapılar: backend/server/tests/test_lifespan_mdns_entry.py, backend/server/tests/test_session_watchdog.py (kablolama)
 _MDNS_ENGELLENEN: list = []
 _ARKA_PLAN_ENGELLENEN: list = []
 _GERCEK_ARKA_PLAN_BASLATICI = None  # kablolama testi gerçek başlatıcıyı Thread kaydediciyle çağırır
@@ -997,7 +997,7 @@ def _gercek_kurulumu_koru(tmp_path):
     yukarıda anlattığı hasarın aynısı, farklı bir kapıdan.
     ÇÖZÜM: koruma artık KENDİ `MonkeyPatch` örneğini kullanır. Testin `undo()`su ona
     erişemez; koruma yalnız bu fixture'ın teardown'ında kalkar.
-    (Tekrarını `test_veri_dizini_izolasyonu.py` kilitliyor.)
+    (Tekrarını `test_data_dir_isolation.py` kilitliyor.)
     """
     izole = tmp_path / "_izole_appdata"
     (izole / "PEMF_GUI").mkdir(parents=True, exist_ok=True)
@@ -1079,8 +1079,8 @@ def _masaustunu_koru(tmp_path):
 
     `/session/start` yolundan geçen her test `api_server._seans_alan` SINGLETON'ını
     tetikliyor, o da `masaustu_dizini()` → `~/Desktop` çözüp oraya GERÇEKTEN dosya
-    yazıyordu. Kendi fixture'ında yolu yamalayan iki test (`test_seans_alan_kaydi`,
-    `test_seans_yogunluk_uctan_uca`) temizdi; DİĞER HEPSİ sızdırıyordu.
+    yazıyordu. Kendi fixture'ında yolu yamalayan iki test (`test_session_field_log`,
+    `test_session_intensity_e2e`) temizdi; DİĞER HEPSİ sızdırıyordu.
 
     ===========================================================================
     ⚠️ NEDEN `_gercek_kurulumu_koru` BUNU YAKALAMADI
@@ -1095,11 +1095,11 @@ def _masaustunu_koru(tmp_path):
     ===========================================================================
     Tek satırda her `~` kullanıcısını (CSV + PDF + gelecekteki her yazıcı) kapatırdı
     ama İKİ ZARARI ölçüldü:
-      1. `test_veri_dizini_izolasyonu.py` GERÇEK `~/.pemf_gui`ye bakarak sızıntı arar.
+      1. `test_data_dir_isolation.py` GERÇEK `~/.pemf_gui`ye bakarak sızıntı arar.
          `~` sahteye çevrilseydi o kapı izole dizini ölçer ve SESSİZCE sahte-yeşile
          dönerdi — var olan bir korumayı hadım etmek, yeni bir koruma eklemekten
          daha pahalıdır.
-      2. `test_gitleaks_config_derlenir.py` gitleaks ikilisini `Path.home()/.cache`
+      2. `test_gitleaks_config_compiles.py` gitleaks ikilisini `Path.home()/.cache`
          altında arar; bulamazsa kapı işlevsizleşir.
     Bu yüzden `~` DOKUNULMADAN kalır; yalnız masaüstüne YAZAN uçlar yönlendirilir.
 
@@ -1107,12 +1107,12 @@ def _masaustunu_koru(tmp_path):
     NEDEN MODÜL NİTELİĞİ YAMANIYOR (import edilmiş ada DEĞİL)
     ===========================================================================
     `seans_basladi()` her çağrıda modül globalinden `masaustu_dizini()` okur → yama
-    etkilidir. Buna karşılık `test_seans_alan_kaydi.py` fonksiyonu `from ... import`
+    etkilidir. Buna karşılık `test_session_field_log.py` fonksiyonu `from ... import`
     ile ALMIŞTIR; o bağ import anında kurulduğu için ORİJİNALİ gösterir ve
     `systemprofile` davranışını sınayan kapı BOZULMADAN çalışmaya devam eder.
     (İkisi de ölçüldü.)
 
-    Kapı: `backend/server/tests/test_masaustu_sizintisi.py` — bu fixture kaldırılırsa KIRMIZI.
+    Kapı: `backend/server/tests/test_desktop_leak.py` — bu fixture kaldırılırsa KIRMIZI.
 
     ⚠️ INC-D-77: test bitince süreç geneli kayıt da KAPANIR. Yol sahte olsa da açık kalan kayıt sonraki teste sızıyor, onun ilk
     seans kapanışı "Seans alan kaydı … yazıldı" iletisini yayımlıyordu (sıraya bağlı kırmızı); açık CSV tmp dizinini de kilitler.
@@ -1123,7 +1123,7 @@ def _masaustunu_koru(tmp_path):
     kayit = None
 
     try:
-        import pemf_backend.session.seans_alan_kaydi as _sak
+        import pemf_backend.session.session_field_log as _sak
 
         kayit = _sak.seans_alan_kaydi
 
@@ -1132,7 +1132,7 @@ def _masaustunu_koru(tmp_path):
         # KENDİ SAHTESİNİ doğrulaması olurdu.
         # ⚠️ Fonksiyon GÖVDESİNDE `from ... import masaustu_dizini` yapmak YETMEZ:
         # o satır test sırasında koşar ve YAMALI niteliği alır (ölçüldü). Yalnız
-        # MODÜL SEVİYESİNDE import eden dosyalar (test_seans_alan_kaydi.py)
+        # MODÜL SEVİYESİNDE import eden dosyalar (test_session_field_log.py)
         # orijinale bağlı kalır — çünkü o bağ toplama anında kurulur.
         mp.setattr(_sak, "_orijinal_masaustu_dizini", _sak.masaustu_dizini, raising=False)
         mp.setattr(_sak, "masaustu_dizini", lambda: (hedef, "test izolasyonu"), raising=False)
@@ -1251,7 +1251,7 @@ def _broker_kimlik_sondasini_durdur():
     ⚠️ H-8.1 (1-H incelemesi, 1-H §8 #11): modül İÇE AKTARILMAZ, yalnız `sys.modules`'tan okunur — yıkımdaki try/except'li
     `from pemf_backend.api import api_server` modül yüklü değilse onu YÜKLER (bugün `_lifespan_yan_etkilerini_engelle` oturum
     kurulumunda zaten yüklüyor; yıkım bunu varsaymamalı). Kapı alt süreçte:
-    tools/ci/tests/test_conftest_yikimi_api_server_YUKLEMEZ_H81.py. Modül yüklenmediyse sonda da başlamamıştır."""
+    tools/ci/tests/test_conftest_teardown_no_api_server_H81.py. Modül yüklenmediyse sonda da başlamamıştır."""
     yield
     _api = sys.modules.get("pemf_backend.api.api_server")
     dur = getattr(_api, "_sonda_dur", None) if _api is not None else None
@@ -1274,7 +1274,7 @@ def _broker_kimlik_sondasini_durdur():
 # beklemesi döngünün BİTTİĞİNİ göstermez (bayrak durdurmada hemen iner, iş parçacığı bir tur daha yaşar).
 # Yıkımda (testin kendi fikstürleri ve monkeypatch geri alındıktan SONRA): yaşayan döngü durdurulur, beklenir (kapanış
 # yan etkisi BU testin yıkımında olur, sonrakine taşınmaz) ve test KIRMIZI yapılır — test döngüsünü kendisi beklemeli
-# (`ai_pro_aparati.dongu_bitir`). Modül içe AKTARILMAZ (H-8.1 dersi), yalnız `sys.modules`'tan okunur.
+# (`ai_pro_rig.dongu_bitir`). Modül içe AKTARILMAZ (H-8.1 dersi), yalnız `sys.modules`'tan okunur.
 AI_PRO_DONGU_ADI = "ai-pro-dongu"
 
 
@@ -1292,7 +1292,7 @@ def ai_pro_dongu_sizinti_sorunu(air, is_parcaciklari, bekle: float = 10.0) -> st
     return (
         f"O-A2-K.1: '{AI_PRO_DONGU_ADI}' iş parçacığı test sonunda YAŞIYORDU ({len(canli)}; beklemeden sonra {kalan}) — "
         "kapanışı sonraki testin süreç geneli durumunu (E bağlamı, seans) değiştirir; test döngüyü durdurup BEKLEMELİ "
-        "(`ai_pro_aparati.dongu_bitir`)"
+        "(`ai_pro_rig.dongu_bitir`)"
     )
 
 
@@ -1307,10 +1307,10 @@ def _ai_pro_dongusu_sizmaz():
 # ── D1.41 · B-10.243 · B-10.257: SEANS ve WATCHDOG NÖBETİ (ack bekçisi deseni) ─────────────────────────
 #
 # ÖLÇÜLEN (2026-10-01, tam süit + tanı eklentisi): 16 test `_active_session["is_active"]=True` bırakıyordu
-# (test_session_lifecycle 6 · test_session_stop_dogrulama 9 · test_live_state 1) — sonraki dosyanın ilk
+# (test_session_lifecycle 6 · test_session_stop_verify 9 · test_live_state 1) — sonraki dosyanın ilk
 # seans testi 409 alır ve "kararsız test" sanılır; süre-watchdog'u (bobini süre dolunca durduran TEK yazılım
 # mekanizması) çalışıyorsa ARTIK BAŞKA bir testin seansını durdurur. Süreç geneli `time.sleep` yaması
-# (test_sim_GERCEGI_ASMAZ, B-10.257) ise o an uyuyan `session-watchdog`u KeyboardInterrupt ile öldürüyordu.
+# (test_sim_within_truth, B-10.257) ise o an uyuyan `session-watchdog`u KeyboardInterrupt ile öldürüyordu.
 # Arka plan iş parçacıkları bugün süitte BAŞLAMIYOR (ölçüldü: `_bg_threads_started` hiçbir testte True
 # değil) — ikinci kol bugün uykuda ama başlatan bir test eklendiğinde geçerlidir.
 _WATCHDOG_OLUMU_BILDIRILDI = {"evet": False}
@@ -1377,7 +1377,7 @@ def _seans_ve_watchdog_nobeti():
         _UYKU_OLUMU_BILDIRILDI["evet"] = True
         sorunlar.append(
             "süreç geneli `time.sleep` yaması UYUYAN iş parçacığını öldürdü (nobetci-uyku) — yamayı iş parçacığına "
-            "yerel yap (`dongu_tek_tur.bir_tur_kos`)"
+            "yerel yap (`loop_one_turn.bir_tur_kos`)"
         )
     api = sys.modules.get("pemf_backend.api.api_server")
     if api is not None:
@@ -1400,7 +1400,7 @@ def _acl_kilitli_duz_metin_yedek_ARTIGI_kalmaz(request):
     yield
     if tmp is None:
         return
-    from pemf_testkit.acl_artik_temizligi import acl_kilitli_artiklari_temizle
+    from pemf_testkit.acl_residue_cleanup import acl_kilitli_artiklari_temizle
 
     kalan = acl_kilitli_artiklari_temizle(tmp)
     if kalan:
