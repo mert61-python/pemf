@@ -194,6 +194,15 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(startDisabled(u)).toBe(false);
   });
 
+  it("doz kutuları başlık iki satıra inse de aynı hizada (s. 175); hata yazısı varken üstten hizalı kalır", async () => {
+    const u = await open();
+    await press(u, "kontrol-hedef-0");
+    const level = () => (StyleSheet.flatten(u.getByTestId("kontrol-doz-kutulari").props.style) as { alignItems?: string }).alignItems;
+    expect(level()).toBe("flex-end");
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "0"); });
+    expect([u.queryByTestId("kontrol-kutu-hatasi"), level()]).toEqual([expect.anything(), undefined]);
+  });
+
   it.each([
     ["researcher", "Önce örnek ve seans hedefi seçin.", "Önce örnek seçin."],
     ["pet_owner", "Önce hayvanınızı ve seans hedefini seçin.", "Önce hayvanınızı seçin."],

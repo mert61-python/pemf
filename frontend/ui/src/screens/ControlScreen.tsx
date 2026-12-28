@@ -1110,11 +1110,12 @@ export function ControlScreen() {
   );
   // Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir.
   const hedefBolumu = design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>;
+  const sureHatasi = autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null;
   const dozKutulari = (
     <>
       {/* DA-07: doz hedefle gelir (öneri uçuştayken de yazılabilir). Genişte kutular baştan görünür ama hedef seçilmeden yazılamaz. */}
       {hedefYok && !yanYana ? null : (
-        <View style={styles.wrap}>
+        <View style={[styles.wrap, sureHatasi === null && styles.boxesLevel]} testID="kontrol-doz-kutulari">
           <ParamField style={kutuEni} label={t("kontrol.panel.frekansHz")} unit="Hz" value={autoFreq} editable={!hedefYok} onChangeText={elleDegis("freq", setAutoFreq)} />
           <ParamField style={kutuEni} label={t("kontrol.panel.dutyYuzde")} unit="%" value={autoDuty} editable={!hedefYok} onChangeText={elleDegis("duty", setAutoDuty)} />
           {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
@@ -1126,7 +1127,7 @@ export function ControlScreen() {
             onChangeText={elleDegis("intensity", setAutoIntensity)} />
           <ParamField style={kutuEni} label={t("kontrol.panel.sureDk")} unit={t("kontrol.sinir.birimDk")} value={autoDuration} editable={!hedefYok}
             onChangeText={elleDegis("duration", setAutoDuration)}
-            hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
+            hata={sureHatasi} />
         </View>
       )}
       {hedefYok && yanYana ? <InfoLine text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
@@ -1627,6 +1628,8 @@ const createStyles = (d: Design) =>
     bare: { gap: d.space.lg },
     inset: { paddingHorizontal: d.layout.pad, paddingVertical: d.space.md },
     wrap: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    // Yanındakinin başlığı iki satıra inse de kutular aynı hizada (s. 175); hata yazısı varken üstten hizalı.
+    boxesLevel: { alignItems: "flex-end" },
     quarter: { flexGrow: 1, flexBasis: "22%", minWidth: 110 },
     halfWidth: { flexGrow: 1, flexBasis: "45%", minWidth: 110 },
     target: {
