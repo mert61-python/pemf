@@ -62,6 +62,7 @@
     "pasifPinGir": "Enter the 6-digit PIN.",
     "pin": "PIN",
     "pinDegistir": "Change PIN",
+    "pinDegistirAciklama": "This changes the PIN of {{email}} on this device. Enter your current PIN first, then the new one.",
     "pinDegistirEtiketi": "Change PIN",
     "pinHatali": "Incorrect PIN.",
     "pinYer": "6-digit PIN",

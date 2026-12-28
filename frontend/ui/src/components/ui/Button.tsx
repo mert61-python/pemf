@@ -4,6 +4,7 @@ import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, Vie
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { colors, radius, spacing, typography, rs, rf, gradients, motion, elevation, touch } from "@/theme/tokens";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 type ButtonVariant = "primary" | "danger" | "success" | "secondary" | "ghost";
@@ -64,6 +65,7 @@ export function Button({
     }).start();
   };
 
+  const fontScaleKey = useFontScaleKey();
   const handlePress = () => {
     const now = Date.now();
     // #120: çift-tık guard'ı YALNIZ AYNI eylem için (idempotent submit). onPress KİMLİĞİ değiştiyse
@@ -129,6 +131,7 @@ export function Button({
         {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
             ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
         <Text
+          key={fontScaleKey}
           style={[styles.label, LABEL[size], variant === "ghost" && styles.ghostLabel, variant === "secondary" && styles.secondaryLabel]}
           numberOfLines={2}
           adjustsFontSizeToFit

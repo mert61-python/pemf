@@ -62,6 +62,7 @@
     "pasifPinGir": "6 haneli PIN'i girin.",
     "pin": "PIN",
     "pinDegistir": "PIN'i Değiştir",
+    "pinDegistirAciklama": "{{email}} hesabının bu cihazdaki PIN'i değişir. Önce şimdiki PIN'inizi, sonra yeni PIN'i yazın.",
     "pinDegistirEtiketi": "PIN'i değiştir",
     "pinHatali": "PIN hatalı.",
     "pinYer": "6 haneli PIN",

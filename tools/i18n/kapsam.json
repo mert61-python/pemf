@@ -208,7 +208,7 @@
    "aciklama": "ACİL DURDUR, mandal bandı, seans ilerleme, söküm koruması, ana ekran (KRİTİK)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 23
   },
   {
    "ad": "arayuz-06a-ai-hub",
@@ -2869,6 +2869,28 @@
      ]
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useFontScaleKey.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/measureText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/utils/pairingQr.ts": {

@@ -8,6 +8,7 @@ import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
@@ -198,6 +199,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
+  const fontScaleKey = useFontScaleKey();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
   // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
@@ -820,7 +822,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               testID="menu-daha-fazla"
             >
               <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
-              <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
+              <Text key={fontScaleKey} style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -910,6 +912,8 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
   icon: LucideIcon; active: boolean; compact: boolean; rail?: boolean; danger?: boolean; onPress: () => void;
 }) {
   const tint = danger ? colors.danger : active ? colors.primary : colors.textMuted;
+  const fontScaleKey = useFontScaleKey();
+  const shrinks = compact === true && Platform.OS !== "web" && !/\s/.test(text ?? label);
   return (
     <Pressable
       accessibilityLabel={label}
@@ -927,13 +931,17 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
       <Icon size={18} color={tint} />
       {/* UX-108 (yan telefon 824×384: "yazısız 7 simgelik sütun"): rayda da ad yazılır — kısa ad, ortalı, iki satıra iner (kesilmez). */}
       <Text
+        key={fontScaleKey}
         style={[
           compact ? styles.bottomLabel : rail ? styles.railLabel : styles.navLabel,
           active && styles.navLabelActive,
           danger && { color: colors.danger },
         ]}
         // SHP-13 e + SHP-20: ad iki satıra iner, kesilmez ("Daha Fa…", büyük yazıda "Ana Ekra…"); BG72: kenar çubuğunda da ("Experiment (AI …").
-        numberOfLines={2}
+        // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
+        numberOfLines={shrinks ? 1 : 2}
+        adjustsFontSizeToFit={shrinks}
+        minimumFontScale={0.7}
       >
         {text ?? label}
       </Text>
