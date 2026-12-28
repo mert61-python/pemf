@@ -144,6 +144,13 @@ describe("UX-024 — hasta sayfası", () => {
     expect(mockApiGet.mock.calls.some((c) => String(c[0]).startsWith("/history/"))).toBe(false);
   });
 
+  it.each([["veteriner", VET], ["ev sahibi", SAHIP]] as const)("yaş ve kilo sayfada BİR kez yazar (%s)", async (_ad, kip) => {
+    const u = await ekran(kip);
+    await ac(u);
+    const sayfa = within(u.getByTestId("hasta-sayfasi"));
+    for (const metin of [/4 kg/, /3 yıl/]) expect(sayfa.getAllByText(metin)).toHaveLength(1);
+  });
+
   it("araştırma: Grup / Not satırları; seans yok ve yüklenemedi iletileri", async () => {
     mockSeanslar = [];
     const u = await ekran(ARASTIRMA);
