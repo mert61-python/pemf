@@ -184,12 +184,21 @@ def kilit():
 
 @pytest.fixture
 def hizli(monkeypatch):
-    """Modülün `time` / `gc` adları: bekleme sayılır (gerçek uyku YOK), gc sayılır."""
+    """Modülün `time` / `gc` adları: bekleme sayılır (gerçek uyku YOK), gc sayılır. DS2: toplamadan ÖNCE dondurulanlar çözülür (yoksa model
+    yüklemesinde dondurulan yetim bağlantı toplanmaz) → çözülmeden yapılan toplama sayılmaz."""
     uykular: list = []
     gcler: list = []
     zaman = types.SimpleNamespace(sleep=uykular.append, strftime=time.strftime, time=time.time)
     monkeypatch.setattr(su, "time", zaman)
-    monkeypatch.setattr(su, "gc", types.SimpleNamespace(collect=lambda: gcler.append(1) or 0))
+    cozuldu: list = []
+
+    def _topla():
+        if cozuldu:
+            cozuldu.clear()
+            gcler.append(1)
+        return 0
+
+    monkeypatch.setattr(su, "gc", types.SimpleNamespace(collect=_topla, unfreeze=lambda: cozuldu.append(1)))
     return types.SimpleNamespace(uykular=uykular, gcler=gcler, zaman=zaman)
 
 

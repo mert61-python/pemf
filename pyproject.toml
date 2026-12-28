@@ -241,7 +241,7 @@ show_missing = false
 # C9: `pemf_ai/oneri` (eski `ai`) bu toplamda KALIR → dışarıdakiler tek tek yazılır; yeni alt klasör buraya eklenmezse sunucu toplamına
 # girer ve %100 taban onu görür. Kapı: tools/ci/tests/test_C9_ai_ad_alani_TEK_YER.py
 omit = [
-    "*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/__init__.py",
+    "*/__pycache__/*", "*/tests/*", "tools/testkit/*", "*/pemf_ai/__init__.py", "*/pemf_ai/loading_gc.py",
     "*/pemf_ai/cat_disease/*", "*/pemf_ai/cat_landmark/*", "*/pemf_ai/cat_segmentation/*", "*/pemf_ai/cat_thermal/*",
     "*/pemf_ai/cv_ortak/*", "*/pemf_ai/feline_reticulocytes/*", "*/pemf_ai/inference_cat_organ/*", "*/pemf_ai/inference_cat_sound/*",
     "*/pemf_ai/inference_em_fantom/*", "*/pemf_ai/inference_human_kidney_ct/*", "*/pemf_ai/inference_human_kidney_disease/*",

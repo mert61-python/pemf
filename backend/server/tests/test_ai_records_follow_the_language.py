@@ -3,11 +3,12 @@
 
 from __future__ import annotations
 
-import io
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+
+from pemf_testkit import capraz
 
 EN = {"X-PEMF-Dil": "en"}
 
@@ -80,12 +81,13 @@ def test_unknown_or_incomplete_records_keep_their_own_text(o):
 
 
 def test_the_english_pdf_has_the_english_name_and_result(o):
-    pypdf = pytest.importorskip("pypdf")
+    fitz = capraz.paket_yoksa_atla("fitz", sebep="PyMuPDF yok")
     rid = _add(
         o, "landmark", "Yüz Ağrısı Skoru (FGS)", "FGS 1/10 (Ağrı yok)", {"fgs_total": 1, "pain_level": "No Pain"}
     )
     r = o.c.get(f"/api/ai/log/{rid}/pdf", headers=EN)
     assert r.status_code == 200
-    text = "\n".join(p.extract_text() for p in pypdf.PdfReader(io.BytesIO(r.content)).pages)
+    with fitz.open(stream=r.content, filetype="pdf") as d:
+        text = "\n".join(p.get_text() for p in d)
     assert "Facial Pain Score (FGS)" in text and "FGS 1/10 (No pain)" in text
     assert "Yüz Ağrısı" not in text and "Ağrı yok" not in text

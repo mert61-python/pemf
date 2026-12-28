@@ -167,7 +167,7 @@ def test_ITHAL_ANI_sure_kapagi_kancasi_BAGLANAMAZSA_uyari(monkeypatch, caplog):
 
 def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_path, caplog):
     """Paketlenmiş simülatör `dist` varsa "/simulator"a, `frontend/dist/index.html` varsa "/"ye `OnbellekPolitikaliStatik` ile mount
-    (api_server.py:7894-7908); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
+    (arayüz kökü onun alt sınıfı `UygulamaKoku` ile); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
     "Frontend derlemesi bulunamadı!" uyarısı."""
     from pemf_backend.api import api_server as a
 
@@ -178,6 +178,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     def _yol(*p):
         return tmp_path.joinpath(*p)
 
+    assert issubclass(a.UygulamaKoku, a.OnbellekPolitikaliStatik), "arayüz kökü önbellek politikasını yitirdi"
     app = _App()
     # C0 (istem 91): paket içi yerler tek tablodan (`common/paket_yollari`) — değerler bugünküyle AYNI kalmalı
     assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-terapi-simülatörü/dist", "frontend/dist")
@@ -191,7 +192,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
             str(tmp_path / "dema-terapi-simülatörü/dist"),
             "simulator",
         ),
-        ("mount", "/", "OnbellekPolitikaliStatik", str(tmp_path / "frontend" / "dist"), "frontend"),
+        ("mount", "/", "UygulamaKoku", str(tmp_path / "frontend" / "dist"), "frontend"),
     ]
 
     yedek = tmp_path / "ikinci"
@@ -200,7 +201,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
     (yedek / "frontend_temp" / "index.html").write_text("<!doctype html>", encoding="utf-8")
     app2 = _App()
     _kos(a, "frontend_candidates = [", 3, app=app2, packaged_resource_path=lambda *p: yedek.joinpath(*p))
-    assert app2.cagri == [("mount", "/", "OnbellekPolitikaliStatik", str(yedek / "frontend_temp"), "frontend")]
+    assert app2.cagri == [("mount", "/", "UygulamaKoku", str(yedek / "frontend_temp"), "frontend")]
 
     bos = _App()
     caplog.set_level(logging.WARNING)

@@ -15,6 +15,7 @@ from pemf_ai.inference_paper_dilek_hoca import inference_paper_dilek_hoca as m
 
 @pytest.fixture(autouse=True)
 def _restore_gc():
+    gc.unfreeze()  # aynı süreçte önce koşan bir test gerçek modeli yüklemiş olabilir
     yield
     gc.enable()
     gc.unfreeze()
@@ -39,6 +40,7 @@ def _full_collections(action) -> int:
         if phase == "start" and info["generation"] == 2:
             seen.append(1)
 
+    gc.freeze()  # tam toplama "yeni nesne > yaşayanların dörtte biri" iken koşar: süitin o ana dek biriktirdiği yığın eşiği yükseltmesin
     gc.collect()
     gc.callbacks.append(note)
     try:
@@ -65,7 +67,10 @@ def test_loading_the_wound_model_runs_no_full_collection(monkeypatch, path, tmp_
     monkeypatch.setattr(m, "_PREDICTOR_CACHE", {})
     assert _full_collections(lambda: kept.append(_many_objects())) > 0, "düzenek toplamayı tetiklemiyor"
 
+    frozen_before = []
+
     def load():
+        frozen_before.append(gc.get_freeze_count())
         if path == "isit":
             assert m.isit() == "cpu"
             return
@@ -79,7 +84,9 @@ def test_loading_the_wound_model_runs_no_full_collection(monkeypatch, path, tmp_
 
     assert _full_collections(load) == 0
     assert gc.isenabled(), "toplama açık bırakılmadı"
-    assert gc.get_freeze_count() > 400_000, "yüklenen nesneler taranmaya devam ediyor (ilk toplama hepsini tarar)"
+    assert gc.get_freeze_count() - frozen_before[0] >= 390_000, (
+        "yüklenen nesneler taranmaya devam ediyor (ilk toplama hepsini tarar)"
+    )
 
 
 def test_a_failed_load_restores_collection(monkeypatch):

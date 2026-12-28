@@ -15,6 +15,14 @@ from fastapi.testclient import TestClient
 YEREL = ("127.0.0.1", 52611)
 
 
+@pytest.fixture(autouse=True)
+def _son_bilinen_kod_yok(monkeypatch):
+    """DS-14: okunamayan kodun yerine SON BİLİNEN kod gösterilir; buradaki sözleşme "hiç okunmadıysa kod yok" → her test boş başlar."""
+    from pemf_backend.api import system_router
+
+    monkeypatch.setattr(system_router, "_eslesme_son", (-1, None))
+
+
 def _kod_okuyucu(kayit: list):
     def _oku():
         try:

@@ -133,14 +133,21 @@ def dns(monkeypatch, tmp_path):
 def test_seans_dongusu_hedef_kaybi_STOP_HATASI_kendi_dalinda_yutulur_dongu_SURER_kapanis_STOP_gider(
     dns, monkeypatch, caplog
 ):
-    """4 tur, hedef her turda kayıp; 3. ve 4. turda STOP yardımcısı (donanım çekirdeği okunamaz) yükselir → her biri
-    "AI Pro: hedef-kayip STOP hatasi" (RuntimeError) olarak yutulur, "AI Loop iteration error" YOK; 4 tur tamamlanır
-    (uyku 4×); hiçbir bobin START almaz; kapanışta stop_all 1×, seans pasif, kamera bırakılır, bayrak iner."""
+    """4 tur, hedef her turda kayıp; 3. ve 4. turda STOP yardımcısı yükselir → her biri kendi dalında (RuntimeError) yutulur,
+    "AI Loop iteration error" YOK; 4 tur tamamlanır (uyku 4×); hiçbir bobin START almaz; kapanışta donanım çekirdeği de okunamaz
+    ama stop_all YİNE 1× (yazım izi STOP'u kapılamaz), seans pasif, kamera bırakılır, bayrak iner."""
     from pemf_backend.ai import ai_pro_hedef
     from pemf_backend.device import estop_mandali
 
     hw = _CekirdegiKirikDonanim()
     monkeypatch.setattr(dns.api.state, "hardware", hw)
+    yardimci = []
+
+    def _stop_yardimcisi(bobinler, *a, **k):
+        yardimci.append(list(bobinler))
+        raise RuntimeError("seri çekirdek yeniden başlatılıyor")
+
+    monkeypatch.setattr(dns.api, "_stop_session_coils", _stop_yardimcisi)
     ap.muhurlu_seans_yaz(dns.api, onay_hedefi=2)
     monkeypatch.setattr(ai_pro_hedef.KediSaglayici, "yukle", lambda self: None)
     lokal = {"n": 0}
@@ -189,7 +196,8 @@ def test_seans_dongusu_hedef_kaybi_STOP_HATASI_kendi_dalinda_yutulur_dongu_SURER
     ], [r.getMessage() for r in caplog.records]
     for r in stop_hatalari:
         assert r.exc_info and r.exc_info[0] is RuntimeError and "seri çekirdek" in str(r.exc_info[1])
-    assert hw.core_okuma == 2
+    assert yardimci == [list(range(1, 8))] * 2
+    assert hw.core_okuma == 1, "kapanış yazım izini okumayı denedi (okunamadı) — STOP yine gitti (aşağıda)"
     assert not [r for r in caplog.records if "AI Loop iteration error" in r.getMessage()]
     assert lokal["n"] == 4 and len(uykular) == 4
     assert [c for c, s in hw.cagri if s] == []
