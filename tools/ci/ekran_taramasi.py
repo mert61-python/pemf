@@ -53,7 +53,7 @@ KALICI_TURLER = {"hekim-iki-dokunus": "Y578", "kart-binen": "INC-A-79"}
 #: INC-A-79 (Y743): yalnız BOŞTA ölçülebilen görünüm (`--bosta`) — Ana Ekran, "Ayrıntı" açık — ve boyutları (en dar + geniş telefon).
 BOSTA_EKRANLAR = ["dashboard/ayrinti"]
 BOSTA_BOYUTLAR = [("telefon", 360, 800), ("telefon-genis", 412, 915)]
-#: Veteriner profilinin 17 görünümü: 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
+#: Veteriner profilinin 17 görünümü (+ aşağıda 5 açılan görünüm): 9 rota (RouteKey — AppShell `menu-<rota>` testID'leri) + B4 Geçmiş'in yapay zekâ SEKMESİ (`rota/sekme`:
 #: önce `menu-<rota>`, sonra ekran içi `<rota>-sekme-<sekme>` — eski `ai_history` ekranı artık Geçmiş'in sekmesi, ölçüden düşmesin).
 EKRANLAR = [
     "ai",
@@ -80,6 +80,17 @@ EKRANLAR = [
     "settings/hakkinda",
     "settings/servis",
 ]
+#: DS-20 (INC-D-74 TD-3): dokununca AÇILAN görünümler (`görünüm+adım`) — açık menü, hasta sayfası, "Seç" kipi. Kapalıyken DOM'da yoktur; tarama
+#: yalnız sekmelere bastığı için hiçbir boyutta ölçülmüyordu ve taban "düzelmiş" diyordu. Adım: (basılacak testID, açıldığını kanıtlayan testID);
+#: sonu `*` olan kimlik ÖNEK'tir (satır başına kimlik: ilk satır). Açılmazsa çıkış 2. Her görünüm Ana Ekran'dan yeniden girilerek ölçülür.
+ACILANLAR = {
+    "gecmis+disaAktar": ("gecmis-disa-aktar", "gecmis-disa-aktar-menu"),
+    "gecmis+satirMenusu": ("gecmis-diger-*", "gecmis-diger-menu-*"),
+    "gecmis+sec": ("gecmis-secim-kipi", "gecmis-secim-cubugu"),
+    "gecmis/yapayZeka+sec": ("ai-secim-kipi", "ai-secim-cubugu"),
+    "patients+hastaSayfasi": ("hasta-kart-*", "hasta-sayfasi"),
+}
+EKRANLAR += list(ACILANLAR)
 #: Ekran içi alt görünüm kimliği (rota → desen); verilmeyen rotada `<rota>-sekme-<alt>` (B4 Geçmiş).
 ALT_KIMLIK = {"settings": "ayar-bolum-{}", "control": "kontrol-sekme-{}", "dashboard": "ana-{}"}
 
@@ -93,6 +104,9 @@ PROFIL_ANAHTARI = ("giris", "hosGeldin.veterinerProfilEtiketi")
 
 #: testID ile tıklama (react-native-web testID → `data-testid`).
 TIK_KIMLIK = r"""((k) => { const e = document.querySelector('[data-testid="' + k + '"]'); if (!e) return false; e.click(); return true; })(%s)"""
+#: DS-20: `*` ile biten kimlik önektir → ilk eşleşen öğe. `true` = basılır, `false` = yalnız var mı bakılır.
+TIK_ONEK = r"""((k, bas) => { const s = k.endsWith('*') ? '[data-testid^="' + k.slice(0, -1) + '"]' : '[data-testid="' + k + '"]';
+  const e = document.querySelector(s); if (!e) return false; if (bas) e.click(); return true; })(%s, %s)"""
 #: erişim adıyla tıklama (profil kartı).
 TIK_ETIKET = r"""((a) => { for (const e of document.querySelectorAll('[aria-label]')) if (e.getAttribute('aria-label') === a) { e.click(); return true; }
   return false; })(%s)"""
@@ -257,16 +271,31 @@ def plan(ekranlar: list[str], boyutlar: list[tuple[str, int, int]] = BOYUTLAR) -
 
 def _gezinme(ek: str) -> str:
     """Kuru plan satırı: görünümün gezinme kimlikleri (`rota/sekme` → menü + ekran içi sekme)."""
-    rota, _, sekme = ek.partition("/")
-    return f"[data-testid=menu-{rota}]" + (f" › [data-testid={_alt_kimlik(rota, sekme)}]" if sekme else "")
+    taban, _, _adim = ek.partition("+")
+    rota, _, sekme = taban.partition("/")
+    yol = f"[data-testid=menu-{rota}]" + (f" › [data-testid={_alt_kimlik(rota, sekme)}]" if sekme else "")
+    return yol + (f" › [data-testid={ACILANLAR[ek][0]}]" if ek in ACILANLAR else "")
 
 
 def menuye_git(js, ek: str, bekle=None) -> bool:
     """`menu-<ek>`e tıklar. UX-072 (menü 10 → 6): seyrek ekranlar (Sensörler · Raporlar · Simülasyon) kenar çubuğunda KAPALI
     "Daha fazla" grubunun altında — kimlik yoksa grup (`menu-daha-fazla`) açılır, çizim beklenir, bir kez daha denenir. Grup da yoksa False
     (çağıran "gezinme kimliği bulunamadı" der — sahte boş ölçü olmaz). B4: `rota/sekme` önce rotaya gider, çizim beklenir, sonra ekran içi
-    sekmeye (`<rota>-sekme-<sekme>`) basar — sekme yoksa False."""
+    sekmeye (`<rota>-sekme-<sekme>`) basar — sekme yoksa False. DS-20: `görünüm+adım` önce Ana Ekran'dan geçip görünüme yeniden girer (önceki
+    adımın açık menüsü / seçim kipi kalmasın), sonra adımın öğesine basar ve açıldığını doğrular."""
     bekle = bekle or __import__("time").sleep
+    if ek in ACILANLAR:
+        bas, kanit = ACILANLAR[ek]
+        if not menuye_git(js, "dashboard", bekle):
+            return False
+        bekle(0.6)
+        if not menuye_git(js, ek.partition("+")[0], bekle):
+            return False
+        bekle(2.5)  # liste sunucudan gelir
+        if not js(TIK_ONEK % (json.dumps(bas), "true")):
+            return False
+        bekle(0.6)
+        return bool(js(TIK_ONEK % (json.dumps(kanit), "false")))
     rota, _, sekme = ek.partition("/")
     if not js(TIK_KIMLIK % json.dumps(f"menu-{rota}")):
         if not js(TIK_KIMLIK % json.dumps("menu-daha-fazla")):
@@ -368,7 +397,9 @@ def tara(
                     o["kartlar"] = js(KARTLAR)
                 sonuc.append(o)
                 png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
-                (cikti / f"{ek.replace('/', '-')}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
+                (cikti / f"{ek.replace('/', '-').replace('+', '-')}__{ad}.jpg").write_bytes(
+                    base64.b64decode(png["data"])
+                )
         return sonuc
     finally:
         br.kill()

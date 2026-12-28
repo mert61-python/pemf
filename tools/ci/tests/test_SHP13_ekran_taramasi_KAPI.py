@@ -50,11 +50,11 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
         r"export type RouteKey\s*=([^;]+);", (KOK / "frontend/ui/src/types/domain.ts").read_text(encoding="utf-8")
     ).group(1)
     for e in et.EKRANLAR:
-        assert f'"{e.split("/")[0]}"' in rota_tipi, e
+        assert f'"{re.split("[/+]", e)[0]}"' in rota_tipi, e
     # B4: ekran içi sekme görünümü (`rota/sekme`) GecmisScreen'in kalıcı sekme kimliğine ve erişim tablosundaki sekme adına bağlı
     gecmis = (KOK / "frontend/ui/src/screens/GecmisScreen.tsx").read_text(encoding="utf-8")
     erisim = (KOK / "frontend/ui/src/config/access.ts").read_text(encoding="utf-8")
-    alt = [e for e in et.EKRANLAR if "/" in e]
+    alt = [e for e in et.EKRANLAR if "/" in e and "+" not in e]
     assert alt == [
         "control/manual",
         "control/aipro",
@@ -150,7 +150,8 @@ def test_KRITIK_17_ekran_x_7_boyut_ve_profil_katalog_anahtarindan():
     # INC-A-56 (2) (Y701 · R4a16-TD-1 / BUT-1): 14 → 16 — UX-005'ten beri Kontrol "Hazır ayar" sekmesiyle açılır; Manuel (iki Başlat,
     # Parametreleri Uygula, Gelişmiş ▸, 7 bobin kartı) ve AI Pro sekmesi ölçülmüyordu. Düz `control` İLK (bellek boşken varsayılan sekme).
     # INC-A-65 (Y717): 16 → 17 — "Kayıtlı ayarım" sekmesi (SHP-24, B:G7b).
-    assert len(et.EKRANLAR) == 17 and len(set(et.EKRANLAR)) == 17
+    # DS-20 (INC-D-74 TD-3): 17 → 22 — dokununca açılan beş görünüm.
+    assert len(et.EKRANLAR) == 22 and len(set(et.EKRANLAR)) == 22 and et.EKRANLAR[17:] == list(et.ACILANLAR)
     i = et.EKRANLAR.index("control")
     assert et.EKRANLAR[i + 1 : i + 4] == ["control/manual", "control/aipro", "control/sablon"]
     assert et._alt_kimlik("control", "manual") == "kontrol-sekme-manual"
@@ -281,6 +282,54 @@ def test_KRITIK_cikis_sozlesmesi(tmp_path, capsys):
     yeni_taban = tmp_path / "yok.json"
     assert et.main(["--olcum", str(olc), "--taban", str(yeni_taban), "--taban-yaz"]) == 0
     assert json.loads(yeni_taban.read_text(encoding="utf-8")) == {"bulgular": []}
+
+
+def test_KRITIK_DS20_acilan_gorunumler_ACILDIGI_dogrulanarak_olculur():
+    """Açık menü, hasta sayfası ve "Seç" kipi kapalıyken DOM'da yok → tarama onları hiç ölçmüyordu. Kimlikler ekranların kaynağında VAR olmalı."""
+    ui = KOK / "frontend/ui/src"
+    kaynak = "".join(
+        (ui / d).read_text(encoding="utf-8")
+        for d in (
+            "screens/TreatmentHistoryScreen.tsx",
+            "screens/AiHistoryScreen.tsx",
+            "screens/PatientScreen.tsx",
+            "components/domain/HastaSayfasi.tsx",
+        )
+    )
+    for bas, kanit in et.ACILANLAR.values():
+        for kimlik in (bas, kanit):
+            aranan = f"testID={{`{kimlik[:-1]}${{" if kimlik.endswith("*") else f'testID="{kimlik}"'
+            assert aranan in kaynak, kimlik
+    acik, tiklanan, beklenen = set(), [], []
+    var = {"menu-dashboard", "menu-gecmis", "gecmis-sekme-yapayZeka", "ai-secim-kipi"}
+
+    def js(betik: str):
+        kimlik, _, bas = re.search(r'\(("[^"]+")((?:, (?:true|false))?)\)$', betik).group(0)[1:-1].partition(", ")
+        kimlik = kimlik.strip('"')
+        if bas != "false":
+            tiklanan.append(kimlik)
+        if kimlik == "ai-secim-kipi" and acilir:
+            acik.add("ai-secim-cubugu")
+        return kimlik in var | acik
+
+    acilir = True
+    assert et.menuye_git(js, "gecmis/yapayZeka+sec", bekle=beklenen.append) is True
+    assert tiklanan == ["menu-dashboard", "menu-gecmis", "gecmis-sekme-yapayZeka", "ai-secim-kipi"]
+    assert beklenen == [0.6, 0.6, 2.5, 0.6]
+    acik.clear()
+    acilir = False
+    assert et.menuye_git(js, "gecmis/yapayZeka+sec", bekle=beklenen.append) is False, (
+        "açılmayan görünüm ölçülmüş sayıldı"
+    )
+    var.discard("ai-secim-kipi")  # kayıt yok → "Seç" düğmesi çizilmez
+    assert et.menuye_git(js, "gecmis/yapayZeka+sec", bekle=beklenen.append) is False
+    var.discard("menu-gecmis")
+    assert et.menuye_git(js, "gecmis/yapayZeka+sec", bekle=beklenen.append) is False
+    var.discard("menu-dashboard")
+    assert et.menuye_git(js, "gecmis+sec", bekle=beklenen.append) is False
+    assert et._gezinme("gecmis+satirMenusu") == "[data-testid=menu-gecmis] › [data-testid=gecmis-diger-*]"
+    # Önek kimliği GERÇEK seçicide: ilk satır; tam kimlik önek sayılmaz
+    assert "[data-testid^=" in et.TIK_ONEK and "endsWith('*')" in et.TIK_ONEK
 
 
 def test_KRITIK_gezinme_kimligi_bulunamazsa_2_sahte_bos_olcu_yok(tmp_path, capsys):

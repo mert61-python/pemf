@@ -23,7 +23,8 @@ import pytest
 
 from pemf_testkit import ai_pro_aparati as ap
 
-pytestmark = pytest.mark.xdist_group("r4b4_gecikme")
+#: DS-20 (R4-E.1): gerçek saatle ölçer → paralel süitte öteki işçiler bitince TEK BAŞINA koşar (`xdist_grup.TEK_BASINA`).
+pytestmark = pytest.mark.xdist_group("tek_basina")
 
 # gürültülü 1080p kare: KA KP2 kalite kapısını geçer (karanlık / bulanık kare lokalize EDİLMEZ → yük olmazdı)
 KARE = np.random.default_rng(242).integers(0, 255, (1080, 1920, 3), dtype=np.uint8)

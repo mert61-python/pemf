@@ -387,10 +387,47 @@ def test_KRITIK_patients_OKUYAN_HER_dosya_KAPSAM_suzuyor_D268():
     )
 
 
+#: DS-20 (INC-D-74 TD-1 · INC-A-53 (4) TD-3): süzgeç SAYISI hangi listenin süzüldüğünü söylemez — Ana Ekran'da hasta süzgeci silinse deney
+#: süzgeci, Hastalar'da liste süzgeci silinse "Benim" sayacı kapıyı yeşil tutuyordu. İki listesi olan ekranda her liste kendi satırında aranır.
+LISTE_SUZGECLERI = {
+    "screens/DashboardScreen.tsx": {
+        "son hastalar": r"gorunenListe\(hamHastalar,[^;]*?=>\s*inScope\(",
+        "son deneyler": r"gorunenListe\(hamDeneyler,[^;]*?=>\s*inScope\(",
+    },
+    "screens/PatientScreen.tsx": {
+        "hasta listesi": r"const scopedPatients = patients\.filter\(\(?p\)? => inScope\(",
+        "Benim sayacı": r"mineCount = [^;]*patients\.filter\(\(?p\)? => inScope\(",
+    },
+}
+
+
+def suzulmeyen_listeler(kaynaklar: dict[str, str]) -> list[str]:
+    return [
+        f"{dosya}: {liste}"
+        for dosya, listeler in LISTE_SUZGECLERI.items()
+        for liste, desen in listeler.items()
+        if not re.search(desen, kaynaklar[dosya])
+    ]
+
+
+def test_KRITIK_iki_listeli_ekranda_HER_liste_AYRI_suzulur_DS20():
+    capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
+    from pemf_testkit.c_soyucu import c_soy
+
+    kod = {d: c_soy((_PF / d).read_text(encoding="utf-8")) for d in LISTE_SUZGECLERI}
+    assert suzulmeyen_listeler(kod) == []
+    # Her süzgeç tek tek kaldırılınca YALNIZ o liste bildirilir (öteki süzgeç yerini tutmaz)
+    for dosya, listeler in LISTE_SUZGECLERI.items():
+        for liste, desen in listeler.items():
+            bulunan = re.search(desen, kod[dosya]).group(0)
+            bozuk = kod[dosya].replace(bulunan, bulunan.replace("inScope(", "(() => true)("), 1)
+            assert suzulmeyen_listeler({**kod, dosya: bozuk}) == [f"{dosya}: {liste}"]
+
+
 def test_KRITIK_history_OKUYAN_HER_dosya_KAPSAM_suzuyor_INCA38():
     """INC-A-38 (Y666): `GET /history/` de operatör süzgeci UYGULAMAZ (yalnız profil) — seans listesini okuyan HER arayüz dosyası
     `inScope(` uygulamalı (D2.70 · Y103: kimliksizken kayıt yok). Ana Ekran'ın 'Son deneyler' kartı süzmüyordu (örnek adları sızıyordu).
-    MUTASYON: DashboardScreen'den deney süzgecini kaldır → KIRMIZI."""
+    Yalnız süzgecin VARLIĞINA bakar; hangi listenin süzüldüğünü yukarıdaki DS-20 kapısı ölçer."""
     capraz.atla_yoksa("frontend/ui/src/screens", izlenen=True)
     from pemf_testkit.c_soyucu import c_soy
 

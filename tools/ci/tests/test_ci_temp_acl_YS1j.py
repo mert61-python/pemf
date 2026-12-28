@@ -215,7 +215,10 @@ def test_KRITIK_yol_verilmezse_YALNIZ_CIde_TEMP_hedeflenir_YS1j(mod, monkeypatch
     assert mod.main([]) == 0 and s.sondalar == ["C:\\sahte\\temp"] and not s.olaganlar
 
 
-def test_acik_ace_ayristirma(mod):
+def test_aceler_yalniz_DACL_girdilerini_verir(mod):
+    """DS-21 (OK-T1): `aceler` DACL'nin bütün girdilerini sırayla verir, SACL'dekileri vermez; DACL yoksa boş."""
+    sddl = "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;ID;0x1200a9;;;BU)(D;;FA;;;LS)S:AI(AU;SAFA;FA;;;WD)"
+    assert mod.aceler(sddl) == ["A;OICI;FA;;;SY", "A;ID;0x1200a9;;;BU", "D;;FA;;;LS"]
     assert mod.aceler("O:BAG:SY") == []
 
 

@@ -51,6 +51,30 @@ def test_ikinci_cagri_ve_olmayan_kok_patlamaz(tmp_path, monkeypatch):
     assert not kok.exists()
 
 
+def test_dosya_kisa_sure_tutulunca_yeniden_denenir(tmp_path, monkeypatch):
+    """DS-20: silme anında bir dosya başka süreçte açıksa (virüs tarayıcısı, kapanan alt süreç) ilk deneme klasörü bırakır."""
+    c = _kayitli_conftest()
+    kok = tmp_path / "pemf_test_veri_tutulan"
+    kok.mkdir()
+    monkeypatch.setattr(c, "_OTURUM_IZOLE", kok)
+    gercek, denemeler, beklemeler = c.shutil.rmtree, [], []
+
+    def _rmtree(yol, ignore_errors=False):
+        denemeler.append(yol)
+        if len(denemeler) == 3:
+            gercek(yol, ignore_errors=ignore_errors)
+
+    monkeypatch.setattr(c.shutil, "rmtree", _rmtree)
+    c._oturum_izole_sil(bekle=beklemeler.append)
+    assert not kok.exists() and len(denemeler) == 3 and beklemeler == [0.1, 0.2]
+    # hiç bırakılmazsa sınırlı sayıda dener, patlamaz (atexit ikinci fırsattır)
+    kok.mkdir()
+    denemeler[:] = [0] * 10
+    beklemeler.clear()
+    c._oturum_izole_sil(bekle=beklemeler.append)
+    assert kok.exists() and len(denemeler) == 15 and len(beklemeler) == 4
+
+
 def test_onekli_olmayan_dizine_DOKUNMAZ(tmp_path, monkeypatch):
     """Güvenlik: silme yalnız conftest'in kendi açtığı `pemf_test_veri_*` köküne (değer bir gün yanlış bir yola dönerse — ör.
     gerçek veri kökü — hiçbir şey silinmez)."""

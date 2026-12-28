@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -87,11 +88,17 @@ os.environ["PEMF_DEVICE_IDENTITY_DIR"] = str(_OTURUM_IZOLE / "makine_kimligi")
 # süreç / sessionfinish'te tutamacı açık kalan dosya için ikinci deneme) kendi kökünü siler. Yalnız `pemf_test_veri_` önekli
 # kendi köküne: değer bir gün başka yola dönerse (ör. gerçek veri kökü) hiçbir şey silinmez. Kapı: `%TEMP%` `pemf_test_veri_*`
 # sayısı koşu SONRASI = ÖNCESİ — tools/ci/tests/test_T9145_oturum_izole_koku_temizlenir.py (tek süreç + xdist).
-def _oturum_izole_sil() -> None:
+# DS-20: bir dosyayı o anda virüs tarayıcısı ya da kapanan bir alt süreç tutuyorsa tek deneme klasörü bırakıyordu → birkaç kez denenir.
+def _oturum_izole_sil(deneme: int = 5, bekle=time.sleep) -> None:
     kok = _OTURUM_IZOLE
     if not kok.name.startswith("pemf_test_veri_"):
         return
-    shutil.rmtree(kok, ignore_errors=True)
+    for i in range(deneme):
+        shutil.rmtree(kok, ignore_errors=True)
+        if not kok.exists():
+            return
+        if i + 1 < deneme:
+            bekle(0.1 * (i + 1))
 
 
 atexit.register(_oturum_izole_sil)
@@ -140,6 +147,27 @@ def pytest_xdist_make_scheduler(config, log):
     from pemf_testkit import xdist_grup
 
     return xdist_grup.zamanlayici(config, log)
+
+
+def _test_dosyasi(item) -> str | None:
+    return item.nodeid.split("::", 1)[0].replace("\\", "/") if item is not None else None
+
+
+# DS-19: gerçek model dosyası bitince model önbellekleri boşalır (işçi 12,2 GB'a çıkıyordu). `trylast`: modül fikstürleri önce kapanır.
+@pytest.hookimpl(trylast=True)
+def pytest_runtest_teardown(item, nextitem):
+    from pemf_testkit import model_memory
+
+    model_memory.release_after(_test_dosyasi(item), _test_dosyasi(nextitem))
+    _drop_empty_catalogue()
+
+
+# DS-18: `sys.frozen` taklidi sürerken İLK okunan metin kataloğu paket yolunda aranır, bulunamaz ve BOŞ önbelleklenir; taklit bitince de
+# boş kalıyor, aynı işçideki sonraki testler "katalogda olmayan anahtar" ile düşüyordu (koşu sırasına bağlı kırmızı).
+def _drop_empty_catalogue() -> None:
+    ceviri = sys.modules.get("pemf_backend.common.ceviri")
+    if ceviri is not None and ceviri._kataloglar is not None and not all(ceviri._kataloglar.values()):
+        ceviri._kataloglar = None
 
 
 def pytest_addoption(parser):

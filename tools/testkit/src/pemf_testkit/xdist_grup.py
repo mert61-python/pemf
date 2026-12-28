@@ -51,8 +51,13 @@ GERCEK_MODEL_DOSYALARI = frozenset(
         "backend/ai/tests/test_xai_termal_hedefsiz_karar_SINIRDA_AII_3_2.py",
         "backend/ai/tests/test_xai_yolo_TESPIT_hedefli_cam_AI1_X2_X3.py",
         "backend/ai/tests/test_xai_yolo_cam_ESIK_canli_tespitle_ayni_AII_3_4.py",
+        # DS-19: ağırlık yüklemez; model yükleyen işçiyle aynı anda koşunca CI koşucusunda dakikalarca duraklıyordu (R5, 26-12) → aynı sırada.
+        "backend/server/tests/test_ses_xai_hatasi_ACIKLAMA_URETILEMEDI_AII_3_7.py",
     }
 )
+
+#: DS-20 (R4-E.1): gerçek saatle ölçen testler — öteki BÜTÜN işçiler bitince tek başına koşar (dolu koşucuda ürün doğruyken kırmızı veriyordu).
+TEK_BASINA = "tek_basina"
 
 
 def kapsam(nodeid: str) -> str:
@@ -104,11 +109,35 @@ def zamanlayici(config, log):
         def _split_scope(self, nodeid: str) -> str:
             return kapsam(nodeid)
 
+        def _yalniz_tek_basina_kaldi(self) -> bool:
+            return bool(self.workqueue) and set(self.workqueue) == {TEK_BASINA}
+
+        def _tek_basina_ver(self, node) -> None:
+            """DS-20: bir işçi kalana dek işçiler kapatılır (elindeki testleri bitirirler); birim ancak hepsi bitince kalan işçiye verilir."""
+            acik = [n for n in self.nodes if not n.shutting_down]
+            if len(acik) > 1 and node in acik:
+                node.shutdown()
+                acik.remove(node)
+            if len(acik) == 1 and not any(
+                self._pending_of(self.assigned_work[n]) for n in self.nodes if n is not acik[0]
+            ):
+                super()._assign_work_unit(acik[0])
+
+        def _reschedule(self, node) -> None:
+            if self._yalniz_tek_basina_kaldi():
+                self._tek_basina_ver(node)
+            else:
+                super()._reschedule(node)
+
         def _assign_work_unit(self, node) -> None:
             if not self._sirali:
                 self._sirali = True
                 for birim in reversed(birim_sirasi(self.workqueue, sure_tablosu())):
                     self.workqueue.move_to_end(birim, last=False)
-            super()._assign_work_unit(node)
+            if TEK_BASINA in self.workqueue:  # her seferinde: çöken işçinin işi kuyruğun SONUNA geri eklenir
+                self.workqueue.move_to_end(TEK_BASINA)
+            # İlk dağıtımda (işçi sayısı ≥ birim sayısı) sıra tek başına koşacak birime gelirse verilmez; `_reschedule` sırası gelince verir.
+            if not self._yalniz_tek_basina_kaldi():
+                super()._assign_work_unit(node)
 
     return DosyaGrubuZamanlayici(config, log)

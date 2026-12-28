@@ -13,6 +13,8 @@ R242 R3b (istem 120, 21-12): `semver` GHSA-rfgr-cjwv-66j6 (< 6.3.2 · 7.x < 7.8.
 ağa açık geliştirme sunucusu — DEMA `npm run dev` `--host=0.0.0.0` ile açar) üç kilitte de yamalı. Önce-KIRMIZI: `b3ac5339` kilitleri 11 + 2 + 2 hata.
 R243 R3 (istem 136M, Y740, 25-12): frontend/ui domutils 3.2.2 ×6 (css-what ile AYNI zincir) + parse5 7.3.0 (yalnız jest'in jsdom'u) `npm_uygulanamaz`'da —
 satır = tek paket + tek GHSA + kurulu sürüm; izinli küme SABİT (UI_UYGULANAMAZ), yeni bir tavsiye yine KIRMIZI.
+DS-19 (istem 143, 28-12): `npm audit` glob 7.x için GHSA-c6wh-w8c3-cv3g'yi artık bildirmiyor ("borç KAPANDI") → satır silindi. Kilit koşulu
+KALDI: bakımı biten glob 7.x yalnız jest'in geliştirme ağacında durur, ürüne girerse yine KIRMIZI.
 """
 
 from __future__ import annotations
@@ -40,7 +42,6 @@ CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "domutils": {"css-select"}, "css-s
 PARSE5_TUKETICI = {"jsdom", "@types/jsdom"}
 # frontend/ui `npm_uygulanamaz`'ın TAM kümesi — yeni satır ancak erişilemezlik koşulu bu dosyaya yazılarak eklenir
 UI_UYGULANAMAZ = {
-    ("glob", "GHSA-c6wh-w8c3-cv3g"),
     ("css-what", "GHSA-2xp8-p559-r942"),
     ("css-what", "GHSA-4x64-245j-54h4"),
     ("css-what", "GHSA-9j36-46c5-8qff"),
@@ -113,7 +114,7 @@ def ui_yama_hatalari(kilit: dict) -> list[str]:
         if _surum(v["version"]) >= (14, 0, 6):
             continue
         if not v.get("dev") or _ebeveyn(yol) not in GLOB_EBEVEYN:
-            h.append(f"glob {v['version']} ({yol}) jest dışı / üretim ağacında — npm_uygulanamaz GHSA-c6wh GEÇERSİZ")
+            h.append(f"glob {v['version']} ({yol}) jest dışı / üretim ağacında — eski çizgi ürüne girmez")
     return h
 
 

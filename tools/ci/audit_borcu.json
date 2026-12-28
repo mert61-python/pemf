@@ -1001,19 +1001,6 @@
  "npm_uygulanamaz": {
   "frontend/ui": [
    {
-    "paket": "glob",
-    "tavsiye": "GHSA-c6wh-w8c3-cv3g",
-    "surum": "7.2.3",
-    "ebeveynler": [
-     "@jest/reporters",
-     "jest-config",
-     "jest-runtime",
-     "test-exclude"
-    ],
-    "gerekce": "jest geliştirme aracının glob 7.x'i — ürüne girmez, açık özelliği (ignore) çağrılmaz, yamalı 14.x jest 29 ile uyumsuz",
-    "kanit": "YC1b (istem 77 · Y426, 05-12): (1) ERİŞİLEMEZ — açık yalnız `ignore` seçeneğinde (mutlak ignore deseni, kökte süslü parantez). glob 7.2.3'ün dört kopyası YALNIZ jest geliştirme ağacında (kilitte `dev: true`; APK / web paketi / EXE'ye girmez): @jest/reporters CoverageReporter.js:374 `glob.sync(desen)`, jest-config normalize.js:785 `glob.sync(proje)`, jest-runtime helpers.js:109 `glob.sync(yol.*)` — ÜÇÜ DE seçeneksiz (ignore YOK); test-exclude'un ignore geçen glob() / globSync()'i ÇAĞRILMAZ (tek tüketicisi babel-plugin-istanbul yalnız shouldInstrument kullanır, lib/index.js:108). (2) YAMALI SÜRÜM UYUMSUZ — yama yalnız glob 14.0.6+; 7.x çizgisine yama yok. glob 14 CJS `default` vermez ve fonksiyon değildir: @jest/reporters / jest-runtime `_interopRequireDefault(require('glob')).default.sync` → TypeError; test-exclude `promisify(require('glob'))` yüklemede ERR_INVALID_ARG_TYPE → jest --coverage tümden çöker (jest 30 da glob 10 kullanır — yine açık aralıkta). Kapı: tools/ci/tests/test_YC1b_npm_audit_yamalari_ve_uygulanamaz_KAPI.py (kilitte 14.0.6 altı her glob kopyası dev + yalnız bu dört jest ebeveynli olmalı; değilse bu satır geçersiz → KIRMIZI)."
-   },
-   {
     "paket": "css-what",
     "tavsiye": "GHSA-2xp8-p559-r942",
     "surum": "6.2.2",

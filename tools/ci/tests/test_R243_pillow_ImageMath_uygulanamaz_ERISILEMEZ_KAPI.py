@@ -6,6 +6,8 @@ işleminde INT32_MIN / -1 süreci çökertir. Yamalı sürüm YOK (son etkilenen
 sürdükçe geçerli (YC1c filelock deseni); biri bozulursa KIRMIZI → satır artık "uygulanamaz" değildir:
   (1) ürün kodu (backend/server/src/pemf_backend, pemf_ai, ai, pemf_ai_service, moduller, pemf_gui) ImageMath / _imagingmath anmaz (içe aktarma, ad, metin);
   (2) Pillow'un KENDİ içinde ImageMath kullanan tek dosya GifImagePlugin; çağrıları yalnız max / convert / çarpma — bölme ve mod yok;
+  (2b) DS-15: exe ile sevk edilen ÖTEKİ dağıtımların (`paket_yol_tabani.json` dist-info'ları) hiçbiri ImageMath anmaz — bağımlılık katmanı
+      yenilenince gelen paketin çağrısı da görülsün;
   (3) pillow sevk kilidinde, test bağımlılıklarında ve kurulu ortamda satırdaki sürümde (değişirse satır gözden geçirilir / silinir).
 Pillow 12.3.0'ın öteki 42 kimliği AYRI satırdır (`bilinen_borc`, Python 3.11 kararı) ve bu kapıyla birleştirilmez.
 Önce-KIRMIZI: 5cc4f2de'de satır yok → (A) kırmızı (CI pip-audit kırmızısının aynısı).
@@ -14,6 +16,7 @@ Pillow 12.3.0'ın öteki 42 kimliği AYRI satırdır (`bilinen_borc`, Python 3.1
 from __future__ import annotations
 
 import ast
+import importlib.metadata as im
 import json
 import re
 import subprocess
@@ -25,6 +28,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_borcu.json"
+PAKET_YOL = KOK / "tools" / "ci" / "paket_yol_tabani.json"
 KILITLER = ("tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
 URUN_KOKLERI = (
     "backend/server/src/pemf_backend",
@@ -99,6 +103,32 @@ def _urun_kaynaklari() -> dict[str, str]:
     return {y: (KOK / y).read_text(encoding="utf-8", errors="replace") for y in yollar}
 
 
+def _ad(d: str) -> str:
+    return re.sub(r"[-_.]+", "-", d).lower()
+
+
+def sevk_dagitimlari() -> set[str]:
+    metin = PAKET_YOL.read_text(encoding="utf-8")
+    return {_ad(m) for m in re.findall(r'"PEMF_Backend/_internal/([^"/]+?)-\d[^"/-]*\.dist-info"', metin)}
+
+
+def dagitim_anmalari(dagitimlar) -> tuple[dict[str, str], set[str]]:
+    """DS-15: Pillow DIŞINDAKİ dağıtımların ImageMath geçen .py dosyaları ({dağıtım/yol: metin}) + taranan dağıtımların adları."""
+    aday, taranan = {}, set()
+    for d in dagitimlar:
+        ad = _ad(d.metadata["Name"] or "")
+        if not ad or ad == "pillow":
+            continue
+        taranan.add(ad)
+        for f in d.files or []:
+            p = Path(d.locate_file(f))
+            if f.suffix == ".py" and p.is_file():
+                b = p.read_bytes()
+                if b"ImageMath" in b or b"_imagingmath" in b:
+                    aday[f"{ad}/{f.as_posix()}"] = b.decode("utf-8", errors="replace")
+    return aday, taranan
+
+
 # ---------------------------------------------------------------- (A) satır
 
 
@@ -151,6 +181,35 @@ def test_KRITIK_pillow_icinde_ImageMath_YALNIZ_gif_yolunda_ve_bolme_mod_YOK():
     sayi, ihlal = imagemath_cagrilari(kaynak["GifImagePlugin.py"])
     assert sayi >= 1, "GIF yolunda ImageMath çağrısı görülmedi — tarayıcı kör"
     assert ihlal == [], f"GIF yolunda izin dışı ImageMath işlemi — {KIMLIK} erişilebilir olabilir: {ihlal}"
+
+
+# ---------------------------------------------------------------- (E) sevk edilen öteki dağıtımlar (DS-15)
+
+
+def test_KRITIK_sevk_edilen_HICBIR_dagitim_ImageMath_KULLANMAZ():
+    sevk = sevk_dagitimlari()
+    aday, taranan = dagitim_anmalari(d for d in im.distributions() if _ad(d.metadata["Name"] or "") in sevk)
+    eksik = sorted(sevk - taranan - {"pillow"})
+    assert len(sevk) > 60 and not eksik, f"exe ile sevk edilen ama burada taranamayan dağıtım: {eksik} (kapı kör)"
+    bulgu = imagemath_anmalari(aday)
+    assert bulgu == [], f"{KIMLIK} ERİŞİLEBİLİR olabilir — uygulanamaz satırı GEÇERSİZ:\n" + "\n".join(bulgu)
+
+
+def test_karsit_yeni_paketin_ImageMath_cagrisi_GORULUR(tmp_path):
+    def _dagitim(ad: str, kod: str) -> None:
+        (tmp_path / ad).mkdir()
+        (tmp_path / ad / "m.py").write_text(kod, encoding="utf-8")
+        bilgi = tmp_path / f"{ad}-1.0.dist-info"
+        bilgi.mkdir()
+        (bilgi / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {ad}\nVersion: 1.0\n", encoding="utf-8")
+        (bilgi / "RECORD").write_text(f"{ad}/m.py,,\n{ad}/yok.py,,\n{ad}/veri.txt,,\n", encoding="utf-8")
+
+    _dagitim("Yeni_Paket", "from PIL import ImageMath\nImageMath.lambda_eval(lambda a: a['x'] // a['y'], x=1, y=2)\n")
+    _dagitim("temiz", "# ImageMath kullanmıyoruz\n")
+    _dagitim("pillow", "from . import ImageMath\n")
+    aday, taranan = dagitim_anmalari(im.distributions(path=[str(tmp_path)]))
+    assert taranan == {"yeni-paket", "temiz"}, "pillow'un kendisi (D)'de ölçülür"
+    assert {b.split(":", 1)[0] for b in imagemath_anmalari(aday)} == {"yeni-paket/Yeni_Paket/m.py"}
 
 
 # ---------------------------------------------------------------- karşıt (sahte EN ALT katta: kaynak metni)
