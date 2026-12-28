@@ -120,8 +120,7 @@ export function TreatmentHistoryScreen() {
   };
   const cihazDisi = silmeBaglami.operatorKayitli && !silmeBaglami.cihazEkrani;
   const silmeEngeli = (kayit: { operator_email?: string | null }): string | null =>
-    /* istanbul ignore next -- ULASILAMAZ: kimliksizken satır çizilmez (D2.70 · Y103); kapı bilerek duruyor */
-    !myEmail ? kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni(!isResearcher);
+    !myEmail ? /* istanbul ignore next -- ULASILAMAZ: kimliksizken satır çizilmez (D2.70 · Y103); kapı bilerek duruyor */ kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor) : silinebilir(kayit, silmeBaglami) ? null : baskaHekimSilmeMetni(!isResearcher);
   const { showToast } = useToast();
   const [sessions, setSessions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

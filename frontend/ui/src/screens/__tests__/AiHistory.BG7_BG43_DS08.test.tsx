@@ -147,7 +147,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     expect(mockApiPost).not.toHaveBeenCalled();
   });
 
-  it("BG61: araştırmada kalan kayıtlar 'başka bir kullanıcıya ait' diye söylenir", async () => {
+  it("BG61: araştırmada kalan kayıtlar 'başka bir araştırmacıya ait' diye söylenir", async () => {
     mockKip = ARASTIRMA;
     mockOperators = [];
     const u = await ekran([kayit(1), kayit(2, { operator_email: "" })]);
@@ -155,7 +155,7 @@ describe("BG43 — ev sahibine 'hasta' denmez", () => {
     await bas(u, "ai-secim-cubugu-tumunu");
     mockApiPost.mockResolvedValue({ status: "success", silinen: [1], silinemeyen: [] });
     await bas(u, "ai-secim-cubugu-sil");
-    expect(mockOnay.mock.calls[0][1]).toBe(`${T("ai.gecmis.secilenleriSilGovde", { count: 1 })} Başka bir kullanıcıya ait ya da sahipsiz 1 kayıt silinmeyecek.`);
+    expect(mockOnay.mock.calls[0][1]).toBe(`${T("ai.gecmis.secilenleriSilGovde", { count: 1 })} Başka bir araştırmacıya ait ya da sahipsiz 1 kayıt silinmeyecek.`);
   });
 
   it("ev sahibinde sahibi yazılmamış kayıt seçilirse kalan sayısı 'size ait olmayan' diye söylenir", async () => {

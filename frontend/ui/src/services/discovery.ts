@@ -30,6 +30,7 @@ import {
   halkadakiAnahtar,
   halkadaAnahtarVar,
 } from "@/services/config";
+import { deviceConnected } from "@/services/deviceData";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
 import { korunanFetch, kullaniciBilgisiVar } from "@/services/duzHttpKapisi";
@@ -255,6 +256,7 @@ async function apply(addr: string, gecersiz?: () => boolean, nesliArtir = false)
     if (yeniAnahtar) await setStoredApiToken(yeniAnahtar); // kalıcı kayıt (bellekteki değer yukarıda atandı)
     await setStoredDeviceId(kimlik, { anahtarSec: false });
     await eskiAnahtariGocEt(toBase(addr), kimlik);
+    deviceConnected(kimlik); // BG90: keşif başka cihaza geçtiyse önceki cihazın kayıtları bırakılır
   }
   return true;
 }

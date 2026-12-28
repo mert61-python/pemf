@@ -65,6 +65,10 @@ it("boş kutularla «Serbest (konumsuz)» yine kaydedilir", async () => {
   expect(mockPost.mock.calls[0][1]).toEqual({ serbest: true, notMetni: "" });
 });
 
+it("önceki kayıt «Serbest» ise üstünde kalmış eski sayılar kutulara gelmez", async () => {
+  expect(boxes(await open({ ...previous, serbest: true }))).toEqual(["", "", "", ""]);
+});
+
 it("İngilizce uyarı", async () => {
   __bayrakTestiAyarla(true);
   await act(async () => { await dilSec("en", depo); });

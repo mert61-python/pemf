@@ -153,11 +153,18 @@ export class Sahne {
 }
 
 /** Operatör çipinden PIN'le geçiş (GERÇEK OperatorSwitcher akışı). */
+/** `pinleSec` basışlarının saati: her geçiş öncekinden 0,5 sn sonra. */
+let switchClock = 0;
+
 export async function pinleSec(s: Sahne, gorunenAd: string, pin = "123456") {
   await s.tikla(cipEtiketi());
   await s.tikla(`Seç: ${gorunenAd}`);
   await s.yaz("PIN", pin);
+  // Aynı düğmeye 0,4 sn içinde ikinci basış çift dokunuş sayılır; PIN'i elle yazan kişi bu süreyi hep geçer.
+  switchClock = Math.max(switchClock, Date.now()) + 500;
+  const clock = jest.spyOn(Date, "now").mockImplementation(() => switchClock);
   await s.tikla("Geçiş yap");
+  clock.mockRestore();
 }
 
 /** Üst bardaki operatör çipinin o anki `aria-label`ı ("Operatör seç" ya da "Aktif operatör: X. Değiştir."). */

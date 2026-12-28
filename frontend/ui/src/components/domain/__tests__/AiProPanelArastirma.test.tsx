@@ -191,6 +191,9 @@ it("KRİTİK: status targets → kare üstü halkalar VE erişilebilir liste; ik
       nativeEvent: { layout: { width: 400, height: 300 } },
     });
   });
+  expect(u.queryByTestId("hedef-halka-2")).toBeNull();   // görüntü yokken boş kutuya halka çizilmez; liste durur
+  mockVision = { imageBase64: "AAAA" };
+  await bekle(u, 2);
   const h1 = u.getByTestId("hedef-halka-1");
   const h2 = u.getByTestId("hedef-halka-2");
   const yer = (el: { props: { style: unknown } }) => {
