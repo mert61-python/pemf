@@ -4867,6 +4867,7 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
         if ai_service_enabled():
             return await _kapili_devret("segmentation", file=file, image_base64=image_base64)
         img = await _decode_image(file, image_base64, label="segmentation")
+        from pemf_ai.cv_ortak import image_findings
 
         def _load_seg():
             from ultralytics import YOLO
@@ -4907,7 +4908,15 @@ async def analyze_segmentation(file: UploadFile = File(None), image_base64: str 
 
         b64_image = _encode_jpg_b64(img, quality=GOSTERIM_JPEG_KALITESI)
 
-        return {"status": "success", "cat_count": cat_count, "image_base64": b64_image, **_kare_boyutu(img)}
+        return {
+            "status": "success",
+            "cat_count": cat_count,
+            "image_base64": b64_image,
+            **_kare_boyutu(img),
+            "image_findings": image_findings.block(
+                image_findings.yolo_findings(results, lambda _i: "cat"), img.shape[1], img.shape[0]
+            ),
+        }
     except Exception as e:
         logger.error(f"Segmentation inference error: {e}", exc_info=True)
         raise _ai_fail(lambda d: ceviri.t("ai.hata.segmentasyon", dil=d), e)
@@ -5045,6 +5054,7 @@ async def analyze_reticulocytes(
                 data=({"explain": "true"} if explain else None),
             )
         img = await _decode_image(file, image_base64, label="reticulocytes")
+        from pemf_ai.cv_ortak import image_findings
 
         def _load_retic():
             from ultralytics import YOLO
@@ -5092,6 +5102,7 @@ async def analyze_reticulocytes(
             "class_colors": cell_boxes.CLASS_COLORS,
             "image_base64": b64_image,
             **_kare_boyutu(_kodlanan),
+            "image_findings": image_findings.block(cell_boxes.findings(results), img.shape[1], img.shape[0]),
             **_xai_alanlari,
         }
     except Exception as e:
@@ -5146,6 +5157,7 @@ async def analyze_em_fantom(
                 _PANEL_ADLARI,
             )
         img = await _decode_image(file, image_base64, label="em_fantom")
+        from pemf_ai.cv_ortak import image_findings
 
         # Yükleyici MODÜL SEVİYESİNDE (`_yukle_em_fantom_cv`): araştırma AI Pro fantom sağlayıcısı aynı önbelleği paylaşır.
         cache = await asyncio.to_thread(_get_or_load_model, "em_fantom_cv", _yukle_em_fantom_cv)
@@ -5185,6 +5197,7 @@ async def analyze_em_fantom(
         payload = result.to_dict()
         # Y144: tüketim kapısı BİR KEZ hesaplanır — hem yanıta eklenir hem bağlam / açıklama kararını verir (tek kaynak).
         _pemf = _pemf_alanlari(payload, "fantom", kosulsuz)
+        _bulgular = image_findings.region_block(result, ctx, _boyut, _kapakli_kodla)
         return {
             "status": status,
             "image_base64": b64_image,
@@ -5192,6 +5205,7 @@ async def analyze_em_fantom(
             # `_kapakli_kodla` kareyi KÜÇÜLTEBİLDİĞİ için orijinal boyut YANLIŞ olurdu →
             # kutu oranı kayar, üzerine çizilen işaretler canlı görüntüyle uyuşmaz.
             **_boyut,
+            "image_findings": _bulgular,
             "paneller": _paneller,
             "success": result.success,
             "error": result.error,
@@ -5844,6 +5858,7 @@ async def analyze_kidney_ct(
                 data=({"explain": "true"} if explain else None),
             )
         img = await _decode_image(file, image_base64, label="kidney_ct")
+        from pemf_ai.cv_ortak import image_findings
 
         def _load_kidney_ct():
             try:
@@ -5894,6 +5909,12 @@ async def analyze_kidney_ct(
             "n_detections": result["n_detections"],
             "class_counts": result["class_counts"],
             "detections": result["detections"],
+            "image_findings": image_findings.block(
+                image_findings.detection_findings(result["detections"]),
+                img.shape[1],
+                img.shape[0],
+                _encode_jpg_b64(img, quality=GOSTERIM_JPEG_KALITESI),
+            ),
             **_xai_alanlari,
         }
     except Exception as e:
@@ -6204,18 +6225,25 @@ async def scratch_isit(_istek: ScratchIsitIstegi, _res=Depends(require_research)
 _KEDI_ORGAN_AI_HUB_FORMU = {"bulunamadi_bilgi": "1"}
 
 
+def _organ_gosterim_karesi(img):
+    """Kedi organ sonucunun gösterim karesi: uzun kenar en çok 1280 px (mobil)."""
+    oh, ow = img.shape[:2]
+    scale = min(1.0, 1280.0 / max(oh, ow))
+    return cv2.resize(img, (int(ow * scale), int(oh * scale)), interpolation=cv2.INTER_AREA) if scale < 1.0 else img
+
+
 def _kedi_organ_bulunamadi_yaniti(img, neden: str) -> dict:
     """SG.G5: kedi organ "bulunamadı" BİLGİ yanıtı — başarılı, boş organ listesi, nedeni ve eylemi söyleyen metin (tek kaynak
     `catorgan_predictor.BULUNAMADI_METNI`); gösterim karesi girdinin kendisi (organ işareti YOK). GPU servisi aynı alanları döner."""
+    from pemf_ai.cv_ortak import image_findings
     from pemf_ai.inference_cat_organ.catorgan_predictor import BULUNAMADI_METNI
 
-    oh, ow = img.shape[:2]
-    scale = min(1.0, 1280.0 / max(oh, ow))
-    gosterim = cv2.resize(img, (int(ow * scale), int(oh * scale)), interpolation=cv2.INTER_AREA) if scale < 1.0 else img
+    gosterim = _organ_gosterim_karesi(img)
     return {
         "status": "success",
         "image_base64": _encode_jpg_b64(gosterim, quality=GOSTERIM_JPEG_KALITESI),
         **_kare_boyutu(gosterim),
+        "image_findings": image_findings.block([], gosterim.shape[1], gosterim.shape[0]),
         "n_organs": 0,
         "organs": [],
         "detected": False,
@@ -6245,6 +6273,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
                 "cat_organ", file=file, image_base64=image_base64, data=_KEDI_ORGAN_AI_HUB_FORMU
             )
         img = await _decode_image(file, image_base64, label="cat_organ")
+        from pemf_ai.cv_ortak import image_findings
 
         def _load_cat_organ():
             from pemf_ai.inference_cat_organ.catorgan_predictor import CatOrganPredictor
@@ -6288,6 +6317,7 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
             image_b64 = base64.b64encode(buf).decode('utf-8')
             _cat_boyut = _kare_boyutu(overlay)
 
+        yazisiz = _organ_gosterim_karesi(img)
         organs_dict = result.get("organs") or {}
         organs_list = [
             {
@@ -6313,6 +6343,12 @@ async def analyze_cat_organ(file: UploadFile = File(None), image_base64: str = F
             # istemci kutunun oranını bilemeyip kareyi kırpıyor ve ORGAN İŞARETLERİ canlı
             # görüntüyle KAYIYORDU. Bu bir tıbbi karar ekranı; işaret kayması organ hatasıdır.
             **_cat_boyut,
+            "image_findings": image_findings.block(
+                image_findings.organ_findings(organs_dict, yazisiz.shape[1] / img.shape[1]),
+                yazisiz.shape[1],
+                yazisiz.shape[0],
+                _encode_jpg_b64(yazisiz, quality=GOSTERIM_JPEG_KALITESI),
+            ),
             "n_organs": len(organs_list),
             "organs": organs_list,
             "pose_type": (result.get("pose_classifier") or {}).get("type"),
