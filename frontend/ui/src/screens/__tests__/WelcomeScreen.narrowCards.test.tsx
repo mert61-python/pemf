@@ -11,7 +11,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 jest.mock("expo-blur", () => ({ BlurView: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
-let mockSize: "sahteTelefon" | "sahteMasaustu" = "sahteTelefon";
+let mockSize: "sahteTelefon" | "sahteRay" | "sahteMasaustu" = "sahteTelefon";
 jest.mock("@/hooks/useResponsive", () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   useResponsive: () => require("@/hooks/__tests__/responsiveMock")[mockSize](),
@@ -50,4 +50,10 @@ it.each(NAMES)("bilgisayarda yan yana: '%s' kartının sarma genişliği durur",
   const s = wrapperOf(render(<WelcomeScreen />).getByText(name) as unknown as Node);
   expect(s.flexShrink).toBe(1);
   expect(typeof s.flexBasis).toBe("number");
+});
+
+it("tablette iki kart yan yana: genişliğin yarısı", () => {
+  mockSize = "sahteRay";
+  const s = wrapperOf(render(<WelcomeScreen />).getByText(NAMES[0]) as unknown as Node);
+  expect(s).toMatchObject({ flexBasis: "47%", flexShrink: 1 });
 });
