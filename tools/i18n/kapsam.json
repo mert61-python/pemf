@@ -17365,6 +17365,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DS2 (2.4.4) yeni dosya: geçmiş araması — kullanıcı metni YOK"
+  },
+  "backend/server/src/pemf_backend/ai/ai_pro_measurement_time.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: AI Pro konum ölçümünün süresi — kullanıcı metni yok (yalnız günlük satırı)"
   }
  }
 }

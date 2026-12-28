@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from pemf_backend.ai import ai_pro_hedef  # AI Pro hedef saglayicilari (kedi | fantom | petri)
+from pemf_backend.ai import ai_pro_measurement_time as _olcum_suresi  # Y782: ölçüm süresi + kısa ölçüm kararı
 from pemf_backend.ai import ai_pro_surus_muhasebesi as _surus_muhasebesi  # YS2 a (B1): seans kaydının gerçek sürüşü
 from pemf_backend.ai.ai_client import (
     ai_service_enabled,
@@ -851,9 +852,9 @@ _SEANS_OLCUM_ARALIGI_S = 2.5
 _DOGRULAMA_AZAMI_S = 9.5
 _DOGRULAMA_BEKCI_ARALIGI_S = 0.2
 #: BG76: sürüşün dayandığı SON GÖRÜLME — `an` = hedefin gerçekten görüldüğü (ve planın onaylandığı) son karenin çekim anı (monotonik; None =
-#: bu seansta / Sürdür'den beri görülmedi), `kayip` = son tur doğrulayamadı, `engel` = o turun ODAK engeli, `neden` = pencere dolunca
+#: bu seansta / Sürdür'den beri görülmedi), `kayip` = son tur doğrulayamadı (`yavas` = hedef bulundu, ölçüm geç bitti: Y782), `engel` = o turun ODAK engeli, `neden` = pencere dolunca
 #: panelde gösterilen neden, `bildirildi` = bu durmanın haberi verildi.
-_dogrulama: dict = {"an": None, "kayip": False, "engel": None, "neden": "", "bildirildi": False}
+_dogrulama: dict = {"an": None, "kayip": False, "yavas": False, "engel": None, "neden": "", "bildirildi": False}
 _dogrulama_kilit = _ai_threading.Lock()
 _ai_relocalize = True  # bir sonraki karede zorla yeniden-lokalize (start/organ-değişim/yeniden-konumla)
 _ai_organ_cache = {
@@ -1060,6 +1061,8 @@ def _kendiliginden_durdu_bildir(teyitsiz, doz: bool = False) -> None:
                 neden = ceviri.t("bildirim.aiProDurmaNedeni.doz", dil=d)
             elif durak["neden"] == "kamera":
                 neden = ceviri.t("bildirim.aiProDurmaNedeni.kamera", dil=d)
+            elif durak["neden"] == "yavas":
+                neden = ceviri.t("bildirim.aiProDurmaNedeni.yavas", dil=d)
             else:
                 neden = ceviri.t("bildirim.aiProDurmaNedeni.hedef", dil=d)
             if baslamadi:  # TE-16: bobin hiç sürülmediyse "durduruldu" denmez
@@ -1117,6 +1120,15 @@ def _muhasebe_sid():
         return None
 
 
+def _surus_durdu_kaydi(neden: str) -> None:
+    """Nedenli STOP'tan SONRA: seans kaydına neden + gerçek süre (YS2 a, B1); canlı kartın süresi de o anda durur (H4)."""
+    sid = _muhasebe_sid()
+    _surus_muhasebesi.durdu(sid, neden)
+    gecen = _surus_muhasebesi.surulen_s(sid)
+    if gecen is not None:
+        live_state.sure_durdu(gecen)
+
+
 def _kalan_surus_s() -> float:
     """BG60 · Y776: seçilen süreden KALAN sürüş (sn; ≤ 0 = doldu). Süre yalnız bobinler sürülürken işler; muhasebesi olmayan seansta
     (tedavi satırı yok) eski duvar saati."""
@@ -1162,7 +1174,7 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
 
         _teyitsiz = _apx._stop_session_coils(range(1, 8))
         # YS2 a (B1): STOP'tan SONRA yalnız sayılır (seans kaydı "Durduruldu" + gerçek süre); STOP'u geciktirmez.
-        _surus_muhasebesi.durdu(_muhasebe_sid(), _sabit_numune_neden_kodu(odak_engeli))
+        _surus_durdu_kaydi(_sabit_numune_neden_kodu(odak_engeli))
         if bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProSabitNumuneDurdu", dil=d))
             # DS-05 (BLD-6): telefona da — STOP teyitsizse yalnız zil ("durduruldu" yanlış güvence; telefona BLD-1 gitti)
@@ -1181,12 +1193,19 @@ def _sabit_numune_stopu(odak_engeli, bildir: bool) -> str:
     return _sabit_numune_neden_metni(odak_engeli)
 
 
-def _hedef_kaybi_stopu(seri: int, bildir: bool, doz: bool = False) -> None:
+def _olcum_yavas_metni(dil: str | None = None) -> str:
+    """Y782: sürüş, konum ölçümü bu bilgisayarda sınıra yetişmediği için durdu / başlamadı (ekran metni; eylem söyler)."""
+    if _surus_muhasebesi.surdu_mu(_muhasebe_sid()) is False:
+        return ceviri.t("ai.pro.olcumYavas.baslamadi", dil=dil)
+    return ceviri.t("ai.pro.olcumYavas.durdu", dil=dil)
+
+
+def _hedef_kaybi_stopu(seri: int, bildir: bool, doz: bool = False, yavas: bool = False) -> None:
     """Hedef kaybı STOP'u (kedi / fantom; döngü ve BG76 bekçisi): uçuştaki "bulundu" gözlemleri bu STOP'tan SONRA süremez + TE-4
     duraklatması kurulur; seansı BİTİRMEZ. Yinelenebilir (idempotent; Ö.4-Y8: STOP yalnız artar); bildirim / günlük `bildir` iken.
-    ASLA fırlatmaz."""
+    `yavas` (Y782, petride de): hedef kaybolmadı, ölçüm yetişmedi → duraklatmanın, kaydın ve ekranın nedeni o. ASLA fırlatmaz."""
     try:
-        estop_mandali.kayip_nesli_artir(neden="hedef")
+        estop_mandali.kayip_nesli_artir(neden="yavas" if yavas else "hedef")
     except Exception:
         logger.exception("AI Pro: kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -1195,13 +1214,17 @@ def _hedef_kaybi_stopu(seri: int, bildir: bool, doz: bool = False) -> None:
         # Denetim 2. tur [1.1]: teyitsiz STOP'lar operatore bildirilir
         # (broker oluyken hedef-kaybi durdurmasi sessizce dusuyordu).
         _teyitsiz = _apx._stop_session_coils(range(1, 8))
-        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)  # YS2 a (B1)
+        _surus_durdu_kaydi(_surus_muhasebesi.NEDEN_OLCUM_YAVAS if yavas else _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
+        if yavas:
+            with _dogrulama_kilit:
+                _dogrulama["neden"] = _olcum_yavas_metni()
         if bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
             logger.warning(
-                "AI Pro: hedef %d ardisik iterasyondur bulunamadi → bobinler DURDURULDU "
-                "(surus operator Surdur'e basinca devam eder — Y521).",
-                seri,
+                "AI Pro: %s → bobinler DURDURULDU (surus operator Surdur'e basinca devam eder — Y521).",
+                "konum olcumu bu bilgisayarda surus sinirina yetismedi"
+                if yavas
+                else f"hedef {seri} ardisik iterasyondur bulunamadi",
             )
         _kendiliginden_durdu_bildir(_teyitsiz, doz=doz)
     except Exception:
@@ -1216,7 +1239,7 @@ def _seans_olcum_araligi() -> float:
 def _dogrulama_sifirla() -> None:
     """BG76: seans başı / Sürdür — hedef henüz görülmedi (pencere taze)."""
     with _dogrulama_kilit:
-        _dogrulama.update(an=None, kayip=False, engel=None, neden="", bildirildi=False)
+        _dogrulama.update(an=None, kayip=False, yavas=False, engel=None, neden="", bildirildi=False)
 
 
 def _dogrulandi(cekim_mono: float) -> None:
@@ -1225,19 +1248,30 @@ def _dogrulandi(cekim_mono: float) -> None:
     with _dogrulama_kilit:
         an = _dogrulama["an"]
         _dogrulama.update(
-            an=cekim_mono if an is None else max(an, cekim_mono), kayip=False, engel=None, neden="", bildirildi=False
+            an=cekim_mono if an is None else max(an, cekim_mono),
+            kayip=False,
+            yavas=False,
+            engel=None,
+            neden="",
+            bildirildi=False,
         )
 
 
-def _dogrulanamadi(engel=None) -> None:
-    """BG76: bu tur hedefi doğrulayamadı → bekçi 8 sn sınırını uygular (`engel` = petride planın ODAK engeli)."""
+def _dogrulanamadi(engel=None, yavas: bool = False) -> None:
+    """BG76: bu tur hedefi doğrulayamadı → bekçi 8 sn sınırını uygular (`engel` = petride planın ODAK engeli; `yavas` = hedef bulundu,
+    ölçüm geç bitti)."""
     with _dogrulama_kilit:
-        _dogrulama.update(kayip=True, engel=engel)
+        _dogrulama.update(kayip=True, yavas=yavas, engel=engel)
 
 
 def _konum_taze_mi(cekim_mono) -> bool:
     """BG76: `cekim_mono`da çekilen karedeki konumla sürülebilir mi (çekim anı bilinmiyorsa HAYIR)."""
     return cekim_mono is not None and time.monotonic() - cekim_mono < _SABIT_NUMUNE_TOLERANS_S
+
+
+def _gec_olculdu(localized, cekim_mono) -> bool:
+    """Y782: hedef BULUNDU ama ölçüm o kadar uzun sürdü ki konum artık bayat (hedef kaybı DEĞİL)."""
+    return bool(localized) and not _konum_taze_mi(cekim_mono) and _olcum_suresi.too_slow()
 
 
 def _gorulmeyeli_s() -> float | None:
@@ -1247,11 +1281,15 @@ def _gorulmeyeli_s() -> float | None:
     return None if an is None else time.monotonic() - an
 
 
-def _tolerans_stopu(odak_engeli) -> None:
-    """BG76: petride pencere doldu → STOP; nedeni panele yazar. Döngü ile bekçi aynı durmada TEK haber verir."""
+def _tolerans_stopu(odak_engeli, yavas: bool = False) -> None:
+    """BG76: petride pencere doldu → STOP; nedeni panele yazar. Döngü ile bekçi aynı durmada TEK haber verir. `yavas` (Y782): plaka
+    doğrulandı, ölçüm yetişmedi → neden "plaka" DEĞİL."""
     with _dogrulama_kilit:
         ilk = not _dogrulama["bildirildi"]
         _dogrulama["bildirildi"] = True
+    if yavas:
+        _hedef_kaybi_stopu(_AI_LOST_STOP_STREAK, bildir=ilk, yavas=True)
+        return
     neden = _sabit_numune_stopu(odak_engeli, bildir=ilk)
     with _dogrulama_kilit:
         _dogrulama["neden"] = neden
@@ -1267,16 +1305,18 @@ def _dogrulama_bekcisi_turu(gecerli) -> bool:
         return True
     yas = _gorulmeyeli_s()
     with _dogrulama_kilit:
-        kayip, engel = _dogrulama["kayip"], _dogrulama["engel"]
+        kayip, engel, yavas = _dogrulama["kayip"], _dogrulama["engel"], _dogrulama["yavas"]
     if yas is None or yas < (_SABIT_NUMUNE_TOLERANS_S if kayip else _DOGRULAMA_AZAMI_S):
         return False
     if estop_mandali.kayip_duraklatmasi()["aktif"] or not gecerli():
         return False  # zaten duraklatıldı (döngü STOP'u yineler) / bobinler artık bu seansın değil
     logger.warning("AI Pro: hedef %.1f sn'dir görülmedi (ölçüm sürüyor olabilir) → bobinler durduruluyor.", yas)
+    if not kayip:
+        yavas = _olcum_suresi.too_slow()  # Y782: hedefin kaybolduğu bilinmiyor; ölçüm mü yetişmedi
     if getattr(_aktif_saglayici(), "sabit_numune", False):
-        _tolerans_stopu(engel)
+        _tolerans_stopu(engel, yavas=yavas)
     else:
-        _hedef_kaybi_stopu(_AI_LOST_STOP_STREAK, bildir=True)
+        _hedef_kaybi_stopu(_AI_LOST_STOP_STREAK, bildir=True, yavas=yavas)
     return True
 
 
@@ -1786,9 +1826,17 @@ def _kalite_karari(frame) -> str | None:
         return None
 
 
-def _localize_organ_kalite_kapili(frame, organ_id, kalite):
+def _localize_organ_kalite_kapili(frame, organ_id, kalite, surus: bool = False):
     """KA KP2: hazırlık / seans döngüsünün lokalizasyonu — kalite kalan kare (`kalite` dolu) LOKALİZE EDİLMEZ, yerine konumsuz sonuç."""
-    return _localize_organ(frame, organ_id) if not kalite else _kalite_engel_sonucu()
+    return _olculu_lokalize(frame, organ_id, surus) if not kalite else _kalite_engel_sonucu()
+
+
+def _olculu_lokalize(frame, organ_id, surus: bool):
+    """Y782: `_localize_organ` + SÜRESİ. `surus` (seans sürerken) yavaş bilgisayarda ölçüm KISA yapılır; hazırlık hep tam."""
+    with _olcum_suresi.measure(_aktif_saglayici().ad, driving=surus) as olcum:
+        sonuc = _localize_organ(frame, organ_id)
+        olcum.found = bool(sonuc[0])
+    return sonuc
 
 
 def _kalite_engel_sonucu() -> tuple:
@@ -2658,7 +2706,7 @@ def _kamera_kaybi_stopu(seri: int) -> None:
         import pemf_backend.api.api_server as _apx
 
         _teyitsiz = _apx._stop_session_coils(range(1, 8))
-        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
+        _surus_durdu_kaydi(_surus_muhasebesi.NEDEN_HEDEF_KAYBI)
         if _bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybi", dil=d))
             logger.warning(
@@ -2917,7 +2965,10 @@ def _ai_pro_loop(dongu_muhru=None):
         if _kalite_dondu_mu(frame):
             # KA KP5: kalite engeli kalktı → işaret pozu aralık beklemeden tazelenir ve hemen yeniden ölçülür
             _ai_relocalize = True
-            _isaret_zorla(frame)
+            if not _olcum_suresi.shortens(
+                _aktif_saglayici().ad
+            ):  # Y782: yavaş bilgisayarda bu karenin ölçümünü geciktirmesin
+                _isaret_zorla(frame)
         _ikize_paylas(frame)  # DI3: dijital ikiz kamerası AI Pro'nun karesini okur (ikinci VideoCapture yok)
 
         try:
@@ -2961,7 +3012,9 @@ def _ai_pro_loop(dongu_muhru=None):
                     _kayip_damgasi = estop_mandali.kayip_nesli()
                     # KA KP2: kalite kalan kare LOKALİZE EDİLMEZ = doğrulanamayan tur (tolerans / kayıp / STOP kuralı AYNEN)
                     _kalite = _kalite_karari(frame)
-                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ_kalite_kapili(frame, _oid, _kalite)
+                    lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ_kalite_kapili(
+                        frame, _oid, _kalite, surus=True
+                    )
                     with _ai_cache_lock:
                         _ai_organ_cache.update(
                             {
@@ -3035,6 +3088,7 @@ def _ai_pro_loop(dongu_muhru=None):
             )
             # ⚠️ D1.60 (A-16, 2. katman): yalnız ONAYLANAN hedef sürülür (`/start`ın döngü mührü). Mühür dışı hedefin
             # koordinatı "hedef yok" sayılır → sürülmez, N turda STOP. Mühürsüz eski çağıranlar (`dongu_muhru` None) aynen.
+            _gec = _gec_olculdu(localized, _konum_mono)  # Y782: bulundu ama ölçüm yetişmedi (durursa neden bu)
             _surulebilir_hedef = (
                 _bulundu and not _duraklatildi and (dongu_muhru is None or _c_oid == dongu_muhru.get("hedef"))
             )
@@ -3098,7 +3152,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 # ── Y300 (ODD B-1): sabit numune — doğrulanamayan tur KAYIP SAYILMAZ; hemen yeniden ölç ──
                 D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0
                 _ai_relocalize = True
-                _dogrulanamadi(_odak_engeli)
+                _dogrulanamadi(_odak_engeli, yavas=_gec)
                 _gorulmeyeli = _gorulmeyeli_s()
                 _gecen = time.monotonic() - _pencere_basi if _gorulmeyeli is None else _gorulmeyeli
                 if _gecen < _SABIT_NUMUNE_TOLERANS_S:
@@ -3117,7 +3171,7 @@ def _ai_pro_loop(dongu_muhru=None):
                             )
                             break
                 else:
-                    _tolerans_stopu(_odak_engeli)
+                    _tolerans_stopu(_odak_engeli, yavas=_gec)
             elif not _surulebilir_hedef:
                 D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0
                 # DENETIM P2: bu dalda YALNIZCA yeni komut gonderilmiyordu; halihazirda enerjili
@@ -3134,7 +3188,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 # BG76: kayıp tur da HEMEN yeniden ölçülür — N tur, N ayrı ölçüm (eskiden tek kötü ölçüm N turda okunup STOP veriyordu;
                 # sürüşte ölçüm sıklaştığı için tek karelik sekme de sık sık durdururdu). Hedef 8 sn'dir görülmediyse N beklenmez.
                 _ai_relocalize = True
-                _dogrulanamadi()
+                _dogrulanamadi(yavas=_gec)
                 _gorulmeyeli = _gorulmeyeli_s()
                 # ⚠️ 1-C inceleme i7-F-1 (arka kalkan): STOP eskiden yalnız `== N` turunda gidiyordu — kayıp STOP'unu atlatan
                 # bir sürüşten sonra hedef kayıp kaldıkça bir daha STOP gelmiyordu. N ve sonrasındaki HER kayıp turunda STOP
@@ -3142,7 +3196,9 @@ def _ai_pro_loop(dongu_muhru=None):
                 if _lost_streak >= _AI_LOST_STOP_STREAK or (
                     _gorulmeyeli is not None and _gorulmeyeli >= _SABIT_NUMUNE_TOLERANS_S
                 ):
-                    _hedef_kaybi_stopu(_lost_streak, bildir=_lost_streak % _AI_LOST_STOP_STREAK == 0, doz=_doz_hatali)
+                    _hedef_kaybi_stopu(
+                        _lost_streak, bildir=_lost_streak % _AI_LOST_STOP_STREAK == 0, doz=_doz_hatali, yavas=_gec
+                    )
 
             _kalan_s = _kalan_surus_s()  # BG60 · Y776: bobinlerin SÜRDÜĞÜ süreden
             remaining = max(0, int(_kalan_s)) if _ai_started_at else 0
@@ -4560,20 +4616,22 @@ def _frame_hedef_durumu(muhur, bulundu: bool) -> int:
         return _frame_kayip["seri"]
 
 
-def _frame_kaybi(muhur) -> tuple[int, bool]:
+def _frame_kaybi(muhur, yavas: bool = False) -> tuple[int, bool]:
     """BG76: `/frame`'de hedefi göstermeyen kare → (ardışık kayıp, STOP gerekli mi). Döngüyle AYNI kural: N kayıp YA DA hedef 8 sn'dir
-    görülmedi; sonraki kare hemen yeniden ölçülür. Güncel seansın karesi değilse (0, False)."""
+    görülmedi; sonraki kare hemen yeniden ölçülür. Güncel seansın karesi değilse (0, False). `yavas`: bulundu, ölçüm yetişmedi (Y782)."""
     global _ai_relocalize
     seri = _frame_hedef_durumu(muhur, False)
     if not seri:
         return 0, False
     _ai_relocalize = True
-    _dogrulanamadi()
+    _dogrulanamadi(yavas=yavas)
     gorulmeyeli = _gorulmeyeli_s()
     return seri, seri >= _AI_LOST_STOP_STREAK or (gorulmeyeli is not None and gorulmeyeli >= _SABIT_NUMUNE_TOLERANS_S)
 
 
-async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: bool = False) -> None:
+async def _frame_kayip_stopu(
+    neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: bool = False, yavas: bool = False
+) -> None:
     """İG-5.1: AI'nın sürdüğü bobinlere STOP (döngünün hedef-kaybı durdurmasıyla aynı kapsam). STOP yalnız artar (Ö.4-Y8).
 
     ⚠️ 1-C inceleme i7-F-1: STOP'tan ÖNCE hedef-kaybı nesli artar → bu STOP'tan önce başlamış bir "bulundu" gözlemi
@@ -4582,7 +4640,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: 
     gözlemle) sürer. Yinelenen STOP'ta bildirim/günlük N karede bir."""
     _bildir = seri % _AI_LOST_STOP_STREAK == 0
     try:
-        estop_mandali.kayip_nesli_artir(neden="hedef")
+        estop_mandali.kayip_nesli_artir(neden="yavas" if yavas else "hedef")
     except Exception:
         logger.exception("AI Pro /frame: kayıp nesli artırılamadı (STOP yine gönderilir)")
     try:
@@ -4590,7 +4648,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: 
 
         # O-1.1 (Ö.4-Y8): KENDİ iş parçacığı — ortak havuz (`to_thread`) asılı G/Ç ile doluyken STOP sıra beklemez.
         _teyitsiz = await _apx._durdurma_is_parcaciginda(_apx._stop_session_coils, range(1, 8), ad="frame-kayip-stop")
-        _surus_muhasebesi.durdu(_muhasebe_sid(), _surus_muhasebesi.NEDEN_HEDEF_KAYBI)  # BG60: döngüyle aynı kayıt
+        _surus_durdu_kaydi(_surus_muhasebesi.NEDEN_OLCUM_YAVAS if yavas else _surus_muhasebesi.NEDEN_HEDEF_KAYBI)
         if _bildir:
             _apx._bildir_teyitsiz_stop(_teyitsiz, lambda d: ceviri.t("bildirim.kaynak.aiProHedefKaybiMobil", dil=d))
         _kendiliginden_durdu_bildir(_teyitsiz, doz=doz)
@@ -4601,7 +4659,7 @@ async def _frame_kayip_stopu(neden: str, seri: int = _AI_LOST_STOP_STREAK, doz: 
             "AI Pro /frame: hedef %d ardışık karedir sürülemedi (%s) → bobinler DURDURULDU (sürüş operatör Sürdür'e "
             "basınca sürer — Y521).",
             seri,
-            neden,
+            "konum ölçümü yetişmedi" if yavas else neden,
         )
 
 
@@ -4653,7 +4711,9 @@ async def ai_pro_frame(
             _kayip_damgasi = estop_mandali.kayip_nesli()  # i7-F-1: gözlem LOKALİZASYON BAŞINDA damgalanır
             # *l_ek: 8. eleman guven_dokumu (2026-08-26) — geriye-uyumlu acilim (7'li tuple'da None).
             try:
-                lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = await asyncio.to_thread(_localize_organ, img, _oid)
+                lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = await asyncio.to_thread(
+                    _olculu_lokalize, img, _oid, _muhur is not None
+                )
             except Exception:
                 # ⚠️ İG-5.1 (istisna kolu): lokalizasyon hatası (ör. fantom karesi → pose/PnP) = hedef KAYBI. Ölçüldü:
                 # yanıt 500 dönüyor (12/12), cache ESKİ "bulundu" kalıyor ve STOP yok — enerji sürüyordu. Döngüyle aynı:
@@ -4737,11 +4797,12 @@ async def ai_pro_frame(
         # TE-4 (Y521): KAYIP DURAKLATMASINDA taze gözlem de `gozlem_engeli`nde reddedilir → kare "sürülemedi" sayılır ve STOP
         # N'de ve sonrasında yinelenir (arka kalkan; duraklatmanın İLK nedeni değişmez). Sürdür bu sayacı sıfırlar.
         if session_active and not is_foreign and not _surulebilir_hedef:
-            _seri, _durdur = _frame_kaybi(_muhur)
+            _gec = _gec_olculdu(localized, _konum_mono)
+            _seri, _durdur = _frame_kaybi(_muhur, yavas=_gec)
             if _durdur:
                 _durakta = estop_mandali.kayip_duraklatmasi()["aktif"]
                 await _frame_kayip_stopu(
-                    "kayıp duraklatması — Sürdür bekleniyor" if _durakta else "hedef bulunamadı", _seri
+                    "kayıp duraklatması — Sürdür bekleniyor" if _durakta else "hedef bulunamadı", _seri, yavas=_gec
                 )
 
         D, P, e_field = [0.0] * 7, [0.0] * 7, 0.0

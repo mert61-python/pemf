@@ -347,6 +347,9 @@ _live_state = {
         # tepe ise asla düşmez. None = hiç ölçüm gelmedi (0.0 DEĞİL).
         "measuredPeakMt": None,
         "remainingMin": 0,
+        # H4 (yalnız-ek): AI Pro seansında süre ŞU AN işliyor mu (bobinler sürülüyor); False = süre duruyor. None = seans yok ya da süresi
+        # durmayan seans (elle / Otomatik).
+        "sureIsliyor": None,
         "elapsedSec": 0,
         "durationSec": 0,
         "isActive": False,
@@ -1079,6 +1082,7 @@ def update_live_session_state(
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
                 "remainingMin": remaining_min,
+                "sureIsliyor": bool(sure_isliyor) if is_active and sure_isliyor is not None else None,
                 "elapsedSec": int(elapsed_sec),
                 "durationSec": duration_sec,
             }
@@ -1103,6 +1107,20 @@ def update_live_session_state(
     if not is_active:
         # patient session_update ile TAŞINMAZ → tam snapshot yayınla ki kart canlı temizlensin.
         _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
+    return True
+
+
+def sure_durdu(gecen_s: float) -> bool:
+    """H4: AI Pro sürüşü duraklatıldı → canlı kartın süresi `gecen_s`te HEMEN donar ve yayınlanır (döngünün sonraki turu ölçümde
+    saniyelerce gecikebilir; telefon yolunda duran kare canlı durumu hiç yazmaz). Zaten donmuşsa / seans yoksa dokunmaz. @return yazıldı mı."""
+    global _gecen_taban
+    with _live_state_lock:
+        at = _live_state["activeTreatment"]
+        if not at.get("isActive") or at.get("sureIsliyor") is False:
+            return False
+        at["sureIsliyor"] = False
+        _gecen_taban = (None, float(gecen_s), time.time() - gecen_s)
+        _ws_broadcast_sync({"type": "session_update", "data": _aktif_tedavi_locked()})
     return True
 
 

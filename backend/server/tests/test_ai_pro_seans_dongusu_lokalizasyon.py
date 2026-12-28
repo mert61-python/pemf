@@ -211,22 +211,23 @@ def test_KARSIT_KANIT_hedef_YOKKEN_surus_YOK_ve_ardisik_kayipta_STOP(seans_ortam
 
 def test_YAPISAL_hazirlik_ve_seans_lokalizasyonu_AYNI_bicimde_acar():
     """1187 kusuru tam da bu paritenin kopmasından çıktı: 2026-08-26'da tuple 8'e çıkarıldı,
-    hazırlık ve mobil yolları güncellendi, seans döngüsü unutuldu. Kapı: `_localize_organ(`
+    hazırlık ve mobil yolları güncellendi, seans döngüsü unutuldu. Kapı: lokalizasyon
     çağrılarının HEPSİ yıldızlı (esnek) açılım kullanmalı — biri yıldızsızsa KIRMIZI."""
+    import ast
     from pathlib import Path
 
     import pemf_backend.api.ai_router as air
 
-    src = Path(air.__file__).read_text(encoding="utf-8")
-    # Çağrı biçimi yola göre değişiyor (seans/hazırlık doğrudan, mobil kare `asyncio.to_thread`
-    # ile) → fonksiyon ADINA ve "sol tarafta tuple açılımı var mı"ya bak, çağrı metnine değil.
-    satirlar = []
-    for s in src.splitlines():
-        if "_localize_organ" not in s or "def " in s or "=" not in s:
-            continue
-        sol = s.split("=", 1)[0]
-        if "," in sol:  # tuple açılımı (tek isme atama değil)
-            satirlar.append(s.strip())
+    # Çağrı biçimi yola göre değişiyor (seans/hazırlık doğrudan, mobil kare `asyncio.to_thread` ile; satıra sığmayan bölünür) →
+    # söz dizimi ağacında: sağ tarafı lokalizasyon işlevlerinden birini ADIYLA anan her demet açılımı.
+    adlar = {"_localize_organ", "_localize_organ_kalite_kapili", "_olculu_lokalize"}
+    satirlar = [
+        ast.unparse(n)
+        for n in ast.walk(ast.parse(Path(air.__file__).read_text(encoding="utf-8")))
+        if isinstance(n, ast.Assign)
+        and isinstance(n.targets[0], ast.Tuple)
+        and adlar & {a.id for a in ast.walk(n.value) if isinstance(a, ast.Name)}
+    ]
     assert len(satirlar) >= 3, (
         f"beklenen üç lokalizasyon çağrısı (hazırlık, seans, mobil kare) bulunamadı: {satirlar!r} — "
         "çağrı yeri taşındıysa bu kapıyı gerçek çağrılara yeniden pinleyin"
