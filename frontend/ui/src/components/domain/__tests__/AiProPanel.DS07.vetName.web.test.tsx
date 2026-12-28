@@ -41,7 +41,8 @@ jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: undefined, aiVisionFresh: false }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
+let mockEposta: string | null = "a@x.com";
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: mockEposta }) }));
 jest.mock("expo-camera", () => {
   const React2 = require("react");
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
@@ -57,16 +58,18 @@ const LOKAL = { ...BOS, localized: true, hazirlikActive: true };
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockEposta = "a@x.com";
   mockDurum = { ...BOS };
   mockHazirlik = async () => ({ moduller: [{ modul: "em_petri", hazir: true }, { modul: "petri_yolo", hazir: true }] });
   mockPost.mockClear();
 });
 afterEach(() => jest.useRealTimers());
 
-async function oneriAc(kip: string, ad?: string) {
+async function oneriAc(kip: string, ad?: string, sure?: string) {
   const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi={kip} sessionPerson={ad} />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
+  if (sure !== undefined) await act(async () => { fireEvent.changeText(u.getByDisplayValue("20"), sure); });
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   mockDurum = { ...LOKAL };
   for (let i = 0; i < 4; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
@@ -96,4 +99,18 @@ it("GEÇ GELEN VERİ: ad pencere açıkken gelirse satır çizilir ve o ad gider
   expect(u.getByTestId("ai-onay-seansi-yapan").props.children).toBe("Araştırmacı: Ada Demir");
   await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
   expect(onaylar()).toEqual([{ proposal_id: "p-1", operator_email: "a@x.com", operator_name: "Ada Demir" }]);
+});
+
+it("oturum e-postası yokken onay boş e-postayla gider (alan düşmez)", async () => {
+  mockEposta = null;
+  const u = await oneriAc("researcher", "Ada Demir");
+  await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
+  expect(onaylar()).toEqual([{ proposal_id: "p-1", operator_email: "", operator_name: "Ada Demir" }]);
+});
+
+it.each([["", 20], ["35", 35]])("öneri isteğindeki süre: kutu %j → %i dk", async (kutu, dk) => {
+  await oneriAc("researcher", undefined, kutu);
+  const g = mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/propose").map((k) => (k[1] as { duration_minutes: number }).duration_minutes);
+  expect(g.length).toBeGreaterThan(0);
+  expect(new Set(g)).toEqual(new Set([dk]));
 });

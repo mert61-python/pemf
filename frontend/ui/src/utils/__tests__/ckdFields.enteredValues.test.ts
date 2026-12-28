@@ -6,7 +6,7 @@
 import i18n from "i18next";
 
 import { cleanDetail, detailRows, yuzdeMetni } from "@/utils/aiDetail";
-import { ckdDegerleri } from "@/utils/ckdFields";
+import { ckdDegerleri, ckdEtiket } from "@/utils/ckdFields";
 
 const satir = (o: Record<string, unknown>) => Object.fromEntries(detailRows(cleanDetail(o)).map((r) => [r.label, r.value]));
 const GIRILEN = { htn: "yes", sc: 1.06, age: 7, wc: 9800, appet: "poor", pcc: "notpresent" };
@@ -31,4 +31,8 @@ it("KRİTİK (H4-2.3): 0 ile %1 arası olasılık '%0' değil; tam 0 ve %1 aynen
   expect(satir({ top_3_prob: 0.004 })["3. olasılık"] ?? Object.values(satir({ top_3_prob: 0.004 }))[0]).toBe("%1'in altında");
   await i18n.changeLanguage("en");
   expect(yuzdeMetni(0.004)).toBe("below 1%");
+});
+
+it("alan kodunun etiketi formdakiyle aynı; tanınmayan kod aynen yazılır", () => {
+  expect([ckdEtiket("sc"), ckdEtiket("htn"), ckdEtiket("yeni_alan")]).toEqual(["Kreatinin (mg/dL)", "Hipertansiyon", "yeni_alan"]);
 });
