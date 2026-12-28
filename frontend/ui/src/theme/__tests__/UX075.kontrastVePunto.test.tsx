@@ -122,15 +122,15 @@ describe("UX-075 — ekranlar (D şeridinin dosyaları)", () => {
     }
   });
 
-  it("KRİTİK: Seans Geçmişi — seçili 'Benim Seanslarım' ve 'Dışa aktar ▾' ana düğmesi (SHP-10) yazısı zemininde ≥ 4,5 : 1", async () => {
+  it("KRİTİK: Seans Geçmişi — seçili 'Benim Seanslarım' ve 'Dışa aktar' düğmesi (SHP-10) yazısı zemininde ≥ 4,5 : 1", async () => {
     // UX-079 (R243 E:G5-H): boş geçmişte dışa aktarma / klasör düğmeleri GİZLİ → bu kapı en az bir seansla çizer.
     mockApiGet.mockImplementation(async (y: string, fb: unknown) =>
       y.startsWith("/history/?") ? (y.includes("cursor=") ? [] : [{ id: 1, patient_name: "Tekir", session_date: "2026-11-25", start_time: "10:00", session_status: "completed", operator_email: "a@x.com" }]) : fb ?? null,
     );
     const u = render(<TreatmentHistoryScreen />);
     await act(async () => {});
-    for (const m of [u.getByText("Benim Seanslarım"), u.getByText("Dışa aktar ▾")]) {
-      const z = zemin(m);
+    // Çerçeveli düğmenin kendi zemini yoktur: arkasında sayfa zemini görünür (TG2e, tasarım s. 5).
+    for (const [m, z] of [[u.getByText("Benim Seanslarım"), zemin(u.getByText("Benim Seanslarım"))], [u.getByText("Dışa aktar"), zemin(u.getByText("Dışa aktar")) ?? colors.background]] as const) {
       expect(z).toBeDefined();
       expect(kontrast(yaziRengi(m), z!)).toBeGreaterThanOrEqual(4.5);
     }

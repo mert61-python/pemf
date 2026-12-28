@@ -152,5 +152,9 @@
     "secimiTemizle": "Clear Selection",
     "silmekIcinSecin": "Select records to delete",
     "tumunuSec": "Select All"
+  },
+  "suzgec": {
+    "ad": "Filter",
+    "kaldir": "Remove the {{ad}} filter"
   }
 }

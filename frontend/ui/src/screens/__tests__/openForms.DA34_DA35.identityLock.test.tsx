@@ -22,7 +22,7 @@ jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ selectedPatient: null, navigateTo: jest.fn(), setSelectedPatient: jest.fn() }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "klinik@x.com" } }) }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] } }) }));
 let mockKimlik = "a@x.com";
 const mockHekimler = [{ email: "a@x.com" }, { email: "b@x.com" }];
 jest.mock("@/context/OperatorContext", () => ({
@@ -157,7 +157,7 @@ describe("Seans Geçmişi — not düzenleme", () => {
   it("KRİTİK (DA-34): not yazılırken açık form sayılır; İptal'de kalkar", async () => {
     const u = await notAc();
     expect(acikFormVarMi()).toBe(true);
-    await bas(u.getByText(T("ayarlar.iptal")));
+    await bas(u.getByTestId("gecmis-not-vazgec"));
     expect([notKutusu(u), acikFormVarMi()]).toEqual([undefined, false]);
   });
 

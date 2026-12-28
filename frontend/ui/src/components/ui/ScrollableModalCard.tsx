@@ -28,10 +28,11 @@
  * GÖRÜNÜŞ (TG2a, tasarım s. 5 / 18): panel rengi kart, belirgin kenar, başlık + simge, dipte çizgiyle ayrılan eylem satırı. Yeni pencere
  * `title` + `icon` + `onClose` verir, kendi başlığını çizmez; `align="auto"` telefonda alttan açılan YAPRAK, bilgisayarda ortada penceredir.
  */
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { tintIcon } from "@/components/ui/tintIcon";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -66,6 +67,8 @@ export interface ScrollableModalCardProps {
   /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
    *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
   altBosluk?: number;
+  /** Seans sürerken de açılan pencere: telefon uygulamasında kabuğun ACİL DURDUR'unu örterdi → kendi çubuğunu çizer (Y221) ve kart onun üstünde kalır. */
+  ownStop?: boolean;
 }
 
 export function ScrollableModalCard({
@@ -85,12 +88,15 @@ export function ScrollableModalCard({
   contentStyle,
   testID,
   accessibilityLabel,
-  altBosluk = 0,
+  altBosluk: reserved = 0,
+  ownStop,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
+  const [stopSpace, setStopSpace] = useState(0);
+  const altBosluk = reserved + stopSpace;
   const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
@@ -159,6 +165,7 @@ export function ScrollableModalCard({
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
+      {ownStop ? <ModalEmergencyStop onHeight={setStopSpace} /> : null}
     </Modal>
   );
 }

@@ -41,7 +41,7 @@ import { AUTO_LOCK_MS, OperatorProvider } from "@/context/OperatorContext";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { aktifOperator, cipEtiketi, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
+import { aktifOperator, cipEtiketi, ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
 
 const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
@@ -56,7 +56,7 @@ function Mod({ children }: { children: React.ReactNode }) {
 
 let s: Sahne;
 let kayit: Istek[];
-beforeEach(() => { jest.useFakeTimers(); s = new Sahne(); });
+beforeEach(() => { jest.useFakeTimers(); s = new Sahne(); ekranEni(1280); });
 afterEach(async () => { await s.sok(); jest.useRealTimers(); });
 
 async function kur(oturum: string, operatorler: SahteOperator[], sahipler: Record<string, string>) {
@@ -85,9 +85,9 @@ async function kur(oturum: string, operatorler: SahteOperator[], sahipler: Recor
 // B2-3.4 (orkestratör sıkılaştırması): backend `export_csv` BOŞ `session_ids` için de TÜM kliniği verir ("Boş = tümü") →
 // "tüm klinik dökümü" = boş OLMAYAN id listesi taşımayan her istek (yalnız `session_ids=` parametresinin varlığı yetmez).
 const disaAktarimlar = () => kayit.filter((k) => k.yontem === "GET" && k.yol.startsWith("/history/export"));
-/** "Dışa aktar ▾ › Excel olarak indir" (SHP-10; etiketi kapsamı izler). */
+/** "Dışa aktar › Excel olarak indir" (SHP-10; etiketi kapsamı izler). */
 async function csvTikla() {
-  // SHP-10 (Y550): Excel satırı "Dışa aktar ▾" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
+  // SHP-10 (Y550): Excel satırı "Dışa aktar" menüsünde (etiket kapsamı izler: "· N seans" / "· tüm seanslar").
   if (!document.querySelector('[data-testid="gecmis-disa-aktar-menu"]')) await s.testIdTikla("gecmis-disa-aktar");
   await s.testIdTikla("gecmis-disa-csv");
   await s.bosalt(10);

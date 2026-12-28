@@ -101,7 +101,7 @@ export function kayitliYasFormu(yas: string): { deger: string; birim: AgeUnit } 
 /** Bu en ve üstünde listede bilgi sütunları (Sahip · Kilo · Yaş) durur; altında satır ad + türden ibarettir, bilgiler hastanın sayfasında. */
 export const COLUMNS_MIN = 620;
 /** SHP-12 d: "Kedi · Tekir"; boş alan yazılmaz. Tür etkin dilde ("Cat"), ırk yazıldığı gibi. */
-export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [speciesLabel(p.species), String(p.breed ?? "").trim()].filter(Boolean).join(" · ");
+export const turIrk = (p: Pick<Patient, "species" | "breed">): string => [speciesLabel(i18n.t, p.species), String(p.breed ?? "").trim()].filter(Boolean).join(" · ");
 const kayitAnahtari = (p: Patient): string => p.id || p.name || "";
 
 export function PatientScreen() {
@@ -186,7 +186,7 @@ export function PatientScreen() {
   // UX-040 (önerilen (b) — YENİ SÜTUN / GÖÇ YOK): araştırma ÖRNEK formu mevcut sütunlara eşlenir — Örnek adı → name · Örnek türü →
   // species · Hücre hattı / fantom kodu → breed · Grup [Deney / Kontrol] → owner · Not → vet_contact. Yaş / kilo / e-posta YOK (petri
   // kartındaki "Kilo: - kg"); kayıt tarihi sunucunun (created_at), formda girilmez.
-  const turSecenegi = (anahtar: string, tur: SpeciesKey) => ({ anahtar, etiket: speciesLabel(speciesNames(tur)[0]), esler: speciesNames(tur), simge: <SpeciesIcon species={speciesNames(tur)[0]} color={colors.accent} size={d.control.icon} /> });
+  const turSecenegi = (anahtar: string, tur: SpeciesKey) => ({ anahtar, etiket: speciesLabel(t, speciesNames(tur)[0]), esler: speciesNames(tur), simge: <SpeciesIcon species={speciesNames(tur)[0]} color={colors.accent} size={d.control.icon} /> });
   const turSecenekleri = arastirmaProfili
     ? [turSecenegi("petri", "petri"), turSecenegi("fantom", "phantom"), turSecenegi("doku", "tissue")]
     : [turSecenegi("kedi", "cat"), turSecenegi("kopek", "dog")];
@@ -490,7 +490,7 @@ export function PatientScreen() {
     [
       ...(evSahibi || arastirmaProfili
         ? [
-            { ad: t("hasta.kart.turAdi"), deger: speciesLabel(p.species) },
+            { ad: t("hasta.kart.turAdi"), deger: speciesLabel(t, p.species) },
             { ad: arastirmaProfili ? t("hasta.form.hucreHattiEtiketi") : t("hasta.form.irkEtiketi"), deger: p.breed ?? "" },
           ]
         : []),

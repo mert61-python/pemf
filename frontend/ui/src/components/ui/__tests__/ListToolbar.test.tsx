@@ -65,6 +65,23 @@ it("arama kutusu: adı, yer tutucusu ve yazılanı iletir", () => {
   expect(onText).toHaveBeenCalledWith("Mia");
 });
 
+it("ekranın bölümleri iki düzende de en önde: geniş ekranda aynı satırda, telefonda aramanın üstünde", () => {
+  for (const width of [TOOLBAR_COMPACT, 320]) {
+    mockWidth = width;
+    const u = render(<ListToolbar sections={<Text>bölümler</Text>} tabs={<Text>sekmeler</Text>} search={<Text>arama</Text>} />);
+    const texts = u.UNSAFE_root.findAllByType(Text).map((n: { props: { children?: unknown } }) => n.props.children);
+    expect(texts).toEqual(width === 320 ? ["bölümler", "arama", "sekmeler"] : ["bölümler", "sekmeler", "arama"]);
+    u.unmount();
+  }
+});
+
+it("menü açan simge düğmesi açık olduğunu bildirir; ötekilerde bu bilgi yoktur", () => {
+  const u = draw(320, { expanded: true });
+  expect(u.getByTestId("ekle").props.accessibilityState.expanded).toBe(true);
+  u.unmount();
+  expect(draw(320).getByTestId("ekle").props.accessibilityState.expanded).toBeUndefined();
+});
+
 it("yalnız sekme varsa telefonda boş satır çizilmez", () => {
   mockWidth = 320;
   const u = render(<ListToolbar tabs={<Text>sekmeler</Text>} />);

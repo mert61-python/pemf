@@ -6,6 +6,12 @@
 type Responsive = ReturnType<typeof import("@/hooks/useResponsive").useResponsive>;
 const mockWindow: { now: Partial<Responsive> } = { now: {} };
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now }));
+jest.mock("@/components/ui/ModalEmergencyStop", () => ({
+  ModalEmergencyStop: (p: { onHeight: (space: number) => void }) => {
+    const { Text: T } = require("react-native");
+    return <T testID="own-stop" onPress={() => p.onHeight(72)} onLongPress={() => p.onHeight(0)}>dur</T>;
+  },
+}));
 
 import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
@@ -64,6 +70,24 @@ describe("Pencere · yaprak", () => {
     mockWindow.now = desktop;
     u.rerender(show({ align: "bottom", maxWidth: 700 }));
     expect([motionOf(), card().maxWidth]).toEqual(["slide", 700]);
+  });
+});
+
+describe("Seans sürerken açılan pencere", () => {
+  it("KRİTİK (Y221): `ownStop` pencerenin kendi ACİL DURDUR'unu çizer; çubuk görününce kart kısalır ve onun üstüne kayar, kaybolunca geri iner", () => {
+    render(show({ ownStop: true, altBosluk: 10 }));
+    const before = card().maxHeight as number;
+    const bottom = () => flat(screen.getByTestId("w-perde").props.style).paddingBottom;
+    expect(bottom()).toBe(10);
+    fireEvent.press(screen.getByTestId("own-stop"));
+    expect([bottom(), card().maxHeight]).toEqual([82, before - 72]);
+    fireEvent(screen.getByTestId("own-stop"), "longPress");
+    expect([bottom(), card().maxHeight]).toEqual([10, before]);
+  });
+
+  it("öteki pencere çubuk çizmez", () => {
+    render(show());
+    expect(screen.queryByTestId("own-stop")).toBeNull();
   });
 });
 

@@ -57,7 +57,7 @@ import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentHistoryScreen";
 import { baskaHekimSilmeMetni } from "@/utils/patientScope";
 import i18n from "i18next";
-import { aktifOperator, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
+import { aktifOperator, ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
 import { openPatientWeb } from "./patientSheetWeb";
 
 const A = "dr.a@klinik.com";
@@ -139,6 +139,7 @@ afterEach(async () => {
 async function kur(ekran: EkranAdi, mod: UserMode, oturum: string, operatorler: SahteOperator[], sahipler: Record<string, string>) {
   mockOturum.eposta = oturum;
   mockToast.mockClear();
+  ekranEni(ekran === "seans" ? 1280 : 0); // kapsam seçimi bilgisayarda sekme (telefonda süzgeç menüsünde)
   const { hastalar, seanslar } = veri(sahipler);
   const sunucu = sahteSunucu(operatorler, (yol, _g, yontem) => {
     if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: hastalar }];

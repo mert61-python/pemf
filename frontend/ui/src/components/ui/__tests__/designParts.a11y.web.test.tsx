@@ -38,6 +38,21 @@ it("KRİTİK: seçili sekme, satır ve çip tarayıcıda da bildirilir", async (
   expect([attr("c1", "aria-pressed"), attr("c2", "aria-pressed")]).toEqual(["true", "false"]);
 });
 
+it("`keepFocus`: sekmeler yeniden kurulunca klavye odağı seçili sekmede kalır; odak başka yerdeyse ya da istenmediyse dokunulmaz", async () => {
+  const tabs = (keep: boolean, key: string) => (
+    <Tabs key={key} keepFocus={keep} label="Geçmiş türü" testID="bar" items={[{ key: "a", label: "Seanslar", testID: "t1" }, { key: "b", label: "Yapay zekâ", testID: "t2" }]} value="b" onChange={none} />
+  );
+  const focused = () => document.activeElement?.getAttribute("data-testid") ?? null;
+  await s.ciz(tabs(false, "1"));
+  expect([attr("bar", "aria-label"), focused()]).toEqual(["Geçmiş türü", null]);
+  await s.ciz(tabs(true, "2"));
+  expect(focused()).toBe("t2");
+  await s.ciz(<><TextField label="Ad" testID="i1" /></>);
+  (document.querySelector('[data-testid="i1"]') as HTMLInputElement).focus();
+  await s.ciz(<><TextField label="Ad" testID="i1" />{tabs(true, "3")}</>);
+  expect(focused()).toBe("i1");
+});
+
 it("giriş kutusunda tarayıcının kendi odak çerçevesi çizilmez (odak kutunun sarı kenarıdır); hatalı kutu bildirilir", async () => {
   await s.ciz(<><TextField label="Ad" testID="i1" /><TextField label="Süre" error="En az 1" testID="i2" /></>);
   const el = document.querySelector('[data-testid="i1"]') as HTMLInputElement;

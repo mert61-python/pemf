@@ -101,7 +101,7 @@ async function ekran() {
 }
 
 describe("TreatmentHistoryScreen", () => {
-  it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar ▾, satırda PDF + ⋮)", async () => {
+  it("TR: liste, durum rozetleri, satır özeti, düğmeler (SHP-10: gün başlığı + saat, Seç + Dışa aktar, satırda PDF + ⋮)", async () => {
     const u = await ekran();
     await disaAktarMenusunuAc(u);
     await digerMenusunuAc(u, 1);
@@ -117,7 +117,7 @@ describe("TreatmentHistoryScreen", () => {
       "20 dk",
       "10 Hz",
       "Benim Seanslarım",
-      "Dışa aktar ▾",
+      "Dışa aktar",
       "PDF olarak indir · 3 seans",
       "Excel olarak indir · 3 seans",
       "Not",
@@ -155,7 +155,7 @@ describe("TreatmentHistoryScreen", () => {
       "20 min",
       "10 Hz",
       "My Sessions",
-      "Export ▾",
+      "Export",
       "Download as PDF · 3 sessions",
       "Download as Excel · 3 sessions",
       "Note",

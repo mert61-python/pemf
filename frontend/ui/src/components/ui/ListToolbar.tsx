@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Listenin araç satırı (tasarım s. 14, 35, 142): kapsam sekmeleri · arama · düğmeler. Geniş ekranda tek satır; telefonda arama ile düğmeler
- * ilk satırda, sekmeler altında ve düğmeler yalnız simge.
+ * Listenin araç satırı (tasarım s. 14, 35, 142, 143): kapsam sekmeleri · arama · düğmeler. Geniş ekranda tek satır; telefonda arama ile düğmeler
+ * ilk satırda, sekmeler altında ve düğmeler yalnız simge. `sections`: ekranın bölümleri ("Seanslar | Yapay zekâ"), telefonda en üstte.
  *
  *   <ListToolbar tabs={<Tabs … />} search={<SearchField label={…} placeholder={…} value={…} onChangeText={…} />}
  *     actions={<ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={…} />} />
@@ -20,12 +20,13 @@ import { colors, radius } from "@/theme/tokens";
 /** Bundan dar içerikte yazılı düğmeler aramanın yanına sığmaz. */
 export const TOOLBAR_COMPACT = 600;
 
-export function ListToolbar({ tabs, search, actions }: { tabs?: ReactNode; search?: ReactNode; actions?: ReactNode }) {
+export function ListToolbar({ sections, tabs, search, actions }: { sections?: ReactNode; tabs?: ReactNode; search?: ReactNode; actions?: ReactNode }) {
   const s = useDesignStyles(createStyles);
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
-  if (!compact) return <View style={[s.row, s.wrap]}>{tabs}{search}{actions}</View>;
+  if (!compact) return <View style={[s.row, s.wrap]}>{sections}{tabs}{search}{actions}</View>;
   return (
     <View style={s.stack}>
+      {sections}
       {search || actions ? <View style={s.row}>{search}{actions}</View> : null}
       {tabs}
     </View>
@@ -66,7 +67,7 @@ export function ToolbarButton({ label, accessibilityLabel, icon, primary, onPres
     );
   }
   return (
-    <IconButton label={accessibilityLabel ?? label} onPress={onPress} disabled={disabled} style={[s.iconButton, primary && s.iconPrimary]} testID={testID}>
+    <IconButton label={accessibilityLabel ?? label} onPress={onPress} disabled={disabled} expanded={expanded} style={[s.iconButton, primary && s.iconPrimary]} testID={testID}>
       {tintIcon(icon, primary ? colors.onAccent : colors.text, s.icon.width)}
     </IconButton>
   );

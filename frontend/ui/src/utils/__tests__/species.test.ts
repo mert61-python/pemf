@@ -7,9 +7,9 @@ import { speciesKey, speciesLabel, speciesNames } from "@/utils/species";
 afterEach(async () => { await i18n.changeLanguage("tr"); });
 
 it("KRİTİK: 'Kedi' kaydı İngilizcede 'Cat', 'Dog' kaydı Türkçede 'Köpek'; harf ve boşluk fark etmez", async () => {
-  expect([speciesLabel("Kedi"), speciesLabel(" kedi "), speciesLabel("Dog")]).toEqual(["Kedi", "Kedi", "Köpek"]);
+  expect([speciesLabel(i18n.t, "Kedi"), speciesLabel(i18n.t, " kedi "), speciesLabel(i18n.t, "Dog")]).toEqual(["Kedi", "Kedi", "Köpek"]);
   await i18n.changeLanguage("en");
-  expect([speciesLabel("Kedi"), speciesLabel("KÖPEK"), speciesLabel("cat")]).toEqual(["Cat", "Dog", "Cat"]);
+  expect([speciesLabel(i18n.t, "Kedi"), speciesLabel(i18n.t, "KÖPEK"), speciesLabel(i18n.t, "cat")]).toEqual(["Cat", "Dog", "Cat"]);
 });
 
 it("araştırma türleri de tanınır; her türün iki dildeki adı aynı türe çözülür", () => {
@@ -18,6 +18,6 @@ it("araştırma türleri de tanınır; her türün iki dildeki adı aynı türe 
 
 it("KARŞIT: bilinmeyen tür çevrilmez, boş tür boş kalır", async () => {
   await i18n.changeLanguage("en");
-  expect([speciesLabel(" Tavşan "), speciesLabel(""), speciesLabel(null), speciesLabel(undefined)]).toEqual(["Tavşan", "", "", ""]);
+  expect([speciesLabel(i18n.t, " Tavşan "), speciesLabel(i18n.t, ""), speciesLabel(i18n.t, null), speciesLabel(i18n.t, undefined)]).toEqual(["Tavşan", "", "", ""]);
   expect([speciesKey("Tavşan"), speciesKey(""), speciesKey(undefined)]).toEqual([null, null, null]);
 });

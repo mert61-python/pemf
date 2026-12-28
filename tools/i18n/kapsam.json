@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 65
+   "dosyaSayisi": 67
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 17
+   "dosyaSayisi": 21
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -649,6 +649,28 @@
    "not": ""
   },
   "frontend/ui/src/components/ui/ListToolbar.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/FilterMenu.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ActionMenu.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -2304,6 +2326,50 @@
    "birlesikIstisna": [],
    "not": "UX-024 (Y562, R243 D:G5b-4b) yeni dosya — hasta sayfası (metinler katalogdan)"
   },
+  "frontend/ui/src/components/domain/SessionStatusBadge.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionNoteDialog.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionSummaryPanel.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionHistoryRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/SpeciesIcon.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
@@ -2417,6 +2483,13 @@
     {
      "metin": "Bu hastayı silmek istediğinizden emin misiniz?",
      "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): soru artık silinen hastanın adını ve geri alınamayacağını söyler (`hasta.sil.govde`, profile göre `utils/deletionWording.ts`); bilinçli içerik değişikliği"
+    },
+    {
+     "metin": "🔬 Son analiz:",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 14, 16): son analiz listeden kalktı; hasta sayfasında, seansların altında (`components/domain/HastaSayfasi.tsx`, `hasta.sayfa.sonAnaliz`)",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -2448,6 +2521,20 @@
       "hasta.form.kiloAraligi"
      ],
      "gerekce": "TR DEĞİŞTİ — BG19 (2.4.4 DA5): 0 kg artık kabul edilmez; ileti 0'dan büyük olduğunu söyler"
+    },
+    {
+     "once": "Kilo:",
+     "sonra": [
+      "hasta.kart.kiloAdi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): kilo listede kendi sütununda; adı sütun başlığı ('Kilo')"
+    },
+    {
+     "once": "Yaş:",
+     "sonra": [
+      "hasta.form.yasEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — TG2e (istem 144, yeni tasarım s. 14): yaş listede kendi sütununda; adı sütun başlığı ('Yaş')"
     }
    ],
    "not": ""
@@ -2562,6 +2649,20 @@
     {
      "metin": "Örnek / Denek Veritabanı",
      "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar.",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 35): Geçmiş'te giriş cümlesi yok; ekranın adı üst çubukta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Örneklerinize ait geçmiş seans kayıtları ve raporlamalar.",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 35): Geçmiş'te giriş cümlesi yok; ekranın adı üst çubukta",
      "turler": [
       "nesne"
      ]
@@ -5267,6 +5368,41 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "Bobin detayını gör ›",
+     "gerekce": "SHP-10 (Y550) + TG2e (istem 144, yeni tasarım s. 35): ayrıntı satıra basınca ya da özetteki 'Ayrıntı' düğmesiyle açılır; satır ve özet ayrı dosyada (`SessionHistoryRow`, `SessionSummaryPanel`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Notlar:",
+     "gerekce": "SHP-10 (Y550) + TG2e (istem 144, yeni tasarım s. 35): not sağdaki özette ve Seans Detayı'nda; satırdan ⋮ › 'Not' ile düzenlenir (`SessionSummaryPanel`, `SessionHistoryRow`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Not eklenmemiş.",
+     "gerekce": "SHP-10 (Y550): boş alan yazılmaz; not varsa satırda küçük işaret (`SessionHistoryRow`, `seans.gecmis.notVar`)",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "{{apiBaseUrl}}/history/{{id}}/coil_runs.csv",
+     "gerekce": "API yolu (sunucudan indirilen dosyanın adresi) — metin değil",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "PEMF_Session_{{id}}_Coils.csv",
+     "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
+     "turler": [
+      "dizi"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -5292,27 +5428,6 @@
       "seans.gecmis.pdfIndir"
      ],
      "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): üst şeritteki PDF düğmesi 'Dışa aktar ▾' menüsünde ('PDF olarak indir · N seans')"
-    },
-    {
-     "once": "Bobin detayını gör ›",
-     "sonra": [
-      "seans.gecmis.detayiAc"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): satıra dokununca Seans Detayı açılır (SHP-14 b: kesik ipucu satırı kalktı; erişilebilir ad 'Seans detayını aç')"
-    },
-    {
-     "once": "Notlar:",
-     "sonra": [
-      "seans.gecmis.notDuzenle"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): not satırı Seans Detayı'nda; listede ⋮ › 'Not' ile düzenlenir"
-    },
-    {
-     "once": "Not eklenmemiş.",
-     "sonra": [
-      "seans.gecmis.notVar"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): boş alan yazılmaz; not varsa küçük işaret ('Not var')"
     },
     {
      "once": "Bu seans kaydını silmek istediğinizden emin misiniz?",

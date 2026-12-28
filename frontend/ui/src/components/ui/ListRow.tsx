@@ -104,9 +104,9 @@ export function ListRow({
 }
 
 /** Listeyi bölen başlık şeridi: gün, tür. */
-export function ListGroupHeader({ title }: { title: string }) {
+export function ListGroupHeader({ title, testID }: { title: string; testID?: string }) {
   const s = useDesignStyles(createStyles);
-  return <Text style={s.group} accessibilityRole="header">{title}</Text>;
+  return <Text style={s.group} accessibilityRole="header" testID={testID}>{title}</Text>;
 }
 
 /** Beklerken gelecek satırların yeri. Hareketsizdir (SHP-17: sonsuz nabız yok); ekran okuyucu `label`ı duyar. */

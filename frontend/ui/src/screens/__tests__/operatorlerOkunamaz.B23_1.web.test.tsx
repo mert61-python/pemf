@@ -58,7 +58,7 @@ import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
 import { eklemeKimlikIstemiMetni, kimlikIstemiMetni } from "@/utils/patientScope";
-import { aktifOperator, cipEtiketi, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
+import { aktifOperator, cipEtiketi, ekranEni, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
 
 const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
@@ -96,6 +96,7 @@ let kayit: Istek[];
 beforeEach(() => {
   jest.useFakeTimers();
   s = new Sahne();
+  ekranEni(0);
   ag.operatorler = 200;
   ag.gecikmeMs = 0;
   ag.operatorIstegi = 0;
@@ -207,6 +208,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
     // Y349: cihaz DIŞINDAN yalnız kendi kaydı; kolun konusu liste okunamayınca Kural 2'ye düşüp B'nin ve sahipsiz kaydın (S) isteğe GİRMEMESİ.
     "KRİTİK (D2.72 arayüz katmanı, %s): A seçiliyken pencere yenilemesi 503 → cihaz dışından 'Tüm Klinik → Tümünü Seç → Sil' YALNIZ A'nın kaydı",
     async (ekran) => {
+      ekranEni(ekran === "seans" ? 1280 : 0); // kapsam seçimi bilgisayarda sekme (telefonda süzgeç menüsünde)
       await kur("veterinarian", A, IKI_HEKIM, { A, B, S: "" }, [ekran]);
       await pinleSec(s, "Dr. A");
       await s.bosalt(10);

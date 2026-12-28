@@ -65,7 +65,7 @@ def test_KRITIK_gezinme_testID_ile_menu_adiyla_DEGIL():
         "settings/hakkinda",
         "settings/servis",
     ]
-    assert "testID={`gecmis-sekme-${s}`}" in gecmis
+    assert "testID: `gecmis-sekme-${s}`" in gecmis
     assert re.search(r'export type GecmisSekmesi\s*=[^;]*"yapayZeka"', erisim)
     # INC-A-43 B1 (R4a-12): Ayarlar bölümleri (B5) — `ayar-bolum-<bölüm>` kimliği ve veteriner profilinin KOŞULSUZ bölümleri
     liste = (KOK / "frontend/ui/src/components/domain/AyarBolumListesi.tsx").read_text(encoding="utf-8")
@@ -291,6 +291,7 @@ def test_KRITIK_DS20_acilan_gorunumler_ACILDIGI_dogrulanarak_olculur():
         (ui / d).read_text(encoding="utf-8")
         for d in (
             "screens/TreatmentHistoryScreen.tsx",
+            "components/domain/SessionHistoryRow.tsx",
             "screens/AiHistoryScreen.tsx",
             "screens/PatientScreen.tsx",
             "components/domain/HastaSayfasi.tsx",

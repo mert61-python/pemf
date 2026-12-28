@@ -152,5 +152,9 @@
     "secimiTemizle": "Seçimi Temizle",
     "silmekIcinSecin": "Silmek için kayıt seçin",
     "tumunuSec": "Tümünü Seç"
+  },
+  "suzgec": {
+    "ad": "Süzgeç",
+    "kaldir": "{{ad}} süzgecini kaldır"
   }
 }

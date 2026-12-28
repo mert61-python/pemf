@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { ReactNode, useEffect, useState, useCallback, useMemo } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@/theme/tokens";
@@ -110,7 +110,7 @@ function fmtDate(iso: unknown): string {
   return tarihSaatMetni(String(iso).replace(/^(.{19})\.\d+/, "$1"));
 }
 
-export function AiHistoryScreen() {
+export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<AiAnalysis[]>([]);
   const [loading, setLoading] = useState(true);
@@ -480,6 +480,7 @@ export function AiHistoryScreen() {
 
   return (
     <View style={styles.container}>
+      {sections}
       <View style={styles.headerRow}>
         <Text style={styles.count}>{(filter !== "__all__" || hastaFiltre !== "__all__") ? t("ai.gecmis.kayitSayisiFiltreli", { count: shown.length }) : t("ai.gecmis.kayitSayisi", { count: shown.length })}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>

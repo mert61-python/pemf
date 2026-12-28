@@ -32,8 +32,9 @@
   },
   "v4": {
     "a1": "All sessions are here. Type a patient name in this box to search; the sample patient is Pamuk.",
-    "a2": "Tap the row; the session details open.",
-    "a3": "Duration, coils and measurements are in this window. Close it now.",
+    "a2": "Tap the row; the session summary opens on the right.",
+    "a3": "Duration, settings and note are in this summary. For coils and measurements, tap here.",
+    "a3k": "The coil table and the temperature and field charts are in this window. Now close it.",
     "a4": "This makes the session report as a PDF. No file is created in the tour.",
     "a5": "AI results are in the same place, in the second tab. Tap it.",
     "baslik": "History and PDF"
@@ -85,7 +86,7 @@
     "a1": "Finished sessions are in History in the menu. Tap it.",
     "a2": "Tap the row; the session details open.",
     "a3": "The details window shows duration, coils and readings. Tap Close to go back to the list.",
-    "a4": "Share the PDF report by WhatsApp or e-mail. No file is created in the tour. End of this part!",
+    "a4": "The report is at the right of the row: PDF, or in the ⋮ menu on a narrow screen. Share it by WhatsApp or e-mail. No file is created in the tour. End of this part!",
     "baslik": "History and sharing a PDF"
   }
 }

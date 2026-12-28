@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ReactNode, useEffect, useRef } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -16,15 +16,29 @@ export interface TabItem<K extends string> {
 }
 
 /** Ekran içi sekme (Hazır ayar · Manuel · AI Pro). Sığmayan sekme ikinci satıra iner; adı kesilmez, yana kaydırılmaz. */
-export function Tabs<K extends string>({ items, value, onChange, testID }: { items: TabItem<K>[]; value: K; onChange: (key: K) => void; testID?: string }) {
+export function Tabs<K extends string>({ items, value, onChange, label: barLabel, keepFocus, testID }: {
+  items: TabItem<K>[];
+  value: K;
+  onChange: (key: K) => void;
+  /** Sekme satırının sesli okunan adı. */
+  label?: string;
+  /** Sekmeler açılan ekranın içinde yeniden kurulduysa tarayıcıda klavye odağı seçili sekmede kalır (odak başka yere geçtiyse dokunulmaz). */
+  keepFocus?: boolean;
+  testID?: string;
+}) {
   const s = useDesignStyles(createStyles);
+  const selectedTab = useRef<View>(null);
+  useEffect(() => {
+    if (Platform.OS === "web" && keepFocus && document.activeElement === document.body) selectedTab.current?.focus();
+  }, [keepFocus]);
   return (
-    <View style={s.bar} accessibilityRole="tablist" testID={testID}>
+    <View style={s.bar} accessibilityRole="tablist" accessibilityLabel={barLabel} testID={testID}>
       {items.map(({ key, label, icon, accessibilityLabel, testID: id }) => {
         const selected = key === value;
         return (
           <Pressable
             key={key}
+            ref={selected ? selectedTab : undefined}
             style={[s.tab, selected && s.tabSelected]}
             onPress={() => onChange(key)}
             accessibilityRole="tab"

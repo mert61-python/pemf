@@ -46,7 +46,6 @@ export interface ProfilSozlugu {
    * ait …", AI Geçmişi "Tüm hastalar" çipi. Veteriner ve ev sahibi metinleri AYNEN (yalnız araştırma farklı).
    */
   yeniKayit: string;
-  seansGecmisiGiris: string;
   tumListeCipi: string;
   /** ODD B-4 (ODK-B keşfi 18-11): adı olmayan (sahipsiz) seans kaydının geçmişteki adı — araştırmada "Sahipsiz örnek", klinikte
    *  bugünkü "Bilinmeyen Hasta" (petri seansı geçmişte "Bilinmeyen Hasta" görünüyordu). */
@@ -70,7 +69,6 @@ const klinikEkranMetinleri = () =>
     bosListe: i18n.t("hasta.liste.bos"),
     gecmisAraYer: i18n.t("seans.gecmis.araPlaceholder"),
     yeniKayit: i18n.t("hasta.sozluk.klinikEkran.yeniKayit"),
-    seansGecmisiGiris: i18n.t("hasta.sozluk.klinikEkran.seansGecmisiGiris"),
     tumListeCipi: i18n.t("hasta.sozluk.klinikEkran.tumListeCipi"),
   }) as const;
 
@@ -97,7 +95,6 @@ export function profilSozlugu({
       kayitlarAd: i18n.t("hasta.sozluk.arastirma.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.arastirma.kpiBaslik"),
       yeniKayit: i18n.t("hasta.sozluk.arastirma.yeniKayit"),
-      seansGecmisiGiris: i18n.t("hasta.sozluk.arastirma.seansGecmisiGiris"),
       tumListeCipi: i18n.t("hasta.sozluk.arastirma.tumListeCipi"),
       sahipsizKayit: i18n.t("hasta.sozluk.arastirma.sahipsizKayit"),
       menuAd: i18n.t("hasta.sozluk.arastirma.menuAd"),

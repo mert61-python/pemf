@@ -32,8 +32,9 @@
   },
   "v4": {
     "a1": "Bütün seanslar burada. Bu kutuya hasta adını yazarak arayın; örnek hastanın adı Pamuk.",
-    "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
-    "a3": "Süre, bobinler ve ölçümler bu pencerede. Şimdi kapatın.",
+    "a2": "Satıra dokunun; seansın özeti sağda açılır.",
+    "a3": "Süre, ayar ve not bu özette. Bobinler ve ölçümler için buraya dokunun.",
+    "a3k": "Bobin tablosu ile sıcaklık ve alan grafikleri bu pencerede. Şimdi kapatın.",
     "a4": "Seans raporu buradan PDF olur. Tanıtımda dosya oluşturulmaz.",
     "a5": "Yapay zekâ sonuçları da aynı yerde, ikinci sekmede. Dokunun.",
     "baslik": "Geçmiş ve PDF"
@@ -85,7 +86,7 @@
     "a1": "Biten seanslar menüdeki Geçmiş'te. Dokunun.",
     "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
     "a3": "Ayrıntı penceresinde süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
-    "a4": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
+    "a4": "Rapor satırın sağında: PDF, dar ekranda ⋮ menüsündedir. WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
     "baslik": "Geçmiş ve PDF paylaşma"
   }
 }
