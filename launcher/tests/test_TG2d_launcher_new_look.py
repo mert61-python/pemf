@@ -385,7 +385,7 @@ def test_TG2d_uygulama_calisirken_UZUN_cumle_kendi_satirinda(tmp_path):
     )
     x = _ui("tr")
     assert out == {"calisiyor": ["lead run", x["runningLead"]], "kurulu": ["lead", x["readyLead"]]}, out
-    assert re.search(r"\.ready-line \.lead\.run \{ flex-basis: 100%; \}", h)
+    assert re.search(r"\.ready-line \.lead\.run \{ display: block; \}", h)
 
 
 # ─────────────────────────── iskelet ───────────────────────────

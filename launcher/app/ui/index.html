@@ -268,11 +268,11 @@
       .check { width: 34px; height: 34px; flex: none; color: var(--good); }
       .check .icon { width: 34px; height: 34px; display: block; }
       /* "PEMF Vet kuruldu · Veteriner Hekim": tek satır; uygulama çalışırken cümle uzundur, bölümler alt satıra iner. */
-      .ready-line { display: flex; flex-wrap: wrap; column-gap: 6px; margin: 6px 0 16px; color: var(--muted); }
-      .ready-line .lead.run { flex-basis: 100%; }
-      .chips { display: flex; flex-wrap: wrap; column-gap: 6px; }
+      .ready-line { margin: 6px 0 16px; color: var(--muted); }
+      .ready-line .lead, .chips, .chip { display: inline; margin: 0; }
+      .ready-line .lead.run { display: block; }
       .chip { color: var(--muted); }
-      .chip::before { content: "· " / ""; }
+      .chip::before { content: "\a0· " / ""; } /* nokta satır başına düşmez: önündeki boşluk bölünmez */
       .ready-line .lead.run + .chips .chip:first-child::before { content: none; }
       #btn-start { min-width: 240px; min-height: 60px; font-size: 19px; }
       .ready-left .subactions { margin-top: 12px; }
@@ -443,7 +443,7 @@
         #s-ready:not(.asks) { gap: 12px; }
       }
       /* En küçük pencerede hata çıkınca ve "Profilleri değiştir"de aralıklar daralır: düğme ve hata kaydırmadan görünür. */
-      @media (max-height: 500px) {
+      @media (max-height: 520px) {
         .stage:has(#s-login:not([hidden]) .field-err:not([hidden]), > #s-login:not([hidden]) ~ #error:not([hidden])) {
           margin-top: -4px;
           & .title { margin-bottom: 4px; }
@@ -464,6 +464,15 @@
         #s-select:has(#notice:not([hidden])) {
           & .title { margin-bottom: 8px; }
           & .card { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
+        }
+        #s-ready:has(.bakim:not([hidden])) {
+          & .ready-line { margin-bottom: 12px; }
+          & .storage { padding-top: 8px; padding-bottom: 8px; }
+        }
+        #s-ready:has(.bakim:not([hidden])):has(.chip:nth-child(3)) { /* üç bölüm kuruluysa ad satırı ikiye iner */
+          gap: 8px;
+          & #btn-start { min-height: 52px; }
+          & .subactions { margin-top: 4px; }
         }
       }
       /* TG 61: pencere büyüyünce içerik de BÜYÜR (yazı, düğme ve kutular birlikte); kısa pencerede büyümez. Tam ekranda pencerenin içi
@@ -706,8 +715,7 @@
                 <h2 class="title" id="t-ready-title">Hazır!</h2>
               </div>
               <div class="ready-line">
-                <p class="lead" id="t-ready-lead">PEMF Vet kuruldu</p>
-                <div class="chips" id="chips"></div>
+                <p class="lead" id="t-ready-lead">PEMF Vet kuruldu</p><div class="chips" id="chips"></div>
               </div>
               <button class="btn" id="btn-start">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>

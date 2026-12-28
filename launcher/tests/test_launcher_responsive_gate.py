@@ -271,7 +271,7 @@ class Oge { constructor(id, top, left) { this.id = id; this.tagName = "BUTTON"; 
 const ogeler = { "#altta": new Oge("altta", 900, 10), "#sabit": new Oge("sabit", 480, 200), "#kayan": new Oge("kayan", 900, 400) };
 const govde = { scrollWidth: 700, scrollHeight: 540, style: {} };
 const gizli = new Oge("gizli", 0, 0); gizli.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
-const bolum = { children: [gizli, new Oge("baslik", __UST__, 0)] }, ana = Object.assign(new Oge("ana", 77, 0), { scrollWidth: 700, clientWidth: 700, querySelectorAll: () => [] });
+const bolum = { children: [gizli, new Oge("baslik", __UST__, 0)] }, ana = Object.assign(new Oge("ana", 77, 0), { scrollWidth: 700, clientWidth: 700, scrollHeight: __BOY__, clientHeight: 380, querySelectorAll: () => [] });
 const tek = { main: ana, header: new Oge("ust", 37, 0), "main section:not([hidden])": bolum };
 globalThis.document = { body: govde, documentElement: govde, scrollingElement: govde, querySelector: (s) => tek[s] || null,
   querySelectorAll: (s) => (ogeler[s] ? [ogeler[s]] : []), elementFromPoint: (x, y) => Object.values(ogeler).find((o) => x >= o.left && x <= o.left + 120 && y >= o.top && y <= o.top + 40) || null };
@@ -280,14 +280,14 @@ globalThis.getComputedStyle = () => ({ visibility: "visible", display: "block", 
 """
 
 
-def _metrik(tmp_path, kritik: list[dict], ust: int = 100) -> dict:
+def _metrik(tmp_path, kritik: list[dict], ust: int = 100, boy: int = 380) -> dict:
     node = shutil.which("node")
     if node is None and not capraz.ZORUNLU:
         pytest.skip("node yok")
     spec = json.dumps({"kritik": kritik, "dokunmaMin": 24, "ustKesik": True})
     js = tmp_path / "metrik.js"
     js.write_text(
-        _SAHTE_TARAYICI.replace("__UST__", str(ust))
+        _SAHTE_TARAYICI.replace("__UST__", str(ust)).replace("__BOY__", str(boy))
         + "Promise.resolve("
         + _responsive_kapisi().METRIK_JS.replace("%SPEC%", spec).strip()
         + ").then((o) => console.log(JSON.stringify(o)));",
@@ -314,6 +314,26 @@ def test_KRITIK_DC14_kapi_kaydirinca_gorunen_SABIT_dugmeyi_KAYDIRINCA_sayar(tmp_
     ]
     durumlar = [(k["ad"], k["durum"]) for k in _metrik(tmp_path, kritik)["kritik"]]
     assert durumlar == [("altta", "KAYDIRINCA"), ("sabit", "OK"), ("kayan", "OK")], durumlar
+
+
+def test_KRITIK_TG2d_kapi_DIKEY_KAYMAYI_tasarimin_sigan_ekranlarinda_yakalar(tmp_path):
+    """Tasarım 135–136: en küçük pencerede bölüm seçimi, indirme ve "Ayarlar" açık ekranı kaydırmadan sığar. Kapı yalnız yatay taşmayı
+    ölçüyordu; 7 px'lik kayma (kaydırma çubuğu) YEŞİL geçti. En kalabalık hâller (`ready`, `select`) kayabilir."""
+    m = _responsive_kapisi()
+    kayan, sigan = (_metrik(tmp_path, [], boy=b) for b in (387, 380))
+    ek = {"bodySW": 700, "mainSW": 700, "mainCW": 700}
+    say = lambda durum, met: [  # noqa: E731
+        b["anahtar"]
+        for b in m.bulgular_uret("launcher", durum, 700, 460, False, {**met, **ek})
+        if "dikey" in b["anahtar"]
+    ]
+    kaymaz = sorted(ad for ad, h in m.HEDEFLER["launcher"].items() if h.get("kaymaz"))
+    assert kaymaz == ["ayarlar", "install", "login", "login_bos", "secim"]
+    for ad in kaymaz:
+        assert say(ad, kayan) == [f"launcher/{ad}/dikey-kayma@{m.kova(700)}"] and say(ad, sigan) == [], ad
+    assert say("ready", kayan) == []
+    for ad in ("secim", "ayarlar"):
+        assert f'v === "{ad}"' in m.LAUNCHER_INJECT, f"{ad} durumu sayfada kurulmuyor — boş ekran ölçülür"
 
 
 def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(tmp_path):

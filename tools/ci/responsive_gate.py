@@ -94,6 +94,7 @@ def kova(w: int) -> str:
 
 # ── hedef tanımları: durumlar + kritik elemanlar ─────────────────────────────────────────
 # kritik: {"ad", "css" | "metin"(regex, role=button/a/button içinde)} — hepsi görünür+erişilebilir olmalı
+# `kaymaz` (TG2d, tasarım 134–136): durumun içeriği HİÇBİR boyda dikey kaymaz — en küçük pencerede de çubuk çıkmaz.
 # `kaydirmadan` (INC-C-35 (8) TD-4): düğmeler altta SABİT — kapı kaydırmadan ÖNCE de görünür olmalarını ister (kaydırınca görünen düğme YETMEZ).
 KALDIR_KRITIK = [
     {"ad": "kaldırma sorusunun başlığı", "css": "#confirm-title"},
@@ -111,29 +112,44 @@ HEDEFLER = {
     "pf": {},  # durumlar `_pf_iki_dil()` ile katalogdan kurulur (INC-A-26, aşağıda)
     "launcher": {
         "login": {
+            "kaymaz": True,
             "kritik": [
                 {"ad": "Giriş yap", "css": "#btn-login"},
                 {"ad": "Şifremi unuttum", "css": "#btn-forgot"},
                 {"ad": "Hesap oluştur", "css": "#btn-signup"},
                 {"ad": "Çevrimdışı başlat", "css": "#btn-offline-start"},
-            ]
+            ],
         },
         "select": {
             "kritik": [
                 {"ad": "Kur ve Başlat", "css": "#btn-install"},
                 {"ad": "Geri dön", "css": "#btn-sel-cancel"},
                 {"ad": "ilk profil kartı", "css": "#cards .card"},
-            ]
+            ],
+        },
+        # TG2d: tasarımın sade hâlleri (135, 136) — "select" / "ready" en kalabalık hâldir (uyarı + Geri dön, indirme kartı + Ayarlar), kayabilir
+        "secim": {"kaymaz": True, "kritik": [{"ad": "Kur ve Başlat", "css": "#btn-install", "kaydirmadan": True}]},
+        "ayarlar": {
+            "kaymaz": True,
+            "kritik": [
+                {"ad": "Başlat", "css": "#btn-start", "kaydirmadan": True},
+                {"ad": "Onar", "css": "#btn-repair", "kaydirmadan": True},
+                {"ad": "Uygulamayı kaldır", "css": "#btn-uninstall", "kaydirmadan": True},
+            ],
         },
         # TG2d: boş bırakılan alanların hatası en küçük pencerede de düğmeyi aşağı itmez
         "login_bos": {
+            "kaymaz": True,
             "kritik": [
                 {"ad": "e-posta hatası", "css": "#err-email", "kaydirmadan": True},
                 {"ad": "şifre hatası", "css": "#err-pass", "kaydirmadan": True},
                 {"ad": "Giriş yap", "css": "#btn-login", "kaydirmadan": True},
-            ]
+            ],
         },
-        "install": {"kritik": [{"ad": "Duraklat", "css": "#btn-pause"}, {"ad": "İptal", "css": "#btn-cancel"}]},
+        "install": {
+            "kaymaz": True,
+            "kritik": [{"ad": "Duraklat", "css": "#btn-pause"}, {"ad": "İptal", "css": "#btn-cancel"}],
+        },
         # INC-C-16 (R243 erken inceleme C:G5-L — P2): UX-062 Onar / Kaldır'ı kapalı "Ayarlar" paneline (#bakim) taşıdı → "Ayarlar" de kritik;
         # Onar / Kaldır satırları SİLİNMEZ (kapı gevşerdi), LAUNCHER_INJECT paneli açarak ölçer.
         "ready": {
@@ -144,7 +160,7 @@ HEDEFLER = {
                 {"ad": "Onar", "css": "#btn-repair"},
                 {"ad": "Uygulamayı kaldır", "css": "#btn-uninstall"},
                 {"ad": "Destek", "css": "#foot-support"},
-            ]
+            ],
         },
         "error": {"kritik": [{"ad": "hata kutusu", "css": "#error"}, {"ad": "Onar", "css": "#btn-repair"}]},
         # TG 60 (istem 143 DC): güncelleme sorusu "Başlat"ın ÜSTÜNDE durur; en uzun hâl (dört satır), metin KATALOGDAN, iki dilde.
@@ -245,13 +261,14 @@ LAUNCHER_INJECT = r"""
     var e=$("error"); e.hidden=false; e.textContent="E-posta ya da şifre hatalı"; return; }
   if (v === "login_bos") { $("auth-box").hidden = true; $("s-login").hidden=false; // TG2d: boş alan hatası kendi alanının altında
     ["email","pass"].forEach(function(a){ $("err-"+a).hidden=false; $("login-"+a).setAttribute("aria-invalid","true"); }); return; }
-  if (v === "select") { $("s-select").hidden=false;
+  if (v === "select" || v === "secim") { $("s-select").hidden=false;
     var defs=[["Evcil Hayvan Sahibi","Analiz odaklı ev kullanımı — kedi/köpek organ lokalizasyonu ve ses analizi","0,32 GB",true],
               ["Veteriner Hekim","Klinik seans yönetimi, hasta kayıtları, AI Pro teşhis ve raporlama","0,61 GB",true],
               ["Araştırma Modu","Simülasyon, ham sensör verisi ve deneysel protokoller","0,12 GB",false]];
     defs.unshift(["Ana uygulama","Arayüz ve ortak modeller — her profil için gerekli","1,42 GB",true]);
     var box=$("cards"); defs.forEach(function(d){ var c=document.createElement("button"); c.className="card"+(d[3]?" sel":"");
       c.innerHTML='<span class="box"></span><span class="pico"><svg class="icon" viewBox="0 0 24 24"></svg></span><div class="meta"><b>'+d[0]+'</b><span>'+d[1]+'</span></div><span class="size">'+d[2]+'</span>'; box.appendChild(c); });
+    if (v === "secim") { $("btn-install").disabled=false; return; }
     var dn=$("dep-notice"); dn.hidden=false; dn.textContent="Not: Veteriner Hekim profilinin AI Pro organ lokalizasyonu, Evcil Hayvan Sahibi paketindeki modelleri kullanır.";
     $("btn-install").disabled=false; $("sel-back-wrap").hidden=false; return; }
   if (v === "install") { $("s-install").hidden=false; $("pct").textContent="%47"; $("bar").querySelector("i").style.width="47%";
@@ -269,8 +286,11 @@ LAUNCHER_INJECT = r"""
     sat("onay-boyut",q.boyut); sat("onay-acik",q.aciklama); var ey=sat("bgact","",b);
     [["onay-hayir","bgbtn quiet",q.hayir],["onay-evet","bgbtn onay-evet",q.evet]].forEach(function(d){ var t=document.createElement("button"); t.id=d[0]; t.className=d[1]; t.textContent=d[2]; ey.appendChild(t); });
     b.hidden=false; $("notice-slot").appendChild(b); return; }
-  if (v === "ready" || v === "error") { $("s-ready").hidden=false; var ch=$("chips");
-    ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; ch.appendChild(s); });
+  var bolum=function(){ ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; $("chips").appendChild(s); }); };
+  if (v === "ayarlar") { $("s-ready").hidden=false; bolum(); $("bakim").hidden=false; $("btn-bakim").setAttribute("aria-expanded","true");
+      $("storage").hidden=false; [["st-app","Uygulama: <b>1,42 GB</b>"],["st-models","Modeller: <b>1,59 GB</b>"],["st-cache","İndirme önbelleği: <b>210 MB</b>"],["t-cache-clear","Önbelleği temizle"]]
+        .forEach(function(d){ $(d[0]).innerHTML=d[1]; }); return; }
+  if (v === "ready" || v === "error") { $("s-ready").hidden=false; bolum();
     var n=$("notice"); n.hidden=false; n.innerHTML='<div class="nmsg">Arka planda güncelleme indiriliyor</div><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div><div class="bgact"><button class="bgbtn" id="bg-pause">Duraklat</button><button class="bgbtn bgbtn-danger quiet" id="bg-cancel">İptal</button></div>';
     $("notice-slot").appendChild(n); $("s-ready").classList.add("asks"); // TG 60: indirme kartı "Başlat"ın üstünde (placeNotice)
     // INC-C-16: ready = kullanıcı "Ayarlar"ı açtı (Onar / Kaldır panelde); error = INC-C-15 — Hazır'da onarım yolunu söyleyen hata paneli AÇAR.
@@ -302,7 +322,8 @@ METRIK_JS = r"""
   const de = document.scrollingElement || document.documentElement, vw = innerWidth, vh = innerHeight;
   const main = document.querySelector('main');
   const out = { vw, vh, sw: de.scrollWidth, sh: de.scrollHeight, bodySW: document.body.scrollWidth,
-                mainSW: main ? main.scrollWidth : null, mainCW: main ? main.clientWidth : null, tasan: [], kucuk: [], kritik: [], ustKesik: null };
+                mainSW: main ? main.scrollWidth : null, mainCW: main ? main.clientWidth : null,
+                mainKayma: main ? main.scrollHeight - main.clientHeight : 0, tasan: [], kucuk: [], kritik: [], ustKesik: null };
   // 1) taşan elemanlar (teşhis için ilk 8)
   let n = 0; for (const el of document.querySelectorAll('body *')) { if (n++ > 5000 || out.tasan.length >= 8) break;
     const r = el.getBoundingClientRect(); if (r.width && r.right > vw + 1 && r.left < vw) out.tasan.push({ tag: el.tagName, k: anahtar(el), sag: Math.round(r.right) }); }
@@ -676,6 +697,15 @@ def bulgular_uret(hedef: str, durum: str, w: int, h: int, mobil: bool, met: dict
                     f"main.scrollWidth {met['mainSW']} > clientWidth {met['mainCW']}"
                     f"; taşanlar: {met.get('mainTasan') or 'BULUNAMADI (satır-içi metin/pseudo öğe olabilir)'}"
                 ),
+                "g": f"{w}x{h}",
+            }
+        )
+    if HEDEFLER[hedef].get(durum, {}).get("kaymaz") and met["mainKayma"] > 1:
+        b.append(
+            {
+                "anahtar": f"{hedef}/{durum}/dikey-kayma@{kv}",
+                "siddet": "yuksek",
+                "detay": f"içerik pencereye {met['mainKayma']} px sığmıyor (dikey kaydırma çubuğu çıkar)",
                 "g": f"{w}x{h}",
             }
         )
