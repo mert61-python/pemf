@@ -62,7 +62,7 @@ describe("profile göre metin", () => {
   it("araştırmada 'Tüm Ekip' / 'Benim Örneklerim'; veteriner AYNEN 'Tüm Klinik' / 'Benim Hastalarım'", () => {
     const a = profilSozlugu({ researcher: true });
     const v = profilSozlugu({});
-    expect([a.tumKapsam, a.benimListe, a.kpiBaslik]).toEqual(["Tüm Ekip", "Benim Örneklerim", "📊 Araştırma Göstergeleri & Analitik"]);
-    expect([v.tumKapsam, v.benimListe, v.kpiBaslik]).toEqual(["Tüm Klinik", "Benim Hastalarım", "📊 Klinik Göstergeler & Analitik"]);
+    expect([a.tumKapsam, a.benimListe, a.kpiBaslik]).toEqual(["Tüm Ekip", "Benim Örneklerim", "Araştırma Göstergeleri & Analitik"]);
+    expect([v.tumKapsam, v.benimListe, v.kpiBaslik]).toEqual(["Tüm Klinik", "Benim Hastalarım", "Klinik Göstergeler & Analitik"]);
   });
 });

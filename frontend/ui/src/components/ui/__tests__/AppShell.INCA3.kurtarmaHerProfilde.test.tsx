@@ -46,7 +46,7 @@ import { Text } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
-const SATIR = "Bilgisayarda bekleyen güvenlik işi var ›";
+const SATIR = "Bilgisayarda bekleyen güvenlik işi var";
 
 async function ciz() {
   const u = render(

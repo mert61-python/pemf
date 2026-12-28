@@ -98,8 +98,8 @@ it("KRİTİK TE-14 (f): Toplu Başlat seansında HER kilitli kart nedeni + yolu 
   seans("toplu");
   const u = await manuelEkran();
   for (const id of IDLER) expect(neden(u, id)).toBe(TOPLU());
-  expect(neden(u, 1)).toContain("\"▶ Toplu Başlat\"");
-  expect(neden(u, 1)).toContain("\"🔄 Parametreleri Uygula\"");
+  expect(neden(u, 1)).toContain("\"Toplu Başlat\"");
+  expect(neden(u, 1)).toContain("\"Parametreleri Uygula\"");
   // Anılan düğmeler ekranda gerçekten var
   expect(u.getByText(T("kontrol.ekran.topluBaslat"))).toBeTruthy();
   expect(u.getByText(T("kontrol.ekran.parametreleriUygula"))).toBeTruthy();
@@ -153,7 +153,7 @@ it("TE-14 (f) EN: the lock reason in English", async () => {
   try {
     seans("toplu");
     const u = await manuelEkran();
-    expect(neden(u, 1)).toContain("Card locked — the session was started with \"▶ Bulk Start\"");
+    expect(neden(u, 1)).toContain("Card locked — the session was started with \"Bulk Start\"");
   } finally {
     await act(async () => { await i18n.changeLanguage("tr"); });
   }

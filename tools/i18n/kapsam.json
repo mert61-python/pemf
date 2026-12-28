@@ -1923,6 +1923,97 @@
       "ayarlar.baglanti.manuelAciklama"
      ],
      "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "❌ Geçersiz adres biçimi.",
+     "sonra": [
+      "ayarlar.baglanti.gecersizAdres"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "✅ Bağlantı başarılı! Adres kaydedildi.",
+     "sonra": [
+      "ayarlar.baglanti.basarili"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "❌ Bu adreste bir PEMF cihazı bulunamadı.",
+     "sonra": [
+      "ayarlar.baglanti.cihazYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "❌ Bağlantı zaman aşımına uğradı.",
+     "sonra": [
+      "ayarlar.baglanti.zamanAsimi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔍 Ağ taranıyor...",
+     "sonra": [
+      "ayarlar.baglanti.taraniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "✅ PEMF cihazı bulundu: {{ipOnly}}",
+     "sonra": [
+      "ayarlar.baglanti.bulundu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⚠️ Ağda PEMF cihazı bulunamadı. Cihazla aynı WiFi'de olduğunuzdan emin olun ya da IP'yi elle girin.",
+     "sonra": [
+      "ayarlar.baglanti.agdaYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⚠️ Tarama başarısız. Cihaz IP'sini elle girin.",
+     "sonra": [
+      "ayarlar.baglanti.taramaBasarisiz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "{{label}} panoya kopyalandı ✓",
+     "sonra": [
+      "ayarlar.kopyala.kopyalandi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "✅ Bağlı",
+     "sonra": [
+      "ayarlar.baglanti.durumBagli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "❌ Bağlanamadı",
+     "sonra": [
+      "ayarlar.baglanti.durumBaglanamadi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "📡 Aynı Wi-Fi → mDNS ile anında bulunur.",
+     "sonra": [
+      "ayarlar.uzakErisim.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🌐 Farklı ağ → bir kez eşleştikten sonra cihazın buluttaki güncel adresinden otomatik bağlanır.",
+     "sonra": [
+      "ayarlar.uzakErisim.aciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -1979,7 +2070,15 @@
    "metin": 15,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "🌐 Sistem Durumu",
+     "sonra": [
+      "ayarlar.sistemDurumu.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/KayitDbBandi.tsx": {
@@ -2095,7 +2194,43 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "💻 Sistem Bilgileri",
+     "sonra": [
+      "ayarlar.sistemBilgi.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bilinmiyor ⚠️",
+     "sonra": [
+      "ayarlar.sistemBilgi.stmBilinmiyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bağlı · yazılımı uyumsuz ⛔",
+     "sonra": [
+      "ayarlar.sistemBilgi.stmUyumsuz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bağlı ✅",
+     "sonra": [
+      "ayarlar.sistemBilgi.stmBagli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Bekleniyor ⏳",
+     "sonra": [
+      "ayarlar.sistemBilgi.stmBekleniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/VeriKokuAgBandi.tsx": {
@@ -2199,7 +2334,15 @@
    "metin": 10,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Cihaz eşleştirildi ve bağlanıldı ✓",
+     "sonra": [
+      "ayarlar.eslestirme.sonucOk"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/services/updates.ts": {
@@ -2342,7 +2485,22 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "📝 Seans Gözlem Notu",
+     "sonra": [
+      "hasta.gozlem.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "💾 Kaydet",
+     "sonra": [
+      "hasta.gozlem.kaydet"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/PatientGate.tsx": {
@@ -2539,6 +2697,20 @@
       "hasta.sozluk.arastirma.tekil"
      ],
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "📊 Araştırma Göstergeleri & Analitik",
+     "sonra": [
+      "hasta.sozluk.arastirma.kpiBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "📊 Klinik Göstergeler & Analitik",
+     "sonra": [
+      "hasta.sozluk.klinik.kpiBaslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -2675,6 +2847,62 @@
      "sonra": [
       "kontrol.panel.sicaklikUyari"
      ]
+    },
+    {
+     "once": "⏳ Cihaz onayı bekleniyor…",
+     "sonra": [
+      "kontrol.panel.ackBekleniyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "✓ Cihaz onayladı — PWM bobinde çalışıyor{{ms}}",
+     "sonra": [
+      "kontrol.panel.ackOk"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "✗ Cihaz komutu REDDETTİ — bobin ÇALIŞMIYOR (termal kilit / geçersiz parametre)",
+     "sonra": [
+      "kontrol.panel.ackRed"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⚠ Cihaz onayı gelmedi — bobin komutu almamış olabilir; Aktif rozetini ve bobin bağlantısını kontrol edin",
+     "sonra": [
+      "kontrol.panel.ackGelmedi"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔄 Uygula",
+     "sonra": [
+      "kontrol.panel.uygula"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "▶ Başlat",
+     "sonra": [
+      "kontrol.panel.baslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⚡ Bobin bağlı değil",
+     "sonra": [
+      "kontrol.panel.bobinBagliDegil"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⏹ Durdur",
+     "sonra": [
+      "kontrol.panel.durdur"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -2699,6 +2927,13 @@
      "sonra": [
       "kontrol.efield.satirEtiketi"
      ]
+    },
+    {
+     "once": "● canlı",
+     "sonra": [
+      "kontrol.efield.canli"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -2793,6 +3028,20 @@
       "kontrol.surus.kutuBildirmedi",
       "kontrol.surus.kutuUyguladi"
      ]
+    },
+    {
+     "once": "⚡ Sürüş Kipi",
+     "sonra": [
+      "kontrol.surus.baslik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔒 Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez.",
+     "sonra": [
+      "kontrol.surus.bobin67"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -2921,6 +3170,69 @@
       "kontrol.ekran.literaturUygulandi"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-014 (Y562 karar 9, LISTE-243-TAMAM): Otomatik sekmesi 'Hazır ayar (literatür)', kaynak satırı ne olduğunu söyler; bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "⚠️ Bu hedef için literatür protokolü yok — genel (wellness) dozu uygulanıyor. Hedefe özel doz istiyorsanız parametreleri elle ayarlayın.",
+     "sonra": [
+      "kontrol.ekran.literaturYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🤖 Otomatik Seansı Başlat",
+     "sonra": [
+      "kontrol.ekran.otomatikBaslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "📡 Toplu Uygulama",
+     "sonra": [
+      "kontrol.ekran.topluUygulama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "▶ Başlat",
+     "sonra": [
+      "kontrol.panel.baslat"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔄 Parametreleri Uygula",
+     "sonra": [
+      "kontrol.ekran.parametreleriUygula"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⏳ Durduruluyor…",
+     "sonra": [
+      "kontrol.ekran.durduruluyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⏹ Durdur",
+     "sonra": [
+      "kontrol.panel.durdur"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔌 Bobinler (1–8)",
+     "sonra": [
+      "kontrol.ekran.bobinler18"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔌 Bobinler (1–7)",
+     "sonra": [
+      "kontrol.ekran.bobinler17"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -3051,7 +3363,43 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "⚠️ Bağlantı bayat/çevrimdışı — gösterilen süre ve değerler gerçek zamanlı doğrulanamıyor.",
+     "sonra": [
+      "seans.kart.bayatBaglanti"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⏳ Durduruluyor…",
+     "sonra": [
+      "kontrol.ekran.durduruluyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⏹ Durdur",
+     "sonra": [
+      "kontrol.panel.durdur"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🚨 DURDURULUYOR…",
+     "sonra": [
+      "guvenlik.acilDurdur.durduruluyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🚨 ACİL DURDUR",
+     "sonra": [
+      "guvenlik.acilDurdur.dugme"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/StmUyumBandi.tsx": {
@@ -3204,6 +3552,27 @@
       "guvenlik.acilDurdur.dugmeBobin"
      ],
      "gerekce": "şablon parçası → çoğul anahtarın parçası"
+    },
+    {
+     "once": "Tüm bobinler durduruldu ✓",
+     "sonra": [
+      "guvenlik.acilDurdur.durduruldu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🚨 DURDURULUYOR…",
+     "sonra": [
+      "guvenlik.acilDurdur.durduruluyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🚨 ACİL DURDUR (bağlantı yok)",
+     "sonra": [
+      "guvenlik.acilDurdur.dugmeBaglantiYok"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": "I18N-0 pilotu (kritik desen)"
@@ -3255,6 +3624,13 @@
      "sonra": [
       "seans.denetim.stopDogrulanamadi"
      ]
+    },
+    {
+     "once": "Tüm bobinler durduruldu ✓",
+     "sonra": [
+      "guvenlik.acilDurdur.durduruldu"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -3453,6 +3829,20 @@
       "ana.aktifHastaYok"
      ],
      "gerekce": "TR DEĞİŞTİ — DA-46 (2.4.4 DA5): 'Hasta Özeti' kartı INC-D-61 (Y691) ile kalkmıştı; başlığı hiçbir ekranda çizilmiyordu, ölü anahtar silindi"
+    },
+    {
+     "once": "⚠️ DONANIM ÇALIŞIYOR",
+     "sonra": [
+      "ana.donanimCalisiyor"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🚨 ACİL DURDUR",
+     "sonra": [
+      "guvenlik.acilDurdur.dugme"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -3541,6 +3931,20 @@
       "sensor.serit.etiket"
      ],
      "gerekce": "TR DEĞİŞTİ — SHP-11 (c) (Y551, SAHİP ONAYLI): 7 boş bobin kartının 'Anlık Değerler' başlığı yerine tek satırlık bobin durum şeridi ('Bobin durumu') — bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "● Manyetik (mT)",
+     "sonra": [
+      "sensor.manyetik"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🧲 gezici sonda",
+     "sonra": [
+      "sensor.geziciSonda"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""
@@ -5554,6 +5958,34 @@
       "ana.kpi.durdurulanIptal"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-37 a2 / SHP-9 a (Y631): sunucu sayımı durdurulan + iptal (a1); etiket 'Durdurulan / iptal'. Bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "⚡ Anlık Cihaz Durumu",
+     "sonra": [
+      "ana.kpi.anlikCihaz"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "⚠️ Bağlantı bayat/çevrimdışı — aşağıdaki anlık değerler son bilinen veriden olabilir, GERÇEK ZAMANLI DEĞİL.",
+     "sonra": [
+      "ana.kpi.bayatUyari"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "📈 Performans Grafikleri",
+     "sonra": [
+      "ana.kpi.performansGrafikleri"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "🔬 Bobin Detayları",
+     "sonra": [
+      "ana.kpi.bobinDetaylari"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
     }
    ],
    "not": ""

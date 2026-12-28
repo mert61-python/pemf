@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * UX-066 (+UX-096 birleşik) + UX-097 — Y562 karar 7: "Kurtarma bandı telefonda tek satır 'Bilgisayarda bekleyen güvenlik işi var ›',
+ * UX-066 (+UX-096 birleşik) + UX-097 — Y562 karar 7: "Kurtarma bandı telefonda tek satır 'Bilgisayarda bekleyen güvenlik işi var',
  * kaydırmayla gider, klavyede gizli; bilgisayarda bant AYNEN, dili sade."
  * ÖLÇÜLEN (istem 134): her ekranın üstünde sarı bant, yol "C:\Users\…\KURTARMA-KODU.txt" bantta; telefonda 270 px (%33), içerik
  * kaydırıcısının DIŞINDA, klavye açılınca belirti / hasta formu kutusu görünmüyordu (UX-097); Kontrol / Teşhis düğmelerini örtüyordu.
@@ -63,7 +63,7 @@ describe("UX-066 — bilgisayarda (cihazın kendi ekranı) bant: sade dil, yaln�
     mockEkranda = false;
     const tel = render(<RecoveryCodeBanner rota="dashboard" />);
     await act(async () => {});
-    fireEvent.press(tel.getByText("Bilgisayarda bekleyen güvenlik işi var ›"));
+    fireEvent.press(tel.getByText("Bilgisayarda bekleyen güvenlik işi var"));
     expect(tel.queryAllByLabelText(goster)).toHaveLength(0);
     expect(zemin(tel, kaydettim)).toBe(colors.cyan);
   });
@@ -110,11 +110,11 @@ describe("UX-096 / UX-097 — telefon / LAN ekranında tek satır", () => {
   it("KRİTİK: tek satır; büyük bant ve yol YOK; dokununca açıklama + cihaz ekranı uyarısı + Kaydettim", async () => {
     mockEkranda = false;
     const u = render(<RecoveryCodeBanner rota="patients" />);
-    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).not.toBeNull());
+    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var")).not.toBeNull());
     expect(u.queryByText("Kayıtlarınızın yedek anahtarını saklayın")).toBeNull();
     expect(u.queryByText(/cihazın kendi ekranını kullanın/)).toBeNull();
     expect(u.queryByText(/KURTARMA-KODU\.txt/)).toBeNull();
-    fireEvent.press(u.getByText("Bilgisayarda bekleyen güvenlik işi var ›"));
+    fireEvent.press(u.getByText("Bilgisayarda bekleyen güvenlik işi var"));
     expect(u.queryByText(/cihazın kendi ekranını kullanın/)).not.toBeNull();
     expect(u.queryByText("Kaydettim")).not.toBeNull();
     expect(u.queryByText("Göster")).toBeNull(); // kod yalnız cihazın kendi ekranında (GY-B1)
@@ -124,7 +124,7 @@ describe("UX-096 / UX-097 — telefon / LAN ekranında tek satır", () => {
     mockEkranda = false;
     const u = render(<RecoveryCodeBanner rota="patients" klavyeAcik />);
     await act(async () => {});
-    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).toBeNull();
+    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var")).toBeNull();
   });
 
   // INC-A-3 (erken inceleme A-G5K-1 dogruluk, ORTA): ev sahibinde satır HİÇ yoktu — sahibin REDDETTİĞİ seçenek (b) "ev sahibinde hiç";
@@ -132,20 +132,20 @@ describe("UX-096 / UX-097 — telefon / LAN ekranında tek satır", () => {
   it("KRİTİK INC-A-3 (A-PLT-2 / A-G5K-9): klavye açılınca AÇIK doğrulama penceresi SÖKÜLMEZ (yazılan grup kaybolmaz)", async () => {
     mockEkranda = false;
     const u = render(<RecoveryCodeBanner rota="patients" />);
-    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).not.toBeNull());
-    fireEvent.press(u.getByText("Bilgisayarda bekleyen güvenlik işi var ›"));
+    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var")).not.toBeNull());
+    fireEvent.press(u.getByText("Bilgisayarda bekleyen güvenlik işi var"));
     await act(async () => { fireEvent.press(u.getByText("Kaydettim")); });
     expect(u.queryByText("Kaydettiğinizi doğrulayın")).not.toBeNull(); // aparat: pencere açık
     await act(async () => { u.rerender(<RecoveryCodeBanner rota="patients" klavyeAcik />); });
     expect(u.queryByText("Kaydettiğinizi doğrulayın")).not.toBeNull();
-    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).toBeNull(); // satır yine gizli (UX-097)
+    expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var")).toBeNull(); // satır yine gizli (UX-097)
   });
 
   it("INC-A-3 (A-PLT-7): satır metni tek satıra KİLİTLİ DEĞİL — büyük yazıda / İngilizcede '›' ve son sözcük kesilmez", async () => {
     mockEkranda = false;
     const u = render(<RecoveryCodeBanner rota="patients" />);
-    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var ›")).not.toBeNull());
-    const n = u.getByText("Bilgisayarda bekleyen güvenlik işi var ›").props.numberOfLines;
+    await waitFor(() => expect(u.queryByText("Bilgisayarda bekleyen güvenlik işi var")).not.toBeNull());
+    const n = u.getByText("Bilgisayarda bekleyen güvenlik işi var").props.numberOfLines;
     expect(n === undefined || n >= 2).toBe(true);
   });
 });
@@ -167,6 +167,6 @@ describe("İngilizce", () => {
     expect(u.queryByText("Remind me later")).not.toBeNull();
     mockEkranda = false;
     const t = render(<RecoveryCodeBanner rota="dashboard" />);
-    await waitFor(() => expect(t.queryByText("A security task is waiting on the computer ›")).not.toBeNull());
+    await waitFor(() => expect(t.queryByText("A security task is waiting on the computer")).not.toBeNull());
   });
 });

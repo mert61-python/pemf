@@ -55,7 +55,7 @@ import { ControlScreen } from "@/screens/ControlScreen";
 function Kabuk({ kontrol }: { kontrol: boolean }) {
   return <AppNavProvider navigateTo={() => {}}>{kontrol ? <ControlScreen /> : null}</AppNavProvider>;
 }
-const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+const TAM = "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 const YANIT = { status: "success", parameters: { freq: 87, duty: 47, duration: 27, intensity: 1.25, source: "literature_exact", evidence: "high" } };
 type Ekran = ReturnType<typeof render>;
 async function gitDon(u: Ekran) {

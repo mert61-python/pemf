@@ -10,8 +10,8 @@
   "calisanBobinKalan": "Çalışan bobin: {{count}} | Kalan: {{kalan}} dk",
   "cihaz": {
     "ayrintiEtiketi": "Bağlantı, bobin ve sistem ayrıntısı",
-    "ayrintiGizle": "Ayrıntıyı gizle ▾",
-    "ayrintiGoster": "Ayrıntı ▸",
+    "ayrintiGizle": "Ayrıntıyı gizle",
+    "ayrintiGoster": "Ayrıntı",
     "bulunamadi": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
     "hazir": "Cihaz hazır · {{bagli}}/{{toplam}} bobin bağlı",
     "kilitli": "Cihaz kilitli — yeni seans için önce ACİL DURDUR kilidini açın"
@@ -21,7 +21,7 @@
   "dakika": "{{dk}} dk",
   "degerlerDogrulanamadi": "Değerler doğrulanamadı",
   "donanim": "Donanım",
-  "donanimCalisiyor": "⚠️ DONANIM ÇALIŞIYOR",
+  "donanimCalisiyor": "DONANIM ÇALIŞIYOR",
   "internetYok": "İnternet yok — uzaktan erişim kapalı",
   "jeton": {
     "aciklama": "Kalan analiz hakkı: {{kalan}}. Görüntü/ses {{goruntu}} · araştırma {{arastirma}} · otonom seans {{otonom}} jeton. Seans ve acil durdurma jetondan etkilenmez.",
@@ -52,10 +52,10 @@
   },
   "kontrolPanelinden": "Seans ekranından seans başlatabilirsiniz.",
   "kpi": {
-    "anlikCihaz": "⚡ Anlık Cihaz Durumu",
+    "anlikCihaz": "Anlık Cihaz Durumu",
     "anlikGuc": "Anlık Güç",
-    "bayatUyari": "⚠️ Bağlantı bayat/çevrimdışı — aşağıdaki anlık değerler son bilinen veriden olabilir, GERÇEK ZAMANLI DEĞİL.",
-    "bobinDetaylari": "🔬 Bobin Detayları",
+    "bayatUyari": "Bağlantı bayat/çevrimdışı — aşağıdaki anlık değerler son bilinen veriden olabilir, GERÇEK ZAMANLI DEĞİL.",
+    "bobinDetaylari": "Bobin Detayları",
     "calisanBobin": "Çalışan Bobin",
     "durdurulanIptal": "Durdurulan / iptal",
     "modDagilimi": "Seans Modu Dağılımı",
@@ -67,7 +67,7 @@
     "ortSicaklikBobin_one": "Ort. Sıcaklık ({{count}} bobin)",
     "ortSicaklikBobin_other": "Ort. Sıcaklık ({{count}} bobin)",
     "ortSure": "Ort. Süre",
-    "performansGrafikleri": "📈 Performans Grafikleri",
+    "performansGrafikleri": "Performans Grafikleri",
     "sonYediGun": "Son 7 Gün — Seans Sayısı",
     "sureDk": "{{sure}} dk",
     "tamamlanmaOrani": "Tamamlanma Oranı",
@@ -96,7 +96,7 @@
   "sonBilinen": "Son bilinen değerler · {{saat}}",
   "sonDeneyler": {
     "baslik": "Son deneyler",
-    "disaAktar": "Geçmiş'te dışa aktar ›",
+    "disaAktar": "Geçmiş'te dışa aktar",
     "kapsamdaYok": "Son kayıtlarda size ait deney yok.",
     "okunamadi": "Deney listesi okunamadı — Geçmiş › Seanslar'dan yeniden deneyin.",
     "ornekYok": "örnek seçilmedi",
@@ -109,18 +109,18 @@
     "ekle": "+ Hasta ekle",
     "kapsamdaYok": "Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: {{hastalar}} › {{tumKapsam}}",
     "okunamadi": "Hasta listesi okunamadı — Hastalar ekranından yeniden deneyin.",
-    "seans": "▶ Seans",
+    "seans": "Seans",
     "seansEtiketi": "{{ad}} için seans ekranını aç",
-    "tumu": "Tümü ›"
+    "tumu": "Tümü"
   },
   "yeniDeney": {
     "aciklama": "Örneği kabine koyun; Deney (AI Pro) ekranı hazırlar, sürüşten önce değerleri görüp onaylarsınız.",
     "baslik": "Yeni deney",
-    "dugme": "🎯 AI Pro'yu aç"
+    "dugme": "AI Pro'yu aç"
   },
   "yeniSeans": {
     "aciklama": "Hasta seçin, değerleri görün, başlatın.",
     "baslik": "Yeni seans",
-    "dugme": "▶ Yeni seans"
+    "dugme": "Yeni seans"
   }
 }

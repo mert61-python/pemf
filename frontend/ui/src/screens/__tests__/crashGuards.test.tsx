@@ -74,9 +74,9 @@ it("Ana Ekran: snapshot TAMAMEN boş `{}` olsa da çökmez (parseJsonSafe zincir
   expect(() => render(<DashboardScreen />)).not.toThrow();
 });
 
-// TD-1 (INC-A-40, R4a-9): B2'den beri bildirimler / sistem bilgisi / ağ geçidi / bobin ızgarası "Ayrıntı ▸" KATINDA — yalnız katlı görünümü çizen
+// TD-1 (INC-A-40, R4a-9): B2'den beri bildirimler / sistem bilgisi / ağ geçidi / bobin ızgarası "Ayrıntı" KATINDA — yalnız katlı görünümü çizen
 // çökme kapıları o bileşenleri hiç çizmiyordu (ör. NotificationCenter `notifications ?? []` kalkarsa yeşil kalırdı). Katı da açıp ölç.
-it("KRİTİK (TD-1): snapshot `{}` + 'Ayrıntı ▸' AÇIK (bildirimler, sistem bilgisi, ağ geçidi, bobin ızgarası) çökmez", () => {
+it("KRİTİK (TD-1): snapshot `{}` + 'Ayrıntı' AÇIK (bildirimler, sistem bilgisi, ağ geçidi, bobin ızgarası) çökmez", () => {
   mockSnap = {};
   let u!: ReturnType<typeof render>;
   expect(() => {

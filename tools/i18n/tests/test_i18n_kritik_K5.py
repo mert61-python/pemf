@@ -149,6 +149,6 @@ def test_K5_test_kancasi_uretim_kodunda_cagrilmaz():
 
 def test_K5_KARSIT_yedek_ayristirici_KOR_DEGIL():
     yedek = yedek_tablosu()
-    assert yedek["tr"].get("guvenlik.acilDurdur.dugme") == "🚨 ACİL DURDUR"
-    assert yedek["en"].get("guvenlik.acilDurdur.dugme") == "🚨 EMERGENCY STOP"
+    assert yedek["tr"].get("guvenlik.acilDurdur.dugme") == "ACİL DURDUR"
+    assert yedek["en"].get("guvenlik.acilDurdur.dugme") == "EMERGENCY STOP"
     assert len(yedek["tr"]) == len(yedek["en"]) >= 10

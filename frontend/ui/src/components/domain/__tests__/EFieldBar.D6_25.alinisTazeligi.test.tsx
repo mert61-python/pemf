@@ -37,7 +37,7 @@ import { act, render } from "@testing-library/react-native";
 import { LiveDataProvider } from "@/context/LiveDataContext";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 
-const CANLI = "● canlı";
+const CANLI = "canlı";
 const DURAKLADI = "duraklandı";
 
 /** `field/efield_live.compute` dönüş şekli (alan kümesi); `ts` SUNUCU saatiyle (epoch sn). */

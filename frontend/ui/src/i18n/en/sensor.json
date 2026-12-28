@@ -5,10 +5,10 @@
   "bagliDegil": "Not connected",
   "eksen": "Axis:",
   "gecikmeli": "DELAYED",
-  "geziciSonda": "🧲 roving probe",
+  "geziciSonda": "roving probe",
   "grafikGosterGizle": "Show/hide chart for coil {{id}}",
   "kabinGrafikGosterGizle": "Show/hide cabin sensor chart",
-  "manyetik": "● Magnetic (mT)",
+  "manyetik": "Magnetic (mT)",
   "manyetikEtiket": "Magnetic",
   "rozetCanli": "LIVE",
   "serit": {

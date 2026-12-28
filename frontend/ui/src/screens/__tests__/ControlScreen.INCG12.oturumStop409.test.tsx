@@ -130,7 +130,7 @@ describe("INC-G1-2 — /session/stop 409 yolunda gözlem notu teyitsiz uyarını
     const u = await seansliEkran();
     expect(u.queryByText("kart-durdur")).not.toBeNull(); // aparat: seans gerçekten sürüyor
     await act(async () => {
-      fireEvent.press(u.getByText("⏹ Durdur"));
+      fireEvent.press(u.getByText("Durdur"));
     });
     await act(async () => {});
     expect(mockApiPost.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["/session/stop", "/coil/batch"]));

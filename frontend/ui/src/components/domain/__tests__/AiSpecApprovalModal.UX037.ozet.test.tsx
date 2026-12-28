@@ -192,7 +192,7 @@ it("EN: özet metinleri", async () => {
   expect(u.getByTestId("odak-hedefte").props.children).toBe("At the target ≈ 1.07 mT (requested 1.16 mT)");
   expect(u.getByTestId("odak-odak-yok").props.children).toContain("the surrounding tissue receives a similar field");
   expect(metin(u)).toContain("Try the highest field at the target (1.61 mT) ›");
-  expect(metin(u)).toContain("Details ▸");
+  expect(metin(u)).toContain("Details");
   expect(u.getByTestId("ai-onay-tablo-ozet").props.children).toContain("Coil duty (%): 50");
   await i18n.changeLanguage("tr");
 });

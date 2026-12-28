@@ -102,7 +102,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
         <DashboardScreen />
       </AppShell>
     );
-    // G5b-1b (UX-008): bağlantı rozetleri Ana Ekran'da "Ayrıntı ▸" altında — açılınca ESP kuralı AYNEN; katlıyken hiç çizilmez.
+    // G5b-1b (UX-008): bağlantı rozetleri Ana Ekran'da "Ayrıntı" altında — açılınca ESP kuralı AYNEN; katlıyken hiç çizilmez.
     expect(u.queryByText("ESP / MQTT")).toBeNull();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
     expect(u.queryByText("ESP / MQTT") !== null).toBe(gorunur);
@@ -131,7 +131,7 @@ describe("BE 3 — ESP / MQTT yüzeyleri (Y230)", () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(u.getByText("▶ Toplu Başlat"));
+      fireEvent.press(u.getByText("Toplu Başlat"));
     });
     const uyari = mockAlert.mock.calls.find((c) => c[0] === "Bağlantı yok");
     expect(uyari).toBeDefined();

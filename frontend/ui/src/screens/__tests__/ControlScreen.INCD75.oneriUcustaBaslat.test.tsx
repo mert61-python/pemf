@@ -151,7 +151,7 @@ describe("INC-D-75 (1) — öneri uçuştayken yalnız Hazır ayar'ın Başlat'�
     await bas(u, "kontrol-sekme-manual");
     expect(kilitli(u, "kontrol-toplu-baslat")).toBe(false);
     expect(kilitli(u, "kontrol-bobin-ayarlariyla-baslat")).toBe(false);
-    await act(async () => { fireEvent.press(u.getByText("⏹ Durdur")); });
+    await act(async () => { fireEvent.press(u.getByText("Durdur")); });
     expect(mockApiPost.mock.calls.some((c) => c[0] === "/coil/batch" && (c[1] as { start: boolean }).start === false)).toBe(true);
     await bas(u, "kontrol-toplu-baslat");
     expect(mockStart).toHaveBeenCalledTimes(1);

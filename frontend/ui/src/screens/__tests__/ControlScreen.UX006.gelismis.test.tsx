@@ -82,11 +82,11 @@ beforeEach(() => {
 });
 
 describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katında, başlık değeri söyler", () => {
-  it("KRİTİK: varsayılan KATLI — duty / faz alanı YOK, başlık 'Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi …'; Frekans + Süre üstte", async () => {
+  it("KRİTİK: varsayılan KATLI — duty / faz alanı YOK, başlık 'Gelişmiş · duty %25 · faz 0° · sürüş kipi …'; Frekans + Süre üstte", async () => {
     const u = await manuel();
     expect(u.queryByLabelText("Duty (%)")).toBeNull();
     expect(u.queryByLabelText("Faz (°)")).toBeNull();
-    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
     expect(u.queryAllByLabelText("Frekans (Hz)").length).toBeGreaterThan(0);
     expect(u.queryAllByLabelText("Süre (dk)").length).toBeGreaterThan(0);
   });
@@ -96,9 +96,9 @@ describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katınd
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     fireEvent.changeText(u.getByLabelText("Duty (%)"), "40");
     fireEvent.changeText(u.getByLabelText("Faz (°)"), "90");
-    expect(u.queryByText("Gelişmiş ▾")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
-    expect(u.queryByText("Gelişmiş ▸ · duty %40 · faz 90° · sürüş kipi bilinmiyor")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş · duty %40 · faz 90° · sürüş kipi bilinmiyor")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     expect(u.getByLabelText("Duty (%)").props.value).toBe("40"); // değer korunur
   });
@@ -109,7 +109,7 @@ describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katınd
     fireEvent.changeText(u.getByLabelText("Duty (%)"), " ");
     fireEvent.changeText(u.getByLabelText("Faz (°)"), "");
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
-    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş · duty %25 · faz 0° · sürüş kipi bilinmiyor")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     fireEvent.changeText(u.getByLabelText("Faz (°)"), ".");
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
@@ -120,15 +120,15 @@ describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katınd
 
   it("KRİTİK (DA-10): sürüş kipi seçicisi katlıyken YOK, açınca bobin seçiminin ÜSTÜNDE; GEÇ GELEN VERİ: kip bildirilince başlık yeniden yazılır", async () => {
     const u = await manuel();
-    expect(u.queryByText("⚡ Sürüş Kipi")).toBeNull();
+    expect(u.queryByText("Sürüş Kipi")).toBeNull();
     const onceki = mockSnap.coils;
     mockSnap.coils = onceki.map((c) => ({ ...c, bipolarYetenek: c.id <= 5, unipolarIstek: c.id === 2 || c.id > 5 })) as never;
     u.rerender(<ControlScreen />);
-    expect(u.queryByText("Gelişmiş ▸ · duty %25 · faz 0° · sürüş kipi karışık (tek yönlü: 2)")).not.toBeNull();
+    expect(u.queryByText("Gelişmiş · duty %25 · faz 0° · sürüş kipi karışık (tek yönlü: 2)")).not.toBeNull();
     fireEvent.press(u.getByTestId("kontrol-gelismis"));
     const agac = JSON.stringify(u.toJSON());
-    expect(agac.indexOf("⚡ Sürüş Kipi")).toBeGreaterThan(agac.indexOf("Faz (°)"));
-    expect(agac.indexOf("⚡ Sürüş Kipi")).toBeLessThan(agac.indexOf("kontrol-toplu-baslat"));
+    expect(agac.indexOf("Sürüş Kipi")).toBeGreaterThan(agac.indexOf("Faz (°)"));
+    expect(agac.indexOf("Sürüş Kipi")).toBeLessThan(agac.indexOf("kontrol-toplu-baslat"));
     mockSnap.coils = onceki;
   });
 

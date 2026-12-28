@@ -127,7 +127,7 @@ it("sözleşme kendi içinde tutarlı: kullanıcının yazdığı her kart değe
   expect(T(s.girdi.dugme)).not.toBe(s.girdi.dugme); // düğme anahtarı katalogda var (ekranda görünen metin)
 });
 
-// ── Akış 3 · "🔄 Parametreleri Uygula" (seans sürerken; 0 Hz = o bobin DURUR) ───────────────────────────────────────────
+// ── Akış 3 · "Parametreleri Uygula" (seans sürerken; 0 Hz = o bobin DURUR) ───────────────────────────────────────────
 
 type Uygulama = Sozlesme & {
   on_kosul: string;
@@ -158,7 +158,7 @@ it("KRITIK akış 3 — 'Parametreleri Uygula': 0 Hz kart o bobini durdurur, öt
   expect(uyari.mock.calls.map((c) => c[0])).not.toContain(T("kontrol.ekran.guncellenemedi"));
 });
 
-// ── Akış 10 · "⏹ Durdur" (seans sürerken) ────────────────────────────────────────────────────────────────────────────────
+// ── Akış 10 · "Durdur" (seans sürerken) ────────────────────────────────────────────────────────────────────────────────
 
 it("KRITIK akış 10 — 'Durdur': seans kapanır + ÇALIŞAN bütün bobinlere STOP gider; teyitli yanıtta 'onaylanamadı' uyarısı YOK", async () => {
   const on = SOZLESME("bobinAyarlariylaBaslat");
@@ -195,7 +195,7 @@ it("KRITIK akış 11 — bobin kartı: YALNIZ o bobinin ucuna KENDİ değeri gid
   expect(uyari).not.toHaveBeenCalled();
 });
 
-// ── Akış 4 · 🚨 ACİL DURDUR (Ö.4-Y8 · A-63 · Y4) ─────────────────────────────────────────────────────────────────────────
+// ── Akış 4 · ACİL DURDUR (Ö.4-Y8 · A-63 · Y4) ─────────────────────────────────────────────────────────────────────────
 
 type AcilDurdur = Uygulama & {
   girdi: { kritik_etiket: string };
@@ -272,7 +272,7 @@ it("KRITIK akış 4 — mandal bandı 'Sıfırla': onaydan sonra sözleşme göv
   }
 });
 
-// ── Akış 6 · ⚡ Sürüş Kipi (TY2 / Y424 · A-65 · K8 · TY2b) ───────────────────────────────────────────────────────────────
+// ── Akış 6 · Sürüş Kipi (TY2 / Y424 · A-65 · K8 · TY2b) ───────────────────────────────────────────────────────────────
 
 type Surus = {
   canli_bobinler: { id: number; bipolarYetenek: boolean }[];

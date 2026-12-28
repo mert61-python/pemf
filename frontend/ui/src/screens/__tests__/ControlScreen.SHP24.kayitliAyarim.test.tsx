@@ -245,7 +245,7 @@ describe("DA-60 — sürüş kipinin kaynağı ve yeri", () => {
     expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: "1" }))).not.toBeNull();
   });
 
-  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): ⚡ Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
+  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
     mockProfil = profil;
     try {
       const u = render(<Kabuk />);

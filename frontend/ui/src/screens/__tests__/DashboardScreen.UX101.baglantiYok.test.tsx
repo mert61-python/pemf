@@ -51,7 +51,7 @@ import { colors } from "@/theme/tokens";
 const SON = new Date(2026, 11, 22, 0, 52).getTime();
 const soluk = (u: ReturnType<typeof render>) => ((StyleSheet.flatten(u.getByTestId("ana-olcumler").props.style) ?? {}) as { opacity?: number }).opacity;
 const ozet = (u: ReturnType<typeof render>) => u.getByTestId("ana-cihaz-ozeti").props.children as string;
-// G5b-1b (UX-007 / UX-008): boşta ölçüler + rozetler "Ayrıntı ▸" altında KATLI — eski değerleri görmek için açılır.
+// G5b-1b (UX-007 / UX-008): boşta ölçüler + rozetler "Ayrıntı" altında KATLI — eski değerleri görmek için açılır.
 const ayrintiAc = (u: ReturnType<typeof render>) => fireEvent.press(u.getByTestId("ana-ayrinti"));
 
 describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi sunmaz", () => {

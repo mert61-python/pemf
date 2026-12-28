@@ -2,10 +2,10 @@
 /**
  * INC-D-45 (Y658 · YÜKSEK, yayını tıkar — erken inceleme D:G5-S PLT-1 / GY-2) · KRİTİK — teyitsiz ACİL DURDUR etiketi telefonda KESİLMEZ
  * =====================================================================================================================================
- * KUSUR: UX-011 (de43430f) teyitsiz etiketi "🚨 ACİL DURDUR (cihaz durduğunu bildirmedi)" / "🚨 EMERGENCY STOP (device did not confirm the
+ * KUSUR: UX-011 (de43430f) teyitsiz etiketi "ACİL DURDUR (cihaz durduğunu bildirmedi)" / "EMERGENCY STOP (device did not confirm the
  * stop)" yaptı; YÜZEN çubuk (menü altı olmayan kip: telefon dikey, yatay compact, ray) hâlâ `numberOfLines={1} adjustsFontSizeToFit`.
  * Telefon da react-native-web'dir (tokens.ts) ve web `adjustsFontSizeToFit` UYGULAMAZ → tek satır CSS `text-overflow: ellipsis` olur:
- * 360 px'te "🚨 ACİL DURDUR (cihaz durduğunu …" — olumsuzluğu taşıyan "bildirmedi" düşer, metin TERSİNE okunabilir (sahip Y222: mobilde ACİL
+ * 360 px'te "ACİL DURDUR (cihaz durduğunu …" — olumsuzluğu taşıyan "bildirmedi" düşer, metin TERSİNE okunabilir (sahip Y222: mobilde ACİL
  * DURDUR yazısı KESİLMEZ). Karşılama / Giriş / HesapMenusu / MobileUpdateGate de aynı yüzen çubuğu çizer.
  *
  * SÖZLEŞME (görünme koşulu, basış, STOP yolu, kabuk yerleşimi DEĞİŞMEZ — yalnız metin satırı): HER kipte (yüzen · compact · ray · menü altı)

@@ -90,7 +90,7 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigate: jest.fn(), goTo: jest.fn() }) }));
-// ⚠️ `SessionProgressCard` MOCK'LANMAK ZORUNDA: onun içinde de "⏹ Durdur" metni var →
+// ⚠️ `SessionProgressCard` MOCK'LANMAK ZORUNDA: onun içinde de "Durdur" metni var →
 // `getByText` ÇOKLU EŞLEŞME hatası verirdi.
 jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCard: () => null }));
 jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null }));
@@ -122,7 +122,7 @@ async function ekran() {
 it("KRİTİK: bobin STOP istekleri PARALEL gider (seri 4×8 sn DEĞİL)", async () => {
   const u = await ekran();
 
-  fireEvent.press(u.getByText("⏹ Durdur"));
+  fireEvent.press(u.getByText("Durdur"));
   await act(async () => {});
 
   // İlk adım `/session/stop`: bilerek SERİ, hâlâ uçuşta → bobin istekleri henüz başlamadı.
@@ -146,7 +146,7 @@ it("KRİTİK: bobin STOP istekleri PARALEL gider (seri 4×8 sn DEĞİL)", async 
 
 it("KRİTİK: uçuştaki tur varken ikinci basış YENİ tur BAŞLATMAZ", async () => {
   const u = await ekran();
-  const btn = u.getByText("⏹ Durdur");
+  const btn = u.getByText("Durdur");
 
   fireEvent.press(btn);
   fireEvent.press(btn); // `stopSession` promise'i UÇUŞTAYKEN
@@ -167,11 +167,11 @@ it("SAHİP KARARI: buton uçuştaki turda DEVRE DIŞI BIRAKILMAZ (ama geri bildi
   // yerine etiketten anlar.
   const u = await ekran();
 
-  fireEvent.press(u.getByText("⏹ Durdur"));
+  fireEvent.press(u.getByText("Durdur"));
   await act(async () => {});
 
   // Tur UÇUŞTA: etiket değişmiş olmalı (geri bildirim) ...
-  const etiket = u.getByText("⏳ Durduruluyor…");
+  const etiket = u.getByText("Durduruluyor…");
   expect(etiket).toBeTruthy();
   // ... ama düğme DEVRE DIŞI OLMAMALI. `accessibilityState.disabled` yalnız `disabled != null`
   // iken host View'a yazılır; `disabled={loading}` = false verildiği için falsy olmak zorunda.
@@ -186,7 +186,7 @@ it("SAHİP KARARI: buton uçuştaki turda DEVRE DIŞI BIRAKILMAZ (ama geri bildi
 it("SAHİP KARARI: guard KALICI kilit değil — tur bitince yeniden basılabilir", async () => {
   const u = await ekran();
 
-  fireEvent.press(u.getByText("⏹ Durdur"));
+  fireEvent.press(u.getByText("Durdur"));
   await act(async () => {
     mockSalStop!({ status: "success" });
   });
@@ -195,7 +195,7 @@ it("SAHİP KARARI: guard KALICI kilit değil — tur bitince yeniden basılabili
     for (const c of mockCagrilar) c.res({ status: "success" });
   });
 
-  fireEvent.press(u.getByText("⏹ Durdur"));
+  fireEvent.press(u.getByText("Durdur"));
   await act(async () => {});
 
   expect(mockStopSession).toHaveBeenCalledTimes(2);
@@ -213,7 +213,7 @@ const alertMock = () =>
   jest.requireMock("@/services/apiClient").platformAlert as jest.Mock;
 
 async function turuKostur(u: Awaited<ReturnType<typeof ekran>>, cozumle: (yol: string) => unknown) {
-  fireEvent.press(u.getByText("⏹ Durdur"));
+  fireEvent.press(u.getByText("Durdur"));
   await act(async () => {
     mockSalStop!({ status: "success" });
   });
@@ -281,7 +281,7 @@ it("guard AYNI RENDER BATCH'indeki iki basışta da tutar (ref, state DEĞİL)",
   // state hâlâ `false` görünür ve ikinci tur başlar. `fireEvent.press` normalde kendi `act`ini
   // çalıştırıp state'i flush ettiği için ayrımı görmek üzere iki basış TEK `act` içine alınır.
   const u = await ekran();
-  const btn = u.getByText("⏹ Durdur");
+  const btn = u.getByText("Durdur");
 
   await act(async () => {
     fireEvent.press(btn);

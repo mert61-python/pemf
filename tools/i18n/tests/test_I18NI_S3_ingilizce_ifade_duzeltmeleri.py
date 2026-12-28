@@ -41,8 +41,8 @@ DUZELTMELER = [
     (
         "frontend/ui/src/i18n/{}/kontrol.json",
         "ekran.donanimCalisiyor_other",
-        "⚠️ DONANIM ÇALIŞIYOR — {{count}} bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.",  # BG31 TR DEĞİŞTİ (eski: "enerjili, seans bağlamı dışında")
-        "⚠️ HARDWARE IS RUNNING — {{count}} coils are on. You can stop them with the EMERGENCY STOP below.",
+        "DONANIM ÇALIŞIYOR — {{count}} bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.",  # BG31 TR DEĞİŞTİ (eski: "enerjili, seans bağlamı dışında")
+        "HARDWARE IS RUNNING — {{count}} coils are on. You can stop them with the EMERGENCY STOP below.",
     ),
     (
         "frontend/ui/src/i18n/{}/kontrol.json",

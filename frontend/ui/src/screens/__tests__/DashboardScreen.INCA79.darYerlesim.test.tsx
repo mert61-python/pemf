@@ -1,14 +1,14 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-79 (1) + (2) (Y743 · telefon kontrolü 25-12, gerçek telefon) — dar veteriner Ana Ekran'ında "Ayrıntı" açılınca ölçü kartları
- * [▶ Yeni seans] ve "Son hastalar" kartlarının ÜSTÜNE biniyordu, düğme örtülüyordu.
+ * [Yeni seans] ve "Son hastalar" kartlarının ÜSTÜNE biniyordu, düğme örtülüyordu.
  *  - NEDEN: Yoga, kapta esneyen (grow + shrink) TEK çocuk varsa onun tabanını 0 yapar (`singleFlexChild`); veterinerde tek sütun var →
  *    "Ayrıntı" SONRADAN açılınca ızgara yüksekliği 0. Tarayıcıda `flexBasis` gerçekten 320 px yükseklik → içerik (454) taşıyor.
  *  - jest yerleşim HESAPLAMAZ → ölçülmüş stil SÖZLEŞMESİ kilitlenir (Yoga ölçümü 360 / 384 / 412; tarayıcı: `ekran_taramasi.py --bosta`).
  *    `nowrap` ile çocukta `auto` + grow 0 + shrink 0 BİRLİKTE gerekli: tek başına ilki 0 yükseklikte kalır, ikincisi kartları dar çizer.
  *  - KARŞIT: geniş ekran AYNEN.
  * BG54 (gerçek kullanıcı denemesi A02): araştırmada da alt alta — iki sütunun `flexBasis`i (320 / 260) yükseklik sayılıyor, içerik taşıp
- * «Son analizler» «Son deneyler»in 4.-5. satırını ve «Geçmiş'te dışa aktar ›» düğmesini örtüyordu → aynı kural iki sütunda.
+ * «Son analizler» «Son deneyler»in 4.-5. satırını ve «Geçmiş'te dışa aktar» düğmesini örtüyordu → aynı kural iki sütunda.
  */
 jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(),

@@ -1,9 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * INC-A-39 (3) + INC-A-40 DÜŞÜK'ler (Y666 / Y668 · erken inceleme A-G5b-1b + R4a-9) — Ana Ekran tek cihaz satırı + "Ayrıntı ▸" katı (B2):
+ * INC-A-39 (3) + INC-A-40 DÜŞÜK'ler (Y666 / Y668 · erken inceleme A-G5b-1b + R4a-9) — Ana Ekran tek cihaz satırı + "Ayrıntı" katı (B2):
  *  - DOG-5 / GY-4 / G5b1b-3: boşta verilen "kapat" seçimi bobin SONRADAN enerjilenince de geçerli kalıyordu → hangi bobinin çalıştığı katlı.
  *    KURAL: seçim verildiği durumla (çalışıyor / boşta) saklanır; durum değişince varsayılan (çalışırken AÇIK) döner.
- *  - G5b1b-5: enerjiliyken özet "Cihaz hazır" diyordu → "⚠️ DONANIM ÇALIŞIYOR" (kritik listeli `ana.donanimCalisiyor`, yalnız okunur), uyarı tonu.
+ *  - G5b1b-5: enerjiliyken özet "Cihaz hazır" diyordu → "DONANIM ÇALIŞIYOR" (kritik listeli `ana.donanimCalisiyor`, yalnız okunur), uyarı tonu.
  *  - GY-3: okunmamış HATA bildirimi (ör. teyitsiz STOP) katlı bildirim listesinde kalıyor, özet yeşildi → kat kapalıyken bildirimler
  *    katın DIŞINDA çizilir, özet tehlike tonunda.
  *  - P8: özet iki satıra kilitliydi (EN uzun metin kırpılabilir) → satır sınırı yok.
@@ -322,7 +322,7 @@ describe("INC-A-53 (1) — bağlantı sabitken SONRADAN beliren / kalkan Wi-Fi u
 });
 
 // INC-A-56 (3) (Y701 · R4a16-MET-3): ACİL DURDUR teyitsizken (bobin çalışıyordu) ya da mandal kuruluyken satır "Cihaz hazır" diyordu ve teyitsizde
-// "▶ Yeni seans" kartı çıkıyordu (backend teyitten bağımsız running:false yayınlar). Özet güvenlik metnini söyler; teyitsizde iş kartları YOK.
+// "Yeni seans" kartı çıkıyordu (backend teyitten bağımsız running:false yayınlar). Özet güvenlik metnini söyler; teyitsizde iş kartları YOK.
 describe("INC-A-56 (3) MET-3 — teyitsiz ACİL DURDUR / mandal 'Cihaz hazır' DEĞİL", () => {
   const ozetMetni = (u: ReturnType<typeof render>) => String(u.getByTestId("ana-cihaz-ozeti").props.children);
   it("KRİTİK: teyitsiz ACİL DURDUR (bobin çalışıyordu) → özet 'ACİL DURDURMA DOĞRULANAMADI' (tehlike), Yeni seans kartı YOK", async () => {

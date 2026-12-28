@@ -12,7 +12,7 @@
  * `/coil/{id}/control {start:false}` gönderiyordu. Bu dosya ürünün o isteği ARTIK hiç atmadığını
  * DAVRANIŞLA ölçer: gerçek bileşen çizilir, `apiPost` kaydedilir.
  *
- * ⚠️ Operatörün kendi "⏹ Durdur"u ve ACİL DURDUR DEĞİŞMEZ (Ö.4-Y8) — karşıt kol.
+ * ⚠️ Operatörün kendi "Durdur"u ve ACİL DURDUR DEĞİŞMEZ (Ö.4-Y8) — karşıt kol.
  */
 jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(async () => ({ status: "success" })) }));
 jest.mock("@/services/therapyLimits", () => ({
@@ -99,7 +99,7 @@ it("KARŞIT: 48,0 °C ve altında 48 uyarısı YOK (eşik 'geçince')", async ()
   }
 });
 
-it("KARŞIT (Ö.4-Y8): operatörün ⏹ Durdur'u sıcaklıktan bağımsız STOP gönderir", async () => {
+it("KARŞIT (Ö.4-Y8): operatörün Durdur'u sıcaklıktan bağımsız STOP gönderir", async () => {
   const u = await ciz();
   mockApiPost.mockClear(); // yalnız operatörün basışı sayılsın (otomatik istek ayrı kolda ölçülür)
   await act(async () => {

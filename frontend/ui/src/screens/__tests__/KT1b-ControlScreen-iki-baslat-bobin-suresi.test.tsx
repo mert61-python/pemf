@@ -136,7 +136,7 @@ it("İKİ ayrı Başlat: adları, renkleri ve altındaki açıklama satırları 
   expect(renk(toplu)).not.toBe(renk(bobinD));
   expect(u.getByText(T("kontrol.ekran.topluBaslatIpucu"))).toBeTruthy();
   expect(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslatIpucu"))).toBeTruthy();
-  // bobin kartlarının KENDİ tekil "▶ Başlat"ları kalır (7 kart) — ana kartta üçüncü bir "Başlat" yok
+  // bobin kartlarının KENDİ tekil "Başlat"ları kalır (7 kart) — ana kartta üçüncü bir "Başlat" yok
   expect(u.getAllByText(T("kontrol.panel.baslat"))).toHaveLength(7);
 });
 

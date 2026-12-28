@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-49 (Y691, A:G5b-2 kapanışı K-G5b2-10) — UX-001 (+087) Ana Ekran'da da: seans Ana Ekran kartından durdurulunca gözlem notu
- * PENCERESİ kendiliğinden açılmaz; kartın yerinde isteğe bağlı TEK SATIR "📝 Gözlem notu ekle (isteğe bağlı) ›" + ✕ Atla çıkar
+ * PENCERESİ kendiliğinden açılmaz; kartın yerinde isteğe bağlı TEK SATIR "Gözlem notu ekle (isteğe bağlı)" + ✕ Atla çıkar
  * (Kontrol'deki satırla AYNI metin ve AYNI güvenlik koşulları: teyitsiz durdurmada, ACİL DURDUR mandalında, enerjili bobinde, canlı
  * seansta YOK — `useGozlemNotuGosterilebilir` + `useGozlemNotuKenari`). Satıra dokununca o seansın penceresi açılır.
  */
@@ -92,7 +92,7 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
     const u = durdur();
     expect(pencere(u)).toBeNull();
     expect(satir(u)).not.toBeNull();
-    expect(u.queryByText("📝 Gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("Gözlem notu ekle (isteğe bağlı)")).not.toBeNull();
     fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac"));
     expect(pencere(u)?.session).toMatchObject({ patientName: "Pamuk", dbSessionId: 41 });
     expect(satir(u)).toBeNull(); // pencere açıkken satır yok
@@ -116,7 +116,7 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
   it("araştırma profilinde satır numune gözlemini söyler, pencere NUMUNE kipinde", () => {
     mockMod = "researcher";
     const u = durdur();
-    expect(u.queryByText("📝 Örnek gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("Örnek gözlem notu ekle (isteğe bağlı)")).not.toBeNull();
     fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac"));
     expect(pencere(u)?.numune).toBe(true);
   });

@@ -115,13 +115,13 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
 
   it("KRİTİK: tam eşleşmede kaynak satırı 'bu hedefe özel doz'", async () => {
     await hedefSec("Enflamasyon Azaltma");
-    expect(screen.queryByText("📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.")).not.toBeNull();
+    expect(screen.queryByText("Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.")).not.toBeNull();
   });
 
   it("KRİTİK: KISMİ eşleşmede (önce hiç satır yoktu) 'yakın hedefin dozu — birebir değil'", async () => {
     mockKaynak = "literature_partial";
     await hedefSec("Doku İyileşmesi");
-    expect(screen.queryByText("📖 Kaynak: uygulamadaki literatür protokol tablosu — yakın hedefin dozu (bu hedefe birebir değil).")).not.toBeNull();
+    expect(screen.queryByText("Kaynak: uygulamadaki literatür protokol tablosu — yakın hedefin dozu (bu hedefe birebir değil).")).not.toBeNull();
   });
 
   it("KRİTİK: sunucu kanıt düzeyi verirse yazılır ('yüksek')", async () => {
@@ -153,7 +153,7 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
     await act(async () => { await dilSec("en", depo); });
     mockKanit = "high";
     await hedefSec("Inflammation Reduction", "Preset (literature)");
-    expect(screen.queryByText("📖 Source: the in-app literature protocol table — dose specific to this goal.")).not.toBeNull();
+    expect(screen.queryByText("Source: the in-app literature protocol table — dose specific to this goal.")).not.toBeNull();
     expect(screen.queryByText("Evidence level: high")).not.toBeNull();
   });
 });
@@ -162,7 +162,7 @@ describe("UX-014 — Hazır ayar (literatür): ad + kaynak satırı + kanıt dü
 // istek başarısız olunca (ya da parametresiz yanıt) YENİ hedefin altında ÖNCEKİ hedefin "… bu hedefe özel doz" satırı kalıyor; değerler elle
 // değiştirilince de satır silinmiyordu; önce gönderilen geç gelirse sonraki hedefin satırını eziyordu. Satır yalnız GÖSTERİLEN değerlerin kaynağıdır.
 describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
-  const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+  const TAM = "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 
   it("KRİTİK: ikinci hedefte istek BAŞARISIZ → önceki hedefin kaynak satırı ve kanıt düzeyi GÖRÜNMEZ", async () => {
     mockKanit = "high";

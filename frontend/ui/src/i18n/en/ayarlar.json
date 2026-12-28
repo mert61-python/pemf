@@ -16,25 +16,25 @@
     "adresKaydedildi": "Address saved.",
     "adresKaydedilmedi": "Invalid device address — not saved.",
     "adresiKaydet": "Save address",
-    "agdaYok": "⚠️ No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
+    "agdaYok": "No PEMF device found on the network. Make sure you are on the same WiFi as the device, or enter the IP manually.",
     "araniyor": "Searching...",
     "ayarlarGonderilemedi": "Address saved; the device did not confirm it. If this phone is not paired with the device, enter the pairing code and try again.",
-    "basarili": "✅ Connection successful! Address saved.",
-    "bulundu": "✅ PEMF device found: {{adres}}",
-    "cihazYok": "❌ No PEMF device was found at this address.",
-    "durumBaglanamadi": "❌ Could not connect",
-    "durumBagli": "✅ Connected",
-    "gecersizAdres": "❌ Invalid address format.",
+    "basarili": "Connection successful! Address saved.",
+    "bulundu": "PEMF device found: {{adres}}",
+    "cihazYok": "No PEMF device was found at this address.",
+    "durumBaglanamadi": "Could not connect",
+    "durumBagli": "Connected",
+    "gecersizAdres": "Invalid address format.",
     "gelismis": "Advanced: enter the device address manually",
     "manuelAciklama": "On the same Wi-Fi: the device's IP address (192.168.x.x:8000). On a different network: the remote access link (https://...trycloudflare.com).",
     "manuelBaslik": "Device address",
     "manuelEtiketi": "Device address",
     "manuelIpucu": "192.168.1.100 or https://xxxx.trycloudflare.com",
-    "taramaBasarisiz": "⚠️ Scan failed. Enter the device IP manually.",
-    "taraniyor": "🔍 Scanning the network...",
+    "taramaBasarisiz": "Scan failed. Enter the device IP manually.",
+    "taraniyor": "Scanning the network...",
     "testEt": "Test Connection",
     "yenidenTara": "Rescan Network",
-    "zamanAsimi": "❌ The connection timed out."
+    "zamanAsimi": "The connection timed out."
   },
   "bakim": {
     "pwmBasarisiz": "PWM reset failed.",
@@ -139,7 +139,7 @@
       "kodReddiOnceki": "The device was found but the pairing code was not accepted — the connection stayed on the previous device. Check the code and try again.",
       "ulasilamiyor": "The device was found but is offline right now, or its identity could not be verified."
     },
-    "sonucOk": "Device paired and connected ✓",
+    "sonucOk": "Device paired and connected",
     "tekKullanimlik": "The code is single-use: a new one is generated after each successful pairing and shown here.",
     "uzakBaglanBaslik": "Connect to a remote device (code or ID)",
     "uzakBaglanEtiketi": "Connect to a remote device: pairing code or device ID",
@@ -263,7 +263,7 @@
   "kayitHatasi": "Save error.",
   "kopyala": {
     "elle": "Copy this value:\n\n{{deger}}",
-    "kopyalandi": "{{etiket}} copied to clipboard ✓"
+    "kopyalandi": "{{etiket}} copied to clipboard"
   },
   "profil": {
     "baslik": "Profile Settings",
@@ -319,7 +319,7 @@
     "kabinYol": "The field calibration package, continuing without calibration and manual calibration are in AI Pro › Cabin calibration › Service. The Cabin calibration card appears once Tumor Phantom or Well Plate is selected under '🔬 Target Model' in AI Pro."
   },
   "sistemBilgi": {
-    "baslik": "💻 System Information",
+    "baslik": "System Information",
     "calismaSuresi": "Uptime",
     "cihazId": "Device ID",
     "kartYazilimi": "Board firmware",
@@ -329,17 +329,17 @@
     "seansSayisi_one": "{{count}} session",
     "seansSayisi_other": "{{count}} sessions",
     "stmBaglantisi": "STM32 Connection",
-    "stmBagli": "Connected ✅",
-    "stmBekleniyor": "Waiting ⏳",
-    "stmBilinmiyor": "Unknown ⚠️",
-    "stmUyumsuz": "Connected · firmware incompatible ⛔",
+    "stmBagli": "Connected",
+    "stmBekleniyor": "Waiting",
+    "stmBilinmiyor": "Unknown",
+    "stmUyumsuz": "Connected · firmware incompatible",
     "toplamSeans": "Total Sessions",
     "yazilimSurumu": "Software Version"
   },
   "sistemDurumu": {
     "aciliyor": "Starting…",
     "aktif": "Active",
-    "baslik": "🌐 System Status",
+    "baslik": "System Status",
     "bilinmiyor": "Unknown",
     "cihazKoprusu": "Device Bridge",
     "devreDisi": "Disabled",
@@ -367,7 +367,7 @@
     "yenileEtiketi": "Refresh system status"
   },
   "uzakErisim": {
-    "aciklama": "The device connects AUTOMATICALLY — you do not need to enter an IP.\n📡 Same Wi-Fi → found instantly via mDNS.\n🌐 Different network → after pairing once, it connects automatically to the device's current address in the cloud.\nThe options below are only a MANUAL fallback if the automatic connection fails.",
+    "aciklama": "The device connects AUTOMATICALLY — you do not need to enter an IP.\nSame Wi-Fi → found instantly via mDNS.\nDifferent network → after pairing once, it connects automatically to the device's current address in the cloud.\nThe options below are only a MANUAL fallback if the automatic connection fails.",
     "aciklamaCihazEkrani": "To connect a phone to this device, enter the pairing code below on the phone — it is needed once on the first connection, even on the same Wi-Fi; later connections are automatic.",
     "baslik": "Remote Access Connection"
   },

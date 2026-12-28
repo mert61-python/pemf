@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-A-14 + SHP-14 c (Y595 K12 · DÜŞÜK) — ekran taramasının kesik ölçütü (INC-A-4) telefonda (360 px) Kontrol › Manuel'deki yan yana iki
- * düğmenin etiketini KESİK buldu (`control|telefon|kesik|🎛 Bobin Ayarlarıyla Başlat`, `…|🔄 Parametreleri Uygula`): satır `flex: 1` iki hücreye
+ * düğmenin etiketini KESİK buldu (`control|telefon|kesik|Bobin Ayarlarıyla Başlat`, `…|Parametreleri Uygula`): satır `flex: 1` iki hücreye
  * bölünüyor (~150 px), metin 2 satıra kilitli (`numberOfLines={2}`) → 3. satır kırpılıyordu. Y222: metin kısaltılmaz / küçültülmez.
  * KURAL: düğme satırları SARAR (dar ekranda her düğme tam genişlik, geniş ekranda yan yana), düğme metni satır sınırına KİLİTLİ DEĞİL.
  * RNTL yerleşim ölçemez → stil sözleşmesi burada, gerçek ölçü kapanış ekran taramasında (iki girdi tabandan çıkar).
@@ -79,7 +79,7 @@ async function manuel() {
 }
 
 describe("INC-A-14 + SHP-14 c — Kontrol Başlat düğmeleri telefonda kesilmez", () => {
-  it.each([["▶ Toplu Başlat"], ["🎛 Bobin Ayarlarıyla Başlat"], ["⏹ Durdur"]])("KRİTİK: '%s' metni satır sınırına kilitli değil", async (ad) => {
+  it.each([["Toplu Başlat"], ["Bobin Ayarlarıyla Başlat"], ["Durdur"]])("KRİTİK: '%s' metni satır sınırına kilitli değil", async (ad) => {
     const s = await manuel();
     expect(s.getByText(ad).props.numberOfLines).toBeUndefined();
   });

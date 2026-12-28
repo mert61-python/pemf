@@ -1,10 +1,10 @@
 // Author: mertaygn, cglrgrkn
 /**
  * G5b-1b · B2 "üç profilin ana ekranı" — cihaz satırı (Y562 soru 1 İDEAL; taslak `ZINCIR\ux\taslak\ux3\ana-{V,A}-ideal`):
- *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı ▸"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
+ *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
  *    donanım çalışırken AÇIK (geç gelen veri: bobin sonradan çalışınca kendiliğinden açılır; kullanıcı seçimi kazanır).
  *  - SHP-12 b: ölçü kartları tek sıra (3 — "3 + 1" yok); durum kartında boş alan tek başına "·" / "Sahip:" bırakmaz.
- *  - UX-003 + UX-111: veteriner boşta büyük [▶ Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
+ *  - UX-003 + UX-111: veteriner boşta büyük [Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
  *  - UX-042: araştırma [Yeni deney] (Kontrol › AI Pro) + son 5 deney + son analizler + [Geçmiş'te dışa aktar].
  *  - UX-071: hiç kayıt yokken 3 adımlı karşılama — YALNIZ liste okundu ve boşsa (yüklenirken / okunamadıysa DEĞİL).
  *  - GEÇ GELEN VERİ (S-242.5): listeler sonradan gelir; bağlantı gelince yeniden okunur.
@@ -103,22 +103,22 @@ const ciz = async () => {
 const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as string));
 
 describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
-  it("KRİTİK: boşta rozet + özet + 'Ayrıntı ▸'; rozetler, ölçüler, bobinler ÇİZİLMEZ", async () => {
+  it("KRİTİK: boşta rozet + özet + 'Ayrıntı'; rozetler, ölçüler, bobinler ÇİZİLMEZ", async () => {
     const u = await ciz();
     expect(u.getByText("CANLI")).toBeTruthy();
     expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 7/7 bobin bağlı");
     expect(u.getByTestId("ana-ayrinti").props.accessibilityState).toMatchObject({ expanded: false });
-    expect(u.getByText("Ayrıntı ▸")).toBeTruthy();
+    expect(u.getByText("Ayrıntı")).toBeTruthy();
     for (const yok of ["Cihaz Ağı", "Donanım", "Bobin Durumları"]) expect(u.queryByText(yok)).toBeNull();
     expect(u.queryByTestId("ana-olcumler")).toBeNull();
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
 
-  it("'Ayrıntı ▸' açar / kapatır (erişilebilir genişleme durumu); içerikte rozetler + bobin ızgarası + ölçüler", async () => {
+  it("'Ayrıntı' açar / kapatır (erişilebilir genişleme durumu); içerikte rozetler + bobin ızgarası + ölçüler", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
     expect(u.getByTestId("ana-ayrinti").props.accessibilityState).toMatchObject({ expanded: true });
-    expect(u.getByText("Ayrıntıyı gizle ▾")).toBeTruthy();
+    expect(u.getByText("Ayrıntıyı gizle")).toBeTruthy();
     expect(u.getByText("Cihaz Ağı")).toBeTruthy();
     expect(u.getByText("Bobin Durumları")).toBeTruthy();
     expect(u.queryByTestId("ana-olcumler")).not.toBeNull();

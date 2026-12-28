@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * INC-A-41 eki (Y675 · R4a-10 GUV-1, koordinatör 24-12) — Ana Ekran iş kartları ([▶ Yeni seans] / [Yeni deney] + son kayıtlar) yalnız BOŞTA
+ * INC-A-41 eki (Y675 · R4a-10 GUV-1, koordinatör 24-12) — Ana Ekran iş kartları ([Yeni seans] / [Yeni deney] + son kayıtlar) yalnız BOŞTA
  * çizilir; ama `bosta = !kancaSeansi && !hardwareRunning` STM belirsizliğini saymıyordu (A-59: belirsiz = ÇALIŞIYOR sayılır): bobin sürülürken
  * STM USB'si koparsa `normalizeStmCoils` bobinleri running:false yapar, at.isActive false kalır → Ana Ekran "boşta" sayıp "Yeni deney"i
  * sunuyordu — tam cihaz durumu bilinmezken (oradan AI Pro'ya giden yol INC-B-30'un tetik sırası).

@@ -49,18 +49,18 @@ afterEach(() => { mockMod = "researcher"; mockSaglayiciYok = false; });
 
 it("KRİTİK: araştırma profilinde KPI başlığı 'Araştırma Göstergeleri' — 'Klinik' YOK", async () => {
   const u = await baslik();
-  expect(u.getByText("📊 Araştırma Göstergeleri & Analitik")).toBeTruthy();
+  expect(u.getByText("Araştırma Göstergeleri & Analitik")).toBeTruthy();
   expect(u.queryByText(/Klinik Göstergeler/)).toBeNull();
 });
 
 it("veteriner profilinde başlık AYNEN", async () => {
   mockMod = "veterinarian";
   const u = await baslik();
-  expect(u.getByText("📊 Klinik Göstergeler & Analitik")).toBeTruthy();
+  expect(u.getByText("Klinik Göstergeler & Analitik")).toBeTruthy();
 });
 
 it("sağlayıcısız çizim ÇÖKMEZ (veteriner metni)", async () => {
   mockSaglayiciYok = true;
   const u = await baslik();
-  expect(u.getByText("📊 Klinik Göstergeler & Analitik")).toBeTruthy();
+  expect(u.getByText("Klinik Göstergeler & Analitik")).toBeTruthy();
 });

@@ -1,10 +1,10 @@
 // Author: mertaygn, cglrgrkn
 /**
  * G5b-1b · B2 "üç profilin ana ekranı" — iş kartları (Y562 soru 1 İDEAL; taslak `ZINCIR\ux\taslak\ux3\ana-{V,A}-ideal`):
- *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı ▸"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
+ *  - UX-008 + UX-007: bağlantı bilgisi TEK satır (rozet + özet + "Ayrıntı"); rozetler / ölçüler / bobinler / paneller boşta KATLI,
  *    donanım çalışırken AÇIK (geç gelen veri: bobin sonradan çalışınca kendiliğinden açılır; kullanıcı seçimi kazanır).
  *  - SHP-12 b: ölçü kartları tek sıra (3 — "3 + 1" yok); durum kartında boş alan tek başına "·" / "Sahip:" bırakmaz.
- *  - UX-003 + UX-111: veteriner boşta büyük [▶ Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
+ *  - UX-003 + UX-111: veteriner boşta büyük [Yeni seans] + son 3 hasta (dokun → Kontrol O hastayla; seans BAŞLATMAZ).
  *  - UX-042: araştırma [Yeni deney] (Kontrol › AI Pro) + son 5 deney + son analizler + [Geçmiş'te dışa aktar].
  *  - UX-071: hiç kayıt yokken 3 adımlı karşılama — YALNIZ liste okundu ve boşsa (yüklenirken / okunamadıysa DEĞİL).
  *  - GEÇ GELEN VERİ (S-242.5): listeler sonradan gelir; bağlantı gelince yeniden okunur.
@@ -106,7 +106,7 @@ const ciz = async () => {
 };
 const istenenler = () => mockGet.mock.calls.map((c) => yolAnahtari(c[0] as string));
 
-describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => {
+describe("UX-003 + UX-111 — veteriner: [Yeni seans] + son 3 hasta", () => {
   it("KRİTİK: Yeni seans → Kontrol (seans BAŞLATMAZ, hasta seçmez)", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
@@ -116,7 +116,7 @@ describe("UX-003 + UX-111 — veteriner: [▶ Yeni seans] + son 3 hasta", () => 
     expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toBe(i18n.t("ana.kontrolPanelinden"));
   });
 
-  it("son 3 hasta (4'ten) — '▶ Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
+  it("son 3 hasta (4'ten) — 'Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {
     const u = await ciz();
     expect(u.queryByText("Son hastalar")).not.toBeNull();
     expect(u.queryByTestId("ana-son-hasta-3")).toBeNull();

@@ -5,7 +5,7 @@
  * Ana Ekran'ın 'Son hastalar / Son deneyler / Son analizler' kartları kayıtları kapsam süzgecinden GEÇİRMİYORDU: kimlik yokken (kayıtlı
  * operatörlü cihazda kimse seçili değil ya da 10 dk kilit — `operatorEmail` "") Hastalar / Geçmiş / AI Geçmişi / PatientGate HİÇBİR kayıt
  * göstermezken (D2.70 · Y103 FAIL-CLOSED) Ana Ekran kliniğin son hastalarının adını / türünü / ırkını, araştırmada örnek adlarını
- * gösteriyor; '▶ Seans' o hastayı PatientGate'in kimlik kapısını atlayıp Kontrol'e taşıyordu (O-A3.6'nın kapattığı kimliksiz seans yolu).
+ * gösteriyor; 'Seans' o hastayı PatientGate'in kimlik kapısını atlayıp Kontrol'e taşıyordu (O-A3.6'nın kapattığı kimliksiz seans yolu).
  *
  * Kural (hedef ekranlarla AYNI): `inScope(k, effectiveScope("mine", …), myEmail)` / `kapsamda(…)` — kimlik yoksa kayıt YOK + kimlik
  * istemi (Y113 arızası dahil); "Benim" = kendi + sahipsiz (Hastalar / Geçmiş / AI Geçmişi'nin varsayılanı). DOG-3: liste sayfalı istenir
@@ -101,7 +101,7 @@ const KIMLIK_ISTEMI = () => i18n.t("hasta.kimlik.istem");
 const BASKA_ADLAR = ["Ötekinin Kedisi", "Ötekinin Köpeği", "Ötekinin Örneği", "Ötekinin Analizi"];
 
 describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => {
-  it("KRİTİK (Y103): kimlik YOKKEN hiçbir hasta adı / türü çizilmez, '▶ Seans' satırı YOK; kart kimlik istemini söyler", async () => {
+  it("KRİTİK (Y103): kimlik YOKKEN hiçbir hasta adı / türü çizilmez, 'Seans' satırı YOK; kart kimlik istemini söyler", async () => {
     mockOp = { operatorEmail: "", operators: [{ email: BEN }, { email: OTEKI }], kimlikDbOkunamiyor: false };
     const u = await ciz();
     for (const h of HASTALAR) expect(u.queryByText(h.name)).toBeNull();
@@ -110,7 +110,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.getByTestId("ana-kimlik-istemi").props.children).toBe(KIMLIK_ISTEMI());
     // ilk kurulum DENMEZ (kayıt var, yalnız görünmüyor)
     expect(u.queryByTestId("ana-karsilama")).toBeNull();
-    // [▶ Yeni seans] KALIR: Kontrol'ü açar, hasta SEÇMEZ (seçim orada PatientGate'in kimlik kapısından)
+    // [Yeni seans] KALIR: Kontrol'ü açar, hasta SEÇMEZ (seçim orada PatientGate'in kimlik kapısından)
     fireEvent.press(u.getByTestId("ana-yeni-seans"));
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
     expect(mockNav.navigateTo).toHaveBeenLastCalledWith("control");
@@ -145,7 +145,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     yanitlar["/patients"] = { status: "success", data: HASTALAR.filter((h) => h.operator_email === OTEKI) };
     const u = await ciz();
     expect(u.queryByText(i18n.t("ana.sonHastalar.kapsamdaYok"))).toBeNull(); // INC-A-56 (3) MET-4: yönlendirme gerçek sekmeyi söyler
-    // INC-A-56 (3) (R4a16-MET-4): "Tümü ›" Hastalar'ı "Benim" kapsamıyla açar — ileti GERÇEK yolu (menü › klinik sekmesi) söyler; sekme adı
+    // INC-A-56 (3) (R4a16-MET-4): "Tümü" Hastalar'ı "Benim" kapsamıyla açar — ileti GERÇEK yolu (menü › klinik sekmesi) söyler; sekme adı
     // Hastalar ekranının KENDİ sözlüğünden (profilSozlugu klinik tumKapsam), menü adı kabuktan (bağlı — biri değişirse ileti de değişir).
     expect(u.queryByText("Son kayıtlarda size ait hasta yok — kliniğin tüm hastaları: Hastalar › Tüm Klinik")).not.toBeNull();
     expect(u.queryByTestId("ana-karsilama")).toBeNull();

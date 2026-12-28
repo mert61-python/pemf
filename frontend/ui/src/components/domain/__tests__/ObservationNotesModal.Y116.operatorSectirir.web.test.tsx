@@ -80,7 +80,7 @@ const notIstekleri = () => kayit.filter((i) => i.yontem === "POST" && i.yol === 
 it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRANIN İÇİNDE seçilir; aynı not jetonla gider", async () => {
   const kapat = await kur([AYSE]);
   await s.yaz("Gözlem notları", NOT);
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]); // ARA: jetonsuz ilk deneme 428 aldı
   expect(kapat).not.toHaveBeenCalled();
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT);
@@ -88,7 +88,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
   await pinleSec(s, "Dr Ayşe"); // pencerenin İÇİNDEKİ operatör çipi
   expect(aktifOperator()).toBe("Dr Ayşe");
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT); // seçim notu silmedi
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   const istekler = notIstekleri();
   expect(istekler.map((i) => i.operator)).toEqual([null, `JETON-${AYSE.email}`]);
   expect((istekler[1].govde as { notes?: string }).notes).toBe(NOT);
@@ -98,7 +98,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
 it("KARŞIT Y116 · Kural 2: operatörsüz klinikte not jetonsuz kaydedilir, operatör sorulmaz", async () => {
   const kapat = await kur([]);
   await s.yaz("Gözlem notları", NOT);
-  await s.metneTikla("💾 Kaydet");
+  await s.metneTikla("Kaydet");
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]);
   expect(kapat).toHaveBeenCalledTimes(1);
   expect(s.metin()).not.toContain("Operatör seçin");

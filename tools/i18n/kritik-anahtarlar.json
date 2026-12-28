@@ -5188,26 +5188,26 @@
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 237,
-   "metin": "⏳ Cihaz onayı bekleniyor…",
-   "ham": "⏳ Cihaz onayı bekleniyor…"
+   "metin": "Cihaz onayı bekleniyor…",
+   "ham": "Cihaz onayı bekleniyor…"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 240,
-   "metin": "✓ Cihaz onayladı — PWM bobinde çalışıyor{{ms}}",
-   "ham": "✓ Cihaz onayladı — PWM bobinde çalışıyor{{ms}}"
+   "metin": "Cihaz onayladı — PWM bobinde çalışıyor{{ms}}",
+   "ham": "Cihaz onayladı — PWM bobinde çalışıyor{{ms}}"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 243,
-   "metin": "✗ Cihaz komutu REDDETTİ — bobin ÇALIŞMIYOR (termal kilit / geçersiz parametre)",
-   "ham": "✗ Cihaz komutu REDDETTİ — bobin ÇALIŞMIYOR (termal kilit / geçersiz parametre)"
+   "metin": "Cihaz komutu REDDETTİ — bobin ÇALIŞMIYOR (termal kilit / geçersiz parametre)",
+   "ham": "Cihaz komutu REDDETTİ — bobin ÇALIŞMIYOR (termal kilit / geçersiz parametre)"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 246,
-   "metin": "⚠ Cihaz onayı gelmedi — bobin komutu almamış olabilir; Aktif rozetini ve bobin bağlantısını kontrol edin",
-   "ham": "⚠ Cihaz onayı gelmedi — bobin komutu almamış olabilir; Aktif rozetini ve bobin bağlantısını kontrol edin"
+   "metin": "Cihaz onayı gelmedi — bobin komutu almamış olabilir; Aktif rozetini ve bobin bağlantısını kontrol edin",
+   "ham": "Cihaz onayı gelmedi — bobin komutu almamış olabilir; Aktif rozetini ve bobin bağlantısını kontrol edin"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
@@ -5254,8 +5254,8 @@
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 414,
-   "metin": "▶ Başlat",
-   "ham": "▶ Başlat"
+   "metin": "Başlat",
+   "ham": "Başlat"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
@@ -5266,14 +5266,14 @@
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 429,
-   "metin": "⏹ Durdur",
-   "ham": "⏹ Durdur"
+   "metin": "Durdur",
+   "ham": "Durdur"
   },
   {
    "dosya": "frontend/ui/src/components/domain/CoilParameterPanel.tsx",
    "satir": 435,
-   "metin": "⚡ Bobin bağlı değil",
-   "ham": "⚡ Bobin bağlı değil"
+   "metin": "Bobin bağlı değil",
+   "ham": "Bobin bağlı değil"
   },
   {
    "dosya": "frontend/ui/src/components/domain/EFieldBar.tsx",
@@ -5344,14 +5344,14 @@
   {
    "dosya": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
    "satir": 192,
-   "metin": "⏳ Durduruluyor…",
-   "ham": "⏳ Durduruluyor…"
+   "metin": "Durduruluyor…",
+   "ham": "Durduruluyor…"
   },
   {
    "dosya": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
    "satir": 192,
-   "metin": "⏹ Durdur",
-   "ham": "⏹ Durdur"
+   "metin": "Durdur",
+   "ham": "Durdur"
   },
   {
    "dosya": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
@@ -5362,14 +5362,14 @@
   {
    "dosya": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
    "satir": 200,
-   "metin": "🚨 DURDURULUYOR…",
-   "ham": "🚨 DURDURULUYOR…"
+   "metin": "DURDURULUYOR…",
+   "ham": "DURDURULUYOR…"
   },
   {
    "dosya": "frontend/ui/src/components/domain/SessionProgressCard.tsx",
    "satir": 200,
-   "metin": "🚨 ACİL DURDUR",
-   "ham": "🚨 ACİL DURDUR"
+   "metin": "ACİL DURDUR",
+   "ham": "ACİL DURDUR"
   },
   {
    "dosya": "frontend/ui/src/components/domain/StmUyumBandi.tsx",
@@ -5446,8 +5446,8 @@
   {
    "dosya": "frontend/ui/src/components/domain/SurusKipiSecici.tsx",
    "satir": 205,
-   "metin": "🔒 Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez.",
-   "ham": "🔒 Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez."
+   "metin": "Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez.",
+   "ham": "Bobin 6-7 sürücüleri tek yönlü — bipolar sürülemez."
   },
   {
    "dosya": "frontend/ui/src/components/domain/SurusKipiSecici.tsx",
@@ -5584,8 +5584,8 @@
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
    "satir": 103,
-   "metin": "Tüm bobinler durduruldu ✓",
-   "ham": "Tüm bobinler durduruldu ✓"
+   "metin": "Tüm bobinler durduruldu",
+   "ham": "Tüm bobinler durduruldu"
   },
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
@@ -5602,8 +5602,8 @@
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
    "satir": 138,
-   "metin": "🚨 DURDURULUYOR…",
-   "ham": "🚨 DURDURULUYOR…"
+   "metin": "DURDURULUYOR…",
+   "ham": "DURDURULUYOR…"
   },
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
@@ -5614,8 +5614,8 @@
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
    "satir": 142,
-   "metin": "🚨 ACİL DURDUR (bağlantı yok)",
-   "ham": "🚨 ACİL DURDUR (bağlantı yok)"
+   "metin": "ACİL DURDUR (bağlantı yok)",
+   "ham": "ACİL DURDUR (bağlantı yok)"
   },
   {
    "dosya": "frontend/ui/src/components/ui/GlobalEmergencyStop.tsx",
@@ -5674,8 +5674,8 @@
   {
    "dosya": "frontend/ui/src/hooks/useSessionControl.ts",
    "satir": 372,
-   "metin": "Tüm bobinler durduruldu ✓",
-   "ham": "Tüm bobinler durduruldu ✓"
+   "metin": "Tüm bobinler durduruldu",
+   "ham": "Tüm bobinler durduruldu"
   },
   {
    "dosya": "frontend/ui/src/hooks/useTeardownGuard.ts",
@@ -5872,8 +5872,8 @@
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 657,
-   "metin": "🤖 Otomatik Seansı Başlat",
-   "ham": "🤖 Otomatik Seansı Başlat"
+   "metin": "Otomatik Seansı Başlat",
+   "ham": "Otomatik Seansı Başlat"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
@@ -5884,32 +5884,32 @@
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 687,
-   "metin": "▶ Başlat",
-   "ham": "▶ Başlat"
+   "metin": "Başlat",
+   "ham": "Başlat"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 710,
-   "metin": "⏳ Durduruluyor…",
-   "ham": "⏳ Durduruluyor…"
+   "metin": "Durduruluyor…",
+   "ham": "Durduruluyor…"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 710,
-   "metin": "⏹ Durdur",
-   "ham": "⏹ Durdur"
+   "metin": "Durdur",
+   "ham": "Durdur"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 734,
-   "metin": "🔌 Bobinler (1–8)",
-   "ham": "🔌 Bobinler (1–8)"
+   "metin": "Bobinler (1–8)",
+   "ham": "Bobinler (1–8)"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
    "satir": 734,
-   "metin": "🔌 Bobinler (1–7)",
-   "ham": "🔌 Bobinler (1–7)"
+   "metin": "Bobinler (1–7)",
+   "ham": "Bobinler (1–7)"
   },
   {
    "dosya": "frontend/ui/src/screens/ControlScreen.tsx",
@@ -5968,8 +5968,8 @@
   {
    "dosya": "frontend/ui/src/screens/DashboardScreen.tsx",
    "satir": 125,
-   "metin": "⚠️ DONANIM ÇALIŞIYOR",
-   "ham": "⚠️ DONANIM ÇALIŞIYOR"
+   "metin": "DONANIM ÇALIŞIYOR",
+   "ham": "DONANIM ÇALIŞIYOR"
   },
   {
    "dosya": "frontend/ui/src/screens/DashboardScreen.tsx",
@@ -6004,8 +6004,8 @@
   {
    "dosya": "frontend/ui/src/screens/DashboardScreen.tsx",
    "satir": 145,
-   "metin": "🚨 ACİL DURDUR",
-   "ham": "🚨 ACİL DURDUR"
+   "metin": "ACİL DURDUR",
+   "ham": "ACİL DURDUR"
   },
   {
    "dosya": "frontend/ui/src/screens/DashboardScreen.tsx",

@@ -74,7 +74,7 @@ beforeEach(() => {
   mockKanit = undefined;
 });
 
-const TAM = "📖 Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
+const TAM = "Kaynak: uygulamadaki literatür protokol tablosu — bu hedefe özel doz.";
 
 describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yazılan alanı ezmez, ötekileri doldurur", () => {
   it.each([

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-075 (Y562) — "en küçük yazı 12 px": belirteç tabanı (`typography.small / caption`, 1c19b7ef) yetmez; D'nin G5-M ekranlarında SABİT
- * küçük punto kalmıştı: Sensörler "🧲 gezici sonda" rozeti 9 px, bobin kartı etiketleri rf(11); Raporlar bobin tablosu başlığı ve grafik
+ * küçük punto kalmıştı: Sensörler "gezici sonda" rozeti 9 px, bobin kartı etiketleri rf(11); Raporlar bobin tablosu başlığı ve grafik
  * etiketleri rf(11) (320 px telefonda 10). Hepsi `typography.small` (≥ 12, ölçekle aşağı inmez).
  * Ölçü: ekranın çizdiği HER <Text>'in düzleştirilmiş punto'su ≥ 12 + grafik etiketi ≥ 12. Öteki şeritlerin dosyaları (SurusKipiSecici
  * "BİP" 9 px, AiProPanel / AiReviewControls / AiSpecApprovalModal rf(10)) raporda [KOORDİNATÖR].
@@ -90,7 +90,7 @@ it("KRİTİK: Sensörler (ölçen bobin kartı + gezici sonda rozeti dahil) en k
   ]);
   const u = render(<SensorMonitorScreen />);
   await olc(u);
-  expect(u.queryAllByText("🧲 gezici sonda").length).toBeGreaterThan(0); // aparat: rozet çizildi
+  expect(u.queryAllByText("gezici sonda").length).toBeGreaterThan(0); // aparat: rozet çizildi
   const k = enKucuk(u);
   expect({ ...k, punto: k.punto >= 12 }).toEqual({ ...k, punto: true });
 });

@@ -104,5 +104,5 @@ describe("BG96 — süren seans satırı", () => {
 it("BG31: tek başına açılan bobinde 'seans bağlamı dışında' denmez, durdurma yolu yazar", async () => {
   mockSnap = anlik({ coils: [bobin(1, true)] });
   const u = await ekran();
-  expect(u.getByText("⚠️ DONANIM ÇALIŞIYOR — 1 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.")).toBeTruthy();
+  expect(u.getByText("DONANIM ÇALIŞIYOR — 1 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.")).toBeTruthy();
 });
