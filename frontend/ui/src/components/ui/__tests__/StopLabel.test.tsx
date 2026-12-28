@@ -2,6 +2,7 @@
 /** TG2b — ACİL DURDUR yazısının ortak içi: yazı kesilmez / kısaltılmaz (Y222), simge yazının satırını büyütmez. */
 import React from "react";
 import { StyleSheet, Text } from "react-native";
+import { CircleX } from "lucide-react-native";
 import { render } from "@testing-library/react-native";
 import { StopLabel } from "@/components/ui/StopLabel";
 import { colors } from "@/theme/tokens";
@@ -18,6 +19,11 @@ it("dar düğmede '(7 bobin)' sayısından ayrılıp alt satıra bölünmez; ba�
   const shown = (text: string) => render(<StopLabel text={text} textStyle={{}} />).UNSAFE_getByType(Text).props.children;
   expect(shown("ACİL DURDUR (7 bobin)")).toBe("ACİL DURDUR (7\u00a0bobin)");
   expect(shown("ACİL DURDUR — TÜM BOBİNLER")).toBe("ACİL DURDUR — TÜM BOBİNLER");
+});
+
+it("dar düğmede yazı sarar, simge EZİLMEZ (web'de svg varsayılan olarak küçülür: 320 px'te 20 yerine 17 px çiziliyordu)", () => {
+  const u = render(<StopLabel text="ACİL DURDUR" textStyle={{ fontSize: 17 }} />);
+  expect(StyleSheet.flatten(u.UNSAFE_getByType(CircleX).props.style)).toMatchObject({ flexShrink: 0 });
 });
 
 it("boyu verilmeyen yazıda da simge çizilir; çağıranın satır sınırı geçer", () => {

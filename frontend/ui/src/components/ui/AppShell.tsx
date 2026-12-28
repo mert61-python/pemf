@@ -527,7 +527,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           </View>
           {phone && (operatorBaslikta || (cipAltta && seansCipi)) ? (
             <View style={s.headerExtra} testID="kabuk-baslik-alt">
-              {operatorBaslikta ? <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip="row" /> : null}
+              {operatorBaslikta ? <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip="line" /> : null}
               {cipAltta ? seansCipi : null}
             </View>
           ) : null}
