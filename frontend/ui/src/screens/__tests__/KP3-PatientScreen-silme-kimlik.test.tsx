@@ -85,6 +85,17 @@ describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
     expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
   });
 
+  it.each([["researcher", "1/2 örnek silindi."], ["pet_owner", "1/2 hayvan silindi."], ["veterinarian", "1/2 hasta silindi."]])("%s — sunucu yalnız birini silebildiyse iletide yazar", async (profil, sonuc) => {
+    mockProfil = profil;
+    mockOp = { operatorEmail: "v@x.com", operators: OPERATORLER, kimlikDbOkunamiyor: false };
+    mockApiPost.mockResolvedValue({ status: "success", silinen: 1 });
+    const u = await ekran([hasta("p1", "Fantom A", "v@x.com"), hasta("p2", "Fantom B", "v@x.com")]);
+    await act(async () => { fireEvent.press(u.getByText(T("hasta.liste.sec"))); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-tumunu")); });
+    await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-sil")); });
+    expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
+  });
+
   it.each(PROFILLER)("KRİTİK: %s — hasta sayfasından tek silme", async (profil, baslik, soru, sonuc) => {
     mockProfil = profil;
     mockOp = { operatorEmail: "v@x.com", operators: OPERATORLER, kimlikDbOkunamiyor: false };

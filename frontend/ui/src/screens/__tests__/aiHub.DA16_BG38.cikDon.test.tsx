@@ -555,6 +555,10 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       expect(u.queryByText(T("ai.hastalik.teshisiBaslat"))).not.toBeNull();
       expect(JSON.stringify(u.toJSON())).not.toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
       expect(kayitlar()).toHaveLength(1);
+      mockYanitlar["/ai/disease"] = () => yanit({ ...SONUC, status: "error" }); // yanıtta sonuç olsa da hata sonuç sayılmaz
+      await bas(u, T("ai.hastalik.teshisiBaslat"));
+      expect(JSON.stringify(u.toJSON())).not.toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
+      expect(kayitlar()).toHaveLength(1);
     });
   });
 });

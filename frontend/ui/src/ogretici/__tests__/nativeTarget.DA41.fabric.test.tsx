@@ -99,9 +99,12 @@ it("KRİTİK: adla arama — etiket / yer tutucu / yazı; aynı adın ekranda ye
 
 it("KRİTİK SIRA: kap içinde arama ve kapsayan kutu — ağaç yeniden çizildikten sonra da (iki kopya)", async () => {
   Object.assign(yerler, { a: [0, 100, 50, 50], b: [0, 200, 50, 50], c: [60, 200, 50, 50], kart: [0, 190, 120, 70] });
+  const sabit = <View testID="sabit"><Dugme id="s" ad="Sabit" /></View>; // aynı öğe: yeniden çizimde içi atlanır, üst bağı eski kopyada kalır
+  yerler.s = [0, 500, 50, 50];
   const Ekran = ({ n }: { n: number }) => (
     <View key="e">
       <Text>{`tur ${n}`}</Text>
+      {sabit}
       <Dugme id="a" ad="Durdur" />
       <View testID="kart"><Dugme id="b" ad="Durdur" /><Dugme id="c" ad={`Tur ${n}`} /></View>
     </View>
@@ -110,6 +113,7 @@ it("KRİTİK SIRA: kap içinde arama ve kapsayan kutu — ağaç yeniden çizild
   for (const n of [1, 2, 3]) {
     await yeniden(<Ekran n={n} />);
     expect(bul({ ad: () => "Durdur", kap: "kart" })?.rect?.y).toBe(146);
+    expect(bul({ ad: () => "Sabit", kap: "sabit" })?.rect?.y).toBe(446);
     expect(bul({ kapsayan: ["b", { ad: () => `Tur ${n}` }] })?.rect).toEqual({ x: -4, y: 136, w: 128, h: 78 });
   }
   expect([bul({ ad: () => "Durdur", kap: "yok" }), bul({ kapsayan: ["b", "yok"] }), bul({ kapsayan: ["yok"] })]).toEqual([null, null, null]);

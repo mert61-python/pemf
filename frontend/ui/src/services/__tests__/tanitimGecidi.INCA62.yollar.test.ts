@@ -330,6 +330,7 @@ describe("rapor indirme (PDF / CSV)", () => {
     ["ai/log/-1/report.pdf", false],
     ["history/export_pdf?session_ids=12&offset=-5", true],
     ["ai/log/export.csv?tz=-3&patient_id=9f-1", true],
+    ["ikiz/raporlar/-3/rapor.pdf", true], // örnek kaydın eksi kimliği yalnız hasta, seans ve değerlendirme yollarında olur
   ])("KRİTİK (DA-39): tanıtım kapalıyken %s → gerçeğe gider mi: %s — eksi sayı yalnız KİMLİK yerinde örnektir", async (yol, gider) => {
     tanitimDeposu.kapat("kullanici");
     await downloadFileWithAuth(`http://127.0.0.1:8000/api/${yol}`, "r.pdf");

@@ -64,6 +64,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { PemfApp as Uygulama } from "@/PemfApp";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import * as Ogretici from "@/ogretici/OgreticiContext";
 
 /** Üründe `app/_layout.tsx` en dışta sarar. */
 const PemfApp = () => <ToastProvider><Uygulama /></ToastProvider>;
@@ -101,6 +102,16 @@ describe("yönlendirici", () => {
       expect(await u.findByText(`EKRAN:${r}`)).toBeTruthy();
       expect(mockKabuk!.activeRoute).toBe(r);
     }
+  });
+
+  it("KRİTİK SIRA (BG27): tanıtım kullanıcının O ANKİ ekranını bilir (yarıda bırakılınca oraya dönülür)", async () => {
+    const saglayici = jest.spyOn(Ogretici, "OgreticiProvider");
+    render(<PemfApp />);
+    const ekran = () => saglayici.mock.lastCall?.[0].route;
+    expect(ekran()).toBe("dashboard");
+    await act(async () => { mockKabuk!.onRouteChange("patients"); });
+    expect(ekran()).toBe("patients");
+    saglayici.mockRestore();
   });
 
   // B4 (G5b-1a): eski "history" + "ai_history" TEK rota "gecmis" → Geçmiş kabuğu; içerik ekranları (tembel) onun sekmeleri.

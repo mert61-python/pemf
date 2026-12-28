@@ -46,6 +46,7 @@ it.each(["tr", "en"])("KRİTİK (%s): kayıtta düğmenin üstünde hep İLK eks
   for (const [k, v] of [["ad", "Ayşe"], ["soyad", "Kaya"], ["eposta", "ayse@"], ["eposta", "ayse@ornek.com"], ["sifre", "kisa"], ["sifre", "Parola123"], ["sifreTekrar", "Parola"]]) {
     await yaz(u, `giris.alan.${k}`, v);
     gorulen.push(neden(u));
+    if (k === "sifre") expect(u.queryByTestId("giris-sifre-farkli")).toBeNull(); // tekrar kutusu boşken "eşleşmiyor" denmez
   }
   expect(gorulen).toEqual(["adSoyadEksik", "adSoyadEksik", "epostaYaz", "gecersizEposta", "sifreKurallari", "sifreKurallari", "sifreTekrarYaz", "sifrelerEslesmiyor"].map((k) => t(`giris.hata.${k}`)));
   expect(u.getByTestId("giris-sifre-farkli").props.children).toBe(t("giris.hata.sifrelerEslesmiyor"));
