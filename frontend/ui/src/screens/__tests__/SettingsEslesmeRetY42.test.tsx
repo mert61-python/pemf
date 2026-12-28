@@ -62,18 +62,18 @@ beforeEach(() => {
 describe("Y42 — Ayarlar'da kod reddi", () => {
   it("KRİTİK: bir cihaza BAĞLIYKEN A-52 bağlamı geçilir (bağlantı önceki cihazda kaldı)", async () => {
     await kodReddet();
-    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true });
+    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true, changingDevice: true });
   });
 
   it.each([true, false])("KRİTİK (DA-37): tanıtımda gerçek bağlantı (%s) söylenir, örnek kartınki değil", async (gercek) => {
     mockGercekBagli = gercek;
     await kodReddet();
-    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: gercek });
+    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: gercek, changingDevice: true });
   });
 
   it("KRİTİK: ÇEVRİMDIŞIYKEN 'önceki cihaz' bağlamı geçilmez", async () => {
     mockWsBagli = false;
     await kodReddet();
-    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: false });
+    expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: false, changingDevice: true });
   });
 });

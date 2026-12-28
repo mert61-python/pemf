@@ -91,7 +91,7 @@ export function varsayilanRota(mode: UserMode): RouteKey {
  * - UX-057 (taslak `ayarlar-ideal-2`, "ev sahibi cihaz görmez"): Ev Sahibi'nde Dil · Hesabım · Hayvanlarım · Bildirimler · Hakkında —
  *   bağlantı / yedek / servis YOK (mDNS, IP, eşleştirme kodu, cihaz kimliği, eşleşmiş cihazlar, geliştirici modülleri). İLK eşleştirme ve
  *   kopuş kaybolmaz: kabuk bandı (yalnız eşleşmemiş / çevrimdışıyken) → eşleştirme rehberi (AppShell, her profilde). BAĞLIYKEN başka bir
- *   cihaza kodla geçiş yolu ev sahibinde YOK (taslak "ev sahibi cihaz görmez" — INC-E-34 (3) G5b5-D2, [SAHİBE] S-e4). `hayvanlarim` içerik
+ *   cihaza geçiş: `hesap` bölümünde tek satır "Başka cihaza bağlan" → aynı rehber (DA-57; sahip S-e4). `hayvanlarim` içerik
  *   değil, Hayvanlarım ekranına geçiş.
  *   ⚠️ INC-E-35 (Y682, R4a-12 MET-1 / G-1 — YÜKSEK): bu kural TELEFONDA ve TARAYICIDA. Cihazın KENDİ ekranında (`cihazEkrani`: web + backend
  *   bu makinede) ev sahibinde de `baglanti` ("Telefonlar") VAR — içinde YALNIZ eşleştirme kodu + Eşleşmiş cihazlar (Y549 (1); uzak / ağ

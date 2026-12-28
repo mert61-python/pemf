@@ -67,7 +67,7 @@ import { Text } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { AppShell } from "@/components/ui/AppShell";
-import { eslesmeGerekli, eslesmeRehberiniAc, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { eslesmeGerekli, eslesmeRehberiniAc, eslesmeTamam, openChangeDeviceGuide } from "@/services/eslesmeDurumu";
 
 const setup = () =>
   render(
@@ -129,6 +129,18 @@ describe("eşleştirilmemiş cihaz", () => {
     expect(u.getByText("REHBER-ACIK:eslesmemis")).toBeTruthy();
     u.unmount();
     expect(() => eslesmeRehberiniAc()).not.toThrow();
+  });
+
+  it("DA-57: 'Başka cihaza bağlan' rehberi bağlıyken geçiş nedeniyle açar; kapanınca neden unutulur; eşleşme düşerse o neden öne geçer", async () => {
+    const u = setup();
+    act(() => openChangeDeviceGuide());
+    expect(u.getByText("REHBER-ACIK:change")).toBeTruthy();
+    act(() => eslesmeGerekli());
+    expect(u.getByText("REHBER-ACIK:eslesmemis")).toBeTruthy();
+    fireEvent.press(u.getByTestId("rehber"));
+    act(() => eslesmeTamam());
+    act(() => eslesmeRehberiniAc());
+    expect(u.getByText("REHBER-ACIK:-")).toBeTruthy();
   });
 
   it("KRITIK: eşleşince şerit kalkar; çevrimdışı şeridi eşleştirilmemiş şeridiyle ÇİFT çıkmaz", async () => {

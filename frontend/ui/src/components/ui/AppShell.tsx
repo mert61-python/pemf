@@ -175,6 +175,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const pcKapandi = snapshot?.estopMandali?.aktif === true && snapshot?.estopMandali?.bostaKapanis === true;
 
   const [rehberAcik, setRehberAcik] = useState(false);
+  const [changingDevice, setChangingDevice] = useState(false); // DA-57: rehber Ayarlar › "Başka cihaza bağlan" ile açıldı
   // LE1 (istem 68 · Y329): backend "bu cihaz eşleştirilmemiş" dediğinde rehber BİR KEZ kendiliğinden açılır; kapatılırsa şerit kalır
   // (telefon kilitlenmez — ACİL DURDUR eşleştirmesiz çalışır). Kodla eşleşince (`cihazaBaglan`) şerit kalkar.
   const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi());
@@ -193,7 +194,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     if (eslesmeGerekliMi()) dinleyici(true);
     return birak;
   }, []);
-  useEffect(() => eslesmeRehberiDinle(() => setRehberAcik(true)), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
+  useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
@@ -721,8 +722,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         )}
         <DevicePairingGuide
           visible={rehberAcik}
-          onClose={() => setRehberAcik(false)}
-          neden={eslesmemis ? "eslesmemis" : undefined}
+          onClose={() => { setRehberAcik(false); setChangingDevice(false); }}
+          neden={eslesmemis ? "eslesmemis" : changingDevice ? "change" : undefined}
         />
 
         {/* D1.37: kayıt DB'si açılamadıysa (göç bekliyor / bozuk) seanstan ÖNCE söyle — 503'ü hasta masadayken

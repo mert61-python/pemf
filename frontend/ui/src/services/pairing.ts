@@ -51,8 +51,8 @@ export type EslesmeSonuc =
   | { durum: "kod_reddedildi" }
   /** D3.47 · A-60: kimlikle bulundu ama erişim anahtarı alınamadı / saklı anahtar bu cihazda geçmiyor → BAĞLANILMADI. */
   | { durum: "jeton_yok" }
-  /** BG82: cihaz kodu tanımadı (yanlış ya da kullanılmış) ve kod başka cihazın da değil. */
-  | { durum: "kod_gecersiz" }
+  /** BG82: cihaz kodu tanımadı (yanlış ya da kullanılmış) ve başka cihazda da bulunamadı. `cloudDown`: başka cihaza BAKILAMADI (internet yok). */
+  | { durum: "kod_gecersiz"; cloudDown?: boolean }
   /** BG82: cihaz bu telefona ara verdi (8 yanlış kod → 60 sn). */
   | { durum: "cok_deneme" }
   /** BG82: kod doğruydu ama cihazın eşleşme listesi dolu. */
@@ -72,6 +72,8 @@ function deviceRejection(status: number): EslesmeSonuc | null {
 export type EslesmeBaglami = {
   /** Uygulama ŞU AN bir cihaza bağlı mı (WS canlı)? Yalnız `true` iken "bağlantı önceki cihazda kaldı" denir. */
   oncekiCihazaBagli?: boolean;
+  /** DA-57: kullanıcı BAŞKA cihaza geçmek istiyor — kod bağlı cihazın değilse ve internet yoksa eksik olan kod değil internet olabilir. */
+  changingDevice?: boolean;
 };
 
 /** Kullanıcıya gösterilecek metin — TEK KAYNAK (iki ekran da aynısını söylesin). */
@@ -111,6 +113,7 @@ export function eslesmeMesaji(s: EslesmeSonuc, baglam: EslesmeBaglami = {}): str
       }
       return i18n.t("ayarlar.eslestirme.sonuc.kodReddi");
     case "kod_gecersiz":
+      if (s.cloudDown && baglam.changingDevice) return i18n.t("ayarlar.eslestirme.sonuc.baskaCihazInternet");
       return i18n.t("ayarlar.eslestirme.sonuc.kodGecersiz");
     case "cok_deneme":
       return i18n.t("ayarlar.eslestirme.sonuc.cokDeneme");
@@ -169,6 +172,8 @@ async function bagliCihazaTakas(kod: string): Promise<EslesmeSonuc | null> {
   }
 }
 
+const withoutCloud = (s: EslesmeSonuc): EslesmeSonuc => (s.durum === "kod_gecersiz" ? { ...s, cloudDown: true } : s);
+
 async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
   const input = girdi.trim();
   if (!input) return { durum: "yok" };
@@ -184,7 +189,8 @@ async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
     }
     const c = kodMu ? await uzakCihaziKodlaCoz(input) : await uzakCihaziKimlikleCoz(input);
     if (c.durum !== "bulundu") {
-      if (localRejection && (c.durum === "hata" || c.durum === "yok")) return localRejection;
+      if (localRejection && c.durum === "yok") return localRejection;
+      if (localRejection && c.durum === "hata") return withoutCloud(localRejection);
       // ⚠️ DENETİM 2026-08-28 #02: `adres_yok` dalında `deviceRegistry` `device`i (dolayısıyla
       // `last_seen`i) DÖNDÜRÜYOR ama burada atılıyordu. Oysa arızayı yaşayan kişi tam da bu
       // uzak operatördür: cihazın bulut kaydı 13 gündür güncellenmediği hâlde kendisine
@@ -237,6 +243,6 @@ async function _cihazaBaglan(girdi: string): Promise<EslesmeSonuc> {
 
     return { durum: "ok", url, deviceId };
   } catch {
-    return localRejection ?? { durum: "hata" };
+    return localRejection ? withoutCloud(localRejection) : { durum: "hata" };
   }
 }

@@ -168,7 +168,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 5
+   "dosyaSayisi": 7
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -1403,6 +1403,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "LE1 (istem 68): katalogla doğdu (sabit metin yok)"
+  },
+  "frontend/ui/src/components/domain/PairingQrCode.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PairingQrScanner.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/domain/IlkGirisAdKlinik.tsx": {
    "yuzey": "arayuz",

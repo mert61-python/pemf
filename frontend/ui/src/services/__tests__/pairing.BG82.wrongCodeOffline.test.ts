@@ -49,6 +49,8 @@ it("KRİTİK: internetsiz klinik ağında yanlış kod (403) → 'Kod geçersiz;
   expect(eslesmeMesaji(result)).toBe("Kod geçersiz; bilgisayarın ekranındaki yeni kodu girin.");
   await i18n.changeLanguage("en");
   expect(eslesmeMesaji(result)).toBe("Invalid code; enter the new code shown on the computer's screen.");
+  // DA-57: kullanıcı BAŞKA cihaza geçiyorsa kod doğru olabilir — o cihaza ancak internetle bakılır.
+  expect(eslesmeMesaji(result, { changingDevice: true })).toMatch(/^This code does not belong to the device you are connected to\. .*connect the phone to the internet/);
 });
 
 it("internet varken de iki yerde tanınmayan kod aynı nedeni söyler; bulut çözümlemesi patlasa da", async () => {
@@ -56,7 +58,7 @@ it("internet varken de iki yerde tanınmayan kod aynı nedeni söyler; bulut ç�
   mockCloud.mockResolvedValue({ durum: "yok" });
   expect(await cihazaBaglan("K7M2Q9XA")).toEqual({ durum: "kod_gecersiz" });
   mockCloud.mockRejectedValue(new Error("ağ"));
-  expect(await cihazaBaglan("K7M2Q9XA")).toEqual({ durum: "kod_gecersiz" });
+  expect(await cihazaBaglan("K7M2Q9XA")).toEqual({ durum: "kod_gecersiz", cloudDown: true });
 });
 
 it("KRİTİK: bulut kodu BAŞKA cihazda bulursa onun sonucu geçerli (kod bu cihazın değildi)", async () => {

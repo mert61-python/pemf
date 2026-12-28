@@ -70,11 +70,15 @@ export function eslesmeDinle(d: Dinleyici): () => void {
 }
 
 /** DA-13: eşleştirme rehberi kabukta (`AppShell`) çizilir; içerikteki "eşleştirin" düğmesi onu buradan açtırır. */
-const rehberAcicilar = new Set<() => void>();
+const rehberAcicilar = new Set<(changingDevice: boolean) => void>();
 export function eslesmeRehberiniAc(): void {
-  rehberAcicilar.forEach((ac) => ac());
+  rehberAcicilar.forEach((ac) => ac(false));
 }
-export function eslesmeRehberiDinle(ac: () => void): () => void {
+/** DA-57: aynı rehber, cihaza BAĞLIYKEN başka cihaza geçmek için ("bulunamadı / yeniden dene" yerine yalnız kod). */
+export function openChangeDeviceGuide(): void {
+  rehberAcicilar.forEach((ac) => ac(true));
+}
+export function eslesmeRehberiDinle(ac: (changingDevice: boolean) => void): () => void {
   rehberAcicilar.add(ac);
   return () => {
     rehberAcicilar.delete(ac);

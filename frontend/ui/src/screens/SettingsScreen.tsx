@@ -25,6 +25,8 @@ import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
 import { backendBuMakinede } from "@/services/backendKonumu";
 import { DilSecimKarti } from "@/components/domain/DilSecimKarti";
 import { EslesmisCihazlarKarti } from "@/components/domain/EslesmisCihazlarKarti";
+import { PairingQrCode } from "@/components/domain/PairingQrCode";
+import { openChangeDeviceGuide } from "@/services/eslesmeDurumu";
 import { dilSecimiGorunur } from "@/i18n";
 import { retentionWording } from "@/utils/retentionWording";
 import { tarihSaatMetni } from "@/utils/tarihBicimi";
@@ -528,7 +530,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       } else {
         setConnectionStatus("fail");
         // Y42: "bağlantı önceki cihazda kaldı" yalnız uygulama gerçekten bir cihaza bağlıyken
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected }), "error");
+        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }), "error");
       }
     } finally {
       setConnecting(false);
@@ -800,6 +802,17 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           </>
         )}
       </Card>
+      {/* DA-57 (S-e4): ev sahibinde "Cihaz bağlantısı" bölümü yok (UX-057) → bağlıyken başka cihaza geçiş yolu tek satır; iş kabuktaki eşleştirme
+          rehberinde (şerit yalnız kopukken / eşleşmemişken görünür). Cihazın KENDİ ekranı kendine bağlıdır → satır yok. */}
+      {evSahibi && !cihazEkrani ? (
+        <Card style={styles.card}>
+          <TouchableOpacity style={styles.tekSatir} onPress={openChangeDeviceGuide} testID="baska-cihaza-baglan"
+            accessibilityRole="button" accessibilityLabel={t("ayarlar.eslestirmeRehberi.baskaCihaz")}>
+            <Text style={styles.cardTitle}>{t("ayarlar.eslestirmeRehberi.baskaCihaz")}</Text>
+            <Text style={styles.tekSatirOk}>›</Text>
+          </TouchableOpacity>
+        </Card>
+      ) : null}
 
         </>
       ) : null}
@@ -872,6 +885,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                       <Copy color={colors.primary} size={16} />
                     </TouchableOpacity>
                   ) : null}
+                  {/* DA-58: karekod yalnız cihazın KENDİ ekranında (telefon onu oradan okur). */}
+                  {cihazEkrani && pairingCode ? <PairingQrCode code={pairingCode} /> : null}
                   {pairingCode ? (
                     <Text style={styles.helperText} testID="eslestirme-kodu-tek-kullanimlik">
                       {t("ayarlar.eslestirme.tekKullanimlik")}

@@ -17,7 +17,7 @@
       "bundleIdentifier": "com.pemf.vet",
       "buildNumber": "10",
       "infoPlist": {
-        "NSCameraUsageDescription": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak için kamera izni gerekir.",
+        "NSCameraUsageDescription": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak ve eşleştirme karekodunu okutmak için kamera izni gerekir.",
         "NSPhotoLibraryUsageDescription": "AI analizi için fotoğraf seçmek amacıyla galeri erişimi gereklidir.",
         "NSLocalNetworkUsageDescription": "Aynı Wi-Fi'deki PEMF cihazını otomatik bulmak için yerel ağ erişimi gereklidir.",
         "NSBonjourServices": [
@@ -57,7 +57,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak için kamera izni gerekir."
+          "cameraPermission": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak ve eşleştirme karekodunu okutmak için kamera izni gerekir."
         }
       ],
       [
