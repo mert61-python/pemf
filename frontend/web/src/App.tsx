@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -28,16 +29,19 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { t } = useTranslation()
   return (
     <ErrorBoundary>
       <AuthProvider>
         <AuthModalProvider>
           <div className="flex min-h-svh flex-col">
+            {/* Klavye / ekran okuyucu: üst menüyü atlayıp içeriğe geçer (WCAG 2.4.1); yalnız odaklanınca görünür. */}
+            <a className="atla" href="#icerik">{t('ortak.icerigeGec')}</a>
             <ScrollToTop />
             {/* YH B2 / B3: sayfa başlığı + açıklama + Open Graph / Twitter + canonical / hreflang etkin dilde */}
             <SayfaMetasi />
             <Header />
-            <main className="flex-1">
+            <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/download" element={<DownloadPage />} />

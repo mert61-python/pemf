@@ -79,8 +79,8 @@ describe('B2 · sayfa başlığı iki dilde', () => {
   })
 
   it('açıklama ve Open Graph yereli etkin dilde', () => {
-    expect(hesap('/pricing', 'tr').aciklama).toBe(TR['ortak.sayfa.aciklama'])
-    expect(hesap('/pricing', 'en').aciklama).toBe(EN['ortak.sayfa.aciklama'])
+    expect(hesap('/pricing', 'tr').aciklama).toBe(TR['ortak.sayfa.aciklamalar.fiyat'])
+    expect(hesap('/pricing', 'en').aciklama).toBe(EN['ortak.sayfa.aciklamalar.fiyat'])
     expect([hesap('/', 'tr').ogLocale, hesap('/', 'tr').ogLocaleDiger]).toEqual(['tr_TR', 'en_US'])
     expect([hesap('/', 'en').ogLocale, hesap('/', 'en').ogLocaleDiger]).toEqual(['en_US', 'tr_TR'])
   })
@@ -185,7 +185,7 @@ describe('B2 / B3 · metaUygula (sahte belge)', () => {
     metaUygula(b, hesap('/features', 'tr'))
     metaUygula(b, hesap('/features', 'en'))
     expect(b.title).toBe('Features — PEMF Vet')
-    expect(deger(b, 'meta[name="description"]')).toBe(EN['ortak.sayfa.aciklama'])
+    expect(deger(b, 'meta[name="description"]')).toBe(EN['ortak.sayfa.aciklamalar.ozellikler'])
     expect(deger(b, 'meta[property="og:title"]')).toBe('Features — PEMF Vet')
     expect(deger(b, 'meta[property="og:description"]')).toBe(EN['ortak.sayfa.ogAciklama']) // YLI-A1.2: paylaşım açıklaması ayrı anahtar
     expect(deger(b, 'meta[property="og:locale"]')).toBe('en_US')

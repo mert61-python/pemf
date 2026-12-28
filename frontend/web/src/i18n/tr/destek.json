@@ -1,6 +1,11 @@
 {
-  "aciklama": "Kurulum, kullanım ve abonelik hakkında en çok merak edilenler.",
+  "aciklama": "Kabin, kurulum, seans ve üyelik hakkında en çok merak edilenler.",
   "baslik": "Sık sorulan sorular",
+  "kume": {
+    "once": "Başlamadan önce",
+    "seans": "Seans",
+    "uyelik": "Üyelik"
+  },
   "yardim": {
     "aciklama": "Kurulum, abonelik ya da kliniğinize özel çözümler için bize yazın; en geç iki iş günü içinde dönüş yapıyoruz.",
     "baslik": "Hâlâ yardıma mı ihtiyacınız var?",

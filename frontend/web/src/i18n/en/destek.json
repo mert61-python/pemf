@@ -1,6 +1,11 @@
 {
-  "aciklama": "The most common questions about installation, usage and subscription.",
+  "aciklama": "The most common questions about the cabin, installation, sessions and membership.",
   "baslik": "Frequently asked questions",
+  "kume": {
+    "once": "Before you start",
+    "seans": "Session",
+    "uyelik": "Membership"
+  },
   "yardim": {
     "aciklama": "Write to us for installation, subscription or clinic-specific solutions; we reply within two business days at the latest.",
     "baslik": "Still need help?",

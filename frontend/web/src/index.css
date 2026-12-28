@@ -1,40 +1,87 @@
 @import 'tailwindcss';
 
 /* ============================================================
+   PEMF Vet — yazı tipi: kendi sunucumuzdan (dış istek YOK), alt küme. Lisans: src/assets/yazi/LICENSE-Roboto.txt
+   ============================================================ */
+@font-face {
+  font-family: 'Roboto';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/yazi/roboto-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/yazi/roboto-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/yazi/roboto-condensed-700.woff2') format('woff2');
+}
+/* Yazı tipi inene dek görünen yedek, Roboto'nun satır ölçüsüne ayarlı → yazı gelince satırlar yer değiştirmez. */
+@font-face {
+  font-family: 'Roboto Yedek';
+  src: local('Arial');
+  size-adjust: 100.3%;
+  ascent-override: 92.5%;
+  descent-override: 24.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Condensed Yedek';
+  src: local('Arial Narrow Bold'), local('Arial Bold'), local('Arial');
+  size-adjust: 88%;
+  ascent-override: 105.4%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
+}
+
+/* ============================================================
    PEMF Vet — Tasarım Sistemi (Tailwind v4 @theme)
-   Kaynak token'lar Lovable sitesinden çıkarıldı, koyu/premium
-   launcher temasına uyarlandı. Marka: teal (hue ~184).
+   WS1 (Y767, "kabin önde"): derin camgöbeği zemin, TEK vurgu rengi (bobin teli sarısı), dar kalın başlık.
+   Kart yığını, parıltı ve renk geçişi yok; bölümler ince çizgiyle ayrılır.
    ============================================================ */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Roboto', 'Roboto Yedek', 'Segoe UI', system-ui, sans-serif;
+  --font-baslik: 'Roboto Condensed', 'Condensed Yedek', 'Arial Narrow', sans-serif;
 
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
 
-  /* Zeminler (koyu navy) */
-  --color-bg: oklch(13% 0.038 264);
-  --color-bg-soft: oklch(16% 0.034 262);
-  --color-surface: oklch(18.5% 0.03 260);
-  --color-panel: oklch(22% 0.028 260);
+  --container-6xl: 77rem;
+
+  /* Zeminler */
+  --color-bg: #0b3a3c;
+  --color-bg-soft: #072a2c;
+  --color-surface: #0f4345;
+  --color-panel: #134b4d;
 
   /* Kenarlık + metin */
-  --color-border: oklch(100% 0 0 / 0.1);
-  --color-border-strong: oklch(100% 0 0 / 0.17);
-  --color-fg: oklch(98% 0.004 247);
-  --color-muted: oklch(73% 0.03 252);
+  --color-border: #2f6263;
+  --color-border-strong: #5b9190;
+  --color-fg: #edf5f1;
+  --color-muted: #bcd5cf;
 
-  /* Marka (teal/cyan) */
-  --color-primary: oklch(66% 0.13 184);
-  --color-primary-strong: oklch(72% 0.14 190);
-  --color-primary-fg: oklch(17% 0.03 200);
+  /* Vurgu: bobin teli */
+  --color-primary: #ffc24b;
+  --color-primary-strong: #ffd27a;
+  --color-primary-fg: #1d1600;
+
+  /* Açık levha (kurmadan önce okunacak bilgiler) */
+  --color-levha: #dfe7e2;
+  --color-levha-fg: #12302f;
+  --color-levha-cizgi: #a9bbb4;
 
   /* Durum */
-  --color-success: oklch(72% 0.17 152);
-  --color-warning: oklch(78% 0.15 80);
+  --color-success: #8fe3ab;
+  --color-warning: #ffd27a;
   /* [W adım 6 / site-6] Site TEK KOYU TEMA. `dark:` varyantı hiç tanımlı olmadığı için o
      sınıflar ÖLÜYDÜ ve açık-tema rengi (text-red-600) koyu zeminde okunmuyordu. */
-  --color-danger: oklch(70% 0.19 25);
+  --color-danger: #ffb4a8;
 }
 
 @layer base {
@@ -43,156 +90,267 @@
   }
   html {
     scroll-behavior: smooth;
+    /* yapışkan üst şerit, sayfa içi bağlantının başlığını örtmesin */
+    scroll-padding-top: 6rem;
   }
   body {
     margin: 0;
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: color-mix(in oklch, var(--color-primary) 32%, transparent);
-    color: var(--color-fg);
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-baslik);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.012em;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.008em;
+  }
+  h3 {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  button {
+    cursor: pointer;
+  }
+  summary {
+    cursor: pointer;
   }
 }
 
 @layer components {
-  /* Birincil buton — teal gradyan + glow */
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1.35rem;
-    font-weight: 600;
-    color: var(--color-primary-fg);
-    background: linear-gradient(
-      180deg,
-      var(--color-primary-strong),
-      var(--color-primary)
-    );
-    box-shadow:
-      0 1px 0 0 oklch(100% 0 0 / 0.25) inset,
-      0 10px 30px -10px color-mix(in oklch, var(--color-primary) 70%, transparent);
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.2s ease,
-      filter 0.2s ease;
-  }
-  .btn-primary:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-    box-shadow:
-      0 1px 0 0 oklch(100% 0 0 / 0.25) inset,
-      0 16px 40px -12px color-mix(in oklch, var(--color-primary) 80%, transparent);
-  }
-
-  /* İkincil / hayalet buton */
+  /* Birincil düğme: sayfadaki tek dolu renk */
+  .btn-primary,
   .btn-ghost {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    min-height: 3.25rem;
     border-radius: var(--radius-md);
-    padding: 0.75rem 1.35rem;
-    font-weight: 600;
-    color: var(--color-fg);
-    background: oklch(100% 0 0 / 0.04);
-    border: 1px solid var(--color-border-strong);
+    padding: 0.6rem 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
     transition:
-      background 0.2s ease,
-      border-color 0.2s ease;
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
-  .btn-ghost:hover {
-    background: oklch(100% 0 0 / 0.08);
-    border-color: color-mix(in oklch, var(--color-primary) 45%, var(--color-border-strong));
+  .btn-primary {
+    color: var(--color-primary-fg);
+    background: var(--color-primary);
+  }
+  .btn-primary:hover {
+    background: var(--color-primary-strong);
   }
 
-  /* Kart / panel */
+  /* İkincil düğme: yalnız çerçeve */
+  .btn-ghost {
+    color: var(--color-fg);
+    border: 1px solid var(--color-border-strong);
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-fg);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  /* Üst şerit, hesap menüsü ve pencere içi kısa düğme (dokunma tabanı 44 px korunur) */
+  .dugme-kisa {
+    min-height: 44px;
+    padding: 0.4rem 1.1rem;
+    font-size: 1rem;
+  }
+
+  /* Metin bağlantısı: 44 px dokunma alanı + altı çizili */
+  .bag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .bag:hover {
+    color: var(--color-primary-strong);
+  }
+
+  /* Çerçeveli kutu: form, hesap penceresi, bildirim */
   .card {
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-border);
-    background: linear-gradient(
-      180deg,
-      oklch(100% 0 0 / 0.04),
-      oklch(100% 0 0 / 0.01)
-    );
+    background: var(--color-bg-soft);
   }
 
-  /* Küçük etiket / rozet */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    border-radius: 999px;
-    padding: 0.3rem 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--color-primary-strong);
-    background: color-mix(in oklch, var(--color-primary) 14%, transparent);
-    border: 1px solid color-mix(in oklch, var(--color-primary) 30%, transparent);
+  /* Bölüm: dikey ritim tek yerden */
+  .bolum {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
+  .bolum-derin {
+    background: var(--color-bg-soft);
   }
 
-  /* Form girişi (ödeme formu) */
-  .input {
+  /* Açık levha: "Kurmadan önce bilin", sistem gereksinimleri */
+  .levha {
+    border-radius: var(--radius-xl);
+    background: var(--color-levha);
+    color: var(--color-levha-fg);
+    padding: clamp(1.4rem, 3vw, 2.1rem) clamp(1.25rem, 3vw, 2.2rem) 1rem;
+  }
+  .levha :focus-visible {
+    outline-color: var(--color-levha-fg);
+  }
+  .levha-baslik {
+    padding-bottom: 0.85rem;
+    border-bottom: 3px solid var(--color-levha-fg);
+    font-size: 1.5rem;
+  }
+  .levha-satir {
+    display: grid;
+    gap: 0 1.1rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--color-levha-cizgi);
+  }
+  .levha-satir:last-child {
+    border-bottom: 0;
+  }
+  .levha-satir > dt {
+    font: 700 1.1rem/1.45 var(--font-baslik);
+  }
+  .levha-satir a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (min-width: 640px) {
+    .levha-satir {
+      grid-template-columns: 9.5rem 1fr;
+    }
+  }
+
+  /* Program görüntüsü */
+  .ekran {
+    display: block;
     width: 100%;
+    height: auto;
     border-radius: var(--radius-lg);
     border: 1px solid var(--color-border);
-    background: var(--color-bg-soft, transparent);
+  }
+
+  /* Form girişi */
+  .input {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg-soft);
     padding: 0.6rem 0.85rem;
     font-size: 0.875rem;
     color: inherit;
-    outline: none;
     transition: border-color 0.15s;
   }
+  .input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
   .input:focus {
-    border-color: color-mix(in oklch, var(--color-primary) 55%, transparent);
+    border-color: var(--color-primary);
+  }
+
+  /* Yasal metin: 17 px, satır ≤ 70 harf */
+  .yasal-metin {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: #d5e6e0;
+  }
+
+  /* Üst menüde bulunulan sayfa: renkten bağımsız olarak altı çizili */
+  .nav-secili {
+    color: var(--color-fg);
+    text-decoration: underline 2px var(--color-primary);
+    text-underline-offset: 8px;
+  }
+
+  /* "İçeriğe geç": yalnız klavyeyle odaklanınca görünür */
+  .atla {
+    position: absolute;
+    left: -999rem;
+    top: 0.75rem;
+    z-index: 200;
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+    padding: 0.75rem 1.1rem;
+    font-weight: 700;
+  }
+  .atla:focus {
+    left: 1rem;
+  }
+
+  /* Kabin çizimi (components/KabinCizimi.tsx) */
+  .kabin-cam {
+    fill: rgb(210 240 232 / 0.05);
+  }
+  .kabin-cerceve {
+    fill: none;
+    stroke: #cfe5dd;
+    stroke-width: 3.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .kabin-hayvan {
+    fill: #cfe5dd;
+  }
+  .kabin-bobin ellipse {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+  .kabin-bobin ellipse:first-child {
+    fill: rgb(255 194 75 / 0.09);
+  }
+  .kabin-rozet {
+    fill: var(--color-bg);
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+  .kabin-bobin text {
+    fill: var(--color-fg);
+    font: 700 20px var(--font-baslik);
+    text-anchor: middle;
+  }
+  /* Açılışta bir kez: bobinler numara sırasıyla belirir. */
+  @media (prefers-reduced-motion: no-preference) {
+    .kabin-bobin {
+      animation: bobin-belir 0.5s ease-out backwards;
+    }
   }
 }
 
-@layer utilities {
-  /* Teal gradyan metin */
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      var(--color-fg) 30%,
-      var(--color-primary-strong)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  /* Hero arka plan: ızgara + teal parıltı */
-  .bg-hero {
-    background:
-      radial-gradient(
-        60% 55% at 50% 0%,
-        color-mix(in oklch, var(--color-primary) 16%, transparent),
-        transparent 70%
-      ),
-      linear-gradient(var(--color-border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      42px 42px,
-      42px 42px;
-    background-position:
-      center top,
-      center,
-      center;
-  }
-  .glow-ring {
-    box-shadow: 0 0 0 1px var(--color-border-strong),
-      0 30px 80px -30px color-mix(in oklch, var(--color-primary) 45%, transparent);
+@keyframes bobin-belir {
+  from {
+    opacity: 0.12;
   }
 }
 

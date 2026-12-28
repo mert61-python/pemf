@@ -20,33 +20,36 @@ Kullanıcı buradan **client’ı (Windows kurulum dosyası ~287 MB — NSIS lau
 src/
 ├── config.ts            → TÜM içerik & fiyatlar (tek yerden düzenle)
 ├── main.tsx / App.tsx   → router + layout (ScrollToTop + ErrorBoundary + AuthProvider)
-├── index.css            → Tasarım sistemi (Tailwind v4 @theme: teal/navy, Inter)
+├── index.css            → Tasarım sistemi (Tailwind v4 @theme: koyu yeşil zemin, sarı vurgu, açık "levha"; Roboto + Roboto Condensed)
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: supabase (istemci), checkout, download, jeton, planFiyat, os, usageStats, authHatalari
+├── lib/                 → yardımcılar: sayfaMeta (başlık / açıklama), sayfaHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, jeton, planFiyat, os, usageStats, authHatalari
+├── assets/yazi/         → yazı tipi alt kümeleri (WOFF2) + Roboto lisansı — siteden sunulur, dış istek yok
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo
+│   ├── KabinCizimi.tsx  → ilk ekrandaki kabin çizimi (7 numaralı bobin; ÖLÇÜ / alan değeri KONMAZ — depo herkese açık, Y767)
+│   ├── SayfaParcalari.tsx → sayfa başı, levha, program görüntüsü (dile göre), "kabin gerekir" notu
 │   ├── Header.tsx / Footer.tsx
 │   ├── AccountButton.tsx → hesap menüsü (giriş/çıkış, abonelik iptali, jeton bakiyesi)
 │   ├── DownloadButtons.tsx / DownloadGate.tsx → indirme butonları + oturum kapısı (indirmeden önce giriş)
-│   ├── DownloadStats.tsx → kullanım sayacı (Supabase usage_counts() RPC'si; eskiden indirme sayacıydı)
+│   ├── DownloadStats.tsx → kullanım sayacı (Supabase usage_counts() RPC'si; sayı geç gelse de yeri ayrılıdır)
 │   ├── AppScreenshots.tsx → telefon çerçeveli uygulama ekran görüntüsü galerisi
 │   ├── ErrorBoundary.tsx → hata sınırı
-│   ├── LauncherMock.tsx → dashboard/launcher önizleme (saf CSS)
+│   ├── LauncherMock.tsx → başlatıcı önizlemesi (saf CSS)
 │   └── PackageBuilder.tsx → profil seçim + boyut/ücret tahmini
 └── pages/
-    ├── Home.tsx         → hero + launcher akışı + özellikler + profiller + plan teaser
-    ├── Features.tsx     → özellik detayı + launcher önizleme
+    ├── Home.tsx         → kabin çizimi + kabini olan / olmayan + seans ekranı + kurulum adımları + "kurmadan önce bilin"
+    ├── Features.tsx     → özellik özeti + program ekranları + telefon galerisi + başlatıcı önizlemesi
     ├── Pricing.tsx      → seviyeler + karşılaştırma tablosu + profiller + eklentiler
-    ├── Download.tsx     → client indir + profil seçimi + sistem gereksinimleri
+    ├── Download.tsx     → Windows / Android kartları + sayaç + kurulum adımları + sistem gereksinimleri + profiller
     ├── Odeme.tsx        → iyzico ödeme/abonelik akışı (/odeme)
     ├── Legal.tsx        → yasal belge sayfaları (LEGAL_DOCS'tan üretilir)
     ├── ResetPassword.tsx → şifre sıfırlama (/sifre-sifirla)
-    ├── Support.tsx      → SSS + iletişim
+    ├── Support.tsx      → SSS (üç küme: `FAQ_KUMELERI`) + iletişim
     └── NotFound.tsx     → 404
 api/                     → Vercel serverless (iyzico abonelik + jeton): checkout · callback · webhook · cancel · tokens (+ _lib/iyzico·util, _types)
-public/                  → favicon, hero/launcher görselleri, screenshots/
+public/                  → favicon, paylasim.jpg (paylaşım görseli), ekran/{tr,en} (program görüntüleri), screenshots/ (telefon galerisi)
 vercel.json              → SPA rewrite + güvenlik başlıkları (CSP/HSTS) + asset cache
 ```
 
@@ -113,7 +116,13 @@ Git bağlı olduğu için CLI’yi yalnız acil bir tek-seferlik durumda kullan;
 Framework preset: **Vite** · Build: `npm run build` · Output dir: `dist`.
 
 ## Tasarım sistemi
-Teal marka (`oklch(66% 0.13 184)`), koyu navy zemin, **Inter**, radius `.625rem`, Tailwind v4. Token’lar `src/index.css` `@theme` içinde; koyu/premium launcher estetiği.
+"Kabin önde" yönü (sahip seçimi, Y767 · 2026-12): koyu yeşil zemin (`--color-bg`), sarı vurgu (`--color-primary`), kurulum bilgisi için açık renkli
+"levha" (`.levha`); başlıklar **Roboto Condensed**, metin **Roboto** (alt küme WOFF2, siteden sunulur — dış yazı tipi sunucusu yok), Tailwind v4.
+Token'lar `src/index.css` `@theme` içinde; yazı / zemin karşıtlığı ≥ 4,5 (`frontend/web/tests/test_site_gorunum_WS1.py` hesaplar).
+
+- **Alan haritası, alan değeri (mT) ve kabin ölçüsü siteye KONMAZ** (depo herkese açık; Y767). Program görüntüsü eklerken `public/ekran/{tr,en}` ve
+  `kabinCizimi.WS1.test.tsx`'teki ad listesi birlikte güncellenir.
+- Her sayfanın statik HTML'i derlemede üretilir (`src/lib/sayfaHtml.ts` → `dist/<yol>/index.html`): başlık ve açıklama JavaScript'siz de doğrudur.
 
 ## vercel.json — güvenlik başlıklarının gerekçesi
 

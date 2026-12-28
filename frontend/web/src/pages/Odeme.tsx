@@ -6,7 +6,7 @@ import { odemeBaslatmaHatasi } from '../lib/authHatalari'
 import { useAuth } from '../context/AuthContext'
 import { useAuthModal } from '../context/AuthModal'
 import { initCheckout, type CheckoutCustomer } from '../lib/checkout'
-import { Sparkle, Check } from '../components/Icons'
+import { Check } from '../components/Icons'
 import { tl } from '../lib/para'
 import { baglantiliMetin } from '../lib/metin'
 import { useTranslation } from 'react-i18next'
@@ -116,8 +116,8 @@ export default function Odeme() {
   if (FREE_MODE) {
     return (
       <section className="mx-auto max-w-2xl px-5 py-24 text-center">
-        <h1 className="text-2xl font-bold">{t('odeme.ucretsizBaslik')}</h1>
-        <p className="mt-2 text-muted">
+        <h1>{t('odeme.ucretsizBaslik')}</h1>
+        <p className="mt-5 text-muted">
           {t('odeme.ucretsizAciklama')}
         </p>
         <Link to="/download" className="btn-primary mt-6">{t('odeme.indir')}</Link>
@@ -138,17 +138,17 @@ export default function Odeme() {
 
   return (
     <section className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
-      <Link to="/pricing" className="text-sm text-muted hover:text-fg">{t('odeme.planlar')}</Link>
+      <Link to="/pricing" className="tap text-muted hover:text-fg">{t('odeme.planlar')}</Link>
 
       {/* Özet */}
       <div className="card mt-4 p-6">
-        <span className="chip"><Sparkle className="h-3.5 w-3.5" />{t('odeme.abonelik')}</span>
+        <p className="font-baslik text-lg font-bold text-primary">{t('odeme.abonelik')}</p>
         <div className="mt-3 flex items-center gap-2">
-          <h1 className="text-2xl font-bold">{plan.name}</h1>
+          <h1>{plan.name}</h1>
           {/* ⚠️ "Anında analiz" rozeti KALDIRILDI (8. parti): 7. partide kaldırılan hız
               vaadinin ödeme sayfasındaki kalıntısıydı — üstelik ödeme anında gösteriliyordu. */}
         </div>
-        <ul className="mt-3 space-y-1.5 text-sm text-muted">
+        <ul className="mt-4 space-y-2 text-base text-muted">
           <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{plan.jetonHakki}</li>
           <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{yearly ? t('odeme.yillikOdeme') : t('odeme.aylikOdeme')}</li>
           {research && <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{t('odeme.arastirmaEklendi')}</li>}
@@ -156,15 +156,15 @@ export default function Odeme() {
         {/* ÖNCE gerçekte çekilecek tutar; aylık-eşdeğer yalnızca ikincil bilgi olarak. */}
         <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4">
           <span className="text-sm text-muted">{t('odeme.bugunTahsil')}</span>
-          <span className="text-2xl font-extrabold">
+          <span className="font-baslik text-3xl font-bold">
             {tl(chargeNow)}
             <span className="text-sm font-normal text-muted">/{yearly ? t('odeme.yil') : t('odeme.ay')}</span>
           </span>
         </div>
         {yearly && (
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-xs text-muted">{t('odeme.aylikEsdeger')}</span>
-            <span className="text-xs text-muted">{t('fiyat.tlAy', { tutar: tl(total) })}</span>
+            <span className="text-sm text-muted">{t('odeme.aylikEsdeger')}</span>
+            <span className="text-sm text-muted">{t('fiyat.tlAy', { tutar: tl(total) })}</span>
           </div>
         )}
         {/* KDV BEYANI (metin denetimi 2026-08-20): burada "Fiyatlara KDV dâhil değildir" yazıyordu.
@@ -175,20 +175,20 @@ export default function Odeme() {
             sistemin gerçek davranışını söylüyor. ⚠️ SAHİP KARARI: fiyatların KDV HARİÇ olması
             isteniyorsa değişmesi gereken şey bu cümle değil, tahsilat tarafıdır (checkout'un KDV
             eklemesi ve özetin ayrı satırda göstermesi gerekir). */}
-        <p className="mt-3 text-xs leading-relaxed text-muted">
-          <strong className="text-fg/80">{t('odeme.otoYenileme')}</strong>{' '}
+        <p className="mt-3 text-base leading-snug text-muted">
+          <strong className="text-fg">{t('odeme.otoYenileme')}</strong>{' '}
           {t('odeme.otoYenilemeGovde', { tutar: tl(chargeNow), donem: yearly ? t('odeme.yillik') : t('odeme.aylik') })}{' '}
-          <a href="/on-bilgilendirme" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('icerik.yasal.onBilgilendirme')}</a>{t('odeme.formunaBakin')}
+          <a href="/on-bilgilendirme" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('icerik.yasal.onBilgilendirme')}</a>{t('odeme.formunaBakin')}
         </p>
       </div>
 
       {!paying ? (
         <form onSubmit={submit} className="card mt-6 space-y-4 p-6">
-          <h2 className="text-lg font-bold">{t('odeme.faturaBilgileri')}</h2>
+          <h2 className="text-3xl">{t('odeme.faturaBilgileri')}</h2>
           {/* Metin denetimi 2026-08-20: TC Kimlik No'nun neden istendiği "iyzico için gereklidir"
               diye geçiştiriliyordu; bir yazılım aboneliği için kimlik numarası vermek kullanıcıya
               tuhaf gelir ve sebebi söylenmezse form terk edilir. */}
-          <p className="text-sm text-muted">
+          <p className="text-base text-muted">
             {t('odeme.faturaAciklama')}
           </p>
 
@@ -202,18 +202,18 @@ export default function Odeme() {
           <textarea required placeholder={t('odeme.adres')} value={form.address} onChange={(e) => set('address', e.target.value)} className="input min-h-20" />
           <input placeholder={t('odeme.posta')} value={form.zipCode} onChange={(e) => set('zipCode', e.target.value)} className="input" />
 
-          {err && <p className="text-sm text-red-500">{err}</p>}
-          {!session && <p className="text-sm text-warning">{t('odeme.girisYapin')}</p>}
+          {err && <p className="text-base text-danger">{err}</p>}
+          {!session && <p className="text-base text-warning">{t('odeme.girisYapin')}</p>}
 
           {/* YH B6: İngilizce sayfada onaydan ÖNCE "bağlayıcı metin Türkçedir" notu (Türkçede çizilmez) */}
           <TicariNot />
 
-          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+          <label className="flex items-start gap-2.5 text-base leading-snug text-muted">
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               {baglantiliMetin(t('odeme.onay', { skipInterpolation: true }), {
-                onBilgi: <a href="/on-bilgilendirme" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('icerik.yasal.onBilgilendirme')}</a>,
-                satis: <a href="/mesafeli-satis" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('icerik.yasal.mesafeliSatis')}</a>,
+                onBilgi: <a href="/on-bilgilendirme" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('icerik.yasal.onBilgilendirme')}</a>,
+                satis: <a href="/mesafeli-satis" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('icerik.yasal.mesafeliSatis')}</a>,
               })}
             </span>
           </label>
@@ -221,11 +221,11 @@ export default function Odeme() {
           <button type="submit" disabled={busy || !consent} className="btn-primary w-full disabled:opacity-60">
             {busy ? t('odeme.hazirlaniyor') : t('odeme.odemeyeGec')}
           </button>
-          <p className="text-center text-xs text-muted">{t('odeme.istediginizZaman')}</p>
+          <p className="text-center text-base text-muted">{t('odeme.istediginizZaman')}</p>
         </form>
       ) : (
         <div className="card mt-6 p-6">
-          <h2 className="text-lg font-bold">{t('odeme.guvenliOdeme')}</h2>
+          <h2 className="text-3xl">{t('odeme.guvenliOdeme')}</h2>
           <p className="mt-1 text-sm text-muted">{t('odeme.formAciliyor')}</p>
           {/* iyzico bu div'e render eder; script host ayrı (script'ler buraya eklenir + çalışır). */}
           <div id="iyzipay-checkout-form" className="responsive mt-4" />

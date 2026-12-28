@@ -157,13 +157,12 @@ const ALTIN: Record<string, string> = {
   "hesap.tur.veteriner": "Veteriner Hekim / Klinik",
   "indirme.abonelikBasladi": "✓ Aboneliğiniz başladı. Aşağıdan PEMF Vet’i indirip aynı hesapla giriş yapın; planınız otomatik tanınır, ayrıca kod girmeniz gerekmez.",
   "indirme.appImage": ".AppImage (tüm dağıtımlar)",
-  "indirme.baslaticiAciklama": "İndirdiğiniz başlatıcıyı kurun; asıl uygulamayı o indirip kurar ve “Başlat” ile açılır.",
+  "indirme.baslaticiAciklama": "Kurulum dosyasını indirip kurun; masaüstüne gelen başlatıcı asıl uygulamayı indirir, siz “Başlat”a basarsınız.", // WS1 — TR DEĞİŞTİ
   "indirme.butunluk": " İnen dosyaların bütünlüğü kurulumda otomatik doğrulanır",
   "indirme.gereksinim.baslik": "Sistem gereksinimleri",
-  "indirme.gereksinim.disk": "• 4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir", // D6.66: başlatıcının disk kuralı (2 × indirme + %10) — TR DEĞİŞTİ
-  "indirme.gereksinim.internet": "• İlk kurulum için internet bağlantısı",
-  "indirme.gereksinim.ram": "• 8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)",
-  "indirme.girisYapVeIndir": "Giriş yap ve indir",
+  "indirme.gereksinim.disk": "4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir", // WS1 — TR DEĞİŞTİ
+  "indirme.gereksinim.internet": "İlk kurulum için internet bağlantısı", // WS1 — TR DEĞİŞTİ
+  "indirme.gereksinim.ram": "8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)", // WS1 — TR DEĞİŞTİ
   "indirme.girisYapipIndir": "{{label}} için giriş yapıp indir",
   "indirme.haberBaglanti": "bize yazın",
   "indirme.haberOnce": "Çıkınca haber vermemiz için",
@@ -172,12 +171,12 @@ const ALTIN: Record<string, string> = {
   "indirme.istatistik.aciklama": "E-posta adresi doğrulanmış hesap sayısı ile son 30 günde bağlanan cihaz sayısıdır.",
   "indirme.istatistik.aktifCihaz": "Aktif cihaz (30 gün)",
   "indirme.istatistik.kayitliKullanici": "Kayıtlı kullanıcı",
-  "indirme.kapiNotu": "İndirmek için ücretsiz hesap oluşturun veya giriş yapın — aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız. Kart bilgisi istenmez.",
+  "indirme.kapiNotu": "Önce ücretsiz hesap açılır; kart bilgisi istenmez. Veteriner hekim hesabı klinik adını, şehri ve telefonu da sorar. Aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız.", // WS1 — TR DEĞİŞTİ
   "indirme.kurulumDosyasi": "İndirilen kurulum dosyası ≈ {{sizeMB}} MB · uygulama kurulum sırasında iner",
-  "indirme.kurulumSonrasi": "Kurulumdan sonra",
   "indirme.paket.ayArti": "+{{tutar}}/ay",
   "indirme.paket.aylikEklenti": "Aylık eklenti",
   "indirme.paket.aylikEklentiEk": "+{{tutar}}/ay eklenti",
+  "indirme.paket.boyutAciklama": "Uygulamanın kendisi ≈ {{gb}} GB; üstüne seçtiğiniz profillerin modelleri eklenir.",
   "indirme.paket.onerilen": "Önerilen",
   "indirme.paket.planaDahil": "Planınıza dahil",
   "indirme.paket.planaDahilNotu": "Evcil Hayvan Sahibi ve Veteriner profilleri planınıza dahildir; Araştırma ücretli eklentidir.",
@@ -188,7 +187,6 @@ const ALTIN: Record<string, string> = {
   "indirme.paket.tahminiIndirme": "Tahmini indirme",
   "indirme.paket.testUcretsiz": "Test aşamasında tüm profiller (Araştırma dahil) ücretsizdir.",
   "indirme.paket.yokDahil": "Yok — dahil",
-  "indirme.platformYakinda": "{{label}} · Yakında",
   "indirme.profil.aciklama": "Kurulum sırasında kullanım profilinizi seçersiniz; yalnız seçtiğiniz yapay zekâ modelleri iner. Birden fazla profil seçebilir, dilediğiniz zaman değiştirebilirsiniz.",
   "indirme.profil.baslik": "Kurulumda profilinizi seçin",
   "indirme.profil.indirmeBoyutu": "İndirme ≈ {{gb}} GB",
@@ -198,10 +196,10 @@ const ALTIN: Record<string, string> = {
   "indirme.profil.testSonra": " — dilediğinizi indirin.",
   "indirme.profil.testVurgu": "tüm profiller (Araştırma dahil) ücretsizdir",
   "indirme.profil.ucretsiz": "Ücretsiz",
-  "indirme.rozetSurum": "İndir · v{{surum}}",
   "indirme.surumTarih": "Sürüm {{surum}} · {{tarih}}",
   "indirme.telefonaTekDosya": "Telefona tek dosya olarak iner",
   "indirme.yakinda": "Yakında",
+  "indirme.yakindaListe": "Yakında: {{adlar}}",
   "indirme.yakindaSurum": "Yakında · v{{surum}}",
   "ortak.anaSayfa": "Ana sayfa",
 }
@@ -245,18 +243,16 @@ const SAYFALAR: [ad: string, oturumlu: boolean, cizici: () => string, ciftler: (
   [
     'DownloadButtons (oturum yok)', false, () => ciz(DownloadButtons),
     () => [
-      ['İndirmek için ücretsiz hesap oluşturun veya giriş yapın — aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız. Kart bilgisi istenmez.',
-       'Create a free account or sign in to download — the same account signs you in to the app and to your support requests. No card details are required.'],
-      ['Giriş yap ve indir', 'Sign in and download'],
+      ['Önce ücretsiz hesap açılır; kart bilgisi istenmez. Veteriner hekim hesabı klinik adını, şehri ve telefonu da sorar. Aynı hesapla uygulamaya ve destek taleplerinize giriş yaparsınız.', 'First you create a free account; no card details are required. A veterinarian account also asks for the clinic name, city and phone. The same account signs you in to the app and to your support requests.'],
       ...platformlar.filter((d) => d.ready).map((d): Cift => [`${d.label} için giriş yapıp indir`, `Sign in and download for ${d.label}`]),
-      ...platformlar.filter((d) => !d.ready).map((d): Cift => [`${d.label} · Yakında`, `${d.label} · Coming soon`]),
+      ['Yakında: macOS, Linux', 'Coming soon: macOS, Linux'],
     ],
   ],
   [
     'DownloadButtons (oturum var)', true, () => ciz(DownloadButtons),
     () => [
       ...platformlar.filter((d) => d.ready).map((d): Cift => [`${d.label} için indir`, `Download for ${d.label}`]),
-      ...platformlar.filter((d) => !d.ready).map((d): Cift => [`${d.label} · Yakında`, `${d.label} · Coming soon`]),
+      ['Yakında: macOS, Linux', 'Coming soon: macOS, Linux'],
     ],
   ],
   [
@@ -274,6 +270,7 @@ const SAYFALAR: [ad: string, oturumlu: boolean, cizici: () => string, ciftler: (
       ['Planınıza dahil', 'Included in your plan'],
       ['Seçili profil', 'Selected profiles'],
       ['Tahmini indirme', 'Estimated download'],
+      ['Uygulamanın kendisi ≈ 1.4 GB; üstüne seçtiğiniz profillerin modelleri eklenir.', 'The app itself is ≈ 1.4 GB; the models of the profiles you select are added to that.'],
       ['Aylık eklenti', 'Monthly add-on'],
       ['Yok — dahil', 'None — included'],
       ['PEMF Vet’i İndir', 'Download PEMF Vet'],
@@ -288,14 +285,13 @@ const SAYFALAR: [ad: string, oturumlu: boolean, cizici: () => string, ciftler: (
   [
     'Download (indirme sayfası)', false, () => ciz(DownloadPage),
     () => [
-      [`İndir · v${CLIENT.version}`, `Download · v${CLIENT.version}`],
-      ['İndirdiğiniz başlatıcıyı kurun; asıl uygulamayı o indirip kurar ve “Başlat” ile açılır.', 'Install the launcher you downloaded; it downloads and installs the main app, and the app opens with “Start”.'],
+      ['Kurulum dosyasını indirip kurun; masaüstüne gelen başlatıcı asıl uygulamayı indirir, siz “Başlat”a basarsınız.', 'Download and run the installer; the launcher that appears on your desktop downloads the main app, and you press “Start”.'],
       ['PEMF Vet’i indirin', 'Download PEMF Vet'],
       [` Sürüm ${CLIENT.downloads.windows.version} · ${CLIENT.releaseDate}`.trim(), `Version ${CLIENT.downloads.windows.version} · ${CLIENT.releaseDate}`],
       [' İnen dosyaların bütünlüğü kurulumda otomatik doğrulanır', ' The integrity of the downloaded files is verified automatically during installation'],
       [`İndirilen kurulum dosyası ≈ ${CLIENT.downloads.windows.sizeMB} MB · uygulama kurulum sırasında iner`, `The installer you download is ≈ ${CLIENT.downloads.windows.sizeMB} MB · the app is downloaded during installation`],
       ['Telefona tek dosya olarak iner', 'Downloads to your phone as a single file'],
-      ['Giriş yap ve indir', 'Sign in and download'],
+      ...platformlar.filter((d) => d.ready).map((d): Cift => [`${d.label} için giriş yapıp indir`, `Sign in and download for ${d.label}`]),
       ['Kurulumda profilinizi seçin', 'Choose your profile during installation'],
       ['Kurulum sırasında kullanım profilinizi seçersiniz; yalnız seçtiğiniz yapay zekâ modelleri iner. Birden fazla profil seçebilir, dilediğiniz zaman değiştirebilirsiniz.',
        'You choose your usage profile during installation; only the AI models you select are downloaded. You can select more than one profile and change it at any time.'],
@@ -308,11 +304,12 @@ const SAYFALAR: [ad: string, oturumlu: boolean, cizici: () => string, ciftler: (
             [' — dilediğinizi indirin.', ' — download whichever you like.'],
           ] as Cift[])
         : []),
-      ['Kurulumdan sonra', 'After installation'],
+      ['Kurulum üç adım', 'Three steps to install'],
+      ['bize yazın', 'write to us'],
       ['Sistem gereksinimleri', 'System requirements'],
-      ['• 8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)', '• 8 GB RAM (16 GB recommended for AI models)'],
-      ['• 4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir', '• 4–12 GB free disk space — the exact size depends on the number of profiles you select'],
-      ['• İlk kurulum için internet bağlantısı', '• Internet connection for the first installation'],
+      ['8 GB RAM (yapay zekâ modelleri için 16 GB önerilir)', '8 GB RAM (16 GB recommended for AI models)'],
+      ['4–12 GB boş disk — kesin boyut seçtiğiniz profil sayısına göre değişir', '4–12 GB free disk space — the exact size depends on the number of profiles you select'],
+      ['İlk kurulum için internet bağlantısı', 'Internet connection for the first installation'],
       ...(CLIENT.downloads.linux.appImageReady ? ([['.AppImage (tüm dağıtımlar)', '.AppImage (all distributions)']] as Cift[]) : []),
       ...(platformlar.some((d) => !d.ready)
         ? ([['Yakında', 'Coming soon'], ['Çıkınca haber ver', 'Notify me when available']] as Cift[])
@@ -369,8 +366,8 @@ const SAYFALAR: [ad: string, oturumlu: boolean, cizici: () => string, ciftler: (
 describe('site-12b-indirme-hesap · altın tablo', () => {
   const anahtarlar = Object.keys(ALTIN).sort()
 
-  it('141 anahtar (kapı küçülmesin)', () => {
-    expect(anahtarlar.length).toBe(141)
+  it('139 anahtar (kapı küçülmesin; WS1: 4 çıktı, 2 girdi)', () => {
+    expect(anahtarlar.length).toBe(139)
   })
 
   for (const k of anahtarlar) {

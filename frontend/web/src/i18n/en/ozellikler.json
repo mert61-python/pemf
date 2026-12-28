@@ -1,14 +1,44 @@
 {
-  "aciklama": "From device connection to AI, from patient management to security — all in one app.",
-  "baslik": "End-to-end therapy control",
-  "hazir": {
-    "aciklama": "Download PEMF Vet; installation and updates are automatic.",
-    "baslik": "Ready to get started?"
+  "aciklama": "From sessions to patient records, from cat preliminary assessment to well plate experiments, everything is in one app. The images were taken from the program itself; the animal names are examples.",
+  "baslik": "What is inside the program?",
+  "bolum": {
+    "deney": {
+      "baslik": "Phantom and well plate experiments",
+      "metin": "You put the sample in the cabin, confirm the suggested values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin."
+    },
+    "hasta": {
+      "baslik": "A card and a history for every animal",
+      "gorsel": "History screen: date, duration and result of finished sessions",
+      "metin": "A finished session or analysis is written to the animal’s history. Records stay encrypted on your computer."
+    },
+    "kayitli": {
+      "baslik": "Save the setting you use often",
+      "gorsel": "List of saved settings, each with Load, Rename and Delete buttons",
+      "metin": "Give the setting a name and load it again for the next session. Loading does not start the session: you see the values and press Start yourself."
+    },
+    "kedi": {
+      "baslik": "AI preliminary assessment for cats",
+      "metin": "It looks for signs of pain in a photo of the face, listens to the meowing and lists possible conditions from the symptoms you see. The result is a preliminary assessment, not a diagnosis; the veterinarian makes the decision."
+    },
+    "ogretici": {
+      "baslik": "The program explains itself",
+      "metin": "Every screen has a short tour; press the question mark to open it again. Demo mode plays a session from start to finish with example data: no real device runs and no record is written."
+    },
+    "seans": {
+      "baslik": "You set up the session and you start it",
+      "gorsel": "Session screen, Manual tab: settings for frequency, duration and seven coils",
+      "metin": "Enter the frequency, duration and coils by hand or choose a preset from the literature. The session ends on its own when the time is up; EMERGENCY STOP stops all seven coils at once."
+    }
   },
+  "ekranEkran": "Screen by screen",
+  "hazir": {
+    "aciklama": "Demo mode plays an example session; installation and updates are automatic.",
+    "baslik": "You can install it and look around even without a cabin"
+  },
+  "kisaca": "At a glance",
   "masaustu": {
     "aciklama": "Device status, live measurements, starting sessions and updates on a single screen. The app and the AI models stay up to date on their own.",
     "baslik": "Manage everything from a single window",
-    "rozet": "Desktop app",
     "sonGuncelleme": "Latest update · v{{surum}}"
   }
 }

@@ -27,12 +27,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     const [govdeOnce, govdeSonra] = i18n.t('hata.govde', { eposta: '\u0001' }).split('\u0001')
     return (
       <section className="mx-auto flex min-h-svh max-w-xl flex-col items-center justify-center gap-4 px-5 text-center">
-        <h1 className="text-2xl font-bold">{i18n.t('hata.baslik')}</h1>
+        <h1>{i18n.t('hata.baslik')}</h1>
         {/* Metin denetimi 2026-08-20: "bize yazın" tıklanabilir değildi ve adres yazmıyordu —
             hata anında kullanıcının iletişim yolu kapalıydı. */}
         <p className="text-muted">
           {govdeOnce}
-          <a className="text-primary hover:underline" href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(i18n.t('hata.konu'))}`}>
+          <a className="text-fg underline underline-offset-4" href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(i18n.t('hata.konu'))}`}>
             {COMPANY.email}
           </a>
           {govdeSonra}

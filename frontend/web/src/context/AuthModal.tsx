@@ -223,7 +223,7 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
     // arkadaki sayfada geziniyordu (ekran okuyucu kullanıcısı formda olduğunu anlamıyordu).
     // Ayrıca dışa tıklama, uzun kayıt formunu UYARISIZ siliyordu → yalnız form boşken kapat.
     <div
-      className="fixed inset-0 z-[100] grid place-items-start overflow-y-auto bg-black/60 p-4 backdrop-blur-sm sm:place-items-center"
+      className="fixed inset-0 z-[100] grid place-items-start overflow-y-auto bg-black/70 p-4 sm:place-items-center"
       onMouseDown={(e) => { if (e.target === e.currentTarget) requestClose() }}
     >
       <div
@@ -237,31 +237,31 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
       >
         <div className="flex items-start justify-between">
           <div>
-            <h2 id="auth-modal-title" className="text-lg font-bold">{isSignup ? t('hesap.hesapOlustur') : t('hesap.girisYap')}</h2>
+            <h2 id="auth-modal-title" className="text-3xl">{isSignup ? t('hesap.hesapOlustur') : t('hesap.girisYap')}</h2>
             {/* Alt başlık akışa göre: indirme kapısında "aboneliğiniz tanımlanır" demek yanıltıcıydı
                 (indirme ücretsiz, kart istenmiyor). */}
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-2 text-base leading-snug text-muted">
               {reason === 'download'
                 ? t('hesap.pencere.indirmeAciklama')
                 : t('hesap.pencere.abonelikAciklama')}
             </p>
           </div>
-          <button onClick={requestClose} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted hover:text-fg" aria-label={t('hesap.kapat')}>
+          <button onClick={requestClose} className="-mt-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:text-fg" aria-label={t('hesap.kapat')}>
             <Close className="h-5 w-5" />
           </button>
         </div>
 
         {/* Kapatma onayı MODAL İÇİNDE (eski hâli tarayıcının `confirm` kutusuydu). */}
         {kapatmaOnayi && (
-          <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
+          <div className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3">
             <p className="text-sm text-warning">
               {t('hesap.pencere.kapatmaSorusu')}
             </p>
             <div className="mt-3 flex gap-2">
-              <button type="button" onClick={onClose} className="btn-ghost flex-1 py-1.5 text-xs">
+              <button type="button" onClick={onClose} className="btn-ghost dugme-kisa flex-1">
                 {t('hesap.kapat')}
               </button>
-              <button type="button" onClick={() => setKapatmaOnayi(false)} className="btn-primary flex-1 py-1.5 text-xs">
+              <button type="button" onClick={() => setKapatmaOnayi(false)} className="btn-primary dugme-kisa flex-1">
                 {t('hesap.pencere.formdaKal')}
               </button>
             </div>
@@ -272,7 +272,7 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
             kullanıcıya gösteriliyordu — klinik sahibi için hiçbir anlamı yok ve yapabileceği bir
             şey de yok. Kullanıcıya DURUMU ve ÇIKIŞ YOLUNU söyle; teknik ayrıntı konsola gider. */}
         {!ready && (
-          <p className="mt-5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-warning">
+          <p className="mt-5 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
             {t('hesap.pencere.servisYok', { eposta: COMPANY.email })}
           </p>
         )}
@@ -281,7 +281,7 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
           {/* Kayıt: hesap tipi seçimi → profile göre form alanları */}
           {isSignup && (
             <fieldset>
-              <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{t('hesap.pencere.hesapTuru')}</legend>
+              <legend className="mb-2 text-base font-bold">{t('hesap.pencere.hesapTuru')}</legend>
               <div className="grid gap-2">
                 {ACCOUNT_TYPES.map((tur) => {
                   const active = accountType === tur.id
@@ -299,8 +299,8 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
                     >
                       <span className="text-xl leading-none">{tur.icon}</span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-semibold">{t(tur.title)}</span>
-                        <span className="block text-xs text-muted">{t(tur.sub)}</span>
+                        <span className="block text-base font-bold">{t(tur.title)}</span>
+                        <span className="block text-sm text-muted">{t(tur.sub)}</span>
                       </span>
                       <span className={`ml-auto grid h-4 w-4 shrink-0 place-items-center rounded-full border ${active ? 'border-primary' : 'border-border'}`}>
                         {active && <span className="h-2 w-2 rounded-full bg-primary" />}
@@ -338,7 +338,7 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
 
           {!isSignup && (
             <div className="-mt-1 text-right">
-              <button type="button" onClick={handleReset} disabled={busy} className="text-xs text-muted hover:text-primary disabled:opacity-60">
+              <button type="button" onClick={handleReset} disabled={busy} className="tap text-base text-muted underline underline-offset-4 hover:text-fg disabled:opacity-60">
                 {t('hesap.sifremiUnuttum')}
               </button>
             </div>
@@ -346,8 +346,8 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
 
           {/* Veteriner / klinik alanları */}
           {isSignup && isVet && (
-            <div className="space-y-3 rounded-lg border border-border/70 bg-bg-soft/40 p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">{t('hesap.alan.klinikBilgileri')}</p>
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <p className="text-base font-bold">{t('hesap.alan.klinikBilgileri')}</p>
               <input type="text" required value={clinicName} onChange={(e) => setClinicName(e.target.value)} placeholder={t('hesap.alan.klinikAdi')} autoComplete="organization" className={FIELD} />
               <div className="grid grid-cols-2 gap-3">
                 <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder={t('hesap.alan.sehir')} autoComplete="address-level2" className={FIELD} />
@@ -359,39 +359,39 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
 
           {/* Araştırmacı / kurum alanları */}
           {isSignup && isResearch && (
-            <div className="space-y-3 rounded-lg border border-border/70 bg-bg-soft/40 p-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">{t('hesap.alan.kurumBilgileri')}</p>
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <p className="text-base font-bold">{t('hesap.alan.kurumBilgileri')}</p>
               <input type="text" required value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder={t('hesap.alan.kurumAdi')} autoComplete="organization" className={FIELD} />
               <input type="text" required value={department} onChange={(e) => setDepartment(e.target.value)} placeholder={t('hesap.alan.bolum')} className={FIELD} />
               <input type="text" value={academicTitle} onChange={(e) => setAcademicTitle(e.target.value)} placeholder={t('hesap.alan.unvan')} className={FIELD} />
             </div>
           )}
 
-          {msg && <p className="text-sm text-red-500">{msg}</p>}
-          {info && <p className="text-sm text-primary">{info}</p>}
+          {msg && <p className="text-base text-danger">{msg}</p>}
+          {info && <p className="text-base text-primary">{info}</p>}
 
           <button type="submit" disabled={busy || !ready} className="btn-primary w-full disabled:opacity-60">
             {busy ? t('hesap.bekleyin') : isSignup ? t('hesap.kayitOl') : t('hesap.girisYap')}
           </button>
 
           {isSignup && (
-            <p className="text-center text-xs leading-relaxed text-muted">
+            <p className="text-center text-sm leading-relaxed text-muted">
               {t('hesap.kayit.once')}{' '}
-              <a href="/kvkk" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('hesap.kayit.kvkk')}</a>,{' '}
-              <a href="/kullanim-sartlari" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('hesap.kayit.kullanimSartlari')}</a>{t('hesap.kayit.ve')}{' '}
-              <a href="/gizlilik" target="_blank" rel="noreferrer" className="text-primary hover:underline">{t('hesap.kayit.gizlilik')}</a>{t('hesap.kayit.sonrasi')}
+              <a href="/kvkk" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('hesap.kayit.kvkk')}</a>,{' '}
+              <a href="/kullanim-sartlari" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('hesap.kayit.kullanimSartlari')}</a>{t('hesap.kayit.ve')}{' '}
+              <a href="/gizlilik" target="_blank" rel="noreferrer" className="text-fg underline underline-offset-4">{t('hesap.kayit.gizlilik')}</a>{t('hesap.kayit.sonrasi')}
             </p>
           )}
         </form>
 
-        <div className="mt-4 shrink-0 text-center text-sm text-muted">
+        <div className="mt-4 shrink-0 text-center text-base text-muted">
           {mode === 'login' ? (
-            <button onClick={() => { setMode('signup'); setMsg(null); setInfo(null) }} className="hover:text-fg">
-              {t('hesap.hesabinizYok')}<span className="font-medium text-primary">{t('hesap.kayitOlun')}</span>
+            <button onClick={() => { setMode('signup'); setMsg(null); setInfo(null) }} className="tap hover:text-fg">
+              {t('hesap.hesabinizYok')}<span className="font-bold text-primary">{t('hesap.kayitOlun')}</span>
             </button>
           ) : (
-            <button onClick={() => { setMode('login'); setMsg(null); setInfo(null) }} className="hover:text-fg">
-              {t('hesap.hesabinizVar')}<span className="font-medium text-primary">{t('hesap.girisYapin')}</span>
+            <button onClick={() => { setMode('login'); setMsg(null); setInfo(null) }} className="tap hover:text-fg">
+              {t('hesap.hesabinizVar')}<span className="font-bold text-primary">{t('hesap.girisYapin')}</span>
             </button>
           )}
         </div>

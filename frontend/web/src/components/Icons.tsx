@@ -66,9 +66,6 @@ export const Shield = ({ className }: P) => (
 export const Monitor = ({ className }: P) => (
   <svg {...base(className)}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
 )
-export const Sparkle = ({ className }: P) => (
-  <svg {...base(className)}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M17.7 6.3l-2.4 2.4M8.7 15.3l-2.4 2.4" /></svg>
-)
 export const Bolt = ({ className }: P) => (
   <svg {...base(className)}><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" /></svg>
 )

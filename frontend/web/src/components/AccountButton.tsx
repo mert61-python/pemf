@@ -60,7 +60,7 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
 
   if (!session) {
     return (
-      <button onClick={() => { requireAuth(); onNavigate?.() }} className="btn-ghost text-sm">
+      <button onClick={() => { requireAuth(); onNavigate?.() }} className="btn-ghost dugme-kisa">
         {t('hesap.girisYap')}
       </button>
     )
@@ -83,7 +83,7 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
     <div className="relative" ref={kutu}>
       <button
         onClick={() => { setAcik((v) => !v); setSonuc(null) }}
-        className="btn-ghost text-sm"
+        className="btn-ghost dugme-kisa"
         aria-haspopup="menu"
         aria-expanded={acik}
       >
@@ -97,11 +97,11 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
            yerine tek sütun. */
         <div
           role="menu"
-          className={`z-50 mt-2 rounded-xl border border-border bg-bg p-4 text-left shadow-xl ${
+          className={`z-50 mt-2 rounded-xl border border-border bg-bg p-4 text-left shadow-lg ${
             inline ? 'static w-full' : 'absolute right-0 w-72 max-w-[calc(100vw-2.5rem)]'
           }`}
         >
-          <div className="text-xs text-muted">{t('hesap.girisYapildi')}</div>
+          <div className="text-sm text-muted">{t('hesap.girisYapildi')}</div>
           <div className="mt-0.5 truncate text-sm font-medium" title={email ?? undefined}>{email}</div>
 
           {/* JETON BAKİYESİ (7. parti): kullanıcı kalan analiz hakkını buradan görür.
@@ -111,17 +111,17 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
           {jeton && !FREE_MODE && (
             <div className="mt-3 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2">
               <div className="flex items-baseline justify-between">
-                <span className="text-xs text-muted">{t('hesap.kalanJeton')}</span>
+                <span className="text-sm text-muted">{t('hesap.kalanJeton')}</span>
                 <span className="text-lg font-bold text-primary">{sayi(jeton.kalan)}</span>
               </div>
-              <div className="mt-1 text-[11px] leading-snug text-muted">
+              <div className="mt-1 text-sm leading-snug text-muted">
                 {t('hesap.jeton.aylikHak', { sayi: sayi(jeton.aylikHak) })}{' '}
                 {t('hesap.jeton.satinAlinan', { sayi: sayi(jeton.satinAlinan) })}
               </div>
             </div>
           )}
 
-          <div className="mt-3 rounded-lg border border-border bg-bg-soft/60 px-3 py-2 text-xs leading-relaxed text-muted">
+          <div className="mt-3 rounded-lg border border-border bg-bg-soft px-3 py-2 text-sm leading-relaxed text-muted">
             {FREE_MODE
               ? t('hesap.abonelik.testAsamasi')
               : t('hesap.jetonNotu')}
@@ -130,22 +130,22 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
           {!FREE_MODE && !onay && !sonuc && (
             <button
               onClick={() => setOnay(true)}
-              className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm text-muted transition hover:border-red-500/40 hover:text-red-500"
+              className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm text-muted transition hover:border-danger/40 hover:text-danger"
             >
               {t('hesap.abonelik.iptalEt')}
             </button>
           )}
 
           {onay && (
-            <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
-              <p className="text-xs leading-relaxed text-warning">
+            <div className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
+              <p className="text-sm leading-relaxed text-warning">
                 {t('hesap.abonelik.iptalSorusu')}
               </p>
               <div className="mt-3 flex gap-2">
-                <button onClick={iptalEt} disabled={busy} className="btn-primary flex-1 py-1.5 text-xs disabled:opacity-60">
+                <button onClick={iptalEt} disabled={busy} className="btn-primary dugme-kisa flex-1 disabled:opacity-60">
                   {busy ? t('hesap.abonelik.iptalEdiliyor') : t('hesap.abonelik.evetIptal')}
                 </button>
-                <button onClick={() => setOnay(false)} disabled={busy} className="btn-ghost flex-1 py-1.5 text-xs">
+                <button onClick={() => setOnay(false)} disabled={busy} className="btn-ghost dugme-kisa flex-1">
                   {t('hesap.abonelik.vazgec')}
                 </button>
               </div>
@@ -154,10 +154,10 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
 
           {sonuc && (
             <p
-              className={`mt-3 rounded-lg border px-3 py-2 text-xs leading-relaxed ${
+              className={`mt-3 rounded-lg border px-3 py-2 text-sm leading-relaxed ${
                 sonuc.ok
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-success'
-                  : 'border-red-500/40 bg-red-500/10 text-danger'
+                  ? 'border-success/40 bg-success/10 text-success'
+                  : 'border-danger/40 bg-danger/10 text-danger'
               }`}
             >
               {sonuc.mesaj}

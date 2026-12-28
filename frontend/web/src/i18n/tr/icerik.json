@@ -62,18 +62,18 @@
   },
   "ozellik": {
     "f1": {
-      "aciklama": "Cihazı aynı Wi-Fi ağında otomatik bulur; frekans ve şiddet değişiklikleri anında uygulanır, sensör verisi canlı akar.",
+      "aciklama": "Kabin bilgisayara USB kablosuyla bağlanır; program onu kendiliğinden bulur. Telefon ise bilgisayara Wi-Fi ile bağlanır.",
       "baslik": "Otomatik Cihaz Bağlantısı"
     },
     "f2": {
-      "aciklama": "Her hasta için özelleştirilmiş protokoller oluşturun; seans geçmişini şifreli olarak detaylı grafiklerle takip edin."
+      "aciklama": "Her hayvanın kartı, seansları ve analizleri tek yerde durur; kayıtlar bilgisayarınızda şifrelidir."
     },
     "f3": {
       "aciklama": "Cihaz yazılımınız ve yapay zekâ modelleriniz tek tıkla güncellenir; her zaman en yeni sürümle çalışırsınız.",
       "baslik": "Otomatik Güncellemeler"
     },
     "f4": {
-      "aciklama": "Kamerayla desteklenen teşhis: yüz ifadesinden ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod."
+      "aciklama": "Kedinin yüz fotoğrafından ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod."
     },
     "f5": {
       "aciklama": "Acil durdurma düğmesi ve otomatik süre sınırı: seans her an durdurulabilir ve ayarlanan süre dolunca sona erer.",
@@ -92,7 +92,7 @@
       "donem": "14 gün deneme",
       "jeton": "Ayda 50 jeton (≈50 yapay zekâ analizi)",
       "o1": "Evcil Hayvan Sahibi profili · 1 cihaz",
-      "o2": "Yapay zekâ teşhis — jeton hakkınız kadar",
+      "o2": "Yapay zekâ ile ön değerlendirme — jeton hakkınız kadar",
       "o3": "Şifreli hasta kaydı",
       "o4": "14 gün tam erişim"
     },
@@ -148,7 +148,7 @@
       "ic3": "Kedide organ konumu (üç boyutlu)",
       "ic4": "Kedi sesi analizi",
       "ic5": "Hastalık ön-değerlendirme (bilgilendirme amaçlı — teşhis değildir)",
-      "tagline": "Hekiminizin belirlediği protokolü evde uygulayın; kamera destekli ön-değerlendirme."
+      "tagline": "Kedinizin fotoğrafı ve sesiyle ön değerlendirme; kayıt ve geçmiş."
     },
     "vet": {
       "ic1": "Frekans ve bobinleri elle ayarlama",
@@ -160,7 +160,7 @@
     }
   },
   "sirket": {
-    "guncelleme": "24 Aralık 2026"
+    "guncelleme": "27 Aralık 2026"
   },
   "sss": {
     "aiPro": {
@@ -196,8 +196,12 @@
       "q": "Jeton nedir, neye harcanır?"
     },
     "jetonBitince": {
-      "a": "Jetonunuz bittiğinde yeni yapay zekâ analizi başlatamazsınız; tedavi tarafı etkilenmez (seans, acil durdurma ve sensör izleme çalışmaya devam eder). Ek paket alarak hemen devam edebilirsiniz. Planınızın aylık hakkı her dönem yenilenir ve bir sonraki aya devretmez; buna karşılık satın aldığınız jetonların süresi yoktur — kullanana kadar hesabınızda durur. Yapay zekâ analizi internet ister: jeton analiz anında hesabınızdan çevrimiçi düşülür; internet yokken yeni analiz başlatılmaz (süren seans etkilenmez).",
+      "a": "Jetonunuz bittiğinde yeni yapay zekâ analizi başlatamazsınız; seans etkilenmez (seans başlatma, acil durdurma ve sensör izleme çalışmaya devam eder). Ek paket alarak hemen devam edebilirsiniz. Planınızın aylık hakkı her dönem yenilenir ve bir sonraki aya devretmez; buna karşılık satın aldığınız jetonların süresi yoktur — kullanana kadar hesabınızda durur. Yapay zekâ analizi internet ister: jeton analiz anında hesabınızdan çevrimiçi düşülür; internet yokken yeni analiz başlatılmaz (süren seans etkilenmez).",
       "q": "Jetonum biterse ne olur? Kullanmadığım jetonlar ne oluyor?"
+    },
+    "kabin": {
+      "a": "Seans için evet: PEMF Vet, yedi bobinli PEMF kabinini çalıştırır ve kabin bilgisayara USB kablosuyla bağlanır. Kabininiz yoksa yine de kedinizin fotoğrafı ve sesiyle ön değerlendirme yapabilir, kayıt tutabilir ve gösterim kipinde örnek bir seansı izleyebilirsiniz. Kabini sormak için {{email}} adresine yazın.",
+      "q": "Kabin gerekiyor mu?"
     },
     "kullandikca": {
       "a": "Aylık ücret ödemez, önden jeton satın almazsınız. Kartınızı bir kez tanımlarsınız; yalnız yaptığınız analizler kadar, jeton başına ₺2,90 üzerinden ücretlendirilirsiniz. O ay hiç analiz yapmazsanız hiç ücret çıkmaz. Harcamanız ay sonunda toplu olarak faturalanır. Faturalanmamış kullanım 300 jetona ulaşırsa, ödeme alınana kadar yeni analiz başlatılamaz — böylece beklemediğiniz büyüklükte bir fatura oluşmaz. ⚠️ Bu sınır yalnız yapay zekâ analizleri içindir: seans başlatma, süren seansı sürdürme, acil durdurma ve sensör izleme her koşulda çalışır. Düzenli olarak ayda 340’tan fazla analiz yapıyorsanız Pro planı daha ucuza gelir.",
@@ -218,7 +222,8 @@
     "telefon": {
       "a": "Telefon uygulaması kliniğinizdeki cihaza bağlanan tam bir kumandadır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensör ölçümlerini canlı izleyebilir, acil durdurma yapabilir ve hasta kayıtlarına bakabilirsiniz. Cihaz klinikteki bilgisayara bağlı olduğu için o bilgisayarın açık olması gerekir; aynı ağdayken doğrudan, dışarıdayken güvenli bağlantıyla erişirsiniz. Giriş için masaüstüyle aynı hesabı kullanırsınız.",
       "q": "Telefon uygulaması ne işe yarıyor?"
-    }
+    },
+    "testNotu": "Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   "surum": {
     "n1": "Önemli: 1.9.37 – 2.4.2 sürümlerinde (ikisi de dahil; 30 Ağustos 2026'dan beri) hasta düzenlerken değiştirilmeyen bilgiler, ad da içinde, siliniyordu; düzeldi. 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin.",

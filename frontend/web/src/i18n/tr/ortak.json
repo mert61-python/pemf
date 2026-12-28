@@ -1,11 +1,13 @@
 {
   "altBilgi": {
     "haklar": ". Tüm hakları saklıdır.",
+    "menuAdi": "Alt menü",
     "mersis": "MERSIS: ",
     "tel": "Tel: {{telefon}} · ",
     "vergiDairesi": "Vergi Dairesi: ",
     "vkn": " · VKN/TCKN: ",
-    "yasal": "Yasal"
+    "yasal": "Yasal",
+    "yasalAdi": "Yasal belgeler"
   },
   "anaSayfa": "Ana sayfa",
   "anaSayfayaDon": "Ana sayfaya dön",
@@ -14,7 +16,10 @@
     "dugme": "English",
     "dugmeEtiketi": "Dili değiştir: English"
   },
+  "icerigeGec": "İçeriğe geç",
   "indirDugmesi": "PEMF Vet’i İndir",
+  "kabinGerekir": "Seans için yedi bobinli PEMF kabini gerekir; kabin bilgisayara USB kablosuyla bağlanır. Kabini sormak için {{baglanti}}.",
+  "kabinKonu": "PEMF kabini hakkında",
   "menu": "Menü",
   "nav": {
     "destek": "Destek",
@@ -23,7 +28,18 @@
     "ozellikler": "Özellikler"
   },
   "sayfa": {
-    "aciklama": "PEMF Vet: veteriner klinikleri için elektromanyetik alan terapisini ve yapay zekâ destekli teşhisi tek ekrandan yöneten masaüstü yazılımı. İndirin; kurulum ve güncellemeler otomatik.",
+    "aciklama": "PEMF Vet: hayvanlar için yedi bobinli manyetik alan (PEMF) kabinini çalıştıran bilgisayar programı. Seans, hasta kayıtları, kediler için yapay zekâ ile ön değerlendirme ve telefondan kumanda.",
+    "aciklamalar": {
+      "destek": "Kabin, kurulum, seans, jeton ve üyelik hakkında sık sorulan sorular; e-posta ve telefonla destek.",
+      "fiyat": "PEMF Vet planları: aylık jeton hakkı, cihaz sayısı, destek süresi ve kurulacak profillerin boyutu. Fiyatlara KDV dâhildir.",
+      "giris": "PEMF Vet hesabınıza giriş yapın. Aynı hesap bilgisayarda, telefonda ve destekte geçerlidir.",
+      "indir": "PEMF Vet’i Windows 10 / 11 bilgisayara ve Android telefona indirin. Kurulum adımları, sistem gereksinimleri ve indirme boyutları.",
+      "kayit": "Ücretsiz PEMF Vet hesabı oluşturun. Kart bilgisi istenmez.",
+      "odeme": "PEMF Vet üyeliği için sipariş özeti, fatura bilgileri ve güvenli ödeme.",
+      "ozellikler": "PEMF Vet’in ekranları: seans ve ACİL DURDUR, kayıtlı ayarlar, hasta kartları, kediler için yapay zekâ ile ön değerlendirme, fantom ve petri deneyleri, telefon uygulaması.",
+      "sifre": "PEMF Vet hesabınızın şifresini yenileyin.",
+      "yasal": "{{belge}}: PEMF Vet’in yürürlükteki metni ve satıcı bilgileri."
+    },
     "alt": "{{sayfa}} — PEMF Vet",
     "baslik": "PEMF Vet — Veteriner PEMF Terapi Yazılımı",
     "giris": "Giriş",

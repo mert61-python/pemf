@@ -1,64 +1,84 @@
 // Author: mertaygn, cglrgrkn
 import { Link } from 'react-router-dom'
+import type { ParseKeys } from 'i18next'
 import { FEATURES, PATCH } from '../config'
-import { ICONS, ArrowRight, Check } from '../components/Icons'
+import { ICONS } from '../components/Icons'
+import AppScreenshots from '../components/AppScreenshots'
 import LauncherMock from '../components/LauncherMock'
+import { EkranGorseli, KabinNotu, SayfaBasi } from '../components/SayfaParcalari'
 import { useTranslation } from 'react-i18next'
+
+/** "Ekran ekran" bölümleri: her biri programın kendi ekranı (2.4.3, örnek kayıtlarla). Metin alanları katalog ANAHTARIDIR. */
+const BOLUMLER = [
+  { ad: 'manuel', baslik: 'ozellikler.bolum.seans.baslik', metin: 'ozellikler.bolum.seans.metin', alt: 'ozellikler.bolum.seans.gorsel' },
+  { ad: 'kayitli', baslik: 'ozellikler.bolum.kayitli.baslik', metin: 'ozellikler.bolum.kayitli.metin', alt: 'ozellikler.bolum.kayitli.gorsel' },
+  { ad: 'gosterim', baslik: 'ozellikler.bolum.ogretici.baslik', metin: 'ozellikler.bolum.ogretici.metin', alt: 'ana.kisi.gosterim.gorsel' },
+  { ad: 'gecmis', baslik: 'ozellikler.bolum.hasta.baslik', metin: 'ozellikler.bolum.hasta.metin', alt: 'ozellikler.bolum.hasta.gorsel' },
+  { ad: 'kedi', baslik: 'ozellikler.bolum.kedi.baslik', metin: 'ozellikler.bolum.kedi.metin', alt: 'ana.kisi.sahip.gorsel' },
+  { ad: 'deney', baslik: 'ozellikler.bolum.deney.baslik', metin: 'ozellikler.bolum.deney.metin', alt: 'ana.kisi.arastirmaci.gorsel' },
+] as const satisfies readonly { ad: string; baslik: ParseKeys; metin: ParseKeys; alt: ParseKeys }[]
 
 export default function Features() {
   const { t } = useTranslation()
   return (
     <>
-      <section className="bg-hero border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 text-center sm:px-6 sm:py-20">
-          <span className="chip">{t('ortak.nav.ozellikler')}</span>
-          <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">{t('ozellikler.baslik')}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-muted">
-            {t('ozellikler.aciklama')}
-          </p>
-        </div>
-      </section>
+      <SayfaBasi baslik={t('ozellikler.baslik')} giris={t('ozellikler.aciklama')} />
 
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 sm:px-6">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
+          <h2>{t('ozellikler.kisaca')}</h2>
+          <div className="mt-9 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => {
               const Icon = ICONS[f.icon as keyof typeof ICONS]
               return (
-                <div key={f.n} className="card p-6">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/12 text-primary ring-1 ring-primary/20">
-                    {Icon && <Icon className="h-5.5 w-5.5" />}
-                  </span>
-                  <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{f.desc}</p>
+                <div key={f.n}>
+                  <h3 className="flex items-start gap-3">
+                    <Icon className="h-6 w-6 shrink-0 text-primary" />
+                    {f.title}
+                  </h3>
+                  <p className="mt-2 text-muted">{f.desc}</p>
                 </div>
               )
             })}
           </div>
+          <KabinNotu className="mt-10 max-w-3xl border-t border-border pt-6" />
         </div>
       </section>
 
-      {/* Launcher önizleme + yama notları */}
-      <section className="border-b border-border/60 bg-bg-soft/60">
-        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 lg:grid-cols-2">
+      <section className="bolum bolum-derin">
+        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 sm:px-6">
+          <h2>{t('ozellikler.ekranEkran')}</h2>
+          <div className="mt-10 space-y-14 lg:space-y-20">
+            {BOLUMLER.map((b) => (
+              <div key={b.ad} className="grid items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+                <div>
+                  <h3 className="text-3xl">{t(b.baslik)}</h3>
+                  <p className="mt-3 max-w-xl text-muted">{t(b.metin)}</p>
+                </div>
+                <EkranGorseli ad={b.ad} en={1100} boy={616} alt={t(b.alt)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <AppScreenshots />
+
+      {/* Başlatıcı önizlemesi + yama notları */}
+      <section className="bolum bolum-derin">
+        <div className="mx-auto grid max-w-6xl 2xl:max-w-7xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-2">
           <div>
-            <span className="chip">{t('ozellikler.masaustu.rozet')}</span>
-            <h2 className="mt-4 text-3xl font-bold">{t('ozellikler.masaustu.baslik')}</h2>
-            <p className="mt-3 text-muted">
+            <h2>{t('ozellikler.masaustu.baslik')}</h2>
+            <p className="mt-4 text-muted">
               {t('ozellikler.masaustu.aciklama')}
             </p>
-            <div className="mt-6 rounded-lg border border-border p-5">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-semibold">{t('ozellikler.masaustu.sonGuncelleme', { surum: PATCH.version })}</span>
-                <span className="text-xs text-muted">{PATCH.date}</span>
+            <div className="mt-8 border-t-2 border-border-strong pt-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h3>{t('ozellikler.masaustu.sonGuncelleme', { surum: PATCH.version })}</h3>
+                <span className="text-base text-muted">{PATCH.date}</span>
               </div>
-              <ul className="space-y-2">
-                {PATCH.notes.map((n, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-muted">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    {n}
-                  </li>
-                ))}
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-muted marker:text-primary">
+                {PATCH.notes.map((n) => <li key={n}>{n}</li>)}
               </ul>
             </div>
           </div>
@@ -70,13 +90,13 @@ export default function Features() {
         </div>
       </section>
 
-      <section>
-        <div className="mx-auto max-w-6xl 2xl:max-w-7xl px-5 py-16 text-center sm:px-6">
-          <h2 className="text-2xl font-bold sm:text-3xl">{t('ozellikler.hazir.baslik')}</h2>
-          <p className="mt-3 text-muted">{t('ozellikler.hazir.aciklama')}</p>
-          <Link to="/download" className="btn-primary mt-6 !px-6 !py-3.5">
-            {t('ortak.indirDugmesi')} <ArrowRight className="h-4 w-4" />
-          </Link>
+      <section className="bolum">
+        <div className="mx-auto flex max-w-6xl 2xl:max-w-7xl flex-col items-start gap-8 px-5 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2>{t('ozellikler.hazir.baslik')}</h2>
+            <p className="mt-4 max-w-2xl text-muted">{t('ozellikler.hazir.aciklama')}</p>
+          </div>
+          <Link to="/download" className="btn-primary shrink-0 text-lg">{t('ortak.indirDugmesi')}</Link>
         </div>
       </section>
     </>

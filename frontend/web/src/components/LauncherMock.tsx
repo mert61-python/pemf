@@ -27,7 +27,7 @@ const kutu = { background: 'oklch(22% 0.03 200)' }
 function Profil({ ad }: { ad: string }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-1.5 text-[11px] font-semibold text-primary/90"
+      className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-1.5 text-sm font-semibold text-primary/90"
       style={kutu}
     >
       <Check className="h-3 w-3" /> {ad}
@@ -38,7 +38,7 @@ function Profil({ ad }: { ad: string }) {
 export default function LauncherMock() {
   const { t } = useTranslation()
   return (
-    <div className="glow-ring overflow-hidden rounded-xl border border-white/10" style={bg}>
+    <div className="overflow-hidden rounded-xl border border-white/10" style={bg}>
       {/* Başlık çubuğu — logo + ürün adı solda, sürüm rozeti sağda (client ile aynı düzen) */}
       <div className="flex items-center gap-2.5 border-b border-white/8 px-4 py-3" style={chrome}>
         <span
@@ -48,17 +48,17 @@ export default function LauncherMock() {
           <Logo className="h-4 w-4 text-primary" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-xs font-bold text-white/90">PEMF Vet</span>
-          <span className="block truncate text-[10px] text-white/40">
+          <span className="block truncate text-sm font-bold text-white/90">PEMF Vet</span>
+          <span className="block truncate text-sm text-white/75">
             {t('baslatici.slogan')}
           </span>
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="hidden items-center rounded-md border border-white/10 text-[10px] font-semibold sm:inline-flex">
+          <span className="hidden items-center rounded-md border border-white/10 text-sm font-semibold sm:inline-flex">
             <span className="rounded-l-md bg-primary px-1.5 py-0.5 text-[oklch(17%_0.03_200)]">TR</span>
-            <span className="px-1.5 py-0.5 text-white/40">EN</span>
+            <span className="px-1.5 py-0.5 text-white/75">EN</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-white/55">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-sm text-white/75">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'oklch(72% 0.17 152)' }} />
             v{CLIENT.version}
           </span>
@@ -75,7 +75,7 @@ export default function LauncherMock() {
         </span>
 
         <div className="mt-4 text-xl font-bold text-white/95">{t('baslatici.hazir')}</div>
-        <p className="mx-auto mt-1.5 max-w-xs text-[11px] leading-relaxed text-white/45">
+        <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-white/75">
           {t('baslatici.hazirGovde')}
         </p>
 
@@ -98,7 +98,7 @@ export default function LauncherMock() {
           {t('baslatici.baslat')}
         </button>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-white/40">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/75">
           <span className="inline-flex items-center gap-1.5">
             <Refresh className="h-3 w-3" />{t('baslatici.profilleriDegistir')}
           </span>
@@ -109,7 +109,7 @@ export default function LauncherMock() {
       </div>
 
       {/* Alt bilgi — ünvan TEK KAYNAK (`BRAND.company`) */}
-      <div className="border-t border-white/8 px-4 py-2.5 text-center text-[10px] text-white/30" style={chrome}>
+      <div className="border-t border-white/8 px-4 py-2.5 text-center text-sm text-white/75" style={chrome}>
         © {BRAND.company}
       </div>
     </div>

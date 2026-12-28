@@ -8,7 +8,7 @@ export default function TicariNot({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation()
   if (i18n.language !== 'en') return null
   return (
-    <p data-testid="ticari-not" className={`rounded-md border border-border/60 px-3 py-2 text-xs text-muted ${className}`}>
+    <p data-testid="ticari-not" className={`rounded-md border border-border px-4 py-3 text-base text-muted ${className}`}>
       {t('fiyat.ticariBaglayici')}
     </p>
   )

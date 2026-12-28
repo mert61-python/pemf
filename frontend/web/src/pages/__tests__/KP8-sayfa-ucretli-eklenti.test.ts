@@ -2,7 +2,8 @@
  * KP-8 · src/pages/Download.tsx · Home.tsx · components/PackageBuilder.tsx kalan dallar — sunucu tarafı çizim (ticari-12d-ucretli-P1
  * deseni; oturum bağlamları sahte). SATIŞ AÇIK (FREE_MODE=false) + bir profil modülü PLANA DAHİL DEĞİL (ücretli eklenti) sahtelenir:
  *  - Ödeme dönüşü (`?checkout=success`) indirme sayfasının üstünde "aboneliğiniz başladı" bandı görünür; dönüş yoksa bant YOK.
- *  - Dahil olmayan modül: indirme ve ana sayfa kartında "aylık +₺X ek", paket oluşturucuda "aylık eklenti +₺X" (DAHİL yazmaz).
+ *  - Dahil olmayan modül: indirme sayfasında "aylık +₺X ek", paket oluşturucuda "aylık eklenti +₺X" (DAHİL yazmaz).
+ *  - Ana sayfanın "Ücret" satırı (WS1): satış açıkken her ücretli planın adı + kısa fiyatı; "test aşamasında ücretsiz" sözü YOK.
  */
 import { describe, expect, it, vi } from 'vitest'
 
@@ -44,7 +45,8 @@ const { MemoryRouter } = await import('react-router-dom')
 const Download = (await import('../Download')).default
 const Home = (await import('../Home')).default
 const PackageBuilder = (await import('../../components/PackageBuilder')).default
-const { MODULES } = await import('../../config')
+const { MODULES, PLANS } = await import('../../config')
+const { planKisaFiyat } = await import('../../lib/planFiyat')
 const { tl } = await import('../../lib/para')
 
 const ciz = (bilesen: unknown, konum = '/') =>
@@ -59,11 +61,19 @@ describe('satış açık · ücretli eklenti modülü', () => {
     expect(duz(ciz(Download, '/download'))).not.toContain(i18n.t('indirme.abonelikBasladi'))
   })
 
-  it('dahil olmayan modül: indirme + ana sayfada "aylık ek", paket oluşturucuda "aylık eklenti +₺X"', () => {
+  it('dahil olmayan modül: indirme sayfasında "aylık ek", paket oluşturucuda "aylık eklenti +₺X"', () => {
     expect(ek.included).toBe(false)
     const ekMetni = i18n.t('ana.ekAylik', { addonMonthly: ek.addonMonthly })
     expect(duz(ciz(Download, '/download'))).toContain(ekMetni)
-    expect(duz(ciz(Home))).toContain(ekMetni)
     expect(duz(ciz(PackageBuilder))).toContain(i18n.t('indirme.paket.aylikEklentiEk', { tutar: tl(ek.addonMonthly) }))
+  })
+
+  it('ana sayfa "Ücret" satırı: ücretli planların kısa fiyatı; ücretsiz dönem sözü yok', () => {
+    const h = duz(ciz(Home))
+    const ucretli = PLANS.filter((p) => p.paid)
+    expect(ucretli.length).toBe(3)
+    for (const p of ucretli) expect(h).toContain(`${p.name}: ${planKisaFiyat(p)}`)
+    expect(h).not.toContain(i18n.t('ana.bilin.ucretTest'))
+    expect(h).not.toContain(i18n.t('ana.testNotu'))
   })
 })

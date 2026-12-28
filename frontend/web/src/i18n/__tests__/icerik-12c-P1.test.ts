@@ -55,7 +55,7 @@ const ALTIN: Record<string, unknown> = {
    "title": "Kullanım Şartları"
   }
  ],
- "COMPANY_updated": "24 Aralık 2026",
+ "COMPANY_updated": "27 Aralık 2026",
  "MEDICAL_DISCLAIMER": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır.",
  "DOWNLOAD_HOST": {
   "androidRolNotu": "Kliniğinizdeki cihaza bağlanır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensörleri izleyebilir ve hasta kayıtlarına bakabilirsiniz. Cihazın bağlı olduğu klinik bilgisayarı açık olmalıdır.",
@@ -70,7 +70,7 @@ const ALTIN: Record<string, unknown> = {
   {
    "id": "home",
    "name": "Evcil Hayvan Sahibi",
-   "tagline": "Hekiminizin belirlediği protokolü evde uygulayın; kamera destekli ön-değerlendirme.",
+   "tagline": "Kedinizin fotoğrafı ve sesiyle ön değerlendirme; kayıt ve geçmiş.",
    "includes": [
     "Kedide yüz ifadesinden ağrı skoru (FGS)",
     "Görüntüde bölge ayırma",
@@ -115,7 +115,7 @@ const ALTIN: Record<string, unknown> = {
    "jetonHakki": "Ayda 50 jeton (≈50 yapay zekâ analizi)",
    "features": [
     "Evcil Hayvan Sahibi profili · 1 cihaz",
-    "Yapay zekâ teşhis — jeton hakkınız kadar",
+    "Yapay zekâ ile ön değerlendirme — jeton hakkınız kadar",
     "Şifreli hasta kaydı",
     "14 gün tam erişim"
    ],
@@ -213,12 +213,12 @@ const ALTIN: Record<string, unknown> = {
   {
    "n": "01",
    "title": "Otomatik Cihaz Bağlantısı",
-   "desc": "Cihazı aynı Wi-Fi ağında otomatik bulur; frekans ve şiddet değişiklikleri anında uygulanır, sensör verisi canlı akar."
+   "desc": "Kabin bilgisayara USB kablosuyla bağlanır; program onu kendiliğinden bulur. Telefon ise bilgisayara Wi-Fi ile bağlanır."
   },
   {
    "n": "02",
    "title": "Hasta Veritabanı",
-   "desc": "Her hasta için özelleştirilmiş protokoller oluşturun; seans geçmişini şifreli olarak detaylı grafiklerle takip edin."
+   "desc": "Her hayvanın kartı, seansları ve analizleri tek yerde durur; kayıtlar bilgisayarınızda şifrelidir."
   },
   {
    "n": "03",
@@ -227,8 +227,8 @@ const ALTIN: Record<string, unknown> = {
   },
   {
    "n": "04",
-   "title": "Yapay Zekâ Merkezi",
-   "desc": "Kamerayla desteklenen teşhis: yüz ifadesinden ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod."
+   "title": "Yapay zekâ ile ön değerlendirme",
+   "desc": "Kedinin yüz fotoğrafından ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod."
   },
   {
    "n": "05",
@@ -353,58 +353,77 @@ const ALTIN: Record<string, unknown> = {
  ],
  "FAQ": [
   {
+   "kume": "once",
+   "q": "Kabin gerekiyor mu?",
+   "a": "Seans için evet: PEMF Vet, yedi bobinli PEMF kabinini çalıştırır ve kabin bilgisayara USB kablosuyla bağlanır. Kabininiz yoksa yine de kedinizin fotoğrafı ve sesiyle ön değerlendirme yapabilir, kayıt tutabilir ve gösterim kipinde örnek bir seansı izleyebilirsiniz. Kabini sormak için ibiatechnology@gmail.com adresine yazın."
+  },
+  {
+   "kume": "once",
    "q": "İndirdiğim program tam olarak nedir?",
    "a": "Siteden indirdiğiniz kurulum dosyasına “başlatıcı” diyoruz (indirilen dosyanın adı PEMFVetClient-Setup-…exe’dir). Kurulumu birkaç tıkla tamamlarsınız; program açıldığında asıl PEMF Vet uygulamasını — yapay zekâ modelleri ve cihaz yazılımı dahil — sizin için indirip kurar, bitince “Başlat” ile açarsınız. Sonraki güncellemeleri de o getirir; siz bir daha dosya indirmezsiniz."
   },
   {
+   "kume": "once",
    "q": "Neden doğrudan uygulamayı indirmiyorum?",
    "a": "Uygulama ve yapay zekâ modelleri birkaç gigabayt tutuyor ve sık güncelleniyor. Başlatıcı yalnız değişen parçaları indirir; böylece ilk kurulumdan sonraki güncellemeler küçük ve hızlı olur, siz de her seferinde büyük bir dosya indirmezsiniz."
   },
   {
+   "kume": "once",
    "q": "Hangi işletim sistemleri destekleniyor?",
    "a": "Şu an Windows 10/11 (64-bit) bilgisayarlar ve Android 8.0+ telefonlar. macOS ile Linux sürümleri hazırlanıyor; hazır olduklarında İndir sayfasında görünecekler."
   },
   {
+   "kume": "seans",
    "q": "İnternet olmadan çalışır mı?",
-   "a": "İlk kurulum ve güncellemeler için internet gerekir. Kurulumdan sonra yapay zekâ modelleri cihazınızda çalışır ve klinik verileriniz cihazda şifreli tutulur — seans, acil durdurma ve sensör izleme için internet şart değildir. Yapay zekâ analizi ise internet ister: her analizin jetonu hesabınızdan çevrimiçi düşülür, internet yokken yeni analiz başlatılmaz (süren seans etkilenmez). İnternet ayrıca güncelleme, hesap doğrulama ve (açtıysanız) klinik dışından erişim için kullanılır. Planınız ayda kaç yapay zekâ analizi yapabileceğinizi belirler (bkz. “Pro ile Pro+ arasındaki fark ne?”)."
+   "a": "İlk kurulum ve güncellemeler için internet gerekir. Kurulumdan sonra yapay zekâ modelleri cihazınızda çalışır ve klinik verileriniz cihazda şifreli tutulur — seans, acil durdurma ve sensör izleme için internet şart değildir. Yapay zekâ analizi ise internet ister: her analizin jetonu hesabınızdan çevrimiçi düşülür, internet yokken yeni analiz başlatılmaz (süren seans etkilenmez). İnternet ayrıca güncelleme, hesap doğrulama ve (açtıysanız) klinik dışından erişim için kullanılır. Planınız ayda kaç yapay zekâ analizi yapabileceğinizi belirler (bkz. “Pro ile Pro+ arasındaki fark ne?”). Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   {
+   "kume": "uyelik",
    "q": "Jeton nedir, neye harcanır?",
    "a": "Jeton, yapay zekâ analizlerinin birimidir: bir görüntü, ses veya sensör analizi 1 jeton; ağır araştırma modelleri (patoloji, RNA, tomografi) 3 jeton; AI Pro’nun otomatik seansı seans başına 5 jeton harcar. Planınız her ay belirli bir jeton hakkıyla yenilenir; hakkınız biterse ek paket alabilirsiniz. ⚠️ Jeton yalnız YAPAY ZEKÂ ANALİZİ içindir: seans başlatma, süren seansı sürdürme, acil durdurma, sensör izleme ve cihaz kontrolü jetondan BAĞIMSIZDIR — jeton bitse bile seans ve acil durdurma engellenmez."
   },
   {
+   "kume": "uyelik",
    "q": "Jetonum biterse ne olur? Kullanmadığım jetonlar ne oluyor?",
-   "a": "Jetonunuz bittiğinde yeni yapay zekâ analizi başlatamazsınız; tedavi tarafı etkilenmez (seans, acil durdurma ve sensör izleme çalışmaya devam eder). Ek paket alarak hemen devam edebilirsiniz. Planınızın aylık hakkı her dönem yenilenir ve bir sonraki aya devretmez; buna karşılık satın aldığınız jetonların süresi yoktur — kullanana kadar hesabınızda durur. Yapay zekâ analizi internet ister: jeton analiz anında hesabınızdan çevrimiçi düşülür; internet yokken yeni analiz başlatılmaz (süren seans etkilenmez)."
+   "a": "Jetonunuz bittiğinde yeni yapay zekâ analizi başlatamazsınız; seans etkilenmez (seans başlatma, acil durdurma ve sensör izleme çalışmaya devam eder). Ek paket alarak hemen devam edebilirsiniz. Planınızın aylık hakkı her dönem yenilenir ve bir sonraki aya devretmez; buna karşılık satın aldığınız jetonların süresi yoktur — kullanana kadar hesabınızda durur. Yapay zekâ analizi internet ister: jeton analiz anında hesabınızdan çevrimiçi düşülür; internet yokken yeni analiz başlatılmaz (süren seans etkilenmez). Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   {
+   "kume": "uyelik",
    "q": "Kullandıkça Öde nasıl çalışıyor?",
    "a": "Aylık ücret ödemez, önden jeton satın almazsınız. Kartınızı bir kez tanımlarsınız; yalnız yaptığınız analizler kadar, jeton başına ₺2,90 üzerinden ücretlendirilirsiniz. O ay hiç analiz yapmazsanız hiç ücret çıkmaz. Harcamanız ay sonunda toplu olarak faturalanır. Faturalanmamış kullanım 300 jetona ulaşırsa, ödeme alınana kadar yeni analiz başlatılamaz — böylece beklemediğiniz büyüklükte bir fatura oluşmaz. ⚠️ Bu sınır yalnız yapay zekâ analizleri içindir: seans başlatma, süren seansı sürdürme, acil durdurma ve sensör izleme her koşulda çalışır. Düzenli olarak ayda 340’tan fazla analiz yapıyorsanız Pro planı daha ucuza gelir."
   },
   {
+   "kume": "uyelik",
    "q": "Pro ile Pro+ arasındaki fark ne?",
    "a": "İkisinde de aynı uygulama ve aynı yapay zekâ modelleri vardır; fark aylık jeton hakkı, cihaz sayısı ve destek hızıdır. Pro: ayda 500 jeton, 5 cihaza kadar bağlantı, 1 iş günü içinde destek. Pro+: ayda 2.000 jeton, 15 cihaza kadar bağlantı, aynı iş günü içinde öncelikli destek. Kliniğinizde tek cihaz varsa ve ayda birkaç yüz analiz yetiyorsa Pro çoğu durumda yeterlidir; jeton biterse her iki planda da ek paket alabilirsiniz."
   },
   {
+   "kume": "seans",
    "q": "AI Pro nedir? Hayvana kendi başına seans mı başlatır?",
    "a": "AI Pro, seans sırasında sensörlerden gelen ölçümlere (sıcaklık, alan şiddeti, kamera görüntüsü) bakarak seans ayarlarını otomatik güncelleyen moddur. Seansı HER ZAMAN siz başlatır, siz durdurursunuz; acil durdurma ve süre sınırı her koşulda önceliklidir. Cihaz kendi kendine ve hekim denetimi olmadan seans başlatmaz — nihai karar ve sorumluluk hekimindir."
   },
   {
+   "kume": "uyelik",
    "q": "14 günlük deneme sonunda ne oluyor?",
    "a": "Deneme süresi bittiğinde hiçbir ücret çekilmez; kart bilgisi zaten istemiyoruz. Hesabınız ücretsiz Başlangıç düzeyinde çalışmaya devam eder: ayda 50 jeton ve 1 cihaz. Uygulama, hasta kayıtlarınız ve cihaz kontrolü aynen kalır. Daha çok analiz gerekiyorsa hesabınızdan bir plan seçersiniz. (Test aşamasında tüm planlar ücretsiz olduğu için şu an bir kısıtlama uygulanmıyor.)"
   },
   {
+   "kume": "uyelik",
    "q": "Aboneliğimi nasıl iptal ederim? Param iade edilir mi?",
    "a": "“Hesabım” menüsündeki “Aboneliği iptal et” ile iptal edersiniz; kısa bir onay adımından sonra otomatik yenileme durur ve bir daha ücret alınmaz. İade koşulları Mesafeli Satış Sözleşmesi ve Ön Bilgilendirme Formu’nda yazılıdır; sorunuz olursa ibiatechnology@gmail.com adresine yazın."
   },
   {
+   "kume": "once",
    "q": "Araştırma profili kime gerekli?",
    "a": "Üniversite, laboratuvar ve Ar-Ge ekipleri için: fantom tümör ve elektromanyetik alan ölçümü, petri kuyucuğu analizi, böbrek RNA, bilgisayarlı tomografi ve patoloji modelleri gibi araştırma araçlarını içerir. Günlük klinik pratiği için gerekli değildir — Veteriner profili yeterlidir."
   },
   {
+   "kume": "seans",
    "q": "Telefon uygulaması ne işe yarıyor?",
    "a": "Telefon uygulaması kliniğinizdeki cihaza bağlanan tam bir kumandadır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensör ölçümlerini canlı izleyebilir, acil durdurma yapabilir ve hasta kayıtlarına bakabilirsiniz. Cihaz klinikteki bilgisayara bağlı olduğu için o bilgisayarın açık olması gerekir; aynı ağdayken doğrudan, dışarıdayken güvenli bağlantıyla erişirsiniz. Giriş için masaüstüyle aynı hesabı kullanırsınız."
   },
   {
+   "kume": "once",
    "q": "Güncellemeler ücretli mi?",
    "a": "Hayır. Uygulama, cihaz yazılımı ve yapay zekâ modeli güncellemelerinin tamamı planınıza dahildir."
   }
@@ -428,12 +447,12 @@ const goruntu = (): Record<string, unknown> => ({
   FEATURES: C.FEATURES.map((f) => ({ n: f.n, title: f.title, desc: f.desc })),
   PATCH: { date: C.PATCH.date, notes: [...C.PATCH.notes] },
   COMPARE: C.COMPARE.map((r) => ({ label: r.label, values: { ...r.values } })),
-  FAQ: C.FAQ.map((f) => ({ q: f.q, a: f.a })),
+  FAQ: C.FAQ.map((f) => ({ kume: f.kume, q: f.q, a: f.a })),
 })
 
 const TR_HARF = /[çğıöşüÇĞİÖŞÜ]/
 /** Kimlik / yapı alanları (çevrilmez): bu anahtarların değerleri karşılaştırılmaz. */
-const YAPI = new Set(['slug', 'id', 'tier', 'step', 'n'])
+const YAPI = new Set(['slug', 'id', 'tier', 'step', 'n', 'kume'])
 /** Her iki dilde AYNI olması beklenen marka / kısaltma adları. */
 const AYNI = new Set(['Pro', 'Pro+'])
 

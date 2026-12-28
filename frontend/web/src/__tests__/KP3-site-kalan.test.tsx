@@ -7,7 +7,7 @@
  *  - indirme kapısı: girişli doğrudan indirir, girişsiz pencere (geri çağrı indirir), okuma asılırsa 8 sn sonra kilit açılır, işletim
  *    sistemi algılanır, indirme sayfasının birincil ve Linux alt paket düğmeleri; istemci yayında değilse düğme yok, "Yakında" + haber
  *    bağlantısı,
- *  - DownloadStats: hesap + aktif cihaz (toplam gösterilmez), sıfır / hata → bölüm yok, ayrılınca iptal,
+ *  - DownloadStats: hesap + aktif cihaz (toplam gösterilmez), sıfır / hata → sayı yok ama yeri ayrılı, ayrılınca iptal,
  *  - AppScreenshots kaydırma · PackageBuilder seçimi · ErrorBoundary kurtarma ekranı · Menu simgesi · dil düğmesi.
  * Düzenek: KP2 mini çizici (KP2-AuthModal.test.tsx'teki blok, AYNEN).
  */
@@ -408,6 +408,7 @@ const durum = vi.hoisted(() => ({
   requireAuth: null as unknown as ReturnType<typeof vi.fn>,
   navigate: null as unknown as ReturnType<typeof vi.fn>,
   arama: '',
+  yol: '/',
   ucretsiz: false,
   istatistik: { data: [{ accounts: 42, devices_total: 9, devices_active: 7 }], error: null } as { data: unknown; error: unknown },
   rpcKapi: null as Promise<void> | null,
@@ -423,8 +424,13 @@ vi.mock('../context/AuthModal', () => ({
 vi.mock('react-router-dom', () => ({
   useNavigate: () => durum.navigate,
   useSearchParams: () => [new URLSearchParams(durum.arama)],
-  Link: ({ to, className, children }: { to: string; className?: string; children: unknown }) =>
-    React.createElement('a', { href: to, className }, children as React.ReactNode),
+  useLocation: () => ({ pathname: durum.yol }),
+  Link: ({ to, className, children, onClick }: { to: string; className?: string; children: unknown; onClick?: () => void }) =>
+    React.createElement('a', { href: to, className, onClick }, children as React.ReactNode),
+  NavLink: ({ to, className, children, onClick }: { to: string; className: (d: { isActive: boolean }) => string; children: unknown; onClick?: () => void }) =>
+    React.createElement('a', { href: to, className: className({ isActive: durum.yol === to }), onClick }, children as React.ReactNode),
+  Routes: () => null,
+  Route: () => null,
 }))
 vi.mock('../lib/supabase', () => ({
   supabaseReady: true,
@@ -472,7 +478,10 @@ const PackageBuilder = (await import('../components/PackageBuilder')).default
 const { ErrorBoundary } = await import('../components/ErrorBoundary')
 const { Menu } = await import('../components/Icons')
 const DilDugmesi = (await import('../components/DilDugmesi')).default
-const { PLANS, CLIENT, MODULES } = await import('../config')
+const Header = (await import('../components/Header')).default
+const SayfaMetasi = (await import('../components/SayfaMetasi')).default
+const App = (await import('../App')).default
+const { PLANS, CLIENT, MODULES, sssTestNotu } = await import('../config')
 const { sayi } = await import('../lib/para')
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k as never, o as never) as unknown as string
 
@@ -490,6 +499,7 @@ beforeEach(() => {
   durum.requireAuth = vi.fn()
   durum.navigate = vi.fn()
   durum.arama = ''
+  durum.yol = '/'
   durum.ucretsiz = false
   durum.istatistik = { data: [{ accounts: 42, devices_total: 9, devices_active: 7 }], error: null }
   durum.rpcKapi = null
@@ -568,7 +578,7 @@ describe('KP-3 · AuthRoute — hesap rotaları', () => {
 
 describe('KP-3 · indirme kapısı (DownloadButtons / DownloadPage)', () => {
   const windowsDugmesi = () =>
-    tek(c.agac, (d) => d.tip === 'button' && String(d.props['aria-label'] ?? '').includes('Windows'), 'Windows düğmesi')
+    tek(c.agac, (d) => d.tip === 'button' && metin(d).includes('Windows'), 'Windows düğmesi')
   it('girişli → tıklama DOĞRUDAN indirir (window.location.assign), pencere yok', async () => {
     durum.session = { user: {} }
     await ciz(<DownloadButtons />)
@@ -608,11 +618,11 @@ describe('KP-3 · indirme kapısı (DownloadButtons / DownloadPage)', () => {
       kureselKur('Mozilla/5.0 (X11; Linux x86_64)')
       await ciz(<DownloadButtons />)
       const ilk = hepsi(c.agac, (d) => d.tip === 'button')[0]
-      expect(String(ilk.props['aria-label'])).toContain('Linux')
+      expect(metin(ilk)).toContain('Linux')
       c.sokHepsi()
       kureselKur()
       await ciz(<DownloadButtons />)
-      expect(String(hepsi(c.agac, (d) => d.tip === 'button')[0].props['aria-label'])).toContain('Windows')
+      expect(metin(hepsi(c.agac, (d) => d.tip === 'button')[0])).toContain('Windows')
     } finally {
       linux.ready = once
     }
@@ -640,7 +650,7 @@ describe('KP-3 · indirme kapısı (DownloadButtons / DownloadPage)', () => {
     istemci.ready = false
     try {
       durum.session = { user: {} }
-      await ciz(<DownloadButtons size="lg" />)
+      await ciz(<DownloadButtons />)
       expect(hepsi(c.agac, (d) => d.tip === 'button')).toHaveLength(0)
       const yakinda = tek(c.agac, (d) => d.tip === 'span' && d.props['aria-disabled'] === true, 'yakında')
       expect(metin(yakinda)).toContain(t('indirme.yakindaSurum', { surum: CLIENT.version }))
@@ -664,7 +674,7 @@ describe('KP-3 · DownloadStats — kullanım sayacı', () => {
     expect(yazi).toContain(sayi(7))
     expect(yazi).not.toContain(sayi(9))
   })
-  it('aktif cihaz 0 → cihaz satırı yok; hesap 0 ya da RPC hatası → bölüm HİÇ yok (uydurma sayı yok)', async () => {
+  it('aktif cihaz 0 → cihaz satırı yok; hesap 0 ya da RPC hatası → sayı HİÇ yok (uydurma sayı yok)', async () => {
     durum.istatistik = { data: [{ accounts: 5, devices_total: 3, devices_active: 0 }], error: null }
     await ciz(<DownloadStats />)
     expect(metin(c.agac)).not.toContain(t('indirme.istatistik.aktifCihaz'))
@@ -676,6 +686,32 @@ describe('KP-3 · DownloadStats — kullanım sayacı', () => {
     durum.istatistik = { data: null, error: { message: 'rpc yok' } }
     await ciz(<DownloadStats />)
     expect(metin(c.agac)).toBe('')
+  })
+  /* WS1 (Y767 madde 4) · GEÇ GELEN VERİ: sayı gelmeden, geldikten sonra ve HİÇ gelmediğinde kap AYNI → sayfa kaymaz. */
+  const kap = () => tek(c.agac, (d) => d.props['data-testid'] === 'kullanim-sayaci', 'sayaç kabı')
+  it('sayı GEÇ gelir: önce boş ama yeri ayrılmış kap, sonra AYNI kabın içinde sayı', async () => {
+    let ac!: () => void
+    durum.rpcKapi = new Promise<void>((r) => (ac = r))
+    await ciz(<DownloadStats />)
+    const once = String(kap().props.className)
+    expect(once).toMatch(/(^| )min-h-40( |$)/)
+    expect(once).toMatch(/(^| )sm:min-h-28( |$)/)
+    expect(metin(c.agac)).toBe('')
+    ac()
+    await c.bosalt()
+    expect(String(kap().props.className)).toBe(once)
+    expect(metin(kap())).toContain(sayi(42))
+  })
+  it('sayı HİÇ gelmez (hata): kap ve yeri kalır, içi boş', async () => {
+    durum.istatistik = { data: null, error: { message: 'ağ yok' } }
+    await ciz(<DownloadStats />)
+    expect(String(kap().props.className)).toContain('min-h-40')
+    expect(kap().cocuklar.filter((x) => typeof x !== 'string')).toEqual([])
+  })
+  it('indirme sayfasında sayaç, asıl indirme düğmesinden SONRA gelir', async () => {
+    await ciz(<DownloadPage />)
+    const sira = hepsi(c.agac, (d) => d.props['data-kapi'] === 'indir' || d.props['data-testid'] === 'kullanim-sayaci')
+    expect(sira.map((d) => d.props['data-kapi'] ?? 'sayac')).toEqual(['indir', 'sayac'])
   })
   it('bileşen ayrılınca istek İPTAL edilir: geç gelen yanıt çizilmez', async () => {
     let ac!: () => void
@@ -710,6 +746,10 @@ describe('KP-3 · AppScreenshots / PackageBuilder / ErrorBoundary / simge / dil 
     expect(kart('research').props['aria-pressed']).toBe(true)
     await c.tikla(kart('home'))
     expect(kart('home').props['aria-pressed']).toBe(false)
+    // hiçbiri seçili değilken özet "0" değil "—" yazar
+    const ozet = () => metin(tek(c.agac, (d) => String(d.props.className ?? '').includes('card mt-6'), 'özet'))
+    for (const m of MODULES) if (kart(m.id).props['aria-pressed']) await c.tikla(kart(m.id))
+    expect(ozet()).toContain(`${t('indirme.paket.seciliProfil')}—`)
   })
   it('hata sınırı: alt bileşen çizimde patlarsa beyaz ekran yerine kurtarma ekranı + günlük; "yenile" sayfayı yeniler', async () => {
     const gunluk = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -752,5 +792,82 @@ describe('KP-3 · AppScreenshots / PackageBuilder / ErrorBoundary / simge / dil 
     await c.tikla(hepsi(c.agac, (x) => x.tip === 'button')[0])
     await c.bosalt()
     expect(i18n.language).toBe('tr')
+  })
+})
+
+describe('WS1 · üst menü, sayfa başlığı, sayfa geçişi', () => {
+  const menuDugmesi = () => tek(c.agac, (d) => d.tip === 'button' && d.props['aria-expanded'] !== undefined, 'menü düğmesi')
+  const cekmece = () => hepsi(c.agac, (d) => d.tip === 'div' && String(d.props.className ?? '').includes('100svh'))
+  it('telefon menüsü: düğme açar / kapatır (aria-expanded); içindeki HER bağlantı ve ürün adı menüyü kapatır', async () => {
+    durum.yol = '/features'
+    await ciz(<Header />)
+    expect(cekmece()).toEqual([])
+    expect(menuDugmesi().props['aria-expanded']).toBe(false)
+    await c.tikla(menuDugmesi())
+    expect(menuDugmesi().props['aria-expanded']).toBe(true)
+    const baglantilar = hepsi(cekmece(), (d) => d.tip === 'a')
+    expect(baglantilar.map((b) => b.props.href)).toEqual(['/features', '/pricing', '/download', '/support', '/download'])
+    // bulunulan sayfa iki menüde de işaretli, ötekiler değil
+    expect(hepsi(c.agac, (d) => String(d.props.className ?? '').includes('nav-secili')).map((d) => d.props.href)).toEqual(['/features', '/features'])
+    for (let i = 0; i < baglantilar.length; i++) {
+      if (cekmece().length === 0) await c.tikla(menuDugmesi())
+      await c.tikla(hepsi(cekmece(), (d) => d.tip === 'a')[i])
+      expect(cekmece(), String(baglantilar[i].props.href)).toEqual([])
+    }
+    await c.tikla(menuDugmesi())
+    await c.tikla(hepsi(c.agac, (d) => d.tip === 'a')[0])
+    expect(cekmece()).toEqual([])
+    await c.tikla(menuDugmesi())
+    await c.tikla(menuDugmesi())
+    expect(cekmece()).toEqual([])
+  })
+  it('telefon menüsünden "Giriş yap" → menü kapanır, giriş penceresi istenir', async () => {
+    await ciz(<Header />)
+    await c.tikla(menuDugmesi())
+    await c.tikla(dugme(cekmece(), t('hesap.girisYap')))
+    expect(cekmece()).toEqual([])
+    expect(durum.requireAuth).toHaveBeenCalledTimes(1)
+  })
+  it('sayfa başlığı yola göre yazılır; belge yazılamazsa sayfa yine çizilir', async () => {
+    const belge = {
+      documentElement: { lang: '' }, title: '',
+      head: { querySelector: () => null, querySelectorAll: () => [], appendChild: () => {} },
+      createElement: () => ({ setAttribute: () => {}, remove: () => {} }), querySelector: () => null,
+    }
+    vi.stubGlobal('document', belge)
+    try {
+      for (const [yol, baslik] of [['/kvkk', 'KVKK Aydınlatma Metni — PEMF Vet'], ['/', t('ortak.sayfa.baslik')]]) {
+        durum.yol = yol
+        await ciz(<SayfaMetasi />)
+        expect(belge.title).toBe(baslik)
+      }
+      await i18n.changeLanguage('zz')
+      durum.yol = '/kvkk'
+      await ciz(<SayfaMetasi />)
+      expect(belge.title, 'bilinmeyen dil → Türkçe').toBe('KVKK Aydınlatma Metni — PEMF Vet')
+    } finally {
+      await i18n.changeLanguage('tr')
+      kureselKur()
+    }
+    await ciz(<SayfaMetasi />)
+    expect(c.agac).toEqual([])
+  })
+  it('sayfa değişince en üste kaydırılır; uygulama kabuğu "İçeriğe geç" + ana bölge + üst ve alt bölümle çizilir', async () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('window', { location: konum, scrollTo })
+    try {
+      await ciz(<App />)
+      expect(scrollTo.mock.calls).toEqual([[0, 0]])
+      expect(hepsi(c.agac, (d) => ['header', 'main', 'footer'].includes(d.tip)).map((d) => d.tip)).toEqual(['header', 'main', 'footer'])
+      durum.yol = '/pricing'
+      c.yenile()
+      expect(scrollTo).toHaveBeenCalledTimes(2)
+    } finally {
+      kureselKur()
+    }
+  })
+  it('SSS test dönemi notu: ücretsiz dönemde eklenir, satış açılınca kendiliğinden kalkar', () => {
+    expect(sssTestNotu(true)).toBe(` ${t('icerik.sss.testNotu')}`)
+    expect(sssTestNotu(false)).toBe('')
   })
 })

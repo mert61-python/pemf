@@ -1,15 +1,11 @@
 {
-  "aciklama": "Profil seçiminden yapay zekâ teşhisine, otomatik seanstan hasta arşivine — telefon uygulamasından ekran görüntüleri.",
+  "aciklama": "Cihazın Wi-Fi’sine telefonun kamerasıyla karekod okutarak bağlanırsınız. Seansı telefondan izler, ayarlar ve durdurursunuz; klinikteki bilgisayar açık olmalıdır.",
   "altMetin": "PEMF Vet — {{title}}",
-  "baslik": "Ekranlarla tanıyın",
+  "baslik": "Telefon, kabinin kumandası",
   "ekran": {
-    "aipro": {
-      "aciklama": "Ölçümlere göre kendini ayarlayan seans",
-      "baslik": "AI Pro · Otomatik Seans"
-    },
     "gecmis": {
-      "aciklama": "Şifreli, aranabilir analiz arşivi",
-      "baslik": "Yapay zekâ analiz geçmişi"
+      "aciklama": "Biten seanslar ve analizler",
+      "baslik": "Geçmiş"
     },
     "hastalar": {
       "aciklama": "Klinik içi hasta ve seans kaydı",
@@ -21,7 +17,7 @@
     },
     "modeller": {
       "aciklama": "Görüntü, ses ve sinyal modelleri",
-      "baslik": "Yapay Zekâ Merkezi"
+      "baslik": "Yapay zekâ ile ön değerlendirme"
     },
     "panel": {
       "aciklama": "Seans ve sensör ölçümleri",
@@ -31,13 +27,17 @@
       "aciklama": "Evcil Hayvan Sahibi · Veteriner · Araştırma",
       "baslik": "Profil Seçimi"
     },
+    "seans": {
+      "aciklama": "Kalan süre ve ACİL DURDUR",
+      "baslik": "Süren seans"
+    },
     "teshis": {
-      "aciklama": "Kameradan anlık ağrı analizi",
-      "baslik": "Akıllı Teşhis"
+      "aciklama": "Fotoğraf, miyavlama ve belirtiler",
+      "baslik": "Kedi ön değerlendirmesi"
     }
   },
   "kaydirin": "← kaydırın →",
   "onceki": "Önceki",
-  "rozet": "Uygulama",
+  "seritAdi": "Telefon uygulamasından ekran görüntüleri",
   "sonraki": "Sonraki"
 }

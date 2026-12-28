@@ -72,8 +72,8 @@ export default function ResetPassword() {
   if (done) {
     return (
       <section className="mx-auto max-w-md px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold">{t('hesap.sifirla.guncellendi')}</h1>
-        <p className="mt-2 text-sm text-muted">{t('hesap.sifirla.girisYapabilirsiniz')}</p>
+        <h1 className="text-4xl">{t('hesap.sifirla.guncellendi')}</h1>
+        <p className="mt-3 text-muted">{t('hesap.sifirla.girisYapabilirsiniz')}</p>
         <Link to="/" className="btn-primary mt-6">{t('ortak.anaSayfayaDon')}</Link>
       </section>
     )
@@ -81,12 +81,12 @@ export default function ResetPassword() {
 
   return (
     <section className="mx-auto max-w-md px-5 py-20">
-      <h1 className="text-2xl font-bold">{t('hesap.sifirla.baslik')}</h1>
+      <h1 className="text-4xl">{t('hesap.sifirla.baslik')}</h1>
       {/* Metin denetimi 2026-08-20: "yeniden başlatın" deniyordu ama sayfada hiçbir bağlantı
           yoktu — kullanıcı akışı yeniden başlatamıyordu. Artık ana sayfaya dönüp "Şifremi
           unuttum" adımını tekrarlayabileceği bir yol var. */}
       {!ready && (
-        <p className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-warning">
+        <p className="mt-4 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-base text-warning">
           {gecersiz ? t('hesap.sifirla.gecersiz') : t('hesap.sifirla.dogrulaniyor')}{' '}
           <Link to="/" className="font-medium underline">{t('hesap.sifirla.anaSayfaBaglanti')}</Link>{' '}
           {t('hesap.sifirla.tekrarlayin')}
@@ -101,8 +101,8 @@ export default function ResetPassword() {
           type="password" required autoComplete="new-password" placeholder={t('hesap.sifirla.yeniSifreTekrar')}
           value={pw2} onChange={(e) => setPw2(e.target.value)} className="input" disabled={!ready}
         />
-        <p className="text-xs text-muted">{SIFRE_KURALI.aciklama}</p>
-        {err && <p className="text-sm text-red-500">{err}</p>}
+        <p className="text-base text-muted">{SIFRE_KURALI.aciklama}</p>
+        {err && <p className="text-base text-danger">{err}</p>}
         <button type="submit" disabled={!ready || busy} className="btn-primary w-full disabled:opacity-60">
           {busy ? t('hesap.sifirla.guncelleniyor') : t('hesap.sifirla.guncelle')}
         </button>

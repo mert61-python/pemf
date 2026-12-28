@@ -87,6 +87,36 @@ export function sayfaBasligi(yol: string, t: Cevir, yasalBaslik: (slug: string) 
   }
 }
 
+/** Yol → arama sonucunda görünen açıklama (WS1 · LISTE 22): her sayfanın kendi cümlesi; bilinmeyen yolda genel açıklama. */
+export function sayfaAciklamasi(yol: string, t: Cevir, yasalBaslik: (slug: string) => string | undefined): string {
+  switch (yoluSadelestir(yol)) {
+    case '/features':
+      return t('ortak.sayfa.aciklamalar.ozellikler')
+    case '/pricing':
+      return t('ortak.sayfa.aciklamalar.fiyat')
+    case '/download':
+      return t('ortak.sayfa.aciklamalar.indir')
+    case '/support':
+      return t('ortak.sayfa.aciklamalar.destek')
+    case '/odeme':
+      return t('ortak.sayfa.aciklamalar.odeme')
+    case '/login':
+    case '/giris':
+      return t('ortak.sayfa.aciklamalar.giris')
+    case '/register':
+    case '/kayit':
+      return t('ortak.sayfa.aciklamalar.kayit')
+    case '/forgot':
+    case '/sifremi-unuttum':
+    case '/sifre-sifirla':
+      return t('ortak.sayfa.aciklamalar.sifre')
+    default: {
+      const belge = yasalBaslik(yoluSadelestir(yol).slice(1))
+      return belge ? t('ortak.sayfa.aciklamalar.yasal', { belge }) : t('ortak.sayfa.aciklama')
+    }
+  }
+}
+
 export function sayfaMetasiHesapla(
   yol: string,
   dil: SayfaDili,
@@ -97,7 +127,7 @@ export function sayfaMetasiHesapla(
   const bilinen = (BILINEN_YOLLAR as readonly string[]).includes(y) || yasalBaslik(y.slice(1)) !== undefined
   return {
     baslik: sayfaBasligi(y, t, yasalBaslik),
-    aciklama: t('ortak.sayfa.aciklama'),
+    aciklama: sayfaAciklamasi(y, t, yasalBaslik),
     ogAciklama: t('ortak.sayfa.ogAciklama'),
     ogLocale: OG_LOCALE[dil],
     ogLocaleDiger: OG_LOCALE[dil === 'tr' ? 'en' : 'tr'],

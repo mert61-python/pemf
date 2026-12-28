@@ -36,8 +36,8 @@ export default function PackageBuilder() {
               type="button"
               onClick={() => toggle(m.id)}
               aria-pressed={on}
-              className={`card relative min-w-0 p-6 text-left transition-all ${
-                on ? 'ring-2 ring-primary/60 glow-ring' : 'hover:border-border-strong'
+              className={`card relative flex min-w-0 flex-col justify-start p-6 text-left transition-colors ${
+                on ? 'border-primary' : 'hover:border-border-strong'
               }`}
             >
               {/* YS1h (26-11): `min-w-0` — ızgara öğesi (düğme) varsayılan `min-width: auto` ile içeriğinden dar OLAMIYORDU; Linux yazı
@@ -55,14 +55,14 @@ export default function PackageBuilder() {
                 </span>
                 <span className="min-w-0 flex-1 text-lg font-bold">{m.name}</span>
                 {m.recommended && (
-                  <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-sm font-bold text-primary">
                     {t('indirme.paket.onerilen')}
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-sm text-muted">{m.tagline}</p>
+              <p className="mt-3 text-base text-muted">{m.tagline}</p>
 
-              <div className="mt-4 flex items-center gap-2.5 text-sm">
+              <div className="mt-4 flex flex-wrap items-center gap-x-2.5 text-base">
                 <span className="font-semibold text-fg">≈ {m.sizeGB.toFixed(1)} GB</span>
                 <span className="text-muted">·</span>
                 {m.included ? (
@@ -72,10 +72,10 @@ export default function PackageBuilder() {
                 )}
               </div>
 
-              <ul className="mt-4 space-y-1.5 border-t border-border pt-4">
+              <ul className="mt-4 space-y-2 border-t border-border pt-4">
                 {m.includes.map((f, i) => (
-                  <li key={i} className="flex gap-2 text-xs text-muted">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary/70" />
+                  <li key={i} className="flex gap-2 text-base leading-snug text-muted">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     {f}
                   </li>
                 ))}
@@ -87,18 +87,18 @@ export default function PackageBuilder() {
 
       {/* Canlı özet */}
       <div className="card mt-6 flex flex-col items-center justify-between gap-4 p-6 sm:flex-row">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-3 text-base">
           <div>
-            <div className="text-xs text-muted">{t('indirme.paket.seciliProfil')}</div>
-            <div className="text-lg font-bold">{chosen.length || '—'}</div>
+            <div className="text-sm text-muted">{t('indirme.paket.seciliProfil')}</div>
+            <div className="text-xl font-bold">{chosen.length || '—'}</div>
           </div>
           <div>
-            <div className="text-xs text-muted">{t('indirme.paket.tahminiIndirme')}</div>
-            <div className="text-lg font-bold">≈ {gb.toFixed(1)} GB</div>
+            <div className="text-sm text-muted">{t('indirme.paket.tahminiIndirme')}</div>
+            <div className="text-xl font-bold">≈ {gb.toFixed(1)} GB</div>
           </div>
           <div>
-            <div className="text-xs text-muted">{t('indirme.paket.aylikEklenti')}</div>
-            <div className="text-lg font-bold text-primary">
+            <div className="text-sm text-muted">{t('indirme.paket.aylikEklenti')}</div>
+            <div className="text-xl font-bold text-primary">
               {addon === 0 ? t('indirme.paket.yokDahil') : t('indirme.paket.ayArti', { tutar: tl(addon) })}
             </div>
           </div>
@@ -108,8 +108,9 @@ export default function PackageBuilder() {
         </Link>
       </div>
 
-      <p className="mt-3 text-center text-xs text-muted">
-        {t('indirme.paket.secimOnce')}<span className="font-medium text-fg/80">{t('indirme.paket.secimVurgu')}</span>{t('indirme.paket.secimSonra')}{' '}
+      <p className="mt-4 text-base text-muted">
+        {t('indirme.paket.boyutAciklama', { gb: (CLIENT_BASE_MB / 1024).toFixed(1) })}{' '}
+        {t('indirme.paket.secimOnce')}<span className="font-bold text-fg">{t('indirme.paket.secimVurgu')}</span>{t('indirme.paket.secimSonra')}{' '}
         {FREE_MODE
           ? t('indirme.paket.testUcretsiz')
           : t('indirme.paket.planaDahilNotu')}

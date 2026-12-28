@@ -6,7 +6,6 @@
     "04": "2. Kullanılan Çerez Türleri",
     "05": "<kalin>Zorunlu çerezler:</kalin> Sitenin temel işlevleri, güvenlik ve oturum yönetimi için gereklidir. Bu çerezler olmadan site düzgün çalışmaz. Oturum ve kimlik doğrulama, Supabase altyapısı üzerinden yönetilir.",
     "06": "<kalin>İşlevsel çerezler:</kalin> Dil, tema gibi tercihlerinizi hatırlayarak deneyiminizi kişiselleştirir.",
-    "07": "<kalin>Analitik çerezler:</kalin> Ziyaretçi etkileşimini anonim/istatistiksel olarak ölçerek sitenin performansını ve içeriğini iyileştirmemize yardımcı olur. (Kullanıldığında.)",
     "08": "3. Oturum Yönetimi",
     "09": "Hesabınıza giriş yaptığınızda, oturumunuzun güvenli biçimde sürdürülebilmesi için kimlik doğrulama çerezleri/depolama kullanılır. Bu, her sayfada yeniden giriş yapmanızı önleyen zorunlu bir işlevdir.",
     "10": "4. Çerezleri Yönetme",
@@ -59,6 +58,7 @@
     "baglayici": "Bu belgenin hukuken bağlayıcı metni Türkçedir.",
     "bulunamadi": "Belge bulunamadı",
     "bulunamadiAciklama": "Aradığınız yasal belge mevcut değil. Aşağıdaki belgelerden birini seçebilirsiniz:",
+    "icindekiler": "İçindekiler",
     "ilgili": "İlgili yasal belgeler",
     "sonGuncelleme": "Son güncelleme: {{tarih}}"
   },

@@ -1,61 +1,57 @@
 // Author: mertaygn, cglrgrkn
 import { Link } from 'react-router-dom'
-import { COMPANY, FAQ } from '../config'
-import { ArrowRight } from '../components/Icons'
+import { COMPANY, FAQ, FAQ_KUMELERI } from '../config'
+import { SayfaBasi } from '../components/SayfaParcalari'
 import { useTranslation } from 'react-i18next'
+
+/** SSS kümesi → başlığının katalog anahtarı. */
+const KUME_BASLIGI = { once: 'destek.kume.once', seans: 'destek.kume.seans', uyelik: 'destek.kume.uyelik' } as const
 
 export default function Support() {
   const { t } = useTranslation()
   return (
     <>
-      <section className="bg-hero border-b border-border/60">
-        <div className="mx-auto max-w-3xl px-5 py-16 text-center sm:px-6 sm:py-20">
-          <span className="chip">{t('ortak.nav.destek')}</span>
-          <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">{t('destek.baslik')}</h1>
-          <p className="mx-auto mt-4 max-w-xl text-muted">
-            {t('destek.aciklama')}
-          </p>
-        </div>
-      </section>
+      <SayfaBasi baslik={t('destek.baslik')} giris={t('destek.aciklama')} />
 
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-3xl px-5 py-14 sm:px-6">
-          <div className="space-y-3">
-            {FAQ.map((f, i) => (
-              <details key={i} className="card group p-0">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 px-6 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border-strong text-muted transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="px-6 pb-5 text-sm leading-relaxed text-muted">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="mx-auto max-w-3xl px-5 py-16 sm:px-6">
-          <div className="card p-8 text-center sm:p-10">
-            <h2 className="text-2xl font-bold">{t('destek.yardim.baslik')}</h2>
-            <p className="mx-auto mt-3 max-w-md text-muted">
-              {t('destek.yardim.aciklama')}
-            </p>
-            {/* Metin denetimi 2026-08-20: destek sayfasında TELEFON yoktu (config'te var, yalnız
-                alt bilgide görünüyordu) ve yanıt süresi yazmıyordu — tek çıkış e-postaydı. */}
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a href={`mailto:${COMPANY.email}`} className="btn-primary">{COMPANY.email}</a>
-              <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`} className="btn-ghost">{COMPANY.phone}</a>
-              <Link to="/download" className="btn-ghost">
-                {t('ortak.indirDugmesi')} <ArrowRight className="h-4 w-4" />
-              </Link>
+      <section className="bolum">
+        <div className="mx-auto max-w-6xl space-y-14 px-5 sm:px-6">
+          {FAQ_KUMELERI.map((kume) => (
+            <div key={kume} className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+              <h2>{t(KUME_BASLIGI[kume])}</h2>
+              <div className="border-b border-border">
+                {FAQ.filter((f) => f.kume === kume).map((f) => (
+                  <details key={f.q} className="group border-t border-border">
+                    <summary className="flex items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
+                      {f.q}
+                      <span aria-hidden="true" className="shrink-0 text-2xl leading-none text-primary transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <p className="max-w-2xl pb-6 text-muted">{f.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
-            <p className="mt-4 text-xs text-muted">
-              {t('destek.yardim.saatler')}
-            </p>
+          ))}
+        </div>
+      </section>
+
+      <section className="bolum bolum-derin">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <h2>{t('destek.yardim.baslik')}</h2>
+          <p className="mt-4 max-w-2xl text-muted">
+            {t('destek.yardim.aciklama')}
+          </p>
+          {/* Metin denetimi 2026-08-20: destek sayfasında TELEFON yoktu (config'te var, yalnız
+              alt bilgide görünüyordu) ve yanıt süresi yazmıyordu — tek çıkış e-postaydı. */}
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href={`mailto:${COMPANY.email}`} className="btn-primary">{COMPANY.email}</a>
+            <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`} className="btn-ghost">{COMPANY.phone}</a>
+            <Link to="/download" className="btn-ghost">{t('ortak.indirDugmesi')}</Link>
           </div>
+          <p className="mt-5 text-base text-muted">
+            {t('destek.yardim.saatler')}
+          </p>
         </div>
       </section>
     </>

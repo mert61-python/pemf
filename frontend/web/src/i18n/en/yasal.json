@@ -6,7 +6,6 @@
     "04": "2. Types of Cookies Used",
     "05": "<kalin>Essential cookies:</kalin> Required for the site’s basic functions, security and session management. The site does not work properly without these cookies. Sign-in and authentication are managed through the Supabase infrastructure.",
     "06": "<kalin>Functional cookies:</kalin> Personalise your experience by remembering your preferences such as language and theme.",
-    "07": "<kalin>Analytics cookies:</kalin> Help us improve the site’s performance and content by measuring visitor interaction anonymously/statistically. (When used.)",
     "08": "3. Session Management",
     "09": "When you sign in to your account, authentication cookies/storage are used so that your session can be maintained securely. This is an essential function that spares you from signing in again on every page.",
     "10": "4. Managing Cookies",
@@ -59,6 +58,7 @@
     "baglayici": "This English text is a convenience translation. The legally binding version of this document is the Turkish text.",
     "bulunamadi": "Document not found",
     "bulunamadiAciklama": "The legal document you are looking for does not exist. You can choose one of the documents below:",
+    "icindekiler": "Contents",
     "ilgili": "Related legal documents",
     "sonGuncelleme": "Last updated: {{tarih}}"
   },

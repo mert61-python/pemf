@@ -171,10 +171,11 @@ describe('dokunma hedefi kalanları', () => {
     expect(indir.slice(Math.max(0, i - 400), i)).toMatch(/className="tap /)
   })
 
-  it('KRİTİK: altbilgi 400 px altında TEK sütuna iner', () => {
+  it('KRİTİK: altbilgideki yasal bağlantılar 360 px altında TEK sütuna iner', () => {
     // ÖLÇÜLDÜ 320 px: iki sütun × 120 px → "İptal, İade ve Cayma Hakkı" üç satıra sarıyordu.
+    // WS1 (LISTE 19): iki sütun 360 px'ten başlar (≥ 148 px sütun: en uzun ad iki satır); sıradan telefon 390 px tek sütunda bir ekran uzuyordu.
     const alt = kaynakSoy(FOOTER_SRC)
-    expect(alt).toMatch(/grid-cols-1/)
-    expect(alt).toMatch(/min-\[400px\]:grid-cols-2/)
+    expect(alt).toMatch(/grid-cols-1 min-\[360px\]:grid-cols-2/)
+    expect(alt).not.toMatch(/ (sm:|md:)?grid-cols-2/)
   })
 })
