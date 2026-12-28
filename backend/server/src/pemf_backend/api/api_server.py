@@ -7456,7 +7456,7 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
             ceviri.t("pdf.ai.rapor"),
             ceviri.t("pdf.ai.ozetArastirma") if _arastirma else ceviri.t("pdf.ai.ozet"),  # BG62
             ceviri.t("pdf.ai.dipnot"),
-            **rapor_kurum_alani(kurum),
+            **rapor_kurum_alani(kurum, request),
         )
 
         # BG21: hasta + analiz günü (+ kayıt no: aynı gün ikinci analiz)

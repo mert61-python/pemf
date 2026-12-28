@@ -109,6 +109,33 @@ def test_ai_analysis_pdf_carries_the_clinic_name(analiz):  # noqa: F811
         assert CLINIC in d[0].get_text()
 
 
+@pytest.mark.parametrize(
+    "path", ["export_pdf?session_ids={sid}", "export_patient_pdf?patient_name=Pamuk", "/api/ai/log/{aid}/pdf"]
+)
+def test_real_pdf_carries_the_name_for_the_vet_and_never_for_the_pet_owner(routes, o, analiz, path):  # noqa: F811
+    """Uç + üretici + PDF gerçek. Aynı bilgisayarı iki profil kullanabilir: kayıtlı klinik adı hayvan sahibinin raporuna düşmez."""
+    from pemf_backend.api import api_server
+    from pemf_backend.api import history_router as hr
+
+    api_server.app.dependency_overrides[hr.get_pdf_gen] = lambda: o.g
+    url = path.format(sid=_seans(o), aid=analiz[1])
+    url = url if url.startswith("/") else f"/api/history/{url}"
+
+    def _text(profile, name=""):
+        ask = f"{url}{'&' if '?' in url else '?'}kurum={name}" if name else url
+        r = routes.c.get(ask, headers={"X-PEMF-Profil": profile} if profile else {})
+        assert r.status_code == 200 and r.content.startswith(b"%PDF"), r.text[:300]
+        with fitz.open(stream=r.content, filetype="pdf") as d:
+            return d[0].get_text()
+
+    assert CLINIC in _text("veterinarian", CLINIC)
+    assert CLINIC not in _text("pet_owner")
+    routes.settings.save_settings({"clinic_name": CLINIC})
+    assert CLINIC in _text("veterinarian")
+    assert CLINIC in _text(None), "profil bildirmeyen eski istemci bugünkü gibi"
+    assert CLINIC not in _text("pet_owner")
+
+
 # ── AI Pro seansında veteriner adı ──────────────────────────────────────────────────────────────────────────────────────
 
 

@@ -5,10 +5,11 @@ import os
 import tempfile
 import threading
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from pemf_backend.common.path_utils import get_app_data_directory
+from pemf_backend.database.profile import EV_SAHIBI, istek_profili
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 logger = logging.getLogger("SettingsRouter")
@@ -67,10 +68,12 @@ def load_settings() -> dict:
 KURUM_ADI_AZAMI = 120
 
 
-def rapor_kurum_alani(kurum: str = "") -> dict:
+def rapor_kurum_alani(kurum: str = "", request: Request | None = None) -> dict:
     """DS-07 (INC-A-55): rapor üreticisine verilecek `{"kurum": ad}` — istekteki ad (açık hesabın kliniği / kurumu), yoksa kayıtlı
-    `clinic_name`; ikisi de yoksa `{}` (başlık bugünkü gibi). Boşluk ve denetim karakterleri temizlenir. ASLA fırlatmaz: ayar
-    okunamaması raporu engellemez."""
+    `clinic_name`; ikisi de yoksa `{}` (başlık bugünkü gibi). Hayvan sahibi profilinin raporu adsızdır: aynı bilgisayarda kayıtlı kliniğin
+    adı onun belgesine düşmez. Boşluk ve denetim karakterleri temizlenir. ASLA fırlatmaz: ayar okunamaması raporu engellemez."""
+    if istek_profili(request) == EV_SAHIBI:
+        return {}
 
     def _temiz(ad) -> str:
         return " ".join("".join(c if c.isprintable() else " " for c in str(ad or "")).split())[:KURUM_ADI_AZAMI].strip()

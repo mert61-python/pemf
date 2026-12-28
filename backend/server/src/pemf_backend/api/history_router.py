@@ -277,7 +277,7 @@ def export_pdf(
         out_path = str(tmp_dir / f"report_{id_list[0]}_{int(time.time() * 1000)}.pdf")
 
         pdf_path = pdf_gen.generate_session_report(
-            session_ids=id_list, output_path=out_path, **rapor_kurum_alani(kurum)
+            session_ids=id_list, output_path=out_path, **rapor_kurum_alani(kurum, request)
         )
 
         if _masaustune_yazilir_mi(kaydet, request):
@@ -471,6 +471,7 @@ def export_patient_pdf(
     kurum: str = "",
     patient_uuid: str | None = Query(None, min_length=1, max_length=200, description="Hastanın kimliği"),
     pdf_gen=Depends(get_pdf_gen),
+    request: Request = None,
 ):
     """Belirli bir hasta için genel PDF raporu oluşturup indir.
 
@@ -486,7 +487,7 @@ def export_patient_pdf(
         out_path = str(tmp_dir / f"patient_report_{int(time.time() * 1000)}.pdf")
 
         pdf_path = pdf_gen.generate_patient_report(
-            patient_name=patient_name, output_path=out_path, **patient, **rapor_kurum_alani(kurum)
+            patient_name=patient_name, output_path=out_path, **patient, **rapor_kurum_alani(kurum, request)
         )
 
         return FileResponse(
