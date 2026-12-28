@@ -8,7 +8,7 @@
  *        React.lazy'nin `import()` adımı (platform: jest dinamik içe aktarmayı çalıştıramaz — aşağıda).
  * GERÇEK: PemfApp + AuthGate + MainRouter + erişim kuralları (config/access) + ErrorBoundary + Suspense + tembel fabrikaların modül/ad eşlemesi.
  */
-jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(() => Promise.resolve(null)) }));
+jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(() => Promise.resolve(null)), apiGet: jest.fn(() => Promise.resolve(null)) }));
 const mockClearReportCache = jest.fn(async () => undefined);
 jest.mock("@/services/reportCache", () => ({ clearReportCache: () => mockClearReportCache() }));
 let mockAuth: Record<string, unknown> = {};

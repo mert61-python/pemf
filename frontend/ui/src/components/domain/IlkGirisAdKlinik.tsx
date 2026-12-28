@@ -7,14 +7,18 @@
  * hesap alanları: first_name / last_name / full_name / clinic_name | institution). INC-E-34 (3) (E-G5b-5-3): ad alanları YALNIZ ad ön
  * doldurulandan farklıysa yazılır — `adiBol` son sözcüğü soyad sayar; Ayarlar'da ayrı girilmiş birleşik soyad ("Kaya Demir") yalnız klinik
  * yazıldı diye bölünüp bozulmasın. Yazılacak bir şey yoksa sunucuya gidilmez, kart kapanır.
+ * Tasarım (s. 79): tek satır — «Yaz» formu satırın altında açar.
  * Bağlayan için: `adKlinikSorulsunMu(profil, kip, atlandi)` + `adKlinikAtlandiMi()` + `<IlkGirisAdKlinik onBitti={…} />`.
  */
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import type { TextInput } from "react-native";
+import { Check, Pencil, UserRound } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
-import { Card } from "@/components/ui/Card";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { LaunchNotice } from "@/components/ui/LaunchNotice";
+import { Notice } from "@/components/ui/Notice";
+import { TextField } from "@/components/ui/TextField";
 import { useAcikForm } from "@/ogretici/acikForm";
 import { updateProfile } from "@/services/supabaseAuth";
 import type { UserMode } from "@/context/UserModeContext";
@@ -51,7 +55,13 @@ export function adiBol(tam: string): { first_name: string; last_name: string } {
 /** Karşılaştırma / kayıt biçimi: baş-son boşluk atılır, iç boşluklar teke iner. */
 const tekBosluk = (s: string): string => s.trim().replace(/\s+/g, " ");
 
-export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; profil?: ProfilAlanlari | null; onBitti: () => void }) {
+export function IlkGirisAdKlinik({ kip, profil, visible = true, onBitti }: {
+  kip: UserMode;
+  profil?: ProfilAlanlari | null;
+  /** Açılış ekranı mı; değilse satır çizilmez, yazılanlar durur. */
+  visible?: boolean;
+  onBitti: () => void;
+}) {
   const { t } = useTranslation();
   const arastirma = kip === "researcher";
   const p = profil ?? {};
@@ -73,6 +83,7 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
     if (!kurumElle.current) setKurum(profilKurumu);
   }, [profilKurumu]);
   useAcikForm(ad !== profilAdi || kurum !== profilKurumu); // DA-34: yazılan ad / klinik tanıtımla sorulmadan silinmez
+  const [formAcik, setFormAcik] = useState(false);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   // PUI-7 a: ad kutusunda "İleri" klinik / kurum kutusuna geçer (Android'de odak JS'ten yönetilmezse klavye kapanıyordu).
@@ -106,52 +117,33 @@ export function IlkGirisAdKlinik({ kip, profil, onBitti }: { kip: UserMode; prof
     onBitti();
   };
 
+  if (!visible) return null;
+  const kurumEtiketi = arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi");
   return (
-    <Card style={styles.kart}>
-      <Text style={styles.baslik}>{(arastirma ? t("ayarlar.ilkGiris.baslikArastirma") : t("ayarlar.ilkGiris.baslik"))}</Text>
-      {/* INC-E-34 (3) (PUI-5 / BK-2): yol Ayarlar'daki GERÇEK bölüm adını söyler ("Hesap ve klinik" / "Hesap ve kurum" — B5 bölüm etiketi). */}
-      <Text style={styles.aciklama}>
-        {t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
-      </Text>
-      <Text style={styles.etiket}>{t("ayarlar.ilkGiris.adEtiketi")}</Text>
-      <TextInput style={styles.giris} value={ad} accessibilityLabel={t("ayarlar.ilkGiris.adEtiketi")}
-        // BG74: yazmaya başlayınca eski uyarı kalkar ("Adınızı yazın…" yazılmış adın altında kırmızı duruyordu).
-        onChangeText={(v) => { adElle.current = true; setAd(v); setHata(""); }}
-        placeholder={t("ayarlar.ilkGiris.adYer")} placeholderTextColor={colors.textSubtle} returnKeyType="next"
-        submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
-      <Text style={styles.etiket}>{(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}</Text>
-      <TextInput ref={kurumKutusu} style={styles.giris} value={kurum} onChangeText={(v) => { kurumElle.current = true; setKurum(v); }}
-        accessibilityLabel={(arastirma ? t("ayarlar.ilkGiris.kurumEtiketi") : t("ayarlar.ilkGiris.klinikEtiketi"))}
-        placeholder={(arastirma ? t("ayarlar.hesap.kurumOrnek") : t("ayarlar.hesap.klinikAdi"))} placeholderTextColor={colors.textSubtle}
-        returnKeyType="done" onSubmitEditing={() => void kaydet()} />
-      {hata ? <Text style={styles.hata} testID="ilk-giris-hata">{hata}</Text> : null}
-      <View style={styles.satir}>
-        <TouchableOpacity style={styles.birincil} onPress={() => void kaydet()} disabled={mesgul} testID="ilk-giris-kaydet"
-          accessibilityRole="button" accessibilityLabel={t("ayarlar.kaydet")}>
-          <Text style={styles.birincilMetin}>{mesgul ? t("ayarlar.kaydediliyor") : t("ayarlar.kaydet")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.ikincil} onPress={() => void atla()} disabled={mesgul} testID="ilk-giris-atla"
-          accessibilityRole="button" accessibilityLabel={t("ayarlar.ilkGiris.simdiDegil")}>
-          <Text style={styles.ikincilMetin}>{t("ayarlar.ilkGiris.simdiDegil")}</Text>
-        </TouchableOpacity>
-      </View>
-    </Card>
+    <LaunchNotice
+      icon={<UserRound />}
+      title={arastirma ? t("ayarlar.ilkGiris.baslikArastirma") : t("ayarlar.ilkGiris.baslik")}
+      // INC-E-34 (3) (PUI-5 / BK-2): yol Ayarlar'daki GERÇEK bölüm adını söyler ("Hesap ve klinik" / "Hesap ve kurum" — B5 bölüm etiketi).
+      text={t("ayarlar.ilkGiris.aciklama", { bolum: arastirma ? t("ayarlar.bolum.hesapKurum") : t("ayarlar.bolum.hesapKlinik") })}
+      dismiss={{ label: t("ayarlar.ilkGiris.simdiDegil"), onPress: () => void atla(), disabled: mesgul, testID: "ilk-giris-atla" }}
+      action={formAcik ? undefined : (
+        <Button label={t("ayarlar.ilkGiris.yaz")} icon={<Pencil />} variant="secondary" size="sm" onPress={() => setFormAcik(true)} testID="ilk-giris-ac" />
+      )}
+      testID="ilk-giris"
+    >
+      {formAcik ? (
+        <>
+          <TextField label={t("ayarlar.ilkGiris.adEtiketi")} value={ad}
+            // BG74: yazmaya başlayınca eski uyarı kalkar ("Adınızı yazın…" yazılmış adın altında kırmızı duruyordu).
+            onChangeText={(v) => { adElle.current = true; setAd(v); setHata(""); }}
+            placeholder={t("ayarlar.ilkGiris.adYer")} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kurumKutusu.current?.focus()} />
+          <TextField label={kurumEtiketi} inputRef={kurumKutusu} value={kurum} onChangeText={(v) => { kurumElle.current = true; setKurum(v); }}
+            placeholder={arastirma ? t("ayarlar.hesap.kurumOrnek") : t("ayarlar.hesap.klinikAdi")} returnKeyType="done" onSubmitEditing={() => void kaydet()} />
+          {hata ? <Notice tone="danger" text={hata} testID="ilk-giris-hata" /> : null}
+          <Button label={mesgul ? t("ayarlar.kaydediliyor") : t("ayarlar.kaydet")} accessibilityLabel={t("ayarlar.kaydet")} icon={<Check />}
+            onPress={() => void kaydet()} disabled={mesgul} testID="ilk-giris-kaydet" />
+        </>
+      ) : null}
+    </LaunchNotice>
   );
 }
-
-const styles = StyleSheet.create({
-  kart: { gap: spacing.sm, width: "100%", maxWidth: 520, alignSelf: "center" },
-  baslik: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  aciklama: { color: colors.textMuted, fontSize: typography.body },
-  etiket: { color: colors.textSubtle, fontSize: typography.small, fontWeight: "600", marginTop: spacing.xs },
-  giris: {
-    borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: touch.min,
-    fontSize: typography.body, backgroundColor: colors.bgAlt, color: colors.text,
-  },
-  hata: { color: colors.danger, fontSize: typography.small },
-  satir: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm, flexWrap: "wrap" },
-  birincil: { minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radius.md, backgroundColor: colors.primary, justifyContent: "center" },
-  birincilMetin: { color: colors.white, fontWeight: "800", fontSize: typography.body },
-  ikincil: { minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, justifyContent: "center" },
-  ikincilMetin: { color: colors.textMuted, fontWeight: "700", fontSize: typography.body },
-});

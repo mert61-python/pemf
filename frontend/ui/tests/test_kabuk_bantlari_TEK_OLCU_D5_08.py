@@ -18,16 +18,18 @@ _KOK = kok()
 
 
 def _kabuk_bantlari() -> dict[str, Path]:
-    """AppShell'in ÇİZDİĞİ her `<XBanner />` / `<XBandi />` → bileşen dosyası (AppShell'in kendi import'undan çözülür; liste
-    elle yazılmaz — yeni bant eklenince kapıya kendiliğinden girer)."""
+    """Kabuğun (AppShell) ve açılış ekranının üst satırlarını dizen `PemfApp`in ÇİZDİĞİ her `<XBanner />` / `<XBandi />` → bileşen dosyası
+    (dosyanın kendi import'undan çözülür; liste elle yazılmaz — yeni bant eklenince kapıya kendiliğinden girer)."""
     from pemf_testkit.c_soyucu import c_soy
 
-    shell = c_soy((_KOK / "frontend" / "ui" / "src" / "components" / "ui" / "AppShell.tsx").read_text(encoding="utf-8"))
-    importlar = dict(re.findall(r'import\s*\{\s*(\w+)\s*\}\s*from\s*"@/([^"]+)"', shell))
+    src = _KOK / "frontend" / "ui" / "src"
     out = {}
-    for ad in sorted(set(re.findall(r"<(\w+(?:Banner|Bandi))\b", shell))):
-        assert ad in importlar, f"AppShell {ad} çiziyor ama import yolu çözülemedi"
-        out[ad] = _KOK / "frontend" / "ui" / "src" / (importlar[ad] + ".tsx")
+    for dosya in (src / "components" / "ui" / "AppShell.tsx", src / "PemfApp.tsx"):
+        kod = c_soy(dosya.read_text(encoding="utf-8"))
+        importlar = dict(re.findall(r'import\s*\{\s*(\w+)\s*\}\s*from\s*"@/([^"]+)"', kod))
+        for ad in sorted(set(re.findall(r"<(\w+(?:Banner|Bandi))\b", kod))):
+            assert ad in importlar, f"{dosya.name} {ad} çiziyor ama import yolu çözülemedi"
+            out[ad] = src / (importlar[ad] + ".tsx")
     return out
 
 
@@ -38,7 +40,7 @@ def test_KRITIK_D5_08_kabuk_bantlari_donanim_olcusunu_TEK_KAYNAKTAN_alir():
     from pemf_testkit.c_soyucu import c_soy
 
     bantlar = _kabuk_bantlari()
-    assert len(bantlar) >= 6, f"VAKUM: AppShell'de yalnız {sorted(bantlar)} bant bulundu"
+    assert len(bantlar) >= 6, f"VAKUM: kabukta yalnız {sorted(bantlar)} bant bulundu"
     ihlal, olcu_kullanan = [], []
     for ad, yol in bantlar.items():
         assert yol.exists(), f"{ad} bileşen dosyası YOK: {yol}"

@@ -18,6 +18,9 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AuthScreen } from "@/screens/AuthScreen";
+import { RecoveryCodeBanner } from "@/components/domain/RecoveryCodeBanner";
+import { LaunchNoticeRow } from "@/components/ui/LaunchNotice";
+import { useKeyboard } from "@/hooks/useKeyboard";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/tembelEkranlar";
 import { lazyScreen } from "@/utils/lazyScreen";
@@ -54,9 +57,10 @@ bolumleriKaydet(); // SHP-23 / INC-A-64 (1): öğretici bölümleri tek noktadan
  * Kart içerik akışında (pencere DEĞİL) → kabuğun ACİL DURDUR'u her an erişilebilir.
  * INC-A-62 (7) (DG-9): cihaz çalışırken / durumu belirsizken / durdurma teyitsizken ve tanıtım açıkken İKİSİ DE ÇİZİLMEZ — en üstte seans
  * kartı ve Durdur kalır (Y562 karar 6); durum geçince kart geri gelir.
+ * Tasarım s. 10, 79, 113: yalnız profilin AÇILIŞ ekranında çizilir (`visible`); bileşen öteki ekranlarda da kurulu kalır → yazılan ad silinmez.
  */
 /** Dışa açık YALNIZ test için (`__tests__/PemfApp.G81.ilkAcilisSirasi`). */
-export function IlkAcilisSirasi() {
+export function IlkAcilisSirasi({ visible = true }: { visible?: boolean }) {
   const { userMode } = useUserMode();
   const { session } = useAuth();
   const [atlandi, setAtlandi] = useState<boolean | null>(null);
@@ -78,8 +82,19 @@ export function IlkAcilisSirasi() {
   if (!userMode || tanitimAcik || engel === "gercekSuruyor" || engel === "teyitsiz") return null;
   const adSor = profil !== undefined && atlandi === false && !bitenler.includes(userMode) && adKlinikSorulsunMu(profil, userMode, false);
   // key: profil yerinde değişince (Y339) kart yeniden kurulur — klinik kutusuna yazılan ad "Kurumunuz" kutusuna taşınmaz.
-  if (adSor) return <IlkGirisAdKlinik key={userMode} kip={userMode} profil={profil} onBitti={() => setBitenler((b) => [...b, userMode])} />;
-  return atlandi === null ? null : <TanitimOnerisi />;
+  if (adSor) return <IlkGirisAdKlinik key={userMode} kip={userMode} profil={profil} visible={visible} onBitti={() => setBitenler((b) => [...b, userMode])} />;
+  return atlandi === null || !visible ? null : <TanitimOnerisi />;
+}
+
+/** İlk açılış satırları (tasarım s. 10, 79, 113, 146): yedek anahtarı + ad / kurum ya da tanıtım, yan yana ve yalnız profilin açılış ekranında. */
+function LaunchNotices({ visible }: { visible: boolean }) {
+  const { acik: keyboardOpen } = useKeyboard();
+  return (
+    <LaunchNoticeRow>
+      <RecoveryCodeBanner visible={visible} klavyeAcik={keyboardOpen} />
+      <IlkAcilisSirasi visible={visible} />
+    </LaunchNoticeRow>
+  );
 }
 
 /** DA-26: telefon bildirimine dokunuş → ekran (`AppNavProvider`'ın içinde olmalı; hiçbir şey çizmez). */
@@ -164,7 +179,7 @@ function MainRouter() {
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <OgreticiKatmani>
     <AppShell activeRoute={effectiveRoute} onRouteChange={setActiveRoute}>
-      <IlkAcilisSirasi />
+      <LaunchNotices visible={effectiveRoute === acilis} />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
           (tüm uygulama beyaz-ekrana düşmez). key={route} → route değişince boundary sıfırlanır.
           ⚠️ Y339 (GY-B6, sahip 26-11): anahtar PROFİL + rota. Kabuktaki profil menüsü profili YERİNDE değiştirir; anahtar yalnız rota

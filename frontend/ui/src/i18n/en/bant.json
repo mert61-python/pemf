@@ -9,6 +9,7 @@
     "varsayilanSebep": "The medical record database is not ready; a new session cannot be started."
   },
   "kurtarma": {
+    "aciklamaKisa": "If the computer fails, your records open only with this key.",
     "aciklamaSade": "If this computer fails, your records can only be opened with this backup key (recovery code); keep a copy outside this computer.",
     "baslik": "Keep a backup key for your records",
     "dogrula": "Confirm",

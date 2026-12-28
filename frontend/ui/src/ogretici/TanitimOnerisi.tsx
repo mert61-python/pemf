@@ -5,53 +5,41 @@
  * sürerken / mandal kuruluyken [Başla] SOLUK + nedeni ("Seans bitince açılır") — tanıtım açılmaz (şart 2, kabul (3)). [Başla] ilk açılış
  * olduğu için DIL-3 dil sorusuyla başlar. Yeri: ilk açılış sırasının TEK yeri `PemfApp` (UX-020 → bu kart).
  */
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { GraduationCap } from "lucide-react-native";
 
-import { Card } from "@/components/ui/Card";
-import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { LaunchNotice } from "@/components/ui/LaunchNotice";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { engelMetni } from "@/ogretici/engelMetni";
 import { useOgretici } from "@/ogretici/OgreticiContext";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 export function TanitimOnerisi() {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const o = useOgretici();
   if (!o || !o.oneriGoster) return null;
-  const engelli = !!o.engel;
   return (
-    <View style={styles.kap} testID="ogretici-oneri">
-    <Card style={styles.kart}>
-      <Text style={styles.baslik}>{t("ogretici.oneri.baslik")}</Text>
-      <Text style={styles.aciklama}>{t("ogretici.oneri.aciklama")}</Text>
-      {o.engel ? (
-        <Text style={styles.engel} testID="ogretici-oneri-engel">
-          {engelMetni(t, o.engel)}
-        </Text>
-      ) : null}
-      <View style={styles.satir}>
-        <TouchableOpacity style={[styles.birincil, engelli && styles.soluk]} disabled={engelli} testID="ogretici-oneri-basla"
-          accessibilityRole="button" accessibilityState={{ disabled: engelli }} onPress={() => o.baslat(undefined, { ilkAcilis: true })}>
-          <Text style={styles.birincilYazi}>{t("ogretici.oneri.basla")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.ikincil} onPress={o.oneriyiKapat} accessibilityRole="button" testID="ogretici-oneri-sonra">
-          <Text style={styles.ikincilYazi}>{t("ogretici.oneri.sonra")}</Text>
-        </TouchableOpacity>
-      </View>
-    </Card>
-    </View>
+    <LaunchNotice
+      icon={<GraduationCap />}
+      title={t("ogretici.oneri.baslik")}
+      text={t("ogretici.oneri.aciklama")}
+      dismiss={{ label: t("ogretici.oneri.sonra"), onPress: o.oneriyiKapat, testID: "ogretici-oneri-sonra" }}
+      action={
+        <Button label={t("ogretici.oneri.basla")} variant="secondary" size="sm" disabled={!!o.engel} testID="ogretici-oneri-basla"
+          onPress={() => o.baslat(undefined, { ilkAcilis: true })} />
+      }
+      testID="ogretici-oneri"
+    >
+      {o.engel ? <Text style={s.reason} testID="ogretici-oneri-engel">{engelMetni(t, o.engel)}</Text> : null}
+    </LaunchNotice>
   );
 }
 
-const styles = StyleSheet.create({
-  kap: { width: "100%", maxWidth: 520, alignSelf: "center", marginBottom: spacing.md },
-  kart: { gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: typography.subtitle, fontWeight: "800" },
-  aciklama: { color: colors.textMuted, fontSize: typography.body },
-  engel: { color: colors.warning, fontSize: typography.body, fontWeight: "700" },
-  satir: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  birincil: { minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radius.md, backgroundColor: "#6d28d9", justifyContent: "center" },
-  birincilYazi: { color: colors.white, fontWeight: "800", fontSize: typography.body },
-  soluk: { opacity: 0.45 },
-  ikincil: { minHeight: touch.min, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, justifyContent: "center" },
-  ikincilYazi: { color: colors.textMuted, fontWeight: "700", fontSize: typography.body },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    reason: { color: colors.warn, fontSize: d.type.small },
+  });
