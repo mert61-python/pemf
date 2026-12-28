@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, View, TouchableOpacity, ActivityIndicator } from "react-native";
 import { PlusCircle, Search, User, CheckCircle, Edit, Trash2, Activity, Check } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
@@ -34,7 +34,7 @@ import {
   silinmeyecekNotu,
   baskaHekimSilmeMetni,
 } from "@/utils/patientScope";
-import { aramaEslesir } from "@/utils/aramaNormalize";
+import { splitBySearch } from "@/utils/searchTier";
 import { useCokluSecim } from "@/hooks/useCokluSecim";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
@@ -485,10 +485,9 @@ export function PatientScreen() {
   // ⚠️ Oturum yokken 0: sahiplik kıyaslanamıyorken "hepsi benim" demek yanlış olurdu.
   const mineCount = myEmail ? patients.filter((p) => inScope(p, "mine", myEmail)).length : 0;
   // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek" kaydı
-  // "ipek" ile ARANDIĞINDA bulunamıyordu (I→i de 'ı' vermiyordu). Tek kaynak: aramaEslesir.
-  const matchedPatients = scopedPatients.filter(
-    (p) => aramaEslesir(p.name, search) || aramaEslesir(p.owner, search),
-  );
+  // "ipek" ile ARANDIĞINDA bulunamıyordu (I→i de 'ı' vermiyordu). Tek kaynak: `splitBySearch` (BG13: önce tam, altında benzer yazılış).
+  const found = splitBySearch(scopedPatients, search, (p) => [p.name, p.owner]);
+  const matchedPatients = [...found.exact, ...found.similar];
   // PERFORMANS: liste sunucudan SAYFALANMADAN tümüyle geliyor ve ScrollView içinde `.map` ile
   // (sanallaştırma olmadan) render ediliyordu → birkaç yüz hastası olan klinikte her arama
   // tuşunda tüm kartlar yeniden render ediliyor, kaydırma takılıyordu. Backend'de sayfalama ucu
@@ -499,6 +498,7 @@ export function PatientScreen() {
   useEffect(() => { setVisibleCount(PAGE); }, [search, scope]);
   const filteredPatients = matchedPatients.slice(0, visibleCount);
   const hiddenCount = matchedPatients.length - filteredPatients.length;
+  const groups = [filteredPatients.slice(0, found.exact.length), filteredPatients.slice(found.exact.length)];
   // YS2 e (B8, YG2 25-11): profilin TOPLAM kayıt sayısı ("2 hasta"); arama / kapsam süzgeci varsa "x / y hasta gösteriliyor".
   // Araştırmada "örnek". Kimliksizken (kayıt gösterilmez, Y103) sayı da yazılmaz.
   const arastirmaSayaci = !!isResearcher || userMode === "researcher";
@@ -814,8 +814,13 @@ export function PatientScreen() {
               testID="hasta-secim-cubugu"
             />
           ) : null}
+          {groups.map((group, similar) => group.length === 0 ? null : (
+          <Fragment key={similar}>
+          {similar ? (
+            <Text style={styles.sayac} accessibilityRole="header" testID="hasta-benzer">{t("hasta.liste.benzerYazilis")}</Text>
+          ) : null}
           <ResponsiveGrid minItemWidth={340}>
-            {filteredPatients.map((p) => (
+            {group.map((p) => (
               // key olarak p.id (idx değil) — silme/eklemede doğru DOM diff.
               <Card key={p.id || p.name} style={styles.patientCard}>
                 <View style={styles.cardHeader}>
@@ -902,6 +907,8 @@ export function PatientScreen() {
               </Card>
             ))}
           </ResponsiveGrid>
+          </Fragment>
+          ))}
           </>
         )}
 

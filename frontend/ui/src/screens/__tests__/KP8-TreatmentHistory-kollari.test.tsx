@@ -32,7 +32,7 @@ jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: 
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Edit3 } from "lucide-react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
@@ -86,10 +86,14 @@ it("arama hasta notunda ve seans tarihinde de eşleşir", async () => {
   expect(u.queryByText("Boncuk")).toBeNull();
 });
 
-it("eşleşme yok: yüklenmemiş sayfa varsa 'yüklenenlerde yok', yoksa 'aramayla eşleşen yok'", async () => {
+it("eşleşme yok: aramanın devamı varsa 'yüklenenlerde yok', yoksa 'aramayla eşleşen yok'", async () => {
   const u = await ekran(sayfa(1, 50));
+  // Sunucu bütün klinikte bulur; ilk 50 sonuç başka hekimin ("Benim Seanslarım"da görünmez), devamı var.
+  mockApiGet.mockImplementation(async (yol: string) =>
+    yol.includes("q=") ? sayfa(100, 50).map((x) => ({ ...x, patient_name: "zzz-kp8-yok", operator_email: "baska@x.com" })) : []);
   await ara(u, "zzz-kp8-yok");
-  expect(u.getByText(T("seans.gecmis.eslesmeYok"))).toBeTruthy();
+  expect(u.queryByText(T("seans.gecmis.eslesmeYok"))).toBeNull(); // BG8: sunucu yanıtı gelmeden "yok" denmez
+  await waitFor(() => expect(u.getByText(T("seans.gecmis.eslesmeYok"))).toBeTruthy());
   u.unmount();
   const u2 = await ekran(sayfa(1, 3));
   await ara(u2, "zzz-kp8-yok");

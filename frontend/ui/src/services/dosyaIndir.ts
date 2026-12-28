@@ -43,8 +43,13 @@ function serverFileName(disposition: string | null | undefined, fallback: string
 
 /** BG88: sunucunun yazdığı neden ("Diskte yer yok …") varsa o, yoksa durum kodlu genel ileti gösterilir. */
 async function failureReason(body: () => Promise<unknown>, otherwise: string): Promise<string> {
-  const reply = (await body().catch(() => null)) as { detail?: unknown } | null;
-  return typeof reply?.detail === "string" && reply.detail ? reply.detail : otherwise;
+  try {
+    const reply = (await body()) as { detail?: unknown } | null;
+    if (typeof reply?.detail === "string" && reply.detail) return reply.detail;
+  } catch {
+    // gövde okunamadı → genel ileti
+  }
+  return otherwise;
 }
 
 /** BG92: aynı dosya inerken ya da ineli bir saniye olmamışken gelen ikinci basış yok sayılır (çift dokunuş iki PDF bırakıyordu). */

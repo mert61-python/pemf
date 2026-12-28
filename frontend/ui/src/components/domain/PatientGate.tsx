@@ -15,7 +15,7 @@
  *      "patients" rotası eklendiği için üç profilde de bu ekran mevcuttur.
  *   4. Seçim oturum boyunca korunur (AppNavContext) → her modülde yeniden sorulmaz.
  */
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ChevronDown, PawPrint, Plus, Search, X } from "lucide-react-native";
 
@@ -29,7 +29,7 @@ import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
 import { apiGet } from "@/services/apiClient";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { IconButton } from "@/components/ui/IconButton";
-import { aramaEslesir } from "@/utils/aramaNormalize";
+import { splitBySearch } from "@/utils/searchTier";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
 import { profilSozlugu } from "@/utils/profilSozlugu";
@@ -101,12 +101,11 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
 
   // ⚠️ DENETİM 2026-08-17: ham `toLowerCase()` Türkçe'de İ→'i'+U+0307 ürettiği için "İpek" kaydı
   // "ipek" ile aranınca "Eşleşme yok." veriyordu. (Arama BOŞKEN tam liste gösterilip seçtirildiği
-  // için hasta ULAŞILAMAZ değildi — kırık olan arama kısayoluydu.) Tek kaynak: aramaEslesir.
+  // için hasta ULAŞILAMAZ değildi — kırık olan arama kısayoluydu.) Tek kaynak: `splitBySearch` (BG13: önce tam, altında benzer yazılış).
   const kapsamli = (liste ?? []).filter((h) => inScope(h, kapsam, myEmail));
   // UX-105: seçili (son kullanılan) hasta başta; kalan sıra sunucunun (yeniden eskiye) AYNEN.
-  const suzulmus = kapsamli
-    .filter((h) => aramaEslesir(h.name, ara))
-    .sort((a, b) => Number(b.id === selectedPatient?.id) - Number(a.id === selectedPatient?.id));
+  const sirali = kapsamli.sort((a, b) => Number(b.id === selectedPatient?.id) - Number(a.id === selectedPatient?.id));
+  const bulunan = splitBySearch(sirali, ara, (h) => [h.name]);
 
   return (
     <View style={{ gap: spacing.sm }}>
@@ -126,14 +125,18 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
               placeholder={t("hasta.kapi.araYer")} placeholderTextColor={colors.textSubtle}
               accessibilityLabel={t("hasta.kapi.araEtiketi")} />
           )}
-          {suzulmus.length === 0 ? (
+          {bulunan.exact.length + bulunan.similar.length === 0 ? (
             <Text style={styles.not}>{!myEmail ? kimlikIstemi(kimlikIstemiMetni(), op?.kimlikDbOkunamiyor) : ara.trim() ? t("hasta.kapi.eslesmeYok") : S.bos}</Text>
           ) : (
             <ScrollView style={telefon ? styles.listeKutuTamBoy : styles.listeKutu} nestedScrollEnabled testID="hasta-secici-liste">
-              {suzulmus.map((h) => {
+              {[...bulunan.exact, ...bulunan.similar].map((h) => {
                 const sahip = sahipYazisi(t, h.owner, profil); // BG2: aynı adlı iki hayvan sahibiyle ayrılır (sesli okumada da)
                 return (
-                  <TouchableOpacity key={h.id} style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
+                  <Fragment key={h.id}>
+                  {h === bulunan.similar[0] ? (
+                    <Text style={styles.benzer} accessibilityRole="header" testID="hasta-secici-benzer">{t("hasta.liste.benzerYazilis")}</Text>
+                  ) : null}
+                  <TouchableOpacity style={[styles.satirOge, telefon && styles.satirOgeTelefon]} onPress={() => sec(h)}
                     accessibilityRole="button" accessibilityLabel={[t("hasta.kapi.secEtiketi", { name: h.name }), sahip].filter(Boolean).join(", ")}>
                     <View style={styles.ogeMetin}>
                       <Text style={styles.ogeAd} numberOfLines={1}>{h.name}</Text>
@@ -141,6 +144,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
                     </View>
                     {h.species ? <Text style={styles.ogeTur}>{h.species}</Text> : null}
                   </TouchableOpacity>
+                  </Fragment>
                 );
               })}
             </ScrollView>
@@ -299,6 +303,7 @@ const styles = StyleSheet.create({
   satirOge: { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
               paddingVertical: rs(9), paddingHorizontal: spacing.md, minHeight: touch.min,
               borderBottomWidth: 1, borderBottomColor: colors.border },
+  benzer: { color: colors.textMuted, fontSize: rf(12), fontWeight: "600", paddingTop: spacing.sm, paddingHorizontal: spacing.md },
   ogeMetin: { flex: 1 },
   ogeAd: { color: colors.text, fontSize: rf(13), fontWeight: "600" },
   ogeTur: { color: colors.textSubtle, fontSize: rf(11) },

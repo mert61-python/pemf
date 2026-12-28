@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 112
+   "dosyaSayisi": 113
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1967,6 +1967,17 @@
    "not": ""
   },
   "frontend/ui/src/utils/aramaNormalize.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/searchTier.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -4502,7 +4513,7 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "metin": "/history/?{{deger1}}",
      "gerekce": "API yolu (sunucuya giden) — metin değil",
      "turler": [
       "cagri"
@@ -5265,6 +5276,17 @@
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
   "frontend/ui/src/hooks/useCokluSecim.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useDebouncedValue.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
