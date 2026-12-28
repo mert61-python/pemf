@@ -1088,14 +1088,12 @@ where
         }
     }
     let masaustu: Vec<PathBuf> = MASAUSTU_ALT.iter().map(|alt| alt.iter().fold(home.to_path_buf(), |d, p| d.join(p))).collect();
-    // Backend kullanıcı Masaüstü'nü bulamazsa yedeği ortak Masaüstü'ne yazar (`api_server._yedegi_masaustune_yaz`).
-    let ortak = getenv("PUBLIC").filter(|v| !v.trim().is_empty()).map(|v| PathBuf::from(v).join("Desktop"));
     for d in &masaustu {
         if klasorde_ad_var_mi(d, |ad| ad.starts_with(MASAUSTU_CSV_ON) && ad.ends_with(".csv")) {
             yerler.push(("masaustu_csv", d.clone()));
         }
     }
-    for d in masaustu.into_iter().chain(ortak) {
+    for d in masaustu.into_iter().chain(ortak_masaustu(getenv)) {
         if klasorde_ad_var_mi(&d, |ad| ad.ends_with(YEDEK_UZANTISI)) {
             yerler.push(("masaustu_yedek", d));
         }
@@ -1104,6 +1102,12 @@ where
         yerler.push(("yedek", d));
     }
     yerler
+}
+
+/// Backend kullanıcı Masaüstü'nü bulamazsa yedeği ortak Masaüstü'ne yazar (`api_server._yedegi_masaustune_yaz`). Boş `PUBLIC` göreli bir
+/// klasöre (başlatıcının çalışma dizini) baktırmaz.
+fn ortak_masaustu(getenv: impl Fn(&str) -> Option<String>) -> Option<PathBuf> {
+    getenv("PUBLIC").filter(|v| !v.trim().is_empty()).map(|v| PathBuf::from(v).join("Desktop"))
 }
 
 /// Backend'in günlük dosyası — `backend_service.py:80` ile AYNI kural:
@@ -2110,7 +2114,8 @@ mod tests {
             dis_kayit_yerleri_with(&kur, oku, &ev),
             vec![("masaustu_csv", m[1].clone()), ("masaustu_yedek", m[0].clone()), ("masaustu_yedek", genel.join("Desktop"))]
         );
-        assert_eq!(dis_kayit_yerleri_with(&kur, env_from(&[("PUBLIC", " ")]), &ev).len(), 2, "boş PUBLIC göreli klasör aradı");
+        assert_eq!(ortak_masaustu(env_from(&[("PUBLIC", " ")])), None, "boş PUBLIC göreli klasör aradı");
+        assert_eq!(ortak_masaustu(oku), Some(genel.join("Desktop")));
     }
 
     use super::*;
