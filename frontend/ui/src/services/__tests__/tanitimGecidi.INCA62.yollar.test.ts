@@ -19,7 +19,7 @@ const mockTost = jest.fn();
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
 
 const mockIndir = jest.fn(async () => ({ uri: "/tmp/r.pdf", status: 500 }));
-jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", makeDirectoryAsync: jest.fn(async () => undefined), downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(async () => false), shareAsync: jest.fn() }));
 
 import { apiDelete, apiPost } from "@/services/apiClient";

@@ -27,6 +27,7 @@ import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
 import { TanitimOnerisi } from "@/ogretici/TanitimOnerisi";
 import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
+import { clearReportCache } from "@/services/reportCache";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
@@ -210,6 +211,7 @@ function OperatorKapsayici({ children }: { children: React.ReactNode }) {
 }
 
 export function PemfApp() {
+  useEffect(() => void clearReportCache(), []); // görüntüleyicide açıkken uygulama kapandıysa kalan rapor (#84 KVKK)
   return (
     <ErrorBoundary>
       {/* LiveDataProvider EN DIŞTA → discovery/WS login ekranında da aktif (backend erişilebilir).

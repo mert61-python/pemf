@@ -173,14 +173,18 @@
     "zatenSilinmis": "This session has already been deleted — the list was refreshed."
   },
   "indir": {
+    "ac": "Open",
+    "acanYok": "No app on this phone can open PDFs. You can share the file to save or send it.",
     "baslatildi": "Download started: {{safeName}}",
     "hata": "An error occurred during the download.",
+    "hazir": "Report ready",
     "indirildi": "Downloaded: {{safeName}}",
     "indirilemedi": "Could not be downloaded.",
     "indirilemediDurum": "Could not be downloaded ({{status}}).",
     "kaydedilemediDurum": "Could not be saved ({{status}}).",
     "klasoruAc": "📂 Open folder",
     "klasoruAcEtiketi": "Open the Reports folder on this computer",
+    "paylas": "Share",
     "raporlaraKaydedildi": "Saved to the Reports folder: {{ad}} — open it with “📂 Reports folder” in the “Export ▾” menu under History › Sessions.",
     "raporlaraKaydedildiYalin": "Saved to the Reports folder: {{ad}}",
     "sunucuBeklenmeyen": "Could not be saved — the server returned an unexpected response."
