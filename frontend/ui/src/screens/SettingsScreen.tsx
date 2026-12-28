@@ -6,7 +6,8 @@ import { colors, spacing, typography, radius, rf, rs, layoutMax, touch } from "@
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { Save, UserCog, Network, RefreshCcw, Wifi, Search, Link2, Copy, Building2, LogOut, Trash2 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { updateServiceConfig, loadStoredApiToken, setStoredDeviceId } from "@/services/config";
+import { updateServiceConfig, loadStoredApiToken, getStoredDeviceId } from "@/services/config";
+import { deviceConnected } from "@/services/deviceData";
 import { checkHealth, discoverBackend } from "@/services/discovery";
 import { cihazaBaglan, eslesmeMesaji } from "@/services/pairing";
 import { useUserMode } from "@/context/UserModeContext";
@@ -25,7 +26,10 @@ import { ExpandableText } from "@/components/ui/ExpandableText";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { LangCard } from "@/components/domain/LangCard";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
+import { PairingQrCode } from "@/components/domain/PairingQrCode";
+import { openChangeDeviceGuide } from "@/services/pairingState";
 import { dilSecimiGorunur } from "@/i18n";
+import { retentionWording } from "@/utils/retentionWording";
 import { tarihSaatMetni } from "@/utils/dateFormat";
 import {
   disaAktarmaAgHatasiMesaji,
@@ -38,6 +42,10 @@ import { useTranslation } from "react-i18next";
 import { DevModulesCard } from "@/components/domain/DevModulesCard";
 import { TwinCameraCard } from "@/components/domain/TwinCameraCard";
 import { SettingsSections } from "@/components/domain/SettingsSections";
+import { useScrollTo } from "@/context/ScrollToContext";
+import type { Olculebilir } from "@/utils/visibleArea";
+import { appVersion } from "@/services/updates";
+import { useAcikForm } from "@/tutorial/openForm";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { NoticesCard } from "@/components/notice/NoticesCard";
 import { ayarBolumleri, type AyarBolumu } from "@/config/access";
@@ -63,13 +71,15 @@ const YAN_YANA_ESIGI = 640;
 
 export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolumu }) {
   const { t } = useTranslation();
-  const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(baslangicBolumu ?? "hesap");
+  const { navigateTo, kontrolHafizasi, ayarBolumuIste, ayarBolumuIstegiOku } = useAppNav();
+  // DA-26: tek kullanımlık bölüm isteği (bildirime dokunuş → "Yeni cihaz eşleşti") — kurulurken okunur, sonra temizlenir (HistoryScreen deseni).
+  const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu>(() => baslangicBolumu ?? ayarBolumuIstegiOku?.() ?? "hesap");
+  useEffect(() => { ayarBolumuIste?.(null); }, [ayarBolumuIste]);
   const { contentWidth, height: pencereYuksekligi } = useResponsive();
   // SHP-8 c pencere gövdesinin tavanı (modal kaydırılabilirlik kapısı): pencere − kenar boşlukları − SABİT "Kapat" satırı; kısa / yatay telefonda
   // gövde kayar, "Kapat" her zaman görünür (ScrollableModalCard'ın sözleşmesi — o "fade" açar, jsdom'da bitmez; burada "none").
   const tasimaGovdeTavani = Math.max(rs(160), pencereYuksekligi - 6 * spacing.md - touch.min);
   const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
-  const { navigateTo, kontrolHafizasi } = useAppNav();
   // INC-E-29: Ayarlar › Servis → AI Pro (Kabin kalibrasyonu › Servis penceresi B'nin kartında).
   const kabinServisineGit = () => {
     kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro");
@@ -79,7 +89,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // bakım"): bakım / taşıma / saklama kartları UZMAN profillerde (veteriner VEYA araştırma); Ev Sahibi'nde GİZLİ kalır (KVKK).
   // Profiller herkese açık (sahip kararı) → gerçek erişim genişlemez; uçlar profil bilmez. Taşıma ve saklama CİHAZ GENELİDİR.
   const uzmanProfil = isExpert || isResearcher;
-  const { reconnect: liveReconnect, wsConnected, snapshot } = useLiveData();
+  const klinikTelefonuAdi = isExpert ? t("ayarlar.hesap.klinikAcilTelefon") : t("ayarlar.hesap.veterinerTelefonu");
+  const { reconnect: liveReconnect, wsConnected, gercekWsConnected, snapshot } = useLiveData();
   // SHP-8 (a): ESP alt sistemi bilinçli kapalı mı (Ö.4-Y7) — self-test yalnız etkinken.
   const espEtkin = espEtkinMi(snapshot);
   const guardTeardown = useTeardownGuard();
@@ -102,6 +113,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // Bayrak alt pencere AÇILMADAN konur, ikisi de kapanınca kalkar (parola → onay arasında taşıma penceresi bir kare bile geri gelmez).
   const [tasimaGizli, setTasimaGizli] = useState(false);
   // INC-D-68 (Y221): native'de pencere kabuğun ACİL DURDUR'unu örter → sürüşte çizilmez (satır bugün yalnız web'de; koruma pencerede).
+  // BG33: geri yükleme reddinin nedeni pencerede kalır (3 sn'lik ileti kaçıyordu); yeni denemede ve pencere yeniden açılınca silinir.
+  const [tasimaHata, setTasimaHata] = useState("");
   const tasimaKapat = useCallback(() => setTasimaAcik(false), []);
   const tasimaCizilir = useCloseDialogOnDrive(tasimaAcik, tasimaKapat);
   // İşlem BİTİNCE pencere kapanır: sonuç / hata tostu (ToastProvider portalsız, kök içinde) pencerenin karartma perdesinin ALTINDA kalırdı
@@ -115,7 +128,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // hasta adı yerine `[REDACTED]` görüyor ve sebebini hiçbir yerde bulamıyordu.
   interface RetentionDurum {
     // D2.58 (B-3.90): pending null = sayılamadı (DB hatası) — "0 bekleyen" yalanı yok; ekran söyler, onay düğmesi çıkmaz.
-    days: number; configured: boolean; acknowledged: boolean; pending: number | null; default: number;
+    // DS-10: süre SABİT 5 yıl (`days` bilgi). `needsDecision`: karar bekleyen bir iş var — kart yalnız o zaman çizilir.
+    days: number; needsDecision?: boolean; acknowledged: boolean; pending: number | null;
     // D2.55 · A-09: onay süreye ve maskeleme kapsamına bağlı. Kayıtlı ama geçersiz onay (süre/kapsam değişti) → approvalStale.
     approvedDays?: number | null; approvedCount?: number | null; approvalStale?: boolean;
     // D2.54 · A-06: 5 yıl inaktif hasta anonimleştirmesi — onay yoksa bekleyen sayı (sayılamazsa null) gösterilir, operatör onaylar.
@@ -130,6 +144,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const [retention, setRetention] = useState<RetentionDurum | null>(null);
   const [retMesgul, setRetMesgul] = useState(false);
 
+  const retentionText = retentionWording(isResearcher, retention?.days ?? 0); // BG61
   const retentionYukle = useCallback(async () => {
     const r = await apiGet<RetentionDurum | null>("/settings/retention", null, { silent: true });
     if (r) setRetention(r);
@@ -137,7 +152,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   useEffect(() => { void retentionYukle(); }, [retentionYukle]);
 
   const retentionKaydet = useCallback(async (govde: {
-    days?: number; acknowledge?: boolean; acknowledge_days?: number; anonymize_acknowledge?: boolean; anonymize_revoke?: boolean;
+    acknowledge?: boolean; acknowledge_days?: number; anonymize_acknowledge?: boolean; anonymize_revoke?: boolean;
     clock_confirm?: boolean;
   }) => {
     setRetMesgul(true);
@@ -147,6 +162,20 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     // etkilenecek kayıt sayısını görmeli; eski ekranda kalıp yeniden onaylamaya çalışmamalı.
     await retentionYukle();
   }, [retentionYukle]);
+
+  // BG11: geri alınamaz iki iş tek basışla onaylanmaz — ekrandaki uyarı (sayı + "GERİ ALINAMAZ") soru penceresinde yinelenir.
+  const maskeSayisi = { count: retention?.pending ?? 0, gun: retention?.days ?? 0 };
+  const maskeUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.maskeBekleyen", maskeSayisi) : t("ayarlar.saklama.maskeBekleyen", maskeSayisi);
+  const anonimSayisi = { count: retention?.anonymization?.pending ?? 0, gun: retention?.anonymization?.days ?? 0 };
+  const anonimUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.anonimBekleyen", anonimSayisi) : t("ayarlar.saklama.anonimBekleyen", anonimSayisi);
+  const maskelemeyiOnayla = async () => {
+    if (!(await platformConfirm(t("ayarlar.saklama.maskeSoru"), maskeUyarisi, t("ayarlar.saklama.maskeBaslat"), { tehlikeli: true }))) return;
+    await retentionKaydet({ acknowledge: true, acknowledge_days: maskeSayisi.gun });
+  };
+  const anonimlestirmeyiOnayla = async () => {
+    if (!(await platformConfirm(t("ayarlar.saklama.anonimSoru"), anonimUyarisi, t("ayarlar.saklama.anonimBaslat"), { tehlikeli: true }))) return;
+    await retentionKaydet({ anonymize_acknowledge: true });
+  };
 
   // ⚠️ DENETİM 2026-08-09 (Tier 1): `window.prompt` KALDIRILDI. Parolayı düz metin gösteriyor,
   // TEK KEZ soruyor (yazım hatası yedeği kalıcı olarak açılamaz kılar — ve bu ancak yedeğe
@@ -187,7 +216,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     tasimaBitti();
     if (!res) return;                                 // hata mesajını apiPost gösterdi
     const c = res.counts || {};
-    const sayim = t("ayarlar.yedek.sayim", { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 });
+    const adet = { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 };
+    const sayim = isResearcher ? t("ayarlar.yedekArastirma.sayim", adet) : t("ayarlar.yedek.sayim", adet); // BG61
     if (yerel) {
       if (res.status === "success" && res.yol && (res.bayt ?? 0) > 0) {
         showToast(t("ayarlar.yedek.olusturuldu", { yol: res.yol, sayim }), "success");
@@ -218,7 +248,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     } catch {
       showToast(t("ayarlar.yedek.kaydedilemedi"), "error");
     }
-  }, [showToast, parolaSor, tasimaBitti, t]);
+  }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
 
   const iceAktar = useCallback(async () => {
     const inp = document.createElement("input");
@@ -232,11 +262,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const onay = !!parola && (await platformConfirm(
         t("ayarlar.yedek.geriYukleBaslik"),
         // ⚠️ Y12: metin GERÇEĞİ söyler — tedavi geçmişinin TAMAMI değişir; hasta kartları SİLİNMEZ (yedekte olmayanların kartı kalır).
-        t("ayarlar.yedek.geriYukleOnay"),
-        t("ayarlar.yedek.geriYukleDugme")));
+        isResearcher ? t("ayarlar.yedekArastirma.geriYukleOnay") : t("ayarlar.yedek.geriYukleOnay"),
+        t("ayarlar.yedek.geriYukleDugme"), { tehlikeli: true }));
       setTasimaGizli(false);
       if (!onay) return;
       setTasimaMesgul("import");
+      setTasimaHata("");
       // ⚠️ D2-3.5 (2-D incelemesi): dosya okunamazsa (arrayBuffer reddi) kilit açılır ve neden söylenir — eskiden düğmeler KALICI
       // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/DataMoveNetError.D2_3_5.web.test.tsx
       let s = "";
@@ -249,10 +280,20 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         return;
       }
       // ⚠️ D2.E03 (Y84): UZUN zaman aşımı; zaman aşımında metin "Tekrar deneyin" DEMEZ — geri yükleme cihazda sürüyor olabilir.
+      let ret = "";
       const res = await apiPost<{ status?: string; counts?: Record<string, number>; uyari?: string } | null>(
         "/data/import", { passphrase: parola, blob_b64: btoa(s), confirm: "REPLACE_ALL" }, null,
         { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: iceAktarmaZamanAsimiMesaji(),
-          agHatasiMesaji: iceAktarmaAgHatasiMesaji() });
+          agHatasiMesaji: iceAktarmaAgHatasiMesaji(), gerekceyiCagiranGosterir: true,
+          onHttpError: (durum, detay) => {
+            const neden = detay || t("ortak.hata.gondermeHatasi");
+            ret = durum === 400 ? t("ayarlar.yedek.geriYuklenmedi", { neden }) : neden; // 400: dosya açılamadı, hiçbir şey yazılmadı
+          } });
+      if (ret) {
+        setTasimaMesgul("");
+        setTasimaHata(ret);
+        return;
+      }
       tasimaBitti();
       if (!res?.counts) return;
       const c = res.counts;
@@ -262,11 +303,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const zatenVardi = c.patient_db_zaten_vardi ?? 0;
       const basarisiz = c.patient_db_basarisiz ?? 0;
       const ek = [
-        zatenVardi > 0 ? t("ayarlar.yedek.zatenVardi", { count: zatenVardi }) : "",
-        basarisiz > 0 ? t("ayarlar.yedek.aktarilamadi", { count: basarisiz }) : "",
+        zatenVardi === 0 ? "" : isResearcher ? t("ayarlar.yedekArastirma.zatenVardi", { count: zatenVardi }) : t("ayarlar.yedek.zatenVardi", { count: zatenVardi }),
+        basarisiz === 0 ? "" : isResearcher ? t("ayarlar.yedekArastirma.aktarilamadi", { count: basarisiz }) : t("ayarlar.yedek.aktarilamadi", { count: basarisiz }),
       ].filter(Boolean).join(", ");
+      const adet = { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 };
       showToast(
-        t("ayarlar.yedek.geriYuklendi", { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 })
+        (isResearcher ? t("ayarlar.yedekArastirma.geriYuklendi", adet) : t("ayarlar.yedek.geriYuklendi", adet))
         + (ek ? ` (${ek})` : "")
         // ⚠️ Y12: yedekte olmayan hastaların kartı korundu ama seans geçmişleri silindi — sunucu söyler, ekran GÖSTERİR.
         + (res.uyari ? ` ${res.uyari}` : ""),
@@ -274,14 +316,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       );
     };
     inp.click();
-  }, [showToast, parolaSor, tasimaBitti, t]);
+  }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
   // Klinik/profil bilgisi artık KAYIT (login) formunda toplanır (Supabase user_metadata) → burada salt-okunur gösterilir.
-  const [settings, setSettings] = useState({
-    ble_gateway_mac: "",
-    mqtt_broker: "localhost",
-    mqtt_port: "1883",
-    server_ip: "127.0.0.1"
-  });
+  const [deviceAddress, setDeviceAddress] = useState("127.0.0.1");
 
   const [loading, setLoading] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
@@ -324,6 +361,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
 
   // Profil düzenleme (Supabase user_metadata → updateProfile). E-posta değiştirilemez.
   const [editP, setEditP] = useState(false);
+  useAcikForm(editP); // DA-34: yarım profil formu tanıtımla sorulmadan silinmez
   const [savingP, setSavingP] = useState(false);
   const [pForm, setPForm] = useState({
     first_name: "", last_name: "", title: "", phone: "",
@@ -383,7 +421,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         const savedIp = await AsyncStorage.getItem("@pemf_server_address") ||
                         await AsyncStorage.getItem("@pemf_server_ip");
         if (savedIp) {
-          setSettings(prev => ({ ...prev, server_ip: savedIp }));
+          setDeviceAddress(savedIp);
           // WEB: cihazın KENDİ paneli origin'den (localhost) serve edilir. Kayıtlı adrese
           // (ör. ESKİ/ölü tünel URL'si — quick tünel her restart değişir) yönlendirirsek
           // /health + /settings origin yerine ölü adrese gider → pairing kodu YAZILMAZ.
@@ -391,16 +429,6 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           if (Platform.OS !== "web") updateServiceConfig(savedIp);
         }
       } catch (e) {}
-
-      const data = await apiGet<any>("/settings/", {});
-      if (mounted && data) {
-        setSettings(prev => ({
-          ...prev,
-          ble_gateway_mac: data.ble_gateway_mac || "",
-          mqtt_broker: data.mqtt_broker || "localhost",
-          mqtt_port: data.mqtt_port?.toString() || "1883"
-        }));
-      }
 
       // Bağlı cihazın eşleştirme kimliğini al (operatör başka bir cihaza paylaşsın diye).
       const health = await apiGet<any>("/health", {}, { silent: true });
@@ -420,7 +448,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     setSearching(true);
     setConnectionStatus("idle");
     try {
-      const addr = settings.server_ip;
+      const addr = deviceAddress;
       // GÜVENLİK (#24): eskiden yalnız `res.ok` kontrol ediliyordu → /api/health'e 200 dönen
       // HERHANGİ bir host (router paneli, NAS, saldırganın sunucusu) kabul ediliyor, ardından
       // updateServiceConfig ile taban oraya çevriliyordu; sonraki her istek cihaz X-API-Key'ini
@@ -441,6 +469,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         liveReconnect();
         setConnectionStatus("ok");
         showToast(t("ayarlar.baglanti.basarili"), "success");
+        deviceConnected(await getStoredDeviceId()); // başka cihazsa önceki cihazın hastası / listeleri kalmaz
       } else {
         setConnectionStatus("fail");
         showToast(t("ayarlar.baglanti.cihazYok"), "error");
@@ -466,7 +495,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       const found = await discoverBackend();
       if (found) {
         const ipOnly = found.address.replace(/^https?:\/\//, "").replace(/:\d+$/, "");
-        setSettings(prev => ({ ...prev, server_ip: ipOnly }));
+        setDeviceAddress(ipOnly);
         setConnectionStatus("ok");
         showToast(t("ayarlar.baglanti.bulundu", { adres: ipOnly }), "success");
         liveReconnect(); // doğrulanmış/yeni adrese WS'i bağla
@@ -496,7 +525,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       // güvenlik değişmezlerinden biri sessizce eskiyebilirdi.
       const sonuc = await cihazaBaglan(input);
       if (sonuc.durum === "ok") {
-        setSettings(prev => ({ ...prev, server_ip: sonuc.url }));
+        setDeviceAddress(sonuc.url);
         // Yeni serviceConfig ile WS'i HEMEN yeniden bağla → önceki cihazın telemetrisi
         // gösterilmeye devam etmesin (yanlış-cihaz görüntüsü).
         liveReconnect();
@@ -505,7 +534,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       } else {
         setConnectionStatus("fail");
         // Y42: "bağlantı önceki cihazda kaldı" yalnız uygulama gerçekten bir cihaza bağlıyken
-        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: wsConnected }), "error");
+        showToast(eslesmeMesaji(sonuc, { oncekiCihazaBagli: gercekWsConnected ?? wsConnected, changingDevice: true }), "error");
       }
     } finally {
       setConnecting(false);
@@ -533,13 +562,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const handleSave = async () => {
     // INC-E-36 (R4a-12 MET-5): düğme "Adresi kaydet" — kutu BOŞKEN hiçbir adres kaydedilmez; eskiden /settings/ gönderilip genel
     // "Ayarlar başarıyla kaydedildi." deniyordu. İstek YOK, neden söylenir.
-    const addr = (settings.server_ip || "").trim();
+    const addr = deviceAddress.trim();
     if (!addr) {
       setSaveStatus(t("ayarlar.baglanti.adresBos"));
       return;
     }
     setLoading(true);
     setSaveStatus(t("ayarlar.kaydediliyor"));
+    let switched = false; // başka cihaza geçildi → ekran yeniden kurulur, sonuç satırı kaybolur: sonuç bildirim olarak da çıkar
     let adresKalici = false; // INC-E-38 (1): adres kalıcı yazıldı mı (sonuç satırı buna bağlı)
     try {
       // #72: adres eskiden DOĞRULANMADAN kaydediliyor ve updateServiceConfig'in `false` dönüşü
@@ -572,8 +602,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       await AsyncStorage.setItem("@pemf_server_ip", addr);
       adresKalici = true;
       liveReconnect(); // #5 ile aynı sebep: WS de yeni adrese geçsin
+      switched = deviceConnected(await getStoredDeviceId());
     } catch(e) {}
-    const result = await apiPost<any>("/settings/", settings, { status: "error" });
+    // DA-53 (INC-E-39): ekranda karşılığı olmayan bluetooth / mqtt alanları gönderilmez (cihazdaki değerleri eziyordu). Boş gövde hiçbir ayarı
+    // değiştirmez; yanıt yalnız cihazın bu telefonu kabul edip etmediğini söyler (INC-E-38).
+    const result = await apiPost<any>("/settings/", {}, { status: "error" });
     setLoading(false);
     // INC-E-38 (1) (R4a-13 VG-1 / MET-4): sonuç ADRES adımına bağlı. Adres kalıcı yazılamadıysa (depolama hatası) "Adres kaydedildi"
     // denmez; adres kaydedildi ama ardından giden /settings/ düştüyse (eşleşmemiş cihaz 401, sunucu hatası) bu AYRI ve eylemle söylenir —
@@ -583,12 +616,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     } else if (result.status === "success") {
       // MET-5: düğme "Adresi kaydet" — sonuç da adresi söyler (genel "Ayarlar başarıyla kaydedildi." değil).
       setSaveStatus(t("ayarlar.baglanti.adresKaydedildi"));
+      if (switched) showToast(t("ayarlar.baglanti.adresKaydedildi"), "success");
       // #124: bu zamanlayıcı takip edilmiyordu → ekran 3sn dolmadan kapatılırsa unmount sonrası
       // setState (React uyarısı + boşa iş). Ref'te tut, unmount'ta temizle.
       if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current);
       saveStatusTimerRef.current = setTimeout(() => setSaveStatus(""), 3000);
     } else {
       setSaveStatus(t("ayarlar.baglanti.ayarlarGonderilemedi"));
+      if (switched) showToast(t("ayarlar.baglanti.ayarlarGonderilemedi"), "error");
     }
   };
 
@@ -602,7 +637,15 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // UX-057: "Hayvanlarım" içerik değil, Hayvanlarım (hastalar) ekranına GEÇİŞ — seçili bölüm olamaz.
   const secilebilir: AyarBolumu[] = bolumler.filter((b) => b !== "hayvanlarim");
   const bolum: AyarBolumu = secilebilir.includes(bolumSecimi) ? bolumSecimi : secilebilir[0];
-  const bolumSec = (b: AyarBolumu) => (b === "hayvanlarim" ? navigateTo("patients") : setBolumSecimi(b));
+  // DA-52: on a phone the list stands above the section, so the choice (or the section a notification asked for) is brought into view.
+  const scrollTo = useScrollTo();
+  const sectionRef = useRef<View>(null);
+  const [scrollRequest, setScrollRequest] = useState(() => (bolumSecimi === "hesap" ? 0 : 1));
+  const bolumSec = (b: AyarBolumu) => {
+    if (b === "hayvanlarim") { navigateTo("patients"); return; }
+    setBolumSecimi(b);
+    setScrollRequest((n) => n + 1);
+  };
   // INC-A-22 (UX-109 Ayarlar kolu — A:G5b-1a K14): ev sahibinde "Çıkış yap" Ayarlar'ın SONUNDA. Kabuktaki çıkışla (`AppShell.handleLogout`)
   // AYNI korumalı yol: seans sürerken söküm kapısı; boştayken onay; birden çok açık hesapta "Tümünden çık" (CH1 · Y151).
   const evSahibi = profilKipi === "pet_owner";
@@ -622,6 +665,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfiles`) türetilir.
   const kabinServisiVar = modelleriAl(profilKipi).some((m) => m === "petri" || m === "fantom");
   const yanYana = contentWidth >= YAN_YANA_ESIGI;
+  useEffect(() => {
+    if (scrollRequest > 0 && !yanYana) scrollTo(sectionRef.current as Olculebilir);
+    // Only a new request scrolls; turning the phone must not move the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollRequest]);
   const BOLUM_ANAHTARI = {
     bildirimler: t("ayarlar.bolum.bildirimler"), dil: t("ayarlar.bolum.dil"), yedek: t("ayarlar.bolum.yedek"),
     hakkinda: t("ayarlar.bolum.hakkinda"), servis: t("ayarlar.bolum.servis"), hayvanlarim: t("ayarlar.bolum.hayvanlarim"),
@@ -648,7 +696,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           `config/access.ts` `ayarBolumleri` (TEK KAYNAK). */}
       <View style={yanYana ? styles.bolumDuzeniYanYana : undefined}>
         <SettingsSections bolumler={bolumler} secili={bolum} onSec={bolumSec} etiket={bolumEtiketi} yanYana={yanYana} />
-        <View style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
+        <View ref={sectionRef} collapsable={false} style={yanYana ? styles.bolumIcerigiYanYana : undefined} testID={`ayar-bolumu-${bolum}`}>
 
       {bolum === "bildirimler" ? (
         <>
@@ -741,10 +789,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             </View>
             <Text style={styles.label}>{t("ayarlar.hesap.adres")}</Text>
             <TextInput style={styles.input} value={pForm.address} onChangeText={t => setPForm({ ...pForm, address: t })} placeholder={t("ayarlar.hesap.acikAdres")} />
-            {isExpert && (
+            {/* BG37: ev sahibinde de sorulur — ağrı sonucunda «Veteriner Kliniğini Ara» bu numarayı arar. */}
+            {!isResearcher && (
               <>
-                <Text style={styles.label}>{t("ayarlar.hesap.klinikAcilTelefon")}</Text>
-                <TextInput style={styles.input} value={pForm.clinic_phone} onChangeText={t => setPForm({ ...pForm, clinic_phone: t })} placeholder={t("ayarlar.hesap.klinikAcilTelefonOrnek")} keyboardType="phone-pad" />
+                <Text style={styles.label}>{klinikTelefonuAdi}</Text>
+                <TextInput style={styles.input} value={pForm.clinic_phone} onChangeText={t => setPForm({ ...pForm, clinic_phone: t })} placeholder={isExpert ? t("ayarlar.hesap.klinikAcilTelefonOrnek") : t("ayarlar.hesap.veterinerTelefonuOrnek")} accessibilityLabel={klinikTelefonuAdi} keyboardType="phone-pad" />
               </>
             )}
             <View style={styles.actions}>
@@ -771,11 +820,22 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             {(prof.city || prof.district) ? <Info label={t("ayarlar.hesap.sehirIlce")} value={[prof.city, prof.district].filter(Boolean).join(" / ")} /> : null}
             {prof.address ? <Info label={t("ayarlar.hesap.adres")} value={prof.address} /> : null}
             {prof.phone ? <Info label={t("ayarlar.hesap.telefon")} value={prof.phone} /> : null}
-            {isExpert && prof.clinic_phone ? <Info label={t("ayarlar.hesap.klinikAcilTelefon")} value={prof.clinic_phone} /> : null}
+            {!isResearcher && prof.clinic_phone ? <Info label={klinikTelefonuAdi} value={prof.clinic_phone} /> : null}
             <Text style={styles.mutedNote}>{t("ayarlar.hesap.epostaAciklama")}</Text>
           </>
         )}
       </Card>
+      {/* DA-57 (S-e4): ev sahibinde "Cihaz bağlantısı" bölümü yok (UX-057) → bağlıyken başka cihaza geçiş yolu tek satır; iş kabuktaki eşleştirme
+          rehberinde (şerit yalnız kopukken / eşleşmemişken görünür). Cihazın KENDİ ekranı kendine bağlıdır → satır yok. */}
+      {evSahibi && !cihazEkrani ? (
+        <Card style={styles.card}>
+          <TouchableOpacity style={styles.tekSatir} onPress={openChangeDeviceGuide} testID="baska-cihaza-baglan"
+            accessibilityRole="button" accessibilityLabel={t("ayarlar.eslestirmeRehberi.baskaCihaz")}>
+            <Text style={styles.cardTitle}>{t("ayarlar.eslestirmeRehberi.baskaCihaz")}</Text>
+            <Text style={styles.tekSatirOk}>›</Text>
+          </TouchableOpacity>
+        </Card>
+      ) : null}
 
         </>
       ) : null}
@@ -848,6 +908,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                       <Copy color={colors.primary} size={16} />
                     </TouchableOpacity>
                   ) : null}
+                  {/* DA-58: karekod yalnız cihazın KENDİ ekranında (telefon onu oradan okur). */}
+                  {cihazEkrani && pairingCode ? <PairingQrCode code={pairingCode} /> : null}
                   {pairingCode ? (
                     <Text style={styles.helperText} testID="eslestirme-kodu-tek-kullanimlik">
                       {t("ayarlar.eslestirme.tekKullanimlik")}
@@ -856,7 +918,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                   {/* UX-030: cihaz kimliği ("1e3473d5…") günlük ekranda değil — "Ayrıntı" altında (kopyalama aynen). */}
                   {deviceId && !evSahibi ? (
                     <TouchableOpacity style={styles.gelismisBtn} onPress={() => setAyrintiAcik((a) => !a)} testID="eslestirme-ayrinti"
-                      accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }} aria-expanded={ayrintiAcik}
+                      accessibilityRole="button" accessibilityState={{ expanded: ayrintiAcik }}
                       accessibilityLabel={t("ayarlar.eslestirme.ayrinti")}>
                       <Text style={styles.gelismisMetin}>{ayrintiAcik ? "▾ " : "▸ "}{t("ayarlar.eslestirme.ayrinti")}</Text>
                     </TouchableOpacity>
@@ -939,7 +1001,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <Text style={{ color: connectionStatus === "ok" ? "#4ade80" : "#f87171", fontWeight: "700" }}>
                   {connectionStatus === "ok" ? t("ayarlar.baglanti.durumBagli") : t("ayarlar.baglanti.durumBaglanamadi")}
                 </Text>
-                <Text style={{ color: colors.textMuted, fontSize: rf(12), marginTop: 2 }}>{settings.server_ip}</Text>
+                <Text style={{ color: colors.textMuted, fontSize: rf(12), marginTop: 2 }}>{deviceAddress}</Text>
               </View>
             )}
 
@@ -952,7 +1014,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 kullanmıyordu: taban kendi kökenidir). */}
             {telefon && isExpert ? (
               <TouchableOpacity style={styles.gelismisBtn} onPress={() => setGelismisAcik((a) => !a)} testID="baglanti-gelismis"
-                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }} aria-expanded={gelismisAcik}
+                accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}
                 accessibilityLabel={t("ayarlar.baglanti.gelismis")}>
                 <Text style={styles.gelismisMetin}>{gelismisAcik ? "▾ " : "▸ "}{t("ayarlar.baglanti.gelismis")}</Text>
               </TouchableOpacity>
@@ -964,8 +1026,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                 <TextInput
                   style={styles.input}
                   accessibilityLabel={t("ayarlar.baglanti.manuelEtiketi")}
-                  value={settings.server_ip}
-                  onChangeText={val => setSettings({...settings, server_ip: val})}
+                  value={deviceAddress}
+                  onChangeText={setDeviceAddress}
                   placeholder={t("ayarlar.baglanti.manuelIpucu")}
                   autoCapitalize="none"
                   keyboardType="default"
@@ -1015,7 +1077,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           web — iç içe pencere yerel platformda yok). Kapı: SettingsDataMove.INCE33.dialogOrder.web.test.tsx */}
       {uzmanProfil && Platform.OS === "web" && (
         <Card style={styles.card}>
-          <TouchableOpacity style={styles.tekSatir} onPress={() => setTasimaAcik(true)} testID="veri-tasima-ac"
+          <TouchableOpacity style={styles.tekSatir} onPress={() => { setTasimaHata(""); setTasimaAcik(true); }} testID="veri-tasima-ac"
             accessibilityRole="button" accessibilityLabel={t("ayarlar.veriTasima.tekSatir")}>
             <Text style={styles.cardTitle}>{t("ayarlar.veriTasima.tekSatir")}</Text>
             <Text style={styles.tekSatirOk}>›</Text>
@@ -1050,6 +1112,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               {tasimaMesgul === "import" ? t("ayarlar.veriTasima.yukleniyor") : t("ayarlar.veriTasima.geriYukleDugme")}
             </Text>
           </TouchableOpacity>
+          {tasimaHata ? <Text style={[styles.intro, { color: colors.danger }]} accessibilityRole="alert" testID="veri-tasima-hata">{tasimaHata}</Text> : null}
 
           <Text style={[styles.intro, { color: colors.warning }]}>
             {isResearcher
@@ -1068,25 +1131,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       {/* VERİ SAKLAMA — geri dönüşsüz maskeleme operatör kararıdır (2026-08-09 denetimi).
           Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir: KVKK silmeyi ister, açılmış
           bir dava dosyası saklamayı. Yazılım bu kararı sessizce almaz. */}
-      {uzmanProfil && retention && (
+      {/* DS-10: saklama süresi sabit 5 yıl, seçilecek bir şey yok → kart yalnız karar beklenirken (ya da onaylı anonimleştirme
+          geri alınabilsin diye) çizilir. */}
+      {uzmanProfil && retention && (retention.needsDecision || retention.anonymization?.acknowledged) ? (
         <Card style={styles.card}>
           <Text style={styles.cardTitle}>{t("ayarlar.saklama.baslik")}</Text>
           {isResearcher ? (
             <Text style={styles.intro}>{t("ayarlar.saklama.kapsam")}</Text>
           ) : null}
-          <Text style={styles.intro}>
-            {/* F2-3.5 (A-06 · Legal §6): maskeleme klinik ONAYI olmadan başlamaz — onaysız durumda "maskelenir" diye olmuş gibi anlatılmaz. */}
-            {retention.days > 0
-              ? retention.acknowledged
-                ? t("ayarlar.saklama.maskelenir", { gun: retention.days })
-                : t("ayarlar.saklama.onayBekliyor", { gun: retention.days })
-              : t("ayarlar.saklama.kapali")}
-            {/* D6.08 (B-3.2 · A-06): maskeleme kapalı ≠ "adlar süresiz saklanır" — 5 yıl inaktif hasta anonimleştirmesi (operatör
-                onayıyla, eşik backend'in `kvkk_anonimlestirme.ESIK_GUN`'u) maskelemeden AYRI işler; eşik yanıttan söylenir. */}
-            {retention.days > 0 || !retention.anonymization
-              ? null
-              : t("ayarlar.saklama.kapaliAnonim", { gun: retention.anonymization.days })}
-          </Text>
+          {/* F2-3.5 (A-06 · Legal §6): maskeleme klinik ONAYI olmadan başlamaz — yalnız maskelenecek (ya da sayılamayan) kayıt varken sorulur. */}
+          {retention.pending !== 0 ? <Text style={styles.intro}>{retentionText.awaiting}</Text> : null}
 
           {/* F2-1.2 · A-73: saat ileri sıçradıysa ya da geride kaldıysa geri dönüşsüz adımlar operatör saati onaylayana dek bekler. */}
           {retention.clockSuspect ? (
@@ -1119,11 +1173,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                     : t("ayarlar.saklama.oncekiOnayEski")}
                 </Text>
               ) : null}
-              <Text style={[styles.intro, { color: colors.warning }]}>
-                {t("ayarlar.saklama.maskeBekleyen", { count: retention.pending, gun: retention.days })}
-              </Text>
+              <Text style={[styles.intro, { color: colors.warning }]}>{maskeUyarisi}</Text>
               <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning }]}
-                disabled={retMesgul} onPress={() => retentionKaydet({ acknowledge: true, acknowledge_days: retention.days })}
+                disabled={retMesgul} onPress={maskelemeyiOnayla}
                 accessibilityRole="button"
                 accessibilityLabel={t("ayarlar.saklama.maskeOnayEtiketi")}>
                 <Text style={[styles.btnOutlineText, { color: colors.warning }]}>
@@ -1141,11 +1193,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               </Text>
             ) : retention.anonymization.pending > 0 ? (
               <>
-                <Text style={[styles.intro, { color: colors.warning }]}>
-                  {t("ayarlar.saklama.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })}
-                </Text>
+                <Text style={[styles.intro, { color: colors.warning }]}>{anonimUyarisi}</Text>
                 <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning, minHeight: touch.min }]}
-                  disabled={retMesgul} onPress={() => retentionKaydet({ anonymize_acknowledge: true })}
+                  disabled={retMesgul} onPress={anonimlestirmeyiOnayla}
                   accessibilityRole="button"
                   accessibilityLabel={t("ayarlar.saklama.anonimOnayEtiketi")}>
                   <Text style={[styles.btnOutlineText, { color: colors.warning }]}>
@@ -1158,9 +1208,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
             <>
               {/* S-F2-1.1 (2-F incelemesi · Y123 · A-06): onay süresiz değil — operatör son turu görür ve onayı GERİ ALABİLİR. */}
               <Text style={styles.intro}>
-                {t("ayarlar.saklama.anonimOnayli", { gun: retention.anonymization.days })}
+                {isResearcher
+                  ? t("ayarlar.saklamaArastirma.anonimOnayli", { gun: retention.anonymization.days })
+                  : t("ayarlar.saklama.anonimOnayli", { gun: retention.anonymization.days })}
                 {retention.anonymization.lastRun
-                  ? t("ayarlar.saklama.sonTur", { zaman: sonTurZamani(retention.anonymization.lastRun.at, t("ayarlar.sistemDurumu.bilinmiyor")), sayi: retention.anonymization.lastRun.count ?? 0 })
+                  ? retentionText.lastRun(sonTurZamani(retention.anonymization.lastRun.at, t("ayarlar.sistemDurumu.bilinmiyor")), retention.anonymization.lastRun.count ?? 0)
                   : t("ayarlar.saklama.henuzTurYok")}
               </Text>
               <TouchableOpacity style={[styles.btnOutline, { minHeight: touch.min }]}
@@ -1173,31 +1225,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               </TouchableOpacity>
             </>
           ) : null}
-
-          {/* SG.G3: `flex: 0` web'de esas genişliği %0 yapıyordu ("Kapalı" taşıyor, "1 yıl" iki satıra kırılıyordu) ve seçili
-              düğmenin kenar / yazı rengi seçilmeyenle AYNIYDI (`btnOutline` zaten primary) → seçili süre ayırt edilmiyordu.
-              Artık içerik genişliğinde, dokunma tabanında, seçili DOLGULU ve erişilebilir durumla söylenir. */}
-          <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
-            {[0, 365, 730, 1825].map((g) => {
-              const secili = retention.days === g;
-              return (
-                <TouchableOpacity key={g} style={[styles.saklamaSecenek, secili && styles.saklamaSecenekSecili]}
-                  disabled={retMesgul} onPress={() => retentionKaydet({ days: g })}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: secili, disabled: retMesgul }}
-                  // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-37 (5): `button` rolünde aria-selected GEÇERSİZ
-                  // (ARIA 1.2; WebView2 + NVDA / Narrator duyurmaz) → web'de geçiş düğmesi `aria-pressed`; yerelde accessibilityState.selected.
-                  aria-pressed={secili}
-                  accessibilityLabel={g === 0 ? t("ayarlar.saklama.maskeKapatEtiketi") : t("ayarlar.saklama.sureEtiketi", { gun: g })}>
-                  <Text style={[styles.btnOutlineText, secili && styles.saklamaSecenekSeciliMetin]} numberOfLines={1}>
-                    {g === 0 ? t("ayarlar.saklama.secenekKapali") : g === 365 ? t("ayarlar.saklama.secenek1Yil") : g === 730 ? t("ayarlar.saklama.secenek2Yil") : t("ayarlar.saklama.secenek5Yil")}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
         </Card>
-      )}
+      ) : null}
 
         </>
       ) : null}
@@ -1213,6 +1242,8 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <Text style={styles.cardTitle}>{t("ayarlar.hakkinda.baslik")}</Text>
         </View>
         <Text style={styles.label}>{FIRMA.urun}</Text>
+        {/* DA-59 (BG30): destek ararken ilk sorulan bilgi. */}
+        {appVersion() ? <Text style={styles.kunyeSatir} selectable testID="uygulama-surumu">{t("ayarlar.hakkinda.surum", { surum: appVersion() })}</Text> : null}
         <Text style={styles.kunyeSatir}>{FIRMA.unvan}</Text>
         <Text style={styles.kunyeSatir}>{FIRMA.adres}</Text>
         <Text style={styles.kunyeSatir}>{t("ayarlar.hakkinda.tel")}{FIRMA.tel}  ·  {FIRMA.eposta}</Text>
@@ -1502,24 +1533,6 @@ const styles = StyleSheet.create({
   btnOutlineText: {
     color: colors.primary,
     fontWeight: "bold"
-  },
-  // SG.G3: saklama süresi seçenekleri — içerik genişliğinde (flex YOK), dokunma tabanı, seçili DOLGULU.
-  saklamaSecenek: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: touch.min,
-    minWidth: touch.min + 24,
-  },
-  saklamaSecenekSecili: {
-    backgroundColor: colors.primary,
-  },
-  saklamaSecenekSeciliMetin: {
-    color: colors.white,
   },
   statusText: {
     color: colors.primary,

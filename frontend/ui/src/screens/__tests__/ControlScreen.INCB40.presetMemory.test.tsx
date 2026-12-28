@@ -100,7 +100,7 @@ it("KRİTİK SIRA: öneri UÇUŞTAYKEN ekrandan çıkıldı → dönüşte yenid
   const u = render(<Kabuk kontrol />);
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByText("Enflamasyon Azaltma")); });
-  await act(async () => { fireEvent.changeText(u.getByDisplayValue("20"), "15"); });
+  await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "15"); });
   await gitDon(u);
   expect(presetSayisi()).toBe(2);
   expect(mockApiPost.mock.calls[1]?.[1]).toEqual({ target_condition: "Enflamasyon Azaltma" });
@@ -122,6 +122,7 @@ it("KARŞIT: kimlik değişince bellek silinir — önceki hekimin hedefi / dozu
   u.rerender(<Kabuk kontrol />);
   await act(async () => {});
   expect(u.queryByDisplayValue("87")).toBeNull();
-  expect(u.queryByDisplayValue("50")).not.toBeNull();
+  expect(u.queryByLabelText("Frekans (Hz)")).toBeNull(); // DA-07: hedefsiz açılır, doz alanı yok
+  expect(u.getByTestId("kontrol-hedef-4").props.accessibilityState).toMatchObject({ selected: false });
   expect(presetSayisi()).toBe(1);
 });

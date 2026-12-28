@@ -77,7 +77,7 @@ afterEach(async () => {
 
 async function kur() {
   const sunucu = sahteSunucu([], (yol, govde, yontem) => {
-    if (yontem === "GET" && yol === "/patients") {
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") {
       return [200, { status: "success", data: [{ id: "u-mia", name: "Mia", operator_email: "dr.a@klinik.com", species: "Kedi" }] }];
     }
     if (yontem === "GET" && yol.startsWith("/ai/pro/status")) return [200, { active: false, localized: durum.localized }];

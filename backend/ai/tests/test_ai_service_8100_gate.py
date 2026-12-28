@@ -81,6 +81,7 @@ def client(app_modulu, monkeypatch):
                 "top_1_prob": 1.0,
                 "top_k": [("Grade 4", 1.0)],
                 "probabilities": {"Grade 4": 1.0, "Grade 1": 0.0},
+                "detections": [],
             }
 
         def draw_overlay(self, *a, **k):

@@ -24,7 +24,7 @@ const PROFILLER = [
 ] as const;
 
 it("Türkçe: üç profilin sözlüğü göç öncesiyle aynı (örnek alanlar)", () => {
-  expect(profilSozlugu({})).toMatchObject({ tekil: "Hasta", belirtme: "hastaya", sizBaslat: "Hastasız başlat", tumKapsamKucuk: "klinik", kayitlarAd: "hastaları", veritabani: "Hasta Veritabanı" });
+  expect(profilSozlugu({})).toMatchObject({ tekil: "Hasta", belirtme: "hastaya", sizBaslat: "Hastasız başlat", tumKapsamKucuk: "klinik", kayitlarAd: "hastaları" });
   expect(profilSozlugu({ petOwner: true })).toMatchObject({ tekil: "Evcil Hayvanım", belirtme: "hayvanınıza", tumKapsamKucuk: "klinik", seansGecmisiGiris: "Hastalarınıza ait geçmiş seans kayıtları ve raporlamalar." });
   expect(profilSozlugu({ researcher: true })).toMatchObject({ tekil: "Örnek", belirtme: "örneğe", tumKapsamKucuk: "ekip", tumKapsam: "Tüm Ekip", tumListeCipi: "Tüm örnekler" });
 });

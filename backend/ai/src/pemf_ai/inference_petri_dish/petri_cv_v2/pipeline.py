@@ -200,6 +200,8 @@ class PetriCvPipeline:
         self.kuyu_araligi_penceresi = None
         #: R4-B.4: pembe kademe sirasi (`plate_grid.surus_kademe_sirasi`; saglayici SEANSTA verir); None = TAM sira (TE-6b AYNEN).
         self.kademe_sirasi = None
+        #: Y782: KISA olcum (yavas bilgisayarda AI Pro surusu; saglayici acar) — izgara tek ECC'yle, YOLO adayi olmadan.
+        self.kisa_olcum = False
         #: R4-B.4: son karede geometri kapisindan gecen izgaranin kademesi (saglayici okur); gecen yoksa None.
         self.kabul_kademesi = None
         #: KD-2: karenin geldiği kabin kamerasının KİMLİĞİ (ad + VID/PID + aygıt yolu) — bilinirse indeks yerine bu karşılaştırılır.
@@ -284,14 +286,16 @@ class PetriCvPipeline:
         self._approx_intrinsics = True
         return True
 
-    def _count_cancer_pixels(self, image_bgr: np.ndarray,
-                             mask: np.ndarray) -> int:
-        """Kuyucuk mask icinde mavi piksel sayisi (HSV cancer_blue)."""
+    def _blue_mask(self, image_bgr: np.ndarray) -> np.ndarray:
+        """Karenin mavi maskesi (HSV cancer_blue)."""
         hsv = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2HSV)
         lo, hi = self.cfg.segmentation.cancer_blue.as_lower_upper()
-        m_blue = cv2.inRange(hsv, lo, hi)
-        m_blue = cv2.bitwise_and(m_blue, mask)
-        return int((m_blue > 0).sum())
+        return cv2.inRange(hsv, lo, hi)
+
+    @staticmethod
+    def _count_cancer_pixels(m_blue: np.ndarray, mask: np.ndarray) -> int:
+        """Kuyucuk mask icinde mavi piksel sayisi. Y782: `m_blue` kare basina BIR kez hesaplanir (24 kuyuda 24 kez hesaplaniyordu)."""
+        return int(cv2.countNonZero(cv2.bitwise_and(m_blue, mask)))
 
     @staticmethod
     def _rvec_to_euler_deg(rvec: np.ndarray) -> tuple[float, float, float]:
@@ -423,7 +427,7 @@ class PetriCvPipeline:
         if self.plate_type:
             # Plaka modu: pembe bolge + YOLO/Hough adaylari + izgara homografisi
             izgara_kw = dict(yolo=self.yolo, a1_corner=self._a1_kosesi(kd),
-                             izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek))
+                             izgara_denetimi=self._izgara_olcek_denetimi(kd, olcek), kisa=self.kisa_olcum)
             if kd is not None and kd.harita is not None and kd.gecerli:
                 # TE-6b (istem 120 R3): fazla isikta besiyeri maskesi plakanin bir parcasina iner → varsayilan maskeli izgara geometri
                 # kapisindan (KA KP1) gecmezse gevsek maskeyle yeniden kurulur; kabul YALNIZ ayni kapidan gecen izgara (kapi AYNEN).
@@ -648,10 +652,11 @@ class PetriCvPipeline:
             result.classification = cls_info
             result.warnings.extend(cls_info["qc"])
 
+        m_blue = self._blue_mask(img_und)
         for i, det in enumerate(dets_sorted, 1):
             well_id = grid.well_ids[i - 1] if grid is not None else f"W{i}"
             # Kanser tespiti: HSV mavi piksel sayisi (plaka modunda goreli renk)
-            n_cancer = self._count_cancer_pixels(img_und, det.mask)
+            n_cancer = self._count_cancer_pixels(m_blue, det.mask)
             if colors is not None:
                 organ_id = TUMOR if colors[i - 1].is_cancer else HEALTHY
             else:
@@ -858,7 +863,10 @@ class PetriCvPipeline:
         return grid.detections
 
     def render_panels(self, ctx: dict, result: PipelineResult,
-                      *, lang: str = "tr") -> dict[str, np.ndarray]:
+                      *, lang: str = "tr", only: str | None = None) -> dict[str, np.ndarray]:
+        """`only` (Y782): yalniz bu panel cizilir (AI Pro onizlemesi tek panel gosterir); None = hepsi."""
+        if only == "04_classify":
+            return {only: rd.panel_04_classify(ctx["img_und"], result.wells, lang)}
         return rd.render_all_panels(
             ctx["img_und"],
             detections=ctx.get("detections") or [],

@@ -37,9 +37,15 @@
     "tumunuGor": "See all"
   },
   "geri": {
-    "cikmakIcinTekrar": "Press back again to exit"
+    "belirsizGovde": "If you leave this page, the EMERGENCY STOP button is no longer on screen. Make sure the coils have stopped first.",
+    "cikmakIcinTekrar": "Press back again to exit",
+    "eylemAdi": "Leaving this page",
+    "formBaslik": "A form is open",
+    "formGovde": "If you go back, what you typed in the form is not saved.",
+    "formOnay": "Leave without saving"
   },
   "gorsel": {
+    "dokunmaIpucu": "Zoom with + and − · drag with your finger to pan",
     "oncekiPanel": "Previous panel",
     "panel": "{{ad}} panel",
     "sonrakiPanel": "Next panel",
@@ -50,6 +56,7 @@
     "yakinlastir": "Zoom in"
   },
   "grafik": {
+    "bosIpucu": "The graph fills once the coils are running.",
     "veriBekleniyor": "Waiting for sensor data…"
   },
   "guncelleme": {
@@ -105,8 +112,8 @@
     "epostaHesaplari": "Email accounts"
   },
   "sayfa": {
-    "aiGecmisi": "AI Analysis History",
-    "aiGecmisiAlt": "Analysis results from all models — encrypted, detailed records.",
+    "aiGecmisi": "Result history",
+    "aiGecmisiAlt": "Your earlier assessments. Records are stored encrypted.",
     "anaEkranAlt": "Which Furry Friend Gets a Session Today?",
     "anaEkranAltArastirma": "Which sample are we working with today?",
     "ayarlarAlt": "Device preferences and advanced mode.",
@@ -119,6 +126,7 @@
     "hosGeldiniz": "Welcome",
     "kontrol": "Session Control Center",
     "kontrolAlt": "Smart Prescriptions and Device Management",
+    "kontrolAltArastirma": "Coils, frequency and duration",
     "ornekler": "Sample Records",
     "orneklerAlt": "Details of research samples.",
     "raporlar": "Performance Report",
@@ -129,8 +137,9 @@
     "simulasyon": "Effect Simulation",
     "simulasyonAlt": "Visualize the effect of the magnetic field on your furry friend.",
     "simulasyonAltArastirma": "Visualize the effect of the magnetic field on the sample.",
-    "teshisAlt": "Autonomous pain analysis and session via camera.",
-    "teshisAltArastirma": "Research image analyses (phantom, petri dish, tissue, cell)."
+    "teshisAlt": "A preliminary assessment of pain and disease from photos, sounds and findings.",
+    "teshisAltArastirma": "Research image analyses (phantom, petri dish, tissue, cell).",
+    "teshisAltEvSahibi": "Preliminary assessment from photos, sounds and signs."
   },
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",

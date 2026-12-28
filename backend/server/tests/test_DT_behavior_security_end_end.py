@@ -55,11 +55,6 @@ def _calisan_yok_sonra(o, t: float, sure: float = 0.8) -> list:
 # ── Akış 4 · 🚨 ACİL DURDUR (Ö.4-Y8 · A-63 · BI-B1 · Y4) ──────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="DS-04: ortak sözleşmedeki ret metni (estop.json) DS2'de yenilenir (frontend/ui/src DS1'e kapalı); sonra bu işaret silinir",
-)
 def test_DT_akis4_ortak_sozlesmedeki_ret_metni_sunucununkiyle_AYNI():
     assert sozlesme("estop")["mandal"]["baslat_reddi"]["detail"] == ceviri.t("estop.mandalMesaji")
 

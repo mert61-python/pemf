@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { Sparkles, X, Zap, FlaskConical } from "lucide-react-native";
 import { useEntitlement } from "@/context/EntitlementContext";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { tierEtiketi } from "@/config/entitlement";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -47,13 +48,14 @@ export function UpgradeModal({
   const { t } = useTranslation();
   const { tier } = useEntitlement();
   const { title, desc, Icon } = kopya(t)[feature];
+  const cizilir = useCloseDialogOnDrive(visible, onClose); // DA-35 (K-d53)
 
   return (
     // [S5 adım 9 / kapsam-4] Ortak kaydırılabilir kart: yatay telefonda ve %125 DPI'lı küçük
     // pencerede "Anladım" düğmesi kartın altında ekran dışında kalıyor ve KAYDIRILAMIYORDU.
     // Düğme artık gövdenin DIŞINDA sabit; perdeye dokununca da kapanıyor.
     <ScrollableModalCard
-      visible={visible}
+      visible={cizilir}
       onRequestClose={onClose}
       onBackdropPress={onClose}
       maxWidth={rs(420)}

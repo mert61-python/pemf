@@ -178,6 +178,17 @@ def test_KRITIK_birakinca_ayirici_bellegi_GERI_VERIR_kilit_DISINDA(ipd, monkeypa
     assert sayac["bosalt"] == 1
 
 
+def test_KRITIK_birakmada_her_turdan_ONCE_beklenir_bellek_ancak_boyle_geri_doner(monkeypatch):
+    """DA-60 (B-G7b-TD-5): ölçülen 3901 → 1540 MB inişi ancak "bekle + ayır" turlarıyla oluyor. Üretim değeri okunur (`ipd` fikstürü onu
+    sıfırlıyor); uykunun silinmesi ya da sıfırlanması model bırakıldığı hâlde belleği süreçte bırakır."""
+    import pemf_ai.inference_scratch_assay.inference_scratch_assay as m
+
+    sira: list = []
+    monkeypatch.setattr(time, "sleep", lambda sn: sira.append(("bekle", sn)))
+    m._ayiriciyi_bosalt(types.SimpleNamespace(empty=lambda boy: sira.append(("ayır", boy))))
+    assert sira == [("bekle", 1.0), ("ayır", 20_000_000)] * 4
+
+
 def test_birakma_sirasinda_ANALIZ_baslarsa_ayirici_turlari_durur(ipd, monkeypatch):
     _sahte_torch(monkeypatch)
     tur = []
@@ -242,6 +253,17 @@ def uc(air, ipd, monkeypatch):
         api_server.app.dependency_overrides.pop(air.require_research, None)
 
 
+@pytest.fixture()
+def kurulan(air, monkeypatch):
+    """DA-60 (G5b4a-06): uçta kurulan iş parçacıklarının adları (parçacık koşmaz). "Isıtma başlatılmadı" bekleyerek değil kurulum
+    sayılarak ölçülür: yük altında geç koşan parçacık 0,2 sn'lik beklemeden kaçabilirdi. Yalnız ucun `threading` adı değişir."""
+    adlar: list = []
+    sahte = types.SimpleNamespace(**vars(threading))
+    sahte.Thread = lambda **k: adlar.append(k.get("name")) or types.SimpleNamespace(start=lambda: None)
+    monkeypatch.setattr(air, "_ai_threading", sahte)
+    return adlar
+
+
 def _isit(client, govde=None):
     return client.post("/api/ai/vision/scratch/isit", json={} if govde is None else govde)
 
@@ -262,17 +284,19 @@ def test_isit_model_YOKKEN_ayri_is_parcaciginda_isitir_sonra_HAZIR_ve_IDEMPOTENT
     assert z.basladi and z.daemon and z.sn == BOSTA_SN
 
 
-def test_isit_YUKLENIRKEN_ikinci_isitma_baslatmaz(uc, ipd):
-    client, isit_cagri, _ = uc
+def test_isit_YUKLENIRKEN_ikinci_isitma_baslatmaz(uc, ipd, kurulan):
+    client, _, _ = uc
     assert ipd._KILIT.acquire(blocking=False)
     r = _isit(client)
     assert r.json()["durum"] == "hazirlaniyor"
-    time.sleep(0.2)
-    assert isit_cagri == []
+    assert kurulan == []
+    ipd._KILIT.release()
+    _isit(client)
+    assert kurulan == ["scratch-isit"], "ara doğrulama: ölçü ısıtmanın kurulduğu kolu görüyor"
 
 
-def test_isit_GPU_servisinde_MIKROSERVIS_paket_yoksa_KURULU_DEGIL(uc, air, monkeypatch):
-    client, isit_cagri, _ = uc
+def test_isit_GPU_servisinde_MIKROSERVIS_paket_yoksa_KURULU_DEGIL(uc, air, kurulan, monkeypatch):
+    client, _, _ = uc
     monkeypatch.setattr(air, "ai_service_enabled", lambda: True)
     assert _isit(client).json()["durum"] == "mikroservis"
     monkeypatch.setattr(air, "ai_service_enabled", lambda: False)
@@ -281,13 +305,12 @@ def test_isit_GPU_servisinde_MIKROSERVIS_paket_yoksa_KURULU_DEGIL(uc, air, monke
     gercek = iu.find_spec
     monkeypatch.setattr(iu, "find_spec", lambda ad, *a, **k: None if ad.endswith(".cell.cpn") else gercek(ad, *a, **k))
     assert _isit(client).json()["durum"] == "kurulu_degil"
-    time.sleep(0.2)
-    assert isit_cagri == []
+    assert kurulan == []
     assert air._scratch_bosta["son"] == 0.0, "ısıtılmayan modelde boşta zamanlayıcısı kurulmaz"
 
 
-def test_isit_JSON_govdesiz_basit_POST_422_ve_arastirma_yetkisi_ister(uc, air):
-    client, isit_cagri, _ = uc
+def test_isit_JSON_govdesiz_basit_POST_422_ve_arastirma_yetkisi_ister(uc, air, kurulan):
+    client, _, _ = uc
     r = client.post("/api/ai/vision/scratch/isit")
     assert r.status_code == 422
     from pemf_backend.api import api_server
@@ -297,8 +320,7 @@ def test_isit_JSON_govdesiz_basit_POST_422_ve_arastirma_yetkisi_ister(uc, air):
 
     api_server.app.dependency_overrides[air.require_research] = _yetkisiz
     assert _isit(client).status_code == 403
-    time.sleep(0.2)
-    assert isit_cagri == []
+    assert kurulan == []
 
 
 # ── 3) boşta zamanlayıcısı ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -386,18 +408,17 @@ def test_KRITIK_SURUS_SURERKEN_birakma_ERTELENIR_bitince_birakir(air, ipd, monke
     ],
     ids=["seans", "bobin", "ai_pro", "ai_pro_hazirlik"],
 )
-def test_KRITIK_SURUS_SURERKEN_modul_acilinca_model_YUKLENMEZ_bitince_yuklenir(uc, air, monkeypatch, surus):
-    client, isit_cagri, bitti = uc
+def test_KRITIK_SURUS_SURERKEN_modul_acilinca_model_YUKLENMEZ_bitince_yuklenir(uc, air, kurulan, monkeypatch, surus):
+    client, _, _ = uc
     with monkeypatch.context() as mp:
         surus(air, mp)
         r = _isit(client)
         assert r.status_code == 200, r.text
         # arayüz sözleşmesi: modeli ilk analiz yükleyecek → ekran o analizde "Model hazırlanıyor…" der
         assert r.json()["durum"] == "hazirlaniyor"
-        assert not bitti.wait(0.3) and isit_cagri == [], "bobin sürülürken model belleğe alınmamalı"
+        assert kurulan == [], "bobin sürülürken model belleğe alınmamalı"
     assert _isit(client).json()["durum"] == "hazirlaniyor"
-    assert bitti.wait(5)
-    assert isit_cagri == ["scratch-isit"]
+    assert kurulan == ["scratch-isit"]
 
 
 def test_KRITIK_birakma_bosta_kilidi_DISINDA_arada_kullanildiysa_ikinci_zamanlayici_KURULMAZ(air, ipd, monkeypatch):
@@ -457,6 +478,15 @@ def test_KRITIK_SIRA_isitma_kilit_beklenirken_BITTI_neden_yine_model_hazirlaniyo
         ipd._PREDICTOR_CACHE["cpn"] = object()  # ısıtma bitti ama kilidi başka istek kaptı
 
     r = _mesgul_istek(air, ipd, monkeypatch, onbellek=False, kilitli=True, beklerken=_isitma_bitti)
+    assert r.status_code == 429, r.text
+    assert r.headers.get("x-pemf-neden") == "model_hazirlaniyor"
+
+
+def test_KRITIK_SIRA_isitma_istekten_SONRA_basladi_neden_yine_model_hazirlaniyor(air, ipd, monkeypatch):
+    """DA-60 (B-G7b-TD-4): istek geldiğinde model yok ve kilit boştu; ısıtma kilidi analizden önce kaptı."""
+    r = _mesgul_istek(
+        air, ipd, monkeypatch, onbellek=False, kilitli=False, beklerken=lambda: ipd._KILIT.acquire(blocking=False)
+    )
     assert r.status_code == 429, r.text
     assert r.headers.get("x-pemf-neden") == "model_hazirlaniyor"
 

@@ -81,9 +81,9 @@ describe("INC-A-36 + INC-D-37 d1 — Anlık cihaz grubu TAM 4 kart, tek sıra; C
 describe("INC-D-37 a2 — etiket sunucu sayımıyla aynı şeyi söyler", () => {
   it("KRİTİK: 'Durdurulan / iptal' (TR) · 'Dur. / Hata' YOK; EN eşdeğeri", async () => {
     const { u } = await ekran();
-    expect(u.queryByText("Durdurulan / iptal", { includeHiddenElements: true })).not.toBeNull();
-    expect(u.queryByText("Dur. / Hata", { includeHiddenElements: true })).toBeNull();
-    expect(i18n.getFixedT("en")("ana.kpi.durdurulanIptal")).toBe("Stopped / cancelled");
+    expect(u.queryByText("DURDURULAN / İPTAL", { includeHiddenElements: true })).not.toBeNull();
+    expect(u.queryByText("DUR. / HATA", { includeHiddenElements: true })).toBeNull();
+    expect(i18n.getFixedT("en")("ana.kpi.durdurulanIptal")).toBe("Stopped / canceled");
   });
 });
 

@@ -144,8 +144,9 @@ describe("dışa aktarma", () => {
     expect(url.split("session_ids=")[1].split(",")).toHaveLength(200);
     mockIndir.mockReset();
     await act(async () => { fireEvent.press(u.getAllByLabelText(T("seans.gecmis.pdfEtiketi"))[0]); });
-    expect(String(mockIndir.mock.calls[0][0])).toBe("http://192.168.1.5:8000/api/history/export_pdf?session_ids=1");
-    expect(String(mockIndir.mock.calls[0][1])).toContain("Hasta-1");
+    expect(String(mockIndir.mock.calls[0][0])).toBe("http://192.168.1.5:8000/api/history/export_pdf?session_ids=250");
+    expect(String(mockIndir.mock.calls[0][1])).toContain("Hasta-250"); // sayfalar birleşince liste yeniden eskiye
+
   }, 30000);
 });
 

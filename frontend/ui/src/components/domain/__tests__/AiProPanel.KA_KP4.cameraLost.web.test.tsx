@@ -53,6 +53,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 async function ilerle(sn: number) {
+  if (mockAiVision) mockAiVision = { ...mockAiVision }; // yayın sürer: her saniye YENİ kare (DA-20: hazırlıktan önceki kare canlı sayılmaz)
   for (let i = 0; i < sn; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); });
 }
 async function petriHazirlik() {

@@ -8,6 +8,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
+import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 type ToastType = "success" | "error" | "info";
 
@@ -15,12 +16,22 @@ interface ToastMessage {
   id: string;
   type: ToastType;
   message: string;
+  /** Gösterildiği andaki "dünya" (tanıtım nesli). */
+  nesil: number;
 }
 
 interface ToastContextValue {
   /** INC-A-8: gösterildi mi — hata tostu görünürken info / success YUTULUR (false); çağıran buna göre davranabilir. */
   showToast: (message: string, type?: ToastType) => boolean;
 }
+
+/** DA-28 (K-d65): ekranda kalma süresi metnin UZUNLUĞUNA göre — 3 sn'de dört satırlık uyarı okunamıyordu. Kısa ileti eskisi gibi 3 sn. */
+export const TOST_ASGARI_MS = 3000;
+const TOST_KARAKTER_MS = 70; // ~14 karakter / sn (yavaş okuma) + ilk bakış payı
+const TOST_ILK_BAKIS_MS = 1000;
+export const TOST_AZAMI_MS = 20_000;
+export const tostSuresi = (metin: string): number =>
+  Math.min(TOST_AZAMI_MS, Math.max(TOST_ASGARI_MS, TOST_ILK_BAKIS_MS + metin.length * TOST_KARAKTER_MS));
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
@@ -42,7 +53,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const kayma = altta ? spacing.md : -20;
   const kaymaRef = useRef(kayma);
   kaymaRef.current = kayma;
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [gelen, setToast] = useState<ToastMessage | null>(null);
+  // BG51: tanıtımda çıkan "Hayvan başarıyla kaydedildi" tanıtım kapanınca gerçek ekranda kalmaz (gerçekte kayıt yok; tersi de aynı). Hata
+  // iletisi kalır: tanıtım sürerken gerçek karttan gelmiş olabilir (DA-33).
+  const { nesil } = useTanitimDurumu();
+  const toast = gelen !== null && gelen.type !== "error" && gelen.nesil !== nesil ? null : gelen;
   // INC-A-1: altta tostun ölçülen yüksekliği (bant = alt boşluk + yükseklik; ölçülmeden önce en az dokunma hedefi kadar sayılır).
   const [tostYukseklik, setTostYukseklik] = useState(0);
   // useRef: Animated.Value'lar her render'da YENİDEN oluşturulmasın (eskiden her render'da
@@ -64,10 +79,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // EZMESİN → kritik medikal uyarı yutulmaz. (Yeni bir HATA her zaman gösterilir + ezer.)
     if (currentTypeRef.current === "error" && type !== "error") return false;
     currentTypeRef.current = type;
-    const newToast = { id: Math.random().toString(), message, type };
+    const newToast = { id: Math.random().toString(), message, type, nesil: tanitimDeposu.durum().nesil };
     setToast(newToast);
 
-    // A11y (#66): toast görsel + 3sn'de kaybolur → ekran-okuyucu kullanan operatör HATA/uyarıyı
+    // A11y (#66): toast görsel + kendiliğinden kaybolur → ekran-okuyucu kullanan operatör HATA/uyarıyı
     // (ör. "durdurulamadı — ACİL DURDUR") kaçırmasın. Hata/uyarıları TalkBack/VoiceOver'a duyur.
     if (type === "error") {
       AccessibilityInfo.announceForAccessibility(message);
@@ -90,7 +105,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // #91: fade-out KESİLİRSE (fade sırasında yeni toast gelip animasyonu keserse) finished=false →
       // yeni toast'ı ANINDA yok etme; yalnız animasyon TAMAMLANDIYSA temizle.
       ]).start(({ finished }) => { if (finished) { setToast(null); currentTypeRef.current = null; } });
-    }, 3000);
+    }, tostSuresi(message));
     return true;
   }, []); // yalnız stable ref'lere (opacity/translateY/hideTimer) + setToast'a kapanır → bağımlılık yok
 
@@ -140,7 +155,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {toast.type === "success" && <CheckCircle color={colors.white} size={20} />}
             {toast.type === "error" && <AlertCircle color={colors.white} size={20} />}
             {toast.type === "info" && <Info color={colors.white} size={20} />}
-            <Text style={styles.message} numberOfLines={4}>{toast.message}</Text>
+            {/* DA-28: satır sınırı YOK — dördüncü satırdan sonrası (çoğu kez ne yapılacağı) kesiliyordu. Tost dokunuş almaz, altındaki düğme basılır. */}
+            <Text style={styles.message}>{toast.message}</Text>
           </View>
         </Animated.View>
       )}

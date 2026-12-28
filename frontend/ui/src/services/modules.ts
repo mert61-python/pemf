@@ -111,6 +111,9 @@ export const modulApi = {
 /** Kayan ACİL DURDUR için yoklama aralığı (yalnız modül sürerken). */
 export const MODUL_SURUS_YOKLAMA_MS = 2000;
 
+/** Aynı bilgi, bileşen dışından (`exitStop`). */
+export const modulSuruyorMu = (): boolean => _modulSuruyor;
+
 /** Bu istemcinin başlattığı modül sürüyor mu? Sürerken `/moduller/durum`u yoklar (panel sökülmüş olsa da sürüş bitince kalkar). */
 export function useModulSuruyor(): boolean {
   const [suruyor, setSuruyor] = useState(_modulSuruyor);

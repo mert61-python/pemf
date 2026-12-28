@@ -14,31 +14,37 @@ import {
   TouchableOpacity,
   TextInput,
 } from "react-native";
-import { colors, spacing, typography, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
+import { colors, spacing, typography, radius, rf, rs, layoutMax, touch, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { emitToast } from "@/services/toastBridge";
 import { QuickPatient } from "@/components/domain/QuickPatient";
-import type { BaslatmaTuru, CoilStatus } from "@/types/domain";
+import type { ActiveTreatment, BaslatmaTuru, CoilStatus } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
+import { useUnpaired } from "@/hooks/useUnpaired";
 import { useResponsive } from "@/hooks/useResponsive";
-import { baskaSeansMi, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
+import { eslesmeRehberiniAc } from "@/services/pairingState";
+import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
+import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilParameterPanel, type BobinPanelDegerleri } from "@/components/domain/CoilParameterPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
+import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/stopConfirm";
 import { clampTherapyParams } from "@/services/therapyLimits";
-import { useAppNav, type OtomatikAlan } from "@/context/AppNavContext";
+import { useAppNav, type OneriSatiri, type OtomatikAlan, type OtomatikDoz } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
 import { modelleriAl } from "@/components/domain/aiProProfiles";
 import { useUserMode } from "@/context/UserModeContext";
+import { sessionPerson, sessionPersonLine } from "@/utils/reportIdentity";
 import { EFieldBar } from "@/components/domain/EFieldBar";
 import { FieldMapCard } from "@/components/domain/FieldMapCard";
 import { ModulPaneli, ModulePicker } from "@/components/domain/ModulePicker";
 import { PatientGate } from "@/components/domain/PatientGate";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
-import { DriveModePicker } from "@/components/domain/DriveModePicker";
+import { kipOzeti, DriveModePicker } from "@/components/domain/DriveModePicker";
 import { SavedSetting } from "@/components/domain/SavedSetting";
 import { bobinListesi, type Sablon } from "@/services/sessionPlans";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/coilVisibility";
@@ -50,7 +56,11 @@ import i18n from "i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
+import { adVeSahip } from "@/utils/patientIdentity";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
+import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
+import { sessionUnverified } from "@/utils/sessionFreshness";
+import { latchNotice } from "@/services/latchNotice";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 // TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
@@ -94,6 +104,10 @@ const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "med
 
 /** INC-B-46 (5): ekran üstü iletide kayıtlı ayar adının en çok harfi (360 dp telefonda 4 satıra sığsın; tam ad satırda). */
 const ILETI_AD_SINIRI = 20;
+/** Hazır ayar'ın CİHAZA giden alanları ("Yoğunluk (kayıt)" yalnız kayda yazılır). */
+const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
+/** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
+const GENEL_DOZ = "default_wellness";
 
 const AUTO_TARGETS = [
   "Doku İyileşmesi", "Eklem Ağrısı", "Kas Spazmı",
@@ -108,53 +122,68 @@ export function ControlScreen() {
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir; çeviri sisteminden BAĞIMSIZ
   const { t } = useTranslation();
   const { isCompact } = useResponsive(); // yalnız sekme çubuğunun payları
-  const { snapshot, telemetryStale, wsConnected } = useLiveData();
+  const { snapshot, telemetryStale, wsConnected, haveRealData, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
-  const onceBaglanin = baglantiYok ? (
+  const eslesmemis = useUnpaired(); // DA-13: eşleştirilmemiş telefonda neden ve düğme ("önce bağlanın" ne yapılacağını söylemez)
+  const onceBaglanin = baglantiYok && eslesmemis ? (
+    <TouchableOpacity style={styles.eslesmeSatiri} onPress={eslesmeRehberiniAc} accessibilityRole="button" testID="kontrol-eslesme">
+      <Text style={styles.onceBaglanin}>{t("kabuk.baglanti.eslesmemis")}</Text>
+    </TouchableOpacity>
+  ) : baglantiYok ? (
     <Text style={styles.onceBaglanin} testID="kontrol-once-baglanin">{t("kontrol.ekran.onceBaglanin")}</Text>
   ) : null;
   // D1.89: WS'teki AKTİF seans (ölçülen yoğunluk + AI Pro duty temsili bunun alanlarıdır). Etkin değilse null.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
   const { selectedPatient, kontrolHafizasi } = useAppNav();
   const { session } = useAuth();
-  const { operatorEmail } = useOperator();
+  const { operatorEmail, active: etkinHekim } = useOperator();
   const {
     isActive, treatment, elapsedSec, remainingSec,
     // `error` state'i YERİNE `lastError()`: state, onu tetikleyen `await startSession(...)`
     // satırının hemen ardından bu render'ın closure'ında HENÜZ güncel değildi → uyarı kutusu
     // bir ÖNCEKİ hatayı (ilk denemede de null) gösteriyordu.
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
-    dbSessionId, benimse,
+    dbSessionId, seansNesli, benimse,
   } = useSessionControl();
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
-  // sürerken benimsenmez (geç gelen tik durdurulan seansı geri getirmesin). Durdur / ACİL DURDUR yolları AYNI.
-  const wsSeansVardiRef = useRef(wsSeans !== null);
-  useEffect(() => {
-    const gecis = wsSeans !== null && !wsSeansVardiRef.current;
-    wsSeansVardiRef.current = wsSeans !== null;
-    if (gecis && wsSeans && !isActive && !loading && !stopping) benimse(wsSeans);
-  }, [wsSeans, isActive, loading, stopping, benimse]);
+  // sürerken benimsenmez (geç gelen tik durdurulan seansı geri getirmesin). Durdur / ACİL DURDUR yolları AYNI. Kural Ana Ekran'la ORTAK.
+  // INC-B-38 (1): `baslatilanAd` = bu ekrandan başlatılan seansın hayvanı (canlı durum gelene dek seansın adı budur, aşağıda).
+  const [baslatilanAd, setBaslatilanAd] = useState("");
+  const canliHastaAdi = snapshot.patient?.name || "";
+  const seansiBenimse = useCallback((ws: ActiveTreatment) => {
+    setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
+    benimse(ws);
+  }, [benimse]);
+  useSessionAdoption({
+    wsSeans, hastaAdi: canliHastaAdi, baslatilanAd, isActive, seansNesli, mesgul: loading || stopping, benimse: seansiBenimse,
+  });
 
   // AP-B1 (S-AP.1): son sekme Kontrol belleğinden — AI Pro seansı sürerken Sensörler'e gidip dönen kullanıcı AI Pro sekmesine döner
   // (eskiden ekran sökülüp "Manuel" ile açılıyordu). Bellek yoksa (sağlayıcısız çizim) eskisi gibi "Manuel".
   // UX-005: bellek varken (uygulama) ilk açılış "Hazır ayar (literatür)" — son kullanılan sekme AYNEN geri gelir; sağlayıcısız eski çizimler Manuel.
-  const [activeTab, setActiveTab] = useState<TabKey>(() => (kontrolHafizasi ? kontrolHafizasi.current.sekme ?? "automatic" : "manual"));
+  // DA-12 (INC-M-3 (1)): araştırmada menü adı "Deney (AI Pro)" → ilk açılış AI Pro. Belleğe yalnız SEÇİLEN sekme yazılır: varsayılan yazılsaydı
+  // veteriner profilinde açılan "Hazır ayar", araştırmaya geçince seçilmiş sekme sanılırdı.
+  const { userMode } = useUserMode();
+  /** DS-07: seans kaydına yazılacak ad (hayvan sahibinde boş) — Başlat'ın yanında yazar, seansla ve AI Pro onayıyla gider. */
+  const seansiYapan = sessionPerson(userMode, session?.profile, etkinHekim);
+  const [activeTab, setActiveTab] = useState<TabKey>(() =>
+    kontrolHafizasi ? kontrolHafizasi.current.sekme ?? (userMode === "researcher" ? "aipro" : "automatic") : "manual");
+  const sekmeSec = useCallback((sekme: TabKey) => {
+    setActiveTab(sekme);
+    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", sekme);
+  }, [kontrolHafizasi]);
   // UX-031: hasta seçmeden Başlat'a basıldı → hızlı seçim paneli (seçilince / kapatılınca kalkar).
   const [hastaIstendi, setHastaIstendi] = useState(false);
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
   const [etkinModul, setEtkinModul] = useState<string | null>(null);
-  useEffect(() => {
-    kontrolHafizasinaYaz(kontrolHafizasi, "sekme", activeTab);
-  }, [activeTab, kontrolHafizasi]);
   // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfiles.MODELLER_PROFILE_GORE`
   // (sahip kararı #13: kedi araştırmacıda, fantom/petri veterinerde HİÇ görünmez).
   // ⚠️ Bazı testler `useUserMode`u yalnız `{ userMode }` ile mock'lar; liste bilinmeyen profilde
   // kediye düşer → ESKİ veteriner davranışı korunur.
-  const { userMode } = useUserMode();
   const aiProModelleri = modelleriAl(userMode);
   const aiProBaslik = aiProModelleri.includes("kedi")
     ? t("kontrol.ekran.aiProKamera")
@@ -163,31 +192,41 @@ export function ControlScreen() {
   // ── Otomatik Mod state ─────────────────────────────────────────────────
   // INC-B-40 (1) (Y701 · Y469 "hasta seçimi değerleri silmemeli"): hedef + doz + kaynak satırı Kontrol belleğinden (Manuel'in eşi).
   const [otoBellek] = useState(() => kontrolHafizasi?.current.otomatik);
-  const [autoTarget, setAutoTarget] = useState(otoBellek?.hedef ?? AUTO_TARGETS[0]);
-  const [autoFreq, setAutoFreq] = useState(otoBellek?.freq ?? "50");
-  const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "25");
-  const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "20");
+  // DA-07 (Y771 · K-b59): ilk açılışta hedef SEÇİLİ DEĞİL ("") ve doz boş — seçilmemiş bir doz (eskiden "Doku İyileşmesi · 50 Hz / %25 / 20 dk")
+  // ne ekranda durur ne başlatılır; doz yalnız dokunulan hedeften (ya da o hedef için elle) gelir.
+  const [autoTarget, setAutoTarget] = useState(otoBellek?.hedef ?? "");
+  const [autoFreq, setAutoFreq] = useState(otoBellek?.freq ?? "");
+  const [autoDuty, setAutoDuty] = useState(otoBellek?.duty ?? "");
+  const [autoDuration, setAutoDuration] = useState(otoBellek?.duration ?? "");
   const [autoIntensity, setAutoIntensity] = useState(otoBellek?.intensity ?? "1.0");
   const [autoLoading, setAutoLoading] = useState(otoBellek?.bekliyor ?? false); // yarım kalan istek dönüşte yinelenir (aşağıda)
   // auto_preset yanıtındaki "source": "literature_exact" | "default_wellness" (denetim #01 rozeti).
   const [autoKaynak, setAutoKaynak] = useState<string | null>(otoBellek?.kaynak ?? null);
   const [autoKanit, setAutoKanit] = useState<KanitDuzeyi | null>(otoBellek?.kanit ?? null);
-  /** INC-B-40 (2): seçili hedefte ELLE yazılan alanlar — geç gelen öneri yalnız bunları ezmez. Yeni hedef seçilince boşalır. */
+  /** INC-B-40 (2): UÇUŞTAKİ öneri için korunan alanlar (istek yola çıktıktan sonra elle yazılanlar) — geç gelen öneri yalnız bunları ezmez. */
   const [elleAlanlar, setElleAlanlar] = useState<readonly OtomatikAlan[]>(otoBellek?.elle ?? []);
   const elleAlanlarRef = useRef<ReadonlySet<OtomatikAlan>>(new Set(elleAlanlar));
-  /** INC-B-46 (1): alanlardaki dozun AİT OLDUĞU hedef; öneri alınamazsa seçim buna döner. Öneri uçuştayken yalnız ELLE yazım değiştirir:
-   *  yazılan değer SEÇİLİ hedef içindir (INC-B-48 (3)). */
-  const dozunHedefiRef = useRef(otoBellek?.dozunHedefi ?? autoTarget);
-  /** INC-B-46 (1): önerisi alınamayan hedef — kalıcı satır; yeni istekte kalkar. "Değerler değişmedi" diyen satır alan elle değişince de kalkar
-   *  (yanlış olur); elle yazılmış hedefin satırı (INC-B-48 (3)) yazım sürerken doğru kalır, durur. */
-  const [oneriAlinamayan, setOneriAlinamayan] = useState<string | null>(null);
+  /** DA-03 (INC-B-46 (1) · INC-B-48 (3)): alanlarda DURAN dozun künyesi; öneri alınamazsa seçim buna döner. Ref, uçuştaki yanıt içindir. */
+  const [doz, setDoz] = useState<OtomatikDoz>(
+    () => otoBellek?.doz ?? { hedef: autoTarget, elle: [], eksik: false, genel: false, yogunluk: autoIntensity },
+  );
+  const dozRef = useRef(doz);
+  const dozYaz = useCallback((d: OtomatikDoz) => {
+    dozRef.current = d;
+    setDoz(d);
+  }, []);
+  /** INC-B-46 (1): önerisi alınamayan hedefin satırı; yeni istekte kalkar. DA-04: ekrandan çıkıp dönünce durur. */
+  const [oneriSatiri, setOneriSatiri] = useState<OneriSatiri | null>(otoBellek?.satir ?? null);
+  /** DA-04: hedef elle dozla seçildi ama cihaza giden hiçbir alan yazılmadı → alanlar başka hedefin dozu; Başlat yazılana dek bekler. */
+  const elleDozBekliyor = doz.eksik && !doz.elle.some((a) => CIHAZ_ALANLARI.includes(a));
+  /** DA-07: cihaza giden boş alan sessizce varsayılana (50 Hz / %25 / 20 dk) dönmez — ekranda görünmeyen dozla başlatılmaz. */
+  const dozBos = [autoFreq, autoDuty, autoDuration].some((v) => v.trim() === "");
   useEffect(() => {
-    if (!autoLoading) dozunHedefiRef.current = autoTarget;
     kontrolHafizasinaYaz(kontrolHafizasi, "otomatik", {
       hedef: autoTarget, freq: autoFreq, duty: autoDuty, duration: autoDuration, intensity: autoIntensity,
-      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading, dozunHedefi: dozunHedefiRef.current,
+      kaynak: autoKaynak, kanit: autoKanit, elle: [...elleAlanlar], bekliyor: autoLoading, doz, satir: oneriSatiri,
     });
-  }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading]);
+  }, [kontrolHafizasi, autoTarget, autoFreq, autoDuty, autoDuration, autoIntensity, autoKaynak, autoKanit, elleAlanlar, autoLoading, doz, oneriSatiri]);
 
   // ── Manuel Mod state ───────────────────────────────────────────────────
   // Y469 (istem 110 R1 · tezgâh 09-12, sahip: "silinmemeli"): toplu satır, bobin seçimi ve kart değerleri Kontrol belleğinden (AP-B1:
@@ -210,6 +249,11 @@ export function ControlScreen() {
   // Y469: kart değerleri de bellekten başlar ve her bildirimde belleğe yazılır (kart yeniden kurulunca `baslangic` ile geri gelir).
   const [ilkKartDegerleri] = useState(() => ({ ...kontrolHafizasi?.current.bobinKartlari }));
   const panelDegerleriRef = useRef<Record<number, BobinPanelDegerleri>>(ilkKartDegerleri);
+  // DA-25: tek bobinin Başlat isteği uçuşta olan kartlar (kart sökülse de istek dönünce düşer) — bildirim izni kartı bu sırada çizilmez.
+  const [ucustakiBobinler, setUcustakiBobinler] = useState<ReadonlySet<number>>(new Set());
+  const bobinUcusu = useCallback((id: number, ucusta: boolean) => {
+    setUcustakiBobinler((o) => new Set(ucusta ? [...o, id] : [...o].filter((x) => x !== id)));
+  }, []);
   const panelDegeriniKaydet = useCallback((id: number, d: BobinPanelDegerleri) => {
     panelDegerleriRef.current[id] = d;
     kontrolHafizasinaYaz(kontrolHafizasi, "bobinKartlari", { ...panelDegerleriRef.current });
@@ -232,9 +276,9 @@ export function ControlScreen() {
   // INC-B-38 (1): seans SÜRERKEN ad SEANSIN hastasıdır (canlı durum; Ana Ekran'ın INC-A-40 kuralı) — son SEÇİLEN hasta başka hayvan olabilir
   // (benimsenen seans, seans ortasında seçim). Canlı durum gelene dek yalnız BU ekrandan başlatılan seansın adı bilinir; o da yoksa ad
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
-  const [baslatilanAd, setBaslatilanAd] = useState("");
-  const canliHastaAdi = snapshot.patient?.name || "";
   const seansHastaAdi = canliHastaAdi || baslatilanAd;
+  // BG2: "Zeytin (Ayşe) için seans sürüyor" — sahip yalnız CANLI durumdan (ad da oradansa); bilinmiyorsa yalnız ad.
+  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, snapshot.patient?.owner, userMode) : baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -244,23 +288,27 @@ export function ControlScreen() {
     [isStmConnected]
   );
 
-  // Güvenlik: parametreleri aralığa çek, düzeltme olduysa kullanıcıyı uyar.
-  const clampWithAlert = useCallback((input: Parameters<typeof clampTherapyParams>[0]) => {
-    const { values, warnings } = clampTherapyParams(input);
-    if (warnings.length) platformAlert(t("kontrol.ekran.parametreGuvenligi"), warnings.join("\n"));
-    return values;
-  }, [t]);
+  // BG78 · Y777 (1): olmaz süre (0, eksi, boş, ondalık) seansı BAŞLATMAZ ve nedeni kutunun altında yazar; eskiden sessizce 20 dakika oluyordu.
+  const masterDk = sessionMinutes(masterDuration);
+  /** Bobin kartlarının varsayılan süresi: üst satırın son GEÇERLİ değeri (yazım sırasında kartlar 20 dakikaya dönmez). */
+  const [kartSuresi, setKartSuresi] = useState(masterDk ?? 20);
+  if (masterDk !== null && masterDk !== kartSuresi) setKartSuresi(masterDk);
+  /** Başlamayan seansın nedeni pencerede de yazar: kutu, basılan düğmeden uzakta kalmış olabilir. */
+  const baslatmaUyar = (neden: string, sonuc = t("kontrol.ekran.seansBaslamadi")) =>
+    platformAlert(t("kontrol.ekran.gecersizDeger"), `${neden} ${sonuc}`);
 
-  // ORTA fix: süre girişini normalize et — NaN/boş/≤0 (ör. "-5" → parseInt=-5 TRUTHY, `||20`'yi ATLAR →
-  // clampTherapyParams min=0'a çeker → süresiz-seans körlüğüne sızar) yerine 20dk varsayılan (backend ge=1).
-  const parseDurationMin = (s: string): number => {
-    const n = parseInt(s, 10);
-    return Number.isFinite(n) && n >= 1 ? n : 20;
+  /** BG67: başlatma olmadı — cihaz kilitliyse pencere kilidin nedenini ve ne yapılacağını yazar, değilse sunucunun gerekçesini. */
+  const baslamadiUyar = async (yedek: string) => {
+    const neden = lastError() ?? yedek;
+    const kilit = await latchNotice();
+    platformAlert(kilit?.title ?? t("ayarlar.sistemDurumu.hata"), kilit?.body ?? neden);
   };
 
   // INC-A-6: kaynak / kanıt satırı YALNIZ gösterilen değerlerin kaynağıdır — yeni hedef seçilince (yanıt gelmeden / gelmezse), değer elle
   // değişince silinir; önce gönderilen isteğin GEÇ yanıtı sonrakinin değerlerini / satırını ezmez (sıra numarası).
   const presetSiraRef = useRef(0);
+  const yogunlukRef = useRef(autoIntensity); // uçuştaki yanıt SON yazılan yoğunluğu görür
+  yogunlukRef.current = autoIntensity;
   const kaynakSil = useCallback(() => {
     setAutoKaynak(null);
     setAutoKanit(null);
@@ -272,11 +320,24 @@ export function ControlScreen() {
     setElleAlanlar(alanlar);
   }, []);
   const elleDegis = (alan: OtomatikAlan, yaz: (v: string) => void) => (v: string) => {
-    if (elleAlanlarRef.current.size === 0) setOneriAlinamayan(null);
-    dozunHedefiRef.current = autoTarget; // INC-B-48 (3): öneri düşerse yazılan doz önceki hedefin adıyla kayda geçmesin
-    elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
     yaz(v);
-    kaynakSil();
+    if (autoLoading) elleAyarla([...new Set([...elleAlanlarRef.current, alan])]);
+    const onceki = dozRef.current;
+    const baskaHedef = onceki.hedef !== autoTarget; // yalnız öneri uçuştayken
+    // GUV-2: "Yoğunluk (kayıt)" cihaza gitmez → tek başına dozun hedefini değiştirmez (öneri düşerse yazılan da geri alınır).
+    if (baskaHedef && !CIHAZ_ALANLARI.includes(alan)) return;
+    // INC-B-48 (3): yazılan değer SEÇİLİ hedef içindir — öneri düşerse önceki hedefin adıyla kayda geçmez.
+    const taban: OtomatikDoz = baskaHedef ? { ...onceki, hedef: autoTarget, elle: [], eksik: true, genel: false } : onceki;
+    const elle = [...new Set([...taban.elle, alan])];
+    const hepsiElle = CIHAZ_ALANLARI.every((a) => elle.includes(a));
+    dozYaz({
+      hedef: taban.hedef, elle, eksik: taban.eksik && !hepsiElle, genel: taban.genel && !hepsiElle, yogunluk: alan === "intensity" ? v : autoIntensity,
+    });
+    // "Değerler değişmedi" ilk yazımda yanlış olur; "yazmadığınız alanlar önceki değerinde" hepsi yazılana dek doğrudur.
+    setOneriSatiri((satir) => (satir?.elle && !hepsiElle ? satir : null));
+    // INC-A-6: karışık değerin kaynak / kanıt satırı yazılmaz. DA-06: "literatür protokolü yok" ise durur — yazılmayan alanlar hâlâ genel doz.
+    setAutoKanit(null);
+    setAutoKaynak(taban.genel && !hepsiElle ? GENEL_DOZ : null);
   };
   // Hedef seçilince literatür-tabanlı parametreleri backend'den çek (auto_preset). `elle`: yalnız yarım kalan istek yinelenirken dolu.
   const applyAutoPreset = useCallback(async (target: string, elle: readonly OtomatikAlan[] = []) => {
@@ -284,29 +345,35 @@ export function ControlScreen() {
     elleAyarla(elle);
     setAutoLoading(true);
     kaynakSil();
-    setOneriAlinamayan(null);
+    setOneriSatiri(null);
     const sira = ++presetSiraRef.current;
     const rec = await apiPost<any>("/hardware/auto_preset", { target_condition: target }, null); // hata kollarında null döner (reddetmez)
     if (sira !== presetSiraRef.current) return; // INC-A-6: eski isteğin geç yanıtı
     setAutoLoading(false);
+    const korunan = elleAlanlarRef.current;
     const p = rec?.parameters;
     if (p?.freq == null || p.duty == null || p.duration == null) {
       // INC-B-46 (1): öneri alınamadı (ağ / 8 sn / 5xx / dozsuz yanıt) → alanlar önceki hedefin dozunda kaldı, seçim de ONA döner: yeni hedefin
-      // adı eski dozla başlatılmaz. Bu hedef için elle değer yazıldıysa dozun hedefi artık budur → seçim kalır (INC-B-48 (3)). Kaynak / kanıt
-      // satırı geri gelmez (INC-A-6).
-      setAutoTarget(dozunHedefiRef.current);
-      setOneriAlinamayan(target);
+      // adı eski dozla başlatılmaz. Bu hedef için elle değer yazıldıysa dozun hedefi artık budur → seçim kalır (INC-B-48 (3)). DA-03: künye
+      // değişmediği için "yazmadığınız alanlar önceki değerinde" bilgisi yeniden denemede de kaybolmaz.
+      const d = dozRef.current;
+      setAutoTarget(d.hedef);
+      if (d.hedef !== target) setAutoIntensity(d.yogunluk);
+      setOneriSatiri({ hedef: target, elle: d.eksik || (d.hedef === target && korunan.size > 0) });
+      setAutoKaynak(d.genel ? GENEL_DOZ : null); // DA-06: dönülen dozun uyarısı da döner (kaynak / kanıt bilgisi INC-A-6 gereği dönmez)
       return;
     }
-    const korunan = elleAlanlarRef.current;
     if (!korunan.has("freq")) setAutoFreq(String(p.freq));
     if (!korunan.has("duty")) setAutoDuty(String(p.duty));
     if (!korunan.has("duration")) setAutoDuration(String(Math.round(p.duration)));
-    if (p.intensity != null && !korunan.has("intensity")) setAutoIntensity(String(p.intensity));
+    const yeniYogunluk = p.intensity != null && !korunan.has("intensity") ? String(p.intensity) : yogunlukRef.current;
+    setAutoIntensity(yeniYogunluk);
+    const genel = p.source === GENEL_DOZ && !CIHAZ_ALANLARI.every((a) => korunan.has(a));
+    dozYaz({ hedef: target, elle: [...korunan], eksik: false, genel, yogunluk: yeniYogunluk });
     if (korunan.size > 0) {
       // INC-A-6: karışık (elle + öneri) değerin kaynak / kanıt satırı yazılmaz. INC-D-75 (7): "literatürde karşılığı yok" uyarısı ise
       // kaybolmaz — öteki alanlar genel dozu aldı.
-      if (p.source === "default_wellness") setAutoKaynak(p.source);
+      if (genel) setAutoKaynak(GENEL_DOZ);
       return;
     }
     // Denetim 2026-08-28 #01: literatürde karşılığı olmayan hedef SESSİZCE genel wellness
@@ -314,7 +381,23 @@ export function ControlScreen() {
     setAutoKaynak(typeof p.source === "string" ? p.source : null);
     // UX-014: kanıt düzeyi YALNIZ sunucu verirse (bilinen değer) — uydurulmaz.
     setAutoKanit(KANIT_DUZEYLERI.has(p.evidence) ? p.evidence : null);
-  }, [kaynakSil, elleAyarla]);
+  }, [kaynakSil, elleAyarla, dozYaz]);
+  const oneriMetni = ({ hedef: ham, elle }: OneriSatiri): string => {
+    const hedef = hedefEtiketi(t, ham);
+    if (autoTarget === "") return t("kontrol.ekran.oneriAlinamadiIlk", { hedef });
+    const secili = hedefEtiketi(t, autoTarget);
+    if (dozBos) return t("kontrol.ekran.oneriAlinamadiBos", { hedef, secili });
+    if (!elle) return t("kontrol.ekran.oneriAlinamadi", { hedef, secili });
+    if (ham !== autoTarget) return t("kontrol.ekran.oneriAlinamadiSeciliElle", { hedef, secili });
+    return elleDozBekliyor ? t("kontrol.ekran.oneriElleBekliyor", { hedef }) : t("kontrol.ekran.oneriAlinamadiElle", { hedef });
+  };
+  /** DA-04 (INC-B-49 DG-3 · K-b71): önerisi alınamayan hedef elle dozla seçilir; alanlar önceki hedefin dozunu gösterdiği için Başlat bekler. */
+  const elleDozlaSec = (hedef: string) => {
+    setAutoTarget(hedef);
+    dozYaz({ hedef, elle: [], eksik: true, genel: false, yogunluk: autoIntensity });
+    setOneriSatiri({ hedef, elle: true });
+    kaynakSil();
+  };
   // INC-B-40 (1), geç gelen veri: öneri uçuştayken ekrandan çıkıldıysa yanıt sökülen ekrana gelir → dönüşte aynı hedef için yeniden istenir.
   useEffect(() => {
     if (otoBellek?.bekliyor) void applyAutoPreset(otoBellek.hedef, otoBellek.elle);
@@ -377,17 +460,7 @@ export function ControlScreen() {
     return false;
   };
 
-  /** Sayısal alan okuma. `parseFloat(x) || varsayılan` deseni kullanıcının yazdığı **0**'ı (geçerli
-   *  bir değer: "duty 0", "faz 0") sessizce varsayılana çeviriyordu; geçersiz metin de fark
-   *  edilmeden varsayılana dönüşüyor, operatör başka bir parametreyle tedavi başlattığını
-   *  bilmiyordu. Boş alan → varsayılan (kasıtlı), geçersiz metin → `null` (çağıran uyarır). */
-  const readNum = (raw: string, fallback: number): number | null => {
-    const s = (raw ?? "").trim().replace(",", ".");   // TR klavye ondalık virgülü
-    if (s === "") return fallback;
-    const n = parseFloat(s);
-    return Number.isFinite(n) ? n : null;
-  };
-  /** Birden çok alanı oku; herhangi biri geçersizse uyar ve null dön. */
+  /** Birden çok alanı oku (`readNumber`: boş → kutuda soluk yazan varsayılan); herhangi biri sayı değilse uyar ve null dön. */
   const readParams = <K extends ParamAlani>(fields: Record<K, [string, number]>): Record<K, number> | null => {
     const out = {} as Record<K, number>;
     // INC-B-40 (5) MET-5: uyarı alanın EKRANDAKİ adını söyler ("phase" değil "Faz (°)"). INC-D-75 (3): anahtar türü kapalı — adı olmayan
@@ -398,7 +471,7 @@ export function ControlScreen() {
     };
     for (const key of Object.keys(fields) as K[]) {
       const [raw, dflt] = fields[key];
-      const v = readNum(raw, dflt);
+      const v = readNumber(raw, dflt);
       if (v === null) {
         platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
         return null;
@@ -417,12 +490,15 @@ export function ControlScreen() {
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
+  const seansiYapanSatiri = seansiYapan ? <Text style={styles.hint} testID="kontrol-seansi-yapan">{sessionPersonLine(userMode, seansiYapan)}</Text> : null;
   const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <QuickPatient onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
-  const seansBayat = isActive && (telemetryStale || baglantiYok);
+  // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
+  const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
+  // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = seansBayat
-    ? (seansHastaAdi ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
-    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaAdi }) : t("kontrol.ekran.seansSuruyorAdsiz"));
+    ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
+    : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <View style={[styles.suruyorSatiri, seansBayat && styles.suruyorSatiriBayat]} testID="kontrol-seans-suruyor">
       <Text style={styles.suruyorMetin}>
@@ -445,12 +521,12 @@ export function ControlScreen() {
       freq: [autoFreq, 50], duty: [autoDuty, 25], intensity: [autoIntensity, 1.0],
     });
     if (!raw) return;
-    const p = clampWithAlert({
-      freq: raw.freq,
-      duty: raw.duty,
-      intensity: raw.intensity,
-      duration: parseDurationMin(autoDuration),
-    });
+    const dk = sessionMinutes(autoDuration);
+    if (dk === null) return baslatmaUyar(t("kontrol.ekran.sureOlmaz"));
+    if (raw.duty <= 0 && raw.freq !== 0) return baslatmaUyar(t("kontrol.ekran.dutySifir")); // BG87: bobin çalışmadan "seans başladı" denmez
+    const { values: p, warnings } = clampTherapyParams({ freq: raw.freq, duty: raw.duty, intensity: raw.intensity, duration: dk });
+    const uyarilar = [...warnings, ...new Set(effective.map((id) => frequencyRangeNotice(p.freq, id)).filter((x) => x !== null))];
+    if (uyarilar.length) platformAlert(t("kontrol.ekran.parametreGuvenligi"), uyarilar.join("\n"));
     const ok = await startSession({
       patientId: selectedPatient?.id,
       patientName,
@@ -462,8 +538,9 @@ export function ControlScreen() {
       durationMinutes: p.duration,
       coilIds: effective,
       operatorEmail: operatorEmail,
+      operatorName: seansiYapan,
     });
-    if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.seansBaslatilamadi"));
+    if (!ok) await baslamadiUyar(t("kontrol.ekran.seansBaslatilamadi"));
     else basladiIletisi(p.duration);
   };
 
@@ -479,13 +556,18 @@ export function ControlScreen() {
    * KT1b (Y402, sahip 04-12: "2 tane başlat olsun: biri toplu başlat — üstteki frekans / duty / faz / süreye göre toplu
    * uygulama; 2. başlat alttaki bobin kartlarında yazan değerlere göre aynı anda 7'sini başlatma"): `kaynak` hangi değerlerin
    * okunacağını SEÇER — "toplu": her bobin üst satırın frekans / duty / faz / SÜRESİYLE (bobin kartları OKUNMAZ) · "bobin":
-   * her bobin KENDİ kartındaki frekans / duty / faz / SÜRESİYLE (KT1 yolu + süre; boş alan → üst satır). Kartta geçersiz ya da
-   * 1 dk'dan kısa süre → uyarı, null (eskiden kart süresi başlatmada hiç uygulanmıyordu, Y399 madde 2 GEÇERSİZ).
+   * her bobin KENDİ kartındaki frekans / duty / faz / SÜRESİYLE (KT1 yolu + süre; boş alan → üst satır). Okunan kaynakta olmaz
+   * süre → uyarı, null (BG78; kart süresi de aynı kuralla). `baslatma`: false = süren seansta "Parametreleri Uygula".
    */
   const bobinDegerleriniOku = (
     ids: number[],
     kaynak: BaslatmaTuru,
+    baslatma: boolean,
   ): { p: Record<string, number>; bobinler: BobinOkumasi[] } | null => {
+    const uyar = (neden: string) => {
+      baslatmaUyar(neden, baslatma ? undefined : t("kontrol.ekran.degisiklikUygulanmadi"));
+      return null;
+    };
     const raw = readParams({
       freq: [masterFreq, 100], duty: [masterDuty, 25], phase: [masterPhase, 0],
     });
@@ -496,12 +578,8 @@ export function ControlScreen() {
       warnings.forEach((w) => uyarilar.add(w));
       return values;
     };
-    const p = sinirla({
-      freq: raw.freq,
-      duty: raw.duty,
-      phase: raw.phase,
-      duration: parseDurationMin(masterDuration),
-    });
+    if (kaynak === "toplu" && masterDk === null) return uyar(t("kontrol.ekran.sureOlmaz"));
+    const p = sinirla({ freq: raw.freq, duty: raw.duty, phase: raw.phase, duration: kartSuresi });
     const bobinler: BobinOkumasi[] = [];
     for (const id of ids) {
       const pd = kaynak === "bobin" ? panelDegerleriRef.current[id] : undefined;
@@ -510,17 +588,21 @@ export function ControlScreen() {
         : { freq: p.freq, duty: p.duty, phase: p.phase };
       if (!b) return null;
       let dk = p.duration;
-      if (pd) {
-        const ham = readNum(pd.duration, p.duration);
-        dk = ham === null ? 0 : Math.round(sinirla({ duration: ham }).duration);
-        if (dk < 1) {
-          platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: pd.duration, key: t("kontrol.panel.sureDk") }));
-          return null;
-        }
+      if (kaynak === "bobin") {
+        const okunan = sessionMinutes(pd?.duration.trim() ? pd.duration : masterDuration);
+        if (okunan === null) return uyar(t("kontrol.ekran.sureOlmazBobin", { id }));
+        dk = sinirla({ duration: okunan }).duration;
       }
       const s = sinirla({ freq: b.freq, duty: b.duty, phase: b.phase });
+      const aralik = frequencyRangeNotice(s.freq, id);
+      if (aralik) uyarilar.add(aralik);
       bobinler.push({ coilId: id, frequency: s.freq, duty: s.duty, phase: s.phase, durationMinutes: dk });
     }
+    // BG87: duty 0 / eksi yazılı bobin çalışmaz (kart 0'a çeker) → hepsi böyleyse seans başlamaz, bir kısmıysa hangileri olduğu yazar.
+    const surulenler = bobinler.filter((b) => b.frequency !== 0);
+    const dutysuz = surulenler.filter((b) => b.duty <= 0);
+    if (baslatma && dutysuz.length > 0 && dutysuz.length === surulenler.length) return uyar(t("kontrol.ekran.dutySifir"));
+    if (dutysuz.length > 0) uyarilar.add(t("kontrol.ekran.dutySifirBobin", { bobinler: dutysuz.map((b) => b.coilId).join(", ") }));
     if (uyarilar.size) platformAlert(t("kontrol.ekran.parametreGuvenligi"), Array.from(uyarilar).join("\n"));
     return { p, bobinler };
   };
@@ -532,7 +614,7 @@ export function ControlScreen() {
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
     if (!effective) return;
-    const okunan = bobinDegerleriniOku(effective, tur);
+    const okunan = bobinDegerleriniOku(effective, tur, true);
     if (!okunan) return;
     const { p, bobinler: bobinParametreleri } = okunan;
     // S-KT1d.4 (istem 110 R1 · Y425): 0 Hz ile PARK edilen bobin sürülmez → kart süresi seansı UZATMAZ (sunucuyla aynı kural); hepsi
@@ -552,8 +634,9 @@ export function ControlScreen() {
       bobinParametreleri,
       baslatmaTuru: tur,
       operatorEmail: operatorEmail,
+      operatorName: seansiYapan,
     });
-    if (!ok) platformAlert(t("ayarlar.sistemDurumu.hata"), lastError() ?? t("kontrol.ekran.manuelBaslatilamadi"));
+    if (!ok) await baslamadiUyar(t("kontrol.ekran.manuelBaslatilamadi"));
     else basladiIletisi(dk);
   };
   const handleStartToplu = () => handleStart("toplu");
@@ -587,7 +670,7 @@ export function ControlScreen() {
     }
     // KT1 (Y395): her çalışan bobin KENDİ panel değeriyle (eskiden toplu satır hepsinin üstüne yazılıyordu). KT1b (Y402): seans
     // "Toplu Başlat"la başladıysa kaynak ÜST SATIR (hepsi aynı değer + süre), değilse bobin kartları (bobin başına süre).
-    const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi);
+    const okunan = bobinDegerleriniOku(calisanlar, uygulaKaynagi, false);
     if (!okunan) return;
     const { p, bobinler } = okunan;
     const degeri = new Map(bobinler.map((b) => [b.coilId, b]));
@@ -753,7 +836,7 @@ export function ControlScreen() {
     // dakika-ortalamalarını yazıyor; bobin koşuları eşzamanlı kapatılırsa o kısmi dakika
     // sensör-özetinden düşer.
     // `Promise.all` reject ETMEZ: `apiPost` throw etmiyor, hata/timeout'ta null dönüyor.
-    const istekler: Promise<{ status?: string; results?: ({ status?: string } | null)[] } | null>[] = [];
+    const istekler: Promise<DurdurmaYaniti>[] = [];
     if (stmCoils.length > 0) {
       istekler.push(
         apiPost<{ status?: string } | null>("/coil/batch", {
@@ -769,23 +852,7 @@ export function ControlScreen() {
       );
     }
     const sonuclar = await Promise.all(istekler);
-    // Denetim 2. tur [1.1] (2026-08-20): "hata değil" ≠ "teyit". Backend, publish broker'a
-    // ulaşamayınca HTTP 200 + {status:"mqtt_unavailable"} döner (tek bobin) ve /coil/batch
-    // ÜST-SEVİYEDE HEP "success" deyip satır-başı sonuçları results[] içinde taşır
-    // (stm_unavailable/mqtt_unavailable/invalid). Eski yüklem (`status !== "error"`) ikisini de
-    // teyit sayıyordu → broker ölüyken STOP hiçbir bobine ulaşmamışken aşağıdaki uyarı HİÇ
-    // çıkmıyordu. Teyit yalnız AÇIK "success"tir; batch'te satırlar da tek tek sayılır.
-    // ⚠️ D1.98 · A-63: ESP BİLEREK kapalıyken (`PEMF_ESP_ENABLED` ayarsız) backend slot 8 için `devre_disi` döner — ESP
-    // alt sistemi yok, komut yayınlanmadı (denendi). Eskiden bu `mqtt_unavailable`dı ve her başarılı Durdur sahte
-    // "HÂLÂ ÇALIŞIYOR" alarmı veriyordu (alarm körlüğü). Teyit A-63 gereği STM'e göre: `devre_disi` alarm SEBEBİ değildir
-    // (ama "success" de sayılmaz — başka hiçbir yüklemde). ESP AÇIKKEN başarısız yayın `mqtt_unavailable` → alarm KALIR.
-    const satirOnaylandi = (r: { status?: string } | null | undefined): boolean =>
-      !!r && (r.status === "success" || r.status === "devre_disi");
-    const allOk = sonuclar.every((r) => {
-      if (!satirOnaylandi(r)) return false;
-      const satirlar = r?.results;
-      return !Array.isArray(satirlar) || satirlar.every(satirOnaylandi);
-    });
+    const allOk = sonuclar.every(durdurmaOnaylandi); // "hata değil" ≠ "teyit" — kural `services/stopConfirm`
     if (!allOk && istekler.length > 0) {
       // UX-001 · Y562 karar 5: teyitsiz durdurmada gözlem notu penceresi AÇILMAZ (uyarının üstünü örtüyordu). Seans SONRA kapansa
       // da (WS geç gelir) açılmasın diye bayrak; yeni seans başlayınca sıfırlanır.
@@ -853,10 +920,12 @@ export function ControlScreen() {
   // ObservationNotesModal'da). Sayaç ref'te: aynı seansın treatment tick'leri anahtarı DEĞİŞTİRMEZ.
   const seansSayacRef = useRef(0);
   const sayacOncekiAktifRef = useRef(false);
+  const nesilRef = useRef(seansNesli);
   /** INC-B-46 (2) · INC-B-48 (2): arada boşluk GÖRÜLMEDEN geçilen seansların hayvan adları — kural Ana Ekran'la ortak (`seansAdiIlerlet`). */
   const seansAdlariRef = useRef(SEANS_ADI_YOK);
   useEffect(() => {
-    if (isActive && !sayacOncekiAktifRef.current) {
+    // DA-01: `isActive` hiç düşmeden BAŞKA seans benimsendi (nesil değişti) → o da yeni seans kenarıdır.
+    if (isActive && (!sayacOncekiAktifRef.current || nesilRef.current !== seansNesli)) {
       seansSayacRef.current += 1;
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
       seansAdlariRef.current = SEANS_ADI_YOK;
@@ -865,12 +934,15 @@ export function ControlScreen() {
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
     sayacOncekiAktifRef.current = isActive;
+    nesilRef.current = seansNesli;
     if (isActive && treatment) {
       const onceki = lastSessionRef.current?.obsKey === seansSayacRef.current ? lastSessionRef.current : null;
       // INC-B-46 (2): `isActive` hiç düşmeden (arka plan / iki mutabakat arası) BAŞKA seansa geçildi → bu ekrandan başlatılanın adı da taşınmaz.
       const baskaSeans = baskaSeansMi(onceki, dbSessionId);
       if (baskaSeans) setBaslatilanAd("");
-      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId });
+      const gorunen = { patientName: baskaSeans ? canliHastaAdi : seansHastaAdi, dbSessionId };
+      const simdi = durdurulanSeans(onceki, bayatAdSuz(onceki, gorunen, !baglantiYok, baslatilanAd), sessionStopping);
+      const ad = seansAdiIlerlet(seansAdlariRef.current, onceki, simdi);
       seansAdlariRef.current = ad.adlar;
       lastSessionRef.current = {
         obsKey: seansSayacRef.current,
@@ -881,10 +953,10 @@ export function ControlScreen() {
         frequency: treatment.frequencyHz,
         intensity: treatment.intensityMt,
         durationMinutes: Math.round((treatment.durationSec ?? 0) / 60),
-        dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
+        dbSessionId: simdi.dbSessionId, // D1.66: not O seansın satırına gider (sunucu son seansı TAHMİN etmez)
       };
     }
-  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, acikNot]);
+  }, [isActive, treatment, canliHastaAdi, seansHastaAdi, dbSessionId, seansNesli, sessionStopping, baglantiYok, baslatilanAd, acikNot]);
 
   useEffect(() => {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
@@ -925,7 +997,7 @@ export function ControlScreen() {
     }));
     if (!gelismisAcik) gelismisDegistir();
     setYuklenen(s);
-    setActiveTab("manual");
+    sekmeSec("manual");
     // INC-D-75 (9): listenin aşağısından yüklenince satır görünür alanın ÜSTÜNDE kalır (kaydırma kabuğun) → aynı bilgi iletiyle de söylenir.
     // INC-B-46 (5): kip farklıyken de "BAŞLAMADI" + düğme adı söylenir; yön sözcüğü yok (yer kaydırmaya bağlı); ileti en çok 4 satır
     // gösterir ve sonundan (düğme adı) keser → uzun ad kısalır, hangi bobinlerin farklı olduğu iletiye girmez (ikisinin tamamı satırda).
@@ -953,7 +1025,7 @@ export function ControlScreen() {
           ⚠️ Sert kapı burada TEHLİKELİ olurdu: hasta seçili değilken ACİL DURDUR butonu da
           gizlenir, bobinler çalışırken operatör onlara ULAŞAMAZDI. Seansı asıl engelleyen
           şey başlatma yolundaki `requirePatient` sert kontrolüdür. */}
-      <PatientGate soft seansSuruyor={isActive}>
+      <PatientGate soft seansSuruyor={isActive} secimIcerikte={userMode === "researcher" && activeTab === "aipro" && etkinModul === null}>
       {/* ── Active Session Progress ────────────────────────────── */}
       {/* DONANIM UYARISI: kart yalnız KENDİ seans state'ine (useSessionControl) bakıyordu. AI Pro,
           AI-Auto, fiziksel kontrol veya başka bir istemci bobinleri enerjileyebilir ama session_*
@@ -996,6 +1068,7 @@ export function ControlScreen() {
         bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
         // KT1b (Y402): hangi Başlat düğmesiyle başladı (Toplu Başlat / Bobin Ayarlarıyla Başlat); bilinmiyorsa satır yok.
         baslatmaTuru={treatment?.baslatmaTuru ?? null}
+        hedef={treatment?.hedef ?? null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}
@@ -1021,6 +1094,8 @@ export function ControlScreen() {
           </TouchableOpacity>
         </View>
       ) : null}
+      {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Ana Ekran'la aynı bileşen; kimliksizken adsız). */}
+      <InterruptedSessionNotice idle={!isActive && !hardwareRunningOutOfSession && !tanitimAcik} connected={wsConnected} profile={userMode} showName={!!operatorEmail} />
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
       {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
 
@@ -1048,8 +1123,6 @@ export function ControlScreen() {
       <KendiDurdurmaIsareti hedef={tumAcilDurdurRef} />
       {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA (yeri değişmez). */}
       <CabinSensorCard />
-      {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221). */}
-      {isActive || loading || stopping ? null : <NoticePermitCard seansEkrani />}
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
@@ -1063,7 +1136,7 @@ export function ControlScreen() {
           <TouchableOpacity
             key={tab.key}
             style={[styles.tab, isCompact && styles.tabDar, isCompact && tab.key === "automatic" && styles.tabUzunAd, activeTab === tab.key && styles.tabActive]}
-            onPress={() => setActiveTab(tab.key)}
+            onPress={() => sekmeSec(tab.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === tab.key }}
             accessibilityLabel={tab.label}
@@ -1089,11 +1162,14 @@ export function ControlScreen() {
 
           <FormLabel text={t("kontrol.ekran.seansHedefi")} />
           <View style={styles.targetGrid}>
-            {AUTO_TARGETS.map((hedef) => (
+            {AUTO_TARGETS.map((hedef, i) => (
               <TouchableOpacity
                 key={hedef}
                 style={[styles.targetChip, autoTarget === hedef && styles.targetChipActive]}
                 onPress={() => applyAutoPreset(hedef)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: autoTarget === hedef }}
+                testID={`kontrol-hedef-${i}`}
               >
                 <Text style={[styles.targetChipText, autoTarget === hedef && styles.targetChipTextActive]}>
                   {hedefEtiketi(t, hedef)}
@@ -1102,31 +1178,38 @@ export function ControlScreen() {
             ))}
           </View>
 
-          <View style={styles.paramRow}>
-            <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
-            <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
-            {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
-                (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
-                TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
-                yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
-                Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
-            <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
-              onChangeText={elleDegis("intensity", setAutoIntensity)} />
-            <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)} />
-          </View>
+          {/* DA-07: doz alanları hedef seçilince gelir (öneri uçuştayken de yazılabilir). */}
+          {autoTarget !== "" && (
+            <View style={styles.paramRow}>
+              <ParamField label={t("kontrol.panel.frekansHz")} value={autoFreq} onChangeText={elleDegis("freq", setAutoFreq)} />
+              <ParamField label={t("kontrol.panel.dutyYuzde")} value={autoDuty} onChangeText={elleDegis("duty", setAutoDuty)} />
+              {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
+                  (duty/phase/freq/duration) ve ESP MQTT komutu (freq/duty/phase/duration) mT alanı
+                  TAŞIMAZ — girilen sayı yalnız kayda yazılır. Etiket bunu söylemezse operatör
+                  yoğunluğu ayarladığını sanır ve gerçek doz beklediğinden farklı olur.
+                  Gerçek çözüm firmware'dedir (paketi genişlet + osiloskopla doğrula). */}
+              <ParamField label={t("kontrol.ekran.yogunlukKayit")} value={autoIntensity}
+                onChangeText={elleDegis("intensity", setAutoIntensity)} />
+              <ParamField label={t("kontrol.panel.sureDk")} value={autoDuration} onChangeText={elleDegis("duration", setAutoDuration)}
+                hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
+            </View>
+          )}
           {autoLoading && <Text style={styles.hint}>{t("kontrol.ekran.literaturAliniyor")}</Text>}
           {/* INC-B-46 (1): her hata kolunda (ağ hatasında apiClient ileti GÖSTERMEZ) — hangi hedef alınamadı, hangisi seçili kaldı.
               INC-B-48 (3): elle değer varsa "değişmedi" denmez; yazılmayan alanların önceki değerde kaldığı söylenir. */}
-          {oneriAlinamayan !== null && (
+          {oneriSatiri !== null && (
             <Text style={styles.kaynakUyari} testID="kontrol-oneri-alinamadi" accessibilityLiveRegion="polite">
-              {elleAlanlar.length > 0
-                ? t("kontrol.ekran.oneriAlinamadiElle", { hedef: hedefEtiketi(t, oneriAlinamayan) })
-                : t("kontrol.ekran.oneriAlinamadi", { hedef: hedefEtiketi(t, oneriAlinamayan), secili: hedefEtiketi(t, autoTarget) })}
+              {oneriMetni(oneriSatiri)}
             </Text>
+          )}
+          {oneriSatiri !== null && oneriSatiri.hedef !== autoTarget && (
+            <TouchableOpacity style={styles.elleSec} onPress={() => elleDozlaSec(oneriSatiri.hedef)} accessibilityRole="button" testID="kontrol-oneri-elle-sec">
+              <Text style={styles.elleSecYazi}>{t("kontrol.ekran.oneriElleSec", { hedef: hedefEtiketi(t, oneriSatiri.hedef) })}</Text>
+            </TouchableOpacity>
           )}
           {/* Denetim #01: doz kaynağı görünür olmalı. "default_wellness" = seçilen hedefin
               literatürde karşılığı yok, genel dozla devam ediliyor — operatör bunu bilmeli. */}
-          {!autoLoading && autoKaynak === "default_wellness" && (
+          {!autoLoading && autoKaynak === GENEL_DOZ && (
             <Text style={styles.kaynakUyari}>
               {t("kontrol.ekran.literaturYok")}
             </Text>
@@ -1150,14 +1233,21 @@ export function ControlScreen() {
           <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
 
           {onceBaglanin}
+          {/* DA-07: kapalı Başlat'ın nedeni hemen üstünde. */}
+          {autoLoading || isActive || baglantiYok || !dozBos ? null : (
+            <Text style={styles.onceBaglanin} testID="kontrol-once-hedef">
+              {autoTarget === "" ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")}
+            </Text>
+          )}
           {hizliHastaSecimi}
+          {seansiYapanSatiri}
           {seansSuruyorSatiri(true)}
           {/* INC-D-75 (1): öneri uçuştayken alanlar ÖNCEKİ hedefin dozunu gösterir → YALNIZ bu Başlat yanıtı bekler (durdurma ASLA; Manuel kendi
               değerleriyle sürer). Nedeni yukarıda: "Literatür önerisi alınıyor…". */}
           <StartButton
             label={t("kontrol.ekran.otomatikBaslat")}
             onPress={handleStartAuto}
-            disabled={isActive || loading || baglantiYok || autoLoading}
+            disabled={isActive || loading || baglantiYok || autoLoading || elleDozBekliyor || dozBos}
             testID="kontrol-otomatik-baslat"
           />
         </View>
@@ -1188,33 +1278,35 @@ export function ControlScreen() {
           <View style={styles.masterCard}>
             <Text style={styles.masterTitle}>{t("kontrol.ekran.topluUygulama")}</Text>
             {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
-                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim); sürüş kipi açıkta (kip kolu 2.4.4 — INC-A-44). */}
+                sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
             <View style={styles.paramRow}>
-              <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} />
-              <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration} />
+              <ParamField label={t("kontrol.panel.frekansHz")} value={masterFreq} onChangeText={setMasterFreq} varsayilan="100" />
+              <ParamField label={t("kontrol.panel.sureDk")} value={masterDuration} onChangeText={setMasterDuration}
+                hata={masterDk === null ? t("kontrol.ekran.sureOlmaz") : null} />
             </View>
             <TouchableOpacity style={styles.gelismisBaslik} onPress={gelismisDegistir} testID="kontrol-gelismis"
               accessibilityRole="button" accessibilityState={{ expanded: gelismisAcik }}>
               <Text style={styles.gelismisYazi}>
-                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0" }) /* boş alan → Başlat'ın kullandığı varsayılan */}
+                {gelismisAcik ? t("kontrol.ekran.gelismisAcik") : t("kontrol.ekran.gelismisKapali", { duty: masterDuty.trim() || "25", faz: masterPhase.trim() || "0", kip: kipOzeti(coils) }) /* boş alan → Başlat'ın kullandığı varsayılan */}
               </Text>
             </TouchableOpacity>
             {gelismisAcik ? (
               <View style={styles.paramRow} testID="kontrol-gelismis-icerik">
-                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} />
-                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} />
+                <ParamField label={t("kontrol.panel.dutyYuzde")} value={masterDuty} onChangeText={setMasterDuty} varsayilan="25" />
+                <ParamField label={t("kontrol.panel.fazDerece")} value={masterPhase} onChangeText={setMasterPhase} varsayilan="0" />
               </View>
             ) : null}
-            <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
             {/* Sürüş kipi TOPLU panelde: bobin başına kip seçilir ama tek bir pakette
                 gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
                 aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
-                tanımını bozar. */}
-            <DriveModePicker coils={coils} stmConnected={isStmConnected} disabled={isActive} />
+                tanımını bozar. DA-10: katlıyken seçilen kip başlıkta yazar; kart başka kiple sürüyorsa uyarı katlıyken de görünür. */}
+            <DriveModePicker coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
+            <CoilSelector coils={coils} selected={selectedCoils} onToggle={toggleCoil} stmConnected={isStmConnected} gorunur={gorunurBobinler} />
             {/* KT1b (Y402): İKİ Başlat — adı, rengi ve ikonu ayrı; altında NE ile sürdüğünü söyleyen satır (Düğme etiketi gerçeği
                 söylesin). İkisi de TEK `/session/start` (tek paket, aynı an); seans kartı hangisiyle başladığını yazar. */}
             {onceBaglanin}
             {hizliHastaSecimi}
+            {seansiYapanSatiri}
             {seansSuruyorSatiri(false)}
             <View style={styles.manualBtnRow} testID="kontrol-baslat-satiri">
               <View style={styles.manualBtnHucre} testID="kontrol-baslat-hucre">
@@ -1294,6 +1386,7 @@ export function ControlScreen() {
                 // INC-A-5 (UX-101): bağlantı yokken kartın durumu bilinmez → "bağlı değil" (Başlat + girişler pasif; DURDUR panelde bundan BAĞIMSIZ).
                 connected={isCoilConnected(coil) && !baglantiYok}
                 cihazBaglantisiYok={baglantiYok}
+                eslesmemis={eslesmemis}
                 running={coil.running}
                 objectTemp={coil.objectTemp}
                 frequencyHz={coil.frequencyHz}
@@ -1301,15 +1394,16 @@ export function ControlScreen() {
                 dutyEtkin={coil.dutyEtkin}
                 fazDerece={coil.phase}
                 onDegerler={panelDegeriniKaydet}
+                onBaslatmaUcusta={bobinUcusu}
                 baslangicAl={kartBaslangici}
                 magneticMt={coil.magneticMt}
                 currentA={coil.currentA}
                 akimOlcumu={akimOlcumuAcik(snapshot)}
                 measuredFields={bobinOlcumAlanlari(coil.id, coil.measuredFields)}
-                defaultFreq={parseFloat(masterFreq) || 100}
-                defaultDuty={parseFloat(masterDuty) || 25}
-                defaultPhase={parseFloat(masterPhase) || 0}
-                defaultDuration={parseDurationMin(masterDuration)}
+                defaultFreq={readNumber(masterFreq, 100) ?? 100}
+                defaultDuty={readNumber(masterDuty, 25) ?? 25}
+                defaultPhase={readNumber(masterPhase, 0) ?? 0}
+                defaultDuration={kartSuresi}
                 // ⚠️ SABİT `true` DEĞİL: slot 8 ESP/MQTT ile sürülür. Sabit kalsaydı panel
                 // o bobini `stmConnected`e kapatır ve ESP ACK'ini (`command_id`) hiç
                 // beklemezdi → STM kopukken ESP bobini başlatılamaz, başlatılınca da
@@ -1332,7 +1426,7 @@ export function ControlScreen() {
       {/* ── TAB: Kayıtlı ayarım (SHP-24) ──────────────────────── */}
       {etkinModul === null && activeTab === "sablon" && (
         <SavedSetting manuel={sablonGirdisi} kartlariAl={() => ({ ...panelDegerleriRef.current })} seansSuruyor={isActive}
-          baglantiYok={baglantiYok} onYukle={sablonYuklendi} />
+          baglantiYok={baglantiYok} onYukle={sablonYuklendi} research={userMode === "researcher"} />
       )}
 
       {/* ── TAB: AI ───────────────────────────────────────────── */}
@@ -1344,6 +1438,7 @@ export function ControlScreen() {
             patientName={patientName}
             secilebilirModeller={aiProModelleri}
             kullaniciKipi={userMode || ""}
+            sessionPerson={seansiYapan}
           />
         </View>
       )}
@@ -1351,6 +1446,11 @@ export function ControlScreen() {
       {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
           gösterim, açıkken sunucuya abone olur. */}
       <FieldMapCard />
+
+      {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221).
+          DA-24 (INC-D-83 PUI-1): sayfanın SONUNDA — kart bağlantıyla / seansla gelip gidince üstündeki Başlat / Durdur düğmeleri kaymaz.
+          DA-25 (GUV-3 / TD-3): tek bobinin Başlat'ı uçuştayken de çizilmez. */}
+      {isActive || loading || stopping || ucustakiBobinler.size > 0 ? null : <NoticePermitCard seansEkrani />}
 
       {/* Gözlem notu modalı seans BİTİNCE otomatik açılır ve tam ekranı kaplar → o sırada donanım
           hâlâ enerjiliyse (yerel sayaç bitti ama backend/bobin durmadıysa) ACİL DURDUR'a erişimi
@@ -1378,9 +1478,13 @@ function FormLabel({ text }: { text: string }) {
 }
 
 function ParamField({
-  label, value, onChangeText,
+  label, value, onChangeText, varsayilan, hata = null,
 }: {
   label: string; value: string; onChangeText: (v: string) => void;
+  /** Kutu boş bırakılırsa sürülecek değer — kutuda soluk yazar (BG78: boş kutu sessizce varsayılana dönmez). */
+  varsayilan?: string;
+  /** Olmaz değerin nedeni — kutunun hemen altında. */
+  hata?: string | null;
 }) {
   return (
     <View style={styles.paramField}>
@@ -1390,13 +1494,18 @@ function ParamField({
           (ekranda da düzeltilmiş görünür → operatör ne gönderdiğini görür).
           `keyboardType="decimal-pad"`: iOS'ta "numeric" ondalık tuşu göstermiyordu. */}
       <TextInput
-        style={styles.paramFieldInput}
+        style={[styles.paramFieldInput, hata !== null && styles.paramFieldInputHatali]}
         value={value}
         onChangeText={(v) => onChangeText(v.replace(",", "."))}
         keyboardType="decimal-pad"
+        placeholder={varsayilan}
+        placeholderTextColor={colors.textMuted}
         selectTextOnFocus
         accessibilityLabel={label}
       />
+      {hata !== null ? (
+        <Text style={styles.paramFieldHata} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="kontrol-kutu-hatasi">{hata}</Text>
+      ) : null}
     </View>
   );
 }
@@ -1577,6 +1686,8 @@ const styles = StyleSheet.create({
   // [S1/ekranB-12] Tavan ÖLÇEKSİZ: PC'de rs() ile çarpılırsa 260 px kabul ölçütü aşılır.
   paramField: { flex: 1, minWidth: rs(140), maxWidth: layoutMax.alan },
   paramFieldLabel: { color: colors.textMuted, fontSize: rf(11), fontWeight: "600", marginBottom: 4 },
+  paramFieldHata: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginTop: 4 },
+  paramFieldInputHatali: { borderColor: colors.warning },
   paramFieldInput: {
     backgroundColor: "#1e293b",
     borderRadius: 8,
@@ -1648,8 +1759,11 @@ const styles = StyleSheet.create({
   suruyorSatiriBayat: { borderColor: colors.warning, backgroundColor: "#2a1f05" },
   suruyorMetin: { flex: 1, minWidth: 160, color: colors.text, fontSize: typography.body, fontWeight: "700" },
   suruyorDurdur: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md, borderRadius: 10, backgroundColor: "#ef4444" },
+  elleSec: { minHeight: touch.min, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  elleSecYazi: { color: colors.primary, fontSize: rf(13), fontWeight: "700" },
   suruyorDurdurYazi: { color: "#fff", fontWeight: "800", fontSize: typography.body },
   // UX-101: bağlantı yokken başlatma düğmelerinin nedeni.
+  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
   onceBaglanin: { color: colors.warning, fontSize: typography.small, fontWeight: "700", marginBottom: spacing.sm },
   // INC-A-14 + SHP-14 c: satır SARAR — telefonda (360 px) iki hücre yan yana sığmaz, her düğme tam genişlikte tek satır; genişte yan yana.
   manualBtnRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },

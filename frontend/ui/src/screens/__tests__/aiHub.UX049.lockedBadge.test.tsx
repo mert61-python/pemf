@@ -7,7 +7,7 @@
 let mockMode: "veterinarian" | "researcher" = "veterinarian";
 let mockResearch = true;
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null),
+  apiGet: jest.fn(async () => ({ moduleLockEnforced: true })), // DS-11: kilidi uygulayan sunucu
   apiPost: jest.fn(async () => null),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
@@ -22,7 +22,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
@@ -55,12 +55,13 @@ afterEach(async () => {
 });
 
 describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
-  it("eklenti yok → 'Eklenti' rozeti YOK; her kilitli kartta '🔒 Kilitli'; açıklama BİR kez", () => {
+  it("eklenti yok → 'Eklenti' rozeti YOK; her kilitli kartta '🔒 Kilitli'; açıklama BİR kez", async () => {
     mockMode = "researcher";
     mockResearch = false;
     const u = render(<AiHubScreen />);
+    await act(async () => {}); // kilit bilgisi geldi
     expect(u.queryAllByText("Eklenti")).toHaveLength(0);
-    const kilitli = u.queryAllByText("🔒 Kilitli").length;
+    const kilitli = u.queryAllByText("Kilitli").length;
     expect(kilitli).toBeGreaterThan(1);
     expect(kilitli).toBe(u.queryAllByLabelText(/— araştırma eklentisi gerekli$/).length);
     expect(u.queryAllByTestId("eklenti-aciklama")).toHaveLength(1);
@@ -71,7 +72,7 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     mockMode = "researcher";
     mockResearch = true;
     const u = render(<AiHubScreen />);
-    expect(u.queryAllByText("🔒 Kilitli")).toHaveLength(0);
+    expect(u.queryAllByText("Kilitli")).toHaveLength(0);
     expect(u.queryByTestId("eklenti-aciklama")).toBeNull();
   });
 
@@ -86,7 +87,8 @@ describe("UX-049 — kilitli modül rozeti + tek açıklama", () => {
     mockMode = "researcher";
     mockResearch = false;
     const u = render(<AiHubScreen />);
-    expect(u.queryAllByText("🔒 Locked").length).toBeGreaterThan(1);
+    await act(async () => {}); // kilit bilgisi geldi
+    expect(u.queryAllByText("Locked").length).toBeGreaterThan(1);
     expect(u.queryAllByText("Add-on")).toHaveLength(0);
   });
 });

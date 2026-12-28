@@ -13,6 +13,7 @@ in-place mutasyon → çağrı yerleri değişmez). WS broadcast event-loop'a ba
 import contextvars
 import json
 import logging
+import math
 import re
 import threading
 import time
@@ -347,6 +348,9 @@ _live_state = {
         # tepe ise asla düşmez. None = hiç ölçüm gelmedi (0.0 DEĞİL).
         "measuredPeakMt": None,
         "remainingMin": 0,
+        # H4 (yalnız-ek): AI Pro seansında süre ŞU AN işliyor mu (bobinler sürülüyor); False = süre duruyor. None = seans yok ya da süresi
+        # durmayan seans (elle / Otomatik).
+        "sureIsliyor": None,
         "elapsedSec": 0,
         "durationSec": 0,
         "isActive": False,
@@ -851,17 +855,21 @@ def _efield_snapshot():
         return None
 
 
+def _gecen_locked() -> float:
+    """Aktif seansın o andaki geçen süresi (sn; kilit ALTINDA). Süre duruyorsa (AI Pro duraklatmada) donduğu değer."""
+    mono, gecen, _epoch = _gecen_taban
+    return gecen if mono is None else gecen + max(0.0, time.monotonic() - mono)
+
+
 def _aktif_tedavi_locked() -> dict:
     """S-DI.13: kilit ALTINDA `activeTreatment` KOPYASI — aktifse `elapsedSec` seans tabanından O ANDA hesaplanır ve `baslangicEpoch`
     (yalnız-ek; duvar saati, sn) verilir; aktif değilse `baslangicEpoch` None (ölçülmeyen null)."""
     d = dict(_live_state["activeTreatment"])
     if d.get("isActive") and _gecen_taban is not None:
         mono, gecen, epoch = _gecen_taban
-        if mono is None:  # BG60 · Y776: süre duruyor → istemcinin başlangıçtan saydığı süre de aynı kalsın
-            d["elapsedSec"], d["baslangicEpoch"] = int(gecen), time.time() - gecen
-        else:
-            d["elapsedSec"] = int(gecen + max(0.0, time.monotonic() - mono))
-            d["baslangicEpoch"] = epoch
+        d["elapsedSec"] = int(_gecen_locked())
+        # BG60 · Y776: süre duruyor → istemcinin başlangıçtan saydığı süre de aynı kalsın
+        d["baslangicEpoch"] = time.time() - gecen if mono is None else epoch
     else:
         d["baslangicEpoch"] = None
     return d
@@ -1079,6 +1087,7 @@ def update_live_session_state(
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
                 "remainingMin": remaining_min,
+                "sureIsliyor": bool(sure_isliyor) if is_active and sure_isliyor is not None else None,
                 "elapsedSec": int(elapsed_sec),
                 "durationSec": duration_sec,
             }
@@ -1103,6 +1112,37 @@ def update_live_session_state(
     if not is_active:
         # patient session_update ile TAŞINMAZ → tam snapshot yayınla ki kart canlı temizlensin.
         _ws_broadcast_sync({"type": "snapshot", "data": _build_ws_snapshot()})
+    return True
+
+
+def sure_durdu(gecen_s: float) -> bool:
+    """H4: AI Pro sürüşü duraklatıldı → canlı kartın süresi `gecen_s`te HEMEN donar ve yayınlanır (döngünün sonraki turu ölçümde
+    saniyelerce gecikebilir; telefon yolunda duran kare canlı durumu hiç yazmaz). Zaten donmuşsa / seans yoksa dokunmaz. @return yazıldı mı."""
+    global _gecen_taban
+    with _live_state_lock:
+        at = _live_state["activeTreatment"]
+        if not at.get("isActive") or at.get("sureIsliyor") is False:
+            return False
+        at["sureIsliyor"] = False
+        _gecen_taban = (None, float(gecen_s), time.time() - gecen_s)
+        _ws_broadcast_sync({"type": "session_update", "data": _aktif_tedavi_locked()})
+    return True
+
+
+def sure_degisti(bitis_mono: float, surus_nesli: int | None = None) -> bool:
+    """Seans sürerken süre değişti → kartın toplamı ve kalanı seansın GERÇEK bitişine (`bitis_mono`, bekçinin kullandığı an) göre yenilenir ve
+    yazımla aynı kilit altında yayınlanır. Arayüz kalan süreyi ve "tamamlandı / durduruldu" haberini `durationSec`ten hesaplar; eski toplam
+    kalınca ikisi de yanlıştı. Geçen süre tabanı, kip, doz ve ölçülen değerler DEĞİŞMEZ (`update_live_session_state` ölçümü sıfırlardı).
+    Seans yoksa, acil durdurma mandalı kuruluysa ya da istek bir durdurmadan önce alınmışsa (`surus_nesli` bayat) yazılmaz. @return yazıldı mı.
+    Kapı: backend/server/tests/test_live_card_follows_a_changed_duration.py"""
+    with _live_state_lock:
+        at = _live_state["activeTreatment"]
+        if not (at.get("isActive") and _gecen_taban) or estop_latch.baslatma_engeli(surus_nesli):
+            return False
+        kalan = max(0.0, bitis_mono - time.monotonic())
+        at["durationSec"] = round(_gecen_locked() + kalan)
+        at["remainingMin"] = math.ceil(kalan / 60)
+        _ws_broadcast_sync({"type": "session_update", "data": _aktif_tedavi_locked()})
     return True
 
 

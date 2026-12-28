@@ -31,10 +31,12 @@ const durdur = (kap: string): Hedef => ({ ad: () => i18n.t("seans.kart.durdurEti
 const hastaSecimi = (id: string, acan: string, metin: () => string): Adim => ({
   id, ekran: "control", acan, hedef: ORNEK_HASTA_SATIRI, metin, beklenen: "hedef", yap: (a) => a.hastaSec(),
 });
+/** DA-07: Hazır ayar'da hedef seçili gelmez → dozu dokunulan hedef getirir, Başlat o zaman açılır. */
+const hedefSecimi = (id: string, metin: () => string): Adim => ({ id, ekran: "control", hedef: "kontrol-hedef-0", metin, beklenen: "hedef" });
 /** Başlat'tan önce bakılması istenen değerler: frekans, süre, bobinler (Otomatik sekmesinin tamamı). */
 const OTOMATIK_AYAR: Hedef = { kapsayan: [{ ad: () => i18n.t("kontrol.panel.frekansHz") }, "kontrol-otomatik-baslat"] };
-const baslatma = (id: string, metin: () => string): Adim => ({
-  id, ekran: "control", hedef: "kontrol-otomatik-baslat", goster: [OTOMATIK_AYAR], metin, beklenen: "hedef", tamam: seansSuruyor, yap: (a) => a.seansBaslat(),
+const baslatma = (id: string, acan: string, metin: () => string): Adim => ({
+  id, ekran: "control", acan, hedef: "kontrol-otomatik-baslat", goster: [OTOMATIK_AYAR], metin, beklenen: "hedef", tamam: seansSuruyor, yap: (a) => a.seansBaslat(),
 });
 const durdurma = (id: string, ekran: Adim["ekran"], kap: string, metin: () => string): Adim => ({
   id, ekran, hedef: durdur(kap), metin, beklenen: "hedef", tamam: seansBitti, yap: (a) => a.seansBitir(),
@@ -48,7 +50,8 @@ const V1: Bolum = {
     { id: "v1.a1", ekran: "dashboard", hedef: "ana-yeni-seans", metin: () => i18n.t("ogreticiVeteriner.v1.a1"), beklenen: "hedef" },
     { id: "v1.a2", ekran: "control", hedef: HASTA_SEC, metin: () => i18n.t("ogreticiVeteriner.v1.a2"), beklenen: "hedef" },
     hastaSecimi("v1.a3", "v1.a2", () => i18n.t("ogreticiVeteriner.v1.a3")),
-    baslatma("v1.a4", () => i18n.t("ogreticiVeteriner.v1.a4")),
+    hedefSecimi("v1.a3h", () => i18n.t("ogreticiVeteriner.v1.a3h")),
+    baslatma("v1.a4", "v1.a3h", () => i18n.t("ogreticiVeteriner.v1.a4")),
     { id: "v1.a5", ekran: "control", hedef: "kontrol-seans-karti", metin: () => i18n.t("ogreticiVeteriner.v1.a5"), beklenen: "ileri" },
     { id: "v1.a6", ekran: "control", hedef: "kontrol-acil-durdur-tum", metin: () => i18n.t("ogreticiVeteriner.v1.a6"), beklenen: "anladim" },
     durdurma("v1.a7", "control", "kontrol-seans-karti", () => i18n.t("ogreticiVeteriner.v1.a7")),
@@ -98,7 +101,7 @@ const V3: Bolum = {
     { id: "v3.a2", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a2"), beklenen: "ileri", ornek: "mandal" },
     { id: "v3.a3", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a3"), beklenen: "ileri", ornek: "teyitsiz" },
     { id: "v3.a4", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiVeteriner.v3.a4"), beklenen: "ileri", ornek: "mandal" },
-    { id: "v3.a5", ekran: "control", hedef: "kontrol-otomatik-baslat", metin: () => i18n.t("ogreticiVeteriner.v3.a5"), beklenen: "ileri" },
+    { id: "v3.a5", ekran: "control", hedef: { kapsayan: ["kontrol-hedef-0", "kontrol-otomatik-baslat"] }, metin: () => i18n.t("ogreticiVeteriner.v3.a5"), beklenen: "ileri" },
   ],
 };
 
@@ -198,7 +201,8 @@ const VT2: Bolum = {
   adimlar: [
     { id: "vt2.a1", ekran: "control", hedef: HASTA_SEC, metin: () => i18n.t("ogreticiVeteriner.vt2.a1"), beklenen: "hedef" },
     hastaSecimi("vt2.a2", "vt2.a1", () => i18n.t("ogreticiVeteriner.vt2.a2")),
-    baslatma("vt2.a3", () => i18n.t("ogreticiVeteriner.vt2.a3")),
+    hedefSecimi("vt2.a2h", () => i18n.t("ogreticiVeteriner.vt2.a2h")),
+    baslatma("vt2.a3", "vt2.a2h", () => i18n.t("ogreticiVeteriner.vt2.a3")),
     { id: "vt2.a4", ekran: "control", hedef: "kontrol-seans-karti", metin: () => i18n.t("ogreticiVeteriner.vt2.a4"), beklenen: "ileri" },
   ],
 };

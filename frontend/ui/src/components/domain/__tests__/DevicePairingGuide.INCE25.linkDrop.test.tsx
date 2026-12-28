@@ -17,7 +17,8 @@ const mockTani = jest.fn(
     }),
 );
 const gercekSonrakiTur = setImmediate; // sahte zamanlayıcıdan ÖNCE (beforeEach) yakalanır: işlenmeyen ret bir sonraki turda yayılır
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWs }) }));
+let mockGercekWs: boolean | undefined;
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: mockWs, gercekWsConnected: mockGercekWs }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/services/netDiag", () => ({
   ...jest.requireActual("@/services/netDiag"),
@@ -36,6 +37,7 @@ const kutuMetni = (u: ReturnType<typeof render>) => JSON.stringify(kutu(u)?.prop
 
 beforeEach(() => {
   mockWs = false;
+  mockGercekWs = undefined;
   mockTani.mockClear();
   jest.useFakeTimers(); // tanı yenileme aralığı sızarsa süreç asılı kalmasın (INCD22 dersi)
 });
@@ -64,6 +66,18 @@ it("KRİTİK INC-E-25 (8) SIRA: bağlan → kop → ESKİ teşhis ('izolasyon') 
   await act(async () => mockTaniCoz({ durum: "hazirlaniyor" }));
   expect(kutu(u)).not.toBeNull();
   expect(u.queryByText(i18n.t("ayarlar.ag.hazirlaniyorBaslik"))).not.toBeNull();
+});
+
+it("KRİTİK SIRA (DA-37): tanıtımda (örnek kart 'bağlı') cihaz gerçekte kopukken neden kutusu görünür; gerçek bağlantı gelince kalkar", async () => {
+  mockWs = true;
+  mockGercekWs = false;
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => mockTaniCoz(IZOLASYON));
+  expect(kutu(u)).not.toBeNull();
+  mockGercekWs = true;
+  u.rerender(<DevicePairingGuide visible onClose={jest.fn()} />);
+  await act(async () => {});
+  expect(kutu(u)).toBeNull();
 });
 
 it("KARŞIT: rehber KAPALIYKEN ya da kod istenirken (eşleştirilmemiş) kopuşta tanı KOŞMAZ; ilk açılışta tanı TEK kez koşar", async () => {

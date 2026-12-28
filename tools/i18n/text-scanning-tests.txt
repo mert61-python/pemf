@@ -122,7 +122,7 @@ backend/server/tests/test_ai_prep_inventory.py :: backend/server/src/pemf_backen
 backend/server/tests/test_ai_frame_size.py :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/utils/cameraBox.ts
 backend/server/tests/test_ai_microservice_modality_gate.py :: backend/server/src/pemf_backend/api/ai_router.py
 backend/server/tests/test_ai_panel_feed.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py
-backend/server/tests/test_ai_pro_cat_drive_off_by_default_Y142.py :: launcher/core/src/install.rs
+backend/server/tests/test_cat_ai_pro_drive_default.py :: launcher/core/src/install.rs
 frontend/ui/tests/test_ai_pro_ui_profile_table.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/ai/ai_pro_target.py frontend/ui/src/components/domain/AiProPanel.tsx frontend/ui/src/components/domain/aiProProfiles.ts frontend/ui/src/components/domain/aipro/TargetPicker.tsx frontend/ui/src/components/domain/aipro/CalibrationBadge.tsx frontend/ui/src/components/domain/aipro/ModelChoiceCards.tsx frontend/ui/src/screens/AiHubScreen.tsx
 backend/server/tests/test_ai_pro_staged_flow.py [ÇEVRİLDİ] :: backend/server/src/pemf_backend/api/ai_router.py frontend/ui/src/components/domain/AiProPanel.tsx
 frontend/ui/tests/test_ai_pro_reject_reason_label_tells_truth_C2_1_14.py [ÇEVRİLDİ] :: frontend/ui/src/components/domain/AiSpecApprovalModal.tsx

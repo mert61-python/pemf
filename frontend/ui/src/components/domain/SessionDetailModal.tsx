@@ -91,6 +91,8 @@ interface SessionInfo {
   start_time?: string;
   end_time?: string;
   duration_minutes?: number;
+  /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
+  surus_sn?: number | null;
   started_epoch?: number;
   ended_epoch?: number;
   treatment_mode?: string;
@@ -217,11 +219,20 @@ function sokuluDonanim(hw?: string): boolean {
  * Sabit sütun genişliklerinde ölçek 1,3'te "Başlangıç"/"12:04:31" iki satıra bölünüp başlık ile
  * hücre hizası kayıyordu (yanlış sütunda okuma riski). Yatay kaydırma zaten var.
  */
-const BASLIK_HUCRE = { numberOfLines: 1 as const, maxFontSizeMultiplier: 1.1 };
-const VERI_HUCRE = { ...BASLIK_HUCRE, adjustsFontSizeToFit: true, minimumFontScale: 0.75 };
+const HUCRE = { numberOfLines: 1 as const, maxFontSizeMultiplier: 1.1, adjustsFontSizeToFit: true, minimumFontScale: 0.75 };
+/**
+ * BG28: sütunların toplamı pencerenin iç genişliğini (900 − kenar − dikey kaydırma çubuğu) AŞMAZ — aşınca bilgisayarda son sütunlar
+ * kesiliyordu ("Dona…"). Her sütun kendi başlığının ve en uzun değerinin genişliğindedir (tarayıcıda ölçülen px, 12 px yazıda) ve YAZIYLA
+ * birlikte büyür: `rs()` yazıdan ayrı ölçeklendiği için telefonda "Başlangıç" ve "Bobin 1" kesiliyordu. Dar ekranda tablo yatay kayar.
+ */
+const column = (textPx: number): number => Math.ceil((textPx * typography.small) / 12) + 2 * spacing.sm;
+const COLUMN = {
+  coil: column(46) + rs(8) + spacing.sm, // renk noktası + boşluk + ad
+  time: column(60), duration: column(74), frequency: column(65), duty: column(34), field: column(94), hardware: column(60), temperature: column(55),
+};
 /** INC-D-9: mT başlıkları ("Alan şiddeti (kayıt)" / "Alan (ölçülen)") geniş sütunda ve gerekirse İKİ satırda — "(kayıt)" / "(ölçülen)" ayrımı
  * (D1.89: reçete cihaza GİTMEZ, ölçülen ölçülür) kesilmez; eskiden rs(78) tek satırda ikisi de "Alan…" diye başlıyordu. */
-const BASLIK_HUCRE_MT = { numberOfLines: 2 as const, maxFontSizeMultiplier: 1.1 };
+const HUCRE_MT = { ...HUCRE, numberOfLines: 2 as const };
 
 export function SessionDetailModal({
   visible,
@@ -431,17 +442,17 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
           <View>
             {/* Tablo başlığı */}
             <View style={[styles.tableRow, styles.tableHeaderRow]}>
-              <Text style={[styles.th, styles.colCoil]} {...BASLIK_HUCRE}>{t("ai.pro.tablo.bobin")}</Text>
-              <Text style={[styles.th, styles.colTime]} {...BASLIK_HUCRE}>{t("seans.detay.baslangic")}</Text>
-              <Text style={[styles.th, styles.colDur]} {...BASLIK_HUCRE}>{t("kontrol.sinir.sure")}</Text>
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("kontrol.bobin.frekans")}</Text>
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("kontrol.bobin.duty")}</Text>
+              <Text style={[styles.th, styles.colCoil]} {...HUCRE}>{t("ai.pro.tablo.bobin")}</Text>
+              <Text style={[styles.th, styles.colTime]} {...HUCRE}>{t("seans.detay.baslangic")}</Text>
+              <Text style={[styles.th, styles.colDur]} {...HUCRE}>{t("kontrol.sinir.sure")}</Text>
+              <Text style={[styles.th, styles.colFreq]} {...HUCRE}>{t("kontrol.bobin.frekans")}</Text>
+              <Text style={[styles.th, styles.colDuty]} {...HUCRE}>{t("kontrol.bobin.duty")}</Text>
               {/* D1.89 · B-6.27: reçete (kayıt) ile koşunun ÖLÇÜLEN alan ortalaması (summary.field_avg) AYRI sütun. */}
-              <Text style={[styles.th, styles.colMt]} {...BASLIK_HUCRE_MT}>{t("seans.detay.siddetKayit")}</Text>
-              <Text style={[styles.th, styles.colMt]} {...BASLIK_HUCRE_MT}>{t("seans.detay.alanOlculen")}</Text>
-              <Text style={[styles.th, styles.colHw]} {...BASLIK_HUCRE}>{t("ana.donanim")}</Text>
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.ortC")}</Text>
-              <Text style={[styles.th, styles.colNum]} {...BASLIK_HUCRE}>{t("seans.detay.maksC")}</Text>
+              <Text style={[styles.th, styles.colMt]} {...HUCRE_MT}>{t("seans.detay.siddetKayit")}</Text>
+              <Text style={[styles.th, styles.colMt]} {...HUCRE_MT}>{t("seans.detay.alanOlculen")}</Text>
+              <Text style={[styles.th, styles.colHw]} {...HUCRE}>{t("ana.donanim")}</Text>
+              <Text style={[styles.th, styles.colTemp]} {...HUCRE}>{t("seans.detay.ortC")}</Text>
+              <Text style={[styles.th, styles.colTemp]} {...HUCRE}>{t("seans.detay.maksC")}</Text>
             </View>
             {coilRuns.map((run, idx) => {
               const coilId = run.coil_id ?? 0;
@@ -459,32 +470,32 @@ function CoilRunsSection({ coilRuns }: { coilRuns: CoilRun[] }) {
                 >
                   <View style={[styles.colCoil, styles.coilCell]}>
                     <View style={[styles.coilDot, { backgroundColor: color }]} />
-                    <Text style={[styles.td, { color, fontWeight: "700" }]} {...VERI_HUCRE}>
+                    <Text style={[styles.td, styles.coilName, { color }]} {...HUCRE}>
                       {t("seans.detay.bobinNo", { no: coilId || "—" })}
                     </Text>
                   </View>
-                  <Text style={[styles.td, styles.colTime]} {...VERI_HUCRE}>{fmtClock(run.started_epoch)}</Text>
-                  <Text style={[styles.td, styles.colDur]} {...VERI_HUCRE}>{fmtDuration(run.duration_seconds)}</Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colTime]} {...HUCRE}>{fmtClock(run.started_epoch)}</Text>
+                  <Text style={[styles.td, styles.colDur]} {...HUCRE}>{fmtDuration(run.duration_seconds)}</Text>
+                  <Text style={[styles.td, styles.colFreq]} {...HUCRE}>
                     {run.frequency_hz != null ? `${run.frequency_hz} Hz` : "—"}
                   </Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colDuty]} {...HUCRE}>
                     {/* Y306 (OTB [SAHİBE] 3): yüzde işaretinin yeri dile göre — TR "%50", EN "50%" (katalog `ai.ortak.yuzde`). */}
                     {run.duty_percent != null ? t("ai.ortak.yuzde", { deger: run.duty_percent }) : "—"}
                   </Text>
-                  <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colMt]} {...HUCRE}>
                     {kayitYogunlugu(run.intensity_mt)}
                   </Text>
-                  <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
+                  <Text style={[styles.td, styles.colMt]} {...HUCRE} testID={`seans-bobin-olculen-alan-${coilId}`}>
                     {/* CH3 · Y152: ÷5 düzeltilmiş değer " *" ile işaretli (TEK dizge); not tablonun altında (backend metni).
                         Y306 (madde 6): kabin sensörü kanalının alanı BOBİNİN değil → bu satırda "—", değer aşağıdaki AYRI kabin satırında. */}
                     {kabinSensoruKanaliMi(coilId) ? "—" : `${olculenAlanOrt(summary?.field_avg)}${summary?.alan_notu ? " *" : ""}`}
                   </Text>
-                  <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{hwLabel(run.hw_type)}</Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colHw]} {...HUCRE}>{hwLabel(run.hw_type)}</Text>
+                  <Text style={[styles.td, styles.colTemp]} {...HUCRE}>
                     {summary ? `${fmtNum(summary.temp_avg)}` : "—"}
                   </Text>
-                  <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>
+                  <Text style={[styles.td, styles.colTemp]} {...HUCRE}>
                     {summary ? `${fmtNum(summary.temp_max)}` : "—"}
                   </Text>
                 </View>
@@ -591,21 +602,15 @@ function KabinSensoruSatiri({ coilRuns }: { coilRuns: CoilRun[] }) {
   const { t } = useTranslation();
   const k = kabinOrtalamasi(coilRuns);
   if (!k) return null;
-  const bos = <Text style={[styles.td, styles.colNum]} {...VERI_HUCRE}>{""}</Text>;
   return (
     <View style={[styles.tableRow, styles.kabinSatiri]} testID="seans-kabin-sensoru-satiri">
-      <Text style={[styles.td, styles.colCoil, styles.kabinEtiket]} {...VERI_HUCRE}>{t("kontrol.kabinSensoru.baslik")}</Text>
-      <Text style={[styles.td, styles.colTime]} {...VERI_HUCRE}>{""}</Text>
-      <Text style={[styles.td, styles.colDur]} {...VERI_HUCRE}>{""}</Text>
-      {bos}
-      {bos}
-      <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE}>{""}</Text>
-      <Text style={[styles.td, styles.colMt]} {...VERI_HUCRE} testID="seans-kabin-sensoru-alan">
+      <Text style={[styles.td, styles.colCabin, styles.kabinEtiket]} {...HUCRE}>{t("kontrol.kabinSensoru.baslik")}</Text>
+      <View style={styles.colFreq} />
+      <View style={styles.colDuty} />
+      <View style={styles.colMt} />
+      <Text style={[styles.td, styles.colMt]} {...HUCRE} testID="seans-kabin-sensoru-alan">
         {`${olculenAlanOrt(k.ort)}${k.not ? " *" : ""}`}
       </Text>
-      <Text style={[styles.td, styles.colHw]} {...VERI_HUCRE}>{""}</Text>
-      {bos}
-      {bos}
     </View>
   );
 }
@@ -932,16 +937,20 @@ const styles = StyleSheet.create({
     fontSize: typography.small,
     paddingHorizontal: spacing.sm,
   },
-  coilCell: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm },
+  coilCell: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.sm },
+  coilName: { fontWeight: "700", paddingHorizontal: 0 },
   coilDot: { width: rs(8), height: rs(8), borderRadius: 4 },
   tableRowSokulu: { opacity: 0.55 },
   hwNoteUyari: { color: colors.warning },
-  colCoil: { width: rs(96) },
-  colTime: { width: rs(92) },
-  colDur: { width: rs(90) },
-  colNum: { width: rs(78) },
-  colMt: { width: rs(150) }, // INC-D-9
-  colHw: { width: rs(70) },
+  colCoil: { width: COLUMN.coil },
+  colTime: { width: COLUMN.time },
+  colDur: { width: COLUMN.duration },
+  colFreq: { width: COLUMN.frequency },
+  colDuty: { width: COLUMN.duty },
+  colMt: { width: COLUMN.field }, // INC-D-9: başlık iki satır
+  colHw: { width: COLUMN.hardware },
+  colTemp: { width: COLUMN.temperature },
+  colCabin: { width: COLUMN.coil + COLUMN.time + COLUMN.duration }, // kabin satırında saat ve süre yok: ad üç sütuna yayılır
   hwNote: {
     color: colors.textSubtle,
     fontSize: typography.small,

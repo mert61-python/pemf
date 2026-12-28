@@ -2,6 +2,7 @@
 /**
  * INC-B-33 / K-b27 MET-3 (R4a3-MET-3, istem 136B G5b-4a2). ÖLÇÜLEN (r243/b ab64dbc6): UX-074 masaüstünde (web) galeri düğmesini "Dosya seç"
  * yaptı; Kedi Organ ipucu ise hâlâ "• Galeriden Seç veya Fotoğraf Çek ile tek kare analiz edin" diyordu — ekranda olmayan düğmeyi anıyordu.
+ * BG17: bilgisayarda "Fotoğraf Çek" düğmesi de yok → ipucu onu da anmaz.
  * SÖZLEŞME: ipucu düğmenin GERÇEK adını söyler (web "Dosya seç" · telefon "Galeriden Seç"), TR + EN.
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "veterinarian";
@@ -55,7 +56,7 @@ afterEach(async () => {
   await act(async () => { await i18n.changeLanguage("tr"); });
 });
 
-const IPUCU_WEB_TR = "• Dosya seç veya Fotoğraf Çek ile tek kare analiz edin";
+const IPUCU_WEB_TR = "• Dosya seç ile tek kare analiz edin";
 const IPUCU_TEL_TR = "• Galeriden Seç veya Fotoğraf Çek ile tek kare analiz edin";
 
 /** Kedi Organ'ı açar; ipucu satırı iç içe Text (Trans `kalin`) — getByText birleşik metinle eşler. */
@@ -85,7 +86,7 @@ describe("MET-3 — Kedi Organ ipucu galeri düğmesinin gerçek adını söyler
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
     organAc(u);
-    expect(u.queryAllByText("• Analyze a single frame with Choose file or Take Photo")).toHaveLength(1);
+    expect(u.queryAllByText("• Analyze a single frame with Choose file")).toHaveLength(1);
     expect(u.queryAllByText(/Choose from Gallery/)).toHaveLength(0);
   });
 });

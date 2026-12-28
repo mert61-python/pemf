@@ -50,6 +50,7 @@ import { tercihleriYaz } from "@/services/noticePrefs";
 import { VARSAYILAN_TERCIHLER } from "@/services/deviceNotice";
 import type { BaglantiBildirimiGirdisi } from "@/hooks/useConnectionNotice";
 import type { YeniSurumGirdisi } from "@/hooks/useNewVersionNotice";
+import { gelisDamgala } from "@/services/twinBridge";
 import type { ExpoBildirimModulu } from "@/services/noticeBridge";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
@@ -210,6 +211,13 @@ it("KRİTİK (BLD-9): planlanan bitişe kalan süre kancaya gider; seans yoksa y
     return mockBaglanti.kalanSn;
   };
   expect(await kalan({ isActive: true, durationSec: 600, elapsedSec: 45 })).toBe(555);
+  expect(await kalan({ isActive: true, durationSec: 600 })).toBe(600);
+  // DA-27 (INC-D-82 GUV-2): sensörsüz seansta sunucunun `elapsedSec`i donar → gelişten bu yana geçen süre düşülür; bitiş ileri kaymaz.
+  const donmus = { isActive: true, durationSec: 1200, elapsedSec: 0 };
+  gelisDamgala(donmus, Date.now() / 1000 - 1190);
+  expect(await kalan(donmus)).toBe(10);
+  gelisDamgala(donmus, Date.now() / 1000 - 5000);
+  expect(await kalan(donmus)).toBe(0);
   expect(await kalan({ isActive: true, durationSec: 0, elapsedSec: 45 })).toBeNull();
   expect(await kalan({ isActive: false, durationSec: 600, elapsedSec: 45 })).toBeNull();
   expect(await kalan(undefined)).toBeNull();

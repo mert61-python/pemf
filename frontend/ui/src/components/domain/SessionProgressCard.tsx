@@ -8,7 +8,7 @@ import { StyleSheet, Text, View, TouchableOpacity, Animated as RNAnimated, Easin
 import { useEffect as useEff, useRef as useR, type RefObject } from "react";
 import { colors, spacing, typography, rf, rs } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
-import { modEtiketi } from "@/utils/sessionValueTag";
+import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { ondalikMetni } from "@/i18n/lang";
@@ -43,6 +43,8 @@ interface Props {
   bobinFrekanslari?: number[] | null;
   /** KT1b (istem 89 · Y402): seans hangi Kontrol düğmesiyle başladı — "Başlatma: Toplu Başlat / Bobin Ayarlarıyla Başlat". */
   baslatmaTuru?: BaslatmaTuru | null;
+  /** BG20: Hazır ayar hedefi — kart yalnız "Otomatik" diyordu, hangi hedefle başladığı görünmüyordu. */
+  hedef?: string | null;
   onStop: () => void;
   onEmergencyStop: () => void;
   loading?: boolean;
@@ -114,6 +116,7 @@ export function SessionProgressCard({
   odakBobinSayisi = null,
   bobinFrekanslari = null,
   baslatmaTuru = null,
+  hedef = null,
   onStop,
   onEmergencyStop,
   loading = false,
@@ -168,6 +171,7 @@ export function SessionProgressCard({
           {baslatmaTuru === "toplu" ? t("seans.kart.baslatmaToplu") : t("seans.kart.baslatmaBobin")}
         </Text>
       )}
+      {hedef ? <Text style={styles.baslatmaTuruText} testID="seans-hedef">{t("seans.kart.hedef", { hedef: hedefEtiketi(t, hedef) })}</Text> : null}
 
       {stale && (
         <Text style={styles.staleNote}

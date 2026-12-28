@@ -45,16 +45,15 @@ describe("Ayarlar → hesap bilgileri profile göre ayrışır", () => {
     expect(gorunenMetinler(SRC)).toContain("Bölüm / Anabilim Dalı");
   });
 
-  it("klinik acil telefon da yalnız veterinerde sorulur", () => {
-    const i = SRC.indexOf(etiket("ayarlar.hesap.klinikAcilTelefon", "Klinik Acil Telefon"));
-    expect(i).toBeGreaterThan(-1);
-    const once = SRC.slice(Math.max(0, i - 260), i);
-    expect(once).toContain("isExpert");
+  // BG37 (Y770): ev sahibinde de sorulur (ağrı sonucunda aranır), kendi adıyla. Davranış: KP2_SettingsScreen_native.test.tsx.
+  it("klinik acil telefon veterinerde 'Klinik Acil Telefon', ev sahibinde 'Veterinerinizin telefonu'; araştırmada YOK", () => {
+    expect(SRC).toContain(`const klinikTelefonuAdi = isExpert ? ${etiket("ayarlar.hesap.klinikAcilTelefon", "Klinik Acil Telefon")} : ${etiket("ayarlar.hesap.veterinerTelefonu", "Veterinerinizin telefonu")};`);
+    expect(SRC).toMatch(/!isResearcher && \(\s*<>\s*<Text style=\{styles\.label\}>\{klinikTelefonuAdi\}/);
   });
 
   it("SALT-OKUNUR görünümde klinik bilgisi isExpert'e bağlı", () => {
     expect(SRC).toMatch(/isExpert && prof\.clinic_name/);
-    expect(SRC).toMatch(/isExpert && prof\.clinic_phone/);
+    expect(SRC).toMatch(/!isResearcher && prof\.clinic_phone/);
   });
 
   it("SALT-OKUNUR görünümde kurum bilgisi isResearcher'a bağlı", () => {

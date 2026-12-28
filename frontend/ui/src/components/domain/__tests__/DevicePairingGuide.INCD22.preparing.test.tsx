@@ -12,7 +12,7 @@ const mockTani = jest.fn(
       mockTaniCoz = c;
     }),
 );
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: mockWs }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: mockWs }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/services/netDiag", () => ({
   ...jest.requireActual("@/services/netDiag"),

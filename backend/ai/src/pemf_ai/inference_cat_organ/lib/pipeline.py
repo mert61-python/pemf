@@ -10,6 +10,7 @@ from .geometry import (weighted_procrustes_fit, project_3d_to_2d,
                                 project_3d_with_depth, rotation_to_euler_deg,
                                 apply_morphology_to_atlas,
                                 apply_morphology_to_canonical_kp)
+from . import qr as _qr
 from .qr import (estimate_organs_qr, detect_aruco_marker)
 from .mask_features import (mask_pca_axis, validate_kp_in_mask,
                                        organ_in_mask_flags)
@@ -215,8 +216,13 @@ def estimate_organs_pnp(kp_dict: dict, kp_conf: np.ndarray,
     # ------------------------------------------------------------------
     perspective = None
     cabin_config = cabin_params.get("config") if cabin_params else None
+    # Y782: işaret bu görüntüde yukarıda ARANDI (`estimate_organs_qr`) — aynı görüntüde yeniden aranmaz (AI Pro ölçümünün ~0,25 sn'si).
+    aranan = (qr_result or {}).get("qr") or {}
     if cabin_config is not None and has_perspective_data(cabin_config) \
-       and image_path is not None:
+       and aranan.get("error") == "no_aruco_detected" and cabin_config["aruco"]["dict"] == _qr.ARUCO_DICT:
+        perspective = {"error": "marker_detect: no_aruco_detected"}
+    elif cabin_config is not None and has_perspective_data(cabin_config) \
+         and image_path is not None:
         try:
             perspective = _run_perspective_pipeline(
                 image_path=image_path,
@@ -236,7 +242,7 @@ def estimate_organs_pnp(kp_dict: dict, kp_conf: np.ndarray,
     # Anahtar yoksa (eski çağıranlar, CLI) davranış aynı.
     if cabin_params is not None and image_path is not None and cabin_params.get("kabin_yuklendi", True):
         try:
-            qr_inf = detect_aruco_marker(image_path)
+            qr_inf = aranan or detect_aruco_marker(image_path)
             if not qr_inf.get("error"):
                 cabin_active = True
         except Exception:

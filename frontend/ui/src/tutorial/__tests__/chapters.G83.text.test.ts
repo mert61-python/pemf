@@ -11,12 +11,13 @@ import { Platform } from "react-native";
 import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { bolumleriKaydet } from "@/tutorial/sections";
-import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TELEFON, kaydetArastirma } from "@/tutorial/sections/research";
+import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TABLET, ARASTIRMA_TELEFON, kaydetArastirma } from "@/tutorial/sections/research";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/tutorial/sections/petOwner";
 import { GOSTERIM, kaydetGosterim } from "@/tutorial/sections/demo";
 import { gosterimBolumu, gosterimiBosalt } from "@/tutorial/demo";
 import { bolumler, defteriBosalt, kayitliBolumler } from "@/tutorial/registry";
 import type { Adim, Bolum, Cihaz } from "@/tutorial/engine";
+import { acilDurdurEtiketiMi } from "@/tutorial/gauge";
 import { ornekAraclari } from "@/tutorial/exampleTools";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/tutorial/tourCard";
 
@@ -41,7 +42,7 @@ afterEach(() => i18n.changeLanguage("tr"));
 afterAll(() => __bayrakTestiAyarla(null));
 
 it("bölümler kendi profilinde ve cihazında, sırasıyla ve bir kez kayıtlı", () => {
-  expect(kimlikler("researcher", "masaustu")).toEqual(["a1", "a2", "a3", "a4"]);
+  expect(kimlikler("researcher", "masaustu")).toEqual(["at1", "a1", "a2", "a3", "a4"]);
   expect(kimlikler("researcher", "telefon")).toEqual(["at1"]);
   expect(kimlikler("pet_owner", "telefon")).toEqual(["st1", "st2", "st3", "st4"]);
   expect(kimlikler("pet_owner", "masaustu")).toEqual(["sp1"]);
@@ -53,7 +54,7 @@ it("KRİTİK (Y722): uygulamanın tek kayıt noktası araştırma, ev sahibi ve 
   gosterimiBosalt();
   bolumleriKaydet();
   expect((["masaustu", "telefon"] as const).map((c) => [kimlikler("researcher", c), kimlikler("pet_owner", c), gosterimBolumu(c, null)?.id])).toEqual([
-    [["a1", "a2", "a3", "a4"], ["sp1"], "gosterim"], [["at1"], ["st1", "st2", "st3", "st4"], "gosterim"],
+    [["at1", "a1", "a2", "a3", "a4"], ["sp1"], "gosterim"], [["at1"], ["st1", "st2", "st3", "st4"], "gosterim"],
   ]);
 });
 
@@ -65,17 +66,34 @@ describe("INC-E-41 (2): AI Pro araştırma deneyi yalnız bilgisayarda (web) ba�
     return l;
   };
 
-  it("tablet uygulaması A1 / A2'yi listelemez (ana düğme orada hep soluk); bilgisayarda dört bölüm de durur", () => {
-    expect((["android", "ios"] as const).map((os) => listelenen(os, "masaustu"))).toEqual([["a3", "a4"], ["a3", "a4"]]);
+  it("tablet uygulaması A1 / A2'yi listelemez (ana düğme orada hep soluk), önce AT1'i (izleme ve durdurma, K-e68) gösterir; bilgisayarda A1–A4", () => {
+    expect((["android", "ios"] as const).map((os) => listelenen(os, "masaustu"))).toEqual([["at1", "a3", "a4"], ["at1", "a3", "a4"]]);
     expect([listelenen("web", "masaustu"), listelenen("android", "telefon")]).toEqual([["a1", "a2", "a3", "a4"], ["at1"]]);
   });
 
-  it.each(["tr", "en"])("deneyin bilgisayarda başlatıldığını telefonda AT1, tablette A3 söyler (%s)", async (dil) => {
+  it("KRİTİK (K-e68): tablette ve telefonda AYNI dersin adımları; metin cihazın adını söylemez (tablette 'telefon' yazmaz)", async () => {
+    expect(ARASTIRMA_TABLET.map((b) => [b.id, b.adimlar])).toEqual([["at1", ARASTIRMA_TELEFON[0].adimlar]]);
+    const at1 = ARASTIRMA_TELEFON[0];
+    for (const f of [at1.baslik, ...at1.adimlar.map((a) => a.metin)]) expect((await dilde("tr", f)) + (await dilde("en", f))).not.toMatch(/telefon|tablet|phone/i);
+  });
+
+  it.each(["tr", "en"])("DA-44: AI Pro deneyinin nerede başlatıldığını AT1 ve A3 söyler — 'AI Pro' diye (elle deney uygulamadan da başlar) (%s)", async (dil) => {
     await i18n.changeLanguage(dil);
     const soyleyen = [...ARASTIRMA_BILGISAYAR, ...ARASTIRMA_TELEFON].flatMap((b) => b.adimlar)
-      .filter((a) => (dil === "tr" ? /[Dd]eney\S* bilgisayarda/ : /[Ee]xperiments (are started|start) on the computer/).test(a.metin()));
+      .filter((a) => (dil === "tr" ? /AI Pro deneyi .*bilgisayarda/ : /AI Pro experiments (are started on the|start on the device's) computer/).test(a.metin()));
     expect(soyleyen.map((a) => a.id)).toEqual(["a3.a6", "at1.a4"]);
   });
+
+  it.each([["web", "tr", "Panoya kopyala"], ["android", "tr", "Paylaş / kopyala"], ["ios", "en", "Share / copy"], ["web", "en", "Copy to clipboard"]] as const)(
+    "DA-44 (INC-E-46 MET-1): A3 kopyalama düğmesini O platformda çizilen adıyla söyler (%s, %s)", async (os, dil, ad) => {
+      await i18n.changeLanguage(dil);
+      const eski = jest.replaceProperty(Platform, "OS", os);
+      const metin = ARASTIRMA_BILGISAYAR[2].adimlar.find((a) => a.id === "a3.a5")!.metin();
+      eski.restore();
+      expect(metin).toContain(`"${ad}"`);
+      expect(metin).toContain(`"${i18n.t("ai.disaAktar.csvIndir")}"`);
+      expect(metin).not.toMatch(/kaydeder|saves/); // uygulamada dosya kaydedilmez, paylaşma penceresi açılır
+    });
 });
 
 it("her bölüm: 1–10 adım; adım kimlikleri tekil ve bölümün adıyla; dokunuş adımının hedefi var; '?' ekranı yalnız Gösterim'de boş", () => {
@@ -129,11 +147,17 @@ it.each(["tr", "en"] as const)("INC-E-43 + INC-E-45 (2) (4): düğmenin yeri, on
   const metin = (kimlik: string) => HEPSI.flatMap((b) => b.adimlar).find((a) => a.id === kimlik)!.metin();
   // INC-E-43: tanıtımda sonuç çizilmez → düğmenin "sonucun altında" olduğu, deneyin YALNIZ onayla başladığı söylenmeli.
   expect(metin("a3.a6")).toMatch(dil === "tr" ? /Sonucun altındaki AI Pro düğmesi .*yalnız siz onaylayınca başlar/ : /AI Pro button below the result .*only after approval/);
+  // INC-E-46 MET-3: "yüz tam doğrulanamadı" iyi fotoğrafta da çıkar → sonuç YALNIZ ürünün "sonuç yok" satırında yoktur; ikisi karışmasın.
+  expect(metin("st2.a5")).toContain(dil === "tr" ? 'Yalnız "Yüz net görünmüyor" yazarsa sonuç yoktur' : 'Only "The face is not clearly visible" means no result');
+  expect(i18n.t("ai.hayvanSahibi.ozet.tespitYok").startsWith(dil === "tr" ? "Yüz net görünmüyor" : "The face is not clearly visible")).toBe(true);
   // INC-E-45 (2): [Dışa aktar] menüsünün indirme satırları hangi biçimi yazıyorsa ders de onları söyler (adında CSV geçen tek satır klasör açar).
   const bicimler = (["seans.gecmis.pdfIndir", "seans.gecmis.csvIndir"] as const).map((k) => i18n.t(k, { count: 2 }).match(/PDF|Excel|CSV/)?.[0]);
   expect(metin("a3.a7").match(/PDF|Excel|CSV/g)).toEqual(bicimler);
   // INC-E-45 (4): mikrofon izninden hemen sonra gelen "gerekmiyor" neyin gerekmediğini söyler.
   expect(metin("st4.a1")).toMatch(dil === "tr" ? /Şimdi kaydetmeniz gerekmiyor\./ : /No need to record now\./);
+  // DA-45 (TD-G83-4): petri dozu teslimde kapalıdır → kapalıyken ne OLMAYACAĞI söylenir, öneri penceresi koşula bağlanır.
+  expect(metin("a2.a4")).toMatch(dil === "tr" ? /petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz/ : /sessions are off here; you only see wells/);
+  expect(metin("a2.a6")).toMatch(dil === "tr" ? /^Doz açıksa öneri penceresinde/ : /^With sessions on, the recommendation window/);
 });
 
 it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gittiğini varsaymaz — pencere düzenine, platforma ve sunucunun yerine göre değişir (%s)", async (dil) => {
@@ -143,7 +167,7 @@ it.each(["tr", "en"])("INC-E-41 (6): ders menünün yerini ve PDF'in nereye gitt
   // Paylaşma penceresi yalnız telefon uygulamasında açılır (tarayıcıda dosya iner / kaydedilir) → koşulu söylenir.
   const pencere = metinler.filter(([, m]) => /paylaşma penceresi|share window/i.test(m));
   expect(pencere.map(([id]) => id)).toEqual(["st3.a2"]);
-  expect(pencere[0][1]).toMatch(dil === "tr" ? /telefon uygulamasında paylaşma penceresi/ : /the phone app opens the share window/);
+  expect(pencere[0][1]).toMatch(dil === "tr" ? /PEMF Vet uygulamasında paylaşma penceresi/ : /the PEMF Vet app opens the share window/);
   // Hekimin kararı SP1'de de söylenir (bilgisayar bölümünün tek "karar" cümlesi).
   expect(metinler.filter(([id, m]) => id.startsWith("sp1.") && /kararı veteriner hekiminiz verir|your veterinarian decides/i.test(m)).map(([id]) => id)).toEqual(["sp1.a3"]);
 });
@@ -207,7 +231,8 @@ it("A3 sahnesi: Geçmiş'te örnek bir deney var — uzaktaki bilgisayarda geçm
 });
 
 it("KRİTİK (Y709): ACİL DURDUR yalnız GÖSTERİLİR — hiçbir adım ona dokunmayı istemez; Durdur'dan ÖNCE anlatılır", () => {
-  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => typeof a.hedef === "string" && a.hedef.includes("acil-durdur")));
+  // Okunan adıyla verilmiş hedef de sayılır (K-G84-3).
+  const acil = HEPSI.flatMap((b) => b.adimlar.filter((a) => (typeof a.hedef === "string" ? a.hedef.includes("acil-durdur") : !!a.hedef && "ad" in a.hedef && acilDurdurEtiketiMi(a.hedef.ad()))));
   expect(acil.map((a) => a.id)).toEqual(["at1.a2", "gosterim.a3", "gosterim.a3"]);
   expect(acil.filter((a) => a.beklenen !== "anladim" || a.yap)).toEqual([]);
   const sira = ARASTIRMA_TELEFON[0].adimlar.map((a) => a.id);
@@ -225,8 +250,8 @@ it("AI Pro: kamera kutusu model kartından ÖNCE — kart, ekranın altına sabi
     const i = b.adimlar.findIndex((a) => a.id === model);
     expect([b.adimlar[i].beklenen, b.adimlar[i - 1].hedef]).toEqual(["hedef", "ai-pro-kamera-kutusu"]);
   }
-  // Panelin içindeki "Örnek seçin" de aynı düğmenin arkasında kalıyordu → ekranın en üstündeki seçim kartı.
-  expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).not.toBe("aipro-ornek-sec");
+  // Örnek yalnız panelde sorulur (DA-11): hedef yazısıyla değil kimliğiyle verilir, üstteki kart geri gelse de ders onu göstermez (DA-45).
+  expect(ARASTIRMA_BILGISAYAR[0].adimlar[1].hedef).toBe("aipro-ornek-sec");
 });
 
 describe("Gösterim kipi", () => {

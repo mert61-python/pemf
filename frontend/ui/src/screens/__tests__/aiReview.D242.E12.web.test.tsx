@@ -106,7 +106,7 @@ async function kur(oturum: string, operatorler: SahteOperator[]) {
   await s.bosalt(10);
 }
 
-const kartiAcKapa = async () => s.tikla(document.querySelector('[aria-label^="Kedi FGS kaydi"]')!.getAttribute("aria-label")!);
+const kartiAcKapa = async () => s.tikla(document.querySelector('[aria-label^="Kedi FGS kaydı"]')!.getAttribute("aria-label")!);
 const degerlendirmeler = () => kayit.filter((k) => k.yol === "/ai/log/review" && k.yontem === "POST");
 const gerekceAlani = () => document.querySelector('[aria-label="Red gerekçesi"]') as HTMLTextAreaElement | null;
 
@@ -132,7 +132,7 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
       // KATMANLI: (1) D2.70 · Y103 kimliksizken kaydı LİSTELEMEZ; (2) `submitReview` kimlik kapısı, kart bir yoldan
       // görünse bile isteği GÖNDERMEZ. Bugün (1) kartı gizler; (2)'nin ısırdığı mutantla gösterilir (D2.70 katmanı
       // indirilince kart görünür, bu dal koşar ve kapı "Operatör seçin" der — ikisi birden indirilince KIRMIZI).
-      if (document.querySelector('[aria-label^="Kedi FGS kaydi"]')) {
+      if (document.querySelector('[aria-label^="Kedi FGS kaydı"]')) {
         await kartiAcKapa();
         await s.tikla("AI sonucunu onayla");
         expect(onay).toHaveBeenCalledWith(expect.stringContaining("Operatör seçin"));

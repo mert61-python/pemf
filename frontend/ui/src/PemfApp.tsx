@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -14,29 +14,36 @@ import { sayfaBasligi } from "@/config/pageTitles";
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
-import { AppNavProvider } from "@/context/AppNavContext";
+import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/lazyScreens";
+import { lazyScreen } from "@/utils/lazyScreen";
 import { FirstLoginForm, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/components/domain/FirstLoginForm";
 import { OgreticiProvider } from "@/tutorial/TutorialContext";
 import { TutorialLayer } from "@/tutorial/TutorialLayer";
 import { TourRecommend } from "@/tutorial/TourRecommend";
 import { bolumleriKaydet } from "@/tutorial/sections";
+import { useNoticeTap } from "@/hooks/useNoticeTap";
+import { forgetDeviceData, onDeviceDataForgotten } from "@/services/deviceData";
+import { clearReportCache } from "@/services/reportCache";
+import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
+import { useUnpaired } from "@/hooks/useUnpaired";
+import { hasHeldForm } from "@/utils/heldPatientForm";
 import { useTanitimDurumu, useTanitimEngeli } from "@/tutorial/tourCard";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
-// `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazy` bağlanır.
-const ControlScreen = lazy(tembelEkranlar.ControlScreen);
-const DemaSimulatorScreen = lazy(tembelEkranlar.DemaSimulatorScreen);
-const KpiDashboardScreen = lazy(tembelEkranlar.KpiDashboardScreen);
-const SensorMonitorScreen = lazy(tembelEkranlar.SensorMonitorScreen);
-const PatientScreen = lazy(tembelEkranlar.PatientScreen);
-const AiHubScreen = lazy(tembelEkranlar.AiHubScreen);
-const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
+// `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazyScreen` bağlanır.
+const ControlScreen = lazyScreen(tembelEkranlar.ControlScreen);
+const DemaSimulatorScreen = lazyScreen(tembelEkranlar.DemaSimulatorScreen);
+const KpiDashboardScreen = lazyScreen(tembelEkranlar.KpiDashboardScreen);
+const SensorMonitorScreen = lazyScreen(tembelEkranlar.SensorMonitorScreen);
+const PatientScreen = lazyScreen(tembelEkranlar.PatientScreen);
+const AiHubScreen = lazyScreen(tembelEkranlar.AiHubScreen);
+const SettingsScreen = lazyScreen(tembelEkranlar.SettingsScreen);
 
 bolumleriKaydet(); // SHP-23 / INC-A-64 (1): öğretici bölümleri tek noktadan, uygulama yüklenirken bir kez
 
@@ -76,9 +83,47 @@ export function IlkAcilisSirasi() {
   return atlandi === null ? null : <TourRecommend />;
 }
 
+/** DA-26: telefon bildirimine dokunuş → ekran (`AppNavProvider`'ın içinde olmalı; hiçbir şey çizmez). */
+function BildirimDokunmasi({ profil, onAcildi }: { profil: UserMode; onAcildi: (rota: RouteKey) => void }) {
+  useNoticeTap(profil, onAcildi);
+  return null;
+}
+
+/** BG14: "seans tamamlandı / durduruldu" iletisi — cihazı süren profillerde, hangi ekran açık olursa olsun (hiçbir şey çizmez). */
+function SeansSonuIletisi() {
+  useSessionEndNotice();
+  return null;
+}
+
+/**
+ * BG90: bu telefonun eşleşmesi kaldırıldı → açık ekran (hasta adları) yerinde kalmaz; seçili hasta düşer, ekran yeniden kurulur. İki koşul
+ * birlikte ve hangi sırada gelirse gelsin (geç gelen veri): "eşleştirilmemiş" yanıtı + kapalı soket — başka cihazın yanıtı canlı bağlantıyla açık
+ * ekranı bozmaz. Reddedilen soket 30 sn'de bir yeniden açılıp kapanır → kayıp başına BİR kez. Bağlantı başka cihaza geçince de aynısı
+ * (`services/deviceData`, DA-57).
+ */
+function PairingLossGuard({ onLost }: { onLost: () => void }) {
+  const { wsConnected, gercekWsConnected } = useLiveData();
+  const { silinenHastayiBirak } = useAppNav();
+  const unpaired = useUnpaired();
+  const connected = gercekWsConnected ?? wsConnected;
+  const handled = useRef(false);
+  useEffect(() => onDeviceDataForgotten(() => {
+    silinenHastayiBirak?.("hepsi");
+    onLost();
+  }), [silinenHastayiBirak, onLost]);
+  useEffect(() => {
+    if (!unpaired) handled.current = false;
+    if (!unpaired || connected || handled.current) return;
+    handled.current = true;
+    forgetDeviceData();
+  }, [unpaired, connected]);
+  return null;
+}
+
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
+  const { session } = useAuth();
   // SHP-23 (1): tanıtım açılınca / kapanınca ekranlar YENİDEN KURULUR — tanıtımda yüklenen örnek listeler kapanınca gerçek veriyle yeniden
   // okunur (geç gelen veri; ekranların kendi tazeleme anahtarları tanıtım geçişini görmez).
   const { nesil: tanitimNesli } = useTanitimDurumu();
@@ -86,6 +131,17 @@ function MainRouter() {
   // Sabit "dashboard" ile başlamak, o rotanın kapalı olduğu pet_owner profilinde
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
+  // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
+  // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
+  const [istekNesli, setIstekNesli] = useState(0);
+  const bildirimdenAcildi = useCallback((rota: RouteKey) => {
+    if (rota !== "control") setIstekNesli((n) => n + 1);
+  }, []);
+
+  const [pairingLosses, setPairingLosses] = useState(0);
+  const pairingLost = useCallback(() => setPairingLosses((n) => n + 1), []);
+  // BG81: oturum bitince yarım kalan hasta formu varsa (aynı hesap + aynı profil) açılış ekranı Hastalar — form orada geri açılır.
+  if (userMode && activeRoute === null && hasHeldForm(session?.email, userMode)) setActiveRoute("patients");
 
   if (!userMode) {
     return <WelcomeScreen />;
@@ -101,8 +157,11 @@ function MainRouter() {
 
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
-    <AppNavProvider navigateTo={setActiveRoute} profil={userMode}>
-    <OgreticiProvider>
+    <AppNavProvider navigateTo={setActiveRoute} profil={userMode} route={effectiveRoute}>
+    <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
+    {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
+    <PairingLossGuard onLost={pairingLost} />
+    <OgreticiProvider route={effectiveRoute}>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <TutorialLayer>
     <AppShell activeRoute={effectiveRoute} title={sayfaBasligi(userMode, effectiveRoute).title} subtitle={sayfaBasligi(userMode, effectiveRoute).subtitle} onRouteChange={setActiveRoute}>
@@ -112,7 +171,7 @@ function MainRouter() {
           ⚠️ Y339 (GY-B6, sahip 26-11): anahtar PROFİL + rota. Kabuktaki profil menüsü profili YERİNDE değiştirir; anahtar yalnız rota
           iken aynı rotadaki ekran yeniden KURULMUYOR, listeler yalnız kurulumda yüklendiği için önceki profilin listesi kalıyordu
           (sahip üç profilde de veteriner dilimini gördü). `X-PEMF-Profil` zaten eşzamanlı güncelleniyor (`setUserMode`). */}
-      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}`}>
+      <ErrorBoundary key={`${userMode}:${effectiveRoute}:${tanitimNesli}:${istekNesli}:${pairingLosses}`}>
         <Suspense fallback={<View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}><ActivityIndicator size="large" color={colors.primary} /></View>}>
           {effectiveRoute === "dashboard"  ? <DashboardScreen /> : null}
           {/* Gate TEK KAYNAK: effectiveRoute yukarıda canAccess ile kapılandı → erişilemez rota buraya
@@ -136,7 +195,7 @@ function MainRouter() {
 
 /** Giriş kapısı + hesap kapsamı. Dışa açık YALNIZ test için (CH1 yeniden kurulum kapısı: `__tests__/AuthGate.CH1.accountScope`). */
 export function AuthGate() {
-  const { session, loading, hesapEkleniyor, hesapEklemeVazgec } = useAuth();
+  const { session, loading, hesapEkleniyor, hesapEklemeVazgec, sessionEnded } = useAuth();
   if (loading) {
     // Saklı oturum kontrol edilirken kısa yükleme (splash; tavan `HYDRATE_SPLASH_CEILING_MS` = 6 sn).
     // ⚠️ L1-7.11 (O-9.1 · A-58 deseni): uygulama bobinler çalışırken yeniden açılırsa splash süresince de ACİL DURDUR olmalı —
@@ -151,7 +210,7 @@ export function AuthGate() {
   }
   // Giriş yapılmadı → login/kayıt ekranı (backend, LiveDataProvider'ın discovery'siyle erişilebilir).
   if (!session) {
-    return <AuthScreen />;
+    return <AuthScreen sessionEnded={sessionEnded} />;
   }
   // Giriş yapıldı → profil seçimi + uygulama.
   // ⚠️ CH1 · Y151 (çoklu hesap): profil sağlayıcısı (`UserModeProvider`) hesap değişiminde SÖKÜLMEZ — profil seçimi hesaptan BAĞIMSIZ
@@ -188,6 +247,7 @@ function OperatorKapsayici({ children }: { children: React.ReactNode }) {
 }
 
 export function PemfApp() {
+  useEffect(() => void clearReportCache(), []); // görüntüleyicide açıkken uygulama kapandıysa kalan rapor (#84 KVKK)
   return (
     <ErrorBoundary>
       {/* LiveDataProvider EN DIŞTA → discovery/WS login ekranında da aktif (backend erişilebilir).

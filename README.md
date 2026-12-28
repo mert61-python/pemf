@@ -24,9 +24,9 @@ Arayüz **React Native / Expo** ile tek kod tabanından **Web + Android + iOS**'
   <img src="docs/screenshots/research_welcome.png" width="215" alt="Profil seçimi" />
   <img src="docs/screenshots/research_home.png" width="215" alt="Araştırma Modu — ana ekran" />
   <img src="docs/screenshots/research_aihub.png" width="215" alt="Araştırma Modu — AI Hub" />
-  <img src="docs/screenshots/ai_history.png" width="215" alt="AI Analiz Geçmişi" />
+  <img src="docs/screenshots/ai_history.png" width="215" alt="Yapay zekâ sonuç geçmişi" />
 </p>
-<p align="center"><em>Profil Seçimi · Araştırma Modu ana ekran · Yapay zekâ ile ön değerlendirme (AI Hub; eski adı "Akıllı Teşhis") · Şifreli AI Analiz Geçmişi.</em></p>
+<p align="center"><em>Profil Seçimi · Araştırma Modu ana ekran · Yapay zekâ ile ön değerlendirme (AI Hub; eski adı "Akıllı Teşhis") · Şifreli yapay zekâ sonuç geçmişi (Geçmiş sayfası).</em></p>
 
 ---
 
@@ -196,7 +196,7 @@ Ayrıntı ve yayın durumu: [`CHANGELOG.md`](CHANGELOG.md). Eski "2026-08-06" ta
 
 | Alan | Değişiklik |
 |---|---|
-| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `backend/ai/src/pemf_ai/focus/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü bayrakla kapalı kalır (Y142). |
+| **AI Pro → ODAK** | Petri (kuyucuk / tüm petri), fantom ve kedi için **faz + duty** artık `backend/ai/src/pemf_ai/focus/` modelinden: CST bobin alanı × tezgâhta MLX ile ölçülen kalibrasyon (veri kökünde `kabin_kalibrasyonu/alan_kalibrasyonu.json`) → KNN (k = 1, yerel alan). Kullanıcı **dozu seçer** (tepe \|B\| mT; üst sınır o konumda duty ≤ %50 tavanı); her öneri **fizikle denetlenir** (zaman domeni tepe \|B\|, doz sapması > %10 → SÜRMEZ, eylem söyleyen neden). Onay ekranı: doz ± konum payı, tavan, çevre oranı, frekans seçici, petride 24 kuyu haritası. Hocanın em_* doz modelleri **Y369 / KU2 (04-12) ile koddan silindi** (CV tespiti kalır, doz / alan yalnız ODAK'tan). Fantom AI Pro sürüşü 06-12 yayınıyla açıldı; kedi sürüşü de artık açık (Y764; kapatma: `PEMF_KEDI_AIPRO_SURUS=0`). |
 | **Kabin kamerası** | Üst kapağa sabit kamera + **sabit düzlem kalibrasyonu** (iki konumlu, ArUco'suz; araştırma profilinde kalibrasyon ekranı, "Doğrula" ≤ 2 cm), kör bölge uyarısı, numune altlığı, kamera kimliği ad + VID/PID ile (sıra değişse de doğru kamera). Kedi hattı ArUco'yu kullanmaya devam eder. |
 | **Manyetik alan sensörü** | MLX90393 sıfır kayması backend'de çıkarılır (bobinler kapalıyken ölçülen eksen merkezi); firmware kayıp sensörü kendisi yeniden arar, 10 sn içinde dönmezse uygulama bir kez "sensör düştü" uyarısı verir. |
 | **Güncelleme** | Yeni sürüm **kullanıcı onayıyla** iner ve kurulur (tek pencere, "Şimdi değil"); seans sürerken bekler, bitince bobinler durdurulup kurulur ve uygulama yeniden başlar. |

@@ -297,12 +297,32 @@ describe("INC-A-71 (1) — açık form tanıtımla silinmez", () => {
         return { u, yanitla };
       }
 
+      it("KRİTİK SIRA (DA-36): form sorusu ekrandayken öteki dile basılamaz; vazgeçilince yine basılır", async () => {
+        const { u, yanitla } = await dilDegistir("tr", "en");
+        const kapali = () => ["tr", "en"].map((d) => u.getByTestId(`ogretici-dil-${d}`).props.accessibilityState?.disabled === true);
+        expect(kapali()).toEqual([true, true]);
+        await bas(u.getByTestId("ogretici-dil-tr"));
+        expect([i18n.language, mockConfirm.mock.calls.length]).toEqual(["en", 1]);
+        await yanitla(false);
+        expect(kapali()).toEqual([false, false]);
+      });
+
       it.each(YONLER)("KRİTİK SIRA %s → %s: form sorusu ve örnek hasta seçilen dilde", async (ilk, yeni, beklenen) => {
         const { yanitla } = await dilDegistir(ilk, yeni);
         expect(mockConfirm.mock.calls).toEqual([beklenen.soru]);
         await yanitla(true);
         const [h] = tanitimDeposu.durum().hastalar;
         expect([durum(), h.name, h.species]).toEqual([[true, "v1"], ...beklenen.hasta]);
+      });
+
+      it.each(YONLER)("KRİTİK SIRA (DA-36) %s → %s: form sorusu ekrandayken dil düğmeleri basılmaz (soru bir dilde, tanıtım ötekinde kalmaz); vazgeçince yeniden basılır", async (ilk, yeni, beklenen) => {
+        const { u, yanitla } = await dilDegistir(ilk, yeni);
+        await bas(u.getByTestId(`ogretici-dil-${ilk}`));
+        await bas(u.getByTestId(`ogretici-dil-${yeni}`));
+        expect([i18n.language, mockConfirm.mock.calls]).toEqual([yeni, [beklenen.soru]]);
+        await yanitla(false);
+        await bas(u.getByTestId(`ogretici-dil-${ilk}`));
+        expect([i18n.language, mockConfirm.mock.calls.length]).toEqual([ilk, 2]);
       });
 
       it.each(YONLER)("KRİTİK SIRA %s → %s: soru beklerken gerçek kart çalışmaya başladı → neden seçilen dilde söylenir", async (ilk, yeni, beklenen) => {

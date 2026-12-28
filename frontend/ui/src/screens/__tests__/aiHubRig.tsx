@@ -114,7 +114,7 @@ export async function kurAiHub(
       return undefined;
     }
     if (o) return o;
-    if (yontem === "GET" && yol === "/patients") return [200, { status: "success", data: hastalar }];
+    if (yontem === "GET" && yol.split("?")[0] === "/patients") return [200, { status: "success", data: hastalar }];
     if (yontem === "GET" && yol.startsWith("/ai/log")) return [200, { status: "success", data: [] }];
     if (yontem === "POST" && yol === "/ai/log") return [200, { status: "success", id: aparat.ham.length }];
     return undefined;

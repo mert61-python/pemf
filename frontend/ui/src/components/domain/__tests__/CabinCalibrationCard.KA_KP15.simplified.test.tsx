@@ -69,7 +69,7 @@ it("KRİTİK KP15 + G5b-3b: kabin HAZIRKEN günlük kartta yalnız durum + Servi
   for (const id of GIZLI) expect(e.queryByTestId(`kabin-kalibrasyonu-${id}`)).toBeNull();
   expect(e.getByTestId("kabin-kalibrasyonu-numune-ac")).toBeTruthy();
   expect(e.getByText("Örnek ayarları ▸")).toBeTruthy();
-  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1.5 cm · Fantom 3.0 cm");
+  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1,5 cm · Fantom 3,0 cm");
   expect(e.getByText("Servis ›")).toBeTruthy();
   expect(e.queryByTestId("kabin-servisi")).toBeNull();
   expect(mockPost).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ it("KRİTİK KP15: Doğrula Serviste — kare + köşe girişleri (profil etiket
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula-baslat")); });
   await e.findByTestId("kabin-kalibrasyonu-kare");
   expect(mockPost.mock.calls[0][0]).toBe("/ai/pro/kalibrasyon/kare");
-  expect(e.getByTestId("kabin-kalibrasyonu-sol-0").props.placeholder).toBe("Sol — profilin iç çıkıntısına (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-sol-0-ad").props.children).toBe("Sol — profilin iç çıkıntısına (cm)");
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-sol-0"), "12,5");
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-on-0"), "20");
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-dogrula")); });
@@ -156,7 +156,7 @@ it("KP15: kalibrasyon yokken Doğrula ve Örnek ayarları YOK; Gelişmiş (elle 
   e.unmount();
   mockGet.mockResolvedValue(HAZIR);
   const e2 = await ekran("petri");
-  expect(e2.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1.5 cm");
+  expect(e2.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +1,5 cm");
 });
 
 it("KP15 EN: kat başlıkları ve özet İngilizce", async () => {
@@ -188,7 +188,7 @@ it("KP15 kolları: Doğrula karesinde plaka yok + sunucu metni yok → genel hat
 it("KP15 kolları: Örnek ayarlarında lens ölçümü yoksa uyarı; yükseltme yoksa 0", async () => {
   mockGet.mockResolvedValueOnce({ ...HAZIR, olculenLensTabanCm: null, tabanYukseltmesiCm: undefined });
   const e = await ekran();
-  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +0.0 cm");
+  expect(e.getByTestId("kabin-kalibrasyonu-numune-ozet").props.children).toBe("Örnek tabanı +0,0 cm");
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-numune-ac"));
   expect(e.getByText(i18n.t("ai.kalibrasyon.taban.lensYok"))).toBeTruthy();
   expect(e.queryByTestId("kabin-kalibrasyonu-taban-uzaklik")).toBeNull();
@@ -196,7 +196,7 @@ it("KP15 kolları: Örnek ayarlarında lens ölçümü yoksa uyarı; yükseltme 
   mockGet.mockResolvedValueOnce({ ...HAZIR, tabanYukseltmesiCm: undefined });
   const e2 = await ekran();
   fireEvent.press(e2.getByTestId("kabin-kalibrasyonu-numune-ac"));
-  expect(e2.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(i18n.t("ai.kalibrasyon.taban.durum", { cm: "0.0" }));
+  expect(e2.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(i18n.t("ai.kalibrasyon.taban.durum", { cm: "0,0" }));
 });
 
 it("KP15 kolları: Gelişmiş notları eksik alanlarla (elle kalibrasyon özeti, kamera kimliği yok)", async () => {
@@ -205,7 +205,7 @@ it("KP15 kolları: Gelişmiş notları eksik alanlarla (elle kalibrasyon özeti,
   fireEvent.press(await e.findByTestId("kabin-kalibrasyonu-gelismis-ac")); // UX-039: kaynak "Gelişmiş" katında
   await e.findByTestId("kabin-kalibrasyonu-elle-kaynak");
   expect(e.getByTestId("kabin-kalibrasyonu-durum").props.children).toBe(
-    i18n.t("ai.kalibrasyon.durumVar", { tarih: "—", n: 0, px: "0.00", cm: "—" }), // INC-D-4: boş tarih "—" (tek biçim)
+    i18n.t("ai.kalibrasyon.durumVar", { tarih: "—", n: 0, px: "0,00", cm: "—" }), // INC-D-4: boş tarih "—" (tek biçim)
   );
   expect(e.getByTestId("kabin-kalibrasyonu-kamera").props.children).toBe(i18n.t("ai.kalibrasyon.kamera", { ad: "FHD Camera", vidpid: "?" }));
 });

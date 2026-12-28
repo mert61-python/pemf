@@ -58,6 +58,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
+import { acikFormVarMi } from "@/tutorial/openForm";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";
@@ -344,6 +345,19 @@ describe("Ayarları Kaydet (yerel)", () => {
   // INC-E-38 (1) (Y686, R4a-13 VG-1 / MET-4): adres kimlik sondasından geçip KALICI yazıldıktan ve bağlantı ona geçtikten SONRA giden ilgisiz
   // /settings/ POST'u sonucu belirliyordu — POST düşerse (eşleşmemiş cihaz 401, sunucu 500) adres kaydedildiği hâlde "Kaydetme hatası." deniyordu
   // (Y151). Sonuç adres adımına bağlı: adres kaydedildiyse bunu söyler, POST hatası AYRI ve eylemli; adres kalıcılaşmadıysa "Kaydetme hatası.".
+  // DA-53 (INC-E-39): ekranda karşılığı olmayan `ble_gateway_mac` / `mqtt_broker` / `mqtt_port` / `server_ip` her kayıtta gidip cihazdakini eziyordu.
+  test("DA-53: adres kaydı cihazın HİÇBİR ayarını değiştirmez (boş gövde) ve ekran açılışta /settings/ okumaz", async () => {
+    yanitlar["http://127.0.0.1:8000/api/settings/"] = [200, { status: "success", mqtt_broker: "10.0.0.9" }];
+    const u = await ciz();
+    await kaydetBas(u);
+    await waitFor(() => expect(u.queryByText(t("ayarlar.baglanti.adresKaydedildi"))).toBeTruthy());
+    const settings = cagrilar.filter((k) => /\/settings\/$/.test(k.url));
+    expect(settings.map((k) => [k.yontem, k.govde])).toEqual([["POST", {}]]);
+    // Alan ve düğme aynı şeyi "cihaz adresi" diye adlandırır.
+    expect(MANUEL()).toBe("Cihaz adresi");
+    expect(u.getByLabelText("Cihaz adresi").props.value).toBe("127.0.0.1");
+  });
+
   test("KRİTİK INC-E-38 (1): /settings/ reddedilirse (500) adres YİNE kaydedilmiştir — satır bunu söyler + ayarların gönderilemediğini ve ne yapılacağını", async () => {
     yanitlar["http://127.0.0.1:8000/api/settings/"] = [500, { detail: "db kilitli" }];
     const u = await ciz();
@@ -468,6 +482,22 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     expect(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi"))).toBeTruthy();
   });
 
+  test("KRİTİK BG37 (Y770): EV SAHİBİ 'Veterinerinizin telefonu'nu yazar → klinik telefonu olarak kaydedilir (ağrı sonucunda aranır); klinik adı sorulmaz", async () => {
+    mockKip.isExpert = false;
+    mockOturum.session = { email: "sahip@ev.com", profile: { first_name: "Ayşe", last_name: "Kaya", clinic_phone: "02320000000" } };
+    const u = await ciz();
+    expect(u.getByText(t("ayarlar.hesap.veterinerTelefonu"))).toBeTruthy();
+    expect(u.getByText("02320000000")).toBeTruthy();
+    expect(u.queryByText(t("ayarlar.hesap.klinikAcilTelefon"))).toBeNull();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    expect(u.queryByPlaceholderText(t("ayarlar.hesap.klinikAdi"))).toBeNull();
+    const kutu = u.getByLabelText(t("ayarlar.hesap.veterinerTelefonu"));
+    expect(kutu.props.placeholder).toBe(t("ayarlar.hesap.veterinerTelefonuOrnek"));
+    fireEvent.changeText(kutu, "0232 555 00 11");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledWith({ data: { clinic_phone: "0232 555 00 11" } }));
+  });
+
   test("ARAŞTIRMA: kurum/bölüm/ünvan düzenlenir, gizli klinik alanları AYNEN korunur", async () => {
     mockKip.isExpert = false;
     mockKip.isResearcher = true;
@@ -512,7 +542,9 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     const u = await ciz();
     fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
     fireEvent.changeText(u.getByPlaceholderText(t("ayarlar.hesap.ad")), "Değişti");
+    expect(acikFormVarMi()).toBe(true); // DA-34: tanıtım bu formu sormadan kapatmaz
     fireEvent.press(u.getByText(t("ayarlar.iptal")));
+    expect(acikFormVarMi()).toBe(false);
     expect(mockUpdateUser).not.toHaveBeenCalled();
     expect(u.queryByPlaceholderText(t("ayarlar.hesap.ad"))).toBeNull();
     expect(u.queryByText("Değişti")).toBeNull();

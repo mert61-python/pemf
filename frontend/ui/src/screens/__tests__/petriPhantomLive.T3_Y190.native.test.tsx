@@ -18,7 +18,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "researcher", hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 19100;
 jest.mock("@/context/AppNavContext", () => ({
@@ -49,6 +49,7 @@ jest.mock("expo-audio", () => ({
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true })) }));
 jest.mock("expo-image-picker", () => ({
   MediaTypeOptions: { Images: "Images" },
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true })),
   launchCameraAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///tel.jpg", base64: "VEVM", file: null }] })),
 }));

@@ -103,7 +103,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
   afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
 
   it("termal: sunucu reddi → kutu (son hata tostuyla AYNI ileti + 'Ne yapmalı'); [Tekrar dene] isteği yeniden yollar; başarıda kutu yok", async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ detail: "Bu görüntü termal kamera görüntüsüne benzemiyor." }) });
+    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ detail: "Termal analiz sırasında hata oluştu." }) });
     const u = await termalAc();
     expect(kutu(u)).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
@@ -195,7 +195,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     const tekrar = () => u.getByRole("button", { name: "Tekrar dene" });
     expect(tekrar().props.accessibilityState?.disabled).toBe(false);
     const once = (global.fetch as jest.Mock).mock.calls.length;
-    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(kutu(u)).toBeNull();
     expect(u.queryAllByRole("button", { name: "Tekrar dene" })).toHaveLength(0);
     expect((global.fetch as jest.Mock).mock.calls.length).toBe(once);
@@ -205,7 +205,7 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
     mockKayitHazirla.mockRejectedValueOnce(new Error("mikrofon meşgul"));
     const u = render(<Ekran />);
     fireEvent.press(u.getAllByLabelText("Kedi Sesi")[0]);
-    await act(async () => { fireEvent.press(u.getByText("🎙 Kaydı başlat")); });
+    await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
     expect(hataTostlari()).toContain("Kayıt başlatılamadı (mikrofon?).");
     expect(kutu(u)).toBeNull();
   });

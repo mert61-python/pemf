@@ -15,7 +15,7 @@ let mockAktif = false;
 let mockKimlik: number | null = null;
 let mockHasta: { name: string } | null = null;
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null), platformAlert: jest.fn(),
+  apiGet: jest.fn(async () => null), apiPost: jest.fn(async (y: string) => (y === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null)), platformAlert: jest.fn(),
   platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({})),
 }));
 jest.mock("@/hooks/useSessionControl", () => ({
@@ -85,6 +85,7 @@ it("KRİTİK SIRA (yanlış hayvan): A (Boncuk) sürerken kimlik B'ye geçti, B 
 it("KRİTİK SIRA: A bu ekrandan başlatıldıysa da B'ye adı taşınmaz — not adsız, 'sürüyor' satırı Boncuk demez", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk");
   expect(u.queryByText("Boncuk için seans sürüyor")).not.toBeNull();
@@ -121,9 +122,19 @@ it("KRİTİK SIRA (geç gelen veri): telefon öne geldi, kimlik B'ye geçti ama 
   expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 7 });
 });
 
+it("BİLİNÇLİ SINIR (DA-60 · B-G7d-TD-5): canlı hasta B sürerken hiç yenilenmedi ve boşalmadı → not o adla açılır, ama B'nin kaydına yazılır", async () => {
+  // Aynı hayvana arka arkaya iki seanstan ayırt edilemez: adı silmek o olağan durumda adı kaybettirirdi. Kayıt numarası her durumda B'nin.
+  const u = await ac();
+  await adim(u, true, 5, "Boncuk");
+  await adim(u, true, 6, "Boncuk");
+  await adim(u, false, 6, null);
+  expect(mockNot).toMatchObject({ patientName: "Boncuk", dbSessionId: 6 });
+});
+
 it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırasında düzeltildi) da B'ye ne eski ne yeni ad taşınır", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk (Van)");
   await adim(u, true, 6, null);
@@ -134,6 +145,7 @@ it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırası
 it("KARŞIT (INC-B-38 (1) aynen): bu ekrandan başlatılan seansta canlı hasta hiç gelmedi → not başlatılanın adıyla", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, null);
   await adim(u, false, 5, null);
@@ -176,6 +188,7 @@ it.each<[string, [number | null, string | null][], string]>([
 it("KRİTİK SIRA: A bu ekrandan başlatıldı, bitti; B'nin adı no'sundan önce geldi → not B'nin adıyla (başlatılan A'nın adı değil, adsız da değil)", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk");
   await adim(u, true, 5, null);

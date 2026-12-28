@@ -218,8 +218,8 @@ describe("D2-3.5 — veri taşıma: ağ hatası SESSİZ değil, dosya okunamazsa
     await ekran("http://192.168.1.50:8000/api");
     await iceAktarBaslat();
     await s.bosalt(10);
-    const m = metinler();
-    expect(m.length).toBe(1);
-    expect(m[0]).toContain("Geri yükleme bu cihazda sürüyor");
+    // BG33: gerekçe bildirimde değil, pencerenin kendi satırında durur.
+    expect(metinler()).toEqual([]);
+    expect(document.querySelector('[data-testid="veri-tasima-hata"]')?.textContent).toBe("Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür.");
   });
 });

@@ -6,7 +6,7 @@
  * Y308 (madde 7): seans SÜRERKEN "Sensör konumu" — İSTEĞE BAĞLI konum girişi (konumlu / serbest, zaman damgalı; sensör taşındıkça
  * yeni giriş). Hiç giriş yapılmazsa hiçbir şey değişmez. Hiçbir sürüş / ACİL DURDUR koşulu buradan geçmez — yalnız gösterim + kayıt.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -14,6 +14,7 @@ import { Magnet } from "lucide-react-native";
 import { useLiveData } from "@/context/LiveDataContext";
 import { colors, rf, rs, spacing, touch, typography } from "@/theme/tokens";
 import { ondalikMetni } from "@/i18n/lang";
+import { measureText } from "@/utils/measureText";
 import { alanGosterilebilir } from "@/utils/fieldRead";
 import { KABIN_SENSORU_KANALI } from "@/utils/cabinSensor";
 import { canliKonum, canliKonumEkle, type HazirNokta, type SensorKonumuKaydi } from "@/services/sensorPos";
@@ -36,8 +37,7 @@ export function konumOzeti(t: TFunction, k: SensorKonumuKaydi | null): string {
   }
   // YS2 d (B7, YG0 25-11): en çok 2 ondalık, sondaki sıfırlar atılır (0,75 → "0,75"; eskiden "0,8") — PDF / CSV ile AYNI
   // (`cabin/sensor_konumu.cm_metni`).
-  const s = (v: number) => ondalikMetni(v, 2).replace(/([.,]\d*?)0+$/, "$1").replace(/[.,]$/, "");
-  return t("kontrol.kabinSensoru.konum.simdiki", { sol: s(k.sol_cm), on: s(k.on_cm), yukseklik: s(k.yukseklik_cm) });
+  return t("kontrol.kabinSensoru.konum.simdiki", { sol: measureText(k.sol_cm), on: measureText(k.on_cm), yukseklik: measureText(k.yukseklik_cm) });
 }
 
 export function CabinSensorCard({ testID = "kabin-sensoru-karti" }: { testID?: string }) {
@@ -67,6 +67,9 @@ export function CabinSensorCard({ testID = "kabin-sensoru-karti" }: { testID?: s
     }
     yenile();
   }, [seansVar, yenile]);
+
+  // BG5: önceki konum kutulara gelir (yalnız biri değiştiyse ötekiler yeniden yazılmaz); notu gelmez, o konuma aitti.
+  const onceki = useMemo(() => (konum && !konum.serbest ? { ...konum, not_metni: "" } : null), [konum]);
 
   return (
     <View style={styles.kart} testID={testID} accessibilityLabel={t("kontrol.kabinSensoru.baslik")}>
@@ -99,6 +102,7 @@ export function CabinSensorCard({ testID = "kabin-sensoru-karti" }: { testID?: s
           {formAcik ? (
             <SensorPosForm
               hazir={hazir}
+              ilk={onceki}
               tasindi={konum !== null}
               onVazgec={() => setFormAcik(false)}
               onKaydet={async (govde) => {

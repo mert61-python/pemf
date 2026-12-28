@@ -211,3 +211,25 @@ it("KARŞIT S-SGI.4: notu taşımayan (eski) yanıtta yön notu satırı ÇİZİ
   expect(u.queryByText(/Sıcaklık farkı var — iltihap olabilir, bölgeyi muayene edin ·/)).toBeTruthy();
   expect(u.queryByTestId("termal-yon-notu")).toBeNull();
 });
+
+it("KRİTİK SIRA (BG38 hekim eşi): fotoğraf değerlendirmesi sürerken canlı açılırsa yanıt gelene dek kare alınmaz; dönülen ekranda da", async () => {
+  kuyruk = [TERMAL_HASTA];
+  let coz: () => void = () => undefined;
+  fetchMock.mockImplementationOnce(() => new Promise((c) => { coz = () => c({ ok: true, status: 200, json: async () => TERMAL_HASTA.body }); }));
+  let u = render(<AiHubScreen />);
+  fireEvent.press(u.getAllByLabelText(/^Termal/)[0]);
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Galeriden Seç" })); });
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  u.unmount();
+  u = render(<AiHubScreen />); // değerlendirmesi süren modül açık gelir
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlı Kamera" })); });
+  await ilerle(1100);
+  await ilerle(1100);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  await act(async () => { coz(); });
+  await ilerle(1100);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(u.getByTestId("canli-durum")).toBeTruthy();
+  u.unmount();
+});

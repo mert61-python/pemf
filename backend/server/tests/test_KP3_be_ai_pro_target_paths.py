@@ -78,7 +78,7 @@ def test_gosterim_etiketi_ipucu_ve_bindirme_hatasi(caplog):
     assert s.ipucu(True, "Tümör 2") == ceviri.t("ai.pro.ipucu.hedefSecilemedi", hedef_adi="Tümör 2")
 
     class _Hat:
-        def render_panels(self, ctx, result, lang=None):
+        def render_panels(self, ctx, result, lang=None, only=None):
             raise RuntimeError("panel çizilemedi")
 
     with caplog.at_level(logging.DEBUG, logger=air.logger.name):

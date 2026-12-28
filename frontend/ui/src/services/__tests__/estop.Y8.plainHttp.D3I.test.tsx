@@ -101,7 +101,10 @@ describe.each(TABANLAR)("%s tabanında ACİL DURDUR 4 istek (2× E-stop + stop_a
     await act(async () => {
       expect(await result.current("Çıkış yapmak")).toBe(true);
     });
-    expect(yollar()).toEqual(ESTOP_DORTLU);
+    // BG91: önce olağan durdurma denenir; durduğu doğrulanamadığından (taze durum okunamadı) dörtlü yine EKSİKSİZ gider, nedeni "çıkış"
+    expect(yollar()).toEqual([
+      "/api/hardware/command", "/api/hardware/emergency_stop?source=exit", "/api/hardware/emergency_stop?source=exit", "/api/session/stop", "/api/session/stop",
+    ]);
     unmount();
   });
 
@@ -132,7 +135,8 @@ it("KRİTİK: genel http'de yedekler 1. adımdan FAZLA başlık taşımaz — Su
 // ── `durdurma: true` YALNIZ durdurma çağrılarında (kaynak AST) ──────────────────────────────────────────────────────────────────
 const KOK = path.resolve(__dirname, "..", "..");
 const IZINLI_DURDURMA: Record<string, string[]> = {
-  "services/emergencyStop.ts": ["/hardware/command", "/hardware/emergency_stop", "/session/stop"],
+  "services/emergencyStop.ts": ["/hardware/command", "/hardware/emergency_stop", "/hardware/emergency_stop?source=exit", "/session/stop"],
+  "services/exitStop.ts": ["/session/stop"], // BG91: çıkışta önce olağan durdurma
   "hooks/useSessionControl.ts": ["/session/stop"],
   "screens/ControlScreen.tsx": ["/coil/${coilId}/control", "/coil/batch"],
   // D3I çapraz (C2): bobin paneli Durdur + D1.82 STOP yinelemesi · AI Pro açık Durdur + panel kapanış durdurması
@@ -158,14 +162,18 @@ function durdurmaCagrilari(): Record<string, string[]> {
           // `durdurma: true` YALNIZ apiPost'un 4. argümanında, sabit yol + (bobin yollarında) start:false gövdeyle
           const nesne = n.parent;
           const cagri = nesne?.parent;
-          let yol = "<apiPost DIŞI>";
+          let yollar = ["<apiPost DIŞI>"];
           if (cagri && ts.isCallExpression(cagri) && cagri.expression.getText(sf) === "apiPost" && cagri.arguments[3] === nesne) {
-            yol = cagri.arguments[0].getText(sf).replace(/^["`]|["`]$/g, "");
+            const ilk = cagri.arguments[0];
             const govde = cagri.arguments[1].getText(sf);
-            if (yol.startsWith("/coil") && !/start:\s*false/.test(govde)) yol += " <start:false DEĞİL>";
-            if (yol === "/hardware/command" && !/stop_all_coils/.test(govde)) yol += " <stop_all_coils DEĞİL>";
+            yollar = (ts.isConditionalExpression(ilk) ? [ilk.whenTrue, ilk.whenFalse] : [ilk]).map((e) => {
+              let yol = e.getText(sf).replace(/^["`]|["`]$/g, "");
+              if (yol.startsWith("/coil") && !/start:\s*false/.test(govde)) yol += " <start:false DEĞİL>";
+              if (yol === "/hardware/command" && !/stop_all_coils/.test(govde)) yol += " <stop_all_coils DEĞİL>";
+              return yol;
+            });
           }
-          (sonuc[rel] ??= []).push(`${yol}${n.initializer.getText(sf) === "true" ? "" : " <true DEĞİL>"}`);
+          for (const yol of yollar) (sonuc[rel] ??= []).push(`${yol}${n.initializer.getText(sf) === "true" ? "" : " <true DEĞİL>"}`);
         }
         ts.forEachChild(n, ziyaret);
       };

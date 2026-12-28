@@ -136,14 +136,14 @@ it("KARŞIT: izin VERİLİRSE hazırlık başlar (/calibrate + kare akışı)", 
   expect(u.getByTestId("aipro-hazirlik-metni")).toBeTruthy();
 });
 
-it("KRİTİK: öneri alınamazsa hazırlıkta kalınır ('yeniden denenecek'); 5 sn dolmadan yeniden İSTENMEZ, sonra istenir ve pencere açılır", async () => {
+it("KRİTİK: öneri alınamazsa hazırlıkta kalınır (sunucunun nedeni yazar); 5 sn dolmadan yeniden İSTENMEZ, sonra istenir ve pencere açılır", async () => {
   oneriYanitlari = [[422, { detail: "Bu konum için sürülebilir parametre yok." }], [200, ONERI]];
   const u = await panel();
   await baslat(u);
   await ilerle(1500); // kare 1 (doğrulanıyor 1/2)
   await ilerle(1500); // kare 2 → öneri isteği (başarısız)
   expect(postlar("/ai/pro/propose")).toHaveLength(1);
-  expect(hazirlikMetni(u)).toBe(T("ai.pro.hata.oneriDenenecek"));
+  expect(hazirlikMetni(u)).toBe("Öneri alınamadı: Bu konum için sürülebilir parametre yok."); // BG56: sunucunun nedeni
   await ilerle(1500);
   await ilerle(1500);
   await ilerle(1500); // +4,5 sn: yeni doğrulanmış kareler geldi ama bekleme sürüyor

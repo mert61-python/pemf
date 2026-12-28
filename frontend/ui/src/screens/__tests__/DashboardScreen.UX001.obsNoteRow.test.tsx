@@ -116,7 +116,7 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
   it("araştırma profilinde satır numune gözlemini söyler, pencere NUMUNE kipinde", () => {
     mockMod = "researcher";
     const u = durdur();
-    expect(u.queryByText("📝 Numune gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
+    expect(u.queryByText("📝 Örnek gözlem notu ekle (isteğe bağlı) ›")).not.toBeNull();
     fireEvent.press(u.getByTestId("ana-gozlem-satiri-ac"));
     expect(pencere(u)?.numune).toBe(true);
   });

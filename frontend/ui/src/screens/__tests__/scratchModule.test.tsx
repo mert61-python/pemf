@@ -27,7 +27,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 // Her test FARKLI hasta id'si alır → ekranın KENDİ resetAiCachesForOwner mekanizması
 // modül-seviyesi cache'leri temizler (moduleCache testler arası sızıyordu — ölçüldü;
@@ -152,7 +152,7 @@ describe("Yara Kapanma (Scratch) modülü", () => {
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("XAI"));
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("XAI64"); // sahne XAI ile AÇILDI
-    fireEvent.press(u.getAllByText("Kapanma")[1]); // [0]=metrik etiketi, [1]=sekme chip'i
+    fireEvent.press(u.getByText("Kapanma")); // sekme (metrik etiketi büyük harfli: "KAPANMA")
     expect(u.getByTestId("sc-stage").props.source.uri).toContain("CL64");
     // Eski backend: XAI alanı da xai_error da yok → istenip gelmedi uyarısı
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
@@ -304,6 +304,7 @@ describe("Yara Kapanma — girdi önizlemesi", () => {
       (global.fetch as jest.Mock).mockImplementationOnce(bekleyenFetch);
       await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
       expect(u.queryByText(ipucu())).not.toBeNull();
+      expect(u.queryByText("Birkaç dakika sürebilir · 0 sn geçti")).not.toBeNull(); // K-b22 #4: "5–30 sn" ile çelişmez
       await act(async () => { acikIstekler.shift()?.({ ok: true, json: async () => ({ ...TAM_YANIT }) }); });
       await waitFor(() => expect(u.queryByText(ipucu())).toBeNull());
       await act(async () => { await new Promise((r) => setTimeout(r, 450)); });

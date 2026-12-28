@@ -107,6 +107,20 @@ it("KRİTİK UX-083 GEÇ GELEN VERİ: kare, konum yöntemi ve özne SONRADAN gel
   expect(metin(u)).not.toContain("3B konum ölçülüyor");
 });
 
+it("KRİTİK DA-12 (INC-M-3 (3)) GEÇ GELEN VERİ: plaka görünse de ızgarası doğrulanmadıysa '✓ petri plakası' DENMEZ; doğrulanınca ✓ gelir", async () => {
+  const u = await hazirlikta();
+  mockVision = { imageBase64: "QUJD", detected: false, reliability: 0 };
+  mockDurum = { ...mockDurum, subjectDetected: true };
+  await ilerle(3000);
+  expect(ilerlemeMetni(u)).toContain("✓ petri plakası");
+  mockDurum = { ...mockDurum, izgaraDogrulanmadi: true };
+  await ilerle(3000);
+  expect(ilerlemeMetni(u)).toContain("◌ petri plakası");
+  mockDurum = { ...mockDurum, izgaraDogrulanmadi: false };
+  await ilerle(3000);
+  expect(ilerlemeMetni(u)).toContain("✓ petri plakası");
+});
+
 it("KARŞIT UX-083: kedi şeridinde ilerleme satırı YOK (kedi şeridi AYNEN)", async () => {
   const u = render(<AiProPanel patientName="Tekir" />);
   await ilerle(3000);

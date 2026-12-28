@@ -30,6 +30,10 @@ class FileTooLarge(ValueError):
         self.limit = limit
 
 
+class AmbiguousPatient(ValueError):
+    """Yalnız adla istenen hasta raporu, bu adı birden çok hasta taşıdığı için hazırlanmadı."""
+
+
 def model_missing(e: BaseException) -> bool:
     """Bir model AĞIRLIĞI dosyası yerinde yok (paket kurulu değil). Başka dosyanın yokluğu ya da ağırlığın bozukluğu bu DEĞİL."""
     return any(
@@ -47,6 +51,8 @@ def as_http(e: BaseException) -> HTTPException | None:
         return HTTPException(status_code=413, detail=ceviri.t("ai.hata.dosyaBuyuk", sinir=e.limit))
     if isinstance(e, DamagedFile):
         return HTTPException(status_code=422, detail=ceviri.t("ai.hata.dosyaBozuk"))
+    if isinstance(e, AmbiguousPatient):
+        return HTTPException(status_code=409, detail=ceviri.t("gecmis.hata.adBirdenCokHasta"))
     if model_missing(e):
         return HTTPException(status_code=503, detail=ceviri.t("ai.hata.modelPaketiYok"))
     return None

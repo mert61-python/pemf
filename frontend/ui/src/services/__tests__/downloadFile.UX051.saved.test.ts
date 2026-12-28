@@ -15,7 +15,11 @@ import { downloadFileWithAuth } from "@/services/downloadFile";
 let toastlar: [string, string | undefined][] = [];
 const toast = (m: string, t?: "success" | "error" | "info") => { toastlar.push([m, t]); };
 
+/** BG92: aynı dosyanın ikinci isteği bir saniye yok sayılır → her test kendi saatinde koşar. */
+let clock = Date.now();
 beforeEach(() => {
+  clock += 60_000;
+  jest.spyOn(Date, "now").mockReturnValue(clock);
   toastlar = [];
   mockFetch.mockReset().mockResolvedValue({
     ok: true, status: 200, headers: { get: () => "application/json" },

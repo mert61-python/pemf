@@ -27,11 +27,18 @@ export interface CihazGirdisi {
   donanim: ConnectionState;
   bagli: number;
   toplam: number;
+  /** Canlı durum en az bir kez geldi mi (`haveRealData`). `false` iken kart "yok" sayılmaz, "bekleniyor" denir (açılışta sahte uyarı olmaz). */
+  veriGeldi?: boolean;
   /** G5b1b-5 (INC-A-39 (3)): bobin enerjili / seans sürüyor — özet "Cihaz hazır" DEMEZ. */
   calisiyor?: boolean;
   /** INC-A-56 (3) (R4a16-MET-3): ACİL DURDUR teyitsiz / mandal kurulu — çağıranın verdiği güvenlik metni (kritik / güvenlik kataloğundan,
    *  yalnız okunur); varsa "hazır" DENMEZ. */
   estopUyari?: string | null;
+}
+
+/** BG80 · TG 9: uygulamayla bağlantı var ama cihaz (kart) yok — "CANLI" ve "Yeni seans" çağrısı bu durumda yanıltır. */
+export function cihazYok(g: Pick<CihazGirdisi, "wsConnected" | "donanim" | "veriGeldi">): boolean {
+  return g.wsConnected && g.veriGeldi !== false && (g.donanim === "offline" || g.donanim === "devre_disi");
 }
 
 /** Bağlantı rozetinin yanındaki özet. Sıra güvenlik önceliğidir: eşleşme → bağlantı → kart → bobin. */
@@ -45,6 +52,7 @@ export function cihazOzeti(t: TFunction, g: CihazGirdisi): CihazOzeti {
   if (g.donanim === "warning") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBilinmiyor")}` };
   }
+  if (cihazYok(g)) return { ton: "uyari", metin: t("ana.cihaz.bulunamadi") };
   if (g.donanim !== "online") {
     return { ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` };
   }

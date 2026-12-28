@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * SHP-22 / BLD-K (D:G6a) — cihaz bildirimi kanal tercihleri (Ayarlar › Bildirimler kartı `NoticesCard` yazar, `useDeviceNotice`
- * okur). Yerel (cihazda) saklanır; sunucuya / buluta GİTMEZ. Bozuk / eksik kayıt → varsayılan (hepsi AÇIK). HİÇBİR işlev fırlatmaz.
+ * okur). Yerel (cihazda) saklanır; sunucuya / buluta GİTMEZ. Bozuk / eksik kayıt → varsayılan (haberler AÇIK, `arkaPlan` KAPALI). HİÇBİR işlev
+ * fırlatmaz.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { VARSAYILAN_TERCIHLER, type BildirimTercihleri } from "@/services/deviceNotice";

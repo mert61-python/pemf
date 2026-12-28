@@ -48,6 +48,8 @@ except ImportError:
 
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.user_errors import AmbiguousPatient
+from pemf_backend.database import patient_identity
 from pemf_backend.database import profile as profil
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.session import coil_settings as bobin_ayarlari
@@ -591,6 +593,7 @@ class PDFReportGenerator:
         end_date: str = None,
         output_path: str = None,
         kurum: str = "",
+        patient_uuid: str = None,
     ) -> str:
         """
         Belirli bir hasta için kapsamlı rapor oluştur
@@ -601,12 +604,13 @@ class PDFReportGenerator:
             end_date: Bitiş tarihi (YYYY-MM-DD)
             output_path: Çıktı dosya yolu
             kurum: başlığın üstündeki klinik / kurum adı (boş = yazılmaz)
+            patient_uuid: hastanın kimliği; verilmezse hasta ADLA bulunur ve ad birden çok hastanınsa `AmbiguousPatient`
 
         Returns:
             str: Oluşturulan PDF dosya yolu
         """
         try:
-            patient_sessions = self._get_patient_sessions(patient_name, start_date, end_date)
+            patient_sessions = self._get_patient_sessions(patient_name, start_date, end_date, patient_uuid)
             output_path = output_path or self._default_output_path("PEMF_Hasta_Raporu", patient_name)
             story = []
             kitle = self._seans_kitlesi(patient_sessions[0])
@@ -711,10 +715,12 @@ class PDFReportGenerator:
         self.logger.info(f"{label} oluşturuldu: {output_path}")
         return output_path
 
-    def _get_patient_sessions(self, patient_name: str, start_date, end_date):
-        """Tam-ada göre (opsiyonel tarih aralığı) hasta seanslarını getir; hiç yoksa ValueError."""
+    def _get_patient_sessions(self, patient_name: str, start_date, end_date, patient_uuid: str = None):
+        """Hastanın seansları (opsiyonel tarih aralığı): kimlik verildiyse kimliğe, yoksa tam ada göre; hiç yoksa ValueError. Ad birden
+        çok hastanınsa `AmbiguousPatient`: iki hayvanın seansları tek raporda birleşmez."""
+        patient = patient_identity.session_filter(self.db, patient_uuid) if patient_uuid else {}
         sessions = self.db.get_session_history(
-            limit=_HISTORY_FETCH_LIMIT, start_date=start_date, end_date=end_date, internal_full=True
+            limit=_HISTORY_FETCH_LIMIT, start_date=start_date, end_date=end_date, internal_full=True, **patient
         )
         if len(sessions) >= _HISTORY_FETCH_LIMIT:
             self.logger.warning(
@@ -732,12 +738,17 @@ class PDFReportGenerator:
         patient_sessions = [
             s
             for s in sessions
+            if patient_uuid
             # None-güvenli: SQL NULL → Python None; .get(k, '') anahtar VAR ama None ise None döner
             # → str+None TypeError → PDF daima 500 (Audit P1). `or ''` hem eksik hem None'u boşa çevirir.
-            if arama_katla((s.get('patient_name') or '') + ' ' + (s.get('patient_surname') or '')) == _hedef
+            or arama_katla((s.get('patient_name') or '') + ' ' + (s.get('patient_surname') or '')) == _hedef
         ]
         if not patient_sessions:
             raise ValueError(f"'{patient_name}' adlı hasta için seans bulunamadı")
+        if not patient_uuid:
+            owners = {s["patient_uuid"] for s in patient_sessions if s.get("patient_uuid")}
+            if len(owners | patient_identity.registered_with_name(patient_name)) > 1:
+                raise AmbiguousPatient("ad birden cok hastaya cozuluyor")
         return patient_sessions
 
     def _fetch_sessions(self, session_ids):

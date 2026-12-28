@@ -17,17 +17,20 @@ import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useLiveData } from "@/context/LiveDataContext";
-import { useHardwareRunning } from "@/hooks/useHardwareRunning";
+import { acilDurdurNedeni, useYerelTeyitsiz } from "@/services/estopReasons";
 import { useModulSuruyor } from "@/services/modules";
 import { emitToast } from "@/services/toastBridge";
 
-/** Donanım sürülüyor ya da durumu belirsiz — kayan ACİL DURDUR'un görünme koşullarıyla aynı kaynaklar (bobin / seans · STM · modül · teyit, Y227). */
+/**
+ * Donanım sürülüyor ya da durumu belirsiz — kayan ACİL DURDUR'un görünme koşullarıyla AYNI işlev (`acilDurdurNedeni`: bobin / seans · STM ·
+ * modül · teyit, Y227). DA-25 (INC-D-83 DG-3 / GUV-2): bu telefondaki doğrulanamamış basış (`yerelTeyitsiz`) da sayılır — çubuk "teyitsiz" diye
+ * ekrandayken izin penceresi / hasta sayfası onun üstüne açılabiliyordu.
+ */
 export function useDonanimSuruluyorYaDaBelirsiz(): boolean {
   const { snapshot, donanimBelirsiz } = useLiveData();
-  const calisiyor = useHardwareRunning();
-  const modul = useModulSuruyor();
-  const teyitsiz = snapshot?.estopTeyit?.teyitli === false && snapshot.estopTeyit.calisiyordu !== false;
-  return calisiyor || modul || teyitsiz || donanimBelirsiz === true;
+  const modulSuruyor = useModulSuruyor();
+  const yerelTeyitsiz = useYerelTeyitsiz();
+  return acilDurdurNedeni(snapshot ?? {}, { belirsiz: donanimBelirsiz === true, modulSuruyor, yerelTeyitsiz }) !== null;
 }
 
 /** Dönen değer: pencere çizilsin mi (`<Modal visible={…}>`). */

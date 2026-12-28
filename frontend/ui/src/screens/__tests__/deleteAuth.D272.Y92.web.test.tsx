@@ -172,7 +172,7 @@ async function kur(ekran: EkranAdi, mod: UserMode, oturum: string, operatorler: 
 
 async function secimKipi(ekran: EkranAdi) {
   if (ekran === "hasta") await s.metneTikla("Seç");
-  else await s.tikla("Toplu seçim kipini aç veya kapat");
+  else await s.tikla("Seç: toplu seçim kipini aç veya kapat");
 }
 
 async function tumunuSecVeSil(ekran: EkranAdi) {
@@ -201,6 +201,29 @@ describe.each(["hasta", "seans"] as EkranAdi[])("D2.72 · Y92 — %s silme yaln�
     expect(topluKimlikler(ekran)).toEqual([[e.kimlik(0)]]);
     expect(silmeler(ekran)[0].operator).toBe(`JETON-${A}`);
     expect(onaylar.join("\n")).toContain("3 kayıt başka bir hekime ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
+  });
+
+  it("KRİTİK (BG61): araştırma profilinde kayıt sahibi 'araştırmacı' — toplu not ve tekil ret; 'hekim' geçmez", async () => {
+    await kur(ekran, "researcher", A, IKI_HEKIM, { A, B, S: "" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumEkip);
+    await tekilSil(ekran, "B");
+    await s.bosalt(5);
+    expect(toastlar()).toEqual([baskaHekimSilmeMetni(false)]);
+    await tumunuSecVeSil(ekran);
+    expect(onaylar.join("\n")).not.toMatch(/hekim/i);
+    expect(onaylar.join("\n")).toContain("2 kayıt başka bir araştırmacıya ait ya da sahipsiz — SİLİNMEYECEK; bunları cihazın kendi ekranından");
+  });
+
+  it("KRİTİK (BG61): araştırmada yalnız başkasının kaydı seçiliyken 'Sil' → istek ve onay YOK, uyarı 'araştırmacı' der", async () => {
+    await kur(ekran, "researcher", A, IKI_HEKIM, { B, S: "" });
+    await pinleSec(s, "Dr. A");
+    await s.bosalt(10);
+    await s.tikla(e.tumEkip);
+    await tumunuSecVeSil(ekran);
+    expect(baskaHekimSilmeMetni(false)).toContain("başka araştırmacının");
+    expect([toastlar(), silmeler(ekran), onaylar]).toEqual([[baskaHekimSilmeMetni(false)], [], []]);
   });
 
   it("KRİTİK (Y349): cihazın KENDİ ekranında 'Tüm Klinik → Tümünü Seç → Sil' → başkasının ve sahipsiz dahil TÜMÜ, aktif hekimin jetonuyla", async () => {

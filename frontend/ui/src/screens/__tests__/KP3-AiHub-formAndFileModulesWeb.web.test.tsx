@@ -195,14 +195,15 @@ describe("Böbrek Hastalığı (form)", () => {
     expect(postlar("/ai/disease/kidney")).toHaveLength(0);
   });
 
-  it("virgüllü ondalık sayıya çevrilir + bulgu gider; sunucu gerekçesi apiClient iletisinde KALIR (modül ezmez)", async () => {
+  it("virgüllü ondalık sayıya çevrilir + bulgu gider; sunucu gerekçesi modülün KALICI kutusunda (genel 'Sunucu Hatası' başlığı yok)", async () => {
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? [422, { detail: "Kreatinin aralık dışı." }] : undefined);
     await moduluAc("researcher", "ai.modul.bobrekHastaligi.ad");
     await cekirdekDoldur();
     await siradakineBas(T("ai.ckd.secenek.evet"), 0); // htn
     await metneBas(s, T("ai.ckd.analiziBaslat"));
     expect(postlar("/ai/disease/kidney")[0].govde).toEqual({ age: 7, sg: 1.02, al: 1, bu: 40, sc: 1.2, hemo: 13, htn: "yes", explain: true });
-    expect(ileti()).toBe(`${T("ortak.hata.sunucuHatasi")}: Kreatinin aralık dışı.`);
+    expect(ileti()).toBe("Kreatinin aralık dışı.");
+    expect(document.querySelector('[data-testid="analiz-hata-kutusu"]')?.textContent).toContain("Kreatinin aralık dışı.");
   });
 
   it("gerekçesiz HTTP hatası ve ağ hatası → 'analiz tamamlanamadı'", async () => {

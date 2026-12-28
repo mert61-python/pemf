@@ -51,6 +51,7 @@ function sahteYanit(veri: unknown, durum = 200) {
 }
 
 beforeEach(() => {
+  window.confirm = () => true; // BG11: işlem önce sorulur; sorunun kendisi SettingsScreen.BG11.maskingConfirm
   cagrilar = [];
   retentionGovde = JSON.parse(JSON.stringify(FIKSTUR.govde));
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
@@ -114,6 +115,14 @@ test("KRİTİK (S-F2-1.1): onaylıyken son tur SÖYLENİR ve GERİ ALMA düğmes
   await s.tikla(GERI_AL_ETIKETI);
   const post = cagrilar.filter((c) => c.yontem === "POST" && c.yol === "/settings/retention");
   expect(post.map((c) => c.govde)).toEqual([{ anonymize_revoke: true }]);
+});
+
+test("son turda kaç hastanın değiştiği kayıtlı değilse cümle yine tam yazılır", async () => {
+  const a = retentionGovde.anonymization as Record<string, unknown>;
+  a.acknowledged = true;
+  a.lastRun = { at: "2026-10-10T13:40:42+00:00", count: null }; // sunucu `item_count`u yoksa null yollar
+  await ekran();
+  expect(s.metin()).toMatch(/Son tur: .+ — 0 hasta\./);
 });
 
 test("KARŞIT (S-F2-1.1): GERÇEK yanıtta tur yok (lastRun null) — 'henüz tur yapılmadı'; onaysızken geri alma düğmesi YOK", async () => {

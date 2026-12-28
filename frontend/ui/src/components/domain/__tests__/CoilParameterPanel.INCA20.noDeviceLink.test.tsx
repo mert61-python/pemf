@@ -13,10 +13,11 @@ jest.mock("@/services/therapyLimits", () => ({
   clampTherapyParams: (p: Record<string, number>) => ({ values: p, warnings: [] }),
 }));
 
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { eslesmeRehberiDinle } from "@/services/pairingState";
 
 const bobin = {
   coilId: 1, connected: false, running: false, objectTemp: 0, frequencyHz: 0, dutyCycle: 0, magneticMt: 0, currentA: 0,
@@ -43,5 +44,29 @@ describe("INC-A-20 — bağlantı yokken bobin kartı doğru teşhis söyler", (
     const u = render(<CoilParameterPanel {...bobin} connected />);
     expect(u.queryByText(BOBIN())).toBeNull();
     expect(u.queryByText(CIHAZ())).toBeNull();
+  });
+});
+
+describe("DA-13 (K-b61) — eşleştirilmemiş telefonda doğru neden ve eşleştirme düğmesi", () => {
+  const ESLES = () => i18n.t("kabuk.baglanti.eslesmemis");
+
+  it("KRİTİK: 'cihaz açık mı' yerine eşleştirilmemiş satırı; dokununca kabuktaki rehber açılır", () => {
+    const ac = jest.fn();
+    const birak = eslesmeRehberiDinle(ac);
+    const u = render(<CoilParameterPanel {...bobin} cihazBaglantisiYok eslesmemis />);
+    expect(u.queryByText(CIHAZ())).toBeNull();
+    expect(u.queryByText(ESLES())).not.toBeNull();
+    fireEvent.press(u.getByTestId("bobin-eslesme-1"));
+    expect(ac).toHaveBeenCalledTimes(1);
+    birak();
+    fireEvent.press(u.getByTestId("bobin-eslesme-1"));
+    expect(ac).toHaveBeenCalledTimes(1);
+  });
+
+  it("KARŞIT: bağlantı varken bobin bağlı değilse neden AYNEN 'Bobin bağlı değil'; bobin bağlıysa satır yok", () => {
+    const u = render(<CoilParameterPanel {...bobin} eslesmemis />);
+    expect(u.queryByText(BOBIN())).not.toBeNull();
+    u.rerender(<CoilParameterPanel {...bobin} connected cihazBaglantisiYok eslesmemis />);
+    expect(u.queryByText(ESLES())).toBeNull();
   });
 });

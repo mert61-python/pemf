@@ -11,7 +11,7 @@ let mockAktif = false;
 let mockDurduruluyor = false;
 let mockBagli = true;
 let mockBayat = false;
-let mockHasta: { id: string; name: string } | null = { id: "h1", name: "Pamuk" };
+let mockHasta: { id: string; name: string; owner?: string; age?: string; weight?: string } | null = { id: "h1", name: "Pamuk" };
 const mockStart = jest.fn(async () => true);
 const mockStop = jest.fn(async () => true);
 jest.mock("@/hooks/useSessionControl", () => ({
@@ -77,9 +77,10 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
   it("KRİTİK: hazır ayarla başlat TEYİT → '<hasta> için seans başladı · N dk' iletisi (success)", async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockStart).toHaveBeenCalledTimes(1);
-    expect(mockEmit).toHaveBeenCalledWith("Pamuk için seans başladı · 20 dk", "success");
+    expect(mockEmit).toHaveBeenCalledWith("Pamuk için seans başladı · 30 dk", "success");
   });
 
   it("KRİTİK: Manuel 'Toplu Başlat' TEYİT → aynı ileti (süre bobin değerlerinden)", async () => {
@@ -96,6 +97,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockResolvedValue(false);
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockEmit.mock.calls.filter((c) => c[1] === "success")).toHaveLength(0);
   });
@@ -106,9 +108,37 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByTestId("kontrol-seans-suruyor")).not.toBeNull();
+    expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: seans sürerken "önce hedef seçin" denmez
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("⏹ Seansı durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("BG2: aynı adlı iki hayvan — 'sürüyor' satırı canlı durumdaki sahibini de söyler; sahibi bilinmiyorsa yalnız ad", async () => {
+    mockAktif = true;
+    mockSnap.patient = { name: "Zeytin", owner: "Ayşe Deneme" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    expect(u.queryByText("Zeytin (Ayşe Deneme) için seans sürüyor")).not.toBeNull();
+    mockSnap.patient = { name: "Zeytin", owner: "" };
+    u.rerender(<ControlScreen />);
+    expect(u.queryByText("Zeytin için seans sürüyor")).not.toBeNull();
+    mockSnap.patient = { name: "Zeytin", owner: "Murat Kaya" };
+    mockBayat = true; // bayat satır da aynı adı taşır
+    u.rerender(<ControlScreen />);
+    expect(u.queryByText(/Zeytin \(Murat Kaya\)/)).not.toBeNull();
+  });
+
+  it("KRİTİK (doz riski): seçili hastanın yaşı / kilosu / sahibi seans isteğine GİRMEZ — yalnız kimlik + ad", async () => {
+    mockHasta = { id: "h1", name: "Pamuk", owner: "Ayşe", age: "0.33", weight: "4" };
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    const p = (mockStart.mock.calls as unknown[][])[0][0] as Record<string, unknown>;
+    expect(p).toMatchObject({ patientId: "h1", patientName: "Pamuk" });
+    expect(Object.keys(p).filter((k) => /age|yas|weight|kilo|owner|sahip/i.test(k))).toEqual([]);
+    expect(Object.values(p)).not.toContain("0.33");
   });
 
   it("KRİTİK: Manuel'de satır VAR ama ikinci Durdur YOK (Manuel'in '⏹ Durdur'u bütün bobinlere STOP turu — tek ve aynı metin)", async () => {
@@ -160,6 +190,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockImplementation(async () => { mockAktif = true; return true; });
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(u.queryByText("Pamuk için seans sürüyor")).not.toBeNull();
@@ -176,9 +207,10 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
 
   // INC-B-40 (4) (R4a16-GUV-3 / MET-1): seans kartı bağlantı düşünce "VERİ DOĞRULANMADI" derken bu satır "sürüyor" demeye devam ediyordu.
   it.each([
-    ["bağlantı düştü", () => { mockBagli = false; }],
-    ["canlı veri bayatladı", () => { mockBayat = true; }],
-  ])("KRİTİK SIRA (INC-B-40): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun) => {
+    // DA-05: bağlantı yokken o arada BAŞKA hayvanın seansı başlamış olabilir → eski ad yazılmaz.
+    ["bağlantı düştü", () => { mockBagli = false; }, "⚠️ Seans sürüyor olabilir — durum doğrulanamadı"],
+    ["canlı veri bayatladı", () => { mockBayat = true; }, "⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı"],
+  ])("KRİTİK SIRA (INC-B-40 · DA-05): seans sürerken %s → satır 'sürüyor' DEMEZ, 'olabilir — doğrulanamadı' der, Durdur KALIR; geri gelince canlı metin", async (_ad, dussun, bayatMetin) => {
     mockAktif = true;
     mockSnap.patient = { name: "Pamuk" };
     const u = render(<ControlScreen />);
@@ -187,7 +219,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     dussun();
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(u.queryByText("Pamuk için seans sürüyor")).toBeNull();
-    expect(u.queryByText("⚠️ Pamuk için seans sürüyor olabilir — durum doğrulanamadı")).not.toBeNull();
+    expect(u.queryByText(bayatMetin)).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-seans-suruyor-durdur")); });
     expect(mockStop).toHaveBeenCalledTimes(1);
     mockSnap.patient = null;

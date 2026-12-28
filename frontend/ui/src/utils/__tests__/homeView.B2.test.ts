@@ -5,7 +5,7 @@
  * "Okunamadı" BOŞ sayılmaz: okunamayan liste boş sayılsaydı dolu kurulumda "ilk kurulum" karşılaması çıkardı.
  */
 import i18n from "i18next";
-import { cihazOzeti, ilkKurulumMu, listeDurumu } from "@/utils/homeView";
+import { cihazOzeti, cihazYok, ilkKurulumMu, listeDurumu } from "@/utils/homeView";
 
 const t = i18n.t.bind(i18n);
 const HAZIR = { wsConnected: true, eslesmemis: false, donanim: "online" as const, bagli: 7, toplam: 7 };
@@ -29,11 +29,17 @@ describe("cihazOzeti — tek satır, güvenlik sırası", () => {
   it("kart uyumu doğrulanıyor → uyarı 'Bilinmiyor'", () => {
     expect(cihazOzeti(t, { ...HAZIR, donanim: "warning" }).metin).toBe(`${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBilinmiyor")}`);
   });
-  it.each(["offline", "devre_disi"] as const)("kart yok (%s) → uyarı 'Bekleniyor'", (d) => {
-    expect(cihazOzeti(t, { ...HAZIR, donanim: d })).toEqual({
-      ton: "uyari",
-      metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}`,
-    });
+  it.each(["offline", "devre_disi"] as const)("KRİTİK (BG80): kart yok (%s) → ne yapılacağı yazar", (d) => {
+    expect(cihazOzeti(t, { ...HAZIR, donanim: d })).toEqual({ ton: "uyari", metin: "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin." });
+  });
+  it("GEÇ GELEN: canlı durum hiç gelmediyse 'bulunamadı' denmez, 'bekleniyor' denir; gelince döner", () => {
+    const g = { ...HAZIR, donanim: "offline" as const };
+    expect(cihazOzeti(t, { ...g, veriGeldi: false })).toEqual({ ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` });
+    expect(cihazOzeti(t, { ...g, veriGeldi: true }).metin).toBe(t("ana.cihaz.bulunamadi"));
+  });
+  it.each(["online", "warning", "error"] as const)("TG 9: kart takılıysa (%s) 'cihaz yok' sayılmaz; bağlantı yokken de iddia edilmez", (d) => {
+    expect(cihazYok({ wsConnected: true, donanim: d })).toBe(false);
+    expect(cihazYok({ wsConnected: false, donanim: "offline" })).toBe(false);
   });
   it("UX-101: bağlantı yok → 'Cihaza bağlı değil' (kart / bobin bayat değeri hazır DEMEZ)", () => {
     expect(cihazOzeti(t, { ...HAZIR, wsConnected: false })).toEqual({ ton: "uyari", metin: "Cihaza bağlı değil" });

@@ -36,7 +36,7 @@ class _Hat:
     def process_image(self, frame, achieved_B=None, duty_sum=None):
         return _Hat.sonuc, {}
 
-    def render_panels(self, ctx, result, lang="tr"):
+    def render_panels(self, ctx, result, lang="tr", only=None):
         return {"07_combined": None}
 
 

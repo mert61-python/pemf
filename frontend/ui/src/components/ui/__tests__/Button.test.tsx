@@ -13,6 +13,7 @@
 jest.mock("expo-haptics", () => ({ impactAsync: jest.fn(async () => undefined), ImpactFeedbackStyle: { Light: "light" } }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { render, fireEvent, act } from "@testing-library/react-native";
 import { Button } from "@/components/ui/Button";
 
@@ -78,4 +79,11 @@ it("titreşim reddedilse de eylem tetiklenir", async () => {
   await act(async () => { await Promise.resolve(); });
   expect(Haptics.impactAsync).toHaveBeenCalled();
   expect(spy).toHaveBeenCalledTimes(1);
+});
+
+it("BG25: sığmayan etiket üç noktayla KESİLMEZ — ikinci satıra iner, ortalı", () => {
+  const u = render(<Button label="Seçili analiz kayıtlarını kaydet" />);
+  const yazi = u.getByText("Seçili analiz kayıtlarını kaydet");
+  expect(yazi.props.numberOfLines).toBe(2);
+  expect(StyleSheet.flatten(yazi.props.style)).toMatchObject({ textAlign: "center", flexShrink: 1 });
 });

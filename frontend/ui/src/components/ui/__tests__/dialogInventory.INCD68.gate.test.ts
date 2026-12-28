@@ -32,25 +32,20 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/AiSpecApprovalModal.tsx": [1, { gerekce: `AI Pro onay penceresi — kendi sürüşü onaydan SONRA başlar · ${ESKI}` }],
   "components/domain/ObservationNotesModal.tsx": [1, { gerekce: `seans BİTİNCE açılır · ${ESKI}` }],
   "components/domain/BackupPassphraseDialog.tsx": [1, { gerekce: `yalnız web akışı (veri taşıma satırı native'de çizilmez) · ${ESKI}` }],
-  "components/domain/DevicePairingGuide.tsx": [1, { gerekce: ESKI }],
-  "components/domain/OperatorSwitcher.tsx": [1, { gerekce: ESKI }],
-  "components/domain/RecoveryCodeModal.tsx": [1, { gerekce: ESKI }],
-  "components/ui/ImageStage.tsx": [1, { gerekce: ESKI }],
-  "components/ui/AppShell.tsx": [3, { gerekce: `kısa ömürlü kabuk menüleri (profil · Daha fazla · bildirimler) · ${ESKI}` }],
-  "components/UpgradeModal.tsx": [1, { gerekce: ESKI }],
+  // DA-35 (K-d53): eski pencereler de sürüşte kapanır; kapanamayanlar (kopan cihaza dönüş yolu · gezinme menüleri) kendi çubuğunu çizer.
+  "components/domain/DevicePairingGuide.tsx": [1, "kendi"],
+  "components/domain/OperatorSwitcher.tsx": [1, "korumali"],
+  "components/domain/RecoveryCodeModal.tsx": [1, "korumali"],
+  "components/ui/ImageStage.tsx": [1, "korumali"],
+  "components/ui/AppShell.tsx": [3, "kendi"],
+  "components/UpgradeModal.tsx": [1, "korumali"],
 };
 
 /** Gerekçeyle geçen pencereler — bu liste YALNIZ KISALIR. */
 const GEREKCELI_SABIT = [
-  "components/UpgradeModal.tsx",
   "components/domain/AiSpecApprovalModal.tsx",
   "components/domain/BackupPassphraseDialog.tsx",
-  "components/domain/DevicePairingGuide.tsx",
   "components/domain/ObservationNotesModal.tsx",
-  "components/domain/OperatorSwitcher.tsx",
-  "components/domain/RecoveryCodeModal.tsx",
-  "components/ui/AppShell.tsx",
-  "components/ui/ImageStage.tsx",
   "components/ui/ApprovalDialogProvider.tsx",
   "components/ui/ScrollableModalCard.tsx",
 ];
@@ -93,6 +88,10 @@ it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d
   },
 );
 
-it("KRİTİK: 'kendi' durdurmasını çizen pencere GlobalEmergencyStop'u gerçekten çizer", () => {
-  for (const [d, [, k]] of Object.entries(KARARLAR)) if (k === "kendi") expect(oku(d)).toContain("<GlobalEmergencyStop");
+it("KRİTİK: 'kendi' durdurmasını çizen dosyada HER pencerenin İÇİNDE ACİL DURDUR var (kabuğun kendi çubuğu sayılmaz)", () => {
+  for (const [d, [n, k]] of Object.entries(KARARLAR)) {
+    if (k !== "kendi") continue;
+    const pencereler = oku(d).match(/<Modal\b[\s\S]*?<\/Modal>/g) ?? [];
+    expect([d, pencereler.length, pencereler.filter((p) => /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b/.test(p)).length]).toEqual([d, n, n]);
+  }
 });

@@ -31,7 +31,7 @@ otomatik **CPU fallback**. Çekirdek backend bunu içeriden çağırır (core→
 - ⚠️ **GÖMÜLÜ İLE ALAN PARİTESİ ŞART.** `backend/server/src/pemf_backend/ai/ai_client.py` bu servisin JSON'unu **AYNEN**
   geçirir: `backend/server/src/pemf_backend/api/ai_router.py`'ye eklenip buraya eklenmeyen her alan GPU dağıtımında
   **sessizce kaybolur** (hata çıkmaz, alan yoktur). Bu sınıf 2026-08/09'da yedi kez ölçüldü —
-  `image_w`/`image_h` (oran kilidi), `pnp_residual_px` ("PnP undefinedpx"), `paneller`
+  `image_w`/`image_h` (oran kilidi), `pnp_residual_px` ("PnP undefinedpx"), `paneller`, `image_findings` (numaralı bulgular)
   (çok-panelli galeri) ve fantom/petri kök görselinin **kapağı** (burada `_jpg_b64` ile HAM
   mozaik gidiyordu; gömülü yol 1600 px'e indiriyordu).
   Kapılar: `backend/server/tests/test_ai_embedded_gpu_parity.py` · `backend/server/tests/test_ai_panel_feed.py` ·

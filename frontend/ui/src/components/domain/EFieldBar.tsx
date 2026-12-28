@@ -83,6 +83,13 @@ export function EFieldBar() {
   const dutyMetni = Number.isFinite(e.dutySum) ? ondalikMetni(e.dutySum, 2) : "—";
   // Y306 (tezgâh 4c): "Tüm petri"de hedef satırı TÜM kuyuların ortalaması ("Hedef kuyu" değil) ve çevre kuyu yoktur.
   const tumPetri = e.ortam === "kuyu" && e.kip === "TUM_PETRI";
+  // Y764 (kedi AI Pro sürüşü açık): kedide "Tümör / Sağlıklı" YAZILMAZ — hekim hayvanda tümör ölçülmüş sanırdı. Tüm Vücut'ta çevre yoktur
+  // (bobinler durunca sunucu çevreye 0 yazar; o satır da çıkmaz).
+  const kediTumVucut = e.kip === "KEDI_TV";
+  const kediOrgan = e.kip === "KEDI_ORGAN";
+  const hedefMetni = tumPetri ? t("kontrol.efield.tumKuyular") : e.ortam === "kuyu" ? t("kontrol.efield.hedefKuyu")
+    : kediTumVucut ? t("kontrol.efield.tumVucut") : kediOrgan ? t("kontrol.efield.hedefOrgan") : t("kontrol.efield.tumor");
+  const cevreMetni = e.ortam === "kuyu" ? t("kontrol.efield.cevreKuyular") : kediOrgan ? t("kontrol.efield.vucudunKalani") : t("kontrol.efield.saglikli");
 
   return (
     <View style={styles.card} accessibilityLabel={t("kontrol.efield.etiket")}>
@@ -96,20 +103,20 @@ export function EFieldBar() {
       {e.kaynak === "cst" && e.ortam === "kuyu" ? (
         <Text testID="efield-cst-kuyu" style={styles.foot}>{t("kontrol.efield.cstKuyu")}</Text>
       ) : e.kaynak === "cst" ? (
-        <Text testID="efield-cst" style={styles.foot}>{t("kontrol.efield.cst")}</Text>
+        <Text testID="efield-cst" style={styles.foot}>{kediTumVucut || kediOrgan ? t("kontrol.efield.cstKedi") : t("kontrol.efield.cst")}</Text>
       ) : null}
 
       {/* AP-15: petri ODAK (ortam "kuyu") E'si HEDEF kuyu ve ÇEVRE kuyulardır — "Tümör / Sağlıklı" yanıltıcıydı. */}
       <Row
-        label={tumPetri ? t("kontrol.efield.tumKuyular") : e.ortam === "kuyu" ? t("kontrol.efield.hedefKuyu") : t("kontrol.efield.tumor")}
+        label={hedefMetni}
         value={cancer}
         pct={pct(cancer)}
         tint={colors.danger}
         fmt={fmt}
       />
-      {tumPetri && healthy === null ? null : (
+      {kediTumVucut || (tumPetri && healthy === null) ? null : (
         <Row
-          label={e.ortam === "kuyu" ? t("kontrol.efield.cevreKuyular") : t("kontrol.efield.saglikli")}
+          label={cevreMetni}
           value={healthy}
           pct={pct(healthy)}
           tint={colors.success}

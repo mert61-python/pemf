@@ -6,12 +6,13 @@
   "bagliSayisi": "{{bagli}}/{{toplam}} Connected",
   "bobinDurumlari": "Coil Statuses",
   "bobinVerisiBekleniyor": "Waiting for coil data… (it will appear once connected)",
-  "calisanBobinDisi": "Running coils: {{count}} | Outside a session context — hardware is energized",
+  "calisanBobinDisi": "Running coils: {{count}}",
   "calisanBobinKalan": "Running coils: {{count}} | Remaining: {{kalan}} min",
   "cihaz": {
     "ayrintiEtiketi": "Connection, coil and system details",
     "ayrintiGizle": "Hide details ▾",
     "ayrintiGoster": "Details ▸",
+    "bulunamadi": "Device not found. Check its USB cable and power.",
     "hazir": "Device ready · {{bagli}}/{{toplam}} coils connected",
     "kilitli": "Device locked — release the EMERGENCY STOP lock before a new session"
   },
@@ -21,7 +22,6 @@
   "degerlerDogrulanamadi": "Values could not be verified",
   "donanim": "Hardware",
   "donanimCalisiyor": "⚠️ HARDWARE IS RUNNING",
-  "hastaOzeti": "Patient Summary",
   "internetYok": "No internet — remote access is off",
   "jeton": {
     "aciklama": "Remaining analysis credits: {{kalan}}. Image/audio {{goruntu}} · research {{arastirma}} · autonomous session {{otonom}} credits. Sessions and emergency stop are not affected by credits.",
@@ -47,7 +47,8 @@
     "baslik": "Welcome — your first session in 3 steps",
     "baslikArastirma": "Welcome — your first experiment in 3 steps",
     "ekle": "Add patient",
-    "ekleArastirma": "Add sample"
+    "ekleArastirma": "Add sample",
+    "tanitim": "Watch the tour"
   },
   "kontrolPanelinden": "You can start a session from the Session screen.",
   "kpi": {
@@ -56,7 +57,7 @@
     "bayatUyari": "⚠️ Connection stale/offline — the live values below may come from the last known data, NOT REAL-TIME.",
     "bobinDetaylari": "🔬 Coil Details",
     "calisanBobin": "Running Coils",
-    "durdurulanIptal": "Stopped / cancelled",
+    "durdurulanIptal": "Stopped / canceled",
     "modDagilimi": "Session Mode Distribution",
     "olcumYok": "no measurement",
     "ortManyetik": "Avg. Magnetic",
@@ -84,6 +85,7 @@
   },
   "rozetCanli": "LIVE",
   "rozetCevrimdisi": "OFFLINE",
+  "rozetCihazYok": "NO DEVICE",
   "rozetEslesmemis": "NOT PAIRED",
   "sonAnalizler": {
     "baslik": "Recent analyses",
@@ -99,6 +101,7 @@
     "okunamadi": "Could not read the experiment list — try again from History › Sessions.",
     "ornekYok": "no sample",
     "satir": "{{tarih}} · {{ornek}} · {{mod}} · {{sure}} min",
+    "satirSn": "{{tarih}} · {{ornek}} · {{mod}} · {{s}} s",
     "satirSuresiz": "{{tarih}} · {{ornek}} · {{mod}}"
   },
   "sonHastalar": {

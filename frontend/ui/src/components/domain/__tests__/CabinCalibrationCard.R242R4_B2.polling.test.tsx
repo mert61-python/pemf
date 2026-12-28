@@ -76,11 +76,11 @@ async function numuneAcik() {
 
 it("KRİTİK R4-B.2: kullanıcının SİLDİĞİ fantom / örnek tabanı değeri yoklamalarla GERİ GELMEZ; dolu kutular aynen", async () => {
   const e = await numuneAcik();
-  expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "1,5", "9,9", "8,6", "38,8"]);
   await yaz(e, "fantom-derinlik", "");
   await yaz(e, "taban-uzaklik", "");
   await yoklama(3);
-  expect(kutular(e)).toEqual(["3", "", "9.9", "8.6", ""]);
+  expect(kutular(e)).toEqual(["3", "", "9,9", "8,6", ""]);
   await yaz(e, "fantom-derinlik", "2"); // "1.5" + "2" → "1.52" OLMAZ
   await yoklama();
   expect(kutu(e, "fantom-derinlik")).toBe("2");
@@ -122,7 +122,7 @@ it("KRİTİK R4-B.2: silinen boy / en 5 sn sonra Kaydet'te null gider (eski öl�
     enCm: null,
     olcuSil: true,
   });
-  expect(kutular(e)).toEqual(["3", "0", "", "", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "0", "", "", "38,8"]);
 });
 
 it("KRİTİK INC-B-3: boy / en'e SAYI OLMAYAN metin yazılınca null gider ama olcuSil GİTMEZ (sunucu kayıtlı ölçüyü korur); dolu çiftte de yok", async () => {
@@ -158,7 +158,7 @@ it("KRİTİK R4b-2: boy silinip yalnız en yazılınca YARIM çift olduğu gibi 
   await bas(e, "fantom-kaydet");
   // eskiden iki alan da null gidiyordu → R4b-2 sunucusunda kayıtlı ölçü sessizce silinirdi
   expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/fantom")?.[1]).toMatchObject({ boyCm: null, enCm: 7 });
-  expect(kutular(e)).toEqual(["3", "1.5", "", "7", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "1,5", "", "7", "38,8"]);
   expect(e.getByText(ileti)).toBeTruthy();
 });
 
@@ -169,7 +169,7 @@ it("R4-B.2: Uygula (örnek tabanı) sonrası kutu sunucudaki değerden; o sırad
   mockPost.mockResolvedValue({ durum: { ...DURUM, tabanYukseltmesiCm: 2 } });
   await bas(e, "taban-uygula");
   expect(mockPost.mock.calls.find((c) => c[0] === "/ai/pro/kalibrasyon/taban")?.[1]).toEqual({ lensUzaklikCm: 36.84 });
-  expect(kutu(e, "taban-uzaklik")).toBe("36.8");
+  expect(kutu(e, "taban-uzaklik")).toBe("36,8");
   expect(kutu(e, "fantom-kalinlik")).toBe("4");
 });
 
@@ -194,7 +194,7 @@ it("KRİTİK GEÇ GELEN VERİ: ilk okuma boş dönerse (backend henüz açılmad
   expect(e.queryByTestId("kabin-kalibrasyonu-numune-ac")).toBeNull(); // durum yok
   await yoklama(2);
   await bas(e, "numune-ac");
-  expect(kutular(e)).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]);
+  expect(kutular(e)).toEqual(["3", "1,5", "9,9", "8,6", "38,8"]);
   await yaz(e, "fantom-boy", "");
   await yoklama();
   expect(kutu(e, "fantom-boy")).toBe("");
@@ -208,7 +208,7 @@ it("KRİTİK GEÇ GELEN VERİ (alan alan): kart açıkken SONRADAN girilen fanto
   await yaz(e, "fantom-kalinlik", "");
   mockGet.mockResolvedValue(DURUM); // başka yerden kaydedildi (telefon / içe aktarma)
   await yoklama();
-  expect(kutular(e)).toEqual(["", "1.5", "9.9", "8.6", "38.8"]); // ilk kez gelenler dolar, silinen kalınlık geri gelmez
+  expect(kutular(e)).toEqual(["", "1,5", "9,9", "8,6", "38,8"]); // ilk kez gelenler dolar, silinen kalınlık geri gelmez
 });
 
 it("KRİTİK GEÇ GELEN VERİ (ters sıra): açılış okuması yoklamadan SONRA dönerse o arada silinen değer geri gelmez", async () => {
@@ -217,7 +217,7 @@ it("KRİTİK GEÇ GELEN VERİ (ters sıra): açılış okuması yoklamadan SONRA
   const e = render(<CabinCalibrationCard model="fantom" />);
   await yoklama();
   await bas(e, "numune-ac");
-  expect(kutu(e, "fantom-derinlik")).toBe("1.5");
+  expect(kutu(e, "fantom-derinlik")).toBe("1,5");
   await yaz(e, "fantom-derinlik", "");
   await act(async () => { acilis(DURUM); });
   expect(kutu(e, "fantom-derinlik")).toBe("");
@@ -230,7 +230,7 @@ it("R4-B.2: kullanıcı eylemi (İşaretleri denetle) boş kutuyu sunucudaki de�
   expect(kutu(e, "fantom-derinlik")).toBe("");
   mockPost.mockResolvedValue({ isaret: { gecerli: true, yazildi: true, eylem: null }, image_base64: null, kareBoyutu: null, durum: DURUM });
   await bas(e, "isaret-denetle");
-  expect(kutu(e, "fantom-derinlik")).toBe("1.5");
+  expect(kutu(e, "fantom-derinlik")).toBe("1,5");
 });
 
 it("R4-B.2 ↔ TE-14 (b): kutu silinmişken yoklama durum METNİNİ ve özeti yine yeniler", async () => {
@@ -239,7 +239,7 @@ it("R4-B.2 ↔ TE-14 (b): kutu silinmişken yoklama durum METNİNİ ve özeti yi
   mockGet.mockResolvedValue({ ...DURUM, tabanYukseltmesiCm: 2, isaret: { ...ISARET, gorunen: 7, zaman: "2026-12-15T16:30:00" } });
   await yoklama();
   expect(e.getByTestId("kabin-kalibrasyonu-isaret-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.isaret.durumHazir"], { n: 7, toplam: 9 }));
-  expect(e.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.taban.durum"], { cm: "2.0" }));
+  expect(e.getByTestId("kabin-kalibrasyonu-taban-durum").props.children).toBe(doldur(TR["ai.kalibrasyon.taban.durum"], { cm: "2,0" }));
   expect(kutu(e, "taban-uzaklik")).toBe("");
 });
 
@@ -249,5 +249,5 @@ it("R4-B.2: kart kapanıp açılınca silinip kaydedilmemiş kutular yine sunucu
   await yaz(e, "taban-uzaklik", "");
   await yoklama();
   e.unmount();
-  expect(kutular(await numuneAcik())).toEqual(["3", "1.5", "9.9", "8.6", "38.8"]);
+  expect(kutular(await numuneAcik())).toEqual(["3", "1,5", "9,9", "8,6", "38,8"]);
 });

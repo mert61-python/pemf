@@ -3,6 +3,7 @@ import { StyleSheet, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Card } from "@/components/ui/Card";
 import { colors, spacing, typography, rf, rs } from "@/theme/tokens";
+import { localeUpperCase } from "@/utils/localeUpperCase";
 
 interface MetricCardProps {
   label: string;
@@ -32,7 +33,7 @@ export function MetricCard({ label, value, tone = colors.primary }: MetricCardPr
         style={styles.marker}
       />
       {/* #119: tek doğru-etiketli duyuru (etiket+değer birlikte); ayrı Text düğümleri a11y'de bölünmesin. */}
-      <Text style={styles.label} accessibilityElementsHidden importantForAccessibility="no">{label}</Text>
+      <Text style={styles.label} accessibilityElementsHidden importantForAccessibility="no">{localeUpperCase(label)}</Text>
       <Text style={styles.value} accessibilityLabel={`${label}: ${value}`}>{value}</Text>
     </Card>
   );
@@ -53,7 +54,6 @@ const styles = StyleSheet.create({
     fontSize: typography.caption,
     fontWeight: "700",
     letterSpacing: 0.3,
-    textTransform: "uppercase",
   },
   value: {
     color: colors.text,

@@ -24,11 +24,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
-import { Lock, LogIn, LogOut, UserCheck, UserPlus } from "lucide-react-native";
+import { KeyRound, Lock, LogIn, LogOut, UserCheck, UserPlus } from "lucide-react-native";
 
 import { Card } from "@/components/ui/Card";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { kimlikDbOkunamiyorMetni } from "@/utils/patientScope";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -37,13 +38,13 @@ import type { TFunction } from "i18next";
 const PIN_UZUNLUK = 6;
 
 /** Profile göre kişi terimi (karar #12: araştırmacı bir HEKİM değildir). Varsayılan: klinik (hekim). */
-const terimler = (t: TFunction) => ({
+export const terimler = (t: TFunction) => ({
   veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik") },
   researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik") },
   pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik") },
 });
 
-type Kip = "veterinarian" | "researcher" | "pet_owner";
+export type Kip = "veterinarian" | "researcher" | "pet_owner";
 
 export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
   /** TE-14 (g): dar ekran — çip başlığın altındaki sütuna sığar (genişliği aşmaz). */
@@ -55,6 +56,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
 }) {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const sessionEmail = session?.email ?? "";
   // Sağlayıcı yoksa (ör. AppShell'i tek başına render eden testler) çip HİÇ çizilmez —
   // uygulamayı çökertmek yerine görünmez olur. Kayıt yazan tüketiciler `useOperator` kullanır
   // ve orada sağlayıcı ZORUNLUDUR (bkz. OperatorContext).
@@ -80,6 +82,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
     setAcik(false); setPin(""); setHata(""); setSecili(""); setKayitKipi(false);
     setEskiPin(""); setEskiPinGerek(false);
   }, []);
+
+  // DA-35 (K-d53): telefonda sürüş başlayınca pencere kapanır — kabuğun ACİL DURDUR'u altında kalmasın.
+  const cizilir = useCloseDialogOnDrive(acik, kapat);
 
   const gecisYap = useCallback(async () => {
     /* istanbul ignore if -- ULASILAMAZ: Geçiş düğmesi PIN eksik ya da operatör seçilmemişken pasif (gecisPasif) */
@@ -125,13 +130,15 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
   // Y113: kimlik veritabanı okunamıyorsa çip "Operatör seçin" DEMEZ (liste okunamıyor, seçmek imkânsız) — arızayı adlandırır;
   // dokununca açılan pencere arızayı ve çareyi tam metinle söyler.
   const etiket = active?.display_name
-    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? t("hesap.operator.operatorSecin") : (session?.email || "")));
+    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? t("hesap.operator.operatorSecin") : sessionEmail));
   const TERIM = terimler(t);
   const terim = TERIM[(kip && kip in TERIM ? kip : "veterinarian") as Kip];
   // SG.G7: Ev Sahibi + tek kullanıcılı cihaz → pencere yalnız hesap bilgisi (çok-hekimli klinik kavramı gösterilmez). Cihazda
   // kayıtlı operatör VARSA (çok kullanıcılı kip) tam pencere kalır: yazma yolları seçili kişi ister (Y103 / Y110 / Y116).
   const yalnizHesap = kip === "pet_owner" && !multiUser && !active && !kimlikDbOkunamiyor;
   const dakika = Math.round(AUTO_LOCK_MS / 60000);
+  // BG15: oturumdaki hesap bu cihazda kayıtlıysa yol "Bu cihaza kaydol" değil "PIN değiştir"dir. Liste sonradan gelebilir → her çizimde bakılır.
+  const benimKaydim = operators.find((o) => o.email.toLowerCase() === session?.email?.toLowerCase());
   // SG.G7: pasif düğmenin NEDENİ (etiket gerçeği söylesin) — gösterilen ile `disabled` AYNI koşullardan.
   const gecisPasif = mesgul || !secili || pin.length !== PIN_UZUNLUK;
   const kaydolPasif = mesgul || !ad.trim() || pin.length !== PIN_UZUNLUK || (eskiPinGerek && eskiPin.length !== PIN_UZUNLUK);
@@ -153,7 +160,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
         <Text style={[styles.cipText, !active && { color: colors.warning }]} numberOfLines={1}>{etiket}</Text>
       </TouchableOpacity>
 
-      <Modal visible={acik} transparent animationType="fade" onRequestClose={kapat}>
+      <Modal visible={cizilir} transparent animationType="fade" onRequestClose={kapat}>
         {/* [S4 adım 5] Perde KAV (yalnız iOS 'padding'; Android Modal kendi penceresini daraltır),
             kart yüksekliği %92. PIN alanı klavye açılınca yatay telefonda ekran dışında kalıyordu. */}
         <KeyboardAvoidingView style={styles.perde} behavior={KAV_BEHAVIOR_MODAL}>
@@ -164,7 +171,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               showsVerticalScrollIndicator={false}
             >
             <Text style={styles.baslik}>
-              {kayitKipi ? t("hesap.operator.buCihazaKaydol") : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik })}
+              {kayitKipi ? (eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")) : yalnizHesap ? t("hesap.operator.hesap") : t("hesap.operator.baslikDegistir", { baslik: terim.baslik })}
             </Text>
 
             {yalnizHesap ? (
@@ -174,7 +181,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
             ) : kayitKipi ? (
               <>
                 <Text style={styles.not} testID="operator-aciklama">
-                  {t("hesap.operator.kayitAciklama", { email: session?.email ?? "", cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
+                  {eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: sessionEmail }) : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
                 </Text>
                 <TextInput style={styles.girisAd} value={ad} onChangeText={setAd}
                   placeholder={t("hesap.operator.gorunenAdYer")} placeholderTextColor={colors.textSubtle}
@@ -235,7 +242,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               ) : kayitKipi ? (
                 <TouchableOpacity style={[styles.birincil, kaydolPasif && styles.birincilPasif]} onPress={kaydet}
                   disabled={kaydolPasif}
-                  accessibilityRole="button" accessibilityState={{ disabled: kaydolPasif }} aria-disabled={kaydolPasif}
+                  accessibilityRole="button" accessibilityState={{ disabled: kaydolPasif }}
                   accessibilityLabel={eskiPinGerek ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.kaydol")}>
                   <Text style={[styles.birincilText, kaydolPasif && styles.birincilTextPasif]}>
                     {mesgul ? t("hesap.operator.kaydediliyor") : eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.kaydol")}
@@ -244,7 +251,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               ) : (
                 <TouchableOpacity style={[styles.birincil, gecisPasif && styles.birincilPasif]} disabled={gecisPasif}
                   onPress={gecisYap} accessibilityRole="button" accessibilityState={{ disabled: gecisPasif }}
-                  aria-disabled={gecisPasif} accessibilityLabel={t("hesap.operator.gecisYapEtiketi")}>
+                  accessibilityLabel={t("hesap.operator.gecisYapEtiketi")}>
                   <Text style={[styles.birincilText, gecisPasif && styles.birincilTextPasif]}>{mesgul ? t("hesap.operator.dogrulaniyor") : t("hesap.operator.gecisYap")}</Text>
                 </TouchableOpacity>
               )}
@@ -265,10 +272,13 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
             <View style={styles.altSatir}>
               {yalnizHesap ? <View /> : !kayitKipi ? (
                 <TouchableOpacity style={styles.metinBtn}
-                  onPress={() => { setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(false); }}
-                  accessibilityRole="button" accessibilityLabel={t("hesap.operator.buCihazaKaydol")}>
-                  <UserPlus color={colors.primary} size={rs(13)} />
-                  <Text style={styles.metinBtnText}>{t("hesap.operator.buCihazaKaydol")}</Text>
+                  onPress={() => {
+                    setKayitKipi(true); setPin(""); setHata(""); setEskiPin(""); setEskiPinGerek(!!benimKaydim);
+                    if (benimKaydim) setAd(benimKaydim.display_name);
+                  }}
+                  accessibilityRole="button" accessibilityLabel={benimKaydim ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.buCihazaKaydol")}>
+                  {benimKaydim ? <KeyRound color={colors.primary} size={rs(13)} /> : <UserPlus color={colors.primary} size={rs(13)} />}
+                  <Text style={styles.metinBtnText}>{benimKaydim ? t("hesap.operator.pinDegistir") : t("hesap.operator.buCihazaKaydol")}</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity style={styles.metinBtn}

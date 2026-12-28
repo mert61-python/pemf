@@ -97,8 +97,8 @@ const ozetRengi = (u: ReturnType<typeof render>) => StyleSheet.flatten(ozet(u).p
 /** Uyarı puan satırından ÖNCE mi (ekran sırası). */
 const uyariPuandanOnce = (u: ReturnType<typeof render>) => {
   const m = duz(u.toJSON());
-  const i = m.indexOf("görünürlüğünü bildirmiyor");
-  return i >= 0 && i < m.indexOf("Ağrı Skoru (FGS):");
+  const i = m.indexOf("bir bölge örtülüyse puan yanıltıcı");
+  return i >= 0 && i < m.indexOf("Ağrı puanı:");
 };
 
 it("KRİTİK G5b4a-01: FGS 0 + noktalar doğrulanmadı → ilk satır NÖTR (🙂 / 'Belirgin ağrı işareti yok' YOK, yeşil DEĞİL); uyarı puandan ÖNCE, soluk değil", async () => {

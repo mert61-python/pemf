@@ -68,8 +68,8 @@ it("KRİTİK TE-14 (c): 4 köşenin sol / ön kutusunda birim 'cm' kutunun yanı
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-sol-0"), "4.5");
   expect(e.getByTestId("kabin-kalibrasyonu-sol-0").props.value).toBe("4.5");
   expect(metni(e, "kabin-kalibrasyonu-sol-0-birim")).toBe("cm");
-  // Yer tutucu / erişilebilir ad AYNEN (KP12 metni değişmez).
-  expect(e.getByTestId("kabin-kalibrasyonu-on-3").props.placeholder).toBe("Ön — profilin iç çıkıntısına (cm)");
+  // Ad (BG70: kutunun üstünde) / erişilebilir ad AYNEN (KP12 metni değişmez).
+  expect(e.getByTestId("kabin-kalibrasyonu-on-3-ad").props.children).toBe("Ön — profilin iç çıkıntısına (cm)");
   expect(e.getByTestId("kabin-kalibrasyonu-on-3").props.accessibilityLabel).toBe("4 Arka-sol Ön — profilin iç çıkıntısına (cm)");
 });
 
@@ -78,8 +78,8 @@ it("TE-14 (c) DÜZEN: köşe kutusu satırda ESNER (sabit dar kutu değil) — g
   const kutu = StyleSheet.flatten(e.getByTestId("kabin-kalibrasyonu-sol-0").props.style);
   expect(kutu.flexGrow).toBe(1);
   expect(kutu.minWidth).toBe(110); // dar ekranda taban genişlik AYNEN
+  expect(StyleSheet.flatten(e.getByTestId("kabin-kalibrasyonu-sol-0-alan").props.style)).toMatchObject({ flexGrow: 1, minWidth: 160 }); // DA-50: sıkışmaz
   const sarmal = StyleSheet.flatten(e.getByTestId("kabin-kalibrasyonu-sol-0-olcu").props.style);
-  expect(sarmal.flexGrow).toBe(1);
   expect(sarmal.flexDirection).toBe("row"); // birim kutunun YANINDA (alt satıra düşmez)
 });
 
@@ -89,7 +89,7 @@ it("TE-14 (c) EN: unit shown beside the box", async () => {
   });
   const e = await kareliEkran();
   expect(metni(e, "kabin-kalibrasyonu-on-2-birim")).toBe("cm");
-  expect(e.getByTestId("kabin-kalibrasyonu-on-2").props.placeholder).toBe("Front — to the profile's inner lip (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-on-2-ad").props.children).toBe("Front — to the profile's inner lip (cm)");
 });
 
 it("TE-14 (c): lens kutuları (sol / ön / taban) da birimi ayrı gösterir", async () => {
@@ -103,5 +103,5 @@ it("TE-14 (c): lens kutuları (sol / ön / taban) da birimi ayrı gösterir", as
   for (const a of ["sol", "on", "taban"]) {
     expect(metni(e, `kabin-kalibrasyonu-lens-${a}-birim`)).toBe("cm");
   }
-  expect(e.getByTestId("kabin-kalibrasyonu-lens-taban").props.placeholder).toBe("Taban camına (cm)");
+  expect(e.getByTestId("kabin-kalibrasyonu-lens-taban-ad").props.children).toBe("Taban camına (cm)");
 });

@@ -352,33 +352,15 @@ def _jeton_jwks_test_anahtari():
 
 
 @pytest.fixture(autouse=True)
-def _kedi_aipro_surus_bugunku():
-    """Y142 (sahip 2026-10-13): ürünün varsayılanı kedi AI Pro sürüşü KAPALI (`PEMF_KEDI_AIPRO_SURUS` yok = kapalı). Süitin
-    kedi AI Pro kapıları (başlatma, döngü, `/frame`, mühür, Y54/Y25/D1.8x …) bayrak AÇIKKEN bugünkü davranışı ölçer —
-    Y142'nin "bayrak açıkken davranış AYNEN" şartının süit çapı kâhini onlardır. Varsayılanı ve kapalı kolu ölçen kapılar
-    değişkeni KENDİLERİ siler/bozar (testin `monkeypatch`i): backend/server/tests/test_ai_pro_cat_drive_off_by_default_Y142.py.
+def _kabin_kamerasi_bugunku():
+    """T2D-2: ürün kabin kamerası SEÇİLMEDEN AI Pro kamerasını açmaz (`pemf_backend.cabin.cabin_camera`). Süitin AI Pro kapıları (başlatma,
+    hazırlık, döngü — sahte `cv2.VideoCapture(0)`) seçili kamerayla (indeks 0 = eski sabit) bugünkü davranışı ölçer. Seçim yok
+    kolunu ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/ai/tests/test_T2D2_cabin_camera_choice_and_1080p.py.
 
     ⚠️ `monkeypatch` İSTENMEZ (ölçüldü, AIK): autouse fikstür `monkeypatch` isterse o, D1.41 nöbeti gibi sonraki autouse
     fikstürlerden ÖNCE kurulur → testin yamaları nöbet DENETLENDİKTEN SONRA geri alınır (`test_session_watchdog` kablolama
     testi `_bg_threads_started=True` ile nöbete yakalandı). Ortam elle kaydedilip geri yüklenir; testin kendi `monkeypatch`i
     bundan SONRA kurulduğu için ÖNCE geri alınır (değişkeni silen / bozan kapı etkilenmez)."""
-    once = os.environ.get("PEMF_KEDI_AIPRO_SURUS")
-    os.environ["PEMF_KEDI_AIPRO_SURUS"] = "1"
-    try:
-        yield
-    finally:
-        if once is None:
-            os.environ.pop("PEMF_KEDI_AIPRO_SURUS", None)
-        else:
-            os.environ["PEMF_KEDI_AIPRO_SURUS"] = once
-
-
-@pytest.fixture(autouse=True)
-def _kabin_kamerasi_bugunku():
-    """T2D-2: ürün kabin kamerası SEÇİLMEDEN AI Pro kamerasını açmaz (`pemf_backend.cabin.cabin_camera`). Süitin AI Pro kapıları (başlatma,
-    hazırlık, döngü — sahte `cv2.VideoCapture(0)`) seçili kamerayla (indeks 0 = eski sabit) bugünkü davranışı ölçer. Seçim yok
-    kolunu ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/ai/tests/test_T2D2_cabin_camera_choice_and_1080p.py.
-    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = os.environ.get("PEMF_KABIN_KAMERASI")
     os.environ["PEMF_KABIN_KAMERASI"] = "0"
     # TE-5: odak durumu süreç boyu tutulur — önceki testin sahte kamerası sonrakinin beklemesini değiştirmesin
@@ -397,7 +379,7 @@ def _bellek_olcumu(request):
     """CY2 (istem 70; koordinatör 01-12): her testin başında / sonunda işçi sürecinin belleği junit özelliği `bellek` olarak
     (`<işçi> rss <önce>><sonra> ozel <önce>><sonra> bos <sistem boş>`, MB) — GitHub koşucusunda (16 GB) gerçek-model sayfalamasının
     ölçüsü; işçi başına tepe junit eserinden okunur. Testin davranışını DEĞİŞTİRMEZ; psutil yoksa / okunamazsa sessiz geçer.
-    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
+    `_kabin_kamerasi_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     try:
         import psutil
 
@@ -429,7 +411,7 @@ def _fw_manifest_agi_kapali():
     """CY2 c2 · Y353-7 (sahip 30-11): STM 20 sn bağlanmazsa ürün firmware uyum varlığını GitHub'dan okur (sahada tasarım gereği).
     Süit bu ağ yoluna ÇIKMASIN: `PEMF_FW_MANIFEST_AG=0` (yalnız '0' kapatır; tanımsız = ürünün bugünkü davranışı). Ağ kolunu
     ölçen kapılar değişkeni KENDİLERİ siler (testin `monkeypatch`i): backend/server/tests/test_CY2c2_fw_manifest_net_isolation_key_IG948.py.
-    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
+    `_kabin_kamerasi_bugunku` deseni (`monkeypatch` İSTENMEZ)."""
     once = os.environ.get("PEMF_FW_MANIFEST_AG")
     os.environ["PEMF_FW_MANIFEST_AG"] = "0"
     try:
@@ -447,7 +429,7 @@ def _oto_firmware_kapali():
     donmuş EXE + launcher çocuğu). Süit kaynaktan koşar (Y2: 0) — ama kurulu ürün işaretini (`sys.frozen`, `PEMF_LAUNCHER_VERSION`)
     taklit eden bir test bayrağı AÇIKÇA vermeden yazma yoluna girmesin diye her test `0` görür. Açık / tanımsız kollarını ölçen kapılar
     değişkeni KENDİLERİ yazar / siler (testin `monkeypatch`i): backend/server/tests/test_OF1d_auto_firmware_default_on_in_product_Y321.py.
-    `_kedi_aipro_surus_bugunku` deseni (`monkeypatch` İSTENMEZ — hafıza)."""
+    `_kabin_kamerasi_bugunku` deseni (`monkeypatch` İSTENMEZ — hafıza)."""
     once = os.environ.get("PEMF_FW_AUTO_UPDATE")
     os.environ["PEMF_FW_AUTO_UPDATE"] = "0"
     try:

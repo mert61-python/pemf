@@ -501,7 +501,7 @@
         "frekansGecersiz": "AI Pro frequency {{frek}} Hz is not supported — choose one of: {{izinli}} Hz.",
         "guncellemeSuruyor": "An update is being applied; AI Pro cannot be started until it finishes.",
         "hedefDesteklenmiyor": "Target {{oid}} is not supported for '{{model}}' (valid: {{gecerli}}).",
-        "kediSurusKapali": "Cat AI Pro driving is turned off until the cabin position is verified. You can review the analysis and the recommendation; start the session by hand from the Session screen.",
+        "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
         "konumBayat": "The position measurement for {{ad}} is out of date (taken more than 2 minutes ago) — the proposal cannot be recalculated with it. Press «Refresh position and recalculate» in this window (the camera opens briefly and the plan is recalculated with the same dose and mode), or close the window and start the preparation again.",
         "konumlandirilmadi": "{{ad}} has not been positioned yet. {{ipucu}} While the camera image is streaming, positioning completes by itself and the recommendation is prepared automatically.",
         "kosulsuzUyusmuyor": "The position was found in the mode that is not selected now (Conditional / Unconditional). If you switched the mode, restart the preview and request the proposal again.",
@@ -577,6 +577,10 @@
           "eccSayili": "fine alignment failed; {{eslesen}} wells matched",
           "yok": "the grid measurement could not be read"
         }
+      },
+      "olcumYavas": {
+        "baslamadi": "Measuring the position took too long on this computer — driving did not start, the coils never ran. Close other open programs; if the cabin is safe, press Resume. If it happens again, tell technical support.",
+        "durdu": "Measuring the position took too long on this computer — the coils were stopped. Close other open programs; if the cabin is safe, press Resume. If it happens again, tell technical support."
       },
       "sabitNumune": {
         "baslamadi": "The plate could not be verified for {{sn}} s — driving has NOT STARTED (no coil has been driven in this session). Reason: {{neden}} Measurement continues; fix the plate and, if the cabin is safe, press Resume — driving starts once the plate is verified.",
@@ -708,7 +712,8 @@
     "aiProDurmaNedeni": {
       "doz": "the dose model did not produce a valid dose",
       "hedef": "the target was lost",
-      "kamera": "no picture from the cabin camera"
+      "kamera": "no picture from the cabin camera",
+      "yavas": "measuring the position took too long on this computer"
     },
     "aiProKabinYapilandirma": "⚠️ AI Pro: the cabin configuration cannot be read — the coils will NOT be driven because the target cannot be verified. Repositioning the animal will not fix this: check the cabin configuration file (installation) or contact technical support.",
     "aiProKendiligindenDurdu": "⚠️ AI Pro stopped on its own: {{neden}}. The coils were stopped, the session is still open. Check the cabin; on the screen, press Resume to continue or End to finish the session.",
@@ -896,6 +901,7 @@
       "yapayZeka": "PEMF_AI"
     },
     "hata": {
+      "adBirdenCokHasta": "The report was not created: more than one patient has this name, so their sessions would be mixed. On the History screen, select only the sessions of the patient you want and create the report there.",
       "aiKaydiSecilmedi": "No records were selected to delete.",
       "aiTopluSilinemedi": "The selected records could not be deleted; none were removed. Try again in a moment.",
       "dbHazirDegil": "The history database is not ready",
@@ -1209,6 +1215,7 @@
       "kart_koptu": "board connection lost",
       "kart_reddetti": "rejected by the board",
       "kart_zaman_asimi": "board safety timeout",
+      "olcum_yavas": "position measurement took too long",
       "operator_acil": "operator",
       "plaka_dogrulanamadi": "plate not verified",
       "plaka_kaydi": "plate moved",

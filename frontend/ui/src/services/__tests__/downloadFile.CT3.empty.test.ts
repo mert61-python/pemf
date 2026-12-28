@@ -25,7 +25,11 @@ let toastlar: [string, string | undefined][] = [];
 const toast = (m: string, t?: "success" | "error" | "info") => { toastlar.push([m, t]); };
 let tiklamaSayisi = 0;
 
+/** BG92: aynı dosyanın ikinci isteği bir saniye yok sayılır → her test kendi saatinde koşar. */
+let clock = Date.now();
 beforeEach(() => {
+  clock += 60_000;
+  jest.spyOn(Date, "now").mockReturnValue(clock);
   toastlar = [];
   tiklamaSayisi = 0;
   mockPlatformOS = "web";

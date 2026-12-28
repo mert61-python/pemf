@@ -90,7 +90,7 @@ describe.each([
     expect(tablo).toMatch(/Bobin/);
     expect(tablo).not.toMatch(/1\.234/);
     expect(tablo).not.toMatch(/(^|\s)A(\s|$)/);
-    expect(metin).not.toMatch(/Anlık Güç/);
+    expect(metin).not.toMatch(/Anlık Güç|ANLIK GÜÇ/);
   });
 });
 

@@ -12,8 +12,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react-native";
 
-import { usePencereSurusKorumasi } from "@/components/domain/CabinService";
-import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { PencereAcilDurdur, usePencereSurusKorumasi } from "@/components/domain/CabinService";
 import { IconButton } from "@/components/ui/IconButton";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
@@ -37,7 +36,8 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
   const { t } = useTranslation();
   const [i, setI] = useState(0);
   // INC-B-23 (Y660): sürüş başlarsa web'de KENDİ ACİL DURDUR'u (pencerenin üstünde), native'de pencere kapanır — bkz. CabinService
-  const { acik, acilDurdur } = usePencereSurusKorumasi(visible, onKapat);
+  const acik = usePencereSurusKorumasi(visible, onKapat);
+  const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   // her açılışta baştan (yarım kalan kurulum yeniden açılınca adımlar sırayla gezilir; yapılanın durumu adımda görünür)
   useEffect(() => {
     if (visible) setI(0);
@@ -54,6 +54,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
         onBackdropPress={onKapat}
         maxWidth={rs(640)}
         testID="kabin-kurulum"
+        altBosluk={acilDurdurYeri}
         accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
         contentStyle={s.icerik}
         header={
@@ -72,7 +73,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
         footer={
           <View style={s.alt}>
             <TouchableOpacity
-              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif, { minHeight: touch.min }]}
+              style={[s.dugme, s.ikincil, sinir === 0 && s.pasif]}
               onPress={() => setI(sinir - 1)}
               disabled={sinir === 0}
               accessibilityRole="button"
@@ -82,7 +83,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
               <Text style={[s.dugmeYazi, s.ikincilYazi]}>{t("ai.kalibrasyon.kurulum.geri")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[s.dugme, { minHeight: touch.min }]}
+              style={s.dugme}
               onPress={son ? onKapat : () => setI(sinir + 1)}
               accessibilityRole="button"
               testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
@@ -115,7 +116,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
         ) : null}
       </ScrollableModalCard>
       {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
-      {acilDurdur ? <GlobalEmergencyStop /> : null}
+      <PencereAcilDurdur acik={acik} onYer={setAcilDurdurYeri} />
     </>
   );
 }
@@ -135,6 +136,7 @@ const s = StyleSheet.create({
   uyari: { color: colors.warning },
   alt: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm, marginTop: spacing.xs },
   dugme: {
+    minHeight: touch.min,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.md,

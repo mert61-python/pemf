@@ -22,8 +22,8 @@
     "kabinOnizleme": "Kabin kamerası canlı görüntüsü",
     "kabinRozet": "KABİN KAMERASI · CANLI",
     "kameraAktif": "KAMERA AKTİF",
-    "kameraIzni": "Kamera için izin gerekli.",
     "kamerayiCevir": "Kamerayı çevir",
+    "kayitNotu": "Canlı görüntü ve sonuçları kaydedilmez. Kaydetmek için bir fotoğrafı değerlendirin.",
     "sonAnaliz": "Son analiz {{sn}} sn önce",
     "sonKare": "Son analiz edilen kare",
     "sonKareHata": "Son kare analiz edilemedi: {{hata}}",
@@ -61,8 +61,9 @@
     "bulgular": "Bulgular",
     "laboratuvar": "Laboratuvar / Vital",
     "model": "Model: ",
-    "nokta1": "Sonuç girilen 24 klinik değere dayanır; boş alanlar tahmin edilir (impute).",
     "nokta2": "Bu bir tarama tahminidir, kesin tanı değildir.",
+    "noktaDolu": "{{toplam}} değerden {{dolu}} tanesi girildi; boş kalanları model tahmin etti.",
+    "noktaTam": "{{toplam}} değerin hepsi girildi.",
     "onKontrol": "Analiz için en az {{minAlan}} alan doldurun (şu an {{dolu}}) ve böbrek işlevine dair en az bir değer girin: {{eksik}}. Bulgu düğmeleri tek başına yeterli değildir.",
     "secenek": {
       "anormal": "Anormal",
@@ -124,6 +125,7 @@
   },
   "deger": {
     "abnormal": "Anormal",
+    "aggregate_reticulocyte": "Kümeli retikülosit (genç alyuvar)",
     "akciger_sag": "Akciğer (sağ)",
     "akciger_sol": "Akciğer (sol)",
     "angry": "Kızgın",
@@ -134,8 +136,10 @@
     "cabin_aruco": "Kabin (ArUco)",
     "cabin_cst_phantom_box": "CST eğitim kutusu (VARSAYIM)",
     "cabin_placement": "Kabin (ölçülmüş yerleşim)",
+    "cabin_plane": "Kabin (kalibrasyon düzlemi)",
     "cancer": "Kanser",
     "ckd": "Kronik Böbrek Hastalığı (KBH) var",
+    "coil": "Bobin çerçevesi",
     "coil_ring": "Yeşil halka ölçekli",
     "conjunctivitis": "Konjonktivit (göz nezlesi)",
     "cst_phantom_box": "CST eğitim kutusu (VARSAYIM)",
@@ -143,6 +147,7 @@
     "dalak": "Dalak",
     "defence": "Savunma",
     "dorsal": "Sırtüstü",
+    "erythrocyte": "Eritrosit (alyuvar)",
     "feline_asthma": "Kedi Astımı",
     "feline_calicivirus": "Kedi Kalisivirüsü",
     "feline_chlamydiosis": "Kedi Klamidyozu",
@@ -197,6 +202,7 @@
     "pancreatitis": "Pankreatit",
     "pankreas": "Pankreas",
     "petri_diameter": "Petri çapı ölçekli",
+    "phantom": "Fantom çerçevesi (kabin konumu yok)",
     "phantom_layout": "Yerleşim referansı ölçekli",
     "phantom_length": "Fantom uzunluğu ölçekli",
     "pixel": "Piksel modu (ölçeksiz)",
@@ -204,11 +210,14 @@
     "plate": "Plaka çerçevesi (kabin konumu yok)",
     "plate_grid": "Plaka ızgarası (kuyucuk aralığı ölçekli)",
     "positive": "Pozitif",
+    "punctate_reticulocyte": "Noktalı retikülosit (genç alyuvar)",
     "resting": "Dinleniyor",
     "ringworm": "Saçkıran (Dermatofitoz)",
     "running": "Çalışıyor",
+    "sabit_duzlem": "Sabit düzlem (kabin kalibrasyonu)",
     "severe": "Şiddetli",
     "severe_pain": "Şiddetli ağrı",
+    "sick": "Riskli",
     "sphinx": "Sfenks (oturmuş, önden)",
     "standing": "Ayakta",
     "stone": "Taş",
@@ -277,18 +286,23 @@
     "durationMin": "Toplam süre (dk)",
     "duty": "Doluluk (%)",
     "eField": "Elektrik alanı (E)",
+    "entered_values": "Girilen değerler",
     "eylem": "Yapılacak",
     "fgs_score": "FGS ağrı skoru",
     "fgs_total": "FGS ağrı skoru",
     "filled_fields": "Girilen değer sayısı",
     "freq": "Frekans (Hz)",
     "gap_area_mm2": "Gap alanı (mm²)",
+    "gecerli": "Geçerli",
     "grade": "Derece",
     "guvenilir": "Sonuç güvenilir",
     "healthy_regions": "Sağlıklı bölgeler",
     "imputed_fields": "Varsayılanla tamamlanan değer sayısı",
     "inference_ms": "Analiz süresi (ms)",
+    "iou": "Kutu örtüşme sınırı (IoU)",
     "kabin_uyarisi": "Kabin uyarısı",
+    "kalibrasyon": "Kabin kalibrasyonu",
+    "kosulsuz": "Koşulsuz analiz (denetimler atlandı)",
     "label": "Sonuç",
     "localized": "Lokalize edildi",
     "low_confidence": "Düşük güven uyarısı",
@@ -337,6 +351,7 @@
     "prob_pct": "Olasılık (%)",
     "probabilities": "Olasılıklar",
     "probability": "Olasılık",
+    "probability_sick": "Hastalık olasılığı",
     "recommendation": "Öneri",
     "reliability": "Güvenilirlik",
     "reliable": "Tespit güvenilir",
@@ -355,6 +370,7 @@
     "summary": "Özet",
     "surulebilir": "Bobin sürüşüne esas alınabilir",
     "target": "Hedef konum (mm)",
+    "tarih": "Tarih",
     "top_1_class": "Tahmin",
     "top_1_prob": "Olasılık",
     "top_2_class": "2. tahmin",
@@ -370,7 +386,8 @@
     "uyari": "Uyarı",
     "warnings": "Uyarılar",
     "well_id": "Kuyu no",
-    "wells": "Kuyular"
+    "wells": "Kuyular",
+    "yolo_ayar": "Tespit ayarları"
   },
   "fantom": {
     "aciklama": "Sentetik böbrek fantomundan mavi tümör odaklarını tespit eder; 3B konum üretir.",
@@ -386,6 +403,8 @@
     "ipucuUst": "• Fantomu <kalin>tam tepeden</kalin>, net ve iyi aydınlatılmış çekin",
     "kameraGizle": "Kabin kamerası ▾",
     "kameraGoster": "Kabin kamerası ▸",
+    "konumKismi": "{{toplam}} tümörün {{cozulen}} tanesinde 3B konum hesaplandı.",
+    "konumYok": "Tümör odakları bulundu ama kabindeki konumları hesaplanamadı.",
     "nokta3": "3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.",
     "odak": {
       "baslik_one": "{{count}} tümör odağı bulundu",
@@ -422,10 +441,11 @@
     "bantAraligi": "  [{{alt}} – {{ust}}]",
     "bantAraligiDisinda": "  [{{alt}} – {{ust}}]  ← bant dışı",
     "bantNotu": "Bant, sağlıklı kalibrasyon popülasyonunun p5–p95 aralığıdır; bant dışı değer tek başına tanı değildir.",
+    "degerlendirilenYuz": "Değerlendirilen yüz",
     "hafif": {
       "baslik": "Hafif bulgu — FGS {{s}}/10",
       "metin": "Hafif bir rahatsızlık ya da gerginlik olabilir. Gözlemlemeye devam edin; isterseniz PEMF ile rahatlatabilirsiniz.",
-      "nokta1": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
+      "nokta1": "Kulak/göz/burun/bıyık/baş pozisyon skorları \"Ayrıntı ▸\" içinde.",
       "nokta2": "FGS = Feline Grimace Scale (yüz ağrı ölçeği)."
     },
     "ipucuAydinlatma": "• İyi aydınlatma — bulanık veya karanlık olmasın",
@@ -459,9 +479,9 @@
     }
   },
   "gecmis": {
-    "acikEk": ", acik",
-    "ayrintiAc": "Ayrintilari acar",
-    "ayrintiKapat": "Ayrintilari kapatir",
+    "acikEk": ", açık",
+    "ayrintiAc": "Ayrıntıları açar",
+    "ayrintiKapat": "Ayrıntıları kapatır",
     "benim": "Benim Analizlerim",
     "benimEtiket": "Benim analizlerim",
     "dahaFazlaEtiket": "Daha fazla AI analizi yükle",
@@ -471,23 +491,29 @@
     "eylemSilme": "Silme işlemi",
     "filtreEtiketi": "Filtre: {{label}}",
     "filtreKayitYok": "Bu filtre için kayıt yok. Farklı bir hasta/modül seçin ya da \"Tümü\"ye dönün.",
+    "filtreKayitYokArastirma": "Bu filtre için kayıt yok. Başka bir örnek ya da analiz seçin; \"Tümü\" hepsini gösterir.",
+    "filtreKayitYokSahip": "Bu filtre için kayıt yok. Başka bir hayvan ya da analiz seçin; \"Tümü\" hepsini gösterir.",
     "gecmisiSil": "Geçmişi Sil",
     "gecmisiSilBaslik": "Geçmişi sil",
     "gecmisiSilGovde": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHasta kayıtları ve seans geçmişi ETKİLENMEZ.",
+    "gecmisiSilGovdeArastirma": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nÖrnek kayıtları ve seans geçmişi ETKİLENMEZ.",
+    "gecmisiSilGovdeSahip": "{{kapsamMetni}} kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\nHayvan kayıtlarınız ETKİLENMEZ.",
     "girdiTipi": "Girdi tipi: {{tip}}",
-    "guven": "Güven: %{{yuzde}}",
+    "guven": "Güven: {{yuzde}}",
     "imzasiz": "imzasız",
     "kapsam": {
       "kendi": "Kendi AI analiz kayıtlarınızın TAMAMI",
       "kendiSahipsiz": "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI",
+      "kendiSahipsizSahip": "AI analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)",
       "klinik": "Kliniğin TÜM AI analiz geçmişi",
-      "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)"
+      "uzaktan": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka hekimlerin kayıtları yalnız cihazın kendi ekranından silinebilir)",
+      "uzaktanDiger": "Kendi AI analiz kayıtlarınız (sahipsiz ve başka araştırmacıların kayıtları yalnız cihazın kendi ekranından silinebilir)"
     },
     "kaydiSil": "Bu kaydı sil",
     "kaydiSilBaslik": "Kaydı sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
     "kaydiSilGovde": "Bu AI analiz kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.",
-    "kayitEtiketi": "{{ad}} kaydi{{acik}}",
+    "kayitEtiketi": "{{ad}} kaydı{{acik}}",
     "kayitSayisiFiltreli_one": "{{count}} kayıt (filtreli)",
     "kayitSayisiFiltreli_other": "{{count}} kayıt (filtreli)",
     "kayitSayisi_one": "{{count}} kayıt",
@@ -496,25 +522,30 @@
     "kendiSilEtiketi": "Kendi AI analiz geçmişimi sil",
     "kimlikSecin": "{{eylem}} için önce üst bardan hangi hekim olduğunuzu seçin.",
     "klinikSilEtiketi": "Kliniğin tüm AI analiz geçmişini sil",
-    "modEvcil": "Evcil Sahibi",
+    "modEvcil": "Evcil Hayvan Sahibi",
     "oncekiDegerlendirmeler": "Önceki değerlendirmeler ({{adet}})",
     "oncekiYuklenemedi": "Önceki değerlendirmeler yüklenemedi — kayıtlı hekimli cihazda üst bardan hangi hekim olduğunuzu seçin.",
     "oncekiYuklenemediAg": "Önceki değerlendirmeler yüklenemedi — cihaza bağlanılamadı; bağlantı gelince kaydı kapatıp yeniden açın.",
     "oncekiYuklenemediSunucu": "Önceki değerlendirmeler şu an okunamıyor — cihaz kaydı veremedi; biraz sonra kaydı kapatıp yeniden açın.",
     "paylas": "Sonucu paylaş (PDF)",
     "paylasEtiketi": "{{ad}} sonucunu paylaş",
+    "secilenlerdenKalanArastirma_one": "Başka bir araştırmacıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
+    "secilenlerdenKalanArastirma_other": "Başka bir araştırmacıya ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
+    "secilenlerdenKalanSahip_one": "Size ait olmayan {{count}} kayıt silinmeyecek.",
+    "secilenlerdenKalanSahip_other": "Size ait olmayan {{count}} kayıt silinmeyecek.",
     "secilenlerdenKalan_one": "Başka bir hekime ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
     "secilenlerdenKalan_other": "Başka bir hekime ait ya da sahipsiz {{count}} kayıt silinmeyecek.",
     "secilenleriSilBaslik": "Seçili Analiz Kayıtlarını Sil",
     "secilenleriSilGovde_one": "{{count}} analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "secilenleriSilGovde_other": "{{count}} analiz kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "secimEtiketi": "{{ad}} kaydını seç",
-    "secimKipiEtiketi": "AI geçmişinde seçim kipini aç veya kapat",
+    "secimKipiEtiketi": "Seç: AI geçmişinde seçim kipini aç veya kapat",
     "silindiKismi": "{{n}}/{{adet}} analiz kaydı silindi — kalanlar silinemedi; listeyi yenileyip yeniden deneyin.",
     "silindi_one": "{{count}} analiz kaydı silindi.",
     "silindi_other": "{{count}} analiz kaydı silindi.",
     "silinemez": "Silinemez",
     "siliniyor": "Siliniyor…",
+    "silmeYanitiYok": "Cihazdan silme yanıtı gelmedi. Liste yenilendi; duran kayıtları yeniden seçip silin.",
     "tumKapsamEtiketi": "Tüm {{tumKapsamKucuk}} analizleri",
     "tumu": "Tümü",
     "tumunuSilIpucu": "Silinecekler, listede henüz yüklenmemiş kayıtlar dahil: {{kapsamMetni}}",
@@ -533,11 +564,13 @@
     "canliKamera": "Canlı Kamera",
     "canliyiDurdur": "Canlıyı Durdur",
     "fotografCek": "Fotoğraf Çek",
+    "galeriAcilamadi": "Fotoğraflar açılamadı. Yeniden deneyin; olmazsa uygulamayı kapatıp açın.",
     "gercekZamanliEtiket": "Gerçek-zamanlı işlem",
     "gercekZamanliIpucu": "Gerçek-zamanlı işlem Pro+ planında sunulur; Pro'da istekler paylaşımlı kuyruğa girer.",
     "gercekZamanliRozet": "⚡ Gerçek-zamanlı",
     "ipucuBaslik": "📸 Fotoğraf ipuçları",
     "ipucuNet": "• Net, iyi aydınlatılmış, yakın görüntü kullanın (bulanık olmasın)",
+    "kameraAcilamadi": "Kamera açılamadı. Kamerayı kullanan başka bir uygulama varsa kapatıp yeniden deneyin ya da fotoğrafı galeriden seçin.",
     "kuyrukluEtiket": "Kuyruklu işlem — Pro+ ile anlık",
     "kuyrukluRozet": "Kuyruklu · Pro+ anlık",
     "retikulosit": {
@@ -556,12 +589,34 @@
     },
     "tespitEdilenKedi": "Tespit Edilen Kedi: ",
     "yanlisFoto": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir. Yüz net tespit edilemezse uyarı gösterilir.",
+    "yanlisFotoGenel": "⚠️ Yanlış/bulanık fotoğraf hatalı sonuç verir.",
+    "yarimCekimGeriAlindi": "Yarıda kalan fotoğrafınız geri alındı. Değerlendirmek için \"Değerlendir\" düğmesine basın.",
     "yuzAgrisi": {
       "altBaslik": "Yüzdeki ağrı ifadesi noktalarını (kulak, göz, bıyık …) ölçer.",
       "baslik": "Yüz Ağrısı Skoru (FGS)"
     }
   },
   "hastalik": {
+    "aciklama": {
+      "astim": "Öksürük nöbetleri ve nefes darlığı",
+      "bobrek": "Böbreklerin iyi çalışmaması",
+      "felv": "Kanı ve bağışıklığı etkileyen virüs",
+      "fip": "Karında ya da göğüste sıvı toplanmasına yol açabilen ağır virüs hastalığı",
+      "fiv": "Bağışıklığı zayıflatan virüs",
+      "gastroenterit": "Mide ve bağırsak iltihabı",
+      "herpesvirus": "Kedi nezlesi yapan virüs",
+      "hipertiroidi": "Boyundaki tiroit bezinin fazla çalışması",
+      "ibd": "Uzun süren bağırsak iltihabı",
+      "kalisivirus": "Ağızda yara ve burun akıntısı yapan virüs",
+      "klamidyoz": "Göz iltihabı yapan bulaşıcı bakteri",
+      "konjonktivit": "Gözde kızarıklık ve akıntı",
+      "mantar": "Deride ya da iç organlarda mantar",
+      "pankreatit": "Pankreas (sindirim bezi) iltihabı",
+      "panlokopeni": "Kedi gençlik hastalığı: ağır kusma ve ishal",
+      "parazit": "Bağırsak kurtları",
+      "sackiran": "Deride halka biçiminde tüy dökülmesi yapan mantar",
+      "ustSolunum": "Nezleye benzeyen burun ve boğaz hastalığı"
+    },
     "baslik": "Belirtilerden ön değerlendirme",
     "enAz2Semptom": "Lütfen en az 2 belirti seçin.",
     "form": {
@@ -578,6 +633,11 @@
       "cokOlasi": "çok olası",
       "dusuk": "düşük olasılık",
       "olasi": "olası"
+    },
+    "ortalama": {
+      "ates": "ateş ~38,5 °C",
+      "kilo": "kilo ~4 kg",
+      "nabiz": "nabız ~140"
     },
     "ozellik": {
       "atesSemptom": "Ateş (belirti)",
@@ -605,6 +665,10 @@
       "kiloKaybi": "Kilo Kaybı",
       "kusma": "Kusma",
       "oksuruk": "Öksürük",
+      "sahip": {
+        "dehidrasyon": "Su kaybı (dehidrasyon)",
+        "deriLezyonlari": "Deride yara ya da döküntü"
+      },
       "solunumGuclugu": "Solunum Güçlüğü",
       "topallik": "Topallık"
     },
@@ -620,7 +684,7 @@
       "yuzdeNotu": "Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL."
     },
     "teshisiBaslat": "Belirtileri değerlendir",
-    "varsayilanVital": "ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur."
+    "varsayilanVital": "ℹ️ Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: {{liste}}. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur."
   },
   "hata": {
     "analizHatasi": "Analiz sırasında bir hata oluştu.",
@@ -630,6 +694,7 @@
     "goruntuOkunamadi": "Görüntü okunamadı. Lütfen geçerli bir dosya seçin (.png, .jpg veya .tif).",
     "hataIleti": "Hata: {{ileti}}",
     "kayitSuruyor": "Analiz sonucu geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Analizi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra Geçmiş › Yapay zekâ (araştırmada Analizler) sekmesini yenileyin.",
+    "kayitSuruyorSahip": "Sonuç geçmişe hâlâ yazılıyor olabilir — cihaz zamanında yanıt vermedi. Değerlendirmeyi yeniden çalıştırmayın (kayıt çift olur); birkaç dakika sonra Geçmiş sayfasını yenileyin.",
     "teshisSirasinda": "Değerlendirme sırasında hata oluştu."
   },
   "hataKutusu": {
@@ -637,20 +702,19 @@
     "tekrarDene": "Tekrar dene"
   },
   "hayvanSahibi": {
-    "aciklama": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
-    "agriSkoru": "Ağrı Skoru (FGS):",
-    "baslik": "Yapay zekâ ile ön değerlendirme",
+    "aciklama": "Dostunuzun fotoğrafını çekin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
+    "agriSkoru": "Ağrı puanı:",
     "ipucuIsik": "• İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
     "ipucuTekKedi": "• Tek kedi kadraja girsin, bulanık olmasın",
     "ipucuYuz": "• Dostunuzun yüzünü <kalin>tam karşıdan</kalin>, yakın ve net çekin",
     "kamerayiAc": "Kamerayı Aç",
     "klinigiAra": "Veteriner Kliniğini Ara",
-    "klinikTelefonuYokBaslik": "Klinik telefonu ayarlı değil",
-    "klinikTelefonuYokGovde": "Kayıt (hesap) bilgilerinde klinik acil telefonu girilmemiş.",
-    "modelHazirlaniyor": "Model hazırlanıyor, analiz sürüyor…",
+    "klinikNumarasi": "Aranacak numara: {{numara}}",
+    "klinikTelefonuYok": "Veterinerinizin telefonu kayıtlı değil. Ayarlar › Hesabım bölümünde Düzenle'ye basıp yazın; sonra buradan tek dokunuşla ararsınız.",
     "nasil": "{{ad}} nasıl?",
     "nasilGenel": "Kediniz nasıl?",
     "netSonucIcin": "📸 Net sonuç için",
+    "noktaUyarisi": "ℹ️ Kulak ya da göz gibi bir bölge örtülüyse puan yanıltıcı olabilir. Yüzün tamamen göründüğü bir fotoğraf kullanın.",
     "oneri": {
       "agriYok": "Dostunuzun yüz hatlarında herhangi bir ağrı veya stres belirtisi görülmüyor. Oldukça rahat görünüyor!",
       "hafif": "Dostunuzda hafif bir rahatsızlık veya yorgunluk belirtisi olabilir. Bu durum geçici olabilir ancak gözlemlemeye devam edin. Belirtiler sürerse veteriner hekiminize danışın.",
@@ -664,17 +728,21 @@
       "hafif": "Hafif rahatsızlık olabilir",
       "tespitYok": "Yüz net görünmüyor — karşıdan çekin"
     },
+    "raporNasilGider": "Rapor PDF dosyası olarak kaydedilir. Dosyayı veterinerinize e-posta ya da WhatsApp ile gönderin.",
+    "renkliFotograf": "Bu görüntü değerlendirilemedi. Kedinizin yüzünün renkli bir fotoğrafını seçin.",
     "secimDegerlendirir": "Fotoğrafı seçince değerlendirme kendiliğinden başlar.",
     "sonAnaliz": "🔬 {{ad}} · son analiz",
+    "telefonuEkle": "Telefonu ekle",
     "teshisEt": "Değerlendir",
+    "veterinerRaporu": "📄 Veteriner için rapor kaydet",
     "veterinereGonder": "📤 Veterinere gönder",
     "yeniFotograf": "Yeni Fotoğraf",
     "yuzBaslik": "📷 Yüzünden ağrı var mı?"
   },
   "hub": {
     "acmakIcin": "Açmak için dokunun",
-    "baslik": "Yapay zekâ ile ön değerlendirme",
-    "eklenti": "🔒 Kilitli",
+    "baslik": "Bir modül seçin",
+    "eklenti": "Kilitli",
     "eklentiAciklama": "🔒 Kilitli modüller Araştırma eklentisiyle açılır — bu hesapta kurulu değil. Ayrıntı için kilide dokunun.",
     "eklentiGerekli": "Araştırma eklentisi gerekli",
     "gelismisAcik": "Gelişmiş ▾",
@@ -689,7 +757,7 @@
   "izin": {
     "ayarlariAc": "Telefon ayarlarını aç",
     "kameraNeden": "📷 Canlı görüntü için kamera izni istenir — yalnız görüntüyü değerlendirmek için.",
-    "kameraRed": "Kamera izni verilmedi — canlı görüntü alınamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
+    "kameraRed": "Kamera izni verilmedi — kamera kullanılamaz. Telefon ayarlarından bu uygulamaya kamera izni verin.",
     "kameraRedWeb": "Kamera izni verilmedi — canlı görüntü alınamaz.",
     "kapat": "Kapat",
     "masaustuKamera": "Bu bilgisayarda: Windows Ayarlar › Gizlilik ve güvenlik › Kamera'da kamera erişimini ve masaüstü uygulamalarının erişimini açın, sonra uygulamayı kapatıp yeniden açın.",
@@ -737,6 +805,7 @@
       "kaydet": "Fantom ayarını kaydet"
     },
     "fantomEksik": "⚠ Fantom kalınlığını girin — AI Pro hazırlığı kalınlık olmadan başlamaz (aşağıda, Örnek ayarları). Tümör derinliği boşsa 0 (yüzey) sayılır.",
+    "fantomEksikKilitli": "⚠ Fantom kalınlığı girilmemiş. Hazırlığı durdurun, sonra bu kartta Örnek ayarları'ndan girin.",
     "gorusAlani": "Kamera tabanda ön profil çıkıntısından ilk ~{{on}} cm'yi görmüyor (kör bölge) — örneği halkaların içine koyun.",
     "hata": "Kalibrasyon isteği başarısız — yeniden deneyin.",
     "hesapla": "Hesapla",
@@ -757,6 +826,7 @@
       "kareEski": "⚠ ESKİ görüntü — {{saat}} denetiminden, canlı değil. Güncel görüntü için \"{{denetle}}\" düğmesine basın.",
       "kareEtiketi": "Kabin kamerası karesi — bulunan işaretler yeşil, görünmeyenler gri",
       "kareSaati": "Denetim anındaki görüntü — {{saat}} (canlı değil)",
+      "konumHesaplanmadi": "konum henüz hesaplanmadı. 'İşaretleri denetle'ye basın.",
       "oynadi": "Kamera oynamış ({{tarih}}, {{mm}} mm) — konum işaretlerden kendiliğinden yenilendi.",
       "yazildi": "Konum kabin işaretlerinden bulundu ve kaydedildi."
     },
@@ -876,7 +946,7 @@
       "belirsizKapali": "Kartla bağlantı koptu, bobinlerin durumu bilinmiyor — kabin servisi ve kurulum kart yeniden bağlanınca açılır (ACİL DURDUR her zaman kullanılabilir).",
       "isaretBaslik": "Kabin işaretleri",
       "kim": "Kurulum yapan / teknik destek işleri — günlük deneyde gerekmez.",
-      "pencereKilitli": "Donanım sürülürken ya da durumu belirsizken bu penceredeki işlemler kilitli (ACİL DURDUR her zaman kullanılabilir).",
+      "pencereKilitli": "Donanım sürülürken ya da durumu belirsizken kurulum sihirbazı açılmaz (ACİL DURDUR her zaman kullanılabilir).",
       "surusteKapali": "Bobinler sürülürken kabin servisi ve kurulum açılmaz — önce sürüşü durdurun (ACİL DURDUR her zaman kullanılabilir).",
       "teyitsizKapali": "Durdurma kartça henüz doğrulanmadı — kabin servisi ve kurulum doğrulama gelince açılır (ACİL DURDUR her zaman kullanılabilir)."
     },
@@ -902,6 +972,10 @@
       "uzaklik": "Lens → örnek tabanı (cm)"
     },
     "yenidenKare": "Yeniden kare al"
+  },
+  "kayit": {
+    "gecmiseKaydet": "Geçmişe kaydet",
+    "kaydedilmedi": "Bu sonuç geçmişte yok. Kaydetmek için kutuya dokunun."
   },
   "kopru": {
     "etiket": "Bu {{hedef}} için AI Pro seansı: Deney (AI Pro) ekranına git",
@@ -1000,12 +1074,12 @@
     "bulundu_one": "{{count}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",
     "bulundu_other": "{{count}} organ bulundu · en güvenilir: {{bestName}} (%{{bestPct}})",
     "canliIpucu": "🎥 Canlı mod açık — kediyi kadraja alıp sabit tutun. Organ haritası her kare analizi bitince güncellenir (3 modelli hat — makinenin hızına bağlı); büyük görüntü son analiz karesidir, canlı önizleme köşededir; barların rengi güven düzeyini gösterir.",
-    "canliKameraIzni": "Canlı kamera için izin gerekli.",
     "dusukGuven": "Organlar konumlandı ama güven düşük. Daha net/yakın bir görüntüyle sonuç iyileşir. Aşağıda tüm organlar ve güven düzeyleri var.",
-    "guvenilir": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
+    "guvenilir": "Organlar güvenilir şekilde konumlandı. Listede her organın güven düzeyi, \"Ayrıntı ▸\" içinde 3B konumu (cm) var.",
     "ipucuAruco": "• Kabinde ArUco işaretçi varsa 3B konum kabin koordinatında verilir",
     "ipucuCanli": "• <kalin>Canlı Kamera</kalin> ile kediyi kadraja alın; organ haritası her birkaç saniyede güncellenir",
     "ipucuTekKare": "• <kalin>{{galeri}}</kalin> veya <kalin>Fotoğraf Çek</kalin> ile tek kare analiz edin",
+    "ipucuTekKareDosya": "• <kalin>{{galeri}}</kalin> ile tek kare analiz edin",
     "ipucuTum": "• Kedinin tümü görünür, yandan/üstten net bir görüntü kullanın",
     "kediYok": "Kedi bulunamadı",
     "konumGovde": "({{x}}, {{y}}, {{z}}) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",
@@ -1029,6 +1103,8 @@
     "analizSonucu": "Analiz Sonucu",
     "arastirmaSorumlulukReddi": "⚠️ Araştırma amaçlıdır; klinik karar için kullanılmaz.",
     "beklemeIpucu": "Genelde 5–30 sn sürer · {{sn}} sn geçti",
+    "beklemeIpucuGec": "Beklenenden uzun sürüyor — yapay zekâ ilk kullanımda hazırlanıyor · {{sn}} sn geçti",
+    "beklemeIpucuUzun": "Birkaç dakika sürebilir · {{sn}} sn geçti",
     "dosyaSec": "Dosya seç",
     "galeridenSec": "Galeriden Seç",
     "goruntuSecilmedi": "Görüntü seçilmedi",
@@ -1038,7 +1114,8 @@
     "otonomOnayHekim": "Otonom Biofeedback hekim onayı gerektirir: Seans → AI Pro sekmesinden öneriyi alıp onaylayın.",
     "piksel": "piksel",
     "tibbiSorumlulukReddi": "⚠️ Bu yapay zeka sonucu yalnızca karar-destek amaçlıdır; veteriner hekim muayenesi ve teşhisinin yerine geçmez. Nihai karar hekime aittir.",
-    "yuzde": "%{{deger}}"
+    "yuzde": "%{{deger}}",
+    "yuzdeAlti": "%1'in altında"
   },
   "otonom": {
     "aktifRozet": "OTONOM BİOFEEDBACK AKTİF",
@@ -1144,14 +1221,17 @@
     "denetimKapaliUyari": "⚠️ Denetim kapalı: yanlış modüle yüklenen bir fotoğrafa da sonuç üretilir ve o sonuç yanıltıcı olur.",
     "elenenKuyular": "{{n}} hücre kuyu sayılmadı (skor {{esik}} altında): {{kuyular}}",
     "etkin": {
+      "a1Kose": "A1 köşesi {{kose}}",
       "alanOrani": "alan oranı",
       "baslik": "⚙️ Bu sonuç değiştirilmiş ayarlarla üretildi: {{ayarlar}}",
+      "boyaliKontrol": "boyalı kontrol {{kuyular}}",
       "dairesellik": "dairesellik",
       "denetim": "denetim {{etiket}} {{deger}}",
       "denetimKapali": "denetim KAPALI",
       "guven": "güven",
       "kucultme": "küçültme {{a}}×{{b}} → {{c}}×{{d}}",
-      "kuyuSkor": "kuyu skoru eşiği {{deger}}"
+      "kuyuSkor": "kuyu skoru eşiği {{deger}}",
+      "saglikliKontrol": "sağlıklı kontrol {{kuyular}}"
     },
     "gelismis": " ⚙️ Gelişmiş (araştırma) ayarları",
     "gelismisAc": "Tespit ve denetim eşiklerini açar",
@@ -1188,11 +1268,14 @@
       "baslikDogrulanmamis_other": "{{count}} kuyu · {{nc}} olası kanser, {{n_healthy}} sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
       "baslikKanserYokDogrulanmamis_one": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
       "baslikKanserYokDogrulanmamis_other": "{{count}} kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "baslikKontrolYanlis_one": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
+      "baslikKontrolYanlis_other": "{{count}} kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın",
       "baslik_one": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "baslik_other": "{{count}} kuyu · {{nc}} kanser, {{n_healthy}} sağlıklı",
       "kanserSiniflandi_one": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
       "kanserSiniflandi_other": "{{count}} kuyuda kanser sınıflandırıldı. Her kuyu için 3B konum aşağıda listelenir.",
-      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı."
+      "kanserYok": "Kuyularda kanser bulgusu sınıflandırılmadı.",
+      "kontrolYanlisMetin": "Sonucunu bildiğiniz kontrol kuyucuğu yanlış sınıflandı; öteki kuyucukların kanser / sağlıklı ayrımına da güvenilmez. Kontrol kuyucuklarını ve ışığı denetleyip yeniden çekin."
     },
     "tekilKipNotu": "Görüntüde 24 kuyucuklu plaka değil tekil petri kapları varsa \"Tekil petri kapları\" kipini seçin.",
     "tespitYokMetin": "Plaka kareyi dolduracak şekilde, tam tepeden ve iyi aydınlatılmış çekmeyi deneyin.",
@@ -1229,12 +1312,18 @@
     "bobinAyrintisiKapat": "📊 Bobin ayrıntısı ▾",
     "bobinDiagnostigi": "📊 Bobin durumu",
     "degerlendirme": {
+      "arastirmaciDuzeltti": "Araştırmacı düzeltti",
+      "arastirmaciOnayladi": "Araştırmacı onayladı",
+      "arastirmaciReddetti": "Araştırmacı reddetti",
       "degerlendirilmedi": "Bu AI sonucu değerlendirilmedi. Klinik karar hekimindir.",
+      "degerlendirilmediArastirma": "Bu AI sonucu değerlendirilmedi. Karar araştırmacınındır.",
+      "dogruSonuc": "Doğru sonuç / düzeltme",
       "dogruTeshis": "Doğru teşhis / düzeltme",
       "duzelt": "Düzelt",
       "duzeltEtiket": "AI sonucunu düzelt",
       "duzeltmeAciklamasi": "Düzeltme açıklaması",
       "duzeltmeOrnek": "Örn. gerçek teşhis: idiyopatik sistit",
+      "duzeltmeOrnekArastirma": "Örn. gerçek sonuç: C2 kuyusu boş",
       "duzeltmeyiKaydet": "Düzeltmeyi kaydet",
       "hekimDuzeltti": "Hekim düzeltti",
       "hekimOnayladi": "Hekim onayladı",
@@ -1244,6 +1333,7 @@
       "onaylaEtiket": "AI sonucunu onayla",
       "redGerekcesi": "Red gerekçesi",
       "redOrnek": "Örn. klinik bulgularla uyuşmuyor",
+      "redOrnekArastirma": "Örn. görüntüyle uyuşmuyor",
       "reddet": "Reddet",
       "reddetEtiket": "AI sonucunu reddet",
       "rediKaydet": "Reddi kaydet"
@@ -1285,7 +1375,8 @@
     "hata": {
       "hazirlikKomutu": "Hazırlık komutu sunucuya ulaşmadı — bağlantıyı kontrol edip tekrar deneyin.",
       "oneriDenenecek": "Öneri alınamadı — konumlandırma sürüyor, tekrar denenecek.",
-      "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor."
+      "oneriDeneniyor": "Öneri alınamadı — konumlandırma sürüyor, tekrar deneniyor.",
+      "oneriNeden": "Öneri alınamadı: {{neden}}"
     },
     "hazirlikIlerleme": "{{kamera}} kamera · {{konum}} kabin konumu · {{ozne}} {{ozneAdi}}",
     "hazirlikIptal": "Hazırlığı iptal et",
@@ -1303,8 +1394,9 @@
     },
     "hedefOrgan": "🧠 Hedef Organ",
     "hedefOrganEtiket": "Hedef organ: {{name}}",
+    "ilkOlcumBekleniyor": "Hazırlık başladı, ilk ölçüm bekleniyor…",
     "isaretDenetle": {
-      "etiket": "Hazırlığı durdurup kabin işaretlerinden konumu yeniden bul",
+      "etiket": "İşaretleri denetle ve sürdür: hazırlık durur, konum kabin işaretlerinden yeniden bulunur, hazırlık sürer",
       "surdur": "İşaretleri denetle ve sürdür"
     },
     "kalan": "Kalan",
@@ -1326,6 +1418,7 @@
       "goruntuYok": "Kamera görüntü vermiyor — hazırlığı durdurup Kabin kamerası kartında «Kameraları tara»ya basın.",
       "izinBekleniyor": "Kamera izni bekleniyor…",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
+      "sonGoruntu": "Son görüntü — canlı değil",
       "sunucuAciliyor": "Sunucu kamerası açılıyor… görüntü bekleniyor",
       "yenidenBaglandi": "Kamera yeniden bağlandı — konum yeniden ölçülüyor."
     },
@@ -1342,6 +1435,7 @@
     },
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
+      "aciklamaYavas": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
       "baslik": "⏸ Sürüş duraklatıldı — {{neden}}",
       "baslikBaslamadi": "⏸ Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
@@ -1350,12 +1444,13 @@
         "bilinmiyor": "hedef ya da kamera kaybı",
         "hedef": "hedef görülmedi",
         "kamera": "kabin kamerası görüntü vermedi",
-        "plaka": "plaka doğrulanamadı"
+        "plaka": "plaka doğrulanamadı",
+        "yavas": "konum ölçümü bu bilgisayarda çok uzun sürdü"
       },
       "surdur": "Sürdür",
       "surdurEtiket": "Sürüşü sürdür (operatör onayı)"
     },
-    "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+    "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
       "bulundu": "✓ Bulundu",
@@ -1370,6 +1465,7 @@
       "kurulu": "Model kurulu ✓",
       "kurulumBilinmiyor": "Kurulum durumu okunamadı",
       "kurulumEksik": "Araştırma model paketi bu cihazda kurulu değil",
+      "kurulumOkunuyor": "Kurulum durumu okunuyor…",
       "petriDozOnaylanamaz": "Bu sürümde petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz."
     },
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
@@ -1388,7 +1484,7 @@
       "baslatiliyor": "Başlatılıyor…",
       "baslik": "AI Seans Önerisi",
       "baslikArastirma": "AI Seans Önerisi — {{modelAdi}} · {{hedefAdi}}",
-      "eOngoru": "E (öngörü)",
+      "gerekceZorunlu": "Reddetmek için gerekçeyi yazın.",
       "guven": "Lokalizasyon güveni: %{{guven}}",
       "guvenDusuk": " — DÜŞÜK, konumu doğrulayın",
       "hastaSecilmedi": "— seçilmedi (hiçbir kayda bağlanmadan kaydedilir)",
@@ -1421,7 +1517,6 @@
         "duzgunluk": "Düzgünlük (en zayıf / en güçlü): {{oran}}",
         "enYuksekDene": "Hedefte en yüksek alanı dene ({{hedef}} mT) ›",
         "enYuksekUyari": "Hedefte en yüksek alan: yön yalnız hedefteki alanı en büyük yapacak biçimde seçilir, çevre gözetilmez — çevre de güçlü alan alır ve bobinler daha çok ısınır (tam güçte bütün bobinler %50).",
-        "eskiPlan": "Önceki plan — yeniden hesaplanmadı",
         "fizikTavan": "Bu konumda modelin ulaşabildiği en çok {{tavan}} mT (fizik tavanı {{fizik}} mT).",
         "frekans": "Frekans: {{f}} Hz (öneri bu frekansın modeli ve kalibrasyonuyla)",
         "haritaBaslik": "24 kuyu — beklenen tepe alan (mT), plaka kameradaki yönüyle",
@@ -1439,7 +1534,6 @@
           "TUM_PETRI": "Tüm petri"
         },
         "kipEtiket": "Petri kipi",
-        "kirliUyari": "Değişiklikler henüz uygulanmadı: harita ve bobin tablosu önceki planı gösteriyor. Uygulamak için Yeniden hesapla'ya basın.",
         "komsuUyari": "Komşu kuyular da alan alır — bu bobinlerle tek kuyu ayrılamaz.",
         "konumEskiUyari": "Konum ölçümü 2 dakikadan eski — yeniden hesaplamadan önce konumun tazelenmesi gerekir.",
         "konumTazele": "Konumu tazele ve yeniden hesapla",
@@ -1451,8 +1545,6 @@
         "odakYok": "Bu dozda odak yok: hedef komşularından güçlü değil (oran {{oran}}×) — komşu kuyular da benzer alan alır.",
         "odakYokCevre": "Bu dozda odak yok: hedef çevresinden güçlü değil (oran {{oran}}×) — çevre doku da benzer alan alır.",
         "olcek": "Renk: {{min}} – {{maks}} mT (mavi düşük, kırmızı yüksek)",
-        "oncekiPlan": "Önceki plan ({{hedef}}) — sayılar «Yeniden hesapla»dan sonra görünür.",
-        "secilenKuyu": "Seçilen kuyu: {{etiket}} — öneriyi bu kuyu için almak üzere Yeniden hesapla'ya basın.",
         "secili": "seçili kuyu",
         "surusCift": "Sürüş kipi: çift yönlü · doz = tepe alan (|B|)",
         "surusTekAc": "Sürüş kipi: TEK YÖNLÜ (bütün bobinler) · doz = değişen alan (sabit kısım hariç) — hedefte tepe alan ≈ {{tepe}} mT",
@@ -1481,6 +1573,7 @@
       "gosterEtiket": "Kapatılan öneriyi yeniden göster",
       "not": "Öneri kapatıldı — canlı görüntü sürüyor. Hedefin konumu değişirse öneri yeniden açılır; şimdi görmek için 'Öneriyi göster'e basın."
     },
+    "oneriReddedildi": "Öneri reddedildi, seans başlamadı. Yeni öneri için hazırlığı yeniden başlatın.",
     "orneksizDevam": "Örneksiz devam et",
     "orneksizKarar": "Örneksiz devam edilecek: seans hiçbir kayda bağlanmadan kaydedilir; Başlat'ta yeniden sorulmaz. Örnek seçerseniz karar kalkar.",
     "planDisiBobin": "Bobin {{id}} AI Pro planından çıkarıldı",
@@ -1554,10 +1647,12 @@
   },
   "retikulosit": {
     "agrege": "Agrege Retikülosit: {{sayi}}",
-    "azHucre": "Yalnız {{n}} hücre sayıldı — daha geniş alan çekin",
     "azHucreMetin": "Oran az hücrede güvenilir değil; en az {{asgari}} hücre sayılınca oran ve yorum verilir.",
+    "azHucre_one": "Yalnız {{count}} hücre sayıldı — daha geniş alan çekin",
+    "azHucre_other": "Yalnız {{count}} hücre sayıldı — daha geniş alan çekin",
     "dusuk": "Retikülosit oranı düşük–normal aralıkta görünüyor. Anemi varsa non-rejeneratif olabilir; kesin yorum klinik bağlam gerektirir.",
     "eritrosit": "Eritrosit: {{sayi}}",
+    "hucreYok": "Görüntüde hücre bulunamadı — başka bir alan çekin",
     "nokta": "Sayılar tek bir mikroskop alanına aittir, tanısal referans aralığı değildir.",
     "noktali": "Noktalı Retikülosit: {{sayi}}",
     "oran": "Retikülosit oranı ~%{{oran}}",
@@ -1651,7 +1746,7 @@
     "kediYok": "Görüntüde kedi tespit edilemedi. Kedinin tümü kadraja girecek şekilde tekrar deneyin."
   },
   "ses": {
-    "aciklama": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
+    "aciklama": "Dostunuzun miyavını kaydedin, yapay zekâ ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
     "analizEdildi": "Ses analiz edildi.",
     "analiziBaslat": "Değerlendir",
     "baslik": "Sesini Dinleyelim",
@@ -1664,17 +1759,17 @@
     "ipucuKayit": "• Kediye yakın, sessiz ortamda <kalin>~5 saniye</kalin> kaydet",
     "ipucuNet": "• Tek miyav/ses net olsun (arka plan gürültüsü az)",
     "kaydediliyor": "Kaydediliyor…",
-    "kaydet": "🎙 Kaydı başlat",
+    "kaydet": "Kaydı başlat",
     "kayitBaslatilamadi": "Kayıt başlatılamadı (mikrofon?).",
     "kayitDurdurulamadi": "Kayıt durdurulamadı.",
     "kayitYok": "Ses kaydedilmedi",
     "melEtiketi": "Ses ısı haritası üret",
     "melGoster": " 🔍 Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)",
     "melIsiHaritasi": "🔍 Mel ısı haritası — modelin dinlediği bölgeler (kırmızı = karara güçlü etki)",
-    "mikrofonIzni": "Mikrofon izni gerekli.",
     "modulAciklama": "Kedi miyavından duygu/durum sınıflandırması (10 sınıf). Mikrofonla kaydet ya da ses dosyası yükle.",
     "modulBaslik": "Kedi Sesi Analizi",
     "nokta1": "Aşağıda modelin en olası 3 durumu güvene göre sıralı.",
+    "onDegerlendirmeNotu": "Bu bir ön değerlendirmedir, kesin tanı değildir. Kediniz iyi görünmüyorsa veterinerinize danışın.",
     "oneri": {
       "agri": {
         "baslik": "Ağrı Belirtisi Olabilir",
@@ -1702,7 +1797,7 @@
       },
       "mutlu": {
         "baslik": "Mutlu ve Keyifli",
-        "metin": "Dostunuz kendini iyi ve mutlu hissediyor. Her şey yolunda görünüyor!"
+        "metin": "Bu ses keyifli bir kedinin sesine benziyor."
       },
       "sakin": {
         "baslik": "Sakin ve Dinlenmede",
@@ -1732,7 +1827,7 @@
       "savunma": "Savunma",
       "uyari": "Uyarı"
     },
-    "yorumBaslik": "Yapay Zeka Yorumu"
+    "yorumBaslik": "Yapay zekâ yorumu"
   },
   "sonucKarti": {
     "digerIslemler": "Diğer işlemler"
@@ -1743,6 +1838,8 @@
   "sonucTablo": {
     "hepsindeKonumYok": "Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)",
     "mm2Yok": "Alan: mm² hesaplanmadı (ölçek yok) — piksel alanı gösteriliyor",
+    "mm2YokKip": "Alan: bu ölçekleme yönteminde mm² hesaplanmaz — piksel alanı gösteriliyor",
+    "mm2YokKonum": "Alan: konum olmadığı için mm² hesaplanmadı — piksel alanı gösteriliyor",
     "pikselAlan": "{{px}} px²"
   },
   "tanitim": {
@@ -1774,7 +1871,7 @@
   },
   "xai": {
     "isiHaritasiGenel": "🔍 Isı haritası — modelin baktığı bölgeler (kırmızı = karara güçlü etki)",
-    "isiHaritasiHasta": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+    "isiHaritasiHasta": "🔍 Isı haritası — modeli “Riskli” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiSaglikli": "🔍 Isı haritası — modeli “Sağlıklı” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
     "isiHaritasiUret": " 🔍 Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret",

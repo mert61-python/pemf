@@ -41,7 +41,8 @@ export function ModelChoiceCards({
   /** Seans/hazırlık sürerken model değiştirilemez. */
   kilitli?: boolean;
   kilitNedeni?: string;
-  kurulum?: Partial<Record<HedefModeli, KurulumDurumu>>;
+  /** null = envanter henüz okunmadı (BG73). */
+  kurulum?: Partial<Record<HedefModeli, KurulumDurumu>> | null;
   /** `arastirmaAiProAcik`: null = bilinmiyor (eski sunucu / durum okunamadı). */
   arastirmaAcik?: boolean | null;
   /** `arastirmaAiProFantomAcik` (FK1b · Y422: yeni backend hep true): null = bilinmiyor (eski sunucu) → `arastirmaAcik`. */
@@ -61,7 +62,8 @@ export function ModelChoiceCards({
       {modeller.map((m) => {
         const p = modelProfili(m);
         const secim = secili === m;
-        const durum = kurulum[m] ?? "bilinmiyor";
+        // BG73: yanıt gelmeden "okunamadı" denmez — null = henüz okunuyor
+        const durum = kurulum ? (kurulum[m] ?? "bilinmiyor") : "okunuyor";
         const eksik = durum === "eksik";
         const pasif = kilitli || eksik;
         return (
@@ -90,6 +92,8 @@ export function ModelChoiceCards({
                 <Text style={[styles.rozet, styles.rozetIyi]}>{t("ai.pro.model.kurulu")}</Text>
               ) : eksik ? (
                 <Text style={[styles.rozet, styles.rozetKotu]}>{t("ai.pro.model.kurulumEksik")}</Text>
+              ) : durum === "okunuyor" ? (
+                <Text style={styles.rozet}>{t("ai.pro.model.kurulumOkunuyor")}</Text>
               ) : (
                 <Text style={styles.rozet}>{t("ai.pro.model.kurulumBilinmiyor")}</Text>
               )}

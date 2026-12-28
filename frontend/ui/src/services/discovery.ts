@@ -30,6 +30,7 @@ import {
   halkadakiAnahtar,
   halkadaAnahtarVar,
 } from "@/services/config";
+import { deviceConnected } from "@/services/deviceData";
 import { getRemoteUrlForDevice } from "@/services/deviceRegistry";
 import { ipv4Oktetleri, isPrivateHost } from "@/services/apiClient";
 import { korunanFetch, kullaniciBilgisiVar } from "@/services/plainHttpGate";
@@ -111,7 +112,8 @@ export function cihazAdi(): string {
   return (ad || i18n.t("ayarlar.eslesmisCihazlar.varsayilanAd")).slice(0, 64);
 }
 
-export async function exchangeCodeForToken(base: string, code: string): Promise<boolean> {
+/** `onReject` (BG82): cihaz YANIT VERDİ ama kabul etmedi — HTTP durumu nedeni ayırır (403 kod yanlış, 429 çok deneme …). Ağ hatasında çağrılmaz. */
+export async function exchangeCodeForToken(base: string, code: string, onReject?: (status: number) => void): Promise<boolean> {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), HEALTH_TIMEOUT_MS);
@@ -123,7 +125,10 @@ export async function exchangeCodeForToken(base: string, code: string): Promise<
       signal: ctrl.signal,
     });
     clearTimeout(t);
-    if (!res.ok) return false; // 403 yanlış kod / 429 throttle / 404 eski-backend
+    if (!res.ok) { // 403 yanlış kod / 429 throttle / 404 eski-backend
+      onReject?.(res.status);
+      return false;
+    }
     const d = await res.json();
     if (d?.token) {
       await setStoredApiToken(String(d.token));
@@ -251,6 +256,7 @@ async function apply(addr: string, gecersiz?: () => boolean, nesliArtir = false)
     if (yeniAnahtar) await setStoredApiToken(yeniAnahtar); // kalıcı kayıt (bellekteki değer yukarıda atandı)
     await setStoredDeviceId(kimlik, { anahtarSec: false });
     await eskiAnahtariGocEt(toBase(addr), kimlik);
+    deviceConnected(kimlik); // BG90: keşif başka cihaza geçtiyse önceki cihazın kayıtları bırakılır
   }
   return true;
 }

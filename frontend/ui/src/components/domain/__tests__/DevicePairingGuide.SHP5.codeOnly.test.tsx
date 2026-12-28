@@ -7,7 +7,7 @@
  * SONRADAN gelirse (rehber açıkken 401 / 403 sinyali) kutu + ayraç kalkar (geç gelen veri); örnek kod gerçek uzunlukta (`KOD_MAX_UZUNLUK`),
  * metin tek sayı; "Cihaza Bağlan" kod alanının HEMEN altında (ipucundan önce). Gerçek telefon → TELEFONDA-BAK-e (adb karesi).
  */
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: false }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, reconnect: jest.fn(), wsConnected: false }) }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 jest.mock("@/services/netDiag", () => ({ agTanisiYap: async () => ({ durum: "bilinmiyor" }), taniMesaji: () => null }));
 

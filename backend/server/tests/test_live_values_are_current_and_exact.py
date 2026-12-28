@@ -31,6 +31,7 @@ STALE = {
     "kamera_koptu": True,
     "izgara_dogrulanmadi": True,
     "method": "sabit_duzlem",
+    "kedi_var": True,
 }
 
 
@@ -53,6 +54,7 @@ def test_a_new_preparation_starts_without_the_previous_message(monkeypatch, alre
         new = client.get("/api/ai/pro/status").json()
         keys = ("kapiEylem", "kapiEylemKodu", "kapiUyari", "kameraKoptu", "izgaraDogrulanmadi", "method", "localized")
         assert [new[k] for k in keys] == ["", "", "", False, False, "", False]
+        assert (new["catDetected"], new["subjectDetected"]) == (False, False), "önceki hazırlığın 'görünüyor'u kaldı"
         assert new["targets"] == [{"id": 1}], "hedef adayları (AP-B5) silindi"
     finally:
         air._ai_hazirlik_durdur_ic()

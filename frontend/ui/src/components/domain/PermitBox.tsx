@@ -9,8 +9,9 @@
  * yedeği / dosyaIndir ile AYNI ölçüt) uygulanamayan iki yönerge veriyordu ("Telefon ayarlarından…" + "adres çubuğundaki kilit…").
  * Telefon metni yalnız telefonda; masaüstünde Windows gizlilik ayarı + yeniden açma; tarayıcıda (LAN) kilit simgesi ipucu.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Linking, Platform, Text, View } from "react-native";
+import { getRecordingPermissionsAsync } from "expo-audio";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { backendBuMakinede } from "@/services/backendPlace";
@@ -23,8 +24,27 @@ export function useIzinRed() {
   return { red, reddet: setRed, kapat: () => setRed(null) };
 }
 
+/** Mikrofon izni verilmiş mi — soramıyorsa (eski tarayıcı) null. */
+async function mikrofonIzni(): Promise<boolean | null> {
+  try {
+    return (await getRecordingPermissionsAsync()).granted;
+  } catch {
+    return null;
+  }
+}
+
+/** İzin istenmeden önce tek satır neden. Kamerada çağıran, izin varken çizmez; mikrofonda izin durumu burada okunur (K-b22 #18: izin çoktan
+ *  verilmişken de her açılışta "izin istenir" yazıyordu). Kayıt bitince satır yeniden kurulur → yeni verilen izin de görülür. */
 export function IzinNedeni({ tur }: { tur: IzinTuru }) {
   const { t } = useTranslation();
+  const [gerekli, setGerekli] = useState(tur === "kamera");
+  useEffect(() => {
+    if (tur === "kamera") return undefined;
+    let iptal = false;
+    void mikrofonIzni().then((verildi) => { if (!iptal) setGerekli(verildi !== true); });
+    return () => { iptal = true; };
+  }, [tur]);
+  if (!gerekli) return null;
   return (
     <Text testID={`izin-nedeni-${tur}`} style={{ color: colors.textMuted, fontSize: typography.small, marginTop: spacing.xs }}>
       {tur === "mikrofon" ? t("ai.izin.mikrofonNeden") : t("ai.izin.kameraNeden")}

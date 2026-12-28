@@ -22,7 +22,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
@@ -103,6 +103,22 @@ describe("UX-118 · analiz beklemesi: süre beklentisi + ilerleme çubuğu", () 
     expect(u.queryAllByText("Değerlendiriliyor…")).toHaveLength(0);
     jest.useRealTimers();
   });
+
+  it.each([[true, "Birkaç dakika sürebilir · 150 sn geçti", "50%"], [false, "Genelde 5–30 sn sürer · 150 sn geçti", "95%"]])(
+    "KRİTİK (K-b22 #4): patolojide ısı haritası %s → '%s', çubuk %s", async (harita, ipucu, oran) => {
+      jest.useFakeTimers();
+      mockMode = "researcher";
+      (global.fetch as jest.Mock).mockImplementation(() => new Promise(() => {}));
+      const u = render(<Ekran />);
+      fireEvent.press(u.getAllByLabelText("Böbrek Patoloji")[0]);
+      if (harita) fireEvent.press(u.getByText(/Isı haritası üret/));
+      await act(async () => { fireEvent.press(u.getAllByText("Galeriden Seç")[0]); });
+      await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
+      await act(async () => { jest.advanceTimersByTime(150_000); });
+      expect(u.queryByText(ipucu)).not.toBeNull();
+      expect(dolgu(u)).toBe(oran);
+      jest.useRealTimers();
+    });
 
   it("İngilizce ipucu", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });

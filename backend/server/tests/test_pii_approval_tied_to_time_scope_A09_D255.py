@@ -123,11 +123,6 @@ def test_KRITIK_onay_SURE_SAYI_ve_KIMLIKLE_kayda_gecer_iz_sureyi_tasir(o):
     assert (d["approvedDays"], d["approvedCount"]) == (1825, 1), d
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
-)
 def test_KRITIK_arayuz_fiksturu_GERCEK_bayat_onay_yanitiyla_AYNI(o):
     """Arayüz yarısı (`screens/__tests__/retentionPiiOk.D255.web.test.tsx`) bu GERÇEK yanıtı okur: 2.4.3'te 365 gün
     onaylıydı, süre sabit 5 yıl oldu → onaysız, 1 bekleyen, eski onay 365 günlüktü. Bayatlarsa KIRMIZI; yenilemek: `D255_FIKSTUR_YAZ=1` (S-A2.5)."""

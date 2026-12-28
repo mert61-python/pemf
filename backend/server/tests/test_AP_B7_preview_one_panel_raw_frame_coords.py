@@ -11,7 +11,7 @@ import pytest
 
 def _hat(paneller):
     class _Hat:
-        def render_panels(self, ctx, result, lang=None):
+        def render_panels(self, ctx, result, lang=None, only=None):
             return paneller
 
     return _Hat()

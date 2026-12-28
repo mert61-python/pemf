@@ -47,6 +47,8 @@ import {
   kurAiHub, metinVar, Sahne,
 } from "./aiHubRig";
 
+import { forgetDeviceData } from "@/services/deviceData";
+
 const SAHIP = "sahip@ev.com";
 const FGS = { status: "success", detected: true, fgs_total: 1, pain_level: "Mild", raw_fgs: { action_units: {} },
   action_units: {}, hw_status: "idle", hw_params: {} };
@@ -81,6 +83,23 @@ it("KRİTİK C2-1.9a: hekim Yüz Ağrısı (visionCache) — Mia → Pamuk: Mia'
   if (metinVar("Değerlendir")) await s.metneTikla("Değerlendir");
   expect(await gidenDosyaIcerikleri("/ai/vision/landmark")).toEqual(["MIA"]); // Mia'nın görüntüsü Pamuk için GİTMEDİ
   expect(aiLogGovdeleri().map((g) => g.patient_id)).toEqual(["u-mia"]);
+});
+
+it("KRİTİK (BG90 · DA-57): başka cihaza geçilince AYNI numaralı hastada önceki cihazın sonucu durmaz", async () => {
+  const HASTALAR = [{ id: "7", name: "Mia", operator_email: SAHIP, species: "Kedi" }];
+  await kurAiHub(s, { mod: "veterinarian", hastalar: HASTALAR, ozel: yanitlar });
+  await hastaSec(s, "Mia");
+  await s.metneTikla("Hastalık");
+  await s.metneTikla("İştah Kaybı");
+  await s.metneTikla("Kusma");
+  await s.metneTikla("Belirtileri değerlendir");
+  expect(s.metin()).toContain("Gastroenterit"); // ARA
+  forgetDeviceData();
+  await hastaSec(s, "Mia");
+  await ciftTikKorumasiniBekle(s);
+  if (!metinVar("Belirtileri değerlendir")) await s.metneTikla("Hastalık");
+  expect(metinVar("Belirtileri değerlendir")).toBe(true);
+  expect(s.metin()).not.toContain("Gastroenterit");
 });
 
 it("KRİTİK C2-1.9b: AYNI ADLI iki hayvan — Mia (Kedi) → Mia (Köpek): Hastalık sonucu ikinciye geçmez", async () => {

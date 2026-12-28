@@ -24,6 +24,7 @@ import { Lock } from "lucide-react-native";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { emitToast } from "@/services/toastBridge";
+import type { EstopMandali } from "@/types/domain";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
@@ -43,6 +44,7 @@ export function mandalNedeni(neden?: string): string {
   if (n === "manual") return i18n.t("guvenlik.mandal.neden.manual");
   // 2026-10-18: launcher kapanışı (`/api/hardware/kapanis_durdur`) — diske YALNIZ bobin çalışırken / seans sürerken yazılır.
   if (n === "uygulama_kapanisi") return i18n.t("guvenlik.mandal.neden.uygulamaKapanisi");
+  if (n === "cikista_durdurma") return i18n.t("guvenlik.mandal.neden.cikista"); // BG91: çıkarken / profil değiştirirken
   if (n === "stm_disconnected") return i18n.t("guvenlik.mandal.neden.stmKopusu");
   if (n === "stm_komut_reddi") return i18n.t("guvenlik.mandal.neden.komutReddi");
   if (n === "stm_watchdog_timeout") return i18n.t("guvenlik.mandal.neden.watchdog");
@@ -71,6 +73,19 @@ export function mandalEylemi(neden?: string, eylem?: string, eylemler?: Partial<
   return "";
 }
 
+/** Bandın metni (neden · ne yapılacağı · kilidi aç). BG67: başlatma penceresi de AYNI metni gösterir (`services/latchNotice`). */
+export function mandalGovdesi(mandal: EstopMandali): string {
+  const eylem = mandalEylemi(mandal.neden, mandal.eylem, mandal.eylemler);
+  // Eylem metni "Sıfırla" adımını ZATEN söylüyorsa (duty reddi, Y74) bant onu ikinci kez yazmaz.
+  // 13 §2-d: sunucu METNİNE göre dallanma YOK — makine-okur alan (`eylemSifirlaSoyler`) önce; alan yoksa (eski sunucu) eski metin eşleşmesi.
+  const sifirlaSoylendi = typeof mandal.eylemSifirlaSoyler === "boolean" ? mandal.eylemSifirlaSoyler : /Sıfırla/.test(eylem);
+  return i18n.t("guvenlik.mandal.altMetin", {
+    neden: mandalNedeni(mandal.neden),
+    eylem: eylem ? eylem + " " : "",
+    sonuc: sifirlaSoylendi ? i18n.t("guvenlik.mandal.sifirlamaBaslatmaz") : i18n.t("guvenlik.mandal.onceSifirla"),
+  });
+}
+
 export function EstopLatchBand() {
   const { t } = useTranslation();
   const { snapshot, connectionQuality } = useLiveData();
@@ -89,10 +104,6 @@ export function EstopLatchBand() {
       </View>
     );
   }
-  const eylem = mandalEylemi(mandal.neden, mandal.eylem, mandal.eylemler);
-  // Eylem metni "Sıfırla" adımını ZATEN söylüyorsa (duty reddi, Y74) bant onu ikinci kez yazmaz.
-  // 13 §2-d: sunucu METNİNE göre dallanma YOK — makine-okur alan (`eylemSifirlaSoyler`) önce; alan yoksa (eski sunucu) eski metin eşleşmesi.
-  const sifirlaSoylendi = typeof mandal.eylemSifirlaSoyler === "boolean" ? mandal.eylemSifirlaSoyler : /Sıfırla/.test(eylem);
 
   const sifirla = async () => {
     const onay = await platformConfirm(
@@ -122,11 +133,7 @@ export function EstopLatchBand() {
           {/* 1-C inceleme i3-F-2: "Bobinler durduruldu" GÜVENCESİ yazılmaz — mandal iletisi teyit taşımaz, E-stop teyitsiz
               bitebilir (kablo çıkık / ölü gönderici). Bant EYLEM söyler. */}
           <Text style={styles.alt}>
-            {t("guvenlik.mandal.altMetin", {
-              neden: mandalNedeni(mandal.neden),
-              eylem: eylem ? eylem + " " : "",
-              sonuc: sifirlaSoylendi ? t("guvenlik.mandal.sifirlamaBaslatmaz") : t("guvenlik.mandal.onceSifirla"),
-            })}
+            {mandalGovdesi(mandal)}
           </Text>
         </View>
       </View>

@@ -31,7 +31,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 // Her test FARKLI hasta id'si alır → ekranın KENDİ resetAiCachesForOwner mekanizması
 // modül-seviyesi cache'leri temizler (moduleCache testler arası sızıyordu — ölçüldü;
@@ -101,8 +101,8 @@ describe("UX-047 · yara kapanma terimleri + araştırma notu", () => {
     fetchYaniti(TAM_YANIT);
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => u.getByText("%29.3"));
-    expect(u.queryByText("Ort. boşluk")).not.toBeNull();
-    expect(u.queryByText("En geniş boşluk")).not.toBeNull();
+    expect(u.queryByText("ORT. BOŞLUK")).not.toBeNull();
+    expect(u.queryByText("EN GENİŞ BOŞLUK")).not.toBeNull();
     expect(u.queryByText("Boşluk alanı 1.0422 mm² · kaplama 0.47 · skor 0.61")).not.toBeNull();
     expect(u.queryAllByText(/cihaz:|cuda|coverage|Gap|gap\b/)).toHaveLength(0);
     expect(u.queryByText("Bindirme")).not.toBeNull();

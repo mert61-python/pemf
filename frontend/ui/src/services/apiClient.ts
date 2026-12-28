@@ -1,12 +1,14 @@
 // Author: mertaygn, cglrgrkn
 import { serviceConfig } from "@/services/config";
+import { activeProfile, setActiveProfile } from "@/services/activeProfile";
 import { Alert, Platform } from "react-native";
 import { emitToast } from "@/services/toastBridge";
 import { uygulamaIciOnay } from "@/services/okBridge";
 import { etkinDilDegeri } from "@/i18n/state";
 import i18n from "i18next";
 import { isCleartextAllowed, isPrivateHost } from "@/services/plainHttpGate";
-import { kimlikKarariniIsle, okumaKarari, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tourGateway";
+import { baslatmaIzle, kimlikKarariniIsle, okumaKarari, tanitimDurdurmaTeyitsiz, tanitimGecidiAcik, tanitimGecidiNesli, yazmaKarari } from "@/services/tourGateway";
+import { durdurmaOnaylandi } from "@/services/stopConfirm";
 import { eslesmeGerekli, eslesmemisRetKaydet, eslesmemisSonRet, eslesmemisYanitMi } from "@/services/pairingState";
 // D3.39: düz-HTTP kapısı tek kaynak `duzHttpKapisi` — eski içe aktaranlar için buradan da dışa aktarılır.
 export {
@@ -30,25 +32,28 @@ export function platformAlert(title: string, message: string) {
   }
 }
 
+/** `tehlikeli` (TG 3): geri alınamaz silme / maskeleme — onay düğmesi kırmızı çizilir. */
+export interface OnaySecenekleri { tehlikeli?: boolean }
+
 /** Web-güvenli onay diyaloğu. INC-A-69 (1): onay yalnız SORULDUĞU kipte geçerlidir — pencere açıkken tanıtım açıldı / kapandıysa yanıt
  *  ne olursa olsun `false` (yerli Alert dışarıdan kapatılamaz; örnek ekranın "Tümünü Sil" onayı gerçek hastaları silerdi). */
-export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla")): Promise<boolean> {
+export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla"), secenek: OnaySecenekleri = {}): Promise<boolean> {
   const nesil = tanitimGecidiNesli();
-  return (await onaySor(title, message, confirmLabel)) && nesil === tanitimGecidiNesli();
+  return (await onaySor(title, message, confirmLabel, secenek.tehlikeli === true)) && nesil === tanitimGecidiNesli();
 }
 
 /** Alert.alert çoklu-buton web'de tetiklenmez. YH-A4: web'de önce UYGULAMA İÇİ pencere (İptal / Esc → false); sağlayıcı takılı değilse
  *  window.confirm'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
-function onaySor(title: string, message: string, confirmLabel: string): Promise<boolean> {
+function onaySor(title: string, message: string, confirmLabel: string, tehlikeli: boolean): Promise<boolean> {
   if (Platform.OS === "web") {
-    const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay" });
+    const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", tehlikeli });
     if (icte) return icte;
     return Promise.resolve(typeof window !== "undefined" ? window.confirm(`${title}\n\n${message}`) : false);
   }
   return new Promise((resolve) => {
     Alert.alert(title, message, [
       { text: i18n.t("ortak.iptal"), style: "cancel", onPress: () => resolve(false) },
-      { text: confirmLabel, style: "destructive", onPress: () => resolve(true) },
+      { text: confirmLabel, style: tehlikeli ? "destructive" : "default", onPress: () => resolve(true) },
     ]);
   });
 }
@@ -145,29 +150,31 @@ function tanitimdaYapilmaz<T>(fallback: T, opts?: ApiOpts): T {
 /** INC-A-76 (2): sunucunun kimlik kararı bu adres + anahtara aittir (`tourGateway.kimlikKarariniIsle`). */
 const istemciKimligi = (): string => `${serviceConfig.apiBaseUrl}|${serviceConfig.apiToken}`;
 
-/** Uygulama açıldığından beri ağa durdurma dışında bir POST çıktı mı (gerçekte bir şey başlatmış olabilir). */
-let yazmaCikti = false;
-/** INC-A-76 (1): düz-HTTP kapısının engellediği istemci (tarayıcı arayüzü makine adıyla açtı) gerçekte bir şey BAŞLATAMAZ; kimlik isteyen
- *  hiçbir isteği ağa çıkmadığından sunucunun reddi de öğrenilemez → örnek Durdur örnekte kalır, başkasının süren seansını bitirmez.
- *  Kanıt yoksa (daha önce ağa yazma çıktı, adres sonradan değişti) `false`: durdurma gider. ACİL DURDUR ve gerçek Durdur buraya GELMEZ. */
-const gercekteBaslatmaOlamaz = (): boolean => !yazmaCikti && !isCleartextAllowed(serviceConfig.apiBaseUrl);
-
-/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz. Sunucunun reddettiği (eşleşmemiş)
- *  telefonda buraya GELİNMEZ (INC-A-73: `/session/stop` anahtarsız çalışır, cihazda süren seansı bitirirdi). Yanıtı EKRANA YANSIMAZ (kart
- *  bağlı değilken örnek Durdur yanlış uyarı açmaz). Ö.4-Y8: STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki
- *  çağrılar gibi 8 sn'de bırakılır. */
+/** Kontrol'ün Durdur'u iki istek yollar (seans + bobinler): ikisi de doğrulanmazsa uyarı BİR kez çıkar. */
+let sonTeyitsizUyari = -Infinity;
+/** INC-A-69 (2): örnek seansın durdurması gerçek sunucuya da gider — gerçekte başlamış işte yutulmaz (ne zaman: `yazmaKarari`). Ö.4-Y8:
+ *  STOP düz-HTTP kapısına bağlanmaz. INC-A-74 (1): yanıtsız cihazda istek öteki çağrılar gibi 8 sn'de bırakılır.
+ *  DA-33: çağıran örnek yanıtı gördüğü için gerçek yanıtı BURASI okur — durduğu doğrulanmazsa tanıtım kapanır ve gerçek uyarı çıkar. */
 async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<void> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  let yanitGeldi = false;
   try {
-    await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
+    const yanit = await fetch(`${serviceConfig.apiBaseUrl}${path}`, {
       method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body), signal: ctrl.signal,
     });
+    yanitGeldi = true;
+    if (yanit.ok && durdurmaOnaylandi(await yanit.json())) return;
   } catch {
-    /* bağlantı yok / yanıt gelmedi — örnek seans zaten bitti; gerçek kartın durumu canlı veriden izlenir */
+    /* bağlantı yok / yanıt gelmedi / gövde okunamadı → doğrulanmadı */
   } finally {
     clearTimeout(timer);
   }
+  tanitimDurdurmaTeyitsiz();
+  if (Date.now() - sonTeyitsizUyari < REQUEST_TIMEOUT_MS) return;
+  sonTeyitsizUyari = Date.now();
+  platformAlert(i18n.t("kontrol.ekran.durdurmaOnaylanamadi"),
+    yanitGeldi ? i18n.t("kontrol.ekran.durdurmaOnaylanamadiGovde") : i18n.t("seans.denetim.sunucuyaUlasilamadi"));
 }
 
 /** AI çıkarım uçları için zaman aşımı — ilk çağrıdaki model yükleme + JIT derlemesini kapsar. */
@@ -249,10 +256,7 @@ export function setOperatorToken(token: string | null): void {
  * bu yüzden güvenli-taban kapısına bağlı değildir.
  */
 export const PROFIL_BASLIGI = "X-PEMF-Profil";
-let _profilBasligi: string | null = null;
-export function setProfilBasligi(profil: string | null): void {
-  _profilBasligi = profil || null;
-}
+export const setProfilBasligi = setActiveProfile;
 
 /**
  * ARAYÜZ DİLİ (I18N · Y157–Y161): `X-PEMF-Dil: tr|en` HER istekte — sunucu iletileri, PDF ve AI metinleri bu dilde döner
@@ -330,7 +334,7 @@ export function authHeaders(): Record<string, string> {
     ...(_operatorToken && isSafeBackendBase(serviceConfig.apiBaseUrl)
       ? { "X-PEMF-Operator": _operatorToken } : {}),
     // SG.G1 / G2: etkin profil (bkz. setProfilBasligi) — görünüm ayrımı, kimlik değil.
-    ...(_profilBasligi ? { [PROFIL_BASLIGI]: _profilBasligi } : {}),
+    ...(activeProfile() ? { [PROFIL_BASLIGI]: activeProfile() as string } : {}),
     // I18N: etkin arayüz dili (bkz. DIL_BASLIGI) — her istekte.
     [DIL_BASLIGI]: etkinDilDegeri(),
   };
@@ -491,7 +495,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
   const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true, istemci);
   if (tanitim) {
     if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);
-    if (tanitim.gercegeDe && !gercekteBaslatmaOlamaz()) void durdurmayiGercegeDeYolla(path, body);
+    if (tanitim.gercegeDe) void durdurmayiGercegeDeYolla(path, body);
     return tanitim.deger as T;
   }
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
@@ -499,7 +503,8 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
     return fallback;
   }
-  if (opts?.durdurma !== true) yazmaCikti = true;
+  const baslatmaBitti = opts?.durdurma === true ? null : baslatmaIzle(path);
+  let durumKodu: number | undefined;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts?.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const kusak = _hesapKusagi; // CH1
@@ -515,7 +520,8 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       body: JSON.stringify(body),
       signal: ctrl.signal,
     });
-    kimlikKarariniIsle(path, response.status, istemci);
+    durumKodu = response.status;
+    kimlikKarariniIsle(path, durumKodu, istemci);
     if (kusak !== _hesapKusagi) return fallback; // CH1: hesap değişti — eski hesabın yanıtı ATILIR
     if (!response.ok) {
       console.error(`API POST Hatası [${response.status}]: ${url}`);
@@ -590,5 +596,6 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     return fallback;
   } finally {
     clearTimeout(timer);
+    baslatmaBitti?.(durumKodu); // yanıtsız kaldıysa kod yok → başlatmış olabilir
   }
 }

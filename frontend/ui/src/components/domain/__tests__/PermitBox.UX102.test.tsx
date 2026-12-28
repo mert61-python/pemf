@@ -4,6 +4,8 @@
  *  "Telefon ayarları" / "adres çubuğu" DEMEZ (ikisi de orada yok) → Windows gizlilik ayarı; tarayıcı (LAN) → kilit simgesi ipucu. */
 let mockYerel = true;
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => mockYerel }));
+const mockMikrofonOku = jest.fn(async (): Promise<unknown> => ({ granted: false }));
+jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: () => mockMikrofonOku() }));
 import React from "react";
 import { Linking, Platform } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -61,8 +63,29 @@ describe("PermitBox", () => {
     expect(u.queryByText(/Windows|adres çubuğu/)).toBeNull();
   });
 
-  it("neden satırları iki tür için", () => {
-    expect(render(<IzinNedeni tur="mikrofon" />).queryByText(/mikrofon izni istenir/)).not.toBeNull();
+  it("KRİTİK SIRA (K-b22 #18): mikrofon nedeni durum okunana dek ve izin VERİLMİŞKEN yok; izin yoksa ya da okunamıyorsa var", async () => {
+    let coz!: (v: unknown) => void;
+    mockMikrofonOku.mockImplementationOnce(() => new Promise((r) => { coz = r; }));
+    const u = render(<IzinNedeni tur="mikrofon" />);
+    expect(u.queryByTestId("izin-nedeni-mikrofon")).toBeNull();
+    await act(async () => { coz({ granted: true }); });
+    expect(u.queryByTestId("izin-nedeni-mikrofon")).toBeNull();
+    for (const oku of [async () => ({ granted: false }), async () => { throw new Error("desteklenmiyor"); }]) {
+      mockMikrofonOku.mockImplementationOnce(oku);
+      const v = render(<IzinNedeni tur="mikrofon" />);
+      await act(async () => {});
+      expect(v.queryByText(/mikrofon izni istenir/)).not.toBeNull();
+      v.unmount();
+    }
+  });
+
+  it("mikrofon durumu ekran kapandıktan SONRA gelirse yazılmaz; kamera nedeni hemen çizilir (izni çağıran bilir)", async () => {
+    let coz!: (v: unknown) => void;
+    mockMikrofonOku.mockImplementationOnce(() => new Promise((r) => { coz = r; }));
+    const hata = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    render(<IzinNedeni tur="mikrofon" />).unmount();
+    await act(async () => { coz({ granted: false }); });
+    expect(hata).not.toHaveBeenCalled();
     expect(render(<IzinNedeni tur="kamera" />).queryByText(/kamera izni istenir/)).not.toBeNull();
   });
 });

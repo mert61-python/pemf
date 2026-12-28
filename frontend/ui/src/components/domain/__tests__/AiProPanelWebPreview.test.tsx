@@ -82,8 +82,9 @@ it("KRİTİK: /status catDetected:true → şerit WS olmadan da 'Hayvan görün�
 });
 
 it("KRİTİK: WS önizleme karesi (preview) gelince kutu GÖRÜNTÜ gösterir", async () => {
-  mockVision = { imageBase64: "AAAA", preview: true, detected: false, catDetected: false };
   const u = await baslat();
+  mockVision = { imageBase64: "AAAA", preview: true, detected: false, catDetected: false };
+  await poll(u);
   expect(u.queryByText("AI Pro durdu.")).toBeNull();
   expect(u.queryByText(/Sunucu kamerası açılıyor/)).toBeNull();
 });

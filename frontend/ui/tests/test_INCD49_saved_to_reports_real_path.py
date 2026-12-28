@@ -26,7 +26,7 @@ def test_KRITIK_INCD49_raporlara_kaydedildi_iletisi_GERCEK_yolu_soyler_TR_EN():
         yer = f"{kabuk['menu']['gecmis']} › {kabuk['gecmis']['seanslar']}"
         assert yer in m, f"{dil}: menü yolu ({yer}) yok: {m!r}"
         assert seans["gecmis"]["disaAktar"] in m, f"{dil}: menü düğmesi ({seans['gecmis']['disaAktar']}) yok: {m!r}"
-        assert seans["gecmis"]["raporKlasoru"] in m, f"{dil}: klasör satırı yok: {m!r}"
+        assert seans["indir"]["klasoruAc"] in m, f"{dil}: klasör satırı yok: {m!r}"
         assert "{{ad}}" in m, f"{dil}: dosya adı yer tutucusu yok: {m!r}"
         for eski in ("Seans Geçmişi", "Session History"):
             assert eski not in m, f"{dil}: eski menü adı ({eski}) duruyor: {m!r}"

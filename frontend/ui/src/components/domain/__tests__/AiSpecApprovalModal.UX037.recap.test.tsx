@@ -6,14 +6,13 @@
  * SÖZLEŞME: araştırmada özet — tek sayı "Hedefte ≈ X mT (istenen Y mT)" + odak satırı (✓ / ⚠ zayıf + EYLEM "Hedefte en yüksek alanı dene");
  * bobin duty / faz TEK satır (değerler sürüşten önce görünür KALIR); hesap ayrıntısı (doz ± pay, beklenen / tavan, çevre, kaynak, iki kip,
  * amaç seçici, konum, rozet, tam tablo) "Ayrıntılar ▸"da. Konum ESKİYKEN "Konumu tazele" özet kipinde de görünür. Onay kapısı AYNEN.
- * KARŞIT: kedi önerisi AYNEN (her satır görünür); FocusSummary tek başına AYNEN. Y556: onay işi 1 tık AYNEN (Onayla); kaydırma azalır.
+ * KARŞIT: kedi önerisi AYNEN (her satır görünür). Y556: onay işi 1 tık AYNEN (Onayla); kaydırma azalır.
  */
 import { fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import React from "react";
 
 import { AiSpecApprovalModal } from "../AiSpecApprovalModal";
-import { FocusSummary } from "../aipro/FocusSummary";
 
 const KIPLER = {
   odakli: { doz_mT: 1.16, beklenen_mT: 1.07, tavan_mT: 1.45, cevre_mT: 1.19, oran: 0.9 },
@@ -179,11 +178,11 @@ it("KARŞIT: kedi önerisi AYNEN — Ayrıntılar düğmesi yok, tablo ve doz sa
   expect(u.queryByTestId("odak-hedefte")).toBeNull();
 });
 
-it("KARŞIT: FocusSummary tek başına AYNEN — özet satırları yok, ayrıntı satırları görünür", () => {
-  const u = render(<FocusSummary odak={FANTOM_ODAK as never} onYenidenHesapla={jest.fn()} />);
+it("KARŞIT: kedi önerisinde (özet kipi yok) odağı zayıf plan — özet satırları yok, ayrıntı satırları görünür", () => {
+  const u = ac({ model: "kedi", odak: FANTOM_ODAK });
   expect(u.queryByTestId("odak-hedefte")).toBeNull();
   expect(u.queryByTestId("odak-en-yuksek-dene")).toBeNull();
-  expect(u.getByTestId("odak-odak-yok").props.children).toContain("komşu kuyular"); // tek başına çizimde metin AYNEN
+  expect(u.getByTestId("odak-odak-yok").props.children).toContain("komşu kuyular"); // özet kipi yokken metin AYNEN
   expect(u.getByTestId("odak-amac-odakli")).toBeTruthy();
 });
 

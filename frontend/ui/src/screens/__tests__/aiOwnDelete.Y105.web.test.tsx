@@ -93,15 +93,18 @@ async function kur(mod: UserMode, oturum: string, operatorler: SahteOperator[]) 
 const silmeler = () => kayit.filter((k) => k.yontem === "POST" && k.yol === "/ai/log/delete_all");
 
 describe("Y105 — operatörsüz cihazda 'kendi geçmişimi sil' sahipsiz eski kayıtları da siler", () => {
-  it.each(["pet_owner", "veterinarian"] as UserMode[])(
-    "KRİTİK (%s, operatörsüz cihaz): onay 'kendi ve sahipsiz (eski)' der; istek oturum kimliğiyle gider",
-    async (mod) => {
+  it.each([
+    ["pet_owner", "AI analiz kayıtlarınızın TAMAMI (kimin yaptığı yazılmamış eski kayıtlar dahil)"], // BG43: ev sahibinin sözüyle
+    ["veterinarian", "Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI"],
+  ] as [UserMode, string][])(
+    "KRİTİK (%s, operatörsüz cihaz): onay sahibi yazılmamış eski kayıtların da gideceğini söyler; istek oturum kimliğiyle gider",
+    async (mod, kapsam) => {
       await kur(mod, "sahip@ev.com", []);
       if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
       await s.tikla("Kendi AI analiz geçmişimi sil");
       await s.bosalt(10);
       expect(onaylar.length).toBe(1);
-      expect(onaylar[0]).toContain("Kendi ve sahipsiz (eski) AI analiz kayıtlarınızın TAMAMI");
+      expect(onaylar[0]).toContain(kapsam);
       const t = silmeler();
       expect(t.length).toBe(1);
       expect(t[0].govde).toMatchObject({ confirm: "DELETE_ALL", operator_email: "sahip@ev.com", all_operators: false });

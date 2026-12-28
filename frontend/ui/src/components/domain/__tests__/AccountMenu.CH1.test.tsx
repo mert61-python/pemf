@@ -61,8 +61,8 @@ beforeEach(() => {
   };
 });
 
-const ciz = (onTumundenCik = jest.fn()) => ({
-  u: render(<AccountMenu visible onClose={jest.fn()} onTumundenCik={onTumundenCik} />),
+const ciz = (onTumundenCik = jest.fn(), kip?: React.ComponentProps<typeof AccountMenu>["kip"]) => ({
+  u: render(<AccountMenu visible onClose={jest.fn()} onTumundenCik={onTumundenCik} kip={kip} />),
   onTumundenCik,
 });
 const pasif = (el: any) => el.props.accessibilityState?.disabled === true || el.props["aria-disabled"] === true;
@@ -154,4 +154,26 @@ it("KARŞIT tek kullanıcılı cihaz (kayıtlı hekim yok): geçişte kilitlenec
   await act(async () => { fireEvent.press(u.getByLabelText("b@klinik.com hesabına geç")); });
   expect(mockOp.lock).not.toHaveBeenCalled();
   expect(mockAuth.hesabaGec).toHaveBeenCalledWith("b@klinik.com");
+});
+
+// BG45: pencere hayvan sahibine jeton, abonelik ve PIN anlatıyor; araştırmada olmayan "Hekim Değiştir" düğmesini söylüyordu.
+describe("BG45 — açıklama profile göre", () => {
+  const aciklama = (kip?: React.ComponentProps<typeof AccountMenu>["kip"]) =>
+    String(ciz(undefined, kip).u.getByTestId("hesap-menusu-aciklama").props.children);
+
+  it("hayvan sahibi: yalnız hesabın ne olduğu ve geçiş", () => {
+    const m = aciklama("pet_owner");
+    expect(m).toMatch(/giriş yaptığınız e-posta/);
+    expect(m).not.toMatch(/jeton|abonelik|PIN|hekim|kişiler/i);
+  });
+
+  it("araştırmacı: kendi düğmesinin adı söylenir", () => {
+    const m = aciklama("researcher");
+    expect(m).toContain('araştırmacılar arasında geçmek için "Araştırmacı Değiştir (bu cihaz)"');
+    expect(m).not.toMatch(/hekim/i);
+  });
+
+  it.each([["veterinarian" as const], [null], [undefined]])("klinik / profil henüz bilinmiyor (%s): hekim adıyla", (kip) => {
+    expect(aciklama(kip)).toContain('hekimler arasında geçmek için "Hekim Değiştir (bu cihaz)"');
+  });
 });

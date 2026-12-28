@@ -151,6 +151,4 @@ def test_DY2_kod_kumesi_arayuz_ve_sunucu_eslemesinde_AYNI():
     ts = (kok() / "frontend/ui/src/utils/sessionValueTag.ts").read_text(encoding="utf-8")
     for kod in api.ACIL_DURDURMA_NEDENLERI.values():
         assert DURDURMA_NEDENLERI[kod] == f"seans.durdurmaNedeni.{kod}"
-        # BG67 / BG91: arayüz eşi DS3'te (frontend/ui DS2'ye kapalı) — bağı `test_i18n_key_K3.py` ARAYUZ_KALANI tutar.
-        if kod not in {"kart_reddetti", "cikista"}:
-            assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"
+        assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"

@@ -56,24 +56,25 @@ afterEach(async () => {
 describe("UX-078 — 'Teşhis' yerine 'Yapay zekâ ile ön değerlendirme'", () => {
   it("veteriner hub başlığı + hastalık düğmesi; 'Teşhis' / 'Tanı Modülleri' YOK", () => {
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("Yapay zekâ ile ön değerlendirme")).not.toBeNull();
+    expect(u.queryByText("Bir modül seçin")).not.toBeNull(); // K-b22 #21: sayfa başlığı adı zaten söylüyor
     fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
     expect(u.queryAllByText("Belirtileri değerlendir")).toHaveLength(1);
     expect(u.queryAllByText(/Teşhis|Tanı Modülleri/)).toHaveLength(0);
   });
 
-  it("ev sahibi: başlık 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir'; 'Akıllı Teşhis' YOK", () => {
+  it("ev sahibi: kart ekran adını yinelemez (K-b22 #21), ne yapılacağını söyler; 'Akıllı Teşhis' YOK", () => {
     mockMode = "pet_owner";
     const u = render(<AiHubScreen />);
-    expect(u.queryAllByText(/Yapay zekâ ile ön değerlendirme/).length).toBeGreaterThan(0);
+    expect(u.queryAllByText(/Dostunuzun fotoğrafını çekin, yapay zekâ/).length).toBeGreaterThan(0);
+    expect(u.queryAllByText("Yapay zekâ ile ön değerlendirme")).toHaveLength(0);
     // foto kartının "Değerlendir" düğmesi fotoğraf seçilince görünür (E08 / D269 web testleri basar)
     expect(u.queryAllByText(/Teşhis/)).toHaveLength(0);
   });
 
-  it("İngilizce: 'AI preliminary assessment' (K-4 sözlüğü, INC-B-7) + 'Evaluate'; 'Diagnos' YOK", async () => {
+  it("İngilizce: 'Choose a module' + 'Evaluate'; 'Diagnos' YOK", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
-    expect(u.queryByText("AI preliminary assessment")).not.toBeNull();
+    expect(u.queryByText("Choose a module")).not.toBeNull();
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
     expect(u.queryAllByText("Evaluate signs")).toHaveLength(1);
     expect(u.queryAllByText(/Diagnos/)).toHaveLength(0);

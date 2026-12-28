@@ -1,15 +1,17 @@
 // Author: mertaygn, cglrgrkn
 /**
- * SHP-22 (D:G6a) — İzin kartı (izin İLK seansta, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
+ * SHP-22 (D:G6a) — İzin kartı (izin bobinler DURURKEN, NEDENİ söylenerek; sistem penceresi YALNIZ "İzin ver"le) + Bildirimler kartı (kanal
  * anahtarları; Güvenlik kapatılınca KRİTİK uyarı TR + EN; "2 dk kala" Seans kapalıyken pasif). Ekrana bağlantı: SettingsBolumleri.SHP22.
  */
+let mockHizmetVar = false;
+jest.mock("../../../../modules/session-watch", () => ({ ...jest.requireActual("../../../../modules/session-watch"), sessionWatchSupported: () => mockHizmetVar }));
 let mockCanli: Record<string, unknown> | null = null;
 jest.mock("@/context/LiveDataContext", () => {
   const asil = jest.requireActual("@/context/LiveDataContext");
   return { ...asil, useLiveData: () => mockCanli ?? asil.useLiveData() };
 });
 import React from "react";
-import { AppState, Linking } from "react-native";
+import { AppState, Linking, Text } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
@@ -20,6 +22,8 @@ import type { ExpoBildirimModulu } from "@/services/noticeBridge";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 import i18n from "i18next";
+import trBildirim from "@/i18n/tr/notice.json";
+import enBildirim from "@/i18n/en/notice.json";
 
 const depo = { setItem: async () => undefined };
 function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { granted: true, status: "granted" }) {
@@ -30,8 +34,10 @@ function mod(durum: Record<string, unknown>, istek: Record<string, unknown> = { 
   } as unknown as ExpoBildirimModulu & { requestPermissionsAsync: jest.Mock };
 }
 
+// DA-24 (INC-D-83 DG-2 / GUV-1): kart bobinlerin durduğunu BİLMEDEN düğme çizmez → buradaki sınamalar bağlı, duran kartla koşar (kopuk hâl: INCD81).
 beforeEach(async () => {
-  mockCanli = null;
+  mockHizmetVar = false;
+  mockCanli = { wsConnected: true, haveRealData: true, snapshot: { stm: "online", coils: [] } };
   await AsyncStorage.clear();
 });
 afterEach(async () => {
@@ -170,8 +176,8 @@ describe("NoticesCard", () => {
     const uyari = u.getByTestId("bildirim-guvenlik-kapali-uyari");
     expect(uyari.props.children).toBe(
       d === "tr"
-        ? "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse ya da kart bağlantısı koparsa bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
-        : "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted or the board connection drops, this phone will not be notified. Warnings appear only in the in-app bell.",
+        ? "Güvenlik bildirimleri kapalı: ACİL DURDUR uygulanırsa, durdurma doğrulanamazsa, seans kesilirse, kart bağlantısı koparsa ya da yeni bir telefon eşleşirse bu telefona haber gelmez. Uyarılar yalnız uygulama içindeki zilde görünür."
+        : "Safety notifications are off: if an EMERGENCY STOP is applied, a stop cannot be confirmed, a session is interrupted, the board connection drops or a new phone is paired, this phone will not be notified. Warnings appear only in the in-app bell.",
     );
     // INC-D-53 (PLT-7): anahtar çevrilince ekran okuyucu uyarıyı KENDİLİĞİNDEN okur (Android canlı bölge)
     expect(uyari.props.accessibilityLiveRegion).toBe("assertive");
@@ -180,6 +186,9 @@ describe("NoticesCard", () => {
     expect(i18n.t("bildirim.ayar.guvenlik")).toContain(kesildi);
     expect(i18n.t("bildirim.ayar.seans")).not.toContain(kesildi);
     expect(i18n.t("bildirim.ayar.seans")).toContain(d === "tr" ? "2 dk kaldı" : "2 min left");
+    // DS-05: telefona yeni giden iki haber de kendi satırında yazar (BLD-6 Seans kanalı, BLD-8 Güvenlik kanalı)
+    expect(i18n.t("bildirim.ayar.guvenlik")).toContain(d === "tr" ? "telefon eşleşmesi" : "phone pairing");
+    for (const k of ["bildirim.ayar.seans", "bildirim.ayar.seansBaglantili"] as const) expect(i18n.t(k)).toContain(d === "tr" ? "AI Pro kendiliğinden durdu" : "AI Pro stopped on its own");
   });
 
   it("tercih okunmadan önce anahtarlar pasif; söküldükten sonra okuma durum yazmaz", async () => {
@@ -193,28 +202,18 @@ describe("NoticesCard", () => {
 });
 
 describe("NoticesCard — profil (X-G6a-3, D:G6a2)", () => {
-  it("KRİTİK: ev sahibi yalnız alabileceği bildirimi (analiz hazır) görür; öteki satırlar ve güvenlik uyarısı çizilmez", async () => {
-    await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
-    const u = render(<NoticesCard mod="pet_owner" />);
-    await act(async () => undefined);
-    expect(u.getByTestId("bildirim-tercih-bilgi").props.accessibilityLabel).toBe("Bilgi (analiz hazır)");
-    expect(u.getByText("Bilgi (analiz hazır)")).toBeTruthy();
-    for (const k of ["guvenlik", "seans", "ikiDakika"]) expect(u.queryByTestId(`bildirim-tercih-${k}`)).toBeNull();
-    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari")).toBeNull();
-  });
-
   it("uzman profili satırları yeni sürümü de söyler; kapalı olan telefon bağlantısı haberini vaat etmez (INC-D-81 (2))", async () => {
     const u = render(<NoticesCard mod="researcher" />);
     await act(async () => undefined);
     expect(u.getByText("Bilgi (analiz hazır, yeni sürüm)")).toBeTruthy();
-    expect(u.getByText("Seans (bitti, 2 dk kaldı, kabin sensörü)")).toBeTruthy();
+    expect(u.getByText("Seans (bitti, 2 dk kaldı, AI Pro kendiliğinden durdu, kabin sensörü)")).toBeTruthy();
   });
 });
 
 describe("INC-D-81 (3) (Y731) — haberin SINIRI söylenir: uygulama arkadayken bağlantı kapanır, bildirim gelmez", () => {
   const SINIR = {
-    tr: "Telefon kilitliyken, uygulama kapalıyken ya da bir süredir arkadayken bu haberler gelmeyebilir; süren seansı cihazın başında izleyin.",
-    en: "These notifications may not arrive while the phone is locked, or when the app is closed or has been in the background for a while; watch a running session at the device.",
+    tr: "Uygulama açıkken seans ve bilgi haberleri yalnız uygulamadaki zilde görünür. Telefon kilitliyken, uygulama kapalıyken ya da arkadayken haber gelmeyebilir; süren seansı cihazın başında izleyin.",
+    en: "While the app is open, session and information notifications appear only in the in-app bell. Notifications may not arrive while the phone is locked, or when the app is closed or in the background; watch a running session at the device.",
   };
 
   it.each(["tr", "en"] as const)("KRİTİK (%s): Seans ekranındaki izin kartı ve Ayarlar kartı sınırı AYNI cümleyle söyler; Ayarlar'da bir kez", async (d) => {
@@ -234,11 +233,52 @@ describe("INC-D-81 (3) (Y731) — haberin SINIRI söylenir: uygulama arkadayken 
     expect(ayarlar.queryAllByText(SINIR[d])).toHaveLength(1);
   });
 
-  it.each(["veterinarian", "researcher", "pet_owner"])("KRİTİK: %s — Ayarlar kartı sınırı Güvenlik kapalıyken de söyler (iki cümle çelişmez)", async (m) => {
+  it.each(["veterinarian", "researcher"])("KRİTİK: %s — Güvenlik kapalıyken sınır cümlesi DURUR; kapalı uyarısı yanında yazar", async (m) => {
     await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, guvenlik: false });
     const u = render(<NoticesCard mod={m} />);
     await act(async () => undefined);
     expect(u.queryAllByText(SINIR.tr)).toHaveLength(1);
-    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari") !== null).toBe(m !== "pet_owner");
+    expect(u.queryByTestId("bildirim-guvenlik-kapali-uyari")).not.toBeNull();
   });
+});
+
+describe("izin nedeni", () => {
+  it("KRİTİK: izin nedeni erken Durdur'u 'bitti' haberi diye vaat etmez (sunucu o durumda haber çıkarmaz)", () => {
+    expect(trBildirim.izin.neden).toContain("Seansın süresi dolduğunda, seans kesildiğinde ya da ACİL DURDUR uygulandığında");
+    expect(enBildirim.izin.neden).toContain("when a session reaches its set time, is interrupted or an EMERGENCY STOP is applied");
+  });
+});
+
+describe("DA-30 (BLD-12, Y771) — seans sürerken telefon kilitliyken de haber: isteğe bağlı satır", () => {
+  it.each(["tr", "en"] as const)("KRİTİK (%s): varsayılan KAPALI, bedeli ve koşulu yazar; açılınca Seans satırı ve sınır cümlesi genişler, kapanınca geri döner", async (d) => {
+    mockHizmetVar = true;
+    __bayrakTestiAyarla(d === "en" ? true : null);
+    await act(async () => {
+      await dilSec(d, depo);
+    });
+    const u = render(<NoticesCard mod="veterinarian" />);
+    await act(async () => undefined);
+    const anahtar = () => u.getByTestId("bildirim-tercih-arkaPlan");
+    expect(anahtar().props.value).toBe(false);
+    const aciklama = i18n.t("bildirim.ayar.arkaPlanAciklama");
+    expect(u.getByText(aciklama)).toBeTruthy();
+    expect(aciklama).toContain(d === "tr" ? "pil daha hızlı azalır" : "battery drains faster");
+    expect(aciklama).toContain(d === "tr" ? "Seans başlarken uygulama açık olmalı" : "The app must be open when the session starts");
+    const gorunen = () => [u.getByTestId("bildirim-sinir").props.children, u.getByTestId("bildirim-tercih-seans").props.accessibilityLabel];
+    expect(gorunen()).toEqual([i18n.t("bildirim.sinir"), i18n.t("bildirim.ayar.seans")]);
+    await act(async () => { fireEvent(anahtar(), "valueChange", true); });
+    expect(gorunen()).toEqual([i18n.t("bildirim.sinirIzlenirken"), i18n.t("bildirim.ayar.seansBaglantili")]);
+    expect((await tercihleriOku()).arkaPlan).toBe(true);
+    await act(async () => { fireEvent(anahtar(), "valueChange", false); });
+    expect(gorunen()).toEqual([i18n.t("bildirim.sinir"), i18n.t("bildirim.ayar.seans")]);
+  });
+
+  it("hizmet olmayan kurulum: satır yok; kayıtlı ayar açık olsa da kilitliyken haber VAAT EDİLMEZ", async () => {
+      mockHizmetVar = false;
+      await tercihleriYaz({ ...VARSAYILAN_TERCIHLER, arkaPlan: true });
+      const u = render(<NoticesCard mod="veterinarian" />);
+      await act(async () => undefined);
+      expect(u.queryByTestId("bildirim-tercih-arkaPlan")).toBeNull();
+      expect(u.getByTestId("bildirim-sinir").props.children).toBe(i18n.t("bildirim.sinir"));
+    });
 });

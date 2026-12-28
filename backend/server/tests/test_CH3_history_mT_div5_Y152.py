@@ -346,10 +346,6 @@ def test_KRITIK_CH3_oncesi_disa_aktarim_ICE_AKTARILINCA_duzeltilir_sonrasi_DOKUN
 _FIKSTUR = kok() / "frontend" / "ui" / "src" / "screens" / "__tests__" / "__fixtures__" / "fieldFix.CH3.json"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BG60: seans ayrıntısına `surus_sn` eklendi; arayüz fikstürü DS2'de CH3_FIKSTUR_YAZ=1 ile yenilenince silinir",
-)
 def test_arayuz_fiksturu_GERCEK_yanitla_AYNI(temp_app_data, monkeypatch):
     """`fieldFix.CH3.test.tsx`in girdisi: göç edilmiş eski DB + yeni seansın GERÇEK `/details` yanıtı. Bayatlarsa KIRMIZI;
     yeniden üretmek için `CH3_FIKSTUR_YAZ=1`. Zamana bağlı alanlar sabitlenir."""

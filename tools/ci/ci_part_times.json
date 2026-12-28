@@ -517,7 +517,7 @@
   "backend/server/tests/test_ai_pro_inherited_manual_session_interrupted_E06_Y90.py": 1.3,
   "backend/server/tests/test_ai_pro_loss_counter_no_delay_on_seal_change.py": 24.1,
   "backend/server/tests/test_ai_pro_loss_STOP_in_flight_view_not_driven.py": 94.9,
-  "backend/server/tests/test_ai_pro_cat_drive_off_by_default_Y142.py": 24.1,
+  "backend/server/tests/test_cat_ai_pro_kill_switch.py": 24.1,
   "backend/server/tests/test_ai_pro_partial_zero_dose_plan_driven_no_error_E07.py": 7.5,
   "backend/server/tests/test_ai_pro_PnP_error_free_of_resolution_AII27.py": 0.6,
   "backend/server/tests/test_ai_pro_owner_email_and_has_rationale_gate_C2_1_5.py": 1.5,

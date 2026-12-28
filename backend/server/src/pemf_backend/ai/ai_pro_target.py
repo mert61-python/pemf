@@ -31,6 +31,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
+from pemf_backend.ai import ai_pro_measurement_time as _olcum_suresi
 from pemf_backend.common import translate as ceviri
 
 
@@ -100,8 +101,7 @@ class KediSaglayici:
 
         air._get_or_load_catorgan()
 
-    #: ODK (istem 45): mühürdeki ODAK ayarı (`odak_ayarla`) — varsa sürüş faz / duty'si ODAK'tan, YOKSA sürülmez (AP-17; Y142 kapalıyken
-    #: kedi zaten SÜRÜLMEZ).
+    #: ODK (istem 45): mühürdeki ODAK ayarı (`odak_ayarla`) — varsa sürüş faz / duty'si ODAK'tan, YOKSA sürülmez (AP-17).
     odak_ayari: dict | None = None
 
     def localize(self, frame_bgr, hedef_id: int) -> tuple:
@@ -111,7 +111,8 @@ class KediSaglayici:
         GİRMEZ (panel sözleşmesi: kedi meta'sı BOŞ)."""
         from pemf_backend.api import ai_router as air
 
-        isaret_tazele(frame_bgr)
+        if not _olcum_suresi.short_now():  # Y782: yavaş bilgisayarda sürüş
+            isaret_tazele(frame_bgr)
         air._kedi_organ_izi.organlar = None
         air._kedi_organ_izi.duzlem = None
         sonuc = None
@@ -150,7 +151,7 @@ class KediSaglayici:
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
         """ODK: mühürdeki ODAK ayarıyla (`odak_ayarla`) faz / duty ODAK'tan (CST alan tablosu). Duty kırpması ZARFTA yapılır.
         AP-17 (sahip 14 Kasım): ODAK ayarı YOKSA SIFIR (bobin sürülmez) — hocanın em_kedi doz modeli SÜRÜŞ KAYNAĞI OLMAZ (araştırma
-        sağlayıcılarıyla aynı kural). Bugün Y142 kapalıyken kedi hiç sürülmez; bayrak açılırsa yalnız ODAK mühürlü seans sürer."""
+        sağlayıcılarıyla aynı kural). Kedi üründe açık (Y764); yalnız ODAK mühürlü seans sürer."""
         if not self.odak_ayari:
             return [0.0] * 7, [0.0] * 7, 0.0
         return _odak_predict(self, x_mm, y_mm, z_mm, hedef_id)
@@ -235,12 +236,12 @@ ODAK_VARSAYILAN_DOZ_KESRI = 0.8
 
 
 #: ODAK'ın öneri / onay (ve mühürlü sürüş) kaynağı olduğu modeller. Kedi (ODK5): öneri + onay ekranı ODAK'tan (KEDI_TV tüm vücut /
-#: KEDI_ORGAN); kedi SÜRÜŞÜ Y142 gereği KAPALI kalır (onay / başlatma / sürüş katı ayrı kapılarla).
+#: KEDI_ORGAN) ve sürüşü üründe açık (Y764; kapatma bayrağı onay / başlatma / sürüş katında ayrı kapılarla).
 ODAK_MODELLERI = ("petri", "fantom", "kedi")
 
 #: FK1b · Y422 (sahip 05-12 — "2.4.0'da açılsın"): Y283'ün fantom FAIL-CLOSED kilidi (`FANTOM_ODAK_ERTELENDI`, engel `fantomErtelendi`)
 #: KALDIRILDI — fantom var (FK0 ölçüldü), FK1 tespiti (ayar güdümlü) ve FANTOM ODAK modellerini (gerçek fantom) düzeltti. FANTOM kipi
-#: ODAK planıyla sürer; plan engelleri (doz tavanı / sapması, kalibrasyon, kabin kimliği, sürüş kipi), duty ≤ %50 ve kedi Y142 AYNEN.
+#: ODAK planıyla sürer; plan engelleri (doz tavanı / sapması, kalibrasyon, kabin kimliği, sürüş kipi), duty ≤ %50 AYNEN.
 
 #: ODK5 · kedi gövde ekseni organlardan: kranial grup (kalp, sağ / sol akciğer, karaciğer) ortalaması → kaudal grup (mesane, bağırsak)
 #: ortalaması. Organ kimlikleri `ai_router._ORGAN_ADLARI` ile aynı. Güven eşiği kedi hattıyla aynı (0,3).
@@ -603,7 +604,7 @@ def izgara_olcum_metni(ek: dict, dil: str | None = None) -> str:
 
 def odak_ayarla(saglayici, odak, hedef_etiket: str = "") -> None:
     """Seans: MÜHÜRDEKİ ODAK ayarı (doz, kip, hedef etiketi) → döngünün `predict`i kullanır; None = temizle (durdurma).
-    Kedi (ODK5): ayar tutulur; Y142 kapalıyken kedi seansı zaten BAŞLATILMAZ / SÜRÜLMEZ."""
+    Kedi (ODK5) aynı kurala bağlıdır."""
     if not hasattr(saglayici, "odak_ayari"):
         return
     if hasattr(saglayici, "_sabit_izgara"):
@@ -1120,6 +1121,10 @@ class _EmCvSaglayici:
         #: INC-B-4: seans turu sayacı — ilk tur ve her `plate_grid.SURUS_SIFIR_YOKLAMA_TUR` turda bir varsayılan kademe ÖNCE denenir
         #: (gevşek kademe yapışmaz); `odak_ayarla` sıfırlar. `_son_kademe` SIFIRLANMAZ: seans taze hazırlığın kabulüyle başlar.
         self._kademe_turu = 0
+        #: Y782: kısa ölçümde art arda ızgarası kapıdan geçmeyen ölçüm sayısı (`plate_grid.kisa_kademe_sirasi`).
+        self._kademe_kayip = 0
+        #: Y782: fantomun son bulunduğu yöntem (`phantom_detection.detect_method`) — kısa ölçüm önce onu dener.
+        self._son_yontem = ""
 
     # ── alt sınıf sözleşmesi ────────────────────────────────────────────────────────────
     def _yukleyici(self):
@@ -1305,7 +1310,10 @@ class _EmCvSaglayici:
         """Kareden hedefi bul → kedi ile AYNI 8'li tuple sözleşmesi."""
         from pemf_backend.api import ai_router as air
 
-        isaret_tazele(frame_bgr)
+        # Y782: KISA ölçümde (yavaş bilgisayarda sürüş) işaret pozu tazelenmez — kameranın oynadığını kare başına sabit sahne denetimi
+        # yine keser (`kamera_oynamis`); hat kendi kısaltmasını yapar (`_pipeline_kur`).
+        if not _olcum_suresi.short_now():
+            isaret_tazele(frame_bgr)
         cache = self._onbellek()
         pl = self._pipeline_kur(cache)
         try:
@@ -1318,6 +1326,7 @@ class _EmCvSaglayici:
         _kademe = getattr(pl, "kabul_kademesi", None)
         if _kademe is not None:
             self._son_kademe = _kademe  # R4-B.4
+        self._kademe_kayip = 0 if _kademe is not None else self._kademe_kayip + 1
 
         # Kare boyutu `pxn` (kare-oranlı hedef merkezi) için. ⚠️ SAVUNMALI okuma: boyutu
         # olmayan bir girdi lokalizasyonun TAMAMINI çökertmesin — `pxn` yalnız SUNUM alanıdır,
@@ -1325,6 +1334,8 @@ class _EmCvSaglayici:
         _boyut = getattr(frame_bgr, "shape", None)
         _kare_h, _kare_w = (int(_boyut[0]), int(_boyut[1])) if _boyut else (0, 0)
         basarili = bool(getattr(result, "success", False))
+        if basarili:
+            self._son_yontem = str((getattr(result, "phantom_detection", None) or {}).get("detect_method") or "")
         hata = (getattr(result, "error", "") or "").strip()
         # Özne (fantom/plaka) kadrajda mı? Bu ayrım operatöre NE YAPACAĞINI söyler: özne yoksa
         # yerleşim, varsa açı/ışık/işaret sorunu (kedi hattındaki `kedi_var` mandalının karşılığı).
@@ -1546,7 +1557,7 @@ class _EmCvSaglayici:
 
         try:
             # I18NI-A3.3: önizleme döngüsü istek DIŞI → cihaz dili (`arayuz_dili.json`; yoksa tr = bugünkü görünüm).
-            paneller = pl.render_panels(ctx, result, lang=ceviri.etkin_dil())
+            paneller = pl.render_panels(ctx, result, lang=ceviri.etkin_dil(), only=self.onizleme_paneli)
             return _onizleme_karesi(paneller.get(self.onizleme_paneli), ctx)
         except Exception:
             air.logger.debug("%s overlay üretilemedi", self.ad, exc_info=True)
@@ -1589,6 +1600,8 @@ class FantomSaglayici(_EmCvSaglayici):
             secili_kamera_indeksi(),
             secili_kamera_kimligi(),
         )
+        pl.kisa_olcum = _olcum_suresi.short_now()
+        pl.ayar_gudumlu_once = self._son_yontem == "kd_ayar_gudumlu"
         return pl
 
     def _ozne_yok_hatalari(self) -> tuple:
@@ -1687,7 +1700,10 @@ class PetriSaglayici(_EmCvSaglayici):
 
         # INC-B-4: seansın İLK turunda ve her SURUS_SIFIR_YOKLAMA_TUR turda bir (0, son) — ışık düzelince son kabul 0'a döner.
         pl.kademe_sirasi = None
-        if self.odak_ayari:
+        pl.kisa_olcum = _olcum_suresi.short_now()
+        if pl.kisa_olcum:
+            pl.kademe_sirasi = plate_grid.kisa_kademe_sirasi(self._son_kademe, self._kademe_kayip)
+        elif self.odak_ayari:
             sifir = self._kademe_turu % plate_grid.SURUS_SIFIR_YOKLAMA_TUR == 0
             self._kademe_turu += 1
             pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe, sifir_once=sifir)

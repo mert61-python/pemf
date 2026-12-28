@@ -87,7 +87,7 @@ it("KRİTİK: durdurma teyit beklerken → çare 'doğrulama gelince' (durdurun 
   expect(engel(e)).not.toContain("durdurun");
 });
 
-it("KRİTİK (web): Servis AÇIKKEN sürüş başlar → pencerenin içinde 'açılmaz' DEĞİL 'bu penceredeki işlemler kilitli'", async () => {
+it("KRİTİK (web): Servis AÇIKKEN sürüş başlar → pencerenin içinde yalnız gerçekten kilitli olan (kurulum sihirbazı) anılır (DA-17 GUV-1)", async () => {
   const e = await kart();
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   mockSnap = KOSUYOR;
@@ -95,6 +95,9 @@ it("KRİTİK (web): Servis AÇIKKEN sürüş başlar → pencerenin içinde 'aç
   await act(async () => {});
   expect(e.queryByTestId("kabin-servisi")).not.toBeNull();
   expect(engel(e, "kabin-servisi-surus-engeli")).toBe(T("ai.kalibrasyon.servis.pencereKilitli"));
+  expect(T("ai.kalibrasyon.servis.pencereKilitli")).toMatch(/kurulum sihirbazı açılmaz/);
+  expect(T("ai.kalibrasyon.servis.pencereKilitli")).not.toMatch(/penceredeki işlemler/);
+  expect(e.getByTestId("kabin-kurulum-yeniden").props.accessibilityState).toMatchObject({ disabled: true });
 });
 
 it("TR ve EN: dört metin de ACİL DURDUR'un her zaman kullanılabilir olduğunu söyler", async () => {

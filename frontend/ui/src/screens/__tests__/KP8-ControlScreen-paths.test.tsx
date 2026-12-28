@@ -112,29 +112,48 @@ beforeEach(() => {
 const HASTA = { id: "p-8", name: "Pamuk" };
 const ilkHedef = () => T("kontrol.hedef.dokuIyilesmesi");
 
-it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; süre negatifse 20 dk", async () => {
+it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; süre negatifse BAŞLAMAZ ve nedeni yazar (BG78)", async () => {
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { parameters: {} } : null));
   const u = await ekran({ calisan: false, espBagli: false }, HASTA);
   await bas(u, T("kontrol.sekme.hazirAyar"));
-  await yaz(u, T("kontrol.panel.frekansHz"), "33");
-  await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
   await act(async () => {});
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-oneri-elle-sec")); }); // DA-07: ilk hedefin önerisi yok → doz elle
+  await yaz(u, T("kontrol.panel.frekansHz"), "33");
+  await yaz(u, T("kontrol.panel.dutyYuzde"), "25");
+  await yaz(u, T("kontrol.panel.sureDk"), "12");
+  await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   expect(yollar()).toContain("/hardware/auto_preset");
   mockApiPost.mockImplementation(async () => null);
   await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
   await act(async () => {});
+  await yaz(u, T("kontrol.panel.sureDk"), "");
+  expect(u.queryByText(T("kontrol.ekran.sureOlmaz"))).toBeNull(); // boş kutu hata değil, doldurulmamış
   await yaz(u, T("kontrol.panel.sureDk"), "-5");
+  expect(u.getByText(T("kontrol.ekran.sureOlmaz"))).toBeTruthy();
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
-  expect(mockStart).toHaveBeenCalledWith(expect.objectContaining({ frequency: 33, durationMinutes: 20 }));
+  expect(mockStart).not.toHaveBeenCalled();
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.gecersizDeger"), `${T("kontrol.ekran.sureOlmaz")} Seans başlamadı.`);
+  await yaz(u, T("kontrol.panel.sureDk"), "12");
+  await yaz(u, T("kontrol.panel.dutyYuzde"), "0"); // BG87: duty 0 ile "seans başladı" denmez
+  await bas(u, T("kontrol.ekran.otomatikBaslat"));
+  expect(mockStart).not.toHaveBeenCalled();
+  await yaz(u, T("kontrol.panel.dutyYuzde"), "25");
+  await yaz(u, T("kontrol.panel.frekansHz"), "99999"); // sınır eklenmez, kartın aralığı söylenir
+  await bas(u, T("kontrol.ekran.otomatikBaslat"));
+  expect(mockStart).toHaveBeenCalledWith(expect.objectContaining({ frequency: 99999, durationMinutes: 12 }));
+  await yaz(u, T("kontrol.panel.frekansHz"), "33");
+  await bas(u, T("kontrol.ekran.otomatikBaslat"));
+  expect(mockStart).toHaveBeenLastCalledWith(expect.objectContaining({ frequency: 33, durationMinutes: 12 }));
 });
 
 it("servis nedensiz başarısız: otomatik → 'seans başlatılamadı', manuel → 'manuel başlatılamadı'", async () => {
   mockSonHata = null;
   mockStart.mockImplementation(async () => false);
-  mockApiPost.mockImplementation(async () => null);
+  mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
   let u = await ekran({ calisan: false, espBagli: false }, HASTA);
   await bas(u, T("kontrol.sekme.hazirAyar"));
+  await act(async () => { fireEvent.press(u.getAllByText(ilkHedef())[0]); });
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await bas(u, T("kontrol.ekran.otomatikBaslat"));
   expect(mockAlert).toHaveBeenLastCalledWith(T("ayarlar.sistemDurumu.hata"), T("kontrol.ekran.seansBaslatilamadi"));

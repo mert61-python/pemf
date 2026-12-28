@@ -27,7 +27,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 3300;
 jest.mock("@/context/AppNavContext", () => ({
@@ -120,7 +120,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 0, "punctate reticulocyte": 0, "aggregate reticulocyte": 0 } });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
     expect(u.getByText(TESPIT_YOK)).toBeTruthy();
   });
 
@@ -131,7 +131,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 40, "punctate reticulocyte": 2, "aggregate reticulocyte": 1 } });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
     expect(u.queryByText(TESPIT_YOK)).toBeNull();
   });
 
@@ -144,7 +144,7 @@ describe("AII-3.3: tespit yokken ısı haritası tespiti açıklıyor diye sunul
     fetchYaniti({ status: "success", image_base64: "IMG64", xai_image_base64: "XAI64", xai_method: "hirescam",
       counts: { erythrocyte: 40, "punctate reticulocyte": 0, "aggregate reticulocyte": 0 } });
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
-    await waitFor(() => u.getByText(/Isı haritası — modelin baktığı bölgeler/));
+    await waitFor(() => u.getByText(/ISI HARİTASI — MODELİN BAKTIĞI BÖLGELER/));
     expect(u.queryByText(TESPIT_YOK)).toBeNull();
   });
 });

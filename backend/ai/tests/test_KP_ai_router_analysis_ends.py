@@ -307,7 +307,8 @@ def test_segmentation_MASKE_bolgesi_yesille_boyanir_kedi_sayisi_kutu_sayisidir(i
 
     def _tahmin(*a, **k):
         os.unlink(_kaynak(a, k))
-        return [types.SimpleNamespace(boxes=[1, 2], masks=_Maskeler([_T(maske)]))]
+        kutu = types.SimpleNamespace(cls=[0], conf=[0.9], xyxy=[[4, 4, 28, 40]])
+        return [types.SimpleNamespace(boxes=[kutu, kutu], masks=_Maskeler([_T(maske)]))]
 
     kayit = _sahte_ultralytics(monkeypatch, _tahmin)
     r = istemci.post("/api/ai/vision/segmentation", data={"image_base64": _b64(_jpg(48, 64, (100, 100, 100)))})
@@ -380,7 +381,10 @@ def test_reticulocytes_kutular_SINIF_basina_sayilir_isaretli_gorsel_GIRDI_boyutu
     def _tahmin(*a, **k):
         assert not k.get("save"), "motor diske işaretli görsel yazar (geçici klasörde birikir)"
         os.unlink(_kaynak(a, k))
-        kutular = [types.SimpleNamespace(cls=[c], xyxy=[[2 + 8 * i, 2, 8 + 8 * i, 8]]) for i, c in enumerate((0, 2, 2))]
+        kutular = [
+            types.SimpleNamespace(cls=[c], conf=[0.8], xyxy=[[2 + 8 * i, 2, 8 + 8 * i, 8]])
+            for i, c in enumerate((0, 2, 2))
+        ]
         return [types.SimpleNamespace(boxes=kutular), types.SimpleNamespace(boxes=None)]
 
     def _xai(yol):
@@ -726,7 +730,8 @@ class _CTDedektor:
     def predict(self, yol):
         if self.patlasin:
             raise RuntimeError("ct motoru GIZLI")
-        return {"n_detections": 1, "class_counts": {"Kidney Stone": 1}, "detections": [{"cls": "Kidney Stone"}]}
+        tespit = {"class_id": 2, "class_name": "Kidney Stone", "conf": 0.9, "bbox_xyxy": [2.0, 2.0, 9.0, 9.0]}
+        return {"n_detections": 1, "class_counts": {"Kidney Stone": 1}, "detections": [tespit]}
 
     def draw_overlay(self, yol, sonuc):
         if self.silinsin:
@@ -896,7 +901,10 @@ def test_kedi_organ_ilk_istekte_CPU_ongorucu_kurulur_organlar_sirali_doner(istem
         def predict(self, yol, render=False):
             os.unlink(yol)
             return {
-                "organs": {"3": {"name": "karaciğer", "reliability": 0.7}, 1: {"name": "mide", "reliability": 0.9}},
+                "organs": {
+                    "3": {"name": "karaciğer", "reliability": 0.7, "pixel_xy": [12.0, 8.0]},
+                    1: {"name": "mide", "reliability": 0.9, "pixel_xy": [6.0, 8.0]},
+                },
                 "pnp_fit": {"residual_px": 3.14159, "scale_px_per_cm": 12.0},
                 "pose_classifier": {"type": "yan"},
             }

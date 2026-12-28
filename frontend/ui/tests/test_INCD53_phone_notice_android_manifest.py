@@ -78,3 +78,18 @@ def test_bulut_push_hizmeti_CIKARILIR_Y566():
     # Yerel bildirimi gösteren alıcı ÇIKARILMAZ (paketten gelir; `remove` yazılırsa bildirim hiç düşmez)
     cikarilan = [e.get(f"{_A}name") for e in uygulama.iter() if e.get(f"{_T}node") == "remove"]
     assert cikarilan == ["expo.modules.notifications.service.ExpoFirebaseMessagingService"]
+
+
+def test_KULLANILMAYAN_bulut_ve_simge_sayaci_izinleri_CIKARILIR_DA29():
+    """DA-29 (K-d71): bildirim paketi Firebase iletisi ve ShortcutBadger kitaplıklarını getirir; ikisi de kullanılmıyor (Y566,
+    `shouldSetBadge: false`) ama izinleri birleşik manifeste giriyordu. Çıkarma `tools:node="remove"` ile; uygulamanın kendi izinleri kalır."""
+    izinler = {i.get(f"{_A}name"): i.get(f"{_T}node") for i in _manifest().findall("uses-permission")}
+    cikan = {ad for ad, dugum in izinler.items() if dugum == "remove"}
+    assert "com.google.android.c2dm.permission.RECEIVE" in cikan
+    assert "android.permission.READ_APP_BADGE" in cikan
+    # ShortcutBadger 1.1.22 manifestindeki başlatıcı izinleri (Samsung · HTC · Sony · Huawei · Oppo …)
+    assert len([ad for ad in cikan if ad and not ad.startswith("android.")]) == 16
+    for kalan in ("POST_NOTIFICATIONS", "VIBRATE", "CAMERA", "INTERNET", "REQUEST_INSTALL_PACKAGES"):
+        assert izinler[f"android.permission.{kalan}"] is None
+    kopru = (_UI / "src" / "services" / "noticeBridge.ts").read_text(encoding="utf-8")
+    assert "shouldSetBadge: false" in kopru and "setBadgeCount" not in kopru

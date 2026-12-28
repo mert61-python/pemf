@@ -9,7 +9,7 @@
  *     ile `/ai/vision/landmark`'a çok parçalı `file` olarak GİDER.
  *  2) Sunucu reddi → sunucunun Türkçe gerekçesi ekranda; fetch reddi → "istek gönderilemedi" iletisi (ham hata metni yok).
  *  3) Şiddetli ağrı (FGS > 5): "VETERİNER HEKİMİNİZE BAŞVURUN" önerisi + "Veteriner Kliniğini Ara": hesap profilindeki klinik telefonu,
- *     yoksa eski yerel kayıt, boşluksuz `tel:` adresiyle aranır; hiçbiri yoksa "Klinik telefonu ayarlı değil" uyarısı.
+ *     yoksa eski yerel kayıt, boşluksuz `tel:` adresiyle aranır; hiçbiri yoksa kartta numaranın nereye yazılacağı (BG37).
  *  4) Ses kartı: sunucu reddi "Analiz sırasında hata oluştu."; Error OLMAYAN ret "Hata: <ileti>" (sınıflandırılamayan hata metni kırpılıp
  *     gösterilir).
  *  5) Web'de dosya nesnesi YOKKEN (eski web görüntü seçicisi base64 / data: URI verir — platform katı çekim anında "ios" yapılarak
@@ -30,6 +30,8 @@ jest.mock("react-native-safe-area-context", () => {
   };
 });
 let mockHastaNo = 81000;
+let mockVetContact: string | undefined;
+const mockGit = jest.fn();
 let mockOturum: { email: string; profile?: { clinic_phone?: string } } = { email: "sahip@ev.com" };
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "pet_owner", hasAiHub: false }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: mockOturum }) }));
@@ -39,7 +41,7 @@ jest.mock("@/context/OperatorContext", () => ({
 }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: false, realtime: false }) }));
 jest.mock("@/context/AppNavContext", () => ({
-  useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: `kp2e-${mockHastaNo}`, name: `Mia-${mockHastaNo}` } }),
+  useAppNav: () => ({ navigateTo: mockGit, selectedPatient: { id: `kp2e-${mockHastaNo}`, name: `Mia-${mockHastaNo}`, vetContact: mockVetContact } }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false }) }));
 jest.mock("@/components/domain/PatientGate", () => {
@@ -72,7 +74,7 @@ import { aiZamanAsimiMesaji } from "@/services/apiClient";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import {
-  alanlar, blobMetni, ekraniCiz, ileti, metneBas, postlar, Sahne, saatiIlerlet, web, webKur, webSok,
+  alanlar, blobMetni, ekraniCiz, ileti, kameraDestegi, metneBas, postlar, Sahne, saatiIlerlet, web, webKur, webSok,
 } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -86,6 +88,8 @@ let alertYamasi: jest.SpyInstance;
 
 beforeEach(async () => {
   mockHastaNo += 1;
+  mockVetContact = undefined;
+  mockGit.mockClear();
   mockOturum = { email: "sahip@ev.com" };
   ozel = () => undefined;
   webKur((y, g, m) => ozel(y, g, m));
@@ -123,6 +127,18 @@ describe("web kamerası ve teşhis isteği", () => {
     expect(await blobMetni(f)).toBe("FOTO");
     expect(f.name).toBe("camera_capture.jpg");
     expect(s.metin()).toContain(T("ai.hayvanSahibi.oneri.hafif"));
+  });
+
+  it("KRİTİK BG17: bilgisayar tarayıcısında tek büyük düğme 'Dosya seç' — 'Kamerayı Aç' YOK; seçilen fotoğraf değerlendirilir", async () => {
+    kameraDestegi(false);
+    await ekraniCiz(s);
+    expect(document.querySelector('[data-testid="pet-kamera"]')).toBeNull();
+    const dugmeler = document.querySelector('[data-testid="pet-secim"]')!.querySelectorAll('[role="button"]');
+    expect(Array.from(dugmeler).map((d) => d.textContent)).toEqual([T("ai.ortak.dosyaSec")]);
+    web.dosyaSiradaki = new File(["PC"], "kedi.jpg", { type: "image/jpeg" });
+    await metneBas(s, T("ai.ortak.dosyaSec"));
+    expect(web.acilanSeciciler).toEqual([{ accept: "image/*", capture: null }]);
+    expect(postlar("/ai/vision/landmark")).toHaveLength(1);
   });
 
   it("sunucu reddi (422 + Türkçe gerekçe) → gerekçe ekranda, öneri kutusu çizilmez", async () => {
@@ -167,13 +183,37 @@ describe("şiddetli ağrı → klinik araması", () => {
     expect(linkYamasi).toHaveBeenCalledWith("tel:02125550000");
   });
 
-  it("hiçbir yerde telefon yoksa arama YAPILMAZ, 'Klinik telefonu ayarlı değil' uyarısı gösterilir", async () => {
+  it("KRİTİK BG37: hayvanın kaydındaki veteriner telefonu ÖNCE gelir; BG52: numara ekranda yazar (seçilebilir)", async () => {
+    mockVetContact = "Dr. Ayşe 0232 555 00 11";
+    mockOturum = { email: "sahip@ev.com", profile: { clinic_phone: "0532 111 22 33" } };
     await siddetliSonuc();
+    expect(document.querySelector('[data-testid="veteriner-numarasi"]')!.textContent).toBe(T("ai.hayvanSahibi.klinikNumarasi", { numara: "0232 555 00 11" }));
     await metneBas(s, T("ai.hayvanSahibi.klinigiAra"));
+    expect(linkYamasi).toHaveBeenCalledWith("tel:02325550011");
+  });
+
+  it("eski yerel kayıt okunamazsa ekran çalışır, telefonun nereye yazılacağı söylenir", async () => {
+    const oku = AsyncStorage.getItem as jest.Mock; // resmî sahte zaten jest.fn — asıl uygulaması geri konur
+    const asil = oku.getMockImplementation()!;
+    oku.mockImplementation((k: string, ...r: unknown[]) => (k === "pemf_clinic_phone" ? Promise.reject(new Error("depo kapalı")) : asil(k, ...r)));
+    try {
+      await siddetliSonuc();
+      expect(oku).toHaveBeenCalledWith("pemf_clinic_phone");
+      expect(s.metin()).toContain(T("ai.hayvanSahibi.klinikTelefonuYok"));
+    } finally {
+      oku.mockImplementation(asil);
+    }
+  });
+
+  it("KRİTİK BG37: hiçbir yerde telefon yoksa (kayıttaki not numara değil) nereye yazılacağı söylenir, [Telefonu ekle] Ayarlar'a götürür; arama YAPILMAZ", async () => {
+    mockVetContact = "Ayşe Hanım";
+    await siddetliSonuc();
+    expect(s.metin()).toContain(T("ai.hayvanSahibi.klinikTelefonuYok"));
+    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.klinigiAra"));
+    await metneBas(s, T("ai.hayvanSahibi.telefonuEkle"));
+    expect(mockGit).toHaveBeenCalledWith("settings");
     expect(linkYamasi).not.toHaveBeenCalled();
-    expect(alertYamasi).toHaveBeenCalledWith(
-      `${T("ai.hayvanSahibi.klinikTelefonuYokBaslik")}\n${T("ai.hayvanSahibi.klinikTelefonuYokGovde")}`,
-    );
+    expect(alertYamasi).not.toHaveBeenCalled();
   });
 });
 
@@ -181,19 +221,22 @@ describe("şiddetli ağrı → klinik araması", () => {
 describe("KP-7 B · ev sahibi — askıdaki analiz ve açılamayan arama", () => {
   afterEach(() => jest.useRealTimers());
 
-  it("teşhis askıda kalırsa 8 sn sonra 'model hazırlanıyor' ipucu; 120 sn sonra istek kesilir → zaman aşımı iletisi, ipucu kalkar", async () => {
+  it("teşhis askıda kalırsa TEK bekleme satırı 30 sn'den sonra cümle değiştirir (DA-20); 120 sn sonra istek kesilir → zaman aşımı iletisi, satır kalkar", async () => {
     jest.useFakeTimers();
     ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? { askida: true } : undefined);
     await ekraniCiz(s);
     await fotografCekVeTeshis();
-    await act(async () => { jest.advanceTimersByTime(7999); });
-    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
-    await act(async () => { jest.advanceTimersByTime(1); });
-    expect(s.metin()).toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
-    await act(async () => { jest.advanceTimersByTime(112_000); });
+    const satirlar = () => (s.metin().match(/sn geçti|hazırlanıyor \(/g) ?? []).length;
+    await act(async () => { jest.advanceTimersByTime(30_000); });
+    expect(s.metin()).toContain(T("ai.ortak.beklemeIpucu", { sn: 30 }));
+    expect(satirlar()).toBe(1);
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(s.metin()).toContain(T("ai.ortak.beklemeIpucuGec", { sn: 31 }));
+    expect(satirlar()).toBe(1);
+    await act(async () => { jest.advanceTimersByTime(89_000); });
     await s.bosalt(8);
     expect(ileti()).toBe(aiZamanAsimiMesaji());
-    expect(s.metin()).not.toContain(T("ai.hayvanSahibi.modelHazirlaniyor"));
+    expect(satirlar()).toBe(0);
     expect(postlar("/ai/log")).toHaveLength(0);
   });
 
@@ -307,6 +350,14 @@ describe("web'de dosya nesnesi yokken (eski web seçicisi: base64 / data: URI)",
     const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
     expect(f.type).toBe("image/png");
     expect(await blobMetni(f)).toBe("PNGBAYT");
+  });
+
+  it("data: URI türünü söylemiyorsa fotoğraf JPEG sayılır", async () => {
+    ozel = (y, _g, m) => (m === "POST" && y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_total: 0 }] : undefined);
+    await ekraniCiz(s);
+    await eskiSeciciylePick({ uri: `data:;base64,${btoa("BAYT")}` }, new Error("küçültülemedi"));
+    const f = alanlar(postlar("/ai/vision/landmark")[0].govde).file as File;
+    expect([f.type, await blobMetni(f)]).toEqual(["image/jpeg", "BAYT"]);
   });
 
   it("ne dosya ne base64 ne data: URI → istek GİTMEZ, hata iletisi görünür", async () => {

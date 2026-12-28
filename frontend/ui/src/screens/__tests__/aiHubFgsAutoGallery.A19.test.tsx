@@ -29,7 +29,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: "veterinarian", hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 // UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsAutonomous.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
 jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
@@ -131,6 +131,9 @@ it("KRİTİK: Otonom açık + galeri fotoğrafı → onay penceresi YOK, gövded
   expect(platformConfirm).not.toHaveBeenCalled();
   const metinler = showToast.mock.calls.map((c: unknown[]) => String(c[0]));
   expect(metinler.some((m: string) => /AI Pro/.test(m) && /onay/i.test(m))).toBe(true);
+  // K-b22 #10 (UX-067): bilgi iletisi [Tekrar dene] düğmeli kalıcı HATA kutusunu AÇMAZ
+  expect(showToast.mock.calls.every((c: unknown[]) => c[1] === "info")).toBe(true);
+  expect(u.queryByTestId("analiz-hata-kutusu")).toBeNull();
   expect(u.getByLabelText("Otonom biofeedback").props.accessibilityState?.checked).toBe(false);
   expect(duz(u.toJSON())).not.toMatch(/otonom olarak sürülüyor/);
 });

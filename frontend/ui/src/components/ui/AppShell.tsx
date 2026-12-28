@@ -1,16 +1,18 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
+import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useBackKey } from "@/hooks/useBackKey";
+import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
-import { eslesmeDinle, eslesmeGerekliMi } from "@/services/pairingState";
+import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/pairingState";
 import { colors, radius, spacing, typography, rf, rs, gradients, elevation, touch } from "@/theme/tokens";
 import { ShellLayoutProvider } from "@/context/ShellLayoutContext";
 import { IconButton } from "@/components/ui/IconButton";
@@ -35,8 +37,10 @@ import { StmCompatBand } from "@/components/domain/StmCompatBand";
 import { DataRootNetBand } from "@/components/domain/DataRootNetBand";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { useKendiDurdurmaKaydi } from "@/components/ui/OwnStopControl";
 import type { Olculebilir } from "@/utils/visibleArea";
+import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { AccountMenu } from "@/components/domain/AccountMenu";
@@ -45,6 +49,7 @@ import { engelMetni } from "@/tutorial/blockText";
 import { useOgretici } from "@/tutorial/TutorialContext";
 import { TourButton } from "@/tutorial/TourButton";
 import { ToursDialog } from "@/tutorial/ToursDialog";
+import { TopBandHeightContext } from "@/tutorial/topBandHeight";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -163,6 +168,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
+  const tanitimBandi = useContext(TopBandHeightContext);
   const { logout, session, hesaplar } = useAuth();
   // CH1 · Y151: bu cihazda açık e-posta hesapları (etkin dahil). >1 iken "Çıkış Yap" TÜM hesaplardan çıkar → etiket bunu söyler.
   const hesapSayisi = hesaplar?.length ?? (session ? 1 : 0);
@@ -172,6 +178,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const pcKapandi = snapshot?.estopMandali?.aktif === true && snapshot?.estopMandali?.bostaKapanis === true;
 
   const [rehberAcik, setRehberAcik] = useState(false);
+  const [changingDevice, setChangingDevice] = useState(false); // DA-57: rehber Ayarlar › "Başka cihaza bağlan" ile açıldı
   // LE1 (istem 68 · Y329): backend "bu cihaz eşleştirilmemiş" dediğinde rehber BİR KEZ kendiliğinden açılır; kapatılırsa şerit kalır
   // (telefon kilitlenmez — ACİL DURDUR eşleştirmesiz çalışır). Kodla eşleşince (`cihazaBaglan`) şerit kalkar.
   const [eslesmemis, setEslesmemis] = useState(eslesmeGerekliMi());
@@ -190,12 +197,16 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     if (eslesmeGerekliMi()) dinleyici(true);
     return birak;
   }, []);
+  useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
+  const fontScaleKey = useFontScaleKey();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
   // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
   const kaydirmaRef = useRef<ScrollView>(null);
+  // DA-52: the open screen asks for one of its parts (Settings section) to be brought to the top.
+  const scrollTo = useCallback((target: Olculebilir) => scrollAreaTo(kaydirmaRef.current as ScrollArea, target, spacing.md), []);
   const altOrtuRef = useRef(0);
   // INC-A-1: telefonda altta görünen tostun bandı da alanın altını örter (tost düğmeyi 3–4 sn gizler) → ölçü payı ikisinin büyüğü.
   const tostBandi = useAltTostBandi();
@@ -315,6 +326,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     logout();
   };
 
+  /** BG84 (Y777 (4)): seans sürerken profil değişimi çıkışla AYNI soruyu sorar — ekran değişince seansın kartı ve durdurma düğmesi gözden kaybolur. */
+  const profilSec = async (mode: (typeof PROFILE_LIST)[number]["mode"]) => {
+    setProfileMenuOpen(false);
+    if (mode !== userMode && (await guardTeardown(t("ayarlar.profil.degistirmekEylem")))) setUserMode(mode);
+  };
+
   // KÖK NEDEN FIX: panResponder useRef ile BİR KEZ oluşur → closure ilk render'ın activeRoute'unu
   // (dashboard) yakalardı (stale) → her swipe dashboard'dan hesaplanıp YANLIŞ taba gidiyordu.
   // Güncel değerleri ref'lerden okuyoruz + tek-swipe-tek-geçiş debounce.
@@ -327,25 +344,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const onRouteChangeRef = useRef(onRouteChange); onRouteChangeRef.current = onRouteChange;
   const lastNavRef = useRef(0);
 
-  // UX-100 (Android geri tuşu): BackHandler hiç yoktu → alt ekranda geri uygulamadan çıkıyordu. Açık pencereleri RN Modal kendisi kapatır
-  // (`onRequestClose`); alt ekranda geri profilin ANA ekranına (varsayilanRota) döner; ana ekranda ilk basış uyarır, 2 sn içindeki ikinci
-  // basış sisteme bırakılır (çıkış). Kapı: AppShell.UX100.backKey.test.tsx.
-  const sonGeriRef = useRef(0);
-  const anaRota = varsayilanRota(userMode);
-  useEffect(() => {
-    const dinleyici = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (activeRouteRef.current !== anaRota) {
-        onRouteChangeRef.current(anaRota);
-        return true;
-      }
-      const simdi = Date.now();
-      if (simdi - sonGeriRef.current < 2000) return false;
-      // INC-A-8: uyarı hata tostunca YUTULDUYSA (false) çıkış penceresi açılmaz — görünmeyen uyarıdan sonra ikinci basış çıkmasın.
-      if (showToast(t("kabuk.geri.cikmakIcinTekrar"), "info") !== false) sonGeriRef.current = simdi;
-      return true;
-    });
-    return () => dinleyici.remove();
-  }, [anaRota, showToast, t]);
+  useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
 
   const panResponder = useRef(
     PanResponder.create({
@@ -380,6 +379,15 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
     })
   ).current;
 
+  /** "Daha fazla" sayfası alttan açılır: içindeki ACİL DURDUR'un yeri (son satır altında kalmasın). */
+  const [menuDurdurmaYeri, setMenuDurdurmaYeri] = useState(0);
+  // BG4: web'de kabuğun yüzen çubuğu açık pencerelerin de ÜSTÜNDE durur (alt menünün üstünde, yeri değişmez) → "Daha fazla" sayfası ona yer ayırır.
+  const [floatingBarHeight, setFloatingBarHeight] = useState(0);
+  const sheetStopSpace = Platform.OS !== "web" ? menuDurdurmaYeri : floatingBarHeight > 0 ? altOrtu + spacing.md + floatingBarHeight : 0;
+  // Web'de açılan pencere ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez (telefon uygulamasında pencere kendi çubuğunu çizer).
+  // DA-51: yan çevrilmiş telefonda çubuk seans kartının "GEÇEN" süresini örtüyordu → çubuk çizilirken içerik alanı onun üstünde biter (yeri aynı).
+  const landscapeStopSpace = rail && responsive.isShort && floatingBarHeight > 0 ? insets.bottom + spacing.md + floatingBarHeight + spacing.xs : 0;
+  const coveredByMenu = Platform.OS === "web" && (showMore || profileMenuOpen || showNotifications);
   const hekimCipi = <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} dar={responsive.isCompact} />;
   // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
   // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
@@ -531,11 +539,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
       ) : null}
 
       {/* [S4] KAV `main`in YERİNE geçer (root'un doğrudan çocuğu) → frame alt kenarı pencere
-          altıdır ve keyboardVerticalOffset gerekmez. [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
+          altıdır; keyboardVerticalOffset yalnız tanıtımın üst bandı kadardır (DA-37 — bant kabuğu aşağı iter). [S2] Swipe-gezinme yalnız NATIVE'de bağlanır:
           web'de fare sürüklemesi (metin seçimi) sekme değiştiriyordu. */}
       <KeyboardAvoidingView
         style={styles.main}
         behavior={KAV_BEHAVIOR_PENCERE}
+        keyboardVerticalOffset={tanitimBandi}
         enabled={responsive.isNative}
         {...(!desktop && responsive.isNative ? panResponder.panHandlers : {})}
       >
@@ -555,11 +564,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               {!responsive.isShort && !dar && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
             </View>
             {!dar && sagBlok}
-            {dar && soruDugmesi}
+            {dar && cipBaslikta && soruDugmesi}
           </View>
           {dar && (
             <View style={styles.headerAltSatir}>
-              <View style={styles.headerAltSol}>{cipBaslikta && hekimCipi}</View>
+              {/* DA-38: tek kullanıcılı kurulumda bu yer boştu; "?" burada durunca telefonda başlık tek satırda kalır. */}
+              <View style={[styles.headerAltSol, !cipBaslikta && styles.headerAltSoru]}>{cipBaslikta ? hekimCipi : soruDugmesi}</View>
               {sagBlok}
             </View>
           )}
@@ -591,9 +601,10 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                 return (
                   <Pressable
                     key={p.mode}
-                    onPress={() => { setUserMode(p.mode); setProfileMenuOpen(false); }}
+                    onPress={() => void profilSec(p.mode)}
                     style={[styles.profileMenuRow, active && styles.profileMenuRowActive]}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                   >
                     <Icon size={18} color={active ? colors.primary : colors.textMuted} />
                     <Text style={[styles.profileMenuLabel, active && styles.profileMenuLabelActive]}>{p.label}</Text>
@@ -658,11 +669,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               </Pressable>
             </Pressable>
           </Pressable>
+          <ModalEmergencyStop />
         </Modal>
 
         <ToursDialog acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
-        <AccountMenu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} />
+        <AccountMenu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
 
         {/* ⚠️ 2026-08-13 — İKİNCİ TUR. İlk denemede şerit "daha önce eşleşilmiş mi" diye
             `getStoredDeviceId()`e bakıyordu ve eşleşme yoksa rehberi açıyordu. YANLIŞ SİNYALDİ:
@@ -699,8 +711,8 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         )}
         <DevicePairingGuide
           visible={rehberAcik}
-          onClose={() => setRehberAcik(false)}
-          neden={eslesmemis ? "eslesmemis" : undefined}
+          onClose={() => { setRehberAcik(false); setChangingDevice(false); }}
+          neden={eslesmemis ? "eslesmemis" : changingDevice ? "change" : undefined}
         />
 
         {/* D1.37: kayıt DB'si açılamadıysa (göç bekliyor / bozuk) seanstan ÖNCE söyle — 503'ü hasta masadayken
@@ -726,6 +738,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         <VersionGapBanner />
 
         <ScrollView
+          style={{ marginBottom: landscapeStopSpace }}
           contentContainerStyle={[
             styles.content,
             // Kayan ACİL DURDUR butonu içeriğin son satırını örtmesin.
@@ -752,7 +765,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <RecoveryCodeBanner rota={activeRoute} klavyeAcik={klavye.acik} />
           )}
           <ShellLayoutProvider value={icerikGenislik}>
-            <KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici>
+            <ScrollToProvider value={scrollTo}><KendiDurdurmaSaglayici>{children}</KendiDurdurmaSaglayici></ScrollToProvider>
           </ShellLayoutProvider>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -768,12 +781,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         compact={responsive.isShort}
         // UX-023 (Y562 karar 10) + Y551: menünün altındaki çubuk içeriği örtmez → ekran kendi düğmesini (seans kartı) çizerken de KALIR;
         // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.decision10.test.tsx.
-        gizle={menuAltiCubuk ? false : kendiDurdurmasiVar}
+        gizle={menuAltiCubuk || coveredByMenu ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
           ? { sol: insets.left + spacing.md, genislik: responsive.sidebarWidth - 2 * spacing.md, onYukseklik: setAcilDurdurYeri }
           : rail
-            ? { sol: insets.left + responsive.sidebarWidth + spacing.md }
-            : {})}
+            ? { sol: insets.left + responsive.sidebarWidth + spacing.md, onYukseklik: setFloatingBarHeight }
+            : { onYukseklik: setFloatingBarHeight })}
       />
 
       {/* [S4] Klavye açıkken alt bar UNMOUNT edilir: edge-to-edge'de zaten klavyenin altında
@@ -813,7 +826,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               testID="menu-daha-fazla"
             >
               <MoreHorizontal size={18} color={moreActive ? colors.primary : colors.textMuted} />
-              <Text style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
+              <Text key={fontScaleKey} style={[styles.bottomLabel, moreActive && styles.navLabelActive]} numberOfLines={2}>{t("kabuk.menu.dahaFazla")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -830,7 +843,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               onPress={() => {}}
               style={[
                 styles.moreSheet,
-                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg },
+                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg + sheetStopSpace },
               ]}
             >
               <Text style={styles.moreTitle}>{t("kabuk.menu.digerEkranlar")}</Text>
@@ -861,6 +874,9 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
                     key={item.key}
                     onPress={() => { onRouteChange(item.key); setShowMore(false); }}
                     style={[styles.moreRow, active && styles.navItemActive]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    aria-current={active ? "page" : undefined}
                     testID={`menu-${item.key}`}
                   >
                     <Icon size={20} color={active ? colors.primary : colors.textMuted} />
@@ -871,6 +887,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               </ScrollView>
             </Pressable>
           </Pressable>
+          <ModalEmergencyStop onHeight={setMenuDurdurmaYeri} />
         </Modal>
       ) : null}
 
@@ -881,6 +898,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
             <NotificationCenter maxVisible={20} />
           </Pressable>
         </Pressable>
+        <ModalEmergencyStop />
       </Modal>
     </View>
   );
@@ -901,11 +919,15 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
   icon: LucideIcon; active: boolean; compact: boolean; rail?: boolean; danger?: boolean; onPress: () => void;
 }) {
   const tint = danger ? colors.danger : active ? colors.primary : colors.textMuted;
+  const fontScaleKey = useFontScaleKey();
+  const shown = text ?? label;
+  const shrinks = compact === true && Platform.OS !== "web" && !/\s/.test(shown);
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={acik === undefined ? { selected: active } : { selected: active, expanded: acik }}
+      aria-current={active ? "page" : undefined}
       onPress={onPress}
       testID={testID}
       style={[
@@ -918,15 +940,19 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
       <Icon size={18} color={tint} />
       {/* UX-108 (yan telefon 824×384: "yazısız 7 simgelik sütun"): rayda da ad yazılır — kısa ad, ortalı, iki satıra iner (kesilmez). */}
       <Text
+        key={fontScaleKey}
         style={[
           compact ? styles.bottomLabel : rail ? styles.railLabel : styles.navLabel,
           active && styles.navLabelActive,
           danger && { color: colors.danger },
         ]}
-        // SHP-13 e + SHP-20: alt menüde ("Daha Fa…", büyük yazıda "Ana Ekra…") ve rayda ad iki satıra iner — kesilmez.
-        numberOfLines={rail || compact ? 2 : 1}
+        // SHP-13 e + SHP-20: ad iki satıra iner, kesilmez ("Daha Fa…", büyük yazıda "Ana Ekra…"); BG72: kenar çubuğunda da ("Experiment (AI …").
+        // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
+        numberOfLines={shrinks ? 1 : 2}
+        adjustsFontSizeToFit={shrinks}
+        minimumFontScale={0.7}
       >
-        {text ?? label}
+        {shown}
       </Text>
     </Pressable>
   );
@@ -1030,6 +1056,7 @@ const styles = StyleSheet.create({
     ...elevation("glowPrimary"),
   },
   navLabel: {
+    flexShrink: 1, // BG72: uzun ad çubuğa sığmayınca alt satıra iner
     color: colors.textMuted,
     fontSize: typography.body,
     fontWeight: "700"
@@ -1053,6 +1080,7 @@ const styles = StyleSheet.create({
   // SHP-13 a: dar ekranda düğme satırı — solda (varsa) hekim çipi, sağda düğmeler.
   headerAltSatir: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
   headerAltSol: { flex: 1, minWidth: 0 },
+  headerAltSoru: { alignItems: "flex-start" },
   profileMenuOperator: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   headerLeft: { flex: 1, minWidth: 0, marginRight: spacing.sm },
   // Dar ekranda VERİLMEZ (320 px telefonda yatay taşardı; orada sağ blok zaten alt satırda — SHP-13 a).
@@ -1151,10 +1179,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 0
   },
+  // DA-43 (INC-E-40 (3)): eşit yuvada (360 px → 61 px) İngilizce "Experiment" sözcük ortasından bölünüyordu → yuva adının eni kadar, boşluk eşit
+  // paylaşılır. Dokunma hedefi tabanı `minWidth`.
   bottomItem: {
     alignItems: "center",
     borderRadius: radius.md,
-    flex: 1,
+    flexBasis: "auto",
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: touch.min,
     gap: spacing.xs,
     minHeight: rs(56),
     justifyContent: "center",

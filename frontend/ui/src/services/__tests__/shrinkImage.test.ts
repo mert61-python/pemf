@@ -163,7 +163,7 @@ test("KRITIK: sabitler NATIVE shrinkForUpload ile AYNI", () => {
   const path = require("path");
   /* eslint-enable @typescript-eslint/no-require-imports */
   const src = fs.readFileSync(
-    path.join(__dirname, "..", "..", "screens", "AiHubScreen.tsx"),
+    path.join(__dirname, "..", "..", "hooks", "useImagePick.ts"),
     "utf8",
   ) as string;
 
@@ -172,22 +172,25 @@ test("KRITIK: sabitler NATIVE shrinkForUpload ile AYNI", () => {
 });
 
 test("KRITIK: TUM web secicileri kucultmeden GECIYOR", () => {
-  // ⚠️ 12 seçici var (KP-3 C12: KidneyCT + Histopath'teki hiçbir düğmeye bağlı OLMAYAN iki `takePhoto` ölü kod olarak
-  // silindi → 14 → 12; o iki modülde yalnız "Galeriden Seç" vardır). Biri atlanırsa o modülde ham dosya yüklenmeye devam eder ve
-  // arıza SESSİZCE yaşamaya devam ederdi (yalnız bir modülde).
+  // ⚠️ Eskiden 12 seçici vardı ve biri atlanırsa o modülde ham dosya SESSİZCE yüklenirdi. DA-15 hepsini `useImagePick`de topladı:
+  // sözleşme artık "tek görüntü seçicisi var, o da küçültür; yedi görüntü modülü onu kullanır".
   //
-  // MUTASYON: bir `webIcinKucult(` çağrısını `setImageFile(file)`a geri çevir → KIRMIZI.
+  // MUTASYON: kancadaki `webIcinKucult(file)`ı `Promise.resolve(file)` yap ya da bir modüle kendi `image/*` seçicisini ekle → KIRMIZI.
   /* eslint-disable @typescript-eslint/no-require-imports */
   const fs = require("fs");
   const path = require("path");
   /* eslint-enable @typescript-eslint/no-require-imports */
-  const src = fs.readFileSync(
-    path.join(__dirname, "..", "..", "screens", "AiHubScreen.tsx"),
-    "utf8",
-  ) as string;
+  const SRC = path.join(__dirname, "..", "..");
+  const oku = (yol: string) => fs.readFileSync(path.join(SRC, yol), "utf8") as string;
+  const urun = (fs.readdirSync(SRC, { recursive: true }) as string[])
+    .map((f) => f.replace(/\\/g, "/")).filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__/"));
+  expect(urun.length).toBeGreaterThan(50); // araç kanıtı: ağaç gerçekten tarandı
 
-  const kucultme = (src.match(/webIcinKucult\(file\)/g) || []).length;
-  expect(kucultme).toBe(12);
-  // Ham dosyayı doğrudan state'e koyan hiçbir yol KALMAMALI.
-  expect(src).not.toContain("setImageFile(file)");
+  expect(urun.filter((f) => /accept\s*=\s*\{?["']image\//.test(oku(f)))).toEqual(["hooks/useImagePick.ts"]);
+  const kanca = oku("hooks/useImagePick.ts");
+  expect(kanca.match(/webIcinKucult\(file\)/g)).toHaveLength(1);
+  const ekran = oku("screens/AiHubScreen.tsx");
+  expect(ekran.match(/useImagePick\(\{/g)).toHaveLength(7);
+  // Ham dosyayı doğrudan state'e / adrese koyan hiçbir yol KALMAMALI.
+  for (const src of [kanca, ekran]) expect(src).not.toMatch(/setImageFile\(file\)|createObjectURL\(file\)/);
 });

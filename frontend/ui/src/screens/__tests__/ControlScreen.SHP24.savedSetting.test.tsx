@@ -15,6 +15,8 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => moc
 let mockAktif = false;
 let mockBagli = true;
 let mockKip: (boolean | null)[] = [false, false, false, false, false, true, true];
+/** Kartın bildirdiği kip (`unipolar`); null = bildirmedi. */
+let mockKartKipi: boolean[] | null = null;
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null), apiPost: (...a: unknown[]) => mockApiPost(...a), platformAlert: jest.fn(),
   platformConfirm: (...a: unknown[]) => mockOnay(...a), authHeaders: jest.fn(() => ({ "X-API-Key": "anahtar" })),
@@ -35,14 +37,15 @@ jest.mock("@/context/LiveDataContext", () => ({
       notifications: [], system: {}, sessions: [],
       coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({
         id, running: false, connected: true, stm32Driven: true, frequencyHz: 0, dutyCycle: 0, objectTemp: 0, magneticMt: 0,
-        bipolarYetenek: id < 6, unipolarIstek: mockKip[id - 1],
+        bipolarYetenek: id < 6, unipolarIstek: mockKip[id - 1], ...(mockKartKipi ? { unipolar: mockKartKipi[id - 1] } : {}),
       })),
     },
     wsConnected: mockBagli, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
+let mockProfil = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockProfil }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => {
   const deger = () => ({ operator: "Dr. X", operatorEmail: "v@x.com", operators: [] });
@@ -79,7 +82,7 @@ let istekler: { yontem: string; yol: string; govde: any; baslik: any }[] = [];
 
 beforeEach(() => {
   mockAktif = false; mockBagli = true;
-  mockKip = [false, false, false, false, false, true, true];
+  mockKip = [false, false, false, false, false, true, true]; mockKartKipi = null;
   mockApiPost.mockClear(); mockStart.mockClear(); mockTost.mockClear();
   mockOnay.mockReset().mockResolvedValue(true);
   depo = [sablon(A, "Kısa seans"), sablon(B, "Bobin denemesi", {
@@ -114,7 +117,7 @@ async function sekmeAc(): Promise<Ekran> {
   return u;
 }
 const seciliMi = (u: Ekran, id: number) =>
-  u.getAllByRole("button").find((d) => d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]))
+  u.getAllByRole("button").find((d) => d.props.accessibilityState?.selected !== undefined /* DA-10: sürüş kipi kutusu da "Bobin N" der */ && d.props.accessibilityLabel?.startsWith(T("kontrol.ekran.bobinSecimEtiketi", { id, secim: "", baglanti: "" }).split(",")[0]))
     ?.props.accessibilityState.selected;
 const surusUclari = () => [...istekler.map((i) => i.yol), ...mockApiPost.mock.calls.map((c) => String(c[0]))]
   .filter((y) => /session|coil|hardware|surus|emergency/.test(y));
@@ -229,6 +232,57 @@ describe("yükleme ≠ başlatma", () => {
   });
 });
 
+describe("DA-60 — sürüş kipinin kaynağı ve yeri", () => {
+  it("KRİTİK (B-G7b-TD-3): sunucu yeni açıldı, kip isteği hiç yazılmadı → kartın bildirdiği kip kullanılır: farkı söyler, yeni ayara yazılır", async () => {
+    depo = [sablon(A, "Kipli", { unipolar: [true, false, false, false, false, true, true], coil_ids: [1, 3, 5] })];
+    mockKip = [null, null, null, null, null, null, null];
+    mockKartKipi = [false, false, false, false, false, true, true];
+    const u = await sekmeAc();
+    await act(async () => { fireEvent.changeText(u.getByTestId("sablon-ad"), "Yeni"); });
+    await bas(u, "sablon-kaydet");
+    expect(istekler.find((i) => i.yontem === "POST")!.govde.ayar.unipolar).toEqual(mockKartKipi);
+    await bas(u, `sablon-yukle-${A}`);
+    expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: "1" }))).not.toBeNull();
+  });
+
+  it.each(["veterinarian", "researcher"])("KRİTİK (B-G7b-TD-2 · %s): ⚡ Sürüş Kipi YALNIZ Manuel sekmesinde, 'Gelişmiş ▸' açıkken — ODAK iletilerindeki 'Manuel' yolu doğru", async (profil) => {
+    mockProfil = profil;
+    try {
+      const u = render(<Kabuk />);
+      await bekle();
+      const sekmeler = u.getAllByTestId(/^kontrol-sekme-/).map((x) => x.props.testID as string);
+      expect([...new Set(sekmeler)].sort()).toEqual(["kontrol-sekme-aipro", "kontrol-sekme-automatic", "kontrol-sekme-manual", "kontrol-sekme-sablon"]);
+      const gorulen: string[] = [];
+      for (const s of new Set(sekmeler)) {
+        await bas(u, s);
+        const gelismis = u.queryByTestId("kontrol-gelismis");
+        if (gelismis && !u.queryByTestId("kontrol-gelismis-icerik")) {
+          expect(u.queryByText(T("kontrol.surus.baslik"))).toBeNull(); // katlıyken başlığı da yok
+          await act(async () => { fireEvent.press(gelismis); });
+        }
+        if (u.queryByText(T("kontrol.surus.baslik"))) gorulen.push(s);
+      }
+      expect(gorulen).toEqual(["kontrol-sekme-manual"]);
+    } finally {
+      mockProfil = "veterinarian";
+    }
+  });
+});
+
+describe("BG61 — araştırmada ayar adı ipucu", () => {
+  beforeEach(() => { mockProfil = "researcher"; });
+  afterEach(() => { mockProfil = "veterinarian"; });
+
+  it("KRİTİK: 'hasta / sahip' yazmaz; kişi ya da hayvan adı yazılmaması yine söylenir (kaydederken ve adını değiştirirken)", async () => {
+    const u = await sekmeAc();
+    const kart = within(u.getByTestId("sablon-kaydet-karti"));
+    const ipucu = /kişi ya da hayvan adı yazmayın\. Kayıt bir örneğe bağlı değildir/;
+    expect(kart.queryAllByText(ipucu)).toHaveLength(1);
+    expect(kart.getByTestId("sablon-ad").props.placeholder).toBe("ör. Kısa deney 10 dk");
+    expect(u.queryAllByText(/hastaya bağlı|sahip adı/)).toHaveLength(0);
+  });
+});
+
 describe("kaydetme", () => {
   it("KRİTİK: gövde yalnız ad + ayar; hasta adı / hedef / kip alanı YOK; değerler kaydetmeden önce görünür", async () => {
     const u = await sekmeAc();
@@ -290,7 +344,7 @@ describe("kaydetme", () => {
     // INC-D-75 (6): bobin 5 kartının süresi 0 → "0" faz alanında da yazar; ileti alanı VE bobini söyler
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[5], "0"); }); // [0] üst satır
     await bas(u, "kontrol-sekme-sablon");
-    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 }));
+    expect(u.getByTestId("sablon-kaydedilemez").props.children).toBe(`${T("kontrol.sablon.gecersizBobin", { ham: "0", alan: T("kontrol.panel.sureDk"), id: 5 })} ${T("kontrol.ekran.sureOlmaz")}`);
     await bas(u, "kontrol-sekme-manual");
     await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("20")[0], "15"); }); // üst satır → kartlar izler
     for (const id of [1, 2, 3, 4, 5, 6, 7]) {
@@ -319,7 +373,7 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
   it.each(["tr", "en"])("KRİTİK (%s): kip farklı olsa da ileti üçünü de söyler — hangi ayar yüklendi, seans BAŞLAMADI, hangi düğme; yön sözcüğü yok", async (dil) => {
     const u = await sekmeAc();
     await act(async () => { await i18n.changeLanguage(dil); });
-    const baslamadi = dil === "tr" ? /yüklendi, seans BAŞLAMADI/ : /loaded.* NOT started/;
+    const baslamadi = dil === "tr" ? /^Seans BAŞLAMADI\./ : /^Session NOT started\./;
     for (const [unipolar, tur, dugme, kip] of [
       [null, "toplu", "kontrol.ekran.topluBaslat", null],
       [[true, true, true, false, false, true, true], "bobin", "kontrol.ekran.bobinAyarlariylaBaslat", "1, 3"], // seçili 1, 3, 5
@@ -327,13 +381,13 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
       depo[0].ayar.unipolar = unipolar as never;
       depo[0].ayar.baslatma_turu = tur;
       const s = await ileti(u);
-      expect(s).toMatch(/^"Kısa seans"/);
-      expect(s).toMatch(baslamadi);
+      expect(s).toMatch(baslamadi); // DA-09: 320 px + büyük yazıda son satır kesilse de en önemli söz BAŞTA
+      expect(s).toContain('"Kısa seans"');
       expect(s).toContain(`"${T(dugme)}"`);
       expect(s).not.toMatch(YON);
       if (kip === null) expect(s).not.toMatch(/kipi|drive mode/i);
       else {
-        expect(s).toMatch(dil === "tr" ? /Sürüş kipi farklı/ : /Drive mode differs/);
+        expect(s).toMatch(dil === "tr" ? /sürüş kipi farklı/ : /drive mode differs/);
         expect(u.queryByText(T("kontrol.sablon.kipFarkli", { liste: kip }))).not.toBeNull(); // hangi bobinler: satırda
       }
     }
@@ -356,11 +410,11 @@ describe("INC-D-75 (9) + INC-B-46 (5) — yükleme kaydırılmış ekranda da g�
     for (const [unipolar, tur] of [[null, "normal"], [[true, true, true, true, false, false, false], "kip"]] as const) { // kip aynı · 5 dışında hepsi farklı
       depo[0].ayar.unipolar = unipolar as never;
       const s = await ileti(u);
-      expect(s).toMatch(/^"Sabah uygulanan uzu…"/);
+      expect(s).toContain('"Sabah uygulanan uzu…"');
       expect(s).toContain(`"${T("kontrol.ekran.bobinAyarlariylaBaslat")}"`);
       expect(s.length).toBeLessThanOrEqual(SINIR[tur]);
       // TD-3: ikinci turda çıkan GERÇEKTEN kip iletisi; bobin listesi boş ayar = bütün bobinler → satır altısını da sayar
-      expect(/Sürüş kipi farklı|Drive mode differs/.test(s)).toBe(tur === "kip");
+      expect(/sürüş kipi farklı|drive mode differs/.test(s)).toBe(tur === "kip");
       expect(u.queryByText(kipSatiri) !== null).toBe(tur === "kip");
     }
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: uzunAd, dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull(); // satırda ad TAM
@@ -376,7 +430,7 @@ describe("INC-B-46 (5) — iletide adın sınırı", () => {
     const u = await sekmeAc();
     mockTost.mockClear();
     await bas(u, `sablon-yukle-${A}`);
-    expect(String(mockTost.mock.calls[0][0]).startsWith(beklenen)).toBe(true);
+    expect(String(mockTost.mock.calls[0][0]).includes(beklenen)).toBe(true);
   });
 });
 
@@ -441,6 +495,52 @@ describe("liste, ad değiştirme, silme, hatalar", () => {
     await bas(u, "sablon-ad-kaydet");
     expect(istekler.filter((i) => i.yontem === "PUT")).toMatchObject([{ yol: `/seans-sablonlari/${A}`, govde: { ad: "Yeni ad" } }]);
     expect(u.queryByTestId("sablon-yeni-ad")).toBeNull();
+  });
+
+  it("KRİTİK (DA-14): 'Değerleri güncelle' onayda yazılacak değerleri gösterir; vazgeçilince istek YOK, onaylanınca PUT yalnız ayarı gönderir (ad gitmez)", async () => {
+    const u = await sekmeAc();
+    mockOnay.mockResolvedValueOnce(false);
+    await bas(u, `sablon-guncelle-${A}`);
+    const [baslik, govde, dugme] = mockOnay.mock.calls[0] as unknown as string[];
+    expect([baslik, dugme]).toEqual(["Kayıtlı ayar güncellensin mi?", "Değerleri güncelle"]);
+    expect(govde).toContain('"Kısa seans"');
+    expect(istekler.filter((i) => i.yontem === "PUT")).toHaveLength(0);
+    const listeIstegi = istekler.filter((i) => i.yontem === "GET").length;
+    await bas(u, `sablon-guncelle-${A}`);
+    const putlar = istekler.filter((i) => i.yontem === "PUT");
+    expect(putlar.map((i) => [i.yol, Object.keys(i.govde)])).toEqual([[`/seans-sablonlari/${A}`, ["ayar"]]]);
+    const yazilan = putlar[0].govde.ayar as SablonAyari;
+    expect([yazilan.frequency, yazilan.duty, yazilan.phase, yazilan.duration_minutes, yazilan.coil_ids]).toEqual([100, 25, 0, 20, [1, 2, 3, 4, 5, 6, 7]]);
+    expect(govde).toContain("100 Hz · duty %25 · faz 0° · 20 dk · bobin 1–7");
+    expect(u.queryByText('"Kısa seans" güncellendi.')).not.toBeNull();
+    expect(istekler.filter((i) => i.yontem === "GET")).toHaveLength(listeIstegi + 1);
+    expect(surusUclari()).toEqual([]);
+  });
+
+  it("KRİTİK (DA-14): kartı farklı bobinlerin değerleri de onayda satır satır yazar (yazılacağın tamamı görülmeden üzerine yazılmaz)", async () => {
+    const u = await sekmeAc();
+    await bas(u, "kontrol-sekme-manual");
+    await act(async () => { fireEvent.changeText(u.getAllByDisplayValue("100")[2], "200"); }); // [0] üst satır → bobin 2'nin kartı
+    await bas(u, "kontrol-sekme-sablon");
+    mockOnay.mockResolvedValueOnce(false);
+    await bas(u, `sablon-guncelle-${A}`);
+    const govde = (mockOnay.mock.calls[0] as unknown as string[])[1];
+    expect(govde).toContain("bobin 1–7\nBobin 1: 100 Hz · duty %25 · faz 0° · 20 dk\nBobin 2: 200 Hz · duty %25 · faz 0° · 20 dk\n");
+  });
+
+  it("KARŞIT (DA-14): Manuel sekmesinde yazılacak ayar yoksa (bobin seçilmemiş) güncelleme düğmesi çizilmez; güncelleme düşerse hata eylem söyler", async () => {
+    ozel = (y) => (y === "PUT" ? yanit({ detail: { kod: "yazilamadi", alan: "" } }, 503) : undefined);
+    const u = await sekmeAc();
+    await bas(u, `sablon-guncelle-${A}`);
+    expect(within(u.getByTestId("sablon-hata")).queryByText(T("kontrol.sablon.hata.yazilamadi"))).not.toBeNull();
+    expect(u.queryByText('"Kısa seans" güncellendi.')).toBeNull();
+    await bas(u, "kontrol-sekme-manual");
+    for (const id of [1, 2, 3, 4, 5, 6, 7]) {
+      if (seciliMi(u, id)) await act(async () => { fireEvent.press(u.getAllByRole("button").find((x) => x.props.accessibilityState?.selected && x.props.accessibilityLabel?.startsWith(`Bobin ${id}`))!); });
+    }
+    await bas(u, "kontrol-sekme-sablon");
+    expect(u.queryByText(T("kontrol.sablon.bobinYok"))).not.toBeNull();
+    expect(u.queryByTestId(`sablon-guncelle-${A}`)).toBeNull();
   });
 
   it("KRİTİK: silme onay ister — vazgeçilince istek YOK, onaylanınca yalnız o ayar silinir", async () => {

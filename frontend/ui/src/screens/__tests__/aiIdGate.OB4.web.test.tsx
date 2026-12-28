@@ -101,7 +101,7 @@ async function kur(oturum: string, operatorler: SahteOperator[]) {
 const aiIstekleri = () => kayit.filter((k) => k.yontem === "POST" && k.yol.startsWith("/ai/log"));
 
 async function ucEylem() {
-  await s.tikla("Mod0 kaydi");
+  await s.tikla("Mod0 kaydı");
   await s.tikla("AI sonucunu onayla");
   await s.bosalt(5);
   await s.tikla("Diğer işlemler"); // UX-104: sil "⋯ Diğer işlemler"in içinde

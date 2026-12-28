@@ -5,7 +5,7 @@
  * Tanıtım açıkken bütün ağ kapıları her isteği önce buraya sorar (`services/tourGateway`). Buradaki depo:
  *  - SAHTE KART: seans ve bobin başlatma yalnız bu depoda "çalışır" — gerçek kartı SÜREN hiçbir komut gitmez (kabul (1)); DURDURMA gerçek
  *    sunucuya da gider (INC-A-69 (2): `services/tourGateway`);
- *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)", tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
+ *  - ÖRNEK VERİ: örnek hasta "Pamuk (örnek)" (araştırmada "Fantom (örnek)"), tanıtımda biten seanslar, notlar, eklenen hastalar YALNIZ bellekte; tanıtım kapanınca
  *    SİLİNİR → geçmişe / rapora / PDF'e / yedeğe KARIŞMAZ (kabul (2));
  *  - GERÇEK ACİL DURDUR bu depodan GEÇMEZ: geçit `/hardware/emergency_stop`'u gördüğü an geçidi kapatıp isteği GERÇEK sunucuya yollar
  *    (ham `fetch` 1. adım zaten geçitsiz) ve tanıtım "acilDurdur" nedeniyle kapanır (kabul / şart 3).
@@ -21,10 +21,10 @@ import { TANITIM_KIMLIK_ONEKI, tanitimGecidiKur, type TanitimYontemi } from "@/s
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
 /** Tanıtımın kapanma nedeni (öğretici iletisi buna göre). */
-export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "kullanici";
+export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "durdurmaTeyitsiz" | "kullanici";
 
 /** Tanıtımın açılamama nedeni (null = açılabilir). */
-export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | null;
+export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | "pcClosed" | null;
 
 /** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
 export const ORNEK_HASTA_KIMLIGI = `${TANITIM_KIMLIK_ONEKI}ornek-1`;
@@ -124,7 +124,9 @@ export function tanitimSaatiniKur(f: (() => number) | null) {
 export function tanitimEngeli(gercek: Partial<DashboardSnapshot>, g: NedenGirdileri): TanitimEngeli {
   const neden = acilDurdurNedeni(gercek, g);
   if (neden) return neden === "teyitsiz" ? "teyitsiz" : "gercekSuruyor";
-  return gercek.estopMandali?.aktif === true ? "mandal" : null;
+  if (gercek.estopMandali?.aktif !== true) return null;
+  // DA-51: bilgisayardaki uygulama boştayken kapatıldı → açılacak bir kilit yok; "kilit açılınca" demek kullanıcıya olmayan bir işi aratıyordu.
+  return gercek.estopMandali.bostaKapanis === true ? "pcClosed" : "mandal";
 }
 
 /** GERÇEK görüntüden engel (LiveDataContext + öğretici "?" / öneri kartı AYNI kanca — girdilerden biri unutulamaz). */
@@ -173,7 +175,11 @@ export const tanitimDeposu = {
     if (!takiliSerit) return "seritYok";
     dil = yeniDil ?? VARSAYILAN_DIL; // örnek adlar o anki dilde (çağıran verir)
     yayinla({ ...ilkDurum(durum.nesil + 1, null), acik: true, hastalar: [ornekHasta()] });
-    tanitimGecidiKur({ yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g), acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur") });
+    tanitimGecidiKur({
+      yanitla: (y, yol, g) => tanitimDeposu.yanitla(y, yol, g),
+      acilDurdurGecti: () => tanitimDeposu.kapat("acilDurdur"),
+      durdurmaTeyitsiz: () => tanitimDeposu.kapat("durdurmaTeyitsiz"),
+    });
     return null;
   },
   /** Tanıtımı kapat — bütün örnek kayıtlar SİLİNİR. */
@@ -281,6 +287,7 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
   // (Y87: yazım yalnız logAiResult) — burası yazım DEĞİL, yanıt (yazma istekleri zaten ağa çıkmadan `yazmaYaniti`'na düşer).
   const [, ust, alt, fazla] = yol.split("/");
   if (ust === "ai" && alt === "log" && fazla === undefined) return { deger: { status: "success", data: [] } };
+  if (yol === "/session/interrupted") return { deger: { session: null } }; // gerçek hastanın adı tanıtımda görünmez (INC-A-60)
   if (yol === "/session/active") {
     const s = aktifSeans();
     if (!s) return { deger: { is_active: false } };

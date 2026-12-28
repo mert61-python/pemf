@@ -28,6 +28,8 @@ function routeMeta(): Record<RouteKey, SayfaMeta> {
 function arastirmaRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
   return {
     dashboard: { title: i18n.t("kabuk.sayfa.hosGeldiniz"), subtitle: i18n.t("kabuk.sayfa.anaEkranAltArastirma") },
+    // DA-31 (E-G8.7 PUI-3): menü "Deney" derken başlık "Seans Kontrol Merkezi · Akıllı Reçeteler" (klinik dili) idi.
+    control: { title: i18n.t("kabuk.menu.kisaDeney"), subtitle: i18n.t("kabuk.sayfa.kontrolAltArastirma") },
     patients: { title: i18n.t("kabuk.sayfa.ornekler"), subtitle: i18n.t("kabuk.sayfa.orneklerAlt") },
     kpi: { title: i18n.t("kabuk.sayfa.raporlar"), subtitle: i18n.t("kabuk.sayfa.raporlarAltArastirma") },
     simulator: { title: i18n.t("kabuk.sayfa.simulasyon"), subtitle: i18n.t("kabuk.sayfa.simulasyonAltArastirma") },
@@ -38,10 +40,12 @@ function arastirmaRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
 
 /**
  * B4 (G5b-1a): ev sahibinin Geçmiş'i YALNIZ yapay zekâ geçmişidir (seans sekmesi yok — `config/access` `GECMIS_SEKMELERI`) → başlık eskisi
- * gibi "AI Analiz Geçmişi"; "Seanslar · …" alt başlığı ev sahibine seans VAR demezdi.
+ * gibi "Sonuç geçmişi"; "Seanslar · …" alt başlığı ev sahibine seans VAR demezdi.
  */
 function evSahibiRouteMeta(): Partial<Record<RouteKey, SayfaMeta>> {
   return {
+    // BG42: "otonom ağrı analizi ve seans" / "tüm modellerin analiz sonuçları" ev sahibine uzman dili (cihaz da sürmez).
+    ai: { title: i18n.t("kabuk.menu.akilliTeshis"), subtitle: i18n.t("kabuk.sayfa.teshisAltEvSahibi") },
     gecmis: { title: i18n.t("kabuk.sayfa.aiGecmisi"), subtitle: i18n.t("kabuk.sayfa.aiGecmisiAlt") },
     // INC-A-30 (UX-110 / UX-058 A kolu): hayvan sayfası menüyle AYNI ad ("Hayvanlarım") — "Hasta Kayıtları" / "Dostlarımız" klinik dili değil.
     patients: { title: i18n.t("kabuk.menu.hayvanlarim"), subtitle: i18n.t("kabuk.sayfa.hayvanlarimAlt") },

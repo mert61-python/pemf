@@ -12,7 +12,6 @@
  */
 import { useState, useCallback, useMemo, memo } from "react";
 import {
-  Platform,
   Text,
   View,
   StyleSheet,
@@ -25,6 +24,7 @@ import { RealtimeChart } from "@/components/visual/RealtimeChart";
 import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coilVisibility";
 import { Chip } from "@/components/ui/Chip";
+import { dokunmatikMi } from "@/utils/touchDevice";
 import { akimOlcumuYokMetni, alanDogrulanamadiMetni, akimOlcumuAcik } from "@/utils/fieldRead";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "react-i18next";
@@ -155,7 +155,7 @@ export function SensorMonitorScreen() {
           </>
         ) : null}
       </View>
-      {Platform.OS === "web" ? <Text style={styles.zamanIpucu}>{t("sensor.zaman.ipucu")}</Text> : null}
+      {!dokunmatikMi() ? <Text style={styles.zamanIpucu}>{t("sensor.zaman.ipucu")}</Text> : null}
 
       {/* Coil filter buttons — SHP-11 (c): YALNIZ kabin dışında ölçen bobin varken (kabin + o bobinler). */}
       {ekOlcenler.length > 0 ? (
@@ -199,6 +199,8 @@ export function SensorMonitorScreen() {
             width={chartW}
             height={grafikY}
             pencere={pencere}
+            // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
+            emptyHint={coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu")}
             onAralikSec={(bas, son) => setPencere({ tip: "sabit", bas, son })}
           />
         )}

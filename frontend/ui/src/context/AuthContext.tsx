@@ -29,11 +29,14 @@ import {
   tumParkHesaplardanCik,
   type GecisSonucu,
 } from "@/services/accountHop";
+import { dropHeldForm, holdOpenForm, keepHeldFormFor } from "@/utils/heldPatientForm";
 
 interface AuthContextValue {
   session: AuthSession | null;
   loading: boolean;       // saklı oturum kontrol edilirken VE masaüstü devri denenirken (ilk açılış)
   isResearch: boolean;    // e-posta .edu → araştırma modu görünür
+  /** BG81: oturum kullanıcı istemeden bitti (yenileme reddedildi, şifre başka yerde değişti) → giriş ekranı nedenini yazar. */
+  sessionEnded?: boolean;
   /** TÜM hesaplardan çık (mevcut "Çıkış Yap"): etkin + bu cihazda açık tutulan diğer e-posta hesapları. */
   logout: () => Promise<void>;
   /** CH1 · Y151: bu cihazda AÇIK e-posta hesapları (etkin önce). Tek hesaplı kullanımda yalnız etkin hesap. */
@@ -134,6 +137,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hesapEkleniyorRef = useRef(false);
   // "Hesap ekle" başlarken etkin olan oturum (park edildi): yeni GİRİŞ (farklı belirteç) gelince ekleme biter; vazgeçilirse parktan çıkar.
   const eklemeOncesiRef = useRef<ParkHesap | null>(null);
+  // BG81: "Çıkış Yap" sürerken gelen SIGNED_OUT istenmiş çıkıştır; başka her SIGNED_OUT oturumun istem dışı bitmesidir.
+  const signingOutRef = useRef(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
   // Son görülen etkin e-posta — DEĞİŞİNCE (geçiş / ekleme / çıkış-giriş) kimlik başlıkları HEMEN düşer ve hesap kuşağı artar.
   const sonEpostaRef = useRef<string>("");
   const hesaplariYenile = useCallback(async () => {
@@ -167,6 +173,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // yanıtları atılır (`apiClient.hesapKusagi`). Uygulama ağacı hesap anahtarıyla yeniden kurulur (`PemfApp.AuthGate`).
       const yeniEposta = epostaAnahtari(yeni?.email);
       if (yeniEposta && sonEpostaRef.current && yeniEposta !== sonEpostaRef.current) hesapKimliginiDusur();
+      if (_event === "SIGNED_OUT" && !signingOutRef.current) {
+        holdOpenForm(sonEpostaRef.current); // ağaç sökülmeden ÖNCE: yazılmakta olan hasta formu bellekte kalır
+        setSessionEnded(true);
+      } else if (yeniEposta) {
+        keepHeldFormFor(yeniEposta);
+        setSessionEnded(false);
+      }
       if (yeniEposta) sonEpostaRef.current = yeniEposta;
       // CH1: "Hesap ekle" kipinde YENİ bir giriş (ekleme öncesinden farklı belirteç) geldi → ekleme biter; giriş yapılan hesap artık
       // etkindir, park listesinde kalmaz (önceki etkin hesap parkta kalır).
@@ -247,6 +260,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    signingOutRef.current = true;
+    dropHeldForm();
     cevrimdisiRef.current = null; // D1.87: çevrimdışı açılış da açık çıkışla kapanır
     // CH1 · Y151: "Çıkış Yap" = TÜM hesaplardan çık — bu cihazda açık tutulan diğer hesapların belirteçleri de silinir (sunucuda
     // iptal en-iyi-çaba, beklenmez). Ekleme kipi de kapanır.
@@ -259,6 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // kendini tekrar hydrate eder ve masaüstünde çıkış İŞLEMEZ. En-iyi-çaba (hata yutulur).
     await clearDesktopSession();
     await signOutUser(); // → onAuthStateChange oturumu null'lar
+    signingOutRef.current = false;
     setSession(null);
   }, []);
 
@@ -324,10 +340,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      session, loading: busy, isResearch, logout,
+      session, loading: busy, isResearch, logout, sessionEnded,
       hesaplar, hesapEkleniyor, hesapEkle, hesapEklemeVazgec, hesabaGec, hesaptanCik,
     }),
-    [session, busy, isResearch, logout, hesaplar, hesapEkleniyor, hesapEkle, hesapEklemeVazgec, hesabaGec, hesaptanCik],
+    [session, busy, isResearch, logout, sessionEnded, hesaplar, hesapEkleniyor, hesapEkle, hesapEklemeVazgec, hesabaGec, hesaptanCik],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

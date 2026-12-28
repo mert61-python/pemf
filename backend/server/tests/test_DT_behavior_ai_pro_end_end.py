@@ -11,8 +11,8 @@ HWSender → seri taşıma → firmware aynası GERÇEK). Kamera görüntüsü /
 ORTAK SÖZLEŞME `frontend/ui/src/screens/__tests__/__fixtures__/behavior/aiPro.json`: arayüzün gönderdiği öneri / onay / başlat gövdeleri
 (jest yarısı `DT-AiPro-behavior-contract.test.tsx`) bu dosyada GERÇEK uçlara gider. Beklenen (kullanıcı gözüyle, sahip kararları):
 karta giden = ONAYLANAN planın bobin başına duty / faz'ı ve seçilen frekans; duty ≤ %50 (plan kuralı, CLAUDE.md); fantom sürülür
-(Y422). Kedi sürüşü KAPALI (Y142) bu aparatta sınanamaz (kedi gövde yönü çıkarımı yok) — EN ALT kattaki mevcut kapı
-`test_ai_pro_cat_drive_off_by_default_Y142.py` korur.
+(Y422). Kedi (Y764 ile üründe açık) bu aparatta sınanamaz (kedi gövde yönü çıkarımı yok) — onaylanan kedi planının
+sürülmesi `test_ODK_cat_rec_approval.py`de ölçülür.
 """
 
 from __future__ import annotations

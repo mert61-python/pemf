@@ -64,7 +64,8 @@ function Mod({ children }: { children: React.ReactNode }) {
 
 let s: Sahne;
 let kayit: Istek[];
-beforeEach(() => { jest.useFakeTimers(); s = new Sahne(); mockTostlar.length = 0; });
+let clock = Date.now(); // BG92: aynı dosyanın ikinci isteği bir saniye yok sayılır → her test kendi saatinde
+beforeEach(() => { jest.useFakeTimers({ now: (clock += 60_000) }); s = new Sahne(); mockTostlar.length = 0; });
 afterEach(async () => { await s.sok(); jest.useRealTimers(); });
 
 async function kur(oturum: string, operatorler: SahteOperator[]) {

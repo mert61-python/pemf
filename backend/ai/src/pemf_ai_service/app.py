@@ -612,6 +612,8 @@ def infer_kidney_ct(file: UploadFile = File(...), explain: str = Form(None)):
     """
     tmp = None
     try:
+        from pemf_ai.cv_common import image_findings
+
         data = file.file.read()
         if len(data) < 200:
             return JSONResponse({"error": "görüntü boş/çok küçük"}, status_code=400)
@@ -623,6 +625,7 @@ def infer_kidney_ct(file: UploadFile = File(...), explain: str = Form(None)):
         t0 = time.time()
         result = det.predict(tmp)
         overlay = det.draw_overlay(tmp, result)
+        img = _read_bgr(data)
         yanit = {
             "status": "success",
             "device": _yolo_device(),
@@ -632,6 +635,9 @@ def infer_kidney_ct(file: UploadFile = File(...), explain: str = Form(None)):
             "detections": result.get("detections"),
             "image_base64": _jpg_b64(overlay),
             **_kare_olcusu(overlay),
+            "image_findings": image_findings.block(
+                image_findings.detection_findings(result["detections"]), img.shape[1], img.shape[0], _jpg_b64(img)
+            ),
         }
         if str(explain).lower() == "true":
             try:
@@ -660,6 +666,8 @@ def infer_segmentation(file: UploadFile = File(...)):
 
     tmp = None
     try:
+        from pemf_ai.cv_common import image_findings
+
         data = file.file.read()
         if len(data) < 200:
             return JSONResponse({"error": "görüntü boş/çok küçük"}, status_code=400)
@@ -688,6 +696,9 @@ def infer_segmentation(file: UploadFile = File(...)):
             "cat_count": int(cat_count),
             "image_base64": _jpg_b64(img),
             **_kare_olcusu(img),
+            "image_findings": image_findings.block(
+                image_findings.yolo_findings(results, lambda _i: "cat"), img.shape[1], img.shape[0]
+            ),
         }
     except Exception as e:
         return _err500(e)
@@ -878,6 +889,8 @@ def infer_cat_organ(file: UploadFile = File(...), target_oid: int = Form(None), 
 
     tmp = None
     try:
+        from pemf_ai.cv_common import image_findings
+
         data = file.file.read()
         if len(data) < 200:
             return JSONResponse({"error": "görüntü boş/çok küçük"}, status_code=400)
@@ -917,6 +930,7 @@ def infer_cat_organ(file: UploadFile = File(...), target_oid: int = Form(None), 
                 "kabin_uyarisi": None,
                 "image_base64": _jpg_b64(img),
                 **_kare_olcusu(img),
+                "image_findings": image_findings.block([], img.shape[1], img.shape[0]),
             }
         infer_ms = round((time.time() - t0) * 1000, 1)
         overlay = result.get("_overlay_bgr")
@@ -930,6 +944,11 @@ def infer_cat_organ(file: UploadFile = File(...), target_oid: int = Form(None), 
             image_b64 = _jpg_b64(overlay)
             _cat_boyut = _kare_olcusu(overlay)
         organs = result.get("organs") or {}
+        img = _read_bgr(data)
+        oh, ow = img.shape[:2]
+        scale = min(1.0, 1280.0 / max(oh, ow))
+        if scale < 1.0:
+            img = cv2.resize(img, (int(ow * scale), int(oh * scale)), interpolation=cv2.INTER_AREA)
         organs_list = [
             {
                 "id": int(oid),
@@ -964,6 +983,9 @@ def infer_cat_organ(file: UploadFile = File(...), target_oid: int = Form(None), 
             "kabin_uyarisi": _cat_kabin_uyarisi(result),
             "image_base64": image_b64,
             **_cat_boyut,
+            "image_findings": image_findings.block(
+                image_findings.organ_findings(organs, img.shape[1] / ow), img.shape[1], img.shape[0], _jpg_b64(img)
+            ),
         }
     except Exception as e:
         return _err500(e)
@@ -1150,6 +1172,8 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
     """
     tmp = None
     try:
+        from pemf_ai.cv_common import image_findings
+
         data = file.file.read()
         if len(data) < 200:
             return JSONResponse({"error": "görüntü boş/çok küçük"}, status_code=400)
@@ -1180,6 +1204,7 @@ def infer_reticulocytes(file: UploadFile = File(...), explain: str = Form(None))
             "class_colors": cell_boxes.CLASS_COLORS,
             "image_base64": _cizim_b64,
             **_kare_olcusu(_cizim),
+            "image_findings": image_findings.block(cell_boxes.findings([r]), _cizim.shape[1], _cizim.shape[0]),
         }
         if str(explain).lower() == "true":
             try:
@@ -1246,6 +1271,8 @@ def infer_em_fantom(
         kosulsuz is True
     )  # T3 · Y189: doğrudan çağrıda Form varsayılanı FieldInfo'dur (truthy) — yalnız gerçek True
     try:
+        from pemf_ai.cv_common import image_findings
+
         data = file.file.read()
         _red = _kapi(data, "em_fantom")
         if _red:
@@ -1288,6 +1315,7 @@ def infer_em_fantom(
             # Ayni analiz artik iki dagitimda BIT-BIT ayni kok gorseli donuyor.
             "image_base64": _b64,
             **_boyut,
+            "image_findings": image_findings.region_block(result, ctx, _boyut, _kapakli_kodla_servis),
             # AI-2 router paritesi: hocanın v3 alanları + tüketim kapısı (TEK KAYNAK pemf_ai.cv_common.pemf_gate).
             **_pemf,
         }

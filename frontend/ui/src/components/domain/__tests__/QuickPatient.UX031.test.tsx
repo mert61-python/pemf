@@ -44,7 +44,7 @@ describe("UX-031 — hızlı hasta seçimi", () => {
     const adlar = u.getAllByLabelText(/^Seç: /).map((e) => String(e.props.accessibilityLabel));
     expect(adlar).toEqual(["Seç: Pamuk", "Seç: Boncuk", "Seç: Zeytin"]);
     fireEvent.press(u.getByLabelText("Seç: Boncuk"));
-    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "h1", name: "Boncuk" });
+    expect(mockNav.setSelectedPatient).toHaveBeenCalledWith({ id: "h1", name: "Boncuk", species: "Kedi" });
     expect(onKapat).toHaveBeenCalledTimes(1);
   });
 

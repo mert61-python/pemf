@@ -46,7 +46,7 @@ class _Hat:
     def process_image(self, frame, achieved_B=None, duty_sum=None):
         return (_Hat.kuyruk.pop(0) if len(_Hat.kuyruk) > 1 else _Hat.kuyruk[0]), {}
 
-    def render_panels(self, ctx, result, lang="tr"):
+    def render_panels(self, ctx, result, lang="tr", only=None):
         return {"07_combined": None}
 
 

@@ -5,8 +5,8 @@
  * F2-3.5 (2-F incelemesi A3, K2 · A-06 / A-38) — Ayarlar → Veri Saklama Süresi kartı maskelemenin ONAYSIZ başlamadığını söyler.
  * ===========================================================================================================================
  * Davranış (ölçüldü, backend/server/tests/test_data_retention_card_unapproved_no_mask_F235.py — fikstürleri de o üretir ve tazeliğini
- * denetler): yeni klinikte `/api/settings/retention` = {days: 365,
- * acknowledged: false, pending: 0}; GERÇEK bakım turu onaysız HİÇBİR adı maskelemez. Legal §6: "maskelenmesi varsayılan olarak
+ * denetler): yeni klinikte `/api/settings/retention` = {days: 1825,
+ * needsDecision: false, acknowledged: false, pending: 0} (DS-10: süre sabit 5 yıl, kart yalnız karar beklerken); GERÇEK bakım turu onaysız HİÇBİR adı maskelemez. Legal §6: "maskelenmesi varsayılan olarak
  * KAPALIdır ve klinik açıkça onaylamadan başlamaz". Kart ise onaysız durumda "adlar 365 gün sonra kalıcı olarak maskelenir" diyordu.
  * GERÇEK: SettingsScreen, apiClient, config; GET yanıtları GERÇEK backend yanıtı (fikstür). Sahte (ekran dışı): fetch, bağlamlar.
  */
@@ -61,11 +61,15 @@ afterEach(async () => {
   await s.sok();
 });
 
-async function kart(): Promise<string> {
+async function ciz(): Promise<void> {
   serviceConfig.apiBaseUrl = "http://127.0.0.1:8000";
   // B5 (E:G5b-5): Ayarlar bölümlü — bu dosyanın sınadığı kart "yedek" bölümünde (derin bağlantı `baslangicBolumu`).
   await s.ciz(<SettingsScreen baslangicBolumu="yedek" />);
   await s.bosalt(10);
+}
+
+async function kart(): Promise<string> {
+  await ciz();
   const metin = s.metin();
   const i = metin.indexOf("Veri Saklama Süresi");
   expect(i).toBeGreaterThanOrEqual(0); // aparat: kart çizildi
@@ -73,24 +77,18 @@ async function kart(): Promise<string> {
   return metin.slice(i, j > i ? j : undefined);
 }
 
-test("KRİTİK: yeni klinik (onay YOK, bekleyen 0) — kart maskelemeyi 'kalıcı olarak maskelenir' diye OLMUŞ gibi anlatmaz; onaysız başlamadığını söyler", async () => {
-  expect(YENI.govde).toMatchObject({ days: 365, acknowledged: false, pending: 0 });
+test("KRİTİK: yeni klinik (onay YOK, bekleyen 0) — karar yok, kart çizilmez; hiçbir yerde 'maskelenir' denmez", async () => {
+  expect(YENI.govde).toMatchObject({ days: 1825, needsDecision: false, acknowledged: false, pending: 0 });
   govde = JSON.parse(JSON.stringify(YENI.govde));
-  const k = await kart();
-  expect(k).toMatch(/onay/i);
-  expect(k).not.toMatch(/adları 365 gün sonra kalıcı olarak maskelenir/);
+  await ciz();
+  expect(s.metin()).not.toMatch(/Veri Saklama Süresi|maskelenir/);
 });
 
-test("KRİTİK: onaysız + 1 bekleyen — kart yine 'maskelenir' diye kesin konuşmaz (bekleyen uyarısı ve onay düğmesi durur)", async () => {
-  expect(BEKLEYEN.govde).toMatchObject({ days: 365, acknowledged: false, pending: 1 });
+test("KRİTİK: onaysız + 1 bekleyen — kart maskelemenin ONAYSIZ başlamadığını söyler, olmuş gibi anlatmaz (bekleyen uyarısı durur)", async () => {
+  expect(BEKLEYEN.govde).toMatchObject({ days: 1825, needsDecision: true, acknowledged: false, pending: 1 });
   govde = JSON.parse(JSON.stringify(BEKLEYEN.govde));
   const k = await kart();
-  expect(k).toMatch(/1 seans kaydı 365 günlük süreyle maskelenmeyi bekliyor/);
-  expect(k).not.toMatch(/adları 365 gün sonra kalıcı olarak maskelenir/);
-});
-
-test("KARŞIT: onaylı (acknowledged) — kart maskelemenin UYGULANDIĞINI söyler", async () => {
-  govde = { ...JSON.parse(JSON.stringify(YENI.govde)), acknowledged: true, approvedDays: 365, approvedCount: 0 };
-  const k = await kart();
-  expect(k).toMatch(/365 gün sonra kalıcı olarak maskelenir/);
+  expect(k).toMatch(/onay verilmeden hiçbir seans kaydı maskelenmez/);
+  expect(k).toMatch(/1 seans kaydı 1825 günlük süreyle maskelenmeyi bekliyor/);
+  expect(k).not.toMatch(/adları 1825 gün sonra kalıcı olarak maskelenir/);
 });

@@ -56,6 +56,14 @@ it("KRİTİK UX-088: bağlı DEĞİL / seçilmedi → tek ileti + [Kameraları t
   expect(u2.queryByTestId("kabin-kamerasi-tara")).not.toBeNull();
 });
 
+it("KARŞIT (DA-19 #13): durum okunana dek yalnız KATLI kart çizilmez; AI Pro özeti kartı gösterir", async () => {
+  mockGet.mockReturnValue(new Promise(() => undefined));
+  const u = await ciz(<CabinCameraCard ozet />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).not.toBeNull();
+  u.rerender(<CabinCameraCard ozet="katli" />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+});
+
 it("UX-088: eski sunucu bağlılığı bildirmezse (alan yok) kart GİZLENMEZ", async () => {
   mockGet.mockResolvedValue({ secili: SECILI });
   const u = await ciz(<CabinCameraCard ozet />);
@@ -77,4 +85,18 @@ it("KARŞIT UX-088: özetsiz (AiHub) kart AYNEN — bağlıyken de açıklama + 
   expect(u.queryByTestId("kabin-kamerasi-bolumu")).not.toBeNull();
   expect(u.queryByText(ACIKLAMA)).not.toBeNull();
   expect(u.queryByText(ODAK_METNI)).not.toBeNull();
+});
+
+it("KRİTİK SIRA (K-b22 #13, AI Hub fantom — `katli`): durum okunana dek yok; seçili + bağlıysa yok; seçilmemiş / takılı değilse uyarı çıkar", async () => {
+  let coz!: (v: unknown) => void;
+  mockGet.mockImplementation(() => new Promise((r) => { coz = r; }));
+  const u = await ciz(<CabinCameraCard ozet="katli" />);
+  expect(u.queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
+  await act(async () => { coz({ secili: SECILI, bagli: false, guncelIndeks: null }); });
+  expect(u.queryByTestId("kabin-kamerasi-secili")).not.toBeNull();
+  u.unmount();
+  mockGet.mockResolvedValue({ secili: null, bagli: null });
+  expect((await ciz(<CabinCameraCard ozet="katli" />)).queryByTestId("kabin-kamerasi-secilmedi")).not.toBeNull();
+  mockGet.mockResolvedValue({ secili: SECILI, bagli: true, guncelIndeks: 0 });
+  expect((await ciz(<CabinCameraCard ozet="katli" />)).queryByTestId("kabin-kamerasi-bolumu")).toBeNull();
 });

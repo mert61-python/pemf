@@ -30,7 +30,8 @@ import time
 NEDEN_PLAKA_KAYDI = "plaka_kaydi"
 NEDEN_PLAKA_DOGRULANAMADI = "plaka_dogrulanamadi"
 NEDEN_HEDEF_KAYBI = "hedef_kaybi"
-NEDENLER = (NEDEN_PLAKA_KAYDI, NEDEN_PLAKA_DOGRULANAMADI, NEDEN_HEDEF_KAYBI)
+NEDEN_OLCUM_YAVAS = "olcum_yavas"  # Y782: konum ölçümü bu bilgisayarda sürüş sınırına yetişmedi
+NEDENLER = (NEDEN_PLAKA_KAYDI, NEDEN_PLAKA_DOGRULANAMADI, NEDEN_HEDEF_KAYBI, NEDEN_OLCUM_YAVAS)
 
 #: Kayda yazılan parametre adı.
 PARAMETRE = "durdurma_nedeni"

@@ -17,19 +17,18 @@ import {
 } from "@/services/sessionPlans";
 import { colors, radius, rs, spacing, touch, typography } from "@/theme/tokens";
 
-/** Ayarın değerleri tek satırda; kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
+/** Ayarın değerleri: ilk satır özet, kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
+const ayarSatirlari = (t: TFunction, ayar: SablonAyari): string[] => [
+  t("kontrol.sablon.ozet", { hz: ayar.frequency, duty: ayar.duty, faz: ayar.phase, dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) }),
+  ...ayar.bobin_parametreleri.map((b) =>
+    t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })),
+];
+
 function AyarOzeti({ ayar }: { ayar: SablonAyari }) {
   const { t } = useTranslation();
   return (
     <View>
-      <Text style={styles.deger}>
-        {t("kontrol.sablon.ozet", { hz: ayar.frequency, duty: ayar.duty, faz: ayar.phase, dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) })}
-      </Text>
-      {ayar.bobin_parametreleri.map((b) => (
-        <Text key={b.coil_id} style={styles.ipucu}>
-          {t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })}
-        </Text>
-      ))}
+      {ayarSatirlari(t, ayar).map((satir, i) => <Text key={satir} style={i === 0 ? styles.deger : styles.ipucu}>{satir}</Text>)}
     </View>
   );
 }
@@ -52,7 +51,8 @@ function gecersizMetni(t: TFunction, { ham, alan, bobin }: GecersizDeger): strin
   const ad = {
     freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"), duration: t("kontrol.panel.sureDk"),
   }[alan];
-  return bobin === null ? t("kontrol.sablon.gecersiz", { ham, alan: ad }) : t("kontrol.sablon.gecersizBobin", { ham, alan: ad, id: bobin });
+  const metin = bobin === null ? t("kontrol.sablon.gecersiz", { ham, alan: ad }) : t("kontrol.sablon.gecersizBobin", { ham, alan: ad, id: bobin });
+  return alan === "duration" ? `${metin} ${t("kontrol.ekran.sureOlmaz")}` : metin; // BG78: "0,5" okunur ama olmaz — neden yazılır
 }
 
 function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID }: {
@@ -66,7 +66,7 @@ function Dugme({ metin, etiket, onPress, pasif = false, birincil = false, testID
   );
 }
 
-export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle }: {
+export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, onYukle, research }: {
   /** Manuel sekmesinin üst satırı + seçili görünür bobinler + bilinen sürüş kipi. */
   manuel: Omit<ManuelGirdisi, "kartlar">;
   /** Bobin kartlarının son giriş metinleri (sekme açılırken bir kez okunur — bu sekme açıkken kartlar çizili değildir, değişmez). */
@@ -74,8 +74,11 @@ export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, on
   seansSuruyor: boolean;
   baglantiYok: boolean;
   onYukle: (sablon: Sablon) => void;
+  /** BG61: araştırmada ipucu "hasta / sahip" demez. */
+  research: boolean;
 }) {
   const { t } = useTranslation();
+  const nameHint = research ? t("kontrol.sablon.adIpucuArastirma") : t("kontrol.sablon.adIpucu");
   const [kartlar] = useState(kartlariAl);
   const [liste, setListe] = useState<Sablon[] | null>(null);
   const [azami, setAzami] = useState(0);
@@ -126,8 +129,17 @@ export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, on
     setDuzenlenen(null);
     void listele();
   });
+  /** DA-14: üzerine yazma geri alınamaz → onay, yazılacak bütün değerleri gösterir. */
+  const uzerineYaz = async (s: Sablon, ayar: SablonAyari) => {
+    const govde = t("kontrol.sablon.guncelleGovde", { ad: s.ad, degerler: ayarSatirlari(t, ayar).join("\n") });
+    if (!(await platformConfirm(t("kontrol.sablon.guncelleBaslik"), govde, t("kontrol.sablon.guncelle")))) return;
+    await calistir(() => sablonApi.ayarDegistir(s.kimlik, ayar), () => {
+      setBilgi(t("kontrol.sablon.guncellendi", { ad: s.ad }));
+      void listele();
+    });
+  };
   const sil = async (s: Sablon) => {
-    if (!(await platformConfirm(t("kontrol.sablon.silBaslik"), t("kontrol.sablon.silGovde", { ad: s.ad }), t("ortak.sil")))) return;
+    if (!(await platformConfirm(t("kontrol.sablon.silBaslik"), t("kontrol.sablon.silGovde", { ad: s.ad }), t("ortak.sil"), { tehlikeli: true }))) return;
     await calistir(() => sablonApi.sil(s.kimlik), () => { void listele(); });
   };
 
@@ -159,7 +171,7 @@ export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, on
             <>
               <TextInput style={styles.girdi} value={duzenlenen.ad} onChangeText={(v) => setDuzenlenen({ kimlik: s.kimlik, ad: v })}
                 maxLength={60} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-yeni-ad" />
-              <Text style={styles.ipucu}>{t("kontrol.sablon.adIpucu")}</Text>
+              <Text style={styles.ipucu}>{nameHint}</Text>
               <View style={styles.satir}>
                 <Dugme birincil metin={t("kontrol.sablon.adDegistir")} pasif={mesgul || !duzenlenen.ad.trim()}
                   onPress={() => void adYaz(duzenlenen)} testID="sablon-ad-kaydet" />
@@ -175,6 +187,10 @@ export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, on
                   pasif={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
                 <Dugme metin={t("kontrol.sablon.adDegistir")} etiket={t("kontrol.sablon.adDegistirEtiketi", { ad: s.ad })}
                   pasif={mesgul} onPress={() => setDuzenlenen({ kimlik: s.kimlik, ad: s.ad })} testID={`sablon-ad-${s.kimlik}`} />
+                {toplanan.tamam ? (
+                  <Dugme metin={t("kontrol.sablon.guncelle")} etiket={t("kontrol.sablon.guncelleEtiketi", { ad: s.ad })}
+                    pasif={mesgul} onPress={() => void uzerineYaz(s, toplanan.ayar)} testID={`sablon-guncelle-${s.kimlik}`} />
+                ) : null}
                 <Dugme metin={t("ortak.sil")} etiket={t("kontrol.sablon.silEtiketi", { ad: s.ad })}
                   pasif={mesgul} onPress={() => void sil(s)} testID={`sablon-sil-${s.kimlik}`} />
               </View>
@@ -195,9 +211,10 @@ export function SavedSetting({ manuel, kartlariAl, seansSuruyor, baglantiYok, on
             {toplanan.neden === "bobinYok" ? t("kontrol.sablon.bobinYok") : gecersizMetni(t, toplanan)}
           </Text>
         )}
-        <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60} placeholder={t("kontrol.sablon.adYer")}
+        <TextInput style={styles.girdi} value={ad} onChangeText={setAd} maxLength={60}
+          placeholder={research ? t("kontrol.sablon.adYerArastirma") : t("kontrol.sablon.adYer")}
           placeholderTextColor={colors.textSubtle} accessibilityLabel={t("kontrol.sablon.adEtiketi")} testID="sablon-ad" />
-        <Text style={styles.ipucu}>{t("kontrol.sablon.adIpucu")}</Text>
+        <Text style={styles.ipucu}>{nameHint}</Text>
         <Dugme birincil metin={t("kontrol.sablon.kaydet")} pasif={mesgul || !toplanan.tamam || !ad.trim()}
           onPress={() => void kaydet((toplanan as { ayar: SablonAyari }).ayar)} testID="sablon-kaydet" />
       </View>

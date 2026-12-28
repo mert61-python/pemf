@@ -97,7 +97,7 @@ it("KRİTİK T-4: kirliyken önceki planın SAYILARI gizli; UX-085: pencerede te
   const m = metin(u);
   expect(m).not.toContain("0,59");
   expect(m).not.toContain("Beklenen (fizik denetimi)");
-  expect(u.queryByTestId("odak-onceki-plan")).toBeNull();
+  expect(m).not.toContain("Önceki plan");
   expect(u.queryByTestId("ai-onay-kirli")).not.toBeNull();
 });
 

@@ -20,7 +20,7 @@ jest.mock("@/hooks/useSessionControl", () => ({
     startSession: jest.fn(), stopSession: jest.fn(), emergencyStop: jest.fn(),
   }),
 }));
-let mockCanli: { wsConnected: boolean; eslesmemis?: boolean };
+let mockCanli: { wsConnected: boolean; gercekWsConnected?: boolean; eslesmemis?: boolean };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
     snapshot: {
@@ -87,6 +87,20 @@ it("KARŞIT: eşleştirilmemiş sinyali var ama soket AÇIK ve geçerli → CANL
   const u = render(<DashboardScreen />);
   expect(u.queryByText("CANLI")).not.toBeNull();
   expect(u.queryByText("EŞLEŞTİRİLMEMİŞ")).toBeNull();
+});
+
+it("KRİTİK SIRA (DA-37): tanıtımda (örnek kart 'bağlı') cihaz satırı gerçeği söyler: kopuk → eşleştirilmemiş → bağlı", () => {
+  const satir = () => ["CANLI", "BAĞLI DEĞİL", "EŞLEŞTİRİLMEMİŞ"].filter((m) => u.queryByText(m));
+  mockCanli = { wsConnected: true, gercekWsConnected: false };
+  const u = render(<DashboardScreen />);
+  expect([satir(), u.getByTestId("ana-cihaz-ozeti").props.children]).toEqual([["BAĞLI DEĞİL"], "Cihaza bağlı değil"]);
+  mockCanli = { wsConnected: true, gercekWsConnected: false, eslesmemis: true };
+  u.rerender(<DashboardScreen />);
+  expect(satir()).toEqual(["EŞLEŞTİRİLMEMİŞ"]);
+  mockCanli = { wsConnected: true, gercekWsConnected: true };
+  u.rerender(<DashboardScreen />);
+  expect(satir()).toEqual(["CANLI"]);
+  expect(u.getByTestId("ana-cihaz-ozeti").props.children).not.toBe("Cihaza bağlı değil");
 });
 
 it("KARŞIT: eşleşmiş, soket kapalı → eskisi gibi ÇEVRİMDIŞI (sarı; UX-101'den beri TR 'BAĞLI DEĞİL')", () => {

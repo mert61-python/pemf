@@ -112,6 +112,23 @@ describe("INC-A-31 (VG-1) — eşleşme / bağlantı düşünce kart canlı GİB
     expect(canli(u)).not.toBeNull();
   });
 
+  it("KRİTİK SIRA (BG96): soket açıkken KART kablosu çekilir ya da cihaz kilitlenir → seans kartı BAYAT; kart dönünce canlı", async () => {
+    oturum = AKTIF;
+    const suruyor = { activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) };
+    mockSnap = anlik(suruyor);
+    const u = await ciz();
+    expect(bayat(u)).toBeNull();
+    for (const kopuk of [{ stm: "offline" }, { estopMandali: { aktif: true } }]) {
+      mockSnap = anlik({ ...suruyor, ...kopuk });
+      u.rerender(<DashboardScreen />);
+      expect(bayat(u)).not.toBeNull();
+      expect(canli(u)).toBeNull();
+      mockSnap = anlik(suruyor);
+      u.rerender(<DashboardScreen />);
+      expect(bayat(u)).toBeNull();
+    }
+  });
+
   it("KRİTİK SIRA: kart açıkken soket KOPAR (eşleşme sürer) → kart kalır ama BAYAT ('VERİ DOĞRULANMADI', nabız yok); dönünce canlı", async () => {
     oturum = AKTIF;
     mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
@@ -179,4 +196,17 @@ describe("INC-A-31 (VG-2) — GEÇ GELEN VERİ: kart canlı ölçümle ve günce
     await mutabakat();
     expect(within(kart(u)!).queryByText(i18n.t("ai.ortak.yuzde", { deger: 25 }))).not.toBeNull();
   });
+});
+
+it("KRİTİK SIRA (BG20): benimsenen hazır ayar seansının hedefi mutabakatta gelince Ana Ekran kartında yazar", async () => {
+  const u = await ciz();
+  mockSnap = anlik({ activeTreatment: { ...WS_AKTIF }, coils: bobinler(true) });
+  oturum = AKTIF; // sunucu hedef bildirmiyor
+  u.rerender(<DashboardScreen />);
+  await act(async () => {});
+  expect(kart(u)).not.toBeNull();
+  expect(u.queryByTestId("seans-hedef")).toBeNull();
+  oturum = { ...AKTIF, target_condition: "Doku İyileşmesi" };
+  await mutabakat();
+  expect(within(kart(u)!).getByTestId("seans-hedef").props.children).toBe(i18n.t("seans.kart.hedef", { hedef: i18n.t("kontrol.hedef.dokuIyilesmesi") }));
 });

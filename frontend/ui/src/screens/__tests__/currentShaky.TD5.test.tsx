@@ -71,7 +71,7 @@ it("KRİTİK KPI: 'Anlık Güç' (kart) GİZLİ, tabloda güvenilmez akım sayı
   const u = render(<KpiDashboardScreen />);
   await waitFor(() => expect(apiGet).toHaveBeenCalled());
   const metin = duz(u.toJSON());
-  expect(metin).not.toMatch(/Anlık Güç/);
+  expect(metin).not.toMatch(/Anlık Güç|ANLIK GÜÇ/);
   const tablo = metin.slice(metin.indexOf("Bobin Detayları"));
   expect(tablo).not.toMatch(/74\.63/);
   expect(tablo).toMatch(/1\.234/);

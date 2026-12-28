@@ -63,7 +63,7 @@ function Mod({ mod, children }: { mod: UserMode; children: React.ReactNode }) {
 
 async function kur(mod: UserMode = "pet_owner") {
   const sunucu = sahteSunucu([], (yol, _g, yontem) => {
-    if (yol === "/patients" && yontem === "GET") return [200, { status: "success", data: HASTALAR }];
+    if (yol.split("?")[0] === "/patients" && yontem === "GET") return [200, { status: "success", data: HASTALAR }];
     if (yol === "/ai/vision/landmark") return [200, FGS];
     if (yol === "/ai/log" && yontem === "POST") return [200, { status: "success", id: 1 }];
     return undefined;
@@ -91,7 +91,7 @@ async function kur(mod: UserMode = "pet_owner") {
 async function seciciAc(u: ReturnType<typeof render>, etiket: string) {
   await waitFor(() => u.getByLabelText(etiket));
   await act(async () => { fireEvent.press(u.getByLabelText(etiket)); });
-  await waitFor(() => expect(kayit.some((k) => k.yol === "/patients")).toBe(true));
+  await waitFor(() => expect(kayit.some((k) => k.yol.split("?")[0] === "/patients")).toBe(true));
   await act(async () => {});
 }
 

@@ -49,7 +49,7 @@ const yanit = (o: unknown) => Promise.resolve({ ok: true, status: 200, json: asy
 
 const TR_UZAK =
   "⚠️ AKTİF SEANS sürüyor — bu kartın dışında başlatıldı (başka istemci ya da AI Pro); 2 bobin enerjili. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.";
-const TR_ESKI = "⚠️ DONANIM ÇALIŞIYOR — 2 bobin enerjili, seans bağlamı dışında. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz.";
+const TR_SEANSSIZ = "⚠️ DONANIM ÇALIŞIYOR — 2 bobin açık. Aşağıdaki ACİL DURDUR ile durdurabilirsiniz."; // BG31: seans bağlamı iddia edilmez
 const EN_UZAK =
   "⚠️ ACTIVE SESSION running — started outside this card (another client or AI Pro); 2 coils energized. You can stop it with EMERGENCY STOP below.";
 
@@ -88,9 +88,9 @@ it("KRİTİK TR: WS'te AKTİF seans varken bant AKTİF SEANS'ı söyler, 'seans 
   expect(u.queryByText(/seans bağlamı dışında/)).toBeNull();
 });
 
-it("KARŞIT: WS'te seans YOKKEN çalışan bobin → eski 'DONANIM ÇALIŞIYOR … seans bağlamı dışında' bandı AYNEN", async () => {
+it("KARŞIT: WS'te seans YOKKEN çalışan bobin → 'DONANIM ÇALIŞIYOR' bandı, seans iddiası yok (BG31)", async () => {
   const u = await ekran(false);
-  expect(u.queryByText(TR_ESKI)).not.toBeNull();
+  expect(u.queryByText(TR_SEANSSIZ)).not.toBeNull();
   expect(u.queryByText(/AKTİF SEANS sürüyor/)).toBeNull();
 });
 

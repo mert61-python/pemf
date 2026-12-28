@@ -152,6 +152,10 @@ class PhantomCvPipeline:
         self.kamera_indeksi = kamera_indeksi
         #: KD-2: karenin geldiği kabin kamerasının KİMLİĞİ (ad + VID/PID + aygıt yolu) — bilinirse indeks yerine bu karşılaştırılır.
         self.kamera_kimligi = None
+        #: Y782: KISA olcum (yavas bilgisayarda AI Pro surusu; saglayici acar) — govde kabaca bulunur (tumor konumu degismez).
+        self.kisa_olcum = False
+        #: Y782: kisa olcumde once ayar gudumlu arama (saglayici: fantom bu seansta o yolla bulunduysa acar).
+        self.ayar_gudumlu_once = False
         if isinstance(cfg, CabinConfig):
             self.cfg = cfg
         else:
@@ -254,7 +258,11 @@ class PhantomCvPipeline:
 
         # 3) fantom + tumorler
         t1 = time.perf_counter()
-        det = detect_phantom_tumors(img, self.tumor_cfg)
+        # Y782 KISA olcum: son bulunus ayar gudumluyse once o denenir (hocanin v2 aramasi da kosup sonucu kullanilmiyordu, ~%35 sure).
+        ayarli = kd is not None and kd.harita is not None
+        once = ayarli and self.kisa_olcum and self.ayar_gudumlu_once
+        kd_det = self._ayar_gudumlu(kd, img, orijinal_wh) if once else None
+        det = kd_det if kd_det is not None else detect_phantom_tumors(img, self.tumor_cfg)
         detect_method = "v2_navy_halo"
         tumors, healthy = det.tumors, det.healthy
         phantom = det.phantom
@@ -262,7 +270,9 @@ class PhantomCvPipeline:
         # v2 hale/cekirdek yapisi yok -> v1 HSV algoritmasi (o fantomda dogrulanmis)
         structured = det.success and any(k in det.split_method
                                           for k in ("hole", "core", "log"))
-        if not structured and kd is not None and kd.harita is not None:
+        if kd_det is not None:
+            detect_method, structured = "kd_ayar_gudumlu", True
+        elif not structured and ayarli and not once:
             # FK1: sabit duzlem + fantom ayari varken cekirdeksiz / aralikli tumorler AYAR GUDUMLU (mm olcekli kume + GrabCut govde);
             # bulunamazsa hocanin v1 yedegi AYNEN. Karari yine 3c denetimleri verir (koyuluk / boy / kor bolge / sahne).
             kd_det = self._ayar_gudumlu(kd, img, orijinal_wh)
@@ -654,7 +664,7 @@ class PhantomCvPipeline:
             return None
         boy = ayar.get("boy_mm") or list(_sd.VARSAYILAN_FANTOM_BOY_MM)
         olcek = float(img.shape[1]) / float(orijinal_wh[0]) if orijinal_wh[0] else 1.0
-        return _ag.tespit(img, kd.harita, float(kd.harita.taban_y_mm) + kalinlik, boy, olcek)
+        return _ag.tespit(img, kd.harita, float(kd.harita.taban_y_mm) + kalinlik, boy, olcek, kisa=self.kisa_olcum)
 
     def _duzlem_denetle(self, kd, img, phantom, olcek: float, tumors=()):
         """Fantom makullugu (tumorler govdeden koyu) + fantom ayari + sabit sahne + fantom boyu. @return (ust_y_mm, hedef_y_mm) —
@@ -707,7 +717,10 @@ class PhantomCvPipeline:
         return ust_y, hedef_y
 
     # ------------------------------------------------------------------ cikti
-    def render_panels(self, ctx: dict, result: PipelineResult, *, lang: str = "tr"):
+    def render_panels(self, ctx: dict, result: PipelineResult, *, lang: str = "tr", only: str | None = None):
+        """`only` (Y782): yalniz bu panel cizilir (AI Pro onizlemesi tek panel gosterir); None = hepsi."""
+        if only == "04_tumors":
+            return {only: rd.panel_04_tumors(ctx["img_und"], ctx.get("regions") or {"tumor": [], "healthy": []}, lang)}
         return rd.render_all_panels(
             ctx["img_und"], phantoms=ctx.get("phantoms") or [],
             marker=ctx.get("marker"),

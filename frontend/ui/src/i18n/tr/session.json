@@ -3,6 +3,10 @@
     "otomatikHedef": "{{hedef}} (otomatik)",
     "tumPetri": "Tüm petri"
   },
+  "bitis": {
+    "durduruldu": "Seans durduruldu.",
+    "tamamlandi": "Seans tamamlandı."
+  },
   "denetim": {
     "baslatmaGeriAlindi": "Başlatma, uçuştayken verilen DURDUR ile geri alındı.",
     "hataOlustu": "Hata oluştu.",
@@ -62,9 +66,12 @@
     "yukleniyor": "Detaylar yükleniyor…"
   },
   "durdurmaNedeni": {
+    "cikista": "çıkışta",
     "hedef_kaybi": "hedef kaybı",
     "kart_koptu": "kart bağlantısı koptu",
+    "kart_reddetti": "kart reddetti",
     "kart_zaman_asimi": "kart güvenlik zaman aşımı",
+    "olcum_yavas": "konum ölçümü çok uzun sürdü",
     "operator_acil": "operatör",
     "plaka_dogrulanamadi": "plaka doğrulanamadı",
     "plaka_kaydi": "plaka kaydı",
@@ -72,7 +79,7 @@
   },
   "durdurmaZinciri": "{{neden}} → {{kapanis}}",
   "durum": {
-    "aborted_due_to_power": "Elektrik Kesintisi",
+    "aborted_due_to_power": "Yarıda Kesildi",
     "aborted_duration_unknown": "Süre Bilinmiyor",
     "aborted_recovered": "Kurtarıldı",
     "active": "Aktif",
@@ -93,6 +100,7 @@
   "durumNedenli": "{{durum}} ({{neden}})",
   "gecmis": {
     "araPlaceholder": "Hasta, Not veya Tarih ara...",
+    "araniyor": "Bütün geçmişte aranıyor…",
     "benim": "Benim Seanslarım",
     "benimEtiket": "Benim seanslarım",
     "bilinmeyenHasta": "Bilinmeyen Hasta",
@@ -101,11 +109,6 @@
     "csvIndirTumu": "Excel olarak indir · tüm seanslar",
     "csvIndir_one": "Excel olarak indir · {{count}} seans",
     "csvIndir_other": "Excel olarak indir · {{count}} seans",
-    "csvKlasoru": "📂 Seans CSV klasörü",
-    "csvKlasoruAcilamadi": "Seans CSV klasörü açılamadı.",
-    "csvKlasoruAcildi": "Seans CSV klasörü açıldı: {{yol}}",
-    "csvKlasoruEtiketi": "Seans alan CSV'lerinin klasörünü bu bilgisayarda aç",
-    "csvKlasoruUzak": "Seans CSV'leri cihaz bilgisayarında: {{yol}}",
     "csvSinir": "{{adet}} seans var; ilk {{enCok}} tanesi CSV'ye aktarılacak. Aramayı daraltın.",
     "dahaFazla": "Daha Fazla Yükle",
     "dahaFazlaEtiket": "Daha fazla geçmiş yükle",
@@ -122,9 +125,13 @@
     "kaydiSec": "Kaydı seç",
     "kaydiSilBaslik": "Kaydı Sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
-    "kaydiSilSorusu": "Bu seans kaydını silmek istediğinizden emin misiniz?",
+    "kaydiSilSorusu": "{{kayit}} seans kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "kayit": "Kayıt",
     "kayitYok": "Geçmiş seans kaydı bulunamadı.",
+    "klasorAcilamadi": "PEMF Vet klasörü açılamadı.",
+    "klasorAcildi": "PEMF Vet klasörü açıldı: {{yol}}",
+    "klasorEtiketi": "Raporların ve seans CSV dosyalarının klasörünü bu bilgisayarda aç",
+    "klasorUzak": "Dosyalar cihaz bilgisayarında: {{yol}}",
     "notDuzenle": "Not",
     "notDuzenleEtiketi": "{{ad}} seansının notunu ekle veya düzenle",
     "notPlaceholder": "Seans notu...",
@@ -136,10 +143,8 @@
     "pdfIndir_one": "PDF olarak indir · {{count}} seans",
     "pdfIndir_other": "PDF olarak indir · {{count}} seans",
     "pdfSinir": "{{adet}} seans var; ilk {{enCok}} tanesi PDF'e aktarılacak. Aramayı daraltın.",
-    "raporKlasoru": "📂 Raporlar klasörü",
     "raporKlasoruAcilamadi": "Raporlar klasörü açılamadı.",
     "raporKlasoruAcildi": "Raporlar klasörü açıldı: {{yol}}",
-    "raporKlasoruEtiketi": "İndirilen PDF / CSV raporlarının klasörünü bu bilgisayarda aç",
     "raporKlasoruUzak": "Raporlar cihaz bilgisayarında: {{yol}}",
     "rozetAiPro": "AI Pro",
     "rozetBobin": "Bobin ayarlı",
@@ -147,7 +152,7 @@
     "rozetToplu": "Toplu",
     "seansSilindi": "Seans silindi.",
     "secimEtiketi": "{{ad}} seçimi",
-    "secimKipiEtiketi": "Toplu seçim kipini aç veya kapat",
+    "secimKipiEtiketi": "Seç: toplu seçim kipini aç veya kapat",
     "silindiKismi": "{{n}}/{{adet}} seans silindi.",
     "silindi_one": "{{count}} seans silindi.",
     "silindi_other": "{{count}} seans silindi.",
@@ -169,15 +174,19 @@
     "zatenSilinmis": "Bu seans zaten silinmiş — liste yenilendi."
   },
   "indir": {
+    "ac": "Aç",
+    "acanYok": "Bu telefonda PDF açan bir uygulama yok. Dosyayı paylaşarak kaydedebilir ya da gönderebilirsiniz.",
     "baslatildi": "İndirme başlatıldı: {{safeName}}",
     "hata": "İndirme sırasında hata oluştu.",
+    "hazir": "Rapor hazır",
     "indirildi": "İndirildi: {{safeName}}",
     "indirilemedi": "İndirilemedi.",
     "indirilemediDurum": "İndirilemedi ({{status}}).",
     "kaydedilemediDurum": "Kaydedilemedi ({{status}}).",
     "klasoruAc": "📂 Klasörü aç",
     "klasoruAcEtiketi": "Raporlar klasörünü bu bilgisayarda aç",
-    "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar ▾» menüsündeki «📂 Raporlar klasörü» ile açın.",
+    "paylas": "Paylaş",
+    "raporlaraKaydedildi": "Raporlar klasörüne kaydedildi: {{ad}} — Geçmiş › Seanslar'da «Dışa aktar ▾» menüsündeki «📂 Klasörü aç» ile açın.",
     "raporlaraKaydedildiYalin": "Raporlar klasörüne kaydedildi: {{ad}}",
     "sunucuBeklenmeyen": "Kaydedilemedi — sunucu beklenmeyen yanıt verdi."
   },
@@ -192,9 +201,16 @@
     "durdurEtiketi": "Seansı durdur",
     "frekans": "FREKANS",
     "gecen": "GEÇEN",
+    "hedef": "Hedef: {{hedef}}",
     "kalan": "KALAN",
     "suresiz": "Süresiz",
     "tepe": "TEPE (seans)",
     "veriDogrulanmadi": "VERİ DOĞRULANMADI"
+  },
+  "yaridaKalan": {
+    "adli": "{{kimin}} seansı yarıda kaldı, {{sure}} sürdü.",
+    "adsiz": "Son seans yarıda kaldı, {{sure}} sürdü.",
+    "eksiz": "{{ad}}: seans yarıda kaldı, {{sure}} sürdü.",
+    "kapat": "Yarıda kalan seans satırını kapat"
   }
 }

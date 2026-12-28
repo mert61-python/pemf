@@ -74,13 +74,16 @@ jest.mock("@/hooks/useResponsive", () => ({
 }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { updateServiceConfig } from "@/services/config";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { WelcomeScreen } from "@/screens/WelcomeScreen";
 
 const DURDURMA = /\/hardware\/emergency_stop|\/hardware\/command|\/session\/stop/;
-const ESTOP_DORTLU = ["/api/hardware/command", "/api/hardware/emergency_stop", "/api/hardware/emergency_stop", "/api/session/stop"];
+// BG91 (Y777 (3)): kart bağlıyken önce olağan durdurma (`/session/stop`); taze durum hâlâ çalışıyor derse ardından ACİL DURDUR'un dört isteği.
+const OLAGAN = ["/api/session/stop"];
+const ESTOP_DORTLU = ["/api/hardware/command", "/api/hardware/emergency_stop?source=exit", "/api/hardware/emergency_stop?source=exit", "/api/session/stop"];
+let mockTaze: unknown;
 const CALISIYOR = {
   stm: "online",
   coils: [1, 2, 3].map((id) => ({ id, connected: true, running: id === 1 })),
@@ -94,8 +97,10 @@ beforeEach(() => {
   mockSetUserMode.mockReset();
   mockLogout.mockReset();
   mockCanli = { snapshot: CALISIYOR, donanimBelirsiz: false };
+  mockTaze = CALISIYOR;
   (global as { fetch: unknown }).fetch = jest.fn((url: string) => {
     const yol = String(url).replace(/^https?:\/\/[^/]+/, "");
+    if (yol.endsWith("/dashboard-snapshot")) return Promise.resolve({ ok: true, status: 200, json: async () => mockTaze, text: async () => JSON.stringify(mockTaze) });
     if (!DURDURMA.test(yol)) return new Promise(() => {}); // ekranın açılış istekleri bu kapının konusu değil
     olaylar.push(`fetch:${yol}`);
     const g = { confirmed: true, status: "success" };
@@ -130,18 +135,29 @@ const YERLER: Yer[] = [
 ];
 
 describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
-  it("KRİTİK: bobin ÇALIŞIRKEN önce ONAY, kabulde ÖNCE ACİL DURDUR (4 istek) sonra söküm", async () => {
+  it("KRİTİK: bobin ÇALIŞIRKEN önce ONAY; olağan durdurma DOĞRULANMAZSA ÖNCE ACİL DURDUR (4 istek) sonra söküm", async () => {
     const u = ciz();
     await act(async () => {
       bas(u);
     });
-    await act(async () => {});
+    await waitFor(() => expect(olaylar).toContain(sokum));
     expect(mockOnay).toHaveBeenCalledTimes(1);
     expect(mockOnay.mock.calls[0][0]).toBe("Seans sürüyor");
-    expect(durdurmalar()).toEqual(ESTOP_DORTLU);
-    const sokumSirasi = olaylar.indexOf(sokum);
-    expect(sokumSirasi).toBeGreaterThan(-1);
-    expect(olaylar.slice(0, sokumSirasi).filter((o) => o.startsWith("fetch:")).length).toBe(4); // durdurma sökümden ÖNCE
+    expect(olaylar[0]).toBe("fetch:/api/session/stop"); // olağan durdurma ilk denenir
+    expect(durdurmalar()).toEqual([...ESTOP_DORTLU, ...OLAGAN]);
+    expect(olaylar.slice(0, olaylar.indexOf(sokum)).filter((o) => o.startsWith("fetch:")).length).toBe(5); // durdurma sökümden ÖNCE
+    u.unmount();
+  });
+
+  it("KRİTİK (BG91): olağan durdurma DOĞRULANIRSA söküm, ACİL DURDUR yok (cihaz kilitlenmez)", async () => {
+    mockTaze = BOSTA;
+    const u = ciz();
+    await act(async () => {
+      bas(u);
+    });
+    await waitFor(() => expect(olaylar).toContain(sokum));
+    expect(mockOnay).toHaveBeenCalledTimes(1);
+    expect(olaylar).toEqual(["fetch:/api/session/stop", sokum]);
     u.unmount();
   });
 
@@ -166,9 +182,9 @@ describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
     await act(async () => {
       bas(u);
     });
-    await act(async () => {});
+    await waitFor(() => expect(olaylar).toContain(sokum));
     expect(mockOnay).toHaveBeenCalledTimes(1);
-    expect(durdurmalar()).toEqual(ESTOP_DORTLU);
+    expect(durdurmalar()).toEqual([...ESTOP_DORTLU, ...OLAGAN]);
     u.unmount();
   });
 

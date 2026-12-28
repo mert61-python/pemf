@@ -23,6 +23,7 @@ jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(a
 const mockDownloadAsync = jest.fn(async () => ({ uri: "/tmp/r.pdf", status: 200 }));
 jest.mock("expo-file-system/legacy", () => ({
   cacheDirectory: "/tmp/",
+  makeDirectoryAsync: jest.fn(async () => {}),
   downloadAsync: (...a: unknown[]) => mockDownloadAsync(...(a as [])),
   deleteAsync: jest.fn(async () => {}),
 }));

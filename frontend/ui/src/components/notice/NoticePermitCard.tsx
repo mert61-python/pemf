@@ -5,9 +5,12 @@
  * kendiliğinden sorulmaz. Desteklenmeyen platformda (web / iOS) hiçbir şey çizmez. İzin verilmişse kart kendini gizler.
  *
  * ⚠️ HASTA GÜVENLİĞİ — INC-D-81 (1) (Y731 · Y221): "İzin ver" telefonun kendi penceresini, "Ayarları aç" telefonun ayarlarını açar; ikisi de
- * uygulamanın ACİL DURDUR'unu ÖRTER ve uygulama onları kapatamaz. Bobinler sürülürken / durumları belirsizken düğme ÇİZİLMEZ: Seans
- * ekranında kart hiç yok (izin ilk seanstan ÖNCE ya da seans BİTİNCE istenir), Ayarlar'da düğmenin yerinde nedeni yazar. Seans ekranında
- * bobinlerin durduğu BİLİNMELİ: bağlantı ya da ilk gerçek veri gelmeden de çizilmez. Tanıtımda (örnek seans) iki ekranda da çizilmez.
+ * uygulamanın ACİL DURDUR'unu ÖRTER ve uygulama onları kapatamaz. Bobinler sürülürken / durumları bilinmezken düğme ÇİZİLMEZ: Seans
+ * ekranında kart hiç yok (izin ilk seanstan ÖNCE ya da seans BİTİNCE istenir), Ayarlar'da düğmenin yerinde nedeni yazar. Bobinlerin durduğu
+ * BİLİNMELİ: bağlantı ya da ilk gerçek veri gelmeden iki ekranda da düğme yok (DA-24, INC-D-83 DG-2 / GUV-1); Seans ekranında kart (STM)
+ * bağlı değilken de çizilmez (DA-25, TD-1). Tanıtımda (örnek seans) iki ekranda da çizilmez.
+ * DA-26 (K-d67 / K-d74): izin KALICI reddedildiyse Seans ekranında kart durmaz (düğmesi zaten yalnız telefonun ayarlarına götürür);
+ * durum ve yol yalnız Ayarlar › Bildirimler'de yazar.
  * INC-D-56 (VG-2): izin telefonun ayarlarından değişebilir → uygulama her öne geldiğinde yeniden okunur.
  */
 import { useEffect, useState } from "react";
@@ -34,7 +37,7 @@ export function NoticePermitCard({
   const { t } = useTranslation();
   const [durum, setDurum] = useState<IzinDurumu | null>(null);
   const onPlanda = usePageVisible();
-  const { tanitimAcik, wsConnected, haveRealData } = useLiveData();
+  const { tanitimAcik, wsConnected, haveRealData, snapshot } = useLiveData();
   const suruste = useDonanimSuruluyorYaDaBelirsiz();
 
   useEffect(() => {
@@ -49,7 +52,9 @@ export function NoticePermitCard({
   }, [mod, onPlanda]);
 
   if (durum === null || durum === "desteklenmiyor" || durum === "verildi") return null;
-  if (tanitimAcik || (seansEkrani && (suruste || !wsConnected || !haveRealData))) return null;
+  if (tanitimAcik) return null;
+  const canli = wsConnected && haveRealData;
+  if (seansEkrani && (durum === "reddedildi" || suruste || !canli || snapshot.stm !== "online")) return null;
 
   const iste = async () => {
     const d = await izinIste(mod);
@@ -68,6 +73,10 @@ export function NoticePermitCard({
       {suruste ? (
         <Text style={styles.uyari} testID="bildirim-izin-suruste">
           {t("bildirim.izin.suruste")}
+        </Text>
+      ) : !canli ? (
+        <Text style={styles.uyari} testID="bildirim-izin-baglanti-yok">
+          {t("bildirim.izin.baglantiYok")}
         </Text>
       ) : durum === "reddedildi" ? (
         <>

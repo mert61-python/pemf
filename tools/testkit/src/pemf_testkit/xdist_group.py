@@ -28,6 +28,7 @@ GERCEK_MODEL_DOSYALARI = frozenset(
         "backend/ai/tests/test_D3I_pt_resolve_PT_twin_integrity_check.py",
         "backend/ai/tests/test_ai_golden_values.py",
         "backend/ai/tests/test_ai_hub_phantom_petri_v2v3_reply_parity_AI2_C3.py",
+        "backend/ai/tests/test_numbered_image_findings.py",
         "backend/ai/tests/test_ai_pro_research_real_pipeline.py",
         "tools/ci/tests/test_skip_fails_required_mode_D5.py",
         "backend/ai/tests/test_cat_disease_xai.py",

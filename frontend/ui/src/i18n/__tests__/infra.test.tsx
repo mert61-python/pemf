@@ -16,6 +16,9 @@ import { LangCard } from "@/components/domain/LangCard";
 import { __bayrakTestiAyarla, dileIndirge, etkinDil, dilSecimiGorunur, DIL_DEPO_ANAHTARI } from "@/i18n/lang";
 import { dilSec, kayitliDiliUygula } from "@/i18n";
 import { authHeaders, dilParametresiEkle, DIL_BASLIGI } from "@/services/apiClient";
+import enAyarlar from "@/i18n/en/settings.json";
+import trAyarlar from "@/i18n/tr/settings.json";
+import { kontrast, stil } from "@/screens/__tests__/patientScreenRig";
 
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: (...a: unknown[]) => mockToast(...a) }) }));
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => false }));
@@ -164,5 +167,24 @@ describe("Dil / Language kartı", () => {
     });
     expect(u.getByText("Dil / Language")).toBeTruthy();
     expect(mockToast).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["tr", "en", enAyarlar.dil.kayitHatasi],
+    ["en", "tr", trAyarlar.dil.kayitHatasi],
+  ] as const)("KRİTİK (DA-36) %s → %s: seçim cihaza yazılamazsa uyarı SEÇİLEN dilde", async (ilk, yeni, metin) => {
+    __bayrakTestiAyarla(true);
+    await act(async () => void (await dilSec(ilk)));
+    const u = render(<LangCard />);
+    const kayit = jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("disk dolu"));
+    await act(async () => void fireEvent.press(u.getByTestId(`dil-secenek-${yeni}`)));
+    expect(mockToast.mock.calls).toEqual([[metin, "error"]]);
+    kayit.mockRestore();
+  });
+
+  it("seçili dil düğmesinde beyaz yazı okunur (karşıtlık en az 4,5 : 1)", () => {
+    __bayrakTestiAyarla(true);
+    const s = stil(render(<LangCard />).getByTestId("dil-secenek-tr"));
+    expect(kontrast("#ffffff", String(s.backgroundColor))).toBeGreaterThanOrEqual(4.5);
   });
 });

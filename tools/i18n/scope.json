@@ -134,6 +134,10 @@
   {
    "metin": "Bearer",
    "gerekce": "kod belirteci (yol parçası / komut argümanı / protokol sözcüğü) — kullanıcıya görünmez"
+  },
+  {
+   "metin": "PEMFVET:",
+   "gerekce": "kod belirteci (yol parçası / komut argümanı / protokol sözcüğü) — kullanıcıya görünmez"
   }
  ],
  "genelMuafDesen": [
@@ -150,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 43
+   "dosyaSayisi": 44
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -159,7 +163,7 @@
    "aciklama": "giriş / hesap / operatör (+ Supabase dönüş sayfaları)",
    "durum": "tamam",
    "metin": 208,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-03a-ayarlar-ekran",
@@ -168,7 +172,7 @@
    "aciklama": "Ayarlar ekranı (SettingsScreen) + dil kartı",
    "durum": "tamam",
    "metin": 180,
-   "dosyaSayisi": 5
+   "dosyaSayisi": 7
   },
   {
    "ad": "arayuz-03b-ayarlar-bilesen",
@@ -177,7 +181,7 @@
    "aciklama": "eşleştirme, yedek parolası, sistem bilgisi, ağ geçidi, güncelleme bantları",
    "durum": "tamam",
    "metin": 144,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 22
   },
   {
    "ad": "arayuz-04-hasta",
@@ -186,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 9
+   "dosyaSayisi": 15
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -204,7 +208,7 @@
    "aciklama": "ACİL DURDUR, mandal bandı, seans ilerleme, söküm koruması, ana ekran (KRİTİK)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 16
+   "dosyaSayisi": 24
   },
   {
    "ad": "arayuz-06a-ai-hub",
@@ -231,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 14
+   "dosyaSayisi": 20
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -240,7 +244,7 @@
    "aciklama": "seans geçmişi, seans ayrıntısı, indirme",
    "durum": "tamam",
    "metin": 152,
-   "dosyaSayisi": 6
+   "dosyaSayisi": 10
   },
   {
    "ad": "arayuz-07b-ai-gecmisi-kpi",
@@ -258,7 +262,7 @@
    "aciklama": "jeton / abonelik / erişim",
    "durum": "tamam",
    "metin": 18,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "arayuz-09-yardimci",
@@ -267,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 96
+   "dosyaSayisi": 118
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -294,7 +298,7 @@
    "aciklama": "AI yönlendirici + AI Pro hedef + görüntü alanı iletileri",
    "durum": "tamam",
    "metin": 184,
-   "dosyaSayisi": 6
+   "dosyaSayisi": 7
   },
   {
    "ad": "sunucu-10d-ai-rapor",
@@ -312,7 +316,7 @@
    "aciklama": "PDF raporu, seans durum etiketleri, dışa aktarma",
    "durum": "tamam",
    "metin": 108,
-   "dosyaSayisi": 4
+   "dosyaSayisi": 6
   },
   {
    "ad": "sunucu-10f-bildirim-ws",
@@ -321,7 +325,7 @@
    "aciklama": "bildirim / WS / STM / firmware / mandal iletileri (KRİTİK)",
    "durum": "tamam",
    "metin": 198,
-   "dosyaSayisi": 24
+   "dosyaSayisi": 25
   },
   {
    "ad": "sunucu-10g-veritabani",
@@ -330,7 +334,7 @@
    "aciklama": "veritabanı / şema / yedek / KVKK iletileri (çoğu muaf: iç / günlük / DB değeri)",
    "durum": "tamam",
    "metin": 190,
-   "dosyaSayisi": 20
+   "dosyaSayisi": 21
   },
   {
    "ad": "sunucu-10h-servis",
@@ -339,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 68
+   "dosyaSayisi": 70
   },
   {
    "ad": "launcher-11a-ui",
@@ -875,6 +879,27 @@
       "kabuk.sayfa.gecmisAlt"
      ],
      "gerekce": "TR DEĞİŞTİ — B4 Geçmiş kabuğu: sayfa alt başlığı tek 'Geçmiş' ekranının (seans + yapay zekâ) alt başlığı oldu; eski ölü anahtar silindi (INC-A-29)"
+    },
+    {
+     "once": "AI Analiz Geçmişi",
+     "sonra": [
+      "kabuk.sayfa.aiGecmisi"
+     ],
+     "gerekce": "BG42: günlük dil"
+    },
+    {
+     "once": "Tüm modellerin analiz sonuçları — şifreli, detaylı kayıt.",
+     "sonra": [
+      "kabuk.sayfa.aiGecmisiAlt"
+     ],
+     "gerekce": "BG42: günlük dil"
+    },
+    {
+     "once": "Kamera üzerinden otonom ağrı analizi ve seans.",
+     "sonra": [
+      "kabuk.sayfa.teshisAlt"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-54: ekran seans başlatmıyor; yaptığı işi söyler"
     }
    ],
    "not": ""
@@ -891,6 +916,17 @@
    "not": ""
   },
   "frontend/ui/src/context/ShellLayoutContext.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/context/ScrollToContext.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
    "sira": 1,
@@ -1150,7 +1186,16 @@
    "metin": 24,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Hesap = giriş yaptığınız e-posta (jeton, abonelik, AI geçmişi). Açık hesaplar arasında tek dokunuşla geçebilirsiniz. Bu cihazı ortak kullanan hekimler arasında geçmek için \"Hekim Değiştir (bu cihaz)\" (PIN) kullanılır.",
+     "sonra": [
+      "hesap.menu.aciklama",
+      "hesap.menu.aciklamaEvSahibi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG45: açıklama profile göre — hayvan sahibine jeton, abonelik, PIN anlatılmaz; araştırmada düğmenin adı 'Araştırmacı Değiştir'"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/OperatorSwitcher.tsx": {
@@ -1225,7 +1270,29 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Lütfen ad, soyad, klinik adı, şehir ve ilçe alanlarını doldurun.",
+     "sonra": [
+      "giris.hata.adSoyadEksik"
+     ],
+     "gerekce": "BG36 / Y771 (7): klinik adı, şehir ve ilçe isteğe bağlı; zorunlu olan yalnız ad ve soyad"
+    },
+    {
+     "once": "Ünvan (örn. Vet. Hekim) — opsiyonel",
+     "sonra": [
+      "giris.alan.unvan"
+     ],
+     "gerekce": "BG18: telefonda ipucu kesiliyordu, kısaltıldı"
+    },
+    {
+     "once": "PEMF Vet · Yalnız yetkili operatör kullanımı içindir.",
+     "sonra": [
+      "giris.altBilgi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — Y779 (1): giriş cümlesi hayvan sahibini de kapsar"
+    }
+   ],
    "not": "I18N-0 pilotu"
   },
   "frontend/ui/src/screens/WelcomeScreen.tsx": {
@@ -1257,8 +1324,26 @@
       "giris.hosGeldin.sahipIpucu"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 (Y562 karar 8, LİSTE-243-TAMAM): tıbbi tanı iddiası yok — 'akıllı teşhis' → 'yapay zekâ ön değerlendirmesi' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Gerçek-zamanlı",
+     "sonra": [
+      "giris.hosGeldin.gercekZamanli"
+     ],
+     "gerekce": "BG48: rozet ne işe yaradığını söyler"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/RunningSessionStrip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/services/authApi.ts": {
@@ -1357,6 +1442,28 @@
    "birlesikIstisna": [],
    "not": "LE1 (istem 68): katalogla doğdu (sabit metin yok)"
   },
+  "frontend/ui/src/components/domain/PairingQrCode.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PairingQrScanner.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03a-ayarlar-ekran",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/FirstLoginForm.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-03a-ayarlar-ekran",
@@ -1424,6 +1531,48 @@
      "turler": [
       "jsx-metin"
      ]
+    },
+    {
+     "metin": "Seans kayıtlarındaki hasta ve operatör adları {{days}} gün sonra kalıcı olarak maskelenir ([REDACTED]). Tedavi verileri (doz, süre, sensör) KALIR.",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "Maskeleme KAPALI — seans kayıtlarındaki hasta ve operatör adları süre dolunca maskelenmez.",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "Maskelemeyi kapat",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Saklama süresi {{g}} gün",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "1 yıl",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "jsx-ifade"
+     ]
+    },
+    {
+     "metin": "2 yıl",
+     "gerekce": "DS-10 (2.4.4): saklama süresi sabit 5 yıl; süre seçenekleri ve 'maskeleme kapalı / süre dolunca maskelenir' cümleleri ekrandan kalktı, kart yalnız karar beklerken çizilir",
+     "turler": [
+      "jsx-ifade"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -1433,6 +1582,48 @@
       "ayarlar.eslestirme.uzakBaglanIpucu"
      ],
      "gerekce": "INC-E-19 (istem 136E G4b3): eşleştirme kodu 6 → 8 karakter (SHP-5) — örnek 'A3F9K2' → 'A3F9K2MP'; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Bu cihazdaki TÜM kayıtlar — klinik ve araştırma: hasta / denek kartları, seans geçmişi ve AI analiz geçmişi — tek bir ŞİFRELİ dosyaya aktarılır.",
+     "sonra": [
+      "ayarlar.veriTasima.aciklamaArastirma"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG61: araştırma ekranlarında kaydın adı 'örnek' (Hayvanlar · Fantomlar · Numuneler); 'denek' yalnız bu iki cümlede kalmıştı"
+    },
+    {
+     "once": "Geri yükleme, bu cihazda kayıt varsa mevcut seans ve analiz geçmişini (klinik ve araştırma) SİLER. Hasta / denek kartları silinmez.",
+     "sonra": [
+      "ayarlar.veriTasima.geriYukleUyariArastirma"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG61: araştırma ekranlarında kaydın adı 'örnek' (Hayvanlar · Fantomlar · Numuneler); 'denek' yalnız bu iki cümlede kalmıştı"
+    },
+    {
+     "once": "Geçersiz sunucu adresi — kaydedilmedi.",
+     "sonra": [
+      "ayarlar.baglanti.adresKaydedilmedi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel Sunucu Adresi",
+     "sonra": [
+      "ayarlar.baglanti.manuelBaslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel sunucu adresi",
+     "sonra": [
+      "ayarlar.baglanti.manuelEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
+    },
+    {
+     "once": "Manuel yedek: aynı Wi-Fi'de IP (192.168.x.x:8000), farklı ağda tünel linki (https://...trycloudflare.com).",
+     "sonra": [
+      "ayarlar.baglanti.manuelAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-53: tek ad 'cihaz adresi'"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -1768,6 +1959,17 @@
    "birlesikIstisna": [],
    "not": "DK (istem 61) 5b GY-B1: baskı yardımcısı — metin çağırandan gelir (kendi metni YOK)"
   },
+  "frontend/ui/src/utils/localeUpperCase.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-03b-ayarlar-bilesen",
+   "sira": 3,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/domain/QuickPatient.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
@@ -1877,6 +2079,10 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Bu hastayı silmek istediğinizden emin misiniz?",
+     "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): soru artık silinen hastanın adını ve geri alınamayacağını söyler (`hasta.sil.govde`, profile göre `utils/deletionWording.ts`); bilinçli içerik değişikliği"
     }
    ],
    "birlesikIstisna": [
@@ -1901,11 +2107,40 @@
       "hasta.kontrolePaneliArastirma"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-E-45 (3) (R4a20-MET-4, INC-D-79'un kalanı): ileti açılan ekranın menüdeki adını söyler — 'Seans', araştırmada 'Deney' (R243 E:G8.7)"
+    },
+    {
+     "once": "Kilo 0–200 kg aralığında sayısal olmalıdır.",
+     "sonra": [
+      "hasta.form.kiloAraligi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG19 (2.4.4 DA5): 0 kg artık kabul edilmez; ileti 0'dan büyük olduğunu söyler"
     }
    ],
    "not": ""
   },
   "frontend/ui/src/utils/findNormalize.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/searchTier.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/heldPatientForm.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -1953,6 +2188,28 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/patientIdentity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/phoneNumber.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/profileTerms.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
@@ -1960,7 +2217,22 @@
    "durum": "tamam",
    "metin": 43,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Hasta Veritabanı",
+     "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Örnek / Denek Veritabanı",
+     "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "Örnek / Denek",
@@ -1968,15 +2240,30 @@
       "hasta.sozluk.arastirma.tekil"
      ],
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Örnek / Denek Veritabanı",
-     "sonra": [
-      "hasta.sozluk.arastirma.veritabani"
-     ],
-     "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/utils/retentionWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/deletionWording.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/CoilCard.tsx": {
@@ -2577,6 +2864,13 @@
      "sonra": [
       "guvenlik.mandal.altMetin"
      ]
+    },
+    {
+     "once": "mandal dosyası okunamadı",
+     "sonra": [
+      "guvenlik.mandal.dosyaOkunamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (istem 143 DA4): 'mandal' yerine sunucuyla aynı 'kilit'"
     }
    ],
    "not": ""
@@ -2802,6 +3096,61 @@
    ],
    "not": ""
   },
+  "frontend/ui/src/hooks/useFontScaleKey.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/measureText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/pairingQr.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/lazyScreen.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useBackKey.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/screens/DashboardScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-05b-guvenlik-kritik",
@@ -2864,6 +3213,13 @@
       "ana.aktifHastaYok"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-D-61 (Y691): satır artık yalnız seans dışında enerjili donanım kartında; 'seans başlatınca görünür' çalışan bobinle çelişiyordu (K-5 listesinde kalır; R243 D:G6a2)"
+    },
+    {
+     "once": "Hasta Özeti",
+     "sonra": [
+      "ana.aktifHastaYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-46 (2.4.4 DA5): 'Hasta Özeti' kartı INC-D-61 (Y691) ile kalkmıştı; başlığı hiçbir ekranda çizilmiyordu, ölü anahtar silindi"
     }
    ],
    "not": ""
@@ -2972,6 +3328,39 @@
      ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/latchNotice.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/deviceData.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/exitStop.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-05b-guvenlik-kritik",
+   "sira": 5,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -3127,7 +3516,7 @@
      "metin": "{{mm_per_px}} mm/px",
      "gerekce": "birim biçimi (\"N mm/px\") — sayı + birim, dilden bağımsız",
      "turler": [
-      "nesne"
+      "donus"
      ]
     },
     {
@@ -3367,6 +3756,27 @@
      "turler": [
       "dizi"
      ]
+    },
+    {
+     "metin": "Kamera için izin gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #15: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/PermitBox.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
+    },
+    {
+     "metin": "Canlı kamera için izin gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #15: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/PermitBox.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
+    },
+    {
+     "metin": "Mikrofon izni gerekli.",
+     "gerekce": "TR KALDIRILDI — K-b22 #16: izin reddi kalıcı kutuda söylenir (UX-102) — components/domain/PermitBox.tsx, ai.izin.*; bilinçli kaldırma, gerileme değil. `turler` bilerek çıkarıcı türü DEĞİL: metin geri eklenirse K-2 yine KIRMIZI.",
+     "turler": [
+      "silindi-olu-kod"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -3578,7 +3988,7 @@
     {
      "once": "Akıllı Teşhis Asistanı",
      "sonra": [
-      "ai.hayvanSahibi.baslik"
+      "ai.hayvanSahibi.nasilGenel"
      ],
      "gerekce": "UX-078 (istem 136B G5-AI, LİSTE karar 8): 'Teşhis / Tanı' → 'Yapay zekâ ile ön değerlendirme', düğme 'Değerlendir' — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     },
@@ -3794,6 +4204,106 @@
       "ai.otonom.yayinDurduNot"
      ],
      "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Klinik telefonu ayarlı değil",
+     "sonra": [
+      "ai.hayvanSahibi.klinikTelefonuYok"
+     ],
+     "gerekce": "BG37 (Y770): uyarı penceresi yerine kartın içinde nereye yazılacağını söyleyen satır + düğme; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Kayıt (hesap) bilgilerinde klinik acil telefonu girilmemiş.",
+     "sonra": [
+      "ai.hayvanSahibi.klinikTelefonuYok"
+     ],
+     "gerekce": "BG37 (Y770): uyarı penceresi yerine kartın içinde nereye yazılacağını söyleyen satır + düğme; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Dostunuz kendini iyi ve mutlu hissediyor. Her şey yolunda görünüyor!",
+     "sonra": [
+      "ai.ses.oneri.mutlu.metin",
+      "ai.ses.onDegerlendirmeNotu"
+     ],
+     "gerekce": "BG39: ses sağlık güvencesi değil"
+    },
+    {
+     "once": "Ağrı Skoru (FGS):",
+     "sonra": [
+      "ai.hayvanSahibi.agriSkoru"
+     ],
+     "gerekce": "BG42: ev sahibine kısaltma yok"
+    },
+    {
+     "once": "ℹ️ Bu tahmin, girilmeyen vitaller için sağlıklı kedi ortalamaları (nabız ~140, ateş ~38.5°C, kilo ~4 kg) varsayılarak yapıldı. Gerçek ölçümleri girerseniz sonuç daha isabetli olur.",
+     "sonra": [
+      "ai.hastalik.varsayilanVital"
+     ],
+     "gerekce": "BG47: günlük dil"
+    },
+    {
+     "once": "Kulak/göz/burun/bıyık/baş pozisyon skorları aşağıda.",
+     "sonra": [
+      "ai.fgs.hafif.nokta1"
+     ],
+     "gerekce": "DA-17: puanlar kapalı katta"
+    },
+    {
+     "once": "Organlar güvenilir şekilde konumlandı. Aşağıdaki listede her organın 3B konumu (cm) ve güven düzeyi var.",
+     "sonra": [
+      "ai.organ.guvenilir"
+     ],
+     "gerekce": "DA-17: konumlar kapalı katta"
+    },
+    {
+     "once": "Dostunuzun fotoğrafını çekin, yapay zeka anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
+     "sonra": [
+      "ai.hayvanSahibi.aciklama"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Dostunuzun miyavını kaydedin, yapay zeka ruh halini yorumlasın. Sessiz bir ortamda ~5 saniye kaydetmeniz yeterli.",
+     "sonra": [
+      "ai.ses.aciklama"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Yapay Zeka Yorumu",
+     "sonra": [
+      "ai.ses.yorumBaslik"
+     ],
+     "gerekce": "K-b22 #20: yapay zekâ (düzeltme imiyle) tek yazım; bilinçli TR değişikliği"
+    },
+    {
+     "once": "🔍 Isı haritası — modeli “Hasta (Riskli)” kararına götüren bölgeler (kırmızı = bu karara güçlü katkı)",
+     "sonra": [
+      "ai.xai.isiHaritasiHasta"
+     ],
+     "gerekce": "K-b22 #11: sonuç kutusuyla aynı sözcük (Riskli); bilinçli TR değişikliği"
+    },
+    {
+     "once": "Hasta (Riskli)",
+     "sonra": [
+      "ai.termal.hastaRiskli"
+     ],
+     "gerekce": "UX-077 / K-b22 #11: rozet yalnız 'Riskli'; bilinçli TR değişikliği"
+    },
+    {
+     "once": "Model hazırlanıyor, analiz sürüyor…",
+     "sonra": [
+      "ai.ortak.beklemeIpucuGec"
+     ],
+     "gerekce": "DA-20 (UX-053 / 103 kalanı): beklerken iki ayrı ipucu yerine tek satır; 30 sn geçince cümle değişir"
+    },
+    {
+     "once": "Sonuç girilen 24 klinik değere dayanır; boş alanlar tahmin edilir (impute).",
+     "sonra": [
+      "ai.ckd.noktaDolu",
+      "ai.ckd.noktaTam"
+     ],
+     "gerekce": "BG57 (istem 143 DA4): sonuç kaç girilen değere dayandığını sunucunun sayımıyla söyler; '24 değer' iddiası formu yarım dolduranda yanlıştı — bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
    "not": ""
@@ -3855,7 +4365,7 @@
      "sonra": [
       "ai.pro.kediSurusKapali"
      ],
-     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda) · Y764 (2.4.4): kedi sürüşü açıldı; metin artık yalnız kapatılmış cihazda görünür, bayat gerekçe (\"kabin konumu doğrulanana kadar\") kalktı"
     },
     {
      "once": "Fantom ve petri hedefi kabin işaretine göre ölçülür; telefon kamerası bu ölçümü yapamaz. Bilgisayardaki Kontrol → AI Pro ekranını kullanın.",
@@ -3899,7 +4409,15 @@
    "durum": "tamam",
    "metin": 51,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "E (öngörü)",
+     "gerekce": "Y764 (2.4.4): öneri yolu bu alanı doldurmaz (sunucu hep 0 yazar), 'E (öngörü) 0.0000' kutusu öneri penceresinden kalktı",
+     "turler": [
+      "oznitelik"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "— seçilmedi (sahipsiz kaydedilir)",
@@ -4102,12 +4620,75 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/ckdFields.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/utils/ckdPrecheck.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06c-ai-etiket",
    "sira": 6,
    "durum": "tamam",
    "metin": 1,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/touchDevice.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "(pointer: coarse)",
+     "gerekce": "CSS ortam sorgusu — ekranda görünmez",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/driveInputs.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/ariaState.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/sessionFreshness.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -4153,6 +4734,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
+  },
+  "frontend/ui/src/utils/diseaseHint.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/cameraBox.ts": {
    "yuzey": "arayuz",
@@ -4322,6 +4914,36 @@
    ],
    "not": ""
   },
+  "frontend/ui/src/components/domain/InterruptedSessionNotice.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "/session/interrupted/{{id}}/seen",
+     "gerekce": "BG79: sunucu adresi, ekran metni değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/ResultAnchor.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-07a-seans-gecmisi",
@@ -4331,8 +4953,15 @@
    "kritik": false,
    "muaf": [
     {
-     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "metin": "/history/?{{deger1}}",
      "gerekce": "API yolu (sunucuya giden) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "/history/?limit={{PAGE_SIZE}}&cursor={{lastId}}",
+     "gerekce": "API yolu (taban sürümündeki yazım) — metin değil",
      "turler": [
       "cagri"
      ]
@@ -4385,6 +5014,13 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Elektrik Kesintisi",
+     "gerekce": "TR DEĞİŞTİ — BG79 · Y777 (2): durum etiketi 'Yarıda Kesildi' oldu; tablosu utils/sessionRow.ts'te (`seans.durum.aborted_due_to_power`)",
+     "turler": [
+      "nesne"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -4431,6 +5067,20 @@
       "seans.gecmis.notVar"
      ],
      "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): boş alan yazılmaz; not varsa küçük işaret ('Not var')"
+    },
+    {
+     "once": "Bu seans kaydını silmek istediğinizden emin misiniz?",
+     "sonra": [
+      "seans.gecmis.kaydiSilSorusu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG12 (GK, 2.4.4 DA3): silme sorusu hangi seansın silineceğini (hasta · tarih) ve geri alınamayacağını söyler; bilinçli içerik değişikliği"
+    },
+    {
+     "once": "Toplu seçim kipini aç veya kapat",
+     "sonra": [
+      "seans.gecmis.secimKipiEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DA-56: okunan ad düğmede yazan 'Seç' ile başlar"
     }
    ],
    "not": ""
@@ -4463,6 +5113,28 @@
      "gerekce": "TR DEĞİŞTİ — INC-D-49 (Y663, A:G5b-1b DG-3; R243 D:G5b-4b): eski menü adı 'Seans Geçmişi' UX-072 sonrası yok; SHP-10 sonrası klasör satırı Geçmiş › Seanslar › «Dışa aktar ▾» menüsünde (anahtar aynı, değer değişti)"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/services/reportFolder.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/reportCache.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/services/bulkDelete.ts": {
@@ -4527,6 +5199,48 @@
       "ai.gecmis.kayitYok"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-078 kolu (A:G5-K K5 → R243 D:G5b-4b): 'Akıllı Teşhis' menüde yok (UX-072 / UX-078); ileti profilin menüsündeki gerçek adı söyler («Yapay zekâ» / «Analizler» / «Kedim»), anahtar aynı"
+    },
+    {
+     "once": "Evcil Sahibi",
+     "sonra": [
+      "ai.gecmis.modEvcil"
+     ],
+     "gerekce": "BG42: profil adıyla aynı terim"
+    },
+    {
+     "once": "{{deger1}} kaydi{{deger2}}",
+     "sonra": [
+      "ai.gecmis.kayitEtiketi"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": ", acik",
+     "sonra": [
+      "ai.gecmis.acikEk"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Ayrintilari kapatir",
+     "sonra": [
+      "ai.gecmis.ayrintiKapat"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Ayrintilari acar",
+     "sonra": [
+      "ai.gecmis.ayrintiAc"
+     ],
+     "gerekce": "DA-17: Türkçe harfler"
+    },
+    {
+     "once": "Güven: %",
+     "sonra": [
+      "ai.gecmis.guven"
+     ],
+     "gerekce": "TR DEĞİŞTİ — H4-2.3: %1'in altı '%0' yazılmaz; yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti`"
     }
    ],
    "not": ""
@@ -4642,6 +5356,17 @@
    "sira": 8,
    "durum": "tamam",
    "metin": 4,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ModalEmergencyStop.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-08-jeton",
+   "sira": 8,
+   "durum": "tamam",
+   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
@@ -4783,6 +5508,28 @@
    "birlesikIstisna": [],
    "not": "I18NI-A2.13: `frontend/ui/modules/` (APK kurucu yerli modülü) arayüz yüzeyine alındı; Kotlin metni Intent ile JS katalogundan gelir"
   },
+  "frontend/ui/modules/session-watch/index.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/modules/file-opener/index.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/notice/NoticePermitCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -4870,6 +5617,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-052 (istem 136B G7b): yeni dosya — bütün kullanıcı metni katalogdan (ai.tanitim.* + ai.hayvanSahibi.*)"
+  },
+  "frontend/ui/src/components/domain/HistorySaveToggle.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/domain/DevModulesCard.tsx": {
    "yuzey": "arayuz",
@@ -4970,6 +5728,17 @@
    "birlesikIstisna": [],
    "not": "SHP-22 / BLD-9 (R243 D:G6a2) yeni dosya — metinler `bildirim.baglanti.*` katalogundan"
   },
+  "frontend/ui/src/hooks/useNoticeTap.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/hooks/useDeviceNotice.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -4992,7 +5761,73 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useDebouncedValue.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useTapGuard.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useUnpaired.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/hooks/useForegroundReconnect.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useImagePick.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useOpenNewRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useAnalysisFlight.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -5013,6 +5848,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-28 (istem 136 G5b-1b) — kullanıcı metni YOK (yalnız gözlem notu seansı)"
+  },
+  "frontend/ui/src/hooks/useSessionAdoption.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useTwinCamera.ts": {
    "yuzey": "arayuz",
@@ -5037,6 +5883,17 @@
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
   "frontend/ui/src/hooks/useKeyboard.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useModuleLockEnforced.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -5090,6 +5947,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni yok"
+  },
+  "frontend/ui/src/hooks/useSessionEndNotice.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useSessionWatch.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useStageHeight.ts": {
    "yuzey": "arayuz",
@@ -5374,6 +6253,17 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) öğretici motoru (G8.1) — saf indirgeyici, kullanıcı metni YOK"
   },
+  "frontend/ui/src/tutorial/nativeTarget.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/tutorial/gauge.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5430,6 +6320,28 @@
    "birlesikIstisna": [],
    "not": "SHP-23 (1) tanıtım kipi sahte kart (G8.1) — örnek adlar çağırandan (t(ogretici.ornek.*)); kullanıcı metni YOK"
   },
+  "frontend/ui/src/tutorial/topBandHeight.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/tutorial/useNativeTarget.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/screens/HistoryScreen.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5452,6 +6364,17 @@
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
   },
+  "frontend/ui/src/services/activeProfile.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/services/fieldMap.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -5470,6 +6393,17 @@
    ],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
+  },
+  "frontend/ui/src/services/analysisRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/services/apiClient.ts": {
    "yuzey": "arayuz",
@@ -5535,6 +6469,17 @@
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
   },
   "frontend/ui/src/services/config.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/stopConfirm.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,
@@ -5902,6 +6847,43 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "İstem 110 R1 yeni dosya (< 1 dk seans süresi saniye; metin katalogdan `seans.detay.sureSn`)"
+  },
+  "frontend/ui/src/utils/reportIdentity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/genitive.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "ın",
+     "gerekce": "BG79: Türkçe iyelik eki tablosu; İngilizce arayüzde kullanılmaz",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "ün",
+     "gerekce": "BG79: Türkçe iyelik eki tablosu; İngilizce arayüzde kullanılmaz",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/utils/dateFormat.ts": {
    "yuzey": "arayuz",
@@ -7969,7 +8951,7 @@
      "sonra": [
       "ai.pro.hata.kediSurusKapali"
      ],
-     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+     "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda) · Y764 (2.4.4): kedi sürüşü açıldı; metin artık yalnız kapatılmış cihazda görünür, bayat gerekçe (\"kabin konumu doğrulanana kadar\") kalktı"
     },
     {
      "once": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
@@ -8115,6 +9097,14 @@
      "gerekce": "teknik kısaltma (iki dilde aynı: duty yüzdesi sütun başlığı)",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "ad birden cok hastaya cozuluyor",
+     "gerekce": "iç istisna iletisi — yalnız günlüğe gider; kullanıcıya giden metin `gecmis.hata.adBirdenCokHasta`",
+     "turler": [
+      "cagri",
+      "istisna"
      ]
     }
    ],
@@ -10996,6 +11986,20 @@
      "gerekce": "günlük / iç etiket — geliştirici içindir (operatöre gitmez)",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "pemf_arama_katla(COALESCE(sp_name.parameter_value, ts.patient_name, '') || ' ' || COALESCE(sp_surname.parameter_value, ''))",
+     "gerekce": "SQL parçası / sütun tanımı — metin değil (DB şeması / sorgu)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "OR (COALESCE(pt.patient_uuid, '') = '' AND {{_SESSION_NAME_KEY}} = ?)",
+     "gerekce": "SQL parçası / sütun tanımı — metin değil (DB şeması / sorgu)",
+     "turler": [
+      "dizgi"
      ]
     }
    ],
@@ -17870,6 +18874,39 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DS2 (2.4.4) yeni dosya: geçmiş araması — kullanıcı metni YOK"
+  },
+  "backend/server/src/pemf_backend/ai/ai_pro_measurement_time.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: AI Pro konum ölçümünün süresi — kullanıcı metni yok (yalnız günlük satırı)"
+  },
+  "backend/server/src/pemf_backend/network/hotspot_opening.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: cihaz Wi-Fi açılış durumu kodları — kullanıcı metni yok (kodu arayüz çevirir)"
+  },
+  "backend/server/src/pemf_backend/database/patient_identity.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10g-veritabani",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS4 (2.4.4) yeni dosya: seansın hastası kimlikle bulunur — kullanıcı metni YOK"
   }
  }
 }

@@ -18,6 +18,7 @@ bulut (Supabase) yalnız cihaz-registry + opsiyonel şifreli PII içindir (bkz. 
 | `db_errors.py` | Paylaşılan `_DB_ERROR` istisna demetleri (SQLCipher + sqlite3) — **TEK KAYNAK**. `sqlite3` except'leri `sqlcipher3` istisnalarını YAKALAMAZ; kendi kopyanızı yazmayın, buradan import edin |
 | `patient_database.py` | **`PatientDatabase`** — hasta CRUD; **alan-başı Fernet şifreleme**, HMAC tokenize arama indeksi, pasif hastaların anonimleştirilmesi, yedek |
 | `sqlcipher_util.py` | Paylaşımlı SQLCipher yardımcıları — binding import, at-rest anahtarını SecretsManager'dan al (`<veri kökü>\pemf_secrets.json` → `auto.sqlcipher_key`, DPAPI ile makineye bağlı; keyring / `.sqlcipher_key` yalnız eski kaynak olarak bir kez taşınır), şifreli bağlantı aç, `PEMF_ENCRYPT_AT_REST=1` iken düz-metin→şifreli migrasyon |
+| `patient_identity.py` | Bir seansın hangi hastanın olduğunu bilir: kimlik; kimliksiz eski seansta ad, yalnız TEK hastaya çözülüyorsa. Geçmiş süzgeci ve hasta raporu bunu kullanır |
 | `mt_fix.py` | Eski kayıtlardaki alan değerinin düzeltmesi; tabloları okuyan bölümler kullanır |
 | `profile.py` | Kayıtların profile göre ayrımı |
 | `thdb_sensor_pos.py` | Geçmişin sensör konumu bölümü |

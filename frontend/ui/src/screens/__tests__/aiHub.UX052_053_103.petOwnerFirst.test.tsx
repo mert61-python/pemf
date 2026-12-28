@@ -55,14 +55,18 @@ jest.mock("expo-audio", () => ({
 }));
 jest.mock("expo-image-picker", () => ({
   MediaTypeOptions: { Images: "Images" },
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
   launchImageLibraryAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
+  getPendingResultAsync: jest.fn(async () => null),
 }));
 jest.mock("expo-image-manipulator", () => ({ SaveFormat: { JPEG: "jpeg" }, manipulateAsync: jest.fn() }));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
 jest.mock("expo-file-system/legacy", () => ({ readAsStringAsync: jest.fn(async () => "U0VTNjQ=") }));
 
 import React from "react";
+import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import * as ImagePicker from "expo-image-picker";
@@ -71,6 +75,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystemLegacy from "expo-file-system/legacy";
 import * as Audio from "expo-audio";
 
+import { YARIM_SECIM_ANAHTARI } from "@/hooks/useImagePick";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
@@ -184,11 +189,11 @@ const galeridenSec = async (u: ReturnType<typeof render>) => {
 };
 
 describe("UX-052 — ilk ekran ev sahibinin sorusuyla açılır", () => {
-  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; UX-078 adı alt başlıkta AYNEN", async () => {
+  it("KRİTİK: seçili hayvanla 'Pamuk nasıl?'; UX-078 adı burada İKİNCİ kez yazılmaz (üst çubukta — K-b22 #21)", async () => {
     const u = ciz();
     await bosalt();
     expect(u.getByTestId("pet-baslik").props.children).toBe("Pamuk nasıl?");
-    expect(u.queryByText(T("ai.hayvanSahibi.baslik"))).not.toBeNull();
+    expect(u.queryByText(T("kabuk.menu.akilliTeshis"))).toBeNull();
     expect(u.queryByText(T("ai.hayvanSahibi.aciklama"))).not.toBeNull();
   });
 
@@ -278,6 +283,29 @@ describe("UX-053 — seçim = değerlendirme", () => {
     const p = postlar("/ai/vision/landmark");
     expect(p).toHaveLength(2);
     expect(parcalar(p[1].init.body)).toEqual([["image_base64", KUCUK.base64]]);
+  });
+
+  it("KRİTİK (INC-B-2): yarıda kalan çekim geri alınınca fotoğraf gelir ama istek kendiliğinden GİTMEZ; düğmeyle başlar", async () => {
+    mockYanitlar["/ai/vision/landmark"] = () => yanit({ status: "success", fgs_total: 0, detected: true });
+    const ilkOs = Platform.OS;
+    (Platform as { OS: string }).OS = "android";
+    try {
+      await AsyncStorage.setItem(YARIM_SECIM_ANAHTARI, JSON.stringify({ modul: "pet_owner", hayvan: `ux052-${mockHastaNo}`, zaman: Date.now() - 1000 }));
+      (ImagePicker.getPendingResultAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///yarim.jpg" }] });
+      (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue(KUCUK);
+      const u = ciz();
+      await bosalt(14);
+      expect(u.queryByText(T("ai.gorsel.yarimCekimGeriAlindi"))).not.toBeNull();
+      expect(postlar("/ai/vision/landmark")).toHaveLength(0);
+      saatiIlerlet();
+      fireEvent.press(u.getByText(T("ai.hayvanSahibi.teshisEt")));
+      await bosalt();
+      const p = postlar("/ai/vision/landmark");
+      expect(p).toHaveLength(1);
+      expect(parcalar(p[0].init.body)).toEqual([["image_base64", KUCUK.base64]]);
+    } finally {
+      (Platform as { OS: string }).OS = ilkOs;
+    }
   });
 
   it("KARŞIT: seçim iptal edilirse istek GİTMEZ, ilk ekran aynen", async () => {

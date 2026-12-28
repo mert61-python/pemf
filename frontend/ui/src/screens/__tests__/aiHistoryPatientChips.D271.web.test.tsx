@@ -91,7 +91,7 @@ async function kur(mod: UserMode, oturum: string) {
  *  erişilebilirlik etiketi "Filtre: <etiket>"). */
 function hastaCipleri(): string[] {
   const etiketler = Array.from(document.querySelectorAll('[role="button"]')).map((e) => e.getAttribute("aria-label") || "");
-  const bas = etiketler.indexOf("Filtre: Tüm hastalar");
+  const bas = etiketler.findIndex((e) => /^Filtre: Tüm (hastalar|hayvanlarım)$/.test(e)); // BG43: ev sahibinde "hayvanlarım"
   if (bas < 0) return [];
   const son = etiketler.indexOf("Filtre: Tümü", bas);
   return etiketler.slice(bas + 1, son < 0 ? undefined : son).map((a) => a.replace(/^Filtre: /, ""));

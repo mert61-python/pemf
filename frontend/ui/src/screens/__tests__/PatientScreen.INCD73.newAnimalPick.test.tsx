@@ -28,6 +28,7 @@ import React from "react";
 import i18n from "i18next";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
 import type { UserMode } from "@/context/UserModeContext";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { PatientScreen } from "@/screens/PatientScreen";
 
 const mockListe = [HASTA("h1", "Mia"), HASTA("h2", "Zeytin")];
@@ -55,7 +56,7 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     expect(nav!.selectedPatient).toMatchObject({ id: "p9", name: "Pamuk" });
   });
 
-  it("KARŞIT: hekimin 'Seans başlat'la ELLE seçtiği hasta profil değişiminde korunur", async () => {
+  it("BG1: hekimin 'Seans başlat'la ELLE seçtiği hasta başka profile GEÇMEZ; veterinere dönünce yine seçili", async () => {
     mockKip = VET;
     const u = render(<Agac />);
     await act(async () => {});
@@ -63,6 +64,24 @@ describe("INC-D-73 (1) — yeni eklenen hayvan klinik profile seçili GEÇMEZ", 
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-baslat")); });
     expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia" });
     await profil(u, SAHIP);
+    expect(nav!.selectedPatient).toBeNull();
+    await profil(u, VET);
     expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia" });
+  });
+
+  it("KRİTİK BG37 (geç gelen veri): SEÇİLİ hayvanın veteriner telefonu düzenlenince seçim de tazelenir; başka hayvan düzenlenince seçim DEĞİŞMEZ", async () => {
+    const u = render(<Agac />);
+    await act(async () => {});
+    await act(async () => { nav!.setSelectedPatient({ id: "h1", name: "Mia", kendiliginden: "pet_owner" }); });
+    const duzenle = async (name: string, tel: string) => {
+      await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.duzenleEtiketi", { name }))); });
+      fireEvent.changeText(u.getByLabelText(i18n.t("hasta.form.vetTelEtiketi")), tel);
+      await act(async () => { fireEvent.press(u.getByText(i18n.t("guncelleme.guncelle"))); });
+      await act(async () => { await new Promise((c) => setTimeout(c, TAP_GUARD_MS + 20)); }); // BG92: liste kısa süre dokunuş almaz
+    };
+    await duzenle("Zeytin", "0312 000 00 00");
+    expect(nav!.selectedPatient).toEqual({ id: "h1", name: "Mia", kendiliginden: "pet_owner" });
+    await duzenle("Mia", "0232 555 00 11");
+    expect(nav!.selectedPatient).toMatchObject({ id: "h1", name: "Mia", vetContact: "0232 555 00 11", kendiliginden: "pet_owner" });
   });
 });

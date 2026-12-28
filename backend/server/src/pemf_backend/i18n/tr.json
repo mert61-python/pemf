@@ -501,7 +501,7 @@
         "frekansGecersiz": "AI Pro frekansı {{frek}} Hz desteklenmiyor — şunlardan birini seçin: {{izinli}} Hz.",
         "guncellemeSuruyor": "Güncelleme uygulanıyor; işlem bitene kadar AI Pro başlatılamaz.",
         "hedefDesteklenmiyor": "Hedef {{oid}} '{{model}}' için desteklenmiyor (geçerli: {{gecerli}}).",
-        "kediSurusKapali": "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+        "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
         "konumBayat": "{{ad}} için konum ölçümü eski (2 dakikadan önce) — öneri bu konumla yeniden hesaplanamaz. Pencerede «Konumu tazele ve yeniden hesapla»ya basın (kamera kısa süre açılır, aynı doz ve kiple yeniden hesaplanır) ya da pencereyi kapatıp hazırlığı yeniden başlatın.",
         "konumlandirilmadi": "{{ad}} henüz konumlandırılmadı. {{ipucu}} Kamera görüntüsü akarken konumlandırma kendiliğinden tamamlanır ve öneri otomatik hazırlanır.",
         "kosulsuzUyusmuyor": "Konum, şu an seçili olmayan kipte (Koşullu / Koşulsuz) bulundu. Kipi değiştirdiyseniz önizlemeyi yeniden başlatıp öneriyi yeniden isteyin.",
@@ -577,6 +577,10 @@
           "eccSayili": "ince hizalama başarısız; {{eslesen}} kuyu eşleşti",
           "yok": "ızgara ölçümü okunamadı"
         }
+      },
+      "olcumYavas": {
+        "baslamadi": "Konum ölçümü bu bilgisayarda çok uzun sürdü — sürüş başlamadı, bobinler hiç çalışmadı. Açık başka programları kapatın; kabin güvenliyse Sürdür'e basın. Yinelenirse teknik desteğe bildirin.",
+        "durdu": "Konum ölçümü bu bilgisayarda çok uzun sürdü — bobinler durduruldu. Açık başka programları kapatın; kabin güvenliyse Sürdür'e basın. Yinelenirse teknik desteğe bildirin."
       },
       "sabitNumune": {
         "baslamadi": "Plaka {{sn}} sn boyunca doğrulanamadı — sürüş BAŞLAMADI (bu seansta bobin hiç sürülmedi). Neden: {{neden}} Ölçüm sürüyor; plakayı düzeltin, kabin güvenliyse Sürdür'e basın — sürüş plaka doğrulanınca başlar.",
@@ -708,7 +712,8 @@
     "aiProDurmaNedeni": {
       "doz": "doz modeli geçerli doz üretmedi",
       "hedef": "hedef kayboldu",
-      "kamera": "kabin kamerasından görüntü gelmiyor"
+      "kamera": "kabin kamerasından görüntü gelmiyor",
+      "yavas": "konum ölçümü bu bilgisayarda çok uzun sürdü"
     },
     "aiProKabinYapilandirma": "⚠️ AI Pro: kabin yapılandırması okunamıyor — hedef doğrulanamadığı için bobinler SÜRÜLMEZ. Hayvanı yeniden konumlamak çözmez: kabin yapılandırma dosyasını (kurulum) kontrol edin ya da teknik desteğe başvurun.",
     "aiProKendiligindenDurdu": "⚠️ AI Pro kendiliğinden durdu: {{neden}}. Bobinler durduruldu, seans açık. Kabini kontrol edin; ekranda sürmek için Sürdür'e, seansı bitirmek için Bitir'e basın.",
@@ -896,6 +901,7 @@
       "yapayZeka": "PEMF_Yapay_Zeka"
     },
     "hata": {
+      "adBirdenCokHasta": "Rapor hazırlanmadı: bu adla birden çok hasta kayıtlı, seansları birbirine karışırdı. Geçmiş ekranında yalnız istediğiniz hastanın seanslarını seçip raporu oradan alın.",
       "aiKaydiSecilmedi": "Silinecek kayıt seçilmedi.",
       "aiTopluSilinemedi": "Seçilen kayıtlar silinemedi; hiçbiri silinmedi. Biraz sonra yeniden deneyin.",
       "dbHazirDegil": "Geçmiş veritabanı hazır değil",
@@ -1209,6 +1215,7 @@
       "kart_koptu": "kart bağlantısı koptu",
       "kart_reddetti": "kart reddetti",
       "kart_zaman_asimi": "kart güvenlik zaman aşımı",
+      "olcum_yavas": "konum ölçümü çok uzun sürdü",
       "operator_acil": "operatör",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
       "plaka_kaydi": "plaka kaydı",

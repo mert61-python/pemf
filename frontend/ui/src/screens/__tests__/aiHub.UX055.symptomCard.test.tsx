@@ -22,7 +22,7 @@ jest.mock("@/context/UserModeContext", () => ({
   useUserMode: () => ({ userMode: mockMode, hasAiHub: true }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => ({ operatorEmail: "v@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: mockResearch }) }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigate: jest.fn(), selectedPatient: { id: 1, name: "Test Hasta" } }),
@@ -70,12 +70,22 @@ describe("UX-055 — belirti kartı metinleri", () => {
     expect(u.queryByText("En az 2 belirti seçmeniz yeterli. Nabız, ateş ve kilo zorunlu değildir — bilmiyorsanız boş bırakın; girerseniz değerlendirme belirginleşir.")).not.toBeNull();
   });
 
-  it("İngilizce: 'Preliminary assessment from symptoms' (K-4 sözlüğü, INC-B-7), 'leave it blank'", async () => {
+  it("İngilizce: 'Preliminary assessment from signs' (K-4 sözlüğü, INC-B-7), 'leave it blank'", async () => {
     await act(async () => { await i18n.changeLanguage("en"); });
     const u = render(<AiHubScreen />);
     fireEvent.press(u.getAllByLabelText("Disease")[0]);
-    expect(u.queryByText("Preliminary assessment from symptoms")).not.toBeNull();
+    expect(u.queryByText("Preliminary assessment from signs")).not.toBeNull();
     expect(u.queryAllByText(/Cat Disease Prediction/)).toHaveLength(0);
     expect(u.queryAllByText(/leave it blank/).length).toBe(1);
   });
+});
+
+it("KRİTİK (K-b22 #20): ekran metinlerinde 'semptom' / 'symptom' kalmaz; ısı haritası kararı sonuçtaki adla ('Riskli') söyler", () => {
+  const degerler = (o: unknown): string[] => (typeof o === "string" ? [o] : Object.values(o as object).flatMap(degerler));
+  for (const [dil, eski, risk] of [["tr", /semptom/i, "“Riskli”"], ["en", /symptom/i, "“At risk”"]] as const) {
+    const ai = require(`@/i18n/${dil}/ai.json`);
+    expect(degerler(ai).filter((m) => eski.test(m))).toEqual([]);
+    expect(ai.xai.isiHaritasiHasta).toContain(risk);
+    expect(risk).toContain(ai.termal.hastaRiskli);
+  }
 });

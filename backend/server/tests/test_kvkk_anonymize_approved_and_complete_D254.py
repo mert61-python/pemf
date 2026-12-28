@@ -284,11 +284,6 @@ def test_KRITIK_API_bekleyen_sayi_gosterilir_onay_ESIK_ve_SAYIYLA_kayda_gecer(o,
     assert kv.tur(o.pdb, o.tdb)["anonimlestirilen"] == 1 and o.pdb.get_patient(pid)["name"] == "[ANONIM]"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="DS-10: arayüz fikstürü DS2'de yenilenir (frontend/ui/src DS1'e kapalı); yenilenince bu işaret silinir",
-)
 def test_KRITIK_arayuz_fiksturu_GERCEK_retention_yanitiyla_AYNI(o, api_istemcisi):
     """Arayüz yarısı (`screens/__tests__/retentionAnon.D254.web.test.tsx`) bu GERÇEK yanıtı okur (jest Python koşturamaz):
     onaysız, 1 hasta bekliyor. Bayatlarsa KIRMIZI; yenilemek: `D254_FIKSTUR_YAZ=1` (yalnız dosyanın tamamı yeşilken kalıcı — S-A2.5)."""

@@ -48,7 +48,7 @@ ESKI = [
     (
         "ai.pro.hata.kediSurusKapali",
         {},
-        "Kedi AI Pro sürüşü, kabin konumu doğrulanana kadar kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+        "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
     ),
     (
         "ai.pro.hata.otomatikHedef",

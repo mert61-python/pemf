@@ -54,9 +54,20 @@ it.each(["yetki", "cevrimdisiOturum"])("KRITIK INC-D-14: neden '%s' (internet VA
   expect(u.queryByText(/Başlangıç|deneme|Gerçek zamanlı/i)).toBeNull();
 });
 
-it("KARŞIT: hak doğrulandıysa plan rozeti AYNEN", () => {
-  mockHak = { ...YER_TUTUCU, tier: "pro", trialing: false, dogrulanamadi: false, dogrulamaNedeni: null };
+it("KARŞIT: hak doğrulandıysa rozet planı adıyla söyler (BG48: tek başına 'Pro+' ne olduğunu anlatmıyordu)", () => {
+  mockHak = { ...YER_TUTUCU, tier: "pro_plus", trialing: false, dogrulanamadi: false, dogrulamaNedeni: null };
   const u = render(<WelcomeScreen />);
-  expect(u.queryByTestId("karsilama-plan-rozeti")).not.toBeNull();
+  expect(u.queryByText("Planınız: Pro+")).not.toBeNull();
+  expect(u.queryByText("Analizler sıra beklemeden yapılır")).not.toBeNull();
   expect(u.queryByText(/İnternet yok/)).toBeNull();
+});
+
+it("KRİTİK SIRA (DA-38): abonelik okunana dek rozet / gerçek zamanlı / 'eklenti gerekir' YOK; yanıt gelince yazılır", () => {
+  mockHak = { ...YER_TUTUCU, dogrulanamadi: false, dogrulamaNedeni: null, hakBekleniyor: true };
+  const u = render(<WelcomeScreen />);
+  const cizili = () => ["karsilama-plan-rozeti", "karsilama-arastirma-notu"].map((k) => u.queryByTestId(k) !== null).concat(u.queryByText("Analizler sıra beklemeden yapılır") !== null);
+  expect(cizili()).toEqual([false, false, false]);
+  mockHak = { ...mockHak, hakBekleniyor: false };
+  u.rerender(<WelcomeScreen />);
+  expect(cizili()).toEqual([true, true, true]);
 });

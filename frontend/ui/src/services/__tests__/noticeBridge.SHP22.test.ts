@@ -5,6 +5,7 @@
  * Gerçek paket teste YÜKLENMEZ (import yan etkisi) — sahte modül argümanla; varsayılan yükleme kolu `jest.mock` ile.
  */
 import {
+  AYNI_OLAY_MS,
   __koprusuSifirla,
   bildirimGoster,
   bildirimKaldir,
@@ -152,7 +153,7 @@ it("dokunma: yalnız bilinen hedef iletilir; dinleme bırakılır; modül yoksa 
   const hedefler: string[] = [];
   const birak = dokunmaDinle((h) => hedefler.push(h), m);
   for (const h of ["kontrol", "eslesme", "gecmis", "baska", undefined])
-    dinleyiciler[0]({ notification: { request: { content: { data: { hedef: h } } } } });
+    dinleyiciler[0]({ notification: { date: 1, request: { identifier: String(h), content: { data: { hedef: h } } } } });
   dinleyiciler[0](null);
   expect(hedefler).toEqual(["kontrol", "eslesme", "gecmis"]);
   birak();
@@ -165,6 +166,75 @@ it("dokunma: yalnız bilinen hedef iletilir; dinleme bırakılır; modül yoksa 
     }),
   });
   expect(dokunmaDinle(() => undefined, bozuk)()).toBeUndefined();
+});
+
+describe("DA-26 — dokunuş BİR kez iletilir, uygulama kapalıyken gelen de", () => {
+  const yanit = (identifier: string, date: number, hedef = "gecmis") => ({ notification: { date, request: { identifier, content: { data: { hedef } } } } });
+
+  it("KRİTİK (sıra): uygulama KAPALIYKEN dokunulan bildirim dinleyici takılırken okunur; ekran yeniden kurulunca YİNELENMEZ", () => {
+    const { m, dinleyiciler } = sahte({ getLastNotificationResponse: () => yanit("pemf-a", 10) });
+    const gelen: string[] = [];
+    dokunmaDinle((h) => gelen.push(h), m)();
+    expect(gelen).toEqual(["gecmis"]);
+    dokunmaDinle((h) => gelen.push(h), m);
+    expect(gelen).toEqual(["gecmis"]);
+    dinleyiciler[1](yanit("pemf-a", 10)); // aynı dokunuş dinleyiciden de gelir
+    expect(gelen).toEqual(["gecmis"]);
+    dinleyiciler[1](yanit("pemf-a", 11, "kontrol")); // aynı kimlik, YENİ bildirim
+    dinleyiciler[1](yanit("pemf-b", 11, "eslesme"));
+    expect(gelen).toEqual(["gecmis", "kontrol", "eslesme"]);
+  });
+
+  it("bekleyen yanıt yoksa bir şey iletilmez", () => {
+    const gelen: string[] = [];
+    dokunmaDinle((h) => gelen.push(h), sahte({ getLastNotificationResponse: () => null }).m);
+    expect(gelen).toEqual([]);
+  });
+});
+
+describe("DA-27 (INC-D-82 DG-3 / GUV-3) — tek olay tek ses", () => {
+  const k = (identifier: string) => ({ identifier, kanalId: "pemf-guvenlik", kanal: "guvenlik" as const, baslik: "b", govde: "g", hedef: "kontrol" as const });
+  const sesler = (m: Sahte) => m.scheduleNotificationAsync.mock.calls.map(([i]: [{ content: Record<string, unknown> }]) => [i.content.sound, i.content.vibrate]);
+  const SESSIZ = [false, false];
+  const SESLI = [undefined, undefined];
+  const izinli = () => sahte({ getPermissionsAsync: jest.fn(async () => ({ granted: true })) });
+  afterEach(() => jest.useRealTimers());
+
+  it("KRİTİK: aynı kimlikli güncelleme SESSİZ (ses + titreşim), başka olay SESLİ", async () => {
+    const { m } = izinli();
+    for (const id of ["pemf-1", "pemf-1", "pemf-1", "pemf-2"]) expect(await bildirimGoster(k(id), m)).toBe(true);
+    expect(sesler(m)).toEqual([SESLI, SESSIZ, SESSIZ, SESLI]);
+  });
+
+  it("KRİTİK: pencere İLK sesten sayılır ve biter — sunucu yeniden başlayıp aynı kimliği verirse yeni olay SUSTURULMAZ", async () => {
+    jest.useFakeTimers();
+    const { m } = izinli();
+    await bildirimGoster(k("pemf-1"), m);
+    jest.setSystemTime(Date.now() + AYNI_OLAY_MS - 1);
+    await bildirimGoster(k("pemf-1"), m);
+    jest.setSystemTime(Date.now() + 1);
+    await bildirimGoster(k("pemf-1"), m);
+    expect(sesler(m)).toEqual([SESLI, SESSIZ, SESLI]);
+    expect(AYNI_OLAY_MS).toBeGreaterThan(60_000); // sunucunun aynı-kimlik penceresi
+  });
+
+  it("KRİTİK (H4-2.1): gecikmeli haber (telefon alarmı) aynı kimlik az önce çalmış olsa da SESLİ kurulur; gecikmesiz yineleme yine sessiz", async () => {
+    const { m } = izinli();
+    await bildirimGoster(k("pemf-1"), m);
+    await bildirimGoster(k("pemf-1"), m, 30);
+    await bildirimGoster(k("pemf-1"), m);
+    expect(sesler(m)).toEqual([SESLI, SESLI, SESSIZ]);
+  });
+
+  it("gösterilemeyen haber ses çıkarmış sayılmaz; kaldırılan haber yeniden çıkarsa SESLİ", async () => {
+    const { m } = izinli();
+    m.scheduleNotificationAsync.mockRejectedValueOnce(new Error("x"));
+    expect(await bildirimGoster(k("pemf-1"), m)).toBe(false);
+    await bildirimGoster(k("pemf-1"), m);
+    await bildirimKaldir("1", m);
+    await bildirimGoster(k("pemf-1"), m);
+    expect(sesler(m)).toEqual([SESLI, SESLI, SESLI]);
+  });
 });
 
 it("varsayılan modül (jest platformu Android değil) → hepsi sessiz no-op", async () => {

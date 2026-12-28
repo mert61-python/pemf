@@ -13,6 +13,7 @@
   "engel": {
     "gercekSuruyor": "Available when the session ends",
     "mandal": "Available when the EMERGENCY STOP lock is released",
+    "pcKapali": "Available when the app on the computer is open again",
     "teyitsiz": "Available when the device confirms it has stopped"
   },
   "form": {
@@ -29,9 +30,12 @@
     "aciklama": "Shows the whole program with sample data. The real device does not run and nothing is recorded.",
     "dugme": "Demo mode"
   },
+  "hedefAdi": "Look on the screen for: \"{{ad}}\"",
+  "hedefKapali": "This button is off right now. Press Next to continue.",
   "ileri": "Next",
   "kapanis": {
     "acilDurdur": "EMERGENCY STOP sent — the tour stopped. Check the result on screen.",
+    "durdurmaTeyitsiz": "The real device was not confirmed as stopped — the tour has ended. Check the real screen.",
     "gercekKart": "The real device started running — the tour stopped.",
     "tamam": "OK"
   },
@@ -49,6 +53,7 @@
   },
   "ornek": {
     "etiket": "EXAMPLE",
+    "fantomAdi": "Phantom (sample)",
     "hastaAdi": "Pamuk (sample)",
     "tur": "Cat"
   },

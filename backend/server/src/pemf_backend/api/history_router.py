@@ -19,7 +19,7 @@ from pemf_backend.common import export_format
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import get_app_data_directory
 from pemf_backend.common.user_errors import http_error
-from pemf_backend.database import mt_fix
+from pemf_backend.database import mt_fix, patient_identity
 from pemf_backend.database.treatment_history_db import get_treatment_db
 from pemf_backend.device.current_sensing import akim_olcumu_acik
 from pemf_backend.reports.pdf_report_generator import get_pdf_generator
@@ -187,6 +187,7 @@ def get_history(
     limit: int = 100,
     cursor: int = None,
     q: str = Query("", max_length=200, description="Hasta adı, not ya da tarih; BÜTÜN geçmişte aranır (BG8)"),
+    patient_uuid: str | None = Query(None, min_length=1, max_length=200, description="Yalnız bu hastanın seansları"),
     db=Depends(get_db),
 ):
     """Seans geçmişini listele (audit B-8.2: keyset/cursor pagination).
@@ -196,16 +197,18 @@ def get_history(
       Verilmezse en yeni `limit` seans döner (ilk sayfa). "Sonraki sayfa var mı" = dönen kayıt == limit.
     Geriye uyumlu: eski istemci `cursor` göndermez → eski davranış (en yeni `limit`).
     SG.G1: istek `X-PEMF-Profil` bildiriyorsa yalnız o profilin seansları (`database/profile`); bildirmeyen eski istemci süzgeçsiz.
-    BG8: `q` verilirse yalnız eşleşenler — yüklenmiş sayfada değil bütün geçmişte aranır; sayfalama aynı (`cursor` = son öğenin id'si)."""
+    BG8: `q` verilirse yalnız eşleşenler — yüklenmiş sayfada değil bütün geçmişte aranır; sayfalama aynı (`cursor` = son öğenin id'si).
+    `patient_uuid` verilirse yalnız o hastanın seansları: aynı adlı başka hayvan ve notunda adı geçen seans gelmez (`patient_identity`)."""
     from pemf_backend.database.profile import istek_profili
 
     try:
+        patient = {} if patient_uuid is None else patient_identity.session_filter(db, patient_uuid)
         if q.strip():
             sessions = history_search.find_sessions(
-                db, q, limit=limit, before_id=cursor, profile=istek_profili(request)
+                db, q, limit=limit, before_id=cursor, profile=istek_profili(request), **patient
             )
         else:
-            sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request))
+            sessions = db.get_session_history(limit=limit, before_id=cursor, profil=istek_profili(request), **patient)
         # KT1c (istem 89 · Y411): satırın başlatma türü rozeti + bobin ayarlıysa değer aralığı (detay / PDF ile aynı kaynak).
         return [bobin_ayarlari.liste_satiri(s) for s in sessions]
     except Exception as e:
@@ -463,15 +466,27 @@ def export_csv(
 
 
 @router.get("/export_patient_pdf")
-def export_patient_pdf(patient_name: str, kurum: str = "", pdf_gen=Depends(get_pdf_gen)):
-    """Belirli bir hasta için genel PDF raporu oluşturup indir"""
+def export_patient_pdf(
+    patient_name: str,
+    kurum: str = "",
+    patient_uuid: str | None = Query(None, min_length=1, max_length=200, description="Hastanın kimliği"),
+    pdf_gen=Depends(get_pdf_gen),
+):
+    """Belirli bir hasta için genel PDF raporu oluşturup indir.
+
+    `patient_uuid` verilirse hasta kimliğiyle bulunur ve belgedeki ad defterdeki addır. Verilmezse adla bulunur; ad birden çok hastanınsa
+    karışık rapor yerine 409 ve nedeni döner."""
     try:
+        patient = {}
+        if patient_uuid is not None:
+            patient = {"patient_uuid": patient_uuid}
+            patient_name = patient_identity.registered_name(patient_uuid) or patient_name
         tmp_dir = _app_data_dir / "temp_reports"
         tmp_dir.mkdir(exist_ok=True)
         out_path = str(tmp_dir / f"patient_report_{int(time.time() * 1000)}.pdf")
 
         pdf_path = pdf_gen.generate_patient_report(
-            patient_name=patient_name, output_path=out_path, **rapor_kurum_alani(kurum)
+            patient_name=patient_name, output_path=out_path, **patient, **rapor_kurum_alani(kurum)
         )
 
         return FileResponse(

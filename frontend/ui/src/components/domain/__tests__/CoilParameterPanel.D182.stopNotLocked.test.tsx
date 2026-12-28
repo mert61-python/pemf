@@ -129,3 +129,16 @@ it("KARŞIT: durdurma istenmediyse START yanıtından sonra STOP GÖNDERİLMEZ (
   await act(async () => {});
   expect(istekler.map((i) => i.start)).toEqual([true]);
 });
+
+it("DA-25 (INC-D-83 GUV-3): Başlat isteği yola çıkınca ve dönünce üst ekrana bildirilir; Durdur bildirilmez", async () => {
+  const uc = jest.fn();
+  const u = render(<CoilParameterPanel {...bobin} onBaslatmaUcusta={uc} />);
+  await act(async () => { fireEvent.press(u.getByText(/Başlat/)); });
+  expect(uc.mock.calls).toEqual([[1, true]]);
+  await act(async () => { startCoz!({ status: "success", transport: "stm32" }); });
+  expect(uc.mock.calls).toEqual([[1, true], [1, false]]);
+  u.rerender(<CoilParameterPanel {...bobin} running onBaslatmaUcusta={uc} />);
+  await act(async () => { fireEvent.press(u.getByText(/Durdur/)); });
+  expect(istekler[istekler.length - 1].start).toBe(false);
+  expect(uc).toHaveBeenCalledTimes(2);
+});

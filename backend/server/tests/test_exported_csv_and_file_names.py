@@ -156,6 +156,34 @@ def test_saved_files_use_the_same_names(app):
     assert saved["ad"] == f"PEMF_Rapor_Boncuk_{DAY}.pdf"
 
 
+def test_ai_report_name_says_animal_and_analysis_day(app, monkeypatch):
+    """Yapay zekâ raporu: hayvanın adı + ANALİZİN günü + kayıt no; bilgisayara kaydedilen dosya da aynı adla."""
+    from pemf_backend.api import api_server
+
+    monkeypatch.setattr(api_server, "_get_treatment_db", lambda: app.db)
+    aid = app.db.add_ai_analysis(
+        mode="pet_owner", module_id="landmark", module_label="FGS", patient_name="Şeker", result_summary="ok"
+    )
+    with app.db._get_connection() as conn:
+        conn.execute("UPDATE ai_analyses SET created_at='2026-11-05T10:00:00' WHERE id=?", (aid,))
+        conn.commit()
+    r = app.client.get(f"/api/ai/log/{aid}/pdf", headers={"X-PEMF-Dil": "tr"})
+    assert r.status_code == 200, r.text
+    assert quote(f"PEMF_Yapay_Zeka_Şeker_2026-11-05_{aid}.pdf") in r.headers["content-disposition"]
+    saved = app.client.get(f"/api/ai/log/{aid}/pdf?kaydet=1", headers={"X-PEMF-Dil": "en"}).json()
+    assert saved["ad"] == f"PEMF_AI_Şeker_2026-11-05_{aid}.pdf"
+
+
+def test_browser_on_another_origin_can_read_the_file_name(app):
+    """Arayüz başka kökenden açıkken (bir cihazın ekranından ötekine bağlanınca) tarayıcı `Content-Disposition`'ı yalnız izinliyse
+    okur; okuyamazsa dosya arayüzün yedek adıyla ("PEMF_Hasta_Raporu.pdf", hayvan ve gün yok) iner."""
+    _session(app.db)
+    r = app.client.get("/api/history/export_csv", headers={"Origin": "http://192.168.1.20:8000", "X-PEMF-Dil": "tr"})
+    assert r.headers.get("access-control-allow-origin") == "http://192.168.1.20:8000", "ölçüm aracı: köken geçmedi"
+    exposed = [h.strip().lower() for h in r.headers.get("access-control-expose-headers", "").split(",")]
+    assert "content-disposition" in exposed, exposed
+
+
 def test_report_name_counts_sessions_and_drops_mixed_names(app):
     first, second, other = _session(app.db), _session(app.db), _session(app.db, name="Pamuk")
 

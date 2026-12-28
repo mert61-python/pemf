@@ -23,6 +23,9 @@ $ErrorActionPreference = "Continue"
 # 120 sn'de keser (`backend_service._start_hotspot_safe`); tek tek sınırların toplamı ~172 sn'ye çıkabiliyordu. Kalan ~20 sn: kabuk açılışı + netsh.
 $ToplamButceMs = 100000
 $PemfSaat = [System.Diagnostics.Stopwatch]::StartNew()
+# Y782: süre doldu ama açma sürüyor (Windows'un isteği ya da kilidi tutan öteki koşu) → HATA değil, "hâlâ açılıyor"
+# (`pemf_backend.network.hotspot_opening`). Çıkış: 0 = açık / yapılacak yok · 1 = açılamadı · bu kod = hâlâ açılıyor.
+$HalaAciliyorKodu = 3
 function Get-PemfKalanMs { return [int][Math]::Max(0, $ToplamButceMs - $PemfSaat.ElapsedMilliseconds) }
 
 # ── SSID/PAROLA ÇÖZÜMLEMESİ — HU-242.1 (Y538, sahip 17-12): parola CİHAZ BAŞINA ──────────────────────
@@ -368,7 +371,7 @@ if (-not $Kontrol) {
     # DS-09 (GY-1): Kapat ATLANMAZ — PEMF kapandı; ağ kapatılmazsa bağlı telefon varken bir sonraki PEMF kapanışına dek açık kalırdı. Kapat yalnız
     # PEMF'in ağını kapatır, dosya / parola yazmaz (kilitsiz koşması parola yarışı açmaz).
     if (-not $alindi -and $Kapat) { Log "Kapat: baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - kilit beklenmeden kapatiliyor." }
-    elseif (-not $alindi) { Log "Baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - bu kosu atlandi."; exit 0 }
+    elseif (-not $alindi) { Log "Baska bir hotspot kosusu $([int]($KilitBeklemeMs / 1000)) sn'dir suruyor - bu kosu atlandi."; exit $HalaAciliyorKodu }
     if (-not $Kapat -and (Test-PemfArkaUcKapandi)) { Log "PEMF bu arada kapandi — hotspot ACILMADI (yalniz PEMF acikken acik tutulur)."; exit 0 }
 }
 # R4-A.1: parola çözümünden ÖNCE ve TEK KEZ ölçülür (üretim ile uygulama aynı ölçüme bakar). -Kapat duruma bakmaz.
@@ -439,6 +442,7 @@ if ($Kontrol) { Write-Output "DURUM=$($durum.Durum)"; exit 0 }
 
 $useNetsh = $false
 $bekleyen = $null
+$suruyor = $false  # Y782: son açma isteği süresinde bitmedi (Windows'ta sürüyor)
 try {
     Add-Type -AssemblyName System.Runtime.WindowsRuntime
     $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
@@ -503,14 +507,16 @@ try {
             # GetInternetConnectionProfile null) → birkaç kez dene ki AP yine de açılsın.
             $ok = $false
             for ($try = 1; $try -le 4 -and -not $ok; $try++) {
-                if ((Get-PemfKalanMs) -eq 0) { Log "Hotspot: toplam sure siniri ($([int]($ToplamButceMs / 1000)) sn) doldu — yeniden denenmiyor."; break }
+                if ((Get-PemfKalanMs) -eq 0) { Log "Hotspot: toplam sure siniri ($([int]($ToplamButceMs / 1000)) sn) doldu — yeniden denenmiyor."; $suruyor = $true; break }
                 # DS-09: süresi dolan başlatma BİR başarısız denemedir (eskiden döngüyü kırıp doğrudan netsh'e düşüyordu); istek Windows'ta sürer,
                 # ağ arkada açılmış olabilir → durum da okunur.
                 try {
                     $r = AwaitResult ($mgr.StartTetheringAsync()) ([Windows.Networking.NetworkOperators.NetworkOperatorTetheringOperationResult])
                     $sonuc = "$($r.Status) $($r.AdditionalErrorMessage)"
                     $ok = "$($r.Status)" -eq 'Success'
+                    $suruyor = $false
                 } catch [System.TimeoutException] {
+                    $suruyor = $true
                     $sonuc = $_.Exception.Message
                     $ok = "$($mgr.TetheringOperationalState)" -eq 'On'
                 }
@@ -557,4 +563,10 @@ if ($useNetsh) {
     # (INC-E-16; kurulamadıysa başlayan ağ önceki yapılandırmadır, adı bilinmez).
     if ($kuruldu -and $basladi) { [void](Set-PemfAcikAgDurumu -AcikSsid $Ssid -Ssid $Ssid -Dosyalar $HotspotDurumDosyalari) }
     else { Log "UYARI: netsh barindirilan ag PEMF adiyla acilamadi (kuruldu=$kuruldu, basladi=$basladi) - acik ag kaydi DEGISMEDI." }
+    if (-not $basladi -and $suruyor) {
+        Log "Cihaz Wi-Fi'si HALA ACILIYOR: Windows'un acma istegi suruyor; bekci 3 dakikada bir yeniden dener."
+        exit $HalaAciliyorKodu
+    }
+    if (-not $basladi) { exit 1 }
 }
+exit 0

@@ -122,7 +122,7 @@ it("KRİTİK kurulum: kabin hiç kurulmamışsa günlük kartta TEK düğme 'Kab
   expect(e.getByTestId("kabin-kalibrasyonu-mesaj")).toBeTruthy();
   fireEvent.press(e.getByTestId("kabin-kurulum-ileri"));
   // 3 · kör bölge: kalibrasyondan hesaplanan ön kör bölge
-  expect(e.getByTestId("kabin-kurulum-durum").props.children).toContain("~4.0 cm");
+  expect(e.getByTestId("kabin-kurulum-durum").props.children).toContain("~4,0 cm");
   fireEvent.press(e.getByTestId("kabin-kurulum-ileri"));
   // 4 · örnek altlığı: taban girişi (aynı uç)
   fireEvent.changeText(e.getByTestId("kabin-kalibrasyonu-taban-uzaklik"), "36");

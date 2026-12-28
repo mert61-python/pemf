@@ -9,7 +9,9 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity } from "react-nativ
 import { useState, useCallback, useEffect, useRef } from "react";
 import { colors, spacing, typography, rf, rs, touch } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
+import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
+import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import type { CoilDeviceAck } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
@@ -31,6 +33,8 @@ interface Props {
   connected: boolean;
   /** INC-A-20: uygulama–cihaz bağlantısı yok (kart `connected=false` alır) — bant "Cihaza bağlantı yok" der, "Bobin bağlı değil" DEMEZ. */
   cihazBaglantisiYok?: boolean;
+  /** DA-13: bağlantı yok çünkü bu telefon / tarayıcı eşleştirilmemiş → neden + eşleştirme rehberini açan satır ("cihaz açık mı" yanıltırdı). */
+  eslesmemis?: boolean;
   running: boolean;
   objectTemp: number;
   /** GERÇEKTEN ölçülmüş alan adları; yoksa ilgili okuma kısa çizgi (—) gösterilir. */
@@ -57,6 +61,8 @@ interface Props {
   /** KT1 (Y395): girişlerdeki frekans / duty / faz METNİ her değişimde üst ekrana bildirilir — toplu "Başlat" her bobini
    *  bu değerlerle sürer (eskiden panelleri hiç okumuyordu: sahip "0 faz ve 50 duty ile çalışıyor"). */
   onDegerler?: (coilId: number, degerler: BobinPanelDegerleri) => void;
+  /** DA-25 (INC-D-83 GUV-3): bu kartın Başlat isteği yola çıktı / döndü — canlı durum henüz "çalışıyor" demezken üst ekran izin kartını gizler. */
+  onBaslatmaUcusta?: (coilId: number, ucusta: boolean) => void;
   /** KT1b (Y402): `disabled` olsa da (seans sürerken) GİRİŞLER düzenlenebilir — "Bobin Ayarlarıyla Başlat" seansında
    *  "Parametreleri Uygula" kartları okur. Kartın KENDİ Başlat / Güncelle düğmesi `disabled` ile kilitli KALIR. */
   girisAcik?: boolean;
@@ -81,6 +87,7 @@ export function CoilParameterPanel({
   coilId,
   connected,
   cihazBaglantisiYok = false,
+  eslesmemis = false,
   running,
   objectTemp,
   measuredFields,
@@ -100,6 +107,7 @@ export function CoilParameterPanel({
   akimOlcumu = false,
   fazDerece,
   onDegerler,
+  onBaslatmaUcusta,
   girisAcik = false,
   kilitNedeni,
   baslangicAl,
@@ -160,10 +168,27 @@ export function CoilParameterPanel({
 
   const color = COIL_COLORS[(coilId - 1) % 8];
 
+  // BG78: olmaz süre (eksi, boş, ondalık) bobini başlatmaz, nedeni kutunun altında. "0" AYRI: süresiz sürüş, basınca açıkça uyarılır.
+  const sureDk = readNumber(duration, NaN) === 0 ? 0 : sessionMinutes(duration);
+
   const sendCommand = useCallback(async (start: boolean): Promise<boolean> => {
+    const okunan = { freq: readNumber(freq, defaultFreq), duty: readNumber(duty, defaultDuty), phase: readNumber(phase, defaultPhase) };
+    if (start) {
+      const bozuk = okunan.freq === null ? { raw: freq, key: t("kontrol.panel.frekansHz") }
+        : okunan.duty === null ? { raw: duty, key: t("kontrol.panel.dutyYuzde") }
+          : okunan.phase === null ? { raw: phase, key: t("kontrol.panel.fazDerece") } : null;
+      const neden = bozuk ? t("kontrol.ekran.gecersizDegerGovde", bozuk)
+        : sureDk === null ? t("kontrol.ekran.sureOlmaz")
+          : !running && okunan.duty! <= 0 && okunan.freq !== 0 ? t("kontrol.panel.dutySifir") : null; // BG87
+      if (neden !== null) {
+        setError(`${neden} ${running ? t("kontrol.ekran.degisiklikUygulanmadi") : t("kontrol.panel.bobinBaslamadi")}`);
+        return false;
+      }
+    }
     if (start) {
       startUcustaRef.current = true;
       startSonrasiDurdurRef.current = false;
+      onBaslatmaUcusta?.(coilId, true);
     } else if (startUcustaRef.current) {
       startSonrasiDurdurRef.current = true;
     }
@@ -173,18 +198,19 @@ export function CoilParameterPanel({
       // NaN-guard (|| DEĞİL): kullanıcı bilerek 0 yazarsa (bobini parkla) 0 KORUNSUN — eskiden
       // `parseFloat("0") || defaultFreq` 0'ı falsy sayıp default'a döndürüp bobini süründürüyordu.
       // Arka uç 0 Hz BAŞLATMAYI o bobin için DURDURMA olarak işler (A-05, D1.53; yanıtta `sifirHzDurdurma`).
-      const pf = parseFloat(freq);   let f = Number.isNaN(pf) ? defaultFreq : pf;
-      const pd = parseFloat(duty);   let d = Number.isNaN(pd) ? defaultDuty : pd;
-      const pp = parseFloat(phase);  let ph = Number.isNaN(pp) ? defaultPhase : pp;
-      // NaN-guard (|| DEĞİL): boş/geçersiz süre `parseInt(NaN)||0 = 0` ile SESSİZCE "süresiz"
-      // oluyordu. Geçersizse default'a düş; ayrıca 0/süresiz'e çözülürse AÇIK uyar (aşağıda).
-      const pDur = parseInt(duration, 10);
-      let durMin = Number.isNaN(pDur) ? defaultDuration : pDur;
+      let f = okunan.freq ?? defaultFreq;
+      let d = okunan.duty ?? defaultDuty;
+      let ph = okunan.phase ?? defaultPhase;
+      // Durdurmada kutudaki değer ne olursa olsun komut GİDER (olmaz süre yalnız başlatmayı durdurur, yukarıda).
+      let durMin = sureDk ?? defaultDuration;
       if (start) {
         // Güvenlik: yalnızca BAŞLAT'ta sınır uygula (stop meşru biçimde 0 olabilir).
         const c = clampTherapyParams({ freq: f, duty: d, phase: ph, duration: durMin });
         f = c.values.freq; d = c.values.duty; ph = c.values.phase; durMin = c.values.duration;
         const warns = [...c.warnings];
+        const aralik = frequencyRangeNotice(f, coilId);
+        if (aralik) warns.push(aralik);
+        if (d <= 0 && f !== 0) warns.push(t("kontrol.panel.dutySifir"));
         // Süre 0/süresiz: operatör süre girmediğini BİLMELİ — sessiz süresiz-seans olmasın.
         // ⚠️ DENETİM 2026-08-17 — ESKİ METİN DAYANAKSIZDI. Burada "donanım watchdog'u DURATION_MAX'a
         // kaplar (kontrolsüz kalmaz)" yazıyordu ve kullanıcıya "bobin donanım üst-sınırına kadar
@@ -247,10 +273,13 @@ export function CoilParameterPanel({
       setError(t("kontrol.panel.komutGonderilemedi"));
       return false;
     } finally {
-      if (start) startUcustaRef.current = false;
+      if (start) {
+        startUcustaRef.current = false;
+        onBaslatmaUcusta?.(coilId, false);
+      }
       setLoading(false);
     }
-  }, [coilId, freq, duty, phase, duration, defaultFreq, defaultDuty, defaultPhase, defaultDuration, t]);
+  }, [coilId, freq, duty, phase, sureDk, running, defaultFreq, defaultDuty, defaultPhase, defaultDuration, onBaslatmaUcusta, t]);
 
   /** Bu alan GERÇEKTEN ölçülüyor mu? (bkz. readings bloğundaki gerekçe) */
   const olcum = useCallback(
@@ -411,6 +440,7 @@ export function CoilParameterPanel({
           onChangeText={setDuration}
           disabled={girisKilitli}
           keyboardType="numeric"
+          hata={!girisKilitli && sureDk === null ? t("kontrol.ekran.sureOlmaz") : null}
         />
       </View>
 
@@ -483,7 +513,12 @@ export function CoilParameterPanel({
         </TouchableOpacity>
       </View>
 
-      {!connected && (
+      {!connected && cihazBaglantisiYok && eslesmemis ? (
+        <TouchableOpacity style={[styles.offlineBanner, styles.eslesmeSatiri]} onPress={eslesmeRehberiniAc} accessibilityRole="button"
+          testID={`bobin-eslesme-${coilId}`}>
+          <Text style={styles.offlineText}>{t("kabuk.baglanti.eslesmemis")}</Text>
+        </TouchableOpacity>
+      ) : !connected && (
         <View style={styles.offlineBanner}>
           <Text style={styles.offlineText}>{cihazBaglantisiYok ? t("kontrol.panel.cihazaBaglantiYok") : t("kontrol.panel.bobinBagliDegil")}</Text>
         </View>
@@ -517,12 +552,14 @@ function ParamInput({
   onChangeText,
   disabled,
   keyboardType,
+  hata = null,
 }: {
   label: string;
   value: string;
   onChangeText: (v: string) => void;
   disabled: boolean;
   keyboardType: "numeric" | "default";
+  hata?: string | null;
 }) {
   return (
     <View style={styles.paramInputWrap}>
@@ -536,6 +573,7 @@ function ParamInput({
         selectTextOnFocus
         accessibilityLabel={label}
       />
+      {hata !== null ? <Text style={styles.paramHata} accessibilityRole="alert" accessibilityLiveRegion="polite">{hata}</Text> : null}
     </View>
   );
 }
@@ -599,6 +637,7 @@ const styles = StyleSheet.create({
     borderColor: "#334155",
   },
   paramInputDisabled: { opacity: 0.4 },
+  paramHata: { color: colors.warning, fontSize: typography.small, fontWeight: "700" },
 
   btnRow: { flexDirection: "row", gap: spacing.xs },
   btnStart: {
@@ -634,6 +673,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     alignItems: "center",
   },
+  eslesmeSatiri: { minHeight: touch.min, justifyContent: "center" },
   offlineText: { color: "#f59e0b", fontSize: typography.small, fontWeight: "600" },
   sourceBadgeStm: {
     backgroundColor: "#1e3a5f",

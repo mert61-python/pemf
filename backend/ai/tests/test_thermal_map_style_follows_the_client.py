@@ -90,6 +90,5 @@ def test_the_choice_reaches_the_gpu_service(monkeypatch):
     assert r.status_code == 200 and sent["xai_gosterim"] == "kontur", (r.text, sent)
 
 
-@pytest.mark.xfail(strict=True, reason="ARAYÜZ KALANI (DS2): termal isteği xai_gosterim=kontur göndermeli")
 def test_our_own_screen_asks_for_the_contour():
     assert 'append("xai_gosterim", "kontur")' in UI.read_text(encoding="utf-8")

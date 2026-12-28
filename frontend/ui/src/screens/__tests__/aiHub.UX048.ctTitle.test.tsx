@@ -19,7 +19,7 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "r@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "r@x.com" }), useOperatorOptional: () => ({ operatorEmail: "r@x.com" }) }));
 jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ research: true }) }));
 let mockHastaId = 900;
 jest.mock("@/context/AppNavContext", () => ({
@@ -94,6 +94,21 @@ describe("UX-048 · CT başlığı düşük güvende 'olası'", () => {
     mockHastaId += 1;
     const v = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.5)]), /Olası|bulgusu/);
     expect(v.queryAllByText("⚠ 1 böbrek taşı bulgusu")).toHaveLength(1);
+  });
+
+  it("KRİTİK (K-b22 #6): eşik ekranda yazılan yuvarlanmış yüzdeyle — %49,4 'olası … en çok %49', %49,6 (ekranda %50) kesin başlık", async () => {
+    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.494)]), /Olası|bulgusu/);
+    expect(u.queryAllByText(/en çok %49\)/)).toHaveLength(1);
+    u.unmount();
+    mockHastaId += 1;
+    const v = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", 0.496)]), /Olası|bulgusu/);
+    expect(v.queryAllByText("⚠ 1 böbrek taşı bulgusu")).toHaveLength(1);
+    expect(v.queryAllByText(/en çok %50/)).toHaveLength(0);
+  });
+
+  it.each([[0.4, "warning"], [0.8, "danger"]] as const)("KRİTİK (K-b22 #5): taş güveni %s → kutunun zemini ve kenarlığı da '%s' renginde", async (guven, renk) => {
+    const u = await analiz("Böbrek CT", "Değerlendir", CT([det("Kidney Stone", guven)]), /Olası|bulgusu/);
+    expect(StyleSheet.flatten(u.getByTestId("ct-bulgu").props.style)).toMatchObject({ backgroundColor: colors[renk] + "22", borderColor: colors[renk] });
   });
 
   it("yalnız kist %30 → 'Olası 1 kist …' uyarı renginde; kesin taş (%80) tehlike renginde", async () => {

@@ -32,6 +32,7 @@ from pemf_backend.common import translate as ceviri
 # HARDWARE_VERSION: TEK donanim-surumu kaynagi (M6); leaf util, circular yok · get_paket_icerigi: YH-A4 calisan runtime'in
 # icerik kimligi (/api/health `paketIcerigi`).
 from pemf_backend.common.path_utils import HARDWARE_VERSION, get_paket_icerigi
+from pemf_backend.network import hotspot_opening
 
 router = APIRouter(tags=["system"])
 
@@ -241,6 +242,8 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
         # ESP alt sistemi BİLİNÇLİ kapalı mı (`PEMF_ESP_ENABLED`, Ö.4-Y7: kod silinmez) — "Cihaz Köprüsü" arıza değil "Devre dışı".
         "espEtkin": _api.live_state.esp_etkin(),
         "hotspotActive": hotspot_acik,
+        # YALNIZ-EK (Y782): ağ kapalıyken açılış sürüyor mu — "aciliyor" · "hala_aciliyor" (100 sn aşıldı; hata DEĞİL) · null.
+        "hotspotAcilis": hotspot_opening.state(hotspot_acik),
         # YALNIZ-EK (HU-242.1 · Y538): cihaz başına hotspot SSID / parolası — telefon bu ağa bağlanmak için parolayı CİHAZ EKRANINDAN okur.
         "hotspotSsid": hotspot_ssid,
         "hotspotParola": hotspot_parola,

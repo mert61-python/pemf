@@ -86,11 +86,12 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
   const pencere = (
     <RecoveryCodeModal kip={kip} onKapat={kapat} onDogrulandi={dogrulandi} dosyaYolu={durum.codeFilePath || "KURTARMA-KODU.txt"} />
   );
+  // BG53: cihazın ekranında ilk iş kodu GÖRMEK → parlak düğme «Göster»; «Kaydettim» orada ikincil, telefonda (kod gösterilmez) tek düğme.
   const kaydettim = (
-    <TouchableOpacity style={styles.btn} onPress={() => setKip("dogrula")}
+    <TouchableOpacity style={ekranda ? styles.btnIkincil : styles.btn} onPress={() => setKip("dogrula")}
       accessibilityRole="button"
       accessibilityLabel={t("bant.kurtarma.onayEtiketi")}>
-      <Text style={styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
+      <Text style={ekranda ? styles.btnIkincilText : styles.btnText}>{t("bant.kurtarma.kaydettim")}</Text>
     </TouchableOpacity>
   );
 
@@ -128,9 +129,9 @@ export function RecoveryCodeBanner({ rota, klavyeAcik = false }: {
         <Text style={styles.alt}>{t("bant.kurtarma.aciklamaSade")}</Text>
       </View>
       <View style={styles.dugmeler}>
-        <TouchableOpacity style={styles.btnIkincil} onPress={() => setKip("goster")} accessibilityRole="button"
+        <TouchableOpacity style={styles.btn} onPress={() => setKip("goster")} accessibilityRole="button"
           accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")}>
-          <Text style={styles.btnIkincilText}>{t("bant.kurtarma.koduGoster")}</Text>
+          <Text style={styles.btnText}>{t("bant.kurtarma.koduGoster")}</Text>
         </TouchableOpacity>
         {kaydettim}
         <TouchableOpacity style={styles.btnIkincil} onPress={() => setErtelendi(true)} accessibilityRole="button"

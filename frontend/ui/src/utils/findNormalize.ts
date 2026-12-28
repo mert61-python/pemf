@@ -14,12 +14,12 @@
  * YÜKLENMİŞ sayfalar üzerinde çalıştığı için hekim "bu hastanın geçmişi yok" sonucuna varıyor ve
  * PDF/CSV dışa aktarımı `filteredSessions` üzerinden gittiği için **boş/eksik rapor** üretiyordu.
  *
- * Backend'de telafi YOK: `api/patient_router.py`'de arama ucu yok, istemci `/patients`ın
- * tamamını çekip yerelde süzüyor (Python `.lower()` de aynı U+0307'yi üretir).
+ * Hasta listesinde sunucu araması yok: istemci `/patients`ı çekip yerelde süzer. Geçmiş araması sunucuya da gider
+ * (`session/history_search.py`, aynı harf kuralı).
  *
- * ⚠️ KAPSAM YALNIZ İ/I KURALIDIR — aksan DÜZLEŞTİRİLMEZ. "Şirin" ile "Sirin"i birleştirmek bir
- * hasta-kimliği ekranında yanlış kayda bakmak demektir; ş/ç/ğ/ü/ö ayrımı korunur (karşıt-kanıt
- * testleri bunu kilitler).
+ * ⚠️ BU MODÜL YALNIZ İ/I KURALIDIR — aksan burada DÜZLEŞTİRİLMEZ. "Şirin" ile "Sirin"i tek kayıt gibi göstermek bir
+ * hasta-kimliği ekranında yanlış kayda bakmak demektir. Türkçe harfsiz yazılan arama ("sirin") `searchTier.ts`'te İKİNCİ kademedir:
+ * sonuçlar "Benzer yazılışlar" başlığıyla ayrı durur (BG13).
  *
  * ⚠️ TEK KAYNAK OLMASI ŞART: bu bulgunun kök nedeni aynı kuralın üç yerde kopyalanmasıydı —
  * kopya, kuralın bir yerde düzeltilip diğerinde kalması demektir. Yapısal bir test üç yüzeyin de
@@ -35,14 +35,4 @@ export function aramaNormalize(metin: string | null | undefined): string {
   // `normalize("NFC")`: kalan birleşik işaretleri (U+0307 gibi) tek kod noktasına toparlar —
   // farklı kaynaklardan (klavye, kopyala-yapıştır, DB) gelen metinler aynı biçimde karşılaşsın.
   return metin.toLocaleLowerCase("tr").normalize("NFC");
-}
-
-/** `metin` içinde `sorgu` geçiyor mu? (Türkçe-doğru, boş sorgu HER ŞEYLE eşleşir.) */
-export function aramaEslesir(
-  metin: string | null | undefined,
-  sorgu: string | null | undefined,
-): boolean {
-  const q = aramaNormalize(sorgu).trim();
-  if (!q) return true; // boş sorgu = süzme yok (mevcut davranış korunur)
-  return aramaNormalize(metin).includes(q);
 }

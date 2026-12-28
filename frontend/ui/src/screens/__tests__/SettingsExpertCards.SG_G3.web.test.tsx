@@ -5,8 +5,7 @@
  * SG.G3 (sahip gözlemi 2026-10-13) — Araştırma profilinin Ayarlar ekranında "Donanım Bakım ve Servis", "Veri Taşıma (Cihaz
  * Değişimi)" ve "Veri Saklama Süresi" kartları YOKTU (üçü de `isExpert` = yalnız veteriner koşullu). Sahip: "araştırma profilinin
  * ayarlar kısmında bunlar da olmalı veterinerde var araştırmada yok."
- * Ek (görselde ölçüldü): saklama süresi düğmeleri `flex: 0` ile web'de esas genişliği %0 alıyor ("Kapalı" taşıyor, "1 yıl" kırılıyor)
- * ve seçili süre ayırt edilmiyordu (seçili ile seçilmeyenin kenar / yazı rengi AYNI).
+ * DS-10 (2.4.4): saklama kartı yalnız karar beklerken çizilir (`retentionCard.DS10`) → fikstür 1 bekleyen kayıtlı klinik; süre seçenekleri kalktı.
  * GERÇEK: SettingsScreen, apiClient, config; retention GET yanıtı GERÇEK backend fikstürü. Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -32,7 +31,7 @@ import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
 import { Sahne } from "../../context/__tests__/operatorRig";
 import { tasimaPenceresiniAc, tumBolumlerMetni } from "./settingsRig";
-import YENI from "./__fixtures__/retentionNewClinic.F235.json";
+import BEKLEYEN from "./__fixtures__/retentionUnapprovedWait.F235.json";
 
 let s: Sahne;
 
@@ -51,7 +50,7 @@ beforeEach(() => {
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {
     const yol = String(url).replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/^\/api/, "").split("?")[0];
     const yontem = (init?.method || "GET").toUpperCase();
-    if (yol === "/settings/retention" && yontem === "GET") return Promise.resolve(sahteYanit(YENI.govde));
+    if (yol === "/settings/retention" && yontem === "GET") return Promise.resolve(sahteYanit(BEKLEYEN.govde));
     return Promise.resolve(sahteYanit({}));
   });
   s = new Sahne();
@@ -98,18 +97,4 @@ test("KARŞIT: VETERİNER profilinde üç kart AYNEN (araştırma metni yok)", a
 test("KRİTİK: EV SAHİBİ profilinde üç kart GİZLİ kalır (KVKK)", async () => {
   const m = await ciz(false, false);
   for (const k of KARTLAR) expect(m).not.toContain(k);
-});
-
-test("KRİTİK: saklama süresi seçeneklerinde SEÇİLİ olan erişilebilir durumla ve görsel olarak ayırt edilir", async () => {
-  await ciz(true, false);
-  await s.testIdTikla("ayar-bolum-yedek");
-  const secili = s.etiket("Saklama süresi 365 gün");
-  const digerleri = ["Maskelemeyi kapat", "Saklama süresi 730 gün", "Saklama süresi 1825 gün"].map((a) => s.etiket(a));
-  // INC-E-37 (5) (Y685, erken inceleme E-G5b-5b DG-5): `button` rolünde `aria-selected` GEÇERSİZ (ARIA 1.2; Chromium / WebView2 + NVDA /
-  // Narrator duyurmaz — PUI-4'ün eşi) → geçiş düğmesi `aria-pressed`. Erişilebilir ad ("Saklama süresi 365 gün") seçili bilgisini taşımaz.
-  for (const e of [secili, ...digerleri]) expect([e.getAttribute("role"), e.hasAttribute("aria-selected")]).toEqual(["button", false]);
-  expect(secili.getAttribute("aria-pressed")).toBe("true");
-  for (const d of digerleri) expect(d.getAttribute("aria-pressed")).toBe("false");
-  const arka = (e: HTMLElement) => window.getComputedStyle(e).backgroundColor;
-  expect(arka(secili)).not.toBe(arka(digerleri[0]));
 });

@@ -79,6 +79,20 @@ describe("FirstLoginForm — kart", () => {
     expect(bitti).not.toHaveBeenCalled();
   });
 
+  it("KRİTİK (BG74): 'Adınızı yazın' uyarısı ad yazılınca kalkar; ad yine boşken Kaydet'e basılırsa geri gelir", async () => {
+    const u = render(<FirstLoginForm kip="researcher" onBitti={jest.fn()} />);
+    const kutu = u.getByLabelText(t("ayarlar.ilkGiris.adEtiketi"));
+    const kaydet = () => act(async () => void fireEvent.press(u.getByTestId("ilk-giris-kaydet")));
+    await kaydet();
+    expect(u.queryAllByTestId("ilk-giris-hata")).toHaveLength(1);
+    fireEvent.changeText(kutu, "Ada");
+    expect(u.queryAllByTestId("ilk-giris-hata")).toHaveLength(0);
+    fireEvent.changeText(kutu, " ");
+    await kaydet();
+    expect(u.queryAllByTestId("ilk-giris-hata")).toHaveLength(1);
+    expect(mockGuncelle).not.toHaveBeenCalled();
+  });
+
   it("kayıt başarısızsa sunucunun (eşlenmiş) iletisi ya da genel 'güncellenemedi' söylenir; kart KAPANMAZ", async () => {
     const bitti = jest.fn();
     mockGuncelle.mockResolvedValueOnce({ ok: false, error: "Sunucuya ulaşılamadı." }).mockResolvedValueOnce({ ok: false });

@@ -4,20 +4,20 @@
  * yükseklik cm + isteğe bağlı not → "Kaydet" (konumlu) ya da "Serbest (konumsuz)". Seans sonrası kullanımda başlangıç saati de seçilir.
  * Ölçü kuralı Doğrula'nınkiyle AYNI (çıkıntı kenarından). Modal DEĞİL (satır içi) — masaüstü + telefon aynı; ACİL DURDUR'u örtmez.
  * TR klavyede ondalık virgül kabul edilir ("2,5").
+ * BG5: önceki konum kutulara dolu gelir; boş ya da sayı olmayan kutu sıfır sayılmaz, adıyla söylenir ve kaydedilmez.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
-import { ondalikMetni } from "@/i18n/lang";
+import { inResearchProfile } from "@/services/activeProfile";
+import { measureText } from "@/utils/measureText";
 import type { HazirNokta, SensorKonumuGovde, SensorKonumuKaydi } from "@/services/sensorPos";
 
 const sayi = (s: string) => Number(String(s).trim().replace(",", "."));
-const sayiMetni = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
+const sayiYok = (s: string) => s.trim() === "" || !Number.isFinite(sayi(s));
 const saatMetni = (epoch: number) => new Date(epoch * 1000).toTimeString().slice(0, 8);
-/** FK K1 d2: hazır noktanın cm değeri alana dile göre ondalıkla (7,25 / 7.25; tamsayı ondalıksız). */
-const cmMetni = (v: number) =>
-  ondalikMetni(v, Number.isInteger(v) ? 0 : Number.isInteger(Math.round(v * 100) / 10) ? 1 : 2);
+const sayiMetni = (v: number | null | undefined) => (v === null || v === undefined ? "" : measureText(v));
 
 /** "SS:DD(:ss)" → `tabanEpoch` gününde epoch (saniye); geçersizse null. */
 export function saattenEpoch(saat: string, tabanEpoch: number): number | null {
@@ -42,7 +42,7 @@ export function SensorPosForm({
   /** Gövdeyi gönderir; hata metni döner (başarıda null). */
   onKaydet: (govde: SensorKonumuGovde) => Promise<string | null>;
   onVazgec: () => void;
-  /** Düzeltilen giriş (alanlar dolu gelir). */
+  /** Düzeltilen giriş ya da canlıda önceki konum (alanlar dolu gelir). */
   ilk?: SensorKonumuKaydi | null;
   /** Canlıda önceki konum varsa düğme "Sensörü taşıdım". */
   tasindi?: boolean;
@@ -63,8 +63,28 @@ export function SensorPosForm({
   );
   const [hata, setHata] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
+  // GEÇ GELEN VERİ: önceki konum form açıldıktan sonra gelirse, henüz bir şey yazılmadıysa kutular o zaman dolar.
+  const yazildi = useRef(false);
+  const ilkKimlik = useRef(ilk?.id);
+  useEffect(() => {
+    if (ilk?.id === ilkKimlik.current) return;
+    ilkKimlik.current = ilk?.id;
+    if (yazildi.current) return;
+    setSol(sayiMetni(ilk?.sol_cm));
+    setOn(sayiMetni(ilk?.on_cm));
+    setYuk(sayiMetni(ilk?.yukseklik_cm));
+  }, [ilk]);
 
   const gonder = async (serbest: boolean) => {
+    const eksik = serbest ? [] : [
+      { ad: t("kontrol.kabinSensoru.konum.sol"), deger: sol },
+      { ad: t("kontrol.kabinSensoru.konum.on"), deger: on },
+      { ad: t("kontrol.kabinSensoru.konum.yukseklik"), deger: yuk },
+    ].filter((k) => sayiYok(k.deger)).map((k) => k.ad);
+    if (eksik.length > 0) {
+      setHata(t("kontrol.kabinSensoru.konum.kutuBos", { alanlar: eksik.join(" · "), serbest: t("kontrol.kabinSensoru.konum.serbest") }));
+      return;
+    }
     const govde: SensorKonumuGovde = serbest
       ? { serbest: true, notMetni: not.trim() }
       : { serbest: false, solCm: sayi(sol), onCm: sayi(on), yukseklikCm: sayi(yuk), notMetni: not.trim() };
@@ -83,11 +103,16 @@ export function SensorPosForm({
     if (h) setHata(h);
   };
 
-  const hazirSec = (n: HazirNokta) => {
-    setSol(cmMetni(n.sol_cm));
-    setOn(cmMetni(n.on_cm));
-    setYuk(cmMetni(n.yukseklik_cm));
-    setNot(n.ad[dil] || n.ad.tr);
+  /** BG61: plan noktaları kedinin organlarıyla adlı; araştırmada (petri, fantom) aynı nokta yeriyle anılır. */
+  const noktaAdi = (n: HazirNokta, i: number): string => inResearchProfile()
+    ? t("kontrol.kabinSensoru.konum.noktaYeri", { no: i + 1, sol: measureText(n.sol_cm), on: measureText(n.on_cm) })
+    : n.ad[dil] || n.ad.tr;
+  const hazirSec = (n: HazirNokta, i: number) => {
+    yazildi.current = true;
+    setSol(measureText(n.sol_cm));
+    setOn(measureText(n.on_cm));
+    setYuk(measureText(n.yukseklik_cm));
+    setNot(noktaAdi(n, i));
     setHata(null);
   };
 
@@ -97,7 +122,10 @@ export function SensorPosForm({
       <TextInput
         style={styles.girdi}
         value={deger}
-        onChangeText={degis}
+        onChangeText={(v) => {
+          yazildi.current = true;
+          degis(v);
+        }}
         keyboardType={klavye}
         accessibilityLabel={etiket}
         testID={id}
@@ -116,11 +144,11 @@ export function SensorPosForm({
               <TouchableOpacity
                 key={`${i}-${n.ad.tr}`}
                 style={styles.cip}
-                onPress={() => hazirSec(n)}
+                onPress={() => hazirSec(n, i)}
                 accessibilityRole="button"
                 testID={`sensor-konumu-hazir-${i}`}
               >
-                <Text style={styles.cipMetni}>{n.ad[dil] || n.ad.tr}</Text>
+                <Text style={styles.cipMetni}>{noktaAdi(n, i)}</Text>
               </TouchableOpacity>
             ))}
           </View>

@@ -3,6 +3,7 @@
     "a1": "Seansa buradan başlayın. Kediyi kabine koyduktan sonra bu düğmeye dokunun.",
     "a2": "Önce hastayı seçin; seans onun geçmişine yazılır.",
     "a3": "Örnek hastaya dokunun. Yeni hastayı alttaki \"Hasta Ekle\" ile eklersiniz.",
+    "a3h": "Seans hedefi olarak Doku İyileşmesi'ni seçin. Frekans, duty ve süre bu hedefe göre gelir.",
     "a4": "Frekans, süre ve bobinler yukarıda. Değerler doğruysa başlatın. Tanıtımda bobin çalışmaz.",
     "a5": "Seans başladı. Geçen ve kalan süre bu kartta.",
     "a6": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmanız gerekmiyor.",
@@ -24,7 +25,7 @@
   "v3": {
     "a1": "Bu düğme bütün bobinleri anında durdurur. Şimdi basmayın; sonrasını örnekle gösterelim.",
     "a2": "Basınca yeni seans kilitlenir. Kabine bakıp bobinlerin durduğunu görün.",
-    "a3": "Cihaz durduğunu bildirmezse bu uyarı çıkar. ACİL DURDUR'a yeniden basın; olmazsa cihazın gücünü kesin.",
+    "a3": "Cihaz durduğunu bildirmezse bu uyarı çıkar. ACİL DURDUR'a yeniden basın; olmazsa cihazı güç düğmesinden kapatın.",
     "a4": "Her şey yolundaysa uyarıdaki \"Kilidi aç\"a basın; önce onay sorulur.",
     "a5": "Kilidi açmak seansı başlatmaz; yeni seans için ayrıca başlatırsınız. Bölüm bitti!",
     "baslik": "ACİL DURDUR ve kilidi açma"
@@ -42,8 +43,8 @@
     "a2": "Sonuç bu hastanın geçmişine yazılır. Başka hasta için buraya dokunursunuz.",
     "a3": "Kedinin karşıdan, yüzü tam görünen fotoğrafını buradan seçersiniz. Şimdi seçmeniz gerekmiyor.",
     "a4": "Sonuç böyle görünür: ilk satır cevap, altında açıklaması.",
-    "a5": "Puan ve ölçüler \"Ayrıntı\" altındadır. Sonuç tanı değildir; kararı siz verirsiniz.",
-    "a6": "Yüz tam görünmüyorsa puan verilmez. Karşıdan yeniden çekin. Bölüm bitti!",
+    "a5": "Puan üstte, ölçüler \"Ayrıntı\" altındadır. Sonuç tanı değildir; kararı siz verirsiniz.",
+    "a6": "Yüz bulunamazsa puan verilmez; kulak ya da göz örtülüyse puan yanıltabilir. Karşıdan yeniden çekin. Bölüm bitti!",
     "baslik": "Yapay zekâ ile değerlendirme"
   },
   "v6": {
@@ -64,25 +65,26 @@
     "a1": "Seans sürerken kart hep en üstte: hasta, kalan süre, durdurma.",
     "a2": "Sorun olursa ACİL DURDUR bütün bobinleri hemen durdurur. Şimdi basmayın.",
     "a3": "Seansı telefondan da durdurabilirsiniz. Şimdi deneyin.",
-    "a4": "Telefondan seans başlatmak için alttaki Seans'a dokunursunuz. Bölüm bitti!",
+    "a4": "Telefondan seans başlatmak için menüdeki Seans'a dokunursunuz. Bölüm bitti!",
     "baslik": "Seansı telefondan izleme ve durdurma"
   },
   "vt2": {
     "a1": "Önce hastayı seçin. Dokunun; liste açılır.",
     "a2": "Örnek hastaya dokunun. Yeni hasta için en alttaki \"Hasta Ekle\".",
+    "a2h": "Seans hedefi olarak Doku İyileşmesi'ni seçin. Frekans, duty ve süre bu hedefe göre gelir.",
     "a3": "Değerleri görün, başlatın. Tanıtımda bobin çalışmaz.",
     "a4": "Seans kartı en üstte açıldı; Durdur da burada. Bölüm bitti!",
     "baslik": "Telefondan seans başlatma"
   },
   "vt3": {
-    "a1": "Seansın bittiğini, kesildiğini ya da ACİL DURDUR'u uygulamadaki zilde görürsünüz; uygulama ekranda değilken telefona haber gelmeyebilir. Bildirimler'e dokunun.",
-    "a2": "Hangi haberlerin geleceğini burada seçin; haberlerde hasta adı yazmaz. Süren seansı yine cihazın başında izleyin. Bölüm bitti!",
+    "a1": "Seansın süresi dolunca, kesilince ya da ACİL DURDUR'a basılınca zilde görürsünüz; uygulama ekranda değilken telefona haber gelmeyebilir. Bildirimler'e dokunun.",
+    "a2": "Haberleri Bildirimler'de seçin; telefona gelmesi için bildirim izni gerekir. Süren seansı yine cihazın başında izleyin. Bölüm bitti!",
     "baslik": "Telefona gelen bildirimler"
   },
   "vt4": {
-    "a1": "Biten seanslar alt menüdeki Geçmiş'te. Dokunun.",
+    "a1": "Biten seanslar menüdeki Geçmiş'te. Dokunun.",
     "a2": "Satıra dokunun; seansın ayrıntısı açılır.",
-    "a3": "Pencerede süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
+    "a3": "Ayrıntı penceresinde süre, bobinler ve ölçümler var. Kapat'a dokununca listeye dönersiniz.",
     "a4": "PDF, raporu hazırlar; WhatsApp ya da e-postayla paylaşırsınız. Tanıtımda dosya oluşturulmaz. Bölüm bitti!",
     "baslik": "Geçmiş ve PDF paylaşma"
   }

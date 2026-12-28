@@ -19,7 +19,7 @@ jest.mock("@/services/pairing", () => ({
 }));
 const mockReconnect = jest.fn();
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ reconnect: mockReconnect, wsConnected: mockWsBagli }),
+  useLiveData: () => ({ snapshot: {}, reconnect: mockReconnect, wsConnected: mockWsBagli }),
 }));
 const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));

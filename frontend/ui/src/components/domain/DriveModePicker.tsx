@@ -61,14 +61,34 @@ export function surusKipiSonucu(onceki: boolean[], yeni: boolean[], yetenekli: b
   return i18n.t("kontrol.surus.sonuc", { kisim: parca.join("; ") });
 }
 
+/** Kullanıcının KAYITLI isteği (T-c): backend'in isteği → yoksa kartın bildirdiği kip → yoksa firmware varsayılanı (yetenekli bipolar). */
+const kayitliKip = (c: CoilStatus | undefined): boolean =>
+  typeof c?.unipolarIstek === "boolean" ? c.unipolarIstek : typeof c?.unipolar === "boolean" ? c.unipolar : c?.bipolarYetenek !== true;
+
+/**
+ * DA-10 (INC-A-44 · UX-006): "Gelişmiş ▸" katlıyken başlıkta yazan kip — görünmeyen kiple sürüş olmaz. Yalnız kipi SEÇİLEBİLEN bobinler sayılır
+ * (6 ve 7 hep tek yönlü). GEÇ GELEN VERİ: canlı durumdan her çizimde; yetenek hiç bildirilmediyse kip iddia edilmez.
+ */
+export function kipOzeti(coils: CoilStatus[]): string {
+  const secilebilir = coils.filter((c) => c.id <= STM_BOBIN && c.bipolarYetenek === true);
+  const tek = secilebilir.filter(kayitliKip).map((c) => c.id).sort((a, b) => a - b);
+  if (secilebilir.length === 0) return i18n.t("kontrol.surus.ozet.bilinmiyor");
+  if (tek.length === 0) return i18n.t("kontrol.surus.ozet.cift");
+  if (tek.length === secilebilir.length) return i18n.t("kontrol.surus.ozet.tek");
+  return i18n.t("kontrol.surus.ozet.karisik", { liste: tek.join(", ") });
+}
+
 export function DriveModePicker({
   coils,
   stmConnected,
   disabled = false,
+  katli = false,
 }: {
   coils: CoilStatus[];
   stmConnected: boolean;
   disabled?: boolean;
+  /** DA-10: "Gelişmiş ▸" katlı — seçici çizilmez ama takılı kalır: kart seçilenden BAŞKA kiple sürüyorsa kırmızı uyarı yine görünür. */
+  katli?: boolean;
 }) {
   const { t } = useTranslation();
   const stmCoils = useMemo(
@@ -84,12 +104,7 @@ export function DriveModePicker({
   // Kullanıcı isteği. T-c: başlangıç backend'in KAYITLI isteği → yoksa kartın bildirdiği kip → yoksa varsayılan (yeteneksiz
   // bobin unipolar, yetenekli bipolar — firmware / backend varsayılanı `istenen maske = 0`).
   const [istek, setIstek] = useState<boolean[]>(() =>
-    Array.from({ length: STM_BOBIN }, (_, i) => {
-      const c = coils.find((k) => k.id === i + 1);
-      if (typeof c?.unipolarIstek === "boolean") return c.unipolarIstek;
-      if (typeof c?.unipolar === "boolean") return c.unipolar;
-      return c?.bipolarYetenek !== true;
-    }),
+    Array.from({ length: STM_BOBIN }, (_, i) => kayitliKip(coils.find((k) => k.id === i + 1))),
   );
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const [durum, setDurum] = useState<string | null>(null);
@@ -181,6 +196,13 @@ export function DriveModePicker({
   }, [surusVar, farkliAnahtar]);
   const uyusmazlikKalici = surusVar && farkli.length > 0 && kaliciAnahtar === farkliAnahtar;
 
+  const uyusmazlikSatiri = uyusmazlikKalici ? (
+    <Text style={[styles.not, styles.uyusmazlik]} testID="surus-kipi-uyusmazlik">
+      {t("kontrol.surus.uyusmazlik", { count: farkli.length, liste: farkliAnahtar })}
+    </Text>
+  ) : null;
+  if (katli) return uyusmazlikSatiri;
+
   return (
     <View style={styles.kok}>
       <Text style={styles.baslik}>{t("kontrol.surus.baslik")}</Text>
@@ -262,11 +284,7 @@ export function DriveModePicker({
             .join("  ")}
         </Text>
       )}
-      {uyusmazlikKalici && (
-        <Text style={[styles.not, styles.uyusmazlik]}>
-          {t("kontrol.surus.uyusmazlik", { count: farkli.length, liste: farkliAnahtar })}
-        </Text>
-      )}
+      {uyusmazlikSatiri}
       {!surusVar && farkli.length > 0 && (
         <Text style={[styles.not, styles.durum]}>
           {t("kontrol.surus.kayitliBaslatincaUygulanir", { count: farkli.length, liste: farkliAnahtar })}
