@@ -92,9 +92,9 @@ const CT = {
   detections: [{ class_name: "Kidney", conf: 0.91, bbox_xyxy: [0, 0, 20, 20] }, { class_name: "Kidney Stone", conf: 0.8, bbox_xyxy: [40, 0, 60, 20] }],
 };
 const ORGAN = {
-  status: "success", n_organs: 3, pose_type: "epnp", pnp_residual_px: 1.2, image_base64: "RVNLSQ==",
-  // Üçüncü organın güveni gelmedi: listede en sona iner.
-  organs: [{ name: "mide" }, { name: "kalp", reliability: 0.7 }, { name: "akciger_sag", reliability: 0.95 }],
+  status: "success", n_organs: 4, pose_type: "epnp", pnp_residual_px: 1.2, image_base64: "RVNLSQ==",
+  // İki organın güveni gelmedi: sırasını koruyup listede en sona iner.
+  organs: [{ name: "mide" }, { name: "kalp", reliability: 0.7 }, { name: "akciger_sag", reliability: 0.95 }, { name: "mesane" }],
 };
 const HUCRE = { status: "success", image_base64: "RVNLSQ==", counts: { erythrocyte: 2, "punctate reticulocyte": 1, "aggregate reticulocyte": 0 } };
 
@@ -128,10 +128,10 @@ it("organ: numara güven sırasıdır (listeyle aynı); listede olmayan bulgu nu
     { ...ORGAN, ...bulgular(bulgu(1, "kalp"), bulgu(2, "akciger_sag"), bulgu(3, "dalak"), bulgu(4, "mide", null)) });
   expect(numaralar(u)).toEqual(["2", "1", "3"]);
   const cubuklar = within(u.getByTestId("organ-guvenleri"));
-  expect(["1", "2", "3"].map((no) => cubuklar.queryAllByText(no).length)).toEqual([1, 1, 1]);
+  expect(["1", "2", "3", "4"].map((no) => cubuklar.queryAllByText(no).length)).toEqual([1, 1, 1, 1]);
   await act(async () => { fireEvent.press(u.getByTestId("ai-organ-ayrinti")); });
   expect(rowLabels(u, "organ-konumlari").map((ad) => ad.split(" · ").slice(0, 2))).toEqual(
-    [["1", "akciger_sag"], ["2", "kalp"], ["3", "mide"]].map(([no, organ]) => [no, T(`ai.organ.ad.${organ}`)]));
+    [["1", "akciger_sag"], ["2", "kalp"], ["3", "mide"], ["4", "mesane"]].map(([no, organ]) => [no, T(`ai.organ.ad.${organ}`)]));
 });
 
 it("numaralar yalnız sonuç sayfasında: kullanıcının kendi fotoğrafına çizilmez", async () => {

@@ -55,8 +55,9 @@ export function KosulSecici({
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    kutu: { flexGrow: 1, flexShrink: 1, flexBasis: 280, gap: d.space.sm },
-    aciklama: { color: colors.textSecondary, fontSize: d.type.small },
+    // Açıklama seçimin YANINDA; sığmazsa altına iner. Taban genişlik satırdaki yazının: kutunun kendisinde olsa, kutu alt alta dizildiği yerde BOY olurdu.
+    kutu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.sm, maxWidth: "100%" },
+    aciklama: { flexGrow: 1, flexShrink: 1, flexBasis: 280, color: colors.textSecondary, fontSize: d.type.small },
     uyari: { color: colors.warn },
   });
 

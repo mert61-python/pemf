@@ -91,8 +91,8 @@ export function ModelSecimKartlari({
           <View style={s.compactText}>
             <Text style={s.title}>{baslik}</Text>
             <Text style={s.description}>{kurulum?.[secili] === "hazir" ? t("ai.pro.model.dugme") : t("ai.pro.model.baslik")}</Text>
+            {surusAcik(secili) === false ? <View style={s.badges}><Badge tone="warn" label={t("ai.pro.model.deneysel")} /></View> : null}
           </View>
-          {surusAcik(secili) === false ? <Badge tone="warn" label={t("ai.pro.model.deneysel")} /> : null}
           {kilitli ? <Lock color={colors.textTertiary} size={s.icon.width} /> : <ChevronDown color={colors.textTertiary} size={s.icon.width} />}
         </Pressable>
         {reason}
@@ -171,7 +171,7 @@ const createStyles = (d: Design) =>
     cardSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
     cardOff: { borderColor: colors.line, backgroundColor: colors.surfaceAlt },
     compact: { flexBasis: "auto", flexDirection: "row", alignItems: "center", gap: d.space.md, paddingVertical: d.space.sm, borderRadius: radius.control },
-    compactText: { flex: 1, minWidth: 0 },
+    compactText: { flex: 1, minWidth: 0, gap: 2 },
     titleRow: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     icon: { width: d.control.icon },
     title: { flex: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },

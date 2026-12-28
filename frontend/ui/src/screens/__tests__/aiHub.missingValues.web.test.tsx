@@ -138,11 +138,21 @@ it("yüz ağrısı ayrıntısı: sağlıklı kedi bandı gelmezse ölçü bölü
     status: "success", detected: true, fgs_total: 5,
     raw_fgs: { action_units: { AU1_Ear_Position: birim(1), AU2_Orbital_Tightening: birim(1), AU3_Muzzle_Tension: birim(1), AU4_Whisker_Position: birim(1), AU5_Head_Position: birim(1) }, measurements: { ear_angle_avg: 1.2 } },
   });
-  if (!govde().includes(T("ai.fgs.au.kulak"))) await metneBas(s, T("ai.fgs.ayrintiAc"));
+  expect(govde()).not.toContain(T("ai.fgs.au.kulak")); // ayrıntı kapalı başlar
+  await metneBas(s, T("ai.fgs.ayrintiAc"));
   expect(govde()).toContain(T("ai.fgs.au.kulak"));
   expect(govde()).toContain(T("ai.fgs.olcekAciklamasi"));
   expect(govde()).not.toContain(T("ai.fgs.olcumBandi"));
   expect(govde()).not.toContain(T("ai.fgs.bantNotu"));
+});
+
+it("yüz ağrısı ayrıntısı: eylem birimleri gelmezse puansız satır yazılmaz; ölçüler bandıyla durur", async () => {
+  await dosyayla("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.ortak.dosyaSec", foto(), "/ai/vision/landmark", {
+    status: "success", detected: true, fgs_total: 5, raw_fgs: { measurements: { ear_angle_avg: 1.2 } }, fgs_bantlari: { ear_angle: { p5: 1, p95: 2 } },
+  });
+  await metneBas(s, T("ai.fgs.ayrintiAc"));
+  expect(govde()).toContain(T("ai.fgs.bantAraligi", { alt: "1.00", ust: "2.00" }));
+  expect(govde()).not.toContain(T("ai.fgs.au.kulak"));
 });
 
 it("kabin karesi sunucu gerekçesi olmadan düşerse tarayıcının ham iletisi gösterilmez", async () => {
