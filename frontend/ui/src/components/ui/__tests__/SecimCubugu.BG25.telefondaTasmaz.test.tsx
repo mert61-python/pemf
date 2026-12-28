@@ -5,13 +5,14 @@
  * SÖZLEŞME: satır kabına sığar (küçülür, sarar), etiket sarar; sayı ve silme davranışı AYNEN. Ekrandaki görünüm: `goruntu/` (390 px).
  */
 import React from "react";
-import { StyleSheet } from "react-native";
+import { ActivityIndicator, StyleSheet } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
+import { colors } from "@/theme/tokens";
 
-const ciz = (seciliSayi: number, onSil = jest.fn()) => render(
-  <SecimCubugu testID="s" seciliSayi={seciliSayi} hepsiSecili={false} siliniyor={false} silEtiketi="Seçili Hastaları Sil"
+const ciz = (seciliSayi: number, onSil = jest.fn(), siliniyor = false) => render(
+  <SecimCubugu testID="s" seciliSayi={seciliSayi} hepsiSecili={false} siliniyor={siliniyor} silEtiketi="Seçili Hastaları Sil"
     onTumunuSec={jest.fn()} onTemizle={jest.fn()} onVazgec={jest.fn()} onSil={onSil} />,
 );
 const stil = (d: { props: { style?: unknown } }) => StyleSheet.flatten(d.props.style as never) as Record<string, unknown>;
@@ -27,4 +28,13 @@ it("KRİTİK: düğme satırı kabına sığar ve sarar; silme etiketi tek satı
   expect(stil(u.getByTestId("s-sil"))).toMatchObject({ flexShrink: 1 });
   fireEvent.press(u.getByTestId("s-sil"));
   expect(onSil).toHaveBeenCalledTimes(1);
+});
+
+it("TG2a: silinirken bekleme işareti gri zeminde görünür; düğme basılmaz", () => {
+  const onSil = jest.fn();
+  const u = ciz(2, onSil, true);
+  expect(u.UNSAFE_getByType(ActivityIndicator).props.color).toBe(colors.textSecondary);
+  expect(stil(u.getByTestId("s-sil")).backgroundColor).toBe(colors.surfaceAlt);
+  fireEvent.press(u.getByTestId("s-sil"));
+  expect(onSil).not.toHaveBeenCalled();
 });

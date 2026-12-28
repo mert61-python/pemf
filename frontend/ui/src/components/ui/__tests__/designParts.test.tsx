@@ -70,6 +70,12 @@ describe("Panel · Section · Card", () => {
     expect(padding()).toBeUndefined();
     expect(flat(screen.getByTestId("p").props.style).overflow).toBe("hidden");
   });
+  it("başlık şeridi telefonda 50, bilgisayarda 56 px", () => {
+    const height = () => { const u = render(<Panel title="Doz" testID="p"><Text>x</Text></Panel>); const h = flat((u.getByTestId("p").children[0] as { props: { style?: unknown } }).props.style).minHeight; u.unmount(); return h; };
+    expect(height()).toBe(56);
+    mockWindow.now = { width: 384, height: 823, shellKind: "bottom", contentWidth: 356 };
+    expect(height()).toBe(50);
+  });
   it("sağda açılan form: `onClose` verilen panelin başlığında X vardır ve kapatır", () => {
     const onClose = jest.fn();
     const u = render(<Panel title="Hasta Düzenle" onClose={onClose} testID="p"><Text>x</Text></Panel>);
