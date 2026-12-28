@@ -114,6 +114,24 @@ def test_paging_search_and_profile_stay_the_same_inside_one_patient(o):
     assert _ids(o, {}, patient_uuid=mine) == [research, *ids]
 
 
+def test_old_sessions_follow_the_same_paging_and_profile(o):
+    mine = _patient(o)
+    ids = [_session(o, uuid=mine if i % 2 else None) for i in range(5)][::-1]
+    research = _session(o, profile="researcher")
+    assert _ids(o, patient_uuid=mine, limit=2) == ids[:2]
+    assert _ids(o, patient_uuid=mine, limit=2, cursor=ids[1]) == ids[2:4]
+    assert _ids(o, patient_uuid=mine, limit=2, cursor=ids[3]) == ids[4:]
+    assert _ids(o, {"X-PEMF-Profil": "researcher"}, patient_uuid=mine) == [research]
+
+
+def test_the_name_only_adds_sessions_that_have_no_identity(o):
+    """Veritabanı süzgecinin kendi sözü: ad verilse de başka kimliği olan seans gelmez."""
+    mine, other = _patient(o), _patient(o)
+    old, own, _others = _session(o), _session(o, uuid=mine), _session(o, uuid=other)
+    rows = o.db.get_session_history(patient_uuid=mine, unidentified_name="Boncuk")
+    assert [r["id"] for r in rows] == [own, old]
+
+
 def test_a_client_that_sends_no_identity_sees_no_change(o):
     everything = [_session(o, uuid=_patient(o)), _session(o), _session(o, "Pamuk")]
     assert _ids(o) == everything[::-1]
