@@ -126,6 +126,7 @@ _R244_BASLATICI = {
         f"launcher/app/ui/fonts/inter-{k}.woff2" for k in (400, 600, 700, 800)
     ),  # TG 61: uygulamanın yazı tipi, ağsız (yeni)
     "launcher/app/ui/fonts/OFL.txt",  # TG 61: yazı tipinin lisansı
+    "launcher/app/ui/logo.png",  # TG2d: üst şeridin ve "Hakkında"nın logosu (uygulama simgesinin 128 px'i)
 }
 
 #: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
@@ -260,6 +261,7 @@ _R244_KENDI_TABANINDAN = {
         for k in (400, 600, 700, 800)
     },
     "launcher/app/ui/fonts/OFL.txt": "TG 61 (yeni): yazı tipinin lisansı",
+    "launcher/app/ui/logo.png": "TG2d (yeni): üst şeridin ve \"Hakkında\"nın logosu",
     "launcher/app/coverage_classes.json": "DC-01 / DC-07: yeni ince kabukların kapsam sınıfı (KP-3 defteri)",
     "launcher/app/windows/hooks.nsi": "launcher_make.py çıktısı + C10 yol yorumları",
     "launcher/Cargo.toml": "yayın: sürüm 2.4.4 (sync_versions)",

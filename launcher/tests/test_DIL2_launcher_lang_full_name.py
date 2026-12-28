@@ -73,21 +73,23 @@ def test_DIL2_uygulamayla_AYNI_ad():
 
 
 @_node_gerek
-def test_DIL2_dar_pencerede_eposta_KIRPILIR_tam_adres_TITLE_da(tmp_path):
-    """Dil seçicinin getirdiği ~60 px en dar pencerede e-posta çipinden geri alınır (başsız Edge: marka 44 → 0 → 57 px); kırpılan adresin
-    tamamı `title`da kalır (gerçek `setAuthUi`)."""
+def test_DIL2_eposta_SERITTE_YER_KAPLAMAZ_tam_adres_TITLE_da(tmp_path):
+    """Dil seçicinin getirdiği ~60 px marka adını kırpmasın: e-posta üst şeritte yazılmaz (TG2d: hesap simgesi), adresin tamamı düğmenin
+    `title`ında ve ekran okuyucu adında kalır (gerçek `setAuthUi`); dokunmatikte "Hakkında" penceresinde (test_TG2d_…)."""
     h = d.ham()
     parcalar = _parcalar() + [d.fonksiyon(h, "function setAuthUi(st)"), "function setOffline() {}"]
     out = d.kos(
         """
   document.querySelector = () => ({ classList: { toggle() {} } });
   setAuthUi({ logged_in: true, email: "veteriner.klinigi.uzun.adres@ornek-klinik.test", persist_available: true });
-  OUT.metin = $("auth-email").textContent; OUT.title = $("auth-email").title;
+  OUT.metin = $("auth-email").textContent; OUT.title = $("btn-account").title;
 """,
         parcalar,
         tmp_path,
         ad="dil2b",
     )
     assert out.get("metin") == out.get("title") == "veteriner.klinigi.uzun.adres@ornek-klinik.test", out
-    css = re.search(r"@media \(max-width: 760px\) \{\s*#auth-email \{ max-width: (\d+)px; \}", h)
-    assert css and int(css.group(1)) <= 60, "en dar pencerede e-posta çipi daraltılmıyor (marka adı kaybolur)"
+    assert re.search(r'<button class="hbtn" id="btn-account" aria-labelledby="auth-email">', h), (
+        "hesap düğmesinin adı adres değil"
+    )
+    assert re.search(r"\.hbtn span \{ display: none; \}", h), "adres şeritte yer kaplıyor (marka adı kaybolur)"

@@ -8,8 +8,8 @@
   · `@media (max-width: 680px)` bloğu ÖLÜYDÜ — pencere asgari genişliği 700 px.
   · Profil kartları `<div>` idi: klavyeyle seçilemiyordu.
   · Modallar yalnız `hidden` ile açılıyordu: Tab arka plandaki "Kur ve Başlat"a gidiyordu.
-  · Üst şerit ikon düğmelerinin etiketi dar pencerede gizleniyor ama kalıcı bir erişilebilir ad
-    (title/aria-label) YOKTU.
+  · Üst şerit ikon düğmelerinin kalıcı bir erişilebilir adı (title/aria-label) YOKTU. TG2d (PDF 132–139): düğmeler HER
+    pencerede yalnız simgedir → bu ad artık tek addır.
 
 ⚠️ Bu kapı yorum-soyulmuş metinde çalışır (yorumlar sözleşmenin KENDİSİNİ içerir; ham metinde
 arama yapan kapılar bu yüzden yanlış-yeşil/yanlış-kırmızı verir — S6/S7 kapılarında ölçüldü).
@@ -79,13 +79,13 @@ def test_olu_medya_sorgusu_yok_kisa_pencere_sorgusu_var():
 
 
 def test_KRITIK_ikon_dugmelerin_kalici_erisilebilir_adi_var():
-    """Etiket <span>'i dar pencerede gizleniyor → title/aria-label KALICI ad olmalı."""
+    """Etiket <span>'i ekranda çizilmez → title/aria-label KALICI ad olmalı."""
     ui = _ui()
     for dugme in ("btn-web", "btn-guide", "btn-about", "btn-logout"):
         m = re.search(rf'<button[^>]*id="{dugme}"[^>]*>', ui)
         assert m, f"{dugme} bulunamadı"
         assert "aria-label" in m.group(0) and "title=" in m.group(0), (
-            f"{dugme} kalıcı erişilebilir ad taşımıyor (etiketi dar pencerede gizleniyor)"
+            f"{dugme} kalıcı erişilebilir ad taşımıyor (ekranda yalnız simgesi var)"
         )
 
 
@@ -154,15 +154,19 @@ def test_KRITIK_pencere_boyutu_monitore_gore_kirpiliyor():
     assert "min_inner_size(" in kabuk, "app penceresi asgari boyut vermiyor (matris-9)"
 
 
-def test_KRITIK_ust_serit_etiketleri_HER_pencerede_gizli_degil():
-    """Pencere genişliği en fazla 880 px; `max-width: 1040px` kuralı etiketleri HİÇ göstermiyordu."""
+def test_KRITIK_TG2d_ust_serit_YALNIZ_SIMGE_her_dugmenin_ADI_var():
+    """TG2d (PDF 132–139): üst şeritte her pencerede yalnız simge var (eskiden etiket oturum açılınca kayboluyordu). Bu yüzden HER
+    düğmenin kalıcı adı olmalı: sabit düğmelerde title + aria-label, hesapta e-posta adresinin kendisi."""
     ui = _ui()
-    assert "@media (max-width: 1040px)" not in ui, (
-        "1040 px kuralı geri gelmiş: pencere zaten 880 px'i aşmadığı için etiketler HİÇBİR pencerede görünmez."
+    kural = re.search(r"\.hbtn span\s*\{([^}]*)\}", ui)
+    assert kural and "display: none" in kural.group(1), (
+        "üst şeritte etiket yeniden çiziliyor (dar pencerede marka kırpılır)"
     )
-    assert "header.authed .hbtn span" in ui, (
-        "etiket gizleme oturum durumuna bağlı değil (yalnız yer daraldığında gizlenmeli)"
-    )
+    assert "authed .hbtn" not in ui, "etiket yine oturum durumuna bağlı"
+    dugmeler = re.findall(r'<button class="hbtn"[^>]*>', ui)
+    assert len(dugmeler) == 5, dugmeler
+    for b in dugmeler:
+        assert ("aria-label=" in b and "title=" in b) or 'aria-labelledby="auth-email"' in b, f"adsız simge düğme: {b}"
 
 
 def test_KRITIK_erisilebilir_ad_DILE_gore_guncellenir():
@@ -331,6 +335,7 @@ def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(t
     assert sorted(f.name for f in (kopya.parent / "fonts").glob("*.woff2")) == sorted(
         f.name for f in (_UI.parent / "fonts").glob("*.woff2")
     ), "kapı yedek yazı tipiyle ölçer"
+    assert (kopya.parent / "logo.png").read_bytes() == (_UI.parent / "logo.png").read_bytes(), "kapı logosuz ölçer"
 
 
 def test_KRITIK_INC_C34_onay_penceresinde_metin_KAYAR_dugmeler_ALTTA_SABIT():

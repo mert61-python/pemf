@@ -64,12 +64,12 @@ def _blok(ham: str, baslangic: str, bitis: str) -> str:
     return ham[i:j]
 
 
-def _gb(n: int) -> str:
-    """index.html `gb`: (n/GiB).toFixed(n >= GiB ? 1 : 2) — JS half-up yuvarlama."""
+def _gb(n: int, ayirici: str = ",") -> str:
+    """index.html `gb`: (n/GiB).toFixed(n >= GiB ? 1 : 2) — JS half-up; Türkçede ondalık virgül (TG2d)."""
     from decimal import ROUND_HALF_UP, Decimal
 
     basamak = 1 if n >= GiB else 2
-    return str(Decimal(n / GiB).quantize(Decimal(10) ** -basamak, rounding=ROUND_HALF_UP))
+    return str(Decimal(n / GiB).quantize(Decimal(10) ** -basamak, rounding=ROUND_HALF_UP)).replace(".", ayirici)
 
 
 def _kos(
@@ -315,7 +315,7 @@ def test_ingilizce_rozetler_ve_etiketler(tmp_path):
     s = _kos(tmp_path, lang="en", kurulu=["home", "vet"], secili=["home", "research"])
     assert _kart(s, "vet")["rmtag"] == "will be removed"
     assert _kart(s, "home")["size"] == "installed"
-    assert s["btn"] == f"Install & Start · {_gb(RESEARCH)} GB"
+    assert s["btn"] == f"Install & Start · {_gb(RESEARCH, '.')} GB"
     s2 = _kos(tmp_path, lang="en", kurulu=["home", "vet"], secili=["home"])
     assert s2["btn"] == "Apply & Start"
 

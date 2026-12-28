@@ -180,6 +180,7 @@ def state_parts(without: tuple[str, ...] = ()) -> list[str]:
         "function placeNotice()",
         "function whyNotice(msg)",
         "function drawFwUnread()",
+        "function drawMeta()",  # TG2d
     )
     chosen = [f for f in functions if not any(f"function {ad}(" in f for ad in without)]
     return [*(varsa_satir(h, s) for s in lines), *(varsa_islev(h, f) for f in chosen)]
@@ -253,6 +254,7 @@ def flow_parts() -> list[str]:
     ]
     p += [varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
     p.append(atama(h, "const fmtEta = (sec) => {"))
+    p.append(varsa_islev(h, "function etaText(sec)"))  # TG2d
     # GERÇEK `indet` (düzenekteki boş sahteyi ezer — sahte `function` bildirimi, gerçek `const` ile çakışmasın diye atama)
     p.append(satir(h, "const indet = (on) =>").replace("const indet =", "indet =", 1))
     p += [fonksiyon(h, imza) for imza in _FLOW_FUNCTIONS]

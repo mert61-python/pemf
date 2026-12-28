@@ -125,6 +125,14 @@ HEDEFLER = {
                 {"ad": "ilk profil kartı", "css": "#cards .card"},
             ]
         },
+        # TG2d: boş bırakılan alanların hatası en küçük pencerede de düğmeyi aşağı itmez
+        "login_bos": {
+            "kritik": [
+                {"ad": "e-posta hatası", "css": "#err-email", "kaydirmadan": True},
+                {"ad": "şifre hatası", "css": "#err-pass", "kaydirmadan": True},
+                {"ad": "Giriş yap", "css": "#btn-login", "kaydirmadan": True},
+            ]
+        },
         "install": {"kritik": [{"ad": "Duraklat", "css": "#btn-pause"}, {"ad": "İptal", "css": "#btn-cancel"}]},
         # INC-C-16 (R243 erken inceleme C:G5-L — P2): UX-062 Onar / Kaldır'ı kapalı "Ayarlar" paneline (#bakim) taşıdı → "Ayarlar" de kritik;
         # Onar / Kaldır satırları SİLİNMEZ (kapı gevşerdi), LAUNCHER_INJECT paneli açarak ölçer.
@@ -230,36 +238,40 @@ LAUNCHER_INJECT = r"""
   ["s-detect","s-login","s-select","s-install","s-guncelleme","s-ready"].forEach(function(id){ $(id).hidden = true; });
   if (v === "gunc") { document.documentElement.classList.add("gunc"); $("s-guncelleme").hidden=false;
     $("gunc-lead").textContent="Yeni sürüm indiriliyor ve kuruluyor. Bu pencere işlem bitince kendiliğinden kapanacak; lütfen bilgisayarı kapatmayın."; return; }
-  $("ver").textContent = "v9.9.99";
+  $("ver").textContent = "9.9.99";
   if (v === "detect") { $("s-detect").hidden=false; return; }
   $("auth-box").hidden = false; $("auth-email").textContent = "ornek.kullanici@klinik.example";
   if (v === "login") { $("auth-box").hidden = true; $("s-login").hidden=false; $("btn-offline-start").hidden=false;
-    var e=$("error"); e.hidden=false; e.textContent="E-posta ve parola gerekli."; return; }
+    var e=$("error"); e.hidden=false; e.textContent="E-posta ya da şifre hatalı"; return; }
+  if (v === "login_bos") { $("auth-box").hidden = true; $("s-login").hidden=false; // TG2d: boş alan hatası kendi alanının altında
+    ["email","pass"].forEach(function(a){ $("err-"+a).hidden=false; $("login-"+a).setAttribute("aria-invalid","true"); }); return; }
   if (v === "select") { $("s-select").hidden=false;
     var defs=[["Evcil Hayvan Sahibi","Analiz odaklı ev kullanımı — kedi/köpek organ lokalizasyonu ve ses analizi","0,32 GB",true],
               ["Veteriner Hekim","Klinik seans yönetimi, hasta kayıtları, AI Pro teşhis ve raporlama","0,61 GB",true],
               ["Araştırma Modu","Simülasyon, ham sensör verisi ve deneysel protokoller","0,12 GB",false]];
-    var box=$("cards"); defs.forEach(function(d){ var c=document.createElement("div"); c.className="card"+(d[3]?" sel":"");
-      c.innerHTML='<span class="box"></span><div class="meta"><b>'+d[0]+'</b><span>'+d[1]+'</span></div><span class="size">'+d[2]+'</span>'; box.appendChild(c); });
+    defs.unshift(["Ana uygulama","Arayüz ve ortak modeller — her profil için gerekli","1,42 GB",true]);
+    var box=$("cards"); defs.forEach(function(d){ var c=document.createElement("button"); c.className="card"+(d[3]?" sel":"");
+      c.innerHTML='<span class="box"></span><span class="pico"><svg class="icon" viewBox="0 0 24 24"></svg></span><div class="meta"><b>'+d[0]+'</b><span>'+d[1]+'</span></div><span class="size">'+d[2]+'</span>'; box.appendChild(c); });
     var dn=$("dep-notice"); dn.hidden=false; dn.textContent="Not: Veteriner Hekim profilinin AI Pro organ lokalizasyonu, Evcil Hayvan Sahibi paketindeki modelleri kullanır.";
     $("btn-install").disabled=false; $("sel-back-wrap").hidden=false; return; }
   if (v === "install") { $("s-install").hidden=false; $("pct").textContent="%47"; $("bar").querySelector("i").style.width="47%";
-    $("dl-bytes").textContent="612,4 / 1.570,2 MB"; $("dl-speed").textContent="12,8 MB/sn"; $("dl-eta").textContent="1 dk 15 sn";
+    $("dl-bytes").textContent="612,4 / 1.570,2 MB"; $("dl-speed").textContent="12,8 MB/sn"; $("dl-eta").textContent="yaklaşık 2 dk kaldı";
     $("status").textContent="base.zip indiriliyor — runtime katmanı (1/4)"; return; }
   if (v === "kaldir" || v === "kaldir_en") { var k=%KALDIR%[v]; $("s-ready").hidden=false; $("confirm").hidden=false;
     $("confirm-title").textContent=k.baslik; $("confirm-body").textContent=k.govde; $("t-confirm-ayrinti").textContent=k.ayrintiAdi;
     $("confirm-ayrinti").hidden=false; $("confirm-ayrinti").open=true; $("confirm-ayrinti-metin").textContent=k.ayrinti;
     $("confirm-no").textContent=k.hayir; $("confirm-yes").textContent=k.evet; $("confirm-yes").className="mbtn danger"; return; }
   if (v === "soru" || v === "soru_en") { var q=%SORU%[v], b=$("notice"); $("s-ready").hidden=false; $("s-ready").classList.add("asks");
-    var sat=function(c,m){ var d=document.createElement("div"); d.className=c; d.textContent=m; b.appendChild(d); return d; };
-    sat("onay-baslik",q.baslik); var ul=document.createElement("ul"); ul.className="onay-liste"; b.appendChild(ul);
+    var gv=document.createElement("div"); gv.className="onay-govde"; b.appendChild(gv); // TG2d: metin tek gövdede, düğmeler sağda
+    var sat=function(c,m,k){ var d=document.createElement("div"); d.className=c; d.textContent=m; (k||gv).appendChild(d); return d; };
+    sat("onay-baslik",q.baslik); var ul=document.createElement("ul"); ul.className="onay-liste"; gv.appendChild(ul);
     q.satirlar.forEach(function(m){ var li=document.createElement("li"); li.textContent=m; ul.appendChild(li); });
-    sat("onay-boyut",q.boyut); sat("onay-acik",q.aciklama); var ey=sat("bgact","");
-    [["onay-evet","bgbtn onay-evet",q.evet],["onay-hayir","bgbtn",q.hayir]].forEach(function(d){ var t=document.createElement("button"); t.id=d[0]; t.className=d[1]; t.textContent=d[2]; ey.appendChild(t); });
+    sat("onay-boyut",q.boyut); sat("onay-acik",q.aciklama); var ey=sat("bgact","",b);
+    [["onay-hayir","bgbtn quiet",q.hayir],["onay-evet","bgbtn onay-evet",q.evet]].forEach(function(d){ var t=document.createElement("button"); t.id=d[0]; t.className=d[1]; t.textContent=d[2]; ey.appendChild(t); });
     b.hidden=false; $("notice-slot").appendChild(b); return; }
   if (v === "ready" || v === "error") { $("s-ready").hidden=false; var ch=$("chips");
     ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; ch.appendChild(s); });
-    var n=$("notice"); n.hidden=false; n.innerHTML='<b>Arka planda güncelleme indiriliyor</b><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div><div class="bgact"><button class="bgbtn" id="bg-pause">Duraklat</button><button class="bgbtn bgbtn-danger" id="bg-cancel">İptal</button></div>';
+    var n=$("notice"); n.hidden=false; n.innerHTML='<div class="nmsg">Arka planda güncelleme indiriliyor</div><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div><div class="bgact"><button class="bgbtn" id="bg-pause">Duraklat</button><button class="bgbtn bgbtn-danger quiet" id="bg-cancel">İptal</button></div>';
     $("notice-slot").appendChild(n); $("s-ready").classList.add("asks"); // TG 60: indirme kartı "Başlat"ın üstünde (placeNotice)
     // INC-C-16: ready = kullanıcı "Ayarlar"ı açtı (Onar / Kaldır panelde); error = INC-C-15 — Hazır'da onarım yolunu söyleyen hata paneli AÇAR.
     $("bakim").hidden=false; $("btn-bakim").setAttribute("aria-expanded","true");
@@ -762,6 +774,7 @@ def launcher_varyanti_hazirla(cikti: Path) -> str:
         enjeksiyon = enjeksiyon.replace(yer, json.dumps(veri, ensure_ascii=False).replace("</", "<\\/"))
     # TG 61: sayfa yazı tipini yanındaki `fonts/`tan okur — kopyalanmazsa yedek yazı tipiyle (başka genişlikte) ölçülürdü.
     shutil.copytree(kaynak.parent / "fonts", hedef.parent / "fonts", dirs_exist_ok=True)
+    shutil.copy2(kaynak.parent / "logo.png", hedef.parent / "logo.png")
     hedef.write_text(html.replace("</body>", enjeksiyon + "</body>"), encoding="utf-8")
     return hedef.resolve().as_uri()
 

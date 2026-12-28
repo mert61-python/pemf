@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <title>PEMF Vet</title>
     <style>
-      /* UX-065 (Y563): renkler uygulamanın belirteçleri — tek kaynak `frontend/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
+      /* UX-065 (Y563) + TG2d: renkler uygulamanın belirteçleri — tek kaynak `frontend/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
          YAZILIDIR; `launcher/tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
-         `--primary-strong` + beyaz yazı (UX-075, 5,4 : 1); koyu zeminde vurgulu yazı `--primary-l`, hata yazısı `--err-l`. */
+         `--accent` + `--on-accent`; kırmızı dolgu yalnız silen eylemde; hata yazısı `--danger`. */
       /* TG 61 (istem 143 DC): uygulamanın yazı tipi (Inter) — uygulamadakiyle aynı dosyadan alt küme (Latin + Türkçe), ağsız, `fonts/OFL.txt`. */
       @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-400.woff2") format("woff2"); }
       @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-600.woff2") format("woff2"); }
@@ -14,25 +14,26 @@
       @font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("fonts/inter-800.woff2") format("woff2"); }
       :root {
         color-scheme: dark; /* TG 60: kaydırma çubuğu ve form öğeleri koyu (koyu pencerede beyaz çubuk çiziliyordu) */
-        --bg: #121827;
-        --bg2: #182033;
-        --grid: rgba(79, 140, 255, 0.045);
-        --surface: #202A42;
-        --surface2: #26324F;
-        --line: #34415F;
-        --fg: #F7FAFC;
-        --muted: #AAB6CE;
-        --muted2: #75829B;
-        --primary: #4F8CFF;
-        --primary-strong: #2F63D6;
-        --primary-l: #6EA0FF;
-        --primary-glow: rgba(79, 140, 255, 0.25);
-        --on-primary: #FFFFFF;
-        --ok: #22C55E;
-        --warn: #F59E0B;
-        --err: #EF4444;
-        --err-l: #F98A84;
-        --radius: 14px;
+        --bg: #071A1C;
+        --surface: #0C2628;
+        --surface2: #123336;
+        --selected: #1A4144;
+        --line: #1F4346;
+        --control: #4F8583;
+        --fg: #EEF6F3;
+        --muted: #BCD3CD;
+        --muted2: #93B2AC;
+        --accent: #FFC24B;
+        --on-accent: #1D1600;
+        --good: #8FE3AB;
+        --warn: #FFB98A;
+        --warn-soft: #3A2416;
+        --warn-line: #B06A3B;
+        --stop: #CF2030;
+        --on-stop: #FFFFFF;
+        --danger: #FF9F9A;
+        --danger-line: #C4545A;
+        --danger-soft: #43191F;
       }
       * { box-sizing: border-box; }
       /* `hidden` attribute'unu class kuralları (display:flex vb.) ezemesin — garanti gizle. */
@@ -40,13 +41,10 @@
       html, body { height: 100%; }
       body {
         margin: 0;
-        font: 14px/1.55 "Inter", "Segoe UI", -apple-system, system-ui, sans-serif;
+        font: 15px/1.45 "Inter", "Segoe UI", -apple-system, system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
         color: var(--fg);
-        background:
-          radial-gradient(1100px 480px at 50% -8%, rgba(79, 140, 255, 0.10), transparent 60%),
-          linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 42px 42px,
-          linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 42px 42px,
-          linear-gradient(180deg, var(--bg2), var(--bg));
+        background: var(--bg);
         -webkit-user-select: none;
         user-select: none;
         overflow: hidden;
@@ -55,489 +53,470 @@
       }
       button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
       button:disabled { cursor: default; }
-      .icon { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
-        stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .icon { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none;
+        stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      /* Yalnız ekran okuyucuya: ekranda simgeyle / yerleşimle söylenen bilginin metni. */
+      .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-      /* ---------- Header ---------- */
-      /* UX-063 (Y562): üst çubuk düğmeleri artık 44 px (aşağıda) — şerit uzamasın diye dikey dolgu 16 → 12 px (K7: onay kartı 880 × 600'de
-         görünür alanda kalır; başsız Edge ölçümü raporda). */
+      /* ---------- Üst çubuk ---------- */
+      /* UX-063 (Y562): düğmeler 44 px; şerit 60 px (dikey dolgu 2 px) — onay kartı küçük pencerede görünür alanda kalır (K7). */
       header {
-        display: flex; align-items: center; gap: 14px;
-        padding: 12px 26px;
-        border-bottom: 1px solid var(--line);
-        background: rgba(24, 32, 52, 0.55);
-        backdrop-filter: blur(8px);
+        display: flex; align-items: center; gap: 12px; min-height: 60px; flex: none; flex-wrap: nowrap;
+        padding: 2px 18px; border-bottom: 1px solid var(--line);
       }
-      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-      .logo {
-        width: 42px; height: 42px; flex: none;
-        display: grid; place-items: center;
-        border-radius: 12px;
-        background: linear-gradient(150deg, rgba(79, 140, 255, 0.22), rgba(139, 92, 246, 0.16));
-        border: 1px solid rgba(79, 140, 255, 0.35);
-        box-shadow: 0 0 22px -6px var(--primary-glow);
-        color: var(--primary);
-      }
-      .logo svg { width: 24px; height: 24px; }
-      .brand h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: 0.2px; }
-      .brand p { margin: 1px 0 0; font-size: 11.5px; color: var(--muted); white-space: nowrap;
-        overflow: hidden; text-overflow: ellipsis; }
-      .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-      .seg {
-        display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden;
-        background: var(--surface);
-      }
-      .seg button { padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--muted); min-height: 44px; } /* UX-063 */
-      .seg button.on { background: var(--primary-strong); color: var(--on-primary); }
-      /* UX-063 (Y562): oturum açıkken yazısız simge 41 × 31 px'ti — dokunma / tıklama hedefi HER işaretçide ≥ 44 px (eskiden yalnız
-         `pointer: coarse`); ad title + aria-label'da (dile göre güncellenir). */
+      .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; }
+      .brand img { width: 32px; height: 32px; flex: none; display: block; }
+      .brand h1 { font-size: 17px; font-weight: 700; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+      .ver { font-size: 13px; color: var(--muted); flex: none; }
+      .header-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: nowrap; min-width: 0; }
+      .seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-right: 4px; }
+      .seg button { padding: 0 15px; font-size: 15px; font-weight: 400; color: var(--muted); min-height: 44px; border-radius: 6px; } /* UX-063 */
+      .seg button:hover { color: var(--fg); }
+      .seg button.on { background: var(--selected); color: var(--fg); font-weight: 600; }
+      /* Yalnız simge (PDF 132–139): ad HER pencerede title + aria-label'da (dile göre güncellenir); hedef HER işaretçide ≥ 44 px (UX-063). */
       .hbtn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        padding: 7px 12px; border-radius: 9px; font-size: 12.5px; color: var(--muted);
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 0; border-radius: 6px; color: var(--fg);
         border: 1px solid transparent; min-height: 44px; min-width: 44px;
       }
-      .hbtn:hover { color: var(--primary-l); border-color: var(--line); background: var(--surface); }
-      .hbtn .icon { width: 15px; height: 15px; }
-      .ver {
-        display: inline-flex; align-items: center; gap: 7px;
-        padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--muted);
-        border: 1px solid var(--line); background: var(--surface);
-      }
-      .ver .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
-        box-shadow: 0 0 8px var(--ok); }
+      .hbtn:hover { border-color: var(--control); background: var(--surface); }
+      .hbtn span { display: none; }
+      .authbox { display: inline-flex; align-items: center; gap: 4px; }
+      .offline { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; margin-right: 4px; border-radius: 999px;
+        font-size: 13px; font-weight: 600; color: var(--warn); background: var(--warn-soft); white-space: nowrap; }
 
-      /* ---------- Main / stage ---------- */
+      /* ---------- Sahne ---------- */
       /* [L adım 1 / launcher-1] DİKEY TAŞMA KÖKÜ. `justify-content: center` içerik pencereden
-         UZUN olduğunda taşan kısmı İKİ UÇTAN birden kırpar: 700x540'lık asgari pencerede
-         "Giriş yapın" başlığı üst şeridin ALTINDA kalıyor ve KAYDIRMAYLA DA ULAŞILAMIYORDU
-         (ölçüldü: ilk içerik üstü 45 px < header altı 75 px). `flex-start` + `.stage`e
-         `margin: auto 0`: içerik sığdığında auto marj dikey ORTALAR, taştığında 0'a düşer →
-         içerik en üstten başlar ve main'in overflow:auto'su kaydırır. */
+         UZUN olduğunda taşan kısmı İKİ UÇTAN birden kırpar (başlık üst şeridin ALTINDA kalıyor ve
+         KAYDIRMAYLA DA ULAŞILAMIYORDU). `flex-start` + `.stage`e `margin: auto 0`: içerik sığdığında
+         auto marj dikey ORTALAR, taştığında 0'a düşer → içerik en üstten başlar ve main kaydırır. */
       .app-root { display: contents; }
       main { flex: 1; overflow: auto; display: flex; flex-direction: column;
-        align-items: center; justify-content: flex-start; padding: 18px 30px; text-align: center; }
-      .stage { width: 100%; max-width: 560px; margin: auto 0; }
-      .title { font-size: 26px; font-weight: 800; margin: 0 0 5px; letter-spacing: -0.4px; }
-      /* [GÜNCELLEME EKRANI] küçük bilgilendirme penceresi (640×400): üst şerit/alt bilgi gizli,
-         iç boşluk dar → başlık + bar + metin tek bakışta sığar. */
+        align-items: center; justify-content: flex-start; padding: 12px 24px; }
+      .stage { width: 100%; max-width: 760px; margin: auto 0; }
+      /* Bildirim ve hata kutuları ekranın kendi genişliğinde durur (aynı hiza). */
+      .stage:has(> #s-login:not([hidden])) { max-width: 660px; }
+      .stage:has(> #s-select:not([hidden])) { max-width: 700px; }
+      .stage:has(> #s-install:not([hidden])), .stage:has(> #s-guncelleme:not([hidden])), .stage:has(> #s-detect:not([hidden])) { max-width: 560px; }
+      .title { font-size: 22px; line-height: 1.3; font-weight: 700; margin: 0 0 12px; letter-spacing: -0.005em; }
+      .lead { color: var(--muted); font-size: 15px; margin: 0; }
+      /* [GÜNCELLEME EKRANI] küçük bilgilendirme penceresi (640×400): üst şerit / alt bilgi gizli. */
       html.gunc header, html.gunc footer { display: none; }
-      html.gunc main { padding: 22px 30px; justify-content: center; }
-      html.gunc .title { font-size: 24px; margin-bottom: 10px; }
-      .lead { color: var(--muted); font-size: 13.5px; margin: 0 auto 16px; max-width: 460px; }
-      .lead.netnot { font-size: 12.5px; margin: 10px auto 0; }
+      html.gunc main { padding: 22px 32px; }
+      #s-guncelleme p { margin: 14px 0 0; }
+      #gunc-lead { color: var(--muted); }
+      #gunc-slow { color: var(--warn); }
 
-      /* success check */
-      .check {
-        width: 92px; height: 92px; margin: 0 auto 20px; border-radius: 22px;
-        display: grid; place-items: center;
-        background: rgba(79, 140, 255, 0.12);
-        border: 1px solid rgba(79, 140, 255, 0.35);
-        box-shadow: 0 0 40px -8px var(--primary-glow);
-        animation: pop 0.35s ease;
-      }
-      .check svg { width: 46px; height: 46px; stroke: var(--primary); stroke-width: 2.4; }
-      @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-      /* spinner */
-      .spinner { width: 46px; height: 46px; margin: 0 auto 18px; border-radius: 50%;
-        border: 3px solid var(--line); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+      #s-detect { display: flex; align-items: center; justify-content: center; gap: 14px; }
+      .spinner { width: 28px; height: 28px; flex: none; border-radius: 50%;
+        border: 3px solid var(--selected); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
 
-      /* profile chips (ready state) */
-      .chips { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin: 0 0 26px; }
-      .chip {
-        display: inline-flex; align-items: center; gap: 7px;
-        padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
-        color: var(--primary-l);
-        background: rgba(79, 140, 255, 0.08);
-        border: 1px solid rgba(79, 140, 255, 0.32);
-      }
-      .chip .icon { width: 15px; height: 15px; color: var(--primary); }
+      /* Kabin çizimi: uygulamadaki ve sitedeki çizimin aynısı (`.on` = çalışan bobin). */
+      .cabin { display: block; width: 100%; height: auto; }
+      .cabin .coil { fill: none; stroke: var(--muted); stroke-width: 1.7; stroke-opacity: 0.75; }
+      .cabin .coil.on { fill: var(--accent); fill-opacity: 0.13; stroke: var(--accent); stroke-width: 3.2; stroke-opacity: 1; }
+      /* `<use>` içindeki parça `.cabin` altında SAYILMAZ (tanımı <defs>'tedir) → bu üçü sınıfın kendisiyle yazılır. */
+      .glass { fill: var(--selected); fill-opacity: 0.35; stroke: none; }
+      .frame { fill: none; stroke: var(--fg); stroke-opacity: 0.8; stroke-width: 3.2; stroke-linejoin: round; }
+      .cat { fill: var(--muted); }
 
-      /* profile select cards */
-      .cards { display: flex; flex-direction: column; gap: 8px; margin: 0 0 18px; text-align: left; }
-      .card {
-        display: flex; align-items: center; gap: 14px;
-        padding: 12px 15px; border-radius: var(--radius);
-        background: var(--surface); border: 1px solid var(--line);
-        transition: border-color 0.15s, background 0.15s, transform 0.1s;
-        /* <button>e geçtikten sonra tarayıcı varsayılanlarını sıfırla (görünüm AYNI kalsın). */
-        appearance: none; -webkit-appearance: none; font: inherit; color: inherit;
-        text-align: left; width: 100%; cursor: pointer;
-      }
-      .card:hover { border-color: var(--muted2); }
-      .card.sel { border-color: var(--primary); background: rgba(79, 140, 255, 0.06); }
-      .card .box {
-        width: 22px; height: 22px; flex: none; border-radius: 7px;
-        border: 2px solid var(--muted2); display: grid; place-items: center; transition: 0.15s;
-      }
-      .card.sel .box { border-color: var(--primary); background: var(--primary-strong); }
-      .card .box svg { width: 13px; height: 13px; stroke: var(--on-primary); stroke-width: 3; opacity: 0; }
-      .card.sel .box svg { opacity: 1; }
-      /* Çekirdek kartı (2026-09-06): seçili ama DEĞİŞTİRİLEMEZ — imleç ok, hover rengi sabit
-         (tıklanabilir sanılmasın), kutu hafif soluk "kilitli" hissi. Odaklanabilir kalır. */
-      .card.core { cursor: default; }
-      .card.core:hover { border-color: var(--primary); }
-      .card.core .box { border-color: var(--primary); background: var(--primary-strong); opacity: 0.85; }
-      .card .pico {
-        width: 40px; height: 40px; flex: none; border-radius: 10px; display: grid; place-items: center;
-        background: rgba(79, 140, 255, 0.10); border: 1px solid rgba(79, 140, 255, 0.22); color: var(--primary-l);
-      }
-      .card .pico svg { width: 21px; height: 21px; }
-      .card .meta { min-width: 0; flex: 1; }
-      .card .meta b { display: block; font-size: 14.5px; font-weight: 650; }
-      .card .meta b .reqtag { margin-left: 8px; font-size: 10px; font-weight: 700; font-style: normal;
-        color: var(--primary-l); background: rgba(79, 140, 255, 0.12); border: 1px solid rgba(79, 140, 255, 0.32);
-        padding: 1px 7px; border-radius: 999px; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.3px; }
-      /* "kaldırılacak" rozeti (2026-09-06): kurulu ama seçimi kaldırılmış profil — kırmızı. */
-      .card .meta b .rmtag { margin-left: 8px; font-size: 10px; font-weight: 700; font-style: normal;
-        color: var(--err-l); background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.36);
-        padding: 1px 7px; border-radius: 999px; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.3px; }
-      .card .meta span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-      .card .size { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
-        padding: 4px 9px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); }
-
-      /* buttons */
+      /* ---------- Düğmeler ---------- */
       .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-        padding: 14px 30px; border-radius: 13px; font-size: 15px; font-weight: 700; /* TG 61: uygulamadaki düğmenin yarıçapı (radius.btn) */
-        background: var(--primary-strong); color: var(--on-primary);
-        box-shadow: 0 10px 26px -10px var(--primary-glow); transition: transform 0.1s, filter 0.15s, opacity 0.15s;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px;
+        padding: 0 24px; border-radius: 6px; font-size: 16px; font-weight: 700; line-height: 1.2; border: 1px solid transparent;
+        background: var(--accent); color: var(--on-accent); transition: filter 0.15s;
       }
       .btn:hover:not(:disabled) { filter: brightness(1.06); }
-      .btn:active:not(:disabled) { transform: translateY(1px); }
-      .btn:disabled { opacity: 0.4; box-shadow: none; }
-      .btn.big { padding: 16px 44px; font-size: 16px; }
-      .btn .icon { width: 19px; height: 19px; color: var(--on-primary); }
-
-      .subactions { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; margin-top: 22px; }
-      /* DK (istem 61) madde 4: DEPOLAMA satırı — ikincil bilgi, hazır ekranının altında. */
-      .storage { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; align-items: center; margin-top: 14px;
-        font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-      .storage .storage-title { font-weight: 700; color: var(--muted); }
-      /* GY-B3 (istem 61 5b): makine dışı yedek hedefi sorusu — KENDİ kartı (bildirim kutusunu paylaşmaz). */
-      .yedek-soru { margin: 0 auto 18px; max-width: 520px; padding: 12px 14px; border: 1px solid var(--warn);
-        border-radius: 12px; font-size: 13px; line-height: 1.5; text-align: left; }
-      .yedek-soru .nbtn { margin: 10px 8px 0 0; }
-      .link {
-        display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted);
-        padding: 6px 4px; border-radius: 8px;
+      .btn:active:not(:disabled) { filter: brightness(0.94); }
+      .btn:disabled { background: var(--surface2); border-color: var(--line); color: var(--muted); font-weight: 600; }
+      .ctlbtn, .nbtn, .mbtn, .bgbtn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 18px;
+        border-radius: 6px; border: 1px solid var(--control); font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--fg);
+        background: transparent; transition: background 0.15s, border-color 0.15s;
       }
-      .link:hover { color: var(--primary-l); }
+      .ctlbtn:hover:not(:disabled), .nbtn:hover:not(:disabled), .mbtn:hover, .bgbtn:hover { background: var(--surface2); border-color: var(--muted2); }
+      .ctlbtn:disabled, .nbtn:disabled { border-color: var(--line); color: var(--muted2); }
+      .ctlbtn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-height: 52px; font-size: 16px; font-weight: 700; }
+      .ctlbtn.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); filter: brightness(1.06); }
+      .ctlbtn.danger { border-color: var(--danger-line); color: var(--danger); }
+      .ctlbtn.danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger-line); }
+      /* İkincil: yazı + simge, çerçevesiz. */
+      .link { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 10px; border-radius: 6px;
+        border: 1px solid transparent; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--fg); }
+      .link:hover { background: var(--surface2); }
+      /* Bağlantı gibi duran ikincil eylem (Şifremi unuttum · Hesap oluştur). */
+      .link.text { color: var(--accent); }
       /* İstem 110 R1 (DK): şu an çalışamayan eylem pasif görünür ama TIKLANIR — tıklayınca nedenini söyler (sessiz çıkış yok). */
-      .link[aria-disabled="true"] { opacity: .5; cursor: help; }
-      .link:disabled { opacity: .45; cursor: default; }
-      .storage-neden { flex-basis: 100%; font-size: 12px; opacity: .8; }
-      /* Y445 (istem 110 R1): güncelleme arası adım adım ilerleme. */
-      .gunc-adimlar { list-style: none; padding: 0; margin: 12px auto 0; display: grid; gap: 4px; text-align: left; max-width: 360px; }
-      .gunc-adimlar li.tamam { opacity: .7; }
-      .gunc-adimlar li.aktif { font-weight: 700; color: var(--primary-l); }
-      .gunc-adimlar li.bekliyor { opacity: .55; }
-      .link.danger:hover { color: var(--err-l); }
-      .link .icon { width: 15px; height: 15px; }
-      /* INC-C-22 (C-G5L2-UI-3): "Ayarlar" panelinin AÇIK / KAPALI durumu görünür — hata gelince panel kendiliğinden açılıyor (INC-C-15),
-         düğme aynı göründüğü için kullanıcı "Ayarlar"a basıp onu KAPATIYORDU. Durum tek yerden: aria-expanded. */
-      #btn-bakim .acilir { width: 12px; height: 12px; transition: transform 0.15s; }
-      #btn-bakim[aria-expanded="true"] { color: var(--fg); }
-      #btn-bakim[aria-expanded="true"] .acilir { transform: rotate(180deg); }
-      @media (prefers-reduced-motion: reduce) { #btn-bakim .acilir { transition: none; } }
+      .link[aria-disabled="true"] { color: var(--muted2); cursor: help; }
+      .link:disabled { color: var(--muted2); cursor: default; background: none; }
+      .subactions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
-      /* ---------- Giriş formu ---------- */
+      /* ---------- Giriş ---------- */
+      #s-login { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 44px; align-items: center; }
+      .login-side { order: -1; }
+      .lead.netnot { font-size: 13px; margin: 8px 0 0; text-align: center; }
+      #s-login .btn { width: 100%; }
+      #s-login .subactions { justify-content: center; }
+      .form { display: flex; flex-direction: column; gap: 10px; }
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field label { font-size: 13px; color: var(--muted); }
       /* body'de `user-select: none` var → INPUT'larda metin seçimi/kopyala-yapıştır ÇALIŞMAZDI. */
-      .form { display: flex; flex-direction: column; gap: 11px; margin: 0 auto 18px; text-align: left; max-width: 420px; }
-      .field { display: flex; flex-direction: column; gap: 5px; }
-      .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
       .field input {
-        padding: 12px 14px; border-radius: 11px; font: inherit; color: var(--fg);
-        background: var(--surface); border: 1px solid var(--line); outline: none;
-        -webkit-user-select: text; user-select: text; transition: border-color 0.15s;
+        width: 100%; min-height: 46px; padding: 0 14px; border-radius: 6px; font: inherit; font-size: 16px; color: var(--fg);
+        background: var(--bg); border: 1px solid var(--control); outline: none;
+        -webkit-user-select: text; user-select: text;
       }
-      .field input:focus { border-color: var(--primary); }
+      .field input[aria-invalid="true"] { border-color: var(--danger-line); }
+      .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+      .field-err { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; color: var(--danger); }
+      .field-err .icon { width: 17px; height: 17px; }
       /* Parola göster/gizle — düğme alanın İÇİNDE durur, alanın genişliğini bozmaz. */
       .pw-wrap { position: relative; display: flex; }
-      .pw-wrap input { flex: 1; padding-right: 76px; }
-      .pw-toggle {
-        position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-        padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
-        background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
-        cursor: pointer; transition: color 0.15s, border-color 0.15s;
+      .pw-wrap input { flex: 1; padding-right: 88px; }
+      .pw-toggle { position: absolute; right: 1px; top: 1px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 5px;
+        font-size: 13px; font-weight: 600; color: var(--muted); }
+      .pw-toggle:hover { color: var(--fg); }
+      .pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+      .remember-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; }
+      .remember-row .link { padding: 0; }
+      .remember { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+      .remember input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; flex: none; border-radius: 5px; /* UX-063 */
+        border: 2px solid var(--control); display: grid; place-items: center; cursor: pointer; }
+      .remember input:checked { background: var(--accent); border-color: var(--accent); }
+      .remember input:checked::before { content: ""; width: 17px; height: 17px; background: var(--on-accent); }
+      .remember input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .remember.off { color: var(--muted); font-size: 13px; cursor: default; }
+      .remember.off input { border-color: var(--line); cursor: default; }
+
+      /* ---------- Bölüm seçimi ---------- */
+      .cards { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+      .card {
+        display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 4px 18px; position: relative;
+        appearance: none; -webkit-appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+        border-bottom: 1px solid var(--line); transition: background 0.15s;
       }
-      .pw-toggle:hover { color: var(--fg); border-color: var(--primary); }
-      .pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      .card:last-child { border-bottom: 0; }
+      .card:hover { background: var(--surface2); }
+      .card.sel { background: var(--selected); }
+      .card.sel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+      .card:focus-visible { outline-offset: -3px; }
+      .card .box { width: 24px; height: 24px; flex: none; border-radius: 5px; border: 2px solid var(--control); display: grid; place-items: center; }
+      .card.sel .box { border-color: var(--accent); background: var(--accent); }
+      .card .box svg { display: none; width: 17px; height: 17px; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .card.sel .box svg { display: block; }
+      /* Ana uygulama satırı (2026-09-06): seçili ama DEĞİŞTİRİLEMEZ — imleç ok, üzerine gelince renk sabit. Odaklanabilir kalır. */
+      .card.core { cursor: default; }
+      .card .pico { flex: none; color: var(--muted); display: grid; }
+      .card .pico svg { width: 22px; height: 22px; }
+      .card .meta { min-width: 0; flex: 1; }
+      .card .meta b { display: block; font-size: 15px; font-weight: 600; }
+      .card .meta b .reqtag, .card .meta b .rmtag { margin-left: 8px; padding: 0 10px; font-size: 13px; font-weight: 600; font-style: normal; border-radius: 999px; }
+      .card .meta b .reqtag { color: var(--fg); background: var(--selected); }
+      /* "kaldırılacak" rozeti (2026-09-06): kurulu ama seçimi kaldırılmış profil — kırmızı. */
+      .card .meta b .rmtag { color: var(--danger); background: var(--danger-soft); }
+      .card .meta > span { display: block; font-size: 13px; color: var(--muted); }
+      .card .size { flex: none; color: var(--muted); }
+      .selfoot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+      .selfoot .btn { margin-left: auto; min-width: 220px; }
+      .hint { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 13px; color: var(--muted); }
+      .hint .icon { width: 17px; height: 17px; margin-top: 1px; }
+      .hint .lock, .hint.need .info { display: none; }
+      .hint.need .lock { display: block; }
+      /* İlk kurulumda açıklama satırlarda ve altta yazar; "Profilleri değiştir"de SİLİNECEĞİNİ söyleyen cümle hep görünür (INC-C-25). */
+      #t-sel-lead { font-size: 13px; margin: -6px 0 12px; }
+      #s-select:has(#sel-back-wrap[hidden]) #t-sel-lead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+      #s-select:has(#sel-back-wrap:not([hidden])) .hint { display: none; }
       /* İşlevsel bağ notu — uyarı DEĞİL bilgi: seçimi engellemez, ne olacağını söyler. */
-      .dep-notice {
-        display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
-        margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-        background: rgba(34, 211, 238, 0.07); border: 1px solid rgba(34, 211, 238, 0.25);
-        color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: left;
-      }
-      .bakim { margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--line); }
-      .bakim .subactions { margin-top: 6px; }
-      .remember { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); cursor: pointer; min-height: 44px; }
-      .remember input { width: 20px; height: 20px; accent-color: var(--primary-strong); cursor: pointer; } /* UX-063: 16 → 20 px, satır 44 px */
-      .remember.off { opacity: 0.45; cursor: default; }
-      .authbox {
-        display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px;
-        border: 1px solid var(--line); background: var(--surface); font-size: 12px; color: var(--muted);
-        max-width: 250px;
-      }
-      .authbox .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .authbox .hbtn { padding: 5px 9px; }
-      .ver.off { border-color: rgba(239, 68, 68, 0.4); color: var(--err-l); }
-      .ver.off .dot { background: var(--err); box-shadow: 0 0 8px var(--err); }
-      /* Çevrimdışı bilgi kutusu — hata DEĞİL (turuncu/nötr), kullanıcıyı korkutmasın. */
-      #notice, #paylasim {
-        margin: 16px auto 0; max-width: 460px; text-align: left;
-        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
-        background: var(--surface); color: var(--muted); font-size: 12.5px;
-      }
-      #notice .nbtn, #paylasim .nbtn { margin-top: 10px; display: inline-flex; align-items: center; gap: 7px;
-        padding: 8px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 650;
-        color: var(--fg); border: 1px solid var(--line); background: var(--surface2); }
-      #notice .nbtn:hover, #paylasim .nbtn:hover { border-color: var(--muted2); }
-      /* INC-C-23 (i): güvenlik duvarı uyarısı düğmesiz bilgi notunun ALTINA eklenir — iki ayrı ileti olduğu görünsün. */
-      #notice .nmsg + .fw-uyari { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-      /* ARKA PLAN indirme gostergesi (2026-08-16): kurulum ekranindaki .progress ile ayni dil,
-         ama notun icine sigacak kadar kucuk. Ekrani ELE GECIRMEZ — kullanici uygulamayi kullanir. */
-      #notice .bgline { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-      #notice .bgbar { flex: 1; height: 6px; border-radius: 999px; background: var(--surface2);
-        overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-      #notice .bgbar > i { display: block; height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, var(--primary-strong), var(--primary-l)); transition: width 0.3s ease; }
-      #notice .bgbar.indet > i { width: 34%; animation: indet 1.15s ease-in-out infinite; }
-      #notice .bgpct { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--primary-l);
-        min-width: 46px; text-align: right; }
-      #notice .bgsub { margin-top: 6px; font-size: 12px; color: var(--muted);
-        font-variant-numeric: tabular-nums; }
-      /* Arka plan indirmesi denetimi (saha bildirimi 2026-08-28): 1,4 GB inerken kullanıcının
-         durdurma yolu yoktu. Düğmeler ilerleme satırının altında, ikincil ağırlıkta durur —
-         "Başlat"la yarışmasınlar. */
-      /* Teknik hata ayrıntısı — kullanıcı cümlesinin ALTINDA, ikincil (destek için korunur). */
-      #error .errdetail { margin: 8px 0 0; font-size: 12px; color: inherit; word-break: break-word; }
-      #error .errdetail summary { font-weight: 600; }
-      /* TG 60 (2): yanıt bekleyen kart (güncelleme sorusu · indirme) "Başlat"ın ÜSTÜNDE durur (`placeNotice`); onay işareti yerini ona bırakır. */
-      #notice-slot #notice, #select-slot #notice { margin: 0 auto 18px; }
-      #s-ready.asks .check { display: none; }
-      #notice .bgact { display: flex; gap: 8px; margin-top: 10px; }
-      #notice .bgbtn { appearance: none; cursor: pointer; font: inherit; font-size: 12px;
-        font-weight: 600; padding: 6px 14px; border-radius: 8px; color: var(--muted);
-        background: var(--surface2); border: 1px solid var(--line);
-        transition: color .15s ease, border-color .15s ease, background .15s ease; }
-      #notice .bgbtn:hover { color: var(--fg); border-color: var(--primary); background: var(--surface); }
-      #notice .bgbtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-      #notice .bgbtn-danger:hover { color: var(--err-l); border-color: var(--err); }
-      /* GÜNCELLEME ONAYI (Y253 / Y254, 2026-11-06): BLOKLAMAYAN onay kartı — bilgi kutusunun içinde (modal DEĞİL; "Başlat"
-         açık kalır). "Güncelle" vurgulu, "Şimdi değil" ikincil. */
-      #notice .onay-baslik { color: var(--fg); font-weight: 700; font-size: 13.5px; }
-      #notice .onay-liste { margin: 8px 0 0 18px; padding: 0; }
-      #notice .onay-liste li { margin: 2px 0; }
-      #notice .onay-boyut { margin-top: 6px; font-variant-numeric: tabular-nums; }
-      #notice .onay-not { margin-top: 6px; font-size: 12px; opacity: 0.9; white-space: pre-line; }
-      #notice .onay-acik { margin-top: 6px; font-size: 12px; }
-      #notice .bgbtn.onay-evet { color: var(--fg); border-color: var(--primary); background: var(--surface); }
+      .dep-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; padding: 10px 18px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; }
+      .dep-notice .link { color: var(--accent); padding: 0; }
 
-      /* progress */
-      .pct { font-size: 46px; font-weight: 800; letter-spacing: -1.5px; margin: 2px 0 12px;
-        color: var(--primary-l); font-variant-numeric: tabular-nums; min-height: 50px; }
-      .progress { height: 10px; border-radius: 999px; background: var(--surface2);
-        overflow: hidden; margin: 0 auto 14px; max-width: 460px; box-shadow: inset 0 0 0 1px var(--line); }
-      .progress > i { display: block; height: 100%; width: 0%; border-radius: 999px;
-        background: linear-gradient(90deg, var(--primary-strong), var(--primary-l));
-        box-shadow: 0 0 12px -2px var(--primary-glow); transition: width 0.3s ease; }
-      .progress.indet > i { width: 34%; box-shadow: none; animation: indet 1.15s ease-in-out infinite; }
+      /* ---------- İndirme / kurulum ---------- */
+      .inst-head { display: flex; align-items: flex-end; gap: 16px; }
+      .inst-head > div:first-child { flex: 1; min-width: 0; }
+      .inst-head .title { margin: 0; }
+      #status { color: var(--muted); min-height: 22px; }
+      .pct { font-size: 52px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; flex: none; min-height: 57px; }
+      .progress { height: 10px; border-radius: 5px; background: var(--selected); overflow: hidden; margin: 16px 0 12px; }
+      .progress > i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+      .progress.indet > i { width: 34%; animation: indet 1.15s ease-in-out infinite; }
       @keyframes indet { 0% { margin-left: -34%; } 100% { margin-left: 100%; } }
-      .dlmeta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 28px;
-        margin: 0 auto 8px; font-size: 13px; color: var(--muted); max-width: 460px; }
-      .dlmeta span { display: inline-flex; align-items: center; }
-      .dlmeta .icon { width: 14px; height: 14px; color: var(--primary); margin-right: 6px; }
-      .dlmeta b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
-      #status { color: var(--muted); font-size: 13px; min-height: 18px; margin-top: 4px; }
-      .install-actions { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
-      .ctlbtn {
-        display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 11px;
-        font-size: 13.5px; font-weight: 650; color: var(--fg);
-        border: 1px solid var(--line); background: var(--surface2); transition: 0.15s;
-      }
-      .ctlbtn:hover:not(:disabled) { border-color: var(--muted2); }
-      .ctlbtn:disabled { opacity: 0.4; cursor: default; }
-      .ctlbtn.primary { background: var(--primary-strong); color: var(--on-primary); border: 0; }
-      .ctlbtn.danger { color: var(--err-l); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
-      .ctlbtn.danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.16); }
-      .ctlbtn .icon { width: 15px; height: 15px; }
-      .ctlbtn.primary .icon { color: var(--on-primary); }
-      .ctlbtn.danger .icon { color: var(--err-l); }
+      .dlmeta { display: flex; justify-content: space-between; gap: 12px; min-height: 22px; color: var(--muted); }
+      .dlmeta .none { visibility: hidden; } /* bilinmeyen değer: tire yerine boş, yeri korunur */
+      .install-actions { display: flex; align-items: center; gap: 12px; margin-top: 22px; min-height: 52px; }
+      .install-actions .ctlbtn { min-width: 140px; }
+      #btn-pause { margin-left: auto; min-width: 160px; }
+      #btn-resume { margin-left: auto; min-width: 200px; }
+      /* Y445 (istem 110 R1): güncelleme arası adım adım ilerleme. */
+      .gunc-adimlar { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; font-size: 13px; }
+      .gunc-adimlar li { padding-top: 8px; border-top: 3px solid var(--line); color: var(--muted2); }
+      .gunc-adimlar li.tamam { border-color: var(--good); color: var(--muted); }
+      .gunc-adimlar li.aktif { border-color: var(--accent); color: var(--fg); font-weight: 600; }
 
-      /* error box */
+      /* ---------- Hazır ---------- */
+      #s-ready { display: flex; flex-direction: column; gap: 14px; }
+      .ready-main { display: flex; align-items: center; gap: 36px; }
+      .ready-left { flex: 1; min-width: 0; }
+      .ready-main .cabin { width: 200px; flex: none; }
+      #s-ready.asks { gap: 8px; }
+      #s-ready.asks .cabin { width: 170px; }
+      #s-ready.asks .ready-line { margin: 4px 0 12px; }
+      .ready-head { display: flex; align-items: center; gap: 12px; }
+      .ready-head .title { font-size: 26px; margin: 0; }
+      .check { width: 34px; height: 34px; flex: none; color: var(--good); }
+      .check .icon { width: 34px; height: 34px; display: block; }
+      /* "PEMF Vet kuruldu · Veteriner Hekim": tek satır; uygulama çalışırken cümle uzundur, bölümler alt satıra iner. */
+      .ready-line { display: flex; flex-wrap: wrap; column-gap: 6px; margin: 6px 0 16px; color: var(--muted); }
+      .ready-line .lead.run { flex-basis: 100%; }
+      .chips { display: flex; flex-wrap: wrap; column-gap: 6px; }
+      .chip { color: var(--muted); }
+      .chip::before { content: "· " / ""; }
+      .ready-line .lead.run + .chips .chip:first-child::before { content: none; }
+      #btn-start { min-width: 240px; min-height: 60px; font-size: 19px; }
+      .ready-left .subactions { margin-top: 12px; }
+      /* INC-C-22 (C-G5L2-UI-3): "Ayarlar" panelinin AÇIK / KAPALI durumu görünür — hata gelince panel kendiliğinden açılıyor (INC-C-15),
+         düğme aynı göründüğü için kullanıcı "Ayarlar"a basıp onu KAPATIYORDU. Durum tek yerden: aria-expanded. */
+      #btn-bakim .acilir { width: 15px; height: 15px; transition: transform 0.15s; }
+      #btn-bakim[aria-expanded="true"] { color: var(--accent); }
+      #btn-bakim[aria-expanded="true"] .acilir { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { #btn-bakim .acilir { transition: none; } }
+      .bakim { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+      /* DK (istem 61) madde 4: DEPOLAMA satırı; "Önbelleği temizle" çalışamıyorsa nedeni altında (istem 110 R1). */
+      .storage { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 12px 18px; color: var(--muted); border-bottom: 1px solid var(--line); }
+      .storage b { color: var(--fg); font-weight: 600; }
+      .storage .link { margin-left: auto; padding: 0 6px; }
+      .storage-neden { flex-basis: 100%; font-size: 13px; }
+      .bakim-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; }
+      #fw-unread { padding: 4px 18px 10px; border-top: 1px solid var(--line); margin: 0; }
+
+      /* ---------- Şeritler: bildirim · güncelleme sorusu · indirme · yedek · paylaşım · hata ---------- */
+      #notice, #paylasim, .yedek-soru {
+        display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center;
+        min-height: 64px; padding: 10px 12px 10px 18px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--fg);
+      }
+      #notice > *, #paylasim > *, .yedek-soru > * { grid-column: 2 / -1; }
+      #paylasim, #notice-home #notice, #error { margin-top: 14px; }
+      #select-slot #notice { margin-bottom: 12px; }
+      #notice::before, #paylasim::before, .yedek-soru::before, #error::before, .strip::before {
+        content: ""; grid-column: 1; grid-row: 1 / span 8; width: 22px; height: 22px; background: var(--accent); }
+      /* Düğmeler sağda, metnin yanında; ikincil olan ("Sonra hatırlat") solda ve çerçevesiz. */
+      #notice > .nbtn, #paylasim > .nbtn, .yedek-soru > .nbtn { grid-column: 4; grid-row: 1 / span 2; }
+      #notice > .nbtn.later, .yedek-soru > .nbtn.later { grid-column: 3; border-color: transparent; padding: 0 6px; }
+      #notice > :not(.nbtn):has(~ .nbtn), .yedek-soru > :not(.nbtn), #paylasim:has(.nbtn) > div { grid-column: 2; }
+      .small { font-size: 13px; color: var(--muted); font-weight: 400; }
+      #paylasim > div:first-child { font-weight: 600; }
+      #paylasim > div + div { font-size: 13px; color: var(--muted); }
+      /* INC-C-23 (i): güvenlik duvarı uyarısı düğmesiz bilgi notunun ALTINA eklenir — iki ayrı ileti olduğu görünsün. */
+      .fw-uyari { display: flex; align-items: center; gap: 14px; }
+      .fw-uyari > div { flex: 1; }
+      #notice .nmsg + .fw-uyari { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+      /* "Neden bu ekrandasınız" (DC-01 / DC-04): dikkat rengi. */
+      #notice:has(.why) { background: var(--warn-soft); border-color: var(--warn-line); }
+      #notice:has(.why)::before { background: var(--warn); }
+      /* GÜNCELLEME ONAYI (Y253 / Y254): BLOKLAMAYAN şerit — "Başlat" açık kalır. Metin solda akar, düğmeler sağda. */
+      #notice .onay-govde { grid-column: 2; font-size: 13px; color: var(--muted); }
+      #notice .onay-baslik { color: var(--fg); font-weight: 600; font-size: 15px; }
+      #notice .onay-liste { display: inline; margin: 0; padding: 0; list-style: none; }
+      #notice .onay-liste li, #notice .onay-boyut, #notice .onay-acik { display: inline; }
+      #notice .onay-liste li::after { content: " · " / ""; }
+      #notice .onay-boyut::after { content: ". " / ""; }
+      #notice .onay-not { white-space: pre-line; }
+      #notice .bgact { grid-column: 3 / -1; grid-row: 1 / span 8; display: flex; align-items: center; gap: 8px; }
+      #notice .bgbtn.quiet { border-color: transparent; padding: 0 8px; }
+      #notice .bgbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #notice .bgbtn-danger:hover { color: var(--danger); border-color: var(--danger-line); }
+      /* ARKA PLAN indirmesi (2026-08-16): kurulum ekranındaki çubukla aynı dil; ekranı ELE GEÇİRMEZ. */
+      #notice:has(.bgact) > :is(.nmsg, .bgline, .bgsub) { grid-column: 2; }
+      #notice .bgline { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+      #notice .bgbar { flex: 1; height: 8px; border-radius: 4px; background: var(--selected); overflow: hidden; }
+      #notice .bgbar > i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+      #notice .bgbar.indet > i { width: 34%; animation: indet 1.15s ease-in-out infinite; }
+      #notice .bgpct { font-weight: 700; min-width: 44px; text-align: right; }
+      #notice .bgsub { margin-top: 4px; font-size: 13px; color: var(--muted); }
       #error {
-        margin: 16px auto 0; max-width: 460px; text-align: left;
-        padding: 12px 14px; border-radius: 10px; border: 1px solid var(--err);
-        background: rgba(239, 68, 68, 0.06); color: var(--err-l); font-size: 12.5px;
-        white-space: pre-wrap; -webkit-user-select: text; user-select: text; max-height: 150px; overflow: auto;
+        display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; align-items: start;
+        padding: 14px 18px; border-radius: 10px; border: 1px solid var(--danger-line); background: var(--danger-soft); color: var(--fg);
+        white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; max-height: 170px; overflow: auto;
       }
+      #error::before { background: var(--danger); }
+      #error > * { grid-column: 2; }
+      /* Teknik hata ayrıntısı — kullanıcı cümlesinin ALTINDA, ikincil (destek için korunur). */
+      #error .errdetail { margin: 4px 0 0; font-size: 13px; color: var(--fg); word-break: break-word; }
 
-      /* ---------- Footer ---------- */
-      footer {
-        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-        padding: 12px 26px; border-top: 1px solid var(--line);
-        font-size: 11.5px; color: var(--muted); background: rgba(24, 32, 52, 0.55);
-      }
-      footer .mid { margin: 0 auto; display: flex; align-items: center; gap: 14px; }
-      footer a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-      footer a:hover { color: var(--primary-l); }
-      footer .icon { width: 13px; height: 13px; }
-      footer .brandmini { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-      footer .brandmini .icon { color: var(--primary); }
+      /* ---------- Alt çubuk ---------- */
+      footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; min-height: 38px; padding: 0 18px; font-size: 13px; color: var(--muted); }
+      footer a { position: relative; color: var(--muted); text-decoration: none; cursor: pointer; }
+      footer a::after { content: ""; position: absolute; inset: -12px -18px; } /* dokunma alanı 44 px, yazı 13 px */
+      footer a:hover { color: var(--accent); }
 
-      /* ---------- Modal ---------- */
-      .overlay {
-        position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
-        display: grid; place-items: center; z-index: 30; padding: 24px;
-      }
+      /* ---------- Pencereler ---------- */
+      .overlay { position: fixed; inset: 0; background: rgba(2, 10, 11, 0.72); display: grid; place-items: center; z-index: 30; padding: 24px; }
       .modal {
-        width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
-        border-radius: 18px; padding: 24px 24px 0; text-align: left; box-shadow: 0 30px 80px -20px #000;
-        /* INC-C-34 (2): `.overlay` sabit konumlu — pencereden uzun soru kaydırılamıyor, "Vazgeç / Devam" ekranın DIŞINDA kalıyordu
-           (kaldırma sorusu, 700×540). Metin pencerenin içinde kayar, düğmeler altta sabit kalır; alt
-           boşluk `.modal-actions`'ta — burada kalsaydı düğmeler 24 px yukarıda durur, altlarından metin geçerdi (ölçüldü). */
+        width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--control);
+        border-radius: 10px; padding: 24px 24px 0;
+        /* INC-C-34 (2): `.overlay` sabit konumlu — pencereden uzun soru kaydırılamıyor, "Vazgeç / Devam" ekranın DIŞINDA kalıyordu. Metin
+           pencerenin içinde kayar, düğmeler altta sabit kalır; alt boşluk `.modal-actions`'ta. */
         max-height: calc(100vh - 48px); overflow-y: auto;
       }
-      .modal h3 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
-      .modal h3 .logo { width: 34px; height: 34px; }
-      .modal h3 .logo svg { width: 19px; height: 19px; }
-      .modal p { color: var(--muted); font-size: 13px; margin: 8px 0; }
-      /* D6.69: onay metinleri paragraf (\n\n) taşır — tarayıcının yerel onay kutusu (window.confirm) gibi satır sonları korunur. */
+      .modal h3 { margin: 0 0 12px; font-size: 20px; line-height: 1.3; font-weight: 700; display: flex; align-items: center; gap: 14px; }
+      .modal h3 img { width: 32px; height: 32px; }
+      /* Silen eylem (Kaldır · İptal · Önbelleği temizle): başlıkta ve düğmede çöp simgesi. */
+      .modal:has(.mbtn.danger) h3::before { content: ""; width: 26px; height: 26px; flex: none; background: var(--danger); }
+      .modal p { margin: 0 0 12px; }
+      /* D6.69: onay metinleri paragraf (\n\n) taşır — satır sonları korunur. */
       #confirm-body { white-space: pre-line; }
-      .ayrinti { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
-      .ayrinti summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
-      /* INC-C-18 (C-G5L-P5): `display: flex` WebView2'de <summary>'nin açılır okunu (list-item işareti) siler — "Ayrıntı" düz metin gibi
-         görünüyordu, korunan veri yolunun içinde olduğu anlaşılmıyordu. Ok elle: kapalı ▸ · açık ▾. INC-C-29 (C-G5b6a-P3): `/ ""` — ok yalnız
-         görseldir, ekran okuyucu "siyah küçük üçgen, Ayrıntı" demez (açık / kapalı durumunu <details> zaten bildirir). */
-      .ayrinti summary::before { content: "▸" / ""; display: inline-block; width: 1.1em; }
+      #confirm-body.lines { display: grid; gap: 12px; }
+      .strip { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; align-items: center; min-height: 64px; padding: 10px 18px;
+        border-radius: 10px; border: 1px solid var(--line); font-weight: 600; }
+      .ayrinti { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+      .ayrinti summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: var(--accent); border-radius: 6px; }
+      /* INC-C-18 (C-G5L-P5): `display: flex` WebView2'de <summary>'nin açılır okunu siler → ok elle: kapalı ▸ · açık ▾. INC-C-29: `/ ""` — ok
+         yalnız görseldir, ekran okuyucu "siyah küçük üçgen, Ayrıntı" demez (açık / kapalı durumunu <details> zaten bildirir). */
+      .ayrinti summary::before { content: "▸" / ""; display: inline-block; width: 1em; font-size: 1.5em; line-height: 1; }
       .ayrinti[open] summary::before { content: "▾" / ""; }
-      #confirm-ayrinti-metin { white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0 0; }
-      .modal .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 7px 0;
-        border-top: 1px solid var(--line); color: var(--muted); }
-      .modal .row b { color: var(--fg); font-weight: 600; }
-      .modal-actions { display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--surface);
-        margin: 8px -24px 0; padding: 10px 24px 24px; }
-      .mbtn { padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-        border: 1px solid var(--line); color: var(--fg); background: var(--surface2); }
-      .mbtn:hover { border-color: var(--muted2); }
-      .mbtn.primary { background: var(--primary-strong); color: var(--on-primary); border: 0; }
-      .mbtn.danger { background: rgba(239, 68, 68, 0.12); border-color: var(--err); color: var(--err-l); }
-      .mbtn.danger:hover { background: rgba(239, 68, 68, 0.2); }
+      .ayrinti p { margin: 0; }
+      #confirm-ayrinti-metin { white-space: pre-line; overflow-wrap: anywhere; }
+      .modal .row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); color: var(--muted); }
+      .modal .row b { color: var(--fg); font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+      .modal-actions { display: flex; gap: 12px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--surface);
+        margin: 4px -24px 0; padding: 16px 24px; border-top: 1px solid var(--line); }
+      .mbtn { min-width: 120px; }
+      .mbtn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+      .mbtn.primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.06); }
+      .mbtn.danger { background: var(--stop); border-color: var(--stop); color: var(--on-stop); min-width: 130px; }
+      .mbtn.danger:hover { background: var(--stop); border-color: var(--on-stop); }
+      .mbtn.danger::before { content: ""; width: 19px; height: 19px; background: currentColor; }
 
       /* ---------- Kullanım Kılavuzu ---------- */
-      .guide-modal { width: 100%; max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
-        box-shadow: 0 30px 80px -20px #000; }
-      .guide-head { display: flex; align-items: center; gap: 12px; padding: 16px 22px;
-        border-bottom: 1px solid var(--line); background: rgba(24, 32, 52, 0.55); }
-      .guide-head h3 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; flex: 1; }
-      .guide-head .logo { width: 34px; height: 34px; } .guide-head .logo svg { width: 19px; height: 19px; }
-      .gclose { margin-left: auto; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-        color: var(--muted); border: 1px solid var(--line); background: var(--surface2); }
-      .gclose:hover { color: var(--fg); border-color: var(--muted2); }
-      .gclose .icon { width: 17px; height: 17px; }
-      .guide-body { padding: 22px; overflow-y: auto; text-align: left; }
-      .guide-intro { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 0 0 8px; }
-      .gsec-title { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 700; margin: 26px 0 13px; }
-      .gsec-title .icon { width: 18px; height: 18px; color: var(--primary); }
-      .gsteps { display: flex; flex-direction: column; gap: 11px; }
-      .gstep { display: flex; gap: 13px; align-items: flex-start; }
-      .gstep .num { width: 28px; height: 28px; flex: none; border-radius: 8px; display: grid; place-items: center;
-        font-size: 13px; font-weight: 800; color: var(--on-primary); background: var(--primary-strong); }
-      .gstep .gtxt b { display: block; font-size: 13.5px; font-weight: 650; }
-      .gstep .gtxt span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.55; }
-      .gprofiles { display: flex; flex-direction: column; gap: 12px; }
-      .gprofile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface2); }
-      .gprofile .gp-head { display: flex; align-items: center; gap: 11px; }
-      .gprofile .pico { width: 36px; height: 36px; flex: none; border-radius: 9px; display: grid; place-items: center;
-        background: rgba(79, 140, 255, 0.1); border: 1px solid rgba(79, 140, 255, 0.22); color: var(--primary-l); }
-      .gprofile .pico svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
-      .gprofile h4 { margin: 0; font-size: 14.5px; font-weight: 700; }
-      .gprofile .who { font-size: 11.5px; color: var(--primary-l); margin-top: 1px; }
-      .gprofile .does { font-size: 12.5px; color: var(--muted); margin: 9px 0 0; line-height: 1.55; }
-      .gprofile ol { margin: 9px 0 0; padding-left: 18px; }
-      .gprofile ol li { font-size: 12.5px; color: var(--fg); margin: 4px 0; line-height: 1.5; }
-      .gtips { display: flex; flex-direction: column; gap: 9px; }
-      .gtip { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
-      .gtip .icon { width: 15px; height: 15px; color: var(--primary); flex: none; margin-top: 2px; }
-      .gtip b { color: var(--fg); font-weight: 600; }
+      .guide-modal { width: 100%; max-width: 780px; max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+        background: var(--surface); border: 1px solid var(--control); border-radius: 10px; overflow: hidden; }
+      .guide-head { display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 24px; border-bottom: 1px solid var(--line); }
+      .guide-head h3 { margin: 0; font-size: 20px; font-weight: 700; flex: 1; }
+      .gclose { width: 44px; height: 44px; flex: none; border-radius: 6px; display: grid; place-items: center; }
+      .gclose:hover { background: var(--surface2); }
+      .guide-body { padding: 20px 24px 24px; overflow-y: auto; }
+      .guide-intro { color: var(--muted); margin: 0 0 8px; }
+      .gsec-title { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; margin: 26px 0 12px; }
+      .gsec-title .icon { color: var(--accent); }
+      .gsteps, .gtips { display: flex; flex-direction: column; gap: 12px; }
+      .gstep { display: flex; gap: 14px; align-items: flex-start; }
+      .gstep .num { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700;
+        color: var(--on-accent); background: var(--accent); }
+      .gstep .gtxt b, .gtip b { font-weight: 600; }
+      .gstep .gtxt b { display: block; }
+      .gstep .gtxt span { display: block; font-size: 13px; color: var(--muted); }
+      .gprofiles { border: 1px solid var(--line); border-radius: 10px; }
+      .gprofile { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+      .gprofile:last-child { border-bottom: 0; }
+      .gprofile .gp-head { display: flex; align-items: center; gap: 14px; }
+      .gprofile .pico { flex: none; color: var(--muted); display: grid; }
+      .gprofile .pico svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .gprofile h4 { margin: 0; font-size: 15px; font-weight: 600; }
+      .gprofile .who { font-size: 13px; color: var(--muted); }
+      .gprofile .does { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+      .gprofile ol { margin: 8px 0 0; padding-left: 20px; }
+      .gprofile ol li { font-size: 13px; margin: 4px 0; }
+      .gtip { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+      .gtip .icon { width: 17px; height: 17px; color: var(--accent); margin-top: 1px; }
+      .gtip b { color: var(--fg); }
 
-      /* DENETİM 2026-08-06 (ÇALIŞTIRARAK bulundu — 1342px pencerede görüldü): giriş özelliğiyle
-         header'a e-posta çipi + "Çıkış" eklendi (~250px). `.brand` küçülemediği ve tek kırılma
-         noktası 680px olduğu için `.header-actions` markanın ÜSTÜNE BİNİYOR ("Web Sitesi" iki
-         satıra kırılıp alt başlığı eziyordu). Marka artık küçülebilir, aksiyonlar küçülmez,
-         e-posta kırpılır ve kırılma noktası çipin gerçek genişliğine göre yükseltildi. */
-      header { flex-wrap: nowrap; }
-      .brand { flex: 1 1 auto; overflow: hidden; }
-      .brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .header-actions { flex: 0 0 auto; flex-wrap: nowrap; min-width: 0; }
-      #auth-email {
-        max-width: 190px; overflow: hidden; text-overflow: ellipsis;
-        white-space: nowrap; display: inline-block; vertical-align: middle;
-      }
-      @media (max-width: 1180px) {
-        /* Giriş yapılmışken çip yer kapladığı için alt başlık ve buton etiketleri ÖNCE gider. */
-        .brand p { display: none; }
-      }
-      /* ⚠️ [L adım 5 / launcher-3] ÖNCEDEN `@media (max-width: 1040px)` idi. Pencere genişliği
-         ZATEN en fazla 880 px olduğu için bu kural HER ZAMAN geçerliydi: üst şerit etiketleri
-         ("Web Sitesi" / "Kılavuz" / "Hakkında" / "Çıkış") HİÇBİR pencerede görünmüyordu.
-         Etiketler artık yalnız (a) oturum açıkken (e-posta + Çıkış yer kaplar) ya da
-         (b) 860 px altında gizlenir. Her durumda title + aria-label kalıcı addır. */
-      header.authed .hbtn span { display: none; }
-      #auth-email { max-width: 120px; }
-      /* [L adım 2 / launcher-12] ÖLÜ KURAL SİLİNDİ: pencere minWidth 700 olduğu için
-         `max-width: 680px` HİÇ tetiklenmiyordu. Asıl kritik eksen YÜKSEKLİK. */
+      /* ---------- Simgeler (Lucide, uygulamadakiyle aynı aile): renk belirteçten, biçim maskeden ---------- */
+      #notice::before, #paylasim::before, .yedek-soru::before, #error::before, .strip::before, .modal h3::before, .mbtn.danger::before, .remember input:checked::before {
+        -webkit-mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; }
+      #notice::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E"); }
+      #notice:has(.onay-baslik)::before, #notice:has(.bgline)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3'/%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); }
+      #notice:has(> .nbtn.later)::before, .yedek-soru::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='22' x2='2' y1='12' y2='12'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3Cline x1='6' x2='6.01' y1='16' y2='16'/%3E%3Cline x1='10' x2='10.01' y1='16' y2='16'/%3E%3C/svg%3E"); }
+      #notice:has(.fw-uyari)::before, .strip::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+      #paylasim::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E"); }
+      #error::before, #notice:has(.why)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E"); }
+      .modal h3::before, .mbtn.danger::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"); }
+      .remember input:checked::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
 
-      /* Kısa pencere (1366x768 @%150 maximize → mantıksal 911x480; 1920x1080 @%200 → 960x540). */
+      /* ---------- Pencere boyları ---------- */
+      /* Kısa pencere (en küçük 700 × 460; 1366x768 @%150 → 911x480; 1920x1080 @%200 → 960x540). */
       @media (max-height: 620px) {
-        .title { font-size: 22px; }
-        .lead { margin-bottom: 10px; }
-        .check { width: 64px; height: 64px; }
-        .check svg { width: 34px; height: 34px; }
-        .pct { font-size: 36px; min-height: 40px; }
-        .cards { gap: 6px; }
-        .card { padding: 9px 12px; }
-        .subactions { margin-top: 12px; }
-        .chips { margin-bottom: 14px; }
+        main { padding-top: 8px; padding-bottom: 8px; }
+        .remember-row { margin: 4px 0; }
+        #s-ready:not(.asks) { gap: 12px; }
       }
-
-      /* TG 61: tam ekranda içerik ortada küçücük kalıyordu → sahne BÜYÜR (yazı, düğme ve kutular birlikte); kısa pencerede büyümez. */
-      @media (min-width: 1280px) and (min-height: 720px) {
-        .stage { zoom: 1.2; }
+      /* En küçük pencerede hata çıkınca ve "Profilleri değiştir"de aralıklar daralır: düğme ve hata kaydırmadan görünür. */
+      @media (max-height: 500px) {
+        .stage:has(#s-login:not([hidden]) .field-err:not([hidden]), > #s-login:not([hidden]) ~ #error:not([hidden])) {
+          margin-top: -4px;
+          & .title { margin-bottom: 4px; }
+          & .form { gap: 8px; }
+          & .field { gap: 3px; }
+          & .remember-row { margin: 0; }
+          & .btn { min-height: 48px; }
+          & .subactions { margin: -2px 0 -6px; }
+          & #error { margin-top: 2px; padding-top: 10px; padding-bottom: 10px; }
+        }
+        #s-select:has(#sel-back-wrap:not([hidden]), #notice:not([hidden])) {
+          & #t-sel-lead { margin-bottom: 8px; }
+          & .card { min-height: 52px; }
+          & .selfoot { margin-top: 8px; }
+          & .btn { min-height: 48px; }
+          & #notice { margin-bottom: 8px; padding-top: 6px; padding-bottom: 6px; min-height: 0; font-size: 13px; }
+        }
+        #s-select:has(#notice:not([hidden])) {
+          & .title { margin-bottom: 8px; }
+          & .card { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
+        }
       }
-      @media (min-width: 1700px) and (min-height: 900px) {
-        .stage { zoom: 1.4; }
+      /* TG 61: pencere büyüyünce içerik de BÜYÜR (yazı, düğme ve kutular birlikte); kısa pencerede büyümez. Tam ekranda pencerenin içi
+         ekrandan ~80 px kısadır (başlık + görev çubuğu) → eşik ekran boyundan DÜŞÜK tutulur. `vh` büyütülen öğenin içinde de büyür → bölünür. */
+      @media (min-width: 1200px) and (min-height: 680px) {
+        .stage, .overlay > div { zoom: 1.25; }
+        .modal, .guide-modal { max-height: calc((100vh - 48px) / 1.25); }
       }
-
-      /* [launcher-11] DOKUNMATİK (Surface): fare kullanıcısına görsel bedel ödetmeden
-         dokunma hedefi 44 px tabanı. */
+      @media (min-width: 1600px) and (min-height: 820px) {
+        .stage, .overlay > div { zoom: 1.7; }
+        .modal, .guide-modal { max-height: calc((100vh - 48px) / 1.7); }
+        /* Hazır ekranı: iki sütun ayrı büyür (çizim daha çok), şeritler olağan yazı boyunda. */
+        .stage:has(> #s-ready:not([hidden])) { zoom: 1; max-width: 1100px; }
+        #s-ready { gap: 28px; }
+        .ready-main { gap: 80px; }
+        #notice-slot { order: 1; }
+        .ready-left, .bakim { zoom: 1.3; }
+        .ready-main .cabin, #s-ready.asks .cabin { width: 480px; }
+      }
+      /* [launcher-11] DOKUNMATİK (Surface, LattePanda): dokunma hedefi 44 px tabanı. */
       @media (pointer: coarse) {
-        .hbtn, .link, .btn, .card { min-height: 44px; }
-        .hbtn, .link { display: inline-flex; align-items: center; }
+        .hbtn, .link, .btn, .card, .ayrinti summary { min-height: 44px; }
       }
-
-      /* Oturum açıkken üst şerit etiketleri dar pencerede gizlenir; title/aria-label kalır. */
-      @media (max-width: 860px) {
-        .hbtn span { display: none; }
-        .brand p { display: none; }
-      }
-      /* DIL-2 (Y565): dil seçici "TR | EN" → "Türkçe | English" ~60 px genişledi. En dar pencerede (700 px; oturum açık + uzun e-posta +
-         çevrimdışı rozeti) marka adı tamamen kayboluyordu (başsız Edge ölçümü: marka 44 → 0 px). Aynı yer e-posta çipinden geri alınır;
-         tam adres `title`da (setAuthUi). */
+      /* UX-063: en dar pencerede yer düğmelerden değil şerit dolgusundan / aralıktan alınır; marka kırpılmaz. */
       @media (max-width: 760px) {
-        #auth-email { max-width: 60px; }
-        /* UX-063: 44 px düğmeler dar pencerede ~18 px daha istedi (başsız Edge 700 px: marka 57 → 39 px, logo kırpılıyordu) — yatay
-           boşluk düğmelerden değil şerit dolgusundan / aralıktan alınır. */
         header { padding-left: 16px; padding-right: 16px; }
         .header-actions { gap: 4px; }
+        .seg button { padding: 0 12px; }
+        #notice, #paylasim, .yedek-soru { column-gap: 10px; padding-left: 14px; padding-right: 10px; }
+        #notice > .nbtn, #paylasim > .nbtn, .yedek-soru > .nbtn { padding: 0 12px; }
+        #notice > .nbtn.later, .yedek-soru > .nbtn.later { padding: 0 2px; }
+        .storage { padding-left: 12px; padding-right: 10px; column-gap: 8px; }
+        .storage .link { padding: 0; }
+        header:has(#offline-badge:not([hidden])) .ver { display: none; } /* sürüm "Hakkında"da da yazar */
       }
     </style>
   </head>
   <body>
+    <!-- Kabin çiziminin ortak parçaları (uygulama + site ile aynı çizim): bobin = iç içe dört elips, merkezde. -->
+    <svg class="sr" aria-hidden="true">
+      <defs>
+        <g id="coil-top"><ellipse rx="100" ry="35"/><ellipse rx="92" ry="32"/><ellipse rx="84" ry="29"/><ellipse rx="76" ry="27"/></g>
+        <g id="coil-side"><ellipse rx="100" ry="38"/><ellipse rx="92" ry="35"/><ellipse rx="84" ry="32"/><ellipse rx="76" ry="29"/></g>
+        <g id="coil-back"><ellipse rx="100" ry="85"/><ellipse rx="92" ry="78"/><ellipse rx="84" ry="71"/><ellipse rx="76" ry="65"/></g>
+        <g id="cabin-box">
+          <path class="glass" d="M63 575 226 446 737 527 574 655Z"/>
+          <path class="frame" d="M226 446V35M737 527V115M574 655V244M63 575 226 446 737 527 574 655Z"/>
+          <path class="cat" transform="translate(290 338) scale(1.12)" d="M152 200C154 186 150 166 150 150C152 132 160 122 160 108C168 106 178 100 183 92C187 86 185 80 180 74C178 62 172 54 166 50L166 26L150 42C146 41 142 41 138 42L124 28L122 56C120 68 116 78 106 86C84 102 66 126 60 156C58 166 57 176 58 184C46 186 34 184 24 176C18 171 10 174 10 181C14 194 34 201 58 200Z"/>
+          <path class="glass" d="M63 163 226 35 737 115 574 244Z"/>
+          <path class="frame" d="M63 575V163M63 163 226 35 737 115 574 244Z"/>
+        </g>
+      </defs>
+    </svg>
     <!-- ===== Header ===== -->
     <!-- [L adım 7] Modal açıkken `inert` verilen kök: Tab arka plandaki "Kur ve Başlat"a
          gitmesin. Yalnız sarmalayıcı; düzen `body` flex zincirini bozmasın diye
@@ -545,45 +524,40 @@
     <div id="app-root" class="app-root">
     <header>
       <div class="brand">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor" />
-          </svg>
-        </span>
-        <div>
-          <h1>PEMF Vet</h1>
-          <p id="tagline">Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu</p>
-        </div>
+        <img src="logo.png" alt="" width="32" height="32" />
+        <h1>PEMF Vet</h1>
+        <span class="ver" id="ver">—</span>
+        <div class="sr"><p id="tagline">Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu</p></div>
       </div>
       <div class="header-actions">
+        <span class="offline" id="offline-badge" hidden><span id="t-offline">Çevrimdışı</span></span>
         <div class="seg" id="lang-seg" role="group" aria-label="dil">
           <button id="lang-tr" class="on" lang="tr">Türkçe</button>
           <button id="lang-en" lang="en">English</button>
         </div>
         <button class="hbtn" id="btn-web" title="Web Sitesi" aria-label="Web Sitesi">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
           <span id="t-web">Web Sitesi</span>
         </button>
         <button class="hbtn" id="btn-guide" title="Kılavuz" aria-label="Kılavuz">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h6v16H6a2 2 0 0 0-2 2V5Z"/><path d="M20 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2V5Z"/></svg>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
           <span id="t-guide">Kılavuz</span>
         </button>
         <button class="hbtn" id="btn-about" title="Hakkında" aria-label="Hakkında">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           <span id="t-about">Hakkında</span>
         </button>
-        <!-- Giriş yapılınca: e-posta + Çıkış. Jeton ASLA gösterilmez (sözleşme). -->
+        <!-- Giriş yapılınca: hesap (adres title'da ve "Hakkında" penceresinde) + Çıkış. Jeton ASLA gösterilmez (sözleşme). -->
         <span class="authbox" id="auth-box" hidden>
-          <span class="who" id="auth-email">—</span>
+          <button class="hbtn" id="btn-account" aria-labelledby="auth-email">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>
+            <span id="auth-email">—</span>
+          </button>
           <button class="hbtn" id="btn-logout" title="Çıkış" aria-label="Çıkış">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M15 16l4-4-4-4M19 12H9M11 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+            <svg class="icon" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
             <span id="t-logout">Çıkış</span>
           </button>
         </span>
-        <span class="ver off" id="offline-badge" hidden><span class="dot"></span><span id="t-offline">Çevrimdışı</span></span>
-        <span class="ver"><span class="dot"></span><span id="ver">v—</span></span>
       </div>
     </header>
 
@@ -598,47 +572,62 @@
 
         <!-- login (Supabase) — boot'un EN BAŞINDA gösterilir; oturum varsa hiç görünmez -->
         <section id="s-login" hidden>
-          <h2 class="title" id="t-login-title">Giriş yapın</h2>
-          <p class="lead" id="t-login-lead">PEMF Vet hesabınızla giriş yapın — uygulama sizden bir daha giriş istemeyecek.</p>
-          <div class="form">
-            <div class="field">
-              <label for="login-email" id="t-login-email">E-posta</label>
-              <input id="login-email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" />
-            </div>
-            <div class="field">
-              <label for="login-pass" id="t-login-pass">Şifre</label>
-              <!-- ⚠️ GÖSTER/GİZLE (2026-08-10, saha hatası). Belirti: kullanıcı doğru parolayı
-                   yazdı → "E-posta veya parola hatalı"; parola alanını SİLİP aynı şeyi tekrar
-                   yazınca giriş yaptı. Alan maskeli olduğu için ne kullanıcı ne uygulama içinde
-                   ne olduğunu görebiliyordu (otomatik doldurma kalıntısı, görünmez boşluk,
-                   yutulan ilk tuş...). Görünürlük bu hata sınıfını KENDİ KENDİNE teşhis edilir
-                   kılar — parolayı tahmin etmeye çalışmaktan çok daha güvenilir. -->
-              <div class="pw-wrap">
-                <input id="login-pass" type="password" autocomplete="current-password" />
-                <button type="button" class="pw-toggle" id="btn-pw-toggle"
-                        aria-controls="login-pass" aria-pressed="false"
-                        title="Şifreyi göster"><span id="t-pw-toggle">Göster</span></button>
+          <div>
+            <h2 class="title" id="t-login-title">Giriş yapın</h2>
+            <p class="sr" id="t-login-lead">PEMF Vet hesabınızla giriş yapın — uygulama sizden bir daha giriş istemeyecek.</p>
+            <div class="form">
+              <div class="field">
+                <label for="login-email" id="t-login-email">E-posta</label>
+                <input id="login-email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" aria-describedby="t-err-email" />
+                <p class="field-err" id="err-email" role="alert" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span id="t-err-email">E-posta gerekli.</span></p>
+              </div>
+              <div class="field">
+                <label for="login-pass" id="t-login-pass">Şifre</label>
+                <!-- ⚠️ GÖSTER/GİZLE (2026-08-10, saha hatası). Belirti: kullanıcı doğru parolayı
+                     yazdı → "E-posta veya parola hatalı"; parola alanını SİLİP aynı şeyi tekrar
+                     yazınca giriş yaptı. Alan maskeli olduğu için ne kullanıcı ne uygulama içinde
+                     ne olduğunu görebiliyordu (otomatik doldurma kalıntısı, görünmez boşluk,
+                     yutulan ilk tuş...). Görünürlük bu hata sınıfını KENDİ KENDİNE teşhis edilir
+                     kılar — parolayı tahmin etmeye çalışmaktan çok daha güvenilir. -->
+                <div class="pw-wrap">
+                  <input id="login-pass" type="password" autocomplete="current-password" aria-describedby="t-err-pass" />
+                  <button type="button" class="pw-toggle" id="btn-pw-toggle"
+                          aria-controls="login-pass" aria-pressed="false"
+                          title="Şifreyi göster"><span id="t-pw-toggle">Göster</span></button>
+                </div>
+                <p class="field-err" id="err-pass" role="alert" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span id="t-err-pass">Şifre gerekli.</span></p>
               </div>
             </div>
-            <label class="remember" id="remember-wrap">
-              <input type="checkbox" id="login-remember" />
-              <span id="t-login-remember">Beni hatırla</span>
-            </label>
-          </div>
-          <button class="btn big" id="btn-login">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
-            <span id="t-login-btn">Giriş yap</span>
-          </button>
-          <!-- UX-073 (Y562): ilk girişte internetin bir kez gerektiği, sonra gerekmediği söylenir (applyLang `ui.loginNetNotu`). -->
-          <p class="lead netnot" id="t-login-net">İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.</p>
-          <div class="subactions">
-            <button class="link" id="btn-forgot"><span id="t-login-forgot">Şifremi unuttum</span></button>
-            <button class="link" id="btn-signup"><span id="t-login-signup">Hesap oluştur</span></button>
-            <!-- ⚠️ TIBBİ ERİŞİLEBİLİRLİK: internet yokken KURULU cihaz açılabilmeli (bkz. JS notu). -->
-            <button class="link" id="btn-offline-start" hidden>
-              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg>
-              <span id="t-login-offline-start">Çevrimdışı başlat</span>
+            <div class="remember-row">
+              <label class="remember" id="remember-wrap">
+                <input type="checkbox" id="login-remember" />
+                <span id="t-login-remember">Beni hatırla</span>
+              </label>
+              <button class="link text" id="btn-forgot"><span id="t-login-forgot">Şifremi unuttum</span></button>
+            </div>
+            <button class="btn" id="btn-login">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m10 17 5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+              <span id="t-login-btn">Giriş yap</span>
             </button>
+            <div class="subactions">
+              <button class="link text" id="btn-signup"><span id="t-login-signup">Hesap oluştur</span></button>
+              <!-- ⚠️ TIBBİ ERİŞİLEBİLİRLİK: internet yokken KURULU cihaz açılabilmeli (bkz. JS notu). -->
+              <button class="ctlbtn" id="btn-offline-start" hidden>
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
+                <span id="t-login-offline-start">Çevrimdışı başlat</span>
+              </button>
+            </div>
+          </div>
+          <div class="login-side">
+            <svg class="cabin" viewBox="30 18 742 672" aria-hidden="true">
+              <use class="coil" href="#coil-back" transform="translate(493 253) rotate(52)"/><use class="coil" href="#coil-top" transform="translate(279 562)"/>
+              <use class="coil" href="#coil-top" transform="translate(521 600)"/><use class="coil" href="#coil-side" transform="translate(681 371) rotate(-81)"/>
+              <use href="#cabin-box"/>
+              <use class="coil on" href="#coil-side" transform="translate(119 282) rotate(-81)"/><use class="coil on" href="#coil-top" transform="translate(279 90)"/>
+              <use class="coil on" href="#coil-top" transform="translate(521 128)"/>
+            </svg>
+            <!-- UX-073 (Y562): ilk girişte internetin bir kez gerektiği, sonra gerekmediği söylenir (applyLang `ui.loginNetNotu`). -->
+            <p class="lead netnot" id="t-login-net">İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.</p>
           </div>
         </section>
 
@@ -650,33 +639,44 @@
           <div class="cards" id="cards"></div>
           <!-- İşlevsel bağ notu: ENGELLEMEZ, yalnız söyler (bkz. JS `depNotice`). -->
           <div class="dep-notice" id="dep-notice" hidden></div>
-          <button class="btn big" id="btn-install" disabled>
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span id="t-install">Kur ve Başlat</span>
-          </button>
-          <div class="subactions" id="sel-back-wrap" hidden>
-            <button class="link" id="btn-sel-cancel">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-              <span id="t-sel-cancel">Geri dön</span>
+          <div class="selfoot">
+            <p class="hint need" id="sel-note">
+              <svg class="icon lock" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <svg class="icon info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span id="t-sel-note">Önce en az bir profil seçin.</span>
+            </p>
+            <div id="sel-back-wrap" hidden>
+              <button class="link" id="btn-sel-cancel">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+                <span id="t-sel-cancel">Geri dön</span>
+              </button>
+            </div>
+            <button class="btn" id="btn-install" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>
+              <span id="t-install">Kur ve Başlat</span>
             </button>
           </div>
         </section>
 
         <!-- installing / working -->
         <section id="s-install" hidden>
-          <h2 class="title" id="inst-title">İndiriliyor…</h2>
-          <div class="pct" id="pct">%0</div>
+          <div class="inst-head">
+            <div>
+              <h2 class="title" id="inst-title">İndiriliyor…</h2>
+              <div id="status"></div>
+            </div>
+            <div class="pct" id="pct">%0</div>
+          </div>
           <div class="progress" id="bar"><i></i></div>
           <div class="dlmeta">
-            <span><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><b id="dl-bytes">—</b></span>
-            <span><svg class="icon" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><b id="dl-speed">—</b></span>
-            <span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="dl-eta">—</b></span>
+            <span id="dl-bytes">—</span>
+            <span id="dl-speed">—</span>
+            <span id="dl-eta">—</span>
           </div>
-          <div id="status"></div>
           <div class="install-actions">
-            <button class="ctlbtn" id="btn-pause"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="t-pause">Duraklat</span></button>
-            <button class="ctlbtn primary" id="btn-resume" hidden><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg><span id="t-resume">Devam Et</span></button>
-            <button class="ctlbtn danger" id="btn-cancel"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span id="t-cancel">İptal</span></button>
+            <button class="ctlbtn" id="btn-cancel"><svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg><span id="t-cancel">İptal</span></button>
+            <button class="ctlbtn" id="btn-pause"><svg class="icon" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span id="t-pause">Duraklat</span></button>
+            <button class="ctlbtn primary" id="btn-resume" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg><span id="t-resume">Devam Et</span></button>
           </div>
           <ol class="gunc-adimlar" id="inst-adimlar" hidden>
             <li id="inst-adimlar-1"></li><li id="inst-adimlar-2"></li><li id="inst-adimlar-3"></li><li id="inst-adimlar-4"></li>
@@ -687,59 +687,70 @@
         <section id="s-guncelleme" hidden>
           <h2 class="title" id="gunc-title">Başlatıcı güncelleniyor…</h2>
           <div class="progress indet" id="gunc-bar"><i></i></div>
-          <p id="gunc-lead" style="margin-top:14px;line-height:1.55;opacity:.92"></p>
+          <p id="gunc-lead"></p>
           <ol class="gunc-adimlar" id="gunc-adimlar">
             <li id="gunc-adimlar-1"></li><li id="gunc-adimlar-2"></li><li id="gunc-adimlar-3"></li><li id="gunc-adimlar-4"></li>
           </ol>
-          <p id="gunc-slow" style="margin-top:10px;line-height:1.5;opacity:.75" hidden></p>
-          <p id="gunc-hata" style="margin-top:10px;line-height:1.5;color:var(--err-l)" hidden></p>
+          <p id="gunc-slow" hidden></p>
+          <p id="gunc-hata" style="color:var(--danger)" hidden></p>
         </section>
 
         <!-- ready -->
         <section id="s-ready" hidden>
-          <div class="check">
-            <svg viewBox="0 0 24 24" fill="none"><path d="m5 13 4 4L19 7"/></svg>
-          </div>
-          <h2 class="title" id="t-ready-title">Hazır!</h2>
-          <p class="lead" id="t-ready-lead">PEMF Vet kuruldu. Uygulamayı başlatın veya profillerinizi güncelleyin.</p>
-          <div class="chips" id="chips"></div>
-          <!-- GY-B3: yedek hedefi sorusu (ilk kurulumda soru; hedef kurulana dek hatırlatma) — bkz. yedekSorusuGoster. -->
-          <div class="yedek-soru" id="yedek-soru" hidden></div>
           <!-- TG 60: güncelleme sorusu / indirme kartı buraya taşınır (`placeNotice`) — "Başlat"ın altında, görünür alanın dışında kalıyordu. -->
           <div id="notice-slot"></div>
-          <button class="btn big" id="btn-start">
-            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M7 5.5v13l11-6.5z"/></svg>
-            <span id="t-start">Başlat</span>
-          </button>
-          <div class="subactions">
-            <button class="link" id="btn-change">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
-              <span id="t-change">Profilleri değiştir</span>
-            </button>
-            <!-- UX-062 (Y562): bakım (Onar / Kaldır / Depolama / Önbellek) her açılışta açıkta değil — "Ayarlar" altında, kapalı başlar. -->
-            <button class="link" id="btn-bakim" aria-expanded="false" aria-controls="bakim">
-              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-              <span id="t-bakim">Ayarlar</span>
-              <svg class="icon acilir" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
+          <div class="ready-main">
+            <div class="ready-left">
+              <div class="ready-head">
+                <span class="check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <h2 class="title" id="t-ready-title">Hazır!</h2>
+              </div>
+              <div class="ready-line">
+                <p class="lead" id="t-ready-lead">PEMF Vet kuruldu</p>
+                <div class="chips" id="chips"></div>
+              </div>
+              <button class="btn" id="btn-start">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
+                <span id="t-start">Başlat</span>
+              </button>
+              <div class="subactions">
+                <button class="link" id="btn-change">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                  <span id="t-change">Profilleri değiştir</span>
+                </button>
+                <!-- UX-062 (Y562): bakım (Onar / Kaldır / Depolama / Önbellek) her açılışta açıkta değil — "Ayarlar" altında, kapalı başlar. -->
+                <button class="link" id="btn-bakim" aria-expanded="false" aria-controls="bakim">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span id="t-bakim">Ayarlar</span>
+                  <svg class="icon acilir" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+            <svg class="cabin" viewBox="30 18 742 672" aria-hidden="true">
+              <use class="coil" href="#coil-back" transform="translate(493 253) rotate(52)"/><use class="coil" href="#coil-top" transform="translate(279 562)"/>
+              <use class="coil" href="#coil-top" transform="translate(521 600)"/><use class="coil" href="#coil-side" transform="translate(681 371) rotate(-81)"/>
+              <use href="#cabin-box"/>
+              <use class="coil" href="#coil-side" transform="translate(119 282) rotate(-81)"/><use class="coil" href="#coil-top" transform="translate(279 90)"/>
+              <use class="coil" href="#coil-top" transform="translate(521 128)"/>
+            </svg>
           </div>
           <div class="bakim" id="bakim" hidden>
-            <div class="subactions">
-              <button class="link" id="btn-repair">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6 2 2 6-6a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z"/></svg>
-                <span id="t-repair">Onar</span>
-              </button>
-              <button class="link danger" id="btn-uninstall">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                <span id="t-uninstall">Uygulamayı kaldır</span>
-              </button>
-            </div>
             <!-- DK (istem 61) madde 4: DEPOLAMA — boyutlar ARKA PLANDA hesaplanır (`depolama_ozeti`); "Önbelleği temizle" onaylı + kilitli. -->
             <div class="storage" id="storage" hidden>
-              <span class="storage-title" id="t-storage"></span>
+              <span class="sr" id="t-storage"></span>
               <span id="st-app"></span><span id="st-models"></span><span id="st-cache"></span>
               <button class="link" id="btn-cache-clear"><span id="t-cache-clear"></span></button>
               <span class="storage-neden" id="st-cache-neden" hidden></span>
+            </div>
+            <div class="bakim-row">
+              <button class="ctlbtn" id="btn-repair">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>
+                <span id="t-repair">Kurulumu onar</span>
+              </button>
+              <button class="ctlbtn danger" id="btn-uninstall">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span id="t-uninstall">Uygulamayı kaldır</span>
+              </button>
             </div>
             <!-- DC-07: güvenlik duvarı durumu OKUNAMADI — uyarı değildir, yalnız burada ve günlükte görünür. -->
             <details class="ayrinti" id="fw-unread" hidden>
@@ -747,6 +758,8 @@
               <p id="fw-unread-text"></p>
             </details>
           </div><!-- /bakim -->
+          <!-- GY-B3: yedek hedefi sorusu (ilk kurulumda soru; hedef kurulana dek hatırlatma) — bkz. yedekSorusuGoster. -->
+          <div class="yedek-soru" id="yedek-soru" hidden></div>
         </section>
 
         <div id="paylasim" hidden></div>
@@ -757,26 +770,19 @@
 
     <!-- ===== Footer ===== -->
     <footer>
-      <span class="brandmini">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
-        © İBİA Teknoloji Ltd. Şti.
-      </span>
-      <span class="mid">
-        <a id="foot-support"><span id="t-foot-support">Destek</span></a>
-      </span>
+      <span>© İBİA Teknoloji Ltd. Şti.</span>
+      <a id="foot-support"><span id="t-foot-support">Destek</span></a>
     </footer>
     </div>
 
     <!-- ===== About modal ===== -->
     <div class="overlay" id="about" hidden>
       <div class="modal">
-        <h3>
-          <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor"/></svg></span>
-          <span id="t-about-title">PEMF Vet hakkında</span>
-        </h3>
+        <h3><img src="logo.png" alt="" /><span id="t-about-title">PEMF Vet hakkında</span></h3>
         <p id="t-about-body"></p>
         <div class="row"><span id="t-about-ver">Sürüm</span><b id="about-ver">—</b></div>
         <div class="row"><span id="t-about-plat">Platform</span><b id="about-plat">—</b></div>
+        <div class="row" id="about-acc-row" hidden><span id="t-about-acc">Hesap</span><b id="about-acc"></b></div>
         <div class="modal-actions">
           <button class="mbtn primary" id="about-close" data-i18n="ok">Tamam</button>
         </div>
@@ -787,11 +793,8 @@
     <div class="overlay" id="guide" hidden>
       <div class="guide-modal">
         <div class="guide-head">
-          <h3>
-            <span class="logo"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.55"/><path d="M12 15.4c-2.4-1.6-3.9-3-3.9-4.7a2.1 2.1 0 0 1 3.9-1.06A2.1 2.1 0 0 1 15.9 10.7c0 1.7-1.5 3.1-3.9 4.7Z" fill="currentColor"/></svg></span>
-            <span id="t-guide-title">Kullanım Kılavuzu</span>
-          </h3>
-          <button class="gclose" id="guide-close" aria-label="kapat"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <h3 id="t-guide-title">Kullanım Kılavuzu</h3>
+          <button class="gclose" id="guide-close" aria-label="kapat"><svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <div class="guide-body" id="guide-body"></div>
       </div>
@@ -846,9 +849,9 @@
       //   ── Offline ──
       // Profil adı / açıklaması katalogda (ui.profilMeta.<anahtar>.ad|aciklama); burada yalnız simge yolu.
       const PROFILE_META = {
-        home: { icon: "M4 11l8-7 8 7M6 10v9h12v-9" },
-        vet: { icon: "M12 3v18M3 12h18M8 7l8 10M16 7 8 17" },
-        research: { icon: "M9 3v6l-5 8a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-8V3M9 3h6" },
+        home: { icon: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" },
+        vet: { icon: "M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3M22 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0" },
+        research: { icon: "M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14h-1M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2ZM12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" },
       };
       // ── PROFİLLER BAĞIMSIZ SEÇİLİR (2026-08-10, sahip kararı) ─────────────────────────────
       // ÖNCEKİ DAVRANIŞ: `vet: ["home"]` → "Veteriner" seçilince "Ev Sahibi" ZORLA ekleniyordu.
@@ -906,11 +909,11 @@
         const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
         const secTitle = (iconInner, text) => {
           const h = el("div", "gsec-title");
-          h.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconInner}</svg>`;
+          h.innerHTML = `<svg class="icon" viewBox="0 0 24 24">${iconInner}</svg>`;
           h.appendChild(el("span", null, text)); return h;
         };
         box.appendChild(el("p", "guide-intro", g.intro));
-        box.appendChild(secTitle('<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>', g.stepsTitle));
+        box.appendChild(secTitle('<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>', g.stepsTitle));
         const steps = el("div", "gsteps");
         g.steps.forEach(([tt, d], i) => {
           const s = el("div", "gstep"); s.appendChild(el("span", "num", String(i + 1)));
@@ -934,11 +937,11 @@
         box.appendChild(profs);
         box.appendChild(secTitle('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/>', g.connectTitle));
         box.appendChild(el("p", "guide-intro", g.connect));
-        box.appendChild(secTitle('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6 2 2 6-6a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2 2.5-2.5z"/>', g.troubleTitle));
+        box.appendChild(secTitle('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>', g.troubleTitle));
         const tips = el("div", "gtips");
         g.trouble.forEach(([tt, d]) => {
           const tip = el("div", "gtip");
-          tip.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>';
+          tip.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
           const sp = el("span"); sp.appendChild(el("b", null, tt + " — ")); sp.appendChild(document.createTextNode(d));
           tip.appendChild(sp); tips.appendChild(tip);
         });
@@ -975,19 +978,24 @@
       let paylasimDurum = null;  // #22: ekrandaki kartın durumu (dil değişiminde yeniden çizim); kart KENDİ kutusunda (`#paylasim`)
 
       const mb = (n) => (n / 1048576).toFixed(0);
-      const gb = (n) => (n / 1073741824).toFixed(n >= 1073741824 ? 1 : 2);
+      const gb = (n) => (n / 1073741824).toFixed(n >= 1073741824 ? 1 : 2).replace(".", LANG === "tr" ? "," : ".");
       const profName = (k) => ((t().profilMeta || {})[k] || {}).ad ?? k;
       const profAciklama = (k) => ((t().profilMeta || {})[k] || {}).aciklama ?? "";
       // İndirme ilerleme durumu (hız/ETA JS'te done-deltalarından hesaplanır — performance.now() webview'de var).
       let dl = { what: null, done: 0, t: 0, speed: 0 }, dlActive = false, pctFloor = 0;
-      const fmtBytes = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : (n / 1048576).toFixed(0) + " MB");
-      const fmtSpeed = (bps) => (bps >= 1048576 ? (bps / 1048576).toFixed(1) + " MB/s" : Math.max(0, bps / 1024).toFixed(0) + " KB/s");
+      const fmtBytes = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(2).replace(".", LANG === "tr" ? "," : ".") + " GB" : (n / 1048576).toFixed(0) + " MB");
+      const fmtSpeed = (bps) => (bps >= 1048576 ? (bps / 1048576).toFixed(1).replace(".", LANG === "tr" ? "," : ".") + " MB/" : Math.max(0, bps / 1024).toFixed(0) + " KB/") + t().etaSn;
       const fmtEta = (sec) => {
         if (!isFinite(sec) || sec <= 0) return t().calc;
         if (sec < 60) return "~" + Math.ceil(sec) + " " + t().etaSn;
         if (sec < 3600) return "~" + Math.ceil(sec / 60) + " " + t().etaDk;
-        return "~" + (sec / 3600).toFixed(1) + " " + t().etaSa;
+        return "~" + (sec / 3600).toFixed(1).replace(".", LANG === "tr" ? "," : ".") + " " + t().etaSa;
       };
+      /** Kurulum ekranındaki kalan süre: "yaklaşık 40 sn kaldı" (dar bildirim şeridinde kısa "~40 sn kaldı"). */
+      function etaText(sec) {
+        const s = fmtEta(sec);
+        return s.startsWith("~") ? tf("etaAbout", { sure: s.slice(1) }) : s;
+      }
       // `what` = Rust'tan gelen VERİ kimliği: "base" · profil anahtarı · "Güncelleme" (launcher kendini güncellerken) — gösterimde çevrilir.
       // BG97 / TG 62: "app" · "deps" · "vet-p2" iç adları ekrana çıkmaz.
       const pkgLabel = (what) => (what === "base" ? t().appCore : what === "app" || what === "deps" ? t().appName : what === "Güncelleme" ? t().updateWhat : profName(what.replace(/-p\d+$/, "")));
@@ -1001,6 +1009,10 @@
         const done = overall ? p.overall_done : p.done, total = overall ? p.overall_total : p.total;
         return { done, total, pct: total > 0 ? Math.max(overall ? floor : 0, (done / total) * 100) : null };
       }
+      /** İndirme satırının değerleri: bilinmeyen ("—") değer görünmez, yeri korunur. */
+      function drawMeta() {
+        for (const id of ["dl-bytes", "dl-speed", "dl-eta"]) $(id).className = $(id).textContent === "—" ? "none" : "";
+      }
       function resetInstallUI() {
         dl = { what: null, done: 0, t: 0, speed: 0 };
         dlActive = false; if (!pausedOp) pctFloor = 0;
@@ -1012,6 +1024,7 @@
         $("inst-title").textContent = t().instDl;
         // kontrol düğmeleri varsayılan gizli (start_installed indirmez → göstermez).
         $("btn-pause").hidden = true; $("btn-resume").hidden = true; $("btn-cancel").hidden = true;
+        if (typeof drawMeta === "function") drawMeta();
       }
 
       const SCREENS = ["s-detect", "s-login", "s-select", "s-install", "s-ready", "s-guncelleme"];
@@ -1318,7 +1331,7 @@
         const btnDuraklat = document.createElement("button");
         btnDuraklat.className = "bgbtn"; btnDuraklat.id = "bg-pause";
         const btnIptal = document.createElement("button");
-        btnIptal.className = "bgbtn bgbtn-danger"; btnIptal.id = "bg-cancel";
+        btnIptal.className = "bgbtn bgbtn-danger quiet"; btnIptal.id = "bg-cancel";
         eylemler.appendChild(btnDuraklat); eylemler.appendChild(btnIptal);
         box.appendChild(eylemler);
         if (typeof placeNotice === "function") placeNotice();
@@ -1503,22 +1516,23 @@
       function onayKartiGoster(oz) {
         const x = t();
         const box = kutuyuDevral();
-        const ekle = (sinif, metin) => { const d = document.createElement("div"); d.className = sinif; d.textContent = metin; box.appendChild(d); return d; };
+        const govde = document.createElement("div"); govde.className = "onay-govde"; box.appendChild(govde);
+        const ekle = (sinif, metin) => { const d = document.createElement("div"); d.className = sinif; d.textContent = metin; govde.appendChild(d); return d; };
         ekle("onay-baslik", x.onayBaslik);
         const liste = document.createElement("ul"); liste.className = "onay-liste";
         for (const metin of onaySatirlari(oz)) { const li = document.createElement("li"); li.textContent = metin; liste.appendChild(li); }
-        box.appendChild(liste);
+        govde.appendChild(liste);
         ekle("onay-boyut", tf("onayBoyut", { boyut: fmtBytes(oz.toplamBayt || 0) }));
         const not = onayNotu(oz);
         if (not) ekle("onay-not", not);
         ekle("onay-acik", x.onayAciklama);
         const eylem = document.createElement("div"); eylem.className = "bgact";
         const evet = document.createElement("button"); evet.className = "bgbtn onay-evet"; evet.id = "onay-evet"; evet.textContent = x.onayGuncelle;
-        const hayir = document.createElement("button"); hayir.className = "bgbtn"; hayir.id = "onay-hayir"; hayir.textContent = x.onaySimdiDegil;
+        const hayir = document.createElement("button"); hayir.className = "bgbtn quiet"; hayir.id = "onay-hayir"; hayir.textContent = x.onaySimdiDegil;
         // "Güncelle" → akış KENDİLİĞİNDEN sürer. "Şimdi değil" → İNDİRME YOK; sonraki açılışta / açıkken en erken bir gün sonra sorulur.
         evet.onclick = () => { clearNotice(); guncellemeyiUygula(oz, "onay"); };
         hayir.onclick = () => { clearNotice(); };
-        eylem.appendChild(evet); eylem.appendChild(hayir); box.appendChild(eylem);
+        eylem.appendChild(hayir); eylem.appendChild(evet); box.appendChild(eylem);
         if (typeof placeNotice === "function") placeNotice(); // TG 60: soru "Başlat"ın üstünde
         box.hidden = false;
         // Başlatıcı penceresi en çok 880 × 600: kart "Başlat"ın ALTINDA kalır ve düğmeler görünür alanın dışına düşer (kum havuzunda
@@ -1656,6 +1670,7 @@
         const box = kutuyuDevral();
         const p1 = document.createElement("div");
         p1.textContent = d.yol ? tf("backupUnreachable", { yol: d.yol }) : x.backupSameDisk;
+        if (!d.yol && typeof headline === "function") headline(p1, x.backupSameDisk);
         box.appendChild(p1);
         const b = document.createElement("button");
         b.className = "nbtn"; b.textContent = x.backupChoose;
@@ -1669,13 +1684,21 @@
         box.appendChild(b);
         // UX-062: [Sonra hatırlat] — kutu kapanır, bir hafta sorulmaz.
         const sonra = document.createElement("button");
-        sonra.className = "nbtn"; sonra.textContent = x.backupLater;
+        sonra.className = "nbtn later"; sonra.textContent = x.backupLater;
         sonra.onclick = () => { yedekHatirlatmaKapat(true); };
         box.appendChild(sonra);
         box.hidden = false;
         yedekNotuDurum = d;
         // INC-C-17: hatırlatma artık kutuda — kendi kartında da duruyorsa oradan kalkar (aynı uyarı iki yerde çıkmasın).
         if (typeof yedekSorusuSon !== "undefined" && yedekSorusuSon && !yedekSorusuSon.ilk) { yedekSorusuSon = null; yedekSorusuCiz(); }
+      }
+      /** Şerit metni: ilk cümle öne çıkar, gerisi küçük yazıyla altında (metin aynen kalır). */
+      function headline(el, text) {
+        const m = /^([^]+?[.?!])\s+([^]+)$/.exec(text);
+        if (!m) { el.textContent = text; return; }
+        el.textContent = "";
+        const b = document.createElement("b"); b.textContent = m[1] + " "; el.appendChild(b);
+        const rest = document.createElement("div"); rest.className = "small"; rest.textContent = m[2]; el.appendChild(rest);
       }
       /** Dil değişti: yedek notu ekrandaysa aynı durumla YENİDEN çiz (EN'de Türkçe kalmasın). */
       function yedekNotuDiliYenile() {
@@ -2007,6 +2030,7 @@
         const x = t();
         $("t-start").textContent = startEtiketi(x);
         $("t-ready-lead").textContent = appRunning ? x.runningLead : x.readyLead;
+        $("t-ready-lead").className = appRunning ? "lead run" : "lead";
         $("t-ready-title").textContent = appRunning ? "PEMF Vet" : x.readyTitle;
         if (typeof drawClosedMessage === "function") drawClosedMessage();
       }
@@ -2047,13 +2071,14 @@
         if (typeof depolamaCiz === "function") depolamaCiz(); // DK madde 4: dil değişince satır backend'e sormadan yeniden çizilir
         $("t-foot-support").textContent = x.footSupport;
         $("t-about-title").textContent = x.aboutTitle; $("t-about-body").textContent = x.aboutBody;
-        $("t-about-ver").textContent = x.aboutVer; $("t-about-plat").textContent = x.aboutPlat;
+        $("t-about-ver").textContent = x.aboutVer; $("t-about-plat").textContent = x.aboutPlat; $("t-about-acc").textContent = x.aboutAccount;
         $("about-close").textContent = x.ok;
         // Giriş ekranı + çevrimdışı rozeti.
         $("t-login-title").textContent = x.loginTitle; $("t-login-lead").textContent = x.loginLead;
         $("t-login-net").textContent = x.loginNetNotu;
         $("t-login-email").textContent = x.loginEmail; $("t-login-pass").textContent = x.loginPass;
         $("t-login-btn").textContent = x.loginBtn;
+        $("t-err-email").textContent = x.loginEmailEmpty; $("t-err-pass").textContent = x.loginPassEmpty;
         // Göster/gizle düğmesi: mevcut DURUMA göre etiketlenir (dil değişince de doğru kalsın).
         {
           const acik = $("login-pass").type === "text";
@@ -2128,6 +2153,12 @@
         }
         $("btn-install").disabled = kapali || busy;
         $("t-install").textContent = etiket;
+        if (typeof drawSelectNote === "function") drawSelectNote(f.secili === 0);
+      }
+      /** Düğme neden kapalı / ne inecek — düğmenin solunda (ilk kurulum; "Profilleri değiştir"de üstteki cümle söyler). */
+      function drawSelectNote(empty) {
+        $("sel-note").className = empty ? "hint need" : "hint";
+        $("t-sel-note").textContent = empty ? t().selNoteEmpty : t().selNote;
       }
       /** UYGULAMA ÇEKİRDEĞİ KARTI (2026-09-06, sahip isteği).
        *
@@ -2148,9 +2179,9 @@
         card.setAttribute("aria-label", `${x.coreName} — ${x.coreTag}`);
         card.title = x.coreLocked;
         const cb = document.createElement("span"); cb.className = "box";
-        cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg>';
+        cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>';
         const pico = document.createElement("span"); pico.className = "pico";
-        pico.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16v10H4zM9 20h6M12 16v4"/></svg>';
+        pico.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4"/></svg>';
         const m = document.createElement("div"); m.className = "meta";
         const b = document.createElement("b"); b.textContent = x.coreName;
         const tag = document.createElement("em"); tag.className = "reqtag"; tag.textContent = x.coreTag; b.appendChild(tag);
@@ -2181,7 +2212,7 @@
           card.disabled = !!busy;
           card.setAttribute("aria-label", name);
           const cb = document.createElement("span"); cb.className = "box";
-          cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 13 4 4L19 7"/></svg>';
+          cb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>';
           const pico = document.createElement("span"); pico.className = "pico";
           pico.innerHTML = `<svg class="icon" viewBox="0 0 24 24">${meta ? `<path d="${meta.icon}"/>` : ""}</svg>`;
           const m = document.createElement("div"); m.className = "meta";
@@ -2254,9 +2285,7 @@
         const box = $("chips"); box.textContent = "";
         for (const key of installed) {
           const chip = document.createElement("span"); chip.className = "chip";
-          chip.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 13 4 4L19 7"/></svg>';
-          const s = document.createElement("span"); s.textContent = profName(key);
-          chip.appendChild(s);
+          chip.textContent = profName(key);
           box.appendChild(chip);
         }
         depolamaYenile(); // DK madde 4: hazır ekranı her çizildiğinde (kurulum / onarım / güncelleme / kaldırma sonrası)
@@ -2276,6 +2305,7 @@
         const x = t();
         const p = document.createElement("div");
         p.textContent = d.ilk ? x.backupAsk : (d.yol ? tf("backupUnreachable", { yol: d.yol }) : x.backupSameDisk);
+        if ((d.ilk || !d.yol) && typeof headline === "function") headline(p, p.textContent);
         kart.appendChild(p);
         const sec = document.createElement("button");
         sec.className = "nbtn"; sec.textContent = x.backupChoose;
@@ -2287,7 +2317,7 @@
           } catch (e) { p.textContent = String(e); sec.disabled = false; }
         };
         const sonra = document.createElement("button");
-        sonra.className = "nbtn"; sonra.textContent = x.backupLater;
+        sonra.className = "nbtn later"; sonra.textContent = x.backupLater;
         sonra.onclick = () => { yedekSorusuErtelendi = true; yedekHatirlatmaKapat(true); yedekSorusuCiz(); }; // UX-062: bir hafta
         kart.appendChild(sec); kart.appendChild(sonra);
         kart.hidden = false;
@@ -2329,9 +2359,10 @@
         $("st-models").textContent = tf("storageModels", { boyut: fmtBytes(d.modeller) });
         // İstem 110 R1 (DK, tezgâh 09-12 LattePanda): satır SİLİNEBİLİR miktarı söyler (çekirdeğin kuru hesabı — temizliğin sileceğiyle
         // aynı kural); alan yoksa (eski çekirdek / manifest yok) eski satır.
-        $("st-cache").textContent = typeof d.silinebilir === "number"
+        $("st-cache").textContent = typeof d.silinebilir === "number" && fmtBytes(d.silinebilir) !== fmtBytes(d.onbellek) // hepsi silinebilirse aynı sayı iki kez yazılmaz
           ? tf("storageCacheSilinebilir", { boyut: fmtBytes(d.onbellek), silinebilir: fmtBytes(d.silinebilir) })
           : tf("storageCache", { boyut: fmtBytes(d.onbellek) });
+        if (typeof boldAmounts === "function") for (const id of ["st-app", "st-models", "st-cache"]) boldAmounts($(id));
         // Eskiden `busy || !manifestRaw` iken düğme disabled + `.link` biçimi etkin görünüyordu ve tıklama SESSİZDİ (onay bile çıkmıyordu).
         // Artık: çalışamıyorsa düğme TIKLANIR ama pasif görünür, altında NEDEN; gerçekten silinecek bir şey yoksa disabled + neden.
         const engel = onbellekEngeli();
@@ -2341,6 +2372,12 @@
         $("st-cache-neden").textContent = engel || (bos ? x.cacheNothing : "");
         $("st-cache-neden").hidden = !(engel || bos);
         if (typeof eylemKartiGorunsun === "function") eylemKartiGorunsun(); // K7: satır kartın ÜSTÜNDE — geç gelince düğmeleri alt çubuğun arkasına itmesin
+      }
+      /** Depolama satırında boyutlar kalın ("Uygulama: 1,42 GB"); metin katalogdaki gibi kalır. */
+      function boldAmounts(el) {
+        const parts = el.textContent.split(/(\d[\d.,]*\s(?:GB|MB))/);
+        el.textContent = "";
+        parts.forEach((p, i) => { const n = i % 2 ? document.createElement("b") : document.createTextNode(p); if (i % 2) n.textContent = p; el.appendChild(n); });
       }
       /** K7 (2.4.2 incelemesi; başsız Edge 880 × 600 ölçümü): onay kartı açılınca BİR KEZ görünür alana kaydırılıyordu; depolama satırı
        *  (boyut hesabı saniyeler sürer — GEÇ GELEN VERİ) ya da yedek kartı sonra kartın ÜSTÜNE eklenince kart ~23 px aşağı itiliyor, "Güncelle"nin
@@ -2512,7 +2549,7 @@
             $("pct").textContent = has ? "%" + pct.toFixed(0) : "";
             $("dl-bytes").textContent = has ? `${fmtBytes(done)} / ${fmtBytes(total)}` : fmtBytes(done);
             $("dl-speed").textContent = dl.speed > 0 ? fmtSpeed(dl.speed) : "—";
-            $("dl-eta").textContent = dl.speed > 0 && has ? fmtEta((total - done) / dl.speed) : "—";
+            $("dl-eta").textContent = dl.speed > 0 && has ? etaText((total - done) / dl.speed) : "—";
             $("status").textContent = `${pkgLabel(p.what)} ${x.dl}${partNo(p)}`;
             break;
           }
@@ -2549,6 +2586,7 @@
             pencereDurumuYaz();
             break;
         }
+        if (typeof drawMeta === "function") drawMeta();
       }
       // Emit'i de dinle (bazı ortamlarda çalışır, zararsız); ASIL mekanizma polling — Tauri emit
       // spawn_blocking thread'inden webview'e güvenilir ulaşmıyor, invoke ise kesin çalışıyor.
@@ -2561,9 +2599,11 @@
       let pollTimer = null;
       function startPolling() {
         stopPolling();
-        pollTimer = setInterval(async () => {
-          try { const p = await invoke("get_progress"); if (p) applyProgress(p); } catch (_) {}
+        const timer = setInterval(async () => {
+          // Yanıt yoldayken takip durdurulduysa (duraklatıldı / bitti) ÇİZİLMEZ: "Duraklatıldı" ekranı yeniden "İndiriliyor…" oluyordu (TG2d).
+          try { const p = await invoke("get_progress"); if (p && pollTimer === timer) applyProgress(p); } catch (_) {}
         }, 150);
+        pollTimer = timer;
       }
       function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
@@ -2575,7 +2615,7 @@
         platform = env.platform || platform;
         // Sürüm YEREL bilgidir: internetsizken de görünsün (eskiden yalnız manifest'ten geliyordu
         // → çevrimdışı açılışta başlıkta "v—" yazıyordu).
-        if (env.launcher_version) { ver = "v" + env.launcher_version; $("ver").textContent = ver; }
+        if (env.launcher_version) { ver = "v" + env.launcher_version; $("ver").textContent = ver.slice(1); }
         // Sıra ÖNEMLİ: hepsi aynı bildirim kutusunu kullanır. D3 T-g: önce PAYLAŞIM (bu hesap hasta verisine erişemiyor —
         // kurulumdan bağımsız: veri makine geneli, kurulum hesap başına); sonra kurulu cihazda güvenlik duvarı (mobil erişim
         // tamamen kopuk), yedek hatırlatması o çıkmadıysa. Açılışta YALNIZ açıkça engellenmiş hâli bildir (backendCalisti=false).
@@ -2605,6 +2645,8 @@
         stopPolling();
         pausedOp = true; // [5.6] komut "paused" ile DÖNDÜ — artık bayrağı okuyacak görev yok
         $("inst-title").textContent = t().pausedTitle; $("status").textContent = t().pausedLead;
+        $("dl-speed").textContent = "—"; $("dl-eta").textContent = t().pausedEta;
+        if (typeof drawMeta === "function") drawMeta();
         setInstallControls("paused");
       }
       /**
@@ -2990,7 +3032,7 @@
             installed = []; selected.clear(); $("sel-back-wrap").hidden = true;
             show("s-select");
           } catch (e) { show("s-ready"); fail(e); } finally { flowDone(); } // DC-04: kartlar busy düştükten SONRA çizilir (kilitli kalıyordu)
-        }, { danger: true, ayrinti: t().uninBodyAyrinti + "\n\n" + uninMetni(k) }); // TG 62: soru üç satır, gerisi «Ayrıntı»da
+        }, { danger: true, strip: 1, ayrinti: t().uninBodyAyrinti + "\n\n" + uninMetni(k) }); // TG 62: soru üç satır, gerisi «Ayrıntı»da
       };
 
       // ---------- web + about ----------
@@ -3032,8 +3074,10 @@
 
       $("btn-about").onclick = () => {
         $("about-ver").textContent = ver; $("about-plat").textContent = platform;
+        $("about-acc").textContent = authEmail; $("about-acc-row").hidden = !authed || !authEmail;
         openModal("about", "about-close");
       };
+      $("btn-account").onclick = () => $("btn-about").onclick();
       $("about-close").onclick = () => closeModal("about");
       $("about").onclick = (e) => { if (e.target === $("about")) closeModal("about"); };
       $("btn-guide").onclick = () => { renderGuide(); openModal("guide", "guide-close"); };
@@ -3043,8 +3087,17 @@
       // ---------- confirm modal ----------
       let confirmCb = null, confirmNoCb = null;
       let cancelAsking = false; // BG86: "inen kısım silinsin mi" sorusu ekranda (indirme biterse `show` kapatır)
+      /** Gövde satır satır; `strip` numaralı satır (0'dan) çerçeveli şerit — kaldırmada "SİLİNMEZ" güvencesi göze çarpsın (TG 62). */
+      function confirmLines(body, strip) {
+        const box = $("confirm-body"); box.textContent = ""; box.className = "lines";
+        body.split("\n").forEach((line, i) => {
+          if (i) box.appendChild(document.createTextNode("\n"));
+          const s = document.createElement("span"); s.className = i === strip ? "strip" : ""; s.textContent = line; box.appendChild(s);
+        });
+      }
       function askConfirm(title, body, cb, opts = {}) {
-        $("confirm-title").textContent = title; $("confirm-body").textContent = body;
+        $("confirm-title").textContent = title; $("confirm-body").textContent = body; $("confirm-body").className = "";
+        if (opts.strip) confirmLines(body, opts.strip);
         // UX-064: isteğe bağlı ayrıntı (kapalı başlar); yoksa öğe gizli ve BOŞ — önceki pencerenin ayrıntısı taşınmaz.
         $("confirm-ayrinti").hidden = !opts.ayrinti; $("confirm-ayrinti").open = false;
         $("confirm-ayrinti-metin").textContent = opts.ayrinti || ""; $("t-confirm-ayrinti").textContent = t().ayrinti;
@@ -3194,10 +3247,8 @@
         authed = !!(st && st.logged_in);
         authEmail = (st && st.email) || "";
         $("auth-box").hidden = !authed;
-        // Oturum açıkken e-posta + Çıkış yer kapladığı için etiketler gizlenir (bkz. CSS).
-        document.querySelector("header").classList.toggle("authed", !!authed);
         $("auth-email").textContent = authEmail;
-        $("auth-email").title = authEmail; // DIL-2: dar pencerede kırpılan adresin tamamı
+        $("btn-account").title = authEmail; // üst çubukta yalnız simge: adresin tamamı title'da ve "Hakkında" penceresinde
         persistAvailable = !st || st.persist_available !== false;
         applyRememberLabel();
         if (st && st.offline) setOffline(true);
@@ -3221,10 +3272,18 @@
         return "";
       }
 
+      /** Boş bırakılan alan: kırmızı kenar + altında ne eksik (TG2d); alana yazılınca kalkar. */
+      function fieldErrors(email, pass) {
+        for (const [ad, bos] of [["email", email], ["pass", pass]]) {
+          $("err-" + ad).hidden = !bos;
+          $("login-" + ad).setAttribute("aria-invalid", bos ? "true" : "false");
+        }
+      }
       async function doLogin() {
         const email = $("login-email").value.trim();
         const password = $("login-pass").value;
-        if (!email || !password) { fail(t().loginEmpty); return; }
+        fieldErrors(!email, !password);
+        if (!email || !password) { clearErr(); $(email ? "login-pass" : "login-email").focus(); return; }
         if (busy) return;
         busy = true; clearErr(); clearNotice();
         $("btn-login").disabled = true; $("t-login-btn").textContent = t().loginWait;
@@ -3271,6 +3330,7 @@
       $("btn-login").onclick = doLogin;
       for (const id of ["login-email", "login-pass"]) {
         $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+        $(id).addEventListener("input", () => fieldErrors(id !== "login-email" && !$("err-email").hidden, id !== "login-pass" && !$("err-pass").hidden));
       }
 
       // ── PAROLAYI GÖSTER/GİZLE ───────────────────────────────────────────────────────────
@@ -3362,7 +3422,7 @@
         manifestiAta(info.raw); // S-242.5: bootLocal'ın manifestsiz çizdiği depolama satırı yeniden hesaplanır
         ver = "v" + (info.current_launcher || info.version || "");
         pkgVersion = "v" + (info.version || "");
-        $("ver").textContent = ver;
+        $("ver").textContent = ver.slice(1);
         agNotunuKaldir(); // SHP-1: duraklatılmış indirmenin kartı (Devam et + İptal) silinmez
 
         // GÜNCELLEME ONAYI (Y253 / Y254, 2026-11-06): başlatıcının kendi güncellemesi artık burada SORMADAN kurulmaz — aşağıda

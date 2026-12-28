@@ -34,6 +34,7 @@ def _parcalar() -> list[str]:
         d.satir(h, "const tf = (k, p) =>"),
         "let confirmCb = null, confirmNoCb = null; const ACILAN = []; function openModal(id, odak) { ACILAN.push([id, odak]); }",
         d.fonksiyon(h, "function askConfirm(title, body, cb, opts = {})"),
+        d.fonksiyon(h, "function confirmLines(body, strip)"),
         _unin(h),
         d.atama(h, '$("btn-uninstall").onclick = async () => {'),
         "function renderCards() {}",
@@ -47,7 +48,8 @@ def _unin(h: str) -> str:
 
 _SENARYO = r"""
   const G = () => ({ govde: $("confirm-body").textContent, ayrintiGorunur: !$("confirm-ayrinti").hidden, ayrintiAcik: !!$("confirm-ayrinti").open,
-    ayrinti: $("confirm-ayrinti-metin").textContent, etiket: $("t-confirm-ayrinti").textContent });
+    ayrinti: $("confirm-ayrinti-metin").textContent, etiket: $("t-confirm-ayrinti").textContent,
+    sinif: $("confirm-body").className, serit: $("confirm-body").querySelectorAll(".strip").map((e) => e.textContent) });
   CEVAP.kaldirma_veri_konumu = { konum: "C:\\ProgramData\\PEMF_System\\PEMF_GUI", diger: ["C:\\Users\\x\\AppData\\Roaming\\PEMF_GUI"] };
   await $("btn-uninstall").onclick(); await bekle(); OUT.kaldir = G(); OUT.acilan = ACILAN.slice();
   // Ayrıntısız başka bir onay (önbellek temizliği) — önceki kaldırma sorusunun ayrıntısı TAŞINMAZ
@@ -63,7 +65,9 @@ def test_KRITIK_UX064_kaldirma_sorusunda_YOL_ana_metinde_YOK_ayrintida_GERCEK_ko
     k = out["kaldir"]
     for yol in ("PEMF_System", "PEMF_GUI", "ProgramData", "PROGRAMDATA", "APPDATA", "AppData"):
         assert yol not in k["govde"], f"UX-064: kaldırma sorusunun ANA metninde yol var ({yol}): {k['govde']!r}"
-    assert x["uninBody"].split("\n")[0] in k["govde"], "ana metin (silinen / korunan ayrımı) değişmemeli"
+    assert k["govde"] == x["uninBody"], "ana metin (silinen / korunan ayrımı) değişmemeli"
+    # TG2d (PDF 134): "kayıtlarınız SİLİNMEZ" satırı — yalnız o — çerçeveli şeritte öne çıkar
+    assert (k["sinif"], k["serit"]) == ("lines", [x["uninBody"].split("\n")[1]]), k
     assert k["ayrintiGorunur"] and not k["ayrintiAcik"], f"Ayrıntı yok ya da açık başlıyor: {k}"
     assert (
         "C:\\ProgramData\\PEMF_System\\PEMF_GUI" in k["ayrinti"]
@@ -73,6 +77,7 @@ def test_KRITIK_UX064_kaldirma_sorusunda_YOL_ana_metinde_YOK_ayrintida_GERCEK_ko
     assert out["acilan"] == [["confirm", "confirm-no"]], "odak güvenli varsayılanda (Vazgeç) kalmalı"
     b = out["baska"]
     assert not b["ayrintiGorunur"] and b["ayrinti"] == "", f"ayrıntısız onay penceresinde önceki ayrıntı göründü: {b}"
+    assert (b["govde"], b["sinif"], b["serit"]) == ("Govde", "", []), f"önceki sorunun şeridi taşındı: {b}"
 
 
 def test_UX064_katalog_ANA_metin_yolsuz_AYRINTI_yer_tutuculu():

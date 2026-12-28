@@ -94,7 +94,7 @@ def test_KRITIK_DK4_boyutlar_ARKA_PLAN_komutundan_uc_kalem_TR_ve_EN(tmp_path):
     for dil, beklenen in (
         (
             "tr",
-            ("Depolama", "Uygulama: 1.50 GB", "Modeller: 3.89 GB", "İndirme önbelleği: 5.11 GB", "Önbelleği temizle"),
+            ("Depolama", "Uygulama: 1,50 GB", "Modeller: 3,89 GB", "İndirme önbelleği: 5,11 GB", "Önbelleği temizle"),
         ),
         ("en", ("Storage", "App: 1.50 GB", "Models: 3.89 GB", "Download cache: 5.11 GB", "Clear cache")),
     ):
@@ -133,10 +133,10 @@ def test_KRITIK_DK4_temizle_ONAYLA_sorar_internet_der_KILIT_reddini_gosterir_mes
     temizle = [x for x in c["cagri"] if x[0] == "onbellegi_temizle"]
     assert temizle[0] == ["onbellegi_temizle", {"manifestRaw": "{}"}], temizle
     # istem 110 R1: meşgulken tıklama SESSİZ değil — neden iletisi (onay açılmaz), sonra temizlik bildirimi
-    assert c["bildirim1"][-1] == "Önbellek temizlendi: 1.00 GB boşaldı." and c["bildirim1"][0].startswith(
+    assert c["bildirim1"][-1] == "Önbellek temizlendi: 1,00 GB boşaldı." and c["bildirim1"][0].startswith(
         "Başka bir işlem"
     ), c["bildirim1"]
-    assert c["sonra"]["onb"] == "İndirme önbelleği: 1.00 GB" and c["sonra"]["busy"] is False, c["sonra"]
+    assert c["sonra"]["onb"] == "İndirme önbelleği: 1,00 GB" and c["sonra"]["busy"] is False, c["sonra"]
     assert c["hata"] == ["Error: Başka bir pencere kurulum yapıyor"] and c["red"]["busy"] is False, (
         c["hata"],
         c["red"],
@@ -205,11 +205,11 @@ def test_R241_DK_depolama_satiri_SILINEBILIR_miktari_gosterir_hepsi_korunuyorsa_
       console.log(JSON.stringify({{ a, b, c }}));
     """
     for dil, metin in (
-        ("tr", "İndirme önbelleği: 5.11 GB (silinebilir: 3.21 GB)"),
+        ("tr", "İndirme önbelleği: 5,11 GB (silinebilir: 3,21 GB)"),
         ("en", "Download cache: 5.11 GB (can be freed: 3.21 GB)"),
     ):
         r = _kos(senaryo, tmp_path, dil)
         assert r["a"]["onb"] == metin and r["a"]["dugme"] is False, r["a"]
         assert r["b"]["dugme"] is True and r["b"]["nedenGizli"] is False and r["b"]["pasif"] == "true", r["b"]
-        assert r["c"]["onb"] == ("İndirme önbelleği: 2.00 GB" if dil == "tr" else "Download cache: 2.00 GB"), r["c"]
+        assert r["c"]["onb"] == ("İndirme önbelleği: 2,00 GB" if dil == "tr" else "Download cache: 2.00 GB"), r["c"]
         assert r["c"]["dugme"] is False and r["c"]["nedenGizli"] is True, r["c"]

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""UX-065 — LISTE-243-TAMAM (Y563, sahip "bunlara da bakalım"): başlatıcı turkuaz, uygulama mavi-mordu; iki ayrı ürün gibi duruyordu.
+"""UX-065 — LISTE-243-TAMAM (Y563, sahip "bunlara da bakalım"): başlatıcı ile uygulama ayrı renkteydi; iki ayrı ürün gibi duruyordu.
 
 Tek kaynak uygulamanın `frontend/ui/src/theme/tokens.ts` belirteçleri. Başlatıcı düz HTML'dir (derleme adımı yok), belirteçleri içe aktaramaz;
 değerler `:root`ta YAZILIDIR ve bu dosya ikisini kilitler: uygulamanın rengi değişirse başlatıcı da değişene dek KIRMIZI.
   · eşitlik — her `:root` rengi adı belli bir belirteç; dosyada belirteç dışı renk ve tanımsız değişken yok
-  · karşıtlık — yazı ≥ 4,5 : 1, simge ≥ 3 : 1 (dolu düğmede beyaz yazı: UX-075 `primaryStrong`)
+  · karşıtlık — yazı ≥ 4,5 : 1, simge ≥ 3 : 1 (TG2d: dolu düğme `accent` + `onAccent`; `:root`ta yalnız renk belirteci durur)
 44 px hedefler ve "Ayarlar" paneli bu işte DEĞİŞMEZ (test_UX063_… / test_UX062_…)."""
 
 from __future__ import annotations
@@ -22,26 +22,28 @@ TOKENS = KOK / "frontend" / "ui" / "src" / "theme" / "tokens.ts"
 
 #: `:root` değişkeni → tokens.ts yolu. Belirteçsiz değişken eklenemez (aşağıdaki küme eşitliği).
 ESLEME = {
-    "bg": "colors.bg",
-    "bg2": "colors.bgAlt",
-    "surface": "colors.panel",
-    "surface2": "colors.panelSoft",
-    "line": "colors.border",
+    "bg": "colors.background",
+    "surface": "colors.surface",
+    "surface2": "colors.surfaceAlt",
+    "selected": "colors.surfaceSelected",
+    "line": "colors.line",
+    "control": "colors.controlLine",
     "fg": "colors.text",
-    "muted": "colors.textMuted",
-    "muted2": "colors.textSubtle",
-    "primary": "colors.primary",
-    "primary-strong": "colors.primaryStrong",
-    "primary-l": "gradients.primary.0",
-    "on-primary": "colors.white",
-    "ok": "colors.success",
-    "warn": "colors.warning",
-    "err": "colors.danger",
-    "err-l": "gradients.danger.0",
+    "muted": "colors.textSecondary",
+    "muted2": "colors.textTertiary",
+    "accent": "colors.accent",
+    "on-accent": "colors.onAccent",
+    "good": "colors.good",
+    "warn": "colors.warn",
+    "warn-soft": "colors.warnSoft",
+    "warn-line": "colors.warnLine",
+    "stop": "colors.stop",
+    "on-stop": "colors.onStop",
+    "danger": "colors.dangerText",
+    "danger-line": "colors.dangerLine",
+    "danger-soft": "colors.dangerSoft",
 }
-#: Renk olmayan ya da saydam türev değişkenler (saydam olanın üçlüsü de belirteçten — renk taraması denetler).
-DIGER = {"radius", "grid", "primary-glow"}
-ZEMINLER = ("bg", "bg2", "surface", "surface2")
+ZEMINLER = ("bg", "surface", "surface2", "selected")
 HEX = r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])"
 Renk = tuple[int, int, int]
 
@@ -53,21 +55,20 @@ def _uclu(hexli: str) -> Renk:
 
 
 def _belirtecler() -> dict[str, str]:
-    """tokens.ts → {"colors.bg": "#121827", "gradients.primary.0": "#6EA0FF", …} (yorumlar atılır)."""
+    """tokens.ts → {"colors.background": "#071A1C", …} (yorumlar atılır)."""
     ts = re.sub(r"/\*.*?\*/|//[^\n]*", "", TOKENS.read_text("utf-8"), flags=re.S)
     c: dict[str, str] = {}
     govde = re.search(r"export const colors = \{(.*?)\n\}", ts, re.S).group(1)
     for ad, deger in re.findall(rf'(\w+):\s*"({HEX})"', govde):
         c[f"colors.{ad}"] = deger
-    govde = re.search(r"export const gradients = \{(.*?)\n\}", ts, re.S).group(1)
-    for ad, bir, iki in re.findall(rf'(\w+):\s*\["({HEX})",\s*"({HEX})"\]', govde):
-        c[f"gradients.{ad}.0"], c[f"gradients.{ad}.1"] = bir, iki
     return c
 
 
-def _cam_uclusu() -> Renk:
-    m = re.search(r'export const glass = \{\s*bg: "rgba\((\d+),(\d+),(\d+),', TOKENS.read_text("utf-8"))
-    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+def _perde() -> str:
+    """Pencere arkasındaki perde (`colors.scrim`), CSS'teki yazımıyla: `rgba(2, 10, 11, 0.72)`."""
+    m = re.search(r'\bscrim: "rgba\(([\d.,\s]+)\)"', TOKENS.read_text("utf-8"))
+    assert m, "tokens.ts'te `colors.scrim` yok"
+    return "rgba(" + ", ".join(x.strip() for x in m.group(1).split(",")) + ")"
 
 
 def _yorumsuz() -> str:
@@ -109,17 +110,25 @@ def _kurallar() -> list[tuple[str, str]]:
 
 def test_KRITIK_UX065_kok_renkleri_uygulamanin_BELIRTECLERIDIR():
     kok, bel = _kok_degiskenleri(), _belirtecler()
-    assert set(kok) == set(ESLEME) | DIGER, (
-        f"UX-065: `:root`ta belirteçle eşlenmemiş / eksik değişken: {sorted(set(kok) ^ (set(ESLEME) | DIGER))}"
+    assert set(kok) == set(ESLEME), (
+        f"UX-065: `:root`ta belirteçle eşlenmemiş / eksik değişken: {sorted(set(kok) ^ set(ESLEME))}"
     )
-    farkli = {a: (kok[a], f"{y} = {bel[y]}") for a, y in ESLEME.items() if kok[a].strip().lower() != bel[y].lower()}
+    farkli = {
+        a: (kok[a], f"{y} = {bel.get(y, 'belirteç yok')}")
+        for a, y in ESLEME.items()
+        if kok[a].strip().lower() != bel.get(y, "").lower()
+    }
     assert not farkli, f"UX-065: başlatıcı rengi uygulamanın belirtecinden ayrıldı (tokens.ts tek kaynak): {farkli}"
 
 
 def test_KRITIK_UX065_dosyada_BELIRTEC_DISI_renk_yok():
-    """Sabit yazılmış renk (saydam vurgu, svg çizgisi, JS'in ürettiği simge) de aynı paletten; siyah yalnız gölge / perde."""
-    izinli = {_uclu(h) for h in _belirtecler().values()} | {_cam_uclusu(), (0, 0, 0)}
+    """Sabit yazılmış renk (svg çizgisi, JS'in ürettiği simge) de aynı paletten; saydam renk yalnız pencere perdesi (`colors.scrim`)."""
     h = _yorumsuz()
+    assert h.count("rgba(") == 1, "saydam renk yalnız pencere perdesinde"
+    assert f"background: {_perde()};" in " ".join(g for s, g in _kurallar() if s == ".overlay"), (
+        "perde belirteçten ayrıldı"
+    )
+    izinli = {_uclu(h) for h in _belirtecler().values()} | {_uclu("#020A0B")}
     kullanilan = {m: _uclu(m) for m in re.findall(rf"(?<!&){HEX}", h)}
     for m in re.finditer(r"rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)", h):
         kullanilan[m.group(0)] = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
@@ -140,10 +149,7 @@ def test_UX065_TANIMSIZ_renk_degiskeni_yok():
 
 #: Yalnız belli bir zeminde duran yazı (ötekiler dört zeminin HEPSİNDE okunur olmalı).
 ZEMINI_BELLI = {
-    ".card .meta b .reqtag": ("surface",),
-    ".card .meta b .rmtag": ("surface",),
-    ".chip": ("bg", "bg2"),
-    ".mbtn.danger:hover": ("surface",),
+    ".btn:disabled": ("bg",),
 }
 
 
@@ -174,53 +180,24 @@ def test_KRITIK_UX065_yazi_KARSITLIGI_4_5_simge_3():
             dusuk.append(f"{secici}: --{ad.group(1)} {en_az:.2f} < {esik}")
     assert sayi >= 40, f"yalnız {sayi} yazı kuralı okundu — düzenek kör"
     assert not dusuk, "UX-065: okunaksız yazı / simge:\n  " + "\n  ".join(dusuk)
-    assert re.search(r'id="gunc-hata"[^>]*color:var\(--err-l\)', d.ham()), "güncelleme hatası koyu kırmızı yazıyla"
+    assert re.search(r'id="gunc-hata"[^>]*color:var\(--danger\)', d.ham()), (
+        "güncelleme hatası hata yazısı renginde değil"
+    )
     assert set(kok)  # kök okundu
 
 
-#: INC-C-34 (9) TD-7: saydam (`opacity`) YAZI → miras aldığı renk. Yeni saydam kural burada ya da `SAYDAM_YAZISIZ`da sayılmadan eklenemez.
-SAYDAM_YAZI = {
-    ".storage-neden": "muted",
-    ".gunc-adimlar li.tamam": "fg",
-    ".gunc-adimlar li.bekliyor": "fg",
-    "#notice .onay-not": "muted",
-}
-#: INC-C-35 (8) TD-3: yazının GERÇEK zemini sayfa değilse — `#notice` kutusu `--surface` (sayfa zemininde ölçmek .55 saydamlığı geçiriyordu).
-SAYDAM_ZEMIN = {"#notice .onay-not": "surface"}
-#: Yazı taşımayan kutu / simge ve etkisiz denetim (WCAG 1.4.3 devre dışı denetimi kapsamaz).
-SAYDAM_YAZISIZ = {
-    ".card .box svg", ".card.sel .box svg", ".card.core .box",
-    ".btn:disabled", ".link:disabled", ".ctlbtn:disabled", '.link[aria-disabled="true"]', ".remember.off",
-}  # fmt: skip
+SAYDAM = r"(?<![\w-])opacity\s*[:=]\s*[\"']?([\d.]+)"
 
 
-def test_KRITIK_INC_C34_SAYDAM_yazi_da_4_5():
-    """Karşıtlık testi `opacity`yi okumuyordu: güncelleme adımlarında bekleyen adım (.45) 4,2 : 1, hata ayrıntısı (.72) 4,2 : 1 iken yeşildi.
-    Saydam yazı da sayfa zemininde (`bg` … `bg2`; hata kutusunda üstündeki kırmızı tonla) ≥ 4,5 : 1."""
-    saydam = {}
-    for secici, govde in _kurallar():
-        m = re.search(r"(?<![\w-])opacity:\s*([\d.]+)", govde)
-        if m and secici not in ("from", "to") and "@keyframes" not in secici:
-            saydam[secici] = float(m.group(1))
-    assert set(saydam) == set(SAYDAM_YAZI) | SAYDAM_YAZISIZ, (
-        f"sınıflanmamış / artık olmayan saydam kural: {sorted(set(saydam) ^ (set(SAYDAM_YAZI) | SAYDAM_YAZISIZ))}"
-    )
-    satir_ici = [float(x) for x in re.findall(r'<p[^>]*style="[^"]*opacity:([\d.]+)', _yorumsuz())]
-    assert len(satir_ici) == 2, f"satır içi saydam yazı sayısı değişti: {satir_ici}"
-    olcum = [(s, saydam[s], _renk(r)) for s, r in SAYDAM_YAZI.items()] + [("<p>", o, _renk("fg")) for o in satir_ici]
-    dusuk = {}
-    for secici, o, yazi in olcum:
-        zeminler = [_renk(SAYDAM_ZEMIN[secici])] if secici in SAYDAM_ZEMIN else [_renk("bg"), _renk("bg2")]
-        if secici.startswith("#error"):
-            zeminler = [_bindir(_renk("err"), 0.06, z) for z in zeminler]
-        en_az = min(_karsitlik(_bindir(yazi, o, z), z) for z in zeminler)
-        if en_az < 4.5:
-            dusuk[secici] = round(en_az, 2)
-    assert not dusuk, f"UX-065: saydamlık yazıyı okunaksız yapıyor (≥ 4,5 : 1 olmalı): {dusuk}"
-    kutu = " ".join(g for s, g in _kurallar() if "#notice" in s.split(", "))
-    assert "background: var(--surface)" in kutu and "color: var(--muted)" in kutu, (
-        f"SAYDAM_ZEMIN eşlemesi bayat: {kutu}"
-    )
+def test_KRITIK_INC_C34_TG2d_SAYDAM_yazi_YOK():
+    """INC-C-34 (9) TD-7: karşıtlık testi `opacity`yi okumaz — bekleyen adım (.45) 4,2 : 1 iken yeşildi. TG2d: soluk yazı saydamlıkla değil
+    kendi belirteciyle (`--muted`, `--muted2`) yazılır; saydam kural, satır içi biçem ve betikten verilen saydamlık hiç yoktur → yukarıdaki
+    karşıtlık ölçümü her yazıyı gerçekten görür. (Çizimdeki `stroke-opacity` / `fill-opacity` yazı değildir.)"""
+    assert re.findall(SAYDAM, "a{opacity: .45} x.style.opacity = \"0.7\"") == [".45", "0.7"], "tarama kör"
+    assert "stroke-opacity" in _css() and not re.findall(SAYDAM, "stroke-opacity: 0.75"), "tarama aşırı"
+    metin = re.sub(r"(?m)^\s*//.*$", "", _yorumsuz())  # betikteki satır yorumları eski biçemi anar
+    bulunan = [m.group(0) for m in re.finditer(SAYDAM, metin)]
+    assert not bulunan, f"saydam yazı: soluk ton belirteçten gelmeli: {bulunan}"
 
 
 #: Renk adları / işlevleri: bildirim değerinde bunlardan biri varsa belirteç dışı renktir (`transparent`, `currentColor`, `none` serbest).
@@ -234,16 +211,19 @@ ADLI_RENK = re.compile(
 def test_KRITIK_INC_C34_ADLI_renk_ve_hsl_de_yok():
     """TD-7'nin öteki kör noktası: renk taraması yalnız `#…` ve `rgb()` görüyordu; `background: white` / `hsl(…)` yeşil geçerdi."""
     assert all(ADLI_RENK.search(x) for x in ("1px solid orange", "hsl(210 50% 40%)", "white", "darkblue")), "tarama kör"
-    assert not any(ADLI_RENK.search(x) for x in ("var(--on-primary)", "transparent", "nowrap", "currentColor")), (
+    assert not any(ADLI_RENK.search(x) for x in ("var(--on-accent)", "transparent", "nowrap", "currentColor")), (
         "tarama aşırı"
     )
     bildirimler = [b for _, g in _kurallar() for b in g.split(";")]
     bildirimler += [b for s in re.findall(r'style="([^"]*)"', _yorumsuz()) for b in s.split(";")]
     bildirimler += [": ".join(x) for x in re.findall(r'\.style\.(\w+)\s*=\s*"([^"]*)"', _yorumsuz())]
     # INC-C-35 (8) TD-5: SVG simgelerinin öznitelik renkleri (`fill="white"`) — başlatıcının bütün simgeleri satır içi SVG
-    simge = [": ".join(x) for x in re.findall(r'\b(fill|stroke)="([^"]*)"', _yorumsuz())]
-    assert len(simge) > 20, f"yalnız {len(simge)} SVG özniteliği okundu — düzenek kör"
-    bildirimler += simge
+    # (TG2d: simgeler rengi `.icon` kuralından alır; elle renk yazılırsa burada görünür).
+    oznitelik = r'\b(fill|stroke)="([^"]*)"'
+    assert re.findall(oznitelik, '<path fill="white"/>') == [("fill", "white")] and _yorumsuz().count("<svg") > 20, (
+        "kör"
+    )
+    bildirimler += [": ".join(x) for x in re.findall(oznitelik, _yorumsuz())]
     renkli = [
         b.strip()
         for b in bildirimler
@@ -254,20 +234,38 @@ def test_KRITIK_INC_C34_ADLI_renk_ve_hsl_de_yok():
     assert not yabanci, f"UX-065: belirteç yerine adlı renk / hsl: {yabanci}"
 
 
-@pytest.mark.parametrize("secici", [".btn", ".ctlbtn.primary", ".mbtn.primary", ".seg button.on", ".gstep .num"])
-def test_KRITIK_UX065_dolu_dugme_UYGULAMANIN_ana_dugmesi(secici):
-    """Uygulamanın dolu düğmesi: `primaryStrong` zemin + beyaz yazı (UX-075, 5,4 : 1); başlatıcıda koyu yazılı turkuazdı."""
+@pytest.mark.parametrize(
+    ("secici", "zemin", "yazi"),
+    [
+        (".btn", "accent", "on-accent"),
+        (".ctlbtn.primary", "accent", "on-accent"),
+        (".mbtn.primary", "accent", "on-accent"),
+        (".gstep .num", "accent", "on-accent"),
+        (".seg button.on", "selected", "fg"),
+        (".mbtn.danger", "stop", "on-stop"),
+    ],
+)
+def test_KRITIK_UX065_dolu_dugme_UYGULAMANIN_ana_dugmesi(secici, zemin, yazi):
+    """Uygulamadaki roller (Y784): asıl düğme `accent` + koyu yazı · seçili parça `surfaceSelected` · geri alınamaz silme `stop` + beyaz."""
     govde = " ".join(g for s, g in _kurallar() if s == secici)
-    assert re.search(r"background:\s*var\(--primary-strong\)", govde), f"{secici}: zemin primaryStrong değil: {govde!r}"
-    assert re.search(r"(?<![\w-])color:\s*var\(--on-primary\)", govde), f"{secici}: yazı beyaz değil: {govde!r}"
+    assert re.search(rf"background:\s*var\(--{zemin}\)", govde), f"{secici}: zemin {zemin} değil: {govde!r}"
+    assert re.search(rf"(?<![\w-])color:\s*var\(--{yazi}\)", govde), f"{secici}: yazı {yazi} değil: {govde!r}"
 
 
 @pytest.mark.parametrize(
-    "secici", [".card .box", "#notice .bgbtn.onay-evet", "#notice .bgbtn:focus-visible", ".pw-toggle:focus-visible"]
+    "secici",
+    [
+        ".card .box",
+        ".remember input",
+        ".field input",
+        ".ctlbtn, .nbtn, .mbtn, .bgbtn",
+        "#notice .bgbtn:focus-visible",
+        ".pw-toggle:focus-visible",
+    ],
 )
 def test_UX065_anlam_tasiyan_CERCEVE_gorunur(secici):
-    """Anlamı yalnız çerçevesinde olan öğe kart zemininde ≥ 3 : 1 (WCAG 1.4.11): seçili olmayan profil kutusu, onay kartının vurgulu
-    "Güncelle"si, klavye odağı. Koyu birincil (`--primary-strong`) kart zemininde 2,5 : 1 — çerçevede kullanılmaz."""
+    """Anlamı yalnız çerçevesinde olan öğe kart zemininde ≥ 3 : 1 (WCAG 1.4.11): seçili olmayan profil kutusu, giriş alanı, çerçeveli
+    düğme (onay kartının "Güncelle"si de), klavye odağı. Süs çizgisi (`--line`) bunlarda kullanılmaz."""
     govde = " ".join(g for s, g in _kurallar() if s == secici)
-    ad = re.search(r"(?:border|border-color|outline):\s*(?:2px solid )?var\(--([\w-]+)\)", govde).group(1)
+    ad = re.search(r"(?:border|border-color|outline):\s*(?:\d+px solid )?var\(--([\w-]+)\)", govde).group(1)
     assert _karsitlik(_renk(ad), _renk("surface")) >= 3.0, f"{secici}: çerçeve soluk: --{ad}"

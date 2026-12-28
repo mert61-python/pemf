@@ -638,7 +638,10 @@ def test_KRITIK_INC_C35_dil_DEGISINCE_indirme_kartinin_DUGMELERI_ve_ALT_satiri_d
     x, y = _katalog(once), _katalog(sonra)
     assert out["once"]["alt"].startswith(x["updateWhat"]) and x["updateWhat"] != y["updateWhat"], f"düzenek: {out}"
     _duraklatildi_mi(out["duraklatildi"], y)
-    assert out["duraklatildi"]["alt"] == out["once"]["alt"].replace(x["updateWhat"], y["updateWhat"]), (
+    ayirici = {"tr": ",", "en": "."}  # TG2d: ondalık ayırıcı da seçili dilde
+    assert ayirici[once] in out["once"]["alt"].split("/")[1], f"düzenek: {out}"
+    beklenen = out["once"]["alt"].replace(x["updateWhat"], y["updateWhat"]).replace(ayirici[once], ayirici[sonra])
+    assert out["duraklatildi"]["alt"] == beklenen, (
         f"INC-C-35 (6): duraklatılmış kartın alt satırı eski dilde kaldı: {out}"
     )
     assert [out["suruyor"][k]["etiket"] for k in ("devam", "iptal")] == [x["bgPause"], x["bgCancel"]], (
