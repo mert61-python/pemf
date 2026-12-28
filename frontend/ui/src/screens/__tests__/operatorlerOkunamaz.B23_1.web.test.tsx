@@ -183,9 +183,9 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
   it("KRİTİK (A-61, /operators 503): kimliksiz hasta ekleme isteği GİTMEZ, operatör seçmesi söylenir", async () => {
     ag.operatorler = 503;
     await kur("veterinarian", A, IKI_HEKIM, {}, ["hasta"]);
-    await s.metneTikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kayıt");
     await s.yaz("Hasta adı", "YeniKedi");
-    await s.yaz("Hayvan türü", "Kedi");
+    await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
     expect(istekler("POST", "/patients")).toEqual([]);
     expect(mockToast.mock.calls.map((c) => c[0])).toContain(eklemeKimlikIstemiMetni());
@@ -220,7 +220,7 @@ describe("B2-3.1 — /operators okunamazsa kayıtlı operatörlü klinikte kimli
         ? { tum: "Tüm klinik hastaları", cubuk: "hasta-secim-cubugu", yol: "/patients/delete_bulk", alan: "patient_ids", kendi: ["p0"] }
         : { tum: "Tüm klinik seansları", cubuk: "gecmis-secim-cubugu", yol: "/history/delete_bulk", alan: "session_ids", kendi: [100] };
       await s.tikla(e.tum);
-      if (ekran === "hasta") await s.metneTikla("Seç");
+      if (ekran === "hasta") await s.tikla("Seç");
       else await s.tikla("Toplu seçim kipini aç veya kapat");
       await s.testIdTikla(`${e.cubuk}-tumunu`);
       await s.testIdTikla(`${e.cubuk}-sil`);
@@ -251,9 +251,9 @@ describe("B2-3.1 — KARŞIT (Kural 2): operatörsüz tek hekimli klinik kilitle
     const m = s.metin();
     for (const ad of ["HastaT", "HastaS", "SeansT", "SeansS", "OzetT", "OzetS"]) expect(m).toContain(ad);
     expect(istemSayisi()).toBe(0);
-    await s.metneTikla("Yeni Hasta Kayıt");
+    await s.tikla("Yeni Hasta Kayıt");
     await s.yaz("Hasta adı", "YeniKedi");
-    await s.yaz("Hayvan türü", "Kedi");
+    await s.testIdTikla("hasta-tur-kedi");
     await s.metneTikla("Kaydet");
     expect(istekler("POST", "/patients").length).toBe(1);
   });

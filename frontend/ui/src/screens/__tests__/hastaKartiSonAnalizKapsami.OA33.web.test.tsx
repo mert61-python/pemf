@@ -96,22 +96,28 @@ async function kur(mod: UserMode, oturum: string, sahip: string, baskasi: string
   await s.bosalt(10);
 }
 
-const kartMetni = () => document.querySelector(`[data-testid="hasta-son-analiz-${KIMLIK}"]`)?.textContent || "";
+/** Son analiz hastanın sayfasında: satıra basınca açılır. */
+async function kartMetni() {
+  await s.testIdTikla(`hasta-kart-${KIMLIK}`);
+  return document.querySelector('[data-testid="hasta-sayfasi-son-analiz"]')?.textContent || "";
+}
 
 it("KRİTİK O-A3.3 (hekim, 'Benim Hastalarım'): kendi hastasının kartında BAŞKA hekimin (daha yeni) analizi GÖRÜNMEZ", async () => {
   await kur("veterinarian", "dr.a@klinik.com", "dr.a@klinik.com", "dr.b@klinik.com");
-  expect(kartMetni()).toContain("KENDI-ANALIZIM"); // ARA: kart çizildi, kendi analizi var
-  expect(kartMetni()).not.toContain("BASKASININ-ANALIZI");
+  const metin = await kartMetni();
+  expect(metin).toContain("KENDI-ANALIZIM"); // ARA: sayfa açıldı, kendi analizi var
+  expect(metin).not.toContain("BASKASININ-ANALIZI");
 });
 
 it("KRİTİK O-A3.3 (ev sahibi — kapsam HEP 'mine'): kendi hayvanının kartında hekimin analiz özeti GÖRÜNMEZ", async () => {
   await kur("pet_owner", "sahip@ev.com", "sahip@ev.com", "dr.b@klinik.com");
-  expect(kartMetni()).toContain("KENDI-ANALIZIM");
-  expect(kartMetni()).not.toContain("BASKASININ-ANALIZI");
+  const metin = await kartMetni();
+  expect(metin).toContain("KENDI-ANALIZIM");
+  expect(metin).not.toContain("BASKASININ-ANALIZI");
 });
 
 it("KARŞIT O-A3.3: hekim 'Tüm Klinik'e geçince kart kliniğin EN YENİ analizini gösterir (A-01/A-28 açık model)", async () => {
   await kur("veterinarian", "dr.a@klinik.com", "dr.a@klinik.com", "dr.b@klinik.com");
   await s.tikla("Tüm klinik hastaları");
-  expect(kartMetni()).toContain("BASKASININ-ANALIZI");
+  expect(await kartMetni()).toContain("BASKASININ-ANALIZI");
 });

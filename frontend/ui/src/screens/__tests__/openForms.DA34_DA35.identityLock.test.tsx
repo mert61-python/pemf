@@ -43,6 +43,7 @@ import { acikFormVarMi } from "@/ogretici/acikForm";
 import { PatientScreen } from "@/screens/PatientScreen";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
 import { HASTA, ciftTikPayi } from "./hastaEkraniAparati";
+import { openPatient } from "./patientSheet";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 type Cizim = ReturnType<typeof render>;
@@ -70,6 +71,7 @@ describe("Hastalar formu — kilit / operatör değişimi (K-d51)", () => {
     return u;
   }
   async function duzenle(u: Cizim) {
+    await openPatient(u, "Mia");
     await bas(u.getByLabelText(T("hasta.liste.duzenleEtiketi", { name: "Mia" })));
     act(() => void fireEvent.changeText(u.getByLabelText(T(SAHIP)), "Ayşe Yılmaz"));
     expect([kutu(u, AD), kutu(u, SAHIP)]).toEqual(["Mia", "Ayşe Yılmaz"]);

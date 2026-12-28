@@ -9,11 +9,12 @@
  *   </Panel>
  *
  * Satıra basış ile sağdaki düğme AYRI hedeftir (düğme içinde düğme olmaz). Yer daralınca sağdaki düğme alta iner, ad kesilmez.
+ * Seçim kipinde `checked` verilir: satırın BÜTÜNÜ onay kutusudur, başına kutu gelir.
  * Uzun listede `FlatList` + `ItemSeparatorComponent={ListDivider}`. Yüklenirken `ListSkeleton`: dönen simge değil, gelecek satırların yeri.
  */
 import { Children, Fragment, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ChevronRight } from "lucide-react-native";
+import { Check, ChevronRight } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -52,17 +53,22 @@ export interface ListRowProps {
   /** Satır başka bir sayfa açıyor. */
   chevron?: boolean;
   selected?: boolean;
+  /** Seçim kipi: verilirse satır onay kutusu olur (işaretli / işaretsiz). */
+  checked?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
   testID?: string;
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, chevron, selected = false, onPress, accessibilityLabel, testID,
+  title, subtitle, icon, leading, meta, trailing, chevron, checked, selected = checked ?? false, onPress, accessibilityLabel, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
   const content = (
     <>
+      {checked === undefined ? null : (
+        <View style={[s.box, checked && s.boxChecked]}>{checked ? <Check color={colors.onAccent} size={s.boxIcon.width} strokeWidth={3} /> : null}</View>
+      )}
       {leading ?? (icon ? (
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
@@ -81,10 +87,10 @@ export function ListRow({
         <Pressable
           style={s.main}
           onPress={onPress}
-          accessibilityRole="button"
+          accessibilityRole={checked === undefined ? "button" : "checkbox"}
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={{ selected }}
-          aria-current={selected ? "true" : undefined}
+          accessibilityState={checked === undefined ? { selected } : { checked }}
+          aria-current={checked === undefined && selected ? "true" : undefined}
           testID={testID}
         >
           {content}
@@ -148,6 +154,17 @@ const createStyles = (d: Design) =>
       alignItems: "center",
       justifyContent: "center",
     },
+    box: {
+      width: d.control.icon + 3,
+      height: d.control.icon + 3,
+      borderRadius: 4,
+      borderWidth: 2,
+      borderColor: colors.controlLine,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    boxChecked: { backgroundColor: colors.accent, borderColor: colors.accent },
+    boxIcon: { width: d.type.small + 1 },
     slotSelected: { backgroundColor: colors.surface },
     slotIcon: { width: d.control.icon + 3 },
     text: { flex: 1, minWidth: 0, gap: 2 },

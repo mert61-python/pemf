@@ -43,7 +43,8 @@ import { act, fireEvent, render, waitFor, within } from "@testing-library/react-
 import React from "react";
 import i18n from "i18next";
 
-import { TreatmentHistoryScreen, gunGruplari, seansDegerOzeti, seansSureMetni } from "@/screens/TreatmentHistoryScreen";
+import { TreatmentHistoryScreen, gunGruplari } from "@/screens/TreatmentHistoryScreen";
+import { seansDegerOzeti, seansSureMetni } from "@/utils/seansSatiri";
 import { colors, rs, touch } from "@/theme/tokens";
 import { csvIndir, digerMenusunuAc, disaAktarMenusunuAc, notuDuzenle, pdfIndir } from "./gecmisEkraniAparati";
 import { stil } from "./hastaEkraniAparati";

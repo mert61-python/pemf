@@ -22,6 +22,8 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
   error?: string;
   /** Kutunun altındaki açıklama; hata varken yerini hataya bırakır. */
   hint?: string;
+  /** "isteğe bağlı": etiketin yanında ince yazar, ekran okuyucu ipucu olarak okur. */
+  optionalText?: string;
   icon?: ReactNode;
   /** Kutunun içinde sağda: parola göster, temizle. */
   right?: ReactNode;
@@ -32,13 +34,16 @@ export interface TextFieldProps extends Omit<TextInputProps, "style" | "placehol
 const NO_BROWSER_RING = Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null;
 
 export function TextField({
-  label, unit, error, hint, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, ...input
+  label, unit, error, hint, optionalText, icon, right, inputRef, accessibilityLabel, editable = true, multiline, onFocus, onBlur, ...input
 }: TextFieldProps) {
   const s = useDesignStyles(createStyles);
   const [focused, setFocused] = useState(false);
   return (
     <View style={s.field}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={s.label}>
+        {label}
+        {optionalText ? <Text style={s.optional}>{` (${optionalText})`}</Text> : null}
+      </Text>
       <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, error ? s.boxError : null, focused && s.boxFocused]}>
         {icon ? tintIcon(icon, colors.textTertiary, s.icon.width) : null}
         <TextInput
@@ -50,7 +55,7 @@ export function TextField({
           style={[s.input, multiline && s.inputTall, !editable && s.inputLocked, NO_BROWSER_RING]}
           placeholderTextColor={colors.textTertiary}
           accessibilityLabel={accessibilityLabel ?? (unit ? `${label} (${unit})` : label)}
-          accessibilityHint={error ?? hint}
+          accessibilityHint={error ?? hint ?? optionalText}
           onFocus={(e) => { setFocused(true); onFocus?.(e); }}
           onBlur={(e) => { setFocused(false); onBlur?.(e); }}
         />
@@ -71,6 +76,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     field: { gap: d.space.sm - 2, minWidth: 0 },
     label: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
+    optional: { color: colors.textTertiary, fontWeight: "400" },
     box: {
       flexDirection: "row",
       alignItems: "center",

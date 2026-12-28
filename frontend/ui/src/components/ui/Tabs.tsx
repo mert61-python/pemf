@@ -10,6 +10,8 @@ export interface TabItem<K extends string> {
   key: K;
   label: string;
   icon?: ReactNode;
+  /** Sesli okumada etiketten farklı ad; verilmezse etiket. */
+  accessibilityLabel?: string;
   testID?: string;
 }
 
@@ -18,7 +20,7 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
   const s = useDesignStyles(createStyles);
   return (
     <View style={s.bar} accessibilityRole="tablist" testID={testID}>
-      {items.map(({ key, label, icon, testID: id }) => {
+      {items.map(({ key, label, icon, accessibilityLabel, testID: id }) => {
         const selected = key === value;
         return (
           <Pressable
@@ -26,6 +28,7 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
             style={[s.tab, selected && s.tabSelected]}
             onPress={() => onChange(key)}
             accessibilityRole="tab"
+            accessibilityLabel={accessibilityLabel}
             accessibilityState={{ selected }}
             testID={id}
           >

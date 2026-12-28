@@ -34,6 +34,7 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 
 import { PatientScreen } from "@/screens/PatientScreen";
 import { ARASTIRMA, VET, type Kip } from "./hastaEkraniAparati";
+import { openPatient } from "./patientSheet";
 
 beforeAll(() => __bayrakTestiAyarla(true));
 afterAll(async () => {
@@ -53,6 +54,7 @@ it.each([
   mockGit.mockClear();
   const u = render(<PatientScreen />);
   await act(async () => {});
+  await openPatient(u, "Boncuk");
   fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Boncuk" })));
   expect(mockToast.mock.calls).toEqual([[beklenen(i18n.t(menu)), "success"]]);
   expect(mockGit.mock.calls).toEqual([["control"]]);

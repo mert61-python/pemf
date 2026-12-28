@@ -18,7 +18,7 @@
     "a3": "Türü tek dokunuşla seçin.",
     "a4": "Yaşı sayıyla yazın; yavru için \"ay\"ı seçin.",
     "a5": "Kaydet'e dokunun; hasta listeye eklenir.",
-    "a6": "Bu düğmeyle o hastaya seans başlatırsınız. Adına dokununca seansları ve yapay zekâ sonucu açılır.",
+    "a6": "Hastanın adına dokununca bilgileri, son seansları ve yapay zekâ sonucu açılır; seansı da oradan başlatırsınız.",
     "baslik": "Hasta ekleme",
     "ornekAd": "Mia (örnek)"
   },

@@ -58,6 +58,7 @@ import { TreatmentHistoryScreen, zatenSilinmisSeans } from "@/screens/TreatmentH
 import { baskaHekimSilmeMetni } from "@/utils/patientScope";
 import i18n from "i18next";
 import { aktifOperator, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperator } from "../../context/__tests__/operatorAparati";
+import { openPatientWeb } from "./patientSheetWeb";
 
 const A = "dr.a@klinik.com";
 const B = "dr.b@klinik.com";
@@ -109,12 +110,12 @@ const EKRAN = {
 } as const;
 
 let s: Sahne;
-/** Tekil sil: Hastalar'da düğme kartta; Seans Geçmişi'nde (SHP-10 / TEL-3) satırın "⋮" menüsünde → önce ⋮. */
+/** Tekil sil: Hastalar'da düğme hastanın sayfasında → önce satır; Seans Geçmişi'nde (SHP-10 / TEL-3) satırın "⋮" menüsünde → önce ⋮. */
 async function tekilSil(ekran: EkranAdi, ad: string) {
   if (ekran === "seans") {
     await s.tikla(i18n.t("seans.gecmis.digerIslemler", { ad: `Seans${ad}` }));
     await s.bosalt(2);
-  }
+  } else await openPatientWeb(s, `Hasta${ad}`);
   await s.tikla(EKRAN[ekran].tekilEtiket(ad));
 }
 let onaylar: string[];
@@ -171,7 +172,7 @@ async function kur(ekran: EkranAdi, mod: UserMode, oturum: string, operatorler: 
 }
 
 async function secimKipi(ekran: EkranAdi) {
-  if (ekran === "hasta") await s.metneTikla("Seç");
+  if (ekran === "hasta") await s.tikla("Seç");
   else await s.tikla("Toplu seçim kipini aç veya kapat");
 }
 

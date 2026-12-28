@@ -39,6 +39,7 @@ import type { UserMode } from "@/context/UserModeContext";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { PatientScreen } from "@/screens/PatientScreen";
 import type { RouteKey } from "@/types/domain";
+import { openPatient } from "./patientSheet";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 let nav: ReturnType<typeof useAppNav>;
@@ -64,7 +65,7 @@ const askida = () => {
   mockPost.mockImplementationOnce(() => new Promise((c) => { ver = c; }));
   return (v: unknown = { status: "success", patient_id: "p9" }) => act(async () => ver(v));
 };
-const duzenle = (u: Ekran, name: string) => bas(u.getByLabelText(T("hasta.liste.duzenleEtiketi", { name })));
+const duzenle = async (u: Ekran, name: string) => { await openPatient(u, name); await bas(u.getByLabelText(T("hasta.liste.duzenleEtiketi", { name }))); };
 const kaydet = (u: Ekran, yeni = false) => bas(u.getByText(T(yeni ? "ayarlar.kaydet" : "guncelleme.guncelle")));
 const sec = (p: SelectedPatient | null) => act(async () => nav.setSelectedPatient(p));
 const kimlik = async (u: Ekran, k: string) => { mockKimlik = k; u.rerender(<App />); await act(async () => {}); };
@@ -149,13 +150,15 @@ describe("H4-2.2 — yanıt GEÇ gelirse", () => {
     yaz(u, "hasta.form.kiloEtiketi", "5");
     const ver = askida();
     await kaydet(u);
+    await bas(u.getByText(T("ayarlar.iptal"))); // form açıkken liste kapalı: önce ondan çıkılır
     await duzenle(u, "Zeytin");
     yaz(u, "hasta.form.sahipEtiketi", "Veli");
     await ver();
     expect(u.getByLabelText(T(AD)).props.value).toBe("Zeytin");
     expect(u.getByLabelText(T("hasta.form.sahipEtiketi")).props.value).toBe("Veli");
     expect(mockToast).toHaveBeenCalledWith(T("hasta.form.guncellendi"), "success"); // Mia yine de kaydedildi
-    expect(u.getByTestId("hasta-liste").props.pointerEvents).toBe("auto");
+    await bas(u.getByText(T("ayarlar.iptal")));
+    expect(u.getByTestId("hasta-liste").props.pointerEvents).toBe("auto"); // dokunuş koruması yalnız kendi formu kapanınca başlar
   });
 
   it("KRİTİK SIRA: vazgeçilip YENİ form açıldıysa da kapanmaz", async () => {
@@ -252,19 +255,18 @@ describe("form", () => {
     expect(u.getByLabelText(T("hasta.form.kiloEtiketi")).props.value).toBe("5");
   });
 
-  it("KRİTİK BG92: 'Kaydet'ten sonra liste kısa süre dokunuş almaz (ikinci basış 'Sil'e gitmez); süre dolunca alır; başka yerde açık", async () => {
+  it("KRİTİK BG92: 'Kaydet'ten sonra liste kısa süre dokunuş almaz (ikinci basış altta kalan hastayı açmaz); süre dolunca alır; başka yerde açık", async () => {
     const u = await ciz(VET);
     expect(u.getByTestId("hasta-liste").props.pointerEvents).toBe("auto");
     await duzenle(u, "Mia");
     yaz(u, "hasta.form.kiloEtiketi", "5");
     jest.useFakeTimers();
     await kaydet(u);
-    const sil = () => bas(u.getByLabelText(T("hasta.liste.silEtiketi", { name: "Mia" })));
-    await sil();
-    expect(mockConfirm).not.toHaveBeenCalled();
+    await openPatient(u, "Mia");
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
     act(() => { jest.advanceTimersByTime(TAP_GUARD_MS); });
-    await sil();
-    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    await openPatient(u, "Mia");
+    expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();
   });
 });
 
@@ -296,20 +298,21 @@ describe("liste", () => {
     await bas(u.getByText(T("hasta.liste.sec")));
     expect(u.getByTestId("hasta-secim-h1")).toBeTruthy();
     mockListe = yabanci;
-    await duzenle(u, "Mia");
-    await kaydet(u); // liste yeniden okunur
+    mockConfirm.mockResolvedValueOnce(true);
+    await bas(u.getByTestId("hasta-secim-h1"));
+    await bas(u.getByTestId("hasta-secim-cubugu-sil")); // liste yeniden okunur
     expect(u.queryByText(T("hasta.liste.secimiKapat"))).toBeNull();
   });
 
-  it("araştırma örneğinde hiçbir bilgi yoksa boş koyu şerit ÇİZİLMEZ; grup, not ya da kaydeden varsa çizilir; klinikte hep var", async () => {
+  it("araştırma örneğinde hiçbir bilgi yoksa boş koyu şerit ÇİZİLMEZ; grup ya da not varsa çizilir; klinikte hep var (kaydeden hekim adın altında)", async () => {
     const bos = { owner: "", vet_contact: "" };
     mockListe = [HASTA("e1", "Petri-1", bos), HASTA("e2", "Petri-2", { ...bos, owner: "Deney" }), HASTA("e3", "Petri-3", { ...bos, vet_contact: "24 saat" })];
     const u = await ciz(ARASTIRMA);
     const serit = (id: string) => u.queryByTestId(`hasta-bilgi-${id}`) !== null;
     expect(["e1", "e2", "e3"].map(serit)).toEqual([false, true, true]);
-    await bas(u.getByText(new RegExp(`^${T("hasta.sozluk.arastirma.tumKapsam")} \\(`))); // kaydeden hekim yazar
-    expect(serit("e1")).toBe(true);
-    expect(u.getAllByText(T("hasta.kart.kaydeden", { eposta: "a@x.com" })).length).toBe(3);
+    await bas(u.getByText(new RegExp(`^${T("hasta.sozluk.arastirma.tumKapsam")} \\(`))); // kaydeden hekim adın altında yazar
+    expect(serit("e1")).toBe(false);
+    expect(u.getAllByText(new RegExp(` · ${T("hasta.kart.kaydeden", { eposta: "a@x.com" })}$`)).length).toBe(3);
     u.unmount();
     mockListe = [HASTA("h1", "Mia", { ...bos, age: "", weight: "" })];
     const v = await ciz(VET);

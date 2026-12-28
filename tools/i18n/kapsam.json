@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 140,
-   "dosyaSayisi": 61
+   "dosyaSayisi": 65
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -190,7 +190,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 17
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -626,6 +626,50 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/species.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useSidePanel.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/ListToolbar.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/ui/EmptyState.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
   "frontend/ui/src/components/ui/Notice.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -644,7 +688,22 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "calc(100vh - 150px)",
+     "gerekce": "CSS değeri — metin değil",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{controlLine}} transparent",
+     "gerekce": "CSS değeri — metin değil",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": ""
   },
@@ -2233,9 +2292,39 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "{{frequency_hz}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı",
+     "turler": [
+      "dizi"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "UX-024 (Y562, R243 D:G5b-4b) yeni dosya — hasta sayfası (metinler katalogdan)"
+  },
+  "frontend/ui/src/components/domain/SpeciesIcon.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PatientForm.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/components/domain/ObservationNotesModal.tsx": {
    "yuzey": "arayuz",
@@ -6976,7 +7065,15 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "{{frequency_hz}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı (değer özeti, TreatmentHistoryScreen'den taşındı)",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "R243 D:G5b-4b yeni dosya — Seans Geçmişi satır yardımcıları TreatmentHistoryScreen'den taşındı (kullanıcı metni yok; durum anahtar haritası)"
   },

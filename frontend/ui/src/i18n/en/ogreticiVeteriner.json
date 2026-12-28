@@ -18,7 +18,7 @@
     "a3": "Choose the species with one tap.",
     "a4": "Enter the age as a number; choose \"months\" for a kitten.",
     "a5": "Tap Save; the patient is added to the list.",
-    "a6": "This button starts a session for that patient. Tap the name to see sessions and the AI result.",
+    "a6": "Tap the patient's name to see details, recent sessions and the AI result; you start a session there too.",
     "baslik": "Adding a patient",
     "ornekAd": "Mia (sample)"
   },

@@ -95,7 +95,8 @@ async function metin(ekran: EkranAdi, mod: UserMode): Promise<string> {
   );
   await s.ilerlet(50);
   await s.bosalt(10);
-  return document.body.textContent || "";
+  // Telefonda araç düğmeleri yalnız simge: adları (aria-label) da ekranın metnidir.
+  return [document.body.textContent, ...[...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))].join("\n");
 }
 
 // [ekran, veteriner metni (AYNEN kalmalı), araştırma metni]

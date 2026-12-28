@@ -80,6 +80,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { AuthGate } from "@/PemfApp";
 import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { dropHeldForm } from "@/utils/heldPatientForm";
+import { openPatient } from "../screens/__tests__/patientSheet";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const NEDEN = "giris-oturum-bitti";
@@ -96,6 +97,7 @@ const kur = async () => { const u = render(<Agac />); await act(async () => {});
 const yarimForm = async (u: Ekran) => {
   await gir(u);
   await act(async () => { mockGit("patients"); });
+  await openPatient(u, "Mia");
   await act(async () => void fireEvent.press(u.getByLabelText(T("hasta.liste.duzenleEtiketi", { name: "Mia" }))));
   act(() => void fireEvent.changeText(u.getByLabelText(T("hasta.form.sahipEtiketi")), "Ayşe"));
   expect(form(u)).toEqual(["Mia", "Ayşe"]);

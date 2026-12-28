@@ -76,7 +76,7 @@ const V2: Bolum = {
     },
     { id: "v2.a3", ekran: "patients", acan: "v2.a1", hedef: "hasta-tur-kedi", metin: () => i18n.t("ogreticiVeteriner.v2.a3"), beklenen: "hedef" },
     {
-      id: "v2.a4", ekran: "patients", acan: "v2.a1", hedef: { kapsayan: ["hasta-yas-birimi-ay"] },
+      id: "v2.a4", ekran: "patients", acan: "v2.a1", hedef: { kapsayan: [{ ad: () => i18n.t("hasta.form.yasEtiketi") }, "hasta-yas-birimi-ay"] },
       metin: () => i18n.t("ogreticiVeteriner.v2.a4"), beklenen: "ileri",
     },
     {
@@ -86,8 +86,7 @@ const V2: Bolum = {
     },
     {
       id: "v2.a6", ekran: "patients", metin: () => i18n.t("ogreticiVeteriner.v2.a6"), beklenen: "ileri",
-      hedef: { ad: () => i18n.t("hasta.liste.seansBaslatEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
-      goster: [{ ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) }],
+      hedef: { ad: () => i18n.t("hasta.sayfa.acEtiketi", { name: tanitimDeposu.durum().hastalar[0]?.name }) },
     },
   ],
 };

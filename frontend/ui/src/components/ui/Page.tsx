@@ -6,30 +6,40 @@
  *   <Page side={<ResultPanel … />}>…</Page>                 // sağda 440 px sütun; yer yoksa altta tek sütun
  *   <Page width="reading">…</Page>                          // form / ayar: satırlar 900 px'i geçmez
  *
+ *   <Page side={…} stickySide>…uzun liste…</Page>           // liste kayarken sağ sütun ekranda kalır (web)
+ *
  * Kenar boşluğu, kaydırma ve ACİL DURDUR kabuğundur (`AppShell`): Page içeriğin genişliğini kabuğun ÖLÇTÜĞÜ alandan okur.
  */
 import { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 
 export interface PageProps {
   children: ReactNode;
-  /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. */
+  /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. Sonradan açılacaksa kapalıyken `null` verin: açılınca soldaki liste yeniden kurulmaz. */
   side?: ReactNode;
   /** Tek sütuna inince yan sütun ÜSTTE mi (ör. açılan form)? Varsayılan altta. */
   sideFirst?: boolean;
+  /** Solda uzun liste varsa: basılan satırın bilgisi, liste aşağı kaydırılmışken de görünsün. Sığmayan sütun kendi içinde kayar. */
+  stickySide?: boolean;
   width?: "full" | "reading";
   testID?: string;
 }
 
-export function Page({ children, side, sideFirst, width = "full", testID }: PageProps) {
+export function Page({ children, side, sideFirst, stickySide, width = "full", testID }: PageProps) {
   const s = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
-  if (!side) return <View style={[s.page, width === "reading" && s.reading]} testID={testID}>{children}</View>;
+  if (side === undefined) return <View style={[s.page, width === "reading" && s.reading]} testID={testID}>{children}</View>;
   const beside = contentWidth >= SIDE_BY_SIDE_MIN;
-  const aside = <View style={beside ? s.side : s.stacked} testID={testID ? `${testID}-side` : undefined}>{side}</View>;
+  const sticky = beside && stickySide && Platform.OS === "web";
+  const aside = side === null ? null : (
+    <View style={beside ? [s.side, sticky && s.sideTall] : s.stacked} testID={testID ? `${testID}-side` : undefined}>
+      {sticky ? <View style={STICKY}>{side}</View> : side}
+    </View>
+  );
   return (
     <View style={[s.page, beside && s.columns]} testID={testID}>
       {!beside && sideFirst ? aside : null}
@@ -39,6 +49,11 @@ export function Page({ children, side, sideFirst, width = "full", testID }: Page
   );
 }
 
+/** Üst çubuk ile kaydırma alanının üst ve alt boşluğu düşülür: sütunun dibi ekranda kalır, sayfa onun yüzünden ayrıca kaymaz. */
+const STICKY = {
+  position: "sticky", top: 0, maxHeight: "calc(100vh - 150px)", overflowY: "auto", scrollbarWidth: "thin", scrollbarColor: `${colors.controlLine} transparent`,
+} as unknown as ViewStyle;
+
 const createStyles = (d: Design) =>
   StyleSheet.create({
     page: { width: "100%", maxWidth: d.layout.max, alignSelf: "center", gap: d.layout.gap },
@@ -47,5 +62,6 @@ const createStyles = (d: Design) =>
     columns: { flexDirection: "row", alignItems: "flex-start" },
     main: { flex: 1, minWidth: 0, gap: d.layout.gap },
     side: { width: d.layout.side, maxWidth: "45%", gap: d.layout.gap },
+    sideTall: { alignSelf: "stretch" },
     stacked: { gap: d.layout.gap },
   });

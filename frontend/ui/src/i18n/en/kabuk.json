@@ -144,6 +144,8 @@
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",
     "gizliSayisi_other": "{{count}} records are not on screen — they can't be selected",
+    "onayNotu": "You will be asked once more before anything is deleted.",
+    "secilenler": "Selected",
     "seciliSayisi_one": "{{count}} record selected",
     "seciliSayisi_other": "{{count}} records selected",
     "seciliSil": "Delete Selected",
