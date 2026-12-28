@@ -52,6 +52,19 @@ it("KRİTİK (telefon): arama ve simge düğmesi önce, sekmeler altta; düğmen
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+it("KRİTİK: çok dar içerikte (320 px telefon) arama kendi satırında durur; düğmelerin yanında ezilmez", () => {
+  const together = (width: number) => {
+    const u = draw(width);
+    interface Node { type: unknown; props: { style?: unknown; testID?: string }; findAll: (f: (x: Node) => boolean) => Node[] }
+    const has = (n: Node, id: string) => n.findAll((x) => x.props.testID === id).length > 0;
+    const rows = u.UNSAFE_root.findAll((n: Node) => typeof n.type === "string" && style(n).flexDirection === "row" && has(n, "ara") && has(n, "ekle"));
+    expect([u.queryByTestId("ara") !== null, u.queryByTestId("ekle") !== null]).toEqual([true, true]);
+    u.unmount();
+    return rows.length > 0;
+  };
+  expect([together(299), together(300)]).toEqual([false, true]);
+});
+
 it("yan çevrik telefon: sekmeler başta, hepsi tek satırda; düğmeler yalnız simge. Yan yana düzenin sığdığı genişlikte yazı geri gelir", () => {
   mockLandscape = true;
   for (const [width, words] of [[TOOLBAR_COMPACT, false], [SIDE_BY_SIDE_MIN - 1, false], [SIDE_BY_SIDE_MIN, true]] as const) {

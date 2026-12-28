@@ -135,11 +135,11 @@ export function Button({
     >
       {loading ? <ActivityIndicator color={color} size="small" /> : icon ? <View style={s.icon}>{tintIcon(icon, color, s.iconBox.width)}</View> : null}
       {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
-          ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
+          ikinci satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok, yoksa üçüncü satır kesilirdi. */}
       <Text
         key={fontScaleKey}
         style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
-        numberOfLines={2}
+        numberOfLines={Platform.OS === "web" ? undefined : 2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
       >

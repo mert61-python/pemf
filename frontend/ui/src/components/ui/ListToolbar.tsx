@@ -21,6 +21,8 @@ import { colors, radius } from "@/theme/tokens";
 
 /** Bundan dar içerikte yazılı düğmeler aramanın yanına sığmaz. */
 export const TOOLBAR_COMPACT = 600;
+/** Bundan dar içerikte (320 px telefon) simge düğmelerinin yanında arama ezilir: arama kendi satırında. */
+const TOOLBAR_NARROW = 300;
 
 /** Yan çevrik telefon: satır geniş ama ekran kısa → liste iki sütun, araç satırı tek satır (s. 162). */
 export function useLandscapeList(): boolean {
@@ -30,12 +32,17 @@ export function useLandscapeList(): boolean {
 
 export function ListToolbar({ sections, tabs, search, actions }: { sections?: ReactNode; tabs?: ReactNode; search?: ReactNode; actions?: ReactNode }) {
   const s = useDesignStyles(createStyles);
-  const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
-  if (!compact) return <View style={[s.row, s.wrap]}>{sections}{tabs}{search}{actions}</View>;
+  const { contentWidth } = useResponsive();
+  if (contentWidth >= TOOLBAR_COMPACT) return <View style={[s.row, s.wrap]}>{sections}{tabs}{search}{actions}</View>;
   return (
     <View style={s.stack}>
       {sections}
-      {search || actions ? <View style={s.row}>{search}{actions}</View> : null}
+      {contentWidth < TOOLBAR_NARROW && search && actions ? (
+        <>
+          <View style={s.row}>{search}</View>
+          <View style={s.row}>{actions}</View>
+        </>
+      ) : search || actions ? <View style={s.row}>{search}{actions}</View> : null}
       {tabs}
     </View>
   );

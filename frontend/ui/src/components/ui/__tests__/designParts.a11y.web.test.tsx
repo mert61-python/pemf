@@ -43,6 +43,13 @@ it("uzun formun düğme şeridi (`pinFooter`) görünen alanın dibine yapışı
   expect(strip("save").position).toBe("relative");
 });
 
+it("KRİTİK: uzun düğme yazısı tarayıcıda satır sınırıyla kesilmez (tarayıcı yazıyı küçültmez): gerekirse üçüncü satıra iner", async () => {
+  await s.ciz(<Button label="Veteriner için rapor kaydet" testID="long" />);
+  const label = [...document.querySelectorAll('[data-testid="long"] *')].find((e) => e.textContent === "Veteriner için rapor kaydet" && e.children.length === 0)!;
+  const { textOverflow, overflowX } = getComputedStyle(label);
+  expect([textOverflow, overflowX]).toEqual(["", ""]);
+});
+
 it("KRİTİK: seçili sekme, satır ve çip tarayıcıda da bildirilir", async () => {
   await s.ciz(
     <>

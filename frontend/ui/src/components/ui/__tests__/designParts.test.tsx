@@ -237,6 +237,13 @@ describe("Sekme · çip", () => {
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.getByText("Hazır ayar (literatür)").props.numberOfLines).toBeUndefined();
   });
+  it("KRİTİK: kısa adlı sekmenin ('ay', 'yıl') dokunma alanı da iki yönde ≥ 44 px", () => {
+    render(<Tabs value="yil" onChange={() => {}} items={[{ key: "yil", label: "yıl" }, { key: "ay", label: "ay" }]} />);
+    for (const tab of screen.getAllByRole("tab")) {
+      const { minWidth, minHeight } = flat(tab.props.style) as { minWidth: number; minHeight: number };
+      expect(Math.min(minWidth, minHeight)).toBeGreaterThanOrEqual(44);
+    }
+  });
   it("KRİTİK: seçili çipte onay imi vardır (seçim yalnız renkle anlatılmaz); rengini kendi veren eski çip DEĞİŞMEZ", () => {
     const icons = () => screen.UNSAFE_root.findAll((n: { props: unknown }) => (n.props as { color?: string; size?: number })?.size === 16);
     const u = render(<Chip label="Kusma" onPress={() => {}} active testID="c" />);

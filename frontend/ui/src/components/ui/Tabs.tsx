@@ -73,6 +73,7 @@ const createStyles = (d: Design) =>
       alignItems: "center",
       justifyContent: "center",
       gap: d.space.sm,
+      minWidth: d.control.min,
       minHeight: d.control.min,
       paddingHorizontal: d.space.md,
       paddingVertical: d.space.xs,
