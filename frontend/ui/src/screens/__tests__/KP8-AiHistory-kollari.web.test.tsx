@@ -104,13 +104,13 @@ test("alanları eksik eski kayıt: 'AI' adı, özet / hasta satırı yok, ham ki
   ] } }]);
   const once = s.metin();
   expect(once).toContain("AI");
-  expect(once).toContain("garip-kip");
   expect(once).toContain("9999999999999999");
   expect(once).not.toContain("· ");
   await s.tikla(T("ai.gecmis.kayitEtiketi", { ad: "AI", acik: "" }));
   await s.bosalt(10);
   const acik = s.metin();
-  expect(acik).toContain(T("ai.gecmis.girdiTipi", { tip: "garip-girdi" }));
+  expect(acik).toContain("garip-kip");
+  expect(acik).toContain("garip-girdi");
   expect(acik).toContain(`garip-karar · ${T("ai.gecmis.imzasiz")}`);
   await s.testIdTikla("ai-paylas-7");
   await s.bosalt(4);

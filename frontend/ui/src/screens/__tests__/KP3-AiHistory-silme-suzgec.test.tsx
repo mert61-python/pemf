@@ -38,6 +38,9 @@ async function ekran() {
 }
 async function yarayiSil(u: ReturnType<typeof render>) {
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Yara", acik: "" }))); });
+  await kaydiSil(u);
+}
+async function kaydiSil(u: ReturnType<typeof render>) {
   await act(async () => { fireEvent.press(u.getByTestId("ai-diger-2")); }); // UX-104: sil "⋯ Diğer işlemler"in içinde
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Yara" }))); });
 }
@@ -50,14 +53,15 @@ it("tekil silme düşerse kayıt kalır; başarılıysa yerinde çıkar", async 
   await yarayiSil(u);
   expect(mockApiPost).toHaveBeenCalledWith("/ai/log/delete", { id: 2, operator_email: "a@x.com" }, null);
   expect(u.getByText("özet-2")).toBeTruthy();
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Yara" }))); });
+  await kaydiSil(u);
   expect(u.queryByText("özet-2")).toBeNull();
   expect(u.getByText("özet-1")).toBeTruthy();
 });
 
 it("seçili hastanın son kaydı silinince süzgeç 'Tüm hastalar'a döner; diğer kayıtlar görünür", async () => {
   const u = await ekran();
-  await act(async () => { fireEvent.press(u.getAllByText("Boncuk")[0]); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-suzgec")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.filtreEtiketi", { label: "Boncuk" }))); });
   expect(u.queryByText("özet-1")).toBeNull(); // süzgeç: yalnız Boncuk
   await yarayiSil(u);
   expect(u.queryByText("özet-2")).toBeNull();

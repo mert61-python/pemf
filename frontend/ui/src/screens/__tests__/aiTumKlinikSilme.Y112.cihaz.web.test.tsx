@@ -96,6 +96,7 @@ it("KARŞIT (Y112): cihaz ekranında kimlikli hekim 'Tüm Klinik' → onay 'Klin
   await s.bosalt(10);
   await pinleSec(s, "Dr. A");
   await s.bosalt(10);
+  await s.testIdTikla("ai-suzgec");
   await s.tikla("Tüm klinik analizleri");
   if (!document.querySelector('[data-testid="ai-secim-alani"]')) await s.testIdTikla("ai-secim-kipi"); // UX-076: "Geçmişi Sil" Seç kipinde
   await s.tikla("Kliniğin tüm AI analiz geçmişini sil");

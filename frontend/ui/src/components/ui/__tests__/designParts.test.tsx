@@ -9,6 +9,7 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now 
 
 import { StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -118,6 +119,14 @@ describe("Liste satırı", () => {
     u.rerender(<ListRow title="Boncuk" icon={<Icon name="i" />} onPress={() => {}} testID="row" />);
     expect(screen.getByTestId("row").props.accessibilityState).toEqual({ selected: false });
     expect(marker()).toHaveLength(0);
+  });
+  it("ayrıntısı altında açılan satır açık / kapalı diye bildirilir, oku aşağı döner", () => {
+    const u = render(<ListRow title="Boncuk" onPress={() => {}} expanded={false} chevron accessibilityHint="Ayrıntıları açar" testID="row" />);
+    const arrows = () => [ChevronRight, ChevronDown].map((I) => u.UNSAFE_queryAllByType(I).length);
+    const row = () => screen.getByTestId("row").props;
+    expect([row().accessibilityState, row().accessibilityHint, row()["aria-current"], arrows()]).toEqual([{ expanded: false }, "Ayrıntıları açar", undefined, [1, 0]]);
+    u.rerender(<ListRow title="Boncuk" onPress={() => {}} expanded chevron testID="row" />);
+    expect([row().accessibilityState, row()["aria-current"], arrows()]).toEqual([{ expanded: true }, undefined, [0, 1]]);
   });
   it("basılmayan satır düğme DEĞİLDİR; `leading` yuvanın yerine geçer; ad ve alt yazı kesilmez", () => {
     render(<ListRow title="Karabaş" subtitle="Köpek" icon={<Icon name="i" />} leading={<Icon name="photo" />} meta={<Text>12 dk</Text>} testID="row" />);

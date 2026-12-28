@@ -113,6 +113,7 @@ describe("D2.20 · A-10 · Y83 — AI Geçmişi tekil silme", () => {
     await kur(A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
+    await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     await kaydiSil("A");
     const t = silmeler();
@@ -134,6 +135,7 @@ describe("D2.20 · A-10 · Y83 — AI Geçmişi tekil silme", () => {
     await kur(A, IKI_HEKIM, { A, B, S: "" });
     await pinleSec(s, "Dr. A");
     await s.bosalt(10);
+    await s.testIdTikla("ai-suzgec");
     await s.tikla("Tüm klinik analizleri");
     await kaydiSil("B");
     expect(silmeler()).toEqual([]);

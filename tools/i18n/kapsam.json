@@ -253,7 +253,7 @@
    "aciklama": "AI geçmişi, KPI panosu",
    "durum": "tamam",
    "metin": 86,
-   "dosyaSayisi": 4
+   "dosyaSayisi": 7
   },
   {
    "ad": "arayuz-08-jeton",
@@ -5619,59 +5619,107 @@
      "turler": [
       "sablon-parcasi"
      ]
+    },
+    {
+     "metin": "Evcil Sahibi",
+     "gerekce": "BG42 'Evcil Hayvan Sahibi' + TG2e: profilin adı ayrıntıda, yalnız başka profilde yapılmışsa (`AnalysisDetail`, `ai.gecmis.modEvcil`)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "{{deger1}} kaydi{{deger2}}",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.kayitEtiketi`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": ", acik",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.acikEk`)",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    },
+    {
+     "metin": "Ayrintilari kapatir",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.ayrintiKapat`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Ayrintilari acar",
+     "gerekce": "DA-17 Türkçe harfler + TG2e: satır ayrı dosyada (`AnalysisHistoryRow`, `ai.gecmis.ayrintiAc`)",
+     "turler": [
+      "oznitelik"
+     ]
+    },
+    {
+     "metin": "Girdi tipi:",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 40): ad solda, değer sağda (`AnalysisDetail`, `ai.gecmis.girdi`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Güven: %",
+     "gerekce": "TG2e (istem 144, yeni tasarım s. 40): ad solda, değer sağda (`AnalysisDetail`, `ai.pro.metrik.guven`); H4-2.3 yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti` aynı",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "Önceki değerlendirmeler (",
+     "gerekce": "TG2e: ayrıntı ayrı dosyada (`AnalysisDetail`, `ai.gecmis.oncekiDegerlendirmeler`)",
+     "turler": [
+      "jsx-metin"
+     ]
     }
    ],
    "birlesikIstisna": [
     {
      "once": "Henüz AI analiz kaydı yok. Akıllı Teşhis'ten bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır.",
      "sonra": [
+      "ai.gecmis.bos",
       "ai.gecmis.kayitYok"
      ],
-     "gerekce": "TR DEĞİŞTİ — UX-078 kolu (A:G5-K K5 → R243 D:G5b-4b): 'Akıllı Teşhis' menüde yok (UX-072 / UX-078); ileti profilin menüsündeki gerçek adı söyler («Yapay zekâ» / «Analizler» / «Kedim»), anahtar aynı"
-    },
-    {
-     "once": "Evcil Sahibi",
-     "sonra": [
-      "ai.gecmis.modEvcil"
-     ],
-     "gerekce": "BG42: profil adıyla aynı terim"
-    },
-    {
-     "once": "{{deger1}} kaydi{{deger2}}",
-     "sonra": [
-      "ai.gecmis.kayitEtiketi"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": ", acik",
-     "sonra": [
-      "ai.gecmis.acikEk"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Ayrintilari kapatir",
-     "sonra": [
-      "ai.gecmis.ayrintiKapat"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Ayrintilari acar",
-     "sonra": [
-      "ai.gecmis.ayrintiAc"
-     ],
-     "gerekce": "DA-17: Türkçe harfler"
-    },
-    {
-     "once": "Güven: %",
-     "sonra": [
-      "ai.gecmis.guven"
-     ],
-     "gerekce": "TR DEĞİŞTİ — H4-2.3: %1'in altı '%0' yazılmaz; yüzde metni `ai.ortak.yuzde` / `ai.ortak.yuzdeAlti`"
+     "gerekce": "TR DEĞİŞTİ — UX-078 (menüdeki gerçek ad) + TG2e (istem 144, yeni tasarım s. 120, 155): boş ekran kısa başlık + tek cümle ve düğme"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/AnalysisHistoryRow.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/AnalysisDetail.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/analysisRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07b-ai-gecmisi-kpi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/screens/KpiDashboardScreen.tsx": {

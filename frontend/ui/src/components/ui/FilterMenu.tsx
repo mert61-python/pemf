@@ -5,22 +5,26 @@
  */
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { ListFilter, X } from "lucide-react-native";
+import { EllipsisVertical, ListFilter, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ActionMenu, type MenuAction } from "@/components/ui/ActionMenu";
+import { IconButton } from "@/components/ui/IconButton";
 import { ToolbarButton } from "@/components/ui/ListToolbar";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
-export function FilterMenu({ items, testID }: { items: MenuAction[]; testID: string }) {
+/** `more`: süzgeçle birlikte listenin öteki işleri de bu menüdeyse düğme "⋮" olur; adı budur (hayvan sahibi, s. 121). */
+export function FilterMenu({ items, more, testID }: { items: MenuAction[]; more?: string; testID: string }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const button = useRef<View>(null);
   const [open, setOpen] = useState(false);
-  const label = t("kabuk.suzgec.ad");
+  const label = more ?? t("kabuk.suzgec.ad");
+  const trigger = { label, onPress: () => setOpen(true), expanded: open, testID };
   return (
     <View ref={button} collapsable={false}>
-      <ToolbarButton label={label} icon={<ListFilter />} onPress={() => setOpen(true)} expanded={open} testID={testID} />
+      {more ? <IconButton {...trigger}><EllipsisVertical color={colors.text} size={s.icon.width} /></IconButton> : <ToolbarButton {...trigger} icon={<ListFilter />} />}
       <ActionMenu visible={open} onClose={() => setOpen(false)} anchor={button} title={label} items={items} testID={`${testID}-menu`} />
     </View>
   );

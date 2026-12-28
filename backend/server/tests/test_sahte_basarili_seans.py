@@ -454,7 +454,7 @@ def test_KRITIK_arayuz_sokulu_ESP_satirini_ETIKETLER():
     from pemf_testkit import i18n_yardimci as iy
     from pemf_testkit.c_soyucu import c_soy
 
-    dosya = "frontend/ui/src/components/domain/SessionDetailModal.tsx"
-    src = c_soy((_PF / "components" / "domain" / "SessionDetailModal.tsx").read_text(encoding="utf-8"))
+    dosya = "frontend/ui/src/components/domain/SessionCoilTable.tsx"
+    src = c_soy((_PF / "components" / "domain" / "SessionCoilTable.tsx").read_text(encoding="utf-8"))
     iy.metin_kapisi(dosya, "seans.detay.espSokulu", "ESP (sökülü)")
     assert "seans-sokulu-uyarisi" in src, "eski ESP satiri tasiyan seansta aciklama uyarisi YOK"

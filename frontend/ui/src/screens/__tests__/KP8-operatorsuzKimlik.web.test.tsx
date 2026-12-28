@@ -127,10 +127,11 @@ it("hasta: oturum YOKSA liste GÖSTERİLMEZ, kimlik istemi; silme / okuma isteğ
 it("AI geçmişi: sağlayıcısız çizilir; 'benim' kapsamında oturum sahibinin analizi var, başkasınınki yok", async () => {
   await ciz(<AiHistoryScreen />);
   const m = s.metin();
-  // kart satırları ("· hasta"): yalnız oturum sahibinin analizi (filtre çipleri tüm modülleri listeler)
-  expect(m).toContain("· Boncuk");
-  expect(m).not.toContain("· Karabaş");
+  // yalnız oturum sahibinin analizi (filtre çipleri tüm modülleri listeler)
+  expect(m).toContain("Boncuk");
+  expect(m).not.toContain("Karabaş");
   // başka hekimin modül çipi seçilirse "bu filtrede kayıt yok" (genel "kayıt yok" DEĞİL)
+  await s.testIdTikla("ai-suzgec");
   await s.metneTikla("Başka modül");
   await s.bosalt(4);
   expect(s.metin()).toContain(T("ai.gecmis.filtreKayitYok"));

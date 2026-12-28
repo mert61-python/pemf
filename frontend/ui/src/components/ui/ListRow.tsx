@@ -9,12 +9,12 @@
  *   </Panel>
  *
  * Satıra basış ile sağdaki düğme AYRI hedeftir (düğme içinde düğme olmaz). Yer daralınca sağdaki düğme alta iner, ad kesilmez.
- * Seçim kipinde `checked` verilir: satırın BÜTÜNÜ onay kutusudur, başına kutu gelir.
+ * Seçim kipinde `checked` verilir: satırın BÜTÜNÜ onay kutusudur, başına kutu gelir. Ayrıntısı kendi altında açılan satır `expanded` alır.
  * Uzun listede `FlatList` + `ItemSeparatorComponent={ListDivider}`. Yüklenirken `ListSkeleton`: dönen simge değil, gelecek satırların yeri.
  */
 import { Children, Fragment, ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Check, ChevronRight } from "lucide-react-native";
+import { Check, ChevronDown, ChevronRight } from "lucide-react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -55,15 +55,20 @@ export interface ListRowProps {
   selected?: boolean;
   /** Seçim kipi: verilirse satır onay kutusu olur (işaretli / işaretsiz). */
   checked?: boolean;
+  /** Ayrıntısı satırın altında açılıyor: açık mı? */
+  expanded?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   testID?: string;
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, chevron, checked, selected = checked ?? false, onPress, accessibilityLabel, testID,
+  title, subtitle, icon, leading, meta, trailing, chevron, checked, expanded, selected = checked ?? expanded ?? false, onPress, accessibilityLabel, accessibilityHint, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
+  const Chevron = expanded ? ChevronDown : ChevronRight;
+  const state = checked !== undefined ? { checked } : expanded !== undefined ? { expanded } : { selected };
   const content = (
     <>
       {checked === undefined ? null : (
@@ -77,7 +82,7 @@ export function ListRow({
         {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
       </View>
       {meta}
-      {chevron ? <ChevronRight color={colors.textTertiary} size={s.slotIcon.width} /> : null}
+      {chevron ? <Chevron color={colors.textTertiary} size={s.slotIcon.width} /> : null}
     </>
   );
   return (
@@ -89,8 +94,9 @@ export function ListRow({
           onPress={onPress}
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={checked === undefined ? { selected } : { checked }}
-          aria-current={checked === undefined && selected ? "true" : undefined}
+          accessibilityHint={accessibilityHint}
+          accessibilityState={state}
+          aria-current={"selected" in state && selected ? "true" : undefined}
           testID={testID}
         >
           {content}

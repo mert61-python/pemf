@@ -104,7 +104,7 @@ describe("AiHistoryScreen", () => {
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Geçmişi Sil");
     expect(u.getByLabelText("Kendi AI analiz geçmişimi sil")).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Geçmişi yenile")).toBeTruthy();
     expect(u.getByLabelText("Benim analizlerim")).toBeTruthy();
     expect(u.getByLabelText("Tüm klinik analizleri")).toBeTruthy();
@@ -114,10 +114,13 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(kart);
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("Diğer işlemler")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+      fireEvent.press(u.getByTestId("ai-olcumler-1")); // ölçülen değerler "Ayrıntı"nın içinde
+    });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("Diğer işlemler: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Girdi tipi: Klinik değerler", "Güven: %62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil", "Veteriner"]) {
+    for (const s of ["Girdi tipi|Klinik değerler", "Güven|%62", "Kedi Astımı", "Bobin ayarları", "2 öğe", "Sonucu paylaş (PDF)", "Bu kaydı sil"]) {
       expect(m).toContain(s);
     }
     expect(u.getByLabelText("Hastalık Analizi kaydı, açık").props.accessibilityHint).toBe("Ayrıntıları kapatır");
@@ -133,7 +136,7 @@ describe("AiHistoryScreen", () => {
     await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
     expect(metin(u)).toContain("Delete History");
     expect(u.getByLabelText("Delete my AI analysis history")).toBeTruthy();
-    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-kipi")); });
+    await act(async () => { fireEvent.press(u.getByTestId("ai-secim-cubugu-vazgec")); });
     expect(u.getByLabelText("Refresh history")).toBeTruthy();
     expect(u.getByLabelText("My analyses")).toBeTruthy();
     expect(u.getByLabelText("All clinic analyses")).toBeTruthy();
@@ -143,13 +146,15 @@ describe("AiHistoryScreen", () => {
       fireEvent.press(kart);
     });
     await act(async () => {
-      fireEvent.press(u.getByLabelText("More actions")); // UX-104: sil "⋯ Diğer işlemler"in içinde
+      fireEvent.press(u.getByTestId("ai-olcumler-1"));
+    });
+    await act(async () => {
+      fireEvent.press(u.getByLabelText("More actions: Hastalık Analizi")); // UX-104: sil "⋮"nin içinde
     });
     m = metin(u);
-    for (const s of ["Input type: Clinical values", "Confidence: 62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
+    for (const s of ["Input type|Clinical values", "Confidence|62%", "Feline Asthma", "Coil settings", "2 items", "Share result (PDF)", "Delete this record"]) {
       expect(m).toContain(s);
     }
-    expect(m).toMatch(/\|Vet(\||$)/); // profil rozeti kısa biçim (tam sözcük "Veteriner" DEĞİL)
     expect(u.getByLabelText("Hastalık Analizi record, expanded").props.accessibilityHint).toBe("Collapses the details");
     expect(u.getByLabelText("Share the result of Hastalık Analizi")).toBeTruthy();
     expect(u.getByLabelText("Delete the record of Hastalık Analizi")).toBeTruthy();
@@ -163,7 +168,7 @@ describe("AiHistoryScreen", () => {
         fireEvent.press(u.getByLabelText(kartEtiketi));
       });
       await act(async () => {
-        fireEvent.press(u.getByLabelText(/^(Diğer işlemler|More actions)$/)); // UX-104: sil "⋯ Diğer işlemler"in içinde
+        fireEvent.press(u.getByLabelText(/^(Diğer işlemler|More actions): /)); // UX-104: sil "⋮"nin içinde
       });
       await act(async () => {
         fireEvent.press(u.getByLabelText(silEtiketi));
@@ -203,12 +208,12 @@ describe("AiHistoryScreen", () => {
   it("boş / hata / filtre iletileri iki dilde; çoğul sayaç (1 / 3 kayıt)", async () => {
     mockKayitlar = [];
     let u = render(<AiHistoryScreen />);
-    await waitFor(() => expect(metin(u)).toContain("Henüz AI analiz kaydı yok. «Yapay zekâ» ekranından bir analiz çalıştırın — sonuç burada şifreli, detaylı saklanır." /* UX-078 */));
+    await waitFor(() => expect(metin(u)).toContain("Henüz sonuç yok|Yapay zekâ ekranından bir değerlendirme yapın; sonuç burada saklanır." /* UX-078 */));
     u.unmount();
     await enYap();
     u = render(<AiHistoryScreen />);
     await waitFor(() =>
-      expect(metin(u)).toContain("There are no AI analysis records yet. Run an analysis from the “AI” screen — the result is stored here, encrypted and in detail."),
+      expect(metin(u)).toContain("No results yet|Run an assessment from the AI screen; the result is kept here."),
     );
     u.unmount();
     mockKayitlar = [KAYIT(1), KAYIT(2), KAYIT(3)];

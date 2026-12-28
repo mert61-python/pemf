@@ -229,30 +229,30 @@ function NarrowList({ runs, cabin }: { runs: CoilRun[]; cabin: string | null }) 
 /** En uzun başlığın ya da değerin tarayıcıda ölçülen genişliği (12 px yazıda, TR ile EN'in büyüğü). Toplamı 900 px'lik pencereye sığar (BG28). */
 const TEXT_PX = { coil: 45, start: 59, duration: 72, frequency: 64, duty: 36, recorded: 148, measured: 101, hardware: 70, average: 45, highest: 54 };
 
-const createStyles = (d: Design) => {
-  const pad = d.space.sm;
-  // Boş yer sütunlara genişlikleri oranında dağılır; satırlar ayrı kutu olsa da sütunlar aynı hizada kalır.
-  const column = (px: number, numeric = true) => {
-    const width = Math.ceil((px * d.type.small) / 12) + 2 * pad;
-    return { flexGrow: width, flexShrink: 1, flexBasis: width, minWidth: 0, paddingHorizontal: pad, textAlign: numeric ? ("right" as const) : ("left" as const) };
-  };
-  return StyleSheet.create({
+/** Boş yer sütunlara genişlikleri oranında dağılır; satırlar ayrı kutu olsa da sütunlar aynı hizada kalır. */
+const column = (d: Design, px: number, textAlign: "left" | "right" = "right") => {
+  const width = Math.ceil((px * d.type.small) / 12) + 2 * d.space.sm;
+  return { flexGrow: width, flexShrink: 1, flexBasis: width, minWidth: 0, paddingHorizontal: d.space.sm, textAlign };
+};
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", paddingVertical: 6, borderTopWidth: 1, borderTopColor: colors.line },
     head: { borderTopWidth: 0 },
     th: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     td: { color: colors.text, fontSize: d.type.small, fontVariant: ["tabular-nums"] },
     name: { fontWeight: "600" },
     removed: { opacity: 0.7 },
-    coil: column(TEXT_PX.coil, false),
-    start: column(TEXT_PX.start, false),
-    duration: column(TEXT_PX.duration, false),
-    frequency: column(TEXT_PX.frequency),
-    duty: column(TEXT_PX.duty),
-    recorded: column(TEXT_PX.recorded),
-    measured: column(TEXT_PX.measured),
-    hardware: column(TEXT_PX.hardware),
-    average: column(TEXT_PX.average),
-    highest: column(TEXT_PX.highest),
+    coil: column(d, TEXT_PX.coil, "left"),
+    start: column(d, TEXT_PX.start, "left"),
+    duration: column(d, TEXT_PX.duration, "left"),
+    frequency: column(d, TEXT_PX.frequency),
+    duty: column(d, TEXT_PX.duty),
+    recorded: column(d, TEXT_PX.recorded),
+    measured: column(d, TEXT_PX.measured),
+    hardware: column(d, TEXT_PX.hardware),
+    average: column(d, TEXT_PX.average),
+    highest: column(d, TEXT_PX.highest),
     note: { color: colors.textSecondary, fontSize: d.type.small },
     empty: { color: colors.textSecondary, fontSize: d.type.body },
     item: { paddingVertical: d.space.sm, gap: 2 },
@@ -263,4 +263,3 @@ const createStyles = (d: Design) => {
     itemMuted: { color: colors.textSecondary, fontSize: d.type.body, fontVariant: ["tabular-nums"] },
     itemValue: { minWidth: 5 * d.type.body, textAlign: "right" },
   });
-};

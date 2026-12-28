@@ -95,6 +95,7 @@ async function metin(ekran: EkranAdi, mod: UserMode): Promise<string> {
   );
   await s.ilerlet(50);
   await s.bosalt(10);
+  if (ekran === "ai") await s.testIdTikla("ai-suzgec"); // hasta / örnek süzgeci menüde
   // Telefonda araç düğmeleri yalnız simge: adları (aria-label) da ekranın metnidir.
   return [document.body.textContent, ...[...document.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))].join("\n");
 }

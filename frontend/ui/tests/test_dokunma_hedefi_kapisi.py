@@ -69,9 +69,10 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # tabanı OLAN 4 düğmeyi ihlal sayıyor, küçük olanı ayırt edemiyordu. Artık her stil nesnesi KENDİ adıyla çözülür (70 → 66). Geriye kalan
 # gerçekten küçük 5 düğme — AI Geçmişi / AI Pro hekim değerlendirmesi (`AiReviewControls` Onayla · Reddet · Düzelt · Vazgeç · Kaydet, ~31 px)
 # → touch.min (66 → 61).
-KALAN_IHLAL = 61
-# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular).
-MUAF_SAYISI = 2
+# 2026-12-28 (sürüm 2.4.4 TG2e): 61 → 55. Hastalar ve Geçmiş (seans + yapay zekâ) yeni ortak parçalara geçti (`Button` / `ListRow` / `Tabs`, taban 44).
+KALAN_IHLAL = 55
+# Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular): `ScrollableModalCard` ve `ActionMenu` (ikişer).
+MUAF_SAYISI = 4
 
 
 def _arayuz_kaynagi():

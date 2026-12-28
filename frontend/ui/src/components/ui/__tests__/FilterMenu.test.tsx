@@ -25,6 +25,13 @@ it("düğme menüyü açar, seçim yapılınca menü kapanır; düğmenin adı v
   expect(screen.queryByTestId("f-menu")).toBeNull();
 });
 
+it("listenin öteki işleri de menüdeyse düğmenin adı onu söyler", () => {
+  render(<FilterMenu testID="f" more="Diğer işlemler" items={[{ key: "all", label: "Tümü", onPress: jest.fn(), testID: "all" }]} />);
+  expect(screen.getByTestId("f").props.accessibilityLabel).toBe("Diğer işlemler");
+  fireEvent.press(screen.getByTestId("f"));
+  expect(screen.getByTestId("all")).toBeTruthy();
+});
+
 it("çip ne süzüldüğünü yazar, basınca kalkar; ayrı erişilebilirlik adı verilebilir", () => {
   const onRemove = jest.fn();
   const u = render(<FilterChip label="Tüm Klinik" onRemove={onRemove} testID="c" />);
