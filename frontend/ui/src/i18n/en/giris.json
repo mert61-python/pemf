@@ -84,6 +84,7 @@
   "marka": {
     "altBaslik": "Magnetic Field Session System"
   },
+  "oturumBitti": "Your session has ended. Please sign in again.",
   "sifirlama": {
     "aciklama": "We will send a reset link to your email.",
     "baslik": "Password Reset",

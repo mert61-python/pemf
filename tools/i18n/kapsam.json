@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 14
+   "dosyaSayisi": 15
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 113
+   "dosyaSayisi": 114
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1985,6 +1985,17 @@
    "not": ""
   },
   "frontend/ui/src/utils/searchTier.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/heldPatientForm.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-04-hasta",
    "sira": 4,
@@ -5308,6 +5319,17 @@
    "not": ""
   },
   "frontend/ui/src/hooks/useDebouncedValue.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useTapGuard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
    "sira": 9,

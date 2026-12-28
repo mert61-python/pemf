@@ -9,10 +9,12 @@ import { ResponsiveGrid } from "@/components/ui/ResponsiveGrid";
 import { colors, radius, spacing, typography, rs, layoutMax, touch } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { duzenlemePayloadu } from "@/utils/hastaGuncelleme";
+import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 import type { Patient, RouteKey } from "@/types/domain";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAppNav } from "@/context/AppNavContext";
 import { useAcikForm } from "@/ogretici/acikForm";
+import { tanitimDeposu } from "@/ogretici/tanitimKarti";
 import { useUserMode } from "@/context/UserModeContext";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { isDesktopHost } from "@/services/desktopSession";
@@ -139,17 +141,19 @@ export function PatientScreen() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [isAdding, setIsAdding] = useState(() => yeniKayitIstegiOku?.() ?? false); // BG24: "+ Hasta ekle" ile gelindiyse form açık
   /**
-   * H4-2.2: açık formun numarası — form açılınca, kapanınca ve ekran sökülünce değişir. Kayıt yanıtı geç gelirse yalnız KENDİ formunu kapatır
+   * H4-2.2: açık formun kimliği — form açılınca, kapanınca ve ekran sökülünce değişir. Kayıt yanıtı geç gelirse yalnız KENDİ formunu kapatır
    * (arada açılan başka hastanın formu yerinde kalır). `returnTo`: "Hayvan Ekle"yi isteyen ekran (DA-46) — yalnız o formun kaydı döndürür.
    */
-  const formNo = useRef(1);
-  const returnTo = useRef<{ formNo: number; route: RouteKey | null }>({ formNo: 1, route: null });
+  const formKey = useRef<object>({});
+  /** Kilitte / operatör değişince / oturum bitince kapanan form — yazanın kimliği gelince açılır. */
+  const lockDraft = useRef<PatientFormDraft | null>(null);
+  const returnTo = useRef<{ key: object; route: RouteKey } | null>(null);
   const listTaps = useTapGuard();
   useEffect(() => {
     const route = yeniKayitDonusu?.();
-    if (route) returnTo.current = { formNo: formNo.current, route };
+    if (route) returnTo.current = { key: formKey.current, route };
     yeniKayitIste?.(false);
-    return () => { formNo.current += 1; };
+    return () => { formKey.current = {}; };
     // Yalnız açılışta: istek tek kullanımlık.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -238,7 +242,7 @@ export function PatientScreen() {
 
   /** Formu kapat ve boşalt (kayıt sonrası · İptal · kilit). */
   const formuKapat = () => {
-    formNo.current += 1;
+    formKey.current = {};
     setIsAdding(false);
     setEditingId(null);
     setForm(BOS_FORM);
@@ -248,21 +252,42 @@ export function PatientScreen() {
   // DA-35 (K-d51): kilitte ya da operatör değişince form KAPANIR — hasta / sahip bilgisi kilitli ekranda, başka hekimin önünde kalmaz.
   // Yazılanlar kaybolmaz: AYNI kişi dönünce form bıraktığı gibi açılır. Kimlik ekrandan geç gelirse ("" → hekim) form yerinde kalır.
   const formKimligi = useRef(myEmail);
-  const kilitTaslagi = useRef<{ kimlik: string; formNo: number; geriAc: () => void } | null>(null);
+  const openForm = (): PatientFormDraft | null => (isAdding
+    ? { identity: myEmail, key: formKey.current, editingId, form, baseline: editBaseline, ageUnit: yasBirimi, otherSpecies: digerSecili } : null);
+  const openDraft = (d: PatientFormDraft) => {
+    formKey.current = d.key;
+    setEditingId(d.editingId);
+    setForm({ ...BOS_FORM, ...d.form });
+    setEditBaseline(d.baseline);
+    setYasBirimi(d.ageUnit);
+    setDigerSecili(d.otherSpecies);
+    setIsAdding(true);
+  };
+  // BG81: oturum istem dışı biterse o ANKİ form okunur (tanıtımın örnek formu değil).
+  useEffect(() => registerOpenForm(() => {
+    const draft = tanitimDeposu.durum().acik ? null : openForm() ?? lockDraft.current;
+    return draft && { profile: userMode, draft };
+  }));
+  useEffect(() => {
+    // Oturum bitince yarım kalan form: yazanın kimliği gelince açılır (operatörlü cihazda PIN'den sonra; aşağıdaki kimlik etkisi).
+    const back = takeHeldForm(session?.email, userMode);
+    if (back?.identity === myEmail) openDraft(back);
+    else lockDraft.current = back;
+    // Yalnız açılışta: tutulan form bir kez verilir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     const once = formKimligi.current;
     formKimligi.current = myEmail;
     if (once === myEmail) return;
     if (once) {
-      const no = formNo.current;
-      kilitTaslagi.current = isAdding
-        ? { kimlik: once, formNo: no, geriAc: () => { formNo.current = no; setEditingId(editingId); setForm(form); setYasBirimi(yasBirimi); setDigerSecili(digerSecili); setIsAdding(true); } }
-        : null;
+      const open = openForm();
+      lockDraft.current = open && { ...open, identity: once };
       formuKapat();
       return;
     }
-    const taslak = kilitTaslagi.current; // her düşüşte yeniden yazılır: hekim doğrudan değişip geri dönse de eskisi kalmaz
-    if (taslak?.kimlik === myEmail && !isAdding) taslak.geriAc();
+    const draft = lockDraft.current; // her düşüşte yeniden yazılır: hekim doğrudan değişip geri dönse de eskisi kalmaz
+    if (draft?.identity === myEmail && !isAdding) openDraft(draft);
     // Yalnız kimlik değişiminde: formun o anki hâli saklanır, form değişince yeniden çalışmaz.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myEmail]);
@@ -347,7 +372,7 @@ export function PatientScreen() {
       // Yeni kayit: operator_email = giris yapan hekim (klinik-ici sahiplik). Duzenlemede DEGISMEZ.
       : { ...normalized, operator_email: myEmail };
     setSaving(true);
-    const savedForm = formNo.current;
+    const savedForm = formKey.current;
     const markBefore = selectionMark?.();
     let reason = "";
     const res = await apiPost<{ status: string; patient_id?: string }>("/patients", payload, { status: "error" },
@@ -366,12 +391,13 @@ export function PatientScreen() {
       if (editingId) refreshSelectedPatient?.(secilenHasta({ ...normalized, id: editingId }));
       showToast(editingId ? FM.guncellendi : FM.kaydedildi, "success");
       loadPatients();
-      // Kilitte kapanan formun taslağı: kaydı tamamlandı → kişi dönünce yeniden açılıp ikinci kez kaydedilmez.
-      if (kilitTaslagi.current?.formNo === savedForm) kilitTaslagi.current = null;
-      if (formNo.current === savedForm) {
+      // Kilitte ya da oturum bitince saklanan formun kaydı tamamlandı → kişi dönünce yeniden açılıp ikinci kez kaydedilmez.
+      if (lockDraft.current?.key === savedForm) lockDraft.current = null;
+      dropHeldForm(savedForm);
+      if (formKey.current === savedForm) {
         formuKapat();
         listTaps.hold(); // BG92: "Kaydet"e çift basışın ikincisi, form kapanınca parmağın altına gelen karta gitmez
-        if (returnTo.current.formNo === savedForm && returnTo.current.route) navigateTo(returnTo.current.route);
+        if (returnTo.current?.key === savedForm) navigateTo(returnTo.current.route);
       }
     } else {
       showToast(reason || t("hasta.form.islemHatasi"), "error"); // BG88: sunucunun gerekçesi ("diskte yer kalmadı …")
@@ -392,7 +418,7 @@ export function PatientScreen() {
     };
     // INC-E-25 (2): yaş kartla aynı birimde (baseline HAM kayıt kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
     const yasFormu = kayitliYasFormu(loaded.age);
-    formNo.current += 1;
+    formKey.current = {};
     setForm({ ...loaded, age: yasFormu.deger });
     setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
@@ -668,7 +694,7 @@ export function PatientScreen() {
             label={isAdding ? t("ayarlar.iptal") : SK.yeniKayit}
             icon={!isAdding ? <PlusCircle color={colors.white} size={16} /> : undefined}
             variant={isAdding ? "secondary" : "primary"}
-            onPress={isAdding ? formuKapat : () => { formNo.current += 1; setIsAdding(true); }}
+            onPress={isAdding ? formuKapat : () => { formKey.current = {}; setIsAdding(true); }}
           />
         </View>
       </View>

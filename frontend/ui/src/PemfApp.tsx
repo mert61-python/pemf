@@ -29,6 +29,7 @@ import { bolumleriKaydet } from "@/ogretici/bolumler";
 import { useBildirimDokunma } from "@/hooks/useBildirimDokunma";
 import { clearReportCache } from "@/services/reportCache";
 import { useSessionEndNotice } from "@/hooks/useSessionEndNotice";
+import { hasHeldForm } from "@/utils/heldPatientForm";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
@@ -94,6 +95,7 @@ function SeansSonuIletisi() {
 function MainRouter() {
   useTranslation(); // sayfa başlıkları (`sayfaBasligi`) çağrı anında çevrilir → dil değişince yeniden çiz
   const { userMode } = useUserMode();
+  const { session } = useAuth();
   // SHP-23 (1): tanıtım açılınca / kapanınca ekranlar YENİDEN KURULUR — tanıtımda yüklenen örnek listeler kapanınca gerçek veriyle yeniden
   // okunur (geç gelen veri; ekranların kendi tazeleme anahtarları tanıtım geçişini görmez).
   const { nesil: tanitimNesli } = useTanitimDurumu();
@@ -107,6 +109,9 @@ function MainRouter() {
   const bildirimdenAcildi = useCallback((rota: RouteKey) => {
     if (rota !== "control") setIstekNesli((n) => n + 1);
   }, []);
+
+  // BG81: oturum bitince yarım kalan hasta formu varsa (aynı hesap + aynı profil) açılış ekranı Hastalar — form orada geri açılır.
+  if (userMode && activeRoute === null && hasHeldForm(session?.email, userMode)) setActiveRoute("patients");
 
   if (!userMode) {
     return <WelcomeScreen />;
@@ -159,7 +164,7 @@ function MainRouter() {
 
 /** Giriş kapısı + hesap kapsamı. Dışa açık YALNIZ test için (CH1 yeniden kurulum kapısı: `__tests__/AuthGate.CH1.hesapKapsami`). */
 export function AuthGate() {
-  const { session, loading, hesapEkleniyor, hesapEklemeVazgec } = useAuth();
+  const { session, loading, hesapEkleniyor, hesapEklemeVazgec, sessionEnded } = useAuth();
   if (loading) {
     // Saklı oturum kontrol edilirken kısa yükleme (splash; tavan `HYDRATE_SPLASH_CEILING_MS` = 6 sn).
     // ⚠️ L1-7.11 (O-9.1 · A-58 deseni): uygulama bobinler çalışırken yeniden açılırsa splash süresince de ACİL DURDUR olmalı —
@@ -174,7 +179,7 @@ export function AuthGate() {
   }
   // Giriş yapılmadı → login/kayıt ekranı (backend, LiveDataProvider'ın discovery'siyle erişilebilir).
   if (!session) {
-    return <AuthScreen />;
+    return <AuthScreen sessionEnded={sessionEnded} />;
   }
   // Giriş yapıldı → profil seçimi + uygulama.
   // ⚠️ CH1 · Y151 (çoklu hesap): profil sağlayıcısı (`UserModeProvider`) hesap değişiminde SÖKÜLMEZ — profil seçimi hesaptan BAĞIMSIZ
