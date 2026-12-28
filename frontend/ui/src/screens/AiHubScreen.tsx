@@ -360,7 +360,7 @@ export function AiHubScreen() {
   // kapat → önceki hastanın görüntüsü/sonucu yeni hastada görünmesin ve yanlış hastaya analiz yazılmasın.
   // O-A3.6: sahip = profil + KİMLİK + hasta — başka hekim aynı hastayı seçince önceki hekimin görüntüsü/sonucu geri gelmez.
   // BG90 · DA-57: eşleşme kalkınca / başka cihaza geçilince de temizlenir (hasta numaraları cihazlar arasında çakışır).
-  const aiCacheOwnerKey = `${deviceDataGeneration()}:${userMode ?? ""}:${(operatorEmail || "").toLowerCase()}:${selectedPatient?.id ?? selectedPatient?.name ?? ""}`;
+  const aiCacheOwnerKey = `${deviceDataGeneration()}:${userMode}:${(operatorEmail || "").toLowerCase()}:${selectedPatient?.id ?? selectedPatient?.name ?? ""}`;
   // ⚠️ D2.E08 (İG-6.23): temizlik ÇİZİM sırasında, yeni sahibin çocukları kurulmadan ÖNCE. Eskiden `useEffect`teydi: çocuğun
   // `useState(moduleCache…)` başlatıcıları temizlikten ÖNCE okuyordu → ev sahibi ekranında önceki hastanın fotoğrafı/sesi/
   // sonucu kalıyor, "Teşhis Et" önceki hastanın dosyasını YENİ hastaya gönderiyordu (ölçüldü; "yalnız key" de yetmiyordu).
