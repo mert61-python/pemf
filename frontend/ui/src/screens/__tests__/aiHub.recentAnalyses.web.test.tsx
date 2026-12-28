@@ -101,6 +101,15 @@ it("araştırma: son analizler modülün kısa adıyla; eski modül kendi adıyl
   expect(mockGit).toEqual(["sekme:yapayZeka", "git:gecmis"]); // sekme isteği gezinmeden ÖNCE
 });
 
+it("araştırma: hiç analiz yokken 'Nasıl çalışır' tek başına bütün genişlikte; boş liste ve boş sütun yok", async () => {
+  mockKip = "researcher";
+  kayitlar = [];
+  await ekraniCiz(s);
+  await s.bosalt(6);
+  expect(metin("son-analizler")).toBeNull();
+  expect(document.body.textContent).toContain(T("ai.hub.nasilCalisir"));
+});
+
 it("hekim: açık modülün yanında hayvanın son sonuçları, adı ayraçsız kısa biçimde ('Yüz Ağrısı')", async () => {
   mockKip = "veterinarian";
   kayitlar = [kayit(5, { module_id: "landmark", module_label: "Yüz Ağrısı Skoru (FGS)", result_summary: "FGS 2/10" })];

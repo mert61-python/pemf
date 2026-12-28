@@ -1231,6 +1231,7 @@
     "boyaliKontrolEtiketi": "Boyalı kontrol kuyucukları",
     "cap": "Petri çapı (cm)",
     "capYerTutucu": "ör. 8 · boş = piksel",
+    "cerceveNotu": "Çerçeveli kuyular kanser olarak sınıflandı. Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
     "denetimAcik": "“Petri değil” denetimi açık",
     "denetimEtiketi": "Petri değil denetimi",
     "denetimKapaliUyari": "Denetim kapalı: yanlış modüle yüklenen bir fotoğrafa da sonuç üretilir ve o sonuç yanıltıcı olur.",

@@ -209,7 +209,7 @@ describe("BG47 — belirti sonucu", () => {
   it("KARŞIT: hekimde yüzde, yüzde notu ve uzman terimleri AYNEN; açıklama satırı yok", async () => {
     mockMode = "veterinarian";
     const u = await belirti();
-    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Gastroenterit %100.0", expect.stringMatching(/ %75\.0$/), "Yeni Hastalık %10.0"]);
+    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Gastroenterit %100", expect.stringMatching(/ %75$/), "Yeni Hastalık %10"]);
     expect(u.queryByText(new RegExp(T("ai.hastalik.sonuc.yuzdeNotu").slice(0, 20)))).not.toBeNull();
     expect(u.queryByText(T("ai.hastalik.semptom.dehidrasyon"))).not.toBeNull();
     expect(u.queryByText("Mide ve bağırsak iltihabı")).toBeNull();

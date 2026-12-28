@@ -14,7 +14,8 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { CERCEVE, GorselSahne, KONTROL_TAHMINI } from "@/components/ui/GorselSahne";
 import type { SahneSayfasi } from "@/utils/gorselSahneSayfalari";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { colors } from "@/theme/tokens";
 
 const KAP_W = 900;
 
@@ -43,9 +44,9 @@ function olc(api: ReturnType<typeof render>, kontrolY = KONTROL_TAHMINI, testID 
   fireEvent(api.getByTestId(testID), "layout", {
     nativeEvent: { layout: { width: KAP_W, height: 400 } },
   });
-  fireEvent(api.getByTestId(`${testID}-kontrol`), "layout", {
-    nativeEvent: { layout: { width: KAP_W, height: kontrolY } },
-  });
+  // Tek sayfada kontrol satırı yoktur (büyüt düğmesi görüntünün köşesinde).
+  const kontrol = api.queryByTestId(`${testID}-kontrol`);
+  if (kontrol) fireEvent(kontrol, "layout", { nativeEvent: { layout: { width: KAP_W, height: kontrolY } } });
 }
 
 /**
@@ -490,6 +491,30 @@ test("KRITIK: DEV mozaikte 1:1 basamagi YOK, zoom %200'de durur (Android doku si
   fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
   fireEvent.press(api.getByTestId("gorsel-sahne-yakinlastir"));
   expect(api.getByTestId("gorsel-sahne-zoom-etiket").props.children).toBe("%200");
+});
+
+test("tek sayfa: kontrol satiri yok, yeri goruntuye kalir; buyut dugmesi goruntunun KOSESINDE. KARSIT: cok sayfada satirda", () => {
+  const dugme = (api: ReturnType<typeof render>) => StyleSheet.flatten(api.getByTestId("gorsel-sahne-tam-ekran").props.style);
+  const tek = render(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 1000, 1000)]} tavanY={400} />);
+  olc(tek);
+  expect(tek.queryByTestId("gorsel-sahne-kontrol")).toBeNull();
+  expect(kutuOlcusu(tek).height).toBe(400);
+  expect(dugme(tek)).toMatchObject({ position: "absolute", backgroundColor: colors.scrim, minWidth: 48, minHeight: 48 }); // telefon dokunma tabanı
+  const cok = render(<GorselSahne sayfalar={YEDI} tavanY={400} />);
+  olc(cok);
+  expect(dugme(cok).position).toBeUndefined();
+});
+
+test("ust katman goruntunun KENDI boyutunu alir: sunucu bildirdiyse o, bildirmediyse olculen, olculene dek null", () => {
+  const gelen: unknown[] = [];
+  const katman = (_kutu: unknown, s: SahneSayfasi, kaynak: unknown) => { gelen.push([s.k, kaynak]); return null; };
+  const u = render(<GorselSahne sayfalar={[{ k: "01_input", ad: "Girdi", uri: "file:///foto.jpg" }]} tavanY={400} ustKatman={katman} />);
+  olc(u);
+  expect(gelen.at(-1)).toEqual(["01_input", null]);
+  fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { source: { width: 1920, height: 1080 } } });
+  expect(gelen.at(-1)).toEqual(["01_input", { w: 1920, h: 1080 }]);
+  u.rerender(<GorselSahne sayfalar={[sayfa("07_combined", "Birleşik", 640, 480)]} tavanY={400} ustKatman={katman} />);
+  expect(gelen.at(-1)).toEqual(["07_combined", { w: 640, h: 480 }]);
 });
 
 test("sayfa degisince zoom SIFIRLANIR", () => {

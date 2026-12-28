@@ -141,6 +141,43 @@ it("numaralar yalnız sonuç sayfasında: kullanıcının kendi fotoğrafına ç
   expect(numaralar(u)).toBeNull();
 });
 
+describe("petri: kuyu adları plakanın kendi fotoğrafının üstünde", () => {
+  const kuyu = (well_id: string, label: string, x: number, y: number, ek: object = {}) =>
+    ({ well_id, label, centroid_cabin_mm: [1, 2, 3], area_mm2: 150, centroid_px: [x, y], bbox_px: [x - 10, y - 10, 20, 20], ...ek });
+  const PETRI = {
+    status: "success", success: true, method: "plate_grid", mm_per_px: 0.1, n_wells: 3, n_cancer: 1, n_healthy: 2, resize: { from: [400, 200], to: [200, 100], max: 200 },
+    wells: [kuyu("A1", "healthy", 30, 30), kuyu("A2", "cancer", 100, 30), kuyu("A3", "healthy", 170, 30)],
+    paneller: [{ k: "01_input", image_base64: "R0lS", image_w: 200, image_h: 140 }, { k: "06_predictions", ad: "Tahminler", image_base64: "UEFO", image_w: 200, image_h: 140 }],
+  };
+  const petri = (yanit: object) => degerlendir("researcher", "ai.modul.petriKuyu.ad", "petri-sahne", yanit);
+
+  it("açılışta o sayfa: her kuyunun adı listedekiyle aynı, yalnız kanserli kuyu çerçeveli; not çerçeveyi anlatır", async () => {
+    const u = await petri(PETRI);
+    expect(numaralar(u)).toEqual(["A1", "A2", "A3"]);
+    expect(cerceveler(u)).toBe(1);
+    expect(u.queryAllByText(T("ai.petri.cerceveNotu"))).toHaveLength(1);
+    await act(async () => { fireEvent.press(u.getByTestId("petri-sahne-cip-06_predictions")); }); // sunucunun görüntüsü sırada durur
+    expect(numaralar(u)).toBeNull();
+  });
+  it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not eski", async () => {
+    const u = await petri({ ...PETRI, wells: [kuyu("A1", "healthy", 30, 30, { centroid_px: undefined }), kuyu("A2", "cancer", 100, 30, { bbox_px: undefined })] });
+    expect(numaralar(u)).toEqual(["A2"]);
+    expect(cerceveler(u)).toBe(0);
+    const saglam = await petri({ ...PETRI, n_cancer: 0, wells: [kuyu("A1", "healthy", 30, 30)] });
+    expect(saglam.queryAllByText(T("ai.petri.cerceveNotu"))).toHaveLength(0);
+    expect(saglam.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(1);
+  });
+  it("KARŞIT: boyutu bilinmeyen fotoğrafta (telefon uygulaması) ya da kuyu yeri yoksa sayfa eklenmez, sunucunun görüntüsü açılır", async () => {
+    for (const ek of [{ resize: {} }, { wells: PETRI.wells.map((w) => ({ ...w, centroid_px: undefined })) }]) {
+      const u = await petri({ ...PETRI, ...ek });
+      expect(numaralar(u)).toBeNull();
+      expect(u.queryByTestId("petri-sahne-cip-kuyu_adlari")).toBeNull();
+      expect(u.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(1);
+      u.unmount();
+    }
+  });
+});
+
 it.each([
   ["fantom", "researcher", "ai.modul.fantomTumor.ad", "fantom-sahne", FANTOM, "fantom-tumorler"],
   ["böbrek BT", "researcher", "ai.modul.bobrekCt.ad", "kidneyct-sahne", CT, "ct-tespitler"],

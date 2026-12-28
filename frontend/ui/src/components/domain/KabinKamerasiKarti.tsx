@@ -225,7 +225,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
             </View>
           )}
           {ozet ? null : <Text style={s.aciklama}>{t("ayarlar.kabinKamerasi.aciklama")}</Text>}
-          {secim}
+          {basliksiz ? <View style={s.satir}><View style={s.satirMetni}>{secim}</View>{taraDugmesi}</View> : secim}
           {!ozet && secili && odak?.kip ? (
             <Text style={s.aciklama} testID="kabin-kamerasi-odak">
               {odak.kip === "sabit"
@@ -235,7 +235,7 @@ export function KabinKamerasiKarti({ kilitli = false, ozet = false, sorun = fals
                   : t("ayarlar.kabinKamerasi.odakOtomatik")}
             </Text>
           ) : null}
-          <View style={s.dugmeler}>{taraDugmesi}</View>
+          {basliksiz ? null : <View style={s.dugmeler}>{taraDugmesi}</View>}
         </>
       )}
       {taraniyor ? <Text style={s.aciklama} testID="kabin-kamerasi-taraniyor">{t("ayarlar.kabinKamerasi.taraniyor")}</Text> : null}

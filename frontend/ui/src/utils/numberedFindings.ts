@@ -22,7 +22,7 @@ export interface ImageFindings {
   items: ImageFinding[];
 }
 
-export interface FindingMark { id: number; label: string; box: number[] | null; center: number[] }
+export interface FindingMark { id: number; label: string; box: number[] | null; center: number[]; /** Bulgu değil, yalnız adı (sağlıklı kuyu): koyu zeminde yazar. */ quiet?: boolean }
 export interface FindingGroup { classKey: string; labels: string[]; count: number; confidence: number | null }
 
 /** Bundan çok bulguda tek tek numara verilmez. */
@@ -60,7 +60,15 @@ export interface PlacedMark extends FindingMark {
   badge: { left: number; top: number };
 }
 
-/** Bulguları gösterilen kutunun ölçüsüne taşır; rozet çerçevenin köşesine, önceki rozetlere binmeyecek ilk yere konur ve görüntüden taşmaz. */
+function grown(f: { left: number; top: number; width: number; height: number }) {
+  const [dx, dy] = [Math.max(MIN_FRAME - f.width, 0), Math.max(MIN_FRAME - f.height, 0)];
+  return { left: f.left - dx / 2, top: f.top - dy / 2, width: f.width + dx, height: f.height + dy };
+}
+
+/** Bundan küçük bulgunun (böbrek taşı) çerçevesi bu boya büyür: görüntüde seçilebilsin. */
+const MIN_FRAME = 14;
+
+/** Bulguları gösterilen kutunun ölçüsüne taşır; rozet çerçevenin köşesine (küçük çerçevede örtmesin diye dışına), önceki rozetlere binmeyecek ilk yere konur ve görüntüden taşmaz. */
 export function placeMarks(marks: FindingMark[], image: { w: number; h: number }, shown: { width: number; height: number }, badge: number): PlacedMark[] {
   const kx = shown.width / image.w;
   const ky = shown.height / image.h;
@@ -69,11 +77,12 @@ export function placeMarks(marks: FindingMark[], image: { w: number; h: number }
   return marks.map((mark) => {
     const [cx, cy] = [mark.center[0] * kx, mark.center[1] * ky];
     const frame = mark.box
-      ? { left: mark.box[0] * kx, top: mark.box[1] * ky, width: (mark.box[2] - mark.box[0]) * kx, height: (mark.box[3] - mark.box[1]) * ky }
+      ? grown({ left: mark.box[0] * kx, top: mark.box[1] * ky, width: (mark.box[2] - mark.box[0]) * kx, height: (mark.box[3] - mark.box[1]) * ky })
       : null;
     const half = badge / 2;
+    const out = frame && Math.min(frame.width, frame.height) < badge ? half : 0;
     const corners: [number, number][] = frame
-      ? [[frame.left + frame.width, frame.top], [frame.left, frame.top], [frame.left + frame.width, frame.top + frame.height], [frame.left, frame.top + frame.height]]
+      ? [[frame.left + frame.width + out, frame.top - out], [frame.left - out, frame.top - out], [frame.left + frame.width + out, frame.top + frame.height + out], [frame.left - out, frame.top + frame.height + out]]
       : [[cx, cy], [cx + badge, cy], [cx - badge, cy], [cx, cy + badge], [cx, cy - badge]];
     const spots = corners.map(([x, y]) => ({ left: inside(x - half, shown.width), top: inside(y - half, shown.height) }));
     const free = spots.find((p) => used.every((u) => Math.abs(u.left - p.left) >= badge || Math.abs(u.top - p.top) >= badge)) ?? spots[0];

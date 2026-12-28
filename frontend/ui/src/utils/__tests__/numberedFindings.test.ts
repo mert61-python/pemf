@@ -55,6 +55,15 @@ describe("yerleşim", () => {
     const box = [100, 60, 200, 160];
     expect(at([1, 2, 3, 4].map((i) => mark(i, box, [150, 110])))).toEqual([[90, 20], [40, 20], [90, 70], [40, 70]]);
   });
+  it("küçük bulgu (böbrek taşı): çerçeve merkezinden büyür, rozet onu örtmeyecek kadar dışarıda durur; boş köşe yine sırayla", () => {
+    const tiny = [196, 98, 204, 102]; // gösterilende 4×2
+    const [first, second] = placeMarks([mark(1, tiny, [200, 100]), mark(2, tiny, [200, 100])], image, shown, 20);
+    expect(first.frame).toEqual({ left: 93, top: 43, width: 14, height: 14 });
+    expect(first.badge).toEqual({ left: 107, top: 23 }); // sağ üstte, çerçeveye yalnız köşesinden değer
+    expect(second.badge).toEqual({ left: 73, top: 23 });
+    // Dar ama uzun: yalnız dar kenarı büyür.
+    expect(placeMarks([mark(1, [196, 20, 204, 180], [200, 100])], image, shown, 20)[0].frame).toEqual({ left: 93, top: 10, width: 14, height: 80 });
+  });
   it("kutusuz bulgu merkezinde; çakışırsa yanına, sonra altına", () => {
     expect(placeMarks([mark(1, null, [200, 100])], image, shown, 20)[0].frame).toBeNull();
     expect(at([1, 2, 3, 4, 5].map((i) => mark(i, null, [200, 100])))).toEqual([[90, 40], [110, 40], [70, 40], [90, 60], [90, 20]]);

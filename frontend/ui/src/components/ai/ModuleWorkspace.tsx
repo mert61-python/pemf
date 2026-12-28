@@ -88,11 +88,11 @@ export interface EmptyStageProps {
 /** Görüntü seçilmeden önceki yer: ne eksik, ne yapılacak. Yüksekliği gelecek görüntününkiyle aynı mertebededir → sonuç gelince ekran zıplamaz. */
 export function EmptyStage({ icon: Icon, title, hint, children, testID }: EmptyStageProps) {
   const s = useDesignStyles(createStyles);
-  const { figure } = useDesign().type;
-  const height = Math.round(useGaleriYuksekligi() * 0.72);
+  const { phone, type } = useDesign();
+  const height = Math.round(useGaleriYuksekligi() * (phone ? 0.72 : 0.9));
   return (
     <View style={[s.empty, { minHeight: height }]} testID={testID}>
-      <Icon color={colors.textTertiary} size={figure} strokeWidth={1.75} />
+      <Icon color={colors.textTertiary} size={type.figure} strokeWidth={1.75} />
       {title ? (
         <View style={s.emptyText}>
           <Text style={s.emptyTitle}>{title}</Text>

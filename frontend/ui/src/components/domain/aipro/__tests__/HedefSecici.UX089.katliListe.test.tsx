@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-089 (istem 136B G5b-3a, B1 AZ; mercek B): petri panelinde 19–24 satırlık hedef listesi sayfayı ~6,5 ekrana uzatıyordu. SÖZLEŞME: hedef
- * sayısı HEDEF_LISTESI_KATLAMA_ESIGI'nin (6) üstündeyse liste katlı başlar — tek satır "Hedefler (n) ▸"; dokununca açılır / kapanır;
+ * sayısı HEDEF_LISTESI_KATLAMA_ESIGI'nin (6) üstündeyse liste katlı başlar — tek satır "Hedefler (n)" + ok simgesi; dokununca açılır / kapanır;
  * açıkken satıra dokunmak seçer (aynı `onSec`). Eşik ve altında (fantom 2–3 hedef) liste AYNEN açık. Y556: kaydırma ~6,5 → ~2 ekran.
  */
 import { act, fireEvent, render } from "@testing-library/react-native";
@@ -14,10 +14,12 @@ const hedefler = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1
 it("KRİTİK UX-089: eşiğin üstünde (19 kuyu) liste KATLI — tek başlık satırı, satır yok; dokununca açılır, seçim çalışır, yine katlanır", async () => {
   const onSec = jest.fn();
   const u = render(<HedefListesi hedefler={hedefler(19) as never} seciliId={0} onSec={onSec} />);
-  expect(u.queryByText("Hedefler (19) ▸")).not.toBeNull();
+  const acik = () => u.getByTestId("hedef-listesi-ac").props.accessibilityState.expanded;
+  expect(u.queryByText("Hedefler (19)")).not.toBeNull();
+  expect(acik()).toBe(false);
   expect(u.queryByTestId("hedef-satir-1")).toBeNull();
   await act(async () => { fireEvent.press(u.getByTestId("hedef-listesi-ac")); });
-  expect(u.queryByText("Hedefler (19) ▾")).not.toBeNull();
+  expect(acik()).toBe(true);
   expect(u.queryByTestId("hedef-satir-19")).not.toBeNull();
   await act(async () => { fireEvent.press(u.getByTestId("hedef-satir-7")); });
   expect(onSec).toHaveBeenCalledWith(7);

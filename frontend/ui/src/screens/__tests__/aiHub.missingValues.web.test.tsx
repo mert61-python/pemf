@@ -115,6 +115,26 @@ it("KRİTİK petri: sayılar gelmezse kuyu listesinden sayılır (kanserli kuyu 
   expect(kutu("petri-ozet")!.textContent).toBe(`${T("ai.petri.kuyu")} 3${T("ai.petri.kanser")} 1${T("kontrol.efield.saglikli")} 2`);
 });
 
+it("petri: küçültülmeyen fotoğrafta da kuyu adları sayfası açılır (boyutu tarayıcı fotoğraftan okur)", async () => {
+  await dosyayla("researcher", "ai.modul.petriKuyu.ad", "ai.ortak.dosyaSec", foto(), "/ai/vision/em_petri",
+    { status: "success", success: true, method: "plate_grid", wells: [{ label: "cancer", centroid_px: [10, 10], bbox_px: [5, 5, 10, 10] }] });
+  expect(kutu("petri-sahne-cip-kuyu_adlari")!.textContent).toBe(T("ai.gorsel.sayfaSonuc"));
+  expect(kutu("sonuc-iskeleti")).toBeNull();
+});
+
+it("beklerken yan sütunda sonucun yeri ayrılır, ipuçları çekilir (yanıt gelince iskelet kalkar: önceki sınav)", async () => {
+  ozel = (yol) => (yol === "/ai/vision/em_petri" ? { askida: true } : undefined);
+  await modulAc("researcher", "ai.modul.petriKuyu.ad");
+  expect(govde()).toContain(T("ai.petri.ipucuBaslik"));
+  web.dosyaSiradaki = foto();
+  await metneBas(s, T("ai.ortak.dosyaSec"));
+  await s.bosalt(4);
+  await metneBas(s, T("ai.fgs.analiziBaslat"));
+  await s.bosalt(2);
+  expect(kutu("sonuc-iskeleti")!.getAttribute("aria-hidden")).toBe("true");
+  expect(govde()).not.toContain(T("ai.petri.ipucuBaslik"));
+});
+
 it("böbrek RNA: örnek sayısı gelmezse listeden sayılır; adı gelmeyen örnek '—'", async () => {
   await dosyayla("researcher", "ai.modul.bobrekRna.ad", "ai.rna.csvSec", new File(["patient_id,g1\nP1,1\n"], "rna.csv", { type: "text/csv" }), "/ai/rna/kidney",
     { status: "success", predictions: [{ prediction: "KIRC", prob_KIRC: 0.9, confidence: 0.9 }, { patient_id: "P2", prediction: "Normal", confidence: 0.8 }] });

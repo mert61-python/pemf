@@ -1231,6 +1231,7 @@
     "boyaliKontrolEtiketi": "Stained control wells",
     "cap": "Petri diameter (cm)",
     "capYerTutucu": "e.g. 8 · empty = pixel",
+    "cerceveNotu": "Outlined wells were classified as cancer. In the other images, red = cancer, green = healthy.",
     "denetimAcik": "“Not a petri dish” check is on",
     "denetimEtiketi": "\"Not a petri dish\" check",
     "denetimKapaliUyari": "The check is off: a photo uploaded to the wrong module also produces a result, and that result will be misleading.",

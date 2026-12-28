@@ -76,8 +76,13 @@ describe("boş alan", () => {
   const stage = () => screen.getByTestId("bos");
   it("gelecek görüntünün yüksekliğini tutar; başlık ipucundan önce", () => {
     render(<EmptyStage testID="bos" icon={ImageIcon} title="Fotoğraf seçilmedi" hint="Bir dosya seçin." />);
-    expect(flat(stage().props.style).minHeight).toBe(360);
+    expect(flat(stage().props.style).minHeight).toBe(450);
     expect(order()).toEqual(["Fotoğraf seçilmedi", "Bir dosya seçin."]);
+  });
+  it("telefonda daha alçaktır: düğmeler ekranda kalsın", () => {
+    mockWindow.now = phone;
+    render(<EmptyStage testID="bos" icon={ImageIcon} title="Fotoğraf seçilmedi" hint="Bir dosya seçin." />);
+    expect(flat(stage().props.style).minHeight).toBe(360);
   });
   it.each([["geniş ekranda yan yana", desktop, "row"], ["telefonda alt alta", phone, "column"]])("başlıksız: düğmeler (%s) ipucundan önce", (_ad, size, direction) => {
     mockWindow.now = size;

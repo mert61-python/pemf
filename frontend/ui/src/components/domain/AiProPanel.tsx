@@ -14,7 +14,7 @@
  *
  * Kontrol: /api/ai/pro/start | stop | organ | calibrate(=yeniden-konumla) | status
  */
-import { type ReactNode, useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { latchNotice } from "@/services/latchNotice";
@@ -384,15 +384,12 @@ export function AiProPanel({
   secilebilirModeller = ["kedi"],
   kullaniciKipi = "",
   sessionPerson = "",
-  header,
 }: {
   patientName?: string;
   secilebilirModeller?: HedefModeli[];
   kullaniciKipi?: string;
   /** DS-07: seans kaydına yazılacak ad (ControlScreen okur) — onay penceresinde yazar, onayla gider; hayvan sahibinde boş. */
   sessionPerson?: string;
-  /** Sol sütunun başı (seans yolu sekmeleri): yan panel sekmelerin yanından başlar. */
-  header?: ReactNode;
 }) {
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
@@ -2354,7 +2351,20 @@ export function AiProPanel({
   );
 
   const finishedPanel = (run: AiProRun) => (
-    <Panel title={arastirmaKipi ? t("ai.pro.sonSeans.deney") : t("ai.pro.sonSeans.seans")} testID="ai-pro-son-seans">
+    <Panel
+      title={arastirmaKipi ? t("ai.pro.sonSeans.deney") : t("ai.pro.sonSeans.seans")}
+      action={run.coils.length ? (
+        <Button
+          variant="link"
+          icon={bobinAyrintisiAcik ? <ChevronDown /> : <ChevronRight />}
+          label={t("ai.pro.bobinAyrintisi")}
+          expanded={bobinAyrintisiAcik}
+          onPress={() => setBobinAyrintisiAcik((a) => !a)}
+          testID="ai-pro-bobin-ayrintisi-ac"
+        />
+      ) : null}
+      testID="ai-pro-son-seans"
+    >
       <List>
         {run.target ? <ValueRow label={t("ai.pro.sonSeans.hedef")} value={run.target} /> : null}
         {run.confidence !== null ? <ValueRow label={t("ai.pro.metrik.guven")} value={t("ai.ortak.yuzde", { deger: run.confidence })} /> : null}
@@ -2367,19 +2377,7 @@ export function AiProPanel({
         ) : null}
         {run.elapsedSec !== null ? <ValueRow label={t("ai.pro.hazirlikDurumu.sure")} value={t("ai.pro.sonSeans.sure", { sure: clockText(run.elapsedSec) })} /> : null}
       </List>
-      {run.coils.length ? (
-        <>
-          <Button
-            variant="link"
-            icon={bobinAyrintisiAcik ? <ChevronDown /> : <ChevronRight />}
-            label={t("ai.pro.bobinAyrintisi")}
-            expanded={bobinAyrintisiAcik}
-            onPress={() => setBobinAyrintisiAcik((a) => !a)}
-            testID="ai-pro-bobin-ayrintisi-ac"
-          />
-          {bobinAyrintisiAcik ? <CoilRows coils={run.coils} live={false} /> : null}
-        </>
-      ) : null}
+      {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} live={false} /> : null}
       {durationError !== null ? <Notice tone="warn" text={durationError} /> : null}
       <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
       {mainButton}
@@ -2395,7 +2393,6 @@ export function AiProPanel({
 
   const above = (
     <>
-      {header}
       {sampleStep}
       {drivingNotice}
       {steps}

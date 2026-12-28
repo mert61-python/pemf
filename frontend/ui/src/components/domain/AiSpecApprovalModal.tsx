@@ -23,7 +23,7 @@ import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import type { Design } from "@/theme/design";
+import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { modelProfili } from "@/components/domain/aiProProfilleri";
 import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
@@ -161,7 +161,7 @@ export function AiSpecApprovalModal({
   const harita = !!specs.odak?.kuyular?.length;
   const genisligi = harita ? WIDE_DIALOG : NARROW_DIALOG;
   /** Geniş pencerede harita ile doz yan yana, "Yeniden hesapla" doz kutusunun yanında; dar pencerede o düğme altlıktadır (UX-085). */
-  const beside = harita && width >= WIDE_DIALOG;
+  const beside = harita && width >= SIDE_BY_SIDE_MIN;
 
   const konumSatiri = arastirma && konumVar ? (
     <DetailRow label={t("ai.pro.onay.konumMm")} value={t("ai.pro.onay.konum", { x: tr(meta!.x_mm!, 1), y: tr(meta!.y_mm!, 1), z: tr(meta!.z_mm!, 1) })} testID="ai-onay-konum" />
@@ -334,7 +334,7 @@ export function AiSpecApprovalModal({
 }
 
 /** Kuyu haritalı öneri iki sütundur; ötekiler tek sütun. */
-const WIDE_DIALOG = 820;
+const WIDE_DIALOG = 960;
 const NARROW_DIALOG = 600;
 
 function Meta({ label, value, testID }: { label: string; value: string; testID?: string }) {

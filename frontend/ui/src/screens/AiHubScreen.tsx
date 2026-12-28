@@ -35,7 +35,7 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { latestPerModule, useRecentAnalyses } from "@/hooks/useRecentAnalyses";
 import { useGaleriYuksekligi, useStageHeight } from "@/hooks/useStageHeight";
-import { GorselSahne } from "@/components/ui/GorselSahne";
+import { GorselSahne, type GorselSahneProps } from "@/components/ui/GorselSahne";
 import { sahneSayfalari, type SahneSayfasi } from "@/utils/gorselSahneSayfalari";
 import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
 import { groupFindings, individualMarks, readFindings, type FindingGroup, type FindingMark, type ImageFindings } from "@/utils/numberedFindings";
@@ -243,7 +243,7 @@ function errorMessage(e: unknown): string {
 // backend yanıtı olduğundan permissive bırakıldı (tam tipleme backend response-sözleşmesi ister).
 // Y369: hocanın EM doz vekil modelleri silindi — bölge / kuyu öğelerindeki eski `D` / `P` / `E_*` alanları (boş / null) OKUNMAZ.
 interface AiTumorRegion { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; tumor_id?: string; }
-interface AiWell { area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; label?: string; organ_id?: number; well_id?: string | number; cancer_reasons?: string[]; n_cancer_pixels?: number; source?: string; }
+interface AiWell { centroid_px?: number[]; bbox_px?: number[]; area_mm2?: number | null; area_px?: number; centroid_cabin_mm?: number[] | null; konum_hatasi?: string | null; label?: string; organ_id?: number; well_id?: string | number; cancer_reasons?: string[]; n_cancer_pixels?: number; source?: string; }
 interface AiPrediction { confidence?: number; patient_id?: string; prediction?: string; [k: `prob_${string}`]: number | undefined; }
 interface AiTopK { class: string; prob: number; }
 interface AiDetection { class_name: string; conf?: number; bbox_xyxy?: number[]; index?: number; }
@@ -525,7 +525,7 @@ export function AiHubScreen() {
             ) : (
               <Tabs<AiModule>
                 testID="modul-sekmeleri"
-                items={[...anaModuller, ...gelismisModuller.filter((m) => gelismisAcik || m.id === aktif)].map((m) => ({ key: m.id, label: kisaAd(m.label), accessibilityLabel: m.label }))}
+                items={[...anaModuller, ...gelismisModuller.filter((m) => gelismisAcik || m.id === aktif)].map(({ id, label, icon: Icon }) => ({ key: id, label: kisaAd(label), accessibilityLabel: label, icon: <Icon /> }))}
                 value={acik.id}
                 // Açık sekmeye yeniden dokunmak modül listesine döndürür.
                 onChange={(id) => setAktif(id === acik.id ? null : id)}
@@ -599,7 +599,7 @@ function HubBilgisi({ arastirma }: { arastirma: boolean }) {
       {arastirma ? <BilgiNotu metin={t("ai.ortak.arastirmaSorumlulukReddi")} /> : null}
     </Panel>
   );
-  if (arastirma) return <Page side={nasil}><ArastirmaSonAnalizleri /></Page>;
+  if (arastirma) return <ArastirmaAltBilgi nasil={nasil} />;
   return (
     <View style={styles.ikili}>
       <View style={styles.ikiliOge}>{nasil}</View>
@@ -610,20 +610,24 @@ function HubBilgisi({ arastirma }: { arastirma: boolean }) {
   );
 }
 
-function ArastirmaSonAnalizleri() {
+/** Solda son analizler, sağda ne yapılacağı; analiz yokken sol yan boş kalmaz. */
+function ArastirmaAltBilgi({ nasil }: { nasil: ReactNode }) {
   const { t } = useTranslation();
   const { navigateTo, gecmisSekmesiIste } = useAppNav();
   const modulBul = useModulBul();
   const kayitlar = useRecentAnalyses({});
+  if (!kayitlar.length) return nasil;
   return (
-    <RecentAnalysesList
-      testID="son-analizler"
-      title={t("ai.hub.sonAnalizler")}
-      allLabel={t("ai.gecmis.tumu")}
-      onAll={() => { gecmisSekmesiIste?.("yapayZeka"); navigateTo("gecmis"); }}
-      records={kayitlar.slice(0, 5)}
-      lookup={modulBul}
-    />
+    <Page side={nasil}>
+      <RecentAnalysesList
+        testID="son-analizler"
+        title={t("ai.hub.sonAnalizler")}
+        allLabel={t("ai.gecmis.tumu")}
+        onAll={() => { gecmisSekmesiIste?.("yapayZeka"); navigateTo("gecmis"); }}
+        records={kayitlar.slice(0, 5)}
+        lookup={modulBul}
+      />
+    </Page>
   );
 }
 
@@ -1261,8 +1265,8 @@ function ModulYani({ bas, uzun, tekIpucu, modelMetni, modelHazirlaniyor, hazirMe
       {children}
       {/* Telefonda "Değerlendir" hemen üstte durur → ayrıca yazılmaz. */}
       {bos && !phone && !hata.yukleniyor && !hata.durum.hata && hazirMetni ? <NextStepPanel title={t("ai.siradaki.baslik")} text={hazirMetni} testID="siradaki-adim" /> : null}
-      {bos ? ipuclari : null}
-      {bos ? sonAnaliz ?? <SonAnalizler /> : null}
+      {bos && !hata.yukleniyor ? ipuclari : null}
+      {bos && !hata.yukleniyor ? sonAnaliz ?? <SonAnalizler /> : null}
     </>
   );
 }
@@ -1275,6 +1279,8 @@ function SonAnalizler() {
   const kayitlar = useRecentAnalyses({ patient: selectedPatient });
   return <PatientAnalysesPanel testID="son-analizler" title={t("ai.hayvanSahibi.sonAnaliz", { ad: selectedPatient?.name })} records={latestPerModule(kayitlar, 3)} lookup={modulBul} />;
 }
+
+const ISKELET = ["55%", "100%", "92%", "70%"] as const;
 
 /** Yanıt beklenirken sonucun yeri: ne beklendiği, geçen süre, ilk kullanımda modelin hazırlandığı. */
 function SonucBekleniyor({ yukleniyor, bas, uzun, tekIpucu, modelMetni, modelHazirlaniyor }: {
@@ -1292,6 +1298,10 @@ function SonucBekleniyor({ yukleniyor, bas, uzun, tekIpucu, modelMetni, modelHaz
       </View>
       <AnalizBekleme bas={bas} uzun={uzun} tekIpucu={tekIpucu} />
       {(uzunBekleme || modelHazirlaniyor) && !tekIpucu ? <Text style={styles.kucuk}>{modelMetni ?? t("ai.ortak.modelHazirlaniyor")}</Text> : null}
+      {/* Sonucun geleceği yer (tasarım s. 45). */}
+      <View style={styles.dikey} aria-hidden testID="sonuc-iskeleti">
+        {ISKELET.map((width) => <View key={width} style={[styles.iskelet, { width }]} />)}
+      </View>
     </Panel>
   );
 }
@@ -1396,6 +1406,26 @@ function numaraliSatirlar(result: AiResult | null, { onEk, tur }: { onEk?: strin
   const alan = readFindings(result?.image_findings);
   return alan ? numaraKatmani(alan, individualMarks(tur ? alan.items.filter((i) => i.class_key === tur) : alan.items, onEk), true) : undefined;
 }
+
+/**
+ * Plakanın kendi fotoğrafı, her kuyunun üstünde sonuç listesindeki adı; kanser sınıfındaki kuyu çerçevelidir (tasarım s. 97). Sunucunun
+ * sayfalarındaki yazılar kuyuları örter; onlar sırada durur. Kuyuların yeri ANALİZ EDİLEN karenin pikselindedir: kare küçültüldüyse boyutu
+ * yanıttadır, küçültülmediyse fotoğrafın kendi boyutudur (mercek düzeltmesi yeri en çok kare eninin %1,5'i kaydırır — kuyu boyunun altında).
+ * Telefon uygulaması o boyutu küçültülmüş bildirebilir → orada sayfa eklenmez.
+ */
+function kuyuAdlari(result: AiResult | null, uri: string | null) {
+  const boyut = result?.resize?.to;
+  const marks = (result?.wells ?? []).flatMap((w, i): FindingMark[] => {
+    const [x, y, en, boy] = w.bbox_px ?? [];
+    return w.centroid_px ? [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }] : [];
+  });
+  if (!uri || !marks.length || !(boyut || Platform.OS === "web")) return null;
+  const sayfa: SahneSayfasi = { k: "kuyu_adlari", ad: i18n.t("ai.gorsel.sayfaSonuc"), uri, numarali: true, ...(boyut ? { image_w: boyut[0], image_h: boyut[1] } : null) };
+  const katman: GorselSahneProps["ustKatman"] = (kutu, gosterilen, kaynak) =>
+    gosterilen.numarali && kaynak ? <FindingMarks testID="numarali-bulgular" marks={marks} image={kaynak} shown={kutu} /> : null;
+  return { sayfa, katman };
+}
+
 /** UX-043: kabin konumu çözülmüş mü — EmDozSatiri.konumMetni ile AYNI ölçüt (3 sonlu sayı). */
 function konumCozuldu(c: number[] | null | undefined): boolean {
   return Array.isArray(c) && c.length >= 3 && c.every((v) => typeof v === "number" && Number.isFinite(v));
@@ -1500,7 +1530,7 @@ function useDegerlendir({ yukleniyor, hazir, sonucVar = false, label, onPress }:
     variant: hazir && !sonucVar ? "primary" : "secondary",
     icon: <Sparkles />,
     loading: yukleniyor,
-    disabled: !hazir,
+    disabled: !hazir || yukleniyor,
     onPress,
   };
 }
@@ -1845,7 +1875,7 @@ function DiseaseModule() {
         </Section>
         <Section title={evSahibi ? t("ai.hastalik.biliyorsanizYazin") : t("ai.hastalik.olcumler")} hint={evSahibi ? undefined : t("ai.hastalik.olcumlerNotu")}>
           {/* UX-115: etiket kutunun üstünde KALICI; klavyede "İleri" sonraki kutuya. */}
-          <ResponsiveGrid minItemWidth={140}>
+          <ResponsiveGrid minItemWidth={140} sutunSecenekleri={[1, 2, 3, alanlar.length]}>
             {alanlar.map(({ alan, etiket, birim, ornek }, i) => {
               const son = i === alanlar.length - 1;
               return (
@@ -1936,7 +1966,7 @@ function HastalikSonucu({ sonuclar, xai, belirtiSayisi, ortalamalar, evSahibi, k
       {evSahibi ? null : (
         <ProbabilityBars
           testID="hastalik-olasiliklar"
-          items={sonuclar.map((r, i) => ({ key: r.disease, label: degerAdi(r.disease), value: r.probability, text: t("ai.ortak.yuzde", { deger: (r.probability * 100).toFixed(1) }), strong: i === 0 }))}
+          items={sonuclar.map((r, i) => ({ key: r.disease, label: degerAdi(r.disease), value: r.probability, text: yuzdeMetni(r.probability), strong: i === 0 }))}
         />
       )}
       <XaiSatiri xai={xai} etiketle={diseaseFeatureAdi} />
@@ -3361,6 +3391,8 @@ function PetriModule() {
   };
 
   const degerlendir = useDegerlendir({ yukleniyor: loading, hazir: !!imageUri && !canli.isLive, sonucVar: !!result, onPress: analyze });
+  const sayfalar = sahneSayfalari(result, imageUri);
+  const adlar = kuyuAdlari(result, imageUri);
 
   return (
     <ModuleWorkspace
@@ -3429,7 +3461,7 @@ function PetriModule() {
           hazirMetni={imageUri ? t("ai.siradaki.fotograf") : null}
           ipuclari={<TipsPanel title={t("ai.petri.ipucuBaslik")} items={[t("ai.petri.ipucuUst"), t("ai.petri.ipucuKenar"), t("ai.petri.ipucuKontrol"), t("ai.petri.plakaNotu")]} />}
         >
-          {result ? <PetriSonucu result={result} /> : null}
+          {result ? <PetriSonucu result={result} adli={!!adlar} /> : null}
         </ModulYani>
       )}
     >
@@ -3437,7 +3469,8 @@ function PetriModule() {
       {/* T3 · Y190: canlı kamera (önizleme + otomatik analiz) — son analiz edilen kare ve sonucu aşağıdaki galeride. */}
       <EmCanliKutusu c={canli} yukseklik={sahneH} />
       <GorselSahne
-        sayfalar={sahneSayfalari(result, imageUri)}
+        sayfalar={adlar ? [...sayfalar.slice(0, 1), adlar.sayfa, ...sayfalar.slice(1)] : sayfalar}
+        ustKatman={adlar?.katman}
         tavanY={galeriH}
         sifirlaAnahtari={canli.isLive ? "canli" : imageUri}
         testID="petri-sahne"
@@ -3449,9 +3482,10 @@ function PetriModule() {
 }
 
 const kanserMi = (w: AiWell): boolean => w.label === "cancer" || w.organ_id === 1;
+const kuyuAdi = (w: AiWell, i: number): string => String(w.well_id ?? i + 1);
 
 /** Petri sonucu (tasarım s. 97): cümle → sayımlar → plakanın kuyuları → sürüşe esas alınır mı. Kuyuların konumu ve alanı ayrıntıda. */
-function PetriSonucu({ result }: { result: AiResult }) {
+function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyuların adı yazar, kanser sınıfındaki çerçevelidir. */ adli: boolean }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const etkin = petriEtkinAyarlari(result, t);
@@ -3487,7 +3521,6 @@ function PetriSonucu({ result }: { result: AiResult }) {
     : nc > 0 ? (dogrulanmamis ? t("ai.petri.sonuc.baslikDogrulanmamis", sayilar) : t("ai.petri.sonuc.baslik", sayilar))
       : dogrulanmamis ? t("ai.petri.sonuc.baslikKanserYokDogrulanmamis", sayilar) : t("ai.petri.sonuc.hepsiSaglikli", sayilar);
   const eksik = ortakEksikler(kuyular);
-  const ad = (w: AiWell, i: number) => String(w.well_id ?? i + 1);
   const sinif = (w: AiWell) => (kanserMi(w) ? t("ai.petri.kanser") : t("kontrol.efield.saglikli"));
   const neden = (w: AiWell, ayrac: string) => (Array.isArray(w.cancer_reasons) ? w.cancer_reasons.join(ayrac) : "");
   const gerekce = (w: AiWell) => (neden(w, ", ") ? t("ai.petri.gerekce", { neden: neden(w, ", ") }) : w.n_cancer_pixels != null ? t("ai.petri.gerekceMavi", { n: w.n_cancer_pixels }) : undefined);
@@ -3495,7 +3528,7 @@ function PetriSonucu({ result }: { result: AiResult }) {
   const elenen = Array.isArray(result.plate?.elenen_kuyular) ? result.plate.elenen_kuyular : [];
   return (
     <SonucPaneli
-      sonuc={result} headline={baslik} note={t("ai.petri.nokta1")} eylemler={kopru}
+      sonuc={result} headline={baslik} note={adli && nc > 0 ? t("ai.petri.cerceveNotu") : t("ai.petri.nokta1")} eylemler={kopru}
       details={kuyular.length ? {
         label: t("ai.petri.ayrinti"), testID: "petri-ayrinti",
         content: (
@@ -3505,7 +3538,7 @@ function PetriSonucu({ result }: { result: AiResult }) {
               testID="petri-kuyular"
               rows={kuyular.map((w, i) => {
                 const { value, note } = bolgeDegeri(w, birim, eksik);
-                return { key: String(i), labels: [], name: `${ad(w, i)} · ${sinif(w)}`, value, note };
+                return { key: String(i), labels: [], name: `${kuyuAdi(w, i)} · ${sinif(w)}`, value, note };
               })}
             />
           </View>
@@ -3519,9 +3552,9 @@ function PetriSonucu({ result }: { result: AiResult }) {
         testID="petri-ozet"
         items={[{ label: t("ai.petri.kuyu"), value: nWells }, { label: t("ai.petri.kanser"), value: nc }, { label: t("kontrol.efield.saglikli"), value: saglam }]}
       />
-      {kuyular.length ? <WellGrid testID="petri-plaka" cells={kuyular.map((w, i) => ({ key: String(i), name: ad(w, i), label: sinif(w), flagged: kanserMi(w) }))} /> : null}
+      {kuyular.length ? <WellGrid testID="petri-plaka" cells={kuyular.map((w, i) => ({ key: String(i), name: kuyuAdi(w, i), label: sinif(w), flagged: kanserMi(w) }))} /> : null}
       {nc > 0 ? (
-        <FindingList testID="petri-kanserli" rows={kuyular.flatMap((w, i) => (kanserMi(w) ? [{ key: String(i), labels: [], name: ad(w, i), value: t("ai.petri.kanser"), note: gerekce(w) }] : []))} />
+        <FindingList testID="petri-kanserli" rows={kuyular.flatMap((w, i) => (kanserMi(w) ? [{ key: String(i), labels: [], name: kuyuAdi(w, i), value: t("ai.petri.kanser"), note: gerekce(w) }] : []))} />
       ) : null}
       {elenen.length ? (
         <BilgiNotu
@@ -3536,7 +3569,7 @@ function PetriSonucu({ result }: { result: AiResult }) {
       {kuyular.length ? (
         <SonucDisaAktar dosyaAdi="petri-kuyular.csv" csv={() => csvMetni(
           [t("ai.disaAktar.sutun.kuyu"), t("ai.disaAktar.sutun.sinif"), ...konumSutunlari(birim), t("ai.disaAktar.sutun.gerekce")],
-          kuyular.map((w, i) => [ad(w, i), sinif(w), ...bolgeCsv(w), kanserMi(w) ? neden(w, "; ") : ""]),
+          kuyular.map((w, i) => [kuyuAdi(w, i), sinif(w), ...bolgeCsv(w), kanserMi(w) ? neden(w, "; ") : ""]),
         )} />
       ) : null}
     </SonucPaneli>
@@ -4924,6 +4957,7 @@ const createStyles = (d: Design) =>
     beklemeBaslik: { flexDirection: "row", alignItems: "center", gap: d.space.md },
     beklemeCubuk: { height: d.space.sm, borderRadius: radius.pill, overflow: "hidden", backgroundColor: colors.surfaceSelected },
     beklemeDolgu: { height: "100%", backgroundColor: colors.data },
+    iskelet: { height: d.space.md, borderRadius: radius.control, backgroundColor: colors.surfaceSelected },
     // Sonuç
     sonAnaliz: { flexDirection: "row", alignItems: "center", gap: d.space.md },
     sonPuan: { color: colors.text, fontSize: d.type.screen, fontWeight: "700", fontVariant: ["tabular-nums"] },

@@ -77,7 +77,7 @@ export interface GorselSahneProps {
    * Taban görselin ÜSTÜNE çizilen katman. AYNI sayısal kutuyu alır (organ işareti hizası) + gösterilen sayfa (numaralar girdinin üstüne çizilmez).
    * ⚠️ `{width:'100%',height:'100%'}` VERMEYİN — kap oran-kilitsiz kalırsa işaretler kayar.
    */
-  ustKatman?: (kutu: { width: number; height: number }, sayfa: SahneSayfasi) => ReactNode;
+  ustKatman?: (kutu: { width: number; height: number }, sayfa: SahneSayfasi, /** Gösterilen görüntünün kendi boyutu; ölçülene dek null. */ kaynak: { w: number; h: number } | null) => ReactNode;
   testID?: string;
 }
 
@@ -136,7 +136,8 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
 
   // ⚠️ TAVANI HESABIN İÇİNE VER: `Math.min(tavan, kutu.height)` ile SONRADAN kırpmak yüksekliği
   // kırpıp genişliği bırakır → oran yine bozulur (`aspectRatio + maxHeight` tuzağının ikizi).
-  const icTavan = Math.max(SAHNE_ASGARI, tavanY - kontrolY);
+  // Tek sayfada kontrol satırı yoktur (büyüt düğmesi görüntünün köşesinde) → yeri görüntüye kalır.
+  const icTavan = Math.max(SAHNE_ASGARI, adet > 1 ? tavanY - kontrolY : tavanY);
   const _olcu = sayfa ? olculen[sayfa.k] : undefined;
   const oran = kareOrani(
     { image_w: sayfa?.image_w ?? _olcu?.w, image_h: sayfa?.image_h ?? _olcu?.h },
@@ -283,6 +284,21 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
     />
   );
 
+  const buyut = (
+    <IconButton
+      label={t("kabuk.gorsel.tamEkran")}
+      accessibilityHint={t("kabuk.gorsel.tamEkranIpucu")}
+      onPress={() => {
+        setTamEkran(true);
+        setZoom(1);
+      }}
+      style={adet > 1 ? null : styles.kosede}
+      testID={`${testID}-tam-ekran`}
+    >
+      <Maximize2 color={colors.text} size={control.icon} />
+    </IconButton>
+  );
+
   return (
     // ⚠️ ÖLÇÜM BURADA, İÇ KAPTA DEĞİL — SAHADA ÖLÇÜLEN ARIZA (2026-09-12, sahip bildirimi):
     // görsel HİÇ çizilmiyordu, modülü kapatıp açınca geliyordu. Sebep: ölçülen iç kap
@@ -320,7 +336,7 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
             testID={`${testID}-kutu`}
           >
             {gorsel(kutu, "sahne")}
-            {ustKatman?.(kutu, sayfa)}
+            {ustKatman?.(kutu, sayfa, kaynakW && kaynakH ? { w: kaynakW, h: kaynakH } : null)}
           </View>
         ) : (
           // ⚠️ ÖLÇÜM GELMEDEN DE GÖRSEL ÇİZİLİR — "hiçbir şey gösterme" KABUL EDİLEMEZ.
@@ -338,15 +354,16 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
             />
           </View>
         )}
+        {adet > 1 ? null : buyut}
       </View>
 
-      <View
-        style={styles.kontrol}
-        onLayout={(e) => setKontrolY(Math.round(e.nativeEvent.layout.height))}
-        testID={`${testID}-kontrol`}
-      >
-        {/* Sayfa seçimi solda ("Girdi | Sonuç"), büyüt sağda. Tek sayfada seçilecek bir şey yok. Dokunma tabanı ve `selected` durumu `Chip`ten. */}
-        {adet > 1 ? (
+      {adet > 1 ? (
+        <View
+          style={styles.kontrol}
+          onLayout={(e) => setKontrolY(Math.round(e.nativeEvent.layout.height))}
+          testID={`${testID}-kontrol`}
+        >
+          {/* Sayfa seçimi solda ("Girdi | Sonuç"), büyüt sağda. Dokunma tabanı ve `selected` durumu `Chip`ten. */}
           <ChipRow style={styles.cipler}>
             {sayfalar.map((s, i) => (
               <Chip
@@ -365,46 +382,36 @@ export function GorselSahne({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman,
               />
             ))}
           </ChipRow>
-        ) : null}
 
-        <View style={styles.okSatiri}>
-          {/* İki sayfada oklar çiplerin yinelemesidir; çok sayfada (petri: 7 panel) kaçıncıda olunduğunu sayaç söyler. */}
-          {adet > 2 ? (
-            <>
-              <IconButton
-                label={t("kabuk.gorsel.oncekiPanel")}
-                onPress={() => git(-1)}
-                disabled={guvenliIndeks === 0}
-                testID={`${testID}-onceki`}
-              >
-                <ChevronLeft color={guvenliIndeks === 0 ? colors.textTertiary : colors.text} size={control.icon} />
-              </IconButton>
-              <Text style={styles.sayac} testID={`${testID}-sayac`}>
-                {sayfa.ad} · {guvenliIndeks + 1}/{adet}
-              </Text>
-              <IconButton
-                label={t("kabuk.gorsel.sonrakiPanel")}
-                onPress={() => git(1)}
-                disabled={guvenliIndeks === adet - 1}
-                testID={`${testID}-sonraki`}
-              >
-                <ChevronRight color={guvenliIndeks === adet - 1 ? colors.textTertiary : colors.text} size={control.icon} />
-              </IconButton>
-            </>
-          ) : null}
-          <IconButton
-            label={t("kabuk.gorsel.tamEkran")}
-            accessibilityHint={t("kabuk.gorsel.tamEkranIpucu")}
-            onPress={() => {
-              setTamEkran(true);
-              setZoom(1);
-            }}
-            testID={`${testID}-tam-ekran`}
-          >
-            <Maximize2 color={colors.text} size={control.icon} />
-          </IconButton>
+          <View style={styles.okSatiri}>
+            {/* İki sayfada oklar çiplerin yinelemesidir; çok sayfada (petri: 7 panel) kaçıncıda olunduğunu sayaç söyler. */}
+            {adet > 2 ? (
+              <>
+                <IconButton
+                  label={t("kabuk.gorsel.oncekiPanel")}
+                  onPress={() => git(-1)}
+                  disabled={guvenliIndeks === 0}
+                  testID={`${testID}-onceki`}
+                >
+                  <ChevronLeft color={guvenliIndeks === 0 ? colors.textTertiary : colors.text} size={control.icon} />
+                </IconButton>
+                <Text style={styles.sayac} testID={`${testID}-sayac`}>
+                  {sayfa.ad} · {guvenliIndeks + 1}/{adet}
+                </Text>
+                <IconButton
+                  label={t("kabuk.gorsel.sonrakiPanel")}
+                  onPress={() => git(1)}
+                  disabled={guvenliIndeks === adet - 1}
+                  testID={`${testID}-sonraki`}
+                >
+                  <ChevronRight color={guvenliIndeks === adet - 1 ? colors.textTertiary : colors.text} size={control.icon} />
+                </IconButton>
+              </>
+            ) : null}
+            {buyut}
+          </View>
         </View>
-      </View>
+      ) : null}
 
       <Modal visible={tamEkranCizilir} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
         <View style={styles.tamKap} testID={`${testID}-tam-ekran-kap`}>
@@ -497,6 +504,8 @@ const createStyles = (d: Design) =>
     olcumsuz: { width: "100%" },
     olcumsuzGorsel: { width: "100%", height: "100%" },
     kutu: { alignSelf: "center", backgroundColor: colors.media, borderWidth: CERCEVE, borderColor: colors.media, overflow: "hidden" },
+    // Tek sayfada seçilecek bir şey yok: büyüt düğmesi görüntünün köşesindedir (ayrı satır açılmaz).
+    kosede: { position: "absolute", top: d.space.sm, right: d.space.sm, borderRadius: radius.control, backgroundColor: colors.scrim },
     kontrol: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, marginTop: d.space.md },
     okSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.xs, marginLeft: "auto" },
     sayac: { flexShrink: 1, textAlign: "center", color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },

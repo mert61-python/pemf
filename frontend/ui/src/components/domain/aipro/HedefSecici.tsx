@@ -40,6 +40,18 @@ export interface HedefAdayi {
   secili?: boolean;
 }
 
+const HALKA_ASGARI = 14;
+
+/**
+ * Sık duran hedeflerde (24 kuyulu plaka) 44'lük halkalar üst üste biner: numaralar okunmaz, dokunulan kuyu yerine sonra çizilen komşusu
+ * seçilirdi. Halka en yakın iki hedefin arasına sığacak kadar küçülür; numara sığmıyorsa yazılmaz. Aynı seçim listede 44'lük satırlarla yapılır.
+ */
+export function halkaBoyu(hedefler: HedefAdayi[], kutu: { width: number; height: number }, tam: number): number {
+  const yer = hedefler.flatMap(({ pxn }) => (pxn && pxn.length >= 2 ? [[pxn[0] * kutu.width, pxn[1] * kutu.height]] : []));
+  const aralar = yer.flatMap(([x, y], i) => yer.slice(i + 1).map(([a, b]) => Math.hypot(x - a, y - b)));
+  return Math.round(Math.max(HALKA_ASGARI, Math.min(tam, ...aralar)));
+}
+
 /** Kare ÜSTÜNE çizilen halkalar — kamera kutusunun içine mutlak konumla yerleştirilir. */
 export function HedefHalkalari({
   hedefler,
@@ -56,8 +68,10 @@ export function HedefHalkalari({
 }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const half = styles.halka.width / 2; // halkanın ortası hedefin üstünde
   if (!kutu || hedefler.length === 0) return null;
+  const boy = halkaBoyu(hedefler, kutu, styles.halka.width);
+  const half = boy / 2; // halkanın ortası hedefin üstünde
+  const numarali = boy > styles.halkaIc.minWidth;
   return (
     <View style={styles.katman} pointerEvents="box-none">
       {hedefler.map((h, i) => {
@@ -73,6 +87,7 @@ export function HedefHalkalari({
               styles.halka,
               secim && styles.halkaSecili,
               {
+                width: boy, height: boy, minWidth: boy, minHeight: boy,
                 left: Math.round(pxn[0] * kutu.width - half),
                 top: Math.round(pxn[1] * kutu.height - half),
               },
@@ -89,9 +104,11 @@ export function HedefHalkalari({
               durum: secim ? t("ai.pro.hedef.durumSecili") : "",
             })}
           >
-            <View style={styles.halkaIc}>
-              {secim ? <Check color={colors.accent} size={styles.halkaMetin.fontSize} strokeWidth={3} /> : <Text style={styles.halkaMetin}>{i + 1}</Text>}
-            </View>
+            {numarali ? (
+              <View style={styles.halkaIc}>
+                {secim ? <Check color={colors.accent} size={styles.halkaMetin.fontSize} strokeWidth={3} /> : <Text style={styles.halkaMetin}>{i + 1}</Text>}
+              </View>
+            ) : null}
           </TouchableOpacity>
         );
       })}

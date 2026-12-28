@@ -30,6 +30,13 @@ it("numaralar görüntünün üstünde, basılmayı engellemez ve yazı büyütm
   expect(frames().map((f: Node) => flat(f.props.style))).toEqual([expect.objectContaining({ left: 50, top: 25, width: 100, height: 50 })]);
 });
 
+it("`quiet`: bulgu olmayan yerin adı koyu zeminde açık yazıdır; bulgununki vurgu renginde", () => {
+  render(<FindingMarks testID="numaralar" marks={[{ ...marks[1], label: "A1", quiet: true }, { ...marks[0], label: "A2" }]} image={{ w: 400, h: 200 }} shown={{ width: 200, height: 100 }} />);
+  const look = (label: string) => [flat(screen.getByText(label).props.style).color, flat(screen.getByText(label).parent?.parent?.props.style).backgroundColor];
+  expect(look("A1")).toEqual([colors.text, colors.scrim]);
+  expect(look("A2")).toEqual([colors.onAccent, colors.accent]);
+});
+
 it("`frames={false}`: çerçevesi görüntüye çizilmiş gelen bulguda yalnız numara", () => {
   draw({ frames: false });
   expect(frames()).toHaveLength(0);

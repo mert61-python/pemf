@@ -316,7 +316,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     // UX-015 (B6, G5b-4a): başlıkta yüzde yerine nitel olasılık (%80 → "olası"); bilinmeyen ad AYNEN; girilmeyen yaş sürükleyende YOK
     expect(u.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
     expect(u.getByText("En olası · olası")).toBeTruthy();
-    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80.0"]); // TR önek biçimi
+    expect(rowLabels(u, "hastalik-olasiliklar")).toEqual(["Panleukopenia %80"]); // TR önek biçimi
     expect(u.getByText("Kararı sürükleyenler: Öksürük ↑")).toBeTruthy();
     expect(u.getByText(/Yüzde = modelin o hastalığa güveni; hastalığın şiddeti DEĞİL\. Yazmadığınız değerler için sağlıklı bir kedinin ortalaması kullanıldı: nabız ~140, ateş ~38,5 °C, kilo ~4 kg\. Ölçtüğünüz değerleri yazarsanız sonuç daha isabetli olur\.$/)).toBeTruthy();
     const kayit = logCagrisi();
@@ -337,7 +337,7 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     await analizeGit(en, "Disease", ["Vomiting", "Coughing"], "Evaluate signs");
     expect(en.getByRole("header", { name: "Panleukopenia" })).toBeTruthy();
     expect(en.getByText("Most likely · likely")).toBeTruthy();
-    expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80.0%"]); // EN sonek biçimi
+    expect(rowLabels(en, "hastalik-olasiliklar")).toEqual(["Panleukopenia 80%"]); // EN sonek biçimi
     expect(en.getByText("Decision drivers: Coughing ↑")).toBeTruthy();
     expect(en.getByText(/Percentage = the model's confidence in that disease; NOT the severity of the disease\. For the values you did not enter, the average of a healthy cat was used: /)).toBeTruthy();
     const enKayit = logCagrisi();

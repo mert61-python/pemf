@@ -15,7 +15,7 @@ export function FindingMarks({ marks, image, shown, frames = true, testID }: { m
       {placeMarks(marks, image, shown, s.badge.minWidth).map((m) => (
         <View key={m.id} style={StyleSheet.absoluteFill}>
           {frames && m.frame ? <View style={[s.frame, m.frame]} /> : null}
-          <View style={[s.badge, s.onImage, m.badge]}><Text style={s.badgeText} maxFontSizeMultiplier={1}>{m.label}</Text></View>
+          <View style={[s.badge, s.onImage, m.quiet && s.quiet, m.badge]}><Text style={[s.badgeText, m.quiet && s.quietText]} maxFontSizeMultiplier={1}>{m.label}</Text></View>
         </View>
       ))}
     </View>
@@ -65,6 +65,8 @@ const createStyles = (d: Design) =>
     frame: { position: "absolute", borderWidth: 2, borderColor: colors.accent, borderRadius: radius.panel },
     badge: { minWidth: d.type.small + 9, height: d.type.small + 9, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
     onImage: { position: "absolute" },
+    quiet: { backgroundColor: colors.scrim },
+    quietText: { color: colors.text },
     badgeText: { color: colors.onAccent, fontSize: d.type.small - 1, fontWeight: "700", fontVariant: ["tabular-nums"] },
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, paddingVertical: d.space.md },
     swatch: { width: d.type.small, height: d.type.small, borderRadius: 3 },
