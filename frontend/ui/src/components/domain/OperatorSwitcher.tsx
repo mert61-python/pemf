@@ -241,7 +241,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               ) : kayitKipi ? (
                 <TouchableOpacity style={[styles.birincil, kaydolPasif && styles.birincilPasif]} onPress={kaydet}
                   disabled={kaydolPasif}
-                  accessibilityRole="button" accessibilityState={{ disabled: kaydolPasif }} aria-disabled={kaydolPasif}
+                  accessibilityRole="button" accessibilityState={{ disabled: kaydolPasif }}
                   accessibilityLabel={eskiPinGerek ? t("hesap.operator.pinDegistirEtiketi") : t("hesap.operator.kaydol")}>
                   <Text style={[styles.birincilText, kaydolPasif && styles.birincilTextPasif]}>
                     {mesgul ? t("hesap.operator.kaydediliyor") : eskiPinGerek ? t("hesap.operator.pinDegistir") : t("hesap.operator.kaydol")}
@@ -250,7 +250,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
               ) : (
                 <TouchableOpacity style={[styles.birincil, gecisPasif && styles.birincilPasif]} disabled={gecisPasif}
                   onPress={gecisYap} accessibilityRole="button" accessibilityState={{ disabled: gecisPasif }}
-                  aria-disabled={gecisPasif} accessibilityLabel={t("hesap.operator.gecisYapEtiketi")}>
+                  accessibilityLabel={t("hesap.operator.gecisYapEtiketi")}>
                   <Text style={[styles.birincilText, gecisPasif && styles.birincilTextPasif]}>{mesgul ? t("hesap.operator.dogrulaniyor") : t("hesap.operator.gecisYap")}</Text>
                 </TouchableOpacity>
               )}

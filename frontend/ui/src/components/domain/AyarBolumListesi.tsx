@@ -29,8 +29,7 @@ export function AyarBolumListesi({ bolumler, secili, onSec, etiket, yanYana }: {
             onPress={() => onSec(b)}
             accessibilityRole="button"
             accessibilityState={{ selected: s }}
-            // RN-web 0.21 `accessibilityState`i DOM'a eşlemez (yalnız aria-*). INC-E-34 (3) (E-G5b-5 PUI-4): `aria-selected` `button` rolünde
-            // GEÇERSİZ (ARIA 1.2 — yalnız tab / option / row …; Chromium / WebView2 + NVDA / Narrator duyurmaz) → web'de `aria-current="page"`.
+            // INC-E-34 (3): menü öğesi — tarayıcıda "basılı düğme" değil "geçerli sayfa" (öteki durumlar `utils/ariaState`ten gelir).
             aria-current={s ? "page" : undefined}
             accessibilityLabel={etiket(b)}
           >

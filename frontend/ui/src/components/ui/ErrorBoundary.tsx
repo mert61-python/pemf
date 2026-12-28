@@ -109,7 +109,7 @@ class ErrorBoundaryIc extends React.Component<{ children: React.ReactNode } & Wi
           </TouchableOpacity>
           {/* BG94 / TG 8: İngilizce teknik satır yalnız istenince (destek için ekran görüntüsü). */}
           <TouchableOpacity style={styles.detail} onPress={() => this.setState({ detailOpen: !detailOpen })} accessibilityRole="button"
-            accessibilityState={{ expanded: detailOpen }} aria-expanded={detailOpen} testID="hata-ayrinti">
+            accessibilityState={{ expanded: detailOpen }} testID="hata-ayrinti">
             <Text style={styles.body}>{detailOpen ? "▾ " : "▸ "}{t("ortak.hata.ayrinti")}</Text>
           </TouchableOpacity>
           {detailOpen ? (
