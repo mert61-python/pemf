@@ -37,7 +37,12 @@
     "tumunuGor": "See all"
   },
   "geri": {
-    "cikmakIcinTekrar": "Press back again to exit"
+    "belirsizGovde": "If you leave this page, the EMERGENCY STOP button is no longer on screen. Make sure the coils have stopped first.",
+    "cikmakIcinTekrar": "Press back again to exit",
+    "eylemAdi": "Leaving this page",
+    "formBaslik": "A form is open",
+    "formGovde": "If you go back, what you typed in the form is not saved.",
+    "formOnay": "Leave without saving"
   },
   "gorsel": {
     "dokunmaIpucu": "Zoom with + and − · drag with your finger to pan",

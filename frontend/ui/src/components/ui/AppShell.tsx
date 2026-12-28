@@ -7,6 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useBackKey } from "@/hooks/useBackKey";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
@@ -338,25 +339,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
   const onRouteChangeRef = useRef(onRouteChange); onRouteChangeRef.current = onRouteChange;
   const lastNavRef = useRef(0);
 
-  // UX-100 (Android geri tuşu): BackHandler hiç yoktu → alt ekranda geri uygulamadan çıkıyordu. Açık pencereleri RN Modal kendisi kapatır
-  // (`onRequestClose`); alt ekranda geri profilin ANA ekranına (varsayilanRota) döner; ana ekranda ilk basış uyarır, 2 sn içindeki ikinci
-  // basış sisteme bırakılır (çıkış). Kapı: AppShell.UX100.geriTusu.test.tsx.
-  const sonGeriRef = useRef(0);
-  const anaRota = varsayilanRota(userMode);
-  useEffect(() => {
-    const dinleyici = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (activeRouteRef.current !== anaRota) {
-        onRouteChangeRef.current(anaRota);
-        return true;
-      }
-      const simdi = Date.now();
-      if (simdi - sonGeriRef.current < 2000) return false;
-      // INC-A-8: uyarı hata tostunca YUTULDUYSA (false) çıkış penceresi açılmaz — görünmeyen uyarıdan sonra ikinci basış çıkmasın.
-      if (showToast(t("kabuk.geri.cikmakIcinTekrar"), "info") !== false) sonGeriRef.current = simdi;
-      return true;
-    });
-    return () => dinleyici.remove();
-  }, [anaRota, showToast, t]);
+  useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
 
   const panResponder = useRef(
     PanResponder.create({

@@ -4040,6 +4040,13 @@
    "tur": "donanim",
    "kaynak": "frontend/ui/src/ogretici/engelMetni.ts",
    "aciklama": "DA-51: bilgisayardaki uygulama kapalıyken tanıtım neden açılmaz (ogretici.engel.mandal ile aynı satır)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "kabuk.geri.belirsizGovde",
+   "tur": "guvenlik",
+   "kaynak": "frontend/ui/src/hooks/useBackKey.ts",
+   "aciklama": "tarayıcıdan çıkışta ACİL DURDUR'un ekrandan kalkacağı uyarısı"
   }
  ],
  "bekleyen": [

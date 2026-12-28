@@ -37,7 +37,12 @@
     "tumunuGor": "Tümünü gör"
   },
   "geri": {
-    "cikmakIcinTekrar": "Çıkmak için geri tuşuna tekrar basın"
+    "belirsizGovde": "Bu sayfadan çıkarsanız ACİL DURDUR düğmesi ekrandan kalkar. Önce bobinlerin durduğundan emin olun.",
+    "cikmakIcinTekrar": "Çıkmak için geri tuşuna tekrar basın",
+    "eylemAdi": "Sayfadan çıkmak",
+    "formBaslik": "Açık bir form var",
+    "formGovde": "Geri dönerseniz forma yazdıklarınız kaydedilmez.",
+    "formOnay": "Kaydetmeden çık"
   },
   "gorsel": {
     "dokunmaIpucu": "+ ve − ile yakınlaştırın · parmağınızla sürükleyerek gezin",
