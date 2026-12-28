@@ -52,6 +52,8 @@ export interface ScrollableModalCardProps {
   /** `danger`: silme penceresi, simge kırmızı. */
   tone?: "accent" | "danger";
   onClose?: () => void;
+  /** Başlıkta, X'in solunda duran düğmeler (`title` ile). */
+  actions?: ReactNode;
   /** Kendi başlığını çizen eski pencereler için; yeni pencere `title` verir. */
   header?: ReactNode;
   /** Kaydırma alanının ALTINDA sabit kalan eylem satırı (Onayla / Vazgeç). */
@@ -79,6 +81,7 @@ export function ScrollableModalCard({
   icon,
   tone = "accent",
   onClose,
+  actions,
   header,
   footer,
   children,
@@ -146,6 +149,7 @@ export function ScrollableModalCard({
               <View style={[s.header, s.titleRow]}>
                 {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
                 <Text style={s.title} accessibilityRole="header">{title}</Text>
+                {actions}
                 {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
               </View>
             ) : null}

@@ -68,12 +68,13 @@ def test_KRITIK_web_tuvali_DPR_ile_kurulur():
 
 
 def test_KRITIK_seans_sicaklik_grafigi_olculen_genislikte():
-    src = _oku("components/domain/SessionDetailModal.tsx")
-    assert "const width = 720" not in src, (
-        "TempChart sabit 720 px viewBox'a dönmüş: 360 px telefonda eksen yazıları 5-6 px'e düşer."
+    src = _oku("components/domain/SessionMeasureChart.tsx")  # TG2e: grafik kendi dosyasında
+    assert "const width = 720" not in src and "setWidth(" in src, (
+        "Seans grafiği sabit 720 px viewBox'a dönmüş: 360 px telefonda eksen yazıları 5-6 px'e düşer."
     )
     # OYZ4: OTB T-11 (cf2793ed) grafiği sıcaklık + MLX için parametreledi — testID artık varsayılan değer (`testID = "…"`); sözleşme AYNI.
-    assert re.search(r'testID\s*=\s*"seans-sicaklik-grafigi"', src) and "onLayout" in src
+    pencere = _oku("components/domain/SessionDetailModal.tsx")
+    assert re.search(r'<SessionMeasureChart[^>]*testID="seans-sicaklik-grafigi"', pencere) and "onLayout" in src
 
 
 def test_sensor_grafigi_sabit_kapakla_sinirlanmiyor():

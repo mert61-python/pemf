@@ -7,9 +7,15 @@
  * sensörü alan ölçtüyse) — ölçüm görünümü bugünküyle BİREBİR. Masaüstü + telefon aynı; ondalık dile göre.
  */
 import { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pencil, Plus, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { colors, rf, rs, spacing, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { List } from "@/components/ui/ListRow";
+import { Section } from "@/components/ui/Panel";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors } from "@/theme/tokens";
 import { ondalikMetni } from "@/i18n/dil";
 import { SensorKonumuFormu } from "@/components/domain/SensorKonumuFormu";
 import { konumOzeti } from "@/components/domain/KabinSensoruKarti";
@@ -34,6 +40,7 @@ export function KonumDilimleriBolumu({
   onDegisti: () => void;
 }) {
   const { t } = useTranslation();
+  const s = useDesignStyles(createStyles);
   const [form, setForm] = useState<{ ilk: SensorKonumuKaydi | null } | null>(null);
   if (!konumlar.length && !alanVar) return null;
   const taban = baslangicEpoch ?? konumlar[0]?.zaman_epoch ?? Date.now() / 1000;
@@ -53,72 +60,64 @@ export function KonumDilimleriBolumu({
   };
 
   return (
-    <View style={styles.bolum} testID="seans-konum-bolumu">
-      <Text style={styles.baslik}>{t("seans.detay.konum.baslik")}</Text>
-      {dilimler.map((d, i) => (
-        <View key={`${d.baslangic_epoch}-${i}`} style={styles.dilim} testID={`konum-dilimi-${i}`}>
-          <Text style={styles.satir}>
-            {`${saat(d.baslangic_epoch)} · ${t("seans.detay.konum.sure", { dk: Math.floor(d.sure_sn / 60), sn: Math.round(d.sure_sn % 60) })} · `}
-            {konumOzeti(t, d.serbest ? null : { id: 0, zaman_epoch: d.baslangic_epoch, serbest: false, sol_cm: d.sol_cm, on_cm: d.on_cm, yukseklik_cm: d.yukseklik_cm, not_metni: d.not })}
-          </Text>
-          <Text style={styles.satir}>{t("seans.detay.konum.olcum", { ort: mT(d.ortalama_mt), tepe: mT(d.tepe_mt) })}</Text>
-          <Text style={styles.satirSoluk} testID={`konum-dilimi-tahmin-${i}`}>
-            {d.tahmin_mt === null
-              ? d.serbest
-                ? t("seans.detay.konum.tahminYokSerbest")
-                : t("seans.detay.konum.tahminYok")
-              : t("seans.detay.konum.tahmin", {
-                  tahmin: mT(d.tahmin_mt),
-                  fark: d.fark_yuzde === null ? "—" : t("ai.ortak.yuzde", { deger: ondalikMetni(d.fark_yuzde, 1) }),
-                })}
-          </Text>
-          {d.not ? <Text style={styles.satirSoluk}>{d.not}</Text> : null}
-        </View>
-      ))}
-      {konumlar.map((k) => (
-        <View key={k.id} style={styles.giris} testID={`konum-girisi-${k.id}`}>
-          <Text style={[styles.satir, { flex: 1 }]}>{`${saat(k.zaman_epoch)} · ${konumOzeti(t, k)}`}</Text>
-          <TouchableOpacity style={styles.dugme} onPress={() => setForm({ ilk: k })} accessibilityRole="button" testID={`konum-duzelt-${k.id}`}>
-            <Text style={styles.dugmeMetni}>{t("seans.detay.konum.duzelt")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.dugme}
-            onPress={async () => {
-              if (await gecmisKonumSil(seansId, k.id)) onDegisti();
-            }}
-            accessibilityRole="button"
-            testID={`konum-sil-${k.id}`}
-          >
-            <Text style={styles.dugmeMetni}>{t("seans.detay.konum.sil")}</Text>
-          </TouchableOpacity>
-        </View>
-      ))}
+    <Section title={t("seans.detay.konum.baslik")} testID="seans-konum-bolumu">
+      {dilimler.length || konumlar.length ? (
+        <List>
+          {dilimler.map((d, i) => (
+            <View key={`${d.baslangic_epoch}-${i}`} style={s.item} testID={`konum-dilimi-${i}`}>
+              <Text style={s.main}>
+                {`${saat(d.baslangic_epoch)} · ${t("seans.detay.konum.sure", { dk: Math.floor(d.sure_sn / 60), sn: Math.round(d.sure_sn % 60) })} · `}
+                {konumOzeti(t, d.serbest ? null : { id: 0, zaman_epoch: d.baslangic_epoch, serbest: false, sol_cm: d.sol_cm, on_cm: d.on_cm, yukseklik_cm: d.yukseklik_cm, not_metni: d.not })}
+              </Text>
+              <Text style={s.main}>{t("seans.detay.konum.olcum", { ort: mT(d.ortalama_mt), tepe: mT(d.tepe_mt) })}</Text>
+              <Text style={s.muted} testID={`konum-dilimi-tahmin-${i}`}>
+                {d.tahmin_mt === null
+                  ? d.serbest
+                    ? t("seans.detay.konum.tahminYokSerbest")
+                    : t("seans.detay.konum.tahminYok")
+                  : t("seans.detay.konum.tahmin", {
+                      tahmin: mT(d.tahmin_mt),
+                      fark: d.fark_yuzde === null ? "—" : t("ai.ortak.yuzde", { deger: ondalikMetni(d.fark_yuzde, 1) }),
+                    })}
+              </Text>
+              {d.not ? <Text style={s.muted}>{d.not}</Text> : null}
+            </View>
+          ))}
+          {konumlar.map((k) => (
+            <View key={k.id} style={s.entry} testID={`konum-girisi-${k.id}`}>
+              <Text style={[s.main, s.entryText]}>{`${saat(k.zaman_epoch)} · ${konumOzeti(t, k)}`}</Text>
+              <Button label={t("seans.detay.konum.duzelt")} icon={<Pencil />} variant="ghost" size="sm" onPress={() => setForm({ ilk: k })} testID={`konum-duzelt-${k.id}`} />
+              <Button
+                label={t("seans.detay.konum.sil")}
+                icon={<Trash2 />}
+                variant="ghost"
+                size="sm"
+                onPress={async () => {
+                  if (await gecmisKonumSil(seansId, k.id)) onDegisti();
+                }}
+                testID={`konum-sil-${k.id}`}
+              />
+            </View>
+          ))}
+        </List>
+      ) : null}
       {form ? (
         <SensorKonumuFormu ilk={form.ilk} baslangicTabani={taban} onVazgec={() => setForm(null)} onKaydet={kaydet} testID="seans-konum-formu" />
       ) : (
-        <TouchableOpacity style={styles.dugme} onPress={() => setForm({ ilk: null })} accessibilityRole="button" testID="seans-konum-ekle">
-          <Text style={styles.dugmeMetni}>{t("seans.detay.konum.ekle")}</Text>
-        </TouchableOpacity>
+        <View style={s.add}>
+          <Button label={t("seans.detay.konum.ekle")} icon={<Plus />} variant="secondary" onPress={() => setForm({ ilk: null })} testID="seans-konum-ekle" />
+        </View>
       )}
-    </View>
+    </Section>
   );
 }
 
-const styles = StyleSheet.create({
-  bolum: { gap: rs(6), marginTop: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  dilim: { borderWidth: 1, borderColor: colors.border, borderRadius: rs(8), padding: rs(8), gap: rs(2) },
-  satir: { color: colors.text, fontSize: rf(12) },
-  satirSoluk: { color: colors.textMuted, fontSize: rf(11) },
-  giris: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  dugme: {
-    minHeight: touch.min,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderColor: colors.cyan,
-    borderRadius: rs(8),
-    paddingHorizontal: rs(10),
-  },
-  dugmeMetni: { color: colors.cyan, fontSize: rf(12), fontWeight: "700" },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    item: { gap: 2, paddingVertical: d.space.md },
+    main: { color: colors.text, fontSize: d.type.body },
+    muted: { color: colors.textSecondary, fontSize: d.type.small },
+    entry: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: d.space.sm, paddingVertical: d.space.xs },
+    entryText: { flexGrow: 1, flexShrink: 1, flexBasis: 220 },
+    add: { alignItems: "flex-start" },
+  });

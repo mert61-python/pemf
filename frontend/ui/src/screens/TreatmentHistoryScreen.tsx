@@ -699,7 +699,9 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
         sessionId={selectedSessionId}
         onClose={() => setSelectedSessionId(null)}
         adsizAd={SK.sahipsizKayit}
+        subject={SK.tekil}
         bildir={showToast}
+        onPdf={seansPdf}
       />
       {noteSession ? <SessionNoteDialog key={noteSession.id} session={noteSession} identity={myEmail} onClose={closeNote} onSaved={fetchHistory} /> : null}
     </Page>

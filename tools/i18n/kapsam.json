@@ -244,7 +244,7 @@
    "aciklama": "seans geçmişi, seans ayrıntısı, indirme",
    "durum": "tamam",
    "metin": 152,
-   "dosyaSayisi": 10
+   "dosyaSayisi": 12
   },
   {
    "ad": "arayuz-07b-ai-gecmisi-kpi",
@@ -5252,24 +5252,81 @@
      "turler": [
       "donus"
      ]
-    }
-   ],
-   "birlesikIstisna": [
-    {
-     "once": "Şiddet (kayıt)",
-     "sonra": [
-      "seans.detay.siddetKayit"
-     ],
-     "gerekce": "TR DEĞİŞTİ — UX-026 (Y562, LİSTE-243-TAMAM): Geçmiş 'Yoğunluk (kayıt)' ile Detay 'Şiddet (kayıt)' aynı değere iki ad → tek ad 'Alan şiddeti (kayıt)' (anahtar aynı, değer değişti); bilinçli içerik değişikliği, gerileme değil"
     },
     {
-     "once": "{{m}}dk {{s}}sn",
-     "sonra": [
-      "seans.detay.sureDkSn"
-     ],
-     "gerekce": "TR DEĞİŞTİ — SHP-10 (Y550 sahip onaylı, R243 D:G5b-4b): KUSUR '0sn' → '0 sn' (birimle sayı arasında boşluk; anahtar aynı, değer değişti)"
+     "metin": "Şiddet (kayıt)",
+     "gerekce": "UX-026 (tek ad 'Alan şiddeti (kayıt)') + TG2e: bobin tablosu kendi dosyasında (`components/domain/SessionCoilTable.tsx`, `seans.detay.siddetKayit`)",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "{{m}}dk {{s}}sn",
+     "gerekce": "SHP-10 KUSUR (boşluklu birim) + TG2e: bobin tablosu kendi dosyasında (`components/domain/SessionCoilTable.tsx`, `seans.detay.sureDkSn`)",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "⚠️ Bu seans, sistemden çıkarılmış ESP donanımına ait satırlar içeriyor (bobin 8 dahil). Sistem 7 bobinlidir; o satırlar GEÇMİŞ kayıttır ve gerçekten uygulandıkları doğrulanmamıştır. Yeni seanslarda bu satırlar oluşmaz.",
+     "gerekce": "TR DEĞİŞTİ — TG2e: baştaki ⚠️ kalktı (uyarı şeridinin kendi simgesi var); metin `components/domain/SessionCoilTable.tsx`, `seans.detay.sokuluUyari`",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "{{apiBaseUrl}}/history/{{sessionId}}/coil_runs.csv",
+     "gerekce": "API yolu (sunucudan indirilen dosyanın adresi) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "PEMF_Session_{{sessionId}}_Coils.csv",
+     "gerekce": "indirilen dosya adı (veri) — dilden bağımsız",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "(mT)",
+     "gerekce": "birim (mT) — iki dilde aynı",
+     "turler": [
+      "sablon-parcasi"
+     ]
     }
    ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionMeasureChart.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/SessionCoilTable.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-07a-seans-gecmisi",
+   "sira": 7,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} Hz",
+     "gerekce": "birim (Hz) — iki dilde aynı",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/InterruptedSessionNotice.tsx": {
