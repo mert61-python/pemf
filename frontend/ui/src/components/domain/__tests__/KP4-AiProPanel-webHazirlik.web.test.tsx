@@ -172,3 +172,19 @@ it("KARŞIT: komut ulaşırsa hazırlık başlar; hazırlıkta 'Yeniden Konumla'
   expect(u.getByTestId("aipro-hazirlik-metni")).toBeTruthy();
   expect(u.getByText(T("ai.pro.dugme.hazirlaniyor"))).toBeTruthy();
 });
+
+it("KRİTİK: hazırlıkta 'Yeniden Konumla'nın komutu ulaşmazsa nedeni yazar; yeniden basınca eski neden silinir", async () => {
+  const u = await panel();
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
+  await bosalt();
+  hazirlikYaniti = [503, { detail: "Sunucu kamerası meşgul." }];
+  const yeniden = async () => { await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); }); await bosalt(); };
+  await yeniden();
+  expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(2);
+  expect(u.getByText(T("ai.pro.hata.hazirlikKomutu"))).toBeTruthy();
+  hazirlikYaniti = [200, { status: "success" }];
+  await ilerle(500); // düğmenin çift dokunma koruması
+  await yeniden();
+  expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(3);
+  expect(u.queryByText(T("ai.pro.hata.hazirlikKomutu"))).toBeNull();
+});

@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Olasılık çubukları (tasarım s. 49, 51, 103): ad · çubuk · yüzde. İlk sıradaki kalın yazar; oranı renk değil SAYI söyler. */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { NumberBadge } from "@/components/ai/NumberedFindings";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -21,14 +21,15 @@ export interface ProbabilityItem {
 export function ProbabilityBars({ items, title, testID }: { items: ProbabilityItem[]; title?: string; testID?: string }) {
   const s = useDesignStyles(createStyles);
   const { type } = useDesign();
+  const large = useWindowDimensions().fontScale > 1.3; // büyük yazıda ad çubuğun üstüne biner: ad kendi satırında
   // "%1'in altında" gibi uzun yazı yalnız kendi satırının çubuğunu kısaltmasın: sütun en uzun yazıya göre, çubuklar aynı boyda.
   const percentWidth = Math.round(type.body * Math.max(3, 0.52 * Math.max(...items.map((i) => i.text.length))));
   return (
     <View style={s.list} testID={testID}>
       {title ? <Text style={s.title}>{title}</Text> : null}
       {items.map(({ key, label, value, text, strong, badge }) => (
-        <View key={key} style={s.row} accessible accessibilityLabel={[badge, label, text].filter(Boolean).join(" ")}>
-          <View style={s.labelBox}>
+        <View key={key} style={[s.row, large && s.rowLarge]} accessible accessibilityLabel={[badge, label, text].filter(Boolean).join(" ")}>
+          <View style={[s.labelBox, large && s.labelLarge]}>
             {badge ? <NumberBadge label={badge} /> : null}
             <Text style={[s.label, strong && s.strong]}>{label}</Text>
           </View>
@@ -45,6 +46,8 @@ const createStyles = (d: Design) =>
     list: { gap: d.space.md },
     title: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     row: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    rowLarge: { flexWrap: "wrap", rowGap: d.space.xs },
+    labelLarge: { flexBasis: "100%" },
     labelBox: { flexBasis: "36%", flexShrink: 1, flexDirection: "row", alignItems: "center", gap: d.space.sm },
     label: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body - 1 },
     strong: { color: colors.text, fontWeight: "600" },

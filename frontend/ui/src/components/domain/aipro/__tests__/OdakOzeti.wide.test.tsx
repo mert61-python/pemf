@@ -77,3 +77,11 @@ it("harita yerleşimde ölçülen ene göre çizilir: dar kapta en sağdaki kuyu
 it("kuyu yazısı: koyu zeminde açık, açık zeminde koyu", () => {
   expect([kuyuYaziRengi("#000000"), kuyuYaziRengi("#ffffff")]).toEqual([colors.text, colors.media]);
 });
+
+it("KRİTİK geniş pencere: haritadan başka kuyu seçilince 'Yeniden hesapla' o kuyuyu gönderir", () => {
+  recompute.mockClear();
+  open(1440);
+  fireEvent.press(screen.getByTestId("odak-kuyu-C6"));
+  fireEvent.press(screen.getByTestId("odak-yeniden-hesapla"));
+  expect(recompute.mock.calls).toEqual([[0.6, "KUYUCUK", "C6", expect.anything()]]);
+});

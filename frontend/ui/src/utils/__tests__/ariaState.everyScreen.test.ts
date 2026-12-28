@@ -59,8 +59,12 @@ describe("every source file", () => {
     .filter((x) => x.code.includes("accessibilityState"));
   const states = files.flatMap((x) => statesIn(x.code, x.f).map((s) => ({ ...s, at: `${x.name}:${s.line}` })));
 
-  it("the gate itself is not blind: it sees the app's states", () => {
-    expect(states.length).toBeGreaterThan(80);
+  it("the gate itself is not blind: it sees every state written in the source", () => {
+    // The total falls as screens move to the shared parts (93 → 40 with the 2.4.4 design), so a fixed number says nothing: compare with the text itself.
+    const written = files.map((x) => ({ name: x.name, want: (x.code.match(/\saccessibilityState=\{/g) ?? []).length, got: statesIn(x.code, x.f).length }));
+    expect(written.filter((x) => x.got < x.want)).toEqual([]);
+    expect(written.reduce((sum, x) => sum + x.want, 0)).toBeGreaterThan(20);
+    for (const shared of ["Button", "Chip", "Tabs", "ListRow"]) expect(written.map((x) => x.name)).toContain(`src/components/ui/${shared}.tsx`);
     expect(states.some((s) => s.at.startsWith("src/screens/AiHistoryScreen.tsx"))).toBe(true); // props prepared as an object
   });
 

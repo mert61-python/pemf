@@ -39,6 +39,7 @@ it("çözülemeyen seste simge ve ad", async () => {
   render(<SoundWave source="file:///miyav.m4a" name="miyav.m4a" />);
   await settle();
   expect(texts()).toEqual(["miyav.m4a"]);
+  expect(flat(screen.getByText("miyav.m4a").props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 }); // boşluksuz uzun ad süreyi karttan itmez
   expect(screen.UNSAFE_queryAllByType(AudioLines)).toHaveLength(1);
 });
 

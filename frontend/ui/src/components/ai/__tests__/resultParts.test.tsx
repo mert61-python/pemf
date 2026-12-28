@@ -43,6 +43,14 @@ describe("olasılık çubukları", () => {
     expect([new Set(kisa).size, new Set(uzun).size]).toEqual([1, 1]);
     expect(uzun[0]).toBeGreaterThan(kisa[0] * 1.8);
   });
+  it.each([[1.3, "36%", undefined], [2, "100%", "wrap"]])("yazı %s kat: hastalık adı çubuğun üstüne binmez (ad satırı %s)", (fontScale, basis, wrap) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const size = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 360, height: 800, scale: 3, fontScale });
+    render(<ProbabilityBars testID="cubuklar" items={[{ key: "a", label: "Gastroenterit", value: 1, text: "%100" }]} />);
+    const styles: Record<string, unknown>[] = screen.root.findAll((n: Node) => n.type === ("View" as never)).map((n: Node) => flat(n.props.style) ?? {});
+    expect([styles.find((x) => x.flexBasis)?.flexBasis, styles.find((x) => x.flexWrap)?.flexWrap]).toEqual([basis, wrap]);
+    size.mockRestore();
+  });
   it("başlık verilmezse yazmaz", () => {
     render(<ProbabilityBars items={[{ key: "a", label: "Mutlu", value: 0.5, text: "%50" }]} />);
     expect(texts()).toEqual(["Mutlu", "%50"]);

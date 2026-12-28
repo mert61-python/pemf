@@ -9,6 +9,7 @@
 import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
+import { StyleSheet } from "react-native";
 
 jest.mock("@/services/apiClient", () => ({
   apiGet: (...a: unknown[]) => mockGet(...a),
@@ -241,4 +242,11 @@ it("KP15 kolları: Hesapla sonucunda ölçülmeyen alanlar yazılmaz; sahne dene
   laterPress();
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kalibrasyonu-hesapla")); });
   await waitFor(() => expect(e.getAllByText(i18n.t("ai.kalibrasyon.sahneYok")).length).toBe(2));
+});
+
+it("büyük yazıda düğmeler karttan taşmaz: satır kabın eninden geniş olamaz, sığmayan düğme alta iner", async () => {
+  const e = await ekran();
+  let row = e.getByTestId("kabin-kalibrasyonu-gelismis-ac").parent;
+  while (row && StyleSheet.flatten(row.props.style)?.flexWrap !== "wrap") row = row.parent;
+  expect(StyleSheet.flatten(row!.props.style)).toMatchObject({ flexShrink: 1, maxWidth: "100%" });
 });

@@ -26,12 +26,17 @@ describe("readWaveform", () => {
   afterEach(() => { g.AudioContext = before.audio; g.fetch = before.fetch; });
   const bytes = new ArrayBuffer(4);
 
+  it("KRİTİK: şifresiz genel adresten ses istenmez (düz http kapısı)", async () => {
+    g.fetch = jest.fn();
+    await expect(readWaveform("http://1.2.3.4:8000/miyav.wav", 2)).resolves.toBeNull();
+    expect(g.fetch).not.toHaveBeenCalled();
+  });
   it("dosya doğrudan, adres indirilerek çözülür", async () => {
     const wave = { peaks: [0.5, 1], seconds: 2.5 };
     await expect(readWaveform({ arrayBuffer: async () => bytes } as Blob, 2)).resolves.toEqual(wave);
     g.fetch = jest.fn(async () => ({ arrayBuffer: async () => bytes }));
     await expect(readWaveform("blob:miyav", 2)).resolves.toEqual(wave);
-    expect(g.fetch).toHaveBeenCalledWith("blob:miyav");
+    expect((g.fetch as jest.Mock).mock.calls.map(([url]) => url)).toEqual(["blob:miyav"]);
     expect(decode.mock.calls).toEqual([[bytes], [bytes]]);
     expect(close).toHaveBeenCalledTimes(2);
   });

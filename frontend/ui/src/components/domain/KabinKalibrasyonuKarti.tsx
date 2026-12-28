@@ -1253,7 +1253,7 @@ const createStyles = (d: Design) =>
     icon: { width: d.control.icon },
     // Dar panelde düğmeler alt satıra iner; ad ve durum ezilmez.
     headText: { flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0, gap: 2 },
-    headButtons: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.xs },
+    headButtons: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, maxWidth: "100%", alignItems: "center", gap: d.space.xs },
     title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     headStatus: { color: colors.text, fontSize: d.type.small },
     note: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },

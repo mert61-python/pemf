@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Bobin satırları: durum · duty · faz. Süren seansta canlı durum, biten seansta o seansta sürülen değerler. */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ondalikMetni } from "@/i18n/dil";
 import { gorunurBobinler } from "@/services/bobinGorunurlugu";
@@ -17,6 +17,7 @@ const enCokBirBasamak = (v: number): string => ondalikMetni(v, Number.isInteger(
 export function CoilRows({ coils, live }: { coils: AiProCoil[]; live: boolean }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
+  const large = useWindowDimensions().fontScale > 1.3; // büyük yazıda dört sütun yan yana sığmaz: sayılar alt satıra iner
   return (
     <View testID="ai-pro-bobin-satirlari">
       {gorunurBobinler(coils).map((coil, i) => {
@@ -31,9 +32,9 @@ export function CoilRows({ coils, live }: { coils: AiProCoil[]; live: boolean })
               ? t("ai.pro.tablo.calisiyor")
               : "";
         return (
-          <View key={coil.id} style={[s.row, i > 0 && s.divided]}>
+          <View key={coil.id} style={[s.row, large && s.rowLarge, i > 0 && s.divided]}>
             <Text style={s.name}>{t("ai.pro.tablo.satir", { id: coil.id })}</Text>
-            <Text style={[s.status, live && !idle && s.running, idle && s.idle]}>{status}</Text>
+            <Text style={[s.status, large && s.statusLarge, live && !idle && s.running, idle && s.idle]}>{status}</Text>
             <Text style={s.value}>{idle ? "—" : t("ai.ortak.yuzde", { deger: enCokBirBasamak(coil.duty) })}</Text>
             <Text style={[s.value, s.phase]}>{idle ? "—" : `${enCokBirBasamak(coil.phase)}°`}</Text>
           </View>
@@ -46,9 +47,11 @@ export function CoilRows({ coils, live }: { coils: AiProCoil[]; live: boolean })
 const createStyles = (d: Design) =>
   StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min - d.space.xs, paddingVertical: d.space.xs },
+    rowLarge: { flexWrap: "wrap", justifyContent: "flex-end" },
     divided: { borderTopWidth: 1, borderTopColor: colors.line },
     name: { flexBasis: "24%", color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     status: { flex: 1, color: colors.textSecondary, fontSize: d.type.small },
+    statusLarge: { flexBasis: "60%" },
     running: { color: colors.accent },
     idle: { color: colors.warn },
     // İki sayı sütunu da kendi içinde sağa yaslı: ondalıklı değer komşusunu itmez.

@@ -46,5 +46,5 @@ const createStyles = (d: Design) =>
     icon: { width: d.type.figure * 1.5 },
     caption: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.md },
     time: { color: colors.textSecondary, fontSize: d.type.small, fontVariant: ["tabular-nums"] },
-    name: { flexGrow: 1, flexShrink: 1, textAlign: "center", color: colors.text, fontSize: d.type.small, fontWeight: "500" },
+    name: { flexGrow: 1, flexShrink: 1, minWidth: 0, textAlign: "center", color: colors.text, fontSize: d.type.small, fontWeight: "500" },
   });

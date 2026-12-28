@@ -3,6 +3,8 @@
  * Ses dosyasının dalga çizgisi (tasarım s. 55): örnekler `bars` parçaya bölünür, her parçanın en yüksek değeri 0–1 arasına getirilir.
  * Yalnız sesi çözebilen ortamda (tarayıcı / masaüstü); çözülemezse null döner ve ekran dosyanın adını gösterir — uydurma dalga çizilmez.
  */
+import { korunanFetch } from "@/services/duzHttpKapisi";
+
 export interface Waveform { peaks: number[]; seconds: number }
 
 export function peaksOf(samples: ArrayLike<number>, bars: number): number[] {
@@ -21,7 +23,7 @@ export async function readWaveform(source: string | Blob, bars: number): Promise
   if (!Context) return null;
   const context = new Context();
   try {
-    const audio = await context.decodeAudioData(await (typeof source === "string" ? await fetch(source) : source).arrayBuffer());
+    const audio = await context.decodeAudioData(await (typeof source === "string" ? await korunanFetch(source) : source).arrayBuffer());
     return { peaks: peaksOf(audio.getChannelData(0), bars), seconds: audio.duration };
   } catch {
     return null;

@@ -2,6 +2,7 @@
 /** AI Pro panelinin küçük parçaları: adım çizgisi, seçenek düğmeleri, hazırlık satırları, bobin satırları, biten seansın özeti, küçük model düğmesi. */
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import { Check, ChevronDown, CircleDashed, Lock, TriangleAlert } from "lucide-react-native";
+import { StyleSheet } from "react-native";
 import { textOf } from "@/components/ui/__tests__/textOf";
 import { AiProSteps } from "../AiProSteps";
 import { ChoiceGrid } from "../ChoiceGrid";
@@ -70,6 +71,16 @@ describe("CoilRows", () => {
     expect(four).toMatch(/^Bobin 4 \S.*— —$/);
     expect(four).not.toBe("Bobin 4 — —"); // neden sürülmediği yazar
     expect(five).toBe("Bobin 5 %0 0°"); // duty 0: "çalışıyor" denmez
+  });
+
+  it.each([[1.3, undefined, 0], [2, "wrap", "60%"]])("yazı %s kat: sayılar sütuna sıkışıp bölünmez (büyük yazıda alt satıra iner)", (fontScale, wrap, basis) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const size = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 360, height: 800, scale: 3, fontScale });
+    render(<CoilRows live coils={[coil(1)]} />);
+    const row = screen.getByTestId("ai-pro-bobin-satirlari").children[0] as unknown as { props: { style: { flexWrap?: string } } };
+    const status = StyleSheet.flatten(screen.getByText("çalışıyor").props.style);
+    expect([StyleSheet.flatten(row.props.style).flexWrap, status.flexBasis ?? 0]).toEqual([wrap, basis]);
+    size.mockRestore();
   });
 
   it("biten seansta 'çalışıyor' yazmaz, sürülen değer kalır", () => {
