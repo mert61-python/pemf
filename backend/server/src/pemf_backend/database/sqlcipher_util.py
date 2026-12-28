@@ -186,6 +186,12 @@ _KILIT_BUTCESI_SN = 6.0
 _KILIT_DENEME = int(_KILIT_BUTCESI_SN / _KILIT_BEKLEME_SN)  # 24
 
 
+def _tam_topla() -> None:
+    """Yetim baglantilari kapatan tam toplama: model yuklemesinde dondurulan (`pemf_ai.loading_gc`) nesneler DAHIL."""
+    gc.unfreeze()
+    gc.collect()
+
+
 def _kilit_direncli_sil(yol, logger=None) -> bool:
     """`os.remove`, gecici Windows kilidine karsi AYNI butceyle yeniden-denemeli.
 
@@ -208,7 +214,7 @@ def _kilit_direncli_sil(yol, logger=None) -> bool:
                     logger.warning("Dosya silinemedi (%.1f sn denendi): %s (%s)", _KILIT_BUTCESI_SN, yol, e)
                 return False
             # gc.collect(): AYNI surecteki toplanmamis sqlite tutamagi olabilir.
-            gc.collect()
+            _tam_topla()
             time.sleep(_KILIT_BEKLEME_SN)
     return False
 
@@ -257,7 +263,6 @@ def _kilit_direncli_tasi(src, dst, logger=None, deneme=_KILIT_DENEME, bekleme_s=
 
     Doner: tasindiysa True.
     """
-    import gc
     import time
 
     son_hata = None
@@ -269,7 +274,7 @@ def _kilit_direncli_tasi(src, dst, logger=None, deneme=_KILIT_DENEME, bekleme_s=
             return True
         except Exception as e:
             son_hata = e
-            gc.collect()  # yetim baglanti nesnelerini kapat → tutamac serbest kalsin
+            _tam_topla()  # yetim baglanti nesnelerini kapat → tutamac serbest kalsin
             time.sleep(bekleme_s)
     if logger:
         logger.error(
@@ -500,7 +505,7 @@ def _tasi_yeniden_dene(kaynak, hedef, denemeler=_KILIT_DENEME, bekleme=_KILIT_BE
                 # basvurulari da kirip kapanmayi TETIKLER. Beklemek tek basina yetmez —
                 # kimse tutamagi birakmaz. (Olculdu 2026-09-13: tam suitte
                 # `test_ikinci_acilis_yeniden_GOCMEZ` bu yuzden araliklarla dusuyordu.)
-                gc.collect()
+                _tam_topla()
                 # ⚠️ SABIT bekleme: artan olsaydi 24 deneme ~75 sn surerdi ve acilisi
                 #    kilitlerdi. Butce `_KILIT_BUTCESI_SN` ile TEK yerde tanimli.
                 time.sleep(bekleme)

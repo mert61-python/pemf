@@ -204,7 +204,8 @@ def varsayimlar(sonuc, *, model: str) -> list[dict]:
     elif model == "petri":
         plaka = _al(sonuc, "plate") or {}
         if isinstance(plaka, dict) and plaka.get("plate_type"):
-            out.append({"kod": "a1_kosesi", "metin": _VARSAYIM["a1_kosesi"]})
+            if plaka.get("a1_secildi") is not True:  # BG65: köşeyi kullanıcı seçtiyse varsayım yok
+                out.append({"kod": "a1_kosesi", "metin": _VARSAYIM["a1_kosesi"]})
             sinif = _al(sonuc, "classification") or {}
             kontrol = (sinif.get("control_healthy") or sinif.get("control_cancer")) if isinstance(sinif, dict) else None
             if not kontrol:
