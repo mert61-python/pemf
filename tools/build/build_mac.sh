@@ -50,9 +50,9 @@ say "0/7  Ön koşul kontrolü"
 command -v brew >/dev/null || die "Homebrew yok. Kur: https://brew.sh"
 
 BREW_PREFIX="$(brew --prefix)"
-PY310="$BREW_PREFIX/opt/python@3.10/bin/python3.10"
-[[ -x "$PY310" ]] || die "python@3.10 yok. Kur: brew install python@3.10
-  (Sürüm KİLİTLİ: requirements.txt CPython 3.10 venv'ine göre pinlenmiş; 3.11+ ile torch 2.1.2 wheel'i yok.)"
+PY311="$BREW_PREFIX/opt/python@3.11/bin/python3.11"
+[[ -x "$PY311" ]] || die "python@3.11 yok. Kur: brew install python@3.11
+  (Sürüm KİLİTLİ: requirements.txt CPython 3.11 venv'ine göre pinlenmiş; 3.12+ ile torch 2.1.2 wheel'i yok.)"
 
 # sqlcipher3 0.6.2 macOS arm64 için PREBUILT wheel yayımlıyor (SQLCipher gömülü) —
 # bu makinede doğrulandı: derleme gerekmiyor, şifreleme gerçek. brew sqlcipher yalnız
@@ -65,14 +65,14 @@ fi
 
 command -v npm >/dev/null || die "node/npm yok. Kur: brew install node"
 
-echo "  python@3.10 : $($PY310 --version)"
+echo "  python@3.11 : $($PY311 --version)"
 echo "  sqlcipher   : $("$SQLCIPHER_PREFIX/bin/sqlcipher" --version 2>/dev/null || echo 'kurulu')"
 echo "  node/npm    : $(node --version) / $(npm --version)"
 echo "  mimari      : $(uname -m)"
 
 # --- 1) venv ------------------------------------------------------------------
-say "1/7  Python 3.10 venv ($VENV)"
-[[ -d "$VENV" ]] || "$PY310" -m venv "$VENV"
+say "1/7  Python 3.11 venv ($VENV)"
+[[ -d "$VENV" ]] || "$PY311" -m venv "$VENV"
 # shellcheck disable=SC1091
 source "$VENV/bin/activate"
 python -m pip install --upgrade pip wheel >/dev/null

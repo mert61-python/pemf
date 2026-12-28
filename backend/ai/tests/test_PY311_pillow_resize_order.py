@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
 """Pillow 13 geçişi — model girdisi ölçeklemesi `önce yatay, sonra düşey` sırasıyla ve iki adımda yapılır.
 
 ÖLÇÜLDÜ (H3, 27-12): Pillow ≤ 12 `resize` hep önce yatay geçerdi; 13.0.0 dar + uzun görüntüde (genişlik büyür, yükseklik küçülür) önce
@@ -16,7 +16,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-KOK = Path(__file__).resolve().parents[1]
+from pemf_testkit import kok
+
+KOK = kok()
 
 
 @pytest.mark.parametrize(
@@ -58,7 +60,7 @@ def tek_adimlar(kaynaklar: dict[str, str]) -> tuple[list[str], int]:
 
 def test_KRITIK_urunde_tek_adimli_PIL_olceklemesi_YOK():
     yollar = subprocess.run(
-        ["git", "ls-files", "-z", "--", "apps/backend", "ai_hub", "ai", "ai_service"],
+        ["git", "ls-files", "-z", "--", "backend"],
         cwd=KOK,
         capture_output=True,
         check=True,

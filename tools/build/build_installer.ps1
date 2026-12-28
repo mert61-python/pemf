@@ -171,8 +171,8 @@ if (-not $PythonExe) {
 }
 Write-OK "Python: $PyVersion  ($PythonExe)"
 
-if ($PyVersion -notmatch "Python 3\.10\.") {
-    Write-Warn "Release build icin Python 3.10.x onerilir. Su an: $PyVersion"
+if ($PyVersion -notmatch "Python 3\.11\.") {
+    Write-Warn "Release build icin Python 3.11.x onerilir. Su an: $PyVersion"
 }
 
 # --- Node / npm Kontrolu ---

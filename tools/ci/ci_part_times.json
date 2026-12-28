@@ -419,7 +419,6 @@
   "backend/server/tests/test_YC0_Y370_version_2_4_0_move.py": 0.4,
   "backend/server/tests/test_YC0_released_APK_2_3_36_pairs_with_new_backend.py": 3.6,
   "frontend/ui/tests/test_YC0b_phone_versionCode_passes_LE2_test_build.py": 0.0,
-  "tools/ci/tests/test_YC1b_ci_mediapipe_wheel_private_repo.py": 4.1,
   "tools/build/tests/test_YC1b_build_tool_Cython_locked.py": 0.1,
   "tools/ci/tests/test_YC1b_npm_audit_patches_and_waiver_gate.py": 0.6,
   "tools/build/tests/test_YH_A1_release_note_draft.py": 0.1,

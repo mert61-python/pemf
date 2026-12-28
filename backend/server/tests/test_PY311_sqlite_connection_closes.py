@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
 """Python 3.11 geçişi — açıkça kapatılmayan `sqlite3` bağlantısı çöp toplayıcıya dek AÇIK kalır (3.10'da hemen kapanıyordu).
 
 ÖLÇÜLDÜ (H3, 27-12): 3.11'de bağlantı ↔ deyim önbelleği döngüsü yüzünden `with sqlite3.connect(…)` çıkışından sonra dosya silinemiyor, WAL
@@ -16,13 +16,15 @@ from pathlib import Path
 
 import pytest
 
-KOK = Path(__file__).resolve().parents[1]
-URUN = ("apps/backend", "ai_hub", "ai", "ai_service", "moduller", "pemf_gui", "tools")
+from pemf_testkit import kok
+
+KOK = kok()
+URUN = ("backend", "tools")
 
 
 @pytest.fixture()
 def adb(tmp_path):
-    from database.auth_db import AuthDB
+    from pemf_backend.security.auth_db import AuthDB
 
     gc.disable()  # kapanış çöp toplayıcının keyfine kalmasın — ölçülen şey bu
     try:

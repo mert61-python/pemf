@@ -63,7 +63,7 @@ def _kurulu(ad: str) -> str | None:
 
 
 def _gomulu_derleme_pythonu() -> bool:
-    """PyInstaller paketinin toplandığı gömülü Python (`python310.zip` yanında) — CI / venv DEĞİL."""
+    """PyInstaller paketinin toplandığı gömülü Python (`python311.zip` yanında) — CI / venv DEĞİL."""
     return (Path(sys.base_prefix) / f"python{sys.version_info.major}{sys.version_info.minor}.zip").exists()
 
 

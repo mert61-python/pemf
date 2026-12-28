@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CT2 b (istem 66 · Y326 katman 2) — CI'ın Python yaması = ürünün GÖNDERDİĞİ yorumlayıcı.
+"""CT2 b (istem 66 · Y326 katman 2) — CI'ın Python yaması = ürünün GÖNDERDİĞİ yorumlayıcı. (2.4.4: 3.10.2 → 3.11.9; aşağıdaki ölçüm 3.10 dönemindendir.)
 
 ÖLÇÜLDÜ (28-11): sevk ağacı `PEMF_BUILD\\dist\\PEMF_Backend\\_internal\\python310.dll` FileVersion 3.10.2 (SHA-256 gömülü derleme
 Python'unun `python310.dll`'iyle AYNI); derleme betiği (`tools/build/build_backend_exe.ps1`) myenv yoksa gömülü 3.10.2'yi kullanır. CI ise

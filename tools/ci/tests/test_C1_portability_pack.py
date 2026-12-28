@@ -259,7 +259,7 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
     sha8 = paket["kilitsha8"]
     hedef = tmp_path / "c" / sha8
     pj = json.loads((hedef / "paket.json").read_text(encoding="utf-8"))
-    assert pj["kilitsha8"] == sha8 and pj["pypi_disi"] == ["mediapipe"] and pj["yalniz_kaynak_paket"] == ["grad-cam"]
+    assert pj["kilitsha8"] == sha8 and pj["pypi_disi"] == [] and pj["yalniz_kaynak_paket"] == ["grad-cam"]
     assert pj["icerik"] == {"python": {"x.zip": "ağ"}, "tekerlek": 1, "npm": ["frontend/ui"], "cargo": "3 crate"}
     assert set(pj["kilitler"]) == {
         "requirements-lock.txt",

@@ -11,7 +11,7 @@
 # iki işletim sisteminde aynı tekerleği AYRI adımda kurup içe aktararak doğrular; "sqlcipher" nedenli atlama hem
 # CI'da (junit sayacı) hem her yerel koşuda (tools/testkit/src/pemf_testkit/sqlcipher_skip_gate.py) koşuyu KIRMIZI bitirir. Eski not
 # ("kod onsuz düz-metine düşer, testler mock'lar") yanlış güvence veriyordu: kapılar SESSİZCE atlanıyordu.
-# Sürümler ana requirements.txt (CPython 3.10) ile birebir kilitli.
+# Sürümler ana requirements.txt (CPython 3.11) ile birebir kilitli.
 # Kurulum (CI):  pip install -r requirements-test.txt
 # ⚠️ YS1g (sahip 26-11, Y320 sonrası: "başka eksik varsa CI'da kuralım hepsini … koşmamış hiç test olmamalı"): yukarıdaki
 # "ağır AI CI'dan çıkarıldı" kararı KALKTI — CI yalnız Windows ürün hattı (Y320) ve ÜRÜN ortamını kurar: tests.yml ÖNCE derleme
@@ -52,12 +52,12 @@ websockets==15.0.1
 numpy==1.26.4
 # YS1g: opencv-python-headless KALDIRILDI — CI artık Windows (libGL derdi yok) ve ürünün opencv-python==4.11.0.86'sını derleme
 # kilidinden kurar; ürün headless'ı bilerek kaldırır (kilit notu: albumentations transitifi) → ikisi birlikte cv2'yi ezerdi.
-pillow==12.3.0        # CVE fix (denetim 2026-08-04): 12.2.0'da 26 acik — yigin OOB-write/decompression-bomb; ai_router kullanici yuklemesini dogrudan PIL.Image.open'a veriyor ve o uclar auth-muaf
+pillow==13.0.0        # 13.0.0 (Python 3.11 geçişi): 12.3.0'ın 42 açığı kapanır · CVE fix (denetim 2026-08-04): 12.2.0'da 26 acik — yigin OOB-write/decompression-bomb; ai_router kullanici yuklemesini dogrudan PIL.Image.open'a veriyor ve o uclar auth-muaf
 reportlab==4.0.7                   # history_router → pdf_report_generator import-zamanı
 cryptography==50.0.0               # DO-1: shipped ile esit (2026-08-04: 46.0.7->50.0.0 CVE bump)
 keyring==25.7.0                    # sqlcipher_util opsiyonel import eder (yoksa graceful)
 sqlcipher3==0.6.2                  # A-46: at-rest şifreleme/göç/karantina/kurtarma kapıları GERÇEK SQLCipher'la koşar.
-                                   # Sürüm shipped requirements.txt ile BİREBİR; cp310 tekerleği Windows (win_amd64) ve
+                                   # Sürüm shipped requirements.txt ile BİREBİR; cp311 tekerleği Windows (win_amd64) ve
                                    # Linux (manylinux_2_28_x86_64) için PyPI'da var — derleme gerekmez.
 paho-mqtt==2.1.0                   # _mqtt_publish/_start_mqtt_for_api (graceful ama davranış eşleği)
 pyserial==3.5                      # SAHIP ISTEGI 2026-09-11. STM32 SERI YOLUNUN TAMAMI bunun uzerinde:
@@ -98,5 +98,5 @@ PyMuPDF==1.28.0                  # Y205 · S-D5.18 (sahip): PDF kapıları (rapo
 requests==2.33.1
 urllib3==2.8.0
 charset-normalizer==3.4.7
-anyio==4.13.0                      # YS1g: security/token.py işlev içinde yükler (derin kapanış kapısı buldu); httpx / starlette dolaylı
+anyio==4.16.0                      # YS1g: security/token.py işlev içinde yükler (derin kapanış kapısı buldu); httpx / starlette dolaylı
 # YS1g: PyInstaller (spec kapıları, 11 kırmızı) ve onnx (ODAK ONNX kapıları) artık `-r requirements.txt`ten gelir.

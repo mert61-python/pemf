@@ -63,7 +63,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python310.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_dependency_pins_same_as_installed.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/lock_check.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python311.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_dependency_pins_same_as_installed.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/lock_check.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -162,7 +162,7 @@ python .\tools\build\make_base_zip.py
 
 **KATMANLI PAKET (2026-08-08).** Eskiden tek `base.zip` (~1,32 GB) vardı ve tek satırlık bir yazı
 değişikliği bile her kliniğe o boyutu indiriyordu. Ölçüldü: ~1,19 GB'ı **hiç değişmeyen**
-bağımlılıklar (torch 271 MB, xgboost 137, cv2 111, llvmlite 85, ffmpeg 84, mediapipe 81, scipy 63,
+bağımlılıklar (torch 271 MB, xgboost 137, cv2 111, llvmlite 85, ffmpeg 84, scipy 63,
 mosquitto/cloudflared 60…), yalnız ~71 MB'ı bizim kodumuz. Paket ikiye ayrıldı:
 
 | Paket | Boyut | Ne zaman değişir |
@@ -503,7 +503,7 @@ guii\
 ├─ launcher\app\               # (3) Tauri client (installer) kaynağı
 ├─ frontend\ui\                # mobil + web React (Expo) kaynağı; dist\ = (4) web export çıktısı
 ├─ frontend\web\               # tanıtım / indirme sitesi (Vite)
-├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-terapi-simülatörü\dist SABİT)
+├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-simulator\dist, APP katmanı)
 ├─ infra\deploy\               # kurulum profilleri (pakette _internal\deploy)
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
 ├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE

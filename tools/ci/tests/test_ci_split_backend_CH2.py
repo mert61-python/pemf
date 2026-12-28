@@ -180,8 +180,8 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
         (
             "Python ortamı önbelleği (kilit özeti)",
             "${{ env.pythonLocation }}",
-            "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.10.2-${{ hashFiles('tools/build/myenv-requirements.txt', "
-            "'requirements-test.txt') }}-mediapipe-fcf2ff89",
+            "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.11.9-${{ hashFiles('tools/build/myenv-requirements.txt', "
+            "'requirements-test.txt') }}",
         ),
         (
             "node_modules önbelleği (kilit özeti)",
@@ -204,11 +204,7 @@ def test_KRITIK_onbellek_ANAHTARI_kilit_ozeti_RESTORE_KEYS_YOK(ad, yol, anahtar)
 
 def test_KRITIK_pyortam_ISABETINDE_kurulum_ATLANIR_IZ_ve_sqlcipher_DOGRULANIR():
     p = _is("backend-parca")
-    for ad in (
-        "SQLCipher kur (Windows)",
-        "PyPI'den kalkan ürün tekerleği (özel depo + SHA-256)",
-        "Test bağımlılıkları",
-    ):
+    for ad in ("SQLCipher kur (Windows)", "Test bağımlılıkları"):
         assert _adim(p, ad)["if"].endswith("&& steps.pyortam.outputs.cache-hit != 'true'"), ad
     iz = _adim(p, "Python ortamı izi (önbellek doğrulaması)")
     assert iz["if"] == "env.CI_PARCA_BOS != '1'" and iz["env"] == {

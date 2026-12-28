@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# Author: mertaygn, cglrgrkn
 """Python 3.11 geçişi — spec gömülü Python DLL'lerini DESENLE toplar ve gömülü dağıtımda biri eksikse derlemeyi DURDURUR.
 
 ÖLÇÜLDÜ (H3 ön denemesi, 27-12): spec sabit ad listesi (`libffi-7`, `libssl-1_1`, `libcrypto-1_1`) + `if os.path.exists` taşıyordu; 3.11'in
@@ -14,7 +14,9 @@ from pathlib import Path
 
 import pytest
 
-SPEC = Path(__file__).resolve().parents[1] / "tools" / "build" / "PEMF_Backend_onedir.spec"
+from pemf_testkit import kok
+
+SPEC = kok() / "tools" / "build" / "PEMF_Backend_onedir.spec"
 ZIP = f"python{sys.version_info[0]}{sys.version_info[1]}.zip"
 PY311 = ("sqlite3.dll", "libffi-8.dll", "libssl-3.dll", "libcrypto-3.dll")
 PY310 = ("sqlite3.dll", "libffi-7.dll", "libssl-1_1.dll", "libcrypto-1_1.dll")

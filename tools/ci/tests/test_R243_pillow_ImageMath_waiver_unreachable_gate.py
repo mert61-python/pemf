@@ -5,11 +5,11 @@
 işleminde INT32_MIN / -1 süreci çökertir. Yamalı sürüm YOK (son etkilenen 13.0.0 = PyPI'daki son sürüm). Satır YALNIZ erişilemezlik koşulları
 sürdükçe geçerli (YC1c filelock deseni); biri bozulursa KIRMIZI → satır artık "uygulanamaz" değildir:
   (1) ürün kodu (backend/server/src/pemf_backend, pemf_ai, ai, pemf_ai_service, moduller, pemf_gui) ImageMath / _imagingmath anmaz (içe aktarma, ad, metin);
-  (2) Pillow'un KENDİ içinde ImageMath kullanan tek dosya GifImagePlugin; çağrıları yalnız max / convert / çarpma — bölme ve mod yok;
+  (2) Pillow'un KENDİ içinde ImageMath kullanan dosya YOK (13.0.0; 12.3.0'da GIF yazma yolu bölmesiz kullanıyordu);
   (2b) DS-15: exe ile sevk edilen ÖTEKİ dağıtımların (`package_path_base.json` dist-info'ları) hiçbiri ImageMath anmaz — bağımlılık katmanı
       yenilenince gelen paketin çağrısı da görülsün;
   (3) pillow sevk kilidinde, test bağımlılıklarında ve kurulu ortamda satırdaki sürümde (değişirse satır gözden geçirilir / silinir).
-Pillow 12.3.0'ın öteki 42 kimliği AYRI satırdır (`bilinen_borc`, Python 3.11 kararı) ve bu kapıyla birleştirilmez.
+Pillow 12.3.0'ın öteki 42 kimliği 13.0.0 ile (Python 3.11 geçişi) kapandı; borç satırı kalmamalı.
 Önce-KIRMIZI: 5cc4f2de'de satır yok → (A) kırmızı (CI pip-audit kırmızısının aynısı).
 """
 
@@ -36,10 +36,8 @@ URUN_KOKLERI = (
     "backend/ai/src/pemf_ai_service",
     "backend/server/modules",
 )
-KIMLIK, TAKMA_AD, SURUM = "CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9", "12.3.0"
+KIMLIK, TAKMA_AD, SURUM = "CVE-2026-137940", "GHSA-rr9w-vmjp-9cg9", "13.0.0"
 _ANMA = re.compile(r"ImageMath|_imagingmath")
-IZINLI_PIL_KULLANICI = {"GifImagePlugin.py"}
-IZINLI_ISLEV = {"max", "convert"}
 
 
 def imagemath_anmalari(kaynaklar: dict[str, str]) -> list[str]:
@@ -67,28 +65,6 @@ def imagemath_anmalari(kaynaklar: dict[str, str]) -> list[str]:
             if _ANMA.search(ad):
                 bulgu.append(f"{yol}:{getattr(d, 'lineno', '?')} {ad[:60]}")
     return bulgu
-
-
-def imagemath_cagrilari(metin: str) -> tuple[int, list[str]]:
-    """→ (ImageMath çağrısı sayısı, izin dışı işlem / işlev). İzin LİSTESİ: yalnız `lambda_eval`, içinde yalnız çarpma + max / convert."""
-    sayi, ihlal = 0, []
-    for d in ast.walk(ast.parse(metin)):
-        if not (isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute)):
-            continue
-        if not (isinstance(d.func.value, ast.Name) and d.func.value.id == "ImageMath"):
-            continue
-        sayi += 1
-        if d.func.attr != "lambda_eval":
-            ihlal.append(f"{d.lineno}: ImageMath.{d.func.attr}")
-        for ic in ast.walk(d):
-            if isinstance(ic, ast.BinOp) and not isinstance(ic.op, ast.Mult):
-                ihlal.append(f"{ic.lineno}: {type(ic.op).__name__}")
-            elif isinstance(ic, ast.Call) and ic is not d:
-                f = ic.func
-                ad = f.slice.value if isinstance(f, ast.Subscript) and isinstance(f.slice, ast.Constant) else None
-                if ad not in IZINLI_ISLEV:
-                    ihlal.append(f"{ic.lineno}: çağrı {ast.dump(f)[:60]}")
-    return sayi, ihlal
 
 
 def _urun_kaynaklari() -> dict[str, str]:
@@ -143,7 +119,7 @@ def test_KRITIK_pillow_uygulanamaz_satiri_TEK_KANITLI_ve_borctan_AYRI():
     assert k["gerekce"] and "ERİŞİLEMEZ" in k["kanit"] and "YAMALI SÜRÜM YOK" in k["kanit"]
     assert Path(__file__).name in k["kanit"], "satır kapısını adıyla anmalı"
     borc = [s for s in pip["bilinen_borc"] if s["paket"] == "pillow"]
-    assert len(borc) == 1 and not {KIMLIK, TAKMA_AD} & set(borc[0]["kimlikler"]), "aynı tavsiye hem borçta hem burada"
+    assert borc == [], "pillow borç satırı 13.0.0 ile kapandı — geri gelmemeli"
 
 
 # ---------------------------------------------------------------- (B) sürüm
@@ -173,14 +149,14 @@ def test_KRITIK_urun_kodu_ImageMath_KULLANMAZ():
 # ---------------------------------------------------------------- (D) Pillow'un kendi içi
 
 
-def test_KRITIK_pillow_icinde_ImageMath_YALNIZ_gif_yolunda_ve_bolme_mod_YOK():
+def test_KRITIK_pillow_icinde_ImageMath_kullanan_YOK():
     dizin = Path(PIL.__file__).parent
     kaynak = {p.name: p.read_text(encoding="utf-8") for p in dizin.glob("*.py") if p.name != "ImageMath.py"}
-    kullanan = {b.split(":", 1)[0] for b in imagemath_anmalari(kaynak)}
-    assert kullanan == IZINLI_PIL_KULLANICI, f"Pillow içinde ImageMath kullanıcıları değişti: {sorted(kullanan)}"
-    sayi, ihlal = imagemath_cagrilari(kaynak["GifImagePlugin.py"])
-    assert sayi >= 1, "GIF yolunda ImageMath çağrısı görülmedi — tarayıcı kör"
-    assert ihlal == [], f"GIF yolunda izin dışı ImageMath işlemi — {KIMLIK} erişilebilir olabilir: {ihlal}"
+    assert len(kaynak) > 60 and (dizin / "ImageMath.py").is_file(), f"tarayıcı kör — {len(kaynak)} dosya"
+    kullanan = sorted({b.split(":", 1)[0] for b in imagemath_anmalari(kaynak)})
+    assert kullanan == [], (
+        f"Pillow içinde ImageMath kullanıcısı var — {KIMLIK} erişilebilirliğini yeniden değerlendirin: {kullanan}"
+    )
 
 
 # ---------------------------------------------------------------- (E) sevk edilen öteki dağıtımlar (DS-15)
@@ -229,18 +205,3 @@ def test_karsit_anma_tarayicisi_YAKALAR_yorumu_GECIRIR():
     bulgu = imagemath_anmalari(kirli)
     for ad in kirli:
         assert any(b.startswith(f"{ad}:") for b in bulgu), (ad, bulgu)
-
-
-def test_karsit_cagri_tarayicisi_bolme_modu_ve_bilinmeyeni_YAKALAR():
-    temiz = "ImageMath.lambda_eval(lambda a: a['convert'](a['max'](a['r'], a['g']) * 255, '1'), r=r, g=g)\n"
-    assert imagemath_cagrilari(temiz) == (1, [])
-    for kirli in (
-        "ImageMath.lambda_eval(lambda a: a['x'] / a['y'], x=x, y=y)\n",
-        "ImageMath.lambda_eval(lambda a: a['x'] // a['y'], x=x, y=y)\n",
-        "ImageMath.lambda_eval(lambda a: a['x'] % a['y'], x=x, y=y)\n",
-        "ImageMath.unsafe_eval('a / b', a=x, b=y)\n",
-        "ImageMath.lambda_eval(lambda a: a['float'](a['x']), x=x)\n",
-        "ImageMath.lambda_eval(lambda a: bol(a['x'], a['y']), x=x, y=y)\n",
-    ):
-        sayi, ihlal = imagemath_cagrilari(kirli)
-        assert sayi == 1 and ihlal, kirli

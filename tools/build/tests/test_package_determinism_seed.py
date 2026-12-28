@@ -20,8 +20,10 @@ hâlde her yayin her klinige 1,4 GB indiriyordu.
 KANIT (bu turda kosuldu): ayni kaynagi rastgele tohumla 5 kez derlemek 5 FARKLI marshal
 ciktisi verdi; `PYTHONHASHSEED=0` ile 3/3 BIREBIR ayni.
 
-Bu dosya iki sey kilitler: (1) mekanizmanin hâlâ gecerli oldugu (tohum degisince cikti degisir),
-(2) build betiginin tohumu SABITLEDIGI. (2) olmadan (1) sessiz bir regresyona doner.
+PYTHON 3.11 (2.4.4 gecisi, H3 olcumu 27-12-2026): `marshal` kume sabitlerini artik SIRALI yazar → 8 farkli tohum AYNI bytecode'u verir;
+kok neden yorumlayicida kapandi. Tohum yine SABIT kalir (derlemenin tohuma bagli BASKA adimi olursa diye, maliyeti yok).
+
+Bu dosya iki sey kilitler: (1) yorumlayicinin bytecode'u tohumdan BAGIMSIZ urettigi, (2) build betiginin tohumu SABITLEDIGI.
 """
 
 from __future__ import annotations
@@ -70,13 +72,10 @@ def test_KRITIK_sabit_tohum_AYNI_bytecode_uretir():
     )
 
 
-def test_KARSIT_KANIT_mekanizma_HALA_GECERLI():
-    """⚠️ Asiri-genisleme/koru-kapi korumasi. Yukaridaki test, Python ileride marshal'i
-    belirlenimci yapsa da GECERDI — yani kapi sessizce anlamsizlasirdi. Bu test tohumun
-    GERCEKTEN fark yarattigini dogrular; yaratmiyorsa kapi artik gereksizdir ve BU test
-    kirilarak bunu bildirir (kaldirilmasi bilincli bir karar olsun diye)."""
+def test_KRITIK_farkli_tohum_AYNI_bytecode_yorumlayici_belirlenimci():
+    """3.10'da ayni olcum birden cok cikti veriyordu (ariza buydu). Bir yorumlayici yukseltmesi bu ozelligi kaybederse
+    yayin paketi yalniz sabit tohuma dayanir — bilincli bir karar olsun diye KIRMIZI."""
     ciktilar = {_derle(str(t)) for t in (1, 2, 3, 4, 5, 6, 7, 8)}
-    assert len(ciktilar) > 1, (
-        "farkli PYTHONHASHSEED degerleri AYNI bytecode veriyor — marshal artik belirlenimci "
-        "olabilir. Bu iyi haber; ama kapinin gerekcesi degismis demektir, gozden gecirin."
+    assert len(ciktilar) == 1, (
+        f"bytecode PYTHONHASHSEED'e bagli ({len(ciktilar)} farkli cikti) — base-deps her build'de degisebilir"
     )

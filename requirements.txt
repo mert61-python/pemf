@@ -2,11 +2,11 @@
 # PEMF Headless Backend — Python bağımlılıkları  (TEK, KİLİTLİ kaynak dosya)
 # -----------------------------------------------------------------------------
 # Projenin DERLENMESİ (frozen EXE) + ÇALIŞMASI için gereken TÜM doğrudan
-# bağımlılıklar. Sürümler, kanıtlanmış build ortamına (myenv, CPython 3.10)
+# bağımlılıklar. Sürümler, kanıtlanmış build ortamına (CPython 3.11)
 # birebir KİLİTLİDİR (==). Eski requirements-service/-test/.lock dosyalarının
 # YERİNİ ALIR — kafa karıştıran çoklu dosya kaldırıldı.
 #
-# Kurulum (TAM CPython 3.10 venv içine — embeddable python DEĞİL):
+# Kurulum (TAM CPython 3.11 venv içine — embeddable python DEĞİL):
 #   python -m pip install -r requirements.txt
 #
 # React'e geçildi → Qt/PyQt YOK.  QR eşleştirme KALDIRILDI → qrcode YOK.
@@ -48,7 +48,7 @@ onnx==1.15.0                     # ONNX model meta/graph (ultralytics export + i
 torch==2.1.2+cpu
 torchvision==0.16.2+cpu
 ultralytics==8.4.47             # YOLO (landmark/segmentasyon/CT/retikülosit/petri)
-pillow==12.3.0        # CVE fix (denetim 2026-08-04): 12.2.0'da 26 acik — yigin OOB-write/decompression-bomb; ai_router kullanici yuklemesini dogrudan PIL.Image.open'a veriyor ve o uclar auth-muaf
+pillow==13.0.0        # 13.0.0 (Python 3.11 geçişi): 12.3.0'ın 42 açığı kapanır · CVE fix (denetim 2026-08-04): 12.2.0'da 26 acik — yigin OOB-write/decompression-bomb; ai_router kullanici yuklemesini dogrudan PIL.Image.open'a veriyor ve o uclar auth-muaf
 scipy==1.15.3                    # torch/sklearn/librosa çekirdeği
 scikit-learn==1.7.2             # CKD modeli PICKLE'dan yüklenir (statik import DEĞİL)
 # XAI Faz 1 (docs/xai-integration-plan.md, 2026-08-26): backend/ai/src/pemf_ai/xai_tabular — cat_disease
@@ -75,7 +75,7 @@ captum==0.8.0                    # RNA IG (hasta basina top-gen katkilari); torc
 # kurali: kurulumdan sonra headless KALDIRILIP opencv-python yeniden kurulmali.
 # 872MB PT assets/models tek-kaynak (2GiB kurali) — sahaya inis launcher coklu-zip.
 # ⚠️ OLCULDU: pip celldetection kurulumunda numpy 2.2.6 + protobuf 7.x'e YUKSELTTI →
-# kurulum SONRASI numpy==1.26.4 + protobuf==3.20.3 --force-reinstall --no-deps ZORUNLU.
+# kurulum SONRASI numpy==1.26.4 + protobuf==5.29.6 --force-reinstall --no-deps ZORUNLU.
 celldetection==0.4.9
 # ⚠️ BİLİNEN SÜRÜM UYUŞMAZLIĞI (2026-08-15, SAHİP KARARIYLA BÖYLE KALIYOR).
 # Pickle'lanmış CKD bileşenleri (SimpleImputer/StandardScaler/OneHotEncoder/ColumnTransformer/

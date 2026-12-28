@@ -6,8 +6,8 @@ Dört kilit (`tools/python/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `-
   requirements-lock.txt   ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
   requirements-test.txt   ← kök `requirements-test.txt`'in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
   requirements-dev.txt    ← `pre-commit` (+ bağımlılıkları); ruff kilitte
-  requirements-build.txt  ← `setuptools` + `wheel` + ürüne giren kilitsizler (S-C1.3). `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART)
-                            YC1b'den beri kurtarma kilidinde → requirements-lock.txt'te (C1b, 26-12)
+  requirements-build.txt  ← `setuptools` + `wheel`. `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART) YC1b'den beri kurtarma
+                            kilidinde → requirements-lock.txt'te (C1b, 26-12)
 Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `pip hash`); yeni bağımlılık yok.
 
 Alt komutlar:
@@ -34,12 +34,7 @@ TORCH_DIZINI = "https://download.pytorch.org/whl/cpu"
 KILITLER = ("lock", "test", "dev", "build")
 DEV_KOKLER = ("pre-commit", "mypy", "ruff")
 BUILD_KOKLER = ("cython", "setuptools", "wheel")
-#: S-C1.3 (temiz-oda provası, 04-12): bugünkü ÜRÜNE (base-deps) derleme makinesinde kurulu oldukları için giren, kurtarma kilidinde OLMAYAN
-#: paketler — PyInstaller isteğe bağlı içe aktarmaları toplar: ultralytics → yt_dlp → curl_cffi · fsspec / sentry → aiohttp (+ frozenlist …)
-#: · matplotlib / sentry → tornado. Kilitlenmezlerse temiz makinenin derlemesi FARKLI ürün çıkarır (paket yol tabanı 15 fark). Üründen
-#: çıkarılmaları (spec `excludes`) ürün değişikliğidir → Y3 deps yayınına öneri; o gün buradan da düşer.
-URUN_KOKLERI = ("yt-dlp", "aiohttp", "tornado")
-ZORUNLU = {"lock": ("cython",), "build": ("setuptools", *URUN_KOKLERI), "dev": ("pre-commit",)}
+ZORUNLU = {"lock": ("cython",), "build": ("setuptools",), "dev": ("pre-commit",)}
 #: Yorumlayıcı sürümü TEK KAYNAKTAN (python-version.json `python`): işaret değerlendirme, `pip download` etiketi ve offline_package.py bunu okur.
 #: Eskiden sürüm ve ABI üç yerde elle yazılıydı; biri unutulsa kilit yanlış sürümün tekerleğini sessizce özetlerdi.
 PY_TAM = str(json.loads((KOK / "tools" / "python" / "python-version.json").read_text(encoding="utf-8"))["python"])
@@ -158,7 +153,7 @@ def gruplar(y: dict[str, Path], kurulu: dict[str, tuple[str, list[str]]]) -> dic
     alinan = set(lock)
     out = {"lock": lock}
     dev_kok = [k for k in DEV_KOKLER if k in kurulu]
-    for grup, kokler in (("test", list(kok_test)), ("dev", dev_kok), ("build", [*BUILD_KOKLER, *URUN_KOKLERI])):
+    for grup, kokler in (("test", list(kok_test)), ("dev", dev_kok), ("build", list(BUILD_KOKLER))):
         k = kapanis(kokler, kurulu)
         out[grup] = {n: (n, v) for n, v in sorted(k.items()) if n not in alinan}
         alinan |= set(out[grup])
@@ -215,7 +210,7 @@ KAYNAK = {
     "lock": "tools/build/myenv-requirements.txt (birebir küme)",
     "test": "requirements-test.txt kapanışının kilit DIŞI kısmı",
     "dev": "requirements-dev.txt (kurulu olanlar) kapanışı",
-    "build": "setuptools + wheel (kaynak paket derlemesi) + ürüne giren kilitsizler (S-C1.3)",
+    "build": "setuptools + wheel (kaynak paket derlemesi)",
 }
 
 
@@ -285,9 +280,7 @@ def denetle(kok: Path) -> list[str]:
     for grup, zorunlu in ZORUNLU.items():
         for n in zorunlu:
             if n not in kilit[grup]:
-                hatalar.append(
-                    f"{grup}: {n} ZORUNLU (compile_pyd kod koruması / sır kapısı / ürüne giren paket S-C1.3) ama kilitte yok"
-                )
+                hatalar.append(f"{grup}: {n} ZORUNLU (compile_pyd kod koruması / sır kapısı) ama kilitte yok")
     hatalar.extend(surum_denetle(y))
     hatalar.extend(pypi_disi_denetle(y, kilit))
     return hatalar

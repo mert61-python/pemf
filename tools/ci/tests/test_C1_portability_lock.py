@@ -2,13 +2,14 @@
 
 NEDEN: gömülü Python + site-packages depoya GİRMEZ (Y365); yeni makine yalnız kilitten kurulur. 04-12 ölçümü: kurulu 296 paket = kurtarma
 kilidi 236 + kilitsiz 60 — `Cython` (compile_pyd kod koruması) HİÇBİR kilitte yoktu; `mediapipe 0.10.9` (base-deps'e girer) PyPI'den
-KALKMIŞ (404). Kapı: dört kilit `--require-hashes` kurulabilir biçimde, kurtarma kilidiyle BİREBİR küme, kök requirements pinleri
+KALKMIŞ (404; 3.11 geçişinde kilitten çıktı). Kapı: dört kilit `--require-hashes` kurulabilir biçimde, kurtarma kilidiyle BİREBİR küme, kök requirements pinleri
 kapsanır, Cython kilitte (YC1b'den beri kurtarma kilidinde, C1b 26-12), PyPI dışı tekerleğin SHA'sı kilitte; bugünkü ortamla eksik /
 sürüm farkı 0.
 """
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import re
@@ -62,19 +63,34 @@ def test_GERCEK_kilitler_kurala_uyar(kh):
 def test_GERCEK_kilit_kumeleri_olculen_sayilarla(kh):
     y = kh.yollar(KOK)
     sayilar = {g: len(kh.hashli_oku(y[g])) for g in kh.KILITLER}
-    assert sayilar["lock"] == len(kh.duz_pinler(y["myenv"])) == 237
+    assert (
+        sayilar["lock"] == len(kh.duz_pinler(y["myenv"])) == 231
+    )  # 3.11: async-timeout + exceptiongroup · mediapipe + sounddevice + absl-py · curl_cffi düştü (kimse istemiyor)
     assert "cython" in kh.hashli_oku(y["lock"]), "Cython kilitte değil — compile_pyd temiz makinede derleyemez"
     assert "pymupdf" in kh.hashli_oku(y["test"])
     assert "pre-commit" in kh.hashli_oku(y["dev"])
     assert all(hs for g in kh.KILITLER for (_a, _v, hs) in kh.hashli_oku(y[g]).values())
 
 
-def test_GERCEK_mediapipe_PyPI_disi_tekerlegi_kilitte(kh):
+def test_GERCEK_pypi_disi_BOS_mediapipe_KILITTE_YOK(kh):
+    """3.11 geçişi: PyPI'den kalkan tek paket mediapipe'tı, ürün onu içe aktarmaz → kilitten çıktı; elle taşınan tekerlek kalmadı."""
     s = json.loads((KOK / "tools/python/python-version.json").read_text(encoding="utf-8"))
-    mp = s["pypi_disi"]["mediapipe"]
-    lock = kh.hashli_oku(kh.yollar(KOK)["lock"])
-    assert lock["mediapipe"][1] == mp["surum"] == "0.10.9"
-    assert mp["sha256"] in lock["mediapipe"][2]
+    assert [k for k, v in s["pypi_disi"].items() if isinstance(v, dict)] == []
+    assert "mediapipe" not in kh.hashli_oku(kh.yollar(KOK)["lock"])
+
+
+def test_pip_hedefi_ve_isaretler_python_surumu_jsondan(kh):
+    s = json.loads((KOK / "tools/python/python-version.json").read_text(encoding="utf-8"))["python"]
+    kisa = ".".join(s.split(".")[:2])
+    assert (kh._ORTAM["python_version"], kh._ORTAM["python_full_version"]) == (kisa, s)
+    assert (
+        kh.PIP_HEDEF[kh.PIP_HEDEF.index("--python-version") + 1] == kisa
+        and "cp" + kisa.replace(".", "") in kh.PIP_HEDEF
+    )
+    for arac in ("tools/python/lock_hash.py", "tools/release/offline_package.py"):
+        assert not re.search(r'"(?:3\.\d+|cp3\d+)"', (KOK / arac).read_text(encoding="utf-8")), (
+            f"{arac}: elle yazılmış Python sürümü"
+        )
 
 
 def test_kilitsha8_satir_sonundan_bagimsiz_icerige_duyarli(kh, sahte_kok):
@@ -151,7 +167,6 @@ def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
         ("tools/python/requirements-lock.txt", "Cython==", "Cythonx==", "cython ZORUNLU"),
         ("tools/python/requirements-build.txt", "setuptools==", "setuptoolsx==", "setuptools ZORUNLU"),
         ("tools/python/requirements-dev.txt", "pre-commit==", "precommitx==", "pre-commit ZORUNLU"),
-        ("tools/python/requirements-build.txt", "yt-dlp==", "ytdlpx==", "yt-dlp ZORUNLU"),
         ("tools/python/requirements-lock.txt", "numpy==1.26.4", "numpy==1.26.5", "numpy myenv 1.26.4"),
         (
             "tools/build/myenv-requirements.txt",
@@ -161,22 +176,32 @@ def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
         ),
         ("requirements-test.txt", "pytest==", "pytest-yok-paket==1.0\npytest==", "hiçbir hash'li kilitte yok"),
         ("requirements.txt", "numpy==1.26.4", "numpy==1.26.3", "numpy==1.26.3 ↔ lock"),
-        ("tools/python/python-version.json", '"python": "3.10.2"', '"python": "3.10.3"', "urun_python"),
-        ("tools/python/python-version.json", '"sha256": "13870c11', '"sha256": "X3870c11', "gomulu_zip.sha256"),
+        ("tools/python/python-version.json", '"python": "3.11.9"', '"python": "3.11.8"', "urun_python"),
+        ("tools/python/python-version.json", '"sha256": "009d6bf7', '"sha256": "X09d6bf7', "gomulu_zip.sha256"),
         (
             "tools/python/python-version.json",
-            '"url": "https://www.python.org/ftp/python/3.10.2/amd64/dev.msi"',
+            '"url": "https://www.python.org/ftp/python/3.11.9/amd64/dev.msi"',
             '"url": "http://x/dev.msi"',
             "gelistirici_msi.url",
         ),
         (
             "tools/python/python-version.json",
-            '"ad": "python-3.10.2-embed-amd64.zip"',
+            '"ad": "python-3.11.9-embed-amd64.zip"',
             '"ad": "python-embed.zip"',
             "python sürümünü taşımıyor",
         ),
-        ("tools/python/python-version.json", '"sha256": "fcf2ff89', '"sha256": "0cf2ff89', "kayıtlı tekerlek SHA-256"),
-        ("tools/python/python-version.json", '"surum": "0.10.9"', '"surum": "0.10.8"', "kilitte bu sürümle yok"),
+        (
+            "tools/python/python-version.json",
+            '"pypi_disi": {',
+            '"pypi_disi": {"numpy": {"surum": "1.26.4", "sha256": "00"},',
+            "kayıtlı tekerlek SHA-256",
+        ),
+        (
+            "tools/python/python-version.json",
+            '"pypi_disi": {',
+            '"pypi_disi": {"numpy": {"surum": "1.26.5"},',
+            "kilitte bu sürümle yok",
+        ),
     ],
 )
 def test_MUTANT_denetle_KIRMIZI(kh, sahte_kok, dosya, eski, yeni, beklenen):
@@ -230,7 +255,8 @@ def _kurulu() -> dict:
             [
                 "iniconfig",
                 "colorama ; sys_platform == 'win32'",
-                "tomli ; python_version < '3.11'",
+                "tomli ; python_version < '3.12'",
+                "eski-python ; python_version < '3.11'",
                 "yalniz-linux ; sys_platform == 'linux'",
             ],
         ),
@@ -244,10 +270,6 @@ def _kurulu() -> dict:
         "cython": ("3.2.4", []),
         "setuptools": ("83.0.0", []),
         "wheel": ("0.47.0", ["a"]),
-        "yt-dlp": ("2026.6.9", []),
-        "aiohttp": ("3.13.5", ["frozenlist", "a"]),
-        "frozenlist": ("1.8.0", []),
-        "tornado": ("6.5.5", []),
     }
 
 
@@ -279,11 +301,11 @@ def test_uret_sahte_pip_ile_dort_kilit(kh, tmp_path):
         return SimpleNamespace(returncode=0)
 
     sayilar = kh.uret(k, tek, "py", _kurulu(), tmp_path / "yerel", kosucu=sahte_pip)
-    assert sayilar == {"lock": 1, "test": 4, "dev": 4, "build": 7}
+    assert sayilar == {"lock": 1, "test": 4, "dev": 4, "build": 3}
     assert all("--find-links" in c and "--prefer-binary" in c and "--only-binary=:all:" not in c for c in cagrilar)
     test = kh.hashli_oku(k / "tools/python/requirements-test.txt")
     assert set(test) == {"pytest", "iniconfig", "colorama", "tomli"}, (
-        "işaretler (win32 / 3.10) değerlendirilmeli, linux dalı atlanmalı"
+        "işaretler (win32 / 3.11) değerlendirilmeli, linux ve 3.11 öncesi dalı atlanmalı"
     )
     dev = kh.hashli_oku(k / "tools/python/requirements-dev.txt")
     assert "ekbag" in dev and "mypy" not in dev, (
@@ -293,10 +315,6 @@ def test_uret_sahte_pip_ile_dort_kilit(kh, tmp_path):
         "cython",
         "setuptools",
         "wheel",
-        "yt-dlp",
-        "aiohttp",
-        "frozenlist",
-        "tornado",
     }
     satir = (k / "tools/python/requirements-lock.txt").read_text(encoding="utf-8")
     assert "A==1.0 \\\n    --hash=sha256:" in satir and satir.startswith("# ÜRETİLDİ")
@@ -426,13 +444,27 @@ def test_main_packaging_yokken_iz_degil_EYLEMli_hata(kh, sahte_kok, monkeypatch,
     assert "[HATA] No module named 'packaging'" in capsys.readouterr().out
 
 
-def test_GERCEK_urune_giren_kilitsizler_build_kilidinde_S_C1_3(kh):
-    build = kh.hashli_oku(kh.yollar(KOK)["build"])
-    for ad in ("yt-dlp", "aiohttp", "tornado", "frozenlist", "aiosignal", "aiohappyeyeballs"):
-        assert ad in build, f"{ad} build kilidinde yok — temiz makine bugünkü üründen FARKLI base-deps üretir"
+def test_KRITIK_GERCEK_urunun_KULLANMADIGI_paketler_kilitte_YOK_ve_derleme_DISLAR(kh):
+    """Biri kilide dönerse kitaplıkların isteğe bağlı içe aktarması onu yeniden pakete sokar."""
     s = json.loads((KOK / "tools/python/python-version.json").read_text(encoding="utf-8"))
-    disarida = {x for k, v in s["bilerek_disarida"].items() if isinstance(v, list) for x in v}
-    assert not disarida & set(build), "build kilidindeki paket 'bilerek dışarıda' listesinde de duruyor"
+    disarida = {x for v in s["bilerek_disarida"].values() if isinstance(v, list) for x in v}
+    ag = {"yt-dlp", "curl-cffi", "aiohttp", "tornado", "frozenlist", "aiosignal", "aiohappyeyeballs", "mediapipe"}
+    assert ag <= disarida
+    for grup in kh.KILITLER:
+        assert not disarida & set(kh.hashli_oku(kh.yollar(KOK)[grup])), f"{grup}: 'bilerek dışarıda' paket kilitte"
+    spec = (KOK / "tools/build/PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
+    dislanan = {ast.literal_eval(x) for x in _spec_excludes(spec)}
+    assert {a.replace("-", "_") for a in ag} <= dislanan
+
+
+def _spec_excludes(kaynak: str) -> list[ast.expr]:
+    return next(
+        k.value.elts
+        for d in ast.walk(ast.parse(kaynak))
+        if isinstance(d, ast.Call)
+        for k in d.keywords
+        if k.arg == "excludes"
+    )
 
 
 def test_tekerlek_esle_paket_olmayan_dosyayi_ATLAR(kh, tmp_path):
@@ -447,7 +479,7 @@ def test_pip_check_EKSIK_bicimde_A_B_istisnasi_yalniz_o_paket_icin(kh, sahte_kok
     geçerli olmalı (ilk sürüm yalnız sürüm çatışması biçimini tanıyordu); başka bir paketin aynı eksiği KIRMIZI kalır."""
     satirlar = (
         "celldetection 0.4.9 requires tensorboard, which is not installed.\n"
-        "mediapipe 0.10.9 requires opencv-contrib-python, which is not installed.\n"
+        "albumentations 2.0.8 requires opencv-python-headless, which is not installed.\n"
     )
     assert kh.pip_check(sahte_kok, "py", kosucu=_cevap(satirlar, rc=1)) == []
     baska = "baska-paket 1.0 requires tensorboard, which is not installed.\n"

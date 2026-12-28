@@ -23,20 +23,19 @@ KOK = kok()
 import lock_check as kd  # noqa: E402
 
 URETIM, KILIT = kd.sabitler(kd.URETIM), kd.sabitler(kd.KILIT)
-# 1.9.51 `_internal`ında ölçülen, 10-25 öncesi kilitte OLMAYAN 12 dağıtım (sürüm sevk edilen dist-info'dan)
+# 1.9.51 `_internal`ında ölçülen, 10-25 öncesi kilitte OLMAYAN 12 dağıtımdan bugün de sevk edilen 11'i (sürüm sevk edilen dist-info'dan)
 ONCEDEN_EKSIK = {
     "albucore": "0.0.24",
     "albumentations": "2.0.8",
     "cloudpickle": "3.1.2",
-    "curl-cffi": "0.15.0",
     "imageio": "2.37.4",
     "lightning-utilities": "0.15.3",
     "pi-heif": "1.4.0",
-    "pytorch-lightning": "2.6.5",
+    "pytorch-lightning": "2.6.6",
     "scikit-image": "0.25.2",
     "tifffile": "2025.5.10",
     "torchmetrics": "1.9.0",
-    "werkzeug": "3.1.8",
+    "werkzeug": "3.1.9",
 }
 
 
@@ -57,7 +56,7 @@ def test_KRITIK_D3_41_requirements_kilidin_ALT_KUMESI_onnx_torch_SABIT_istisna_k
     assert kd.statik(URETIM, KILIT) == []
 
 
-def test_KRITIK_D3_41_onceden_eksik_12_SEVK_dagitimi_kilitte_ve_AYNI_surumde(tmp_path):
+def test_KRITIK_D3_41_onceden_eksik_SEVK_dagitimi_kilitte_ve_AYNI_surumde(tmp_path):
     dagitim = dict(ONCEDEN_EKSIK)
     dagitim.update({k: KILIT[k] for k in ("numpy", "shap", "onnxruntime")})
     assert kd.sevk(_agac(tmp_path, dagitim, cv2=KILIT["opencv-python"]), URETIM, KILIT) == []

@@ -25,7 +25,6 @@ KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 #: Kilitteki bir paketin istediği ama kilide BİLEREK girmeyen dağıtımlar (her biri gerekçeli; kullanılmayan satır KIRMIZI).
 BILINCLI_DISARIDA = {
     "opencv-python-headless": "ürün opencv-python kullanır; headless kurulum sonrası KALDIRILIR (kilit notu: albumentations / grad-cam)",
-    "opencv-contrib-python": "D3.41: kurulu görünen 4.9.0.80 BAYAT İKİZ meta veri — cv2 dosyaları opencv-python'dan (kilit notu)",
     "tensorboard": "celldetection yalnız eğitim günlüğünde kullanır; içe aktarmada GEREKMEZ (YS1g: taze kilit ortamında ölçüldü)",
     "pip": "kurulum aracı (pip-api) — her Python ortamında zaten var",
     "setuptools": "kurulum aracı (pyinstaller) — sanal ortam / gömülü Python ile gelir",
