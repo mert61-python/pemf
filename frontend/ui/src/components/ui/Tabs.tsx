@@ -26,7 +26,7 @@ export function Tabs<K extends string>({ items, value, onChange, testID }: { ite
             style={[s.tab, selected && s.tabSelected]}
             onPress={() => onChange(key)}
             accessibilityRole="tab"
-            aria-selected={selected}
+            accessibilityState={{ selected }}
             testID={id}
           >
             {icon ? tintIcon(icon, selected ? colors.accent : colors.textSecondary, s.icon.width) : null}

@@ -115,8 +115,6 @@ export function Button({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={reason}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
-      aria-expanded={expanded}
-      aria-busy={loading || undefined}
       disabled={inactive}
       onPress={handlePress}
       onPressIn={() => springTo(motion.pressScale)}

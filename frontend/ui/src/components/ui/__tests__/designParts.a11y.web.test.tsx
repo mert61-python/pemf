@@ -3,8 +3,8 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * TG2a — ortak parçaların "seçili / açık / meşgul" bilgisi TARAYICIDA ekran okuyucuya ulaşır. react-native-web `accessibilityState`i DOM'a
- * eşlemez; `button` rolünde `aria-selected` de geçersizdir → sekmede `aria-selected`, satırda `aria-current`, çipte `aria-pressed`.
+ * TG2a — ortak parçaların "seçili / açık / meşgul" bilgisi TARAYICIDA ekran okuyucuya ulaşır (kural: `utils/ariaState`): sekmede
+ * `aria-selected`, liste satırında `aria-current`, çipte `aria-pressed`, açılır düğmede `aria-expanded`.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -49,6 +49,6 @@ it("açılır düğme açık / kapalı, bekleyen düğme meşgul diye bildirilir
     </>,
   );
   expect(["b1", "b2", "b3", "b4"].map((id) => [attr(id, "aria-expanded"), attr(id, "aria-busy")])).toEqual([
-    ["false", null], ["true", null], [null, "true"], [null, null],
+    ["false", "false"], ["true", "false"], [null, "true"], [null, "false"],
   ]);
 });

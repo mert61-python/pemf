@@ -12,8 +12,8 @@
  *     (40 px tabanla hedef çipleri çağıran stiliyle 25 px'e iniyordu; ölçü istem 134).
  *  2. GÖRSEL DEĞİŞİKLİK YOK ilkesi: `style` / `activeStyle` / `textStyle` / `activeTextStyle`
  *     geçişiyle mevcut renkler aynen taşınır; göç = stil objesini prop'a taşımak.
- *  3. `accessibilityState.selected` + web için `aria-pressed` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez); `active`
- *     verilmeyen çip seçim taşımaz, "basılı değil" diye okunmaz.
+ *  3. `accessibilityState.selected` seçili durumu ekran okuyucuya bildirir (renk tek başına yetmez); `active` verilmeyen çip seçim taşımaz,
+ *     "basılı değil" diye okunmaz.
  *  4. Satır boşluğu `spacing.sm` (8) — ChipRow bunu tek yerden verir.
  *  5. SHP-11 (Y551): RENK VERMEYEN çağıran için VARSAYILAN görünüş (tasarım s. 5) — pasif panel rengi + `controlLine` kenar, seçili
  *     `accentSoft` zemin + sarı kenar + ONAY İMİ: seçim yalnız renkle anlatılmaz. Eskiden varsayılan yoktu: koyu zeminde SİYAH yazı, çerçevesiz,
@@ -61,8 +61,7 @@ export function Chip({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ selected: !!active, disabled: !!disabled }}
-      aria-pressed={active}
+      accessibilityState={{ selected: active, disabled: !!disabled }}
       testID={testID}
       style={[
         styles.cip,
