@@ -58,6 +58,8 @@
     "sahipAciklama": "Use the camera for an AI preliminary assessment, keep your animals' records and view the analysis history. No need to deal with complex settings.",
     "sahipIpucu": "AI preliminary assessment with the camera, animal records and analysis history",
     "sahipProfilEtiketi": "Pet Owner profile",
+    "seansKalan": "Time left: about {{dk}} min",
+    "seansaDon": "Choose your profile to see the session.",
     "urun": "Magnetic field session device for animals, with AI preliminary assessment",
     "veterinerAciklama": "Get manual frequency control, sensor monitoring, past session analyses, and full access to clinic settings.",
     "veterinerIpucu": "Manual frequency control, sensor monitoring, and full access to clinic settings",

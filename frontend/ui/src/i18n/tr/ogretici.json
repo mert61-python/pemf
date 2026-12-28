@@ -13,6 +13,7 @@
   "engel": {
     "gercekSuruyor": "Seans bitince açılır",
     "mandal": "ACİL DURDUR kilidi açılınca açılır",
+    "pcKapali": "Bilgisayardaki uygulama açılınca başlatılabilir",
     "teyitsiz": "Cihaz durduğunu bildirince açılır"
   },
   "form": {

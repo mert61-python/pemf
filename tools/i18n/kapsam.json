@@ -159,7 +159,7 @@
    "aciklama": "giriş / hesap / operatör (+ Supabase dönüş sayfaları)",
    "durum": "tamam",
    "metin": 208,
-   "dosyaSayisi": 13
+   "dosyaSayisi": 14
   },
   {
    "ad": "arayuz-03a-ayarlar-ekran",
@@ -1295,6 +1295,17 @@
      "gerekce": "BG48: rozet ne işe yaradığını söyler"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/RunningSessionStrip.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/services/authApi.ts": {

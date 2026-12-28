@@ -24,7 +24,7 @@ import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/dom
 export type TanitimKapanisi = "acilDurdur" | "gercekKart" | "durdurmaTeyitsiz" | "kullanici";
 
 /** Tanıtımın açılamama nedeni (null = açılabilir). */
-export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | null;
+export type TanitimEngeli = "gercekSuruyor" | "teyitsiz" | "mandal" | "pcClosed" | null;
 
 /** Örnek hastanın sabit kimliği — gerçek kimliklerle (UUID / sayı) çakışmaz. */
 export const ORNEK_HASTA_KIMLIGI = `${TANITIM_KIMLIK_ONEKI}ornek-1`;
@@ -124,7 +124,9 @@ export function tanitimSaatiniKur(f: (() => number) | null) {
 export function tanitimEngeli(gercek: Partial<DashboardSnapshot>, g: NedenGirdileri): TanitimEngeli {
   const neden = acilDurdurNedeni(gercek, g);
   if (neden) return neden === "teyitsiz" ? "teyitsiz" : "gercekSuruyor";
-  return gercek.estopMandali?.aktif === true ? "mandal" : null;
+  if (gercek.estopMandali?.aktif !== true) return null;
+  // DA-51: bilgisayardaki uygulama boştayken kapatıldı → açılacak bir kilit yok; "kilit açılınca" demek kullanıcıya olmayan bir işi aratıyordu.
+  return gercek.estopMandali.bostaKapanis === true ? "pcClosed" : "mandal";
 }
 
 /** GERÇEK görüntüden engel (LiveDataContext + öğretici "?" / öneri kartı AYNI kanca — girdilerden biri unutulamaz). */

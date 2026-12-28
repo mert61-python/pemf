@@ -4033,6 +4033,13 @@
    "tur": "estop",
    "kaynak": "frontend/ui/src/components/ui/EstopMandalBandi.tsx",
    "aciklama": "neden: çıkarken / profil değiştirirken durduruldu"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "ogretici.engel.pcKapali",
+   "tur": "donanim",
+   "kaynak": "frontend/ui/src/ogretici/engelMetni.ts",
+   "aciklama": "DA-51: bilgisayardaki uygulama kapalıyken tanıtım neden açılmaz (ogretici.engel.mandal ile aynı satır)"
   }
  ],
  "bekleyen": [

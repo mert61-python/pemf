@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { ReactNode, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { BackHandler, Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
+import { BackHandler, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, PanResponder } from "react-native";
 import { Activity, BarChart3, Bell, BrainCircuit, History, LayoutDashboard, MoreHorizontal, Settings, SlidersHorizontal, Waves, Users, Heart, Stethoscope, FlaskConical, ChevronDown, LogOut, Check, Mail, CircleHelp, type LucideIcon } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
@@ -392,6 +392,13 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
 
   /** "Daha fazla" sayfası alttan açılır: içindeki ACİL DURDUR'un yeri (son satır altında kalmasın). */
   const [menuDurdurmaYeri, setMenuDurdurmaYeri] = useState(0);
+  // BG4: web'de kabuğun yüzen çubuğu açık pencerelerin de ÜSTÜNDE durur (alt menünün üstünde, yeri değişmez) → "Daha fazla" sayfası ona yer ayırır.
+  const [floatingBarHeight, setFloatingBarHeight] = useState(0);
+  const sheetStopSpace = Platform.OS !== "web" ? menuDurdurmaYeri : floatingBarHeight > 0 ? altOrtu + spacing.md + floatingBarHeight : 0;
+  // Web'de açılan pencere ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez (telefon uygulamasında pencere kendi çubuğunu çizer).
+  // DA-51: yan çevrilmiş telefonda çubuk seans kartının "GEÇEN" süresini örtüyordu → çubuk çizilirken içerik alanı onun üstünde biter (yeri aynı).
+  const landscapeStopSpace = rail && responsive.isShort && floatingBarHeight > 0 ? insets.bottom + spacing.md + floatingBarHeight + spacing.xs : 0;
+  const coveredByMenu = Platform.OS === "web" && (showMore || profileMenuOpen || showNotifications);
   const hekimCipi = <OperatorSwitcher onBaskaHesap={() => setHesapMenusuAcik(true)} kip={userMode} dar={responsive.isCompact} />;
   // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
   // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
@@ -741,6 +748,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         <SurumFarkiBanner />
 
         <ScrollView
+          style={{ marginBottom: landscapeStopSpace }}
           contentContainerStyle={[
             styles.content,
             // Kayan ACİL DURDUR butonu içeriğin son satırını örtmesin.
@@ -783,12 +791,12 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
         compact={responsive.isShort}
         // UX-023 (Y562 karar 10) + Y551: menünün altındaki çubuk içeriği örtmez → ekran kendi düğmesini (seans kartı) çizerken de KALIR;
         // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.karar10.test.tsx.
-        gizle={menuAltiCubuk ? false : kendiDurdurmasiVar}
+        gizle={menuAltiCubuk || coveredByMenu ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
           ? { sol: insets.left + spacing.md, genislik: responsive.sidebarWidth - 2 * spacing.md, onYukseklik: setAcilDurdurYeri }
           : rail
-            ? { sol: insets.left + responsive.sidebarWidth + spacing.md }
-            : {})}
+            ? { sol: insets.left + responsive.sidebarWidth + spacing.md, onYukseklik: setFloatingBarHeight }
+            : { onYukseklik: setFloatingBarHeight })}
       />
 
       {/* [S4] Klavye açıkken alt bar UNMOUNT edilir: edge-to-edge'de zaten klavyenin altında
@@ -845,7 +853,7 @@ export function AppShell({ activeRoute, title, subtitle, onRouteChange, children
               onPress={() => {}}
               style={[
                 styles.moreSheet,
-                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg + menuDurdurmaYeri },
+                { maxHeight: Math.round(responsive.height * 0.85), paddingBottom: insets.bottom + spacing.lg + sheetStopSpace },
               ]}
             >
               <Text style={styles.moreTitle}>{t("kabuk.menu.digerEkranlar")}</Text>

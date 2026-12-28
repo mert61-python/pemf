@@ -13,6 +13,7 @@
   "engel": {
     "gercekSuruyor": "Available when the session ends",
     "mandal": "Available when the EMERGENCY STOP lock is released",
+    "pcKapali": "Available when the app on the computer is open again",
     "teyitsiz": "Available when the device confirms it has stopped"
   },
   "form": {

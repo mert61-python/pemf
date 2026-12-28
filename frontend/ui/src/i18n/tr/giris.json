@@ -58,6 +58,8 @@
     "sahipAciklama": "Kamerayla yapay zekâ ön değerlendirmesi yapın, hayvanlarınızın kayıtlarını tutun ve analiz geçmişini görün. Karmaşık ayarlarla uğraşmayın.",
     "sahipIpucu": "Kamerayla yapay zekâ ön değerlendirmesi, hayvan kayıtları ve analiz geçmişi",
     "sahipProfilEtiketi": "Evcil Hayvan Sahibi profili",
+    "seansKalan": "Kalan süre: yaklaşık {{dk}} dk",
+    "seansaDon": "Seansı görmek için profilinizi seçin.",
     "urun": "Hayvanlar için manyetik alan seans cihazı ve yapay zekâ ön değerlendirmesi",
     "veterinerAciklama": "Manuel frekans kontrolü, sensör takibi, geçmiş seans analizleri ve klinik ayarlarına tam erişim sağlayın.",
     "veterinerIpucu": "Manuel frekans kontrolü, sensör takibi ve klinik ayarlarına tam erişim",

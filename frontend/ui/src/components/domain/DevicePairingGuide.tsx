@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
@@ -21,7 +22,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/agTanisi";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
 import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
-import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
+import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_kabuk_ic_scrollview_kapisi`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
@@ -73,6 +74,10 @@ export function DevicePairingGuide({
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0);
+  // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
+  // klavyenin altındadır (sayfa klavyenin üstünde biter).
+  const insets = useSafeAreaInsets();
+  const bottomSpace = durdurmaYeri + (useKeyboard().acik ? 0 : insets.bottom);
   // S-242.2 (saha 11-12 + tezgâh 15-12 TE-14 h, S23 Ultra / Android 16): klavye kod alanını ve "Cihaza Bağlan"ı ÖRTÜYORDU. Uygulama
   // edge-to-edge (`edgeToEdgeEnabled`, Android 11+): pencere — Modal'ınki dahil — klavyeyle DARALMAZ (`adjustResize` etkisiz) → sayfa
   // klavye kadar yukarı itilir (KAV, normal ekranlarla aynı kural `KAV_BEHAVIOR_PENCERE`) ve kod alanı odaklanınca / klavye açılınca
@@ -202,7 +207,7 @@ export function DevicePairingGuide({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
-        <View style={[styles.sheet, { paddingBottom: durdurmaYeri }]}>
+        <View style={[styles.sheet, { paddingBottom: bottomSpace }]}>
           <View style={styles.header}>
             <Link2 size={20} color={colors.primary} />
             <Text style={styles.title}>{t("ayarlar.eslestirmeRehberi.baslik")}</Text>

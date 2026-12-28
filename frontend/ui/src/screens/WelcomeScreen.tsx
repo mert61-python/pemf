@@ -17,6 +17,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { DilSecici } from "@/components/domain/DilSecici";
+import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
 import { GosterimDugmesi } from "@/ogretici/GosterimDugmesi";
 import { useTranslation } from "react-i18next";
 
@@ -62,6 +63,8 @@ export function WelcomeScreen() {
         {/* D1.81 · Y4 (A-58 ile tutarlı): uygulama acil durdurmadan sonra yeniden açılırsa ilk ekranda da mandal
             durumu ve "Sıfırla" görünür. */}
         <EstopMandalBandi />
+        {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. */}
+        <RunningSessionStrip />
         <View style={styles.topBar}>
           <Text style={styles.topEmail} numberOfLines={1}>{session?.email ?? ""}</Text>
           {/* Y184: dil seçici Çıkış'ın yanında (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
