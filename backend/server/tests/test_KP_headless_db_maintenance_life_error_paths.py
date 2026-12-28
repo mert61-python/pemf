@@ -734,13 +734,19 @@ def test_dogrulanmis_kopya_SON_ada_tasinamaz_ve_GECICI_silinemezse_False_iki_uya
         _yazilabilir_yap(kaynak, gecici)
 
 
-def test_hedef_yolu_COZULEMEZSE_veri_kokunde_SAYILIR_fail_closed(app, tmp_path):
-    """Makine dışı hedef dizgisi gömülü NUL içerir (abspath/realpath → ValueError) → _hedef_veri_kokunde_mi True (kopya yapılmaz);
+def test_hedef_yolu_COZULEMEZSE_veri_kokunde_SAYILIR_fail_closed(app, tmp_path, monkeypatch):
+    """Makine dışı hedef dizgisi gömülü NUL içerir (çözülemez) ya da çözüm hata verir → _hedef_veri_kokunde_mi True (kopya yapılmaz);
     çözülebilen kök dışı hedef → False."""
     w = _servis(app, None)
 
     assert w._hedef_veri_kokunde_mi("D:\\PEMF_Yedek\x00kotu") is True
     assert w._hedef_veri_kokunde_mi(str(tmp_path / "usb")) is False
+
+    def _cozulemez(_yol, **_kw):
+        raise OSError(1, "çözülemedi")
+
+    monkeypatch.setattr(os.path, "realpath", _cozulemez)
+    assert w._hedef_veri_kokunde_mi(str(tmp_path / "usb")) is True
 
 
 def test_makine_disi_kurulum_ISARETI_okunamazsa_ROTASYON_YAPILMAZ_eski_kopyalar_KALIR_not_YINE_yazilir(

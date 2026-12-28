@@ -31,6 +31,20 @@ def _hash_password(password: str, salt: bytes) -> str:
     return hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt, _PBKDF2_ITERS).hex()
 
 
+class _KapananBaglanti(sqlite3.Connection):
+    """`with self._conn() as c:` çıkışında işlemi bitirir VE bağlantıyı KAPATIR.
+
+    sqlite3'ün kendi `__exit__`i yalnız commit / rollback yapar. Python 3.10'da son başvuru düşünce bağlantı hemen kapanıyordu; 3.11'de
+    bağlantı kendi deyim önbelleğiyle döngü kurduğundan çöp toplayıcı çalışana dek AÇIK kalır → WAL kilidi ve dosya tutamağı sürer
+    ("database is locked", Windows'ta taşıma / silme WinError 32). Kapı: tests/test_PY311_sqlite_baglantisi_KAPANIR.py"""
+
+    def __exit__(self, *hata):
+        try:
+            return super().__exit__(*hata)
+        finally:
+            self.close()
+
+
 class AuthDB:
     def __init__(self, app_data_dir):
         self.db_path = Path(app_data_dir) / "auth_users.db"
@@ -123,7 +137,7 @@ class AuthDB:
         return sonuc
 
     def _conn(self):
-        c = sqlite3.connect(str(self.db_path), check_same_thread=False, timeout=10.0)
+        c = sqlite3.connect(str(self.db_path), check_same_thread=False, timeout=10.0, factory=_KapananBaglanti)
         c.row_factory = sqlite3.Row
         try:
             # S-F2-2.4 (2-F incelemesi · Y13): çıkarılan hekimin e-postası / adı / PIN özeti serbest bırakılan sayfada kalmasın (tedavi ve

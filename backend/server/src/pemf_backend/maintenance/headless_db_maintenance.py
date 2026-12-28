@@ -641,6 +641,10 @@ class HeadlessDBMaintenance:
         (fail-closed: kopya yapılmaz, ERROR — yerel yedekler sürer). F2-3.7: `\\\\?\\` öneki ve aynı makinenin yönetici paylaşımı
         yerel yola indirgenir (`_yerel_esdeger`)."""
         _y = self._yerel_esdeger
+        if "\0" in str(
+            dest
+        ):  # Python 3.11'den beri os.path.realpath gömülü NUL'da ValueError VERMİYOR, yolu olduğu gibi döndürüyor
+            return True
         try:
             hedef = os.path.normcase(_y(os.path.realpath(os.path.abspath(_y(dest)))))
             kok = os.path.normcase(_y(os.path.realpath(os.path.abspath(_y(str(self.app_data_dir))))))
