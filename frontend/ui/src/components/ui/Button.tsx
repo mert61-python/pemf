@@ -171,6 +171,7 @@ const createStyles = (d: Design) =>
       gap: d.space.sm,
       minHeight: d.control.min,
       minWidth: d.control.min,
+      maxWidth: "100%", // uzun ad kabından taşmaz, ikinci satıra iner
       paddingVertical: d.space.xs,
       paddingHorizontal: d.space.lg,
       borderRadius: radius.control,

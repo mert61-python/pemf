@@ -52,7 +52,7 @@ export function ModuleWorkspace({ description, actions = [], actionsBelow, contr
   const buttons = shown.length ? (
     <View style={s.actions}>
       {shown.map((a) => (phone
-        ? <View key={a.testID ?? a.label} style={s.actionCell}><Button {...a} block /></View>
+        ? <View key={a.testID ?? a.label} style={s.actionCell}><Button {...a} size="lg" block /></View>
         : <Button key={a.testID ?? a.label} {...a} grow={under} />))}
     </View>
   ) : null;
@@ -154,7 +154,7 @@ const createStyles = (d: Design) =>
     description: { flexGrow: 1, flexShrink: 1, flexBasis: 200, color: colors.textSecondary, fontSize: d.type.body - 1, lineHeight: Math.round(d.type.body * 1.4) },
     // Sarı (52) ile çerçeveli (44) düğme yan yana aynı boyda durur.
     actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "stretch", gap: d.space.sm },
-    // Taban genişlik yazının kendisi: sığan düğmeler satırı paylaşır, sığmayan alta iner ve satırı doldurur.
+    // Yan yana duranlar aynı boydadır (`lg`). Taban genişlik yazının kendisi: sığan düğmeler satırı paylaşır, sığmayan alta iner ve satırı doldurur.
     actionCell: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
     strip: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md, paddingVertical: d.space.md, paddingHorizontal: d.layout.pad },
     stage: { padding: d.space.md, gap: d.space.md },

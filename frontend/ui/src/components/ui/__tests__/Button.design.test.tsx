@@ -34,6 +34,12 @@ it.each<[ButtonVariant, string | undefined, string, string]>([
   expect([screen.getByTestId("icon").props.color, screen.getByTestId("icon").props.size]).toEqual([text, 19]);
 });
 
+it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı ikinci satıra iner", () => {
+  render(<Button label="Örnek gözlem notu ekle (isteğe bağlı)" variant="secondary" />);
+  expect(box().maxWidth).toBe("100%");
+  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(2);
+});
+
 it("KRİTİK: kapalı düğme soluklaşmaz — gri zemin + okunur yazı; çerçevesiz türler zeminsiz kalır", () => {
   const u = render(<Button label="Bu ayarı kaydet" disabled />);
   expect(box()).toMatchObject({ backgroundColor: colors.surfaceAlt, borderColor: colors.line });

@@ -34,7 +34,7 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 
-import { act, render } from "@testing-library/react-native";
+import { act, render, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 
@@ -74,4 +74,18 @@ it("hedef görünmüyor: konum kutuları '—', durum yeşil DEĞİL", async () 
   const u = await running({ detected: false });
   expect(values(u)).toEqual(["—", "—", "—"]);
   expect(statusColor(u)).not.toBe(colors.good);
+});
+
+it.each([["telefon", 390, "left"], ["geniş ekran", 1440, "right"]] as const)("%s: görüntünün durumu bir kez yazar; telefonda başlığın altında tam satır, genişte başlığın sağında", async (_ad, width, align) => {
+  const pencere = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width, height: 900, scale: 1, fontScale: 1 });
+  try {
+    const u = await running({ detected: true, target: { x: 1, y: 2, z: 3 } });
+    expect(u.getAllByTestId("aipro-goruntu-durumu")).toHaveLength(1);
+    expect(StyleSheet.flatten(u.getByTestId("aipro-goruntu-durumu").props.style).textAlign).toBe(align);
+    // Başlık şeridi: başlık yazısının kabı. Telefonda durum onun DIŞINDADIR (yanında sıkışınca dört satıra iniyordu).
+    const header = u.getByRole("header", { name: "Kabin görüntüsü" }).parent!.parent!;
+    expect(within(header).queryAllByTestId("aipro-goruntu-durumu")).toHaveLength(align === "right" ? 1 : 0);
+  } finally {
+    pencere.mockRestore();
+  }
 });

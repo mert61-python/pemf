@@ -50,7 +50,8 @@ it("telefon: düğmeler görüntünün altında, sığanlar yan yana ve satırı
   expect(order()).toEqual(["Yüzdeki ağrı ifadesini ölçer.", "seçenekler", "görüntü", "Dosya seç", "Değerlendir", "ısı haritası onayı", "öteki panel", "sonuç"]);
   expect(flat(screen.getByRole("button", { name: "Yüz — Değerlendir" }).props.style).alignSelf).toBe("stretch");
   const cells = screen.root.findAll((n: Node) => n.type === ("View" as never) && flat(n.props.style)?.flexBasis === "auto").map((n: Node) => flat(n.props.style));
-  expect(cells.map((c) => [c.flexGrow, c.flexShrink])).toEqual([[1, 1], [1, 1]]); // tabanı yazının kendisi: büyütülmüş yazıda alt alta iner
+  expect(cells.map((c: Record<string, unknown>) => [c.flexGrow, c.flexShrink])).toEqual([[1, 1], [1, 1]]); // tabanı yazının kendisi: büyütülmüş yazıda alt alta iner
+  expect(new Set(screen.getAllByRole("button").map((b: Node) => flat(b.props.style).minHeight)).size).toBe(1); // sarı ile çerçeveli aynı boyda
   u.rerender(workspace({ resultFirst: true }));
   expect(order()[0]).toBe("sonuç");
 });

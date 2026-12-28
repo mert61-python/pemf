@@ -1937,21 +1937,23 @@ export function AiProPanel({
     cameraCard
   );
 
+  /** Görüntünün durumu: geniş ekranda başlığın sağında, telefonda başlığın altında tam satır (yanında sıkışıp dört satıra iniyordu). */
+  const cameraStatusText = cameraStatus ? (
+    <View style={s.statusBox} testID={hazirlik ? "aipro-hazirlik-metin-kap" : undefined}>
+      <Text style={[s.status, hazirlik && s.statusBusy, running && detected && !izgaraDogrulanmadi && s.statusSeen]} testID={cameraStatusId} accessibilityLiveRegion="polite">{cameraStatus}</Text>
+    </View>
+  ) : undefined;
+
   /** Kamera görüntüsü: web = sunucudan (Image), telefon = kendi kamerası (CameraView). */
   const cameraPanel = cameraVisible ? (
     <Panel
       title={IS_WEB ? t("ai.pro.kamera.baslik") : t("ai.pro.kamera.baslikTelefon")}
-      action={
-        cameraStatus ? (
-          <View style={s.statusBox} testID={hazirlik ? "aipro-hazirlik-metin-kap" : undefined}>
-            <Text style={[s.status, hazirlik && s.statusBusy, running && detected && !izgaraDogrulanmadi && s.statusSeen]} testID={cameraStatusId} accessibilityLiveRegion="polite">{cameraStatus}</Text>
-          </View>
-        ) : undefined
-      }
+      action={phone ? undefined : cameraStatusText}
       flush
       testID="ai-pro-goruntu-paneli"
     >
       <View style={s.cameraBody}>
+        {phone && cameraStatusText ? <View style={s.statusRow}>{cameraStatusText}</View> : null}
         {kameraKoptu ? (
           <Notice tone="danger" text={t("ai.pro.kamera.koptu")} testID="aipro-kamera-koptu" />
         ) : yenidenBaglandi ? (
@@ -2483,7 +2485,8 @@ const createStyles = (d: Design) =>
     smallIcon: { width: d.type.small + 3 },
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
     statusBox: { flex: 1, minWidth: 0 },
-    status: { color: colors.textSecondary, fontSize: d.type.small, textAlign: "right" },
+    statusRow: { flexDirection: "row" },
+    status: { color: colors.textSecondary, fontSize: d.type.small, textAlign: d.phone ? "left" : "right" },
     statusBusy: { color: colors.accent },
     statusSeen: { color: colors.good },
     cameraBody: { padding: d.space.md, gap: d.space.md },
