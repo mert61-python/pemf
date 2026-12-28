@@ -2506,7 +2506,7 @@ function VisionModule({ endpoint, title, subtitle, patientName, galleryOnly, exp
       {/* L1-7.3 · L1-7.16 · i3-F-9: "DONANIM SONUCU" bloğu ("⚡ Cihaz otonom olarak sürülüyor" / "⚠️ Cihaz SÜRÜLMEDİ" + skipped_*
           nedenleri) KALDIRILDI — ÖLÜ idi. D1.88'den (A-19) beri bu ekranın İKİ analiz yolu da `auto_adjust` alanını SABİT "false"
           gönderir; backend landmark ucu sürüş istemez, `hw_status`u her yanıtta "idle" yazar (eski backend de non-idle değeri YALNIZ
-          `auto_adjust=true`da üretirdi). Otonom sürüş YALNIZ Kontrol → AI Pro onay akışıyla başlar. Kapı: tests/test_ai_donanim_rozeti_gurultusu.py */}
+          `auto_adjust=true`da üretirdi). Otonom sürüş YALNIZ Kontrol → AI Pro onay akışıyla başlar. Kapı: frontend/ui/tests/test_ai_donanim_rozeti_gurultusu.py */}
 
       {isLive && autoAdjust && aiVisionData && (
         <View style={styles.resultBox}>
@@ -3148,12 +3148,12 @@ function PhantomModule({ patientName }: { patientName: string }) {
  * bu iki kolu sahada çevirebilmesi gerekiyor.
  *
  * ⚠️ SINIR TABLOSU BİR TEL SÖZLEŞMESİDİR: tek kaynak
- * `ai_hub/inference_petri_dish/petri_ayar.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
- * import edemediği için değerler burada KOPYA duruyor; `tests/test_petri_ayar_parametreleri.py`
+ * `backend/ai/src/pemf_ai/inference_petri_dish/petri_ayar.py::SINIRLAR` + `varsayilanlar()`. TypeScript Python'u
+ * import edemediği için değerler burada KOPYA duruyor; `backend/server/tests/test_petri_ayar_parametreleri.py`
  * eşitliği kilitler → sessizce ayrışamaz (`_PETRI_NOT_PLATE` ile aynı desen).
  */
 /** Alan etiketi / ipucu katalog ANAHTARIDIR (gösterimde `t(a.etiket as never)` çevirir — K-3 izni: kapalı 4 anahtar); `vars` / `alt` / `ust` / `ad` VERİDİR
- *  (backend `petri_ayar` ile eşitlik kapısı bu alanları okur: tests/test_petri_ayar_parametreleri.py).
+ *  (backend `petri_ayar` ile eşitlik kapısı bu alanları okur: backend/server/tests/test_petri_ayar_parametreleri.py).
  *  T3 · Y193 (sahip 2026-10-24: "sadece 24 kalsın"): tekil petri kabı kipi arayüzden KALKTI → yalnız 24'lük plaka kipinde anlamlı alanlar
  *  kaldı. Tespit güveni / örtüşme / üç "petri değil" eşiği plaka kipinde sonucu DEĞİŞTİRMEDİĞİ için (ölçüldü, 6/6 + 12/12 kare) burada
  *  yok; sınırları `petri_ayar.SINIRLAR`da durur (API ile hâlâ ayarlanabilir). */
@@ -5214,7 +5214,7 @@ function CatOrganModule({ patientName }: { patientName: string }) {
               points={[t("ai.organ.nokta1"), t("ai.organ.nokta2")]} />;
           })()}
           {/* ⚠️ "PnP undefinedpx" (saha, 2026-09-11): alan koşulsuz basılıyordu ve GPU
-              profilinde `pnp_residual_px` HİÇ gelmiyordu (`ai_service/app.py`de yoktu).
+              profilinde `pnp_residual_px` HİÇ gelmiyordu (`backend/ai/src/pemf_ai_service/app.py`de yoktu).
               Backend tarafı ADIM 2'de düzeltildi; burası İKİNCİ savunma: alan yoksa
               teknik satırda "—" çıkar. Bir sayı uydurmak (0px) daha kötü olurdu —
               operatör onu "mükemmel uyum" diye okur. */}
@@ -5379,7 +5379,7 @@ const styles = StyleSheet.create({
   fantomLenInput: { flex: 1, minWidth: 0, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.text, fontSize: typography.body },
   petriHint: { color: colors.textMuted, fontSize: typography.small, fontStyle: "italic", marginTop: spacing.xs },
   // Petri gelişmiş (araştırma) ayarları. `touch.min` ZORUNLU: 320 px telefonda `rs()` ölçeği
-  // 44 px erişilebilirlik tabanını 37 px'e düşürürdü (bkz. tests/test_dokunma_hedefi_kapisi.py).
+  // 44 px erişilebilirlik tabanını 37 px'e düşürürdü (bkz. frontend/ui/tests/test_dokunma_hedefi_kapisi.py).
   advBaslik: { minHeight: touch.min, justifyContent: "center", marginTop: spacing.sm },
   advBaslikMetin: { color: colors.primary, fontSize: typography.small, fontWeight: "600" },
   advGovde: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, padding: spacing.md, gap: spacing.sm },

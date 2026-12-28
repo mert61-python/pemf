@@ -246,8 +246,8 @@ Write-Step "React Frontend Web Export"
 # Olculdu: `frontend/` 15 commit GERIDE idi -> arayuz degisiklikleri masaustu paketine HIC
 # ULASMIYORDU (dogrulanan ornek: web'de canli ses kaydi coken hata `pf/`de duzeltildi ama
 # paket eski agactan uretiliyordu). Ikinci klon kaldirildi; tekrar olusmasi
-# tests/test_frontend_tek_kaynak.py ile kilitlendi.
-# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tests/test_installer_frontend_aynalama.py)
+# tools/build/tests/test_frontend_tek_kaynak.py ile kilitlendi.
+# === PEMF-WEB-CIKTISI-BASI === (test cipasi: tools/build/tests/test_installer_frontend_aynalama.py)
 $FrontendDir = Join-Path $ProjectRoot "frontend/ui"
 
 if ($env:PEMF_SKIP_FRONTEND -eq '1') {
@@ -337,8 +337,8 @@ Write-OK "DEMA Terapi Simulatoru build edildi ve dogrulandi."
 # ⚠️ DENETIM 2026-08-17: burada eskiden BU BETIK KENDI PyInstaller'ini kosuyor ve
 # `build_backend_exe.ps1`'deki KOD KORUMA adimini (compile_pyd.py / encrypt_sources.py)
 # HIC calistirmiyordu. Olculdu, ikisi de VERSION=1.9.15:
-#     dist/PEMF_Backend/_internal/ai_hub        -> 62 .py / 0 .pyd   <- Inno bunu paketliyordu
-#     PEMF_BUILD/dist/PEMF_Backend/.../ai_hub   -> 49 .pyd / 13 .py  <- base.zip kaynagi
+#     dist/PEMF_Backend/_internal/pemf_ai        -> 62 .py / 0 .pyd   <- Inno bunu paketliyordu
+#     PEMF_BUILD/dist/PEMF_Backend/.../pemf_ai  -> 49 .pyd / 13 .py  <- base.zip kaynagi
 # Yani ayni surum numarasi altinda IKI FARKLI yazilim dagitiliyordu ve installer kanali
 # KORUMASIZ kaynak sevk ediyordu. Deponun kendi ilkesi: "onefile da olsa onedir de olsa client
 # de olsa pyd olmali; koruma prosedurel degil YAPISAL olur" (make_base_zip.py + build_backend_exe.ps1).
@@ -488,9 +488,9 @@ if (-not $SkipInnoSetup) {
     # `build_backend_exe.ps1` MSVC (vcvarsall.bat) yoksa yalnizca UYARIR ve korumasiz agac birakir;
     # Inno yolunda `make_base_zip` gibi bir downstream kapi YOKTUR.
     # ⚠️ `.pyenc` (sifreleme yedek katmani) MESRUDUR -> olcut ".pyd VAR mi" DEGIL, "duz .py YOK mu".
-    $AiHubDir = Join-Path $OutputDir "_internal\ai_hub"
+    $AiHubDir = Join-Path $OutputDir "_internal\pemf_ai"
     if (-not (Test-Path $AiHubDir)) {
-        Write-Fail "ai_hub sevk agacinda YOK: $AiHubDir (duz .py yok cunku ai_hub yok -> sessiz gecmez)"
+        Write-Fail "pemf_ai sevk agacinda YOK: $AiHubDir (duz .py yok cunku pemf_ai yok -> sessiz gecmez)"
     }
     $KorumasizPy = @(Get-ChildItem $AiHubDir -Recurse -File -Filter *.py -ErrorAction SilentlyContinue |
                      Where-Object { $_.Name -ne "__init__.py" })
@@ -498,9 +498,9 @@ if (-not $SkipInnoSetup) {
         foreach ($f in ($KorumasizPy | Select-Object -First 10)) {
             Write-Host "  KORUMASIZ: $($f.FullName)" -ForegroundColor Red
         }
-        Write-Fail "$($KorumasizPy.Count) korumasiz ai_hub .py -> installer URETILMEDI (compile_pyd.py / encrypt_sources.py kosmali)."
+        Write-Fail "$($KorumasizPy.Count) korumasiz pemf_ai .py -> installer URETILMEDI (compile_pyd.py / encrypt_sources.py kosmali)."
     }
-    Write-OK "ai_hub KORUMALI (duz .py yok)."
+    Write-OK "pemf_ai KORUMALI (duz .py yok)."
 
     # ⚠️ `/DBuildOutput` ZORUNLU: verilmezse `.iss` kendi varsayilanini kullanir ve BASKA bir agac
     # paketlenir (bulgunun kendisi buydu).

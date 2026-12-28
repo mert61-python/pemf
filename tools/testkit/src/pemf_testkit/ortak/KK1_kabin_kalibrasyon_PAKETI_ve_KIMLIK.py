@@ -17,7 +17,7 @@ from pemf_testkit import kok
 from pemf_testkit import sabit_duzlem_sahne as sh
 
 KOK = kok()
-ORNEK_ALAN = KOK / "tests" / "veri" / "odak_kalibrasyon_ornek.json"
+ORNEK_ALAN = KOK / "backend" / "server" / "tests" / "veri" / "odak_kalibrasyon_ornek.json"
 KART_A = {"tur": "stlink-sn", "deger": "066DFF565251887067064422", "vidpid": "0483:374B"}
 
 
@@ -28,7 +28,7 @@ def _pk():
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 

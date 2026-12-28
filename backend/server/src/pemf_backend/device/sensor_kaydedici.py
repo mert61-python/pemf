@@ -195,7 +195,7 @@ class SensorKaydedici:
         self.dizin.mkdir(parents=True, exist_ok=True)
         # ⚠️ D2.39: o gün ESKİ başlıkla (ör. güncellemeden önce) açılmış dosyaya yeni sütunlu satır eklenmez — sütunlar kayardı.
         # Başlığı uyuşmayan dosya olduğu gibi kalır, satırlar `sensor_<gün>_<n>.csv`ye gider (retention gün etiketini ilk 10
-        # karakterden okur). Kapı: tests/test_stm_telemetrisi_SENSOR_KAYDINA_yazilir_D239.py
+        # karakterden okur). Kapı: backend/server/tests/test_stm_telemetrisi_SENSOR_KAYDINA_yazilir_D239.py
         baslik = ",".join(SUTUNLAR)
         yol, n = self._dosya_yolu(etiket), 1
         while yol.exists() and yol.stat().st_size > 0 and self._ilk_satir(yol) != baslik:
@@ -325,7 +325,7 @@ class SensorKaydedici:
         yazılamaz olunca araştırma telemetrisi kimseye söylenmeden duruyordu (ölçüldü). Hata SERİSİNİN ilk satırında WARNING (istisna
         zinciriyle) + operatöre TEK bildirim (TR + EN); seri sürerken DEBUG; ilk başarılı yazım seriyi kapatır. `except` bloğunun
         İÇİNDEN çağrılır (zinciri o istisnadan alır). ASLA fırlatmaz (MQTT işleyicisi / arka plan işçisi).
-        Kapı: tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
+        Kapı: backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
         self.son_hata = datetime.now().isoformat(timespec="seconds")
         if self._hatada:
             logger.debug("sensor telemetri kaydi basarisiz (canli akis etkilenmedi)", exc_info=True)
@@ -429,7 +429,7 @@ def _arka_isci() -> None:
             kaydedici().kaydet(bobin, msg_type, yuk, zaman=zaman)
         except Exception:
             # D1.17: daemon döngüsünün bildirimi de fırlatmamalı (yoksa işçi sessizce ölür, kuyruk dolar, telemetri hep atılır).
-            # Kapı: tests/test_dongu_hata_bildirimi_OLDURMEZ.py
+            # Kapı: backend/server/tests/test_dongu_hata_bildirimi_OLDURMEZ.py
             dongu_hatasini_bildir("sensor kaydi (arka plan) basarisiz", logger=logger, seviye=logging.DEBUG)
         finally:
             _arka_kuyruk.task_done()

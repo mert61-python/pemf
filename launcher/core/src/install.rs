@@ -186,7 +186,7 @@ pub const ENV_ALLOWED_HOSTS: &str = "PEMF_ALLOWED_HOSTS";
 ///
 /// ⚠️ SEANS / ACIL DURDUR / SENSOR IZLEME HICBIR KOSULDA KAPILANMAZ — bu yollar jeton kapisina hic
 /// gelmez: `security/jeton.py::_islem_turu` ai_router disindaki her yolu ve `_SERBEST_AI_UCLARI`ni
-/// serbest sayar (D4.11; kapi tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py);
+/// serbest sayar (D4.11; kapi backend/server/tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py);
 /// bayragin acilmasi onu DEGISTIRMEZ.
 ///
 /// CIKIS KAPISI: ortamda tanimliysa DOKUNULMAZ → `PEMF_JETON_ENFORCED=1` ile test edilebilir.
@@ -213,7 +213,7 @@ pub const ENV_JETON_ENFORCED: &str = "PEMF_JETON_ENFORCED";
 /// Sahip karari 2026-08-08.
 ///
 /// CIKIS KAPISI: ortamda tanimliysa DOKUNULMAZ.
-/// Kapi: tests/test_duz_metin_yedek_bayragi_tek_ad.py + bu dosyadaki
+/// Kapi: backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py + bu dosyadaki
 /// `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
 pub const ENV_KEEP_PLAIN_BACKUP: &str = "PEMF_KEEP_PLAIN_BACKUP";
 
@@ -1794,7 +1794,7 @@ pub enum ProfileRecord {
 /// ⚠️ SAĞDAKİ ADLAR MANİFEST ANAHTARIDIR (`models.home` / `models.vet` / `models.research`).
 /// `research-2.zip` ayrı bir profil DEĞİL, `model_parts` parçasıdır → "research"e eşlenir.
 ///
-/// Sürüklenme kapısı: `tests/test_profil_modul_haritasi.py` (kaynak = make_model_zip.py).
+/// Sürüklenme kapısı: `launcher/tests/test_profil_modul_haritasi.py` (kaynak = make_model_zip.py).
 pub const PROFIL_MODULLERI: [(&str, &str); 18] = [
     ("cat_disease", "home"),
     ("cat_landmark", "home"),
@@ -2174,7 +2174,7 @@ mod tests {
     }
 
     /// INC-C-35 (1)(b): ortak örnek tablosu — backend'in (`seans_alan_kaydi.py`) dosyayı yazdığı klasör "Ayrıntı" listesinde ÇIKAR.
-    /// Python yarısı: tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py aynı tabloyu GERÇEK çözücüyle koşar.
+    /// Python yarısı: backend/server/tests/test_INCC35_kaldirma_DIS_kayit_yerleri.py aynı tabloyu GERÇEK çözücüyle koşar.
     #[test]
     fn KRITIK_INC_C35_dis_kayit_yerleri_backendin_yazdigi_klasoru_LISTELER() {
         let tablo: serde_json::Value = serde_json::from_str(include_str!("../tests/veri/dis_kayit_yerleri.json")).unwrap();

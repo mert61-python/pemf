@@ -15,7 +15,7 @@ Her modül klasöründe şunlar bulunur:
 Panel kodu `frontend/ui/src/moduller/<kimlik>/` altında bulunur.
 
 Kurallar (PLAN §2 A + B) kabul testleriyle ve sürücü denetleyicisiyle (`backend/server/src/pemf_backend/modules/modul_denetleyici.py`) ölçülür. Örnek ölçüm için
-`tests/test_GA_B4_ornek_modul_KABUL.py` ve `tests/test_GA_B5_surucu_denetleyici.py` dosyalarına bakın. Kuralları geçmeyen modül
+`backend/server/tests/test_GA_B4_ornek_modul_KABUL.py` ve `backend/server/tests/test_GA_B5_surucu_denetleyici.py` dosyalarına bakın. Kuralları geçmeyen modül
 birleştirilmez.
 
 `ornek/` klasörü sahte kartla (`sahte_kart.py`, ayrı süreçte çalışır, ağ portu dinlemez) uçtan uca çalışan örnek modüldür.

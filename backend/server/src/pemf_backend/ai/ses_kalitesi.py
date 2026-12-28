@@ -9,7 +9,7 @@ KÖK NEDEN MİMARİ: `inference_cat_sound` modelinin 10 sınıfının HEPSİ ked
 sessizliğe de, oda gürültüsüne de, insan konuşmasına da MUTLAKA bir duygu atar. Yani "kedi
 sesi yok" cevabını model veremez — bu karar model DIŞINDA verilmek zorundadır.
 
-ÖLÇÜM (depodaki GERÇEK kedi kayıtları ai_hub/PEMF_AI_Test_Girdileri/10*.mp3 ile kalibre
+ÖLÇÜM (depodaki GERÇEK kedi kayıtları backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/10*.mp3 ile kalibre
 edildi; kedi-olmayan girdiler sentetik üretildi):
 
     girdi                     RMS dBFS   top-1 olasılık   normalize entropi

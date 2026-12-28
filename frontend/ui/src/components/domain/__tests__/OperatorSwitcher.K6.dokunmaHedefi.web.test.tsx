@@ -5,7 +5,7 @@
  * K6 (koordinatör 22-12 09:1x, A:G5-K raporu → E:G5b-5) — kabuk başlığındaki operatör ÇİPİ dokunma hedefi.
  * Ölçülen durum (`953c6d33`): çip yalnız `paddingVertical: rs(5)` + 11 pt yazı → ~26 px yükseklik; başlıktaki öteki
  * dokunulabilirler (zil, profil) `touch.min` tabanında. 320 px telefonda ölçek 0,85 olduğu için hedef daha da küçülür.
- * Kural: çipin yüksekliği ölçekle küçülmeyen `touch.min` (≥ 44 px) tabanında — `tests/test_dokunma_hedefi_kapisi.py` cırcırı da düşer.
+ * Kural: çipin yüksekliği ölçekle küçülmeyen `touch.min` (≥ 44 px) tabanında — `frontend/ui/tests/test_dokunma_hedefi_kapisi.py` cırcırı da düşer.
  * GERÇEK: AuthProvider, OperatorProvider, OperatorSwitcher, apiClient. Sahte yalnız `fetch` (sahteSunucu) ve Supabase istemcisi.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));

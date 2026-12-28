@@ -32,7 +32,7 @@ tazelediğinden tek başına auto-stop OLMAZ"*. Yani thread ölürse seans planl
 
 ⚠️ BU MODÜL "hatayı yutan" bir modül DEĞİL. İki ayrı kanal dener ve hangisinin çalıştığı
 ölçülebilir: önce `logger`, o düşerse ham `sys.__stderr__`. İkisi de düşerse sessiz kalır
-— çünkü alternatif, güvenlik bekçisini öldürmektir. Kapı: `tests/test_dongu_hata_bildirimi_OLDURMEZ.py`
+— çünkü alternatif, güvenlik bekçisini öldürmektir. Kapı: `backend/server/tests/test_dongu_hata_bildirimi_OLDURMEZ.py`
 her iki dalı da KOŞTURUR (bu depoda "except dalına hiç uğranmıyor" arızası yaşandı).
 """
 

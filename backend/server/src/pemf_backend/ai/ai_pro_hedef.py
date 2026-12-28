@@ -14,10 +14,10 @@ delegasyon yapar (`_get_or_load_kedi`, `_get_or_load_catorgan`, `_localize_organ
 yalnız ODAK'tan — `_predict_and_drive_cpu/_gpu` sürüş kaynağı değil). Böylece 13+ testin monkeypatch çıpaları ETKİLİ kalır ve
 veteriner davranışı bit-bit aynıdır. Fantom/petri sağlayıcıları Faz 2'de bu dosyaya eklenecek.
 
-⚠️ ai_hub İMPORT'U MODÜL SEVİYESİNDE YASAK: `tools/build/build_backend_exe.ps1` PYZ arşivinde
-ai_hub bytecode'u görürse build'i durdurur (kod koruması: ai_hub yalnız .pyd olarak sevk edilir).
-Tüm ai_hub erişimi fonksiyon gövdesinde olmalı — ai_router'ın kendi deseni de budur.
-Kapı: tests/test_ai_pro_saglayici_delegasyon.py
+⚠️ pemf_ai İMPORT'U MODÜL SEVİYESİNDE YASAK: `tools/build/build_backend_exe.ps1` PYZ arşivinde
+pemf_ai bytecode'u görürse build'i durdurur (kod koruması: pemf_ai yalnız .pyd olarak sevk edilir).
+Tüm pemf_ai erişimi fonksiyon gövdesinde olmalı — ai_router'ın kendi deseni de budur.
+Kapı: backend/server/tests/test_ai_pro_saglayici_delegasyon.py
 
 SÖZLEŞMELER (kedi yolundan türetildi, DEĞİŞTİRİLMEDİ):
   localize(frame_bgr, hedef_id) -> (localized, x_mm, y_mm, z_mm, guven, overlay_bgr,
@@ -225,7 +225,7 @@ def hedef_gosterim_adi(saglayici, hedef_id: int) -> str:
 
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # ODAK (istem 45 · Y268–Y274 · Y280): petri / fantom / kedi faz + duty'si ODAK modelinden (KNN + yerel alan, fizik denetimli).
-# Hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) Y369 ile SİLİNDİ. ai_hub importu fonksiyon içinde (kod koruması).
+# Hocanın EM doz modelleri (em_fantom / em_petri / em_kedi) Y369 ile SİLİNDİ. pemf_ai importu fonksiyon içinde (kod koruması).
 # ══════════════════════════════════════════════════════════════════════════════════════════
 ODAK_PETRI_KIPLERI = ("TUM_PETRI", "KUYUCUK")
 #: OTB T-9: TÜM PETRİ önerisinin mühür / seans kaydı hedefi (VERİ, Türkçe saklanır — `kayit.hedef`); gösterim `seans.aiProMod.tumPetri`.
@@ -263,8 +263,7 @@ def kedi_govde_geometrisi(organlar) -> dict | None:
     if not isinstance(organlar, dict) or not organlar:
         return None
     import numpy as np
-
-    from ai_hub.odak.alan import backend_to_olcum
+    from pemf_ai.odak.alan import backend_to_olcum
 
     def _nokta(kimlik):
         o = organlar.get(kimlik) or organlar.get(str(kimlik))
@@ -313,7 +312,7 @@ def odak_kipi(saglayici, hedef_id: int, istenen: str = "") -> str:
 
 def odak_amaci(istenen: str = "") -> str:
     """Y386: sürüş amacı — "odakli" (VARSAYILAN; boş / bilinmeyen de) | "en_yuksek" (hedefte en yüksek alan)."""
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import oneri as odak_oneri
 
     a = str(istenen or "").strip().lower()
     return a if a in odak_oneri.AMACLAR else odak_oneri.VARSAYILAN_AMAC
@@ -334,7 +333,8 @@ def surus_kipi_maskesi() -> int:
     """TY2 (istem 85): karta giden ETKİN sürüş kipi maskesi = Kontrol sekmesi ⚡ Sürüş Kipi isteği (donanım denetleyicisinde TEK kaynak — AI Pro
     ve Kontrol AYNI maskeyi gönderir) | donanımın tek yönlü bobinleri (6–7). Denetleyici yok (STM bağlı değil) ya da istek tamsayı değil
     (yalnız test sahtesi) → istek 0 (çift yönlü, ürün varsayılanı)."""
-    from ai_hub.odak.alan import CIFT_YONLU_MASKE, TEK_YONLU_MASKE
+    from pemf_ai.odak.alan import CIFT_YONLU_MASKE, TEK_YONLU_MASKE
+
     from pemf_backend.api import api_server as _api
 
     oku = getattr(getattr(getattr(_api, "state", None), "hardware", None), "surus_kipi_istegi", None)
@@ -347,7 +347,7 @@ def surus_kipi_maskesi() -> int:
 def surus_kipi_engeli(odak, dil: str | None = None) -> str | None:
     """TY2: mühürdeki ODAK planının sürüş kipi (eski mühür → çift yönlü) şimdiki kipten farklıysa eylem söyleyen metin (`/start` 409); aynıysa
     ya da ODAK'sız mühürse None."""
-    from ai_hub.odak.alan import CIFT_YONLU_MASKE
+    from pemf_ai.odak.alan import CIFT_YONLU_MASKE
 
     if not odak:
         return None
@@ -366,13 +366,13 @@ def odak_plani(
     amac: str = "",
     karsilastir: bool = False,
 ) -> dict:
-    """Lokalizasyon (`konum`: x_mm / y_mm / z_mm / target_label, BACKEND kabin çerçevesi) + doz → ODAK planı (`ai_hub.odak.oneri.oner`).
+    """Lokalizasyon (`konum`: x_mm / y_mm / z_mm / target_label, BACKEND kabin çerçevesi) + doz → ODAK planı (`pemf_ai.odak.oneri.oner`).
     Kalibrasyon yok / bozuk / eski / eşleme doğrulanmamış → engelli plan (duty 0). `doz_mT` None → tavanın %80'i (başlangıç önerisi).
     TY2: sürüş kipi Kontrol sekmesinden (`surus_kipi_maskesi`): hepsi çift yönlü → çift yönlü modeller (eski davranış), hepsi tek yönlü →
     tek yönlü modeller; karışık maske `surusKipiKarma` — SÜRMEZ (döngü mühürdeki kiple ayrıca eşler: `_odak_predict`).
     Y386 `amac` (`odak_amaci`): odaklı (varsayılan) | hedefte en yüksek alan; `karsilastir` → onay penceresi için iki amacın özeti."""
-    from ai_hub.odak import alan as odak_alan
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import alan as odak_alan
+    from pemf_ai.odak import oneri as odak_oneri
 
     kip = odak_kipi(saglayici, hedef_id, istenen_kip)
     maske = surus_kipi_maskesi()
@@ -428,8 +428,8 @@ def odak_tavanlari(saglayici, frek_hz: float | None = None) -> dict | None:
     her kuyu için MODELİN ulaşabildiği tavan (`oneri.petri_tavanlari`). Petri dışı ya da hesaplanamazsa None (pencere sayı göstermez)."""
     if getattr(saglayici, "ad", "") != "petri":
         return None
-    from ai_hub.odak import alan as odak_alan
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import alan as odak_alan
+    from pemf_ai.odak import oneri as odak_oneri
 
     try:
         if surus_kipi_maskesi() == odak_alan.TEK_YONLU_MASKE:
@@ -490,7 +490,7 @@ def _odak_predict(saglayici, x_mm: float, y_mm: float, z_mm: float, hedef_id: in
 
 
 def _pk_fiziksel() -> tuple:
-    from ai_hub.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.cv_ortak import pemf_kapisi as _pk
 
     return tuple(_pk.FIZIKSEL)
 
@@ -506,7 +506,7 @@ def _kuyu_araligi_olculdu(result) -> bool:
 
 
 def _plaka_en_az() -> int:
-    from ai_hub.odak import oneri as odak_oneri
+    from pemf_ai.odak import oneri as odak_oneri
 
     return int(odak_oneri.IZGARA_EN_AZ)
 
@@ -528,8 +528,8 @@ def plaka_engel_plani(meta) -> dict | None:
         if str((meta or {}).get("hata") or "") != "plate_geometry":
             return None
         geo = dict((meta or {}).get("plaka_geometri") or {})
-        olcu = {a: ("?" if geo.get(f"{a}_mm") is None else str(round(float(geo[f"{a}_mm"])))) for a in ("uzun", "kisa")}
-        return {"engel": "plakaUyumsuz", "engel_ek": olcu, "geometri": True}
+        olcu = {a: str(round(float(geo[f"{a}_mm"]))) for a in ("uzun", "kisa") if geo.get(f"{a}_mm") is not None}
+        return {"engel": "plakaUyumsuz", "engel_ek": olcu if len(olcu) == 2 else {}, "geometri": True}
     ek = dict((meta or {}).get("plaka_ayrinti") or {})
     return {"engel": kod, "engel_ek": {a: ("?" if ek.get(a) is None else ek[a]) for a in _PLAKA_EK_ALANLARI[kod]}}
 
@@ -540,6 +540,8 @@ def odak_engel_metni(plan: dict, dil: str | None = None) -> str:
         k: (ceviri.sayi_metni(v, 2, dil=dil) if isinstance(v, float) else v)
         for k, v in (plan.get("engel_ek") or {}).items()
     }
+    if plan.get("geometri") and not ek:  # BG69: boş kabin / yanlış nesne — ölçü yok, "? × ? mm" yazılmaz
+        return ceviri.t("ai.pemf.canliUyari.plakaGeometriOlcusuz", dil=dil)
     if plan.get("geometri"):
         return ceviri.t("ai.pemf.canliUyari.plakaGeometri", dil=dil, **ek)  # KA KP1: ölçüyü söyleyen metin
     if plan.get("engel") == "izgaraOturmadi":
@@ -694,7 +696,7 @@ def duzlem_veri_koku():
 def duzlem_durumu() -> tuple:
     """`sabit_duzlem.yukle(veri kökü)` → (kal, hata). (None, None) = dosya YOK (ArUco kipi); okunamazsa (None, "okunamadi")."""
     try:
-        from ai_hub.cv_ortak import sabit_duzlem as sd
+        from pemf_ai.cv_ortak import sabit_duzlem as sd
 
         return sd.yukle(duzlem_veri_koku())
     except Exception:
@@ -774,7 +776,7 @@ def duzlem_surus_engeli(saglayici) -> str | None:
         return "kalibrasyon_bozuk"
     if kal is None:
         return "kalibrasyon_yok"
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     ayni = sd.kimlik_ayni(secili_kamera_kimligi(), (kal.get("kamera") or {}).get("kimlik"))
     if ayni is False:
@@ -805,7 +807,7 @@ def kalite_metni(karar: str) -> str:
 
 
 def kapi_metni(kod: str, olcum=None) -> str | None:
-    """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. ai_hub metni Türkçe TABANDIR (ai_hub
+    """KD: PEMF kapısının FİZİKSEL (kalibrasyon) nedeni → istek / cihaz dilinde EYLEM metni. pemf_ai metni Türkçe TABANDIR (pemf_ai
     backend'i içe aktarmaz); arayüze giden metin buradan. Bilinmeyen kod → None (hocanın metni olduğu gibi kalır). `olcum`: hattın
     kalibrasyon ölçümü (`result.kalibrasyon["olcum"]`) — KA KP6 kuyu aralığı sapmasını söyler."""
     if kod == "kuyu_araligi_sapti":
@@ -817,7 +819,7 @@ def kapi_metni(kod: str, olcum=None) -> str | None:
     if kod == "kalibrasyon_yok":
         from pemf_backend.cabin import kabin_isaret_konumu
 
-        eylem = (kabin_isaret_konumu.son_durum() or {}).get("eylem")
+        eylem = kabin_isaret_konumu.hazirlikta_eylem()
         return ceviri.t("ai.pemf.kapi.kalibrasyonYok") + ("" if not eylem else " " + str(eylem))
     if kod == "kalibrasyon_bozuk":
         return ceviri.t("ai.pemf.kapi.kalibrasyonBozuk")
@@ -914,8 +916,8 @@ def kapi_uyari(kapi, hata: str = "", meta=None, destek: bool = False) -> tuple:
     → burada "". Yalnız GÖSTERİM: kapı kararı değişmez.
     UX-093: (kod, metin) döner; ızgara reddi kısa neden + eylem (60 sözcük → ~20), "teknik desteğe bildirin" cümlesi yalnız `destek`
     (ai_router: operatörün 3. denemesi) iken eklenir."""
-    from ai_hub.cv_ortak import pemf_kapisi as _pk
-    from ai_hub.inference_petri_dish import plausibility as _pl
+    from pemf_ai.cv_ortak import pemf_kapisi as _pk
+    from pemf_ai.inference_petri_dish import plausibility as _pl
 
     _plaka = plaka_engel_plani(meta)
     if _plaka:
@@ -971,7 +973,7 @@ def kabin_yari_boyut_mm():
     import math
 
     try:
-        from ai_hub.inference_cat_organ.lib.cabin_config import load_cabin_config, varsayilan_kabin_yaml
+        from pemf_ai.inference_cat_organ.lib.cabin_config import load_cabin_config, varsayilan_kabin_yaml
 
         ext = (load_cabin_config(varsayilan_kabin_yaml()).get("geometry") or {}).get("cabin_extent_cm")
         yari = tuple(float(v) * 10.0 / 2.0 for v in ext)
@@ -1371,7 +1373,7 @@ class _EmCvSaglayici:
         # adayları meta'da kalır (operatör ne görüldüğünü görür) ama hiçbiri seçili değildir.
         # KD: hat FİZİKSEL nedenle hedef üretmeden durduysa (fantom boyu ayardakinden farklı — boş kabin) kapı yine hesaplanır:
         # şerit "hedef seçilemedi" değil NEDENİ ve EYLEMİ söyler.
-        from ai_hub.cv_ortak import pemf_kapisi
+        from pemf_ai.cv_ortak import pemf_kapisi
 
         fiziksel_hata = not basarili and any(k in pemf_kapisi.FIZIKSEL for k in pemf_kapisi.uyari_kodlari([hata]))
         if basarili or fiziksel_hata:
@@ -1492,7 +1494,7 @@ class _EmCvSaglayici:
         Hazırlıkta (seans yok) ve sabit olmayan numunede bugünkü kare doğrulaması AYNEN. → kalan engel kodu ("" = kabul)."""
         if not (getattr(self, "sabit_numune", False) and self.odak_ayari):
             return engel
-        from ai_hub.odak import oneri as odak_oneri
+        from pemf_ai.odak import oneri as odak_oneri
 
         if self._sabit_izgara is None:
             if not engel and self._muhurlu_kuyu_gorunuyor(meta):
@@ -1524,7 +1526,8 @@ class _EmCvSaglayici:
     def _plaka_engeli(self, odak_adaylar) -> str:
         """ODD B-5: görülen kuyular ODAK plaka ızgarasına oturmuyorsa engel kodu (`plakaYok` / `plakaUyumsuz`), oturuyorsa "".
         Oturtma hesaplanamazsa (numune verisi yok / bozuk) FAIL-CLOSED `plakaYok` (ODAK planı da zaten sürmez)."""
-        from ai_hub.odak import oneri as odak_oneri
+        from pemf_ai.odak import oneri as odak_oneri
+
         from pemf_backend.api import ai_router as air
 
         self._plaka_ek = {}
@@ -1656,7 +1659,7 @@ class PetriSaglayici(_EmCvSaglayici):
     #: DIŞINDA, kameradan önce) ve kare başına ~0,34 s (YOLO11m-seg CPU dahil). README'deki 2,8 s
     #: bu ölçümle uyuşmuyor (orada cihaz belirtilmemiş). Kamera devrinde beklenen tek bir TUR
     #: olduğundan 8 s, yavaş bir klinik PC'sinde bile geniş pay bırakır (ölçümün ~20 katı).
-    #: Kapı: tests/test_ai_pro_arastirma_gercek_pipeline.py bir kareyi kapsadığını doğrular.
+    #: Kapı: backend/ai/tests/test_ai_pro_arastirma_gercek_pipeline.py bir kareyi kapsadığını doğrular.
     join_timeout_s = 8.0
 
     def _yukleyici(self):
@@ -1680,7 +1683,7 @@ class PetriSaglayici(_EmCvSaglayici):
         pl.kuyu_araligi_penceresi = self._aralik_penceresi
         # R4-B.4: SEANSTA (mühürlü ODAK ayarı) kare başına en çok 2 pembe kademe, son kabul edilenden başlayarak — plaka görünür ama
         # kapıdan geçmezken tur 4 ızgarayla uzuyor, kayıp STOP'u gecikiyordu. Hazırlık / Doğrula TAM sıra (TE-6b AYNEN).
-        from ai_hub.inference_petri_dish.petri_cv_v2 import plate_grid
+        from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
         # INC-B-4: seansın İLK turunda ve her SURUS_SIFIR_YOKLAMA_TUR turda bir (0, son) — ışık düzelince son kabul 0'a döner.
         pl.kademe_sirasi = None
@@ -1693,7 +1696,7 @@ class PetriSaglayici(_EmCvSaglayici):
     def _ozne_yok_hatalari(self) -> tuple:
         # Makullik reddi (`not_a_petri_plate`) canlı döngüde İSTİSNA DEĞİL "özne yok" durumudur:
         # hazırlığı bitirmez, hedef bulunamamış sayılır ve şeritte eylem söyleyen ipucu gösterilir.
-        from ai_hub.inference_petri_dish import plausibility as _pl
+        from pemf_ai.inference_petri_dish import plausibility as _pl
 
         # v2 plaka kipi: pembe/mor sıvı bölgesi hiç yoksa `plate_not_found` (plaka kadrajda değil).
         return ("yolo_no_well_detected", "plate_not_found", _pl.PETRI_REJECT)

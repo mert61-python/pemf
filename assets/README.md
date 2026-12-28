@@ -11,4 +11,4 @@ Ağırlıklar yeni klonda / worktree'de YOKTUR: `kur.ps1 -ModelKaynagi <dizin>` 
 yollar (`_internal/ai_models` …) bu düzenden bağımsızdır (`tools/build/paket_sozlesmesi.py`).
 
 ---
-İlgili: [BUILD.md](../BUILD.md) · [ai_hub/](../ai_hub/README.md) · [proje geneli](../README.md)
+İlgili: [BUILD.md](../BUILD.md) · [pemf_ai/](../backend/ai/src/pemf_ai/README.md) · [proje geneli](../README.md)

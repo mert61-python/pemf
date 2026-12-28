@@ -5,7 +5,7 @@
 imajına YALNIZ bu üç dosya girer; `ceviri` ve katalog YOK) → kendi Türkçe iletileri kaynakta kalır (muaf, gerekçeli). Bu modül, GÖMÜLÜ (backend) yolda
 aynı iletileri KATALOGDAN istek dilinde üretir: yaprak modüller yapılandırılmış bilgiyi (`DomainMismatch.detected / expected / metrics`,
 `AsgariGirdiYok.kod / ayrinti`, termal `durum / olcum`) zaten taşır; metin burada kurulur. Türkçe çıktı yaprak modülün sabitiyle BAYT BAYT aynıdır
-(eşlik testi: `tests/test_sunucu_ai_iletileri_istek_dilinde_P1.py`). Mikroservis yolunda (delegate) yanıt metni mikroservisin Türkçesidir (dil bilinmez).
+(eşlik testi: `backend/server/tests/test_sunucu_ai_iletileri_istek_dilinde_P1.py`). Mikroservis yolunda (delegate) yanıt metni mikroservisin Türkçesidir (dil bilinmez).
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def alan_ret_metni(dm, dil: str | None = None) -> str:
 def _petri_olcum(m: dict, dil: str | None) -> str:
     """`plausibility.user_message`ın ölçüm parçası — aynı biçim (`.2f` / `.0f`), aynı ETKİN eşikler; ölçülemezse "" (kaynaktaki gibi)."""
     try:
-        from ai_hub.inference_petri_dish import (
+        from pemf_ai.inference_petri_dish import (
             plausibility as _pl,  # tembel: yalnız ret anında (ağır zincir yok — numpy / cv2)
         )
 
@@ -80,9 +80,9 @@ def petri_ret_katalog_metni(m: dict, dil: str | None = None) -> str:
 
 
 def petri_ret_metni(m, dil: str | None = None) -> str:
-    """I18NI-O.2: petri MAKULLİK REDDİ iletisi istek dilinde. Denetim ve Türkçe metin `ai_hub/inference_petri_dish/plausibility.py`'dedir
+    """I18NI-O.2: petri MAKULLİK REDDİ iletisi istek dilinde. Denetim ve Türkçe metin `backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py`'dedir
     (mikroservisle ortak; i18n yüzeyi değil): `plate_user_message` (plaka kipi) / `user_message` (ölçümlü). Burada AYNI ileti katalogdan kurulur.
-    Katalog Türkçesi kaynağın metniyle BAYT BAYT aynıdır (eşlik testi `tests/test_I18NI_petri_makullik_reddi_istek_dilinde.py`). GÜVENCE:
+    Katalog Türkçesi kaynağın metniyle BAYT BAYT aynıdır (eşlik testi `tools/i18n/tests/test_I18NI_petri_makullik_reddi_istek_dilinde.py`). GÜVENCE:
     kaynak metin değişir de katalog geride kalırsa Türkçede kaynağın metni AYNEN döner (görünüm hiç değişmez) ve eşlik kapısı KIRMIZI olur."""
     msg = m.get("message") if isinstance(m, dict) else None
     if not (isinstance(msg, str) and msg.strip()):
@@ -155,6 +155,76 @@ def _ckd_alani(anahtar: str, dil: str | None) -> str:
     return ceviri.t("ai.klinik.alan.hemo", dil=dil)
 
 
+#: Böbrek formunun kutuları: kod → (ad anahtarı, birim). Sıra formdakiyle aynı; ret iletisi ve PDF aynı adı kullanır.
+BOBREK_ALANLARI = {
+    "age": ("ai.bobrek.alan.age", ""),
+    "bp": ("ai.bobrek.alan.bp", "mmHg"),
+    "sg": ("ai.bobrek.alan.sg", ""),
+    "al": ("ai.bobrek.alan.al", ""),
+    "su": ("ai.bobrek.alan.su", ""),
+    "bgr": ("ai.bobrek.alan.bgr", "mg/dL"),
+    "bu": ("ai.bobrek.alan.bu", "mg/dL"),
+    "sc": ("ai.bobrek.alan.sc", "mg/dL"),
+    "sod": ("ai.bobrek.alan.sod", "mEq/L"),
+    "pot": ("ai.bobrek.alan.pot", "mEq/L"),
+    "hemo": ("ai.bobrek.alan.hemo", "g/dL"),
+    "pcv": ("ai.bobrek.alan.pcv", "%"),
+    "wc": ("ai.bobrek.alan.wc", "/µL"),
+    "rc": ("ai.bobrek.alan.rc", "mil/µL"),
+    "rbc": ("ai.bobrek.alan.rbc", ""),
+    "pc": ("ai.bobrek.alan.pc", ""),
+    "pcc": ("ai.bobrek.alan.pcc", ""),
+    "ba": ("ai.bobrek.alan.ba", ""),
+    "htn": ("ai.bobrek.alan.htn", ""),
+    "dm": ("ai.bobrek.alan.dm", ""),
+    "cad": ("ai.bobrek.alan.cad", ""),
+    "appet": ("ai.bobrek.alan.appet", ""),
+    "pe": ("ai.bobrek.alan.pe", ""),
+    "ane": ("ai.bobrek.alan.ane", ""),
+}
+_BOBREK_SECENEKLERI = {
+    "normal": "ai.bobrek.secenek.normal",
+    "abnormal": "ai.bobrek.secenek.abnormal",
+    "present": "ai.bobrek.secenek.present",
+    "notpresent": "ai.bobrek.secenek.notpresent",
+    "yes": "ai.bobrek.secenek.yes",
+    "no": "ai.bobrek.secenek.no",
+    "good": "ai.bobrek.secenek.good",
+    "poor": "ai.bobrek.secenek.poor",
+}
+
+
+def _okunan_sayi(v, dil: str | None) -> str:
+    """1.06 → "1,06" (TR), 500000 → "500000"; sondaki sıfırlar atılır. Metin verilirse yalnız ondalık işareti dile uyar."""
+    s = v if isinstance(v, str) else f"{float(v):.4f}".rstrip("0").rstrip(".")
+    return s.replace(".", ",") if (ceviri.gecerli_dil(dil) or ceviri.etkin_dil()) == "tr" else s
+
+
+def bobrek_degerleri(girilen: dict, dil: str | None = None) -> list[str]:
+    """BG57: kayda yazılan `entered_values` → ["Kreatinin: 1,2 mg/dL", "Hipertansiyon: Evet", …] (formdaki sırayla; bilinmeyen kod atlanır)."""
+    satirlar = []
+    for kod, (anahtar, birim) in BOBREK_ALANLARI.items():
+        v = girilen.get(kod)
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            deger = f"{_okunan_sayi(v, dil)} {birim}".strip()
+        else:
+            secenek = _BOBREK_SECENEKLERI.get(str(v).strip().lower())
+            deger = ceviri.t(secenek, dil=dil) if secenek else str(v)[:40]
+        satirlar.append(f"{ceviri.t(anahtar, dil=dil)}: {deger}")
+    return satirlar
+
+
+def _olmaz_deger(d: dict, dil: str | None) -> str:
+    anahtar, birim = BOBREK_ALANLARI[d["alan"]]
+    aralik = f"{_okunan_sayi(d['alt'], dil)}–{_okunan_sayi(d['ust'], dil)} {birim}".strip()
+    ad = ceviri.t(anahtar, dil=dil)
+    if d["sayi"]:
+        return ceviri.t("ai.klinik.olmazDeger", dil=dil, alan=ad, deger=_okunan_sayi(d["deger"], dil), aralik=aralik)
+    return ceviri.t("ai.klinik.sayiDegil", dil=dil, alan=ad, deger=d["deger"], aralik=aralik)
+
+
 def asgari_metni(ag, dil: str | None = None) -> str:
     """`AsgariGirdiYok` kullanıcı iletisi — `kod` / `ayrinti` varsa katalogdan istek dilinde; yoksa (eski / mikroservis kaynaklı) kendi iletisi."""
     kod = getattr(ag, "kod", None)
@@ -170,6 +240,9 @@ def asgari_metni(ag, dil: str | None = None) -> str:
             "eksik": eksik,
         }
         return ceviri.t("ai.klinik.yetersiz", dil=dil, **ek)
+    if kod == "ckd_sayisal" and isinstance(ayrinti, dict):
+        olmazlar = "; ".join(_olmaz_deger(d, dil) for d in ayrinti["alanlar"])
+        return ceviri.t("ai.klinik.olmazDegerler", dil=dil, alanlar=olmazlar)
     if kod == "ckd_kategorik" and isinstance(ayrinti, dict):
         # D6.20 (B-5.21): sözlük DIŞI kategorik değer — alan kodu + gelen değer + geçerli değerler (kodlar çevrilmez).
         parca = [(d.get("alan", ""), d.get("deger", ""), ", ".join(d.get("gecerli", []))) for d in ayrinti["alanlar"]]

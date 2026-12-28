@@ -8,7 +8,7 @@
  * Ekran "Sistem Hazır" dedi (STM 16 tüm-sıfır paketin 9'u yanıtsız). Uyarı bir kez gösterilip durdurma kontrolü kayboluyordu.
  *
  * Dizi ELLE YAZILMADI: `__fixtures__/teyitsizAcilDurdur.ws.json` GERÇEK `_emergency_stop_all`'dan üretilir (bayatlık kapısı
- * `tests/test_D1E04_teyitsiz_estop_teyit_durumu_AYRI_yayinlanir.py`). GERÇEK: `LiveDataProvider`, `GlobalEmergencyStop`.
+ * `backend/server/tests/test_D1E04_teyitsiz_estop_teyit_durumu_AYRI_yayinlanir.py`). GERÇEK: `LiveDataProvider`, `GlobalEmergencyStop`.
  * ⚠️ MUTASYON: GES görünürlüğünden teyitsiz koşulu silinirse ya da `estop_teyit` iletisi işlenmezse KIRMIZI. Ö.4-Y8:
  * yalnız görünürlük ARTAR.
  */

@@ -280,7 +280,7 @@
         { items: [
           ["1.1", "Seans sürerken uygulamayı normal yoldan kapat", "Bobinler <b>kapanmadan önce</b> durur; kayıt tutarlı kapanır"],
           ["1.2", "Seans sürerken client'ı Görev Yöneticisi'nden <b>öldür</b>", "Bobinler durur (kill öncesi durdurma yolu çalışır)"],
-          ["1.3", "Seans sürerken makinenin <b>fişini çek</b>, tekrar aç", "Açılışta bobinler kapalı başlar; yarım seans \"Elektrik Kesintisi\" olarak görünür, geçmişi bozmaz"],
+          ["1.3", "Seans sürerken makinenin <b>fişini çek</b>, tekrar aç", "Açılışta bobinler kapalı başlar; yarım seans \"Yarıda Kesildi\" olarak görünür, geçmişi bozmaz"],
           ["1.4", "Seans sürerken STM/USB kablosunu çek", "Arayüz bağlantı kaybını <b>söyler</b>; sahte \"çalışıyor\" göstergesi kalmaz"],
           ["1.5", "Seans sürerken makineyi uyku moduna al, uyandır", "Ya seans güvenli durdurulmuş ya da tutarlı sürüyor; \"hayalet seans\" olmaz"],
           ["1.6", "Mobilden <b>ACİL DURDUR</b> — cihazla aynı Wi-Fi'da", "Bobinler durur, telefon onayı görür"],
@@ -350,7 +350,7 @@
           ["3.13", "İnterneti kes ama hotspot açık kalsın", "\"Cihaz Köprüsü\" Aktif kalır — internet yokluğu cihaz ağını düşürmez"],
           ["3.14", "Uygulamayı internet YOKKEN aç (baştan)", "Rozet doğru (yok) başlar; internet gelince düzelir"],
           ["3.15", "Uygulamayı internet VARKEN aç (baştan)", "Rozet <b>hiç çıkmaz</b>; yanlış alarm yok"],
-          ["3.16", "Hotspot'u (PEMF-Gateway) kapat", "\"Kablosuz Bağlantı\" Kapalı der; başka satırlar bundan etkilenmez"],
+          ["3.16", "Hotspot'u (PEMF-Gateway) kapat", "\"Cihaz Wi-Fi'si (PEMF-Gateway)\" Kapalı der; başka satırlar bundan etkilenmez"],
           ["3.17", "Backend ile arayüz arasındaki WS bağlantısını kes (backend'i 10 sn durdur)", "Tüm durum satırları \"Bilinmiyor\"a düşer — <b>bayat yeşil kalmaz</b>"],
         ]},
       ]
@@ -517,7 +517,7 @@
           ["8.4", "Ödeme/abonelik ekranlarını dene; bir AI analizi iste", "Satış <b>kapalı</b> (FREE_MODE); jeton <b>KOD düzeyinde kapalı</b> (Y194 — servis ortamında <code>PEMF_JETON_ENFORCED=1</code> olsa bile). Ücret istiyorsa ya da AI analizi jeton / bakiye yüzünden reddediliyorsa (402) bulgudur"],
           ["8.5", "Uzaktan erişim (tünel) ile bağlan", "Çalışır; ⚠️ <code>resolve_device</code> tazelik SQL'i canlı Supabase'e uygulanmadıysa bayat cihaz görünebilir"],
           ["8.6", "Araştırma AI Pro'da <b>fantom</b> sürüşünü dene (bobinin üstünde yalnız fantom)", "Sürüş <b>AÇIK</b> (Y422): düzlem kalibrasyonu yapılmışsa öneriyi onaylayıp Başlat'a basınca bobinler GERÇEKTEN sürülür (duty en çok %50). Kalibrasyon yoksa başlamaz ve nedenini yazar. Kalibrasyonsuz sürüyorsa bulgudur"],
-          ["8.7", "Güncelleme/sürüm bandına bak", "Yayın <b>donduruldu</b>: yeni sürüm gelmemeli"],
+          ["8.7", "Güncelleme kartına (bilgisayar) ve sürüm bandına (telefon) bak", "Yeni sürüm yayınlanmışsa PEMF Vet Client açılışta \"Güncelle\" / \"Şimdi değil\" diye <b>sorar</b>, telefonda \"Telefon sürümü eski\" bandı çıkar. Yeni sürüm yoksa ikisi de görünmez. Onay verilmeden kurulum başlıyorsa bulgudur"],
           ["8.8", "Araştırma AI Pro'da <b>petri</b> sürüşünü dene", "Yalnız <code>PEMF_ARASTIRMA_AIPRO</code> bayrağı açık kurulumda sürer; kapalıysa (varsayılan) sürüş yok, yalnız görüntüleme. Bayrak kapalıyken bobin sürüyorsa bulgudur"],
         ]},
       ]

@@ -3,7 +3,7 @@
 """CI ATLANAN DEFTERİ KAPISI (CT1 c · istem 66 · Y324) — sessiz atlama biter.
 
 NEDEN: CI yeşil bitse de yüzlerce test "eser yok" diye ATLIYORDU (63 YS1: 226) ve hiçbiri görünmüyordu. Artık CI'da atlanan HER test
-`tests/ci_atlanan_defteri.json`'da gerekçesiyle yazılı olmalı; defter yalnız iki sınıfı kabul eder:
+`tools/ci/ci_atlanan_defteri.json`'da gerekçesiyle yazılı olmalı; defter yalnız iki sınıfı kabul eder:
   Y — yalnız yayın makinesinde bulunan eser (kurucu EXE, APK, base-deps.zip, sevk ağacı …): CI'da gerekçeli atlar; Y30'da
       (`PEMF_YAYIN_MAKINESI=1`, `tools/testkit/src/pemf_testkit/yayin_makinesi_kapisi.py`) atlarsa KIRMIZI — yayından önce mutlaka koşar.
   P — platform / ortam (CI koşucusunda var olamayan: donanım, oturum belirteci, SYSTEM kasası, alt-süreç tasarımı): atlama kalır.
@@ -14,7 +14,7 @@ model / eser yokluğu olan kayıt (M kılıklı Y / P) · koşuda ATLAMAYAN kay�
 olmayanı affeder — değişen alan kümesi koşuları için; `"ortamda_kosabilir": true` taşıyan P kaydı — koşucuda var olamayan
 ama geliştirici makinesinde bulunabilen koşul, ör. üyelikli yerel grup — atlamadığında bayat sayılmaz).
 Kimlik = junit `classname::name` (toplama atlaması: yalnız modül adı). Kullanım:
-    python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml [--defter tests/ci_atlanan_defteri.json] [--kismi]
+    python tools/ci/ci_atlanan_kapisi.py pytest-junit.xml [--defter tools/ci/ci_atlanan_defteri.json] [--kismi]
 ÇIKIŞ: 0 = tamam · 1 = kural ihlali · 2 = junit / defter okunamadı ya da junit boş (kör kapı).
 """
 
@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-DEFTER = KOK / "tests" / "ci_atlanan_defteri.json"
+DEFTER = KOK / "tools" / "ci" / "ci_atlanan_defteri.json"
 SINIFLAR = {"Y": "yalnız yayın makinesi eseri", "P": "platform / ortam"}
 #: Atlama nedeni bunlardan birini taşıyorsa eksik olan MODEL / TEST GİRDİSİDİR (M) → defter onu saklayamaz, CI paketine girer.
 M_DESENI = re.compile(

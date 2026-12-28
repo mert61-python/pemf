@@ -2,7 +2,7 @@
 /**
  * DT (istem 100 · Y440) — akış 5: AI Pro ONAY PENCERESİ = KARTA GİDECEK PLAN (ortak sözleşme `__fixtures__/davranis/aiPro.json`).
  *
- * Sözleşmedeki öneri yanıtı sunucunun GERÇEK çıktısıdır: pytest yarısı (`tests/test_DT_davranis_ai_pro_UCTAN_UCA.py`) aynı gövdelerle
+ * Sözleşmedeki öneri yanıtı sunucunun GERÇEK çıktısıdır: pytest yarısı (`backend/server/tests/test_DT_davranis_ai_pro_UCTAN_UCA.py`) aynı gövdelerle
  * öneri → onay → başlat → kare zincirini GERÇEK uçlar + GERÇEK ODAK planlayıcıyla koşturur ve karta giden paketin bu planın bobin
  * başına duty / faz'ı olduğunu sınar. Burada hekimin onay penceresinde GÖRDÜĞÜ değerlerin AYNI plan olduğu sınanır (ODD B-2:
  * onaylanan = ekranda görünen).

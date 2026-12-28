@@ -84,7 +84,7 @@ test("KRITIK: bolut sayisi veri dizisinin TEPESINDEN turetilir", () => {
 // 3. ⚠️ KAYNAK ÇIPASI NEREDE
 // ============================================================================
 //
-// Ekranın bu hesabı GERÇEKTEN kullandığını ölçen çıpalar `tests/test_kpi_grafik_kapisi.py`
+// Ekranın bu hesabı GERÇEKTEN kullandığını ölçen çıpalar `frontend/ui/tests/test_kpi_grafik_kapisi.py`
 // dosyasındadır.
 //
 // ⚠️ NEDEN BURADA DEĞİL — ÖLÇÜLDÜ (2026-09-12): çıpalar önce burada, düz

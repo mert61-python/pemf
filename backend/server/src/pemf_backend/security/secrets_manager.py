@@ -17,7 +17,7 @@ HİBRİT güvenlik:
     1.9.50 ve öncesinin `.pemf_key`i bu dosyada DEĞİLDİR — veri kökünde DÜZ dosyadır, yalnız eski değerleri çözmek
     için OKUNUR (üretilmez) ve yalnız NTFS ACL ile korunur (`backend_service._harden_secret_file_acls`).
     ⚠️ D6.09 (B-3.7): bu liste eskiden kayıtta OLMAYAN bir "config" Fernet anahtarı sayıyordu. Kapı:
-    tests/test_sqlcipher_anahtar_YERI_belge_ve_ileti_D6_09.py (liste = kayıttaki DPAPI'li sırlar).
+    backend/server/tests/test_sqlcipher_anahtar_YERI_belge_ve_ileti_D6_09.py (liste = kayıttaki DPAPI'li sırlar).
 
 LAZY MİGRASYON (veri kaybı YOK): bir anahtar dosyada yoksa, ilk get() çağrısında ESKİ
 kaynaktan (env → keyring → eski dosya) okunur ve dosyaya yazılır. Mevcut şifreli DB'leri
@@ -85,7 +85,7 @@ _dir_hardened = False
 # ⚠️ D2.80 (B-3.52): başarısız sertleştirme GERİ ÇEKİLİR. Bayrak yalnız başarıda kurulduğu için (P3, aşağıda) sertleştirme
 # düşerken — LocalSystem'de D-3.1, kilitli dizin, AV — eskiden HER `get_secret` (önbellek denetiminden ÖNCE) ve her `_save` küresel
 # `_lock` altında `icacls` (10 sn zaman aşımı) koşturuyordu. Artık başarısız denemeden sonra bu süre dolmadan yeniden denenmez;
-# süre dolunca bir sonraki okuma/yazım yeniden dener (kalıcı kapatma YOK). Kapı: tests/test_sir_dosyasi_ERISIM_reddi_BOZUK_sayilmaz_D280.py
+# süre dolunca bir sonraki okuma/yazım yeniden dener (kalıcı kapatma YOK). Kapı: backend/server/tests/test_sir_dosyasi_ERISIM_reddi_BOZUK_sayilmaz_D280.py
 _SERTLESTIRME_GERI_CEKILME_SN = 60.0
 _sertlestirme_sonraki = 0.0  # time.monotonic(); bu andan ÖNCE yeniden denenmez
 
@@ -311,7 +311,7 @@ def bu_makinede_cozulebilir_mi(stored: str) -> bool:
     ⚠️ ÖZYİNELEME SINIRI: `_dec` yol/dosya katmanına DOKUNMAZ (`_data_dir` yalnız `_load`
     içinde çağrılır). `get_sqlcipher_key`/`get_app_data_directory` üzerinden geçen çağrı
     1.9.9/1.9.10'da açılışta sonsuz özyineleme + BSOD üretmişti; bu fonksiyon o yola GİRMEZ.
-    `tests/test_goc_anahtar_kapisi.py` çağrı sayısını ölçerek kilitler.
+    `backend/server/tests/test_goc_anahtar_kapisi.py` çağrı sayısını ölçerek kilitler.
 
     Düz-metin (bilinen önek yok) → `True`: makineye bağlı değildir, taşınması güvenlidir.
     """
@@ -340,7 +340,7 @@ def _gen_fernet() -> str:
 def _gen_pairing() -> str:
     alpha = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # 0,O,1,I,L hariç
     # TA T5 (çoklu klinik P2): yeni eşleştirme kodu 8 karakter — `path_utils._PAIRING_CODE_LENGTH` ile AYNI (kapı:
-    # tests/test_TA_T5_cihaz_kodu_8_karakter.py); kayıtlı 6'lık kod okunmaya devam eder (`pairing_code.txt`).
+    # backend/server/tests/test_TA_T5_cihaz_kodu_8_karakter.py); kayıtlı 6'lık kod okunmaya devam eder (`pairing_code.txt`).
     return "".join(_secrets.choice(alpha) for _ in range(8))
 
 
@@ -738,7 +738,7 @@ def _load() -> dict:
         # normal calismaya dondurur — aksi halde cihazi KALICI acilamaz yapardik, yani duzeltmeye
         # calistigimiz seyden daha kotusunu uretirdik.
         #
-        # Kilit: tests/test_bozuk_sir_dosyasi_kalici_fail_closed.py (karsit-kanit testleri dahil).
+        # Kilit: backend/server/tests/test_bozuk_sir_dosyasi_kalici_fail_closed.py (karsit-kanit testleri dahil).
         # ══════════════════════════════════════════════════════════════════════════════════════
         _karantina = sorted(p.parent.glob(p.name + ".corrupt.*"))
         if _karantina:
@@ -825,7 +825,7 @@ def _diske_yaz_sonra_onbellege(doc: dict, section: str, key: str, stored: str) -
     kalıyor, aynı süreçteki sonraki çağrılar onu döndürüyordu → hasta DB'si diske hiç yazılmamış bir anahtarla
     şifreleniyor, yeniden başlatmada anahtar YOK → kalıcı 0 hasta (ölçüldü). Artık KOPYA doküman kaydedilir; `_save`
     düşerse önbellek DEĞİŞMEZ ve hata çağırana yükselir (anahtar yolu fail-closed).
-    Kapı: tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py."""
+    Kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py."""
     global _cache
     yeni = copy.deepcopy(doc)
     yeni.setdefault(section, {})[key] = stored
@@ -1003,7 +1003,7 @@ def set_secrets(degerler: dict) -> None:
     ⚠️ 2-A inceleme A2-1.6 (D2.45 · Karar 6): felaket kurtarma `--yaz` zarftaki iki anahtarı TEK TEK `set_secret` ile
     yazıyordu; ikinci yazım düşünce (AV / kilit) diskte yalnız `sqlcipher_key` kalıyor, sonraki açılış eksik
     `patient_fernet_key`i YENİDEN ÜRETİYORDU → kurtarılan hasta alanları çözülemiyordu (ölçüldü).
-    Kapı: tests/test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py::test_KRITIK_A16_…"""
+    Kapı: backend/server/tests/test_alan_anahtari_ICE_AKTARMADA_alinmaz_A21.py::test_KRITIK_A16_…"""
     global _cache
     for key in degerler:
         if key not in _REGISTRY:

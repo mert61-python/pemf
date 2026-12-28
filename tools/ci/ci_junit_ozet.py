@@ -23,7 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-DEFTER = KOK / "tests" / "ci_atlanan_defteri.json"
+DEFTER = KOK / "tools" / "ci" / "ci_atlanan_defteri.json"
 KIRMIZI = {"failure", "cancelled", "timed_out"}
 
 

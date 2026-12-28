@@ -8,7 +8,7 @@
  * Backend artık onay olmadan hiçbir hastaya dokunmuyor ve `/api/settings/retention` `anonymization {days, acknowledged, pending}`
  * döndürüyor; ekran bekleyen sayıyı ve geri dönüşsüzlüğü SÖYLEMELİ, onay düğmesi `anonymize_acknowledge: true` göndermeli.
  * GERÇEK: SettingsScreen, apiClient, config. GET yanıtı GERÇEK backend fikstürü (`__fixtures__/retentionAnonim.D254.json` —
- * tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
+ * backend/server/tests/test_kvkk_anonimlestirme_ONAYLI_ve_EKSIKSIZ_D254.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

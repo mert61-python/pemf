@@ -1,7 +1,7 @@
 /**
  * R4-D.4 (istem 120 R2 · 2.4.1 R4 mercek D): arayüz geçmişi / seans detayı — AI Pro petri seans modu EN'de "AI Pro · Well Plate · Kuyu D3"
  * kalıyordu (`/^(.+) (\d+)$/` yalnız rakamlı numara). SÖZLEŞME (sunucu `seans_durum.mod_etiketi` ile aynı): "<Kuyu|Tümör> <[A-Z]?rakam>"
- * istek dilinde; TR çıktı ham değerle aynı; desene uymayan parça AYNEN. Pytest eşi `tests/test_R4D4_EN_harfli_KUYU_adi_cevrilir.py`.
+ * istek dilinde; TR çıktı ham değerle aynı; desene uymayan parça AYNEN. Pytest eşi `backend/server/tests/test_R4D4_EN_harfli_KUYU_adi_cevrilir.py`.
  */
 import type { TFunction } from "i18next";
 import i18n from "i18next";

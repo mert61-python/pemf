@@ -2,7 +2,7 @@
 /**
  * S-242.3 / TE-2 (YÜKSEK, tezgâh 15-12) — KÖK: telefon eşleştirme anahtarını TEK yuvada saklıyordu. B cihazıyla eşleşmek A'nın anahtarını
  * eziyordu; A'ya dönünce her istek 401 "eşleştirilmemiş" (09-12 LattePanda eşleşmesi → 11-12 PC 401 → 12:01 PC eşleşmesi → 15-12
- * LattePanda 401; paket güncellemesi suçsuz — backend testi `tests/test_S242_3_4_eslesme_GUNLUK_ad_ANAHTAR_HALKASI.py`).
+ * LattePanda 401; paket güncellemesi suçsuz — backend testi `backend/server/tests/test_S242_3_4_eslesme_GUNLUK_ad_ANAHTAR_HALKASI.py`).
  * SÖZLEŞME: takasla gelen anahtar onu VEREN cihazın kimliğine bağlanır (yanıtın `deviceId`si); bağlanılan cihaz doğrulanınca
  * (`setStoredDeviceId`) halkadaki anahtarı seçilir. Halkada olmayan cihaz / eski backend → tek yuva AYNEN. S-242.4: takas gövdesi `ad`
  * taşır (Android üretici + model; web "Tarayıcı"; yoksa "Telefon").

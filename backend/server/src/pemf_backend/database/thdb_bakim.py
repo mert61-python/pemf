@@ -9,7 +9,7 @@ disk durumu, satir disa/ice aktarma, saklama suresi politikasi ve `system_settin
 ⚠️ `apply_data_retention_policy` GERI DONUSSUZ SILME yapar. Saklama suresi
 `_get_system_setting`/`_set_system_setting` uzerinden okunur — yani politika KODDA SABIT
 DEGIL, veritabaninda tutulur. Buradaki bir hata "eski kayitlari temizledim" diye TIBBI
-KAYIT siler; degisiklik yaparken `tests/test_kvkk_anonymization.py` ve saklama kapilarini
+KAYIT siler; degisiklik yaparken `backend/server/tests/test_kvkk_anonymization.py` ve saklama kapilarini
 KIRMIZI gormeden birakmayin.
 
 ⚠️ `import_rows` / `export_rows` `sqlite_master` uzerinden calisir (sema-bagimsiz kopyalama).
@@ -32,6 +32,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from pemf_backend.common import ceviri
+from pemf_backend.database.thdb_pii import PiiKarisimi
 
 _SAAT_SUPHESI_DESENI = re.compile(r"^(geride|ileri): cihaz saati (\S+ \S+), son gorulen (\S+ \S+)$")
 
@@ -52,7 +53,7 @@ class BakimKarisimi:
     # yalnız AKLA YATKIN saatle koşar. Ölçüldü: saat +10 yıl sıçrayınca TEK tur tüm hastaları anonimleştiriyor, tüm dozu siliyordu; BIOS
     # 2000'deyken yapılan tedavi saat düzelince anonimleşip dozu siliniyordu. Son görülen saat ("tavan") DB'de tutulur: saat ondan 1 günden
     # fazla GERİDE ya da `SAAT_SICRAMA_GUN`den fazla İLERİDE ise şüphe KALICI işaretlenir; operatör saati onaylayana (`saat_onayla`) dek bu
-    # adımlar ATLANIR (veri kaybı yok — yalnız gecikme). Kapı: tests/test_saat_SICRAMASI_geri_donussuz_islem_yapmaz_A73_F2_1_2.py
+    # adımlar ATLANIR (veri kaybı yok — yalnız gecikme). Kapı: backend/server/tests/test_saat_SICRAMASI_geri_donussuz_islem_yapmaz_A73_F2_1_2.py
     SAAT_TAVANI_ANAHTARI = "saat_tavani"
     SAAT_SUPHELI_ANAHTARI = "saat_supheli"
     #: Bir turdan ötekine saatin (cihaz kapalı kalsa da) en çok ilerleyebileceği gün — aşılırsa ileri sıçrama şüphesi (sahip kararı).
@@ -236,7 +237,7 @@ class BakimKarisimi:
 
         ⚠️ D2.61 (B-3.70) · D2.63 (B-3.20): yedek GEÇİCİ ada yazılır, açılarak doğrulanır, sonra son ada taşınır
         (`database/yedek_dosyasi.yedek_yaz`) — başarısız deneme hedefte 0 baytlık / yarım dosya BIRAKMAZ, son ad yalnız doğrulanmış
-        yedekle oluşur. Kapılar: tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · tests/test_yerel_yedek_penceresi_KORUNUR_D263.py"""
+        yedekle oluşur. Kapılar: backend/server/tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py"""
         from pemf_backend.database.yedek_dosyasi import yedek_yaz
 
         try:
@@ -251,7 +252,7 @@ class BakimKarisimi:
                     # açılamazdı (regresyon). SQLCipher yedek API'si farklı anahtarlar arasında çalışır, çıktı hedef anahtarla.
                     # ⚠️ D2.62 (B-3.71): anahtar çözümü bu `try` içinde — düşerse yedek yok, artık yok. BOŞ anahtar REDDEDİLİR,
                     # hedef dosya hiç açılmaz: `PRAGMA key=''` kitaplığa bırakılmaz (boş anahtarı "şifresiz" sayan sürümde
-                    # klinik verisinin düz-metin kopyası yazılırdı). Kapı: tests/test_yedek_ANA_anahtarla_bos_anahtar_reddi_D262_A13.py
+                    # klinik verisinin düz-metin kopyası yazılırdı). Kapı: backend/server/tests/test_yedek_ANA_anahtarla_bos_anahtar_reddi_D262_A13.py
                     key = self._get_sqlcipher_key()
                     if not key:
                         self.logger.error(
@@ -303,7 +304,7 @@ class BakimKarisimi:
         sensor_retain_days: int = 90,
         event_retain_days: int = 365,
         dead_outbox_retain_days: int = 30,
-        pii_retain_days: int = 365,
+        pii_retain_days: int = PiiKarisimi.PII_SAKLAMA_GUN,
         #: ⚠️ DOZ kaydı AYRI saat (denetim 2026-08-17). Eskiden `sensor_retain_days`e bağlıydı;
         #: uygulanan doz 90 günde siliniyordu. `0 = adım kapalı` sözleşmesi burada da geçerli.
         dose_retain_days: int = 3650,
@@ -345,15 +346,12 @@ class BakimKarisimi:
         # ── PII MASKELEME: OPERATÖR ONAYI OLMADAN ÇALIŞMAZ (2026-08-09 denetimi, Tier 1) ──────
         # Maskeleme GERİ DÖNÜŞSÜZDÜR ve tamamen SESSİZ çalışıyordu: klinik 366. günde hasta adı
         # yerine `[REDACTED]` görüyor, sebebini hiçbir yerde bulamıyor, "veritabanım bozuldu"
-        # diye destek arıyordu. Süre yalnız bir ortam değişkeniyle (PEMF_RETAIN_PII_DAYS)
-        # ayarlanabiliyordu — hiçbir veteriner bunu bilmez.
+        # diye destek arıyordu.
         #
         # Yeni kural: maskelenecek KAYIT VARSA ve operatör bunu ONAYLAMAMIŞSA, hiçbir şey
         # maskelenmez; rapor `pii_pending` ile kaç kaydın beklediğini söyler ve arayüz sorar.
-        # Operatörün seçtiği süre varsa ortam değişkenini EZER (ayar arayüzden yönetilir).
-        _secilen = self.pii_suresi_oku()
-        if _secilen is not None:
-            pii_retain_days = _secilen
+        # DS-10 (Y549): süre SABİT 5 yıl; eski sürümde seçilmiş süre burada bir kez 5 yıla geçer, eski onay taşınmaz.
+        self.pii_suresini_sabitle()
         report['pii_pending'] = 0
         if pii_retain_days and pii_retain_days > 0:
             # D2.55 · A-09: onay BU süreye ve maskeleme kapsamına verilmiş olmalı (süre kısalınca genişleyen kapsam yeni onay ister).
@@ -376,7 +374,7 @@ class BakimKarisimi:
                 # operatörün onayladığı / ekranın "N kayıt" dediği ise ETKİLENEN SEANS (`redaksiyon_bekleyen_sayisi`, D2.58 tek ölçütü).
                 # Yalnız parametresi maskelenen seans izde hiç görünmüyordu (ölçüldü: onay 2, iz 1 + parametre 1). Maskelemeden HEMEN ÖNCE
                 # aynı ölçütle sayılır → iz `etkilenen_seans` (sayılamazsa null); eski anahtarlar eski okuyucular için KALIR.
-                # Kapı: tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
+                # Kapı: backend/server/tests/test_saklama_izi_SAYAC_birimleri_ACIK_D5E18.py
                 etkilenen_seans = self.redaksiyon_bekleyen_sayisi(pii_retain_days)
                 pii_report = self.redact_old_session_pii(pii_retain_days)
                 report['sessions_pii_redacted'] = int(pii_report.get('sessions_redacted', 0))
@@ -420,7 +418,7 @@ class BakimKarisimi:
                 # ⚠️ D2-4.3 (2-D incelemesi): tablolar TEK okuma işleminde (WAL anlık görüntüsü) okunur — yazarlar beklemez. Eskiden her
                 # SELECT kendi anlık görüntüsüydü: dışa aktarma sürerken commit edilen bir geri yükleme ya da süren tedavinin yeni seansı
                 # paketi karıştırıyordu (eski seanslar + yeni bobin koşuları / sensör / olay — seansları pakette YOK); o yedekten geri
-                # yüklemede doz kayıtları sessizce düşüyordu (ölçüldü). Kapı: tests/test_disa_aktarma_TUTARLI_anlik_goruntu_D2_4_3.py
+                # yüklemede doz kayıtları sessizce düşüyordu (ölçüldü). Kapı: backend/server/tests/test_disa_aktarma_TUTARLI_anlik_goruntu_D2_4_3.py
                 cursor.execute("BEGIN")
                 try:
                     mevcut = {
@@ -480,7 +478,7 @@ class BakimKarisimi:
         # hatayla düşerse (kilit, G-Ç, disk dolu) HİÇBİR şey commit edilmez: `_get_connection` geri alır, istisna çağırana yükselir.
         # Eskiden silme hataları `logger.debug` ile YUTULUYORDU (eski + yeni satırlar yan yana, seanslar çiftleniyordu) ve ekleme
         # dalı her istisnayı "zaten var" sayıyordu (DB kilitliyken 0 satır yazılıp "success" dönülüyordu — ölçüldü).
-        # Kapı: tests/test_geri_yukleme_BUTUNLUKLU_D252_Y12_Y111.py
+        # Kapı: backend/server/tests/test_geri_yukleme_BUTUNLUKLU_D252_Y12_Y111.py
         with self._get_connection() as conn:
             cursor = conn.cursor()
             var_olan_tablolar = {
@@ -491,7 +489,7 @@ class BakimKarisimi:
             if replace:
                 # ⚠️ Y131 (S-F2-1.4, sahip · A-07): yedekten SONRA kaydedilmiş KRİTİK olaylar (ACİL DURDUR, mandal sıfırlama, hekim
                 # onay / ret izi …) SİLİNMEZ — silmeden ÖNCE okunur, yedek yüklendikten sonra yedekte olmayanları aynı işlemde geri yazılır.
-                # Eskiden REPLACE_ALL `session_events`in tamamını siliyordu (ölçüldü). Kapı: tests/test_geri_yukleme_KRITIK_olaylari_KORUR_Y131.py
+                # Eskiden REPLACE_ALL `session_events`in tamamını siliyordu (ölçüldü). Kapı: backend/server/tests/test_geri_yukleme_KRITIK_olaylari_KORUR_Y131.py
                 if "session_events" in var_olan_tablolar:
                     korunacak, eski_seans_uuid = self._kritik_olaylari_oku(cursor)
                     toplam = int(cursor.execute("SELECT COUNT(*) FROM session_events").fetchone()[0])

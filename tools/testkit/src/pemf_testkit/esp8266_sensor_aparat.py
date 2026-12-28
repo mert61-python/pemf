@@ -2,9 +2,9 @@
 """ESP8266 SensorManager ANA MAKİNE aparatı (1-G · D1.62). ⚠️ pytest TOPLAMAZ (`test_` ön eki yok).
 
 GERÇEK `firmware/esp8266_pemf_coil/SensorManager.cpp` + `SensorManager.h` + `SharedDefs.h` (ve `JsonSayi.h`) derleme
-dizinine BAYT BAYT kopyalanır (sha256 doğrulanır — firmware kaynağı değişmeden koşar) ve `tests/firmware_host/esp8266/`
+dizinine BAYT BAYT kopyalanır (sha256 doğrulanır — firmware kaynağı değişmeden koşar) ve `firmware/tests/host/esp8266/`
 taklitleriyle (Arduino çekirdeği, Wire, MLX kütüphaneleri, yerine-geçen `NetworkManager.h`) derlenir. Senaryo/model:
-`tests/firmware_host/esp8266/sensor_kosum.cpp` başlığı.
+`firmware/tests/host/esp8266/sensor_kosum.cpp` başlığı.
 
 ⚠️ `Secrets.h` ve gerçek `NetworkManager.cpp`/`.h` DERLENMEZ, OKUNMAZ (sır içerebilir — Ö.4-Y6; skip-worktree).
 ⚠️ Derleyici yoksa FAIL (SKIP değil) — `firmware_host_aparat.derleyici_gerekli` (MSVC ya da gcc → g++).
@@ -23,7 +23,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 FW = KOK / "firmware" / "esp8266_pemf_coil"
-TAKIM = kok() / "tests" / "firmware_host" / "esp8266"
+TAKIM = kok() / "firmware" / "tests" / "host" / "esp8266"
 _YASAK = ("NetworkManager.h", "Secrets.h", "NetworkManager.cpp")
 _METIN = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace"}
 

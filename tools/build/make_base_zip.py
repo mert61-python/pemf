@@ -5,7 +5,7 @@
 #   Eskiden tek base.zip (~1,25 GB) vardi ve TEK SATIRLIK bir yazi degisikligi bile her klinige
 #   1,25 GB indiriyordu. Olculdu: paketin ~1,19 GB'i HIC DEGISMEYEN bagimliliklar (torch 271 MB,
 #   xgboost 137, cv2 111, llvmlite 85, ffmpeg 84, mediapipe 81, scipy 63, mosquitto/cloudflared 60...),
-#   yalniz ~68 MB'i bizim kodumuz (exe + ai_hub .pyd + web arayuzu). Paket ikiye bolundu:
+#   yalniz ~68 MB'i bizim kodumuz (exe + pemf_ai .pyd + web arayuzu). Paket ikiye bolundu:
 #     base-app.zip   ~68 MB   -> HER surumde degisir (bizim kod)
 #     base-deps.zip  ~1,19 GB -> yalniz requirements degisince
 #   Siradan bir surum artik 1,25 GB yerine ~68 MB iner.
@@ -33,7 +33,7 @@
 # uretiyor, BUILD.md'yi harfiyen izleyen operator onu da yuklemeye yoneliyordu. Artik VARSAYILAN YALNIZ katmanlardir ve
 # PASS'ten sonra DISKTEKI bayat base.zip SILINIR (`gh release upload *.zip` jokeri onu gormesin). `--monolith` yalniz
 # bilincli inceleme icindir: o zaman base.zip katmanlarla AYNI kumeden uretilir ve `base.zip == app+deps` dogrulanir.
-# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
+# `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tools/build/tests/test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py
 import hashlib
 import io
 import json
@@ -109,7 +109,7 @@ ADD_SCRIPTS = [
 # (`tools/release/lisans_envanteri_uret.py` uretir). Dosya YOKSA paketleme DURUR (sessizce metinsiz paket yayinlanmaz). APP katmani:
 # envanter her bagimlilik / crate degisikliginde degisir — DEPS'te olsaydi her degisiklik kliniklere ~1,5 GB indirtirdi.
 # Baslatici kurucusu ayni dosyalari `launcher/app/tauri.conf.json::bundle.resources` ile kurulum dizinine koyar.
-# Kapi: tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py.
+# Kapi: tools/build/tests/test_OYZ4_TA_lisans_metinleri_PAKETTE_ve_KURUCUDA.py.
 LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses/LGPL-2.1.txt', 'licenses/LGPL-3.0.txt']
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
@@ -119,17 +119,16 @@ LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses
 APP_ROOTS_FILE = 'PEMF_Backend/_app_roots.json'
 APP_ROOTS = [
     'PEMF_Backend/PEMF_Backend.exe',
-    'PEMF_Backend/_internal/ai_hub',
-    # C0 · Y1 "UYUM YAYINI" ILERI KOKU (Y366-8 · PLAN-C §b 5b): bu surumde pakette YOK → baslatici `if !src.exists() continue` ile
-    # ATLAR (zararsiz). Y2 "ad alani yayini" korumali paketi `_internal/pemf_ai`ye tasiyinca: Y2'den bu surume GERI ALINAN kurulumda
-    # yeni-yalniz `pemf_ai` diskte kalir (geri alma yalniz yedekteki kokleri geri koyar, flow.rs) — kok bu listede oldugu icin sonraki
-    # guncelleme onu yedege TASIR ve temizler; listede olmasaydi sinir disinda kalir, icinde bayat .pyd birikirdi. ESKI kok ONCE kalir
-    # (bugunku yukleme BIREBIR). Literal kalmali: upgrade_drill.rs + D4.29 kapisi listeyi metinden okur; deger
-    # `paket_sozlesmesi.ILERI_KORUMALI_PAKET`e kapida baglanir. Kapi: tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
     'PEMF_Backend/_internal/pemf_ai',
+    # C9 · Y2 "AD ALANI YAYINI" MEZAR TASI (Y366-1 · PLAN-C §b 5b): korumali paketin ESKI adi. Bu surumde pakette YOK → baslatici
+    # yerlestirmede ATLAR (`if !src.exists() continue`), ama yedekleme adimi sahadaki kurulumda duran `_internal/ai_hub`i yedege TASIR.
+    # Listeden dusurulurse eski .pyd'ler kurulumda KALIR (sinir disi) ve ice aktarilabilir durur. Geri almada yedekten geri konur.
+    # En az iki yayin daha KALIR. Literal kalmali: upgrade_drill.rs + D4.29 kapisi listeyi metinden okur; deger
+    # `paket_sozlesmesi.ESKI_KORUMALI_PAKET`e kapida baglanir. Kapi: tools/ci/tests/test_C0_APP_ROOTS_ILERI_KOK_Y1.py
+    'PEMF_Backend/_internal/ai_hub',
     'PEMF_Backend/_internal/frontend',
     # DI2 (istem 98 · Y436): dijital ikiz (ogrencinin cevrimdisi derlemesi, '/ikiz') APP katmaninda — DEPS'e duserse her ikiz surumu
-    # sahada ~1,4 GB indirtirdi. Pakette yoksa (ikiz kabul edilmeden once) baslatici koku atlar (pemf_ai ileri koku deseni).
+    # sahada ~1,4 GB indirtirdi. Pakette yoksa (ikiz kabul edilmeden once) baslatici koku atlar (mezar tasi deseni).
     'PEMF_Backend/_internal/ikiz',
     # ⚠️ SURUM DOSYASI APP KATMANINDA OLMALI (2026-08-09 denetimi, Tier 3 tatbikati bulundu).
     # `_internal/VERSION` app kokleri arasinda DEGILDI → deps'e dusuyordu. Sonuc: siradan bir
@@ -206,7 +205,7 @@ for s in LISANS_DOSYALARI:
 # OF1 b (istem 64) · Y321: kart yazilimi yakicisi (STM32CubeProgrammer CLI, SLA0048) DEPS katmaninda `PEMF_Backend/tools/stm32prog/`.
 # Kaynak depo DISI (`assets/release/stm32prog/` ya da PEMF_STM32PROG_KAYNAK), sabit liste `tools/build/stm32prog_dosyalari.json` ile
 # BIREBIR olmali (degilse paket URETILMEZ). Kaynak yoksa UYARI (gelistirici derlemesi) — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py`
-# deps'te yakici yoksa yayini DURDURUR. Kapi: tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
+# deps'te yakici yoksa yayini DURDURUR. Kapi: tools/build/tests/test_OF1b_yakici_PAKETLEME_make_base_zip.py
 if any(a.lower().startswith(stm32prog_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
         f'HATA: {stm32prog_paket.ARC_ONEKI} DIST icinde zaten var — yakiciyi YALNIZ stm32prog_paket ekler (cift girdi olurdu)'
@@ -234,7 +233,7 @@ if YAKICI_ITEMS and not _yakici_izni:
 # OF1c (istem 64) · Y347: ACIK LISANSLI kart yazilimi yakicisi (stlink `st-flash`, BSD-3) DEPS katmaninda `PEMF_Backend/tools/stlink/`.
 # Kaynak depo DISI (`assets/release/stlink/` ya da PEMF_STLINK_KAYNAK; `stlink_paket.py hazirla <resmi zip>`), sabit liste
 # `tools/build/stlink_dosyalari.json` ile BIREBIR olmali. Tezgahta (OF2) dogrulanmadan YALNIZ ic test derlemesine (PEMF_STLINK_IC_TEST=1)
-# girer — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
+# girer — yayin kapisi `tools/release/kart_tutarlilik_kapisi.py` o paketi DURDURUR. Kapi: tools/build/tests/test_OF1c_stlink_PAKETLEME_ve_KART_KAPISI_Y347.py
 if any(a.lower().startswith(stlink_paket.ARC_ONEKI.lower()) for _f, a in app_items + deps_items):
     sys.exit(
         f'HATA: {stlink_paket.ARC_ONEKI} DIST icinde zaten var — st-flash YALNIZ stlink_paket ekler (cift girdi olurdu)'
@@ -337,7 +336,7 @@ def _yaz(out, items, extra=None):
     # gecerli zip'e DOKUNMAZ. Eskiden burada `os.replace` vardi ve YAPI DOGRULAMASI yazimdan SONRA kosuyordu:
     # EXE'siz / korumasiz bir dist ile kosu once gecerli base-app.zip'i EZIYOR, sonra "VALIDATION: FAIL"
     # diyordu (olculdu: nobetci base-app.zip'in sha'si degisti). Yerine koyma dogrulama PASS'ten sonra
-    # `_yerlestir`de yapilir. Kapi: tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    # `_yerlestir`de yapilir. Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
     gecici = str(out) + '.tmp'
     try:
         with open(gecici, 'wb') as fh:
@@ -428,7 +427,7 @@ except BaseException:
 
 
 def _korumasiz_ai_hub(names):
-    """Pakette KORUMASIZ (düz .py) ai_hub modülü var mı? Varsa listesini döner.
+    """Pakette KORUMASIZ (düz .py) pemf_ai modülü var mı? Varsa listesini döner.
 
     `__init__.py` HARİÇ: paket keşfi ona isimden bakar, derlenmez/şifrelenmez — kasıtlı.
     Bunlar zaten boş/önemsiz dosyalardır, fikri mülkiyet taşımazlar.
@@ -442,7 +441,7 @@ def _korumasiz_ai_hub(names):
     ]
     if kotu:
         print('\n' + '!' * 74, flush=True)
-        print('!! KORUMASIZ KAYNAK: ai_hub icinde duz .py var — PAKETLEME DURDURULDU.', flush=True)
+        print('!! KORUMASIZ KAYNAK: pemf_ai icinde duz .py var — PAKETLEME DURDURULDU.', flush=True)
         for n in kotu[:10]:
             print(f'!!   {n}', flush=True)
         if len(kotu) > 10:
@@ -532,7 +531,7 @@ def _yerlestir(ciftler):
     yedek alinamazsa hicbir sey degismez; (2) yeniler yerlestirilir ve sha'lari dogrulananla karsilastirilir; biri tutmazsa
     ESKILERIN HEPSI geri konur. `.onceki` uzantisi `gh release upload *.zip` jokerine GIRMEZ. Donus: True = yeni set yerinde;
     False = eski set yerinde (geri alma da duserse ileti bunu AYRICA soyler).
-    Kapi: tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
+    Kapi: tools/build/tests/test_paketleme_DOGRULAMADAN_once_YAYIN_DIZINI_EZILMEZ_D431.py
     """
     yedekler = []  # (out, onceki) — onceki None: hedef yoktu
     try:
@@ -651,7 +650,7 @@ try:
         # Koruma, birinin `compile_pyd.py`'yi çalıştırmayı HATIRLAMASINA bağlı kalmamalı:
         # unutulursa korumasız bir build SESSİZCE yayınlanır ve bunu ancak sahada fark ederiz.
         # Bu kontrol paketlemeyi DURDURUR → koruma prosedürel değil YAPISAL olur.
-        'ai_hub KORUMALI (duz .py YOK — pyd/pyenc)': not _korumasiz_ai_hub(names),
+        'pemf_ai KORUMALI (duz .py YOK — pyd/pyenc)': not _korumasiz_ai_hub(names),
         # ── KATMAN KAPILARI (2026-08-08) ────────────────────────────────────────────────
         # Kesisim: ayni dosya iki katmanda olursa hangi surumun kazandigi indirme sirasina
         # kalir — sessiz, teshis edilmesi zor bir karisik-kurulum uretir.
@@ -659,7 +658,7 @@ try:
         # exe app katmaninda olmali; deps'e kacarsa siradan bir surum yine 1,19 GB indirir.
         'exe APP katmaninda': 'PEMF_Backend/PEMF_Backend.exe' in app_names,
         'web arayuzu APP katmaninda': any(n.startswith('PEMF_Backend/_internal/frontend/') for n in app_names),
-        'ai_hub APP katmaninda': any(n.startswith(f'PEMF_Backend/_internal/{KORUMALI_PAKET}/') for n in app_names),
+        'pemf_ai APP katmaninda': any(n.startswith(f'PEMF_Backend/_internal/{KORUMALI_PAKET}/') for n in app_names),
         # C0 (PLAN-C §b C0-3): BOS HEDEF KIRMIZI — korumali paket dizininde .pyd / .pyenc / .so modul 0 ise "duz .py yok" kapisi
         # bir sey olcmuyordur (yanlis ad / tasinmis hedef / paketlenmemis kaynak eskiden YESILDI).
         'korumali paket BOS DEGIL (.pyd / .pyenc > 0)': any(

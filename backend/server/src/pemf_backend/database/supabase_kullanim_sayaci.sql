@@ -21,7 +21,7 @@
 -- ⚠️ D6.13 (B-3.60): `-dev` ETİKETLİ SATIRLAR SAYILMAZ. Launcher'sız koşan her backend (geliştirici makinesi, test,
 -- Docker, derleme dizini) bulut kaydını `<ad>-dev` adıyla yazar (`network/sync_worker._cihaz_adi`; sahip kararı 2026-08-30:
 -- engelleme değil ETİKETLEME). Süzgeç yokken sitedeki "Aktif cihaz (30 gün)" bunları klinik cihazı sayıyordu. Adı boş
--- (eski istemci) satır gerçek cihaz sayılır (`coalesce`). Kapı: tests/test_kullanim_sayaci_DEV_satirlarini_SAYMAZ_D6_13.py
+-- (eski istemci) satır gerçek cihaz sayılır (`coalesce`). Kapı: backend/server/tests/test_kullanim_sayaci_DEV_satirlarini_SAYMAZ_D6_13.py
 -- ⚠️ Canlıya bu dosyayı SAHİP uygular (Y172) — depo değişikliği canlıyı kendiliğinden değiştirmez.
 -- ============================================================================
 

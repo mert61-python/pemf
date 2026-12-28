@@ -21,7 +21,7 @@ jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(a
 // ⚠️ KP-6 madde 14: `{ virtual: true }` YOK — paket GERÇEK bağımlılık (package.json). jest-resolve 29 modül kimliğini işçi içinde
 // dosyalar arası PAYLAŞILAN önbellekte (`from + ad`) tutar, kimlik ise o dosyanın sanal mock kaydına göre değişir: sanal OLMAYAN
 // sahteli bir dosya (KP2_SettingsScreen_native) aynı işçide ÖNCE koşunca `discovery.ts`in require'ı bu sahteyi kaçırıp gerçek
-// modülü alıyordu → mDNS null, tam jest listesinde aralıklı KIRMIZI. Kapı: tests/test_jest_sanal_mock_KURULU_pakette_YOK_KP6.py
+// modülü alıyordu → mDNS null, tam jest listesinde aralıklı KIRMIZI. Kapı: frontend/ui/tests/test_jest_sanal_mock_KURULU_pakette_YOK_KP6.py
 jest.mock(
   "react-native-zeroconf",
   () => {

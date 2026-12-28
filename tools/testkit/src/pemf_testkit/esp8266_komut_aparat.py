@@ -6,7 +6,7 @@ Komut yolu GERÇEK kaynaktan BAYT BAYT KESİLİR: tekrar önbelleği global'leri
 `isCommandProcessed`, `addCommandToCache`, `processControlCommand` → `komut_dilim.inc` (her birinin TAM bir kez
 bulunması şart; kesim C sözdizimine duyarlı: dize/karakter/yorum içindeki ayraçlar sayılmaz). Gerçek `SharedDefs.h`,
 `SensorManager.cpp/.h`, `CoilController.h` bildirimi bayt bayt kopyalanır (sha256). Model/senaryo:
-`tests/firmware_host/esp8266/komut_kosum.cpp` başlığı.
+`firmware/tests/host/esp8266/komut_kosum.cpp` başlığı.
 
 ⚠️ `Secrets.h`, gerçek `NetworkManager.cpp/.h` ve `.ino`'nun geri kalanı DERLENMEZ, OKUNMAZ (Ö.4-Y6).
 """

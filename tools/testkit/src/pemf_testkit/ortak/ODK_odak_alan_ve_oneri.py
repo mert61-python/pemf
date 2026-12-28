@@ -15,7 +15,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = str(kok())
-ORNEK = os.path.join(KOK, "tests", "veri", "odak_kalibrasyon_ornek.json")
+ORNEK = os.path.join(KOK, "backend", "server", "tests", "veri", "odak_kalibrasyon_ornek.json")
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +26,7 @@ def K():
 
 @pytest.fixture(scope="module")
 def A(K):
-    from ai_hub.odak.alan import AlanModeli
+    from pemf_ai.odak.alan import AlanModeli
 
     return AlanModeli(K)
 
@@ -34,7 +34,7 @@ def A(K):
 # ── öneri / fizik denetimi ─────────────────────────────────────────────────────────────────────────
 def _plaka(merkez_b=(0.0, -165.0, 0.0), th=0.3, eksik=None, px=True):
     """Backend çerçevesinde 24 kuyu (A1..D6), ölçüm çerçevesinde merkez + yön θ ile."""
-    from ai_hub.odak.alan import olcum_to_backend
+    from pemf_ai.odak.alan import olcum_to_backend
 
     m = np.array(merkez_b) * np.array([-1, 1, -1])
     out = []
@@ -55,7 +55,7 @@ class _DogruModel:
     ozellik_ad = ["doz_mT"]
 
     def __init__(self, A, P_hedef, kimlik=None, olcek=1.0):
-        from ai_hub.odak.alan import ISARETLER
+        from pemf_ai.odak.alan import ISARETLER
 
         self.A, self.MT = A, A.alan(np.asarray(P_hedef, float).reshape(-1, 3))
         B = np.linalg.norm(np.einsum("tij,vj->vti", self.MT, ISARETLER), axis=2).min(axis=1)

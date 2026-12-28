@@ -23,13 +23,13 @@ class _SahteEM:
 
 
 def _sd():
-    from ai_hub.cv_ortak import sabit_duzlem
+    from pemf_ai.cv_ortak import sabit_duzlem
 
     return sabit_duzlem
 
 
 def _undistort(kare, K, D):
-    from ai_hub.cv_ortak.coord_transform import CameraIntrinsics, undistort_image
+    from pemf_ai.cv_ortak.coord_transform import CameraIntrinsics, undistort_image
 
     return undistort_image(kare, CameraIntrinsics(K, D, (kare.shape[1], kare.shape[0]), 0.0))
 
@@ -76,7 +76,7 @@ def _kaydet(kok, kal, ref_und=None, dislanan=()):
 
 
 def _petri(duzlem, tmp_path, *, kamera_indeksi=1, kosulsuz=False):
-    from ai_hub.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
+    from pemf_ai.inference_petri_dish.petri_cv_v2 import PetriCvPipeline, load_cabin_config
 
     yol = tmp_path / "yolo_ipucu_yok.onnx"
     yol.write_bytes(b"")

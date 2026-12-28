@@ -11,7 +11,7 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | [`VERIFICATION.md`](VERIFICATION.md) | Üretim **doğrulama checklist'i** (çalıştırılabilir adımlar; cihaz/panel gerektirenler işaretli) | Sürüm-öncesi doğrulama |
 | [`TEMIZ-MAKINE.md`](TEMIZ-MAKINE.md) | **Temiz makinede sıfırdan** — kur-kullan (Yol A) ve build/yayın (Yol B, sır geri-yükleme) akışlarını ayrık anlatır | Yeni makine / build |
 | [`JETON-SISTEMI.md`](JETON-SISTEMI.md) | **Jeton (token) ücretlendirme** sistemi — sahip kararı; ⚠️ `PEMF_TIER_ENFORCED` varsayılan **KAPALI** (bugün üretimde koşmuyor) | Ürün/ücretlendirme |
-| [`AGPL-KARARI.md`](AGPL-KARARI.md) | Ultralytics **AGPL-3.0** durum tespiti + karar notu (**AÇIK**; `tests/test_license_surface.py` yüzey kapısı) | Sahip/hukuk |
+| [`AGPL-KARARI.md`](AGPL-KARARI.md) | Ultralytics **AGPL-3.0** durum tespiti + karar notu (**AÇIK**; `tools/build/tests/test_license_surface.py` yüzey kapısı) | Sahip/hukuk |
 | [`DONANIM-UYUM-ANALIZI-2026-08-19.md`](DONANIM-UYUM-ANALIZI-2026-08-19.md) | Donanım↔backend **protokol uyum** denetim raporu (14 iddia → 12 gerçek uyumsuzluk) | Donanım/protokol |
 | [`SAHA-TEST-LISTESI.md`](SAHA-TEST-LISTESI.md) | Elle koşulan **saha test** senaryoları — otomatik süitlerin göremediği gerçek donanım/OS/kullanıcı sınıfı | Saha/QA |
 | [`acik-isler-2026-09-12.md`](acik-isler-2026-09-12.md) | **Açık işler** — docs/ tam taraması: sahip kararı / tezgâh / mühendislik / hiç bakılmayan katmanlar + ölçülen belge bayatlıkları | Sahip |
@@ -35,8 +35,8 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 ## Planlar (durum belgelerin kendi başındadır)
 | Dosya | İçerik | Kime |
 |---|---|---|
-| [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md) | Monorepo klasör düzeni — **kısmen uygulandı** (F1 + F4 + bootstrap taşıması) | Mimari |
-| [`arastirma-ai-pro-fantom-petri-plani.md`](arastirma-ai-pro-fantom-petri-plani.md) | Araştırma modu AI Pro — fantom + petri entegrasyonu; ✅ tüm fazlar (app 1.9.44). ⚠️ Kasım 2026'dan beri sürüş faz / duty'si **ODAK**'tan (`ai_hub/odak/` — bkz. [`../ai_hub/README.md`](../ai_hub/README.md)); bu plandaki em_* sürüş yolu artık sürüş kaynağı değil | AI |
+| [`KLASOR-YAPISI-PLANI.md`](KLASOR-YAPISI-PLANI.md) | **Depodaki klasör düzeni** (uygulandı 2026-12-27): ağaç, yeni dosya nereye, kaynak ↔ paket yolu, eski adlar | Mimari |
+| [`arastirma-ai-pro-fantom-petri-plani.md`](arastirma-ai-pro-fantom-petri-plani.md) | Araştırma modu AI Pro — fantom + petri entegrasyonu; ✅ tüm fazlar (app 1.9.44). ⚠️ Kasım 2026'dan beri sürüş faz / duty'si **ODAK**'tan (`backend/ai/src/pemf_ai/odak/` — bkz. [`../backend/ai/src/pemf_ai/README.md`](../backend/ai/src/pemf_ai/README.md)); bu plandaki em_* sürüş yolu artık sürüş kaynağı değil | AI |
 | [`xai-entegrasyon-plani.md`](xai-entegrasyon-plani.md) | XAI (açıklanabilirlik) entegrasyonu — Faz 1 ✅ + Faz 2 çekirdeği ✅ | AI |
 | [`scratch-entegrasyon-plani.md`](scratch-entegrasyon-plani.md) | Scratch / wound-healing entegrasyonu — ✅ Faz 1-4.5 (2026-08-27) | AI |
 | [`ai-hub-gorsel-sahne-plani-2026-09-10.md`](ai-hub-gorsel-sahne-plani-2026-09-10.md) | AI Hub görsel sahnesi — ✅ **tamamlandı** (2026-09-12), 13 AI modülü | Ön-yüz/AI |

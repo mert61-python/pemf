@@ -12,7 +12,7 @@
 >
 > ⚠️ **KOD SİLİNMEDİ, SİLİNMEYECEK** (sahip: "ileride tekrar hibrit ESP+STM ya da sadece ESP
 > sistemine dönebilirim"). Bu belgedeki MQTT/Mosquitto anlatımı **geçerlidir** — yalnız bugün
-> kullanılmıyor. Kapı: `tests/test_internetsiz_ve_esp_kapali.py`.
+> kullanılmıyor. Kapı: `backend/server/tests/test_internetsiz_ve_esp_kapali.py`.
 
 
 Backend'in altyapı servisleri: MQTT broker denetimi, ağ-durumu, LAN keşfi, cihaz kimlik-bilgileri ve DB bakımı.
@@ -23,7 +23,7 @@ Hepsi **Qt-bağımsızdır** (headless EXE'ye uygun).
 |---|---|
 | `headless_services.py` | Üç denetleyici: **`MosquittoSupervisor`** (MQTT broker'ı bul/başlat/izle), **`NetworkStatusService`** (internet/hotspot/gateway-modu yoklama), **`UdpDiscoveryService`** (LAN UDP keşif yanıtlayıcı) |
 | `mdns_service.py` | **`MDNSService`** — bağımsız mDNS ilancısı; host IP değişince servisi (ve MQTT'yi) yeniden kaydeden IP-izleme döngüsü |
-| `auto_discovery.py` | mDNS/Zeroconf servis ilanı (`start_mdns`/`stop_mdns`) + IP re-register |
+| `auto_discovery.py` | mDNS/Zeroconf servis ilanı (`start_mdns`/`stop_mdns`) + IP re-register. Yalnız bu bilgisayara açık sunucu (`127.0.0.1`) ve `--no-headless-services` ile açılan sunucu kendini duyurmaz (`announcements_allowed`) |
 | `mqtt_kimlik.py` | Yerel mesaj sunucusunun kimliği |
 | `platform_support.py` | Çapraz-platform çalıştırılabilir/binary yol yardımcıları (`exe_suffix`, `find_executable`, `find_bundled_file`) |
 | `sync_worker.py` | `CloudSyncWorker` — yerel SQLite (hasta/seans) → Supabase; cihaz-registry yayını |

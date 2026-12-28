@@ -4,7 +4,7 @@
  * geçerli"yi YALNIZ 2xx'ten çıkarmalı. HEAD `res.status !== 401` → 429 / 503 / 500 / 404 / 400 "geçerli" sayılıyor: anahtar
  * DOĞRULANMADAN `{ durum: "ok" }` + "Cihaz eşleştirildi ve bağlanıldı ✓", bağlantı ve kalıcı adres yeni cihaza geçiyor; sonraki her
  * istek 401 / WS 1008 (A-60'ın kapattığı İG-6.50 durumu).
- * Backend'de ÖLÇÜLDÜ (`tests/test_D3I_eslesme_system_info_YALNIZ_2xx_anahtar_gecerli.py`, süreç içi TestClient): kimlik zorunluyken uzak
+ * Backend'de ÖLÇÜLDÜ (`backend/server/tests/test_D3I_eslesme_system_info_YALNIZ_2xx_anahtar_gecerli.py`, süreç içi TestClient): kimlik zorunluyken uzak
  * istemci YANLIŞ anahtarla hız sınırı kovası doluyken 429 (rate-limit auth'tan DIŞTA), auth katmanı yüklenemezken 503 / 500 alır.
  * Sahte EN ALT katta: `global.fetch` (backend modeli: `/api/system/info` yalnız DOĞRU `X-API-Key` ile 200, yanlış / eksikte 401 —
  * ya da sabit kod) ve bulut kaydı. Yapılandırma / keşif / düz-HTTP kapısı / eşleştirme GERÇEK.

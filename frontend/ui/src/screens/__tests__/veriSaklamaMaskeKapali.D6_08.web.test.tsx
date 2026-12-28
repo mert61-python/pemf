@@ -9,7 +9,7 @@
  * iletişim bilgilerini — seans ve AI kayıtlarındakiler dahil — operatör ONAYIYLA anonimleştirir; hekim adı kalır (A-27). Maskeleme
  * kapalıyken süresi dolan seans kaydı maskelenmez (`thdb_bakim.apply_data_retention_policy`, süre 0 = adım kapalı); "süresiz" değildir.
  * GERÇEK: SettingsScreen, apiClient, config, katalog. GET yanıtı GERÇEK backend fikstürü (`retentionYeniKlinik.F235.json`, tazeliği
- * tests/test_veri_saklama_karti_ONAYSIZ_maskeleme_BASLAMAZ_F235.py denetler); operatörün "Kapalı" seçimi (`days: 0`) fikstür üstünde.
+ * backend/server/tests/test_veri_saklama_karti_ONAYSIZ_maskeleme_BASLAMAZ_F235.py denetler); operatörün "Kapalı" seçimi (`days: 0`) fikstür üstünde.
  * Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));

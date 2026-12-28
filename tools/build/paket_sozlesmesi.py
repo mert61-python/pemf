@@ -13,7 +13,7 @@ yolundan yükler (ürün paketlerinin `__init__`'ini koşturmadan) ve derleme ta
 Komut satırı (build_backend_exe.ps1 kullanır):
     python tools/build/paket_sozlesmesi.py korumali-paket            # sabitin değerini yazar
     python tools/build/paket_sozlesmesi.py koruma-denetle <dist>     # <dist> = …/PEMF_Backend ; 0 = korumalı + dolu
-Kapı: tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
+Kapı: tools/ci/tests/test_C0_paket_sozlesmesi_TEK_TABLO.py
 """
 
 from __future__ import annotations
@@ -50,14 +50,16 @@ def _yollari_yukle(kok: Path) -> ModuleType:
 
 PY = _yollari_yukle(KOK)
 KORUMALI_PAKET: str = PY.KORUMALI_PAKET
-ILERI_KORUMALI_PAKET: str = PY.ILERI_KORUMALI_PAKET
+ESKI_KORUMALI_PAKET: str = PY.ESKI_KORUMALI_PAKET
 
-# Kaynak ağacında korumalı paketin dizini (depo köküne göre). C planında `backend/ai/src/pemf_ai`'ye taşınır; paket hedefi bu değerden
+# Kaynak ağacında korumalı paketin dizini (depo köküne göre; C9: eski adı `ai_hub`, kökteydi). Paket hedefi bu değerden
 # TÜRETİLMEZ (eskiden `os.path.relpath(root, project_path)` idi → kaynak taşınınca `_internal` yolu sessizce değişirdi).
-KORUMALI_KAYNAK = "ai_hub"
+KORUMALI_KAYNAK = "backend/ai/src/pemf_ai"
 # Model DÜZENİ ad alanı (`assets/models/ai_models/ai_hub/<modül>/…`, profil zipleri, `ai_models_sha256.json` anahtarları, D4.27 / Y369
-# tabloları). Kod paketinin adı değil VERİ ad alanıdır: Y2'de `KORUMALI_PAKET` `pemf_ai` olurken bu DEĞİŞMEZ (PLAN-C §b tablo #6).
-MODEL_DUZENI_ONEKI = "ai_hub"
+# tabloları). Kod paketinin adı değil VERİ ad alanıdır: C9'da `KORUMALI_PAKET` `pemf_ai` oldu, bu DEĞİŞMEDİ (PLAN-C §b tablo #6).
+MODEL_DUZENI_ONEKI: str = PY.MODEL_AD_ALANI
+# Korumalı paketin dizininde durup SEVK EDİLMEYEN kaynak klasörleri (git dışı test girdileri — PLAN-C §b K3).
+KORUMALI_SEVK_DISI = ("PEMF_AI_Test_Girdileri",)
 
 # Git'te İZLENEN girdiler: kaynak (depo köküne göre) → paket hedefi (`_internal`'a göre; '.' = `_internal` kökü). Yoksa derleme DURUR.
 ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (

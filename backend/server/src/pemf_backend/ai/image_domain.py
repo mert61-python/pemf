@@ -22,7 +22,7 @@ yanlışlıkla bloklamak da bir başarısızlıktır.
 SINIRI (dürüstlük): modalite denetimi AYNI modalitedeki iki modülü ayıramaz — petri kuyusu ile
 fantom fotoğrafı ikisi de `color`'dır (ölçüldü: petri achromatic=0.391, fantom 0.179). Onun için
 modül-özel geometri denetimi gerekir → 2026-08-06'da eklendi:
-`ai_hub/inference_petri_dish/plausibility.py` (petri yönü; fantom yönü zaten kapalıydı).
+`backend/ai/src/pemf_ai/inference_petri_dish/plausibility.py` (petri yönü; fantom yönü zaten kapalıydı).
 İKİ KATMAN BİRBİRİNİN YERİNE GEÇMEZ: CT kesitini modalite tutar, fantom fotoğrafını geometri.
 
 KAPATMA: `PEMF_AI_DOMAIN_GUARD=0` → denetim tamamen devre dışı (araştırma kaçış kapağı).
@@ -76,7 +76,7 @@ EXPECTED: dict[str, set[str]] = {
     # kapı boru hattından ÖNCE çalışır). STAINED bu iki uca AÇILDI; H&E'yi tutan İKİNCİ KATMAN ölçüldü: gerçek patoloji
     # 08a / 08b / 08c → fantom v3 `tumor_cluster_not_found` (sonuç YOK), petri plaka kipi `not_a_petri_plate`
     # (plausibility.evaluate_plate, fail-closed), tekil kip `yolo_no_well_detected`. `histopath` {STAINED} DEĞİŞMEDİ ve
-    # `_STAIN_RATIO` eşiği DEĞİŞMEDİ (patoloji ucunun ayrımı aynen). Kapı: tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py
+    # `_STAIN_RATIO` eşiği DEĞİŞMEDİ (patoloji ucunun ayrımı aynen). Kapı: backend/ai/tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py
     "em_fantom": {COLOR, STAINED},
     # DENETİM 2026-08-06 (YANLIŞ-POZİTİF): burası yalnız {COLOR} idi ve GERÇEK bir petri girdisini
     # reddediyordu — `06b_PetriKuyu_aruco.jpg` achromatic_ratio=0.9937 (sat_mean=0.0048) ile
@@ -266,7 +266,7 @@ def analyze(img: np.ndarray) -> tuple[str, dict]:
 # yükseğinin ×1,37 üstünde, en kötü sentetik termalin ×1,32 altında. Meşru termali bloklamamak için kararsız GEÇER (yukarıdaki
 # muhafazakârlık ilkesi); ama sonuç "girdi termal olarak doğrulanamadı" uyarısını taşır (`termal_girdi_dogrulamasi`).
 # SINIRI (dürüstlük): akromatik bir görüntü (white-hot termal ile CT / röntgen / gri fotoğraf) ayırt EDİLEMEZ → geçer, uyarılır.
-# Tek renkli düz görüntü bir palet noktasına oturabilir (kararsız sayılır: yayılım 0). Kapı: tests/test_termal_makullik_kapisi_SG_G4.py
+# Tek renkli düz görüntü bir palet noktasına oturabilir (kararsız sayılır: yayılım 0). Kapı: backend/ai/tests/test_termal_makullik_kapisi_SG_G4.py
 TERMAL_PALET = "termal_paleti"
 TERMAL_AKROMATIK = "akromatik"
 TERMAL_KARARSIZ = "kararsiz"
@@ -528,7 +528,7 @@ def termal_yon_notu(durum: str, olcum: dict) -> str | None:
 # mikroskopi 2 görüntü (aynı deney, faz-kontrast) ve türevleri; floresan ve çok yüksek büyütme
 # (izlenen kesitin 3× büyütmesi: orta 1,70 → REDDEDİLİR) ölçülmedi. Yanlış ret görülürse eşik ÖLÇÜMLE genişletilir; araştırma
 # kaçış kapağı PEMF_AI_DOMAIN_GUARD=0. CPN'in `n_cells == 0` uyarısı İKİNCİ katman olarak kalır. Kapı:
-# tests/test_TD11_scratch_mikroskopi_makullik_kapisi_Y150.py
+# backend/ai/tests/test_TD11_scratch_mikroskopi_makullik_kapisi_Y150.py
 SCRATCH_MIKROSKOPI = "mikroskopi"
 SCRATCH_UYUMSUZ = "uyumsuz"
 
@@ -688,6 +688,6 @@ termal_tablosunu_isit()
 def denetlenir_mi(label: str) -> bool:
     """`check` bu etiket için bir kural UYGULAR mı (kapı açık + termal / scratch makullik kapısı ya da `EXPECTED` kuralı).
 
-    İG-5.57 (D67): `ai_service._kapi` kapının çözücüsü (cv2) girdiyi OKUYAMADIĞINDA buna bakar — kuralı olan etikette analiz
+    İG-5.57 (D67): `pemf_ai_service._kapi` kapının çözücüsü (cv2) girdiyi OKUYAMADIĞINDA buna bakar — kuralı olan etikette analiz
     REDDEDİLİR (A-24), kuralsız etikette uç kendi decode davranışını korur. Dallar `check` ile AYNI olmalı."""
     return guard_enabled() and (label in ("thermal", "scratch") or bool(EXPECTED.get(label)))

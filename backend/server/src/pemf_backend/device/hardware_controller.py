@@ -25,7 +25,7 @@ from pemf_backend.device.stm32_transport import STM_PAKET_BOBIN_SAYISI, STM_PAKE
 #: daha geniş olabilir ve fazla alanlar sıfır gider. Ama topolojiden BÜYÜK olamaz: olursa
 #: `_send_stm_manual_update` var olmayan bir `coils_state` girdisi arar.
 #: Kaynak sözleşmesi: `pemf_backend.device.live_state.STM_COIL_IDS` ile aynı kapsam.
-#: Kapı: tests/test_bobin_topolojisi.py
+#: Kapı: backend/server/tests/test_bobin_topolojisi.py
 STM_BOBIN_SAYISI = 7
 
 #: Süre VERİLMEDEN başlatılan bir bobinin yazılım deadline'ı (dakika).
@@ -564,7 +564,7 @@ class HardwareController:
         # ⚠️ START yolunda donus BILEREK degismedi (True): state atomik uygulandi ve keep-alive
         # her turda tam durumu zaten tazeler; False donmek yukaridaki normalize dalinin
         # "parametre reddedildi, state DEGISMEDI" anlamiyla "gecici kuyruk dolulugu"nu
-        # karistirirdi. Kilit: tests/test_session_stop_dogrulama.py (karsit-kanit dahil).
+        # karistirirdi. Kilit: backend/server/tests/test_session_stop_dogrulama.py (karsit-kanit dahil).
         if not start:
             # D1.53: 0 Hz isteğinde STOP gönderildi ama istenen START YAPILMADI → False.
             return False if _sifir_hz_durdurma else bool(_kuyruga_verildi)

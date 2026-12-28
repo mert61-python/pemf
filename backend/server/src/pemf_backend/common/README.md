@@ -11,14 +11,16 @@ Backend'in her yerinden kullanılan bağımsız yardımcılar: yollar, ayar birl
 | `production_config_manager.py` | **`ProductionConfigManager`** singleton — bundled+kullanıcı JSON config birleştir (şifreli değerler, noktalı-anahtar get/set) |
 | `gizli_surec.py` | **Konsol penceresi AÇMADAN alt-süreç başlatma** TEK KAYNAK (`calistir` / `baslat`) — konsolsuz backend'ten spawn'da siyah pencere sızmasını önler; `creationflags` EZER (ek bayrak `bayraklar()`a EKLENİR, ayrıca verilmez) |
 | `turkce_metin.py` | **Türkçe metin yardımcıları** — `arama_katla()` aksan-KORUYAN arama katlaması (yalnız `İ→i` / `I→ı` + NFC; `Şirin`≠`Sirin`, yanlış-hasta riskini önler — mobil ile bit-aynı) + `sayiya_cevir()` Türkçe ondalık-virgül toleranslı sayı ayrıştırma (`"3,5"`→`3.5`; float() ValueError→sessiz varsayılan-kilo→yanlış-doz kategorisini önler). Yaprak modül (stdlib + unicodedata) |
+| `user_errors.py` | Kullanıcının çözebileceği hataları tanır (model kurulu değil, dosya bozuk ya da çok büyük, disk dolu) ve nedenini söyler |
 | `runtime_guards.py` | **Çalışma-anı davranış kilitleri** — `pip_kurulumunu_yasakla()` sevk edilen EXE'nin kendine `pip install` denemesini engeller (ultralytics her AI modelinde `onnxruntime`'ı EKSİK sanıp `PEMF_Backend.exe -m pip install …` çalıştırıyordu). Üç zararı keser: yanıltıcı kırmızı log, model başına ~2,9 sn israf (3,975 s→1,069 s), istenmeyen internet erişimi. `kurulum_yasagi_etkin_mi()` durum sorgusu (DENETİM 2026-08-28 #10) |
 | `alt_surec.py` | Yardımcı süreç başlatıcısı; canlı alan ve modüller ortak kullanır |
 | `ceviri.py` | Sunucu iletilerinin Türkçe / İngilizce karşılığı |
 | `dongu_disi_yazim.py` | Kayıt yazarken ana döngüyü dondurmaz |
+| `export_format.py` | Dışa aktarılan dosyanın biçimi: CSV ayracı / ondalığı rapor diline göre, dosya adında hayvan ve tarih |
 | `paket_yollari.py` | Kurulu paketin içindeki yolların tek tablosu |
 
 ## ⚠️ Dikkat
-- `stm32_protocol_limits.py` = **güvenlik-limitlerinin kaynağı**. Değerleri zayıflatma; testleri `tests/test_stm32_protocol_limits.py`.
+- `stm32_protocol_limits.py` = **güvenlik-limitlerinin kaynağı**. Değerleri zayıflatma; testleri `backend/server/tests/test_stm32_protocol_limits.py`.
 - `model_downloader.py` **offline-only** — internetten model çekmez (gömülü/kopyalı olmalı).
 - `secrets_manager.py` tek sır-noktasıdır; yeni sırları buradan ekle (dağınık keyring/env değil).
 - `surum_uyumu.py` = **firmware-uyum kapısı**; "bağlı" ≠ "uyumlu", uyumsuzda seans 409 döner. Kapıyı zayıflatma/atlama.

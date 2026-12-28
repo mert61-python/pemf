@@ -6,7 +6,7 @@
  * çiziliyordu (ölçüm yoksa "—"); `measuredFields`'te `currentA` olan bobinde sayı görünüyordu (TD5 öncesi yüzen girişte 10–115 A).
  * SÖZLEŞME: tek bayrak backend'de (`device/akim_olcumu.py` → anlık görüntü `akimOlcumu`, varsayılan false). Arayüz akım satırını /
  * sütununu YALNIZ `akimOlcumu === true` iken çizer; alanı göndermeyen eski backend → gizli. "Anlık Güç" A-64 gereği kalıcı gizli.
- * Açıkken TD5 yolu aynen (karşıt testler). Backend kapısı: tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py.
+ * Açıkken TD5 yolu aynen (karşıt testler). Backend kapısı: backend/server/tests/test_CH4_akim_sensoru_TUMDEN_KAPALI_Y154.py.
  * ⚠️ MUTASYON: `akimOlcumuAcik` hep true dönerse ya da ekranlardan biri bayrağı okumazsa KIRMIZI.
  */
 jest.mock("@/services/apiClient", () => ({

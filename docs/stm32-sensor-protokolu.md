@@ -105,7 +105,7 @@ kırpılmaz, **sarar**. 6 mT'lik gerçek bir alan küçük ya da negatif bir say
 Sarmayı yazılımdan tespit etmek **mümkün değildir** — `S=1` bayrağı bile yakalayamaz, çünkü
 sarmış ham değer küçüktür. **Tek savunma yeterli aralıktır.**
 
-Kapılar: `tests/test_stm_sensor_firmware.py::test_KRITIK_olcum_araligi_SAHIBIN_BANDINI_KAPSAR`
+Kapılar: `firmware/tests/test_stm_sensor_firmware.py::test_KRITIK_olcum_araligi_SAHIBIN_BANDINI_KAPSAR`
 (fiziğin kapısı) + `..._olcek_sabitleri_ADAFRUIT_TABLOSU_ile_AYNI` (ayar↔ölçek tutarlılığı).
 İkisi birlikte "tutarlı ama yetersiz" ayarı da yakalar.
 
@@ -160,7 +160,7 @@ bobinler kesilir. Bu yüzden:
 - dönüşüm süresi **damgalanır**, `HAL_Delay` bu dosyada **hiç yoktur**,
 - her bayrak beklemesi **çevrim bütçelidir** (`I2C_SPIN_BUTCESI`) — sonsuz döngü imkânsız.
 
-Kapı: `tests/test_stm_sensor_firmware.py`.
+Kapı: `firmware/tests/test_stm_sensor_firmware.py`.
 
 ## 7. İlgili dosyalar
 

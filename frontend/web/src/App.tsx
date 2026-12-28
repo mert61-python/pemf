@@ -51,7 +51,7 @@ export default function App() {
                 <Route path="/sifre-sifirla" element={<ResetPassword />} />
                 {/* Masaüstü uygulamasının hesap bağlantıları (launcher/app/ui/index.html `WEB + "…"`).
                     2026-09-07: `/register` ve `/forgot` sitede YOKTU → "Sayfa bulunamadı". Sahadaki
-                    uygulamalar bu yolları kullanıyor; kaldırılamaz. Kapı: tests/test_launcher_site_yol_sozlesmesi.py */}
+                    uygulamalar bu yolları kullanıyor; kaldırılamaz. Kapı: launcher/tests/test_launcher_site_yol_sozlesmesi.py */}
                 <Route path="/register" element={<AuthRoute kind="register" />} />
                 <Route path="/kayit" element={<AuthRoute kind="register" />} />
                 <Route path="/login" element={<AuthRoute kind="login" />} />

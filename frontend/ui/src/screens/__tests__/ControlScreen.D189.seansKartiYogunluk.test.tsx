@@ -8,7 +8,7 @@
  * AI Pro'da kart (Kontrol açılışta `/session/active` okur, AI seansında `intensity` yok) "YOĞUNLUK (kayıt) 0 mT" yazıyordu.
  *
  * Veri ELLE YAZILMADI: `/session/active` yanıtı ve WS `activeTreatment` `__fixtures__/kayitGorunumu.D189.json`dan (GERÇEK
- * backend; bayatlık kapısı `tests/test_D189_…`). GERÇEK: `ControlScreen`, `useSessionControl`, `apiClient`,
+ * backend; bayatlık kapısı `backend/server/tests/test_D189_…`). GERÇEK: `ControlScreen`, `useSessionControl`, `apiClient`,
  * `SessionProgressCard`; sahte olan `fetch` ve bağlamlar.
  * ⚠️ MUTASYON: kart yeniden yalnız yerel kopyaya bağlanırsa ya da duty temsili geçirilmezse KIRMIZI.
  */

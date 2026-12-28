@@ -7,7 +7,7 @@
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: backend kilitli DB'de notu yazamadığı hâlde `200 success` dönüyordu → ekran "kaydedildi" sanıp kapanıyor,
  * not SESSİZCE kayboluyordu (gerçek 5,7 sn'lik kilitle ölçüldü). `/session/notes` yanıtı GERÇEK backend'den üretilen
- * fikstürdür (`tests/test_gozlem_notu_YAZILAMAZSA_basari_DONMEZ_D215.py`, GERÇEK yazma kilidi altında GERÇEK uç) — jest
+ * fikstürdür (`backend/server/tests/test_gozlem_notu_YAZILAMAZSA_basari_DONMEZ_D215.py`, GERÇEK yazma kilidi altında GERÇEK uç) — jest
  * Python koşturamaz; fikstür bayatlarsa o kapı KIRMIZI.
  * GERÇEK: ObservationNotesModal, apiClient. Sahte: fetch (ağ sınırı), güvenli alan kancası, `window.alert` (yakalanır).
  */

@@ -52,7 +52,7 @@ def muhur_env(monkeypatch):
     monkeypatch.setitem(hedef.SAGLAYICILAR, "sahte", _Sahte())
     # Araştırma modelleriyle SÜRÜŞ bayrağı (2026-09-09): bu dosya mühür/akış sözleşmesini
     # ölçüyor, tezgâh kapısını değil → bayrak AÇIK. Kapının kendisi
-    # tests/test_ai_pro_arastirma_bayragi.py içinde ölçülür.
+    # backend/server/tests/test_ai_pro_arastirma_bayragi.py içinde ölçülür.
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
 
     snap_cache = dict(air._ai_organ_cache)

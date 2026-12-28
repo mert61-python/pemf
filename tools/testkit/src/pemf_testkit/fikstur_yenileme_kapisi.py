@@ -12,7 +12,7 @@ alınır. Oturum sonunda koşuda BAŞARISIZ / HATA / ATLANAN ya da SEÇİLMEYEN 
 fotoğraftaki hâline GERİ DÖNER (yeni oluşanlar silinir) ve koşu KIRMIZI biter. Böylece yenileme ancak dosyanın tamamı (ya da
 seçilen dosyaların tamamı) yeşilken kalıcı olur. Yenileme istenmeyen koşuda hiçbir şey yapmaz.
 
-Kurulum: `tools/testkit/src/pemf_testkit/plugin.py` `pytest_configure` içinde `kur(config)`. Kapı: tests/test_fikstur_yenilemesi_YALNIZ_yesil_kosuda_SA25.py
+Kurulum: `tools/testkit/src/pemf_testkit/plugin.py` `pytest_configure` içinde `kur(config)`. Kapı: tools/ci/tests/test_fikstur_yenilemesi_YALNIZ_yesil_kosuda_SA25.py
 """
 
 from __future__ import annotations

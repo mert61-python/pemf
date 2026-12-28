@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""ai_service SCRATCH smoke istegi — HOST'tan calisir (GPU imaj dogrulamasi).
+"""pemf_ai_service SCRATCH smoke istegi — HOST'tan calisir (GPU imaj dogrulamasi).
 
 GERCEK CONTROL-24H TIF'ini http://127.0.0.1:18100/infer/scratch'e explain=true
 multipart POST eder; kapanma metriklerini SAHIP REFERANSLARIYLA toleransli
@@ -10,7 +10,7 @@ Basari: 'SCRATCH-SMOKE-OK device=...'.
 D5.38 (B-10.214): referans eskiden SABIT 428 um idi — 2026-09-09'da gap ekseni duzeltilince test referansi 240,8 um oldu,
 bu betik eski degerde kaldi (dogru calisan imaji "gap sapti" diye REDDEDERDI). Artik `REFERANS_24H`,
 `tests/test_scratch_gercek_model.REFERANSLAR["12b_YaraKapanma_24H.tif"]` ile BIREBIR ayni olmak zorunda
-(kapi: `tests/test_scratch_smoke_referansi_TEK_KAYNAK_D5_38.py`). Is `main()`de: ice aktarmak istek ATMAZ.
+(kapi: `tools/dev/tests/test_scratch_smoke_referansi_TEK_KAYNAK_D5_38.py`). Is `main()`de: ice aktarmak istek ATMAZ.
 """
 
 import base64
@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-TIF = KOK / "ai_hub" / "PEMF_AI_Test_Girdileri" / "12b_YaraKapanma_24H.tif"
+TIF = KOK / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri" / "12b_YaraKapanma_24H.tif"
 
 #: 24H CONTROL TIF sahip referansi (4x objektif, pixel_mm=0.0016, scratch_yonu='dikey') — TEK KAYNAK testteki REFERANSLAR.
 REFERANS_24H = {"n_cells": 2083, "closure_pct": 29.36, "mean_gap_um": 240.8}

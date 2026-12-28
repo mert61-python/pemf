@@ -96,7 +96,7 @@ BORC_TAVANI: int = max(0, _sayi("PEMF_JETON_BORC_TAVANI", 300))
 
 # ⚠️ TEK KAYNAK EŞLEŞMESİ: bu tablo `frontend/web/src/config.ts::JETON.maliyet` ile BİREBİR
 # aynı olmalıdır — kullanıcı sitede "1 jeton" okuyup cihazda 3 harcarsa güven biter.
-# `tests/test_jeton_yoneticisi.py::test_KARSIT_KANIT_maliyet_tablosu_WEB_ile_AYNI` kilitler.
+# `backend/server/tests/test_jeton_yoneticisi.py::test_KARSIT_KANIT_maliyet_tablosu_WEB_ile_AYNI` kilitler.
 MALIYET: dict[str, int] = {
     "goruntu": 1,
     "ses": 1,
@@ -247,7 +247,7 @@ def sonuc_izle(fn):
 # döner, `izin()`e HİÇ gelmez. Eskiden burada `GUVENLIK_YOLLARI` ({"seans_baslat", "acil_durdur", …}) kümesi vardı ve
 # `izin()`in başında kontrol ediliyordu; ama `izin()`e yalnız MALIYET anahtarları geldiği için üretimde HİÇ eşleşmiyordu
 # (96 rotada kesişim ∅) — testler ölü değeri koruyordu. Küme kaldırıldı; kapı
-# `tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py` (gerçek karar, uygulamanın TÜM rotaları).
+# `backend/server/tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py` (gerçek karar, uygulamanın TÜM rotaları).
 
 
 def _yetersiz_mesaj() -> str:
@@ -477,7 +477,7 @@ def _jwt_sahip(token: str) -> str | None:
     ⚠️ D4.23 eki: çevrimdışı defter CİHAZ-GENELİ ve uzlaştırma "bağlantı döndü" anındaki isteğin jetonuyla (`auth.uid()`)
     gönderiyordu → aynı cihazda iki hesap varsa A'nın çevrimdışı analizleri B'nin bakiyesinden düşerdi. Kayıt artık tüketenin
     özetini taşır; uzlaştırma ve `bekleyen` sayımı yalnız o kullanıcının kayıtlarına bakar.
-    Kapı: tests/test_jeton_uzlastirma_YALNIZ_TUKETEN_kullaniciya_D423b.py"""
+    Kapı: backend/server/tests/test_jeton_uzlastirma_YALNIZ_TUKETEN_kullaniciya_D423b.py"""
     try:
         govde = (token or "").split(".")[1]
         sub = str(json.loads(base64.urlsafe_b64decode(govde + "=" * (-len(govde) % 4))).get("sub") or "")
@@ -791,7 +791,7 @@ def _bearer_token(request: Request) -> str:
 #   hazirlik (GET)      → self-test/envanter okuma; `_islem_turu` HTTP metodunu görmediği için
 #                         listeye alınmazsa "goruntu" (1 jeton) sınıfına düşerdi
 # ⚠️ 2026-09-08: bu listede `/api/ai/pro/frame` yazıyordu — BÖYLE BİR ROTA HİÇ OLMADI. Gerçek uç
-# `/api/ai/ai_pro/frame` (ai_router.py'deki `@ai_router.post` rotası, tests/test_route_contract.py) → eşleşme tutmuyor,
+# `/api/ai/ai_pro/frame` (ai_router.py'deki `@ai_router.post` rotası, backend/server/tests/test_route_contract.py) → eşleşme tutmuyor,
 # her kare "goruntu" sınıfına düşüyordu. FREE_MODE=true bunu gizliyordu; ücretlendirme açılsaydı
 # 5 jetonluk seans kare başına ücretlenirdi. Ölü girdi düzeltildi (test de gerçek yola pinlendi).
 _SERBEST_AI_UCLARI: frozenset = frozenset(
@@ -808,6 +808,8 @@ _SERBEST_AI_UCLARI: frozenset = frozenset(
         "/api/ai/pro/hazirlik/baslat",
         "/api/ai/pro/hazirlik/durdur",
         "/api/ai/hazirlik",
+        # DS-13 (K-b40): yara modelini ISITIR (modül açılınca), analiz DEĞİL — ücret analizin kendisinde alınır.
+        "/api/ai/vision/scratch/isit",
         # KD · Y260: kabin kalibrasyonu KURULUM adımıdır (analiz değil, bobin sürmez) — ücretlenmez.
         "/api/ai/pro/kalibrasyon",
         "/api/ai/pro/kalibrasyon/kare",
@@ -1257,7 +1259,7 @@ async def _istemci_koptu_mu(request: Request) -> bool:
     `@app.middleware("http")` (BaseHTTPMiddleware — api_server'da üç tane) iç uygulamaya verdiği `receive`'i görev grubuyla
     sardığı için o yoklama her zaman boş döner → kopan istemci de jeton ödüyordu (ASGI katında ölçüldü). Kısa ve SINIRLI bir
     gerçek bekleme ara katmanlardan geçer: uvicorn kopmuş bağlantıda `http.disconnect`ı beklemeden verir.
-    Kapı: tests/test_jeton_KOPAN_istemci_ARA_KATMAN_arkasinda_DUSMEZ_SGI_2_4.py"""
+    Kapı: backend/server/tests/test_jeton_KOPAN_istemci_ARA_KATMAN_arkasinda_DUSMEZ_SGI_2_4.py"""
     if await request.is_disconnected():
         return True
     import anyio

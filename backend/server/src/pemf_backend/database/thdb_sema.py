@@ -15,14 +15,14 @@ sonraki acilis BOS bir veritabani yaratiyor ve klinik gecmisi BOS goruyordu. Bu 
     rollback'le korur. ⚠️ D6.61 (B-3.80, OLCULDU): kurucu ONCE `_init_database` → `_semayi_kur` kosar; kolon
     gocleri (`_safe_add_column` = ALTER TABLE ADD COLUMN) bu yedekten ONCE calisir ve geri alinmaz — eklemeli +
     idempotent olduklari icin veri kaybettirmez. `pre_migration_*` yedegi ancak SONRA ve yalniz surum < TARGET
-    iken alinir, yani goc SONRASI semayi tasir. Kapi: tests/test_goc_yedegi_KOLON_gocunden_SONRA_belge_GERCEK_D6_61.py
+    iken alinir, yani goc SONRASI semayi tasir. Kapi: backend/server/tests/test_goc_yedegi_KOLON_gocunden_SONRA_belge_GERCEK_D6_61.py
 Kapilar (D2.02, 2026-10-06'da OLCULDU — eski satir "10 yarim-goc testi" diyordu; 10'un 4'u
 sqlcipher3 YOKSA ATLANIR, `test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR` tedavi delegasyonuna KORDU:
 delege `pass` / kurucudaki cagri yorumda / yanlis DB yolu — ucunde de YESIL):
   · delegasyon (bu dosyadaki cagri + tedavi kurucusundaki cagri + `self.db_path`):
-    tests/test_goc_yarim_kalirsa_db_kaybolmaz.py::test_KRITIK_tedavi_DB_kurucusu_yarim_gocu_KENDI_yolunda_TOPARLAR
+    backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py::test_KRITIK_tedavi_DB_kurucusu_yarim_gocu_KENDI_yolunda_TOPARLAR
     (davranis, sqlcipher3 GEREKTIRMEZ) + ::test_KRITIK_HER_IKI_goc_yolu_da_KORUNUYOR (AST) +
-    tests/test_duz_metin_yedek_bayragi_tek_ad.py::test_KRITIK_tedavi_yolu_ORTAK_goce_DELEGE_eder (AST).
+    backend/server/tests/test_duz_metin_yedek_bayragi_tek_ad.py::test_KRITIK_tedavi_yolu_ORTAK_goce_DELEGE_eder (AST).
   · yarim-goc davranisi (geri alma / toparlama / gecici kilit): ayni dosyanin 4 davranis testi
     sqlcipher3 ISTER. 48 urun senaryosu (tools/dev/urun_senaryolari.py) yalniz donmus EXE'de, elle.
 
@@ -65,9 +65,9 @@ class SemaKarisimi:
         ⚠️ NEDEN BIRLESTIRILDI: bu kopya, TEK bir oturumda UC ayri yerden ayristigi olculen
         kuyrugun sahibiydi (bayrak adi · ACL fail-open · log seviyesi) ve ayrismalarin hicbiri
         denetimde gorunmuyordu. Dorduncusu kacinilmazdi. Kendi kopyanizi YAZMAYIN.
-        Kapilar: tests/test_goc_yarim_kalirsa_db_kaybolmaz.py (delegasyon: davranis + AST) ·
-                 tests/test_at_rest_encryption_rollout.py (sqlcipher3 ISTER) ·
-                 tests/test_escrow_acl_dusunce_fail_closed.py
+        Kapilar: backend/server/tests/test_goc_yarim_kalirsa_db_kaybolmaz.py (delegasyon: davranis + AST) ·
+                 backend/server/tests/test_at_rest_encryption_rollout.py (sqlcipher3 ISTER) ·
+                 backend/server/tests/test_escrow_acl_dusunce_fail_closed.py
         """
         from pemf_backend.database.sqlcipher_util import migrate_to_encrypted_if_needed
 
@@ -80,7 +80,7 @@ class SemaKarisimi:
 
         ⚠️ D2.24 (B-3.81 · Y9): BAŞKA her `OperationalError` (kilit, G-Ç, disk dolu) WARNING ile loglanır ve
         YÜKSELİR — açılış görünür biçimde durur (DB'siz kısıtlı kip; dosyaya dokunulmaz). Eskiden hepsi yutuluyordu.
-        Kapı: tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py (gerçek yazma kilidiyle)."""
+        Kapı: backend/server/tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py (gerçek yazma kilidiyle)."""
         try:
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column_def}")
             if log_msg:
@@ -223,7 +223,7 @@ class SemaKarisimi:
         # Hekimin onay/ret kararı ve ret gerekçesi METNİ burada (şifreli DB'nin kendi tablosu). `session_events` izi METİNSİZ
         # kalır (yalnız `gerekce_var`) — gerekçe hasta/sahip adı, klinik bulgu taşıyabilir (Y114 deseni). Hasta bağı opak
         # `patient_uuid`; ad YAZILMAZ. Anonimleştirme (A-06 / Y125) metne ulaşır, hekim atfı kalır (A-27).
-        # Kapı: tests/test_ai_pro_red_gerekcesi_KARAR_TABLOSUNDA_Y119.py
+        # Kapı: backend/server/tests/test_ai_pro_red_gerekcesi_KARAR_TABLOSUNDA_Y119.py
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS ai_pro_kararlari (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -509,7 +509,7 @@ class SemaKarisimi:
         # ⚠️ D2-1.11 (2-D incelemesi · Y100): `<db>.rollback.tmp` YALNIZ yarıda kalan geri almanın imzasıdır (başarılı yolda canlı ada
         # taşınır, istisna yolunda silinir). Kenara alma ile yerine koyma arasında süreç ölürse bu açılış ana dosyayı WAL'SİZ açar:
         # checkpoint edilmemiş son seanslar kenardaki `-wal.rollback-*`te kalır, eskiden HİÇ söylenmiyordu (ölçüldü). Dosyalara dokunulmaz
-        # (S-D.5: elle). Kapı: tests/test_goc_geri_almasi_YARIDA_kaldiysa_acilis_SOYLER_D2_1_11.py
+        # (S-D.5: elle). Kapı: backend/server/tests/test_goc_geri_almasi_YARIDA_kaldiysa_acilis_SOYLER_D2_1_11.py
         _yarim = str(self.db_path) + ".rollback.tmp"
         if os.path.exists(_yarim):
             _ad = os.path.basename(str(self.db_path))
@@ -622,12 +622,12 @@ class SemaKarisimi:
                 # (sqlcipher_util'daki dogrulanmis desenin aynisi).
                 # ⚠️ DENETİM 2026-08-17: burada `self.db_path + _sfx` yazıyordu ve `self.db_path` bir `Path` → `TypeError`;
                 # ifade dosya işlemine HİÇ ulaşmıyordu → koruma ölü koddu. Doğru kardeş desen: `security/auth_db.py` →
-                # `Path(str(...) + _sfx)`. Kilit: `tests/test_rollback_wal_temizligi.py`.
+                # `Path(str(...) + _sfx)`. Kilit: `backend/server/tests/test_rollback_wal_temizligi.py`.
                 # ⚠️ Y100 (sahip · O-A2-3.1): yan dosyalar SİLİNMEZ, KENARA adlandırılır (`<db>-wal.rollback-<damga>`): kapanış
                 # checkpoint'i düşmüşse `-wal` canlı DB'nin SON çerçevelerini taşır. Eskiden burada siliniyordu; ardından yerine
                 # koyma (`os.replace`) düşerse (AV / yedekleyici tutamağı) canlı DB son seanslarını YİTİRİYORDU (ölçüldü).
                 # Kenara alma düşerse geri alma YAPILMAZ (canlı DB + WAL olduğu gibi kalır); yerine koyma düşerse kenara
-                # alınanlar GERİ KONUR. Kapı: tests/test_goc_rollback_WAL_SHM_KENARA_alinir_Y100.py
+                # alınanlar GERİ KONUR. Kapı: backend/server/tests/test_goc_rollback_WAL_SHM_KENARA_alinir_Y100.py
                 _damga = datetime.now().strftime("%Y%m%d_%H%M%S")
                 _kenarda = []
                 try:

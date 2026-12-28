@@ -2854,7 +2854,7 @@
     },
     {
      "metin": "Sistem Hazır",
-     "gerekce": "TR KALDIRILDI — UX-101 (G5-K) eski 'Sistem Hazır' rozetini 'Cihaza bağlı değil' / B2 cihaz özetine çevirdi; INC-A-40 BS-2 (R4a-9, Y668) ölü ana.sistemHazir silindi. Bilinçli kaldırma, gerileme değil (ölü anahtar kapısı tests/test_INC_A40_ana_OLU_anahtar_YOK.py)",
+     "gerekce": "TR KALDIRILDI — UX-101 (G5-K) eski 'Sistem Hazır' rozetini 'Cihaza bağlı değil' / B2 cihaz özetine çevirdi; INC-A-40 BS-2 (R4a-9, Y668) ölü ana.sistemHazir silindi. Bilinçli kaldırma, gerileme değil (ölü anahtar kapısı frontend/ui/tests/test_INC_A40_ana_OLU_anahtar_YOK.py)",
      "turler": [
       "jsx-ifade"
      ]
@@ -6387,7 +6387,43 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Veri bulunamadi",
+     "sonra": [
+      "gecmis.csv.veriYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV metni Türkçe harfle"
+    },
+    {
+     "once": "Baslangic",
+     "sonra": [
+      "gecmis.csv.baslangic"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Bitis",
+     "sonra": [
+      "gecmis.csv.bitis"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Donanim",
+     "sonra": [
+      "gecmis.csv.donanim"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Ornek",
+     "sonra": [
+      "gecmis.csv.ornek"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/api/modul_router.py": {
@@ -6519,7 +6555,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Saklama süresi 0–36500 gün aralığında olmalı.",
+     "sonra": [
+      "sistem.hata.saklamaSabit"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-10 (Y549, sahip): saklama süresi SABİT 5 yıl, aralık seçimi kalktı (2.4.4)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/api/update_router.py": {
@@ -7154,6 +7198,13 @@
      "turler": [
       "donus"
      ]
+    },
+    {
+     "metin": "seans son görülme anı yazılamadı",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -7458,6 +7509,55 @@
      "sonra": [
       "yedek.uyari.kartAktarilamadi"
      ]
+    },
+    {
+     "once": " ⚠️ Bu bobinin STOP'u DOĞRULANAMADI.",
+     "sonra": [
+      "bildirim.stopDogrulanamadiEk"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "⚠️ Bu bobinin STOP'u DOĞRULANAMADI.",
+     "sonra": [
+      "bildirim.stopDogrulanamadiEk"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "STM32 watchdog zaman aşımı",
+     "sonra": [
+      "bildirim.mandalStmWatchdog"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "⚠️ STM32 watchdog zaman aşımı — seans güvenlik için durduruldu",
+     "sonra": [
+      "bildirim.stmWatchdogSeansDurdu"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "⚠️ STM32 watchdog zaman aşımı — bobin çıkışları durduruldu (aktif seans yoktu)",
+     "sonra": [
+      "bildirim.stmWatchdogSeanssiz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (kart bilgisayardan sinyal alamadı, 2.4.4)"
+    },
+    {
+     "once": "{{neden}}. Sürülen bobinlerin STOP'u DOĞRULANAMADI — HÂLÂ ÇALIŞIYOR olabilirler. ACİL DURDUR'a basın ya da cihazın fiziksel güç düğmesini kullanın.",
+     "sonra": [
+      "seans.hata.stopDogrulanamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (arayüzün sade dili, 2.4.4)"
+    },
+    {
+     "once": "0 Hz seans isteği (A-05) — mandallıyken",
+     "sonra": [
+      "bildirim.kaynak.sifirHz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (mandal → kilit, iç kod yok; 2.4.4)"
     }
    ],
    "not": ""
@@ -7859,6 +7959,34 @@
      "turler": [
       "cagri"
      ]
+    },
+    {
+     "metin": "Şu değerler olamaz:",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "sayı değil",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "dizgi"
+     ]
+    },
+    {
+     "metin": "({{deger1}}–{{deger2}} olmalı)",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "dizgi"
+     ]
+    },
+    {
+     "metin": ". Düzeltip yeniden değerlendirin.",
+     "gerekce": "mikroservis ortak yaprak modül (docker/Dockerfile.ai imajına yalnız bu üç utils dosyası girer; katalog / ceviri YOK) — Türkçe kaynak sabit; gömülü yolda backend aynı metni katalogdan istek dilinde üretir (eşlik testi) · BG57 (2.4.4): olmaz sayı reddi",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -7893,16 +8021,16 @@
    "muaf": [
     {
      "metin": "Görüntü çok büyük (base64 girdi > {{deger1}} MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
      "metin": "Görüntü çok büyük (> {{deger1}} MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7914,9 +8042,9 @@
     },
     {
      "metin": "Görüntü çözünürlüğü çok yüksek ({{_w}}x{{_h}}px > {{deger3}}MP sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -7928,9 +8056,9 @@
     },
     {
      "metin": "Geçersiz görüntü verisi. Alınan boyut: {{deger1}} bytes.",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -8019,6 +8147,13 @@
     },
     {
      "metin": "AI Loop iteration error: %s",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "AI Pro konum bekcisi tur hatasi",
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"
@@ -8124,9 +8259,9 @@
     },
     {
      "metin": "Ses dosyası çok büyük (> 25 MB sınırı).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -8138,16 +8273,16 @@
     },
     {
      "metin": "Ses verisi boş/çok küçük ({{deger1}} bytes).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
      "metin": "Ses çözümlenemedi (desteklenmeyen format?).",
-     "gerekce": "iç istisna iletisi — `_ai_fail` ham hatayı istemciye SIZDIRMAZ (yalnız günlük)",
+     "gerekce": "iç istisna iletisi — yalnız günlük; kullanıcı `user_errors.as_http` ile katalogdaki «dosya çok büyük / bozuk» iletisini görür (BG58)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -8228,6 +8363,13 @@
       "ai.pro.hata.kediSurusKapali"
      ],
      "gerekce": "INC-D-79 (Y723): menüde \"Kontrol\" yok — hekimde Seans, araştırmada Deney (AI Pro); yalnız yol ifadesi, anlam AYNEN; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Yara kapanma modeli bu kurulumda hazır değil — GPU AI servisi ya da model paketi gerekli.",
+     "sonra": [
+      "ai.hata.scratchKurulum"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG58 (2.4.4): kullanıcıya ne yapacağını söyler"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (dilim: PDF başlık/bilgi/altbilgi · AI sonuç metni) — dosyanın kalanı bekliyor"
@@ -8407,7 +8549,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Elektrik Kesintisi",
+     "sonra": [
+      "seans.durum.aborted_due_to_power"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG79 · Y777 (2): yarıda kalan seansın durumu «Yarıda Kesildi» (2.4.4)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/ai/panel_yayin.py": {
@@ -8463,7 +8613,7 @@
    "kritik": true,
    "muaf": [
     {
-     "metin": "ACİL DURDURMA MANDALLI — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
+     "metin": "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi. Bobinleri kontrol edin, ekrandaki 'Kilidi aç' ile kilidi kaldırın ve başlatmayı yeniden verin.",
      "gerekce": "ACİL DURDUR / başlatma kapısı metin SABİTİ: Türkçe kaynakta KALIR (fail-safe yedek + mandal EYLEM metni donmuş); gösterim katalogdan istek dilinde üretilir (eşlik testi)",
      "turler": [
       "sabit"
@@ -8526,6 +8676,13 @@
       "estop.mandalMesaji"
      ],
      "gerekce": "TR DEĞİŞTİ — UX-011 ([Kilidi aç] adı; fail-safe sabit katalogla AYNI; R243 D:G5-S)"
+    },
+    {
+     "once": "Mandal dosyası yazılamadı{{yer}} — yeniden başlatmada mandal {{sonuc}}; dosya iznini düzeltin.",
+     "sonra": [
+      "estop.yazimYazilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — DS-04 (mandal → kilit, 2.4.4)"
     }
    ],
    "not": ""
@@ -11069,8 +11226,15 @@
      ]
     },
     {
-     "metin": "Seans PII maskeleme suresi (gun); 0 = kapali",
+     "metin": "Seans PII maskeleme suresi (gun); SABIT 5 yil",
      "gerekce": "sistem ayarı açıklaması — DB'ye yazılan veri; ekranda gösterilmez",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Seans PII maskeleme suresi (gun); 0 = kapali",
+     "gerekce": "taban metni — sistem ayarı açıklaması (DB'ye yazılan veri; ekranda gösterilmez); DS-10 (Y549) süreyi SABİT yaptı, kaynaktaki metin yukarıdaki satır",
      "turler": [
       "cagri"
      ]
@@ -11654,9 +11818,9 @@
     },
     {
      "metin": "Disk free space critical: {{deger1}}MB < {{deger2}}MB",
-     "gerekce": "iç istisna iletisi — çağıran günlüğe yazar / genel 500 döner; DB açılış nedeninde operatöre YALNIZ istisna sınıf adı gider (`headless_core.db_acilis_metni`)",
+     "gerekce": "iç istisna iletisi — çağıran günlüğe yazar; kullanıcı 507 + «Bilgisayarda yer kalmadı» katalog iletisini görür (`user_errors.as_http`, BG88)",
      "turler": [
-      "istisna"
+      "cagri"
      ]
     },
     {
@@ -12099,6 +12263,13 @@
     {
      "metin": "Model bulunamadı: {{repo_path}}. Modeller EXE'ye gömülü ya da ProgramData\\PEMF_GUI\\ai_models / release_assets altında olmalı (Hugging Face indirme kaldırıldı).",
      "gerekce": "iç istisna iletisi — `ai_router` yakalar (10c: `_ai_hazirlik_hata_goster`); operatöre `ai.hata.*` gider (C4 öncesi yol — TR tabanındaki eski metnin karşılığı)",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "model adı `{{MODEL_AD_ALANI}}/<modül>/<dosya>` biçiminde olmalı: {{repo_yolu}}",
+     "gerekce": "yalnız geliştiriciye giden istisna metni (C9): koda yazılı model adı yanlış biçimdeyse; adlar test_C9 ile kilitli, kullanıcı girdisi buraya ulaşmaz",
      "turler": [
       "istisna"
      ]
@@ -17594,6 +17765,76 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "backend/server/src/pemf_backend/session/last_seen.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10f-bildirim-ws",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: seansın son görülme anı — kullanıcı metni YOK (yalnız Türkçe günlük)"
+  },
+  "backend/server/src/pemf_backend/common/export_format.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10e-pdf",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "attachment; filename=\"{{name}}\"",
+     "gerekce": "HTTP başlığı (dosya adı) — metin değil",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "attachment; filename*=utf-8''{{encoded}}",
+     "gerekce": "HTTP başlığı (dosya adı) — metin değil",
+     "turler": [
+      "donus"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: CSV biçimi + indirilen dosya adı — adlar katalogdan (gecmis.dosyaAdi.*)"
+  },
+  "backend/server/src/pemf_backend/common/user_errors.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10c-ai",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: kullanıcının çaresine bakabileceği hatalar — metinler katalogdan (hata.diskDolu, ai.hata.dosyaBuyuk / dosyaBozuk / modelPaketiYok)"
+  },
+  "backend/server/src/pemf_backend/reports/ai_record_language.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10e-pdf",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: AI kaydının adı ve özeti istek dilinde (ai.kayitAdi.*, ai.kayitOzeti.*)"
+  },
+  "backend/server/src/pemf_backend/session/history_search.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10g-veritabani",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DS2 (2.4.4) yeni dosya: geçmiş araması — kullanıcı metni YOK"
   }
  }
 }

@@ -78,7 +78,7 @@ I2C/kabloda aranır. 2026-09-11'de sahada tam olarak bu yaşandı.
 ve yeniden import / ayar sıfırlama / başka makinede derleme ile **sessizce kaybolur**.
 Kaynaktaki başvuru her IDE ve her makinede taşınır.
 
-Kapılar: `tests/test_stm_printf_float_kapisi.py` (kaynak + belirti) ve
+Kapılar: `firmware/tests/test_stm_printf_float_kapisi.py` (kaynak + belirti) ve
 `tools/build/firmware_derle.py` (bağlanan ELF'te `nm` ile sembolü ARAR, yoksa derleme DÜŞER).
 ⚠️ Derleme betiğine `-u _printf_float` **EKLENMEZ** — eklerse kendi bayrağını doğrular,
 CubeIDE'nin ürettiği ikiliyi ölçmez.
@@ -109,7 +109,7 @@ karşılaştırmak anlamsızlaşır.
 1. **CubeMX "Generate Code" YASAK** — `PEMF.ioc`'u Device Configuration ekranında açıp
    kod üretmek `Core/Src/main.c`'yi iskeletle EZER (dosya elle yazılmış, USER CODE
    işaretçisi yok). `.ioc` değişecekse: üret → main.c'yi `git checkout`la geri al
-   (`git checkout -- firmware/stm32_pemf/Core/Src/main.c`). Kapı: `tests/test_stm_main_saglik.py`.
+   (`git checkout -- firmware/stm32_pemf/Core/Src/main.c`). Kapı: `firmware/tests/test_stm_main_saglik.py`.
 2. **main.c TEK dosyadır** — kanonik: `Core/Src/main.c` (BU proje). Eski kök kopya
    `firmware/main.c` 2026-08-19'da SİLİNDİ (iki kopya bir kez gerçekten ayrışmıştı —
    masaüstü 2 ay geride kalmıştı); `test_stm_main_saglik.py` geri gelmesini de engeller.

@@ -3,7 +3,7 @@
 // çalışma zamanı / gerçek platform API'si / UAC / görünür süreç) üst düzey işlevler main.rs'ten DEĞİŞTİRİLMEDEN buraya taşındı.
 // Bu dosya AYRI bir modül DEĞİLDİR: main.rs onu `include!` ile AYNI kök modüle katar (görünürlük, yol ve Tauri komut kaydı
 // AYNEN). Tek fark kaynak dosya adıdır → cargo-llvm-cov bu dosyayı `--ignore-filename-regex` ile ölçümden GEREKÇELİ dışlar
-// (CI `tests.yml` + yerel `kapsam_cargo.sh`). Sayan kapı `tests/test_KP3_main_rs_kapsam_siniflari.py`: S işlevleri YALNIZ bu
+// (CI `tests.yml` + yerel `kapsam_cargo.sh`). Sayan kapı `launcher/tests/test_KP3_main_rs_kapsam_siniflari.py`: S işlevleri YALNIZ bu
 // dosyada, burada S olmayan işlev YOK, S sayısı SABİT, her S gerekçeli, güvenlik / güncelleme kararı S OLAMAZ.
 // ⚠️ Buraya YENİ işlev ekleme: test edilebilen mantık main.rs / çekirdekte kalır; buraya yalnız ince kabuk girer (kapı sayar).
 
@@ -532,7 +532,7 @@ fn firewall_durumu_blocking() -> serde_json::Value {
 /// D3 T-g: yükseltilmiş betiğin ÇIKIŞ KODUNU döndürür (`-PassThru`); UAC reddi / yükseltme
 /// başlatılamadı → `paylasim::KOD_UAC_REDDEDILDI` (1223 = ERROR_CANCELLED). D5 J-3: güvenlik duvarı "İzin ver" yolu da bunu kullanır.
 /// D5 J-3 tur 3: çıkış kodu boşsa → `KOD_YUKSELTILMIS_CIKIS_KODU_YOK` (fail-closed; davranışı gölge PowerShell'le ölçen kapı
-/// `tests/test_launcher_izin_ver_sarmalayici_GOLGE_cikis_kodu_D5_J3.py`).
+/// `launcher/tests/test_launcher_izin_ver_sarmalayici_GOLGE_cikis_kodu_D5_J3.py`).
 #[cfg(windows)]
 fn ps_yukselterek_kos_kodlu(betik: &str) -> Result<i32, String> {
     let b64 = ps_b64(betik);

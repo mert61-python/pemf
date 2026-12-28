@@ -46,7 +46,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 _KOK = Path(os.environ.get("PEMF_KOK") or Path(__file__).resolve().parents[2])  # PEMF_KOK: test/mutasyon harness'ı için
-BASELINE = _KOK / "tests" / "responsive_kapisi_baseline.json"
+BASELINE = _KOK / "tools" / "ci" / "responsive_kapisi_baseline.json"
 
 # ── görünüm alanları (denetim raporu §2 + cihaz sınıfları a-j) ───────────────────────────
 #   (w, h, mobil-emülasyon)  — mobil: dokunma olayları + 44 px eşiği

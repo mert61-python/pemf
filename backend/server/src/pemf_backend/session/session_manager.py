@@ -127,7 +127,7 @@ class SessionManager:
         tedavi satırıyla AYNI opt-in sözleşme (`PEMF_MASK_HISTORY_PII=1` + şifresiz DB → maskeli; aksi hâlde gerçek ad; varsayılan-açık
         maske GERİ EKLENMEZ). Eskiden yük ham adı taşıyordu. (2) `patient_uuid` ile seans hastaya bağlanır → 5 yıl inaktif hastanın
         anonimleştirmesi (`anonymize_patients_by_uuid`) bu seansa ve yüklerine ULAŞIR (eskiden seans bağsızdı, ad süresiz kalırdı).
-        Kapı: tests/test_session_manager_yasam_dongusu_PII_D259.py
+        Kapı: backend/server/tests/test_session_manager_yasam_dongusu_PII_D259.py
         """
         try:
             # Eğer aktif seans varsa önce onu sonlandır

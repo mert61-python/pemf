@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # --- YH D1: manifest ve release govdesi SAF fonksiyonlar (ag / dosya YOK). Birim testi bunlari AST'den cikarip sahte girdiyle
-#     cagirir (tests/test_YH_D1_surum_notlari_iki_dil.py) - betigin kendisi testte KOSULMAZ. `notes` Turkce kalir (eski APK /
+#     cagirir (tools/build/tests/test_YH_D1_surum_notlari_iki_dil.py) - betigin kendisi testte KOSULMAZ. `notes` Turkce kalir (eski APK /
 #     backend onu okur); `notes_en` YALNIZ doluysa eklenir (eski okuyucular icin bicim aynen korunur).
 function New-YayinManifesti {
   param([string]$Branch, [string]$Version, [string]$Notes, [string]$NotesEn, [string]$Url, [string]$Sha, [bool]$Mandatory, $PrevStable)
@@ -66,18 +66,18 @@ if (-not (Test-Path $AssetPath)) { throw "Asset bulunamadi: $AssetPath" }
 
 # --- 0) Y30 / D4.10: YAYIN ONCESI ZORUNLU TAM SUIT (sahip karari) ---
 # Kimlik bilgisine ve aga dokunmadan ONCE: PEMF_CAPRAZ_KAYNAK_ZORUNLU=1 + PEMF_GOLDEN_REQUIRED=1 ile tam suit.
-# Gecmezse hicbir sey yayinlanmaz. Atlama anahtari YOK (kapi: tests/test_yayin_oncesi_suit_Y30_D410.py).
+# Gecmezse hicbir sey yayinlanmaz. Atlama anahtari YOK (kapi: tools/build/tests/test_yayin_oncesi_suit_Y30_D410.py).
 & (Join-Path $PSScriptRoot 'yayin_oncesi_suit.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Yayin oncesi tam suit GECMEDI (cikis=$LASTEXITCODE) - yayin DURDU (Y30)." }
 
 # --- 0b) CT2 a (Y326 katman 1): uc commit'in GitHub CI'i - GEREKLI islerin hepsi yesil degilse / kosmadiysa DUR ---
-# Liste: tools/ci/ci_sozlesmesi.json (CT3 dal korumasi ayni listeyi kullanir). Gece kirmizisi UYARI. Kapi: tests/test_CT2a_yayin_CI_kapisi.py
+# Liste: tools/ci/ci_sozlesmesi.json (CT3 dal korumasi ayni listeyi kullanir). Gece kirmizisi UYARI. Kapi: tools/ci/tests/test_CT2a_yayin_CI_kapisi.py
 & (Join-Path $PSScriptRoot 'yayin_ci_kapisi.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Uc commit'in GitHub CI'i yesil degil (cikis=$LASTEXITCODE; is + baglanti yukarida) - yayin DURDU (CT2 a)." }
 
 # --- 0c) MT2 c (istem 67 / Y326): guvenlik modullerinin MUTASYON skoru tabanin altindaysa / sonuc yok, yarim ya da bayatsa DUR ---
-# Taban: tests/mutasyon_tabani.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
-# Kapi: tests/test_MT2c_yayin_mutasyon_kapisi.py
+# Taban: tools/ci/mutasyon_tabani.json (insan okur: DENETIM\MUTASYON-TABANI.md). Kosu: DENETIM\araclar\mutasyon\kos.sh (Y30'dan SONRA).
+# Kapi: tools/ci/tests/test_MT2c_yayin_mutasyon_kapisi.py
 & (Join-Path $PSScriptRoot 'yayin_mutasyon_kapisi.ps1')
 if ($LASTEXITCODE -ne 0) { throw "Guvenlik modullerinin mutasyon skoru tabanin altinda ya da sonuc yok / bayat (cikis=$LASTEXITCODE; modul + neden yukarida) - yayin DURDU (MT2 c)." }
 

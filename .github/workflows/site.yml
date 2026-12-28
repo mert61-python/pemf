@@ -5,7 +5,7 @@ name: site-ci
 # ⚠️ BU IS AKISI 2026-08-18'DE ILK KEZ EKLENDI. O tarihe kadar `frontend/web` AYRI bir depoydu
 # ve o depoda HIC workflow yoktu: odeme uclari (checkout/callback/webhook/cancel) test, lint ve
 # tip kontrolu kapisi OLMADAN deploy ediliyordu. Monorepo birlestirmesi bu bosluğu kapatiyor —
-# `tests/test_ci_workflow_gate.py` de tam bunu istedi ("dizin depoya alinirsa CI isi GERI
+# `tools/ci/tests/test_ci_workflow_gate.py` de tam bunu istedi ("dizin depoya alinirsa CI isi GERI
 # EKLENMELI").
 
 on:
@@ -16,10 +16,10 @@ on:
     # izlemiyordu -> kapi betigini bozan bir degisiklik CI'da hic gorunmuyordu (2026-09-05'te
     # tam bu oldu: kapi ubuntu-24.04'te tarayiciyi acamiyordu ve kirmizi ancak ALAKASIZ bir
     # site degisikligiyle ortaya cikti). Bir isin CALISTIRDIGI her dosya tetikleyicisindedir.
-    # GI3 · GB-C3: vitest esigi tests/kapsam_tabani.json + tools/ci/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
-    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
+    # GI3 · GB-C3: vitest esigi tools/ci/kapsam_tabani.json + tools/ci/fark_kapsami.py de (ci_sozlesmesi.json `yollar` ile AYNI).
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tools/ci/responsive_kapisi_baseline.json", "tools/ci/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   pull_request:
-    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tests/responsive_kapisi_baseline.json", "tests/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
+    paths: [ "frontend/web/**", ".github/workflows/site.yml", "tools/ci/responsive_kapisi.py", "tools/ci/responsive_kapisi_baseline.json", "tools/ci/kapsam_tabani.json", "tools/ci/fark_kapsami.py" ]
   workflow_dispatch:
 
 concurrency:
@@ -84,7 +84,7 @@ jobs:
         run: npm test -- --coverage
 
       # CT1 f-3 (istem 66 · Y311 / Y325): dalın değiştirdiği her ölçülen satır testle koşmuş olmalı (fark kapsamı %100; vitest lcov).
-      # Eşikler (vite.config.ts thresholds) tests/kapsam_tabani.json'dan. Kapı: tests/test_CT1f_kapsam_tabani_KILIDI.py
+      # Eşikler (vite.config.ts thresholds) tools/ci/kapsam_tabani.json'dan. Kapı: tools/ci/tests/test_CT1f_kapsam_tabani_KILIDI.py
       - name: Fark kapsamı kapısı
         working-directory: .
         run: python3 tools/ci/fark_kapsami.py --lcov frontend/web/coverage/lcov.info:frontend/web

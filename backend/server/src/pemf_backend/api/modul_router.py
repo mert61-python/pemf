@@ -13,13 +13,17 @@ JSON gönderir. `durdur` / `birak` (modülü DURDURUR) basit POST'la da çalış
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from pemf_backend.common import ceviri
 from pemf_backend.modules import modul_kayit, modul_yonetici
 from pemf_backend.modules.modul_kayit import ModulHatasi
 
 router = APIRouter(prefix="/api/moduller", tags=["moduller"])
+logger = logging.getLogger("ModulRouter")
 
 _DURUM_KODU = {
     "gizli": 403,
@@ -32,8 +36,30 @@ _DURUM_KODU = {
 }
 
 
+def surucu_nedeni(kod: str) -> str:
+    """BG29: sürücünün / kart kabuğunun hata kodu → istek dilinde neden. Arayüz bunu ayraç içinde gösterir ("Modül kartına bağlanılamadı (kart
+    bulunamadı)"). Geliştiricinin kendi kodu tanınmaz: kod olduğu, adıyla söylenir."""
+    if kod == "kartBulunamadi":
+        return ceviri.t("modulHatasi.surucuNedeni.kartBulunamadi")
+    if kod == "bagliDegil":
+        return ceviri.t("modulHatasi.surucuNedeni.bagliDegil")
+    if kod == "baglantiKoptu":
+        return ceviri.t("modulHatasi.surucuNedeni.baglantiKoptu")
+    if kod in ("kartYanitsiz", "yanitYok"):
+        return ceviri.t("modulHatasi.surucuNedeni.kartYanitsiz")
+    if kod == "kartSinirDisi":
+        return ceviri.t("modulHatasi.surucuNedeni.kartSinirDisi")
+    if kod == "ayarYok":
+        return ceviri.t("modulHatasi.surucuNedeni.ayarYok")
+    if kod.startswith("yuklenemedi:"):
+        logger.warning("Modül sürücüsü yüklenemedi: %s", kod)
+        return ceviri.t("modulHatasi.surucuNedeni.surucuAcilmadi")
+    return ceviri.t("modulHatasi.surucuNedeni.diger", kod=kod or "?")
+
+
 def _hata(e: ModulHatasi) -> HTTPException:
-    return HTTPException(status_code=_DURUM_KODU.get(e.kod, 400), detail={"kod": e.kod, "alan": e.alan})
+    alan = surucu_nedeni(e.alan) if e.kod in ("baglanamadi", "surucuHatasi") else e.alan
+    return HTTPException(status_code=_DURUM_KODU.get(e.kod, 400), detail={"kod": e.kod, "alan": alan})
 
 
 class GorunurlukModel(BaseModel):
@@ -93,7 +119,7 @@ def baslat(request: Request):
     if not modul_kayit.gorunur_mu():
         raise _hata(ModulHatasi("gizli"))
     # GI3 · GI2-A.3 (Y4 / Ö.4-Y8): ACİL DURDUR mandalı (ya da kapanış mandalı) kuruluyken modül bobini de Sıfırla'sız BAŞLAMAZ — HC'nin
-    # START kapısıyla (`hardware_command`) aynı karar. STOP / durdur / bırak kapılanmaz. Kapı: tests/test_GI3_A3_modul_baslat_ACIL_DURDUR_mandali.py
+    # START kapısıyla (`hardware_command`) aynı karar. STOP / durdur / bırak kapılanmaz. Kapı: backend/server/tests/test_GI3_A3_modul_baslat_ACIL_DURDUR_mandali.py
     from pemf_backend.device import estop_mandali
 
     if estop_mandali.baslatma_engeli(estop_mandali.niyet_nesli()):

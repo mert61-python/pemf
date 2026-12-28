@@ -8,7 +8,7 @@
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: backend VACUUM düşünce (kayıtlar SİLİNMİŞKEN) `{"status": "error"}` dönüyordu → ekran "Toplu silme işlemi
  * başarısız." deyip listeyi yenilemiyordu; operatör verinin durduğunu sanıyordu. `/patients/delete_all` yanıtı GERÇEK backend'den
- * üretilen fikstürdür (`tests/test_toplu_silme_VACUUM_duserse_SILINDI_der_D257.py`, VACUUM'u en alt katta düşen GERÇEK uç).
+ * üretilen fikstürdür (`backend/server/tests/test_toplu_silme_VACUUM_duserse_SILINDI_der_D257.py`, VACUUM'u en alt katta düşen GERÇEK uç).
  * GERÇEK: AuthProvider, UserModeProvider (veteriner), OperatorProvider (operatörsüz klinik — Kural 2), AppNavProvider,
  * PatientScreen, apiClient. Sahte: fetch (kaydedici), Supabase istemcisi, toast, `window.confirm`, cihaz modülleri.
  */

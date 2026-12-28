@@ -5,7 +5,7 @@
     <title>PEMF Vet</title>
     <style>
       /* UX-065 (Y563): renkler uygulamanın belirteçleri — tek kaynak `frontend/ui/src/theme/tokens.ts`. Bu sayfa derlenmez, değer burada
-         YAZILIDIR; `tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
+         YAZILIDIR; `launcher/tests/test_UX065_…` ikisini kilitler (belirteç dışı renk, tanımsız değişken ve düşük karşıtlık KIRMIZI). Dolu düğme =
          `--primary-strong` + beyaz yazı (UX-075, 5,4 : 1); koyu zeminde vurgulu yazı `--primary-l`, hata yazısı `--err-l`. */
       :root {
         --bg: #121827;
@@ -2279,7 +2279,7 @@
       /** S-242.5 (2.4.1 gerilemesi, tezgâh 15-12 LattePanda'da da): manifest ATANDIĞI HER yerde (`bootNetwork` — ağ geri gelince de
        *  oradan — ve `recheckUpdates`) depolama satırı + `silinebilir` YENİDEN hesaplanır. Eskiden yalnız `renderChips` (bootLocal,
        *  manifest yokken) çiziyordu → internet varken "Güncel paket listesi alınamadı" kalıyordu. `manifestRaw`'a BAŞKA yerde atama
-       *  yapılmaz (kapı: tests/test_S242_5_baslatici_manifest_GEC_gelir.py). */
+       *  yapılmaz (kapı: launcher/tests/test_S242_5_baslatici_manifest_GEC_gelir.py). */
       function manifestiAta(raw) {
         manifestRaw = raw;
         depolamaCiz(); // R4-C.1: boyut hesabı (GB'lık ağaç) saniyeler sürer — bu arada eski "alınamadı" nedeni durmasın
@@ -3000,7 +3000,7 @@
             // şimdi açmak, 1.9.30'un ortadan kaldırmak için yazıldığı belirtiyi geri getirirdi:
             // veteriner "Başlat"a basacakken ekran güncellemeye geçer ve tıklama boşa gider.
             // Kalıcı kilit riski YOK: `startKapisiKapat` 25 sn'lik zaman aşımını yeniden kurar
-            // (bkz. tests/test_baslat_kapisi.py::test_DAVRANIS_zaman_asimi_kapiyi_ACAR).
+            // (bkz. launcher/tests/test_baslat_kapisi.py::test_DAVRANIS_zaman_asimi_kapiyi_ACAR).
             startKapisiKapat();
           }
           // Başarı ile başarısızlık AYIRT EDİLEBİLİR olmalı; kullanıcı ne olduğunu okumalı.

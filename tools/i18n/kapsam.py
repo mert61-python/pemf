@@ -4,7 +4,7 @@
 Defter yüzeylerin BÜTÜN kaynak dosyalarını kapsar. Dosya başına: yüzey, grup, sıra, durum (`bekliyor` | `tamam` | `muaf`), metin sayısı
 (göç öncesi TR tabanından), kritik mi, `muaf` listesi (metin + gerekçe), `birlesikIstisna` listesi (önce / sonra), not.
 Parti bir grubu bitirince grubun ve dosyalarının durumunu AYNI commit'te `tamam` yapar (`isaretle`) → KESİNTİ'de yarım grup belli olur.
-K-2 (`tests/test_i18n_sabit_metin_K2.py`) `tamam` dosyada kullanıcıya görünen sabit metin bırakmaz; `k2Kapsam: "hepsi"` olunca (göç bitti)
+K-2 (`tools/i18n/tests/test_i18n_sabit_metin_K2.py`) `tamam` dosyada kullanıcıya görünen sabit metin bırakmaz; `k2Kapsam: "hepsi"` olunca (göç bitti)
 `bekliyor` dosya kalmamalı.
 
 Kullanım:
@@ -29,6 +29,10 @@ from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path[:0] = [
+    y for y in [str(Path(__file__).resolve().parents[2] / "tools" / "testkit" / "src")] if y not in sys.path
+]
+from pemf_testkit import suit_yollari  # noqa: E402 — test kökleri (pyproject `testpaths`)
 from tools.i18n import ortak  # noqa: E402
 
 DEFTER = "tools/i18n/kapsam.json"
@@ -308,7 +312,7 @@ def metin_tarayan_testler(kok: Path) -> list[tuple[str, list[str], bool]]:
         ad = parca[-1]
         hazir.append((f, "/".join(parca[-2:]), ad, re.compile(rf"\b{re.escape(ad)}\b") if ad_sayisi[ad] == 1 else None))
     testler = subprocess.run(
-        ["git", "-C", str(kok), "-c", "core.quotepath=off", "ls-files", "-z", "tests", _ORTAK],
+        ["git", "-C", str(kok), "-c", "core.quotepath=off", "ls-files", "-z", *suit_yollari(kok), _ORTAK],
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")

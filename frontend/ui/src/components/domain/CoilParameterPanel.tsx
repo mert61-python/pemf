@@ -327,7 +327,7 @@ export function CoilParameterPanel({
                bobinde de yalnız görsel uyarı vardır — `SICAKLIK_UYARI_ESIGI_C`.)
                ⚠️ BURAYA SAYI YAZMAYIN. 2026-09-10'a kadar bu yorumda sabit bir bobin sayısı
                duruyordu; bobin 6-7 ESP'den STM'e taşınınca yorum sessizce BAYATLADI. Kapsam tek
-               kaynak `live_state.STM_COIL_IDS`'tedir. Kapı: tests/test_sim_GERCEGI_ASMAZ.py Koruma donanım tarafında yapılana kadar bu sınır GÖRÜNÜR olmalı;
+               kaynak `live_state.STM_COIL_IDS`'tedir. Kapı: backend/server/tests/test_sim_GERCEGI_ASMAZ.py Koruma donanım tarafında yapılana kadar bu sınır GÖRÜNÜR olmalı;
                sessiz bir boşluk, operatörün var olmayan bir korumaya güvenmesine yol açar.
                (Gerçek çözüm: 1-5 için sıcaklık sensörü + STM telemetrisi + firmware kesmesi.) */
             /* Sahip isteği 2026-09-10: ölçüm olmayan yerde KISA ÇİZGİ dursun.

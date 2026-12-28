@@ -26,7 +26,7 @@
  *   · `PEMF_Sensor_Poll()` her çağrıda EN FAZLA bir kısa I2C işlemi yapar,
  *   · MLX90393'ün ~17 ms dönüşüm süresi `HAL_GetTick()` damgasıyla beklenir — `delay` YOK,
  *   · her bayrak beklemesi ÇEVRİM SAYAÇLI (`I2C_SPIN_BUTCESI`), sonsuz döngü imkânsız.
- * Kapı: tests/test_stm_sensor_firmware.py
+ * Kapı: firmware/tests/test_stm_sensor_firmware.py
  *
  * ============================================================================
  * ⚠️ TERMAL KESME YOK — SAHİP KARARI
@@ -69,7 +69,7 @@
  *   3. TAMAMEN BOŞ hatta (iki cihaz da yok) hiçbir başarı olmadığı için sayaç 5'e ULAŞIR
  *      ve boşuna kurtarma koşar.
  *
- * Kapı: tests/test_stm_sensor_firmware.py + test_stm_sensor_kablolama_modeli.py
+ * Kapı: firmware/tests/test_stm_sensor_firmware.py + test_stm_sensor_kablolama_modeli.py
  ******************************************************************************
  */
 #ifndef PEMF_SENSOR_H

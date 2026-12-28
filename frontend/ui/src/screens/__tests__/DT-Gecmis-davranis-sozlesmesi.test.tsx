@@ -2,7 +2,7 @@
 /**
  * DT (istem 100 · Y440) — akış 7: SEANS KAYDI → GEÇMİŞ LİSTESİ + AYRINTI (ortak sözleşme `__fixtures__/davranis/seansKaydi.json`).
  *
- * Sözleşmedeki liste / ayrıntı yanıtları sunucunun GERÇEK çıktısıdır: pytest yarısı (`tests/test_DT_davranis_kontrol_UCTAN_UCA.py`
+ * Sözleşmedeki liste / ayrıntı yanıtları sunucunun GERÇEK çıktısıdır: pytest yarısı (`backend/server/tests/test_DT_davranis_kontrol_UCTAN_UCA.py`
  * akış 7) aynı seansı (Bobin Ayarlarıyla Başlat → Parametreleri Uygula → Durdur) GERÇEK uçlarla oynatır, karta giden baytlardan
  * sürülen değerleri çıkarır ve liste / ayrıntı / PDF'in bunlarla eşleştiğini sınar. Burada ekran AYNI yanıtla bu değerleri gösterir.
  *

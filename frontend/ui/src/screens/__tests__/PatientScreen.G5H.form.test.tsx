@@ -114,7 +114,7 @@ describe("UX-115 — kalıcı etiket ve klavye 'İleri' zinciri", () => {
 
 describe("UX-025 — veteriner formunda 'Veteriner iletişim telefonu' yok", () => {
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: veteriner profilinde kutu YOK; düzenlemede kayıtlı değer gönderilmez (korunur)", async () => {
     expect(gorunurAlan("vet_contact", { veteriner: true })).toBe(false);
     const u = await formAc(VET);
@@ -244,7 +244,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK: düzenlemede '36' ay = kayıtlı 3 yıl → yaş DEĞİŞMEDİ, gönderilmez", async () => {
     mockKip = VET;
     liste([HASTA("h1", "Mia", { age: "3" })]);
@@ -328,7 +328,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
   });
 
   // ⚠️ Y659: bu iddia yalnız arayüzün GÖNDERMEDİĞİNİ sınar; gönderilmeyen alanın sunucuda GERÇEKTEN korunduğu (uç düzeyi, gerçek DB)
-  // `tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
+  // `backend/server/tests/test_hasta_duzenleme_GONDERILMEYEN_alan_KORUNUR_Y659.py` — R4a7-TD-1: uç eskiden gönderilmeyen alanı "" yazıp SİLİYORDU.
   it("KRİTİK (kayıt bozulmaz): araştırmada eski kaydın gizli yaş / kilo değeri düzenlemede GÖNDERİLMEZ (korunur)", async () => {
     mockKip = ARASTIRMA;
     liste([HASTA("o9", "Eski", { age: "3", weight: "4" })]);

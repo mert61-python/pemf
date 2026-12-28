@@ -13,7 +13,7 @@ istemciyi GERİ ALIR (Y16). Bu kapı o yayını DURDURUR:
      (Y80 yayın kapısı: ikili hedef sürümü söylemezse her açılış yeniden yakardı — H-1.1);
   4. yakıcı ↔ yeniden dağıtım izni (S-OF.7): izin kayıtlıysa base-deps paketteki yakıcıyı (STM32CubeProgrammer, sabit liste) BİREBİR taşır
      (Y321); izin YOKSA (SEGGER `JLink_x64.dll` yazılı izinsiz dağıtılamaz) deps yakıcıyı HİÇ taşımaz — iç test derlemesi yayınlanamaz.
-Çıkış 0 = geçti · 1 = DUR (her bulgu eylemle yazılır) · 2 = kullanım. Kapı: tests/test_OF1f_kart_TUTARLILIK_kapisi_Y322.py
+Çıkış 0 = geçti · 1 = DUR (her bulgu eylemle yazılır) · 2 = kullanım. Kapı: tools/build/tests/test_OF1f_kart_TUTARLILIK_kapisi_Y322.py
 """
 
 from __future__ import annotations

@@ -294,7 +294,7 @@ function Remove-PemfPaths($Footprint, [string]$Scope, [switch]$IncludePatientDat
 # SİLİNDİ (tam temizlik)" derken oradaki yedekler ve zarf duruyordu, raporda yer YOKTU ve yerin tek kaydı (launcher'ın `backup_dir.txt`'i,
 # KVKK-dışı kurulum kökünde) İLK silinen dizindeydi — sıradan kaldırmada bile. Kayıtlar bu yüzden HER adımdan ÖNCE okunur:
 # `backup_dir.txt` (adım 6 kurulum kökünü siler), makine ortamı (adım 4), NSSM servis ortamı (adım 1 servisi kaldırır).
-# Kapı: tests/test_tam_temizlik_MAKINE_DISI_yedek_raporu_ve_jeton_defteri_D2E04.py (gölge koşum).
+# Kapı: backend/server/tests/test_tam_temizlik_MAKINE_DISI_yedek_raporu_ve_jeton_defteri_D2E04.py (gölge koşum).
 function Get-PemfYedekOrtamDegerleri([string[]]$Services) {
     $d = @()
     try {

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * PEMF TÜKETİM KAPISI KUTUSU — hocanın petri v2 / fantom v3 sonucunun bobin sürüşüne ESAS ALINIP ALINAMAYACAĞINI söyler
- * (AI-2, 2026-10-12). Metinler BACKEND'den gelir (`pemf_kapisi`, tek kaynak `ai_hub/cv_ortak/pemf_kapisi.py`): gömülü uç ve
+ * (AI-2, 2026-10-12). Metinler BACKEND'den gelir (`pemf_kapisi`, tek kaynak `backend/ai/src/pemf_ai/cv_ortak/pemf_kapisi.py`): gömülü uç ve
  * GPU servisi aynı metni üretir; arayüz kural UYDURMAZ, yalnız gösterir.
  *
  * Gösterilen:

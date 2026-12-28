@@ -4,7 +4,7 @@
  * çevrilmiş etiketle gösterir ve süre / dozun uydurulmadığını AÇIKLAR (TR + EN). Süre hücresi boş (—) — tahmini değer yazılmaz.
  * Veri: GERÇEK `/api/history/{id}/details` yanıtı (`__fixtures__/alanDuzeltme.CH3.json`) — yalnız durum ve süre alanı sunucunun yeni
  * kapanış mührüne çevrildi (`recover_stale_active_sessions`: `session_status = ABORTED_DURATION_UNKNOWN`, `duration_minutes = NULL`).
- * Kapı (sunucu): tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py. GERÇEK: SessionDetailModal + katalog; sahte yalnız `apiGet`.
+ * Kapı (sunucu): backend/server/tests/test_acilis_kurtarmasi_KANIT_3_acilista_SURE_BILINMIYOR_Y207.py. GERÇEK: SessionDetailModal + katalog; sahte yalnız `apiGet`.
  */
 import React from "react";
 import { act, render, waitFor } from "@testing-library/react-native";

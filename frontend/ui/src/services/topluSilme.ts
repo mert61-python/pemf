@@ -8,7 +8,7 @@
  *
  * ⚠️ NEDEN SABİT, NEDEN HER ÇAĞRIDA ELLE YAZILMIYOR: iki ekranda iki kopya yazılırsa birinde
  * bir harf kayar ve o ekranın "Sil" düğmesi sessizce 400 alır — kullanıcıya "başarısız" der,
- * sebebini söylemez. `tests/test_toplu_silme.py` backend tarafını, `topluSilme.test.ts`
+ * sebebini söylemez. `backend/server/tests/test_toplu_silme.py` backend tarafını, `topluSilme.test.ts`
  * bu dosyanın backend ile aynı dizgiyi taşıdığını kilitler.
  */
 export const TOPLU_SILME_ONAYI = "DELETE_SELECTED";

@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * Y54 (sahip) — AI Pro sürerken operatörün durdurduğu bobin seans sonuna dek AI Pro planından ÇIKAR ve ekranda
- * "Bobin X AI Pro planından çıkarıldı" yazar. Backend `perCoil[].planDisi` (gerçek uç: `tests/test_Y54_…`).
+ * "Bobin X AI Pro planından çıkarıldı" yazar. Backend `perCoil[].planDisi` (gerçek uç: `backend/server/tests/test_Y54_…`).
  * ⚠️ MUTASYON: panel `planDisi`yi okumazsa "sürülmedi" der (neden gizlenir) → KIRMIZI.
  */
 jest.mock("react-native", () => {

@@ -11,7 +11,7 @@ değil. Yani vaat bugün doğru DEĞİL ve o çerçeveyle hiç doğru olmadı; k
 Ücretlendirme artık ölçülebilir ve dürüstçe anlatılabilir bir birime bağlı:
 **1 jeton = 1 yapay zekâ analizi**. Kuyruk mekanizması silinmedi — kapalı duruyor; yeniden
 açılacaksa **önce açıkça anlatılmalı** (açıklanmamış bir yavaşlatma, kaldırılan vaatten kötüdür).
-Kilit: `tests/test_tier_kullandikca_tanimi.py`.
+Kilit: `backend/server/tests/test_tier_kullandikca_tanimi.py`.
 
 ## 1. Model
 
@@ -54,7 +54,7 @@ analizini** durdurur.
 
 ⚠️ **Defter `tur` sözlüğü iki yerdedir.** `token_ledger.tur` CHECK kısıtı, `backend/server/src/pemf_backend/security/jeton.py`'ın
 gönderebileceği **her** türü kapsamalıdır; kapsamazsa RPC check-ihlaliyle patlar ve tüketim
-kaybolur. `tests/test_supabase_sql_invariants.py` bunu kaynaktan okuyup karşılaştırır.
+kaybolur. `backend/server/tests/test_supabase_sql_invariants.py` bunu kaynaktan okuyup karşılaştırır.
 
 ## 2. ⚠️ Tıbbi güvenlik değişmezi (pazarlık edilemez)
 
@@ -68,8 +68,8 @@ Jeton **ticari** bir kapıdır, güvenlik kontrolü **değildir**:
 - Yalnız **yeni yapay zekâ analizi** isteğini kapılar.
 - Yetersiz bakiye mesajı, tedavinin etkilenmediğini **açıkça söyler**.
 
-Bu üç davranış `tests/test_jeton_yoneticisi.py` ve `tests/test_jeton_gate.py` içinde kilitli; tedavi/E-stop
-serbestliği ayrıca `tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py` ile uygulamanın TÜM
+Bu üç davranış `backend/server/tests/test_jeton_yoneticisi.py` ve `backend/server/tests/test_jeton_gate.py` içinde kilitli; tedavi/E-stop
+serbestliği ayrıca `backend/server/tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py` ile uygulamanın TÜM
 rotalarında gerçek kapı gövdesiyle ölçülür ve mutasyonla doğrulanmıştır (`/api/hardware/` yollarını ücretli sınıfa
 sokan mutasyon kırmızı yanar).
 
@@ -118,7 +118,7 @@ günlüğe yazar — teslimdeki kesin redle aynı sonuç: o tek analiz ücretsiz
 şekilde." `FREE_MODE=true` (`kullandikca-ode.test.ts` §6 kilitler) ve jeton **KOD düzeyinde kapalı** (Y194, `3bb0d3e0`:
 `backend/server/src/pemf_backend/security/jeton.py` `JETON_SAHIP_ACIK = False` → `JETON_ENFORCED = JETON_SAHIP_ACIK and PEMF_JETON_ENFORCED`).
 ⚠️ Ortam bayrağı TEK BAŞINA açamaz: launcher `PEMF_JETON_ENFORCED`'i kendi ortamından geçirir; `1` olsa da kapı tam no-op, AI
-analizi her hesapta sınırsız (`tests/test_T3_Y194_jeton_KOD_duzeyinde_KAPALI.py` kilitler; ölçüm: ortam `1` → `JETON_ENFORCED=False`).
+analizi her hesapta sınırsız (`backend/server/tests/test_T3_Y194_jeton_KOD_duzeyinde_KAPALI.py` kilitler; ölçüm: ortam `1` → `JETON_ENFORCED=False`).
 Y194'ten ÖNCE kapı yalnız ortamdan açılıyordu ve bir makinede kullanıcı ortamındaki `1` her analizi bakiyeden düşürüyordu.
 Devreye alınacağı gün eksik olanlar (2026-08-22 güncellemesi): ~~(a) SQL Supabase'de
 çalıştırılmadı~~ ✅ Adım 1 yapıldı (2026-08-21); ~~(b) ödeme geri-çağrısı jeton yüklemiyor~~ ✅ Adım 3 yapıldı (2026-08-22); ~~(c) `backend/server/src/pemf_backend/security/jeton.py`'yi çağıran kimse yok~~ ✅ Adım 4 yapıldı
@@ -266,7 +266,7 @@ frame|organ|calibrate` KAPILANMAZ (stop güvenlik sınıfı; frame seans-içi ak
 seans-başına `pro/start`=5); `pro/propose`=sensor(1); rna/kidney_ct/histopath=3; sound=1;
 kalan görüntü uçları=1. **Jeton HÂLÂ KAPALI** — kapı bağlı ama uykuda; satış açılmadı. Y194'ten (2026-10-24) beri KOD
 düzeyinde: `JETON_SAHIP_ACIK = False` iken ortamdaki `PEMF_JETON_ENFORCED=1` de kapıyı açmaz (Adım 6).
-Kilit: `tests/test_jeton_gate.py` (9 test, 7 mutasyon — "pro/stop kapılanır" ve "tedavi ucu
+Kilit: `backend/server/tests/test_jeton_gate.py` (9 test, 7 mutasyon — "pro/stop kapılanır" ve "tedavi ucu
 kapılanır" mutasyonları dâhil) + `apiClient.jeton402.test.ts`.
 
 Orijinal talimat (tarihçe):
@@ -299,7 +299,7 @@ taşıyor; ama emin ol:
 - `entitlement.py`'deki `_QUEUE_BYPASS_FRAGMENTS` listesinin karşılığı jeton tarafında
   `_islem_turu` + `_SERBEST_AI_UCLARI`dır (ai_router dışı yollar zaten serbest) — ai_router'a analiz
   OLMAYAN yeni bir uç eklenirse **`_SERBEST_AI_UCLARI`na eklenmelidir** (kapı:
-  `tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py`, uygulamanın tüm rotaları);
+  `backend/server/tests/test_jeton_kapisi_TUM_ROTALARDA_guvenlik_uclari_SERBEST_D411.py`, uygulamanın tüm rotaları);
 - Kırmızı-önce test: "jeton 0 iken `/api/session/stop` ve acil durdurma **200 döner**".
 
 **4.4** Mobil/masaüstü arayüzünde 402 yanıtını yakala ve kullanıcıya jeton mesajını göster
@@ -360,7 +360,7 @@ Bu adım bitene kadar kullandıkça-öde planı sitede görünür ama **satılma
 
 ⚠️ Y194'ten (2026-10-24) beri İKİ anahtar gerekir — ortam bayrağı tek başına YETMEZ:
 1. **Kod (sahip anahtarı):** `backend/server/src/pemf_backend/security/jeton.py` `JETON_SAHIP_ACIK = True` yapılır, test kapısı
-   (`tests/test_T3_Y194_jeton_KOD_duzeyinde_KAPALI.py`) yeni karara göre güncellenir ve uygulama yeniden derlenip yayınlanır.
+   (`backend/server/tests/test_T3_Y194_jeton_KOD_duzeyinde_KAPALI.py`) yeni karara göre güncellenir ve uygulama yeniden derlenip yayınlanır.
 2. **Ortam:** `PEMF_JETON_ENFORCED=1` (klinik cihazının servis ortamında; launcher kendi ortamından backend'e geçirir).
 
 İkisi birden açıldığı andan itibaren yapay zekâ analizi internet ister (§3); seans / acil durdurma internetsiz çalışmayı

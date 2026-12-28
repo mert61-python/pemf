@@ -67,7 +67,7 @@ const STATUS_ANAHTARLARI: Record<string, string> = {
   failed: "seans.durum.failed",
   success: "seans.durum.success",
   // ⚠️ SON-O.1 (22-SON inceleme): üretimde YAZILAN üç durum bu haritada yoktu (geçmiş ekranında vardı) → "Durum" satırında ham
-  // "Emergency_stopped" görünüyordu. Kapı: tests/test_seans_durum_etiketi.py (modal haritası = Python `DURUM_ETIKETLERI`).
+  // "Emergency_stopped" görünüyordu. Kapı: backend/server/tests/test_seans_durum_etiketi.py (modal haritası = Python `DURUM_ETIKETLERI`).
   emergency_stopped: "seans.durum.emergency_stopped",
   aborted_due_to_power: "seans.durum.aborted_due_to_power",
   hardware_rejected: "seans.durum.hardware_rejected",

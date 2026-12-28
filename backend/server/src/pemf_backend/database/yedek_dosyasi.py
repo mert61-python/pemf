@@ -12,8 +12,8 @@ kalmaz; doğrulama düşerse son ad hiç oluşmaz. Rotasyon / tazelik de yalnız
 ⚠️ D2.51 (B-3.22 · Y11 · A-32 · A-45): yedek aileleri hesapları (`auth_users`) ve SIRSIZ ayarları (`config`, `system_settings`) da
 kapsar; rotasyon (yerel ve makine dışı) YALNIZ `yedek_ailesi` adını tanıdığı dosyalara dokunur. Yedekler tek dosyalık rollback-günlüğü
 (DELETE) kipinde yazılır — WAL başlıklı yedek her açılışta yanına `-wal`/`-shm` açıyordu; SQLite WAL ağ dosya sistemlerinde çalışmaz.
-Kapılar: tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · tests/test_yerel_yedek_penceresi_KORUNUR_D263.py ·
-tests/test_offsite_ROTASYON_ve_yedek_KAPSAMI_D251_Y11_A32_A45.py
+Kapılar: backend/server/tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py ·
+backend/server/tests/test_offsite_ROTASYON_ve_yedek_KAPSAMI_D251_Y11_A32_A45.py
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ _SQLITE_BASLIK = b"SQLite format 3\x00"
 #: SONSUZA DEK yeniler — bağlantının `timeout`u yalnız TEK adımın bekleyişini sınırlar. Kaynak DELETE kipindeyken (WAL kurulamayınca
 #: tedavi DB'sinin düştüğü kip) ya da başka bir süreç `locking_mode=EXCLUSIVE` ile tutarken yedek çağrısı kilit bırakılana dek
 #: DÖNMÜYORDU [ÖLÇTÜM]. Toplam bekleyiş bu süreyle sınırlı; dolunca yedek istisnayla iptal edilir (son ad oluşmaz, geçici kaldırılır).
-#: Kapı: tests/test_yedek_KAYNAK_KILITLIYKEN_suresiz_BEKLEMEZ_D5.py
+#: Kapı: backend/server/tests/test_yedek_KAYNAK_KILITLIYKEN_suresiz_BEKLEMEZ_D5.py
 YEDEK_KILIT_SURESI_SN = 30.0
 #: Hesap DB'si kaynağının tek adım bekleyişi (bağlantı `timeout`u).
 KAYNAK_BUSY_SN = 10.0

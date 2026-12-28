@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kok", type=Path, required=True)
     ap.add_argument("--gcov", default="gcov")
     ap.add_argument("--lcov", type=Path)
-    # CT2 f2 (Y311 / Y344-1): ölçülen yüzde tests/kapsam_tabani.json → kart_yazilimi.satir ALTINA inerse KIRMIZI (CI kart işi)
+    # CT2 f2 (Y311 / Y344-1): ölçülen yüzde tools/ci/kapsam_tabani.json → kart_yazilimi.satir ALTINA inerse KIRMIZI (CI kart işi)
     ap.add_argument("--taban", type=Path, help="kapsam_tabani.json — kart_yazilimi.satir altı = çıkış 1")
     a = ap.parse_args(argv)
     gcdalar = sorted(a.kok.rglob("*.gcda"))

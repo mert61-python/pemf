@@ -33,7 +33,7 @@ _warned = False
 # (otonom seans — bobin SÜRER) önekleri artık muaf DEĞİL — başlatma / öneri / onay / kare / kalibrasyon EŞLEŞTİRME ister (Y329). Eskiden
 # tünel adresini bilen ve klinik ağındaki eşleştirilmemiş HERKES kimliksiz otonom seans başlatabiliyordu. DURDURMA uçları
 # (`/api/ai/pro/stop`, `/api/ai/pro/hazirlik/durdur`) aşağıda TAM yol olarak muaf (Ö.4-Y8). AI ANALİZ uçları (bobin sürmez) aynen muaf.
-# Kapı: tests/test_LE1_SLE2_AI_Pro_ESLESTIRME_ister_durdurma_muaf.py
+# Kapı: backend/server/tests/test_LE1_SLE2_AI_Pro_ESLESTIRME_ister_durdurma_muaf.py
 _EXEMPT_PREFIXES = (
     "/api/health",
     "/api/discovery",
@@ -130,7 +130,7 @@ def get_api_token() -> str:
             # NTFS ACL kilidi (audit B-1.2): API token dosyası yalnız SYSTEM + Administrators'a açık.
             # ⚠️ A-10 (2-E incelemesi): + süreci çalıştıran hesap (`keep_current_user=True`). Eskiden yükseltilmemiş süreç (Kural 2,
             # başlatıcı backend'i) yeniden başlayınca kendi dosyasını OKUYAMIYOR, her açılışta yeni token üretiyordu (ölçüldü). Users yine
-            # ERİŞEMEZ. Kapı: tests/test_api_token_YEDEK_yolu_KENDINI_kilitlemez_A10.py
+            # ERİŞEMEZ. Kapı: backend/server/tests/test_api_token_YEDEK_yolu_KENDINI_kilitlemez_A10.py
             try:
                 from pemf_backend.security.file_acl import lock_down_file
 
@@ -370,7 +370,7 @@ def capraz_kokenli_mi(headers) -> bool:
     Loopback soketi tek başına "cihazın kendisi" DEĞİL: LAN'daki bir sayfa cihazın tarayıcısında `fetch("http://127.0.0.1:…")` atar,
     varsayılan CORS LAN kökenine yanıt okuma izni verir → genel anahtar / kurtarma kodu / hasta listesi okunurdu (Y329 LAN sınırı
     aşılırdı). Origin YOKSA (launcher reqwest, yerel istemci, aynı kökenli GET) ya da loopback kökeniyse False — davranış AYNEN.
-    Kapı: tests/test_GI3_A1_capraz_koken_cihaz_ekrani_sayilmaz.py"""
+    Kapı: backend/server/tests/test_GI3_A1_capraz_koken_cihaz_ekrani_sayilmaz.py"""
     o = ((headers.get("origin") if headers is not None else "") or "").strip()
     return bool(o) and not _LOOPBACK_KOKENI.match(o)
 
@@ -567,7 +567,7 @@ def _operator_jetonu(request) -> str:
 # "Operatör seçin" DEMEZ: seçilecek operatör listesi de okunamıyor, operatörsüz klinikte seçilecek kimse yok; operatör yanlış
 # eyleme yönlendiriliyordu. 428 iletisi, günlük ve arayüz ARIZAYI ve ÇAREYİ söyler. Tek kaynak bu metin (arayüz ikizi:
 # frontend/ui/src/utils/patientScope.ts `KIMLIK_DB_OKUNAMIYOR`). ACİL DURDUR ve STOP kimlik DB'si okumaz (B2B2-1 ölçümü).
-# Kapı: tests/test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113.py
+# Kapı: backend/server/tests/test_kimlik_DB_okunamazken_ileti_ARIZA_ve_CARE_Y113.py
 def kimlik_db_okunamiyor_metni(dil: str | None = None) -> str:
     """İsteğin dilinde ARIZA + ÇARE metni (`dil` verilirse o dilde — günlük `tr` ister)."""
     return ceviri.t("kimlik.dbOkunamiyor", dil=dil)
@@ -666,7 +666,7 @@ def _jeton_kimligi(request) -> str:
     ⚠️ C2-3.3 (2-C incelemesi A3): uçlar kimliği kapıda çözüp DB işlemine girer, başarı izini `audit_log.kimlikli_yaz` ile yazar —
     o kimliği YENİDEN çözüyordu; işlem sürerken (VACUUM'lu toplu silme) gelen "Kilitle" jetonu düşürünce Ayşe'nin yetkisiyle
     silinen kayıtların izi SAHİPSİZ kalıyordu (silinen kaydın tek kanıtı). İstekten ÖNCE iptal edilmiş jeton yine boş çözülür.
-    Kapı: tests/test_silme_ve_not_BASARI_IZI_kilit_yarisinda_YETKILENDIREN_hekim_C2_3_3.py"""
+    Kapı: backend/server/tests/test_silme_ve_not_BASARI_IZI_kilit_yarisinda_YETKILENDIREN_hekim_C2_3_3.py"""
     from pemf_backend.security import operator_tokens
 
     kapsam = getattr(request, "scope", None)
@@ -694,7 +694,7 @@ def cozumlenmis_operator(request, beyan: str = "") -> str:
             )
             return ""
         # Y109: kural (2) harfiyen — kayıtlı operatörlü cihazda KAYITSIZ beyan (paylaşılan giriş, uydurma, görsel eş adres)
-        # da kanıtsızdır. Kapı: tests/test_kayitli_cihazda_JETONSUZ_KAYITSIZ_beyan_SAHIPSIZ_Y109.py
+        # da kanıtsızdır. Kapı: backend/server/tests/test_kayitli_cihazda_JETONSUZ_KAYITSIZ_beyan_SAHIPSIZ_Y109.py
         if kayitli_operator_var():
             logger.warning(
                 "Operatör beyanı KANITSIZ (jeton yok) ve cihazda kayıtlı operatör var → kayıt SAHİPSİZ yazılıyor "

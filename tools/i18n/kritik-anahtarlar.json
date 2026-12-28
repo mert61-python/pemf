@@ -1,5 +1,5 @@
 {
- "aciklama": "I18N KRİTİK (GÜVENLİK) METİNLERİ (T11) — en sıkı kural. K-5 (tests/test_i18n_kritik_K5.py): (1) `anahtarlar`'daki her anahtar kendi yüzeyinin İKİ katalogunda dolu; (2) ACİL DURDUR yedeği (`frontend/ui/src/i18n/kritik.ts::KRITIK_YEDEK`) katalogla aynı; (3) kapsam defterinde `tamam` olan dosyada `bekleyen` her metin ya bu listedeki bir anahtarın TR değeridir ya da gerekçeli muaftır (günlük / iç). Parti kritik bir metni taşırken anahtarını BURAYA ekler (yuzey, anahtar, tur, kaynak). Çeviri anlamı birebir korur: yumuşatma / kısaltma / eksik uyarı YOK; her kritik anahtar için iki dilde jest testi + ekran kanıtı; inceleme TR / EN tablosunu sahip / hoca onayına çıkarır.",
+ "aciklama": "I18N KRİTİK (GÜVENLİK) METİNLERİ (T11) — en sıkı kural. K-5 (tools/i18n/tests/test_i18n_kritik_K5.py): (1) `anahtarlar`'daki her anahtar kendi yüzeyinin İKİ katalogunda dolu; (2) ACİL DURDUR yedeği (`frontend/ui/src/i18n/kritik.ts::KRITIK_YEDEK`) katalogla aynı; (3) kapsam defterinde `tamam` olan dosyada `bekleyen` her metin ya bu listedeki bir anahtarın TR değeridir ya da gerekçeli muaftır (günlük / iç). Parti kritik bir metni taşırken anahtarını BURAYA ekler (yuzey, anahtar, tur, kaynak). Çeviri anlamı birebir korur: yumuşatma / kısaltma / eksik uyarı YOK; her kritik anahtar için iki dilde jest testi + ekran kanıtı; inceleme TR / EN tablosunu sahip / hoca onayına çıkarır.",
  "turler": {
   "estop": "ACİL DURDUR / STOP — çeviri sisteminden BAĞIMSIZ görünür (KRITIK_YEDEK)",
   "seans": "seans başlat / durdur / duraklat ve sonuç iletileri",
@@ -2177,28 +2177,28 @@
    "anahtar": "bildirim.mandalStmKopma",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "bobin çalışırken STM bağlantısı koptu: ACİL DURDUR mandalı kuruldu"
+   "aciklama": "bobin çalışırken STM bağlantısı koptu: ACİL DURDUR kilidi devreye girdi"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.mandalStmWatchdog",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "bobin çalışırken STM watchdog: ACİL DURDUR mandalı kuruldu"
+   "aciklama": "bobin çalışırken STM watchdog: ACİL DURDUR kilidi devreye girdi"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.kapanisMandal",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "uygulama bobin çalışırken kapandı: mandal kuruldu, bobinleri kontrol edin"
+   "aciklama": "uygulama bobin çalışırken kapandı: kilit devrede, bobinleri kontrol edin"
   },
   {
    "yuzey": "sunucu",
    "anahtar": "bildirim.kapanisMandalTeyitsiz",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
-   "aciklama": "kapanışta bobinlerin durduğu doğrulanamadı: mandal kuruldu, bobinleri kontrol edin"
+   "aciklama": "kapanışta cihaz bobinlerin durduğunu bildirmedi: kilit devrede, bobinleri kontrol edin"
   },
   {
    "yuzey": "sunucu",
@@ -3129,7 +3129,7 @@
    "anahtar": "estop.mandalMesaji",
    "tur": "estop",
    "kaynak": "backend/server/src/pemf_backend/device/estop_mandali.py",
-   "aciklama": "ACİL DURDURMA MANDALLI: yeni başlatma reddedildi (409)"
+   "aciklama": "ACİL DURDUR KİLİTLİ: yeni başlatma reddedildi (409)"
   },
   {
    "yuzey": "sunucu",
@@ -3844,6 +3844,13 @@
    "tur": "seans",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
    "aciklama": "SHP-22 / BLD-5: süreli seansın bitmesine 2 dk kaldı (zil + telefon)"
+  },
+  {
+   "yuzey": "sunucu",
+   "anahtar": "bildirim.seansIkiDakikaOrnek",
+   "tur": "seans",
+   "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
+   "aciklama": "Y778 (1) / BLD-5: araştırma profilinde bitmesine 2 dk kaldı (örnek)"
   },
   {
    "yuzey": "sunucu",

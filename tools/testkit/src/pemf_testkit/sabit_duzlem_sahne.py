@@ -15,7 +15,7 @@ import numpy as np
 from pemf_testkit import kok
 
 KOK = kok()
-NPZ = KOK / "ai_hub" / "cv_ortak" / "kalibrasyon" / "pusat_fhd_1920x1080_M2.npz"
+NPZ = KOK / "backend/ai/src/pemf_ai" / "cv_ortak" / "kalibrasyon" / "pusat_fhd_1920x1080_M2.npz"
 EXT_CM = (55.5, 35.0, 40.5)
 W, H = 1920, 1080
 TABAN_Y = -175.0
@@ -136,8 +136,7 @@ def konum(R, t, K, D, cx, cz, *, yukseltme=0.0, piksel_gurultu=None):
     ızgara homografisi (plaka mm → piksel; A1 = (0, 0), x → A6, y → D) → `sabit_duzlem.konum_hazirla`. Köşelerin GERÇEK cetvel ölçüsü
     (sol, ön cm) `olcum_cm` olarak döner (görüntü adlandırmasından BAĞIMSIZ — plaka mm → kabin dönüşümüyle)."""
     import cv2
-
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     gercek = kuyu_merkezleri(cx, cz, yukseltme=yukseltme)
     P = np.array(list(gercek.values()))
@@ -163,7 +162,7 @@ ISARET_EGIM_DEG = 20.0
 
 def isaret_modeli():
     """Ürünün paketteki kabin tanımı → işaret modeli (kabin 55,5 × 35 × 40,5)."""
-    from ai_hub.cv_ortak import kabin_isaret as ki
+    from pemf_ai.cv_ortak import kabin_isaret as ki
 
     return ki.model_kur(ki.tanim_oku(), EXT_CM)
 

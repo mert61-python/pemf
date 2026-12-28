@@ -61,6 +61,7 @@ def _cihaz_ekrani(request: Request) -> bool:
 async def system_info(request: Request):
     """Return software/hardware version, device ID, uptime."""
     from pemf_backend.api import api_server as _api
+    from pemf_backend.security import entitlement
 
     try:
         from pemf_backend.common.path_utils import get_unique_device_id
@@ -91,7 +92,7 @@ async def system_info(request: Request):
         "deviceId": (device_id if _local else None),  # Audit P2: tenant-anahtarı uzak sızıntısı kapatıldı
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         "tunnelUrl": ((tunnel_url or None) if _local else None),
         "stmConnected": _api.state.core.stm_is_connected if _api.state.core else False,
@@ -99,6 +100,9 @@ async def system_info(request: Request):
         # eskiden yazım hatası yalnız DEBUG'dı ve `durum()` hiçbir uçta yoktu. Yol taşımaz; yalnız yerel/LAN, tünel (uzak) istemcisine None.
         # `/api/health`e DEĞİL buraya: sağlık ucu saniyede birkaç kez çekilir ve gzip eşiğinin (1024 B) altında kalmalı (test_gzip_sikistirma).
         "sensorKaydi": (_sensor_kaydi_durumu() if _local else None),
+        # DS-11 (K-b50 · BG63): araştırma modüllerinin kilidi gerçekten uygulanıyor mu — kapının okuduğu değerin aynısı. Kapalıyken ekran
+        # "Kilitli" rozeti ve eklenti açıklaması ÇİZMEZ (modül zaten açılıyor). Kapı: test_module_lock_state_is_reported
+        "moduleLockEnforced": entitlement.TIER_ENFORCED,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
 
@@ -146,9 +150,8 @@ def _hotspot_durum_dosyalari() -> list:
     return [yol.with_name("hotspot_durum.json") for yol in _hotspot_dosyalari()]
 
 
-def _hotspot_yabanci_ssid() -> Optional[str]:
-    """R4b-F.1 (a): betiğin son ölçümünde açık erişim noktası PEMF'in DEĞİLSE (kullanıcı Windows'ta kendi adıyla açmış) onun adı; değilse
-    None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
+def _hotspot_durum_kaydi() -> dict:
+    """Betiğin açık erişim noktası kaydı (`hotspot_durum.json`): `yabanciSsid` (ağ PEMF'in değil) · `parolaUyusmuyor` (DS-09). Kayıt yoksa {}."""
     import json
 
     # INC-E-8 (G4a-3): kayıtların EN YENİSİ geçerli — başka Windows hesabının ProgramData'ya yazdığı kayıt bu hesaptan silinemez; betik o
@@ -161,13 +164,23 @@ def _hotspot_yabanci_ssid() -> Optional[str]:
                 continue
             v = json.loads(yol.read_text(encoding="utf-8-sig"))
             if isinstance(v, dict):
-                adaylar.append((yol.stat().st_mtime, -sira, v.get("yabanciSsid")))
+                adaylar.append((yol.stat().st_mtime, -sira, v))
         except Exception:
             logger.warning("hotspot durum dosyası okunamadı (%s)", yol.name)
-    if not adaylar:
-        return None
-    ad = max(adaylar, key=lambda a: (a[0], a[1]))[2]
+    return max(adaylar, key=lambda a: (a[0], a[1]))[2] if adaylar else {}
+
+
+def _hotspot_yabanci_ssid() -> Optional[str]:
+    """R4b-F.1 (a): betiğin son ölçümünde açık erişim noktası PEMF'in DEĞİLSE (kullanıcı Windows'ta kendi adıyla açmış) onun adı; değilse
+    None. Betik bu durumda hotspot'a dokunmaz, `-Kapat` da kapatmaz → ekran PEMF parolasını / "kapatıp yeniden açın"ı göstermemeli."""
+    ad = _hotspot_durum_kaydi().get("yabanciSsid")
     return str(ad) if ad else None
+
+
+def _hotspot_parolasi_uyusmuyor() -> bool:
+    """DS-09 (K-e35): PEMF'in ağı açık ama parolası hotspot.json'dakinden FARKLI (Windows ayarı süresinde uygulamadı, ağ önceki parolasıyla
+    açıldı) → ekran çalışmayan parolayı ve karekodunu göstermez, "önceki parolasıyla açık, kapatıp yeniden açın" der."""
+    return _hotspot_durum_kaydi().get("parolaUyusmuyor") is True
 
 
 def _hotspot_pemf_acmiyor() -> bool:
@@ -198,9 +211,13 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
     ekran = request is not None and _cihaz_ekrani(request)
     hotspot_ssid, hotspot_parola = await asyncio.to_thread(_hotspot_kimligi) if ekran else (None, None)
     # R4b-F.1 (a) / (b): açık erişim noktası PEMF'in değil → parolası PEMF'te yok; ekran nedenini söyler (yalnız cihazın kendi ekranı).
-    hotspot_yabanci = await asyncio.to_thread(_hotspot_yabanci_ssid) if ekran and hotspot_acik else None
+    # DS-09 (K-e27): telefon da öğrenir, ama yalnız EVET / HAYIR olarak (`hotspotYabanciAcik`) — ağın adı cihaz ekranında kalır.
+    yabanci_ad = await asyncio.to_thread(_hotspot_yabanci_ssid) if hotspot_acik else None
+    hotspot_yabanci = yabanci_ad if ekran else None
     pemf_acmiyor = ekran and _hotspot_pemf_acmiyor()
     if hotspot_yabanci or pemf_acmiyor:
+        hotspot_ssid = hotspot_parola = None
+    elif hotspot_parola and hotspot_acik and await asyncio.to_thread(_hotspot_parolasi_uyusmuyor):
         hotspot_ssid = hotspot_parola = None
     return {
         "mqttConnected": mqtt_state == "online" or bool(mosquitto_status.get("port_open")),
@@ -239,6 +256,8 @@ async def gateway_status(request: Request = None):  # HU-242.1: doğrudan çağr
         "hotspotYabanciSsid": hotspot_yabanci,
         # YALNIZ-EK (R4b-F.1 b): bu kurulumda PEMF Wi-Fi açmıyor (PEMF_HOTSPOT=0) — yalnız cihazın kendi ekranında true.
         "hotspotPemfAcmiyor": bool(pemf_acmiyor and hotspot_acik),
+        # YALNIZ-EK (DS-09 · K-e27): açık Wi-Fi PEMF'in değil — telefona da gider, ADSIZ (telefonda "Cihaz Wi-Fi'si: Aktif" yalancı yeşili).
+        "hotspotYabanciAcik": bool(hotspot_acik and (yabanci_ad or _hotspot_pemf_acmiyor())),
         "mosquitto": mosquitto_status,
         "network": network_status,
     }
@@ -273,7 +292,8 @@ def _karekod_png(metin: str) -> bytes:
 @router.get("/api/gateway/hotspot-karekod")
 async def hotspot_karekod(request: Request):
     """SHP-4: cihaz Wi-Fi'sinin karekodu — telefonun kamerasıyla okutulur, parola elle yazılmaz. YALNIZ cihazın kendi ekranına (loopback; LAN /
-    tünel 403 — `hotspotParola` ile aynı kural); PEMF'in açmadığı ağda (R4b-F.1 a / b) ya da parola yokken 404. Parola / karekod GÜNLÜĞE ve
+    tünel 403 — `hotspotParola` ile aynı kural); PEMF'in açmadığı ağda (R4b-F.1 a / b), parola yokken ya da açık ağın parolası başkayken
+    (DS-09) 404. Parola / karekod GÜNLÜĞE ve
     önbelleğe GİRMEZ (`no-store`). Yanıt `{"karekod": "data:image/png;base64,…"}` — arayüz kimlik başlıklı `apiGet` ile alır."""
     import base64
 
@@ -282,7 +302,8 @@ async def hotspot_karekod(request: Request):
     if not _cihaz_ekrani(request):
         raise HTTPException(status_code=403, detail={"kod": "yalnizCihazEkrani"})
     ssid, parola = await asyncio.to_thread(_hotspot_kimligi)
-    if not parola or _hotspot_pemf_acmiyor() or await asyncio.to_thread(_hotspot_yabanci_ssid):
+    kayit = await asyncio.to_thread(_hotspot_durum_kaydi)
+    if not parola or _hotspot_pemf_acmiyor() or kayit.get("yabanciSsid") or kayit.get("parolaUyusmuyor") is True:
         raise HTTPException(status_code=404, detail={"kod": "parolaYok"})
     try:
         png = await asyncio.to_thread(_karekod_png, _wifi_karekod_dizgesi(ssid, parola))
@@ -387,7 +408,7 @@ async def health_check(request: Request):
     # Sağlığın kendisini DÜŞÜRMEZ: backend ayakta ve acil durdurma yolu çalışıyor.
     # ⚠️ A-8 / A-9 (2-E incelemesi · S-E2I.10 · Ö.4-Y8): ikisi de OLAY DÖNGÜSÜNDE DEĞİL — tek-uçuşlu daemon, süre sınırlı
     # (`_saglik_db_durumu_dongu_disi`). Eskiden asılı veri kökünde (ilk çağrıda mkdir + sqlite3.connect + şema) 13 yoklama sırayla
-    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyor, ACİL DURDUR 39 sn bekliyordu (ölçüldü). Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
     at_rest_encrypted, db_ready, _hazir_sebep = await _saglik_db_durumu_dongu_disi(_api)
     # D1.37 (B-3.8): DB'siz (kısıtlı) açılışta NEDEN — ör. "Hasta veritabanı göç bekliyor …".
     # Yalnız açılış kaydından (yol/istisna ayrıntısı yok: bu uç auth-muaf ve tünelden erişilebilir).
@@ -490,7 +511,7 @@ async def health_check(request: Request):
         "deviceId": (device_id if _local else None),
         # ⚠️ LE1 c1 (istem 68 · Y329): kod YALNIZ cihazın kendi ekranına — LAN'daki eşleştirilmemiş cihaz kodu okuyup
         # `/api/auth/exchange` ile kendini eşleştiremesin (eskiden LAN'a veriliyordu, ölçüldü). Kod operatörün cihaz ekranından okuyup
-        # telefona girdiği SIRDIR (A-60). Kapı: tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
+        # telefona girdiği SIRDIR (A-60). Kapı: backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py
         "pairingCode": (pairing_code if _cihaz_ekrani(request) else None),
         # SHP-18 (b): `localIp` KALIR — telefon tünelden bağlıyken aynı Wi-Fi'de LAN'a geçmek için okur (`discovery.preferLanIfReachable`).
         # `deviceId` KALIR (K2: keşif / yanlış-cihaz koruması / anahtar halkası). `tunnelUrl` artık YALNIZ cihazın kendi ekranına:
@@ -577,13 +598,15 @@ def _saglik_db_durumu(_api) -> tuple:
 
 _eslesme_ucusta = None  # concurrent.futures.Future — sürmekte olan TEK eşleştirme kodu okuması (INC-D-28)
 _eslesme_kilit = threading.Lock()
+_eslesme_son = (-1, None)  # DS-14: (kod nesli, son başarıyla okunan kod)
 
 
 async def _eslesme_kodu_dongu_disi(sinir_sn: float = 1.0):
     """INC-D-28 (erken inceleme D-G2a INCG16): eşleştirme kodu kendi daemon iş parçacığında (`_saglik_db_durumu_dongu_disi` deseni) —
     INC-G1-6 okumayı ortak `asyncio.to_thread` havuzuna bağlamıştı; asılı diskte her yoklama bir havuz işçisini sonsuza dek tutar.
     Önceki okuma bitmediyse YENİSİ BAŞLAMAZ (N eşzamanlı yoklama → tek okuma). `sinir_sn` (R4-A.3 PermissionError yeniden denemesi
-    ≈ 0,8 sn'yi kapsar) içinde sonuç yoksa ya da okuma hata verirse None — kod uydurulmaz, uç yine 200."""
+    ≈ 0,8 sn'yi kapsar) içinde sonuç yoksa ya da okuma hata verirse son başarılı kod (DS-14: yavaş diskte kod ekrandan kaybolmasın);
+    kod bu arada yenilendiyse ya da hiç okunmadıysa None — kod uydurulmaz, uç yine 200."""
     global _eslesme_ucusta
     with _eslesme_kilit:
         f = _eslesme_ucusta
@@ -591,19 +614,31 @@ async def _eslesme_kodu_dongu_disi(sinir_sn: float = 1.0):
             f = concurrent.futures.Future()
 
             def _is(gelecek=f):
+                global _eslesme_son
                 try:
-                    from pemf_backend.common.path_utils import get_pairing_code
+                    from pemf_backend.common.path_utils import eslestirme_kodu_nesli, get_pairing_code
 
-                    gelecek.set_result(get_pairing_code())
+                    nesil = (
+                        eslestirme_kodu_nesli()
+                    )  # okumadan ÖNCE: okurken yenilenen kod eski nesle yazılır, gösterilmez
+                    kod = get_pairing_code()
+                    _eslesme_son = (nesil, kod)
+                    gelecek.set_result(kod)
                 except BaseException:
                     gelecek.set_result(None)
 
             threading.Thread(target=_is, daemon=True, name="pemf-eslesme-kodu").start()
             _eslesme_ucusta = f
     try:
-        return await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(f)), timeout=sinir_sn)
+        kod = await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(f)), timeout=sinir_sn)
     except Exception:
-        return None
+        kod = None
+    if kod is not None:
+        return kod
+    from pemf_backend.common.path_utils import eslestirme_kodu_nesli
+
+    nesil, son = _eslesme_son
+    return son if nesil == eslestirme_kodu_nesli() else None
 
 
 async def _saglik_db_durumu_dongu_disi(_api, sinir_sn: float = 2.5) -> tuple:
@@ -704,7 +739,7 @@ def _firmware_guncelleme_durumu() -> dict | None:
 def _sensor_kaydi_durumu() -> dict | None:
     """2-F incelemesi §10 #7 (D5): sensör telemetri kaydının sağlığı (`sensor_kaydedici.durum()`; YOL YOK). Kaydedici henüz kurulmadıysa
     YARATILMAZ (kurucu veri kökünü `mkdir` eder — sağlık ucunda disk G/Ç'si yok, A-8/A-9). Okunamazsa None (sağlık ucu düşmez).
-    Kapı: tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
+    Kapı: backend/server/tests/test_sensor_kaydi_HATASI_gorunur_YARIM_satir_birlesmez_D5E7.py"""
     try:
         from pemf_backend.device import sensor_kaydedici as _sk
 
@@ -1067,7 +1102,7 @@ async def recovery_status(request: Request):
 
     enforce_privileged(request)
     # ⚠️ A-8 (2-E incelemesi · Ö.4-Y8): tedavi DB'si okuması ve kod dosyası izi (G/Ç) olay döngüsü DIŞINDA — eskiden asılı veri kökünde
-    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
+    # döngüyü tutuyordu. Ayrıcalıklı, seyrek yoklanan uç → `to_thread` yeterli. Kapı: backend/server/tests/test_saglik_ve_kurtarma_durumu_DONGU_DISI_A8_A9.py
     at_rest, kod_var, onay, yol = await asyncio.to_thread(_kurtarma_durumu)
     return {
         "atRestEncrypted": at_rest,
@@ -1238,22 +1273,9 @@ async def recovery_ack(payload: _KurtarmaOnay, request: Request):
 # ══════════════════════════════════════════════════════════════════════════════════════════
 # VERİ SAKLAMA / PII MASKELEME AYARI (2026-08-09 denetimi, Tier 1)
 #
-# Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ
-# DÖNÜŞSÜZ maskeleniyordu. Süre yalnız `PEMF_RETAIN_PII_DAYS` ortam değişkeniyle
-# ayarlanabiliyordu — hiçbir veteriner bunu bilmez. Sonuç: klinik 366. günde hasta adı yerine
-# `[REDACTED]` görüyor, sebebini hiçbir yerde bulamıyor.
-#
-# Tıbbi-hukuki saklama süresi ülkeye/kliniğe göre değişir (KVKK silmeyi ister, açılmış bir dava
-# dosyası saklamayı) → KARAR OPERATÖRÜNDÜR. Bu uçlar o kararı görünür ve yönetilebilir kılar.
-_PII_VARSAYILAN_GUN = 365
-
-
-def _pii_ortam_gunu() -> int:
-    """Operatör süre seçmemişse etkin süre: `PEMF_RETAIN_PII_DAYS`, yoksa 365 — headless bakım turunun AYNI okuyucusuyla (geçersiz
-    değer → varsayılan). D2.55: onay bu süreye bağlı; ekran ile bakım turu farklı süre okursa onay hiç tutmaz ya da yanlış süreye tutar."""
-    from pemf_backend.maintenance.headless_db_maintenance import HeadlessDBMaintenance
-
-    return HeadlessDBMaintenance._retain_days("PEMF_RETAIN_PII_DAYS", _PII_VARSAYILAN_GUN)
+# Seans kayıtlarındaki hasta/operatör adı ve notlar, süre dolunca `[REDACTED]` ile GERİ DÖNÜŞSÜZ maskelenir — YALNIZ operatör, kaç kaydın
+# etkileneceğini görüp onaylarsa (A-09). DS-10 (Y549, sahip): süre SABİT 5 yıl (`thdb_pii.PII_SAKLAMA_GUN`); Kapalı / 1 / 2 yıl seçenekleri
+# ve `PEMF_RETAIN_PII_DAYS` ortam değişkeni kalktı. Ayarlar'daki kart yalnız karar beklenirken çıkar (`needsDecision`).
 
 
 def _pii_ayar_db():
@@ -1274,31 +1296,39 @@ async def retention_durumu(request: Request):
 
     def _oku():
         db = _pii_ayar_db()
-        secilen = db.pii_suresi_oku()
-        etkin = secilen if secilen is not None else _pii_ortam_gunu()
-        bekleyen = db.redaksiyon_bekleyen_sayisi(etkin) if etkin > 0 else 0
-        return secilen, etkin, db.pii_onayi_var_mi(etkin), db.pii_onayi_oku(), bekleyen, db.saat_supheli_mi()
+        gun = db.PII_SAKLAMA_GUN
+        return (
+            gun,
+            db.pii_onayi_var_mi(gun),
+            db.pii_onayi_oku(),
+            db.redaksiyon_bekleyen_sayisi(gun),
+            db.saat_supheli_mi(),
+        )
 
     try:
         # C2-4.1 (Ö.4-Y8): DB okumaları olay döngüsünde DEĞİL (tedavi DB'si kilitliyken döngü donup ACİL DURDUR beklemesin).
-        secilen, etkin, onayli, onay, bekleyen, saat_supheli = await asyncio.to_thread(_oku)
+        gun, onayli, onay, bekleyen, saat_supheli = await asyncio.to_thread(_oku)
         anonim = await asyncio.to_thread(_anonimlestirme_durumu)
+        # Onay yoksa VE maskelenecek kayıt varsa arayüz sormalı.
+        bekleyen = 0 if onayli else bekleyen
+        saat_metni = _saat_suphesi_metni(saat_supheli)
+        # DS-10: kart yalnız karar beklenirken çıkar. Sayılamayan kayıt (None) da karar bekler; onaylanmış iş beklemez.
+        kararsiz = bekleyen != 0 or (not anonim["acknowledged"] and anonim["pending"] != 0)
         return {
-            "days": etkin,
-            "configured": secilen is not None,
+            "days": gun,
+            "fixed": True,
+            "needsDecision": bool(kararsiz or saat_metni),
             "acknowledged": onayli,
-            # Onay yoksa VE maskelenecek kayıt varsa arayüz sormalı.
-            "pending": 0 if onayli else bekleyen,
-            # D2.55 · A-09: onay BU süreye ve kapsama mı verildi? Kayıtlı ama geçersiz onay (süre/kapsam değişti ya da süresiz eski
-            # biçim) → `approvalStale`; arayüz "önceki onay N gün içindi, yeni onay gerekiyor" der.
+            "pending": bekleyen,
+            # D2.55 · A-09: onay BU süreye ve kapsama mı verildi? Kayıtlı ama geçersiz onay (başka süreye verilmiş, kapsam değişmiş ya da
+            # süresiz eski biçim) → `approvalStale`; arayüz "önceki onay N gün içindi, yeni onay gerekiyor" der.
             "approvedDays": (onay or {}).get("gun"),
             "approvedCount": (onay or {}).get("sayi"),
             "approvalStale": bool(onay) and not onayli,
-            "default": _PII_VARSAYILAN_GUN,
             # D2.54 · A-06: 5 yıl inaktif hasta anonimleştirmesi — onay yoksa bekleyen sayı gösterilir ve arayüz sorar.
             "anonymization": anonim,
             # F2-1.2 · A-73: onaylanmamış saat şüphesi (neden) — varken anonimleştirme / maskeleme / saklama silmesi KOŞMAZ.
-            "clockSuspect": _saat_suphesi_metni(saat_supheli),
+            "clockSuspect": saat_metni,
         }
     except Exception:
         logger.exception("retention durumu okunamadi")
@@ -1357,7 +1387,7 @@ async def destek_paketi(request: Request):
     enforce_privileged(request)
     # F2-2.4 (O-A2.3 kalıbı): kimlik İŞLEMDEN ÖNCE bir kez çözülür (istek kapsamında saklanır — C2-3.3); eskiden başarı izi sonda ilk kez
     # çözüyordu → paket üretilirken "Kilitle" izi SAHİPSİZ bırakıyordu (ölçüldü).
-    # Kapı: tests/test_destek_paketi_IZI_kilit_yarisinda_YETKILENDIREN_F2_2_4.py
+    # Kapı: backend/server/tests/test_destek_paketi_IZI_kilit_yarisinda_YETKILENDIREN_F2_2_4.py
     from pemf_backend.security.auth import cozumlenmis_operator
 
     await _a.to_thread(cozumlenmis_operator, request)
@@ -1425,7 +1455,7 @@ def _son_anonim_turu(db) -> Optional[dict]:
 
 
 class _RetentionAyar(BaseModel):
-    #: Saklama süresi (gün). 0 → maskeleme KAPALI (kayıtlar süresiz tam kalır).
+    #: Eski ekranların gönderdiği süre. DS-10: süre SABİT 5 yıl — başka değer 400 (hiçbir şey yazılmaz).
     days: Optional[int] = None
     #: Operatör geri dönüşsüz maskelemeyi anladığını onaylıyor.
     acknowledge: bool = False
@@ -1441,84 +1471,64 @@ class _RetentionAyar(BaseModel):
 
 @router.post("/api/settings/retention")
 async def retention_ayarla(payload: _RetentionAyar, request: Request):
-    """Süreyi ayarla ve/veya geri dönüşsüz maskelemeyi onayla.
+    """Geri dönüşsüz maskelemeyi / anonimleştirmeyi onayla, anonimleştirme onayını geri al ya da cihaz saatini doğrula.
 
-    ⚠️ Onay AYRI bir alandır: süreyi değiştirmek tek başına maskelemeyi BAŞLATMAZ. Operatör
-    "anladım" demeden hiçbir kayıt maskelenmez (bkz. apply_data_retention_policy).
+    ⚠️ Operatör "anladım" demeden hiçbir kayıt maskelenmez (bkz. apply_data_retention_policy). DS-10: süre SABİT 5 yıl, değiştirilemez.
     """
     from pemf_backend.security.auth import enforce_privileged
 
     enforce_privileged(request)
     if payload.anonymize_acknowledge and payload.anonymize_revoke:
         raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.anonimGeriAlma"))
-    if payload.days is not None and (payload.days < 0 or payload.days > 36500):
-        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.saklamaAraligi"))
+    from pemf_backend.database.thdb_pii import PiiKarisimi
+
+    gun = PiiKarisimi.PII_SAKLAMA_GUN
+    if payload.days is not None and payload.days != gun:
+        raise HTTPException(status_code=400, detail=ceviri.t("sistem.hata.saklamaSabit"))
     try:
-        # D2.55 (Ö.4-Y8): süre ve onay yazımları da olay döngüsü DIŞINDA — eskiden döngüde senkron yazılıyordu (D2.54 yalnız
+        # D2.55 (Ö.4-Y8): onay yazımları da olay döngüsü DIŞINDA — eskiden döngüde senkron yazılıyordu (D2.54 yalnız
         # anonimleştirme onayını taşımıştı); tedavi DB'si kilitliyken döngü donup ACİL DURDUR bekliyordu.
         db = await asyncio.to_thread(_pii_ayar_db)
         from pemf_backend.security import audit_log as _iz
 
         def _pii_yaz():
-            """⚠️ D2.55 · A-09: süre DEĞİŞİNCE kayıtlı onay iptal edilir (geri dönüş eski onayı canlandırmaz); onay o anki etkin
-            SÜREYE + kapsama + etkilenecek kayıt SAYISINA bağlı yazılır. `acknowledge_days` (ekranın gösterdiği süre) etkin süreden
-            farklıysa HİÇBİR ŞEY yazılmaz → 409: operatör görmediği kapsamı onaylamış olmasın."""
+            """⚠️ D2.55 · A-09: onay SÜREYE + kapsama + etkilenecek kayıt SAYISINA bağlı yazılır. `acknowledge_days` (ekranın gösterdiği
+            süre) sabit süreden farklıysa HİÇBİR ŞEY yazılmaz → 409: operatör görmediği kapsamı onaylamış olmasın (ör. 1 yıl gösteren
+            eski ekran)."""
             from pemf_backend.security.auth import cozumlenmis_operator
 
-            secilen = db.pii_suresi_oku()
-            onceki = secilen if secilen is not None else _pii_ortam_gunu()
-            yeni = int(payload.days) if payload.days is not None else onceki
-            # ⚠️ F2-1.6 (2-F incelemesi · A-09): onay YALNIZ ekranın gösterdiği (o anki etkin) süreye — `acknowledge_days` ZORUNLU ve süre
-            # değişikliğiyle AYNI istekte onay yok (yeni sürenin sayısı hiçbir ekranda gösterilmedi). Eskiden alan gönderilmezse denetim
-            # atlanıyor, ekran 365/1 seans gösterirken 30/3 seans onaylanıp maskeleniyordu (ölçüldü).
-            if payload.acknowledge and payload.acknowledge_days is None:
+            # ⚠️ F2-1.6 (2-F incelemesi · A-09): `acknowledge_days` ZORUNLU. Eskiden alan gönderilmezse denetim atlanıyor, ekran 365/1 seans
+            # gösterirken 30/3 seans onaylanıp maskeleniyordu (ölçüldü).
+            if payload.acknowledge_days is None:
                 return {"gun_yok": True}
-            if payload.acknowledge and (int(payload.acknowledge_days) != onceki or yeni != onceki):
-                return {"cakisma": yeni}
-            sayi = 0
-            if payload.acknowledge and yeni > 0:
-                # D2.58 (B-3.90): etkilenecek kayıt sayısı okunamıyorsa HİÇBİR ŞEY yazılmaz (A-09: sayı gösterilmeden onay yok).
-                sayi = db.redaksiyon_bekleyen_sayisi(yeni)
-                if sayi is None:
-                    return {"sayilamadi": True}
-            sonuc = {"onceki": onceki, "yeni": yeni}
-            if payload.days is not None:
-                sonuc["onay_dustu"] = yeni != onceki and db.pii_onayi_var_mi(onceki)
-                db.pii_suresi_yaz(payload.days)
-                if yeni != onceki:
-                    db.pii_onayi_iptal("sure_degisti")
-            if payload.acknowledge:
-                db.pii_onayla(gun=yeni, sayi=sayi, kim=cozumlenmis_operator(request))
-                sonuc["onay_sayi"] = sayi
-            return sonuc
+            if int(payload.acknowledge_days) != gun:
+                return {"cakisma": True}
+            # D2.58 (B-3.90): etkilenecek kayıt sayısı okunamıyorsa HİÇBİR ŞEY yazılmaz (A-09: sayı gösterilmeden onay yok).
+            sayi = db.redaksiyon_bekleyen_sayisi(gun)
+            if sayi is None:
+                return {"sayilamadi": True}
+            db.pii_onayla(gun=gun, sayi=sayi, kim=cozumlenmis_operator(request))
+            return {"onay_sayi": sayi}
 
-        s = await asyncio.to_thread(_pii_yaz)
+        s = await asyncio.to_thread(_pii_yaz) if payload.acknowledge else {}
         if s.get("gun_yok"):
             raise HTTPException(
                 status_code=409,
                 detail=ceviri.t("sistem.hata.onaySaklamaSuresi"),
             )
-        if "cakisma" in s:
+        if s.get("cakisma"):
             raise HTTPException(
                 status_code=409,
-                detail=ceviri.t("sistem.hata.saklamaDegisti", gun=s['cakisma']),
+                detail=ceviri.t("sistem.hata.saklamaDegisti", gun=gun),
             )
         if s.get("sayilamadi"):
             raise HTTPException(
                 status_code=503,
                 detail=ceviri.t("sistem.hata.maskelenecekOkunamadi"),
             )
-        if payload.days is not None:
-            _iz.kimlikli_yaz(
-                request,
-                "retention.sure",
-                scope="pii",
-                item_count=int(payload.days),
-                detail={"onceki": s["onceki"], "onay_dustu": bool(s.get("onay_dustu"))},
-            )
         if payload.acknowledge:
             logger.warning(
-                "KVKK: operatör geri dönüşsüz PII maskelemesini ONAYLADI (%d gün, %d kayıt).", s["yeni"], s["onay_sayi"]
+                "KVKK: operatör geri dönüşsüz PII maskelemesini ONAYLADI (%d gün, %d kayıt).", gun, s["onay_sayi"]
             )
             # ⚠️ Bu onay, geri dönüşsüz maskelemenin ANAHTARIDIR. Kimin ve ne zaman verdiği
             # kayıtlı olmazsa, aylar sonra ortaya çıkan [REDACTED] kayıtların sorumlusu
@@ -1529,7 +1539,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 scope="pii",
                 item_count=s["onay_sayi"],
                 outcome="onaylandi",
-                detail={"gun": s["yeni"]},
+                detail={"gun": gun},
             )
         if payload.anonymize_acknowledge:
             # ⚠️ D2.54 · A-06 / A-09: onay ESİĞE ve o anki bekleyen SAYIYA bağlı yazılır (eşik değişirse geçersiz); kim, ne zaman, kaç
@@ -1543,7 +1553,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 db.anonim_onayi_yaz(gun=_kv.ESIK_GUN, sayi=sayi, kim=cozumlenmis_operator(request))
                 return int(_kv.ESIK_GUN), sayi
 
-            gun, sayi = await asyncio.to_thread(_anonim_onayla)
+            esik, sayi = await asyncio.to_thread(_anonim_onayla)
             logger.warning("KVKK: operator 5 yil inaktif hasta anonimlestirmesini ONAYLADI (%d hasta bekliyor).", sayi)
             _iz.kimlikli_yaz(
                 request,
@@ -1551,7 +1561,7 @@ async def retention_ayarla(payload: _RetentionAyar, request: Request):
                 scope="kvkk",
                 item_count=sayi,
                 outcome="onaylandi",
-                detail={"gun": gun},
+                detail={"gun": esik},
             )
         if payload.anonymize_revoke:
             onceki_onay = await asyncio.to_thread(db.anonim_onayi_iptal)

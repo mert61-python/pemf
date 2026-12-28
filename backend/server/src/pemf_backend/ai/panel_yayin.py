@@ -9,7 +9,7 @@ yalnız `07_combined` mozaiğini taşıyordu; diğer 6'sı **aynı satırda üre
 atılıyordu**. Panelleri yayına açmak dört yerde aynı kodu gerektirir:
 
     api/ai_router.py   → em_fantom, em_petri
-    ai_service/app.py      → em_fantom, em_petri   (GPU profili)
+    backend/ai/src/pemf_ai_service/app.py      → em_fantom, em_petri   (GPU profili)
 
 ⚠️ Bugün o dört yer aynı kodlama satırını BAĞIMSIZ yazıyor ve bu deponun tekrar eden
 sürüklenme sınıfı tam olarak budur (ACK biçim dizesi, simülatör dilimleri, banner kanal

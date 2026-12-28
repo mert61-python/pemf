@@ -52,7 +52,7 @@
 >    çıkıldı ve 10 cm sayfası SİLİNDİ — yan yana duran iki farklı boy sessiz 1,5× ölçek hatası
 >    üretir. Yanlış sözlük → işaret HİÇ bulunmaz (ekran "işaret görünmüyor" der, oysa
 >    asılmıştır); doğru sözlük + yanlış kenar → tespit ÇALIŞIR ama ölçek 2 kat yanlış olur ve 3B
->    koordinat **sessizce** iki katına çıkar. Kapı: `tests/test_marker_dokuman_tutarliligi.py`.
+>    koordinat **sessizce** iki katına çıkar. Kapı: `backend/ai/tests/test_marker_dokuman_tutarliligi.py`.
 > 2. **Yayın kaydı (d8e1890):** CHANGELOG'un 1.9.43 girdisi `buildId 631ae4f10a99` / base
 >    `663a0586bc7f` diyordu; yayınlanan manifest app `357da554d88a` / base `1c2f1f50cc8b` taşıyor
 >    (paket aynı sürüm numarasıyla yeniden üretilip yayınlanmış, kayıt güncellenmemiş). Sahadan
@@ -109,10 +109,10 @@
 > fotoğrafta kuyu konumu kabin DIŞINA düşüyor (−97 · −24 · +1096 cm). **Sahip kararı: şimdilik
 > dokunulmuyor, tezgâhta ölçülecek** → yaml eski davranışta kaldı (AI Hub tek-foto analizi
 > bozulmuyor), sürüş `PEMF_ARASTIRMA_AIPRO` ile kapalı. Seçenekler ve ölçüm tablosu:
-> `ai_hub/KABIN_KURULUM_KILAVUZU.md` §0.5 (hedefi kabin ortasına yükselt — fantom eğitim aralığıyla
+> `backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` §0.5 (hedefi kabin ortasına yükselt — fantom eğitim aralığıyla
 > da uyuşur — ya da kamerayı üst köşeye taşı; ikincisi kedi akışını yeniden doğrulamayı gerektirir).
 >
-> **Faz 2 (caa5fed sağlayıcılar · e178f37 meta + ai_hub):** `FantomSaglayici` ve `PetriSaglayici`
+> **Faz 2 (caa5fed sağlayıcılar · e178f37 meta + pemf_ai):** `FantomSaglayici` ve `PetriSaglayici`
 > eklendi; sürüş `PEMF_ARASTIRMA_AIPRO` arkasında. Kapatılan sessiz hatalar: E anahtarı sınıfa göre
 > eşlenir (kedi anahtarı e_field'ı 0 yapardı); kalibrasyonsuz modda hedef YAPISAL olarak reddedilir
 > (yöntem tavanı 0,25 < eşik 0,3); petri kuyularına KALICI kimlik + yarıçap sınırlı takip (mühürlenen
@@ -192,7 +192,7 @@
 >    (`_ai_kare_yabanci`) kontrolü OLMADAN yapıyor; sonra "Seans zaten aktif" ile sessiz başarı dönüyor.
 >    Onaylı organ yerine başka organa enerji yönlendirilebilir (`/organ` ucunda 403 kapısı var, burada yok).
 > 3. `backend/server/src/pemf_backend/security/jeton.py:294` — serbest listede `/api/ai/pro/frame` var, gerçek rota `/api/ai/ai_pro/frame`
->    (`test_route_contract.py:22`) → ölü girdi; `tests/test_jeton_gate.py:93` ölü yolu doğruluyor.
+>    (`test_route_contract.py:22`) → ölü girdi; `backend/server/tests/test_jeton_gate.py:93` ölü yolu doğruluyor.
 >    FREE_MODE=true gizliyor; ücretlendirme açılırsa kare başına 1 jeton.
 
 ---
@@ -207,7 +207,7 @@
 - **Mimari karar: "Hedef Sağlayıcı" arayüzü.** Kedi sağlayıcısı mevcut fonksiyonları aynen sarar (13+ testin
   monkeypatch/regex çıpaları korunur); fantom ve petri sağlayıcıları yeni `backend/server/src/pemf_backend/ai/ai_pro_hedef.py`'de
   yaşar ve `PhantomCvPipeline`/`PetriCvPipeline` + `PhantomPredictor`/`PetriPredictor`'ı yalnız ÇAĞIRIR
-  (ai_hub'a kopya yok; ai_hub import'ları fonksiyon içinde — PYZ koruma kapısı).
+  (pemf_ai'ye kopya yok; pemf_ai import'ları fonksiyon içinde — PYZ koruma kapısı).
 - **Yeni rota YOK.** Model seçimi mevcut payload'lara `model: 'kedi'|'fantom'|'petri'` alanı olarak gelir,
   onay mührüne (`specs.model`) yazılır, `/start` onu MÜHÜRDEN okur (gövdedeki yok sayılır). Route-contract
   sabit sayaç 98 ve auth-muafiyet prefix'leri değişmez; "fantom öner → kedi başlat" yapısal olarak imkânsız.
@@ -250,7 +250,7 @@ em_kedi ile seans başlatabilir. Araştırma-yalnız kurulumda em_kedi yalnız `
 | 831-885 `_predict_and_drive*` | `KediPredictor.predict`, `delegate_json_sync('em_kedi')`, `result_E`, `_AI_ACHIEVED_B=0.001`, `_AI_DUTY_SUM=1.5`, D clip 0..0.50 yalnız cpu/gpu içinde | sağlayıcı `predict()`; E eşlemesi sınıfa göre; clip TEK yere (zarf) |
 | 1397, 1577, 1666, 1699 | `if oid not in (0,1,2,3,4,5,6)` ×4 | `provider.target_ids` tek kaynak; literal SIFIR kez geçer (yapısal kapı) |
 | 647-659 `_ORGAN_NAMES` | mode dizesi, WS `organName`, status, 409 ipucu | `provider.target_name(id)`, `provider.hint(...)`; mode `f"AI Pro · {title}"` ('AI' öneki korunur — `startswith('AI')` kontrolleri 605, 1357, 1651, 1836, api_server 2790) |
-| 1441-1448 | propose XAI `ai_hub.em_kedi` doğrudan import | `provider.xai_sensitivity(...)`; zarif düşüş korunur |
+| 1441-1448 | propose XAI `pemf_ai.em_kedi` doğrudan import | `provider.xai_sensitivity(...)`; zarif düşüş korunur |
 | 667-686 `_ai_organ_cache` | model kimliği yok; tazelik organ_id + 120 sn | `model` anahtarı; tazelik `c['model'] == aktif`; `kedi_var` anahtar adı KALIR ("özne kadrajda") |
 | 1365-1378 payload'lar, 1451-1465 specs, 1555-1583 start | model alanı yok; start yalnız organ/süre mühürden | `model` alanı; `specs['model']`; start mühürden okur |
 
@@ -267,7 +267,7 @@ em_kedi ile seans başlatabilir. Araştırma-yalnız kurulumda em_kedi yalnız `
 
 ### 1.4 Frontend kediye bağlı noktalar (`frontend/ui/src/components/domain/AiProPanel.tsx`)
 ORGANS sabiti (30-33), organId state (153), payload gövdeleri (336, 384, 425, 550, 576), `asamaMetni` 4 dallı
-hayvan metni (704-720, **kaynak-regex kapısı** `tests/test_ai_pro_asamali_akis.py:203-209, 353-383` bu bloğu
+hayvan metni (704-720, **kaynak-regex kapısı** `backend/server/tests/test_ai_pro_asamali_akis.py:203-209, 353-383` bu bloğu
 ve 'Hayvan aranıyor'/'catDetected' literal'lerini ister), not metni "KEDİYE doğrultun" (736-740), 120 sn tavan
 metni (470-475), 'Hasta seçilmedi' diyaloğu (284-291), Metric 'Organ' + cat_organ güven dökümü (792-811),
 organ çipleri (828-843). Onay modalı `AiSpecApprovalModal.tsx`: 'Organ', 'E (öngörü)', XAI etiketi 'organ
@@ -390,7 +390,7 @@ class HedefSaglayici(Protocol):
   router önbelleğinden (ikinci yükleme yok); `start_ai_pro`, `stop_ai_pro` ve teardown'da `set_context([])`.
 - **Yükleme sırası**: iki döngüde `provider.load()` `VideoCapture(0)`'dan ÖNCE (kamera tutma süresi yükten
   bağımsız); kamera açılamayınca `_active_session.is_active=False` + `update_live_session_state(False)`.
-- **Import disiplini**: `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` ai_hub'ı YALNIZ fonksiyon gövdesinde import eder
+- **Import disiplini**: `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` pemf_ai'yi YALNIZ fonksiyon gövdesinde import eder
   (`tools/build/build_backend_exe.ps1:248-260` PYZ koruma kapısı; tip için `TYPE_CHECKING`).
 
 ### 3.2 Veri modeli (yalnız-ek alanlar; mevcut anahtarlar aynen)
@@ -418,9 +418,9 @@ class HedefSaglayici(Protocol):
 | `POST /api/ai/pro/stop` | + `efield_live.set_context([])`; `_ai_hedef_modeli` seans sonu 'kedi'ye döner (karar) |
 | `GET /api/ai/pro/status`, WS `ai_vision`, `POST /api/ai/ai_pro/frame` | yalnız-ek alanlar (3.2); `/frame` opsiyonel Form `model` (eski APK göndermez → aktif state) |
 | `GET /api/ai/hazirlik` | envantere `petri_yolo` + CV paketleri; `arastirmaAiPro` bloğu |
-| `ai_service` (Faz 5, opsiyonel) | `POST /infer/em_fantom/predict`, `/infer/em_petri/predict` (guii route-contract kapsamı dışı) |
+| `pemf_ai_service` (Faz 5, opsiyonel) | `POST /infer/em_fantom/predict`, `/infer/em_petri/predict` (guii route-contract kapsamı dışı) |
 
-`tests/test_route_contract.py` GOLDEN_ROUTES ve sabit sayaç **98 DEĞİŞMEZ**; `backend/server/src/pemf_backend/security/auth.py:43-44`
+`backend/server/tests/test_route_contract.py` GOLDEN_ROUTES ve sabit sayaç **98 DEĞİŞMEZ**; `backend/server/src/pemf_backend/security/auth.py:43-44`
 `_EXEMPT_PREFIXES` (`/api/ai/pro`, `/api/ai/ai_pro`) DEĞİŞMEZ (yeni pozitif kilit testi eklenir).
 
 ### 3.4 Frontend
@@ -460,11 +460,11 @@ Kedi koduna dokunulmadığının kanıtı davranışsal golden'dır (aynı sahte
 | İş | Dosya | Kapı (mutasyonla kırmızı) |
 |---|---|---|
 | §5 tablosundaki 21 kararı al, bu dokümana "✅ KESİN" olarak işle | bu dosya | — |
-| **Kusur #1**: `ai_router.py:1187` → `lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ(frame, _oid)` + cache'e `guven_dokumu` (1016/1796 paritesi); ayrı commit | `backend/server/src/pemf_backend/api/ai_router.py`, `tests/test_ai_pro_seans_dongusu_lokalizasyon.py` (yeni) | `test_kalan_regression_gaps.py:629-711` `_SahteCv2`/sahte time harness'ı ile `_ai_pro_loop` GERÇEK 8'li tuple altında koşar → `_drive_coils_ai_pro` ≥1 kez çağrılır, `cache.localized` True. Mutasyon: 7'li açılıma geri al → kırmızı. Ek yapısal kapı: hazırlık ve seans döngüsü `_localize_organ` sonucunu AYNI biçimde açar (1187 tam da bu paritenin kopmasından çıktı). |
-| **Kusur #2**: `/hazirlik/baslat` organ/model/cache mutasyonu `_ai_loop_lock` içine, aktiflik kontrolünden sonra; seans aktif → 409; `_ai_kare_yabanci(client_id)` → 403; ayrı commit | `backend/server/src/pemf_backend/api/ai_router.py`, `tests/test_ai_pro_hazirlik_mutasyon_kilidi.py` (yeni) | aktif seans (organ 2 mühürlü) + `/hazirlik/baslat {organ_id:5}` → 409 ve `_ai_organ_id` 2 kalır, cache `localized` değişmez; yabancı client → 403. Mutasyon: mutasyonu kilit öncesine taşı → kırmızı. `test_ai_pro_web_hazirlik.py:131-139` (hazırlık NO-OP) yeşil kalır. |
-| **Kusur #3** ✅: ölü yol düzeltildi + `hazirlik/baslat\|durdur` ve `GET /api/ai/hazirlik` serbest listeye alındı | `backend/server/src/pemf_backend/security/jeton.py`, `tests/test_jeton_gate.py` | YENİ yapısal kapı: serbest listedeki HER yol `app.routes`'ta gerçekten kayıtlı olmalı (ölü yol → KIRMIZI). FREE_MODE değişmezine dokunulmadı. |
-| Hazırlık envanterine `('petri_yolo', 'ai_hub.inference_petri_dish.petri_cv.petri_detector', 'ai_hub/inference_petri_dish/yolo11m-seg.onnx')`; derin=1'de `phantom_cv`/`petri_cv` import + yaml/npz varlığı ayrı "kabin" bloğu | `backend/server/src/pemf_backend/api/ai_router.py:3141-3208`, `tests/test_ai_hazirlik_envanteri.py` | yolo yolu monkeypatch ile 'yok' → `/api/ai/hazirlik` eksik listesinde `petri_yolo`. Mutasyon: satırı sil → kırmızı. Mevcut kurallar (None yasak, PROFILLER'de var, ≥15) yeşil. |
-| Karakterizasyon golden'ı: mevcut `pixel_to_cabin_mm`'in 05_FantomTumor.jpeg / 06b_PetriKuyu_aruco.jpg için ürettiği x,y,z sabitlenir (yama YAPILMAZ) | `tests/test_koordinat_donusumu_karakterizasyon.py` (yeni, `capraz.atla_yoksa`) | golden değişirse kırmızı → coord_transform'a dokunan her iş görünür olur |
+| **Kusur #1**: `ai_router.py:1187` → `lz, lx, ly, lzz, lrel, lov, lkedi, *l_ek = _localize_organ(frame, _oid)` + cache'e `guven_dokumu` (1016/1796 paritesi); ayrı commit | `backend/server/src/pemf_backend/api/ai_router.py`, `backend/server/tests/test_ai_pro_seans_dongusu_lokalizasyon.py` (yeni) | `test_kalan_regression_gaps.py:629-711` `_SahteCv2`/sahte time harness'ı ile `_ai_pro_loop` GERÇEK 8'li tuple altında koşar → `_drive_coils_ai_pro` ≥1 kez çağrılır, `cache.localized` True. Mutasyon: 7'li açılıma geri al → kırmızı. Ek yapısal kapı: hazırlık ve seans döngüsü `_localize_organ` sonucunu AYNI biçimde açar (1187 tam da bu paritenin kopmasından çıktı). |
+| **Kusur #2**: `/hazirlik/baslat` organ/model/cache mutasyonu `_ai_loop_lock` içine, aktiflik kontrolünden sonra; seans aktif → 409; `_ai_kare_yabanci(client_id)` → 403; ayrı commit | `backend/server/src/pemf_backend/api/ai_router.py`, `backend/server/tests/test_ai_pro_hazirlik_mutasyon_kilidi.py` (yeni) | aktif seans (organ 2 mühürlü) + `/hazirlik/baslat {organ_id:5}` → 409 ve `_ai_organ_id` 2 kalır, cache `localized` değişmez; yabancı client → 403. Mutasyon: mutasyonu kilit öncesine taşı → kırmızı. `test_ai_pro_web_hazirlik.py:131-139` (hazırlık NO-OP) yeşil kalır. |
+| **Kusur #3** ✅: ölü yol düzeltildi + `hazirlik/baslat\|durdur` ve `GET /api/ai/hazirlik` serbest listeye alındı | `backend/server/src/pemf_backend/security/jeton.py`, `backend/server/tests/test_jeton_gate.py` | YENİ yapısal kapı: serbest listedeki HER yol `app.routes`'ta gerçekten kayıtlı olmalı (ölü yol → KIRMIZI). FREE_MODE değişmezine dokunulmadı. |
+| Hazırlık envanterine `('petri_yolo', 'pemf_ai.inference_petri_dish.petri_cv.petri_detector', 'ai_hub/inference_petri_dish/yolo11m-seg.onnx')`; derin=1'de `phantom_cv`/`petri_cv` import + yaml/npz varlığı ayrı "kabin" bloğu | `backend/server/src/pemf_backend/api/ai_router.py:3141-3208`, `backend/server/tests/test_ai_hazirlik_envanteri.py` | yolo yolu monkeypatch ile 'yok' → `/api/ai/hazirlik` eksik listesinde `petri_yolo`. Mutasyon: satırı sil → kırmızı. Mevcut kurallar (None yasak, PROFILLER'de var, ≥15) yeşil. |
+| Karakterizasyon golden'ı: mevcut `pixel_to_cabin_mm`'in 05_FantomTumor.jpeg / 06b_PetriKuyu_aruco.jpg için ürettiği x,y,z sabitlenir (yama YAPILMAZ) | `backend/ai/tests/test_koordinat_donusumu_karakterizasyon.py` (yeni, `capraz.atla_yoksa`) | golden değişirse kırmızı → coord_transform'a dokunan her iş görünür olur |
 
 **✅ BİTTİ (2026-09-08).** Yapılanlar ve kanıtları:
 
@@ -484,7 +484,7 @@ hemen önce alınacak; #6 (koordinat çerçevesi) hoca görüşmesine bağlı ve
 
 | İş | Dosya |
 |---|---|
-| `backend/server/src/pemf_backend/ai/ai_pro_hedef.py`: `HedefSaglayici` Protocol, `KediSaglayici` (geç-bağlı delegasyon), `SAGLAYICILAR`, `saglayici_al(model)`; ai_hub import'ları yalnız fonksiyon içinde | yeni |
+| `backend/server/src/pemf_backend/ai/ai_pro_hedef.py`: `HedefSaglayici` Protocol, `KediSaglayici` (geç-bağlı delegasyon), `SAGLAYICILAR`, `saglayici_al(model)`; pemf_ai import'ları yalnız fonksiyon içinde | yeni |
 | `_ai_hedef_modeli` globali (`_ai_loop_lock`); `_localize_organ` (817) ve `_predict_and_drive` (869) ince delegatör; clip 0..0.50 zarfa taşınır (kedi cpu/gpu'dan kaldırılır — bit-bit aynı sonuç) | `backend/server/src/pemf_backend/api/ai_router.py` |
 | Payload'lara `model`; hazirlik/baslat, calibrate, organ, propose model set (aktif seans/hazırlık + farklı model → 409); start mühürden; stop/teardown sıfırlama; `varsayilan_hedef`e çekme (kedi organ 5 fantoma sızmasın) | `backend/server/src/pemf_backend/api/ai_router.py` |
 | Dört organ kapısı → `provider.target_ids`; `(0, 1, 2, 3, 4, 5, 6)` literal'i SIFIR kez | `backend/server/src/pemf_backend/api/ai_router.py` |
@@ -497,13 +497,13 @@ hemen önce alınacak; #6 (koordinat çerçevesi) hoca görüşmesine bağlı ve
 
 **Kapılar:** mevcut 9 `test_ai_pro_*.py` + `test_kalan_regression_gaps` + `test_em_xai_entegrasyon` +
 `test_xai_kalan_a_grubu` + `test_route_contract` HİÇ DEĞİŞTİRİLMEDEN yeşil (davranış-sıfır kanıtı).
-`tests/test_ai_pro_model_muhru.py` (yeni): propose `{model:'fantom'}` (stub sağlayıcı) → `specs.model=='fantom'`;
+`backend/server/tests/test_ai_pro_model_muhru.py` (yeni): propose `{model:'fantom'}` (stub sağlayıcı) → `specs.model=='fantom'`;
 approve; start `{model:'kedi'}` → yanıt `model=='fantom'` (gövde yok sayıldı; mutasyon: gövdeyi oku → kırmızı);
 geçersiz model 422; kedi cache'i fantom propose'una 'taze' sayılmaz (mutasyon: tazelikten `model` sil → kırmızı);
 aktif seansta farklı model → 409; bayrak kapalı → propose 409 metni 'tezgâh' içerir (mutasyon: kapıyı kaldır →
 kırmızı); `max(specs.D) <= AI_PRO_DUTY_MAX_RATIO` (mutasyon: zarf clip'ini kaldır → kırmızı).
-`tests/test_ai_pro_saglayici_delegasyon.py` (yeni): `_localize_organ` aktif sağlayıcının `localize`'ına gider;
-`ai_pro_hedef.py` kaynağında modül-seviyesi `^from ai_hub|^import ai_hub` SIFIR (mutasyon → kırmızı);
+`backend/server/tests/test_ai_pro_saglayici_delegasyon.py` (yeni): `_localize_organ` aktif sağlayıcının `localize`'ına gider;
+`ai_pro_hedef.py` kaynağında modül-seviyesi `^from pemf_ai|^import pemf_ai` SIFIR (mutasyon → kırmızı);
 `(0, 1, 2, 3, 4, 5, 6)` literal'i ai_router'da SIFIR (mutasyon → kırmızı); kedi golden: aynı sahte cat_organ
 çıktısı için `_extract_organ_target` ve `_predict_and_drive` çıktıları Faz-0 golden ile eşit.
 `tests/test_ai_pro_auth_muafiyet_pozitif.py` (yeni): PEMF_REQUIRE_AUTH=1 + LAN dışı IP ile `/api/ai/pro/status`
@@ -520,12 +520,12 @@ auth-muafiyet pozitif kilitli; sağlayıcı kaydında fantom/petri henüz yok; `
 |---|---|
 | `FantomSaglayici`: `load()` 'em_fantom_cv' (kapanış `ai_router.py:2192-2205`'ten modül fonksiyonuna TAŞINIR, analiz ucu da onu çağırır; `test_xai_kalan_a_grubu` `cache["predictor"]` çıpası korunur); `localize()` enjeksiyonlu pipeline, `manual_fallback=False`; `phantom_not_detected` → `ozne_var=False`; adaylar `centroid_px`; güven vekili; ood | `backend/server/src/pemf_backend/ai/ai_pro_hedef.py`, `backend/server/src/pemf_backend/api/ai_router.py` |
 | `PetriSaglayici`: `load()` 'em_petri_cv' (yolo_device='cpu', sıfır-kare ısıtma; 2309-2337 taşınır); `yolo_no_well_detected` / `not_a_petri_plate` → `ozne_var=False` + canlı-kamera ipucu (istisna DEĞİL, hazırlığı bitirmez); kalıcı kuyu kimliği; mesafe + sınıf kapısı; hedef 0 = en yüksek güvenli kanserli kuyu; YOLO çağrısı kilitle serileştirilir (analiz ucuyla eş zamanlı) | `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` |
-| `petri_detector.py:69` `SystemExit` → `RuntimeError`; iki döngüde model yükleme bloğu kamerayı bırakan try/finally İÇİNDE | `ai_hub/inference_petri_dish/petri_cv/petri_detector.py`, `backend/server/src/pemf_backend/api/ai_router.py` |
-| Fantom/petri scaler yollarına em_kedi'deki `yan_dosya_coz` deseni (Docker imajında .pkl elenir) | `ai_hub/inference_em_fantom/inference_em_fantom.py:38-40`, `inference_em_petri.py:43-45` |
+| `petri_detector.py:69` `SystemExit` → `RuntimeError`; iki döngüde model yükleme bloğu kamerayı bırakan try/finally İÇİNDE | `backend/ai/src/pemf_ai/inference_petri_dish/petri_cv/petri_detector.py`, `backend/server/src/pemf_backend/api/ai_router.py` |
+| Fantom/petri scaler yollarına em_kedi'deki `yan_dosya_coz` deseni (Docker imajında .pkl elenir) | `backend/ai/src/pemf_ai/inference_em_fantom/inference_em_fantom.py:38-40`, `inference_em_petri.py:43-45` |
 | E eşlemesi, `e_cancer/e_healthy`, `ood`, `method`, `mm_per_px` specs/meta'ya; XAI fantom/petri modülünden fiilen kullanılan B/duty ile | `backend/server/src/pemf_backend/api/ai_router.py` |
 | GPU dalı: `ai_service_enabled()` iken fantom/petri lokalizasyonu `delegate_infer_sync('em_fantom'|'em_petri')`; 422 `domain_mismatch`/`not_a_petri_plate` yanıtı 'kapı reddi' sayılır (CPU fallback döngüsüne DÜŞMEZ, N ardışık redde GPU devri seans boyunca kapanır, log 1 kez); `delegate_json_sync('em_kedi')` ASLA çağrılmaz; tahmin CPU-yerel | `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` |
 | Petri YOLO CPU süresi ve 239 MB ilk yükleme süresi ÖLÇÜLÜR, test log'una yazılır; `join_timeout_s` ölçüme göre | test çıktısı, bu doküman |
-| coord_transform: **YAMA YOK** hoca kararı #6 gelmeden. Karar gelirse: iki kopyaya aynı yama (marker→kabin rotasyonu + yapılandırılabilir hedef düzlemi), `cabin_config.py` ×2 parser'a `hedef_duzlem` alanı, yaml ×2, `test_kabin_config_65x50x50` kilidi, golden güncellenir, CHANGELOG'da "AI Hub fantom/petri ArUco koordinatları değişti" AYRI madde, ai_service paritesi | `ai_hub/inference_em_fantom/phantom_cv/{coord_transform,cabin_config}.py`, `ai_hub/inference_petri_dish/petri_cv/{coord_transform,cabin_config}.py`, yaml ×2 |
+| coord_transform: **YAMA YOK** hoca kararı #6 gelmeden. Karar gelirse: iki kopyaya aynı yama (marker→kabin rotasyonu + yapılandırılabilir hedef düzlemi), `cabin_config.py` ×2 parser'a `hedef_duzlem` alanı, yaml ×2, `test_kabin_config_65x50x50` kilidi, golden güncellenir, CHANGELOG'da "AI Hub fantom/petri ArUco koordinatları değişti" AYRI madde, pemf_ai_service paritesi | `backend/ai/src/pemf_ai/inference_em_fantom/phantom_cv/{coord_transform,cabin_config}.py`, `backend/ai/src/pemf_ai/inference_petri_dish/petri_cv/{coord_transform,cabin_config}.py`, yaml ×2 |
 | Mobil intrinsics: `pl._approx_intrinsics` True (telefon) iken `aruco_pnp` güven vermez → `localized=False` + "Telefon kamerası kalibre değil — kabin kamerasını kullanın" (karar #15) | `backend/server/src/pemf_backend/ai/ai_pro_hedef.py` |
 
 **Kapılar (CI'da koşan STUB + yerelde gerçek):**
@@ -551,14 +551,14 @@ gelmeden araştırmacı Onayla'yı göremez).
 `aipro/AdimGostergesi.tsx`, `aipro/ModelSecimKartlari.tsx`, `aipro/HedefSecici.tsx`
 (halka + erişilebilir liste), `aipro/KalibrasyonRozeti.tsx`, `frontend/ui/src/utils/profilSozlugu.ts`.
 Kapılar: `AiProPanelArastirma.test.tsx` (16 test), `AiSpecApprovalModal.test.tsx` (+6),
-`tests/test_ai_pro_arayuz_profil_tablosu.py` (13 kapı) — hepsi mutasyonla kırmızı görüldü.
+`frontend/ui/tests/test_ai_pro_arayuz_profil_tablosu.py` (13 kapı) — hepsi mutasyonla kırmızı görüldü.
 Dokunma-hedefi cırcırı 118'de KALDI (yeni dokunulabilirlerin tabanı `touch.min`).
 `patientScope.test.ts` YAZAN listesi DEĞİŞMEDİ: yeni dosyaların hiçbiri operatör kimliğiyle
 kayıt yazmıyor (liste o kimliği kullanan ekranlar içindir). Sapmalar ve yapılmayanlar DURUM'da.
 
 ### Faz 3 — Frontend: araştırmacı sihirbazı (web) + onay modalı + hata metinleri
 
-İş kalemleri §3.4'te. Ek: `tests/test_dokunma_hedefi_kapisi.py` KALAN_IHLAL=118 değişmez (yeni Pressable'lar ≥44 px);
+İş kalemleri §3.4'te. Ek: `frontend/ui/tests/test_dokunma_hedefi_kapisi.py` KALAN_IHLAL=118 değişmez (yeni Pressable'lar ≥44 px);
 `test_responsive_grafik_kapisi.py` `kameraKutusu(onizlemeW` sayacı canlı önizleme eklenirse güncellenir (önce kırmızı);
 `patientScope.test.ts:108-114` YAZAN listesi yeni dosyalar için; Playwright/Edge görsel doğrulama (web 5 adım).
 
@@ -580,7 +580,7 @@ tüm mevcut kapılar değişmeden yeşil; yeni kapılar mutasyon kanıtlı.
 **BİTTİ (2026-09-09, 437ed46 + d8e1890).** Mobil parite İSTENMEDİ (karar #15): telefonda kartlar
 yerine ekranın kendisi "bu modeller masaüstü kabin kamerası ister — bilgisayardaki Kontrol →
 AI Pro ekranını kullanın" der, başlat düğmesi görünür sebeple pasiftir. `/frame` yolu yine de
-kapılandı (`tests/test_ai_pro_frame_arastirma.py`): aktif araştırma seansında kare o sağlayıcıya
+kapılandı (`backend/server/tests/test_ai_pro_frame_arastirma.py`): aktif araştırma seansında kare o sağlayıcıya
 gider ve `targets`/`pxn`/`method` taşır; YABANCI kare bobin sürmez; seans yokken hiçbir kare
 sürmez; **`model` göndermeyen eski APK kedi hattında kalır** ve araştırma sağlayıcısı hiç çağrılmaz.
 
@@ -595,7 +595,7 @@ Tam akış `BUILD.md` §6'dadır; burada YALNIZ bu yayına özgü sıra ve tuzak
 2. **Backend frozen EXE** (`tools\build\build_backend_exe.ps1`). ⚠️ Backend build ile APK build
    **PARALEL KOŞMAZ**; bu yayında APK zaten üretilmiyor.
 3. **Katmanlı paketler** (`tools/build/make_base_zip.py`). BEKLENEN: yeni kod yalnız `backend/server/src/pemf_backend/`
-   (EXE'ye gömülü), `ai_hub/` ve `frontend/ui/` (frontend) → **deps sha DEĞİŞMEZ** (`99ac8a491f37`) ve
+   (EXE'ye gömülü), `pemf_ai/` ve `frontend/ui/` (frontend) → **deps sha DEĞİŞMEZ** (`99ac8a491f37`) ve
    `research.zip` DOKUNULMAZ. Deps sha değiştiyse DUR ve nedenini bul (paket-belirlenimciliği
    kaydına bak: sürüm dosyaları app katmanında olmalı) — yoksa her klinik 1,49 GB indirir.
 4. **Frozen EXE doğrulaması** (paket yüklemeden ÖNCE): `GET /api/ai/hazirlik?derin=1` →
@@ -614,9 +614,9 @@ Tam akış `BUILD.md` §6'dadır; burada YALNIZ bu yayına özgü sıra ve tuzak
 | İş | Dosya |
 |---|---|
 | Mobil: `/calibrate {model, client_id}`; `/frame` opsiyonel Form `model`; `mobileResult.targets` → `HedefSecici` (dokun → `/organ`); intrinsics kapısı; kadraj rehberi ("kabin işareti (arka duvar) ve plaka AYNI karede olmalı — telefonu kabin önünden, hafif yukarıdan tutun") **ya da** karar #15 = hayır ise mobilde kartlar "Bu model masaüstü kabin kamerası ister — bilgisayardaki Kontrol → AI Pro ekranını kullanın" | `AiProPanel.tsx`, `backend/server/src/pemf_backend/api/ai_router.py` |
-| Dokümanlar: `backend/server/src/pemf_backend/api/README.md`, `ai_hub/README.md` (:26, :34), `ai_hub/PEMF_AI_Test_Girdileri/00_README_OKU.txt` AI PRO bölümü ('Araştırma Modu: Fantom (05) / Petri (06b ArUco)'), `docs/VERIFICATION.md` AI Pro tezgâh maddesi, **`ai_hub/KABIN_KURULUM_KILAVUZU.md` "Fantom/Petri yerleşimi"** (tepsi konumu, kalınlık, marker görünürlüğü, telefon açısı kısıtı), bu dokümanın DURUM bloğu; README sapmaları (petri/phantom README 5X5_100/5 cm → 5X5_50/**15 cm**; ilk düzeltme 10 cm yazmıştı, 2026-09-09 sahip ölçümüyle 15 cm'e çıkıldı — READMEler bugün 15,0 cm diyor) | docs |
+| Dokümanlar: `backend/server/src/pemf_backend/api/README.md`, `backend/ai/src/pemf_ai/README.md` (:26, :34), `backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri/00_README_OKU.txt` AI PRO bölümü ('Araştırma Modu: Fantom (05) / Petri (06b ArUco)'), `docs/VERIFICATION.md` AI Pro tezgâh maddesi, **`backend/ai/src/pemf_ai/KABIN_KURULUM_KILAVUZU.md` "Fantom/Petri yerleşimi"** (tepsi konumu, kalınlık, marker görünürlüğü, telefon açısı kısıtı), bu dokümanın DURUM bloğu; README sapmaları (petri/phantom README 5X5_100/5 cm → 5X5_50/**15 cm**; ilk düzeltme 10 cm yazmıştı, 2026-09-09 sahip ölçümüyle 15 cm'e çıkıldı — READMEler bugün 15,0 cm diyor) | docs |
 | CHANGELOG (mevcut ASCII üslubuyla): `## app 1.9.44 — … (hasta-güvenliği: sunucu-kameralı AI Pro seansında lokalizasyon her karede patlıyor, bobin sürülmüyordu — düzeltildi; hazırlık ucu seans sürerken hedef değiştirebiliyordu — kapatıldı)`; `## app 1.9.45 (+ mobile 2.3.34) — Araştırma AI Pro: Fantom + Petri`; `versions.json`; `sync_versions.ps1`; `tools/ci/check_changelog_surum.py` + `test_version_visibility` | CHANGELOG.md, versions.json |
-| Paket: `research.zip`'e DOKUNULMAZ; yeni kod yalnız `backend/server/src/pemf_backend/` (exe PYZ) + `ai_hub/` (Cython .pyd) + `frontend/ui/` → deps sha değişmez (`make_base_zip.py` APP_ROOTS); sevk-ağacı ai_hub kapısı + PYZ temizliği kapısı; frozen EXE'de `/api/ai/hazirlik?derin=1` çıktısında `arastirmaAiPro` doğrulanır | build |
+| Paket: `research.zip`'e DOKUNULMAZ; yeni kod yalnız `backend/server/src/pemf_backend/` (exe PYZ) + `pemf_ai/` (Cython .pyd) + `frontend/ui/` → deps sha değişmez (`make_base_zip.py` APP_ROOTS); sevk-ağacı pemf_ai kapısı + PYZ temizliği kapısı; frozen EXE'de `/api/ai/hazirlik?derin=1` çıktısında `arastirmaAiPro` doğrulanır | build |
 | Yayın runbook: backend build + APK build PARALEL KOŞMAZ; iki isim (sürümsüz+sürümlü); manifest en son; "sahip masaüstünü devralınca dur"; yayın yalnız açık "yayınla" ile | runbook |
 
 **Kapılar:** `test_ai_pro_frame_arastirma.py` (yeni): aktif fantom seansında `/frame` (sahip) `model:'fantom'`, `targets`
@@ -629,7 +629,7 @@ dolu, `driven` yalnız `localized and session_active and not is_foreign`; yabanc
 deps ve research.zip sha değişmedi; yayın notunda hasta-güvenliği maddeleri başta.
 
 ### Faz 5 (opsiyonel, ayrı karar) — GPU mikroservis paritesi ve ölü ağırlık temizliği
-`ai_service/app.py`'ye `POST /infer/em_fantom/predict`, `/infer/em_petri/predict` (infer_em_kedi 1152-1182 gövdesi
+`backend/ai/src/pemf_ai_service/app.py`'ye `POST /infer/em_fantom/predict`, `/infer/em_petri/predict` (infer_em_kedi 1152-1182 gövdesi
 `predictors.get(name)['predictor']` ile genelleştirilir; `app.py:251` `v["onnx"]` KeyError yan bulgusu `v.get`);
 `ai_pro_hedef.py` `gpu_predict_name`; parite testi (aynı girdi → CPU == GPU D/P/E golden); `delegate_infer(`
 yapısal kapısı (`test_ai_mikroservis_modalite_kapisi:254`) `delegate_infer_sync` için genişletilir.
@@ -673,7 +673,7 @@ kapalı (`PEMF_AI_SERVICE_URL` yalnız docker-compose.micro.yml) → ertelenebil
 |---|---|---|
 | Davranış-sıfır kanıtı | mevcut 9 `test_ai_pro_*` + regression_gaps + em_xai + xai_kalan_a + route_contract DEĞİŞMEDEN yeşil; kedi golden (sahte cat_organ çıktısı → tuple/D/P) | Faz 1 |
 | Mühür/kilit | model mührü, gövde yok sayma, tazelik, 409 seans-aktif, bayrak, clip ≤0.50, auth pozitif | Faz 1 |
-| Yapısal | ai_hub import yalnız fonksiyon içinde; `(0..6)` literal SIFIR; hazırlık/seans lokalizasyon açılım paritesi; `manual_fallback=False`; `MODELLER_PROFILE_GORE.researcher` kedi yok; yasaklı hata kelimeleri | Faz 1-3 |
+| Yapısal | pemf_ai import yalnız fonksiyon içinde; `(0..6)` literal SIFIR; hazırlık/seans lokalizasyon açılım paritesi; `manual_fallback=False`; `MODELLER_PROFILE_GORE.researcher` kedi yok; yasaklı hata kelimeleri | Faz 1-3 |
 | Sağlayıcı (stub, CI) | E anahtarı, ×10 yok, güven vekili, mesafe+sınıf kapısı, kalıcı kimlik, ood, hint | Faz 2 |
 | Sağlayıcı (gerçek, yerel) | 05/06b ile uçtan uca hazırlık → propose; predictor tek yükleme; kedi hiç yüklenmez; flap | Faz 2 |
 | Frontend | `AiProPanelArastirma` (+Mobil), onay modalı, Geri/kilit, a11y | Faz 3-4 |

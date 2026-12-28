@@ -54,7 +54,7 @@ export type CanliDurum = { tur: "sonuc" | "bulunamadi" | "red" | "hata"; metin: 
 
 /** Termal makullik kapısının (`ai/image_domain.TERMAL_UYUMSUZ_MESAJI`) iletisinin değişmez parçası. */
 const TERMAL_UYUMSUZ_IZI = "termal kamera görüntüsüne benzemiyor";
-/** EN ikizi (S-I18N-P1.1): sunucu iletisi İSTEK DİLİNDE gelir → `ai.kapi.termal.uyumsuz` İngilizce değeri bu parçayı içerir (`tests/test_kimlik_db_oneki_iki_dilde_P1.py` kilitler). */
+/** EN ikizi (S-I18N-P1.1): sunucu iletisi İSTEK DİLİNDE gelir → `ai.kapi.termal.uyumsuz` İngilizce değeri bu parçayı içerir (`backend/server/tests/test_kimlik_db_oneki_iki_dilde_P1.py` kilitler). */
 const TERMAL_UYUMSUZ_IZI_EN = "does not look like a thermal camera image";
 
 /** Bir sonraki karenin ne kadar sonra alınacağı (ms): başlangıçlar arası en az `aralikMs` (T3 · Y192: petri / fantom canlı analiz hızı

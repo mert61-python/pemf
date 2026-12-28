@@ -133,7 +133,7 @@ function Get-PemfFootprint {
         # kullanır → o kayıt HİÇ silinmiyor, teardown ise sonucu doğrulamadığından her koşuda sahte
         # "kimlik silindi" raporluyordu. Ad düzeltildi + 'master_secret' eklendi. ESKİ adlar ('PEMF_GUI',
         # 'api_token@PEMF_GUI', 'fernet_key@PEMF_GUI') eski kurulumlar için LİSTEDE KALIR — teardown
-        # artık var-olmayanı "yoktu" diye raporlar, başarısızlık saymaz. tests/test_teardown_kimlik_dogrulama.py
+        # artık var-olmayanı "yoktu" diye raporlar, başarısızlık saymaz. backend/server/tests/test_teardown_kimlik_dogrulama.py
         # bu listeyi runtime adlarıyla karşılaştırır.
         Credentials = @(
             'patient_fernet_key@PEMF_GUI', 'sqlcipher_key@PEMF_GUI', 'master_secret@PEMF_GUI',   # runtime (güncel)

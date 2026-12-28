@@ -2,7 +2,7 @@
 // Servis/mantık testleri (apiClient, config, wsClient) için jest-expo preset (RN transform)
 // + AsyncStorage mock + '@/' path alias. Component render testleri (RNTL) ayrı bir aşama.
 // CT1 f-2 (istem 66 · Y325): kapsam eşikleri depodaki TABANDAN (tek kaynak; CLAUDE.md "Test kapsamı").
-const KAPSAM_TABANI = require("../../tests/kapsam_tabani.json").paketler.istemci_jest;
+const KAPSAM_TABANI = require("../../tools/ci/kapsam_tabani.json").paketler.istemci_jest;
 
 module.exports = {
   preset: "jest-expo",
@@ -26,7 +26,7 @@ module.exports = {
   // ⚠️ NEDEN 20 sn: gercek is 795 ms — 25 kat pay. Bu tavan bir SONSUZ BEKLEMEYI hala
   // yakalar (fake-timer ile asilan bir promise 20 sn'de de bitmez), yalniz soguk transform
   // penceresini kapatir. Yukseltmeyin; yukseltmek gerekiyorsa once NEDEN yavasladigini olcun.
-  // Kapi: tests/test_jest_zaman_asimi_kapisi.py
+  // Kapi: frontend/ui/tests/test_jest_zaman_asimi_kapisi.py
   testTimeout: 20000,
   transformIgnorePatterns: [
     "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|@react-native-async-storage/.*|lucide-react-native))",
@@ -51,7 +51,7 @@ module.exports = {
     "!**/*.d.ts",
     "!**/node_modules/**",
   ],
-  // CT1 f-2 (istem 66 · Y325): eşik = TABAN (tests/kapsam_tabani.json — yalnız yukarı gider; düşüş test eklenerek kapatılır).
+  // CT1 f-2 (istem 66 · Y325): eşik = TABAN (tools/ci/kapsam_tabani.json — yalnız yukarı gider; düşüş test eklenerek kapatılır).
   coverageThreshold: {
     global: {
       lines: KAPSAM_TABANI.satir,

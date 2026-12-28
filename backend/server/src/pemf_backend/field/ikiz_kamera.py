@@ -71,8 +71,7 @@ def _duzeltme(kal: dict, kaynak: tuple[int, int], cikis: tuple[int, int]):
     boyut başına bir kez kurulur (kare başına yalnız `remap`)."""
     import cv2
     import numpy as np
-
-    from ai_hub.cv_ortak import sabit_duzlem as sd
+    from pemf_ai.cv_ortak import sabit_duzlem as sd
 
     kw, kh = int(kal["kamera"]["genislik"]), int(kal["kamera"]["yukseklik"])
     w, h = kaynak

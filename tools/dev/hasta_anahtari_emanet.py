@@ -58,7 +58,7 @@ from pathlib import Path
 #    eklendiği için `_sirlari_oku` ilk çağrıda `ModuleNotFoundError` veriyordu (önsöz sağlam
 #    görünüyordu) → emanet oluşturulamıyor/doğrulanamıyordu. Kök SABİT DERİNLİKLE (`parents[1]`)
 #    değil İŞARET DOSYASIYLA aranır (tools/dev/stm_firmware_kimligi.py deseni).
-#    Kapı: tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
+#    Kapı: tools/dev/tests/test_betikler_ACILIYOR.py::test_KRITIK_fonksiyon_ici_ilk_taraf_importlari_COZULUYOR
 def _depo_koku(bas: Path) -> Path:
     for aday in (bas, *bas.parents):
         if (aday / "pyproject.toml").is_file() and (aday / "backend" / "server" / "src" / "pemf_backend").is_dir():
@@ -374,7 +374,7 @@ def dogrula(emanet: Path) -> int:
 def main() -> int:
     # DALGA-1 §7 (D0Ö §6.4 — D5): cp1254 Türkçe konsolda "✓" / "⚠️" kodlanamıyordu → `--dogrula` TAM sonuç satırından önce
     # UnicodeEncodeError ile düşüyordu. Kodlama DEĞİŞMEZ (Türkçe harfler doğru kalır); yalnız kodlanamayan simge `?` olur.
-    # Kapı: tests/test_emanet_dogrula_CP1254_konsolda_COKMEZ_D1S7.py
+    # Kapı: tools/dev/tests/test_emanet_dogrula_CP1254_konsolda_COKMEZ_D1S7.py
     for _akis in (sys.stdout, sys.stderr):
         try:
             _akis.reconfigure(errors="replace")  # type: ignore[union-attr]

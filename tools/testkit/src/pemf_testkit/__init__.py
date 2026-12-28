@@ -1,15 +1,15 @@
 # Author: mertaygn, cglrgrkn
 """pemf_testkit — bütün test köklerinin ORTAK aygıtı (istem 91 C7).
 
-Testler birden çok kökte yaşar (`tests/` ve modüllerin kendi `tests/` dizinleri); ortak parça tek bir test klasöründe duramaz.
+Testler ölçtükleri kodun yanında, birden çok kökte yaşar (pyproject `testpaths`); ortak parça tek bir test klasöründe duramaz.
 
 - `kok()`            deponun kökü. Dosya derinliğinden DEĞİL, işaret dosyalarından bulunur; test dosyası hangi klasörde olursa olsun aynı.
-- `plugin`           pytest eklentisi (eski `tests/conftest.py`): yalıtım + ortak fikstürler. Kök `conftest.py` yükler.
-- `<yardımcı>`       aparatlar, soyucular, sahte sunucular (eski `tests/<yardımcı>.py`).
+- `plugin`           pytest eklentisi: yalıtım + ortak fikstürler. Kök `conftest.py` yükler.
+- `<yardımcı>`       aparatlar, soyucular, sahte sunucular.
 - `ortak.<konu>`     iki ya da daha çok test dosyasının paylaştığı parça. Test dosyası başka test dosyasını içe AKTARMAZ.
 
 ⚠️ Bu dosya YALNIZ standart kitaplık kullanır ve yan etkisizdir: alt süreçler onu yalıtım kurulmadan ÖNCE içe aktarır.
-Kapı: tests/test_C7_testkit_kok_ve_yalitim.py
+Kapı: tools/ci/tests/test_C7_testkit_kok_ve_yalitim.py
 """
 
 from __future__ import annotations
@@ -44,22 +44,43 @@ def kok() -> Path:
 
 def cocuk_yollari() -> list[str]:
     """Ayrı süreçte eklentiyi / aparatları içe aktaran kodun `sys.path` başı (pytest dışında pyproject `pythonpath` uygulanmaz)."""
-    return [str(kok()), str(kok() / "backend" / "server" / "src"), str(TESTKIT_YOLU)]
+    kaynaklar = [kok() / "backend" / taraf / "src" for taraf in ("server", "ai")]
+    return [str(kok()), *map(str, kaynaklar), str(TESTKIT_YOLU)]
 
 
-@lru_cache(maxsize=1)
-def suit_kokleri() -> tuple[Path, ...]:
-    """Test dosyalarının yaşadığı dizinler — TEK kaynak pyproject `testpaths` (yeni kök oraya eklenir, tarayan kapılar izler)."""
-    m = re.search(r"^testpaths\s*=\s*\[(.*?)\]", (kok() / "pyproject.toml").read_text(encoding="utf-8"), re.M | re.S)
+@lru_cache(maxsize=None)
+def suit_yollari(depo: Path | None = None) -> tuple[str, ...]:
+    """Test köklerinin depo köküne göre yolları (`/` ayraçlı) — TEK kaynak pyproject `testpaths` (yeni kök oraya eklenir; tarayan
+    kapılar, CI parçalama ve hızlı küme izler). `depo`: başka bir ağaç (araçların `kok` parametresi)."""
+    m = re.search(
+        r"^testpaths\s*=\s*\[(.*?)\]", ((depo or kok()) / "pyproject.toml").read_text(encoding="utf-8"), re.M | re.S
+    )
     yollar = re.findall(r'"([^"]+)"', re.sub(r"#[^\n]*", "", m.group(1))) if m else []
     if not yollar:
         raise RuntimeError("pyproject.toml `testpaths` okunamadı — test kökü olmadan ağaç taraması KÖR kalır")
-    return tuple(kok() / y for y in yollar)
+    return tuple(yollar)
+
+
+def suit_kokleri(depo: Path | None = None) -> tuple[Path, ...]:
+    """Test dosyalarının yaşadığı dizinler (mutlak)."""
+    return tuple((depo or kok()) / y for y in suit_yollari(depo))
+
+
+def suit_testleri(depo: Path | None = None) -> list[Path]:
+    """Bütün test köklerindeki `test_*.py` dosyaları (alt dizinler dahil)."""
+    return sorted(p for k in suit_kokleri(depo) for p in k.rglob("test_*.py") if "__pycache__" not in p.parts)
+
+
+def suit_yolu_mu(yol: str) -> bool:
+    """Depo köküne göre `yol` bir test kökünün içinde mi. Test kökleri ürün klasörlerinin İÇİNDE durur → ürünü tarayan kapı test
+    kodunu bununla ayırır; ayırmazsa testteki anış ürün kodu sayılır (sahte kırmızı ya da "kullanılıyor" yeşili).
+    `tools/testkit` test KÖKÜ değildir (betik, komut ve belge kapıları onu da tarar) → gerekiyorsa çağıran ayrıca dışarıda bırakır."""
+    return yol.replace("\\", "/").startswith(tuple(f"{y}/" for y in suit_yollari()))
 
 
 def suit_agaci() -> list[Path]:
-    """Test kodunun TAMAMI: bütün test kökleri + bu paket + kök conftest. Ağacı tarayan kapılar bunu kullanır (yalnız `tests/`
-    taranırsa ortak parçaya taşınan kod denetimden SESSİZCE düşer)."""
+    """Test kodunun TAMAMI: bütün test kökleri + bu paket + kök conftest. Ağacı tarayan kapılar bunu kullanır (yalnız test
+    kökleri taranırsa ortak parçaya taşınan kod denetimden SESSİZCE düşer)."""
     dizinler = (*suit_kokleri(), TESTKIT_YOLU)
     return sorted(
         {p for d in dizinler for p in d.rglob("*.py") if "__pycache__" not in p.parts} | {kok() / "conftest.py"}

@@ -8,7 +8,7 @@
  *  - ACİL DURDUR her durumda gerçeğe gider.
  *  - INC-A-74 (1): o istek eşleşme anahtarını taşır ve yanıtsız cihazda 8 sn sonra bırakılır (öteki çağrılar gibi).
  * GERÇEK: apiClient · geçit · tanıtım deposu · performEmergencyStop. SAHTE: sunucu (kimlik kuralı `security/auth.py` ile aynı; o kural
- * `tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py`'de ölçülür).
+ * `backend/server/tests/test_LE1_LAN_YALNIZ_eslestirilmis_cihaz_Y329.py`'de ölçülür).
  */
 jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://192.168.1.20:8000/api", bridgeBaseUrl: "http://192.168.1.20:8000/api", websocketUrl: "ws://x", apiToken: "ANAHTAR" },

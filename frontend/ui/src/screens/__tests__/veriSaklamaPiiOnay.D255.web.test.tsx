@@ -9,7 +9,7 @@
  * ekran önceki onayın NEDEN geçmediğini ve etkilenecek kayıt sayısını SÖYLEMELİ, onay düğmesi GÖSTERDİĞİ süreyi
  * (`acknowledge_days`) göndermeli (süre arada değiştiyse backend 409 verir — onay kaydedilmez) ve hata sonrası ekran yenilenmeli.
  * GERÇEK: SettingsScreen, apiClient, config. GET yanıtı GERÇEK backend fikstürü (`__fixtures__/retentionPiiOnay.D255.json` —
- * tests/test_pii_onayi_SUREYE_ve_KAPSAMA_bagli_A09_D255.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
+ * backend/server/tests/test_pii_onayi_SUREYE_ve_KAPSAMA_bagli_A09_D255.py üretir ve tazeliğini denetler). Sahte (ekran dışı): fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

@@ -205,7 +205,7 @@ Yani "sensörler de STM'e bağlanacak" kararı **isteğe bağlı bir ek değil, 
 | `device/hardware_controller.py:363` | `fmt = '<BB 5f 5f 5f 5I H'` |
 | `tools/dev/stm32_simulator.py:72-76` | `PKT_FMT`, `assert PKT_SIZE == 88`, `NUM_COILS = 5` |
 | `device/stm32_transport.py:59` | `fmt = "<BB 5f 5f 5f 5I H"` (ping/stop paketi) |
-| **kapı** `tests/test_stm32_source_parity.py:92-144` | üç kaynağı eşler, 88'i pinler |
+| **kapı** `backend/server/tests/test_stm32_source_parity.py:92-144` | üç kaynağı eşler, 88'i pinler |
 
 **STM → PC (ACK):** ASCII satır. `main.c:867-880` içinde format dizesi **beş `%d`** olarak elle
 yazılı; tampon `static char ack_msg[256]`. Backend ayrıştırıcısı (`headless_core._parse_stm_ok`)
@@ -298,7 +298,7 @@ bobin 2 → PE10/IN_B. Gerekçe o günün tezgâh ölçümüydü (z işaretleri 
 görünür, `running` true olur, arayüz "Aktif" der, **alan sıfırdır**.
 
 **Yapılan:** maske `0x00`; `pemf_surus.h` + `main.c` pin blokları + `firmware/stm32_pemf/README.md`
-düzeltildi; kapı `tests/test_stm_surus_dalgasi.py` artık **0x00'ı** pinliyor (maske
+düzeltildi; kapı `firmware/tests/test_stm_surus_dalgasi.py` artık **0x00'ı** pinliyor (maske
 `firmware/stm32_pemf/Core/Inc/pemf_surus.h:149`'dan okunur). ⚠️ Ayna projesi,
 `scripts/stm_unipolar_senkronla.py` ve `tests/test_stm_unipolar_ayna.py` 2026-09-11'de
 KALDIRILDI (bkz. başlık notu). Mutasyon (0x00→0x03) ile
@@ -510,7 +510,7 @@ Bu geçiş sadece pin taşımıyor; **sahada tekrar eden bir arıza ailesini kö
 | **1** | ✅ **BİTTİ** (`07c2d4c`) — protokol 88→121, pin tablosu, sürüklenme kaynakları, 5 mutasyon kanıtı. Tam süit **2615 geçti**. ⚠️ REFLASH + YAYIN bekliyor | STM 7 bobin sürebiliyor |
 | **2** | Bobin 6-7 kablolaması + tezgâh: ISR ölçümü, darbe kenarı, alan yönü, doz | 7 bobin STM'den sürülüyor; ESP'ler hâlâ takılı ama **kullanılmıyor** |
 | **3** | ✅ **KOD BİTTİ** (`34a5e6c`) — `pemf_sensor.c/h` (registre I2C, bloklamayan), `STM_TELE` sözleşmesi, backend olay yolu, 25 test, 8/8 mutasyon kırmızı. ⏳ **TEZGÂH BEKLİYOR**: kablo + ESP karşılaştırması | gerçek sıcaklık/alan yolu hazır; termal kesme **eklenmedi** (karar 2), ACS712 **taşınmadı** (karar 3) |
-| ~~**4**~~ | ✅ **BİTTİ** — topoloji anahtarı (Grup B) + arayüz (Grup C) | `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}` (`live_state.py:245-246`), `stm32Driven: i < 7` (:176); arayüzde iki grup birleşti (`CoilCard.tsx:17`). ESP kodu uykuda, silinmiş değil. Kapı: `tests/test_bobin_topolojisi.py` |
+| ~~**4**~~ | ✅ **BİTTİ** — topoloji anahtarı (Grup B) + arayüz (Grup C) | `STM_COIL_IDS = set(range(1, 8))`, `ESP_COIL_IDS = {8}` (`live_state.py:245-246`), `stm32Driven: i < 7` (:176); arayüzde iki grup birleşti (`CoilCard.tsx:17`). ESP kodu uykuda, silinmiş değil. Kapı: `backend/server/tests/test_bobin_topolojisi.py` |
 | **5** | Yayın + saha | — |
 
 ⚠️ **Faz 3, faz 4'ten ÖNCE bitmeli.** Cihaz-taraflı kesme bilinçli olarak yok (karar 2);

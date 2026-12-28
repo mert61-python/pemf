@@ -7,7 +7,7 @@
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: Hastalar ekranının "Tümünü Sil"i kimlik sormadan `/patients/delete_all` gönderiyordu — kayıtlı operatörlü klinikte
  * kimse seçili değilken (ya da kilit sonrası) kliniğin tüm hasta defteri kimliksiz siliniyor, iz sahipsiz kalıyordu. Arka uç
- * artık 428 der (tests/test_hasta_TUMUNU_SIL_KIMLIK_ister_Y106.py); arayüz kimliksizken isteği HİÇ göndermez ve operatör
+ * artık 428 der (backend/server/tests/test_hasta_TUMUNU_SIL_KIMLIK_ister_Y106.py); arayüz kimliksizken isteği HİÇ göndermez ve operatör
  * seçmesini söyler (onay penceresi bile açılmaz). Seçili hekimle istek onun jetonuyla gider (iz onun adına).
  * KARŞIT: operatörsüz tek hekimli klinik (Kural 2) etkilenmez.
  *

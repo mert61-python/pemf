@@ -6,8 +6,8 @@ ACİL DURDUR · güvenlik sınırları · sürüm uyumu · AI Pro durdurma karar
 DIŞINDADIR (`DENETIM\\araclar\\mutasyon\\kos.sh` — her yayından ÖNCE, Y30 tam süitinden SONRA); bu betik yalnız koşu SONUÇLARINI
 okur, ağa çıkmaz, hiçbir şey değiştirmez.
 
-Taban `tests/mutasyon_tabani.json` (makinece okunur; insan okur tablo `DENETIM\\MUTASYON-TABANI.md`) — YALNIZ YUKARI gider
-(`gecmis` artmayan dizi olamaz: tests/test_MT2c_yayin_mutasyon_kapisi.py). Kurallar (hepsi fail-closed):
+Taban `tools/ci/mutasyon_tabani.json` (makinece okunur; insan okur tablo `DENETIM\\MUTASYON-TABANI.md`) — YALNIZ YUKARI gider
+(`gecmis` artmayan dizi olamaz: tools/ci/tests/test_MT2c_yayin_mutasyon_kapisi.py). Kurallar (hepsi fail-closed):
   1. Her taban modülünün bir sonucu var, bekleyen mutantı yok ve skoru tabana EŞİT ya da üstünde.
      R243 (ARAC-MUTASYON-KAPISI): HATA ile biten mutant (koşucu koşamadı — içe aktarma / derleme / araç hatası; skora KATILMAZ) da
      yok: `hata > 0` engel (ölçülmemiş mutantla skor %100 görünüp "geçti" denmez).
@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-TABAN = KOK / "tests" / "mutasyon_tabani.json"
+TABAN = KOK / "tools" / "ci" / "mutasyon_tabani.json"
 SONUC_DOSYALARI = ("sonuc-py.json", "sonuc-ts.json", "sonuc-rs.json", "sonuc-c.json")
 KOMUT = r"bash %USERPROFILE%\Desktop\DENETIM\araclar\mutasyon\kos.sh <yayın ağacı>"
 

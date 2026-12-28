@@ -4,7 +4,7 @@
 NEDEN: C planı kaynak klasörlerini taşıyacak. Taşımada sessizce kırılan şey paketin İÇİ: bir kaynak spec'ten düşer, bir hedef yolu kayar,
 bir dosya app katmanından deps katmanına geçer (sahada ~1,49 GB yeniden indirme) — derleme yeşil kalır. Bu kapı yayın paketinin yol
 listesini (base-app / base-deps zip'leri + model zip'lerinin tarifi) `paket_yol_tabani.json` ile BİREBİR karşılaştırır; beklenen fark
-YALNIZ izin listesiyle (ör. Y2'de `_internal/ai_hub/**` → `_internal/pemf_ai/**`) kabul edilir. Taban, başlatıcının (sahadaki derlenmiş
+YALNIZ izin listesiyle (ör. C9'da `_internal/ai_hub/**` → `_internal/pemf_ai/**`) kabul edilir. Taban, başlatıcının (sahadaki derlenmiş
 Rust) baktığı sabit yolları da taşır (`baslatici_sozlesmesi`): biri tabanda yoksa ya da Rust kaynağında artık o yol yoksa KIRMIZI.
 
 KULLANIM
@@ -13,7 +13,7 @@ KULLANIM
     python tools/ci/paket_yol_tabani.py modeller                                       # yalnız model zip tarifleri (zip gerekmez)
 
 Bağımlılık yok (stdlib). Taban yalnız `guncelle` ile ve BİLİNÇLİ yazılır (fark commit'te görünür). Kapılar:
-tests/test_C0_paket_yol_tabani_BIREBIR.py · tests/test_C0_baslatici_SOZLESME_listesi.py · tools/release/katmanli_yayin_hazirla.ps1 (adım 0d).
+tools/ci/tests/test_C0_paket_yol_tabani_BIREBIR.py · tools/ci/tests/test_C0_baslatici_SOZLESME_listesi.py · tools/release/katmanli_yayin_hazirla.ps1 (adım 0d).
 """
 
 from __future__ import annotations

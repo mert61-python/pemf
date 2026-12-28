@@ -178,7 +178,7 @@ export function AiHistoryScreen() {
   const kimlikYok = !silmeKapsami.izinli;
   // ⚠️ O-B.4 (2-B §6): değerlendirme, tekil silme ve toplu silme AYNI kimlik kapısından (`kimlikYok` — deleteScope.izinli) ve AYNI
   // istemle geçer. Eskiden değerlendirme kendi `!myEmail` koşulunu taşıyordu (eşdeğerdi; biri değişince sessizce ayrışırdı).
-  // Kapı: tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiKimlikKapisi.OB4.web.test.tsx
+  // Kapı: frontend/ui/tests/test_kapsam_sahipligi.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiKimlikKapisi.OB4.web.test.tsx
   const kimlikIste = useCallback(async (eylem: string) => {
     if (kimlikDbOkunamiyor) await platformConfirm(i18n.t("hesap.operator.kimlikDbOkunamiyor"), kimlikDbOkunamiyorMetni());
     else await platformConfirm(i18n.t("hesap.operator.operatorSecin"), i18n.t("ai.gecmis.kimlikSecin", { eylem }));

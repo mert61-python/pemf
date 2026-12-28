@@ -3,7 +3,7 @@
 > **Kapsam:** Bu kılavuz `pemf-vet-web` (tanıtım sitesi) ve `launcher/app/ui/index.html`
 > (hekimin her gün kullandığı masaüstü arayüzü) için birlikte geçerlidir — aynı kişi ikisini de
 > okuyor, iki yüzeyin dili ayrışmamalı. Masaüstü tarafının kapısı:
-> `tests/test_client_arayuz_sade_dil.py` (TR **ve** EN birlikte kilitli).
+> `launcher/tests/test_client_arayuz_sade_dil.py` (TR **ve** EN birlikte kilitli).
 
 Hedef kitle **veteriner hekim / klinik sahibi**; yazılımcı değil. Bir metni yazarken ölçüt şu:
 *kliniğe ilk kez giren bir hekim bu cümleyi okuyup ne yapacağını biliyor mu?*
@@ -74,7 +74,7 @@ Aynı şeyi her sayfada aynı sözcükle anlat:
   disk gereksiniminde "profil sayısına göre değişir" notu.
 - **Klinik riski olan özellik açıklanır.** AI Pro maddesi, seansı hekimin başlatıp durdurduğunu
   ve acil durdurma ile süre sınırının her koşulda öncelikli olduğunu açıkça yazar. Sıcaklığa bağlı
-  otomatik durdurma iddia EDİLMEZ — cihaz bunu yapmaz (A-47; kapı `tests/test_site_guvenlik_iddiasi_URUNLE_ayni_D6_32.py`).
+  otomatik durdurma iddia EDİLMEZ — cihaz bunu yapmaz (A-47; kapı `backend/server/tests/test_site_guvenlik_iddiasi_URUNLE_ayni_D6_32.py`).
 
 ## 6. Diyalog ve veri dürüstlüğü
 

@@ -4,7 +4,7 @@
  * =================================================================================================
  * ÖLÇÜLEN KUSUR: MLX90393 kazancı uygulanmadığında her okuma ~5× büyüktü (Dünya alanı 4–5×, bobin |pp| 13,3 mT ≈ gerçekte
  * 2,7–3,3) ve "Alan" kutusu bunu sessizce gösteriyordu. Backend artık işaretsiz `B=`'yi yazmaz ve bobine
- * `alanDogrulanamadi: true` koyar (tests/test_TD2_alan_dogrulanmadan_GOSTERILMEZ_KAYDEDILMEZ.py).
+ * `alanDogrulanamadi: true` koyar (backend/server/tests/test_TD2_alan_dogrulanmadan_GOSTERILMEZ_KAYDEDILMEZ.py).
  * SÖZLEŞME: bayrak varken değer "—" ve kısa neden ("sensör doğrulanamadı"); `measuredFields` alanı içerse BİLE (geçiş anı)
  * sayı görünmez. Bayrak yokken ölçülen değer olduğu gibi görünür.
  * ⚠️ MUTASYON: CoilCard'daki `!coil.alanDogrulanamadi` koşulu ya da `alt` satırı kaldırılırsa KIRMIZI.

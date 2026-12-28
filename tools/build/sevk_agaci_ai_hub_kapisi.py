@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""6. KORUMA KAPISI — kaynak ai_hub'daki HER modul sevk agacinda var mi? (denetim 2026-08-28 #07)
+"""6. KORUMA KAPISI — kaynak pemf_ai'deki HER modul sevk agacinda var mi? (denetim 2026-08-28 #07)
 
 OLCULEN ARIZA. `PEMF_Backend_onedir.spec`teki torch kaynak-eleme filtresi YOL-CIPASIZDI:
 
     'torch' in x[0].lower() and x[0].endswith('.py')
 
-`ai_hub/xai_tabular/ig_torch.py` ADINDA "torch" gectigi icin bu filtreye takiliyordu. Sonuc:
+`backend/ai/src/pemf_ai/xai_tabular/ig_torch.py` ADINDA "torch" gectigi icin bu filtreye takiliyordu. Sonuc:
 modul sevk agacina HIC girmiyordu (compile_pyd hedef listesi 65, ig_torch orada yok) ve urunde
 YALNIZ PYZ bytecode'u olarak yasiyordu. `inference_human_kidney_rna.py:219` onu canli XAI
 yolunda (`xai_top_genler`) LAZY import eder.
@@ -23,7 +23,7 @@ HICBIR MEVCUT KAPI BUNU GORMEZ:
   * `compile_pyd.py` yalniz KENDI listesini derler, listenin EKSIK olabilecegini sormaz.
 
 Bu kapi kaynak agaci ile sevk agacini GORELI YOL uzerinden karsilastirir (dosya ADI ile DEGIL:
-ai_hub'da yinelenen taban adlar var — pipeline.py x3, render.py x3, cabin_config.py x3 ...).
+pemf_ai'de yinelenen taban adlar var — pipeline.py x3, render.py x3, cabin_config.py x3 ...).
 
 Kullanim:
     python tools/build/sevk_agaci_ai_hub_kapisi.py PEMF_BUILD/dist/PEMF_Backend
@@ -70,7 +70,7 @@ def _skip_kurallari(kok: Path) -> tuple[set[str], set[str]]:
 
 
 def kaynak_modulleri(kok: Path, skip_names: set[str], skip_dirs: set[str]) -> set[str]:
-    """Kaynak ai_hub'daki is-mantigi modulleri (goreli yol, uzantisiz)."""
+    """Kaynak pemf_ai'deki is-mantigi modulleri (goreli yol, uzantisiz)."""
     base = kok / KORUMALI_KAYNAK
     out = set()
     for p in base.rglob("*.py"):
@@ -81,7 +81,7 @@ def kaynak_modulleri(kok: Path, skip_names: set[str], skip_dirs: set[str]) -> se
 
 
 def sevk_modulleri(dist: Path) -> set[str]:
-    """Sevk agacindaki ai_hub modulleri: .pyd / .pyenc / .py hepsi sayilir.
+    """Sevk agacindaki pemf_ai modulleri: .pyd / .pyenc / .py hepsi sayilir.
 
     Burada AMAC koruma olcmek DEGIL, KAYBI olcmek: modul hangi bicimde olursa olsun MEVCUT
     olmali. Koruma ayri kapilarin isi (pyz_koruma_kapisi.py + mevcut duz-.py kapilari)."""
@@ -133,9 +133,9 @@ def main() -> int:
 
     eksik = sorted(kaynak - sevk)
     if eksik:
-        print(f"[sevk-kapi] KIRMIZI: kaynakta olup sevk agacinda OLMAYAN {len(eksik)} ai_hub modulu:")
+        print(f"[sevk-kapi] KIRMIZI: kaynakta olup sevk agacinda OLMAYAN {len(eksik)} pemf_ai modulu:")
         for m in eksik[:15]:
-            print(f"    - ai_hub/{m}.py")
+            print(f"    - {KORUMALI_KAYNAK}/{m}.py")
         if len(eksik) > 15:
             print(f"    ... (+{len(eksik) - 15})")
         print(
@@ -146,7 +146,7 @@ def main() -> int:
         )
         return 1
 
-    print(f"[sevk-kapi] Tam: kaynaktaki {len(kaynak)} ai_hub modulunun hepsi sevk agacinda var.")
+    print(f"[sevk-kapi] Tam: kaynaktaki {len(kaynak)} pemf_ai modulunun hepsi sevk agacinda var.")
     return 0
 
 

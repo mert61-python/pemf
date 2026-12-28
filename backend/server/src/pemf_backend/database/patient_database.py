@@ -32,7 +32,12 @@ from pemf_backend.config import get_config
 # ile `pysqlcipher3`u de. Yani yalniz pysqlcipher3 bulunan bir ortamda tedavi DB'si
 # sqlite3-only demete dusuyor ve sifreli yolda firlayan hatayi YAKALAMADAN geciyordu.
 # TEK KAYNAK: database/db_hatalari.py (guclu olan, yani buradaki davranis korundu).
-from pemf_backend.database.db_hatalari import _DB_ERROR, _DB_INTEGRITY, _DB_OPERATIONAL  # noqa: E402,F401
+from pemf_backend.database.db_hatalari import (  # noqa: E402,F401
+    _DB_ERROR,
+    _DB_INTEGRITY,
+    _DB_OPERATIONAL,
+    disk_full,
+)
 from pemf_backend.database.sqlcipher_util import (
     anahtar_uyusmazligi_mi,
     anahtarsiz_sifreli_iletisi,
@@ -137,13 +142,13 @@ class PatientDatabase:
                 conn.execute("PRAGMA foreign_keys=ON")  # B-7.3: patient_search_index ON DELETE CASCADE aktif
                 conn.execute("PRAGMA busy_timeout=5000")  # B-6.2: 'database is locked' yerine bekle
                 # ⚠️ D2.29 (Y13): GÜVENLİ SİLME — silinen hastanın (alan şifreli) saklanan değerleri sıfırlanır; eskiden serbest
-                # listede kalıyor, aynı cihazın anahtarıyla ÇÖZÜLEBİLİYORDU. Kapı: tests/test_sifresiz_kurulumda_GUVENLI_SILME_Y13_D229.py
+                # listede kalıyor, aynı cihazın anahtarıyla ÇÖZÜLEBİLİYORDU. Kapı: backend/server/tests/test_sifresiz_kurulumda_GUVENLI_SILME_Y13_D229.py
                 conn.execute("PRAGMA secure_delete=ON")
             except BaseException:
                 # ⚠️ Y98 (O-2A.2): PRAGMA hatasında ("file is not a database" = DatabaseError) açılan bağlantı
                 # KAPATILIR. Eskiden istisna izindeki çerçevede açık kalıyor, istisnayı tutan her şey dosya tutamağını da
                 # tutuyordu → Windows'ta karantina/göç taşıması WinError 32 ile ~6 sn bekliyordu (ölçüldü).
-                # Kapı: tests/test_PRAGMA_hatasinda_baglanti_KAPANIR_Y98.py.
+                # Kapı: backend/server/tests/test_PRAGMA_hatasinda_baglanti_KAPANIR_Y98.py.
                 try:
                     conn.close()
                 except Exception:
@@ -194,7 +199,7 @@ class PatientDatabase:
     def _db_hatasini_yaz(self, ne: str) -> None:
         """⚠️ D2.66 (B-3.110): hasta DB'si okunamaz / yazılamazken yöntemler boş / None / False / 0 döner — ama artık SESSİZ DEĞİL:
         WARNING + istisna izi. Eskiden operatör "hasta yok" görüyor, günlükte hiçbir iz olmuyordu; arıza sırasında alınan cihaz-taşıma
-        yedeği hasta listesiz "başarılı" çıkıyordu. Kapı: tests/test_hasta_DB_okunamazken_SESSIZ_DEGIL_D266.py"""
+        yedeği hasta listesiz "başarılı" çıkıyordu. Kapı: backend/server/tests/test_hasta_DB_okunamazken_SESSIZ_DEGIL_D266.py"""
         self.logger.warning(
             "Hasta DB'si %s basarisiz (DB okunamiyor/yazilamiyor) — sonuc bos/False dondu; bu 'hasta yok' DEMEK DEGIL.",
             ne,
@@ -207,7 +212,7 @@ class PatientDatabase:
 
         ⚠️ D2.61 (B-3.70) · D2.63 (B-3.20): tedavi DB'siyle AYNI kural ve AYNI yazıcı (`database/yedek_dosyasi.yedek_yaz`) —
         geçici ad → açılarak doğrulama → son ada taşıma; başarısız deneme hedefte 0 baytlık / yarım dosya BIRAKMAZ.
-        Kapılar: tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · tests/test_yerel_yedek_penceresi_KORUNUR_D263.py"""
+        Kapılar: backend/server/tests/test_at_rest_bayragi_ve_yarim_yedek_D261.py · backend/server/tests/test_yerel_yedek_penceresi_KORUNUR_D263.py"""
         from pemf_backend.database.yedek_dosyasi import yedek_yaz
 
         try:
@@ -239,7 +244,7 @@ class PatientDatabase:
         ⚠️ D2.24 (B-3.81 · Y9): BAŞKA her `OperationalError` (kilit, G-Ç, disk dolu) WARNING ile loglanır ve YÜKSELİR →
         `_init_database` `RuntimeError` verir (karantina YOK — anahtar uyuşmazlığı değil) → backend DB'siz kısıtlı kipte
         açılır. Eskiden hepsi yutuluyor, hasta tablosu KOLONSUZ açılıyordu. İkiz: `thdb_sema._safe_add_column`.
-        Kapı: tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py."""
+        Kapı: backend/server/tests/test_sema_gocu_KILITTE_sessiz_gecmez_D224.py."""
         try:
             cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column_def}")
         except _DB_OPERATIONAL as e:
@@ -279,7 +284,7 @@ class PatientDatabase:
             # ⚠️ D2.46 (B-3.48): karar anahtarın VARLIĞINA değil ŞİFRELİ BAĞLANTIYA bakar. Anahtar var ama sqlcipher3
             # binding YOKSA düz bağlantı şifreli dosyayı açamaz — bu uyuşmazlık DEĞİLDİR; eskiden sağlam şifreli
             # patients.db karantinaya gidiyor, yerine DÜZ-METİN DB kuruluyordu (ölçüldü). Artık fail-closed, dosyaya
-            # dokunulmaz. Kapı: tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
+            # dokunulmaz. Kapı: backend/server/tests/test_karantina_YALNIZ_gercek_uyusmazlikta_D246.py.
             if not (self.at_rest_encrypted and anahtar_uyusmazligi_mi(e)):
                 if self._cipher_key and not self.at_rest_encrypted and anahtar_uyusmazligi_mi(e):
                     self.logger.error(
@@ -288,7 +293,7 @@ class PatientDatabase:
                     )
                 elif not self._cipher_key and anahtar_uyusmazligi_mi(e) and sifreli_gorunur_mu(self.db_file):
                     # O-A2-2.a: anahtar YOKKEN şifreli dosya — eylem söyleyen ileti (davranış aynı: karantina YOK, yükselir).
-                    # Kapı: tests/test_sifreli_DB_anahtar_YOKKEN_eylem_soyler_OA22a.py
+                    # Kapı: backend/server/tests/test_sifreli_DB_anahtar_YOKKEN_eylem_soyler_OA22a.py
                     anahtarsiz_sifreli_iletisi(self.logger, self.db_file)
                 raise RuntimeError(f"Database initialization failed: {e}") from e
             self.logger.error("Hasta veritabani mevcut at-rest anahtariyla ACILAMADI (%s) → karantina denenecek.", e)
@@ -440,7 +445,7 @@ class PatientDatabase:
         (`_init_database`) yeniden kurulumu içeren işlem COMMIT edildikten SONRA `_parmak_izini_yaz` ile yazar.
         Eskiden burada, commit'ten ÖNCE yazılıyordu: commit düşerse yeniden kurma geri alınıyor ama dosya YENİ
         sürümü taşıyordu → sonraki açılışlar yeniden kurmuyor, hasta Türkçe aramada bulunamıyordu (ölçüldü).
-        Kapı: tests/test_hasta_arama_turkce.py::test_KRITIK_D225_…"""
+        Kapı: backend/server/tests/test_hasta_arama_turkce.py::test_KRITIK_D225_…"""
         cursor.execute("SELECT COUNT(*) FROM patient_search_index")
         count = cursor.fetchone()[0]
         # ⚠️ Parmak izi HMAC anahtarını VE normalize sürümünü kapsar: normalize mantığı
@@ -457,7 +462,7 @@ class PatientDatabase:
         # ⚠️ Y101 (S3 · O-A2-9.b, 2-C): parmak izi DOSYASI YOKKEN (silinmiş / okunamamış / taşımada geride kalmış) dolu indeks
         # de BİR KEZ yeniden kurulur — eskiden kurulmuyor, dosyaya güncel sürüm yazılıyordu → eski kuralla kurulmuş indeks bir
         # daha tazelenmiyordu (ölçüldü). Kurulumdan sonra dosya yazılır (D2.25: commit SONRASI) → tek seferlik.
-        # Kapı: tests/test_arama_indeksi_PARMAK_IZI_YOKSA_bir_kez_kurulur_Y101.py.
+        # Kapı: backend/server/tests/test_arama_indeksi_PARMAK_IZI_YOKSA_bir_kez_kurulur_Y101.py.
         if count == 0 or _stored_fp != _fp:
             if count > 0:
                 self.logger.warning(
@@ -654,7 +659,7 @@ class PatientDatabase:
         Eski/elle duzenlenmis paketlerde bozuk `id` olabilir; tek bozuk satirin tum klinik
         gecmisinin tasinmasini engellemesi daha kotu olurdu.
 
-        Kilit: `tests/test_ice_aktarma_hasta_uuid_zinciri.py` (karsit-kanit testleri dahil).
+        Kilit: `backend/server/tests/test_ice_aktarma_hasta_uuid_zinciri.py` (karsit-kanit testleri dahil).
         """
         with self.lock:
             # Verilen id yalnizca GERCEK bir UUID ise onurlandirilir; aksi halde uretilir.
@@ -676,7 +681,7 @@ class PatientDatabase:
             #     aktarma anına SIFIRLANIYOR, KVKK'nın 5 yıllık inaktiflik saati baştan başlıyor, anonim hasta "anonim değil" oluyordu;
             #   · çözülemeyen alan (`_sifreli_ham`, bkz. `disa_aktarim_hastalari`) ÖZGÜN şifreli değeriyle AYNEN yazılır ve arama
             #     dizinine katılmaz — eskiden "[okunamayan kayıt]" yer tutucusu gerçek değer diye şifreleniyor, özgün değer kayboluyordu.
-            # Yeni hasta (patient_id yok) bugünkü gibi. Kapı: tests/test_cihaz_tasima_hasta_satiri_EKSIKSIZ_D253.py
+            # Yeni hasta (patient_id yok) bugünkü gibi. Kapı: backend/server/tests/test_cihaz_tasima_hasta_satiri_EKSIKSIZ_D253.py
             ice_aktarma = bool(_verilen)
             ham = patient_info.get("_sifreli_ham") if ice_aktarma else None
             ham = {k: v for k, v in (ham or {}).items() if k in self._ENCRYPTED_FIELDS and isinstance(v, str) and v}
@@ -925,14 +930,16 @@ class PatientDatabase:
                     # ⚠️ D2.27 (B-3.111): sonuç UPDATE'in KENDİ rowcount'undan, indeks tazelemesinden ÖNCE alınır. Tazeleme
                     # aynı imleçte DELETE (+ varsa INSERT) koşar → eskiden dönüş SON ifadenin sayısıydı: aranabilir
                     # alanları boş hastada 0 → False → uç "error", arayüz "hata oluştu" diyordu; oysa yazım COMMIT
-                    # edilmişti (ölçüldü). Kapı: tests/test_hasta_kismi_guncelleme.py::test_KRITIK_D227_…
+                    # edilmişti (ölçüldü). Kapı: backend/server/tests/test_hasta_kismi_guncelleme.py::test_KRITIK_D227_…
                     guncellendi = cursor.rowcount > 0
                     if guncellendi:
                         self._refresh_search_index_for_patient(cursor, patient_id)
                     conn.commit()
                     return guncellendi
-            except _DB_ERROR:
+            except _DB_ERROR as e:
                 self._db_hatasini_yaz("hasta guncelleme")
+                if disk_full(e):
+                    raise  # BG88: "kaydedilemedi" değil "diskte yer yok" denir (uç 507)
                 return False
 
     def touch_last_treatment(self, patient_id: str) -> None:
@@ -1162,7 +1169,7 @@ class PatientDatabase:
                     exc_info=True,
                 )
                 # ⚠️ Y121 (S-C.3 · D2.57): eskiden kimse yeniden denemiyordu — silinen kayıtlar süresiz dosyada kalıyordu.
-                # Kapı: tests/test_hasta_DB_VACUUM_bekliyor_KALICI_Y121.py
+                # Kapı: backend/server/tests/test_hasta_DB_VACUUM_bekliyor_KALICI_Y121.py
                 self._vacuum_isaretini_yaz("1")
                 return silinen, False
 
