@@ -17,6 +17,7 @@ ARIZA 2 (B-10.135): kapıları tutan testler metne çapalıydı; `-ne 0`→`-lt 
   * Kapı çağrısı (`& $PY …kapisi.py`) + hemen ardından gelen `if` deyimi AST'den alınır ve `$PY` yerine çıkış kodunu
     sabitleyen bir işlevle koşar: 1, 2 ve Windows çökme kodu (0xC0000005 → -1073741819) Die etmeli, 0 etmemeli.
   * `PYTHONHASHSEED`: üst düzey, koşulsuz, TEK atama; koşturulunca "0"; PyInstaller çağrısından ÖNCE.
+    `PYTHONNODEBUGRANGES` (Python 3.11 paket boyu) aynı kurala tabi: koşturulunca "1".
 """
 
 from __future__ import annotations
@@ -205,19 +206,23 @@ foreach ($k in 'check_headless_imports.py', 'pyz_protect_gate.py', 'ship_tree_ai
     }
     $sonuc[$k] = $kayit
 }
-$atama = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and
-    $n.Left.Extent.Text -ieq '$env:PYTHONHASHSEED' }, $true))
 $pyi = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and
     $n.Extent.Text -cmatch '-m\s+PyInstaller\s' }, $true)
-$tohum = [ordered]@{ atama = $atama.Count; ust_duzey = $false; deger = $null; once = $false; pyinstaller = [bool]$pyi }
-if ($atama.Count -eq 1) {
-    $tohum.ust_duzey = ($atama[0].Parent -eq $ast.EndBlock)
-    Remove-Item Env:PYTHONHASHSEED -EA 0
-    & ([scriptblock]::Create($atama[0].Extent.Text))
-    $tohum.deger = $env:PYTHONHASHSEED
-    if ($pyi) { $tohum.once = $atama[0].Extent.StartOffset -lt $pyi.Extent.StartOffset }
+$ortam = [ordered]@{}
+foreach ($ad in 'PYTHONHASHSEED', 'PYTHONNODEBUGRANGES') {
+    $atama = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+        $n.Left.Extent.Text -ieq ('$env:' + $ad) }, $true))
+    $o = [ordered]@{ atama = $atama.Count; ust_duzey = $false; deger = $null; once = $false; pyinstaller = [bool]$pyi }
+    if ($atama.Count -eq 1) {
+        $o.ust_duzey = ($atama[0].Parent -eq $ast.EndBlock)
+        Remove-Item "Env:$ad" -EA 0
+        & ([scriptblock]::Create($atama[0].Extent.Text))
+        $o.deger = [Environment]::GetEnvironmentVariable($ad)
+        if ($pyi) { $o.once = $atama[0].Extent.StartOffset -lt $pyi.Extent.StartOffset }
+    }
+    $ortam[$ad] = $o
 }
-$sonuc['tohum'] = $tohum
+$sonuc['ortam'] = $ortam
 $sonuc | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $Cikti -Encoding UTF8
 """
 
@@ -244,10 +249,19 @@ def test_KRITIK_kapi_betigi_SIFIR_DISI_her_cikista_derleme_DURUR_B10_135(kosulla
     )
 
 
-def test_KRITIK_PYTHONHASHSEED_ust_duzey_KOSULSUZ_ve_PyInstallerdan_ONCE_B10_135(kosullar):
-    t = kosullar["tohum"]
+def _ortam_atamasi(kosullar: dict, ad: str, deger: str, neden: str) -> None:
+    t = kosullar["ortam"][ad]
     assert t["pyinstaller"], "çıpa: PyInstaller çağrısı bulunamadı"
-    assert t["atama"] == 1, f"$env:PYTHONHASHSEED ataması tam 1 olmalı (yorum satırı atama DEĞİLDİR): {t['atama']}"
-    assert t["ust_duzey"], "PYTHONHASHSEED ataması koşullu/iç blokta — her build'de koşmayabilir"
-    assert t["deger"] == "0", f"PYTHONHASHSEED koşturulunca '0' değil: {t['deger']!r}"
-    assert t["once"], "PYTHONHASHSEED ataması PyInstaller çağrısından SONRA (paket belirlenimciliği düşer)"
+    assert t["atama"] == 1, f"$env:{ad} ataması tam 1 olmalı (yorum satırı atama DEĞİLDİR): {t['atama']}"
+    assert t["ust_duzey"], f"{ad} ataması koşullu/iç blokta — her build'de koşmayabilir"
+    assert t["deger"] == deger, f"{ad} koşturulunca {deger!r} değil: {t['deger']!r}"
+    assert t["once"], f"{ad} ataması PyInstaller çağrısından SONRA ({neden})"
+
+
+def test_KRITIK_PYTHONHASHSEED_ust_duzey_KOSULSUZ_ve_PyInstallerdan_ONCE_B10_135(kosullar):
+    _ortam_atamasi(kosullar, "PYTHONHASHSEED", "0", "paket belirlenimciliği düşer")
+
+
+def test_PYTHONNODEBUGRANGES_ust_duzey_KOSULSUZ_ve_PyInstallerdan_ONCE_PY311(kosullar):
+    """Python 3.11: sütun bilgisi PEMF_Backend.exe'yi 57 → 85 MB yapıyordu; exe her küçük güncellemede iner."""
+    _ortam_atamasi(kosullar, "PYTHONNODEBUGRANGES", "1", "sütun bilgisi exe'ye girer, uygulama güncellemesi büyür")

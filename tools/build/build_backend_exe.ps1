@@ -88,6 +88,10 @@ $env:PYTHONPATH       = ""
 # Ölçüm: aynı kaynağı rastgele tohumla 5 kez derlemek 5 farklı marshal çıktısı verdi;
 # PYTHONHASHSEED=0 ile 3/3 birebir aynı. Kilit: tools/build/tests/test_package_determinism_seed.py
 $env:PYTHONHASHSEED   = "0"
+# Python 3.11 her bytecode komutuna SÜTUN bilgisi yazar (yalnız hata dökümündeki `^^^` işareti kullanır). Ölçüldü (H3, 27-12): aynı
+# 11.018 modülle PEMF_Backend.exe 57 → 85 MB; exe uygulama katmanında, her küçük güncellemede iner. Kapatınca satır numarası kalır,
+# büyümenin ~3/4'ü geri gelir. 3.10 bu değişkeni yok sayar.
+$env:PYTHONNODEBUGRANGES = "1"
 
 Set-Location $GuiRoot
 
