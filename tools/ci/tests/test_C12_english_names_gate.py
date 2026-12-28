@@ -58,6 +58,14 @@ def test_ingilizce_ad_YESIL(yol):
     assert kapi.bulgular([yol], ISTISNASIZ) == []
 
 
+@pytest.mark.parametrize(
+    "ad", ["seans", "bobin", "kabin", "doz", "termal", "durum", "kod", "sade", "skor", "deney", "kedi"]
+)
+def test_KRITIK_SIK_turkce_sozcuk_TEK_BASINA_KIRMIZI(ad):
+    """Sözlük eleği `seans`ı İngilizce sanıyordu ("Sean" + s): açık daldaki `04-seans.jpg` kapıdan geçiyordu."""
+    assert kapi.turkce_parcalar(f"frontend/web/public/screenshots/04-{ad}.jpg", KURAL) == [ad]
+
+
 def test_KRITIK_her_istisna_GEREKLI_ve_gerekceli(monkeypatch):
     """Tek istisna satırı silinince gerçek ağaç kırmızı olur; karşılığı kalmayan satır da kırmızıdır (liste büyüyüp delik olmasın)."""
     yollar = kapi.dosyalar(KOK)
