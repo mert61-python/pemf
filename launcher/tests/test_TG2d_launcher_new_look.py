@@ -388,6 +388,14 @@ def test_TG2d_uygulama_calisirken_UZUN_cumle_kendi_satirinda(tmp_path):
     assert re.search(r"\.ready-line \.lead\.run \{ display: block; \}", h)
 
 
+def test_TG2d_tam_ekranda_GUNCELLEME_seridi_YEDEK_seridinin_ustunde():
+    """Tasarım 139: tam ekranda iki şerit birlikte durur; `order` yalnız güncelleme kutusuna verilince yedek şeridi onun ÜSTÜNE çıkıyordu."""
+    h = d.ham()
+    blok = h[h.index("@media (min-width: 1600px) and (min-height: 820px)") :].split("\n      }\n")[0]
+    sira = {k: int(v) for k, v in re.findall(r"(#[\w-]+) \{ order: (\d+); \}", blok)}
+    assert sira == {"#notice-slot": 1, "#yedek-soru": 2}, sira
+
+
 # ─────────────────────────── iskelet ───────────────────────────
 
 
