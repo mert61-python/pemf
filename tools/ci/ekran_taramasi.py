@@ -397,9 +397,7 @@ def tara(
                     o["kartlar"] = js(KARTLAR)
                 sonuc.append(o)
                 png = ws.cagir("Page.captureScreenshot", {"format": "jpeg", "quality": 70})
-                (cikti / f"{ek.replace('/', '-').replace('+', '-')}__{ad}.jpg").write_bytes(
-                    base64.b64decode(png["data"])
-                )
+                (cikti / f"{ek.replace('/', '-')}__{ad}.jpg").write_bytes(base64.b64decode(png["data"]))
         return sonuc
     finally:
         br.kill()

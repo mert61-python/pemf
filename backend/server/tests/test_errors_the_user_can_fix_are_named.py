@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import errno
 import io
@@ -139,6 +140,15 @@ def test_too_large_image_and_sound_say_the_limit(client, monkeypatch):
     monkeypatch.setattr(ai_router, "_MAX_IMAGE_BYTES", 1024 * 1024)
     big = client.post("/api/ai/vision/landmark", files={"file": ("a.png", png + bytes(1024 * 1024), "image/png")})
     assert (big.status_code, big.json()["detail"]) == (413, _t("ai.hata.dosyaBuyuk", "tr", sinir="1 MB"))
+    # kameradan gelen metin (base64): önce uzunluğundan, sınırın hemen üstündeyse çözülünce; ayrı analiz bilgisayarı da aynı sınırı söyler
+    for extra in (4096, 60):
+        text = base64.b64encode(b"x" * (1024 * 1024 + extra)).decode()
+        sent = client.post("/api/ai/vision/landmark", data={"image_base64": text})
+        assert (sent.status_code, sent.json()["detail"]) == (413, _t("ai.hata.dosyaBuyuk", "tr", sinir="1 MB")), extra
+    with monkeypatch.context() as remote:
+        remote.setattr(ai_router, "ai_service_enabled", lambda: True)
+        far = client.post("/api/ai/vision/landmark", files={"file": ("a.png", b"x" * (1024 * 1024 + 60), "image/png")})
+    assert (far.status_code, far.json()["detail"]) == (413, _t("ai.hata.dosyaBuyuk", "tr", sinir="1 MB"))
     monkeypatch.setattr(ai_router, "_MAX_IMAGE_BYTES", 25 * 1024 * 1024)
     monkeypatch.setattr(ai_router, "_MAX_IMAGE_PIXELS", 50_000)
     wide = client.post("/api/ai/vision/landmark", files={"file": ("a.png", png, "image/png")})

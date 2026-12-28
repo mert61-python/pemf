@@ -112,13 +112,30 @@ def test_releasing_the_model_frees_it_although_it_was_frozen(monkeypatch):
     assert gone() is None, "dondurulan model bellekten çıkmadı"
 
 
-def test_the_database_cleanup_still_closes_forgotten_handles():
-    """`sqlcipher_util` kilitli dosyada yetim bağlantıyı toplayarak kapatır; model yüklemesi bağlantıyı dondurmuş olsa da çalışmalı."""
-    from pemf_backend.database import sqlcipher_util
+@pytest.mark.parametrize("job", ["_kilit_direncli_sil", "_kilit_direncli_tasi", "_tasi_yeniden_dene"])
+def test_the_database_still_gets_past_a_handle_forgotten_during_loading(monkeypatch, tmp_path, job):
+    """Dosyayı kilitleyen yetim bağlantı model yüklenirken dondurulmuş olsa da silme / taşıma ikinci denemede geçer."""
+    from pemf_backend.database import sqlcipher_util as su
 
+    source, target = tmp_path / "a.db", tmp_path / "b.db"
+    source.write_bytes(b"x")
     with loading_gc.quiet():
         handle = _Cycle()
     gone = weakref.ref(handle)
     del handle
-    sqlcipher_util._tam_topla()
-    assert gone() is None
+    tries = []
+
+    def locked(real):
+        def run(*a, **k):
+            tries.append(1)
+            if gone() is not None:
+                raise PermissionError(13, "dosya kullanımda")
+            return real(*a, **k)
+
+        return run
+
+    monkeypatch.setattr(su.os, "remove", locked(su.os.remove))
+    monkeypatch.setattr(su.shutil, "move", locked(su.shutil.move))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    getattr(su, job)(str(source), *([] if job.endswith("sil") else [str(target)]))
+    assert len(tries) == 2 and not source.exists() and target.exists() is not job.endswith("sil")
