@@ -920,7 +920,8 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
 }) {
   const tint = danger ? colors.danger : active ? colors.primary : colors.textMuted;
   const fontScaleKey = useFontScaleKey();
-  const shrinks = compact === true && Platform.OS !== "web" && !/\s/.test(text ?? label);
+  const shown = text ?? label;
+  const shrinks = compact === true && Platform.OS !== "web" && !/\s/.test(shown);
   return (
     <Pressable
       accessibilityLabel={label}
@@ -951,7 +952,7 @@ function NavButton({ label, text, icon: Icon, active, compact, rail, danger, aci
         adjustsFontSizeToFit={shrinks}
         minimumFontScale={0.7}
       >
-        {text ?? label}
+        {shown}
       </Text>
     </Pressable>
   );

@@ -40,6 +40,14 @@ it.each([[true, colors.dangerStrong], [false, colors.cyan]])("KRİTİK: tehlikel
   expect([iptalYazi.fontSize, iptalYazi.color]).toEqual([yazi.fontSize, colors.text]);
 });
 
+it("açıklaması olmayan soruda boş satır çizilmez, düğmeler yine var", async () => {
+  (Platform as { OS: string }).OS = "web";
+  render(<OnayPenceresiSaglayici><></></OnayPenceresiSaglayici>);
+  await act(async () => { void platformConfirm("Çıkılsın mı?", ""); });
+  expect(screen.queryByTestId("onay-penceresi-govde")).toBeNull();
+  expect(screen.getByTestId("onay-penceresi-onay")).toBeTruthy();
+});
+
 it.each([[{ tehlikeli: true }, "destructive"], [undefined, "default"]] as const)("telefon (yerli pencere): seçenek %j → düğme türü %s", async (secenek, tur) => {
   const pencere = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   void platformConfirm("Sil", "Emin misiniz?", "Sil", secenek);

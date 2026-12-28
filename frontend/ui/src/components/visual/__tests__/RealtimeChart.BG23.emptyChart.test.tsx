@@ -45,10 +45,10 @@ describe("web (tuval)", () => {
   afterAll(() => { (Platform as { OS: string }).OS = os; g.requestAnimationFrame = raf; g.cancelAnimationFrame = caf; });
 
   function drawnTexts() {
-    const texts: { text: string; y: number; color: string }[] = [];
+    const texts: { text: string; y: number; color: string; maxWidth?: number }[] = [];
     const state: Record<string, unknown> = { fillStyle: "" };
     const ctx = new Proxy(state, {
-      get: (h, name: string) => name === "fillText" ? (text: string, _x: number, y: number) => texts.push({ text, y, color: String(h.fillStyle) }) : name in h ? h[name] : () => undefined,
+      get: (h, name: string) => name === "fillText" ? (text: string, _x: number, y: number, maxWidth?: number) => texts.push({ text, y, color: String(h.fillStyle), maxWidth }) : name in h ? h[name] : () => undefined,
       set: (h, name: string, v) => { h[name] = v; return true; },
     });
     return { canvas: { width: 0, height: 0, style: {}, getContext: () => ctx }, texts };
@@ -68,5 +68,6 @@ describe("web (tuval)", () => {
     const [first, second] = [texts.find((x) => x.text === WAITING)!, texts.find((x) => x.text === HINT)!];
     expect(second.y - first.y).toBeGreaterThanOrEqual(16);
     expect(second.color).toBe(colors.textMuted);
+    for (const line of [first, second]) expect(line.maxWidth).toBeLessThan(300); // dar tuvalde taşmaz, sığdırılır
   });
 });

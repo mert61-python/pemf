@@ -57,6 +57,12 @@ it.each([["alttan", { scrollHeight: 90 }], ["sağdan (tek satır)", { scrollWidt
   expect(ipucu()).toBe(true);
 });
 
+it("testID verilmeyen metin de çizilir ve iç öğelere uydurma kimlik yazmaz", async () => {
+  await s.ciz(<GenisletilebilirMetin satir={3}>{UZUN}</GenisletilebilirMetin>);
+  expect(document.body.textContent).toContain(UZUN.slice(0, 40));
+  expect(document.querySelector('[data-testid*="undefined"]')).toBeNull();
+});
+
 it("metin değişince yeniden ölçülür (geç gelen uzun bildirim)", async () => {
   await ciz("kısa");
   expect(ipucu()).toBe(false);
