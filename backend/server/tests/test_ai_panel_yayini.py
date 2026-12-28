@@ -322,7 +322,7 @@ def sahte_boru(monkeypatch):
                 pass
 
             def process_image(self, img, **kw):
-                return sonuc_sinifi(), {}
+                return sonuc_sinifi(), {"img_und": img}
 
             def render_panels(self, ctx, result, lang="tr"):
                 uretilen.clear()

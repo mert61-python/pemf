@@ -71,6 +71,7 @@
     "kart_koptu": "board connection lost",
     "kart_reddetti": "rejected by the board",
     "kart_zaman_asimi": "board safety timeout",
+    "olcum_yavas": "position measurement took too long",
     "operator_acil": "operator",
     "plaka_dogrulanamadi": "plate not verified",
     "plaka_kaydi": "plate moved",

@@ -28,6 +28,7 @@ GERCEK_MODEL_DOSYALARI = frozenset(
         "backend/ai/tests/test_D3I_pt_coz_PT_ikizi_butunluk_denetimli.py",
         "backend/ai/tests/test_ai_golden_values.py",
         "backend/ai/tests/test_ai_hub_fantom_petri_v2v3_YANIT_ve_PARITE_AI2_C3.py",
+        "backend/ai/tests/test_numbered_image_findings.py",
         "backend/ai/tests/test_ai_pro_arastirma_gercek_pipeline.py",
         "tools/ci/tests/test_atlama_ZORUNLU_kipte_DUSER_D5.py",
         "backend/ai/tests/test_cat_disease_xai.py",

@@ -91,6 +91,7 @@ const DURDURMA_NEDENLERI: Record<string, string> = {
   uyku: "seans.durdurmaNedeni.uyku",
   kart_reddetti: "seans.durdurmaNedeni.kart_reddetti", // BG67
   cikista: "seans.durdurmaNedeni.cikista", // BG91
+  olcum_yavas: "seans.durdurmaNedeni.olcum_yavas", // Y782
 };
 
 /** KA KP14 (istem 112): durdurmadan SONRA seansı kim kapattı (backend `session_parameters.kapanis_nedeni`, `session/seans_durum.KAPANIS_NEDENLERI`
