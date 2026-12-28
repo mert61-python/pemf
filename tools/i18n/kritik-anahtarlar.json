@@ -3847,6 +3847,13 @@
   },
   {
    "yuzey": "sunucu",
+   "anahtar": "bildirim.seansIkiDakikaOrnek",
+   "tur": "seans",
+   "kaynak": "backend/server/src/pemf_backend/api/api_server.py",
+   "aciklama": "Y778 (1) / BLD-5: araştırma profilinde bitmesine 2 dk kaldı (örnek)"
+  },
+  {
+   "yuzey": "sunucu",
    "anahtar": "bildirim.seansTamamlandi",
    "tur": "seans",
    "kaynak": "backend/server/src/pemf_backend/api/api_server.py",

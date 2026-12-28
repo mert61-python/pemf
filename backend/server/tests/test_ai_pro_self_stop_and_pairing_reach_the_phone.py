@@ -238,6 +238,86 @@ def test_broken_notice_layer_never_reaches_the_stop_path(rig, monkeypatch, caplo
     assert "kendiliğinden durdu" in caplog.text, "hata sessizce yutulmaz"
 
 
+def _finish_by_itself(ns, monkeypatch):
+    """Döngü süreyi KENDİ sayacıyla doldurur (süre bekçisi araya girmeden); döner: telefona giden türler."""
+    _start(ns)
+    monkeypatch.setattr(ns.api, "_tamamlandi_bildirilen", {"seans": None})
+    ap.sureyi_doldur(ns)
+    assert ap.bekle(lambda: not ns.air._ai_loop_active, 8)
+    assert ap.dongu_bitir(ns.air) == 0 and ap.calisan(ns) == []
+    return [n["tur"] for n in _phone(ns)]
+
+
+def test_session_that_fills_its_own_time_is_announced_as_completed_once(rig, monkeypatch):
+    """DS1 notu: süreyi süre bekçisinden önce döngü doldurursa "Seans tamamlandı" haberi hiç gitmiyordu."""
+    from pemf_testkit.dongu_tek_tur import bir_tur_kos
+
+    assert _finish_by_itself(rig, monkeypatch) == ["SEANS-BITTI"]
+    bir_tur_kos(rig.api._session_duration_watchdog)
+    assert [n["tur"] for n in _phone(rig)] == ["SEANS-BITTI"], "bekçi aynı seansı ikinci kez duyurmaz"
+
+
+def test_unconfirmed_stop_at_the_end_is_not_announced_as_completed(rig, monkeypatch):
+    monkeypatch.setattr(rig.api, "_stm_stop_porta_yazildi_mi", lambda *a: False)
+    assert _finish_by_itself(rig, monkeypatch) == ["BLD-1"]
+
+
+def test_loop_cut_by_another_stop_announces_nothing(rig, monkeypatch):
+    """Süre dolarken yetki başka bir durdurmayla kesildiyse haber o durdurmanındır (yanlış "teyitsiz" alarmı yok)."""
+    real = rig.air._sabit_numune_referansini_birak
+
+    def _cut():
+        from pemf_backend.device import estop_mandali
+
+        real()
+        estop_mandali.nesil_artir()
+
+    monkeypatch.setattr(rig.air, "_sabit_numune_referansini_birak", _cut)
+    assert _finish_by_itself(rig, monkeypatch) == []
+
+
+def test_removed_phone_is_told_to_the_device_and_the_other_phones(rig, monkeypatch):
+    """Y778 (2): silme de haber verir (Güvenlik kanalı); eşleşme haberine KARIŞMAZ, sır / tam kimlik taşımaz."""
+    from fastapi.testclient import TestClient
+    from pemf_backend.api import auth_router
+    from pemf_backend.security import eslesme
+
+    kimlik = "abcdef0123456789"
+    monkeypatch.setattr(eslesme, "listele", lambda: [{"kimlik": kimlik, "ad": "SM-A525F"}])
+    monkeypatch.setattr(eslesme, "kaldir", lambda k: k == kimlik)
+    c = TestClient(rig.api.app, client=("127.0.0.1", 5555))
+    auth_router._yeni_eslesme_bildir({"ad": "SM-A525F", "kimlik": kimlik})
+    assert c.post(f"/api/auth/eslesmis-cihazlar/{kimlik}/kaldir", json={}).json() == {"ok": True, "kimlik": kimlik}
+    notes = _phone(rig)
+    assert [(n["tur"], n["kanal"], n["duzey"]) for n in notes] == [("BLD-8", "guvenlik", "warning")] * 2
+    assert notes[0]["kimlik"] != notes[1]["kimlik"], "iki ayrı olay, iki ayrı bildirim"
+    tr, en = notes[1]["mesajlar"]["tr"], notes[1]["mesajlar"]["en"]
+    assert tr.startswith("Eşleşmiş cihaz kaldırıldı: SM-A525F (abcdef01)") and en.startswith(
+        "Paired device removed: SM-A525F"
+    )
+    assert kimlik not in str(notes[1])
+    rig.sent.clear()
+    assert c.post("/api/auth/eslesmis-cihazlar/yok/kaldir", json={}).status_code == 404
+    assert _phone(rig) == [], "silinmeyen eşleşme haber üretmez"
+
+
+def test_removal_succeeds_even_if_the_name_or_the_notice_fails(rig, monkeypatch, caplog):
+    from fastapi.testclient import TestClient
+    from pemf_backend.security import eslesme
+
+    def _boom(*a, **k):
+        raise OSError("kayıt okunamadı")
+
+    monkeypatch.setattr(eslesme, "listele", _boom)
+    monkeypatch.setattr(eslesme, "kaldir", lambda k: True)
+    c = TestClient(rig.api.app, client=("127.0.0.1", 5555))
+    assert c.post("/api/auth/eslesmis-cihazlar/k1/kaldir", json={}).status_code == 200
+    assert "kaldırıldı: - (k1)" in _phone(rig)[0]["mesajlar"]["tr"]
+    monkeypatch.setattr(rig.api, "_bildir", _boom)
+    assert c.post("/api/auth/eslesmis-cihazlar/k1/kaldir", json={}).status_code == 200
+    assert "kaldirildi bildirimi gonderilemedi" in caplog.text
+
+
 def test_new_pairing_reaches_the_phone_as_a_safety_notice(rig):
     from pemf_backend.api import auth_router
 

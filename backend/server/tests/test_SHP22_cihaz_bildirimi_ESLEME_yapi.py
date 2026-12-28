@@ -36,6 +36,7 @@ BEKLENEN = {
     "bildirim.acilDurdurKartYaziliyor": "BLD-1?",
     "bildirim.beklenmedikCalisiyordu": "BLD-4",
     "bildirim.seansIkiDakika": "BLD-5",
+    "bildirim.seansIkiDakikaOrnek": "BLD-5",  # Y778 (1): araştırma profili
     "bildirim.mlxDustu": "BLD-7?",  # yalnız seans sürerken (`_t_meta`)
     "bildirim.mlxGeriGeldi": "BLD-7?",
     "bildirim.acilDurdurUygulandi": "ACIL-DURDUR",

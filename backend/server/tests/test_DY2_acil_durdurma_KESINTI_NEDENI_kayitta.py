@@ -101,7 +101,7 @@ def test_KRITIK_DY2_acil_durdurma_nedeni_LISTE_DETAY_ve_CSV_iki_dilde(ortam, tet
         api.app.dependency_overrides.pop(hr.get_db, None)
 
 
-@pytest.mark.parametrize("kaynak", ["stm_komut_reddi", "esp_alarm_8_overtemp"])
+@pytest.mark.parametrize("kaynak", ["bilinmeyen_kaynak", "esp_alarm_8_overtemp"])  # BG67: kart reddi artık nedenli
 def test_KARSIT_DY2_listede_olmayan_kaynak_neden_YAZMAZ_etiket_AYNEN(ortam, kaynak):  # noqa: F811
     from pemf_backend.session.seans_durum import durum_etiketi
 
@@ -128,7 +128,9 @@ def test_KARSIT_DY2_olagan_bitis_neden_YAZMAZ(ortam):  # noqa: F811
         ("acil-durdurma:manual", "operator_acil"),
         ("acil-durdurma:stm_disconnected", "kart_koptu"),
         ("acil-durdurma:stm_watchdog_timeout", "kart_zaman_asimi"),
-        ("acil-durdurma:stm_komut_reddi", None),
+        ("acil-durdurma:stm_komut_reddi", "kart_reddetti"),  # BG67
+        ("acil-durdurma:cikista_durdurma", "cikista"),  # BG91
+        ("acil-durdurma:uygulama_kapanisi", "cikista"),
         ("acil-durdurma:", None),
         ("manual", None),
         ("kapanis:manual", None),
@@ -151,4 +153,6 @@ def test_DY2_kod_kumesi_arayuz_ve_sunucu_eslemesinde_AYNI():
     ts = (kok() / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     for kod in api.ACIL_DURDURMA_NEDENLERI.values():
         assert DURDURMA_NEDENLERI[kod] == f"seans.durdurmaNedeni.{kod}"
-        assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"
+        # BG67 / BG91: arayüz eşi DS3'te (frontend/ui DS2'ye kapalı) — bağı `test_i18n_anahtar_K3.py` ARAYUZ_KALANI tutar.
+        if kod not in {"kart_reddetti", "cikista"}:
+            assert f'{kod}: "seans.durdurmaNedeni.{kod}"' in ts, f"arayüz eşlemesinde yok: {kod}"

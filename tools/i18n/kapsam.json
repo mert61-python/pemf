@@ -6692,6 +6692,13 @@
      "turler": [
       "donus"
      ]
+    },
+    {
+     "metin": "seans son görülme anı yazılamadı",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [
@@ -8001,7 +8008,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Elektrik Kesintisi",
+     "sonra": [
+      "seans.durum.aborted_due_to_power"
+     ],
+     "gerekce": "TR DEĞİŞTİ — BG79 · Y777 (2): yarıda kalan seansın durumu «Yarıda Kesildi» (2.4.4)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/ai/panel_yayin.py": {

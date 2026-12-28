@@ -39,6 +39,7 @@ from pemf_backend.common import ceviri
 # GOREMEZ (o dallar yalnizca gercek bir DB hatasinda kosar). Bkz. database/db_hatalari.py.
 from pemf_backend.database.db_hatalari import _DB_ERROR
 from pemf_backend.database.thdb_telemetri import KanitOkunamadi
+from pemf_backend.session import last_seen
 
 #: INC-D-69 (4): başlatmada PLANLANAN süre (dk) — gerçekleşen `duration_minutes`tan AYRI. ⚠️ Adı `duration` OLAMAZ: PDF'in "Süre" hücresi
 #: o parametreyi gerçekleşen sürenin yerine yazar (`pdf_report_generator._format_duration`).
@@ -61,6 +62,8 @@ class SeansKarisimi:
     #: açılışta yeniden dene"si kalıcı arızada seansı her açılışta "sürüyor" bırakıyordu). Süre / doz UYDURULMAZ (NULL kalır).
     KANIT_OKUNAMADI_AZAMI_ACILIS = 3
     SEANS_DURUMU_SURE_BILINMIYOR = "ABORTED_DURATION_UNKNOWN"
+    #: BG79: yarım kalan seans bu kadar gün sonra açılışta artık söylenmez (kayıt Geçmiş'te durur).
+    INTERRUPTION_TOLD_DAYS = 7
 
     def _kanit_okunamadi_isle(self, cursor, session_id: int) -> bool:
         """Y207: kanıtı okunamayan açılışı `session_events`'e yaz (önem `warning` → süresiz saklanır, A-07); AZAMİ açılışa ulaşınca seansı
@@ -184,6 +187,15 @@ class SeansKarisimi:
                     bitis_epoch = son_kanit if son_kanit is not None else baslangic_epoch
                     bitis_dt = datetime.fromtimestamp(bitis_epoch)
                     duration_minutes = max(0, int((bitis_epoch - baslangic_epoch) / 60))
+                    # BG79 · Y776: AI Pro'da süre bobinlerin SÜRDÜĞÜ süredir (duraklama sayılmaz); Geçmiş saniyeyi bu alandan okur.
+                    surulen_sn = self._son_gorulen_surus_sn(cursor, session_id)
+                    if surulen_sn is not None:
+                        duration_minutes = int(surulen_sn // 60)
+                        cursor.execute(
+                            "INSERT INTO session_parameters (session_id, parameter_name, parameter_value, parameter_unit) "
+                            "VALUES (?, 'surus_suresi_sn', ?, 'sn')",
+                            (session_id, str(surulen_sn)),
+                        )
 
                     # ⚠️ DOZ KAYDI seans satırında DEĞİL, bobin çalışmalarında durur. Seansı
                     # kapatıp bunları açık bırakmak "hangi bobin ne kadar sürdü"yü cevapsız
@@ -228,6 +240,65 @@ class SeansKarisimi:
             self.logger.warning(f"Stale session recovery uyarısı: {e}")
 
         return recovered_count
+
+    @staticmethod
+    def _son_gorulen_surus_sn(cursor, session_id: int) -> Optional[float]:
+        """BG79: yarıda kalan AI Pro seansında son görülmeye kadar bobinlerin sürdüğü süre (sn); yazılmamışsa / okunamıyorsa None."""
+        satir = cursor.execute(
+            "SELECT parameter_value FROM session_parameters WHERE session_id = ? AND parameter_name = ?",
+            (session_id, last_seen.DRIVEN_PARAMETER),
+        ).fetchone()
+        try:
+            return max(0.0, float(satir[0])) if satir else None
+        except (TypeError, ValueError):
+            return None
+
+    def interrupted_session(self, profil: Optional[str] = None) -> Optional[Dict]:
+        """BG79 · Y777 (2): açılışta söylenecek YARIM KALAN seans, yoksa None. Yalnız profilin EN SON seansı (sonrasında yeni seans
+        yapıldıysa satır yanıltır), son bir hafta, süresi bilinen (son görülme damgalı) ve henüz görülmemiş olan."""
+        from pemf_backend.database.profil import gecerli_profil, sqlite_islevleri
+
+        p = gecerli_profil(profil)
+        with self._get_connection() as conn:
+            sqlite_islevleri(conn)
+            satir = conn.execute(
+                "SELECT id, session_status, patient_name, treatment_mode, started_epoch FROM treatment_sessions "
+                "WHERE ? IS NULL OR pemf_seans_profil(profil, treatment_mode) = ? ORDER BY id DESC LIMIT 1",
+                (p, p),
+            ).fetchone()
+            if satir is None or satir[1] != 'ABORTED_DUE_TO_POWER' or not satir[4]:
+                return None
+            deger = dict(
+                conn.execute(
+                    "SELECT parameter_name, parameter_value FROM session_parameters WHERE session_id = ?", (satir[0],)
+                ).fetchall()
+            )
+        baslangic = float(satir[4])
+        if last_seen.TOLD_PARAMETER in deger or last_seen.PARAMETER not in deger:
+            return None
+        if datetime.now().timestamp() - baslangic > self.INTERRUPTION_TOLD_DAYS * 86400:
+            return None
+        sn = deger.get("surus_suresi_sn")
+        sn = float(sn) if sn is not None else float(deger[last_seen.PARAMETER]) - baslangic
+        plan = str(deger.get(PLANLANAN_SURE_PARAMETRESI) or "")
+        return {
+            "id": int(satir[0]),
+            "patient_name": satir[2] or "",
+            "mode": satir[3] or "",
+            "started_epoch": baslangic,
+            "driven_seconds": max(0, int(sn)),
+            "planned_minutes": int(plan) if plan.isdigit() else None,
+        }
+
+    def mark_interruption_seen(self, session_id: int) -> bool:
+        """BG79: kullanıcı satırı gördü → bir daha söylenmez. Yarım kalan bir seans değilse False."""
+        with self._get_connection() as conn:
+            satir = conn.execute(
+                "SELECT session_status FROM treatment_sessions WHERE id = ?", (int(session_id),)
+            ).fetchone()
+        if satir is None or satir[0] != 'ABORTED_DUE_TO_POWER':
+            return False
+        return self.set_session_parameter(session_id, last_seen.TOLD_PARAMETER, "1", "")
 
     def purge_old_session_events(self, retain_days: int = 365) -> int:
         """Retention süresini aşan session event kayıtlarını temizle."""

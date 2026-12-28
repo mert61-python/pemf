@@ -222,6 +222,8 @@ set_live_patient = live_state.set_live_patient
 # ⚠️ `sensor_kaydedici` İLE KARIŞTIRMA: o, HER ZAMAN açık, günlük dönen, veri kökündeki
 # araştırma günlüğüdür. Bu ise SEANSA ÖZEL, masaüstüne konan, operatörün elle açıp
 # hastaya ilişkilendireceği tek dosyadır ("MASAÜSTÜNE KOYSUN. SEANS ÖZELİNDE OLCAK BU.").
+from pemf_backend.device.stm32_protocol_limits import normalize_esp_frequency_hz  # noqa: E402
+from pemf_backend.session import last_seen  # noqa: E402  BG79
 from pemf_backend.session.seans_alan_kaydi import seans_alan_kaydi as _seans_alan  # noqa: E402
 
 
@@ -3843,11 +3845,25 @@ async def hardware_command(payload: CommandPayload):
             _yazildi = bool(success) and await _durdurma_is_parcaciginda(
                 _stm_stop_porta_yazildi_mi, _isaret, _sira_once, ad="stop-all-teyit"
             )
-            return {
+            _yanit = {
                 "status": ("success" if _yazildi else "partial") if success else "error",
                 "command": cmd,
                 "stmStopped": _yazildi,
             }
+            # DS2 (BG34'ün eşi): seans SÜRERKEN "hepsini durdur" seansı da bitirir — eskiden bobinler duruyor, süre akıyor, dolunca kayda
+            # uygulanmamış süre "Tamamlandı" yazılıyordu. STOP yukarıda KOŞULSUZ gitti; kapanış hatası yanıtın STOP bilgisini değiştirmez.
+            with _session_lock:
+                _seans_var = bool(_active_session.get("is_active"))
+            if _seans_var:
+                try:
+                    _kapanis = await stop_session()
+                    _yanit["session_closed"] = True  # 409 gövdesinde de seans kaydı kapanmıştır
+                    if not isinstance(_kapanis, dict) and _yanit["status"] == "success":
+                        _yanit["status"] = "partial"
+                except Exception:
+                    logging.getLogger(__name__).exception("stop_all_coils: seans kapatilamadi (STOP gonderildi)")
+                    _yanit["session_closed"] = False
+            return _yanit
 
         elif cmd == "start_all_coils":
             freq = p.get("freq", 100.0)
@@ -4650,6 +4666,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
                 # 1-C inceleme i1-F5: başlatma UÇUŞTA — bu seansın bobinine gelen STOP nesli artırır; sürüş sonrası
                 # denetimde `_session_lock` altında iner (bkz. `_ucustaki_baslatmayi_gecersiz_kil`).
                 "baslatma_ucusta": True,
+                "profil": _profil_istek,  # Y778 (1): "2 dk kaldı" haberi profile göre konuşur
             }
         )
         # ⚠️ 1-C inceleme i1-F3 / i2-F1: bu başlatmanın MÜHRÜ. Aşağıdaki DB await'i sırasında Durdur (ya da E-stop +
@@ -4760,7 +4777,11 @@ async def start_session(payload: SessionStartPayload, request: Request):
             # istemcinin gövdesinden giriyordu — bitmiş seansta kimliksiz LAN isteği 50 → 999 Hz yapabiliyordu).
             # DT-K2 (istem 100 · Y395): kaydın frekansı karta GİDEN değerdir — "Bobin Ayarlarıyla Başlat"ta üst satırın frekansı
             # HİÇBİR bobine gitmez → sürülen bobinlerin frekansı tekse o, farklıysa BOŞ (geçmiş / PDF / CSV bobin aralığını gösterir).
-            _kayit_hz = payload.frequency or None
+            # BG78 · Y777 (1): "Toplu Başlat"ta da karta GİDEN frekans (0,4 yazılır, kart 1 Hz sürer → kayıt 1). Yalnız ESP slotunda ESP sınırı.
+            _kayit_hz = None
+            if payload.frequency:
+                _stm_var = any(_c in STM_COIL_IDS for _c in coil_ids)
+                _kayit_hz = _s_uyg["freq"] if _stm_var else normalize_esp_frequency_hz(payload.frequency)
             if payload.baslatma_turu == "bobin":
                 _giden_hz = {_bobin_degeri(_c)[1]["freq"] for _c in coil_ids if not _bobin_parkta(_c)}
                 _kayit_hz = _giden_hz.pop() if len(_giden_hz) == 1 else None
@@ -5119,9 +5140,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
         logging.exception("canlı E bağlamı temizlenemedi (seans akışı etkilenmez)")
 
     # D1.99 (B-1.9): kart donanıma GİDEN frekansı gösterir (STM kabul ettiyse STM'in, yoksa ESP'nin normalize değeri).
-    from pemf_backend.device.stm32_protocol_limits import normalize_esp_frequency_hz as _kart_esp_hz
-
-    _kart_freq = _s_uyg["freq"] if _stm_kabul else _kart_esp_hz(payload.frequency)
+    _kart_freq = _s_uyg["freq"] if _stm_kabul else normalize_esp_frequency_hz(payload.frequency)
     # i2-F3: yazım nesli KİLİT ALTINDA denetler; denetim ile yazım arasında gelen durdurmada yazım atlanır (False) →
     # CSV açılmaz, "success" denmez (tek karar noktası). `is False`: dönüşsüz eski sahte uygulamalar "yazıldı" sayılır.
     if (
@@ -5716,11 +5735,16 @@ def _ai_pro_duzeltmesini_yaz(db, db_session_id, duzeltme) -> None:
 #: DY-2 (istem 135 DY1 / DY2): ACİL DURDUR'la kapanan seansın KESİNTİ NEDENİ (`session_parameters.durdurma_nedeni`; geçmiş / detay /
 #: PDF / CSV aynı satırdan, `session/seans_durum.DURDURMA_NEDENLERI`). Eskiden operatörün düğmesi, kart kablosunun çıkması ve kartın
 #: canlılık zaman aşımı (uyku / donma / DY-1 bekçisi dahil) hepsi yalın "Acil Durduruldu"ydu; neden yalnız günlükteydi.
-#: Anahtar `_emergency_stop_all(reason)`; listede olmayan kaynak (ESP alarmı, komut reddi, kapanış) neden YAZMAZ (bugünkü metin).
+#: Anahtar `_emergency_stop_all(reason)`; listede olmayan kaynak (ESP alarmı) neden YAZMAZ (bugünkü metin).
+#: BG91 · Y777 (3): arayüz çıkarken `POST /api/hardware/emergency_stop?source=exit` çağırırsa neden budur.
+CIKIS_DURDURMA_NEDENI = "cikista_durdurma"
 ACIL_DURDURMA_NEDENLERI: dict[str, str] = {
     "manual": "operator_acil",
     "stm_disconnected": "kart_koptu",
     "stm_watchdog_timeout": "kart_zaman_asimi",
+    "stm_komut_reddi": "kart_reddetti",  # BG67: çift yönde %50 üstü duty, uyumsuz kart yazılımı
+    CIKIS_DURDURMA_NEDENI: "cikista",  # BG91: çıkıştaki «Durdur» teyit alamayınca ACİL DURDUR'a düştü (düğmeye BASILMADI)
+    "uygulama_kapanisi": "cikista",  # başlatıcı penceresi seans sürerken kapandı
     "stm_watchdog_uyku": "uyku",  # SHP-21: kartın ölü-adamı uyku / donma boşluğundan (≥ 10 sn) — kapanış nedeni, mandal nedeni DEĞİL
 }
 
@@ -6077,9 +6101,35 @@ def _iki_dakika_denetle(sess: dict) -> None:
             return
         if icinde and not onceki[1]:
             _iki_dakika_durumu[sid] = (bitis, True)
-            _bildir(lambda d: ceviri.t("bildirim.seansIkiDakika", dil=d), "info", live_state.cihaz_meta("BLD-5"))
+            # Y778 (1): araştırmada hayvan yok → "örneği almaya hazırlanın"; veteriner ve hayvan sahibinde Y567 metni AYNEN.
+            from pemf_backend.database.profil import ARASTIRMA, seans_profili
+
+            ornek = seans_profili(sess.get("profil"), sess.get("mode")) == ARASTIRMA
+            _bildir(
+                lambda d: (
+                    ceviri.t("bildirim.seansIkiDakikaOrnek", dil=d)
+                    if ornek
+                    else ceviri.t("bildirim.seansIkiDakika", dil=d)
+                ),
+                "info",
+                live_state.cihaz_meta("BLD-5"),
+            )
     except Exception:
         logging.getLogger(__name__).warning("BLD-5: 2 dk bildirimi denetlenemedi", exc_info=True)
+
+
+#: Tamamlandı haberi verilen son seans: süre bekçisi ile AI Pro döngüsü aynı seansın bitişini aynı saniyede görebilir → haber TEK gider.
+_tamamlandi_bildirilen: dict = {"seans": None}
+
+
+def _seans_tamamlandi_bildir(seans_kimligi) -> None:
+    """SHP-22: "seans bitti" (süre doldu) — zil + telefon (Seans kanalı); hasta adı YOK. DS2: AI Pro döngüsü süreyi bekçiden önce
+    doldurup kapatınca da gider (eskiden o yolda haber yoktu). Çağıran STOP'u teyit etmiş olmalı (INC-D-52)."""
+    with _session_lock:
+        if seans_kimligi and _tamamlandi_bildirilen["seans"] == seans_kimligi:
+            return
+        _tamamlandi_bildirilen["seans"] = seans_kimligi
+    _bildir(lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d), "success", live_state.cihaz_meta("SEANS-BITTI"))
 
 
 def _seans_suruyor() -> bool:
@@ -6146,11 +6196,7 @@ def _session_duration_watchdog():
                             live_state.cihaz_meta("BLD-6"),
                         )
                     elif not _teyitsiz:
-                        _bildir(
-                            lambda d: ceviri.t("bildirim.seansTamamlandi", dil=d),
-                            "success",
-                            live_state.cihaz_meta("SEANS-BITTI"),
-                        )
+                        _seans_tamamlandi_bildir(sess.get("session_id"))
                     logging.info(
                         "%s → seans otomatik durduruldu (watchdog): %s",
                         "AI Pro bekleme tavanı doldu" if _bekledi else "Süre doldu",
@@ -6383,6 +6429,12 @@ def _sensor_persistence_loop():
             _olculen_alanlari_tazele()
         except Exception:
             _dongu_hatasini_bildir("olculen alan tazelik denetimi hatasi")
+        try:  # BG79: son görülme anı 5-10 sn'de bir kayda (sensör olsun olmasın) — yarıda kalan seansın süresi bundan okunur
+            with _session_lock:
+                _sess = dict(_active_session)
+            last_seen.tick(_sess, _get_treatment_db)
+        except Exception:
+            _dongu_hatasini_bildir("seans son görülme anı yazılamadı")
         try:
             with _session_lock:
                 active = bool(_active_session.get("is_active"))
@@ -8717,13 +8769,17 @@ def _durdurma_is_parcaciginda(fn, *args, ad: str = "pemf-durdurma"):
 
 
 @app.post("/api/hardware/emergency_stop")
-async def emergency_stop():
-    """Stop all outputs through every available transport and notify clients."""
+async def emergency_stop(source: str = ""):
+    """Stop all outputs through every available transport and notify clients.
+
+    BG91: `source=exit` yalnız KAYDIN nedenini değiştirir ("çıkışta"; mandal nedeni de) — STOP, mandal ve teyit AYNI. Bilinmeyen değer ve
+    parametresiz (eski) istemci bugünkü gibi "manual"; istek bu yüzden ASLA reddedilmez (Ö.4-Y8)."""
     # P0 audit 2026-06-28: _emergency_stop_all senkron MQTT publish yapar (~7sn worst-case) →
     # event-loop'u BLOKLARDI (acil-durdurma yaniti gecikir + tum WS/istemci donardi). Thread'e al — loop responsive
     # kalir; fonksiyon icindeki ESP publish'leri de paralel. ⚠️ O-1.1: KENDİ iş parçacığı — ortak havuz (`to_thread`)
     # asılı G/Ç ile doluyken ACİL DURDUR sıra beklemez.
-    result = await _durdurma_is_parcaciginda(_emergency_stop_all, "manual", ad="estop-manual")
+    neden = CIKIS_DURDURMA_NEDENI if source == "exit" else "manual"
+    result = await _durdurma_is_parcaciginda(_emergency_stop_all, neden, ad="estop-manual")
     # INC-D-52: "uygulandı" YALNIZ teyitliyken — teyitsiz kolun uyarısı (BLD-1) `_emergency_stop_all`'dan çıktı.
     if result.get("confirmed"):
         _bildir(

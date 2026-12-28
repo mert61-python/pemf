@@ -714,7 +714,7 @@ CIHAZ_BILDIRIM_TURLERI: dict[str, str] = {
     "BLD-5": "seans",  # seansa 2 dk kaldı (telefonda seçimli, varsayılan AÇIK)
     "BLD-6": "seans",  # AI Pro kendiliğinden durdu (kaynak `ai_router._kendiliginden_durdu_bildir` / `_sabit_numune_stopu`, DS-05)
     "BLD-7": "seans",  # kabin alan sensörü (yalnız seans sürerken)
-    "BLD-8": "guvenlik",  # yeni cihaz eşleşti (kaynak `auth_router._yeni_eslesme_bildir`, DS-05)
+    "BLD-8": "guvenlik",  # cihaz eşleşti (`auth_router._yeni_eslesme_bildir`, DS-05) / eşleşme kaldırıldı (`_eslesme_kaldirildi_bildir`, Y778)
     "BLD-10": "bilgi",  # uzun yapay zekâ analizi bitti (kaynak `ai_router._bitince_haber_ver`) — ev sahibine giden TEK tür
     "ACIL-DURDUR": "guvenlik",  # SHP-22: ACİL DURDUR basıldı
     "SEANS-BITTI": "seans",  # SHP-22: seans süresi doldu, tamamlandı

@@ -152,6 +152,8 @@ GOLDEN_ROUTES = {
     ("/api/patients/{patient_id}", "DELETE"),
     ("/api/patients/{patient_id}/delete", "POST"),
     ("/api/session/active", "GET"),
+    ("/api/session/interrupted", "GET"),  # BG79 · Y777 (2): açılışta "yarıda kaldı" satırı
+    ("/api/session/interrupted/{session_id}/seen", "POST"),
     ("/api/session/notes", "POST"),
     # 2026-09-11 seans ORTASINDA parametre degisikligi (kart + doz kaydi; DONANIMA dokunmaz).
     ("/api/session/parametre_guncelle", "POST"),
@@ -330,4 +332,5 @@ def test_route_contract_unchanged():
     # → 158 (−4 SEC-1: auth/register · auth/login · auth/reset POST + auth/admin-code GET KALDIRILDI — çağıran yok), 2026-12-23 (R243 E:G4b)
     # → 159 (+1 INC-D-20 yara modeli modül açılınca ısıtma: ai/vision/scratch/isit POST), 2026-12-24 (R243 B:G5b-4a)
     # → 161 (+2 DS-08: ai/log/delete_bulk POST + history/pemf_vet_klasoru/ac POST), 2026-12-28 (2.4.4 d24/sunucu)
-    assert len(current) == len(beklenen) == 161 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)
+    # → 163 (+2 BG79: session/interrupted GET + /{session_id}/seen POST), 2026-12-28 (2.4.4 d24/sunucu)
+    assert len(current) == len(beklenen) == 163 - (0 if _simulator_mountlu() else 1) - (0 if _ikiz_mountlu() else 1)

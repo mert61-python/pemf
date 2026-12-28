@@ -3257,12 +3257,15 @@ def _ai_pro_loop(dongu_muhru=None):
             # Kilit İÇİNDE: yeni seans ayarını aynı kilitle kurar (`_atla` değilken araya yeni seans giremez).
             _sabit_numune_referansini_birak()
         _yetki_gecerli = dongu_muhru is None or estop_mandali.mandalli_mi() or not estop_mandali.baslatma_engeli(_nesil)
+        _stop_izi = None  # (yazım işareti, son STOP sırası): STOP porta yazıldı mı — yalnız haber metni için
         if not _atla and _yetki_gecerli:
             try:
                 import pemf_backend.api.api_server as _api_k
 
                 if _api_k.state and _api_k.state.hardware:
-                    _api_k.state.hardware.stop_all_coils()
+                    _iz = _api_k._stm_yazim_isareti_al(), _api_k._stm_son_stop_sirasi_al()
+                    if _api_k.state.hardware.stop_all_coils():
+                        _stop_izi = _iz
                     _surus_muhasebesi.bobinler_durdu()  # BG60
             except Exception:
                 logger.exception("AI Pro loop sonu STM STOP hatasi")
@@ -3302,6 +3305,15 @@ def _ai_pro_loop(dongu_muhru=None):
             _baskasi_aktif = bool(_s.get("is_active")) and not _kendi
         # ⚠️ D2.E07 (YA-1): döngünün kendi kesintisi satırı "Kesintiye Uğradı" diye GERÇEK süreyle kapatır (STOP yukarıda gitti).
         _ai_pro_satirini_kapat(_kesilen, "sure-doldu" if _sure_doldu else "ai-pro-kesinti")
+        if _kesilen is not None and _sure_doldu:
+            # DS2: süreyi döngü bekçiden önce doldurduysa "Seans tamamlandı" haberi buradan gider. STOP teyitsizse "tamamlandı" DENMEZ.
+            if _stop_izi is not None and _api2._stm_stop_porta_yazildi_mi(*_stop_izi):
+                _api2._seans_tamamlandi_bildir(_kesilen.get("session_id"))
+            elif _yetki_gecerli:  # yetki başka bir durdurmayla kesildiyse teyidi o durdurma bildirir
+                _api2._bildir_teyitsiz_stop(
+                    list(_kesilen.get("coil_ids") or _ai_pro_bobinleri()),
+                    lambda d: ceviri.t("bildirim.kaynak.sureDoldu", dil=d),
+                )
         if not _baskasi_aktif:
             # Mandal kuruluyken "Sistem Hazır" yazılmaz, "Acil Durdurma" kalır (live_state kuralı, İG-5.36).
             _api2.update_live_session_state(is_active=False, mode="Sistem Hazır", e_baglam_nesli=_baglam_nesli)

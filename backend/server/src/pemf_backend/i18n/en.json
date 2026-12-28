@@ -635,6 +635,7 @@
       "kipTek": "one-way",
       "secenek": " (or set this coil to Unipolar in ⚡ Drive Mode)"
     },
+    "eslesmeKaldirildi": "Paired device removed: {{ad}} ({{kimlik}}). If this was not you, check Settings → Phones → Paired devices on the device screen.",
     "estopEspOnayYok": "⚠️ Coil {{coil}}: the ESP did NOT confirm the emergency stop — check the coil by hand",
     "estopEspReddetti": "⚠️ Coil {{coil}}: the emergency stop command was REJECTED by the ESP — check the coil by hand",
     "kapanisMandal": "🔒 The app was closed while a session / coil was running — the coils were stopped and the EMERGENCY STOP lock is now on. Before restarting, check the coils and press \"Unlock\".",
@@ -659,6 +660,7 @@
     "mlxGeriGeldi": "The field sensor (MLX, board channel {{coil}}) is connected again — field measurement continues.",
     "notAdEslesmesiBelirsiz": "An observation note from an older app version (which does not send the patient ID) was saved to the most recent session matching the patient name; there are {{aday}} sessions with this name in the last 12 hours — check in History › Sessions that the note went to the right session.",
     "seansIkiDakika": "⏳ 2 min left in the session — get ready to collect the animal",
+    "seansIkiDakikaOrnek": "⏳ 2 min left in the session — get ready to collect the sample",
     "seansTamamlandi": "✅ Session completed (time is up)",
     "sebepYok": "no reason given",
     "selfTestAtlandi": "Coil {{coil}} self-test: skipped (PWM inactive)",
@@ -1065,8 +1067,10 @@
       "tumor": "Tumor"
     },
     "durdurmaNedeni": {
+      "cikista": "on exit",
       "hedef_kaybi": "target lost",
       "kart_koptu": "board connection lost",
+      "kart_reddetti": "rejected by the board",
       "kart_zaman_asimi": "board safety timeout",
       "operator_acil": "operator",
       "plaka_dogrulanamadi": "plate not verified",
@@ -1075,7 +1079,7 @@
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
-      "aborted_due_to_power": "Power Outage",
+      "aborted_due_to_power": "Cut Short",
       "aborted_duration_unknown": "Duration Unknown",
       "aborted_recovered": "Recovered",
       "active": "Active",

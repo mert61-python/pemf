@@ -59,8 +59,10 @@ class TelemetriKarisimi:
         ⚠️ Bitişi `datetime.now()` yazmak YANLIŞ TIBBİ KAYIT üretir: cihaz günlerce kapalı
         kalmış olabilir ve kayıt "3 gün süren tedavi" der. Yanlış kayıt, eksik kayıttan daha
         kötüdür — denetimde gerçek sanılır. Bu yüzden bitiş KANITTAN türetilir: son bobin
-        çalışması ve son sensör örneği (ikisinin en büyüğü).
+        çalışması, son sensör örneği ve seansın son görülme damgası (en büyüğü).
         """
+        from pemf_backend.session import last_seen
+
         en_son = None
         # ⚠️ D1.79 (B-3.74): ÜST sınır — şimdiden İLERİ tarihli kanıt (saat sıçraması / bozuk satır) güvenilmez; o satırlar
         # yok sayılır. Eskiden yalnız alt sınır vardı → 3 gün ileri kanıt "4380 dk seans, 262800 sn koşu" yazdırıyordu.
@@ -79,6 +81,11 @@ class TelemetriKarisimi:
                 (session_id, ust),
             ),
             ("SELECT MAX(sample_ts) FROM sensor_samples WHERE session_id = ? AND sample_ts <= ?", (session_id, ust)),
+            (  # BG79: sensör yokken de var olan iz (`session/last_seen.py`); sayı olmayan değer CAST ile 0 → başlangıçtan önce, yok sayılır
+                "SELECT MAX(CAST(parameter_value AS REAL)) FROM session_parameters WHERE session_id = ? "
+                "AND parameter_name = ? AND CAST(parameter_value AS REAL) BETWEEN ? AND ?",
+                (session_id, last_seen.PARAMETER, baslangic_epoch, ust),
+            ),
         ):
             try:
                 deger = cursor.execute(sorgu, parametre).fetchone()[0]

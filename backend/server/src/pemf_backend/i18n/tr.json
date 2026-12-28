@@ -635,6 +635,7 @@
       "kipTek": "tek yönlü",
       "secenek": " (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)"
     },
+    "eslesmeKaldirildi": "Eşleşmiş cihaz kaldırıldı: {{ad}} ({{kimlik}}). Siz kaldırmadıysanız cihaz ekranında Ayarlar → Telefonlar → Eşleşmiş cihazlar'a bakın.",
     "estopEspOnayYok": "⚠️ Bobin {{coil}}: acil durdurma ESP onayı GELMEDİ — bobini elle kontrol edin",
     "estopEspReddetti": "⚠️ Bobin {{coil}}: acil durdurma komutu ESP tarafından REDDEDİLDİ — bobini elle kontrol edin",
     "kapanisMandal": "🔒 Uygulama seans / bobin çalışırken kapatıldı — bobinler durduruldu, ACİL DURDUR kilidi devreye girdi. Yeniden başlatmadan önce bobinleri kontrol edin ve \"Kilidi aç\"a basın.",
@@ -659,6 +660,7 @@
     "mlxGeriGeldi": "Alan sensörü (MLX, kartta kanal {{coil}}) yeniden bağlandı — alan ölçümü sürüyor.",
     "notAdEslesmesiBelirsiz": "Eski uygulamadan (hasta kimliği göndermeyen) gelen gözlem notu, hasta adıyla eşleşen en son seansa kaydedildi; aynı adla son 12 saatte {{aday}} seans var — Geçmiş › Seanslar'dan notun doğru seansa gittiğini kontrol edin.",
     "seansIkiDakika": "⏳ Seansın bitmesine 2 dk kaldı — hayvanı almaya hazırlanın",
+    "seansIkiDakikaOrnek": "⏳ Seansın bitmesine 2 dk kaldı — örneği almaya hazırlanın",
     "seansTamamlandi": "✅ Seans tamamlandı (süre doldu)",
     "sebepYok": "sebep bildirilmedi",
     "selfTestAtlandi": "Bobin {{coil}} self-test: atlandı (PWM pasif)",
@@ -1065,8 +1067,10 @@
       "tumor": "Tümör"
     },
     "durdurmaNedeni": {
+      "cikista": "çıkışta",
       "hedef_kaybi": "hedef kaybı",
       "kart_koptu": "kart bağlantısı koptu",
+      "kart_reddetti": "kart reddetti",
       "kart_zaman_asimi": "kart güvenlik zaman aşımı",
       "operator_acil": "operatör",
       "plaka_dogrulanamadi": "plaka doğrulanamadı",
@@ -1075,7 +1079,7 @@
     },
     "durdurmaZinciri": "{{neden}} → {{kapanis}}",
     "durum": {
-      "aborted_due_to_power": "Elektrik Kesintisi",
+      "aborted_due_to_power": "Yarıda Kesildi",
       "aborted_duration_unknown": "Süre Bilinmiyor",
       "aborted_recovered": "Kurtarıldı",
       "active": "Aktif",

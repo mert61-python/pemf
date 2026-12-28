@@ -319,6 +319,24 @@ def _yeni_eslesme_bildir(kayit: dict) -> None:
         logging.exception("yeni eslesme bildirimi gonderilemedi (eslesme TAMAM)")
 
 
+def _eslesme_kaldirildi_bildir(ad: str, kimlik: str) -> None:
+    """Y778 (2): eşleşmiş telefon silinince de cihaz ekranına ve ÖTEKİ telefonlara haber (Güvenlik kanalı; kaldırılanın soketi zaten
+    kapandı). `olay` cihaza özgü: bir dakika içinde önce eşleşip sonra kaldırılan cihazın iki haberi birbirine karışmaz. Kaldırmayı ASLA
+    düşürmez."""
+    try:
+        from pemf_backend.api import api_server
+        from pemf_backend.device import live_state
+
+        kisa = str(kimlik or "")[:8]
+        api_server._bildir(
+            lambda d: ceviri.t("bildirim.eslesmeKaldirildi", dil=d, ad=ad or "-", kimlik=kisa),
+            "warning",
+            meta=live_state.cihaz_meta("BLD-8", olay=f"kaldirildi:{kisa}"),
+        )
+    except Exception:
+        logging.exception("eslesme kaldirildi bildirimi gonderilemedi (kaldirma TAMAM)")
+
+
 def _istemci_cihaz_adi(ad) -> str:
     """S-242.4: istemcinin verdiği cihaz adı YALNIZ geçerliyse (metin, kırpılmış 1–64 karakter, denetim / biçim karakteri YOK) — değilse ""
     (çağıran eski davranışa, tarayıcı / uygulama kimliğine düşer; eşleşme adı yüzünden REDDEDİLMEZ)."""
@@ -409,8 +427,16 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
         raise HTTPException(status_code=415, detail=ceviri.t("kimlik.hata.kaldirJson"))
     from pemf_backend.security import eslesme
 
+    def _kaldir():
+        # Y778 (2): haber cihazın ADINI söyler → ad silmeden ÖNCE okunur (okunamazsa kaldırma yine yapılır, haber adsız gider).
+        try:
+            ad = next((str(c.get("ad") or "") for c in eslesme.listele() if c.get("kimlik") == kimlik), "")
+        except Exception:
+            ad = ""
+        return eslesme.kaldir(kimlik), ad
+
     try:
-        kaldirildi = await asyncio.to_thread(eslesme.kaldir, kimlik)
+        kaldirildi, _ad = await asyncio.to_thread(_kaldir)
     except Exception:
         logging.exception("eslesme kaldirilamadi")
         return Response(
@@ -432,6 +458,7 @@ async def _eslesmeyi_kaldir(kimlik: str, request: Request):
         live_state.ws_eslesme_kapat(kimlik)
     except Exception:
         logging.exception("SHP-6: kaldirilan eslesmenin canli soketleri kapatilamadi (eslesme KALDIRILDI)")
+    _eslesme_kaldirildi_bildir(_ad, kimlik)
     return {"ok": True, "kimlik": kimlik}
 
 

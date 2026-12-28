@@ -424,3 +424,33 @@ def parametre_guncelle(payload: ParametreGuncellePayload):
         "kayda_yazildi": yazildi,
         "frequencyHz": anlik.get("frequencyHz"),
     }
+
+
+class InterruptionSeenPayload(BaseModel):
+    """BG79: gövde zorunlu JSON (`{}` yeter) — başka bir sayfa basit POST'la satırı kapatamasın."""
+
+
+@router.get("/api/session/interrupted")
+def interrupted_session(request: Request):
+    """BG79 · Y777 (2): açılışta Ana Ekran ve Seans'ın tek satırı ("Boncuk'un seansı yarıda kaldı, 41 sn sürdü"). `session` = son yarım
+    kalan seans ya da None. Yalnız BİLDİRİR: seansı yeniden başlatmaz, bobin sürmez. Seans sürerken satır yok."""
+    from pemf_backend.api import api_server as _api
+    from pemf_backend.database.profil import istek_profili
+
+    with _api._session_lock:
+        aktif = bool(_api._active_session.get("is_active"))
+    db = None if aktif else _api._get_treatment_db()
+    return {"session": db.interrupted_session(istek_profili(request)) if db is not None else None}
+
+
+@router.post("/api/session/interrupted/{session_id}/seen")
+def interrupted_session_seen(session_id: int, payload: InterruptionSeenPayload):
+    """BG79: kullanıcı satırı kapattı → bir daha söylenmez (kayıt Geçmiş'te durur)."""
+    from pemf_backend.api import api_server as _api
+
+    db = _api._get_treatment_db()
+    if db is None:
+        raise HTTPException(status_code=503, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
+    if not db.mark_interruption_seen(session_id):
+        raise HTTPException(status_code=404, detail=ceviri.t("gecmis.hata.seansYok"))
+    return {"status": "ok"}

@@ -164,6 +164,8 @@ DURDURMA_NEDENLERI: dict[str, str] = {
     "kart_koptu": "seans.durdurmaNedeni.kart_koptu",
     "kart_zaman_asimi": "seans.durdurmaNedeni.kart_zaman_asimi",
     "uyku": "seans.durdurmaNedeni.uyku",  # SHP-21
+    "kart_reddetti": "seans.durdurmaNedeni.kart_reddetti",  # BG67
+    "cikista": "seans.durdurmaNedeni.cikista",  # BG91
 }
 
 

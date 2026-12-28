@@ -98,7 +98,7 @@ def test_seans_durumu_etiketi_istek_dilinde_ham_deger_degismez(dil):
 
     assert durum_etiketi("completed") == _t("Tamamlandı", "Completed", dil)
     assert durum_etiketi("EMERGENCY_STOPPED") == _t("Acil Durduruldu", "Emergency Stopped", dil)
-    assert durum_etiketi("aborted_due_to_power") == _t("Elektrik Kesintisi", "Power Outage", dil)
+    assert durum_etiketi("aborted_due_to_power") == _t("Yarıda Kesildi", "Cut Short", dil)
     assert durum_etiketi("hardware_rejected") == _t("Donanım Reddetti", "Hardware Rejected", dil)
     assert durum_etiketi("quantum_flux") == "Quantum_flux"  # bilinmeyen: çevrilmeden, silinmeden
     assert durum_etiketi(None) == "" and durum_etiketi("") == ""

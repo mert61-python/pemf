@@ -178,6 +178,17 @@ def test_KARSIT_bozuk_erisim_YAKALANIR():
     assert {"instVerifyy", "olmayanKalip"} <= erisim and not ({"t", "b"} & erisim), erisim
 
 
+#: BG67 / BG91 (2.4.4 DS2): sunucunun yeni neden kodları; arayüz eşi (`seansDegerEtiketi.ts`, `seans.json` TR + EN, defterin arayüz satırı)
+#: DS3'te eklenir. Eklenince aşağıdaki strict xfail XPASS olur → küme BOŞALTILIR ve işaret silinir. O ana dek ekran yalın durumu gösterir.
+ARAYUZ_KALANI = {"kart_reddetti", "cikista"}
+
+
+@pytest.mark.xfail(strict=True, reason="BG67 / BG91: arayüz neden eşlemesi DS3'te eklenir")
+def test_K3_arayuz_kalani_neden_kodlari_arayuzde():
+    ts = (KOK / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
+    assert all(f"seans.durdurmaNedeni.{k}" in ts for k in ARAYUZ_KALANI)
+
+
 def test_K3_INCD31_durdurmaNedeni_defteri_KOD_TABLOLARIYLA_birebir():
     """INC-D-31 (erken inceleme D-G2a I18N-3): `seans.durdurmaNedeni.` dinamik izin kümesi 3 kodda kalmıştı; sunucu
     (`session/seans_durum.DURDURMA_NEDENLERI`) ve arayüz (`seansDegerEtiketi.ts` DURDURMA_NEDENLERI) 7 kod — defter kodla BİREBİR."""
@@ -186,7 +197,7 @@ def test_K3_INCD31_durdurmaNedeni_defteri_KOD_TABLOLARIYLA_birebir():
     ts = (KOK / "frontend/ui/src/utils/seansDegerEtiketi.ts").read_text(encoding="utf-8")
     arayuz = set(re.findall(r"""^\s*(\w+):\s*["']seans\.durdurmaNedeni\.""", ts, re.M))
     defter = {d["yuzey"]: set(d["degerler"]) for d in DINAMIK["izinler"] if d.get("onek") == "seans.durdurmaNedeni."}
-    assert len(DURDURMA_NEDENLERI) >= 7 and arayuz == set(DURDURMA_NEDENLERI), (
+    assert len(DURDURMA_NEDENLERI) >= 7 and arayuz == set(DURDURMA_NEDENLERI) - ARAYUZ_KALANI, (
         "aparat: sunucu / arayüz kod tabloları ayrıştı"
     )
     assert defter.get("sunucu") == set(DURDURMA_NEDENLERI), f"sunucu defteri ≠ kod: {sorted(defter.get('sunucu', ()))}"
