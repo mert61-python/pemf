@@ -87,6 +87,7 @@
       "arkaPlanIndirmeCoktu": "arka plan indirme çöktü: {{e}}",
       "ayrintiYok": "ayrıntı yok",
       "backendKurulDegil": "Backend henüz kurulu değil — önce kurulumu tamamlayın.",
+      "baslatBaskaPencereKuruyor": "Başka bir PEMF Vet penceresi şu an kurulum ya da güncelleme yapıyor. Bitmesini bekleyip yeniden Başlat'a basın.",
       "baslatilamadi": "başlatılamadı ({{yol}}): {{e}} — Defender ASR / AppLocker %TEMP%'teki kopyayı engelliyor olabilir",
       "baslatmaGorevCoktu": "başlatma görevi çöktü: {{e}}",
       "cikisGorevCoktu": "çıkış görevi çöktü: {{e}}",
@@ -146,6 +147,7 @@
       "temizlikGorevCoktu": "temizlik görevi çöktü: {{e}}",
       "uygulamaHalaKapaniyor": "Uygulama hâlâ kapanıyor (bobinler güvenle durduruluyor) — birkaç saniye sonra yeniden Başlat'a basın.",
       "uygulamaKuruluDegil": "Uygulama kurulu değil — önce profil seçip kurun.",
+      "uygulamaYanitVermiyor": "PEMF Vet çalışıyor ama şu an yanıt vermiyor; ikinci bir kopya açılmadı. Birkaç saniye bekleyip yeniden Başlat'a basın. Düzelmezse bilgisayarı yeniden başlatın. Bobinler çalışıyorsa ve ACİL DURDUR yanıt vermiyorsa cihazın gücünü kesin.",
       "yardimciBaslatilamadi": "yardımcı başlatılamadı ({{yol}}): {{e}}",
       "yardimciBatchYoluGuvensiz": "yardımcı batch yolu güvensiz karakter içeriyor",
       "yardimciBatchYoluUtf8": "yardımcı batch yolu UTF-8 değil",
@@ -166,6 +168,7 @@
       "eskiKurulumAlgilandi": "eski kurulum algılandı ({{adet}} profil)",
       "eskiPaketlerTemizlendi": "eski paketler temizlendi ({{boyut}})",
       "eskiSurumTemizleniyor": "eski sürüm temizleniyor",
+      "eskiSurumYok": "önceki sürümün yedeği bulunamadı",
       "guncellemeGeriAlinamadi": "güncelleme GERİ ALINAMADI ({{geri}}) — cihaz doğrulanmamış yeni sürümde olabilir; ‘Ayarlar’ › ‘Kurulumu onar’ çalıştırın. (geri almayı tetikleyen adım: {{adim}})",
       "indirmeGerekliInternetYok": "{{paket}} paketinin indirilmesi gerekiyor ama indirilemedi ({{hata}}). İnternete bağlanıp yeniden deneyin.",
       "kalanOnbellekYok": "Kalan profil '{{profil}}' için önbellekte {{dosya}} yok — ortak dosyalar güvenle hesaplanamaz. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.",
@@ -177,6 +180,7 @@
       "onbellekOkunamadi": "{{profil}} için önbellekteki {{dosya}} okunamadı ({{hata}}) — ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin",
       "onbellekYok": "{{profil}} için önbellekte {{dosya}} yok — ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin",
       "paketGuvensiz": "{{profil}} paketinde güvensiz girdi ({{sebep}}) — hiçbir dosya silinmedi. Bu profil buradan kaldırılamıyor: paket bozuk görünüyorsa ‘Ayarlar’ › ‘Kurulumu onar’ deneyin; sorun sürerse uygulamayı kaldırıp yalnız istediğiniz profillerle yeniden kurun.",
+      "paketUygulama": "Uygulama",
       "profilKurulDegil": "'{{profil}}' kurulu görünmüyor — profil listesini yenileyip tekrar deneyin.",
       "profilManifestteYok": "'{{ad}}' profili manifestte yok — ortak dosyalar hesaplanamaz. Manifesti yenileyip tekrar deneyin.",
       "profilSecilmedi": "Kaldırılacak profil seçilmedi.",
@@ -216,6 +220,7 @@
     "aboutTitle": "PEMF Vet hakkında",
     "aboutVer": "Sürüm",
     "appCore": "Uygulama dosyaları",
+    "appName": "Uygulama",
     "applyStart": "Uygula ve Başlat",
     "authSlow": "Bağlantı yavaş — oturum arka planda doğrulanıyor. Uygulamayı şimdi başlatabilirsiniz.",
     "ayrinti": "Ayrıntı",
@@ -258,6 +263,7 @@
     "dl": "indiriliyor",
     "errDisk": "Diskte yeterli yer yok. Yer açıp tekrar deneyin.",
     "errDns": "İnternet bağlantısı kurulamadı — sunucu adresi çözümlenemedi. Wi-Fi/ağ bağlantınızı kontrol edip tekrar deneyin. Bağlantı varsa birkaç dakika sonra yeniden deneyin.",
+    "errIndirme": "Dosyalar indirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin; sürerse aşağıdaki ayrıntıyı teknik desteğe iletin.",
     "errSunucu": "Güncelleme sunucusuna şu an ulaşılamıyor. Bağlantınızla ilgili değil; kısa süre sonra tekrar deneyin.",
     "errTimeout": "Bağlantı zaman aşımına uğradı. Ağınız yavaş ya da geçici olarak kesilmiş olabilir; tekrar deneyin.",
     "etaDk": "dk",
@@ -270,6 +276,8 @@
     "fwEngel": "Windows güvenlik duvarı bu uygulamanın ağdan bağlantı almasını ENGELLİYOR — mobil uygulama cihazı bulamaz. Cihaz ekranından kullanım etkilenmez.",
     "fwIzinVer": "İzin ver (yönetici)",
     "fwKuralYok": "Mobil uygulama bu cihaza bağlanamayabilir: Windows güvenlik duvarında gelen bağlantı izni yok. Cihaz ekranından kullanım etkilenmez.",
+    "fwOkunamadi": "Windows güvenlik duvarının durumu şu an okunamadı; bir engel olduğu anlamına gelmez. Telefon bu bilgisayarı bulamıyorsa Windows güvenlik duvarında PEMF Vet'e izin verin.",
+    "fwOkunamadiBaslik": "Ayrıntı: güvenlik duvarı durumu okunamadı",
     "guide": "Kılavuz",
     "guideClose": "kapat",
     "guideTitle": "Kullanım Kılavuzu",
@@ -282,6 +290,8 @@
     "guncLead": "Lütfen bekleyin — yeni sürüm kuruluyor. PEMF Vet birazdan kendiliğinden açılacak; bu pencereyi kapatmanız ya da uygulamayı yeniden açmanız gerekmez.",
     "guncSlow": "Biraz uzun sürdü — kurulum bilgisayarın hızına göre 1-2 dakika alabilir. Bu pencere kendiliğinden kapanmazsa PEMF Vet'i Başlat menüsünden açabilirsiniz.",
     "guncTitle": "Başlatıcı güncelleniyor…",
+    "instCancelConfirm": "Şu ana kadar inen kısım SİLİNİR ve yeniden kurarken BAŞTAN indirilir.\n\nSadece ara vermek istiyorsanız ‘Duraklat’ kullanın — inen kısım korunur ve kaldığı yerden devam eder.",
+    "instCancelTitle": "İndirme iptal edilsin mi?",
     "instDl": "İndiriliyor…",
     "instExtract": "Kuruluyor…",
     "instStart": "Başlatılıyor…",
@@ -322,7 +332,7 @@
           "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney (AI Pro)’; örnek/veri kaydı ve geçmiş.",
           "key": "research",
           "use": {
-            "u01": "‘Araştırma’ profilini seçip girin.",
+            "u01": "‘Araştırma Modu’ profilini seçip girin.",
             "u02": "‘Analizler’ ekranından ilgili araştırma modelini seçin.",
             "u03": "Görüntü veya veri dosyanızı yükleyin.",
             "u04": "Sonuçları inceleyip ‘Geçmiş’ › ‘Analizler’e kaydedin."
@@ -332,7 +342,7 @@
       },
       "steps": {
         "s01": {
-          "b": "En üstteki 'Ana uygulama' kartı her kurulumda gelir ve kaldırılamaz (arayüz ve ortak modeller; boyutu sağında yazar, kuruluysa 'kurulu' der). Altındaki 3 profilden en az birini işaretleyin (Evcil Hayvan Sahibi, Veteriner Hekim, Araştırma). Birden fazla seçebilirsiniz; her kartın sağında YALNIZ kendi indirme boyutu yazar, düğmedeki toplam yalnız gerçekten inecekleri sayar (kurulu değilse ana uygulama + yeni seçtikleriniz). 'Profilleri değiştir'de zaten kurulu profil 'kurulu' der ve sayılmaz; işaretini kaldırdığınız kurulu profil 'kaldırılacak' rozeti alır ve düğmeye basınca bu bilgisayardan silinir.",
+          "b": "En üstteki 'Ana uygulama' kartı her kurulumda gelir ve kaldırılamaz (arayüz ve ortak modeller; boyutu sağında yazar, kuruluysa 'kurulu' der). Altındaki 3 profilden en az birini işaretleyin (Evcil Hayvan Sahibi, Veteriner Hekim, Araştırma Modu). Birden fazla seçebilirsiniz; her kartın sağında YALNIZ kendi indirme boyutu yazar, düğmedeki toplam yalnız gerçekten inecekleri sayar (kurulu değilse ana uygulama + yeni seçtikleriniz). 'Profilleri değiştir'de zaten kurulu profil 'kurulu' der ve sayılmaz; işaretini kaldırdığınız kurulu profil 'kaldırılacak' rozeti alır ve düğmeye basınca bu bilgisayardan silinir.",
           "t": "İndirilecek bölümleri seçin"
         },
         "s02": {
@@ -340,7 +350,7 @@
           "t": "‘Kur ve Başlat’a tıklayın"
         },
         "s03": {
-          "b": "Kurulum bitince uygulama tarayıcınızda açılır. Sonraki açılışlarda bu penceredeki ‘Başlat’ düğmesiyle saniyeler içinde açarsınız.",
+          "b": "Kurulum bitince uygulama kendi penceresinde açılır. Sonraki açılışlarda bu penceredeki ‘Başlat’ düğmesiyle saniyeler içinde açarsınız.",
           "t": "Uygulama otomatik açılır"
         }
       },
@@ -365,6 +375,7 @@
       },
       "troubleTitle": "Sorun giderme"
     },
+    "kurulumBaskaPencerede": "Başka bir PEMF Vet penceresi şu anda kurulum ya da güncelleme yapıyor. Bitmesini bekleyin; ilerlemeyi o pencerede görebilirsiniz.",
     "langEn": "English",
     "langLabel": "dil",
     "langTr": "Türkçe",
@@ -422,7 +433,7 @@
       },
       "research": {
         "aciklama": "Araştırma modelleri — petri, histopatoloji, böbrek, fantom",
-        "ad": "Araştırma"
+        "ad": "Araştırma Modu"
       },
       "vet": {
         "aciklama": "Cihazla seans + klinik analizler",
@@ -442,6 +453,7 @@
     "removing": "Kaldırılıyor…",
     "repair": "Kurulumu onar",
     "repairBody": "Kurulu paketler yeniden doğrulanıp eksik/bozuk dosyalar onarılacak. Bu birkaç dakika sürebilir. Devam edilsin mi?",
+    "repairInterrupted": "Onarım yarıda kaldı: uygulama şu an kurulu değil. Kurmak için bölümleri seçip düğmeye basın. Hasta kayıtlarınız etkilenmedi.",
     "repairTitle": "Kurulumu onar",
     "resume": "Devam Et",
     "resumeBody": "Önceki kurulum tamamlanmadı (internet kesilmiş veya kapatılmış olabilir). İndirilen kısım korundu — kaldığınız yerden devam edilsin mi?",
@@ -456,14 +468,15 @@
     "rtBgPaused": "Güncelleme indirmesi duraklatıldı — inen kısım korundu, \"Devam et\" ile kaldığı yerden sürer.",
     "rtBgPrep": "Hazırlanıyor…",
     "rtBlocked": "Yeni sürüm kurulmayı denedi ama cihazda başlayamadı; güvenlik için eski sürüme dönüldü. Otomatik deneme durduruldu — ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden deneyebilir ya da bir sonraki sürümü bekleyebilirsiniz.",
+    "rtBlockedKurulamadi": "Yeni sürüm bu bilgisayara kurulamadı (paket açılamadı ya da dosyalar yazılamadı); kurulu sürüm yerinde duruyor. Otomatik deneme durduruldu — ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden deneyebilir ya da bir sonraki sürümü bekleyebilirsiniz.",
     "rtBusy": "Seans sürerken güncelleme yapılmaz — seans bitince otomatik güncellenecek.",
     "rtDone": "Uygulama güncellendi.",
     "rtLead": "Yeni bir uygulama sürümü bulundu — indirilip kuruluyor. Bittiğinde başlatabilirsiniz.",
     "rtReady": "Güncelleme hazır — uygulamayı kapatıp açtığınızda kurulacak.",
     "rtRecall": "⚠️ ÖNEMLİ GÜVENLİK GÜNCELLEMESİ: bu sürüm artık desteklenmiyor. Güncelleme sorulmadan indiriliyor; etkin seans bitince kurulacak ve uygulama otomatik yeniden başlatılacak.",
-    "rtRollback": "Yeni sürüm açılamadı; önceki çalışan sürüme geri dönüldü. Uygulama kullanılabilir.",
-    "rtRollbackFail": "Yeni sürüm açılamadı ve geri alma tamamlanamadı. Lütfen ‘Ayarlar’ › ‘Kurulumu onar’ ile kurulumu yenileyin.",
-    "rtRollbackFirmware": "Yeni sürüm bu cihazın kart yazılımıyla (STM32) uyumlu değil ve kart otomatik güncellenemiyor; önceki çalışan sürüme geri dönüldü. Uygulama kullanılabilir. Kart yazılımının güncellenmesi için teknik destekle görüşün.",
+    "rtRollback": "Yeni sürüm açılamadı; önceki çalışan sürüme geri dönüldü. Hasta kayıtlarınız etkilenmedi.",
+    "rtRollbackFail": "Yeni sürüm açılamadı ve geri alma tamamlanamadı. Hasta kayıtlarınız etkilenmedi. Lütfen ‘Ayarlar’ › ‘Kurulumu onar’ ile kurulumu yenileyin.",
+    "rtRollbackFirmware": "Yeni sürüm bu cihazın kart yazılımıyla (STM32) uyumlu değil ve kart otomatik güncellenemiyor; önceki çalışan sürüme geri dönüldü. Hasta kayıtlarınız etkilenmedi. Kart yazılımının güncellenmesi için teknik destekle görüşün.",
     "rtTitle": "Uygulama güncelleniyor…",
     "runningLead": "PEMF Vet çalışıyor. Uygulama penceresini kapatırsanız buradan yeniden başlatabilirsiniz.",
     "selCancel": "Geri dön",
@@ -482,13 +495,16 @@
     "storageTitle": "Depolama",
     "tagline": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
     "uninAyrica": "\nAyrıca bu bilgisayarda başka kayıtlar da var (eski sürüm ya da başka Windows hesabı) — onlar da korunur:\n{{yollar}}",
-    "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız kaldırma bitince gösterilen veri klasörünü elle silin. Seans CSV dosyaları, indirilen raporlar (\"PEMF Vet\" klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) o klasörün DIŞINDADIR; onları da ayrıca silin (bulunan yerler \"Ayrıntı\"da yazar).\n\nVeteriner profilinde: KALDIRMADAN ÖNCE uygulama içinden de silebilirsiniz (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Seanslar › Seç → \"Tümünü Seç\" → \"Seçilenleri Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\"). \"Tümünü Seç\" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.\n\nDevam edilsin mi?",
+    "uninBody": "PEMF Vet bu bilgisayardan kaldırılacak.\nHasta kayıtları, seans geçmişi ve AI analiz geçmişi SİLİNMEZ.\nNelerin kaldığı ve nasıl silineceği ‘Ayrıntı’da yazar. Devam edilsin mi?",
+    "uninBodyAyrinti": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız kaldırma bitince gösterilen veri klasörünü elle silin. Seans CSV dosyaları, indirilen raporlar (\"PEMF Vet\" klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) o klasörün DIŞINDADIR; onları da ayrıca silin (bulunan yerler aşağıda yazar).\n\nVeteriner profilinde: KALDIRMADAN ÖNCE uygulama içinden de silebilirsiniz (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Seanslar › Seç → \"Tümünü Seç\" → \"Seçilenleri Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\"). \"Tümünü Seç\" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
     "uninDis": "\n\nVeri klasörünün dışındaki kayıtlar (bu Windows hesabında bulunanlar) — kaldırma bunları SİLMEZ. Yeniden kuracaksanız ya da bilgisayar değiştirecekseniz SAKLAYIN; yalnız kalıcı silmek istiyorsanız ayrıca elle silin:\n{{yollar}}",
-    "uninDisBilinmiyor": "\n\nVeri klasörünün dışındaki kayıtların yeri okunamadı. Şuralara bakın: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet ve seçtiğiniz yedek klasörü.",
+    "uninDisBilinmiyor": "\n\nVeri klasörünün dışındaki kayıtların yeri okunamadı. Şuralara bakın: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet, Masaüstü ve seçtiğiniz yedek klasörü.",
     "uninDisCsv": "• Seans CSV dosyaları: {{yol}}",
+    "uninDisMasaustuCsv": "• Eski sürümün Masaüstü'ne yazdığı seans CSV dosyaları: {{yol}}",
+    "uninDisMasaustuYedek": "• Masaüstü'ndeki yedekler (.pemfbak): {{yol}}",
     "uninDisRapor": "• İndirilen raporlar: {{yol}}",
-    "uninDisYedek": "• Yedekler (seçtiğiniz yedek klasörü): {{yol}} — klasörün kendisini değil, yalnız içindeki PEMF yedek dosyalarını (pemf_ ile başlayan .db ve .json dosyaları, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
-    "uninDisYok": "\n\nVeri klasörünün dışında bu Windows hesabında seans CSV'si ya da rapor klasörü bulunmadı, seçili yedek klasörü yok.",
+    "uninDisYedek": "• Yedekler (seçtiğiniz yedek klasörü): {{yol}} — bu klasörü başka bir PEMF bilgisayarı da kullanıyorsa SİLMEYİN, onun yedekleri de buradadır; kullanmıyorsa klasörün kendisini değil, yalnız içindeki PEMF yedek dosyalarını (pemf_ ile başlayan .db ve .json dosyaları, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
+    "uninDisYok": "\n\nVeri klasörünün dışında bu Windows hesabında (Masaüstü dahil) seans CSV'si, rapor klasörü ya da yedek bulunmadı, seçili yedek klasörü yok.",
     "uninKonumAyrinti": "Korunan verilerin konumu: {{konum}}{{ayrica}}",
     "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (yazılamıyorsa %APPDATA%\\PEMF_GUI)",
     "uninTitle": "Uygulamayı kaldır",
@@ -497,7 +513,9 @@
     "updatingApply": "Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…",
     "updatingLead": "Yeni bir başlatıcı sürümü bulundu — indirilip kuruluyor. Uygulama kendiliğinden yeniden açılacak.",
     "updatingTitle": "Başlatıcı güncelleniyor…",
+    "uygulamaKapaliBaskaPencere": "PEMF Vet şu an kapalı: başka bir PEMF Vet penceresi kurulum ya da güncelleme yapıyor. Açık kalan uygulama penceresi çalışmaz. O iş bitince ‘Başlat’a basın.",
     "uygulamaKapaliKaldi": "PEMF Vet şu an kapalı: işlem için durduruldu ve kurulum eksik ya da doğrulanmamış olabileceği için kendiliğinden yeniden açılmadı. Açık kalan uygulama penceresi çalışmaz. Önce ‘Ayarlar’ › ‘Kurulumu onar’ deyin; hemen gerekiyorsa ‘Başlat’ ile açabilirsiniz.",
+    "uygulamaKapaliYarim": "PEMF Vet şu an kapalı: yarım bırakılan işlem için durdurulmuştu. Açık kalan uygulama penceresi çalışmaz. Açmak için ‘Başlat’a basın.",
     "verifying": "bütünlük doğrulanıyor",
     "web": "Web Sitesi",
     "willRemove": "kaldırılacak"

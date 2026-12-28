@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import baslatici_sira_duzenegi as duzenek
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
@@ -38,6 +39,9 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
     parcalar = [durum.strip()]
     # SHP-1 (R243 G3): `startPrefetchPoll` son ilerlemeyi de saklar (duraklatılan kart son yüzdede yeniden çizilir).
     parcalar += [s.strip() for s in ham.splitlines() if "let prefetchSonIlerleme" in s]
+    # BG97: tek toplam yüzde (`downloadShare`) + paket sırası (`partNo`)
+    parcalar += [duzenek.satir(ham, x) for x in ("let prefetchFloor = ", "const partNo = ")]
+    parcalar.append(duzenek.fonksiyon(ham.replace("\r\n", "\n"), "function downloadShare(p, floor)"))
     # ⚠️ `renderPrefetch` artık kartın altına Duraklat/İptal düğmelerini kuran `bgDenetimKur`u
     # çağırıyor (saha bildirimi 2026-08-28). BU DOSYANIN KONUSU çubuk/yüzde/ETA davranışıdır;
     # düğmeler `launcher/tests/test_launcher_indirme_denetimi.py`de ayrıca kilitlenir. Burada gerçek

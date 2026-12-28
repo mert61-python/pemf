@@ -61,9 +61,10 @@ GORUNUMLER = {
         (1280, 720, False),
         (1920, 1080, False),
     ],
-    # launcher 320-640'ta ÜRETİM DIŞI (ampirik-9) — min pencere 700×540; 911×512 = 1366@%150,
-    # 1024×576 = 1280@%125 (launcher-2 DPI sınıfı)
+    # launcher 320-640'ta ÜRETİM DIŞI (ampirik-9) — 911×512 = 1366@%150, 1024×576 = 1280@%125 (launcher-2 DPI sınıfı);
+    # 700×460 = pencerenin izin verilen EN KÜÇÜK boyu (tauri.conf.json minWidth × minHeight; istem 143 DC)
     "launcher": [
+        (700, 460, False),
         (700, 540, False),
         (880, 600, False),
         (911, 512, False),
@@ -100,6 +101,12 @@ KALDIR_KRITIK = [
     {"ad": "Devam", "css": "#confirm-yes", "kaydirmadan": True},
 ]
 
+SORU_KRITIK = [
+    {"ad": "Güncelle", "css": "#onay-evet"},
+    {"ad": "Şimdi değil", "css": "#onay-hayir"},
+    {"ad": "Başlat", "css": "#btn-start"},
+]
+
 HEDEFLER = {
     "pf": {},  # durumlar `_pf_iki_dil()` ile katalogdan kurulur (INC-A-26, aşağıda)
     "launcher": {
@@ -132,6 +139,9 @@ HEDEFLER = {
             ]
         },
         "error": {"kritik": [{"ad": "hata kutusu", "css": "#error"}, {"ad": "Onar", "css": "#btn-repair"}]},
+        # TG 60 (istem 143 DC): güncelleme sorusu "Başlat"ın ÜSTÜNDE durur; en uzun hâl (dört satır), metin KATALOGDAN, iki dilde.
+        "soru": {"kritik": SORU_KRITIK},
+        "soru_en": {"kritik": SORU_KRITIK},
         # INC-C-34 (2): onay pencereleri hiç ölçülmüyordu — uzayan kaldırma sorusu "Vazgeç / Devam"ı 700×540'ta pencerenin DIŞINA itti
         # (`.overlay` sabit konumlu: kaydırılamaz). Metin KATALOGDAN, iki dilde (EN daha uzun), "Ayrıntı" açık (en uzun hâl).
         "kaldir": {"kritik": KALDIR_KRITIK},
@@ -240,12 +250,20 @@ LAUNCHER_INJECT = r"""
     $("confirm-title").textContent=k.baslik; $("confirm-body").textContent=k.govde; $("t-confirm-ayrinti").textContent=k.ayrintiAdi;
     $("confirm-ayrinti").hidden=false; $("confirm-ayrinti").open=true; $("confirm-ayrinti-metin").textContent=k.ayrinti;
     $("confirm-no").textContent=k.hayir; $("confirm-yes").textContent=k.evet; $("confirm-yes").className="mbtn danger"; return; }
+  if (v === "soru" || v === "soru_en") { var q=%SORU%[v], b=$("notice"); $("s-ready").hidden=false; $("s-ready").classList.add("asks");
+    var sat=function(c,m){ var d=document.createElement("div"); d.className=c; d.textContent=m; b.appendChild(d); return d; };
+    sat("onay-baslik",q.baslik); var ul=document.createElement("ul"); ul.className="onay-liste"; b.appendChild(ul);
+    q.satirlar.forEach(function(m){ var li=document.createElement("li"); li.textContent=m; ul.appendChild(li); });
+    sat("onay-boyut",q.boyut); sat("onay-acik",q.aciklama); var ey=sat("bgact","");
+    [["onay-evet","bgbtn onay-evet",q.evet],["onay-hayir","bgbtn",q.hayir]].forEach(function(d){ var t=document.createElement("button"); t.id=d[0]; t.className=d[1]; t.textContent=d[2]; ey.appendChild(t); });
+    b.hidden=false; $("notice-slot").appendChild(b); return; }
   if (v === "ready" || v === "error") { $("s-ready").hidden=false; var ch=$("chips");
     ["Evcil Hayvan Sahibi","Veteriner Hekim","Araştırma Modu"].forEach(function(n){ var s=document.createElement("span"); s.className="chip"; s.textContent=n; ch.appendChild(s); });
-    var n=$("notice"); n.hidden=false; n.innerHTML='<b>Arka planda güncelleme indiriliyor</b><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div>';
+    var n=$("notice"); n.hidden=false; n.innerHTML='<b>Arka planda güncelleme indiriliyor</b><div class="bgline"><div class="bgbar"><i style="width:63%"></i></div><span class="bgpct">%63</span></div><div class="bgact"><button class="bgbtn" id="bg-pause">Duraklat</button><button class="bgbtn bgbtn-danger" id="bg-cancel">İptal</button></div>';
+    $("notice-slot").appendChild(n); $("s-ready").classList.add("asks"); // TG 60: indirme kartı "Başlat"ın üstünde (placeNotice)
     // INC-C-16: ready = kullanıcı "Ayarlar"ı açtı (Onar / Kaldır panelde); error = INC-C-15 — Hazır'da onarım yolunu söyleyen hata paneli AÇAR.
     $("bakim").hidden=false; $("btn-bakim").setAttribute("aria-expanded","true");
-    if (v === "error") { var e=$("error"); e.hidden=false; e.innerHTML='Kurulum doğrulanamadı: SHA-256 uyuşmazlığı. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.<div class="errdetail">deps.zip → sha256 beklenen 3f1c…9a2e, gelen 77b0…10cd</div>'; }
+    if (v === "error") { var e=$("error"); e.hidden=false; e.innerHTML='Kurulum doğrulanamadı: SHA-256 uyuşmazlığı. ‘Ayarlar’ › ‘Kurulumu onar’ sonrası tekrar deneyin.<details class="ayrinti errdetail" open><summary>Ayrıntı</summary><div>deps.zip → sha256 beklenen 3f1c…9a2e, gelen 77b0…10cd</div></details>'; }
   }
 })();</script>
 """
@@ -316,7 +334,8 @@ METRIK_JS = r"""
   window.scrollTo(0, 0); if (main) main.scrollTop = 0;
   // 4) launcher: üstten kesik içerik (launcher-1) — main.scrollTop=0 iken ilk görünür bölümün ilk çocuğu header'ın altında mı?
   if (SPEC.ustKesik && main) { const hdr = document.querySelector('header'); const sec = document.querySelector('main section:not([hidden])');
-    const ilk = sec && sec.firstElementChild; if (ilk && hdr && gorunur(hdr)) { const t = ilk.getBoundingClientRect().top, hb = hdr.getBoundingClientRect().bottom;
+    // gizli ilk öğe (TG 60: soru varken onay işareti) 0'da durur → ilk GÖRÜNÜR öğe ölçülür
+    const ilk = sec && [...sec.children].find(gorunur); if (ilk && hdr && gorunur(hdr)) { const t = ilk.getBoundingClientRect().top, hb = hdr.getBoundingClientRect().bottom;
       out.ustKesik = { kesik: t < hb - 1, ilkUst: Math.round(t), headerAlt: Math.round(hb) }; } }
   return out;
 })(%SPEC%)
@@ -692,6 +711,8 @@ def _kaldirma_sorusu() -> dict[str, dict[str, str]]:
             x["uninDisCsv"].replace("{{yol}}", "C:\\Users\\ornek\\PEMF Vet\\Seans CSV"),
             x["uninDisCsv"].replace("{{yol}}", "C:\\Users\\ornek\\AppData\\Local\\PEMF Vet\\Seans CSV"),
             x["uninDisRapor"].replace("{{yol}}", "C:\\Users\\ornek\\PEMF Vet\\Raporlar"),
+            x["uninDisMasaustuCsv"].replace("{{yol}}", "C:\\Users\\ornek\\OneDrive\\Desktop"),  # DC-10
+            x["uninDisMasaustuYedek"].replace("{{yol}}", "C:\\Users\\ornek\\OneDrive\\Desktop"),
             x["uninDisYedek"].replace("{{yol}}", "E:\\Klinik yedekleri\\PEMF Vet"),
         ]
         ayrica += x["uninDis"].replace("{{yollar}}", "\n".join(dis))
@@ -699,9 +720,31 @@ def _kaldirma_sorusu() -> dict[str, dict[str, str]]:
             "baslik": x["uninTitle"],
             "govde": x["uninBody"],
             "ayrintiAdi": x["ayrinti"],
-            "ayrinti": x["uninKonumAyrinti"].replace("{{konum}}", konum).replace("{{ayrica}}", ayrica),
+            "ayrinti": x["uninBodyAyrinti"]  # TG 62: soru üç satır, uzun metin "Ayrıntı"da
+            + "\n\n"
+            + x["uninKonumAyrinti"].replace("{{konum}}", konum).replace("{{ayrica}}", ayrica),
             "hayir": x["cancel"],
             "evet": x["cont"],
+        }
+    return cikti
+
+
+def _guncelleme_sorusu() -> dict[str, dict]:
+    """TG 60: güncelleme sorusunun GERÇEK metni, en uzun hâliyle (`onayKartiGoster`: başlatıcı + uygulama + bağımlılık + profil satırı)."""
+    cikti = {}
+    for durum, dil in (("soru", "tr"), ("soru_en", "en")):
+        x = json.loads((_KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["ui"]
+        surum = [
+            x[k].replace("{{eski}}", "2.4.3").replace("{{yeni}}", "2.4.4") for k in ("onayBaslatici", "onayUygulama")
+        ]
+        adlar = ", ".join(x["profilMeta"][p]["ad"] for p in ("home", "vet", "research"))
+        cikti[durum] = {
+            "baslik": x["onayBaslik"],
+            "satirlar": [*surum, x["onayBagimlilik"], x["onayProfiller"].replace("{{adlar}}", adlar)],
+            "boyut": x["onayBoyut"].replace("{{boyut}}", "2.71 GB"),
+            "aciklama": x["onayAciklama"],
+            "evet": x["onayGuncelle"],
+            "hayir": x["onaySimdiDegil"],
         }
     return cikti
 
@@ -714,9 +757,11 @@ def launcher_varyanti_hazirla(cikti: Path) -> str:
     hedef = cikti / "_launcher" / "index.html"
     hedef.parent.mkdir(parents=True, exist_ok=True)
     # Modül betiği `window.__TAURI__.core` satırında TypeError ile ölür (Tauri yok) → durum enjeksiyonu DOM'u kurar.
-    enjeksiyon = LAUNCHER_INJECT.replace(
-        "%KALDIR%", json.dumps(_kaldirma_sorusu(), ensure_ascii=False).replace("</", "<\\/")
-    )
+    enjeksiyon = LAUNCHER_INJECT
+    for yer, veri in (("%KALDIR%", _kaldirma_sorusu()), ("%SORU%", _guncelleme_sorusu())):
+        enjeksiyon = enjeksiyon.replace(yer, json.dumps(veri, ensure_ascii=False).replace("</", "<\\/"))
+    # TG 61: sayfa yazı tipini yanındaki `fonts/`tan okur — kopyalanmazsa yedek yazı tipiyle (başka genişlikte) ölçülürdü.
+    shutil.copytree(kaynak.parent / "fonts", hedef.parent / "fonts", dirs_exist_ok=True)
     hedef.write_text(html.replace("</body>", enjeksiyon + "</body>"), encoding="utf-8")
     return hedef.resolve().as_uri()
 

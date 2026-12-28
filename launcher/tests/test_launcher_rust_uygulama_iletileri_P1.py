@@ -148,7 +148,8 @@ def test_arayuz_seans_eslesmesi_iki_dilde_ve_guncelleme_etiketi_veri_kimligi_cev
     ham = HTML.read_text(encoding="utf-8")
     # INC-C-28: yalnız kapı reddinde (backend'e dokunulmadı) — durdurmadan sonraki hatada "seans sürüyor" denmez
     assert re.search(
-        r"if \(!backendDurduruldu && /seans\|session/i\.test\(m\)\) notice\(t\(\)\.rtBusy\);\s*else \{ fail\(e\);", ham
+        r"if \(backendState !== \"pending\" && /seans\|session/i\.test\(m\)\) notice\(t\(\)\.rtBusy\);\s*else \{ fail\(e\);",
+        ham,
     )
     for anahtar in (
         "rust.hata.onarimSeansSuruyor",

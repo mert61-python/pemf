@@ -74,7 +74,6 @@ def _parcalar() -> list[str]:
     p.append(d.varsa_satir(h, "let prefetchOturumIptal = false;"))  # INC-C-8
     p.append(d.varsa_satir(h, "let prefetchIptalManifesti = null;"))  # INC-C-18 (C-G5L-4)
     p.append(d.varsa_satir(h, "let baslatSuruyor = false;"))  # INC-C-18 (C-G5L-5)
-    p.append(d.varsa_satir(h, "let uygulamaKapali = false;"))  # INC-C-37 (2): `syncRunningState` okur
     p.append(d.varsa_satir(h, "let agNotuGorunur = false;"))  # INC-C-9
     p.append(d.atama(h, "const fmtEta = (sec) => {"))
     p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
@@ -629,6 +628,9 @@ def test_KRITIK_INC_C35_dil_DEGISINCE_indirme_kartinin_DUGMELERI_ve_ALT_satiri_d
   surdur(ILERLEME(0.42)); $("bg-pause").onclick(); await bekle(); await aralikTik();
   SAAT += 1000; surdur(ILERLEME(0.44)); await aralikTik(); const hiz = prefetchDl.speed; SAAT += 1000;
   $("lang-{once}").onclick(); await bekle(); OUT.suruyor = kart(); OUT.hizAyni = hiz > 0 && prefetchDl.speed === hiz;
+  // DC-14 (G5b8-TD-4): indirme DURAKLATILMIŞKEN kutuyu başka not devraldı → dil değişimi o notun altına çubuk / düğme EKLEMEZ
+  $("bg-pause").onclick(); await bekle(); notice(t().offlineReady); $("lang-{sonra}").onclick(); await bekle();
+  OUT.baskaNot = kart(); OUT.hala = prefetchDuraklatildi; $("lang-{once}").onclick(); await bekle();
   // kart yokken dil değişimi kart KURMAZ
   bgTemizle(); clearNotice(); $("lang-{sonra}").onclick(); await bekle(); OUT.kartsiz = kart();
 """
@@ -644,3 +646,7 @@ def test_KRITIK_INC_C35_dil_DEGISINCE_indirme_kartinin_DUGMELERI_ve_ALT_satiri_d
     )
     assert out["hizAyni"] is True, f"dil değişimi ölçülen indirme hızını bozdu: {out}"
     assert out["kartsiz"]["devam"] is None and out["kartsiz"]["alt"] is None, out["kartsiz"]
+    assert out["hala"] is True and out["baskaNot"]["metin"] == y["offlineReady"], f"düzenek: {out}"
+    assert out["baskaNot"]["devam"] is None and out["baskaNot"]["alt"] is None, (
+        f"dil değişimi başka notun altına indirme kartı kurdu: {out['baskaNot']}"
+    )

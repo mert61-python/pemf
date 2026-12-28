@@ -239,8 +239,8 @@ def test_KRITIK_kalan_sure_ETA_gosterilir(ui):
     (c) etiket iki dilde de tanımlı."""
     i = ui.index("function renderPrefetch")
     govde = ui[i : i + 3000]
-    assert "fmtEta((p.total - p.done) / prefetchDl.speed)" in govde, "arka-plan göstergesinde kalan-süre hesabı yok"
-    assert "if (has && p.total > p.done)" in govde, (
+    assert "fmtEta((total - done) / prefetchDl.speed)" in govde, "arka-plan göstergesinde kalan-süre hesabı yok"
+    assert "if (has && total > done)" in govde, (
         "ETA Content-Length'siz (has=false) durumda da basılıyor — belirsiz toplamla ETA saçmalar"
     )
     assert "etaLeft" in govde, "ETA'nın 'kaldı/left' etiketi yok"

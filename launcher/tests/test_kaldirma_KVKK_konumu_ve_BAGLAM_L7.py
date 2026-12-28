@@ -279,12 +279,14 @@ def test_KRITIK_D233_D276_arayuz_metni_SABIT_yol_tasimaz_konumu_yer_tutucuyla_al
 def test_KRITIK_D276_arayuz_konumu_launcher_KOMUTUNDAN_alir():
     html = INDEX.read_text(encoding="utf-8")
     bas = html.index('$("btn-uninstall").onclick')
-    govde = html[bas : bas + 900]
+    govde = html[bas : bas + 1100]
     assert 'await invoke("kaldirma_veri_konumu")' in govde, "kaldırma diyaloğu gerçek konumu launcher'dan sormuyor"
     # UX-064: gerçek konum (uninMetni(k)) pencerenin "Ayrıntı"sına gider; ana metin konum taşımayan uninBody.
-    assert "askConfirm(t().uninTitle, t().uninBody" in govde and "ayrinti: uninMetni(k)" in govde, (
-        "diyalog gerçek konumla kurulmuyor"
-    )
+    assert (
+        "askConfirm(t().uninTitle, t().uninBody" in govde
+        and "ayrinti: t().uninBodyAyrinti + " in govde
+        and "uninMetni(k) })" in govde
+    ), "diyalog gerçek konumla kurulmuyor"
 
 
 _NODE = shutil.which("node")

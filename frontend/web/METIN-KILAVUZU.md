@@ -50,7 +50,8 @@ açıklaması** bulunmalı — "Kedide yüz ifadesinden ağrı skoru (FGS)".
 Aynı şeyi her sayfada aynı sözcükle anlat:
 
 - satın alınan şey → **plan** (seviye · üyelik · lisans · katman ❌)
-- kurulumda seçilen şey → **kurulum profili** (modül · mod · paket ❌)
+- kurulumda seçilen şey → **kurulum profili** (modül · mod · paket ❌); profillerin adı uygulamadakiyle aynıdır:
+  Evcil Hayvan Sahibi · Veteriner Hekim · Araştırma Modu (İngilizce: Pet Owner · Veterinarian · Research Mode)
 - giriş bilgisi → **şifre** (parola ❌)
 - yapay zekâ bölümü → **Yapay Zekâ Merkezi** (AI Hub · AI Tanı Modülleri ❌)
 

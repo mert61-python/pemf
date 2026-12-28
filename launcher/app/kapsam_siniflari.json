@@ -4,7 +4,7 @@
  "s_sayisi": 69,
  "ozet": {
   "K": {
-   "islev": 64,
+   "islev": 67,
    "eksik_satir": 0
   },
   "S": {
@@ -739,6 +739,21 @@
    "sinif": "K",
    "eksik": 0,
    "neden": "DK (istem 61) madde 4: `onbellegi_temizle_blocking`'in gövdesi — kök enjekte, kilitli / bozuk manifest / boş kural sahte kökle testli."
+  },
+  "durdurulduktan_sonra_hata": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DC-04 (istem 143): backend durdurulduktan sonraki hata `status: failed` yanıtı olur (saf; güncelleme / Onar / kurulum gövde testleri)."
+  },
+  "baslat_karari": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DC-06 (istem 143): çalışan / yanıtsız / yeni backend kararı — `KomutOrtami` enjekte, sahte ortamla testli."
+  },
+  "pencereyi_calisana_bagla": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "DC-05 (istem 143): açık pencere sayfayı yeniden yükler ya da çalışan backend'in portuna taşınır — `KomutOrtami` enjekte, sahte ortamla testli."
   }
  }
 }

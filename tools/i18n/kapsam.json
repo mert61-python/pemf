@@ -14277,6 +14277,13 @@
      "turler": [
       "nesne"
      ]
+    },
+    {
+     "metin": "ayrinti errdetail",
+     "gerekce": "CSS sınıf adları — metin değil",
+     "turler": [
+      "atama"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -14852,7 +14859,7 @@
      ]
     },
     {
-     "metin": "{{adli}} if ($adli) {{ 'VAR' }} else {{ 'YOKSA' }}",
+     "metin": "{{adli}} if ($adli) {{ 'VAR' }} elseif ($kor) {{ 'OKUNAMADI' }} else {{ 'YOKSA' }}",
      "gerekce": "PowerShell komut çıktısı işareti (`VAR` / `YOKSA`) — makine-okur, ekran metni değil",
      "turler": [
       "rust-sablon"
@@ -14887,14 +14894,14 @@
      ]
     },
     {
-     "metin": "$p='{{p}}'; {{islevler}}$a = @(@(Get-NetFirewallRule -DisplayName '{{api}}' -ErrorAction SilentlyContinue) + @(Get-NetFirewallRule -DisplayName '{{eski_api}}' -ErrorAction SilentlyContinue) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'TCP' {{tcp}}) }}); $b = @(@(Get-NetFirewallRule -DisplayName '{{kesif}}' -ErrorAction SilentlyContinue) + @(Get-NetFirewallRule -DisplayName '{{eski_kesif}}' -ErrorAction SilentlyContinue) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'UDP' {{udp}}) }}); $adli = [bool]($a.Count -gt 0 -and $b.Count -gt 0);",
+     "metin": "$p='{{p}}'; $sorgu = @(); {{islevler}}$a = @(@(Get-NetFirewallRule -DisplayName '{{api}}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) + @(Get-NetFirewallRule -DisplayName '{{eski_api}}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'TCP' {{tcp}}) }}); $b = @(@(Get-NetFirewallRule -DisplayName '{{kesif}}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) + @(Get-NetFirewallRule -DisplayName '{{eski_kesif}}' -ErrorAction SilentlyContinue -ErrorVariable +sorgu) | Where-Object {{ $_ -and (PemfKuralUyar $_ 'UDP' {{udp}}) }}); $adli = [bool]($a.Count -gt 0 -and $b.Count -gt 0); $kor = [bool](@($sorgu | Where-Object {{ $_ -and \"$($_.CategoryInfo.Category)\" -ne 'ObjectNotFound' }}).Count -gt 0);",
      "gerekce": "PowerShell komut metni — komut, kullanıcı metni değil",
      "turler": [
       "rust-sablon"
      ]
     },
     {
-     "metin": "{{adli}} $exe='{{p}}'; $izin=$false; $engel=$false; {{kapsam}}try {{ $f = Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue | Where-Object {{ $_.Program -and ($_.Program -ieq $exe) }}; foreach ($x in $f) {{ $r = $x | Get-NetFirewallRule -ErrorAction SilentlyContinue; foreach ($rr in $r) {{ if ($rr.Direction -eq 'Inbound' -and $rr.Enabled -eq 'True') {{ if ($rr.Action -eq 'Block') {{ $engel = $true }} elseif ($rr.Action -eq 'Allow' -and @('{{api}}', '{{kesif}}', '{{eski_api}}', '{{eski_kesif}}') -notcontains $rr.DisplayName -and (PemfPortuKapsar $rr {{tcp}})) {{ $izin = $true }} }} }} }} }} catch {{ }} if ($engel) {{ 'ENGEL' }} elseif ($adli -or $izin) {{ 'VAR' }} else {{ 'YOKSA' }}",
+     "metin": "{{adli}} $exe='{{p}}'; $izin=$false; $engel=$false; {{kapsam}}try {{ $f = Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue | Where-Object {{ $_.Program -and ($_.Program -ieq $exe) }}; foreach ($x in $f) {{ $r = $x | Get-NetFirewallRule -ErrorAction SilentlyContinue; foreach ($rr in $r) {{ if ($rr.Direction -eq 'Inbound' -and $rr.Enabled -eq 'True') {{ if ($rr.Action -eq 'Block') {{ $engel = $true }} elseif ($rr.Action -eq 'Allow' -and @('{{api}}', '{{kesif}}', '{{eski_api}}', '{{eski_kesif}}') -notcontains $rr.DisplayName -and (PemfPortuKapsar $rr {{tcp}})) {{ $izin = $true }} }} }} }} }} catch {{ }} if ($engel) {{ 'ENGEL' }} elseif ($adli -or $izin) {{ 'VAR' }} elseif ($kor) {{ 'OKUNAMADI' }} else {{ 'YOKSA' }}",
      "gerekce": "PowerShell komut metni — komut, kullanıcı metni değil",
      "turler": [
       "rust-sablon"
@@ -15093,6 +15100,13 @@
      "turler": [
       "rust"
      ]
+    },
+    {
+     "metin": "ui.profilMeta.{{ad}}.ad",
+     "gerekce": "katalog ANAHTARI kalıbı (paket etiketi → `ui.profilMeta.<profil>.ad`); ekran metni katalogdan gelir (BG97)",
+     "turler": [
+      "rust-sablon"
+     ]
     }
    ],
    "birlesikIstisna": [],
@@ -15125,7 +15139,7 @@
      ]
     },
     {
-     "metin": "pemf-kurulum-{{h}}.lock",
+     "metin": "pemf-kurulum-{{deger1}}.lock",
      "gerekce": "kilit dosyası adı kalıbı — metin değil",
      "turler": [
       "rust-sablon"
@@ -15183,6 +15197,13 @@
     {
      "metin": "Raporlar",
      "gerekce": "klasör adı (RAPORLAR_ALT) — backend `seans_alan_kaydi.py` ile AYNI disk yolu parçası, ekran metni değil (INC-C-35)",
+     "turler": [
+      "rust"
+     ]
+    },
+    {
+     "metin": "Masaüstü",
+     "gerekce": "klasör adı (MASAUSTU_ALT) — backend `seans_alan_kaydi.py::masaustu_dizini` ile AYNI disk yolu parçası, ekran metni değil (DC-10)",
      "turler": [
       "rust"
      ]
@@ -15275,6 +15296,17 @@
    "birlesikIstisna": [],
    "not": "DK (istem 61) madde 3–4: zip saklama kuralı + önbelleği temizle + depolama özeti — kullanıcıya görünen metin YOK (arayüz metinleri launcher/i18n ui.storage* / ui.cache*)"
   },
+  "launcher/core/src/overall_progress.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "BG97 (2.4.4): indirmenin toplam yüzdesi ve paket sırası — yalnız sayı üretir, kullanıcıya görünen metin YOK"
+  },
   "launcher/core/src/paylasim.rs": {
    "yuzey": "launcher",
    "grup": "launcher-11c-rust-cekirdek",
@@ -15352,6 +15384,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "launcher/core/src/single_instance.rs": {
+   "yuzey": "launcher",
+   "grup": "launcher-11c-rust-cekirdek",
+   "sira": 11,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "DC-01 (2.4.4): tek pencere (adlı mutex + olaylar) — kullanıcıya görünen metin YOK"
   },
   "launcher/core/src/test_kaynak.rs": {
    "yuzey": "launcher",

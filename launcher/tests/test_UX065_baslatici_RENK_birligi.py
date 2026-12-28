@@ -183,7 +183,6 @@ SAYDAM_YAZI = {
     ".storage-neden": "muted",
     ".gunc-adimlar li.tamam": "fg",
     ".gunc-adimlar li.bekliyor": "fg",
-    "#error .errdetail": "err-l",
     "#notice .onay-not": "muted",
 }
 #: INC-C-35 (8) TD-3: yazının GERÇEK zemini sayfa değilse — `#notice` kutusu `--surface` (sayfa zemininde ölçmek .55 saydamlığı geçiriyordu).

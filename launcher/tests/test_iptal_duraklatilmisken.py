@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import baslatici_sira_duzenegi as duzenek
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
@@ -94,7 +95,8 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
     ham = _UI.read_text(encoding="utf-8")
 
     do_install = _fonksiyon(ham, "async function doInstall(profiles)")
-    iptal = _fonksiyon(ham, "function iptalTiklandi()")
+    # BG86: soru `iptalTiklandi`de, işin kendisi `cancelNow`da (soru kolu: test_launcher_state_source.py)
+    iptal = _fonksiyon(ham, "function iptalTiklandi()") + _fonksiyon(ham, "function cancelNow()")
     assert "install_and_launch" in do_install, "doInstall cikarimi YARIM"
     assert "discard_pending" in iptal and "cancel_install" in iptal, "iptalTiklandi cikarimi YARIM"
 
@@ -115,7 +117,10 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(
                 ham, "async function durdurulanUygulamayiBaslat(hata)"
             ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-            "let backendDurduruldu = false, uygulamaKapali = false, appRunning = false; async function syncRunningState() {}",
+            *duzenek.state_parts(
+                without=("placeNotice", "drawClosedMessage")
+            ),  # DC-02: arka ucun tek durum kaynağı + akış sonu
+            "let dlActive = false, dl = { what: null, done: 0 }, appRunning = false; function setRunningUi() {} function renderCards() {} async function syncRunningState() {}",
             "async function doRepair() {}",  # INC-C-37 (3): İptal, duraklatılan akış Onar mı diye bakar (davranış test_SHP3_…)
             do_install,
         ]

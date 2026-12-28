@@ -14,9 +14,13 @@ fn progress_reporter(
     // Throttle + son-parça kuralı ORTAK yazıcıda (tek kaynak) — ön-indirme ile ayrışmasın.
     // Buradaki tek fark `emit`: bazı ortamlarda çalışır, zararsız; UI polling'e dayanır.
     let mut yaz = snapshot_yazici(store, 80);
+    // BG97: olay da görüntüyle AYNI alanları taşır (toplam yüzde) — yoksa iki kaynak çubukta iki ayrı yüzde çizerdi.
+    let mut overall = pemf_launcher_core::overall_progress::OverallProgress::default();
     move |p: flow::Progress| {
         yaz(p.clone());
-        let _ = app.emit("install://progress", &p);
+        if let Some(v) = overall.annotate(&p) {
+            let _ = app.emit("install://progress", &v);
+        }
     }
 }
 
@@ -516,7 +520,12 @@ fn firewall_durumu_blocking() -> serde_json::Value {
     let root = install::default_install_root(&home_dir());
     let exe = install::backend_path(&root);
     let d = durum_icin(Some(&exe), api_portu(&root));
+    if d == Durum::Okunamadi {
+        eprintln!("[guvenlik-duvari] durum okunamadi (sorgu basarisiz) — uyari gosterilmiyor");
+    }
     serde_json::json!({
+        // DC-07 (INC-C-36): sorgu başarısız → UYARI YOK (yanlış alarm), arayüz "okunamadı"yı "Güvenlik duvarı" ayrıntısında yazar.
+        "okunamadi": d == Durum::Okunamadi,
         // AÇIKÇA engellenmiş (Block kuralı) — her zaman uyar, kalıcı engel.
         "engelli": d == Durum::Engelli,
         // Henüz kural yok — backend HİÇ dinlemediyse NORMAL. Arayüz bunu yalnız backend
@@ -726,6 +735,15 @@ fn main() {
     ) {
         return;
     }
+    // DC-01 (INC-C-36): bu kurulumun başlatıcısı zaten açıksa ONU öne getir ve çık (kurulum / güncelleme orada sürüyor olabilir). Önceki
+    // pencere yanıt vermezse normal açılır (fail-open — bkz. single_instance.rs). Güncelleme ekranı kipi bu kapıdan ÖNCE ayrıldı.
+    let dinleyici = {
+        use pemf_launcher_core::single_instance::{acilis, Acilis, YANIT_AZAMI};
+        match acilis(&install::default_install_root(&home_dir()), YANIT_AZAMI) {
+            Acilis::OncekiGosterildi => return,
+            Acilis::Normal(d) => d,
+        }
+    };
     tauri::Builder::default()
         .manage(AppState::default())
         // [L adım 3-4] Pencere boyutu monitör çalışma alanına göre kırpılır ve ANCAK ondan sonra
@@ -735,9 +753,27 @@ fn main() {
         // ekranında ölçüldü, main.rs'teki gunc kipi aynı kalıbı kullanıyor).
         // ⚠️ show() JS'e DEĞİL bu koşulsuz zamanlayıcıya bağlı: JS ayrıştırılamazsa (2026-08-29
         // arızası) JS'e bağlı bir show() görünmez donmuş uygulama üretirdi.
-        .setup(|app| {
+        .setup(move |app| {
             // SHP-3: güncelleme sağlık kapısı kart KESİN takılı değilse firmware kararını 45 sn beklemez (Y16 / Y81 kart takılıyken AYNEN).
             let _ = backend::KART_ALGILAYICI.set(backend::kart_varligi_sistemden);
+            // DC-01: ikinci açılış → ana pencereyi arayüz iş parçacığında öne getir, ANCAK ondan sonra yanıt ver (donmuş / kapanmış pencere
+            // yanıt vermez → ikinci başlatıcı normal açılır).
+            if let Some(d) = dinleyici {
+                let (h, d) = (app.handle().clone(), Arc::new(d));
+                std::thread::spawn(move || {
+                    while d.bekle() {
+                        let (h2, d2) = (h.clone(), d.clone());
+                        let _ = h.run_on_main_thread(move || {
+                            if let Some(w) = h2.get_webview_window("main") {
+                                let _ = w.unminimize();
+                                if w.set_focus().is_ok() {
+                                    d2.onayla();
+                                }
+                            }
+                        });
+                    }
+                });
+            }
             if let Some(w) = app.get_webview_window("main") {
                 let w2 = w.clone();
                 std::thread::spawn(move || {
@@ -845,7 +881,7 @@ fn main() {
                     // ⚠️ SAHİPLİK KURALI (denetim 2026-08-04): yalnız BU instance'ın BAŞLATTIĞI
                     // backend durdurulur. Eskiden `kill_stray_backends()` (sistem-genelinde
                     // `taskkill /F /IM PEMF_Backend.exe /T`) ve `backend.port` silme KOŞULSUZ
-                    // çalışıyordu. Tek-instance koruması olmadığı için ikinci bir client penceresi
+                    // çalışıyordu. İkinci bir client penceresi (DC-01 kapısı yanıtsız pencerede fail-open)
                     // kapandığında, AKTİF TEDAVİ süren ve BAŞKASININ başlattığı backend
                     // E-STOP'SUZ öldürülüyordu — STM bobinleri 1-5'i firmware'in 1500 ms ölü-adam
                     // devresi kurtarır ama ESP bobinleri 6-8'in link-watchdog'u YOKTUR ve tek
@@ -1035,6 +1071,12 @@ impl KomutOrtami for tauri::AppHandle {
     fn acik_pencere_portu(&self) -> Option<u16> {
         self.get_webview_window("app").map(|_| PENCERE_PORTU.load(Ordering::Acquire))
     }
+    fn yanitsiz_backend(&self, root: &std::path::Path) -> bool {
+        backend::yanitsiz_backend_portu(root, install::DEFAULT_PORT, || backend::backend_sureci_var_mi(root)).is_some()
+    }
+    fn yanitsiz_bekleme(&self) -> std::time::Duration {
+        YANITSIZ_BEKLEME_AZAMI
+    }
     fn rotasyonu_baslat(&self, state: &AppState, port: u16) {
         oturum_rotasyon_senkronu_baslat(state.rotasyon_senkronu_aktif.clone(), port, state.session.clone());
     }
@@ -1215,7 +1257,7 @@ async fn start_installed(app: tauri::AppHandle, state: tauri::State<'_, AppState
 
 /// INC-C-35 (2)(3)(7): akışın durdurduğu uygulama kendiliğinden yeniden açılabilir mi (İNCE KABUK — gövde `kendiliginden_baslatilabilir_ile`, K).
 #[tauri::command]
-async fn kendiliginden_baslatilabilir(state: tauri::State<'_, AppState>) -> Result<bool, String> {
+async fn kendiliginden_baslatilabilir(state: tauri::State<'_, AppState>) -> Result<serde_json::Value, String> {
     Ok(kendiliginden_baslatilabilir_ile(state.inner(), &install::default_install_root(&home_dir())))
 }
 

@@ -8,6 +8,7 @@ window.PEMF_I18N_KATALOG = {
   "aboutTitle": "About PEMF Vet",
   "aboutVer": "Version",
   "appCore": "App files",
+  "appName": "App",
   "applyStart": "Apply & Start",
   "authSlow": "Slow connection — verifying your session in the background. You can start the app now.",
   "ayrinti": "Details",
@@ -50,6 +51,7 @@ window.PEMF_I18N_KATALOG = {
   "dl": "downloading",
   "errDisk": "Not enough disk space. Free up space and try again.",
   "errDns": "Could not reach the internet — the server address could not be resolved. Check your Wi-Fi/network and try again. If you are online, retry in a few minutes.",
+  "errIndirme": "The files could not be downloaded. Check your internet connection and try again; if it keeps happening, send the details below to technical support.",
   "errSunucu": "The update server is unreachable right now. This is not about your connection; try again shortly.",
   "errTimeout": "The connection timed out. Your network may be slow or briefly interrupted; please try again.",
   "etaDk": "min",
@@ -62,6 +64,8 @@ window.PEMF_I18N_KATALOG = {
   "fwEngel": "Windows Firewall is BLOCKING incoming connections to this app — the mobile app cannot find the device. Use from the device screen is not affected.",
   "fwIzinVer": "Allow (administrator)",
   "fwKuralYok": "The mobile app may not be able to connect to this device: Windows Firewall has no rule allowing incoming connections. Use from the device screen is not affected.",
+  "fwOkunamadi": "The status of Windows Firewall could not be read right now; this does not mean anything is blocked. If the phone cannot find this computer, allow PEMF Vet in Windows Firewall.",
+  "fwOkunamadiBaslik": "Details: firewall status could not be read",
   "guide": "Guide",
   "guideClose": "close",
   "guideTitle": "User Guide",
@@ -74,6 +78,8 @@ window.PEMF_I18N_KATALOG = {
   "guncLead": "Please wait — the new version is being installed. PEMF Vet will reopen by itself; you don't need to close this window or start the app again.",
   "guncSlow": "Taking a bit longer — installation can take 1–2 minutes depending on your computer. If this window doesn't close on its own, open PEMF Vet from the Start menu.",
   "guncTitle": "Updating launcher…",
+  "instCancelConfirm": "The part downloaded so far will be DELETED and will be downloaded again from the start when you install.\n\nIf you only want a break, use ‘Pause’ — the downloaded part is kept and resumes where it left off.",
+  "instCancelTitle": "Cancel the download?",
   "instDl": "Downloading…",
   "instExtract": "Installing…",
   "instStart": "Starting…",
@@ -114,7 +120,7 @@ window.PEMF_I18N_KATALOG = {
      "does": "Well plate, histopathology, kidney and tumor phantom AI models; ‘Experiment (AI Pro)’ with the PEMF device; sample/data records and history.",
      "key": "research",
      "use": {
-      "u01": "Choose ‘Research’ and sign in.",
+      "u01": "Choose ‘Research Mode’ and sign in.",
       "u02": "Pick the relevant research model from the ‘Analyses’ screen.",
       "u03": "Upload your image or data file.",
       "u04": "Review the results and save them to ‘History’ › ‘Analyses’."
@@ -124,7 +130,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "steps": {
     "s01": {
-     "b": "The 'Main application' card at the top is part of every installation and cannot be removed (interface and shared models; its size is shown on the right, or 'installed' if already present). Tick at least one of the 3 profiles below it (Pet Owner, Veterinarian, Research). You can pick several; each card shows ONLY its own download size, and the button total counts only what will actually download (the main application if not yet installed + your new picks). In 'Change profiles', an already installed profile says 'installed' and is not counted; unticking an installed profile marks it 'will be removed' and it is deleted from this computer when you press the button.",
+     "b": "The 'Main application' card at the top is part of every installation and cannot be removed (interface and shared models; its size is shown on the right, or 'installed' if already present). Tick at least one of the 3 profiles below it (Pet Owner, Veterinarian, Research Mode). You can pick several; each card shows ONLY its own download size, and the button total counts only what will actually download (the main application if not yet installed + your new picks). In 'Change profiles', an already installed profile says 'installed' and is not counted; unticking an installed profile marks it 'will be removed' and it is deleted from this computer when you press the button.",
      "t": "Choose what to download"
     },
     "s02": {
@@ -132,7 +138,7 @@ window.PEMF_I18N_KATALOG = {
      "t": "Click ‘Install & Start’"
     },
     "s03": {
-     "b": "When installation finishes, the app opens in your browser. Next time, use the ‘Start’ button in this window to open it in seconds.",
+     "b": "When installation finishes, the app opens in its own window. Next time, use the ‘Start’ button in this window to open it in seconds.",
      "t": "The app opens automatically"
     }
    },
@@ -157,6 +163,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "troubleTitle": "Troubleshooting"
   },
+  "kurulumBaskaPencerede": "Another PEMF Vet window is installing or updating right now. Please wait for it to finish; you can follow the progress in that window.",
   "langEn": "English",
   "langLabel": "language",
   "langTr": "Türkçe",
@@ -214,7 +221,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "research": {
     "aciklama": "Research models — well plate, histopathology, kidney, tumor phantom",
-    "ad": "Research"
+    "ad": "Research Mode"
    },
    "vet": {
     "aciklama": "Device sessions + clinical analyses",
@@ -234,6 +241,7 @@ window.PEMF_I18N_KATALOG = {
   "removing": "Removing…",
   "repair": "Repair installation",
   "repairBody": "Installed packages will be re-verified and missing/corrupt files repaired. This may take a few minutes. Continue?",
+  "repairInterrupted": "The repair was interrupted: the app is not installed right now. To install it, choose the parts and press the button. Your patient records were not affected.",
   "repairTitle": "Repair installation",
   "resume": "Resume",
   "resumeBody": "The previous installation didn't complete (internet may have dropped or the device was closed). The downloaded part is kept — resume where you left off?",
@@ -248,14 +256,15 @@ window.PEMF_I18N_KATALOG = {
   "rtBgPaused": "Update download paused — the downloaded part is kept; \"Resume\" continues where it left off.",
   "rtBgPrep": "Preparing…",
   "rtBlocked": "The new version failed to start on this device, so the previous one was restored. Automatic retries are paused — use ‘Settings’ › ‘Repair installation’ to try again, or wait for the next release.",
+  "rtBlockedKurulamadi": "The new version could not be installed on this computer (the package could not be opened or files could not be written); the installed version is still in place. Automatic retries are paused — use ‘Settings’ › ‘Repair installation’ to try again, or wait for the next release.",
   "rtBusy": "Updates are not applied during a session — it will update automatically once the session ends.",
   "rtDone": "App updated.",
   "rtLead": "A new app version was found — downloading and installing. You can start it when this finishes.",
   "rtReady": "Update ready — it will be installed when you close and reopen the app.",
   "rtRecall": "⚠️ IMPORTANT SAFETY UPDATE: this version is no longer supported. The update is downloading without asking; it will be installed once any running session ends, and the app will restart automatically.",
-  "rtRollback": "The new version failed to start; rolled back to the previous working version. The app is usable.",
-  "rtRollbackFail": "The new version failed to start and the rollback could not finish. Please use ‘Settings’ › ‘Repair installation’ to reinstall.",
-  "rtRollbackFirmware": "The new version is not compatible with this device's board firmware (STM32) and the board cannot be updated automatically; rolled back to the previous working version. The app is usable. Contact technical support to update the board firmware.",
+  "rtRollback": "The new version failed to start; rolled back to the previous working version. Your patient records were not affected.",
+  "rtRollbackFail": "The new version failed to start and the rollback could not finish. Your patient records were not affected. Please use ‘Settings’ › ‘Repair installation’ to reinstall.",
+  "rtRollbackFirmware": "The new version is not compatible with this device's board firmware (STM32) and the board cannot be updated automatically; rolled back to the previous working version. Your patient records were not affected. Contact technical support to update the board firmware.",
   "rtTitle": "Updating app…",
   "runningLead": "PEMF Vet is running. If you close the app window you can start it again from here.",
   "selCancel": "Back",
@@ -274,13 +283,16 @@ window.PEMF_I18N_KATALOG = {
   "storageTitle": "Storage",
   "tagline": "Veterinary PEMF session + AI preliminary assessment platform",
   "uninAyrica": "\nThis computer also has other records (older version or another Windows account) — they are kept too:\n{{yollar}}",
-  "uninBody": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall).\n\nDATA THAT IS KEPT (medical records — NOT deleted by uninstall):\n• Patient records\n• Session history\n• AI analysis history\n\nIf you also want these deleted, manually delete the data folder shown when the uninstall finishes. Session CSV files, downloaded reports (\"PEMF Vet\" folder) and the backups you made (the backup folder you chose, the Desktop) are OUTSIDE that folder; delete them separately too (the locations found are listed under \"Details\").\n\nIn the Veterinarian profile: you can also delete them from inside the app BEFORE uninstalling (Patients → Select → \"Delete All\", History › Sessions › Select → \"Select All\" → \"Delete Selected\", History › AI › Select → \"Delete History\"). \"Select All\" only selects the sessions shown; to delete all of them, delete the data folder.\n\nContinue?",
+  "uninBody": "PEMF Vet will be removed from this computer.\nPatient records, session history and AI analysis history are NOT deleted.\nWhat stays and how to delete it is listed under ‘Details’. Continue?",
+  "uninBodyAyrinti": "The downloaded app and AI models are deleted only if you check 'Delete the application data' in the uninstall window; if you leave it unchecked they are kept (they will not be downloaded again when you reinstall).\n\nDATA THAT IS KEPT (medical records — NOT deleted by uninstall):\n• Patient records\n• Session history\n• AI analysis history\n\nIf you also want these deleted, manually delete the data folder shown when the uninstall finishes. Session CSV files, downloaded reports (\"PEMF Vet\" folder) and the backups you made (the backup folder you chose, the Desktop) are OUTSIDE that folder; delete them separately too (the locations found are listed below).\n\nIn the Veterinarian profile: you can also delete them from inside the app BEFORE uninstalling (Patients → Select → \"Delete All\", History › Sessions › Select → \"Select All\" → \"Delete Selected\", History › AI › Select → \"Delete History\"). \"Select All\" only selects the sessions shown; to delete all of them, delete the data folder.",
   "uninDis": "\n\nRecords outside the data folder (found in this Windows account) — uninstall does NOT delete them. KEEP them if you will reinstall or change computers; delete them separately only if you want them gone permanently:\n{{yollar}}",
-  "uninDisBilinmiyor": "\n\nThe location of the records outside the data folder could not be read. Check: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet and the backup folder you chose.",
+  "uninDisBilinmiyor": "\n\nThe location of the records outside the data folder could not be read. Check: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet, the Desktop and the backup folder you chose.",
   "uninDisCsv": "• Session CSV files: {{yol}}",
+  "uninDisMasaustuCsv": "• Session CSV files an older version wrote to the Desktop: {{yol}}",
+  "uninDisMasaustuYedek": "• Backups on the Desktop (.pemfbak): {{yol}}",
   "uninDisRapor": "• Downloaded reports: {{yol}}",
-  "uninDisYedek": "• Backups (the backup folder you chose): {{yol}} — not the folder itself, only the PEMF backup files in it (.db and .json files starting with pemf_, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
-  "uninDisYok": "\n\nOutside the data folder, no session CSV or report folder was found in this Windows account, and no backup folder is selected.",
+  "uninDisYedek": "• Backups (the backup folder you chose): {{yol}} — do NOT delete them if another PEMF computer also uses this folder, its backups are here too; otherwise not the folder itself, only the PEMF backup files in it (.db and .json files starting with pemf_, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
+  "uninDisYok": "\n\nOutside the data folder, no session CSV, report folder or backup was found in this Windows account (Desktop included), and no backup folder is selected.",
   "uninKonumAyrinti": "Location of the kept data: {{konum}}{{ayrica}}",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (if it is not writable: %APPDATA%\\PEMF_GUI)",
   "uninTitle": "Uninstall app",
@@ -289,7 +301,9 @@ window.PEMF_I18N_KATALOG = {
   "updatingApply": "Applying update, restarting the app…",
   "updatingLead": "A new launcher version was found — downloading and installing. The app will restart automatically.",
   "updatingTitle": "Updating launcher…",
+  "uygulamaKapaliBaskaPencere": "PEMF Vet is closed right now: another PEMF Vet window is installing or updating. The app window that is still open does not work. When that finishes, press ‘Start’.",
   "uygulamaKapaliKaldi": "PEMF Vet is closed right now: it was stopped for this operation and was not reopened automatically, because the installation may be incomplete or unverified. The app window that is still open does not work. First use ‘Settings’ › ‘Repair installation’; if you need the app right away, you can open it with ‘Start’.",
+  "uygulamaKapaliYarim": "PEMF Vet is closed right now: it was stopped for an operation that was left unfinished. The app window that is still open does not work. Press ‘Start’ to open it.",
   "verifying": "verifying integrity",
   "web": "Website",
   "willRemove": "will be removed"
@@ -301,6 +315,7 @@ window.PEMF_I18N_KATALOG = {
   "aboutTitle": "PEMF Vet hakkında",
   "aboutVer": "Sürüm",
   "appCore": "Uygulama dosyaları",
+  "appName": "Uygulama",
   "applyStart": "Uygula ve Başlat",
   "authSlow": "Bağlantı yavaş — oturum arka planda doğrulanıyor. Uygulamayı şimdi başlatabilirsiniz.",
   "ayrinti": "Ayrıntı",
@@ -343,6 +358,7 @@ window.PEMF_I18N_KATALOG = {
   "dl": "indiriliyor",
   "errDisk": "Diskte yeterli yer yok. Yer açıp tekrar deneyin.",
   "errDns": "İnternet bağlantısı kurulamadı — sunucu adresi çözümlenemedi. Wi-Fi/ağ bağlantınızı kontrol edip tekrar deneyin. Bağlantı varsa birkaç dakika sonra yeniden deneyin.",
+  "errIndirme": "Dosyalar indirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin; sürerse aşağıdaki ayrıntıyı teknik desteğe iletin.",
   "errSunucu": "Güncelleme sunucusuna şu an ulaşılamıyor. Bağlantınızla ilgili değil; kısa süre sonra tekrar deneyin.",
   "errTimeout": "Bağlantı zaman aşımına uğradı. Ağınız yavaş ya da geçici olarak kesilmiş olabilir; tekrar deneyin.",
   "etaDk": "dk",
@@ -355,6 +371,8 @@ window.PEMF_I18N_KATALOG = {
   "fwEngel": "Windows güvenlik duvarı bu uygulamanın ağdan bağlantı almasını ENGELLİYOR — mobil uygulama cihazı bulamaz. Cihaz ekranından kullanım etkilenmez.",
   "fwIzinVer": "İzin ver (yönetici)",
   "fwKuralYok": "Mobil uygulama bu cihaza bağlanamayabilir: Windows güvenlik duvarında gelen bağlantı izni yok. Cihaz ekranından kullanım etkilenmez.",
+  "fwOkunamadi": "Windows güvenlik duvarının durumu şu an okunamadı; bir engel olduğu anlamına gelmez. Telefon bu bilgisayarı bulamıyorsa Windows güvenlik duvarında PEMF Vet'e izin verin.",
+  "fwOkunamadiBaslik": "Ayrıntı: güvenlik duvarı durumu okunamadı",
   "guide": "Kılavuz",
   "guideClose": "kapat",
   "guideTitle": "Kullanım Kılavuzu",
@@ -367,6 +385,8 @@ window.PEMF_I18N_KATALOG = {
   "guncLead": "Lütfen bekleyin — yeni sürüm kuruluyor. PEMF Vet birazdan kendiliğinden açılacak; bu pencereyi kapatmanız ya da uygulamayı yeniden açmanız gerekmez.",
   "guncSlow": "Biraz uzun sürdü — kurulum bilgisayarın hızına göre 1-2 dakika alabilir. Bu pencere kendiliğinden kapanmazsa PEMF Vet'i Başlat menüsünden açabilirsiniz.",
   "guncTitle": "Başlatıcı güncelleniyor…",
+  "instCancelConfirm": "Şu ana kadar inen kısım SİLİNİR ve yeniden kurarken BAŞTAN indirilir.\n\nSadece ara vermek istiyorsanız ‘Duraklat’ kullanın — inen kısım korunur ve kaldığı yerden devam eder.",
+  "instCancelTitle": "İndirme iptal edilsin mi?",
   "instDl": "İndiriliyor…",
   "instExtract": "Kuruluyor…",
   "instStart": "Başlatılıyor…",
@@ -407,7 +427,7 @@ window.PEMF_I18N_KATALOG = {
      "does": "Petri, histopatoloji, böbrek ve fantom yapay zekâ modelleri; PEMF cihazıyla ‘Deney (AI Pro)’; örnek/veri kaydı ve geçmiş.",
      "key": "research",
      "use": {
-      "u01": "‘Araştırma’ profilini seçip girin.",
+      "u01": "‘Araştırma Modu’ profilini seçip girin.",
       "u02": "‘Analizler’ ekranından ilgili araştırma modelini seçin.",
       "u03": "Görüntü veya veri dosyanızı yükleyin.",
       "u04": "Sonuçları inceleyip ‘Geçmiş’ › ‘Analizler’e kaydedin."
@@ -417,7 +437,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "steps": {
     "s01": {
-     "b": "En üstteki 'Ana uygulama' kartı her kurulumda gelir ve kaldırılamaz (arayüz ve ortak modeller; boyutu sağında yazar, kuruluysa 'kurulu' der). Altındaki 3 profilden en az birini işaretleyin (Evcil Hayvan Sahibi, Veteriner Hekim, Araştırma). Birden fazla seçebilirsiniz; her kartın sağında YALNIZ kendi indirme boyutu yazar, düğmedeki toplam yalnız gerçekten inecekleri sayar (kurulu değilse ana uygulama + yeni seçtikleriniz). 'Profilleri değiştir'de zaten kurulu profil 'kurulu' der ve sayılmaz; işaretini kaldırdığınız kurulu profil 'kaldırılacak' rozeti alır ve düğmeye basınca bu bilgisayardan silinir.",
+     "b": "En üstteki 'Ana uygulama' kartı her kurulumda gelir ve kaldırılamaz (arayüz ve ortak modeller; boyutu sağında yazar, kuruluysa 'kurulu' der). Altındaki 3 profilden en az birini işaretleyin (Evcil Hayvan Sahibi, Veteriner Hekim, Araştırma Modu). Birden fazla seçebilirsiniz; her kartın sağında YALNIZ kendi indirme boyutu yazar, düğmedeki toplam yalnız gerçekten inecekleri sayar (kurulu değilse ana uygulama + yeni seçtikleriniz). 'Profilleri değiştir'de zaten kurulu profil 'kurulu' der ve sayılmaz; işaretini kaldırdığınız kurulu profil 'kaldırılacak' rozeti alır ve düğmeye basınca bu bilgisayardan silinir.",
      "t": "İndirilecek bölümleri seçin"
     },
     "s02": {
@@ -425,7 +445,7 @@ window.PEMF_I18N_KATALOG = {
      "t": "‘Kur ve Başlat’a tıklayın"
     },
     "s03": {
-     "b": "Kurulum bitince uygulama tarayıcınızda açılır. Sonraki açılışlarda bu penceredeki ‘Başlat’ düğmesiyle saniyeler içinde açarsınız.",
+     "b": "Kurulum bitince uygulama kendi penceresinde açılır. Sonraki açılışlarda bu penceredeki ‘Başlat’ düğmesiyle saniyeler içinde açarsınız.",
      "t": "Uygulama otomatik açılır"
     }
    },
@@ -450,6 +470,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "troubleTitle": "Sorun giderme"
   },
+  "kurulumBaskaPencerede": "Başka bir PEMF Vet penceresi şu anda kurulum ya da güncelleme yapıyor. Bitmesini bekleyin; ilerlemeyi o pencerede görebilirsiniz.",
   "langEn": "English",
   "langLabel": "dil",
   "langTr": "Türkçe",
@@ -507,7 +528,7 @@ window.PEMF_I18N_KATALOG = {
    },
    "research": {
     "aciklama": "Araştırma modelleri — petri, histopatoloji, böbrek, fantom",
-    "ad": "Araştırma"
+    "ad": "Araştırma Modu"
    },
    "vet": {
     "aciklama": "Cihazla seans + klinik analizler",
@@ -527,6 +548,7 @@ window.PEMF_I18N_KATALOG = {
   "removing": "Kaldırılıyor…",
   "repair": "Kurulumu onar",
   "repairBody": "Kurulu paketler yeniden doğrulanıp eksik/bozuk dosyalar onarılacak. Bu birkaç dakika sürebilir. Devam edilsin mi?",
+  "repairInterrupted": "Onarım yarıda kaldı: uygulama şu an kurulu değil. Kurmak için bölümleri seçip düğmeye basın. Hasta kayıtlarınız etkilenmedi.",
   "repairTitle": "Kurulumu onar",
   "resume": "Devam Et",
   "resumeBody": "Önceki kurulum tamamlanmadı (internet kesilmiş veya kapatılmış olabilir). İndirilen kısım korundu — kaldığınız yerden devam edilsin mi?",
@@ -541,14 +563,15 @@ window.PEMF_I18N_KATALOG = {
   "rtBgPaused": "Güncelleme indirmesi duraklatıldı — inen kısım korundu, \"Devam et\" ile kaldığı yerden sürer.",
   "rtBgPrep": "Hazırlanıyor…",
   "rtBlocked": "Yeni sürüm kurulmayı denedi ama cihazda başlayamadı; güvenlik için eski sürüme dönüldü. Otomatik deneme durduruldu — ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden deneyebilir ya da bir sonraki sürümü bekleyebilirsiniz.",
+  "rtBlockedKurulamadi": "Yeni sürüm bu bilgisayara kurulamadı (paket açılamadı ya da dosyalar yazılamadı); kurulu sürüm yerinde duruyor. Otomatik deneme durduruldu — ‘Ayarlar’ › ‘Kurulumu onar’ ile yeniden deneyebilir ya da bir sonraki sürümü bekleyebilirsiniz.",
   "rtBusy": "Seans sürerken güncelleme yapılmaz — seans bitince otomatik güncellenecek.",
   "rtDone": "Uygulama güncellendi.",
   "rtLead": "Yeni bir uygulama sürümü bulundu — indirilip kuruluyor. Bittiğinde başlatabilirsiniz.",
   "rtReady": "Güncelleme hazır — uygulamayı kapatıp açtığınızda kurulacak.",
   "rtRecall": "⚠️ ÖNEMLİ GÜVENLİK GÜNCELLEMESİ: bu sürüm artık desteklenmiyor. Güncelleme sorulmadan indiriliyor; etkin seans bitince kurulacak ve uygulama otomatik yeniden başlatılacak.",
-  "rtRollback": "Yeni sürüm açılamadı; önceki çalışan sürüme geri dönüldü. Uygulama kullanılabilir.",
-  "rtRollbackFail": "Yeni sürüm açılamadı ve geri alma tamamlanamadı. Lütfen ‘Ayarlar’ › ‘Kurulumu onar’ ile kurulumu yenileyin.",
-  "rtRollbackFirmware": "Yeni sürüm bu cihazın kart yazılımıyla (STM32) uyumlu değil ve kart otomatik güncellenemiyor; önceki çalışan sürüme geri dönüldü. Uygulama kullanılabilir. Kart yazılımının güncellenmesi için teknik destekle görüşün.",
+  "rtRollback": "Yeni sürüm açılamadı; önceki çalışan sürüme geri dönüldü. Hasta kayıtlarınız etkilenmedi.",
+  "rtRollbackFail": "Yeni sürüm açılamadı ve geri alma tamamlanamadı. Hasta kayıtlarınız etkilenmedi. Lütfen ‘Ayarlar’ › ‘Kurulumu onar’ ile kurulumu yenileyin.",
+  "rtRollbackFirmware": "Yeni sürüm bu cihazın kart yazılımıyla (STM32) uyumlu değil ve kart otomatik güncellenemiyor; önceki çalışan sürüme geri dönüldü. Hasta kayıtlarınız etkilenmedi. Kart yazılımının güncellenmesi için teknik destekle görüşün.",
   "rtTitle": "Uygulama güncelleniyor…",
   "runningLead": "PEMF Vet çalışıyor. Uygulama penceresini kapatırsanız buradan yeniden başlatabilirsiniz.",
   "selCancel": "Geri dön",
@@ -567,13 +590,16 @@ window.PEMF_I18N_KATALOG = {
   "storageTitle": "Depolama",
   "tagline": "Veteriner PEMF seans + yapay zekâ ile ön değerlendirme platformu",
   "uninAyrica": "\nAyrıca bu bilgisayarda başka kayıtlar da var (eski sürüm ya da başka Windows hesabı) — onlar da korunur:\n{{yollar}}",
-  "uninBody": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız kaldırma bitince gösterilen veri klasörünü elle silin. Seans CSV dosyaları, indirilen raporlar (\"PEMF Vet\" klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) o klasörün DIŞINDADIR; onları da ayrıca silin (bulunan yerler \"Ayrıntı\"da yazar).\n\nVeteriner profilinde: KALDIRMADAN ÖNCE uygulama içinden de silebilirsiniz (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Seanslar › Seç → \"Tümünü Seç\" → \"Seçilenleri Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\"). \"Tümünü Seç\" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.\n\nDevam edilsin mi?",
+  "uninBody": "PEMF Vet bu bilgisayardan kaldırılacak.\nHasta kayıtları, seans geçmişi ve AI analiz geçmişi SİLİNMEZ.\nNelerin kaldığı ve nasıl silineceği ‘Ayrıntı’da yazar. Devam edilsin mi?",
+  "uninBodyAyrinti": "İndirilen uygulama ve AI modelleri yalnız kaldırma penceresinde 'Uygulama verilerini sil' kutusunu işaretlerseniz silinir; işaretlemezseniz korunur (yeniden kurulumda tekrar inmez).\n\nKORUNAN VERİLER (tıbbi kayıt — kaldırma ile SİLİNMEZ):\n• Hasta kayıtları\n• Seans geçmişi\n• AI analiz geçmişi\n\nBunları da silmek istiyorsanız kaldırma bitince gösterilen veri klasörünü elle silin. Seans CSV dosyaları, indirilen raporlar (\"PEMF Vet\" klasörü) ve aldığınız yedekler (seçtiğiniz yedek klasörü, Masaüstü) o klasörün DIŞINDADIR; onları da ayrıca silin (bulunan yerler aşağıda yazar).\n\nVeteriner profilinde: KALDIRMADAN ÖNCE uygulama içinden de silebilirsiniz (Hastalar → Seç → \"Tümünü Sil\", Geçmiş › Seanslar › Seç → \"Tümünü Seç\" → \"Seçilenleri Sil\", Geçmiş › Yapay zekâ › Seç → \"Geçmişi Sil\"). \"Tümünü Seç\" yalnız görünen seansları seçer; hepsi için veri klasörünü silin.",
   "uninDis": "\n\nVeri klasörünün dışındaki kayıtlar (bu Windows hesabında bulunanlar) — kaldırma bunları SİLMEZ. Yeniden kuracaksanız ya da bilgisayar değiştirecekseniz SAKLAYIN; yalnız kalıcı silmek istiyorsanız ayrıca elle silin:\n{{yollar}}",
-  "uninDisBilinmiyor": "\n\nVeri klasörünün dışındaki kayıtların yeri okunamadı. Şuralara bakın: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet ve seçtiğiniz yedek klasörü.",
+  "uninDisBilinmiyor": "\n\nVeri klasörünün dışındaki kayıtların yeri okunamadı. Şuralara bakın: %USERPROFILE%\\PEMF Vet, %LOCALAPPDATA%\\PEMF Vet, Masaüstü ve seçtiğiniz yedek klasörü.",
   "uninDisCsv": "• Seans CSV dosyaları: {{yol}}",
+  "uninDisMasaustuCsv": "• Eski sürümün Masaüstü'ne yazdığı seans CSV dosyaları: {{yol}}",
+  "uninDisMasaustuYedek": "• Masaüstü'ndeki yedekler (.pemfbak): {{yol}}",
   "uninDisRapor": "• İndirilen raporlar: {{yol}}",
-  "uninDisYedek": "• Yedekler (seçtiğiniz yedek klasörü): {{yol}} — klasörün kendisini değil, yalnız içindeki PEMF yedek dosyalarını (pemf_ ile başlayan .db ve .json dosyaları, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
-  "uninDisYok": "\n\nVeri klasörünün dışında bu Windows hesabında seans CSV'si ya da rapor klasörü bulunmadı, seçili yedek klasörü yok.",
+  "uninDisYedek": "• Yedekler (seçtiğiniz yedek klasörü): {{yol}} — bu klasörü başka bir PEMF bilgisayarı da kullanıyorsa SİLMEYİN, onun yedekleri de buradadır; kullanmıyorsa klasörün kendisini değil, yalnız içindeki PEMF yedek dosyalarını (pemf_ ile başlayan .db ve .json dosyaları, kurtarma-zarfi.enc, OKU-KURTARMA.txt)",
+  "uninDisYok": "\n\nVeri klasörünün dışında bu Windows hesabında (Masaüstü dahil) seans CSV'si, rapor klasörü ya da yedek bulunmadı, seçili yedek klasörü yok.",
   "uninKonumAyrinti": "Korunan verilerin konumu: {{konum}}{{ayrica}}",
   "uninKonumBilinmiyor": "%PROGRAMDATA%\\PEMF_System\\PEMF_GUI (yazılamıyorsa %APPDATA%\\PEMF_GUI)",
   "uninTitle": "Uygulamayı kaldır",
@@ -582,7 +608,9 @@ window.PEMF_I18N_KATALOG = {
   "updatingApply": "Güncelleme uygulanıyor, uygulama yeniden başlatılıyor…",
   "updatingLead": "Yeni bir başlatıcı sürümü bulundu — indirilip kuruluyor. Uygulama kendiliğinden yeniden açılacak.",
   "updatingTitle": "Başlatıcı güncelleniyor…",
+  "uygulamaKapaliBaskaPencere": "PEMF Vet şu an kapalı: başka bir PEMF Vet penceresi kurulum ya da güncelleme yapıyor. Açık kalan uygulama penceresi çalışmaz. O iş bitince ‘Başlat’a basın.",
   "uygulamaKapaliKaldi": "PEMF Vet şu an kapalı: işlem için durduruldu ve kurulum eksik ya da doğrulanmamış olabileceği için kendiliğinden yeniden açılmadı. Açık kalan uygulama penceresi çalışmaz. Önce ‘Ayarlar’ › ‘Kurulumu onar’ deyin; hemen gerekiyorsa ‘Başlat’ ile açabilirsiniz.",
+  "uygulamaKapaliYarim": "PEMF Vet şu an kapalı: yarım bırakılan işlem için durdurulmuştu. Açık kalan uygulama penceresi çalışmaz. Açmak için ‘Başlat’a basın.",
   "verifying": "bütünlük doğrulanıyor",
   "web": "Web Sitesi",
   "willRemove": "kaldırılacak"

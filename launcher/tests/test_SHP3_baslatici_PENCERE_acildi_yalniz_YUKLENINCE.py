@@ -20,90 +20,9 @@ from pemf_testkit import capraz
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 
-_ISLEVLER = [
-    "function resetInstallUI()",
-    "function guncAdimNo(step)",
-    "function guncAdimlariCiz(kutu, aktif)",
-    "function guncAdimBaslat()",
-    "function guncAdimBitir()",
-    "function guncAdimIlerle(step)",
-    "function applyProgress(p)",
-    "function startPolling()",
-    "function stopPolling()",
-    "function setInstallControls(mode)",
-    "async function tryRuntimeUpdate()",
-    "function kutuyuDevral()",  # INC-C-14: notice / clearNotice kutuyu bununla devralır
-    "function notice(msg, onRetry)",
-    "function clearNotice()",
-    "function stopPrefetchPoll()",
-    "function startKapisiKapaliMi()",
-    "function startEtiketi(x)",
-    "function setRunningUi(on)",
-    # INC-C-28: İptal (duraklatılmışken de), pencere durumu yoklaması, hata kutusu, Onar ve profil ekleme de GERÇEK
-    "function showPaused()",
-    "function iptalTiklandi()",
-    "async function syncRunningState()",
-    "function hataCumlesi(msg)",
-    "function fail(msg)",
-    "function hataGorunsun()",
-    "function bakimYoluVarsaAc(metin)",
-    "function clearErr()",
-    "async function doRepair()",
-    "async function doInstall(profiles)",
-]
-_YENI = ["function pencereDurumuYaz()", "function pencereYuklendiIsle()", "async function pencereYuklenmesiniBekle()"]
-
-
-def _parcalar() -> list[str]:
-    h = d.ham()
-    satirlar = [
-        "const tf = (k, p) =>",
-        "const fmtBytes = (n) =>",
-        "const fmtSpeed = (bps) =>",
-        "const pkgLabel = (what) =>",
-        "let dl = { what: null",
-        "const GUNC_ADIMLARI = ",
-        "let guncAdimKutusu = null;",
-        "let pollTimer = null;",
-        "let prefetchTimer = null, prefetchSeen = false",
-        "let pausedOp = false;",
-    ]
-    p = [d.satir(h, s) for s in satirlar]
-    p += [
-        d.varsa_satir(h, s)
-        for s in (
-            "const PENCERE_YUKLEME_MS = ",
-            "let pencereAsamasi = null;",
-            "let pencereOnceYuklendi = false;",
-            "let pencereBekleyen = null;",
-            "const BASLATMA_GEC_MS = ",  # INC-D-23
-            "let baslatmaAni = null",
-            "let backendDurduruldu = false;",  # INC-C-28
-            "let uygulamaKapali = false;",  # INC-C-37 (2)
-        )
-    ]
-    p += [d.varsa_islev(h, imza) for imza in ("function baslatmaBitir()", "function baslatmaDurumu(port)")]
-    p.append(d.atama(h, "const fmtEta = (sec) => {"))
-    # GERÇEK `indet` (düzenekteki boş sahteyi ezer — sahte `function` bildirimi, gerçek `const` ile çakışmasın diye atama)
-    p.append(d.satir(h, "const indet = (on) =>").replace("const indet =", "indet =", 1))
-    p += [d.fonksiyon(h, imza) for imza in _ISLEVLER]
-    p += [d.varsa_islev(h, imza) for imza in _YENI]
-    p += [  # INC-C-28
-        d.varsa_islev(h, imza)
-        for imza in ("async function durdurulanUygulamayiBaslat(hata)", "function onarimYoluSoyler(metin)")
-    ]
-    p += [d.satir(h, s) for s in ('$("btn-resume").onclick = ', '$("btn-cancel").onclick = ')]
-    p.append(d.atama(h, '$("btn-start").onclick = async () => {'))
-    p.append(
-        "function renderChips() {} function depolamaCiz() {} function duraklatilmisKartCizilebilir() { return false; }"
-        " let lastProfiles = [], yedekIlkSoru = false; async function yedekSorusuGoster() {} function prefetchSonucIsle() {} function startPrefetchPoll() {} function stopPrefetchPoll() {}"
-    )  # Hazır ekranı yardımcıları (başka testlerin konusu)
-    # Olay köprüsü: gerçek kaynaktaki `listen("pemf://uygulama-penceresi-yuklendi", …)` satırı (yoksa olay HİÇ işlenmez → davranış kırmızısı).
-    p.append("const OLAYLAR = {}; function listen(ad, f) { OLAYLAR[ad] = f; }")
-    p.append(d.varsa_satir(h, 'listen("pemf://uygulama-penceresi-yuklendi"'))
-    p.append('function pencereOlayi() { const f = OLAYLAR["pemf://uygulama-penceresi-yuklendi"]; if (f) f({}); }')
-    return p
-
+_parcalar = (
+    d.flow_parts
+)  # DC (istem 143): ortak parça listesi test paketinde (test_launcher_state_source.py de kullanır)
 
 _GOZ = r"""
 const PYMS = typeof PENCERE_YUKLEME_MS === "number" ? PENCERE_YUKLEME_MS : -1;
@@ -596,7 +515,8 @@ def test_INC_C34_pencere_sorulurken_kullanici_BASKA_ise_gectiyse_uygulama_kendil
         + f'OUT.once = hata(); {engel}; coz("app_window_open", true); await bekle(); OUT.cagri = say(); OUT.acik = appRunning; OUT.hata = hata(); OUT.sorgu = {_SORGU};'
     )
     out = _kos(s, tmp_path)
-    assert out == {"once": "eski hata", "cagri": 0, "acik": True, "hata": None, "sorgu": 0}, (
+    # DC-02 (istem 143): arka uç durdurulmuşken "çalışıyor" DENMEZ (pencere açık olsa da) → `appRunning` False
+    assert out == {"once": "eski hata", "cagri": 0, "acik": False, "hata": None, "sorgu": 0}, (
         f"başka işe geçilmişken uygulama kendiliğinden başlatıldı / soruldu / eski hata yeniden yazıldı: {out}"
     )
 
@@ -915,7 +835,8 @@ def test_INC_C37_sorgu_GEC_donerken_kullanici_BASKA_ise_gectiyse_ileti_o_ise_YAZ
     s = s.replace("__ESKI__", "true").replace("__ACIK__", "true")
     s = s.replace("CEVAP.kendiliginden_baslatilabilir = true;", 'CEVAP.kendiliginden_baslatilabilir = "ertele";')
     son = '__E__; coz("kendiliginden_baslatilabilir", false); await bekle(); OUT.hata = hata(); OUT.acik = appRunning;'
-    assert _kos(s + son.replace("__E__", "busy = true"), tmp_path) == {"hata": None, "acik": True}
+    # DC-02 (istem 143): yeni iş sürerken de arka uç DURDURULMUŞ → "çalışıyor" denmez
+    assert _kos(s + son.replace("__E__", "busy = true"), tmp_path) == {"hata": None, "acik": False}
     assert _kos(s + son.replace("__E__", 'EKRAN = "s-select"'), tmp_path) == {"hata": None, "acik": False}
     out = _kos(s + son.replace("__E__", ""), tmp_path)
     assert out == {"hata": _katalog("tr").get("uygulamaKapaliKaldi", "ANAHTAR YOK"), "acik": False}, out

@@ -85,8 +85,9 @@ METIN = {
 
 
 def _paragraflar(dil: str, hangi: str) -> list[str]:
-    """`soru` = başlatıcının kaldırma sorusu · `kutu` = kaldırma BİTİNCE çıkan NSIS kutusu (tek tırnaklı, `$\\r$\\n` satır sonu)."""
-    ui = _ui(dil)["uninBody"]
+    """`soru` = başlatıcının kaldırma sorusunun «Ayrıntı»sı (TG 62, istem 143 DC: soru üç satır, uzun metin oraya taşındı) · `kutu` = kaldırma
+    BİTİNCE çıkan NSIS kutusu (tek tırnaklı, `$\\r$\\n` satır sonu)."""
+    ui = _ui(dil)["uninBodyAyrinti"]
     nsis = json.loads((KOK / "launcher" / "i18n" / f"{dil}.json").read_text(encoding="utf-8"))["nsis"]["kaldirildiKutu"]
     return (ui if hangi == "soru" else nsis.replace("$\\r$\\n", "\n").replace("'", '"')).split("\n\n")
 
@@ -178,8 +179,13 @@ SILME = {
 def test_KRITIK_INC_C37_AYRINTI_kosulsuz_SIL_demez_SAKLAMA_durumunu_once_soyler(dil):
     silme, kosul, sakla, _ = SILME[dil]
     metin = _ui(dil)["uninDis"].split("{{")[0].strip()
-    # "kaldırma bunları SİLMEZ" bilgi cümlesi; talimat ondan SONRAKİ cümlelerdedir
-    parcalar = [p for c in re.split(r"(?<=\.)\s", metin)[1:] for p in c.split(";")]
+    # "kaldırma bunları SİLMEZ" bilgi cümlesi; talimat ondan SONRAKİ cümlelerdedir. DC-14 (G5b9-TD-1): ilk cümle o bilgiyle BİTER — koşulsuz
+    # "ayrıca elle silin" oraya geri konsa aşağıdaki sayım görmezdi.
+    ilk, *kalan = re.split(r"(?<=\.)\s", metin)
+    assert ilk.endswith({"tr": "kaldırma bunları SİLMEZ.", "en": "uninstall does NOT delete them."}[dil]), (
+        f"ilk cümle: {ilk!r}"
+    )
+    parcalar = [p for c in kalan for p in c.split(";")]
     talimat = [p for p in parcalar if silme in p]
     assert len(talimat) == 1 and kosul in talimat[0], f"koşulsuz silme talimatı: {metin!r}"
     assert -1 < metin.find(sakla) < metin.find(kosul), f"ne zaman saklanacağı silmeden ÖNCE söylenmiyor: {metin!r}"

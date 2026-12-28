@@ -592,7 +592,51 @@ pub fn backend_is_definitely_gone(port: u16) -> bool {
 /// Bu portta bir backend CANLI SAYILIR mı (INC-C-34 (1))? Kesin ölü (TCP reddi) ya da YANIT VEREN yabancı servis değilse evet: yük altında
 /// 2 sn'de yanıt veremeyen backend bobini sürüyor olabilir. `orphan_durdurma_hedefleri` ile AYNI kural.
 pub fn backend_canli_sayilir(port: u16) -> bool {
-    !backend_is_definitely_gone(port) && pemf_kimligi(port) != Some(false)
+    matches!(port_durumu(port), PortDurumu::Yanitliyor | PortDurumu::Yanitsiz)
+}
+
+/// Porttaki dinleyicinin durumu (DC-06): `Olu` = TCP reddi · `Yabanci` = yanıt veren başka servis · `Yanitliyor` = PEMF kimliği ·
+/// `Yanitsiz` = bağlantıyı kabul ediyor ama kimlik yoklamasına yanıt vermiyor (yük altındaki ya da asılı backend).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PortDurumu {
+    Olu,
+    Yabanci,
+    Yanitliyor,
+    Yanitsiz,
+}
+
+pub fn port_durumu(port: u16) -> PortDurumu {
+    if backend_is_definitely_gone(port) {
+        return PortDurumu::Olu;
+    }
+    match pemf_kimligi(port) {
+        Some(true) => PortDurumu::Yanitliyor,
+        Some(false) => PortDurumu::Yabanci,
+        None => PortDurumu::Yanitsiz,
+    }
+}
+
+/// DC-06 (INC-C-36): uygulama penceresi KAPALIYKEN bu kurulumun yanıt vermeyen backend'i — varsa Başlat ikinci süreç AÇMAZ (iki süreç aynı
+/// hasta DB'sine ve karta talip olur, ikincisi kartı süremez ama "boşta" görünür). Kayıtlı port, sonra varsayılan port. Yanıtsız dinleyici
+/// TEK BAŞINA yetmez: bu kökün backend SÜRECİ de çalışıyor olmalı (`surec_var`) — porta bağlanmış, HTTP konuşmayan yabancı bir program
+/// Başlat'ı kalıcı olarak kapatamaz. `varsayilan_port` ve `surec_var` testte enjekte edilir (8000'e istek YOK).
+pub fn yanitsiz_backend_portu(install_root: &Path, varsayilan_port: u16, surec_var: impl FnOnce() -> bool) -> Option<u16> {
+    let port = read_backend_port(install_root)
+        .into_iter()
+        .chain([varsayilan_port])
+        .find(|p| port_durumu(*p) == PortDurumu::Yanitsiz)?;
+    surec_var().then_some(port)
+}
+
+/// Bu kurulum kökünün backend süreci şu an çalışıyor mu (ikili yolu kökün altında). Windows dışında bilinmez → `false`.
+pub fn backend_sureci_var_mi(install_root: &Path) -> bool {
+    #[cfg(windows)]
+    return !kok_altindaki_pidler(&surec_yollari(crate::platform::backend_exe_name()), install_root).is_empty();
+    #[cfg(not(windows))]
+    {
+        let _ = install_root;
+        false
+    }
 }
 
 /// Kurulu backend ZATEN çalışıyor mu? Çalışıyorsa portunu döndürür.
@@ -2620,6 +2664,27 @@ mod tests {
         assert!(YALNIZ_KOKTEN_OLDURULEN.contains(&"mosquitto.exe"));
         assert!(ARTAKALAN_SURECLER.iter().any(|(i, _)| *i == "mosquitto.exe"), "mosquitto kapanış listesinden düştü (dosya kilidi)");
         assert!(!kok_altinda_mi(r"C:\x\y.exe", Path::new("")), "boş kök her şeyi kapsamaz");
+    }
+
+    /// DC-06 (INC-C-36): pencere kapalıyken yük altındaki (yanıtsız) backend görülür → Başlat ikinci süreç açmaz; aynı porta bağlanmış,
+    /// HTTP konuşmayan YABANCI program ise (bu kökün süreci yok) Başlat'ı kilitleyemez.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_DC06_yanitsiz_backend_YALNIZ_bu_kokun_sureci_varken_sayilir() {
+        let d = tempfile::tempdir().unwrap();
+        let ln = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); // bağlantıyı kabul eder, HTTP yanıtı YAZMAZ
+        let yanitsiz = ln.local_addr().unwrap().port();
+        let kapali = {
+            let g = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            g.local_addr().unwrap().port()
+        };
+        assert_eq!((port_durumu(yanitsiz), port_durumu(kapali)), (PortDurumu::Yanitsiz, PortDurumu::Olu));
+        assert_eq!(yanitsiz_backend_portu(d.path(), kapali, || panic!("yanıtsız port yokken süreç listesi tarandı")), None);
+        assert_eq!(yanitsiz_backend_portu(d.path(), yanitsiz, || false), None, "yabancı programın portu Başlat'ı kilitler");
+        assert_eq!(yanitsiz_backend_portu(d.path(), yanitsiz, || true), Some(yanitsiz));
+        std::fs::write(d.path().join("backend.port"), yanitsiz.to_string()).unwrap();
+        assert_eq!(yanitsiz_backend_portu(d.path(), kapali, || true), Some(yanitsiz), "kayıtlı port sorulmadı");
+        assert!(!backend_sureci_var_mi(d.path()), "bu kökte süreç yokken var dendi");
     }
 
     /// LN L5 · Y71: süreç listesi + ikili yolu GERÇEK Windows API'siyle okunur (sonda: geçici kökteki kopya `cmd.exe` adlı süreç). Yalnız

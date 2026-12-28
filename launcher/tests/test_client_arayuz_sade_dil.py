@@ -114,7 +114,11 @@ _YASAK = {
             r"(?i)\bev sah[iıİI]b[iıİI]",
             "'Evcil Hayvan Sahibi' (Türkçede 'ev sahibi' = mülk sahibi) — METIN-KILAVUZU §2",
         ),
-        "Araştırma Modu": (r"(?i)araştırma modu", "kurulum profili 'Araştırma' (mod ❌) — METIN-KILAVUZU §3"),
+        # DC-11 (INC-D-8, istem 143): başlatıcı profili UYGULAMADAKİ adıyla anar ("Araştırma Modu"); tırnaklı kısa ad yasak.
+        "‘Araştırma’": (
+            r"‘Araştırma’|Hekim, Araştırma\)",
+            "kurulum profili uygulamadaki adıyla: 'Araştırma Modu' — METIN-KILAVUZU §3",
+        ),
         "PEMF Vet Client": (
             r"PEMF Vet Client",
             "ekranda ürün adı 'PEMF Vet', süreç adı 'başlatıcı' — METIN-KILAVUZU §1",
@@ -124,7 +128,10 @@ _YASAK = {
         "client": (r"(?i)\bclient\b", "süreç adı 'başlatıcı' — METIN-KILAVUZU §1"),
     },
     "en": {
-        "Research Mode": (r"(?i)\bresearch mode\b", "install profile 'Research' (TR 'Araştırma Modu' ile eş)"),
+        "‘Research’": (
+            r"‘Research’|Veterinarian, Research\)",
+            "install profile as in the app: 'Research Mode' (TR 'Araştırma Modu')",
+        ),
         "PEMF Vet Client": (r"PEMF Vet Client", "product name 'PEMF Vet', process name 'launcher'"),
         "KPI": (r"\bKPI\b", "'clinic statistics' / app menu 'Reports'"),
         "client": (r"(?i)\bclient\b", "process name 'launcher'"),
@@ -184,7 +191,7 @@ def test_KRITIK_METIN_KILAVUZU_yasak_adlari_ekrana_giden_HICBIR_kaynakta_YOK_D6_
 
 def test_KARSIT_D6_67_istisnalar_BAYAT_degil_ve_dogru_adlar_EKRANDA():
     """İstisna yalnız sözleşmeli iletide durur; ileti düzeltilince istisna da kalkmalı (yoksa kapı ileride kör kalır). Aşırı-temizlik
-    koruması: doğru adlar ekranda — kart / kılavuz 'Evcil Hayvan Sahibi', kurulum profili 'Araştırma', giriş etiketi 'Şifre'."""
+    koruması: doğru adlar ekranda — kart / kılavuz 'Evcil Hayvan Sahibi', kurulum profili 'Araştırma Modu', giriş etiketi 'Şifre'."""
     tr = dict(_katalog_kaynaklari("tr"))
     js = [s for y, s in _html_kaynaklari() if y == "index.html:js"]
     for dil, yol, ad in _ISTISNA:
@@ -198,6 +205,12 @@ def test_KARSIT_D6_67_istisnalar_BAYAT_degil_ve_dogru_adlar_EKRANDA():
                 f"istisna BAYAT: {yol} artık '{ad}' taşımıyor — _ISTISNA'dan çıkarın"
             )
     assert tr["ui.profilMeta.home.ad"] == "Evcil Hayvan Sahibi", tr["ui.profilMeta.home.ad"]
-    assert tr["ui.profilMeta.research.ad"] == "Araştırma", tr["ui.profilMeta.research.ad"]
+    assert tr["ui.profilMeta.research.ad"] == "Araştırma Modu", tr["ui.profilMeta.research.ad"]
+    # Tek ad: uygulamanın kendi profil adıyla birebir (iki dilde).
+    for dil in ("tr", "en"):
+        app = json.loads((KOK / "frontend/ui/src/i18n" / dil / "kabuk.json").read_text(encoding="utf-8"))
+        assert "\"arastirma\": \"%s\"" % dict(_katalog_kaynaklari(dil))["ui.profilMeta.research.ad"] in json.dumps(
+            app, ensure_ascii=False
+        ), dil
     assert tr["ui.loginPass"] == "Şifre", tr["ui.loginPass"]
     assert "Raporlar" in tr["ui.kilavuz.profiles.p02.use.u04"], tr["ui.kilavuz.profiles.p02.use.u04"]

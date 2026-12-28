@@ -3,7 +3,7 @@
     "GÖRÜNÜM ALANI + DOKUNMA HEDEFİ KAPISI temel çizgisi. [Faz D, 2026-09-05]",
     "Boş liste = bilinen bulgu YOK. Kapı yeni bulgu görürse exit 1 verir.",
     "Ölçüm: tools/ci/responsive_kapisi.py (headless Edge + CDP).",
-    "2026-09-05 durumu: pf 16 ölçüm 0 bulgu · launcher 36 ölçüm 0 bulgu · site 40 ölçüm 0 bulgu.",
+    "2026-12-28 (istem 143 DC): launcher 70 ölçüm (7 görünüm × 10 durum) 0 bulgu. Ölçüm sayısı kodda: GORUNUMLER × HEDEFLER (kapı koşunca yazar).",
     "Bir bulgu BİLİNÇLİ olarak kabul edilecekse anahtarı 'bilinen' listesine gerekçesiyle eklenir."
   ],
   "bilinen": []

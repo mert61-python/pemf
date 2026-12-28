@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import baslatici_sira_duzenegi as duzenek
 from pemf_testkit import capraz, kok
 
 _KOK = kok()
@@ -102,7 +103,7 @@ const t = () => new Proxy({}, { get: (_, k) => (typeof k === "string" ? k : unde
 let LANG = "tr";
 let busy = false, baseInstalled = true, manifestRaw = "m1", sonBildirim = "", guncellemeTimer = null;
 let prefetchDuraklatildi = false, prefetchIptalEdildi = false, prefetchOturumIptal = false, prefetchIptalManifesti = null, baslatSuruyor = false, yedekNotuDurum = null, paylasimNotu = false, agNotuGorunur = false;
-let resumeOp = null, pausedOp = false, appRunning = false, backendDurduruldu = false, uygulamaKapali = false;
+let resumeOp = null, pausedOp = false, appRunning = false; function setRunningUi() {} function renderCards() {}
 async function syncRunningState() {} // INC-C-28: uygulama penceresi kapalı (yeniden başlatma ayrı testte: test_SHP3_…)
 async function pencereYuklenmesiniBekle() {} // SHP-3 (ayrı test); yokluğu `ready` kolunu ReferenceError ile sessizce catch'e düşürüyordu
 let sonOnaySorusu = 0, onayAkisiSuruyor = false, onayDevam = null;
@@ -160,6 +161,9 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
         _satir(ham, "function onarimYoluSoyler(metin)"),
         _satir(ham, "let depolamaSon = null;"),
         _satir(ham, "let depolamaSira = 0;"),
+        *duzenek.state_parts(
+            without=("placeNotice", "drawClosedMessage")
+        ),  # DC-02: arka ucun tek durum kaynağı + akış sonu
     ] + [_fonksiyon(ham, imza) for imza in _ISLEVLER]
     kod = "\n".join(parcalar)
     for imza in (

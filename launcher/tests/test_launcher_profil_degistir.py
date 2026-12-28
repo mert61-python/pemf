@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit import baslatici_sira_duzenegi as duzenek
 from pemf_testkit import capraz, kok
 from pemf_testkit.i18n_yardimci import launcher_katalog_js as katalog_js
 from pemf_testkit.i18n_yardimci import launcher_ui as ui
@@ -107,7 +108,9 @@ def _kos(
         _fonksiyon(
             ham, "function bakimYoluVarsaAc(metin)"
         ),  # INC-C-15: fail() onarım yolu diyen hatada Ayarlar panelini açar
-        _fonksiyon(ham, "function hataGorunsun()"),  # INC-C-20: fail() Hazır'daki hata kutusunu görünür alana getirir
+        _fonksiyon(
+            ham, "function hataGorunsun(laterLayout)"
+        ),  # INC-C-20: fail() Hazır'daki hata kutusunu görünür alana getirir
         _satir(ham, "function onarimYoluSoyler(metin)"),
         _satir(ham, "function clearErr()"),
         _fonksiyon(ham, "function kutuyuDevral()"),  # INC-C-14
@@ -131,7 +134,10 @@ def _kos(
         _fonksiyon(
             ham, "async function durdurulanUygulamayiBaslat(hata)"
         ),  # INC-C-28 (pencere kapalı: davranış test_SHP3_…)
-        "let backendDurduruldu = false, uygulamaKapali = false, pausedOp = false;",
+        *duzenek.state_parts(
+            without=("placeNotice", "drawClosedMessage")
+        ),  # DC-02: arka ucun tek durum kaynağı + akış sonu
+        "let pausedOp = false; function setRunningUi() {} async function syncRunningState() {}",
         _fonksiyon(ham, "async function doInstall(profiles)"),
         _fonksiyon(ham, "async function profilKaldir(profiller)"),
         _fonksiyon(ham, "async function profilleriUygula()"),
@@ -154,7 +160,7 @@ const YEDEK = {json.dumps(yedek)};
 // ── sahte DOM: yalnız kodun dokunduğu yüzey. textContent ataması ÇOCUKLARI da siler (gerçek DOM gibi). ──
 class El {{
   constructor(tag) {{ this.tagName = tag; this.className = ""; this.type = ""; this.title = ""; this.disabled = false;
-    this._t = ""; this.innerHTML = ""; this.hidden = false; this.attrs = {{}}; this.children = []; this.onclick = null;
+    this._t = ""; this.innerHTML = ""; this.hidden = false; this.attrs = {{}}; this.dataset = {{}}; this.children = []; this.onclick = null;
     this.classList = {{ toggle() {{}}, add() {{}}, remove() {{}} }}; }}
   get textContent() {{ return this._t; }}
   set textContent(v) {{ this._t = String(v); this.children = []; }}

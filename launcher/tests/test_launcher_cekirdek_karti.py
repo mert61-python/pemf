@@ -200,8 +200,8 @@ def test_KRITIK_cekirdek_karti_ILK_sirada_secili_ve_kilitli(tmp_path):
     assert c["label"] == "CORE_TR" and c["tag"] == "TAG_TR", f"çekirdek etiketi t().coreName/coreTag'den gelmiyor: {c}"
     assert c["title"] == "LOCK_TR", "çekirdek ipucu (title) kilit açıklamasını taşımalı"
     # profiller sırayla ve çekirdekten SONRA
-    # D6.67: METIN-KILAVUZU §2-§3 — "Evcil Hayvan Sahibi" (ev sahibi = mülk sahibi), kurulum profili "Araştırma" (mod ❌)
-    assert [k["label"] for k in kartlar[1:]] == ["Evcil Hayvan Sahibi", "Veteriner Hekim", "Araştırma"]
+    # D6.67: METIN-KILAVUZU §2-§3 — "Evcil Hayvan Sahibi" (ev sahibi = mülk sahibi), DC-11 (INC-D-8): uygulamadaki adla aynı "Araştırma Modu"
+    assert [k["label"] for k in kartlar[1:]] == ["Evcil Hayvan Sahibi", "Veteriner Hekim", "Araştırma Modu"]
 
 
 @_node_gerekir
