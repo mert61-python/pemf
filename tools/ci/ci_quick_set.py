@@ -64,9 +64,10 @@ GENIS = [
         r"^backend/server/src/pemf_backend/[^/]+\.py$",  # üst düzey backend modülleri (backend_service, headless_core, event_bus — her yere girer)
     )
 ]
-#: Her hızlı kümede koşan sabit kapılar (CI sözleşmesi, i18n K-kapıları, dosya adı kapısı: eklenen HER dosyanın adı denetlenir).
+#: Her hızlı kümede koşan sabit kapılar (CI sözleşmesi, i18n K-kapıları, dosya adı ve ölü satır kapıları: eklenen HER dosyaya bakar).
 SABIT = (
     "tools/ci/tests/test_C12_english_names_gate.py",
+    "tools/ci/tests/test_dead_line_gate.py",
     "tools/ci/tests/test_ci_*.py",
     "tools/ci/tests/test_CT1*.py",
     "tools/ci/tests/test_CT2*.py",
