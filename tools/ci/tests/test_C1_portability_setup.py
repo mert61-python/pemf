@@ -98,10 +98,14 @@ def test_kur_ps1_kilitsha8_PowerShell_ile_Python_AYNI():
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == _kilit_hashle().kilitsha8(KOK)
 
 
+PYXY = f"python{sys.version_info[0]}{sys.version_info[1]}"  # gömülü dağıtımın dosya adı kökü (python311)
+SURUM = json.loads((KOK / "tools" / "python" / "python-version.json").read_text(encoding="utf-8"))
+
+
 def _paket(dizin: Path, sha8: str, zip_icerik: bytes) -> Path:
     (dizin / "python").mkdir(parents=True)
     (dizin / "paket.json").write_text(json.dumps({"kilitsha8": sha8}), encoding="utf-8")
-    (dizin / "python" / "python-3.10.2-embed-amd64.zip").write_bytes(zip_icerik)
+    (dizin / "python" / SURUM["gomulu_zip"]["ad"]).write_bytes(zip_icerik)
     return dizin
 
 
@@ -112,7 +116,7 @@ def test_kur_ps1_SHA_tutmayan_python_zipi_KURULMAZ(tmp_path):
     r = _ps(KOK / "setup.ps1", "-Kok", str(kok), "-Kaynak", str(paket), "-Cevrimdisi", "-YalnizPython")
     assert r.returncode == 1, r.stdout[-1500:]
     assert "TUTMADI" in r.stdout and "EYLEM" in r.stdout
-    assert not (kok / "python.exe").exists() and not (kok / "python310._pth").exists()
+    assert not (kok / "python.exe").exists() and not (kok / f"{PYXY}._pth").exists()
 
 
 def test_kur_ps1_parcalardan_acar_sonra_SHA_denetler(tmp_path):
@@ -205,7 +209,7 @@ def test_kur_ps1_kilitsha8_CRLF_klonda_da_AYNI(tmp_path):
 
 
 def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
-    """Sahte depo python-version.json'u 3.10.3 der; geçici KÖK'te gerçek 3.10.2 yorumlayıcısının KOPYASI var → KIRMIZI, hiçbir şey kurulmaz."""
+    """Sahte depo python-version.json'u 3.11.99 der; geçici KÖK'te gerçek ürün yorumlayıcısının KOPYASI var → KIRMIZI, hiçbir şey kurulmaz."""
     depo = tmp_path / "kok" / "guii"
     for g in (
         "setup.ps1",
@@ -215,14 +219,14 @@ def test_kur_ps1_var_olan_FARKLI_surum_Pythonun_ustune_YAZMAZ(tmp_path):
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)
     s = json.loads((KOK / "tools/python/python-version.json").read_text(encoding="utf-8"))
-    s["python"] = "3.10.3"
+    s["python"] = "3.11.99"
     (depo / "tools/python/python-version.json").write_text(json.dumps(s), encoding="utf-8")
     kok = tmp_path / "kok"
     kaynak = Path(sys.executable).parent
-    for ad in ("python.exe", "python310.dll", "python3.dll", "python310.zip", "vcruntime140.dll", "vcruntime140_1.dll"):
+    for ad in ("python.exe", f"{PYXY}.dll", "python3.dll", f"{PYXY}.zip", "vcruntime140.dll", "vcruntime140_1.dll"):
         if (kaynak / ad).exists():
             shutil.copyfile(kaynak / ad, kok / ad)
-    (kok / "python310._pth").write_text("python310.zip\n.\n", encoding="ascii")
+    (kok / f"{PYXY}._pth").write_text(f"{PYXY}.zip\n.\n", encoding="ascii")
     once = sorted(str(p) for p in kok.rglob("*"))
     r = _ps(depo / "setup.ps1", "-YalnizPython")
     assert r.returncode == 1 and "ÜSTÜNE YAZMAZ" in r.stdout.upper().replace("USTUNE", "ÜSTÜNE"), r.stdout[-1200:]

@@ -40,11 +40,18 @@ BUILD_KOKLER = ("cython", "setuptools", "wheel")
 #: çıkarılmaları (spec `excludes`) ürün değişikliğidir → Y3 deps yayınına öneri; o gün buradan da düşer.
 URUN_KOKLERI = ("yt-dlp", "aiohttp", "tornado")
 ZORUNLU = {"lock": ("cython",), "build": ("setuptools", *URUN_KOKLERI), "dev": ("pre-commit",)}
+#: Yorumlayıcı sürümü TEK KAYNAKTAN (python-version.json `python`): işaret değerlendirme, `pip download` etiketi ve offline_package.py bunu okur.
+#: Eskiden sürüm ve ABI üç yerde elle yazılıydı; biri unutulsa kilit yanlış sürümün tekerleğini sessizce özetlerdi.
+PY_TAM = str(json.loads((KOK / "tools" / "python" / "python-version.json").read_text(encoding="utf-8"))["python"])
+PY_KISA = ".".join(PY_TAM.split(".")[:2])
+PY_ABI = "cp" + PY_KISA.replace(".", "")
+PIP_HEDEF = ["--platform", "win_amd64", "--python-version", PY_KISA, "--implementation", "cp",
+             "--abi", PY_ABI, "--abi", "abi3", "--abi", "none"]  # fmt: skip
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*==\s*([^\s;#\\]+)")
 _HASH = re.compile(r"--hash=sha256:([0-9a-f]{64})\b")
 _ORTAM = {
-    "python_version": "3.10",
-    "python_full_version": "3.10.2",
+    "python_version": PY_KISA,
+    "python_full_version": PY_TAM,
     "sys_platform": "win32",
     "platform_system": "Windows",
     "os_name": "nt",
@@ -111,7 +118,7 @@ def hashli_oku(yol: Path) -> dict[str, tuple[str, str, list[str]]]:
 
 
 def kapanis(kokler: list[str], kurulu: dict[str, tuple[str, list[str]]]) -> dict[str, str]:
-    """Kurulu ortamın meta verisinden bağımlılık kapanışı (Windows / CPython 3.10 işaretleri, istenen ek'ler dahil) → {ad: sürüm}."""
+    """Kurulu ortamın meta verisinden bağımlılık kapanışı (Windows / ürün CPython sürümü işaretleri, istenen ek'ler dahil) → {ad: sürüm}."""
     from packaging.requirements import Requirement
 
     gor: dict[str, set[str]] = {}
@@ -172,7 +179,7 @@ def tekerlek_esle(dizin: Path) -> dict[tuple[str, str], list[Path]]:
             else:
                 continue
         except (InvalidSdistFilename, InvalidWheelFilename):
-            continue  # paket olmayan dosya (ör. aynı önbellekteki python-3.10.2-embed-amd64.zip) — kilide girmez
+            continue  # paket olmayan dosya (ör. aynı önbellekteki python-<sürüm>-embed-amd64.zip) — kilide girmez
         out.setdefault((ad(str(n)), str(v)), []).append(p)
     return out
 
@@ -189,8 +196,7 @@ def pip_indir(python: str, gereksinim: Path, dizin: Path, yerel: Path | None = N
     """Tekerlek önce (`--prefer-binary`); tekerleği olmayan sürüm (bugün yalnız grad-cam) kaynak paket iner ve kurulumda build kilidindeki
     setuptools ile `--no-build-isolation` derlenir. `yerel` = PyPI'den KALKMIŞ sürümlerin doğrulanmış tekerlekleri (`--find-links`)."""
     komut = [python, "-m", "pip", "download", "--disable-pip-version-check", "--no-deps", "--prefer-binary",
-             "--platform", "win_amd64", "--python-version", "3.10", "--implementation", "cp",
-             "--abi", "cp310", "--abi", "abi3", "--abi", "none",
+             *PIP_HEDEF,
              "--extra-index-url", TORCH_DIZINI, "-d", str(dizin), "-r", str(gereksinim)]  # fmt: skip
     if yerel is not None:
         komut += ["--find-links", str(yerel)]

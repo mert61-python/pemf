@@ -11,7 +11,7 @@
 
   Sıra: 1 ön koşul tablosu (git · node · rustc · arm-none-eabi-gcc — sürümler tools\ci\ci_contract.json'dan, CI ile tek kaynak)
         2 Python: <KÖK>\python.exe (depo kökünün ÜSTÜ, Y355 — bütün worktree'ler paylaşır). VARSA üstüne yazılmaz (sürüm farklıysa KIRMIZI).
-          Yoksa gömülü zip + dev.msi (C başlıkları + python310.lib — Cython kod koruması) + pip tekerleği: önce paketten, yoksa ağdan;
+          Yoksa gömülü zip + dev.msi (C başlıkları + python3XY.lib — Cython kod koruması) + pip tekerleği: önce paketten, yoksa ağdan;
           SHA-256 = tools\python\python-version.json, tutmazsa DURUR.
         3 Paketler: tools\python\requirements-{build,lock,test,dev}.txt — `pip install --no-deps --require-hashes` (önce build kilidi;
           kaynak paketler --no-build-isolation ile onunla derlenir). Paketle `--no-index`.
@@ -50,6 +50,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $Surum = Get-Content (Join-Path $Depo 'tools\python\python-version.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$PyAd = 'python' + (($Surum.python -split '\.')[0..1] -join '')   # python311 — _pth / .lib adı sürümden türer
 $CiS = Get-Content (Join-Path $Depo 'tools\ci\ci_contract.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $NpmProjeleri = @(
     @{ Yol = 'frontend\ui'; Ek = @('--legacy-peer-deps') },
@@ -212,15 +213,15 @@ function PythonKur([string]$PaketDizini) {
         $zip = DosyaGetir $Surum.gomulu_zip $PaketDizini $indir
         New-Item -ItemType Directory -Force -Path $Kok | Out-Null
         Expand-Archive -LiteralPath $zip -DestinationPath $Kok -Force
-        $pth = Join-Path $Kok 'python310._pth'
+        $pth = Join-Path $Kok "$PyAd._pth"
         $icerik = [IO.File]::ReadAllText($pth) -replace '(?m)^#\s*import site\s*$', 'import site'
         [IO.File]::WriteAllText($pth, $icerik, (New-Object Text.ASCIIEncoding))
         Satir 'Python' 'TAMAM' "gömülü zip açıldı + 'import site' (SHA-256 doğrulandı)"
     }
-    if (-not (Test-Path (Join-Path $Kok 'libs\python310.lib'))) {
+    if (-not (Test-Path (Join-Path $Kok "libs\$PyAd.lib"))) {
         $msi = DosyaGetir $Surum.gelistirici_msi $PaketDizini (Join-Path $Kok '.kur-indir')
         if ((Kos $Py @('-I', (Join-Path $Depo 'tools\python\msi_get.py'), $msi, $Kok)) -ne 0) { Satir 'dev.msi' 'KIRMIZI' 'açılamadı (yukarıdaki EYLEM)'; return $false }
-        Satir 'dev.msi' 'TAMAM' 'include\ + libs\python310.lib (Cython kod koruması)'
+        Satir 'dev.msi' 'TAMAM' "include\ + libs\$PyAd.lib (Cython kod koruması)"
     }
     $pipVar = (Kos $Py @('-I', '-m', 'pip', '--version')) -eq 0
     if (-not $pipVar) {
@@ -346,8 +347,8 @@ function Dogrula {
     if ($s.Rc -eq 0) { Satir 'kilit ↔ kurulu' 'TAMAM' (Ilk $s.Metin 1) } else { Satir 'kilit ↔ kurulu' 'KIRMIZI' (Ilk $s.Metin 4) }
     $d = Cikti $Py @('-I', (Join-Path $Depo 'tools\python\lock_hash.py'), 'denetle')
     if ($d.Rc -eq 0) { Satir 'kilit kuralları' 'TAMAM' $d.Metin } else { Satir 'kilit kuralları' 'KIRMIZI' (Ilk $d.Metin 3) }
-    if ((Test-Path (Join-Path $Kok 'include\Python.h')) -and (Test-Path (Join-Path $Kok 'libs\python310.lib'))) { Satir 'Cython başlıkları' 'TAMAM' 'include\ + libs\' }
-    else { Satir 'Cython başlıkları' 'KIRMIZI' 'include\Python.h / libs\python310.lib yok — compile_pyd derleyemez. EYLEM: .\setup.ps1 (dev.msi)' }
+    if ((Test-Path (Join-Path $Kok 'include\Python.h')) -and (Test-Path (Join-Path $Kok "libs\$PyAd.lib"))) { Satir 'Cython başlıkları' 'TAMAM' 'include\ + libs\' }
+    else { Satir 'Cython başlıkları' 'KIRMIZI' "include\Python.h / libs\$PyAd.lib yok — compile_pyd derleyemez. EYLEM: .\setup.ps1 (dev.msi)" }
     if ($YalnizPython) { return }
     foreach ($p in $NpmProjeleri) {
         $nm = Join-Path (Join-Path $Depo $p.Yol) 'node_modules'

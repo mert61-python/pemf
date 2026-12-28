@@ -3,7 +3,7 @@
 """C1 (istem 91 · Y365 · Y366-3) — ÇEVRİMDIŞI KURULUM PAKETİ üreticisi (`tools/release/offline_package.ps1` bunu çağırır).
 
 Paket = internetsiz geliştirici kurulumu için her şey (ürün DEĞİL — sahadaki PyInstaller runtime Python'u zaten taşır):
-  python\\        gömülü Python zip'i + dev.msi (C başlıkları + python310.lib) + pip tekerleği  — SHA-256 = tools/python/python-version.json
+  python\\        gömülü Python zip'i + dev.msi (C başlıkları + python3XY.lib) + pip tekerleği  — SHA-256 = tools/python/python-version.json
   tekerlekler\\   dört hash'li kilidin bütün tekerlekleri (`pip download --require-hashes`; PyPI'den kalkmışlar --yerel-tekerlekler'den)
   npm-onbellek\\  frontend/ui · frontend/web · dema · launcher/app `npm ci` önbelleği (çevrimdışı: `npm ci --offline --cache …`)
   cargo-vendor\\  `cargo vendor --locked` (launcher çalışma alanı) + `cargo-vendor.toml` (setup.ps1 KÖK\\.cargo\\config.toml'a yazar)
@@ -93,8 +93,7 @@ def tekerlekler(
             if p.is_file() and p.name.endswith((".whl", ".tar.gz", ".zip")) and sha256(p) in gecerli:
                 shutil.copyfile(p, d / p.name)
     komut = [python, "-m", "pip", "download", "--disable-pip-version-check", "--no-deps", "--prefer-binary", "--require-hashes",
-             "--platform", "win_amd64", "--python-version", "3.10", "--implementation", "cp",
-             "--abi", "cp310", "--abi", "abi3", "--abi", "none",
+             *lock_hash.PIP_HEDEF,
              "--extra-index-url", lock_hash.TORCH_DIZINI, "-d", str(d)]  # fmt: skip
     if yerel is not None:
         komut += ["--find-links", str(yerel)]

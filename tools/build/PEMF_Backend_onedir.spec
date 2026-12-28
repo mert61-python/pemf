@@ -9,7 +9,7 @@
 #   * Korunan         : FastAPI/uvicorn, MQTT, STM32 serial, zeroconf, tüm AI/ML
 #                       stack, frontend/dist, dema simülatör, bin/mosquitto
 #
-# Build (TAM CPython 3.10 venv içinde):
+# Build (gömülü CPython 3.11, tools/python/python-version.json):
 #   pyinstaller tools\build\PEMF_Backend_onedir.spec --noconfirm
 # Çıktı: dist\PEMF_Backend\PEMF_Backend.exe  (self-contained, Python gerektirmez)
 # Doğrula: dist\PEMF_Backend\PEMF_Backend.exe --port 8000
@@ -69,7 +69,7 @@ binaries = []
 datas = []
 
 # --- Embedded Python DLL'leri: SADECE embeddable ile build edilirse ekle ---
-# Tam CPython 3.10 ile build'de bunlar interpreter'dan gelir; embeddable DLL'i
+# Tam CPython ile build'de bunlar interpreter'dan gelir; embeddable DLL'i
 # karıştırmamak için yalnızca embeddable python ile çalışırken eklenir.
 # Build reproducibility (audit P2): embeddable Python yolu artık MAKİNEYE-ÖZGÜ HARDCODE değil;
 # build'i çalıştıran yorumlayıcıdan (sys.executable) türetilir (PEMF_EMBED_PYTHON ile override).
@@ -77,11 +77,17 @@ datas = []
 embedded_python_dir = os.environ.get('PEMF_EMBED_PYTHON') or os.path.dirname(os.path.abspath(sys.executable))
 # Embeddable python'da kritik DLL'ler python.exe YANINDADIR; tam CPython'da DLLs/ altında olduğundan
 # bu yolda bulunmaz → eklenmez (yorumlayıcı zaten sağlar). Varlık kontrolü iki durumu da doğru yönetir.
-for dll_name in ('sqlite3.dll', 'libffi-7.dll', 'libssl-1_1.dll', 'libcrypto-1_1.dll'):
-    dll_path = os.path.join(embedded_python_dir, dll_name)
-    if os.path.exists(dll_path):
+# Ad sürüme bağlıdır (3.10: libffi-7 / libssl-1_1 / libcrypto-1_1 · 3.11: libffi-8 / libssl-3 / libcrypto-3) → desenle aranır; gömülü dağıtımda (python3XY.zip exe
+# yanında) biri bulunamazsa derleme DURUR. Eskiden sabit ad listesi yeni sürümde SESSİZCE boş kalırdı.
+import glob as _dll_glob
+_gomulu_dagitim = os.path.isfile(os.path.join(embedded_python_dir, f'python{sys.version_info[0]}{sys.version_info[1]}.zip'))
+for _desen in ('sqlite3.dll', 'libffi-*.dll', 'libssl-*.dll', 'libcrypto-*.dll'):
+    _bulunan = sorted(_dll_glob.glob(os.path.join(_dll_glob.escape(embedded_python_dir), _desen)))
+    if _gomulu_dagitim and len(_bulunan) != 1:
+        raise SystemExit(f"[BUILD FAIL] gomulu Python DLL'i '{_desen}' {len(_bulunan)} adet ({embedded_python_dir}) - 1 bekleniyor; HTTPS / SQLite / ctypes EXE'de olurdu.")
+    for dll_path in _bulunan:
         binaries.append((dll_path, '.'))
-        print(f"[OK] Embedded DLL eklendi: {dll_name}")
+        print(f"[OK] Embedded DLL eklendi: {os.path.basename(dll_path)}")
 
 # --- Üçüncü-parti veri/lib toplama (AI/ML/web) ---
 for pkg in ('numpy', 'pandas', 'mediapipe', 'onnxruntime', 'fastapi', 'uvicorn',
