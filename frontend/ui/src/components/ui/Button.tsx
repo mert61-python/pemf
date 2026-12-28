@@ -44,6 +44,8 @@ export interface ButtonProps {
   block?: boolean;
   /** Satırdaki öteki `grow` düğmelerle genişliği eşit paylaşır. */
   grow?: boolean;
+  /** Çerçeve rengi; uyarı şeridi içindeki düğmeye kendisi verir (`Notice`). */
+  edgeColor?: string;
   testID?: string;
 }
 
@@ -59,7 +61,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, testID,
+  label, accessibilityLabel, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -126,6 +128,7 @@ export function Button({
         tall && s.tall,
         block && s.block,
         grow && s.grow,
+        edgeColor !== undefined && { borderColor: edgeColor },
         disabled && framed && s.disabled,
         { transform: [{ scale }] },
       ]}
@@ -135,7 +138,7 @@ export function Button({
           ikinci satıra iner (web `adjustsFontSizeToFit` uygulamaz). */}
       <Text
         key={fontScaleKey}
-        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
+        style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, { color }]}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}

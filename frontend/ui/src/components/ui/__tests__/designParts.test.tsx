@@ -11,6 +11,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { List, ListDivider, ListGroupHeader, ListRow, ListSkeleton } from "@/components/ui/ListRow";
 import { Notice } from "@/components/ui/Notice";
@@ -160,6 +161,19 @@ describe("Değer satırı · rozet · şerit", () => {
     render(<Notice text="Cihaza bağlanılamıyor" tone={tone} testID="n" action={<Text>Bağlan</Text>} />);
     expect(screen.getByTestId("n").props.accessibilityRole).toBe(role);
     expect(screen.getByText("Bağlan")).toBeTruthy();
+  });
+  it("uyarı ve hata şeridindeki düğmenin kenarı şeridin rengindedir; bilgi şeridinde düğmenin kendi kenarı", () => {
+    const edge = (tone: "warn" | "danger" | "info" | "good") => {
+      const u = render(<Notice text="u" tone={tone} action={<Button label="Bağlan" variant="secondary" testID="b" />} />);
+      const c = flat(u.getByTestId("b").props.style).borderColor;
+      u.unmount();
+      return c;
+    };
+    expect([edge("warn"), edge("danger"), edge("info"), edge("good")]).toEqual([colors.warn, colors.dangerText, colors.controlLine, colors.controlLine]);
+  });
+  it("kapalı asıl düğmenin yazısı öteki düğmelerle aynı kalınlıkta", () => {
+    const weight = (disabled: boolean) => { const u = render(<Button label="Kaydet" disabled={disabled} />); const w = flat(u.getByText("Kaydet").props.style).fontWeight; u.unmount(); return w; };
+    expect([weight(false), weight(true)]).toEqual(["700", "600"]);
   });
   it("şerit türü verilmezse bilgi; kendi simgesi verilebilir", () => {
     render(<Notice text="Kayıtlar bu bilgisayarda" icon={<Icon name="i" />} />);

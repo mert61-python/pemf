@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react-native";
+import { Button, type ButtonProps } from "@/components/ui/Button";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -31,17 +32,18 @@ export interface NoticeProps {
 export function Notice({ text, tone = "info", icon, action, testID }: NoticeProps) {
   const s = useDesignStyles(createStyles);
   const c = TONES[tone];
+  const urgent = tone === "warn" || tone === "danger";
   return (
     <View
       style={[s.notice, { backgroundColor: c.background, borderColor: c.border }]}
-      accessibilityRole={tone === "warn" || tone === "danger" ? "alert" : undefined}
+      accessibilityRole={urgent ? "alert" : undefined}
       testID={testID}
     >
       <View style={s.main}>
         {tintIcon(icon ?? c.symbol, c.icon, s.icon.width)}
         <Text style={[s.text, { color: c.text }]}>{text}</Text>
       </View>
-      {action}
+      {urgent && isValidElement<ButtonProps>(action) && action.type === Button ? cloneElement(action, { edgeColor: c.icon }) : action}
     </View>
   );
 }
