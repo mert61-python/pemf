@@ -39,7 +39,7 @@ import { useCokluSecim } from "@/hooks/useCokluSecim";
 import { hastaninSonAnalizi, hastayaGoreSonAnaliz, kapsamda, sonAnalizOzeti, type AnalizKaydi } from "@/utils/sonAnaliz";
 import { SecimCubugu } from "@/components/ui/SecimCubugu";
 import { TOPLU_SILME_ONAYI } from "@/services/topluSilme";
-import { secilenHasta } from "@/utils/hastaKimligi";
+import { adVeSahip, secilenHasta } from "@/utils/hastaKimligi";
 import { deletionWording } from "@/utils/deletionWording";
 import { profilSozlugu } from "@/utils/profilSozlugu";
 import { useTranslation } from "react-i18next";
@@ -376,7 +376,7 @@ export function PatientScreen() {
     if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(), "error"); return; }
     // platformConfirm = web-güvenli onay. (Alert.alert çoklu-buton WEB'de tetiklenmez → "Sil" onPress
     // hiç çalışmıyor, istek gitmiyordu → "hasta silme çalışmıyor". window.confirm'e düşer.)
-    if (!(await platformConfirm(deletion.title, deletion.question, t("ortak.sil")))) return;
+    if (!(await platformConfirm(deletion.title, deletion.question(adVeSahip(hedef.name, hedef.owner, userMode)), t("ortak.sil"), { tehlikeli: true }))) return;
     // Sunucu: POST /api/patients/{id}/delete (Expo-uyumlu) veya DELETE /api/patients/{id}.
     // ⚠️ Y108 (S-B.5): olmayan hasta 404 → "zaten silinmiş" (bilgi) + liste yenilenir (seans kartıyla aynı — D2.43); diğer
     // hatalarda sunucunun gerekçesi (428 kimlik, 403 başka hekim, 500 arıza). Kapı: __tests__/hastaTekilSilme.Y108.web.test.tsx
@@ -401,7 +401,7 @@ export function PatientScreen() {
     // adına). Kimliksizken (kimse seçili değil / kilit sonrası) istek GÖNDERİLMEZ, onay penceresi bile açılmaz. Operatörsüz
     // klinikte `myEmail` oturum e-postasıdır (Kural 2). Kapı: __tests__/tumunuSil.Y106.web.test.tsx
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
-    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde"), t("hasta.sil.hepsiniSil")))) return;
+    if (!(await platformConfirm(t("hasta.sil.tumuBaslik"), t("hasta.sil.tumuGovde"), t("hasta.sil.hepsiniSil"), { tehlikeli: true }))) return;
     // Backend (audit B-8.2) kazara toplu-silmeye karşı confirm ister.
     const res = await apiPost<{ status: string; vacuum_ok?: boolean }>(`/patients/delete_all`, { confirm: "DELETE_ALL" }, { status: "error" });
     if (res.status === "success") {
@@ -575,7 +575,7 @@ export function PatientScreen() {
     const ok = await platformConfirm(
       deletion.selectedTitle,
       deletion.selectedQuestion(kimlikler.length, silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi)),
-      t("ortak.sil"),
+      t("ortak.sil"), { tehlikeli: true },
     );
     if (!ok) return;
     setSiliniyor(true);

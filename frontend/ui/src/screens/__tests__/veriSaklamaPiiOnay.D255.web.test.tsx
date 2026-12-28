@@ -53,6 +53,7 @@ function sahteYanit(veri: unknown, durum = 200) {
 }
 
 beforeEach(() => {
+  window.confirm = () => true; // BG11: işlem önce sorulur; sorunun kendisi SettingsScreen.BG11.maskingConfirm
   cagrilar = [];
   postDurum = 200;
   retentionGovde = JSON.parse(JSON.stringify(FIKSTUR.govde));

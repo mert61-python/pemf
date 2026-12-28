@@ -154,6 +154,20 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     await retentionYukle();
   }, [retentionYukle]);
 
+  // BG11: geri alınamaz iki iş tek basışla onaylanmaz — ekrandaki uyarı (sayı + "GERİ ALINAMAZ") soru penceresinde yinelenir.
+  const maskeSayisi = { count: retention?.pending ?? 0, gun: retention?.days ?? 0 };
+  const maskeUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.maskeBekleyen", maskeSayisi) : t("ayarlar.saklama.maskeBekleyen", maskeSayisi);
+  const anonimSayisi = { count: retention?.anonymization?.pending ?? 0, gun: retention?.anonymization?.days ?? 0 };
+  const anonimUyarisi = isResearcher ? t("ayarlar.saklamaArastirma.anonimBekleyen", anonimSayisi) : t("ayarlar.saklama.anonimBekleyen", anonimSayisi);
+  const maskelemeyiOnayla = async () => {
+    if (!(await platformConfirm(t("ayarlar.saklama.maskeSoru"), maskeUyarisi, t("ayarlar.saklama.maskeBaslat"), { tehlikeli: true }))) return;
+    await retentionKaydet({ acknowledge: true, acknowledge_days: maskeSayisi.gun });
+  };
+  const anonimlestirmeyiOnayla = async () => {
+    if (!(await platformConfirm(t("ayarlar.saklama.anonimSoru"), anonimUyarisi, t("ayarlar.saklama.anonimBaslat"), { tehlikeli: true }))) return;
+    await retentionKaydet({ anonymize_acknowledge: true });
+  };
+
   // ⚠️ DENETİM 2026-08-09 (Tier 1): `window.prompt` KALDIRILDI. Parolayı düz metin gösteriyor,
   // TEK KEZ soruyor (yazım hatası yedeği kalıcı olarak açılamaz kılar — ve bu ancak yedeğe
   // ihtiyaç duyulan gün anlaşılır) ve native'de hiç çalışmıyordu. Yerine iki-kez-soran,
@@ -240,7 +254,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         t("ayarlar.yedek.geriYukleBaslik"),
         // ⚠️ Y12: metin GERÇEĞİ söyler — tedavi geçmişinin TAMAMI değişir; hasta kartları SİLİNMEZ (yedekte olmayanların kartı kalır).
         isResearcher ? t("ayarlar.yedekArastirma.geriYukleOnay") : t("ayarlar.yedek.geriYukleOnay"),
-        t("ayarlar.yedek.geriYukleDugme")));
+        t("ayarlar.yedek.geriYukleDugme"), { tehlikeli: true }));
       setTasimaGizli(false);
       if (!onay) return;
       setTasimaMesgul("import");
@@ -1129,13 +1143,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
                     : t("ayarlar.saklama.oncekiOnayEski")}
                 </Text>
               ) : null}
-              <Text style={[styles.intro, { color: colors.warning }]}>
-                {isResearcher
-                  ? t("ayarlar.saklamaArastirma.maskeBekleyen", { count: retention.pending, gun: retention.days })
-                  : t("ayarlar.saklama.maskeBekleyen", { count: retention.pending, gun: retention.days })}
-              </Text>
+              <Text style={[styles.intro, { color: colors.warning }]}>{maskeUyarisi}</Text>
               <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning }]}
-                disabled={retMesgul} onPress={() => retentionKaydet({ acknowledge: true, acknowledge_days: retention.days })}
+                disabled={retMesgul} onPress={maskelemeyiOnayla}
                 accessibilityRole="button"
                 accessibilityLabel={t("ayarlar.saklama.maskeOnayEtiketi")}>
                 <Text style={[styles.btnOutlineText, { color: colors.warning }]}>
@@ -1153,13 +1163,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               </Text>
             ) : retention.anonymization.pending > 0 ? (
               <>
-                <Text style={[styles.intro, { color: colors.warning }]}>
-                  {isResearcher
-                    ? t("ayarlar.saklamaArastirma.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })
-                    : t("ayarlar.saklama.anonimBekleyen", { count: retention.anonymization.pending, gun: retention.anonymization.days })}
-                </Text>
+                <Text style={[styles.intro, { color: colors.warning }]}>{anonimUyarisi}</Text>
                 <TouchableOpacity style={[styles.btnOutline, { borderColor: colors.warning, minHeight: touch.min }]}
-                  disabled={retMesgul} onPress={() => retentionKaydet({ anonymize_acknowledge: true })}
+                  disabled={retMesgul} onPress={anonimlestirmeyiOnayla}
                   accessibilityRole="button"
                   accessibilityLabel={t("ayarlar.saklama.anonimOnayEtiketi")}>
                   <Text style={[styles.btnOutlineText, { color: colors.warning }]}>

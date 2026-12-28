@@ -7,7 +7,8 @@ import i18n from "@/i18n";
  */
 export interface DeletionWording {
   title: string;
-  question: string;
+  /** `name`: silinen kayıt (sahibiyle, `adVeSahip`) — BG12: neyin silindiği ve geri alınamayacağı yazar. */
+  question: (name: string) => string;
   done: string;
   failed: string;
   alreadyDeleted: string;
@@ -20,7 +21,7 @@ export interface DeletionWording {
 export function deletionWording({ petOwner, researcher }: { petOwner: boolean; researcher: boolean }): DeletionWording {
   if (researcher) {
     return {
-      title: i18n.t("hasta.silArastirma.baslik"), question: i18n.t("hasta.silArastirma.govde"), done: i18n.t("hasta.silArastirma.silindi"),
+      title: i18n.t("hasta.silArastirma.baslik"), question: (ad) => i18n.t("hasta.silArastirma.govde", { ad }), done: i18n.t("hasta.silArastirma.silindi"),
       failed: i18n.t("hasta.silArastirma.silinemedi"), alreadyDeleted: i18n.t("hasta.silArastirma.zatenSilinmis"),
       selectedTitle: i18n.t("hasta.silArastirma.seciliBaslik"),
       selectedQuestion: (count, not) => i18n.t("hasta.silArastirma.topluGovde", { count, not }),
@@ -30,7 +31,7 @@ export function deletionWording({ petOwner, researcher }: { petOwner: boolean; r
   }
   if (petOwner) {
     return {
-      title: i18n.t("hasta.silSahip.baslik"), question: i18n.t("hasta.silSahip.govde"), done: i18n.t("hasta.silSahip.silindi"),
+      title: i18n.t("hasta.silSahip.baslik"), question: (ad) => i18n.t("hasta.silSahip.govde", { ad }), done: i18n.t("hasta.silSahip.silindi"),
       failed: i18n.t("hasta.silSahip.silinemedi"), alreadyDeleted: i18n.t("hasta.silSahip.zatenSilinmis"),
       selectedTitle: i18n.t("hasta.silSahip.seciliBaslik"),
       selectedQuestion: (count, not) => i18n.t("hasta.silSahip.topluGovde", { count, not }),
@@ -39,7 +40,7 @@ export function deletionWording({ petOwner, researcher }: { petOwner: boolean; r
     };
   }
   return {
-    title: i18n.t("hasta.sil.baslik"), question: i18n.t("hasta.sil.govde"), done: i18n.t("hasta.sil.silindi"),
+    title: i18n.t("hasta.sil.baslik"), question: (ad) => i18n.t("hasta.sil.govde", { ad }), done: i18n.t("hasta.sil.silindi"),
     failed: i18n.t("hasta.sil.silinemedi"), alreadyDeleted: i18n.t("hasta.silme.zatenSilinmis"),
     selectedTitle: i18n.t("hasta.sil.seciliBaslik"),
     selectedQuestion: (count, not) => i18n.t("hasta.sil.topluGovde", { count, not }),

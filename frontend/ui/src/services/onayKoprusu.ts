@@ -19,6 +19,8 @@ export interface OnayIstegi {
   govde: string;
   /** Onay düğmesinin etiketi (yalnız `onay` türü); verilmezse "Onayla". */
   onayEtiketi?: string;
+  /** TG 3: geri alınamaz silme → onay düğmesi kırmızı. */
+  tehlikeli?: boolean;
   tur: OnayTuru;
 }
 

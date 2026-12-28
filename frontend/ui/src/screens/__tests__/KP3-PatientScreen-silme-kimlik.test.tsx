@@ -69,9 +69,9 @@ beforeEach(() => {
 describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
   afterEach(() => { mockProfil = "veterinarian"; });
   const PROFILLER = [
-    ["researcher", "Örneği Sil", "Bu örneği silmek istediğinizden emin misiniz?", "Örnek silindi.", "Seçili Örnekleri Sil", /^2 örnek kaydı KALICI/, "2 örnek silindi."],
-    ["pet_owner", "Hayvanı Sil", "Bu hayvanı silmek istediğinizden emin misiniz?", "Hayvan silindi.", "Seçili Hayvanları Sil", /^2 hayvan kaydı KALICI/, "2 hayvan silindi."],
-    ["veterinarian", "Hasta Sil", "Bu hastayı silmek istediğinizden emin misiniz?", "Hasta silindi.", "Seçili Hastaları Sil", /^2 hasta kaydı KALICI/, "2 hasta silindi."],
+    ["researcher", "Örneği Sil", "Fantom A adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Örnek silindi.", "Seçili Örnekleri Sil", /^2 örnek kaydı KALICI/, "2 örnek silindi."],
+    ["pet_owner", "Hayvanı Sil", "Fantom A adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Hayvan silindi.", "Seçili Hayvanları Sil", /^2 hayvan kaydı KALICI/, "2 hayvan silindi."],
+    ["veterinarian", "Hasta Sil", "Fantom A adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Hasta silindi.", "Seçili Hastaları Sil", /^2 hasta kaydı KALICI/, "2 hasta silindi."],
   ] as const;
 
   it.each(PROFILLER)("KRİTİK: %s — toplu silme", async (profil, _b, _s, _t, baslik, govde, sonuc) => {
@@ -81,7 +81,7 @@ describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
     await act(async () => { fireEvent.press(u.getByText(T("hasta.liste.sec"))); });
     await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-tumunu")); });
     await act(async () => { fireEvent.press(u.getByTestId("hasta-secim-cubugu-sil")); });
-    expect(mockConfirm).toHaveBeenCalledWith(baslik, expect.stringMatching(govde), T("ortak.sil"));
+    expect(mockConfirm).toHaveBeenCalledWith(baslik, expect.stringMatching(govde), T("ortak.sil"), { tehlikeli: true });
     expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
   });
 
@@ -102,7 +102,7 @@ describe("BG61 — silme penceresi ve iletileri profilin diliyle", () => {
     const u = await ekran([hasta("p1", "Fantom A", "v@x.com")]);
     await act(async () => { fireEvent.press(u.getByTestId("hasta-kart-p1")); });
     await act(async () => { fireEvent.press(u.getByTestId("hasta-sayfasi-sil")); });
-    expect(mockConfirm).toHaveBeenCalledWith(baslik, soru, T("ortak.sil"));
+    expect(mockConfirm).toHaveBeenCalledWith(baslik, soru, T("ortak.sil"), { tehlikeli: true });
     expect(mockToast).toHaveBeenLastCalledWith(sonuc, "success");
   });
 });

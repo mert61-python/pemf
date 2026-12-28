@@ -139,7 +139,7 @@ export function KayitliAyarim({ manuel, kartlariAl, seansSuruyor, baglantiYok, o
     });
   };
   const sil = async (s: Sablon) => {
-    if (!(await platformConfirm(t("kontrol.sablon.silBaslik"), t("kontrol.sablon.silGovde", { ad: s.ad }), t("ortak.sil")))) return;
+    if (!(await platformConfirm(t("kontrol.sablon.silBaslik"), t("kontrol.sablon.silGovde", { ad: s.ad }), t("ortak.sil"), { tehlikeli: true }))) return;
     await calistir(() => sablonApi.sil(s.kimlik), () => { void listele(); });
   };
 

@@ -51,6 +51,7 @@ function sahteYanit(veri: unknown, durum = 200) {
 }
 
 beforeEach(() => {
+  window.confirm = () => true; // BG11: işlem önce sorulur; sorunun kendisi SettingsScreen.BG11.maskingConfirm
   cagrilar = [];
   retentionGovde = JSON.parse(JSON.stringify(FIKSTUR.govde));
   (global as unknown as { fetch: unknown }).fetch = jest.fn((url: string, init?: RequestInit) => {

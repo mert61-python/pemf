@@ -197,7 +197,7 @@ export function AiHistoryScreen() {
       await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni());
       return;
     }
-    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"));
+    const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde"), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     setSilinen(id);
     const res = await apiPost<{ status?: string } | null>(
@@ -247,7 +247,7 @@ export function AiHistoryScreen() {
       await kimlikIste(i18n.t("ai.gecmis.eylemSilme"));
       return;
     }
-    const onay = await platformConfirm(i18n.t("ai.gecmis.gecmisiSilBaslik"), i18n.t("ai.gecmis.gecmisiSilGovde", { kapsamMetni }));
+    const onay = await platformConfirm(i18n.t("ai.gecmis.gecmisiSilBaslik"), i18n.t("ai.gecmis.gecmisiSilGovde", { kapsamMetni }), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     const res = await apiPost<{ status?: string; deleted?: number } | null>(
       "/ai/log/delete_all",
@@ -427,7 +427,7 @@ export function AiHistoryScreen() {
     }
     const kalan = secilen.length - kendi.length;
     const govde = i18n.t("ai.gecmis.secilenleriSilGovde", { count: kendi.length }) + (kalan > 0 ? ` ${i18n.t("ai.gecmis.secilenlerdenKalan", { count: kalan })}` : "");
-    if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde))) return;
+    if (!(await platformConfirm(i18n.t("ai.gecmis.secilenleriSilBaslik"), govde, i18n.t("ortak.sil"), { tehlikeli: true }))) return;
     setTopluSiliniyor(true);
     // Sunucuda toplu AI kaydı silme ucu YOK → kayıt başına (tekil uç, aynı kimlik kuralı); yarıda kalırsa kaç tanesinin gittiği SÖYLENİR.
     const silinen: number[] = [];

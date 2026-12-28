@@ -31,25 +31,28 @@ export function platformAlert(title: string, message: string) {
   }
 }
 
+/** `tehlikeli` (TG 3): geri alınamaz silme / maskeleme — onay düğmesi kırmızı çizilir. */
+export interface OnaySecenekleri { tehlikeli?: boolean }
+
 /** Web-güvenli onay diyaloğu. INC-A-69 (1): onay yalnız SORULDUĞU kipte geçerlidir — pencere açıkken tanıtım açıldı / kapandıysa yanıt
  *  ne olursa olsun `false` (yerli Alert dışarıdan kapatılamaz; örnek ekranın "Tümünü Sil" onayı gerçek hastaları silerdi). */
-export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla")): Promise<boolean> {
+export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla"), secenek: OnaySecenekleri = {}): Promise<boolean> {
   const nesil = tanitimGecidiNesli();
-  return (await onaySor(title, message, confirmLabel)) && nesil === tanitimGecidiNesli();
+  return (await onaySor(title, message, confirmLabel, secenek.tehlikeli === true)) && nesil === tanitimGecidiNesli();
 }
 
 /** Alert.alert çoklu-buton web'de tetiklenmez. YH-A4: web'de önce UYGULAMA İÇİ pencere (İptal / Esc → false); sağlayıcı takılı değilse
  *  window.confirm'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
-function onaySor(title: string, message: string, confirmLabel: string): Promise<boolean> {
+function onaySor(title: string, message: string, confirmLabel: string, tehlikeli: boolean): Promise<boolean> {
   if (Platform.OS === "web") {
-    const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay" });
+    const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", tehlikeli });
     if (icte) return icte;
     return Promise.resolve(typeof window !== "undefined" ? window.confirm(`${title}\n\n${message}`) : false);
   }
   return new Promise((resolve) => {
     Alert.alert(title, message, [
       { text: i18n.t("ortak.iptal"), style: "cancel", onPress: () => resolve(false) },
-      { text: confirmLabel, style: "destructive", onPress: () => resolve(true) },
+      { text: confirmLabel, style: tehlikeli ? "destructive" : "default", onPress: () => resolve(true) },
     ]);
   });
 }

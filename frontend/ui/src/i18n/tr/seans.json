@@ -126,7 +126,7 @@
     "kaydiSec": "Kaydı seç",
     "kaydiSilBaslik": "Kaydı Sil",
     "kaydiSilEtiketi": "{{ad}} kaydını sil",
-    "kaydiSilSorusu": "Bu seans kaydını silmek istediğinizden emin misiniz?",
+    "kaydiSilSorusu": "{{kayit}} seans kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "kayit": "Kayıt",
     "kayitYok": "Geçmiş seans kaydı bulunamadı.",
     "notDuzenle": "Not",

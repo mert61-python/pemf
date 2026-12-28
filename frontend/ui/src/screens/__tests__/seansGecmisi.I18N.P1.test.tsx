@@ -200,7 +200,7 @@ describe("TreatmentHistoryScreen", () => {
     await act(async () => {
       fireEvent.press(u.getByLabelText("Tekir kaydını sil"));
     });
-    expect(platformConfirm).toHaveBeenLastCalledWith("Kaydı Sil", "Bu seans kaydını silmek istediğinizden emin misiniz?", "Sil");
+    expect(platformConfirm).toHaveBeenLastCalledWith("Kaydı Sil", "Tekir · 01.10.2026 10:00 seans kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.", "Sil", { tehlikeli: true });
     expect(mockApiPost).not.toHaveBeenCalled();
     u.unmount();
     await enYap();
@@ -209,7 +209,7 @@ describe("TreatmentHistoryScreen", () => {
     await act(async () => {
       fireEvent.press(u.getByLabelText("Delete the record of Tekir"));
     });
-    expect(platformConfirm).toHaveBeenLastCalledWith("Delete Record", "Are you sure you want to delete this session record?", "Delete");
+    expect(platformConfirm).toHaveBeenLastCalledWith("Delete Record", "This session record will be PERMANENTLY deleted: Tekir · 01/10/2026 10:00. This cannot be undone.", "Delete", { tehlikeli: true });
     expect(mockApiPost).not.toHaveBeenCalled();
   });
 

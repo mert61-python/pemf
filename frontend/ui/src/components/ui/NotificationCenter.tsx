@@ -40,7 +40,7 @@ export function NotificationCenter({ maxVisible = 20, compact = false }: Props) 
   // DÜŞÜK fix: "Temizle" tüm bildirim geçmişini geri-DÖNÜLEMEZ siler (yanlış-dokunuşla tıbbi uyarı geçmişi
   // kaybolur) → onay iste.
   const handleClear = async () => {
-    if (await platformConfirm(t("kabuk.bildirim.temizleBaslik"), t("kabuk.bildirim.temizleGovde"), t("ortak.temizle"))) {
+    if (await platformConfirm(t("kabuk.bildirim.temizleBaslik"), t("kabuk.bildirim.temizleGovde"), t("ortak.temizle"), { tehlikeli: true })) {
       clearNotifications();
     }
   };

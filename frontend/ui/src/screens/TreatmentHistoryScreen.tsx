@@ -347,7 +347,7 @@ export function TreatmentHistoryScreen() {
     const ok = await platformConfirm(
       t("seans.gecmis.topluSilBaslik"),
       t("seans.gecmis.topluSilGovde", { adet: kimlikler.length, not: silinmeyecekNotu(secilenler.length - kimlikler.length, cihazDisi) }),
-      t("ortak.sil"),
+      t("ortak.sil"), { tehlikeli: true },
     );
     if (!ok) return;
     setSiliniyor(true);
@@ -781,7 +781,8 @@ function SessionRow({
   const handleDelete = async () => {
     setDigerAcik(false);
     if (silmeEngeli) { showToast(silmeEngeli, "error"); return; }   // D2.72 · Y92 (karar üst bileşende, tek kaynak)
-    const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu"), t("ortak.sil"));
+    const kayit = [ad, sahip, seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
+    const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu", { kayit }), t("ortak.sil"), { tehlikeli: true });
     if (!ok) return;
     // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi artık 404 (eskiden 'success'). "Zaten silinmiş" bir HATA değildir —
     // başka bir cihaz/hekim az önce silmiş olabilir: söylenir ve liste yenilenir. Diğer hatalarda sunucunun gerekçesi.

@@ -185,7 +185,7 @@
   },
   "sil": {
     "baslik": "Hasta Sil",
-    "govde": "Bu hastayı silmek istediğinizden emin misiniz?",
+    "govde": "{{ad}} adlı hastanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "hepsiniSil": "Hepsini Sil",
     "kismenSilindi": "{{n}}/{{toplam}} hasta silindi.",
     "seciliBaslik": "Seçili Hastaları Sil",
@@ -205,7 +205,7 @@
   },
   "silArastirma": {
     "baslik": "Örneği Sil",
-    "govde": "Bu örneği silmek istediğinizden emin misiniz?",
+    "govde": "{{ad}} adlı örneğin kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "kismenSilindi": "{{n}}/{{toplam}} örnek silindi.",
     "seciliBaslik": "Seçili Örnekleri Sil",
     "silindi": "Örnek silindi.",
@@ -218,7 +218,7 @@
   },
   "silSahip": {
     "baslik": "Hayvanı Sil",
-    "govde": "Bu hayvanı silmek istediğinizden emin misiniz?",
+    "govde": "{{ad}} adlı hayvanın kaydı KALICI olarak silinecek. Bu işlem geri alınamaz.",
     "kismenSilindi": "{{n}}/{{toplam}} hayvan silindi.",
     "seciliBaslik": "Seçili Hayvanları Sil",
     "silindi": "Hayvan silindi.",

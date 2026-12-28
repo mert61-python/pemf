@@ -66,7 +66,7 @@ describe("INC-D-69 (6) — 'Geçmişi Sil' ipucu gerçek kapsamı söyler", () =
     // Sahipsizlerin silinmediği kapsamda ipucu "sahipsiz kayıtlar dahil" DEMEZ.
     if (!sahipsizSilinir) expect(u.queryByText(/sahipsiz kayıtlar dahil/i)).toBeNull();
     await act(async () => { fireEvent.press(u.getByTestId("ai-gecmisi-sil")); });
-    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovde", { kapsamMetni })]);
+    expect(mockOnay.mock.calls[0]).toEqual([T("ai.gecmis.gecmisiSilBaslik"), T("ai.gecmis.gecmisiSilGovde", { kapsamMetni }), T("ortak.sil"), { tehlikeli: true }]);
   });
 
   it("KRİTİK: ipucunun sabit bölümü 'sahipsiz / unowned' vaat etmez (TR + EN) — kapsamı yalnız `kapsamMetni` söyler", () => {
