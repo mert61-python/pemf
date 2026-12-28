@@ -1079,7 +1079,7 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `errno` | 0.3.14 | MIT OR Apache-2.0 |
 | `fastrand` | 2.5.0 | Apache-2.0 OR MIT |
 | `fdeflate` | 0.3.7 | MIT OR Apache-2.0 |
-| `field-offset` | 0.3.6 | MIT OR Apache-2.0 |
+| `field-offset` | 0.3.8 | MIT OR Apache-2.0 |
 | `find-msvc-tools` | 0.1.9 | MIT OR Apache-2.0 |
 | `flate2` | 1.1.9 | MIT OR Apache-2.0 |
 | `fnv` | 1.0.7 | Apache-2.0 / MIT |
