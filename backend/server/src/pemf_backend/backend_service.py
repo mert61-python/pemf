@@ -1094,9 +1094,8 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
         )
 
 
-_HOTSPOT_HALA_ACILIYOR = (
-    "Hotspot: cihaz Wi-Fi'si hâlâ açılıyor (Windows isteği sürüyor; bekçi 3 dakikada bir yeniden dener)."
-)
+def _hotspot_hala_aciliyor(logger: logging.Logger) -> None:
+    logger.info("Hotspot: cihaz Wi-Fi'si hâlâ açılıyor (Windows isteği sürüyor; bekçi 3 dakikada bir yeniden dener).")
 
 
 def _start_hotspot_safe(logger: logging.Logger) -> None:
@@ -1149,7 +1148,7 @@ def _start_hotspot_safe(logger: logging.Logger) -> None:
             if kod == 0:
                 logger.info("Hotspot: PEMF-Gateway hazır (ESP bobinleri bağlanabilir).")
             elif kod == hotspot_opening.STILL_OPENING_EXIT:
-                logger.info(_HOTSPOT_HALA_ACILIYOR)
+                _hotspot_hala_aciliyor(logger)
             else:
                 # ÇÖKERTME YOK: hotspot yoksa STM bobinleri (1-5) ve tüm arayüz çalışmaya devam eder.
                 logger.warning(
@@ -1158,7 +1157,7 @@ def _start_hotspot_safe(logger: logging.Logger) -> None:
         except subprocess.TimeoutExpired:
             # Y782: betik kendi süresini de aştı — Windows isteği sürer, bekçi yeniden dener
             kod = hotspot_opening.STILL_OPENING_EXIT
-            logger.info(_HOTSPOT_HALA_ACILIYOR)
+            _hotspot_hala_aciliyor(logger)
         except Exception:
             logger.exception("Hotspot başlatma hatası (non-fatal).")
         finally:

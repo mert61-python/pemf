@@ -73,7 +73,8 @@ def test_the_cleanup_runs_between_real_tests(tmp_path):
             "-c",
             str(kok() / "pyproject.toml"),
         ]
-        + [f"--rootdir={kok()}", f"--basetemp={tmp_path / 'bt'}", str(f)],
+        # `--confcutdir`: üst klasörler taranmaz (%TEMP%'te o anda silinen bir klasör toplamayı düşürüyordu).
+        + [f"--rootdir={kok()}", f"--confcutdir={tmp_path}", f"--basetemp={tmp_path / 'bt'}", str(f)],
         cwd=kok(),
         env={**env, "PYTHONPATH": str(Path(plugin.__file__).parents[1])},
         capture_output=True,

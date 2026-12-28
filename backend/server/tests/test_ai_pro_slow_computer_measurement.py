@@ -335,6 +335,21 @@ def test_the_duration_is_written_to_the_log_but_not_every_time(times, clock, cap
     assert caplog.records[-1].levelno == logging.INFO, "hazırlıkta sınır yok"
 
 
+@pytest.mark.parametrize(
+    "found, fresh, slow, late",
+    [
+        (True, False, True, True),
+        (False, False, True, False),  # hedef yok: neden hedef kaybı
+        (True, True, True, False),  # yavaş ama konum hâlâ taze: sürüş durmaz
+        (True, False, False, False),  # konum başka nedenle bayat (kare geç geldi): bilgisayar suçlanmaz
+    ],
+)
+def test_only_a_found_target_measured_too_late_is_blamed_on_the_computer(ns, monkeypatch, found, fresh, slow, late):
+    monkeypatch.setattr(ns.air, "_konum_taze_mi", lambda _t: fresh)
+    monkeypatch.setattr(ns.air._olcum_suresi, "too_slow", lambda: slow)
+    assert ns.air._gec_olculdu(found, 0.0) is late
+
+
 @pytest.fixture()
 def providers(monkeypatch):
     """Sağlayıcılar gerçek; hat, işaret araması ve kısa ölçüm kararı elde."""

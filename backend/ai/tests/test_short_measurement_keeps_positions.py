@@ -84,21 +84,18 @@ def test_short_plate_measurement_does_not_accept_more(tmp_path, name):
 def test_short_plate_measurement_builds_one_grid_and_skips_the_well_model(tmp_path, monkeypatch):
     from pemf_ai.inference_petri_dish.petri_cv_v2 import plate_grid
 
-    grids, eccs = [], []
+    grids, eccs, model_runs = [], [], []
     real_grid, real_ecc = plate_grid.detect_plate_wells, plate_grid.cv2.findTransformECC
 
     def _ecc(template, target, warp, motion, criteria, *a):
         eccs.append((max(target.shape), criteria[1]))
         return real_ecc(template, target, warp, motion, criteria, *a)
 
-    def _no_model(*_a, **_k):
-        raise AssertionError("kısa ölçümde kuyu modeli koşmaz")
-
     monkeypatch.setattr(plate_grid, "detect_plate_wells", lambda *a, **k: grids.append(1) or real_grid(*a, **k))
     monkeypatch.setattr(plate_grid.cv2, "findTransformECC", _ecc)
-    monkeypatch.setattr(plate_grid, "_yolo_candidates", _no_model)
+    monkeypatch.setattr(plate_grid, "_yolo_candidates", lambda *_a: model_runs.append(1) or [])
     result, _ = _short(_hat(tmp_path)).process_image(fy.kare(fy.DOGRU[1]))
-    assert result.success, result.error
+    assert result.success and model_runs == [], (result.error, model_runs)
     # tek varsayım hizalanır (düz başlangıçta iki adım: afin + perspektif); 500 px / 50 yineleme ölçülmüş süre — doğruluk dengesi
     assert len(grids) == 1 and 1 <= len(eccs) <= 2, (grids, eccs)
     assert all(size <= 501 and rounds == 50 for size, rounds in eccs), eccs

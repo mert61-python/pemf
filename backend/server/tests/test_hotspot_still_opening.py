@@ -38,8 +38,10 @@ def machine(tmp_path):
 
 
 @ps51
-def test_running_out_of_time_is_reported_as_still_opening(machine):
-    machine.sureleri_kisalt(WinRtBeklemeMs=500, ToplamButceMs=1200)
+@pytest.mark.parametrize("times", [{"ToplamButceMs": 1200}, {}], ids=["total_time", "every_try"])
+def test_running_out_of_time_is_reported_as_still_opening(machine, times):
+    """Toplam süre doldu ya da dört denemenin hiçbiri süresinde bitmedi: Windows'un isteği sürüyor."""
+    machine.sureleri_kisalt(WinRtBeklemeMs=500, **times)
     env = {"SAHTE_BASLAT_ASILI": "99", "SAHTE_NETSH_DUSER": "start"}
     _, log, ap = machine.kos("yok", ap=NETWORK, ortam_ek=env)
     assert ap["durum"] == "Off" and machine.cikis == STILL_OPENING, (machine.cikis, log[-500:])

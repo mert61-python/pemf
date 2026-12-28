@@ -17376,6 +17376,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "Y782: AI Pro konum ölçümünün süresi — kullanıcı metni yok (yalnız günlük satırı)"
+  },
+  "backend/server/src/pemf_backend/network/hotspot_opening.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y782: cihaz Wi-Fi açılış durumu kodları — kullanıcı metni yok (kodu arayüz çevirir)"
   }
  }
 }

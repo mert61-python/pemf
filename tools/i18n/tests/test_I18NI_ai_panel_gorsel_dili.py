@@ -41,7 +41,7 @@ def _sahte_boru_sinifi(kayit: dict, anahtarlar, sonuc_sinifi):
             pass
 
         def process_image(self, img, **kw):
-            return sonuc_sinifi(), {}
+            return sonuc_sinifi(), {"img_und": img}
 
         def render_panels(self, ctx, result, lang="tr"):
             kayit["lang"] = lang
