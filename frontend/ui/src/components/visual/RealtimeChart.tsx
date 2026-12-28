@@ -162,8 +162,9 @@ export function RealtimeChart({
       ctx.fillStyle = colors.textMuted; // BG23: önceki koyu gri zemine göre ancak 2,6 : 1 okunuyordu
       ctx.font = "14px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(t("kabuk.grafik.veriBekleniyor"), W / 2, emptyHint ? H / 2 - 10 : H / 2);
-      if (emptyHint) ctx.fillText(emptyHint, W / 2, H / 2 + 12);
+      const maxText = W - 16; // dar telefonda (260 px tuval) İngilizce satır kenardan taşıyordu
+      ctx.fillText(t("kabuk.grafik.veriBekleniyor"), W / 2, emptyHint ? H / 2 - 10 : H / 2, maxText);
+      if (emptyHint) ctx.fillText(emptyHint, W / 2, H / 2 + 12, maxText);
       return;
     }
 
@@ -372,8 +373,8 @@ export function RealtimeChart({
 
 /** React Native (APK/iOS) için react-native-svg tabanlı grafik — son ~120 nokta downsample. */
 function NativeRealtimeChart({
-  history, visibleCoils, showMagnetic = true, showTemp = true, width = 800, height = 300, pencere, emptyHint,
-}: Props) {
+  history, visibleCoils, showMagnetic, showTemp, width, height, pencere, emptyHint,
+}: Props & Required<Pick<Props, "showMagnetic" | "showTemp" | "width" | "height">>) {
   const { t } = useTranslation();
   const PAD = hesaplaPad(width, showTemp);
   const { genislik: plotW, yukseklik: plotH } = cizimAlani(width, height, PAD);

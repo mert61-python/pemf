@@ -39,6 +39,7 @@ export function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const guardTeardown = useTeardownGuard();
   const isMobile = isCompact;
+  const cardWrap = [styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet, isMobile && styles.cardWrapperStacked];
   // Masaüstü client'ın kurduğu profiller (?profiles). null → tüm modlar (mobil / bilgi yok).
   const installed = installedModes();
   const showMode = (m: "pet_owner" | "veterinarian" | "researcher") => !installed || installed.has(m);
@@ -111,7 +112,7 @@ export function WelcomeScreen() {
 
         <View style={[styles.cardsContainer, { flexDirection: isMobile ? 'column' : 'row' }]}>
           {showMode("pet_owner") && (
-          <FadeInView delay={90} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+          <FadeInView delay={90} style={cardWrap}>
             <TouchableOpacity
               onPress={() => setUserMode('pet_owner')}
               accessibilityRole="button"
@@ -130,7 +131,7 @@ export function WelcomeScreen() {
           )}
 
           {showMode("veterinarian") && (
-          <FadeInView delay={170} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+          <FadeInView delay={170} style={cardWrap}>
             <TouchableOpacity
               onPress={() => setUserMode('veterinarian')}
               accessibilityRole="button"
@@ -149,7 +150,7 @@ export function WelcomeScreen() {
           )}
 
           {showMode("researcher") && (
-            <FadeInView delay={250} style={[styles.cardWrapper, layout === "tablet" && styles.cardWrapperTablet]}>
+            <FadeInView delay={250} style={cardWrap}>
               <TouchableOpacity
                 onPress={() => setUserMode('researcher')}
                 accessibilityRole="button"
@@ -286,6 +287,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardWrapperTablet: { flexBasis: "47%", maxWidth: rs(380) },
+  // Alt alta dizilimde flexBasis YÜKSEKLİKTİR: kart 280'e kısılıp uzun metinde sonraki kartın altında kalıyordu (320 px).
+  cardWrapperStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
   card: {
     alignItems: 'center',
     padding: spacing.xxl,

@@ -56,6 +56,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
 }) {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const sessionEmail = session?.email ?? "";
   // Sağlayıcı yoksa (ör. AppShell'i tek başına render eden testler) çip HİÇ çizilmez —
   // uygulamayı çökertmek yerine görünmez olur. Kayıt yazan tüketiciler `useOperator` kullanır
   // ve orada sağlayıcı ZORUNLUDUR (bkz. OperatorContext).
@@ -129,7 +130,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
   // Y113: kimlik veritabanı okunamıyorsa çip "Operatör seçin" DEMEZ (liste okunamıyor, seçmek imkânsız) — arızayı adlandırır;
   // dokununca açılan pencere arızayı ve çareyi tam metinle söyler.
   const etiket = active?.display_name
-    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? t("hesap.operator.operatorSecin") : (session?.email || "")));
+    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? t("hesap.operator.operatorSecin") : sessionEmail));
   const TERIM = terimler(t);
   const terim = TERIM[(kip && kip in TERIM ? kip : "veterinarian") as Kip];
   // SG.G7: Ev Sahibi + tek kullanıcılı cihaz → pencere yalnız hesap bilgisi (çok-hekimli klinik kavramı gösterilmez). Cihazda
@@ -180,7 +181,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, dar = false }: {
             ) : kayitKipi ? (
               <>
                 <Text style={styles.not} testID="operator-aciklama">
-                  {eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: session?.email ?? "" }) : t("hesap.operator.kayitAciklama", { email: session?.email ?? "", cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
+                  {eskiPinGerek ? t("hesap.operator.pinDegistirAciklama", { email: sessionEmail }) : t("hesap.operator.kayitAciklama", { email: sessionEmail, cogulIle: terim.cogulIle, cogul: terim.cogul, tekil: terim.tekil, dakika })}
                 </Text>
                 <TextInput style={styles.girisAd} value={ad} onChangeText={setAd}
                   placeholder={t("hesap.operator.gorunenAdYer")} placeholderTextColor={colors.textSubtle}
