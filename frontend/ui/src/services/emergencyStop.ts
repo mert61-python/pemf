@@ -73,12 +73,11 @@ export async function performEmergencyStop(kaynak?: "exit"): Promise<{
   // SONRA kartın yanıtını ≤ 0,25 sn bekliyor (NACK'li / yanıtsız kartta tam süre). Adımlar sırayla `await` edildiğinde 2. adım ve
   // `stop_all_coils` bu RAPOR beklemesi kadar (×2) GEÇ gidiyordu. Yedek STOP'lar artık 1. adımın yanıtını BEKLEMEDEN gider;
   // `/session/stop` 1./2. adımdan SONRA kalır (seans kaydı "acil-durdurma" olarak kapanır — E-stop ile yarışmaz).
-  const yol = kaynak ? `/hardware/emergency_stop?source=${kaynak}` : "/hardware/emergency_stop";
-  const adim1 = adim1Bridge(yol);
+  const adim1 = adim1Bridge(kaynak ? "/hardware/emergency_stop?source=exit" : "/hardware/emergency_stop");
   const adim2 = (async () => {
     try {
       const r = await apiPost<EmergencyStopResponse | null>(
-        yol, {}, null, { silent: true, durdurma: true }); // D3I-A1.3 · Y8: düz-HTTP kapısına bağlanmaz
+        kaynak ? "/hardware/emergency_stop?source=exit" : "/hardware/emergency_stop", {}, null, { silent: true, durdurma: true }); // D3I-A1.3 · Y8: düz-HTTP kapısına bağlanmaz
       if (r?.confirmed === true) teyitli = true;
       if (r?.stmKartYaniti === "red") kartRed = true;
       calismaBilgisi(r);

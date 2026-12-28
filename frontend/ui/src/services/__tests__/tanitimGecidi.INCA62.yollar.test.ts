@@ -36,7 +36,7 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "DELETE /auth/desktop-session": "GERCEK", "POST /auth/desktop-session": "GERCEK", "HAM /auth/exchange": "GERCEK",
   "POST /operators/lock": "GERCEK", "POST /operators/verify": "GERCEK", "POST /settings/arayuz-dili": "GERCEK", "POST /client/error": "GERCEK",
   // Gerçek durdurma / bırakma: tanıtımdan ÖNCE başlamış iş durdurulabilir kalır
-  "POST /hardware/emergency_stop": "GERCEK", "POST /ai/pro/hazirlik/durdur": "GERCEK", "POST /ikiz/kamera/durdur": "GERCEK",
+  "POST /hardware/emergency_stop": "GERCEK", "POST /hardware/emergency_stop?source=exit": "GERCEK", "POST /ai/pro/hazirlik/durdur": "GERCEK", "POST /ikiz/kamera/durdur": "GERCEK",
   "POST /moduller/durdur": "GERCEK", "POST /moduller/birak": "GERCEK",
   // Sahte kart + örnek kayıt
   "POST /session/start": ["SAHTE", { patient_name: "Pamuk", duration_minutes: 5 }], "POST /session/notes": "SAHTE",

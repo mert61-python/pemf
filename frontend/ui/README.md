@@ -30,6 +30,7 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 | `app/` | expo-router girişi (`_layout.tsx`, `index.tsx`) |
 | `android/` | **Tam native Android projesi** — APK build kökü (`build.gradle`, `gradlew`, `app/`) |
 | `modules/` | Yerel Android modülleri: `apk-installer` (uygulama içi güncelleme kurulumu) · `session-watch` (seans sürerken telefon kilitliyken de haber; ayar kapalı gelir). Değişince APK yeniden derlenir |
+| `babel.config.js` | Derleme kuralı: ekranlarda yazılan `accessibilityState` web'de `aria-*` olur (`src/utils/ariaState.ts`); elle `aria-*` yazılmaz |
 | `scripts/postexport-web.js` | `export:web` sonrası web bundle'ı backend'e uygun hale getirir |
 
 ## Komutlar (geliştirme)
