@@ -222,7 +222,8 @@ it("KRİTİK SIRA (BG38 hekim eşi): fotoğraf değerlendirmesi sürerken canlı
   await act(async () => { fireEvent.press(u.getByRole("button", { name: "Değerlendir" })); });
   expect(fetchMock).toHaveBeenCalledTimes(1);
   u.unmount();
-  u = await canliAc(/^Termal/);
+  u = render(<AiHubScreen />); // değerlendirmesi süren modül açık gelir
+  await act(async () => { fireEvent.press(u.getByRole("button", { name: "Canlı Kamera" })); });
   await ilerle(1100);
   await ilerle(1100);
   expect(fetchMock).toHaveBeenCalledTimes(1);

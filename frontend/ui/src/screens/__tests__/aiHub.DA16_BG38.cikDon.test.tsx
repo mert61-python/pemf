@@ -4,7 +4,8 @@
  * görünüyordu; yeniden basınca aynı fotoğraf için İKİNCİ kayıt açılıyordu. Sonuç dururken rapor düğmesi de kayboluyordu (K-b51 PUI-3).
  * SÖZLEŞME: değerlendirme ekrandan bağımsız sürer; dönen ekran gerçek süreyle "sürüyor"u, bitmişse sonucu + rapor düğmesini bulur; tek
  * istek, tek kayıt. Hata bir kez söylenir. Hasta değişince yeni ekrana BAĞLANMAZ, kayıt başladığı hastaya yazılır (Y87).
- * Hekim eşi (DA2): Termal, Retikülosit (+ Yüz Ağrısı, Segmentasyon — aynı bileşen), Kedi Sesi ve Hastalık modüllerinde AYNEN.
+ * Hekim eşi (DA2): Termal, Retikülosit (+ Yüz Ağrısı, Segmentasyon — aynı bileşen), Kedi Sesi ve Hastalık modüllerinde AYNEN; dönen
+ * ekranda o modül AÇIK gelir (kapalı gelince ne "sürüyor" ne sonuç görünüyordu — gerçek sayfada ölçüldü).
  */
 let mockMode: "veterinarian" | "researcher" | "pet_owner" = "pet_owner";
 let mockAd = "Pamuk";
@@ -343,11 +344,14 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     await act(async () => { fireEvent.press(u.getAllByLabelText(T(ad))[0]); });
     await bosalt();
   };
-  /** Ekrandan çık, dön, modülü yeniden aç. */
-  const cikDon = async (u: ReturnType<typeof render>, ad: string) => { const y = await kapatAc(u); await modulAc(y, ad); return y; };
+  const acikMi = (u: ReturnType<typeof render>, ad: string) => u.getAllByLabelText(T(ad))[0].props.accessibilityState.expanded;
+  /** Ekrana dön: modüle DOKUNULMADAN açık gelmeli. */
+  const don = async (ad: string) => { const y = ciz(); await bosalt(); expect(acikMi(y, ad)).toBe(true); return y; };
+  const cikDon = (u: ReturnType<typeof render>, ad: string) => { u.unmount(); return don(ad); };
   const kaydeden = () => kayitlar().map((k) => [k.module_id, k.patient_id]);
 
   const TERMAL = { status: "success", prediction: "healthy", prob: 0.91, image_base64: "U09OVUM=" };
+  const AGRI = { status: "success", fgs_total: 2, detected: true, image_base64: "U09OVUM=" };
   const RETIK = { status: "success", count: 12, image_base64: "U09OVUM=" };
   const goruntuSec = async (u: ReturnType<typeof render>, uri = "file:///kare.jpg") => {
     (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({ canceled: false, assets: [{ uri }] });
@@ -358,6 +362,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
   const sonucVar = (u: ReturnType<typeof render>) => JSON.stringify(u.toJSON()).includes("U09OVUM=");
 
   describe.each([
+    ["ai.modul.yuzAgrisi.ad", "/ai/vision/landmark", AGRI, "landmark"],
     ["ai.modul.termal.ad", "/ai/vision/thermal", TERMAL, "thermal"],
     ["ai.modul.retikulosit.ad", "/ai/vision/reticulocytes", RETIK, "reticulocytes"],
   ] as const)("%s", (ad, yol, veri, kimlik) => {
@@ -392,9 +397,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bas(u, T("ai.fgs.analiziBaslat"));
       u.unmount();
       await cevapla(veri);
-      u = ciz();
-      await bosalt();
-      await modulAc(u, ad);
+      u = await don(ad);
       expect(sonucVar(u)).toBe(true);
       expect(u.queryByTestId("analiz-bekleme")).toBeNull();
       expect(postlar(yol)).toHaveLength(1);
@@ -410,9 +413,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bas(u, T("ai.fgs.analiziBaslat"));
       u.unmount();
       await cevapla({ detail: "Görüntü okunamadı, yeniden çekin." }, 422);
-      u = ciz();
-      await bosalt();
-      await modulAc(u, ad);
+      u = await don(ad);
       expect(u.queryAllByText(/Görüntü okunamadı/).length).toBeGreaterThan(0);
       mockYanitlar[yol] = () => yanit(veri);
       await bas(u, T("ai.hataKutusu.tekrarDene"));
@@ -432,11 +433,30 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
     await goruntuSec(u);
     await bas(u, T("ai.fgs.analiziBaslat"));
     mockHastaNo += 500;
-    u = await cikDon(u, "ai.modul.termal.ad");
+    u = await kapatAc(u);
+    expect(acikMi(u, "ai.modul.termal.ad")).toBe(false); // önceki hastanın modülü yeni hastada açılmaz
+    await modulAc(u, "ai.modul.termal.ad");
     expect(u.queryByText(SURUYOR())).toBeNull();
     await cevapla(TERMAL);
     expect(sonucVar(u)).toBe(false);
     expect(kaydeden()).toEqual([["thermal", ilk]]);
+  });
+
+  it("Gelişmiş bölümündeki modül de (Segmentasyon) dönünce açık gelir; sonuç görüldükten sonra yeniden çık-dön: hepsi kapalı", async () => {
+    const AD = "ai.modul.segmentasyon.ad";
+    const cevapla = bekleyen("/ai/vision/segmentation");
+    let u = ciz();
+    await bosalt();
+    await act(async () => { fireEvent.press(u.getByTestId("gelismis-moduller")); });
+    await modulAc(u, AD);
+    await goruntuSec(u);
+    await bas(u, T("ai.fgs.analiziBaslat"));
+    u = await cikDon(u, AD);
+    expect(u.getAllByRole("button", { expanded: true })).toHaveLength(2); // yalnız Gelişmiş + Segmentasyon
+    await cevapla({ status: "success", image_base64: "U09OVUM=" });
+    expect(sonucVar(u)).toBe(true);
+    u = await kapatAc(u);
+    expect(u.queryAllByRole("button", { expanded: true })).toHaveLength(0);
   });
 
   describe("Kedi Sesi", () => {
@@ -497,9 +517,7 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bas(u, T("ai.ses.analiziBaslat"));
       u.unmount();
       await cevapla({ detail: "Ses okunamadı." }, 422);
-      u = ciz();
-      await bosalt();
-      await modulAc(u, AD);
+      u = await don(AD);
       expect(u.queryAllByText(/Ses okunamadı/).length).toBeGreaterThan(0);
       expect(u.queryByText("🎵 a.m4a")).not.toBeNull();
     });
@@ -541,17 +559,13 @@ describe("BG38 hekim eşi — modül kapanıp açılınca süren değerlendirme 
       await bas(u, T("ai.hastalik.teshisiBaslat"));
       u.unmount();
       await cevapla(SONUC);
-      u = ciz();
-      await bosalt();
-      await modulAc(u, AD);
+      u = await don(AD);
       expect(JSON.stringify(u.toJSON())).toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
       cevapla = bekleyen("/ai/disease");
       await bas(u, T("ai.hastalik.teshisiBaslat"));
       u.unmount();
       await cevapla({ detail: "Sunucu hatası" }, 500);
-      u = ciz();
-      await bosalt();
-      await modulAc(u, AD);
+      u = await don(AD);
       expect(u.queryByText(T("ai.hastalik.teshisiBaslat"))).not.toBeNull();
       expect(JSON.stringify(u.toJSON())).not.toContain(T("ai.hastalik.sonuc.sinirliBelirti", { n: 2 }));
       expect(kayitlar()).toHaveLength(1);

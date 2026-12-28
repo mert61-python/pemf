@@ -14,6 +14,8 @@ interface Ucus<S> { bas: number; iptal: AbortController; son: Promise<S> }
 const ucuslar = new Map<string, Ucus<any>>();
 /** Hasta / profil değişti: süren değerlendirmeler yeni ekrana BAĞLANMAZ (iptal edilmez, kaydı başladığı hastaya yazılır). */
 export const ucuslariUnut = (): void => ucuslar.clear();
+/** Süren ya da bitip henüz GÖSTERİLMEMİŞ değerlendirme var mı (dönen ekran o modülü açık getirir). */
+export const ucusVar = (anahtar: string): boolean => ucuslar.has(anahtar);
 
 export function useAnalizUcusu<S>(anahtar: string, bitti: (sonuc: S) => void) {
   const [ucus, setUcus] = useState<Ucus<S> | null>(() => ucuslar.get(anahtar) ?? null);

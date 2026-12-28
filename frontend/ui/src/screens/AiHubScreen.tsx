@@ -30,7 +30,7 @@ import {
 import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
 import { useToast } from "@/components/ui/ToastProvider";
 import { aranacakNumara } from "@/utils/telefonNumarasi";
-import { ucuslariUnut, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
+import { ucuslariUnut, ucusVar, useAnalizUcusu } from "@/hooks/useAnalizUcusu";
 import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analizKaydi";
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/raporKlasoru";
 import { cihazKamerasiVar, shrinkForUpload, useGorselSecimi, type SecilenGorsel } from "@/hooks/useGorselSecimi";
@@ -75,6 +75,11 @@ import i18n from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 
 type AiModule = "disease" | "landmark" | "segmentation" | "thermal" | "reticulocytes" | "em_fantom" | "em_petri" | "kidney_rna" | "kidney_disease" | "cat_sound" | "kidney_ct" | "histopath" | "cat_organ" | "cell_scratch";
+/** Değerlendirmesi ekrandan bağımsız süren modüller ve uçuş anahtarları (`useAnalizUcusu`). */
+const UCUSLU_MODULLER: readonly (readonly [AiModule, string])[] = [
+  ["landmark", "/vision/landmark"], ["segmentation", "/vision/segmentation"], ["thermal", "/vision/thermal"],
+  ["reticulocytes", "/vision/reticulocytes"], ["cat_sound", "cat_sound"], ["disease", "disease"],
+];
 
 // D1.E09 (İG-5.31): model nokta görünürlüğünü bildirmiyor → örtülü yüzde skor yanıltıcı olabilir. TEK KAYNAK: hekim/araştırma
 // kartı ve hayvan sahibi kartı aynı metni gösterir (1-D inceleme i3-F-2: sahip kartında uyarı yoktu).
@@ -329,24 +334,6 @@ export function AiHubScreen() {
   if (!hakYukleniyor) hakBilindiRef.current = !hakDogrulanamadi;
   const eklentiYok = hakBilindiRef.current && !research;
   const [upgradeFor, setUpgradeFor] = useState<UpgradeFeature | null>(null);
-  // ⚠️ ÇOKLU AÇIK MODÜL (saha bildirimi 2026-08-12). Eskiden `activeModule` TEK bir modül
-  // tutuyordu: ikinci modüle dokunulduğunda birincinin gövdesi KAPANIYOR, geriye yalnız başlığı
-  // kalıyordu. Oysa akış karşılaştırmalı: hekim FGS skorunu görürken ses analizini de açıp iki
-  // sonuca BİRLİKTE bakmak istiyor (araştırma modunda da aynısı). Küme → istenen kadar modül
-  // açık kalır ve sayfa aşağı doğru uzar. Kapatma yine aynı: açık bir modüle dokunmak kapatır.
-  const [acikModuller, setAcikModuller] = useState<Set<AiModule>>(() => new Set());
-  const [gelismisAcik, setGelismisAcik] = useState(false);
-
-  /** Modülü aç/kapat — küme KOPYALANARAK değişir (React referans eşitliğiyle render'ı tetikler). */
-  const moduluDegistir = useCallback((id: AiModule) => {
-    setAcikModuller((onceki) => {
-      const yeni = new Set(onceki);
-      if (yeni.has(id)) yeni.delete(id);
-      else yeni.add(id);
-      return yeni;
-    });
-  }, []);
-
   // logAiResult (hook değil) aktif profili bilsin diye modül-değişkenine yaz (analiz kaydına mode gitsin).
   useEffect(() => { currentAiMode = userMode; }, [userMode]);
   useEffect(() => {
@@ -366,6 +353,27 @@ export function AiHubScreen() {
   // `resetAiCachesForOwner` eşdeğer çağrıda no-op (aynı sahip) — tekrarlanan çizim güvenli. Açık modüllerin kapanması durum
   // güncellemesidir → etkide kalır.
   resetAiCachesForOwner(aiCacheOwnerKey);
+
+  // ⚠️ ÇOKLU AÇIK MODÜL (saha bildirimi 2026-08-12). Eskiden `activeModule` TEK bir modül
+  // tutuyordu: ikinci modüle dokunulduğunda birincinin gövdesi KAPANIYOR, geriye yalnız başlığı
+  // kalıyordu. Oysa akış karşılaştırmalı: hekim FGS skorunu görürken ses analizini de açıp iki
+  // sonuca BİRLİKTE bakmak istiyor (araştırma modunda da aynısı). Küme → istenen kadar modül
+  // açık kalır ve sayfa aşağı doğru uzar. Kapatma yine aynı: açık bir modüle dokunmak kapatır.
+  // BG38: ekrana dönünce, değerlendirmesi süren ya da bitip görülmemiş modül AÇIK gelir. Yukarıdaki temizlikten SONRA okunur →
+  // önceki hastanın modülü yeni hastada açılmaz.
+  const [acikModuller, setAcikModuller] = useState<Set<AiModule>>(() => new Set(UCUSLU_MODULLER.filter(([, anahtar]) => ucusVar(anahtar)).map(([id]) => id)));
+  const [gelismisAcik, setGelismisAcik] = useState(() => acikModuller.has("segmentation"));
+
+  /** Modülü aç/kapat — küme KOPYALANARAK değişir (React referans eşitliğiyle render'ı tetikler). */
+  const moduluDegistir = useCallback((id: AiModule) => {
+    setAcikModuller((onceki) => {
+      const yeni = new Set(onceki);
+      if (yeni.has(id)) yeni.delete(id);
+      else yeni.add(id);
+      return yeni;
+    });
+  }, []);
+
   const sonSahip = useRef(aiCacheOwnerKey);
   useEffect(() => {
     if (sonSahip.current === aiCacheOwnerKey) return;
