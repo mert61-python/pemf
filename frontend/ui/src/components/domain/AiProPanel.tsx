@@ -636,7 +636,7 @@ export function AiProPanel({
   useEffect(() => { runningRef.current = running; }, [running]);
   /** BG96: cihaz kilitlendi (ACİL DURDUR, kart kopması) ama sunucunun seans döngüsü henüz bitmedi — bobinler sürülemez, "sürüyor" denmez. */
   const stopping = running && snapshot?.estopMandali?.aktif === true;
-  const syncRef = useRef<() => Promise<void>>(async () => {});
+  const syncRef = useRef<(() => Promise<void>) | null>(null);
 
   // ⚠️ ÇOK-İSTEMCİ SAHİPLİĞİ (denetim 2026-08-17). Panel `st.active`'i sahiplik sormadan benimsiyor
   // ve unmount cleanup'ında `/ai/pro/stop` gönderiyordu → AI Pro sekmesini yalnızca AÇIP kapatan
@@ -771,7 +771,7 @@ export function AiProPanel({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let alive = true;
     const again = async () => {
-      await syncRef.current(); // yanıt gelmeden yenisi sorulmaz (yavaş bilgisayarda istek birikmez)
+      await syncRef.current?.(); // yanıt gelmeden yenisi sorulmaz (yavaş bilgisayarda istek birikmez)
       if (alive) timer = setTimeout(again, STOPPING_POLL_MS);
     };
     void again();
