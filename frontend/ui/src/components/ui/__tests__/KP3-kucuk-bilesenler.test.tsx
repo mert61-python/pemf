@@ -1,15 +1,13 @@
 /**
  * KP-3 C · küçük arayüz yapı taşlarının kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
- *  - AuroraBackground: üç parıltının opaklığı `intensity` ile ölçeklenir ve [0, 1]'e SINIRLANIR (aşırı / negatif değer görüntüyü
- *    bozamaz); aynı sayfadaki iki örneğin gradyan kimlikleri ÇAKIŞMAZ (biri diğerinin rengini almaz).
- *  - MetricCard: vurgu şeridinin soluk ucu tonun %22 saydam hali — 3 haneli hex genişletilir, 8 haneli hex'in alfa çifti atılır, geçersiz
- *    renk SİYAHA değil güvenli maviye düşer; ekran okuyucu etiket + değeri tek cümlede okur.
+ *  - AuroraBackground: düz zemin, dokunuşu yutmaz.
+ *  - MetricCard: vurgu şeridi tonun kendisi (gradyan yok); ekran okuyucu etiket + değeri tek cümlede okur.
  *  - useNetworkReachability: ağ geri gelince yeniden bağlanma 1,5 sn GECİKMELİ ve tek kez; aynı durum tekrarlanırsa yok sayılır; süre
  *    dolmadan ağ yine düşerse tetiklenmez; söküldüğünde dinleyici kaldırılır (kaldırma atsa da çökmez).
  *  - ToastProvider: görünen HATA iletisini daha düşük öncelikli (bilgi) ileti EZEMEZ, yeni hata ezer; ileti 3 sn sonra kaybolur ve
  *    ardından bilgi iletisi yeniden gösterilebilir; sağlayıcısız kullanım AÇIK hata verir.
  *  - Button: "hareketi azalt" açıkken basma küçülme animasyonu KOŞMAZ; kapalıyken yay animasyonu basma ölçeğine gider.
- * SAHTE: NetInfo (yerel modül), expo-linear-gradient (aldığı props kaydedilir), AccessibilityInfo hareket-azaltma ayarı.
+ * SAHTE: NetInfo (yerel modül), AccessibilityInfo hareket-azaltma ayarı.
  */
 type NetDinleyici = (s: { isConnected: boolean }) => void;
 const mockNet: { dinleyici?: NetDinleyici; sokuldu: number; sokmeAtar: boolean } = { sokuldu: 0, sokmeAtar: false };
@@ -22,21 +20,16 @@ jest.mock("@react-native-community/netinfo", () => ({
     },
   },
 }));
-const mockGradyan: { colors: string[] }[] = [];
-jest.mock("expo-linear-gradient", () => ({
-  LinearGradient: (p: { colors: string[] }) => { mockGradyan.push(p); return null; },
-}));
 
 import React from "react";
-import { AccessibilityInfo, Animated } from "react-native";
+import { AccessibilityInfo, Animated, StyleSheet, View } from "react-native";
 import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
-import { Stop, RadialGradient } from "react-native-svg";
 import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
 import { Button } from "@/components/ui/Button";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
-import { motion } from "@/theme/tokens";
+import { colors, motion } from "@/theme/tokens";
 
 afterEach(() => {
   jest.useRealTimers();
@@ -44,28 +37,20 @@ afterEach(() => {
 });
 
 describe("AuroraBackground", () => {
-  const opaklar = (u: ReturnType<typeof render>) =>
-    u.UNSAFE_getAllByType(Stop).filter((s) => s.props.offset === "0%").map((s) => s.props.stopOpacity);
-
-  it("opaklık intensity ile ölçeklenir ve [0, 1]'e sınırlanır; iki örneğin gradyan kimlikleri çakışmaz", () => {
-    expect(opaklar(render(<AuroraBackground />))).toEqual([0.4, 0.34, 0.16]);
-    expect(opaklar(render(<AuroraBackground intensity={3} />))).toEqual([1, 1, 0.48]);
-    expect(opaklar(render(<AuroraBackground intensity={-2} />))).toEqual([0, 0, 0]);
-    const u = render(<><AuroraBackground /><AuroraBackground /></>);
-    const kimlikler = u.UNSAFE_getAllByType(RadialGradient).map((g) => g.props.id);
-    expect(new Set(kimlikler).size).toBe(6);
+  it("zemin DÜZ renktir (TG2a: renkli ışıma tasarımda yok), dokunuşu yutmaz; eski `intensity` etkisizdir", () => {
+    const u = render(<AuroraBackground intensity={3} />);
+    const d = u.getByTestId("app-ground", { includeHiddenElements: true });
+    expect(StyleSheet.flatten(d.props.style).backgroundColor).toBe(colors.background);
+    expect(d.props.pointerEvents).toBe("none");
+    expect(d.children).toHaveLength(0);
   });
 });
 
 describe("MetricCard", () => {
-  beforeEach(() => { mockGradyan.length = 0; });
-  it.each([
-    ["#abc", "rgba(170, 187, 204, 0.22)"],
-    ["#11223344", "rgba(17, 34, 51, 0.22)"],
-    ["kırmızı", "rgba(79, 140, 255, 0.22)"],
-  ])("ton %s → soluk uç %s", (ton, beklenen) => {
-    render(<MetricCard label="Seans" value="12" tone={ton} />);
-    expect(mockGradyan[0].colors).toEqual([ton, beklenen]);
+  it.each([["#abc", "#abc"], [undefined, colors.data]])("ton %s → düz vurgu şeridi %s (TG2a: gradyan yok)", (ton, beklenen) => {
+    const u = render(<MetricCard label="Seans" value="12" tone={ton} />);
+    const zeminler = u.UNSAFE_getAllByType(View).map((v) => StyleSheet.flatten(v.props.style)?.backgroundColor);
+    expect(zeminler).toContain(beklenen);
   });
   it("ekran okuyucu etiket + değeri tek cümlede okur", () => {
     const u = render(<MetricCard label="Seans" value="12" />);

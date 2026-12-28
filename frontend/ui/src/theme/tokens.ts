@@ -89,34 +89,84 @@ export const layoutMax = { icerik: 1100, genis: 1200, aiHub: 980, ayar: 900, mod
  */
 export const MAX_FONT_SCALE = 1.2;
 
+/**
+ * RENK — onaylı tasarım (Y784 "A": petrol yeşili + bobin teli sarısı; `DENETIM/ZINCIR/tg/tasarim/tokens.json`).
+ * YENİ KOD ilk bölümdeki ANLAM adlarını kullanır. İkinci bölüm ESKİ adlardır: henüz yeni parçalara geçmemiş ekranlar aynı rolü yeni renk
+ * ailesiyle görsün diye durur; sayıları yalnız azalır (`legacyTokenRatchet.test.ts`), son kullanan kalkınca ad da silinir.
+ * ⚠️ Değerler DÜZ yazılır: `tests/test_UX065_…` başlatıcının renklerini bu bloktan okuyarak kilitler.
+ */
 export const colors = {
-  bg: "#121827",
-  bgAlt: "#182033",
-  panel: "#202A42",
-  panelSoft: "#26324F",
-  border: "#34415F",
-  text: "#F7FAFC",
-  textMuted: "#AAB6CE",
-  textSubtle: "#75829B",
-  primary: "#4F8CFF",
-  primarySoft: "#213A68",
-  /** UX-075 (Y562): SEÇİLİ sekme / ana düğme ZEMİNİ — beyaz yazıyla 5,4 : 1 (`primary` zeminde 3,2 : 1 idi). `primary` YAZI / çizgi
-   *  rengi olarak kalır (koyu zeminde 5,6 : 1); tek renk ikisini birden sağlayamaz. Değer `gradients.primaryDeep` sonu. */
-  primaryStrong: "#2F63D6",
-  success: "#22C55E",
-  successSoft: "#183B2A",
-  warning: "#F59E0B",
-  warningSoft: "#493414",
+  /** Ekran zemini ve giriş kutusunun içi. */
+  background: "#071A1C",
+  /** Panel, menü, pencere. */
+  surface: "#0C2628",
+  /** Kapalı düğme ve açılan menü zemini. */
+  surfaceAlt: "#123336",
+  /** Seçili satır / sekme, nötr rozet, simge yuvası. */
+  surfaceSelected: "#1A4144",
+  /** Bölme çizgisi (süs). */
+  line: "#1F4346",
+  /** Düğme ve kutu kenarı: zeminde ≥ 3 : 1 (WCAG 1.4.11). */
+  controlLine: "#4F8583",
+  text: "#EEF6F3",
+  textSecondary: "#BCD3CD",
+  textTertiary: "#93B2AC",
+  /** Tek vurgu: asıl düğme, seçili öğe, bağlantı. Üstüne `onAccent` yazılır. */
+  accent: "#FFC24B",
+  onAccent: "#1D1600",
+  accentSoft: "#2C2A16",
+  good: "#8FE3AB",
+  goodSoft: "#123A2A",
+  warn: "#FFB98A",
+  warnSoft: "#3A2416",
+  warnLine: "#B06A3B",
+  /** ACİL DURDUR ve geri alınamaz silme; üstüne `onStop`. */
+  stop: "#CF2030",
+  onStop: "#FFFFFF",
+  /** Sürüş yokken ACİL DURDUR: koyu ama kenarı canlı, yine basılabilir. */
+  stopIdle: "#7F1D1D",
+  stopIdleLine: "#EF4444",
+  /** Grafik ve ölçüm verisi. */
+  data: "#62AEAA",
+  dataDeep: "#1F4B4E",
+  dataPale: "#CDEEEA",
+  /** Hata yazısı, silme düğmesinin yazısı. */
+  dangerText: "#FF9F9A",
+  dangerLine: "#C4545A",
+  /** Pencere arkasındaki perde. */
+  scrim: "rgba(2,10,11,0.72)",
+  /** Fotoğraf / kamera kutusunun zemini. */
+  media: "#030C0D",
+
+  // ── ESKİ ADLAR ──
+  bg: "#071A1C",
+  bgAlt: "#0A2022",
+  panel: "#0C2628",
+  panelSoft: "#123336",
+  border: "#1F4346",
+  textMuted: "#BCD3CD",
+  textSubtle: "#93B2AC",
+  /** ⚠️ SARI DEĞİL: dokunulmamış ~25 yer bunun üstüne BEYAZ yazıyor. Zeminde yazı olarak 5,5 : 1. */
+  primary: "#3F9D98",
+  primarySoft: "#1A4144",
+  /** UX-075 (Y562): beyaz yazılı SEÇİLİ sekme / dolu düğme zemini, 6,4 : 1. `primary` yazı / çizgi rengi olarak kalır. */
+  primaryStrong: "#1C6A67",
+  success: "#3FBF79",
+  successSoft: "#123A2A",
+  warning: "#F0A04B",
+  warningSoft: "#3A2416",
   danger: "#EF4444",
-  /** TG 3: tehlikeli ONAY düğmesinin zemini — beyaz yazıyla 4,8 : 1 (`danger` zeminde 3,8 : 1). `danger` yazı / çizgi rengi olarak kalır. */
-  dangerStrong: "#DC2626",
-  dangerSoft: "#481F28",
-  cyan: "#22D3EE",
-  violet: "#8B5CF6",
-  magenta: "#EC4899",
+  /** TG 3: tehlikeli ONAY düğmesinin zemini, beyaz yazıyla 5,4 : 1. */
+  dangerStrong: "#CF2030",
+  dangerSoft: "#43191F",
+  cyan: "#FFC24B",
+  violet: "#62AEAA",
+  magenta: "#62AEAA",
   white: "#FFFFFF"
 };
 
+/** ESKİ boşluk basamağı (ölçekli: PC'de 4 / 9 / 13 / 18 / 26 / 35). Yeni parçalar `useDesign().space` kullanır. Değerleri DEĞİŞTİRME:
+ *  ekranların kendi ACİL DURDUR düğmesinin boyu (Kontrol, Ana Ekran) buradan gelir ve küçülemez (Y221, Y551). */
 export const spacing = {
   xs: rs(4),
   sm: rs(8),
@@ -147,20 +197,28 @@ export const YAPISKAN_ACIL_DURDUR: ViewStyle | null =
       } as unknown as ViewStyle)
     : null;
 
+/** KÖŞE — tasarımda ÜÇ değer var: denetim 6, panel 10, çip tam yuvarlak; ölçekle büyümez. Eski adlar bu üçüne bağlanır. */
+const CONTROL_RADIUS = 6;
+const PANEL_RADIUS = 10;
 export const radius = {
-  sm: rs(6),
-  md: rs(8),
-  lg: rs(12),
-  xl: rs(20),
-  full: 9999,
-  card: rs(16), // PREMIUM: yumuşak kart yarıçapı
-  btn: rs(13),  // PREMIUM: buton yarıçapı
+  control: CONTROL_RADIUS,
+  panel: PANEL_RADIUS,
+  pill: 999,
+  // ── ESKİ ADLAR ──
+  sm: CONTROL_RADIUS,
+  md: CONTROL_RADIUS,
+  lg: PANEL_RADIUS,
+  xl: PANEL_RADIUS,
+  full: 999,
+  card: PANEL_RADIUS,
+  btn: CONTROL_RADIUS,
 };
 
 /** UX-075 (Y562): EN KÜÇÜK YAZI 12 px — `small` / `caption` ölçekle 12'nin ALTINA inmez (320 px telefonda rf(11) = 10 idi);
  *  büyük ölçekte büyüme sürer. Sabit küçük punto yazan bileşenler de bu tabanı kullanır (`typography.small`). */
 const EN_KUCUK_PUNTO = 12;
 
+/** ESKİ yazı basamağı. Yeni parçalar `useDesign().type` kullanır (telefonda en küçük 14, bilgisayarda 13). */
 export const typography = {
   title: rf(24),
   subtitle: rf(16),
@@ -169,55 +227,37 @@ export const typography = {
   small: Math.max(EN_KUCUK_PUNTO, rf(11))
 };
 
-export const shadows = {
-  panel: { shadowColor: "#000", shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 },
-  // PREMIUM: elevation ölçeği
-  sm: { shadowColor: "#000", shadowOpacity: 0.30, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
-  md: { shadowColor: "#000", shadowOpacity: 0.40, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
-  lg: { shadowColor: "#000", shadowOpacity: 0.50, shadowRadius: 26, shadowOffset: { width: 0, height: 16 }, elevation: 14 },
-  // PREMIUM: renkli ışıltılar (CTA/aktif öğeler öne çıksın)
-  glowPrimary: { shadowColor: colors.primary, shadowOpacity: 0.55, shadowRadius: 20, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
-  glowDanger: { shadowColor: colors.danger, shadowOpacity: 0.50, shadowRadius: 20, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
-  glowSuccess: { shadowColor: colors.success, shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 9 },
+/**
+ * GÖLGE — tasarımda paneller DÜZ: ayrımı zemin rengi ve 1 px çizgi verir. Yalnız içeriğin ÜSTÜNDE açılan katman (menü, balon) gölgelidir.
+ * `glowPrimary` eski kabuğun seçili menü ışıltısıydı; kabuk yeni parçalara geçince ad da kalkar.
+ */
+type ElevationKey = "floating" | "glowPrimary";
+const nativeShadow: Record<ElevationKey, ViewStyle> = {
+  floating: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 34, shadowOffset: { width: 0, height: 14 }, elevation: 14 },
+  glowPrimary: {},
+};
+const webShadow: Record<ElevationKey, ViewStyle> = {
+  floating: { boxShadow: "0 14px 34px rgba(0,0,0,0.45)" },
+  glowPrimary: {},
 };
 
-// Web'de RN shadow* prop'ları yerine boxShadow — renkli glow web'de de görünür.
-const webShadow: Record<keyof typeof shadows, string> = {
-  panel: "0 10px 18px rgba(0,0,0,0.24)",
-  sm: "0 1px 2px rgba(0,0,0,0.35)",
-  md: "0 6px 16px rgba(0,0,0,0.40), 0 2px 5px rgba(0,0,0,0.30)",
-  lg: "0 18px 40px rgba(0,0,0,0.50), 0 6px 14px rgba(0,0,0,0.32)",
-  glowPrimary: "0 8px 26px rgba(79,140,255,0.50)",
-  glowDanger: "0 8px 26px rgba(239,68,68,0.42)",
-  glowSuccess: "0 8px 24px rgba(34,197,94,0.36)",
-};
-
-/** Platforma uygun gölge/ışıltı: native shadow* prop'ları, web'de boxShadow. */
-export function elevation(key: keyof typeof shadows): ViewStyle {
-  return Platform.OS === "web" ? ({ boxShadow: webShadow[key] } as ViewStyle) : (shadows[key] as ViewStyle);
+/** Platforma uygun gölge: native shadow* prop'ları, web'de boxShadow. */
+export function elevation(key: ElevationKey): ViewStyle {
+  return (Platform.OS === "web" ? webShadow : nativeShadow)[key];
 }
 
-// ── PREMIUM: gradyanlar (expo-linear-gradient `colors` prop'u — [başlangıç, bitiş]) ──
+/** Uygulamada gradyan YOK. Bu iki çift yalnız başlatıcının renk kilidi (`tests/test_UX065_…`) okuduğu için durur: vurgulu yazı ve hata yazısı. */
 export const gradients = {
-  primary: ["#6EA0FF", "#3466D6"] as [string, string],
-  primaryDeep: ["#4F8CFF", "#2F63D6"] as [string, string],
-  danger: ["#F98A84", "#DC2626"] as [string, string],
-  success: ["#5BE38B", "#16A34A"] as [string, string],
-  violet: ["#A78BFA", "#7C3AED"] as [string, string],
-  cyan: ["#67E8F9", "#0891B2"] as [string, string],
-  surface: ["#1E273F", "#161D30"] as [string, string],
-  sheen: ["rgba(255,255,255,0.16)", "rgba(255,255,255,0)"] as [string, string],
+  primary: ["#FFC24B", "#FFC24B"] as [string, string],
+  danger: ["#FF9F9A", "#CF2030"] as [string, string],
 };
 
-// ── PREMIUM: cam yüzey (yarı-saydam + üst-kenar iç ışık) ──
+/** Aynı kilidin okuduğu saydam yüzey (panel rengi); uygulamada saydam yüzey kullanılmaz. */
 export const glass = {
-  bg: "rgba(24,32,52,0.55)",
-  bgStrong: "rgba(24,32,52,0.72)",
-  border: "rgba(255,255,255,0.09)",
-  highlight: "rgba(255,255,255,0.10)",
+  bg: "rgba(12,38,40,0.92)",
 };
 
-// ── PREMIUM: hareket token'ları (built-in Animated; ileride reanimated) ──
+// Hareket: basma yayı ve kısa geçişler (built-in Animated).
 export const motion = {
   fast: 140,
   base: 220,
