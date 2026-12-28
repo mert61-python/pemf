@@ -53,6 +53,18 @@ it("uyarı şeridi: yazı boşsa yalnız başlık çizilir, altında boş satır
   expect(screen.UNSAFE_getAllByType(Text)).toHaveLength(1);
 });
 
+it("uyarı şeridi: başlığın altındaki açıklama yalnız bilgi şeridinde ikincildir; uyarıda tam okunur renkte ve boyda kalır", () => {
+  const style = () => { const s = flat(screen.getByText("Açıklama").props.style); return [s.color, s.fontSize]; };
+  const u = render(<Notice title="Ad" text="Açıklama" />);
+  const [quiet, small] = style();
+  expect(quiet).toBe(colors.textSecondary);
+  u.rerender(<Notice title="Ad" text="Açıklama" tone="warn" />);
+  expect(style()[0]).toBe(colors.text);
+  expect(style()[1] as number).toBeGreaterThan(small as number);
+  u.rerender(<Notice text="Açıklama" />);
+  expect(style()[0]).toBe(colors.text);
+});
+
 describe("Ekran kabı", () => {
   function Form() {
     const [name, setName] = useState("");
@@ -79,6 +91,24 @@ describe("Ekran kabı", () => {
     mockWindow.now = desktop;
     u.rerender(page(true, true));
     expect(order()).toEqual(["main", "aside"]);
+  });
+
+  it("KRİTİK: sekmeler telefonda üste alınan sütunun da ÜSTÜNDE kalır, sekme değişince yeniden kurulmaz; bilgisayarda içeriğin başında", () => {
+    const tree = (side: boolean) => <Page head={<Form />} side={side ? <View testID="aside" /> : undefined} sideFirst><View testID="main" /></Page>;
+    const all = () => screen.getAllByTestId(/^(tabs|main|aside)$/).map((n) => n.props.testID);
+    function Form() {
+      const [name, setName] = useState("");
+      return <TextInput testID="tabs" value={name} onChangeText={setName} />;
+    }
+    for (const [w, together] of [[phone, ["tabs", "aside", "main"]], [desktop, ["tabs", "main", "aside"]]] as const) {
+      mockWindow.now = w;
+      const u = render(tree(true));
+      expect(all()).toEqual(together);
+      fireEvent.changeText(screen.getByTestId("tabs"), "x");
+      u.rerender(tree(false));
+      expect([all(), screen.getByTestId("tabs").props.value]).toEqual([["tabs", "main"], "x"]);
+      u.unmount();
+    }
   });
 });
 

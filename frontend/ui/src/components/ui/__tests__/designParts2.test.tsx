@@ -9,7 +9,7 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now 
 import { createRef } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
-import { G, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, G, Text as SvgText } from "react-native-svg";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { BACK_COILS, FRONT_COILS, WELLS } from "@/components/ui/cabinPaths";
 import { CoilPicker } from "@/components/ui/CoilPicker";
@@ -121,6 +121,17 @@ describe("Kabin çizimi", () => {
     expect(screen.UNSAFE_getAllByType(SvgText).map((t) => t.props.fontFamily)).toEqual(Array(7).fill("Inter_700Bold")); // tarayıcıda tırnaklı yazı tipine düşmez
     onScreen(0); // ölçü 0 gelirse varsayılan genişlik kullanılır, sonsuz büyük yazı çizilmez
     expect(size()).toBeLessThan(30);
+  });
+
+  it("KRİTİK: küçük çizimde büyüyen numara rozeti görünüm kutusunun kenarında kesilmez", () => {
+    render(<CabinDrawing connected={[]} accessibilityLabel="k" testID="cabin" />);
+    for (const width of [160, 200, 300, 560]) {
+      fireEvent(screen.getByTestId("cabin"), "layout", { nativeEvent: { layout: { width } } });
+      const [x, y, w, h] = String(screen.UNSAFE_getByType(Svg).props.viewBox).split(" ").map(Number);
+      const badges = screen.UNSAFE_getAllByType(Circle).map((c) => c.props as { cx: number; cy: number; r: number });
+      expect(badges).toHaveLength(7);
+      expect(badges.filter((b) => b.cx - b.r < x || b.cy - b.r < y || b.cx + b.r > x + w || b.cy + b.r > y + h)).toEqual([]);
+    }
   });
 });
 

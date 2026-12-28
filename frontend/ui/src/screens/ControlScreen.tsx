@@ -1085,24 +1085,26 @@ export function ControlScreen() {
   const seciliSayisi = <Text style={styles.quiet}>{t("kontrol.baslatma.seciliBobin", { count: seciliBobinler.length })}</Text>;
 
   // ── Hazır ayar ──
+  const hedefler = (
+    <View style={styles.wrap} accessibilityLabel={design.phone ? t("kontrol.ekran.seansHedefi") : undefined}>
+      {AUTO_TARGETS.map((hedef, i) => (
+        <Pressable
+          key={hedef}
+          style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
+          onPress={() => applyAutoPreset(hedef)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: autoTarget === hedef }}
+          testID={`kontrol-hedef-${i}`}
+        >
+          <Text style={styles.targetText}>{hedefEtiketi(t, hedef)}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
   const hedefVeDoz = (
     <>
-      <Section title={t("kontrol.ekran.seansHedefi")}>
-        <View style={styles.wrap}>
-          {AUTO_TARGETS.map((hedef, i) => (
-            <Pressable
-              key={hedef}
-              style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
-              onPress={() => applyAutoPreset(hedef)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: autoTarget === hedef }}
-              testID={`kontrol-hedef-${i}`}
-            >
-              <Text style={styles.targetText}>{hedefEtiketi(t, hedef)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </Section>
+      {/* Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir. */}
+      {design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>}
       {/* DA-07: doz hedefle gelir (öneri uçuştayken de yazılabilir). Genişte kutular baştan görünür ama hedef seçilmeden yazılamaz. */}
       {hedefYok && !yanYana ? null : (
         <View style={styles.wrap}>
@@ -1495,8 +1497,11 @@ export function ControlScreen() {
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
       <ModulSecici etkin={etkinModul} onSec={setEtkinModul} />
 
-      <Page side={yan} sideFirst={sekme === "manual"} testID="kontrol-sutunlar">
-        {etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
+      <Page
+        side={yan}
+        sideFirst={sekme === "manual"}
+        testID="kontrol-sutunlar"
+        head={etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
           <Tabs value={activeTab} onChange={sekmeSec} testID="kontrol-sekmeler" items={[
             // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
             { key: "automatic", label: t("kontrol.sekme.hazirAyar"), shortLabel: t("kontrol.sekme.hazirAyarKisa"), icon: <BookOpen />, testID: "kontrol-sekme-automatic" },
@@ -1505,6 +1510,7 @@ export function ControlScreen() {
             { key: "aipro", label: t("kontrol.sekme.aiPro"), icon: <Focus />, testID: "kontrol-sekme-aipro" },
           ]} />
         )}
+      >
         {sekme === "automatic" ? hazirAyar : sekme === "manual" ? bobinSatirlari : sekme === "sablon" ? kayitliAyarlar.list : null}
         {sekme === "aipro" ? (
           <AiProPanel
@@ -1616,7 +1622,7 @@ const createStyles = (d: Design) =>
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: d.space.xs,
-      paddingHorizontal: d.space.sm,
+      paddingHorizontal: d.phone ? d.space.xs : d.space.sm,
       borderWidth: 1,
       borderColor: colors.controlLine,
       borderRadius: radius.control,

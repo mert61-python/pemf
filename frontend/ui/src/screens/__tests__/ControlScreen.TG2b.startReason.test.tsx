@@ -89,6 +89,28 @@ beforeEach(() => {
   mockAlert.mockClear();
 });
 
+describe("Sekmeler ve altındaki ilk içerik", () => {
+  const before = (u: Screen, a: string, b: string) => {
+    const text = JSON.stringify(u.toJSON());
+    return text.indexOf(`"testID":"${a}"`) < text.indexOf(`"testID":"${b}"`);
+  };
+
+  it("KRİTİK: telefonda Manuel'de sekmeler 'Toplu Uygulama'nın ÜSTÜNDE kalır; hedeflerin başlığı yalnız sesli okumada", async () => {
+    const u = await open();
+    expect(u.queryByText("Seans Hedefi")).toBeNull();
+    expect(u.getByLabelText("Seans Hedefi")).toBeTruthy();
+    await press(u, "kontrol-sekme-manual");
+    expect([before(u, "kontrol-sekmeler", "kontrol-sutunlar-side"), before(u, "kontrol-sutunlar-side", "kontrol-sekmeler")]).toEqual([true, false]);
+  });
+
+  it("bilgisayarda hedeflerin başlığı yazar", async () => {
+    windowSize(WIDE);
+    const u = await open();
+    expect(u.getByText("Seans Hedefi")).toBeTruthy();
+    expect(u.queryByLabelText("Seans Hedefi")).toBeNull();
+  });
+});
+
 describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
   it("hasta seçilmeden düğme kapalı; neden basılınca son kayıtlar açılır, seçince kalkar ve başlatma kendiliğinden yapılmaz", async () => {
     const u = await open();

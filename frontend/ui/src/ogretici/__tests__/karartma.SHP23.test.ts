@@ -106,6 +106,9 @@ describe("INC-A-62 (4) balon yeri — ACİL DURDUR'un üstü YASAK, her aday yen
 
   it("hedef yoksa ekranın altı; orada ACİL DURDUR varsa hemen üstü değil, boş ilk aday (ekranın üstü)", () => {
     expect(balonYerlestir(EKRAN, null, [], [], B, true)).toEqual({ x: 350, y: 800 - 8 - 180, yon: "yukari" });
+    // Dil sorusu ekranın ortasında (tasarım s. 76, 125); ACİL DURDUR oradaysa yine ondan kaçar.
+    expect(balonYerlestir(EKRAN, null, [], [], B, false, true)).toMatchObject({ x: 350, y: 310 });
+    expect(balonYerlestir(EKRAN, null, [{ x: 300, y: 380, w: 400, h: 60 }], [], B, false, true)).toMatchObject({ x: 350, y: 800 - 8 - 180 });
     expect(balonYerlestir(EKRAN, undefined, [{ x: 0, y: 720, w: 1000, h: 60 }], [], B, true)!.y).toBe(8);
   });
 

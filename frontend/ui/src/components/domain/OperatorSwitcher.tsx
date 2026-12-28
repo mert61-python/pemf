@@ -289,7 +289,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
 const createStyles = (d: Design) =>
   StyleSheet.create({
     // K6 (koordinatör 22-12, E:G5b-5): çip başlıktaki öteki dokunulabilirler gibi en az dokunma hedefi.
-    chip: { flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, minWidth: d.control.min, minHeight: d.control.min, maxWidth: d.layout.side / 2, paddingHorizontal: d.space.sm, borderRadius: radius.control },
+    chip: { flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, minWidth: d.control.min, minHeight: d.control.min, maxWidth: d.layout.side * 0.65, paddingHorizontal: d.space.sm, borderRadius: radius.control },
     icon: { width: d.control.icon },
     chipText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small + 1 },
     chipWarn: { color: colors.warn },

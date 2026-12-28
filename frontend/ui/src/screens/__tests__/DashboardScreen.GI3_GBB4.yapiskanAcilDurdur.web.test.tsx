@@ -74,6 +74,14 @@ function hostEbeveyn(n: Dugum): Dugum | null {
   return p;
 }
 
+const yerelCocuklar = (n: Dugum): Dugum[] => n.children.flatMap((c: Dugum | string) => (typeof c === "string" ? [] : typeof c.type === "string" ? [c] : yerelCocuklar(c)));
+/** Ekranın bütün bölümlerini taşıyan kap: kökten inerken birden çok yerel çocuğu olan İLK düğüm (`Page` içeriği tek bir iç kutuda tutar). */
+function ekranKabi(u: ReturnType<typeof render>): Dugum {
+  let kap = u.root;
+  while (yerelCocuklar(kap).length === 1) [kap] = yerelCocuklar(kap);
+  return kap;
+}
+
 beforeEach(() => mockAcilDurdur.mockClear());
 
 it("KIRMIZI (GB-B4): bobin çalışırken Ana Ekran'ın KENDİ ACİL DURDUR'u yapışkan (sticky, üstte, katmanda önde; fixed DEĞİL)", () => {
@@ -93,9 +101,9 @@ it("KIRMIZI (GB-B4): yapışkan düğmenin kapsayıcı bloğu EKRAN KABI (kart d
   const u = render(<DashboardScreen />);
   const ebeveyn = hostEbeveyn(u.getByLabelText(ETIKET));
   // ekran kabı: bobin ızgarası, kabin sensörü ve alt paneller de bunun çocukları (boole karşılaştırma: ağaç farkı yazdırılmaz)
-  expect({ ebeveynEkranKabi: ebeveyn === u.root }).toEqual({ ebeveynEkranKabi: true });
-  // aparat: kök gerçekten ekranın TÜM içeriğini taşıyan kap (düğmeden SONRA gelen bobin bölümü de onun altında)
-  expect(u.root.findByProps({ children: "Bobin Durumları" })).toBeTruthy();
+  expect({ ebeveynEkranKabi: ebeveyn === ekranKabi(u) }).toEqual({ ebeveynEkranKabi: true });
+  // aparat: kap gerçekten ekranın TÜM içeriğini taşır (düğmeden SONRA gelen bobin bölümü de onun altında)
+  expect(ekranKabi(u).findByProps({ children: "Bobin Durumları" })).toBeTruthy();
 });
 
 it("seans AKTİFKEN de aynı: kart seans bilgisini (kalan süre) gösterir, düğme ekran kabında yapışkan", () => {
@@ -107,7 +115,7 @@ it("seans AKTİFKEN de aynı: kart seans bilgisini (kalan süre) gösterir, dü�
   expect(u.getByText("Çalışan bobin: 1 | Kalan: 29 dk")).toBeTruthy(); // ana.calisanBobinKalan
   const dugme = u.getByLabelText(ETIKET);
   expect((StyleSheet.flatten(dugme.props.style) as Record<string, unknown>).position).toBe("sticky");
-  expect({ ebeveynEkranKabi: hostEbeveyn(dugme) === u.root }).toEqual({ ebeveynEkranKabi: true });
+  expect({ ebeveynEkranKabi: hostEbeveyn(dugme) === ekranKabi(u) }).toEqual({ ebeveynEkranKabi: true });
 });
 
 it("basış AYNI acil durdurma yolunu çağırır (her dokunuş — çift dokunma koruması YOK)", async () => {

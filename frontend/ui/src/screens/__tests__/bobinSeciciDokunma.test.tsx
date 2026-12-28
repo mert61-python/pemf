@@ -12,16 +12,21 @@
  *  2. hitSlop ≤ ızgara boşluğu / 2 → genişletilmiş alanlar BİNİŞMEZ.
  *  3. Seçili durum yalnız renkle değil, çerçeve kalınlığıyla da anlatılır.
  *
- * ⚠️ MUTASYON: hitSlop sabit 8'e döndürülürse 2. vaka; kutu `rs(40)`'a döndürülürse 1. vaka KIRILIR.
+ * Seçici artık `CoilPicker` (onaylı tasarım): sözleşme onun ÇİZİLEN kutularında ölçülür.
+ * ⚠️ MUTASYON: `CoilPicker` kutusuna hitSlop 8 ya da genişlik 34 verilirse ilk vaka KIRILIR.
  */
+import { render } from "@testing-library/react-native";
+import { readFileSync } from "fs";
+import { join } from "path";
+import React from "react";
+import { StyleSheet } from "react-native";
+import { CoilPicker } from "@/components/ui/CoilPicker";
 import { cihaziKur } from "@/theme/__tests__/olcek";
 
 afterEach(() => {
   jest.resetModules();
   jest.dontMock("react-native");
 });
-
-type Dugum = { props: Record<string, unknown> };
 
 /** Dar telefonda seçici düğmesinin stilini ve hitSlop'unu ölç. */
 function olc(width = 320, height = 568) {
@@ -31,6 +36,30 @@ function olc(width = 320, height = 568) {
   /* eslint-enable @typescript-eslint/no-require-imports */
   return { spacing, touch };
 }
+
+/** Aşağıdaki vakalar modül kaydını sıfırlar → çizim ÖNCE ölçülür. */
+describe("çizilen bobin seçici", () => {
+  it("KRİTİK: dar telefonda da ≥ 44 px, basma alanı aralığın yarısını aşmaz; seçili kutunun çerçevesi kalın (renk körlüğü)", () => {
+    const onToggle = jest.fn();
+    for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+      const window = jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+      const coils = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, connected: true, running: false }));
+      const u = render(<CoilPicker coils={coils} selected={new Set([3])} onToggle={onToggle} labelFor={(id) => `Bobin ${id}`} testID="secici" />);
+      const style = (id: string) => StyleSheet.flatten(u.getByTestId(id).props.style) as Record<string, number>;
+      const gap = style("secici").gap;
+      expect(gap).toBeGreaterThanOrEqual(4);
+      for (const { id } of coils) {
+        const box = u.getByTestId(`secici-${id}`);
+        const slop = (box.props.hitSlop ?? 0) as number | Record<string, number>;
+        const reach = typeof slop === "number" ? slop : Math.max(...Object.values(slop));
+        expect([style(`secici-${id}`).width >= 44, style(`secici-${id}`).minHeight >= 44, reach * 2 <= gap]).toEqual([true, true, true]);
+        expect(style(`secici-${id}`).borderWidth).toBe(id === 3 ? 2 : 1);
+      }
+      u.unmount();
+      window.mockRestore();
+    }
+  });
+});
 
 describe("bobin seçici dokunma alanı", () => {
   it("KRİTİK: kutu dar telefonda bile 44 px tabanının altına inmez", () => {
@@ -52,26 +81,8 @@ describe("bobin seçici dokunma alanı", () => {
     expect(slop.left * 2).toBeLessThanOrEqual(spacing.sm);
   });
 
-  it("KRİTİK: kaynak sözleşmesi — seçici sabit hitSlop kullanmaz", () => {
-    /* eslint-disable @typescript-eslint/no-require-imports */
-    const fs = require("fs");
-    const path = require("path");
-    /* eslint-enable @typescript-eslint/no-require-imports */
-    const src = fs.readFileSync(path.join(__dirname, "..", "ControlScreen.tsx"), "utf8") as string;
-    const i = src.indexOf("coilSelectorBtn,");
-    expect(i).toBeGreaterThan(-1);
-    const pencere = src.slice(i, i + 1200);
-    expect(pencere).toContain("touch.slopFor(spacing.sm)");
-    expect(pencere).not.toContain("hitSlop={{ top: 8");
-  });
-
-  it("seçili durum çerçeve kalınlığıyla da anlatılır (renk körlüğü)", () => {
-    /* eslint-disable @typescript-eslint/no-require-imports */
-    const fs = require("fs");
-    const path = require("path");
-    /* eslint-enable @typescript-eslint/no-require-imports */
-    const src = fs.readFileSync(path.join(__dirname, "..", "ControlScreen.tsx"), "utf8") as string;
-    const i = src.indexOf("coilSelectorBtnActive:");
-    expect(src.slice(i, i + 160)).toContain("borderWidth: 2");
+  it("Seans ekranı bobinleri bu seçiciyle seçtirir", () => {
+    const source = readFileSync(join(__dirname, "..", "ControlScreen.tsx"), "utf8");
+    expect(source.match(/<CoilPicker\b/g)).toHaveLength(1);
   });
 });

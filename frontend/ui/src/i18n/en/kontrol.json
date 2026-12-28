@@ -385,6 +385,7 @@
     "yenidenDene": "Try again",
     "yukle": "Load (does not start)",
     "yukleEtiketi": "Load the preset {{ad}} — does not start a session",
+    "yukleKisa": "Load",
     "yuklendi": "\"{{ad}}\" was loaded — the session has NOT started. Check the values below and press \"{{dugme}}\"."
   },
   "sekme": {

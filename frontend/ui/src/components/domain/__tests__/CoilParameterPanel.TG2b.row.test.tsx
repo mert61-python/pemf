@@ -6,6 +6,7 @@ jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPos
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
+import { Play } from "lucide-react-native";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { CoilColumnsHeader, CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
@@ -56,6 +57,14 @@ describe("telefonda satır", () => {
     u.rerender(<CoilParameterPanel {...coil} connected={false} layout="compact" />);
     expect(u.getByText("Bobin bağlı değil")).toBeTruthy();
   });
+});
+
+it("Başlat'ın simgesi telefonda çizilmez (numara, değerler ve düğmeler tek satıra sığar), bilgisayarda çizilir", () => {
+  const icons = () => render(<CoilParameterPanel {...coil} layout="compact" />).UNSAFE_queryAllByType(Play).length;
+  expect(icons()).toBe(0);
+  wideWindow();
+  expect(icons()).toBe(1);
+  jest.restoreAllMocks();
 });
 
 describe("bilgisayarda satır", () => {

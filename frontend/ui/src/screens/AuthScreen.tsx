@@ -272,7 +272,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       label={isReset ? t("giris.sifirlama.gonder") : heading}
       onPress={submit}
       loading={loading}
-      block={!isRegister || !twoColumns}
+      block
     />
   );
 
@@ -370,7 +370,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       {missing && !hasErrors ? <InfoLine text={missing} testID="giris-eksik" /> : null}
       <View style={twoColumns ? s.registerFoot : s.registerFootStacked}>
         <Text style={[s.note, twoColumns && s.grow]} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
-        {submitButton}
+        <View style={twoColumns && s.registerSubmit}>{submitButton}</View>
       </View>
     </View>
   );
@@ -445,7 +445,7 @@ function BrandPanel() {
   const room = Math.min(width / 2 - 2 * s.brandPanel.paddingHorizontal, (height - AROUND_CABIN) * CABIN_RATIO);
   return (
     <View style={s.brandPanel}>
-      <Image source={LOGO} style={s.logo} resizeMode="contain" />
+      <Image source={LOGO} style={[s.logo, s.logoAlone]} resizeMode="contain" />
       <Text style={s.brandName}>PEMF Vet</Text>
       <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
       <View style={s.brandCabin}><Cabin maxWidth={Math.max(MIN_CABIN, Math.min(s.cabin.width, room))} /></View>
@@ -478,7 +478,7 @@ function Rule({ ok, label }: { ok: boolean; label: string }) {
   const s = useDesignStyles(createStyles);
   const Icon = ok ? CircleCheck : Circle;
   return (
-    <View style={[s.cell, s.rule]}>
+    <View style={s.rule}>
       <Icon size={s.ruleIcon.width} color={ok ? colors.good : colors.textSecondary} />
       <Text style={[s.ruleText, ok && s.ruleTextOk]}>{label}</Text>
     </View>
@@ -526,11 +526,13 @@ const createStyles = (d: Design) =>
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
-    rule: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    // İkişer ikişer (tasarım s. 130); sığmayan ad ikinci satıra iner.
+    rule: { flexGrow: 1, flexShrink: 1, flexBasis: "40%", minWidth: d.space.xxl * 4, flexDirection: "row", alignItems: "center", gap: d.space.sm },
     ruleIcon: { width: d.type.body + 2 },
     ruleText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
     ruleTextOk: { color: colors.good },
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
+    registerSubmit: { minWidth: d.control.main * 5 },
     registerFootStacked: { gap: d.space.md },
     eye: { width: d.control.icon },
 
@@ -540,5 +542,6 @@ const createStyles = (d: Design) =>
     brandSub: { color: colors.textSecondary, fontSize: d.phone ? d.type.body : d.type.row },
     brandCabin: { flex: 1, justifyContent: "center" },
     logo: { width: d.phone ? 52 : d.space.xxl * 2, height: d.phone ? 52 : d.space.xxl * 2 },
+    logoAlone: { marginBottom: d.space.md },
     cabin: { width: d.layout.side + d.space.xxl * 5 },
   });

@@ -26,9 +26,10 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: d.space.lg, minHeight: d.control.min },
     stack: d.phone ? { flexDirection: "column", alignItems: "stretch", gap: d.space.md } : { flexWrap: "wrap" },
-    words: { flex: 1, minWidth: 0, gap: 2 },
+    words: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: 2 },
     // Düğmeler ada 240 px'ten az yer bırakacaksa alta iner.
-    wordsStacked: d.phone ? { flex: 0 } : { minWidth: 240 },
+    // `flex: 0` tarayıcıda yüksekliği sıfırlar, düğme yazının üstüne biner.
+    wordsStacked: d.phone ? { flexGrow: 0, flexShrink: 0, flexBasis: "auto" } : { minWidth: 240 },
     title: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     text: { color: colors.textSecondary, fontSize: d.type.small },
     controls: { flexShrink: 0 },

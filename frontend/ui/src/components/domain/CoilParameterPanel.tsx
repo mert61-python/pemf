@@ -440,7 +440,7 @@ export function CoilParameterPanel({
       {usesBulkValues ? null : (
         <Button
           variant="secondary"
-          icon={running ? <RefreshCw /> : <Play />}
+          icon={d.phone ? undefined : running ? <RefreshCw /> : <Play />}
           label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
           accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
           accessibilityHint={disabled ? kilitNedeni : undefined}
@@ -544,7 +544,8 @@ function Reading({ label, value }: { label: string; value: string }): ReactNode 
 const createStyles = (d: Design) =>
   StyleSheet.create({
     panel: { gap: d.space.sm, paddingVertical: d.space.sm, paddingHorizontal: d.layout.pad },
-    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    // Telefonda numara + değerler + düğmeler tek satır (tasarım s. 144); büyük yazıda düğmeler alta iner.
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.phone ? d.space.sm : d.space.md },
     grow: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? 90 : 110, minWidth: 0 },
     quiet: { color: colors.textSecondary, fontSize: d.type.small },
     number: { fontVariant: ["tabular-nums"] },
@@ -553,7 +554,7 @@ const createStyles = (d: Design) =>
     head: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     headBox: { width: d.control.main },
     box: {
-      width: d.control.main,
+      width: d.phone ? d.control.min : d.control.main,
       minHeight: d.control.min,
       alignItems: "center",
       justifyContent: "center",

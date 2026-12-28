@@ -5,6 +5,7 @@
  *   <Page>…paneller…</Page>                                 // tek sütun, en çok 1640 px
  *   <Page side={<ResultPanel … />}>…</Page>                 // sağda 440 px sütun; yer yoksa altta tek sütun
  *   <Page width="reading">…</Page>                          // form / ayar: satırlar 900 px'i geçmez
+ *   <Page head={<Tabs … />} side={…} sideFirst>…</Page>     // sekmeler: genişte içeriğin üstünde, tek sütunda hep en üstte
  *
  * Kenar boşluğu, kaydırma ve ACİL DURDUR kabuğundur (`AppShell`): Page içeriğin genişliğini kabuğun ÖLÇTÜĞÜ alandan okur.
  */
@@ -16,6 +17,8 @@ import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 
 export interface PageProps {
   children: ReactNode;
+  /** İçeriğin başı (sekmeler): tek sütunda, üste alınan yan sütunun da ÜSTÜNDE. */
+  head?: ReactNode;
   /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. */
   side?: ReactNode;
   /** Tek sütuna inince yan sütun ÜSTTE mi (ör. açılan form)? Varsayılan altta. */
@@ -24,16 +27,18 @@ export interface PageProps {
   testID?: string;
 }
 
-export function Page({ children, side, sideFirst, width = "full", testID }: PageProps) {
+export function Page({ children, head, side, sideFirst, width = "full", testID }: PageProps) {
   const s = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
-  const beside = !!side && contentWidth >= SIDE_BY_SIDE_MIN;
+  const wide = contentWidth >= SIDE_BY_SIDE_MIN;
+  const beside = wide && !!side;
   const aside = side ? <View style={beside ? s.side : s.stacked} testID={testID ? `${testID}-side` : undefined}>{side}</View> : null;
   // Ağaç her durumda aynı: yan sütun gelip gidince (sekme değişti, pencere daraldı) içerik yeniden kurulmaz, yazılan kaybolmaz.
   return (
     <View style={[s.page, beside && s.columns, !side && width === "reading" && s.reading]} testID={testID}>
+      {wide ? null : head}
       {!beside && sideFirst ? aside : null}
-      <View style={beside ? s.main : s.stacked}>{children}</View>
+      <View style={beside ? s.main : s.stacked}>{wide ? head : null}{children}</View>
       {beside || !sideFirst ? aside : null}
     </View>
   );

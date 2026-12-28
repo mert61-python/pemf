@@ -65,7 +65,7 @@ import { __bayrakTestiAyarla } from "@/i18n/dil";
 import { ControlScreen } from "@/screens/ControlScreen";
 import type { SablonAyari } from "@/services/seansSablonlari";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { openCoilRows, textOf } from "./controlScreenKit";
+import { openCoilRows, textOf, wideWindow } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const AYAR: SablonAyari = {
@@ -142,6 +142,21 @@ const surusUclari = () => [...istekler.map((i) => i.yol), ...mockApiPost.mock.ca
 const SABLON_YOLU = /^\/seans-sablonlari/;
 
 describe("yükleme ≠ başlatma", () => {
+  it("düğme başlatmadığını söyler: bilgisayarda adında, telefonda altındaki notta ve iki yerde de sesli okumada", async () => {
+    const u = await sekmeAc();
+    const button = () => u.getByTestId(`sablon-yukle-${A}`);
+    expect(textOf(button())).toBe("Yükle");
+    expect(u.queryByText(T("kontrol.sablon.baslik"))).toBeNull(); // telefonda adı sekmede yazar
+    expect(u.queryByText(/yüklemek seansı başlatmaz/i)).not.toBeNull();
+    expect(button().props.accessibilityLabel).toBe("Kısa seans ayarını yükle — seansı başlatmaz");
+    u.unmount();
+    wideWindow();
+    const wide = await sekmeAc();
+    expect(textOf(wide.getByTestId(`sablon-yukle-${A}`))).toBe("Yükle (başlatmaz)");
+    expect(wide.queryByText(T("kontrol.sablon.baslik"))).not.toBeNull();
+    jest.restoreAllMocks();
+  });
+
   it("KRİTİK: yükle → değerler Manuel sekmesinde GÖRÜNÜR, seans / bobin / kip ucu ÇAĞRILMAZ; Başlat o değerlerle sürer", async () => {
     const u = await sekmeAc();
     expect(within(u.getByTestId(`sablon-${A}`)).queryByText("87 Hz · duty %47 · faz 30° · 12 dk · bobin 1–5")).toBeNull();
