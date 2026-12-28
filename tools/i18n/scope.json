@@ -14812,9 +14812,10 @@
     },
     {
      "metin": "PEMF Vet kuruldu. Uygulamayı başlatın veya profillerinizi güncelleyin.",
-     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` çalışma anında `ui.readyLead` ile dile göre ÜZERİNE YAZAR (sözlük kataloğa taşındı; TR bayt bayt aynı)",
+     "gerekce": "TG2d (Y784) öncesi Hazır ekranı metni — TR taban karşılığı; ekranda artık ui.readyLead",
      "turler": [
-      "html-metin"
+      "html-metin",
+      "nesne"
      ]
     },
     {
@@ -15375,6 +15376,146 @@
      "gerekce": "CSS sınıf adları — metin değil",
      "turler": [
       "atama"
+     ]
+    },
+    {
+     "metin": "E-posta gerekli.",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.loginEmailEmpty` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Şifre gerekli.",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.loginPassEmpty` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Önce en az bir profil seçin.",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.selNoteEmpty` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "PEMF Vet kuruldu",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.readyLead` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Kurulumu onar",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.repair` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "Hesap",
+     "gerekce": "HTML'deki varsayılan Türkçe metin — `applyLang()` / ekran çizimi çalışma anında `ui.aboutAccount` ile dile göre ÜZERİNE YAZAR (TG2d)",
+     "turler": [
+      "html-metin"
+     ]
+    },
+    {
+     "metin": "<svg class=\"icon\" viewBox=\"0 0 24 24\">{{iconInner}}</svg>",
+     "gerekce": "SVG simge işaretlemesi / yolu — metin değil (TG2d: Lucide)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "<svg class=\"icon\" viewBox=\"0 0 24 24\"><path d=\"M20 6 9 17l-5-5\"/></svg>",
+     "gerekce": "SVG simge işaretlemesi / yolu — metin değil (TG2d: Lucide)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\"><path d=\"M20 6 9 17l-5-5\"/></svg>",
+     "gerekce": "SVG simge işaretlemesi / yolu — metin değil (TG2d: Lucide)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "<svg class=\"icon\" viewBox=\"0 0 24 24\"><path d=\"M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 21h8M12 17v4\"/></svg>",
+     "gerekce": "SVG simge işaretlemesi / yolu — metin değil (TG2d: Lucide)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "bgbtn bgbtn-danger quiet",
+     "gerekce": "CSS sınıf adı — metin değil (TG2d)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "bgbtn quiet",
+     "gerekce": "CSS sınıf adı — metin değil (TG2d)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "nbtn later",
+     "gerekce": "CSS sınıf adı — metin değil (TG2d)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "lead run",
+     "gerekce": "CSS sınıf adı — metin değil (TG2d)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "hint need",
+     "gerekce": "CSS sınıf adı — metin değil (TG2d)",
+     "turler": [
+      "atama"
+     ]
+    },
+    {
+     "metin": "İndirme duraklatıldı — inen kısım bilgisayarınızda korundu. Kaldığınız yerden devam edebilirsiniz.",
+     "gerekce": "TG2d (Y784) öncesi duraklatma metni — TR taban karşılığı; ekranda artık ui.pausedLead + ui.pausedEta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Download paused — the downloaded part is kept on your computer. You can resume where you left off.",
+     "gerekce": "TG2d (Y784) öncesi duraklatma metni — EN sözlük değeri — TR taban karşılığı; ekranda artık ui.pausedLead + ui.pausedEta",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "PEMF Vet is installed. Start the app or update your profiles.",
+     "gerekce": "TG2d (Y784) öncesi Hazır ekranı metni — EN sözlük değeri — TR taban karşılığı; ekranda artık ui.readyLead",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "E-posta ve şifre gerekli.",
+     "gerekce": "TG2d (Y784) öncesi boş giriş uyarısı — TR taban karşılığı; ekranda artık ui.loginEmailEmpty / ui.loginPassEmpty",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Email and password are required.",
+     "gerekce": "TG2d (Y784) öncesi boş giriş uyarısı — EN sözlük değeri — TR taban karşılığı; ekranda artık ui.loginEmailEmpty / ui.loginPassEmpty",
+     "turler": [
+      "nesne"
      ]
     }
    ],

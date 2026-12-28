@@ -93,12 +93,12 @@ def _blok(ham: str, baslangic: str, bitis: str) -> str:
     return ham[i:j]
 
 
-def _gb(n: int) -> str:
-    """index.html `gb`: (n/GiB).toFixed(n >= GiB ? 1 : 2) — JS toFixed yuvarlaması (half-up)."""
+def _gb(n: int, ayirici: str = ",") -> str:
+    """index.html `gb`: (n/GiB).toFixed(n >= GiB ? 1 : 2) — JS half-up; Türkçede ondalık virgül (TG2d)."""
     from decimal import ROUND_HALF_UP, Decimal
 
     basamak = 1 if n >= GiB else 2
-    return str(Decimal(n / GiB).quantize(Decimal(10) ** -basamak, rounding=ROUND_HALF_UP))
+    return str(Decimal(n / GiB).quantize(Decimal(10) ** -basamak, rounding=ROUND_HALF_UP)).replace(".", ayirici)
 
 
 def _kos(

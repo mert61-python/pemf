@@ -31,7 +31,7 @@ _node_gerek = pytest.mark.skipif((_NODE is None) and not capraz.ZORUNLU, reason=
 
 GB = 1073741824
 _METIN = {
-    "tr": ("Güncel paket listesi alınamadı", "İndirme önbelleği: 5.00 GB (silinebilir: 3.00 GB)"),
+    "tr": ("Güncel paket listesi alınamadı", "İndirme önbelleği: 5,00 GB (silinebilir: 3,00 GB)"),
     "en": ("The current package list could not be fetched", "Download cache: 5.00 GB (can be freed: 3.00 GB)"),
 }
 

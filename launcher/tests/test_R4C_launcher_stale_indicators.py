@@ -127,7 +127,7 @@ def test_KRITIK_R4C2_oturumsuz_cevrimdisi_baslat_AG_GELINCE_bildirim_ve_alinamad
 
 def d_satir(dil: str) -> str:
     return {
-        "tr": "İndirme önbelleği: 5.00 GB (silinebilir: 3.00 GB)",
+        "tr": "İndirme önbelleği: 5,00 GB (silinebilir: 3,00 GB)",
         "en": "Download cache: 5.00 GB (can be freed: 3.00 GB)",
     }[dil]
 
@@ -1476,7 +1476,7 @@ def test_KRITIK_INC_C34_dil_DEGISINCE_kutudaki_not_ve_uyari_YENI_dilde(tmp_path,
 @_node_gerek
 @pytest.mark.parametrize(
     ("dil", "beklenen"),
-    [("tr", ["hesaplanıyor", "~40 sn", "~5 dk", "~1.5 sa"]), ("en", ["calculating", "~40 s", "~5 min", "~1.5 h"])],
+    [("tr", ["hesaplanıyor", "~40 sn", "~5 dk", "~1,5 sa"]), ("en", ["calculating", "~40 s", "~5 min", "~1.5 h"])],
 )
 def test_KRITIK_INC_C34_kalan_SURE_birimi_secili_dilde(tmp_path, dil, beklenen):
     out = d.kos(

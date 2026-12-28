@@ -8,8 +8,8 @@
   · `@media (max-width: 680px)` bloğu ÖLÜYDÜ — pencere asgari genişliği 700 px.
   · Profil kartları `<div>` idi: klavyeyle seçilemiyordu.
   · Modallar yalnız `hidden` ile açılıyordu: Tab arka plandaki "Kur ve Başlat"a gidiyordu.
-  · Üst şerit ikon düğmelerinin etiketi dar pencerede gizleniyor ama kalıcı bir erişilebilir ad
-    (title/aria-label) YOKTU.
+  · Üst şerit ikon düğmelerinin kalıcı bir erişilebilir adı (title/aria-label) YOKTU. TG2d (PDF 132–139): düğmeler HER
+    pencerede yalnız simgedir → bu ad artık tek addır.
 
 ⚠️ Bu kapı yorum-soyulmuş metinde çalışır (yorumlar sözleşmenin KENDİSİNİ içerir; ham metinde
 arama yapan kapılar bu yüzden yanlış-yeşil/yanlış-kırmızı verir — S6/S7 kapılarında ölçüldü).
@@ -79,13 +79,13 @@ def test_olu_medya_sorgusu_yok_kisa_pencere_sorgusu_var():
 
 
 def test_KRITIK_ikon_dugmelerin_kalici_erisilebilir_adi_var():
-    """Etiket <span>'i dar pencerede gizleniyor → title/aria-label KALICI ad olmalı."""
+    """Etiket <span>'i ekranda çizilmez → title/aria-label KALICI ad olmalı."""
     ui = _ui()
     for dugme in ("btn-web", "btn-guide", "btn-about", "btn-logout"):
         m = re.search(rf'<button[^>]*id="{dugme}"[^>]*>', ui)
         assert m, f"{dugme} bulunamadı"
         assert "aria-label" in m.group(0) and "title=" in m.group(0), (
-            f"{dugme} kalıcı erişilebilir ad taşımıyor (etiketi dar pencerede gizleniyor)"
+            f"{dugme} kalıcı erişilebilir ad taşımıyor (ekranda yalnız simgesi var)"
         )
 
 
@@ -154,15 +154,19 @@ def test_KRITIK_pencere_boyutu_monitore_gore_kirpiliyor():
     assert "min_inner_size(" in kabuk, "app penceresi asgari boyut vermiyor (matris-9)"
 
 
-def test_KRITIK_ust_serit_etiketleri_HER_pencerede_gizli_degil():
-    """Pencere genişliği en fazla 880 px; `max-width: 1040px` kuralı etiketleri HİÇ göstermiyordu."""
+def test_KRITIK_TG2d_ust_serit_YALNIZ_SIMGE_her_dugmenin_ADI_var():
+    """TG2d (PDF 132–139): üst şeritte her pencerede yalnız simge var (eskiden etiket oturum açılınca kayboluyordu). Bu yüzden HER
+    düğmenin kalıcı adı olmalı: sabit düğmelerde title + aria-label, hesapta e-posta adresinin kendisi."""
     ui = _ui()
-    assert "@media (max-width: 1040px)" not in ui, (
-        "1040 px kuralı geri gelmiş: pencere zaten 880 px'i aşmadığı için etiketler HİÇBİR pencerede görünmez."
+    kural = re.search(r"\.hbtn span\s*\{([^}]*)\}", ui)
+    assert kural and "display: none" in kural.group(1), (
+        "üst şeritte etiket yeniden çiziliyor (dar pencerede marka kırpılır)"
     )
-    assert "header.authed .hbtn span" in ui, (
-        "etiket gizleme oturum durumuna bağlı değil (yalnız yer daraldığında gizlenmeli)"
-    )
+    assert "authed .hbtn" not in ui, "etiket yine oturum durumuna bağlı"
+    dugmeler = re.findall(r'<button class="hbtn"[^>]*>', ui)
+    assert len(dugmeler) == 5, dugmeler
+    for b in dugmeler:
+        assert ("aria-label=" in b and "title=" in b) or 'aria-labelledby="auth-email"' in b, f"adsız simge düğme: {b}"
 
 
 def test_KRITIK_erisilebilir_ad_DILE_gore_guncellenir():
@@ -267,7 +271,7 @@ class Oge { constructor(id, top, left) { this.id = id; this.tagName = "BUTTON"; 
 const ogeler = { "#altta": new Oge("altta", 900, 10), "#sabit": new Oge("sabit", 480, 200), "#kayan": new Oge("kayan", 900, 400) };
 const govde = { scrollWidth: 700, scrollHeight: 540, style: {} };
 const gizli = new Oge("gizli", 0, 0); gizli.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 });
-const bolum = { children: [gizli, new Oge("baslik", __UST__, 0)] }, ana = Object.assign(new Oge("ana", 77, 0), { scrollWidth: 700, clientWidth: 700, querySelectorAll: () => [] });
+const bolum = { children: [gizli, new Oge("baslik", __UST__, 0)] }, ana = Object.assign(new Oge("ana", 77, 0), { scrollWidth: 700, clientWidth: 700, scrollHeight: __BOY__, clientHeight: 380, querySelectorAll: () => [] });
 const tek = { main: ana, header: new Oge("ust", 37, 0), "main section:not([hidden])": bolum };
 globalThis.document = { body: govde, documentElement: govde, scrollingElement: govde, querySelector: (s) => tek[s] || null,
   querySelectorAll: (s) => (ogeler[s] ? [ogeler[s]] : []), elementFromPoint: (x, y) => Object.values(ogeler).find((o) => x >= o.left && x <= o.left + 120 && y >= o.top && y <= o.top + 40) || null };
@@ -276,14 +280,14 @@ globalThis.getComputedStyle = () => ({ visibility: "visible", display: "block", 
 """
 
 
-def _metrik(tmp_path, kritik: list[dict], ust: int = 100) -> dict:
+def _metrik(tmp_path, kritik: list[dict], ust: int = 100, boy: int = 380) -> dict:
     node = shutil.which("node")
     if node is None and not capraz.ZORUNLU:
         pytest.skip("node yok")
     spec = json.dumps({"kritik": kritik, "dokunmaMin": 24, "ustKesik": True})
     js = tmp_path / "metrik.js"
     js.write_text(
-        _SAHTE_TARAYICI.replace("__UST__", str(ust))
+        _SAHTE_TARAYICI.replace("__UST__", str(ust)).replace("__BOY__", str(boy))
         + "Promise.resolve("
         + _responsive_kapisi().METRIK_JS.replace("%SPEC%", spec).strip()
         + ").then((o) => console.log(JSON.stringify(o)));",
@@ -312,6 +316,26 @@ def test_KRITIK_DC14_kapi_kaydirinca_gorunen_SABIT_dugmeyi_KAYDIRINCA_sayar(tmp_
     assert durumlar == [("altta", "KAYDIRINCA"), ("sabit", "OK"), ("kayan", "OK")], durumlar
 
 
+def test_KRITIK_TG2d_kapi_DIKEY_KAYMAYI_tasarimin_sigan_ekranlarinda_yakalar(tmp_path):
+    """Tasarım 135–136: en küçük pencerede bölüm seçimi, indirme ve "Ayarlar" açık ekranı kaydırmadan sığar. Kapı yalnız yatay taşmayı
+    ölçüyordu; 7 px'lik kayma (kaydırma çubuğu) YEŞİL geçti. En kalabalık hâller (`ready`, `select`) kayabilir."""
+    m = _responsive_kapisi()
+    kayan, sigan = (_metrik(tmp_path, [], boy=b) for b in (387, 380))
+    ek = {"bodySW": 700, "mainSW": 700, "mainCW": 700}
+    say = lambda durum, met: [  # noqa: E731
+        b["anahtar"]
+        for b in m.bulgular_uret("launcher", durum, 700, 460, False, {**met, **ek})
+        if "dikey" in b["anahtar"]
+    ]
+    kaymaz = sorted(ad for ad, h in m.HEDEFLER["launcher"].items() if h.get("kaymaz"))
+    assert kaymaz == ["ayarlar", "install", "login", "login_bos", "secim"]
+    for ad in kaymaz:
+        assert say(ad, kayan) == [f"launcher/{ad}/dikey-kayma@{m.kova(700)}"] and say(ad, sigan) == [], ad
+    assert say("ready", kayan) == []
+    for ad in ("secim", "ayarlar"):
+        assert f'v === "{ad}"' in m.LAUNCHER_INJECT, f"{ad} durumu sayfada kurulmuyor — boş ekran ölçülür"
+
+
 def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(tmp_path):
     m = _responsive_kapisi()
     pencere = json.loads(_CONF.read_text(encoding="utf-8"))["app"]["windows"][0]
@@ -331,6 +355,7 @@ def test_KRITIK_TG60_guncelleme_sorusu_iki_dilde_EN_KUCUK_pencerede_de_olculur(t
     assert sorted(f.name for f in (kopya.parent / "fonts").glob("*.woff2")) == sorted(
         f.name for f in (_UI.parent / "fonts").glob("*.woff2")
     ), "kapı yedek yazı tipiyle ölçer"
+    assert (kopya.parent / "logo.png").read_bytes() == (_UI.parent / "logo.png").read_bytes(), "kapı logosuz ölçer"
 
 
 def test_KRITIK_INC_C34_onay_penceresinde_metin_KAYAR_dugmeler_ALTTA_SABIT():

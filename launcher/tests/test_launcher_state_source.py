@@ -503,6 +503,7 @@ def test_KRITIK_BG85_yanlis_parola_hatasi_ODAK_ve_NOTtan_sonra_da_gorunur(tmp_pa
         tmp_path,
         extra=(
             d.fonksiyon(d.ham(), "async function doLogin()"),
+            d.fonksiyon(d.ham(), "function fieldErrors(email, pass)"),
             'function parolaUyarisi() { return "başta boşluk"; } function pwGoster() {} async function afterLogin() {} function agNotuYaz() {}',
         ),
     )
@@ -723,17 +724,21 @@ def test_KRITIK_TG60_TG61_sayfa_YERLESIMI_koyu_kaydirma_AYNI_yazi_tipi():
     assert 0 < h.index('id="notice-slot"') < h.index('id="btn-start"') < h.index('id="notice-home"'), (
         "TG 60: kart yeri 'Başlat'ın üstünde değil"
     )
-    assert re.search(r'font:\s*14px/1\.55 "Inter"', h), "TG 61: yazı tipi uygulamadaki (Inter) değil"
+    assert re.search(r'font:\s*15px/1\.45 "Inter"', h), "TG 61: yazı tipi uygulamadaki (Inter) değil"
     urls = re.findall(r'src: url\("([^"]+)"\)', h)
     assert len(urls) == 4 and not any("//" in u for u in urls), f"yazı tipi ağdan isteniyor / eksik: {urls}"
     for u in urls:
         f = d.UI.parent / u
         assert f.read_bytes()[:4] == b"wOF2" and f.stat().st_size > 5000, f"bozuk yazı tipi: {u}"
     assert (d.UI.parent / "fonts" / "OFL.txt").read_text(encoding="utf-8").count("SIL OPEN FONT LICENSE") >= 1
-    # Uygulamadaki düğme yarıçapı (tek kaynak: tasarım belirteçleri)
+
+
+def test_KRITIK_TG61_DUGME_YARICAPI_uygulamadakiyle_AYNI():
+    """Tek kaynak: tasarım belirteçleri (`radius.control`)."""
+    h = d.ham()
     tokens = (d.KOK / "frontend/ui/src/theme/tokens.ts").read_text(encoding="utf-8")
-    radius = re.search(r"\bbtn:\s*rs\((\d+)\)", tokens)
-    assert radius, "VAKUM: tokens.ts'te btn yarıçapı bulunamadı"
+    radius = re.search(r"\bconst CONTROL_RADIUS = (\d+);", tokens)
+    assert radius, "VAKUM: tokens.ts'te denetim yarıçapı (CONTROL_RADIUS) bulunamadı"
     assert re.search(rf"\.btn \{{[^}}]*border-radius:\s*{radius.group(1)}px", h), (
         "TG 61: düğme yarıçapı uygulamadakinden farklı"
     )
