@@ -1,15 +1,18 @@
 // Author: mertaygn, cglrgrkn
 /**
  * CoilPicker — bobin seçme kutuları (tasarım s. 5). Seçili: sarı kenar + sarı zemin; bağlı değil: kesik kenar, yine de seçilebilir.
+ * Hangi bobinin çizileceğini `gorunurBobinler` söyler (tek kaynak): çalışan bobin bağlantısı kopsa da ekrandan silinmez.
  * Kutular arasında 8 birim boşluk vardır ve basma alanı kutudan TAŞMAZ: aralığa basınca komşu bobin seçilmez.
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { gorunurBobinler, type GorunurlukGirdisi } from "@/services/bobinGorunurlugu";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
 export interface CoilPickerProps {
-  coils: readonly { id: number; connected: boolean }[];
+  /** Canlı bobin listesi, süzülmeden. */
+  coils: readonly GorunurlukGirdisi[];
   selected: ReadonlySet<number>;
   onToggle: (id: number) => void;
   /** Ekran okuyucu adı: "Bobin 3, seçili, bağlı". */
@@ -21,7 +24,7 @@ export function CoilPicker({ coils, selected, onToggle, labelFor, testID }: Coil
   const s = useDesignStyles(createStyles);
   return (
     <View style={s.boxes} testID={testID}>
-      {coils.map(({ id, connected }) => (
+      {gorunurBobinler(coils).map(({ id, connected }) => (
         <Pressable
           key={id}
           style={[s.box, !connected && s.boxMissing, selected.has(id) && s.boxSelected]}

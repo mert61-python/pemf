@@ -140,6 +140,15 @@ describe("Bobin kutuları", () => {
     u.rerender(pick());
     expect(screen.queryByTestId("c-1")).toBeNull();
   });
+  it("KRİTİK: hangi bobinin çizileceği tek kaynaktan gelir: takılı olmayan ek yuva çizilmez, ÇALIŞAN ek yuva çizilir (`gorunurBobinler`)", () => {
+    const extra = (running: boolean) => {
+      const u = render(<CoilPicker testID="c" coils={[{ id: 7, connected: false }, { id: 8, connected: false, running }]} selected={new Set()} onToggle={() => {}} labelFor={String} />);
+      const seen = [7, 8].map((id) => u.queryByTestId(`c-${id}`) !== null);
+      u.unmount();
+      return seen;
+    };
+    expect([extra(false), extra(true)]).toEqual([[true, false], [true, true]]);
+  });
 });
 
 describe("Sonuç paneli", () => {
