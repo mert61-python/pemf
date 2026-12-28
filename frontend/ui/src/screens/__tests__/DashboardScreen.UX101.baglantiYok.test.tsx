@@ -46,6 +46,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { DashboardScreen } from "@/screens/DashboardScreen";
+import { colors } from "@/theme/tokens";
 
 const SON = new Date(2026, 11, 22, 0, 52).getTime();
 const soluk = (u: ReturnType<typeof render>) => ((StyleSheet.flatten(u.getByTestId("ana-olcumler").props.style) ?? {}) as { opacity?: number }).opacity;
@@ -68,7 +69,7 @@ describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi 
     expect(u.queryByText("Son bilinen değerler · 00:52")).not.toBeNull();
     expect(soluk(u) ?? 1).toBeLessThanOrEqual(0.5);
     // "Donanım ●" yeşil DEĞİL: kartın durumu bilinmiyor → uyarı rengi
-    expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe("#f59e0b");
+    expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe(colors.warn);
   });
 
   it("çevrimdışı ve hiç gerçek veri yoksa saat yazılmaz: 'Değerler doğrulanamadı'", () => {
@@ -86,7 +87,7 @@ describe("UX-101 — bağlantı yokken Ana Ekran eski değerleri 'gerçek' gibi 
     ayrintiAc(u);
     expect(u.queryByText(/Son bilinen/)).toBeNull();
     expect(soluk(u) ?? 1).toBe(1);
-    expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe("#22c55e");
+    expect((StyleSheet.flatten(u.getByText("Donanım").props.style) as { color: string }).color).toBe(colors.good);
   });
 
   it("KRİTİK SIRA (veri geç gelir): önce çevrimdışı çiz, sonra bağlantı GELSİN → gösterge kalkar", () => {
@@ -121,18 +122,18 @@ describe("INC-A-5 — bağlantı yokken 'Cihaz Ağı' rozeti yeşil kalmaz", () 
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
     ayrintiAc(u);
-    expect(renk(u)).toBe("#f59e0b");
+    expect(renk(u)).toBe(colors.warn);
   });
   it("KRİTİK SIRA: önce bağlı (yeşil) → bağlantı GİTSİN → uyarı; GELSİN → yeşil", () => {
     mockCanli = { wsConnected: true, sonVeriZamani: SON };
     const u = render(<DashboardScreen />);
     ayrintiAc(u);
-    expect(renk(u)).toBe("#22c55e");
+    expect(renk(u)).toBe(colors.good);
     mockCanli = { wsConnected: false, sonVeriZamani: SON };
     u.rerender(<DashboardScreen />);
-    expect(renk(u)).toBe("#f59e0b");
+    expect(renk(u)).toBe(colors.warn);
     mockCanli = { wsConnected: true, sonVeriZamani: SON + 1000 };
     u.rerender(<DashboardScreen />);
-    expect(renk(u)).toBe("#22c55e");
+    expect(renk(u)).toBe(colors.good);
   });
 });

@@ -85,9 +85,9 @@ export function SecimCubugu({
           testID={`${testID}-sil`}
         >
           {siliniyor ? (
-            <ActivityIndicator color={colors.white} />
+            <ActivityIndicator color={colors.textSecondary} />
           ) : (
-            <Text style={styles.silYazi}>
+            <Text style={[styles.silYazi, bosSecim && styles.silPasifYazi]}>
               {bosSecim ? silMetni : `${silMetni} (${seciliSayi})`}
             </Text>
           )}
@@ -108,8 +108,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.bgAlt,
+    borderColor: colors.accent,
+    backgroundColor: colors.surface,
   },
   sayacAlani: { flexShrink: 1 },
   sayac: { color: colors.text, fontSize: typography.body, fontWeight: "800" },
@@ -120,21 +120,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: rs(8),
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlLine,
     minHeight: touch.min,
     justifyContent: "center",
   },
-  ikincilYazi: { color: colors.primary, fontWeight: "700", fontSize: typography.small },
+  ikincilYazi: { color: colors.text, fontWeight: "700", fontSize: typography.small },
   sil: {
     paddingHorizontal: spacing.lg,
     paddingVertical: rs(4),
     flexShrink: 1,
     borderRadius: rs(8),
-    backgroundColor: colors.danger,
+    borderWidth: 1,
+    borderColor: colors.stop,
+    backgroundColor: colors.stop,
     minHeight: touch.min,
     justifyContent: "center",
     alignItems: "center",
   },
-  silPasif: { opacity: 0.45 },
-  silYazi: { color: colors.white, fontWeight: "800", fontSize: typography.small, textAlign: "center" },
+  // Kapalı düğme soluklaşmaz: gri zeminde okunur yazı (tasarım s. 5).
+  silPasif: { backgroundColor: colors.surfaceAlt, borderColor: colors.line },
+  silPasifYazi: { color: colors.textSecondary },
+  silYazi: { color: colors.onStop, fontWeight: "800", fontSize: typography.small, textAlign: "center" },
 });
