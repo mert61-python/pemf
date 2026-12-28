@@ -175,13 +175,13 @@ def test_a_change_asked_before_a_stop_is_not_written_after_it(o):
 
     _start(o)
     asked = estop_mandali.nesil()
-    end = time.monotonic() + 300
+    end = time.monotonic() + 290  # 4 dk 50 sn: ekranda 5 dakika
     estop_mandali.nesil_artir()
     o.ws.clear()
     assert live_state.sure_degisti(end, asked) is False
     assert _card(o)["durationSec"] == 1200 and not _published(o)
     assert live_state.sure_degisti(end, estop_mandali.nesil()) is True
-    assert _card(o)["durationSec"] == pytest.approx(300, abs=1)
+    assert (_card(o)["durationSec"], _card(o)["remainingMin"]) == (pytest.approx(290, abs=1), 5)
 
 
 def test_without_a_running_session_nothing_is_written(o):
