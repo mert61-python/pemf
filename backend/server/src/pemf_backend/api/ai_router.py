@@ -3994,13 +3994,15 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
                 "amac": (_spec.get("odak") or {}).get("amac"),
             },
         )
+        # BG60 · Y776: süre ilk sürüşle işlemeye başlar. H4-1.1: sayaç BURADA açılır (seans doğar doğmaz) — döngü onu ancak model ve
+        # kamera açıldıktan sonra açıyor; o arada durdurulan / süresi dolan seans "hiç sürülmedi" diye kapanmalı.
+        _surus_muhasebesi.basla(_muhasebe_sid())
     except KayitAcilamadi as _kayitsiz:
         # ⚠️ Y65 (sahip, 1-F inceleme S-İF1): tedavi kaydının DB satırı açılamadı → otonom sürüş BAŞLAMAZ (döngü açılmaz,
         # bobin sürülmedi). Başlamayan tedavi hekimin onayını YAKMAZ (D1.E06): DB düzelince aynı onayla başlanır.
         _dongu_bayragini_indir(_dongu_muhru)
         ai_approval.geri_ver(payload.proposal_id)
         raise HTTPException(status_code=503, detail=str(_kayitsiz)) from None
-        _surus_muhasebesi.basla(_muhasebe_sid())  # BG60 · Y776: süre ilk sürüşle işlemeye başlar
     except Exception:
         logger.exception("start_ai_session failed")
     # D1.81: başlatma sürerken durdurma / acil durdurma geldiyse döngü BAŞLATILMAZ (seans doğmadan bayat). Onay
@@ -4227,9 +4229,13 @@ def ai_pro_surdur(payload: AiProSurdurPayload):
     if _engel:
         raise HTTPException(status_code=409, detail=_engel)
     _onceki = estop_mandali.kayip_duraklatmasi()
+    # H4-1.2: duraklatma YOKSA hiçbir şeye dokunulmadan reddedilir — son görülme anını silmek, sürüş sürerken bekçiyi bir sonraki
+    # ölçüme dek kör bırakıyordu (ölçüm o sırada takılırsa bobinler 10 sn'de durmuyordu).
+    if not _onceki.get("aktif"):
+        raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurDuraklatmaYok"))
     # BG76: duraklatma kalkmadan ÖNCE — yoksa bekçi, döngünün sonraki turuna dek eski görülme anıyla sürüşü yeniden duraklatır.
     _dogrulama_sifirla()
-    if not estop_mandali.kayip_surdur():
+    if not estop_mandali.kayip_surdur():  # iki Sürdür yarıştı: duraklatmayı öteki kaldırdı
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.surdurDuraklatmaYok"))
     # Mobil kare sayacı taze başlar (onaydan önceki "sürülemedi" kareleri yeni bir duraklatma kurmasın) + hemen yeniden ölç.
     with _frame_kayip_kilit:
