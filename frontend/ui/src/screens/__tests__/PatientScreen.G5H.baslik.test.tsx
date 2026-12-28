@@ -66,7 +66,7 @@ beforeEach(() => {
 describe("SHP-12 d · UX-079 · SHP-13 b — başlık bloğu", () => {
   it("KRİTİK SHP-12 d: ekranda İKİNCİ başlık ('Hasta Veritabanı') YOK — başlığı kabuk yazar", async () => {
     const u = await ekran([HASTA("h1", "Mia")]);
-    expect(u.queryByText(i18n.t("hasta.sozluk.klinikEkran.veritabani"))).toBeNull();
+    expect(u.queryByText("Hasta Veritabanı")).toBeNull();
   });
 
   it("KRİTİK SHP-12 d: 'Tümünü Sil' ilk düğme DEĞİL — yalnız 'Seç' kipinde (veteriner, cihaz ekranı)", async () => {

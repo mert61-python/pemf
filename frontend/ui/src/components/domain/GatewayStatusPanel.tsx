@@ -32,6 +32,8 @@ interface GatewayInfo {
   hotspotYabanciSsid?: string | null;
   /** R4b-F.1 (b) (yalnız-ek): bu kurulumda PEMF Wi-Fi açmıyor (PEMF_HOTSPOT=0) ve bir erişim noktası açık. YALNIZ cihazın kendi ekranında. */
   hotspotPemfAcmiyor?: boolean;
+  /** DS-09 (yalnız-ek): açık Wi-Fi PEMF'in değil — telefona da gelir, ağın adı OLMADAN (ad yalnız cihazın kendi ekranında). */
+  hotspotYabanciAcik?: boolean;
 }
 
 /** Satır durumu: bağlantı yokken bayat değeri yeşil göstermemek için "unknown" eklendi. */
@@ -126,7 +128,9 @@ export function GatewayStatusPanel() {
                 ? "warning"
                 : gwInfo.hotspotPemfAcmiyor
                   ? "devre_disi"
-                  : "online"
+                  : gwInfo.hotspotYabanciAcik
+                    ? "warning"
+                    : "online"
         }
         devreDisiMetni={t("ayarlar.sistemDurumu.devreDisi")}
         testID="sistem-durumu-kablosuz"
@@ -143,6 +147,11 @@ export function GatewayStatusPanel() {
       ) : gwInfo.hotspotPemfAcmiyor ? (
         <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-pemf-acmiyor">
           {t("ayarlar.sistemDurumu.hotspotPemfAcmiyor")}
+        </Text>
+      ) : gwInfo.hotspotYabanciAcik ? (
+        // DS-09: telefona ağın adı gelmez; eskiden satır burada yeşil "Aktif" kalıyordu.
+        <Text style={styles.hotspotParola} testID="sistem-durumu-hotspot-yabanci-adsiz">
+          {t("ayarlar.sistemDurumu.hotspotYabanciAdsiz")}
         </Text>
       ) : gwInfo.hotspotParola ? (
         gwInfo.hotspotActive ? <WifiBaglaKutusu ssid={gwInfo.hotspotSsid || "PEMF-Gateway"} parola={gwInfo.hotspotParola} /> : null

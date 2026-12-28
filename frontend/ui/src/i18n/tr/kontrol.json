@@ -206,6 +206,7 @@
       "hazir": "Hazır noktalar — dokunun, konum dolsun:",
       "kaydedilemedi": "Konum kaydedilemedi — bağlantıyı denetleyip yeniden deneyin.",
       "kaydet": "Konumu kaydet",
+      "noktaYeri": "Nokta {{no}} · sol {{sol}} · ön {{on}} cm",
       "not": "Not (isteğe bağlı)",
       "on": "Ön çıkıntıdan (cm)",
       "saatGecersiz": "Saati SS:DD:ss biçiminde girin (ör. 18:07:30).",

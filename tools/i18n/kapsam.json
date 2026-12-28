@@ -267,7 +267,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 112
+   "dosyaSayisi": 113
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -2043,19 +2043,27 @@
    "durum": "tamam",
    "metin": 43,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Hasta Veritabanı",
+     "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Örnek / Denek Veritabanı",
+     "gerekce": "DS-09 (TD-3, istem 143 DA4): hiçbir ekranın çizmediği başlık; sözlük alanı ve iki anahtarı kalktı",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
    "birlesikIstisna": [
     {
      "once": "Örnek / Denek",
      "sonra": [
       "hasta.sozluk.arastirma.tekil"
-     ],
-     "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
-    },
-    {
-     "once": "Örnek / Denek Veritabanı",
-     "sonra": [
-      "hasta.sozluk.arastirma.veritabani"
      ],
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
@@ -5866,6 +5874,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-58 … INC-A-64 (istem 136A G8.2) — yeni dosya, kullanıcı metni yok ya da baştan katalogdan"
+  },
+  "frontend/ui/src/services/activeProfile.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/services/alanHaritasi.ts": {
    "yuzey": "arayuz",

@@ -206,6 +206,7 @@
       "hazir": "Preset points — tap to fill in the position:",
       "kaydedilemedi": "The position could not be saved — check the connection and try again.",
       "kaydet": "Save position",
+      "noktaYeri": "Point {{no}} · left {{sol}} · front {{on}} cm",
       "not": "Note (optional)",
       "on": "From the front ledge (cm)",
       "saatGecersiz": "Enter the time as HH:MM:SS (e.g. 18:07:30).",

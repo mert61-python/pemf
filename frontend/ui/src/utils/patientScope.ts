@@ -1,4 +1,6 @@
 import i18n from "i18next";
+
+import { inResearchProfile } from "@/services/activeProfile";
 // Author: mertaygn, cglrgrkn
 /**
  * HASTA KAPSAMI (KVKK kapısı) — 2026-08-08
@@ -45,7 +47,8 @@ export function canChooseScope(
 export const kimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.istem");
 
 /** A-61: hasta eklemek KİMLİK ister — kimliksiz eklenen hasta sahipsiz yazılır ve herkesin "Benim" listesine düşerdi. */
-export const eklemeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.eklemeIstem");
+export const eklemeKimlikIstemiMetni = (): string =>
+  inResearchProfile() ? i18n.t("hasta.kimlik.eklemeIstemArastirma") : i18n.t("hasta.kimlik.eklemeIstem");
 
 /**
  * Y113 — CİHAZIN KİMLİK VERİTABANI OKUNAMIYOR (auth DB: kilit, dosya yok, bozuk, erişim izni). Kapılar KAPALI kalır; ama
@@ -64,7 +67,7 @@ export const KIMLIK_DB_ARIZA_ONEKI_EN = "The device's identity database cannot b
 export const kimlikDbArizaMi = (metin: string): boolean =>
   metin.startsWith(KIMLIK_DB_ARIZA_ONEKI) || metin.startsWith(KIMLIK_DB_ARIZA_ONEKI_EN);
 export const kimlikDbOkunamiyorMetni = (): string =>
-  i18n.t("hasta.kimlik.dbOkunamiyor");
+  inResearchProfile() ? i18n.t("hasta.kimlik.dbOkunamiyorArastirma") : i18n.t("hasta.kimlik.dbOkunamiyor");
 
 /** Kimliksizken gösterilecek istem — kimlik veritabanı okunamıyorsa arıza + çare (Y113), değilse verilen `istem`. */
 export function kimlikIstemi(istem: string, kimlikDbOkunamiyor?: boolean): string {
@@ -163,10 +166,12 @@ export function silinebilir(
 }
 
 /** AI geçmişi tekil silmesinde kayıt kimliğe ait değilse gösterilen metin (Y83: AI'da sahipsiz kayıt tekil SİLİNMEZ). */
-export const yalnizKendiSilmeMetni = (): string => i18n.t("hasta.kimlik.yalnizKendiSilme");
+export const yalnizKendiSilmeMetni = (): string =>
+  inResearchProfile() ? i18n.t("hasta.kimlik.yalnizKendiSilmeArastirma") : i18n.t("hasta.kimlik.yalnizKendiSilme");
 
 /** Y349: cihaz dışından hasta/seans silmede kayıt kendinin değilse (başka hekimin ya da sahipsiz) — eylem: cihazın kendi ekranı. */
-export const baskaHekimSilmeMetni = (): string => i18n.t("hasta.kimlik.baskaHekimSilme");
+export const baskaHekimSilmeMetni = (): string =>
+  inResearchProfile() ? i18n.t("hasta.kimlik.baskaArastirmaciSilme") : i18n.t("hasta.kimlik.baskaHekimSilme");
 
 /** Kimlik yokken silme denemesi (kayıtlı operatörlü cihaz, kimse seçili değil ya da kilit sonrası). */
 export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIstem");
@@ -175,6 +180,11 @@ export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIs
 export function silinmeyecekNotu(n: number, cihazDisi = false): string {
   if (n <= 0) return "";
   // Y349: kayıtlı operatörlü klinikte cihaz DIŞINDAN silinmeyenler başkasının ve sahipsiz kayıtlar — not çareyi söyler.
+  if (inResearchProfile()) {
+    return cihazDisi
+      ? i18n.t("hasta.kimlik.silinmeyecekNotCihazdanArastirma", { count: n })
+      : i18n.t("hasta.kimlik.silinmeyecekNotArastirma", { count: n });
+  }
   return cihazDisi
     ? i18n.t("hasta.kimlik.silinmeyecekNotCihazdan", { count: n })
     : i18n.t("hasta.kimlik.silinmeyecekNot", { count: n });

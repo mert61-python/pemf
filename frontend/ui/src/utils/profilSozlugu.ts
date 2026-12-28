@@ -42,10 +42,9 @@ export interface ProfilSozlugu {
   kpiBaslik: string;
   /**
    * SGI-4.1 (bağımsız inceleme 2026-10-17, sahip G1 "metinler de bu profillere göre uyarlanmalı"): ekran İÇİ metinler.
-   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Hasta Veritabanı" / "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza
+   * Kum havuzunda araştırma profilinde ölçüldü: Hastalar "Yeni Hasta Kayıt", Seans Geçmişi "Hastalarınıza
    * ait …", AI Geçmişi "Tüm hastalar" çipi. Veteriner ve ev sahibi metinleri AYNEN (yalnız araştırma farklı).
    */
-  veritabani: string;
   yeniKayit: string;
   seansGecmisiGiris: string;
   tumListeCipi: string;
@@ -72,7 +71,6 @@ const klinikEkranMetinleri = () =>
     bosListe: i18n.t("hasta.liste.bos"),
     ozetBaslik: i18n.t("ana.hastaOzeti"),
     gecmisAraYer: i18n.t("seans.gecmis.araPlaceholder"),
-    veritabani: i18n.t("hasta.sozluk.klinikEkran.veritabani"),
     yeniKayit: i18n.t("hasta.sozluk.klinikEkran.yeniKayit"),
     seansGecmisiGiris: i18n.t("hasta.sozluk.klinikEkran.seansGecmisiGiris"),
     tumListeCipi: i18n.t("hasta.sozluk.klinikEkran.tumListeCipi"),
@@ -100,7 +98,6 @@ export function profilSozlugu({
       tumKapsamKucuk: i18n.t("hasta.sozluk.arastirma.tumKapsamKucuk"),
       kayitlarAd: i18n.t("hasta.sozluk.arastirma.kayitlarAd"),
       kpiBaslik: i18n.t("hasta.sozluk.arastirma.kpiBaslik"),
-      veritabani: i18n.t("hasta.sozluk.arastirma.veritabani"),
       yeniKayit: i18n.t("hasta.sozluk.arastirma.yeniKayit"),
       seansGecmisiGiris: i18n.t("hasta.sozluk.arastirma.seansGecmisiGiris"),
       tumListeCipi: i18n.t("hasta.sozluk.arastirma.tumListeCipi"),

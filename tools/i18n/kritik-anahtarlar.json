@@ -4026,6 +4026,13 @@
    "tur": "estop",
    "kaynak": "frontend/ui/src/ogretici/OgreticiKatmani.tsx",
    "aciklama": "DA-33: gerçeğe de giden durdurma doğrulanamadı"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "hasta.kimlik.dbOkunamiyorArastirma",
+   "tur": "estop",
+   "kaynak": "frontend/ui/src/utils/patientScope.ts",
+   "aciklama": "kimlik veritabanı okunamıyor (araştırma): ACİL DURDUR ve STOP çalışır"
   }
  ],
  "bekleyen": [
