@@ -186,7 +186,7 @@
    "aciklama": "hasta ekranı, hasta kapısı, gözlem notu, profil sözlüğü",
    "durum": "tamam",
    "metin": 155,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 16
   },
   {
    "ad": "arayuz-05a-kontrol-kritik",
@@ -2089,6 +2089,17 @@
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/utils/reportIdentity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-04-hasta",
+   "sira": 4,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/utils/retentionWording.ts": {
