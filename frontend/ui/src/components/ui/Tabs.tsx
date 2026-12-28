@@ -74,6 +74,7 @@ const createStyles = (d: Design) =>
       justifyContent: "center",
       gap: d.space.sm,
       minWidth: d.control.min,
+      maxWidth: "100%",
       minHeight: d.control.min,
       paddingHorizontal: d.space.md,
       paddingVertical: d.space.xs,
