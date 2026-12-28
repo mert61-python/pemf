@@ -5,7 +5,7 @@
  */
 import React from "react";
 import { Text } from "react-native";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 
 function Boom(): React.ReactElement {
@@ -21,7 +21,8 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>
     );
     expect(getByText("Beklenmeyen bir hata oluştu")).toBeTruthy();
-    expect(getByText("Tekrar Dene")).toBeTruthy();
+    expect(getByText("Yeniden dene")).toBeTruthy();
+    fireEvent.press(getByText("▸ Ayrıntı"));
     expect(getByText("test-patlama")).toBeTruthy();
   });
 

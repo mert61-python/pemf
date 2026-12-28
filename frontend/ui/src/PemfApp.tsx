@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { useCallback, useEffect, useRef, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { DashboardScreen } from "@/screens/DashboardScreen";
@@ -21,6 +21,7 @@ import { EntitlementProvider } from "@/context/EntitlementContext";
 import { AuthScreen } from "@/screens/AuthScreen";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { tembelEkranlar } from "@/tembelEkranlar";
+import { lazyScreen } from "@/utils/lazyScreen";
 import { IlkGirisAdKlinik, adKlinikAtlandiMi, adKlinikSorulsunMu } from "@/components/domain/IlkGirisAdKlinik";
 import { OgreticiProvider } from "@/ogretici/OgreticiContext";
 import { OgreticiKatmani } from "@/ogretici/OgreticiKatmani";
@@ -32,14 +33,14 @@ import { useEslesmemis } from "@/hooks/useEslesmemis";
 import { useTanitimDurumu, useTanitimEngeli } from "@/ogretici/tanitimKarti";
 
 // audit B-6.1: code-splitting — ilk-boyama (Welcome/Dashboard) EAGER; ağır/nadir ekranlar LAZY. KP-5 (Y279): `import()` fabrikaları
-// `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazy` bağlanır.
-const ControlScreen = lazy(tembelEkranlar.ControlScreen);
-const DemaSimulatorScreen = lazy(tembelEkranlar.DemaSimulatorScreen);
-const KpiDashboardScreen = lazy(tembelEkranlar.KpiDashboardScreen);
-const SensorMonitorScreen = lazy(tembelEkranlar.SensorMonitorScreen);
-const PatientScreen = lazy(tembelEkranlar.PatientScreen);
-const AiHubScreen = lazy(tembelEkranlar.AiHubScreen);
-const SettingsScreen = lazy(tembelEkranlar.SettingsScreen);
+// `tembelEkranlar` küçük modülünde (jest `import()` çalıştıramaz — gerekçeli etiket orada); burada yalnız `lazyScreen` bağlanır.
+const ControlScreen = lazyScreen(tembelEkranlar.ControlScreen);
+const DemaSimulatorScreen = lazyScreen(tembelEkranlar.DemaSimulatorScreen);
+const KpiDashboardScreen = lazyScreen(tembelEkranlar.KpiDashboardScreen);
+const SensorMonitorScreen = lazyScreen(tembelEkranlar.SensorMonitorScreen);
+const PatientScreen = lazyScreen(tembelEkranlar.PatientScreen);
+const AiHubScreen = lazyScreen(tembelEkranlar.AiHubScreen);
+const SettingsScreen = lazyScreen(tembelEkranlar.SettingsScreen);
 
 bolumleriKaydet(); // SHP-23 / INC-A-64 (1): öğretici bölümleri tek noktadan, uygulama yüklenirken bir kez
 

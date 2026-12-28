@@ -57,8 +57,17 @@ function hataKodu(durum: number, govde: unknown): SablonHatasi {
   return BILINEN_KODLAR.find((k) => k === kod) ?? "genel";
 }
 
-/** `alan`: başarılı yanıtın taşıması ŞART olan alan — yoksa (tanıtım geçidinin genel «tamam»ı) başarı sayılmaz, ekran boş veriyle çökmez. */
-async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, alan: keyof T, govde?: unknown): Promise<SablonSonucu<T>> {
+/** BG94: ekranın okuduğu alanları taşıyan kayıt — `null` ya da yarım kayıt gelince Seans ekranı "Cannot read properties of null" ile çöküyordu. */
+function isSaved(x: unknown): boolean {
+  const s = x as Partial<Sablon> | null | undefined;
+  return typeof s?.kimlik === "string" && Array.isArray(s.ayar?.coil_ids) && Array.isArray(s.ayar.bobin_parametreleri);
+}
+const isSavedList = (x: unknown): boolean => Array.isArray(x) && x.every(isSaved);
+const isPresent = (x: unknown): boolean => x !== undefined;
+
+/** `alan` + `valid`: başarılı yanıtın taşıması ŞART olan alan ve biçimi — yoksa (tanıtım geçidinin genel «tamam»ı, bozuk kayıt) başarı
+ *  sayılmaz, ekran çökmez. */
+async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, alan: keyof T, valid: (x: unknown) => boolean, govde?: unknown): Promise<SablonSonucu<T>> {
   const ctrl = new AbortController();
   const sure = setTimeout(() => ctrl.abort(), ZAMAN_ASIMI_MS);
   try {
@@ -69,7 +78,7 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
       signal: ctrl.signal,
     });
     const veri: unknown = await yanit.json().catch(() => null);
-    if (yanit.ok && (veri as T | null)?.[alan] !== undefined) return { tamam: true, veri: veri as T };
+    if (yanit.ok && valid((veri as T | null)?.[alan])) return { tamam: true, veri: veri as T };
     if (eslesmemisYanitMi(yanit.status, veri)) eslesmeGerekli(); // LE1: eşleştirilmemiş telefon → rehber
     return { tamam: false, hata: hataKodu(yanit.status, veri) };
   } catch {
@@ -80,13 +89,13 @@ async function cagir<T>(yontem: "GET" | "POST" | "PUT" | "DELETE", yol: string, 
 }
 
 export const sablonApi = {
-  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar"),
-  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", { ad, ayar }),
-  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ad }),
+  listele: () => cagir<{ sablonlar: Sablon[]; azami: number }>("GET", "", "sablonlar", isSavedList),
+  kaydet: (ad: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("POST", "", "sablon", isSaved, { ad, ayar }),
+  adDegistir: (kimlik: string, ad: string) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", isSaved, { ad }),
   /** DA-14 (K-b62): var olan ayarın değerlerini değiştirir — ad, sıra ve kullanım sayısı korunur (eskiden sil + yeniden kaydet). */
-  ayarDegistir: (kimlik: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", { ayar }),
-  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi"),
-  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", {}),
+  ayarDegistir: (kimlik: string, ayar: SablonAyari) => cagir<{ sablon: Sablon }>("PUT", `/${kimlik}`, "sablon", isSaved, { ayar }),
+  sil: (kimlik: string) => cagir<{ silindi: string }>("DELETE", `/${kimlik}`, "silindi", isPresent),
+  yukle: (kimlik: string) => cagir<{ sablon: Sablon }>("POST", `/${kimlik}/yukle`, "sablon", isSaved, {}),
 };
 
 /** Manuel sekmesinin giriş METİNLERİ (üst satır + bobin kartları). */

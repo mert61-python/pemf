@@ -11,18 +11,19 @@
  * eskisi gibi doğrudan yapay zekâ geçmişi). Kapı: `screens/__tests__/GecmisScreen.B4.kabuk.test.tsx`.
  * Seçili sekme ekran içi durumdur (rota / sekme değişince sıfırlanır — kalıcı DEĞİL, "profil seçimi kalıcı değil" ilkesi).
  */
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUserMode } from "@/context/UserModeContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { gecmisSekmeleri, type GecmisSekmesi } from "@/config/access";
 import { tembelEkranlar } from "@/tembelEkranlar";
+import { lazyScreen } from "@/utils/lazyScreen";
 import { colors, radius, spacing, touch, typography } from "@/theme/tokens";
 
 // İçerik ekranları TEMBEL (audit B-6.1 — eskiden PemfApp'te; fabrikalar `tembelEkranlar`'da AYNEN).
-const TreatmentHistoryScreen = lazy(tembelEkranlar.TreatmentHistoryScreen);
-const AiHistoryScreen = lazy(tembelEkranlar.AiHistoryScreen);
+const TreatmentHistoryScreen = lazyScreen(tembelEkranlar.TreatmentHistoryScreen);
+const AiHistoryScreen = lazyScreen(tembelEkranlar.AiHistoryScreen);
 
 export function GecmisScreen() {
   const { t } = useTranslation();

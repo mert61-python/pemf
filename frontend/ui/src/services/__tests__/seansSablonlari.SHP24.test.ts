@@ -95,6 +95,20 @@ describe("ağ", () => {
     yanitla(200, async () => "tamam");
     expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
   });
+  it("KRİTİK (BG94): bozuk kayıt taşıyan başarılı yanıt başarı SAYILMAZ (ekran 'kimlik' okurken çökmesin); sağlam kayıt geçer", async () => {
+    const good = { kimlik: "a", ad: "Diz", ayar: ayar({}) };
+    const broken = [null, "x", { ad: "Diz", ayar: ayar({}) }, { kimlik: "a", ad: "Diz" }, { kimlik: "a", ayar: { coil_ids: [1] } }, { kimlik: "a", ayar: { bobin_parametreleri: [] } }];
+    for (const item of broken) {
+      yanitla(200, async () => ({ sablonlar: [good, item], azami: 50, sablon: item }));
+      for (const is of [sablonApi.listele(), sablonApi.kaydet("a", ayar({})), sablonApi.adDegistir("k", "b"), sablonApi.ayarDegistir("k", ayar({})), sablonApi.yukle("k")])
+        expect(await is).toEqual({ tamam: false, hata: "genel" });
+    }
+    yanitla(200, async () => ({ sablonlar: null, azami: 50 }));
+    expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
+    yanitla(200, async () => ({ sablonlar: [good], azami: 50, sablon: good }));
+    expect(await sablonApi.listele()).toEqual({ tamam: true, veri: { sablonlar: [good], azami: 50, sablon: good } });
+    expect((await sablonApi.yukle("k")).tamam).toBe(true);
+  });
   it("KRİTİK: eşleştirilmemiş telefon reddi → eşleştirme rehberi; başka 401 → rehber YOK", async () => {
     yanitla(401, async () => ({ kod: ESLESMEMIS_KODU, detail: "x" }));
     expect(await sablonApi.listele()).toEqual({ tamam: false, hata: "genel" });
