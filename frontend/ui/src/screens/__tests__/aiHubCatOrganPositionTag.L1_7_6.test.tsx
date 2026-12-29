@@ -108,16 +108,16 @@ afterEach(async () => {
 
 it("KRİTİK TR: ArUco'suz (gövde-göreli) konum 'kalibrasyonsuz' der; kabin konumu kalibre / doğrulanmadı ayrımı; koordinat yoksa 0 UYDURULMAZ", async () => {
   const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Değerlendir", /6 organ bulundu/);
-  expect(konumlar(u)).toContain("Kalp · (1.0, 2.2, -3.0) cm · kabin konumu (ArUco ile kalibre)");
-  expect(konumlar(u)).toContain("Dalak · (4.0, 5.0, 6.0) cm · kabin konumu — kalibrasyon doğrulanmadı");
-  expect(konumlar(u)).toContain("Böbrek · (-2.0, 2.5, 3.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
+  expect(konumlar(u)).toContain("Kalp · (1,0 / 2,2 / -3,0) cm · kabin konumu (ArUco ile kalibre)");
+  expect(konumlar(u)).toContain("Dalak · (4,0 / 5,0 / 6,0) cm · kabin konumu — kalibrasyon doğrulanmadı");
+  expect(konumlar(u)).toContain("Böbrek · (-2,0 / 2,5 / 3,0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
   expect(konumlar(u)).toContain("Mide · konum yok");
-  expect(konumlar(u)).toContain("Karaciğer · (7.0, 8.0, 9.0) cm · kabin konumu — kalibrasyon doğrulanmadı");
+  expect(konumlar(u)).toContain("Karaciğer · (7,0 / 8,0 / 9,0) cm · kabin konumu — kalibrasyon doğrulanmadı");
   expect(konumlar(u)).toContain("Mesane · konum yok");
   expect(u.queryAllByText(/NaN/)).toHaveLength(0);
   // Değer kaynağı DEĞİŞMEDİ: kabin varken gövde-göreli (9, 9, 9) gösterilmez; uydurma (0.0, 0.0, 0.0) yok.
-  expect(u.queryAllByText(/\(9\.0, 9\.0, 9\.0\)/)).toHaveLength(0);
-  expect(u.queryAllByText(/\(0\.0, 0\.0, 0\.0\)/)).toHaveLength(0);
+  expect(u.queryAllByText(/\(9[.,]0 \/ 9[.,]0 \/ 9[.,]0\)/)).toHaveLength(0);
+  expect(u.queryAllByText(/\(0[.,]0 \/ 0[.,]0 \/ 0[.,]0\)/)).toHaveLength(0);
 });
 
 it("KRİTİK EN: aynı dört durum İngilizce (çeviri anlamı birebir: uncalibrated / not verified / no position)", async () => {
@@ -126,11 +126,11 @@ it("KRİTİK EN: aynı dört durum İngilizce (çeviri anlamı birebir: uncalibr
     await dilSec("en", depo);
   });
   const u = await analiz(/Feline Organ/i, "Choose from Gallery", "Evaluate", /6 organs found/);
-  expect(konumlar(u)).toContain("Heart · (1.0, 2.2, -3.0) cm · cabin position (calibrated with ArUco)");
-  expect(konumlar(u)).toContain("Spleen · (4.0, 5.0, 6.0) cm · cabin position — calibration not verified");
-  expect(konumlar(u)).toContain("Kidney · (-2.0, 2.5, 3.0) cm · relative to the cat's body — uncalibrated (not a cabin position)");
+  expect(konumlar(u)).toContain("Heart · (1.0 / 2.2 / -3.0) cm · cabin position (calibrated with ArUco)");
+  expect(konumlar(u)).toContain("Spleen · (4.0 / 5.0 / 6.0) cm · cabin position — calibration not verified");
+  expect(konumlar(u)).toContain("Kidney · (-2.0 / 2.5 / 3.0) cm · relative to the cat's body — uncalibrated (not a cabin position)");
   expect(konumlar(u)).toContain("Stomach · no position");
-  expect(konumlar(u)).toContain("Liver · (7.0, 8.0, 9.0) cm · cabin position — calibration not verified");
+  expect(konumlar(u)).toContain("Liver · (7.0 / 8.0 / 9.0) cm · cabin position — calibration not verified");
   expect(konumlar(u)).toContain("Bladder · no position");
 });
 
@@ -147,9 +147,9 @@ it("SINIR TR (tur 2): alan YOK → 'doğrulanmadı'; boş kabin dizisi → gövd
   ];
   try {
     const u = await analiz(/Kedi Organ/i, "Galeriden Seç", "Değerlendir", /4 organ bulundu/);
-    expect(konumlar(u)).toContain("Kalp · (1.0, 2.2, -3.0) cm · kabin konumu — kalibrasyon doğrulanmadı");
-    expect(konumlar(u)).toContain("Dalak · (-2.0, 2.5, 3.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
-    expect(konumlar(u)).toContain("Böbrek · (4.0, 5.0, 6.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
+    expect(konumlar(u)).toContain("Kalp · (1,0 / 2,2 / -3,0) cm · kabin konumu — kalibrasyon doğrulanmadı");
+    expect(konumlar(u)).toContain("Dalak · (-2,0 / 2,5 / 3,0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
+    expect(konumlar(u)).toContain("Böbrek · (4,0 / 5,0 / 6,0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)");
     expect(u.queryAllByText(/NaN/)).toHaveLength(0);
   } finally {
     (YANIT as { organs: unknown[] }).organs = asil;

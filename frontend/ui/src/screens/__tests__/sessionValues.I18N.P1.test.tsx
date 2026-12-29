@@ -229,7 +229,7 @@ describe("kaynak kapıları: ham mod / hedef değeri ekrana BASILMAZ", () => {
   });
   it("Kontrol ekranı hedef çipi paylaşılan `hedefEtiketi`yi kullanır (yerel kopya YOK)", () => {
     const k = kaynak("screens/ControlScreen.tsx");
-    expect(k).toContain('import { hedefEtiketi } from "@/utils/sessionValueTag";');
+    expect(k).toMatch(/import \{[^}]*\bhedefEtiketi\b[^}]*\} from "@\/utils\/sessionValueTag";/);
     expect(k).toContain("{hedefEtiketi(t, hedef)}");
     expect(k).not.toMatch(/const hedefEtiketi\s*=/);
   });

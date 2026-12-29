@@ -152,7 +152,7 @@ describe.each([
     const u = await analizEt(modul, yanit(false));
     const m = metin(u);
     expect(m).toContain("3B konum");
-    expect(satirlar(u, modul)).toEqual([expect.stringMatching(/ · (33\.9|6358\.5) mm² · \(/)]);
+    expect(satirlar(u, modul)).toEqual([expect.stringMatching(/ · (33,9|6358,5) mm² · \(/)]);
     expect(m).not.toMatch(/0\.0500|0\.0200|E_kanser|E_sağlıklı/);
     expect(u.queryAllByText("D1")).toHaveLength(0);
     expect(m).not.toMatch(/D1–D7|duty|elektrik alanı/);
@@ -173,6 +173,6 @@ describe.each([
     const u = await analizEt(modul, y);
     const m = metin(u);
     expect(m).toContain("konum çözülemedi");
-    expect(m).not.toMatch(/\(0\.0, 0\.0, 0\.0\)/);
+    expect(m).not.toMatch(/\(0[.,]0 \/ 0[.,]0 \/ 0[.,]0\)/);
   });
 });

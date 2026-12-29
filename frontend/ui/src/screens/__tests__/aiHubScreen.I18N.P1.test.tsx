@@ -423,7 +423,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     fireEvent.press(tr.getByText("Ayrıntı — eylem birimleri ve ölçüler"));
     expect(rowLabels(tr, "ai-sonuc")).toEqual(expect.arrayContaining(["Kulak Pozisyonu · 1", "Göz Kısma · 0,5", "Burun Kasılması · 0"]));
     expect(tr.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
-    expect(tr.queryAllByText(/15\.0 Hz/)).toHaveLength(0);
+    expect(tr.queryAllByText(/15[.,]0 Hz/)).toHaveLength(0);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
     expect(trKayit[0].module).toBe("Yüz Ağrısı Skoru (FGS)");
@@ -438,7 +438,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     fireEvent.press(en.getByText("Details — action units and measurements"));
     expect(rowLabels(en, "ai-sonuc")).toEqual(expect.arrayContaining(["Ear Position · 1", "Orbital Tightening · 0.5", "Muzzle Tension · 0"]));
     expect(en.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
-    expect(en.queryAllByText(/15\.0 Hz/)).toHaveLength(0);
+    expect(en.queryAllByText(/15[.,]0 Hz/)).toHaveLength(0);
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);
     expect(enKayit[0].module).toBe(trKayit[0].module);

@@ -38,6 +38,7 @@ jest.mock("@/components/domain/RunCondition", () => ({
 
 import { CabinCalibrationCard } from "@/components/domain/CabinCalibrationCard";
 import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { ShellStop } from "../../ui/__tests__/shellStopRig";
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 5.1, zaman: "2026-12-23T18:00:00", sonOynama: null, kalite: null };
 const HAZIR = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-23T18:00:00+0300", isaret: ISARET, olculenLensTabanCm: 38.8, tabanYukseltmesiCm: 0 };
@@ -83,15 +84,17 @@ it("KRİTİK INC-B-30 (sıra): kurulmamış kabinde aynı sıra → 'Kabini haz�
 });
 
 it("KRİTİK INC-B-30 (sıra, web): Servis AÇIKKEN sürüş başlar, SONRA STM kopar → pencere açık ve basılabilir ACİL DURDUR KALIR", async () => {
-  const e = await kart();
+  const ekran = () => <><CabinCalibrationCard model="petri" /><ShellStop /></>; // web'de pencerenin düğmesi kabuğunkidir (YENİ-A10)
+  const e = render(ekran());
+  await act(async () => {});
   fireEvent.press(e.getByTestId("kabin-kalibrasyonu-gelismis-ac"));
   expect(e.queryByTestId("kabin-servisi")).not.toBeNull();
   mockSnap = MANUEL;
-  e.rerender(<CabinCalibrationCard model="petri" />);
+  e.rerender(ekran());
   await act(async () => {});
   mockSnap = KOPUK;
   mockBelirsiz = true;
-  e.rerender(<CabinCalibrationCard model="petri" />);
+  e.rerender(ekran());
   await act(async () => {});
   expect(e.queryByTestId("kabin-servisi")).not.toBeNull();
   expect(e.queryByTestId("acil-durdur-cubugu")).not.toBeNull();
