@@ -31,9 +31,9 @@ describe("aiHataMesaji sınıflandırması", () => {
     expect(aiHataMesaji(new TypeError("Network request failed"))).toBe(aiIstekGonderilemediMesaji());
     expect(aiHataMesaji(new TypeError("Load failed"))).toBe(aiIstekGonderilemediMesaji());
     // Mesaj EYLEM söyler ve ham teknik metin içermez
-    expect(m1).toMatch(/Çevrimdışı/);
-    expect(m1).toMatch(/yeniden seç/);
-    expect(m1).not.toMatch(/Failed to fetch|CSP|TypeError/);
+    // Üstteki bandın sözünü aynen söylediği üç profilde: `AppShell.offlineBandQuoted.test.tsx`.
+    expect(m1).toMatch(/önce bağlantıyı düzeltin.*yeniden seç.*tekrar deneyin.*yeniden başlatın/);
+    expect(m1).not.toMatch(/Failed to fetch|CSP|TypeError|tarayıcı|yazılım|gösterge/);
     // Eski genel metin artık bu sınıfta KULLANILMAZ
     expect(m1).not.toBe("Ağ veya sunucu hatası.");
   });

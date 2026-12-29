@@ -334,7 +334,7 @@ export function DashboardScreen() {
       connected={bagliBobinler}
       running={calisanBobinler}
       // Kabin yalnız bağlı ve kayıtlı hayvan / örnek varken doludur (tasarım s. 163, 164).
-      content={!cihazBagli || kartYok || kayitYok ? undefined : cabinContent(t, arastirmaProfili, selectedPatient?.species)}
+      content={!cihazBagli || kartYok || kayitYok ? undefined : cabinContent(arastirmaProfili, selectedPatient?.species)}
     />
   );
   const ayrinti = ayrintiAcik ? (
@@ -369,7 +369,7 @@ export function DashboardScreen() {
             cabin={contentWidth >= SIDE_BY_SIDE_MIN ? {
               connected: coils.filter((c) => c.connected).map((c) => c.id),
               running: calisanBobinler,
-              content: cabinContent(t, arastirmaProfili, snapshot.patient?.species, seansKarti.mode),
+              content: cabinContent(arastirmaProfili, snapshot.patient?.species, seansKarti.mode),
             } : undefined}
             mode={seansKarti.mode}
             elapsedSec={time.elapsedSec}

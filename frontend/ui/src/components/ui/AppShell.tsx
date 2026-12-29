@@ -337,7 +337,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const titleLeft = insets.left + responsive.sidebarWidth + s.header.paddingHorizontal + backWidth;
   const titleTop = insets.top + tanitimBandi;
   useEffect(() => {
-    if (!desktop || !titleBox) return undefined;
+    if (!setToastArea || !desktop || !titleBox) return undefined;
     const { x, y, width, height } = titleBox;
     setToastArea({ left: titleLeft + x, top: titleTop, width: width - backWidth, height: 2 * y + height });
     return () => setToastArea(null);

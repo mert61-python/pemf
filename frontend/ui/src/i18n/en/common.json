@@ -4,7 +4,7 @@
   "hata": {
     "agSunucu": "Network or server error.",
     "aiGecersizYanit": "The device software returned an invalid response (not JSON). Try again; if it continues, send the application logs to the support team.",
-    "aiGonderilemedi": "The request could NOT BE SENT to the device software (the browser cut the request: the connection dropped, the network changed or the selected file could not be read). If the indicator above says 'Offline', fix the connection first; otherwise select the file again and try again. If it continues, restart the application.",
+    "aiGonderilemedi": "The request could not be sent to the device: the connection was lost or the selected file could not be read. If 'Cannot connect to the device' is shown at the top, fix the connection first; otherwise select the file again and try again. If it continues, restart the application.",
     "aiInternetGerekir": "AI analysis requires the internet. Sessions and emergency stop are not affected.",
     "aiZamanAsimi": "The analysis timed out. The FIRST run of a model can take ~30 seconds; it takes even longer if other analyses are running at the same time. Try again — the model is ready now, so this time it will finish quickly.",
     "ayrinti": "Details",

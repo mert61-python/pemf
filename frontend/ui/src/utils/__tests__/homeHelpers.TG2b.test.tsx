@@ -34,9 +34,9 @@ describe("tür adı", () => {
 });
 
 it("kabin içeriği: hastanın türü; tür seçilmediyse kedi; kedi ve köpek dışında BOŞ; araştırmada plaka ya da fantom", () => {
-  expect([cabinContent(t, false, "Köpek"), cabinContent(t, false, "Kedi"), cabinContent(t, false), cabinContent(t, false, " "), cabinContent(t, false, "Tavşan")])
+  expect([cabinContent(false, "Köpek"), cabinContent(false, "Kedi"), cabinContent(false), cabinContent(false, " "), cabinContent(false, "Tavşan")])
     .toEqual(["dog", "cat", "cat", "cat", undefined]);
-  expect([cabinContent(t, true), cabinContent(t, true, "Fantom A"), cabinContent(t, true, null, "AI Pro · Phantom")]).toEqual(["plate", "phantom", "phantom"]);
+  expect([cabinContent(true), cabinContent(true, "Fantom A"), cabinContent(true, null, "AI Pro · Phantom")]).toEqual(["plate", "phantom", "phantom"]);
 });
 
 it("kısa tarih: bu yıl gün.ay · saat, başka yılda yıl da; saatsiz kayıtta saat uydurulmaz; çözülemeyen '—'", async () => {

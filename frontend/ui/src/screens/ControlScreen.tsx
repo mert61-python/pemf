@@ -1053,7 +1053,7 @@ export function ControlScreen() {
   const hedefYok = autoTarget === "";
   /** `requirePatient` ile AYNI ölçüt: hangi hayvana yapıldığı bilinmeyen seans başlamaz. */
   const hastaYok = !(selectedPatient?.id || patientName.trim());
-  const kabinIcerigi = hastaYok ? undefined : cabinContent(t, arastirma, selectedPatient?.species || snapshot.patient?.species);
+  const kabinIcerigi = hastaYok ? undefined : cabinContent(arastirma, selectedPatient?.species || snapshot.patient?.species);
   const bagliBobinler = baglantiYok ? [] : gorunur.filter(isCoilConnected).map((c) => c.id);
   const dozMetni = hedefYok || dozBos || autoLoading || elleDozBekliyor ? ""
     : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: autoDuration });
@@ -1421,7 +1421,7 @@ export function ControlScreen() {
         cabin={isLandscapePhone ? undefined : {
           connected: bagliBobinler,
           running: gorunur.filter((c) => c.running).map((c) => c.id),
-          content: cabinContent(t, arastirma, snapshot.patient?.species ?? selectedPatient?.species, treatment?.mode),
+          content: cabinContent(arastirma, snapshot.patient?.species ?? selectedPatient?.species, treatment?.mode),
         }}
         mode={treatment?.mode ?? "Sistem Hazır"}
         elapsedSec={time.elapsedSec}

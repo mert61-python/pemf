@@ -9,4 +9,4 @@ import { createContext } from "react";
 /** Pencere köşesine göre (px). `height`: ekranın adının satırı; balon bu yükseklikte ortalanır. */
 export interface HeaderToastArea { left: number; top: number; width: number; height: number }
 
-export const HeaderToastAreaContext = createContext<(area: HeaderToastArea | null) => void>(() => undefined);
+export const HeaderToastAreaContext = createContext<((area: HeaderToastArea | null) => void) | null>(null);

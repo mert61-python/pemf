@@ -120,20 +120,20 @@ describe("aiHataMesaji", () => {
       "Analiz zaman aşımına uğradı. Bir modelin İLK çalıştırılması ~30 saniye sürebilir; aynı anda başka analizler çalışıyorsa daha da uzar. Tekrar deneyin — model artık hazır olduğu için bu kez hızlı sonuçlanır.",
     );
     expect(aiHataMesaji(new TypeError("Failed to fetch"))).toBe(
-      "İstek cihaz yazılımına GÖNDERİLEMEDİ (tarayıcı isteği kesti: bağlantı koptu, ağ değişti ya da seçilen dosya okunamadı). Üstteki gösterge 'Çevrimdışı' ise önce bağlantıyı düzeltin; değilse dosyayı yeniden seçip tekrar deneyin. Sürerse uygulamayı yeniden başlatın.",
+      "İstek cihaza gönderilemedi: bağlantı koptu ya da seçilen dosya okunamadı. Üstte 'Cihaza bağlanılamıyor' yazıyorsa önce bağlantıyı düzeltin; yazmıyorsa dosyayı yeniden seçip tekrar deneyin. Sürerse uygulamayı yeniden başlatın.",
     );
     expect(aiHataMesaji(adli("SyntaxError", "x"))).toBe("Cihaz yazılımı geçersiz yanıt döndürdü (JSON değil). Tekrar deneyin; sürerse uygulama günlüklerini destek ekibine iletin.");
     expect(aiHataMesaji(new Error("diğer"))).toBe("Ağ veya sunucu hatası.");
     expect(aiHataMesaji(new Error("diğer"), "Bağlama özel")).toBe("Bağlama özel");
   });
 
-  it("EN: aynı sınıflar İngilizce; 'Offline' göstergesi gerçek bağlantı rozetiyle aynı sözcük", async () => {
+  it("EN: aynı sınıflar İngilizce", async () => {
     await enYap();
     expect(aiHataMesaji(adli("TimeoutError", "x"))).toBe(
       "The analysis timed out. The FIRST run of a model can take ~30 seconds; it takes even longer if other analyses are running at the same time. Try again — the model is ready now, so this time it will finish quickly.",
     );
     expect(aiHataMesaji(new TypeError("Network request failed"))).toBe(
-      "The request could NOT BE SENT to the device software (the browser cut the request: the connection dropped, the network changed or the selected file could not be read). If the indicator above says 'Offline', fix the connection first; otherwise select the file again and try again. If it continues, restart the application.",
+      "The request could not be sent to the device: the connection was lost or the selected file could not be read. If 'Cannot connect to the device' is shown at the top, fix the connection first; otherwise select the file again and try again. If it continues, restart the application.",
     );
     expect(aiHataMesaji(adli("SyntaxError", "x"))).toBe("The device software returned an invalid response (not JSON). Try again; if it continues, send the application logs to the support team.");
     expect(aiHataMesaji(new Error("diğer"))).toBe("Network or server error.");
