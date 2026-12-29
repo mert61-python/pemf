@@ -230,5 +230,11 @@ def test_KRITIK_build_backend_exe_web_ciktisindan_HEMEN_SONRA_denetler_ve_durur(
 
 def test_KRITIK_export_web_ortak_onbellegi_KULLANMAZ():
     """`npm run export:web` ortak önbellekli çıplak `expo export`'a dönerse paket yeniden bayat değer taşır."""
-    komut = json.loads((KOK / "frontend" / "ui" / "package.json").read_text(encoding="utf-8"))["scripts"]["export:web"]
-    assert komut == "node scripts/export-web.js && node scripts/postexport-web.js"
+    ui = KOK / "frontend" / "ui"
+    komut = json.loads((ui / "package.json").read_text(encoding="utf-8"))["scripts"]["export:web"]
+    adimlar = [adim.split() for adim in komut.split(" && ")]
+    assert [(a[0], Path(a[1]).name, len(a)) for a in adimlar] == [
+        ("node", "export-web.js", 2),
+        ("node", "postexport-web.js", 2),
+    ], komut
+    assert all((ui / a[1]).is_file() for a in adimlar), f"komut olmayan betiği çağırıyor: {komut}"
