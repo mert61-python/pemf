@@ -75,6 +75,11 @@
         "yes": "Evet"
       }
     },
+    "bolum": {
+      "arastirma": "Araştırma Modu",
+      "evSahibi": "Evcil Hayvan Sahibi",
+      "veteriner": "Veteriner Hekim"
+    },
     "deger": {
       "abnormal": "Anormal",
       "aggregate_reticulocyte": "Kümeli retikülosit (genç alyuvar)",
@@ -270,6 +275,8 @@
       "landmark": "Landmark model hatası",
       "logOkunamadi": "Log okunamadı",
       "modelButunluk": "AI modeli bütünlük denetimini GEÇMEDİ ({{dosya}}: dosya beklenen sürümle aynı değil) — bu analiz kapatıldı. Manuel seans ve ACİL DURDUR etkilenmez; model paketini yeniden kurun.",
+      "modelPaketiBolum": "Bu analizin modeli “{{bolum}}” bölümüyle gelir; bu bilgisayarda kurulu değil. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile “{{bolum}}” bölümünü ekleyin.",
+      "modelPaketiEksik": "Bu analizin model dosyası bilgisayarda eksik. Bilgisayardaki PEMF başlatıcısında 'Ayarlar' › 'Kurulumu onar' ile tamamlayın.",
       "modelPaketiYok": "Bu analizin model paketi bilgisayarda kurulu değil. Bilgisayardaki PEMF başlatıcısında 'Profilleri değiştir' ile ilgili profili kurun; profil kuruluysa 'Ayarlar' › 'Kurulumu onar' ile eksiği tamamlayın.",
       "oneriHatasi": "AI öneri hatası",
       "onericiYok": "AI recommender bulunamadı.",

@@ -11,6 +11,7 @@ import re
 
 from fastapi import HTTPException
 
+from pemf_backend.common import model_packages
 from pemf_backend.common import translate as ceviri
 from pemf_backend.database.db_errors import causes, disk_full
 
@@ -34,14 +35,21 @@ class AmbiguousPatient(ValueError):
     """Yalnız adla istenen hasta raporu, bu adı birden çok hasta taşıdığı için hazırlanmadı."""
 
 
+def _missing_weight(e: BaseException) -> str | None:
+    """Bir model AĞIRLIĞI dosyası yerinde yoksa hatanın metni. Başka dosyanın yokluğu ya da ağırlığın bozukluğu bu DEĞİL."""
+    for x in causes(e):
+        text = str(x)
+        if (
+            isinstance(x, (FileNotFoundError, RuntimeError))
+            and _WEIGHT_FILE.search(text)
+            and (isinstance(x, FileNotFoundError) or _NOT_THERE.search(text))
+        ):
+            return text
+    return None
+
+
 def model_missing(e: BaseException) -> bool:
-    """Bir model AĞIRLIĞI dosyası yerinde yok (paket kurulu değil). Başka dosyanın yokluğu ya da ağırlığın bozukluğu bu DEĞİL."""
-    return any(
-        isinstance(x, (FileNotFoundError, RuntimeError))
-        and bool(_WEIGHT_FILE.search(str(x)))
-        and (isinstance(x, FileNotFoundError) or bool(_NOT_THERE.search(str(x))))
-        for x in causes(e)
-    )
+    return _missing_weight(e) is not None
 
 
 def as_http(e: BaseException) -> HTTPException | None:
@@ -53,8 +61,8 @@ def as_http(e: BaseException) -> HTTPException | None:
         return HTTPException(status_code=422, detail=ceviri.t("ai.hata.dosyaBozuk"))
     if isinstance(e, AmbiguousPatient):
         return HTTPException(status_code=409, detail=ceviri.t("gecmis.hata.adBirdenCokHasta"))
-    if model_missing(e):
-        return HTTPException(status_code=503, detail=ceviri.t("ai.hata.modelPaketiYok"))
+    if (weight := _missing_weight(e)) is not None:
+        return HTTPException(status_code=503, detail=model_packages.missing_message(model_packages.module_of(weight)))
     return None
 
 

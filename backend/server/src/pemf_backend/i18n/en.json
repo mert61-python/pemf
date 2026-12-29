@@ -75,6 +75,11 @@
         "yes": "Yes"
       }
     },
+    "bolum": {
+      "arastirma": "Research Mode",
+      "evSahibi": "Pet Owner",
+      "veteriner": "Veterinarian"
+    },
     "deger": {
       "abnormal": "Abnormal",
       "aggregate_reticulocyte": "Aggregate reticulocyte (young red blood cell)",
@@ -270,6 +275,8 @@
       "landmark": "Landmark model error",
       "logOkunamadi": "The log could not be read",
       "modelButunluk": "The AI model failed its integrity check ({{dosya}}: the file does not match the expected version) — this analysis is disabled. Manual sessions and EMERGENCY STOP are not affected; reinstall the model package.",
+      "modelPaketiBolum": "The model for this analysis comes with the “{{bolum}}” profile, which is not installed on this computer. In the PEMF launcher on the computer, use 'Change profiles' to add “{{bolum}}”.",
+      "modelPaketiEksik": "The model file for this analysis is missing from the computer. In the PEMF launcher on the computer, use 'Settings' › 'Repair installation' to restore it.",
       "modelPaketiYok": "The model package for this analysis is not installed on the computer. In the PEMF launcher on the computer, use 'Change profiles' to install the matching profile; if it is already installed, use 'Settings' › 'Repair installation' to restore the missing files.",
       "oneriHatasi": "AI recommendation error",
       "onericiYok": "The AI recommender was not found.",

@@ -61,16 +61,112 @@ def no_models(monkeypatch):
     )
 
 
-# ── BG58: model paketi kurulu değil ──────────────────────────────────────────────────────────────────────────────────
+# ── BG58 · GK6c YENİ-C1: model paketi kurulu değil ───────────────────────────────────────────────────────────────────
+SECTION = {
+    "home": {"tr": "Evcil Hayvan Sahibi", "en": "Pet Owner"},
+    "vet": {"tr": "Veteriner Hekim", "en": "Veterinarian"},
+    "research": {"tr": "Araştırma Modu", "en": "Research Mode"},
+}
+
+
+@pytest.fixture
+def installed(monkeypatch, tmp_path):
+    """Başlatıcının kurduğu bilgisayar: `<kök>/ai_models` ve kurulu bölümlerin listesi."""
+
+    def write(text: str | None):
+        monkeypatch.setenv("PEMF_AI_MODELS_DIR", str(tmp_path / "ai_models"))
+        if text is not None:
+            (tmp_path / "installed_profiles.json").write_text(text, encoding="utf-8")
+
+    return write
+
+
 @pytest.mark.parametrize("lang", ["tr", "en"])
 @pytest.mark.parametrize("name", VISION)
-def test_missing_model_package_is_said_with_how_to_install_it(client, no_models, name, lang):
-    if name == "cat_organ":  # kedi organ modülü ağırlığını kendi klasöründe arar; aynı hatayı aynı metinle verir
+def test_missing_model_package_names_the_section_to_install(client, no_models, installed, name, lang):
+    """Yalnız «Veteriner Hekim» kurulu: eksik bölüm ADIYLA söylenir; onarım yalnız modeli kurulu bölümden gelen analizde önerilir."""
+    installed('["vet"]')
+    if name == "cat_organ":  # kedi organ modülü ağırlığını kendi klasöründe arar; aynı hatayı aynı yoldan verir
         capraz.paket_yoksa_atla("pemf_ai.inference_cat_organ")
     r = client.post(
         f"/api/ai/vision/{name}", files={"file": ("a.png", _png(), "image/png")}, headers={"X-PEMF-Dil": lang}
     )
-    assert (r.status_code, r.json()["detail"]) == (503, _t("ai.hata.modelPaketiYok", lang)), r.text[:300]
+    home, research = "landmark segmentation".split(), "reticulocytes em_petri kidney_ct histopath".split()
+    section = "home" if name in home else "research" if name in research else None
+    expected = (
+        _t("ai.hata.modelPaketiBolum", lang, bolum=SECTION[section][lang])
+        if section
+        else _t("ai.hata.modelPaketiEksik", lang)
+    )
+    assert (r.status_code, r.json()["detail"]) == (503, expected), r.text[:300]
+
+
+@pytest.mark.parametrize(
+    "listed,repair",
+    [('["vet"]', False), ('["vet", "home"]', True), ("[]", False), ("{bozuk", False), ('{"home": 1}', False), (None, False)],
+)  # fmt: skip
+def test_repair_is_suggested_only_while_the_section_is_installed(installed, listed, repair):
+    """Onarım yalnız kurulu bölümleri yeniler: kurulu olmayan bölüm için önerilirse kullanıcı sonuçsuz bir işe gider."""
+    installed(listed)
+    detail = user_errors.as_http(FileNotFoundError("Model bulunamadı: ai_hub/cat_disease/XGBoost.onnx. …")).detail
+    expected = "ai.hata.modelPaketiEksik" if repair else "ai.hata.modelPaketiBolum"
+    assert detail == _t(expected, "tr", bolum=SECTION["home"]["tr"])
+    assert ("Kurulumu onar" in detail, "Profilleri değiştir" in detail) == (repair, not repair)
+
+
+def test_without_a_launcher_the_section_is_still_named(monkeypatch):
+    monkeypatch.delenv("PEMF_AI_MODELS_DIR", raising=False)
+    detail = user_errors.as_http(FileNotFoundError(errno.ENOENT, "yok", r"C:\x\pemf_ai\cat_landmark\a.onnx")).detail
+    assert detail == _t("ai.hata.modelPaketiBolum", "tr", bolum=SECTION["home"]["tr"])
+
+
+def test_a_shared_module_needs_only_one_of_its_sections(installed):
+    installed('["research"]')
+    shared = "C:/x/pemf_ai/focus/data/model_KEDI_TV.onnx yok"
+    assert user_errors.as_http(FileNotFoundError(shared)).detail == _t("ai.hata.modelPaketiEksik", "tr")
+    installed('["home"]')
+    named = _t("ai.hata.modelPaketiBolum", "tr", bolum=SECTION["vet"]["tr"])
+    assert user_errors.as_http(FileNotFoundError(shared)).detail == named
+
+
+def test_unknown_module_keeps_the_general_instruction(installed):
+    installed('["vet"]')
+    assert user_errors.as_http(RuntimeError("model yok: C:/x/a.onnx")).detail == _t("ai.hata.modelPaketiYok", "tr")
+
+
+def test_every_packed_module_is_mapped_to_the_package_that_carries_it():
+    """Tablo tek kaynak değil, paket tarifinin aynasıdır: `make_model_zip.py`'de yeri değişen ya da eklenen modül burada kırmızı olur."""
+    import make_model_zip as packer
+    from pemf_backend.common import model_packages
+
+    packed: dict[str, set[str]] = {}
+    for name, files in [*packer.PROFILLER.items(), *packer.PARCALAR.items()]:
+        for path in files:
+            packed.setdefault(path.split("/")[1], set()).add(name.split("-")[0])
+    core = {prefix.split("/")[1] for prefix in packer.CEKIRDEK_HARIC}
+    assert {m: set(p) for m, p in model_packages.MODULE_SECTIONS.items()} == {**packed, **{m: set() for m in core}}
+
+
+def test_section_names_are_the_launchers():
+    import json
+
+    from pemf_backend.common import model_packages
+
+    from pemf_testkit import kok
+
+    for lang in ("tr", "en"):
+        meta = json.loads((kok() / "launcher" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        names = {k: v["ad"] for k, v in next(_find(meta, "profilMeta")).items()}
+        assert {k: v[lang] for k, v in SECTION.items()} == names
+        assert {k: model_packages.section_name(k, dil=lang) for k in names} == names
+
+
+def _find(node, key):
+    if isinstance(node, dict):
+        if key in node:
+            yield node[key]
+        for value in node.values():
+            yield from _find(value, key)
 
 
 def test_the_instruction_uses_the_launchers_own_button_names():
@@ -79,11 +175,12 @@ def test_the_instruction_uses_the_launchers_own_button_names():
 
     from pemf_testkit import kok
 
+    count = {"modelPaketiYok": 3, "scratchKurulum": 3, "modelPaketiBolum": 1, "modelPaketiEksik": 2}
     for lang in ("tr", "en"):
         ui = json.dumps(json.loads((kok() / "launcher" / "i18n" / f"{lang}.json").read_text(encoding="utf-8")))
-        for key in ("ai.hata.modelPaketiYok", "ai.hata.scratchKurulum"):
-            quoted = re.findall(r"'([^']+)'", _t(key, lang))
-            assert len(quoted) == 3, (key, lang, quoted)
+        for key, n in count.items():
+            quoted = re.findall(r"'([^']+)'", _t(f"ai.hata.{key}", lang, bolum="X"))
+            assert len(quoted) == n, (key, lang, quoted)
             for label in quoted:
                 assert json.dumps(label)[1:-1] in ui, f"{label!r} başlatıcıda yok"
 
