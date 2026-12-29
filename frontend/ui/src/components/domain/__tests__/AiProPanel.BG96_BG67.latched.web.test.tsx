@@ -196,7 +196,7 @@ describe("BG67 — onaylanan seans başlamadı", () => {
   }
 
   it("KRİTİK GK6 YENİ-C17: yanıt gecikince 'ulaşmadı, tekrar deneyin' denmez — seans sonradan başlayabilir, eylem ACİL DURDUR", async () => {
-    expect(await approve("timeout")).toContain("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız Seans ekranındaki ACİL DURDUR'a basın; seans başlarsa ACİL DURDUR bu ekranda da çıkar.");
+    expect(await approve("timeout")).toContain("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız bu pencereyi kapatıp ACİL DURDUR'a basın.");
   });
 
   it("bağlantı hiç kurulamadıysa eski yazı", async () => {

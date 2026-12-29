@@ -121,7 +121,7 @@
     "baglantiYok": "No connection",
     "baglantiYokGovde": "There is no active connection for the selected coils (STM32/WiFi offline).",
     "baglantiYokGovdeStm": "Device not found. Check its USB cable and power.",
-    "baslatmaYanitGecikti": "No reply yet; the session may still start. If you do not want it to start, press EMERGENCY STOP.",
+    "baslatmaYanitGecikti": "No reply yet; the session may still start. If you do not want it to start, close this window and press EMERGENCY STOP.",
     "bazilariCevrimdisi": "Some coils are offline",
     "bobinAyarlariylaBaslat": "Start with Coil Settings",
     "bobinAyarlariylaBaslatIpucu": "Each coil with the frequency / duty / phase / duration in its own row; the selected coils start at the same time and each coil stops when its own duration ends.",

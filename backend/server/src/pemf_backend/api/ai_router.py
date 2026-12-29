@@ -4065,14 +4065,8 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
     _engel = estop_latch.baslatma_engeli(_niyet_nesli)
     if _engel:
         _dongu_bayragini_indir(_dongu_muhru)
-        try:
-            import pemf_backend.api.api_server as _api_geri
-
-            with _api_geri._session_lock:
-                if _api_geri._active_session.get("onay_kimligi") == _dongu_muhru["onay"]:
-                    _api_geri._active_session["is_active"] = False
-        except Exception:
-            logger.exception("AI Pro: başlatma iptalinde seans pasife alınamadı")
+        # GK6 YENİ-C18: durdurma satır yazılırken geldiyse kapatacak seans bulamaz → satırı BURADA kapat (yoksa Geçmiş'te "Aktif").
+        _ai_seansi_pasife_al("başlatma sürerken durdurma geldi", _dongu_muhru)
         raise HTTPException(status_code=409, detail=ceviri.t("ai.pro.hata.baslatmaSirasindaDurduruldu"))
     import threading
 

@@ -1708,7 +1708,6 @@
       "disarida_other": "Yalnız aynı tür analizler karşılaştırılır — {{count}} farklı analiz grafiğe alınmadı."
     },
     "uyari": {
-      "baslatmaYanitGecikti": "Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız Seans ekranındaki ACİL DURDUR'a basın; seans başlarsa ACİL DURDUR bu ekranda da çıkar.",
       "durdurulamadi": "Durdurulamadı",
       "durdurulamadiGovde": "Otonom seans durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.",
       "gerekceKaydedilemedi": "Gerekçe kaydedilemedi",

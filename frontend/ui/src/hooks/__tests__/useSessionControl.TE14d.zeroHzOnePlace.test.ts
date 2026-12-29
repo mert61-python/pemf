@@ -88,7 +88,7 @@ it("KRİTİK GK6 YENİ-C17: yanıt gecikince 'başlatılamadı' denmez — seans
     ok = await result.current.startSession(START);
   });
   expect(ok).toBe(false);
-  expect(result.current.lastError()).toBe("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız ACİL DURDUR'a basın.");
+  expect(result.current.lastError()).toBe("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız bu pencereyi kapatıp ACİL DURDUR'a basın.");
   expect(tostlar).toEqual([]);
   // Bağlantı hiç kurulamadıysa istek sunucuya gitmemiştir: eski yazı.
   ag(() => Promise.reject(new TypeError("Failed to fetch")));

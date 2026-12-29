@@ -16,11 +16,17 @@ mührü ezilmez. Tünelden AI Pro erişimi (sahip kararı D-2.2) DEĞİŞMEZ. Sa
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from pemf_testkit.kd_calibration_helper import (
     odak_tahminci,  # noqa: F401 — ODK5: kedi önerisi de ODAK'tan — sahte, eski doz kanıtına bağlar
 )
-from pemf_testkit.shared.ai_pro_session_tied_to_patient_closed_E15_E07 import U1, _oner_onayla_baslat, o
+from pemf_testkit.shared.ai_pro_session_tied_to_patient_closed_E15_E07 import (
+    U1,
+    _oner_onayla_baslat,
+    _taze_lokalizasyon,
+    o,
+)
 
 U2 = "baska-kimlik-e15-02"
 TUNEL = {"cf-ray": "8a1b2c3d4e5f-IST", "cf-connecting-ip": "203.0.113.9"}
@@ -114,6 +120,81 @@ def test_KARSIT_E07_ACIL_DURDUR_muhru_EZILMEZ(o):
     assert o.c.post("/api/hardware/emergency_stop").status_code == 200
     o.c.post("/api/ai/pro/stop")
     assert _seans(o, sid)["durum"] == "EMERGENCY_STOPPED"
+
+
+def _baslatirken(o, monkeypatch, nerede: str, olay):
+    """Öner → onayla → `/start`; `olay` satır yazılırken (`satir`) ya da oturum kurulduktan hemen sonra (`oturum`) olur. → (yanıt, satır no)."""
+    satirlar = []
+    ac, kur = o.db.start_session, o.api.start_ai_session
+
+    def _satir(*a, **k):
+        satirlar.append(ac(*a, **k))
+        if nerede == "satir":
+            olay()
+        return satirlar[-1]
+
+    def _oturum(*a, **k):
+        kimlik = kur(*a, **k)
+        if nerede == "oturum":
+            olay()
+        return kimlik
+
+    monkeypatch.setattr(o.db, "start_session", _satir)
+    monkeypatch.setattr(o.api, "start_ai_session", _oturum)
+    _taze_lokalizasyon(o.air)
+    r = o.c.post(
+        "/api/ai/pro/propose", json={"organ_id": 2, "duration_minutes": 5, "patient_id": U1, "patient_name": "Boncuk"}
+    )
+    assert r.status_code == 200, r.text[:300]
+    pid = r.json()["proposalId"]
+    assert (
+        o.c.post("/api/ai/pro/approve", json={"proposal_id": pid, "operator_email": "hekim@test.local"}).status_code
+        == 200
+    )
+    r = o.c.post("/api/ai/pro/start", json={"proposal_id": pid})
+    assert len(satirlar) == 1, satirlar
+    return r, satirlar[0]
+
+
+@pytest.mark.parametrize("eylem", ["acil_durdur", "durdur"])
+def test_KRITIK_GK6_C18_satir_yazilirken_durdurulan_baslatma_gecmiste_AKTIF_kalmaz(o, monkeypatch, eylem):
+    """ACİL DURDUR / Durdur satır yazılırken gelirse kapatacak seans bulamaz; hiç sürülmemiş seans "Aktif" kalıyordu (sonraki açılışta
+    "Elektrik Kesintisi"). MUTASYON: `/start`taki `_ai_seansi_pasife_al` çağrısını silin → KIRMIZI."""
+    from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
+    from pemf_backend.device import estop_latch
+
+    from pemf_testkit import ai_pro_rig as ap
+
+    olay = {"acil_durdur": lambda: estop_latch.mandalla("test acil durdurma"), "durdur": o.air.stop_ai_pro}[eylem]
+    r, sid = _baslatirken(o, monkeypatch, "satir", olay)
+    assert r.status_code == 409, r.text[:300]
+    s = _seans(o, sid)
+    assert s["durum"] == "cancelled" and s["bitis"] and s["bitis_epoch"], f"başlamamış seans açık kaldı: {s}"
+    assert ap.calisan(o) == [] and o.air._ai_loop_active is False
+    with o.api._session_lock:
+        assert o.api._active_session.get("is_active") is False
+    TreatmentHistoryDB(o.kok)  # yeniden açılış
+    assert _seans(o, sid)["durum"] == "cancelled"
+
+
+def test_KRITIK_GK6_C18_o_arada_surulen_bobinler_durur_ve_kayit_KESINTI(o, monkeypatch):
+    """Oturum kurulur kurulmaz telefon karesi bobinleri sürdü, ardından TEK bobin durduruldu (seansı bitirmez) → başlatma iptal; kalan
+    bobinler sahipsiz çalışmaz, satır "İptal Edildi" değil "Kesintiye Uğradı"."""
+    from pemf_backend.device import estop_latch
+
+    from pemf_testkit import ai_pro_rig as ap
+
+    surulen = []
+
+    def olay():
+        o.air._drive_coils_ai_pro([0.3] * 7, [0.0] * 7)
+        surulen.extend(ap.calisan(o))
+        estop_latch.nesil_artir()
+
+    r, sid = _baslatirken(o, monkeypatch, "oturum", olay)
+    assert r.status_code == 409 and surulen, (r.status_code, surulen)
+    assert ap.calisan(o) == [], "iptal edilen başlatmanın bobinleri çalışır kaldı"
+    assert _seans(o, sid)["durum"] == "interrupted"
 
 
 class _BozulanKedi:

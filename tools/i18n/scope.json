@@ -11950,6 +11950,13 @@
      ]
     },
     {
+     "metin": "başlatma sürerken durdurma geldi",
+     "gerekce": "günlük nedeni (`_ai_seansi_pasife_al` neden — yalnız logger)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
      "metin": "kamera açılamadı",
      "gerekce": "günlük nedeni (`_ai_seansi_pasife_al` neden — yalnız logger)",
      "turler": [
