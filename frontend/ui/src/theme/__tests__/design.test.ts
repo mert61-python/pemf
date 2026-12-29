@@ -3,6 +3,8 @@
  * TG2a — onaylı tasarımın ölçüleri ve renkleri (Y784, Y786). Sayılar `tokens.json` ile aynıdır; biri değişirse burada görülür.
  * Kontrast tablosu renk adlarının SÖZÜNÜ tutar: "bu yazı bu zeminde okunur".
  */
+import { readdirSync, readFileSync } from "fs";
+import { join } from "path";
 import { colors, radius } from "@/theme/tokens";
 import { type Design, getDesign, isPhoneLayout } from "@/theme/design";
 
@@ -74,7 +76,12 @@ describe("KRİTİK: renk çiftleri okunur (yazı ≥ 4,5 : 1, denetim kenarı �
     for (const [kenar, zemin] of [[colors.controlLine, background], [colors.controlLine, surface], [colors.dangerLine, surface], [colors.dangerLine, background], [colors.stopIdleLine, surface]])
       expect([kenar, contrast(kenar, zemin) >= 3]).toEqual([kenar, true]);
   });
-  it("⚠️ eski `primary` dolu zemin olarak kullanılıyor: beyaz yazı bugünkünden (3,2) KÖTÜ olmaz", () => {
-    expect(contrast(colors.white, colors.primary)).toBeGreaterThanOrEqual(3.2);
+  // "Örnek seçin", "Kameraları tara" ve "Acil Durduruldu" bu iki zeminde 3,24 ve 4,22 : 1 okunuyordu (GK6).
+  it("KRİTİK: eski `primary` ve `danger` hiçbir yerde zemin rengi değildir (üstündeki beyaz yazı 4,5 : 1'in altında kalır)", () => {
+    expect([contrast(colors.white, colors.primary) < 4.5, contrast(colors.white, colors.danger) < 4.5]).toEqual([true, true]);
+    const root = join(__dirname, "..", "..");
+    const files = readdirSync(root, { recursive: true, encoding: "utf-8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"));
+    expect(files.length).toBeGreaterThan(200);
+    expect(files.filter((f) => /backgroundColor:[^,}\n]*\bcolors\.(?:primary|danger)\b/.test(readFileSync(join(root, f), "utf-8")))).toEqual([]);
   });
 });

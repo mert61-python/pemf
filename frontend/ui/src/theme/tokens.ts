@@ -149,7 +149,7 @@ export const colors = {
   border: "#1F4346",
   textMuted: "#BCD3CD",
   textSubtle: "#93B2AC",
-  /** ⚠️ SARI DEĞİL: dokunulmamış ~25 yer bunun üstüne BEYAZ yazıyor. Zeminde yazı olarak 5,5 : 1. */
+  /** Yalnız yazı ve simge (zeminde 5,5 : 1). Üstüne beyaz yazılmaz (3,2 : 1): dolu düğme `Button`dır. */
   primary: "#3F9D98",
   primarySoft: "#1A4144",
   /** UX-075 (Y562): beyaz yazılı SEÇİLİ sekme / dolu düğme zemini, 6,4 : 1. `primary` yazı / çizgi rengi olarak kalır. */

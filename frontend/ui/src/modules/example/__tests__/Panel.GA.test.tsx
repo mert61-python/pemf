@@ -43,3 +43,12 @@ it("GA: örnek panel — alanlar, komutlar, durum ve hata", async () => {
   expect(u.getByTestId("modul-ornek-durum").props.children).toBe(T("kontrol.modul.ornek.bobinKapali"));
   expect(u.getByTestId("modul-ornek-hata").props.children).toBe(T("kontrol.modul.hata.ayarSinirDisi", { alan: "frekans_hz" }));
 });
+
+it("KRİTİK: istek sürerken Başlat ve Uygula kapalıdır, Durdur art arda basılsa da her basış gider", () => {
+  mockModul.mesgul = true;
+  jest.clearAllMocks();
+  const u = render(<OrnekPanel />);
+  for (const id of ["uygula", "baslat", "durdur", "durdur"]) fireEvent.press(u.getByTestId(`modul-ornek-${id}`));
+  expect([mockModul.uygula, mockModul.baslat, mockModul.durdur].map((f) => f.mock.calls.length)).toEqual([0, 0, 2]);
+  mockModul.mesgul = false;
+});
