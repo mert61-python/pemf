@@ -191,6 +191,14 @@ def _fmt_num(v, basamak: int = 1, bicimle=ceviri.sayi_metni) -> str:
         return str(v)
 
 
+def _fmt_calisma_sn(v) -> str:
+    """Bobin çalışmasının / konum diliminin saniyesi. 1 dakikanın altında aşağı keser: seansın kendi süresi de öyle yazılır, aynı
+    raporda «9 sn» ile «10» yan yana durmaz (GK6 YENİ-C14). Uzun sürede yuvarlar (599,98 → 600)."""
+    if isinstance(v, (int, float)) and 0 <= v < 60:
+        v = int(v)
+    return _fmt_num(v, 0)
+
+
 def _fmt_ayar(v) -> str:
     """TE-7 (tezgâh 15-12): bobinin AYAR değeri (Hz / duty %) YUVARLANMAZ — en çok 2 ondalık, sondaki sıfırlar atılır (7.8 → "7.8",
     100 → "100", 7.83 → "7.83"; ondalık ayırıcı rapor dilinde). Eskiden `{:.0f}` B5'in 7,8 Hz'ini "8" yazıyordu (aynı seansın özet
@@ -1245,7 +1253,7 @@ class PDFReportGenerator:
             veri.append(
                 [
                     _fmt_hms(d["baslangic_epoch"]),
-                    _fmt_num(d["sure_sn"], 0),
+                    _fmt_calisma_sn(d["sure_sn"]),
                     sk.konum_metni(d, ceviri.t("pdf.seans.serbest")),
                     _s(d["ortalama_mt"], 2),
                     _s(d["tepe_mt"], 2),
@@ -1301,7 +1309,7 @@ class PDFReportGenerator:
                 [
                     str(r.get('coil_id', '-')),
                     _fmt_hms(r.get('started_epoch')),
-                    _fmt_num(r.get('duration_seconds'), 0),
+                    _fmt_calisma_sn(r.get('duration_seconds')),
                     _fmt_ayar(r.get('frequency_hz')),  # TE-7: 7.8 Hz "8" değil
                     _fmt_ayar(r.get('duty_percent')),
                     _fmt_ayarlanan(r.get('intensity_mt')),  # TE-7: duty'li sürüşte "0.0" değil "-"

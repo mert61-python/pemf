@@ -136,3 +136,26 @@ def test_INCD27_istatistik_KARISIK_kume_kisa_seans_saniyesi_sifirlanan_0(o):  # 
     d = _iki_sutunlu(story, TOPLAM["tr"])
     assert d[TOPLAM["tr"]] == "30 saniye", d
     assert d["Ortalama Seans Süresi"] == "15 saniye", d
+
+
+@pytest.mark.parametrize(("sn", "satir"), [(9.8, "9"), (59.7, "59"), (599.98, "600")])
+def test_KRITIK_GK6_C14_bobin_tablosunun_saniyesi_seansin_suresiyle_AYNI(o, sn, satir):  # noqa: F811
+    """Aynı raporda seansın süresi «9 saniye», bobin tablosu «10» diyordu (biri aşağı kesiyor, öteki yuvarlıyordu)."""
+    sid = _seans(o, sure_sn=sn, dakika=int(sn // 60))
+    with o.db._get_connection() as conn:
+        conn.execute(
+            "UPDATE session_coil_runs SET ended_epoch=started_epoch+?, duration_seconds=? WHERE session_id=?",
+            (sn, sn, sid),
+        )
+        conn.commit()
+    _, story = _rapor(o, [sid], "tr")
+    tablo = next(x for x in story if type(x).__name__ == "Table" and len(x._cellvalues[0]) == 8)
+    assert [r[2] for r in tablo._cellvalues[1:]] == [satir]
+    if sn < 60:
+        assert _iki_sutunlu(story, "Süre")["Süre"] == f"{satir} saniye"
+
+
+def test_GK6_C14_konum_diliminin_saniyesi_ve_bos_kayit():
+    from pemf_backend.reports import pdf_report_generator as prg
+
+    assert [prg._fmt_calisma_sn(v) for v in (9.8, 59.98, 60.4, 0, None)] == ["9", "59", "60", "0", "-"]
