@@ -1424,20 +1424,20 @@
       "yeniSurum": "Bu yedek daha yeni bir sürümle üretilmiş (v{{surum}}). Önce uygulamayı güncelleyin."
     },
     "hata": {
-      "cihazDisiGeriYukleme": "Bu cihazda kayıt var: geri yükleme (cihazdaki tüm tedavi kayıtlarını değiştirir) yalnız cihazın kendi ekranından yapılabilir.",
+      "cihazDisiGeriYukleme": "Bu cihazda kayıt var: geri yükleme (cihazdaki tüm seans kayıtlarını değiştirir) yalnız cihazın kendi ekranından yapılabilir.",
       "cihazaKaydetEkran": "Yedeği cihaza kaydetme yalnız cihazın kendi ekranından yapılır; bu istemcide dosya indirilir.",
       "cihazaYazilamadi": "Yedek dosyası cihaza yazılamadı ya da doğrulanamadı — yedek OLUŞTURULMADI. Disk alanını ve masaüstü klasörünün yazılabilir olduğunu denetleyin.",
       "dbHazirDegil": "Veritabanı hazır değil",
       "disaAktarBasarisiz": "Dışa aktarma başarısız — yedek OLUŞTURULMADI.",
       "dogrulanamadi": "Yedek dosyası doğrulanamadı; oluşturulan dosya açılamıyor. İşlem iptal edildi — lütfen tekrar deneyin.",
       "geriYuklemeHastaOkunamadi": "Bu cihazın hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — geri yükleme YAPILMADI, cihazdaki kayıtlar DEĞİŞMEDİ. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
-      "geriYuklemeOnay": "Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM tedavi kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {\"confirm\":\"REPLACE_ALL\"} gönderin.",
+      "geriYuklemeOnay": "Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM seans kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {\"confirm\":\"REPLACE_ALL\"} gönderin.",
       "geriYuklemeSurerkenSeans": "Geri yükleme bu cihazda sürüyor — seans BAŞLATILMADI; geri yükleme bitince yeniden başlatın.",
       "geriYuklemeSuruyor": "Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür. İşlemi tekrarlamayın ve uygulamayı yeniden başlatmayın; birkaç dakika sonra Geçmiş › Seanslar'ı yeniden açın.",
-      "geriYuklemeYazilamadi": "Geri yükleme YAPILAMADI — tedavi veritabanı yazılamadı (meşgul ya da disk hatası). Cihazdaki kayıtlar DEĞİŞMEDİ. Veritabanını kullanan işlem (bakım, ikinci uygulama) bitince geri yüklemeyi yeniden başlatabilirsiniz.",
+      "geriYuklemeYazilamadi": "Geri yükleme YAPILAMADI — seans veritabanı yazılamadı (meşgul ya da disk hatası). Cihazdaki kayıtlar DEĞİŞMEDİ. Veritabanını kullanan işlem (bakım, ikinci uygulama) bitince geri yüklemeyi yeniden başlatabilirsiniz.",
       "hastaOkunamadi": "Hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — yedek OLUŞTURULMADI. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "kodlama": "Dosya okunamadı (geçersiz kodlama).",
-      "seansSurerkenGeriYukleme": "Tedavi seansı sürüyor — geri yükleme cihazdaki tüm tedavi kayıtlarını değiştirir (süren seansın kaydı da silinirdi); önce seansı durdurun. Hiçbir kayıt değişmedi.",
+      "seansSurerkenGeriYukleme": "Seans sürüyor — geri yükleme cihazdaki tüm seans kayıtlarını değiştirir (süren seansın kaydı da silinirdi); önce seansı durdurun. Hiçbir kayıt değişmedi.",
       "yedekAlmaSuruyor": "Bu cihazda bir yedek alma işlemi sürüyor — bitmesini bekleyin (büyük klinikte birkaç dakika sürebilir); işlemi tekrarlamayın."
     },
     "kimlik": {
@@ -1450,8 +1450,8 @@
       "kisa": "Parola en az {{min}} karakter olmalı. Bu dosya kliniğin tüm hasta geçmişini taşır ve tek koruması bu paroladır."
     },
     "uyari": {
-      "kartAktarilamadi_one": "{{count}} hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — tedavi geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
-      "kartAktarilamadi_other": "{{count}} hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — tedavi geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
+      "kartAktarilamadi_one": "{{count}} hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — seans geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
+      "kartAktarilamadi_other": "{{count}} hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — seans geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
       "yedekteOlmayan_one": "Yedekte olmayan {{count}} hastanın kartı korundu; bu hastaların bu cihazdaki seans ve analiz geçmişi geri yüklemeyle silindi (yedekte yoktu).",
       "yedekteOlmayan_other": "Yedekte olmayan {{count}} hastanın kartı korundu; bu hastaların bu cihazdaki seans ve analiz geçmişi geri yüklemeyle silindi (yedekte yoktu)."
     }

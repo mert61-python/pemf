@@ -11191,6 +11191,13 @@
       "bildirim.alanKaydiAcilamadi"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Tedavi seansı sürüyor — geri yükleme cihazdaki tüm tedavi kayıtlarını değiştirir (süren seansın kaydı da silinirdi); önce seansı durdurun. Hiçbir kayıt değişmedi.",
+     "sonra": [
+      "yedek.hata.seansSurerkenGeriYukleme"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": ""

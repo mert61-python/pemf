@@ -15,16 +15,9 @@ import pytest
 from tools.i18n import common as ortak
 
 YUZEYLER = ("arayuz", "sunucu", "launcher")
-_YEDEK = "aynı kusur; YENİ-A9'un düzeltme listesinde yoktu, koordinatöre bildirildi — metin düzelince bu satır silinir"
 #: (yüzey, anahtar) → neden "tedavi" kalır.
 IZINLI = {
     ("sunucu", "ai.rapor.kesinTani"): "hekimin tıbbi tedavisi: 'tanı ve tedavi kararını veteriner hekim verir' (Y163)",
-    ("sunucu", "yedek.hata.cihazDisiGeriYukleme"): _YEDEK,
-    ("sunucu", "yedek.hata.geriYuklemeOnay"): _YEDEK,
-    ("sunucu", "yedek.hata.geriYuklemeYazilamadi"): _YEDEK,
-    ("sunucu", "yedek.hata.seansSurerkenGeriYukleme"): _YEDEK,
-    ("sunucu", "yedek.uyari.kartAktarilamadi_one"): _YEDEK,
-    ("sunucu", "yedek.uyari.kartAktarilamadi_other"): _YEDEK,
 }
 
 #: Bu bulguyla değişen metinler (yüzey, anahtar).
@@ -47,6 +40,12 @@ DEGISEN = [
     ("sunucu", "seans.hata.kayitDbAcilamadi"),
     ("sunucu", "sistem.db.tedavi"),
     ("sunucu", "sistem.hata.maskelenecekOkunamadi"),
+    ("sunucu", "yedek.hata.cihazDisiGeriYukleme"),
+    ("sunucu", "yedek.hata.geriYuklemeOnay"),
+    ("sunucu", "yedek.hata.geriYuklemeYazilamadi"),
+    ("sunucu", "yedek.hata.seansSurerkenGeriYukleme"),
+    ("sunucu", "yedek.uyari.kartAktarilamadi_one"),
+    ("sunucu", "yedek.uyari.kartAktarilamadi_other"),
 ]
 
 

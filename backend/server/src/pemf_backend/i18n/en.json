@@ -1424,20 +1424,20 @@
       "yeniSurum": "This backup was produced by a newer version (v{{surum}}). Update the app first."
     },
     "hata": {
-      "cihazDisiGeriYukleme": "There are records on this device: a restore (it replaces all treatment records on the device) can only be done from the device's own screen.",
+      "cihazDisiGeriYukleme": "There are records on this device: a restore (it replaces all session records on the device) can only be done from the device's own screen.",
       "cihazaKaydetEkran": "Saving the backup to the device can only be done from the device's own screen; on this client the file is downloaded.",
       "cihazaYazilamadi": "The backup file could not be written to the device or could not be verified — the backup was NOT CREATED. Check the disk space and that the desktop folder is writable.",
       "dbHazirDegil": "The database is not ready",
       "disaAktarBasarisiz": "Export failed — the backup was NOT CREATED.",
       "dogrulanamadi": "The backup file could not be verified; the created file cannot be opened. The operation was cancelled — please try again.",
       "geriYuklemeHastaOkunamadi": "This device's patient records could not be read (the patient database cannot be opened) — the restore was NOT PERFORMED and the records on the device were NOT CHANGED. Restart the app; if the problem persists, contact technical support.",
-      "geriYuklemeOnay": "This device already has records. A restore DELETES ALL treatment records on this device (sessions, coil runs, sensor data, session events, AI analyses) and replaces them with those in the backup. Patient cards are NOT deleted: the cards of patients not in the backup stay, but their session and analysis history on this device is deleted. To confirm, send {\"confirm\":\"REPLACE_ALL\"}.",
+      "geriYuklemeOnay": "This device already has records. A restore DELETES ALL session records on this device (sessions, coil runs, sensor data, session events, AI analyses) and replaces them with those in the backup. Patient cards are NOT deleted: the cards of patients not in the backup stay, but their session and analysis history on this device is deleted. To confirm, send {\"confirm\":\"REPLACE_ALL\"}.",
       "geriYuklemeSurerkenSeans": "A restore is in progress on this device — the session was NOT STARTED; start it again when the restore finishes.",
       "geriYuklemeSuruyor": "A restore is in progress on this device — the records will appear when it finishes. Do not repeat the action and do not restart the app; open History › Sessions again in a few minutes.",
-      "geriYuklemeYazilamadi": "The restore COULD NOT BE PERFORMED — the treatment database could not be written (busy or disk error). The records on the device were NOT CHANGED. When the process using the database (maintenance, a second app) finishes, you can restart the restore.",
+      "geriYuklemeYazilamadi": "The restore COULD NOT BE PERFORMED — the session database could not be written (busy or disk error). The records on the device were NOT CHANGED. When the process using the database (maintenance, a second app) finishes, you can restart the restore.",
       "hastaOkunamadi": "Patient records could not be read (the patient database cannot be opened) — the backup was NOT CREATED. Restart the app; if the problem persists, contact technical support.",
       "kodlama": "The file could not be read (invalid encoding).",
-      "seansSurerkenGeriYukleme": "A treatment session is running — a restore replaces all treatment records on the device (the running session's record would be deleted too); stop the session first. No record was changed.",
+      "seansSurerkenGeriYukleme": "A session is running — a restore replaces all session records on the device (the running session's record would be deleted too); stop the session first. No record was changed.",
       "yedekAlmaSuruyor": "A backup is in progress on this device — wait for it to finish (it can take a few minutes for a large clinic); do not repeat the action."
     },
     "kimlik": {
@@ -1450,8 +1450,8 @@
       "kisa": "The password must be at least {{min}} characters. This file carries the whole patient history of the clinic and the password is its only protection."
     },
     "uyari": {
-      "kartAktarilamadi_one": "The card of {{count}} patient could not be imported (the patient database could not be written) — the treatment history was restored but this patient has no card; once the problem is fixed, restore the same backup again.",
-      "kartAktarilamadi_other": "The cards of {{count}} patients could not be imported (the patient database could not be written) — the treatment history was restored but these patients have no cards; once the problem is fixed, restore the same backup again.",
+      "kartAktarilamadi_one": "The card of {{count}} patient could not be imported (the patient database could not be written) — the session history was restored but this patient has no card; once the problem is fixed, restore the same backup again.",
+      "kartAktarilamadi_other": "The cards of {{count}} patients could not be imported (the patient database could not be written) — the session history was restored but these patients have no cards; once the problem is fixed, restore the same backup again.",
       "yedekteOlmayan_one": "The card of {{count}} patient who is not in the backup was kept; this patient's session and analysis history on this device was deleted by the restore (it was not in the backup).",
       "yedekteOlmayan_other": "The cards of {{count}} patients who are not in the backup were kept; these patients' session and analysis history on this device was deleted by the restore (they were not in the backup)."
     }

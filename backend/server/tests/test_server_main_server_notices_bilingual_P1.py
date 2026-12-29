@@ -254,12 +254,12 @@ BILDIRIMLER = [
     (
         "yedek.hata.seansSurerkenGeriYukleme",
         {},
-        "Tedavi seansı sürüyor — geri yükleme cihazdaki tüm tedavi kayıtlarını değiştirir (süren seansın kaydı da silinirdi); önce seansı durdurun. Hiçbir kayıt değişmedi.",
+        "Seans sürüyor — geri yükleme cihazdaki tüm seans kayıtlarını değiştirir (süren seansın kaydı da silinirdi); önce seansı durdurun. Hiçbir kayıt değişmedi.",
     ),
     (
         "yedek.hata.geriYuklemeOnay",
         {},
-        'Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM tedavi kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {"confirm":"REPLACE_ALL"} gönderin.',
+        'Bu cihazda zaten kayıt var. Geri yükleme bu cihazdaki TÜM seans kayıtlarını (seanslar, bobin koşuları, sensör verisi, seans olayları, AI analizleri) SİLER ve yedektekilerle değiştirir. Hasta kartları SİLİNMEZ: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans ve analiz geçmişleri silinir. Onaylamak için {"confirm":"REPLACE_ALL"} gönderin.',
     ),
     (
         "yedek.uyari.yedekteOlmayan",
@@ -269,7 +269,7 @@ BILDIRIMLER = [
     (
         "yedek.uyari.kartAktarilamadi",
         {"count": 2},
-        "2 hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — tedavi geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
+        "2 hastanın kartı içe aktarılamadı (hasta veritabanı yazılamadı) — seans geçmişi geri yüklendi ama bu hastaların kartı yok; sorun giderilince aynı yedeği yeniden geri yükleyin.",
     ),
 ]
 
