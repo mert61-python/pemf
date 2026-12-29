@@ -24,6 +24,11 @@ jest.mock("@/context/LiveDataContext", () => ({
     clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
+let mockStarting = false;
+jest.mock("@/hooks/useSessionControl", () => {
+  const real = jest.requireActual("@/hooks/useSessionControl");
+  return { ...real, useSessionControl: (...a: unknown[]) => { const s = real.useSessionControl(...a); return mockStarting ? { ...s, starting: true } : s; } };
+});
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian" }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operator: "Dr. X" }) }));
@@ -62,6 +67,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  mockStarting = false;
   __bayrakTestiAyarla(null);
   await act(async () => {
     await dilSec("tr", depo);
@@ -101,6 +107,16 @@ it("DEĞİŞMEYEN: ACİL DURDUR düğmesi her iki durumda da çizilir (bant metn
     expect(u.getByText("ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
     u.unmount();
   }
+});
+
+it("GK6 YENİ-A22: bu ekran seansı başlatırken bobin karttan önce sürülür → bant yanıp sönmez; başlatma sonuçsuz kalırsa çıkar", async () => {
+  mockStarting = true;
+  const u = await ekran(false);
+  expect(u.queryByTestId("kontrol-donanim-uyarisi")).toBeNull();
+  expect(u.getByText("ACİL DURDUR — TÜM BOBİNLER")).toBeTruthy();
+  mockStarting = false;
+  await act(async () => { u.rerender(<ControlScreen />); });
+  expect(u.queryByTestId("kontrol-donanim-uyarisi")).not.toBeNull();
 });
 
 it("KRİTİK EN: aynı bant İngilizce", async () => {

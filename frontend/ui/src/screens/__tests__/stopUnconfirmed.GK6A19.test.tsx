@@ -21,13 +21,14 @@ jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { kritikMetin } from "@/i18n/critical";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { yerelTeyitsizDuyur } from "@/services/estopReasons";
+import { colors } from "@/theme/tokens";
 import { textOf, wideWindow } from "./controlScreenKit";
 
 const IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -126,7 +127,9 @@ describe("Seans ekranının kendi ACİL DURDUR düğmesi", () => {
     await act(async () => {});
     const usual = kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme");
     expect(label().text).toBe(usual);
-    const same = () => { const { accessibilityLabel, accessibilityHint, style } = button().props; return { accessibilityLabel, accessibilityHint, style }; };
+    const same = () => { const { accessibilityLabel, accessibilityHint } = button().props; return { accessibilityLabel, accessibilityHint }; };
+    const color = () => (StyleSheet.flatten(button().props.style) as { backgroundColor?: string }).backgroundColor;
+    expect(color()).toBe(colors.stopIdle);
     const before = same();
     patch({ ...LATCH, ...coils(), ...proof(false) });
     await act(async () => { u.rerender(<ControlScreen />); });
@@ -134,9 +137,11 @@ describe("Seans ekranının kendi ACİL DURDUR düğmesi", () => {
     // Olumsuzluk sondadır: satır sınırı web'de "…" ile keser, yazı tersine okunur (Y222).
     expect([label().props.numberOfLines, label().props.adjustsFontSizeToFit]).toEqual([undefined, undefined]);
     expect(same()).toEqual(before);
+    expect(color()).toBe(colors.stop); // koyu kırmızı "bobin çalışmıyor" demektir; durduğu bilinmiyorken yazılmaz
     patch(proof(true));
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(label().text).toBe(usual);
+    expect(color()).toBe(colors.stopIdle);
   });
 
   it("bu ekrandaki basış doğrulanamadıysa da yazar", async () => {

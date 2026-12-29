@@ -1420,7 +1420,8 @@ export function ControlScreen() {
           ⚠️ L1-7.10 · İG-6.11 (a): bant WS'te AKTİF seans varken (başka istemci / AI Pro başlattı; kart yalnız açılışta
           `/session/active` okur) "seans bağlamı dışında" diyordu — YANLIŞ. O durumda metin AKTİF SEANS'ı söyler. Yalnız METİN
           değişir: bandın görünme koşulu, ACİL DURDUR ve kartın Durdur yolu AYNI. Kapı: ControlScreen.L1_7_10.sessionOffCard.test.tsx */}
-      {!isActive && hardwareRunningOutOfSession && (
+      {/* Bu ekran seansı başlatırken bobin seans kartından önce sürülür: uyarı o arada yanıp sönmez. İstek sonuçsuz kalırsa `starting` düşer, uyarı çıkar. */}
+      {!isActive && !starting && hardwareRunningOutOfSession && (
         <Notice tone="danger" text={wsSeans
           ? t("kontrol.ekran.seansKartDisinda", { count: runningCount })
           : t("kontrol.ekran.donanimCalisiyor", { count: runningCount })} testID="kontrol-donanim-uyarisi" />
@@ -1507,7 +1508,7 @@ export function ControlScreen() {
           `running || activeTreatment` iken çizilir ve STM çevrimdışıyken bobin durumu
           BİLİNMEDİĞİ için gizleniyordu. Düğme artık sekme çubuğunun ÜSTÜNDE: hangi sekme
           açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA. */}
-      <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} {...stopAllPress}
+      <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && !stopUnconfirmed && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} {...stopAllPress}
         testID="kontrol-acil-durdur-tum"
         accessibilityRole="button"
         accessibilityLabel={kritikMetin("guvenlik.acilDurdur.tumBobinlerEtiketi")}
