@@ -7,6 +7,10 @@
  *    gösterilmez — kural gözlem notuyla ortak (`useGozlemNotuGosterilebilir`). `/session/stop` 409'u canlı durumda görünmez, sunucunun
  *    Güvenlik haberiyle gelir (BLD-1): `SETTLE_MS` onu bekler, haber gelirse ileti susar (nedenini zil ve uyarı penceresi söyler).
  *  - GEÇ GELEN VERİ: koşul sonradan sağlanırsa `WINDOW_MS` içinde gösterilir; eski bitiş dakikalar sonra haber olmaz.
+ *  - YENİ-C3: ACİL DURDUR kilidiyle biten seans haber OLMAZ (nedenini bant söyler): bekleyen haber kilit kalkınca çıkıp «Kilit açıldı» onayının
+ *    yerine geçiyordu. Kilit bitişten önce de sonra da görülebilir.
+ *  - YENİ-C9: seans bağlantı kopukken bittiyse nasıl bittiği bilinmez (program kapanmış olabilir) → ileti yok. Yeniden bağlanınca seansın
+ *    sürdüğü görülürse bitişi yine söylenir.
  *  - H4-2.4: ekranda hata iletisi varken bilgi iletisi çizilmez (`showToast` → false) → harcanmaz, hata kalkana dek beklenir.
  */
 import { useEffect, useRef, useState } from "react";
@@ -26,15 +30,19 @@ export const RETRY_MS = 500;
 export const TOLERANCE_SEC = 5;
 
 export function useSessionEndNotice(): void {
-  const { snapshot, gercekSnapshot, wsConnected, haveRealData, tanitimAcik, cihazBildirimiDinle } = useLiveData();
+  const { snapshot, gercekSnapshot, wsConnected, gercekWsConnected, haveRealData, tanitimAcik, cihazBildirimiDinle } = useLiveData();
   const live = gercekSnapshot ?? snapshot;
   const safe = useGozlemNotuGosterilebilir(live);
   const { showToast } = useToast();
   const { t } = useTranslation();
   const session = live.activeTreatment;
   const running = session?.isActive === true;
-  const last = useRef<ActiveTreatment | null>(null);
+  const connected = gercekWsConnected ?? wsConnected;
+  const latched = live.estopMandali?.aktif === true;
+  /** Süren seansın son haberi; `silent`: sürerken kilit görüldü. `lost`: o haberden sonra bağlantı koptu. */
+  const last = useRef<{ session: ActiveTreatment; silent: boolean; lost: boolean } | null>(null);
   const safetyAt = useRef(-Infinity);
+  const latchedAt = useRef(-Infinity);
   const [ended, setEnded] = useState<{ completed: boolean; at: number } | null>(null);
 
   useEffect(() => cihazBildirimiDinle?.((b) => {
@@ -44,20 +52,23 @@ export function useSessionEndNotice(): void {
   }), [cihazBildirimiDinle]);
 
   useEffect(() => {
+    const prev = last.current;
     if (running) {
-      last.current = session; // sürerken `safe` yanlış: bekleyen ileti çıkmaz; bitince yenisi yazılır
+      // Sürerken `safe` yanlış: bekleyen ileti çıkmaz; bitince yenisi yazılır. Sunucunun her haberi yeni nesnedir.
+      last.current = { session, silent: latched || prev?.silent === true, lost: !connected || (prev?.lost === true && prev.session === session) };
       return;
     }
-    const s = last.current;
     last.current = null;
     const now = Date.now();
-    if (!s || now - safetyAt.current < WINDOW_MS) return;
+    if (latched) latchedAt.current = now;
+    if (!prev || latched || prev.silent || !connected || prev.lost || now - safetyAt.current < WINDOW_MS) return;
+    const s = prev.session;
     setEnded({ completed: s.durationSec > 0 && (gecenSn(s, now / 1000) ?? 0) >= s.durationSec - TOLERANCE_SEC, at: now });
-  }, [running, session]);
+  }, [running, session, latched, connected]);
 
-  const visible = safe && wsConnected && haveRealData && !tanitimAcik;
+  const visible = safe && connected && haveRealData && !tanitimAcik;
   useEffect(() => {
-    if (!ended || !visible) return undefined;
+    if (!ended || !visible || latchedAt.current >= ended.at) return undefined; // bitişten sonra kilit görüldü → haber düşer
     let limit = WINDOW_MS;
     const tryShow = () => {
       const blocked = Date.now() - ended.at <= limit
