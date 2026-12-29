@@ -9,7 +9,7 @@ jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockGercek })
 let mockDar = false;
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: mockDar }) }));
 let mockKurulu: Set<string> | null = null;
-jest.mock("@/services/installedProfiles", () => ({ installedModes: () => mockKurulu }));
+jest.mock("@/services/installedProfiles", () => ({ ...jest.requireActual("@/services/installedProfiles"), installedModes: () => mockKurulu }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 const mockTost = jest.fn();
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));

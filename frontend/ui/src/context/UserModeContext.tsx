@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useSyncExternalStore, ReactNode } from 'react';
 import { AudienceProvider } from '@/context/AudienceContext';
 import { setProfilBasligi } from '@/services/apiClient';
+import { onInstalledModesChange, soleInstalledMode } from '@/services/installedProfiles';
 
 export type UserMode = 'pet_owner' | 'veterinarian' | 'researcher' | null;
 
@@ -22,6 +23,7 @@ export const UserModeProvider = ({ children }: { children: ReactNode }) => {
   // Profil seçimi BİLİNÇLİ olarak KALICI DEĞİL: her açılışta userMode=null ile başlar →
   // MainRouter WelcomeScreen'i (profil seçimi) hem mobilde hem webte HER SEFERİNDE gösterir.
   // (Eskiden AsyncStorage 'pemf_user_mode'a kaydedilip açılışta restore ediliyordu → kaldırıldı.)
+  // Tek istisna Y791: bilgisayarda tek bölüm kuruluysa o profil (aşağıda).
   const [userMode, setUserModeState] = useState<UserMode>(null);
 
   // Yalnız oturum-içi state; hiçbir kalıcı depolamaya (AsyncStorage/localStorage) YAZILMAZ.
@@ -32,6 +34,10 @@ export const UserModeProvider = ({ children }: { children: ReactNode }) => {
     setProfilBasligi(mode);
     setUserModeState(mode);
   }, []);
+  // Y791: tek bölüm kuruluysa profil ÇİZİMDEN ÖNCE verilir → seçim ekranı bir an bile görünmez, ilk istek doğru profille gider. Liste sonradan
+  // gelirse yeniden bakılır; ikinci bölüm eklenirse açık ekran değişmez, seçim ekranı sonraki açılışta gelir.
+  const sole = useSyncExternalStore(onInstalledModesChange, soleInstalledMode);
+  if (!userMode && sole) setUserMode(sole);
   // Sağlayıcı kalkınca (çıkış / test) başlık da kalkar — sonraki istek eski profili taşımasın.
   useEffect(() => () => setProfilBasligi(null), []);
 

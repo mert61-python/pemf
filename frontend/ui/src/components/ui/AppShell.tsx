@@ -215,6 +215,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   }));
   // Masaüstü client'ın kurduğu profiller (WelcomeScreen ile AYNI kaynak). null → kısıt yok (mobil).
   const installed = installedModes();
+  const soleProfile = installed?.size === 1; // Y791: geçilecek başka profil yok → menü yalnız hesap menüsüdür
   // [S2/S5] Kabuk türü artık İÇERİK ve YÜKSEKLİK farkında: bottom (telefon) · rail (ikon şeridi:
   // tablet dikey, yatay telefon, dar PC penceresi) · sidebar (masaüstü). `desktop` adı ve anlamı
   // KORUNUR — alt bar, "Daha Fazla", E-stop ofseti ve içerik dolgusu aynı bayrağa bağlı kalır.
@@ -554,12 +555,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         </View>
 
         {/* Açık erişim (bilinçli): plan kısıtı yok; masaüstünde yalnız KURULU profiller sunulur (`installedModes`, Karşılama ile aynı kaynak). */}
-        <MenuPopup visible={profileMenuOpen} onClose={() => setProfileMenuOpen(false)} title={t("kabuk.profil.degistir")} testID="profil-menu-kart">
-          {PROFILE_LIST.filter((p) => !installed || installed.has(p.mode)).map((p) => (
+        <MenuPopup visible={profileMenuOpen} onClose={() => setProfileMenuOpen(false)} title={soleProfile ? t("ayarlar.bolum.hesabim") : t("kabuk.profil.degistir")} testID="profil-menu-kart">
+          {PROFILE_LIST.filter((p) => !soleProfile && (!installed || installed.has(p.mode))).map((p) => (
             <MenuItem key={p.mode} label={p.label} icon={p.icon} selected={userMode === p.mode} selectable onPress={() => void profilSec(p.mode)}
               trailing={userMode === p.mode ? <Check size={s.headerIcon.width - 2} color={colors.accent} /> : undefined} />
           ))}
-          <MenuDivider />
+          {soleProfile ? null : <MenuDivider />}
           {/* CH1 · Y151: e-posta HESAPLARI (profil ≠ hesap ≠ hekim). Etkin e-posta + açık hesap sayısı; dokununca hesap menüsü. */}
           <MenuItem
             label={`${t("kabuk.profil.epostaHesaplari")}${session?.email ? ` · ${session.email}` : ""}${hesapSayisi > 1 ? ` (+${hesapSayisi - 1})` : ""}`}

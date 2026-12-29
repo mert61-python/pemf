@@ -6,7 +6,7 @@
  */
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, donanimBelirsiz: false }) }));
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isCompact: true }) }));
-jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
+jest.mock("@/services/installedProfiles", () => ({ ...jest.requireActual("@/services/installedProfiles"), installedModes: () => null }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 
 import React, { useState } from "react";

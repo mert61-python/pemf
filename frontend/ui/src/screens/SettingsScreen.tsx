@@ -38,6 +38,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 // Saf fonksiyonlar AYRI modulde: testleri tum ekran bagimlilik grafigini yuklemeden kosar.
 import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/cloudSignup";
 import { backendBuMakinede } from "@/services/backendPlace";
+import { installedModes } from "@/services/installedProfiles";
 import { AboutPanel } from "@/components/domain/AboutPanel";
 import { LangCard } from "@/components/domain/LangCard";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
@@ -746,8 +747,11 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               ACİL DURDUR ve çevrimdışı uyarısı ekrandan kaybolur. Seans sürerken önce durdur. */}
           <SettingRow stack title={isExpert ? t("ayarlar.profil.modVeteriner") : isResearcher ? t("ayarlar.profil.modArastirma") : t("ayarlar.profil.modSahip")}
             text={t("ayarlar.profil.modEtiketi")}>
-            <Button variant="secondary" icon={<Repeat />} label={t("ayarlar.profil.gecisYap")}
-              onPress={async () => { if (await guardTeardown(t("ayarlar.profil.degistirmekEylem"))) setUserMode(null); }} />
+            {/* Y791: tek bölüm kuruluysa geçilecek profil yok → düğme kendine dönerdi. */}
+            {installedModes()?.size === 1 ? null : (
+              <Button variant="secondary" icon={<Repeat />} label={t("ayarlar.profil.gecisYap")}
+                onPress={async () => { if (await guardTeardown(t("ayarlar.profil.degistirmekEylem"))) setUserMode(null); }} />
+            )}
           </SettingRow>
         </Panel>
       )}
