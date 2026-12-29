@@ -31,6 +31,7 @@ import { useMultiPick } from "@/hooks/useMultiPick";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSidePanel } from "@/hooks/useSidePanel";
+import { useUnpaired } from "@/hooks/useUnpaired";
 import { deleteAiRecords } from "@/services/aiRecordDelete";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
@@ -197,6 +198,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     } else setError(true);
     setLoading(false);
   }, []);
+  const unpaired = useUnpaired(load); // GK6 YENİ-C5: Seanslar sekmesiyle aynı ileti
 
   // ⚠️ Y112 (S-B2.4): cihaz DIŞINDAN (LAN / telefon / tünel) kayıtlı operatörlü klinikte "Tüm Klinik" yalnız KENDİ kayıtları siler
   // (backend kapsamı); sahipsizler ve başka hekimlerinki yalnız cihazın kendi ekranından. Metin gerçeği söyler.
@@ -661,7 +663,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       {loading ? (
         <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="ai-yukleniyor" /></Panel>
       ) : error ? (
-        <EmptyState warn icon={<Unplug />} title={t("ai.gecmis.yuklenemedi")} action={<Button label={t("ai.gecmis.yenile")} variant="secondary" onPress={() => void load()} />} />
+        <EmptyState warn icon={<Unplug />} title={unpaired ? t("seans.gecmis.eslesmeGerekli") : t("ai.gecmis.yuklenemedi")} action={<Button label={t("ai.gecmis.yenile")} variant="secondary" onPress={() => void load()} />} />
       ) : shown.length === 0 ? (
         !myEmail ? (
           <EmptyState icon={<ScanSearch />} title={kimlikIstemi(kimlikIstemiMetni(), kimlikDbOkunamiyor)} />

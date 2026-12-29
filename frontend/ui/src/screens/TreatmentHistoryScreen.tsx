@@ -35,6 +35,7 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSidePanel } from "@/hooks/useSidePanel";
+import { useUnpaired } from "@/hooks/useUnpaired";
 import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendPlace";
@@ -248,6 +249,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     setSearching(false);
   }, [page, patientId, searchPage, wanted]);
   const fetchHistory = () => load(true, false);
+  const unpaired = useUnpaired(fetchHistory);
 
   // Açılışta ve aranan değişince. Arama silinince / hasta süzgeci kalkınca liste baştan kurulur (arada eksik günler kalmasın).
   const opened = useRef(false);
@@ -658,7 +660,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
       {loading ? (
         <Panel flush><ListSkeleton rows={6} label={t("ayarlar.veriTasima.yukleniyor")} testID="gecmis-yukleniyor" /></Panel>
       ) : loadError ? (
-        <EmptyState warn icon={<Unplug />} title={t("seans.gecmis.yuklenemedi")} action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={fetchHistory} />} />
+        <EmptyState warn icon={<Unplug />} title={unpaired ? t("seans.gecmis.eslesmeGerekli") : t("seans.gecmis.yuklenemedi")} action={<Button label={t("ortak.tekrarDene")} variant="secondary" onPress={fetchHistory} />} />
       ) : filteredSessions.length === 0 ? (searchPending ? null : (
         <EmptyState
           icon={<History />}

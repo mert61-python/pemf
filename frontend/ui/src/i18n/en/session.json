@@ -122,6 +122,7 @@
     "disaAktar": "Export",
     "disaAktarEtiketi": "Open or close the export menu",
     "disaAktarilacakYok": "There are no records to export.",
+    "eslesmeGerekli": "This device is not paired — enter the pairing code shown on the device screen to see the history.",
     "eslesmeYok": "No match in the loaded pages — it may be in older records; use “Load More” below.",
     "gosterilenSeans_one": "Showing {{gosterilen}} of {{count}} session",
     "gosterilenSeans_other": "Showing {{gosterilen}} of {{count}} sessions",

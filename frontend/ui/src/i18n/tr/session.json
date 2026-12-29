@@ -122,6 +122,7 @@
     "disaAktar": "Dışa aktar",
     "disaAktarEtiketi": "Dışa aktarma menüsünü aç veya kapat",
     "disaAktarilacakYok": "Dışa aktarılacak kayıt yok.",
+    "eslesmeGerekli": "Bu cihaz eşleştirilmemiş — geçmişi görmek için cihaz ekranındaki eşleştirme kodunu girin.",
     "eslesmeYok": "Yüklü sayfalarda eşleşme yok — daha eski kayıtlarda olabilir, aşağıdan “Daha Fazla Yükle”.",
     "gosterilenSeans_one": "{{gosterilen}} / {{count}} seans gösteriliyor",
     "gosterilenSeans_other": "{{gosterilen}} / {{count}} seans gösteriliyor",
