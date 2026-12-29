@@ -723,10 +723,7 @@ def test_KRITIK_YENI4_indirme_hatasi_KAYITLAR_etkilenmedi_der(tmp_path, raw, key
 @pytest.mark.parametrize(
     ("raw", "screen"),
     [
-        (
-            f"diske yazılamadı: {_ADDRESS}: yer kalmadı (os error 112)",
-            "s-select",
-        ),  # dolu disk: kayıt da yazılamayabilir
+        (f"diske yazılamadı: {_ADDRESS}: yer kalmadı (os error 112)", "s-select"),  # çekirdeğin iletisi değil: tanınmaz
         ("backend oturumu kabul etmedi (HTTP 500)", "s-ready"),  # indirme değil
         ("backend başlatılamadı: http://127.0.0.1:9/health timed out", "s-ready"),
         ("Kurulu profil kaydı okunamadı", "s-ready"),
@@ -739,6 +736,85 @@ def test_KARSIT_YENI4_baska_hatada_bu_soz_VERILMEZ(tmp_path, raw, screen):
         tmp_path,
     )
     assert out == {"shown": True, "note": None}, out
+
+
+def _core(lang: str, key: str, **values: str) -> str:
+    """Çekirdeğin iletisi — kendi kataloğundan (metin değişir de arayüz tanımazsa bu dosya kırmızı olur)."""
+    node = json.loads((d.KATALOG.parents[2] / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["rust"]
+    for part in key.split("."):
+        node = node[part]
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], node)
+
+
+_FULL = "There is not enough space on the disk. (os error 112)"
+
+
+def _disk_full(lang: str, where: str) -> str:
+    gate = _core(lang, "kurulum.yetersizDisk", gerek="3,1 GB", bos="0,4 GB")
+    return {
+        "kapi": gate,  # indirmeden hemen önceki yer denetimi (B06)
+        "kapi_sarili": _core(lang, "acma.dosyaSistemi", hata=gate),
+        "yazarken": _core(lang, "ag.yerelDosya", hata=_core(lang, "ag.yazilamadi", hata=_FULL)),
+        "bitirirken": _core(lang, "ag.yerelDosya", hata=_core(lang, "ag.yazilamadiFlush", hata=_FULL)),
+        "dosya_acarken": _core(
+            lang, "ag.yerelDosya", hata=_core(lang, "ag.olusturulamadi", yol="C:/x.part", hata=_FULL)
+        ),
+    }[where]
+
+
+@_needs_node
+@pytest.mark.parametrize("where", ["kapi", "kapi_sarili", "yazarken", "bitirirken", "dosya_acarken"])
+@pytest.mark.parametrize("lang", _LANGS)
+def test_KRITIK_YENI4_indirirken_disk_DOLUNCA_yalniz_BU_INDIRME_icin_soz_verilir(tmp_path, where, lang):
+    raw = _disk_full(lang, where)
+    assert "https://" not in raw  # adres yok: indirme, iletinin çekirdekteki kalıbından tanınır
+    out = _run(
+        _NOTE
+        + f"EKRAN = 's-select'; fail({json.dumps(raw)}); const k = $('error'); OUT.rows = k.children.map((c) => c.textContent).slice(0, 2); OUT.note = kept();",
+        tmp_path,
+        lang,
+    )
+    x = _catalog(lang)
+    narrow = {
+        "tr": "Bu indirme hasta kayıtlarınızı değiştirmedi.",
+        "en": "This download did not change your patient records.",
+    }[lang]
+    assert out == {"rows": [x["errDisk"], narrow], "note": narrow}, out
+
+
+@_needs_node
+@pytest.mark.parametrize("lang", _LANGS)
+@pytest.mark.parametrize("case", ["kurarken", "yedek", "tasima", "giris"])
+def test_KARSIT_YENI4_indirme_DISI_disk_hatasinda_soz_YOK(tmp_path, case, lang):
+    raw = {
+        "kurarken": _core(lang, "acma.dosyaSistemi", hata=_FULL),
+        "yedek": _core(lang, "yedek.ayniSurucu"),
+        "tasima": f"C:/PEMF/pemf.db: {_FULL}",
+        "giris": _disk_full(lang, "yazarken"),
+    }[case]
+    out = _run(
+        _NOTE
+        + f"EKRAN = '{'s-login' if case == 'giris' else 's-ready'}'; fail({json.dumps(raw)}); OUT.main = $('error').children[0].textContent; OUT.note = kept();",
+        tmp_path,
+        lang,
+    )
+    assert out == {"main": _catalog(lang)["errDisk"], "note": None}, out
+
+
+def test_KRITIK_YENI4_taninan_iki_kalibi_cekirdekte_YALNIZ_indirme_uretir():
+    """Söz iletinin kalıbına bağlı → aynı kalıbı indirme dışında bir iş üretmeye başlarsa kırmızı."""
+    core = {f.name: f.read_text(encoding="utf-8") for f in (d.KATALOG.parents[2] / "core" / "src").glob("*.rs")}
+    app = (d.KATALOG.parents[1] / "src" / "main.rs").read_text(encoding="utf-8")
+    everywhere = "".join(core.values()) + app
+    assert everywhere.count('"rust.ag.yerelDosya"') == core["net.rs"].count('"rust.ag.yerelDosya"') == 1
+    assert everywhere.count('"rust.kurulum.yetersizDisk"') == core["flow.rs"].count('"rust.kurulum.yetersizDisk"') == 1
+    made = "NetError::LocalIo(crate::lang::"
+    net = core["net.rs"]
+    download = net[net.index("fn download_to_file_ile(") : net.index("pub fn fetch_string_pinned(")]
+    assert everywhere.count(made) == download.count(made) >= 6
+    flow = core["flow.rs"]
+    gate = flow[flow.index("fn disk_kapisi_ile(") : flow.index("fn profil_paketleri")]
+    assert '"rust.kurulum.yetersizDisk"' in gate
 
 
 # ─────────────────────────── TG 60: yanıt bekleyen kart "Başlat"ın ÜSTÜNDE ───────────────────────────

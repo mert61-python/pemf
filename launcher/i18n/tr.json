@@ -263,6 +263,7 @@
     "detect": "Ortam algılanıyor…",
     "dl": "indiriliyor",
     "errDisk": "Diskte yeterli yer yok. Yer açıp tekrar deneyin.",
+    "errDiskKayitlar": "Bu indirme hasta kayıtlarınızı değiştirmedi.",
     "errDns": "İnternet bağlantısı kurulamadı — sunucu adresi çözümlenemedi. Wi-Fi/ağ bağlantınızı kontrol edip tekrar deneyin. Bağlantı varsa birkaç dakika sonra yeniden deneyin.",
     "errIndirme": "Dosyalar indirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin; sürerse aşağıdaki ayrıntıyı teknik desteğe iletin.",
     "errKayitlar": "Hasta kayıtlarınız etkilenmedi.",

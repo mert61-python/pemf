@@ -1099,10 +1099,16 @@
           const p = document.createElement("div");
           p.textContent = anlamli;
           kutu.appendChild(p);
-          // GK6 YENİ-4: indirme yarıda kaldı → kullanıcı kayıtlarını kaybettiğini sanmasın. YALNIZ indirme hatasında (iletide indirme adresi
-          // var; indirme hasta verisine dokunmaz): dolu diskte, girişte ve öteki hatalarda bu söz verilmez.
-          if (/https:\/\//.test(String(msg)) && anlamli !== t().errDisk && curScreen() !== "s-login") {
-            const g = document.createElement("div"); g.className = "kayit-notu"; g.textContent = t().errKayitlar; kutu.appendChild(g);
+          // GK6 YENİ-4: indirme yarıda kaldı → kullanıcı kayıtlarını kaybettiğini sanmasın. YALNIZ indirme hatasında (indirme hasta verisine
+          // dokunmaz); girişte ve öteki hatalarda söz verilmez. Dolu diskte kayıtların kendisi de yazılamayabilir → söz yalnız bu indirme için.
+          // O iletide adres YOK; çekirdeğin, başka işin üretmediği iki kalıbından tanınır: inen dosya yazılamadı (`NetError::LocalIo`) ya da
+          // indirmeden önceki yer denetimi durdurdu (`disk_kapisi`).
+          const m = String(msg);
+          const diskIndirmede = /^(?:yerel dosya hatası|local file error): /.test(m) ||
+            /^(?:(?:dosya sistemi hatası|file system error): )?(?:Yetersiz disk alanı|Not enough disk space): /.test(m);
+          const soz = anlamli === t().errDisk ? diskIndirmede && t().errDiskKayitlar : /https:\/\//.test(m) && t().errKayitlar;
+          if (soz && curScreen() !== "s-login") {
+            const g = document.createElement("div"); g.className = "kayit-notu"; g.textContent = soz; kutu.appendChild(g);
           }
           // Teknik ayrıntı KORUNUR (destek için) ama kapalı «Ayrıntı»da (BG97: adres, HTTP kodu, os error satırı ana metinde değil).
           const d = document.createElement("details");
