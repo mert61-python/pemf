@@ -85,6 +85,25 @@ describe("bobinler durdu, son kare ekranda kaldı → plan değeri yazılmaz", (
     expect(rows(u)).toEqual(STOPPED);
   });
 
+  it("KRİTİK SIRA (H4): kilit ve sıfırlanmış bobin durumu, durdurmanın teyidinden önce gelir → teyit gelene dek 'duruyor' yazmaz", async () => {
+    const u = await open({ snapshot: card(true, { estopTeyit: { teyitli: true, zaman: 50 } }), aiVisionData: FRAME });
+    const latch = { estopMandali: { aktif: true, neden: "manual", zaman: 100 } };
+    await live(u, { snapshot: card(false, latch) });
+    expect(rows(u)).toEqual(UNKNOWN);
+    await live(u, { snapshot: card(false, { ...latch, estopTeyit: { teyitli: true, zaman: 50 } }) }); // önceki durdurmanın teyidi
+    expect(rows(u)).toEqual(UNKNOWN);
+    await live(u, { snapshot: card(false, { ...latch, estopTeyit: { teyitli: true, zaman: 100.2 } }) });
+    expect(rows(u)).toEqual(STOPPED);
+  });
+
+  it.each([
+    ["önceki oturumdan kalan kilit", { oncekiOturum: true, neden: "manual" }],
+    ["kartın kendi bekçisiyle durduğu kilit", { neden: "stm_watchdog_timeout" }],
+  ])("KARŞIT (H4): %s teyit beklemez, tablo '—'de takılmaz", async (_n, latch) => {
+    const u = await open({ snapshot: card(false, { estopMandali: { aktif: true, zaman: 100, ...latch } }), aiVisionData: FRAME });
+    expect(rows(u)).toEqual(STOPPED);
+  });
+
   it("KRİTİK: duraklatılmışken gelen yeni karenin planı da yazılmaz ('sürülmedi (plan %50)' yerine 'duruyor')", async () => {
     const frame = { ...FRAME, perCoil: FRAME.perCoil.map((c) => ({ ...c, suruldu: false })) };
     const u = await open({ snapshot: card(false), aiVisionData: frame }, paused("hedef"));
