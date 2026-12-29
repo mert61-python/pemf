@@ -1060,6 +1060,7 @@ function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { k
 function PetOwnerSoundCard() {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
+  const { phone } = useDesign();
   const { hataGoster, anlikToast, analizHatasi } = useAnalizHatasi(true);  // UX-067
   const [audioUri, setAudioUri] = useState<string | null>(moduleCache.pet_owner_sound?.audioUri ?? null);
   const [fileName, setFileName] = useState<string>(moduleCache.pet_owner_sound?.fileName ?? "");
@@ -1133,18 +1134,22 @@ function PetOwnerSoundCard() {
 
   const oneri = soundAdvice(result?.top_1_class);
   const agri = result?.top_1_class === "Paining";
+  // YENİ-B11: telefonda ses yokken düğmeler (ve izin nedeni) boş alanın içindedir; altında ekranın dışında kalıyorlardı.
+  const alanda = phone && !audioUri && !isRecording;
+  const kaynakDugmeleri: ButtonProps[] = [
+    isRecording
+      ? { label: t("ai.ses.durdur"), icon: <Square />, onPress: stopRecording }
+      : { label: t("ai.ses.kaydet"), variant: audioUri ? "secondary" : "primary", icon: <Mic />, onPress: startRecording },
+    { label: t("ai.ses.sesYukle"), variant: "secondary", icon: <FileUp />, onPress: pickAudio, disabled: isRecording },
+  ];
+  const izinNedeni = isRecording ? null : <IzinNedeni tur="mikrofon" />;
+  const izinKutusu = <PermitBox tur={izin.red} onKapat={izin.kapat} />;
   return (
     <ModuleWorkspace
       description={t("ai.ses.aciklama")}
       resultFirst={!!result}
       actionsBelow
-      actions={[
-        isRecording
-          ? { label: t("ai.ses.durdur"), icon: <Square />, onPress: stopRecording }
-          : { label: t("ai.ses.kaydet"), variant: audioUri ? "secondary" : "primary", icon: <Mic />, onPress: startRecording },
-        { label: t("ai.ses.sesYukle"), variant: "secondary", icon: <FileUp />, onPress: pickAudio, disabled: isRecording },
-        degerlendir,
-      ]}
+      actions={[...(alanda ? [] : kaynakDugmeleri), degerlendir]}
       side={(
         <ModulYani
           durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} tekIpucu onTekrar={analyze} tekrarOlmaz={!audioUri || isRecording} girdi={webFile ?? audioUri}
@@ -1171,9 +1176,11 @@ function PetOwnerSoundCard() {
         </ModulYani>
       )}
     >
-      <SesAlani kaydediyor={isRecording} kaynak={webFile ?? audioUri} ad={fileName} bosBaslik={t("ai.ses.kayitYok")} bosIpucu={t("ai.ses.kayitIpucu")} />
-      {isRecording ? null : <IzinNedeni tur="mikrofon" />}
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      {alanda ? izinKutusu : null}
+      <SesAlani kaydediyor={isRecording} kaynak={webFile ?? audioUri} ad={fileName} bosBaslik={t("ai.ses.kayitYok")} bosIpucu={t("ai.ses.kayitIpucu")}>
+        {alanda ? <>{kaynakDugmeleri.map((d) => <Button key={d.label} {...d} block />)}{izinNedeni}</> : null}
+      </SesAlani>
+      {alanda ? null : <>{izinNedeni}{izinKutusu}</>}
     </ModuleWorkspace>
   );
 }
