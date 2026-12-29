@@ -99,6 +99,15 @@ def test_KRITIK_B1_PDF_belge_klasorune_yalniz_kod_ve_talimat(yerel, kok, monkeyp
     assert not list((kok / "Raporlar").glob("*.yaziliyor")), "geçici dosya kaldı"
 
 
+@pytest.mark.parametrize(("lang", "jargon"), [("tr", "parola yönetici"), ("en", "password manager")])
+def test_BG53_belgenin_yonergesi_GUNLUK_sozle(lang, jargon):
+    """Hayvan sahibi parola yöneticisinin ne olduğunu bilmez; belge evde güvenli bir yeri söyler."""
+    from pemf_backend.common import translate as ceviri
+
+    text = ceviri.t("sistem.kurtarma.belge.talimat", dil=lang)
+    assert jargon not in text and {"tr": "evinizde", "en": "at home"}[lang] in text, text
+
+
 def test_KRITIK_B1_USB_yalniz_CIKARILABILIR_kok_keyfi_yol_REDDEDILIR(yerel, kok, monkeypatch, tmp_path_factory):
     from pemf_backend.reports import recovery_sheet as kb
 

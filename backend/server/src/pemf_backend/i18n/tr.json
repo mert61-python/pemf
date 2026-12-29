@@ -1358,7 +1358,7 @@
     "kurtarma": {
       "belge": {
         "baslik": "PEMF — Kurtarma kodu",
-        "talimat": "Bu kodu parola yöneticinize kaydedin ya da kâğıda yazıp kasada saklayın.\nKodu yalnızca bu bilgisayarda bırakmayın.\nBilgisayar bozulursa hasta kayıtlarının yedekleri başka bir bilgisayarda yalnızca bu kodla açılır.\nBu belgede hasta bilgisi yoktur."
+        "talimat": "Bu kodu evinizde ya da iş yerinizde güvenli bir yerde saklayın; isterseniz şifrelerinizi sakladığınız yere de yazın.\nKodu yalnızca bu bilgisayarda bırakmayın.\nBilgisayar bozulursa hasta kayıtlarının yedekleri başka bir bilgisayarda yalnızca bu kodla açılır.\nBu belgede hasta bilgisi yoktur."
       }
     },
     "saat": {

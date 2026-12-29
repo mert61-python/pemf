@@ -1358,7 +1358,7 @@
     "kurtarma": {
       "belge": {
         "baslik": "PEMF — Recovery code",
-        "talimat": "Save this code in your password manager, or write it down and keep it in a safe.\nDo not keep it only on this computer.\nIf this computer fails, the backups of the patient records can be opened on another computer only with this code.\nThis document contains no patient information."
+        "talimat": "Keep this code in a safe place at home or at work; you can also add it to the place where you keep your passwords.\nDo not keep it only on this computer.\nIf this computer fails, the backups of the patient records can be opened on another computer only with this code.\nThis document contains no patient information."
       }
     },
     "saat": {

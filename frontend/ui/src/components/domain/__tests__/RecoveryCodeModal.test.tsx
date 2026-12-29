@@ -47,9 +47,11 @@ it("KRİTİK GY-B1: kod gösterilir, Yazdır kod + talimatla çağrılır, PDF /
   const e = render(<RecoveryCodeModal kip="goster" onKapat={kapat} onDogrulandi={jest.fn()} />);
   await waitFor(() => expect(e.getByText(KOD)).toBeTruthy());
   expect(mockGet).toHaveBeenCalledWith("/system/recovery-code", null, { silent: true });
-  expect(e.getByText(/parola yöneticinize de kaydedin/)).toBeTruthy();
+  // BG53: hayvan sahibi "parola yöneticisi"nin ne olduğunu bilmez — günlük söz.
+  expect(e.getByText(/isterseniz şifrelerinizi sakladığınız yere de yazın/)).toBeTruthy();
+  expect(e.queryByText(/parola yönetici/)).toBeNull();
   fireEvent.press(e.getByLabelText("Yazdır"));
-  expect(kurtarmaKodunuYazdir).toHaveBeenCalledWith(KOD, "Kurtarma kodu", expect.stringContaining("parola yöneticinize"));
+  expect(kurtarmaKodunuYazdir).toHaveBeenCalledWith(KOD, "Kurtarma kodu", expect.stringContaining("şifrelerinizi sakladığınız yere"));
   later();
   await act(async () => { fireEvent.press(e.getByLabelText("PDF olarak kaydet")); });
   expect(mockPost).toHaveBeenCalledWith("/system/recovery-code/kaydet", { hedef: "raporlar" }, null, expect.objectContaining({ silent: true }));
