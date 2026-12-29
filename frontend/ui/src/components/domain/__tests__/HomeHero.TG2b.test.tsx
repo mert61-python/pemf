@@ -63,6 +63,16 @@ it("dar panelde (pencere 1000 px) yazı sütunu düğmenin adına yetecek kadar 
   expect(Math.max(...widths)).toBeGreaterThanOrEqual(176); // simge + "AI Pro'yu aç" + kenar payları tek satırda ~ 160 px
 });
 
+it("telefonda ayrıntı açıkken düğme satırı paylaşır ama adının altına daralmaz; seans sürerken yeri de çizilmez", () => {
+  setWindow(320, 640);
+  const u = render(hero({ research: true, detailsOpen: true }));
+  const slots = (v: View) => [...JSON.stringify(v.toJSON()).matchAll(/"flex":1,"minWidth":([\d.]+)/g)].map((m) => Number(m[1]));
+  expect(slots(u)).toHaveLength(1);
+  expect(slots(u)[0]).toBeGreaterThanOrEqual(124);
+  expect(u.getByTestId("ana-ayrinti")).toBeTruthy();
+  expect(slots(render(hero({ start: undefined, detailsOpen: true })))).toEqual([]);
+});
+
 it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda da çizilir", () => {
   setWindow(390, 844);
   const u = render(hero());

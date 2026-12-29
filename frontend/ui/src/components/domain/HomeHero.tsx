@@ -79,8 +79,7 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
   );
   const button = start ? (
     <Button
-      block={!detailsOpen}
-      grow={detailsOpen && d.phone}
+      block={!detailsOpen || d.phone}
       size="lg"
       variant={offline ? "secondary" : "primary"}
       label={research ? t("ana.yeniDeney.dugme") : t("ana.yeniSeans.dugme")}
@@ -98,7 +97,7 @@ export function HomeHero({ summary, offline, research, start, detailsOpen, onTog
         <View style={s.compact}>
           {status}
           <View style={s.compactActions}>
-            {d.phone ? button : toggle}
+            {d.phone ? button && <View style={s.mainSlot}>{button}</View> : toggle}
             {d.phone ? toggle : button}
           </View>
         </View>
@@ -160,6 +159,8 @@ const createStyles = (d: Design) =>
     danger: { color: colors.dangerText },
     compact: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: d.space.md },
     compactActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: d.space.sm, flexGrow: d.phone ? 1 : 0, maxWidth: "100%" },
+    // 320 px'te düğmenin adı ezilmez: sığmayınca "Ayrıntıyı gizle" alt satıra iner.
+    mainSlot: { flex: 1, minWidth: d.control.main * 2.4 },
     stacked: { gap: d.space.md },
     centered: { alignItems: "center" },
     wide: { flexDirection: "row", gap: d.space.xl, paddingHorizontal: d.space.md, paddingTop: d.space.md },
