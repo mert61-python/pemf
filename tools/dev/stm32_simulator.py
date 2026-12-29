@@ -418,6 +418,8 @@ class Stm32SimClient:
                             stopped_any = True
                             log.info("⏹️  Bobin %d süresi doldu (%d dk)", i + 1, dur_min)
             if stopped_any:
+                # main.c `any_coil_active`: çalışan bobin kalmadıysa bekçi işlemez.
+                self._any_active = any(d > 0 for d in self._coil_duty)
                 msg = "-> STM_STOPPED: Sure(ler) doldu, bobinler kapatildi.\r\n"
                 self._send(msg)
 

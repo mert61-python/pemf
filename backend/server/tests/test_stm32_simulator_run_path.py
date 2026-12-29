@@ -159,6 +159,31 @@ def test_KRITIK_bekci_suskunlukta_ERR_basar_ve_isciler_baglantiyla_BITER(hw, mon
     assert not yasayan, f"bağlantı bittiği hâlde simülatör işçileri YAŞIYOR (thread sızıntısı): {yasayan}"
 
 
+def test_suresi_dolan_bobinden_sonra_bekci_ISLEMEZ(hw, monkeypatch):
+    """GK6a (29-12): gerçek kart bekçiyi yalnız çalışan bobin varken işletir (main.c `any_coil_active`). Simülatör süre dolunca bayrağı
+    indirmiyordu; tam süren seansın bitişindeki bir duraklama kayda «Acil Durduruldu (kart güvenlik zaman aşımı)» diye geçiyordu."""
+    monkeypatch.setattr(sim, "READY_DELAY_S", 0.0)
+    istemci, sunucu_tarafi = socket.socketpair()
+    sim_istemci = sim.Stm32SimClient(sunucu_tarafi, ("socketpair", 0))
+    monkeypatch.setattr(
+        sim_istemci, "_watchdog_worker", lambda: None
+    )  # sırayı test kurar: önce süre dolar, sonra suskunluk
+    t = threading.Thread(target=sim_istemci.run, name="gk6-sim-sure", daemon=True)
+    t.start()
+    try:
+        assert hw.update_coil(1, 100.0, 25.0, 0.0, 1)
+        istemci.sendall(_kuyruktan_paket(hw))
+        assert _satir_bekle(istemci, "-> STM_OK:", 3.0), "sürüş paketine STM_OK gelmedi"
+        assert sim_istemci._any_active is True, "ölçüm aracı: bobin sürülmedi"
+        sim_istemci._coil_start_ms[0] -= 61.0
+        assert _satir_bekle(istemci, "-> STM_STOPPED:", 3.0), "süre dolunca bobin kapanmadı"
+        assert sim_istemci._any_active is False
+    finally:
+        istemci.close()
+        t.join(timeout=3)
+        sunucu_tarafi.close()
+
+
 class _SahteBaglanti:
     """`recv` parçaları SIRAYLA verir (sonra b'' = karşı taraf kapattı), `sendall` yakalanır — soket YOK, zamanlama YOK."""
 
