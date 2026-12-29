@@ -44,6 +44,7 @@ def test_KRITIK_yuz_bulunamadi_ozeti_istek_dilinde_TEK_ileti(dil, ozet):
 
 def test_KARSIT_oteki_ozetler_AYNEN(dil):
     dil("en")
-    assert _sonuc("FGS 1/10 (Ağrı yok)") == ["FGS 1/10 (Ağrı yok)"]
+    # 0–1 puanda yüz doğrulanmadıysa söz değişir (H4-D.3): `test_ai_report_pdf_unverified_face.py`.
+    assert _sonuc("FGS 5/10 (Orta ağrı)") == ["FGS 5/10 (Orta ağrı)"]
     assert _sonuc("FGS 10/10 (Şiddetli)") == ["FGS 10/10 (Şiddetli)"]
     assert _sonuc(None) == []
