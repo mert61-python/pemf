@@ -651,6 +651,7 @@
     "hangiBelirtilerSahip": "Hangi belirtileri gördünüz?",
     "ipucuBelirti": "En az 2 belirti seçmeniz yeterli",
     "ipucuKayit": "Yaş ve kilo hasta kaydından gelir",
+    "ipucuKayitSahip": "Yaş ve kilo hayvanınızın kaydından gelir",
     "ipucuOlcum": "Nabız, ateş ve kilo zorunlu değildir; girerseniz değerlendirme belirginleşir",
     "nasilKullanilir": "Nasıl kullanılır?",
     "olasilik": {
@@ -733,6 +734,7 @@
   "hayvanSahibi": {
     "aciklama": "Dostunuzun fotoğrafını çekin, yapay zekâ anında ağrı ve stres durumunu analiz etsin. Gerekirse veteriner hekiminize danışın.",
     "agriSkoru": "Ağrı puanı",
+    "belirtiKaydi": "Belirti değerlendirmesi",
     "ipucuIsik": "İyi ışık olsun; gözler, kulaklar ve bıyıklar görünsün",
     "ipucuTekKedi": "Tek kedi kadraja girsin, bulanık olmasın",
     "ipucuYuz": "Dostunuzun yüzünü tam karşıdan, yakın ve net çekin",

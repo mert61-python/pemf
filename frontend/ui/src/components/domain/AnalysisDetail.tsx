@@ -21,7 +21,7 @@ import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
-import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
+import { clinicianResult, faceUnverified, ownerExpertName, ownerResult, recordDateTime, recordModule, recordPain, type AnalysisRecord } from "@/utils/analysisRecord";
 import { nameText } from "@/utils/removedValue";
 
 /** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
@@ -71,7 +71,7 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const owner = useUserMode().userMode === "pet_owner";
-  const module = recordModule(record);
+  const module = recordModule(record, owner);
   const share = (
     <Button
       label={owner ? raporDugmesiEtiketi() : t("ai.gecmis.paylas")}
@@ -94,7 +94,7 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
       testID={`ai-klasoru-ac-${record.id}`}
     />
   ) : null;
-  const more = menu ? <AnalysisMenu record={record} label={t("ai.sonucKarti.digerIslemler")} deleting={deleting} onDelete={onDelete} /> : null;
+  const more = menu ? <AnalysisMenu record={record} owner={owner} label={t("ai.sonucKarti.digerIslemler")} deleting={deleting} onDelete={onDelete} /> : null;
   const body = owner ? <OwnerBody record={record} /> : <ClinicianBody {...props} />;
 
   if (inline) {
@@ -122,14 +122,16 @@ function OwnerBody({ record }: { record: AnalysisRecord }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const pain = recordPain(record);
-  const summary = pain ? "" : recordSummary(record);
+  const expert = ownerExpertName(record);
   return (
     <>
       {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.gecmis.agriPuani")} /> : null}
-      {summary && summary !== ownerResult(record) ? <Text style={s.text}>{summary}</Text> : null}
-      <Text style={s.text}>{[recordModule(record), nameText(t, record.patient_name), recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
+      {expert ? <Text style={s.text}>{expert}</Text> : null}
+      <Text style={s.text}>{[recordModule(record, true), nameText(t, record.patient_name), recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
       {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
       {faceUnverified(record) ? <Text style={s.quiet} testID={`ai-nokta-uyarisi-${record.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}
+      {/* BG47: Kedim'deki sonuç kartının çekincesi. BG100: yüz bulunamadıysa ortada değerlendirme yok, "ön değerlendirmedir" denmez. */}
+      <Text style={s.quiet}>{record.module_id === "landmark" && !pain ? t("ai.hayvanSahibi.kararHekimin") : t("ai.ses.onDegerlendirmeNotu")}</Text>
     </>
   );
 }

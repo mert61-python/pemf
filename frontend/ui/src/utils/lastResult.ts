@@ -21,7 +21,7 @@
 import { aramaNormalize } from "@/utils/findNormalize";
 import { inScope, type PatientScope } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
-import { ownerSentence, recordSummary } from "@/utils/analysisRecord";
+import { ownerSentence, recordModule, recordSummary } from "@/utils/analysisRecord";
 
 /** `/api/ai/log` kaydının bu modülün ihtiyaç duyduğu asgari şekli. */
 export interface AnalizKaydi {
@@ -148,7 +148,7 @@ export function sonAnalizOzeti(k: AnalizKaydi | undefined | null, owner = false)
   if (ozet) parcalar.push(ozet);
   else {
     const modul = (k.module_label || k.module_id || "").trim();
-    if (modul) parcalar.push(modul);
+    if (modul) parcalar.push(recordModule(k, owner).trim());
   }
   return parcalar.length ? parcalar.join(" · ") : null;
 }

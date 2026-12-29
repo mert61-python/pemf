@@ -100,16 +100,19 @@ it("paylaş, silme ve klasör düğmeleri; klasör yalnız kaydedilince", () => 
 it("KRİTİK: hayvan sahibinde yalnız sade sonuç, puan, tarih ve veterinere gönder; hekim alanları yok; doğrulanamayan yüz söylenir", () => {
   mockMode = "pet_owner";
   const u = render(<AnalysisDetail {...props({ record: record({ result_detail: { fgs_total: 2, nokta_gorunurlugu_dogrulanmadi: true } }), menu: true })} />);
-  for (const text of [T("ai.hayvanSahibi.ozet.hafif"), "Yüz Ağrısı · Boncuk · 26.12.2026 17:10", "Ağrı puanı", "Veterinere gönder", T("ai.hayvanSahibi.noktaUyarisi")]) expect(screen.getByText(text)).toBeTruthy();
+  for (const text of [T("ai.hayvanSahibi.ozet.hafif"), "Ağrı puanı · Boncuk · 26.12.2026 17:10", "Ağrı puanı", "Veterinere gönder", T("ai.hayvanSahibi.noktaUyarisi"), T("ai.ses.onDegerlendirmeNotu")]) expect(screen.getByText(text)).toBeTruthy();
   expect([screen.queryByText("Deniz Örnek"), screen.queryByText("%82"), screen.queryByTestId("ai-olcumler-7")]).toEqual([null, null, null]);
   expect(u.UNSAFE_queryAllByType(AiReviewControls)).toHaveLength(0);
   u.rerender(<AnalysisDetail {...props({ record: record({ result_detail: {}, result_summary: "Mutlu", patient_name: "" }) })} />);
   expect([screen.queryByText("Ağrı puanı"), screen.queryByTestId("ai-nokta-uyarisi-7")]).toEqual([null, null]);
-  expect(screen.getByText("Yüz Ağrısı · 26.12.2026 17:10")).toBeTruthy();
+  expect(screen.getByText("Ağrı puanı · 26.12.2026 17:10")).toBeTruthy();
   expect(screen.getAllByText("Mutlu")).toHaveLength(1); // başlıkta yazan özet yinelenmez
-  // Başlık günlük dildeyse kayıttaki sonuç (ad ve olasılık) altında durur.
+  // BG100: yüzü bulunamayan kayıtta "ön değerlendirmedir" denmez, karar hekime bırakılır.
+  expect([T("ai.hayvanSahibi.kararHekimin"), T("ai.ses.onDegerlendirmeNotu")].map((x) => screen.queryByText(x) !== null)).toEqual([true, false]);
+  // BG47: başlık günlük dilde ve olasılığı sözle; altında uzman adı, yüzde yok; Kedim'deki çekince yazar.
   u.rerender(<AnalysisDetail {...props({ record: record({ module_id: "disease", result_summary: "Gastroenterit (%74)", result_detail: { results: [{ disease: "Gastroenteritis", probability: 0.74 }] } }) })} />);
-  expect([`${T("ai.hastalik.aciklama.gastroenterit")} · ${T("ai.hastalik.olasilik.olasi")}`, "Gastroenterit (%74)"].map((x) => screen.queryByText(x) !== null)).toEqual([true, true]);
+  expect([`${T("ai.hastalik.aciklama.gastroenterit")} · ${T("ai.hastalik.olasilik.olasi")}`, "Gastroenterit", T("ai.ses.onDegerlendirmeNotu")].map((x) => screen.queryByText(x) !== null)).toEqual([true, true, true]);
+  expect(shown()).not.toMatch(/%\s?\d/);
 });
 
 it("KRİTİK: önceki değerlendirmeler yüklenir, okunur ya da nedeni ve 'Tekrar Dene' ile söylenir; hiç yoksa bölüm çizilmez", () => {

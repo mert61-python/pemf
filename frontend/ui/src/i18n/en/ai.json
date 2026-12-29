@@ -651,6 +651,7 @@
     "hangiBelirtilerSahip": "Which signs did you see?",
     "ipucuBelirti": "Selecting at least 2 signs is enough",
     "ipucuKayit": "Age and weight come from the patient record",
+    "ipucuKayitSahip": "Age and weight come from your pet's record",
     "ipucuOlcum": "Heart rate, temperature and weight are not required; entering them makes the assessment more distinct",
     "nasilKullanilir": "How to use",
     "olasilik": {
@@ -733,6 +734,7 @@
   "hayvanSahibi": {
     "aciklama": "Take a photo of your furry friend and let the AI instantly analyze their pain and stress level. If needed, consult your veterinarian.",
     "agriSkoru": "Pain score",
+    "belirtiKaydi": "Signs assessment",
     "ipucuIsik": "Use good lighting; eyes, ears and whiskers should be visible",
     "ipucuTekKedi": "Keep only one cat in the frame and avoid blur",
     "ipucuYuz": "Photograph your furry friend's face straight on, close up and in focus",

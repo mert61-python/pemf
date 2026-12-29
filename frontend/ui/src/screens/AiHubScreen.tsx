@@ -1849,7 +1849,7 @@ function DiseaseModule() {
       side={(
         <ModulYani
           durum={analizHatasi} yukleniyor={loading} bas={ucus.bas} onTekrar={analyze} girdi={JSON.stringify([selectedSymptoms, form])}
-          ipuclari={<TipsPanel title={t("ai.hastalik.nasilKullanilir")} items={[t("ai.hastalik.ipucuBelirti"), t("ai.hastalik.ipucuOlcum"), t("ai.hastalik.ipucuKayit")]} />}
+          ipuclari={<TipsPanel title={t("ai.hastalik.nasilKullanilir")} items={[t("ai.hastalik.ipucuBelirti"), t("ai.hastalik.ipucuOlcum"), evSahibi ? t("ai.hastalik.ipucuKayitSahip") : t("ai.hastalik.ipucuKayit")]} />}
           sonAnaliz={evSahibi ? <EvSonAnaliz /> : undefined}
         >
           {result ? (

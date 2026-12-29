@@ -32,7 +32,7 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 /** UX-104: geri alınamaz "Bu kaydı sil" paylaşın yanında aynı boyda düğme değil, bu menünün içindedir. */
-export function AnalysisMenu({ record, label, deleting, onDelete }: { record: AnalysisRecord; label: string; deleting: boolean; onDelete: () => void }) {
+export function AnalysisMenu({ record, owner, label, deleting, onDelete }: { record: AnalysisRecord; owner: boolean; label: string; deleting: boolean; onDelete: () => void }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const button = useRef<View>(null);
@@ -46,10 +46,10 @@ export function AnalysisMenu({ record, label, deleting, onDelete }: { record: An
         visible={open}
         onClose={() => setOpen(false)}
         anchor={button}
-        title={[recordModule(record), nameText(t, record.patient_name)].filter(Boolean).join(" · ")}
+        title={[recordModule(record, owner), nameText(t, record.patient_name)].filter(Boolean).join(" · ")}
         items={[{
           key: "delete", label: deleting ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil"), icon: <Trash2 />, danger: true, disabled: deleting, onPress: onDelete,
-          accessibilityLabel: t("ai.gecmis.kaydiSilEtiketi", { ad: recordModule(record) }),
+          accessibilityLabel: t("ai.gecmis.kaydiSilEtiketi", { ad: recordModule(record, owner) }),
         }]}
       />
     </View>
@@ -78,7 +78,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
-  const module = recordModule(record);
+  const module = recordModule(record, owner);
   const patient = nameText(t, record.patient_name);
   const summary = recordSummary(record);
   const clock = recordClock(record.created_at);
@@ -135,7 +135,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
         {choosing ? null : (
           <>
             <Button label={t("seans.gecmis.pdf")} accessibilityLabel={t("ai.gecmis.pdfEtiketi", { ad: module })} icon={<FileText />} variant="ghost" size="sm" onPress={onPdf} testID={`ai-pdf-${record.id}`} />
-            <AnalysisMenu record={record} label={t("ai.gecmis.digerEtiketi", { ad: module })} deleting={deleting} onDelete={onDelete} />
+            <AnalysisMenu record={record} owner={owner} label={t("ai.gecmis.digerEtiketi", { ad: module })} deleting={deleting} onDelete={onDelete} />
           </>
         )}
       </View>

@@ -152,6 +152,16 @@ it("KRİTİK: seçim kipinde sağda silineceklerin adı ve tek Sil düğmesi dur
   expect([byId("ai-arama") !== null, side()?.includes("sonuç-4")]).toEqual([true, true]);
 });
 
+it("BG42: hayvan sahibinde silineceklerin listesi analizin günlük adını yazar", async () => {
+  mockMode = "pet_owner";
+  rows = [row(4, "Boncuk", { module_label: "Ağrı Analizi (FGS)" })];
+  await open();
+  await s.testIdTikla("ai-suzgec");
+  await s.testIdTikla("ai-secim-kipi");
+  await s.testIdTikla("ai-secim-4");
+  expect(side()).toContain("Ağrı puanıBoncuk · 26.12.2026 17:10");
+});
+
 it("telefonda ayrıntı satırın altında açılır; kapsam, hasta ve modül tek menüde, varsayılandan farklısı çip", async () => {
   await open(390, { sections: <Text testID="tabs">Seanslar</Text> });
   expect([side(), byId("tabs") !== null, byId("ai-kapsam-mine"), byId("ai-pdf-4")]).toEqual([null, true, null, null]);

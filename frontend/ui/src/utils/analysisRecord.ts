@@ -6,6 +6,7 @@ import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 import { etkinBicimYereli } from "@/i18n/lang";
 import { catSoundAdvice } from "@/utils/catSound";
 import { probabilityText } from "@/utils/confBand";
+import { degerAdi } from "@/utils/aiDetail";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
 import { fgsBandi, type FgsBant } from "@/utils/fgsBand";
 import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
@@ -62,7 +63,16 @@ export const recordDateTime = (value: unknown): string => written(value, tarihSa
 export const recordDay = (value: unknown): string => written(value, tarihMetni);
 export const recordClock = (value: unknown): string => written(value, saatMetni);
 
-export const recordModule = (r: RecordedResult): string => r.module_label || r.module_id || "AI";
+/** Hayvan sahibinin okuduğu adlar (Kedim'deki sözler): kayıttaki ad uzman dilinde ("Ağrı Analizi (FGS)"). Rapordaki eşi: `ai_report_items.OWNER_NAMES`. */
+const OWNER_NAME = new Map<unknown, () => string>([
+  ["landmark", () => i18n.t("ai.hayvanSahibi.agriSkoru")],
+  ["cat_sound", () => i18n.t("ai.modul.kediSesi.ad")],
+  ["disease", () => i18n.t("ai.hayvanSahibi.belirtiKaydi")],
+]);
+
+/** Kaydın modül adı. `owner` verilmeden çağrılamaz: BG42 bir ekranda düzelmiş, aynı adı yazan silme onayı ve ayrıntı atlanmıştı. */
+export const recordModule = (r: RecordedResult, owner: boolean): string =>
+  (owner && OWNER_NAME.get(r.module_id)?.()) || r.module_label || r.module_id || "AI";
 
 interface ResultDetail {
   fgs_total?: unknown; detected?: boolean; nokta_gorunurlugu_dogrulanmadi?: unknown;
@@ -88,23 +98,39 @@ export function recordPain(r: RecordedResult): { score: number; band: Exclude<Fg
 /** Yanıt "yüz noktalarının görünürlüğü doğrulanmadı" diyor mu (D1.E09)? */
 export const faceUnverified = (r: AnalysisRecord): boolean => detail(r)?.nokta_gorunurlugu_dogrulanmadi === true;
 
+/** Belirti kaydının en olası hastalığı: günlük adı, uzman adı, olasılığı; başka kayıtta, tanınmayan adda ya da olasılıksız sonuçta null. */
+function topDisease(r: RecordedResult): { everyday: string; expert: string; probability: number } | null {
+  const top = r.module_id === "disease" ? detail(r)?.results?.[0] : undefined;
+  const everyday = hastalikAciklamasi(String(top?.disease ?? ""));
+  return everyday && typeof top?.probability === "number" ? { everyday, expert: degerAdi(top.disease), probability: top.probability } : null;
+}
+
 /** Ses ve belirti sonucunun günlük adı; tanınmayan sonuçta boş. Hastalık, sonuç kartındaki gibi olasılığıyla yazar: kesin tanı değildir. */
 function everydayResult(r: RecordedResult): string {
   if (r.module_id === "cat_sound") return catSoundAdvice(detail(r)?.top_1_class)?.title ?? "";
-  if (r.module_id !== "disease") return "";
-  const top = detail(r)?.results?.[0];
-  const name = hastalikAciklamasi(String(top?.disease ?? ""));
-  return name && typeof top?.probability === "number" ? `${name} · ${probabilityText(top.probability)}` : "";
+  const top = topDisease(r);
+  return top ? `${top.everyday} · ${probabilityText(top.probability)}` : "";
 }
+
+/** Hayvan sahibine günlük adı yazılan hastalığın uzman adı (veterineriyle konuşurken); başka sonuçta boş. */
+export const ownerExpertName = (r: RecordedResult): string => topDisease(r)?.expert ?? "";
+
+/** BG42 · BG47: kayıttaki özet hayvan sahibine yüzdesiz ve kısaltmasız yazar: "Gastroenterit (%100)" → "Gastroenterit". */
+const PERCENT = /\s*(?:·\s*)?\(?(?:%\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?%)\)?/g;
+const ownerSummary = (r: RecordedResult): string => {
+  const summary = aiOzetGosterimi(r.result_summary);
+  // Puan `recordPain`de okunamadıysa yüz bulunamamıştır: "FGS 0/10" yazılmaz.
+  return /^FGS\b/.test(summary) ? i18n.t("ai.sonucOzeti.yuzBulunamadi") : summary.replace(PERCENT, "").trim();
+};
 
 /** Hayvan sahibine sonuç günlük dille (tasarım s. 121); karşılığı yoksa kayıttaki özet, o da yoksa boş. */
 export function ownerSentence(r: RecordedResult): string {
   const pain = recordPain(r);
-  return pain ? ownerPainText(pain.band, faceVerified(r.result_detail)) : everydayResult(r) || aiOzetGosterimi(r.result_summary);
+  return pain ? ownerPainText(pain.band, faceVerified(r.result_detail)) : everydayResult(r) || ownerSummary(r);
 }
 
 /** Hayvan sahibinin satırı ve ayrıntı başlığı: sonuç, yoksa modülün adı. */
-export const ownerResult = (r: RecordedResult): string => ownerSentence(r) || recordModule(r);
+export const ownerResult = (r: RecordedResult): string => ownerSentence(r) || recordModule(r, true);
 
 /** Hekimin sonuç başlığı: ağrı puanında bandın adı, öteki modüllerde kayıttaki özet. */
 export function clinicianResult(r: RecordedResult): string {

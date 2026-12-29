@@ -93,7 +93,7 @@ describe("INC-D-69 (6) — 'Geçmişi Sil' ipucu gerçek kapsamı söyler", () =
 describe("INC-D-69 (7) — ev sahibi ayrıntısında yüz doğrulanamadı uyarısı", () => {
   const ac = async (ayrinti: unknown) => {
     const u = await ekran(ayrinti);
-    await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "FGS", acik: "" }))); });
+    await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: mockKip === "pet_owner" ? "Ağrı puanı" : "FGS", acik: "" }))); });
     expect(u.queryByTestId("ai-paylas-9")).not.toBeNull(); // ayrıntı açık
     return u;
   };

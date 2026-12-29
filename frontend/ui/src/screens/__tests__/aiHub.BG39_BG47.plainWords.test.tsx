@@ -206,6 +206,15 @@ describe("BG47 — belirti sonucu", () => {
     await bas(u, T("ai.hastalik.teshisiBaslat"));
     expect(u.queryByText("Mide ve bağırsak iltihabı")).not.toBeNull();
   });
+  it.each(["pet_owner", "veterinarian"] as const)("BG43 (%s): formun ipucu yaş ve kilonun nereden geldiğini okuyanın sözüyle söyler", async (mode) => {
+    mockMode = mode;
+    const u = await ekran();
+    if (mode === "veterinarian") fireEvent.press(u.getAllByLabelText("Hastalık")[0]);
+    else openSection(u, "belirti");
+    const [own, clinic] = [T("ai.hastalik.ipucuKayitSahip"), T("ai.hastalik.ipucuKayit")];
+    expect([own, clinic]).toEqual(["Yaş ve kilo hayvanınızın kaydından gelir", "Yaş ve kilo hasta kaydından gelir"]);
+    expect([own, clinic].map((x) => u.queryAllByText(x).length)).toEqual(mode === "pet_owner" ? [1, 0] : [0, 1]);
+  });
   it("KARŞIT: hekimde yüzde, yüzde notu ve uzman terimleri AYNEN; açıklama satırı yok", async () => {
     mockMode = "veterinarian";
     const u = await belirti();

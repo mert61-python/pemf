@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -374,6 +375,24 @@ BELIRTILER = {
 OLASILIK_ALANLARI = frozenset(
     {"prob", "probability", "probability_sick", "top_1_prob", "top_2_prob", "top_3_prob", "confidence", "conf", "score"}
 )
+#: BG42: hayvan sahibinin okuduğu analiz adları (ekrandaki sözler; arayüzdeki eşi `utils/analysisRecord.ts:OWNER_NAME`).
+OWNER_NAMES = {
+    "landmark": "ai.hayvanSahibi.agriSkoru",
+    "cat_sound": "ai.kayitAdi.kediSesi",
+    "disease": "ai.hayvanSahibi.belirtiKaydi",
+}
+#: Hayvan sahibinin raporunda uzman kısaltması taşıyan etiketlerin yerine geçenler.
+OWNER_LABELS = {"fgs_total": "ai.hayvanSahibi.agriSkoru", "fgs_score": "ai.hayvanSahibi.agriSkoru"}
+
+
+def owner_module_name(kayit: dict) -> str | None:
+    """Kayıt hayvan sahibininse analizin günlük adı; öteki profillerde ve bilinmeyen modülde None (kayıttaki ad kalır)."""
+    if ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id")) != EV_SAHIBI:
+        return None
+    anahtar = OWNER_NAMES.get(str(kayit.get("module_id")))
+    return ceviri.t(anahtar) if anahtar else None
+
+
 _AD_ALANLARI = (
     "disease",
     "class_name",
@@ -465,25 +484,57 @@ def _sayi(v: float, basamak: int = 2) -> str:
     return f"{v:.{basamak}f}".rstrip("0").rstrip(",.").replace(".", "," if ceviri.etkin_dil() == "tr" else ".")
 
 
-def _yuzde(p: Any) -> str | None:
-    """0–1 arası olasılık → "%78"; 1–100 arası zaten yüzde ise o; değilse None."""
+def _yuzde_sayisi(p: Any) -> float | None:
+    """0–1 arası olasılık → 0–100; 1–100 arası zaten yüzde ise o; değilse None."""
     if isinstance(p, bool) or not isinstance(p, (int, float)) or math.isnan(float(p)):
         return None
     p = float(p)
     if 0.0 <= p <= 1.0:
         p *= 100.0
-    if not 0.0 <= p <= 100.0:
+    return p if 0.0 <= p <= 100.0 else None
+
+
+def _yuzde(p: Any) -> str | None:
+    """Olasılık → "%78"; olasılık değilse None."""
+    s = _yuzde_sayisi(p)
+    if s is None:
         return None
-    return ceviri.t("ai.rapor.yuzde", deger=round(p)) if p >= 1 or p == 0 else ceviri.t("ai.rapor.yuzdeAlti")
+    return ceviri.t("ai.rapor.yuzde", deger=round(s)) if s >= 1 or s == 0 else ceviri.t("ai.rapor.yuzdeAlti")
 
 
-def _metne_cevir(deger: Any, anahtar: str = "") -> str:
+def _bant(p: Any) -> int | None:
+    """Olasılığın bandı: 2 yüksek (≥ %90) · 1 orta (≥ %70) · 0 düşük; eşikler ve yuvarlama arayüzün `utils/confBand.ts:guvenBandi`siyle aynı."""
+    s = _yuzde_sayisi(p)
+    return None if s is None else (round(s, 1) >= 70) + (round(s, 1) >= 90)
+
+
+def _olasilik_sozu(p: Any) -> str | None:
+    """BG47: hayvan sahibine olasılık sözle yazar ("çok olası"); yüzde kesinlik izlenimi verir. Hekim ve araştırmacı yüzdeyi görür (`_yuzde`)."""
+    b = _bant(p)
+    if b is None:
+        return None
+    if b == 2:
+        return ceviri.t("ai.hastalik.olasilik.cokOlasi")
+    return ceviri.t("ai.hastalik.olasilik.olasi") if b else ceviri.t("ai.hastalik.olasilik.dusuk")
+
+
+def _guven_sozu(p: Any) -> str | None:
+    """Modelin güveninin sözü ("yüksek")."""
+    b = _bant(p)
+    if b is None:
+        return None
+    if b == 2:
+        return ceviri.t("ai.termal.guvenYuksek")
+    return ceviri.t("ai.termal.guvenOrta") if b else ceviri.t("ai.termal.guvenDusuk")
+
+
+def _metne_cevir(deger: Any, anahtar: str = "", olasilik: Callable[[Any], str | None] = _yuzde) -> str:
     """Bir değeri okunur tek satıra çevirir (uzunsa KIRPAR ama SÖYLER). İç içe sözlükte bilinmeyen alt alan ATLANIR."""
     if isinstance(deger, bool):
         return ceviri.t("ai.rapor.evet") if deger else ceviri.t("ai.rapor.hayir")
     if isinstance(deger, (int, float)):
         if anahtar in OLASILIK_ALANLARI:
-            y = _yuzde(deger)
+            y = olasilik(deger)
             if y:
                 return y
         return _sayi(deger)
@@ -505,7 +556,7 @@ def _metne_cevir(deger: Any, anahtar: str = "") -> str:
             )
             if not etiket_anahtari:
                 continue
-            ic.append(f"{ceviri.t(etiket_anahtari)}: {_metne_cevir(v, str(k))}")
+            ic.append(f"{ceviri.t(etiket_anahtari)}: {_metne_cevir(v, str(k), olasilik)}")
         return ("; ".join(ic) or "—")[:AZAMI_DEGER_UZUNLUGU]
     s = _tarih(deger) if anahtar == "tarih" else turkce_deger(deger)
     if len(s) > AZAMI_DEGER_UZUNLUGU:
@@ -525,7 +576,7 @@ def _tarih(v: Any) -> str:
     return ceviri.tarih_metni(t)
 
 
-def _olasi_sonuclar(liste: Any) -> list[str]:
+def _olasi_sonuclar(liste: Any, olasilik: Callable[[Any], str | None] = _yuzde) -> list[str]:
     """[{disease/class…, probability/prob…}, …] → ["Konjonktivit (göz nezlesi) — %78", …] (olasılık sırasıyla)."""
     satirlar = []
     if not isinstance(liste, (list, tuple)):
@@ -541,7 +592,7 @@ def _olasi_sonuclar(liste: Any) -> list[str]:
         )
         if ad is None:
             continue
-        ogeler.append((float(p) if p is not None else -1.0, turkce_deger(ad), _yuzde(p) if p is not None else None))
+        ogeler.append((float(p) if p is not None else -1.0, turkce_deger(ad), olasilik(p) if p is not None else None))
     ogeler.sort(key=lambda x: x[0], reverse=True)
     for i, (_p, ad, y) in enumerate(ogeler[:5], 1):
         satirlar.append(f"{i}. {ad}" + (f" — {y}" if y else ""))
@@ -601,11 +652,18 @@ def _painless_unverified_score(kayit: dict) -> float | None:
     return None if shown else score
 
 
-def _sonuc_ozeti(kayit: dict):
+#: Hayvan sahibinin özetinde uzman kısaltması ve yüzde yazılmaz (BG42 · BG47): "FGS 4/10 (Orta)" → "4/10 (Orta)", "Mutlu %91" → "Mutlu".
+_FGS_ONEKI = re.compile(r"^FGS\s+(?=\d)")
+_YUZDE_EKI = re.compile(r"\s*(?:·\s*)?\(?(?:%\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?%)\)?")
+
+
+def _sonuc_ozeti(kayit: dict, sahip: bool = False):
     ozet, puan = kayit.get("result_summary"), _painless_unverified_score(kayit)
     if puan is not None:
-        return ceviri.t("ai.rapor.agriYokDogrulanmadi", puan=_sayi(puan))
-    return ceviri.t("ai.rapor.yuzBulunamadi") if _YUZ_YOK_OZETI.match(str(ozet or "").strip()) else ozet
+        ozet = ceviri.t("ai.rapor.agriYokDogrulanmadi", puan=_sayi(puan))
+    elif _YUZ_YOK_OZETI.match(str(ozet or "").strip()):
+        ozet = ceviri.t("ai.rapor.yuzBulunamadi")
+    return _YUZDE_EKI.sub("", _FGS_ONEKI.sub("", str(ozet or ""))) if sahip else ozet
 
 
 def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
@@ -615,9 +673,12 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     ⚠️ ÜST BİLGİ ÖNCE: hasta, tarih, analiz, sonuç ve güven — raporu açan önce "kim, ne zaman, ne çıktı" görmeli.
     """
     ogeler: list[dict] = []
+    profil = ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id"))
+    arastirma, sahip = profil == ARASTIRMA, profil == EV_SAHIBI
+    olasilik, guven = (_olasilik_sozu, _guven_sozu) if sahip else (_yuzde, _yuzde)
 
     def ekle(etiket: str, deger: Any, anahtar: str = "") -> None:
-        metin = _metne_cevir(deger, anahtar)
+        metin = _metne_cevir(deger, anahtar, olasilik)
         if metin and metin != "—":
             ogeler.append({"etiket": etiket, "aciklama": metin})
 
@@ -628,23 +689,17 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
                 o["aciklama"] = aciklama
             ogeler.append(o)
 
-    profil = ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id"))
-    arastirma = profil == ARASTIRMA
     ad_etiketi = {ARASTIRMA: ceviri.t("ai.rapor.ornek"), EV_SAHIBI: ceviri.t("ai.rapor.hayvan")}
     ekle(ad_etiketi.get(profil, ceviri.t("ai.rapor.hasta")), name_text(kayit.get("patient_name")))  # BG62 / BG43
     tarih = _tarih(kayit.get("created_at"))
     if tarih != "—":
         ogeler.append({"etiket": ceviri.t("ai.rapor.analizTarihi"), "aciklama": tarih})
-    ekle(ceviri.t("ai.rapor.analizTuru"), kayit.get("module_label") or kayit.get("module_id"))
-    ekle(ceviri.t("ai.rapor.sonuc"), _sonuc_ozeti(kayit))
-    g = kayit.get("confidence")
-    if isinstance(g, (int, float)) and not isinstance(g, bool) and _yuzde(g):
-        ogeler.append(
-            {
-                "etiket": ceviri.t("ai.rapor.guven"),
-                "aciklama": ceviri.t("ai.rapor.guvenAciklama", yuzde=_yuzde(g)),
-            }
-        )
+    ekle(
+        ceviri.t("ai.rapor.analizTuru"), owner_module_name(kayit) or kayit.get("module_label") or kayit.get("module_id")
+    )
+    ekle(ceviri.t("ai.rapor.sonuc"), _sonuc_ozeti(kayit, sahip))
+    if g := guven(kayit.get("confidence")):
+        ogeler.append({"etiket": ceviri.t("ai.rapor.guven"), "aciklama": ceviri.t("ai.rapor.guvenAciklama", yuzde=g)})
 
     detay = kayit.get("result_detail")
     atlanan = 0
@@ -652,11 +707,13 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
         if detay.get("low_confidence") is True:
             ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": dusuk_guven_notu(arastirma)})
         if detay.get("nokta_gorunurlugu_dogrulanmadi") is True:
-            # BG49: ekrandaki çekince (örtülü kulak / göz skoru yanıltır) veterinere giden PDF'te de yazar
-            ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": ceviri.t("ai.rapor.noktaGorunurlugu")})
+            # BG49: ekrandaki çekince (örtülü kulak / göz skoru yanıltır) veterinere giden PDF'te de yazar; BG42: hayvan sahibinde ekrandaki
+            # günlük cümlesiyle
+            cekince = ceviri.t("ai.hayvanSahibi.noktaUyarisi") if sahip else ceviri.t("ai.rapor.noktaGorunurlugu")
+            ogeler.append({"etiket": ceviri.t("ai.rapor.dikkat"), "aciklama": cekince})
         bolum(
             ceviri.t("ai.rapor.olasiTanilar"),
-            _olasi_sonuclar(detay.get("results") or detay.get("top_k") or detay.get("probabilities")),
+            _olasi_sonuclar(detay.get("results") or detay.get("top_k") or detay.get("probabilities"), olasilik),
         )
         bolum(
             ceviri.t("ai.rapor.etkileyenBelirtiler"),
@@ -697,7 +754,7 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
             if anahtar == "entered_values" and isinstance(deger, dict):
                 bolum(ceviri.t("ai.rapor.girilenDegerler"), ai_gate_text.bobrek_degerleri(deger))
                 continue
-            etiket_anahtari = ETIKETLER.get(str(anahtar))
+            etiket_anahtari = (sahip and OWNER_LABELS.get(str(anahtar))) or ETIKETLER.get(str(anahtar))
             if not etiket_anahtari:
                 atlanan += 1  # bilinmeyen alan adı HAM gösterilmez (okuyucu: veteriner / hayvan sahibi)
                 continue

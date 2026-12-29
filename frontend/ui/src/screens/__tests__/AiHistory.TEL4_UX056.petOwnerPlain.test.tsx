@@ -33,7 +33,7 @@ async function acik(kip: typeof mockKip, kayit: typeof KAYIT = KAYIT) {
   mockApiGet.mockImplementation(async (yol: string, fb: unknown) => (String(yol).startsWith("/ai/log") ? { status: "success", data: [kayit] } : fb));
   const u = render(<AiHistoryScreen />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Ağrı Analizi (FGS)", acik: "" }))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: kip.userMode === "pet_owner" ? "Ağrı puanı" : "Ağrı Analizi (FGS)", acik: "" }))); });
   return u;
 }
 
@@ -52,7 +52,7 @@ describe("TEL-4 / UX-056 — ev sahibinde sade AI geçmiş ayrıntısı", () => 
     expect(u.queryAllByText(/21\.12\.2026 11:53/).length).toBeGreaterThan(0);
     const gonder = u.getByTestId("ai-paylas-9");
     expect(u.queryByText(T("ai.hayvanSahibi.veterinereGonder"))).not.toBeNull();
-    expect(gonder.props.accessibilityLabel).toBe(T("ai.gecmis.paylasEtiketi", { ad: "Ağrı Analizi (FGS)" }));
+    expect(gonder.props.accessibilityLabel).toBe(T("ai.gecmis.paylasEtiketi", { ad: "Ağrı puanı" }));
   });
 
   it("KARŞIT: veterinerde hekim değerlendirmesi ve teknik ayrıntı AYNEN; paylaş düğmesinin adı AYNEN", async () => {

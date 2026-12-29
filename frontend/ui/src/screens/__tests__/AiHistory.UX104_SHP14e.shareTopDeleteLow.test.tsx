@@ -55,8 +55,8 @@ it("KRİTİK SHP-14 e: eski 'FGS null/10 (Kedi yüzü tespit edilemedi)' özeti 
 
 it("KRİTİK UX-104: açılan kayıtta paylaş ÜSTTE; 'Bu kaydı sil' '⋯' açılmadan YOK, açılınca onaylı siler", async () => {
   const u = await ekran([kayit(7)]);
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Ağrı Analizi (FGS)", acik: "" }))); });
-  const sil = () => u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı Analizi (FGS)" }));
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Ağrı puanı", acik: "" }))); });
+  const sil = () => u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı puanı" }));
   expect(u.queryByTestId("ai-paylas-7")).not.toBeNull();
   expect(sil()).toBeNull();
   // paylaş ayrıntının en üstünde; TEL-4 (R243 D:G5b-4b): ev sahibinde teknik ayrıntı satırları (girdi tipi vb.) hiç YOK
@@ -75,19 +75,19 @@ it("KRİTİK UX-104: açılan kayıtta paylaş ÜSTTE; 'Bu kaydı sil' '⋯' aç
 
 it("UX-104: '⋯' ikinci basışta kapanır (sil yine gizli)", async () => {
   const u = await ekran([kayit(8)]);
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Ağrı Analizi (FGS)", acik: "" }))); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "Ağrı puanı", acik: "" }))); });
   await act(async () => { fireEvent.press(u.getByTestId("ai-diger-8")); });
   await act(async () => { fireEvent.press(u.getByTestId("ai-diger-8")); });
-  expect(u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı Analizi (FGS)" }))).toBeNull();
+  expect(u.queryByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı puanı" }))).toBeNull();
 });
 
 /** INC-B-48 (6) (Y737): eski kayıtta modül adı yok → ekran okuyucu "undefined kaydını sil" değil, modülün kimliğini okur; silinen O kayıttır. */
 it.each([["alan yok", undefined], ["null", null], ["boş", ""]])("KRİTİK: modül adı olmayan kayıtta (%s) paylaş ve sil düğmeleri modül kimliğiyle adlanır", async (_ad, module_label) => {
-  const u = await ekran([kayit(9, { module_label })]);
-  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "landmark", acik: "" }))); });
+  const u = await ekran([kayit(9, { module_label, module_id: "yeni_modul" })]);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kayitEtiketi", { ad: "yeni_modul", acik: "" }))); });
   await act(async () => { fireEvent.press(u.getByTestId("ai-diger-9")); });
-  expect(u.getByTestId("ai-paylas-9").props.accessibilityLabel).toBe("landmark sonucunu paylaş");
-  const sil = u.queryByLabelText("landmark kaydını sil");
+  expect(u.getByTestId("ai-paylas-9").props.accessibilityLabel).toBe("yeni_modul sonucunu paylaş");
+  const sil = u.queryByLabelText("yeni_modul kaydını sil");
   expect(sil).not.toBeNull();
   await act(async () => { fireEvent.press(sil!); });
   expect(mockApiPost).toHaveBeenCalledWith("/ai/log/delete", { id: 9, operator_email: "a@x.com" }, null);

@@ -31,7 +31,7 @@ import { ARASTIRMA, SAHIP, VET, type Kip } from "./patientScreenRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const kayit = (id: number, ek: Record<string, unknown> = {}) => ({
-  id, created_at: "2026-12-21T11:53:00", mode: "veterinarian", module_id: "landmark", module_label: `Modül${id}`,
+  id, created_at: "2026-12-21T11:53:00", mode: "veterinarian", module_id: `m${id}`, module_label: `Modül${id}`,
   patient_name: "Pamuk", operator_email: "a@x.com", input_type: "image", result_summary: `özet-${id}`, ...ek,
 });
 let mockVeri: unknown[] = [];

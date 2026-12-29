@@ -240,6 +240,13 @@
       "warnings": "Warnings",
       "yon_notu": "Note"
     },
+    "hastalik": {
+      "olasilik": {
+        "cokOlasi": "very likely",
+        "dusuk": "low likelihood",
+        "olasi": "likely"
+      }
+    },
     "hata": {
       "aiProKare": "AI Pro frame error",
       "analizYok": "Analysis record not found.",
@@ -291,6 +298,11 @@
       "xaiEnFazla25": "The explanation is produced for CSVs with at most 25 patients (IG cost).",
       "xaiYontemi": "xai_method is invalid: {{xai_method}}",
       "yaraKapanma": "Wound closure analysis error"
+    },
+    "hayvanSahibi": {
+      "agriSkoru": "Pain score",
+      "belirtiKaydi": "Signs assessment",
+      "noktaUyarisi": "If an area such as an ear or an eye is covered, the score may be misleading. Use a photo that shows the whole face."
     },
     "kalibrasyon": {
       "fantomGecersiz": "Invalid phantom values — the thickness must be greater than 0 and at most 20 cm, the tumor depth smaller than the thickness; length and width are entered together.",
@@ -666,6 +678,9 @@
     },
     "termal": {
       "akromatik": "The input could not be verified as thermal: the image is colorless (grayscale). It may be a white-hot / black-hot thermal image but it cannot be told apart from a gray photograph or a medical image — evaluate the result accordingly.",
+      "guvenDusuk": "low",
+      "guvenOrta": "medium",
+      "guvenYuksek": "high",
       "kapali": "The image type check is turned off on this device — the input was not verified as thermal; evaluate the result accordingly.",
       "kararsiz": "The input could not be verified as thermal: its colors do not fully match a known thermal camera palette. Use an image captured by a thermal camera; evaluate this result accordingly.",
       "uyumsuz": "This image does not look like a thermal camera image (no color palette / temperature mapping). Capture it with a thermal camera or upload a thermal image.",

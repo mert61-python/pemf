@@ -121,8 +121,15 @@ def _pdf_metni(istemci, db, **kayit) -> str:
         return re.sub(r"\s+", " ", "\n".join(p.get_text() for p in d))  # PDF satır kırılımı metni bölmesin
 
 
-def test_KRITIK_ekrandaki_hastalik_raporu_TURKCE_ve_ANLASILIR(istemci, db):
-    metin = _pdf_metni(istemci, db)
+@pytest.mark.parametrize(
+    "mode, olasiliklar",
+    [
+        ("veterinarian", ("%78", "%19", "%2")),
+        ("pet_owner", ("olası", "düşük olasılık", "düşük olasılık")),
+    ],  # BG47: hayvan sahibinde sözle
+)
+def test_KRITIK_ekrandaki_hastalik_raporu_TURKCE_ve_ANLASILIR(istemci, db, mode, olasiliklar):
+    metin = _pdf_metni(istemci, db, mode=mode)
     sizan = [y for y in YASAK if y in metin]
     assert not sizan, f"mühendis dili rapora sızdı: {sizan}\n{metin[:1500]}"
     for beklenen in (
@@ -131,9 +138,9 @@ def test_KRITIK_ekrandaki_hastalik_raporu_TURKCE_ve_ANLASILIR(istemci, db):
         "Mia",
         "13 Ekim 2026, 19:45",
         "Olası tanılar",
-        "1. Konjonktivit (göz nezlesi) — %78",
-        "2. Saçkıran (deri mantarı, dermatofitoz) — %19",
-        "3. Gastroenterit (mide-bağırsak iltihabı) — %2",
+        f"1. Konjonktivit (göz nezlesi) — {olasiliklar[0]}",
+        f"2. Saçkıran (deri mantarı, dermatofitoz) — {olasiliklar[1]}",
+        f"3. Gastroenterit (mide-bağırsak iltihabı) — {olasiliklar[2]}",
         "Sonucu en çok etkileyen belirtiler",
         "Göz akıntısı: güçlü etki — bu tanının olasılığını azalttı",
         "Şikâyetin süresi: güçlü etki — bu tanının olasılığını artırdı",

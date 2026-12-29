@@ -165,7 +165,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
-    const kayit = [recordModule(hedef), nameText(t, hedef.patient_name), recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
+    const kayit = [recordModule(hedef, evSahibi), nameText(t, hedef.patient_name), recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
     const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde", { kayit }), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     setSilinen(id);
@@ -177,7 +177,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     setSilinen(null);
     if (!res) return;                                   // hata mesajını apiPost gösterdi
     setItems((prev) => prev.filter((x) => x.id !== id)); // yerinde çıkar (liste yerini kaybetmesin)
-  }, [kimlikYok, kimlikIste, myEmail, items, clinic]);
+  }, [kimlikYok, kimlikIste, myEmail, items, clinic, evSahibi, t]);
 
   // ⚠️ `load` BURADA tanımlanır (aşağıda değil): `tumunuSil` onu kullanıyor ve bildirimden
   // ÖNCE erişim, React Compiler'ın tüm bileşende iyileştirmeyi bırakmasına yol açıyordu
@@ -295,11 +295,10 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const modules = useMemo(() => {
     const seen = new Set<string>();
     for (const it of items) {
-      const lbl = it.module_label || it.module_id;
-      if (lbl) seen.add(lbl);
+      if (it.module_label || it.module_id) seen.add(recordModule(it, evSahibi));
     }
     return Array.from(seen);
-  }, [items]);
+  }, [items, evSahibi]);
 
   // HASTA FİLTRESİ (2026-08-07): "bu hastaya hangi AI modülü uygulandı, sonucu neydi?"
   // sorusunun cevabı tek dokunuşla görünsün. Liste yüklü kayıtlardan türetilir.
@@ -338,9 +337,9 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       // ("Benim" = operator_email eşleşen VEYA sahipsiz → hiçbir analiz kaybolmaz.)
       if (!kapsamda(it, etkinScope, myEmail)) return false;
       if (hastaFiltre !== "__all__" && kayitHastaAnahtari(it) !== hastaFiltre) return false;
-      return filter === "__all__" || (it.module_label || it.module_id) === filter;
+      return filter === "__all__" || recordModule(it, evSahibi) === filter;
     }),
-    [items, filter, hastaFiltre, etkinScope, myEmail]
+    [items, filter, hastaFiltre, etkinScope, myEmail, evSahibi]
   );
 
   // Kayıtlar sunucuda şifreli durur, orada aranamaz: arama yüklenmiş kayıtlardadır (eksikse boş sonuç "daha fazla yükleyin" der).
@@ -352,7 +351,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const arama = evSahibi ? "" : query.trim();
   const { exact, similar } = useMemo(
     () => splitBySearch(scoped, arama, (it) => [
-      nameText(t, it.patient_name), recordModule(it), recordSummary(it), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
+      nameText(t, it.patient_name), recordModule(it, false), recordSummary(it), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
       ...searchableDates(String(it.created_at ?? "")), recordDateTime(it.created_at),
     ]),
     [scoped, arama, hekimAdi, t],
@@ -594,7 +593,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   ) : null;
   const sagSutun = !beside ? undefined : secim.secimModu ? (
     <SelectionPanel
-      items={shown.filter((x) => secim.secilimi(x.id)).map((x) => ({ key: String(x.id), title: recordModule(x), subtitle: [nameText(t, x.patient_name), recordDateTime(x.created_at)].filter(Boolean).join(" · ") }))}
+      items={shown.filter((x) => secim.secilimi(x.id)).map((x) => ({ key: String(x.id), title: recordModule(x, evSahibi), subtitle: [nameText(t, x.patient_name), recordDateTime(x.created_at)].filter(Boolean).join(" · ") }))}
       seciliSayi={secim.seciliSayi}
       onSil={() => void secilenleriSil()}
       siliniyor={topluSiliniyor}

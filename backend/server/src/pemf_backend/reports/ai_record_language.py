@@ -3,12 +3,14 @@
 
 Kayıt Türkçe yazılır ve öyle KALIR (dil değişince kayıt değişmez). İngilizce arayüz ve İngilizce PDF ise "Yüz Ağrısı Skoru (FGS)" /
 "FGS 1/10 (Ağrı yok)" gösteriyordu. Türkçe istekte kayıt AYNEN döner; öteki dilde ad katalogdan, özet kaydın kendi sonucundan
-(`result_detail`) yeniden kurulur. Tanınmayan ad ya da eksik sonuç: kayıttaki metin AYNEN."""
+(`result_detail`) yeniden kurulur. Tanınmayan ad ya da eksik sonuç: kayıttaki metin AYNEN.
+
+Hayvan sahibinin kaydında ad iki dilde de günlük adıdır ("Ağrı puanı"; BG42): PDF'in başlığı da buradan okur."""
 
 from __future__ import annotations
 
 from pemf_backend.common import translate as ceviri
-from pemf_backend.reports.ai_report_items import turkce_deger
+from pemf_backend.reports.ai_report_items import owner_module_name, turkce_deger
 
 #: Kayda yazılan modül adları (Türkçe metinleri arayüzdeki `logAiResult` çağrılarıyla aynı).
 NAME_KEYS = (
@@ -89,10 +91,11 @@ _SUMMARIES = {
 
 
 def in_request_language(record: dict) -> dict:
-    """→ kaydın gösterim kopyası; Türkçe istekte kaydın KENDİSİ."""
+    """→ kaydın gösterim kopyası; Türkçe istekte (adı günlük dile çevrilen hayvan sahibi kaydı dışında) kaydın KENDİSİ."""
+    owner_name = owner_module_name(record)
     if ceviri.etkin_dil() == "tr":
-        return record
-    out = {**record, "module_label": _name(record.get("module_label") or "")}
+        return {**record, "module_label": owner_name} if owner_name else record
+    out = {**record, "module_label": owner_name or _name(record.get("module_label") or "")}
     build = _SUMMARIES.get(record.get("module_id"))
     if build and record.get("result_summary"):
         try:

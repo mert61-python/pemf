@@ -566,6 +566,14 @@
   {
    "yuzey": "sunucu",
    "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
+   "ifade": "return ceviri.t(anahtar) if anahtar else None",
+   "onek": "",
+   "degerler": ["ai.hayvanSahibi.agriSkoru", "ai.kayitAdi.kediSesi", "ai.hayvanSahibi.belirtiKaydi"],
+   "gerekce": "BG42 (2.4.4): hayvan sahibinin kaydındaki analiz adı — değer kümesi `OWNER_NAMES` sabit tablosu"
+  },
+  {
+   "yuzey": "sunucu",
+   "dosya": "backend/server/src/pemf_backend/reports/ai_report_items.py",
    "ifade": "cevrilen = ceviri.t(anahtar) if anahtar else None",
    "onek": "",
    "degerler": ["ai.rapor.uyari.control_cancer_missed", "ai.rapor.uyari.control_healthy_flagged", "ai.rapor.uyari.ecc_failed", "ai.rapor.uyari.few_candidates", "ai.rapor.uyari.kuyu_araligi_sapti", "ai.rapor.uyari.kuyu_skor_esigi", "ai.rapor.uyari.layout_mismatch", "ai.rapor.uyari.low_contrast_fallback", "ai.rapor.uyari.low_resolution", "ai.rapor.uyari.marker_upside_down", "ai.rapor.uyari.no_scale", "ai.rapor.uyari.oblique_view", "ai.rapor.uyari.plate_cropped", "ai.rapor.uyari.ring_oblique", "ai.rapor.uyari.ring_partial"],

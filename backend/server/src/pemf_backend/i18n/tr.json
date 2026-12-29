@@ -240,6 +240,13 @@
       "warnings": "Uyarılar",
       "yon_notu": "Not"
     },
+    "hastalik": {
+      "olasilik": {
+        "cokOlasi": "çok olası",
+        "dusuk": "düşük olasılık",
+        "olasi": "olası"
+      }
+    },
     "hata": {
       "aiProKare": "AI Pro kare hatası",
       "analizYok": "Analiz kaydı bulunamadı.",
@@ -291,6 +298,11 @@
       "xaiEnFazla25": "Açıklama en fazla 25 hastalık CSV için üretilir (IG maliyeti).",
       "xaiYontemi": "xai_method geçersiz: {{xai_method}}",
       "yaraKapanma": "Yara kapanma analiz hatası"
+    },
+    "hayvanSahibi": {
+      "agriSkoru": "Ağrı puanı",
+      "belirtiKaydi": "Belirti değerlendirmesi",
+      "noktaUyarisi": "Kulak ya da göz gibi bir bölge örtülüyse puan yanıltıcı olabilir. Yüzün tamamen göründüğü bir fotoğraf kullanın."
     },
     "kalibrasyon": {
       "fantomGecersiz": "Fantom değerleri geçersiz — kalınlık 0'dan büyük ve en çok 20 cm, tümör derinliği kalınlıktan küçük olmalı; boy ve en birlikte girilir.",
@@ -666,6 +678,9 @@
     },
     "termal": {
       "akromatik": "Girdi termal olarak doğrulanamadı: görüntü renksiz (gri tonlamalı). Beyaz-sıcak / siyah-sıcak termal görüntü olabilir ama gri bir fotoğraftan ya da tıbbi görüntüden ayırt edilemiyor — sonucu buna göre değerlendirin.",
+      "guvenDusuk": "düşük",
+      "guvenOrta": "orta",
+      "guvenYuksek": "yüksek",
       "kapali": "Görüntü türü denetimi bu cihazda kapalı — girdi termal olarak doğrulanmadı; sonucu buna göre değerlendirin.",
       "kararsiz": "Girdi termal olarak doğrulanamadı: renkleri bilinen bir termal kamera paletine tam oturmuyor. Termal kameradan çekilmiş görüntü kullanın; bu sonucu buna göre değerlendirin.",
       "uyumsuz": "Bu görüntü termal kamera görüntüsüne benzemiyor (renk paleti / sıcaklık eşlemesi yok). Termal kameradan çekin ya da termal görüntü yükleyin.",
