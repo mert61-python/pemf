@@ -13,6 +13,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
+import { measureText } from "@/utils/measureText";
 import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
@@ -89,10 +90,10 @@ const SURE_METNI = {
  */
 export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] | null): string {
   const f = (bobinFrekanslari ?? []).filter((x) => Number.isFinite(x) && x > 0);
-  if (f.length === 0) return String(frequencyHz);
+  if (f.length === 0) return measureText(frequencyHz);
   const enAz = Math.min(...f);
   const enCok = Math.max(...f);
-  return enAz === enCok ? String(enAz) : `${enAz}–${enCok}`;
+  return enAz === enCok ? measureText(enAz) : `${measureText(enAz)}–${measureText(enCok)}`;
 }
 
 /** Başlatınca kartın ilk ölçümü birkaç saniye sonra gelir; bu süre içinde "VERİ DOĞRULANMADI" yanlış alarmdı (tasarım s. 91). */

@@ -15,6 +15,7 @@ import { colors } from "@/theme/tokens";
 import type { CoilSensorHistory, CoilStatus } from "@/types/domain";
 import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
 import { alanGosterilebilir } from "@/utils/fieldRead";
+import { measureText } from "@/utils/measureText";
 
 const NONE = "—";
 /** Üstü kırmızı yazılır; yalnız görsel uyarıdır. */
@@ -52,7 +53,7 @@ export function CoilReadings({ coils, history, narrow, showCurrent, stale }: {
   };
   const status = (c: CoilStatus) => {
     if (!c.running) return c.connected ? t("sensor.serit.hazir") : t("sensor.serit.bagliDegil");
-    return c.frequencyHz > 0 ? `${t("sensor.serit.calisiyor")} · ${c.frequencyHz} Hz` : t("sensor.serit.calisiyor");
+    return c.frequencyHz > 0 ? `${t("sensor.serit.calisiyor")} · ${measureText(c.frequencyHz)} Hz` : t("sensor.serit.calisiyor");
   };
 
   return (

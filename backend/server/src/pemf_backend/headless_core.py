@@ -19,6 +19,7 @@ from pemf_backend.common.simple_signal import SimpleSignal
 from pemf_backend.database.patient_database import get_patient_database
 from pemf_backend.device import liveness_guard as _cb
 from pemf_backend.device.current_sensing import akim_olcumu_acik
+from pemf_backend.device.driven_frequency import DrivenFrequency
 from pemf_backend.device.stm32_transport import Stm32SerialTransport, build_stm32_zero_duty_packet
 from pemf_backend.event_bus import EventPriority, get_event_bus
 from pemf_backend.network.headless_services import MosquittoSupervisor, NetworkStatusService, UdpDiscoveryService
@@ -338,6 +339,8 @@ class HeadlessCore:
             self._stm_yanit_sayaci = 0
             self._stm_yanitlar = collections.deque(maxlen=64)  # (sayaç, "ok_sifir" | "ok" | "nack", satır — TD6)
             self._hw_stop_yanit_tabanlari = collections.deque(maxlen=64)  # (STOP kuyruk sırası, yazımdaki sayaç)
+        if getattr(self, "_driven_frequency", None) is None:
+            self._driven_frequency = DrivenFrequency()  # BG59: ekrandaki frekansın virgülden sonrası
         if getattr(self, "_hw_canlandirma_kilidi", None) is None:
             self._hw_canlandirma_kilidi = threading.Lock()
             self._hw_son_canlandirma = 0.0
@@ -694,6 +697,8 @@ class HeadlessCore:
         DEADLOCK YOK: bagli slot (_on_stm_connected_slot) ayni kilidi TEKRAR alir, ancak
         `_stm_state_lock` bir threading.RLock'tur ve SimpleSignal.emit SENKRONDUR → slot,
         kilidi zaten tutan AYNI thread'de kosar; RLock yeniden-girise izin verir."""
+        if not connected and getattr(self, "_driven_frequency", None) is not None:
+            self._driven_frequency.forget()  # BG59: kopan bağlantının frekansı sonrakine kalmaz
         with self._stm_state_lock:
             if self.stm_is_connected == connected:
                 return
@@ -1356,7 +1361,9 @@ class HeadlessCore:
         if "STM_OK:" in decoded:
             try:
                 guncellemeler = self._parse_stm_ok(decoded)
-                for update in guncellemeler:
+                self._hw_izlemeyi_kur()
+                self._driven_frequency.answered(True)
+                for update in self._driven_frequency.shown(guncellemeler):
                     self._publish_event("hardware.stm.coil_update", update)
                 _sifir = bool(guncellemeler) and all(
                     float(u["duty"]) == 0.0 and not u["running"] for u in guncellemeler
@@ -1382,6 +1389,8 @@ class HeadlessCore:
 
         if "STM_NACK" in decoded:
             self.logger.warning("[STM32 NACK] Packet rejected; retrying last payload once.")
+            self._hw_izlemeyi_kur()
+            self._driven_frequency.answered(False)
             try:
                 self._stm_yaniti_kaydet(
                     "nack", decoded
@@ -1845,6 +1854,7 @@ class HeadlessCore:
                             last_payload[0] = payload_tuple
                             last_payload[1] = time.monotonic()
                             last_payload[2] = _tekrar
+                        self._driven_frequency.sent(stm_msg)  # yazımdan ÖNCE: kart yazım dönmeden yanıtlayabilir
                         _yaz_conn.write(stm_msg if isinstance(stm_msg, bytes) else stm_msg.encode("utf-8"))
                     except Exception as exc:
                         # D1.19 (B-10.121): bildirim fırlatırsa HWSender ölür → sonraki STM paketleri (STOP dahil)

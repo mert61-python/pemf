@@ -32,6 +32,7 @@ import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { gorunurBobinler } from "@/services/coilVisibility";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
+import { measureText } from "@/utils/measureText";
 import { modEtiketi } from "@/utils/sessionValueTag";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
@@ -456,7 +457,7 @@ export function DashboardScreen() {
           {baglantiYok && <Text style={styles.sonBilinenSatir}>{sonBilinen}</Text>}
           <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
             <List>
-              <ValueRow label={t("ana.aktifFrekans")} value={`${at.frequencyHz || 0} Hz`} />
+              <ValueRow label={t("ana.aktifFrekans")} value={`${measureText(at.frequencyHz || 0)} Hz`} />
               {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
               <ValueRow label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} />
               {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi. */}

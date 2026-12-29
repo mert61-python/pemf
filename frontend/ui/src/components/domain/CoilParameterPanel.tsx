@@ -20,6 +20,7 @@ import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
+import { measureText } from "@/utils/measureText";
 import type { CoilDeviceAck } from "@/types/domain";
 import { useTranslation } from "react-i18next";
 
@@ -376,7 +377,7 @@ export function CoilParameterPanel({
      bildirdiğidir, giriş kutusu değil. */
   const okumalar = running ? (
     <View style={s.readings}>
-      <Reading label="Hz" value={frequencyHz > 0 ? bildirilen(frequencyHz) : "-"} />
+      <Reading label="Hz" value={frequencyHz > 0 ? measureText(frequencyHz) : "-"} />
       <Reading label={t("kontrol.panel.dcYuzde")} value={dutyCycle > 0 ? bildirilen(dutyCycle) : "-"} />
       <Reading label={t("kontrol.panel.uygYuzde")} value={bildirilen(dutyEtkin, 1)} />
       <Reading label="°" value={bildirilen(fazDerece)} />

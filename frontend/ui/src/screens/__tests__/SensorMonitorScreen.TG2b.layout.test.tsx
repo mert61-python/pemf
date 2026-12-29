@@ -61,6 +61,11 @@ it("kabin sensörü: seans yokken yalnız alan; seansta konum satırı ve düğm
   expect(card().getAllByTestId("sensor-konumu-sol")).toHaveLength(1);
 });
 
+it("BG59: çalışan bobinin frekansı virgülden sonrasıyla yazar", async () => {
+  const u = await open([{ ...coil(1, ["objectTemp"]), running: true, frequencyHz: 7.83, dutyCycle: 25 }]);
+  expect(u.getByText(/^7,83 Hz · /)).toBeTruthy();
+});
+
 it("tek grafik pencereyle büyür, iki grafik yeri paylaşır, telefonda sabit", async () => {
   await open([CABIN]);
   expect(chart("magneticMt").height).toBe(420);

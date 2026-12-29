@@ -22,6 +22,7 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
 import { alanGosterilebilir } from "@/utils/fieldRead";
+import { measureText } from "@/utils/measureText";
 
 /** Dar kapta tablo iki katlı satıra döner. */
 const WIDE_TABLE_MIN = 560;
@@ -67,7 +68,10 @@ export function CoilTable({ coils: all, dimmed = false, note }: {
   const sync = (c: CoilStatus) =>
     !c.connected ? t("kontrol.bobin.veriBekleniyor")
       : c.stm32Driven || stmBobiniMi(c.id) ? t("kontrol.bobin.kablolu") : t("kontrol.bobin.kablosuz");
-  const frequency = (c: CoilStatus) => (c.running ? text(c.frequencyHz, 0, " Hz") : "—");
+  const frequency = (c: CoilStatus) => {
+    const hz = c.running ? toNumber(c.frequencyHz) : null;
+    return hz === null ? "—" : `${measureText(hz)} Hz`;
+  };
   const phase = (c: CoilStatus) => (c.running ? text(c.phase, 0, "°") : "—");
   const field = (c: CoilStatus) => (!c.alanDogrulanamadi && alanGosterilebilir(c, "magneticMt") ? text(c.magneticMt, 2, " mT") : "—");
   const temperature = (c: CoilStatus) => (alanGosterilebilir(c, "objectTemp") ? text(c.objectTemp, 1, " °C") : "—");

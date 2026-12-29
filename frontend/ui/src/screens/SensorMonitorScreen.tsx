@@ -30,6 +30,7 @@ import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coi
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CoilStatus, SensorDataPoint } from "@/types/domain";
+import { measureText } from "@/utils/measureText";
 import { dokunmatikMi } from "@/utils/touchDevice";
 import { KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
 import { akimOlcumuAcik, akimOlcumuYokMetni, alanDogrulanamadiMetni, alanGosterilebilir } from "@/utils/fieldRead";
@@ -207,7 +208,7 @@ function CoilRow({ coil: c, points, showTemperature, showCurrent }: { coil: Coil
   const hasTemperature = measures(c, "objectTemp");
   const hot = hasTemperature && Number(latest?.objectTemp ?? c.objectTemp) > HOT;
   const details = [
-    c.running && c.frequencyHz ? `${c.frequencyHz} Hz` : null,
+    c.running && c.frequencyHz ? `${measureText(c.frequencyHz)} Hz` : null,
     c.running && c.dutyCycle ? t("ai.ortak.yuzde", { deger: c.dutyCycle }) : null,
     measuresOwnField(c) && !unverified ? `${t("sensor.alanSonda")} ${value("magneticMt", 2, "mT")}` : null,
     showCurrent && !unreliable && measures(c, "currentA") ? `${t("sensor.akim")} ${value("currentA", 3, "A")}` : null,

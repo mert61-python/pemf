@@ -114,6 +114,14 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     expect(u.queryByTestId("ana-ayrinti-icerik")).toBeNull();
   });
 
+  it("BG59: bobin çalışırken etkin frekans virgülden sonrasıyla yazar", async () => {
+    const t = { isActive: false, mode: "", frequencyHz: 7.83, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 };
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: t });
+    expect(within((await ciz()).getByTestId("ana-olcumler")).getByText("7,83 Hz")).toBeTruthy();
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...t, frequencyHz: undefined } });
+    expect(within((await ciz()).getByTestId("ana-olcumler")).getByText("0 Hz")).toBeTruthy();
+  });
+
   it("'Ayrıntı' açar / kapatır (erişilebilir genişleme durumu); içerikte yedi bobin + sistem bilgileri", async () => {
     const u = await ciz();
     fireEvent.press(u.getByTestId("ana-ayrinti"));
