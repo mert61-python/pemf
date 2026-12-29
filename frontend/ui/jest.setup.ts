@@ -37,6 +37,24 @@ jest.mock("expo-secure-store", () => {
   };
 });
 
+// Gerçek supabase istemcisi 30 sn'de bir oturum yeniler. Zamanlayıcı süitten uzun yaşar: aynı işçide sonraki süit koşarken ateşlenince jest
+// "import after the environment has been torn down" der ve bütün testler yeşilken 1 ile çıkar. Süit bitince durdurulur.
+const mockSupabaseClients: { auth: { stopAutoRefresh: () => Promise<void> } }[] = [];
+jest.mock("@supabase/supabase-js", () => {
+  const gercek = jest.requireActual("@supabase/supabase-js");
+  return {
+    ...gercek,
+    createClient: (...a: unknown[]) => {
+      const istemci = gercek.createClient(...a);
+      mockSupabaseClients.push(istemci);
+      return istemci;
+    },
+  };
+});
+afterAll(async () => {
+  for (const c of mockSupabaseClients.splice(0)) await c.auth.stopAutoRefresh();
+});
+
 // DA-15 / DA-20 (2.4.4): izin kutusu (`PermitBox`) AI Pro panelinde de çiziliyor ve mikrofon iznini expo-audio'dan okuyor; yerel modül
 // testte yüklenemez ("Cannot find native module 'ExpoAudio'"). VARSAYILAN: izin henüz verilmemiş; ses testleri kendi sahtesini kurar.
 jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ granted: false }) }));
