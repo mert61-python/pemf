@@ -2,7 +2,9 @@
 /**
  * UX-043 (istem 136B G5-AI): fantom / petri sonucunu dışa aktarma — [CSV indir] [Panoya kopyala].
  *
- * - `csvMetni`: RFC 4180 (virgül ayraç; virgül / tırnak / satır sonu içeren hücre tırnaklanır, tırnak ikilenir; null → boş).
+ * - `csvMetni`: biçim dilden (BG10) — Türkçe: ayraç ";" + ondalık virgül (Türkçe Excel'in liste ayracı; virgülle her satır tek hücreye
+ *   yığılıyordu), İngilizce: "," + nokta. Sunucudaki eşi `common/export_format.py:CsvWriter`; `sep=;` satırı YOK (Excel onu görünce BOM'u
+ *   yok sayıp Türkçe harfleri bozar). Ayraç / tırnak / satır sonu içeren hücre tırnaklanır, tırnak ikilenir; null → boş.
  * - `csvIndir`: web → Blob + `<a download>` (CabinCalibrationPack deseni); telefon → önbelleğe yaz + paylaşım sayfası
  *   (expo-sharing). Başta UTF-8 BOM: Excel Türkçe harfleri bozmasın.
  * - `panoyaKopyala`: web → `navigator.clipboard`; telefonda pano modülü YOK (paket kurulmaz) → sistem paylaşım sayfası
@@ -11,18 +13,22 @@
  */
 import { Platform, Share } from "react-native";
 import * as FileSystemLegacy from "expo-file-system/legacy";
+import { etkinDilDegeri } from "@/i18n/state";
 
 export type CsvHucre = string | number | null | undefined;
 
 const BOM = "\ufeff";
 
+/** Ayraç, ondalık ve tırnaklama kuralının arayüzdeki TEK yeri. */
 export function csvMetni(basliklar: string[], satirlar: CsvHucre[][]): string {
+  const turkce = etkinDilDegeri() === "tr";
+  const ayrac = turkce ? ";" : ",";
   const hucre = (v: CsvHucre): string => {
     if (v == null) return "";
-    const s = String(v);
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    const s = turkce && typeof v === "number" ? String(v).replace(".", ",") : String(v);
+    return s.includes(ayrac) || /["\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return [basliklar, ...satirlar].map((r) => r.map(hucre).join(",")).join("\r\n") + "\r\n";
+  return [basliklar, ...satirlar].map((r) => r.map(hucre).join(ayrac)).join("\r\n") + "\r\n";
 }
 
 export async function csvIndir(dosyaAdi: string, metin: string): Promise<boolean> {

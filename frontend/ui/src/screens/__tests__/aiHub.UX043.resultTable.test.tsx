@@ -131,7 +131,7 @@ describe("UX-043 · fantom sonucu", () => {
     const [ad, csv] = mockIndir.mock.calls[0];
     expect(ad).toBe("fantom-tumorler.csv");
     // kimliksiz 3. tümör sıra numarasıyla (3), px'i yoksa hücre boş
-    expect(csv).toBe("tümör,x (mm),y (mm),z (mm),alan (mm²),alan (px²)\r\nT1,-43.6,-15,-9.23,316,1200\r\nT2,,,,,1201\r\n3,,,,,\r\n");
+    expect(csv).toBe("tümör;x (mm);y (mm);z (mm);alan (mm²);alan (px²)\r\nT1;-43,6;-15;-9,23;316;1200\r\nT2;;;;;1201\r\n3;;;;;\r\n");
     expect(mockToast).not.toHaveBeenCalled();
     await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
     expect(mockKopyala).toHaveBeenCalledWith(csv);
@@ -181,7 +181,7 @@ describe("UX-043 · petri sonucu", () => {
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     const [ad, csv] = mockIndir.mock.calls[0];
     expect(ad).toBe("petri-kuyular.csv");
-    expect(csv).toBe('kuyu,sınıf,x (mm),y (mm),z (mm),alan (mm²),alan (px²),gerekçe\r\nA1,Sağlıklı,19.3,0,0,150,900,\r\nB2,Kanser,1,2,3,150,900,"delta_b; a,b"\r\n');
+    expect(csv).toBe('kuyu;sınıf;x (mm);y (mm);z (mm);alan (mm²);alan (px²);gerekçe\r\nA1;Sağlıklı;19,3;0;0;150;900;\r\nB2;Kanser;1;2;3;150;900;"delta_b; a,b"\r\n');
   });
 
   it("kimliksiz kuyu sıra numarasıyla; gerekçesiz kanser kuyusunda mavi piksel gerekçesi satırda", async () => {
@@ -189,7 +189,7 @@ describe("UX-043 · petri sonucu", () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([mavi]));
     expect(rowLabels(u, "petri-kanserli")).toEqual([`1 · Kanser · ${i18n.t("ai.petri.gerekceMavi", { n: 42 })}`]);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
-    expect(mockIndir.mock.calls[0][1].split("\r\n")[1]).toBe("1,Kanser,1,2,3,150,900,");
+    expect(mockIndir.mock.calls[0][1].split("\r\n")[1]).toBe("1;Kanser;1;2;3;150;900;");
   });
 
   it("hiçbir kuyuda konum yok → konum eksikliği BİR kez, satırlarda yok", async () => {
@@ -210,14 +210,14 @@ describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", yanit);
     expect(u.queryByText(/\(12\.5, -3\.0, 0\.0\) px/)).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
-    expect(mockIndir.mock.calls[0][1]).toBe("tümör,x (px),y (px),z (px),alan (mm²),alan (px²)\r\nT1,12.5,-3,0,,400\r\n");
+    expect(mockIndir.mock.calls[0][1]).toBe("tümör;x (px);y (px);z (px);alan (mm²);alan (px²)\r\nT1;12,5;-3;0;;400\r\n");
   });
 
   it("petri piksel kipi → 'x (px),y (px),z (px)' (kuyu / sınıf / gerekçe sütunları aynen)", async () => {
     const yanit = { ...PETRI([kuyu("A1", "healthy", [40, 7, 0])]), method: "pixel", mm_per_px: 1.0 };
     const u = await analiz("Petri Kuyu", "Değerlendir", yanit);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
-    expect(mockIndir.mock.calls[0][1]).toBe("kuyu,sınıf,x (px),y (px),z (px),alan (mm²),alan (px²),gerekçe\r\nA1,Sağlıklı,40,7,0,150,900,\r\n");
+    expect(mockIndir.mock.calls[0][1]).toBe("kuyu;sınıf;x (px);y (px);z (px);alan (mm²);alan (px²);gerekçe\r\nA1;Sağlıklı;40;7;0;150;900;\r\n");
   });
 
   it("İngilizce: piksel kipinde 'x (px)', ölçekli kipte 'x (mm)'", async () => {

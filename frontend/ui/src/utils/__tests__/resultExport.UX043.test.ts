@@ -14,6 +14,7 @@ jest.mock("expo-sharing", () => ({
 }));
 
 import { Platform, Share } from "react-native";
+import i18n from "@/i18n";
 import { csvIndir, csvMetni, panoyaKopyala } from "@/utils/resultExport";
 
 const BOM = "\ufeff";
@@ -26,9 +27,17 @@ afterEach(() => {
 });
 
 describe("csvMetni", () => {
-  it("başlık + satırlar, CRLF; null / undefined boş; virgül / tırnak / satır sonu tırnaklanır", () => {
-    expect(csvMetni(["a", "b"], [[1, null], [undefined, "x,y"], ['de "q"', "s\nt"], ["r\rs", 0]])).toBe(
-      'a,b\r\n1,\r\n,"x,y"\r\n"de ""q""","s\nt"\r\n"r\rs",0\r\n',
+  afterEach(async () => { await i18n.changeLanguage("tr"); });
+
+  it("İngilizce: ayraç virgül, ondalık nokta; başlık + satırlar, CRLF; null / undefined boş; ayraç / tırnak / satır sonu tırnaklanır", async () => {
+    await i18n.changeLanguage("en");
+    expect(csvMetni(["a", "b"], [[1, null], [undefined, "x,y"], ['de "q"', "s\nt"], ["r\rs", 0], [-43.6, "k; l"]])).toBe(
+      'a,b\r\n1,\r\n,"x,y"\r\n"de ""q""","s\nt"\r\n"r\rs",0\r\n-43.6,k; l\r\n',
+    );
+  });
+  it("BG10: Türkçe Excel sütunlara ayırsın — ayraç noktalı virgül, ondalık virgül; `sep=` satırı yok", () => {
+    expect(csvMetni(["a", "b"], [[-43.6, 12.25], [7, null], ["1.5", "x,y"], ["k; l", 'de "q"'], ["s\nt", "r\rs"]])).toBe(
+      'a;b\r\n-43,6;12,25\r\n7;\r\n1.5;x,y\r\n"k; l";"de ""q"""\r\n"s\nt";"r\rs"\r\n',
     );
   });
   it("satır yoksa yalnız başlık", () => {
