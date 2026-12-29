@@ -1173,8 +1173,8 @@ const createStyles = (d: Design) =>
     quiet: { color: colors.textSecondary, fontSize: d.type.small },
     warn: { color: colors.warn, fontSize: d.type.small },
     value: { flexShrink: 1, marginLeft: "auto", textAlign: "right", color: colors.text, fontSize: d.type.body, fontWeight: "600" },
-    // Kutular ikişer dizilir; 240 px'ten dar kalacaksa tek sıra.
-    form: { flexDirection: "row", flexWrap: "wrap", gap: d.space.lg },
+    // Kutular ikişer dizilir, başlığı uzayanın yanında da aynı hizada; 240 px'ten dar kalacaksa tek sıra.
+    form: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: d.space.lg },
     field: { flexGrow: 1, flexBasis: "45%", minWidth: 240 },
     wideField: { flexBasis: "100%" },
     formActions: { flexGrow: 1, flexDirection: "row", justifyContent: "flex-end", gap: d.space.md },

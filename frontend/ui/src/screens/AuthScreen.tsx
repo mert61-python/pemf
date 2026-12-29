@@ -318,7 +318,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
             <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { error: errors.firstName })}</View>
             <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
           </View>
-          <View style={s.row}>
+          <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.alan.unvan"), title, setTitle, focus(phoneRef), titleRef, { placeholder: t("giris.ornek.unvan") })}</View>
             <View style={s.cell}>{profileField(t("giris.alan.cepTelefonu"), phone, setPhone, focus(emailRef), phoneRef, { placeholder: t("giris.ornek.cep"), keyboardType: "phone-pad" })}</View>
           </View>
@@ -527,6 +527,8 @@ const createStyles = (d: Design) =>
     sectionTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     // Yan yana iki kutu; yer daralınca (320 px, büyük yazı) alt alta iner.
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
+    // Telefonda "Cep telefonu — opsiyonel" iki satıra iner; kutular yine aynı hizada.
+    boxesLevel: { alignItems: "flex-end" },
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
     // İkişer ikişer (tasarım s. 130); sığmayan ad ikinci satıra iner.

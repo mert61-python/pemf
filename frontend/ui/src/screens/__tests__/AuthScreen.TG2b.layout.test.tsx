@@ -147,6 +147,14 @@ it("kayıt başlığı dar telefonda ortadan bölünmez: yer kalmazsa giriş ba�
   expect((StyleSheet.flatten(row!.props.style) as ViewStyle).flexWrap).toBe("wrap");
 });
 
+it("kayıt: telefonda başlığı iki satıra inen kutu, yanındakiyle aynı hizada durur", async () => {
+  const u = render(<AuthScreen />);
+  await press(u, "Kayıt ol");
+  let row = u.getByLabelText("Cep telefonu — opsiyonel").parent;
+  while (row && (StyleSheet.flatten(row.props.style) as ViewStyle | undefined)?.flexWrap !== "wrap") row = row.parent;
+  expect((StyleSheet.flatten(row!.props.style) as ViewStyle).alignItems).toBe("flex-end");
+});
+
 it.each([["Giriş", () => <AuthScreen />], ["Karşılama", () => <WelcomeScreen />]])("KRİTİK: %s — ACİL DURDUR belirince sayfanın sonu onun üstünde kalır", (_name, element) => {
   const u = render(element());
   const bottom = () => (StyleSheet.flatten(u.UNSAFE_getAllByType(ScrollView)[0].props.contentContainerStyle) as ViewStyle).paddingBottom as number;
