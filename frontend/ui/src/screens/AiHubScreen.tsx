@@ -4967,7 +4967,8 @@ const createStyles = (d: Design) =>
     ikiliOge: { flexGrow: 1, flexShrink: 1, flexBasis: 320 },
     // Modül listesi
     gelismis: { gap: d.space.sm },
-    gelismisIcerik: { flexDirection: d.phone ? "column" : "row", flexWrap: "wrap", alignItems: d.phone ? "stretch" : "center", gap: d.space.lg },
+    // Telefonda sarma yok: sütun sarınca kap en uzun sözcüğün enine açılıp ekrandan taşıyordu.
+    gelismisIcerik: { flexDirection: d.phone ? "column" : "row", flexWrap: d.phone ? "nowrap" : "wrap", alignItems: d.phone ? "stretch" : "center", gap: d.space.lg },
     gelismisKart: { flexBasis: d.phone ? "auto" : 360, flexShrink: 1 },
     gelismisMetin: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? "auto" : 260 },
     // Simgeli satırlar
@@ -4994,7 +4995,7 @@ const createStyles = (d: Design) =>
     agriKutusu: { padding: d.space.md, borderWidth: 1, borderColor: colors.warnLine, borderRadius: radius.control, backgroundColor: colors.warnSoft },
     agriMetni: { color: colors.warn, fontSize: d.type.body - 1, fontWeight: "600", lineHeight: Math.round(d.type.body * 1.4) },
     olasilikSatiri: { flexDirection: "row", alignItems: "center", gap: d.space.md, paddingVertical: d.space.md },
-    yuzKutusu: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    yuzKutusu: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     yuzResmi: { width: d.control.main * 2, height: d.control.main * 2, borderRadius: radius.control, backgroundColor: colors.media },
     xaiStage: { width: "100%", borderRadius: radius.control, backgroundColor: colors.media },
     // Form

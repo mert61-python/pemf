@@ -34,10 +34,10 @@ it.each<[ButtonVariant, string | undefined, string, string]>([
   expect([screen.getByTestId("icon").props.color, screen.getByTestId("icon").props.size]).toEqual([text, 19]);
 });
 
-it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı ikinci satıra iner", () => {
+it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı alt satıra iner", () => {
   render(<Button label="Örnek gözlem notu ekle (isteğe bağlı)" variant="secondary" />);
   expect(box().maxWidth).toBe("100%");
-  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(2);
+  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(3); // jest'te yazı 2,0 kat
 });
 
 it("KRİTİK: kapalı düğme soluklaşmaz — gri zemin + okunur yazı; çerçevesiz türler zeminsiz kalır", () => {

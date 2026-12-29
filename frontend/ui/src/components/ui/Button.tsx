@@ -13,7 +13,7 @@
  * Simge rengi çağırandan gelmez, düğme kendi yazı rengini verir (`tintIcon`).
  */
 import { ReactNode, useRef } from "react";
-import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
@@ -76,6 +76,7 @@ export function Button({
   const scale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
   const fontScaleKey = useFontScaleKey(); // DA-50: yazı boyu uygulama açıkken büyütülünce yazı yeniden ölçülür
+  const largeText = useWindowDimensions().fontScale > 1.3; // büyük yazıda uzun ad dar telefonda iki satıra sığmaz
 
   const inactive = disabled || (loading && !urgent);
   const color = disabled ? colors.textSecondary : BUTTON_TEXT_COLOR[variant];
@@ -142,11 +143,11 @@ export function Button({
     >
       {loading ? <ActivityIndicator color={color} size="small" /> : icon ? <View style={s.icon}>{tintIcon(icon, color, s.iconBox.width)}</View> : null}
       {/* [S2/S6] Yan yana iki düğmede etiket kırpılıyordu: flexShrink + sığdırma. BG25: sığmayan etiket üç noktayla kesilmez,
-          ikinci satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok, yoksa üçüncü satır kesilirdi. */}
+          ikinci satıra, yazı 1,3 katından büyükse üçüncü satıra iner. Tarayıcı `adjustsFontSizeToFit` uygulamaz: orada satır sınırı yok. */}
       <Text
         key={fontScaleKey}
         style={[s.label, size === "lg" && s.largeLabel, variant === "primary" && !disabled && s.primaryLabel, size === "sm" && s.smallLabel, variant === "link" && s.linkLabel, { color }]}
-        numberOfLines={Platform.OS === "web" ? undefined : 2}
+        numberOfLines={Platform.OS === "web" ? undefined : largeText ? 3 : 2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
       >

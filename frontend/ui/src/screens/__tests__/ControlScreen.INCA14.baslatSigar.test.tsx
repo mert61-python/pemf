@@ -79,9 +79,9 @@ async function manuel() {
 }
 
 describe("INC-A-14 + SHP-14 c — Kontrol Başlat düğmeleri telefonda kesilmez", () => {
-  it.each([["Toplu Başlat"], ["Bobin Ayarlarıyla Başlat"], ["Durdur"]])("KRİTİK: '%s' metni tek satıra kilitli değil (iki satıra iner, sığmazsa küçülür)", async (ad) => {
+  it.each([["Toplu Başlat"], ["Bobin Ayarlarıyla Başlat"], ["Durdur"]])("KRİTİK: '%s' metni tek satıra kilitli değil (alt satıra iner, sığmazsa küçülür)", async (ad) => {
     const s = await manuel();
-    expect(s.getByText(ad).props).toMatchObject({ numberOfLines: 2, adjustsFontSizeToFit: true });
+    expect(s.getByText(ad).props).toMatchObject({ numberOfLines: 3, adjustsFontSizeToFit: true }); // jest'te yazı 2,0 kat
   });
 
   it("KRİTİK: iki Başlat alt alta, panelin tam eninde (yan yana ikiye bölünmez)", async () => {
