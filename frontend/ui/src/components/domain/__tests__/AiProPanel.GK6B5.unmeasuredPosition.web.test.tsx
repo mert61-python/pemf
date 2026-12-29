@@ -137,6 +137,9 @@ describe("güven yüzdesi durum satırlarında", () => {
     mockKare = { ...KONUMLU };
     await yenile();
     expect(satir(u, /konumlandı/)).toBe(`${hedef} konumlandı — güven %90 · öneri hesaplanıyor…`);
+    mockKare = { ...KONUMLU, reliability: 0.4 };
+    await yenile();
+    expect(satir(u, /konumlandı/)).toBe(`${hedef} konumlandı — güven %40${model === "kedi" ? " · sınırda" : ""} · öneri hesaplanıyor…`);
   });
 
   it("KRİTİK GEÇ GELEN VERİ: seansta hedef görünürken de öyle", async () => {

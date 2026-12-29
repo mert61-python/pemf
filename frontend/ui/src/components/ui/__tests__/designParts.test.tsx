@@ -191,6 +191,15 @@ describe("Liste satırı", () => {
     expect(screen.getByTestId("photo")).toBeTruthy();
     for (const ad of ["Karabaş", "Köpek"]) expect(screen.getByText(ad).props.numberOfLines).toBeUndefined();
   });
+  it("uzun adlı satır basılsa da basılmasa da enini adından alır (rozet adın altına iner)", () => {
+    const width = () => flat(screen.getByTestId("row").props.style);
+    const u = render(<ListRow title="Uzun ad" longTitle testID="row" />);
+    const still = width();
+    u.rerender(<ListRow title="Uzun ad" longTitle onPress={() => {}} testID="row" />);
+    expect([still.flexBasis, still.flexGrow, still.flexShrink]).toEqual([width().flexBasis, width().flexGrow, width().flexShrink]);
+    u.rerender(<ListRow title="Uzun ad" testID="row" />);
+    expect(width()).not.toEqual(still);
+  });
   it("liste satırların ARASINA çizgi koyar (boş çocuk çizgi üretmez); gün başlığı başlıktır", () => {
     render(<List><ListGroupHeader title="Bugün" />{null}<ListRow title="a" /><ListRow title="b" /></List>);
     expect(screen.getByRole("header").props.children).toBe("Bugün");

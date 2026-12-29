@@ -189,4 +189,7 @@ it("KRİTİK (GK6 YENİ-B9): alt menünün arkasına ya da başlığın altına 
   yerler.hedef = [27, 745, 336, 40];
   expect(bul("hedef")).toEqual({ rect: null, name: "Fotoğraf", reveal: null });
   expect(bul("menu-ai")?.rect).toEqual({ x: 0, y: 688, w: 90, h: 62 });
+  delete yerler.liste; // kaydırıcı ölçülemiyor: halka yalnız menüye göre kesilir
+  yerler.hedef = [27, 60, 336, 320];
+  expect(halka()).toEqual({ x: 23, y: 6, w: 344, h: 328 });
 });

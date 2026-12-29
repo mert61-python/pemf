@@ -21,6 +21,7 @@ import React from "react";
 import { Linking, Modal, Platform } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
+import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 
 const OS = Platform.OS;
 beforeEach(() => {
@@ -119,4 +120,9 @@ it("tarayıcıda karekod okuma düğmesi çizilmez (kamera kodu yalnız telefond
   const u = await open();
   expect(u.queryByText("Karekodu okut") !== null).toBe(false);
   expect(u.getByTestId("eslesme-rehberi-kod")).toBeTruthy();
+});
+
+it("okuyucu tarayıcıda kendi başına da hiçbir şey çizmez", () => {
+  Platform.OS = "web";
+  expect(render(<PairingQrScanner open onOpenChange={jest.fn()} onCode={jest.fn()} disabled={false} />).toJSON()).toBeNull();
 });

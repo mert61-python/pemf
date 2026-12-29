@@ -31,6 +31,7 @@ import { act, render } from "@testing-library/react-native";
 import React from "react";
 import { textOf } from "@/components/ui/__tests__/textOf";
 import { AiProPanel } from "../AiProPanel";
+import { liveCoils } from "../aipro/liveCoils";
 
 const IDS = [1, 2, 3, 4, 5, 6, 7];
 const FRAME = { imageBase64: "AAAA", imageW: 640, imageH: 480, detected: true, perCoil: IDS.map((id) => ({ id, freq: 100, duty: 50, phase: 10 * id, suruldu: true })) };
@@ -169,4 +170,9 @@ it.each([
 it("tanıtımda örnek kartın durumu yazılır (gerçek veri beklenmez)", async () => {
   const u = await open({ haveRealData: false, tanitimAcik: true, snapshot: card(true), aiVisionData: FRAME });
   expect(rows(u)).toEqual(PLAN);
+});
+
+it("plan sürmüyorken çalışan bobinin fazını bildirmeyen kart: 0 yazılır, satır düşmez", () => {
+  const snapshot = { ...card(true), coils: [{ ...coils(true)[0], phase: undefined }] };
+  expect(liveCoils([{ id: 1, freq: 100, duty: 0, phase: 30 }], { ...LIVE, snapshot } as never)).toEqual([{ id: 1, freq: 100, duty: 42, phase: 0, run: "running" }]);
 });

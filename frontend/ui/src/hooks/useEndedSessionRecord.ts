@@ -26,7 +26,7 @@ export const wasCutShort = (r: EndedSessionRecord | null) => CUT_SHORT.includes(
 export const wasCompleted = (r: EndedSessionRecord | null) => statusOf(r) === "completed";
 
 /** `driveTime`: bobinlerin sürdüğü süre (`surus_sn`) de beklenir (AI Pro, YENİ-B2); kayıt o gelmeden de verilir. */
-export function useEndedSessionRecord(dbSessionId: number | null, connected: boolean, driveTime = false): EndedSessionRecord | null {
+export function useEndedSessionRecord(dbSessionId: number | null, connected: boolean, driveTime: boolean): EndedSessionRecord | null {
   const [found, setFound] = useState<{ id: number; record: EndedSessionRecord } | null>(null);
   useEffect(() => {
     if (dbSessionId === null) return undefined;

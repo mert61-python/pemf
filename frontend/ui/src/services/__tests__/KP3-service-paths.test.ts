@@ -172,3 +172,11 @@ describe("deviceRegistry / duzHttpKapisi", () => {
     expect(isCleartextAllowed("")).toBe(false);
   });
 });
+
+it("toast köprüsü: türü verilmeyen ileti bilgi iletisidir; gösterecek yer yoksa false", () => {
+  const show = jest.fn();
+  toastBridge.setToastHandler(show);
+  expect([toastBridge.emitToast("Kaydedildi"), show.mock.calls]).toEqual([true, [["Kaydedildi", "info"]]]);
+  toastBridge.setToastHandler(null);
+  expect(toastBridge.emitToast("Kaydedildi")).toBe(false);
+});

@@ -539,7 +539,7 @@ describe.each([
     }
     await durdur(u);
     await act(async () => { gonder({ etkin: true, kalan: 40 }); });
-    await bosalt(3);
+    await bosalt();
     expect(u.queryByTestId("canli-jeton")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
  * SHP-23 (1) — öğretici karartma geometrisi. KABUL (4) (senaryo §10): ACİL DURDUR karartma altında DEĞİL ve dokunulabilir.
  * Kural: hedef + her ACİL DURDUR DELİK; ACİL DURDUR ölçülemiyorsa karartma HİÇ yok (fail-safe).
  */
-import { BALON_BOSLUGU, DELIK_PAYI, balonYerlestir, gorunurMu, karartmaParcalari, kesisir, type Dikdortgen } from "@/tutorial/dimming";
+import { BALON_BOSLUGU, DELIK_PAYI, balonYerlestir, gorunurMu, karartmaParcalari, kesisir, menununUstu, type Dikdortgen } from "@/tutorial/dimming";
 
 const EKRAN: Dikdortgen = { x: 0, y: 0, w: 1000, h: 800 };
 const HEDEF: Dikdortgen = { x: 400, y: 300, w: 200, h: 60 };
@@ -152,4 +152,9 @@ describe("INC-A-62 (4) balon yeri — ACİL DURDUR'un üstü YASAK, her aday yen
   it("ACİL DURDUR ölçümü null / undefined olanlar yer aramayı engellemez", () => {
     expect(balonYerlestir(EKRAN, HEDEF, [null, undefined], [], B, false)).not.toBeNull();
   });
+});
+
+it("GK6 YENİ-B9: alt menü ölçülemiyorsa görünür alan daralmaz; ölçülüyorsa menünün üstünde biter", () => {
+  expect([menununUstu(EKRAN, null), menununUstu(EKRAN, undefined)]).toEqual([EKRAN, EKRAN]);
+  expect(menununUstu(EKRAN, { x: 0, y: 740, w: 1000, h: 60 })).toEqual({ ...EKRAN, h: 740 });
 });

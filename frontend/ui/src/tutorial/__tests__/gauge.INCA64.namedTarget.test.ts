@@ -6,7 +6,7 @@
  * INC-A-64 — testID'si olmayan öğe ERİŞİLEBİLİR ADIYLA bulunur (ürünle aynı katalog anahtarı). Kural: `aria-label` varsa ad odur, yoksa yazısı;
  * `kap` aramayı bir kaba sınırlar; aynı addan birden çok varsa ekranda yer kaplayan ilki; düz yazı (dokunulamaz) hedef DEĞİL.
  */
-import { bul, webOlcucu } from "@/tutorial/gauge";
+import { bul, olcucusuz, webOlcucu } from "@/tutorial/gauge";
 
 function oge(html: string, gorunur = true, ust: Element = document.body): Element {
   const s = document.createElement("div");
@@ -106,4 +106,13 @@ it("dokunuş, basma, kaydırma ve açık pencere adlı hedefle de çalışır", 
   } finally {
     jest.useRealTimers();
   }
+});
+
+it("ölçülemeyen kaydırıcı öğenin görünür alanını daraltmaz; telefon uygulamasında alan bildirilmez", () => {
+  const kap = oge('<div data-testid="liste" style="overflow-y: auto"></div>', false);
+  oge('<div data-testid="ic">x</div>', true, kap);
+  expect(webOlcucu.gorunurAlan("ic")).toEqual(webOlcucu.ekran());
+  kap.getBoundingClientRect = () => ({ left: 0, top: 100, width: 300, height: 200 }) as DOMRect;
+  expect(webOlcucu.gorunurAlan("ic")).toEqual({ x: 0, y: 100, w: 300, h: 200 });
+  expect(olcucusuz.gorunurAlan("ic")).toEqual({ x: 0, y: 0, w: 0, h: 0 });
 });

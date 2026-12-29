@@ -1570,8 +1570,7 @@ const FANTOM_KATLAMA_ESIGI = 5;
 /** UX-067: analiz hatası yalnız 3 sn'lik tostta görünüp kayboluyordu ("bastım, olmadı"; 37 sözcüklü iletiyi okumaya süre yetmiyordu).
  *  Hata tostu AYNEN gider (anlık dikkat) + modülün içinde KALICI kutu: ileti + "Ne yapmalı" + [Tekrar dene] / [Kapat]. Kutu yeni analiz
  *  başlayınca (yükleme) kendiliğinden kalkar. Modülün `useToast` çağrısının yerine geçer — hata dışı tostlar değişmez.
- *  `showToast` ve `kapat` STABİL (useCallback): modüllerde `showToast` effect / useCallback bağımlılığında durur (VisionModule otonom
- *  yönlendirmesi) — ToastProvider'ın stabil referans sözleşmesi korunur. Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı —
+ *  `anlikToast` ve `kapat` STABİL: modüllerde effect / useCallback bağımlılığında durur (VisionModule otonom yönlendirmesi). Analiz DIŞI hatalar (ses kaydı başlatılamadı / durdurulamadı —
  *  [Tekrar dene] onları düzeltmez, analizi yollardı) `anlikToast` ile yalnız tostta kalır.
  *  BG41: ev sahibinin fotoğraf / ses ekranında aynı cümle hem kutuda hem bildirimde duruyordu → orada `duyur`: yalnız kutu yazılır, ekran
  *  okuyucuya o okunur. */
@@ -1584,12 +1583,8 @@ function useAnalizHatasi(duyur = false) {
     anlikToast(h.hata, "error");
     noteAnalysisError(h.hata);
   }, [anlikToast, duyur]);
-  const showToast = useCallback((m: string, tur?: Parameters<typeof anlikToast>[1]) => {
-    if (tur === "error") hataGoster({ hata: m });
-    else anlikToast(m, tur);
-  }, [anlikToast, hataGoster]);
   const kapat = useCallback(() => setHata(null), []);
-  return { showToast, hataGoster, anlikToast, analizHatasi: { hata, kapat, duyur } };
+  return { hataGoster, anlikToast, analizHatasi: { hata, kapat, duyur } };
 }
 
 function AnalizHataKutusu({ durum, yukleniyor, onTekrar, tekrarOlmaz = false, girdi }: {
@@ -2193,7 +2188,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
   // görüntüyle KAYIYORDU (tıbbi karar ekranı). Kutu artık karenin GERÇEK oranında açık px.
   const [onizlemeW, setOnizlemeW] = useState(0);
   const { width: pencereX, height: pencereY } = useResponsive();
-  const { showToast, hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { anlikToast: showToast, hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const { realtime } = useEntitlement();
   const [imageUri, setImageUri] = useState<string | null>(visionCache[endpoint]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[endpoint]?.imageBase64 ?? null);
@@ -3308,7 +3303,7 @@ function PetriModule() {
   const sahneH = useStageHeight();
   // Galeri ASIL okuma yuzeyi: daha yuksek tavan, AYNI responsive oran (bkz. useGaleriYuksekligi).
   const galeriH = useGaleriYuksekligi();
-  const { showToast, hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const CK = "/vision/em_petri";
   const [imageUri, setImageUri] = useState<string | null>(visionCache[CK]?.imageUri ?? null);
   const [imageBase64, setImageBase64] = useState<string | null>(visionCache[CK]?.imageBase64 ?? null);
@@ -3775,7 +3770,7 @@ function KidneyDiseaseModule() {
   const styles = useDesignStyles(createStyles);
   const { phone } = useDesign();
   const cekince = useCekince();
-  const { showToast, hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const [result, setResult] = useState<AiResult | null>(moduleCache.kidney_disease?.result ?? null);
   const [num, setNum] = useState<Record<string, string>>(moduleCache.kidney_disease?.num ?? {});
   const [cat, setCat] = useState<Record<string, string | undefined>>(moduleCache.kidney_disease?.cat ?? {});

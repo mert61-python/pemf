@@ -417,3 +417,16 @@ describe("KRİTİK: uygulama içi pencere takılı değilken soru KAYBOLMAZ, sis
     expect(screen.queryByTestId("onay-penceresi")).toBeNull();
   });
 });
+
+it("KRİTİK (YENİ-A16): bobin listesi hiç gelmemişken de seansa dayanan soru seans bitince kapanır; seans sürerken durur", async () => {
+  const session = (isActive: boolean) => act(async () => {
+    mockWs.onMessage?.({ type: "snapshot", data: { stm: "online", gateway: "online", mqtt: "devre_disi", activeTreatment: { isActive, mode: "Manuel" }, coils: null, notifications: [] } });
+  });
+  await open();
+  await session(true);
+  const { answer } = await ask(() => platformConfirm("Seans sürüyor", "Durdurulsun mu?", "Durdur", { seansaBagli: true }));
+  expect(screen.queryByTestId("onay-penceresi")).not.toBeNull();
+  await session(false);
+  expect(screen.queryByTestId("onay-penceresi")).toBeNull();
+  await expect(answer).resolves.toBe(false);
+});

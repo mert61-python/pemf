@@ -131,7 +131,9 @@ it("KARŞIT: hayvan aynıyken kullanıcının yeri değişmez — bölüm deği�
   await yap(() => git("ai"));
   expect(bolum()).toBe("pet-bolum-ses");
   expect(kaydirici().scrollTop).toBe(0);
-  // başka hayvana geçince yine baştan
+  // başka hayvana geçince yine baştan (kimliği henüz gelmemiş kayıtta ad ayırır)
+  await yap(() => nav.setSelectedPatient({ name: "Kimliksiz" }));
+  expect(kaydirici().scrollTop).toBe(0);
   kaydirici().scrollTop = 200;
   await yap(() => nav.setSelectedPatient({ id: "h1", name: "Pamuk" }));
   expect(kaydirici().scrollTop).toBe(0);

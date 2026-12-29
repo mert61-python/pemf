@@ -17,6 +17,8 @@ jest.mock("@/services/config", () => ({ serviceConfig: { bridgeBaseUrl: "http://
 import { renderHook, act } from "@testing-library/react-native";
 import { apiPost, apiGet, platformAlert } from "@/services/apiClient";
 import { useSessionControl, type SessionStartParams } from "@/hooks/useSessionControl";
+import { kritikMetin } from "@/i18n/critical";
+import * as stop from "@/services/emergencyStop";
 
 const mockApiPost = apiPost as jest.Mock;
 const mockAlert = platformAlert as jest.Mock;
@@ -64,4 +66,13 @@ it("KARŞIT UX-033: altı bobin (biri eksik) yine LİSTE ile söylenir — 'tüm
   const govde = await durdur([1, 2, 3, 4, 5, 6]);
   expect(govde).toContain("bildirmedi: 1, 2, 3, 4, 5, 6 —");
   expect(govde).not.toContain("tüm bobinler");
+});
+
+it.each([[true, "kartRed"], [false, "teyitsiz"]])("KRİTİK: ACİL DURDUR doğrulanamadı, kart reddetti = %s → pencere o nedenin eylemini söyler (soruların önünde)", async (kartReddetti, ad) => {
+  const spy = jest.spyOn(stop, "performEmergencyStop").mockResolvedValue({ confirmed: false, kartReddetti } as never);
+  const { result } = renderHook(() => useSessionControl());
+  await act(async () => { await result.current.emergencyStop(); });
+  const metin = (son: string) => kritikMetin(`guvenlik.acilDurdur.${ad}${son}` as never);
+  expect(mockAlert.mock.calls).toEqual([[metin("Baslik"), metin("Govde"), { guvenlik: true }]]);
+  spy.mockRestore();
 });
