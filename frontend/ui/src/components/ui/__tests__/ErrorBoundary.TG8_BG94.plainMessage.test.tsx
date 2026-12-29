@@ -11,6 +11,7 @@ import React, { Suspense } from "react";
 import { Text } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { laterPress } from "./laterPress";
 import { lazyScreen } from "@/utils/lazyScreen";
 
 const RAW = "Loading module http://127.0.0.1:8000/_expo/static/js/web/PatientScreen-1a2b.js failed.\n(error: http://127.0.0.1:8000/x.js)";
@@ -58,10 +59,11 @@ it.each([
   expect(u.queryByText("Bu ekran gösterilemedi. Yeniden deneyin; sürerse uygulamayı kapatıp açın.") !== null).toBe(!connection);
   expect(u.queryByText(message)).toBeNull();
   const detail = u.getByTestId("hata-ayrinti");
-  expect(detail.props.accessibilityState).toEqual({ expanded: false });
+  expect(detail.props.accessibilityState).toMatchObject({ expanded: false });
   fireEvent.press(detail);
   expect(u.getByText(message)).toBeTruthy();
-  expect(u.getByTestId("hata-ayrinti").props.accessibilityState).toEqual({ expanded: true });
+  expect(u.getByTestId("hata-ayrinti").props.accessibilityState).toMatchObject({ expanded: true });
+  laterPress();
   fireEvent.press(u.getByTestId("hata-ayrinti"));
   expect(u.queryByText(message)).toBeNull();
 });

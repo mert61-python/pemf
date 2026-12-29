@@ -12,7 +12,7 @@ import {
   BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
 } from "lucide-react-native";
 import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
-import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
+import { columnRule, type Design } from "@/theme/design";
 import { COMPACT_CONTENT } from "@/theme/layout";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useTapGuard } from "@/hooks/useTapGuard";
@@ -75,6 +75,7 @@ import { kritikMetin, useKritikDil } from "@/i18n/kritik";
 import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
 import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
 import { adVeSahip, sahipYazisi } from "@/utils/hastaKimligi";
+import { cihazYok } from "@/utils/anaEkran";
 import { cabinContent } from "@/utils/cabinContent";
 import { clockText } from "@/utils/clockText";
 import { speciesLabel } from "@/utils/species";
@@ -121,6 +122,8 @@ const ILETI_AD_SINIRI = 20;
 const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
 /** Kalan süre en çok bu kadarken biten seans "tamamlandı" sayılır (son sayaç adımı + ağ gecikmesi). */
 const BITIS_PAYI_SN = 3;
+/** İçerik eni bundan azsa telefon dardır (320 px sınıfı). */
+const NARROW_PHONE = 330;
 /** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
 const GENEL_DOZ = "default_wellness";
 
@@ -138,7 +141,7 @@ export function ControlScreen() {
   const { t } = useTranslation();
   const design = useDesign();
   const styles = useDesignStyles(createStyles);
-  const { contentWidth, isLandscapePhone } = useResponsive();
+  const { contentWidth, height: pencereBoyu, isLandscapePhone } = useResponsive();
   const { snapshot, telemetryStale, wsConnected, haveRealData, tanitimAcik } = useLiveData();
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
@@ -1057,21 +1060,25 @@ export function ControlScreen() {
     : t("kontrol.baslatma.dozDegeri", { hz: decimalText(autoFreq), duty: decimalText(autoDuty), dk: autoDuration });
 
   // Yerleşim (tasarım s. 20–33, 140–145): genişte iki sütun; bobin tablosunun kendi eni sütun başlıklı düzeni belirler.
-  const yanYana = contentWidth >= SIDE_BY_SIDE_MIN;
+  // Alçak pencerede (yan telefon, s. 161) solda hedefler, sağda doz ve Başlat; özet panelinin çizimi sığmaz.
+  const { wide: genis, low: alcak } = columnRule({ contentWidth, height: pencereBoyu });
+  const yanYana = genis || alcak;
   const tabloEni = yanYana ? contentWidth - Math.min(design.layout.side, contentWidth * 0.45) - design.layout.gap : contentWidth;
-  const satirDuzeni: CoilRowLayout = design.phone ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
+  const satirDuzeni: CoilRowLayout = design.phone || alcak ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
 
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+  ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
+    <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
   ) : null;
   /** Kapalı "Otomatik Seansı Başlat"ın nedeni hemen üstünde (DA-07 · tasarım s. 20): bağlantı → hasta → hedef / boş alan. */
   const otomatikNedeni = baglantiNedeni ?? (hastaYok ? (
     <LockReason text={hastaNedeni(t, userMode, hedefYok && !yanYana)} onPress={() => setHastaIstendi(true)} testID="kontrol-once-hasta" />
   ) : autoLoading || !dozBos ? null : (
-    <LockReason text={hedefYok ? t("kontrol.ekran.onceHedefSecin") : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
+    <LockReason text={hedefYok ? (yanYana ? t("kontrol.ekran.onceHedef") : t("kontrol.ekran.onceHedefSecin")) /* yan yanayken açıklaması kutuların altında yazar */ : t("kontrol.ekran.bosAlanlariDoldurun")} testID="kontrol-once-hedef" />
   ));
 
   const bobinKutulari = (
@@ -1085,27 +1092,30 @@ export function ControlScreen() {
   const seciliSayisi = <Text style={styles.quiet}>{t("kontrol.baslatma.seciliBobin", { count: seciliBobinler.length })}</Text>;
 
   // ── Hazır ayar ──
-  const hedefVeDoz = (
+  const hedefler = (
+    <View style={styles.wrap} accessibilityLabel={design.phone ? t("kontrol.ekran.seansHedefi") : undefined}>
+      {AUTO_TARGETS.map((hedef, i) => (
+        <Pressable
+          key={hedef}
+          style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
+          onPress={() => applyAutoPreset(hedef)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: autoTarget === hedef }}
+          testID={`kontrol-hedef-${i}`}
+        >
+          <Text style={styles.targetText}>{hedefEtiketi(t, hedef)}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+  // Telefonda başlık yazılmaz (tasarım s. 141, 144): sekmenin altındaki ilk şey hedeflerdir.
+  const hedefBolumu = design.phone ? hedefler : <Section title={t("kontrol.ekran.seansHedefi")}>{hedefler}</Section>;
+  const sureHatasi = autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null;
+  const dozKutulari = (
     <>
-      <Section title={t("kontrol.ekran.seansHedefi")}>
-        <View style={styles.wrap}>
-          {AUTO_TARGETS.map((hedef, i) => (
-            <Pressable
-              key={hedef}
-              style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
-              onPress={() => applyAutoPreset(hedef)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: autoTarget === hedef }}
-              testID={`kontrol-hedef-${i}`}
-            >
-              <Text style={styles.targetText}>{hedefEtiketi(t, hedef)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </Section>
       {/* DA-07: doz hedefle gelir (öneri uçuştayken de yazılabilir). Genişte kutular baştan görünür ama hedef seçilmeden yazılamaz. */}
       {hedefYok && !yanYana ? null : (
-        <View style={styles.wrap}>
+        <View style={[styles.wrap, sureHatasi === null && styles.boxesLevel]} testID="kontrol-doz-kutulari">
           <ParamField style={kutuEni} label={t("kontrol.panel.frekansHz")} unit="Hz" value={autoFreq} editable={!hedefYok} onChangeText={elleDegis("freq", setAutoFreq)} />
           <ParamField style={kutuEni} label={t("kontrol.panel.dutyYuzde")} unit="%" value={autoDuty} editable={!hedefYok} onChangeText={elleDegis("duty", setAutoDuty)} />
           {/* ⚠️ DENETİM 2026-08-09 (Tier 2): bu değer CİHAZA GÖNDERİLMEZ. STM binary paketi
@@ -1117,7 +1127,7 @@ export function ControlScreen() {
             onChangeText={elleDegis("intensity", setAutoIntensity)} />
           <ParamField style={kutuEni} label={t("kontrol.panel.sureDk")} unit={t("kontrol.sinir.birimDk")} value={autoDuration} editable={!hedefYok}
             onChangeText={elleDegis("duration", setAutoDuration)}
-            hata={autoDuration.trim() !== "" && sessionMinutes(autoDuration) === null ? t("kontrol.ekran.sureOlmaz") : null} />
+            hata={sureHatasi} />
         </View>
       )}
       {hedefYok && yanYana ? <InfoLine text={t("kontrol.ekran.onceHedefSecin")} testID="kontrol-hedef-ipucu" /> : null}
@@ -1173,26 +1183,27 @@ export function ControlScreen() {
       target={hedefYok ? "" : hedefEtiketi(t, autoTarget)}
       dose={dozMetni}
       coils={seciliBobinler}
-      footer={yanYana ? otomatikBaslat : undefined}
+      footer={genis ? otomatikBaslat : undefined}
     />
   );
   const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} />;
   const hazirAyar = isActive ? (
     <>
       {seansSuruyorSatiri(true)}
-      {yanYana ? null : bobinTablosu}
+      {genis ? null : bobinTablosu}
     </>
-  ) : yanYana ? (
+  ) : genis ? (
     <Panel testID="kontrol-hazir-ayar">
-      {hedefVeDoz}
+      {hedefBolumu}
+      {dozKutulari}
       <Section title={t("kontrol.ekran.bobinSecimi")}>
         <View style={styles.coilLine}>{bobinKutulari}{seciliSayisi}</View>
       </Section>
     </Panel>
   ) : (
     <>
-      <View style={styles.bare} testID="kontrol-hazir-ayar">{hedefVeDoz}</View>
-      {otomatikBaslat}
+      <View style={styles.bare} testID="kontrol-hazir-ayar">{hedefBolumu}{alcak ? null : dozKutulari}</View>
+      {alcak ? null : otomatikBaslat}
       <Panel title={t("kontrol.ekran.bobinSecimi")} action={seciliSayisi}>{bobinKutulari}</Panel>
       {ozetPaneli}
     </>
@@ -1359,7 +1370,7 @@ export function ControlScreen() {
   const manuelYani = (
     <>
       {topluPaneli}
-      {yanYana && !isActive ? (
+      {genis && !isActive ? (
         <Panel>
           <CabinDrawing connected={bagliBobinler} running={gorunur.filter((c) => c.running).map((c) => c.id)} selected={seciliBobinler} content={kabinIcerigi}
             maxWidth={260} accessibilityLabel={t("kontrol.baslatma.kabin", { liste: bobinListesi(seciliBobinler) || t("kontrol.baslatma.secilmedi") })} />
@@ -1369,7 +1380,9 @@ export function ControlScreen() {
   );
 
   const sekme = etkinModul === null ? activeTab : null;
-  const yan = sekme === "automatic" ? (yanYana ? (isActive ? bobinTablosu : ozetPaneli) : undefined)
+  const hazirAyarYani = genis ? (isActive ? bobinTablosu : ozetPaneli)
+    : alcak && !isActive ? <View style={styles.bare} testID="kontrol-doz-sutunu">{dozKutulari}{otomatikBaslat}</View> : undefined;
+  const yan = sekme === "automatic" ? hazirAyarYani
     : sekme === "manual" ? manuelYani
       : sekme === "sablon" ? kayitliAyarlar.save : undefined;
 
@@ -1453,8 +1466,11 @@ export function ControlScreen() {
           text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn)].filter(Boolean).join(" · ")}
           action={(
             <View style={styles.noteActions}>
-              <Button variant="secondary" icon={<Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
-                onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
+              <View style={styles.noteOpen}>
+                {/* 320 px'te simge, "(isteğe bağlı)"yı üçüncü satıra itip kestiriyordu. */}
+                <Button variant="secondary" icon={contentWidth < NARROW_PHONE ? undefined : <Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
+                  onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
+              </View>
               <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />
             </View>
           )} />
@@ -1493,8 +1509,12 @@ export function ControlScreen() {
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
       <ModulSecici etkin={etkinModul} onSec={setEtkinModul} />
 
-      <Page side={yan} sideFirst={sekme === "manual"} testID="kontrol-sutunlar">
-        {etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
+      <Page
+        side={yan}
+        sideFirst={sekme === "manual"}
+        columnsWhenLow
+        testID="kontrol-sutunlar"
+        head={etkinModul !== null ? <ModulPaneli kimlik={etkinModul} /> : (
           <Tabs value={activeTab} onChange={sekmeSec} testID="kontrol-sekmeler" items={[
             // UX-014 (Y562 karar 9): sekme adı "Hazır ayar (literatür)"; seans MODU değeri / gösterimi "Otomatik" AYNEN (kayıt + geçmiş).
             { key: "automatic", label: t("kontrol.sekme.hazirAyar"), shortLabel: t("kontrol.sekme.hazirAyarKisa"), icon: <BookOpen />, testID: "kontrol-sekme-automatic" },
@@ -1503,6 +1523,7 @@ export function ControlScreen() {
             { key: "aipro", label: t("kontrol.sekme.aiPro"), icon: <Focus />, testID: "kontrol-sekme-aipro" },
           ]} />
         )}
+      >
         {sekme === "automatic" ? hazirAyar : sekme === "manual" ? bobinSatirlari : sekme === "sablon" ? kayitliAyarlar.list : null}
         {sekme === "aipro" ? (
           <AiProPanel
@@ -1607,6 +1628,8 @@ const createStyles = (d: Design) =>
     bare: { gap: d.space.lg },
     inset: { paddingHorizontal: d.layout.pad, paddingVertical: d.space.md },
     wrap: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
+    // Yanındakinin başlığı iki satıra inse de kutular aynı hizada (s. 175); hata yazısı varken üstten hizalı.
+    boxesLevel: { alignItems: "flex-end" },
     quarter: { flexGrow: 1, flexBasis: "22%", minWidth: 110 },
     halfWidth: { flexGrow: 1, flexBasis: "45%", minWidth: 110 },
     target: {
@@ -1614,19 +1637,22 @@ const createStyles = (d: Design) =>
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: d.space.xs,
-      paddingHorizontal: d.space.sm,
+      paddingHorizontal: d.phone ? d.space.xs : d.space.sm,
       borderWidth: 1,
       borderColor: colors.controlLine,
       borderRadius: radius.control,
     },
     targetSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-    targetText: { color: colors.text, fontSize: d.type.body, fontWeight: "500", textAlign: "center" },
+    // Telefonda "Enflamasyon Azaltma" tek satıra sığsın (tasarım s. 141).
+    targetText: { color: colors.text, fontSize: d.phone ? d.type.body - 1 : d.type.body, fontWeight: "500", textAlign: "center" },
     fieldError: { marginTop: d.space.xs, color: colors.dangerText, fontSize: d.type.small },
     coilLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     linkLine: { flexDirection: "row" },
     start: { flexGrow: 1, flexShrink: 1, width: "100%", gap: d.space.md },
     action: { width: "100%", gap: d.space.sm - 2 },
-    noteActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    // Telefonda uzun düğme yazısı ikinci satıra iner; kapatma düğmesi kartın içinde kalır.
+    noteActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, flexShrink: 1, maxWidth: "100%" },
+    noteOpen: { flexShrink: 1 },
     subject: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
     subjectName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
   });

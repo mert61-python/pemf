@@ -264,7 +264,7 @@
       <li><b>Senaryo no</b> ve tam adımlar — kaçıncı denemede oldu, her seferinde mi?</li>
       <li><b>Ne bekliyordun / ne oldu</b> — ikisi de yazılı olsun</li>
       <li><b>Ekran görüntüsü veya video</b> — 2026-08-17 hatası tek ekran görüntüsüyle çözüldü</li>
-      <li><b>Sürümler</b> — client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü)</li>
+      <li><b>Sürümler</b> — client, mobil (telefonun Ayarlar → Uygulamalar → PEMF Vet Mobil), backend (Ana Ekran → Ayrıntı → Sistem Bilgileri → Yazılım Sürümü)</li>
       <li><b>Ortam</b> — hangi ağ, hangi telefon/Android sürümü, donanım bağlı mıydı</li>
       <li><b>Log</b> — client log dosyası, <code>adb logcat</code> (mobil), backend konsolu</li>
     </ul>
@@ -344,12 +344,12 @@
           ["3.7", "Bilgisayarda birden fazla ağ arayüzü açıkken (Ethernet + Wi-Fi + hotspot)", "Cihaz yine bulunur (çok-homed multicast)"],
           ["3.8", "Backend'i kapat, mobili kullanmayı dene", "Anlaşılır hata; sonsuz dönen çark yok"],
           ["3.9", "Çok yavaş ağ (throttle) altında liste/geçmiş aç", "Zaman aşımı mesajı gelir; ekran donmaz"],
-          ["3.10", "<b>İnterneti kes, uygulamayı açık bırak</b>", "Ana ekranda \"İnternet yok — uzaktan erişim kapalı\" rozeti <b>çıkar</b>; cihaz ağı/donanım <b>kırmızı olmaz</b>"],
-          ["3.11", "3.10'un devamı: interneti <b>geri ver</b>, ekranı izle", "Rozet en geç ~1 dk içinde <b>kendiliğinden kaybolur</b>. ⚠️ Kalıyorsa bu 2026-09-12'de düzeltilen donmuş rozet hatasının nüksüdür"],
+          ["3.10", "<b>İnterneti kes, uygulamayı açık bırak</b>", "Ana Ekran › \"Ayrıntı\" altındaki \"İnternet Bağlantısı\" satırı <b>Kapalı</b> olur; cihaz ağı/donanım <b>kırmızı olmaz</b>"],
+          ["3.11", "3.10'un devamı: interneti <b>geri ver</b>, ekranı izle", "Satır en geç ~1 dk içinde <b>kendiliğinden \"Aktif\"e döner</b>. ⚠️ Kapalı kalıyorsa bu 2026-09-12'de düzeltilen donmuş gösterge hatasının nüksüdür"],
           ["3.12", "İnternet KAPALIYKEN \"Sistem Durumu\" kartına bak", "\"İnternet Bağlantısı\" satırı <b>Kapalı</b> der. ⚠️ Yeşil \"Aktif\" diyorsa yalan-yeşil hatası geri gelmiştir"],
           ["3.13", "İnterneti kes ama hotspot açık kalsın", "\"Cihaz Köprüsü\" Aktif kalır — internet yokluğu cihaz ağını düşürmez"],
-          ["3.14", "Uygulamayı internet YOKKEN aç (baştan)", "Rozet doğru (yok) başlar; internet gelince düzelir"],
-          ["3.15", "Uygulamayı internet VARKEN aç (baştan)", "Rozet <b>hiç çıkmaz</b>; yanlış alarm yok"],
+          ["3.14", "Uygulamayı internet YOKKEN aç (baştan)", "\"İnternet Bağlantısı\" satırı <b>Kapalı</b> başlar; internet gelince düzelir"],
+          ["3.15", "Uygulamayı internet VARKEN aç (baştan)", "Satır <b>hiç \"Kapalı\" demez</b>; yanlış alarm yok"],
           ["3.16", "Hotspot'u (PEMF-Gateway) kapat", "\"Cihaz Wi-Fi'si (PEMF-Gateway)\" Kapalı der; başka satırlar bundan etkilenmez"],
           ["3.17", "Backend ile arayüz arasındaki WS bağlantısını kes (backend'i 10 sn durdur)", "Tüm durum satırları \"Bilinmiyor\"a düşer — <b>bayat yeşil kalmaz</b>"],
         ]},

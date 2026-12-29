@@ -2155,6 +2155,13 @@
       "ayarlar.bakim.pwmSifirla"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (s. 70): düğmede yalnız eylem, ad satırda yazar"
+    },
+    {
+     "once": "Cihaza Bağlan",
+     "sonra": [
+      "ayarlar.eslestirme.baglan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -2199,6 +2206,48 @@
       "ayarlar.eslestirmeRehberi.ekranAciklama"
      ],
      "gerekce": "TR DEĞİŞTİ — INC-E-34 (3) G5b5-D1 (R243 E:G5b-5b, Y679): 'Uzaktan Erişim Bağlantısı' bir bölüm değil KART → 'kartında'; INC-E-37 (1) (E:G5b-5c): 'Cihaz Eşleştirme' kodun üstündeki kutu başlığı → 'altında'; bilinçli içerik değişikliği, gerileme değil"
+    },
+    {
+     "once": "Cihazın ekranına bakın",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "PEMF Vet uygulamasında",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "yazar.",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.ekranAciklama"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "Bağlanıyor…",
+     "sonra": [
+      "ayarlar.eslestirme.baglan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "Cihaza Bağlan",
+     "sonra": [
+      "ayarlar.eslestirme.baglan"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "Bir kez eşleştikten sonra bu ekran bir daha çıkmaz — sonraki açılışlarda otomatik bağlanır.",
+     "sonra": [
+      "ayarlar.eslestirmeRehberi.eslesmemis"
+     ],
+     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
     }
    ],
    "not": ""

@@ -17,6 +17,8 @@ export interface SelectedPatient {
   id?: string;
   name?: string;
   species?: string;
+  /** Kayıttaki ırk: seçili hayvanın satırında türün yanında yazar (tasarım s. 22). */
+  breed?: string;
   /** BG2: aynı adlı iki hayvan sahibiyle ayrılır (araştırmada örneğin grubu). */
   owner?: string;
   /** K-b42: kayıttaki yaş (yıl) ve kilo (kg) — belirti formu dolu gelir. */

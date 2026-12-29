@@ -21,6 +21,7 @@ import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { ValueRow } from "@/components/ui/ValueRow";
+import { columnRule } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
 const desktop = { width: 1707, height: 960, shellKind: "sidebar" as const, contentWidth: 1427 };
@@ -67,6 +68,23 @@ describe("Page", () => {
     expect(all()).toEqual(["ana üst", "ana", "yan"]);
     u.rerender(<Page header={header}><Text>ana</Text></Page>);
     expect(all()).toEqual(["ana üst", "ana"]);
+  });
+  it("KRİTİK: alçak pencerede (yan telefon, 880 × 600) yan sütun yalnız isteyen ekranda ve en az 600 px içerikte yanda durur", () => {
+    const at = (extra: object, contentWidth: number, height: number) => {
+      mockWindow.now = { ...desktop, contentWidth, height };
+      const u = render(tree(extra));
+      const row = flat(screen.getByTestId("page").props.style).flexDirection === "row";
+      u.unmount();
+      return row;
+    };
+    const low = { columnsWhenLow: true };
+    expect([at(low, 712, 600), at(low, 712, 390), at(low, 600, 639)]).toEqual([true, true, true]);
+    expect([at({}, 712, 600), at(low, 599, 600), at(low, 712, 640)]).toEqual([false, false, false]);
+    expect([at({}, 820, 900), at(low, 820, 390)]).toEqual([true, true]);
+  });
+  it("geniş ama alçak pencere (1280 × 520) GENİŞ yerleşimdir: alçak pencereye özel kısaltma yalnız dar içerikte uygulanır", () => {
+    expect(columnRule({ contentWidth: 1072, height: 520 })).toEqual({ wide: true, low: false });
+    expect(columnRule({ contentWidth: 712, height: 520 })).toEqual({ wide: false, low: true });
   });
   it("form / ayar sayfası soldan başlar ve 900 px'i geçmez; kimliksiz de çizilir", () => {
     const u = render(<Page width="reading" testID="page"><Text>ana</Text></Page>);

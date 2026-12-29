@@ -108,10 +108,10 @@ function yonBul(balon: Dikdortgen, hedef: Olcum): HedefYonu {
  *  - ACİL DURDUR ile kesişen yer YASAK — her aday yeniden denetlenir (eskiden sabit 56 px'e alınıp bakılmıyordu);
  *  - hedefin ve açık pencerenin düğmelerinin üstü pahalı: örtmeyen yer varken seçilmez;
  *  - ekrandan taşan aday içeri çekilir; hiç uygun yer yoksa `null` → balon çizilmez, şerit ve [Tanıtımdan çık] kalır.
- * Tercih sırası: bilgisayarda hedefin sağı, solu, altı, üstü; dar ekranda altı, üstü; sonra ekranın altı, üstü ve ACİL DURDUR'ların yanı.
+ * Tercih sırası: `ortada` istenirse ekranın ortası (dil sorusu, tasarım s. 76, 125); bilgisayarda hedefin sağı, solu, altı, üstü; dar ekranda altı, üstü; sonra ekranın altı, üstü ve ACİL DURDUR'ların yanı.
  */
 export function balonYerlestir(
-  ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[], kacin: Dikdortgen[], balon: Boyut, dar: boolean,
+  ekran: Dikdortgen, hedef: Olcum, acilDurdurlar: Olcum[], kacin: Dikdortgen[], balon: Boyut, dar: boolean, ortada = false,
 ): { x: number; y: number; yon: HedefYonu } | null {
   const enSag = ekran.x + ekran.w - BALON_BOSLUGU - balon.w;
   const enAlt = ekran.y + ekran.h - BALON_BOSLUGU - balon.h;
@@ -121,7 +121,7 @@ export function balonYerlestir(
   const orta = ekran.x + (ekran.w - balon.w) / 2;
   const uzak = DELIK_PAYI + BALON_BOSLUGU;
   const acil = acilDurdurlar.filter((a): a is Dikdortgen => !!a);
-  const adaylar: [number, number][] = [];
+  const adaylar: [number, number][] = ortada ? [[orta, ekran.y + (ekran.h - balon.h) / 2]] : [];
   if (hedef) {
     const hx = hedef.x + hedef.w / 2 - balon.w / 2;
     const hy = hedef.y + hedef.h / 2 - balon.h / 2;

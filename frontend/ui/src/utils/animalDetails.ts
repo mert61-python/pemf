@@ -22,7 +22,7 @@ function weightText(t: TFunction, weight: string | null | undefined): string {
   return t("hasta.kart.agirlikKg", { kg: Number.isFinite(kg) ? decimal(kg) : raw });
 }
 
-/** Seçili hayvanın adının yanındaki satır: "Kedi · 5,1 kg · 9 yıl". Yazılmamış alan atlanır. */
-export function animalDetails(t: TFunction, animal: { species?: string | null; weight?: string | null; age?: string | null }): string {
-  return [speciesLabel(t, animal.species), weightText(t, animal.weight), ageText(t, animal.age)].filter(Boolean).join(" · ");
+/** Seçili hayvanın adının yanındaki satır: "Kedi · Tekir · 5,1 kg · 9 yıl" (tasarım s. 22). Yazılmamış alan atlanır. */
+export function animalDetails(t: TFunction, animal: { species?: string | null; breed?: string | null; weight?: string | null; age?: string | null }): string {
+  return [speciesLabel(t, animal.species), (animal.breed ?? "").trim(), weightText(t, animal.weight), ageText(t, animal.age)].filter(Boolean).join(" · ");
 }

@@ -9,6 +9,7 @@ sekmesindeki kullanıcı düğmeyi göremez). Adlar arayüz kataloğundan okunur
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -98,7 +99,10 @@ def test_INCB36_ODAK_iletileri_MANUEL_sekmesini_soyler(dil):
 def test_INCB36_surus_kipi_secicisi_YALNIZ_manuel_sekmesinde_cizilir():
     ekran = (KOK / "frontend/ui/src/screens/ControlScreen.tsx").read_text(encoding="utf-8")
     assert ekran.count("<SurusKipiSecici") == 1
-    once = ekran[: ekran.index("<SurusKipiSecici")]
-    assert once.rindex('activeTab === "manual"') > once.rindex('activeTab === "automatic"'), (
-        "⚡ Sürüş Kipi Manuel sekmesinden taşındı — ODAK iletilerindeki sekme adı da değişmeli"
+    # Onaylı tasarım (s. 25): seçici "Toplu Uygulama" panelinde; panel YALNIZ Manuel sekmesinin yan sütununda çizilir.
+    panel = ekran.index("const topluPaneli = ")
+    yan = ekran.index("const manuelYani = ")
+    assert panel < ekran.index("<SurusKipiSecici") < yan and len(re.findall(r"\btopluPaneli\b", ekran)) == 2, (
+        "Sürüş Kipi Manuel sekmesinden taşındı — ODAK iletilerindeki sekme adı da değişmeli"
     )
+    assert re.search(r'sekme === "manual" \? manuelYani\b', ekran) and len(re.findall(r"\bmanuelYani\b", ekran)) == 2

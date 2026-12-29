@@ -36,6 +36,10 @@ it("bilgisayarda düğmeler başlıkta, kapat düğmesi yok; kutu ekrandan taşm
   expect(u.queryByLabelText("Kapat")).toBeNull();
   expect(card(u).maxWidth).toBeLessThanOrEqual(1280);
   expect(card(u).maxHeight).toBeLessThan(800);
+  // Bildirimler (s. 71): liste boşken de sağ sütun genişliğinde; düğmesiz menü adları kadar yer kaplar.
+  expect(card(u).width).toBe(card(u).maxWidth);
+  const plain = render(<MenuPopup visible onClose={jest.fn()} title="Profil" testID="menu"><Text>Hesap</Text></MenuPopup>);
+  expect(card(plain).width).toBeUndefined();
 });
 
 it("KRİTİK: telefonda yaprak tam ende ve kapat düğmeli; ACİL DURDUR'un yeri altta ayrılır", () => {
@@ -57,7 +61,7 @@ it("satır: seçili, kapalı, etkin rota ve uzun ad ekran okuyucuya doğru söyl
     <>
       <MenuItem label="Hastalar" icon={Settings} onPress={bas} selectable selected current testID="a" />
       <MenuItem label="Tanıtımlar · seans sürüyor" icon={Bell} onPress={bas} disabled testID="b" />
-      <MenuItem label="E-posta hesapları · cok.uzun@klinik.com" icon={Bell} onPress={bas} singleLine accessibilityLabel="E-posta hesapları" testID="c" />
+      <MenuItem label="E-posta hesapları · cok.uzun@klinik.com" icon={Bell} onPress={bas} accessibilityLabel="E-posta hesapları" testID="c" />
     </>,
   );
   expect(u.getByTestId("a").props.accessibilityState).toMatchObject({ selected: true });
@@ -65,5 +69,5 @@ it("satır: seçili, kapalı, etkin rota ve uzun ad ekran okuyucuya doğru söyl
   expect(u.getByTestId("b").props.accessibilityState).toMatchObject({ disabled: true });
   expect(u.getByTestId("b").props.onPress ?? null).toBeNull(); // kapalı satır dokunuş almaz
   expect(u.getByTestId("c").props.accessibilityLabel).toBe("E-posta hesapları");
-  expect(u.getByText(/cok\.uzun/).props.numberOfLines).toBe(1);
+  expect(u.getByText(/cok\.uzun/).props.numberOfLines).toBeUndefined(); // uzun e-posta ve açık hesap sayısı kesilmez, alt satıra iner
 });

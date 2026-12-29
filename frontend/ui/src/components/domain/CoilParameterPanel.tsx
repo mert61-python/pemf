@@ -353,7 +353,8 @@ export function CoilParameterPanel({
     </View>
   ) : running ? (
     /* "ÖLÇÜLMÜYOR" İLE "SERİN" AYRILIR: ölçülmeyen bobinde kısa çizgi, sesli okumada "ölçüm yok, otomatik termal durdurma uygulanmaz".
-       Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). */
+       Hangi bobinin ölçtüğü numaradan TAHMİN edilmez: tek kaynak `measuredFields` (backend, gelen telemetriden). Karttan sürülen bobinler
+       (`live_state.STM_COIL_IDS`) sıcaklık bildirmez; buraya bobin SAYISI yazılmaz, bayatlar. */
     <View accessible accessibilityLabel={t("kontrol.panel.sicaklikOlcumuYok")}><Text style={[s.quiet, s.number]}>-</Text></View>
   ) : null;
 
@@ -435,11 +436,11 @@ export function CoilParameterPanel({
      DURDURMA ASLA KİLİTLENMEZ (D1.82 · Y47): telemetri kaybında bobin "çalışmıyor" görünse de, kendi START isteği uçuştayken de basılır;
      durdurma komutu idempotenttir. Boştayken küçük simge, çalışırken adıyla. */
   const dugmeler = (
-    <View style={s.actions}>
+    <View style={[s.actions, !running && s.actionsIdle]}>
       {usesBulkValues ? null : (
         <Button
           variant="secondary"
-          icon={running ? <RefreshCw /> : <Play />}
+          icon={d.phone ? undefined : running ? <RefreshCw /> : <Play />}
           label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
           accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
           accessibilityHint={disabled ? kilitNedeni : undefined}
@@ -543,7 +544,8 @@ function Reading({ label, value }: { label: string; value: string }): ReactNode 
 const createStyles = (d: Design) =>
   StyleSheet.create({
     panel: { gap: d.space.sm, paddingVertical: d.space.sm, paddingHorizontal: d.layout.pad },
-    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
+    // Telefonda numara + değerler + düğmeler tek satır (tasarım s. 144); büyük yazıda düğmeler alta iner.
+    row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.phone ? d.space.sm : d.space.md },
     grow: { flexGrow: 1, flexShrink: 1, flexBasis: d.phone ? 90 : 110, minWidth: 0 },
     quiet: { color: colors.textSecondary, fontSize: d.type.small },
     number: { fontVariant: ["tabular-nums"] },
@@ -552,7 +554,7 @@ const createStyles = (d: Design) =>
     head: { color: colors.textSecondary, fontSize: d.type.small, fontWeight: "500" },
     headBox: { width: d.control.main },
     box: {
-      width: d.control.main,
+      width: d.phone ? d.control.min : d.control.main,
       minHeight: d.control.min,
       alignItems: "center",
       justifyContent: "center",
@@ -568,7 +570,7 @@ const createStyles = (d: Design) =>
     dotRunning: { backgroundColor: colors.accent, borderColor: colors.accent },
     dotMissing: { borderColor: colors.warn },
     temperature: { flexDirection: "row", alignItems: "center", gap: d.space.xs },
-    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    summary: { flexGrow: 1, flexShrink: 1, flexBasis: 100, minWidth: 0, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.xs : d.space.sm },
     summaryText: { color: colors.text, fontSize: d.type.body },
     readings: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg, rowGap: d.space.xs },
     reading: { flexDirection: "row", alignItems: "baseline", gap: d.space.xs },
@@ -580,6 +582,8 @@ const createStyles = (d: Design) =>
     fields: { flexDirection: "row", flexWrap: "wrap", gap: d.space.md },
     field: { flexGrow: 1, flexBasis: d.phone ? "40%" : 110 },
     actions: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minWidth: d.phone ? 0 : 160 },
+    // Telefonda durdurma simgesi panelin kenarına yaslanır: "100 Hz · 20 dk" tek satıra sığar.
+    actionsIdle: d.phone ? { marginRight: -d.space.md } : {},
     message: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     messageIcon: { width: d.type.body },
     messageText: { flex: 1, color: colors.dangerText, fontSize: d.type.small },

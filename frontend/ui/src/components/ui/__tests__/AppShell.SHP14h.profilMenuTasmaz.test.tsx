@@ -51,7 +51,7 @@ jest.mock("@/context/OperatorContext", () => ({
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { spacing } from "@/theme/tokens";
 
@@ -75,5 +75,10 @@ describe("SHP-14 h — profil menüsü ekran dışına taşmaz", () => {
     const kart = StyleSheet.flatten(u.getByTestId("profil-menu-kart").props.style) as { maxWidth?: number; minWidth?: number };
     expect(kart.maxWidth).toBeLessThanOrEqual(360); // telefonda ekranın eninde yaprak
     expect(Number(kart.minWidth)).toBeLessThanOrEqual(Number(kart.maxWidth));
+  });
+  it("menüdeki hesap satırı uzun e-postayı KESMEZ, alt satıra indirir (başlıktaki çip tek satır kalır: TE-14 g)", () => {
+    const u = ciz();
+    fireEvent.press(u.getByLabelText("Profil değiştir"));
+    expect(within(u.getByTestId("operator-cipi")).getByText("aygun.ornek@klinik-ornek.com").props.numberOfLines).toBeUndefined();
   });
 });

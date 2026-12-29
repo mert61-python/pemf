@@ -51,8 +51,9 @@ export const terimler = (t: TFunction) => ({
 
 export type Kip = "veterinarian" | "researcher" | "pet_owner";
 
-/** `full`: ad ya da e-posta · `account`: "Hesap" · `icon`: yalnız simge · `row`: menü satırı (telefon). Sesli okuma hepsinde aynı. */
-export type OperatorChip = "full" | "account" | "icon" | "row";
+/** `full`: ad ya da e-posta · `account`: "Hesap" · `icon`: yalnız simge · `row`: menü satırı (uzun e-posta alt satıra iner) ·
+ * `line`: telefon başlığının altındaki satır (tek satır; TE-14 g). Sesli okuma hepsinde aynı. */
+export type OperatorChip = "full" | "account" | "icon" | "row" | "line";
 
 export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   chip?: OperatorChip;
@@ -170,17 +171,18 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     if (benimKaydim) setAd(benimKaydim.display_name);
   };
   const hesaplariAc = () => { kapat(); onBaskaHesap?.(); };
+  const wide = chip === "row" || chip === "line";
   const rakam = (v: string) => v.replace(/\D/g, "").slice(0, PIN_UZUNLUK);
 
   return (
     <>
-      <Pressable style={chip === "row" ? s.row : s.chip} testID="operator-cipi" onPress={() => setAcik(true)}
+      <Pressable style={wide ? s.row : s.chip} testID="operator-cipi" onPress={() => setAcik(true)}
         accessibilityRole="button"
         accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { display_name: active.display_name })
           : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : t("hesap.operator.operatorSecEtiketi")}>
         <User color={renk} size={s.icon.width} />
         {chip === "icon" ? null : (
-          <Text style={[chip === "row" ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={1}>
+          <Text style={[wide ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={chip === "row" ? undefined : 1}>
             {chip === "account" ? t("hesap.operator.hesap") : etiket}
           </Text>
         )}
@@ -289,7 +291,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
 const createStyles = (d: Design) =>
   StyleSheet.create({
     // K6 (koordinatör 22-12, E:G5b-5): çip başlıktaki öteki dokunulabilirler gibi en az dokunma hedefi.
-    chip: { flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, minWidth: d.control.min, minHeight: d.control.min, maxWidth: d.layout.side / 2, paddingHorizontal: d.space.sm, borderRadius: radius.control },
+    chip: { flexShrink: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, minWidth: d.control.min, minHeight: d.control.min, maxWidth: d.layout.side * 0.65, paddingHorizontal: d.space.sm, borderRadius: radius.control },
     icon: { width: d.control.icon },
     chipText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small + 1 },
     chipWarn: { color: colors.warn },

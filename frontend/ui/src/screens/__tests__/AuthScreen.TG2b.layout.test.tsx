@@ -61,8 +61,15 @@ it("KRİTİK: iki kutu da boşken basınca iki neden kendi kutusunun altında ya
   expect(mockSignIn).not.toHaveBeenCalled();
 });
 
+it("yalnız şifre boşsa yalnız o kutu işaretlenir", async () => {
+  const u = render(<AuthScreen />);
+  await type(u, "E-posta adresi", "a@ornek.com");
+  await press(u, "Giriş Yap");
+  expect(invalid(u)).toEqual(["Şifre"]);
+});
+
 it.each([
-  ["e-posta / şifre uyuşmadı → şifre kutusunun altında", { ok: false, error: "E-posta veya şifre hatalı.", wrongCredentials: true }, "E-posta veya şifre hatalı.", ["Şifre"]],
+  ["e-posta / şifre uyuşmadı → iki kutu da işaretli, neden şifre kutusunun altında (s. 129)", { ok: false, error: "E-posta veya şifre hatalı.", wrongCredentials: true }, "E-posta veya şifre hatalı.", ["E-posta adresi", "Şifre"]],
   ["sunucuya ulaşılamadı → kutular suçlanmaz", { ok: false, error: "Sunucuya ulaşılamadı." }, "Sunucuya ulaşılamadı.", []],
   ["nedeni bilinmiyor → genel ileti", { ok: false }, "Giriş başarısız.", []],
 ])("KRİTİK: %s", async (_name, answer, text, boxes) => {
@@ -126,6 +133,26 @@ it("kayıt: sunucunun nedeni bilinmeyen yanıtı da söylenir", async () => {
   for (const [label, v] of [["Ad", "Ayşe"], ["Soyad", "Kaya"], ["E-posta adresi", "a@ornek.com"], ["Şifre", "Parola123"], ["Şifre tekrar", "Parola123"]]) await type(u, label, v);
   await press(u, "Hesap Oluştur");
   expect(u.getByText("Kayıt başarısız.")).toBeTruthy();
+});
+
+it("kayıt başlığı dar telefonda ortadan bölünmez: yer kalmazsa giriş bağlantısı alt satıra iner", async () => {
+  const u = render(<AuthScreen />);
+  await press(u, "Kayıt ol");
+  const heading = u.getByRole("header", { name: "Hesap Oluştur" });
+  const style = StyleSheet.flatten(heading.props.style) as ViewStyle;
+  // Sıfırdan büyüyen kutu (`flex: 1`) satırı hiç sardırmaz, yazıyı böler.
+  expect([style.flex, style.flexBasis]).toEqual([undefined, undefined]);
+  let row = heading.parent;
+  while (row && (StyleSheet.flatten(row.props.style) as ViewStyle | undefined)?.flexDirection !== "row") row = row.parent;
+  expect((StyleSheet.flatten(row!.props.style) as ViewStyle).flexWrap).toBe("wrap");
+});
+
+it("kayıt: telefonda başlığı iki satıra inen kutu, yanındakiyle aynı hizada durur", async () => {
+  const u = render(<AuthScreen />);
+  await press(u, "Kayıt ol");
+  let row = u.getByLabelText("Cep telefonu — opsiyonel").parent;
+  while (row && (StyleSheet.flatten(row.props.style) as ViewStyle | undefined)?.flexWrap !== "wrap") row = row.parent;
+  expect((StyleSheet.flatten(row!.props.style) as ViewStyle).alignItems).toBe("flex-end");
 });
 
 it.each([["Giriş", () => <AuthScreen />], ["Karşılama", () => <WelcomeScreen />]])("KRİTİK: %s — ACİL DURDUR belirince sayfanın sonu onun üstünde kalır", (_name, element) => {

@@ -5,6 +5,7 @@
  *   <Page>…paneller…</Page>                                 // tek sütun, en çok 1640 px
  *   <Page side={<ResultPanel … />}>…</Page>                 // sağda 440 px sütun; yer yoksa altta tek sütun
  *   <Page width="reading">…</Page>                          // form / ayar: satırlar 900 px'i geçmez
+ *   <Page head={<Tabs … />} side={…} sideFirst>…</Page>     // sekmeler: genişte içeriğin üstünde, tek sütunda hep en üstte
  *
  *   <Page side={…} stickySide>…uzun liste…</Page>           // liste kayarken sağ sütun ekranda kalır (web)
  *   <Page header={<ListToolbar … />} side={…}>…</Page>      // araç satırı iki sütunun üstünde, tam genişlikte (s. 35, 40)
@@ -15,11 +16,13 @@ import { ReactNode } from "react";
 import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
+import { columnRule, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
 export interface PageProps {
   children: ReactNode;
+  /** İçeriğin başı (sekmeler): tek sütunda, üste alınan yan sütunun da ÜSTÜNDE; genişte ana sütunun başında. */
+  head?: ReactNode;
   /** İki sütunun da üstünde duran bölüm (sekmeler, arama, süzgeçler): sağ sütun onun altından başlar. */
   header?: ReactNode;
   /** Sağ sütun: sonuç, ne yapılacağı, sağda açılan form. Açılıp kapanınca soldaki içerik yeniden kurulmaz. */
@@ -29,13 +32,16 @@ export interface PageProps {
   /** Solda uzun liste varsa: basılan satırın bilgisi, liste aşağı kaydırılmışken de görünsün. Sığmayan sütun kendi içinde kayar. */
   stickySide?: boolean;
   width?: "full" | "reading";
+  /** Alçak pencerede (yan çevrik telefon) yan sütun daha dar yerde de yanda durur; iki sütunu dar ekrana göre kurulmuş ekranlar verir. */
+  columnsWhenLow?: boolean;
   testID?: string;
 }
 
-export function Page({ children, header, side, sideFirst, stickySide, width = "full", testID }: PageProps) {
+export function Page({ children, head, header, side, sideFirst, stickySide, width = "full", columnsWhenLow, testID }: PageProps) {
   const s = useDesignStyles(createStyles);
-  const { contentWidth } = useResponsive();
-  const beside = !!side && contentWidth >= SIDE_BY_SIDE_MIN;
+  const rule = columnRule(useResponsive());
+  const wide = rule.wide || (!!columnsWhenLow && rule.low);
+  const beside = wide && !!side;
   const sticky = beside && stickySide && Platform.OS === "web";
   const reading = !side && width === "reading" && s.reading;
   const aside = side ? (
@@ -46,8 +52,9 @@ export function Page({ children, header, side, sideFirst, stickySide, width = "f
   // Ağaç her durumda aynı: yan sütun gelip gidince (sekme değişti, pencere daraldı) içerik yeniden kurulmaz, yazılan kaybolmaz.
   const columns = (
     <>
+      {wide ? null : head}
       {!beside && sideFirst ? aside : null}
-      <View style={beside ? s.main : s.stacked}>{children}</View>
+      <View style={beside ? s.main : s.stacked}>{wide ? head : null}{children}</View>
       {beside || !sideFirst ? aside : null}
     </>
   );

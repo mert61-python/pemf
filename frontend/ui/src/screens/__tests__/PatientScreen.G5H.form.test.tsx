@@ -275,7 +275,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
     await openPatient(u, "Yavru");
     fireEvent.press(u.getByLabelText(i18n.t("hasta.liste.seansBaslatEtiketi", { name: "Yavru" })));
-    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", owner: "Ayşe", age: "0.33", weight: "4" });
+    expect(mockSecHasta).toHaveBeenCalledWith({ id: "h1", name: "Yavru", species: "Kedi", breed: "Tekir", owner: "Ayşe", age: "0.33", weight: "4" });
     expect(mockNavigate).toHaveBeenCalledWith("control");
   });
 

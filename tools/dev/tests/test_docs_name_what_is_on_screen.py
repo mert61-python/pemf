@@ -25,6 +25,9 @@ def _row(text: str, number: str) -> str:
 def test_field_checklist_uses_the_labels_on_screen():
     md, html = _read("docs/SAHA-TEST-LISTESI.md"), _read("docs/saha-test-listesi.html")
     hotspot = iy.katalog("arayuz")["ayarlar.sistemDurumu.kablosuzBaglanti"]
+    internet = iy.katalog("arayuz")["ayarlar.sistemDurumu.internetBaglantisi"]
+    details = iy.katalog("arayuz")["ana.cihaz.ayrintiGoster"]
+    assert f'"{details}" altındaki "{internet}"' in _row(md, "3.10") and "uzaktan erişim kapalı" not in md + html
     band = iy.katalog("arayuz")["bant.surumFarki.baslik"].split(":")[0]
     launcher = iy.katalog("launcher")
     assert f'"{hotspot}"' in _row(md, "3.16") and "Kablosuz Bağlantı" not in md

@@ -177,7 +177,7 @@ export function DashboardScreen() {
     };
   }, [wsConnected, ayrintiAcik]);
   const estopTeyitsiz = snapshot.estopTeyit?.teyitli === false && snapshot.estopTeyit?.calisiyordu !== false;
-  const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), veriGeldi: haveRealData };
+  const cihazDurumu = { wsConnected: cihazBagli, donanim: donanimRozetDurumu(snapshot), kart: snapshot.stm, veriGeldi: haveRealData };
   // BG80 · TG 9: kart takılı değilken yeşil "CANLI" ve öne çıkan "Yeni seans" yok (karar her çizimde canlı durumdan — kart takılınca döner).
   const kartYok = cihazYok(cihazDurumu);
   const ozetHam = cihazOzeti(t, {
@@ -493,7 +493,7 @@ export function DashboardScreen() {
 
       {/* Tasarım s. 9: solda cihaz ve sıradaki iş, sağda kişinin kayıtları. Ayrıntı açıkken bobin tablosu + sistem bilgileri (s. 11); cihaz
           çalışırken önce hangi bobinin enerjili olduğu okunur, cihaz satırı onun altındadır (s. 12). */}
-      <Page side={bosta || seansIzleniyor || ayrintiAcik ? yanSutun : undefined} testID={bosta ? "ana-is-kartlari" : "ana-izleme"}>
+      <Page side={bosta || seansIzleniyor || ayrintiAcik ? yanSutun : undefined} columnsWhenLow={!ayrintiAcik} testID={bosta ? "ana-is-kartlari" : "ana-izleme"}>
         {hardwareRunning && ayrintiAcik ? null : cihazPaneli}
         {ayrinti}
         {hardwareRunning && ayrintiAcik ? cihazPaneli : null}

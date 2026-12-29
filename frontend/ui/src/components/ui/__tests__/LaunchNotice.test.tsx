@@ -38,6 +38,20 @@ it("telefonda (s. 146) tek satır: açıklama ancak bölüm açılınca, ertelem
   expect([u.queryByText("Açıklama"), u.queryByText("İçerik")]).not.toContain(null);
 });
 
+it("KRİTİK: 320 px'te ve büyük yazıda sözcük ortadan bölünmez: yazıya yer kalmazsa düğmeler alta iner", () => {
+  const words = (px: number, fontScale: number) => {
+    jest.spyOn(jest.requireActual("react-native"), "useWindowDimensions").mockReturnValue({ width: px, height: 700, scale: 1, fontScale });
+    const u = render(notice());
+    const line = StyleSheet.flatten((u.getByTestId("notice").children[0] as unknown as { props: { style: object } }).props.style) as { flexWrap?: string };
+    const main = StyleSheet.flatten(u.getByText("Başlık").parent!.parent!.parent!.parent!.props.style) as { minWidth: number };
+    u.unmount();
+    return [line.flexWrap, main.minWidth];
+  };
+  expect(words(390, 1)).toEqual(["wrap", 160]);
+  expect(words(390, 1.3)).toEqual(["wrap", 208]);
+  expect(words(320, 2)[1]).toBeLessThan(320 - 2 * 14); // satırdan geniş istenirse taşardı
+});
+
 it("satır açılıp kapanan bölümü duyurur; açıkken tam genişlik alır", () => {
   width(1440);
   const toggle = jest.fn();

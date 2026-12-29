@@ -21,6 +21,7 @@ const mockCharts: Chart[] = [];
 jest.mock("@/components/visual/RealtimeChart", () => ({ RealtimeChart: (p: Chart) => { mockCharts.push(p); return null; } }));
 
 import React from "react";
+import { StyleSheet } from "react-native";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { SensorMonitorScreen } from "@/screens/SensorMonitorScreen";
 
@@ -80,6 +81,13 @@ it("kabin çizgisi kapatılınca alan grafiği boş durmaz, kalkar", async () =>
   const u = await open([CABIN, coil(1, ["objectTemp"])]);
   await act(async () => void fireEvent.press(u.getByLabelText("Kabin sensörü grafiğini göster/gizle")));
   expect(["magneticMt", "objectTemp"].map((f) => u.queryAllByTestId(`sensor-chart-${f}`).length)).toEqual([0, 1]);
+});
+
+it("süren bobinin frekansı ve duty'si satırın altında, tablonun tam eninde: dar ad sütununda üç satıra bölünmez", async () => {
+  const u = await open([{ ...coil(1, ["objectTemp"]), running: true, frequencyHz: 100, dutyCycle: 25 }], true);
+  const row = within(u.getByTestId("sensor-serit-1"));
+  const line = (text: string) => { let n = row.getByText(text).parent; while (n && (StyleSheet.flatten(n.props.style) as { flexDirection?: string } | undefined)?.flexDirection !== "row" && n.props.testID !== "sensor-serit-1") n = n.parent; return n!.props.testID; };
+  expect([line("Bobin 1"), line("100 Hz · %25")]).toEqual([undefined, "sensor-serit-1"]);
 });
 
 it("sürükleme ipucu yalnız fare varken", async () => {

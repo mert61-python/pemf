@@ -62,7 +62,7 @@ describe("eşleştirme rehberi", () => {
   it("KRITIK: KOD girişi yolu vardır", async () => {
     const u = await setup();
     expect(u.getByLabelText("Eşleştirme kodu")).toBeTruthy();
-    expect(u.getByText("Cihaza Bağlan")).toBeTruthy();
+    expect(u.getByText("Bağlan")).toBeTruthy();
   });
 
   it("kodun cihazda NEREDE olduğunu söyler", async () => {
@@ -74,7 +74,7 @@ describe("eşleştirme rehberi", () => {
 
   it("kod boşken bağlanma denenmez", async () => {
     const u = await setup();
-    fireEvent.press(u.getByText("Cihaza Bağlan"));
+    fireEvent.press(u.getByText("Bağlan"));
     expect(mockCihazaBaglan).not.toHaveBeenCalled();
   });
 
@@ -82,7 +82,7 @@ describe("eşleştirme rehberi", () => {
     mockCihazaBaglan.mockResolvedValue({ durum: "ok", url: "https://x", deviceId: "1" });
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
-    fireEvent.press(u.getByText("Cihaza Bağlan"));
+    fireEvent.press(u.getByText("Bağlan"));
     await waitFor(() => expect(mockReconnect).toHaveBeenCalled());
     expect(u.onClose).toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("eşleştirme rehberi", () => {
     mockCihazaBaglan.mockResolvedValue({ durum: "adres_yok" });
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
-    fireEvent.press(u.getByText("Cihaza Bağlan"));
+    fireEvent.press(u.getByText("Bağlan"));
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
     expect(u.onClose).not.toHaveBeenCalled();
   });
@@ -124,7 +124,7 @@ describe("eşleştirme rehberi", () => {
   it("tanı ÇÖKERSE rehber yine de çalışır (kod girişi kaybolmaz)", async () => {
     mockTani.mockRejectedValue(new Error("ağ yok"));
     const u = await setup();
-    await waitFor(() => expect(u.getByText("Cihaza Bağlan")).toBeTruthy());
+    await waitFor(() => expect(u.getByText("Bağlan")).toBeTruthy());
     expect(u.queryByTestId("tani-kutusu")).toBeNull();
   });
 
@@ -156,7 +156,7 @@ describe("Y42 — rehberde kod reddi", () => {
     mockCihazaBaglan.mockResolvedValue({ durum: "kod_reddedildi" });
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
-    fireEvent.press(u.getByText("Cihaza Bağlan"));
+    fireEvent.press(u.getByText("Bağlan"));
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith("mesaj", "error"));
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: false });
   });
@@ -166,7 +166,7 @@ describe("Y42 — rehberde kod reddi", () => {
     mockCihazaBaglan.mockResolvedValue({ durum: "kod_reddedildi" });
     const u = await setup();
     fireEvent.changeText(u.getByLabelText("Eşleştirme kodu"), "MVPDDN");
-    fireEvent.press(u.getByText("Cihaza Bağlan"));
+    fireEvent.press(u.getByText("Bağlan"));
     await waitFor(() => expect(mockToast).toHaveBeenCalled());
     expect(mockMesaj).toHaveBeenCalledWith({ durum: "kod_reddedildi" }, { oncekiCihazaBagli: true });
   });

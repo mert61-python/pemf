@@ -99,3 +99,13 @@ describe("KP-7 C · Y295 bildirim saati", () => {
     }
   });
 });
+
+it("kimliği, saati ya da bilinen düzeyi olmayan bildirimler de tek tek çizilir (anahtar çakışmaz, ekran çökmez)", () => {
+  const hata = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  mockBildirimler = [{ message: "Birinci bildirim", level: "info" }, { message: "İkinci bildirim", level: "yeni-duzey" }];
+  const u = render(<NotificationCenter />);
+  expect(u.getByText("Birinci bildirim")).toBeTruthy();
+  expect(u.getByText("İkinci bildirim")).toBeTruthy();
+  expect(hata).not.toHaveBeenCalled(); // aynı anahtarlı iki satırda React uyarır
+  hata.mockRestore();
+});

@@ -215,10 +215,7 @@ function CoilRow({ coil: c, points, showTemperature, showCurrent }: { coil: Coil
   return (
     <View style={s.row} testID={`sensor-serit-${c.id}`}>
       <View style={s.rowLine}>
-        <View style={s.rowName}>
-          <Text style={s.name}>{t("kontrol.bobin.baslik", { id: c.id })}</Text>
-          {details ? <Text style={s.details}>{details}</Text> : null}
-        </View>
+        <Text style={[s.name, s.rowName]}>{t("kontrol.bobin.baslik", { id: c.id })}</Text>
         {/* ⚠️ ÇALIŞAN (enerjili) bobin bağlantısı düşse de "çalışıyor" der: "bağlı değil" diye boşta sanılmaz (İG-6.92 KARŞIT). */}
         <Text style={[s.state, c.running ? s.running : c.connected ? null : s.missing]}>
           {c.running ? t("sensor.serit.calisiyor") : c.connected ? t("sensor.serit.hazir") : t("sensor.serit.bagliDegil")}
@@ -230,6 +227,8 @@ function CoilRow({ coil: c, points, showTemperature, showCurrent }: { coil: Coil
           </>
         ) : null}
       </View>
+      {/* Kendi satırında: ad sütununa sığmayıp üçe bölünüyordu. */}
+      {details ? <Text style={s.details}>{details}</Text> : null}
       {unverified ? <Text style={s.warning}>{alanDogrulanamadiMetni()}</Text> : null}
       {unreliable ? <Text style={s.warning}>{akimOlcumuYokMetni()}</Text> : null}
     </View>

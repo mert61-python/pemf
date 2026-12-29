@@ -32,6 +32,15 @@ export const LARGE_SCALE = 1.35;
 
 /** Yan sütun ancak bu kadar içerik genişliği varken yana iner: 1100 px pencere − 232 menü − 2 × 24 kenar. */
 export const SIDE_BY_SIDE_MIN = 820;
+/** Alçak pencerede (yan çevrik telefon, 880 × 600) içerik aşağı değil yana açılır (tasarım s. 161, 162, 169): daha dar yer yeter. */
+const LOW_HEIGHT = 640;
+const SIDE_BY_SIDE_LOW_MIN = 600;
+
+/** `low`: iki sütun yalnız pencere alçak olduğu için mi (geniş yerleşimin sığmayan parçaları çizilmez). */
+export function columnRule({ contentWidth, height }: { contentWidth: number; height: number }): { wide: boolean; low: boolean } {
+  const wide = contentWidth >= SIDE_BY_SIDE_MIN;
+  return { wide, low: !wide && height < LOW_HEIGHT && contentWidth >= SIDE_BY_SIDE_LOW_MIN };
+}
 
 export interface DesignInput {
   /** Telefon düzeni: alt menülü kabuk ya da kısa (yan çevrik) ekran. */

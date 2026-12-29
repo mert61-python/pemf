@@ -8,6 +8,8 @@
  * SAHTE: apiClient.apiPost (ağ sınırı) · pencere / ErrorUtils (platform sınırı; modül YÜKLENİRKEN kurulduğu için izole yüklenir).
  */
 const mockPost = jest.fn((..._a: unknown[]) => Promise.resolve(null));
+// Düğmenin titreşim modülü yüklenirken kendi genel işleyicisini arar; bu dosya yalnız BİZİM kurduğumuz işleyiciyi ölçer.
+jest.mock("expo-haptics", () => ({ impactAsync: async () => undefined, ImpactFeedbackStyle: {} }));
 jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPost(...a) }));
 
 import React, { useState } from "react";

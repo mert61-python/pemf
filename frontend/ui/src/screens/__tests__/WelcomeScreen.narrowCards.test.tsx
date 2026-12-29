@@ -45,3 +45,15 @@ it("bilgisayarda yan yana: üç kart eşit genişlikte ve eşit boyda", () => {
   for (const c of cards) expect(c).toMatchObject({ flex: 1, minWidth: 0, minHeight: cards[0].minHeight });
   expect(cards[0].minHeight).toBeGreaterThanOrEqual(220);
 });
+
+it("bilgisayarda açıklaması uzun kartın adı ötekilerle aynı hizada başlar; 'Aç' kartın dibinde", () => {
+  mockSize = "sahteMasaustu";
+  const u = render(<WelcomeScreen />);
+  const flat = (style: unknown) => StyleSheet.flatten(style as ViewStyle);
+  for (const name of NAMES) {
+    let words = u.getByText(name).parent;
+    while (words && flat(words.props.style)?.flexGrow !== 1) words = words.parent;
+    expect(flat(words?.props.style).justifyContent).toBeUndefined();
+  }
+  for (const open of u.getAllByText("Aç")) expect(flat(open.parent?.parent?.props.style).marginTop).toBe("auto");
+});
