@@ -68,6 +68,20 @@ it("KRİTİK (telefon): PDF ve ayrıntı ⋮ yaprağında, süre ayar satırınd
   expect(screen.queryByTestId("gecmis-diger-menu-7")).toBeNull();
 });
 
+it("GK6 YENİ-A21 / B25 (telefon): uzun durum yazısı daralıp iki satıra iner; baştan kesilmez, ⋮ düğmesini alt satıra itmez", () => {
+  mockWindow = sahteTelefon();
+  draw({}, { ...SESSION, session_status: "emergency_stopped", durdurma_nedeni: "stm_watchdog_uyku" });
+  type Node = { props: { style?: unknown }; parent: Node | null; type: unknown };
+  const css = (n: Node) => (StyleSheet.flatten(n.props.style as never) ?? {}) as Record<string, unknown>;
+  const chain: Record<string, unknown>[] = [];
+  for (let n = screen.getByTestId("gecmis-durum-7") as unknown as Node | null; n && css(n).marginLeft !== "auto"; n = n.parent) if (typeof n.type === "string") chain.push(css(n));
+  expect(chain).toHaveLength(3); // rozet, rozetin yeri, satırdaki kabı: üçü de daralır
+  expect(chain.map((c) => c.flexShrink)).toEqual([1, 1, 1]);
+  let end = screen.getByTestId("gecmis-durum-7") as unknown as Node;
+  while (css(end).marginLeft !== "auto") end = end.parent as Node;
+  expect(css(end).flexWrap).toBe("nowrap");
+});
+
 it("telefonda yalnız ayırt eden başlatma yazar (s. 143): Toplu ve Otomatik satırda yok, okunan etikette var; bobin ayarlı yazar", () => {
   mockWindow = sahteTelefon();
   const u = draw();

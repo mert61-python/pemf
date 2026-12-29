@@ -160,9 +160,9 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
           )}
         </View>
       </Pressable>
-      <View style={s.end}>
+      <View style={[s.end, compact && s.endCompact]}>
         {!compact && x.duration ? <Text style={s.duration} testID={`gecmis-sure-${id}`}>{x.duration}</Text> : null}
-        <View style={compact ? null : s.status}><SessionStatusBadge session={session} icon={!compact} testID={`gecmis-durum-${id}`} /></View>
+        <View style={compact ? s.statusCompact : s.status}><SessionStatusBadge session={session} icon={!compact} testID={`gecmis-durum-${id}`} /></View>
         {/* Tek PDF düğmesi: bilgisayarda kaydeder, telefonda paylaşım sayfasını açar (sahip bildirimi 2026-09-12: ikisi aynı iş). */}
         {choosing || compact ? null : (
           <Button label={t("seans.gecmis.pdf")} accessibilityLabel={t("seans.gecmis.pdfEtiketi")} icon={<FileText />} variant="ghost" size="sm" onPress={onPdf} />
@@ -220,6 +220,9 @@ const createStyles = (d: Design) =>
     dot: { width: d.type.small, flexShrink: 0, textAlign: "center" },
     noteIcon: { width: d.type.small + 2 },
     end: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", marginLeft: "auto", maxWidth: "100%", columnGap: d.phone ? d.space.xs : d.space.sm },
+    /** Dar satırda uzun durum yazısı iki satıra iner; baştan kesilmez, ⋮ düğmesini alt satıra itmez. */
+    endCompact: { flexWrap: "nowrap" },
+    statusCompact: { flexShrink: 1, minWidth: 0 },
     duration: { color: colors.text, fontSize: d.type.body, textAlign: "right", fontVariant: ["tabular-nums"] },
     status: { minWidth: d.type.small * 9.5, flexShrink: 1 },
     moreIcon: { width: d.control.icon },
