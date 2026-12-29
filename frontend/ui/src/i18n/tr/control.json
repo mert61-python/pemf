@@ -121,6 +121,7 @@
     "baglantiYok": "Bağlantı yok",
     "baglantiYokGovde": "Seçili bobinler için aktif bağlantı yok (STM32/WiFi çevrimdışı).",
     "baglantiYokGovdeStm": "Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.",
+    "baslatmaYanitGecikti": "Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız ACİL DURDUR'a basın.",
     "bazilariCevrimdisi": "Bazı bobinler çevrimdışı",
     "bobinAyarlariylaBaslat": "Bobin Ayarlarıyla Başlat",
     "bobinAyarlariylaBaslatIpucu": "Her bobin kendi satırındaki frekans / duty / faz / süre ile; seçili bobinler aynı anda başlar, her bobin kendi süresi dolunca durur.",

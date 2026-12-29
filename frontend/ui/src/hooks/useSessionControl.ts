@@ -401,7 +401,12 @@ export function useSessionControl(): SessionControlResult {
         operator_email: params.operatorEmail ?? "",
         ...(params.operatorName ? { operator_name: params.operatorName } : {}),
         // TE-14 (d): ret gerekçesi YALNIZ çağıranın penceresinde (`lastError()`) — genel "Sunucu Hatası" tostu ikinci kopya olurdu.
-      }, null, { onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; }, gerekceyiCagiranGosterir: true });
+      }, null, {
+        onHttpError: (_s, detail) => { sunucuGerekce = detail || ""; },
+        gerekceyiCagiranGosterir: true,
+        // GK6 YENİ-C17: yanıt gecikse de sunucu isteği almıştır, seans sonradan başlayabilir → "başlatılamadı" denmez.
+        onTimeout: () => { sunucuGerekce = t("kontrol.ekran.baslatmaYanitGecikti"); },
+      });
 
       startUcustaRef.current = false;
       if (startSonrasiDurdurRef.current) {

@@ -3,8 +3,8 @@
  * AYNI ileti İKİ yerde (kırmızı "Sunucu Hatası: …" bildirimi + "Hata" penceresi) ve iç kod "A-05" kullanıcıya görünüyordu. Kök: `apiPost`
  * HTTP ret gerekçesini genel "Sunucu Hatası" tostuyla basıyor, `startSession` aynı gerekçeyi `lastError()`a koyuyor, Kontrol ekranı da
  * onu pencerede gösteriyordu. SÖZLEŞME: `/session/start` ret gerekçesini YALNIZ çağıran (Kontrol penceresi) gösterir — tost YOK; 0 Hz
- * iletileri iç kod taşımaz (TR + EN). KARŞIT: zaman aşımı tostu AYNEN (pencere yalnız "başlatılamadı" der, nedeni tost söyler); başka
- * uçların HTTP ret tostu AYNEN. Sahte yalnız ağ (fetch) + tost köprüsü sınırında; apiClient ve kanca GERÇEK.
+ * iletileri iç kod taşımaz (TR + EN). Zaman aşımı da TEK yerde (pencerede); KARŞIT: başka uçların HTTP ret ve zaman aşımı tostu AYNEN.
+ * Sahte yalnız ağ (fetch) + tost köprüsü sınırında; apiClient ve kanca GERÇEK.
  */
 import { act, renderHook } from "@testing-library/react-native";
 import i18n from "i18next";
@@ -78,12 +78,29 @@ it("TE-14 (d): gerekçesiz 5xx reddi de iki yerde gösterilmez — pencere 'baş
   expect(tostlar).toEqual([]);
 });
 
-it("KARŞIT TE-14 (d): zaman aşımında tost AYNEN (nedeni yalnız tost söyler)", async () => {
-  ag(() => Promise.reject(Object.assign(new Error("abort"), { name: "AbortError" })));
+const noReply = () => Promise.reject(Object.assign(new Error("abort"), { name: "AbortError" }));
+
+it("KRİTİK GK6 YENİ-C17: yanıt gecikince 'başlatılamadı' denmez — seans sonradan başlayabilir, eylem ACİL DURDUR; tek yerde yazar", async () => {
+  ag(noReply);
   const { result } = renderHook(() => useSessionControl());
+  let ok: boolean | undefined;
+  await act(async () => {
+    ok = await result.current.startSession(START);
+  });
+  expect(ok).toBe(false);
+  expect(result.current.lastError()).toBe("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız ACİL DURDUR'a basın.");
+  expect(tostlar).toEqual([]);
+  // Bağlantı hiç kurulamadıysa istek sunucuya gitmemiştir: eski yazı.
+  ag(() => Promise.reject(new TypeError("Failed to fetch")));
   await act(async () => {
     await result.current.startSession(START);
   });
+  expect(result.current.lastError()).toBe(i18n.t("kontrol.ekran.seansBaslatilamadi"));
+});
+
+it("KARŞIT: `onTimeout` vermeyen istekte zaman aşımı tostu AYNEN", async () => {
+  ag(noReply);
+  await apiPost("/coil/batch", {}, null);
   expect(tostlar).toHaveLength(1);
   expect(tostlar[0]).toContain(i18n.t("ortak.hata.zamanAsimiBaslik"));
 });

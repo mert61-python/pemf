@@ -108,6 +108,9 @@ export interface ApiOpts {
    *  girdisi sorunu "Sunucu Hatası" diye başlıyordu. Gerekçe `onHttpError` ile alınır; 402 (jeton), eşleşmemiş ret, zaman aşımı ve
    *  ağ hatası yolları AYNEN. EKLEMELİ: mevcut çağıranlar etkilenmez. */
   gerekceyiCagiranGosterir?: boolean;
+  /** Yalnız `apiPost`: yanıt süresi dolunca çağrılır; verilirse iletiyi ÇAĞIRAN gösterir, genel zaman aşımı tostu çıkmaz. İstek sunucuya
+   *  ulaşmıştır, sonradan yine de işlenebilir (GK6 YENİ-C17: geciken seans başlatma). */
+  onTimeout?: () => void;
   /** GK6 YENİ-2 / YENİ-8: isteğin işi (yalnız `apiPost`) — hata iletisi aynı iş yeniden başlayınca kapanır (`toastBridge.startJob`). */
   job?: string;
   /** Bu istek için zaman aşımı (ms). Verilmezse REQUEST_TIMEOUT_MS (8sn).
@@ -591,7 +594,10 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     // yüzden pop-up göstermiyoruz. Ama zaman aşımında bağlantı VARDIR ve banner çıkmaz → kullanıcı
     // HİÇBİR geri bildirim almadan boş ekranla kalıyordu ("analiz boş döndü" şikâyetinin sebebi:
     // AI ilk çağrısı 8sn sınırını aşıp sessizce iptal ediliyordu). Zaman aşımını AÇIKÇA söyle.
-    if ((error as { name?: string })?.name === "AbortError" && !opts?.silent) {
+    const timedOut = (error as { name?: string })?.name === "AbortError";
+    if (timedOut && opts?.onTimeout) {
+      opts.onTimeout();
+    } else if (timedOut && !opts?.silent) {
       hataGoster(
         i18n.t("ortak.hata.zamanAsimiBaslik"),
         opts?.zamanAsimiMesaji ??
