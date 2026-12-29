@@ -72,6 +72,41 @@ function Restore-CekirdekModeller {
   }
 }
 
+# --- Profil / parca zip'ini `assets/models/` altina ac ------------------------------------------
+# Y791: her profil paketi kendi ekraninin BUTUN modellerini tasir -> ayni dosya iki pakette de olabilir. `Expand-Archive` boyle
+# ikinci pakette "already exists" ile dusuyordu. Icerik AYNIYSA gecilir; FARKLIYSA hicbir sey yazmadan durur (-Force uzerine yazar).
+# Kilit: tools/build/tests/test_Y791_restore_assets_same_model_in_two_packages.py
+function Expand-ModelPaketi {
+  param([string]$ZipYolu, [string]$HedefKok, [string]$Etiket, [switch]$UzerineYaz)
+  Add-Type -AssemblyName System.IO.Compression.FileSystem | Out-Null
+  $kokYolu = [System.IO.Path]::GetFullPath($HedefKok).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+  $arsiv = [System.IO.Compression.ZipFile]::OpenRead($ZipYolu)
+  try {
+    $yazilacak = @()
+    foreach ($girdi in $arsiv.Entries) {
+      $ad = $girdi.FullName.Replace('\', '/')
+      if ($ad.EndsWith('/')) { continue }  # dizin girdisi
+      $hedef = [System.IO.Path]::GetFullPath((Join-Path $HedefKok $ad))
+      if (-not $hedef.StartsWith($kokYolu, [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "[$Etiket] zip girdisi hedef klasorun disina cikiyor: $ad"
+      }
+      if ((Test-Path -LiteralPath $hedef) -and -not $UzerineYaz) {
+        $akis = $girdi.Open()
+        try { $paketteki = (Get-FileHash -InputStream $akis -Algorithm SHA256).Hash } finally { $akis.Dispose() }
+        if ($paketteki -eq (Get-FileHash -LiteralPath $hedef -Algorithm SHA256).Hash) { continue }
+        throw "[$Etiket] $ad diskte FARKLI icerikle var - uzerine yazmak icin -Force verin."
+      }
+      $yazilacak += , @($girdi, $hedef)
+    }
+    foreach ($cift in $yazilacak) {
+      New-Item -ItemType Directory -Force (Split-Path -Parent $cift[1]) | Out-Null
+      [System.IO.Compression.ZipFileExtensions]::ExtractToFile($cift[0], $cift[1], $true)
+    }
+  } finally {
+    $arsiv.Dispose()
+  }
+}
+
 if ($YalnizCekirdek) {
   if (-not $DepsZipYolu) { throw "-YalnizCekirdek icin -DepsZipYolu gerekir (test/offline modu)" }
   Restore-CekirdekModeller -ZipYolu $DepsZipYolu -HedefKok $Kok | Out-Null
@@ -118,7 +153,7 @@ foreach ($p in $Profiller) {
   Write-Host "[$p] sha256 dogrulandi"
 
   # Zip icindeki yollar `ai_models/...` ile basliyor; `assets/models/` altina acilir.
-  Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "assets\models") -Force:$Force
+  Expand-ModelPaketi -ZipYolu $zip -HedefKok (Join-Path $Kok "assets\models") -Etiket $p -UzerineYaz:$Force
   $toplam += $girdi.size
   Remove-Item $zip -Force
 }
@@ -153,7 +188,7 @@ foreach ($p in $Profiller) {
       throw "[$ad] SHA256 UYUSMUYOR (beklenen $($parca.sha256), gelen $sha) - indirme bozuk, kurulum iptal."
     }
     Write-Host "[$ad] sha256 dogrulandi"
-    Expand-Archive -Path $zip -DestinationPath (Join-Path $Kok "assets\models") -Force:$Force
+    Expand-ModelPaketi -ZipYolu $zip -HedefKok (Join-Path $Kok "assets\models") -Etiket $ad -UzerineYaz:$Force
     $toplam += $parca.size
     Remove-Item $zip -Force
     $n++
