@@ -93,7 +93,7 @@ export async function downloadFileWithAuth(
   }
   downloads.set(url, Infinity);
   // GK6 YENİ-8: bu dosyanın önceki denemesinden kalan hata kapanır; yoksa "kaydedildi" iletisi onun altında yutulur.
-  const show: Toast = startJob(`download ${url}`, (m, tur) => toast?.(m, tur));
+  const show: Toast = startJob(`download:${url}`, (m, tur) => toast?.(m, tur));
   let done = false;
   const wait = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;

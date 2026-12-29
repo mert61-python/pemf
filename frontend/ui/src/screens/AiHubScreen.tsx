@@ -1487,11 +1487,11 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
   return (
     <View style={styles.satir}>
       <Button grow variant="secondary" icon={<FileDown />} label={t("ai.disaAktar.csvIndir")} onPress={async () => {
-        const show = startJob(`csv ${dosyaAdi}`, showToast);
+        const show = startJob(`csv:${dosyaAdi}`, showToast);
         if (!(await csvIndir(dosyaAdi, csv()))) show(t("ai.disaAktar.olmadi"), "error");
       }} />
       <Button grow variant="secondary" icon={web ? <Copy /> : <Share2 />} label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
-        const show = startJob(`copy ${dosyaAdi}`, showToast);
+        const show = startJob(`copy:${dosyaAdi}`, showToast);
         const sonuc = await panoyaKopyala(csv());
         if (!sonuc) show(t("ai.disaAktar.olmadi"), "error");
         else if (sonuc === "kopyalandi") showToast(t("ai.disaAktar.kopyalandi"), "success"); // telefonda paylaşım sayfası kendisi söyler

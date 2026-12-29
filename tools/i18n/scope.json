@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 80
+   "dosyaSayisi": 79
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -226,7 +226,7 @@
    "aciklama": "AI Pro paneli, hedef / model seçimi, onay / değerlendirme",
    "durum": "tamam",
    "metin": 231,
-   "dosyaSayisi": 18
+   "dosyaSayisi": 19
   },
   {
    "ad": "arayuz-06c-ai-etiket",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 150
+   "dosyaSayisi": 153
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 70
+   "dosyaSayisi": 71
   },
   {
    "ad": "launcher-11a-ui",
@@ -9290,7 +9290,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "İstek cihaz yazılımına GÖNDERİLEMEDİ (tarayıcı isteği kesti: bağlantı koptu, ağ değişti ya da seçilen dosya okunamadı). Üstteki gösterge 'Çevrimdışı' ise önce bağlantıyı düzeltin; değilse dosyayı yeniden seçip tekrar deneyin. Sürerse uygulamayı yeniden başlatın.",
+     "sonra": [
+      "ortak.hata.aiGonderilemedi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-7: ileti ekranda gerçekten yazan sözü söyler ('Cihaza bağlanılamıyor'); 'tarayıcı isteği kesti' gibi teknik söz çıktı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/services/backendPlace.ts": {
@@ -12289,6 +12297,13 @@
      "sonra": [
       "bildirim.dutyReddi.govde"
      ]
+    },
+    {
+     "once": "(ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)",
+     "sonra": [
+      "bildirim.dutyReddi.secenek"
+     ],
+     "gerekce": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): metindeki ⚡ kalktı, 'Sürüş Kipi' düğmesi artık simgesiz"
     }
    ],
    "not": ""
@@ -22831,6 +22846,72 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "kedi sesinin günlük adı ve yorumu — metin katalogdan (ai.ses.oneri.*)"
+  },
+  "frontend/ui/src/components/ui/headerToastArea.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/hooks/useShownSessionTime.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/announce.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/utils/removedValue.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/aipro/liveCoils.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/common/removed_value.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
   }
  }
 }

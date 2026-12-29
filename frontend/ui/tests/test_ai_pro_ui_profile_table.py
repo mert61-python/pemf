@@ -240,7 +240,8 @@ def test_KRITIK_otonom_kapisi_metni_PROFILE_gore():
 
     src = _oku(_AIHUB)
     m = re.search(
-        r'currentAiMode === "researcher"\s*\n\s*\?\s*i18n\.t\("([^"]+)"\)\s*\n\s*:\s*i18n\.t\("([^"]+)"\)', src
+        r'currentAiMode === "researcher"\s*\n\s*\?\s*(?:/\*[^*]*\*/\s*)?i18n\.t\("([^"]+)"\)\s*\n\s*:\s*i18n\.t\("([^"]+)"\)',
+        src,
     )
     assert m, "otonom kapısı metni profile göre ayrılmıyor"
     tr, en = iy.katalog("arayuz", "tr"), iy.katalog("arayuz", "en")

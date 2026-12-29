@@ -181,7 +181,8 @@ def test_KRITIK_iptal_HAM_DOM_METNI_gostermez():
     # hatası (`useEmCanli`; kabin ucunun EYLEM metni varsa o, yoksa `aiHataMesaji`).
     # 2.4.4 DA2 (BG38'in hekim eşi): 17 → 16 — hekim ve ev sahibi Kedi Sesi tek `sesiDegerlendir`de (iki kopya bire indi).
     # 2.4.4 DA4 (Y779, DS-06): 16 → 10 — yedi modülün `catch` bloğu ortak `goruntuGonder`de tek satıra indi.
-    BEKLENEN_GECIS = 10
+    # 2.4.4 DB2B: 10 → 9 — kabin canlı başlatması yalnız `KabinKamerasiHatasi` fırlatır (`kabinIstegi` her hatayı ona çevirir), öteki kol ölüydü.
+    BEKLENEN_GECIS = 9
     kullanim = len(re.findall(r"aiHataMesaji\(", kod))
     assert kullanim == BEKLENEN_GECIS, (
         f"aiHataMesaji gecis sayisi {kullanim}, beklenen {BEKLENEN_GECIS} — bir AI modulu "

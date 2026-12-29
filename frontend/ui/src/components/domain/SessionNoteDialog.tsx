@@ -40,7 +40,7 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
 
   const save = async () => {
     setSaving(true);
-    const job = `note ${session.id}`;
+    const job = `note:${session.id}`;
     const show = startJob(job, showToast);
     const res = await apiPost<{ status: string }>("/history/update_notes", { session_id: session.id, notes }, { status: "error" }, { job });
     setSaving(false);

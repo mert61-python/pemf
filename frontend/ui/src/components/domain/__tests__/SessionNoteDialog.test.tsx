@@ -33,7 +33,7 @@ it("KRİTİK: hangi seansın notu olduğu yazar, eski not kutuda; kaydedince lis
   expect(box().props.value).toBe("Sakin.");
   fireEvent.changeText(box(), "Uyudu.");
   await save();
-  expect(mockPost).toHaveBeenCalledWith("/history/update_notes", { session_id: 7, notes: "Uyudu." }, { status: "error" }, { job: "note 7" });
+  expect(mockPost).toHaveBeenCalledWith("/history/update_notes", { session_id: 7, notes: "Uyudu." }, { status: "error" }, { job: "note:7" });
   expect(mockToast).toHaveBeenCalledWith(T("seans.gecmis.notlarKaydedildi"), "success");
   expect([onSaved.mock.calls.length, onClose.mock.calls.length]).toEqual([1, 1]);
 });

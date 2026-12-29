@@ -239,7 +239,7 @@ describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
 
 it("GK6 YENİ-8 KRİTİK: CSV / kopyalama yeniden denenince yalnız o işin eski hatası kapanır", async () => {
   const closed: string[] = [];
-  ["csv fantom-tumorler.csv", "copy fantom-tumorler.csv"].forEach(closeJobError); // önceki testlerin hatası
+  ["csv:fantom-tumorler.csv", "copy:fantom-tumorler.csv"].forEach(closeJobError); // önceki testlerin hatası
   const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
   setToastHandler(mockToast, (m) => { closed.push(m); });
   const now = jest.spyOn(Date, "now");
