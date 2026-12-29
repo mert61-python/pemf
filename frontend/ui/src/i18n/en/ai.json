@@ -1686,6 +1686,7 @@
     "tablo": {
       "bobin": "Coil",
       "calisiyor": "running",
+      "duruyor": "not running",
       "planDisi": "removed from the plan",
       "satir": "Coil {{id}}",
       "surulmedi": "not driven",

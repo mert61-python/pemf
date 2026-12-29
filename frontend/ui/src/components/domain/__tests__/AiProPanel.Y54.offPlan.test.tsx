@@ -24,7 +24,11 @@ jest.mock("@/services/config", () => ({
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVeri.aiVisionData, aiVisionFresh: true }),
+  // BG96: çalışıp çalışmadığını kart söyler — sürülmeyen bobini kart da durmuş bildirir.
+  useLiveData: () => ({
+    snapshot: { stm: "online", coils: ((mockVeri.aiVisionData as { perCoil: { id: number; suruldu?: boolean }[] }).perCoil).map((c) => ({ id: c.id, running: c.suruldu !== false })) },
+    wsConnected: true, haveRealData: true, telemetryStale: false, aiVisionData: mockVeri.aiVisionData, aiVisionFresh: true,
+  }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }) }));

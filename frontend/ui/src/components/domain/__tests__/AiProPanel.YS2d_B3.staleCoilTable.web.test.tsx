@@ -28,7 +28,10 @@ jest.mock("@/services/config", () => ({
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }),
+  useLiveData: () => ({
+    snapshot: { stm: "online", coils: [1, 2].map((id) => ({ id, running: mockDurum.active === true })) },
+    wsConnected: true, haveRealData: true, telemetryStale: false, aiVisionData: mockVision, aiVisionFresh: !!mockVision,
+  }),
 }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));

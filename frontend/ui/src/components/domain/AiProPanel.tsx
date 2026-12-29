@@ -41,7 +41,6 @@ import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { TextField } from "@/components/ui/TextField";
-import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfiles";
 import { ModelChoiceCards, type KurulumDurumu } from "@/components/domain/aipro/ModelChoiceCards";
@@ -50,6 +49,7 @@ import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
 import { AiProSteps, type AiProStep } from "@/components/domain/aipro/AiProSteps";
 import { ChoiceGrid } from "@/components/domain/aipro/ChoiceGrid";
 import { CoilRows, type AiProCoil } from "@/components/domain/aipro/CoilRows";
+import { liveCoils } from "@/components/domain/aipro/liveCoils";
 import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
 import { type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -398,7 +398,8 @@ export function AiProPanel({
   const { phone } = useDesign();
   const s = useDesignStyles(createStyles);
   const clock = useSessionClock();
-  const { aiVisionData: sonKare, wsConnected, snapshot, haveRealData } = useLiveData();
+  const live = useLiveData();
+  const { aiVisionData: sonKare, wsConnected, snapshot, haveRealData } = live;
   /** AP-B1 (S-AP.1): Kontrol belleği — panel sökülüp yeniden açılınca (rota / sekme değişimi) seçimler geri gelir. Sağlayıcı yoksa YOK. */
   const { kontrolHafizasi } = useAppNav();
   const hafiza = kontrolHafizasi?.current.aiPro;
@@ -2346,7 +2347,8 @@ export function AiProPanel({
           text={tabloBobinleri.filter((c) => c.planDisi).map((c) => t("ai.pro.planDisiBobin", { id: c.id })).join(" · ")}
         />
       ) : null}
-      <CoilRows coils={tabloBobinleri.length ? tabloBobinleri : IDLE_COILS} live />
+      {/* Duraklatılmışken karenin planı kullanılmaz: "sürülmedi (plan %50)" değil "duruyor". */}
+      <CoilRows coils={liveCoils(kayipNedeni === null ? tabloBobinleri : [], live)} />
       <List>
         <ValueRow label={t("kontrol.bobin.frekans")} value={t("ai.pro.frekans.secenek", { f: tabloBobinleri[0]?.freq || frek })} />
         <ValueRow label={t("ai.pro.kalan")} value={stopping ? "—" : clockText(timeLeft)} testID="aipro-kalan" />
@@ -2383,7 +2385,7 @@ export function AiProPanel({
         ) : null}
         {run.elapsedSec !== null ? <ValueRow label={t("ai.pro.hazirlikDurumu.sure")} value={t("ai.pro.sonSeans.sure", { sure: clockText(run.elapsedSec) })} /> : null}
       </List>
-      {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} live={false} /> : null}
+      {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} /> : null}
       {durationError !== null ? <Notice tone="warn" text={durationError} /> : null}
       <PermitBox tur={izin.red} onKapat={izin.kapat} />
       {mainButton}
@@ -2464,9 +2466,6 @@ export function AiProPanel({
     </>
   );
 }
-
-/** Seans başladı, sunucunun ilk bobin değerleri henüz gelmedi. */
-const IDLE_COILS: AiProCoil[] = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => ({ id: i + 1, freq: 0, duty: 0, phase: 0 }));
 
 function Metric({ label, value, warn = false }: { label: string; value: string; warn?: boolean }) {
   const s = useDesignStyles(createStyles);

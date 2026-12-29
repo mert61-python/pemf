@@ -62,7 +62,8 @@ describe("CoilRows", () => {
   const lines = () => screen.getByTestId("ai-pro-bobin-satirlari").children.map((row: Parameters<typeof textOf>[0]) => textOf(row));
 
   it("KRİTİK: kart sürmediyse duty / faz yazılmaz; plan değeri ayrı söylenir; operatörün durdurduğu bobin öyle yazar", () => {
-    render(<CoilRows live coils={[coil(1), coil(2, { suruldu: false }), coil(3, { suruldu: false, duty: 0 }), coil(4, { planDisi: true }), coil(5, { duty: 0, phase: 0 })]} />);
+    const stopped = { run: "stopped" as const };
+    render(<CoilRows coils={[coil(1, { run: "running" }), coil(2, { suruldu: false, ...stopped }), coil(3, { suruldu: false, duty: 0, ...stopped }), coil(4, { planDisi: true, ...stopped }), coil(5, { duty: 0, phase: 0, ...stopped })]} />);
     const [one, two, three, four, five] = lines();
     expect(one).toBe("Bobin 1 çalışıyor %30 90°");
     expect(two).toMatch(/^Bobin 2 .*30.* — —$/);
@@ -70,13 +71,13 @@ describe("CoilRows", () => {
     expect(three).not.toMatch(/\d{2}/);
     expect(four).toMatch(/^Bobin 4 \S.*— —$/);
     expect(four).not.toBe("Bobin 4 — —"); // neden sürülmediği yazar
-    expect(five).toBe("Bobin 5 %0 0°"); // duty 0: "çalışıyor" denmez
+    expect(five).toBe("Bobin 5 duruyor — —");
   });
 
   it.each([[1.3, undefined, 0], [2, "wrap", "60%"]])("yazı %s kat: sayılar sütuna sıkışıp bölünmez (büyük yazıda alt satıra iner)", (fontScale, wrap, basis) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const size = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 360, height: 800, scale: 3, fontScale });
-    render(<CoilRows live coils={[coil(1)]} />);
+    render(<CoilRows coils={[coil(1, { run: "running" })]} />);
     const row = screen.getByTestId("ai-pro-bobin-satirlari").children[0] as unknown as { props: { style: { flexWrap?: string } } };
     const status = StyleSheet.flatten(screen.getByText("çalışıyor").props.style);
     expect([StyleSheet.flatten(row.props.style).flexWrap, status.flexBasis ?? 0]).toEqual([wrap, basis]);
@@ -84,12 +85,12 @@ describe("CoilRows", () => {
   });
 
   it("biten seansta 'çalışıyor' yazmaz, sürülen değer kalır", () => {
-    render(<CoilRows live={false} coils={[coil(1)]} />);
+    render(<CoilRows coils={[coil(1)]} />);
     expect(lines()).toEqual(["Bobin 1 %30 90°"]);
   });
 
   it("ondalıklı duty / faz en çok bir basamakla ve dilin ondalık işaretiyle yazılır", () => {
-    render(<CoilRows live={false} coils={[coil(1, { duty: 18.14, phase: 210.55 }), coil(2, { duty: 7, phase: 0 })]} />);
+    render(<CoilRows coils={[coil(1, { duty: 18.14, phase: 210.55 }), coil(2, { duty: 7, phase: 0 })]} />);
     expect(lines()).toEqual(["Bobin 1 %18,1 210,6°", "Bobin 2 %7 0°"]);
   });
 });

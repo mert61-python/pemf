@@ -1686,6 +1686,7 @@
     "tablo": {
       "bobin": "Bobin",
       "calisiyor": "çalışıyor",
+      "duruyor": "duruyor",
       "planDisi": "plandan çıkarıldı",
       "satir": "Bobin {{id}}",
       "surulmedi": "sürülmedi",
