@@ -182,9 +182,10 @@ describe("BG96 — kilit kurulunca", () => {
 
 describe("BG67 — onaylanan seans başlamadı", () => {
   const DETAIL = "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi.";
+  let u: View;
   async function approve(answer: typeof mockStart = { status: 409, detail: DETAIL }) {
     mockStatus = { ...IDLE };
-    const u = await open();
+    u = await open();
     await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
     await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
     mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
@@ -197,6 +198,28 @@ describe("BG67 — onaylanan seans başlamadı", () => {
 
   it("KRİTİK GK6 YENİ-C17: yanıt gecikince 'ulaşmadı, tekrar deneyin' denmez — seans sonradan başlayabilir, eylem ACİL DURDUR", async () => {
     expect(await approve("timeout")).toContain("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız bu pencereyi kapatıp ACİL DURDUR'a basın.");
+  });
+
+  const prepStarts = () => mockPost.mock.calls.filter((c) => c[0] === "/ai/pro/hazirlik/baslat").length;
+  const dismiss = async () => { await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); }); await settle(); };
+
+  it("KRİTİK GK6 YENİ-C19: yanıtı gelmeyen başlatmanın penceresi kapatılınca hazırlık yeniden İSTENMEZ, yanıltıcı ileti çıkmaz; geç başlayan seans görünür", async () => {
+    await approve("timeout");
+    const before = prepStarts();
+    await dismiss();
+    expect(u.queryByTestId("ai-onay-onayla")).toBeNull();
+    expect(prepStarts()).toBe(before);
+    expect(u.queryByText(/ulaşmadı/)).toBeNull();
+    mockStatus = { ...DRIVING }; // sunucu isteği sonunda işledi
+    await pass(3000);
+    expect(u.getByText(STOP)).toBeTruthy();
+  });
+
+  it("KARŞIT: sunucu reddettiyse pencere kapanınca hazırlık eskisi gibi sürer", async () => {
+    await approve();
+    const before = prepStarts();
+    await dismiss();
+    expect(prepStarts()).toBe(before + 1);
   });
 
   it("bağlantı hiç kurulamadıysa eski yazı", async () => {

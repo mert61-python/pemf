@@ -15,6 +15,7 @@ import { Section } from "@/components/ui/Panel";
 import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { closeAfterTapGuard } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiPost, platformAlert } from "@/services/apiClient";
@@ -70,6 +71,7 @@ export function ObservationNotesModal({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   // ⚠️ Y116 (S-B2B2.1): kayıtlı operatörlü klinikte sunucu kimliksiz notu 428 ile reddeder. Pencere tam ekran örtüdür — üst
   // bardaki operatör çipine ULAŞILAMAZ; bu yüzden 428'de not KORUNUR ve operatör PENCERENİN İÇİNDE seçilir (sonraki "Kaydet"
   // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.asksOperator.web.test.tsx
@@ -115,7 +117,15 @@ export function ObservationNotesModal({
     setKimlikIstemi("");
   }, [session?.obsKey, session?.patientName]);
 
+  const close = () => {
+    setSaving(false);
+    setSkipping(false);
+    reset();
+    onClose();
+  };
+
   const save = async () => {
+    const pressedAt = Date.now();
     setSaving(true);
     const reactionText = Array.from(selected).join(", ");
     const full = [reactionText, notes.trim()].filter(Boolean).join(" — ");
@@ -150,8 +160,8 @@ export function ObservationNotesModal({
         onHttpError: (status, detail) => { sunucuDurumu = status; sunucuGerekce = detail; },
       }
     );
-    setSaving(false);
     if (!res || res.status === "error") {
+      setSaving(false);
       // ⚠️ ÜÇ FARKLI DURUM, ÜÇ FARKLI CÜMLE — hepsine "ulaşmadı" demek YANLIŞTI.
       if (sunucuDurumu === 428) {
         // Y116: kimlik gerekli → not DURUR, operatör pencerenin içinde seçilir (aşağıda). Kimlik DB'si okunamıyorsa (Y113)
@@ -173,26 +183,26 @@ export function ObservationNotesModal({
       }
       return;
     }
-    reset();
-    onClose();
+    // BG92: pencere hemen kapanınca çift basışın ikincisi altındaki sekmeye düşüyordu ("Daha Fazla" açılıyordu) → düğmeler o ana dek kapalı.
+    closeAfterTapGuard(pressedAt, close);
   };
 
   const skip = () => {
-    reset();
-    onClose();
+    setSkipping(true);
+    closeAfterTapGuard(Date.now(), close);
   };
 
   return (
     <ScrollableModalCard
       visible={visible}
-      onRequestClose={skip}
+      onRequestClose={close}
       align="auto"
       icon={<Pencil />}
       title={numune ? t("hasta.gozlem.baslikNumune") : t("hasta.gozlem.baslik")}
       footer={
         <ModalActions>
-          <Button variant="secondary" label={t("guncelleme.atla")} onPress={skip} disabled={saving} />
-          <Button icon={<Check />} label={saving ? t("hesap.operator.kaydediliyor") : t("hasta.gozlem.kaydet")} onPress={save} disabled={saving} />
+          <Button variant="secondary" label={t("guncelleme.atla")} onPress={skip} disabled={saving || skipping} />
+          <Button icon={<Check />} label={saving ? t("hesap.operator.kaydediliyor") : t("hasta.gozlem.kaydet")} onPress={save} disabled={saving || skipping} />
         </ModalActions>
       }
     >

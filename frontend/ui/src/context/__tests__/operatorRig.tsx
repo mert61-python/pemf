@@ -149,6 +149,11 @@ export class Sahne {
     });
     await this.bosalt();
   }
+  /** Gerçek zamanlayıcıyla bekle (kendini `closeAfterTapGuard` ile kapatan pencere). */
+  async bekle(ms: number) {
+    await act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+    await this.bosalt();
+  }
   /** Zamanı (sahte zamanlayıcı) ilerlet ve mikro-görevleri boşalt. */
   async ilerlet(ms: number) {
     await act(async () => { jest.advanceTimersByTime(ms); });

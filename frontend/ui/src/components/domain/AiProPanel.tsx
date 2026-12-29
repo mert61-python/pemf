@@ -146,6 +146,11 @@ function pencereHataMetni(red: { durum: number; detay?: string } | null): string
   return i18n.t("ai.pro.uyari.komutUlasmadi");
 }
 
+/** GK6 YENİ-C19: hazırlık başlamadıysa kutuya sunucunun gerekçesi ("Kabin kamerası seçilmedi…"); "ulaşmadı" yalnız yanıt gelmediyse. */
+function hazirlikRedMetni(red: { durum: number; detay?: string } | null): string {
+  return red ? pencereHataMetni(red) : i18n.t("ai.pro.hata.hazirlikKomutu");
+}
+
 /** BG56: hazırlıkta öneri reddedildiyse sunucunun nedeni ve yapılacağı ("Alan kalibrasyonu yok … yükleyin"); sunucu neden yazmadıysa ya da
  *  yanıt hiç gelmediyse `genel` ("tekrar deneniyor"). Eskiden hep genel ileti çıkıyor, nedeni söylemeden bekletiyordu. */
 function oneriRedMetni(red: { durum: number; detay?: string } | null, genel: string): string {
@@ -678,6 +683,8 @@ export function AiProPanel({
   const clientIdRef = useRef("");
   /** Onay / red isteği uçuşta mı (eşzamanlı bekçi — `approveAndStart` notu). */
   const onayAkisiRef = useRef(false);
+  /** Başlatma isteği yanıtsız kalan önerinin kimliği (GK6 YENİ-C19) — yeni öneriye taşınmaz. */
+  const baslatmaYanitsizRef = useRef<string | null>(null);
   useEffect(() => {
     getClientInstanceId().then((id) => { clientIdRef.current = id; }).catch(/* istanbul ignore next -- SAVUNMA: getClientInstanceId reddetmez (depo hatasında oturum-ömürlü kimlik döner) */ () => {});
   }, []);
@@ -913,15 +920,17 @@ export function AiProPanel({
     setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
     setLocalized(false);   // bayat lokalizasyondan öneri tetiklenmesin (backend cache'i de sıfırlar)
     oneriBeklemeRef.current = 0;
+    let red: { durum: number; detay?: string } | null = null;
     const hz = await apiPost<AiProAction | null>(
       "/ai/pro/hazirlik/baslat",
       { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
-      null
+      null,
+      { onHttpError: (durum, detay) => { red = { durum, detay }; } }
     );
     // B3: komut sunucuya ULAŞMADIYSA hazırlığa girme — aksi hâlde düğme 120 sn "Hazırlanıyor…"da
     // takılır, kamera kutusu kapkara kalır ve operatör sebebi göremez.
     if (!hz) {
-      setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
+      setHazirlikHata(hazirlikRedMetni(red));
       return;
     }
     hazirligaGir();   // status /localized görününce web-öneri efekti propose'u tetikler
@@ -973,13 +982,15 @@ export function AiProPanel({
     setHazirlikHata("");
     setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
     setLocalized(false);
+    let red: { durum: number; detay?: string } | null = null;
     const hz = await apiPost<AiProAction | null>(
       "/ai/pro/hazirlik/baslat",
       { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
-      null
+      null,
+      { onHttpError: (durum, detay) => { red = { durum, detay }; } }
     );
     if (!hz) {
-      setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
+      setHazirlikHata(hazirlikRedMetni(red));
       return;
     }
     hazirligaGir();
@@ -1196,7 +1207,7 @@ export function AiProPanel({
         null,
         // GK6 YENİ-C17: yanıt gecikse de sunucu isteği almıştır, seans sonradan başlayabilir → "ulaşmadı, tekrar deneyin" denmez.
         // ACİL DURDUR aynı ekranda, sekmelerin üstünde; açık pencere onu örter → ileti önce pencereyi kapattırır.
-        { ...hataYakala, onTimeout: () => { red = { durum: 0, detay: i18n.t("kontrol.ekran.baslatmaYanitGecikti") }; } }
+        { ...hataYakala, onTimeout: () => { baslatmaYanitsizRef.current = proposal.proposalId ?? null; red = { durum: 0, detay: i18n.t("kontrol.ekran.baslatmaYanitGecikti") }; } }
       );
       // BG67: başlatma kilide takıldıysa pencere kilidin nedenini ve yapılacağı yazar (Seans ekranıyla aynı metin), değilse sunucunun gerekçesini.
       const latch = res?.status === "success" ? null : await latchNotice();
@@ -1430,15 +1441,17 @@ export function AiProPanel({
         setArdisik(0);
         setHazirlikHata("");   // B3: yeni deneme taze — bayat "⚠️ …" metni kutuda kalmasın
         setHazirlikHataKodu(""); // INC-B-25 DG-6: yeni deneme — eski sunucu kodu (kamera_…) sonraki istemci hatasına ait değil
+        let red: { durum: number; detay?: string } | null = null;
         const hz = await apiPost<AiProAction | null>(
           "/ai/pro/hazirlik/baslat",
           { organ_id: organId, client_id: clientIdRef.current, model: hedefModeliRef.current, kosulsuz: kosulsuzRef.current },
-          null
+          null,
+          { onHttpError: (durum, detay) => { red = { durum, detay }; } }
         );
         // B3: start() ile AYNI kapı — komut sunucuya ULAŞMADIYSA hazırlığa girme; aksi hâlde bu
         // düğmeyle de eski kör 120 sn "Hazırlanıyor…" davranışı geri gelirdi.
         if (!hz) {
-          setHazirlikHata(i18n.t("ai.pro.hata.hazirlikKomutu"));
+          setHazirlikHata(hazirlikRedMetni(red));
           return;
         }
       }
@@ -2450,6 +2463,13 @@ export function AiProPanel({
         onApprove={approveAndStart}
         onReject={rejectProposal}
         onDismiss={() => {
+          // GK6 YENİ-C19: başlatmanın yanıtı gelmedi, sunucu onu hâlâ işliyor olabilir → hazırlık yeniden istenmez (409 dönüp "önce AI Pro'yu
+          // durdurun" / "ulaşmadı" diye yanıltıyordu); seans başlarsa ekran durum yoklamasından görür.
+          if (proposal?.proposalId && baslatmaYanitsizRef.current === proposal.proposalId) {
+            setProposal(null);
+            setPencereHatasi("");
+            return;
+          }
           // TE-9: kapatılan önerinin konumu + hedefi — konum anlamlı değişmedikçe kendiliğinden yeniden açılmaz ("Öneriyi göster").
           // INC-B-6: SON BULUNAN konum (X konumlanamayan karede basılsa da — öneri gelince hazırlık durur, son kare kapıda kalmış olabilir)
           kapatilanOneriRef.current = { konum: sonBulunanKonumRef.current, organ: organId };

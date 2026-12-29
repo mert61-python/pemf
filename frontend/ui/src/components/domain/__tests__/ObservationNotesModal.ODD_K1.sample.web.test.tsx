@@ -17,6 +17,7 @@ jest.mock("react-native-safe-area-context", () => ({
 
 import React from "react";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { Sahne, sahteSunucu } from "../../../context/__tests__/operatorRig";
 
 const OTURUM = { patientName: "Plaka-7", mode: "AI Pro · Petri Kuyu", obsKey: 1, dbSessionId: 7 };
@@ -41,6 +42,7 @@ it("KRİTİK K-1: numune (araştırma) → tepki çipleri YOK, başlık + not al
   expect(alan.getAttribute("placeholder")).toBe("Örnek gözlemi (renk, bulanıklık, sıvı seviyesi, kontaminasyon…)");
   await s.yaz("Gözlem notları", "Kuyu C6 hafif bulanık");
   await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   expect(kapat).toHaveBeenCalled();
 });
 

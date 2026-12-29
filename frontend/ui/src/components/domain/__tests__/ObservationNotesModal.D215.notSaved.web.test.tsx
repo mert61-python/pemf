@@ -24,6 +24,7 @@ jest.mock("react-native-safe-area-context", () => ({
 
 import React from "react";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { Sahne, sahteSunucu } from "../../../context/__tests__/operatorRig";
 import YAZILAMADI from "./__fixtures__/noteNotSaved.D215.json";
 
@@ -48,6 +49,7 @@ async function notuKaydet(notlarYaniti: [number, unknown]) {
   );
   await s.yaz("Gözlem notları", NOT);
   await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   const istekler = sunucu.kayit.filter((i) => i.yontem === "POST" && i.yol === "/session/notes");
   expect(istekler).toHaveLength(1); // ARA: not GERÇEKTEN gönderildi
   return kapat;

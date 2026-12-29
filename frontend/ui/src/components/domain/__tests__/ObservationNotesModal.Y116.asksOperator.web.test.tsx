@@ -27,6 +27,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { UserModeProvider, useUserMode, type UserMode } from "@/context/UserModeContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { Sahne, sahteSunucu, pinleSec, aktifOperator, type Istek, type SahteOperator } from "../../../context/__tests__/operatorRig";
 import KIMLIKSIZ from "./__fixtures__/noteWithoutId.Y116.json";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
@@ -82,6 +83,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
   const kapat = await kur([AYSE]);
   await s.yaz("Gözlem notları", NOT);
   await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]); // ARA: jetonsuz ilk deneme 428 aldı
   expect(kapat).not.toHaveBeenCalled();
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT);
@@ -91,6 +93,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT); // seçim notu silmedi
   laterPress(); // ikinci basış ayrı ve bilinçli: çift dokunuş koruması devreye girmesin
   await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   const istekler = notIstekleri();
   expect(istekler.map((i) => i.operator)).toEqual([null, `JETON-${AYSE.email}`]);
   expect((istekler[1].govde as { notes?: string }).notes).toBe(NOT);
@@ -101,6 +104,7 @@ it("KARŞIT Y116 · Kural 2: operatörsüz klinikte not jetonsuz kaydedilir, ope
   const kapat = await kur([]);
   await s.yaz("Gözlem notları", NOT);
   await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]);
   expect(kapat).toHaveBeenCalledTimes(1);
   expect(s.metin()).not.toContain("Operatör seçin");

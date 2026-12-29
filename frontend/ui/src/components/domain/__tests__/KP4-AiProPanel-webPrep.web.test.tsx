@@ -149,14 +149,15 @@ it("KRİTİK: web hazırlık TAVANI (120 sn) — hazırlık biter, operatör uya
   expect(u.getByText(T("ai.pro.kamera.durdu"))).toBeTruthy();
 });
 
-it("KRİTİK: hazırlık komutu sunucuya ulaşmazsa hazırlığa GİRİLMEZ, kamera kutusu nedeni söyler", async () => {
+it("KRİTİK: sunucu hazırlığı başlatamazsa hazırlığa GİRİLMEZ, kamera kutusu sunucunun nedenini yazar ('ulaşmadı' demez, YENİ-C19)", async () => {
   hazirlikYaniti = [503, { detail: "Sunucu kamerası meşgul." }];
   const u = await panel();
   expect(u.queryByLabelText(T("ai.pro.yenidenKonumla.etiket"))).toBeNull(); // boşta tek başlatma yolu var
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
   expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(1);
-  expect(u.getByText(T("ai.pro.hata.hazirlikKomutu"))).toBeTruthy();
+  expect(u.getByText("Sunucu kamerası meşgul.")).toBeTruthy();
+  expect(u.queryByText(T("ai.pro.hata.hazirlikKomutu"))).toBeNull();
   expect(u.queryByTestId("aipro-hazirlik-metni")).toBeNull();
   expect(u.queryByText(T("ai.pro.dugme.hazirlaniyor"))).toBeNull();
 });
@@ -173,7 +174,7 @@ it("KARŞIT: komut ulaşırsa hazırlık başlar; hazırlıkta 'Yeniden Konumla'
   expect(u.getByText(T("ai.pro.dugme.hazirlaniyor"))).toBeTruthy();
 });
 
-it("KRİTİK: hazırlıkta 'Yeniden Konumla'nın komutu ulaşmazsa nedeni yazar; yeniden basınca eski neden silinir", async () => {
+it("KRİTİK: hazırlıkta 'Yeniden Konumla'nın komutu reddedilirse nedeni yazar; yeniden basınca eski neden silinir", async () => {
   const u = await panel();
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.dugme.baslatEtiket"))); });
   await bosalt();
@@ -181,10 +182,10 @@ it("KRİTİK: hazırlıkta 'Yeniden Konumla'nın komutu ulaşmazsa nedeni yazar;
   const yeniden = async () => { await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.yenidenKonumla.etiket"))); }); await bosalt(); };
   await yeniden();
   expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(2);
-  expect(u.getByText(T("ai.pro.hata.hazirlikKomutu"))).toBeTruthy();
+  expect(u.getByText("Sunucu kamerası meşgul.")).toBeTruthy();
   hazirlikYaniti = [200, { status: "success" }];
   await ilerle(500); // düğmenin çift dokunma koruması
   await yeniden();
   expect(postlar("/ai/pro/hazirlik/baslat")).toHaveLength(3);
-  expect(u.queryByText(T("ai.pro.hata.hazirlikKomutu"))).toBeNull();
+  expect(u.queryByText("Sunucu kamerası meşgul.")).toBeNull();
 });
