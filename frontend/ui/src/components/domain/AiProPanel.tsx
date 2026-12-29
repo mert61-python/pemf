@@ -387,12 +387,15 @@ export function AiProPanel({
   secilebilirModeller = ["kedi"],
   kullaniciKipi = "",
   sessionPerson = "",
+  bobinSuresiSn = null,
 }: {
   patientName?: string;
   secilebilirModeller?: HedefModeli[];
   kullaniciKipi?: string;
   /** DS-07: seans kaydına yazılacak ad (ControlScreen okur) — onay penceresinde yazar, onayla gider; hayvan sahibinde boş. */
   sessionPerson?: string;
+  /** Biten seansta bobinlerin çalıştığı süre (sn), sunucunun kaydından; bilinmiyorsa null, kart panelin saatini yazar (GK6 B2). */
+  bobinSuresiSn?: number | null;
 }) {
   const { t } = useTranslation();
   const ORGANS = organListesi(t);
@@ -2365,7 +2368,7 @@ export function AiProPanel({
     </Panel>
   );
 
-  const finishedPanel = (run: AiProRun) => (
+  const finishedPanel = (run: AiProRun, sureSn: number | null) => (
     <Panel
       title={arastirmaKipi ? t("ai.pro.sonSeans.deney") : t("ai.pro.sonSeans.seans")}
       action={run.coils.length ? (
@@ -2390,7 +2393,7 @@ export function AiProPanel({
             value={t("ai.pro.sonSeans.konumDeger", { x: ondalik(run.position.x, 1), y: ondalik(run.position.y, 1), z: ondalik(run.position.z, 1) })}
           />
         ) : null}
-        {run.elapsedSec !== null ? <ValueRow label={t("ai.pro.hazirlikDurumu.sure")} value={t("ai.pro.sonSeans.sure", { sure: clockText(run.elapsedSec) })} /> : null}
+        {sureSn !== null ? <ValueRow label={t("ai.pro.hazirlikDurumu.sure")} value={t("ai.pro.sonSeans.sure", { sure: clockText(sureSn) })} /> : null}
       </List>
       {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} /> : null}
       {durationError !== null ? <Notice tone="warn" text={durationError} /> : null}
@@ -2404,7 +2407,7 @@ export function AiProPanel({
     </Panel>
   );
 
-  const sidePanel = mode === "running" ? runningPanel() : mode === "preparing" ? preparingPanel() : lastRun && mode === "finished" ? finishedPanel(lastRun) : setupPanel();
+  const sidePanel = mode === "running" ? runningPanel() : mode === "preparing" ? preparingPanel() : lastRun && mode === "finished" ? finishedPanel(lastRun, bobinSuresiSn ?? lastRun.elapsedSec) : setupPanel();
 
   const above = (
     <>

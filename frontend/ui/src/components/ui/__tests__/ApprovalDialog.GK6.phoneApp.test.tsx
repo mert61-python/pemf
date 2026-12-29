@@ -187,7 +187,7 @@ describe("KRİTİK (YENİ-A16): süren sürüşe dayanan soru, dayanağı kalkı
     mockStop.mockReturnValueOnce(new Promise(() => undefined));
     await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
     expect(title()).toBeUndefined();
-    await expect(answer).resolves.toBe(false);
+    expect(await Promise.race([answer, new Promise((r) => { setTimeout(r, 200, "yanıtsız"); })])).toBe(false);
     expect(mockStop).toHaveBeenCalledTimes(1);
   });
 

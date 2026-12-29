@@ -67,7 +67,7 @@ afterEach(() => {
   pencere.mockRestore();
   jest.useRealTimers();
 });
-const panel = () => <AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" />;
+const panel = (bobinSuresiSn?: number | null) => <AiProPanel patientName="Örnek-1" secilebilirModeller={["fantom", "petri"]} kullaniciKipi="researcher" bobinSuresiSn={bobinSuresiSn} />;
 const seconds = async (n: number) => { for (let i = 0; i < n; i++) await act(async () => { jest.advanceTimersByTime(1000); await Promise.resolve(); }); };
 const press = (id: string) => act(async () => { fireEvent.press(screen.getByTestId(id)); });
 const open = async () => { render(panel()); await act(async () => {}); };
@@ -101,6 +101,21 @@ it("KRİTİK: onaylanan seans bitince özet onaylanan hedefi ve dozu, son güven
   await press("aipro-ayarlara-don");
   expect(screen.queryByTestId("ai-pro-son-seans")).toBeNull();
 });
+
+it.each([["ekranın saati 16 sn", { elapsedSec: 16, remainingSec: 1184 }, "00:16"], ["ekranın saati yok", null, null]] as const)(
+  "KRİTİK GEÇ GELEN VERİ (B2) %s: sunucunun bobin süresi sonradan gelince kart onu yazar; yeni seansta silinirse saatine döner", async (_ad, saat, once) => {
+    await open();
+    await choosePetri();
+    [mockStatus, mockVision, mockClock] = [{ ...IDLE, active: true, localized: true, targetLabel: "Kuyu C6" }, SEEN, saat];
+    await seconds(4);
+    await finish();
+    const sure = () => /(\d\d:\d\d) · bobinlerin çalıştığı süre/.exec(summary())?.[1] ?? null;
+    expect(sure()).toBe(once);
+    await act(async () => { screen.rerender(panel(14.3)); });
+    expect(sure()).toBe("00:14");
+    await act(async () => { screen.rerender(panel(null)); });
+    expect(sure()).toBe(once);
+  });
 
 it("başka cihazın başlattığı seans hiç ölçü vermeden biterse boş satır çizilmez; bozuk süre kutusu orada da söylenir", async () => {
   await open();

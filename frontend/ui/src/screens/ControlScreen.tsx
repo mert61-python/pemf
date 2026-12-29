@@ -70,7 +70,7 @@ import { bobinListesi, type Sablon } from "@/services/sessionPlans";
 import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/coilVisibility";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { akimOlcumuAcik } from "@/utils/fieldRead";
-import { hedefEtiketi } from "@/utils/sessionValueTag";
+import { aiProSeansiMi, hedefEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
@@ -899,8 +899,10 @@ export function ControlScreen() {
     dbSessionId?: number | null;
   };
   const [obsSession, setObsSession] = useState<ObsSess | null>(null);
+  /** Son biten seans AI Pro ise numarası (YENİ-B2): not satırı kapatılsa da "Son deney" kartı bobinlerin süresini aynı kayıttan yazar. */
+  const [bitenAiPro, setBitenAiPro] = useState<number | null>(null);
   /** GK6 YENİ-C9: satırın süresi ve durumu seansın kaydından (ekran sayacı bağlantı kopukken de işler). */
-  const endedRecord = useEndedSessionRecord(obsSession?.dbSessionId ?? null, wsConnected);
+  const endedRecord = useEndedSessionRecord(obsSession?.dbSessionId ?? bitenAiPro, wsConnected, bitenAiPro !== null);
   const cutShort = wasCutShort(endedRecord);
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
@@ -958,6 +960,7 @@ export function ControlScreen() {
       teyitsizDurdurmaRef.current = false; // UX-001: yeni seans — önceki seansın teyitsizliği bunun notunu kapatmaz
       seansAdlariRef.current = SEANS_ADI_YOK;
       setYuklenen(null); // SHP-24: "yüklendi — BAŞLAMADI" seans başlayınca yanlış olur
+      setBitenAiPro(null);
       // INC-B-40 (3): dokunulmamış not satırı yeni seansa kalmaz (B'nin notu A'nın kaydına yazılabiliyordu). AÇIK pencerenin notu korunur.
       setObsSession((bekleyen) => (bekleyen !== null && bekleyen === acikNot ? bekleyen : null));
     }
@@ -993,6 +996,8 @@ export function ControlScreen() {
       setObsSession({ ...lastSessionRef.current });
     }
     if (prevActiveRef.current && !isActive) {
+      const biten = lastSessionRef.current;
+      setBitenAiPro(aiProSeansiMi(biten?.mode) ? biten?.dbSessionId ?? null : null);
       setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
       baslatmaDokunusunuTut(); // BG92: Durdur'a çift basışın ikincisi, yerine gelen Başlat'a gitmesin
     }
@@ -1533,6 +1538,7 @@ export function ControlScreen() {
             secilebilirModeller={aiProModelleri}
             kullaniciKipi={userMode || ""}
             sessionPerson={seansiYapan}
+            bobinSuresiSn={bitenAiPro === null ? null : endedRecord?.surus_sn}
           />
         ) : null}
         {/* Canlı E-alanı: yalnız seans sürerken ve değer varken çizilir. ACİL DURDUR'un ALTINDA: araya girip düğmeyi aşağı itmez (tasarım s. 91). */}

@@ -39,6 +39,8 @@ const aiProKayitHedefi = (t: TFunction, h: string): string => {
  * TR'de çıktı ham değerle BAYT BAYT aynı (parçaların TR değeri = sunucunun TR metni; kapı: sessionMode.I18NI.A1.aiProModeEN).
  */
 const AI_PRO_ONEK = "AI Pro · ";
+/** Seansın modu (ham veri) AI Pro mu. */
+export const aiProSeansiMi = (mod: string | null | undefined): boolean => mod?.startsWith(AI_PRO_ONEK) === true;
 const aiProModel = (t: TFunction, m: string): string => {
   switch (m) {
     case "Kedi Organ": return t("ai.modul.kediOrgan.ad");
