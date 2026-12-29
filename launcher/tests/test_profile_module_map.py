@@ -37,9 +37,13 @@ _INSTALL_RS = _KOK / "launcher" / "core" / "src" / "install.rs"
 
 def _paket_haritasi() -> dict[str, str]:
     """make_model_zip.py::PROFILLER + PARCALAR → {modül: profil} (TEK KAYNAK). ORTAK modüller (birden çok profilde) DIŞARIDA — bkz.
-    `_ortak_moduller`."""
+    `_ortak_moduller`. Y791: hiç kendine özgü modülü olmayan profil (ev sahibi) ortak modülleriyle tanınır; yoksa kayıtsız kurulumda
+    "Onar" onu hiç bulamazdı. Yalnız vet kurulu bilgisayarı ayırmak dosya listesinin işi (`install.rs::listeden_modulun_profilleri`)."""
     harita, ortak = _paket_tablosu()
-    return {m: p for m, p in harita.items() if m not in ortak}
+    ozgu = {m: p for m, p in harita.items() if m not in ortak}
+    for profil in sorted({p for kume in ortak.values() for p in kume} - set(ozgu.values())):
+        ozgu |= {m: profil for m, kume in ortak.items() if profil in kume}
+    return ozgu
 
 
 def _ortak_moduller() -> dict[str, set]:
@@ -213,11 +217,13 @@ def test_install_rs_ast_benzeri_cipa_saglam():
 
 def test_KRITIK_ORTAK_modul_Rust_tablosunda_YOK_ve_gercekten_ORTAK():
     """ODK6: ortak modül (`odak`) Rust tablosuna EKLENMEZ (tek profile eşlemek "Onar"ı yanıltır); ortaklık gerçek (≥ 2 profil) ve
-    profile özgü bir modül yanlışlıkla ortak sayılmıyor (em_kedi yalnız vet)."""
+    profile özgü bir modül yanlışlıkla ortak sayılmıyor (em_kedi yalnız vet). Y791: kedi modülleri ev sahibi + vet ortak; tabloda
+    yalnız ev sahibi için kalırlar (kendine özgü modülü yok)."""
     ortak = _ortak_moduller()
     rust = _rust_haritasi()
-    assert "odak" in ortak and ortak["odak"] == {"vet", "research"}, ortak
-    assert not (set(ortak) & set(rust)), (
+    assert ortak["odak"] == ortak["feline_reticulocytes"] == {"vet", "research"}, ortak
+    assert {rust[m] for m in set(ortak) & set(rust)} == {"home"}, (
         f"ortak modül launcher tablosunda — tek profile eşlenemez: {set(ortak) & set(rust)}"
     )
+    assert set(rust.values()) == {"home", "vet", "research"}, "bir profil kayıtsız kurulumda hiç bulunamaz"
     assert "em_kedi" not in ortak and "em_petri" not in ortak

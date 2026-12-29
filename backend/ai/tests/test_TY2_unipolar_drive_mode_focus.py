@@ -262,7 +262,7 @@ def test_YAPISAL_TY2_URUN_TEK_YONLU_MODELLERI_kimlik_maske_ve_MODEL_KATMANINDA(K
 
 
 def test_KRITIK_TY2_tek_yonlu_ONNX_MANIFESTTE_ve_MODEL_PAKETLERINDE():
-    """Bütünlük (D3.48): her tek yönlü ONNX takipli manifestte (SHA-256) ve vet + research model paketlerinde (Y282)."""
+    """Bütünlük (D3.48): her tek yönlü ONNX takipli manifestte (SHA-256) ve model paketlerinde (Y282; vet yalnız kedi, Y791)."""
     import importlib.util
 
     from pemf_ai.focus.model import model_koku
@@ -276,7 +276,7 @@ def test_KRITIK_TY2_tek_yonlu_ONNX_MANIFESTTE_ve_MODEL_PAKETLERINDE():
         for kip in KIPLER:
             rel = f"ai_hub/odak/veri/{model_koku(kip, f, tek=True)}.onnx"
             assert len(man[rel]["sha256"]) == 64 and man[rel]["bayt"] > 100_000, rel
-            assert rel in mmz.PROFILLER["vet"] and rel in mmz.PROFILLER["research"], rel
+            assert rel in mmz.PROFILLER["research"] and (rel in mmz.PROFILLER["vet"]) == ("KEDI" in kip), rel
 
 
 # ── c / d: öneri ──────────────────────────────────────────────────────────────────────────────────────────────

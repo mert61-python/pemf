@@ -301,7 +301,7 @@ def test_KRITIK_R1d_YENI_SET_ONNX_manifest_MODEL_PAKETI_CI_listesi_ve_DEPODA_YOK
         assert rel in man, rel
         yol = model_katmani_yolu(f"{YENI_SET}/{k}.onnx")
         assert os.path.getsize(yol) == man[rel]["bayt"] and md._dosya_ozeti(md.Path(yol)) == man[rel]["sha256"], rel
-        assert rel in mmz.PROFILLER["vet"] and rel in mmz.PROFILLER["research"], rel
+        assert rel in mmz.PROFILLER["research"] and (rel in mmz.PROFILLER["vet"]) == ("KEDI" in k), rel  # Y791
         c = ci.get(f"modeller/{rel}")
         assert c and c["sha256"] == man[rel]["sha256"] and c["bayt"] == man[rel]["bayt"], rel
         r = subprocess.run(

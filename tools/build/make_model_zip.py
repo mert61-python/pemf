@@ -48,7 +48,7 @@ CEKIRDEK_HARIC = ("ai_hub/inference_cat_organ/",)
 # `ai_models/<yol>` olarak yer alır (launcher `install_root/ai_models` altına açar;
 # bkz. launcher/core/src/install.rs::models_dir).
 #: R1d (istem 120 · Y529-1): kalibrasyon başına ODAK model seti — `veri/kal_<kalibrasyon kimliği>/` (ad kuralı `pemf_ai.focus.model.SET_ONEKI`
-#: + `model_koku`); vet ve research paketlerinde düz setin YANINDA (aynı yola aynı bayt — profiller bağımsız kurulabilir).
+#: + `model_koku`); research'te tamamı, vet'te kedi kipleri, düz setin YANINDA (aynı yola aynı bayt — profiller bağımsız kurulabilir).
 ODAK_R1D_KALIBRASYONU = "e6b7e5775c1ce306"
 _ODAK_R1D_SETI = tuple(
     f"ai_hub/odak/veri/kal_{ODAK_R1D_KALIBRASYONU}/model_{kip}{yon}{frek}.onnx"
@@ -57,6 +57,20 @@ _ODAK_R1D_SETI = tuple(
     for kip in ("TUM_PETRI", "KUYUCUK", "FANTOM", "KEDI_TV", "KEDI_ORGAN")
 )
 
+#: Vet'in AI Pro'su yalnız kedi sürer (`aiProProfiles.MODELLER_PROFILE_GORE` → `ai_pro_target.odak_kipi`): düz set + R1d seti, çift / tek yönlü.
+_ODAK_KEDI_MODELLERI = tuple(
+    f"ai_hub/odak/veri/{alt}model_{kip}{yon}{frek}.onnx"
+    for alt in ("", f"kal_{ODAK_R1D_KALIBRASYONU}/")
+    for yon in ("", "_tek")
+    for frek in ("", "_76Hz", "_107Hz", "_147Hz")
+    for kip in ("KEDI_TV", "KEDI_ORGAN")
+)
+
+# Y791 (sahip): tek başına kurulan bölümün ekranındaki BÜTÜN modüller çalışır. Birden çok profilin kullandığı dosya her birinin paketinde
+# aynı yolda, aynı baytla durur; başlatıcı kaldırırken kalan profilin dosyasına dokunmaz. Kapı (modül listesi arayüzden):
+# backend/ai/tests/test_Y791_each_profile_screen_modules_weights_in_own_package.py
+# Kendi ekranının okumadığı dosyalar: home → XGBoost.onnx + cat_segmentation (155 MB), research → feline_reticulocytes + ODAK kedi
+# modelleri (121 MB). Yalnız bunun için paket değişmez (herkese yeniden iner); paket başka nedenle değişince çıkarılır.
 PROFILLER: dict[str, tuple[str, ...]] = {
     # 2026-08-10 öncesi yayındaki home.zip 11 dosyaydı; 3 cat_organ ONNX'i ÇEKİRDEĞE taşındı.
     # 2026-08-26 (XAI Faz 2): EfficientNet_Lite0.pt eklendi — ses Grad-CAM ısı haritası
@@ -76,68 +90,30 @@ PROFILLER: dict[str, tuple[str, ...]] = {
     # alındı (home ile AYNI gerekçe — içerik elle/yazısızdı, v1.8.0'a pinliydi) + XAI PT
     # ikizleri eklendi. Sıra ve mevcut girdiler BİREBİR korunmuştur.
     "vet": (
-        # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (em_kedi, em_kedi_legacy) ÇIKARILDI — ürün kodu okumuyor; sahaya
-        # bir SONRAKİ model paketiyle (EM'siz uygulama ÖNCE, EM'siz paket SONRA). Diskteki kopyalar → aşağıdaki PAKET_DISI (Y369).
+        # Y369 (sahip 01-12 / 04-12): hocanın EM doz modelleri (em_kedi, em_kedi_legacy) ÇIKARILDI → aşağıdaki PAKET_DISI.
         "ai_hub/cat_thermal/GhostNetV2.onnx",
         # XAI Faz 2: termal Grad-CAM PT ikizi. (xai_ref_stats.npz'ler BİLEREK YOK:
         # modül dizinlerinde commit'li → app katmanıyla/EXE-gömülü giderler.)
         "ai_hub/cat_thermal/GhostNetV2.pt",
-        # Y282 · ODK (istem 45, 12 Kasım 2026): ODAK alan tablosu + KNN modelleri (CST'den türetilmiş) AÇIK DEPODA YOK — AI model
-        # katmanında. AI Pro önerisi / onayı bunlarla (vet: kedi · research: petri / fantom); yoksa ODAK `modelYok` der (sürmez).
-        # İki pakette de: profiller bağımsız kurulabilir; aynı yola aynı bayt açılır.
+        # Y791: Yüz Ağrısı, Segmentasyon, Kedi Sesi, Hastalık (home ile ortak) ve Retikülosit (research ile ortak).
+        "ai_hub/cat_landmark/thresholds_calibrated.json",
+        "ai_hub/cat_landmark/yolo26m-pose.onnx",
+        "ai_hub/cat_segmentation/yolov8m-seg.onnx",
+        "ai_hub/inference_cat_sound/EfficientNet_Lite0.onnx",
+        "ai_hub/inference_cat_sound/EfficientNet_Lite0.pt",
+        "ai_hub/cat_disease/label_encoder.pkl",
+        "ai_hub/cat_disease/scaler_X.pkl",
+        "ai_hub/cat_disease/XGBoost.pkl",
+        "ai_hub/feline_reticulocytes/yolov8s.onnx",
+        "ai_hub/feline_reticulocytes/yolov8s.pt",
+        # Y282 · ODK: ODAK alan tabloları (FT1: frekans başına) + kedi modelleri; yoksa ODAK `modelYok` der (sürmez). Petri / fantom
+        # modelleri yalnız research paketinde.
         "ai_hub/odak/veri/alan_tablosu.npz",
         "ai_hub/odak/veri/e_tablosu.npz",
-        # FT1 (istem 92 · Y418, sahip 04-12): frekans başına CST alan tabloları (100 Hz tablosu + CST frekans farkı) — yoksa ODAK
-        # 100 Hz tablo × RL akım oranıyla sürer (bugünkü davranış); aynı yola aynı bayt (iki pakette de).
         "ai_hub/odak/veri/alan_tablosu_f76.npz",
         "ai_hub/odak/veri/alan_tablosu_f107.npz",
         "ai_hub/odak/veri/alan_tablosu_f147.npz",
-        "ai_hub/odak/veri/model_TUM_PETRI.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK.onnx",
-        "ai_hub/odak/veri/model_FANTOM.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN.onnx",
-        # ODK8 (sahip 13-11): 76 / 107 / 147 Hz modelleri (100 Hz yukarıda)
-        "ai_hub/odak/veri/model_TUM_PETRI_76Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_76Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_76Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_76Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_76Hz.onnx",
-        "ai_hub/odak/veri/model_TUM_PETRI_107Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_107Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_107Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_107Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_107Hz.onnx",
-        "ai_hub/odak/veri/model_TUM_PETRI_147Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_147Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_147Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_147Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_147Hz.onnx",
-        # TY2 (istem 85 · Y384): TEK YÖNLÜ sürüş kipi modelleri (kip maskesi 0x7F; 100 / 76 / 107 / 147 Hz) — tek yönlü kip seçiliyken ODAK
-        # yalnız bunlarla plan yapar; yoksa modelYok engeli (çift yönlü modele DÜŞMEZ).
-        "ai_hub/odak/veri/model_TUM_PETRI_tek.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_tek.onnx",
-        "ai_hub/odak/veri/model_FANTOM_tek.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_tek.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_tek.onnx",
-        "ai_hub/odak/veri/model_TUM_PETRI_tek_76Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_tek_76Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_tek_76Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_tek_76Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_tek_76Hz.onnx",
-        "ai_hub/odak/veri/model_TUM_PETRI_tek_107Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_tek_107Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_tek_107Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_tek_107Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_tek_107Hz.onnx",
-        "ai_hub/odak/veri/model_TUM_PETRI_tek_147Hz.onnx",
-        "ai_hub/odak/veri/model_KUYUCUK_tek_147Hz.onnx",
-        "ai_hub/odak/veri/model_FANTOM_tek_147Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_TV_tek_147Hz.onnx",
-        "ai_hub/odak/veri/model_KEDI_ORGAN_tek_147Hz.onnx",
-        # R1d (istem 120 · Y529-1, 2.4.2): TA2 V13 alan kalibrasyonuyla yeniden eğitilmiş ODAK SETİ (aynı 40 model) — düz set önceki
-        # kalibrasyonun (5a248f7d), KK1 paketi uygulanmamış makine onunla sürer; kurulumun kalibrasyonuna göre seçim `pemf_ai.focus.model`
-        *_ODAK_R1D_SETI,
+        *_ODAK_KEDI_MODELLERI,
     ),
     "research": (
         "ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.onnx",

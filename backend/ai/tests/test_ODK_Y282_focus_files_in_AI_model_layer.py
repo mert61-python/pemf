@@ -126,12 +126,13 @@ def _ornek_kalibrasyon() -> dict:
 
 
 def test_KRITIK_Y282_SAHADA_model_PAKETLERINDE_ve_APP_katmanina_GOMULMEZ(spec_datas):
-    """Başlatıcı düzeninde `_internal/ai_models` HARİÇ (D4.27) → ODAK dosyaları vet + research MODEL PAKETLERİNDE olmalı (launcher
-    `install_root/ai_models`'a açar). Paketsiz kalırsa spec onları APP katmanına (`_internal/pemf_ai/focus/data`) gömer — 14e39763'te ölçüldü."""
+    """Başlatıcı düzeninde `_internal/ai_models` HARİÇ (D4.27) → ODAK dosyaları MODEL PAKETLERİNDE olmalı (launcher `install_root/ai_models`'a
+    açar): research tamamını, vet tablolarla kedi modellerini taşır (Y791: petri / fantom modellerini vet ekranı okumaz). Paketsiz kalırsa spec onları APP katmanına (`_internal/pemf_ai/focus/data`) gömer — 14e39763'te ölçüldü."""
     mmz = _mmz()
     for f in DOSYALAR:
         rel = f"ai_hub/odak/veri/{f}"
-        assert rel in mmz.PROFILLER["vet"] and rel in mmz.PROFILLER["research"], f"{rel} model paketinde değil"
+        assert rel in mmz.PROFILLER["research"], f"{rel} model paketinde değil"
+        assert (rel in mmz.PROFILLER["vet"]) == (not f.startswith("model_") or "KEDI" in f), rel
     app = [d for s, d in spec_datas if os.path.basename(s) in DOSYALAR and d.replace(os.sep, "/").startswith("pemf_ai")]
     assert not app, f"ODAK ağırlığı APP katmanına gömülüyor: {app}"
 

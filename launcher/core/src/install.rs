@@ -1843,8 +1843,11 @@ pub enum ProfileRecord {
 /// ⚠️ SAĞDAKİ ADLAR MANİFEST ANAHTARIDIR (`models.home` / `models.vet` / `models.research`).
 /// `research-2.zip` ayrı bir profil DEĞİL, `model_parts` parçasıdır → "research"e eşlenir.
 ///
+/// Y791: birden çok pakette bulunan modül (`odak`, `feline_reticulocytes`) tabloda YOK. Kedi modülleri vet paketinde de var ama tabloda
+/// KALIR: ev sahibi paketinin kendine özgü modülü yok. Dosya listesi (`model_listeleri.json`) varsa sahibi oradan okunur.
+///
 /// Sürüklenme kapısı: `launcher/tests/test_profile_module_map.py` (kaynak = make_model_zip.py).
-pub const PROFIL_MODULLERI: [(&str, &str); 18] = [
+pub const PROFIL_MODULLERI: [(&str, &str); 17] = [
     ("cat_disease", "home"),
     ("cat_landmark", "home"),
     ("cat_segmentation", "home"),
@@ -1854,7 +1857,6 @@ pub const PROFIL_MODULLERI: [(&str, &str); 18] = [
     ("em_kedi_legacy", "vet"),
     ("em_petri", "research"),
     ("em_phantom", "research"),
-    ("feline_reticulocytes", "research"),
     ("inference_em_fantom", "research"),
     ("inference_em_petri", "research"),
     ("inference_human_kidney_ct", "research"),
@@ -1865,6 +1867,21 @@ pub const PROFIL_MODULLERI: [(&str, &str); 18] = [
     ("inference_renal_histopath_kmc", "research"),
     ("petri_dish", "research"),
 ];
+
+/// Kurulumun dosya listesine göre bu modülü taşıyan profiller. Tablo tek profil söyler; paylaşılan modülde yalnız Veteriner kurulu
+/// bilgisayarda "Onar" ev sahibi paketini de indirirdi (Y791).
+fn listeden_modulun_profilleri(
+    listeler: &std::collections::BTreeMap<String, crate::model_list::ProfilListesi>,
+    modul: &str,
+) -> Vec<String> {
+    let on = format!("ai_models/ai_hub/{modul}/");
+    listeler
+        .iter()
+        .filter(|(p, _)| PROFIL_MODULLERI.iter().any(|(_, bilinen)| bilinen == p))
+        .filter(|(_, l)| l.dosyalar.iter().chain(&l.onceki).any(|g| g.yol.starts_with(&on)))
+        .map(|(p, _)| p.clone())
+        .collect()
+}
 
 /// Bir dizin adını profil adına çevir. `ai_hub` altındaki modül adları eşlemeden çözülür;
 /// doğrudan profil adı olan dizinler (eski/elle kurulumlar) OLDUĞU GİBİ kabul edilir.
@@ -1883,12 +1900,17 @@ pub fn infer_profiles_from_disk(install_root: &Path) -> Vec<String> {
 
     // Gerçek sevk düzeni: `ai_models/ai_hub/<modül>/...`. Varsa modül adlarından profil çıkar.
     let ai_hub = models.join("ai_hub");
+    let listeler = crate::model_list::oku(install_root);
     let mut v: Vec<String> = if ai_hub.is_dir() {
         std::fs::read_dir(&ai_hub)
             .map(|rd| {
                 rd.flatten()
                     .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
-                    .filter_map(|e| e.file_name().to_str().and_then(dizin_adini_profile_cevir))
+                    .filter_map(|e| e.file_name().to_str().map(str::to_string))
+                    .flat_map(|modul| {
+                        let kayitli = listeden_modulun_profilleri(&listeler, &modul);
+                        if kayitli.is_empty() { dizin_adini_profile_cevir(&modul).into_iter().collect() } else { kayitli }
+                    })
                     .collect()
             })
             .unwrap_or_default()
@@ -3573,5 +3595,31 @@ mod guncelleme_isareti_testleri {
     fn KRITIK_KP4_A4_grup_adindan_sid_iyi_bilinen_hesapta_SID_dizesi_doner() {
         assert_eq!(grup_adindan_sid("SYSTEM").as_deref(), Some("S-1-5-18"), "SYSTEM hesabı çözülemedi / yanlış SID");
         assert_eq!(grup_adindan_sid("PEMF KP4 olmayan grup 9e1d"), None);
+    }
+    /// Y791: vet paketi ev sahibinin ve araştırmanın modüllerini de taşır; profil kaydı kaybolunca "Onar" yalnız kurulu profili indirmeli.
+    #[test]
+    fn KRITIK_Y791_kayit_yokken_paylasilan_modul_KURULU_OLMAYAN_profili_cikarmaz() {
+        let d = tempfile::tempdir().unwrap();
+        let kok = d.path();
+        let girdi = |m: &str| crate::model_list::ListeGirdisi {
+            yol: format!("ai_models/ai_hub/{m}/m.onnx"),
+            boyut: 1,
+            sha256: String::new(),
+        };
+        let vet = ["cat_disease", "cat_landmark", "cat_thermal", "feline_reticulocytes", "odak"];
+        for m in vet {
+            std::fs::create_dir_all(models_dir(kok).join("ai_hub").join(m)).unwrap();
+        }
+        // dosya listesi de yoksa: ev sahibi bilinemez, kalır; 3 GB'lık araştırma paketi çıkarılmaz
+        assert_eq!(infer_profiles_from_disk(kok), ["home", "vet"]);
+        crate::model_list::kaydet(kok, "vet", "s", vet.map(girdi).to_vec(), vec![]);
+        assert_eq!(infer_profiles_from_disk(kok), ["vet"], "yalnız vet kurulu");
+        crate::model_list::kaydet(kok, "home", "s", vec![girdi("cat_disease")], vec![]);
+        crate::model_list::kaydet(kok, "bilinmeyen", "s", vec![girdi("cat_disease")], vec![]);
+        assert_eq!(infer_profiles_from_disk(kok), ["home", "vet"], "listedeki iki profil");
+        // listesi olmayan eski ev sahibi kurulumu + eski vet listesi
+        crate::model_list::kaldir(kok, "home");
+        crate::model_list::kaydet(kok, "vet", "s", vec![girdi("cat_thermal")], vec![]);
+        assert_eq!(infer_profiles_from_disk(kok), ["home", "vet"]);
     }
 }
