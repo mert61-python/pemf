@@ -279,6 +279,9 @@ describe("Gösterim kipi", () => {
       // `\b` yalnız ASCII harfleri tanır: /\büç\b/ "Üç profili" için hiç tutmaz (INC-E-41 (7)).
       expect(await dilde("tr", a.metin)).not.toMatch(/(^|[^\p{L}])üç([^\p{L}]|$)/iu);
       expect(await dilde("en", a.metin)).not.toMatch(/\bthree\b/i);
+      // GK6 YENİ-C12: tek bölüm kuruluyken "Profilleri sırayla görelim" diye başlayıp tek profili gezip bitiyordu.
+      expect(await dilde("tr", a.metin)).not.toMatch(/profiller/i);
+      expect(await dilde("en", a.metin)).not.toMatch(/\bprofiles\b/i);
     }
   });
 });

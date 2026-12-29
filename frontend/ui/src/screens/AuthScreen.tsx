@@ -408,7 +408,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
             {/* Y184: oturum açmadan da dil seçilebilsin (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
             <LangPicker short={d.phone} />
           </View>
-          <View style={isRegister ? s.bandsWide : s.bands}>
+          <View style={isRegister ? s.bandsWide : s.bands} testID="giris-bantlar">
+            {/* GK6 YENİ-C13: boş ilk öğe — bant varsa `gap` onu dil düğmesinden ayırır, bant yoksa yer tutmaz. */}
+            <View />
             {/* D1.81 · Y4 (Y23 ile tutarlı): oturum açılmamışken de mandal durumu ve "Kilidi aç" görünür (masaüstü yerel istemcidir:
                 sıfırlama ucu oturum istemez). */}
             <EstopLatchBand />
