@@ -14,13 +14,13 @@ jest.mock("react-native", () => {
 let mockStatus: Record<string, unknown> = {};
 let mockLive: Record<string, unknown> = {};
 let mockFresh: unknown = null;
-let mockStart: { status: number; detail?: string } | null = null;
+let mockStart: { status: number; detail?: string } | "timeout" | "offline" | null = null;
 const mockGet = jest.fn(async (path: string): Promise<unknown> => {
   if (path === "/ai/hazirlik") return { moduller: [{ modul: "em_petri", hazir: true }, { modul: "petri_yolo", hazir: true }] };
   if (path === "/dashboard-snapshot") return mockFresh;
   return mockStatus;
 });
-type Options = { onHttpError?: (status: number, detail?: string) => void };
+type Options = { onHttpError?: (status: number, detail?: string) => void; onTimeout?: () => void };
 const mockPost = jest.fn(async (path: string, _b?: unknown, _f?: unknown, o?: Options): Promise<unknown> => {
   if (path === "/ai/pro/propose") {
     return {
@@ -31,7 +31,11 @@ const mockPost = jest.fn(async (path: string, _b?: unknown, _f?: unknown, o?: Op
       expiresAt: 0,
     };
   }
-  if (path === "/ai/pro/start" && mockStart) { o?.onHttpError?.(mockStart.status, mockStart.detail); return null; }
+  if (path === "/ai/pro/start" && mockStart) {
+    if (mockStart === "timeout") o?.onTimeout?.();
+    else if (mockStart !== "offline") o?.onHttpError?.(mockStart.status, mockStart.detail);
+    return null;
+  }
   return { status: "success" };
 });
 jest.mock("@/services/apiClient", () => ({
@@ -178,18 +182,26 @@ describe("BG96 — kilit kurulunca", () => {
 
 describe("BG67 — onaylanan seans başlamadı", () => {
   const DETAIL = "ACİL DURDUR KİLİTLİ — yeni başlatma reddedildi.";
-  async function approve() {
+  async function approve(answer: typeof mockStart = { status: 409, detail: DETAIL }) {
     mockStatus = { ...IDLE };
     const u = await open();
     await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
     await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
     mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
     await pass(3000, 1000);
-    mockStart = { status: 409, detail: DETAIL };
+    mockStart = answer;
     await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
     await settle();
     return textOf(u.getByTestId("ai-onay-hata"));
   }
+
+  it("KRİTİK GK6 YENİ-C17: yanıt gecikince 'ulaşmadı, tekrar deneyin' denmez — seans sonradan başlayabilir, eylem ACİL DURDUR", async () => {
+    expect(await approve("timeout")).toContain("Yanıt gecikti; seans birazdan başlayabilir. Başlamasını istemiyorsanız ACİL DURDUR'a basın.");
+  });
+
+  it("bağlantı hiç kurulamadıysa eski yazı", async () => {
+    expect(await approve("offline")).toContain("Komut sunucuya ulaşmadı — tekrar deneyin.");
+  });
 
   it("KRİTİK: cihaz kilitliyse pencere kilidin nedenini ve yapılacağı yazar", async () => {
     mockFresh = { estopMandali: LATCH };
