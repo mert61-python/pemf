@@ -68,7 +68,7 @@ it("telefonda ayrıntı açıkken düğme satırı paylaşır ama adının altı
   const u = render(hero({ research: true, detailsOpen: true }));
   const slots = (v: View) => [...JSON.stringify(v.toJSON()).matchAll(/"flex":1,"minWidth":([\d.]+)/g)].map((m) => Number(m[1]));
   expect(slots(u)).toHaveLength(1);
-  expect(slots(u)[0]).toBeGreaterThanOrEqual(124);
+  expect(slots(u)[0]).toBeGreaterThanOrEqual(138);
   expect(u.getByTestId("ana-ayrinti")).toBeTruthy();
   expect(slots(render(hero({ start: undefined, detailsOpen: true })))).toEqual([]);
 });
