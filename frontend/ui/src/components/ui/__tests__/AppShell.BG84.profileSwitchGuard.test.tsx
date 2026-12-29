@@ -15,7 +15,6 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/exitStop", () => ({ stopForExit: async () => { mockSira.push("durdur"); return mockDurdu; } }));
 jest.mock("@/services/emergencyStop", () => ({ performEmergencyStop: async () => ({ confirmed: false, kartReddetti: false }) }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));

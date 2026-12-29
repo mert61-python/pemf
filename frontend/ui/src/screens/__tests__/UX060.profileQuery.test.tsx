@@ -17,7 +17,6 @@ jest.mock("@/services/emergencyStop", () => ({
   EMERGENCY_STOP_UNCONFIRMED_TITLE: "UYARI",
   EMERGENCY_STOP_UNCONFIRMED_BODY: "govde",
 }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 // Y184: Karşılama'daki dil seçici `useToast` kullanır (uygulamada `app/_layout.tsx` ToastProvider her rotayı sarar).

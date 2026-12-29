@@ -552,17 +552,6 @@
    ],
    "not": ""
   },
-  "frontend/ui/src/components/ui/AuroraBackground.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
   "frontend/ui/src/components/ui/Button.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -1054,17 +1043,6 @@
    "sira": 1,
    "durum": "tamam",
    "metin": 7,
-   "kritik": false,
-   "muaf": [],
-   "birlesikIstisna": [],
-   "not": ""
-  },
-  "frontend/ui/src/components/ui/StatusPill.tsx": {
-   "yuzey": "arayuz",
-   "grup": "arayuz-01-ortak-kabuk",
-   "sira": 1,
-   "durum": "tamam",
-   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],

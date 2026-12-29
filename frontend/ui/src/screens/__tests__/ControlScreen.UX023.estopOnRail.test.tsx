@@ -19,7 +19,6 @@ jest.mock("@/services/config", () => ({
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true) }));
 jest.mock("@/services/deviceRegistry", () => ({ getRemoteUrlForDevice: jest.fn(async () => null) }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

@@ -9,7 +9,6 @@ let mockScale = 1;
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({ __esModule: true, default: () => ({ width: 360, height: 800, scale: 3, fontScale: mockScale }) }));
 jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null), apiPost: jest.fn(async () => null) }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));

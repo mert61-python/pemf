@@ -21,7 +21,6 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/emergencyStop", () => ({ performEmergencyStop: jest.fn() }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 const mockToast = jest.fn();

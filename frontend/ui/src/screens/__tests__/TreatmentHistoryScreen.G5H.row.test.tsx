@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * R243 E:G5-H — Seans Geçmişi (TreatmentHistoryScreen): INC-D-29 (telefonda uzun durum etiketi ad / tarih sütununu sıkıştırmaz — satır
- * sarar; StatusPill'e dokunulmaz).
+ * sarar).
  * ⚠️ Beklenen metinler katalogdan (`i18n.t`); ortak yardımcılar `patientScreenRig`.
  */
 jest.mock("react-native", () => {

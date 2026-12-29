@@ -14,7 +14,6 @@ jest.mock("@/services/apiClient", () => ({
   apiPost: jest.fn(async () => null),
 }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));

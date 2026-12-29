@@ -22,7 +22,6 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 jest.mock("@/services/emergencyStop", () => ({ performEmergencyStop: jest.fn(async () => ({ confirmed: true })) }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

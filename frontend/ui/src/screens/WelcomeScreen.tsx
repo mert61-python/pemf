@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 
 import { LangPicker } from "@/components/domain/LangPicker";
 import { RunningSessionStrip } from "@/components/domain/RunningSessionStrip";
-import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { Button } from "@/components/ui/Button";
 import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
@@ -73,7 +72,6 @@ export function WelcomeScreen() {
 
   return (
     <View style={s.root}>
-      <AuroraBackground />
       <ScrollView
         contentContainerStyle={[s.content, {
           paddingTop: insets.top + s.edge.paddingVertical,

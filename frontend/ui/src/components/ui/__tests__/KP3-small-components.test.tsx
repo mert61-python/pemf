@@ -1,6 +1,5 @@
 /**
  * KP-3 C · küçük arayüz yapı taşlarının kapsanmayan kolları — her test bir DAVRANIŞ iddiası:
- *  - AuroraBackground: düz zemin, dokunuşu yutmaz.
  *  - MetricCard: vurgu şeridi tonun kendisi (gradyan yok); ekran okuyucu etiket + değeri tek cümlede okur.
  *  - useNetworkReachability: ağ geri gelince yeniden bağlanma 1,5 sn GECİKMELİ ve tek kez; aynı durum tekrarlanırsa yok sayılır; süre
  *    dolmadan ağ yine düşerse tetiklenmez; söküldüğünde dinleyici kaldırılır (kaldırma atsa da çökmez).
@@ -24,7 +23,6 @@ jest.mock("@react-native-community/netinfo", () => ({
 import React from "react";
 import { AccessibilityInfo, Animated, StyleSheet, View } from "react-native";
 import { act, fireEvent, render, renderHook } from "@testing-library/react-native";
-import { AuroraBackground } from "@/components/ui/AuroraBackground";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
 import { Button } from "@/components/ui/Button";
@@ -34,16 +32,6 @@ import { colors, motion } from "@/theme/tokens";
 afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
-});
-
-describe("AuroraBackground", () => {
-  it("zemin DÜZ renktir (TG2a: renkli ışıma tasarımda yok), dokunuşu yutmaz; eski `intensity` etkisizdir", () => {
-    const u = render(<AuroraBackground intensity={3} />);
-    const d = u.getByTestId("app-ground", { includeHiddenElements: true });
-    expect(StyleSheet.flatten(d.props.style).backgroundColor).toBe(colors.background);
-    expect(d.props.pointerEvents).toBe("none");
-    expect(d.children).toHaveLength(0);
-  });
 });
 
 describe("MetricCard", () => {

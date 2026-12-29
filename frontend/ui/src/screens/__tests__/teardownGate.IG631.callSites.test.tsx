@@ -60,7 +60,6 @@ jest.mock("@/context/EntitlementContext", () => ({
   useEntitlement: () => ({ tier: "pro", trialing: false, trialDaysLeft: 0, realtime: true, research: false, dogrulanamadi: false }),
 }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("expo-blur", () => ({ BlurView: () => null }));

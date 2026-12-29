@@ -12,7 +12,6 @@ jest.mock("@/context/EntitlementContext", () => ({
 }));
 jest.mock("@/services/installedProfiles", () => ({ installedModes: () => null }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => (f: () => unknown) => f }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
 jest.mock("@/components/domain/LangPicker", () => ({ LangPicker: () => null }));

@@ -36,7 +36,6 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Edit3 } from "lucide-react-native";
 import i18n from "i18next";
 import { TreatmentHistoryScreen } from "@/screens/TreatmentHistoryScreen";
-import { StatusPill } from "@/components/ui/StatusPill";
 import { profilSozlugu } from "@/utils/profileTerms";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);

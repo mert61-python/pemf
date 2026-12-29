@@ -11,7 +11,6 @@ jest.mock("@/services/emergencyStop", () => ({
   EMERGENCY_STOP_UNCONFIRMED_TITLE: "UYARI",
   EMERGENCY_STOP_UNCONFIRMED_BODY: "govde",
 }));
-jest.mock("@/components/ui/AuroraBackground", () => ({ AuroraBackground: () => null }));
 jest.mock("@/components/ui/NotificationCenter", () => ({ NotificationCenter: () => null }));
 jest.mock("@/components/ui/UpdateBanner", () => ({ UpdateBanner: () => null }));
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
