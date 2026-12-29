@@ -133,7 +133,9 @@ async function kur(satirlar: unknown[]) {
     </AuthProvider>,
   );
   await s.bosalt(10);
-  expect(s.metin()).toContain(`#${(satirlar[0] as { id: number }).id}`); // ARA: gerçek yanıt yüklendi
+  // ARA: gerçek yanıt yüklendi. Satır saklanan özeti değil kaydın kendi başlığını yazar → tarihinden tanınır.
+  const [y, a, g] = (satirlar[0] as { created_at: string }).created_at.slice(0, 10).split("-");
+  expect(s.metin()).toContain(`${g}.${a}.${y}`);
   await s.testIdTikla("ai-suzgec");
   await s.tikla("Filtre: Mia");
 }

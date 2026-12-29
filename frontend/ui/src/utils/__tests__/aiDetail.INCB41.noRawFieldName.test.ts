@@ -42,7 +42,7 @@ it("KRİTİK (DA-18 / BG22): Petri, Fantom, termal ve hücre kayıtları kullan�
   expect(satir(YANITLAR.petri)).toEqual({
     "Kuyu sayısı": "24", "Kalibrasyon yöntemi": "Sabit düzlem (kabin kalibrasyonu)", "Koordinat çerçevesi": "Kabin (kalibrasyon düzlemi)",
     "PEMF yerleşim kaynağı": "Sabit düzlem (kabin kalibrasyonu)", "Koşulsuz analiz (denetimler atlandı)": "Evet",
-    "Tespit ayarları": "Güven: %25, Kutu örtüşme sınırı (IoU): 0.50", "Kabin kalibrasyonu": "Geçerli: Evet, Tarih: 2026-12-20…",
+    "Tespit ayarları": "Güven: %25, Kutu örtüşme sınırı (IoU): 0,50", "Kabin kalibrasyonu": "Geçerli: Evet, Tarih: 2026-12-20…",
   });
   expect(satir(YANITLAR.fantom)).toEqual({ "Tümör sayısı": "2", "Koordinat çerçevesi": "Fantom çerçevesi (kabin konumu yok)", "Koşulsuz analiz (denetimler atlandı)": "Hayır" });
   expect(satir(YANITLAR.retikulosit)).toEqual({
@@ -56,10 +56,10 @@ it("olasılık alanı yüzdeyle söylenir; 0–1 dışı, sayı olmayan değer v
   const deger = (o: Record<string, unknown>) => detailRows(o)[0].value;
   expect(deger({ top_1_prob: 0.704 })).toBe("%70");
   expect(deger({ confidence: 0 })).toBe("%0");
-  expect(deger({ confidence: 87.5 })).toBe("87.500");
+  expect(deger({ confidence: 87.5 })).toBe("87,500");
   expect(deger({ confidence: -1 })).toBe("-1");
   expect(deger({ confidence: "yüksek" })).toBe("yüksek");
-  expect(deger({ mm_per_px: 0.5 })).toBe("0.500");
+  expect(deger({ mm_per_px: 0.5 })).toBe("0,500");
   await i18n.changeLanguage("en");
   expect(deger({ top_1_prob: 0.704 })).toBe("70%");
   await i18n.changeLanguage("tr");

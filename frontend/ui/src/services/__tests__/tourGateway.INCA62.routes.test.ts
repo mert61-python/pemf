@@ -16,7 +16,7 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api", websocketUrl: "ws://x" },
 }));
 const mockTost = jest.fn();
-jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
+jest.mock("@/services/toastBridge", () => ({ ...jest.requireActual("@/services/toastBridge"), emitToast: (...a: unknown[]) => mockTost(...a) }));
 
 const mockIndir = jest.fn(async () => ({ uri: "/tmp/r.pdf", status: 500 }));
 jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "/tmp/", makeDirectoryAsync: jest.fn(async () => undefined), downloadAsync: () => mockIndir(), deleteAsync: jest.fn(async () => undefined) }));

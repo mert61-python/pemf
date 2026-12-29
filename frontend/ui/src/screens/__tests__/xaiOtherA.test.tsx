@@ -125,8 +125,8 @@ describe("XAI §KALAN A-grubu davranış kilitleri", () => {
     await waitFor(() => u.getByText("Ölçümler · popülasyon bandı (p5–p95)"));
     // ear_angle: 0.9 > 0.8 → satırında "Bant dışı" VAR; eye_ratio_avg içeride → YOK
     expect(rowLabels(u, "ai-sonuc").filter((x) => /Kulak açısı|Göz oranı/.test(x))).toEqual([
-      "Kulak açısı · 0.900 · Bant dışı · 0.20–0.80",
-      "Göz oranı · 0.300 · Bant 0.10–0.50",
+      "Kulak açısı · 0,900 · Bant dışı · 0,20–0,80",
+      "Göz oranı · 0,300 · Bant 0,10–0,50",
     ]);
     // kat yeniden kapanır (400 ms çift-tık koruması)
     await act(async () => { await new Promise((r) => setTimeout(r, 450)); });
