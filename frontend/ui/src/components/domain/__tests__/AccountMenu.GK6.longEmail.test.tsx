@@ -3,7 +3,8 @@
  * GK6b YENİ-B1 — "E-posta hesapları" penceresinde adrese 207 px kalıyor, 21 harflik adresin son harfi alt satıra düşüyordu ("…invali / d").
  * SÖZLEŞME: satırın yeri önce adresindir: sığmazsa "Çıkış", yetmezse "Etkin" / "Geç" alta iner; adres tek başına da sığmazsa @'ten sonra
  * bölünür. Ekran okuyucu adresi bölünmemiş okur; "Geç" yazısı satırın kendi dokunma alanında kalır.
- * GERÇEK: AccountMenu, ListRow. Yerleşimin kendisi gerçek tarayıcıda ölçülür (jest yerleşim yapmaz).
+ * Telefonda (390 px, S14) aynı adres üç satıra bölünüyordu ("hekim@e / xample.i / nvalid") → sözleşme iki boyda da sınanır.
+ * GERÇEK: AccountMenu, ListRow. Yerleşimin kendisi gerçek tarayıcıda ölçülür (jest yerleşim yapmaz): 390 px'te adres tek satır, Çıkış altta.
  */
 const mockGec = jest.fn(async () => ({ ok: true }));
 const LONG = "cok.uzun.bir.kullanici.adi@veteriner-klinigi-ankara.example.com";
@@ -29,7 +30,12 @@ type Box = { flexBasis?: unknown; flexGrow?: number; flexShrink?: number; flexWr
 const css = (n: { props: { style?: unknown } }) => StyleSheet.flatten(n.props.style as never) as Box;
 const row = (email: string) => within(screen.getByTestId(`hesap-satiri-${email}`));
 
-beforeEach(() => { render(<AccountMenu visible onClose={jest.fn()} onTumundenCik={jest.fn()} />); });
+const windowSize = (width: number, height: number) =>
+  jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+
+describe.each([["bilgisayar", 1366, 768], ["telefon", 390, 844]] as const)("%s (%i px)", (_name, width, height) => {
+beforeEach(() => { windowSize(width, height); render(<AccountMenu visible onClose={jest.fn()} onTumundenCik={jest.fn()} />); });
+afterEach(() => jest.restoreAllMocks());
 
 it("KRİTİK: adres yalnız @'ten sonra bölünebilir; ekran okuyucu ve geçiş bölünmemiş adresi kullanır", async () => {
   expect(row(LONG).getByText("cok.uzun.bir.kullanici.adi@\u200Bveteriner-klinigi-ankara.example.com")).toBeTruthy();
@@ -49,4 +55,10 @@ it("KRİTİK: satır enini adresten alır → Çıkış, sonra Etkin alta iner; 
   while (body && css(body)?.flexWrap !== "wrap") body = body.parent;
   expect(css(body!)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto", flexWrap: "wrap" });
   expect(within(body!).getByText(/^hekim@/)).toBeTruthy();
+  // Çıkış'ın alta inebilmesi için satırın kendisi de sarar; adres kısaltılmaz.
+  let outer = line.parent;
+  while (outer && css(outer)?.flexWrap === undefined) outer = outer.parent;
+  expect(css(outer!).flexWrap).toBe("wrap");
+  expect(within(body!).getByText(/^hekim@/).props.numberOfLines).toBeUndefined();
+});
 });
