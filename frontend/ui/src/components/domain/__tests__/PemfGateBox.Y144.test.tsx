@@ -55,3 +55,8 @@ it("KARŞIT: sürülebilir sonuçta 'ESAS ALINMAZ' ve neden satırı YOK", () =>
   expect(u.queryByText(/ESAS ALINMAZ/)).toBeNull();
   expect(u.queryByTestId("pemf-kapisi-baglam-kurulmadi")).toBeNull();
 });
+
+it("sunucu ileti listesi göndermezse kutu hükmü yine yazar, çökmez", () => {
+  const u = render(<PemfGateBox model="petri" kapi={{ surulebilir: false, pemf_gecerli: false, nedenler: ["pemf_gecersiz"] }} />);
+  expect(u.getByText("PEMF girdisi geçersiz")).toBeTruthy();
+});

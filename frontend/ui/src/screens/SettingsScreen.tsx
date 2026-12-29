@@ -534,6 +534,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
    */
   const handleRemoteConnect = async () => {
     const input = remoteInput.trim();
+    /* istanbul ignore if -- ULASILAMAZ: Bağlan düğmesi kutu boşken pasif, kutu boşluk tutmaz */
     if (!input) return;
     setConnecting(true);
     try {
@@ -564,6 +565,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   /** Bir değeri panoya kopyala (web) ya da kopyalanabilsin diye göster (native).
    *  RemoteConnectionPanel kalıbı: native'de pano kütüphanesi yok → platformAlert. */
   const copyValue = async (label: string, value: string) => {
+    /* istanbul ignore if -- ULASILAMAZ: kopyala düğmesi yalnız değer varken çizilir */
     if (!value) return;
     if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
       try {

@@ -73,10 +73,9 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
   }, [kuyruk, nesil]);
 
   const ust = kuyruk[0];
-  const kapat = (deger: boolean) => {
-    if (!ust) return;
-    ust.coz(deger);
-    setKuyruk((k) => k.filter((b) => b.id !== ust.id));
+  const kapat = (istek: Bekleyen, deger: boolean) => {
+    istek.coz(deger);
+    setKuyruk((k) => k.filter((b) => b.id !== istek.id));
   };
   const uyari = ust?.tur === "uyari";
   const deletes = ust?.tehlikeli === true && ust.onayEtiketi === t("ortak.sil");
@@ -88,7 +87,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
         <ScrollableModalCard
           key={ust.id}
           visible
-          onRequestClose={() => kapat(uyari)}
+          onRequestClose={() => kapat(ust, uyari)}
           testID="onay-penceresi-kart"
           header={
             <View style={s.header} accessibilityRole="alert" testID="onay-penceresi">
@@ -100,7 +99,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
             <View style={s.actions}>
               {uyari ? null : (
                 <View style={s.action}>
-                  <Button label={t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(false)} testID="onay-penceresi-vazgec" />
+                  <Button label={t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(ust, false)} testID="onay-penceresi-vazgec" />
                 </View>
               )}
               <View style={s.action}>
@@ -110,7 +109,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
                   variant={ust.tehlikeli ? "danger" : "primary"}
                   size="lg"
                   block
-                  onPress={() => kapat(true)}
+                  onPress={() => kapat(ust, true)}
                   testID="onay-penceresi-onay"
                 />
               </View>

@@ -184,3 +184,60 @@ it("KARŞIT: varsayılan 1 kare/sn — 3,5 sn içinde en az iki analiz; gerçekl
   await waitFor(() => expect(String(u.getByTestId("em-canli-hiz").props.children)).toMatch(/Gerçekleşen: [0-9]+[,.][0-9] kare\/sn/));
   await act(async () => { fireEvent.press(u.getByText("Canlıyı Durdur")); });
 });
+
+describe("kabin kamerası istekleri uçuştayken", () => {
+  type Gonder = (y: Yanit) => void;
+  let bekleyen: Record<"kucuk" | "tam" | "baslat", Gonder[]>;
+  /** `askida` türündeki istekler, test yanıtlayana dek bekler. */
+  function beklet(...askida: (keyof typeof bekleyen)[]) {
+    bekleyen = { kucuk: [], tam: [], baslat: [] };
+    const asil = global.fetch;
+    global.fetch = jest.fn((url: unknown, o?: unknown) => {
+      const yol = yolu(url);
+      const tur = yol.endsWith("/canli/baslat") ? "baslat" : yol.includes("/canli/kare") ? (yol.includes("tam=true") ? "tam" : "kucuk") : null;
+      return tur && askida.includes(tur) ? new Promise<Yanit>((c) => { bekleyen[tur].push(c); }) : (asil as (u: unknown, x?: unknown) => Promise<unknown>)(url, o);
+    }) as any;
+  }
+  const KAPALI = () => yanit({ detail: "Kabin kamerası başka bir işe geçti." }, 409);
+  beforeEach(() => { mockBekleMs = 0; });
+
+  it("KRİTİK: önizleme ve analiz aynı anda 'oturum kapalı' alırsa canlı durur, gerekçe TEK kez söylenir", async () => {
+    beklet("kucuk", "tam");
+    const u = await canliAc();
+    await waitFor(() => expect([bekleyen.kucuk.length, bekleyen.tam.length]).toEqual([1, 1]), { timeout: 4000 });
+    await act(async () => { bekleyen.kucuk[0](KAPALI()); bekleyen.tam[0](KAPALI()); });
+    expect(mockToast.mock.calls).toEqual([["Kabin kamerası başka bir işe geçti.", "error"]]);
+    expect(u.getByText("Canlı Kamera")).toBeTruthy();
+  });
+
+  it("önizleme karesi tek sefer gelmezse canlı sürer, sonraki kare istenir", async () => {
+    beklet("kucuk");
+    const u = await canliAc();
+    await waitFor(() => expect(bekleyen.kucuk).toHaveLength(1));
+    await act(async () => { bekleyen.kucuk[0](yanit({ detail: "Kare okunamadı." }, 500)); });
+    await waitFor(() => expect(bekleyen.kucuk).toHaveLength(2), { timeout: 3000 });
+    expect(mockToast).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.press(u.getByText("Canlıyı Durdur")); });
+  });
+
+  it.each([["kare", () => yanit({ status: "success", hazir: true, image_base64: "R0VD" })], ["'oturum kapalı'", KAPALI]])(
+    "durdurulduktan sonra gelen %s ekrana yazılmaz, yeni önizleme istenmez", async (_ad, sonuc) => {
+      beklet("kucuk");
+      const u = await canliAc();
+      await waitFor(() => expect(bekleyen.kucuk).toHaveLength(1));
+      await act(async () => { fireEvent.press(u.getByText("Canlıyı Durdur")); });
+      await act(async () => { bekleyen.kucuk[0](sonuc()); });
+      await bekle(700);
+      expect([bekleyen.kucuk.length, mockToast.mock.calls.length, u.queryByTestId("em-canli-onizleme") !== null]).toEqual([1, 0, false]);
+    });
+
+  it("KRİTİK: kamera açılırken ekrandan çıkılırsa canlı sonradan başlamaz", async () => {
+    beklet("baslat");
+    const u = await canliAc();
+    expect(bekleyen.baslat).toHaveLength(1);
+    u.unmount();
+    await act(async () => { bekleyen.baslat[0](yanit({ status: "success", acik: true })); });
+    await bekle(1300);
+    expect([cagrilar("/settings/kabin-kamerasi/canli/kare").length, emSayisi()]).toEqual([0, 0]);
+  });
+});

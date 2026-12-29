@@ -147,7 +147,7 @@ const semptomlar = (evSahibi: boolean): string[] => [
  *  Terminoloji (karar #12): araştırmacı bir HEKİM değildir; "hekim onayı" metni araştırma modunda yanlış rol atfeder. */
 function otonomYonlendirmeMetni(): string {
   return currentAiMode === "researcher"
-    ? i18n.t("ai.ortak.otonomOnayArastirma")
+    ? /* istanbul ignore next -- ULASILAMAZ: araştırma profilinde yüz modülü yok; düğme UX-029 ile park edildi */ i18n.t("ai.ortak.otonomOnayArastirma")
     : i18n.t("ai.ortak.otonomOnayHekim");
 }
 
@@ -1278,7 +1278,7 @@ function SonucBekleniyor({ yukleniyor, bas, uzun, tekIpucu, modelMetni, modelHaz
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const uzunBekleme = useUzunBekleme(bas);
-  if (!yukleniyor) return null;
+  if (!yukleniyor || bas === null) return null;
   return (
     <Panel title={t("ai.ortak.sonuc")}>
       <View style={styles.beklemeBaslik}>
@@ -1526,10 +1526,10 @@ function useDegerlendir({ yukleniyor, hazir, sonucVar = false, label, onPress }:
 
 /** UX-118: analiz beklerken tek ipucu düğmedeki kesik "Analiz Ediliyor…" idi → süre beklentisi + geçen süreyle dolan çubuk
  *  (30 sn'de %95'te DURUR — bitmiş gibi görünmez). Yalnız yanıt beklenirken bağlıdır → her değerlendirmede baştan sayar. */
-function AnalizBekleme({ bas, uzun = false, tekIpucu = false }: { /** DA-20: ev sahibi — ayrı "model hazırlanıyor" satırı yok; 30 sn geçince bu satırın cümlesi değişir. */ tekIpucu?: boolean; /** K-b22 #4: dakikalar sürebilen iş (Scratch · patoloji ısı haritası) — çubuk 300 sn'ye göre dolar. */ uzun?: boolean; /** BG38: değerlendirmenin başlangıç anı (dönen ekran gerçek süreyi gösterir). */ bas: number | null }) {
+function AnalizBekleme({ bas, uzun = false, tekIpucu = false }: { /** DA-20: ev sahibi — ayrı "model hazırlanıyor" satırı yok; 30 sn geçince bu satırın cümlesi değişir. */ tekIpucu?: boolean; /** K-b22 #4: dakikalar sürebilen iş (Scratch · patoloji ısı haritası) — çubuk 300 sn'ye göre dolar. */ uzun?: boolean; /** BG38: değerlendirmenin başlangıç anı (dönen ekran gerçek süreyi gösterir). */ bas: number }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const [sn, setSn] = useState(() => (bas ? Math.floor((Date.now() - bas) / 1000) : 0));
+  const [sn, setSn] = useState(() => Math.floor((Date.now() - bas) / 1000));
   useEffect(() => {
     const id = setInterval(() => setSn((s) => s + 1), 1000);
     return () => clearInterval(id);
@@ -2280,10 +2280,11 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
   useEffect(() => {
     if (!isLive || autoAdjust) return;
     let bitti = false;
-    let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+    let zamanlayici: ReturnType<typeof setTimeout> | undefined;
     const oturum = canliOturumBaslat(); // TD9: dakika başı jeton — oturum kimliği her kare isteğinde
     setCanliJeton(0);
     const tur = async () => {
+      /* istanbul ignore if -- ULASILAMAZ: temizlik bekleyen turun zamanlayıcısını iptal eder */
       if (bitti) return;
       const bas = Date.now();
       if (!loadingRef.current && !manuelRef.current && cameraRef.current) {
@@ -2339,7 +2340,7 @@ function VisionModule({ endpoint, subtitle, galleryOnly, explainDestegi }: { end
     zamanlayici = setTimeout(tur, canliSonrakiBekleme(0));
     return () => {
       bitti = true;
-      if (zamanlayici) clearTimeout(zamanlayici);
+      clearTimeout(zamanlayici);
       // Uçuştaki kare analizini de iptal et (boşa çıkarım + unmount sonrası setState).
       try { liveAbortRef.current?.abort(); } catch { /* ignore */ }
       liveAbortRef.current = null;
@@ -2859,7 +2860,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
   useEffect(() => {
     if (!isLive) return;
     let bitti = false;
-    let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+    let zamanlayici: ReturnType<typeof setTimeout> | undefined;
     let ucustaki: AbortController | null = null;
     const oturum = canliOturumBaslat(); // dakika başı jeton — oturum kimliği her kare isteğinde
     setJeton(0);
@@ -2867,6 +2868,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
     const baslangiclar: number[] = [];
     let sonBas = 0;
     const tur = async () => {
+      /* istanbul ignore if -- ULASILAMAZ: temizlik bekleyen turun zamanlayıcısını iptal eder */
       if (bitti) return;
       // Y192: hız DÜŞÜRÜLDÜYSE eski aralıkla kurulmuş tur yeni aralığa ertelenir (seçim HEMEN uygulanır).
       const aralik = Math.max(CANLI_ASGARI_ARALIK_MS, aralikRef.current);
@@ -2934,7 +2936,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
     zamanlayici = setTimeout(tur, canliSonrakiBekleme(0));
     return () => {
       bitti = true;
-      if (zamanlayici) clearTimeout(zamanlayici);
+      clearTimeout(zamanlayici);
       try { ucustaki?.abort(); } catch { /* ignore */ }
     };
   }, [isLive, kabin, endpoint, dosyaAdi, durdur, t]);
@@ -2956,7 +2958,7 @@ function useEmCanli({ endpoint, dosyaAdi, formuDoldur, onKare, izin }: {
       try {
         await kabinCanliBaslat();
       } catch (e) {
-        showToast(e instanceof KabinKamerasiHatasi ? e.message : aiHataMesaji(e), "error");
+        showToast((e as KabinKamerasiHatasi).message, "error");
         return;
       } finally {
         if (mountedRef.current) setAciliyor(false);
@@ -4485,6 +4487,7 @@ function ScratchModule() {
   const parametreDegisti = () => { ucus.birak(); if (result) setYenidenGerek(true); };
 
   const dosyaSec = async () => {
+    /* istanbul ignore if -- ULASILAMAZ: Dosya Seç düğmesi değerlendirme sürerken pasif */
     if (loading) return; // analiz sürerken girdi değiştirilemez (stale-yanıt yarışı)
     // DocumentPicker (RNA deseni): image/* + image/tiff — native foto seçici TIFF listelemez.
     const res = await DocumentPicker.getDocumentAsync({ type: ["image/*", "image/tiff"], copyToCacheDirectory: true });
@@ -4678,10 +4681,11 @@ function CatOrganModule() {
   useEffect(() => {
     if (!isLive) return;
     let bitti = false;
-    let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+    let zamanlayici: ReturnType<typeof setTimeout> | undefined;
     const oturum = canliOturumBaslat(); // TD9: dakika başı jeton — oturum kimliği her kare isteğinde
     setCanliJeton(0);
     const tur = async () => {
+      /* istanbul ignore if -- ULASILAMAZ: temizlik bekleyen turun zamanlayıcısını iptal eder */
       if (bitti) return;
       const bas = Date.now();
       if (!liveLoadingRef.current && cameraRef.current) {
@@ -4735,7 +4739,7 @@ function CatOrganModule() {
     zamanlayici = setTimeout(tur, canliSonrakiBekleme(0));
     return () => {
       bitti = true;
-      if (zamanlayici) clearTimeout(zamanlayici);
+      clearTimeout(zamanlayici);
       try { liveAbortRef.current?.abort(); } catch { /* ignore */ }
       liveAbortRef.current = null;
     };

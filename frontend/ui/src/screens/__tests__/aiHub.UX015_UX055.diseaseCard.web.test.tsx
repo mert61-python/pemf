@@ -140,6 +140,10 @@ describe("UX-015 — hekim hastalık kartı", () => {
 });
 
 describe("UX-015 — girilen vital", () => {
+  it("sözlükte olmayan özellik sürükleyen satırında ham adıyla yazılır", async () => {
+    await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: { disease: "Gastroenteritis", top_features: [{ feature: "Hydration_Index", attribution: 0.4 }] } });
+    expect(govdeMetni()).toContain("Hydration_Index ↑");
+  });
   it("KARŞIT: GİRİLEN vitaller (yaş · kilo · nabız · ateş · süre) sürükleyen listesinde KALIR", async () => {
     mockKip = "veterinarian";
     ozel = (y) => (y === "/ai/disease" ? [200, { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: { disease: "Gastroenteritis", top_features: [

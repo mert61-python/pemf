@@ -102,3 +102,26 @@ it("liste okunamazsa hata durumu; 'Yenile' yeniden okur ve listeyi getirir", asy
   await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.yenileEtiketi"))); });
   expect(u.getByText("özet-9")).toBeTruthy();
 });
+
+it("sonraki sayfa liste taşımayan başarılı yanıtla gelirse liste aynı kalır, düğme kalkar", async () => {
+  const u = await ekran(basari(Array.from({ length: 300 }, (_, i) => kayit(1000 - i))));
+  mockApiGet.mockImplementationOnce(async () => ({ status: "success", data: null }));
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.dahaFazlaEtiket"))); });
+  expect(u.getByText("özet-1000")).toBeTruthy();
+  expect(u.queryByLabelText(T("ai.gecmis.dahaFazlaEtiket")) !== null).toBe(false);
+}, 30000);
+
+it("modül adı gelmeyen kayıt modül kimliğiyle süzülür", async () => {
+  const u = await ekran(basari([kayit(1, { module_label: "", module_id: "yeni_modul", result_summary: "yeni-1" }), kayit(2, { result_summary: "fgs-2" })]));
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.filtreEtiketi", { label: "yeni_modul" }))); });
+  expect([u.queryByText("yeni-1") !== null, u.queryByText("fgs-2") !== null]).toEqual([true, false]);
+});
+
+it("KRİTİK: değerlendirilmiş kayıt yeniden değerlendirilince önceki karar aynı ekranda 'önceki değerlendirmeler'e geçer", async () => {
+  const u = await ekran(basari([kayit(7, { review_status: "rejected", review_note: "", reviewed_by: "b@x.com", result_detail: {} })]));
+  const ayrinti = () => mockApiGet.mock.calls.filter((c) => c[0] === "/ai/log/7").length;
+  if (u.queryByLabelText(T("ai.pro.degerlendirme.onaylaEtiket")) === null) await act(async () => { fireEvent.press(u.getByText("özet-7")); });
+  expect(ayrinti()).toBe(0);
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.pro.degerlendirme.onaylaEtiket"))); });
+  expect(ayrinti()).toBe(1);
+});

@@ -32,8 +32,9 @@ jest.mock("expo-audio", () => {
 import React from "react";
 import { Platform } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
-import { openSection } from "./aiHubNavigation";
+import { actionButton, openSection } from "./aiHubNavigation";
 
 const REASON = "izin-nedeni-mikrofon";
 const getUserMedia = jest.fn(async () => ({ getTracks: () => [{ stop: jest.fn() }] }));
@@ -83,4 +84,13 @@ describe.each([["Miyavlaması ne anlatıyor?", "pet_owner"], ["Kedi Sesi", "vete
     expect(getUserMedia).toHaveBeenCalledTimes(1);
     expect(mockRecord).toHaveBeenCalledTimes(1);
   });
+});
+
+it.each([["pet_owner", "ai.ses.sesiAnalizEt"], ["veterinarian", "ai.fgs.analiziBaslat"]] as const)("kayıt dosyası oluşmadıysa değerlendirme düğmesi pasif kalır (%s)", async (mode, label) => {
+  browser("granted");
+  const u = await open(mode);
+  await act(async () => { fireEvent.press(u.getByText("Kaydı başlat")); });
+  await act(async () => { fireEvent.press(u.getByText(i18n.t("ai.ses.durdur"))); });
+  expect(u.getByText("Kaydı başlat")).toBeTruthy();
+  expect(actionButton(u, i18n.t(label)).props.accessibilityState?.disabled).toBe(true);
 });

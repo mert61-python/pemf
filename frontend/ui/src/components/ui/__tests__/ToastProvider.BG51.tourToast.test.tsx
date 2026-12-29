@@ -51,3 +51,11 @@ it("KRİTİK: hata iletisi (gerçek karttan gelmiş olabilir) tanıtım kapanın
   kapat();
   expect(u.queryByText("Durdurma doğrulanamadı")).not.toBeNull();
 });
+
+it("KRİTİK: ileti sönerken gelen yeni ileti, eskisinin sönmesi bitince silinmez", () => {
+  act(() => { goster("Kaydedildi", "success"); });
+  act(() => { jest.advanceTimersByTime(4100); }); // sönme başladı, bitmedi
+  act(() => { goster("Karabaş kaydedildi", "success"); });
+  act(() => { jest.advanceTimersByTime(1000); });
+  expect([u.queryByText("Kaydedildi") !== null, u.queryByText("Karabaş kaydedildi") !== null]).toEqual([false, true]);
+});

@@ -53,3 +53,10 @@ it("KARŞIT ODK11: tam plakada (boş yok) açıklama GÖSTERİLMEZ", async () =>
   const u = render(<KuyuHaritasi kuyular={KUYULAR.map((k) => ({ ...k, bos: false }))} />);
   expect(u.queryByTestId("odak-bos-kuyu")).toBeNull();
 });
+
+it("hiçbir kuyunun değeri hesaplanamadıysa harita yine çizilir; değer yerine '—' söylenir, 'NaN' yazılmaz", async () => {
+  await i18n.changeLanguage("tr");
+  const u = render(<KuyuHaritasi kuyular={KUYULAR.map((k) => ({ ...k, bos: false, mT: null as unknown as number }))} />);
+  expect(u.getByTestId("odak-kuyu-A1").props.accessibilityLabel).toContain("—");
+  expect(JSON.stringify(u.toJSON())).not.toMatch(/NaN|Infinity/);
+});

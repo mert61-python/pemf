@@ -15,17 +15,20 @@
  * SAHTE (en alt kat): fetch, kamera (kare yakalama + izin), görüntü seçici / küçültücü, sahte saat; bağlamlar sabit girdi; bildirim
  * kanalı (useToast) gözlemci.
  */
-let mockKip: "veterinarian" | "researcher" = "veterinarian";
+let mockKip: "veterinarian" | "researcher" | null = "veterinarian";
 let mockArastirma = true;
 let mockGercekZamanli = true;
 let mockHastaNo = 44000;
+let mockHastaVar = true;
+let mockHekim = "v@x.com";
+let mockKameraHazir = true;
 const mockToast = jest.fn();
 const mockFoto = jest.fn();
 let mockFacing: string | undefined;
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockKip, hasAiHub: true }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "v@x.com" } }) }));
-jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "v@x.com" }), useOperatorOptional: () => null }));
+jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: mockHekim }), useOperatorOptional: () => null }));
 // UX-029: FGS otonom anahtarı + rozet üründe GİZLİ (config/fgsAutonomous.ts); bu dosya PARK edilmiş davranışı sınar → bayrak açık.
 jest.mock("@/config/fgsAutonomous", () => ({ FGS_OTONOM_DUGMELERI_GORUNUR: true }));
 jest.mock("@/context/EntitlementContext", () => ({
@@ -33,7 +36,7 @@ jest.mock("@/context/EntitlementContext", () => ({
 }));
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: () => undefined, setAiProModeli: () => undefined,
-    selectedPatient: { id: `kp4-${mockHastaNo}`, name: `Tekir-${mockHastaNo}` } }),
+    selectedPatient: mockHastaVar ? { id: `kp4-${mockHastaNo}`, name: `Tekir-${mockHastaNo}` } : null }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false, aiVisionData: null }),
@@ -46,7 +49,7 @@ jest.mock("expo-camera", () => {
   const R = require("react");
   const CameraView = R.forwardRef((p: { facing?: string }, ref: unknown) => {
     mockFacing = p.facing;
-    R.useImperativeHandle(ref, () => ({ takePictureAsync: mockFoto }));
+    R.useImperativeHandle(ref, () => (mockKameraHazir ? { takePictureAsync: mockFoto } : null));
     return null;
   });
   return { CameraView, useCameraPermissions: () => [{ granted: true }, jest.fn(async () => ({ granted: true }))] };
@@ -78,8 +81,8 @@ import { aiZamanAsimiMesaji } from "@/services/apiClient";
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
 // KP-7 B: `askida` — istek yanıtsız kalır, yalnız iptal sinyaliyle reddedilir (yanıt vermeyen sunucu); `bozukGovde` — HTTP durumu var
-// ama gövde JSON değil (vekil sunucunun HTML hata sayfası).
-type Yanit = { durum: number; govde: unknown } | { hata: Error } | { askida: true } | { bozukGovde: number };
+// ama gövde JSON değil (vekil sunucunun HTML hata sayfası). `govdeSonra` — başlık geldi, gövde hâlâ okunuyor.
+type Yanit = { durum: number; govde: unknown } | { hata: Error } | { askida: true } | { bozukGovde: number } | { govdeSonra: Promise<unknown> };
 let rotalar: Record<string, Yanit[]>;
 let fetchSahte: jest.Mock;
 
@@ -100,6 +103,9 @@ beforeEach(() => {
   mockArastirma = true;
   mockGercekZamanli = true;
   mockFacing = undefined;
+  mockHastaVar = true;
+  mockHekim = "v@x.com";
+  mockKameraHazir = true;
   mockToast.mockClear();
   mockFoto.mockReset().mockResolvedValue({ uri: "file:///kare.jpg" });
   rotalar = { "/system/info": [basari({ moduleLockEnforced: true })] }; // DS-11: kilidi uygulayan sunucu
@@ -112,6 +118,7 @@ beforeEach(() => {
         init?.signal?.addEventListener("abort", () => reddet(Object.assign(new Error("aborted"), { name: "AbortError" })));
       });
     }
+    if ("govdeSonra" in y) return { ok: true, status: 200, json: () => y.govdeSonra, headers: { get: () => "application/json" } };
     if ("bozukGovde" in y) {
       return { ok: y.bozukGovde < 400, status: y.bozukGovde, json: async () => { throw new SyntaxError("Unexpected token <"); },
         text: async () => "<html>502</html>", headers: { get: () => "text/html" } };
@@ -455,4 +462,134 @@ describe("Hastalık modülü vital girişleri", () => {
     expect(cagrilar("/ai/disease")).toHaveLength(0);
     expect(mockToast).toHaveBeenCalledWith(T("ai.hastalik.gecersizAralik", { label: T("ai.hastalik.form.ates"), lo: 25, hi: 46 }), "error");
   });
+});
+
+// Üç canlı döngünün ortak sözleşmesi: boş kare istek göndermez, "Canlıyı Durdur"dan sonra gelen hiçbir şey ekrana yazılmaz.
+describe.each([
+  ["segmentasyon", "/ai/vision/segmentation", "veterinarian", { status: "success", cat_count: 1, image_base64: "GEC" }],
+  ["kediOrgan", "/ai/vision/cat_organ", "veterinarian", { status: "success", image_base64: "GEC", organs: [] }],
+  ["fantomTumor", "/ai/vision/em_fantom", "researcher", { status: "success", n_tumor: 0, tumor_regions: [], image_base64: "GEC" }],
+] as const)("%s canlı döngüsü", (modul, uc, kip, yanit) => {
+  const ac = async () => { mockKip = kip; return canliAc(T(`ai.modul.${modul}.ad`)); };
+  const durdur = (u: RenderResult) => bas(u, T("ai.gorsel.canliyiDurdur"));
+
+  it("kamera hazır değilken ve kare dosyası gelmemişken istek gitmez; kare gelince değerlendirilir", async () => {
+    mockKameraHazir = false;
+    rotalar[uc] = [basari(yanit)];
+    const u = await ac();
+    await ilerle(1100);
+    expect(mockFoto).not.toHaveBeenCalled();
+    mockKameraHazir = true;
+    mockFoto.mockResolvedValue({});
+    u.rerender(<AiHubScreen />);
+    await ilerle(1100);
+    expect([mockFoto.mock.calls.length > 0, cagrilar(uc).length]).toEqual([true, 0]);
+    mockFoto.mockResolvedValue({ uri: "file:///kare.jpg" });
+    await ilerle(1100);
+    expect(cagrilar(uc)).toHaveLength(1);
+    expect(durum(u)).toBe(T("ai.canli.durum.analizEdildi"));
+    await durdur(u);
+  });
+
+  it("KRİTİK: istek sürerken durdurulursa istek iptal edilir, hata yazılmaz, yeni kare çekilmez", async () => {
+    rotalar[uc] = [{ askida: true }];
+    const u = await ac();
+    await ilerle(1100);
+    const sinyal = (cagrilar(uc)[0][1] as { signal: AbortSignal }).signal;
+    expect(sinyal.aborted).toBe(false);
+    await durdur(u);
+    expect(sinyal.aborted).toBe(true);
+    await ilerle(5000);
+    expect([mockFoto.mock.calls.length, u.queryByText(/iptal|aborted/i) !== null, u.queryByTestId("canli-durum") !== null]).toEqual([1, false, false]);
+  });
+
+  it("KRİTİK: yanıt okunurken durdurulursa o karenin sonucu ekrana gelmez", async () => {
+    let gonder!: (v: unknown) => void;
+    rotalar[uc] = [{ govdeSonra: new Promise((c) => { gonder = c; }) }];
+    const u = await ac();
+    await ilerle(1100);
+    expect(cagrilar(uc)).toHaveLength(1);
+    await durdur(u);
+    await act(async () => { gonder(yanit); });
+    await ilerle(3000);
+    expect(JSON.stringify(u.toJSON())).not.toContain("GEC");
+    expect(mockFoto).toHaveBeenCalledTimes(1);
+  });
+
+  it("KRİTİK: kare çekilirken durdurulursa o kare sunucuya gitmez", async () => {
+    let cek!: (v: unknown) => void;
+    mockFoto.mockReturnValue(new Promise((c) => { cek = c; }));
+    const u = await ac();
+    await ilerle(1100);
+    expect(mockFoto).toHaveBeenCalledTimes(1);
+    await durdur(u);
+    await act(async () => { cek({ uri: "file:///kare.jpg" }); });
+    await ilerle(3000);
+    expect([cagrilar(uc).length, mockFoto.mock.calls.length]).toEqual([0, 1]);
+  });
+
+  it("durdurulduktan sonra gelen jeton bakiyesi sayaç açmaz; kamera iki kez çevrilince arkaya döner", async () => {
+    let gonder!: (v: unknown) => void;
+    rotalar["/jeton/bakiye"] = [{ govdeSonra: new Promise((c) => { gonder = c; }) }];
+    rotalar[uc] = [basari(yanit)];
+    const u = await ac();
+    for (const yon of ["front", "back"]) {
+      await act(async () => { fireEvent.press(u.getByLabelText(T("ai.canli.kamerayiCevir"))); });
+      expect(mockFacing).toBe(yon);
+    }
+    await durdur(u);
+    await act(async () => { gonder({ etkin: true, kalan: 40 }); });
+    await bosalt(3);
+    expect(u.queryByTestId("canli-jeton")).toBeNull();
+  });
+});
+
+describe("Fantom canlı: gönderilen boy, harcanan jeton, gerçekleşen hız", () => {
+  it.each([["12,5", "12.5"], ["0", null], ["", null]])("yazılan boy '%s' → istekte %s", async (yazilan, giden) => {
+    mockKip = "researcher";
+    rotalar["/ai/vision/em_fantom"] = [basari({ status: "success", n_tumor: 0, tumor_regions: [] })];
+    rotalar["/jeton/bakiye"] = [basari({ etkin: true, kalan: 40 })];
+    const u = await modulAc(T("ai.modul.fantomTumor.ad"));
+    fireEvent.changeText(u.getByLabelText(T("ai.fantom.boy")), yazilan);
+    await bas(u, T("ai.gorsel.canliKamera"));
+    await ilerle(1100);
+    expect((cagrilar("/ai/vision/em_fantom")[0][1] as { body: { get: (k: string) => string | null } }).body.get("phantom_length_cm")).toBe(giden);
+    expect(u.getByTestId("canli-jeton").props.children).toBe(T("ai.canli.jetonMetni", { count: 1 }));
+    await bas(u, T("ai.gorsel.canliyiDurdur"));
+  });
+
+  it("hız yalnız son beş değerlendirmeden hesaplanır: önceki yavaş kareler ortalamayı düşürmez", async () => {
+    mockKip = "researcher";
+    rotalar["/ai/vision/em_fantom"] = [{ askida: true }, basari({ status: "success", n_tumor: 0, tumor_regions: [] })];
+    const u = await modulAc(T("ai.modul.fantomTumor.ad"));
+    await bas(u, T("ai.gorsel.canliKamera"));
+    for (let i = 0; i < 40; i++) await ilerle(1000);
+    const hiz = (): number => Number([u.getByTestId("em-canli-hiz").props.children].flat().join("").match(/([0-9]+[,.][0-9])/)![1].replace(",", "."));
+    expect(cagrilar("/ai/vision/em_fantom").length).toBeGreaterThan(6);
+    expect(hiz()).toBeGreaterThanOrEqual(0.9);
+    await bas(u, T("ai.gorsel.canliyiDurdur"));
+  });
+});
+
+it("organ sayısı gelmeyen başarılı karede rozet 0 yazar, 'undefined' yazmaz", async () => {
+  rotalar["/ai/vision/cat_organ"] = [basari({ status: "success", image_base64: "ORG", organs: [] })];
+  const u = await canliAc(T("ai.modul.kediOrgan.ad"));
+  await ilerle(1100);
+  expect(u.getByText(T("ai.organ.rozet", { count: 0 }))).toBeTruthy();
+});
+
+it("hastasız ve hekimsiz başlayan değerlendirme, profil bırakıldıktan sonra biterse kaydı boş alanlarla gider ('undefined' / 'null' yazılmaz)", async () => {
+  [mockHastaVar, mockHekim] = [false, ""];
+  let gonder!: (v: unknown) => void;
+  rotalar["/ai/vision/landmark"] = [{ govdeSonra: new Promise((c) => { gonder = c; }) }];
+  const u = await modulAc(T("ai.modul.yuzAgrisi.ad"));
+  await bas(u, T("ai.ortak.galeridenSec"));
+  await bas(u, T("ai.fgs.analiziBaslat"));
+  expect(cagrilar("/ai/vision/landmark")).toHaveLength(1);
+  mockKip = null;
+  await act(async () => { u.rerender(<AiHubScreen />); });
+  await act(async () => { gonder({ status: "success", fgs_total: 3 }); });
+  await bosalt();
+  const kayit = JSON.parse(String((cagrilar("/ai/log").find((c) => (c[1] as { method?: string }).method === "POST")![1] as { body: string }).body));
+  expect(kayit).toMatchObject({ patient_name: "", patient_id: "", operator_email: "", mode: "" });
 });

@@ -41,6 +41,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import React, { act } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "i18next";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import type { AyarBolumu } from "@/config/access";
@@ -290,6 +291,20 @@ describe("KP-7 B · zamanlı kollar — askıdaki köken yoklaması kesilir, ind
 });
 
 // ── Kopyalama ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe("tarayıcıda kayıtlı eski adres", () => {
+  test("KRİTİK: ekran kendi kökenini sorar; kayıtlı (ölü olabilecek) adrese istek gitmez", async () => {
+    await AsyncStorage.setItem("@pemf_server_address", "https://eski-tunel.example.com");
+    try {
+      await ekran();
+      expect(serviceConfig.apiBaseUrl).toBe("http://127.0.0.1:8000/api");
+      expect(cagrilar.filter((c) => c.url.includes("eski-tunel"))).toEqual([]);
+      expect(cagrilar.some((c) => c.yol === "/health")).toBe(true);
+    } finally {
+      await AsyncStorage.removeItem("@pemf_server_address");
+    }
+  });
+});
+
 describe("eşleştirme kimliğini kopyalama (web)", () => {
   test("pano varsa kod panoya yazılır ve '<etiket> panoya kopyalandı' (success)", async () => {
     const yaz = jest.fn(async (_v: string) => undefined);

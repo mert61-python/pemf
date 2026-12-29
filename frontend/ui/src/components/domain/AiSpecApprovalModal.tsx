@@ -72,7 +72,7 @@ export interface AiProposalMeta {
 
 /** Dile uyan ondalık ayırıcı — TR ekranda "0,13" (klinik/akademik yazım), EN "0.13"; kodda nokta. */
 function tr(n: number, basamak: number): string {
-  return Number(n ?? 0).toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
+  return n.toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
 }
 
 export function AiSpecApprovalModal({

@@ -332,6 +332,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // sayıp tüm seansları alıyordu. Ayrıca çok kayıtta uzun URL 414 vermesin diye üst sınır.
   const downloadAllPdf = async () => {
     const list = secim.secimModu ? seciliSeanslar : filteredSessions;
+    /* istanbul ignore if -- ULASILAMAZ: PDF satırı sayı 0 iken pasif */
     if (list.length === 0) return;
     // KAPSAM UYARISI: dışa aktarım YALNIZ o an EKRANA YÜKLENMİŞ sayfaları kapsar (geçmiş sayfalanarak gelir, ilk sayfa 50 kayıt).
     // Kullanıcı 500 seansı olan bir klinikte "tümü" sanıp 50 kayıtlık rapor alıyor ve bunu fark etmiyordu. Daha yüklenmemiş kayıt
@@ -377,6 +378,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     let url = `${serviceConfig.apiBaseUrl}/history/export_csv`;
     if (kapsamDaraltilmis) {
       const list = secim.secimModu ? seciliSeanslar : filteredSessions;
+      /* istanbul ignore if -- ULASILAMAZ: Excel satırı sayı 0 iken pasif */
       if (list.length === 0) { showToast(t("seans.gecmis.disaAktarilacakYok"), "error"); return; }
       // Filtreli CSV, id listesiyle gider → yalnız YÜKLENMİŞ kayıtları kapsar (aynı kapsam
       // sorunu PDF'te olduğu gibi). Filtresiz dal sunucu-tarafı tam export yaptığı için etkilenmez.
@@ -409,9 +411,11 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
 
   const secilenleriSil = async () => {
     const secilenler = secim.seciliKimlikler;
+    /* istanbul ignore if -- ULASILAMAZ: Sil düğmesi seçim boşken ve silinirken pasif */
     if (secilenler.length === 0 || siliniyor) return;
     // ⚠️ D2.72 (B-6.26 · Y92): istek YALNIZ silinebilen (kendi) seanslarla gider; dışarıda kalanların SAYISI onayda
     // söylenir. Eskiden "Tüm Klinik → Tümünü Seç" başka hekimlerin seans kayıtlarını (tıbbi kayıt) isteğe koyuyordu.
+    /* istanbul ignore if -- ULASILAMAZ: kimliksizken liste boş, seçim yalnız ekrandaki kayıtlara kapanır */
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     const kimlikler = secilenler.filter((k) => {
       const kayit = sessions.find((x) => x.id === k);

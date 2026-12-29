@@ -209,3 +209,28 @@ test("SINIR B-6.31: `guvenilir` alanı YOK — 'güvenilir değil' uyarısı Ç�
   expect(rowLabels("ses-olasiliklar").length).toBeGreaterThan(0); // ARA: hekim modülünün sonuç kutusu çizildi
   expect(s.metin()).not.toContain("Bu sonuç güvenilir değil");
 });
+
+test("sözlükte olmayan ses ve CT sınıfı ham adıyla yazılır, satır boş kalmaz", async () => {
+  sesYaniti = { ...ses(true), top_k: [{ class: "Purring", prob: 0.6 }] };
+  await kurAiHub(s, { mod: "veterinarian", hastalar: HASTALAR, ozel: yanitlar });
+  await hastaSec(s, "Mia");
+  await s.metneTikla("Kedi Sesi");
+  aparat.dosyaSiradaki = new File([new Uint8Array([3, 3, 3])], "mia.wav", { type: "audio/wav" });
+  await s.metneTikla("Ses Yükle");
+  await s.metneTikla("Değerlendir");
+  await s.bosalt(10);
+  expect(rowLabels("ses-olasiliklar")[0]).toContain("Purring");
+});
+test("sözlükte olmayan CT sınıfı bulgu listesinde ham adıyla yazılır", async () => {
+  const taban = ct(0, 1, 0);
+  ctYaniti = { ...taban, n_detections: 2, detections: [...taban.detections, { class_id: 3, class_name: "Ureter", conf: 0.8, bbox_xyxy: [60, 60, 90, 90] }] };
+  await kurAiHub(s, { mod: "researcher", hastalar: HASTALAR, ozel: yanitlar });
+  await hastaSec(s, "Mia");
+  await s.metneTikla("Böbrek CT");
+  aparat.dosyaSiradaki = new File([new Uint8Array([9, 9, 9])], "ct.jpg", { type: "image/jpeg" });
+  await s.metneTikla("Dosya seç");
+  await s.bosalt(10);
+  await s.metneTikla("Değerlendir");
+  await s.bosalt(10);
+  expect(s.metin()).toContain("Ureter");
+});

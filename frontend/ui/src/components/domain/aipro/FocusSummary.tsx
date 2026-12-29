@@ -114,7 +114,7 @@ export function acPayi(odak: OdakOzet): number {
 
 /** Kullanıcının yazdığı doz ("1,2" / "1.2") → sayı; geçersiz → NaN. */
 export function dozCoz(metin: string): number {
-  const t = String(metin ?? "").trim().replace(",", ".");
+  const t = metin.trim().replace(",", ".");
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
 }
 

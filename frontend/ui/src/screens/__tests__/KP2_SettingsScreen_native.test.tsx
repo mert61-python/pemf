@@ -551,6 +551,18 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     expect(u.getByLabelText(t("ayarlar.hesap.ad")).props.value).toBe("Ali");
   });
 
+  test("hesap servisi neden söylemeden reddederse genel 'güncellenemedi' iletisi; form AÇIK", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    const sahte = jest.spyOn(jest.requireActual("@/services/supabaseAuth"), "updateProfile").mockResolvedValue({ ok: false } as never);
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    fireEvent.changeText(u.getByLabelText(t("ayarlar.hesap.sehirIl")), "Bursa");
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    expect(toastlar()).toEqual([[t("ayarlar.hesap.guncellenemedi"), "error"]]);
+    expect(u.getByLabelText(t("ayarlar.hesap.ad"))).toBeTruthy();
+    sahte.mockRestore();
+  });
+
   test("İptal → form kapanır, Supabase çağrılmaz, salt-okunur görünüm (eski ad) döner", async () => {
     mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
     const u = await ciz();

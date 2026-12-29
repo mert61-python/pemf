@@ -113,3 +113,10 @@ it("KARŞIT: tarayıcıda karekod düğmesi yok (klinik ağında tarayıcı kame
   expect(u.queryByText("Karekodu okut")).toBeNull();
   expect(u.getByTestId("eslesme-rehberi-kod")).toBeTruthy();
 });
+
+it("tarayıcıda karekod okuma düğmesi çizilmez (kamera kodu yalnız telefonda)", async () => {
+  Platform.OS = "web";
+  const u = await open();
+  expect(u.queryByText("Karekodu okut") !== null).toBe(false);
+  expect(u.getByTestId("eslesme-rehberi-kod")).toBeTruthy();
+});

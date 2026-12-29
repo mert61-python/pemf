@@ -103,3 +103,12 @@ it("Durdur → bekleme durumu temizlenir", async () => {
   await act(async () => {});
   expect(u.queryByTestId("cihaz-onayi")).toBeNull();
 });
+
+it("süresi ölçülemeyen onayda '(… ms)' eki yazılmaz, 'undefined' görünmez", async () => {
+  mockApiPost.mockResolvedValue({ status: "success", command_id: "react_7_104" });
+  const u = await baslat();
+  u.rerender(<CoilParameterPanel {...esp7} deviceAck={{ ok: true, reason: "ack", commandId: "react_7_104", ts: 1 }} />);
+  const m = u.getByTestId("cihaz-onayi").props.children as string;
+  expect(m).toMatch(/Cihaz onayladı/);
+  expect(m).not.toMatch(/ ms|undefined/);
+});

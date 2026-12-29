@@ -58,8 +58,12 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     "frontend/ui/src/components/ui/TokenBadge.tsx": [("next", "SAVUNMA")],
     "frontend/ui/src/components/ui/NotificationCenter.tsx": [("next", "SAVUNMA")],
     "frontend/ui/src/hooks/useSessionControl.ts": [("if", "ULASILAMAZ")],
+    "frontend/ui/src/components/domain/AccountMenu.tsx": [
+        ("if", "ULASILAMAZ")
+    ],  # 2.4.4: etkin hesaptan çıkış, engel varken pasif
     "frontend/ui/src/screens/AiHistoryScreen.tsx": [
-        ("next", "ULASILAMAZ")
+        ("next", "ULASILAMAZ"),
+        ("if", "ULASILAMAZ"),  # 2.4.4: "Daha fazla" yalnız eski kayıt varken çizilir, yüklenirken pasif
     ],  # D:G5b-4b UX-076 (Y703): seçileni sil — kimliksizken seçilecek kayıt yok
     "frontend/ui/src/screens/AiHubScreen.tsx": [
         ("next", "ULASILAMAZ"),
@@ -73,17 +77,24 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
     # 2.4.4 DA2: hekim görüntü değerlendirmesi `gorseliDegerlendir`e taşındı, web'de girilemeyen 3 kol silindi → 9 → 6
     # 2.4.4 DA4: sekiz modülün isteği `useAnalysisFlight`ya taşındı; blob korumaları (6) ve bir savunma kolu silindi → 19 → 12
     # 2.4.4 TG2c: CT sonucu bulguları sınıfa göre elle toplamıyor (numaralı bulgu listesi), `byClass` koruması silindi → 12 → 11
-    + [("if", "ULASILAMAZ")] * 6,
+    # 2.4.4: üç canlı döngünün iptal edilmiş turu · Yara ekranının Dosya Seç düğmesi · araştırmada yüz modülü yok → 11 → 16
+    + [("if", "ULASILAMAZ")] * 10
+    + [("next", "ULASILAMAZ")],
     # KP-8 D: ENTITLEMENT_ENFORCED sabit false (sahip: sert kapı kapalı) — gateProfile / gateFeature
     "frontend/ui/src/config/entitlement.ts": [("next", "ULASILAMAZ")] * 2,
     "frontend/ui/src/screens/ControlScreen.tsx": [
         ("if", "ULASILAMAZ"),
         ("next", "SAVUNMA"),
     ],  # KP-7 B: stopSession reddetmez
-    "frontend/ui/src/screens/SettingsScreen.tsx": [("next", "SAVUNMA")],
-    "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": [
-        ("next", "ULASILAMAZ")
-    ],  # 2.4.4 DA5: kimliksizken satır çizilmez (D2.70)
+    "frontend/ui/src/screens/PatientScreen.tsx": [("if", "ULASILAMAZ")]
+    * 3,  # 2.4.4: tekli / toplu silme, kimliksiz ve boş seçim
+    "frontend/ui/src/screens/SettingsScreen.tsx": [
+        ("next", "SAVUNMA"),
+        ("if", "ULASILAMAZ"),  # 2.4.4: Bağlan, kutu boşken pasif
+        ("if", "ULASILAMAZ"),  # 2.4.4: kopyala, değer yokken çizilmez
+    ],
+    # 2.4.4 DA5: kimliksizken satır çizilmez (D2.70) · 2.4.4: dışa aktarma ve toplu silme sayı 0 iken pasif
+    "frontend/ui/src/screens/TreatmentHistoryScreen.tsx": [("next", "ULASILAMAZ")] + [("if", "ULASILAMAZ")] * 4,
     "frontend/ui/src/services/apiClient.ts": [("next", "ULASILAMAZ")],
     "frontend/ui/src/services/desktopSession.ts": [("next", "SAVUNMA")],
     # KP-7 B2: yeniden bağlanma zinciri — çağıranlar aynı korumadan geçer / kapatma zamanlayıcıları temizler
@@ -173,10 +184,10 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 43, "SAVUNMA": 20, "PLATFORM": 2}
+        {"ULASILAMAZ": 59, "SAVUNMA": 20, "PLATFORM": 2}
     ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28 · 2.4.4 DA4: SAVUNMA 28 → 21
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43 · DB2B: 43 → 59 (pasif düğmelerin ikinci kilidi)
     assert set(toplam) <= set(ETIKETLER)
 
 

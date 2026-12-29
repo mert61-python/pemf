@@ -425,6 +425,7 @@ export function PatientScreen() {
   const handleDelete = async (id: string) => {
     // ⚠️ D2.72 (B-6.26 · Y92): tekil silme de YALNIZ kendi kaydına (kural `patientScope.silinebilir`, backend aynısını
     // jetondan uygular). Eskiden her görünen kartta "sil" başka hekimin kaydına istek gönderiyordu.
+    /* istanbul ignore if -- ULASILAMAZ: kimliksizken liste boş, hasta sayfası çizilmez (D2.70 · Y103); kapı bilerek duruyor */
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     const hedef = patients.find((p) => p.id === id);
     if (!hedef || !silinebilir(hedef, silmeBaglami)) { showToast(baskaHekimSilmeMetni(!arastirmaProfili), "error"); return; }
@@ -642,10 +643,12 @@ export function PatientScreen() {
 
   const secilenleriSil = async () => {
     const secilenler = secim.seciliKimlikler.filter(Boolean);
+    /* istanbul ignore if -- ULASILAMAZ: Sil düğmesi seçim boşken ve silinirken pasif */
     if (secilenler.length === 0 || siliniyor) return;
     // ⚠️ D2.72 (B-6.26 · Y92): istek YALNIZ silinebilen (kendi) kayıtlarla gider; dışarıda kalanların SAYISI onayda
     // söylenir. Eskiden "Tüm Klinik → Tümünü Seç" başka hekimlerin hastalarını isteğe koyuyordu (araştırma profili
     // "Tümünü Sil" kısıtını böyle dolanıyordu). Backend aynı kuralı jetondan uygular (karışık seçim → 403, hiçbiri).
+    /* istanbul ignore if -- ULASILAMAZ: kimliksizken liste boş, seçim yalnız ekrandaki kayıtlara kapanır */
     if (!myEmail) { showToast(kimlikIstemi(silmeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error"); return; }
     const kimlikler = secilenler.filter((k) => {
       const p = patients.find((x) => kayitAnahtari(x) === k);

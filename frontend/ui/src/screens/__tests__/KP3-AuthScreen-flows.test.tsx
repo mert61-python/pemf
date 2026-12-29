@@ -238,3 +238,13 @@ describe("kayıt", () => {
     expect(u.queryByLabelText(T("giris.alan.sifreTekrar"))).toBeNull();
   });
 });
+
+it("sıfırlama nedeni söylenmeden başarısız olursa genel ileti yazılır, kip değişmez", async () => {
+  jest.spyOn(jest.requireActual("@/services/supabaseAuth"), "sendPasswordReset").mockResolvedValueOnce({ ok: false } as never);
+  const u = render(<AuthScreen />);
+  await yaz(u, "giris.alan.eposta", "dr@klinik.com");
+  await bas(u, T("giris.sifremiUnuttum"));
+  await gonder(u, T("giris.sifirlama.gonder"));
+  expect(u.getByText(T("giris.sifirlama.gonderilemedi"))).toBeTruthy();
+  expect(u.getByText(T("giris.sifirlama.baslik"))).toBeTruthy();
+});

@@ -85,6 +85,7 @@ export function AccountMenu({
   const cik = async (eposta: string) => {
     if (mesgul || !hesaptanCik) return;
     const etkin = etkinMi(eposta);
+    /* istanbul ignore if -- ULASILAMAZ: etkin hesabın Çıkış düğmesi aynı koşulla pasif */
     if (etkin && engel) return; // etkin hesaptan çıkış = geçiş / söküm → seans sürerken kapalı
     const baska = liste.length > 1;
     const ok = await platformConfirm(

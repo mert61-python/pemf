@@ -62,8 +62,9 @@ export function SelectBar({
   silPanelde = false,
   gizliSayi = 0,
   children,
-  testID = "secim-cubugu",
+  testID,
 }: DeleteProps & {
+  testID: string;
   hepsiSecili: boolean;
   onTumunuSec: () => void;
   onTemizle: () => void;

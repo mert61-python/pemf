@@ -86,6 +86,16 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
+it("KRİTİK: kayıt sürerken klavyenin 'Bitti' tuşu ikinci kayıt açmaz", async () => {
+  const u = await ciz(SAHIP);
+  await yeniHayvan(u, "Boncuk");
+  const ver = askida();
+  await kaydet(u, true);
+  for (const kutu of u.UNSAFE_root.findAll((n: { type: unknown; props: { returnKeyType?: string } }) => typeof n.type === "string" && n.props.returnKeyType === "done")) await act(async () => void fireEvent(kutu, "submitEditing"));
+  expect(mockPost.mock.calls.filter((c) => c[0] === "/patients")).toHaveLength(1);
+  await ver();
+});
+
 describe("H4-2.2 — yanıt GEÇ gelirse", () => {
   it("KRİTİK SIRA: Mia kaydedilirken Zeytin seçilir → yanıt gelince Zeytin KALIR", async () => {
     const u = await ciz(VET);

@@ -83,3 +83,27 @@ it("etkin hesaptan çıkış (başka hesap varken): onay 'diğerine geçilir' de
   expect(mockAuth.hesaptanCik).toHaveBeenCalledWith(A);
   expect(u.getByText("Sunucuya ulaşılamadı; çıkış yerelde tamamlanmadı.")).toBeTruthy();
 });
+
+it("tek hesap varken çıkış onayı 'yeniden giriş gerekir' der, başka hesaba geçileceğini söylemez", async () => {
+  mockAuth.hesaplar = [A];
+  const { u } = ciz();
+  await bas(u, T("hesap.menu.hesaptanCikEtiketi", { e: A }));
+  expect(mockConfirm.mock.calls[0][1]).toBe(T("hesap.menu.cikisGovdeTekrar", { eposta: A }));
+});
+
+it("etkin oturum yokken park edilmiş hesaptan çıkış onayı 'undefined' yazmaz", async () => {
+  mockAuth.session = null;
+  const { u } = ciz();
+  await bas(u, T("hesap.menu.hesaptanCikEtiketi", { e: B }));
+  expect(mockConfirm.mock.calls[0][1]).toBe(T("hesap.menu.cikisGovdeBaska", { eposta: B, etkin: "" }));
+});
+
+it("hesap işlemlerini vermeyen oturum sağlayıcısında düğmeler onay sormaz, menü açık kalır", async () => {
+  mockAuth = { session: { email: A }, hesaplar: [A, B] };
+  const { u, kapat } = ciz();
+  for (const e of [T("hesap.menu.hesabaGecEtiketi", { e: B }), T("hesap.menu.hesaptanCikEtiketi", { e: B }), T("hesap.menu.hesapEkle")]) {
+    laterPress();
+    await bas(u, e);
+  }
+  expect([mockConfirm.mock.calls.length, kapat.mock.calls.length]).toEqual([0, 0]);
+});

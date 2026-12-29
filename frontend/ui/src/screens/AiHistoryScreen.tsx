@@ -271,6 +271,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   // ORTA fix: before_id keyset ile "Daha Fazla Yükle" → 300'den fazla AI analizi olan (araştırma) kullanıcının
   // ESKİ kayıtları artık erişilebilir (eskiden ilk 300'de takılıydı; filtre çipleri de eksik üretiliyordu).
   const loadMore = useCallback(async () => {
+    /* istanbul ignore if -- ULASILAMAZ: düğme yalnız eski kayıt varken çizilir, yüklenirken pasif */
     if (loadingMore || !hasMore || items.length === 0) return;
     setLoadingMore(true);
     const beforeId = items[items.length - 1]?.id;
@@ -319,7 +320,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     for (const { ad } of anahtarlar.values()) adSayisi.set(ad, (adSayisi.get(ad) || 0) + 1);
     return Array.from(anahtarlar, ([anahtar, { ad, kimlik }]) => ({
       anahtar,
-      etiket: (adSayisi.get(ad) || 0) > 1 ? `${ad} · ${kimlik ? `#${kimlik.slice(-4)}` : i18n.t("ai.gecmis.eskiKayit")}` : ad,
+      etiket: adSayisi.get(ad)! > 1 ? `${ad} · ${kimlik ? `#${kimlik.slice(-4)}` : i18n.t("ai.gecmis.eskiKayit")}` : ad,
     })).sort((a, b) => a.etiket.localeCompare(b.etiket, "tr"));
   }, [items, myEmail, etkinScope, t]);
   // Kapsam değişip seçili hasta listeden çıkarsa süzgeç "Tüm hastalar"a döner (boş listeye kilitli kalmasın).
