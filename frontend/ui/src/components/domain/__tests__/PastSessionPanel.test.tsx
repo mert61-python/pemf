@@ -45,4 +45,7 @@ it("bobin ayarlı ve AI Pro seansın başlatma adı, bobin ayarı ve sürüş am
   expect([has(T("seans.detay.baslatmaBobin")), has(T("seans.detay.bobinAyari"))]).toEqual([1, 1]);
   u.rerender(<PastSessionPanel session={{ ...SESSION, baslatma_turu: "ai_pro", odak_amac: "en_yuksek" }} {...on} />);
   expect([has(T("seans.gecmis.rozetAiPro")), has(T("seans.detay.surusAmaci"))]).toEqual([1, 1]);
+  // GK6 YENİ-B3: mod yazısı türün adıyla başlıyorsa Başlatma satırı onu yinelemez.
+  u.rerender(<PastSessionPanel session={{ ...SESSION, baslatma_turu: "ai_pro", treatment_mode: "AI Pro · Kedi · Böbrek" }} {...on} />);
+  expect([has(T("seans.gecmis.rozetAiPro")), has(T("seans.detay.baslatma"))]).toEqual([0, 0]);
 });

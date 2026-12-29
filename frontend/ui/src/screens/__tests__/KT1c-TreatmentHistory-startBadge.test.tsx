@@ -43,6 +43,7 @@ async function ekran(liste: unknown[]) {
   return u;
 }
 
+const satir = (u: ReturnType<typeof render>, id: number) => within(u.getByTestId(`gecmis-ac-${id}`));
 const rozet = (u: ReturnType<typeof render>, id: number) => within(u.getByTestId(`gecmis-baslatma-${id}`));
 
 beforeEach(() => {
@@ -73,10 +74,11 @@ it("KRİTİK: Otomatik ve AI Pro seansları kendi rozetiyle; türler karışmaz"
     seans(3, { baslatma_turu: "otomatik", treatment_mode: "Otomatik" }),
     seans(4, { baslatma_turu: "ai_pro", treatment_mode: "AI Pro · Gemini · Böbrek" }),
   ]);
-  expect(rozet(u, 3).getByText("Otomatik")).toBeTruthy();
-  expect(rozet(u, 3).queryByText("AI Pro")).toBeNull();
-  expect(rozet(u, 4).getByText("AI Pro")).toBeTruthy();
-  expect(rozet(u, 4).queryByText("Otomatik")).toBeNull();
+  // GK6 YENİ-B3: türün adı mod yazısının başında olduğundan ayrıca yazılmaz ("Otomatik · Otomatik" okunuyordu).
+  expect(satir(u, 3).getAllByText(/Otomatik/)).toHaveLength(1);
+  expect(satir(u, 3).queryByText(/AI Pro/)).toBeNull();
+  expect(satir(u, 4).getAllByText(/AI Pro/)).toHaveLength(1);
+  expect(satir(u, 4).queryByText(/Otomatik/)).toBeNull();
 });
 
 it("KARŞIT: eski kayıt (alan yok / null / tanınmayan) rozetsiz — satır yine çizilir, hata yok", async () => {
@@ -115,6 +117,6 @@ it("İngilizce: rozetler ve ipucu EN katalogdan", async () => {
   expect(rozet(u, 1).getByText("Coil settings")).toBeTruthy();
   expect(rozet(u, 1).getByText("76–107 Hz · 20–30% · 0–90° · 1–3 min")).toBeTruthy();
   expect(rozet(u, 2).getByText("Bulk")).toBeTruthy();
-  expect(rozet(u, 3).getByText("Automatic")).toBeTruthy();
-  expect(rozet(u, 4).getByText("AI Pro")).toBeTruthy();
+  expect(satir(u, 3).getAllByText(/Automatic/)).toHaveLength(1);
+  expect(satir(u, 4).getAllByText(/AI Pro/)).toHaveLength(1);
 });

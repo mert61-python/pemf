@@ -13,6 +13,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
+import { PastSessionPanel } from "@/components/domain/PastSessionPanel";
 import { SessionHistoryRow, startLabel } from "@/components/domain/SessionHistoryRow";
 import { sahteMasaustu, sahteTelefon } from "@/hooks/__tests__/responsiveMock";
 import { colors } from "@/theme/tokens";
@@ -111,4 +112,33 @@ it.each([["bilgisayar", sahteMasaustu()], ["telefon", sahteTelefon()]])("eksik k
 it("başlatma türlerinin dördünün de adı var", () => {
   const names = (["toplu", "bobin", "ai_pro", "otomatik"] as const).map((k) => startLabel(i18n.t.bind(i18n) as never, k));
   expect(names).toEqual([T("seans.gecmis.rozetToplu"), T("seans.gecmis.rozetBobin"), T("seans.gecmis.rozetAiPro"), T("seans.gecmis.rozetOtomatik")]);
+});
+
+describe.each(["tr", "en"])("GK6 YENİ-B3 (%s): başlatma adı mod yazısının başında varsa bir kez yazar", (lang) => {
+  beforeEach(async () => { await i18n.changeLanguage(lang); });
+  afterEach(async () => { await i18n.changeLanguage("tr"); });
+  const KINDS = { toplu: "rozetToplu", bobin: "rozetBobin", ai_pro: "rozetAiPro", otomatik: "rozetOtomatik" } as const;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+  const rowText = () => within(screen.getByTestId("gecmis-ac-7")).getAllByText(/./).map((n) => n.props.children).join(" ");
+
+  it.each([
+    ["ai_pro", "AI Pro · Kedi · Böbrek"], ["ai_pro", "AI Pro"], ["otomatik", "Otomatik"],
+    ["toplu", "Manuel"], ["bobin", "Manuel"],
+  ] as const)("%s · %s", (kind, mode) => {
+    const label = T(`seans.gecmis.${KINDS[kind]}`);
+    const session = { ...SESSION, baslatma_turu: kind, treatment_mode: mode, target_condition: "Kas Spazmı", patient_notes: "" };
+    draw({}, session);
+    expect([rowText(), count(rowText(), label)]).toEqual([expect.stringContaining(label), 1]);
+    expect(count(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel, label)).toBe(1);
+    screen.unmount();
+    render(<PastSessionPanel session={session} onNote={jest.fn()} onDetails={jest.fn()} onPdf={jest.fn()} onCsv={jest.fn()} />);
+    const repeated = kind === "ai_pro" || kind === "otomatik";
+    expect(screen.queryAllByText(T("seans.detay.baslatma"))).toHaveLength(repeated ? 0 : 1);
+    expect(screen.getAllByText(new RegExp(`^${T("kontrol.sekme.manuel")}|^AI Pro|^${T("kontrol.sekme.otomatik")}`))).toHaveLength(1);
+  });
+
+  it("mod yazısı başka bir adla başlıyorsa başlatma adı yazılır (yalnız baştaki tam ad sayılır)", () => {
+    draw({}, { ...SESSION, baslatma_turu: "ai_pro", treatment_mode: "AI Project · AI Pro" });
+    expect(screen.getByTestId("gecmis-tur-7").props.children).toBe(T("seans.gecmis.rozetAiPro"));
+  });
 });

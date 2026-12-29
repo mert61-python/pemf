@@ -46,6 +46,8 @@ export function useSessionTexts(session: any) {
   const start = zamanGirdisi(session);
   const kind = gecmisBaslatmaTuruOku(session.baslatma_turu); // eski / tanınmayan kayıtta null → yazılmaz
   const purpose = surusAmaciEtiketi(t, session.odak_amac);
+  const values = seansDegerOzeti(t, session);
+  const startName = kind ? startLabel(t, kind) : "";
   return {
     /** ODD B-4: adı olmayan kayıt araştırmada "Sahipsiz örnek". */
     name: nameText(t, session.patient_name) || profilSozlugu({ researcher: !!isResearcher }).sahipsizKayit,
@@ -55,9 +57,10 @@ export function useSessionTexts(session: any) {
     when: seansTarihi(session),
     day: start === "" ? "" : tarihMetni(start),
     kind,
-    start: kind ? startLabel(t, kind) : "",
+    /** GK6 YENİ-B3: mod yazısı bu adla başlıyorsa boştur ("AI Pro · AI Pro · Kedi…" okunuyordu). */
+    start: `${values} · `.startsWith(`${startName} · `) ? "" : startName,
     range: kind ? bobinAraligiMetni(t, session) ?? "" : "",
-    values: seansDegerOzeti(t, session),
+    values,
     purpose: purpose ? t("ai.pro.onay.odak.amacSatiri", { amac: purpose }) : "",
     duration: seansSureMetni(t, session) ?? "",
     note: noteText(t, session.patient_notes),
@@ -101,7 +104,7 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
       </View>
     );
   };
-  // Telefonda (s. 143) yalnız ayırt eden başlatma yazar: "Toplu" olağan olandır, "Otomatik" ayarın içinde zaten geçer; ayrıntı ikisini de söyler.
+  // Telefonda (s. 143) yalnız ayırt eden başlatma yazar: "Toplu" olağan olandır, "Otomatik" ayarın içinde zaten geçer.
   const plainStart = compact && (x.kind === "toplu" || x.kind === "otomatik");
   const start = line([[plainStart ? "" : x.start, "tur"], [x.range, "aralik"]], `gecmis-baslatma-${id}`);
   const settings = line([[x.values, "ozet"], [x.purpose, "amac"], [compact ? x.duration : "", "sure"]]);
