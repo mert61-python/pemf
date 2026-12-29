@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Image, KeyboardAvoidingView, LayoutRectangle, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, RefreshCw, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -33,6 +33,7 @@ import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useAltTostBandi } from "@/components/ui/lowToastBand";
+import { HeaderToastAreaContext } from "@/components/ui/headerToastArea";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { MobileUpdateBanner } from "@/components/domain/MobileUpdateBanner";
 import { VersionGapBanner } from "@/components/domain/VersionGapBanner";
@@ -329,6 +330,19 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
 
   const [subPage, setSubPage] = useState<SubPage | null>(null);
   useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange, subPage?.onBack); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
+  // GK6 YENİ-3: bilgisayarda balonun yeri = ekranın adının bloğu (geri oku varsa onun sağı). Ölçü sonradan gelir → her değişimde bildirilir.
+  const setToastArea = useContext(HeaderToastAreaContext);
+  const [titleBox, setTitleBox] = useState<LayoutRectangle | null>(null);
+  const backWidth = subPage ? s.profileIcon.minWidth : 0;
+  const titleLeft = insets.left + responsive.sidebarWidth + s.header.paddingHorizontal + backWidth;
+  const titleTop = insets.top + tanitimBandi;
+  useEffect(() => {
+    if (!desktop || !titleBox) return undefined;
+    const { x, y, width, height } = titleBox;
+    setToastArea({ left: titleLeft + x, top: titleTop, width: width - backWidth, height: 2 * y + height });
+    return () => setToastArea(null);
+  }, [setToastArea, desktop, titleBox, titleLeft, titleTop, backWidth]);
+
   /** Açık ekranın adına yeniden dokunmak alt sayfasından kendi ana sayfasına döndürür. */
   const openRoute = (key: RouteKey) => (subPage && key === activeRoute ? subPage.onBack() : onRouteChange(key));
 
@@ -515,7 +529,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             iki düğmedir, sayfayı yatay kaydırmaz. */}
         <View style={[s.header, responsive.isShort && s.headerShort]} testID="kabuk-baslik">
           <View style={[s.headerRow, responsive.isShort && s.headerRowShort]} testID="kabuk-baslik-satir">
-            <View style={s.headerLeft} testID="kabuk-baslik-sol">
+            <View style={s.headerLeft} onLayout={(e) => setTitleBox(e.nativeEvent.layout)} testID="kabuk-baslik-sol">
               {subPage ? (
                 <IconButton label={t("ortak.geri")} onPress={subPage.onBack} style={s.back} testID="kabuk-geri">
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />

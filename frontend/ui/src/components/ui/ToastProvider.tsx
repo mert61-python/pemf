@@ -12,6 +12,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
+import { HeaderToastAreaContext, type HeaderToastArea } from "@/components/ui/headerToastArea";
 import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 type ToastType = "success" | "error" | "info";
@@ -36,6 +37,9 @@ const TOST_ILK_BAKIS_MS = 1000;
 export const TOST_AZAMI_MS = 20_000;
 export const tostSuresi = (metin: string): number =>
   Math.min(TOST_AZAMI_MS, Math.max(TOST_ASGARI_MS, TOST_ILK_BAKIS_MS + metin.length * TOST_KARAKTER_MS));
+
+/** Bir harfin ortalama eni, yazı boyunun katı (kalın yazı; satır kırılma payıyla). */
+const CHAR_WIDTH = 0.6;
 
 /** Zemin panel rengi, tür kenarda ve simgede (tasarım s. 5): renkli zeminde beyaz yazı okunmuyordu (yeşilde 2,3:1). */
 const TONES: Record<ToastType, { edge: string; symbol: string; Icon: LucideIcon }> = {
@@ -141,10 +145,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const altBosluk = insets.bottom + altPay + STOP_BAR_MIN_HEIGHT + 2 * STOP_BAR_GAP;
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
+  // GK6 YENİ-3: bilgisayarda balon üst çubuğun düğmesiz sol bloğunda, sağa yaslı durur. Blok darsa ve ileti iki satırı aşacaksa eski geniş
+  // yerinde kalır: daracık balon aşağı uzayıp içeriğin tepesindeki ACİL DURDUR'un üstüne inerdi.
+  const [headerArea, setHeaderArea] = useState<HeaderToastArea | null>(null);
+  const twoLines = headerArea ? 2 * (headerArea.width - 2 * s.toast.paddingHorizontal - s.icon.width - s.toast.gap) : 0;
+  const inHeader = headerArea && toast
+    && (headerArea.width >= s.toast.maxWidth || toast.message.length * s.message.fontSize * CHAR_WIDTH <= twoLines) ? headerArea : null;
+  const place = inHeader
+    ? { left: inHeader.left, top: inHeader.top, width: inHeader.width, minHeight: inHeader.height, alignItems: "flex-end" as const }
+    : { ...(altta ? { bottom: altBosluk } : { top: insets.top + STOP_BAR_GAP }), left: Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
 
   return (
     <ToastContext.Provider value={contextValue}>
-      <AltTostBandi.Provider value={bant}>{children}</AltTostBandi.Provider>
+      <AltTostBandi.Provider value={bant}>
+        <HeaderToastAreaContext.Provider value={setHeaderArea}>{children}</HeaderToastAreaContext.Provider>
+      </AltTostBandi.Provider>
       {toast && tone && (
         // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
         // 3+ saniye boyunca altındaki AppShell başlık kontrollerini (profil çipi, bildirimler,
@@ -158,11 +173,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
           style={[
             s.place,
-            {
-              ...(altta ? { bottom: altBosluk } : { top: insets.top + STOP_BAR_GAP }),
-              left: Math.max(STOP_BAR_GAP, insets.left),
-              right: Math.max(STOP_BAR_GAP, insets.right),
-            },
+            place,
             { opacity, transform: [{ translateY }] },
           ]}
         >
@@ -184,12 +195,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 const createStyles = (d: Design) =>
   StyleSheet.create({
-    // top / left / right çizimde verilir (güvenli alan).
-    place: { position: "absolute", alignItems: "center", zIndex: 9999 },
+    // top / left / right çizimde verilir (güvenli alan · üst çubuktaki yer).
+    place: { position: "absolute", alignItems: "center", justifyContent: "center", zIndex: 9999 },
     toast: {
       flexDirection: "row",
       alignItems: "center",
-      alignSelf: "center",
       gap: d.space.md,
       maxWidth: d.layout.dialog,
       minHeight: d.control.min,
