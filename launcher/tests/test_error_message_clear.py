@@ -113,7 +113,7 @@ def test_KRITIK_arayuz_HAM_metni_TEK_BASINA_gostermiyor():
     assert "function hataCumlesi" in m, "hata çeviri katmanı yok"
     i = m.find("function fail(msg)")
     assert i != -1
-    govde = m[i : i + 900]
+    govde = m[i : m.index("\n      }", i)]  # işlevin gövdesi
     assert "hataCumlesi" in govde, "fail() çeviri katmanını kullanmıyor → ham metin gösterilir"
 
 
@@ -135,7 +135,7 @@ def test_KRITIK_teknik_ayrinti_KORUNUYOR():
     """Destek mühendisi `os error 11001` gibi kodu görebilmeli — sadece ikincil ağırlıkta."""
     m = _ui()
     i = m.find("function fail(msg)")
-    govde = m[i : i + 900]
+    govde = m[i : m.index("\n      }", i)]  # işlevin gövdesi
     assert "errdetail" in govde, "teknik ayrıntı tamamen atılmış — destek teşhis edemez"
     assert "String(msg)" in govde, "ham mesaj hiç gösterilmiyor"
     assert "#error .errdetail" in m, "teknik ayrıntı için ikincil stil yok"
@@ -145,7 +145,7 @@ def test_KARSIT_KANIT_taninmayan_hata_OLDUGU_GIBI_gosterilir():
     """Bilinmeyen bir hata sınıfı sessizce yutulmamalı: ham metin yine görünür."""
     m = _ui()
     i = m.find("function fail(msg)")
-    govde = m[i : i + 900]
+    govde = m[i : m.index("\n      }", i)]  # işlevin gövdesi
     assert "else" in govde and "kutu.textContent = String(msg)" in govde, (
         "tanınmayan hatada ham metin gösterilmiyor → kullanıcı boş kutu görür"
     )

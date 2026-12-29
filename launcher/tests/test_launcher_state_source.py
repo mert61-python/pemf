@@ -228,8 +228,9 @@ def test_KRITIK_DC03_kapali_iletisi_DIL_degisince_yeni_dilde(tmp_path):
   $("lang-en").onclick(); await bekle(); OUT.en = err(); $("lang-tr").onclick(); await bekle(); OUT.again = err();
   setBackendState("ok"); OUT.none = err();
   $("lang-en").onclick(); await bekle(); OUT.running = look(); $("lang-tr").onclick(); await bekle();
-  fail("HTTP 503"); OUT.detail = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
-  $("lang-en").onclick(); await bekle(); OUT.detailEn = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
+  fail("HTTP 503 — https://depo.example/a.zip"); OUT.note = $("error").querySelector(".kayit-notu").textContent;
+  OUT.detail = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
+  $("lang-en").onclick(); await bekle(); OUT.noteEn = $("error").querySelector(".kayit-notu").textContent; OUT.detailEn = [$("error").children[0].textContent, $("error").querySelector("summary").textContent, $("error").textContent];
 """,
         tmp_path,
         extra=extra,
@@ -240,11 +241,12 @@ def test_KRITIK_DC03_kapali_iletisi_DIL_degisince_yeni_dilde(tmp_path):
     assert out["running"]["running"] is True and out["running"]["title"] == "PEMF Vet", (
         f"dil değişince açık uygulama 'Hazır!' görünüyor: {out}"
     )
+    assert (out["note"], out["noteEn"]) == (tr["errKayitlar"], en["errKayitlar"]), out
     assert out["detail"][:2] == [tr["errSunucu"], tr["ayrinti"]] and out["detailEn"][:2] == [
         en["errSunucu"],
         en["ayrinti"],
     ], out
-    assert out["detail"][2].endswith("HTTP 503") and out["detailEn"][2].endswith("HTTP 503"), out
+    assert all(out[k][2].endswith("HTTP 503 — https://depo.example/a.zip") for k in ("detail", "detailEn")), out
 
 
 @_needs_node
@@ -671,8 +673,8 @@ def test_BG97_toplam_BILINMIYORSA_eski_davranis_belirsiz_cubuk(tmp_path):
 def test_KRITIK_BG97_adres_ve_HTTP_kodu_ANA_iletide_degil_AYRINTIda(tmp_path, lang):
     raw = "İndirme başarısız: https://depo.example/app-2.4.4.zip — HTTP 404"
     out = _run(
-        f"fail({json.dumps(raw)}); const k = $('error'); OUT.main = k.children[0].textContent; OUT.box = k.children[1].tagName; OUT.open = !!k.children[1].open;"
-        " OUT.sum = k.children[1].children[0].textContent; OUT.raw = k.children[1].children[1].textContent;",
+        f"fail({json.dumps(raw)}); const k = $('error'), a = k.querySelector('details'); OUT.main = k.children[0].textContent; OUT.box = a.tagName; OUT.open = !!a.open;"
+        " OUT.sum = a.children[0].textContent; OUT.raw = a.children[1].textContent;",
         tmp_path,
         lang,
     )
@@ -687,6 +689,56 @@ def test_KRITIK_BG97_adres_ve_HTTP_kodu_ANA_iletide_degil_AYRINTIda(tmp_path, la
 def test_KRITIK_BG98_geri_alma_iletisi_KAYITLAR_etkilenmedi_der(key):
     assert "Hasta kayıtlarınız etkilenmedi." in _catalog("tr")[key], _catalog("tr")[key]
     assert "Your patient records were not affected." in _catalog("en")[key], _catalog("en")[key]
+
+
+# ─────────────────────────── GK6 YENİ-4: indirme hatası kayıtların etkilenmediğini söyler ───────────────────────────
+
+_ADDRESS = "https://depo.example/base-app.zip"
+_NOTE = "const kept = () => { const n = $('error').querySelector('.kayit-notu'); return n && n.textContent; };"
+
+
+@_needs_node
+@pytest.mark.parametrize(
+    ("raw", "key"),
+    [
+        (f"indirme aktarımı başarısız: {_ADDRESS}: operation timed out (os error 10060)", "errTimeout"),
+        (f"ağ adı çözümlenemedi (DNS): {_ADDRESS}: Dns Failed: resolve dns name", "errDns"),
+        (f"HTTP 503 — {_ADDRESS}", "errSunucu"),
+        (f"HTTP 404 — {_ADDRESS}", "errIndirme"),
+    ],
+)
+@pytest.mark.parametrize("lang", _LANGS)
+def test_KRITIK_YENI4_indirme_hatasi_KAYITLAR_etkilenmedi_der(tmp_path, raw, key, lang):
+    out = _run(
+        _NOTE
+        + f"fail({json.dumps(raw)}); OUT.main = $('error').children[0].textContent; OUT.second = $('error').children[1].textContent; OUT.note = kept();",
+        tmp_path,
+        lang,
+    )
+    x = _catalog(lang)
+    assert out == {"main": x[key], "second": x["errKayitlar"], "note": x["errKayitlar"]}, out
+
+
+@_needs_node
+@pytest.mark.parametrize(
+    ("raw", "screen"),
+    [
+        (
+            f"diske yazılamadı: {_ADDRESS}: yer kalmadı (os error 112)",
+            "s-select",
+        ),  # dolu disk: kayıt da yazılamayabilir
+        ("backend oturumu kabul etmedi (HTTP 500)", "s-ready"),  # indirme değil
+        ("backend başlatılamadı: http://127.0.0.1:9/health timed out", "s-ready"),
+        ("Kurulu profil kaydı okunamadı", "s-ready"),
+        (f"HTTP 503 — {_ADDRESS}", "s-login"),  # girişte kayıtlar konu değil
+    ],
+)
+def test_KARSIT_YENI4_baska_hatada_bu_soz_VERILMEZ(tmp_path, raw, screen):
+    out = _run(
+        _NOTE + f"EKRAN = '{screen}'; fail({json.dumps(raw)}); OUT.shown = !$('error').hidden; OUT.note = kept();",
+        tmp_path,
+    )
+    assert out == {"shown": True, "note": None}, out
 
 
 # ─────────────────────────── TG 60: yanıt bekleyen kart "Başlat"ın ÜSTÜNDE ───────────────────────────

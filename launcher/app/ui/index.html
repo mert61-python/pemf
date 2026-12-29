@@ -1099,6 +1099,11 @@
           const p = document.createElement("div");
           p.textContent = anlamli;
           kutu.appendChild(p);
+          // GK6 YENİ-4: indirme yarıda kaldı → kullanıcı kayıtlarını kaybettiğini sanmasın. YALNIZ indirme hatasında (iletide indirme adresi
+          // var; indirme hasta verisine dokunmaz): dolu diskte, girişte ve öteki hatalarda bu söz verilmez.
+          if (/https:\/\//.test(String(msg)) && anlamli !== t().errDisk && curScreen() !== "s-login") {
+            const g = document.createElement("div"); g.className = "kayit-notu"; g.textContent = t().errKayitlar; kutu.appendChild(g);
+          }
           // Teknik ayrıntı KORUNUR (destek için) ama kapalı «Ayrıntı»da (BG97: adres, HTTP kodu, os error satırı ana metinde değil).
           const d = document.createElement("details");
           d.className = "ayrinti errdetail";
@@ -1739,7 +1744,7 @@
         const kutu = $("notice"), uyari = kutu.querySelector(".fw-uyari"), hata = $("error");
         for (const el of [...kutu.querySelectorAll(".nmsg, .nbtn"), ...(uyari ? [uyari.children[0]] : [])]) cevir(el);
         // DC-03 (PUI-5): son hata iletisi de yeni dile geçer (düz metinse kutunun kendisi, ayrıntılıysa cümlesi + «Ayrıntı» başlığı).
-        if (!hata.hidden) for (const el of hata.children.length ? [hata.children[0], ...hata.querySelectorAll("summary")] : [hata]) cevir(el);
+        if (!hata.hidden) for (const el of hata.children.length ? [hata.children[0], ...hata.querySelectorAll(".kayit-notu, summary")] : [hata]) cevir(el);
       }
       // UX-062 (Y562, sahip "hepsi önerilen"; SERIT-ATAMA "yedek uyarısı KALIR, haftada bir"): hatırlatma her açılışta DEĞİL, haftada bir;
       // [Sonra hatırlat] bir hafta erteler. Kayıt WebView'in kalıcı deposunda; okunamaz / yazılamazsa her açılışta hatırlatılır (eski
