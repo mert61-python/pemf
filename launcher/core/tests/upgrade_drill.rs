@@ -964,6 +964,129 @@ fn KRITIK_DK1_GOC_liste_yok_zip_var_LISTE_URETILIR() {
     assert!(!kok.join(VET_KALKAN).exists() && kok.join(ORTAK).is_file());
 }
 
+// ── Y791: her profil kendi ekranının BÜTÜN modellerini taşır → aynı dosya iki pakette de vardır (aynı yol, aynı bayt) ──────────
+// Yollar gerçek paketlerden (`tools/build/make_model_zip.py::PROFILLER`).
+const Y791_FANTOM: &str = "ai_models/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_FANTOM.onnx";
+const Y791_KEDI: &str = "ai_models/ai_hub/odak/veri/kal_e6b7e5775c1ce306/model_KEDI_TV.onnx";
+const Y791_ALAN: &str = "ai_models/ai_hub/odak/veri/alan_tablosu.npz";
+const Y791_RETIK: &str = "ai_models/ai_hub/feline_reticulocytes/yolov8s.onnx";
+const Y791_YUZ: &str = "ai_models/ai_hub/cat_landmark/yolo26m-pose.onnx";
+const Y791_HASTALIK: &str = "ai_models/ai_hub/cat_disease/XGBoost.pkl";
+const Y791_YALNIZ_HOME: &str = "ai_models/ai_hub/cat_disease/XGBoost.onnx";
+const Y791_YALNIZ_RESEARCH: &str = "ai_models/ai_hub/inference_petri_dish/yolo11m-seg.onnx";
+
+fn y791_paket(yollar: &[&str], ad: &str) -> Paket {
+    let girdiler: Vec<(&str, &str)> = yollar.iter().map(|y| (*y, *y)).collect(); // içerik = yol → iki pakette aynı bayt
+    model_zip(&girdiler, ad)
+}
+fn y791_vet_2_4_3() -> Paket {
+    y791_paket(&[Y791_ALAN, Y791_FANTOM, Y791_KEDI], "vet.zip")
+}
+fn y791_vet_yeni() -> Paket {
+    y791_paket(&[Y791_ALAN, Y791_KEDI, Y791_RETIK, Y791_YUZ, Y791_HASTALIK], "vet.zip")
+}
+fn y791_home() -> Paket {
+    y791_paket(&[Y791_YUZ, Y791_HASTALIK, Y791_YALNIZ_HOME], "home.zip")
+}
+fn y791_research() -> Paket {
+    y791_paket(&[Y791_ALAN, Y791_FANTOM, Y791_KEDI, Y791_RETIK, Y791_YALNIZ_RESEARCH], "research.zip")
+}
+/// v1 katmanları + verilen profiller kurulu; dönen manifest bu kurulumunkidir.
+fn y791_kur(kok: &Path, profiller: &[(&str, &Paket)]) -> (Paket, Paket, String) {
+    let (deps, app) = v1_kur(kok);
+    for (ad, p) in profiller {
+        p.onbellege_koy(kok, ad);
+    }
+    let m = manifest_profiller(&deps, &app, profiller);
+    let adlar: Vec<String> = profiller.iter().map(|(ad, _)| ad.to_string()).collect();
+    flow::install_profiles(&m, &adlar, kok, &mut sessiz(), &devam()).unwrap();
+    (deps, app, m)
+}
+fn y791_var(kok: &Path, yollar: &[&str]) {
+    for y in yollar {
+        assert_eq!(fs::read_to_string(kok.join(y)).ok().as_deref(), Some(*y), "kurulu profilin kullandığı model dosyası yok / bozuk: {y}");
+    }
+}
+fn y791_yok(kok: &Path, yollar: &[&str]) {
+    for y in yollar {
+        assert!(!kok.join(y).exists(), "hiçbir kurulu profilin kullanmadığı model dosyası diskte kaldı: {y}");
+    }
+}
+
+/// 2.4.3 → 2.4.4: vet paketinden petri / fantom modelleri ÇIKAR. Araştırma da kuruluysa onlar araştırmanındır, SİLİNMEZ; sonra araştırma
+/// kaldırılınca gider, hekim ekranının modelleri (retikülosit + kedi ODAK dahil) kalır.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_Y791_vet_guncellenince_ARASTIRMANIN_petri_fantom_modelleri_KALIR() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (vet1, vet2, arastirma) = (y791_vet_2_4_3(), y791_vet_yeni(), y791_research());
+    let (deps, app, _) = y791_kur(kok, &[("vet", &vet1), ("research", &arastirma)]);
+    vet2.onbellege_koy(kok, "vet");
+    let m2 = manifest_profiller(&deps, &app, &[("vet", &vet2), ("research", &arastirma)]);
+    let plan = flow::pending_updates(&m2, kok).unwrap();
+    assert_eq!(plan.profiles, vec!["vet".to_string()], "ÖN KOŞUL: yalnız vet yenilenmeliydi: {plan:?}");
+    flow::update_installed(&m2, kok, &mut sessiz(), &devam()).unwrap();
+    y791_var(kok, &[Y791_FANTOM, Y791_YALNIZ_RESEARCH, Y791_ALAN, Y791_KEDI, Y791_RETIK, Y791_YUZ, Y791_HASTALIK]);
+
+    let man = pemf_launcher_core::Manifest::parse(&m2).unwrap();
+    flow::remove_profiles(kok, &man, &["research".into()], &mut sessiz()).unwrap();
+    y791_var(kok, &[Y791_ALAN, Y791_KEDI, Y791_RETIK, Y791_YUZ, Y791_HASTALIK]);
+    y791_yok(kok, &[Y791_FANTOM, Y791_YALNIZ_RESEARCH]);
+}
+
+/// İki profilin paketi AYNI güncellemede değişirse de (2.4.3'ten eski kurulum) ortak dosya hangi sırayla yenilenirse yenilensin kalır.
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_Y791_vet_ve_arastirma_BIRLIKTE_guncellenince_ortak_modeller_KALIR() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (vet1, vet2, yeni) = (y791_vet_2_4_3(), y791_vet_yeni(), y791_research());
+    let eski = y791_paket(&[Y791_ALAN, Y791_FANTOM, Y791_KEDI, Y791_YALNIZ_RESEARCH], "research.zip"); // retikülosit sonradan geldi
+    let (deps, app, _) = y791_kur(kok, &[("vet", &vet1), ("research", &eski)]);
+    vet2.onbellege_koy(kok, "vet");
+    yeni.onbellege_koy(kok, "research");
+    let m2 = manifest_profiller(&deps, &app, &[("vet", &vet2), ("research", &yeni)]);
+    assert_eq!(flow::pending_updates(&m2, kok).unwrap().profiles.len(), 2, "ÖN KOŞUL: iki profil de yenilenmeliydi");
+    flow::update_installed(&m2, kok, &mut sessiz(), &devam()).unwrap();
+    y791_var(kok, &[Y791_FANTOM, Y791_YALNIZ_RESEARCH, Y791_ALAN, Y791_KEDI, Y791_RETIK, Y791_YUZ, Y791_HASTALIK]);
+}
+
+/// Yalnız vet kurulu: petri / fantom modellerini artık kimse okumaz → güncellemede yer açılır (137 MB).
+#[test]
+#[allow(non_snake_case)]
+fn Y791_yalniz_vet_kuruluyken_guncelleme_petri_fantom_modellerini_TEMIZLER() {
+    let d = tempfile::tempdir().unwrap();
+    let kok = d.path();
+    let (vet1, vet2) = (y791_vet_2_4_3(), y791_vet_yeni());
+    let (deps, app, _) = y791_kur(kok, &[("vet", &vet1)]);
+    y791_var(kok, &[Y791_FANTOM]);
+    vet2.onbellege_koy(kok, "vet");
+    flow::update_installed(&manifest_profiller(&deps, &app, &[("vet", &vet2)]), kok, &mut sessiz(), &devam()).unwrap();
+    y791_var(kok, &[Y791_ALAN, Y791_KEDI, Y791_RETIK, Y791_YUZ, Y791_HASTALIK]);
+    y791_yok(kok, &[Y791_FANTOM]);
+}
+
+/// vet + home kurulu: biri kaldırılınca ötekinin de kullandığı yüz / hastalık modelleri silinmez (iki yönde).
+#[test]
+#[allow(non_snake_case)]
+fn KRITIK_Y791_vet_home_BIRI_kaldirilinca_ortak_modeller_KALIR() {
+    for (kaldir, kalanlar, gidenler) in [
+        ("home", &[Y791_YUZ, Y791_HASTALIK, Y791_ALAN, Y791_KEDI, Y791_RETIK][..], &[Y791_YALNIZ_HOME][..]),
+        ("vet", &[Y791_YUZ, Y791_HASTALIK, Y791_YALNIZ_HOME][..], &[Y791_ALAN, Y791_KEDI, Y791_RETIK][..]),
+    ] {
+        let d = tempfile::tempdir().unwrap();
+        let kok = d.path();
+        let (vet, home) = (y791_vet_yeni(), y791_home());
+        let (_deps, _app, m) = y791_kur(kok, &[("vet", &vet), ("home", &home)]);
+        let man = pemf_launcher_core::Manifest::parse(&m).unwrap();
+        let r = flow::remove_profiles(kok, &man, &[kaldir.into()], &mut sessiz()).unwrap();
+        assert_eq!(r.kept_shared, 2, "{kaldir}: ortak dosya sayısı");
+        y791_var(kok, kalanlar);
+        y791_yok(kok, gidenler);
+    }
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // C0 · Y1 UYUM YAYINI İLERİ KÖKÜ (Y366-8 · PLAN-C §b 5b)
 // ═══════════════════════════════════════════════════════════════════════════
