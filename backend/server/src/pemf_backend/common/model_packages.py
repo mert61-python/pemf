@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Bir analizin modeli başlatıcının HANGİ bölümüyle gelir ve o bölüm bu bilgisayarda kurulu mu (2.4.4 GK6c YENİ-C1).
 
-Yalnız «Veteriner Hekim» kuran hekim Yüz Ağrısı'nda "ilgili profili kurun; kuruluysa onarın" okuyordu: hangi bölüm olduğu yazmıyor, onarım da
-kurulu olmayan bölümü getirmiyordu. Tablo `tools/build/make_model_zip.py`'nin (paketlerin içeriği) aynasıdır, başlatıcının bölüm adları
+Modeli eksik analizde "ilgili profili kurun; kuruluysa onarın" yazıyordu: hangi bölüm olduğu yazmıyor, onarım da kurulu olmayan bölümü
+getirmiyordu. Her bölüm kendi ekranının bütün modellerini taşır (Y791), modelin birden çok bölümü olabilir. Tablo `tools/build/make_model_zip.py`'nin (paketlerin içeriği) aynasıdır, başlatıcının bölüm adları
 kendi kataloğundakilerdir. Kapı: backend/server/tests/test_errors_the_user_can_fix_are_named.py"""
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ from pemf_backend.common.package_paths import MODEL_KOD_KLASORU
 #: Model klasörü (`ai_hub/<modül>/…`) → onu taşıyan bölümler; boş = çekirdek kurulumla gelir.
 MODULE_SECTIONS: dict[str, tuple[str, ...]] = {
     "inference_cat_organ": (),
-    "cat_landmark": ("home",),
-    "cat_segmentation": ("home",),
-    "cat_disease": ("home",),
-    "inference_cat_sound": ("home",),
+    "cat_landmark": ("home", "vet"),
+    "cat_segmentation": ("home", "vet"),
+    "cat_disease": ("home", "vet"),
+    "inference_cat_sound": ("home", "vet"),
     "cat_thermal": ("vet",),
     "odak": ("vet", "research"),
-    "feline_reticulocytes": ("research",),
+    "feline_reticulocytes": ("vet", "research"),
     "inference_petri_dish": ("research",),
     "inference_human_kidney_ct": ("research",),
     "inference_human_kidney_rna": ("research",),

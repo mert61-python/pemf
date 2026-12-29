@@ -84,15 +84,15 @@ def installed(monkeypatch, tmp_path):
 @pytest.mark.parametrize("lang", ["tr", "en"])
 @pytest.mark.parametrize("name", VISION)
 def test_missing_model_package_names_the_section_to_install(client, no_models, installed, name, lang):
-    """Yalnız «Veteriner Hekim» kurulu: eksik bölüm ADIYLA söylenir; onarım yalnız modeli kurulu bölümden gelen analizde önerilir."""
-    installed('["vet"]')
+    """Yalnız «Evcil Hayvan Sahibi» kurulu: eksik bölüm ADIYLA söylenir; onarım yalnız modeli kurulu bölümden gelen analizde önerilir."""
+    installed('["home"]')
     if name == "cat_organ":  # kedi organ modülü ağırlığını kendi klasöründe arar; aynı hatayı aynı yoldan verir
         capraz.paket_yoksa_atla("pemf_ai.inference_cat_organ")
     r = client.post(
         f"/api/ai/vision/{name}", files={"file": ("a.png", _png(), "image/png")}, headers={"X-PEMF-Dil": lang}
     )
-    home, research = "landmark segmentation".split(), "reticulocytes em_petri kidney_ct histopath".split()
-    section = "home" if name in home else "research" if name in research else None
+    vet, research = "thermal reticulocytes".split(), "em_petri kidney_ct histopath".split()
+    section = "vet" if name in vet else "research" if name in research else None
     expected = (
         _t("ai.hata.modelPaketiBolum", lang, bolum=SECTION[section][lang])
         if section
@@ -103,7 +103,7 @@ def test_missing_model_package_names_the_section_to_install(client, no_models, i
 
 @pytest.mark.parametrize(
     "listed,repair",
-    [('["vet"]', False), ('["vet", "home"]', True), ("[]", False), ("{bozuk", False), ('{"home": 1}', False), (None, False)],
+    [('["research"]', False), ('["home"]', True), ('["vet"]', True), ("[]", False), ("{bozuk", False), ('{"home": 1}', False), (None, False)],
 )  # fmt: skip
 def test_repair_is_suggested_only_while_the_section_is_installed(installed, listed, repair):
     """Onarım yalnız kurulu bölümleri yeniler: kurulu olmayan bölüm için önerilirse kullanıcı sonuçsuz bir işe gider."""

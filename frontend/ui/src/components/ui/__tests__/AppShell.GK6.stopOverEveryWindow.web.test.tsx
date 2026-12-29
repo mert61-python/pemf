@@ -63,6 +63,7 @@ const web = { isWeb: true, isNative: false };
 const SCREENS: [string, object][] = [
   ["telefon", sahteTelefon(web)],
   ["yan telefon", sahteRay({ ...web, width: 844, height: 390, isShort: true, isLandscape: true, isLandscapePhone: true, layout: "phone", sidebarWidth: 72 })],
+  ["kısa pencere", sahteRay({ ...web, width: 1024, height: 480, isShort: true, isLandscape: true, isLandscapePhone: true, layout: "desktop", isTablet: false, isDesktop: true })],
   ["tablet", sahteRay(web)],
   ["bilgisayar", sahteMasaustu(web)],
 ];
