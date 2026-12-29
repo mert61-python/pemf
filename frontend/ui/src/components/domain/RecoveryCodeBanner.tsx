@@ -42,7 +42,7 @@ import { KeyRound, ShieldAlert } from "lucide-react-native";
 import { RecoveryCodeModal, type KurtarmaKipi } from "@/components/domain/RecoveryCodeModal";
 import { Button } from "@/components/ui/Button";
 import { LaunchNotice } from "@/components/ui/LaunchNotice";
-import { useDesignStyles } from "@/hooks/useDesign";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
@@ -64,6 +64,7 @@ export function RecoveryCodeBanner({ visible = true, klavyeAcik = false }: {
 }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
+  const { phone } = useDesign();
   const donanimCalisiyor = useHardwareRunning();
   const { snapshot, wsConnected, gercekWsConnected } = useLiveData();
   const connected = gercekWsConnected ?? wsConnected;
@@ -92,13 +93,17 @@ export function RecoveryCodeBanner({ visible = true, klavyeAcik = false }: {
   if (!durum?.warn || donanimCalisiyor || mandalKurulu || ertelendi) return null;
   const ekranda = backendBuMakinede();
   const dismiss = { label: t("bant.kurtarma.sonraHatirlat"), hint: t("bant.kurtarma.sonraHatirlatEtiketi"), onPress: () => setErtelendi(true) };
+  const toggle = () => setSatirAcik((a) => !a);
+  // Dar pencerede açıklama satıra sığmaz → dokununca altında açılır (GK6 YENİ-A12).
   const satir = ekranda ? (
-    <LaunchNotice icon={<KeyRound />} title={t("bant.kurtarma.baslik")} text={t("bant.kurtarma.aciklamaKisa")} dismiss={dismiss}
-      testID="kurtarma-satiri"
+    <LaunchNotice icon={<KeyRound />} title={t("bant.kurtarma.baslik")} text={phone ? undefined : t("bant.kurtarma.aciklamaKisa")} dismiss={dismiss}
+      onToggle={phone ? toggle : undefined} testID="kurtarma-satiri"
       action={<Button label={t("bant.kurtarma.koduGoster")} accessibilityLabel={t("bant.kurtarma.koduGosterEtiketi")} variant="secondary" size="sm"
-        onPress={() => setKip("goster")} />} />
+        onPress={() => setKip("goster")} />}>
+      {phone && satirAcik ? <Text style={s.text}>{t("bant.kurtarma.aciklamaSade")}</Text> : null}
+    </LaunchNotice>
   ) : (
-    <LaunchNotice icon={<ShieldAlert />} title={t("bant.kurtarma.telefonSatiri")} dismiss={dismiss} onToggle={() => setSatirAcik((a) => !a)}
+    <LaunchNotice icon={<ShieldAlert />} title={t("bant.kurtarma.telefonSatiri")} dismiss={dismiss} onToggle={toggle}
       testID="kurtarma-telefon-satiri">
       {satirAcik ? (
         <>
