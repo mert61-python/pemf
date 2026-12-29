@@ -2017,6 +2017,7 @@ export function AiProPanel({
     </Panel>
   ) : null;
 
+  const positionMeasured = konumBulundu && !kameraKoptu; // konumsuz karede sunucu 0 yollar; 0 mm kabinde gerçek bir yerdir (GK6 B5)
   /** UX-035 (G5b-3b): ölçüm — kedide kamera görüntüsünün altında, araştırmada tek sütunda ana düğmenin altında. */
   const measurementPanel =
     measuring || (arastirmaKipi && hedefAdaylari.length > 0) ? (
@@ -2030,11 +2031,11 @@ export function AiProPanel({
             />
             <Metric
               label={t("ai.pro.metrik.guven")}
-              value={!kameraKoptu && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
+              value={positionMeasured && !izgaraDogrulanmadi && typeof reliability === "number" ? t("ai.ortak.yuzde", { deger: Math.round(reliability * 100) }) : "—"}
             />
-            <Metric label="X (mm)" value={milimetre(targetX)} />
-            <Metric label="Y (mm)" value={milimetre(targetY)} />
-            <Metric label="Z (mm)" value={milimetre(targetZ)} />
+            <Metric label="X (mm)" value={milimetre(positionMeasured ? targetX : null)} />
+            <Metric label="Y (mm)" value={milimetre(positionMeasured ? targetY : null)} />
+            <Metric label="Z (mm)" value={milimetre(positionMeasured ? targetZ : null)} />
           </View>
         ) : null}
         {/* Sunum-katmanı XAI (2026-08-26): "Güven %X"in NEDENİ — operatör düşük güvenin poz mu, maske-dışı mı, kalibrasyonsuzluk mu olduğunu
