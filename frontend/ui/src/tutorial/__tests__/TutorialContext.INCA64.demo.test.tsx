@@ -12,6 +12,8 @@ let mockKurulu: Set<string> | null = null;
 jest.mock("@/services/installedProfiles", () => ({ ...jest.requireActual("@/services/installedProfiles"), installedModes: () => mockKurulu }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api", bridgeBaseUrl: "http://127.0.0.1:8000/api" } }));
 const mockTost = jest.fn();
+const mockConfirm = jest.fn();
+jest.mock("@/services/apiClient", () => ({ ...jest.requireActual("@/services/apiClient"), platformConfirm: (...a: unknown[]) => mockConfirm(...a) }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockTost(...a) }));
 
 import React from "react";
@@ -23,6 +25,7 @@ import { DemoButton } from "@/tutorial/DemoButton";
 import { gosterimIste, gosterimIsteginiAl, gosterimiBosalt, gosterimKaydet, type Gosterim } from "@/tutorial/demo";
 import { bolumKaydet, defteriBosalt, kaydiOku, kaydiYaz, BOS_KAYIT } from "@/tutorial/registry";
 import { OgreticiProvider, useOgretici } from "@/tutorial/TutorialContext";
+import { useAcikForm } from "@/tutorial/openForm";
 import { ORNEK_HASTA_KIMLIGI, tanitimDeposu } from "@/tutorial/tourCard";
 
 let o: ReturnType<typeof useOgretici> = null;
@@ -75,6 +78,7 @@ beforeEach(async () => {
   mockDar = false;
   mockKurulu = null;
   mockTost.mockClear();
+  mockConfirm.mockReset();
   gezilen.length = 0;
   o = null;
 });
@@ -190,6 +194,55 @@ describe("başlatılamayan istek", () => {
     await profileGir();
     expect(kip.userMode).toBe("veterinarian");
     expect(o!.durum.bolum).toBeNull();
+  });
+});
+
+describe("Y791: profilin içinden (tek bölümde Ayarlar'dan)", () => {
+  function Form() {
+    useAcikForm(true);
+    return null;
+  }
+  const inSettings = async (form: boolean) => {
+    gosterimKaydet("masaustu", GOSTERIM);
+    mockKurulu = new Set(["veterinarian"]);
+    function Settings() {
+      kip = useUserMode();
+      return (
+        <AppNavProvider navigateTo={(r) => void gezilen.push(r)} profil={kip.userMode}>
+          <OgreticiProvider route="settings"><Yakala /><DemoButton />{form ? <Form /> : null}</OgreticiProvider>
+        </AppNavProvider>
+      );
+    }
+    const ui = () => <UserModeProvider><Settings /></UserModeProvider>;
+    const u = render(ui());
+    await act(async () => kip.setUserMode("veterinarian"));
+    return { ...u, draw: () => act(async () => u.rerender(ui())) };
+  };
+
+  it("KRİTİK: yalnız kurulu profilin adımı oynar; bitince Ayarlar'a dönülür, profil bırakılmaz", async () => {
+    await bas(await inSettings(false));
+    expect([o!.adim?.id, o!.durum.bolum!.adimlar.length, mockConfirm.mock.calls.length]).toEqual(["g1", 1, 0]);
+    gezilen.length = 0;
+    await ileri();
+    expect([tanitimDeposu.acikMi(), kip.userMode, gezilen]).toEqual([false, "veterinarian", ["settings"]]);
+  });
+
+  it.each([[true, ["g1", true]], [false, [undefined, false]]])("KRİTİK: yarım form varsa önce sorulur; «aç» = %s", async (answer, expected) => {
+    mockConfirm.mockResolvedValue(answer);
+    await bas(await inSettings(true));
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect([o!.adim?.id, tanitimDeposu.acikMi()]).toEqual(expected);
+  });
+
+  it("KRİTİK SIRA: soru beklerken gerçek cihaz çalıştı → açılmaz, nedeni söylenir, profil ve ekran değişmez", async () => {
+    let reply: (v: boolean) => void = () => {};
+    mockConfirm.mockReturnValue(new Promise<boolean>((r) => { reply = r; }));
+    const u = await inSettings(true);
+    await bas(u);
+    mockGercek = { snapshot: {}, donanimBelirsiz: true };
+    await u.draw();
+    await act(async () => reply(true));
+    expect([tanitimDeposu.acikMi(), kip.userMode, gezilen, mockTost.mock.calls]).toEqual([false, "veterinarian", [], [["Seans bitince açılır", "info"]]]);
   });
 });
 

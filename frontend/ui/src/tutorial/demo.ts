@@ -1,8 +1,9 @@
 // Author: mertaygn, cglrgrkn
 /**
- * GÖSTERİM KİPİ (senaryo §9, INC-A-64 (2)(3)) — programı birine göstermek: profil seçim ekranındaki tek düğme, tanıtım verisiyle üç profili
- * sırayla gezer. İçerik (adımlar) B / E bölüm dosyasından `gosterimKaydet` ile gelir; burada defter + istek. Her adım profilini söyler:
- * motor profil değişimini YALNIZ bu kipte sürdürür (INC-A-60: normal bölümde profil değişince tanıtım kapanır).
+ * GÖSTERİM KİPİ (senaryo §9, INC-A-64 (2)(3)) — programı birine göstermek: profil seçim ekranındaki tek düğme (tek bölüm kuruluysa Ayarlar'da,
+ * Y791), tanıtım verisiyle kurulu profilleri sırayla gezer. İçerik (adımlar) B / E bölüm dosyasından `gosterimKaydet` ile gelir; burada
+ * defter + istek (Ayarlar'dan istek geçmez: `gosterimBaslat`). Her adım profilini söyler: motor profil değişimini YALNIZ
+ * bu kipte sürdürür (INC-A-60: normal bölümde profil değişince tanıtım kapanır).
  * Bilgisayarda kurulu OLMAYAN profilin adımları atlanır (`installedModes` — kurulu olmayan profil gösterimle de açılmaz).
  */
 import type { UserMode } from "@/context/UserModeContext";

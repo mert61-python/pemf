@@ -44,6 +44,8 @@ export interface OgreticiDegeri {
   /** Dışarıdan kapanış iletisi (ACİL DURDUR / gerçek kart) — kullanıcı okuyana dek. */
   kapanis: TanitimKapanisi | null;
   baslat: (bolumId?: string, secenek?: { ilkAcilis?: boolean }) => AcmaSonucu;
+  /** Gösterim kipini açık profilin içinden başlatır (Y791); bitince / çıkınca başlatıldığı ekrana dönülür. */
+  gosterimBaslat: () => void;
   ileri: () => void;
   geri: () => void;
   atla: () => void;
@@ -199,22 +201,36 @@ export function OgreticiProvider({ children, route = null }: {
     else ac();
   }, [formuSor, sahneyiKur]);
 
-  // INC-A-64 (2): GÖSTERİM KİPİ — istek profil seçim ekranından (tek kullanımlık) gelir; dil sorusu yok (o ekranda dil düğmesi var).
-  // Bağımlılık dizisi bilinçli yok: istek ilk çizimin etkisinde alınır ve o çizimin değerleriyle (cihaz, engel, dil) başlatılır.
-  useEffect(() => {
-    if (!gosterimIsteginiAl()) return;
+  // INC-A-64 (2): GÖSTERİM KİPİ — dil sorusu yok (düğmenin durduğu iki ekranda da dil seçimi var). `startedOn`: profilin içinden başladıysa
+  // o ekran; yoksa profil seçim ekranından gelinmiştir.
+  const openDemo = (startedOn: RouteKey | null) => {
     const bolum = gosterimBolumu(cihaz, installedModes());
     if (!bolum) return;
     const sonuc = tanitimDeposu.ac(engel, ornekDil(userMode));
     if (sonuc) {
       nedeniSoyle(sonuc);
-      setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ
+      if (!startedOn) setUserMode(null); // düğmeye basıldıktan sonra gerçek cihaz çalıştı → profil seçilmiş SAYILMAZ
       return;
     }
-    sonBolumRef.current = { id: bolum.id, profil: userMode, gosterim: true };
+    sonBolumRef.current = { id: bolum.id, profil: userMode, gosterim: true, startedOn };
     sahneyiKur(bolum, 0);
     gonder({ tur: "basla", bolum, dilSor: false });
+  };
+  // Seçim ekranının isteği tek kullanımlıktır. Bağımlılık dizisi bilinçli yok: istek ilk çizimin etkisinde alınır ve o çizimin değerleriyle
+  // (cihaz, engel, dil) başlatılır; form sorusu beklenirken de O ANKİ değerler okunur, ağaç söküldüyse başlamaz.
+  const demoFromHereRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    demoFromHereRef.current = () => openDemo(route);
+    if (gosterimIsteginiAl()) openDemo(null);
+    return () => {
+      demoFromHereRef.current = null;
+    };
   });
+  const gosterimBaslat = useCallback(() => {
+    const start = () => demoFromHereRef.current?.();
+    if (acikFormVarMi()) formuSor(start);
+    else start();
+  }, [formuSor]);
 
   // Adımın ekranına gez (adım değişince).
   const adim = etkinAdim(durum);
@@ -242,8 +258,9 @@ export function OgreticiProvider({ children, route = null }: {
         tanitimDeposu.kapat("kullanici");
         tanitimDeposu.kapanisiOkundu();
         // BG27: [Atla] / [Tanıtımdan çık] → başlatıldığı ekran (bitirilen bölüm son adımının ekranında kalır).
-        if (startedOn && son !== "bitti" && profil === userMode) navigateTo(startedOn);
-        if (gosterim && profil === userMode) setUserMode(null); // gösterim profil SEÇMEZ → profil ekranına dönülür (kullanıcı kendisi seçtiyse kalır)
+        if (startedOn && (gosterim || son !== "bitti") && profil === userMode) navigateTo(startedOn);
+        // Seçim ekranından başlayan gösterim profil SEÇMEZ → o ekrana dönülür (kullanıcı kendisi seçtiyse kalır).
+        if (gosterim && !startedOn && profil === userMode) setUserMode(null);
       }
     }
     oncekiSonRef.current = durum.son;
@@ -272,6 +289,7 @@ export function OgreticiProvider({ children, route = null }: {
       oneriGoster: !!kayit && liste.length > 0 && !kayit.oneriKapandi && kayit.goruldu.length === 0 && !durum.bolum,
       kapanis,
       baslat,
+      gosterimBaslat,
       ileri: () => gonder({ tur: "ileri" }),
       geri: () => gonder({ tur: "geri" }),
       atla: () => gonder({ tur: "atla" }),
@@ -286,7 +304,7 @@ export function OgreticiProvider({ children, route = null }: {
       oneriyiKapat: () => kayitGuncelle((k) => ({ ...k, oneriKapandi: true })),
       kapanisiOkundu: () => tanitimDeposu.kapanisiOkundu(),
     }),
-    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, dilSecildi, formSoruluyor, kayitGuncelle],
+    [durum, adim, cihaz, liste, engel, araclar, kayit, kapanis, baslat, gosterimBaslat, dilSecildi, formSoruluyor, kayitGuncelle],
   );
 
   return <TutorialContext.Provider value={deger}>{children}</TutorialContext.Provider>;

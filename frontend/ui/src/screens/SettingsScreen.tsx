@@ -63,6 +63,7 @@ import { useScrollTo } from "@/context/ScrollToContext";
 import { useSubPage } from "@/context/SubPageContext";
 import type { Olculebilir } from "@/utils/visibleArea";
 import { appVersion } from "@/services/updates";
+import { DemoButton } from "@/tutorial/DemoButton";
 import { useAcikForm } from "@/tutorial/openForm";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { NoticesCard } from "@/components/notice/NoticesCard";
@@ -739,6 +740,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     </View>
   );
 
+  const soleProfile = installedModes()?.size === 1;
   const hesapBolumu = () => (
     <>
       {editP ? null : (
@@ -747,12 +749,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
               ACİL DURDUR ve çevrimdışı uyarısı ekrandan kaybolur. Seans sürerken önce durdur. */}
           <SettingRow stack title={isExpert ? t("ayarlar.profil.modVeteriner") : isResearcher ? t("ayarlar.profil.modArastirma") : t("ayarlar.profil.modSahip")}
             text={t("ayarlar.profil.modEtiketi")}>
-            {/* Y791: tek bölüm kuruluysa geçilecek profil yok → düğme kendine dönerdi. */}
-            {installedModes()?.size === 1 ? null : (
+            {/* Y791: tek bölüm kuruluysa geçilecek profil yok → düğme kendine dönerdi; yerinde, seçim ekranında kalan [Gösterim kipi]. */}
+            {soleProfile ? null : (
               <Button variant="secondary" icon={<Repeat />} label={t("ayarlar.profil.gecisYap")}
                 onPress={async () => { if (await guardTeardown(t("ayarlar.profil.degistirmekEylem"))) setUserMode(null); }} />
             )}
           </SettingRow>
+          {soleProfile ? <DemoButton /> : null}
         </Panel>
       )}
 

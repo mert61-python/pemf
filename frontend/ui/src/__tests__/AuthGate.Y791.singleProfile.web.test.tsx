@@ -103,12 +103,16 @@ import i18n from "@/i18n";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { activeProfile } from "@/services/activeProfile";
 import { AuthGate } from "@/PemfApp";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
+import { gosterimiBosalt } from "@/tutorial/demo";
+import { GOSTERIM, kaydetGosterim } from "@/tutorial/sections/demo";
+import { tanitimDeposu } from "@/tutorial/tourCard";
 
 const KEY = "pemf_installed_profiles";
 const T = (k: string): string => i18n.t(k as never) as unknown as string;
 const fetchMock = jest.fn(async (url: string, _init?: RequestInit) => {
   const stop = String(url).endsWith("/hardware/emergency_stop");
-  const body = stop ? { confirmed: true, status: "success" } : {};
+  const body: Record<string, unknown> = stop ? { confirmed: true, status: "success" } : {};
   return { ok: stop, status: stop ? 200 : 404, headers: { get: () => "application/json" }, text: async () => JSON.stringify(body), json: async () => body };
 });
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -149,6 +153,14 @@ const inside = (mode: string) => [0, true, mode];
 const onWelcome = () => [byId("karsilama-urun") !== null, shell(), activeProfile()];
 const WELCOME = [true, false, null];
 const openProfileMenu = async () => { await click(byLabel(T("kabuk.profil.degistirEtiketi"))); await until("profil menüsü", () => byId("profil-menu-hesaplar")); };
+/** Ayarlar'da profilin adının ve geçiş düğmesinin durduğu bölüm. */
+const openSettings = async () => {
+  await click(byId("menu-settings") ?? byId("menu-daha-fazla"));
+  if (!byId("ayar-bolum-hesap")) await click(byId("menu-settings"));
+  await until("Ayarlar", () => byId("ayar-bolum-hesap"));
+  await click(byId("ayar-bolum-hesap"));
+};
+const demoButton = () => byId("gosterim-kipi");
 const menuText = () => byId("profil-menu-hesaplar")!.closest('[aria-modal="true"]')!.textContent!;
 
 beforeEach(async () => {
@@ -296,6 +308,94 @@ describe("kurulu bölümler değişir (localStorage'daki liste bayat)", () => {
   it("KARŞIT: adreste liste varken başka pencerenin yazdığı değer onu değiştirmez", async () => {
     await openPage("home,vet");
     await arrives("vet");
+    expect(onWelcome()).toEqual(WELCOME);
+  });
+});
+
+describe("gösterim kipi: tek bölümde seçim ekranı yok → düğme Ayarlar'da", () => {
+  const REAL = { id: 41, name: "Zeytin", species: "Kedi", breed: "", owner: "Ayşe" };
+  const EXAMPLE = () => T("ogretici.ornek.hastaAdi");
+  beforeEach(() => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const patients = /\/patients(\?|$)/.test(String(url));
+      const body: Record<string, unknown> = patients ? { status: "success", data: [REAL] } : {};
+      return { ok: patients, status: patients ? 200 : 404, headers: { get: () => "application/json" }, text: async () => JSON.stringify(body), json: async () => body };
+    });
+  });
+  afterEach(() => { jest.restoreAllMocks(); kaydetGosterim(); });
+
+  it.each(SINGLE)("KRİTİK: yalnız %s → Ayarlar'dan başlar, yalnız o profilin adımlarını gezer; bitince Ayarlar'a, aynı profile döner, örnek veri kalmaz", async (name, mode) => {
+    await openPage(name);
+    await openSettings();
+    expect(byId("ayar-bolumu-hesap")!.contains(demoButton())).toBe(true);
+    await click(demoButton());
+    const seen: string[] = [];
+    while (byId("ogretici-balon-metni") && seen.length < 9) {
+      seen.push(byId("ogretici-balon-metni")!.textContent!);
+      expect([tanitimDeposu.acikMi(), demoButton()]).toEqual([true, null]);
+      laterPress();
+      await click(byId("ogretici-ileri"));
+    }
+    expect(seen).toEqual(GOSTERIM.masaustu.adimlar.filter((a) => a.profil === mode).map((a) => a.metin()));
+    await until("Ayarlar'a dönüş", () => byId("ayar-bolum-listesi"));
+    expect([...state(), tanitimDeposu.acikMi(), tanitimDeposu.durum().hastalar]).toEqual([...inside(mode), false, []]);
+  });
+
+  it("KRİTİK: yarıda çıkınca da kendi profilinin Ayarlar'ına döner; gerçek kayıtlar geri gelir, yeniden başlatılabilir", async () => {
+    await openPage("home");
+    await until("gerçek kayıt", () => document.body.textContent!.includes(REAL.name));
+    await openSettings();
+    await click(demoButton());
+    await until("örnek kayıt", () => document.body.textContent!.includes(EXAMPLE()));
+    expect(document.body.textContent).not.toContain(REAL.name);
+    await click(byId("ogretici-cik"));
+    await until("Ayarlar'a dönüş", () => byId("ayar-bolum-listesi"));
+    expect([...state(), tanitimDeposu.acikMi()]).toEqual([...inside("pet_owner"), false]);
+    await click(byId("menu-ai"));
+    await until("gerçek kayıt geri geldi", () => document.body.textContent!.includes(REAL.name));
+    expect(document.body.textContent).not.toContain(EXAMPLE());
+    await openSettings();
+    laterPress();
+    await click(demoButton());
+    expect(tanitimDeposu.acikMi()).toBe(true);
+  });
+
+  it("KRİTİK: cihaz sürerken / kilitliyken düğme kapalı ve nedenini yazar; cihaz durunca açılır (veri geç gelir)", async () => {
+    const running = { ...mockIdle, activeTreatment: { ...mockIdle.activeTreatment, isActive: true, durationSec: 1200 } };
+    await openPage("vet");
+    await openSettings();
+    const seen = () => [demoButton()!.getAttribute("aria-disabled"), ["ogretici.engel.gercekSuruyor", "ogretici.engel.mandal"].filter((k) => byId("ayar-bolumu-hesap")!.textContent!.includes(T(k)))];
+    expect(seen()).toEqual([null, []]);
+    mockSnapshot = running;
+    await draw();
+    expect(seen()).toEqual(["true", ["ogretici.engel.gercekSuruyor"]]);
+    await click(demoButton());
+    expect(tanitimDeposu.acikMi()).toBe(false);
+    mockSnapshot = { ...mockIdle, estopMandali: { aktif: true } };
+    await draw();
+    expect(seen()).toEqual(["true", ["ogretici.engel.mandal"]]);
+    mockSnapshot = mockIdle;
+    await draw();
+    expect(seen()).toEqual([null, []]);
+  });
+
+  it("oynatılacak adım yoksa düğme çizilmez; panelde profilin adı kalır", async () => {
+    await openPage("vet");
+    gosterimiBosalt();
+    await openSettings();
+    expect([demoButton(), byId("ayar-bolumu-hesap")!.textContent!.includes(T("ayarlar.profil.modVeteriner"))]).toEqual([null, true]);
+  });
+
+  it("KARŞIT: iki bölümde düğme bugünkü yerinde, seçim ekranında; Ayarlar'da yok. Bitince seçim ekranına dönülür", async () => {
+    await openPage("home,vet");
+    expect(demoButton()).not.toBeNull();
+    await click(byLabel(T("giris.hosGeldin.veterinerProfilEtiketi")));
+    await openSettings();
+    expect(demoButton()).toBeNull();
+    await openPage("home,vet");
+    await click(demoButton());
+    expect(tanitimDeposu.acikMi()).toBe(true);
+    await click(byId("ogretici-cik"));
     expect(onWelcome()).toEqual(WELCOME);
   });
 });
