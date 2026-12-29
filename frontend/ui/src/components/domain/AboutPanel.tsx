@@ -24,6 +24,10 @@ export function AboutPanel({ device }: { device: boolean }) {
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   const version = appVersion();
+  // Etiket numarasından ayrılıp satır sonunda kalmaz.
+  const labelled = (label: string, value: string) => label.replace(/ $/, "\u00a0") + value;
+  // Telefonda iki bilgi tek satıra sığmaz («·» satır sonunda boşta kalırdı) → her biri kendi satırında.
+  const pair = (...parts: string[]) => (d.phone ? parts : [parts.join("  ·  ")]).map((x) => <Text key={x} style={s.line}>{x}</Text>);
   return (
     <>
       <Panel title={d.phone ? undefined : t("ayarlar.hakkinda.baslik")}>
@@ -37,8 +41,8 @@ export function AboutPanel({ device }: { device: boolean }) {
         <View style={s.lines}>
           <Text style={s.line}>{FIRMA.unvan}</Text>
           <Text style={s.line}>{FIRMA.adres}</Text>
-          <Text style={s.line}>{t("ayarlar.hakkinda.tel")}{FIRMA.tel}  ·  {FIRMA.eposta}</Text>
-          <Text style={s.line}>{t("ayarlar.hakkinda.mersis")}{FIRMA.mersis}{t("ayarlar.hakkinda.vkn")}{FIRMA.vkn}</Text>
+          {pair(labelled(t("ayarlar.hakkinda.tel"), FIRMA.tel), FIRMA.eposta)}
+          {pair(labelled(t("ayarlar.hakkinda.mersis"), FIRMA.mersis), labelled(t("ayarlar.hakkinda.vkn"), FIRMA.vkn))}
           <Text style={s.line}>© {FIRMA.yil} {FIRMA.kisaUnvan}</Text>
         </View>
       </Panel>

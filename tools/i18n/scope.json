@@ -2300,6 +2300,14 @@
       "ayarlar.hesap.epostaAciklama"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "· VKN:",
+     "sonra": [
+      "ayarlar.hakkinda.vkn"
+     ],
+     "tasindi": "frontend/ui/src/components/domain/AboutPanel.tsx",
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B17: ayırıcı metinden çıktı; telefonda her bilgi kendi satırında, geniş pencerede «·» çizimde"
     }
    ],
    "not": "I18N-0 pilotu"
