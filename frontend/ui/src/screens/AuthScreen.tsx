@@ -41,6 +41,8 @@ const TWO_COLUMNS_MIN = 900;
 const AROUND_CABIN = 320;
 const CABIN_RATIO = CABIN_VIEW.width / CABIN_VIEW.height;
 const MIN_CABIN = 210;
+/** Sol yarıda çizim bundan dar kalacaksa hiç çizilmez: kısa pencerede yer yazılarındır. */
+const MIN_PANEL_CABIN = 120;
 /** Çizim, kutuları ekranın altına itmeyecek kadar yer varsa durur. */
 const CABIN_MIN_HEIGHT = 760;
 const ALL_COILS = Array.from({ length: STM_BOBIN_SAYISI }, (_, i) => i + 1);
@@ -451,7 +453,7 @@ function BrandPanel({ stopSpace }: { stopSpace: number }) {
       <Image source={LOGO} style={[s.logo, s.logoAlone]} resizeMode="contain" />
       <Text style={s.brandName}>PEMF Vet</Text>
       <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
-      <View style={s.brandCabin}><Cabin maxWidth={Math.min(s.cabin.width, room)} /></View>
+      <View style={s.brandCabin}>{room >= MIN_PANEL_CABIN ? <Cabin maxWidth={Math.min(s.cabin.width, room)} /> : null}</View>
       <Text style={s.brandSub}>{t("giris.hosGeldin.urun")}</Text>
     </View>
   );
