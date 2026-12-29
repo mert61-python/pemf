@@ -163,7 +163,8 @@ const createStyles = (d: Design) =>
     stacked: { gap: d.space.md },
     centered: { alignItems: "center" },
     wide: { flexDirection: "row", gap: d.space.xl, paddingHorizontal: d.space.md, paddingTop: d.space.md },
-    column: { flex: 2, minWidth: 0, justifyContent: "space-between", alignItems: "flex-start", gap: d.space.xl },
+    // Dar panelde kabin küçülür, asıl düğmenin adı ("AI Pro'yu aç") değil.
+    column: { flex: 2, minWidth: d.control.main * 3.5, justifyContent: "space-between", alignItems: "flex-start", gap: d.space.xl },
     action: { alignSelf: "stretch", gap: d.space.md },
     title: { color: colors.text, fontSize: d.type.screen + 4, fontWeight: "700" },
     explanation: { color: colors.textSecondary, fontSize: d.type.body, marginBottom: d.space.xs },

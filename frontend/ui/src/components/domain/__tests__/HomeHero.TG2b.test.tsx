@@ -51,6 +51,18 @@ it("çok geniş ekranda (2560 × 1440, s. 169) panel ve kabin de büyür; dikey 
   expect(minHeight(render(hero()))).toBe(380);
 });
 
+it("dar panelde (pencere 1000 px) yazı sütunu düğmenin adına yetecek kadar geniş kalır, kabin küçülür", () => {
+  setWindow(1000, 960);
+  const u = render(hero({ research: true }));
+  type Node = { parent: Node | null; props: { style?: unknown } };
+  const widths: number[] = [];
+  for (let n = u.getByRole("header") as unknown as Node | null; n; n = n.parent) {
+    const w = (StyleSheet.flatten(n.props.style as never) as { minWidth?: number } | undefined)?.minWidth;
+    if (w !== undefined) widths.push(w);
+  }
+  expect(Math.max(...widths)).toBeGreaterThanOrEqual(176); // simge + "AI Pro'yu aç" + kenar payları tek satırda ~ 160 px
+});
+
 it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda da çizilir", () => {
   setWindow(390, 844);
   const u = render(hero());
