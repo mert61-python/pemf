@@ -113,7 +113,8 @@ export function DriveModePicker({
     Array.from({ length: STM_BOBIN }, (_, i) => kayitliKip(coils.find((k) => k.id === i + 1))),
   );
   const [gonderiliyor, setGonderiliyor] = useState(false);
-  const [durum, setDurum] = useState<string | null>(null);
+  /** Son gönderimin sonuç yazısı; `bekleyen`: kartın uygulaması beklenen bobinlerin sıraları (gönderilemeyen seçimde boş). */
+  const [durum, setDurum] = useState<{ metin: string; bekleyen: number[] } | null>(null);
   const yetenekliDizi = useMemo(() => stmCoils.map((c) => bipolarYetenek(c)), [stmCoils, bipolarYetenek]);
 
   // T-c: kayıtlı istek değişince (başka istemci / gönderimden sonra yayın) kutular backend'in gerçeğine eşitlenir. Gönderim
@@ -145,15 +146,18 @@ export function DriveModePicker({
           null, // fallback: ağ/HTTP hatasında null → aşağıdaki "Gönderilemedi" dalı
         );
         if (res?.status === "success") {
-          setDurum(surusKipiSonucu(onceki, yeni, yetenekliDizi));
+          setDurum({
+            metin: surusKipiSonucu(onceki, yeni, yetenekliDizi),
+            bekleyen: yeni.flatMap((u, i) => (yetenekliDizi[i] && u !== onceki[i] ? [i] : [])),
+          });
         } else {
           // ⚠️ Başarısızlık SESSİZ KALMAZ: istek geri alınmaz ama kullanıcı kipin
           // gitmediğini görür, yoksa arayüz "bipolar" gösterirken kart unipolar sürer.
-          setDurum(t("kontrol.surus.gonderilemedi"));
+          setDurum({ metin: t("kontrol.surus.gonderilemedi"), bekleyen: [] });
         }
       } catch {
         /* istanbul ignore next -- SAVUNMA: apiPost fırlatmaz (fallback döner), sonuç eşlemesi saf */
-        setDurum(t("kontrol.surus.gonderilemedi"));
+        setDurum({ metin: t("kontrol.surus.gonderilemedi"), bekleyen: [] });
       } finally {
         setGonderiliyor(false);
       }
@@ -182,6 +186,12 @@ export function DriveModePicker({
   const kilitli = disabled || gonderiliyor || !stmConnected;
   // Y472 (2) (sahip, tezgâh 09-12): seans DIŞI sürüşte kip değişikliği SERBEST (KT1 f: karta anında uygulanır) — operatöre söylenir.
   const surusVar = stmCoils.some((c) => c.running === true);
+  // "…bir sonraki başlatmada uygulanır" sözü, sürüşte kart o bobinlerde seçilen kipi bildirince tutulmuştur: yazı kalkar.
+  const bekleyen = durum?.bekleyen ?? [];
+  const uygulandi = surusVar && bekleyen.length > 0 && bekleyen.every((i) => stmCoils[i].unipolar === istek[i]);
+  useEffect(() => {
+    if (uygulandi) setDurum(null);
+  }, [uygulandi]);
 
   // T-c: kartın UYGULADIĞI kip seçimden farklı olan bobinler (kart bildirmediyse karşılaştırılmaz) — metinle söylenir.
   const farkli = stmCoils
@@ -272,7 +282,7 @@ export function DriveModePicker({
           {t("kontrol.surus.kayitliBaslatincaUygulanir", { count: farkli.length, liste: farkliAnahtar })}
         </Text>
       )}
-      {durum && <Text style={[s.note, s.result]}>{durum}</Text>}
+      {durum && <Text style={[s.note, s.result]} testID="surus-kipi-sonuc">{durum.metin}</Text>}
       {!stmConnected && <Text style={[s.note, s.result]}>{t("kontrol.surus.stmBagliDegil")}</Text>}
     </Section>
   );
