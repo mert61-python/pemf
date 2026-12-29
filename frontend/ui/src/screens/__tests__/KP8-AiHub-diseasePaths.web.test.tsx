@@ -58,6 +58,7 @@ jest.mock("expo-linear-gradient", () => {
   return { LinearGradient: ({ children, style }: { children?: unknown; style?: unknown }) => R.createElement(View, { style }, children) };
 });
 
+import { AccessibilityInfo } from "react-native";
 import i18n from "i18next";
 import { openSection } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
@@ -177,7 +178,10 @@ describe("GK6 YENİ-C1 — Hastalık'ta analiz hatası öteki modüllerdeki gibi
   it.each(["veterinarian", "pet_owner"] as const)("KRİTİK %s: model paketi yok (503) → yalnız sunucunun cümlesi, kutuda; 'Sunucu Hatası' başlığı ve genel öğüt yok; [Tekrar dene] yeniden sorar", async (kip) => {
     const ILETI = "Bu analiz için bir bölüm daha kurulmalı."; // metin sunucunun; ekran ona bakmaz
     mockKip = kip;
+    const okunan = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await hatali([503, { detail: ILETI }]);
+    expect(okunan.mock.calls.flat()).toEqual([ILETI]); // hemen ezilen "Sunucu Hatası: …" balonu ekran okuyucuya da okunmaz
+    okunan.mockRestore();
     expect(kutu()).toContain(ILETI);
     expect(kutu()).not.toContain(NE_YAPMALI());
     expect(bildirim()).toBe(ILETI);

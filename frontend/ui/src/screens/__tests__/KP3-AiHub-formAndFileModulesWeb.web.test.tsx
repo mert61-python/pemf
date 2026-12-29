@@ -64,6 +64,7 @@ jest.mock("expo-linear-gradient", () => {
   return { LinearGradient: ({ children, style }: { children?: unknown; style?: unknown }) => R.createElement(View, { style }, children) };
 });
 
+import { AccessibilityInfo } from "react-native";
 import i18n from "i18next";
 import { act } from "react";
 import * as DocumentPicker from "expo-document-picker";
@@ -200,7 +201,10 @@ describe("Böbrek Hastalığı (form)", () => {
     await moduluAc("researcher", "ai.modul.bobrekHastaligi.ad");
     await cekirdekDoldur();
     await siradakineBas(T("ai.ckd.secenek.evet"), 0); // htn
+    const okunan = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     await metneBas(s, T("ai.fgs.analiziBaslat"));
+    expect(okunan.mock.calls.flat()).toEqual(["Kreatinin aralık dışı."]); // genel balon çıkıp ezilse bile okunurdu
+    okunan.mockRestore();
     expect(postlar("/ai/disease/kidney")[0].govde).toEqual({ age: 7, sg: 1.02, al: 1, bu: 40, sc: 1.2, hemo: 13, htn: "yes", explain: true });
     expect(ileti()).toBe("Kreatinin aralık dışı.");
     expect(document.querySelector('[data-testid="analiz-hata-kutusu"]')?.textContent).toContain("Kreatinin aralık dışı.");
