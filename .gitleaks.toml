@@ -34,6 +34,8 @@ commits = []
 paths = [
   # Desen çapasız: bugünkü `tools/build/tests/…` ve geçmişteki `tests/…` yolunu (C10 öncesi commit'ler taranır) birlikte karşılar.
   '''tests/test_secrets_backup_git_guard\.py''',
+  # Aynı dosyanın C12'den (28-12) ÖNCEKİ adı: tam geçmiş taraması (workflow_dispatch / gece) eski commit'leri bu adla görür.
+  '''tests/test_secrets_backup_git_korumasi\.py''',
 ]
 regexes = [
   '''test-sqlcipher-anahtari-0123456789abcdef''',
