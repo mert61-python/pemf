@@ -1424,6 +1424,7 @@
       "konumOlculdu": "Kabin konumu ölçüldü",
       "konumOlculuyor": "Kabin konumu ölçülüyor",
       "ozneAraniyor": "{{ozne}} aranıyor",
+      "ozneDogrulanamadi": "{{ozne}} doğrulanamadı",
       "ozneGorunuyor": "{{ozne}} görünüyor",
       "sure": "Süre",
       "surer": "Konum ölçülüyor"

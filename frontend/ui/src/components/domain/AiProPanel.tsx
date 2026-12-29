@@ -51,7 +51,7 @@ import { ChoiceGrid } from "@/components/domain/aipro/ChoiceGrid";
 import { CoilRows, type AiProCoil } from "@/components/domain/aipro/CoilRows";
 import { liveCoils } from "@/components/domain/aipro/liveCoils";
 import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
-import { type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
+import { isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
@@ -2156,7 +2156,9 @@ export function AiProPanel({
   );
 
   /** Hazırlığın adımları (yalnız araştırma, konumlanana dek): UX-083 — üç ayrı ileti yerine TEK ilerleyen liste. */
-  const positionBlocked = !!kapiEylemAktif || !!kapiUyari;
+  // Uyarı kendi satırına yazılır: `kapiUyari` hep plakayı anlatır, fiziksel nedeni kodu ayırır (GK6 B4). Yalnız gösterim, kapı bakmaz.
+  const positionBlocked = !!kapiEylemAktif && !isSubjectAlert(kapiEylemKodu);
+  const subjectBlocked = !!kapiUyari || (!!kapiEylemAktif && !positionBlocked);
   const subjectSeen = (ozneVar || catDetected) && !izgaraDogrulanmadi;
   const checks: PreparationCheck[] = [
     { key: "kamera", state: overlayB64 ? "done" : "pending", label: overlayB64 ? t("ai.pro.hazirlikDurumu.kameraAcik") : t("ai.pro.hazirlikDurumu.kameraAciliyor") },
@@ -2167,13 +2169,11 @@ export function AiProPanel({
         ? { key: "konum", state: "done", label: t("ai.pro.hazirlikDurumu.konumOlculdu") }
         : { key: "konum", state: "pending", label: t("ai.pro.hazirlikDurumu.konumOlculuyor") },
     // DA-12 (INC-M-3 (3)): plaka görünse de ızgarası doğrulanmadıysa "görünüyor" DENMEZ — kapı metni "Plaka doğrulanmadı" diyor
-    {
-      key: "ozne",
-      state: subjectSeen ? "done" : "pending",
-      label: subjectSeen
-        ? t("ai.pro.hazirlikDurumu.ozneGorunuyor", { ozne: modelProf.ozneBaslik })
-        : t("ai.pro.hazirlikDurumu.ozneAraniyor", { ozne: modelProf.ozneBaslik }),
-    },
+    subjectBlocked
+      ? { key: "ozne", state: "blocked", label: t("ai.pro.hazirlikDurumu.ozneDogrulanamadi", { ozne: modelProf.ozneBaslik }) }
+      : subjectSeen
+        ? { key: "ozne", state: "done", label: t("ai.pro.hazirlikDurumu.ozneGorunuyor", { ozne: modelProf.ozneBaslik }) }
+        : { key: "ozne", state: "pending", label: t("ai.pro.hazirlikDurumu.ozneAraniyor", { ozne: modelProf.ozneBaslik }) },
   ];
 
   /** UX-035 + UX-091 (G5b-3b): ana düğme kabı — web araştırmada YAPIŞKAN (alttan sabit, opak zemin): uzun sayfada kaydırırken de görünür.

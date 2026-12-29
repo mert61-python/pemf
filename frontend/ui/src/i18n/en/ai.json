@@ -1424,6 +1424,7 @@
       "konumOlculdu": "Cabin position measured",
       "konumOlculuyor": "Measuring the cabin position",
       "ozneAraniyor": "Looking for: {{ozne}}",
+      "ozneDogrulanamadi": "{{ozne}} not verified",
       "ozneGorunuyor": "{{ozne}} visible",
       "sure": "Duration",
       "surer": "Measuring the position"

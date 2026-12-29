@@ -14,6 +14,9 @@ export interface PreparationCheck {
   state: CheckState;
 }
 
+/** Kapının örneğe (plaka, fantom) ait neden kodu mu; öteki nedenler ve kodu bilinmeyen neden kabin konumunundur. */
+export const isSubjectAlert = (code: string): boolean => /^(kuyu_araligi_sapti|fantom_.+|kor_bolge_.+)$/.test(code);
+
 export function PreparationChecks({ items, testID }: { items: PreparationCheck[]; testID?: string }) {
   const s = useDesignStyles(createStyles);
   const size = s.icon.width;
