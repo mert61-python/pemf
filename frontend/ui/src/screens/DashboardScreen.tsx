@@ -48,7 +48,8 @@ import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
-import { sessionUnverified } from "@/utils/sessionFreshness";
+import { useYerelTeyitsiz } from "@/services/estopReasons";
+import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
@@ -271,6 +272,7 @@ export function DashboardScreen() {
   // Tasarım s. 12: bilinen, doğrulanmış seans sürerken sağda sıradaki hastalar da durur. Seans dışı enerjili bobinde, teyitsiz durdurmada,
   // bağlantı ya da kart belirsizken DURMAZ — o anda ekranın tek işi izlemek ve durdurmaktır.
   const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
+  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, useYerelTeyitsiz());
   // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
@@ -394,6 +396,7 @@ export function DashboardScreen() {
             loading={sessionStopping}
             stopping={stopping}
             stale={seansBayat}
+            stopped={coilsStopped}
             awaitingFirstData={awaitingFirstData && !time.frozen}
             acilDurdurRef={kartAcilDurdurRef}
           />

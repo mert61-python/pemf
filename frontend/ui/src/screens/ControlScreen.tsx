@@ -82,7 +82,8 @@ import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
-import { sessionUnverified } from "@/utils/sessionFreshness";
+import { useYerelTeyitsiz } from "@/services/estopReasons";
+import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { seansSureMetni } from "@/utils/sessionRow";
 import { latchNotice } from "@/services/latchNotice";
 
@@ -520,15 +521,16 @@ export function ControlScreen() {
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
   const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
+  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, useYerelTeyitsiz());
   // Üst çubuktaki süreyle aynı saat; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: isActive, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
   // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
-  const suruyorMetni = seansBayat
+  const suruyorMetni = coilsStopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : seansBayat
     ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
     : (seansHastaAdi ? t("kontrol.ekran.seansSuruyor", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorAdsiz"));
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
-    <Notice tone={seansBayat ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
+    <Notice tone={seansBayat && !coilsStopped ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
       action={durdurlu ? (
         <Button variant="dangerOutline" icon={<Square />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
           accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
@@ -1464,6 +1466,7 @@ export function ControlScreen() {
         // INC-A-34 (VG-1): soket kopunca / eşleşme düşünce (SHP-6 canlı durumu boşaltır, `telemetryStale` de false olur) kart BAYAT — nabız
         // atan "AKTİF SEANS" kalmaz (UX-101). Kart ve ACİL DURDUR'u yerinde kalır (durdurma erişimi azaltılmaz).
         stale={seansBayat}
+        stopped={coilsStopped}
         awaitingFirstData={awaitingFirstData && !time.frozen}
         acilDurdurRef={kartAcilDurdurRef}
       />

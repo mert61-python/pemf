@@ -60,6 +60,8 @@ interface Props {
   stopping?: boolean;
   /** Bağlantı bayat/çevrimdışı: gösterilen süre/değerler GERÇEK ZAMANLI DOĞRULANAMIYOR → görsel işaretle. */
   stale?: boolean;
+  /** `stale` iken: ACİL DURDUR'dan sonra bobinlerin durduğu doğrulandı (`stoppedByLatch`) → bağlantı uyarısı yerine durduğu yazar. */
+  stopped?: boolean;
   /** Bağlantı ve kart yerinde, yalnız seansın İLK ölçümü bekleniyor: ilk `STARTING_SECONDS` sn "doğrulanamadı" yerine "başlıyor" yazar. */
   awaitingFirstData?: boolean;
   /** AI Pro duraklıyor: süre ilerlemiyor; "KALAN" yanında yazar. */
@@ -121,6 +123,7 @@ export function SessionProgressCard({
   loading = false,
   stopping = false,
   stale: staleData = false,
+  stopped: coilsStopped = false,
   awaitingFirstData = false,
   paused = false,
   subject,
@@ -136,8 +139,9 @@ export function SessionProgressCard({
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
   else if (!staleData) sawFreshData.current = true;
-  const starting = staleData && awaitingFirstData && !sawFreshData.current && elapsedSec <= STARTING_SECONDS;
-  const stale = staleData && !starting;
+  const stopped = staleData && coilsStopped;
+  const starting = staleData && !stopped && awaitingFirstData && !sawFreshData.current && elapsedSec <= STARTING_SECONDS;
+  const stale = staleData && !starting && !stopped;
   const progress = durationSec > 0 ? Math.min(1, elapsedSec / durationSec) : 0;
   const indefinite = durationSec <= 0; // #72: süresiz seans → 00:00/%0 yerine "Süresiz"
   const pulseAnim = useR(new RNAnimated.Value(1)).current;
@@ -180,15 +184,15 @@ export function SessionProgressCard({
   const start = baslatmaTuru ? (baslatmaTuru === "toplu" ? t("seans.kart.baslatmaToplu") : t("seans.kart.baslatmaBobin")) : null;
 
   return (
-    <View style={[styles.card, stale && styles.staleCard]}>
+    <View style={[styles.card, stale && styles.staleCard, stopped && styles.stoppedCard]}>
       <View style={styles.body}>
         <View style={styles.header}>
-          <View style={[styles.badge, (stale || starting) && styles.staleBadge]}>
+          <View style={[styles.badge, (stale || starting) && styles.staleBadge, stopped && styles.stoppedBadge]}>
             <RNAnimated.View testID="seans-nabiz-noktasi" style={{ transform: [{ scale: pulseAnim }] }}>
-              <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />
+              {stopped ? <Square color={colors.text} size={d.type.small + 1} /> : <Radio color={stale || starting ? colors.warn : colors.good} size={d.type.small + 1} />}
             </RNAnimated.View>
-            <Text style={[styles.badgeText, (stale || starting) && styles.staleText]}>
-              {stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : t("seans.kart.aktifSeans")}
+            <Text style={[styles.badgeText, (stale || starting) && styles.staleText, stopped && styles.stoppedText]}>
+              {stopped ? kritikMetin("guvenlik.acilDurdur.durduruldu") : stale ? t("seans.kart.veriDogrulanmadi") : starting ? t("seans.kart.basliyor") : t("seans.kart.aktifSeans")}
             </Text>
           </View>
           {subject}
@@ -210,7 +214,7 @@ export function SessionProgressCard({
         {/* SHP-13 d: satır sarar, süre bloğu daralmaz — "175:17" gibi altı karakterlik süre kesilmez. */}
         <View style={styles.figures}>
           {/* BG79: bayatken süre son doğrulanan değerde durur (`useShownSessionTime`); işleyen süre sanılmasın diye yazar. */}
-          <Figure label={stale ? t("seans.kart.kalanSonBilinen") : paused ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
+          <Figure label={stale ? t("seans.kart.kalanSonBilinen") : paused || stopped ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
             <Text
               style={[styles.remaining, sureStili(indefinite ? "" : remaining), indefinite ? styles.quiet : remainingSec < 60 && styles.lastMinute]}
               {...SURE_METNI}
@@ -296,6 +300,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     card: { flexDirection: "row", backgroundColor: colors.surface, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.accent },
     staleCard: { borderColor: colors.warnLine },
+    stoppedCard: { borderColor: colors.line },
     body: { flex: 1, minWidth: 0, gap: d.space.md, padding: d.layout.pad },
     cabin: { width: 260 + 2 * d.space.lg, paddingHorizontal: d.space.lg, justifyContent: "center", borderLeftWidth: 1, borderLeftColor: colors.line },
     header: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
@@ -303,6 +308,8 @@ const createStyles = (d: Design) =>
     badgeText: { color: colors.good, fontSize: d.type.small, fontWeight: "700" },
     staleBadge: { backgroundColor: colors.warnSoft },
     staleText: { color: colors.warn },
+    stoppedBadge: { backgroundColor: colors.surfaceSelected },
+    stoppedText: { color: colors.text },
     modeRow: { maxWidth: "100%", flexDirection: "row", flexWrap: "wrap", columnGap: d.space.md },
     mode: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
     staleNote: { color: colors.warn, fontSize: d.type.small, fontWeight: "600" },
