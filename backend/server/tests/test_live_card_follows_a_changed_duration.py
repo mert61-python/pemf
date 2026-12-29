@@ -186,6 +186,19 @@ def test_a_change_asked_before_a_stop_is_not_written_after_it(o):
     assert (_card(o)["durationSec"], _card(o)["remainingMin"]) == (pytest.approx(290, abs=1), 5)
 
 
+@pytest.mark.parametrize("minutes", [5, 12])
+def test_the_left_minutes_are_not_one_too_many_on_a_computer_that_has_just_started(o, monkeypatch, minutes):
+    """Bitiş ile şimdi aynı saat tikinde okunur; saat, kalan sürenin içinde ikinin bir kuvvetini geçerse fark 1e-13 fazla çıkar (CI 29-12)."""
+    from pemf_backend.device import live_state
+
+    _start(o)
+    left = minutes * 60
+    now = next(t for t in (1000 + i * 0.0137 for i in range(1500)) if (t + left) - t > left)
+    monkeypatch.setattr(time, "monotonic", lambda: now)
+    assert live_state.sure_degisti(now + left) is True
+    assert _card(o)["remainingMin"] == minutes
+
+
 def test_without_a_running_session_nothing_is_written(o):
     from pemf_backend.device import live_state
 

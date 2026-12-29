@@ -1141,7 +1141,8 @@ def sure_degisti(bitis_mono: float, surus_nesli: int | None = None) -> bool:
             return False
         kalan = max(0.0, bitis_mono - time.monotonic())
         at["durationSec"] = round(_gecen_locked() + kalan)
-        at["remainingMin"] = math.ceil(kalan / 60)
+        # Saat farkı kayan noktada 300 yerine 300,0000000000001 çıkabilir (yeni açılmış bilgisayar); yuvarlamadan önce binde bire kırpılır.
+        at["remainingMin"] = math.ceil(round(kalan, 3) / 60)
         _ws_broadcast_sync({"type": "session_update", "data": _aktif_tedavi_locked()})
     return True
 
