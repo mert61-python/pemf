@@ -60,6 +60,16 @@ def _ilk_stop_esp(o, t0: float):
 
 #: aparat: havuz işçilerinin kilide girmesini en çok bu kadar bekle (tipik ~0,05 sn; yalnız DOLMAYAN havuzda dolar → aparat kırmızısı)
 DOLUM_S = 10.0
+#: kilit açıldıktan sonra havuz işlerinin ve isteğin bitmesini en çok bu kadar bekle (tipik ~0,01 sn)
+TOPLAMA_S = 10.0
+
+
+async def _topla(isler) -> None:
+    """Kilit açıldıktan sonra işlerin bitmesini SÜRELİ bekler. Süresiz `gather` 29-12'de tam süiti 85 dk astı: döngüde zamanlayıcı yokken
+    kaçan tek bir uyandırma onu sonsuza dek bekletir. Süre döngüyü uyandırır; iş gerçekten bitmediyse test kırmızı olur."""
+    if isler:
+        _, kalan = await asyncio.wait(isler, timeout=TOPLAMA_S)
+        assert not kalan, f"aparat: kilit açıldığı hâlde {len(kalan)} iş {TOPLAMA_S:.0f} sn içinde bitmedi: {kalan}"
 
 
 async def _havuzlari_doldur():
@@ -139,11 +149,9 @@ def _bir_deneme(o, ad: str, deneme: int, havuz_dolu: bool, kilit_en_cok_s: float
                 if olay is not None:
                     olay.set()  # kilit YALNIZ burada açılır: STOP + yanıt geldikten (ya da süre dolduktan) SONRA
                 if gorev is not None and not gorev.done():
-                    await asyncio.wait([gorev], timeout=10)
+                    await asyncio.wait([gorev], timeout=TOPLAMA_S)
                     gorev.cancel()
-                await asyncio.gather(*isler, return_exceptions=True)
-                if gorev is not None:
-                    await asyncio.gather(gorev, return_exceptions=True)
+                await _topla([*isler, *([gorev] if gorev is not None else [])])
 
     return asyncio.run(_kos())
 
