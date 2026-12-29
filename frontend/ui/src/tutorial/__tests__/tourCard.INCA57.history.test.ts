@@ -9,7 +9,7 @@ jest.mock("@/services/config", () => ({
 }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 
-import { ORNEK_HASTA_KIMLIGI, tanitimDeposu, tanitimSaatiniKur } from "@/tutorial/tourCard";
+import { ORNEK_HASTA_KIMLIGI, TANITIM_SEANS_KIMLIGI, tanitimDeposu, tanitimSaatiniKur } from "@/tutorial/tourCard";
 import { apiGet, apiPost } from "@/services/apiClient";
 
 type Satir = Record<string, unknown> & { id: number };
@@ -101,6 +101,16 @@ describe("ayrıntı, not, silme — yalnız örnek kayıt", () => {
     expect(await apiPost("/history/delete", { session_id: s.id }, null)).toMatchObject({ status: "success", tanitim: true });
     expect(await gecmis()).toEqual([]);
     expect(await apiGet(`/history/${s.id}/details`, "yedek")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("GK6 YENİ-C9: süren seansın kimliği seans bitince son biten örneği verir (Seans ekranının satırı); sürerken kayıt yok", async () => {
+    await seans(5, 60_000, "bir");
+    await seans(5, 60_000, "iki");
+    const son = () => apiGet<{ session: Satir } | null>(`/history/${TANITIM_SEANS_KIMLIGI}/details`, null);
+    expect((await son())?.session.patient_name).toBe("iki");
+    await apiPost("/session/start", { patient_name: "üç", duration_minutes: 5 }, null);
+    expect(await son()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

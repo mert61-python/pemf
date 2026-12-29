@@ -10,6 +10,7 @@ const mockSec = jest.fn((h: { id: string; name: string } | null) => { mockHasta 
 const mockStart = jest.fn(async () => true);
 const mockAlert = jest.fn();
 let mockSession: object = {};
+let mockRecord: object | null = null;
 jest.mock("@/hooks/useSessionControl", () => ({
   useSessionControl: () => ({
     isActive: false, treatment: null, elapsedSec: 0, remainingSec: 0, loading: false, stopping: false, sessionStopping: false, error: null,
@@ -18,7 +19,7 @@ jest.mock("@/hooks/useSessionControl", () => ({
   }),
 }));
 jest.mock("@/services/apiClient", () => ({
-  apiGet: jest.fn(async (yol: string) => (yol.split("?")[0] === "/patients" ? /* INC-A-53 (3): hızlı seçim sayfalı ister */ { data: ["Pamuk", "Boncuk", "Zeytin", "Duman"].map((name, i) => ({ id: `h${i}`, name })) } : null)),
+  apiGet: jest.fn(async (yol: string) => (yol === "/history/7/details" ? mockRecord : yol.split("?")[0] === "/patients" ? /* INC-A-53 (3): hızlı seçim sayfalı ister */ { data: ["Pamuk", "Boncuk", "Zeytin", "Duman"].map((name, i) => ({ id: `h${i}`, name })) } : null)),
   apiPost: jest.fn(async () => ({ status: "success", parameters: { freq: 87, duty: 47, duration: 30, intensity: 1, source: "literature_exact" } })),
   platformAlert: (...a: unknown[]) => mockAlert(...a), platformConfirm: jest.fn(async () => true), authHeaders: jest.fn(() => ({})),
 }));
@@ -297,10 +298,11 @@ describe("Seans sürerken ve bitince", () => {
   });
 
   it.each([
-    [0, "20 dk"],      // süre doldu: planlanan süre
-    [595, "10:05"],    // yarıda durduruldu: gerçekten geçen süre
-  ])("bitince satır ne kadar sürdüğünü yazar (kalan %i sn → %s)", async (remainingSec, text) => {
-    mockSession = { ...ON, remainingSec, elapsedSec: 1200 - remainingSec };
+    [{ session_status: "completed", duration_minutes: 20 }, "Seans tamamlandı\\.20 dk"],
+    [{ session_status: "stopped", duration_minutes: 10 }, "Seans bitti\\.10 dk"],
+  ])("bitince satır ne kadar sürdüğünü kayıttan yazar (%j → %s)", async (session, text) => {
+    mockRecord = { session };
+    mockSession = ON;
     const u = await open();
     mockSession = {};
     u.rerender(<ControlScreen />);

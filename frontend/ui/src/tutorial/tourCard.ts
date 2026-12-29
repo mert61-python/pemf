@@ -361,7 +361,8 @@ function seansiBitir() {
 
 /** `/history/<id>/details` — yalnız örnek kayıt (negatif kimlik). Ayrıntı ucu başlangıç anını da verir; bobin ve sensör örneği UYDURULMAZ. */
 function ayrinti(id: number): { deger: unknown } | undefined {
-  const s = durum.biten.find((b) => b.id === id);
+  // Süren tanıtım seansının kimliği bitince son biten örneği gösterir (Seans ekranının biten seans satırı kaydı bu kimlikle okur).
+  const s = id === TANITIM_SEANS_KIMLIGI && !durum.seans ? durum.biten[durum.biten.length - 1] : durum.biten.find((b) => b.id === id);
   if (!s) return id < 0 ? { deger: null } : undefined;
   const started_epoch = new Date(`${s.session_date}T${s.start_time}`).getTime() / 1000;
   return { deger: { session: { ...s, started_epoch }, coil_runs: [], sensor_samples: [] } };

@@ -221,13 +221,15 @@ class SeansKarisimi:
                         '''
                         UPDATE treatment_sessions
                         SET end_time = ?,
+                            ended_epoch = ?,
                             duration_minutes = ?,
                             session_status = 'ABORTED_DUE_TO_POWER',
                             sync_status = 0,
                             updated_at = CURRENT_TIMESTAMP
                         WHERE id = ?
                     ''',
-                        (bitis_dt.strftime('%H:%M:%S'), duration_minutes, session_id),
+                        # GK6 YENİ-C9: süre saniyesi damgadan okunur; kanıt yoksa damga da yazılmaz.
+                        (bitis_dt.strftime('%H:%M:%S'), son_kanit, duration_minutes, session_id),
                     )
                     recovered_count += 1
 
@@ -263,7 +265,7 @@ class SeansKarisimi:
         with self._get_connection() as conn:
             sqlite_islevleri(conn)
             satir = conn.execute(
-                "SELECT id, session_status, patient_name, treatment_mode, started_epoch FROM treatment_sessions "
+                "SELECT id, session_status, patient_name, treatment_mode, started_epoch, ended_epoch FROM treatment_sessions "
                 "WHERE ? IS NULL OR pemf_seans_profil(profil, treatment_mode) = ? ORDER BY id DESC LIMIT 1",
                 (p, p),
             ).fetchone()
@@ -280,7 +282,7 @@ class SeansKarisimi:
         if datetime.now().timestamp() - baslangic > self.INTERRUPTION_TOLD_DAYS * 86400:
             return None
         sn = deger.get("surus_suresi_sn")
-        sn = float(sn) if sn is not None else float(deger[last_seen.PARAMETER]) - baslangic
+        sn = float(sn) if sn is not None else float(satir[5] or deger[last_seen.PARAMETER]) - baslangic
         plan = str(deger.get(PLANLANAN_SURE_PARAMETRESI) or "")
         return {
             "id": int(satir[0]),

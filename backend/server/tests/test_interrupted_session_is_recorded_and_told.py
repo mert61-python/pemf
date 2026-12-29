@@ -305,3 +305,25 @@ def test_status_says_cut_short_instead_of_power_outage():
 
     assert ceviri.t("seans.durum.aborted_due_to_power", dil="tr") == "Yarıda Kesildi"
     assert ceviri.t("seans.durum.aborted_due_to_power", dil="en") == "Cut Short"
+
+
+@pytest.mark.parametrize("sample_after_s, expected", [(None, 18), (21.5, 20)])
+def test_record_and_interrupted_line_give_the_same_seconds(db, sample_after_s, expected):
+    """GK6 YENİ-C9: Seans ekranında iki satır aynı seansı anlatır; süreleri aynı damgalardan gelir. Saniyeye yuvarlanmış saatlerin farkı
+    (10:00:00.9 → 10:00:19.5) 19 diyordu; damgadan sonra gelen sensör örneği kaydı uzatıyor, satırı uzatmıyordu."""
+    from pemf_backend.api.history_router import get_session_full_details
+
+    sid, whole = _open_session(db, 60)
+    started = whole + 0.9
+    db.set_session_meta(sid, started_epoch=started)
+    db.set_session_parameter(sid, "son_gorulme_epoch", f"{started + 18.6:.1f}", "epoch")
+    if sample_after_s is not None:
+        with db._get_connection() as c:
+            c.execute(
+                "INSERT INTO sensor_samples (session_id, coil_id, sample_ts, created_at) VALUES (?, 1, ?, 0)",
+                (sid, whole + sample_after_s),
+            )
+            c.commit()
+    db.recover_stale_active_sessions(max_age_hours=0)
+    record = get_session_full_details(sid, db=db)["session"]
+    assert (int(record["damga_sn"]), db.interrupted_session()["driven_seconds"]) == (expected, expected)

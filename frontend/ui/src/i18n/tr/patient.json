@@ -99,7 +99,8 @@
       "uyudu": "Uyudu"
     },
     "yanitYok": "Gözlem notu gönderildi ama yanıt gelmedi — kaydedilmiş olabilir.\n\nTekrar denemek GÜVENLİDİR: aynı seans güncellenir, ikinci bir kayıt oluşmaz.",
-    "yanitYokBaslik": "Sunucudan yanıt alınamadı"
+    "yanitYokBaslik": "Sunucudan yanıt alınamadı",
+    "yaridaKaldi": "Seans yarıda kaldı."
   },
   "kapi": {
     "araEtiketi": "Kayıtlarda ara",

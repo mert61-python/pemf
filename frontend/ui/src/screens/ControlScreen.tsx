@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useRef, type ReactElement } from "rea
 import { useOperator } from "@/context/OperatorContext";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import {
-  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
+  BookOpen, ChevronDown, ChevronRight, CircleCheck, Focus, History, Info, Pencil, Play, RefreshCw, SlidersHorizontal, SlidersVertical, Square, Star, TriangleAlert,
 } from "lucide-react-native";
 import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
@@ -35,6 +35,7 @@ import { announce } from "@/utils/announce";
 import { QuickPatient } from "@/components/domain/QuickPatient";
 import type { ActiveTreatment, BaslatmaTuru } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
+import { useEndedSessionRecord, wasCompleted, wasCutShort } from "@/hooks/useEndedSessionRecord";
 import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
@@ -78,11 +79,11 @@ import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
 import { cihazYok } from "@/utils/homeView";
 import { cabinContent } from "@/utils/cabinContent";
-import { clockText } from "@/utils/clockText";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
+import { seansSureMetni } from "@/utils/sessionRow";
 import { latchNotice } from "@/services/latchNotice";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
@@ -121,8 +122,6 @@ const KANIT_DUZEYLERI: ReadonlySet<unknown> = new Set<KanitDuzeyi>(["high", "med
 const ILETI_AD_SINIRI = 20;
 /** Hazır ayar'ın CİHAZA giden alanları ("Yoğunluk (kayıt)" yalnız kayda yazılır). */
 const CIHAZ_ALANLARI: readonly OtomatikAlan[] = ["freq", "duty", "duration"];
-/** Kalan süre en çok bu kadarken biten seans "tamamlandı" sayılır (son sayaç adımı + ağ gecikmesi). */
-const BITIS_PAYI_SN = 3;
 /** İçerik eni bundan azsa telefon dardır (320 px sınıfı). */
 const NARROW_PHONE = 330;
 /** Sunucunun "literatürde karşılığı yok, genel doz" kaynağı. */
@@ -899,12 +898,10 @@ export function ControlScreen() {
     /** D1.66: notun yazılacağı seansın DB kimliği. */
     dbSessionId?: number | null;
   };
-  /** Biten seansın satırı: planlanan süreyi doldurdu mu; doldurmadıysa kaç saniye sürdü. */
-  type EndedSess = ObsSess & { tamam: boolean; gecenSn: number };
-  /** Süren seansın son görülen geçen / kalan süresi — bitince sayaç sıfırlanır, satır ne kadar sürdüğünü buradan yazar. */
-  const sonSureRef = useRef({ gecenSn: 0, kalanSn: 0 });
-  if (isActive) sonSureRef.current = { gecenSn: time.current.elapsedSec, kalanSn: time.current.remainingSec };
-  const [obsSession, setObsSession] = useState<EndedSess | null>(null);
+  const [obsSession, setObsSession] = useState<ObsSess | null>(null);
+  /** GK6 YENİ-C9: satırın süresi ve durumu seansın kaydından (ekran sayacı bağlantı kopukken de işler). */
+  const endedRecord = useEndedSessionRecord(obsSession?.dbSessionId ?? null, wsConnected);
+  const cutShort = wasCutShort(endedRecord);
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSess | null>(null);
@@ -993,8 +990,7 @@ export function ControlScreen() {
     // INC-G1-2: kancanın KENDİ durdurma sonucu (/session/stop 409 · kartın Durdur'u · teyitsiz ACİL DURDUR) da pencereyi açmaz — kanca
     // bayrağı seansı kapatmadan ÖNCE kurar. `?.`: kancayı sahte eden eski kapılar alanı vermez (teyitli sayılır).
     if (prevActiveRef.current && !isActive && lastSessionRef.current && !teyitsizDurdurmaRef.current && !durdurmaTeyitsiz?.()) {
-      const { gecenSn, kalanSn } = sonSureRef.current;
-      setObsSession({ ...lastSessionRef.current, gecenSn, tamam: lastSessionRef.current.durationMinutes > 0 && kalanSn <= BITIS_PAYI_SN });
+      setObsSession({ ...lastSessionRef.current });
     }
     if (prevActiveRef.current && !isActive) {
       setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
@@ -1471,9 +1467,9 @@ export function ControlScreen() {
       {/* UX-001 (+087): gözlem notu satırı — güvenlik koşulları penceresiyle AYNI (durdurma turu yok · `useGozlemNotuGosterilebilir`: teyitsiz
           durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
-        <Notice testID="kontrol-gozlem-satiri" icon={<CircleCheck />}
-          title={obsSession.tamam ? t("hasta.gozlem.tamamlandi") : t("hasta.gozlem.bitti")}
-          text={[obsSession.patientName, obsSession.tamam ? t("ana.dakika", { dk: obsSession.durationMinutes }) : clockText(obsSession.gecenSn)].filter(Boolean).join(" · ")}
+        <Notice testID="kontrol-gozlem-satiri" icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
+          title={wasCompleted(endedRecord) ? t("hasta.gozlem.tamamlandi") : cutShort ? t("hasta.gozlem.yaridaKaldi") : t("hasta.gozlem.bitti")}
+          text={[obsSession.patientName, endedRecord && seansSureMetni(t, endedRecord)].filter(Boolean).join(" · ")}
           action={(
             <View style={styles.noteActions}>
               <View style={styles.noteOpen}>

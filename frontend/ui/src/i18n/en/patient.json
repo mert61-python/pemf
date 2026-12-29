@@ -99,7 +99,8 @@
       "uyudu": "Slept"
     },
     "yanitYok": "The observation note was sent but no response arrived — it may have been saved.\n\nRetrying is SAFE: the same session is updated and no second record is created.",
-    "yanitYokBaslik": "No response from the server"
+    "yanitYokBaslik": "No response from the server",
+    "yaridaKaldi": "The session was cut short."
   },
   "kapi": {
     "araEtiketi": "Search records",
