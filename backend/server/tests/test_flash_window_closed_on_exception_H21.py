@@ -59,8 +59,8 @@ def zincir(monkeypatch, tmp_path):
 
 def test_KRITIK_H21_yakma_akisi_FIRLATIRSA_pencere_KAPANIR_baslatma_ve_seans_ENGELLENMEZ(zincir):
     from pemf_backend.device import firmware_flash_window as pencere
-    from pemf_backend.update import version_compat as su
     from pemf_backend.update import update_manager as um
+    from pemf_backend.update import version_compat as su
 
     z = zincir
     gorulen = {}

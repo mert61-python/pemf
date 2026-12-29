@@ -557,9 +557,7 @@ def test_KRITIK_frontend_isi_pf_gorunum_kapisini_dis_aktarimdan_sonra_ZORUNLU_ko
     adimlar = _frontend_adimlari()
     i_disa = _sira(adimlar, lambda a: "npm run export:web" in str(a.get("run", "")), "web dışa aktarımı")
     i_tar = _sira(adimlar, lambda a: "setup-chrome" in str(a.get("uses", "")), "tarayıcı kurulumu")
-    i_kapi = _sira(
-        adimlar, lambda a: "tools/ci/responsive_gate.py" in str(a.get("run", "")), "uygulama görünüm kapısı"
-    )
+    i_kapi = _sira(adimlar, lambda a: "tools/ci/responsive_gate.py" in str(a.get("run", "")), "uygulama görünüm kapısı")
     kapi, tar = adimlar[i_kapi], adimlar[i_tar]
     assert i_disa < i_kapi and i_tar < i_kapi, (
         "ölçü dışa aktarımdan ve tarayıcı kurulumundan ÖNCE koşamaz (boş dist → sahte yeşil)"

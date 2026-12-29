@@ -33,8 +33,8 @@ def ortam(monkeypatch, tmp_path):
     import pemf_backend.api.settings_router as sr
     from fastapi.testclient import TestClient
     from pemf_backend.api import api_server as apis
-    from pemf_backend.cabin import cabin_marker_pos as kik
     from pemf_backend.cabin import cabin_camera as kk
+    from pemf_backend.cabin import cabin_marker_pos as kik
 
     monkeypatch.setenv("PEMF_ARASTIRMA_AIPRO", "1")
     monkeypatch.setattr(hedef, "duzlem_veri_koku", lambda: tmp_path)

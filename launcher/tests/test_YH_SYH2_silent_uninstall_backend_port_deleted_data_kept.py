@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.YH_SYH2_silent_uninstall_backend_port_deleted_data_kept import (
     _VERI_KOKU,
     HOOKS,

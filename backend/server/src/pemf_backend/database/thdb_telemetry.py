@@ -526,9 +526,7 @@ class TelemetriKarisimi:
             if zorla:
                 # İçe aktarma sonrası düştü: ayar "tamam" kalırsa açılış yeniden denemez → "bekliyor" (en-iyi-çaba).
                 try:
-                    self._set_system_setting(
-                        mt_fix.GOC_ANAHTARI, "bekliyor", "CH3 Y152: ice aktarma sonrasi bekliyor"
-                    )
+                    self._set_system_setting(mt_fix.GOC_ANAHTARI, "bekliyor", "CH3 Y152: ice aktarma sonrasi bekliyor")
                 except Exception:
                     self.logger.warning("CH3 · Y152: goc ayari 'bekliyor'a cekilemedi", exc_info=True)
             return -1

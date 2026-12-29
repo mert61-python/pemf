@@ -49,8 +49,8 @@ def model_koku(kip: str, f_hz: float | None = None, tek: bool = False) -> str:
 
 
 #: R1d (istem 120 · Y529-1, 2.4.2): KALİBRASYON BAŞINA MODEL SETİ. Alan kalibrasyonu değişince (TA2 V13 kazancı) ODAK modelleri yeni
-#: kalibrasyonla yeniden eğitilir ve `veri/kal_<kalibrasyon_kimligi>/` altına (üst veri depoda, ONNX model katmanında aynı göreli yolda)
-#: konur; düz `veri/model_*` = önceki kalibrasyonun (5a248f7d) seti, BAYT BAYT aynı kalır. Kurulumdaki `alan_kalibrasyonu.json`'un
+#: kalibrasyonla yeniden eğitilir ve `data/kal_<kalibrasyon_kimligi>/` altına (üst veri depoda, ONNX model katmanında `ai_hub/odak/veri/kal_…` adıyla)
+#: konur; düz `data/model_*` = önceki kalibrasyonun (5a248f7d) seti, BAYT BAYT aynı kalır. Kurulumdaki `alan_kalibrasyonu.json`'un
 #: kimliğine ait set varsa o, yoksa düz set seçilir → yeni kalibrasyon uygulanmamış makine (LattePanda / bu PC) 2.4.2'de ESKİ modellerle
 #: sürmeye devam eder, KK1 paketiyle yeni kalibrasyon uygulanınca yeni set kendiliğinden seçilir. Seçim yalnız ADAY bulur: kimlik
 #: eşleşmesi `oneri._model_ve_tavan`da AYNEN denetlenir (hiçbir sete uymayan kalibrasyon `modelEski` — fail-closed).

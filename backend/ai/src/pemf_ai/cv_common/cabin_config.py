@@ -356,7 +356,7 @@ def load_cabin_config(
 
     yaml_path None ise default `cabin_config_example.yaml` kullanilir.
     """
-    # ⚠️ Sira onemli: acik yol > cagiranin varsayilani > modul-yani (cv_common'ta YOK).
+    # ⚠️ Sira onemli: acik yol > cagiranin varsayilani > modul-yani (cv_common'da YOK).
     p = Path(yaml_path) if yaml_path else Path(varsayilan_yaml or DEFAULT_CONFIG_YAML)
     if not p.exists():
         raise FileNotFoundError(f"Cabin config bulunamadi: {p}")

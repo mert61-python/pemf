@@ -310,7 +310,7 @@ def test_KRITIK_GA_B1_surec_istemcisi_ACIL_onaysiz_OLDURUR_yazim_hatasi_TAKILMAZ
 
 
 def test_KRITIK_GA_B1_varsayilan_baslatici_GIZLI_ALT_SUREC(monkeypatch, tmp_path):
-    from pemf_backend.common import subprocesses, hidden_process
+    from pemf_backend.common import hidden_process, subprocesses
     from pemf_backend.modules import module_manager
 
     gelen = {}
@@ -336,7 +336,7 @@ def test_KRITIK_GA_B1_varsayilan_baslatici_GIZLI_ALT_SUREC(monkeypatch, tmp_path
 def c(y, monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
     from pemf_backend.api import api_server
-    from pemf_backend.modules import module_registry, module_manager
+    from pemf_backend.modules import module_manager, module_registry
 
     monkeypatch.setattr(module_manager, "_yonetici", y)
     monkeypatch.setattr(module_registry, "liste", lambda: [{"kimlik": "ornek"}])
@@ -354,7 +354,7 @@ def c(y, monkeypatch, tmp_path):
 
 
 def test_KRITIK_GA_B1_uclar_GIZLI_varsayilan_KODLU_hatalar(c, y, monkeypatch):
-    from pemf_backend.modules import module_registry, module_manager
+    from pemf_backend.modules import module_manager, module_registry
 
     y._gorunur["v"] = False
     assert c.get("/api/moduller").json() == {
@@ -387,7 +387,9 @@ def test_KRITIK_GA_B1_uclar_GIZLI_varsayilan_KODLU_hatalar(c, y, monkeypatch):
     c.post("/api/moduller/ornek/sec", json={})
     assert c.post("/api/moduller/gorunurluk", json={"gorunur": False}).json() == {"gorunur": False}
     assert y.etkin_kimlik() is None  # gizleyince BIRAKILDI
-    monkeypatch.setattr(module_registry, "bul", lambda k: (_ for _ in ()).throw(module_registry.ModulHatasi("modulYok")))
+    monkeypatch.setattr(
+        module_registry, "bul", lambda k: (_ for _ in ()).throw(module_registry.ModulHatasi("modulYok"))
+    )
     y._gorunur["v"] = True
     assert c.post("/api/moduller/yok/sec", json={}).status_code == 404
     monkeypatch.setattr(module_manager, "_yonetici", None)

@@ -24,7 +24,7 @@ src/
 ├── context/
 │   ├── AuthContext.tsx  → Supabase oturumu (React context)
 │   └── AuthModal.tsx    → giriş / kayıt / şifre-sıfırlama modali
-├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), sayfaHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, jeton, planPrice, os, usageStats, authErrors
+├── lib/                 → yardımcılar: pageMeta (başlık / açıklama), sayfaHtml (derlemede sayfa başına HTML), supabase (istemci), checkout, download, token, planPrice, os, usageStats, authErrors
 ├── assets/yazi/         → yazı tipi alt kümeleri (WOFF2) + Roboto lisansı — siteden sunulur, dış istek yok
 ├── components/
 │   ├── Icons.tsx        → SVG ikon seti + Logo

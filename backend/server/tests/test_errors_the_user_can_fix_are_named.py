@@ -16,7 +16,8 @@ import numpy as np
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from pemf_backend.common import translate as ceviri, user_errors
+from pemf_backend.common import translate as ceviri
+from pemf_backend.common import user_errors
 
 from pemf_testkit import cross as capraz
 

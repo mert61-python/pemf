@@ -81,7 +81,7 @@ def _tani() -> str:
         except Exception as e:  # noqa: BLE001
             satirlar.append(f"torch iş parçacığı: okunamadı ({type(e).__name__})")
     agir = sys.modules.get("pemf_backend.ai.heavy_import")
-    satirlar.append(f"heavy_import._KILIT: {agir._KILIT!r}" if agir is not None else "agir_import: yüklenmemiş")
+    satirlar.append(f"heavy_import._KILIT: {agir._KILIT!r}" if agir is not None else "heavy_import: yüklenmemiş")
     ipd = sys.modules.get("pemf_ai.inference_scratch_assay.inference_scratch_assay")
     if ipd is not None:
         satirlar.append(f"scratch _KILIT kilitli: {ipd._KILIT.locked()} · önbellek: {sorted(ipd._PREDICTOR_CACHE)}")

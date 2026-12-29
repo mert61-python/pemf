@@ -24,7 +24,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok, suit_dosyasi
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok, suit_dosyasi
 
 KOK = kok()
 TARAYICI = KOK / "tools" / "build" / "package_secrets.py"

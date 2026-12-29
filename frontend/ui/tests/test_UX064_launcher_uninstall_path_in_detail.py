@@ -15,8 +15,10 @@ import re
 
 import pytest
 
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit import launcher_order_rig as d
-from pemf_testkit import cross as capraz, kok
+from tools.i18n.common import katalog_yolu
 
 KOK = kok()
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
@@ -121,7 +123,7 @@ def test_KRITIK_INC_C27_C31_kaldirma_sorusundaki_SILME_yolu_uygulamadaki_GERCEK_
     geçerli yol (kaldırma bitince gösterilen veri klasörü), SONRA "Veteriner profilinde:" sayılan ÜÇ türün ÜÇ yolu."""
 
     def kat(ad):
-        return json.loads((KOK / "frontend" / "ui" / "src" / "i18n" / dil / f"{ad}.json").read_text(encoding="utf-8"))
+        return json.loads(katalog_yolu("arayuz", dil, ad).read_text(encoding="utf-8"))
 
     k, h, a = kat("kabuk"), kat("hasta"), kat("ai")
     sec = h["liste"]["sec"]

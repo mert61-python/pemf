@@ -17,7 +17,8 @@ import cv2
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 GIRDI = kok() / "backend/ai/src/pemf_ai" / "PEMF_AI_Test_Girdileri"
 PATOLOJI = ["08a_BobrekPatoloji_grade0.jpg", "08b_BobrekPatoloji_grade2.jpg", "08c_BobrekPatoloji_grade4.jpg"]

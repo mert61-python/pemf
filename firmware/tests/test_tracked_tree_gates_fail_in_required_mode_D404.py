@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import temp_repo, suit_dosyasi
+from pemf_testkit import suit_dosyasi, temp_repo
 
 TESTS = Path(__file__).resolve().parent
 
@@ -39,7 +39,7 @@ KAPILAR = (
     "test_esp_mag_dir_report.py",
     "test_estop_access_2026_09_04.py",
 )
-YARDIMCILAR = ("capraz", "c_soyucu")
+YARDIMCILAR = ("cross", "c_strip")
 _OZET = re.compile(r"^(?:=+ )?((?:\d+ [a-z]+(?:, )?)+) in [\d.]+s", re.M)
 
 

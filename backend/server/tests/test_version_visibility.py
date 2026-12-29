@@ -22,7 +22,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 

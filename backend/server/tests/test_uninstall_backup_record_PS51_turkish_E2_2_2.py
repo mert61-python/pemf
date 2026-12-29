@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 TEARDOWN = KOK / "backend" / "server" / "scripts" / "pemf_teardown.ps1"

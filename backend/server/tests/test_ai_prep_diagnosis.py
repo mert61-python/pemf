@@ -24,7 +24,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pemf_backend.common import translate as ceviri
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 
 @pytest.fixture(scope="module")

@@ -24,15 +24,7 @@ from pemf_testkit import kok
 
 _KOK = kok()
 _FIKSTUR = (
-    _KOK
-    / "frontend"
-    / "ui"
-    / "src"
-    / "components"
-    / "domain"
-    / "__tests__"
-    / "__fixtures__"
-    / "noteNotSaved.D215.json"
+    _KOK / "frontend" / "ui" / "src" / "components" / "domain" / "__tests__" / "__fixtures__" / "noteNotSaved.D215.json"
 )
 NOT = "Sakinleşti — D215 gözlem notu"
 

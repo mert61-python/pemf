@@ -185,10 +185,10 @@ def main() -> int:
             print(f"     {sebep}")
             print("     HICBIR BOBIN BASLAMAZ (1-5 dahil), ama uygulama STM'i BAGLI GORUR.")
             # D6.57 (B-10.191): sabit tarihli masaustu klasoru DEGIL — guncel yol: yakma CLI + kaynaktan temiz workspace.
-            print("     COZUM: karti bu surumun firmware'i ile yakin: tools/dev/stm_flash_cli.py (kullanim: tools/README.md;")
             print(
-                "     dogrulama: el sikismada STM_OK). Kaynaktan derlemek icin once tools/dev/stm_workspace_copy.py"
+                "     COZUM: karti bu surumun firmware'i ile yakin: tools/dev/stm_flash_cli.py (kullanim: tools/README.md;"
             )
+            print("     dogrulama: el sikismada STM_OK). Kaynaktan derlemek icin once tools/dev/stm_workspace_copy.py")
             print(
                 "     ile temiz CubeIDE workspace'i cikarin (firmware/stm32_pemf/README.md 'CubeIDE'de acma / derleme')."
             )

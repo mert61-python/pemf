@@ -54,7 +54,9 @@ def katman(tmp_path, monkeypatch):
     """Sentetik model katmanı: 100 Hz + 76 / 107 / 147 Hz (taban + bilinen fark). `ad → yol`, yoksa FileNotFoundError."""
     # yamadan ÖNCE içe aktar: `model.py` `model_katmani_yolu`'yu içe aktarma anında bağlar — ilk içe aktarma yama altında olursa sahte
     # çözücü süreç boyu kalır (aynı işçideki başka dosyaların ONNX'i "yok" olur)
-    from pemf_ai.focus import field as alan, model, recommend as oneri  # noqa: F401
+    from pemf_ai.focus import field as alan  # noqa: F401
+    from pemf_ai.focus import model
+    from pemf_ai.focus import recommend as oneri
     from pemf_backend.cabin import sensor_pos  # noqa: F401
     from pemf_backend.field import live_field_calc  # noqa: F401
 

@@ -16,13 +16,13 @@ Dört ürün (sunucu, arayüz, site, başlatıcı) ve kart yazılımı **tek dep
 ```
 guii/
 ├─ backend/
-│  ├─ server/        Sunucu: src/pemf_backend/ (işe göre klasörler) · config/ · bin/ · moduller/ · scripts/ (kurulum betikleri) · tests/
-│  └─ ai/            Yapay zekâ: src/pemf_ai/ (modeller, ODAK, oneri/) · src/pemf_ai_service/ (isteğe bağlı GPU servisi) · tests/
+│  ├─ server/        Sunucu: src/pemf_backend/ (işe göre klasörler) · config/ · bin/ · modules/ · scripts/ (kurulum betikleri) · tests/
+│  └─ ai/            Yapay zekâ: src/pemf_ai/ (modeller, focus/ (ODAK), recommendation/) · src/pemf_ai_service/ (isteğe bağlı GPU servisi) · tests/
 ├─ frontend/
 │  ├─ ui/            Telefon + masaüstü arayüzü (Expo / React Native) · tests/
 │  ├─ web/           Tanıtım ve indirme sitesi (Vite, Vercel) · tests/
 │  ├─ dema-simulator/  DEMA simülatörü (Vite)
-│  └─ ikiz/          Dijital ikiz paketinin yeri ve örneği
+│  └─ digital-twin/  Dijital ikiz paketinin yeri ve örneği
 ├─ launcher/         Başlatıcı (Rust / Tauri): core/ · app/ · tests/
 ├─ firmware/         Kart yazılımı: stm32_pemf/ · esps3_pemf_coil/ · esp8266_pemf_coil/ · tests/ (koşum takımı tests/host/)
 ├─ tools/            Tek araç ağacı
@@ -35,7 +35,7 @@ guii/
 │  └─ testkit/       testlerin ortak paketi (pemf_testkit)
 ├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
 ├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)
-├─ docs/ · licenses/ · .github/
+├─ docs/ · .github/
 ├─ web_static/ · templates/      kullanılmıyor, yukarıdaki KALAN maddesi
 └─ setup.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · BUILD.md · CLAUDE.md · CHANGELOG.md
 ```
@@ -44,7 +44,8 @@ guii/
 
 ## Yeni dosya nereye
 
-Dosya ve klasör adları C12'de İngilizceye çevriliyor; yeni dosya İngilizce adla açılır.
+Dosya ve klasör adları İngilizcedir (C12); yeni dosya da İngilizce adla açılır. Kodun içindeki adlar, yorumlar ve ekran metinleri
+Türkçe kalır. Paketin içindeki ve kullanıcının diskindeki adlar çevrilmedi (aşağıdaki tablo).
 
 | Ne ekliyorsun | Nereye |
 |---|---|
@@ -66,7 +67,7 @@ Kurulu üründeki yerler kaynak düzeninden bağımsızdır ve tek tabloda durur
 |---|---|
 | `frontend/ui/dist` | `frontend/dist` |
 | `frontend/dema-simulator/dist` | `dema-terapi-simülatörü/dist` |
-| `backend/server/config` · `bin` · `moduller` | `config` · `bin` · `moduller` |
+| `backend/server/config` · `bin` · `modules` | `config` · `bin` · `moduller` |
 | `backend/server/src/pemf_backend/i18n` | `i18n` |
 | `backend/ai/src/pemf_ai` | `pemf_ai` (derlenmiş `.pyd`; 2.4.x'e kadar `ai_hub`) |
 | `assets/models/ai_models` | `ai_models` |
@@ -81,12 +82,13 @@ Eski dala, eski belgeye ya da `git log`'a bakarken:
 | Eski | Yeni |
 |---|---|
 | `apps/backend/` (`servers/` `services/` `utils/` `database/` `controllers/`) · `pemf_gui/config.py` | `backend/server/src/pemf_backend/` |
-| `config/` · `bin/` · `moduller/` | `backend/server/` altında aynı adla |
+| `config/` · `bin/` · `moduller/` | `backend/server/` altında (`moduller/` → `modules/`) |
 | `ai_hub/` · `ai/` · `ai_service/` | `backend/ai/src/pemf_ai/` · `pemf_ai/recommendation/` · `backend/ai/src/pemf_ai_service/` |
 | `pf/` → `apps/ui/` · `pemf-vet-web/` → `apps/web/` · `dema-terapi-simülatörü/` | `frontend/ui/` · `frontend/web/` · `frontend/dema-simulator/` |
 | `scripts/` · `build_tools/` · kök `i18n/` | `tools/{build,ci,dev,i18n,release}/` (ürün betikleri `backend/server/scripts/`) |
 | `release_assets/` · `pemf-app-packages/` · `pemf_gui/resources/` | `assets/models/` · `assets/release/` · `assets/brand/` |
 | `deploy/` · `supabase/` · `docker/` | `infra/` altında aynı adla |
+| Türkçe dosya ve klasör adları (`stm_yak.py`, `pemf_ai/odak/` …) | İngilizce (`stm_flash_cli.py`, `pemf_ai/focus/`); bir dosyanın eski adı: `git log --follow --name-status -- <yol>` |
 | kökteki tek `tests/` klasörü | on `tests/` klasörü, liste `pyproject.toml` `testpaths` |
 
 Eski bir dal birleştirilirken onun eklediği dosya eski yerinde kalabilir, git bunu çakışma saymaz. Yakalayan kapılar:

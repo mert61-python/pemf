@@ -181,8 +181,8 @@ def test_KRITIK_GA_B4_B6_surucu_COKUNCE_sunucu_AYAKTA_kart_DURUR(kart, yonetici)
 
 def test_KRITIK_GA_B4_B6_TAKILAN_surucu_ACIL_50ms_ve_OLDURULUR(monkeypatch):
     from pemf_backend.modules import module_registry
-    from pemf_backend.modules.module_registry import ModulHatasi
     from pemf_backend.modules.module_manager import ModulYoneticisi
+    from pemf_backend.modules.module_registry import ModulHatasi
 
     monkeypatch.setenv("PEMF_MODULLER_KOKU", str(KOK / "backend" / "server" / "tests" / "data" / "modules"))
     monkeypatch.setattr(module_registry, "gorunur_mu", lambda: True)

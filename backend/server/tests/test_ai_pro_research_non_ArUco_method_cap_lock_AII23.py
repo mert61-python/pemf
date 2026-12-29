@@ -83,9 +83,7 @@ def test_KRITIK_kapidan_gecen_ArUco_suz_sonuc_LOKALIZE_sayilmaz(monkeypatch, mod
     from pemf_ai.cv_common import pemf_gate
 
     sonuc = _Sonuc(**alanlar)
-    assert pemf_gate.degerlendir(sonuc, model=model)["surulebilir"] is True, (
-        "düzenek: bu sonuç PEMF kapısından GEÇMELİ"
-    )
+    assert pemf_gate.degerlendir(sonuc, model=model)["surulebilir"] is True, "düzenek: bu sonuç PEMF kapısından GEÇMELİ"
 
     class _Hat:
         def __init__(self, cfg, **kw):

@@ -125,7 +125,7 @@ def test_KRITIK_kapsam_source_URUN_KODUNA_esit():
     ai = _urun_dosyalari(AI)
     rapor_disi = t["tool"]["coverage"]["report"].get("omit", [])
     toplamda = {y for y in ai if not any(fnmatch.fnmatch((KOK / y).as_posix(), d) for d in rapor_disi)}
-    beklenen = {y for y in ai if y.startswith(f"{AI}/oneri/")}
+    beklenen = {y for y in ai if y.startswith(f"{AI}/recommendation/")}
     assert len(ai) >= 90 and len(beklenen) >= 3, f"VAKUM: {len(ai)} AI dosyası, {len(beklenen)} öneri dosyası"
     assert toplamda == beklenen, f"sunucu toplamı ↔ öneri paketi ayrıştı: {sorted(toplamda ^ beklenen)[:10]}"
     source -= {"pemf_ai"}

@@ -26,7 +26,8 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.ai_report_pdf import analiz
 
 KOK = kok()

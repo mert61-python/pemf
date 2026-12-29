@@ -18,7 +18,8 @@ import re
 
 import numpy as np
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 cv2 = capraz.paket_yoksa_atla("cv2")
 

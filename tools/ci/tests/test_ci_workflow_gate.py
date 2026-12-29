@@ -21,7 +21,8 @@ import subprocess
 import pytest
 
 import pemf_testkit
-from pemf_testkit import cross as capraz, suit_dosyasi
+from pemf_testkit import cross as capraz
+from pemf_testkit import suit_dosyasi
 
 W = pemf_testkit.kok() / ".github" / "workflows"
 KOK = W.parent.parent

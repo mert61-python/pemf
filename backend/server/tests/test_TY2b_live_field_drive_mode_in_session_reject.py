@@ -155,7 +155,8 @@ def test_TY2b_varsayilan_model_KIP_yalniz_verilince_iletir(monkeypatch):
 
 
 def test_KRITIK_TY2b_oneri_alan_modeli_BOBIN_BASINA_kip_onbellekli_ve_kimlik_ayri(tmp_path, monkeypatch, Kt, T):
-    from pemf_ai.focus import field as alan, recommend as oneri
+    from pemf_ai.focus import field as alan
+    from pemf_ai.focus import recommend as oneri
 
     monkeypatch.setattr(oneri, "_SON", {})  # gerçek tablolu önbellek kirlenmesin / kirletmesin
     monkeypatch.setattr(alan, "alan_tablosu", lambda: T)

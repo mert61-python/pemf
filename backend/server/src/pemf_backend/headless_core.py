@@ -1109,7 +1109,7 @@ class HeadlessCore:
             return None
         govde: dict = {"coil_id": coil_id}
         # ⚠️ `I` = ACS712 akimi (bobin 1-5). `X=1` = ADC tavanina dayandi (bolucusuz
-        # ~12 A ustu, bkz. firmware/.../pemf_akim.h) → deger GUVENILMEZ; yutulmaz,
+        # ~12 A ustu, bkz. firmware/.../pemf_amps.h) → deger GUVENILMEZ; yutulmaz,
         # isaretlenir ki operatore soylenebilsin.
         for anahtar, alan in (
             ("t", "object_temp"),

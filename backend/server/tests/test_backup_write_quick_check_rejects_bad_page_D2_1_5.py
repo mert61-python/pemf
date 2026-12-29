@@ -116,10 +116,10 @@ def _boz(yol: str, tablo: str, bozulma: str) -> str:
 @pytest.mark.parametrize("bozulma", sorted(_BOZULMA))
 @pytest.mark.parametrize("hangisi", ["tedavi", "hasta"])
 def test_KRITIK_yazimda_veri_sayfasi_bozulan_yedek_SON_ADA_tasinmaz(temp_app_data, monkeypatch, hangisi, bozulma):
+    from pemf_backend.database import backup_file as yd
     from pemf_backend.database import patient_database as pdb
     from pemf_backend.database import sqlcipher_util as su
     from pemf_backend.database import treatment_history_db as thdb
-    from pemf_backend.database import backup_file as yd
 
     monkeypatch.delenv("PEMF_ENCRYPT_AT_REST", raising=False)
     monkeypatch.setattr(su, "get_sqlcipher_key", lambda *a, **k: "")

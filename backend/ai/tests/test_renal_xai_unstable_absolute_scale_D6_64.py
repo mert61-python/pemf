@@ -22,7 +22,8 @@ import math
 import numpy as np
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 #: N=3 değer [0, 1]'deyken kuramsal en büyük nüfus std'si (pinli — üründen OKUNMAZ)

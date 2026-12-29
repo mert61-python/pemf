@@ -14,8 +14,8 @@ import re
 
 import pytest
 
-from pemf_testkit import launcher_order_rig as d
 from pemf_testkit import kok
+from pemf_testkit import launcher_order_rig as d
 
 KOK = kok()
 TOKENS = KOK / "frontend" / "ui" / "src" / "theme" / "tokens.ts"

@@ -22,6 +22,7 @@ import types
 
 import pytest
 
+from pemf_testkit.petri_plate_rig import plaka_adaylari
 from pemf_testkit.shared.TE16_TE6_grid_unverified_real_reason_drive_not_started import (
     KARE,
     UYARI_MAKULLIK,
@@ -30,7 +31,6 @@ from pemf_testkit.shared.TE16_TE6_grid_unverified_real_reason_drive_not_started 
     _saglayici,
     _sonuc,
 )
-from pemf_testkit.petri_plate_rig import plaka_adaylari
 
 #: 15-12 seans #65 günlük dizisi (19:17:00–:37, NOTLAR / SURUM-242 TE-16): makullik reddi ölçümleri — ecc_ok False, n_inliers 1–12.
 GUNLUK_1512 = [(False, 1), (False, 2), (False, 4), (False, 7), (False, 9), (False, 12)]

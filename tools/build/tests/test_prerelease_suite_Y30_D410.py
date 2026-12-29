@@ -25,7 +25,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.prerelease_suite_Y30_D410 import BETIKLER, _publish_golge, _pwsh_gerekli, _yaz_bom
 
 KOK = kok()

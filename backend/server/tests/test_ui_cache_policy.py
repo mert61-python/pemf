@@ -35,7 +35,8 @@ import pytest
 from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 DIST = KOK / "frontend" / "ui" / "dist"  # C6: kaynaktan koşan sunucunun sunduğu yer (`package_paths.KAYNAK_KARSILIGI`)

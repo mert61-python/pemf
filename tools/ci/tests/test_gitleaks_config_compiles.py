@@ -28,7 +28,8 @@ import subprocess
 
 import pytest
 
-from pemf_testkit import cross as capraz, gitleaks_binary, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import gitleaks_binary, kok
 from pemf_testkit.shared.gitleaks_config_compiles import _CONFIG, _bulgu_sayisi
 
 _KOK = kok()

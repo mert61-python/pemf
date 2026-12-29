@@ -12,9 +12,9 @@ import re
 
 import pytest
 
-from pemf_testkit import launcher_order_rig as d
 from pemf_testkit import cross as capraz
 from pemf_testkit import i18n_helper as iy
+from pemf_testkit import launcher_order_rig as d
 
 _node_gerek = pytest.mark.skipif((d.NODE is None) and not capraz.ZORUNLU, reason="node yok")
 _AD = {"lang-tr": "Türkçe", "lang-en": "English"}
@@ -66,9 +66,9 @@ def test_KRITIK_DIL2_katalogda_iki_dilde_AYNI_ad_ve_HTML_varsayilani():
 
 def test_DIL2_uygulamayla_AYNI_ad():
     for dil in ("tr", "en"):
-        a = json.loads((d.KOK / "frontend" / "ui" / "src" / "i18n" / dil / "settings.json").read_text(encoding="utf-8"))[
-            "dil"
-        ]
+        a = json.loads(
+            (d.KOK / "frontend" / "ui" / "src" / "i18n" / dil / "settings.json").read_text(encoding="utf-8")
+        )["dil"]
         assert (a["secenekTr"], a["secenekEn"]) == ("Türkçe", "English"), dil
 
 

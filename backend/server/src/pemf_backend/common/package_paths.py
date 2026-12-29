@@ -24,6 +24,31 @@ ESKI_KORUMALI_PAKET = "ai_hub"
 # Kod paketinin adı DEĞİLDİR ve C9'da DEĞİŞMEDİ: değişseydi sahadaki ~2,5 GB model yeniden inerdi. Modülün YANINDAKİ dosyaya
 # `ai/model_downloader.py:modul_yani_yolu` çevirir.
 MODEL_AD_ALANI = "ai_hub"
+# C12: model adındaki modül klasörü → kod klasörü. Ad (`ai_hub/odak/veri/…`) manifestte, model zip'lerinde ve sahadaki diskte AYNEN kalır;
+# kodun klasörü İngilizcedir. Yeni modülde ikisi aynı adı taşır, buraya satır EKLENMEZ.
+MODEL_KOD_KLASORU = {
+    "inference_em_fantom": "inference_em_phantom",
+    "inference_paper_dilek_hoca": "inference_scratch_assay",
+    "odak/veri": "focus/data",
+}
+
+
+def _onek_cevir(alt_yol: str, tablo: dict[str, str]) -> str:
+    for eski, yeni in tablo.items():
+        if alt_yol == eski or alt_yol.startswith(eski + "/"):
+            return yeni + alt_yol[len(eski) :]
+    return alt_yol
+
+
+def kod_klasoru(model_alt_yolu: str) -> str:
+    """Model adının `ai_hub/` sonrası (`odak/veri/x.npz`) → korumalı paketteki yeri (`focus/data/x.npz`)."""
+    return _onek_cevir(model_alt_yolu, MODEL_KOD_KLASORU)
+
+
+def model_klasoru(kod_alt_yolu: str) -> str:
+    """Korumalı paketteki yer (`focus/data/x.npz`) → model adının `ai_hub/` sonrası (`odak/veri/x.npz`)."""
+    return _onek_cevir(kod_alt_yolu, {kod: ad for ad, kod in MODEL_KOD_KLASORU.items()})
+
 
 # Web arayüzü (FastAPI '/' + başlatıcının "kurulum sağlam mı" denetimi `flow.rs` → `_internal/frontend/dist/index.html`).
 FRONTEND_DIST = "frontend/dist"

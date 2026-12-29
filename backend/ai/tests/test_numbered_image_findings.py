@@ -19,7 +19,8 @@ import numpy as np
 import pytest
 from pemf_ai.cv_common import image_findings
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 INPUTS = KOK / "backend/ai/src/pemf_ai/PEMF_AI_Test_Girdileri"

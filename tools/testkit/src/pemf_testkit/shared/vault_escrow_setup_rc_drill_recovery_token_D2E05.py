@@ -12,8 +12,8 @@ import sys
 import pytest
 from cryptography.fernet import Fernet
 
-from pemf_testkit.script_subprocess import betik_modulu
 from pemf_testkit.fake_vault_server import SahteVault, sqlcipher_mod
+from pemf_testkit.script_subprocess import betik_modulu
 
 KOK = "kok-sahte-d2e05"
 KURTARMA = "kurtarma-sahte-d2e05"

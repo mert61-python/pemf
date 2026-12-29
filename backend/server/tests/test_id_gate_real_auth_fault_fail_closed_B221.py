@@ -187,7 +187,8 @@ def test_KRITIK_auth_DB_okunamazken_kayitli_hekim_BEYANI_kayda_GECMEZ(o, monkeyp
 def test_KRITIK_auth_DB_okunamazken_TUNEL_anonim_onay_200_KALIR_muhur_SAHIPSIZ(o, monkeypatch, kip):
     """D-2.2: erişim sınıfı değişmez (onay + başlatma 200); mühür ve seans sahibi kayıtlı hekim OLAMAZ."""
     from pemf_backend.ai import ai_approval
-    from pemf_backend.security import auth, pairing as eslesme
+    from pemf_backend.security import auth
+    from pemf_backend.security import pairing as eslesme
 
     _iki_hekim_jetonlar(o)
     pid = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})["id"]

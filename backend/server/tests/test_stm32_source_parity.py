@@ -16,7 +16,8 @@ from pathlib import Path
 import pytest
 from pemf_backend.device import stm32_protocol_limits as lim
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _FW = kok() / "firmware" / "stm32_pemf" / "Core" / "Src" / "main.c"
 

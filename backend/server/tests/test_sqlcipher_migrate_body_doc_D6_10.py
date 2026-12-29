@@ -112,14 +112,14 @@ def test_sqlcipher_util_modul_basligi_INLINE_KOPYA_iddiasi_tasimaz_delegasyonu_s
     assert not re.search(r"inline\s+kopya", doc, re.I), (
         "sqlcipher_util modül başlığı tedavi DB'sinin 'inline kopya' taşıdığını söylüyor; tedavi DB'si DELEGE ediyor"
     )
-    assert "thdb_sema" in doc and "delege" in doc, (
+    assert "thdb_schema" in doc and "delege" in doc, (
         "modül başlığı tedavi DB'sinin ortak gövdeye delege ettiğini söylemiyor"
     )
-    assert "yedek_dosyasi" in doc, "modül başlığı meşru ikinci sqlcipher_export çağıranını (yedek_dosyasi) anmıyor"
-    # Tur 2 (çürütücü, ölçüm bağı): başlığın "yedek_dosyasi meşru ikinci çağıran" olgusu ÖLÇÜLÜR — yedek yolu
+    assert "backup_file" in doc, "modül başlığı meşru ikinci sqlcipher_export çağıranını (backup_file) anmıyor"
+    # Tur 2 (çürütücü, ölçüm bağı): başlığın "backup_file meşru ikinci çağıran" olgusu ÖLÇÜLÜR — yedek yolu
     # sqlcipher_export'u bırakırsa başlık yanlış olur (eskiden yalnız adın geçmesi aranıyordu).
     assert _sql_export_cagiran_islevler(DB / "backup_file.py"), (
-        "modül başlığı yedek_dosyasi'ni ikinci sqlcipher_export çağıranı sayıyor ama yedek_dosyasi artık çağırmıyor"
+        "modül başlığı backup_file'ı ikinci sqlcipher_export çağıranı sayıyor ama backup_file artık çağırmıyor"
     )
 
 

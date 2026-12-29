@@ -160,12 +160,12 @@ _TESTKIT = "tools/testkit/src/pemf_testkit"
 
 @functools.lru_cache(maxsize=None)
 def testkit_modulleri(yol: Path) -> tuple[str, ...]:
-    """Dosyanın içe aktardığı `pemf_testkit` modülleri (`capraz`, `ortak.<konu>` …)."""
+    """Dosyanın içe aktardığı `pemf_testkit` modülleri (`capraz`, `shared.<konu>` …)."""
     adlar: set[str] = set()
     for d in ast.walk(ast.parse(yol.read_text(encoding="utf-8", errors="replace"))):
         if isinstance(d, ast.ImportFrom) and d.module and d.module.split(".")[0] == "pemf_testkit":
             on = d.module.partition(".")[2]
-            adlar |= {on} if on and on != "ortak" else {f"{on}.{a.name}".lstrip(".") for a in d.names}
+            adlar |= {on} if on and on != "shared" else {f"{on}.{a.name}".lstrip(".") for a in d.names}
     return tuple(sorted(adlar))
 
 
@@ -176,7 +176,7 @@ def ortak_parcalar(yol: Path, kok: Path = KOK) -> list[Path]:
     while yigin:
         for ad in testkit_modulleri(yigin.pop()):
             p = kok / _TESTKIT / (ad.replace(".", "/") + ".py")
-            if ad.startswith("ortak.") and p not in bulunan and p.is_file():
+            if ad.startswith("shared.") and p not in bulunan and p.is_file():
                 bulunan.append(p)
                 yigin.append(p)
     return bulunan
@@ -252,7 +252,7 @@ def kip_belirle(
 
 
 #: koşum takımı aparatlarını kullanan test dosyaları (firmware işi; CT1g sahte .gcda yazdığı için backend işinde kalır)
-APARATLAR = ("firmware_host_aparat", "firmware_dongu_aparat")
+APARATLAR = ("firmware_host_rig", "firmware_loop_rig")
 APARAT_DISI = {"tools/ci/tests/test_CT1g_firmware_cov.py"}
 
 

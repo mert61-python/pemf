@@ -150,9 +150,7 @@ def test_bos_kimlik_listesi_db_ye_gitmez_ve_ipucusuz_cikti_adi(uretec):
     assert uretec._fetch_sessions([]) == []
     assert db.gecmis_cagri == 0, "boş seçim için DB sorgulandı"
     yol = Path(uretec._default_output_path("PEMF_Tedavi_Raporu"))
-    assert (
-        yol.is_absolute()
-    )  # dizin: conftest masaüstünü test başına sahte dizine yönlendirir (test_desktop_leak)
+    assert yol.is_absolute()  # dizin: conftest masaüstünü test başına sahte dizine yönlendirir (test_desktop_leak)
     assert yol.name.startswith("PEMF_Tedavi_Raporu_") and yol.suffix == ".pdf" and yol.name.count("_") == 4
 
 

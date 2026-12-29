@@ -34,7 +34,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.each_model_weight_in_one_package_D427 import _mmz, spec_datas
 
 KOK = kok()

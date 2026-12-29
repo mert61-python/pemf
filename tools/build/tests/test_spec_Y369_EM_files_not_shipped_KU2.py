@@ -24,8 +24,8 @@ from pemf_testkit import kok
 
 KOK = kok()
 
-from pemf_testkit.shared import each_model_weight_in_one_package_D427 as d427  # noqa: E402
 from pemf_testkit.package_contract_mirror import sozlesme_aynasi  # noqa: E402
+from pemf_testkit.shared import each_model_weight_in_one_package_D427 as d427  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="spec yalnız Windows derlemesinde koşar")
 

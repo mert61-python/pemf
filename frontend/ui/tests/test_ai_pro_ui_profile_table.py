@@ -23,7 +23,8 @@ BU KAPI NE ÖLÇER (jest'in ölçmediklerini):
 import ast
 import re
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 _KOK = kok()
 _PROFIL = "frontend/ui/src/components/domain/aiProProfiles.ts"

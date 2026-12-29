@@ -256,7 +256,7 @@ def test_KRITIK_OF1f_yayin_betigi_0c_BLOGU_kapi_DUSERSE_DURUR_surum_ve_dizin_GEC
     # C0 (istem 91): 0c'den sonra 0d (paket yol tabanı) geldi → blok bir SONRAKİ adım başlığında biter (yalnız 0c).
     bas = betik.index("# --- 0c)")
     blok = betik[bas : betik.index("# --- ", bas + 1)]
-    assert "board_consistency_gate.py" in blok and "paket_yol_tabani" not in blok
+    assert "board_consistency_gate.py" in blok and "package_path_base" not in blok
     (tmp_path / "board_consistency_gate.py").write_text(
         "import json, sys\nopen(sys.argv[0] + '.argv', 'w', encoding='utf-8').write(json.dumps(sys.argv[1:]))\n"
         f"sys.exit({cikis})\n",

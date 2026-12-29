@@ -185,7 +185,7 @@ def test_KRITIK_RUNBOOK_destek_paketi_komutlari_SAHADA_calisir_D6_47():
     komutlar = [
         s.split("#", 1)[0].strip()
         for s in bolum.group(0).splitlines()
-        if ("destek_paketi" in s or "--destek-paketi" in s) and not s.lstrip().startswith("#")
+        if ("support_cli" in s or "--destek-paketi" in s) and not s.lstrip().startswith("#")
     ]
     assert komutlar, "RUNBOOK 'Destek paketi' bölümünde backend çökmüşken çalışan komut YOK"
     for komut in komutlar:

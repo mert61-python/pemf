@@ -13,7 +13,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from pemf_testkit import TESTKIT_YOLU, cross as capraz, kok, model_memory, xdist_group
+from pemf_testkit import TESTKIT_YOLU, kok, model_memory, xdist_group
+from pemf_testkit import cross as capraz
 
 CONFTEST = """\
 import sys

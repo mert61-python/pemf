@@ -8,7 +8,7 @@ geri alabilir. Burada kaynak DERLENİR — geriye makine kodu kalır, `.py` diye
 
 KULLANIM (build_backend_exe.ps1 SONRASI, encrypt_sources.py YERİNE ya da ONDAN ÖNCE):
     python tools/build/compile_pyd.py --list          # neyin derleneceğini göster
-    python tools/build/compile_pyd.py --only inference_em_fantom
+    python tools/build/compile_pyd.py --only inference_cat_organ
     python tools/build/compile_pyd.py                 # hepsini dene
     python tools/build/compile_pyd.py --keep-py       # .py'yi SİLME (karşılaştırma/hata ayıklama)
 

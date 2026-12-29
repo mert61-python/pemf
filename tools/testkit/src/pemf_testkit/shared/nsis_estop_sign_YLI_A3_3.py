@@ -10,7 +10,8 @@ import os
 import re
 from pathlib import Path
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 
 KOK = kok()
 HOOKS = KOK / "launcher" / "app" / "windows" / "hooks.nsi"

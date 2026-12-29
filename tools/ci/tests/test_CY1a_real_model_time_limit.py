@@ -45,7 +45,7 @@ def test_KRITIK_sure_asilinca_YALNIZ_o_test_KIRMIZI_ve_yigin_basilir():
     assert "CY1a-sinama" in ileti and "0.5" in ileti, ileti[:400]
     # yığın dökümü: asılan işin KENDİ çerçevesi iletide (kök neden görünür olmalı)
     assert "_asili_kalan_is_CY1a" in ileti, f"asılan iş parçacığının yığını iletide yok:\n{ileti[:1500]}"
-    assert "agir_import" in ileti and "bellek" in ileti, f"kilit / bellek tanısı iletide yok:\n{ileti[:1500]}"
+    assert "heavy_import" in ileti and "bellek" in ileti, f"kilit / bellek tanısı iletide yok:\n{ileti[:1500]}"
     # CH3 (S-CH2.2): asılan iş dönüyor mu / kilitli mi — OS iş parçacığı CPU penceresi iletide
     assert "iş parçacığı CPU" in ileti and "dönen" in ileti, f"iş parçacığı CPU tanısı iletide yok:\n{ileti[:1500]}"
 

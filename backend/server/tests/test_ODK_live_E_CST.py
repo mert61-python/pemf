@@ -96,7 +96,8 @@ def test_KRITIK_PLAN_hedef_ve_cevre_E_ODAK_fizik_denetimiyle_AYNI(A):
 
 
 def test_KARSIT_E_tablosu_YOKSA_plan_SURULUR_E_None(monkeypatch):
-    from pemf_ai.focus import field as alan, recommend as oneri
+    from pemf_ai.focus import field as alan
+    from pemf_ai.focus import recommend as oneri
 
     gercek = alan.model_katmani_yolu
 

@@ -32,7 +32,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.install_backend_service_bad_API_port_stops_Y44_D5M3 import (
     _IZIN_PS,
     _SURUCU,

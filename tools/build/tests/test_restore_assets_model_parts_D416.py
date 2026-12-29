@@ -24,7 +24,8 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import cross as capraz, kok
+from pemf_testkit import cross as capraz
+from pemf_testkit import kok
 from pemf_testkit.shared.restore_assets_model_parts_D416 import _SARMAL, BETIK, MANIFEST_URL
 
 KOK = kok()
