@@ -726,7 +726,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `negotiator` | 0.6.4 | MIT | arayüz |
 | `negotiator` | 1.0.0 | MIT | arayüz |
 | `node-fetch` | 2.7.0 | MIT | arayüz |
-| `node-forge` | 1.4.4 | (BSD-3-Clause OR GPL-2.0) | arayüz |
+| `node-forge` | 1.5.0 | (BSD-3-Clause OR GPL-2.0) | arayüz |
 | `node-int64` | 0.4.0 | MIT | arayüz |
 | `node-releases` | 2.0.37 | MIT | DEMA |
 | `node-releases` | 2.0.46 | MIT | arayüz |

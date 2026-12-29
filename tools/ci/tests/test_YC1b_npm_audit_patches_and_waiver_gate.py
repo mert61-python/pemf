@@ -2,7 +2,7 @@
 """YC1b (istem 77 · Y426 "npm açıklarını kapa", 05-12) — npm yamalarının ve `npm_uygulanamaz` satırlarının KAPISI.
 
 YC1'in CI'ında `npm-audit` kırmızıydı (01–04 Aralık tavsiyeleri). Kapatma (kilit dosyası + en dar `overrides`):
-  frontend/ui  node-forge 1.4.4 · ws 7.5.14 / 8.23.x · terser 5.51.x (aralık içi) · minimatch 10.x → 11.0.10 (@expo/fingerprint +
+  frontend/ui  node-forge 1.5.0 · ws 7.5.14 / 8.23.x · terser 5.51.x (aralık içi) · minimatch 10.x → 11.0.10 (@expo/fingerprint +
            @typescript-eslint/typescript-estree altında) · glob 14.0.6'nın iç içe minimatch 11.0.9'u → kökteki 11.0.10'a teklendi.
   frontend/web minimatch 10.1.1 → 11.0.10 (@vercel/python-analysis altında) · glob'un iç içe 11.0.9'u teklendi.
 Yaması tüketiciyle UYUMSUZ iki çizgi (frontend/ui jest'in glob 7.x'i · frontend/web @vercel/node zincirinin tar 7.x'i) `npm_uygulanamaz`'da —
@@ -15,6 +15,8 @@ R243 R3 (istem 136M, Y740, 25-12): frontend/ui domutils 3.2.2 ×6 (css-what ile 
 satır = tek paket + tek GHSA + kurulu sürüm; izinli küme SABİT (UI_UYGULANAMAZ), yeni bir tavsiye yine KIRMIZI.
 DS-19 (istem 143, 28-12): `npm audit` glob 7.x için GHSA-c6wh-w8c3-cv3g'yi artık bildirmiyor ("borç KAPANDI") → satır silindi. Kilit koşulu
 KALDI: bakımı biten glob 7.x yalnız jest'in geliştirme ağacında durur, ürüne girerse yine KIRMIZI.
+2.4.4 yayını (istem 146, 29-12): 28-12'de çıkan yedi `node-forge` tavsiyesi (2'si yüksek; < 1.5.0) → 1.5.0, `@expo/cli`nin `^1.3.3` aralığında. Yalnız
+derleme aracında (iOS imzası), web çıktısında ve telefon paketinde yok.
 """
 
 from __future__ import annotations
@@ -100,8 +102,8 @@ def semver_vite_hatalari(kilit: dict) -> list[str]:
 def ui_yama_hatalari(kilit: dict) -> list[str]:
     h: list[str] = []
     for yol, v in _ornekler(kilit, "node-forge"):
-        if _surum(v["version"]) < (1, 4, 4):
-            h.append(f"node-forge {v['version']} < 1.4.4 ({yol}) — GHSA-2g46 / GHSA-w73w")
+        if _surum(v["version"]) < (1, 5, 0):
+            h.append(f"node-forge {v['version']} < 1.5.0 ({yol}) — GHSA-2g46 / GHSA-w73w / GHSA-9qhm")
     for yol, v in _ornekler(kilit, "ws"):
         s = _surum(v["version"])
         if (s[0] == 7 and s < (7, 5, 14)) or (s[0] == 8 and s < (8, 23, 0)):
@@ -292,6 +294,7 @@ def _kilit(**paketler) -> dict:
     ("yol", "kayit", "beklenen"),
     [
         ("node_modules/node-forge", {"version": "1.4.0"}, "node-forge 1.4.0"),
+        ("node_modules/node-forge", {"version": "1.4.6"}, "node-forge 1.4.6"),
         ("node_modules/metro/node_modules/ws", {"version": "7.5.11"}, "ws 7.5.11"),
         ("node_modules/ws", {"version": "8.21.0"}, "ws 8.21.0"),
         ("node_modules/terser", {"version": "5.48.0"}, "terser 5.48.0"),
@@ -310,7 +313,7 @@ def test_KARSIT_ui_yamasiz_ya_da_kosul_disi_KIRMIZI(yol, kayit, beklenen):
 def test_KARSIT_ui_yamali_ve_kosul_ici_YESIL():
     k = _kilit(
         **{
-            "node_modules/node-forge": {"version": "1.4.4"},
+            "node_modules/node-forge": {"version": "1.5.0"},
             "node_modules/ws": {"version": "8.23.1"},
             "node_modules/metro/node_modules/ws": {"version": "7.5.14"},
             "node_modules/terser": {"version": "5.51.4"},

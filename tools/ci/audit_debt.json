@@ -445,10 +445,6 @@
     "tavsiye": "GHSA-c83g-rgw3-j3cx"
    },
    {
-    "paket": "esbuild",
-    "tavsiye": "GHSA-g7r4-m6w7-qqqr"
-   },
-   {
     "paket": "nanoid",
     "tavsiye": "GHSA-28wg-ghj8-5hjv"
    },
