@@ -37,6 +37,12 @@ describe("cihazOzeti — tek satır, güvenlik sırası", () => {
     expect(cihazOzeti(t, { ...g, veriGeldi: false })).toEqual({ ton: "uyari", metin: `${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBekleniyor")}` });
     expect(cihazOzeti(t, { ...g, veriGeldi: true }).metin).toBe(t("ana.cihaz.bulunamadi"));
   });
+  it("KRİTİK (kablo çıktı): sunucu 'offline' değil 'warning' yollar → 'Cihaz bulunamadı'; aynı değer kart takılıyken 'yazılımı doğrulanamadı'dır", () => {
+    const g = { ...HAZIR, donanim: "warning" as const };
+    expect(cihazOzeti(t, { ...g, kart: "warning" })).toEqual({ ton: "uyari", metin: t("ana.cihaz.bulunamadi") });
+    expect(cihazOzeti(t, { ...g, kart: "online" }).metin).toBe(`${t("ana.donanim")} · ${t("ayarlar.sistemBilgi.stmBilinmiyor")}`);
+    expect([cihazYok({ ...g, kart: "warning" }), cihazYok({ ...g, kart: "online" }), cihazYok({ ...g, kart: "warning", veriGeldi: false }), cihazYok({ ...g, kart: "warning", wsConnected: false })]).toEqual([true, false, false, false]);
+  });
   it.each(["online", "warning", "error"] as const)("TG 9: kart takılıysa (%s) 'cihaz yok' sayılmaz; bağlantı yokken de iddia edilmez", (d) => {
     expect(cihazYok({ wsConnected: true, donanim: d })).toBe(false);
     expect(cihazYok({ wsConnected: false, donanim: "offline" })).toBe(false);

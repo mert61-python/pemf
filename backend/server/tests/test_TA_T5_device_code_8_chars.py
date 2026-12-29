@@ -115,12 +115,11 @@ def test_mobil_istemci_8_karakterliyi_KOD_sayar_ve_rehber_metni_iki_dilde_dogru(
     ts = (KOK / "frontend" / "ui" / "src" / "services" / "pairing.ts").read_text(encoding="utf-8")
     m = re.search(r"export const KOD_MAX_UZUNLUK = (\d+);", ts)
     assert m and int(m.group(1)) >= pu._PAIRING_CODE_LENGTH, "8 karakterli kod cihaz kimliği sanılırdı"
-    tr = json.loads((KOK / "frontend/ui/src/i18n/tr/settings.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
-        "ekranAciklama"
-    ]
-    en = json.loads((KOK / "frontend/ui/src/i18n/en/settings.json").read_text(encoding="utf-8"))["eslestirmeRehberi"][
-        "ekranAciklama"
-    ]
-    # SHP-5 (R243 E:G4b): rehber TEK sayı söyler (kod 8 karakter; eski 6 karakterlik kod sunucuda geçerli kalır ama ilk eşleşmede yenilenir)
-    assert "8 karakterlik eşleştirme kodu" in tr and "ya da 6" not in tr
-    assert "8-character pairing code" in en and "or 6" not in en
+    # SHP-5 (R243 E:G4b): rehber TEK uzunluk gösterir. Onaylı tasarımda (s. 147) bunu örnek kod söyler; hiçbir metin eski 6 karakteri anmaz.
+    for dil in ("tr", "en"):
+        rehber = json.loads((KOK / f"frontend/ui/src/i18n/{dil}/settings.json").read_text(encoding="utf-8"))[
+            "eslestirmeRehberi"
+        ]
+        ornek = rehber["kodOrnek"].split(":")[1].strip()
+        assert len(ornek) == pu._PAIRING_CODE_LENGTH and ornek.isalnum(), (dil, ornek)
+        assert not [a for a, v in rehber.items() if re.search(r"\b6\b|\baltı\b|\bsix\b", v)], dil

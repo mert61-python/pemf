@@ -25,6 +25,7 @@ jest.mock("@/services/apiClient", () => ({
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://x/api" } }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
+let mockHaveRealData = true;
 const mockSnap = {
   gateway: "online", mqtt: "online", stm: "online", patient: null,
   activeTreatment: { isActive: false, mode: "Manuel", frequencyHz: 10, intensityMt: 1, remainingMin: 10, elapsedSec: 0, durationSec: 600 },
@@ -34,7 +35,7 @@ const mockSnap = {
 };
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({
-    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: true, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
+    snapshot: mockSnap, wsConnected: true, connectionQuality: "live", haveRealData: mockHaveRealData, telemetryStale: false, sensorHistory: {}, unreadCount: 0,
     markAllRead: jest.fn(), clearNotifications: jest.fn(), refresh: jest.fn(), reconnect: jest.fn(), aiVisionFresh: false,
   }),
 }));
@@ -59,8 +60,9 @@ jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/ObservationNotesModal", () => ({ ObservationNotesModal: () => null }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: React.ReactNode }) => children }));
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 const WIDE = { width: 1440, height: 900, scale: 1, fontScale: 1 };
@@ -77,6 +79,7 @@ const press = async (u: Screen, id: string) => { await act(async () => { fireEve
 const startDisabled = (u: Screen) => u.getByTestId("kontrol-otomatik-baslat").props.accessibilityState.disabled;
 
 beforeEach(() => {
+  mockHaveRealData = true;
   mockHasta = null;
   mockMode = "veterinarian";
   mockSession = {};
@@ -87,6 +90,74 @@ beforeEach(() => {
   mockSec.mockClear();
   mockStart.mockClear();
   mockAlert.mockClear();
+  mockSnap.stm = "online";
+});
+
+describe("Sekmeler ve altındaki ilk içerik", () => {
+  const before = (u: Screen, a: string, b: string) => {
+    const text = JSON.stringify(u.toJSON());
+    return text.indexOf(`"testID":"${a}"`) < text.indexOf(`"testID":"${b}"`);
+  };
+
+  it("KRİTİK: telefonda Manuel'de sekmeler 'Toplu Uygulama'nın ÜSTÜNDE kalır; hedeflerin başlığı yalnız sesli okumada", async () => {
+    const u = await open();
+    expect(u.queryByText("Seans Hedefi")).toBeNull();
+    expect(u.getByLabelText("Seans Hedefi")).toBeTruthy();
+    await press(u, "kontrol-sekme-manual");
+    expect([before(u, "kontrol-sekmeler", "kontrol-sutunlar-side"), before(u, "kontrol-sutunlar-side", "kontrol-sekmeler")]).toEqual([true, false]);
+  });
+
+  it("bilgisayarda hedeflerin başlığı yazar", async () => {
+    windowSize(WIDE);
+    const u = await open();
+    expect(u.getByText("Seans Hedefi")).toBeTruthy();
+    expect(u.queryByLabelText("Seans Hedefi")).toBeNull();
+  });
+});
+
+describe("Alçak pencere (yan telefon, s. 161)", () => {
+  const LANDSCAPE = { width: 844, height: 390, scale: 1, fontScale: 1 };
+  const side = (u: Screen) => u.queryByTestId("kontrol-sutunlar-side");
+  const row = (u: Screen) => (StyleSheet.flatten(u.getByTestId("kontrol-sutunlar").props.style) as { flexDirection?: string }).flexDirection;
+
+  it("KRİTİK: solda hedefler ve bobinler, sağda doz ile Başlat; düğme bir kez çizilir", async () => {
+    windowSize(LANDSCAPE);
+    const u = await open();
+    expect(row(u)).toBe("row");
+    const right = within(u.getByTestId("kontrol-doz-sutunu"));
+    expect(right.getByTestId("kontrol-otomatik-baslat")).toBeTruthy();
+    expect(right.getByLabelText("Frekans (Hz)")).toBeTruthy();
+    expect(right.queryByTestId("kontrol-hedef-0")).toBeNull();
+    expect(u.getAllByTestId("kontrol-otomatik-baslat")).toHaveLength(1);
+    expect(u.getAllByLabelText("Frekans (Hz)")).toHaveLength(1);
+    expect(u.getAllByTestId("kontrol-ozet")).toHaveLength(1);
+  });
+
+  it("KRİTİK: telefon çevrilince yazılan doz ve seçilen hedef kalır", async () => {
+    mockHasta = { id: "h9", name: "Tarçın" };
+    const u = await open();
+    await press(u, "kontrol-hedef-0");
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "12"); });
+    for (const size of [LANDSCAPE, PHONE]) {
+      windowSize(size);
+      u.rerender(<ControlScreen />);
+      expect([u.getByLabelText("Süre (dk)").props.value, u.getByTestId("kontrol-hedef-0").props.accessibilityState.selected, startDisabled(u)]).toEqual(["12", true, false]);
+    }
+  });
+
+  it("Manuel'de toplu değerler sağda, kabin çizimi yok; seans sürerken bobinler kartın altında tek sütun", async () => {
+    windowSize(LANDSCAPE);
+    const u = await open();
+    await press(u, "kontrol-sekme-manual");
+    expect(within(side(u)!).getByTestId("kontrol-toplu-baslat")).toBeTruthy();
+    expect(u.queryAllByTestId(/^cabin-/)).toHaveLength(0);
+    u.unmount();
+    mockMemory.current = { sekme: "automatic" };
+    mockSession = { isActive: true, elapsedSec: 5, remainingSec: 595, treatment: { isActive: true, mode: "Otomatik", frequencyHz: 87, intensityMt: 1, elapsedSec: 5, durationSec: 600, remainingMin: 10 } };
+    const running = await open();
+    expect(side(running)).toBeNull();
+    expect(running.getAllByTestId("coil-table")).toHaveLength(1);
+  });
 });
 
 describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
@@ -123,6 +194,15 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(startDisabled(u)).toBe(false);
   });
 
+  it("doz kutuları başlık iki satıra inse de aynı hizada (s. 175); hata yazısı varken üstten hizalı kalır", async () => {
+    const u = await open();
+    await press(u, "kontrol-hedef-0");
+    const level = () => (StyleSheet.flatten(u.getByTestId("kontrol-doz-kutulari").props.style) as { alignItems?: string }).alignItems;
+    expect(level()).toBe("flex-end");
+    await act(async () => { fireEvent.changeText(u.getByLabelText("Süre (dk)"), "0"); });
+    expect([u.queryByTestId("kontrol-kutu-hatasi"), level()]).toEqual([expect.anything(), undefined]);
+  });
+
   it.each([
     ["researcher", "Önce örnek ve seans hedefi seçin.", "Önce örnek seçin."],
     ["pet_owner", "Önce hayvanınızı ve seans hedefini seçin.", "Önce hayvanınızı seçin."],
@@ -146,6 +226,8 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.getByTestId("kontrol-hedef-ipucu")).toHaveTextContent("Önce seans hedefini seçin. Doz, seçtiğiniz hedefe göre gelir.");
     expect(u.getByLabelText("Frekans (Hz)").props.editable).toBe(false);
     mockHasta = { id: "h9", name: "Tarçın" };
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-once-hedef")).toHaveTextContent("Önce seans hedefini seçin."); // aynı cümle iki kez yazmaz
     await press(u, "kontrol-hedef-0");
     expect(row("hasta")).toHaveTextContent("HastaTarçın");
     expect(row("hedef")).toHaveTextContent("HedefDoku İyileşmesi");
@@ -156,6 +238,33 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(row("bobin")).toHaveTextContent("Bobin1, 3");
     for (const id of [1, 3]) await act(async () => { fireEvent.press(u.getByLabelText(`Bobin ${id}, seçili, çevrimiçi`)); });
     expect(row("bobin")).toHaveTextContent("Bobinseçilmedi");
+  });
+
+  it("SIRA (veri geç gelir): ilk durum gelmeden 'cihaz bulunamadı' denmez; gelince yazar", async () => {
+    mockSnap.stm = "warning";
+    mockHaveRealData = false;
+    const u = await open();
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    mockHaveRealData = true;
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-cihaz-yok")).toBeTruthy();
+  });
+
+  it.each(["automatic", "manual"])("KRİTİK SIRA (kablo çıkar, geri takılır; s. 164): %s sekmesinde neden düğmenin üstünde yazar, takılınca kalkar; düğmenin kilidi değişmez", async (sekme) => {
+    mockMemory.current = { sekme };
+    mockHasta = { id: "h9", name: "Tarçın" };
+    const u = await open();
+    if (sekme === "automatic") await press(u, "kontrol-hedef-0");
+    const id = sekme === "automatic" ? "kontrol-otomatik-baslat" : "kontrol-toplu-baslat";
+    const locked = u.getByTestId(id).props.accessibilityState?.disabled;
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
+    mockSnap.stm = "warning";
+    u.rerender(<ControlScreen />);
+    expect(u.getByTestId("kontrol-cihaz-yok")).toHaveTextContent("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
+    expect(u.getByTestId(id).props.accessibilityState?.disabled).toBe(locked);
+    mockSnap.stm = "online";
+    u.rerender(<ControlScreen />);
+    expect(u.queryByTestId("kontrol-cihaz-yok")).toBeNull();
   });
 
   it("KARŞIT: Manuel'de Başlat açık kalır; hasta yokken basınca uyarı ve hızlı seçim (UX-031 AYNEN)", async () => {
@@ -202,7 +311,7 @@ describe("Seans sürerken ve bitince", () => {
   it("Manuel'de satırların düzeni genişliğe uyar: telefonda katlı, gelişmiş kutulara yer yoksa iki sıra, genişte sütun", async () => {
     mockMemory.current = { sekme: "manual" };
     const narrow = { ...WIDE, width: 780 };
-    for (const [size, advanced, layout] of [[PHONE, false, "compact"], [narrow, false, "columns"], [narrow, true, "stacked"], [{ ...WIDE, width: 1700 }, true, "columns"]] as const) {
+    for (const [size, advanced, layout] of [[PHONE, false, "compact"], [narrow, false, "columns"], [narrow, true, "stacked"], [{ ...WIDE, width: 880, height: 600 }, false, "compact"], [{ ...WIDE, width: 1700 }, true, "columns"]] as const) {
       windowSize(size);
       const u = await open();
       if (advanced) await press(u, "kontrol-gelismis");

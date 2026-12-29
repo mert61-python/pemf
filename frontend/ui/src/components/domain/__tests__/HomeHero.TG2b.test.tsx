@@ -24,8 +24,9 @@ beforeEach(() => {
 });
 afterEach(() => windowSize.mockRestore());
 
-it("geniş: durum, başlık + açıklama, kabin yanda; panel pencereye göre uzar ama sınırlı", () => {
-  const minHeight = (u: View) => Math.max(...[...JSON.stringify(u.toJSON()).matchAll(/"minHeight":(\d+)/g)].map((m) => Number(m[1])));
+const minHeight = (u: View) => Math.max(...[...JSON.stringify(u.toJSON()).matchAll(/"minHeight":(\d+)/g)].map((m) => Number(m[1])));
+
+it("geniş: durum, başlık + açıklama, kabin yanda; panel pencerenin altına uzar, eninden uzun olmaz", () => {
   const u = render(hero());
   expect(u.getByRole("header").props.children).toBe("Yeni seans");
   expect(u.getByText("Hastayı kabine yerleştirin.")).toBeTruthy();
@@ -34,8 +35,42 @@ it("geniş: durum, başlık + açıklama, kabin yanda; panel pencereye göre uza
   expect(minHeight(u)).toBeGreaterThan(600);
   setWindow(1366, 500);
   expect(minHeight(render(hero()))).toBe(380);
-  setWindow(1920, 2400);
-  expect(minHeight(render(hero()))).toBe(760);
+  setWindow(1920, 1200);
+  const [tall, narrow] = [minHeight(render(hero())), (setWindow(1920, 2400), minHeight(render(hero())))];
+  expect(tall).toBeGreaterThan(900);
+  expect(narrow).toBeGreaterThan(tall);
+  expect(narrow).toBeLessThan(1180); // sol sütunun eni: 1920 − 232 menü − 2 × 24 kenar − 440 sağ sütun − 20 aralık
+});
+
+it("çok geniş ekranda (2560 × 1440, s. 169) panel ve kabin de büyür; dikey tablette panel içeriği kadar, liste ekranda kalır", () => {
+  setWindow(2560, 1440);
+  const large = render(hero());
+  expect(minHeight(large)).toBeGreaterThan(1100);
+  expect(style(large, "ana-kabin").maxWidth).toBe(837);
+  setWindow(820, 1180);
+  expect(minHeight(render(hero()))).toBe(380);
+});
+
+it("dar panelde (pencere 1000 px) yazı sütunu düğmenin adına yetecek kadar geniş kalır, kabin küçülür", () => {
+  setWindow(1000, 960);
+  const u = render(hero({ research: true }));
+  type Node = { parent: Node | null; props: { style?: unknown } };
+  const widths: number[] = [];
+  for (let n = u.getByRole("header") as unknown as Node | null; n; n = n.parent) {
+    const w = (StyleSheet.flatten(n.props.style as never) as { minWidth?: number } | undefined)?.minWidth;
+    if (w !== undefined) widths.push(w);
+  }
+  expect(Math.max(...widths)).toBeGreaterThanOrEqual(176); // simge + "AI Pro'yu aç" + kenar payları tek satırda ~ 160 px
+});
+
+it("telefonda ayrıntı açıkken düğme satırı paylaşır ama adının altına daralmaz; seans sürerken yeri de çizilmez", () => {
+  setWindow(320, 640);
+  const u = render(hero({ research: true, detailsOpen: true }));
+  const slots = (v: View) => [...JSON.stringify(v.toJSON()).matchAll(/"flex":1,"minWidth":([\d.]+)/g)].map((m) => Number(m[1]));
+  expect(slots(u)).toHaveLength(1);
+  expect(slots(u)[0]).toBeGreaterThanOrEqual(138);
+  expect(u.getByTestId("ana-ayrinti")).toBeTruthy();
+  expect(slots(render(hero({ start: undefined, detailsOpen: true })))).toEqual([]);
 });
 
 it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda da çizilir", () => {
@@ -45,6 +80,17 @@ it("telefonda alt alta, başlık yok: düğmenin yazısı yeter; yan telefonda d
   expect(u.getByTestId("ana-kabin")).toBeTruthy();
   setWindow(844, 390);
   expect(render(hero()).getByTestId("ana-yeni-seans")).toBeTruthy();
+});
+
+it("alçak pencerede (880 × 600) panel iki sütunun solundadır: kabin yazının altında ve küçük", () => {
+  setWindow(880, 600);
+  const u = render(hero());
+  expect(u.queryByRole("header")).toBeNull();
+  expect(style(u, "ana-kabin").maxWidth).toBe(300);
+  setWindow(880, 700);
+  const tall = render(hero());
+  expect(tall.getByRole("header").props.children).toBe("Yeni seans");
+  expect(style(tall, "ana-kabin").maxWidth).toBe(620);
 });
 
 it("araştırma: 'Yeni deney' ve AI Pro düğmesi", () => {

@@ -163,7 +163,8 @@ export function useSavedSettings(
   };
 
   const list = (
-    <Panel title={t("kontrol.sablon.baslik")} testID="kontrol-sablon">
+    // Telefonda başlıksız (tasarım s. 144): adı üstündeki sekmede yazar.
+    <Panel title={design.phone ? undefined : t("kontrol.sablon.baslik")} testID="kontrol-sablon">
       {seansSuruyor ? <Notice tone="warn" text={t("kontrol.sablon.seansVar")} testID="sablon-seans-var" /> : null}
       {hata !== null ? (
         <Notice tone="danger" live="polite" text={hataMetni(t, hata, azami)} testID="sablon-hata"
@@ -194,17 +195,19 @@ export function useSavedSettings(
               ) : (
                 <>
                   <View style={styles.itemRow}>
-                    <View style={styles.slot}><Star color={colors.textSecondary} size={design.control.icon} /></View>
+                    {design.phone ? null : <View style={styles.slot}><Star color={colors.textSecondary} size={design.control.icon} /></View>}
                     <View style={styles.itemText}>
                       <Text style={styles.name}>{s.ad}</Text>
                       {ayarSatirlari(t, s.ayar).map((satir) => <Text key={satir} style={styles.hint}>{satir}</Text>)}
                     </View>
-                    <Button variant="secondary" icon={<Upload />} label={t("kontrol.sablon.yukle")} accessibilityLabel={t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
-                      disabled={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
-                    <IconButton label={t("kontrol.sablon.dahaFazla", { ad: s.ad })} onPress={() => setAcikMenu(acikMenu === s.kimlik ? null : s.kimlik)}
-                      testID={`sablon-diger-${s.kimlik}`}>
-                      <EllipsisVertical color={colors.textSecondary} size={design.control.icon} />
-                    </IconButton>
+                    <View style={styles.itemActions}>
+                      <Button variant="secondary" icon={<Upload />} label={design.phone ? t("kontrol.sablon.yukleKisa") : t("kontrol.sablon.yukle")} accessibilityLabel={t("kontrol.sablon.yukleEtiketi", { ad: s.ad })}
+                        disabled={mesgul || seansSuruyor} onPress={() => void yukle(s)} testID={`sablon-yukle-${s.kimlik}`} />
+                      <IconButton label={t("kontrol.sablon.dahaFazla", { ad: s.ad })} onPress={() => setAcikMenu(acikMenu === s.kimlik ? null : s.kimlik)}
+                        testID={`sablon-diger-${s.kimlik}`}>
+                        <EllipsisVertical color={colors.textSecondary} size={design.control.icon} />
+                      </IconButton>
+                    </View>
                   </View>
                   {acikMenu === s.kimlik ? (
                     <View style={styles.buttons}>
@@ -269,6 +272,7 @@ const createStyles = (d: Design) =>
     item: { gap: d.space.md, paddingVertical: d.space.md },
     itemRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.md },
     itemText: { flex: 1, minWidth: 140, gap: 2 },
+    itemActions: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
     slot: { width: d.control.slot, height: d.control.slot, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: colors.surfaceSelected },
     name: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
     buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },

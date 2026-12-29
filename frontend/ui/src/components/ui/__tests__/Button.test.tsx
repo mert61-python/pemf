@@ -16,6 +16,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { render, fireEvent, act } from "@testing-library/react-native";
 import { Button } from "@/components/ui/Button";
+import { setWindow } from "@/components/domain/__tests__/windowSize";
 
 beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.useRealTimers(); });
@@ -81,10 +82,11 @@ it("titreşim reddedilse de eylem tetiklenir", async () => {
   expect(spy).toHaveBeenCalledTimes(1);
 });
 
-it("BG25: sığmayan etiket üç noktayla KESİLMEZ — ikinci satıra iner, ortalı", () => {
+it.each([[1, 2], [1.3, 2], [1.35, 3], [2, 3]])("BG25: sığmayan etiket üç noktayla KESİLMEZ — yazı %s katken en çok %s satır, ortalı", (fontScale, lines) => {
+  setWindow(360, 800, fontScale);
   const u = render(<Button label="Seçili analiz kayıtlarını kaydet" />);
   const yazi = u.getByText("Seçili analiz kayıtlarını kaydet");
-  expect(yazi.props.numberOfLines).toBe(2);
+  expect(yazi.props.numberOfLines).toBe(lines);
   expect(StyleSheet.flatten(yazi.props.style)).toMatchObject({ textAlign: "center", flexShrink: 1 });
 });
 

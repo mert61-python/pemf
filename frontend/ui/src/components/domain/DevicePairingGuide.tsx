@@ -1,28 +1,22 @@
 // Author: mertaygn, cglrgrkn
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Link2, MonitorSmartphone, RefreshCcw, ShieldAlert, Wifi, X } from "lucide-react-native";
+import { RefreshCw } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
+import { Notice } from "@/components/ui/Notice";
+import { TextField } from "@/components/ui/TextField";
 import { useToast } from "@/components/ui/ToastProvider";
 import { useLiveData } from "@/context/LiveDataContext";
 import { agTanisiYap, hazirlikSaatiniSifirla, taniMesaji, type AgTanisi } from "@/services/netDiag";
 import { cihazaBaglan, eslesmeMesaji, KOD_MAX_UZUNLUK } from "@/services/pairing";
-import { colors, radius, rf, rs, spacing } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_shell_inner_scroll_gate`) açılı TS genel türünü JSX açılışı sanıyordu. */
@@ -67,6 +61,7 @@ export function DevicePairingGuide({
   /** LE1 (Y329): "eslesmemis" → cihaz bulundu ama bu telefon eşleştirilmemiş; giriş metni bunu ve eylemi söyler. */
   neden?: "eslesmemis" | "change"; // DA-57 "change": bağlıyken başka cihaza geçiş — "bulunamadı" / "yeniden dene" yok, yalnız kod
 }) {
+  const s = useDesignStyles(createStyles);
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { reconnect, wsConnected: gorunenBaglanti, gercekWsConnected } = useLiveData();
@@ -210,30 +205,21 @@ export function DevicePairingGuide({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={() => (scanning ? setScanning(false) : onClose())}>
-      <KeyboardAvoidingView style={styles.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
-        <View style={[styles.sheet, { paddingBottom: bottomSpace }]}>
-          <View style={styles.header}>
-            <Link2 size={20} color={colors.primary} />
-            <Text style={styles.title}>{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
-            <Pressable
-              onPress={onClose}
-              style={styles.close}
-              accessibilityRole="button"
-              accessibilityLabel={t("ortak.kapat")}
-              hitSlop={10}
-            >
-              <X size={20} color={colors.textMuted} />
-            </Pressable>
+      <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
+        <View style={[s.sheet, { paddingBottom: bottomSpace }]}>
+          <View style={s.header}>
+            <Text style={s.title} accessibilityRole="header">{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
+            <CloseButton onPress={onClose} />
           </View>
 
           <ScrollView
             ref={kaydirRef}
-            contentContainerStyle={styles.body}
+            contentContainerStyle={s.body}
             keyboardShouldPersistTaps="handled"
             onLayout={kaydiriciYerlesti}
             testID="eslesme-rehberi-kaydirici"
           >
-            <Text style={styles.lead} testID="eslesme-rehberi-giris">
+            <Text style={s.lead} testID="eslesme-rehberi-giris">
               {eslesmemis ? (
                 t("ayarlar.eslestirmeRehberi.eslesmemis")
               ) : changing ? (
@@ -241,21 +227,13 @@ export function DevicePairingGuide({
               ) : hazirlaniyor ? (
                 t("ayarlar.eslestirmeRehberi.hazirlaniyor")
               ) : (
-                <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={styles.bold} /> }} />
+                <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={s.bold} /> }} />
               )}
             </Text>
 
             {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/netDiag). Tanı
                 "bilinmiyor" ise hiçbir şey gösterilmez: yanlış teşhis, teşhissizlikten kötüdür. */}
-            {taniKutusu && (
-              <View style={styles.tani} testID="tani-kutusu">
-                <ShieldAlert size={16} color={colors.warning} />
-                <View style={styles.taniIcerik}>
-                  <Text style={styles.taniBaslik}>{taniKutusu.baslik}</Text>
-                  <Text style={styles.taniMetin}>{taniKutusu.metin}</Text>
-                </View>
-              </View>
-            )}
+            {taniKutusu && <Notice tone="warn" title={taniKutusu.baslik} text={taniKutusu.metin} testID="tani-kutusu" />}
 
             {/* ⚠️ İKİ YOL DA BURADA. Şerit artık kullanıcının hangi durumda olduğunu TAHMİN
                 ETMİYOR (ilk tasarım "daha önce eşleşilmiş mi" diye bakıyordu ve o sinyal
@@ -263,59 +241,45 @@ export function DevicePairingGuide({
                 farklı ağ için kod girişi; kullanıcı hangisinin geçerli olduğunu kendisi bilir. */}
             {!eslesmemis && !changing && (
               <>
-                <View style={styles.hizli} testID="eslesme-rehberi-ayni-wifi">
-                  <Text style={styles.hizliBaslik}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
-                  <Text style={styles.hizliMetin}>
-                    {t("ayarlar.eslestirmeRehberi.gecici")}
-                  </Text>
+                <View style={s.group} testID="eslesme-rehberi-ayni-wifi">
+                  <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
+                  <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.gecici")}</Text>
                   <Button
                     label={t("ayarlar.eslestirmeRehberi.yenidenDene")}
                     variant="secondary"
+                    size="lg"
+                    block
                     onPress={() => {
                       reconnect();
                       onClose();
                     }}
-                    icon={<RefreshCcw size={16} color={colors.primary} />}
+                    icon={<RefreshCw />}
                   />
                 </View>
-
-                <View style={styles.ayirac} testID="eslesme-rehberi-ayirac">
-                  <View style={styles.ayiracCizgi} />
-                  <Text style={styles.ayiracMetin}>{t("ayarlar.eslestirmeRehberi.farkliAg")}</Text>
-                  <View style={styles.ayiracCizgi} />
-                </View>
+                <Divider text={t("ayarlar.eslestirmeRehberi.farkliAg")} testID="eslesme-rehberi-ayirac" />
               </>
             )}
 
-            <View style={styles.adim}>
-              <View style={styles.adimNo}>
-                <Text style={styles.adimNoText}>1</Text>
-              </View>
-              <View style={styles.adimIcerik}>
-                <Text style={styles.adimBaslik}>{t("ayarlar.eslestirmeRehberi.ekranaBakin")}</Text>
-                <Text style={styles.adimMetin}>
-                  <Trans i18nKey="ayarlar.eslestirmeRehberi.ekranAciklama" components={{ kalin: <Text style={styles.bold} /> }} />
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.adim}>
-              <View style={styles.adimNo}>
-                <Text style={styles.adimNoText}>2</Text>
-              </View>
-              <View style={styles.adimIcerik}>
-                <Text style={styles.adimBaslik}>{t("ayarlar.eslestirmeRehberi.kodGirin")}</Text>
+            <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ekranAciklama")}</Text>
+            {/* Karekodu yalnız telefon uygulaması okur; tarayıcıda yalnız kod kutusu durur. */}
+            {Platform.OS === "web" ? null : (
+              <>
                 <PairingQrScanner open={scanning} onOpenChange={setScanning} disabled={baglaniyor}
                   onCode={(code) => { setKod(code); void bagla(code); }} />
-                <TextInput
+                <Divider text={t("ayarlar.eslestirmeRehberi.yaDaElle")} />
+              </>
+            )}
+            {/* SHP-5: düğme kod kutusunun yanında / hemen altında (klavye itince kutuyla birlikte kalkar; ipucu sonra). */}
+            <View style={s.connect}>
+              <View style={s.field}>
+                <TextField
+                  label={t("ayarlar.eslestirmeRehberi.kodGirin")}
                   value={kod}
-                  onChangeText={(t) => setKod(t.toUpperCase())}
+                  onChangeText={(v) => setKod(v.toUpperCase())}
                   placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
-                  placeholderTextColor={colors.textMuted}
                   autoCapitalize="characters"
                   autoCorrect={false}
                   maxLength={64}
-                  style={styles.input}
                   accessibilityLabel={t("ayarlar.eslestirme.kod")}
                   onSubmitEditing={() => void bagla()}
                   returnKeyType="go"
@@ -328,31 +292,11 @@ export function DevicePairingGuide({
                   }}
                   testID="eslesme-rehberi-kod"
                 />
-                {/* SHP-5: düğme kod alanının HEMEN altında (klavye itince alanla birlikte kalkar; ipucu düğmeden sonra). */}
-                <Button
-                  label={baglaniyor ? t("ayarlar.eslestirmeRehberi.baglaniyor") : t("ayarlar.eslestirme.baglan")}
-                  onPress={() => void bagla()}
-                  disabled={baglaniyor || !kod.trim()}
-                  icon={baglaniyor ? <ActivityIndicator size="small" color={colors.white} /> : <Link2 size={16} color={colors.white} />}
-                />
-                <Text style={styles.ipucu}>
-                  {t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}
-                </Text>
               </View>
+              <Button label={t("ayarlar.eslestirme.baglan")} onPress={() => void bagla()} loading={baglaniyor} disabled={!kod.trim()} />
             </View>
-
-            <View style={styles.altBilgi}>
-              <Wifi size={14} color={colors.textMuted} />
-              <Text style={styles.altBilgiText}>
-                {t("ayarlar.eslestirmeRehberi.ayniWifiKodGerekmez")}
-              </Text>
-            </View>
-            <View style={styles.altBilgi}>
-              <MonitorSmartphone size={14} color={colors.textMuted} />
-              <Text style={styles.altBilgiText}>
-                {t("ayarlar.eslestirmeRehberi.birKezEslesme")}
-              </Text>
-            </View>
+            <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.ayniWifiKodGerekmez")}</Text>
+            {eslesmemis ? null : <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}</Text>}
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -362,83 +306,44 @@ export function DevicePairingGuide({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" },
-  sheet: {
-    backgroundColor: colors.panel,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    maxHeight: "88%",
-    borderTopWidth: 1,
-    borderColor: colors.border,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  title: { flex: 1, color: colors.text, fontSize: rf(18), fontWeight: "800" },
-  close: { padding: rs(4) },
-  body: { padding: spacing.lg, gap: spacing.md },
-  lead: { color: colors.textMuted, fontSize: rf(14), lineHeight: rf(21) },
-  bold: { color: colors.text, fontWeight: "800" },
-  adim: { flexDirection: "row", gap: spacing.md, alignItems: "flex-start" },
-  adimNo: {
-    width: rs(26),
-    height: rs(26),
-    borderRadius: rs(13),
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  adimNoText: { color: colors.primary, fontWeight: "800", fontSize: rf(13) },
-  adimIcerik: { flex: 1, gap: spacing.xs },
-  adimBaslik: { color: colors.text, fontSize: rf(15), fontWeight: "700" },
-  adimMetin: { color: colors.textMuted, fontSize: rf(13), lineHeight: rf(20) },
-  input: {
-    marginTop: spacing.xs,
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    color: colors.text,
-    paddingHorizontal: spacing.md,
-    paddingVertical: rs(12),
-    fontSize: rf(18),
-    letterSpacing: rs(2),
-  },
-  ipucu: { color: colors.textMuted, fontSize: rf(11) },
-  tani: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    alignItems: "flex-start",
-    backgroundColor: colors.warningSoft,
-    borderWidth: 1,
-    borderColor: colors.warning,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  taniIcerik: { flex: 1, gap: spacing.xs },
-  taniBaslik: { color: colors.text, fontSize: rf(14), fontWeight: "800" },
-  taniMetin: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  hizli: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  hizliBaslik: { color: colors.text, fontSize: rf(14), fontWeight: "700" },
-  hizliMetin: { color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-  ayirac: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  ayiracCizgi: { flex: 1, height: 1, backgroundColor: colors.border },
-  ayiracMetin: { color: colors.textSubtle, fontSize: rf(11) },
-  altBilgi: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
-  altBilgiText: { flex: 1, color: colors.textMuted, fontSize: rf(12), lineHeight: rf(18) },
-});
+/** İki seçeneği ayıran yazılı çizgi. */
+function Divider({ text, testID }: { text: string; testID?: string }) {
+  const s = useDesignStyles(createStyles);
+  return (
+    <View style={s.divider} testID={testID}>
+      <View style={s.rule} />
+      <Text style={s.dividerText}>{text}</Text>
+      <View style={s.rule} />
+    </View>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: "flex-end", alignItems: "center" },
+    sheet: {
+      width: "100%",
+      maxWidth: d.layout.dialog,
+      maxHeight: "88%",
+      backgroundColor: colors.surface,
+      borderColor: colors.line,
+      borderWidth: 1,
+      borderBottomWidth: 0,
+      borderTopLeftRadius: radius.panel,
+      borderTopRightRadius: radius.panel,
+    },
+    header: { flexDirection: "row", alignItems: "center", gap: d.space.md, paddingTop: d.space.sm, paddingHorizontal: d.layout.pad },
+    title: { flex: 1, color: colors.text, fontSize: d.type.section, fontWeight: "600" },
+    body: { padding: d.layout.pad, gap: d.space.md },
+    lead: { color: colors.textSecondary, fontSize: d.type.body, lineHeight: Math.round(d.type.body * 1.45) },
+    bold: { color: colors.text, fontWeight: "600" },
+    step: { color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    note: { color: colors.textSecondary, fontSize: d.type.small },
+    group: { gap: d.space.sm },
+    divider: { flexDirection: "row", alignItems: "center", gap: d.space.md },
+    rule: { flex: 1, height: 1, backgroundColor: colors.line },
+    dividerText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },
+    // Dar ekranda ya da büyük yazıda düğme kutunun altına iner.
+    connect: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: d.space.sm },
+    field: { flexGrow: 1, flexBasis: d.control.min * 4, minWidth: 0 },
+  });

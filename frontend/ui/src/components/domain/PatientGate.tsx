@@ -298,7 +298,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
     const kisa = soft && d.phone && !yalnizEkle && !karsilama;
     const pickerBelow = soft && pickerInContent && !seansSuruyor;
     const ekle = (
-      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={S.ekle} onPress={hastalaraGit} testID="kapi-ekle"
+      <Button variant={yalnizEkle ? "primary" : "secondary"} icon={<Plus />} label={d.phone && !yalnizEkle ? t("hasta.kapi.ekleKisa") : S.ekle} onPress={hastalaraGit} testID="kapi-ekle"
         accessibilityLabel={t("hasta.kapi.sekmeyeGit", { ekle: S.ekle, menu: hastalarMenuAdi(t, !isExpert && !isResearcher, isResearcher) })} />
     );
     const kart = (
@@ -321,9 +321,11 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
             </View>
           </View>
           {acik ? null : (
-            <View style={s.actions}>
-              {kisa ? null : ekle}
-              {yalnizEkle ? null : <Button icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
+            // Telefonda asıl düğme önde ve geniş, "Ekle" kısa (tasarım s. 153); bilgisayarda asıl düğme en sağda (s. 167).
+            <View style={[s.actions, d.phone && !kisa && s.actionsPhone]}>
+              {kisa || d.phone ? null : ekle}
+              {yalnizEkle ? null : <Button grow={d.phone && !kisa} icon={<Search />} label={S.secKisa} onPress={() => setAcik(true)} />}
+              {!kisa && d.phone ? ekle : null}
             </View>
           )}
         </View>
@@ -384,7 +386,8 @@ const createStyles = (d: Design) =>
     gateHint: { color: colors.textSecondary, fontSize: d.type.small },
     steps: { gap: 2 },
     selectedName: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm, maxWidth: "100%" },
+    actionsPhone: { width: "100%", flexWrap: "nowrap" },
     picker: {
       gap: d.space.md,
       padding: d.space.md,

@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -10,7 +10,7 @@ import { colors, radius } from "@/theme/tokens";
 export interface TabItem<K extends string> {
   key: K;
   label: string;
-  /** Telefonda simgenin altında yazan kısa ad; sesli okumada her zaman `label`. Verilirse telefonda sekmeler tek sıraya iner. */
+  /** Telefonda simgenin altında, dar pencerede yanında yazan kısa ad; sesli okumada her zaman `label`. Verilirse sekmeler tek sırada kalır. */
   shortLabel?: string;
   icon?: ReactNode;
   /** Sesli okumada etiketten farklı ad; verilmezse etiket. */
@@ -21,6 +21,8 @@ export interface TabItem<K extends string> {
 
 /** Simge üstte sekmenin, yazı büyütülmemişken en dar eni. */
 const STACKED_TAB_MIN = 64;
+/** Bir harfin yazı boyuna oranı: adların tek sıraya sığıp sığmadığı çizmeden kestirilir. */
+const LETTER = 0.55;
 
 /** Ekran içi sekme (Hazır ayar · Manuel · AI Pro). Sığmayan sekme ikinci satıra iner; adı kesilmez, yana kaydırılmaz. */
 export function Tabs<K extends string>({ items, value, onChange, label: barLabel, keepFocus, testID }: {
@@ -37,14 +39,18 @@ export function Tabs<K extends string>({ items, value, onChange, label: barLabel
   const d = useDesign();
   const { fontScale } = useWindowDimensions();
   const { contentWidth } = useResponsive();
-  const stacked = d.phone && items.some((i) => i.shortLabel);
+  const [width, setWidth] = useState(0);
+  const fits = (names: string[]) => width === 0
+    || names.reduce((sum, n) => sum + n.length * d.type.body * LETTER * fontScale + s.icon.width + s.tab.gap + 2 * s.tab.paddingHorizontal + d.space.xs, 0) <= width;
+  const stacked = items.some((i) => i.shortLabel) && (d.phone || !fits(items.map((i) => i.shortLabel ?? i.label)));
+  const short = stacked || !fits(items.map((i) => i.label));
   const oneRow = STACKED_TAB_MIN * fontScale * items.length + d.space.xl <= contentWidth;
   const selectedTab = useRef<View>(null);
   useEffect(() => {
     if (Platform.OS === "web" && keepFocus && document.activeElement === document.body) selectedTab.current?.focus();
   }, [keepFocus]);
   return (
-    <View style={s.bar} accessibilityRole="tablist" accessibilityLabel={barLabel} testID={testID}>
+    <View style={s.bar} accessibilityRole="tablist" accessibilityLabel={barLabel} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} testID={testID}>
       {items.map(({ key, label, shortLabel, icon, disabled, accessibilityLabel = label, testID: id }) => {
         const selected = key === value;
         return (
@@ -60,7 +66,7 @@ export function Tabs<K extends string>({ items, value, onChange, label: barLabel
             testID={id}
           >
             {icon ? tintIcon(icon, selected ? colors.accent : colors.textSecondary, s.icon.width) : null}
-            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(stacked && shortLabel) || label}</Text>
+            <Text style={[s.label, stacked && s.shortLabel, selected && s.labelSelected, disabled && s.labelDisabled]}>{(short && shortLabel) || label}</Text>
           </Pressable>
         );
       })}
@@ -73,6 +79,7 @@ const createStyles = (d: Design) =>
     bar: {
       flexDirection: "row",
       flexWrap: "wrap",
+      maxWidth: "100%", // sarılan satırdaki çubuk kabından taşmaz, sekmesi alta iner
       gap: d.space.xs,
       padding: d.space.xs,
       borderWidth: 1,
@@ -89,7 +96,7 @@ const createStyles = (d: Design) =>
       minWidth: d.control.min,
       maxWidth: "100%",
       minHeight: d.control.min,
-      paddingHorizontal: d.space.md,
+      paddingHorizontal: d.phone ? d.space.sm : d.space.md,
       paddingVertical: d.space.xs,
       borderRadius: radius.control,
     },

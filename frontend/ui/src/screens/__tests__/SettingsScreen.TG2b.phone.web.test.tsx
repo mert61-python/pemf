@@ -38,7 +38,7 @@ import { serviceConfig } from "@/services/config";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 import { Sahne } from "../../context/__tests__/operatorRig";
-import { AltSayfaKabugu, bilgisayarPenceresi, telefonPenceresi } from "./settingsRig";
+import { AltSayfaKabugu, bilgisayarPenceresi, telefonPenceresi, yanTelefonPenceresi } from "./settingsRig";
 import PENDING from "./__fixtures__/retentionUnapprovedWait.F235.json";
 
 const LIVE = { reconnect: jest.fn(), wsConnected: true, connectionQuality: "live", haveRealData: true, snapshot: { stm: "online", stmUyum: { uyumlu: true, surum: "2.7" }, system: { deviceId: "cihaz-1" } } };
@@ -95,6 +95,19 @@ it("KRİTİK: her satır bölümün adını ve şu anki değerini söyler; değe
     "Servis (kurulumu yapan)",
   ]);
   expect(byId("ayar-bolumu-hesap")).toBeNull();
+});
+
+it("telefon yan çevrilince liste ikiye ayrılır (s. 162), sıra ve satırlar aynı kalır; bölüm yine kendi sayfasında açılır", async () => {
+  const groups = () => Array.from(byId("ayar-bolum-listesi")!.children)
+    .map((g) => Array.from(g.querySelectorAll('[data-testid^="ayar-bolum-"]')).map((e) => e.getAttribute("data-testid")));
+  await open();
+  const [all, ...rest] = groups();
+  expect([all.length, rest]).toEqual([expect.any(Number), []]);
+  yanTelefonPenceresi();
+  await redraw();
+  expect(groups()).toEqual([all.slice(0, Math.ceil(all.length / 2)), all.slice(Math.ceil(all.length / 2))]);
+  await s.testIdTikla("ayar-bolum-hakkinda");
+  expect([byId("ayar-bolum-listesi"), byId("ayar-bolumu-hakkinda")]).toEqual([null, expect.anything()]);
 });
 
 it("bilinmeyen değer uydurulmaz: ad yoksa e-posta, o da yoksa yalnız bölüm adı; sürüm bilinmiyorsa yazılmaz", async () => {
@@ -228,4 +241,18 @@ it("telefon çevrilip geniş yerleşime geçince: yanda hep duran bölüm sekme 
   telefonPenceresi();
   await redraw();
   expect(byId("kabuk-geri")?.getAttribute("data-ad")).toBe("Hakkında");
+});
+
+it("servis sayfasının başlığı kısadır; yedekte asıl düğme telefonda üstte, bilgisayarda sağdadır", async () => {
+  await open();
+  await s.testIdTikla("ayar-bolum-servis");
+  expect(byId("kabuk-geri")?.getAttribute("data-ad")).toBe("Servis");
+  await s.testIdTikla("kabuk-geri");
+  await s.testIdTikla("ayar-bolum-yedek");
+  const order = () => Array.from(document.querySelectorAll('[data-testid="veri-tasima-ac"], [data-testid="veri-tasima-disa"]')).map((e) => e.getAttribute("data-testid"));
+  expect(order()).toEqual(["veri-tasima-disa", "veri-tasima-ac"]);
+  bilgisayarPenceresi();
+  await redraw();
+  await s.testIdTikla("ayar-bolum-yedek");
+  expect(order()).toEqual(["veri-tasima-ac", "veri-tasima-disa"]);
 });

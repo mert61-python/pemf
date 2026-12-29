@@ -59,6 +59,7 @@
     "hesapKlinik": "Account and clinic",
     "hesapKurum": "Account and institution",
     "servis": "Service (installer)",
+    "servisKisa": "Service",
     "telefonlar": "Phones",
     "yedek": "Backup and data retention"
   },
@@ -109,7 +110,7 @@
   },
   "eslestirme": {
     "ayrinti": "Details: device ID",
-    "baglan": "Connect to Device",
+    "baglan": "Connect",
     "baglaniyor": "Connecting...",
     "baslik": "Connect a phone",
     "cihazKimligi": "Device ID",
@@ -147,15 +148,12 @@
   "eslestirmeRehberi": {
     "ayniWifi": "Are you on the same Wi-Fi?",
     "ayniWifiKodGerekmez": "On the same Wi-Fi the code is also needed once, on the first connection; after that the app finds the device by itself.",
-    "baglaniyor": "Connecting…",
     "baskaCihaz": "Connect to another device",
     "baskaCihazGiris": "Enter the code shown on the screen of the device you want to switch to. Your current connection stays until the new device accepts.",
     "baslik": "Connect to the device",
-    "birKezEslesme": "Once paired, this screen won't appear again — the app connects automatically on later launches.",
     "bulunamadi": "Device not found. This is normal if your phone is <kalin>not on the same Wi-Fi as the device</kalin> (mobile data or another network).",
-    "ekranAciklama": "In the PEMF Vet app, the <kalin>8-character pairing code</kalin> appears under <kalin>Settings → Phones → Connect a phone</kalin>.",
-    "ekranaBakin": "Check the device screen",
-    "eslesmemis": "This device is not paired — enter the pairing code shown on the device screen below. It is needed once on the same Wi-Fi too; EMERGENCY STOP works without pairing.",
+    "ekranAciklama": "On the computer, open Settings → Phones",
+    "eslesmemis": "Connect once; after that the phone finds the device by itself. EMERGENCY STOP works without pairing too.",
     "farkliAg": "if you're on a different network",
     "gecici": "If the connection dropped briefly, searching again is enough — no code needed.",
     "hazirlaniyor": "The device is getting ready… If the computer was just turned on, PEMF will be ready within a few minutes; the phone finds the device by itself.",
@@ -166,6 +164,7 @@
     "kimlikIpucu": "You can also paste the device ID instead of the code (longer than {{max}} characters).",
     "kodGirin": "Enter the code here",
     "kodOrnek": "E.G.: A3F9K2MP",
+    "yaDaElle": "or type the code",
     "yenidenDene": "Try Again"
   },
   "gelistiriciModulleri": {

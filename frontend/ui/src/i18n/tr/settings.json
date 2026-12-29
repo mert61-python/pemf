@@ -59,6 +59,7 @@
     "hesapKlinik": "Hesap ve klinik",
     "hesapKurum": "Hesap ve kurum",
     "servis": "Servis (kurulumu yapan)",
+    "servisKisa": "Servis",
     "telefonlar": "Telefonlar",
     "yedek": "Yedek ve veri saklama"
   },
@@ -109,7 +110,7 @@
   },
   "eslestirme": {
     "ayrinti": "Ayrıntı: cihaz kimliği",
-    "baglan": "Cihaza Bağlan",
+    "baglan": "Bağlan",
     "baglaniyor": "Bağlanıyor...",
     "baslik": "Telefonu bağla",
     "cihazKimligi": "Cihaz kimliği",
@@ -147,15 +148,12 @@
   "eslestirmeRehberi": {
     "ayniWifi": "Aynı Wi-Fi'de misiniz?",
     "ayniWifiKodGerekmez": "Aynı Wi-Fi'de de ilk bağlantıda bir kez kod gerekir; sonra uygulama cihazı kendi bulur.",
-    "baglaniyor": "Bağlanıyor…",
     "baskaCihaz": "Başka cihaza bağlan",
     "baskaCihazGiris": "Geçmek istediğiniz cihazın ekranındaki kodu girin. Yeni cihaz kabul edene kadar şimdiki bağlantınız değişmez.",
     "baslik": "Cihaza bağlanın",
-    "birKezEslesme": "Bir kez eşleştikten sonra bu ekran bir daha çıkmaz — sonraki açılışlarda otomatik bağlanır.",
     "bulunamadi": "Cihaz bulunamadı. Telefonunuz cihazla <kalin>aynı Wi-Fi'de değilse</kalin> (mobil veri ya da başka bir ağ) bu normaldir.",
-    "ekranAciklama": "PEMF Vet uygulamasında <kalin>Ayarlar → Telefonlar → Telefonu bağla</kalin> altında <kalin>8 karakterlik eşleştirme kodu</kalin> yazar.",
-    "ekranaBakin": "Cihazın ekranına bakın",
-    "eslesmemis": "Bu cihaz eşleştirilmemiş — cihaz ekranındaki eşleştirme kodunu aşağıya girin. Aynı Wi-Fi'de de bir kez gerekir; ACİL DURDUR eşleştirmesiz de çalışır.",
+    "ekranAciklama": "Bilgisayarda Ayarlar → Telefonlar'ı açın",
+    "eslesmemis": "Bir kez bağlayın; sonraki açılışlarda telefon cihazı kendi bulur. ACİL DURDUR eşleşmeden de çalışır.",
     "farkliAg": "farklı ağdaysanız",
     "gecici": "Bağlantı geçici koptuysa yeniden aramak yeterlidir — kod gerekmez.",
     "hazirlaniyor": "Cihaz hazırlanıyor… Bilgisayar yeni açıldıysa PEMF birkaç dakika içinde hazır olur; telefon cihazı kendiliğinden bulur.",
@@ -166,6 +164,7 @@
     "kimlikIpucu": "Kod yerine cihaz kimliğini de yapıştırabilirsiniz ({{max}} karakterden uzun).",
     "kodGirin": "Kodu buraya girin",
     "kodOrnek": "ÖRN: A3F9K2MP",
+    "yaDaElle": "ya da kodu elle yazın",
     "yenidenDene": "Yeniden Dene"
   },
   "gelistiriciModulleri": {

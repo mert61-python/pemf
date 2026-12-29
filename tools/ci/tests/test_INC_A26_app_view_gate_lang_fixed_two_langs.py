@@ -35,7 +35,8 @@ def _modul():
 
 
 def _giris(dil: str) -> dict:
-    return json.loads((KATALOG / dil / "login.json").read_text(encoding="utf-8"))
+    g = json.loads((KATALOG / dil / "login.json").read_text(encoding="utf-8"))
+    return {**g, "kayitOl": g["gecis"]["kayitOl"]}  # kayda geçiş bağlantısı (onaylı tasarım s. 128)
 
 
 def _uygulama(m) -> dict:
@@ -81,8 +82,8 @@ def test_KRITIK_kritik_ve_hazirlik_metinleri_KATALOGDAN_o_dilde_eslesir():
         )
         gonder = kayit["kritik"][0]
         assert gonder.get("son") is True
-        for anahtar in ("kayitOl", "hesapOlustur"):
-            assert re.search(gonder["metin"], g[anahtar]), f"{dil}: kayıt gönder {gonder['metin']!r} ↛ {g[anahtar]!r}"
+        assert re.search(gonder["metin"], g["hesapOlustur"]), f"{dil}: kayıt gönder {gonder['metin']!r}"
+        assert not re.search(gonder["metin"], g["kayitOl"]), f"{dil}: geçiş bağlantısı gönder düğmesi sayılıyor"
 
 
 def test_KRITIK_TR_durumlarinin_adlari_ve_kritik_adlari_DEGISMEDI_bilinen_anahtarlar_korunur():

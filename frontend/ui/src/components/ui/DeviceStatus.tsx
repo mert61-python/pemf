@@ -21,7 +21,7 @@ export function useDeviceState(): DeviceState {
   const { connectionQuality, haveRealData, snapshot } = useLiveData();
   if (connectionQuality === "offline") return "offline";
   const donanim = donanimRozetDurumu(snapshot);
-  if (cihazYok({ wsConnected: true, donanim, veriGeldi: haveRealData })) return "missing";
+  if (cihazYok({ wsConnected: true, donanim, kart: snapshot.stm, veriGeldi: haveRealData })) return "missing";
   if (haveRealData === false) return "waiting";
   return donanim === "error" || donanim === "warning" ? "attention" : "connected";
 }

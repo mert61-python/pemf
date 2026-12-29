@@ -212,11 +212,11 @@ describe("Y578 · HEKIM — geniş ekranda hekim / e-posta çipi BAŞLIKTA mı (
 describe("INC-A-79 · KARTLAR — Ana Ekran'da \"Ayrıntı\" açıkken iki kart kutusu kesişiyor mu", () => {
   const KART = '{"borderTopWidth":"1px","borderTopLeftRadius":"16px"}';
   /** `is` alt kenarı 440; ölçü kartı `ust`ten başlar (hata: 332 → 108 px biniyor). */
-  const sayfa = (ust: number, { is = true, olcu = true, dis = "" } = {}) => `<div>
+  const sayfa = (ust: number, { is = true, olcu = true, dis = "" } = {}) => `<div data-testid="ana-ekran">
     <div data-testid="ana-cihaz-durumu" data-kutu="16,60,328,44"><span data-kutu="16,68,90,24" data-stil='{"borderTopWidth":"1px","borderTopLeftRadius":"12px"}'>CANLI</span></div>
     ${is ? `<div data-kutu="16,120,328,320"><div data-kutu="16,120,328,120" data-stil='${KART}'>Yeni seans<div role="button" data-testid="ana-yeni-seans" data-kutu="32,170,296,52" data-stil='${KART}'>Yeni seans</div></div>
       <div data-kutu="16,256,328,184" data-stil='${KART}'>Son hastalar</div></div>` : ""}
-    ${olcu ? `<div data-testid="ana-olcumler" data-kutu="16,${ust},328,112"><div data-kutu="16,${ust},328,112" data-stil='${KART}'>Aktif Frekans</div></div>` : ""}
+    ${olcu ? `<div data-testid="ana-ayrinti-icerik" data-kutu="16,${ust},328,112"><div data-kutu="16,${ust},328,112" data-stil='${KART}'>Aktif Frekans<div data-testid="coil-table" data-kutu="24,${ust + 40},312,64"></div></div></div>` : ""}
     </div>${dis}`;
 
   it("KRİTİK: ölçü kartı iş kartının üstüne biniyor → çift adıyla; kartın İÇİNDEKİ düğme ve rozet kart sayılmaz", () => {

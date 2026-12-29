@@ -53,7 +53,7 @@ jest.mock("react-native-zeroconf", () => ({
 }));
 
 import React from "react";
-import { Alert, Platform } from "react-native";
+import { Alert, Platform, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
@@ -451,6 +451,20 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     await waitFor(() => expect(mockUpdateUser).toHaveBeenCalledTimes(1));
     expect(mockUpdateUser.mock.calls[0][0]).toEqual({ data: { address: "" } });
+  });
+
+  test("alanlar ikişer dizilir (tasarım s. 65); açık adres tam en; 240 px'ten dar kalacaksa tek sıra", async () => {
+    mockOturum.session = { email: "ayse@klinik.com", profile: { ...PROFIL } };
+    const u = await ciz();
+    fireEvent.press(u.getByLabelText(t("ayarlar.hesap.duzenleEtiketi")));
+    const yer = (alan: string) => {
+      let oge = u.getByLabelText(t(`ayarlar.hesap.${alan}`)).parent;
+      while (oge && !StyleSheet.flatten(oge.props.style)?.flexBasis) oge = oge.parent;
+      const { flexBasis, minWidth } = StyleSheet.flatten(oge?.props.style);
+      return [flexBasis, minWidth];
+    };
+    expect(["ad", "soyad", "unvan", "telefon", "klinik", "sehirIl", "ilce"].map(yer)).toEqual(Array(7).fill(["45%", 240]));
+    expect(yer("adres")).toEqual(["100%", 240]);
   });
 
   test("VETERİNER: form tüm alanlarla dolar; düzenlenenler Supabase'e gider, gizli araştırma alanları AYNEN kalır; başarı → form kapanır", async () => {

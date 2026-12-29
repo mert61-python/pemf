@@ -36,6 +36,8 @@ const CARDS_IN_ROW_MIN = 900;
 /** Pencerenin kartlar dışında kalan payı: üst çubuk, başlık, alt şerit, ACİL DURDUR. */
 const AROUND_CARDS = 560;
 const CARD_HEIGHT = { min: 220, max: 400 };
+/** Simge + ad + dört satır açıklama + "Aç": kartın bundan artan boyu simgenin altına gider. */
+const CARD_CONTENT = 345;
 
 interface Profile { mode: Exclude<UserMode, null>; icon: ReactNode; name: string; text: string; shortText: string; label: string; hint: string }
 
@@ -115,7 +117,7 @@ export function WelcomeScreen() {
                 accessibilityLabel={p.label}
                 accessibilityHint={p.hint}
               >
-                <View style={inRow ? s.iconAbove : null}>{tintIcon(p.icon, colors.accent, (inRow ? s.iconAbove : s.iconBeside).width)}</View>
+                <View style={inRow ? [s.iconAbove, { marginBottom: s.iconAbove.marginBottom + Math.max(0, cardHeight - CARD_CONTENT) }] : null}>{tintIcon(p.icon, colors.accent, (inRow ? s.iconAbove : s.iconBeside).width)}</View>
                 <View style={inRow ? s.cardText : s.cardTextStacked}>
                   <Text style={inRow ? s.cardTitle : s.cardTitleStacked}>{p.name}</Text>
                   <Text style={inRow ? s.cardBody : s.cardBodyStacked}>{inRow ? p.text : p.shortText}</Text>
@@ -166,12 +168,13 @@ const createStyles = (d: Design) =>
     cardStacked: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", flexDirection: "row", alignItems: "center", gap: d.space.md + 2, padding: d.space.lg, minHeight: d.space.xxl * 4 },
     iconAbove: { width: d.space.xxl * 2, marginBottom: d.space.xl },
     iconBeside: { width: d.space.xxl + d.space.xs + 2 },
-    cardText: { flexGrow: 1, justifyContent: "flex-end", gap: d.space.md + 2 },
+    // Adlar aynı hizada başlar (açıklama kaç satır olursa olsun), "Aç" kartın dibindedir.
+    cardText: { flexGrow: 1, gap: d.space.md + 2 },
     cardTextStacked: { flex: 1, minWidth: 0, gap: d.space.xs },
     cardTitle: { color: colors.text, fontSize: d.type.screen + 2, fontWeight: "700", letterSpacing: -0.3 },
     cardTitleStacked: { color: colors.text, fontSize: d.type.section, fontWeight: "700" },
     cardBody: { color: colors.textSecondary, fontSize: d.type.row, lineHeight: Math.round(d.type.row * 1.5) },
     cardBodyStacked: { color: colors.textSecondary, fontSize: d.type.body },
-    open: { flexDirection: "row", alignItems: "center", gap: d.space.sm, marginTop: d.space.xs + 2 },
+    open: { flexDirection: "row", alignItems: "center", gap: d.space.sm, marginTop: "auto", paddingTop: d.space.xs + 2 },
     openText: { color: colors.accent, fontSize: d.type.row, fontWeight: "600" },
   });

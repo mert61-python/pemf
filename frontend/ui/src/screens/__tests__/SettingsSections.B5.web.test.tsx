@@ -105,6 +105,17 @@ describe("B5 — bölümlü Ayarlar (ekran)", () => {
     expect(liste()).not.toContain("Cihaz bağlantısı");
   });
 
+  it("simgesi de adını söyler: 'Telefonlar' telefon, 'Cihaz bağlantısı' bağ çizimi", async () => {
+    const telefonCizimi = () => /<\w*rect/i.test(document.querySelector(`[data-testid="ayar-bolum-baglanti"]`)?.innerHTML ?? ""); // telefonun gövdesi
+    await ekran();
+    expect(telefonCizimi()).toBe(false);
+    await s.sok();
+    s = new Sahne();
+    mockYerel = true;
+    await ekran();
+    expect(telefonCizimi()).toBe(true);
+  });
+
   it("derin bağlantı: `baslangicBolumu` o bölümü açar", async () => {
     await ekran({ baslangicBolumu: "yedek" });
     expect(bolumu()).toBe("ayar-bolumu-yedek");

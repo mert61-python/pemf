@@ -34,3 +34,8 @@ it("dil değişimi aboneliği kurulamazsa kanca çökmez ve dili döndürür; s�
   expect(["tr", "en"]).toContain(h.result.current);
   expect(() => h.unmount()).not.toThrow();
 });
+
+it("katalogda da yedekte de olmayan anahtar → iki dilli ACİL DURDUR yazısı (boş düğme kalmaz)", () => {
+  jest.spyOn(i18n, "exists").mockReturnValue(false);
+  expect(kritikMetin("guvenlik.olmayanAnahtar" as never)).toBe("ACİL DURDUR / EMERGENCY STOP");
+});

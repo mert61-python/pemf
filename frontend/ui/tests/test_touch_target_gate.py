@@ -76,8 +76,8 @@ _PF = _KOK / "frontend" / "ui" / "src"
 # 2026-12-28 (TG2b): 43 → 40. Seans ekranı ortak parçalarda (sekmeler, hedef düğmeleri, bobin satırları, kayıtlı ayarlar).
 # 2026-12-28 (TG2c + TG2b birleşik): 20 → 13. Giriş, kayıt, sensör ve simülasyon ekranları da ortak parçalarda.
 # 2026-12-28 (TG2e): Hastalar ve Geçmiş (seans + yapay zekâ) ortak parçalarda (`Button` / `ListRow` / `Tabs`, taban 44): kendi dalında 61 → 55.
-# 2026-12-29 (DB2B, dallar birleşik): 13 → 7.
-KALAN_IHLAL = 7
+# 2026-12-29 (DB2B, dallar birleşik): 13 → 7, kabuk dalının sonuyla 4.
+KALAN_IHLAL = 4
 # Gerekçeli muafiyetler (perde/kart gibi dokunuş yutucular): `ScrollableModalCard`, `ActionMenu` ve kabuk menülerinin kartı `MenuPopup` (ikişer).
 MUAF_SAYISI = 6
 

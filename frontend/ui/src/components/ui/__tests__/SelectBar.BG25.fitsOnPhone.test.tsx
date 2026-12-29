@@ -21,7 +21,7 @@ it("KRİTİK: düğme satırı kabına sığar ve sarar; silme etiketi tek satı
   const onSil = jest.fn();
   const u = ciz(60, onSil);
   const yazi = u.getByText("Seçili Hastaları Sil (60)");
-  expect(yazi.props.numberOfLines).toBe(2); // `Button`: sığmayan etiket ikinci satıra iner
+  expect(yazi.props.numberOfLines).toBe(3); // `Button`: sığmayan etiket alt satıra iner (jest'te yazı 2,0 kat)
   const satir = u.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown } }) => typeof n.type === "string" && stil(n).flexWrap === "wrap" && stil(n).maxWidth === "100%");
   expect(satir).toHaveLength(1);
   expect(stil(satir[0])).toMatchObject({ flexDirection: "row", flexShrink: 1 });

@@ -44,6 +44,7 @@ jest.mock("expo-audio", () => ({
 }));
 
 import React from "react";
+import { Dimensions, StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 
@@ -87,6 +88,21 @@ describe("UX-027 — Segmentasyon 'Gelişmiş' altında katlı", () => {
     fireEvent.press(u.getByTestId(GELISMIS));
     expect(u.queryAllByLabelText("Segmentasyon")).toHaveLength(0);
     expect(u.queryByText(/organ analizinin içinde/)).toBeNull();
+  });
+
+  it.each([[360, "column", "nowrap"], [1440, "row", "wrap"]])("%i px: telefonda kart ekranın eninde kalır (sarma açıkken uzun sözcük onu genişletiyordu)", (width, flexDirection, flexWrap) => {
+    const old = Dimensions.get("window");
+    act(() => Dimensions.set({ window: { ...old, width, height: 900 } }));
+    try {
+      const u = render(<AiHubScreen />);
+      fireEvent.press(u.getByTestId(GELISMIS));
+      let n = u.getByText(/organ analizinin içinde zaten kendiliğinden çalışır/).parent;
+      while (n && !StyleSheet.flatten(n.props.style)?.flexDirection) n = n.parent;
+      expect(StyleSheet.flatten(n!.props.style)).toMatchObject({ flexDirection, flexWrap });
+      u.unmount();
+    } finally {
+      act(() => Dimensions.set({ window: old }));
+    }
   });
 
   it("araştırma profilinde gelişmiş modül yok → düğme de yok", () => {

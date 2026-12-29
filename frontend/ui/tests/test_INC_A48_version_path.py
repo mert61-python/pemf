@@ -43,13 +43,15 @@ def test_telefonda_aranan_uygulama_adi_listedeki_adla_ayni():
 
 def test_backend_surum_yolu_koddaki_yerle_ayni():
     md = _oku(MD)
-    assert "Ana Ekran → Ayrıntı ▸ → Sistem Bilgileri → Yazılım Sürümü" in md
+    ayrinti = json.loads(_oku(UI / "i18n" / "tr" / "home.json"))["cihaz"]["ayrintiGoster"]
+    assert ayrinti.startswith("Ayrıntı")
+    for metin in (md, _oku(HTML)):  # düğmenin adı katalogdan: ekrandaki ad değişirse liste de değişir
+        assert f"Ana Ekran → {ayrinti} → Sistem Bilgileri → Yazılım Sürümü" in metin
     katalog = json.loads(_oku(UI / "i18n" / "tr" / "settings.json"))["sistemBilgi"]
     assert katalog["yazilimSurumu"] == "Yazılım Sürümü"
     assert "Sistem Bilgileri" in katalog["baslik"]
     assert 't("ayarlar.sistemBilgi.yazilimSurumu")' in _oku(UI / "components" / "domain" / "SystemInfoPanel.tsx")
     assert "<SystemInfoPanel />" in _oku(UI / "screens" / "DashboardScreen.tsx")
-    assert json.loads(_oku(UI / "i18n" / "tr" / "home.json"))["cihaz"]["ayrintiGoster"].startswith("Ayrıntı")
 
 
 def test_apk_surumu_uygulamada_gosterilmiyorsa_telefonun_ayarlari():

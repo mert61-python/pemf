@@ -211,6 +211,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       onChangeText={edit(setEmail)}
       placeholder={t("giris.ornek.eposta")}
       error={errors.email}
+      invalid={!!errors.email || (!isRegister && !!password && !!errors.password)} // e-posta ile şifre uyuşmadı: hangisinin yanlış olduğu bilinmez
       hint={academic ? t("giris.arastirmaIpucu") : undefined}
       keyboardType="email-address"
       autoCapitalize="none"
@@ -227,9 +228,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       label={t("giris.alan.sifre")}
       icon={<Lock />}
       right={
-        <IconButton label={t("giris.alan.sifreGoster")} onPress={() => setShowPw((v) => !v)}>
-          {showPw ? <EyeOff size={s.eye.width} color={colors.textSecondary} /> : <Eye size={s.eye.width} color={colors.textSecondary} />}
-        </IconButton>
+        <View style={s.eyeSlot}>
+          <IconButton label={t("giris.alan.sifreGoster")} onPress={() => setShowPw((v) => !v)}>
+            {showPw ? <EyeOff size={s.eye.width} color={colors.textSecondary} /> : <Eye size={s.eye.width} color={colors.textSecondary} />}
+          </IconButton>
+        </View>
       }
       inputRef={pwRef}
       value={password}
@@ -272,7 +275,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       label={isReset ? t("giris.sifirlama.gonder") : heading}
       onPress={submit}
       loading={loading}
-      block={!isRegister || !twoColumns}
+      block
     />
   );
 
@@ -307,7 +310,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const registerForm = (
     <View style={s.register}>
       <View style={s.registerHead}>
-        <Text style={[s.heading, s.grow]} accessibilityRole="header">{heading}</Text>
+        <Text style={[s.heading, s.registerTitle]} accessibilityRole="header">{heading}</Text>
         {switchLink}
       </View>
       <View style={[s.panel, twoColumns && s.panelColumns]}>
@@ -317,7 +320,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
             <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { error: errors.firstName })}</View>
             <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
           </View>
-          <View style={s.row}>
+          <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.alan.unvan"), title, setTitle, focus(phoneRef), titleRef, { placeholder: t("giris.ornek.unvan") })}</View>
             <View style={s.cell}>{profileField(t("giris.alan.cepTelefonu"), phone, setPhone, focus(emailRef), phoneRef, { placeholder: t("giris.ornek.cep"), keyboardType: "phone-pad" })}</View>
           </View>
@@ -370,7 +373,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       {missing && !hasErrors ? <InfoLine text={missing} testID="giris-eksik" /> : null}
       <View style={twoColumns ? s.registerFoot : s.registerFootStacked}>
         <Text style={[s.note, twoColumns && s.grow]} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
-        {submitButton}
+        <View style={twoColumns && s.registerSubmit}>{submitButton}</View>
       </View>
     </View>
   );
@@ -445,7 +448,7 @@ function BrandPanel() {
   const room = Math.min(width / 2 - 2 * s.brandPanel.paddingHorizontal, (height - AROUND_CABIN) * CABIN_RATIO);
   return (
     <View style={s.brandPanel}>
-      <Image source={LOGO} style={s.logo} resizeMode="contain" />
+      <Image source={LOGO} style={[s.logo, s.logoAlone]} resizeMode="contain" />
       <Text style={s.brandName}>PEMF Vet</Text>
       <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
       <View style={s.brandCabin}><Cabin maxWidth={Math.max(MIN_CABIN, Math.min(s.cabin.width, room))} /></View>
@@ -478,7 +481,7 @@ function Rule({ ok, label }: { ok: boolean; label: string }) {
   const s = useDesignStyles(createStyles);
   const Icon = ok ? CircleCheck : Circle;
   return (
-    <View style={[s.cell, s.rule]}>
+    <View style={s.rule}>
       <Icon size={s.ruleIcon.width} color={ok ? colors.good : colors.textSecondary} />
       <Text style={[s.ruleText, ok && s.ruleTextOk]}>{label}</Text>
     </View>
@@ -515,6 +518,8 @@ const createStyles = (d: Design) =>
 
     register: { width: "100%", maxWidth: Math.round(d.layout.max * 0.7), alignSelf: "center", gap: d.layout.gap, paddingTop: d.phone ? d.space.md : d.space.xxl },
     registerHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: d.space.sm },
+    // Tabanı kendi genişliği: dar telefonda bölünmez, giriş bağlantısı alt satıra iner.
+    registerTitle: { flexGrow: 1, flexShrink: 1 },
     panel: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.surface },
     panelColumns: { flexDirection: "row" },
     section: { padding: d.phone ? d.layout.pad : d.space.xl + d.space.xs, gap: d.space.md + 2 },
@@ -524,14 +529,20 @@ const createStyles = (d: Design) =>
     sectionTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     // Yan yana iki kutu; yer daralınca (320 px, büyük yazı) alt alta iner.
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
+    // Telefonda "Cep telefonu — opsiyonel" iki satıra iner; kutular yine aynı hizada.
+    boxesLevel: { alignItems: "flex-end" },
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
-    rule: { flexDirection: "row", alignItems: "center", gap: d.space.sm },
+    // İkişer ikişer (tasarım s. 130); sığmayan ad ikinci satıra iner.
+    rule: { flexGrow: 1, flexShrink: 1, flexBasis: "40%", minWidth: d.space.xxl * 4, flexDirection: "row", alignItems: "center", gap: d.space.sm },
     ruleIcon: { width: d.type.body + 2 },
     ruleText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
     ruleTextOk: { color: colors.good },
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
+    registerSubmit: { minWidth: d.control.main * 5 },
     registerFootStacked: { gap: d.space.md },
+    // 44 px'lik düğme kutuyu uzatmaz: şifre kutusu yanındakiyle aynı boyda kalır.
+    eyeSlot: { marginVertical: -d.space.xs },
     eye: { width: d.control.icon },
 
     brandPanel: { width: "50%", paddingVertical: d.space.xxl + d.space.lg, paddingHorizontal: d.space.xxl + d.space.xl, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.line },
@@ -540,5 +551,6 @@ const createStyles = (d: Design) =>
     brandSub: { color: colors.textSecondary, fontSize: d.phone ? d.type.body : d.type.row },
     brandCabin: { flex: 1, justifyContent: "center" },
     logo: { width: d.phone ? 52 : d.space.xxl * 2, height: d.phone ? 52 : d.space.xxl * 2 },
+    logoAlone: { marginBottom: d.space.md },
     cabin: { width: d.layout.side + d.space.xxl * 5 },
   });

@@ -171,6 +171,7 @@
     "literaturYok": "Bu hedef için literatür protokolü yok — genel (wellness) dozu uygulanıyor. Hedefe özel doz istiyorsanız parametreleri elle ayarlayın.",
     "manuelBaslatilamadi": "Manuel seans başlatılamadı (zaten aktif seans olabilir).",
     "onceBaglanin": "Önce cihaza bağlanın — bağlantı yokken seans başlatılamaz.",
+    "onceHedef": "Önce seans hedefini seçin.",
     "onceHedefSecin": "Önce seans hedefini seçin. Doz, seçtiğiniz hedefe göre gelir.",
     "oneriAlinamadi": "\"{{hedef}}\" için literatür önerisi alınamadı — hedef ve değerler değişmedi (\"{{secili}}\" seçili). Yeniden denemek için \"{{hedef}}\" hedefini yeniden seçin.",
     "oneriAlinamadiBos": "\"{{hedef}}\" için literatür önerisi alınamadı. \"{{secili}}\" seçili; dozu elle yazın. Yeniden denemek için \"{{hedef}}\" hedefini yeniden seçin.",
@@ -384,6 +385,7 @@
     "yenidenDene": "Yeniden dene",
     "yukle": "Yükle (başlatmaz)",
     "yukleEtiketi": "{{ad}} ayarını yükle — seansı başlatmaz",
+    "yukleKisa": "Yükle",
     "yuklendi": "\"{{ad}}\" yüklendi — seans BAŞLAMADI. Aşağıdaki değerleri kontrol edip \"{{dugme}}\" düğmesine basın."
   },
   "sekme": {

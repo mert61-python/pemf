@@ -85,7 +85,9 @@ describe("UX-098 / UX-010 — Ana Ekran'ın üstünde seans kartı", () => {
     const k = kart(u);
     expect(k).not.toBeNull();
     // EN ÜSTTE: ekran kabının ilk çocuğu (durum rozetlerinden, ölçülerden ÖNCE) — telefonda ilk görünümde.
-    const kap = u.toJSON() as { children: { props: { testID?: string } }[] };
+    type Kutu = { props: { testID?: string }; children: Kutu[] };
+    let kap = u.toJSON() as unknown as Kutu;
+    while (kap.children.length === 1) [kap] = kap.children; // `Page` içeriği tek bir iç kutuda tutar
     expect(kap.children[0].props.testID).toBe("ana-seans-karti");
     const ic = within(k!);
     expect(ic.getByTestId("ana-seans-hasta")).toHaveTextContent("Pamuk · Kedi · Sahip: Ayşe");

@@ -27,6 +27,6 @@ it("DA-54: the assessment screen's name (menu and title; it has no subtitle any 
 });
 
 it("Y779 (1): the login footer fits a pet owner too", () => {
-  expect(trGiris.altBilgi).toBe("PEMF Vet · Hesabınızı başkasıyla paylaşmayın.");
-  expect(enGiris.altBilgi).toBe("PEMF Vet · Do not share your account with anyone.");
+  expect(trGiris.altBilgi).toBe("Hesabınızı başkasıyla paylaşmayın.");
+  expect(enGiris.altBilgi).toBe("Do not share your account with anyone.");
 });

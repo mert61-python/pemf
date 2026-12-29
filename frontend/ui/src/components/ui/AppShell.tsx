@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
+import { Image, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, RefreshCw, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
@@ -157,6 +157,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const KISA_ETIKET = kisaEtiketler(t, userMode === "researcher");
   const PROFILE_LIST = profilListesi(t);
   const responsive = useResponsive();
+  const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
   const { logout, session, hesaplar } = useAuth();
@@ -387,8 +388,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const hesapMenusuAc = () => setHesapMenusuAcik(true);
   const cihazSurer = canAccess(userMode, "control");
   const seansGoster = snapshot.activeTreatment?.isActive === true && cihazSurer;
-  // 320 px telefonda çip başlığı bölerdi → altındaki satıra iner.
-  const cipAltta = phone && responsive.width < 360;
+  // 320 px telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner.
+  const cipAltta = phone && responsive.width / fontScale < 360;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -520,13 +521,13 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={s.title} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
+              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>
           {phone && (operatorBaslikta || (cipAltta && seansCipi)) ? (
             <View style={s.headerExtra} testID="kabuk-baslik-alt">
-              {operatorBaslikta ? <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip="row" /> : null}
+              {operatorBaslikta ? <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip="line" /> : null}
               {cipAltta ? seansCipi : null}
             </View>
           ) : null}
@@ -544,7 +545,6 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           <MenuItem
             label={`${t("kabuk.profil.epostaHesaplari")}${session?.email ? ` · ${session.email}` : ""}${hesapSayisi > 1 ? ` (+${hesapSayisi - 1})` : ""}`}
             icon={Mail}
-            singleLine
             accessibilityLabel={t("kabuk.profil.epostaHesaplari")}
             onPress={() => { setProfileMenuOpen(false); setHesapMenusuAcik(true); }}
             testID="profil-menu-hesaplar"
@@ -588,13 +588,13 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             durumda olduğunu TAHMİN ETMEYE çalışmıyoruz; kullanıcıya ikisini de veriyoruz. */}
         {eslesmemis && (
           <ShellBand tone="warn" icon={<Unplug />} text={t("kabuk.baglanti.eslesmemis")} action={
-            <Button variant="secondary" size="sm" label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.eslesmemis")}
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.eslesmemis")}
               onPress={() => setRehberAcik(true)} testID="eslesme-banner" />
           } />
         )}
         {connectionQuality === "offline" && !eslesmemis && (
           <ShellBand tone={pcKapandi ? "info" : "warn"} icon={<Unplug />} text={pcKapandi ? t("guvenlik.mandal.pcKapandi") : t("kabuk.baglanti.gercekDegil")} action={
-            <Button variant="secondary" size="sm" label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.secenekleriAc")}
+            <Button variant="secondary" size="sm" icon={<RefreshCw />} label={t("kabuk.baglanti.baglan")} accessibilityLabel={t("kabuk.baglanti.secenekleriAc")}
               onPress={() => setRehberAcik(true)} testID="conn-banner" />
           } />
         )}
@@ -760,6 +760,8 @@ const createStyles = (d: Design) =>
     headerExtra: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingBottom: d.space.sm },
     headerIcon: { width: d.control.icon + 1 },
     title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    // "Yedek ve veri saklama" 384 px'te okla birlikte tek satıra sığar (tasarım s. 149).
+    subTitle: { fontSize: d.type.section, marginLeft: -d.space.sm },
     profileButton: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min, paddingHorizontal: d.space.md, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },
     profileText: { color: colors.text, fontSize: d.type.body, fontWeight: "500" },
     profileIcon: { alignItems: "center", justifyContent: "center", minWidth: d.control.min, minHeight: d.control.min },

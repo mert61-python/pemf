@@ -1,8 +1,12 @@
 // Author: mertaygn, cglrgrkn
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { ChevronDown, ChevronRight, RefreshCw, TriangleAlert } from "lucide-react-native";
 import { withTranslation, type WithTranslation } from "react-i18next";
-import { colors, spacing, typography, radius, rf, rs, touch } from "@/theme/tokens";
+import { Button } from "@/components/ui/Button";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { isScreenLoadError, resetLazyScreens } from "@/utils/lazyScreen";
 
@@ -97,27 +101,18 @@ class ErrorBoundaryIc extends React.Component<{ children: React.ReactNode } & Wi
       const loadError = isScreenLoadError(this.state.error);
       const detailOpen = this.state.detailOpen === true;
       return (
-        <View style={styles.container}>
-          <Text style={styles.icon}>⚠️</Text>
-          <Text style={styles.title}>{loadError ? t("ortak.hata.programKoptu") : t("ortak.hata.beklenmeyen")}</Text>
-          {loadError ? null : <Text style={styles.body}>{t("ortak.hata.ekranGosterilemedi")}</Text>}
-          {/* #93 maskelemesi yalnız BACKEND'e giden kopyaya uygulanıyordu; ekrandaki metin hamdı.
-              Hata mesajı hasta adı/e-posta/telefon içerebilir ve bu ekran ekran-görüntüsü alınıp
-              destek kanallarına gönderiliyor. Aynı maskeyi görünen metne de uygula. */}
-          <TouchableOpacity style={styles.btn} onPress={this.reset} accessibilityRole="button">
-            <Text style={styles.btnText}>{t("ortak.hata.yenidenDene")}</Text>
-          </TouchableOpacity>
-          {/* BG94 / TG 8: İngilizce teknik satır yalnız istenince (destek için ekran görüntüsü). */}
-          <TouchableOpacity style={styles.detail} onPress={() => this.setState({ detailOpen: !detailOpen })} accessibilityRole="button"
-            accessibilityState={{ expanded: detailOpen }} testID="hata-ayrinti">
-            <Text style={styles.body}>{detailOpen ? "▾ " : "▸ "}{t("ortak.hata.ayrinti")}</Text>
-          </TouchableOpacity>
-          {detailOpen ? (
-            <ScrollView style={styles.msgBox} contentContainerStyle={{ padding: spacing.sm }}>
-              <Text style={styles.msg}>{_redactPII(String(this.state.error?.message || "")) || t("ortak.hata.bilinmeyen")}</Text>
-            </ScrollView>
-          ) : null}
-        </View>
+        <ErrorScreen
+          title={loadError ? t("ortak.hata.programKoptu") : t("ortak.hata.beklenmeyen")}
+          text={loadError ? null : t("ortak.hata.ekranGosterilemedi")}
+          retryLabel={t("ortak.hata.yenidenDene")}
+          onRetry={this.reset}
+          detailLabel={t("ortak.hata.ayrinti")}
+          detailOpen={detailOpen}
+          onToggleDetail={() => this.setState({ detailOpen: !detailOpen })}
+          // #93 maskelemesi yalnız BACKEND'e giden kopyaya uygulanıyordu; ekrandaki metin hamdı. Hata mesajı hasta adı/e-posta/telefon
+          // içerebilir ve bu ekran ekran-görüntüsü alınıp destek kanallarına gönderiliyor. Aynı maskeyi görünen metne de uygula.
+          detail={_redactPII(String(this.state.error?.message || "")) || t("ortak.hata.bilinmeyen")}
+        />
       );
     }
     return this.props.children;
@@ -126,14 +121,35 @@ class ErrorBoundaryIc extends React.Component<{ children: React.ReactNode } & Wi
 
 export const ErrorBoundary = withTranslation()(ErrorBoundaryIc);
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: spacing.md },
-  icon: { fontSize: rf(48) },
-  title: { color: colors.text, fontSize: typography.title, fontWeight: "800", textAlign: "center" },
-  body: { color: colors.textMuted, fontSize: typography.body, textAlign: "center" },
-  detail: { minHeight: touch.min, justifyContent: "center", paddingHorizontal: spacing.md },
-  msgBox: { maxHeight: rs(160), alignSelf: "stretch", backgroundColor: colors.bgAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  msg: { color: colors.textMuted, fontSize: typography.small, fontFamily: "monospace" },
-  btn: { backgroundColor: colors.accent, paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: radius.md, marginTop: spacing.sm },
-  btnText: { color: colors.onAccent, fontSize: typography.body, fontWeight: "700" },
-});
+/** Hata ekranının görünümü: sınıf bileşeni pencereye göre ölçü okuyamadığı için ayrı işlev. */
+function ErrorScreen({ title, text, retryLabel, onRetry, detailLabel, detailOpen, onToggleDetail, detail }: {
+  title: string; text: string | null; retryLabel: string; onRetry: () => void; detailLabel: string; detailOpen: boolean; onToggleDetail: () => void; detail: string;
+}) {
+  const s = useDesignStyles(createStyles);
+  const d = useDesign();
+  return (
+    <View style={s.container}>
+      <TriangleAlert color={colors.warn} size={d.control.min} />
+      <Text style={s.title}>{title}</Text>
+      {text ? <Text style={s.body}>{text}</Text> : null}
+      <Button label={retryLabel} icon={<RefreshCw />} onPress={onRetry} />
+      {/* BG94 / TG 8: İngilizce teknik satır yalnız istenince (destek için ekran görüntüsü). */}
+      <Button variant="ghost" label={detailLabel} icon={detailOpen ? <ChevronDown /> : <ChevronRight />} expanded={detailOpen} onPress={onToggleDetail} testID="hata-ayrinti" />
+      {detailOpen ? (
+        <ScrollView style={s.detail} contentContainerStyle={s.detailBody}>
+          <Text style={s.detailText}>{detail}</Text>
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}
+
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    container: { flex: 1, alignItems: "center", justifyContent: "center", gap: d.space.md, padding: d.space.xl, backgroundColor: colors.background },
+    title: { color: colors.text, fontSize: d.type.section, fontWeight: "600", textAlign: "center" },
+    body: { color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },
+    detail: { flexGrow: 0, maxHeight: d.control.min * 4, alignSelf: "stretch", borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.surface },
+    detailBody: { padding: d.space.md },
+    detailText: { color: colors.textSecondary, fontSize: d.type.small, fontFamily: "monospace" },
+  });

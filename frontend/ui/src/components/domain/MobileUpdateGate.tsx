@@ -35,17 +35,20 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Download } from "lucide-react-native";
 
+import { Button } from "@/components/ui/Button";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { Panel } from "@/components/ui/Panel";
 import { LiveDataProvider } from "@/context/LiveDataContext";
 import { useApkUpdate } from "@/hooks/useApkUpdate";
 import { guncellemeVarMi, guncellemeyiAtla, kurulumunuErtele, surumNotu, type MobilSurum } from "@/services/mobileUpdate";
-import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
+import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
 /** Uygulama ikonu — AuthScreen/AppShell ile AYNI kaynak (tek görsel kimlik). */
@@ -74,6 +77,8 @@ function mb(bayt: number): string {
 }
 
 export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
+  const s = useDesignStyles(createStyles);
+  const d = useDesign();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   // Android DIŞI (web + iOS): kapı hiç kurulmaz. Web'i masaüstü client güncelliyor, iOS'ta
@@ -142,45 +147,33 @@ export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
     // (yükseklik 360-430) logo + marka + kart yüksekliği aşıyor, "Şimdilik devam et" ekranın
     // ALTINDA kalıyordu: açılış kapısı ASLA kalıcı kilitlenmemeli ilkesi görsel olarak kırılıyordu.
     <ScrollView
-      style={styles.rootScroll}
+      style={s.fill}
       contentContainerStyle={[
-        styles.root,
+        s.root,
         {
-          paddingTop: Math.max(spacing.xl, insets.top),
-          paddingBottom: Math.max(spacing.xl, insets.bottom),
-          paddingLeft: Math.max(spacing.xl, insets.left),
-          paddingRight: Math.max(spacing.xl, insets.right),
+          paddingTop: Math.max(d.space.xl, insets.top),
+          paddingBottom: Math.max(d.space.xl, insets.bottom),
+          paddingLeft: Math.max(d.space.xl, insets.left),
+          paddingRight: Math.max(d.space.xl, insets.right),
         },
       ]}
       testID="mobil-acilis-kapisi"
       keyboardShouldPersistTaps="handled"
     >
-      <Image source={LOGO} style={styles.logo} resizeMode="contain" />
-      <Text style={styles.marka}>PEMF Vet</Text>
+      <Image source={LOGO} style={s.logo} resizeMode="contain" />
+      <Text style={s.brand}>PEMF Vet</Text>
 
       {durum === "kontrol" ? (
         <>
-          <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: spacing.lg }} />
-          <Text style={styles.durum}>{t("guncelleme.kontrolEdiliyor")}</Text>
+          <ActivityIndicator size="large" color={colors.accent} />
+          <Text style={s.note}>{t("guncelleme.kontrolEdiliyor")}</Text>
           {atlaGorunur ? (
-            <TouchableOpacity
-              onPress={kapiyiAc}
-              style={styles.atla}
-              testID="kapi-atla"
-              accessibilityRole="button"
-              accessibilityLabel={t("guncelleme.atlaEtiketi")}
-            >
-              <Text style={styles.atlaText}>{t("guncelleme.atla")}</Text>
-            </TouchableOpacity>
+            <Button variant="ghost" label={t("guncelleme.atla")} accessibilityLabel={t("guncelleme.atlaEtiketi")} onPress={kapiyiAc} testID="kapi-atla" />
           ) : null}
         </>
       ) : (
-        <View style={styles.kart}>
-          <View style={styles.baslikSatiri}>
-            <Download color={colors.cyan} size={rs(18)} />
-            <Text style={styles.baslik}>{t("guncelleme.hazir", { version: surum?.version })}</Text>
-          </View>
-          <Text style={[styles.alt, hata ? styles.altHata : null]}>
+        <Panel title={t("guncelleme.hazir", { version: surum?.version })} icon={<Download />} style={s.panel}>
+          <Text style={[s.body, hata ? s.warn : null]}>
             {hata ||
               bilgi ||
               (indiriliyor
@@ -191,38 +184,27 @@ export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
                 : surumNotu(surum, i18n.language) || t("guncelleme.kapiOneri"))}
           </Text>
 
-          {indiriliyor ? (
-            <View style={styles.barDis}>
-              <View style={[styles.barIc, { width: `${Math.round((oran ?? 0) * 100)}%` }]} />
+          {oran !== null ? (
+            <View style={s.track}>
+              <View style={[s.bar, { width: `${Math.round(oran * 100)}%` }]} />
             </View>
           ) : (
-            <TouchableOpacity
-              style={styles.btn}
+            // Kurulum bir kez açıldıysa düğme "tekrar dene" işlevindedir; aynı metni bırakmak kullanıcıya hiçbir şey olmamış gibi
+            // görünürdü. İkinci dokunuş İNDİRMEZ: dosya diskte tamdır, doğrudan yükleyici açılır.
+            <Button
+              block
+              label={kurulumAcildi ? t("guncelleme.kurulumuTekrarAc") : t("guncelleme.guncelleVeKur")}
+              accessibilityLabel={t("guncelleme.indirKurEtiketi", { version: surum?.version })}
               onPress={guncelle}
               testID="kapi-guncelle"
-              accessibilityRole="button"
-              accessibilityLabel={t("guncelleme.indirKurEtiketi", { version: surum?.version })}
-            >
-              {/* Kurulum bir kez açıldıysa düğme "tekrar dene" işlevindedir; aynı metni bırakmak
-                  kullanıcıya hiçbir şey olmamış gibi görünürdü. İkinci dokunuş İNDİRMEZ:
-                  dosya diskte tamdır, doğrudan yükleyici açılır. */}
-              <Text style={styles.btnText}>{kurulumAcildi ? t("guncelleme.kurulumuTekrarAc") : t("guncelleme.guncelleVeKur")}</Text>
-            </TouchableOpacity>
+            />
           )}
 
           {/* ⚠️ İNDİRME SÜRERKEN DE DURUR — 128 MB'lık paket mobil şebekede dakikalar sürebilir;
               kullanıcıyı o süre boyunca uygulamanın dışında tutmak kabul edilemez. Ayrılırsa
               indirme diskte kalır, bant kaldığı yerden sürdürür. */}
-          <TouchableOpacity
-            onPress={simdilikDevam}
-            style={styles.atla}
-            testID="kapi-devam"
-            accessibilityRole="button"
-            accessibilityLabel={t("guncelleme.ertele")}
-          >
-            <Text style={styles.atlaText}>{t("guncelleme.simdilikDevam")}</Text>
-          </TouchableOpacity>
-        </View>
+          <Button variant="secondary" size="lg" block label={t("guncelleme.simdilikDevam")} accessibilityLabel={t("guncelleme.ertele")} onPress={simdilikDevam} testID="kapi-devam" />
+        </Panel>
       )}
     </ScrollView>
   );
@@ -233,7 +215,7 @@ export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
   // (görünürlük yalnız donanım durumu; Ö.4-Y8).
   return (
     <LiveDataProvider>
-      <View style={styles.rootScroll}>
+      <View style={s.fill}>
         {ekran}
         <GlobalEmergencyStop />
       </View>
@@ -241,49 +223,17 @@ export function MobileUpdateGate({ children }: { children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
-  rootScroll: { flex: 1, backgroundColor: colors.bg },
-  // İçerik sığdığında ORTALANIR (flexGrow + justifyContent), sığmadığında kaydırılır.
-  root: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    // padding inline verilir (güvenli alan) — bkz. render.
-  },
-  logo: { width: rs(86), height: rs(86), borderRadius: radius.card },
-  marka: { color: colors.text, fontSize: rf(20), fontWeight: "800", marginTop: spacing.md },
-  durum: { color: colors.textMuted, fontSize: rf(13), marginTop: spacing.md, textAlign: "center" },
-  atla: { marginTop: spacing.lg, paddingVertical: rs(11), paddingHorizontal: spacing.lg, minHeight: touch.min, justifyContent: "center" },
-  atlaText: { color: colors.textSubtle, fontSize: rf(12), fontWeight: "700", textAlign: "center" },
-  kart: {
-    width: "100%",
-    maxWidth: rs(420),
-    marginTop: spacing.lg,
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-  },
-  baslikSatiri: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  baslik: { color: colors.text, fontSize: rf(14), fontWeight: "800", flex: 1 },
-  alt: { color: colors.textMuted, fontSize: rf(12), marginTop: spacing.sm, lineHeight: rf(17) },
-  altHata: { color: colors.warning },
-  btn: {
-    backgroundColor: colors.cyan,
-    borderRadius: radius.btn,
-    marginTop: spacing.lg,
-    paddingVertical: rs(12),
-    minHeight: rs(48),
-    justifyContent: "center",
-  },
-  btnText: { color: "#04121F", fontWeight: "800", fontSize: rf(13), textAlign: "center" },
-  barDis: {
-    height: rs(8),
-    borderRadius: radius.full,
-    backgroundColor: colors.bgAlt,
-    marginTop: spacing.lg,
-    overflow: "hidden",
-  },
-  barIc: { height: "100%", backgroundColor: colors.cyan, borderRadius: radius.full },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    fill: { flex: 1, backgroundColor: colors.background },
+    // İçerik sığdığında ORTALANIR (flexGrow + justifyContent), sığmadığında kaydırılır. Kenar boşluğu çizimde verilir (güvenli alan).
+    root: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: d.space.lg },
+    logo: { width: d.control.main * 1.6, height: d.control.main * 1.6 },
+    brand: { color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    note: { color: colors.textSecondary, fontSize: d.type.body, textAlign: "center" },
+    panel: { width: "100%", maxWidth: d.layout.dialog },
+    body: { color: colors.textSecondary, fontSize: d.type.body, lineHeight: Math.round(d.type.body * 1.45) },
+    warn: { color: colors.warn },
+    track: { height: d.space.sm, borderRadius: radius.pill, backgroundColor: colors.surfaceSelected, overflow: "hidden" },
+    bar: { height: "100%", borderRadius: radius.pill, backgroundColor: colors.accent },
+  });

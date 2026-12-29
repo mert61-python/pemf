@@ -233,7 +233,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
   const parcalar = karartmaParcalari(olcum.ekran, hedef, olcum.acil, olcum.goster);
   const tamGenislik = olcum.ekran.w - 2 * d.space.md;
   const balonAzami = !adim ? d.layout.dialog : d.large ? BALON_AZAMI * LARGE_SCALE : BALON_AZAMI;
-  const yerBul = (b: Boyut) => balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], b, width < 600);
+  const yerBul = (b: Boyut) => balonYerlestir(olcum.ekran, hedef, olcum.acil, olcum.pencere?.dugmeler ?? [], b, width < 600, !adim);
   const balonYeri = yerBul({ w: Math.min(balonAzami, tamGenislik), h: yukseklik });
   // DA-38 (K-G82-5): yan tutulan telefonda ACİL DURDUR kartı açıkken balon sığmaz → aynı adım tam genişlikte ince şerit olarak.
   const tekSatir = !balonYeri && !!adim;

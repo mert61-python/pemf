@@ -86,15 +86,20 @@ def test_KRITIK_D5_27_ana_ekran_bobin_ROZETI_paydasi_coilTotal():
     import re
 
     src = _kaynak("screens/DashboardScreen.tsx")
-    kart = re.search(r'<MetricCard[^>]*t\("ana\.bagliBobin"\)[^>]*?value=\{(`[^`]*`|[^}]*)\}', src)
-    assert kart, "Ana Ekran 'Bagli bobin' karti bulunamadi (capa kaydi?)"
+    kart = re.search(r'<ValueRow label=\{t\("ana\.bagliBobin"\)\} value=\{(`[^`]*`|[^}]*)\}', src)
+    assert kart, "Ana Ekran 'Bagli bobin' satiri bulunamadi (capa kaydi?)"
     assert "${coilTotal}" in kart.group(1) and not re.search(r"/\s*\d", kart.group(1)), (
-        f"'Bagli bobin' karti paydayi coilTotal'dan almiyor: {kart.group(1)!r}"
+        f"'Bagli bobin' satiri paydayi coilTotal'dan almiyor: {kart.group(1)!r}"
     )
-    rozet = re.search(r't\("ana\.bagliSayisi",\s*\{([^}]*)\}\)', src)
-    assert rozet and re.search(r"\btoplam:\s*coilTotal\b", rozet.group(1)), (
-        f"bolum rozeti paydasi coilTotal degil: {rozet.group(1) if rozet else None!r}"
+    # "7/7 bobin bağlı" özeti (Cihaz hazır satırı) aynı paydayı alır.
+    assert re.search(r"\bcihazOzeti\(t, \{[^}]*\btoplam: coilTotal,", src), "cihaz ozeti paydasi coilTotal degil"
+    # Bobin tablosunun rozeti: payda, tablonun çizdiği görünür listenin uzunluğu (aynı tek kaynak).
+    tablo = _kaynak("components/domain/CoilTable.tsx")
+    rozet = re.search(r't\("ana\.bagliSayisi",\s*\{([^}]*)\}\)', tablo)
+    assert rozet and re.search(r"\btoplam:\s*coils\.length\b", rozet.group(1)), (
+        f"bolum rozeti paydasi gorunur liste degil: {rozet.group(1) if rozet else None!r}"
     )
+    assert re.search(r"\bconst coils = gorunurBobinler\(", tablo), "bobin tablosunun listesi tek kaynaktan gelmiyor"
     assert re.search(r"\bconst coilTotal = coils\.length;", src), "coilTotal gorunur listenin uzunlugu DEGIL"
     assert re.search(r"\bconst coils = gorunurBobinler\(", src), "Ana Ekran bobin listesi tek kaynaktan gelmiyor"
 

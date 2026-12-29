@@ -6,11 +6,13 @@
 import { useRef, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { QrCode, X } from "lucide-react-native";
+import { ScanLine, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
-import { colors, radius, rs, spacing, typography } from "@/theme/tokens";
+import { useDesignStyles } from "@/hooks/useDesign";
+import type { Design } from "@/theme/design";
+import { colors, radius } from "@/theme/tokens";
 import { readPairingQr } from "@/utils/pairingQr";
 
 export function PairingQrScanner({ open, onOpenChange, onCode, disabled }: {
@@ -20,6 +22,7 @@ export function PairingQrScanner({ open, onOpenChange, onCode, disabled }: {
   onCode: (code: string) => void;
   disabled: boolean;
 }) {
+  const s = useDesignStyles(createStyles);
   const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const denied = useIzinRed();
@@ -50,27 +53,26 @@ export function PairingQrScanner({ open, onOpenChange, onCode, disabled }: {
   if (!open) {
     return (
       <>
-        <Button label={t("ayarlar.eslestirmeRehberi.karekodOkut")} variant="secondary" onPress={() => void start()} disabled={disabled}
-          icon={<QrCode size={16} color={colors.primary} />} />
+        <Button label={t("ayarlar.eslestirmeRehberi.karekodOkut")} block onPress={() => void start()} disabled={disabled} icon={<ScanLine />} />
         <PermitBox tur={denied.red} onKapat={denied.kapat} />
       </>
     );
   }
   return (
-    <View style={styles.box}>
-      <CameraView style={styles.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={(e) => scanned(e.data)}
+    <View style={s.box}>
+      <CameraView style={s.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={(e) => scanned(e.data)}
         testID="eslesme-karekod-kamera" />
-      <Text style={styles.hint} accessibilityLiveRegion="polite" testID="eslesme-karekod-yonerge">
+      <Text style={s.hint} accessibilityLiveRegion="polite" testID="eslesme-karekod-yonerge">
         {foreign ? t("ayarlar.eslestirmeRehberi.karekodYabanci") : t("ayarlar.eslestirmeRehberi.karekodTutun")}
       </Text>
-      <Button label={t("ayarlar.eslestirmeRehberi.karekodKapat")} variant="secondary" onPress={() => onOpenChange(false)}
-        icon={<X size={16} color={colors.primary} />} />
+      <Button label={t("ayarlar.eslestirmeRehberi.karekodKapat")} variant="secondary" size="lg" block onPress={() => onOpenChange(false)} icon={<X />} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  box: { gap: spacing.sm },
-  camera: { height: rs(240), borderRadius: radius.md, overflow: "hidden" },
-  hint: { color: colors.text, fontSize: typography.small },
-});
+const createStyles = (d: Design) =>
+  StyleSheet.create({
+    box: { gap: d.space.sm },
+    camera: { height: d.control.min * 5, borderRadius: radius.control, overflow: "hidden" },
+    hint: { color: colors.text, fontSize: d.type.body },
+  });

@@ -27,6 +27,14 @@ it("açılır grup açık / kapalı söyler; içindeki satır içeri kayar", () 
   expect(style(draw({ nested: true, place: "rail" })).marginLeft).toBeUndefined();
 });
 
+it("320 px (web): yer daralınca önce iki sözcüklü adlar daralır; 'Örnekler', 'Geçmiş' ortadan bölünmez", () => {
+  (Platform as { OS: string }).OS = "web";
+  const word = style(draw({ place: "bottom", text: "Geçmiş" })).flexShrink;
+  const words = style(draw({ place: "bottom", text: "Daha Fazla" })).flexShrink;
+  expect(words).toBeGreaterThan(20 * word);
+  expect(style(draw({ place: "rail", text: "Daha Fazla" })).flexShrink).toBeUndefined();
+});
+
 it("DA-50: alt menüde tek sözcüklük ad bölünmez, küçülür; web'de iki satıra iner", () => {
   (Platform as { OS: string }).OS = "android";
   expect(draw({ place: "bottom", text: "Hayvanlarım" }).getByText("Hayvanlarım").props).toMatchObject({ numberOfLines: 1, adjustsFontSizeToFit: true });

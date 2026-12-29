@@ -179,6 +179,17 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
     expect(dugme(u).backgroundColor).toBe(dolu);
   });
 
+  it("KRİTİK (kablo çıktı): sunucunun yolladığı 'warning' da kart yokluğudur — kabin boş, ne yapılacağı yazar; takılınca döner", async () => {
+    const u = await ciz();
+    mockSnap = anlik({ stm: "warning" });
+    u.rerender(<DashboardScreen />);
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz bulunamadı. USB kablosunu ve gücünü kontrol edin.");
+    expect(u.queryByTestId("cabin-cat")).toBeNull();
+    mockSnap = anlik();
+    u.rerender(<DashboardScreen />);
+    expect(u.getByTestId("ana-cihaz-ozeti").props.children).toBe("Cihaz hazır · 7/7 bobin bağlı");
+  });
+
   it("KARŞIT (GEÇ GELEN): açılışta canlı durum gelmeden 'cihaz yok' denmez", async () => {
     mockVeri = false;
     mockSnap = anlik({ stm: "offline" });

@@ -70,6 +70,11 @@ describe("dar", () => {
     expect(row(u, 6)).toEqual(["Bobin 6", "1,50 mT", "Hazır", "—"]);
   });
 
+  it("istenen duty okunamıyor ama uygulanan ölçüldüyse uygulanan değer saklanmaz", () => {
+    const u = measure(render(<CoilTable coils={[{ ...coil(1), running: true, dutyCycle: undefined, dutyEtkin: 24.9 } as never]} />), 340);
+    expect(row(u, 1)).toEqual(["Bobin 1", "15 Hz · 120° · uygulanan %24,9", "Çalışıyor", "—", "—"]);
+  });
+
   it("KRİTİK: sayı olmayan değer çizgi olur, tablo çökmez", () => {
     const u = measure(render(<CoilTable coils={[{ ...coil(1), running: true, frequencyHz: undefined, dutyCycle: "x", phase: null, dutyEtkin: Number.NaN } as never]} />), 340);
     expect(row(u, 1)).toEqual(["Bobin 1", "— · — · uygulanan —", "Çalışıyor", "—", "—"]);

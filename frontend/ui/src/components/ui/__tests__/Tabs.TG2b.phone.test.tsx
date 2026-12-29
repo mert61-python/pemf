@@ -30,6 +30,20 @@ it("telefonda kısa ad yazar, sesli okumada tam ad; genişte tam ad", () => {
   expect(style(wide.getByTestId("t-preset")).flexDirection).toBe("row");
 });
 
+it("genişte adlar çubuğa sığmıyorsa kısalır (1280 px'te 'AI Pro' tek başına ikinci satıra düşüyordu); yer açılınca tam ad döner", () => {
+  windowSize(1280, 720);
+  const u = render(<Tabs items={items()} value="manual" onChange={jest.fn()} testID="bar" />);
+  const layout = (width: number) => fireEvent(u.getByTestId("bar"), "layout", { nativeEvent: { layout: { width, height: 52 } } });
+  layout(520);
+  expect(u.getByText("Hazır ayar")).toBeTruthy();
+  expect(u.getByLabelText("Hazır ayar (literatür)")).toBeTruthy();
+  expect(style(u.getByTestId("t-preset")).flexDirection).toBe("row");
+  layout(340); // 880 × 600'ün sol sütunu: kısa adlar da sığmaz, simge üste geçer
+  expect([u.getByText("Hazır ayar"), style(u.getByTestId("t-preset")).flexDirection]).toEqual([expect.anything(), "column"]);
+  layout(900);
+  expect(u.getByText("Hazır ayar (literatür)")).toBeTruthy();
+});
+
 it("yazı büyütülünce dört sekme iki sıraya iner; kısa adı olmayan sekme çubuğu eskisi gibi kalır", () => {
   windowSize(360, 800, 2);
   const large = draw();
@@ -46,4 +60,18 @@ it("kapalı sekme basılmaz ve kapalı olduğunu söyler", () => {
   expect(u.getByTestId("t-broken").props.accessibilityState).toEqual({ selected: false, disabled: true });
   fireEvent.press(u.getByTestId("t-saved"));
   expect(onChange).toHaveBeenCalledWith("saved");
+});
+
+it("çubuk kabından taşmaz: sığmayan sekme alta iner; telefonda aralık dar (Sensörler'de 'Son 30 sn' ekranın dışındaydı)", () => {
+  const bar = (width: number) => {
+    windowSize(width, 823);
+    const u = render(<Tabs items={[{ key: "all", label: "Tümü", testID: "t-all" }]} value="all" onChange={jest.fn()} testID="bar" />);
+    const found = [StyleSheet.flatten(u.getByTestId("bar").props.style), StyleSheet.flatten(u.getByTestId("t-all").props.style)];
+    u.unmount();
+    return found;
+  };
+  const [phone, phoneTab] = bar(384);
+  const [, wideTab] = bar(1280);
+  expect(phone).toMatchObject({ flexWrap: "wrap", maxWidth: "100%" });
+  expect(phoneTab.paddingHorizontal).toBeLessThan(wideTab.paddingHorizontal);
 });

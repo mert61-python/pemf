@@ -34,10 +34,10 @@ it.each<[ButtonVariant, string | undefined, string, string]>([
   expect([screen.getByTestId("icon").props.color, screen.getByTestId("icon").props.size]).toEqual([text, 19]);
 });
 
-it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı ikinci satıra iner", () => {
+it("uzun adlı düğme kabından taşmaz: en çok kabın eninde, adı alt satıra iner", () => {
   render(<Button label="Örnek gözlem notu ekle (isteğe bağlı)" variant="secondary" />);
   expect(box().maxWidth).toBe("100%");
-  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(2);
+  expect(screen.getByText("Örnek gözlem notu ekle (isteğe bağlı)").props.numberOfLines).toBe(3); // jest'te yazı 2,0 kat
 });
 
 it("KRİTİK: kapalı düğme soluklaşmaz — gri zemin + okunur yazı; çerçevesiz türler zeminsiz kalır", () => {
@@ -102,4 +102,25 @@ it("açılır düğme açık / kapalı olduğunu ekran okuyucuya söyler; açıl
 it("metin simge olarak verilirse olduğu gibi çizilir (rengi değiştirilecek öğe yok)", () => {
   render(<Button label="Kaydet" icon={"" + "✓"} accessibilityLabel="Ayarı kaydet" testID="kaydet" />);
   expect(screen.getByTestId("kaydet").props.accessibilityLabel).toBe("Ayarı kaydet");
+});
+
+it("pencere altındaki 'Vazgeç' kısa yazısı yüzünden daralmaz; simgeli ya da küçük düğme içeriği kadar", () => {
+  const width = (props: Partial<React.ComponentProps<typeof Button>>) => {
+    const u = render(<Button label="Vazgeç" variant="secondary" {...props} />);
+    const { minWidth } = box();
+    u.unmount();
+    return minWidth;
+  };
+  expect([width({ size: "lg" }), width({ size: "lg", icon: <Icon /> }), width({}), width({ size: "lg", variant: "ghost" })]).toEqual([120, 52, 44, 52]);
+});
+
+it("aç / kapa bağlantısının oku altındaki alanla hizalı; uzun bağlantı iki satıra inince sola dayalı (ortalı değil)", () => {
+  const align = () => flat(screen.getByText("Gelişmiş").props.style).textAlign;
+  const u = render(<Button label="Gelişmiş" variant="link" expanded={false} />);
+  expect(flat(screen.getByRole("button").props.style)).toMatchObject({ marginLeft: -9 }); // iç boşluk 8 + çerçeve 1
+  expect(align()).toBe("left");
+  u.rerender(<Button label="Gelişmiş" variant="link" />);
+  expect([box().marginLeft, align()]).toEqual([undefined, "left"]);
+  u.rerender(<Button label="Gelişmiş" expanded />);
+  expect([box().marginLeft, align()]).toEqual([undefined, "center"]);
 });

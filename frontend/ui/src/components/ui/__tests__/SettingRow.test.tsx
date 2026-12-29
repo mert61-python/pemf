@@ -36,6 +36,9 @@ describe("SettingRow", () => {
     mockWindow.now = phone;
     u.rerender(show(true));
     expect([row().flexDirection, row().alignItems]).toEqual(["column", "stretch"]);
+    // Yazı kendi yüksekliğini tutar; tutmazsa tarayıcıda düğme üstüne biner ("Farklı Bir Profile Geçiş Yap").
+    const words = flat((screen.getByTestId("r").children[0] as unknown as { props: { style?: unknown } }).props.style);
+    expect([words.flex, words.flexGrow, words.flexShrink, words.flexBasis]).toEqual([undefined, 0, 0, "auto"]);
   });
 
   it("verilmeyen ad ve açıklama boş satır bırakmaz", () => {

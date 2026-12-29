@@ -61,23 +61,24 @@ it.each(["tr", "en"])("SHP-5: örnek kod GERÇEK uzunlukta (%s) ve açıklama TE
   expect(kod.length).toBe(KOD_MAX_UZUNLUK); // eskiden A3F9K2 (6) — kod 8
   expect(kod).not.toMatch(/[01OIL]/); // cihazın kod alfabesinde olmayan harf / rakam örnekte de yok
   const aciklama = t("ayarlar.eslestirmeRehberi.ekranAciklama");
-  expect(aciklama).toContain(String(KOD_MAX_UZUNLUK));
-  expect(aciklama).not.toMatch(/\b6\b/); // "8 ya da 6" / "8- or 6-" YOK
+  expect(t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })).toContain(String(KOD_MAX_UZUNLUK));
+  expect(aciklama).not.toMatch(/\b6\b/); // "8 ya da 6" / "8- or 6-" YOK (TG2b: açıklama yalnız yeri söyler)
   const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
   await act(async () => {});
   expect(u.UNSAFE_getByType(TextInput).props.placeholder).toBe(i18n.t("ayarlar.eslestirmeRehberi.kodOrnek"));
 });
 
 it("KRİTİK SHP-5: 'Cihaza Bağlan' kod alanının HEMEN altında — alanla ipucu arasında (klavye itince alanla birlikte kalkar)", async () => {
-  const u = render(<DevicePairingGuide visible onClose={jest.fn()} neden="eslesmemis" />);
+  const u = render(<DevicePairingGuide visible onClose={jest.fn()} />);
   await act(async () => {});
   const metinler = JSON.stringify(u.toJSON());
   const iAlan = metinler.indexOf("eslesme-rehberi-kod");
-  const iDugme = metinler.indexOf(i18n.t("ayarlar.eslestirme.baglan"));
+  const iDugme = metinler.indexOf(JSON.stringify(i18n.t("ayarlar.eslestirme.baglan")));
   const iIpucu = metinler.indexOf(i18n.t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK }));
   expect(iAlan).toBeGreaterThan(-1);
   expect(iDugme).toBeGreaterThan(iAlan); // düğme alandan SONRA
   expect(iIpucu).toBeGreaterThan(iDugme); // ipucu düğmeden SONRA (eskiden düğme ipucunun da altındaydı)
-  const iAdim1 = metinler.indexOf(i18n.t("ayarlar.eslestirmeRehberi.ekranaBakin"));
+  const iAdim1 = metinler.indexOf(i18n.t("ayarlar.eslestirmeRehberi.ekranAciklama"));
+  expect(iAdim1).toBeGreaterThan(-1);
   expect(iAdim1).toBeLessThan(iAlan);
 });

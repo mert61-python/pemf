@@ -35,6 +35,10 @@ export interface CabinDrawingProps {
   testID?: string;
 }
 
+/** Rozetlerin merkezinden görünüm kutusunun üst / alt kenarına kalan pay (bobin 1, 4). */
+const BADGE_ROOM = 33;
+const badgeRadius = (fontSize: number) => Math.max(18, fontSize * 0.82);
+
 const RINGS = [1, 0.92, 0.84, 0.76];
 /** Uygulamanın yazı tipi SVG yazısına kendiliğinden geçmez (`theme/fonts` yalnız Text'i sarar); ağırlık dosyanın adındadır. */
 const NUMBER_FONT = "Inter_700Bold";
@@ -60,7 +64,7 @@ function Coil({ coil, running, connected, selected, fontSize }: { coil: CoilShap
       </G>
       {fontSize === null ? null : (
         <>
-          <Circle cx={bx} cy={by} r={Math.max(18, fontSize * 0.82)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
+          <Circle cx={bx} cy={by} r={badgeRadius(fontSize)} fill={running ? colors.accent : colors.surface} stroke={stroke} strokeWidth={2} />
           <SvgText x={bx} y={by + fontSize * 0.36} textAnchor="middle" fontFamily={NUMBER_FONT} fontSize={fontSize} fill={running ? colors.onAccent : colors.text}>
             {String(no)}
           </SvgText>
@@ -98,6 +102,8 @@ export function CabinDrawing({ running = [], connected, selected = [], content, 
   const [width, setWidth] = useState(maxWidth);
   // Çizim küçülünce numaralar da küçülmesin: ekranda en az `small` boyunda kalır.
   const fontSize = numbers ? Math.max(20, ((d.type.small + 1) * CABIN_VIEW.width) / width) : null;
+  // Küçük çizimde büyüyen rozet kenarda kesilmesin.
+  const pad = fontSize === null ? 0 : Math.max(0, badgeRadius(fontSize) + 2 - BADGE_ROOM);
   const coils = (list: readonly CoilShape[]) =>
     list.map((c) => (
       <Coil key={c.no} coil={c} fontSize={fontSize} running={running.includes(c.no)} connected={connected.includes(c.no)} selected={selected.includes(c.no)} />
@@ -113,7 +119,7 @@ export function CabinDrawing({ running = [], connected, selected = [], content, 
       testID={testID}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width || maxWidth)}
     >
-      <Svg width="100%" height="100%" viewBox={`${CABIN_VIEW.x} ${CABIN_VIEW.y} ${CABIN_VIEW.width} ${CABIN_VIEW.height}`}>
+      <Svg width="100%" height="100%" viewBox={`${CABIN_VIEW.x} ${CABIN_VIEW.y - pad} ${CABIN_VIEW.width} ${CABIN_VIEW.height + 2 * pad}`}>
         {coils(BACK_COILS)}
         <Path d={FLOOR} {...glass} />
         <Path d={BACK_FRAME} {...frame} />

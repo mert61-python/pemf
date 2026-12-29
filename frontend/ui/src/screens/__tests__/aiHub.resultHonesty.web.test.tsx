@@ -347,6 +347,7 @@ describe("BG22 · DS-12 · DA-19 #3 · TG 19 — görüntü modülleri", () => {
     await analizEt("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.fgs.analiziBaslat", "/ai/vision/landmark", { ...FGS, face_image_base64: "YUZ64" });
     expect(id("degerlendirilen-yuz")?.innerHTML).toContain("data:image/jpeg;base64,YUZ64");
     expect(id("degerlendirilen-yuz")?.textContent).toContain(T("ai.fgs.degerlendirilenYuz"));
+    expect(getComputedStyle(id("degerlendirilen-yuz")!).flexWrap).toBe("wrap"); // büyük yazıda sığmayan ad fotoğrafın altına iner
     ozel = (y) => (y === "/ai/vision/landmark" ? [200, { ...FGS, face_image_base64: null }] : undefined);
     await metneBas(s, T("ai.fgs.analiziBaslat"));
     await s.bosalt(6);

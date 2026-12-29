@@ -50,7 +50,7 @@ export function Notice({ title, text, tone = "info", icon, action, children, liv
         {tintIcon(icon ?? c.symbol, c.icon, s.icon.width)}
         <View style={s.body}>
           {title ? <Text style={[s.title, { color: c.text }]}>{title}</Text> : null}
-          {text ? <Text style={[s.text, { color: title ? colors.text : c.text }]}>{text}</Text> : null}
+          {text ? <Text style={[s.text, { color: title ? colors.text : c.text }, title && tone === "info" ? s.quiet : null]}>{text}</Text> : null}
           {children}
         </View>
       </View>
@@ -78,4 +78,6 @@ const createStyles = (d: Design) =>
     body: { flex: 1, gap: 2 },
     title: { fontSize: d.type.body, fontWeight: "600" },
     text: { fontSize: d.type.body },
+    // Bilgi şeridinde açıklama ikincil (tasarım s. 126); uyarı ve hatada tam okunur boyda kalır.
+    quiet: { color: colors.textSecondary, fontSize: d.type.small },
   });

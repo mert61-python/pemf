@@ -95,6 +95,10 @@ EKRANLAR += list(ACILANLAR)
 ALT_KIMLIK = {"settings": "ayar-bolum-{}", "control": "kontrol-sekme-{}", "dashboard": "ana-{}"}
 
 
+#: Geniş ekranda sekmesiz, HEP çizili duran bölüm (onaylı tasarım s. 64: Dil ve Hakkında yan sütunda): sekme düğmesi yoksa kutusu aranır.
+ACIK_KIMLIK = {"settings": "ayar-bolumu-{}"}
+
+
 def _alt_kimlik(rota: str, alt: str) -> str:
     return ALT_KIMLIK.get(rota, rota + "-sekme-{}").format(alt)
 
@@ -156,16 +160,16 @@ HEKIM = r"""(() => { const b = document.querySelector('[data-testid="kabuk-basli
   return {baslik: true, cip}; })()"""
 
 #: INC-A-79: Ana Ekran'ın KART kutuları (en dıştaki kenarlıklı + yuvarlak köşeli kutu; rozet / düğme değil) ikişer ikişer kesişiyor mu.
-#: `is` / `olcu`: çizilen iş / ölçü kartı sayısı — biri 0 ise ölçü geçersiz (seans sürüyor ya da "Ayrıntı" kapalı; sessiz yeşil yok).
-KARTLAR = r"""(() => { const q = (k) => document.querySelector('[data-testid="' + k + '"]'), satir = q('ana-cihaz-durumu'), kart = [];
-  if (!satir) return {is: 0, olcu: 0, binen: []};
-  for (const e of satir.parentElement.querySelectorAll('*')) { if (kart.some(k => k.e.contains(e))) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
+#: `is` / `olcu`: çizilen iş ("Yeni seans") / ölçü (bobin tablosu) kartı sayısı — biri 0 ise ölçü geçersiz (seans sürüyor ya da "Ayrıntı" kapalı; sessiz yeşil yok).
+KARTLAR = r"""(() => { const T = '[data-testid="coil-table"]', kok = document.querySelector('[data-testid="ana-ekran"]'), kart = [];
+  if (!kok) return {is: 0, olcu: 0, binen: []};
+  for (const e of kok.querySelectorAll('*')) { if (kart.some(k => k.e.contains(e))) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
     if (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderTopLeftRadius) >= 8 && r.width >= 120 && r.height >= 40 && s.visibility !== 'hidden' && s.display !== 'none') kart.push({e, r}); }
   const ad = (k) => (k.e.innerText || k.e.getAttribute('data-testid') || '?').trim().split('\n')[0].slice(0, 40), binen = [];
   for (let i = 0; i < kart.length; i++) for (let j = i + 1; j < kart.length; j++) { const a = kart[i].r, b = kart[j].r;
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) binen.push(ad(kart[i]) + ' ⨯ ' + ad(kart[j])); }
-  const olcu = q('ana-olcumler'); return {is: kart.filter(k => k.e.querySelector('[data-testid^="ana-yeni-"]')).length,
-    olcu: kart.filter(k => olcu && olcu.contains(k.e)).length, binen}; })()"""
+  return {is: kart.filter(k => k.e.querySelector('[data-testid^="ana-yeni-"]')).length,
+    olcu: kart.filter(k => k.e.matches(T) || k.e.querySelector(T)).length, binen}; })()"""
 
 _SAYI = re.compile(r"\s*[\[(]?-?\d+(?:[–/×x]-?\d+)?[\])]?\s*$")
 #: Değişken içerik → yer tutucu (22-12 SESSİZ ölçü: kum243 her açılışta yeni cihaz kimliği / saat / kayıt yolu üretir; anahtarda kalırsa taban
@@ -307,7 +311,10 @@ def menuye_git(js, ek: str, bekle=None) -> bool:
     if not sekme:
         return True
     bekle(0.6)
-    return bool(js(TIK_KIMLIK % json.dumps(_alt_kimlik(rota, sekme))))
+    if js(TIK_KIMLIK % json.dumps(_alt_kimlik(rota, sekme))):
+        return True
+    acik = ACIK_KIMLIK.get(rota)
+    return bool(acik and js(TIK_ONEK % (json.dumps(acik.format(sekme)), "false")))
 
 
 def tara(
