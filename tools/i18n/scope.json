@@ -325,7 +325,7 @@
    "aciklama": "bildirim / WS / STM / firmware / mandal iletileri (KRİTİK)",
    "durum": "tamam",
    "metin": 198,
-   "dosyaSayisi": 25
+   "dosyaSayisi": 26
   },
   {
    "ad": "sunucu-10g-veritabani",
@@ -4238,7 +4238,7 @@
      ]
     },
     {
-     "metin": "{{frequencyHz}} Hz",
+     "metin": "{{deger1}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
       "oznitelik",
@@ -8127,7 +8127,7 @@
      ]
     },
     {
-     "metin": "{{deger1}} · {{frequencyHz}} Hz",
+     "metin": "{{deger1}} · {{deger2}} Hz",
      "gerekce": "durum katalogdan (sensor.serit.calisiyor); eklenen birim (Hz) iki dilde aynı",
      "turler": [
       "donus"
@@ -12047,6 +12047,17 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": true,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "backend/server/src/pemf_backend/device/driven_frequency.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10f-bildirim-ws",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
@@ -22416,6 +22427,7 @@
      "metin": "{{deger1}} Hz",
      "gerekce": "birim biçimi (\"N Hz\") — sayı + birim, kullanıcı metni değil",
      "turler": [
+      "donus",
       "oznitelik"
      ]
     },
