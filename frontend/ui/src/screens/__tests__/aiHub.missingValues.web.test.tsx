@@ -168,10 +168,12 @@ it("yüz ağrısı ayrıntısı: sağlıklı kedi bandı gelmezse ölçü bölü
 
 it("yüz ağrısı ayrıntısı: eylem birimleri gelmezse puansız satır yazılmaz; ölçüler bandıyla durur", async () => {
   await dosyayla("veterinarian", "ai.modul.yuzAgrisi.ad", "ai.ortak.dosyaSec", foto(), "/ai/vision/landmark", {
-    status: "success", detected: true, fgs_total: 5, raw_fgs: { measurements: { ear_angle_avg: 1.2 } }, fgs_bantlari: { ear_angle: { p5: 1, p95: 2 } },
+    status: "success", detected: true, fgs_total: 5, raw_fgs: { measurements: { ear_angle_avg: 1.426 } }, fgs_bantlari: { ear_angle: { p5: 1, p95: 2 } },
   });
   await metneBas(s, T("ai.fgs.ayrintiAc"));
-  expect(govde()).toContain(T("ai.fgs.bantAraligi", { alt: "1.00", ust: "2.00" }));
+  expect(govde()).toContain(T("ai.fgs.bantAraligi", { alt: "1,00", ust: "2,00" })); // YENİ-A7: "1.00" idi; Türkçede "1.426" binlik okunur
+  expect(govde()).toContain("1,426");
+  expect(govde()).not.toContain("1.426");
   expect(govde()).not.toContain(T("ai.fgs.au.kulak"));
 });
 

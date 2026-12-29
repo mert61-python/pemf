@@ -9,6 +9,7 @@
  * `kontrol.emDoz.alanSatiri`) yazıyor; çağıranı / testi kalmamıştı (tam jest küresel işlev / satır eşiği %100'ün altına düşüyordu).
  */
 import i18n from "i18next";
+import { ondalikMetni } from "@/i18n/lang";
 
 export interface AlanBolgesi {
   area_mm2?: number | null;
@@ -16,7 +17,7 @@ export interface AlanBolgesi {
 }
 
 export function alanMetni(r: AlanBolgesi): string {
-  if (typeof r.area_mm2 === "number" && Number.isFinite(r.area_mm2)) return `${r.area_mm2.toFixed(1)} mm²`;
+  if (typeof r.area_mm2 === "number" && Number.isFinite(r.area_mm2)) return `${ondalikMetni(r.area_mm2, 1)} mm²`;
   if (typeof r.area_px === "number" && Number.isFinite(r.area_px)) {
     return i18n.t("kontrol.emDoz.pikselAlan", { px: Math.round(r.area_px) });
   }
@@ -28,7 +29,7 @@ export function konumMetni(c: number[] | null | undefined, birim: string): strin
   if (!Array.isArray(c) || c.length < 3 || !c.every((v) => typeof v === "number" && Number.isFinite(v))) {
     return i18n.t("kontrol.emDoz.konumYok");
   }
-  return `(${c[0].toFixed(1)}, ${c[1].toFixed(1)}, ${c[2].toFixed(1)}) ${birim}`;
+  return `(${c.slice(0, 3).map((v) => ondalikMetni(v, 1)).join(" / ")}) ${birim}`; // virgüllü ondalık virgülle ayrılmaz
 }
 
 /** Piksel kipinde sonuç kartının açıklaması; `olcekGirdisi` ölçeği hangi alanın verdiğini söyler. */

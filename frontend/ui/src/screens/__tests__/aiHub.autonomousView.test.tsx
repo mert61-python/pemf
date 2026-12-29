@@ -83,7 +83,7 @@ it("güncel sunucu karesi: 'aktif' rozeti, ölçülen değerler ve 'güncelleniy
   expect(an.uyariNoktasi).toBe(false);
   expect(an.satirlar).toEqual(expect.arrayContaining([
     `${T("ai.otonom.hedefOrgan")} · Böbrek`, `${T("ai.otonom.lokalizasyonGuveni")} · ${T("ai.ortak.yuzde", { deger: "80" })}`,
-    `${T("ai.otonom.eAlan")} · 1.23`, `${T("ai.otonom.kalanSure")} · ${T("ai.otonom.kalanDakika", { dk: 2 })}`,
+    `${T("ai.otonom.eAlan")} · 1,23`, `${T("ai.otonom.kalanSure")} · ${T("ai.otonom.kalanDakika", { dk: 2 })}`,
   ]));
 });
 

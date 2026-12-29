@@ -17,7 +17,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import i18n from "i18next";
 import { ChevronRight, Crosshair, RefreshCw } from "lucide-react-native";
 
 import { Segmented } from "@/components/ai/OptionControls";
@@ -26,6 +25,7 @@ import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { colors, touch } from "@/theme/tokens";
 
@@ -96,7 +96,7 @@ export const ODAK_YOK_ORANI = 1.1;
 /** Dile uyan ondalık (TR "1,25", EN "1.25"). */
 export function sayi(n: number | null | undefined, basamak = 2): string {
   if (typeof n !== "number" || !Number.isFinite(n)) return "—";
-  return n.toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
+  return ondalikMetni(n, basamak);
 }
 
 /** TY2: onay özetinin sürüş kipi satırı türü — çift yönlü · tek yönlü + doz tepe |B| · tek yönlü + doz değişen alan; eski mühür (`surus`

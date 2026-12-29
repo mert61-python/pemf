@@ -29,3 +29,15 @@ it("son analiz şeridi aynı dönüşümü kullanır (eski kayıt 'null/10' gös
   expect(s).toBe(T("ai.sonucOzeti.yuzBulunamadi"));
   expect(sonAnalizOzeti({ created_at: "", result_summary: "", module_label: "Yüz" } as never)).toBe("Yüz");
 });
+
+it("GK6 YENİ-A7: kayıttaki noktalı yüzde (veri) gösterirken dilin ondalığıyla yazılır; sayının öteki kısmı değişmez", async () => {
+  expect(aiOzetGosterimi("Kapanma %43.21 · 1200 hücre")).toBe("Kapanma %43,21 · 1200 hücre");
+  expect(aiOzetGosterimi("Kronik Böbrek Hastalığı (KBH) var %99.50")).toBe("Kronik Böbrek Hastalığı (KBH) var %99,50");
+  expect(aiOzetGosterimi("Kapanma %? · v1.2")).toBe("Kapanma %? · v1.2");
+  await i18n.changeLanguage("en");
+  try {
+    expect(aiOzetGosterimi("Kapanma %43.21")).toBe("Kapanma %43.21");
+  } finally {
+    await i18n.changeLanguage("tr");
+  }
+});

@@ -130,7 +130,7 @@ describe("checkMobileUpdate", () => {
 describe("fmtVal", () => {
   it("düz dizi öğeleri: null —, mantıksal evet / hayır, metin değer adı, kesir 2 basamak", () => {
     expect(fmtVal([null, true, false, "high", 1.5, 3])).toBe(
-      ["—", i18n.t("ai.ckd.secenek.evet"), i18n.t("ai.ckd.secenek.hayir"), degerAdi("high"), "1.50", "3"].join(", "),
+      ["—", i18n.t("ai.ckd.secenek.evet"), i18n.t("ai.ckd.secenek.hayir"), degerAdi("high"), "1,50", "3"].join(", "),
     );
   });
 });

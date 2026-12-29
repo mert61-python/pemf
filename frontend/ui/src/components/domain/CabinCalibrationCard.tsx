@@ -1048,7 +1048,7 @@ export function CabinCalibrationCard({ model, kilitli = false, onFantomEksik, on
                 <Text key={i} style={s.note} testID={`kabin-kalibrasyonu-sapma-${i}`}>
                   {t("ai.kalibrasyon.sonuc.konumSapma", {
                     n: i + 1,
-                    liste: k.koseSapmasiMm.map((v, j) => (v == null ? `${j + 1}: —` : `${j + 1}: ${v.toFixed(0)}`)).join(" · "),
+                    liste: k.koseSapmasiMm.map((v, j) => (v == null ? `${j + 1}: —` : `${j + 1}: ${ondalikMetni(v, 0)}`)).join(" · "),
                   })}
                 </Text>
               ))}

@@ -29,7 +29,7 @@ import { modelProfili } from "@/components/domain/aiProProfiles";
 import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
 import { DetailColumns, DetailRow, FocusSummary, type OdakOzet, type OdakSecim } from "@/components/domain/aipro/FocusSummary";
 import { Trans, useTranslation } from "react-i18next";
-import i18n from "i18next";
+import { ondalikMetni } from "@/i18n/lang";
 
 export interface AiProposalSpecs {
   organ_id: number;
@@ -68,11 +68,6 @@ export interface AiProposalMeta {
   /** S-242.1 (Y499): konumu veren karenin sürüşü KESMEYEN kapı uyarıları — `kuyu_araligi_sapti` = KA KP6 %3–%8 kuyu aralığı sapması
    *  (`sapma` oran, 0.052 = %5,2). Bilinmeyen kod gösterilmez (metni katalogda yok). */
   kapi_uyarilari?: { kod: string; sapma?: number }[];
-}
-
-/** Dile uyan ondalık ayırıcı — TR ekranda "0,13" (klinik/akademik yazım), EN "0.13"; kodda nokta. */
-function tr(n: number, basamak: number): string {
-  return n.toFixed(basamak).replace(".", i18n.language === "en" ? "." : ",");
 }
 
 export function AiSpecApprovalModal({
@@ -164,7 +159,7 @@ export function AiSpecApprovalModal({
   const beside = harita && width >= SIDE_BY_SIDE_MIN;
 
   const konumSatiri = arastirma && konumVar ? (
-    <DetailRow label={t("ai.pro.onay.konumMm")} value={t("ai.pro.onay.konum", { x: tr(meta!.x_mm!, 1), y: tr(meta!.y_mm!, 1), z: tr(meta!.z_mm!, 1) })} testID="ai-onay-konum" />
+    <DetailRow label={t("ai.pro.onay.konumMm")} value={t("ai.pro.onay.konum", { x: ondalikMetni(meta!.x_mm!, 1), y: ondalikMetni(meta!.y_mm!, 1), z: ondalikMetni(meta!.z_mm!, 1) })} testID="ai-onay-konum" />
   ) : null;
   const guvenSatiri = guven !== null && !dusukGuven ? (
     <DetailRow label={t("ai.pro.onay.guvenAdi")} value={t("ai.ortak.yuzde", { deger: Math.round(guven * 100) })} testID="ai-onay-guven" />
@@ -172,8 +167,8 @@ export function AiSpecApprovalModal({
   /** UX-085: kirliyken bobin değerleri SOLUK (önceki plan); ayrı "Önceki plan — yeniden hesaplanmadı" satırı yok — tek ileti altlıkta. */
   const bobinSatirlari = (
     <View style={kirli && s.stale} testID="ai-onay-tablo">
-      <DetailRow label={t("ai.pro.onay.dutySatiri")} value={rows.map((r) => tr(r.duty * 100, 1).replace(/[.,]0$/, "")).join(" · ")} testID="ai-onay-duty" />
-      <DetailRow label={t("ai.pro.onay.fazSatiri")} value={rows.map((r) => r.phase.toFixed(0)).join(" · ")} testID="ai-onay-faz" />
+      <DetailRow label={t("ai.pro.onay.dutySatiri")} value={rows.map((r) => ondalikMetni(r.duty * 100, 1).replace(/[.,]0$/, "")).join(" · ")} testID="ai-onay-duty" />
+      <DetailRow label={t("ai.pro.onay.fazSatiri")} value={rows.map((r) => ondalikMetni(r.phase, 0)).join(" · ")} testID="ai-onay-faz" />
     </View>
   );
   const ayrintiDugmesi = arastirma ? (
@@ -182,8 +177,8 @@ export function AiSpecApprovalModal({
       {ayrintiAcik ? null : (
         <Text style={[s.note, kirli && s.stale]} testID="ai-onay-tablo-ozet">
           {t("ai.pro.onay.tabloOzet", {
-            duty: rows.map((r) => (r.duty * 100).toFixed(0)).join(" · "),
-            faz: rows.map((r) => `${r.phase.toFixed(0)}°`).join(" / "),
+            duty: rows.map((r) => ondalikMetni(r.duty * 100, 0)).join(" · "),
+            faz: rows.map((r) => `${ondalikMetni(r.phase, 0)}°`).join(" / "),
           })}
         </Text>
       )}
@@ -300,7 +295,7 @@ export function AiSpecApprovalModal({
       {/* T3 · Y189: koşulsuz öneri onaylanmadan ÖNCE açıkça söylenir (doğrulanmamış konumla sürüş). */}
       {specs.kosulsuz === true ? <Notice tone="warn" text={t("ai.pro.onay.kosulsuz")} testID="ai-onay-kosulsuz" /> : null}
       {kuyuAraligiUyarilari.map((u, i) => (
-        <Notice key={`kapi-uyari-${i}`} tone="warn" text={t("ai.pro.onay.kuyuAraligiUyari", { sapma: tr(100 * Number(u.sapma), 1) })} testID="ai-onay-kapi-uyarisi" />
+        <Notice key={`kapi-uyari-${i}`} tone="warn" text={t("ai.pro.onay.kuyuAraligiUyari", { sapma: ondalikMetni(100 * Number(u.sapma), 1) })} testID="ai-onay-kapi-uyarisi" />
       ))}
       {/* UX-037: düşük güven HER ZAMAN görünür (sessiz kalmamalı); olağan güven yüzdesi ayrıntı satırlarında. */}
       {dusukGuven ? <Notice tone="warn" text={t("ai.pro.onay.guvenDusuk", { guven: Math.round(guven! * 100) })} testID="ai-onay-guven-dusuk" /> : null}

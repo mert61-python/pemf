@@ -5,6 +5,7 @@
  * (`backend/server/src/pemf_backend/session/coil_settings.py`). Eski / Otomatik / AI Pro kaydında alan yoktur; satır çizilmez.
  */
 import type { TFunction } from "i18next";
+import { ondalikMetni } from "@/i18n/lang";
 
 export type AralikCifti = [number, number];
 
@@ -17,7 +18,7 @@ export interface BobinAyarAraligi {
 
 /** Tam sayıysa ondalıksız, değilse 1 ondalık (sunucunun PDF kuralıyla aynı). */
 function sayi(v: number): string {
-  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  return Number.isInteger(v) ? String(v) : ondalikMetni(v, 1);
 }
 
 /** [76, 147] → "76–147" · [50, 50] → "50". */

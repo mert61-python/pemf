@@ -245,7 +245,7 @@ function organKonumMetni(o: AiOrgan): string {
   const kabin = uc(o.coord_cabin_cm);
   const c = kabin ?? uc(o.coord_3d_cm);
   if (!c) return i18n.t("ai.organ.konumYok");
-  const xyz = { x: (+c[0]).toFixed(1), y: (+c[1]).toFixed(1), z: (+c[2]).toFixed(1) };
+  const xyz = { x: ondalikMetni(+c[0], 1), y: ondalikMetni(+c[1], 1), z: ondalikMetni(+c[2], 1) };
   if (!kabin) return i18n.t("ai.organ.konumGovde", xyz);
   // "Kalibre" iddiası YALNIZ backend `calibrated === true` derse (alan yoksa — eski yanıt — iddia edilmez).
   return o.calibrated === true ? i18n.t("ai.organ.konumKabin", xyz) : i18n.t("ai.organ.konumKabinDogrulanmadi", xyz);
@@ -1443,7 +1443,7 @@ function ortakEksikler(bolgeler: SonucBolgesi[]): { konumYok: boolean; mm2Yok: b
 /** Ölçek yoksa "0 mm/px" YAZILMAZ (kabin işaretiyle ölçümde tek ölçek yoktur, sunucu 0 gönderir) → "—". */
 function olcekMetni(sonuc: { method?: string; mm_per_px?: number | null }): string {
   if (sonuc.method === "pixel") return i18n.t("ai.ortak.piksel");
-  return sonuc.mm_per_px ? `${sonuc.mm_per_px} mm/px` : "—";
+  return sonuc.mm_per_px ? `${yerelSayi(sonuc.mm_per_px)} mm/px` : "—";
 }
 
 /** Fantom özeti: kaç tümörün kabin konumu çözüldüyse o söylenir (eskiden sonuca bakılmadan "her tümör için hesaplandı" yazıyordu). */
@@ -2054,7 +2054,7 @@ function CanliYasi({ ms }: { ms: number | null }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   if (ms == null) return null;
-  return <View style={styles.canliYas}><Text style={styles.rozetMetni} testID="canli-son-kare-yasi">{t("ai.canli.sonAnaliz", { sn: ondalik(Math.max(0, ms) / 1000, 1) })}</Text></View>;
+  return <View style={styles.canliYas}><Text style={styles.rozetMetni} testID="canli-son-kare-yasi">{t("ai.canli.sonAnaliz", { sn: ondalikMetni(Math.max(0, ms) / 1000, 1) })}</Text></View>;
 }
 
 /** Kamera görüntüsünün sol üstünde: hangi kamera, canlı mı. `uyari` = gösterilen kare güncel değil ya da yalnız önizleme. */
@@ -2600,7 +2600,7 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
   if (result.prediction) {
     const hasta = result.prediction.label === "Sick";
     const guven = result.prediction.confidence;
-    const cubuk = (key: string, label: string, value: number, strong: boolean) => ({ key, label, value, strong, text: t("ai.ortak.yuzde", { deger: (value * 100).toFixed(0) }) });
+    const cubuk = (key: string, label: string, value: number, strong: boolean) => ({ key, label, value, strong, text: t("ai.ortak.yuzde", { deger: ondalikMetni(value * 100, 0) }) });
     return (
       <>
         {/* SG.G4: termal girdi doğrulanamadıysa (akromatik / kararsız / denetim kapalı) sonuçtan ÖNCE ve görünür söylenir. */}
@@ -2650,7 +2650,7 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
   return (
     <SonucPaneli
       sonuc={result}
-      headline={toplam === 0 ? t("ai.retikulosit.hucreYok") : az ? t("ai.retikulosit.azHucre", { count: toplam }) : t("ai.retikulosit.oran", { oran: ondalik(oran, 1) })}
+      headline={toplam === 0 ? t("ai.retikulosit.hucreYok") : az ? t("ai.retikulosit.azHucre", { count: toplam }) : t("ai.retikulosit.oran", { oran: ondalikMetni(oran, 1) })}
       note={az ? undefined : t("ai.retikulosit.nokta")}
     >
       <Text style={styles.metin}>
@@ -2665,9 +2665,6 @@ function GorselSonucu({ result, gruplar }: { result: AiResult; gruplar?: Finding
 /** Sunucunun sayısı arayüz dilinin ondalık ayracıyla, basamağı değişmeden ("29,3" / "29.3"). */
 const yerelSayi = (v: number): string => (i18n.language === "en" ? String(v) : String(v).replace(".", ","));
 
-/** Ondalık ayracı arayüz dilinde ("4,2" / "4.2"). */
-const ondalik = (v: number, basamak: number): string => (i18n.language === "en" ? v.toFixed(basamak) : v.toFixed(basamak).replace(".", ","));
-
 const FGS_YORUMU: Record<Exclude<FgsBant, "tespitYok">, (t: TFunction) => string> = {
   agriYok: (t) => t("ai.fgs.agriYok.metin"),
   hafif: (t) => t("ai.fgs.hafif.metin"),
@@ -2680,7 +2677,10 @@ function FgsAyrintisi({ result }: { result: AiResult }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const birimler = result.raw_fgs?.action_units;
-  const puan = (k: string) => String(birimler?.[k]?.score ?? "-");
+  const puan = (k: string) => {
+    const p = birimler?.[k]?.score ?? "-";
+    return typeof p === "number" ? yerelSayi(p) : p;
+  };
   // ⚠️ Bant anahtarları (thresholds_calibrated.json) ile measurements adları AYNI
   // DEĞİL (ölçüldü: ear_angle↔ear_angle_avg vb.) — eşleme olmadan 8 satırın 4'ü
   // sessizce hiç basılmıyordu (düşman-doğrulama 2026-08-27).
@@ -2695,8 +2695,8 @@ function FgsAyrintisi({ result }: { result: AiResult }) {
   const satirlar = olculer.flatMap(([b, o, ad]) => {
     const [alt, ust, deger] = [Number(bant[b]?.p5), Number(bant[b]?.p95), Number(olcu[o])];
     if (![alt, ust, deger].every(Number.isFinite)) return [];
-    const aralik = { alt: alt.toFixed(2), ust: ust.toFixed(2) };
-    return [{ key: b, labels: [], name: ad, value: deger.toFixed(3), note: deger < alt || deger > ust ? t("ai.fgs.bantAraligiDisinda", aralik) : t("ai.fgs.bantAraligi", aralik) }];
+    const aralik = { alt: ondalikMetni(alt, 2), ust: ondalikMetni(ust, 2) };
+    return [{ key: b, labels: [], name: ad, value: ondalikMetni(deger, 3), note: deger < alt || deger > ust ? t("ai.fgs.bantAraligiDisinda", aralik) : t("ai.fgs.bantAraligi", aralik) }];
   });
   return (
     <View style={styles.dikey}>
@@ -2730,8 +2730,8 @@ function OtonomCanliSonuc({ veri, taze }: { veri: ReturnType<typeof useLiveData>
   const satirlar: FindingRow[] = [
     { key: "organ", labels: [], name: t("ai.otonom.hedefOrgan"), value: veri.organName || "—", note: veri.detected === false ? t("ai.otonom.konumlandirilamadi") : undefined },
   ];
-  if (typeof veri.reliability === "number") satirlar.push({ key: "guven", labels: [], name: t("ai.otonom.lokalizasyonGuveni"), value: t("ai.ortak.yuzde", { deger: (veri.reliability * 100).toFixed(0) }) });
-  if (typeof veri.eField === "number") satirlar.push({ key: "eAlan", labels: [], name: t("ai.otonom.eAlan"), value: veri.eField.toFixed(2) });
+  if (typeof veri.reliability === "number") satirlar.push({ key: "guven", labels: [], name: t("ai.otonom.lokalizasyonGuveni"), value: t("ai.ortak.yuzde", { deger: ondalikMetni(veri.reliability * 100, 0) }) });
+  if (typeof veri.eField === "number") satirlar.push({ key: "eAlan", labels: [], name: t("ai.otonom.eAlan"), value: ondalikMetni(veri.eField, 2) });
   if (typeof veri.remainingSec === "number") satirlar.push({ key: "kalan", labels: [], name: t("ai.otonom.kalanSure"), value: t("ai.otonom.kalanDakika", { dk: Math.max(0, Math.round(veri.remainingSec / 60)) }) });
   return (
     <Panel title={t("ai.otonom.canliSonuc")}>
@@ -3030,7 +3030,7 @@ function EmCanliKutusu({ c, yukseklik }: { c: ReturnType<typeof useEmCanli>; yuk
         value={c.aralikMs}
         onChange={c.setAralikMs}
       />
-      {c.gercekHiz != null ? <Text style={styles.kucuk} testID="em-canli-hiz">{t("ai.canli.hizGerceklesen", { hiz: ondalik(c.gercekHiz, 1) })}</Text> : null}
+      {c.gercekHiz != null ? <Text style={styles.kucuk} testID="em-canli-hiz">{t("ai.canli.hizGerceklesen", { hiz: ondalikMetni(c.gercekHiz, 1) })}</Text> : null}
       <Text style={styles.kucuk}>{t("ai.canli.emKayitNotu")}</Text>
     </>
   );
@@ -3280,7 +3280,7 @@ const PETRI_AYAR_ALANLARI: {
 ];
 
 /** Ayar alanının "varsayılan" gösterimi: sayısal alanlar tablodaki değer, `resize_max` "kapalı" sözcüğü (gösterimde çevrilir). */
-const ayarVarsayilani = (a: { ad: string; vars: string }): string => (a.ad === "resize_max" ? i18n.t("ai.petri.kapali") : a.vars);
+const ayarVarsayilani = (a: { ad: string; vars: string }): string => (a.ad === "resize_max" ? i18n.t("ai.petri.kapali") : yerelSayi(Number(a.vars)));
 
 /** A1 köşesi seçenekleri (backend `petri_config.A1_KOSELERI`). */
 const a1KoseAdi = (k: "auto" | "tl" | "tr" | "br" | "bl"): string =>
@@ -3562,7 +3562,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
       {elenen.length ? (
         <BilgiNotu
           testID="petri-elenen-kuyular"
-          metin={t("ai.petri.elenenKuyular", { n: elenen.length, esik: ondalik(Number(result.plate?.kuyu_skor_esigi), 2), kuyular: elenen.map((e) => `${e.well_id} (${ondalik(Number(e.skor), 2)})`).join(", ") })}
+          metin={t("ai.petri.elenenKuyular", { n: elenen.length, esik: ondalikMetni(Number(result.plate?.kuyu_skor_esigi), 2), kuyular: elenen.map((e) => `${e.well_id} (${ondalikMetni(Number(e.skor), 2)})`).join(", ") })}
         />
       ) : null}
       {/* AI-2: hocanın tüketim kontrolleri — pemf_valid / kontrol QC / çekim uyarıları / VARSAYIMLAR (metin backend'den). */}
@@ -3588,11 +3588,11 @@ function petriEtkinAyarlari({ resize: kucultme, plausibility: denetim, plate: pl
   if (kucultme?.max) parca.push(t("ai.petri.etkin.kucultme", { a: String(kucultme.from?.[0]), b: String(kucultme.from?.[1]), c: String(kucultme.to?.[0]), d: String(kucultme.to?.[1]) }));
   for (const [k, etiket] of [["circularity_med", t("ai.petri.etkin.dairesellik")], ["conf_med", t("ai.petri.etkin.guven")], ["max_area_frac", t("ai.petri.etkin.alanOrani")]] as const) {
     const [deger, vars] = [denetim?.thresholds?.[k], denetim?.thresholds_default?.[k]];
-    if (deger != null && vars != null && Number(deger) !== Number(vars)) parca.push(t("ai.petri.etkin.denetim", { etiket, deger: trValue(deger) }));
+    if (deger != null && vars != null && Number(deger) !== Number(vars)) parca.push(t("ai.petri.etkin.denetim", { etiket, deger: yerelSayi(Number(deger)) }));
   }
   if (denetim?.guard === "off") parca.push(t("ai.petri.etkin.denetimKapali"));
   const esik = plaka?.kuyu_skor_esigi; // T3 · Y191b
-  if (esik != null && Number(esik) !== tabloVars("kuyu_skor_esigi")) parca.push(t("ai.petri.etkin.kuyuSkor", { deger: trValue(esik) }));
+  if (esik != null && Number(esik) !== tabloVars("kuyu_skor_esigi")) parca.push(t("ai.petri.etkin.kuyuSkor", { deger: yerelSayi(Number(esik)) }));
   // BG65: kullanıcının seçtiği köşe ve kontrol kuyucukları da değiştirilmiş ayardır.
   if (plaka?.a1_secildi === true && plaka.a1_corner) parca.push(t("ai.petri.etkin.a1Kose", { kose: a1KoseAdi(plaka.a1_corner) }));
   if (kontroller?.control_healthy?.length) parca.push(t("ai.petri.etkin.saglikliKontrol", { kuyular: kontroller.control_healthy.join(", ") }));
@@ -4603,7 +4603,7 @@ function YaraFarki({ onceki, son }: { onceki: ScratchKayit; son: ScratchKayit })
   const fark = son.closure_pct - onceki.closure_pct;
   return (
     <View testID="scratch-fark" style={styles.dikey}>
-      <Text style={[styles.kalin, fark > 0 ? styles.iyi : fark < 0 ? styles.uyari : null]}>{t("ai.scratch.delta", { isaret: fark > 0 ? "+" : "", fark: ondalik(fark, 1) })}</Text>
+      <Text style={[styles.kalin, fark > 0 ? styles.iyi : fark < 0 ? styles.uyari : null]}>{t("ai.scratch.delta", { isaret: fark > 0 ? "+" : "", fark: ondalikMetni(fark, 1) })}</Text>
       <Text style={styles.kucuk}>
         {t("ai.scratch.karsilastirmaSatiri", { e1: onceki.etiket, p1: yerelSayi(onceki.closure_pct), e2: son.etiket, p2: yerelSayi(son.closure_pct), g1: yerelSayi(onceki.mean_gap_um), g2: yerelSayi(son.mean_gap_um) })}
       </Text>
@@ -4898,7 +4898,7 @@ function OrganSonucu({ result, organlar, numarali }: { result: AiResult; organla
           <View style={styles.dikey}>
             <FindingList testID="organ-konumlari" rows={organlar.map((o, i) => ({ key: o.name, labels: numarali ? [String(i + 1)] : [], name: organAdi(o.name), note: organKonumMetni(o) }))} />
             {/* ⚠️ "PnP undefinedpx" (saha, 2026-09-11): alan yoksa "—" çıkar; bir sayı uydurmak (0px) daha kötü olurdu — operatör onu "mükemmel uyum" diye okur. */}
-            <Text style={styles.kucuk}>{t("ai.organ.teknik", { poz: result.pose_type ?? "?", pnp: typeof result.pnp_residual_px === "number" ? `${result.pnp_residual_px}px` : "—" })}</Text>
+            <Text style={styles.kucuk}>{t("ai.organ.teknik", { poz: result.pose_type ?? "?", pnp: typeof result.pnp_residual_px === "number" ? `${yerelSayi(result.pnp_residual_px)}px` : "—" })}</Text>
             <Text style={styles.kucuk}>{t("ai.organ.koordinatNotu")}</Text>
           </View>
         ),

@@ -65,7 +65,7 @@ describe("aralık biçimi (PDF ile aynı kural)", () => {
   it("eşitse tek sayı, değilse en küçük–en büyük; tam değilse 1 ondalık", () => {
     expect(aralikMetni([50, 50])).toBe("50");
     expect(aralikMetni([63, 147])).toBe("63–147");
-    expect(aralikMetni([0.5, 2.4])).toBe("0.5–2.4");
+    expect(aralikMetni([0.5, 2.4])).toBe("0,5–2,4");
     const t = i18n.t.bind(i18n) as unknown as Parameters<typeof bobinAyarOzeti>[0];
     expect(
       bobinAyarOzeti(t, { frequency: [63, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 5] }),

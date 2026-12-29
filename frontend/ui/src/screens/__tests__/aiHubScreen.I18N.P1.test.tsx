@@ -421,7 +421,7 @@ describe("bölüm 4 — görsel modüller (FGS / termal / segmentasyon / retikü
     // UX-029 (B6, G5b-4a): eylem birimleri / ölçüler "Ayrıntı" katında — kapalı başlar
     expect(tr.queryByText("Kulak Pozisyonu")).toBeNull();
     fireEvent.press(tr.getByText("Ayrıntı — eylem birimleri ve ölçüler"));
-    expect(rowLabels(tr, "ai-sonuc")).toEqual(expect.arrayContaining(["Kulak Pozisyonu · 1", "Göz Kısma · 0.5", "Burun Kasılması · 0"]));
+    expect(rowLabels(tr, "ai-sonuc")).toEqual(expect.arrayContaining(["Kulak Pozisyonu · 1", "Göz Kısma · 0,5", "Burun Kasılması · 0"]));
     expect(tr.queryAllByText(SURUS_IDDIASI)).toHaveLength(0);
     expect(tr.queryAllByText(/15\.0 Hz/)).toHaveLength(0);
     const trKayit = logKayitlari();
@@ -615,9 +615,9 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     const tr = render(<AiHubScreen />);
     await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Değerlendir", FANTOM);
     expect(tr.getByRole("header", { name: "2 tümör odağı" })).toBeTruthy();
-    expect(tr.getByText("Ölçek 0.5 mm/px")).toBeTruthy();
+    expect(tr.getByText("Ölçek 0,5 mm/px")).toBeTruthy();
     // UX-043: tümör başına tek satır (ad + alan + konum); kimliksiz tümör sırasıyla adlanır
-    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1.0, 2.0, 3.0) mm", "Tümör T2 · — · (4.0, 5.0, 6.0) mm"]);
+    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1,0 / 2,0 / 3,0) mm", "Tümör T2 · — · (4,0 / 5,0 / 6,0) mm"]);
     // Y369: yanıt eski E_cancer / D taşısa da bölge satırında E ve D çubuğu YOK; açıklama yalnız 3B konumu söyler (nokta: yalnız 3B koordinat).
     expect(tr.getByText("Her tümör için 3B konum hesaplandı.")).toBeTruthy();
     expect(tr.getByText("3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.")).toBeTruthy();
@@ -636,7 +636,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await fantomAnaliz(en, "Tumor Phantom", "Choose from Gallery", "Evaluate", FANTOM);
     expect(en.getByRole("header", { name: "2 tumor foci" })).toBeTruthy();
     expect(en.getByText("Scale 0.5 mm/px")).toBeTruthy();
-    expect(rowLabels(en, "fantom-tumorler")).toEqual(["Tumor T1 · — · (1.0, 2.0, 3.0) mm", "Tumor T2 · — · (4.0, 5.0, 6.0) mm"]);
+    expect(rowLabels(en, "fantom-tumorler")).toEqual(["Tumor T1 · — · (1.0 / 2.0 / 3.0) mm", "Tumor T2 · — · (4.0 / 5.0 / 6.0) mm"]);
     expect(en.getByText("A 3D position was calculated for each tumor.")).toBeTruthy();
     expect(en.queryByText(/E_cancer|D1–D7/)).toBeNull();
     const koprEn = en.getByLabelText("AI Pro session for this tumor: go to the Experiment (AI Pro) screen");
@@ -654,7 +654,7 @@ describe("bölüm 5 — Fantom Tümör modülü (araştırma)", () => {
     await fantomAnaliz(tr, "Fantom Tümör", "Galeriden Seç", "Değerlendir", piksel);
     expect(tr.getByRole("header", { name: "1 tümör odağı" })).toBeTruthy();
     expect(tr.getByText("Ölçek piksel")).toBeTruthy();
-    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1.0, 2.0, 3.0) px"]);
+    expect(rowLabels(tr, "fantom-tumorler")).toEqual(["Tümör T1 · — · (1,0 / 2,0 / 3,0) px"]);
     expect(
       tr.getByText("Ölçek yok (piksel kipi): koordinatlar piksel farkıdır. Gerçek ölçek için fantom boyunu (cm) girip yeniden analiz edin."),
     ).toBeTruthy();
@@ -727,7 +727,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(u.getByText("Varsayılanlara dön")).toBeTruthy();
     expect(u.getByText("Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.")).toBeTruthy();
     expect(u.getByText("Kuyu skoru eşiği")).toBeTruthy();
-    expect(u.getByLabelText("Kuyu skoru eşiği").props.placeholder).toBe("varsayılan 0.6");
+    expect(u.getByLabelText("Kuyu skoru eşiği").props.placeholder).toBe("varsayılan 0,6");
     expect(u.queryByText("Tespit güveni (conf)")).toBeNull(); // T3 · Y193: plaka kipinde etkisiz alan arayüzde YOK
     expect(u.queryByText("Petri çapı (cm)")).toBeNull();
   });
@@ -775,7 +775,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await act(async () => {
       fireEvent.press(actionButton(tr, "Değerlendir"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: sayı girin (ör. 0.6).", "error");
+    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: sayı girin (ör. 0,6).", "error");
     fireEvent.changeText(tr.getByLabelText("Kuyu skoru eşiği"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
@@ -814,8 +814,8 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(rowLabels(tr, "petri-plaka")).toEqual(["A1 · Kanser", "B2 · Sağlıklı"]);
     expect(rowLabels(tr, "petri-kanserli")).toEqual(["A1 · Kanser · Gerekçe: mavi alan"]);
     fireEvent.press(tr.getByText("Ayrıntı — kuyu konumları ve alanları"));
-    expect(tr.getByText("Ölçek 0.2 mm/px")).toBeTruthy();
-    expect(rowLabels(tr, "petri-kuyular")).toEqual(["A1 · Kanser · — · (1.0, 2.0, 3.0) mm", "B2 · Sağlıklı · — · (4.0, 5.0, 6.0) mm"]); // UX-043
+    expect(tr.getByText("Ölçek 0,2 mm/px")).toBeTruthy();
+    expect(rowLabels(tr, "petri-kuyular")).toEqual(["A1 · Kanser · — · (1,0 / 2,0 / 3,0) mm", "B2 · Sağlıklı · — · (4,0 / 5,0 / 6,0) mm"]); // UX-043
     // T3 · Y193: tespit güveni arayüzden ayarlanmıyor → "conf" satırda YOK
     expect(tr.getByText(/^Bu sonuç değiştirilmiş ayarlarla üretildi: küçültme 4032×3024 → 960×720 · denetim dairesellik .* · denetim KAPALI$/)).toBeTruthy();
     expect(tr.getByLabelText("Bu kuyu için AI Pro seansı: Deney (AI Pro) ekranına git")).toBeTruthy();
@@ -836,7 +836,7 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     expect(rowLabels(en, "petri-kanserli")).toEqual(["A1 · Cancer · Reason: mavi alan"]);
     fireEvent.press(en.getByText("Details — well positions and areas"));
     expect(en.getByText("Scale 0.2 mm/px")).toBeTruthy();
-    expect(rowLabels(en, "petri-kuyular")).toEqual(["A1 · Cancer · — · (1.0, 2.0, 3.0) mm", "B2 · Healthy · — · (4.0, 5.0, 6.0) mm"]);
+    expect(rowLabels(en, "petri-kuyular")).toEqual(["A1 · Cancer · — · (1.0 / 2.0 / 3.0) mm", "B2 · Healthy · — · (4.0 / 5.0 / 6.0) mm"]);
     expect(en.getByText(/^This result was produced with changed settings: downscaling 4032×3024 → 960×720 · check circularity .* · check OFF$/)).toBeTruthy();
     expect(en.getByLabelText("AI Pro session for this well: go to the Experiment (AI Pro) screen")).toBeTruthy();
     const enKayit = logKayitlari();
@@ -1392,13 +1392,13 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     expect(tr.getByRole("header", { name: "2 organ bulundu" })).toBeTruthy();
     expect(rowLabels(tr, "organ-guvenleri")).toEqual(["Kalp %80", "Akciğer (sağ) %30"]); // en güvenilir ilk sırada
     // UX-018 (B6, G5b-4a): teknik satır + koordinatlar "Ayrıntı" katında — kapalı başlar
-    expect(tr.queryByText("Teknik: poz epnp · PnP 1.2px")).toBeNull();
+    expect(tr.queryByText("Teknik: poz epnp · PnP 1,2px")).toBeNull();
     fireEvent.press(tr.getByText("Ayrıntı — koordinatlar ve teknik bilgi"));
-    expect(tr.getByText("Teknik: poz epnp · PnP 1.2px")).toBeTruthy();
+    expect(tr.getByText("Teknik: poz epnp · PnP 1,2px")).toBeTruthy();
     // L1-7.6: konum satırı çerçeveyi + kalibrasyon durumunu söyler (fikstürde `calibrated` alanı YOK → "kalibre" iddia edilmez).
     expect(rowLabels(tr, "organ-konumlari")).toEqual([
-      "Kalp · (1.0, 2.0, 3.0) cm · kabin konumu — kalibrasyon doğrulanmadı",
-      "Akciğer (sağ) · (4.0, 5.0, 6.0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",
+      "Kalp · (1,0 / 2,0 / 3,0) cm · kabin konumu — kalibrasyon doğrulanmadı",
+      "Akciğer (sağ) · (4,0 / 5,0 / 6,0) cm · kedinin gövdesine göre — kalibrasyonsuz (kabin konumu değil)",
     ]);
     const trKayit = logKayitlari();
     expect(trKayit).toHaveLength(1);
@@ -1415,8 +1415,8 @@ describe("bölüm 10 — Yara Kapanma (Scratch) ve Kedi Organ modülleri", () =>
     fireEvent.press(en.getByText("Details — coordinates and technical info"));
     expect(en.getByText("Technical: pose epnp · PnP 1.2px")).toBeTruthy();
     expect(rowLabels(en, "organ-konumlari")).toEqual([
-      "Heart · (1.0, 2.0, 3.0) cm · cabin position — calibration not verified",
-      "Lung (right) · (4.0, 5.0, 6.0) cm · relative to the cat's body — uncalibrated (not a cabin position)",
+      "Heart · (1.0 / 2.0 / 3.0) cm · cabin position — calibration not verified",
+      "Lung (right) · (4.0 / 5.0 / 6.0) cm · relative to the cat's body — uncalibrated (not a cabin position)",
     ]);
     const enKayit = logKayitlari();
     expect(enKayit).toHaveLength(1);

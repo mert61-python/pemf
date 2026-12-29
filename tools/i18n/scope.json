@@ -4717,7 +4717,7 @@
      ]
     },
     {
-     "metin": "{{mm_per_px}} mm/px",
+     "metin": "{{deger1}} mm/px",
      "gerekce": "birim biçimi (\"N mm/px\") — sayı + birim, dilden bağımsız",
      "turler": [
       "donus"

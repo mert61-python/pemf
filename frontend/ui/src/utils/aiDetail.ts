@@ -1,5 +1,6 @@
 import i18n from "i18next";
 
+import { ondalikMetni } from "@/i18n/lang";
 import { ckdDegerleri } from "@/utils/ckdFields";
 import { painFreeUnverified } from "@/utils/painWording";
 // Author: mertaygn, cglrgrkn
@@ -214,7 +215,7 @@ function etiketAdi(k: string): string {
 /** Skaler değeri güvenli string'e çevir — nesne/dizi buraya düşerse ASLA "[object Object]" yazma. */
 function fmtScalar(v: unknown): string {
   if (v == null) return "—";
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : ondalikMetni(v, 2);
   if (typeof v === "boolean") return v ? i18n.t("ai.ckd.secenek.evet") : i18n.t("ai.ckd.secenek.hayir");
   if (typeof v === "string") return degerAdi(v);
   return "—"; // nesne/dizi → burada özetlenmez (fmtVal ayrı ele alır)
@@ -244,7 +245,7 @@ function fmtFlatObject(o: Record<string, unknown>): string {
 /** Tek bir değeri kullanıcı-dostu string'e çevir (sayı yuvarla, dizi/nesne temiz özetle, değer çevir). */
 export function fmtVal(v: unknown): string {
   if (v == null) return "—";
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toFixed(3);
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : ondalikMetni(v, 3);
   if (typeof v === "boolean") return v ? i18n.t("ai.ckd.secenek.evet") : i18n.t("ai.ckd.secenek.hayir");
   if (typeof v === "string") {
     const s = v.length > VALUE_TRUNC_LEN ? v.slice(0, VALUE_TRUNC_LEN) + "…" : v;

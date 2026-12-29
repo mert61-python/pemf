@@ -105,7 +105,7 @@ it("KRİTİK: plaka kipinde 'Kuyu skoru eşiği' alanı VAR (varsayılan 0.6); g
   const u = await ac();
   fireEvent.press(u.getByLabelText("Gelişmiş araştırma ayarları"));
   const alan = await waitFor(() => u.getByLabelText("Kuyu skoru eşiği"));
-  expect(String(alan.props.placeholder)).toContain("0.6");
+  expect(String(alan.props.placeholder)).toContain("0,6");
   fireEvent.changeText(alan, "0,4");
   await analiz(u);
   expect(sonForm().kuyu_skor_esigi).toBe("0.4");
@@ -134,7 +134,7 @@ it("KRİTİK: varsayılandan farklı eşik 'değiştirilmiş ayarlar' satırınd
   mockYanit = PETRI({ kuyu_skor_esigi: 0.4, elenen_kuyular: [] });
   const u = await ac();
   await analiz(u);
-  await waitFor(() => expect(String(u.getByText(/değiştirilmiş ayarlarla üretildi/).props.children)).toMatch(/kuyu skoru eşiği 0[,.]4/));
+  await waitFor(() => expect(String(u.getByText(/değiştirilmiş ayarlarla üretildi/).props.children)).toMatch(/kuyu skoru eşiği 0,4/));
   mockYanit = PETRI({ kuyu_skor_esigi: 0.6, elenen_kuyular: [] });
   const v = await ac();
   await analiz(v);
