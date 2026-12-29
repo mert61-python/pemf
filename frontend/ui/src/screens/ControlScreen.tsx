@@ -1479,10 +1479,6 @@ export function ControlScreen() {
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}
       {isActive && <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />}
 
-      {/* CANLI E-ALANI (2026-08-06): yalnız analiz bağlamı + aktif seans varken görünür;
-          aksi halde bileşen kendini render ETMEZ (bkz. EFieldBar). */}
-      <EFieldBar />
-
       {/* ── ACİL DURDUR — sekme İÇERİĞİNDEN ÖNCE ────────────────────────────────
           ⚠️ HASTA GÜVENLİĞİ [ekranB-2, 2026-09-04]: bu düğme sayfanın SONUNDAYDI; Manuel
           sekmesinde 8 bobin kartının altında ~3000 px derinde kalıyordu. Kayan
@@ -1532,6 +1528,8 @@ export function ControlScreen() {
             sessionPerson={seansiYapan}
           />
         ) : null}
+        {/* Canlı E-alanı: yalnız seans sürerken ve değer varken çizilir. ACİL DURDUR'un ALTINDA: araya girip düğmeyi aşağı itmez (tasarım s. 91). */}
+        <EFieldBar />
         {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA, sekme içeriğinin arkasında (tasarım s. 20). */}
         <CabinSensorCard />
         {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
