@@ -311,6 +311,7 @@
     "durumAktifEtiketi": "Status: Active, coil is running",
     "durumCevrimdisiEtiketi": "Status: Offline",
     "durumDogrulanamadiEtiketi": "Status: Not verified, the coil may still be running",
+    "durumDurduruluyorEtiketi": "Status: Stopping, waiting for the device to respond",
     "durumHazirEtiketi": "Status: Ready, coil stopped",
     "dutySifir": "Duty is set to 0%: the coil does not run. Enter a duty value.",
     "dutyYuzde": "Duty (%)",

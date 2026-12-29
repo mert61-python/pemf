@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
-import { estopTeyitsizMi } from "@/services/estopReasons";
+import { awaitingStopProof, estopTeyitsizMi } from "@/services/estopReasons";
 import type { DashboardSnapshot } from "@/types/domain";
 import type { AiProCoil } from "./CoilRows";
 
@@ -12,13 +12,6 @@ interface Live {
   haveRealData: boolean;
   telemetryStale: boolean;
   tanitimAcik?: boolean;
-}
-
-/** H4: sunucu ACİL DURDUR'da kilidi ve sıfırlanmış bobin durumunu hemen, durduğunun teyidini sonra (en çok ~1,75 sn) yayınlar; arada
- *  "duruyor" kanıtsızdır. Önceki oturumdan kalan ve kartın kendi bekçisiyle kurulan kilit (`stm_…`) teyit beklemez. */
-function awaitingStopProof({ estopMandali: latch, estopTeyit: proof }: Partial<DashboardSnapshot>): boolean {
-  if (!latch?.aktif || latch.oncekiOturum || latch.neden?.startsWith("stm_")) return false;
-  return !proof || (proof.zaman ?? Infinity) < (latch.zaman ?? 0);
 }
 
 /**

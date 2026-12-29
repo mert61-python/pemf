@@ -27,7 +27,7 @@ import i18n from "i18next";
 import { kritikMetin } from "@/i18n/critical";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
-import { yerelTeyitsizDuyur } from "@/services/estopReasons";
+import { STOP_PROOF_WAIT_MS, yerelTeyitsizDuyur } from "@/services/estopReasons";
 import { colors } from "@/theme/tokens";
 import { textOf, wideWindow } from "./controlScreenKit";
 
@@ -72,7 +72,7 @@ describe.each(SCREENS)("%s", (_name, Screen, runs) => {
   };
   const states = () => {
     const box = within(screen.getByTestId(Screen === ControlScreen ? "kontrol-bobinler" : "coil-table"));
-    return box.UNSAFE_getAllByType(Text).map((n) => String(n.props.children)).filter((x) => ["Hazır", "Doğrulanamadı", runs].includes(x));
+    return box.UNSAFE_getAllByType(Text).map((n) => String(n.props.children)).filter((x) => ["Hazır", "Doğrulanamadı", "Durduruluyor…", runs].includes(x));
   };
   const all = (x: string) => IDS.map(() => x);
   const show = async (u: Awaited<ReturnType<typeof open>>, snap: object) => {
@@ -90,6 +90,48 @@ describe.each(SCREENS)("%s", (_name, Screen, runs) => {
     await show(u, proof(false));
     expect(states()).toEqual(all("Doğrulanamadı"));
     await show(u, proof(true));
+    expect(states()).toEqual(all("Hazır"));
+  });
+
+  it("KRİTİK SIRA: kilit ve durma yayını teyitten önce gelir → teyit gelene dek 'Durduruluyor…', 'Hazır' değil; yanıt yoksa 'Doğrulanamadı'", async () => {
+    const u = await open();
+    await show(u, { ...coils(...IDS), ...proof(true), estopTeyit: { teyitli: true, kaynak: "estop", zaman: 500 } }); // önceki durdurmanın teyidi
+    expect(states()).toEqual(all(runs));
+    await show(u, { ...LATCH, ...coils() });
+    expect(states()).toEqual(all("Durduruluyor…"));
+    await show(u, proof(false));
+    expect(states()).toEqual(all("Doğrulanamadı"));
+    await show(u, proof(true));
+    expect(states()).toEqual(all("Hazır"));
+  });
+
+  it("KRİTİK SIRA: teyit yayını hiç gelmezse 5 sn sonra 'Doğrulanamadı'; geç gelen teyit ve yeni durdurma satırı yeniden hesaplatır", async () => {
+    jest.useFakeTimers();
+    try {
+      const u = await open();
+      const wait = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+      await show(u, { ...LATCH, ...coils() });
+      await wait(STOP_PROOF_WAIT_MS - 1);
+      expect(states()).toEqual(all("Durduruluyor…"));
+      await wait(1);
+      expect(states()).toEqual(all("Doğrulanamadı"));
+      await show(u, { estopMandali: { ...LATCH.estopMandali, zaman: 2000 } });
+      expect(states()).toEqual(all("Durduruluyor…"));
+      await wait(STOP_PROOF_WAIT_MS);
+      expect(states()).toEqual(all("Doğrulanamadı"));
+      await show(u, { estopTeyit: { teyitli: true, kaynak: "stm_ack", zaman: 2001 } });
+      expect(states()).toEqual(all("Hazır"));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["önceki oturumdan kalan kilit", { oncekiOturum: true, neden: "manual" }],
+    ["kartın kendi bekçisiyle kurulan kilit", { neden: "stm_watchdog_timeout" }],
+  ])("KARŞIT: %s teyit beklemez, satır 'Durduruluyor…'da takılmaz", async (_n, latch) => {
+    const u = await open();
+    await show(u, { estopMandali: { aktif: true, zaman: 1000, ...latch }, ...coils() });
     expect(states()).toEqual(all("Hazır"));
   });
 
@@ -142,6 +184,23 @@ describe("Seans ekranının kendi ACİL DURDUR düğmesi", () => {
     await act(async () => { u.rerender(<ControlScreen />); });
     expect(label().text).toBe(usual);
     expect(color()).toBe(colors.stopIdle);
+  });
+
+  it("kartın yanıtı beklenirken ve yanıt gecikince düğmenin yazısı ve basılabilirliği değişmez", async () => {
+    jest.useFakeTimers();
+    try {
+      const u = render(<ControlScreen />);
+      await act(async () => {});
+      const look = () => [label().text, button().props.accessibilityState, button().props.accessibilityLabel];
+      const before = look();
+      patch({ ...LATCH, ...coils() });
+      await act(async () => { u.rerender(<ControlScreen />); });
+      expect(look()).toEqual(before);
+      await act(async () => { jest.advanceTimersByTime(STOP_PROOF_WAIT_MS); });
+      expect(look()).toEqual(before);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("bu ekrandaki basış doğrulanamadıysa da yazar", async () => {

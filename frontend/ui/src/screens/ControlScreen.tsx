@@ -83,7 +83,7 @@ import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
-import { estopTeyitsizMi, useYerelTeyitsiz } from "@/services/estopReasons";
+import { estopTeyitsizMi, useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { seansSureMetni } from "@/utils/sessionRow";
 import { latchNotice } from "@/services/latchNotice";
@@ -527,6 +527,8 @@ export function ControlScreen() {
   const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, yerelTeyitsiz);
   /** Kart durduğunu bildirmedi (sunucu teyitten önce `running: false` yayınlar): bobinlere "Hazır" denmez (GK6 YENİ-A19). */
   const stopUnconfirmed = estopTeyitsizMi(snapshot) || yerelTeyitsiz;
+  const stopProof = useStopProofWait(snapshot);
+  const coilStop = { stopUnconfirmed: stopUnconfirmed || stopProof === "overdue", stopPending: stopProof === "pending" }; // yalnız bobin satırlarının yazısı
   // Üst çubuktaki süreyle aynı saat; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: isActive, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
@@ -1204,7 +1206,7 @@ export function ControlScreen() {
       footer={genis ? otomatikBaslat : undefined}
     />
   );
-  const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} stopUnconfirmed={stopUnconfirmed} />;
+  const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} {...coilStop} />;
   const hazirAyar = isActive ? (
     <>
       {seansSuruyorSatiri(true)}
@@ -1271,7 +1273,7 @@ export function ControlScreen() {
             cihazBaglantisiYok={baglantiYok}
             eslesmemis={eslesmemis}
             running={coil.running}
-            stopUnconfirmed={stopUnconfirmed}
+            {...coilStop}
             objectTemp={coil.objectTemp}
             frequencyHz={coil.frequencyHz}
             dutyCycle={coil.dutyCycle}

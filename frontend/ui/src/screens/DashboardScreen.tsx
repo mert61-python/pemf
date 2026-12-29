@@ -49,7 +49,7 @@ import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
-import { useYerelTeyitsiz } from "@/services/estopReasons";
+import { useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useOperatorOptional } from "@/context/OperatorContext";
@@ -275,6 +275,7 @@ export function DashboardScreen() {
   // bağlantı ya da kart belirsizken DURMAZ — o anda ekranın tek işi izlemek ve durdurmaktır.
   const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
   const yerelTeyitsiz = useYerelTeyitsiz();
+  const stopProof = useStopProofWait(snapshot);
   const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, yerelTeyitsiz);
   // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
@@ -344,7 +345,7 @@ export function DashboardScreen() {
   );
   const ayrinti = ayrintiAcik ? (
     <View style={styles.stack} testID="ana-ayrinti-icerik">
-      <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} stopUnconfirmed={estopTeyitsiz || yerelTeyitsiz} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
+      <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} stopUnconfirmed={estopTeyitsiz || yerelTeyitsiz || stopProof === "overdue"} stopPending={stopProof === "pending"} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
       {/* Y306 (madde 6): MLX alanı bobin satırında değil — AYRI kabin sensörü satırı. */}
       <CabinSensorCard />
       {/* [S4 adım 3] kompakt liste kaydırılmıyor; tam listeye üst çubuktaki zilden ulaşılır. Bildirim yoksa boş kutu çizilmez. */}

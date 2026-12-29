@@ -72,6 +72,14 @@ describe.each(["compact", "stacked", "columns"] as const)("KRİTİK (GK6 YENİ-A
     expect(text.props.accessibilityLabel).toBe("Durum: Doğrulanamadı, bobin çalışıyor olabilir");
     expect(text.parent?.parent?.findAllByType(View).some((v: { props: { style?: unknown } }) => (StyleSheet.flatten(v.props.style as never) as { borderColor?: string } | undefined)?.borderColor === colors.warn)).toBe(true);
   });
+  it("kartın yanıtı beklenirken 'Durduruluyor…' yazar, ekran okuyucu 'durdu' demez; doğrulanamadıysa o söylenir", () => {
+    const pending = { stopUnconfirmed: false, stopPending: true };
+    expect(shown(pending)).toEqual([]);
+    expect(screen.getByText("Durduruluyor…").props.accessibilityLabel).toBe("Durum: Durduruluyor, cihazın yanıtı bekleniyor");
+    expect(shown({ ...pending, ...RUNNING })).toEqual(["Aktif"]);
+    expect(shown({ ...pending, connected: false })).toContain("Bobin bağlı değil");
+    expect(shown({ ...pending, stopUnconfirmed: true })).toEqual(["Doğrulanamadı"]);
+  });
   it("çalışan ve bağlı olmayan bobinin yazısı aynı kalır", () => {
     expect(shown(RUNNING)).toEqual(["Aktif"]);
     expect(shown({ connected: false })).toContain("Bobin bağlı değil");

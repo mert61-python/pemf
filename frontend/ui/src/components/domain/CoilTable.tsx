@@ -37,12 +37,14 @@ function text(v: unknown, digits: number, unit: string): string {
   return n === null ? "—" : `${ondalikMetni(n, digits)}${unit}`;
 }
 
-export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false, note }: {
+export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false, stopPending = false, note }: {
   coils: CoilStatus[];
   /** Bağlantı yok: değerler son bilinenler, soluk çizilir. */
   dimmed?: boolean;
   /** ACİL DURDUR'un durdurduğu doğrulanmadı: çalışmıyor görünen bobin "Hazır" değil "Doğrulanamadı" yazar (GK6 YENİ-A19). */
   stopUnconfirmed?: boolean;
+  /** Durdurma gönderildi, kartın yanıtı bekleniyor (`useStopProofWait`): bobin henüz "Hazır" değil "Durduruluyor…" yazar. */
+  stopPending?: boolean;
   /** Tablonun üstünde: "Son bilinen değerler · 14:20". */
   note?: ReactNode;
 }) {
@@ -68,7 +70,8 @@ export function CoilTable({ coils: all, dimmed = false, stopUnconfirmed = false,
   const status = (c: CoilStatus) =>
     c.running ? t("kontrol.bobin.calisiyor")
       : !c.connected ? t("kontrol.bobin.offline")
-        : stopUnconfirmed ? t("kontrol.bobin.dogrulanamadi") : t("kontrol.bobin.hazir");
+        : stopUnconfirmed ? t("kontrol.bobin.dogrulanamadi")
+          : stopPending ? t("kontrol.ekran.durduruluyor") : t("kontrol.bobin.hazir");
   const sync = (c: CoilStatus) =>
     !c.connected ? t("kontrol.bobin.veriBekleniyor")
       : c.stm32Driven || stmBobiniMi(c.id) ? t("kontrol.bobin.kablolu") : t("kontrol.bobin.kablosuz");

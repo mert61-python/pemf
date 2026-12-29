@@ -311,6 +311,7 @@
     "durumAktifEtiketi": "Durum: Aktif, bobin çalışıyor",
     "durumCevrimdisiEtiketi": "Durum: Çevrimdışı",
     "durumDogrulanamadiEtiketi": "Durum: Doğrulanamadı, bobin çalışıyor olabilir",
+    "durumDurduruluyorEtiketi": "Durum: Durduruluyor, cihazın yanıtı bekleniyor",
     "durumHazirEtiketi": "Durum: Hazır, bobin durdu",
     "dutySifir": "Duty %0 yazılı: bobin çalışmaz. Duty değerini yazın.",
     "dutyYuzde": "Duty (%)",
