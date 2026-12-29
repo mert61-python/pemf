@@ -1384,10 +1384,10 @@ class SeansKarisimi:
                 sets.append('started_epoch = ?')
                 params.append(float(started_epoch))
             if ended_epoch is not None:
-                sets.append('ended_epoch = ?')
-                params.append(float(ended_epoch))
-                sets.append('end_time = CASE WHEN end_time IS NULL THEN NULL ELSE ? END, sync_status = 0')
-                params.append(datetime.fromtimestamp(float(ended_epoch)).strftime('%H:%M:%S'))
+                sets.append(
+                    'ended_epoch = ?, end_time = CASE WHEN end_time IS NULL THEN NULL ELSE ? END, sync_status = 0'
+                )
+                params += [float(ended_epoch), datetime.fromtimestamp(float(ended_epoch)).strftime('%H:%M:%S')]
             if patient_id is not None:
                 sets.append('patient_id = ?')
                 params.append(int(patient_id))

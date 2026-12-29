@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 153
+   "dosyaSayisi": 154
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -8881,6 +8881,25 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-22 (D:G6a) yeni dosya — metinler `bildirim.*` katalogundan"
+  },
+  "frontend/ui/src/hooks/useEndedSessionRecord.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "/history/{{dbSessionId}}/details",
+     "gerekce": "API yolu (sunucuya giden) — metin değil",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
   },
   "frontend/ui/src/hooks/useMultiPick.ts": {
    "yuzey": "arayuz",
