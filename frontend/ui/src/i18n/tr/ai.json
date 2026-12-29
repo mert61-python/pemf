@@ -625,6 +625,11 @@
       "sackiran": "Deride halka biçiminde tüy dökülmesi yapan mantar",
       "ustSolunum": "Nezleye benzeyen burun ve boğaz hastalığı"
     },
+    "atesSor": {
+      "baslik": "Ateş doğru yazıldı mı?",
+      "devam": "Değer doğru, devam et",
+      "metin": "Ateş kutusunda {{ates}} °C yazıyor. Yaşayan bir hayvanda pek görülmeyen bir değer; yazım yanlışı olabilir. Değer doğruysa devam edin, değilse iptal edip düzeltin."
+    },
     "biliyorsanizYazin": "Biliyorsanız yazın",
     "enAz2Semptom": "Lütfen en az 2 belirti seçin.",
     "form": {

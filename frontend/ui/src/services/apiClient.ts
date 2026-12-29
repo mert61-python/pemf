@@ -2,7 +2,7 @@
 import { serviceConfig } from "@/services/config";
 import { activeProfile, setActiveProfile } from "@/services/activeProfile";
 import { Alert, Platform } from "react-native";
-import { emitToast } from "@/services/toastBridge";
+import { emitToast, noteAnalysisError } from "@/services/toastBridge";
 import { uygulamaIciOnay } from "@/services/okBridge";
 import { etkinDilDegeri } from "@/i18n/state";
 import i18n from "i18next";
@@ -58,11 +58,13 @@ function onaySor(title: string, message: string, confirmLabel: string, tehlikeli
   });
 }
 
-function showError(title: string, message: string) {
+function showError(title: string, message: string, analiz = false) {
   // F-6: önce non-blocking toast (medikal konsolda bloklayan window.alert kötü UX); ToastProvider
   // kayıtlı değilse (mount öncesi / native provider'sız) bloklayan alert'e fallback. platformConfirm
   // (yıkıcı-onay) DEĞİŞMEDİ — native dialog doğru.
-  if (!emitToast(`${title}: ${message}`, "error")) platformAlert(title, message);
+  const metin = `${title}: ${message}`;
+  if (!emitToast(metin, "error")) platformAlert(title, message);
+  else if (analiz) noteAnalysisError(metin);
 }
 
 /** Jeton 402'sinin ret sebebi (backend `security/token.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
@@ -104,6 +106,8 @@ export interface ApiOpts {
    *  girdisi sorunu "Sunucu Hatası" diye başlıyordu. Gerekçe `onHttpError` ile alınır; 402 (jeton), eşleşmemiş ret, zaman aşımı ve
    *  ağ hatası yolları AYNEN. EKLEMELİ: mevcut çağıranlar etkilenmez. */
   gerekceyiCagiranGosterir?: boolean;
+  /** GK6 YENİ-2: istek bir ANALİZ (yalnız `apiPost`) — hata iletisi sıradaki analiz başlayınca kapanır. */
+  analiz?: boolean;
   /** Bu istek için zaman aşımı (ms). Verilmezse REQUEST_TIMEOUT_MS (8sn).
    *
    *  NEDEN GEREKLİ: 8sn, kontrol/telemetri uçları için doğru ama AI ÇIKARIMI için çok kısa.
@@ -492,6 +496,7 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
 
 export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?: ApiOpts): Promise<T> {
   const istemci = istemciKimligi();
+  const hataGoster = (baslik: string, metin: string) => showError(baslik, metin, opts?.analiz);
   const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true, istemci);
   if (tanitim) {
     if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);
@@ -500,7 +505,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
   }
   if (opts?.durdurma !== true && !isCleartextAllowed(serviceConfig.apiBaseUrl)) {
     console.error("Şifresiz istek engellendi (public host, http):", serviceConfig.apiBaseUrl);
-    if (!opts?.silent) showError(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
+    if (!opts?.silent) hataGoster(i18n.t("ortak.hata.guvensizBaglanti"), i18n.t("ortak.hata.sifresizAdres"));
     return fallback;
   }
   const baslatmaBitti = opts?.durdurma === true ? null : baslatmaIzle(path);
@@ -558,7 +563,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
           /* başlık okunamadı → genel "Jeton hakkı" başlığı */
         }
         if (!opts?.silent) {
-          showError(
+          hataGoster(
             jetonRedBasligi(sebep),
             detail ||
               (sebep === "cevrimdisi"
@@ -571,7 +576,7 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
       // Gerekçe varsa ONU göster: "veritabanı açılamadı, seans başlatılamaz" ile "bir hata oluştu"
       // arasındaki fark, veterinerin sorunu çözebilmesi ile çözememesi arasındaki farktır.
       if (!opts?.silent && !opts?.gerekceyiCagiranGosterir) {
-        showError(i18n.t("ortak.hata.sunucuHatasi"), detail || i18n.t("ortak.hata.gondermeHatasi"));
+        hataGoster(i18n.t("ortak.hata.sunucuHatasi"), detail || i18n.t("ortak.hata.gondermeHatasi"));
       }
       return fallback;
     }
@@ -585,13 +590,13 @@ export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?
     // HİÇBİR geri bildirim almadan boş ekranla kalıyordu ("analiz boş döndü" şikâyetinin sebebi:
     // AI ilk çağrısı 8sn sınırını aşıp sessizce iptal ediliyordu). Zaman aşımını AÇIKÇA söyle.
     if ((error as { name?: string })?.name === "AbortError" && !opts?.silent) {
-      showError(
+      hataGoster(
         i18n.t("ortak.hata.zamanAsimiBaslik"),
         opts?.zamanAsimiMesaji ??
           i18n.t("ortak.hata.zamanAsimiGovde"),
       );
     } else if (opts?.agHatasiMesaji && !opts?.silent) {
-      showError(i18n.t("ortak.hata.cihazaUlasilamadi"), opts.agHatasiMesaji);
+      hataGoster(i18n.t("ortak.hata.cihazaUlasilamadi"), opts.agHatasiMesaji);
     }
     return fallback;
   } finally {

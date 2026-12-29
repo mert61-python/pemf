@@ -43,6 +43,7 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDoseRow";
 import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/resultExport";
+import { measureText } from "@/utils/measureText";
 import { PermitBox, IzinNedeni, useIzinRed } from "@/components/domain/PermitBox";
 import { PemfGateBox, type PemfKapisi } from "@/components/domain/PemfGateBox";
 import {
@@ -62,7 +63,8 @@ import { useModuleLockEnforced } from "@/hooks/useModuleLockEnforced";
 import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord";
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
-import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji } from "@/services/apiClient";
+import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } from "@/services/apiClient";
+import { noteAnalysisError } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
@@ -1568,7 +1570,9 @@ function useAnalizHatasi(duyur = false) {
   const [hata, setHata] = useState<AnalizHatasi | null>(null);
   const hataGoster = useCallback((h: AnalizHatasi) => {
     setHata(h);
-    if (!duyur) anlikToast(h.hata, "error");
+    if (duyur) return;
+    anlikToast(h.hata, "error");
+    noteAnalysisError(h.hata);
   }, [anlikToast, duyur]);
   const showToast = useCallback((m: string, tur?: Parameters<typeof anlikToast>[1]) => {
     if (tur === "error") hataGoster({ hata: m });
@@ -1691,6 +1695,9 @@ const olasilikYuzdesi = (p: number): string =>
 const formSayisi = (v: string): number => Number(String(v).trim().replace(",", "."));
 /** UX-015: girilen (boş bırakılmayan) vital — boşsa modele sağlıklı kedi normali gider (`analyze`), "kararı sürükleyen" sayılmaz. */
 const vitalGirildi = (v: string): boolean => !!formSayisi(v);
+/** GK6 YENİ-1: bu aralığın dışındaki ateş (45 °C gibi) yaşayan hayvanda pek görülmez → form yazım yanlışı mı diye SORAR, reddetmez.
+ *  Geniş tutuldu: ağır üşüme ve sıcak çarpması aralığın içinde kalır (modelin eğitim verisi 39,0 ± 0,6 °C). */
+const OLASI_ATES = { alt: 32, ust: 43 };
 
 /** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
@@ -1751,7 +1758,7 @@ function DiseaseModule() {
     else setSelectedSymptoms([...selectedSymptoms, idx]);
   };
 
-  const analyze = () => {
+  const analyze = async () => {
     const hasta = hastaAnligi(); // D2.E09 (Y87): kayıt analizin BAŞLADIĞI hastaya yazılır
     // BG47: önceki sonuç düğmeye basılınca kalkar — geçersiz girişte ya da hatada eski sonuç yeni girdinin sonucu gibi duruyordu.
     setResult(null); setXai(null);
@@ -1775,6 +1782,9 @@ function DiseaseModule() {
         }
       }
     }
+    const ates = formSayisi(form.temp); // boş kutu 0 → sorulmaz
+    if (ates && (ates < OLASI_ATES.alt || ates > OLASI_ATES.ust)
+      && !(await platformConfirm(t("ai.hastalik.atesSor.baslik"), t("ai.hastalik.atesSor.metin", { ates: measureText(ates) }), t("ai.hastalik.atesSor.devam")))) return;
     // Vitaller ZORUNLU DEĞİL — sadece semptomla da tahmin çalışır (min 2 semptom yeterli).
     // Ancak modele SIFIR vital vermek yanıltıcı sonuç üretir (0 kg/0°C canlı bir kedide olamaz;
     // ölçeklemede aşırı-uç değere düşer → çöp tahmin). Bu yüzden boş bırakılan vitaller yerine
@@ -1799,7 +1809,7 @@ function DiseaseModule() {
         // Eşzamanlı ikinci bir analizle CPU çekişmesinde 8sn rahatça aşılıyor → istek SESSİZCE iptal
         // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
-      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS });
+      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS, analiz: true });
       if (res.status !== "success") return null; // apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi)
       // UX-015: kullanıcının GİRMEDİĞİ vital (varsayılan normal değerle gönderilen) "kararı sürükleyen" sayılmaz — ekranda ve kayıtta
       // (PDF'in "etkileyen belirtiler"i kaydın xai'sinden) AYNI süzgeç; girilmeyen yaş / ateş "yaş ↑, ateş ↑" diye görünüyordu.

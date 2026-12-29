@@ -8,6 +8,7 @@
  * `birak` (INC-B-29) uçuşu iptal eder: yanıtı ne ekrana ne kayda gider — `is` bunu verilen sinyalden okur.
  */
 import { useEffect, useRef, useState } from "react";
+import { closeAnalysisError } from "@/services/toastBridge";
 
 interface Ucus<S> { bas: number; iptal: AbortController; son: Promise<S> }
 
@@ -44,6 +45,7 @@ export function useAnalysisFlight<S>(anahtar: string, bitti: (sonuc: S) => void)
     bas: ucus ? ucus.bas : null,
     baslat: (is: (sinyal: AbortSignal) => Promise<S>) => {
       birak();
+      closeAnalysisError();
       const iptal = new AbortController();
       const yeni: Ucus<S> = { bas: Date.now(), iptal, son: is(iptal.signal) };
       ucuslar.set(anahtar, yeni);

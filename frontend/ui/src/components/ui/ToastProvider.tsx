@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(-20)).current;
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const currentTypeRef = useRef<ToastType | null>(null);
+  const ekrandaki = useRef<ToastMessage | null>(null);
 
   // Unmount'ta bekleyen gizleme-zamanlayıcısını temizle (iptal-edilmeyen setTimeout sızıntısı önle).
   useEffect(() => () => { if (hideTimer.current) clearTimeout(hideTimer.current); }, []);
@@ -89,9 +89,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((message: string, type: ToastType = "info"): boolean => {
     // DÜŞÜK fix: aktif bir HATA toast'ı görünürken daha düşük öncelikli (info/success) yeni toast onu
     // EZMESİN → kritik medikal uyarı yutulmaz. (Yeni bir HATA her zaman gösterilir + ezer.)
-    if (currentTypeRef.current === "error" && type !== "error") return false;
-    currentTypeRef.current = type;
+    if (ekrandaki.current?.type === "error" && type !== "error") return false;
     const newToast = { id: Math.random().toString(), message, type, nesil: tanitimDeposu.durum().nesil };
+    ekrandaki.current = newToast;
     setToast(newToast);
 
     // A11y (#66): toast görsel + kendiliğinden kaybolur → ekran-okuyucu kullanan operatör HATA/uyarıyı
@@ -116,16 +116,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         Animated.timing(translateY, { toValue: kaymaRef.current, duration: 300, useNativeDriver: true })
       // #91: fade-out KESİLİRSE (fade sırasında yeni toast gelip animasyonu keserse) finished=false →
       // yeni toast'ı ANINDA yok etme; yalnız animasyon TAMAMLANDIYSA temizle.
-      ]).start(({ finished }) => { if (finished) { setToast(null); currentTypeRef.current = null; } });
+      ]).start(({ finished }) => { if (finished) { setToast(null); ekrandaki.current = null; } });
     }, tostSuresi(message));
     return true;
   }, []); // yalnız stable ref'lere (opacity/translateY/hideTimer) + setToast'a kapanır → bağımlılık yok
 
+  // GK6 YENİ-2: yalnız TAM bu metin ekrandaysa kapanır — araya giren başka hata (ör. "durdurma doğrulanamadı") yerinde kalır.
+  const kapat = useCallback((message: string) => {
+    if (ekrandaki.current?.message !== message) return;
+    ekrandaki.current = null;
+    setToast(null);
+  }, []);
+
   // F-6: service katmanı (apiClient) toast gönderebilsin diye handler'ı kaydet.
   useEffect(() => {
-    setToastHandler(showToast);
+    setToastHandler(showToast, kapat);
     return () => setToastHandler(null);
-  }, [showToast]);
+  }, [showToast, kapat]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da

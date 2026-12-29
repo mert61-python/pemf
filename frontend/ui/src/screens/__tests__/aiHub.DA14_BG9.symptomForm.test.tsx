@@ -7,13 +7,14 @@ let mockMode: "veterinarian" | "researcher" = "veterinarian";
 let mockResearch = true;
 let mockHasta: Record<string, unknown> = {};
 const mockTost = jest.fn();
+const mockOnay = jest.fn(async () => true);
 const mockPost = jest.fn(async (): Promise<Record<string, unknown>> => ({ status: "error" }));
 jest.mock("@/services/apiClient", () => ({
   apiGet: jest.fn(async () => null),
   apiPost: (...a: unknown[]) => mockPost(...(a as [])),
   authHeaders: jest.fn(() => ({})),
   platformAlert: jest.fn(),
-  platformConfirm: jest.fn(async () => true),
+  platformConfirm: (...a: unknown[]) => mockOnay(...(a as [])),
   AI_TIMEOUT_MS: 120000,
 }));
 jest.mock("@/services/config", () => ({
@@ -169,5 +170,44 @@ describe("BG9 — ondalık virgül", () => {
     await degerlendir(u);
     expect(mockTost.mock.calls[0][1]).toBe("error");
     expect(mockPost.mock.calls.filter((c: unknown[]) => c[0] === "/ai/disease")).toHaveLength(0);
+  });
+});
+
+describe("GK6 YENİ-1 — olası olmayan ateş sorulur (yazım yanlışı mı)", () => {
+  beforeEach(() => { mockOnay.mockReset().mockResolvedValue(true); mockTost.mockClear(); mockPost.mockClear(); });
+  const istekler = () => (mockPost.mock.calls as unknown[][]).filter((c) => c[0] === "/ai/disease");
+  const ates = async (yazilan: string) => {
+    const u = ac({ id: `a${yazilan}`, name: "Pamuk" });
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
+    await degerlendir(u);
+    return u;
+  };
+
+  it.each([["45", "45", 45], ["43,1", "43,1", 43.1], ["31,9", "31,9", 31.9]])("KRİTİK: %s °C → sorar; onaylanınca değer DEĞİŞMEDEN gider", async (yazilan, soruda, giden) => {
+    await ates(yazilan);
+    expect(mockOnay).toHaveBeenCalledTimes(1);
+    expect(mockOnay).toHaveBeenCalledWith("Ateş doğru yazıldı mı?", expect.stringContaining(`Ateş kutusunda ${soruda} °C yazıyor.`), "Değer doğru, devam et");
+    expect((istekler()[0] as unknown[])[1]).toMatchObject({ temp: giden });
+  });
+
+  it("KRİTİK: iptal edilince istek gitmez, yazılan değer kutuda durur, hata iletisi çıkmaz; düzeltilince sorulmadan sürer", async () => {
+    mockOnay.mockResolvedValue(false);
+    const u = await ates("45");
+    expect(istekler()).toHaveLength(0);
+    expect(deger(u, "Ateş (°C)")).toBe("45");
+    expect(mockTost).not.toHaveBeenCalled();
+    mockOnay.mockClear();
+    fireEvent.changeText(u.getByLabelText("Ateş (°C)"), "39,5");
+    const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 1000); // `Button` 400 ms içindeki ikinci basışı yutar
+    await act(async () => { fireEvent.press(u.getByText("Belirtileri değerlendir")); });
+    saat.mockRestore();
+    expect(mockOnay).not.toHaveBeenCalled();
+    expect((istekler()[0] as unknown[])[1]).toMatchObject({ temp: 39.5 });
+  });
+
+  it.each(["32", "36", "41,5", "43", ""])("KARŞIT: '%s' sorulmaz, doğrudan değerlendirilir", async (yazilan) => {
+    await ates(yazilan);
+    expect(mockOnay).not.toHaveBeenCalled();
+    expect(istekler()).toHaveLength(1);
   });
 });

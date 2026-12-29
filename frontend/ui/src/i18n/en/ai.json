@@ -625,6 +625,11 @@
       "sackiran": "A fungus that causes round bald patches",
       "ustSolunum": "A cold-like illness of the nose and throat"
     },
+    "atesSor": {
+      "baslik": "Is the temperature correct?",
+      "devam": "It is correct, continue",
+      "metin": "The temperature box says {{ates}} °C. This is rarely seen in a living animal and may be a typing mistake. Continue if the value is correct; otherwise cancel and correct it."
+    },
     "biliyorsanizYazin": "Fill in if you know",
     "enAz2Semptom": "Please select at least 2 signs.",
     "form": {
