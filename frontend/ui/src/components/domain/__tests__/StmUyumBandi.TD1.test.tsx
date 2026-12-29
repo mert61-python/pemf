@@ -59,3 +59,10 @@ it("KRİTİK: 'Donanım' rozeti uyumsuzlukta YEŞİL OLMAZ; doğrulanamadıysa s
   expect(donanimRozetDurumu({ stm: "online", stmUyum: undefined })).toBe("online");
   expect(donanimRozetDurumu({ stm: "warning", stmUyum: { uyumlu: false } })).toBe("warning");
 });
+
+it("sunucu ayrıntı göndermediyse 'Ayrıntı' düğmesi çizilmez (boş açılır bölüm yok)", () => {
+  mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET" } };
+  const u = render(<StmUyumBandi />);
+  expect(u.getByTestId("stm-uyum-bandi")).toBeTruthy();
+  expect(u.queryAllByRole("button")).toHaveLength(0);
+});

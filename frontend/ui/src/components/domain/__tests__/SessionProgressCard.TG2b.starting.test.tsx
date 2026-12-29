@@ -108,3 +108,12 @@ describe("yerleşim", () => {
     expect(wideStop.minHeight).toBeGreaterThanOrEqual(48);
   });
 });
+
+it("AI Pro duraklayınca süre başlığı durduğunu söyler; bağlantı bayatsa 'durdu' iddiası yazmaz", () => {
+  const label = (key: string) => i18n.t(`seans.kart.${key}` as never) as string;
+  const u = render(card({ stale: false, paused: true }));
+  expect(u.getByText(label("kalanDurdu"))).toBeTruthy();
+  u.rerender(card({ stale: true, awaitingFirstData: false, paused: true }));
+  expect(u.queryByText(label("kalanDurdu"))).toBeNull();
+  expect(u.getByText(label("kalan"))).toBeTruthy();
+});

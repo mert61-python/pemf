@@ -6,7 +6,7 @@ jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPos
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { Play } from "lucide-react-native";
+import { Play, RefreshCw } from "lucide-react-native";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { CoilColumnsHeader, CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 
@@ -155,4 +155,19 @@ describe("seans sürerken", () => {
     u.rerender(<CoilParameterPanel {...coil} {...RUNNING} akimOlcumu currentA={1.2345} measuredFields={["currentA"]} />);
     expect(u.getByText(/^1[.,]23[45]$/)).toBeTruthy();
   });
+});
+
+it("bilgisayarda çalışan bobinin düğmesi güncelleme simgesi, duranınki başlatma simgesi taşır; telefonda düğme yalnız adıyla", () => {
+  const size = wideWindow();
+  try {
+    const running = draw({ layout: "columns", ...RUNNING });
+    expect([running.UNSAFE_queryAllByType(RefreshCw).length, running.UNSAFE_queryAllByType(Play).length]).toEqual([1, 0]);
+    running.unmount();
+    const idle = draw({ layout: "columns" });
+    expect([idle.UNSAFE_queryAllByType(RefreshCw).length, idle.UNSAFE_queryAllByType(Play).length]).toEqual([0, 1]);
+    idle.unmount();
+  } finally {
+    size.mockRestore();
+  }
+  expect(draw({ layout: "compact", ...RUNNING }).UNSAFE_queryAllByType(RefreshCw)).toHaveLength(0);
 });

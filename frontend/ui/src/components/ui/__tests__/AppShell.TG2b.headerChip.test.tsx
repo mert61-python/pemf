@@ -21,18 +21,19 @@ jest.mock("@/context/LiveDataContext", () => ({
     connectionQuality: "live", unreadCount: 0, reconnect: jest.fn(),
   }),
 }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
+let mockMode: string | null = "veterinarian";
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, setUserMode: jest.fn() }) }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 
 import React from "react";
 import { Text } from "react-native";
-import { render, within } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
 
 let size: jest.SpyInstance;
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- useWindowDimensions tembel getter: yalnız modül nesnesinde casuslanır
 beforeEach(() => { size = jest.spyOn(require("react-native"), "useWindowDimensions"); });
-afterEach(() => size.mockRestore());
+afterEach(() => { size.mockRestore(); mockMode = "veterinarian"; });
 
 const chipPlace = (width: number, fontScale: number) => {
   size.mockReturnValue({ width, height: 800, scale: 2, fontScale });
@@ -54,4 +55,20 @@ it.each([[320, 1], [360, 1.3], [412, 1.3], [412, 2]])("KRİTİK: telefon %i px, 
 
 it("bilgisayarda yazı büyüklüğü çipi yerinden oynatmaz", () => {
   expect(chipPlace(1440, 2)).toEqual([1, 0]);
+});
+
+it("KRİTİK: başka ekrandayken kalan süreye dokunmak süren seansın ekranını açar", () => {
+  size.mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+  const go = jest.fn();
+  const u = render(<AppShell activeRoute="ai" onRouteChange={go}><Text>içerik</Text></AppShell>);
+  fireEvent.press(u.getByTestId("kabuk-seans-cipi"));
+  expect(go.mock.calls).toEqual([["control"]]);
+});
+
+it("menüde olmayan ekran ve seçilmemiş profil kabuğu düşürmez: içerik çizilir, profil düğmesi yok", () => {
+  size.mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
+  mockMode = null;
+  const u = render(<AppShell activeRoute={"menude-yok" as never} onRouteChange={jest.fn()}><Text>içerik</Text></AppShell>);
+  expect(u.getByText("içerik")).toBeTruthy();
+  expect(u.queryByLabelText("Profil değiştir")).toBeNull();
 });

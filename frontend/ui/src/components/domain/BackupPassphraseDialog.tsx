@@ -55,9 +55,6 @@ export function BackupPassphraseDialog({
     ? p1.length >= MIN_PAROLA && p1 === p2
     : p1.length > 0;
 
-  const goster = (
-    <Button variant="link" icon={gizli ? <Eye /> : <EyeOff />} label={gizli ? t("ayarlar.yedekParola.goster") : t("ayarlar.yedekParola.gizle")} onPress={() => setGizli((g) => !g)} />
-  );
   return (
     <ScrollableModalCard
       visible={visible}
