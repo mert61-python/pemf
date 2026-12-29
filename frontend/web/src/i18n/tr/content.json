@@ -34,7 +34,7 @@
     "androidRol": "Kliniğinizdeki cihaza bağlanır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensörleri izleyebilir ve hasta kayıtlarına bakabilirsiniz. Cihazın bağlı olduğu klinik bilgisayarı açık olmalıdır.",
     "androidSurumNotu": "Telefon uygulamasının sürüm numarası bilgisayar uygulamasından ayrıdır; ikisi bağımsız güncellenir.",
     "kanal": "Sürüm 2026.1",
-    "surumTarihi": "26 Ara 2026"
+    "surumTarihi": "29 Ara 2026"
   },
   "karsilastir": {
     "aiPro": "AI Pro otomatik seans",
@@ -226,10 +226,10 @@
     "testNotu": "Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   "surum": {
-    "n1": "Önemli: 1.9.37 – 2.4.2 sürümlerinde (ikisi de dahil; 30 Ağustos 2026'dan beri) hasta düzenlerken değiştirilmeyen bilgiler, ad da içinde, siliniyordu; düzeldi. 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin.",
-    "n2": "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra Wi-Fi şifresi bir kez değişir, telefonun eşleşmesi sürer.",
-    "n3": "Ekranlar sadeleşti; adım adım tanıtımlar, kayıtlı seans ayarları ve telefon bildirimleri eklendi (telefon kilitliyken, uygulama kapalıyken ya da arkadayken gelmeyebilir).",
-    "n4": "Telefonda seans sürerken ACİL DURDUR kaydırmadan görünür; başlatıcıda duraklatılan indirme kaldığı yerden sürer."
+    "n1": "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
+    "n2": "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi, gerçek hayvanda henüz denenmedi.",
+    "n3": "Telefon karekodla eşleşir; seans bitince hangi ekranda olursanız olun haber çıkar; olmaz bir süreyle seans başlamaz.",
+    "n4": "Bu güncelleme bir kez büyük iner (bilgisayarda 1,8–2,2 GB); sonraki sürümler küçük olur. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin."
   },
   "uyari": {
     "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."

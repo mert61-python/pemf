@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "26 Ara 2026",
+  "releaseDate": "29 Ara 2026",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,12 +242,12 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "26 Ara 2026",
+  "date": "29 Ara 2026",
   "notes": [
-   "Önemli: 1.9.37 – 2.4.2 sürümlerinde (ikisi de dahil; 30 Ağustos 2026'dan beri) hasta düzenlerken değiştirilmeyen bilgiler, ad da içinde, siliniyordu; düzeldi. 2.4.3'ten önce düzenlediğiniz hasta kartlarını kontrol edin.",
-   "Cihaz Wi-Fi'si telefonun kamerasıyla karekodla bağlanır; güncellemeden sonra Wi-Fi şifresi bir kez değişir, telefonun eşleşmesi sürer.",
-   "Ekranlar sadeleşti; adım adım tanıtımlar, kayıtlı seans ayarları ve telefon bildirimleri eklendi (telefon kilitliyken, uygulama kapalıyken ya da arkadayken gelmeyebilir).",
-   "Telefonda seans sürerken ACİL DURDUR kaydırmadan görünür; başlatıcıda duraklatılan indirme kaldığı yerden sürer."
+   "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
+   "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi, gerçek hayvanda henüz denenmedi.",
+   "Telefon karekodla eşleşir; seans bitince hangi ekranda olursanız olun haber çıkar; olmaz bir süreyle seans başlamaz.",
+   "Bu güncelleme bir kez büyük iner (bilgisayarda 1,8–2,2 GB); sonraki sürümler küçük olur. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin."
   ]
  },
  "COMPARE": [

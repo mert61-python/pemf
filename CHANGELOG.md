@@ -6,7 +6,82 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## app 2.4.4 · launcher 2.4.4 · mobile 2.4.4 — HAZIRLANIYOR (yayınlanmadı; sürüm notu yayın sırasında yazılır, bu satır o zaman kalkar)
+## launcher 2.4.4 — 2026-12-29 · app 2.4.4 · mobile 2.4.4
+
+> **Bir kez büyük indirme:** bu güncelleme bilgisayarda yaklaşık 1,8 GB iner (uygulama + kitaplıklar ~1,47 GB, başlatıcı ~0,3 GB); Veteriner Hekim bölümü kuruluysa ~2,2 GB. Programın altındaki
+> kitaplıklar yenilendiği için bir kez olur; sonraki sürümler küçük iner. Veteriner Hekim'in yapay zekâ paketi büyüdü (~0,47 GB) ve bir kez iner; Evcil Hayvan Sahibi ve Araştırma paketleri değişmedi, yeniden inmez. Hasta ve seans
+> kayıtlarınız yerinde kalır. Kontrol kartının yazılımı değişmedi (v2.6), karta yazılmaz.
+>
+> **2.4.2 ya da daha eski bir sürümden geçiyorsanız:** daha önce düzenlediğiniz hasta kartlarını kontrol edin, silinmiş bilgi olabilir (ayrıntı 2.4.3 bölümünde);
+> cihaz Wi-Fi'sinin parolası da bir kez değişir.
+>
+> **Kedide AI Pro (veteriner) açıldı.** Kabin kalibrasyonu yapılmış olmalı, bilgisayardaki program ve başlatıcı 2.4.4 olmalı. Öneriyi hekim onaylamadan
+> bobin çalışmaz; hedef kaybolunca bobinler durur ve yeniden başlamak için yine hekim onayı gerekir; görev oranı %50'yi geçmez; ACİL DURDUR her an çalışır.
+> Sanal kartla baştan sona denendi; **gerçek kart ve gerçek hayvanla henüz denenmedi.** Seans boyunca kedinin başından ayrılmayın.
+
+**Yeni görünüm**
+
+- Renkler, yazılar ve düğmeler yenilendi; ekran başına tek ana düğme. Kabin çizimi ekranın ortasında: çalışan bobin sarı yanar, bağlı olmayan kesik çizgili.
+- Yapay zekâ sonucu fotoğrafın yanında çıkar. Kırmızı yalnız durdurma ve silmede kullanılır. ACİL DURDUR'lar yerinde ve en az eski boyunda.
+- Hastalar, Geçmiş ve Raporlar'da satıra dokununca bilgi yanda (telefonda alttan) açılır.
+
+**Bölümler (profiller)**
+
+- Her bölüm kendi ekranındaki yapay zekâların hepsiyle kurulur. Eskiden yalnız Veteriner Hekim kuran bilgisayarda Yüz Ağrısı, Hastalık, Kedi Sesi ve Retikülosit
+  modelleri eksik kalıyordu.
+- Yalnız Veteriner Hekim kurulu bilgisayarda eksik kalan bu modeller güncellemeyle gelir.
+- Bilgisayarda tek bölüm kuruluysa program profil sormadan o bölümle açılır; Gösterim kipi o durumda Ayarlar'dadır. İki ya da üç bölüm kuruluysa seçim ekranı eskisi
+  gibi gelir. Telefonda değişiklik yok.
+
+**Seans ve durdurma**
+
+- Süre en az 1 dakika ve tam sayı olmalı. 0, eksi, ondalık ya da boş süreyle seans başlamaz; nedeni kutunun altında yazar ("0,5" eskiden sormadan 20 dakika
+  sürüyordu). Duty 0 yazılırsa bobinin çalışmayacağı söylenir. Frekans ve duty sınırı eklenmedi.
+- Hazır ayar hedef seçilmeden doz göstermez; Başlat kapalıdır ve nedeni yazar. Sürüş kipi "Gelişmiş ▸" altında.
+- Seans bitince ya da durdurulunca her ekranda haber çıkar; cihazın durduğu doğrulanmadıysa "tamamlandı" denmez.
+- "Durdur ve devam et" önce olağan durdurmayı gönderir ve cihazın durduğunu doğrular; doğrulanamazsa ACİL DURDUR gider.
+- USB kablosu çıkınca ekran "sürüyor" demez, ne yapılacağını yazar. Elektrik kesilince yarıda kalan seans açılışta süresiyle yazar.
+- Duraklayan AI Pro seansında süre de durur; Geçmiş yalnız bobinlerin çalıştığı süreyi yazar.
+
+**Yapay zekâ**
+
+- Değerlendirme siz başka ekrandayken sürer. Her sonuç kartında "Geçmişe kaydet" işareti var (kendiliğinden açık).
+- Petri'de kontrol kuyucuğu ters çıkarsa sayı başlığa yazılmaz. Böbrek formunda okunamayan değer söylenir. Büyüyen yara yeşil gösterilmez. %1'in altındaki olasılık
+  "%0" görünmez. Ağrı puanının hangi yüze ait olduğu resimde görünür.
+- Hayvan sahibinin ekranında sonuçlar günlük dilde ve ön değerlendirme olduğu yazar.
+
+**Hastalar, geçmiş ve raporlar**
+
+- Geçmiş araması bütün kayıtlara bakar (eskiden yalnız ekrana inenlere). "ayse" yazınca "Ayşe" ayrı başlık altında çıkar.
+- Oturum kendiliğinden kapanırsa yazılan hasta formu, aynı kişi yeniden girince geri gelir. Form diske yazılmaz.
+- İnen dosyanın adında hayvan ve tarih vardır; raporun başında kliniğin adı yazar (hayvan sahibinin raporunda yazmaz).
+- Yapay zekâ kaydının onay saati doğru (3 saat geri görünüyordu).
+
+**Telefon**
+
+- Bilgisayarla karekodla eşleşme; kodu elle yazmak da sürer. Yanlış kodda kodun yanlış olduğu yazar.
+- Geri tuşu seans sürerken sorar ve önce durdurur. İnen PDF için "Aç" ya da "Paylaş".
+- İsteğe bağlı: seans sürerken telefon kilitliyken de haber (Bildirimler altında, kapalı gelir, pili daha hızlı azaltır).
+- Eşleşmesi kaldırılan telefonda hasta listesi hemen kapanır; başka cihaza geçince önceki cihazın hastası seçili kalmaz.
+- Karekod okutma, kilitliyken haber ve PDF açma testlerde denendi; bütün telefon markalarında denenmedi.
+
+**Başlatıcı (PEMF Vet Client)**
+
+- Yeni görünüm. İkinci kez açılınca yeni pencere gelmez, açık olan öne çıkar. İndirmede tek toplam yüzde vardır, geri gitmez; İptal önce sorar.
+- Onarım ya da güncelleme yarıda kaldıysa ne yapılacağını yazar. Sürüm geri dönerse kayıtların etkilenmediğini söyler.
+- Kaldırma penceresi ortak yedek klasörü için "silmeyin" uyarısı gösterir.
+
+**Veri saklama ve güvenlik**
+
+- Hasta adlarının saklama süresi sabit 5 yıl. Daha önce Kapalı, 1 yıl ya da 2 yıl seçildiyse 5 yıla geçer ve eski onay düşer. Adlar yeni bir onay olmadan silinmez.
+- Kitaplıklardaki on bilinen güvenlik açığı kapandı; kullanılmayan kitaplıklar paketten çıktı.
+
+**Teknik:** Python 3.11.9. Simülatör artık uygulama katmanında. Depo klasör ve dosya adları yenilendi. Kart yazılımı v2.6, ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.9
+(kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.4 — 2026-12-29 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.4 bölümünde)
+
+Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
 
 ## launcher 2.4.3 — 2026-12-26 · app 2.4.3 · mobile 2.4.3
 
