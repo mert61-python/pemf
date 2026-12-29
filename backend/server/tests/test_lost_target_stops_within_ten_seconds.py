@@ -15,6 +15,7 @@ turu her 0,1 benzetim saniyesinde koşar (iş parçacığının yerine). Bekçin
 
 from __future__ import annotations
 
+import asyncio
 import threading
 
 import numpy as np
@@ -201,6 +202,40 @@ def test_a_frame_from_an_older_session_does_not_count_as_a_loss(ns, monkeypatch)
     monkeypatch.setattr(ns.air, "_ai_relocalize", False)
     assert ns.air._frame_kaybi({"onay": "eski-onay"}) == (0, False)
     assert ns.air._ai_relocalize is False and ns.air._dogrulama["kayip"] is False
+
+
+@pytest.mark.parametrize("past_limit_s, stops", [(0.0, True), (-0.1, False)])
+def test_a_phone_frame_stops_at_the_limit_itself(ns, monkeypatch, past_limit_s, stops):
+    """Tek kayıp karede durdurma nedeni süredir: sınır anının KENDİSİ durdurur, hemen öncesi durdurmaz."""
+    ap.muhurlu_seans_yaz(ns.api)
+    monkeypatch.setattr(ns.air, "_ai_relocalize", False)
+    monkeypatch.setattr(ns.air, "_gorulmeyeli_s", lambda: ns.air._SABIT_NUMUNE_TOLERANS_S + past_limit_s)
+    assert ns.air._frame_hedef_durumu({"onay": "test-onay"}, True) == 0  # sayaç sıfırdan başlar
+    assert ns.air._frame_kaybi({"onay": "test-onay"}) == (1, stops)
+
+
+@pytest.mark.parametrize("past_limit_s", [0.0, -0.1])
+def test_the_loop_stops_at_the_limit_itself(ns, monkeypatch, past_limit_s):
+    """Döngünün kendi kuralı (konum bekçisi susturulmuş): sınır anında ilk kayıp turda, öncesinde kayıp sayacıyla durdurur."""
+    streaks, real = [], ns.air._hedef_kaybi_stopu
+    monkeypatch.setattr(ns.air, "_hedef_kaybi_stopu", lambda seri, **k: streaks.append(seri) or real(seri, **k))
+    monkeypatch.setattr(ns.air, "_dogrulama_bekcisi_turu", lambda gecerli: False)
+    monkeypatch.setattr(ns.air, "_gorulmeyeli_s", lambda: ns.air._SABIT_NUMUNE_TOLERANS_S + past_limit_s)
+    d = sim.run(ns, monkeypatch, "kedi", 2, measure_s=0.3, lost_s=2.0, end_s=20.0)
+    assert d.first_drive is not None and d.first_stop is not None
+    assert streaks[0] == (1 if past_limit_s == 0.0 else ns.air._AI_LOST_STOP_STREAK), streaks
+
+
+def test_phone_frames_report_an_unconfirmed_stop_at_once_and_then_every_n_frames(ns, monkeypatch):
+    """STOP her kayıp karede yinelenir. "Durdurma teyit edilemedi" haberi İLK STOP'la gider, sonra N karede bir (alarm yorgunluğu)."""
+    events = []
+    monkeypatch.setattr(ns.api, "_stop_session_coils", lambda ids, *a, **k: events.append("stop") or [3])
+    monkeypatch.setattr(ns.api, "_bildir_teyitsiz_stop", lambda failed, *a, **k: events.append(("notice", failed)))
+    ap.muhurlu_seans_yaz(ns.api)
+    n = ns.air._AI_LOST_STOP_STREAK
+    for streak in range(n, 2 * n + 1):
+        asyncio.run(ns.air._frame_kayip_stopu("hedef bulunamadı", streak))
+    assert events == ["stop", ("notice", [3])] + ["stop"] * n + [("notice", [3])]
 
 
 def test_the_rig_leaves_no_trace_on_the_shared_providers(ns):

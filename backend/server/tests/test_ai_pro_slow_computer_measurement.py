@@ -180,6 +180,16 @@ def test_a_camera_that_hangs_is_not_blamed_on_the_measurement(ns, monkeypatch, t
     assert seen["neden"] == "hedef", seen
 
 
+@pytest.mark.parametrize("reason, said", [({"yavas": True}, "sinirina yetismedi"), ({}, "bulunamadi")])
+def test_the_log_line_of_the_stop_names_the_same_reason(ns, caplog, reason, said):
+    """Destek günlüğü okur: durma satırı da ekrandaki nedeni söyler; neden verilmediyse hedef kaybıdır."""
+    ap.muhurlu_seans_yaz(ns.api)
+    caplog.set_level(logging.WARNING, logger=ns.air.logger.name)
+    ns.air._hedef_kaybi_stopu(4, bildir=True, **reason)
+    lines = [r.getMessage() for r in caplog.records if "bobinler DURDURULDU" in r.getMessage()]
+    assert len(lines) == 1 and said in lines[0], lines
+
+
 # ── Telefon yolu ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _phone(ns, monkeypatch, *, prepare=0, **k):
     cabin = sim.SimulatedCabin(ns, end_s=1e9, **k)
@@ -218,6 +228,60 @@ def test_phone_frames_that_come_too_late_say_why(ns, monkeypatch):
     assert cabin.first_drive is None
     assert estop_latch.kayip_duraklatmasi()["neden"] == "yavas"
     assert [m for m, _tur in ns.bildirim if "çok uzun sürdü" in str(m)], ns.bildirim
+
+
+@pytest.mark.parametrize(
+    "cabin_args, frames, expected",
+    [({"measure_s": 9.0}, 4, "olcum_yavas"), ({"measure_s": 0.3, "lost_s": 4.0}, 14, "hedef_kaybi")],
+)
+def test_the_phone_path_writes_the_real_reason_into_the_session_record(ns, monkeypatch, cabin_args, frames, expected):
+    """Ekranın söylediği neden ile seans kaydındaki neden aynıdır: "ölçüm yetişmedi" ile "hedef kayboldu" karışmaz."""
+    sid = ns.db.start_session(treatment_mode="AI Pro", patient_name="Örnek 1")
+    cabin = sim.SimulatedCabin(ns, end_s=1e9, **cabin_args)
+    sim.install(ns, monkeypatch, cabin, "kedi", 2, db_session_id=sid)
+    ns.air._surus_muhasebesi.basla(sid)
+    _frames(ns, cabin, frames)
+    assert ns.c.post("/api/ai/pro/stop").status_code == 200
+    reason = (ns.db.get_session_details(sid)["parameters"].get("durdurma_nedeni") or {}).get("value")
+    assert reason == expected
+
+
+def _position_error(*a, **k):
+    raise RuntimeError("benzetim: konum ölçümü hata verdi")
+
+
+@pytest.mark.parametrize(
+    "name, broken, frames",
+    [
+        ("_localize_organ", _position_error, 5),  # kayıp sayacı durdurur
+        ("_localize_organ", _position_error, 1),  # telefon tek hatadan sonra kare göndermez → konum bekçisi durdurur
+        ("_predict_and_drive", lambda *a: ([0.0] * 7, [0.0] * 7, 0.0), 5),  # doz modeli hatasının dönüşü
+    ],
+)
+def test_a_phone_model_error_is_not_blamed_on_a_slow_computer(ns, monkeypatch, name, broken, frames):
+    """Konum ölçümü ya da doz modeli HATA verdi, yavaşlık yok: ekrandaki ve kayıttaki neden hedef kaybıdır."""
+    from pemf_backend.device import estop_latch
+
+    sid = ns.db.start_session(treatment_mode="AI Pro", patient_name="Örnek 1")
+    cabin = sim.SimulatedCabin(ns, measure_s=0.3, end_s=1e9)
+    sim.install(ns, monkeypatch, cabin, "kedi", 2, db_session_id=sid)
+    ns.air._surus_muhasebesi.basla(sid)
+    _frames(ns, cabin, 2)
+    assert cabin.first_drive is not None and cabin.first_stop is None
+    monkeypatch.setattr(ns.air, name, broken)
+    ns.air._ai_relocalize = True
+    for _ in range(frames):
+        cabin.frame_at = cabin.t
+        ap.kare(ns)
+        cabin.advance(0.5)
+    if cabin.first_stop is None:
+        cabin.advance(LIMIT_S)
+    assert cabin.first_stop is not None, "aparat: hata durdurmadı"
+    assert estop_latch.kayip_duraklatmasi()["neden"] == "hedef"
+    assert not [m for m, _tur in ns.bildirim if "çok uzun sürdü" in str(m)], ns.bildirim
+    assert ns.c.post("/api/ai/pro/stop").status_code == 200
+    reason = (ns.db.get_session_details(sid)["parameters"].get("durdurma_nedeni") or {}).get("value")
+    assert reason == "hedef_kaybi"
 
 
 # ── Canlı durum: süre duruyor (H4) ───────────────────────────────────────────────────────────────────────────────────────
