@@ -20,6 +20,8 @@ import { setOnayIsleyici } from "@/services/okBridge";
 const asilOS = Platform.OS;
 let yerliOnay: jest.Mock;
 let yerliUyari: jest.Mock;
+/** Yerine geçen pencere ilk 400 ms basış almaz (H4T4): süre dolar. */
+const settle = () => { const now = Date.now() + 400; jest.spyOn(Date, "now").mockImplementation(() => now); };
 
 beforeEach(() => {
   (Platform as { OS: string }).OS = "web";
@@ -29,6 +31,7 @@ beforeEach(() => {
   (window as unknown as { alert: unknown }).alert = yerliUyari;
 });
 afterEach(() => {
+  jest.restoreAllMocks();
   (Platform as { OS: string }).OS = asilOS;
   setOnayIsleyici(null);
 });
@@ -64,6 +67,7 @@ it("KRİTİK: İptal → false; Esc / geri (onRequestClose) → false — vazge�
   await act(async () => {
     b = platformConfirm("Sil", "Kayıt silinsin mi?", "Sil");
   });
+  settle();
   await act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
   await expect(b!).resolves.toBe(false);
   expect(yerliOnay).not.toHaveBeenCalled();
@@ -81,6 +85,7 @@ it("iki soru SIRAYLA gösterilir — ikinci, birincinin yanıtını ezmez", asyn
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   await expect(a!).resolves.toBe(false);
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("İkinci");
+  settle();
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
   await expect(b!).resolves.toBe(true);
 });

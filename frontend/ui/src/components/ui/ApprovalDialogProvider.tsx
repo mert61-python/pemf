@@ -8,6 +8,9 @@
  * Yoksa «cihazın gücünü kesin» uyarısı, soru yanıtlanana dek arkada kalırdı.
  * SÜREN SÜRÜŞE DAYANAN SORU (YENİ-A16): `seansaBagli` soru ACİL DURDUR'a basılınca, kilit takılınca ya da sürüş kendiliğinden bitince
  * vazgeçilmiş sayılır — ekranda «7 bobin çalışıyor» yanlışı kalmaz, arkasındaki iş yapılmaz, kilit kutusu açıkta görünür.
+ * YERİNE GEÇEN PENCERE (H4T4): bir öncekinin düğmesiyle aynı yerde belirir; ona yapılan çift dokunuş yeni soruyu yanıtlamasın diye düğmeleri,
+ * Esc ve geri tuşu ilk `SWAP_GUARD_MS` boyunca basış almaz (görünüş değişmez). Tek başına açılan pencere, ACİL DURDUR ve sürüşe dayanan sorunun
+ * kendiliğinden kapanması beklemez.
  * MENÜ / PANEL ALTINDA KALMAZ (BG3, BG95): RN-web Modal'ı body'ye TAKILDIĞI anda eklenir ve hepsi aynı z-index'tedir → sonra takılan üstte
  * kalır. Kart bu yüzden yalnız SORU VARKEN ve her soru için yeniden (`key`) takılır; kökte hazır bekletilirse açık menünün arkasında kalır.
  * TEHLİKELİ (TG 3): geri alınamaz işte onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır. Görünüş tasarım s. 18: başlıkta simge
@@ -22,7 +25,7 @@
  * SABİT, gövde kaydırılır; uzun metinde / yatay telefonda Vazgeç / Onay ekran dışına itilmez. Perde dokunuşu KAPATMAZ (onay
  * kazara verilmez / geçilmez); Esc / geri tuşu = Vazgeç.
  */
-import { ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { CircleQuestionMark, Info, Trash2, TriangleAlert } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -35,6 +38,11 @@ import { colors } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { OnayIstegi, setOnayIsleyici, setSeansSorusuKapatici } from "@/services/okBridge";
 import { tanitimGecidiNesli, tanitimGecidiniDinle } from "@/services/tourGateway";
+
+/** Bir öncekinin yerine geçen pencerenin basış almadığı süre. */
+const SWAP_GUARD_MS = 400;
+/** Saat geriye alınırsa fark eksi olur: pencere kilitli kalmasın. */
+const justNow = (at: number) => { const since = Date.now() - at; return since >= 0 && since < SWAP_GUARD_MS; };
 
 interface Bekleyen extends OnayIstegi {
   id: number;
@@ -99,7 +107,19 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
   }, [kuyruk, nesil]);
 
   const ust = kuyruk.find((b) => b.guvenlik) ?? kuyruk[0];
-  const kapat = (istek: Bekleyen, deger: boolean) => {
+  const shownId = ust?.id;
+  const lastLeftAt = useRef(-Infinity);
+  const swappedInAt = useRef(-Infinity);
+  // Önceki pencere az önce kalktıysa (sıradaki istek, öne çıkan uyarı, yanıtın hemen ardından gelen soru) bu pencere onun yerine geçmiştir.
+  useLayoutEffect(() => {
+    if (shownId === undefined) return undefined;
+    swappedInAt.current = justNow(lastLeftAt.current) ? Date.now() : -Infinity;
+    return () => { lastLeftAt.current = Date.now(); };
+  }, [shownId]);
+  /** Kullanıcının yanıtı: düğmeler, Esc, geri tuşu. */
+  const kapat = (istek: Bekleyen, deger: boolean, ikinci?: () => void) => {
+    if (justNow(swappedInAt.current)) return;
+    ikinci?.();
     istek.coz(deger);
     setKuyruk((k) => k.filter((b) => b.id !== istek.id));
   };
@@ -131,7 +151,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
               )}
               {ust.ikinci ? (
                 <View style={s.action}>
-                  <Button label={ust.ikinci.etiket} variant="secondary" size="lg" block onPress={() => { ust.ikinci?.sec(); kapat(ust, false); }} testID="onay-penceresi-ikinci" />
+                  <Button label={ust.ikinci.etiket} variant="secondary" size="lg" block onPress={() => kapat(ust, false, ust.ikinci?.sec)} testID="onay-penceresi-ikinci" />
                 </View>
               ) : null}
               <View style={s.action}>

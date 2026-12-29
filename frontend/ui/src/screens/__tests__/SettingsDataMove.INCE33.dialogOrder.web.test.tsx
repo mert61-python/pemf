@@ -223,7 +223,11 @@ describe("INC-E-33 — taşıma penceresi kendi alt pencerelerini ÖRTMEZ (asıl
     await s.yaz(t("ayarlar.yedekParola.parolaEtiketi"), PAROLA);
     await s.tikla(t("ayarlar.yedekParola.devamEtiketi"));
     await animasyonlariBitir();
+    // Yeniden denemede dosya ve parola seçilirken 400 ms'den çok geçer (yerine geçen pencere o süre basış almaz, H4T4).
+    const later = Date.now() + 500;
+    const clock = jest.spyOn(Date, "now").mockImplementation(() => later);
     await s.testIdTikla("onay-penceresi-onay");
+    clock.mockRestore();
     await animasyonlariBitir();
   };
   const hataSatiri = () => document.querySelector('[data-testid="veri-tasima-hata"]')?.textContent ?? null;

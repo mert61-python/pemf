@@ -37,11 +37,16 @@ import { kritikMetin } from "@/i18n/critical";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 
 const realOS = Platform.OS;
+let now = 0;
+/** Yerine geçen pencerenin basış almadığı süre dolar (H4T4). */
+const settle = () => { now += 400; };
 const setOS = (os: string) => Object.defineProperty(Platform, "OS", { configurable: true, get: () => os });
 let alert: jest.SpyInstance;
 beforeEach(() => {
   setOS("android");
   mockStop.mockClear();
+  now = 1_700_000_000_000;
+  jest.spyOn(Date, "now").mockImplementation(() => now);
   alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ağ yok"));
 });
@@ -122,13 +127,14 @@ it("KRİTİK: üst üste iki soru sıraya girer, her biri kendi yanıtını alı
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("Birinci");
   await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("İkinci");
+  settle();
   await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
   await expect(Promise.all([first.answer, second.answer])).resolves.toEqual([false, true]);
 });
 
 describe("KRİTİK (H4-D.4): durdurma uyarısı sorunun ARKASINDA beklemez", () => {
   const title = () => screen.queryByTestId("onay-penceresi-baslik")?.props.children;
-  const close = () => act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
+  const close = async () => { settle(); await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay"))); };
   const safety = (name: string) => ask(() => platformAlert(name, "Cihazın gücünü kesin.", { guvenlik: true }));
 
   it("açık sorunun üstünde ACİL DURDUR'a basılıp durma doğrulanamazsa uyarı HEMEN görünür; kapanınca soru yanıtsız yerinde", async () => {
@@ -166,6 +172,137 @@ describe("KRİTİK (H4-D.4): durdurma uyarısı sorunun ARKASINDA beklemez", () 
     expect(title()).toBe("Durdurma");
     await close();
     expect(title()).toBe("Soru");
+  });
+});
+
+describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri ilk 400 ms basış almaz", () => {
+  const title = () => screen.queryByTestId("onay-penceresi-baslik")?.props.children;
+  const press = (id = "onay-penceresi-onay") => act(async () => void fireEvent.press(screen.getByTestId(id)));
+  const backKey = () => act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
+  const safety = () => ask(() => platformAlert("Durdurma", "Cihazın gücünü kesin.", { guvenlik: true }));
+  /** Silme sorusu; yalnız onaylanınca siler. */
+  const askDelete = async () => {
+    const outcome = { deleted: jest.fn(), cancelled: jest.fn() };
+    await ask(() => void platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }).then((ok) => (ok ? outcome.deleted() : outcome.cancelled())));
+    return { ...outcome, calls: () => [outcome.deleted.mock.calls.length, outcome.cancelled.mock.calls.length] };
+  };
+
+  it("uyarı «Kapat» + çift dokunuş → arkadaki «Sil» onaylanmaz, geri tuşu da soruyu kapatmaz; 400 ms sonra ikisi de çalışır", async () => {
+    await open();
+    const first = await askDelete();
+    await safety();
+    now += 5000;
+    await press();
+    expect(title()).toBe("Ayarı sil");
+    await press();
+    now += 399;
+    await press("onay-penceresi-vazgec");
+    await backKey();
+    expect([title(), first.calls()]).toEqual(["Ayarı sil", [0, 0]]);
+    now += 1;
+    await press();
+    expect([title(), first.calls()]).toEqual([undefined, [1, 0]]);
+  });
+
+  it("tersi: soruya basmak üzereyken öne çıkan uyarı okunmadan kapanmaz (düğme ve geri tuşu)", async () => {
+    await open();
+    const question = await askDelete();
+    now += 5000;
+    await safety();
+    await press();
+    now += 399;
+    await backKey();
+    expect(title()).toBe("Durdurma");
+    now += 1;
+    await backKey();
+    expect([title(), question.calls()]).toEqual(["Ayarı sil", [0, 0]]);
+  });
+
+  it("sıradaki soru: hemen basılan «Paylaş» da çalışmaz, sonra çalışır", async () => {
+    await open();
+    const share = jest.fn();
+    await ask(() => platformAlert("Birinci", "1"));
+    await ask(() => uygulamaIciOnay({ baslik: "Rapor hazır", govde: "Rapor.pdf", tur: "onay", ikinci: { etiket: "Paylaş", sec: share } }));
+    await press();
+    await press("onay-penceresi-ikinci");
+    expect([title(), share.mock.calls.length]).toEqual(["Rapor hazır", 0]);
+    now += 400;
+    await press("onay-penceresi-ikinci");
+    expect([title(), share.mock.calls.length]).toEqual([undefined, 1]);
+  });
+
+  it("yanıtın hemen ardından açılan soru: «Durdur ve devam et» çift dokunuşu, durdurma doğrulanamayınca gelen «Yine de çık»ı onaylamaz", async () => {
+    await open();
+    await act(async () => mockWs.onMessage?.({ type: "snapshot", data: {
+      stm: "offline", gateway: "online", mqtt: "devre_disi", activeTreatment: { isActive: true, mode: "Seans" }, coils: [{ id: 1, connected: true, running: true }], notifications: [],
+    } }));
+    mockStop.mockResolvedValueOnce({ confirmed: false });
+    let left: boolean | undefined;
+    await ask(() => void guard("Profil değiştirmek").then((ok) => { left = ok; }));
+    await press();
+    expect(title()).toBe(i18n.t("guvenlik.teardown.teyitEdilemediBaslik"));
+    await press();
+    expect(left).toBeUndefined();
+    now += 400;
+    await press();
+    expect([title(), left]).toEqual([undefined, true]);
+  });
+
+  it("KARŞIT: tek başına açılan pencere beklemez (ilk pencere; öncekinden 400 ms sonra açılan; saat geri alınınca)", async () => {
+    await open();
+    const first = await askDelete();
+    await press();
+    expect(first.calls()).toEqual([1, 0]);
+    now += 400;
+    const later = await askDelete();
+    await press();
+    expect(later.calls()).toEqual([1, 0]);
+    now += 5000;
+    const queued = await askDelete();
+    await safety();
+    now -= 3_600_000;
+    await press();
+    now -= 1;
+    await press();
+    expect(queued.calls()).toEqual([1, 0]);
+  });
+
+  it("ACİL DURDUR beklemez: yerine geçen pencerenin çubuğu ilk anda basılır, STOP hemen gider", async () => {
+    await open();
+    await coil(true);
+    await askDelete();
+    await safety();
+    await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+    expect(mockStop).toHaveBeenCalledTimes(1);
+    now += 400;
+    await press();
+    expect(title()).toBe("Ayarı sil");
+    await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+    expect(mockStop).toHaveBeenCalledTimes(2);
+  });
+
+  it("sürüşe dayanan soru bekletilmez: yerine geçtiği anda sürüş biterse hemen kalkar", async () => {
+    await open();
+    await coil(true);
+    await ask(() => platformAlert("Parametreler uygulandı", "1"));
+    const { answer } = await ask(() => guard("Profil değiştirmek"));
+    await press();
+    expect(title()).toBe(i18n.t("guvenlik.teardown.seansSuruyor"));
+    await coil(false);
+    expect(title()).toBeUndefined();
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it("düğme soluk ya da kapalı görünmez", async () => {
+    await open();
+    await askDelete();
+    const look = () => { const { style, accessibilityState } = screen.getByTestId("onay-penceresi-onay").props; return JSON.stringify([StyleSheet.flatten(style), accessibilityState]); };
+    const alone = look();
+    await safety();
+    now += 400;
+    await press();
+    expect(title()).toBe("Ayarı sil");
+    expect(look()).toBe(alone);
   });
 });
 

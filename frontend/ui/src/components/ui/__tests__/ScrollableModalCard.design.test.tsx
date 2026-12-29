@@ -102,18 +102,22 @@ describe("Onay sorusu", () => {
   const iconColor = () => screen.getByTestId("onay-penceresi").children[0] as unknown as { props: { color: string } };
 
   it("silme sorusu kırmızı simgeyle, öteki soru ve uyarı vurgu rengiyle açılır", async () => {
+    let now = Date.now();
+    const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+    const cancel = async () => { now += 400; await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec"))); }; // H4T4: yerine geçen pencere 400 ms basış almaz
     await ask(() => platformConfirm("Hasta Sil", "Zeytin silinecek.", "Sil", { tehlikeli: true }));
     expect(iconColor().props.color).toBe(colors.dangerText);
-    await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+    await cancel();
     await act(async () => { void platformConfirm("Kilidi aç", "Bobinler başlatılmaz."); });
     expect(iconColor().props.color).toBe(colors.accent);
-    await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+    await cancel();
     await act(async () => { void platformConfirm("Geri yükle", "Veri değişir.", "Geri yükle", { tehlikeli: true }); });
     expect(iconColor().props.color).toBe(colors.dangerText);
-    await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+    await cancel();
     await act(async () => { void platformAlert("Bilgi", "Kaydedildi."); });
     expect(iconColor().props.color).toBe(colors.accent);
     expect(screen.queryByTestId("onay-penceresi-vazgec")).toBeNull();
+    clock.mockRestore();
   });
 
   it("düğmeler bilgisayarda sağda en az 136 px, telefonda yarı yarıya", async () => {

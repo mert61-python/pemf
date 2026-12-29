@@ -41,6 +41,7 @@ import React, { act } from "react";
 import { Modal, Text } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
+import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { useAcikForm } from "@/tutorial/openForm";
 import type { RouteKey } from "@/types/domain";
 import { Sahne } from "../../../context/__tests__/operatorRig";
@@ -199,8 +200,26 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     await s.testIdTikla("onay-penceresi-vazgec");
     expect(navigate).not.toHaveBeenCalled();
     await back();
+    await wait(400); // öncekinin hemen ardından açılan pencere o süre basış almaz (H4T4)
     await s.testIdTikla("onay-penceresi-onay");
     expect(navigate).toHaveBeenCalledWith("dashboard");
+  });
+
+  it("KRİTİK (H4T4): uyarının yerine gelen soruda hemen basılan geri soruyu yanıtlamaz, siteden de çıkarmaz; 400 ms sonra vazgeçer", async () => {
+    mockLive = { snapshot: running };
+    await draw("dashboard");
+    let answer: boolean | undefined;
+    await act(async () => { void platformConfirm("Ayarı sil", "Silinsin mi?", "Sil").then((ok) => { answer = ok; }); });
+    await act(async () => platformAlert("Durdurma", "Gücü kesin.", { guvenlik: true }));
+    await wait(400);
+    await s.testIdTikla("onay-penceresi-onay");
+    // Pencere geri tuşunu açılış canlandırması bitince dinler (jsdom kendiliğinden bitirmez).
+    await act(async () => { for (let n = document.querySelector('[aria-modal="true"]')!.parentElement; n && n !== document.body; n = n.parentElement) n.dispatchEvent(new Event("animationend", { bubbles: true })); });
+    await back();
+    expect([dialog(), answer, guarded(), go.mock.calls.length, mockStop.mock.calls.length]).toEqual(["Ayarı sil", undefined, true, 0, 0]);
+    await wait(400);
+    await back();
+    expect([dialog(), answer, guarded(), go.mock.calls.length, mockStop.mock.calls.length]).toEqual([null, false, true, 0, 0]);
   });
 
   it("açık pencere varken geri yalnız onu kapatır", async () => {

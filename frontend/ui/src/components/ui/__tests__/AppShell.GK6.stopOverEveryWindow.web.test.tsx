@@ -115,10 +115,12 @@ function layer(el: Element): [number, number] {
   return [z, Array.from(document.body.children).indexOf(top)];
 }
 const windows = () => Array.from(document.querySelectorAll('[aria-modal="true"]'));
-/** Kapanan pencerenin çıkış canlandırması biter (jsdom kendiliğinden bitirmez). */
+/** Pencerenin açılış / kapanış canlandırması biter (jsdom kendiliğinden bitirmez). Açılan pencere Esc'i ancak o zaman dinler. */
 const closed = () => act(async () => {
   for (const w of windows()) for (let n = w.parentElement; n && n !== document.body; n = n.parentElement) n.dispatchEvent(new Event("animationend", { bubbles: true }));
 });
+/** Yerine geçen pencerenin basış almadığı 400 ms dolar (H4T4). */
+const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 420))));
 /** Pencere açıkken ACİL DURDUR TEK, her pencerenin üstünde ve basınca STOP gider. */
 async function stopWorksOver() {
   expect(windows().length).toBeGreaterThan(0);
@@ -174,10 +176,34 @@ describe.each(SCREENS)("KRİTİK (Y221) · %s", (name, size) => {
     mockStop.mockResolvedValueOnce({ confirmed: false });
     await stopWorksOver();
     expect(title()).toBe(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"));
+    await settle();
     await s.metneTikla(i18n.t("ortak.kapat"));
     expect(title()).toBe("Ayarı sil");
+    await settle();
     await s.metneTikla(i18n.t("ortak.iptal"));
     await expect(asked.answer).resolves.toBe(false);
+  });
+
+  it("KRİTİK (H4T4): uyarının yerine gelen soruda ACİL DURDUR ilk anda basılır; hemen basılan «Sil» ve Esc 400 ms geçmeden yanıt sayılmaz", async () => {
+    let now = Date.now();
+    const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+    try {
+      await s.ciz(<App route="control" />);
+      let answer: boolean | undefined;
+      await act(async () => { void platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }).then((ok) => { answer = ok; }); });
+      await act(async () => platformAlert("Durdurma", "Cihazın gücünü kesin.", { guvenlik: true }));
+      now += 400;
+      await s.metneTikla(i18n.t("ortak.kapat"));
+      await stopWorksOver();
+      await closed();
+      const escape = () => act(async () => void document.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" })));
+      await s.testIdTikla("onay-penceresi-onay");
+      await escape();
+      expect([document.querySelector('[data-testid="onay-penceresi-baslik"]')?.textContent, answer]).toEqual(["Ayarı sil", undefined]);
+      now += 400;
+      await escape();
+      expect(answer).toBe(false);
+    } finally { clock.mockRestore(); }
   });
 
   it.each<[string, () => Promise<unknown>]>([
