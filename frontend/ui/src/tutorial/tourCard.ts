@@ -17,6 +17,7 @@ import { acilDurdurNedeni, useYerelTeyitsiz, type NedenGirdileri } from "@/servi
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import { useModulSuruyor } from "@/services/modules";
 import type { Sablon } from "@/services/sessionPlans";
+import type { SessionActiveResponse } from "@/services/sessionReading";
 import { TANITIM_KIMLIK_ONEKI, tanitimGecidiKur, type TanitimYontemi } from "@/services/tourGateway";
 import type { ActiveTreatment, CoilStatus, DashboardSnapshot } from "@/types/domain";
 
@@ -53,6 +54,8 @@ interface TanitimSeansi {
   hastaAdi: string;
   hastaTuru: string;
   bobinler: number[];
+  /** Başlatma isteği: sunucu gibi, istekte geleni `/session/active` yanıtında geri verir. */
+  istek: Govde;
 }
 
 /** INC-A-57: `/history/` satırı — alan adları GERÇEK uçla aynı (`thdb_session.get_session_history`): Geçmiş, ayrıntı ve hasta sayfası okur. */
@@ -197,7 +200,7 @@ export const tanitimDeposu = {
     if (!durum.acik || durum.biten.length > 0) return;
     const [h] = durum.hastalar;
     const s: TanitimSeansi = {
-      baslangicMs: saat() - 24 * 3_600_000, sureSn: 20 * 60, mod: "Otomatik", frekansHz: 50, yogunlukMt: 1, hastaAdi: h.name, hastaTuru: h.species, bobinler: [],
+      baslangicMs: saat() - 24 * 3_600_000, sureSn: 20 * 60, mod: "Otomatik", frekansHz: 50, yogunlukMt: 1, hastaAdi: h.name, hastaTuru: h.species, bobinler: [], istek: {},
     };
     yayinla({ ...durum, biten: [bitenSatiri(ORNEK_GECMIS_KIMLIGI, s, saat())], sayac: durum.sayac + 1 }); // sonrakiler -3'ten başlar
   },
@@ -288,17 +291,49 @@ function getYaniti(yol: string, sorgu: URLSearchParams): { deger: unknown } | un
   const [, ust, alt, fazla] = yol.split("/");
   if (ust === "ai" && alt === "log" && fazla === undefined) return { deger: { status: "success", data: [] } };
   if (yol === "/session/interrupted") return { deger: { session: null } }; // gerçek hastanın adı tanıtımda görünmez (INC-A-60)
-  if (yol === "/session/active") {
-    const s = aktifSeans();
-    if (!s) return { deger: { is_active: false } };
-    return {
-      deger: {
-        is_active: true, mode: s.mod, frequency: s.frekansHz, intensity: s.yogunlukMt, duration_minutes: s.sureSn / 60,
-        elapsed_sec: Math.floor((saat() - s.baslangicMs) / 1000), db_session_id: TANITIM_SEANS_KIMLIGI, patient_name: s.hastaAdi,
-      },
-    };
-  }
+  if (yol === "/session/active") return { deger: seansYaniti() };
   return undefined;
+}
+
+/**
+ * Gerçek sunucunun `/session/active` yanıtı (`session_router.py:get_active_session`). Eksik alan başka anlama gelir: kalan süre gelmezse ekran
+ * seansı SÜRESİZ sanıyor, örnek seans başlar başlamaz "KALAN 00:00 · %100" yazıyordu (GK6 YENİ-A2). Alanlar sunucununkiyle karşılaştırılır:
+ * `backend/server/tests/test_tour_active_session_fields.py`.
+ */
+function seansYaniti(): SessionActiveResponse & Govde {
+  const s = aktifSeans();
+  if (!s) return { is_active: false, hardware_running: false, running_coil_ids: [] };
+  const baslangic = s.baslangicMs / 1000;
+  const gecen = Math.floor(saat() / 1000 - baslangic);
+  const kalan = s.sureSn - gecen;
+  const g = s.istek;
+  const yanit: Required<SessionActiveResponse> & Govde = {
+    is_active: true,
+    tur: "manuel",
+    mode: s.mod,
+    target_condition: String(g.target_condition ?? ""),
+    baslatma_turu: String(g.baslatma_turu ?? ""),
+    frequency: s.frekansHz,
+    duty: g.duty,
+    intensity: s.yogunlukMt,
+    phase: g.phase,
+    coil_ids: s.bobinler,
+    duration_minutes: s.sureSn / 60,
+    elapsed_sec: gecen,
+    remaining_sec: kalan,
+    remaining_min: Math.floor(kalan / 60),
+    sure_isliyor: true,
+    start_time: baslangic,
+    started_epoch: baslangic,
+    db_session_id: TANITIM_SEANS_KIMLIGI,
+    patient_id: g.patient_id,
+    patient_name: s.hastaAdi,
+    operator_name: g.operator_name,
+    profil: g.profil,
+    hardware_running: true,
+    running_coil_ids: s.bobinler,
+  };
+  return yanit;
 }
 
 const ikiHane = (n: number) => String(n).padStart(2, "0");
@@ -351,7 +386,7 @@ function seansiBaslat(g: Govde) {
     seansOldu: true,
     seans: {
       baslangicMs: saat(), sureSn: Math.max(60, Number(g.duration_minutes || 0) * 60), mod: String(g.mode || "Manuel"),
-      frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler,
+      frekansHz: Number(g.frequency || 0), yogunlukMt: Number(g.intensity || 0), hastaAdi: ad, hastaTuru: hasta?.species ?? "", bobinler, istek: g,
     },
   });
   return { ...TAMAM, session: { db_session_id: TANITIM_SEANS_KIMLIGI } };

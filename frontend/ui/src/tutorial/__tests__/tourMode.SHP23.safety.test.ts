@@ -203,7 +203,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
     const b = tanitimDeposu.anlikGoruntu(GERCEK_BOS);
     expect(b.activeTreatment.isActive).toBe(false);
     expect(b.coils.some((c) => c.running)).toBe(false);
-    expect(await apiGet("/session/active", null)).toEqual({ is_active: false });
+    expect(await apiGet("/session/active", null)).toEqual({ is_active: false, hardware_running: false, running_coil_ids: [] });
   });
 
   it("INC-A-60: seans yokken GERÇEK hastanın adı tanıtımda GÖRÜNMEZ (son / önceki hasta); tanıtım seansında örnek hasta", async () => {
@@ -241,7 +241,7 @@ describe("sahte kart — anlık görüntü ve seans yaşam döngüsü", () => {
 
   it("listede olmayan hasta adıyla seans (tür boş) · notsuz not isteği · ırk / sahip alanlı ve alansız hasta ekleme", async () => {
     tanitimDeposu.ac(null, DIL);
-    expect(await apiGet("/session/active", null)).toEqual({ is_active: false }); // seans yok
+    expect(await apiGet("/session/active", null)).toEqual({ is_active: false, hardware_running: false, running_coil_ids: [] }); // seans yok
     await apiPost("/session/start", { patient_name: "Bilinmeyen", duration_minutes: 3 }, null);
     expect(tanitimDeposu.anlikGoruntu(GERCEK_BOS).patient).toMatchObject({ name: "Bilinmeyen", species: "" });
     await apiPost("/session/stop", {}, null);
