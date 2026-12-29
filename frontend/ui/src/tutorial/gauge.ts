@@ -5,7 +5,7 @@
  * örtülmez), balon uygulamayı iterek AKIŞTA durur ve dokunuş adımında [İleri] görünür (INC-A-62 (5)); öğenin halkasını ayrı bir ölçüm çizer
  * (DA-41: `nativeTarget`).
  */
-import type { Dikdortgen, Olcum } from "@/tutorial/dimming";
+import { kesisim, menununUstu, type Dikdortgen, type Olcum } from "@/tutorial/dimming";
 import type { Hedef } from "@/tutorial/engine";
 
 export interface AcikPencere {
@@ -20,6 +20,8 @@ export interface HedefOlcucu {
   olcer: boolean;
   ekran(): Dikdortgen;
   olc(hedef: Hedef): Olcum;
+  /** Öğenin görünebildiği alan: içinde kaydığı listeler, telefonda alt menünün üstü (YENİ-B9). */
+  gorunurAlan(hedef: Hedef): Dikdortgen;
   acilDurdurlar(): Olcum[];
   /** Açık pencere yoksa `null`. */
   pencere(hedef: Hedef | null): AcikPencere | null;
@@ -65,9 +67,13 @@ export function bul(h: Hedef): Element | null {
   const uyan = Array.from(kap?.querySelectorAll(ADLI) ?? []).filter((el) => adi(el) === ad);
   return uyan.find((el) => dikdortgen(el)) ?? uyan[0] ?? null;
 }
+/** Telefonun alt menüsü (`AppShell`): kayan ekranın altını örter. */
+export const ALT_MENU = "kabuk-alt-menu";
 /** RN-web her açık `Modal`'ı `aria-modal="true"` kapsayıcıyla çizer; iç içeyse en son açılan üsttedir. */
 const PENCERE = '[aria-modal="true"]';
 export const pencereAcikMi = (): boolean => document.querySelector(PENCERE) !== null;
+
+const kayanMi = (el: Element) => /auto|scroll/.test(getComputedStyle(el).overflowY);
 
 /** Örtülme ölçüsünün baktığı noktalar (öğenin eni / boyu oranı): ortası + dört çeyreği. */
 const NOKTALAR = [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]];
@@ -79,6 +85,15 @@ export const webOlcucu: HedefOlcucu = {
   olc: (id) => {
     const el = bul(id);
     return el ? dikdortgen(el) : undefined;
+  },
+  gorunurAlan: (id) => {
+    let alan = webOlcucu.ekran();
+    const el = bul(id);
+    for (let k = el?.parentElement; k; k = k.parentElement) if (kayanMi(k)) alan = kesisim(alan, dikdortgen(k) ?? alan);
+    const menu = document.querySelector(`[data-testid="${ALT_MENU}"]`);
+    // Açık pencere menünün üstündedir; menünün kendi düğmesi menüye göre kesilmez.
+    if (!el || !menu || menu.contains(el) || el.closest(PENCERE)) return alan;
+    return menununUstu(alan, dikdortgen(menu));
   },
   acilDurdurlar: () =>
     Array.from(document.querySelectorAll("[data-testid], [aria-label]"))
@@ -113,7 +128,7 @@ export const webOlcucu: HedefOlcucu = {
   kaydir: (id) => {
     const el = bul(id);
     for (let k = el?.parentElement; k; k = k.parentElement) {
-      if (!/auto|scroll/.test(getComputedStyle(k).overflowY)) continue;
+      if (!kayanMi(k)) continue;
       const [h, kap] = [el!.getBoundingClientRect(), k.getBoundingClientRect()];
       k.scrollTop += h.top + h.height / 2 - (kap.top + kap.height / 2);
     }
@@ -136,6 +151,7 @@ export const olcucusuz: HedefOlcucu = {
   olcer: false,
   ekran: () => ({ x: 0, y: 0, w: 0, h: 0 }),
   olc: () => null,
+  gorunurAlan: () => ({ x: 0, y: 0, w: 0, h: 0 }),
   acilDurdurlar: () => [],
   pencere: () => null,
   dokunusDinle: () => () => undefined,

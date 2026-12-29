@@ -37,6 +37,24 @@ function ortusme(a: Dikdortgen, b: Dikdortgen): number {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
+/** İki dikdörtgenin ortak alanı (yoksa eni / boyu 0). */
+export const kesisim = (a: Dikdortgen, b: Dikdortgen): Dikdortgen => genislet(a, 0, b);
+
+/** Alanın, telefonun alt menüsünün üstünde kalan kısmı (menü çizilmiyorsa alanın kendisi). */
+export const menununUstu = (alan: Dikdortgen, menu: Olcum): Dikdortgen =>
+  menu ? { ...alan, h: Math.max(0, Math.min(alan.y + alan.h, menu.y) - alan.y) } : alan;
+
+/**
+ * Vurgu çerçevesi (YENİ-B9): öğenin `pay` kadar dışından geçer. Öğe görünür `alan`dan taşıyorsa (alt menünün arkası, başlığın altı) çerçeve
+ * alanın içinde kalır; hiçbir yeri görünmüyorsa `null`. 1 px'e kadar taşma sayılmaz (kesirli piksel).
+ */
+export function halkaKutusu(hedef: Dikdortgen, alan: Dikdortgen, pay: number): Dikdortgen | null {
+  const gorunen = kesisim(hedef, alan);
+  if (gorunen.w <= 0 || gorunen.h <= 0) return null;
+  if (hedef.w - gorunen.w > 1 || hedef.h - gorunen.h > 1) return genislet(hedef, pay, alan);
+  return { x: hedef.x - pay, y: hedef.y - pay, w: hedef.w + 2 * pay, h: hedef.h + 2 * pay };
+}
+
 /** Hedefin çoğu görünür alanda mı (alandan büyük hedefte alanın üçte biri yeter). */
 export function gorunurMu(ekran: Dikdortgen, hedef: Dikdortgen): boolean {
   const gorunen = ortusme(ekran, hedef);

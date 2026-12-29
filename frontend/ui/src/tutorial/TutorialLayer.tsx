@@ -28,7 +28,7 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Dil } from "@/i18n/lang";
 import { type Design, LARGE_SCALE } from "@/theme/design";
 import { colors, elevation, radius } from "@/theme/tokens";
-import { balonYerlestir, gorunurMu, karartmaParcalari, type Boyut, type Dikdortgen, type HedefYonu, type Olcum } from "@/tutorial/dimming";
+import { balonYerlestir, gorunurMu, halkaKutusu, karartmaParcalari, type Boyut, type Dikdortgen, type HedefYonu, type Olcum } from "@/tutorial/dimming";
 import { BENIM_YERIME_ESIGI, type Adim } from "@/tutorial/engine";
 import { useOgretici, type OgreticiDegeri } from "@/tutorial/TutorialContext";
 import { olcucusuz, pencereAcikMi, webOlcucu, type AcikPencere, type HedefOlcucu } from "@/tutorial/gauge";
@@ -176,6 +176,8 @@ interface EkranOlcumu {
   adim: string | null;
   ekran: Dikdortgen;
   hedef: Olcum;
+  /** Vurgu çerçevesinin yeri; öğenin hiçbir yeri görünmüyorsa `null`. */
+  halka: Dikdortgen | null;
   /** Balonun söz ettiği öteki öğeler (`Adim.goster`). */
   goster: Olcum[];
   acil: Olcum[];
@@ -210,6 +212,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
       const tam = olcucu.ekran();
       const ekran = { ...tam, y: tam.y + ustSinir, h: Math.max(0, tam.h - ustSinir) };
       const hedef = id ? olcucu.olc(id) : undefined;
+      const halka = id && hedef ? halkaKutusu(hedef, olcucu.gorunurAlan(id), RING_OUTSET) : null;
       const pencere = olcucu.pencere(id);
       if (id && hedef && kaydirilanRef.current !== adim) {
         kaydirilanRef.current = adim; // adım başına BİR kez: kullanıcının kaydırmasıyla çekişmez
@@ -218,7 +221,7 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
       setOlcum((onceki) => {
         const off = !!id && !!hedef && olcucu.kapali(id);
         const yok = id && (!hedef || off) ? Math.min(HEDEF_YOK_ESIGI, (onceki?.adim === adim?.id ? onceki!.yok : 0) + 1) : 0;
-        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok, off };
+        const yeni: EkranOlcumu = { adim: adim?.id ?? null, ekran, hedef, halka, goster: (adim?.goster ?? []).map((h) => olcucu.olc(h)), acil: olcucu.acilDurdurlar(), pencere, yok, off };
         return JSON.stringify(yeni) === JSON.stringify(onceki) ? onceki : yeni;
       });
     };
@@ -248,9 +251,9 @@ function OlculuKatman({ o, olcucu, ustSinir }: { o: OgreticiDegeri; olcucu: Hede
         <View key={i} testID="ogretici-karartma" accessible={false} onStartShouldSetResponder={() => true} onResponderRelease={o.yanlis}
           style={[s.blocker, { left: p.x, top: p.y, width: p.w, height: p.h }]} />
       ))}
-      {hedef && parcalar ? (
+      {hedef && parcalar && olcum.halka ? (
         <View pointerEvents="none" testID="ogretici-vurgu"
-          style={[s.ring, { left: hedef.x - RING_OUTSET, top: hedef.y - RING_OUTSET, width: hedef.w + 2 * RING_OUTSET, height: hedef.h + 2 * RING_OUTSET }]} />
+          style={[s.ring, { left: olcum.halka.x, top: olcum.halka.y, width: olcum.halka.w, height: olcum.halka.h }]} />
       ) : null}
       {yer ? (
         <View key={tekSatir ? "serit" : "balon"} testID={tekSatir ? "ogretici-serit-yeri" : "ogretici-balon-yeri"}

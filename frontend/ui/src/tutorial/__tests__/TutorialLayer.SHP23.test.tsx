@@ -45,6 +45,7 @@ const olcucu: HedefOlcucu = {
   olcer: true,
   ekran: () => EKRAN,
   olc: (id) => (id === "hedef-1" ? HEDEF : undefined),
+  gorunurAlan: () => EKRAN,
   acilDurdurlar: () => mockAcil,
   dokunusDinle: (_id, f) => {
     dokunus = f;

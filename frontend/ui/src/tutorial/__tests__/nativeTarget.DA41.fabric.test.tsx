@@ -171,3 +171,22 @@ it("KRİTİK: ölçü modülü yoksa / hata verirse / katman çizilmemişse `nul
   modul.mockImplementation(() => null);
   expect(bul("d")).toBeNull();
 });
+
+it("KRİTİK (GK6 YENİ-B9): alt menünün arkasına ya da başlığın altına uzanan öğede halka görünen kısmı sarar; tümüyle görünende dört yandan 4 px dışarıda", async () => {
+  Object.assign(yerler, { liste: [0, 100, 400, 700], "kabuk-alt-menu": [0, 738, 400, 62], hedef: [27, 455, 336, 320], "menu-ai": [4, 742, 82, 54] });
+  await ciz(
+    <>
+      <ScrollView testID="liste"><View testID="hedef"><Text>Fotoğraf</Text></View></ScrollView>
+      <View testID="kabuk-alt-menu"><Dugme id="menu-ai" ad="Kedim" /></View>
+    </>,
+  );
+  const halka = () => bul("hedef")?.rect;
+  expect(halka()).toEqual({ x: 23, y: 401, w: 344, h: 287 }); // 451 … 738
+  yerler.hedef = [27, 60, 336, 320];
+  expect(halka()).toEqual({ x: 23, y: 50, w: 344, h: 284 }); // 100 … 384
+  yerler.hedef = [27, 455, 336, 283];
+  expect(halka()).toEqual({ x: 23, y: 401, w: 344, h: 291 });
+  yerler.hedef = [27, 745, 336, 40];
+  expect(bul("hedef")).toEqual({ rect: null, name: "Fotoğraf", reveal: null });
+  expect(bul("menu-ai")?.rect).toEqual({ x: 0, y: 688, w: 90, h: 62 });
+});

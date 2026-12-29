@@ -51,6 +51,7 @@ const olcucu: HedefOlcucu = {
   olcer: true,
   ekran: () => ({ x: 0, y: 0, w: 1000, h: ekranBoyu }),
   olc: () => hedefOlcumu,
+  gorunurAlan: () => olcucu.ekran(),
   acilDurdurlar: () => acil,
   pencere: () => pencere,
   dokunusDinle: (id) => {

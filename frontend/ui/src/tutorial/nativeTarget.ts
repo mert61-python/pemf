@@ -9,9 +9,9 @@
  */
 import { TurboModuleRegistry, type TurboModule } from "react-native";
 
-import { kesisir, type Dikdortgen } from "@/tutorial/dimming";
+import { halkaKutusu, kesisim, kesisir, menununUstu, type Dikdortgen } from "@/tutorial/dimming";
 import type { Hedef } from "@/tutorial/engine";
-import { acilDurdurEtiketiMi } from "@/tutorial/gauge";
+import { acilDurdurEtiketiMi, ALT_MENU } from "@/tutorial/gauge";
 
 interface Fiber {
   type: unknown;
@@ -116,6 +116,14 @@ class Olcu {
     return null;
   }
 
+  /** Öğenin görünebildiği alan: `ekran`, içinde kaydığı listeler ve alt menünün üstü (menünün kendi düğmesi hariç). */
+  gorunurAlan(f: Fiber, ekran: Dikdortgen): Dikdortgen {
+    let alan = ekran;
+    for (let u = ustOge(f); u; u = ustOge(u)) if (/ScrollView$/.test(u.type as string)) alan = kesisim(alan, this.yer(u) ?? alan);
+    const menu = this.bul(ALT_MENU);
+    return menu && !icinde(menu, f) ? menununUstu(alan, this.yer(menu)) : alan;
+  }
+
   /** Halka, dersin konusu olmayan bir ACİL DURDUR'a değer mi. */
   acileDeger(f: Fiber, halka: Dikdortgen): boolean {
     return this.ogeler.some((a) => {
@@ -142,9 +150,8 @@ export function findNativeTarget(layer: unknown, hedef: Hedef): NativeTarget | n
     const [yer, taban] = [o.yer(f), o.yer(katman)];
     if (!yer || !taban) return { rect: null, name, reveal: null };
     const reveal = o.kaydirici(f, yer);
-    const halka = { x: yer.x - RING_MARGIN, y: yer.y - RING_MARGIN, w: yer.w + 2 * RING_MARGIN, h: yer.h + 2 * RING_MARGIN };
-    const cizilir = !reveal && kesisir(yer, taban) && !o.acileDeger(f, halka);
-    return { rect: cizilir ? { ...halka, x: halka.x - taban.x, y: halka.y - taban.y } : null, name, reveal };
+    const halka = halkaKutusu(yer, o.gorunurAlan(f, taban), RING_MARGIN);
+    return { rect: halka && !reveal && !o.acileDeger(f, halka) ? { ...halka, x: halka.x - taban.x, y: halka.y - taban.y } : null, name, reveal };
   } catch {
     return null; // belgelenmemiş arayüz değişmiş: ders vurgusuz sürer
   }
