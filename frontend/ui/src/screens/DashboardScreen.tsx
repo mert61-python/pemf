@@ -273,7 +273,7 @@ export function DashboardScreen() {
   const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
   // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
-  const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec });
+  const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
   const seansIzleniyor = !!seansKarti && !!wsSeans && !seansBayat && donanimBelirsiz !== true && !estopTeyitsiz;
   const ozetParcalari = eslesmemisGoster
     ? { title: t("ana.rozetEslesmemis"), detail: ozet.metin }

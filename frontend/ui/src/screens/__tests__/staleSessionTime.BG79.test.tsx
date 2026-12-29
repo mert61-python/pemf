@@ -40,11 +40,13 @@ const coils = [1, 2, 3, 4, 5, 6, 7].map((id) => ({
 }));
 /** Sunucunun saati: `serverAt` anından beri işler. `null` = program kapalı. */
 let server: { elapsed: number; at: number } | null;
+/** Sunucunun seans numarası; null = eski sunucu. */
+let sessionNo: number | null;
 const serverAt = (elapsed: number) => { server = { elapsed, at: Date.now() }; };
 const served = () => {
   if (!server) return null;
   const elapsed = server.elapsed + Math.floor((Date.now() - server.at) / 1000);
-  return { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: elapsed, remaining_sec: 1800 - elapsed };
+  return { is_active: true, mode: "Manuel", frequency: 50, intensity: 1, duration_minutes: 30, elapsed_sec: elapsed, remaining_sec: 1800 - elapsed, ...(sessionNo === null ? {} : { db_session_id: sessionNo }) };
 };
 /** Canlı yayın: geçen `elapsed` sn, toplam 30 dk. `over` bağlantıyı, `snap` kartı bozar. */
 const live = (elapsed: number, over: object = {}, snap: object = {}) => {
@@ -69,6 +71,7 @@ const known = (id: string) => [card(id).queryByText(T("seans.kart.gecenSonBiline
 beforeEach(() => {
   jest.useFakeTimers({ now: 1_800_000_000_000 });
   jest.clearAllMocks();
+  sessionNo = null;
   serverAt(600);
   live(600);
   jest.mocked(apiGet).mockImplementation((async (path: string, fallback: unknown) => (path === "/session/active" ? served() : fallback ?? null)) as never);
@@ -142,6 +145,20 @@ describe.each(SCREENS)("%s", (_name, Screen, id) => {
     await step(1000);
     expect([times(id, 1), known(id), card(id).queryByText(T("seans.kart.basliyor")) !== null]).toEqual([[true, true], [true, true], false]);
     expect(card(id).getByText(T("seans.kart.veriDogrulanmadi"))).toBeTruthy();
+  });
+
+  it("KRİTİK H4: seans izlenmezken bitip yenisi başladıysa eski seansın süresi 'SON BİLİNEN' diye yazılmaz", async () => {
+    const Other = Screen === DashboardScreen ? ControlScreen : DashboardScreen;
+    sessionNo = 10;
+    const first = await open(Other);
+    await step(2000);
+    first.unmount();
+    // Kart yanıt vermiyor: yeni seansın süresi de doğrulanamıyor.
+    sessionNo = 11;
+    serverAt(1000);
+    live(1000, {}, { stm: "offline" });
+    await open(Screen);
+    expect([times(id, 1000), times(id, 602), known(id)]).toEqual([[true, true], [false, false], [true, true]]);
   });
 });
 

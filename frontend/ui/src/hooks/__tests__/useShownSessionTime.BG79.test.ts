@@ -12,9 +12,17 @@ import { renderHook } from "@testing-library/react-native";
 import { useShownSessionTime, type SessionTimeInput } from "@/hooks/useShownSessionTime";
 
 const at = (elapsedSec: number, remainingSec: number | null, ticking = true): SessionClock => ({ elapsedSec, remainingSec, ticking });
-const input = (over: Partial<SessionTimeInput> = {}): SessionTimeInput => ({ active: true, stale: false, awaitingFirstData: true, elapsedSec: 0, remainingSec: 600, ...over });
+const input = (over: Partial<SessionTimeInput> = {}): SessionTimeInput => ({ active: true, stale: false, awaitingFirstData: true, elapsedSec: 0, remainingSec: 600, sessionId: null, ...over });
 const open = (over: Partial<SessionTimeInput> = {}) => renderHook((p: SessionTimeInput) => useShownSessionTime(p), { initialProps: input(over) });
 const pair = (u: ReturnType<typeof open>) => [u.result.current.elapsedSec, u.result.current.remainingSec, u.result.current.frozen];
+
+/** Doğrulanan seans: `sessionId` numaralı, `elapsedSec` sn sürmüş; ardından bilgi kesilir ve ekran kapanır. */
+const seenThenLost = (sessionId: number | null, elapsedSec: number) => {
+  mockClock = at(elapsedSec, 600 - elapsedSec);
+  const u = open({ sessionId, elapsedSec });
+  mockClock = null;
+  u.unmount();
+};
 
 beforeEach(() => {
   mockClock = null;
@@ -96,4 +104,46 @@ it("süresiz seansta kalan 0'dır; duraklama ve saat beklerken kancanın sayacı
   mockClock = null;
   u.rerender(input({ elapsedSec: 52, remainingSec: 0 }));
   expect([...pair(u), u.result.current.paused]).toEqual([52, 0, false, false]);
+});
+
+describe("H4 — saklanan süre seansın numarasıyla eşlenir", () => {
+  it("KRİTİK: bağlantı koparken eski seansın süresi, ondan uzun süren yeni seansa yazılmaz", () => {
+    seenThenLost(10, 100);
+    const u = open({ stale: true, sessionId: 11, elapsedSec: 300, remainingSec: 900 });
+    expect(pair(u)).toEqual([300, 900, true]);
+    u.rerender(input({ stale: true, sessionId: 11, elapsedSec: 303, remainingSec: 897 }));
+    expect(pair(u)).toEqual([300, 900, true]); // yeni seansın kendi değerinde durur
+  });
+
+  it("KRİTİK: numara aynıysa saklanan süre kalır, kancanın sayacı geride olsa da", () => {
+    seenThenLost(10, 100);
+    const u = open({ stale: true, sessionId: 10, elapsedSec: 20, remainingSec: 580 });
+    expect(pair(u)).toEqual([100, 500, true]);
+  });
+
+  it.each([["sunucu numara vermiyor", 10, null], ["saklanan sürenin numarası yok", null, 11]])("%s: bugünkü ölçü (sayaç 5 sn'den çok gerideyse seans yenidir)", (_ad, first, second) => {
+    seenThenLost(first, 100);
+    const longer = open({ stale: true, sessionId: second, elapsedSec: 95, remainingSec: 505 });
+    expect(pair(longer)).toEqual([100, 500, true]);
+    longer.unmount();
+    const shorter = open({ stale: true, awaitingFirstData: false, sessionId: second, elapsedSec: 94, remainingSec: 506 });
+    expect(pair(shorter)).toEqual([94, 506, true]);
+  });
+
+  it("KRİTİK: numara sonradan gelirse süre gelince düzelir", () => {
+    seenThenLost(10, 100);
+    const u = open({ stale: true, sessionId: null, elapsedSec: 300, remainingSec: 900 });
+    expect(pair(u)).toEqual([100, 500, true]);
+    u.rerender(input({ stale: true, sessionId: 11, elapsedSec: 302, remainingSec: 898 }));
+    expect(pair(u)).toEqual([302, 898, true]);
+  });
+
+  it("numarası henüz bilinmeyen seansın doğrulanan süresi önceki numarayla saklanmaz", () => {
+    seenThenLost(10, 100);
+    mockClock = at(300, 900);
+    const u = open({ sessionId: null, elapsedSec: 300, remainingSec: 900 });
+    mockClock = null;
+    u.rerender(input({ stale: true, sessionId: 11, elapsedSec: 304, remainingSec: 896 }));
+    expect(pair(u)).toEqual([300, 900, true]);
+  });
 });
