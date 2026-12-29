@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 21
+   "dosyaSayisi": 22
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -7406,6 +7406,17 @@
    ],
    "birlesikIstisna": [],
    "not": "GK6 YENİ-A8: belirti düğmesi ↔ model girdisi eşlemesi (AiHubScreen.semptomlar buraya taşındı)"
+  },
+  "frontend/ui/src/utils/resultHeadline.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "GK6 YENİ-B8: araştırma sonuç başlıkları (AiHubScreen'den taşındı)"
   },
   "frontend/ui/src/utils/diseaseHint.ts": {
    "yuzey": "arayuz",

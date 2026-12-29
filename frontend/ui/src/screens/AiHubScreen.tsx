@@ -68,7 +68,6 @@ import { ANALYSIS_JOB, noteAnalysisError, startJob } from "@/services/toastBridg
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
-import { localeUpperCase } from "@/utils/localeUpperCase";
 import {
   CANLI_ASGARI_ARALIK_MS,
   CANLI_OTURUM_BASLIGI,
@@ -88,6 +87,7 @@ import { useUserMode, UserMode } from "@/context/UserModeContext";
 import { ownerSentence, recordPain } from "@/utils/analysisRecord";
 import { catSoundAdvice } from "@/utils/catSound";
 import { cleanDetail, degerAdi, trValue, yuzdeMetni } from "@/utils/aiDetail";
+import { ckdBasligi, ctDusukGuvenli, ctOzeti, dereceAdi, fantomBasligi, kanserMi, kapanmaBasligi, petriOzeti, rnaOzeti } from "@/utils/resultHeadline";
 import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
@@ -1481,10 +1481,6 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
     </View>
   );
 }
-/** UX-048: CT taş / kist bulgusunda "olası" eşiği (%) — en yüksek güven bunun altındaysa başlık kesin konuşmaz. K-b22 #6: ekranda yazılan
- *  yuvarlanmış yüzdeyle ölçülür (`guvenBandi` ilkesi) — "güven düşük, en çok %50" denmez. */
-const CT_DUSUK_GUVEN = 50;
-
 /** UX-074: masaüstünde (web) galeri yok — dosya seçici açılır; düğme "Dosya seç" der, telefonda "Galeriden Seç". */
 const galeriEtiketi = (): string => (Platform.OS === "web" ? i18n.t("ai.ortak.dosyaSec") : i18n.t("ai.ortak.galeridenSec"));
 
@@ -3190,7 +3186,7 @@ function FantomSonucu({ result }: { result: AiResult }) {
   const katli = bolgeler.length > FANTOM_KATLAMA_ESIGI; // UX-116: 5'ten uzun liste katlı başlar
   return (
     <SonucPaneli
-      sonuc={result} headline={n ? t("ai.fantom.odak.baslik", { count: n }) : t("ai.fantom.odak.yok")}
+      sonuc={result} headline={fantomBasligi(result)}
       note={bolgeler.length && !eksik.konumYok ? t("ai.fantom.nokta3") : undefined}
     >
       {piksel || n ? <Text style={styles.metin}>{piksel ? pikselKipiNotu(t("ai.fantom.olcekGirdisi")) : fantomKonumOzeti(bolgeler)}</Text> : null}
@@ -3470,7 +3466,6 @@ function PetriModule() {
   );
 }
 
-const kanserMi = (w: AiWell): boolean => w.label === "cancer" || w.organ_id === 1;
 const kuyuAdi = (w: AiWell, i: number): string => String(w.well_id ?? i + 1);
 
 /** Petri sonucu (tasarım s. 97): cümle → sayımlar → plakanın kuyuları → sürüşe esas alınır mı. Kuyuların konumu ve alanı ayrıntıda. */
@@ -3497,18 +3492,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
   const piksel = result.method === "pixel";
   const birim = piksel ? "px" : "mm";
   const kuyular = result.wells || [];
-  // Sayı gelmezse kuyu listesinden sayılır (başlıkta boş sayı ya da "hepsi sağlıklı" çıkmasın).
-  const nWells = result.n_wells ?? kuyular.length;
-  const nc = result.n_cancer ?? kuyular.filter(kanserMi).length;
-  const saglam = result.n_healthy ?? nWells - nc;
-  // UX-044: kanser eşikleri kontrol kuyucuğuyla doğrulanmadıysa (sunucu VARSAYIM `kanser_esikleri`) başlık KESİN konuşmaz.
-  const dogrulanmamis = !!result.pemf_kapisi?.varsayimlar?.some((v) => v?.kod === "kanser_esikleri");
-  // BG55: sonucu bilinen kontrol kuyucuğu yanlış sınıflandıysa kanser / sağlıklı sayıları bu plakada anlamsız → sayı başlıkta yazmaz.
-  const kontrolYanlis = !!result.pemf_kapisi?.nedenler?.some((n) => n === "control_cancer_missed" || n === "control_healthy_flagged");
-  const sayilar = { count: nWells, nc, n_healthy: saglam };
-  const baslik = kontrolYanlis ? t("ai.petri.sonuc.baslikKontrolYanlis", { count: nWells })
-    : nc > 0 ? (dogrulanmamis ? t("ai.petri.sonuc.baslikDogrulanmamis", sayilar) : t("ai.petri.sonuc.baslik", sayilar))
-      : dogrulanmamis ? t("ai.petri.sonuc.baslikKanserYokDogrulanmamis", sayilar) : t("ai.petri.sonuc.hepsiSaglikli", sayilar);
+  const { count: nWells, nc, n_healthy: saglam, kontrolYanlis, baslik } = petriOzeti(result);
   const eksik = ortakEksikler(kuyular);
   const sinif = (w: AiWell) => (kanserMi(w) ? t("ai.petri.kanser") : t("kontrol.efield.saglikli"));
   const neden = (w: AiWell, ayrac: string) => (Array.isArray(w.cancer_reasons) ? w.cancer_reasons.join(ayrac) : "");
@@ -3698,11 +3682,9 @@ function SecilenDosya({ ad }: { ad: string }) {
 function RnaSonucu({ result }: { result: AiResult }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const ornekler = result.predictions || [];
-  const kirc = ornekler.filter((p) => p.prediction === "KIRC").length;
-  const n_patients = result.n_patients ?? ornekler.length;
+  const { kirc, n_patients, baslik } = rnaOzeti(result);
   return (
-    <SonucPaneli sonuc={result} headline={kirc > 0 ? t("ai.rna.sonuc.kircVar", { kirc, n_patients }) : t("ai.rna.sonuc.kircYok")} note={t("ai.rna.nokta2")}>
+    <SonucPaneli sonuc={result} headline={baslik} note={t("ai.rna.nokta2")}>
       <Text style={styles.metin}>{kirc > 0 ? t("ai.rna.sonuc.kircVarMetin") : t("ai.rna.sonuc.kircYokMetin")}</Text>
       <CountRow items={[{ label: t("ai.rna.hastaSayisi"), value: n_patients }]} />
       {result.xai_error ? <BilgiNotu testID="xai-uretilemedi" metin={result.xai_error} /> : null}
@@ -3890,7 +3872,7 @@ function CkdSonucu({ result }: { result: AiResult }) {
   const pct = result.prob_pct;
   return (
     <SonucPaneli
-      sonuc={result} headline={hasta ? t("ai.ckd.sonuc.ckdOlasi") : t("ai.ckd.sonuc.saglikli")}
+      sonuc={result} headline={ckdBasligi(result)}
       note={[...ckdDayanagi(result), t("ai.ckd.nokta2")].join(" ")}
     >
       <Text style={styles.metin}>{hasta ? t("ai.ckd.sonuc.ckdMetin", { pct }) : t("ai.ckd.sonuc.dusukMetin", { pct })}</Text>
@@ -4147,20 +4129,12 @@ function KidneyCTModule() {
   );
 }
 
-const ilkHarfBuyuk = (s: string): string => localeUpperCase(s.slice(0, 1)) + s.slice(1);
-
 /** Böbrek CT sonucu (tasarım s. 101): bulgu → güven → görüntüdeki numaralarla bölgeler → aranıp bulunmayanlar. */
 function CtSonucu({ result }: { result: AiResult }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
-  const sayi = (sinif: string) => result.class_counts?.[sinif] ?? 0;
-  const [tas, kist, doku] = [sayi("Kidney Stone"), sayi("Kidney Cyst"), sayi("Kidney")];
+  const { tas, kist, doku, dusukGuven, baslik } = ctOzeti(result);
   const tespitler = result.detections || [];
-  const dusuk = (d: AiDetection) => typeof d.conf === "number" && Math.round(d.conf * 100) < CT_DUSUK_GUVEN;
-  // UX-048: taş / kist tespitlerinin HEPSİ %50'nin altındaysa başlık "olası" der (güveni bilinmeyen tespit düşük SAYILMAZ).
-  const bulgular = tespitler.filter((d) => d.class_name === "Kidney Stone" || d.class_name === "Kidney Cyst");
-  const dusukGuven = bulgular.length > 0 && bulgular.every(dusuk);
-  const parcalar = [tas > 0 ? t("ai.ct.bulguTas", { count: tas }) : "", kist > 0 ? t("ai.ct.bulguKist", { count: kist }) : ""].filter(Boolean).join(" + ");
   // Aynı sınıftan birden çok tespit görüntüdeki yatay konumuyla ayrılır (hangi böbrek olduğu görünsün).
   const orta = (d: AiDetection) => ((d.bbox_xyxy?.[0] ?? 0) + (d.bbox_xyxy?.[2] ?? 0)) / 2;
   const adi = (d: AiDetection) => {
@@ -4171,7 +4145,7 @@ function CtSonucu({ result }: { result: AiResult }) {
   const numarali = !!readFindings(result.image_findings);
   const satirlar: FindingRow[] = tespitler.map((d, i) => {
     const yuzde = yuzdeMetni(d.conf || 0);
-    return { key: String(i), labels: numarali ? [String(i + 1)] : [], name: adi(d), value: dusuk(d) ? t("ai.ct.dusuk", { yuzde }) : yuzde };
+    return { key: String(i), labels: numarali ? [String(i + 1)] : [], name: adi(d), value: ctDusukGuvenli(d) ? t("ai.ct.dusuk", { yuzde }) : yuzde };
   });
   // D6.23 (B-6.32): böbrek dokusu görülmediyse model taş / kist YOKLUĞUNU söyleyemez.
   if (doku > 0) {
@@ -4181,22 +4155,15 @@ function CtSonucu({ result }: { result: AiResult }) {
   return (
     <SonucPaneli
       sonuc={result} partIDs={{ headline: "ct-bulgu" }}
-      headline={parcalar ? ilkHarfBuyuk(dusukGuven ? t("ai.ct.olasi", { parcalar }) : t("ai.ct.bulgu", { parcalar })) : doku > 0 ? t("ai.ct.bulguYok") : t("ai.ct.dokuYok")}
+      headline={baslik}
       note={tespitler.length ? t("ai.ct.guvenNotu") : undefined}
     >
       {dusukGuven ? <Text style={styles.metin}>{t("ai.ct.dusukGuven")}</Text> : null}
-      {doku > 0 || parcalar ? null : <Text style={styles.metin}>{t("ai.ct.bulguDegerlendirilemedi")}</Text>}
+      {doku || tas || kist ? null : <Text style={styles.metin}>{t("ai.ct.bulguDegerlendirilemedi")}</Text>}
       {satirlar.length ? <FindingList testID="ct-tespitler" rows={satirlar} /> : null}
     </SonucPaneli>
   );
 }
-
-/** Histopatoloji sınıf kimliği → katalog ANAHTARI (gösterimde `dereceAdi` çevirir; bilinmeyen kimlik HAM). */
-const HISTO_ANAHTARI: Record<string, string> = { grade0: "ai.patoloji.derece.g0", grade1: "ai.patoloji.derece.g1", grade2: "ai.patoloji.derece.g2", grade3: "ai.patoloji.derece.g3", grade4: "ai.patoloji.derece.g4" };
-const dereceAdi = (derece: string): string => {
-  const k = HISTO_ANAHTARI[derece];
-  return k ? i18n.t(k as never) : derece;
-};
 
 /**
  * Böbrek Histopatoloji Analizi — doku (biyopsi) görüntüsünde V22-KMC-ClassicTrio ensemble ile
@@ -4577,7 +4544,7 @@ function YaraSonucu({ result, eskiAyar, kayitlar }: { result: AiResult; /** Ayar
   if (result.uyari) return <SonucPaneli sonuc={result} headline={t("ai.scratch.olculemedi")}><Text style={styles.metin}>{result.uyari}</Text>{uyarilar}</SonucPaneli>;
   return (
     <SonucPaneli
-      sonuc={result} headline={t("ai.scratch.kapanma", { yuzde: t("ai.ortak.yuzde", { deger: olcu(kapanma?.closure_pct) }) })}
+      sonuc={result} headline={kapanmaBasligi(result)}
       details={son ? { label: t("ai.scratch.karsilastir"), testID: "scratch-karsilastir", content: <YaraFarki onceki={onceki} son={son} /> } : undefined}
     >
       {uyarilar}

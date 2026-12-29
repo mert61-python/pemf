@@ -140,14 +140,6 @@
   {
    "yuzey": "arayuz",
    "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
-   "ifade": "return k ? i18n.t(k as never) : derece;",
-   "onek": "",
-   "degerler": ["ai.patoloji.derece.g0", "ai.patoloji.derece.g1", "ai.patoloji.derece.g2", "ai.patoloji.derece.g3", "ai.patoloji.derece.g4"],
-   "gerekce": "Histopatoloji derecesi HISTO_ANAHTARI'nda ANAHTAR olarak saklanır (KURALLAR §4.5); değer kümesi KAPALI (5 derece), kullanıcı girdisi değil"
-  },
-  {
-   "yuzey": "arayuz",
-   "dosya": "frontend/ui/src/screens/AiHubScreen.tsx",
    "ifade": "return k ? i18n.t(k as never) : organ;",
    "onek": "",
    "degerler": ["ai.organ.ad.akciger_sag", "ai.organ.ad.akciger_sol", "ai.organ.ad.bagirsak", "ai.organ.ad.bobrek", "ai.organ.ad.dalak", "ai.organ.ad.kalp", "ai.organ.ad.karaciger", "ai.organ.ad.mesane", "ai.organ.ad.mide", "ai.organ.ad.pankreas"],

@@ -64,16 +64,20 @@ jest.mock("expo-linear-gradient", () => {
 
 import i18n from "i18next";
 import { tarihMetni } from "@/utils/dateFormat";
-import { ekraniCiz, etiketeBas, metneBas, Sahne, webKur, webSok } from "./KP3_aiHubWebRig";
+import { getDocumentAsync } from "expo-document-picker";
+import { sonAnalizOzeti } from "@/utils/lastResult";
+import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
 let s: Sahne;
 let kayitlar: object[] = [];
+let yanitlar: Record<string, object> = {};
 beforeEach(async () => {
   mockHastaNo += 1;
   mockGit.length = 0;
-  webKur((yol, _govde, yontem) => (yontem === "GET" && yol.startsWith("/ai/log") ? [200, { status: "success", data: kayitlar }] : undefined));
+  yanitlar = {};
+  webKur((yol, _govde, yontem) => (yontem === "GET" && yol.startsWith("/ai/log") ? [200, { status: "success", data: kayitlar }] : yanitlar[yol] ? [200, yanitlar[yol]] : undefined));
   s = new Sahne();
   await i18n.changeLanguage("tr");
 });
@@ -142,5 +146,60 @@ describe("ev sahibi: 'son analiz' paneli", () => {
 
   it("tarihsiz ve tanınmayan modül: kaydın kendi adı; boş ayraç kalmaz", async () => {
     expect(await ac({ module_id: "eski", module_label: "Eski Modül", result_summary: "sonuç", created_at: null })).toBe("sonuçEski Modül");
+  });
+});
+
+describe("GK6 YENİ-B8 — araştırmada 'son analiz' sonuç ekranının başlığını yazar (kaydın ham özetini değil)", () => {
+  const kuyu = (label: string) => ({ label, well_id: label });
+  const tas = (conf: number) => ({ class_name: "Kidney Stone", conf, bbox_xyxy: [0, 0, 10, 10] });
+  // [modül, uç, yanıt, başlık, eskiden kartta yazan ham özet]
+  const MODULLER: [string, string, object, string, string][] = [
+    ["bobrekHastaligi", "/ai/disease/kidney", { label: "ckd", prob_pct: 100 }, "Kronik böbrek hastalığı olası", "Kronik Böbrek Hastalığı (KBH) var %100"],
+    ["bobrekHastaligi", "/ai/disease/kidney", { label: "notckd", prob_pct: 4 }, "Sağlıklı görünüyor", "%4"],
+    ["bobrekPatoloji", "/ai/vision/histopath", { top_1_class: "grade3", top_1_prob: 0.45, top_k: [{ class: "grade3", prob: 0.45 }] }, "Grade 3", "%45"],
+    ["bobrekCt", "/ai/vision/kidney_ct", { n_detections: 2, class_counts: { "Kidney Stone": 1, Kidney: 1 }, detections: [tas(0.81)] }, "Böbrek taşı bulgusu", "taş:1 kist:0"],
+    ["bobrekCt", "/ai/vision/kidney_ct", { n_detections: 1, class_counts: { "Kidney Stone": 1, Kidney: 1 }, detections: [tas(0.31)] }, "Olası böbrek taşı", "taş:1 kist:0"],
+    ["bobrekRna", "/ai/rna/kidney", { n_patients: 2, predictions: [{ patient_id: "P1", prediction: "KIRC", confidence: 0.9 }, { patient_id: "P2", prediction: "Normal", confidence: 0.8 }] }, "1/2 örnekte KIRC işareti", "2 hasta"],
+    ["petriKuyu", "/ai/vision/em_petri", { success: true, method: "plate_grid", n_wells: 2, n_cancer: 1, n_healthy: 1, wells: [kuyu("cancer"), kuyu("healthy")], pemf_kapisi: { varsayimlar: [{ kod: "kanser_esikleri", metin: "" }] } },
+      "2 kuyu · 1 olası kanser, 1 sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)", "2 kuyu (1 kanser)"],
+    ["fantomTumor", "/ai/vision/em_fantom", { success: true, method: "aruco_pnp", n_tumor: 2, tumor_regions: [] }, "2 tümör odağı", "2 tümör"], // ham özet başlığın da başı
+    ["yaraKapanma", "/ai/vision/scratch", { n_cells: 120, closure: { closure_pct: 42.35, mean_gap_um: 300, max_gap_um: 500, gap_area_mm2: 1 } }, "Kapanma %42,35", "120 hücre"],
+  ];
+
+  it.each(MODULLER)("KRİTİK %s (%s): modülün yanı, ilk ekran, Hastalar kartı ve sonuç ekranı aynı başlık", async (modul, uc, yanit, baslik, hamParca) => {
+    mockKip = "researcher";
+    kayitlar = [];
+    yanitlar = { [uc]: { status: "success", ...yanit } };
+    await ekraniCiz(s);
+    await etiketeBas(s, T(`ai.modul.${modul}.ad`));
+    if (modul === "bobrekHastaligi") {
+      for (const [i, k] of ["al", "bp", "bgr", "sc", "hemo", "bu"].entries()) await s.yaz(T(`ai.ckd.alan.${k}`), String(i + 1));
+    } else if (modul === "yaraKapanma") {
+      (getDocumentAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, assets: [{ uri: URL.createObjectURL(new Blob(["Y"], { type: "image/png" })), name: "yara.png" }] });
+      await metneBas(s, T("ai.scratch.dosyaSec"));
+    } else {
+      web.dosyaSiradaki = modul === "bobrekRna" ? new File(["id,g1\nP1,1\n"], "rna.csv", { type: "text/csv" }) : new File(["F"], "secilen.jpg", { type: "image/jpeg" });
+      await metneBas(s, T(modul === "bobrekRna" ? "ai.rna.csvSec" : "ai.ortak.dosyaSec"));
+    }
+    await s.bosalt(4);
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
+    await s.bosalt(6);
+    expect(document.querySelector('[data-testid="ai-sonuc"]')!.textContent).toContain(baslik);
+
+    const g = postlar("/ai/log")[0].govde as Record<string, unknown>;
+    expect(g.summary).toContain(hamParca); // kayda yazılan özet DEĞİŞMEZ (veri)
+    kayitlar = [kayit(1, { module_id: g.module_id, module_label: g.module, result_summary: g.summary, result_detail: g.result_detail })];
+    const ad = T(`ai.modul.${modul}.ad`).replace(" (Scratch)", ""); // Geçmiş'teki kısa ad
+    await etiketeBas(s, T(`ai.modul.${modul === "bobrekCt" ? "petriKuyu" : "bobrekCt"}.ad`)); // başka modül açılınca: yanında "son analiz"
+    await s.bosalt(6);
+    const yandaki = metin("son-analizler");
+    expect(yandaki).toContain(`${tarihMetni(ZAMAN)} · ${ad}${baslik}`);
+    await s.sok();
+    s = new Sahne();
+    await ekraniCiz(s); // Analizler'in ilk ekranı: "Son analizler"
+    await s.bosalt(6);
+    expect(metin("son-analizler")).toContain(`${ad}Boncuk-${mockHastaNo} · ${baslik}`);
+    if (!baslik.startsWith(hamParca)) expect(`${yandaki}${metin("son-analizler")}`).not.toContain(hamParca);
+    expect(sonAnalizOzeti(kayitlar[0] as never)).toBe(`${tarihMetni(ZAMAN)} · ${baslik}`);
   });
 });

@@ -10,6 +10,7 @@ import { degerAdi } from "@/utils/aiDetail";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
 import { fgsBandi, type FgsBant } from "@/utils/fgsBand";
 import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
+import { kayitBasligi } from "@/utils/resultHeadline";
 import { saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/dateFormat";
 
 /** Şifreli `ai_analyses` tablosundan bir kayıt (sunucu `get_ai_log`); `result_detail` modüle göre değişen ham sonuçtur. */
@@ -132,10 +133,13 @@ export function ownerSentence(r: RecordedResult): string {
 /** Hayvan sahibinin satırı ve ayrıntı başlığı: sonuç, yoksa modülün adı. */
 export const ownerResult = (r: RecordedResult): string => ownerSentence(r) || recordModule(r, true);
 
-/** Hekimin sonuç başlığı: ağrı puanında bandın adı, öteki modüllerde kayıttaki özet. */
+/** YENİ-B8: araştırma sonucu sonuç ekranının başlığıyla; başlığı kurulamayan (eski) kayıtta ve öteki modüllerde kayıttaki özet. */
+const expertSummary = (r: RecordedResult): string => kayitBasligi(r.module_id, r.result_detail) || aiOzetGosterimi(r.result_summary);
+
+/** Uzmanın sonuç başlığı: ağrı puanında bandın adı, öteki modüllerde sonucun özeti. */
 export function clinicianResult(r: RecordedResult): string {
   const pain = recordPain(r);
-  return pain ? clinicianPainText(pain.band, faceVerified(r.result_detail)) : aiOzetGosterimi(r.result_summary);
+  return pain ? clinicianPainText(pain.band, faceVerified(r.result_detail)) : expertSummary(r);
 }
 
 /** Kayıttaki kısa özet ("FGS 2/10 (Hafif)"): satır, arama, "son analiz". Yüz doğrulanmadıysa özetteki "Ağrı yok" yerine görülmediği yazar. */
@@ -143,7 +147,7 @@ export function recordSummary(r: RecordedResult): string {
   const pain = recordPain(r);
   return pain && painFreeUnverified({ ...detail(r), fgs_total: pain.score })
     ? i18n.t("ai.sonucOzeti.agriYokDogrulanmadi", { s: pain.score.toLocaleString(etkinBicimYereli()) })
-    : aiOzetGosterimi(r.result_summary);
+    : expertSummary(r);
 }
 
 /** Kayıtlar günlere bölünür; listenin sırası korunur (sunucu yeniden eskiye verir). */

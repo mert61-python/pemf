@@ -119,3 +119,63 @@ it("kayıtlar günlere bölünür; sıra korunur, zamanı boş kayıt '—' alt�
   const list = [record({ id: 3 }), record({ id: 2, created_at: "2026-12-21T09:00:00" }), record({ id: 1, created_at: "2026-12-20T09:00:00" }), record({ id: 0, created_at: "" })];
   expect(groupByDay(list).map((g) => [g.day, g.records.map((r) => r.id)])).toEqual([["21.12.2026", [3, 2]], ["20.12.2026", [1]], ["—", [0]]]);
 });
+
+describe("GK6 YENİ-B8 — araştırma kaydı sonuç ekranının başlığıyla okunur", () => {
+  const ozet = (module_id: string, result_detail: unknown) => {
+    const r = record({ module_id, result_summary: "ham özet", result_detail });
+    expect(clinicianResult(r)).toBe(recordSummary(r)); // Geçmiş'in satırı ve ayrıntısı aynı sözü yazar
+    return recordSummary(r);
+  };
+  const tespit = (class_name: string, conf?: number) => ({ class_name, conf });
+  const ct = (class_counts: object, detections?: object[]) => ozet("kidney_ct", { class_counts, detections });
+
+  it("patoloji: beş derecenin adı; bilinmeyen sınıf ham", () => {
+    expect(["grade0", "grade1", "grade2", "grade3", "grade4", "grade9"].map((top_1_class) => ozet("histopath", { top_1_class })))
+      .toEqual(["Grade 0 (en hafif)", "Grade 1", "Grade 2", "Grade 3", "Grade 4 (en ileri)", "grade9"]);
+  });
+
+  it("KRİTİK böbrek CT: hepsi %50'nin altındaysa 'Olası'; doku görülmediyse 'bulgu yok' denmez", () => {
+    expect(ct({ "Kidney Stone": 2, "Kidney Cyst": 1 }, [tespit("Kidney Stone", 0.4), tespit("Kidney Cyst", 0.5)])).toBe("2 böbrek taşı + böbrek kisti bulgusu");
+    expect(ct({ "Kidney Cyst": 1 }, [tespit("Kidney Cyst", 0.494), tespit("Kidney", 0.9)])).toBe("Olası böbrek kisti");
+    expect(ct({ "Kidney Stone": 1 }, [tespit("Kidney Stone")])).toBe("Böbrek taşı bulgusu"); // güveni bilinmeyen tespit düşük sayılmaz
+    expect(ct({ Kidney: 2 }, [tespit("Kidney", 0.3)])).toBe("Taş veya kist bulgusu yok");
+    expect(ct({})).toBe("Böbrek dokusu bulunamadı");
+  });
+
+  it("KRİTİK petri: doğrulanmamış eşik ve yanlış çıkan kontrol kuyusu kartta da söylenir; sayı gelmezse listeden sayılır", () => {
+    const petri = (nc: number, pemf_kapisi?: object) => ozet("em_petri", { n_wells: 6, n_cancer: nc, n_healthy: 6 - nc, pemf_kapisi });
+    const esik = { varsayimlar: [{ kod: "kanser_esikleri", metin: "" }] };
+    expect([petri(1), petri(0), petri(1, esik), petri(0, esik)]).toEqual([
+      "6 kuyu · 1 kanser, 5 sağlıklı", "6 kuyu, hepsi sağlıklı", "6 kuyu · 1 olası kanser, 5 sağlıklı (kontrol kuyucuğu olmadan — doğrulanmamış)",
+      "6 kuyu · kanser bulgusu yok (kontrol kuyucuğu olmadan — doğrulanmamış)",
+    ]);
+    for (const neden of ["control_cancer_missed", "control_healthy_flagged"]) {
+      expect(petri(1, { nedenler: [neden] })).toBe("6 kuyu · kontrol kuyucuğu yanlış çıktı, bu sonucu kullanmayın");
+    }
+    expect(petri(0, { nedenler: ["baska"], varsayimlar: [null] })).toBe("6 kuyu, hepsi sağlıklı");
+    expect(ozet("em_petri", { n_wells: 3, wells: [{ label: "cancer" }, { organ_id: 1 }, { label: "healthy" }] })).toBe("3 kuyu · 2 kanser, 1 sağlıklı");
+  });
+
+  it("RNA, fantom, yara: hiçbiri bulunmadığında da ekranın cümlesi", () => {
+    expect(ozet("kidney_rna", { predictions: [{ prediction: "Normal" }] })).toBe("KIRC işareti bulunamadı");
+    expect(ozet("kidney_rna", { predictions: [{ prediction: "KIRC" }] })).toBe("1/1 örnekte KIRC işareti");
+    expect([ozet("em_fantom", { n_tumor: 0 }), ozet("em_fantom", { n_tumor: 3 })]).toEqual(["Tümör odağı bulunamadı", "3 tümör odağı"]);
+    expect(ozet("cell_scratch", { closure: { closure_pct: 29.3 } })).toBe("Kapanma %29,3");
+  });
+
+  it("başlığın dayandığı alan yoksa (eski kayıt) ve öteki modüllerde kayıttaki özet kalır", () => {
+    for (const modul of ["kidney_disease", "histopath", "kidney_ct", "kidney_rna", "em_petri", "em_fantom", "cell_scratch", "thermal", "disease", "constructor"]) {
+      for (const ayrinti of [null, undefined, {}, [1, 2], "metin", { closure: null }]) expect([modul, ozet(modul, ayrinti)]).toEqual([modul, "ham özet"]);
+    }
+  });
+
+  it("İngilizce arayüzde İngilizce, ondalık noktalı", async () => {
+    await i18n.changeLanguage("en");
+    try {
+      expect(ozet("kidney_disease", { label: "ckd", prob_pct: 100 })).toBe("Chronic kidney disease likely");
+      expect(ozet("cell_scratch", { closure: { closure_pct: 29.3 } })).toBe(T("ai.scratch.kapanma", { yuzde: "29.3%" }));
+    } finally {
+      await i18n.changeLanguage("tr");
+    }
+  });
+});
