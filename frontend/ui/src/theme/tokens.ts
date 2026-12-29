@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { Dimensions, Platform } from "react-native";
-import type { ViewStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
 import { breakpoints } from "@/theme/breakpoints";
 
 // ── RESPONSIVE ÖLÇEK ─────────────────────────────────────────────────────────
@@ -199,6 +199,12 @@ export const YAPISKAN_ACIL_DURDUR: ViewStyle | null =
         shadowOffset: { width: 0, height: 4 },
       } as unknown as ViewStyle)
     : null;
+
+/**
+ * Satıra sığmayan kesintisiz parçayı (dosya yolu, adres) böler; sığan sözcük ortadan bölünmez. Eni yazısından gelen ya da yan yana dizilen
+ * kutunun yazısına konur: tarayıcı orada parçayı bölmeden önce kutuyu parça kadar genişletiyor. Telefon uygulaması bunu kendisi yapar.
+ */
+export const WRAP_LONG_PART: TextStyle | null = Platform.OS === "web" ? ({ overflowWrap: "anywhere" } as unknown as TextStyle) : null;
 
 /** KÖŞE — tasarımda ÜÇ değer var: denetim 6, panel 10, çip tam yuvarlak; ölçekle büyümez. Eski adlar bu üçüne bağlanır. */
 const CONTROL_RADIUS = 6;

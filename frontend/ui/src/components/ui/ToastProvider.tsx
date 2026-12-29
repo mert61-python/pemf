@@ -6,7 +6,7 @@ import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native
 import { bottomMenuSpace, STOP_BAR_GAP, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
-import { colors, radius } from "@/theme/tokens";
+import { colors, radius, WRAP_LONG_PART } from "@/theme/tokens";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
@@ -210,5 +210,6 @@ const createStyles = (d: Design) =>
       backgroundColor: colors.surfaceAlt,
     },
     icon: { width: d.control.icon + 3 },
-    message: { flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600" },
+    // Balonun eni yazıdan gelir: bölünmeyen dosya yolu balonu ekrandan geniş yapıyordu (GK6 YENİ-6).
+    message: { flexShrink: 1, color: colors.text, fontSize: d.type.body, fontWeight: "600", ...WRAP_LONG_PART },
   });
