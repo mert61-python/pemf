@@ -218,6 +218,21 @@ describe("Böbrek Hastalığı (form)", () => {
     expect(postlar("/ai/disease/kidney")).toHaveLength(2);
     expect(ileti()).toBe(T("ai.ckd.tamamlanamadi"));
   });
+
+  it("KRİTİK (GK6 YENİ-C1 eşi): zaman aşımında 'uzun sürebilir' bildirimi genel cümleyle EZİLMEZ; kutu yine durur", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? { hata: Object.assign(new Error("aborted"), { name: "AbortError" }) } : undefined);
+    await moduluAc("researcher", "ai.modul.bobrekHastaligi.ad");
+    await cekirdekDoldur();
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain(T("ortak.hata.zamanAsimiGovde"));
+    expect(document.querySelector('[data-testid="analiz-hata-kutusu"]')?.textContent).toContain(T("ai.ckd.tamamlanamadi"));
+    ozel = (y, _g, m) => (m === "POST" && y === "/ai/disease/kidney" ? [200, { status: "success", label: "notckd", prob_pct: 4 }] : undefined);
+    await metneBas(s, T("ai.hataKutusu.tekrarDene"));
+    await s.bosalt(4);
+    expect(document.querySelector('[data-testid="ai-sonuc"]')?.textContent).toContain(T("ai.ckd.sonuc.saglikli"));
+    expect(document.querySelector('[role="alert"]')).toBeNull(); // eski denemenin bildirimi yeni analizle kalkar
+  });
 });
 
 // ─────────────────────────── Kedi Sesi (hekim) ───────────────────────────

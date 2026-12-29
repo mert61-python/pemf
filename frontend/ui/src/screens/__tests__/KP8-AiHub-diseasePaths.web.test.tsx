@@ -198,7 +198,7 @@ describe("GK6 YENİ-C1 — Hastalık'ta analiz hatası öteki modüllerdeki gibi
     expect(bildirim()).toBe(T("ai.hata.teshisSirasinda"));
   });
 
-  it("KRİTİK yanıt gelmedi: kutu yine durur; zaman aşımı bildirimi genel cümleyle EZİLMEZ, ağ kopmasında ek bildirim çıkmaz", async () => {
+  it("KRİTİK yanıt gelmedi: kutu yine durur; zaman aşımı bildirimi genel cümleyle EZİLMEZ, ağ kopmasında genel cümle bildirilir (öteki modüllerle aynı)", async () => {
     mockKip = "veterinarian";
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     await hatali({ hata: Object.assign(new Error("aborted"), { name: "AbortError" }) });
@@ -209,6 +209,6 @@ describe("GK6 YENİ-C1 — Hastalık'ta analiz hatası öteki modüllerdeki gibi
     mockHastaNo += 1;
     await hatali({ hata: new TypeError("Failed to fetch") });
     expect(kutu()).toContain(T("ai.hata.teshisSirasinda"));
-    expect(bildirim()).toBe("");
+    expect(bildirim()).toBe(T("ai.hata.teshisSirasinda"));
   });
 });

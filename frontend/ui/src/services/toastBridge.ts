@@ -41,6 +41,8 @@ export function startJob<R>(job: string, show: (message: string, type?: ToastTyp
 export const ANALYSIS_JOB = "analysis";
 export const noteAnalysisError = (message: string): void => noteJobError(ANALYSIS_JOB, message);
 export const closeAnalysisError = (): void => closeJobError(ANALYSIS_JOB);
+/** Süren analizin hatasını başkası (`apiPost`: zaman aşımı) zaten bildirdi mi. */
+export const analysisErrorNoted = (): boolean => _jobErrors.has(ANALYSIS_JOB);
 
 /** Toast göster; handler kayıtlı+başarılıysa true, aksi (fallback gerek) false döner. */
 export function emitToast(message: string, type: ToastType = "info"): boolean {

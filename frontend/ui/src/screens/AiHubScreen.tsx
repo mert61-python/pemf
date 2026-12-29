@@ -64,7 +64,7 @@ import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
 import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } from "@/services/apiClient";
-import { ANALYSIS_JOB, noteAnalysisError, startJob } from "@/services/toastBridge";
+import { ANALYSIS_JOB, analysisErrorNoted, noteAnalysisError, startJob } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
@@ -660,8 +660,8 @@ function VeterinerAra() {
   );
 }
 /** Kullanıcıya söylenecek hata. `nedenli`: ileti yapılacağı kendisi söylüyor (sunucunun gerekçeli reddi ya da YENİ-B15 uygulamanın kendi girdi
- *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. `bildirildi`: yanıt gelmedi, bildirimi
- *  `apiPost` (zaman aşımı) ya da bağlantı şeridi verdi → yalnız kutu yazılır, o bildirim ezilmez. */
+ *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. `bildirildi`: zaman aşımını
+ *  `apiPost` bildirdi → yalnız kutu yazılır, o bildirim genel cümleyle ezilmez. */
 type AnalizHatasi = { hata: string; nedenli?: boolean; bildirildi?: boolean };
 /** Nedeni söyleyen yanıtlar: tablo dosyası uymuyor · dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
 const NEDENI_SOYLENEN = [400, 413, 415, 422, 429, 503, 507];
@@ -670,6 +670,9 @@ const sunucuHatasi = (durum: number, detay: unknown, varsayilan: string): Analiz
   const neden = aiDetayCumlesi(detay, "");
   return neden ? { hata: neden, nedenli: NEDENI_SOYLENEN.includes(durum) } : { hata: varsayilan };
 };
+
+/** Sunucu yanıt vermedi (`apiPost`: zaman aşımı · ağ) ya da başarısız dedi. */
+const yanitsizHata = (hata: string): AnalizHatasi => ({ hata, bildirildi: analysisErrorNoted() });
 
 /** Ev sahibi değerlendirmesinin sonucu: ya ekrana yazılacak yanıt + kayıt sözü ya da kullanıcıya söylenecek hata. */
 type EvYaniti = AnalizHatasi | { hata?: undefined; veri: AiResult; kayit: KayitSozu };
@@ -1802,7 +1805,8 @@ function DiseaseModule() {
     // (0<x aralık) geçtiği için 422 alınmaz.
     const yazilmayan = (["hr", "temp", "weight"] as const).filter((alan) => !vitalGirildi(form[alan]));
     ucus.baslat(async () => {
-      let hata: AnalizHatasi = { hata: i18n.t("ai.hata.teshisSirasinda"), bildirildi: true };
+      const genel = i18n.t("ai.hata.teshisSirasinda");
+      let ret: AnalizHatasi | null = null;
       const res = await apiPost<any>("/ai/disease", {
         age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
         weight: formSayisi(form.weight) || 4,  // normal yetişkin kedi ~4 kg
@@ -1819,9 +1823,9 @@ function DiseaseModule() {
         // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
       }, { status: "error" }, {
-        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { hata = sunucuHatasi(durum, detay, hata.hata); },
+        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { ret = sunucuHatasi(durum, detay, genel); },
       });
-      if (res.status !== "success") return hata;
+      if (res.status !== "success") return ret ?? yanitsizHata(genel);
       // UX-015 · GK6 YENİ-A8: yazılmayan ölçüm (yerine ortalama gider) ve SEÇİLMEYEN belirti "etkileyen" sayılmaz; kayıt ve PDF de bu listeden.
       const suzulmusXai: DiseaseXai = girilenEtkenler(res.xai, [
         ...(Object.keys(OLCUM_OZELLIGI) as (keyof typeof OLCUM_OZELLIGI)[]).filter((alan) => vitalGirildi(form[alan])).map((alan) => OLCUM_OZELLIGI[alan]),
@@ -3804,12 +3808,13 @@ function KidneyDiseaseModule() {
     ucus.baslat(async () => {
       // Sunucunun gerekçesi (422: hangi alan / 500: model) KALICI kutuda durur. ⚠️ `silent: true` KULLANMA — apiClient'ın zaman aşımı
       // bildirimi ("ilk analiz model yüklemesi nedeniyle uzun sürebilir") korunmalı (2026-08-12 "analiz boş döndü" dersi).
-      let hata: AnalizHatasi = { hata: i18n.t("ai.ckd.tamamlanamadi") };
+      const genel = i18n.t("ai.ckd.tamamlanamadi");
+      let ret: AnalizHatasi | null = null;
       // Sunum-katmanı XAI (2026-08-26): SHAP top-özellikler — hata/eski-backend'de alan gelmez, satır gizlenir (backend zarif düşüşü).
       const res = await apiPost<any>("/ai/disease/kidney", { ...payload, explain: true }, null, {
-        timeoutMs: AI_TIMEOUT_MS, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { hata = sunucuHatasi(durum, detay, hata.hata); },
+        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { ret = sunucuHatasi(durum, detay, genel); },
       });
-      if (res?.status !== "success") return hata;
+      if (res?.status !== "success") return ret ?? yanitsizHata(genel);
       const veri = { ...res, xai: girilenEtkenler(res.xai, Object.keys(payload)) }; // YENİ-A8: girilmeyen değer (yerine ortalama gider) etken sayılmaz
       logAiResult(hasta, "Böbrek Hastalığı (CKD)", `${trValue(res.label)} %${res.prob_pct}`, { moduleId: "kidney_disease", inputType: "clinical", detail: veri, confidence: res.prob_pct != null ? res.prob_pct / 100 : undefined });
       return { veri };

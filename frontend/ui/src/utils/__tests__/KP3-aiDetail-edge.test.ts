@@ -6,6 +6,7 @@
  *  - detailRows: nesne olmayan girdi → satır yok; 400 karakteri aşan dizge satırı ATLANIR.
  * GERÇEK: modülün kendisi.
  */
+import i18n from "i18next";
 import { cleanDetail, detailRows, fmtVal, STRIP_STRING_LEN, DISPLAY_STRING_LEN } from "@/utils/aiDetail";
 
 it("fmtVal: gösterilemeyen değer '—'; skaler dizide gösterilemeyen öğe '—'", () => {
@@ -13,6 +14,16 @@ it("fmtVal: gösterilemeyen değer '—'; skaler dizide gösterilemeyen öğe '�
   expect(fmtVal(BigInt(5))).toBe("—");
   expect(fmtVal([1, () => 2])).toBe("1, —");
   expect(fmtVal({ a: () => 1 })).not.toContain("function");
+});
+
+it("GK6 YENİ-A7: kesirli değer 3 basamak ve dilin ondalığıyla (Türkçede '1.426' binlik okunur); tam sayı basamaksız", async () => {
+  expect([fmtVal(1.426), fmtVal(67.3), fmtVal(1426), fmtVal(-0.5)]).toEqual(["1,426", "67,300", "1426", "-0,500"]);
+  await i18n.changeLanguage("en");
+  try {
+    expect(fmtVal(1.426)).toBe("1.426");
+  } finally {
+    await i18n.changeLanguage("tr");
+  }
 });
 
 it("cleanDetail: nesne olmayan girdi → {}; uzun dizge alanı saklanmaz", () => {
