@@ -30,7 +30,7 @@ BILDIRIMLER = [
         {"bitis": "23:38"},
         "📄 Seans başladı · bitiş 23:38 — kayıt: Geçmiş › Seanslar",  # INC-D-50 + INC-D-54 (TR DEĞİŞTİ: Ana Ekran satırına sığar)
     ),
-    ("bildirim.alanKaydiAcilamadi", {}, "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi"),
+    ("bildirim.alanKaydiAcilamadi", {}, "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi"),
     ("bildirim.sistemBaglandi", {}, "Sistem bağlantısı kuruldu"),
     ("bildirim.sistemKesildi", {}, "Sistem bağlantısı kesildi"),
     (
@@ -206,12 +206,12 @@ BILDIRIMLER = [
     (
         "seans.hata.kayitAcilamadi",
         {},
-        "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin",
+        "Seans kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin",
     ),
     (
         "seans.hata.kayitDbAcilamadi",
         {},
-        "Tıbbi kayıt veritabanı açılamadı; seans başlatılamaz. Tedavi kaydı tutulamayacağı için işlem güvenli değildir. Cihazı yeniden başlatın, sorun sürerse teknik desteğe başvurun.",
+        "Tıbbi kayıt veritabanı açılamadı; seans başlatılamaz. Seans kaydı tutulamayacağı için işlem güvenli değildir. Cihazı yeniden başlatın, sorun sürerse teknik desteğe başvurun.",
     ),
     ("seans.hata.kayitDbNeden", {"sebep": "göç"}, " Neden: göç"),
     ("seans.hata.baslatilamazNeden", {"sebep": "Disk boş alanı kritik"}, "Seans başlatılamaz: Disk boş alanı kritik"),

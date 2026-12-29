@@ -82,6 +82,6 @@ test("KRİTİK: bekleyen sayılamadı (null) — '0 bekleyen' yalanı yok, okuna
 test("KARŞIT: sayı okunabiliyorsa (1) uyarı yok, onay düğmesi VAR", async () => {
   retentionGovde.pending = 1;
   await ekran();
-  expect(s.metin()).not.toMatch(/okunamadı — tedavi veritabanını/);
+  expect(s.metin()).not.toMatch(/okunamadı — seans veritabanını/);
   expect(s.varMi(ONAY_ETIKETI)).toBe(true);
 });

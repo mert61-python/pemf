@@ -744,7 +744,7 @@
     "akimGuvenilmez": "⚠️ Coil {{coil}}: the current measurement is not reliable on this coil — no current was written to the dose record.",
     "alanDogrulanamadi": "⚠️ The cabin sensor (MLX, board channel {{coil}}) could not be verified — the measured field (mT) is not shown and is not written to the record. Report it to technical support (code: FW-ALAN).",
     "alanDoygun": "⚠️ The field measured by the cabin sensor (MLX, board channel {{coil}}) EXCEEDED the sensor range (±24.6 mT) — the displayed mT is UNRELIABLE (it wraps around, so the value may look LOW)",
-    "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the treatment is not affected",
+    "alanKaydiAcilamadi": "⚠️ The session field log (CSV) could not be opened — the session is not affected",
     "alanKaydiBasladi": "📄 Session started · ends {{bitis}} — log: History › Sessions",
     "alanKaydiYazildi": "📄 Session field log saved to the Session CSV folder: {{name}}",
     "analizHazir": {
@@ -797,7 +797,7 @@
     "selfTestAtlandi": "Coil {{coil}} self-test: skipped (PWM inactive)",
     "selfTestBasarisiz": "🚨 Coil {{coil}} self-test FAILED — {{ayrinti}}",
     "selfTestGecti": "Coil {{coil}} self-test: passed",
-    "sensorKaydiYazilamiyor": "⚠️ The sensor telemetry log (CSV) cannot be written — the treatment is not affected. Free up disk space or check that the log folder is writable; telemetry rows are not recorded until this is fixed.",
+    "sensorKaydiYazilamiyor": "⚠️ The sensor telemetry log (CSV) cannot be written — the session is not affected. Free up disk space or check that the log folder is writable; telemetry rows are not recorded until this is fixed.",
     "sistemBaglandi": "System connection established",
     "sistemKesildi": "System connection lost",
     "sonuc": {
@@ -965,10 +965,10 @@
     "apply": {
       "basladi": "The update was downloaded and verified, installation has started. The service will restart shortly with the new version.",
       "imzaGecersiz": "The installer signature is INVALID/tampered (Authenticode) — update CANCELLED.",
-      "indirmedeTedavi": "A treatment started during the download — the update was cancelled (try again after the session ends).",
+      "indirmedeTedavi": "A session started during the download — the update was cancelled (try again after the session ends).",
       "sha256Uyusmadi": "SHA256 mismatch (expected {{beklenen}}… got {{gelen}}…) — update CANCELLED.",
       "sha256Yok": "The update manifest has no SHA256 — the installer that could not be verified was NOT RUN (security).",
-      "tedaviSuruyor": "A treatment is in progress — the update can be applied after the session ends.",
+      "tedaviSuruyor": "A session is in progress — the update can be applied after the session ends.",
       "uygulanamadi": "The update could not be applied.",
       "yok": "There is no update to apply.",
       "zatenSuruyor": "An update is already in progress."
@@ -983,11 +983,11 @@
       "basarisiz": "The rollback failed.",
       "donuluyor": "Going back to the previous stable version ({{ver}}). The service will restart shortly.",
       "imzaGecersiz": "The rollback installer signature is INVALID/tampered — CANCELLED.",
-      "indirmedeTedavi": "A treatment started during the download — the rollback was cancelled (try again after the session ends).",
+      "indirmedeTedavi": "A session started during the download — the rollback was cancelled (try again after the session ends).",
       "oncekiYok": "No previous stable version is defined to go back to (the manifest has no 'previousStable').",
       "sha256Uyusmadi": "SHA256 mismatch (rollback CANCELLED): expected {{beklenen}}…",
       "sha256Yok": "previousStable has no SHA256 — the installer that could not be verified was NOT RUN (security).",
-      "tedaviSuruyor": "A treatment is in progress — the rollback can be done after the session ends.",
+      "tedaviSuruyor": "A session is in progress — the rollback can be done after the session ends.",
       "zatenSuruyor": "An update/rollback is already in progress."
     },
     "url": {
@@ -1281,12 +1281,12 @@
       "baslatilmadiNeden": "The session was NOT STARTED: {{neden}}",
       "baslatmaSurerkenDurduruldu": "The session was stopped while it was starting; this session was NOT STARTED.",
       "cokHasta": "More than one patient with this name has a recent session — the note was not saved because it cannot be determined which patient it belongs to. Your note is still on screen; update the app (the new version attaches the note to the session itself).",
-      "dbHazirDegil": "The treatment record database is not ready — the note was not saved.",
+      "dbHazirDegil": "The session record database is not ready — the note was not saved.",
       "guncellemeSuruyor": "An update is being applied; a new session cannot be started until it finishes.",
       "hazirlikEk": "STOP was sent to the coils. Try again; if the problem persists, contact technical support.",
       "hazirlikNeden": "An error occurred while preparing the session; the session was NOT STARTED",
-      "kayitAcilamadi": "The treatment record could not be opened — the session was NOT STARTED; try again in a few seconds",
-      "kayitDbAcilamadi": "The medical record database could not be opened; the session cannot be started. Because the treatment record cannot be kept, it is not safe to proceed. Restart the device; if the problem persists, contact technical support.",
+      "kayitAcilamadi": "The session record could not be opened — the session was NOT STARTED; try again in a few seconds",
+      "kayitDbAcilamadi": "The medical record database could not be opened; the session cannot be started. Because the session record cannot be kept, it is not safe to proceed. Restart the device; if the problem persists, contact technical support.",
       "kayitDbNeden": " Reason: {{sebep}}",
       "kayitYok": "Session record not found — the note was not saved.",
       "komutKabulEdilmedi": "No coil accepted the command; the session was NOT STARTED. {{neden}}",
@@ -1354,7 +1354,7 @@
       "eskiKokGocu": "{{ad}} was not opened: the records in the old data folder could not be moved to the new folder (the file may be locked, the disk may be full or its key may be different). No empty database was created and the old file is preserved; the move is being retried in the background and at every start. Do NOT delete the old file: close any program keeping it open (antivirus, backup), check the free disk space and restart the device; if it persists, contact technical support (the data migration line in the log shows where the old file is).",
       "goc": "{{ad}} is waiting for migration: the at-rest encryption migration was not completed (the file may be locked); the file is preserved and was not quarantined. The migration is being retried in the background; if it does not clear, restart the device.",
       "hasta": "Patient database",
-      "tedavi": "Treatment record database"
+      "tedavi": "Session record database"
     },
     "hata": {
       "anonimGeriAlma": "Anonymization confirmation and its rollback cannot be in the same request.",
@@ -1378,7 +1378,7 @@
       "kurtarmaOkunamadi": "The recovery code could not be read.",
       "kurtarmaSoruYok": "The verification question was not found or was already used — close the window and open it again.",
       "kurtarmaUsbYok": "No USB drive found — plug in the drive and open the window again.",
-      "maskelenecekOkunamadi": "The number of records to be masked could not be read — the confirmation was not saved. Check the treatment database and try again.",
+      "maskelenecekOkunamadi": "The number of records to be masked could not be read — the confirmation was not saved. Check the session database and try again.",
       "onayKaydedilemedi": "The confirmation could not be saved.",
       "onaySaklamaSuresi": "The confirmation must be sent together with the retention period shown on the screen. Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",
       "saklamaDegisti": "The retention period changed after this screen was opened ({{gun}} days). Refresh the screen, see the number of affected records and confirm again — the confirmation was not saved.",

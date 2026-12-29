@@ -1703,7 +1703,7 @@
       "durdurulamadi": "Could not be stopped",
       "durdurulamadiGovde": "The autonomous session stop command did not reach the server. Check the connection and try again; if the problem continues, use EMERGENCY STOP.",
       "gerekceKaydedilemedi": "The reason could not be saved",
-      "gerekceKaydedilemediGovde": "The recommendation was rejected and treatment was NOT started; however, the rejection reason could not be written to the device's records. Add the reason to the patient note; if the problem continues, report it to technical support.",
+      "gerekceKaydedilemediGovde": "The recommendation was rejected and the session was NOT started; however, the rejection reason could not be written to the device's records. Add the reason to the patient note; if the problem continues, report it to technical support.",
       "hastasizBaslik": "{{tekilKisa}} not selected",
       "hastasizGovdeDeney": "The experiment session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",
       "hastasizGovdeOtonom": "The autonomous session will be saved without being linked to any {{belirtme}}; it will appear without an owner in the session history.\n\nDo you still want to start it?",

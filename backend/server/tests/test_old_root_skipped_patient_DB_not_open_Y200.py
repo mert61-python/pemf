@@ -513,7 +513,7 @@ def test_KARSIT_Y200_isaret_yazilamaz_ya_da_BOZUKSA_goc_BASARILI_uyari_yazilir(k
 def test_KRITIK_Y200_operator_iletisi_EYLEM_soyler_TR_EN_ve_tur_ayrimi(monkeypatch):
     db_acilis_metni = headless_core.db_acilis_metni
     assert db_acilis_metni("eskiKok", "hasta", "", "tr") == TR_ESKI_KOK.format(ad="Hasta veritabanı")
-    assert db_acilis_metni("eskiKok", "tedavi", "", "tr") == TR_ESKI_KOK.format(ad="Tedavi kaydı veritabanı")
+    assert db_acilis_metni("eskiKok", "tedavi", "", "tr") == TR_ESKI_KOK.format(ad="Seans kaydı veritabanı")
     assert db_acilis_metni("eskiKok", "hasta", "", "en") == EN_ESKI_KOK.format(ad="Patient database")
 
     monkeypatch.setattr(pdb_mod, "acilis_hatasini_kilitle", lambda *a, **k: None)

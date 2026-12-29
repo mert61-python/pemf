@@ -41,7 +41,7 @@ def test_rollback_fail_closed_on_active_treatment(um, monkeypatch):
     monkeypatch.setattr(um, "_has_active_treatment", lambda: True)
     r = um.rollback()
     assert r["ok"] is False
-    assert "tedavi" in r["error"].lower()  # aktif tedavi sürerken rollback yapılmaz
+    assert r["error"].startswith("Seans sürüyor — ")  # seans sürerken önceki sürüme dönülmez
 
 
 def test_rollback_refused_without_sha256(um, monkeypatch):

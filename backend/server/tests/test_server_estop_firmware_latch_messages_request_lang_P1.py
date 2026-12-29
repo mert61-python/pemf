@@ -247,7 +247,7 @@ def test_DB_acilis_nedeni_durum_alani_Turkce_operator_metni_istek_dilinde(dil):
     from pemf_backend.headless_core import db_acilis_metni
 
     assert db_acilis_metni("goc", "tedavi", "", "tr") == (
-        "Tedavi kaydı veritabanı göç bekliyor: at-rest şifreleme göçü tamamlanmadı (dosya kilitli olabilir); dosya korunuyor, karantinaya alınmadı. "
+        "Seans kaydı veritabanı göç bekliyor: at-rest şifreleme göçü tamamlanmadı (dosya kilitli olabilir); dosya korunuyor, karantinaya alınmadı. "
         "Göç arka planda yeniden deneniyor; düzelmezse cihazı yeniden başlatın."
     )
     assert db_acilis_metni("acilamadi", "hasta", "RuntimeError", "tr") == (
@@ -261,7 +261,7 @@ def test_DB_acilis_nedeni_durum_alani_Turkce_operator_metni_istek_dilinde(dil):
             db_acilis_ayrintilari={"tedavi": ("goc", "GocBekliyorHatasi")},
         )
         beklenen_en = (
-            "Treatment record database is waiting for migration: the at-rest encryption migration was not completed (the file may be locked); the file is preserved "
+            "Session record database is waiting for migration: the at-rest encryption migration was not completed (the file may be locked); the file is preserved "
             "and was not quarantined. The migration is being retried in the background; if it does not clear, restart the device."
         )
         assert api_server._db_acilis_hatasi() == _t(tr_goc, beklenen_en, dil)

@@ -124,7 +124,7 @@ it("KRITIK SHP-2: indirme eksik kalırsa HATA yolu (MobileUpdateBanner ile aynı
   expect(mockKurulumuBaslat).not.toHaveBeenCalled();
 });
 
-it("KRITIK SHP-2: indirildi ama cihazda tedavi sürüyor → kurulum AÇILMAZ, bant nedenini söyler", async () => {
+it("KRITIK SHP-2: indirildi ama cihazda seans sürüyor → kurulum AÇILMAZ, bant nedenini söyler", async () => {
   mockSeans = { is_active: true };
   const { queryByText } = kur();
   await waitFor(() => expect(queryByText("Güncelle")).not.toBeNull(), ILK_CIZIM);
@@ -136,7 +136,7 @@ it("KRITIK SHP-2: indirildi ama cihazda tedavi sürüyor → kurulum AÇILMAZ, b
     await Promise.resolve();
   });
   expect(mockKurulumuBaslat).not.toHaveBeenCalled();
-  expect(queryByText(/cihazda tedavi sürüyor/)).not.toBeNull();
+  expect(queryByText(/cihazda seans sürüyor ya da bobin çalışıyor/)).not.toBeNull();
 });
 
 it("SHP-2 KALIR: donanım çalışırken 'Güncelle'li bant da GÖSTERİLMEZ", async () => {

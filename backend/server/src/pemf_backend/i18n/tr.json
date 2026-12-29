@@ -744,7 +744,7 @@
     "akimGuvenilmez": "⚠️ Bobin {{coil}}: Akım ölçümü bu bobinde güvenilir değil — doz kaydına akım yazılmadı.",
     "alanDogrulanamadi": "⚠️ Kabin sensörü (MLX, kartta kanal {{coil}}) doğrulanamadı — ölçülen alan (mT) gösterilmiyor ve kayda yazılmıyor. Teknik desteğe bildirin (kod: FW-ALAN).",
     "alanDoygun": "⚠️ Kabin sensörünün (MLX, kartta kanal {{coil}}) ölçtüğü alan sensör aralığını AŞTI (±24,6 mT) — gösterilen mT GÜVENİLMEZ (taşma sarar, değer DÜŞÜK görünebilir)",
-    "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi",
+    "alanKaydiAcilamadi": "⚠️ Seans alan kaydı (CSV) açılamadı — seans etkilenmedi",
     "alanKaydiBasladi": "📄 Seans başladı · bitiş {{bitis}} — kayıt: Geçmiş › Seanslar",
     "alanKaydiYazildi": "📄 Seans alan kaydı Seans CSV klasörüne yazıldı: {{name}}",
     "analizHazir": {
@@ -797,7 +797,7 @@
     "selfTestAtlandi": "Bobin {{coil}} self-test: atlandı (PWM pasif)",
     "selfTestBasarisiz": "🚨 Bobin {{coil}} self-test BAŞARISIZ — {{ayrinti}}",
     "selfTestGecti": "Bobin {{coil}} self-test: geçti",
-    "sensorKaydiYazilamiyor": "⚠️ Sensör telemetri kaydı (CSV) yazılamıyor — tedavi etkilenmedi. Diskte yer açın ya da kayıt klasörünün yazılabilir olduğunu denetleyin; düzelene dek telemetri satırları kaydedilmiyor.",
+    "sensorKaydiYazilamiyor": "⚠️ Sensör telemetri kaydı (CSV) yazılamıyor — seans etkilenmedi. Diskte yer açın ya da kayıt klasörünün yazılabilir olduğunu denetleyin; düzelene dek telemetri satırları kaydedilmiyor.",
     "sistemBaglandi": "Sistem bağlantısı kuruldu",
     "sistemKesildi": "Sistem bağlantısı kesildi",
     "sonuc": {
@@ -935,7 +935,7 @@
       "geriYukleme": "Seans geçmişi okunurken bu cihazda geri yükleme yapıldı ya da sürüyor — tutarsız dosya OLUŞTURULMADI. Geri yükleme bitince dışa aktarmayı yeniden başlatın.",
       "islemBasarisiz": "İşlem başarısız",
       "kayitYokYetkisiz": "Kayıt bulunamadı veya silme yetkiniz yok.",
-      "seansSuruyor": "Seans sürüyor — süren tedavinin kaydı silinemez; önce seansı durdurun.",
+      "seansSuruyor": "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",
       "seansYok": "Seans bulunamadı — zaten silinmiş olabilir; listeyi yenileyin.",
       "silinecekSecilmedi": "Silinecek seans seçilmedi.",
       "silmeKapsami": "Silme kapsamı belirsiz. Kendi kayıtlarınız için operatör seçin; kliniğin tamamını silmek için isteğe {\"all_operators\": true} ekleyin.",
@@ -965,10 +965,10 @@
     "apply": {
       "basladi": "Güncelleme indirildi + doğrulandı, kurulum başladı. Servis birazdan yeni sürümle yeniden başlar.",
       "imzaGecersiz": "Installer imzası GEÇERSİZ/kurcalanmış (Authenticode) — güncelleme İPTAL.",
-      "indirmedeTedavi": "İndirme sırasında tedavi başladı — güncelleme iptal edildi (seans bitince tekrar deneyin).",
+      "indirmedeTedavi": "İndirme sırasında seans başladı — güncelleme iptal edildi (seans bitince tekrar deneyin).",
       "sha256Uyusmadi": "SHA256 uyuşmadı (beklenen {{beklenen}}… geldi {{gelen}}…) — güncelleme İPTAL.",
       "sha256Yok": "Güncelleme manifest'inde SHA256 yok — doğrulanamayan installer ÇALIŞTIRILMADI (güvenlik).",
-      "tedaviSuruyor": "Aktif tedavi sürüyor — güncelleme seans bitince yapılabilir.",
+      "tedaviSuruyor": "Seans sürüyor — güncelleme, seans bitince yapılabilir.",
       "uygulanamadi": "Güncelleme uygulanamadı",
       "yok": "Uygulanacak güncelleme yok.",
       "zatenSuruyor": "Güncelleme zaten sürüyor."
@@ -983,11 +983,11 @@
       "basarisiz": "Geri alma başarısız",
       "donuluyor": "Önceki kararlı sürüme ({{ver}}) dönülüyor. Servis birazdan yeniden başlar.",
       "imzaGecersiz": "Rollback installer imzası GEÇERSİZ/kurcalanmış — İPTAL.",
-      "indirmedeTedavi": "İndirme sırasında tedavi başladı — rollback iptal edildi (seans bitince tekrar deneyin).",
+      "indirmedeTedavi": "İndirme sırasında seans başladı — önceki sürüme dönüş iptal edildi (seans bitince tekrar deneyin).",
       "oncekiYok": "Geri dönülecek önceki kararlı sürüm tanımlı değil (manifest 'previousStable' yok).",
       "sha256Uyusmadi": "SHA256 uyuşmadı (rollback İPTAL): beklenen {{beklenen}}…",
       "sha256Yok": "previousStable SHA256 yok — doğrulanamayan installer ÇALIŞTIRILMADI (güvenlik).",
-      "tedaviSuruyor": "Aktif tedavi sürüyor — rollback seans bitince yapılabilir.",
+      "tedaviSuruyor": "Seans sürüyor — önceki sürüme dönüş, seans bitince yapılabilir.",
       "zatenSuruyor": "Bir güncelleme/rollback zaten sürüyor."
     },
     "url": {
@@ -1281,12 +1281,12 @@
       "baslatilmadiNeden": "Seans BAŞLATILMADI: {{neden}}",
       "baslatmaSurerkenDurduruldu": "Seans başlatma sürerken durduruldu; bu seans BAŞLATILMADI.",
       "cokHasta": "Bu adla birden çok hastanın yakın tarihli seansı var — not hangi hastanın olduğu belirlenemediği için kaydedilmedi. Notunuz ekranda duruyor; uygulamayı güncelleyin (yeni sürüm notu seansın kendisine bağlar).",
-      "dbHazirDegil": "Tedavi kaydı veritabanı hazır değil — not kaydedilmedi.",
+      "dbHazirDegil": "Seans kaydı veritabanı hazır değil — not kaydedilmedi.",
       "guncellemeSuruyor": "Güncelleme uygulanıyor; işlem bitene kadar yeni seans başlatılamaz.",
       "hazirlikEk": "bobinlere STOP gönderildi. Yeniden deneyin; sürerse teknik desteğe başvurun.",
       "hazirlikNeden": "Seans hazırlığı sırasında hata oluştu; seans BAŞLATILMADI",
-      "kayitAcilamadi": "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin",
-      "kayitDbAcilamadi": "Tıbbi kayıt veritabanı açılamadı; seans başlatılamaz. Tedavi kaydı tutulamayacağı için işlem güvenli değildir. Cihazı yeniden başlatın, sorun sürerse teknik desteğe başvurun.",
+      "kayitAcilamadi": "Seans kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin",
+      "kayitDbAcilamadi": "Tıbbi kayıt veritabanı açılamadı; seans başlatılamaz. Seans kaydı tutulamayacağı için işlem güvenli değildir. Cihazı yeniden başlatın, sorun sürerse teknik desteğe başvurun.",
       "kayitDbNeden": " Neden: {{sebep}}",
       "kayitYok": "Seans kaydı bulunamadı — not kaydedilmedi.",
       "komutKabulEdilmedi": "Hiçbir bobin komutu kabul etmedi; seans BAŞLATILMADI. {{neden}}",
@@ -1354,7 +1354,7 @@
       "eskiKokGocu": "{{ad}} açılmadı: eski veri klasöründeki kayıtlar yeni klasöre taşınamadı (dosya kilitli, disk dolu ya da anahtarı farklı olabilir). Boş veritabanı kurulmadı, eski dosya korunuyor; taşıma arka planda ve her açılışta yeniden deneniyor. Eski dosyayı SİLMEYİN: dosyayı açık tutan programı (virüs tarayıcı, yedekleme) kapatın, disk alanını denetleyin ve cihazı yeniden başlatın; sürerse teknik desteğe başvurun (eski dosyanın yeri günlükteki VERİ GÖÇÜ satırında).",
       "goc": "{{ad}} göç bekliyor: at-rest şifreleme göçü tamamlanmadı (dosya kilitli olabilir); dosya korunuyor, karantinaya alınmadı. Göç arka planda yeniden deneniyor; düzelmezse cihazı yeniden başlatın.",
       "hasta": "Hasta veritabanı",
-      "tedavi": "Tedavi kaydı veritabanı"
+      "tedavi": "Seans kaydı veritabanı"
     },
     "hata": {
       "anonimGeriAlma": "Aynı istekte anonimleştirme onayı ve geri alması olmaz.",
@@ -1378,7 +1378,7 @@
       "kurtarmaOkunamadi": "Kurtarma kodu okunamadı.",
       "kurtarmaSoruYok": "Doğrulama sorusu bulunamadı ya da kullanıldı — pencereyi kapatıp yeniden açın.",
       "kurtarmaUsbYok": "USB bellek bulunamadı — belleği takıp pencereyi yeniden açın.",
-      "maskelenecekOkunamadi": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Tedavi veritabanını kontrol edip yeniden deneyin.",
+      "maskelenecekOkunamadi": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Seans veritabanını kontrol edip yeniden deneyin.",
       "onayKaydedilemedi": "Onay kaydedilemedi.",
       "onaySaklamaSuresi": "Onay, ekranın gösterdiği saklama süresiyle birlikte gönderilmeli. Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",
       "saklamaDegisti": "Saklama süresi bu ekran açıldıktan sonra değişti ({{gun}} gün). Ekranı yenileyin, etkilenecek kayıt sayısını görüp yeniden onaylayın — onay kaydedilmedi.",

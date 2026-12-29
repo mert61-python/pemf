@@ -93,7 +93,7 @@ it("KARŞIT-KANIT: seans kapısı ertelemeden ÖNCELİKLİ kalır (tıbbi metin 
   });
   const h = await guncelle();
   expect(mockKur).not.toHaveBeenCalled();
-  expect(h.result.current.bilgi).toMatch(/tedavi sürüyor/);
+  expect(h.result.current.bilgi).toMatch(/cihazda seans sürüyor ya da bobin çalışıyor/);
 });
 
 it("[5.7c] paketHazir: başarılı indirmede true, düşen indirmede false", async () => {

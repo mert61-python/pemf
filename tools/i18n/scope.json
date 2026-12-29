@@ -2140,6 +2140,27 @@
       "ayarlar.eslestirme.baglan"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 147): kısa giriş + kodun yeri + karekod / elle kod"
+    },
+    {
+     "once": "Bu cihazda kayıt varsa mevcut tedavi geçmişi (seanslar, bobin koşuları, sensör verisi, AI analizleri) SİLİNİP yedektekiyle değiştirilecek. Hasta kartları silinmez: yedekte olmayan hastaların kartı kalır ama bu cihazdaki seans geçmişleri silinir. Devam edilsin mi?",
+     "sonra": [
+      "ayarlar.yedek.geriYukleOnay"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Maskelenmeyi bekleyen seans kaydı sayısı okunamadı — tedavi veritabanını kontrol edin. Sayı görülmeden onay verilemez; onay verilene kadar hiçbir kayda dokunulmaz.",
+     "sonra": [
+      "ayarlar.saklama.bekleyenOkunamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "gündür (5 yıl) seans yapılmadığı için anonimleştirmeyi bekliyor. Bu işlem GERİ ALINAMAZ: hastanın adı, sahibinin adı ve iletişim bilgileri, yaşı ve kilosu, seans ve AI kayıtlarındaki adı kalıcı olarak silinir; tedavi verileri ve hekim adı kalır. Onaylayana kadar hiçbir kayda dokunulmaz.",
+     "sonra": [
+      "ayarlar.saklama.anonimBekleyen"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -2420,7 +2441,15 @@
    "metin": 12,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Güncelleme indirildi ama cihazda tedavi sürüyor (seans ya da çalışan bobin) — kurulum ekranı açılmadı. Bobinler durduktan sonra 'Güncelle'ye dokunun; paket hazır, yeniden indirilmeyecek.",
+     "sonra": [
+      "guncelleme.bilgi.seansSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/services/netDiag.ts": {
@@ -6894,6 +6923,13 @@
       "ai.pro.guven.kalibrasyonsuz"
      ],
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji yerine çizgi simge, söz aynı"
+    },
+    {
+     "once": "Öneri reddedildi ve tedavi BAŞLAMADI; ancak red gerekçesi cihazın kayıtlarına yazılamadı. Gerekçeyi hasta notuna ekleyin; sorun sürerse teknik desteğe bildirin.",
+     "sonra": [
+      "ai.pro.uyari.gerekceKaydedilemediGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": ""
@@ -9903,6 +9939,13 @@
       "gecmis.csv.ornek"
      ],
      "gerekce": "TR DEĞİŞTİ — BG10 (2.4.4): CSV başlığı Türkçe harfle"
+    },
+    {
+     "once": "Seans sürüyor — süren tedavinin kaydı silinemez; önce seansı durdurun.",
+     "sonra": [
+      "gecmis.hata.seansSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": ""
@@ -9971,7 +10014,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Tedavi kaydı veritabanı hazır değil — not kaydedilmedi.",
+     "sonra": [
+      "seans.hata.dbHazirDegil"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/api/settings_router.py": {
@@ -10043,6 +10094,13 @@
       "sistem.hata.saklamaSabit"
      ],
      "gerekce": "TR DEĞİŞTİ — DS-10 (Y549, sahip): saklama süresi SABİT 5 yıl, aralık seçimi kalktı (2.4.4)"
+    },
+    {
+     "once": "Maskelenecek kayıt sayısı okunamadı — onay kaydedilmedi. Tedavi veritabanını kontrol edip yeniden deneyin.",
+     "sonra": [
+      "sistem.hata.maskelenecekOkunamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": ""
@@ -11039,6 +11097,27 @@
       "bildirim.kaynak.sifirHz"
      ],
      "gerekce": "TR DEĞİŞTİ — DS-04 (mandal → kilit, iç kod yok; 2.4.4)"
+    },
+    {
+     "once": "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin",
+     "sonra": [
+      "seans.hata.kayitAcilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Tıbbi kayıt veritabanı açılamadı; seans başlatılamaz. Tedavi kaydı tutulamayacağı için işlem güvenli değildir. Cihazı yeniden başlatın, sorun sürerse teknik desteğe başvurun.",
+     "sonra": [
+      "seans.hata.kayitDbAcilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "⚠️ Seans alan kaydı (CSV) açılamadı — tedavi etkilenmedi",
+     "sonra": [
+      "bildirim.alanKaydiAcilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
     }
    ],
    "not": ""
@@ -17452,7 +17531,36 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Aktif tedavi sürüyor — güncelleme seans bitince yapılabilir.",
+     "sonra": [
+      "guncelleme.apply.tedaviSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "İndirme sırasında tedavi başladı — güncelleme iptal edildi (seans bitince tekrar deneyin).",
+     "sonra": [
+      "guncelleme.apply.indirmedeTedavi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+    },
+    {
+     "once": "Aktif tedavi sürüyor — rollback seans bitince yapılabilir.",
+     "sonra": [
+      "guncelleme.rollback.tedaviSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08); 'rollback' yerine 'önceki sürüme dönüş'"
+    },
+    {
+     "once": "İndirme sırasında tedavi başladı — rollback iptal edildi (seans bitince tekrar deneyin).",
+     "sonra": [
+      "guncelleme.rollback.indirmedeTedavi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08); 'rollback' yerine 'önceki sürüme dönüş'"
+    }
+   ],
    "not": ""
   },
   "launcher/app/ui/index.html": {

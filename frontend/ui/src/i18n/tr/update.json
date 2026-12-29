@@ -6,7 +6,7 @@
     "ertelendi": "Güncelleme indirildi ve hazır — güncellemeyi ertelediğiniz için kurulum ekranı açılmadı. Hazır olduğunuzda 'Güncelle'ye dokunun; paket yeniden indirilmeyecek.",
     "kurulumAcilamadi": "Kurulum ekranı açılamadı; dosyayı kaydedip telefonunuzdan elle kurabilirsiniz.",
     "kurulumBaslatildi": "Kurulum başlatıldı — telefonunuzun onayını bekleyin. Vazgeçerseniz bu ekrandan tekrar deneyebilirsiniz.",
-    "seansSuruyor": "Güncelleme indirildi ama cihazda tedavi sürüyor (seans ya da çalışan bobin) — kurulum ekranı açılmadı. Bobinler durduktan sonra 'Güncelle'ye dokunun; paket hazır, yeniden indirilmeyecek."
+    "seansSuruyor": "Güncelleme indirildi ama cihazda seans sürüyor ya da bobin çalışıyor — kurulum ekranı açılmadı. Bobinler durduktan sonra 'Güncelle'ye dokunun; paket hazır, yeniden indirilmeyecek."
   },
   "dokunun": "Güncellemek için dokunun.",
   "ertele": "Güncellemeyi ertele ve uygulamayı aç",

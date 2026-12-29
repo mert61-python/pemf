@@ -134,7 +134,7 @@ def test_KRITIK_apply_reddi_iletileri_TR_bayt_bayt_EN_istek_dilinde(um_acik, mon
     # aktif tedavi
     um._status.update({"available": True, "installerUrl": GH, "currentVersion": "1.0.0", "latestVersion": "9.9.9"})
     monkeypatch.setattr(um, "_has_active_treatment", lambda: True)
-    assert um.apply_update() == {"ok": False, "error": "Aktif tedavi sürüyor — güncelleme seans bitince yapılabilir."}
+    assert um.apply_update() == {"ok": False, "error": "Seans sürüyor — güncelleme, seans bitince yapılabilir."}
     # URL pini (iletinin KENDİSİ `_validate_installer_url`den)
     monkeypatch.setattr(um, "_has_active_treatment", lambda: False)
     um._status.update({"installerUrl": "http://x/y.exe"})
@@ -152,7 +152,7 @@ def test_KRITIK_apply_reddi_iletileri_TR_bayt_bayt_EN_istek_dilinde(um_acik, mon
         monkeypatch.setattr(um, "_has_active_treatment", lambda: True)
         assert um.apply_update() == {
             "ok": False,
-            "error": "A treatment is in progress — the update can be applied after the session ends.",
+            "error": "A session is in progress — the update can be applied after the session ends.",
         }
         monkeypatch.setattr(um, "_has_active_treatment", lambda: False)
         monkeypatch.setattr(um, "_applying", True)
@@ -168,7 +168,7 @@ def test_KRITIK_rollback_reddi_iletileri_TR_bayt_bayt_EN_istek_dilinde(um_acik, 
     }
     um._status.update({"previousStable": {"version": "1.3.0", "installerUrl": GH, "sha256": "ab" * 32}})
     monkeypatch.setattr(um, "_has_active_treatment", lambda: True)
-    assert um.rollback() == {"ok": False, "error": "Aktif tedavi sürüyor — rollback seans bitince yapılabilir."}
+    assert um.rollback() == {"ok": False, "error": "Seans sürüyor — önceki sürüme dönüş, seans bitince yapılabilir."}
     monkeypatch.setattr(um, "_has_active_treatment", lambda: False)
     um._status.update({"previousStable": {"version": "1.3.0", "installerUrl": GH, "sha256": ""}})
     monkeypatch.setattr(um, "_pinli_ac", lambda *a, **k: _SahteYanit(b"x"))

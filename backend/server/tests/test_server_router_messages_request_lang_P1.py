@@ -85,7 +85,7 @@ def test_gecmis_ve_sistem_iletileri_iki_dilde(dil):
     from pemf_backend.api import history_router, system_router
 
     assert history_router._suruyor_detay() == _t(
-        "Seans sürüyor — süren tedavinin kaydı silinemez; önce seansı durdurun.",
+        "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",
         "The session is running — the record of an ongoing session cannot be deleted; stop the session first.",
         dil,
     )

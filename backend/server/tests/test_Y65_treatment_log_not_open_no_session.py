@@ -8,7 +8,7 @@ bir DB hatası) yalnız günlüğe yazılıyor, seans `db_session_id=None` ile S
 sensör/dakika satırları HİÇ oluşmuyordu (kaydedilen ≠ uygulanan; D1.77'nin "kayıtsız tedavi başlamaz" ilkesine aykırı).
 AI Pro başlatması da aynıydı (`start_ai_session`: "AI seansi DB satiri acilamadi (tedavi surer)").
 
-SÖZLEŞME (sahip Y65): bobin SÜRÜLMEDEN 503 "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden
+SÖZLEŞME (sahip Y65): bobin SÜRÜLMEDEN 503 "Seans kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden
 deneyin". Seans aktif KALMAZ (yeniden deneme "Zaten aktif bir seans var" 409'u almaz). AI Pro'da hekimin onayı YANMAZ
 (D1.E06 — başlamayan tedavi): DB düzelince aynı onayla başlar. STOP ve ACİL DURDUR etkilenmez (Ö.4-Y8 — karşıt kol).
 AI Pro bir manuel seansı DEVRALIRKEN satır açılamazsa SÜREN seans AYNEN kalır (satır devralmadan ÖNCE açılır; 1-G ilk
@@ -24,7 +24,7 @@ import pytest
 
 from pemf_testkit import ai_pro_rig as ap
 
-Y65_METNI = "Tedavi kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin"
+Y65_METNI = "Seans kaydı açılamadı — seans BAŞLATILMADI; birkaç saniye sonra yeniden deneyin"
 _SEANS = {"mode": "Manuel", "frequency": 100, "duty": 40, "phase": 0, "duration_minutes": 20, "coil_ids": [1, 2]}
 
 

@@ -1703,7 +1703,7 @@
       "durdurulamadi": "Durdurulamadı",
       "durdurulamadiGovde": "Otonom seans durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.",
       "gerekceKaydedilemedi": "Gerekçe kaydedilemedi",
-      "gerekceKaydedilemediGovde": "Öneri reddedildi ve tedavi BAŞLAMADI; ancak red gerekçesi cihazın kayıtlarına yazılamadı. Gerekçeyi hasta notuna ekleyin; sorun sürerse teknik desteğe bildirin.",
+      "gerekceKaydedilemediGovde": "Öneri reddedildi ve seans BAŞLAMADI; ancak red gerekçesi cihazın kayıtlarına yazılamadı. Gerekçeyi hasta notuna ekleyin; sorun sürerse teknik desteğe bildirin.",
       "hastasizBaslik": "{{tekilKisa}} seçilmedi",
       "hastasizGovdeDeney": "Deney seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",
       "hastasizGovdeOtonom": "Otonom seansı hiçbir {{belirtme}} bağlanmadan kaydedilecek; seans geçmişinde sahipsiz görünür.\n\nYine de başlatmak istiyor musunuz?",

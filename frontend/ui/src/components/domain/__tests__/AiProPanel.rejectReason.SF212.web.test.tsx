@@ -144,7 +144,7 @@ it("KRİTİK S-F2-1.2: sunucu gerekçeyi KAYDEDEMEDİYSE (gerekceKaydedildi=fals
   await s.bosalt(5);
   expect(redler()).toEqual([{ proposal_id: "p1", operator_email: "dr.a@klinik.com", reason: "duty çok yüksek" }]);
   expect(kayitUyarisi()).toHaveLength(1);
-  expect(kayitUyarisi()[0]).toMatch(/tedavi BAŞLAMADI/);
+  expect(kayitUyarisi()[0]).toMatch(/seans BAŞLAMADI/);
 });
 
 it("KARŞIT S-F2-1.2: gerekçe kaydedildiyse (true) uyarı YOK", async () => {
