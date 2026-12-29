@@ -974,7 +974,7 @@
       "zatenSuruyor": "An update is already in progress."
     },
     "hata": {
-      "rollbackUygulanamadi": "The rollback could not be applied",
+      "rollbackUygulanamadi": "The return to the previous version could not be completed",
       "uygulanamadi": "The update could not be applied"
     },
     "kanalKapali": "This device's updates are managed by PEMF Vet Client (launcher). The old EXE update channel is closed — it risks two separate installations and a split patient database.",
@@ -982,13 +982,13 @@
     "rollback": {
       "basarisiz": "The rollback failed.",
       "donuluyor": "Going back to the previous stable version ({{ver}}). The service will restart shortly.",
-      "imzaGecersiz": "The rollback installer signature is INVALID/tampered — CANCELLED.",
-      "indirmedeTedavi": "A session started during the download — the rollback was cancelled (try again after the session ends).",
+      "imzaGecersiz": "The installer signature is INVALID/tampered — the return to the previous version was CANCELLED.",
+      "indirmedeTedavi": "A session started during the download — the return to the previous version was cancelled (try again after the session ends).",
       "oncekiYok": "No previous stable version is defined to go back to (the manifest has no 'previousStable').",
-      "sha256Uyusmadi": "SHA256 mismatch (rollback CANCELLED): expected {{beklenen}}…",
+      "sha256Uyusmadi": "SHA256 mismatch (return to the previous version CANCELLED): expected {{beklenen}}…",
       "sha256Yok": "previousStable has no SHA256 — the installer that could not be verified was NOT RUN (security).",
-      "tedaviSuruyor": "A session is in progress — the rollback can be done after the session ends.",
-      "zatenSuruyor": "An update/rollback is already in progress."
+      "tedaviSuruyor": "A session is in progress — you can return to the previous version after the session ends.",
+      "zatenSuruyor": "An update or a return to the previous version is already in progress."
     },
     "url": {
       "cozumlenemedi": "The update URL could not be parsed (security).",

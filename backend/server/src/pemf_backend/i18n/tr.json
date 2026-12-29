@@ -974,7 +974,7 @@
       "zatenSuruyor": "Güncelleme zaten sürüyor."
     },
     "hata": {
-      "rollbackUygulanamadi": "rollback uygulanamadi",
+      "rollbackUygulanamadi": "Önceki sürüme dönüş yapılamadı",
       "uygulanamadi": "guncelleme uygulanamadi"
     },
     "kanalKapali": "Bu cihazın güncellemelerini PEMF Vet Client (launcher) yönetiyor. Eski EXE güncelleme kanalı kapalıdır — iki ayrı kurulum ve ikiye bölünmüş hasta veritabanı riski taşır.",
@@ -982,13 +982,13 @@
     "rollback": {
       "basarisiz": "Geri alma başarısız",
       "donuluyor": "Önceki kararlı sürüme ({{ver}}) dönülüyor. Servis birazdan yeniden başlar.",
-      "imzaGecersiz": "Rollback installer imzası GEÇERSİZ/kurcalanmış — İPTAL.",
+      "imzaGecersiz": "Installer imzası GEÇERSİZ/kurcalanmış — önceki sürüme dönüş İPTAL.",
       "indirmedeTedavi": "İndirme sırasında seans başladı — önceki sürüme dönüş iptal edildi (seans bitince tekrar deneyin).",
       "oncekiYok": "Geri dönülecek önceki kararlı sürüm tanımlı değil (manifest 'previousStable' yok).",
-      "sha256Uyusmadi": "SHA256 uyuşmadı (rollback İPTAL): beklenen {{beklenen}}…",
+      "sha256Uyusmadi": "SHA256 uyuşmadı (önceki sürüme dönüş İPTAL): beklenen {{beklenen}}…",
       "sha256Yok": "previousStable SHA256 yok — doğrulanamayan installer ÇALIŞTIRILMADI (güvenlik).",
       "tedaviSuruyor": "Seans sürüyor — önceki sürüme dönüş, seans bitince yapılabilir.",
-      "zatenSuruyor": "Bir güncelleme/rollback zaten sürüyor."
+      "zatenSuruyor": "Bir güncelleme ya da önceki sürüme dönüş zaten sürüyor."
     },
     "url": {
       "cozumlenemedi": "Güncelleme URL'si çözümlenemedi (güvenlik).",

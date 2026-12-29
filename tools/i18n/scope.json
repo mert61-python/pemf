@@ -10194,7 +10194,15 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "rollback uygulanamadi",
+     "sonra": [
+      "guncelleme.hata.rollbackUygulanamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'rollback' yerine 'önceki sürüme dönüş'"
+    }
+   ],
    "not": ""
   },
   "backend/server/src/pemf_backend/cabin/sensor_pos.py": {
@@ -17639,6 +17647,27 @@
       "guncelleme.rollback.indirmedeTedavi"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08); 'rollback' yerine 'önceki sürüme dönüş'"
+    },
+    {
+     "once": "Bir güncelleme/rollback zaten sürüyor.",
+     "sonra": [
+      "guncelleme.rollback.zatenSuruyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'rollback' yerine 'önceki sürüme dönüş'"
+    },
+    {
+     "once": "SHA256 uyuşmadı (rollback İPTAL): beklenen {{deger1}}…",
+     "sonra": [
+      "guncelleme.rollback.sha256Uyusmadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'rollback' yerine 'önceki sürüme dönüş'"
+    },
+    {
+     "once": "Rollback installer imzası GEÇERSİZ/kurcalanmış — İPTAL.",
+     "sonra": [
+      "guncelleme.rollback.imzaGecersiz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'rollback' yerine 'önceki sürüme dönüş'"
     }
    ],
    "not": ""

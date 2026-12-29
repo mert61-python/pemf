@@ -2,8 +2,9 @@
 """YENİ-A9 (gerçek kullanıcı denemesi, 2.4.4) — görünen metinde "tedavi" değil "seans" (sahip kararı 2026-08-08).
 
 ÖLÇÜLEN: geri yükleme onayı "mevcut tedavi geçmişi", anonimleştirme onayı "tedavi verileri", güncelleme "cihazda tedavi sürüyor", sunucuda
-"Tedavi kaydı açılamadı"… Aynı ekranda "seans" da yazdığı için ikisi ayrı şey sanılır.
+"Tedavi kaydı açılamadı"… Aynı ekranda "seans" da yazdığı için ikisi ayrı şey sanılır. Aynı iletilerdeki "rollback" da kullanıcının sözü değil.
 KAPI: Türkçe kataloglarda (arayüz, sunucu, başlatıcı) "tedavi" yalnız gerekçeli izinli anahtarda geçer; karşılığı kalmayan izin de kırmızı.
+"rollback" hiç geçmez ("önceki sürüme dönüş").
 İngilizce tarafı K-4 tutar: Türkçesi "tedavi" demeyen metin "treatment" diyemez. Site (hukuki sayfalar) kapsam dışı."""
 
 from __future__ import annotations
@@ -82,7 +83,37 @@ def test_degisen_metin_iki_dilde_SEANS_der(yuzey, anahtar):
     assert "session" in en.lower() and "treatment" not in en.lower(), en
 
 
-@pytest.mark.parametrize("anahtar", ["indirmedeTedavi", "tedaviSuruyor"])
-def test_onceki_surume_donus_iletisi_ROLLBACK_demez(anahtar):
-    tr = _katalog("sunucu", "tr")[f"guncelleme.rollback.{anahtar}"]
-    assert "önceki sürüme dönüş" in tr and "rollback" not in tr.lower(), tr
+#: Önceki sürüme dönüşü anlatan sunucu iletileri (`guncelleme.` altında).
+DONUS = [
+    "hata.rollbackUygulanamadi",
+    "rollback.imzaGecersiz",
+    "rollback.indirmedeTedavi",
+    "rollback.sha256Uyusmadi",
+    "rollback.tedaviSuruyor",
+    "rollback.zatenSuruyor",
+]
+_ROLLBACK = re.compile(r"(?i)roll[ -]?back")
+
+
+def rollback_gecenler(kataloglar: dict[str, dict[str, str]]) -> list[tuple[str, str]]:
+    return sorted((y, k) for y, duz in kataloglar.items() for k, v in duz.items() if _ROLLBACK.search(str(v)))
+
+
+def test_KRITIK_TR_kataloglarinda_ROLLBACK_sozu_YOK():
+    bulunan = rollback_gecenler({y: _katalog(y, "tr") for y in YUZEYLER})
+    assert not bulunan, f"görünen metin 'rollback' diyor; 'önceki sürüme dönüş' yazın: {bulunan}"
+
+
+@pytest.mark.parametrize(
+    "metin", ["rollback uygulanamadi", "Rollback İPTAL", "güncelleme/ROLLBACK sürüyor", "roll-back"]
+)
+def test_KARSIT_rollback_taramasi_butun_yazimlari_YAKALAR(metin):
+    kataloglar = {"sunucu": {"a.rollback.b": "Önceki sürüme dönüş sürüyor", "c": metin}}
+    assert rollback_gecenler(kataloglar) == [("sunucu", "c")], "anahtar adı sayılmaz, değer sayılır"
+
+
+@pytest.mark.parametrize("anahtar", DONUS)
+def test_onceki_surume_donus_iki_dilde_acik_yazilir(anahtar):
+    tr, en = (_katalog("sunucu", d)[f"guncelleme.{anahtar}"] for d in ("tr", "en"))
+    assert "önceki sürüme dönüş" in _kucuk(tr), tr
+    assert "previous version" in en and not _ROLLBACK.search(en), en
