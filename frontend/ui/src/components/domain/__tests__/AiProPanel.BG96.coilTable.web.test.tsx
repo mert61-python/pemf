@@ -104,6 +104,14 @@ describe("bobinler durdu, son kare ekranda kaldı → plan değeri yazılmaz", (
     expect(rows(u)).toEqual(STOPPED);
   });
 
+  it.each([
+    ["teyit gelmiş", { neden: "manual" }, { estopTeyit: { teyitli: true, zaman: 100.2 } }],
+    ["önceki oturumdan kalan kilit", { oncekiOturum: true, neden: "manual" }, {}],
+  ])("KRİTİK (H4): kilit takılıyken kart hâlâ 'çalışıyor' diyorsa tablo bunu yazmaz: %s", async (_n, latch, over) => {
+    const u = await open({ snapshot: card(true, { estopMandali: { aktif: true, zaman: 100, ...latch }, ...over }), aiVisionData: FRAME });
+    expect(rows(u)).toEqual(UNKNOWN);
+  });
+
   it("KRİTİK: duraklatılmışken gelen yeni karenin planı da yazılmaz ('sürülmedi (plan %50)' yerine 'duruyor')", async () => {
     const frame = { ...FRAME, perCoil: FRAME.perCoil.map((c) => ({ ...c, suruldu: false })) };
     const u = await open({ snapshot: card(false), aiVisionData: frame }, paused("hedef"));
