@@ -4,6 +4,10 @@
  *
  * Kök düzende (`app/_layout.tsx`) bir kez takılır; `platformConfirm` / `platformAlert` (web ve Android uygulaması) buraya düşer. İstekler SIRAYLA
  * gösterilir (aynı anda gelen ikinci soru birincinin yanıtını ezmez). Esc / geri tuşu = "Vazgeç" (onay türünde false).
+ * GÜVENLİK UYARISI (H4-D.4): `guvenlik` işaretli uyarı sıraya girmez — açık sorunun önüne çıkar; kapanınca soru yanıtsız yerinde durur.
+ * Yoksa «cihazın gücünü kesin» uyarısı, soru yanıtlanana dek arkada kalırdı.
+ * SÜREN SÜRÜŞE DAYANAN SORU (YENİ-A16): `seansaBagli` soru ACİL DURDUR'a basılınca, kilit takılınca ya da sürüş kendiliğinden bitince
+ * vazgeçilmiş sayılır — ekranda «7 bobin çalışıyor» yanlışı kalmaz, arkasındaki iş yapılmaz, kilit kutusu açıkta görünür.
  * MENÜ / PANEL ALTINDA KALMAZ (BG3, BG95): RN-web Modal'ı body'ye TAKILDIĞI anda eklenir ve hepsi aynı z-index'tedir → sonra takılan üstte
  * kalır. Kart bu yüzden yalnız SORU VARKEN ve her soru için yeniden (`key`) takılır; kökte hazır bekletilirse açık menünün arkasında kalır.
  * TEHLİKELİ (TG 3): geri alınamaz işte onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır. Görünüş tasarım s. 18: başlıkta simge
@@ -28,7 +32,8 @@ import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { OnayIstegi, setOnayIsleyici } from "@/services/okBridge";
+import { useLiveData } from "@/context/LiveDataContext";
+import { OnayIstegi, setOnayIsleyici, setSeansSorusuKapatici } from "@/services/okBridge";
 import { tanitimGecidiNesli, tanitimGecidiniDinle } from "@/services/tourGateway";
 
 interface Bekleyen extends OnayIstegi {
@@ -36,6 +41,18 @@ interface Bekleyen extends OnayIstegi {
   /** Sorulduğu andaki tanıtım nesli. */
   nesil: number;
   coz: (deger: boolean) => void;
+}
+
+/** Süren sürüşe dayanan sorunun dayanağı kalktı mı; ölçüt soruyu soran kapınınkiyle aynıdır (`useTeardownGuard`: GERÇEK görüntü). */
+function DriveWatch({ onEnded }: { onEnded: () => void }) {
+  const { snapshot: shown, gercekSnapshot, donanimBelirsiz } = useLiveData();
+  const snapshot = gercekSnapshot ?? shown;
+  const latched = snapshot.estopMandali?.aktif === true;
+  const [latchedWhenAsked] = useState(latched);
+  const driving = snapshot.activeTreatment?.isActive === true || donanimBelirsiz === true || (snapshot.coils ?? []).some((c) => c?.running);
+  const ended = !driving || (latched && !latchedWhenAsked);
+  useEffect(() => { if (ended) onEnded(); }, [ended, onEnded]);
+  return null;
 }
 
 export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
@@ -57,13 +74,21 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  /** Süren sürüşe dayanan bütün sorular (sırada bekleyenler dahil) vazgeçilmiş sayılır. */
+  const dropDriveQuestions = useCallback(() => {
+    for (const b of kuyrukRef.current) if (b.seansaBagli) b.coz(false);
+    setKuyruk((k) => k.filter((b) => !b.seansaBagli));
+  }, []);
+
   useEffect(() => {
     setOnayIsleyici(ac);
+    setSeansSorusuKapatici(dropDriveQuestions);
     return () => {
       setOnayIsleyici(null);
+      setSeansSorusuKapatici(null);
       for (const b of kuyrukRef.current) b.coz(false);
     };
-  }, [ac]);
+  }, [ac, dropDriveQuestions]);
 
   const nesil = useSyncExternalStore(tanitimGecidiniDinle, tanitimGecidiNesli, tanitimGecidiNesli);
   useEffect(() => {
@@ -73,7 +98,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
     setKuyruk((k) => k.filter((b) => !eski.includes(b)));
   }, [kuyruk, nesil]);
 
-  const ust = kuyruk[0];
+  const ust = kuyruk.find((b) => b.guvenlik) ?? kuyruk[0];
   const kapat = (istek: Bekleyen, deger: boolean) => {
     istek.coz(deger);
     setKuyruk((k) => k.filter((b) => b.id !== istek.id));
@@ -84,6 +109,7 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
+      {kuyruk.some((b) => b.seansaBagli) ? <DriveWatch onEnded={dropDriveQuestions} /> : null}
       {ust ? (
         <ScrollableModalCard
           key={ust.id}

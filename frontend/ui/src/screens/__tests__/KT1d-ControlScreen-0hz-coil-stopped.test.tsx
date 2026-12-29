@@ -167,7 +167,7 @@ it("KARŞIT: 0 Hz bobinin satırı 'invalid' ise (STOP teyitsiz) YİNE 'güncell
   const u = await manuelEkran();
   await yaz(u, "kontrol.panel.frekansHz", 3, "0");
   await uygula(u);
-  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.guncellenemedi"), T("kontrol.ekran.guncellenemediGovde"));
+  expect(mockAlert).toHaveBeenLastCalledWith(T("kontrol.ekran.guncellenemedi"), T("kontrol.ekran.guncellenemediGovde"), { guvenlik: true });
   expect(cagrilar("/session/parametre_guncelle")).toEqual([]);
 });
 

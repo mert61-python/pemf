@@ -26,6 +26,11 @@ export interface OnayIstegi {
   /** TG 3: geri alınamaz silme → onay düğmesi kırmızı. */
   tehlikeli?: boolean;
   tur: OnayTuru;
+  /** Bobinler hâlâ sürüyor olabilir (durdurma doğrulanamadı, kart reddetti): sıraya girmez, açık sorunun önüne çıkar. */
+  guvenlik?: boolean;
+  /** Soru süren sürüşe dayanır («7 bobin çalışıyor, durdur ve devam et»): ACİL DURDUR'a basılınca, kilit takılınca ya da sürüş bitince
+   *  vazgeçilmiş sayılıp kapanır (GK6 YENİ-A16). */
+  seansaBagli?: boolean;
   /** Vazgeç düğmesinin etiketi; verilmezse "İptal". */
   vazgecEtiketi?: string;
   /** İkinci yol (ör. "Paylaş"): basılınca `sec` çağrılır, pencere vazgeçilmiş gibi kapanır. */
@@ -38,6 +43,17 @@ let _isleyici: Isleyici | null = null;
 
 export function setOnayIsleyici(fn: Isleyici | null): void {
   _isleyici = fn;
+}
+
+let _seansSorulariniKapat: (() => void) | null = null;
+
+export function setSeansSorusuKapatici(fn: (() => void) | null): void {
+  _seansSorulariniKapat = fn;
+}
+
+/** ACİL DURDUR'a basıldı: süren sürüşe dayanan sorular vazgeçilmiş sayılır (yanıt beklenmez; sunucuya ulaşılamasa da soru kalkar). */
+export function seansSorulariniKapat(): void {
+  _seansSorulariniKapat?.();
 }
 
 /** Kayıtlı uygulama içi pencere varsa açar ve yanıtın sözünü döner (onay → true, vazgeç / kapat → false; uyarı kapanınca

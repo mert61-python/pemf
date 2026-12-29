@@ -28,10 +28,13 @@ jest.mock("@/services/wsClient", () => ({
 import React from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Alert, Modal, Platform, StyleSheet, Text } from "react-native";
+import i18n from "i18next";
 import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { LiveDataProvider } from "@/context/LiveDataContext";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
 import { uygulamaIciOnay } from "@/services/okBridge";
+import { kritikMetin } from "@/i18n/critical";
+import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 
 const realOS = Platform.OS;
 const setOS = (os: string) => Object.defineProperty(Platform, "OS", { configurable: true, get: () => os });
@@ -44,8 +47,10 @@ beforeEach(() => {
 });
 afterEach(() => { setOS(realOS); jest.restoreAllMocks(); });
 
+let guard: ReturnType<typeof useTeardownGuard>;
+const Screen = () => { guard = useTeardownGuard(); return <Text>içerik</Text>; };
 const App = ({ live = true }: { live?: boolean }) => (
-  <ApprovalDialogProvider>{live ? <LiveDataProvider><Text>içerik</Text></LiveDataProvider> : <Text>açılış</Text>}</ApprovalDialogProvider>
+  <ApprovalDialogProvider>{live ? <LiveDataProvider><Screen /></LiveDataProvider> : <Text>açılış</Text>}</ApprovalDialogProvider>
 );
 const open = async (live = true) => {
   const u = render(<App live={live} />);
@@ -119,6 +124,117 @@ it("KRİTİK: üst üste iki soru sıraya girer, her biri kendi yanıtını alı
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("İkinci");
   await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
   await expect(Promise.all([first.answer, second.answer])).resolves.toEqual([false, true]);
+});
+
+describe("KRİTİK (H4-D.4): durdurma uyarısı sorunun ARKASINDA beklemez", () => {
+  const title = () => screen.queryByTestId("onay-penceresi-baslik")?.props.children;
+  const close = () => act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
+  const safety = (name: string) => ask(() => platformAlert(name, "Cihazın gücünü kesin.", { guvenlik: true }));
+
+  it("açık sorunun üstünde ACİL DURDUR'a basılıp durma doğrulanamazsa uyarı HEMEN görünür; kapanınca soru yanıtsız yerinde", async () => {
+    await open();
+    await coil(true);
+    const { answer } = await ask(() => platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }));
+    let settled = false;
+    void answer.then(() => { settled = true; });
+    mockStop.mockResolvedValueOnce({ confirmed: false });
+    await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+    expect(title()).toBe(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"));
+    expect(screen.queryByTestId("onay-penceresi-vazgec")).toBeNull(); // sorunun düğmeleri uyarının altında basılmaz
+    await close();
+    expect([title(), settled]).toEqual(["Ayarı sil", false]);
+    await close();
+    await expect(answer).resolves.toBe(true);
+    expect(title()).toBeUndefined();
+  });
+
+  it("sıradaki öteki uyarı ve soruların önüne geçer; iki güvenlik uyarısı geliş sırasıyla, sonra bekleyenler sırasıyla", async () => {
+    await open();
+    await ask(() => platformAlert("Parametreler uygulandı", "1"));
+    await ask(() => platformConfirm("Soru", "2"));
+    await safety("Birinci durdurma");
+    await safety("İkinci durdurma");
+    const seen: unknown[] = [];
+    while (title()) { seen.push(title()); await close(); }
+    expect(seen).toEqual(["Birinci durdurma", "İkinci durdurma", "Parametreler uygulandı", "Soru"]);
+  });
+
+  it("KARŞIT SIRA: uyarı açıkken gelen soru uyarının yerini almaz", async () => {
+    await open();
+    await safety("Durdurma");
+    await ask(() => platformConfirm("Soru", "2"));
+    expect(title()).toBe("Durdurma");
+    await close();
+    expect(title()).toBe("Soru");
+  });
+});
+
+describe("KRİTİK (YENİ-A16): süren sürüşe dayanan soru, dayanağı kalkınca VAZGEÇİLMİŞ sayılır", () => {
+  const title = () => screen.queryByTestId("onay-penceresi-baslik")?.props.children;
+  const askExit = () => ask(() => guard("Profil değiştirmek"));
+  const latch = (aktif: boolean, running = false) => act(async () => {
+    mockWs.onMessage?.({ type: "snapshot", data: {
+      stm: "online", gateway: "online", mqtt: "devre_disi", activeTreatment: { isActive: false, mode: "Sistem Hazır" }, estopMandali: { aktif },
+      coils: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, connected: true, running })), notifications: [],
+    } });
+  });
+
+  it("ACİL DURDUR'a basılınca soru HEMEN kalkar (yanıt beklenmez), arkasındaki iş yapılmaz; STOP bir kez gider", async () => {
+    await open();
+    await coil(true);
+    const { answer } = await askExit();
+    expect(title()).toBe(i18n.t("guvenlik.teardown.seansSuruyor"));
+    mockStop.mockReturnValueOnce(new Promise(() => undefined));
+    await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+    expect(title()).toBeUndefined();
+    await expect(answer).resolves.toBe(false);
+    expect(mockStop).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, () => Promise<void>]>([
+    ["mandal başka yerden takılınca (bobinler henüz sürüyor görünse de)", () => latch(true, true)],
+    ["sürüş kendiliğinden bitince", () => coil(false)],
+  ])("%s de kalkar", async (_n, change) => {
+    await open();
+    await coil(true);
+    const { answer } = await askExit();
+    await change();
+    expect(title()).toBeUndefined();
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it("KARŞIT: sürüş sürerken gelen canlı veri soruyu kapatmaz; kilit takılıyken sorulan soru da durur", async () => {
+    await open();
+    await latch(true, true);
+    const { answer } = await askExit();
+    await latch(true, true);
+    await coil(true);
+    expect(title()).toBe(i18n.t("guvenlik.teardown.seansSuruyor"));
+    await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it("KARŞIT: sürüşle ilgisi olmayan soru ACİL DURDUR'da da, sürüş bitince de yerinde durur ve yanıtlanır", async () => {
+    await open();
+    await coil(true);
+    const { answer } = await ask(() => platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }));
+    await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+    await latch(true);
+    expect(title()).toBe("Ayarı sil");
+    await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
+    await expect(answer).resolves.toBe(true);
+  });
+
+  it("arkada sırada bekleyen soru da kalkar", async () => {
+    await open();
+    await coil(true);
+    await ask(() => platformConfirm("Ayarı sil", "Silinsin mi?", "Sil"));
+    const { answer } = await askExit();
+    await coil(false);
+    await expect(answer).resolves.toBe(false);
+    await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
+    expect(title()).toBeUndefined();
+  });
 });
 
 it("ikinci yolu olan soru: üç düğme sırayla, ikincisi kendi işini çağırır ve onaylamış sayılmaz", async () => {

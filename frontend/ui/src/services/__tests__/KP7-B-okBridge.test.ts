@@ -3,11 +3,15 @@
  * patlarsa `null` döner → çağıran ESKİ yerli pencereye düşer; onay sorusu hiçbir durumda sessizce "evet" sayılmaz. İşleyici çalışırsa
  * kullanıcının yanıtının sözü AYNEN döner.
  */
+import { Platform } from "react-native";
 import { setOnayIsleyici, uygulamaIciOnay, type OnayIstegi } from "@/services/okBridge";
 
 const ISTEK: OnayIstegi = { baslik: "Kaydı sil", govde: "Bu kayıt silinsin mi?", tur: "onay" };
 
-afterEach(() => setOnayIsleyici(null));
+/** Pencere web'de ve Android uygulamasındadır; iOS'ta her zaman null (`ApprovalDialog.GK6.phoneApp`). */
+const os = Platform.OS;
+beforeEach(() => { Platform.OS = "android"; });
+afterEach(() => { Platform.OS = os; setOnayIsleyici(null); });
 
 test("işleyici yokken null; işleyici eşzamanlı patlarsa null (yerli pencereye düşülür); çalışırsa yanıtın sözü döner", async () => {
   expect(uygulamaIciOnay(ISTEK)).toBeNull();

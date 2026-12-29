@@ -88,12 +88,12 @@ describe("TD3 — kart STOP'u reddetti → eylem metni", () => {
   it("KRİTİK: kartReddetti → KART_RED başlık ve gövde", async () => {
     mockSonuc = { confirmed: false, kartReddetti: true };
     await bas();
-    expect(platformAlert).toHaveBeenCalledWith(KART_RED_TITLE, KART_RED_BODY);
+    expect(platformAlert).toHaveBeenCalledWith(KART_RED_TITLE, KART_RED_BODY, { guvenlik: true });
   });
 
   it("KARŞIT: yalnız teyitsiz (kart reddi yok) → ortak metin", async () => {
     mockSonuc = { confirmed: false, kartReddetti: false };
     await bas();
-    expect(platformAlert).toHaveBeenCalledWith(UNCONFIRMED_TITLE, UNCONFIRMED_BODY);
+    expect(platformAlert).toHaveBeenCalledWith(UNCONFIRMED_TITLE, UNCONFIRMED_BODY, { guvenlik: true });
   });
 });

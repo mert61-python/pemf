@@ -292,6 +292,9 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
    *  bileşende mevcut memoizasyonu koruyamadığı için hata veriyordu — sade fonksiyon yeterli.)
    */
   const handleLogout = async () => {
+    // YENİ-A16: menü sorudan ÖNCE kapanır (`profilSec` gibi) — ACİL DURDUR soruyu kaldırınca kilit kutusu menünün perdesi altında kalmasın.
+    setProfileMenuOpen(false);
+    setShowMore(false);
     const ok = await guardTeardown(t("kabuk.cikis.eylemAdi"), {
       confirmWhenIdle: hesapSayisi > 1
         ? {
@@ -306,10 +309,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             confirmLabel: t("kabuk.cikis.etiket"),
           },
     });
-    if (!ok) return;
-    setProfileMenuOpen(false);
-    setShowMore(false);
-    logout();
+    if (ok) logout();
   };
 
   /** BG84 (Y777 (4)): seans sürerken profil değişimi çıkışla AYNI soruyu sorar — ekran değişince seansın kartı ve durdurma düğmesi gözden kaybolur. */

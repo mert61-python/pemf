@@ -324,7 +324,8 @@ export function useSessionControl(): SessionControlResult {
       if (teyitsizHttp === null && (!res || res.status === "error")) {
         platformAlert(
           t("kontrol.ekran.durdurmaOnaylanamadi"),
-          t("seans.denetim.sunucuyaUlasilamadi")
+          t("seans.denetim.sunucuyaUlasilamadi"),
+          { guvenlik: true }
         );
         return false;
       }
@@ -347,7 +348,8 @@ export function useSessionControl(): SessionControlResult {
           t("kontrol.ekran.durdurmaOnaylanamadi"),
           tumu
             ? t("seans.denetim.stopDogrulanamadiTum")
-            : t("seans.denetim.stopDogrulanamadi", { liste: teyitsiz.join(", ") })
+            : t("seans.denetim.stopDogrulanamadi", { liste: teyitsiz.join(", ") }),
+          { guvenlik: true }
         );
       }
       stopTimer();
@@ -466,7 +468,8 @@ export function useSessionControl(): SessionControlResult {
       // TD3: kart STOP'u reddettiyse eylem metni (gücü kes / USB'yi çıkar).
       platformAlert(
         kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedBaslik") : kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"),
-        kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedGovde") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde")
+        kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedGovde") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde"),
+        { guvenlik: true }
       );
     } else {
       emitToast(kritikMetin("guvenlik.acilDurdur.durduruldu"), "success");

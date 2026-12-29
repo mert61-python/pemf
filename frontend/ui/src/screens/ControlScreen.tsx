@@ -762,7 +762,7 @@ export function ControlScreen() {
       const sonuc = kartRedleri.length > 0 && isActive
         ? [t("guvenlik.mandal.baslik"), t("guvenlik.mandal.onceSifirla")]
         : [t("kontrol.ekran.guncellenemediGovde")];
-      platformAlert(t("kontrol.ekran.guncellenemedi"), [...kartRedleri, ...sonuc].join("\n"));
+      platformAlert(t("kontrol.ekran.guncellenemedi"), [...kartRedleri, ...sonuc].join("\n"), { guvenlik: true });
       return;
     }
     // KT1d: durdurulan bobinler — satırı "stopped" olan (kimliği yoksa sıradan: sunucu satırları istek sırasıyla döner) ya da
@@ -884,6 +884,7 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.durdurmaOnaylanamadi"),
         t("kontrol.ekran.durdurmaOnaylanamadiGovde"),
+        { guvenlik: true },
       );
     }
     } finally {

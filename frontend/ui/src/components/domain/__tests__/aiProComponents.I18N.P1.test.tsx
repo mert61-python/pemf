@@ -213,6 +213,7 @@ describe("AiProPanel — kedi hattı", () => {
     expect(platformAlert).toHaveBeenLastCalledWith(
       "Durdurulamadı",
       "Otonom seans durdurma komutu sunucuya ulaşmadı. Bağlantıyı kontrol edip tekrar deneyin; sorun sürerse ACİL DURDUR kullanın.",
+      { guvenlik: true },
     );
     const trCagri = (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/pro/stop").map((c) => JSON.stringify(c.slice(1)));
     u.unmount();
@@ -229,6 +230,7 @@ describe("AiProPanel — kedi hattı", () => {
     expect(platformAlert).toHaveBeenLastCalledWith(
       "Could not be stopped",
       "The autonomous session stop command did not reach the server. Check the connection and try again; if the problem continues, use EMERGENCY STOP.",
+      { guvenlik: true },
     );
     const enCagri = (apiPost as jest.Mock).mock.calls.filter((c) => c[0] === "/ai/pro/stop").map((c) => JSON.stringify(c.slice(1)));
     expect(enCagri).toEqual(trCagri); // veriye giden gövde: EN iken TR ile bayt bayt aynı

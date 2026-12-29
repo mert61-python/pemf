@@ -117,3 +117,25 @@ it("KRİTİK MT1: `coils` içinde boş öğe kapıyı ÇÖKERTMEZ — çalışan
   expect(mockConfirm.mock.calls[0][1]).toContain("1 bobin ÇALIŞIYOR");
   expect(mockStop).toHaveBeenCalledTimes(1);
 });
+
+describe("KRİTİK (GK6 YENİ-A16 · H4-D.4): pencerenin sorulara nasıl davranacağını kapı açıkça söyler", () => {
+  it("süren seans sorusu sürüşe bağlıdır; durma doğrulanamayınca çıkan uyarı güvenlik uyarısıdır", async () => {
+    mockSnap.activeTreatment.isActive = true;
+    mockConfirm.mockResolvedValue(true);
+    mockStop.mockResolvedValue({ confirmed: false, kartReddetti: false });
+
+    await run();
+    expect(mockConfirm.mock.calls.map((c) => c[3])).toEqual([{ seansaBagli: true }]);
+    expect(mockAlert.mock.calls.map((c) => c[2])).toEqual([{ guvenlik: true }]);
+  });
+
+  it("belirsizken sorulan soru da sürüşe bağlıdır; kart bağlı değilken gelen «yine de çık» DEĞİL (kendiliğinden kapansa çıkılamazdı)", async () => {
+    mockBelirsiz = true;
+    mockSnap.stm = "offline";
+    mockConfirm.mockResolvedValue(true);
+    mockStop.mockResolvedValue({ confirmed: false, kartReddetti: false });
+
+    await expect(run()).resolves.toBe(true);
+    expect(mockConfirm.mock.calls.map((c) => c[3])).toEqual([{ seansaBagli: true }, undefined]);
+  });
+});

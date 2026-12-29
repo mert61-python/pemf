@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, rf, rs, spacing, touch } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { platformAlert } from "@/services/apiClient";
+import { seansSorulariniKapat } from "@/services/okBridge";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { emitToast } from "@/services/toastBridge";
 import { estopTeyitsizMi, yerelTeyitsizDuyur } from "@/services/estopReasons";
@@ -133,15 +134,17 @@ export function GlobalEmergencyStop({
     // görsel geri bildirim içindir, dokunuşu engellemez.
     setBusy(true);
     emitToast(kritikMetin("guvenlik.acilDurdur.gonderiliyor"), "info");
-    const { confirmed, kartReddetti, calisiyordu } = await performEmergencyStop();
+    const stop = performEmergencyStop();
+    seansSorulariniKapat(); // YENİ-A16: STOP yola çıktıktan sonra; «7 bobin çalışıyor, durdur ve devam et» sorusu ekranda kalmaz
+    const { confirmed, kartReddetti, calisiyordu } = await stop;
     setBusy(false);
     setYerelTeyitsiz(!confirmed && calisiyordu !== false); // Y227: kendi basışında da aynı kural
     if (confirmed) emitToast(kritikMetin("guvenlik.acilDurdur.durduruldu"), "success");
     else {
       // TD3: kart STOP'u reddettiyse eylem: gücü kes / USB'yi çıkar.
       if (kartReddetti)
-        platformAlert(kritikMetin("guvenlik.acilDurdur.kartRedBaslik"), kritikMetin("guvenlik.acilDurdur.kartRedGovde"));
-      else platformAlert(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), kritikMetin("guvenlik.acilDurdur.teyitsizGovde"));
+        platformAlert(kritikMetin("guvenlik.acilDurdur.kartRedBaslik"), kritikMetin("guvenlik.acilDurdur.kartRedGovde"), { guvenlik: true });
+      else platformAlert(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), { guvenlik: true });
     }
   };
 

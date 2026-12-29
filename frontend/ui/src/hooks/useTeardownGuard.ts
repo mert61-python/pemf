@@ -88,14 +88,16 @@ export function useTeardownGuard() {
         ? await platformConfirm(
             t("guvenlik.teardown.calisiyorOlabilir"),
             t("guvenlik.teardown.belirsizGovde", { eylem: actionLabel }),
-            t("guvenlik.teardown.durdurVeDevam")
+            t("guvenlik.teardown.durdurVeDevam"),
+            { seansaBagli: true }
           )
         : await platformConfirm(
             t("guvenlik.teardown.seansSuruyor"),
             running > 0
               ? t("guvenlik.teardown.calisiyorGovde", { count: running, eylem: actionLabel })
               : t("guvenlik.teardown.seansVarGovde", { eylem: actionLabel }),
-            t("guvenlik.teardown.durdurVeDevam")
+            t("guvenlik.teardown.durdurVeDevam"),
+            { seansaBagli: true }
           );
       if (!ok) return false;
 
@@ -118,7 +120,8 @@ export function useTeardownGuard() {
           kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedBaslik") : kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"),
           t("guvenlik.teardown.iptalGovde", {
             neden: kartReddetti ? kritikMetin("guvenlik.acilDurdur.kartRedGovde") : kritikMetin("guvenlik.acilDurdur.teyitsizGovde"),
-          })
+          }),
+          { guvenlik: true }
         );
         return false;
       }

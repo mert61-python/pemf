@@ -28,9 +28,11 @@ jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: mockSnap, connectionQuality: "live", unreadCount: 0, reconnect: jest.fn(), wsConnected: true, donanimBelirsiz: false }),
 }));
 jest.mock("@/context/AppNavContext", () => ({ useAppNav: () => ({ navigateTo: jest.fn(), setSelectedPatient: jest.fn() }) }));
-jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: jest.fn() }) }));
+const mockSetMode = jest.fn();
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", setUserMode: mockSetMode }) }));
+const mockLogout = jest.fn();
 jest.mock("@/context/AuthContext", () => ({
-  useAuth: () => ({ logout: jest.fn(), session: { email: "a@b.com" }, hesaplar: ["a@b.com"], hesabaGec: jest.fn(), hesaptanCik: jest.fn(), hesapEkle: jest.fn() }),
+  useAuth: () => ({ logout: mockLogout, session: { email: "a@b.com" }, hesaplar: ["a@b.com"], hesabaGec: jest.fn(), hesaptanCik: jest.fn(), hesapEkle: jest.fn() }),
 }));
 jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null, AUTO_LOCK_MS: 600000 }));
 jest.mock("@/services/supabaseAuth", () => ({
@@ -53,6 +55,7 @@ import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { platformAlert, platformConfirm } from "@/services/apiClient";
+import { kritikMetin } from "@/i18n/critical";
 import type { RouteKey } from "@/types/domain";
 import { Sahne } from "../../../context/__tests__/operatorRig";
 import { sahteMasaustu, sahteRay, sahteTelefon } from "../../../hooks/__tests__/responsiveMock";
@@ -96,7 +99,7 @@ function App({ route }: { route: RouteKey }) {
     </ToastProvider>
   );
 }
-beforeEach(() => { s = new Sahne(); mockStop.mockClear(); mockSnap = DRIVING; });
+beforeEach(() => { s = new Sahne(); mockStop.mockClear(); mockSetMode.mockClear(); mockLogout.mockClear(); mockSnap = DRIVING; });
 afterEach(async () => { await s.sok(); });
 
 const bars = () => Array.from(document.querySelectorAll<HTMLElement>('[data-testid="acil-durdur-cubugu"]'));
@@ -112,6 +115,10 @@ function layer(el: Element): [number, number] {
   return [z, Array.from(document.body.children).indexOf(top)];
 }
 const windows = () => Array.from(document.querySelectorAll('[aria-modal="true"]'));
+/** Kapanan pencerenin çıkış canlandırması biter (jsdom kendiliğinden bitirmez). */
+const closed = () => act(async () => {
+  for (const w of windows()) for (let n = w.parentElement; n && n !== document.body; n = n.parentElement) n.dispatchEvent(new Event("animationend", { bubbles: true }));
+});
 /** Pencere açıkken ACİL DURDUR TEK, her pencerenin üstünde ve basınca STOP gider. */
 async function stopWorksOver() {
   expect(windows().length).toBeGreaterThan(0);
@@ -157,6 +164,38 @@ describe.each(SCREENS)("KRİTİK (Y221) · %s", (name, size) => {
     await act(async () => setDialog(null));
     await s.bosalt();
     expect(bars()).toHaveLength(before);
+  });
+
+  it("KRİTİK (H4-D.4): soru açıkken durma doğrulanamazsa «gücü kesin» uyarısı hemen görünür; kapanınca soru yanıtsız durur", async () => {
+    await s.ciz(<App route="control" />);
+    const asked: { answer?: Promise<boolean> } = {};
+    await act(async () => { asked.answer = platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }); });
+    const title = () => document.querySelector('[data-testid="onay-penceresi-baslik"]')?.textContent;
+    mockStop.mockResolvedValueOnce({ confirmed: false });
+    await stopWorksOver();
+    expect(title()).toBe(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"));
+    await s.metneTikla(i18n.t("ortak.kapat"));
+    expect(title()).toBe("Ayarı sil");
+    await s.metneTikla(i18n.t("ortak.iptal"));
+    await expect(asked.answer).resolves.toBe(false);
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ["profil değiştirme", () => s.metneTikla(i18n.t("kabuk.mod.evcilSahibi"))],
+    ["çıkış", () => s.tikla(i18n.t("kabuk.cikis.etiket"))],
+  ])("KRİTİK (YENİ-A16): %s sorusu açıkken ACİL DURDUR → soru ve menü kalkar, iş yapılmaz, kilit kutusu perdesiz görünür", async (_n, choose) => {
+    await s.ciz(<App route="control" />);
+    await s.tikla(i18n.t("kabuk.profil.degistirEtiketi"));
+    await choose();
+    expect(document.querySelector('[data-testid="onay-penceresi-baslik"]')?.textContent).toBe(i18n.t("guvenlik.teardown.seansSuruyor"));
+    await act(async () => bars()[0].click());
+    await act(async () => setSnap({ ...IDLE, estopMandali: { aktif: true, sebep: "UI" } }));
+    await closed();
+    expect(windows()).toEqual([]);
+    expect(document.body.textContent).toContain(i18n.t("guvenlik.mandal.baslik"));
+    expect(mockSetMode).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockStop).toHaveBeenCalledTimes(1);
   });
 
   it("KRİTİK SIRA: pencere açıkken SONRADAN başlayan seansta da çubuk gelir", async () => {

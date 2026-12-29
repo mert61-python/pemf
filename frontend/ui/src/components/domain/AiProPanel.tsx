@@ -1353,7 +1353,7 @@ export function AiProPanel({
       setRunning(false);
       setMobileResult(null);
     } else {
-      platformAlert(i18n.t("ai.pro.uyari.durdurulamadi"), i18n.t("ai.pro.uyari.durdurulamadiGovde"));
+      platformAlert(i18n.t("ai.pro.uyari.durdurulamadi"), i18n.t("ai.pro.uyari.durdurulamadiGovde"), { guvenlik: true });
     }
     setBusy(false);
   }, []);

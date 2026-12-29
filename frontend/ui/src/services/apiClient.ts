@@ -22,9 +22,10 @@ export {
 } from "@/services/plainHttpGate";
 
 /** Uyarı UYGULAMA İÇİ pencerede (`okBridge`): web'de tarayıcı yerlisinin "127.0.0.1:8000 şunu diyor:" başlığı yok (YH-A4), telefonda
- *  sistem penceresi ACİL DURDUR'u kapatmaz (GK6 YENİ-A10). Sağlayıcı takılı değilse window.alert / Alert.alert'e düşer. */
-export function platformAlert(title: string, message: string) {
-  if (uygulamaIciOnay({ baslik: title, govde: message, tur: "uyari" })) return;
+ *  sistem penceresi ACİL DURDUR'u kapatmaz (GK6 YENİ-A10). Sağlayıcı takılı değilse window.alert / Alert.alert'e düşer.
+ *  `guvenlik`: bobinlerin hâlâ sürüyor olabileceğini söyleyen uyarı — açık bir sorunun arkasında beklemez, önüne çıkar (H4-D.4). */
+export function platformAlert(title: string, message: string, secenek: { guvenlik?: boolean } = {}) {
+  if (uygulamaIciOnay({ baslik: title, govde: message, tur: "uyari", ...secenek })) return;
   if (Platform.OS === "web") {
     if (typeof window !== "undefined") window.alert(`${title}\n${message}`);
   } else {
@@ -32,20 +33,21 @@ export function platformAlert(title: string, message: string) {
   }
 }
 
-/** `tehlikeli` (TG 3): geri alınamaz silme / maskeleme — onay düğmesi kırmızı çizilir. */
-export interface OnaySecenekleri { tehlikeli?: boolean }
+/** `tehlikeli` (TG 3): geri alınamaz silme / maskeleme — onay düğmesi kırmızı çizilir. `seansaBagli`: `okBridge.OnayIstegi`. */
+export interface OnaySecenekleri { tehlikeli?: boolean; seansaBagli?: boolean }
 
 /** Web-güvenli onay diyaloğu. INC-A-69 (1): onay yalnız SORULDUĞU kipte geçerlidir — pencere açıkken tanıtım açıldı / kapandıysa yanıt
  *  ne olursa olsun `false` (yerli Alert dışarıdan kapatılamaz; örnek ekranın "Tümünü Sil" onayı gerçek hastaları silerdi). */
 export async function platformConfirm(title: string, message: string, confirmLabel: string = i18n.t("ortak.onayla"), secenek: OnaySecenekleri = {}): Promise<boolean> {
   const nesil = tanitimGecidiNesli();
-  return (await onaySor(title, message, confirmLabel, secenek.tehlikeli === true)) && nesil === tanitimGecidiNesli();
+  return (await onaySor(title, message, confirmLabel, secenek)) && nesil === tanitimGecidiNesli();
 }
 
 /** Önce UYGULAMA İÇİ pencere (İptal / Esc / geri tuşu → false; `platformAlert` ile aynı neden); sağlayıcı takılı değilse window.confirm /
  *  Alert.alert'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
-function onaySor(title: string, message: string, confirmLabel: string, tehlikeli: boolean): Promise<boolean> {
-  const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", tehlikeli });
+function onaySor(title: string, message: string, confirmLabel: string, secenek: OnaySecenekleri): Promise<boolean> {
+  const tehlikeli = secenek.tehlikeli === true;
+  const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", ...secenek, tehlikeli });
   if (icte) return icte;
   if (Platform.OS === "web") {
     return Promise.resolve(typeof window !== "undefined" ? window.confirm(`${title}\n\n${message}`) : false);
@@ -178,7 +180,7 @@ async function durdurmayiGercegeDeYolla(path: string, body: unknown): Promise<vo
   if (Date.now() - sonTeyitsizUyari < REQUEST_TIMEOUT_MS) return;
   sonTeyitsizUyari = Date.now();
   platformAlert(i18n.t("kontrol.ekran.durdurmaOnaylanamadi"),
-    yanitGeldi ? i18n.t("kontrol.ekran.durdurmaOnaylanamadiGovde") : i18n.t("seans.denetim.sunucuyaUlasilamadi"));
+    yanitGeldi ? i18n.t("kontrol.ekran.durdurmaOnaylanamadiGovde") : i18n.t("seans.denetim.sunucuyaUlasilamadi"), { guvenlik: true });
 }
 
 /** AI çıkarım uçları için zaman aşımı — ilk çağrıdaki model yükleme + JIT derlemesini kapsar. */

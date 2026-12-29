@@ -54,6 +54,7 @@ it("Türkçe (bayrak kapalı): göç öncesiyle AYNI etiket / erişim adı; teyi
   expect(mockAlert).toHaveBeenCalledWith(
     "⚠️ ACİL DURDURMA DOĞRULANAMADI",
     "Donanımın durduğu teyit edilemedi. Bobinler hâlâ çalışıyor olabilir — cihazı fiziksel güç düğmesinden kapatın.",
+    { guvenlik: true },
   );
 });
 
