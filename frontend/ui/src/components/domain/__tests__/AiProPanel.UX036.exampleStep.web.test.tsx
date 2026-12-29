@@ -48,6 +48,7 @@ jest.mock("@/components/domain/CabinCalibrationCard", () => ({ CabinCalibrationC
 
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
+import { StyleSheet } from "react-native";
 
 import { AiProPanel } from "../AiProPanel";
 
@@ -104,4 +105,13 @@ it("KARŞIT UX-036: örnek seçiliyken satır YOK ve soru yok; kedi ekranında s
   u.unmount();
   const k = await ciz(<AiProPanel patientName="" />);
   expect(k.queryByTestId("aipro-ornek-adimi")).toBeNull();
+});
+
+it("KRİTİK GK6 YENİ-10: iki düğmenin satırı kutudan geniş olamaz; sığmayan 'Örneksiz devam et' alta iner (320 px'te ekrandan taşıyordu)", async () => {
+  const u = await ciz(<AiProPanel patientName="" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
+  type Dugum = { props: { style?: unknown }; parent: Dugum | null };
+  let row: Dugum | null = u.getByTestId("aipro-orneksiz-devam") as unknown as Dugum;
+  const style = (n: Dugum) => (StyleSheet.flatten(n.props.style as never) ?? {}) as { flexWrap?: string; maxWidth?: string };
+  while (row && style(row).flexWrap !== "wrap") row = row.parent;
+  expect(style(row!).maxWidth).toBe("100%");
 });

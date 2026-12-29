@@ -7,6 +7,8 @@
  */
 const mockEmit = jest.fn((..._a: unknown[]) => true);
 jest.mock("@/services/toastBridge", () => ({ emitToast: (...a: unknown[]) => mockEmit(...a) }));
+const mockAnnounce = jest.fn();
+jest.mock("@/utils/announce", () => ({ announce: (...a: unknown[]) => mockAnnounce(...a) }));
 let mockAktif = false;
 let mockDurduruluyor = false;
 let mockBagli = true;
@@ -61,7 +63,11 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
 
+const windowSize = (width: number, height: number) =>
+  jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
+
 beforeEach(() => {
+  windowSize(1440, 900); // telefonda ileti çizilmez (GK6 YENİ-9 bölümü)
   mockAktif = false;
   mockDurduruluyor = false;
   mockBagli = true;
@@ -69,6 +75,7 @@ beforeEach(() => {
   mockHasta = { id: "h1", name: "Pamuk" };
   mockSnap.patient = null;
   mockEmit.mockClear();
+  mockAnnounce.mockClear();
   mockStart.mockClear().mockResolvedValue(true);
   mockStop.mockClear();
 });
@@ -258,5 +265,49 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     const u = render(<ControlScreen />);
     await act(async () => {});
     expect(u.queryByTestId("kontrol-seans-suruyor")).toBeNull();
+  });
+});
+
+describe("GK6 YENİ-9 — telefonda 'seans başladı' balonu seans kartının Durdur / ACİL DURDUR düğmelerine binmez", () => {
+  const MESSAGE = "Pamuk için seans başladı · 30 dk";
+  const start = async () => {
+    const u = render(<ControlScreen />);
+    await act(async () => {});
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
+    return u;
+  };
+
+  it.each([["dik", 390, 844], ["yan", 844, 390]])("KRİTİK: %s telefonda kart ekrandayken balon çizilmez, ekran okuyucuya söylenir", async (_ad, w, h) => {
+    windowSize(w, h);
+    await start();
+    expect(mockStart).toHaveBeenCalledTimes(1);
+    expect(mockAnnounce.mock.calls).toEqual([[MESSAGE]]);
+    expect(mockEmit).not.toHaveBeenCalled();
+  });
+
+  it("KRİTİK SIRA: yanıt gelmeden ekrandan çıkıldıysa kart görünmez → balon öteki ekranda çizilir", async () => {
+    windowSize(390, 844);
+    let reply!: (ok: boolean) => void;
+    mockStart.mockImplementation(() => new Promise<boolean>((resolve) => { reply = resolve; }));
+    const u = await start();
+    u.unmount();
+    await act(async () => { reply(true); });
+    expect(mockEmit.mock.calls).toEqual([[MESSAGE, "success"]]);
+    expect(mockAnnounce).not.toHaveBeenCalled();
+  });
+
+  it("KARŞIT: bilgisayarda balon aynen çizilir", async () => {
+    windowSize(1440, 900);
+    await start();
+    expect(mockEmit.mock.calls).toEqual([[MESSAGE, "success"]]);
+    expect(mockAnnounce).not.toHaveBeenCalled();
+  });
+
+  it("KARŞIT: telefonda başlatılamadıysa hiçbiri olmaz", async () => {
+    windowSize(390, 844);
+    mockStart.mockResolvedValue(false);
+    await start();
+    expect([mockAnnounce.mock.calls, mockEmit.mock.calls]).toEqual([[], []]);
   });
 });

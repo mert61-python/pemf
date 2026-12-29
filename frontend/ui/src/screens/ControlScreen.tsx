@@ -31,6 +31,7 @@ import { TextField } from "@/components/ui/TextField";
 import { InfoLine } from "@/components/ui/InfoLine";
 import { sessionStopStyles } from "@/screens/sessionStopStyles";
 import { emitToast } from "@/services/toastBridge";
+import { announce } from "@/utils/announce";
 import { QuickPatient } from "@/components/domain/QuickPatient";
 import type { ActiveTreatment, BaslatmaTuru } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
@@ -166,6 +167,11 @@ export function ControlScreen() {
   // sürerken benimsenmez (geç gelen tik durdurulan seansı geri getirmesin). Durdur / ACİL DURDUR yolları AYNI. Kural Ana Ekran'la ORTAK.
   // INC-B-38 (1): `baslatilanAd` = bu ekrandan başlatılan seansın hayvanı (canlı durum gelene dek seansın adı budur, aşağıda).
   const [baslatilanAd, setBaslatilanAd] = useState("");
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => { closed.current = true; };
+  }, []);
   const canliHastaAdi = snapshot.patient?.name || "";
   const seansiBenimse = useCallback((ws: ActiveTreatment) => {
     setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
@@ -502,7 +508,11 @@ export function ControlScreen() {
     setBaslatilanAd(patientName);
     // INC-B-46 (4): yanıt beklenirken ekrandan çıkıldıysa seansın başladığını bu ekran görmez → "yüklendi — BAŞLAMADI" bellekten burada silinir.
     kontrolHafizasinaYaz(kontrolHafizasi, "yuklenenAyar", null);
-    emitToast(t("kontrol.ekran.seansBasladi", { ad: patientName, dk }), "success");
+    const message = t("kontrol.ekran.seansBasladi", { ad: patientName, dk });
+    // GK6 YENİ-9: telefonda ileti seans kartındaki Durdur / ACİL DURDUR'un üstüne biniyordu. Kart ekrandayken başladığını o gösterir, ileti
+    // yalnız ekran okuyucuya söylenir. Yanıt beklenirken ekrandan çıkıldıysa kart görünmez → ileti öteki ekranda çizilir.
+    if (design.phone && !closed.current) announce(message);
+    else emitToast(message, "success");
   };
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.

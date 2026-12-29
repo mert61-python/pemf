@@ -2484,7 +2484,8 @@ const createStyles = (d: Design) =>
     warnText: { color: colors.warn },
     icon: { width: d.control.icon },
     smallIcon: { width: d.type.small + 3 },
-    buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm },
+    // `maxWidth`: uyarı kutusunda satır daralmıyordu; 320 px'te ikinci düğme alta inmek yerine ekrandan taşıyordu (GK6 YENİ-10).
+    buttons: { flexDirection: "row", flexWrap: "wrap", gap: d.space.sm, maxWidth: "100%" },
     statusBox: { flex: 1, minWidth: 0 },
     statusRow: { flexDirection: "row" },
     status: { color: colors.textSecondary, fontSize: d.type.small, textAlign: d.phone ? "left" : "right" },
