@@ -71,7 +71,13 @@ export function petriOzeti(r: ArastirmaSonucu) {
   return { ...sayilar, kontrolYanlis, baslik };
 }
 
-export const fantomBasligi = (r: ArastirmaSonucu): string => (r.n_tumor ? i18n.t("ai.fantom.odak.baslik", { count: r.n_tumor }) : i18n.t("ai.fantom.odak.yok"));
+/** Kabin karesinde fantom kalınlığı girilmemiş: fantomun dışındaki yerler de odak sayılabilir → tespit için kesin konuşulmaz (sahip kararı Y789).
+ *  Sunucu bu nedeni yalnız kalibrasyonu yapılmış kabin kamerasının karesinde yazar; dosyadan fotoğrafta yoktur. */
+export const fantomKalinligiEksik = (kapi?: PemfKapisi | null): boolean => Array.isArray(kapi?.nedenler) && kapi.nedenler.includes("fantom_ayari_yok");
+
+export const fantomBasligi = (r: ArastirmaSonucu): string =>
+  !r.n_tumor ? i18n.t("ai.fantom.odak.yok")
+    : fantomKalinligiEksik(r.pemf_kapisi) ? i18n.t("ai.fantom.odak.baslikOlasi", { count: r.n_tumor }) : i18n.t("ai.fantom.odak.baslik", { count: r.n_tumor });
 
 export const kapanmaBasligi = (r: ArastirmaSonucu): string =>
   i18n.t("ai.scratch.kapanma", { yuzde: i18n.t("ai.ortak.yuzde", { deger: r.closure?.closure_pct == null ? "—" : measureText(r.closure.closure_pct) }) });

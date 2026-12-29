@@ -160,6 +160,8 @@ describe("GK6 YENİ-B8 — araştırma kaydı sonuç ekranının başlığıyla 
     expect(ozet("kidney_rna", { predictions: [{ prediction: "Normal" }] })).toBe("KIRC işareti bulunamadı");
     expect(ozet("kidney_rna", { predictions: [{ prediction: "KIRC" }] })).toBe("1/1 örnekte KIRC işareti");
     expect([ozet("em_fantom", { n_tumor: 0 }), ozet("em_fantom", { n_tumor: 3 })]).toEqual(["Tümör odağı bulunamadı", "3 tümör odağı"]);
+    // B7 (Y789): fantom kalınlığı girilmemiş kayıtta Geçmiş ve "son analiz" kartı da ekran gibi "olası" der.
+    expect(ozet("em_fantom", { n_tumor: 3, pemf_kapisi: { nedenler: ["fantom_ayari_yok"] } })).toBe("3 olası odak");
     expect(ozet("cell_scratch", { closure: { closure_pct: 29.3 } })).toBe("Kapanma %29,3");
   });
 

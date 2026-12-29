@@ -400,6 +400,8 @@
     "konumYok": "Tümör odakları bulundu ama kabindeki konumları hesaplanamadı.",
     "nokta3": "3B koordinat: tümör merkezinin ölçek/kabin çerçevesindeki konumu.",
     "odak": {
+      "baslikOlasi_one": "{{count}} olası odak",
+      "baslikOlasi_other": "{{count}} olası odak",
       "baslik_one": "{{count}} tümör odağı",
       "baslik_other": "{{count}} tümör odağı",
       "yok": "Tümör odağı bulunamadı"
@@ -1487,8 +1489,10 @@
       "gecersiz": "PEMF girdisi geçersiz",
       "kosulsuzBaslik": "KOŞULSUZ — doğrulanmamış sonuç; atlanan engeller aşağıda uyarı olarak yazılıdır.",
       "kullanilamaz": "Sonuç bobin sürüşüne kullanılamaz (kabin konumu geçerli — nedenler aşağıda)",
+      "tespitDogrulanmadi": "Tümör tespiti: doğrulanmadı",
       "tespitGuvenilir": "Tümör tespiti: güvenilir",
-      "tespitGuvenilirDegil": "Tümör tespiti: güvenilir değil"
+      "tespitGuvenilirDegil": "Tümör tespiti: güvenilir değil",
+      "tespitKalinlikGirin": "Fantom kalınlığını girin: kalınlık bilinmeden fantomun dışındaki yerler de odak sayılabilir."
     },
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",

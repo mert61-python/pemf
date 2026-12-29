@@ -5,7 +5,7 @@
  * GPU servisi aynı metni üretir; arayüz kural UYDURMAZ, yalnız gösterir.
  *
  * Gösterilen:
- *  · hüküm — "PEMF girdisi geçerli / geçersiz", fantomda "tespit güvenilir / güvenilir değil";
+ *  · hüküm — "PEMF girdisi geçerli / geçersiz", fantomda "tespit güvenilir / doğrulanmadı / güvenilir değil";
  *  · kapı geçmezse EYLEM metinleri (ör. "PEMF değerleri geçersiz: plakanın kabindeki konumu bilinmiyor — kabine ArUco koyun
  *    ya da konumu ayarlayın."; `oblique_view` / `low_resolution` / `ring_partial` → "yeniden çekin");
  *  · laboratuvar VARSAYIMLARI (CST kutusu eksen işareti, halka çapı, A1 köşesi, kontrol kuyucuğu yoksa kanser eşikleri).
@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
+import { fantomKalinligiEksik } from "@/utils/resultHeadline";
 
 export interface PemfKapisi {
   surulebilir?: boolean;
@@ -54,6 +55,7 @@ export function PemfGateBox({
   const kosulsuz = kapi.kosulsuz === true;
   const atlanan = new Set(Array.isArray(kapi.atlanan) ? kapi.atlanan : []);
   const uyari = kosulsuz || !surulebilir;
+  const dogrulanmadi = reliable === true && fantomKalinligiEksik(kapi);
   const Simge = !surulebilir ? Ban : kosulsuz ? TriangleAlert : CircleCheck;
   return (
     <View testID="pemf-kapisi" accessibilityRole="summary" style={[s.kutu, uyari && s.kutuUyari]}>
@@ -66,10 +68,11 @@ export function PemfGateBox({
         </Text>
         {/* UX-043: tespit güvenilirliği PEMF hükmünden AYRI satırda ("geçersiz · tespit güvenilir" aynı satırda çelişkili okunuyordu). */}
         {model === "fantom" && reliable != null ? (
-          <Text testID="pemf-kapisi-tespit" style={[s.baslik, !reliable ? s.uyari : surulebilir ? s.iyi : s.ikincil]}>
-            {reliable ? t("ai.pro.kapi.tespitGuvenilir") : t("ai.pro.kapi.tespitGuvenilirDegil")}
+          <Text testID="pemf-kapisi-tespit" style={[s.baslik, !reliable || dogrulanmadi ? s.uyari : surulebilir ? s.iyi : s.ikincil]}>
+            {dogrulanmadi ? t("ai.pro.kapi.tespitDogrulanmadi") : reliable ? t("ai.pro.kapi.tespitGuvenilir") : t("ai.pro.kapi.tespitGuvenilirDegil")}
           </Text>
         ) : null}
+        {dogrulanmadi ? <Text testID="pemf-kapisi-kalinlik-girin" style={s.metin}>{t("ai.pro.kapi.tespitKalinlikGirin")}</Text> : null}
         {/* T3 · Y189: koşulsuz sonuç "geçerli" ile karışmasın — kutu bunu AYRICA söyler. */}
         {kosulsuz ? <Text testID="pemf-kapisi-kosulsuz" style={[s.baslik, s.uyari]}>{t("ai.pro.kapi.kosulsuzBaslik")}</Text> : null}
         {!surulebilir ? <Text style={s.metin}>{t("ai.pro.kapi.esasAlinmaz")}</Text> : null}
