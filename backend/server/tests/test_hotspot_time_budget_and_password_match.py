@@ -60,7 +60,8 @@ def test_total_budget_leaves_room_inside_the_backend_timeout():
 @ps51
 def test_starts_that_never_finish_stop_at_the_total_budget(m):
     m.conf_yaz("PEMF-Gateway", PAROLA)
-    m.sureleri_kisalt(WinRtBeklemeMs=900, ToplamButceMs=2000)
+    # Dolu makinede betik ilk denemeye 2 sn'de varamıyordu (0 deneme) → 8 sn. Bekleme aynı oranda: en çok 3 deneme sığar, sınır olmasa 4 olur.
+    m.sureleri_kisalt(WinRtBeklemeMs=3600, ToplamButceMs=8000)
     kayit, gunluk, ap = m.kos(
         "yok",
         ap={"ssid": "PEMF-Gateway", "parola": PAROLA, "durum": "Off"},
