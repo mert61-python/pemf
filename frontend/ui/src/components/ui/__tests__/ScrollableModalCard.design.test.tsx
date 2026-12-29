@@ -81,20 +81,15 @@ describe("Pencere · yaprak", () => {
 });
 
 describe("Seans sürerken açılan pencere", () => {
-  it("KRİTİK (Y221): `ownStop` pencerenin kendi ACİL DURDUR'unu çizer; çubuk görününce kart kısalır ve onun üstüne kayar, kaybolunca geri iner", () => {
-    render(show({ ownStop: true, altBosluk: 10 }));
+  it("KRİTİK (Y221): HER pencere kendi ACİL DURDUR'unu taşır; çubuk görününce kart kısalır ve onun üstüne kayar, kaybolunca geri iner", () => {
+    render(show());
     const before = card().maxHeight as number;
     const bottom = () => flat(screen.getByTestId("w-perde").props.style).paddingBottom;
-    expect(bottom()).toBe(10);
+    expect(bottom()).toBe(0);
     fireEvent.press(screen.getByTestId("own-stop"));
-    expect([bottom(), card().maxHeight]).toEqual([82, before - 72]);
+    expect([bottom(), card().maxHeight]).toEqual([72, before - 72]);
     fireEvent(screen.getByTestId("own-stop"), "longPress");
-    expect([bottom(), card().maxHeight]).toEqual([10, before]);
-  });
-
-  it("öteki pencere çubuk çizmez", () => {
-    render(show());
-    expect(screen.queryByTestId("own-stop")).toBeNull();
+    expect([bottom(), card().maxHeight]).toEqual([0, before]);
   });
 });
 

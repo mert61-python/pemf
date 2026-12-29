@@ -5,9 +5,9 @@
  *   <MenuPopup visible={open} onClose={close} title={t("kabuk.profil.degistir")}><MenuItem … /></MenuPopup>
  *
  * Telefon uygulamasında RN Modal ayrı penceredir ve kabuğun ACİL DURDUR'unu örter → her menü kendi çubuğunu çizer (`ModalEmergencyStop`,
- * DA-35). `stopSpace`: çubuğun içeride kapladığı yer, son satır altında kalmasın.
+ * DA-35). Çubuğun kapladığı yer menünün altında boş bırakılır, son satır altında kalmasın.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,15 +26,14 @@ export interface MenuPopupProps {
   children: ReactNode;
   /** Başlık satırının altındaki düğmeler (bildirimler). */
   actions?: ReactNode;
-  stopSpace?: number;
-  onStopHeight?: (space: number) => void;
   testID?: string;
 }
 
-export function MenuPopup({ visible, onClose, title, children, actions, stopSpace = 0, onStopHeight, testID }: MenuPopupProps) {
+export function MenuPopup({ visible, onClose, title, children, actions, testID }: MenuPopupProps) {
   const insets = useSafeAreaInsets();
   const { shellKind, width, height } = useResponsive();
   const s = useDesignStyles(createStyles);
+  const [stopSpace, setStopSpace] = useState(0);
   const sheet = shellKind === "bottom";
   const top = insets.top + s.topBar.minHeight;
   return (
@@ -50,7 +49,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, stopSpac
             !sheet && actions ? s.wideCard : null,
             sheet
               ? [s.sheet, { maxWidth: width, maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + s.topBar.paddingBottom + stopSpace }]
-              : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom },
+              : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom - stopSpace },
           ]}
         >
           <View style={s.header}>
@@ -63,7 +62,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, stopSpac
         </Pressable>
       </Pressable>
       <ModalToast />
-      <ModalEmergencyStop onHeight={onStopHeight} />
+      <ModalEmergencyStop onHeight={setStopSpace} />
     </Modal>
   );
 }

@@ -11,7 +11,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { CABIN_DIALOG_WIDTH, CabinDialogHeader, PencereAcilDurdur, usePencereSurusKorumasi } from "@/components/domain/CabinService";
+import { CABIN_DIALOG_WIDTH, CabinDialogHeader, usePencereSurusKorumasi } from "@/components/domain/CabinService";
 import { Button } from "@/components/ui/Button";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { StepBar } from "@/components/ui/StepBar";
@@ -38,9 +38,8 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const [i, setI] = useState(0);
-  // INC-B-23 (Y660): sürüş başlarsa web'de KENDİ ACİL DURDUR'u (pencerenin üstünde), native'de pencere kapanır — bkz. CabinService
+  // INC-B-23 (Y660): sürüş başlarsa web'de kabuğun ACİL DURDUR'u pencerenin üstünde, telefon uygulamasında pencere kapanır — bkz. CabinService
   const acik = usePencereSurusKorumasi(visible, onKapat);
-  const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   // her açılışta baştan (yarım kalan kurulum yeniden açılınca adımlar sırayla gezilir; yapılanın durumu adımda görünür)
   useEffect(() => {
     if (visible) setI(0);
@@ -49,57 +48,52 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
   const adim = adimlar[sinir];
   const son = sinir === adimlar.length - 1;
   return (
-    <>
-      <ScrollableModalCard
-        visible={acik && !!adim}
-        onRequestClose={onKapat}
-        // INC-B-23: perdeye dokunuş KAPATIR (yutulmuyordu — çıkış yalnız ✕ / Bitir / geri tuşuydu); çağıran durumu yeniden okur
-        onBackdropPress={onKapat}
-        maxWidth={CABIN_DIALOG_WIDTH}
-        testID="kabin-kurulum"
-        altBosluk={acilDurdurYeri}
-        accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
-        header={
-          <CabinDialogHeader
-            title={t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })} titleTestID="kabin-kurulum-adim-no"
-            hint={t("ai.kalibrasyon.kurulum.birKez")} onClose={onKapat} closeTestID="kabin-kurulum-kapat"
+    <ScrollableModalCard
+      visible={acik && !!adim}
+      onRequestClose={onKapat}
+      // INC-B-23: perdeye dokunuş KAPATIR (yutulmuyordu — çıkış yalnız ✕ / Bitir / geri tuşuydu); çağıran durumu yeniden okur
+      onBackdropPress={onKapat}
+      maxWidth={CABIN_DIALOG_WIDTH}
+      testID="kabin-kurulum"
+      accessibilityLabel={t("ai.kalibrasyon.kurulum.baslik")}
+      header={
+        <CabinDialogHeader
+          title={t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })} titleTestID="kabin-kurulum-adim-no"
+          hint={t("ai.kalibrasyon.kurulum.birKez")} onClose={onKapat} closeTestID="kabin-kurulum-kapat"
+        />
+      }
+      footer={
+        <View style={s.footer}>
+          <Button variant="secondary" size="lg" label={t("ai.kalibrasyon.kurulum.geri")} onPress={() => setI(sinir - 1)} disabled={sinir === 0} testID="kabin-kurulum-geri" />
+          {/* Adım başına ayrı düğme: art arda [İleri] basışı çift dokunuş korumasına takılıp yutulmaz. */}
+          <Button
+            key={sinir}
+            label={son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}
+            onPress={son ? onKapat : () => setI(sinir + 1)}
+            testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
           />
-        }
-        footer={
-          <View style={s.footer}>
-            <Button variant="secondary" size="lg" label={t("ai.kalibrasyon.kurulum.geri")} onPress={() => setI(sinir - 1)} disabled={sinir === 0} testID="kabin-kurulum-geri" />
-            {/* Adım başına ayrı düğme: art arda [İleri] basışı çift dokunuş korumasına takılıp yutulmaz. */}
-            <Button
-              key={sinir}
-              label={son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}
-              onPress={son ? onKapat : () => setI(sinir + 1)}
-              testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
-            />
-          </View>
-        }
-      >
-        {adim ? (
-          <View style={s.body} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
-            {/* neredeyim — INC-B-25 PUI-7 (Y660): değersiz `progressbar` rolü YOK (web'de progressbar çocukları sunumsal: adım adları ekran
-                okuyucuda okunmuyordu); çizgi "Adım n / 5" ile şimdiki adımın adını okur. */}
-            <StepBar
-              names={adimlar.map((a) => a.baslik)} current={sinir + 1} testID="kabin-kurulum-adimlar"
-              label={`${t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}: ${adim.baslik}`}
-            />
-            <Text style={s.title} accessibilityRole="header">{adim.baslik}</Text>
-            <Text style={s.hint}>{adim.aciklama}</Text>
-            {adim.durum ? (
-              <Text style={[s.status, adim.durum.iyi ? s.good : s.warn]} testID="kabin-kurulum-durum">
-                {adim.durum.metin}
-              </Text>
-            ) : null}
-            {adim.govde}
-          </View>
-        ) : null}
-      </ScrollableModalCard>
-      {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
-      <PencereAcilDurdur acik={acik} onYer={setAcilDurdurYeri} />
-    </>
+        </View>
+      }
+    >
+      {adim ? (
+        <View style={s.body} testID={`kabin-kurulum-adim-${adim.anahtar}`}>
+          {/* neredeyim — INC-B-25 PUI-7 (Y660): değersiz `progressbar` rolü YOK (web'de progressbar çocukları sunumsal: adım adları ekran
+              okuyucuda okunmuyordu); çizgi "Adım n / 5" ile şimdiki adımın adını okur. */}
+          <StepBar
+            names={adimlar.map((a) => a.baslik)} current={sinir + 1} testID="kabin-kurulum-adimlar"
+            label={`${t("ai.kalibrasyon.kurulum.adimNo", { n: sinir + 1, toplam: adimlar.length })}: ${adim.baslik}`}
+          />
+          <Text style={s.title} accessibilityRole="header">{adim.baslik}</Text>
+          <Text style={s.hint}>{adim.aciklama}</Text>
+          {adim.durum ? (
+            <Text style={[s.status, adim.durum.iyi ? s.good : s.warn]} testID="kabin-kurulum-durum">
+              {adim.durum.metin}
+            </Text>
+          ) : null}
+          {adim.govde}
+        </View>
+      ) : null}
+    </ScrollableModalCard>
   );
 }
 

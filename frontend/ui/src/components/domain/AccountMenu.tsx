@@ -9,8 +9,8 @@
  * seçilen kişi ("Hekim Değiştir (bu cihaz)"). Hesap geçişi hekim kilidini ATLATMAZ: çok kullanıcılı cihazda geçmeden ÖNCE seçili hekim
  * kilitlenir (sunucuda da), yeni hesapta yeniden seçilir.
  * ⚠️ HASTA GÜVENLİĞİ: seans sürerken / bobinler çalışırken / donanım belirsizken geçiş, ekleme ve ETKİN hesaptan çıkış KAPALI ve
- * nedeni yazılı (`hesapGecisiEngeli`, teardown koruması ile AYNI koşullar — A-59 / Y55). ACİL DURDUR bu pencerede de erişilebilir:
- * RN `Modal` kabuğun kayan düğmesini ÖRTER → pencere kendi `GlobalEmergencyStop`'unu çizer (Giriş / Karşılama ekranlarıyla aynı desen).
+ * nedeni yazılı (`hesapGecisiEngeli`, teardown koruması ile AYNI koşullar — A-59 / Y55). ACİL DURDUR bu pencerede de erişilebilir
+ * (`ModalEmergencyStop`, ortak kartta).
  * "Tüm hesaplardan çık" kabuğun MEVCUT teardown korumalı çıkışını çağırır (yeni akış yok).
  */
 import { useState } from "react";
@@ -19,7 +19,6 @@ import { Check, LogOut, Mail, User, UserPlus } from "lucide-react-native";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { ModalActions, ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useAuth } from "@/context/AuthContext";
@@ -57,7 +56,6 @@ export function AccountMenu({
   const op = useOperatorOptional();
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
-  const [stopHeight, setStopHeight] = useState(0);
   const s = useDesignStyles(createStyles);
 
   // INC-A-74 (4): öğretici tanıtımında ekrandaki kart ÖRNEKTİR — engeli gerçek kart belirler (`useTeardownGuard` ile aynı).
@@ -132,7 +130,6 @@ export function AccountMenu({
       title={t("hesap.menu.epostaHesaplariBuCihaz")}
       icon={<Mail />}
       testID="hesap-menusu"
-      altBosluk={stopHeight}
       footer={(
         <ModalActions>
           <Button variant="dangerOutline" size="lg" label={cikisEtiketi} onPress={() => { kapat(); onTumundenCik(); }} />
@@ -140,8 +137,6 @@ export function AccountMenu({
           <Button size="lg" icon={<UserPlus />} label={t("hesap.menu.hesapEkle")} onPress={() => void ekle()} disabled={!!engel || mesgul} />
         </ModalActions>
       )}
-      // Ö.4-Y8: pencere açıkken de ACİL DURDUR erişilebilir (kabuğun kayan düğmesi Modal'ın ALTINDA kalır).
-      overlay={<GlobalEmergencyStop onYukseklik={setStopHeight} />}
     >
       <Text style={s.quiet} testID="hesap-menusu-aciklama">{kip === "pet_owner"
         ? t("hesap.menu.aciklamaEvSahibi")

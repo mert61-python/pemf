@@ -41,6 +41,7 @@ import { StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { AccountMenu } from "@/components/domain/AccountMenu";
 import { hesapGecisSeansEngeli } from "@/services/accountHop";
+import { spacing } from "@/theme/tokens";
 
 const sira: string[] = [];
 const BOSTA = { coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
@@ -144,7 +145,7 @@ it("KRİTİK: ACİL DURDUR görününce kart yukarı kayar — düğmeleri çubu
   const pay = () => (StyleSheet.flatten(u.getByTestId("hesap-menusu-perde").props.style) as { paddingBottom: number }).paddingBottom;
   expect(pay()).toBe(0);
   fireEvent.press(u.getByText("ACIL-DURDUR"));
-  expect(pay()).toBe(60);
+  expect(pay()).toBe(60 + spacing.md);
 });
 
 it("KRİTİK >1 hesapta 'Tüm hesaplardan çık' etiketi gerçeği söyler ve kabuğun çıkışını çağırır; tek hesapta 'Çıkış yap'", async () => {

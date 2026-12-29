@@ -1,13 +1,11 @@
 // Author: mertaygn, cglrgrkn
 /**
  * INC-D-68 KAPI (sahip "ACİL DURDUR her zaman görünür", Y221) — RN `Modal` envanteri. Telefonda (native) her RN Modal ayrı penceredir ve
- * kabuğun kayan ACİL DURDUR'unu örter; bu hata sınıfı iki kez geldi (INC-B-23 Kabin pencereleri, INC-D-68 hasta sayfası / Seans Detayı / veri
- * taşıma). Yeni bir pencere KARAR VERİLMEDEN eklenemez: her `<Modal` / `<ScrollableModalCard` kullanımı bu tabloda —
+ * kabuğun kayan ACİL DURDUR'unu örter; bu hata sınıfı üç kez geldi (INC-B-23 Kabin pencereleri, INC-D-68 hasta sayfası / Seans Detayı / veri
+ * taşıma, GK6 YENİ-A10 soru ve uyarı). Yeni bir pencere KARAR VERİLMEDEN eklenemez: her `<Modal` / `<ScrollableModalCard` kullanımı bu tabloda —
  *   "korumali"  → sürüşte native'de çizilmez (`usePencereSurusKorumasi` / `useCloseDialogOnDrive`),
- *   "kendi"     → pencere kendi ACİL DURDUR'unu / durdurmasını çizer,
- *   gerekçe     → 2.4.2'de de olan ya da sürüşle birlikte açık kalamayan pencere (öneriler: rapor YAYIN-243-SERIT-D, G6a2).
- * Tablo yalnız KISALIR ya da "korumali"ya döner; yeni satır "korumali" / "kendi" olmalı — gerekçeli satırların kümesi aşağıda SABİT
- * (INC-D-73 (7)): yeni pencere gerekçe yazarak, korumalı pencere gerekçeye çevrilerek geçemez.
+ *   "kendi"     → pencere kendi ACİL DURDUR'unu çizer (`ModalEmergencyStop`); ortak kart çubuğu HER kullananına çizer.
+ * Üçüncü yol YOK (gerekçeyle geçen beş pencere GK6 YENİ-A10'da "kendi" oldu).
  * ⚠️ MUTANT: tablodaki korumalı pencerenin `visible`'ı ham duruma döndürülürse 2., yeni dosyaya `<Modal` eklenirse 1. vaka KIRILIR.
  */
 import fs from "fs";
@@ -17,8 +15,7 @@ const SRC = path.resolve(__dirname, "..", "..", "..");
 const PENCERE = /<(?:Modal|ScrollableModalCard)\b/g;
 const KORUMA = /\b(?:usePencereSurusKorumasi|useCloseDialogOnDrive)\(/;
 
-type Karar = "korumali" | "kendi" | { gerekce: string };
-const ESKI = "2.4.2'de de var (bu sürümde eklenmedi)";
+type Karar = "korumali" | "kendi";
 const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/PatientPage.tsx": [1, "korumali"],
   "components/domain/SessionDetailModal.tsx": [1, "korumali"],
@@ -27,11 +24,11 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/CabinSetupWizard.tsx": [1, "korumali"],
   "tutorial/ToursDialog.tsx": [1, "korumali"],
   "components/domain/AccountMenu.tsx": [1, "kendi"],
-  "components/ui/ScrollableModalCard.tsx": [1, { gerekce: "ortak kart kabuğu — kararı çağıran verir (her çağıran bu tabloda)" }],
-  "components/ui/ApprovalDialogProvider.tsx": [1, { gerekce: `onay / uyarı penceresi — yalnız web'e takılı köprü; native'de Alert · ${ESKI}` }],
-  "components/domain/AiSpecApprovalModal.tsx": [1, { gerekce: `AI Pro onay penceresi — kendi sürüşü onaydan SONRA başlar · ${ESKI}` }],
-  "components/domain/ObservationNotesModal.tsx": [1, { gerekce: `seans BİTİNCE açılır · ${ESKI}` }],
-  "components/domain/BackupPassphraseDialog.tsx": [1, { gerekce: `yalnız web akışı (veri taşıma satırı native'de çizilmez) · ${ESKI}` }],
+  "components/ui/ScrollableModalCard.tsx": [1, "kendi"],
+  "components/ui/ApprovalDialogProvider.tsx": [1, "kendi"],
+  "components/domain/AiSpecApprovalModal.tsx": [1, "kendi"],
+  "components/domain/ObservationNotesModal.tsx": [1, "kendi"],
+  "components/domain/BackupPassphraseDialog.tsx": [1, "kendi"],
   // DA-35 (K-d53): eski pencereler de sürüşte kapanır; kapanamayanlar (kopan cihaza dönüş yolu · gezinme menüleri) kendi çubuğunu çizer.
   "components/domain/DevicePairingGuide.tsx": [1, "kendi"],
   "components/domain/OperatorSwitcher.tsx": [1, "korumali"],
@@ -43,15 +40,6 @@ const KARARLAR: Record<string, [number, Karar]> = {
   "components/domain/SessionNoteDialog.tsx": [1, "kendi"],
   "components/UpgradeModal.tsx": [1, "korumali"],
 };
-
-/** Gerekçeyle geçen pencereler — bu liste YALNIZ KISALIR. */
-const GEREKCELI_SABIT = [
-  "components/domain/AiSpecApprovalModal.tsx",
-  "components/domain/BackupPassphraseDialog.tsx",
-  "components/domain/ObservationNotesModal.tsx",
-  "components/ui/ApprovalDialogProvider.tsx",
-  "components/ui/ScrollableModalCard.tsx",
-];
 
 function kaynaklar(dizin: string, cikti: string[] = []): string[] {
   for (const ad of fs.readdirSync(dizin)) {
@@ -74,11 +62,6 @@ it("KRİTİK: her RN penceresi envanterde (yeni pencere kararsız eklenemez; kal
   expect(olculen).toEqual(Object.fromEntries(Object.entries(KARARLAR).map(([k, [n]]) => [k, n])));
 });
 
-it("KRİTİK: gerekçeyle geçen pencere kümesi büyümez (yeni pencere korumalı ya da kendi ACİL DURDUR'unu çizer)", () => {
-  const gerekceli = Object.entries(KARARLAR).filter(([, [, k]]) => typeof k === "object").map(([d]) => d);
-  expect([...gerekceli].sort()).toEqual([...GEREKCELI_SABIT].sort());
-});
-
 it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d]) => d))(
   "KRİTİK: %s — pencerenin `visible`'ı koruma kancasının sonucundan",
   (d) => {
@@ -92,13 +75,17 @@ it.each(Object.entries(KARARLAR).filter(([, [, k]]) => k === "korumali").map(([d
 );
 
 it("KRİTİK: 'kendi' durdurmasını çizen dosyada HER pencerenin İÇİNDE ACİL DURDUR var (kabuğun kendi çubuğu sayılmaz)", () => {
+  let cizen = 0;
   for (const [d, [n, k]] of Object.entries(KARARLAR)) {
     if (k !== "kendi") continue;
     const pencereler = oku(d).match(/<(Modal|ScrollableModalCard)\b[\s\S]*?<\/\1>/g) ?? [];
-    // Ortak kartı kullanan pencere çubuğu ya `ownStop` ile karta çizdirir ya da `overlay` yuvasına verir: içeriğe konsa içerikle kayar, kartın altında kalır.
-    const icinde = (p: string) => (p.startsWith("<Modal") ? /<(?:GlobalEmergencyStop|ModalEmergencyStop)\b/ : /^<ScrollableModalCard\b[^>]*\sownStop\s|\boverlay=\{<GlobalEmergencyStop\b/).test(p);
-    expect([d, pencereler.length, pencereler.filter(icinde).length]).toEqual([d, n, n]);
+    expect([d, pencereler.length]).toEqual([d, n]);
+    for (const p of pencereler) {
+      // Ortak kartı kullanan pencerenin çubuğunu kart çizer. Çubuk koşulsuzdur: `{x ? <ModalEmergencyStop … /> : null}` bu kalıba uymaz.
+      if (p.startsWith("<ScrollableModalCard")) continue;
+      expect([d, /\n\s*<ModalEmergencyStop onHeight=\{\w+\} \/>\s*<\/Modal>/.test(p)]).toEqual([d, true]);
+      cizen += 1;
+    }
   }
-  // `overlay` yuvası gerçekten pencerenin (RN Modal) içinde çizilir.
-  expect(oku("components/ui/ScrollableModalCard.tsx")).toMatch(/\{overlay\}\s*<\/Modal>/);
+  expect(cizen).toBe(4); // ortak kart, eşleştirme rehberi, kabuğun menüsü, düğme menüsü
 });

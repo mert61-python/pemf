@@ -33,6 +33,7 @@ jest.mock("@/services/config", () => ({ get serviceConfig() { return mockConfig;
 
 import i18n from "i18next";
 import { downloadFileWithAuth } from "@/services/downloadFile";
+import { setOnayIsleyici, type OnayIstegi } from "@/services/okBridge";
 import { clearReportCache } from "@/services/reportCache";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -263,6 +264,18 @@ describe("DA-48 — telefonda PDF: Aç + Paylaş", () => {
     expect(mockShare).not.toHaveBeenCalled();
     expect(mockFs.deleteAsync).toHaveBeenCalledWith("/tmp/reports/Rapor.pdf", { idempotent: true });
     expect(toasts).toEqual([]);
+  });
+
+  // GK6 YENİ-A10: sistem penceresi açıkken ACİL DURDUR basılamıyordu; uygulama içi pencere varken soru orada sorulur, düğmeler aynı işi yapar.
+  it.each([["ac", true, 1, 0], ["paylas", false, 0, 1], ["kapat", false, 0, 0]] as const)("uygulama içi pencere takılıysa soru orada: %s", async (choice, open, opened, shared) => {
+    const asked: OnayIstegi[] = [];
+    setOnayIsleyici(async (q) => { asked.push(q); if (choice === "paylas") q.ikinci!.sec(); return open; });
+    await downloadFileWithAuth(url, "Rapor.pdf", toast);
+    setOnayIsleyici(null);
+    expect(mockAlert).not.toHaveBeenCalled();
+    const { baslik, govde, vazgecEtiketi, onayEtiketi, ikinci } = asked[0];
+    expect([baslik, govde, vazgecEtiketi, ikinci!.etiket, onayEtiketi]).toEqual([T("seans.indir.hazir"), "Rapor.pdf", T("ortak.kapat"), T("seans.indir.paylas"), T("seans.indir.ac")]);
+    expect([mockOpen.mock.calls.length, mockShare.mock.calls.length]).toEqual([opened, shared]);
   });
 
   it("PDF açan uygulama yoksa söylenir ve paylaşım penceresi açılır", async () => {

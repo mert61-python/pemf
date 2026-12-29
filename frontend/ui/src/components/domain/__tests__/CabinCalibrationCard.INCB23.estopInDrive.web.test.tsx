@@ -4,8 +4,8 @@
  * "ACİL DURDUR (tüm bobinler)" düğmesi görünür alanda sayıldığı için kabuk kayan ACİL DURDUR'u GİZLİYOR (`gizle=kendiDurdurmasiVar`); açık
  * Kabin servisi / Kurulum sihirbazı (RN-web Modal, body z 9999) o yapışkan düğmeyi perdenin ALTINDA bırakıyordu → pencere açıkken
  * basılabilir ACİL DURDUR yoktu.
- * SÖZLEŞME (web): pencere açıkken sürüş başlarsa pencere AÇIK kalır (sihirbaz ilerlemesi kaybolmaz) ve KENDİ ACİL DURDUR'unu çizer
- * (AccountMenu deseni; `GlobalEmergencyStop` web'de body portalı, her Modal'ın üstünde — D1.E05) → basınca STOP gider. Sürüş sürerken
+ * SÖZLEŞME (web): pencere açıkken sürüş başlarsa pencere AÇIK kalır (sihirbaz ilerlemesi kaybolmaz) ve kabuğun çubuğu gelir
+ * (`GlobalEmergencyStop` web'de body portalı, her Modal'ın üstünde — D1.E05; GK6 YENİ-A10) → basınca STOP gider. Sürüş sürerken
  * Servis'teki "Kurulum sihirbazını aç" PASİF (yeni pencere açılmaz).
  */
 jest.mock("react-native", () => {
@@ -35,7 +35,9 @@ jest.mock("@/components/domain/RunCondition", () => ({
   kabinKamerasiKullanilir: () => false,
 }));
 
+import { View } from "react-native";
 import { CabinCalibrationCard } from "@/components/domain/CabinCalibrationCard";
+import { ShellStop } from "../../ui/__tests__/shellStopRig";
 
 const ISARET = { gecerli: true, neden: null, eylem: null, gorunen: 9, toplam: 9, rmsPx: 5.1, zaman: "2026-12-23T18:00:00", sonOynama: null, kalite: null };
 const HAZIR = { var: true, gecerli: true, kaynak: "isaret", tarih: "2026-12-23T18:00:00+0300", isaret: ISARET, olculenLensTabanCm: 38.8, tabanYukseltmesiCm: 0 };
@@ -50,12 +52,12 @@ beforeEach(() => {
 });
 
 async function kart() {
-  const e = render(<CabinCalibrationCard model="petri" />);
+  const e = render(<View><CabinCalibrationCard model="petri" /><ShellStop /></View>);
   await act(async () => {});
   return e;
 }
 const yeniden = async (e: ReturnType<typeof render>) => {
-  e.rerender(<CabinCalibrationCard model="petri" />);
+  e.rerender(<View><CabinCalibrationCard model="petri" /><ShellStop /></View>);
   await act(async () => {});
 };
 
@@ -80,7 +82,7 @@ it("KRİTİK INC-B-23 (sıra, web): Servis AÇIKKEN Manuel sürüş başlarsa pe
   expect(e.getByTestId("kabin-servisi")).toBeTruthy();
 });
 
-it("KRİTİK INC-B-23 (sıra, web): kurulum sihirbazı AÇIKKEN sürüş başlarsa sihirbaz kalır ve KENDİ ACİL DURDUR'u basılabilir", async () => {
+it("KRİTİK INC-B-23 (sıra, web): kurulum sihirbazı AÇIKKEN sürüş başlarsa sihirbaz kalır ve ACİL DURDUR basılabilir", async () => {
   mockGet.mockResolvedValue(YOK);
   const e = await kart();
   fireEvent.press(e.getByTestId("kabin-kurulum-ac"));

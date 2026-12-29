@@ -6,17 +6,15 @@
  * kamera oynama geçmişi. Yeni ROTA YOK (pencere; kabin kalibrasyonu kartından açılır) · Y190: kamera SEÇİMİ Ayarlar'a girmez (AI Pro'da).
  * İçerik kartın kendisidir (durum, istekler, iletiler kartta — tek kaynak); bu bileşen yalnız pencere kabuğu: başlık, kimin işi, kapat.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { CloseButton } from "@/components/ui/CloseButton";
-import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useDesignStyles } from "@/hooks/useDesign";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
-import { useResponsive } from "@/hooks/useResponsive";
 import { estopTeyitsizMi, useYerelTeyitsiz } from "@/services/estopReasons";
 import { useModulSuruyor } from "@/services/modules";
 import type { Design } from "@/theme/design";
@@ -55,10 +53,9 @@ export function useKabinSurusu(): boolean {
 }
 
 /**
- * INC-B-23: pencere açıkken donanım sürülmeye başlarsa — WEB: pencere açık kalır (sihirbaz ilerlemesi kaybolmaz) ve KENDİ ACİL DURDUR'unu
- * çizer (AccountMenu deseni; web'de body portalı, her Modal'ın üstünde — D1.E05; kabuk telefon / ray kabuğunda kayan düğmeyi Kontrol'ün
- * yapışkan düğmesi "görünür" sanılıp gizliyor). NATIVE: RN Modal ayrı penceredir ve düğme onun İÇİNE konamaz (ortak `ScrollableModalCard`'ta
- * katman yuvası yok) → pencere KAPANIR, kabuğun / Kontrol'ün ACİL DURDUR'u görünür kalır. Dönen değer: pencere çizilsin mi.
+ * INC-B-23: pencere açıkken donanım sürülmeye başlarsa — WEB: pencere açık kalır (sihirbaz ilerlemesi kaybolmaz), kabuğun ACİL DURDUR
+ * çubuğu üstünde durur (GK6 YENİ-A10). TELEFON UYGULAMASI: RN Modal ayrı penceredir → pencere KAPANIR, kabuğun / Kontrol'ün ACİL DURDUR'u
+ * görünür kalır. Dönen değer: pencere çizilsin mi.
  */
 export function usePencereSurusKorumasi(visible: boolean, onKapat: () => void): boolean {
   const surus = useKabinSurusu();
@@ -69,43 +66,24 @@ export function usePencereSurusKorumasi(visible: boolean, onKapat: () => void): 
   return visible && !kapat;
 }
 
-/**
- * Açık pencerenin (web) kendi ACİL DURDUR'u. DA-20 (G5b3c-PUI-2): KOŞULSUZ takılır, görünürlüğüne yalnız `GlobalEmergencyStop` karar verir
- * (AccountMenu deseni) — eskiden sürüş bitince sökülüyor, teyitsiz basışın "düğme ekranda kalır" kuralı (D1.E04) onunla kayboluyordu.
- * G5b3c-PUI-4: yüksekliği pencereye bildirilir, eylem satırı altında kalmaz. Masaüstü menü kabuğunda çizilmez: kabuğun menü altındaki
- * çubuğu hiç gizlenmez ve her pencerenin üstündedir (AppShell `menuAltiCubuk`) — iki ayrı çubuk çıkıyordu.
- */
-export function PencereAcilDurdur({ acik, onYer }: { acik: boolean; onYer: (yer: number) => void }) {
-  const { shellKind, isShort } = useResponsive();
-  const d = useDesign();
-  if (!acik || !IS_WEB || shellKind === "sidebar") return null;
-  return <GlobalEmergencyStop compact={isShort} onYukseklik={(h) => onYer(h > 0 ? h + d.space.md : 0)} />;
-}
-
 /** Kabin servisi ve kurulum sihirbazının ortak genişliği: kare ve dört ölçü kutusu yan yana sığar. */
 export const CABIN_DIALOG_WIDTH = 720;
 
 export function CabinService({ visible, onKapat, children }: { visible: boolean; onKapat: () => void; children: ReactNode }) {
   const { t } = useTranslation();
   const acik = usePencereSurusKorumasi(visible, onKapat);
-  const [acilDurdurYeri, setAcilDurdurYeri] = useState(0);
   return (
-    <>
-      <ScrollableModalCard
-        visible={acik}
-        onRequestClose={onKapat}
-        onBackdropPress={onKapat}
-        maxWidth={CABIN_DIALOG_WIDTH}
-        testID="kabin-servisi"
-        altBosluk={acilDurdurYeri}
-        accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
-        header={<CabinDialogHeader title={t("ai.kalibrasyon.servis.baslik")} hint={t("ai.kalibrasyon.servis.kim")} onClose={onKapat} closeTestID="kabin-servisi-kapat" />}
-      >
-        {children}
-      </ScrollableModalCard>
-      {/* INC-B-23 (Ö.4-Y8 deseni): pencere açıkken bobin sürülüyorsa ACİL DURDUR pencerenin ÜSTÜNDE ve basılabilir */}
-      <PencereAcilDurdur acik={acik} onYer={setAcilDurdurYeri} />
-    </>
+    <ScrollableModalCard
+      visible={acik}
+      onRequestClose={onKapat}
+      onBackdropPress={onKapat}
+      maxWidth={CABIN_DIALOG_WIDTH}
+      testID="kabin-servisi"
+      accessibilityLabel={t("ai.kalibrasyon.servis.baslik")}
+      header={<CabinDialogHeader title={t("ai.kalibrasyon.servis.baslik")} hint={t("ai.kalibrasyon.servis.kim")} onClose={onKapat} closeTestID="kabin-servisi-kapat" />}
+    >
+      {children}
+    </ScrollableModalCard>
   );
 }
 

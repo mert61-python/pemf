@@ -8,9 +8,13 @@
  *
  * Servis katmanı (apiClient) React hook'u kullanamaz → `toastBridge` deseni: `ApprovalDialogProvider` takılınca
  * `setOnayIsleyici` ile kaydolur; kayıtlı değilse (takılmadan önce / sağlayıcısız jest ağacı) `uygulamaIciOnay` null döner ve
- * çağıran ESKİ yerli pencereye düşer (onay sorusu hiçbir durumda sessizce "evet" sayılmaz). Telefonda (native) DEĞİŞMEZ: orada
- * `Alert.alert` zaten uygulamanın kendi penceresidir.
+ * çağıran ESKİ yerli pencereye düşer (onay sorusu hiçbir durumda sessizce "evet" sayılmaz).
+ *
+ * TELEFON UYGULAMASI (GK6 YENİ-A10, Y221): Android'in kendi penceresi (`Alert.alert`) açıkken ACİL DURDUR karartmanın altında ve basılamaz;
+ * uygulama içi pencere kendi ACİL DURDUR çubuğunu çizer → soru ve uyarı orada da buradan geçer. iOS'ta sistem penceresi kalır: açık bir RN
+ * Modal varken kökten ikincisi sunulamaz, soru hiç görünmezdi (iOS uygulaması yayımlanmıyor).
  */
+import { Platform } from "react-native";
 
 export type OnayTuru = "onay" | "uyari";
 
@@ -22,6 +26,10 @@ export interface OnayIstegi {
   /** TG 3: geri alınamaz silme → onay düğmesi kırmızı. */
   tehlikeli?: boolean;
   tur: OnayTuru;
+  /** Vazgeç düğmesinin etiketi; verilmezse "İptal". */
+  vazgecEtiketi?: string;
+  /** İkinci yol (ör. "Paylaş"): basılınca `sec` çağrılır, pencere vazgeçilmiş gibi kapanır. */
+  ikinci?: { etiket: string; sec: () => void };
 }
 
 type Isleyici = (istek: OnayIstegi) => Promise<boolean>;
@@ -35,7 +43,7 @@ export function setOnayIsleyici(fn: Isleyici | null): void {
 /** Kayıtlı uygulama içi pencere varsa açar ve yanıtın sözünü döner (onay → true, vazgeç / kapat → false; uyarı kapanınca
  *  true); kayıtlı değilse ya da işleyici patlarsa null → çağıran yerli pencereye düşer. */
 export function uygulamaIciOnay(istek: OnayIstegi): Promise<boolean> | null {
-  if (!_isleyici) return null;
+  if (!_isleyici || Platform.OS === "ios") return null;
   try {
     return _isleyici(istek);
   } catch {

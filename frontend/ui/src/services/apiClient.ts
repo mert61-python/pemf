@@ -21,11 +21,11 @@ export {
   soketAdresiGuvenliMi,
 } from "@/services/plainHttpGate";
 
-/** Web-güvenli uyarı — Alert.alert web'de no-op. YH-A4: web'de önce UYGULAMA İÇİ pencere (`okBridge`; tarayıcı yerlisi
- *  "127.0.0.1:8000 şunu diyor:" başlığı yok); sağlayıcı takılı değilse window.alert'e düşer. */
+/** Uyarı UYGULAMA İÇİ pencerede (`okBridge`): web'de tarayıcı yerlisinin "127.0.0.1:8000 şunu diyor:" başlığı yok (YH-A4), telefonda
+ *  sistem penceresi ACİL DURDUR'u kapatmaz (GK6 YENİ-A10). Sağlayıcı takılı değilse window.alert / Alert.alert'e düşer. */
 export function platformAlert(title: string, message: string) {
+  if (uygulamaIciOnay({ baslik: title, govde: message, tur: "uyari" })) return;
   if (Platform.OS === "web") {
-    if (uygulamaIciOnay({ baslik: title, govde: message, tur: "uyari" })) return;
     if (typeof window !== "undefined") window.alert(`${title}\n${message}`);
   } else {
     Alert.alert(title, message);
@@ -42,12 +42,12 @@ export async function platformConfirm(title: string, message: string, confirmLab
   return (await onaySor(title, message, confirmLabel, secenek.tehlikeli === true)) && nesil === tanitimGecidiNesli();
 }
 
-/** Alert.alert çoklu-buton web'de tetiklenmez. YH-A4: web'de önce UYGULAMA İÇİ pencere (İptal / Esc → false); sağlayıcı takılı değilse
- *  window.confirm'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
+/** Önce UYGULAMA İÇİ pencere (İptal / Esc / geri tuşu → false; `platformAlert` ile aynı neden); sağlayıcı takılı değilse window.confirm /
+ *  Alert.alert'e düşer (onay hiçbir yolda sessizce "evet" sayılmaz). */
 function onaySor(title: string, message: string, confirmLabel: string, tehlikeli: boolean): Promise<boolean> {
+  const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", tehlikeli });
+  if (icte) return icte;
   if (Platform.OS === "web") {
-    const icte = uygulamaIciOnay({ baslik: title, govde: message, onayEtiketi: confirmLabel, tur: "onay", tehlikeli });
-    if (icte) return icte;
     return Promise.resolve(typeof window !== "undefined" ? window.confirm(`${title}\n\n${message}`) : false);
   }
   return new Promise((resolve) => {

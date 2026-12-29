@@ -28,6 +28,7 @@ import { Image, Modal, PanResponder, StyleSheet, Text, View } from "react-native
 import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, X } from "lucide-react-native";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
+import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -93,6 +94,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   const [kontrolY, setKontrolY] = useState(KONTROL_TAHMINI);
   const [tamEkran, setTamEkran] = useState(false);
   const tamEkraniKapat = useCallback(() => setTamEkran(false), []);
+  const [durdurmaYeri, setDurdurmaYeri] = useState(0); // web'de kabuğun çubuğu görüntünün altını örtmesin
   const tamEkranCizilir = useCloseDialogOnDrive(tamEkran, tamEkraniKapat); // DA-35 (K-d53)
   const [zoom, setZoom] = useState(1);
 
@@ -419,7 +421,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
       ) : null}
 
       <Modal visible={tamEkranCizilir} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
-        <View style={styles.tamKap} testID={`${testID}-tam-ekran-kap`}>
+        <View style={[styles.tamKap, { paddingBottom: durdurmaYeri }]} testID={`${testID}-tam-ekran-kap`}>
           <View style={styles.tamBaslik}>
             <Text style={styles.tamAd}>
               {sayfa.ad} · {guvenliIndeks + 1}/{adet}
@@ -496,6 +498,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
           <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
         </View>
         <ModalToast />
+        <ModalEmergencyStop onHeight={setDurdurmaYeri} />
       </Modal>
     </View>
   );

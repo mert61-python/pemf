@@ -1,10 +1,10 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DA-20 (G5b3c-PUI-2 / PUI-4): Kabin servisi ve Kurulum sihirbazı pencerelerinin (web) kendi ACİL DURDUR'u.
+ * DA-20 (G5b3c-PUI-2 / PUI-4): Kabin servisi ve Kurulum sihirbazı pencereleri (web) açıkken ACİL DURDUR.
  * ÖNCE: (a) çubuk yalnız sürüş varken TAKILIYDI → sunucu "durdu" yayınlayıp teyit gelmeyince çubuk söküldüğü için teyitsiz basıştan sonra
  * ekranda kalma kuralı (D1.E04) kayboluyordu; (b) çubuk sihirbazın [Geri] [İleri] satırının ÜSTÜNE biniyordu; (c) masaüstünde kabuğun
- * çubuğuyla birlikte iki çubuk vardı. SÖZLEŞME: çubuk açık pencereyle birlikte takılı kalır (görünürlüğüne kendi karar verir), kart
- * çubuğun yüksekliği kadar kısalıp yukarı kayar, masaüstü menü kabuğunda yalnız kabuğunki çizilir.
+ * çubuğuyla birlikte iki çubuk vardı. SÖZLEŞME (GK6 YENİ-A10 ile): pencere kendi çubuğunu çizmez, her boyda kabuğunki gösterilir;
+ * görünürlüğüne çubuk karar verir, kart çubuğun kapladığı yer kadar kısalıp yukarı kayar.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -25,6 +25,7 @@ jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn() }));
 import { Dimensions, StyleSheet, Text } from "react-native";
 import { CabinSetupWizard } from "@/components/domain/CabinSetupWizard";
 import { CabinService } from "@/components/domain/CabinService";
+import { ShellStop } from "../../ui/__tests__/shellStopRig";
 
 const BOSTA = { stm: "online", coils: [{ id: 1, running: false }], activeTreatment: { isActive: false } };
 const MANUEL = { stm: "online", coils: [{ id: 1, running: true }], activeTreatment: { isActive: false } };
@@ -42,8 +43,8 @@ beforeEach(() => {
 
 const ADIM = [{ anahtar: "kamera", baslik: "Kamera", aciklama: "a" }, { anahtar: "isaret", baslik: "İşaret", aciklama: "b" }];
 const PENCERELER: [string, string, (acik?: boolean) => React.ReactElement][] = [
-  ["Kabin servisi", "kabin-servisi", (acik = true) => <CabinService visible={acik} onKapat={jest.fn()}><Text>icerik</Text></CabinService>],
-  ["Kurulum sihirbazı", "kabin-kurulum", (acik = true) => <CabinSetupWizard visible={acik} adimlar={ADIM} onKapat={jest.fn()} />],
+  ["Kabin servisi", "kabin-servisi", (acik = true) => <><CabinService visible={acik} onKapat={jest.fn()}><Text>icerik</Text></CabinService><ShellStop /></>],
+  ["Kurulum sihirbazı", "kabin-kurulum", (acik = true) => <><CabinSetupWizard visible={acik} adimlar={ADIM} onKapat={jest.fn()} /><ShellStop /></>],
 ];
 const cubuk = (e: ReturnType<typeof render>) => e.queryByTestId("acil-durdur-cubugu");
 const stil = (e: ReturnType<typeof render>, id: string) => StyleSheet.flatten(e.getByTestId(id).props.style) as { maxHeight?: number; paddingBottom?: number };
@@ -84,26 +85,15 @@ describe.each(PENCERELER)("DA-20 · %s", (_ad, id, pencere) => {
     expect(stil(e, `${id}-perde`).paddingBottom).toBe(0);
   });
 
-  it("masaüstü menü kabuğunda pencerenin ikinci çubuğu YOK (kabuğunki her pencerenin üstünde); rayda ve telefonda VAR; pencere kapalıyken YOK", async () => {
+  it("KRİTİK: her boyda TEK çubuk (pencere ikincisini çizmez); pencere kapanınca ekranın kendi düğmesi yeter", async () => {
     mockSnap = MANUEL;
-    ekran(1366, 768);
     const e = render(pencere());
-    expect(e.queryByTestId(id)).not.toBeNull();
-    expect(cubuk(e)).toBeNull();
-    await act(async () => { ekran(800, 900); });
-    expect(cubuk(e)).not.toBeNull();
-    await act(async () => { ekran(390, 844); });
-    expect(cubuk(e)).not.toBeNull();
+    for (const [w, h] of [[390, 844], [844, 390], [800, 900], [1366, 768]]) {
+      await act(async () => { ekran(w, h); });
+      expect(e.queryAllByTestId("acil-durdur-cubugu")).toHaveLength(1);
+    }
     e.rerender(pencere(false));
+    await act(async () => {});
     expect(cubuk(e)).toBeNull();
-  });
-
-  it("kısa (yatay telefon) ekranda çubuk kabuktaki gibi dar çizilir", async () => {
-    mockSnap = MANUEL;
-    ekran(844, 390);
-    const e = render(pencere());
-    const dar = (StyleSheet.flatten(cubuk(e)!.props.style) as { maxWidth: number }).maxWidth;
-    await act(async () => { ekran(390, 844); });
-    expect((StyleSheet.flatten(cubuk(e)!.props.style) as { maxWidth: number }).maxWidth).toBeGreaterThan(dar);
   });
 });

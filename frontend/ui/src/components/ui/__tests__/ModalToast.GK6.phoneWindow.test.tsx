@@ -22,7 +22,7 @@ const ILETI = "Raporlar klasörüne kaydedildi";
 const Page = ({ detail, menu = false }: { detail: boolean; menu?: boolean }) => (
   <ToastProvider>
     <Reader />
-    <ScrollableModalCard visible={detail} onRequestClose={() => {}} title="Seans Detayı" ownStop testID="detay"><Text>Gövde</Text></ScrollableModalCard>
+    <ScrollableModalCard visible={detail} onRequestClose={() => {}} title="Seans Detayı" testID="detay"><Text>Gövde</Text></ScrollableModalCard>
     <MenuPopup visible={menu} onClose={() => {}} title="Menü" testID="menu"><Text>Satır</Text></MenuPopup>
   </ToastProvider>
 );
@@ -91,7 +91,7 @@ test("KAYNAK: uygulamadaki her <Modal> iletiyi gösterir ve ACİL DURDUR'dan ön
   expect(windows.length).toBeGreaterThanOrEqual(5);
   const missing = windows.filter(({ jsx }) => {
     const toast = jsx.indexOf("<ModalToast />");
-    const stop = jsx.search(/<ModalEmergencyStop|\{overlay\}/);
+    const stop = jsx.search(/<ModalEmergencyStop/);
     return toast < 0 || (stop >= 0 && stop < toast);
   });
   expect(missing.map((w) => w.file)).toEqual([]);

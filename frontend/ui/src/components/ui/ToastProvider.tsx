@@ -13,7 +13,8 @@ import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
 import { HeaderToastAreaContext, type HeaderToastArea } from "@/components/ui/headerToastArea";
-import { ToastWindowsContext } from "@/components/ui/ModalToast";
+import { ToastContentContext } from "@/components/ui/ModalToast";
+import { useTopWindow } from "@/components/ui/openWindows";
 import { TopLayer } from "@/components/ui/TopLayer";
 import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
@@ -144,13 +145,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast, kapat]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
-  // GK6 YENİ-A4: telefon uygulamasında açık pencereler; ileti en üsttekinin içinde çizilir.
-  const [openWindows, setOpenWindows] = useState<object[]>([]);
-  const openWindow = useCallback((id: object) => {
-    setOpenWindows((all) => [...all, id]);
-    return () => setOpenWindows((all) => all.filter((w) => w !== id));
-  }, []);
-  const topWindow = openWindows.at(-1) ?? null;
+  // GK6 YENİ-A4: telefon uygulamasında pencere açıkken ileti en üstteki pencerenin içinde çizilir.
+  const inWindow = useTopWindow() !== null && Platform.OS !== "web";
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
@@ -200,12 +196,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={contextValue}>
-      <ToastWindowsContext.Provider value={{ open: openWindow, top: topWindow, content }}>
+      <ToastContentContext.Provider value={content}>
         <AltTostBandi.Provider value={bant}>
           <HeaderToastAreaContext.Provider value={setHeaderArea}>{children}</HeaderToastAreaContext.Provider>
         </AltTostBandi.Provider>
-      </ToastWindowsContext.Provider>
-      {topWindow ? null : <TopLayer>{content}</TopLayer>}
+      </ToastContentContext.Provider>
+      {inWindow ? null : <TopLayer>{content}</TopLayer>}
     </ToastContext.Provider>
   );
 }

@@ -1,7 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Seansın notu (tasarım s. 39): geçmişten çıkmadan küçük pencerede yazılır. Kaydedilemezse pencere yazılanla açık kalır. Seans sürerken de açıktır;
- * telefonda kendi ACİL DURDUR çubuğunu çizer (`ownStop`).
+ * Seansın notu (tasarım s. 39): geçmişten çıkmadan küçük pencerede yazılır. Kaydedilemezse pencere yazılanla açık kalır. Seans sürerken de açıktır.
  */
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -56,7 +55,6 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
   return (
     <ScrollableModalCard
       visible
-      ownStop
       onRequestClose={onClose}
       title={t("seans.gecmis.notDuzenle")}
       icon={<Pencil />}

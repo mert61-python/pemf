@@ -2,14 +2,15 @@
 /**
  * UYGULAMA İÇİ ONAY / UYARI PENCERESİ — YH-A4 (Tezgâh-2 listesi 4). Ayrıntı: `services/okBridge.ts`.
  *
- * Kök düzende (`app/_layout.tsx`) bir kez takılır; `platformConfirm` / `platformAlert` (web) buraya düşer. İstekler SIRAYLA
+ * Kök düzende (`app/_layout.tsx`) bir kez takılır; `platformConfirm` / `platformAlert` (web ve Android uygulaması) buraya düşer. İstekler SIRAYLA
  * gösterilir (aynı anda gelen ikinci soru birincinin yanıtını ezmez). Esc / geri tuşu = "Vazgeç" (onay türünde false).
  * MENÜ / PANEL ALTINDA KALMAZ (BG3, BG95): RN-web Modal'ı body'ye TAKILDIĞI anda eklenir ve hepsi aynı z-index'tedir → sonra takılan üstte
  * kalır. Kart bu yüzden yalnız SORU VARKEN ve her soru için yeniden (`key`) takılır; kökte hazır bekletilirse açık menünün arkasında kalır.
  * TEHLİKELİ (TG 3): geri alınamaz işte onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır. Görünüş tasarım s. 18: başlıkta simge
  * (silmede çöp kutusu, öteki geri alınamaz işte uyarı üçgeni), dipte düğmeler sağda, telefonda yarı yarıya.
- * ⚠️ ACİL DURDUR bu pencerenin ALTINDA KALMAZ: kayan ACİL DURDUR `document.body` portalıyla her RN-web Modal'ının üstündedir
- * (`TopLayer.web.tsx`, D1.E05 · İG-6.6); bu pencere de sıradan bir Modal'dır (Ö.4-Y8: STOP hiçbir pencereye bağlanmaz).
+ * ⚠️ ACİL DURDUR bu pencerenin ALTINDA KALMAZ: web'de kayan ACİL DURDUR `document.body` portalıyla her RN-web Modal'ının üstündedir
+ * (`TopLayer.web.tsx`, D1.E05 · İG-6.6) ve pencere açıkken gizlenmez; telefon uygulamasında pencere kendi çubuğunu çizer
+ * (`ModalEmergencyStop`, GK6 YENİ-A10). STOP hiçbir pencereye bağlanmaz (Ö.4-Y8).
  * Sağlayıcı sökülürse bekleyen sorular "vazgeç" (false) ile çözülür — askıda söz kalmaz.
  * TANITIM (INC-A-69 (1)): tanıtım açılıp kapanınca bekleyen ONAYLAR "vazgeç" ile kapanır (örnek ekranın sorusu gerçek ekranda yanıtlanmaz;
  * ağ tarafındaki kesin karar `platformConfirm`'dedir). UYARILAR kalır: okunmamış bir durdurma uyarısı kaybolmaz.
@@ -99,9 +100,14 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
             <View style={s.actions}>
               {uyari ? null : (
                 <View style={s.action}>
-                  <Button label={t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(ust, false)} testID="onay-penceresi-vazgec" />
+                  <Button label={ust.vazgecEtiketi ?? t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(ust, false)} testID="onay-penceresi-vazgec" />
                 </View>
               )}
+              {ust.ikinci ? (
+                <View style={s.action}>
+                  <Button label={ust.ikinci.etiket} variant="secondary" size="lg" block onPress={() => { ust.ikinci?.sec(); kapat(ust, false); }} testID="onay-penceresi-ikinci" />
+                </View>
+              ) : null}
               <View style={s.action}>
                 <Button
                   label={uyari ? t("ortak.kapat") : ust.onayEtiketi || t("ortak.onayla")}

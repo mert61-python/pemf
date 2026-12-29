@@ -21,6 +21,7 @@ import { guvensizBaglantiBildir, isCleartextAllowed } from "@/services/plainHttp
 import { indirmeTanitimdaMi } from "@/services/tourGateway";
 import { clearReportCacheOnReturn, reportCacheDir } from "@/services/reportCache";
 import { startJob } from "@/services/toastBridge";
+import { uygulamaIciOnay } from "@/services/okBridge";
 import i18n from "i18next";
 import { canOpenFiles, openFile } from "../../modules/file-opener";
 
@@ -181,6 +182,12 @@ async function downloadOnWeb(
 /** DA-48: PDF önce sorulur (açmak için dosyayı başka uygulamaya göndermek gerekmesin); açamayan telefonda ve öteki türlerde doğrudan paylaşılır. */
 function askOpenOrShare(name: string): Promise<"open" | "share" | "cancel"> {
   if (!canOpenFiles() || !name.toLowerCase().endsWith(".pdf")) return Promise.resolve("share");
+  let share = false;
+  const inApp = uygulamaIciOnay({
+    baslik: i18n.t("seans.indir.hazir"), govde: name, tur: "onay",
+    vazgecEtiketi: i18n.t("ortak.kapat"), onayEtiketi: i18n.t("seans.indir.ac"), ikinci: { etiket: i18n.t("seans.indir.paylas"), sec: () => { share = true; } },
+  });
+  if (inApp) return inApp.then((open) => (open ? "open" : share ? "share" : "cancel"));
   return new Promise((resolve) => {
     Alert.alert(i18n.t("seans.indir.hazir"), name, [
       { text: i18n.t("ortak.kapat"), style: "cancel", onPress: () => resolve("cancel") },

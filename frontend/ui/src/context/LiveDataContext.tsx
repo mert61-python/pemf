@@ -14,6 +14,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Platform } from "react-native";
 import { serviceConfig, loadStoredApiToken } from "@/services/config";
@@ -239,7 +240,7 @@ export type IkizDinleyici = (tur: string, veri: unknown) => void;
 export type CihazBildirimiDinleyici = (bildirim: CihazBildirimi) => void;
 const IKIZ_WS_TURLERI = new Set(["ikiz_geometri", "ikiz_sensor", "ikiz_hedef"]);
 
-const LiveDataContext = createContext<LiveDataContextValue>({
+const NO_PROVIDER: LiveDataContextValue = {
   snapshot: normalizeStmCoils(mockSnapshot as DashboardSnapshot),
   sensorHistory: {},
   wsConnected: false,
@@ -254,7 +255,23 @@ const LiveDataContext = createContext<LiveDataContextValue>({
   reconnect: () => {},
   aiVisionFresh: false,
   donanimBelirsiz: false,
-});
+};
+const LiveDataContext = createContext<LiveDataContextValue>(NO_PROVIDER);
+
+/**
+ * Sağlayıcının DIŞINDA çizilen tüketici (uygulama kökündeki onay penceresi ve içindeki ACİL DURDUR) takılı sağlayıcının değerini okur; yoksa
+ * bobinler sürülürken "hiçbir şey çalışmıyor" sanılır, çubuk çizilmezdi (GK6 YENİ-A10). İçerideki tüketici bağlamdan okur.
+ */
+let mounted: LiveDataContextValue | null = null;
+const outsiders = new Set<() => void>();
+const publish = (value: LiveDataContextValue | null) => {
+  mounted = value;
+  outsiders.forEach((listener) => listener());
+};
+const listenOutside = (listener: () => void) => {
+  outsiders.add(listener);
+  return () => void outsiders.delete(listener);
+};
 
 // ─── Provider ─────────────────────────────────────────────────────────────
 export function LiveDataProvider({ children }: { children: React.ReactNode }) {
@@ -930,6 +947,11 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
      aiVisionData, aiVisionFresh, donanimBelirsiz, alanHaritasi, alanAbone, ikizAbone, ikizDinle, cihazBildirimiDinle, eslesmemis]
   );
 
+  useEffect(() => {
+    publish(value);
+    return () => publish(null);
+  }, [value]);
+
   return (
     <LiveDataContext.Provider value={value}>
       {/* INC-D-76 (1): telefon bildirimi yalnız Android uygulamasında (tarayıcı ve masaüstü pencere zili kullanır). */}
@@ -941,5 +963,7 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
 
 // ─── Hook ─────────────────────────────────────────────────────────────────
 export function useLiveData(): LiveDataContextValue {
-  return useContext(LiveDataContext);
+  const inside = useContext(LiveDataContext);
+  const read = () => (inside === NO_PROVIDER ? mounted ?? NO_PROVIDER : inside);
+  return useSyncExternalStore(listenOutside, read, read);
 }

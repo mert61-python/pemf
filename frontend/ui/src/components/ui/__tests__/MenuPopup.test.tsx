@@ -12,7 +12,12 @@ jest.mock("@/hooks/useResponsive", () => ({
   },
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 20, left: 0, right: 0 }) }));
-jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
+jest.mock("@/components/ui/ModalEmergencyStop", () => ({
+  ModalEmergencyStop: (p: { onHeight: (space: number) => void }) => {
+    const { Text: T } = jest.requireActual("react-native");
+    return <T testID="cubuk" onPress={() => p.onHeight(64)}>dur</T>;
+  },
+}));
 
 import React from "react";
 import { StyleSheet, Text } from "react-native";
@@ -21,9 +26,9 @@ import { Bell, Settings } from "lucide-react-native";
 import { MenuDivider, MenuItem, MenuPopup } from "@/components/ui/MenuPopup";
 
 const card = (u: ReturnType<typeof render>) => StyleSheet.flatten(u.getByTestId("menu").props.style) as Record<string, number>;
-const draw = (stopSpace?: number, onClose = jest.fn()) =>
+const draw = (onClose = jest.fn()) =>
   render(
-    <MenuPopup visible onClose={onClose} title="Bildirimler" actions={<Text>Temizle</Text>} stopSpace={stopSpace} testID="menu">
+    <MenuPopup visible onClose={onClose} title="Bildirimler" actions={<Text>Temizle</Text>} testID="menu">
       <MenuItem label="Ayarlar" icon={Settings} onPress={jest.fn()} />
       <MenuDivider />
     </MenuPopup>,
@@ -35,7 +40,11 @@ it("bilgisayarda düğmeler başlıkta, kapat düğmesi yok; kutu ekrandan taşm
   expect(u.getByText("Temizle")).toBeTruthy();
   expect(u.queryByLabelText("Kapat")).toBeNull();
   expect(card(u).maxWidth).toBeLessThanOrEqual(1280);
-  expect(card(u).maxHeight).toBeLessThan(800);
+  const tall = card(u).maxHeight;
+  expect(tall).toBeLessThan(800);
+  // Rayda (yan telefon, tablet) çubuk ekranın altındadır: kutu onun üstünde biter.
+  fireEvent.press(u.getByTestId("cubuk"));
+  expect(card(u).maxHeight).toBe(tall - 64);
   // Bildirimler (s. 71): liste boşken de sağ sütun genişliğinde; düğmesiz menü adları kadar yer kaplar.
   expect(card(u).width).toBe(card(u).maxWidth);
   const plain = render(<MenuPopup visible onClose={jest.fn()} title="Profil" testID="menu"><Text>Hesap</Text></MenuPopup>);
@@ -45,8 +54,9 @@ it("bilgisayarda düğmeler başlıkta, kapat düğmesi yok; kutu ekrandan taşm
 it("KRİTİK: telefonda yaprak tam ende ve kapat düğmeli; ACİL DURDUR'un yeri altta ayrılır", () => {
   mockPhone = true;
   const kapat = jest.fn();
-  const bos = card(draw(0)).paddingBottom;
-  const u = draw(64, kapat);
+  const u = draw(kapat);
+  const bos = card(u).paddingBottom;
+  fireEvent.press(u.getByTestId("cubuk"));
   expect(card(u).paddingBottom - bos).toBe(64);
   expect(bos).toBeGreaterThanOrEqual(20); // güvenli alan
   expect(card(u).maxWidth).toBe(320);

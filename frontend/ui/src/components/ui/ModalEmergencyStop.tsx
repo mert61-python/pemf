@@ -1,19 +1,25 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DA-35 (K-d53, Y221 "ACİL DURDUR her zaman görünür"): telefonda (native) RN `Modal` ayrı penceredir, kabuğun kayan ACİL DURDUR'u ALTINDA kalır.
- * Sürüş sırasında kapatılamayan pencereler (kabuğun menüleri = gezinme; eşleştirme rehberi = kopan cihaza dönüş yolu) kendi çubuğunu
- * bununla çizer — ötekiler sürüşte kapanır (`useCloseDialogOnDrive`). Görünürlüğe yalnız `GlobalEmergencyStop` karar verir.
- * Web'de çizilmez: kabuğun çubuğu body portalıyla zaten her Modal'ın üstünde (D1.E05), ikincisi üst üste binerdi.
- * `onHeight`: çizilen yükseklik + boşluk (görünmezken 0) — pencere içeriği çubuğun altında kalmasın.
+ * PENCERENİN ACİL DURDUR'U (Y221 "ACİL DURDUR her zaman görünür"; DA-35, K-d53, GK6 YENİ-A10). Her pencere bunu içine koyar.
+ * Telefon uygulamasında RN `Modal` ayrı penceredir, kabuğun ve ekranın düğmesi ALTINDA kalır → pencere kendi çubuğunu çizer. Görünürlüğe
+ * yalnız `GlobalEmergencyStop` karar verir. Bazı pencereler sürüşte ayrıca kapanır (`useCloseDialogOnDrive`).
+ * Web'de çizilmez: kabuğun çubuğu body portalıyla her Modal'ın üstünde ve pencere açıkken hiç gizlenmez (D1.E05); ikincisi üst üste binerdi.
+ * `onHeight`: çubuğun pencerenin altında kapladığı yer (çubuk yokken 0) — pencere içeriği çubuğun altında kalmasın. Web'de kabuğunki.
  */
+import { useEffect } from "react";
 import { Platform } from "react-native";
 
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
+import { useShellStopSpace } from "@/components/ui/openWindows";
 import { useResponsive } from "@/hooks/useResponsive";
 import { spacing } from "@/theme/tokens";
 
 export function ModalEmergencyStop({ onHeight }: { onHeight?: (space: number) => void }) {
   const { isShort } = useResponsive();
+  const shellSpace = useShellStopSpace();
+  useEffect(() => {
+    if (Platform.OS === "web") onHeight?.(shellSpace);
+  }, [shellSpace, onHeight]);
   if (Platform.OS === "web") return null;
   return <GlobalEmergencyStop compact={isShort} onYukseklik={(h) => onHeight?.(h > 0 ? h + spacing.md : 0)} />;
 }

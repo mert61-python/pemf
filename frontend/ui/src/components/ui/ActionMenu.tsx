@@ -107,7 +107,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
             s.card,
             sheet
               ? [s.sheet, { maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + stopSpace }]
-              : menuPlace(box, items.length, { width, height, top: insets.top, bottom: insets.bottom }, d),
+              : menuPlace(box, items.length, { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
           ]}
         >
           {sheet ? (
@@ -131,12 +131,14 @@ export function menuPlace(box: Box | null, rows: number, screen: { width: number
   const edge = d.space.sm;
   if (!box) return { right: edge, top: screen.top + edge, opacity: Platform.OS === "web" ? 0 : 1 };
   const below = screen.height - screen.bottom - edge - (box.y + box.height + gap);
-  const above = box.y - gap - screen.top - edge;
+  // Düğme ACİL DURDUR çubuğunun yanındaysa üste açılan menü çubuğun üstünde biter.
+  const bottom = Math.max(screen.height - box.y + gap, screen.bottom + edge);
+  const above = screen.height - bottom - screen.top - edge;
   const wanted = rows * d.control.min + 2 * d.space.sm;
   const right = Math.max(edge, screen.width - box.x - box.width);
   const side = { right, maxWidth: screen.width - right - edge };
   return below < wanted && above > below
-    ? { ...side, bottom: screen.height - box.y + gap, maxHeight: above }
+    ? { ...side, bottom, maxHeight: above }
     : { ...side, top: box.y + box.height + gap, maxHeight: below };
 }
 

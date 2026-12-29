@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { DeviceDot, DeviceStatus, deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
 import { IconButton } from "@/components/ui/IconButton";
 import { MenuDivider, MenuItem, MenuPopup } from "@/components/ui/MenuPopup";
+import { setShellStopSpace, useTopWindow } from "@/components/ui/openWindows";
 import { SessionChip } from "@/components/ui/SessionChip";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { ShellNavButton } from "@/components/ui/ShellNavButton";
@@ -380,15 +381,18 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     })
   ).current;
 
-  /** "Daha fazla" sayfası alttan açılır: içindeki ACİL DURDUR'un yeri (son satır altında kalmasın). */
-  const [menuDurdurmaYeri, setMenuDurdurmaYeri] = useState(0);
-  // BG4: web'de kabuğun yüzen çubuğu açık pencerelerin de ÜSTÜNDE durur (alt menünün üstünde, yeri değişmez) → "Daha fazla" sayfası ona yer ayırır.
+  // BG4: web'de kabuğun yüzen çubuğu açık pencerelerin de ÜSTÜNDE durur (alt menünün üstünde, yeri değişmez) → pencereler ona yer ayırır.
   const [floatingBarHeight, setFloatingBarHeight] = useState(0);
-  const sheetStopSpace = Platform.OS !== "web" ? menuDurdurmaYeri : floatingBarHeight > 0 ? altOrtu + STOP_BAR_GAP + floatingBarHeight : 0;
-  // Web'de açılan pencere ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez (telefon uygulamasında pencere kendi çubuğunu çizer).
+  const windowStopSpace = Platform.OS === "web" && !menuAltiCubuk && floatingBarHeight > 0 ? altOrtu + STOP_BAR_GAP + floatingBarHeight : 0;
+  useEffect(() => {
+    setShellStopSpace(windowStopSpace);
+    return () => setShellStopSpace(0);
+  }, [windowStopSpace]);
   // DA-51: yan çevrilmiş telefonda çubuk seans kartının "GEÇEN" süresini örtüyordu → çubuk çizilirken içerik alanı onun üstünde biter (yeri aynı).
   const landscapeStopSpace = rail && responsive.isShort && floatingBarHeight > 0 ? insets.bottom + STOP_BAR_GAP + floatingBarHeight + STOP_BAR_CONTENT_GAP : 0;
-  const coveredByMenu = Platform.OS === "web" && (showMore || profileMenuOpen || showNotifications);
+  // GK6 YENİ-A10: web'de açılan HER pencere (soru, uyarı, menü, kart) ekranın KENDİ düğmesini örter → o sırada yüzen çubuk gizlenmez. Telefon
+  // uygulamasında pencere kendi çubuğunu çizer (`ModalEmergencyStop`).
+  const coveredByWindow = useTopWindow() !== null && Platform.OS === "web";
   // SHP-13 a / h (sahip 21-12): tek kullanıcılı kurulumda çip YALNIZ e-postayı gösterir (29 px rozet, başlığı kesiyordu) → başlıkta değil,
   // profil menüsünde. Aktif operatör / çok kullanıcılı / kimlik DB arızası → başlıkta KALIR (kayıt kimin adına — Y103).
   const op = useOperatorOptional();
@@ -550,8 +554,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         </View>
 
         {/* Açık erişim (bilinçli): plan kısıtı yok; masaüstünde yalnız KURULU profiller sunulur (`installedModes`, Karşılama ile aynı kaynak). */}
-        <MenuPopup visible={profileMenuOpen} onClose={() => setProfileMenuOpen(false)} title={t("kabuk.profil.degistir")} stopSpace={sheetStopSpace}
-          onStopHeight={setMenuDurdurmaYeri} testID="profil-menu-kart">
+        <MenuPopup visible={profileMenuOpen} onClose={() => setProfileMenuOpen(false)} title={t("kabuk.profil.degistir")} testID="profil-menu-kart">
           {PROFILE_LIST.filter((p) => !installed || installed.has(p.mode)).map((p) => (
             <MenuItem key={p.mode} label={p.label} icon={p.icon} selected={userMode === p.mode} selectable onPress={() => void profilSec(p.mode)}
               trailing={userMode === p.mode ? <Check size={s.headerIcon.width - 2} color={colors.accent} /> : undefined} />
@@ -677,7 +680,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         compact={responsive.isShort}
         // UX-023 (Y562 karar 10) + Y551: menünün altındaki çubuk içeriği örtmez → ekran kendi düğmesini (seans kartı) çizerken de KALIR;
         // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.decision10.test.tsx.
-        gizle={menuAltiCubuk || coveredByMenu ? false : kendiDurdurmasiVar}
+        gizle={menuAltiCubuk || coveredByWindow ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
           ? { sol: insets.left + STOP_BAR_MENU_MARGIN, genislik: responsive.sidebarWidth - 2 * STOP_BAR_MENU_MARGIN, onYukseklik: setAcilDurdurYeri }
           : rail
@@ -720,7 +723,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
       ) : null}
 
       {!desktop ? (
-        <MenuPopup visible={showMore} onClose={() => setShowMore(false)} title={t("kabuk.menu.dahaFazla")} stopSpace={sheetStopSpace} onStopHeight={setMenuDurdurmaYeri} testID="kabuk-daha-fazla">
+        <MenuPopup visible={showMore} onClose={() => setShowMore(false)} title={t("kabuk.menu.dahaFazla")} testID="kabuk-daha-fazla">
           {moreRoutes.map((item) => (
             <MenuItem
               key={item.key}
@@ -739,8 +742,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         </MenuPopup>
       ) : null}
 
-      <MenuPopup visible={showNotifications} onClose={() => setShowNotifications(false)} title={t("kabuk.bildirim.merkezBaslik")} actions={<NotificationActions />}
-        stopSpace={sheetStopSpace} onStopHeight={setMenuDurdurmaYeri}>
+      <MenuPopup visible={showNotifications} onClose={() => setShowNotifications(false)} title={t("kabuk.bildirim.merkezBaslik")} actions={<NotificationActions />}>
         <NotificationCenter maxVisible={20} />
       </MenuPopup>
     </View>

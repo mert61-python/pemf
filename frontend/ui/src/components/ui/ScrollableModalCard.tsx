@@ -69,13 +69,6 @@ export interface ScrollableModalCardProps {
   contentStyle?: object;
   testID?: string;
   accessibilityLabel?: string;
-  /** Ekranın altında kartın ÜSTÜNE çizilen çubuğun (pencerenin ACİL DURDUR'u) kapladığı yer: kart kısalır ve yukarı kayar, eylem satırı
-   *  çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4). */
-  altBosluk?: number;
-  /** Seans sürerken de açılan pencere: telefon uygulamasında kabuğun ACİL DURDUR'unu örterdi → kendi çubuğunu çizer (Y221) ve kart onun üstünde kalır. */
-  ownStop?: boolean;
-  /** Kartın DIŞINDA, pencerenin üstünde duran öğe: telefonda pencere kabuğun ACİL DURDUR'unu örter, kendi çubuğunu burada çizer. */
-  overlay?: ReactNode;
   /** Üstüne başka pencere açılıp hemen gizlenen pencere için `false`: kapanış geçişi alttakini örtmesin. */
   animate?: boolean;
 }
@@ -99,17 +92,14 @@ export function ScrollableModalCard({
   contentStyle,
   testID,
   accessibilityLabel,
-  altBosluk: reserved = 0,
-  ownStop,
-  overlay,
   animate = true,
 }: ScrollableModalCardProps) {
   const insets = useSafeAreaInsets();
   const { height } = useResponsive();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
-  const [stopSpace, setStopSpace] = useState(0);
-  const altBosluk = reserved + stopSpace;
+  // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
+  const [altBosluk, setAltBosluk] = useState(0);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
@@ -180,8 +170,7 @@ export function ScrollableModalCard({
         </Pressable>
       </KeyboardAvoidingView>
       <ModalToast />
-      {ownStop ? <ModalEmergencyStop onHeight={setStopSpace} /> : null}
-      {overlay}
+      <ModalEmergencyStop onHeight={setAltBosluk} />
     </Modal>
   );
 }
