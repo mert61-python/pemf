@@ -15,7 +15,7 @@ jest.mock("@/services/apiClient", () => ({
   apiPost: jest.fn(),
   platformAlert: jest.fn(),
 }));
-let mockSnap: unknown = null;
+let mockSnap: unknown = { coils: [] };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap }) }));
 
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
@@ -36,7 +36,7 @@ const kosu = (coil: number, field: number | null, sure = 60, ek: Record<string, 
 });
 
 afterEach(async () => {
-  mockSnap = null;
+  mockSnap = { coils: [] };
   __bayrakTestiAyarla(null);
   await act(async () => {
     await dilSec("tr", depo);
@@ -114,7 +114,7 @@ it("KRİTİK kabin sensörü kartı: ölçülen alan dile göre; ölçülmüyors
   const d = render(<CabinSensorCard />);
   expect(d.getByTestId("kabin-sensoru-deger").props.children).toBe("Ölçüm yok");
   expect(d.getByText("sensör doğrulanamadı")).toBeTruthy();
-  mockSnap = null;
+  mockSnap = { coils: [] };
   expect(render(<CabinSensorCard />).getByTestId("kabin-sensoru-deger").props.children).toBe("Ölçüm yok");
   expect(kabinSensoruAlani([{ id: 6, magneticMt: Number.NaN, measuredFields: ["magneticMt"] } as never])).toBeNull();
   __bayrakTestiAyarla(true);

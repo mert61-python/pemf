@@ -25,7 +25,7 @@ jest.mock("@/context/OperatorContext", () => ({
   useOperatorOptional: () => ({ operatorEmail: mockKimlik, operators: [], kimlikDbOkunamiyor: false }),
 }));
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockKip }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ wsConnected: true }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true }) }));
 jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 

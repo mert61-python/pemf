@@ -22,7 +22,7 @@ jest.mock("@/services/apiClient", () => ({
   apiDelete: (...a: unknown[]) => mockApiDelete(...a),
   platformAlert: jest.fn(),
 }));
-let mockSnap: unknown = null;
+let mockSnap: unknown = { coils: [] };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnap }) }));
 
 import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
@@ -40,7 +40,7 @@ beforeEach(() => {
   mockApiDelete.mockReset();
 });
 afterEach(async () => {
-  mockSnap = null;
+  mockSnap = { coils: [] };
   __bayrakTestiAyarla(null);
   await act(async () => {
     await dilSec("tr", depo);
