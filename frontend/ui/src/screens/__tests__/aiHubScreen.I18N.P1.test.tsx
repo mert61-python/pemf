@@ -961,7 +961,7 @@ describe("bölüm 7 — Böbrek RNA (KIRC) ve Böbrek Hastalığı (CKD) modüll
       mockApiPost.mockImplementation(async (yol: unknown) => (yol === "/ai/disease/kidney" ? CKD : null));
       fireEvent.press(u.getByLabelText(modul));
       const girdiler = u.UNSAFE_getAllByType(TextInput);
-      for (let i = 0; i < 6; i++) fireEvent.changeText(girdiler[i], String(i + 1));
+      for (let i = 0; i < 8; i++) fireEvent.changeText(girdiler[i], String(i + 1)); // 8. kutu kreatinin: yalnız girilen değer etken yazılır (YENİ-A8)
       await act(async () => {
         fireEvent.press(u.getByText(baslat));
       });

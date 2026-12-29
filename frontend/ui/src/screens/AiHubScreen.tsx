@@ -105,6 +105,7 @@ import { FGS_OTONOM_DUGMELERI_GORUNUR } from "@/config/fgsAutonomous";
 import { etkinBicimYereli, ondalikMetni } from "@/i18n/lang";
 import { guvenBandi, guvenBandiMetni as guvenDuzeyi, probabilityText as olasilikMetni } from "@/utils/confBand";
 import { hastalikAciklamasi } from "@/utils/diseaseHint";
+import { belirtiDugmeleri, girilenEtkenler, OLCUM_OZELLIGI, type HastalikOzelligi } from "@/utils/diseaseSymptoms";
 import { fgsBandi, fgsVeterinerGerekir, type FgsBant } from "@/utils/fgsBand";
 import { clinicianPainText, faceVerified, ownerPainText, painFreeUnverified } from "@/utils/painWording";
 import { tarihMetni } from "@/utils/dateFormat";
@@ -123,25 +124,6 @@ const UCUSLU_MODULLER: readonly (readonly [AiModule, string])[] = [
 // D1.E09 (İG-5.31): model nokta görünürlüğünü bildirmiyor → örtülü yüzde skor yanıltıcı olabilir. TEK KAYNAK: hekim/araştırma
 // kartı ve hayvan sahibi kartı aynı metni gösterir (1-D inceleme i3-F-2: sahip kartında uyarı yoktu).
 const noktaGorunurluguUyarisi = (): string => i18n.t("ai.ortak.noktaGorunurluguUyarisi");
-
-// Görüntü yalnız ekranda: seçim İNDEKS ile gider (`symptom_indices`), metin sunucuya gitmez → dil değişince çevrilir.
-/** BG47: ev sahibinde uzman terimi iki belirti günlük dilde ("Su kaybı", "Deride yara ya da döküntü"); sıra modelin sırası. */
-const semptomlar = (evSahibi: boolean): string[] => [
-  i18n.t("ai.hastalik.semptom.istahKaybi"),
-  i18n.t("ai.hastalik.semptom.kusma"),
-  i18n.t("ai.hastalik.semptom.ishal"),
-  i18n.t("ai.hastalik.semptom.oksuruk"),
-  i18n.t("ai.hastalik.semptom.solunumGuclugu"),
-  i18n.t("ai.hastalik.semptom.topallik"),
-  evSahibi ? i18n.t("ai.hastalik.semptom.sahip.deriLezyonlari") : i18n.t("ai.hastalik.semptom.deriLezyonlari"),
-  i18n.t("ai.hastalik.semptom.burunAkintisi"),
-  i18n.t("ai.hastalik.semptom.gozAkintisi"),
-  i18n.t("ai.hastalik.semptom.halsizlik"),
-  i18n.t("ai.hastalik.semptom.kiloKaybi"),
-  i18n.t("ai.hastalik.semptom.hapsirma"),
-  evSahibi ? i18n.t("ai.hastalik.semptom.sahip.dehidrasyon") : i18n.t("ai.hastalik.semptom.dehidrasyon"),
-  i18n.t("ai.hastalik.semptom.ates"),
-];
 
 /** Otonom Biofeedback yönlendirmesi — canlı ve elle analizde AYNI metin (D1.88 · A-19: onay akışı AI Pro'da).
  *  Terminoloji (karar #12): araştırmacı bir HEKİM değildir; "hekim onayı" metni araştırma modunda yanlış rol atfeder. */
@@ -1661,7 +1643,7 @@ function AiProKopruDugmesi({ model }: { model: "fantom" | "petri" }) {
 }
 /** Sunum-katmanı XAI (2026-08-26): backend SHAP özellik adları → kullanıcı diline. */
 // Backend SHAP özellik kimliği → katalog ANAHTARI (K-7: aiDetail.ts ile aynı desen; gösterimde `diseaseFeatureAdi` çevirir).
-const DISEASE_FEATURE_TR: Record<string, string> = {
+const DISEASE_FEATURE_TR: Record<HastalikOzelligi, string> = {
   Age: "hasta.form.yasEtiketi",
   Weight: "ai.hastalik.form.kilo",
   Heart_Rate: "ai.hastalik.form.nabiz",
@@ -1682,10 +1664,10 @@ const DISEASE_FEATURE_TR: Record<string, string> = {
   has_Dehydration: "ai.hastalik.semptom.dehidrasyon",
   has_Fever: "ai.hastalik.ozellik.atesSemptom",
 };
-// Bilinmeyen özellik kimliği HAM gösterilir (eski davranış: `?? f`). Dinamik anahtar → tools/i18n/dynamic-keys.json (kapalı küme).
+// Liste girilen değerlerden süzülmüş gelir → ad tabloda hep vardır. Dinamik anahtar → tools/i18n/dynamic-keys.json (kapalı küme).
 const diseaseFeatureAdi = (f: string): string => {
-  const k = DISEASE_FEATURE_TR[f];
-  return k ? i18n.t(k as never) : f;
+  const k = DISEASE_FEATURE_TR[f as HastalikOzelligi];
+  return i18n.t(k as never);
 };
 
 type DiseaseXai = { disease?: string; top_features?: { feature: string; attribution: number }[] } | null;
@@ -1701,15 +1683,16 @@ const vitalGirildi = (v: string): boolean => !!formSayisi(v);
  *  Geniş tutuldu: ağır üşüme ve sıcak çarpması aralığın içinde kalır (modelin eğitim verisi 39,0 ± 0,6 °C). */
 const OLASI_ATES = { alt: 32, ust: 43 };
 
-/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). */
+/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   const { userMode } = useUserMode();
   const etkenler = xai?.top_features?.slice(0, 5) ?? [];
-  // UX-055 (B6, G5b-4a): ev sahibine teknik satır gösterilmez; yalnız seçtiği belirtilerden sonucu destekleyenler, düz adıyla (tasarım s. 116).
+  // UX-055 (B6, G5b-4a): ev sahibine teknik satır gösterilmez; seçtiği belirtilerden sonucu destekleyenler, bastığı düğmenin adıyla (tasarım s. 116).
   if (userMode === "pet_owner") {
-    const belirtiler = etkenler.filter((oz) => oz.attribution > 0 && /^has_|_bin$/.test(oz.feature)).map((oz) => etiketle(oz.feature));
+    const dugmeler = belirtiDugmeleri(true);
+    const belirtiler = etkenler.filter((oz) => oz.attribution > 0).flatMap((oz) => dugmeler.filter((b) => b.ozellik === oz.feature).map((b) => b.ad));
     return belirtiler.length ? <Text style={styles.metin}>{t("ai.xai.enCokEtkileyen", { metin: belirtiler.join(", ") })}</Text> : null;
   }
   if (!etkenler.length) return null;
@@ -1813,16 +1796,11 @@ function DiseaseModule() {
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
       }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB });
       if (res.status !== "success") return null; // apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi)
-      // UX-015: kullanıcının GİRMEDİĞİ vital (varsayılan normal değerle gönderilen) "kararı sürükleyen" sayılmaz — ekranda ve kayıtta
-      // (PDF'in "etkileyen belirtiler"i kaydın xai'sinden) AYNI süzgeç; girilmeyen yaş / ateş "yaş ↑, ateş ↑" diye görünüyordu.
-      const girilmeyen = new Set([
-        ...(vitalGirildi(form.age) ? [] : ["Age"]), ...(vitalGirildi(form.weight) ? [] : ["Weight"]),
-        ...(vitalGirildi(form.hr) ? [] : ["Heart_Rate"]), ...(vitalGirildi(form.temp) ? [] : ["Body_Temperature"]),
-        ...(vitalGirildi(form.duration) ? [] : ["Duration_days"]),
+      // UX-015 · GK6 YENİ-A8: yazılmayan ölçüm (yerine ortalama gider) ve SEÇİLMEYEN belirti "etkileyen" sayılmaz; kayıt ve PDF de bu listeden.
+      const suzulmusXai: DiseaseXai = girilenEtkenler(res.xai, [
+        ...(Object.keys(OLCUM_OZELLIGI) as (keyof typeof OLCUM_OZELLIGI)[]).filter((alan) => vitalGirildi(form[alan])).map((alan) => OLCUM_OZELLIGI[alan]),
+        ...belirtiDugmeleri(evSahibi).filter((_, i) => selectedSymptoms.includes(i)).map((b) => b.ozellik),
       ]);
-      const suzulmusXai: DiseaseXai = res.xai
-        ? { ...res.xai, top_features: (res.xai.top_features ?? []).filter((oz: { feature: string }) => !girilmeyen.has(oz.feature)) }
-        : null;
       const top = res.results?.[0];
       // UX-069: eşleşme yoksa (sonuç listesi boş) kayıt YAZILMAZ — eskiden "Belirgin sonuç yok" kaydı düşüyordu
       if (top) logAiResult(hasta, "Hastalık Analizi", `${trValue(top.disease)} (%${(top.probability * 100).toFixed(0)})`, { moduleId: "disease", inputType: "clinical", detail: { ...res, xai: suzulmusXai }, confidence: top.probability, sonuc: res.results });
@@ -1864,7 +1842,7 @@ function DiseaseModule() {
       <Panel>
         <Section title={evSahibi ? t("ai.hastalik.hangiBelirtilerSahip") : t("ai.hastalik.hangiBelirtiler")}>
           <ChipRow>
-            {semptomlar(evSahibi).map((s, idx) => <Chip key={idx} label={s} active={selectedSymptoms.includes(idx)} onPress={() => toggleSymptom(idx)} />)}
+            {belirtiDugmeleri(evSahibi).map((b, idx) => <Chip key={b.ozellik} label={b.ad} active={selectedSymptoms.includes(idx)} onPress={() => toggleSymptom(idx)} />)}
           </ChipRow>
         </Section>
         <Section title={evSahibi ? t("ai.hastalik.biliyorsanizYazin") : t("ai.hastalik.olcumler")} hint={evSahibi ? undefined : t("ai.hastalik.olcumlerNotu")}>
@@ -3820,8 +3798,9 @@ function KidneyDiseaseModule() {
         timeoutMs: AI_TIMEOUT_MS, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { hata = sunucuHatasi(durum, detay, hata.hata); },
       });
       if (res?.status !== "success") return hata;
-      logAiResult(hasta, "Böbrek Hastalığı (CKD)", `${trValue(res.label)} %${res.prob_pct}`, { moduleId: "kidney_disease", inputType: "clinical", detail: res, confidence: res.prob_pct != null ? res.prob_pct / 100 : undefined });
-      return { veri: res };
+      const veri = { ...res, xai: girilenEtkenler(res.xai, Object.keys(payload)) }; // YENİ-A8: girilmeyen değer (yerine ortalama gider) etken sayılmaz
+      logAiResult(hasta, "Böbrek Hastalığı (CKD)", `${trValue(res.label)} %${res.prob_pct}`, { moduleId: "kidney_disease", inputType: "clinical", detail: veri, confidence: res.prob_pct != null ? res.prob_pct / 100 : undefined });
+      return { veri };
     });
   };
 

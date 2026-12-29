@@ -65,6 +65,7 @@ jest.mock("expo-linear-gradient", () => {
 import i18n from "i18next";
 import { openSection, rowLabels } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
+import ORNEK from "./__fixtures__/symptomRecord.A8.json";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -140,9 +141,12 @@ describe("UX-015 — hekim hastalık kartı", () => {
 });
 
 describe("UX-015 — girilen vital", () => {
-  it("sözlükte olmayan özellik sürükleyen satırında ham adıyla yazılır", async () => {
+  // YENİ-A8: formda olmayan değeri kullanıcı girmemiştir; ham adı da ekrana düşmez (rapor da yazmaz: `ai_report_items._etkileyen_belirtiler`).
+  it("formda karşılığı olmayan özellik yazılmaz; başka etken yoksa satır hiç yok", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: { disease: "Gastroenteritis", top_features: [{ feature: "Hydration_Index", attribution: 0.4 }] } });
-    expect(govdeMetni()).toContain("Hydration_Index ↑");
+    expect(govdeMetni()).toContain("Gastroenterit");
+    expect(govdeMetni()).not.toContain("Hydration_Index");
+    expect(govdeMetni()).not.toContain(T("ai.xai.kararSurukleyenler", { metin: "" }).trim());
   });
   it("KARŞIT: GİRİLEN vitaller (yaş · kilo · nabız · ateş · süre) sürükleyen listesinde KALIR", async () => {
     mockKip = "veterinarian";
@@ -187,5 +191,46 @@ describe("UX-055 — ev sahibi", () => {
   it("KARŞIT: hekimde sürükleyen satırı VAR", async () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: XAI });
     expect(govdeMetni()).toContain(T("ai.xai.kararSurukleyenler", { metin: "" }).trim().slice(0, 12));
+  });
+});
+
+describe("GK6 YENİ-A8 — seçilmeyen belirti etken diye yazılmaz", () => {
+  /** Belirtileri seçip değerlendirir → etken satırı (yoksa null) ve Geçmiş'e yazılan kayıt. */
+  async function degerlendir(kip: "pet_owner" | "veterinarian", belirtiler: string[], yanit: object) {
+    mockKip = kip;
+    ozel = (y) => (y === "/ai/disease" ? [200, yanit] : undefined);
+    await ekraniCiz(s);
+    if (kip === "pet_owner") await openSection("belirti");
+    else await etiketeBas(s, T("ai.modul.hastalik.ad"));
+    for (const b of belirtiler) await metneBas(s, b);
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    await s.bosalt(6);
+    const bas = [T("ai.xai.enCokEtkileyen", { metin: "" }).trim(), T("ai.xai.kararSurukleyenler", { metin: "" }).trim()];
+    const satir = Array.from(document.querySelectorAll("*")).filter((e) => !e.children.length && bas.some((b) => (e.textContent ?? "").startsWith(b)));
+    expect(satir.length).toBeLessThan(2);
+    expect(govdeMetni()).toContain("Gastroenterit");
+    return { satir: satir[0]?.textContent ?? null, kayit: postlar("/ai/log")[0].govde as Record<string, unknown> };
+  }
+
+  it.each([
+    ["pet_owner", "En çok etkileyen: İshal, Kusma"],
+    ["veterinarian", "Kararı sürükleyenler: İshal ↑ · Kusma ↑ · İştah kaybı ↓"],
+  ] as const)("KRİTİK (%s): satırda yalnız seçilen üç belirti; Geçmiş'e yazılan ve PDF'i besleyen liste de aynı", async (kip, beklenen) => {
+    const { satir, kayit } = await degerlendir(kip, ["İştah Kaybı", "Kusma", "İshal"], ORNEK.yanit);
+    expect(satir).toBe(beklenen);
+    expect(kayit).toMatchObject({ mode: kip, ...ORNEK.kayit, result_detail: expect.anything() });
+    expect(kayit.result_detail).toEqual(ORNEK.kayit.result_detail);
+  });
+
+  it.each(["pet_owner", "veterinarian"] as const)("%s: seçilenlerin hiçbiri etkileyenler arasında değilse satır yazılmaz", async (kip) => {
+    const { satir, kayit } = await degerlendir(kip, ["Öksürük", "Hapşırma"], ORNEK.yanit);
+    expect(satir).toBeNull();
+    expect((kayit.result_detail as { xai: object }).xai).toEqual({ disease: "Gastroenteritis", top_features: [] });
+  });
+
+  it("ev sahibi etkeni bastığı düğmenin adıyla okur", async () => {
+    const deri = T("ai.hastalik.semptom.sahip.deriLezyonlari");
+    const top_features = [{ feature: "Skin_Lesions_bin", attribution: 0.4 }, { feature: "Lameness_bin", attribution: 0.2 }];
+    expect((await degerlendir("pet_owner", [deri, "Topallık"], { ...ORNEK.yanit, xai: { top_features } })).satir).toBe(`En çok etkileyen: ${deri}, Topallık`);
   });
 });

@@ -235,7 +235,7 @@
    "aciklama": "AI sonuç etiketleri (aiDetail — K-7 sunucu eşliği) + AI yardımcıları",
    "durum": "tamam",
    "metin": 242,
-   "dosyaSayisi": 20
+   "dosyaSayisi": 21
   },
   {
    "ad": "arayuz-07a-seans-gecmisi",
@@ -7380,6 +7380,32 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "UX-028 (istem 136B G5-AI): güven bandı yardımcısı — metin katalogdan (ai.termal.guven*)"
+  },
+  "frontend/ui/src/utils/diseaseSymptoms.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06c-ai-etiket",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Age",
+     "gerekce": "hastalık modelinin girdi adı (kod değeri; ekranda diseaseFeatureAdi çevirir)",
+     "turler": [
+      "nesne"
+     ]
+    },
+    {
+     "metin": "Weight",
+     "gerekce": "hastalık modelinin girdi adı (kod değeri; ekranda diseaseFeatureAdi çevirir)",
+     "turler": [
+      "nesne"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "GK6 YENİ-A8: belirti düğmesi ↔ model girdisi eşlemesi (AiHubScreen.semptomlar buraya taşındı)"
   },
   "frontend/ui/src/utils/diseaseHint.ts": {
    "yuzey": "arayuz",

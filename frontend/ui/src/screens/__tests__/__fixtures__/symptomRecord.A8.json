@@ -1,0 +1,41 @@
+{
+ "aciklama": "GK6 YENİ-A8: İştah Kaybı, Kusma, İshal seçildi; ölçüm yazılmadı. `yanit` = sunucunun yanıtı (model seçilmeyen belirtilerin yokluğunu da sayar), `kayit` = ekranın Geçmiş'e yazdığı kayıt. Arayüz testi kaydın bu olduğunu, sunucu testi (`test_symptom_factors_in_pdf_A8.py`) bu kayıttan üretilen PDF'i ölçer.",
+ "yanit": {
+  "status": "success",
+  "results": [{ "disease": "Gastroenteritis", "probability": 0.9999 }, { "disease": "Intestinal Parasites", "probability": 0.0001 }],
+  "top_probability": 1.0,
+  "low_confidence": false,
+  "xai": {
+   "disease": "Gastroenteritis",
+   "top_features": [
+    { "feature": "Duration_days", "attribution": 3.8811 },
+    { "feature": "Diarrhea_bin", "attribution": 0.4667 },
+    { "feature": "has_Lethargy", "attribution": 0.3739 },
+    { "feature": "Vomiting_bin", "attribution": 0.2343 },
+    { "feature": "Nasal_Discharge_bin", "attribution": 0.1773 },
+    { "feature": "has_Weight_Loss", "attribution": 0.1296 },
+    { "feature": "Appetite_Loss_bin", "attribution": -0.0751 }
+   ]
+  }
+ },
+ "kayit": {
+  "module": "Hastalık Analizi",
+  "module_id": "disease",
+  "input_type": "clinical",
+  "summary": "Gastroenterit (%100)",
+  "confidence": 0.9999,
+  "result_detail": {
+   "results": [{ "disease": "Gastroenteritis", "probability": 0.9999 }, { "disease": "Intestinal Parasites", "probability": 0.0001 }],
+   "top_probability": 1.0,
+   "low_confidence": false,
+   "xai": {
+    "disease": "Gastroenteritis",
+    "top_features": [
+     { "feature": "Diarrhea_bin", "attribution": 0.4667 },
+     { "feature": "Vomiting_bin", "attribution": 0.2343 },
+     { "feature": "Appetite_Loss_bin", "attribution": -0.0751 }
+    ]
+   }
+  }
+ }
+}
