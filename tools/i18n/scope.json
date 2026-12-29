@@ -5791,6 +5791,7 @@
      "sonra": [
       "ai.fantom.odak.baslik"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı + ad"
     },
     {
@@ -5798,6 +5799,7 @@
      "sonra": [
       "ai.fantom.odak.baslik"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
     },
     {
@@ -5896,6 +5898,7 @@
      "sonra": [
       "ai.petri.sonuc.baslik"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
     },
     {
@@ -5903,6 +5906,7 @@
      "sonra": [
       "ai.petri.sonuc.baslik"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
     },
     {
@@ -5910,6 +5914,7 @@
      "sonra": [
       "ai.petri.sonuc.baslik"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta"
     },
     {
@@ -6079,6 +6084,7 @@
      "sonra": [
       "ai.ckd.sonuc.ckdOlasi"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): yüzde çubukta"
     },
     {
@@ -6086,6 +6092,7 @@
      "sonra": [
       "ai.ckd.sonuc.saglikli"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): yüzde çubukta"
     },
     {
@@ -6177,6 +6184,7 @@
      "sonra": [
       "ai.ct.bulgu"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sonuç cümlesi bulguyla başlar"
     },
     {
@@ -6184,6 +6192,7 @@
      "sonra": [
       "ai.ct.dokuYok"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): kısa cümle"
     },
     {
@@ -6254,6 +6263,7 @@
      "sonra": [
       "ai.ct.bulguYok"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): emoji çizgi simgeye"
     },
     {
@@ -6261,6 +6271,7 @@
      "sonra": [
       "ai.ct.bulgu"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayılar başlıkta, bulgular numaralı listede"
     },
     {
@@ -6268,6 +6279,7 @@
      "sonra": [
       "ai.ct.bulguTas"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
     },
     {
@@ -6275,6 +6287,7 @@
      "sonra": [
       "ai.ct.bulguKist"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): sayı başlıkta"
     },
     {
@@ -6282,6 +6295,7 @@
      "sonra": [
       "ai.ct.dokuYok"
      ],
+     "tasindi": "frontend/ui/src/utils/resultHeadline.ts",
      "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786): doku numaralı listede; yoksa söylenir"
     },
     {
@@ -7414,7 +7428,29 @@
    "durum": "tamam",
    "metin": 0,
    "kritik": false,
-   "muaf": [],
+   "muaf": [
+    {
+     "metin": "Kidney Stone",
+     "gerekce": "böbrek CT modelinin sınıf adı (kod değeri; ekranda ai.ct.* yazılır)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Kidney Cyst",
+     "gerekce": "böbrek CT modelinin sınıf adı (kod değeri; ekranda ai.ct.* yazılır)",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Kidney",
+     "gerekce": "böbrek CT modelinin sınıf adı (kod değeri; ekranda ai.ct.* yazılır)",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
    "birlesikIstisna": [],
    "not": "GK6 YENİ-B8: araştırma sonuç başlıkları (AiHubScreen'den taşındı)"
   },
