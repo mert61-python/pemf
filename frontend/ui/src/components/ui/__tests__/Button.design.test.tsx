@@ -117,10 +117,12 @@ it("pencere altındaki 'Vazgeç' kısa yazısı yüzünden daralmaz; simgeli ya 
 it("aç / kapa bağlantısının oku altındaki alanla hizalı; uzun bağlantı iki satıra inince sola dayalı (ortalı değil)", () => {
   const align = () => flat(screen.getByText("Gelişmiş").props.style).textAlign;
   const u = render(<Button label="Gelişmiş" variant="link" expanded={false} />);
-  expect(flat(screen.getByRole("button").props.style)).toMatchObject({ marginLeft: -9 }); // iç boşluk 8 + çerçeve 1
+  expect(box()).toMatchObject({ paddingLeft: 0, borderLeftWidth: 0 });
+  // YENİ-B21: eksi kenar boşluğu, sarabilen kapta (panel başlığı) düğmeyi kendi yazısından 9 px dar bırakıyordu.
+  expect([box().marginLeft, box().marginHorizontal]).toEqual([undefined, undefined]);
   expect(align()).toBe("left");
   u.rerender(<Button label="Gelişmiş" variant="link" />);
-  expect([box().marginLeft, align()]).toEqual([undefined, "left"]);
+  expect([box().paddingLeft, align()]).toEqual([undefined, "left"]);
   u.rerender(<Button label="Gelişmiş" expanded />);
-  expect([box().marginLeft, align()]).toEqual([undefined, "center"]);
+  expect([box().paddingLeft, align()]).toEqual([undefined, "center"]);
 });

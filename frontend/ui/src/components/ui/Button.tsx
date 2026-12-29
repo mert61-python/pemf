@@ -190,8 +190,9 @@ const createStyles = (d: Design) =>
     secondary: { borderColor: colors.controlLine },
     ghost: { paddingHorizontal: d.space.md },
     link: { paddingHorizontal: d.space.sm },
-    // Aç / kapa bağlantısının oku, altında açılan alanın sol kenarıyla hizalı (tasarım s. 9, 24).
-    expander: { marginLeft: -d.space.sm - 1 },
+    // Aç / kapa bağlantısının oku, altında açılan alanın sol kenarıyla hizalı (tasarım s. 9, 24). Eksi kenar boşluğuyla DEĞİL: kabı o kadar
+    // dar ölçülür, `maxWidth` yazıyı ikinci satıra indirirdi (GK6 YENİ-B21).
+    expander: { paddingLeft: 0, borderLeftWidth: 0 },
     danger: { backgroundColor: colors.stop, borderColor: colors.stop },
     dangerOutline: { borderColor: colors.dangerLine },
     disabled: { backgroundColor: colors.surfaceAlt, borderColor: colors.line },
