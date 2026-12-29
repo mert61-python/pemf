@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
  * GK6 YENİ-B17 — telefonda Hakkında'daki firma bilgisi: iki bilgi tek satıra sığmayınca «·» satır sonunda boşta kalıyor, «VKN:» numarasından
- * ayrı satıra düşüyordu. Telefonda her bilgi kendi satırındadır; geniş pencerede yan yana yazar. Etiket numarasından hiçbir ende ayrılmaz.
+ * ayrı satıra düşüyordu. YENİ-B24: bilgisayarda İngilizce de öyleydi ("Tax ID" / "(VKN): …"). Her ende her bilgi kendi satırındadır;
+ * etiket numarasından ayrılmaz ve kendi içinde bölünmez.
  */
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: {}, connectionQuality: "live" }) }));
 
@@ -28,20 +29,16 @@ afterEach(async () => {
 });
 
 it.each([
-  ["tr", "Tel", "MERSİS", "VKN"],
-  ["en", "Phone", "MERSIS", "Tax ID (VKN)"],
-] as const)("telefon (%s): her bilgi kendi satırında; satır «·» ile başlamaz, bitmez; etiket numarasından ayrılmaz", async (lang, tel, mersis, vkn) => {
+  [360, "tr", "Tel", "MERSİS", "VKN"],
+  [360, "en", "Phone", "MERSIS", `Tax${NB}ID${NB}(VKN)`],
+  [1440, "tr", "Tel", "MERSİS", "VKN"],
+  [1440, "en", "Phone", "MERSIS", `Tax${NB}ID${NB}(VKN)`],
+] as const)("%i px, %s: her bilgi kendi satırında; satırda «·» yok; etiket numarasından ayrılmaz, bölünmez", async (width, lang, tel, mersis, vkn) => {
   __bayrakTestiAyarla(true);
   await act(async () => { await dilSec(lang, store); });
-  const got = lines(360);
+  const got = lines(width);
   expect(got).toEqual(expect.arrayContaining([
     `${tel}:${NB}${FIRMA.tel}`, FIRMA.eposta, `${mersis}:${NB}${FIRMA.mersis}`, `${vkn}:${NB}${FIRMA.vkn}`,
   ]));
   expect(got.filter((x) => x.includes("·"))).toEqual([]);
-});
-
-it("geniş pencere: ikişer ikişer yan yana, etiketler numarasıyla", () => {
-  const got = lines(1440);
-  expect(got).toContain(`Tel:${NB}${FIRMA.tel}  ·  ${FIRMA.eposta}`);
-  expect(got).toContain(`MERSİS:${NB}${FIRMA.mersis}  ·  VKN:${NB}${FIRMA.vkn}`);
 });

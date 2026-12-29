@@ -24,10 +24,8 @@ export function AboutPanel({ device }: { device: boolean }) {
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   const version = appVersion();
-  // Etiket numarasından ayrılıp satır sonunda kalmaz.
-  const labelled = (label: string, value: string) => label.replace(/ $/, "\u00a0") + value;
-  // Telefonda iki bilgi tek satıra sığmaz («·» satır sonunda boşta kalırdı) → her biri kendi satırında.
-  const pair = (...parts: string[]) => (d.phone ? parts : [parts.join("  ·  ")]).map((x) => <Text key={x} style={s.line}>{x}</Text>);
+  // Etiket numarasından ayrılmaz ve kendi içinde bölünmez ("Tax ID (VKN): …").
+  const labelled = (label: string, value: string) => label.replace(/ /g, "\u00a0") + value;
   return (
     <>
       <Panel title={d.phone ? undefined : t("ayarlar.hakkinda.baslik")}>
@@ -41,8 +39,11 @@ export function AboutPanel({ device }: { device: boolean }) {
         <View style={s.lines}>
           <Text style={s.line}>{FIRMA.unvan}</Text>
           <Text style={s.line}>{FIRMA.adres}</Text>
-          {pair(labelled(t("ayarlar.hakkinda.tel"), FIRMA.tel), FIRMA.eposta)}
-          {pair(labelled(t("ayarlar.hakkinda.mersis"), FIRMA.mersis), labelled(t("ayarlar.hakkinda.vkn"), FIRMA.vkn))}
+          {/* Her bilgi kendi satırında: yan yana yazılınca dar sütunda ve İngilizcede «·» satır sonunda boşta kalıyordu. */}
+          <Text style={s.line}>{labelled(t("ayarlar.hakkinda.tel"), FIRMA.tel)}</Text>
+          <Text style={s.line}>{FIRMA.eposta}</Text>
+          <Text style={s.line}>{labelled(t("ayarlar.hakkinda.mersis"), FIRMA.mersis)}</Text>
+          <Text style={s.line}>{labelled(t("ayarlar.hakkinda.vkn"), FIRMA.vkn)}</Text>
           <Text style={s.line}>© {FIRMA.yil} {FIRMA.kisaUnvan}</Text>
         </View>
       </Panel>
