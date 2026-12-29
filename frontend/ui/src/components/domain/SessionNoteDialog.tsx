@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useAcikForm } from "@/tutorial/openForm";
 import { apiPost } from "@/services/apiClient";
+import { startJob } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { valueOr } from "@/utils/removedValue";
 
@@ -39,10 +40,12 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
 
   const save = async () => {
     setSaving(true);
-    const res = await apiPost<{ status: string }>("/history/update_notes", { session_id: session.id, notes }, { status: "error" });
+    const job = `note ${session.id}`;
+    const show = startJob(job, showToast);
+    const res = await apiPost<{ status: string }>("/history/update_notes", { session_id: session.id, notes }, { status: "error" }, { job });
     setSaving(false);
     if (res.status !== "success") {
-      showToast(t("seans.gecmis.notlarKaydedilemedi"), "error");
+      show(t("seans.gecmis.notlarKaydedilemedi"), "error");
       return;
     }
     showToast(t("seans.gecmis.notlarKaydedildi"), "success");

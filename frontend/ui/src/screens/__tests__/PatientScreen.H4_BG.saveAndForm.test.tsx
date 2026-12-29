@@ -38,6 +38,7 @@ import { AppNavProvider, useAppNav, type SelectedPatient } from "@/context/AppNa
 import type { UserMode } from "@/context/UserModeContext";
 import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { PatientScreen } from "@/screens/PatientScreen";
+import { closeJobError, setToastHandler } from "@/services/toastBridge";
 import type { RouteKey } from "@/types/domain";
 import { openPatient } from "./patientSheet";
 
@@ -66,6 +67,8 @@ const askida = () => {
   return (v: unknown = { status: "success", patient_id: "p9" }) => act(async () => ver(v));
 };
 const duzenle = async (u: Ekran, name: string) => { await openPatient(u, name); await bas(u.getByLabelText(T("hasta.liste.duzenleEtiketi", { name }))); };
+/** Düğme aynı eylemi 400 ms içinde ikinci kez çalıştırmaz. */
+const later = () => { const t = Date.now() + 1000; jest.spyOn(Date, "now").mockImplementation(() => t); };
 const kaydet = (u: Ekran, yeni = false) => bas(u.getByText(T(yeni ? "ayarlar.kaydet" : "guncelleme.guncelle")));
 const sec = (p: SelectedPatient | null) => act(async () => nav.setSelectedPatient(p));
 const kimlik = async (u: Ekran, k: string) => { mockKimlik = k; u.rerender(<App />); await act(async () => {}); };
@@ -84,7 +87,7 @@ beforeEach(() => {
   mockToast.mockClear();
   mockConfirm.mockClear();
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
 
 it("KRİTİK: kayıt sürerken klavyenin 'Bitti' tuşu ikinci kayıt açmaz", async () => {
   const u = await ciz(SAHIP);
@@ -385,4 +388,22 @@ describe("DA-46 — 'Hayvan Ekle' ile gelen, kayıttan sonra geldiği ekrana dö
     await doldurKaydet(y);
     expect(route).toBe("patients");
   });
+});
+
+it("GK6 YENİ-8 KRİTİK: kayıt yeniden denenince yalnız önceki kaydın hatası (sunucunun nedeni ya da eksik alan) kapatılır", async () => {
+  const closed: string[] = [];
+  closeJobError("patient-save"); // önceki testlerin hatası
+  setToastHandler(mockToast, (m) => { closed.push(m); });
+  const u = await ciz(SAHIP);
+  await yeniHayvan(u, "Boncuk");
+  mockPost.mockImplementationOnce(async (_yol: string, _g: unknown, bos: unknown, o: { onHttpError: Hata }) => { o.onHttpError(507, "Diskte yer kalmadı"); return bos; });
+  await kaydet(u, true);
+  expect(mockToast).toHaveBeenLastCalledWith("Diskte yer kalmadı", "error");
+  expect(closed).toEqual([]);
+  later();
+  await kaydet(u, true);
+  setToastHandler(null);
+  expect(closed).toEqual(["Diskte yer kalmadı"]);
+  expect(mockToast).toHaveBeenLastCalledWith(expect.any(String), "success");
+  expect(mockPost.mock.calls.map((c) => c[3].job)).toEqual(["patient-save", "patient-save"]);
 });

@@ -5,7 +5,7 @@ import { act, render } from "@testing-library/react-native";
 import { ToastProvider, tostSuresi } from "@/components/ui/ToastProvider";
 import { apiPost } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
-import { closeAnalysisError, emitToast, noteAnalysisError } from "@/services/toastBridge";
+import { ANALYSIS_JOB, closeAnalysisError, emitToast, noteAnalysisError } from "@/services/toastBridge";
 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
@@ -71,16 +71,16 @@ it("bildirim alanı kapalıyken yeni analiz çökmez", () => {
 });
 
 describe("sunucu isteğinin hatası", () => {
-  const iste = async (analiz?: true) => {
+  const iste = async (job?: string) => {
     serviceConfig.apiBaseUrl = "http://127.0.0.1:9/api";
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     global.fetch = jest.fn(async () => ({ ok: false, status: 500, headers: { get: () => null }, json: async () => ({ detail: "Model yüklenemedi" }) })) as unknown as typeof fetch;
-    await act(async () => { await apiPost("/ai/disease", {}, null, { analiz }); });
+    await act(async () => { await apiPost("/ai/disease", {}, null, { job }); });
     expect(u.queryByText(/Model yüklenemedi/)).not.toBeNull();
     yeniAnaliz();
   };
   it("analiz isteğiyse yeni analizle kalkar", async () => {
-    await iste(true);
+    await iste(ANALYSIS_JOB);
     expect(u.queryByText(/Model yüklenemedi/)).toBeNull();
   });
   it("KRİTİK: başka istekse kalır", async () => {

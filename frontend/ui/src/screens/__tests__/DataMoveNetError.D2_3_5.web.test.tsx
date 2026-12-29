@@ -32,7 +32,7 @@ jest.mock("expo-linear-gradient", () => {
 import React from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
-import { setToastHandler } from "@/services/toastBridge";
+import { closeJobError, setToastHandler } from "@/services/toastBridge";
 import { Sahne } from "../../context/__tests__/operatorRig";
 import { bilgisayarPenceresi, tasimaPenceresiniAc } from "./settingsRig";
 
@@ -223,5 +223,51 @@ describe("D2-3.5 — veri taşıma: ağ hatası SESSİZ değil, dosya okunamazsa
     // BG33: gerekçe bildirimde değil, pencerenin kendi satırında durur.
     expect(metinler()).toEqual([]);
     expect(document.querySelector('[data-testid="veri-tasima-hata"]')?.textContent).toBe("Geri yükleme bu cihazda sürüyor — bitince kayıtlar görünür.");
+  });
+});
+
+describe("GK6 YENİ-8 — yeniden denenince yalnız O işin eski hatası kapanır", () => {
+  const closed: string[] = [];
+  beforeEach(() => {
+    ["backup", "restore"].forEach(closeJobError); // önceki testlerin hatası
+    closed.length = 0;
+    setToastHandler((m: string, t?: string) => mockHata(m, t), (m) => { closed.push(m); });
+  });
+  const sonuc = async () => { await s.ilerlet(2000); await s.bosalt(10); };
+  const hata = () => String(mockHata.mock.calls.at(-1)?.[0]);
+
+  it("KRİTİK: yedek alma: ağ hatası ikinci denemede kapanır; geri yüklemenin hatası kapanmaz", async () => {
+    agReddi();
+    await ekran("http://192.168.1.50:8000/api");
+    await disaAktarBaslat();
+    await sonuc();
+    const ilk = hata();
+    expect(ilk).toMatch(/OLUŞTURULMADI|oluşturulamadı/i);
+    await tasimaPenceresiniAc(s);
+    await iceAktarBaslat();
+    await sonuc();
+    expect(closed).toEqual([]);
+    const geri = hata();
+    await tasimaPenceresiniAc(s);
+    await disaAktarBaslat();
+    await sonuc();
+    expect(closed).toEqual([ilk]);
+    await tasimaPenceresiniAc(s);
+    await iceAktarBaslat();
+    await sonuc();
+    expect(closed).toEqual([ilk, geri]);
+  });
+
+  it("KRİTİK: yedek alınmış ama dosya yolu gelmemişse o ileti de ikinci denemede kapanır", async () => {
+    yanit = (yol) => (yol === "/data/export" ? sahteYanit({ status: "success" }) : null);
+    await ekran("http://localhost:8000/api");
+    await disaAktarBaslat();
+    await sonuc();
+    const ilk = String(mockToast.mock.calls.at(-1)?.[0]);
+    expect(mockToast.mock.calls.at(-1)?.[1]).toBe("error");
+    await tasimaPenceresiniAc(s);
+    await disaAktarBaslat();
+    await sonuc();
+    expect(closed).toEqual([ilk]);
   });
 });

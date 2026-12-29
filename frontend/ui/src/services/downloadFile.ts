@@ -20,6 +20,7 @@ import { authHeaders } from "@/services/apiClient";
 import { guvensizBaglantiBildir, isCleartextAllowed } from "@/services/plainHttpGate";
 import { indirmeTanitimdaMi } from "@/services/tourGateway";
 import { clearReportCacheOnReturn, reportCacheDir } from "@/services/reportCache";
+import { startJob } from "@/services/toastBridge";
 import i18n from "i18next";
 import { canOpenFiles, openFile } from "../../modules/file-opener";
 
@@ -91,6 +92,8 @@ export async function downloadFileWithAuth(
     return;
   }
   downloads.set(url, Infinity);
+  // GK6 YENİ-8: bu dosyanın önceki denemesinden kalan hata kapanır; yoksa "kaydedildi" iletisi onun altında yutulur.
+  const show: Toast = startJob(`download ${url}`, (m, tur) => toast?.(m, tur));
   let done = false;
   const wait = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -105,12 +108,12 @@ export async function downloadFileWithAuth(
     return res;
   };
   try {
-    done = await (Platform.OS === "web" ? downloadOnWeb(url, filename, request, toast, secenek?.kaydedildi) : downloadOnPhone(url, filename, headers, toast));
+    done = await (Platform.OS === "web" ? downloadOnWeb(url, filename, request, show, secenek?.kaydedildi) : downloadOnPhone(url, filename, headers, show));
   } catch {
     const dakika = WAIT_LIMIT_MS / 60_000;
-    if (!wait.signal.aborted) toast?.(i18n.t("seans.indir.hata"), "error");
+    if (!wait.signal.aborted) show(i18n.t("seans.indir.hata"), "error");
     // Bilgisayarda dosyayı sunucu yazar: beklemek bırakılsa da rapor sonradan klasöre düşebilir (H4 üçüncü tur, not a).
-    else toast?.(backendBuMakinede() ? i18n.t("seans.indir.sureDolduRaporlar", { dakika }) : i18n.t("seans.indir.sureDoldu", { dakika }), "error");
+    else show(backendBuMakinede() ? i18n.t("seans.indir.sureDolduRaporlar", { dakika }) : i18n.t("seans.indir.sureDoldu", { dakika }), "error");
   } finally {
     clearTimeout(timer);
     // Başarısız indirme hemen yeniden denenebilir.
@@ -124,7 +127,7 @@ async function downloadOnWeb(
   url: string,
   filename: string,
   request: (address: string) => Promise<Response>,
-  toast: Toast | undefined,
+  toast: Toast,
   saved: ((ad: string) => void) | undefined,
 ): Promise<boolean> {
   // ── MASAÜSTÜ YOLU: dosyayı backend diske yazsın, biz yolunu söyleyelim ──────────
@@ -132,7 +135,7 @@ async function downloadOnWeb(
     const ayirac = url.includes("?") ? "&" : "?";
     const res = await request(`${url}${ayirac}kaydet=1`);
     if (!res.ok) {
-      toast?.(await failureReason(() => res.json(), i18n.t("seans.indir.kaydedilemediDurum", { status: res.status })), "error");
+      toast(await failureReason(() => res.json(), i18n.t("seans.indir.kaydedilemediDurum", { status: res.status })), "error");
       return false;
     }
     const g = await res.json().catch((e: unknown) => {
@@ -142,24 +145,24 @@ async function downloadOnWeb(
     if (g?.status === "success" && g?.yol) {
       // Y342: backend artık masaüstüne DEĞİL `~/PEMF Vet/Raporlar`a yazar (OneDrive dışı) — bildirim klasörü ve açma yolunu söyler.
       if (saved) saved(String(g.ad ?? safeFileName(filename)));
-      else toast?.(i18n.t("seans.indir.raporlaraKaydedildi", { ad: g.ad }), "success");
+      else toast(i18n.t("seans.indir.raporlaraKaydedildi", { ad: g.ad }), "success");
       return true;
     }
-    if (g?.status === "bos") { toast?.(g.mesaj || i18n.t("seans.gecmis.disaAktarilacakYok"), "info"); return false; }
+    if (g?.status === "bos") { toast(g.mesaj || i18n.t("seans.gecmis.disaAktarilacakYok"), "info"); return false; }
     // ⚠️ SESSİZ DÜŞME YOK: sunucu beklenmedik bir şey döndürdüyse operatöre SÖYLE.
-    toast?.(i18n.t("seans.indir.sunucuBeklenmeyen"), "error");
+    toast(i18n.t("seans.indir.sunucuBeklenmeyen"), "error");
     return false;
   }
   const res = await request(url);
   if (!res.ok) {
-    toast?.(await failureReason(() => res.json(), i18n.t("seans.indir.indirilemediDurum", { status: res.status })), "error");
+    toast(await failureReason(() => res.json(), i18n.t("seans.indir.indirilemediDurum", { status: res.status })), "error");
     return false;
   }
   // ⚠️ "Veri bulunamadi" 200 + text/plain olarak dönüyor: eskiden bu da dosya olarak
   // indiriliyordu (içinde o metin yazan bir .csv). Kayıt yoksa TOAST göster, dosya ÜRETME.
   const tur = res.headers.get("content-type") || "";
   if (tur.startsWith("text/plain")) {
-    toast?.((await res.text()).slice(0, 200) || i18n.t("seans.gecmis.disaAktarilacakYok"), "info");
+    toast((await res.text()).slice(0, 200) || i18n.t("seans.gecmis.disaAktarilacakYok"), "info");
     return false;
   }
   const safeName = serverFileName(res.headers.get("content-disposition"), filename);
@@ -171,7 +174,7 @@ async function downloadOnWeb(
   setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
   // ⚠️ Başarı bildirimi ŞART: tarayıcı indirme çubuğu gizliyse (ya da bir kabuk
   // `<a download>`i yutuyorsa) operatörün elinde HİÇBİR ipucu kalmıyordu.
-  toast?.(i18n.t("seans.indir.baslatildi", { safeName }), "success");
+  toast(i18n.t("seans.indir.baslatildi", { safeName }), "success");
   return true;
 }
 
@@ -188,7 +191,7 @@ function askOpenOrShare(name: string): Promise<"open" | "share" | "cancel"> {
 }
 
 /** Dosya kullanıcıya ulaştıysa (ya da kullanıcı pencereyi kapattıysa) `true`. */
-async function downloadOnPhone(url: string, filename: string, headers: Record<string, string>, toast: Toast | undefined): Promise<boolean> {
+async function downloadOnPhone(url: string, filename: string, headers: Record<string, string>, toast: Toast): Promise<boolean> {
   const dir = reportCacheDir();
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
   const requested = safeFileName(filename);
@@ -199,11 +202,11 @@ async function downloadOnPhone(url: string, filename: string, headers: Record<st
   try {
     const text = () => FileSystem.readAsStringAsync(result.uri);
     if (result.status !== 200) {
-      toast?.(await failureReason(async () => JSON.parse(await text()), i18n.t("seans.indir.indirilemedi")), "error");
+      toast(await failureReason(async () => JSON.parse(await text()), i18n.t("seans.indir.indirilemedi")), "error");
       return false;
     }
     if (header("content-type")?.startsWith("text/plain")) {
-      toast?.((await text()).slice(0, 200) || i18n.t("seans.gecmis.disaAktarilacakYok"), "info");
+      toast((await text()).slice(0, 200) || i18n.t("seans.gecmis.disaAktarilacakYok"), "info");
       return false;
     }
     const name = serverFileName(header("content-disposition"), filename);
@@ -219,10 +222,10 @@ async function downloadOnPhone(url: string, filename: string, headers: Record<st
         clearReportCacheOnReturn();
         return true;
       }
-      toast?.(i18n.t("seans.indir.acanYok"), "info");
+      toast(i18n.t("seans.indir.acanYok"), "info");
     }
     if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri);
-    else toast?.(i18n.t("seans.indir.indirildi", { safeName: name }), "success");
+    else toast(i18n.t("seans.indir.indirildi", { safeName: name }), "success");
     return true;
   } finally {
     // #84 (KVKK): paylaşım/indirme SONRASI önbellekteki hasta-raporu PDF'ini SİL — aksi halde

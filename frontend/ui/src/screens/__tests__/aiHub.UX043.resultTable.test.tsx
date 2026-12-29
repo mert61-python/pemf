@@ -61,6 +61,7 @@ import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
+import { closeJobError, setToastHandler } from "@/services/toastBridge";
 import { rowLabels } from "./aiHubNavigation";
 
 const tumor = (id: string | undefined, c: number[] | null, mm2: number | null, px: number | null = 1200) => ({ tumor_id: id, centroid_cabin_mm: c, area_mm2: mm2, area_px: px });
@@ -234,4 +235,29 @@ describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
       await act(async () => { await i18n.changeLanguage("tr"); });
     }
   });
+});
+
+it("GK6 YENİ-8 KRİTİK: CSV / kopyalama yeniden denenince yalnız o işin eski hatası kapanır", async () => {
+  const closed: string[] = [];
+  ["csv fantom-tumorler.csv", "copy fantom-tumorler.csv"].forEach(closeJobError); // önceki testlerin hatası
+  const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
+  setToastHandler(mockToast, (m) => { closed.push(m); });
+  const now = jest.spyOn(Date, "now");
+  let clock = 2_000_000_000_000;
+  const press = (label: string) => {
+    now.mockReturnValue((clock += 1000)); // düğme aynı eylemi 400 ms içinde ikinci kez çalıştırmaz
+    return act(async () => { fireEvent.press(u.getByText(label)); });
+  };
+  const failed = i18n.t("ai.disaAktar.olmadi");
+  mockIndir.mockResolvedValueOnce(false);
+  await press("CSV indir");
+  mockKopyala.mockResolvedValueOnce(null);
+  await press(i18n.t("ai.disaAktar.paylas"));
+  expect([mockToast.mock.calls.filter((c) => c[0] === failed).length, closed]).toEqual([2, []]);
+  await press("CSV indir");
+  expect(closed).toEqual([failed]);
+  await press(i18n.t("ai.disaAktar.paylas"));
+  setToastHandler(null);
+  now.mockRestore();
+  expect(closed).toEqual([failed, failed]);
 });

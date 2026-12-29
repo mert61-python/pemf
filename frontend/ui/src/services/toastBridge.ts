@@ -6,7 +6,7 @@ type ToastType = "success" | "error" | "info";
 
 let _handler: ((message: string, type?: ToastType) => void) | null = null;
 let _closer: ((message: string) => void) | null = null;
-let _analysisError: string | null = null;
+const _jobErrors = new Map<string, string>();
 
 /** `close`: ekrandaki ileti TAM bu metinse kapatır. */
 export function setToastHandler(fn: ((message: string, type?: ToastType) => void) | null, close: ((message: string) => void) | null = null): void {
@@ -14,17 +14,33 @@ export function setToastHandler(fn: ((message: string, type?: ToastType) => void
   _closer = close;
 }
 
-/** GK6 YENİ-2: gösterilen hata bir ANALİZE ait — sıradaki analiz başlayınca `closeAnalysisError` onu kapatır. */
-export function noteAnalysisError(message: string): void {
-  _analysisError = message;
+/** GK6 YENİ-2 / YENİ-8: ekrandaki hata `job` işine ait — aynı iş yeniden başlayınca `closeJobError` onu kapatır. */
+export function noteJobError(job: string, message: string): void {
+  _jobErrors.set(job, message);
 }
 
-/** Yeni analiz başladı: önceki analizin hatası sonucun üstünde kalmaz (uzun metinde 20 sn duruyor, başarı iletisini de yutuyordu).
- *  Yalnız not edilen metin kapanır: ACİL DURDUR, "durdurma doğrulanamadı", bağlantı gibi iletiler not edilmez → ekranda kalır. */
-export function closeAnalysisError(): void {
-  if (_analysisError !== null) _closer?.(_analysisError);
-  _analysisError = null;
+/** İş yeniden başladı: önceki denemesinin hatası ekranda kalmaz (uzun metinde 20 sn duruyor, başarı iletisini de yutuyordu).
+ *  Yalnız o işin not edilen metni kapanır: ACİL DURDUR, "durdurma doğrulanamadı", bağlantı gibi iletiler not edilmez → ekranda kalır. */
+export function closeJobError(job: string): void {
+  const message = _jobErrors.get(job);
+  _jobErrors.delete(job);
+  if (message !== undefined) _closer?.(message);
 }
+
+/** GK6 YENİ-8: `job` başlıyor (ilk ya da yeniden). Dönen işlev iletiyi `show` ile gösterir; hataysa işe not eder.
+ *  Seans başlatma / durdurma ve bağlantı denemelerinde KULLANMA: onların hatası hiçbir başarıyla kapanmaz. */
+export function startJob<R>(job: string, show: (message: string, type?: ToastType) => R): (message: string, type?: ToastType) => R {
+  closeJobError(job);
+  return (message, type) => {
+    if (type === "error") noteJobError(job, message);
+    return show(message, type);
+  };
+}
+
+/** Analizlerin hepsi tek iştir: hangisi başlarsa başlasın önceki analizin hatası kapanır. */
+export const ANALYSIS_JOB = "analysis";
+export const noteAnalysisError = (message: string): void => noteJobError(ANALYSIS_JOB, message);
+export const closeAnalysisError = (): void => closeJobError(ANALYSIS_JOB);
 
 /** Toast göster; handler kayıtlı+başarılıysa true, aksi (fallback gerek) false döner. */
 export function emitToast(message: string, type: ToastType = "info"): boolean {

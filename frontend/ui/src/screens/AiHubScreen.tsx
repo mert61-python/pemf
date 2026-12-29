@@ -64,7 +64,7 @@ import { kayitBagi, kaydiBagla, type KayitSozu } from "@/services/analysisRecord
 import { raporDugmesiEtiketi, raporKlasorunuAc } from "@/services/reportFolder";
 import { cihazKamerasiVar, shrinkForUpload, useImagePick, type SecilenGorsel } from "@/hooks/useImagePick";
 import { apiPost, authHeaders, AI_TIMEOUT_MS, aiHataMesaji, platformConfirm } from "@/services/apiClient";
-import { noteAnalysisError } from "@/services/toastBridge";
+import { ANALYSIS_JOB, noteAnalysisError, startJob } from "@/services/toastBridge";
 import { korunanFetch } from "@/services/plainHttpGate";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { aiDetayCumlesi } from "@/utils/aiErrorInfo";
@@ -1487,11 +1487,13 @@ function SonucDisaAktar({ dosyaAdi, csv }: { dosyaAdi: string; csv: () => string
   return (
     <View style={styles.satir}>
       <Button grow variant="secondary" icon={<FileDown />} label={t("ai.disaAktar.csvIndir")} onPress={async () => {
-        if (!(await csvIndir(dosyaAdi, csv()))) showToast(t("ai.disaAktar.olmadi"), "error");
+        const show = startJob(`csv ${dosyaAdi}`, showToast);
+        if (!(await csvIndir(dosyaAdi, csv()))) show(t("ai.disaAktar.olmadi"), "error");
       }} />
       <Button grow variant="secondary" icon={web ? <Copy /> : <Share2 />} label={web ? t("ai.disaAktar.kopyala") : t("ai.disaAktar.paylas")} onPress={async () => {
+        const show = startJob(`copy ${dosyaAdi}`, showToast);
         const sonuc = await panoyaKopyala(csv());
-        if (!sonuc) showToast(t("ai.disaAktar.olmadi"), "error");
+        if (!sonuc) show(t("ai.disaAktar.olmadi"), "error");
         else if (sonuc === "kopyalandi") showToast(t("ai.disaAktar.kopyalandi"), "success"); // telefonda paylaşım sayfası kendisi söyler
       }} />
     </View>
@@ -1809,7 +1811,7 @@ function DiseaseModule() {
         // Eşzamanlı ikinci bir analizle CPU çekişmesinde 8sn rahatça aşılıyor → istek SESSİZCE iptal
         // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
-      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS, analiz: true });
+      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB });
       if (res.status !== "success") return null; // apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi)
       // UX-015: kullanıcının GİRMEDİĞİ vital (varsayılan normal değerle gönderilen) "kararı sürükleyen" sayılmaz — ekranda ve kayıtta
       // (PDF'in "etkileyen belirtiler"i kaydın xai'sinden) AYNI süzgeç; girilmeyen yaş / ateş "yaş ↑, ateş ↑" diye görünüyordu.

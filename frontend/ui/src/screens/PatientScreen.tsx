@@ -59,6 +59,9 @@ import { speciesLabel, speciesNames, type SpeciesKey } from "@/utils/species";
 import { useTranslation } from "react-i18next";
 import i18n from "i18next";
 import { eslesmeDinle, eslesmeGerekliMi } from "@/services/pairingState";
+import { startJob } from "@/services/toastBridge";
+
+const SAVE_JOB = "patient-save";
 
 const BOS_FORM: Record<"id" | PatientFieldName, string> = {
   id: "", name: "", species: "", breed: "", age: "", weight: "", owner: "", vet_contact: "", owner_email: "",
@@ -318,6 +321,7 @@ export function PatientScreen() {
 
   const handleAddOrEditPatient = async () => {
     if (saving) return; // çift-tık koruması (mükerrer kayıt önleme)
+    const show = startJob(SAVE_JOB, showToast); // GK6 YENİ-8: önceki denemenin hatası başarı iletisini yutmaz
     // Validasyon — TR ondalık virgülünü kabul et (3,5 → 3.5).
     const ageN = Number(String(form.age).replace(",", "."));
     // UX-012: "ay" seçiliyse yıla çevrilir (4 ay → 0.33); üst sınır yıl cinsinden 50. Yaş doz / seans hesabına GİRMEZ (kayıt + rapor).
@@ -341,7 +345,7 @@ export function PatientScreen() {
     const ilk = formAlanlari.find((a) => yeniHatalar[a.ad]);
     if (ilk) {
       // Neden kutunun altında yazar. Dar ekranda o kutu görünen alanın dışında kalabilir → orada ayrıca bildirim.
-      if (!yanda) showToast(eksik ? FM.doldurun : yeniHatalar[ilk.ad]!, "error");
+      if (!yanda) show(eksik ? FM.doldurun : yeniHatalar[ilk.ad]!, "error");
       girdiler.current[ilk.ad]?.focus();
       return;
     }
@@ -350,7 +354,7 @@ export function PatientScreen() {
     // kimliksiz eklenen hasta sahipsiz yazılır ve kliniğin HER hekiminin "Benim" listesine düşerdi. Operatörsüz tek
     // hekimli klinikte kimlik oturum e-postasıdır (Kural 2 — engel yok).
     if (!editingId && !myEmail) {
-      showToast(kimlikIstemi(eklemeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error");
+      show(kimlikIstemi(eklemeKimlikIstemiMetni(), kimlikDbOkunamiyor), "error");
       return;
     }
 
@@ -370,7 +374,7 @@ export function PatientScreen() {
     const markBefore = selectionMark?.();
     let reason = "";
     const res = await apiPost<{ status: string; patient_id?: string }>("/patients", payload, { status: "error" },
-      { gerekceyiCagiranGosterir: true, onHttpError: (_status, detail) => { reason = detail || ""; } });
+      { gerekceyiCagiranGosterir: true, job: SAVE_JOB, onHttpError: (_status, detail) => { reason = detail || ""; } });
     setSaving(false);
 
     if (res.status === "success") {
@@ -394,7 +398,7 @@ export function PatientScreen() {
         if (returnTo.current?.key === savedForm) navigateTo(returnTo.current.route);
       }
     } else {
-      showToast(reason || t("hasta.form.islemHatasi"), "error"); // BG88: sunucunun gerekçesi ("diskte yer kalmadı …")
+      show(reason || t("hasta.form.islemHatasi"), "error"); // BG88: sunucunun gerekçesi ("diskte yer kalmadı …")
     }
   };
 

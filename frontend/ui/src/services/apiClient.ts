@@ -2,7 +2,7 @@
 import { serviceConfig } from "@/services/config";
 import { activeProfile, setActiveProfile } from "@/services/activeProfile";
 import { Alert, Platform } from "react-native";
-import { emitToast, noteAnalysisError } from "@/services/toastBridge";
+import { emitToast, noteJobError } from "@/services/toastBridge";
 import { uygulamaIciOnay } from "@/services/okBridge";
 import { etkinDilDegeri } from "@/i18n/state";
 import i18n from "i18next";
@@ -58,13 +58,13 @@ function onaySor(title: string, message: string, confirmLabel: string, tehlikeli
   });
 }
 
-function showError(title: string, message: string, analiz = false) {
+function showError(title: string, message: string, job?: string) {
   // F-6: önce non-blocking toast (medikal konsolda bloklayan window.alert kötü UX); ToastProvider
   // kayıtlı değilse (mount öncesi / native provider'sız) bloklayan alert'e fallback. platformConfirm
   // (yıkıcı-onay) DEĞİŞMEDİ — native dialog doğru.
   const metin = `${title}: ${message}`;
   if (!emitToast(metin, "error")) platformAlert(title, message);
-  else if (analiz) noteAnalysisError(metin);
+  else if (job) noteJobError(job, metin);
 }
 
 /** Jeton 402'sinin ret sebebi (backend `security/token.py::JETON_SEBEP_BASLIGI`; CORS `expose_headers`'ta):
@@ -106,8 +106,8 @@ export interface ApiOpts {
    *  girdisi sorunu "Sunucu Hatası" diye başlıyordu. Gerekçe `onHttpError` ile alınır; 402 (jeton), eşleşmemiş ret, zaman aşımı ve
    *  ağ hatası yolları AYNEN. EKLEMELİ: mevcut çağıranlar etkilenmez. */
   gerekceyiCagiranGosterir?: boolean;
-  /** GK6 YENİ-2: istek bir ANALİZ (yalnız `apiPost`) — hata iletisi sıradaki analiz başlayınca kapanır. */
-  analiz?: boolean;
+  /** GK6 YENİ-2 / YENİ-8: isteğin işi (yalnız `apiPost`) — hata iletisi aynı iş yeniden başlayınca kapanır (`toastBridge.startJob`). */
+  job?: string;
   /** Bu istek için zaman aşımı (ms). Verilmezse REQUEST_TIMEOUT_MS (8sn).
    *
    *  NEDEN GEREKLİ: 8sn, kontrol/telemetri uçları için doğru ama AI ÇIKARIMI için çok kısa.
@@ -496,7 +496,7 @@ export async function apiDelete<T>(path: string, fallback: T, opts?: ApiOpts): P
 
 export async function apiPost<T>(path: string, body: unknown, fallback: T, opts?: ApiOpts): Promise<T> {
   const istemci = istemciKimligi();
-  const hataGoster = (baslik: string, metin: string) => showError(baslik, metin, opts?.analiz);
+  const hataGoster = (baslik: string, metin: string) => showError(baslik, metin, opts?.job);
   const tanitim = yazmaKarari("POST", path, body, opts?.durdurma === true, istemci);
   if (tanitim) {
     if ("ret" in tanitim) return tanitimdaYapilmaz(fallback, opts);

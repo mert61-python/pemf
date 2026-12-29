@@ -60,6 +60,7 @@ import i18n from "i18next";
 
 import { acikFormVarMi } from "@/tutorial/openForm";
 import { SettingsScreen } from "@/screens/SettingsScreen";
+import { setToastHandler } from "@/services/toastBridge";
 import type { AyarBolumu } from "@/config/access";
 import { serviceConfig, updateServiceConfig } from "@/services/config";
 
@@ -560,6 +561,17 @@ describe("profil düzenleme — gizli profil alanları kaydederken SİLİNMEZ", 
     await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
     expect(toastlar()).toEqual([[t("ayarlar.hesap.guncellenemedi"), "error"]]);
     expect(u.getByLabelText(t("ayarlar.hesap.ad"))).toBeTruthy();
+    // GK6 YENİ-8: ikinci "Kaydet" yalnız kendi eski hatasını kapatır, başarı iletisi görünür.
+    const closed: string[] = [];
+    setToastHandler(null, (m) => { closed.push(m); });
+    sahte.mockResolvedValue({ ok: true } as never);
+    const sonra = Date.now() + 1000; // düğme aynı eylemi 400 ms içinde ikinci kez çalıştırmaz
+    const saat = jest.spyOn(Date, "now").mockImplementation(() => sonra);
+    await act(async () => { fireEvent.press(u.getByText(t("ayarlar.kaydet"))); });
+    saat.mockRestore();
+    setToastHandler(null);
+    expect(closed).toEqual([t("ayarlar.hesap.guncellenemedi")]);
+    expect(toastlar().at(-1)).toEqual([t("ayarlar.hesap.guncellendi"), "success"]);
     sahte.mockRestore();
   });
 

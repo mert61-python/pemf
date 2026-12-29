@@ -75,7 +75,11 @@ import { useAppNav } from "@/context/AppNavContext";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { espEtkinMi } from "@/services/coilVisibility";
 import { modelleriAl } from "@/components/domain/aiProProfiles";
+import { startJob } from "@/services/toastBridge";
 
+/** GK6 YENİ-8: ikisi ayrı iş — yedek almanın başarısı geri yüklemenin hatasını kapatmaz. */
+const BACKUP_JOB = "backup";
+const RESTORE_JOB = "restore";
 
 /** S-F2-1.1: denetim izinin UTC ISO zamanını yerel tarih-saate çevirir; okunamazsa ham metin; YOKSA `bilinmiyor` (çevrilmiş metin).
  *  KP-3 (11-08): eskiden sabit Türkçe "bilinmiyor" döndürüyordu → İngilizce arayüzde "Last run: bilinmiyor".
@@ -225,11 +229,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     // "oluşturuldu" YALNIZ backend yolu ve boyutu bildirince. Tarayıcı (LAN) yolunda dosya istemciye iner: metin "indirme başlatıldı —
     // doğrulayın" der. ⚠️ D2.E03 (Y84): UZUN zaman aşımı, "Tekrar deneyin" yok. Kapı: SettingsDataMove.D2E01_E03.web.test.tsx
     const yerel = backendBuMakinede();
+    const show = startJob(BACKUP_JOB, showToast);
     setTasimaMesgul("export");
     const res = await apiPost<{ status?: string; filename?: string; data_b64?: string; yol?: string; ad?: string;
                                bayt?: number; counts?: Record<string, number> } | null>(
       "/data/export", yerel ? { passphrase: parola, kaydet: true } : { passphrase: parola }, null,
-      { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: disaAktarmaZamanAsimiMesaji(),
+      { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, job: BACKUP_JOB, zamanAsimiMesaji: disaAktarmaZamanAsimiMesaji(),
         agHatasiMesaji: disaAktarmaAgHatasiMesaji() });
     tasimaBitti();
     if (!res) return;                                 // hata mesajını apiPost gösterdi
@@ -240,12 +245,12 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       if (res.status === "success" && res.yol && (res.bayt ?? 0) > 0) {
         showToast(t("ayarlar.yedek.olusturuldu", { yol: res.yol, sayim }), "success");
       } else {
-        showToast(t("ayarlar.yedek.yolYok"), "error");
+        show(t("ayarlar.yedek.yolYok"), "error");
       }
       return;
     }
     if (!res.data_b64) {
-      showToast(t("ayarlar.yedek.icerikYok"), "error");
+      show(t("ayarlar.yedek.icerikYok"), "error");
       return;
     }
     try {
@@ -264,7 +269,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         "info",
       );
     } catch {
-      showToast(t("ayarlar.yedek.kaydedilemedi"), "error");
+      show(t("ayarlar.yedek.kaydedilemedi"), "error");
     }
   }, [showToast, parolaSor, tasimaBitti, t, isResearcher]);
 
@@ -286,6 +291,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
       if (!onay) return;
       setTasimaMesgul("import");
       setTasimaHata("");
+      const show = startJob(RESTORE_JOB, showToast);
       // ⚠️ D2-3.5 (2-D incelemesi): dosya okunamazsa (arrayBuffer reddi) kilit açılır ve neden söylenir — eskiden düğmeler KALICI
       // kilitli, "Yükleniyor…" sonsuza dek kalıyordu (işlenmeyen ret). Kapı: screens/__tests__/DataMoveNetError.D2_3_5.web.test.tsx
       let s = "";
@@ -294,14 +300,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         for (let i = 0; i < buf.length; i++) s += String.fromCharCode(buf[i]);
       } catch {
         tasimaBitti();
-        showToast(t("ayarlar.yedek.okunamadi"), "error");
+        show(t("ayarlar.yedek.okunamadi"), "error");
         return;
       }
       // ⚠️ D2.E03 (Y84): UZUN zaman aşımı; zaman aşımında metin "Tekrar deneyin" DEMEZ — geri yükleme cihazda sürüyor olabilir.
       let ret = "";
       const res = await apiPost<{ status?: string; counts?: Record<string, number>; uyari?: string } | null>(
         "/data/import", { passphrase: parola, blob_b64: btoa(s), confirm: "REPLACE_ALL" }, null,
-        { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, zamanAsimiMesaji: iceAktarmaZamanAsimiMesaji(),
+        { timeoutMs: VERI_TASIMA_ZAMAN_ASIMI_MS, job: RESTORE_JOB, zamanAsimiMesaji: iceAktarmaZamanAsimiMesaji(),
           agHatasiMesaji: iceAktarmaAgHatasiMesaji(), gerekceyiCagiranGosterir: true,
           onHttpError: (durum, detay) => {
             const neden = detay || t("ortak.hata.gondermeHatasi");
@@ -325,7 +331,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
         basarisiz === 0 ? "" : isResearcher ? t("ayarlar.yedekArastirma.aktarilamadi", { count: basarisiz }) : t("ayarlar.yedek.aktarilamadi", { count: basarisiz }),
       ].filter(Boolean).join(", ");
       const adet = { hasta: c.patients ?? 0, seans: c.treatment_sessions ?? 0, analiz: c.ai_analyses ?? 0 };
-      showToast(
+      show(
         (isResearcher ? t("ayarlar.yedekArastirma.geriYuklendi", adet) : t("ayarlar.yedek.geriYuklendi", adet))
         + (ek ? ` (${ek})` : "")
         // ⚠️ Y12: yedekte olmayan hastaların kartı korundu ama seans geçmişleri silindi — sunucu söyler, ekran GÖSTERİR.
@@ -413,8 +419,9 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     setPForm((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v === once[k] ? yeni[k] : v])) as typeof f);
   }, [gelenProfil, editP]);
   const saveProfile = async () => {
+    const show = startJob("profile-save", showToast); // GK6 YENİ-8
     if (!pForm.first_name.trim() || !pForm.last_name.trim()) {
-      showToast(t("ayarlar.hesap.adSoyadBos"), "error");
+      show(t("ayarlar.hesap.adSoyadBos"), "error");
       return;
     }
     const duz = { ...pForm, first_name: pForm.first_name.trim(), last_name: pForm.last_name.trim() };
@@ -428,7 +435,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     const r = await updateProfile(meta);
     setSavingP(false);
     if (r.ok) { showToast(t("ayarlar.hesap.guncellendi"), "success"); setEditP(false); }
-    else showToast(r.error || t("ayarlar.hesap.guncellenemedi"), "error");
+    else show(r.error || t("ayarlar.hesap.guncellenemedi"), "error");
   };
 
   useEffect(() => {
