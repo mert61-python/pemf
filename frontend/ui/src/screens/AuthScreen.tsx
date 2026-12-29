@@ -421,7 +421,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
           </View>
           {isRegister ? registerForm : signInForm}
         </ScrollView>
-        {split ? <BrandPanel /> : null}
+        {split ? <BrandPanel stopSpace={stopHeight && stopHeight + insets.bottom} /> : null}
       </KeyboardAvoidingView>
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
           kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, boyu bileşenin. */}
@@ -440,18 +440,18 @@ function Cabin({ maxWidth }: { maxWidth: number }) {
   );
 }
 
-/** Geniş pencerede sol yarı: ürünün adı, kabini ve ne işe yaradığı. */
-function BrandPanel() {
+/** Geniş pencerede sol yarı: ürünün adı, kabini ve ne işe yaradığı. `stopSpace`: yüzen ACİL DURDUR'un örttüğü alt yer (YENİ-C6: cümleyi örtüyordu). */
+function BrandPanel({ stopSpace }: { stopSpace: number }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const { width, height } = useResponsive();
-  const room = Math.min(width / 2 - 2 * s.brandPanel.paddingHorizontal, (height - AROUND_CABIN) * CABIN_RATIO);
+  const room = Math.min(width / 2 - 2 * s.brandPanel.paddingHorizontal, (height - AROUND_CABIN - stopSpace) * CABIN_RATIO);
   return (
-    <View style={s.brandPanel}>
+    <View style={[s.brandPanel, { paddingBottom: s.brandPanel.paddingVertical + stopSpace }]}>
       <Image source={LOGO} style={[s.logo, s.logoAlone]} resizeMode="contain" />
       <Text style={s.brandName}>PEMF Vet</Text>
       <Text style={s.brandSub}>{t("giris.marka.altBaslik")}</Text>
-      <View style={s.brandCabin}><Cabin maxWidth={Math.max(MIN_CABIN, Math.min(s.cabin.width, room))} /></View>
+      <View style={s.brandCabin}><Cabin maxWidth={Math.min(s.cabin.width, room)} /></View>
       <Text style={s.brandSub}>{t("giris.hosGeldin.urun")}</Text>
     </View>
   );
