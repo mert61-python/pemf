@@ -1217,6 +1217,13 @@
       "dakika": "{{n}} dakika",
       "saniye": "{{n}} saniye"
     },
+    "tur": {
+      "doku": "Doku",
+      "fantom": "Fantom",
+      "kedi": "Kedi",
+      "kopek": "Köpek",
+      "petri": "Petri"
+    },
     "xai": {
       "goruntuOkunamadi": "(görüntü okunamadı: {{g}})"
     },

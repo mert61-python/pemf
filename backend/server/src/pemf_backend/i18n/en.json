@@ -1217,6 +1217,13 @@
       "dakika": "{{n}} min",
       "saniye": "{{n}} s"
     },
+    "tur": {
+      "doku": "Tissue",
+      "fantom": "Phantom",
+      "kedi": "Cat",
+      "kopek": "Dog",
+      "petri": "Petri dish"
+    },
     "xai": {
       "goruntuOkunamadi": "(image could not be read: {{g}})"
     },

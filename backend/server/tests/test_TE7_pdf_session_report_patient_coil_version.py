@@ -57,11 +57,12 @@ def test_TE7_KRITIK_hasta_KAYDINDAKI_yas_tur_irk_seans_PDF_inde_gorunur(o, dil):
     alinan = {k: b.get(e[k]) for k in ("yas", "turIrk", "agirlik", "sahip")}
     agirlik = {"tr": "4,2 kg", "en": "4.2 kg"}[dil]  # UX-019: birimli + dil ondalığı (eskiden "4.2")
     yas = {"tr": "3 yıl", "en": "3 years"}[dil]  # INC-E-22: birimli (eskiden "3")
-    assert alinan == {"yas": yas, "turIrk": "Kedi / Tekir", "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
+    tur = {"tr": "Kedi / Tekir", "en": "Cat / Tekir"}[dil]  # YENİ-A6: tür rapor dilinde, ırk yazıldığı gibi
+    assert alinan == {"yas": yas, "turIrk": tur, "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
         f"hasta kaydında DOLU bilgi PDF'te yok ({dil}): {alinan}"
     )
     metin = _pdf_metni(yol)
-    assert "Kedi / Tekir" in metin and "Deneme Sahip" in metin, metin[:400]
+    assert tur in metin and "Deneme Sahip" in metin, metin[:400]
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])

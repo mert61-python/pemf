@@ -64,7 +64,7 @@ E = {
         "altBilgi": "Veterinary PEMF Session System v{}",
         "hasta": {
             "Age:": "3 years",  # INC-E-22
-            "Species:": "Kedi",
+            "Species:": "Cat",  # YENİ-A6: tür rapor dilinde
             "Breed:": "Tekir",
             "Weight:": "4.2 kg",
             "Owner:": "Deneme Sahip",

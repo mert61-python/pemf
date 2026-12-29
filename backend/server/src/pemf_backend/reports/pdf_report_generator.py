@@ -50,6 +50,7 @@ except ImportError:
 
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.removed_value import is_removed, name_text, note_text
+from pemf_backend.common.turkish_text import arama_katla
 from pemf_backend.common.user_errors import AmbiguousPatient
 from pemf_backend.database import patient_identity
 from pemf_backend.database import profile as profil
@@ -236,12 +237,35 @@ _HASTA_PARAMETRESI = {
 }
 
 
+def _tur_adlari(dil: str | None = None) -> dict[str, str]:
+    """Hayvan / örnek türlerinin adları; ekrandaki tabloyla (`frontend/ui/src/utils/species.ts:NAMES`) aynı."""
+    return {
+        "cat": ceviri.t("pdf.tur.kedi", dil=dil),
+        "dog": ceviri.t("pdf.tur.kopek", dil=dil),
+        "phantom": ceviri.t("pdf.tur.fantom", dil=dil),
+        "petri": ceviri.t("pdf.tur.petri", dil=dil),
+        "tissue": ceviri.t("pdf.tur.doku", dil=dil),
+    }
+
+
+def _tur_metni(tur: str) -> str:
+    """Tür kayıtta seçildiği dilde durur ("Köpek" ya da "Dog"); rapor dilinde yazılır. Tanınmayan tür AYNEN."""
+    aranan = arama_katla(tur)
+    for dil in ceviri.DILLER:
+        for kod, ad in _tur_adlari(dil).items():
+            if arama_katla(ad) == aranan:
+                return _tur_adlari()[kod]
+    return tur
+
+
 def _hasta_degeri(parameters: dict, hasta: dict, alan: str):
-    """Hasta alanının rapordaki değeri: seans parametresi → hasta kaydı → None (boş)."""
+    """Hasta alanının rapordaki değeri: seans parametresi → hasta kaydı → None (boş). Tür rapor dilinde; ırk yazıldığı gibi."""
     v = (parameters.get(_HASTA_PARAMETRESI[alan]) or {}).get('value')
     if _bos_mu(v):
         v = hasta.get(alan)
-    return None if _bos_mu(v) else name_text(v)
+    if _bos_mu(v):
+        return None
+    return _tur_metni(name_text(v)) if alan == "species" else name_text(v)
 
 
 def _arastirma_kaydi_mi(session: dict, hasta: dict) -> bool:
@@ -732,8 +756,6 @@ class PDFReportGenerator:
         # girişi); DB'deki adla arasında herhangi bir case-dönüşümü olursa 'İ'/'I' tuzağı
         # yüzünden "seans bulunamadı" hatası doğuyordu (hasta adı raporu üretilemiyordu).
         # Arama indeksiyle AYNI katlamayı kullanır (pemf_backend.common.turkish_text) → ayrışma imkânsız.
-        from pemf_backend.common.turkish_text import arama_katla
-
         _hedef = arama_katla(patient_name or "")
         patient_sessions = [
             s
