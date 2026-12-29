@@ -126,6 +126,13 @@ describe.each(SCREENS)("%s", (_name, Screen, runs) => {
     }
   });
 
+  it("KRİTİK: önceki durdurma doğrulanamamışken yeniden basılırsa, yeni yanıt beklenirken de 'Doğrulanamadı' kalır", async () => {
+    const u = await open();
+    await show(u, { ...LATCH, ...coils(), ...proof(false) });
+    await show(u, { estopMandali: { ...LATCH.estopMandali, zaman: 2000 } });
+    expect(states()).toEqual(all("Doğrulanamadı"));
+  });
+
   it.each([
     ["önceki oturumdan kalan kilit", { oncekiOturum: true, neden: "manual" }],
     ["kartın kendi bekçisiyle kurulan kilit", { neden: "stm_watchdog_timeout" }],
