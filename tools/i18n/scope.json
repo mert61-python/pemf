@@ -1440,6 +1440,48 @@
       "authSayfa.reset.guncellendiAciklama",
       "authSayfa.ortak.uygulamayaDon"
      ]
+    },
+    {
+     "once": "Hesabın için yeni bir şifre gir.",
+     "sonra": [
+      "authSayfa.reset.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Şifre çok zayıf, daha güçlü bir şifre seç.",
+     "sonra": [
+      "authSayfa.reset.hata.zayif"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Bağlantı süresi dolmuş. E-postandaki sıfırlama linkine tekrar tıkla.",
+     "sonra": [
+      "authSayfa.reset.hata.sureDolmus"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Çok fazla deneme. Biraz bekleyip tekrar dene.",
+     "sonra": [
+      "authSayfa.reset.hata.cokDeneme"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Bağlantı hatası. İnternetini kontrol et.",
+     "sonra": [
+      "authSayfa.reset.hata.baglanti"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "İşlem başarısız. Lütfen tekrar dene.",
+     "sonra": [
+      "authSayfa.reset.hata.basarisiz"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
     }
    ],
    "not": ""
@@ -1452,7 +1494,36 @@
    "metin": 7,
    "kritik": false,
    "muaf": [],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "E-postan onaylandı!",
+     "sonra": [
+      "authSayfa.verified.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Hesabın başarıyla doğrulandı. Artık",
+     "sonra": [
+      "authSayfa.verified.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "uygulamasına geri dönüp e-posta ve şifrenle giriş yapabilirsin.",
+     "sonra": [
+      "authSayfa.verified.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Bu sekmeyi güvenle kapatabilirsin.",
+     "sonra": [
+      "authSayfa.verified.kapatabilirsin"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/AccountMenu.tsx": {
@@ -1596,6 +1667,34 @@
       "giris.gecis.kayitOl"
      ],
      "neden": "Onaylı yeni tasarım (Y786, s. 128): giriş / kayıt sekmesi kalktı, kayda alttaki bağlantıyla geçilir"
+    },
+    {
+     "once": "Şifre sıfırlama bağlantısı e-postana gönderildi. Linke tıklayıp yeni şifreni belirle.",
+     "sonra": [
+      "giris.sifirlama.gonderildi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "E-postana bir sıfırlama bağlantısı göndereceğiz.",
+     "sonra": [
+      "giris.sifirlama.aciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Zaten hesabın var mı?",
+     "sonra": [
+      "giris.gecis.hesapVar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Hesabın yok mu?",
+     "sonra": [
+      "giris.gecis.hesapYok"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
     }
    ],
    "not": "I18N-0 pilotu"
@@ -1740,7 +1839,29 @@
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Çok fazla deneme. Biraz bekleyip tekrar dene.",
+     "sonra": [
+      "giris.hata.cokFazlaDeneme"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.",
+     "sonra": [
+      "giris.hata.sunucuyaUlasilamadi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    },
+    {
+     "once": "Sunucu şu an yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
+     "sonra": [
+      "giris.hata.sunucuYanitVermiyor"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/components/domain/SettingsSections.tsx": {
@@ -2161,6 +2282,13 @@
       "ayarlar.saklama.anonimBekleyen"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
+     },
+     {
+     "once": "E-posta hesap kimliğidir, değiştirilemez. Diğer bilgileri \"Düzenle\" ile güncelleyebilirsin.",
+     "sonra": [
+      "ayarlar.hesap.epostaAciklama"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
     }
    ],
    "not": "I18N-0 pilotu"

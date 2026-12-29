@@ -37,7 +37,7 @@ TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 TR_BIREBIR = {
     "authSayfa.reset.sayfaBasligi": "PEMF Vet — Yeni Şifre Belirle",
     "authSayfa.reset.baslik": "Yeni Şifre Belirle",
-    "authSayfa.reset.aciklama": "Hesabın için yeni bir şifre gir.",
+    "authSayfa.reset.aciklama": "Hesabınız için yeni bir şifre girin.",
     # D6.27 (B-6.33): sayfa ≥ 8 uygular (reset.html doğrulayıcısı) — yer tutucu gerçeği söyler (TR DEĞİŞTİ, RAPOR_C1).
     "authSayfa.reset.sifreYer": "Yeni şifre (en az 8 karakter)",
     "authSayfa.reset.sifreTekrarYer": "Yeni şifre (tekrar)",
@@ -45,12 +45,12 @@ TR_BIREBIR = {
     "authSayfa.reset.hata.kurallar": "Şifre en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermeli.",
     "authSayfa.reset.hata.eslesmiyor": "Şifreler eşleşmiyor.",
     "authSayfa.reset.guncelleniyor": "Güncelleniyor…",
-    "authSayfa.reset.guncellendiBaslik": "Şifren güncellendi ✓",
+    "authSayfa.reset.guncellendiBaslik": "Şifreniz güncellendi ✓",
     "authSayfa.ortak.uygulamayaDon": "Uygulamaya Dön",
     "authSayfa.verified.sayfaBasligi": "PEMF Vet — E-posta Onaylandı",
-    "authSayfa.verified.baslik": "E-postan onaylandı!",
-    "authSayfa.verified.aciklama": "Hesabın başarıyla doğrulandı. Artık <b>PEMF Vet</b> uygulamasına geri dönüp e-posta ve şifrenle giriş yapabilirsin.",
-    "authSayfa.verified.kapatabilirsin": "Bu sekmeyi güvenle kapatabilirsin.",
+    "authSayfa.verified.baslik": "E-postanız onaylandı!",
+    "authSayfa.verified.aciklama": "Hesabınız başarıyla doğrulandı. Artık <b>PEMF Vet</b> uygulamasına geri dönüp e-posta ve şifrenizle giriş yapabilirsiniz.",
+    "authSayfa.verified.kapatabilirsin": "Bu sekmeyi güvenle kapatabilirsiniz.",
 }
 
 

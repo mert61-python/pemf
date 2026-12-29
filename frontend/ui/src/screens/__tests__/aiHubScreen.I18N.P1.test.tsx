@@ -1022,7 +1022,7 @@ describe("bölüm 8 — Kedi Sesi modülü (veteriner)", () => {
     expect(isModuleOpen(u, "Kedi Sesi")).toBe(true);
     expect(u.getByText("Kedi miyavından duygu ve durum tahmini.")).toBeTruthy();
     expect(u.getByText("İpuçları")).toBeTruthy();
-    expect(u.getByText("Kediye yakın, sessiz ortamda ~5 saniye kaydet")).toBeTruthy();
+    expect(u.getByText("Kediye yakın, sessiz ortamda ~5 saniye kaydedin")).toBeTruthy();
     expect(u.getByText("Tek miyav net olsun, arka plan gürültüsü az olsun")).toBeTruthy();
     expect(u.getByText("Ses seçilmedi")).toBeTruthy();
     expect(u.getByText("Isı haritası üret (modelin dinlediği frekans/zaman bandı — analiz biraz uzar)")).toBeTruthy();

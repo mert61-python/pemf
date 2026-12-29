@@ -66,7 +66,7 @@ export const touch = {
   },
   /**
    * DOKUNULABİLİR metnin taban punto'su (ampirik-4/ekranA-10).
-   * "Şifremi unuttum?", "Hesabın yok mu?" gibi bağlantılar `rf(11)` ile 320 px'te 9 px'e düşüyordu:
+   * "Şifremi unuttum?", "Hesabınız yok mu?" gibi bağlantılar `rf(11)` ile 320 px'te 9 px'e düşüyordu:
    * hem okunmuyor hem de dokunma hedefi metin kutusuyla sınırlı kalınca 20 px'e iniyordu.
    * Süsleme metinleri için DEĞİL — yalnız dokunulabilir metinlerde kullanılır.
    */

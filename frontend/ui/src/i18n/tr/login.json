@@ -13,15 +13,15 @@
   "arastirmaIpucu": "Akademik e-posta algılandı — Araştırma Modu profili açılacak.",
   "gecis": {
     "girisYap": "Giriş yap",
-    "hesapVar": "Zaten hesabın var mı? ",
-    "hesapYok": "Hesabın yok mu? ",
+    "hesapVar": "Zaten hesabınız var mı? ",
+    "hesapYok": "Hesabınız yok mu? ",
     "kayitOl": "Kayıt ol"
   },
   "girisYap": "Giriş Yap",
   "giriseDon": "Giriş'e dön",
   "hata": {
     "adSoyadEksik": "Lütfen ad ve soyad alanlarını doldurun.",
-    "cokFazlaDeneme": "Çok fazla deneme. Biraz bekleyip tekrar dene.",
+    "cokFazlaDeneme": "Çok fazla deneme. Biraz bekleyip tekrar deneyin.",
     "epostaVeyaSifreHatali": "E-posta veya şifre hatalı. Şifrede istemsiz boşluk olabilir; büyük/küçük harfe de dikkat edin.",
     "epostaYaz": "E-posta adresinizi yazın.",
     "gecersizEposta": "Geçerli bir e-posta adresi girin.",
@@ -35,8 +35,8 @@
     "sifreKurallari": "Şifre kurallarını karşılamıyor.",
     "sifreTekrarYaz": "Şifreyi bir kez daha yazın.",
     "sifrelerEslesmiyor": "Şifreler eşleşmiyor.",
-    "sunucuYanitVermiyor": "Sunucu şu an yanıt vermiyor. Birkaç dakika sonra tekrar dene.",
-    "sunucuyaUlasilamadi": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et."
+    "sunucuYanitVermiyor": "Sunucu şu an yanıt vermiyor. Birkaç dakika sonra tekrar deneyin.",
+    "sunucuyaUlasilamadi": "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin."
   },
   "hesapEkleme": {
     "aciklama": "Başka bir e-posta hesabı ekleniyor. Şu anki hesabınız bu cihazda açık kalır; giriş yaptıktan sonra hesaplar arasında üst menüdeki \"E-posta hesapları\"ndan geçebilirsiniz.",
@@ -91,10 +91,10 @@
   },
   "oturumBitti": "Oturumunuz sona erdi, yeniden giriş yapın.",
   "sifirlama": {
-    "aciklama": "E-postana bir sıfırlama bağlantısı göndereceğiz.",
+    "aciklama": "E-postanıza bir sıfırlama bağlantısı göndereceğiz.",
     "baslik": "Şifre Sıfırlama",
     "gonder": "Sıfırlama Linki Gönder",
-    "gonderildi": "Şifre sıfırlama bağlantısı e-postana gönderildi. Linke tıklayıp yeni şifreni belirle.",
+    "gonderildi": "Şifre sıfırlama bağlantısı e-postanıza gönderildi. Linke tıklayıp yeni şifrenizi belirleyin.",
     "gonderilemedi": "Gönderilemedi."
   },
   "sifremiUnuttum": "Şifremi unuttum?",

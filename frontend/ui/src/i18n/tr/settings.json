@@ -195,7 +195,7 @@
     "duzenle": "Düzenle",
     "duzenleEtiketi": "Profili düzenle",
     "eposta": "E-posta",
-    "epostaAciklama": "E-posta hesap kimliğidir, değiştirilemez. Diğer bilgileri \"Düzenle\" ile güncelleyebilirsin.",
+    "epostaAciklama": "E-posta hesap kimliğidir, değiştirilemez. Diğer bilgileri \"Düzenle\" ile güncelleyebilirsiniz.",
     "epostaDegismez": "E-posta hesap kimliğidir, değiştirilemez: {{eposta}}",
     "guncellendi": "Profil güncellendi.",
     "guncellenemedi": "Profil güncellenemedi.",
