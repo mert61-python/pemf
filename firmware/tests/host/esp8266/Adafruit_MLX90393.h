@@ -1,4 +1,4 @@
-/* firmware/tests/host/esp8266 — Adafruit_MLX90393 taklidi (manyetik alan; eksenler µT, arıza `sensor_kosum.cpp`'den). */
+/* firmware/tests/host/esp8266 — Adafruit_MLX90393 taklidi (manyetik alan; eksenler µT, arıza `sensor_run.cpp`'den). */
 #ifndef PEMF_HOST_MLX90393_H
 #define PEMF_HOST_MLX90393_H
 

@@ -11,10 +11,10 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { AppNotification, NotificationLevel } from "@/types/domain";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
+import { ExpandableText } from "@/components/ui/ExpandableText";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useTranslation } from "react-i18next";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { etkinBicimYereli } from "@/i18n/lang";
 
 const LEVELS: Record<NotificationLevel, { color: string; Icon: LucideIcon }> = {
   success: { color: colors.good, Icon: CircleCheck },
@@ -86,7 +86,7 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
             Bildirim metinleri EYLEM söyler (ör. "…Kartı güncel firmware ile yeniden
             programlayın (CubeIDE: Project → Clean → Build → Run)"). Tam da o eylem cümlesi
             üç noktanın ARKASINDA kalıyordu — yani uyarı, ne yapılacağını söyleyemiyordu. */}
-        <GenisletilebilirMetin
+        <ExpandableText
           // INC-A-11: sıkışık kipte (Ana Ekran) de iki satır — tek satır uzun bildirimi baştan kesiyordu (tamamı yine dokununca açılır).
           satir={compact ? 2 : 3}
           style={s.message}
@@ -94,7 +94,7 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
           testID="bildirim-metni"
         >
           {metin}
-        </GenisletilebilirMetin>
+        </ExpandableText>
       </View>
       {compact ? null : <Text style={s.time}>{formatTime(n.timestamp)}</Text>}
     </Animated.View>

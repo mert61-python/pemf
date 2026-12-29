@@ -17,11 +17,11 @@ import { BackHandler, Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useToast } from "@/components/ui/ToastProvider";
-import { useDonanimSuruluyorYaDaBelirsiz } from "@/hooks/useSurusteKapananPencere";
+import { useDonanimSuruluyorYaDaBelirsiz } from "@/hooks/useCloseDialogOnDrive";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
-import { acikFormVarMi } from "@/ogretici/acikForm";
+import { acikFormVarMi } from "@/tutorial/openForm";
 import { platformConfirm } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendKonumu";
+import { backendBuMakinede } from "@/services/backendPlace";
 import type { RouteKey } from "@/types/domain";
 
 /** Ana ekranda ikinci basışın çıkış sayıldığı süre. */

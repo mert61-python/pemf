@@ -1,10 +1,10 @@
 // Author: mertaygn, cglrgrkn
 /**
  * BG61 — profile göre metin tabloları (`deletionWording`, `retentionWording`): iki dilde dolu, doğru adla, yer tutucu kalmadan; tekil / çoğul.
- * Ekran davranışı: `KP3-PatientScreen-silme-kimlik`, `retentionCard.DS10`, `KP8-Settings-veriTasima-kollari`.
+ * Ekran davranışı: `KP3-PatientScreen-delete-id`, `retentionCard.DS10`, `KP8-Settings-veriTasima-kollari`.
  */
 import i18n from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { deletionWording } from "@/utils/deletionWording";
 import { retentionWording } from "@/utils/retentionWording";
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """DS-19 (INC-M-3 (6)): gerçek ağırlık yükleyen test dosyası bitince süreç boyu model önbellekleri boşaltılır.
 
-ÖLÇÜLDÜ (R3, 26-12): gerçek model dosyaları tek işçide koşar (`xdist_grup.GERCEK_MODEL_DOSYALARI`) ve o işçi 12,2 GB'a çıkıyordu; ürün
+ÖLÇÜLDÜ (R3, 26-12): gerçek model dosyaları tek işçide koşar (`xdist_group.GERCEK_MODEL_DOSYALARI`) ve o işçi 12,2 GB'a çıkıyordu; ürün
 yüklediği her modeli süreç boyunca tutar (sahada doğru: ikinci analiz hızlı), testte 26 dosyanın modelleri üst üste biniyordu. 16 GB'lık CI
 koşucusunda bu, aynı anda koşan ilgisiz testi 9–10 dk duraklatıyordu. Önbellek yalnız DOSYA sınırında boşalır: aynı dosyanın testleri
 modeli paylaşmayı sürdürür.
@@ -41,7 +41,7 @@ def release() -> list[str]:
 
 def release_after(path: str, next_path: str | None) -> list[str]:
     """`path` gerçek model dosyasıysa ve sıradaki test başka dosyadaysa boşaltır."""
-    from pemf_testkit.xdist_grup import GERCEK_MODEL_DOSYALARI
+    from pemf_testkit.xdist_group import GERCEK_MODEL_DOSYALARI
 
     if path == next_path or path not in GERCEK_MODEL_DOSYALARI:
         return []

@@ -9,7 +9,7 @@ import { RefreshCw } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/ToastProvider";
 import { apiPost, platformConfirm } from "@/services/apiClient";
-import { tanitimGecidiAcik } from "@/services/tanitimGecidi";
+import { tanitimGecidiAcik } from "@/services/tourGateway";
 
 export function PairingCodeRenewButton({ onRenewed }: { onRenewed: (code: string) => void }) {
   const { t } = useTranslation();

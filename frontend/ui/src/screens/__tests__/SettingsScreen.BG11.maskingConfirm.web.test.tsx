@@ -5,7 +5,7 @@
 /**
  * BG11 — geri alınamaz maskeleme / anonimleştirme TEK basışla onaylanmaz: soru penceresi (kaç kayıt + "GERİ ALINAMAZ" + İptal) açılır.
  * Eskiden ilk basış onaylıyor, öteki düğme aynı yere kayıyor, 0,8 sn sonraki ikinci basış onu da onaylıyordu (V44).
- * GERÇEK: SettingsScreen, OnayPenceresiSaglayici + köprü, apiClient, i18n. Sahte: fetch, bağlamlar.
+ * GERÇEK: SettingsScreen, ApprovalDialogProvider + köprü, apiClient, i18n. Sahte: fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -28,12 +28,12 @@ jest.mock("expo-linear-gradient", () => {
 
 import React from "react";
 import i18n from "i18next";
-import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
-import { Sahne } from "../../context/__tests__/operatorAparati";
+import { Sahne } from "../../context/__tests__/operatorRig";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { bilgisayarPenceresi } from "./ayarlarAparati";
+import { bilgisayarPenceresi } from "./settingsRig";
 
 beforeEach(bilgisayarPenceresi);
 
@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 afterEach(async () => { await s.sok(); });
 async function ekran() {
-  await s.ciz(<OnayPenceresiSaglayici><SettingsScreen baslangicBolumu="yedek" /></OnayPenceresiSaglayici>);
+  await s.ciz(<ApprovalDialogProvider><SettingsScreen baslangicBolumu="yedek" /></ApprovalDialogProvider>);
   await s.bosalt(10);
 }
 const soru = () => document.querySelector('[data-testid="onay-penceresi-govde"]')?.textContent ?? null;

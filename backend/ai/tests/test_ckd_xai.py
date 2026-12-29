@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""CKD SHAP AÇIKLAMASI — Faz 1 kalem 5 (docs/xai-entegrasyon-plani.md §4/1.4).
+"""CKD SHAP AÇIKLAMASI — Faz 1 kalem 5 (docs/xai-integration-plan.md §4/1.4).
 
 ÖLÇÜLEN DURUM: /api/ai/disease/kidney prob_ckd + imputed/low_evidence şeffaflığı döner ama
 hangi klinik özelliğin kararı sürüklediğini dönmez. Model ONNX-only → SHAP KernelExplainer
@@ -26,9 +26,9 @@ KOK = kok()
 # CKD model agirliklari BILEREK repo disi (.gitignore *.onnx/*.pkl — assets/models tek-kaynak).
 # CI checkout'unda YOKLAR (kosu b4d223b dersi): gercek-model testleri ACIK reason'la atlanir
 # (sessiz kayip degil); endpoint KABLOLAMA testleri mock'la her ortamda kosar.
-from golden.eser import ckd_eserleri as _ckd_eserleri  # noqa: E402
-from golden.eser import eser_var_mi as _eser_var_mi
-from golden.eser import zorunlu_mu as _zorunlu_mu
+from golden.artifact import ckd_eserleri as _ckd_eserleri  # noqa: E402
+from golden.artifact import eser_var_mi as _eser_var_mi
+from golden.artifact import zorunlu_mu as _zorunlu_mu
 
 # AII-3.13: ürünün yükleyicisi (yan_dosya_coz) PEMF_AI_MODELS_DIR'ı da çözer — koşul onu görmüyordu; golden kipte ATLANMAZ
 _MODEL_VAR = _eser_var_mi(*_ckd_eserleri())

@@ -4,7 +4,7 @@
  * "Ayşe" de bulunur, hekim hastayı yok sanıp ikinci kez kaydetmez. Ş / S ayrımı korunur: benzer yazılış AYRI başlık altında gösterilir,
  * tam eşleşenle karışmaz (kural `aramaNormalize`de).
  */
-import { aramaNormalize } from "@/utils/aramaNormalize";
+import { aramaNormalize } from "@/utils/findNormalize";
 
 export type SearchTier = "exact" | "similar";
 type SearchText = string | null | undefined;

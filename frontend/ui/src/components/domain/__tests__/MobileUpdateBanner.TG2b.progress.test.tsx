@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** Güncelleme bandı indirirken: yüzde, MB ve ölçülebildiyse kalan süre yazar; "Güncelle" ve kapatma düğmesi çekilir (ikinci indirme başlatılamaz). */
 const mockFlow = { oran: null as number | null, eta: "", hata: "", bilgi: "", kurulumAcildi: false, paketHazir: false, guncelle: jest.fn() };
-jest.mock("@/hooks/useApkGuncelleme", () => ({ useApkGuncelleme: () => mockFlow }));
+jest.mock("@/hooks/useApkUpdate", () => ({ useApkUpdate: () => mockFlow }));
 jest.mock("@/services/mobileUpdate", () => ({
   atlandiMi: () => false, surumNotu: () => "",
   guncellemeVarMi: jest.fn(async () => ({ varMi: true, surum: { version: "2.5.0", versionCode: 31, url: "", sha256: "", size: 128_000_000 } })),

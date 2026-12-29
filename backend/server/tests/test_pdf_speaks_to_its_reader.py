@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-from pemf_testkit import capraz
-from pemf_testkit.ortak.ai_analiz_pdf import analiz  # noqa: F401
-from pemf_testkit.ortak.TE7_pdf_seans_raporu_hasta_bobin_surum_sure import T0, _pdf_metni, _rapor, o  # noqa: F401
+from pemf_testkit import cross as capraz
+from pemf_testkit.shared.ai_report_pdf import analiz  # noqa: F401
+from pemf_testkit.shared.TE7_pdf_session_report_patient_coil_version import T0, _pdf_metni, _rapor, o  # noqa: F401
 
 PROFILES = ("veterinarian", "pet_owner", "researcher")
 #: profil → (dil → (seans raporunda OLAN, OLMAYAN))
@@ -78,7 +78,7 @@ def test_patient_report_names_the_subject(o, profile, lang):  # noqa: F811
 
 
 def test_owner_surname_is_written_only_when_present(o):  # noqa: F811
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     sid, story = _session(o, "pet_owner", surname="Kara"), []
     token = ceviri.istek_dili_var.set("tr")
@@ -102,7 +102,7 @@ def test_empty_report_keeps_the_general_header(o):  # noqa: F811
 
 
 def test_ampersand_in_the_name_is_readable_in_the_title(o):  # noqa: F811
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     story: list = []
     token = ceviri.istek_dili_var.set("tr")
@@ -151,8 +151,8 @@ def test_without_unicode_font_only_symbols_are_dropped(monkeypatch):
 
 
 def _items(record, lang="tr"):
-    from pemf_backend.common import ceviri
-    from pemf_backend.reports.ai_rapor_ogeleri import analiz_pdf_ogeleri
+    from pemf_backend.common import translate as ceviri
+    from pemf_backend.reports.ai_report_items import analiz_pdf_ogeleri
 
     token = ceviri.istek_dili_var.set(lang)
     try:
@@ -198,8 +198,8 @@ def test_covered_face_caveat_reaches_the_veterinarian(lang, start):
 
 
 def test_raw_warning_codes_are_translated():
-    from pemf_backend.common import ceviri
-    from pemf_backend.reports.ai_rapor_ogeleri import UYARI_KODLARI, uyari_satirlari
+    from pemf_backend.common import translate as ceviri
+    from pemf_backend.reports.ai_report_items import UYARI_KODLARI, uyari_satirlari
 
     token = ceviri.istek_dili_var.set("tr")
     try:

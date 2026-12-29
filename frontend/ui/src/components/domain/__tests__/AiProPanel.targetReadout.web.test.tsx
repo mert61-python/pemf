@@ -26,7 +26,7 @@ let mockVision: Record<string, unknown> | undefined;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }),
 }));
-jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => ({ KabinKalibrasyonuKarti: () => null }));
+jest.mock("@/components/domain/CabinCalibrationCard", () => ({ CabinCalibrationCard: () => null }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: { email: "a@x.com" } }) }));
 jest.mock("@/context/OperatorContext", () => ({ useOperator: () => ({ operatorEmail: "a@x.com" }) }));
 jest.mock("expo-camera", () => {

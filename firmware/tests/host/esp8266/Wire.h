@@ -1,5 +1,5 @@
 /* firmware/tests/host/esp8266 — `Wire` (I2C) taklidi: yalnız adres yoklaması (`beginTransmission`/`endTransmission`).
- * Cihaz varlığı `sensor_kosum.cpp`'deki modelden okunur (MLX90614 0x5A, MLX90393 0x18). */
+ * Cihaz varlığı `sensor_run.cpp`'deki modelden okunur (MLX90614 0x5A, MLX90393 0x18). */
 #ifndef PEMF_HOST_WIRE_H
 #define PEMF_HOST_WIRE_H
 

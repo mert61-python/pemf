@@ -4,7 +4,7 @@ let mockOperator: Record<string, unknown> = {};
 let mockSession: { email: string } | null = null;
 jest.mock("@/context/OperatorContext", () => ({ AUTO_LOCK_MS: 600000, useOperatorOptional: () => mockOperator }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ session: mockSession }) }));
-jest.mock("@/hooks/useSurusteKapananPencere", () => ({ useSurusteKapananPencere: (open: boolean) => open }));
+jest.mock("@/hooks/useCloseDialogOnDrive", () => ({ useCloseDialogOnDrive: (open: boolean) => open }));
 
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";

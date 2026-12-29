@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { gunAyMetni, saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/tarihBicimi";
+import { gunAyMetni, saatMetni, tarihMetni, tarihSaatMetni, type TarihGirdisi } from "@/utils/dateFormat";
 
 /** Son kayıtlar listesinin dar tarihi: "26.12 · 11:00" (EN "26/12 · 11:00"). Başka yılın kaydında yıl da yazar; çözülemeyen değer ham kalır. */
 export function shortDateTime(value: TarihGirdisi, now: Date = new Date()): string {

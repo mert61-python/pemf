@@ -4,11 +4,11 @@
  * okunuyordu: ekranda "Seç" gören kişi sesle "Seç" deyince düğme bulunmuyordu.
  */
 import enAi from "@/i18n/en/ai.json";
-import enHasta from "@/i18n/en/hasta.json";
-import enSeans from "@/i18n/en/seans.json";
+import enHasta from "@/i18n/en/patient.json";
+import enSeans from "@/i18n/en/session.json";
 import trAi from "@/i18n/tr/ai.json";
-import trHasta from "@/i18n/tr/hasta.json";
-import trSeans from "@/i18n/tr/seans.json";
+import trHasta from "@/i18n/tr/patient.json";
+import trSeans from "@/i18n/tr/session.json";
 
 it.each([
   ["tr", trAi, trSeans, trHasta, "Seç"],

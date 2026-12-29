@@ -43,7 +43,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { AuthGate } from "@/PemfApp";
 import { deviceConnected } from "@/services/deviceData";
-import { eslesmeGerekli, eslesmeTamam } from "@/services/eslesmeDurumu";
+import { eslesmeGerekli, eslesmeTamam } from "@/services/pairingState";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const connection = (on: boolean) => act(async () => { mockConnected = on; mockListeners.forEach((redraw) => redraw()); });

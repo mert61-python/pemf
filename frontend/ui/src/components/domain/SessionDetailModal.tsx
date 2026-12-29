@@ -9,7 +9,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { FileText, Sheet } from "lucide-react-native";
 import i18n from "i18next";
 import { useTranslation } from "react-i18next";
-import { KonumDilimleriBolumu } from "@/components/domain/KonumDilimleriBolumu";
+import { PositionSlices } from "@/components/domain/PositionSlices";
 import { SessionCoilTable, type CoilRun } from "@/components/domain/SessionCoilTable";
 import { SessionMeasureChart, toSeries } from "@/components/domain/SessionMeasureChart";
 import { Button } from "@/components/ui/Button";
@@ -19,19 +19,19 @@ import { Section } from "@/components/ui/Panel";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { useSurusteKapananPencere } from "@/hooks/useSurusteKapananPencere";
+import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
 import { apiGet } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
-import { downloadFileWithAuth } from "@/services/dosyaIndir";
-import type { KonumDilimi, SensorKonumuKaydi } from "@/services/sensorKonumu";
+import { downloadFileWithAuth } from "@/services/downloadFile";
+import type { KonumDilimi, SensorKonumuKaydi } from "@/services/sensorPos";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { baslatmaTuruOku } from "@/types/domain";
-import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/bobinAyarAraligi";
-import { kabinSensoruKanaliMi } from "@/utils/kabinSensoru";
-import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/seansDegerEtiketi";
-import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
-import { tarihMetni } from "@/utils/tarihBicimi";
+import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/coilSettingSpan";
+import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/sessionValueTag";
+import { kisaSeansSaniyesi } from "@/utils/sessionTime";
+import { tarihMetni } from "@/utils/dateFormat";
 
 /** Tam tablo 900 px'lik pencereye sığar; pencere için bundan dar ekranda satır düzenine geçilir. */
 export const WIDE_DETAIL_MIN = 960;
@@ -51,7 +51,7 @@ const STATUS_ANAHTARLARI: Record<string, string> = {
   failed: "seans.durum.failed",
   success: "seans.durum.success",
   // ⚠️ SON-O.1 (22-SON inceleme): üretimde YAZILAN üç durum bu haritada yoktu (geçmiş ekranında vardı) → "Durum" satırında ham
-  // "Emergency_stopped" görünüyordu. Kapı: backend/server/tests/test_seans_durum_etiketi.py (modal haritası = Python `DURUM_ETIKETLERI`).
+  // "Emergency_stopped" görünüyordu. Kapı: backend/server/tests/test_session_status_tag.py (modal haritası = Python `DURUM_ETIKETLERI`).
   emergency_stopped: "seans.durum.emergency_stopped",
   aborted_due_to_power: "seans.durum.aborted_due_to_power",
   hardware_rejected: "seans.durum.hardware_rejected",
@@ -145,7 +145,7 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
   // Y308: konum girişi eklenince / silinince detay yeniden yüklenir (dilimler backend'de hesaplanır).
   const [surum, setSurum] = useState(0);
   // INC-D-68 (Y221): telefonda bu pencere kabuğun ACİL DURDUR'unu örter → sürüşte / belirsizlikte çizilmez, açıksa kapanır.
-  const acik = useSurusteKapananPencere(visible, onClose);
+  const acik = useCloseDialogOnDrive(visible, onClose);
 
   useEffect(() => {
     if (!visible || sessionId === null || sessionId === undefined) return;
@@ -215,7 +215,7 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
           <Charts samples={samples} wide={wide}>
             {wide && note ? <Section title={t("hasta.gozlem.notlar")}><Text style={s.text}>{note}</Text></Section> : null}
           </Charts>
-          <KonumDilimleriBolumu
+          <PositionSlices
             seansId={sessionId as string | number}
             baslangicEpoch={session?.started_epoch ?? null}
             konumlar={current?.sensor_konumlari ?? []}

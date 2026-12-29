@@ -8,7 +8,7 @@
  *   - ertelenmemiş her sürüm için bant ÇALIŞMAYA devam eder (kapı bandı öldürmedi),
  *   - ⚠️ HASTA GÜVENLİĞİ: seans sürerken bant gösterilmez (indirme/kurulum ekranı böler).
  *
- * ⚠️ `useApkGuncelleme` ortaklaştırması sonrası bandın indirme/kurulum davranışının bozulmadığı
+ * ⚠️ `useApkUpdate` ortaklaştırması sonrası bandın indirme/kurulum davranışının bozulmadığı
  * da burada sınanır (refaktörün sessizce özellik düşürmediğinin kanıtı).
  */
 jest.mock("expo-file-system/legacy", () => ({

@@ -96,7 +96,7 @@ import {
 
 // ⚠️ URL GERÇEK YAYIN YOLUNU taşımalı (2026-08-23): `guncellemeVarMi` artık kaynağı pinliyor
 // (`kaynakGuvenli` — masaüstü `net.rs` paritesi) ve uydurma bir depo yolu HAKLI OLARAK elenir.
-// Pinin kendi vakaları ayrı dosyada: `mobileUpdate.kaynakPin.test.ts`.
+// Pinin kendi vakaları ayrı dosyada: `mobileUpdate.sourcePin.test.ts`.
 const SURUM = (over: Partial<MobilSurum> = {}): MobilSurum => ({
   version: "2.3.7", versionCode: 14,
   url: "https://github.com/mert61-python/pemf-update/releases/download/t/PEMF_Vet_Mobil.apk",

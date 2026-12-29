@@ -6,7 +6,7 @@
  */
 import i18n from "@/i18n";
 import type { DashboardSnapshot } from "@/types/domain";
-import { mandalGovdesi } from "@/components/ui/EstopMandalBandi";
+import { mandalGovdesi } from "@/components/ui/EstopLatchBand";
 import { apiGet } from "@/services/apiClient";
 
 /** Pencere en çok bu kadar bekletilir; okunamazsa sunucunun kendi yanıtı gösterilir. */

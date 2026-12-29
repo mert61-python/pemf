@@ -13,11 +13,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
-import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
+import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import type { CoilDeviceAck } from "@/types/domain";
@@ -28,7 +28,7 @@ import { useTranslation } from "react-i18next";
 // katmanda (firmware, backend, istemci) termal kesme yok (bobin 1–7; 8266'nın kendi 100 °C kesmesi
 // firmware'de kalır, Y40). Eskiden bu eşiğin üstünde panel kendiliğinden STOP gönderiyordu.
 // Geri eklenecekse sahip kararıyla ("istersek sonradan ekleriz"). Kapı:
-// __tests__/CoilSicaklikUyarisi.A47.test.tsx.
+// __tests__/CoilTempAlert.A47.test.tsx.
 const SICAKLIK_UYARI_ESIGI_C = 48;
 
 interface Props {
@@ -250,7 +250,7 @@ export function CoilParameterPanel({
       // Eskiden yanıt kontrol edilmeden "başarılı" sayılıyordu → STOP sessizce düşse bile kullanıcı
       // bobinin durduğunu sanıyordu (bobin ÇALIŞMAYA DEVAM). null/status:error → açık uyarı ver.
       // ⚠️ D3I çapraz (C2) · Ö.4-Y8: DURDUR düz-HTTP kapısına BAĞLANMAZ (`durdurma: true`, yalnız start:false gövdeyle — AST kapısı
-      // `acilDurdur.Y8.duzHttp.D3I.test.tsx`); BAŞLAT kapıda KALIR. Eskiden ikisi tek çağrıydı → genel http'de Durdur HİÇ gitmiyordu.
+      // `estop.Y8.plainHttp.D3I.test.tsx`); BAŞLAT kapıda KALIR. Eskiden ikisi tek çağrıydı → genel http'de Durdur HİÇ gitmiyordu.
       const govde = { freq: f, duty: dc, phase: ph, duration: durMin * 60 };
       type KomutYaniti = { status?: string; command_id?: string; mesaj?: string } | null;
       const res = start
@@ -275,7 +275,7 @@ export function CoilParameterPanel({
       // ulaşamayınca HTTP 200 + {status:"mqtt_unavailable"} döner; eski yüklem (`!== "error"`)
       // onu teyit sayıyordu → durdurma komutu hiç ulaşmamışken "durduruldu" deniyordu (sahte güvence,
       // korumasızlıktan tehlikeli; o zamanki en ağır yüzey A-47 ile kaldırılan 48 °C otomatik
-      // durdurmasıydı). Kilit: __tests__/coilDurdurmaOnayi.test.tsx.
+      // durdurmasıydı). Kilit: __tests__/coilStopAsk.test.tsx.
       const ok = !!res && res.status === "success";
       // ESP bobini: broker aldı (PUBACK) ≠ cihaz uyguladı. Yanıttaki command_id ile `coil_ack` eşlenir;
       // eski backend command_id vermezse bekleme durumu hiç açılmaz (sessiz geriye-uyum). STM bobinleri

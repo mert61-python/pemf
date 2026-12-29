@@ -4,7 +4,7 @@
  * yerine sonucun kendisi yazar. Ayrıntı satırın ALTINDA açılır (`children`), geniş ekranda sağdadır.
  *
  * ⚠️ Ayrıntı basılan alanın DIŞINDADIR: tarayıcıda yazı kutusuna dokunuş yukarı sızar, satırı kapatır ve yazılanı silerdi (2026-09-09). Kapı:
- * `screens/__tests__/aiGecmisiAkordeon.test.tsx`.
+ * `screens/__tests__/aiHistoryAccordion.test.tsx`.
  */
 import { ReactNode, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -23,7 +23,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
 import { ownerResult, recordClock, recordDateTime, recordModule, type AnalysisRecord } from "@/utils/analysisRecord";
 
 const ICONS: Record<string, LucideIcon> = {

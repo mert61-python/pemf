@@ -8,8 +8,8 @@ jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127
 import { apiPost } from "@/services/apiClient";
 import { performEmergencyStop } from "@/services/emergencyStop";
 import { EXIT_CHECK_TRIES, stopForExit } from "@/services/exitStop";
-import { modulApi } from "@/services/moduller";
-import { tanitimGecidiKur } from "@/services/tanitimGecidi";
+import { modulApi } from "@/services/modules";
+import { tanitimGecidiKur } from "@/services/tourGateway";
 
 type Yanit = { ok: boolean; status: number; json: () => Promise<unknown>; text: () => Promise<string> };
 const yanit = (govde: unknown, status = 200): Yanit => ({ ok: status < 300, status, json: async () => govde, text: async () => JSON.stringify(govde) });

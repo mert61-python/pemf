@@ -7,16 +7,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Unplug, WifiOff } from "lucide-react-native";
-import { donanimRozetDurumu } from "@/components/domain/StmUyumBandi";
+import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
-import { cihazYok } from "@/utils/anaEkran";
+import { cihazYok } from "@/utils/homeView";
 
 export type DeviceState = "connected" | "attention" | "missing" | "offline" | "waiting";
 
-/** `attention`: kart bağlı ama yazılımı uyumsuz / doğrulanamadı — nedenini `StmUyumBandi` yazar. `waiting`: ilk canlı durum gelmedi. */
+/** `attention`: kart bağlı ama yazılımı uyumsuz / doğrulanamadı — nedenini `StmCompatBand` yazar. `waiting`: ilk canlı durum gelmedi. */
 export function useDeviceState(): DeviceState {
   const { connectionQuality, haveRealData, snapshot } = useLiveData();
   if (connectionQuality === "offline") return "offline";

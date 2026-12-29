@@ -19,9 +19,9 @@ import types
 import numpy as np
 import pytest
 
-from pemf_testkit import ai_pro_aparati as ap
+from pemf_testkit import ai_pro_rig as ap
 from pemf_testkit import ai_pro_simulated_cabin as sim
-from pemf_testkit.kayitci_donanim import gercek_hc
+from pemf_testkit.recorder_hardware import gercek_hc
 
 #: Model → (tam, kısa) sn. ÖLÇÜLDÜ (28-12, bu bilgisayar, gerçek kareler): en uzun ölçümün 3 katı petri 12,4 / 2,9 · fantom 12,2 / 2,3 ·
 #: kedi 3,8 / 3,7. Test daha ağırını, makine tam yüklüyken ölçülenin 3 katını koşar.
@@ -107,14 +107,14 @@ def test_a_fast_computer_always_measures_in_full(ns, monkeypatch, times):
 # ── Yine yetişmezse: neden ───────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("model, organ", sim.MODELS)
 def test_a_measurement_over_the_limit_says_it_was_too_slow(ns, monkeypatch, model, organ):
-    from pemf_backend.common import ceviri
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.common import translate as ceviri
+    from pemf_backend.device import estop_latch
 
     sid = ns.db.start_session(treatment_mode="AI Pro", patient_name="Örnek 1")
     seen = {}
 
     def _look():
-        seen["pause"] = estop_mandali.kayip_duraklatmasi()["neden"]
+        seen["pause"] = estop_latch.kayip_duraklatmasi()["neden"]
         seen["text"] = ns.air._dogrulama["neden"]
         seen["status"] = ns.c.get("/api/ai/pro/status").json()["kayipDuraklatma"]
 
@@ -135,8 +135,8 @@ def test_a_measurement_over_the_limit_says_it_was_too_slow(ns, monkeypatch, mode
 
 @pytest.mark.parametrize("model, organ", sim.MODELS)
 def test_a_drive_that_never_starts_because_of_the_measurement_says_so(ns, monkeypatch, model, organ):
-    from pemf_backend.common import ceviri
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.common import translate as ceviri
+    from pemf_backend.device import estop_latch
 
     sid = ns.db.start_session(treatment_mode="AI Pro", patient_name="Örnek 1")
     d = sim.SimulatedCabin(ns, measure_s=9.0, end_s=40.0)
@@ -145,25 +145,25 @@ def test_a_drive_that_never_starts_because_of_the_measurement_says_so(ns, monkey
     assert ns.air._dogrulama["neden"] == ceviri.t("ai.pro.olcumYavas.baslamadi", dil="tr")
     warned = [str(m) for m, _tur in ns.bildirim]
     assert len(warned) == 1 and "başlamadı" in warned[0] and "çok uzun sürdü" in warned[0], warned
-    assert estop_mandali.kayip_duraklatmasi()["neden"] in ("yavas", ""), "seans kapandıysa temiz"
+    assert estop_latch.kayip_duraklatmasi()["neden"] in ("yavas", ""), "seans kapandıysa temiz"
 
 
 @pytest.mark.parametrize("model, organ", sim.MODELS)
 def test_a_lost_target_is_not_blamed_on_the_computer(ns, monkeypatch, model, organ):
     """Hedef gerçekten kayboldu (ölçüm bitti, bulamadı): yavaş bilgisayarda da neden hedef / plakadır."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     seen = {}
     sim.run(
         ns, monkeypatch, model, organ, measure_s=4.4, lost_s=0.1, end_s=60.0,
-        events=[(20.0, lambda: seen.update(estop_mandali.kayip_duraklatmasi()))],
+        events=[(20.0, lambda: seen.update(estop_latch.kayip_duraklatmasi()))],
     )  # fmt: skip
     assert seen["neden"] == ("plaka" if model == "petri" else "hedef"), seen
 
 
 def test_a_camera_that_hangs_is_not_blamed_on_the_measurement(ns, monkeypatch, times):
     """Ölçüm kısa sürmüş, kamera okuması asılı kalmış: bekçi durdurur ama "ölçüm çok uzun sürdü" DEMEZ."""
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     d = sim.SimulatedCabin(ns, measure_s=0.3, end_s=40.0)
     real, seen = d.read, {}
@@ -172,7 +172,7 @@ def test_a_camera_that_hangs_is_not_blamed_on_the_measurement(ns, monkeypatch, t
         if d.first_drive is not None and not seen:
             seen["hung"] = True
             d.advance(15.0)
-            seen.update(estop_mandali.kayip_duraklatmasi())
+            seen.update(estop_latch.kayip_duraklatmasi())
         return real()
 
     d.read = _read
@@ -211,12 +211,12 @@ def test_phone_frames_are_measured_and_shortened_too(ns, monkeypatch):
 
 
 def test_phone_frames_that_come_too_late_say_why(ns, monkeypatch):
-    from pemf_backend.device import estop_mandali
+    from pemf_backend.device import estop_latch
 
     cabin = _phone(ns, monkeypatch, measure_s=9.0)
     _frames(ns, cabin, 4)
     assert cabin.first_drive is None
-    assert estop_mandali.kayip_duraklatmasi()["neden"] == "yavas"
+    assert estop_latch.kayip_duraklatmasi()["neden"] == "yavas"
     assert [m for m, _tur in ns.bildirim if "çok uzun sürdü" in str(m)], ns.bildirim
 
 
@@ -354,7 +354,7 @@ def test_only_a_found_target_measured_too_late_is_blamed_on_the_computer(ns, mon
 @pytest.fixture()
 def providers(monkeypatch):
     """Sağlayıcılar gerçek; hat, işaret araması ve kısa ölçüm kararı elde."""
-    from pemf_backend.ai import ai_pro_hedef as hedef
+    from pemf_backend.ai import ai_pro_target as hedef
 
     state = types.SimpleNamespace(hedef=hedef, short=False, marker=0, lines=[], step=None, method="kd_ayar_gudumlu")
     monkeypatch.setattr(hedef._olcum_suresi, "short_now", lambda: state.short)

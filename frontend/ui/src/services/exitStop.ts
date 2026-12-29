@@ -10,9 +10,9 @@
  */
 import type { DashboardSnapshot } from "@/types/domain";
 import { apiGet, apiPost } from "@/services/apiClient";
-import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/durdurmaTeyidi";
-import { modulSuruyorMu } from "@/services/moduller";
-import { baslatmaUcusta, tanitimGecidiAcik } from "@/services/tanitimGecidi";
+import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/stopConfirm";
+import { modulSuruyorMu } from "@/services/modules";
+import { baslatmaUcusta, tanitimGecidiAcik } from "@/services/tourGateway";
 
 /** Yanıt gecikirse ACİL DURDUR'a geçiş daha fazla beklemez. */
 export const EXIT_STOP_TIMEOUT_MS = 3000;
@@ -26,7 +26,7 @@ const isIdle = (s: Fresh): boolean =>
   s?.stm === "online" && Array.isArray(s.coils) && !s.coils.some((c) => c?.running) && s.activeTreatment?.isActive !== true;
 
 export async function stopForExit(): Promise<boolean> {
-  // Tanıtım açıkken olağan durdurma ÖRNEK seansa gider (`tanitimGecidi`) — gerçek sürüşü ancak ACİL DURDUR kesin durdurur.
+  // Tanıtım açıkken olağan durdurma ÖRNEK seansa gider (`tourGateway`) — gerçek sürüşü ancak ACİL DURDUR kesin durdurur.
   if (tanitimGecidiAcik() || baslatmaUcusta() || modulSuruyorMu()) return false;
   const answer = await apiPost<DurdurmaYaniti>("/session/stop", {}, null, { silent: true, durdurma: true, timeoutMs: EXIT_STOP_TIMEOUT_MS });
   if (!durdurmaOnaylandi(answer)) return false;

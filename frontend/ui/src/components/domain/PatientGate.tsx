@@ -34,15 +34,15 @@ import { useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTapGuard } from "@/hooks/useTapGuard";
-import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
+import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { apiGet } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { animalDetails } from "@/utils/animalDetails";
 import { splitBySearch } from "@/utils/searchTier";
 import { effectiveScope, inScope, kimlikIstemiMetni, kimlikIstemi } from "@/utils/patientScope";
-import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/hastaKimligi";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { sahipYazisi, secilenHasta, type HastaKaydi } from "@/utils/patientIdentity";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { speciesLabel } from "@/utils/species";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -63,7 +63,7 @@ async function readAllPatients(): Promise<Hasta[] | null> {
 }
 
 /** Profile göre terimler — ev sahibi "hasta" demez, "evcil hayvanım" der. */
-// ⚠️ SÖZLÜK TAŞINDI (Faz 3): metinler `@/utils/profilSozlugu` içinde. AI Pro paneli de aynı
+// ⚠️ SÖZLÜK TAŞINDI (Faz 3): metinler `@/utils/profileTerms` içinde. AI Pro paneli de aynı
 // terimlere ihtiyaç duyuyor; iki kopya, iki metnin sessizce ayrışması demekti. Metinler AYNEN.
 
 /**
@@ -91,7 +91,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   const { setSelectedPatient, selectedPatient } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc(true);
+  const yeniKayitAc = useOpenNewRecord(true);
   const { isExpert, isResearcher } = useUserMode();
   const profil = isResearcher ? "researcher" : isExpert ? "veterinarian" : "pet_owner";
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
@@ -100,12 +100,12 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // ⚠️ D2.68 (B-6.12): KVKK kapsam TEK KAYNAĞI. Seçici eskiden `/patients`ın TAMAMINI listeliyordu → ev sahibi başka
   // hekimin/sahibin hayvanını seçip ona AI analizi yazdırabiliyordu (yanlış hastaya yazma; ölçüldü). Klinik profilleri
   // tüm kliniği seçer (A-01/A-28 açık model); ev sahibi HER ZAMAN "benim" (`effectiveScope`). Kimlik `operatorEmail`
-  // (TEK KAYNAK); kimliksiz kipin kuralı `inScope`ta (D2.70). Kapı: __tests__/PatientGate.D268.kapsam.test.tsx.
+  // (TEK KAYNAK); kimliksiz kipin kuralı `inScope`ta (D2.70). Kapı: __tests__/PatientGate.D268.scope.test.tsx.
   const op = useOperatorOptional();
   const myEmail = (op?.operatorEmail || "").toLowerCase();
   // Y115: kayıtlı operatörlü cihazda ev sahibinin seçicisi sahipsiz hayvanı GÖSTERMEZ (analiz yazılamaz).
   const kapsam = effectiveScope("all", { isExpert, isResearcher, operatorKayitli: (op?.operators?.length ?? 0) > 0 });
-  // BG83: "okunamadı" BOŞ liste DEĞİL — "Kayıtlı hasta yok" denip aynı hastaya ikinci kart açtırıyordu (HastaHizliSecim'in kuralı).
+  // BG83: "okunamadı" BOŞ liste DEĞİL — "Kayıtlı hasta yok" denip aynı hastaya ikinci kart açtırıyordu (QuickPatient'in kuralı).
   const [liste, setListe] = useState<Hasta[] | "okunamadi" | null>(null);
   const [rest, setRest] = useState<"loading" | "failed" | "done">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -222,7 +222,7 @@ export function OrnekSecici({ onKapat }: { onKapat: () => void }) {
   // ⚠️ Y469 (istem 110 R1 · tezgâh 09-12 A1, sahip: "silinmemeli"): çocuklar HER İKİ durumda parçanın AYNI sırasında (2.) çizilir.
   // Eskiden hasta yokken 2., varken 3. sıradaydı → hasta seçilince React çocuk ağacını SÖKÜP yeniden kuruyordu: Kontrol'deki bobin
   // kartlarına girilen değerler "hasta seçin" uyarısından sonra hasta seçilince siliniyordu. Üst kısım (kart / şerit) tek öğe.
-  // Kapı: screens/__tests__/Y469-ControlScreen-hasta-secimi-bobin-ayarlari.test.tsx.
+  // Kapı: screens/__tests__/Y469-ControlScreen-patient-pick-coil-settings.test.tsx.
 export function PatientGate({ children, soft = false, seansSuruyor = false, secimIcerikte = false, pickerInContent = false }: {
   children: ReactNode;
   soft?: boolean;
@@ -238,7 +238,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   const d = useDesign();
   const s = useDesignStyles(createStyles);
   const { selectedPatient, setSelectedPatient } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc(true);
+  const yeniKayitAc = useOpenNewRecord(true);
   const { isExpert, isResearcher } = useUserMode();
   const S = profilSozlugu({ petOwner: !isExpert && !isResearcher, researcher: isResearcher });
   // INC-A-30 (UX-110 PatientGate kolu): ev sahibinde KAPSAMDAKİ tek hayvan kendiliğinden seçili. Kimlik + kapsam kuralı seçiciyle AYNI

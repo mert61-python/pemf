@@ -3,7 +3,7 @@
 """DA-30 (BLD-12, sahip kararı Y771) — seans izleme ön plan hizmetinin YERLİ tarafı (`frontend/ui/modules/session-watch`).
 
 Kotlin bu depoda koşulmaz (derleme Android aracıyla): kapı kaynağın SIRASINI ve bildirimini ölçer. Ölçülen riskler:
-  1. `startForeground` ilk iş değilse Android uygulamayı ÖLDÜRÜR (saha çökmesi 2026-08-29, bkz. test_mobil_on_plan_servisi.py).
+  1. `startForeground` ilk iş değilse Android uygulamayı ÖLDÜRÜR (saha çökmesi 2026-08-29, bkz. test_foreground_service.py).
   2. Tür (`connectedDevice`) bildirilip izni ya da ağ izni istenmezse `startForeground` SecurityException atar — aynı çökme.
   3. Hizmet kendiliğinden dirilir ya da hiç bitmezse telefonun pili boşalır.
   4. JS ile Kotlin aynı görev adını kullanmazsa görev hiç başlamaz, hizmet sessizce boş durur.
@@ -16,7 +16,7 @@ import json
 import re
 
 from pemf_testkit import kok
-from pemf_testkit.kaynak_soyucu import kotlin_soy
+from pemf_testkit.source_strip import kotlin_soy
 
 _MODUL = kok() / "frontend" / "ui" / "modules" / "session-watch"
 _ANA = _MODUL / "android" / "src" / "main"
@@ -96,7 +96,7 @@ def test_KRITIK_gorev_ve_modul_adlari_JS_ile_ayni():
 def test_bildirim_metinleri_JS_ten_gelir_yedek_TR_katalogla_ayni():
     s = _oku(_KT / "SessionWatchService.kt")
     yedek = dict(re.findall(r'getStringExtra\("(\w+)"\)\s*\?:\s*"([^"]*)"', s))
-    tr = json.loads(_oku(kok() / "frontend/ui/src/i18n/tr/bildirim.json"))["izleme"]
+    tr = json.loads(_oku(kok() / "frontend/ui/src/i18n/tr/notice.json"))["izleme"]
     assert set(yedek) == {"title", "text", "channelName"}
     assert (yedek["title"], yedek["channelName"]) == (tr["baslik"], tr["kanal"])
     assert tr["metin"].startswith(yedek["text"])

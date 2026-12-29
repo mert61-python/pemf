@@ -4,7 +4,7 @@ import React from "react";
 import { render } from "@testing-library/react-native";
 import { PairingQrCode } from "@/components/domain/PairingQrCode";
 
-// Ne yapılacağı kodun yanında yazar (`SettingsBaglanti.SHP7.web`).
+// Ne yapılacağı kodun yanında yazar (`SettingsConnect.SHP7.web`).
 it("kod varken karekod çizilir ve adı okunur; kod gelmediyse ya da bozuksa hiçbir şey çizilmez", () => {
   const u = render(<PairingQrCode code="48NCY487" />);
   expect(u.getByLabelText("Eşleştirme karekodu")).toBeTruthy();

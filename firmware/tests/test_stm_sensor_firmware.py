@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-from pemf_testkit import capraz, kok
+from pemf_testkit import cross as capraz, kok
 
 KOK = kok()
 SRC = KOK / "firmware" / "stm32_pemf" / "Core" / "Src" / "pemf_sensor.c"
@@ -433,7 +433,7 @@ def test_KRITIK_CIHAZ_BAZINDA_VARLIK_TESPITI():
     çalışan sensörü sakatlar" demiştim — **YANLIŞTI**. `ardisik_hata` HAT BAŞINA tutulur ve
     BAŞARILI her işlem onu sıfırlar; manyetik okuma çalışırken sayaç 1→0 salınır ve 5'e asla
     ulaşmaz. O kablolama düzeltmeden ÖNCE de çalışıyordu (ölçüldü:
-    `test_stm_sensor_kablolama_modeli.py`). Gerçek maliyet üç kalem, hepsi hijyen/teşhis:
+    `test_stm_sensor_wiring_model.py`). Gerçek maliyet üç kalem, hepsi hijyen/teşhis:
     (1) her turda boşa giden bir I2C işlemi, (2) `i2c_hata` teşhis sayacı takılı olmayan
     cihaz için sonsuza kadar artar → gerçek arıza göstergesi olmaktan çıkar (tezgâh kabul
     kriteri "sayaç 0" idi), (3) TAMAMEN BOŞ hatta hiç başarı olmadığı için sayaç 5'e ULAŞIR

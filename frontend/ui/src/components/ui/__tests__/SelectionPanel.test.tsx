@@ -8,7 +8,7 @@ import i18n from "i18next";
 let mockWidth = 1000;
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ ...jest.requireActual("@/hooks/useResponsive").useResponsive(), contentWidth: mockWidth }) }));
 
-import { SecimCubugu, SelectionPanel } from "@/components/ui/SecimCubugu";
+import { SelectBar, SelectionPanel } from "@/components/ui/SelectBar";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const onSil = jest.fn();
@@ -31,9 +31,9 @@ it("seçim boşken: ne yapılacağı yazar, silme düğmesi kapalı", () => {
 });
 
 describe("şerit", () => {
-  const bar = (p: Partial<React.ComponentProps<typeof SecimCubugu>> = {}) => {
+  const bar = (p: Partial<React.ComponentProps<typeof SelectBar>> = {}) => {
     const calls = { onTumunuSec: jest.fn(), onTemizle: jest.fn(), onVazgec: jest.fn() };
-    const u = render(<SecimCubugu testID="s" seciliSayi={1} hepsiSecili={false} onSil={onSil} {...calls} {...p}><Text>Tümünü Sil</Text></SecimCubugu>);
+    const u = render(<SelectBar testID="s" seciliSayi={1} hepsiSecili={false} onSil={onSil} {...calls} {...p}><Text>Tümünü Sil</Text></SelectBar>);
     return { u, ...calls };
   };
   it("KRİTİK: silme düğmesi panelde ise şeritte İKİNCİSİ çizilmez; ekranın kendi işi yine durur", () => {

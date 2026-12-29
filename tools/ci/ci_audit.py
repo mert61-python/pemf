@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """BAĞIMLILIK DENETİMİ BLOKLAYICI (istem 66 CT2 e · Y326 katman 8) — pip-audit / npm audit; yalnız gerekçeli liste yoksayılır.
 
-Liste: `tools/ci/audit_borcu.json` (cargo audit deseni — `launcher/.cargo/audit.toml` ile TUTARLI politika):
+Liste: `tools/ci/audit_debt.json` (cargo audit deseni — `launcher/.cargo/audit.toml` ile TUTARLI politika):
   · `uygulanamaz` — bu üründe erişilemeyen / platform dışı tavsiyeler (gerekçe ZORUNLU). GERÇEK açık buraya ASLA eklenmez.
   · `bilinen_borc` — CT2'de (28-11) ölçülen GERÇEK açıklar: yükseltme kararı [SAHİBE] (Y3: onnx / torch sabit). CIRCIR — yalnız KÜÇÜLÜR:
     paket yükseltilince satır silinir; listede OLMAYAN her YENİ açık CI'ı KIRMIZI yapar (sessiz yeni açık biter).
@@ -13,7 +13,7 @@ Kipler:
   pip-yoksay                      → pip-audit `--ignore-vuln <kimlik>` argümanları (uygulanamaz + bilinen borç; YEREL araç)
   npm <proje> <npm-audit.json>    → npm audit JSON'u listeyle karşılaştır (çıkış 1 = listede olmayan tavsiye)
   borc-uret --pip <json>… --npm <proje>=<json>…  → listeyi ölçümden yeniden yaz (YEREL araç; gerekçeler korunur)
-Kapılar: tools/ci/tests/test_CT2e_tedarik_zinciri_KAPILARI.py · tools/ci/tests/test_BY1b_pip_audit_CIRCIR_KAPANAN_borc_KIRMIZI.py
+Kapılar: tools/ci/tests/test_CT2e_supply_chain_gates.py · tools/ci/tests/test_BY1b_pip_audit_ratchet_closed_debt_red.py
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-BORC = KOK / "tools" / "ci" / "audit_borcu.json"
+BORC = KOK / "tools" / "ci" / "audit_debt.json"
 _GHSA = re.compile(r"GHSA-[0-9a-z]{4}-[0-9a-z]{4}-[0-9a-z]{4}")
 
 
@@ -94,10 +94,10 @@ def pip_kip(jsonlar: list[Path], borc: dict) -> int:
         f"pip-audit: {len(kimlikler)} açık ({len(paketler)} paket) · listede olmayan {len(yeni)} · kapanan borç {len(kapanan)}"
     )
     for s in surum:
-        print(f"::warning::borç satırının sürümü kilitten farklı (tools/ci/audit_borcu.json `surum`): {s}")
+        print(f"::warning::borç satırının sürümü kilitten farklı (tools/ci/audit_debt.json `surum`): {s}")
     if kapanan:
         print(
-            "!!! BORÇ KAPANDI — tools/ci/audit_borcu.json'dan satırı silin (liste yalnız KÜÇÜLÜR; bayat satır yarın geri gelen "
+            "!!! BORÇ KAPANDI — tools/ci/audit_debt.json'dan satırı silin (liste yalnız KÜÇÜLÜR; bayat satır yarın geri gelen "
             "açığı sessizce yutar):\n  " + "\n  ".join(kapanan)
         )
     if yeni:
@@ -207,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
             f"npm audit {a.proje}: {len(npm_bulgulari(audit))} tavsiye · listede olmayan {len(yeni)} · kapanan borç {len(kapanan)}"
         )
         for s in kapanan:
-            print(f"::warning::borç KAPANDI (tools/ci/audit_borcu.json'dan satırı silin): {a.proje} {s}")
+            print(f"::warning::borç KAPANDI (tools/ci/audit_debt.json'dan satırı silin): {a.proje} {s}")
         if yeni:
             print(
                 "!!! YENİ GÜVENLİK TAVSİYESİ (listede yok) — paketi yükseltin; gerçek açık listeye EKLENMEZ:\n  "

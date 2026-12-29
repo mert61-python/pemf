@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { modEtiketi } from "@/utils/seansDegerEtiketi";
+import { modEtiketi } from "@/utils/sessionValueTag";
 import type { ModeShare } from "@/utils/sessionReport";
 
 /** Bundan uzun ad, çubuğun soluna sığmaz. */

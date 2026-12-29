@@ -28,14 +28,14 @@ let mockMode = { userMode: "veterinarian", isExpert: true, isResearcher: false }
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => mockMode }));
 let mockLive: Record<string, unknown> = { snapshot: null, wsConnected: true };
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockLive }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => true }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => true }));
 jest.mock("@/services/desktopSession", () => ({ isDesktopHost: () => true }));
 
 import React from "react";
 import i18n from "i18next";
 import { PatientScreen } from "@/screens/PatientScreen";
-import { Sahne } from "../../context/__tests__/operatorAparati";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { Sahne } from "../../context/__tests__/operatorRig";
+import { profilSozlugu } from "@/utils/profileTerms";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 type Row = Record<string, string>;

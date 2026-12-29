@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** BG79 (Y777): "Boncuk'un seansı yarıda kaldı" — ekin ünlü uyumu ve ek kurulamayan adlar. */
-import { _etkinDiliAyarla } from "@/i18n/durum";
+import { _etkinDiliAyarla } from "@/i18n/state";
 import { genitive } from "@/utils/genitive";
 
 afterEach(() => {

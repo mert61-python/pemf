@@ -17,7 +17,7 @@ import { Linking } from "react-native";
 import { Download } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { ShellBand } from "@/components/ui/ShellBand";
-import { useDonanimCalisiyor } from "@/hooks/useDonanimCalisiyor";
+import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { checkMobileUpdate, type MobileUpdate } from "@/services/updates";
 import { useTranslation } from "react-i18next";
 
@@ -28,7 +28,7 @@ export function UpdateBanner() {
   // Kardeş bantlarda kapı VARDI ve aynı gün ortak kancaya bağlandı; bu üçüncü yüzey geride
   // kalmıştı — bobin hastanın üzerinde ENERJİLİYKEN çizilebiliyor ve dokunmak operatörü ACİL
   // DURDUR'un bulunduğu uygulamadan TARAYICIYA çıkarıyordu.
-  const donanimCalisiyor = useDonanimCalisiyor();
+  const donanimCalisiyor = useHardwareRunning();
 
   const refresh = useCallback(async () => {
     try { setMobile(await checkMobileUpdate()); } catch { /* ignore */ }

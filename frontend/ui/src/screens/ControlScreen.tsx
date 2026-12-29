@@ -31,55 +31,55 @@ import { TextField } from "@/components/ui/TextField";
 import { InfoLine } from "@/components/ui/InfoLine";
 import { sessionStopStyles } from "@/screens/sessionStopStyles";
 import { emitToast } from "@/services/toastBridge";
-import { HastaHizliSecim } from "@/components/domain/HastaHizliSecim";
+import { QuickPatient } from "@/components/domain/QuickPatient";
 import type { ActiveTreatment, BaslatmaTuru } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
-import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
+import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
-import { useEslesmemis } from "@/hooks/useEslesmemis";
+import { useUnpaired } from "@/hooks/useUnpaired";
 import { useResponsive } from "@/hooks/useResponsive";
-import { eslesmeRehberiniAc } from "@/services/eslesmeDurumu";
-import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useGozlemNotuKenari";
+import { eslesmeRehberiniAc } from "@/services/pairingState";
+import { baskaSeansMi, bayatAdSuz, durdurulanSeans, SEANS_ADI_YOK, seansAdiIlerlet, useGozlemNotuGosterilebilir } from "@/hooks/useObsNoteEdge";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { CoilColumnsHeader, CoilParameterPanel, type BobinPanelDegerleri, type CoilRowLayout } from "@/components/domain/CoilParameterPanel";
 import { CoilTable } from "@/components/domain/CoilTable";
 import { SessionSummaryPanel } from "@/components/domain/SessionSummaryPanel";
 import { apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/durdurmaTeyidi";
+import { durdurmaOnaylandi, type DurdurmaYaniti } from "@/services/stopConfirm";
 import { clampTherapyParams } from "@/services/therapyLimits";
 import { useAppNav, type OneriSatiri, type OtomatikAlan, type OtomatikDoz } from "@/context/AppNavContext";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { useAuth } from "@/context/AuthContext";
 import { AiProPanel } from "@/components/domain/AiProPanel";
-import { modelleriAl } from "@/components/domain/aiProProfilleri";
+import { modelleriAl } from "@/components/domain/aiProProfiles";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { sessionPerson, sessionPersonLine } from "@/utils/reportIdentity";
 import { EFieldBar } from "@/components/domain/EFieldBar";
-import { AlanHaritasiKarti } from "@/components/domain/AlanHaritasiKarti";
-import { ModulPaneli, ModulSecici } from "@/components/domain/ModulSecici";
+import { FieldMapCard } from "@/components/domain/FieldMapCard";
+import { ModulPaneli, ModulePicker } from "@/components/domain/ModulePicker";
 import { PatientGate } from "@/components/domain/PatientGate";
 import { PatientPickerOutlet } from "@/components/domain/PatientPickerOutlet";
 import { ObservationNotesModal } from "@/components/domain/ObservationNotesModal";
-import { kipOzeti, SurusKipiSecici } from "@/components/domain/SurusKipiSecici";
-import { useSavedSettings } from "@/components/domain/KayitliAyarim";
-import { bobinListesi, type Sablon } from "@/services/seansSablonlari";
-import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/bobinGorunurlugu";
-import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
-import { akimOlcumuAcik } from "@/utils/olculenAlan";
-import { hedefEtiketi } from "@/utils/seansDegerEtiketi";
+import { kipOzeti, DriveModePicker } from "@/components/domain/DriveModePicker";
+import { useSavedSettings } from "@/components/domain/SavedSetting";
+import { bobinListesi, type Sablon } from "@/services/sessionPlans";
+import { gorunurBobinler, espEtkinMi, espSlotuGorunur, STM_BOBIN_SAYISI, stmBobiniMi, tumSlotIdleri } from "@/services/coilVisibility";
+import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
+import { akimOlcumuAcik } from "@/utils/fieldRead";
+import { hedefEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { kritikMetin, useKritikDil } from "@/i18n/kritik";
-import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
-import { BildirimIzinKarti } from "@/components/bildirim/BildirimIzinKarti";
-import { adVeSahip, sahipYazisi } from "@/utils/hastaKimligi";
-import { cihazYok } from "@/utils/anaEkran";
+import { kritikMetin, useKritikDil } from "@/i18n/critical";
+import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
+import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
+import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
+import { cihazYok } from "@/utils/homeView";
 import { cabinContent } from "@/utils/cabinContent";
 import { clockText } from "@/utils/clockText";
 import { speciesLabel } from "@/utils/species";
-import { bobinOlcumAlanlari } from "@/utils/kabinSensoru";
+import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 import { latchNotice } from "@/services/latchNotice";
@@ -133,7 +133,7 @@ const AUTO_TARGETS = [
   "Bağ Dokusu Tamiri", "Ödem Azaltma",
 ];
 
-// Hedef çipinin GÖRÜNEN adı `hedefEtiketi` (utils/seansDegerEtiketi.ts): `AUTO_TARGETS` değeri (TR) seansa / literatür aramasına GİDER → DEĞİŞMEZ.
+// Hedef çipinin GÖRÜNEN adı `hedefEtiketi` (utils/sessionValueTag.ts): `AUTO_TARGETS` değeri (TR) seansa / literatür aramasına GİDER → DEĞİŞMEZ.
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export function ControlScreen() {
@@ -146,7 +146,7 @@ export function ControlScreen() {
   // UX-101: bağlantı yokken Başlat PASİF + "önce bağlanın" (eskiden etkin görünüyordu). ACİL DURDUR her zaman etkin. Bağlantı her
   // çizimde bağlamdan okunur (geç gelen veri: bağlantı gelince düğmeler yeniden etkin).
   const baglantiYok = wsConnected === false;
-  const eslesmemis = useEslesmemis(); // DA-13: eşleştirilmemiş telefonda neden ve düğme ("önce bağlanın" ne yapılacağını söylemez)
+  const eslesmemis = useUnpaired(); // DA-13: eşleştirilmemiş telefonda neden ve düğme ("önce bağlanın" ne yapılacağını söylemez)
   // D1.89: WS'teki AKTİF seans (ölçülen yoğunluk + AI Pro duty temsili bunun alanlarıdır). Etkin değilse null.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
   const { selectedPatient, kontrolHafizasi } = useAppNav();
@@ -175,7 +175,7 @@ export function ControlScreen() {
     setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
     benimse(ws);
   }, [benimse]);
-  useSeansBenimseme({
+  useSessionAdoption({
     wsSeans, hastaAdi: canliHastaAdi, baslatilanAd, isActive, seansNesli, mesgul: loading || stopping, benimse: seansiBenimse,
   });
 
@@ -197,7 +197,7 @@ export function ControlScreen() {
   const [hastaIstendi, setHastaIstendi] = useState(false);
   // GA (istem 53) B3: seçili geliştirici modülü (null = PEMF cihazı); bir anda TEK modül — seçiliyken sekmeler yerine modül paneli.
   const [etkinModul, setEtkinModul] = useState<string | null>(null);
-  // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfilleri.MODELLER_PROFILE_GORE`
+  // AI Pro hedef modelleri PROFİLE göre — tek kaynak `aiProProfiles.MODELLER_PROFILE_GORE`
   // (sahip kararı #13: kedi araştırmacıda, fantom/petri veterinerde HİÇ görünmez).
   // ⚠️ Bazı testler `useUserMode`u yalnız `{ userMode }` ile mock'lar; liste bilinmeyen profilde
   // kediye düşer → ESKİ veteriner davranışı korunur.
@@ -511,7 +511,7 @@ export function ControlScreen() {
   // UX-004: seans sürerken Başlat'ın HEMEN üstünde "<hasta> için seans sürüyor". Hazır ayar sekmesinde yanında "Seansı durdur" (kartın Durdur'uyla
   // AYNI yol — erişim artar, azalmaz); Manuel'de Durdur zaten hemen altında (bütün bobinlere STOP turu) → ikinci, farklı davranan düğme YOK.
   const seansiYapanSatiri = seansiYapan ? <Text style={styles.quiet} testID="kontrol-seansi-yapan">{sessionPersonLine(userMode, seansiYapan)}</Text> : null;
-  const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <HastaHizliSecim onKapat={() => setHastaIstendi(false)} /> : null;
+  const hizliHastaSecimi = hastaIstendi && !selectedPatient?.id ? <QuickPatient onKapat={() => setHastaIstendi(false)} /> : null;
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
   const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
@@ -866,7 +866,7 @@ export function ControlScreen() {
       );
     }
     const sonuclar = await Promise.all(istekler);
-    const allOk = sonuclar.every(durdurmaOnaylandi); // "hata değil" ≠ "teyit" — kural `services/durdurmaTeyidi`
+    const allOk = sonuclar.every(durdurmaOnaylandi); // "hata değil" ≠ "teyit" — kural `services/stopConfirm`
     if (!allOk && istekler.length > 0) {
       // UX-001 · Y562 karar 5: teyitsiz durdurmada gözlem notu penceresi AÇILMAZ (uyarının üstünü örtüyordu). Seans SONRA kapansa
       // da (WS geç gelir) açılmasın diye bayrak; yeni seans başlayınca sıfırlanır.
@@ -1364,7 +1364,7 @@ export function ControlScreen() {
           gider (protokolde tek maske alanı var) → tek yer, tek kaynak. Seans
           aktifken kilitli: koşan sürüşün kipini ortasında değiştirmek doz
           tanımını bozar. DA-10: katlıyken seçilen kip başlıkta yazar; kart başka kiple sürüyorsa uyarı katlıyken de görünür. */}
-      <SurusKipiSecici coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
+      <DriveModePicker coils={coils} stmConnected={isStmConnected} disabled={isActive} katli={!gelismisAcik} />
     </Panel>
   );
   const manuelYani = (
@@ -1400,7 +1400,7 @@ export function ControlScreen() {
           bobinler çalışıyor olabilir. DashboardScreen'de bu koruma vardı, burada yoktu.
           ⚠️ L1-7.10 · İG-6.11 (a): bant WS'te AKTİF seans varken (başka istemci / AI Pro başlattı; kart yalnız açılışta
           `/session/active` okur) "seans bağlamı dışında" diyordu — YANLIŞ. O durumda metin AKTİF SEANS'ı söyler. Yalnız METİN
-          değişir: bandın görünme koşulu, ACİL DURDUR ve kartın Durdur yolu AYNI. Kapı: ControlScreen.L1_7_10.seansKartDisinda.test.tsx */}
+          değişir: bandın görünme koşulu, ACİL DURDUR ve kartın Durdur yolu AYNI. Kapı: ControlScreen.L1_7_10.sessionOffCard.test.tsx */}
       {!isActive && hardwareRunningOutOfSession && (
         <Notice tone="danger" text={wsSeans
           ? t("kontrol.ekran.seansKartDisinda", { count: runningCount })
@@ -1507,7 +1507,7 @@ export function ControlScreen() {
 
       {/* GA (istem 53) B3: geliştirici modülü seçicisi — ACİL DURDUR düğmesinin ARKASINDA (düğmenin yeri DEĞİŞMEZ); modüller gizliyken
           (varsayılan, Y299) hiç çizilmez. Modül seçiliyken PEMF sekmeleri yerine modülün paneli. */}
-      <ModulSecici etkin={etkinModul} onSec={setEtkinModul} />
+      <ModulePicker etkin={etkinModul} onSec={setEtkinModul} />
 
       <Page
         side={yan}
@@ -1534,16 +1534,16 @@ export function ControlScreen() {
           />
         ) : null}
         {/* Y306 (madde 6): kabin sensörü (MLX) AYRI kart — ACİL DURDUR'un ALTINDA, sekme içeriğinin arkasında (tasarım s. 20). */}
-        <KabinSensoruKarti />
+        <CabinSensorCard />
         {/* GA (istem 53): CANLI ALAN HARİTASI — varsayılan KAPALI, sekme içeriğinin ALTINDA (ACİL DURDUR'un yeri DEĞİŞMEZ); yalnız
             gösterim, açıkken sunucuya abone olur. */}
-        <AlanHaritasiKarti />
+        <FieldMapCard />
       </Page>
 
       {/* SHP-22 (Y554) · INC-D-81 (1): bildirim izni seanstan ÖNCE ya da BİTİNCE — sürüşte telefonun izin penceresi ACİL DURDUR'u örterdi (Y221).
           DA-24 (INC-D-83 PUI-1): sayfanın SONUNDA — kart bağlantıyla / seansla gelip gidince üstündeki Başlat / Durdur düğmeleri kaymaz.
           DA-25 (GUV-3 / TD-3): tek bobinin Başlat'ı uçuştayken de çizilmez. */}
-      {isActive || loading || stopping || ucustakiBobinler.size > 0 ? null : <BildirimIzinKarti seansEkrani />}
+      {isActive || loading || stopping || ucustakiBobinler.size > 0 ? null : <NoticePermitCard seansEkrani />}
 
       {/* Gözlem notu modalı seans BİTİNCE otomatik açılır ve tam ekranı kaplar → o sırada donanım
           hâlâ enerjiliyse (yerel sayaç bitti ama backend/bobin durmadıysa) ACİL DURDUR'a erişimi

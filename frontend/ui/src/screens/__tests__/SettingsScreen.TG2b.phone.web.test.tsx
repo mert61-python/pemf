@@ -4,7 +4,7 @@
 /**
  * Telefonda Ayarlar (tasarım s. 149–150): bölüm listesi, satırda bölümün ŞU ANKİ değeri; bölüm kendi sayfasında açılır, "←" listeye döner.
  * Değerler ekran açıldıktan sonra gelir (bildirim izni, saklama kararı, cihaz durumu) → her biri "veri geç gelir" sırasıyla sınanır.
- * GERÇEK: SettingsScreen, AyarBolumListesi, SubPageContext, DeviceStatus, access.ts, apiClient, i18n. Sahte: fetch, bağlamlar, izin modülü.
+ * GERÇEK: SettingsScreen, SettingsSections, SubPageContext, DeviceStatus, access.ts, apiClient, i18n. Sahte: fetch, bağlamlar, izin modülü.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));
@@ -21,13 +21,13 @@ jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBacke
 const mockSaveProfile = jest.fn();
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: (...a: unknown[]) => mockSaveProfile(...a) }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
-jest.mock("@/services/backendKonumu", () => ({ backendBuMakinede: () => false }));
+jest.mock("@/services/backendPlace", () => ({ backendBuMakinede: () => false }));
 let mockVersion = "2.4.4";
 jest.mock("@/services/updates", () => ({ ...jest.requireActual("@/services/updates"), appVersion: () => mockVersion }));
 let mockHasNotifications = true;
 const mockPermission = jest.fn();
-jest.mock("@/services/bildirimKoprusu", () => ({
-  ...jest.requireActual("@/services/bildirimKoprusu"),
+jest.mock("@/services/noticeBridge", () => ({
+  ...jest.requireActual("@/services/noticeBridge"),
   expoBildirimModulu: () => (mockHasNotifications ? {} : null),
   izinDurumu: () => mockPermission(),
 }));
@@ -35,11 +35,11 @@ jest.mock("@/services/bildirimKoprusu", () => ({
 import React, { act } from "react";
 import { SettingsScreen } from "@/screens/SettingsScreen";
 import { serviceConfig } from "@/services/config";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
-import { Sahne } from "../../context/__tests__/operatorAparati";
-import { AltSayfaKabugu, bilgisayarPenceresi, telefonPenceresi, yanTelefonPenceresi } from "./ayarlarAparati";
-import PENDING from "./__fixtures__/retentionOnaysizBekleyen.F235.json";
+import { Sahne } from "../../context/__tests__/operatorRig";
+import { AltSayfaKabugu, bilgisayarPenceresi, telefonPenceresi, yanTelefonPenceresi } from "./settingsRig";
+import PENDING from "./__fixtures__/retentionUnapprovedWait.F235.json";
 
 const LIVE = { reconnect: jest.fn(), wsConnected: true, connectionQuality: "live", haveRealData: true, snapshot: { stm: "online", stmUyum: { uyumlu: true, surum: "2.7" }, system: { deviceId: "cihaz-1" } } };
 const store = { setItem: async () => undefined };

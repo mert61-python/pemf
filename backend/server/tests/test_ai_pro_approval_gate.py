@@ -28,7 +28,7 @@ def _kamerasiz(monkeypatch):
     okumasıyla o thread arasında YARIŞ vardı: Windows'ta kamera açma denemesi yeterince uzun
     sürdüğü için testler geçiyor, Ubuntu'da anında düşüyordu. Yani kırmızılık ÜRÜN HATASI DEĞİL,
     testin ortama bağımlılığıydı — kamerasız makinede loop'un durması DOĞRU davranış.
-    Loop'un kendisi `test_kalan_regression_gaps.py`de sahte kamerayla davranışsal olarak sürülüyor."""
+    Loop'un kendisi `test_other_regression_gaps.py`de sahte kamerayla davranışsal olarak sürülüyor."""
     from pemf_backend.api import ai_router
 
     monkeypatch.setattr(ai_router, "_ai_pro_loop", lambda *a, **k: None)

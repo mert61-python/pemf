@@ -132,7 +132,7 @@ def test_notes_do_not_overwrite_real_duration_after_stop(temp_app_data, monkeypa
     assert row["session_status"] == "completed"
     # ⚠️ Y116 (sahip kararı S-B2B2.1): BİTMİŞ seansın doz parametreleri not isteğiyle DEĞİŞMEZ — eskiden burası "parametreler
     # yine de güncellenmeli" diye kilitliydi (jetonsuz LAN isteği bitmiş seansı 50 → 999 Hz yapabiliyordu). Kapı:
-    # backend/server/tests/test_seans_sonu_NOTU_kimlik_ister_DOZ_degismez_Y116.py
+    # backend/server/tests/test_session_end_note_needs_id_dose_same_Y116.py
     assert (row["frequency_hz"], row["intensity_mt"]) == (10.0, 1.0), "bitmiş seansın dozu not isteğiyle değişti (Y116)"
     assert row.get("patient_notes") == "iyi tolere etti" or "iyi tolere etti" in str(row.get("patient_notes") or "")
     assert r.json().get("durationPreserved") is True
@@ -349,7 +349,7 @@ def test_migration_rollback_requires_valid_backup(temp_app_data, monkeypatch):
     # vardı — `.index` İLK eşleşmeyi (yedek alma sonrası `if not _backup_ok or not os.path.exists(...)`) buluyordu,
     # asıl korumayı (except içindeki `if not _backup_ok: … raise`) DEĞİL. Koruma `raise` → `pass` yapılınca ya da
     # koşulu `if _backup_ok is None:` yapılınca YEŞİL kaldı (ölçüldü; yalnız davranış ikizi
-    # `test_kalan_davranissal::test_gecersiz_yedekle_rollback_CANLI_DByi_yok_etmez` kırmızıydı).
+    # `test_other_behavioral::test_gecersiz_yedekle_rollback_CANLI_DByi_yok_etmez` kırmızıydı).
     # Artık AST: göçü (`_ensure_schema_version`) saran try'ın except'inde DOĞRUDAN `if not _backup_ok:` vardır, gövdesi
     # ÇIPLAK `raise` ile biter ve canlı DB silmesi (`os.remove(self.db_path)`) ondan SONRA gelir.
     fn = ast.parse(textwrap.dedent(src)).body[0]

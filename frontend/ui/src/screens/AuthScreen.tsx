@@ -9,11 +9,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Check, Circle, CircleCheck, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
-import { DilSecici } from "@/components/domain/DilSecici";
+import { LangPicker } from "@/components/domain/LangPicker";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CABIN_VIEW } from "@/components/ui/cabinPaths";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { InfoLine } from "@/components/ui/InfoLine";
@@ -24,7 +24,7 @@ import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
 import { isEmailValid, isPasswordValid, isResearchEmail, passwordChecks } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -404,12 +404,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
               ) : null}
             </View>
             {/* Y184: oturum açmadan da dil seçilebilsin (Ayarlar'la AYNI kayıt; bayrak kapalıyken çizilmez). */}
-            <DilSecici short={d.phone} />
+            <LangPicker short={d.phone} />
           </View>
           <View style={isRegister ? s.bandsWide : s.bands}>
             {/* D1.81 · Y4 (Y23 ile tutarlı): oturum açılmamışken de mandal durumu ve "Kilidi aç" görünür (masaüstü yerel istemcidir:
                 sıfırlama ucu oturum istemez). */}
-            <EstopMandalBandi />
+            <EstopLatchBand />
             {hesapEkleme ? (
               <Notice
                 text={t("giris.hesapEkleme.aciklama")}

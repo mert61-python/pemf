@@ -10,8 +10,8 @@ import { useTranslation } from "react-i18next";
 
 import { Notice } from "@/components/ui/Notice";
 import { useLiveData } from "@/context/LiveDataContext";
-import { gecenSn } from "@/services/ikizKoprusu";
-import { adVeSahip } from "@/utils/hastaKimligi";
+import { gecenSn } from "@/services/twinBridge";
+import { adVeSahip } from "@/utils/patientIdentity";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 
 const TICK_MS = 5000;

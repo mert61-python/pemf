@@ -96,10 +96,10 @@ where
     });
     match rx.recv_timeout(budget) {
         Ok(r) => r,
-        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(NetError::PolicyLimit(crate::dil::t_ile("rust.ag.yanitYok", &[("etiket", &(etiket).to_string()), ("sn", &(budget.as_secs()).to_string())]))),
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(NetError::PolicyLimit(crate::lang::t_ile("rust.ag.yanitYok", &[("etiket", &(etiket).to_string()), ("sn", &(budget.as_secs()).to_string())]))),
         // Gönderen thread panikledi → kanal koptu. Bunu "geçici aktarım hatası" say.
         Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-            Err(NetError::Transport(crate::dil::t_ile("rust.ag.gorevSonlandi", &[("etiket", &(etiket).to_string())])))
+            Err(NetError::Transport(crate::lang::t_ile("rust.ag.gorevSonlandi", &[("etiket", &(etiket).to_string())])))
         }
     }
 }
@@ -175,10 +175,10 @@ pub fn validate_download_source(url: &str) -> Result<String, NetError> {
         // `apply_self_update` imzasız setup.exe'yi `/S` ile SESSİZCE kurar.
         // Çözüm: normalize edenle bizim aramızda AYRIŞMA üreten her yazımı REDDET.
         if path_has_traversal(path) {
-            return Err(NetError::HostNotAllowed(crate::dil::t_ile("rust.ag.yolNoktaSegmenti", &[("yol", &(path.split("/releases").next().unwrap_or(path)).to_string())])));
+            return Err(NetError::HostNotAllowed(crate::lang::t_ile("rust.ag.yolNoktaSegmenti", &[("yol", &(path.split("/releases").next().unwrap_or(path)).to_string())])));
         }
         if !path.starts_with(UPDATE_REPO_PATH) {
-            return Err(NetError::HostNotAllowed(crate::dil::t_ile("rust.ag.beklenenRepo", &[("yol", &(path.split("/releases").next().unwrap_or(path)).to_string()), ("repo", &(UPDATE_REPO_PATH).to_string())])));
+            return Err(NetError::HostNotAllowed(crate::lang::t_ile("rust.ag.beklenenRepo", &[("yol", &(path.split("/releases").next().unwrap_or(path)).to_string()), ("repo", &(UPDATE_REPO_PATH).to_string())])));
         }
         return Ok(host);
     }
@@ -208,17 +208,17 @@ const SOURCE_OBJECT_HOSTS: &[&str] = &[
 
 #[derive(Debug, thiserror::Error)]
 pub enum NetError {
-    #[error("{}", crate::dil::t_ile("rust.ag.urlCozumlenemedi", &[("url", &format!("{:?}", .0))]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.urlCozumlenemedi", &[("url", &format!("{:?}", .0))]))]
     Malformed(String),
-    #[error("{}", crate::dil::t_ile("rust.ag.urlHttpsDegil", &[("url", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.urlHttpsDegil", &[("url", &(.0).to_string())]))]
     NotHttps(String),
-    #[error("{}", crate::dil::t_ile("rust.ag.hostBeklenmeyen", &[("host", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.hostBeklenmeyen", &[("host", &(.0).to_string())]))]
     HostNotAllowed(String),
     #[error("HTTP {status} — {url}")]
     HttpStatus { status: u16, url: String },
-    #[error("{}", crate::dil::t_ile("rust.ag.agDosyaHatasi", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.agDosyaHatasi", &[("hata", &(.0).to_string())]))]
     Io(#[from] io::Error),
-    #[error("{}", crate::dil::t_ile("rust.ag.aktarimBasarisiz", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.aktarimBasarisiz", &[("hata", &(.0).to_string())]))]
     Transport(String),
     /// AĞ ADI ÇÖZÜMLENEMEDİ (DNS). Kullanıcıya AYRI söylenir (saha bildirimi 2026-08-29).
     ///
@@ -231,19 +231,19 @@ pub enum NetError {
     /// sağlar. Sınıf GEÇİCİ sayılır (`gecici_hata_mi` — TEK kaynak; `flow::is_retriable` de onu kullanır): DNS anlık olarak
     /// düşüp geri gelebilir. (LN L10 · D4.15: bu not eskiden YANLIŞTI — manifest / profil çekimi `denemeli_cek` DNS'i
     /// KALICI sayıp tek denemede bırakıyordu; açılışta tek DNS kaçırması güncelleme denetimini 6 saat erteliyordu.)
-    #[error("{}", crate::dil::t_ile("rust.ag.dns", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.dns", &[("hata", &(.0).to_string())]))]
     Dns(String),
     /// Kullanıcı DURAKLATTI — `.part` KORUNUR, sonra Range ile kaldığı yerden sürer.
-    #[error("{}", crate::dil::t("rust.ag.duraklatildi"))]
+    #[error("{}", crate::lang::t("rust.ag.duraklatildi"))]
     Paused,
     /// Kullanıcı İPTAL etti — `.part` SİLİNİR.
-    #[error("{}", crate::dil::t("rust.ag.iptalEdildi"))]
+    #[error("{}", crate::lang::t("rust.ag.iptalEdildi"))]
     Cancelled,
     /// ⚠️ DENETİM 2026-08-04 (P2): boyut tavanı / küresel süre aşımı gibi DETERMİNİSTİK politika
     /// iptalleri eskiden `Transport` olarak dönüyordu; `flow::is_retriable` `Transport`'u koşulsuz
     /// GEÇİCİ saydığı için aynı hata 6 kez TAM YENİDEN İNDİRME tetikliyordu (klinik hattında
     /// gigabaytlarca boşuna trafik ve dakikalarca donma). Bunlar yeniden denemeyle DÜZELMEZ.
-    #[error("{}", crate::dil::t_ile("rust.ag.politikaSiniri", &[("ayrinti", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.politikaSiniri", &[("ayrinti", &(.0).to_string())]))]
     PolicyLimit(String),
     /// ⚠️ DENETİM 2026-08-23 (C8): YEREL dosya-sistemi hatası — `Io`dan AYRI tutulur.
     ///
@@ -256,7 +256,7 @@ pub enum NetError {
     /// aynı hata). Bunlar yeniden denemeyle DÜZELMEZ: disk dolu dolu kalır, kilit kilitli kalır.
     ///
     /// 2026-08-04'te `PolicyLimit` için kapatılan sınıfın aynısı, bir katman aşağıda.
-    #[error("{}", crate::dil::t_ile("rust.ag.yerelDosya", &[("hata", &(.0).to_string())]))]
+    #[error("{}", crate::lang::t_ile("rust.ag.yerelDosya", &[("hata", &(.0).to_string())]))]
     LocalIo(String),
 }
 
@@ -446,7 +446,7 @@ pub(crate) fn download_to_file_ile(
     validate_download_source(url)?;
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent)
-            .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.olusturulamadi", &[("yol", &(parent.display()).to_string()), ("hata", &(e).to_string())])))?;
+            .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.olusturulamadi", &[("yol", &(parent.display()).to_string()), ("hata", &(e).to_string())])))?;
     }
     // ⚠️ DENETİM 2026-08-04 (#95): `.part`'ın HANGİ İÇERİĞE ait olduğu hiçbir yerde kayıtlı
     // değildi ve adı yalnız URL'nin son parçasından türüyordu — bu projede SABİTTİR: manifest
@@ -510,7 +510,7 @@ pub(crate) fn download_to_file_ile(
         let got = content_range_start(resp.as_ref());
         if got != Some(done) {
             let _ = fs::remove_file(&part); // bozuk devam noktası → bir sonraki deneme SIFIRDAN
-            return Err(NetError::Transport(crate::dil::t_ile("rust.ag.aralikVerilmedi", &[("beklenen", &(done).to_string()), ("gelen", &format!("{:?}", got))])));
+            return Err(NetError::Transport(crate::lang::t_ile("rust.ag.aralikVerilmedi", &[("beklenen", &(done).to_string()), ("gelen", &format!("{:?}", got))])));
         }
     }
 
@@ -553,10 +553,10 @@ pub(crate) fn download_to_file_ile(
         fs::OpenOptions::new()
             .append(true)
             .open(&part)
-            .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.acilamadi", &[("yol", &(part.display()).to_string()), ("hata", &(e).to_string())])))?
+            .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.acilamadi", &[("yol", &(part.display()).to_string()), ("hata", &(e).to_string())])))?
     } else {
         fs::File::create(&part)
-            .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.olusturulamadi", &[("yol", &(part.display()).to_string()), ("hata", &(e).to_string())])))?
+            .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.olusturulamadi", &[("yol", &(part.display()).to_string()), ("hata", &(e).to_string())])))?
     };
     let mut reader = resp.into_reader();
     let mut buf = vec![0u8; 256 * 1024];
@@ -568,7 +568,7 @@ pub(crate) fn download_to_file_ile(
         // zaman aşımına uğramaz. Duraklat/İptal'de `.part` korunur, saat sonraki denemede sıfırlanır.
         if started.elapsed() > sure_siniri {
             let _ = out.flush(); // `.part` KORUNUR → sonraki deneme Range ile sürer
-            return Err(NetError::PolicyLimit(crate::dil::t_ile("rust.ag.sureSiniri", &[("sn", &(sure_siniri.as_secs()).to_string())])));
+            return Err(NetError::PolicyLimit(crate::lang::t_ile("rust.ag.sureSiniri", &[("sn", &(sure_siniri.as_secs()).to_string())])));
         }
         match control() {
             Control::Pause => {
@@ -589,22 +589,22 @@ pub(crate) fn download_to_file_ile(
         }
         done += n as u64;
         if done > ceiling {
-            return Err(NetError::PolicyLimit(crate::dil::t_ile("rust.ag.boyutSiniri", &[("done", &(done).to_string()), ("tavan", &(ceiling).to_string())])));
+            return Err(NetError::PolicyLimit(crate::lang::t_ile("rust.ag.boyutSiniri", &[("done", &(done).to_string()), ("tavan", &(ceiling).to_string())])));
         }
         // ⚠️ Diske yazamamak (disk dolu / izin / AV) yeniden denemeyle DÜZELMEZ → LocalIo.
         out.write_all(&buf[..n])
-            .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.yazilamadi", &[("hata", &(e).to_string())])))?;
+            .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.yazilamadi", &[("hata", &(e).to_string())])))?;
         progress(done, total);
     }
     out.flush()
-        .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.yazilamadiFlush", &[("hata", &(e).to_string())])))?;
+        .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.yazilamadiFlush", &[("hata", &(e).to_string())])))?;
     drop(out);
     // ⚠️ EN KRİTİK NOKTA: buraya gelindiğinde indirme TAMAMLANMIŞTIR. `rename` düşerse (AV
     // taraması, os error 32 sharing violation) eskiden `Io` dönüyordu → 6 yeniden deneme → her
     // denemede tamamlanmış `.part` SİLİNİP 1,19 GB sıfırdan iniyordu. Artık kalıcı hata:
     // tamamlanmış baytlar korunur ve kullanıcı gerçek sebebi görür.
     fs::rename(&part, dest)
-        .map_err(|e| NetError::LocalIo(crate::dil::t_ile("rust.ag.tasinamadi", &[("yol", &(dest.display()).to_string()), ("hata", &(e).to_string())])))?;
+        .map_err(|e| NetError::LocalIo(crate::lang::t_ile("rust.ag.tasinamadi", &[("yol", &(dest.display()).to_string()), ("hata", &(e).to_string())])))?;
     Ok(done)
 }
 
@@ -698,7 +698,7 @@ where
             }
         }
     }
-    Err(son.unwrap_or_else(|| NetError::Transport(crate::dil::t("rust.ag.manifestAlinamadi"))))
+    Err(son.unwrap_or_else(|| NetError::Transport(crate::lang::t("rust.ag.manifestAlinamadi"))))
 }
 
 pub fn fetch_string_pinned_budgeted(url: &str) -> Result<String, NetError> {
@@ -1130,8 +1130,8 @@ mod tests {
 
     #[test]
     fn KRITIK_KP4_A2_SABIT_indirme_guvenlik_SIRASI() {
-        let kaynak = crate::test_kaynak::yorumsuz(include_str!("net.rs"));
-        crate::test_kaynak::sira_dogru(
+        let kaynak = crate::test_source::yorumsuz(include_str!("net.rs"));
+        crate::test_source::sira_dogru(
             &kaynak,
             &[
                 "validate_download_source(url)?;",          // kaynak repo-yolu pini HER ŞEYDEN önce
@@ -1162,8 +1162,8 @@ mod tests {
 
     #[test]
     fn KRITIK_KP4_A2_SABIT_metin_cekimi_pin_SIRASI() {
-        let kaynak = crate::test_kaynak::yorumsuz(include_str!("net.rs"));
-        crate::test_kaynak::sira_dogru(
+        let kaynak = crate::test_source::yorumsuz(include_str!("net.rs"));
+        crate::test_source::sira_dogru(
             &kaynak,
             &["validate_download_source(url)?;", "ureq_hatasi(e, url)", "validate_url(resp.", "into_string()"],
             "metin çekimi: kaynak pini → istek → yönlendirme pini → gövde",

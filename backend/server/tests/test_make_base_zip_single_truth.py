@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
-from pemf_testkit.ortak.make_base_zip_single_truth import BETIK, _calistir, _sahte_dist
+from pemf_testkit.shared.make_base_zip_single_truth import BETIK, _calistir, _sahte_dist
 
 GUII = kok()
 
@@ -300,14 +300,14 @@ def test_KRITIK_SURUM_ZINCIRINDEKI_HER_dosya_APP_kokunde():
     )
     assert govde is not None, "get_app_version bulunamadi — surum zinciri tasinmis, kapi guncellenmeli"
 
-    # C0 (PLAN-C §b C0-2): çalışma anı okuyucusu paket içi yolu TEK tablodan (`common/paket_yollari`) adla verir → ad DEĞERİNE çözülür.
-    from pemf_backend.common import paket_yollari
+    # C0 (PLAN-C §b C0-2): çalışma anı okuyucusu paket içi yolu TEK tablodan (`common/package_paths`) adla verir → ad DEĞERİNE çözülür.
+    from pemf_backend.common import package_paths
 
     def _deger(arg):
         if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
             return arg.value
-        if isinstance(arg, ast.Name) and isinstance(getattr(paket_yollari, arg.id, None), str):
-            return getattr(paket_yollari, arg.id)
+        if isinstance(arg, ast.Name) and isinstance(getattr(package_paths, arg.id, None), str):
+            return getattr(package_paths, arg.id)
         return None
 
     beklenen = {

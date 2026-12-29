@@ -10,8 +10,8 @@ olmalı, kullanıcı müdahalesi minimumda."*
 ═══════════════════════════════════════════════════════════════════════════════
 İŞ BÖLÜMÜ — üç modül, üç ayrı sorumluluk
 ═══════════════════════════════════════════════════════════════════════════════
-  · `update/surum_uyumu`   → **KARAR** (hangi ikili uyumlu, uyumsuzsa ne yapılmalı)
-  · `update/stm_yakma`     → **YAKMA** (ön kontrol, yedek, yak, banner, geri dön)
+  · `update/version_compat`   → **KARAR** (hangi ikili uyumlu, uyumsuzsa ne yapılmalı)
+  · `update/stm_flash`     → **YAKMA** (ön kontrol, yedek, yak, banner, geri dön)
   · bu modül              → **ORKESTRASYON** (manifest, indirme, sıra, durum)
 
 Ayrı tutulmalarının sebebi ölçülebilirlik: karar donanımsız/ağsız sınanır, yakma
@@ -21,7 +21,7 @@ donanımsız sınanır, burası da ikisini yamalayarak sınanır.
 DEĞİŞMEZLER
 ═══════════════════════════════════════════════════════════════════════════════
 ⚠️ **ACİL DURDURMA ASLA KAPILANMAZ.** Bu modül seansı/E-stop'u engellemez; yalnız
-   güncelleme yapar. (Kayıtlı ilke — `SurumFarkiBanner`: *"bir tıbbi cihazın uzaktan ACİL
+   güncelleme yapar. (Kayıtlı ilke — `VersionGapBanner`: *"bir tıbbi cihazın uzaktan ACİL
    DURDURMASINI sürüm eşleşmesine bağlamak kabul edilemez"*.)
 ⚠️ **FAIL-QUIET, FAIL-SILENT DEĞİL.** İnternet yoksa / STM bağlı değilse kullanıcı
    rahatsız edilmez ama durum `durum()` ile GÖRÜNÜR kalır — internetsiz klinikte sahte
@@ -46,7 +46,7 @@ import time
 import urllib.error
 from pathlib import Path
 
-from pemf_backend.update import surum_uyumu as su
+from pemf_backend.update import version_compat as su
 from pemf_backend.update import update_manager as um
 
 logger = logging.getLogger("firmware_manager")
@@ -134,7 +134,7 @@ def _yakiliyor_mu() -> bool:
     """LN L1 · Y82: oto-firmware YAKMA PENCERESİ şu an açık mı (MCU yeniden programlanıyor)? Launcher kapanışta bunu görürse uyarır ve
     yakmanın bitmesini bekler; yakıcıyı (`STM32_Programmer_CLI`) öldürmez."""
     try:
-        from pemf_backend.device import firmware_yakma_penceresi as pencere
+        from pemf_backend.device import firmware_flash_window as pencere
 
         return pencere.acik_mi()
     except Exception:  # noqa: BLE001 — sağlık ucu ASLA düşmez
@@ -218,7 +218,7 @@ UYUM_URL = f"https://github.com/{um._UPDATE_REPO}/releases/download/{UYUM_ETIKET
 #: CY2 c2 · Y353-7 (sahip 30-11, İG-9.48): test / build / senaryo YALITIM anahtarı — YALNIZ '0' iken uyum varlığı için AĞA
 #: ÇIKILMAZ (dönüş None = okunamadı → BEKLE; internetsiz sahayla aynı dal). Tanımsız ya da başka her değer = ürünün bugünkü
 #: davranışı (sahada ağdan okur — DEĞİŞMEZ). Veren: tools/testkit/src/pemf_testkit/plugin.py (tüm süit) · build_backend_exe.ps1 AI kapısı ·
-#: urun_senaryolari.py. Kapı: backend/server/tests/test_CY2c2_fw_manifest_AG_yalitim_anahtari_IG948.py
+#: product_cases.py. Kapı: backend/server/tests/test_CY2c2_fw_manifest_net_isolation_key_IG948.py
 MANIFEST_AG_ANAHTARI = "PEMF_FW_MANIFEST_AG"
 
 
@@ -309,7 +309,7 @@ def firmware_indir(url: str, beklenen_sha256: str) -> tuple[Path | None, str]:
         _gecici_sil(hedef)
         return None, f"indirme başarısız: {type(e).__name__}"
 
-    from pemf_backend.update.stm_yakma import sha256 as _ozet
+    from pemf_backend.update.stm_flash import sha256 as _ozet
 
     bulunan = _ozet(hedef)
     if bulunan != beklenen_sha256.lower():
@@ -524,7 +524,7 @@ def acilis_denetimi(
 
     # OF1 e(i) · Y321 + Y16: yakıcı YOKSA "ileri gidilemez" KESİN değil (paket onarılınca / CubeProgrammer kurulunca gidilir) → BEKLE +
     # ekranda EYLEM (`kartGuncelleme` FW-YAKICI); ikili İNDİRİLMEZ, launcher'a geri alma sinyali VERİLMEZ (döngü yok).
-    from pemf_backend.update import stm_yakma as sy
+    from pemf_backend.update import stm_flash as sy
 
     if sy.programmer_cli() is None:
         _yol, bilgi = sy.yakici_bul()
@@ -593,8 +593,8 @@ def _yarim_yakmayi_ele_al(firmware_surum: str, stm_bagli: bool, uygula: bool, ba
         logger.error("yarım yakma kaydı: %s", ayrinti)
         return {"sonuc": "elle", "ayrinti": ayrinti}
 
-    from pemf_backend.device import firmware_yakma_penceresi as pencere
-    from pemf_backend.update import stm_yakma as sy
+    from pemf_backend.device import firmware_flash_window as pencere
+    from pemf_backend.update import stm_flash as sy
 
     with pencere.ac():
         sonuc = sy.yedekten_geri_don(
@@ -634,8 +634,8 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
         logger.warning("firmware indirilemedi: %s", hata)
         return _durum_yaz(uygulandi=False, hata=hata)
 
-    from pemf_backend.device import firmware_yakma_penceresi as pencere
-    from pemf_backend.update.stm_yakma import (
+    from pemf_backend.device import firmware_flash_window as pencere
+    from pemf_backend.update.stm_flash import (
         DOGRULANAMADI_GERI_DONULDU,
         GERI_OKUMA_TUTMADI,
         STLINK_SECILEMEDI,
@@ -649,7 +649,7 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
     # D1.108 + D1.111: ön kontrol SÜREÇ İÇİ — HTTP değil (bkz. `_surec_ici_guvenlik_kontrolu`).
     # D1.114 (B-4.6): port BIRAKILMAZ — yakma sonrası kimlik çekirdeğin KENDİ okuyucusundan (`banner_kaynagi`). Pencere ön
     # kontrolden ÖNCE açılır: içinde bobin başlatma reddedilir (HC kapısı durum kilidi altında — denetle-sonra-yap aralığı
-    # kapanır), seans/AI Pro 409, ACİL DURDUR kapılanmaz ama teyidi dürüst (`pemf_backend.device.firmware_yakma_penceresi`).
+    # kapanır), seans/AI Pro 409, ACİL DURDUR kapılanmaz ama teyidi dürüst (`pemf_backend.device.firmware_flash_window`).
     # D1.115 (B-4.10): yedek veri kökündeki KALICI `firmware_yedek`e (tutma sınırıyla); indirme dizini HER yolda silinir.
     yedek_kok = _yedek_dizini()
     sha = str(girdi.get("sha256", "")).strip().lower()
@@ -748,10 +748,10 @@ def _firmware_uygula(girdi: dict, plan: su.Plan, banner_kaynagi=None) -> dict:
 
 def _banner_surumu(banner: str) -> str:
     """H-1.1: banner satırından karşılaştırılabilir firmware sürümü (D1.120 `firmware_surumu`); okunamazsa ""."""
-    from pemf_backend.device import stm32_kimlik
+    from pemf_backend.device import stm32_id
 
-    kimlik = stm32_kimlik.banner_ayristir(banner or "")
-    return stm32_kimlik.firmware_surumu(kimlik.surum) if kimlik else ""
+    kimlik = stm32_id.banner_ayristir(banner or "")
+    return stm32_id.firmware_surumu(kimlik.surum) if kimlik else ""
 
 
 def _ayni_surum(a: str, b: str) -> bool:

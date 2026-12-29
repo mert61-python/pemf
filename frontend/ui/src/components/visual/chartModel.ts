@@ -8,8 +8,8 @@
  */
 import type { CoilSensorHistory, SensorDataPoint } from "@/types/domain";
 import { cizimAlani, gorunurAralik, hesaplaPad, zamanIsaretleri, type Pad, type ZamanPenceresi } from "@/components/visual/chartLayout";
-import { ondalikMetni } from "@/i18n/dil";
-import { alanGosterilebilir } from "@/utils/olculenAlan";
+import { ondalikMetni } from "@/i18n/lang";
+import { alanGosterilebilir } from "@/utils/fieldRead";
 
 export type ChartField = "magneticMt" | "objectTemp";
 

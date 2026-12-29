@@ -8,7 +8,7 @@ import { AiProSteps } from "../AiProSteps";
 import { ChoiceGrid } from "../ChoiceGrid";
 import { type AiProCoil, CoilRows } from "../CoilRows";
 import { type AiProRun, useLastRun } from "../lastRun";
-import { ModelSecimKartlari } from "../ModelSecimKartlari";
+import { ModelChoiceCards } from "../ModelChoiceCards";
 import { PreparationChecks } from "../PreparationChecks";
 
 it("adım çizgisi: ekran okuyucu hangi adımda olunduğunu tek cümlede duyar", () => {
@@ -125,8 +125,8 @@ describe("useLastRun", () => {
 });
 
 describe("küçük model düğmesi", () => {
-  const ciz = (over: Partial<React.ComponentProps<typeof ModelSecimKartlari>>) =>
-    render(<ModelSecimKartlari compact modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} {...over} />);
+  const ciz = (over: Partial<React.ComponentProps<typeof ModelChoiceCards>>) =>
+    render(<ModelChoiceCards compact modeller={["fantom", "petri"]} secili="petri" onSec={jest.fn()} {...over} />);
 
   it("basınca kartlar açılır; model seçimi bu basışla değişmez", () => {
     const [expand, select] = [jest.fn(), jest.fn()];
@@ -135,7 +135,7 @@ describe("küçük model düğmesi", () => {
     expect(expand).toHaveBeenCalledTimes(1);
     expect(select).not.toHaveBeenCalled();
     expect(u.UNSAFE_queryAllByType(ChevronDown)).toHaveLength(1);
-    u.rerender(<ModelSecimKartlari compact modeller={["petri"]} secili="petri" onSec={select} />);
+    u.rerender(<ModelChoiceCards compact modeller={["petri"]} secili="petri" onSec={select} />);
     fireEvent.press(u.getByTestId("aipro-model-secili")); // işleyici verilmediyse de çökmez
     expect(select).not.toHaveBeenCalled();
   });
@@ -143,13 +143,13 @@ describe("küçük model düğmesi", () => {
   it("KRİTİK: kilitliyken basış nedeni yazar, kartları açmaz; kilit kalkınca neden gider", () => {
     const expand = jest.fn();
     const props = { modeller: ["petri"] as never, secili: "petri" as const, onSec: jest.fn(), onExpand: expand, compact: true };
-    const u = render(<ModelSecimKartlari {...props} kilitli kilitNedeni="Önce durdurun" />);
+    const u = render(<ModelChoiceCards {...props} kilitli kilitNedeni="Önce durdurun" />);
     expect(u.queryByText("Önce durdurun")).toBeNull();
     expect(u.UNSAFE_queryAllByType(Lock)).toHaveLength(1);
     fireEvent.press(u.getByTestId("aipro-model-secili"));
     expect(u.getByTestId("aipro-model-kilit-nedeni")).toBeTruthy();
     expect(expand).not.toHaveBeenCalled();
-    u.rerender(<ModelSecimKartlari {...props} />);
+    u.rerender(<ModelChoiceCards {...props} />);
     expect(u.queryByTestId("aipro-model-kilit-nedeni")).toBeNull();
   });
 

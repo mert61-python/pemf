@@ -13,7 +13,7 @@ from pemf_testkit import kok, plugin
 
 @pytest.fixture
 def ceviri(monkeypatch):
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     monkeypatch.setattr(ceviri, "_kataloglar", None)
     return ceviri
@@ -39,9 +39,9 @@ def test_full_catalogue_is_kept(ceviri):
 def test_nothing_loaded_is_fine(ceviri, monkeypatch):
     plugin._drop_empty_catalogue()
     assert ceviri._kataloglar is None
-    monkeypatch.delitem(sys.modules, "pemf_backend.common.ceviri")
+    monkeypatch.delitem(sys.modules, "pemf_backend.common.translate")
     plugin._drop_empty_catalogue()  # modülü içe aktarmayan süitte de düşmez
-    assert "pemf_backend.common.ceviri" not in sys.modules
+    assert "pemf_backend.common.translate" not in sys.modules
 
 
 def test_the_cleanup_runs_between_real_tests(tmp_path):
@@ -49,7 +49,7 @@ def test_the_cleanup_runs_between_real_tests(tmp_path):
     f = tmp_path / "test_two.py"
     f.write_text(
         "import sys\n"
-        "from pemf_backend.common import ceviri\n"
+        "from pemf_backend.common import translate as ceviri\n"
         "def test_a(monkeypatch, tmp_path):\n"
         "    ceviri._kataloglar = None\n"
         "    monkeypatch.setattr(sys, 'frozen', True, raising=False)\n"

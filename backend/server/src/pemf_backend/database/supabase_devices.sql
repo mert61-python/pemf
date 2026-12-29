@@ -88,7 +88,7 @@ drop policy if exists devices_anon_update on public.devices;
 -- ile eşleşen, SON 30 GÜNDE görülmüş TEK satırı döner. Parça/önek/joker yok.
 -- ⚠️ TAZELİK KARARI İSTEMCİDE (denetim 2026-08-17): pencere eskiden 5 DAKİKAYDI ve istemcinin
 -- `deviceRegistry.STALE_MS`i de 5 dakika. İki pencere EŞİT olduğu için bayat satır istemciye
--- HİÇ ulaşamıyordu: `_cozumle`nin `durum:'bayat'` dalı ve `agTanisi`nin `cihaz_kapali` teşhisi
+-- HİÇ ulaşamıyordu: `_cozumle`nin `durum:'bayat'` dalı ve `netDiag`nin `cihaz_kapali` teşhisi
 -- ÖLÜ KODDU; kullanıcı `yok` alıp ekranda "Kodu kontrol edin" görüyordu — oysa kod DOĞRU,
 -- cihaz KAPALI. Sunucu artık yalnız kaba bir üst sınır koyar; "çevrimdışı" ile "kod yanlış"
 -- ayrımını istemci yapar. Bağlanma kararı DEĞİŞMEZ: istemci 5 dk'yı sürdürdüğü için bayat

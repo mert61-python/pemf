@@ -4,7 +4,7 @@ jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () 
 let mockMode = "veterinarian";
 jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: mockMode, isExpert: mockMode === "veterinarian", isResearcher: mockMode === "researcher" }) }));
 const mockFolder = jest.fn();
-jest.mock("@/services/raporKlasoru", () => ({ raporDugmesiEtiketi: () => "Veterinere gönder", raporKlasorunuAc: () => mockFolder() }));
+jest.mock("@/services/reportFolder", () => ({ raporDugmesiEtiketi: () => "Veterinere gönder", raporKlasorunuAc: () => mockFolder() }));
 
 import React from "react";
 import { ActivityIndicator } from "react-native";

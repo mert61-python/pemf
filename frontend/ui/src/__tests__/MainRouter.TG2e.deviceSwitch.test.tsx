@@ -2,7 +2,7 @@
 /**
  * BG90 · DA-57, TG2e ekranları — telefon başka cihaza bağlanınca (ya da eşleşmesi kalkınca) Hastalar'da açık hasta ve Geçmiş'in hasta süzgeci
  * ESKİ cihazın hastasında kalmaz: hasta numaraları cihazlar arasında çakışabilir. GERÇEK: AuthGate + MainRouter, AppNavProvider, PatientScreen,
- * GecmisScreen, TreatmentHistoryScreen. SAHTE: ağ (cihaza göre yanıt), oturum, kabuk, öteki ekranlar.
+ * HistoryScreen, TreatmentHistoryScreen. SAHTE: ağ (cihaza göre yanıt), oturum, kabuk, öteki ekranlar.
  */
 let mockDevice: "A" | "B" = "A";
 const mockApiGet = jest.fn(async (path: string) => {
@@ -31,7 +31,7 @@ let mockGo: (route: string) => void = () => {};
 jest.mock("@/components/ui/AppShell", () => ({
   AppShell: ({ children, onRouteChange }: { children: unknown; onRouteChange: (r: string) => void }) => { mockGo = onRouteChange; return children; },
 }));
-// jest `import()` çalıştıramaz → tembel ekranlar eşzamanlı yüklenir (KP3-PemfApp-yonlendirici ile aynı yöntem).
+// jest `import()` çalıştıramaz → tembel ekranlar eşzamanlı yüklenir (KP3-PemfApp-router ile aynı yöntem).
 jest.mock("react", () => {
   const R = jest.requireActual("react");
   const lazy = (f: () => unknown) => {
@@ -42,14 +42,14 @@ jest.mock("react", () => {
   return { ...R, lazy, default: { ...R, lazy } };
 });
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
-jest.mock("@/components/ui/EstopMandalBandi", () => ({ EstopMandalBandi: () => null }));
+jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 jest.mock("@/screens/DashboardScreen", () => ({ DashboardScreen: () => null }));
 jest.mock("@/hooks/useSessionEndNotice", () => ({ useSessionEndNotice: () => {} }));
-jest.mock("@/hooks/useBildirimDokunma", () => ({ useBildirimDokunma: () => {} }));
-jest.mock("@/ogretici/OgreticiContext", () => ({ OgreticiProvider: ({ children }: { children: unknown }) => children }));
-jest.mock("@/ogretici/OgreticiKatmani", () => ({ OgreticiKatmani: ({ children }: { children: unknown }) => children }));
-jest.mock("@/ogretici/TanitimOnerisi", () => ({ TanitimOnerisi: () => null }));
-jest.mock("@/components/domain/IlkGirisAdKlinik", () => ({ IlkGirisAdKlinik: () => null, adKlinikSorulsunMu: () => false, adKlinikAtlandiMi: async () => true }));
+jest.mock("@/hooks/useNoticeTap", () => ({ useNoticeTap: () => {} }));
+jest.mock("@/tutorial/TutorialContext", () => ({ OgreticiProvider: ({ children }: { children: unknown }) => children }));
+jest.mock("@/tutorial/TutorialLayer", () => ({ TutorialLayer: ({ children }: { children: unknown }) => children }));
+jest.mock("@/tutorial/TourRecommend", () => ({ TourRecommend: () => null }));
+jest.mock("@/components/domain/FirstLoginForm", () => ({ FirstLoginForm: () => null, adKlinikSorulsunMu: () => false, adKlinikAtlandiMi: async () => true }));
 jest.mock("@/components/domain/SessionDetailModal", () => ({ SessionDetailModal: () => null }));
 jest.mock("@/screens/WelcomeScreen", () => ({
   WelcomeScreen: () => {

@@ -4,14 +4,14 @@ PEMF Vet, aşağıdaki açık kaynak bileşenleri içerir. Her bileşen kendi li
 telif hakları ilgili sahiplerine aittir.
 
 ⚠️ **Bu dosya atıf (NOTICE) yükümlülüğü içindir.** Kopyleft lisansların (AGPL/GPL) kaynak açma
-yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-KARARI.md`](docs/AGPL-KARARI.md).
+yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-DECISION.md`](docs/AGPL-DECISION.md).
 
 ## Araştırma veri kümeleri (atıf)
 
 ⚠️ **Bu bölüm ÜRETECİN yazdığı bölümün ÖNÜNDE durmalıdır.**
-`tools/release/lisans_envanteri_uret.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
+`tools/release/license_inventory.py` dosyayı aşağıdaki başlıktan itibaren yeniden yazar;
 bu bölüm oraya taşınırsa bir sonraki koşuda **sessizce silinir.**
-Kapı: `tools/build/tests/test_veri_kumesi_atfi.py`
+Kapı: `tools/build/tests/test_dataset_credit.py`
 
 Depo, `training_archive/ai_data/real_clinical_data/` altında üçüncü taraf araştırma
 veri kümelerini yeniden dağıtır. Bunlar **üründe sevk edilmez** (donmuş eğitim arşivi),
@@ -27,7 +27,7 @@ ancak PUBLIC depoda bulundukları için atıf gerektirir:
 `LF/HF`, `mag_field_*`, `temp_*`). Dizin adı (`real_clinical_data`) "sentetik olmayan
 sinyal" anlamındadır, bu kliniğin hasta verisi değildir. Ayrıntı:
 `training_archive/ai_data/real_clinical_data/README.md` (KU2 · Y364-4, 2026-12: arşiv çalışma ağacından kaldırıldı — git
-geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARSIVI-ESKI-Y364.tsv`).
+geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARCHIVE-OLD-Y364.tsv`).
 
 ⚠️ **Ticari dağıtımdan önce** her kümenin güncel lisans koşulları (ticari kullanım,
 yeniden dağıtım, atıf biçimi) hukukçuya doğrulatılmalıdır. Bu tablo bir kayıttır,
@@ -35,7 +35,7 @@ hukuki görüş değildir.
 
 ## Dağıtılan pakette tespit edilen bileşenler
 
-Aşağıdaki liste **üretilmiştir** (`tools/release/lisans_envanteri_uret.py`); elle
+Aşağıdaki liste **üretilmiştir** (`tools/release/license_inventory.py`); elle
 düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı
 bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.
 
@@ -934,7 +934,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 ### Başlatıcı (Rust crate'leri)
 
 Kaynak: `launcher/Cargo.lock` (sürüm; çalışma alanı üyeleri hariç) + her crate'in `Cargo.toml` `license` alanı
-(`tools/release/rust_crate_lisanslari.json`; `python tools/release/lisans_envanteri_uret.py --rust-yenile` yerel kayıt defterinden
+(`tools/release/rust_crate_licenses.json`; `python tools/release/license_inventory.py --rust-yenile` yerel kayıt defterinden
 yeniden üretir). Çift lisanslı girdilerde (`A OR B`) izin veren seçenek kullanılır. `MPL-2.0` crate'ler dosya düzeyinde
 kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sürümdür.
 

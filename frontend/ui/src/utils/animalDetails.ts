@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import type { TFunction } from "i18next";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { etkinBicimYereli } from "@/i18n/lang";
 import { speciesLabel } from "@/utils/species";
 
 const decimal = (n: number) => n.toLocaleString(etkinBicimYereli(), { maximumFractionDigits: 2 });

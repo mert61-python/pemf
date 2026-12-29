@@ -25,7 +25,7 @@ const mockToast = jest.fn();
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 // Rehber açılınca SEBEBİ araştırır (2026-08-14). Tanı ağ isteği yapar → testte enjekte edilir.
 const mockTani = jest.fn();
-jest.mock("@/services/agTanisi", () => ({
+jest.mock("@/services/netDiag", () => ({
   agTanisiYap: () => mockTani(),
   hazirlikSaatiniSifirla: jest.fn(), // INC-E-13: bağlantı kurulunca rehber "hazırlanıyor" saatini sıfırlar (ayrı süit: INCE13)
   taniMesaji: (t: { durum: string }) =>

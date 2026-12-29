@@ -7,7 +7,7 @@
      base-uri kilitli. (frame-ancestors meta ile uygulanmaz; GitHub Pages header'ı ayrı.) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'" />
 <title data-i18n="authSayfa.reset.sayfaBasligi">PEMF Vet</title>
-<script src="i18n_katalog.js"></script>
+<script src="i18n_catalog.js"></script>
 <style>
   /* Renkler uygulamanın belirteçleridir (`src/theme/tokens.ts`); sayfa derlenmediği için değer burada yazılı, `__tests__/authPages.TG2b.design`
      ikisini kilitler. Açık zemin, cihazın açık görünümünde. */
@@ -59,14 +59,14 @@
           integrity="sha384-UQ9Ztz63gzT2JZCuDRkNXV8RP/gXxdPUuM9LKlz2BzqGx9xFYNAK8yAEgbfZHs7P"
           crossorigin="anonymous"></script>
   <script>
-    // YH B5 (S-I18NI-A3.a): i18n_katalog.js eksik kopyalandıysa betik DÜŞMESİN — şifre sıfırlama yine bağlansın (dağıtım: BUILD.md §6,
+    // YH B5 (S-I18NI-A3.a): i18n_catalog.js eksik kopyalandıysa betik DÜŞMESİN — şifre sıfırlama yine bağlansın (dağıtım: BUILD.md §6,
     // üç dosya BİRLİKTE). Eksik katalog konsola yazılır (teşhis izi).
     if (typeof window.uygulaDil !== "function") {
-      console.error("PEMF: i18n_katalog.js yuklenemedi (auth-pages: uc dosya birlikte kopyalanmali)");
+      console.error("PEMF: i18n_catalog.js yuklenemedi (auth-pages: uc dosya birlikte kopyalanmali)");
       window.uygulaDil = function () {};
       window.tf = function (anahtar) { return anahtar; };
     }
-    uygulaDil(); // i18n_katalog.js (ÜRETİLMİŞ): metinler data-i18n özniteliklerinden dolar
+    uygulaDil(); // i18n_catalog.js (ÜRETİLMİŞ): metinler data-i18n özniteliklerinden dolar
 
     // Supabase (publishable/anon — istemci-güvenli). Kendi projene göre değiştir.
     const SUPABASE_URL = "https://wmsxonunkphjeregpvuj.supabase.co";

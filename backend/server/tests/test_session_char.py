@@ -39,7 +39,7 @@ def test_KRITIK_D178_seansi_belirlenemeyen_not_YENI_completed_satir_ACMAZ_409(cl
     """POST /api/session/notes (aktif seans YOK, bu hastanın bitmiş seansı YOK): 409 + YENİ seans satırı AÇILMAZ.
 
     Eskiden 200 + yeni 'completed' satır (istemcinin PLANLANAN süresiyle, koşusuz) — kusur buradaki karakterizasyonla
-    donduruluyordu. Davranışlı kapı: backend/server/tests/test_seans_notu_DOGRU_SEANSA_yazilir_D166_D178.py."""
+    donduruluyordu. Davranışlı kapı: backend/server/tests/test_note_saved_to_right_session_D166_D178.py."""
     from pemf_backend.api import api_server
 
     client.post("/api/session/stop")  # aktif seans olmasın

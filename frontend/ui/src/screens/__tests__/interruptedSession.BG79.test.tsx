@@ -52,8 +52,8 @@ jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel:
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { dilSec } from "@/i18n";
-import { __bayrakTestiAyarla } from "@/i18n/dil";
-import { tanitimDeposu } from "@/ogretici/tanitimKarti";
+import { __bayrakTestiAyarla } from "@/i18n/lang";
+import { tanitimDeposu } from "@/tutorial/tourCard";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 import { genitive } from "@/utils/genitive";

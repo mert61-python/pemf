@@ -6,7 +6,7 @@
  * the section: choosing a section changed content below the fold and nothing visible happened. Outside the shell the call does nothing.
  */
 import { createContext, useContext } from "react";
-import type { Olculebilir } from "@/utils/gorunurAlan";
+import type { Olculebilir } from "@/utils/visibleArea";
 
 export type ScrollArea = {
   getInnerViewRef?: () => unknown;

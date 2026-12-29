@@ -37,7 +37,7 @@ import React from "react";
 import { KeyboardAvoidingView, Text } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { TopBandHeightContext } from "@/ogretici/topBandHeight";
+import { TopBandHeightContext } from "@/tutorial/topBandHeight";
 
 const Agac = ({ bant }: { bant?: number }) => {
   const kabuk = <AppShell activeRoute="patients" onRouteChange={jest.fn()}><Text>icerik</Text></AppShell>;

@@ -10,7 +10,7 @@ jest.mock("@/services/apiClient", () => ({ platformAlert: jest.fn(), platformCon
 const mockSignIn = jest.fn();
 const mockSignUp = jest.fn();
 jest.mock("@/services/supabaseAuth", () => ({ signInUser: (...a: unknown[]) => mockSignIn(...a), signUpUser: (...a: unknown[]) => mockSignUp(...a), sendPasswordReset: jest.fn() }));
-jest.mock("@/components/ui/EstopMandalBandi", () => ({ EstopMandalBandi: () => null }));
+jest.mock("@/components/ui/EstopLatchBand", () => ({ EstopLatchBand: () => null }));
 let mockStop: ((h: number) => void) | undefined;
 jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: (p: { onYukseklik?: (h: number) => void }) => { mockStop = p.onYukseklik; return null; } }));
 jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast: jest.fn() }) }));

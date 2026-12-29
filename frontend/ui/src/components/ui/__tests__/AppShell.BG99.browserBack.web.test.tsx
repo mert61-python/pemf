@@ -33,18 +33,18 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() 
 const mockStop = jest.fn(async () => true);
 jest.mock("@/services/exitStop", () => ({ stopForExit: () => mockStop() }));
 let mockModule = false;
-jest.mock("@/services/moduller", () => ({ ...jest.requireActual("@/services/moduller"), useModulSuruyor: () => mockModule }));
-jest.mock("@/services/hesapGecisi", () => ({ ...jest.requireActual("@/services/hesapGecisi"), onaySonrasiEngel: async () => null }));
+jest.mock("@/services/modules", () => ({ ...jest.requireActual("@/services/modules"), useModulSuruyor: () => mockModule }));
+jest.mock("@/services/accountHop", () => ({ ...jest.requireActual("@/services/accountHop"), onaySonrasiEngel: async () => null }));
 let mockOwnScreen = false;
-jest.mock("@/services/backendKonumu", () => ({ ...jest.requireActual("@/services/backendKonumu"), backendBuMakinede: () => mockOwnScreen }));
+jest.mock("@/services/backendPlace", () => ({ ...jest.requireActual("@/services/backendPlace"), backendBuMakinede: () => mockOwnScreen }));
 
 import React, { act } from "react";
 import { Modal, Text } from "react-native";
 import { AppShell } from "@/components/ui/AppShell";
-import { OnayPenceresiSaglayici } from "@/components/ui/OnayPenceresiSaglayici";
-import { useAcikForm } from "@/ogretici/acikForm";
+import { ApprovalDialogProvider } from "@/components/ui/ApprovalDialogProvider";
+import { useAcikForm } from "@/tutorial/openForm";
 import type { RouteKey } from "@/types/domain";
-import { Sahne } from "../../../context/__tests__/operatorAparati";
+import { Sahne } from "../../../context/__tests__/operatorRig";
 
 let s: Sahne;
 let go: jest.SpyInstance;
@@ -80,9 +80,9 @@ function Form() {
 }
 const draw = (route: RouteKey, child: React.ReactNode = <Text>içerik</Text>) =>
   s.ciz(
-    <OnayPenceresiSaglayici>
+    <ApprovalDialogProvider>
       <AppShell activeRoute={route} onRouteChange={navigate}>{child}</AppShell>
-    </OnayPenceresiSaglayici>,
+    </ApprovalDialogProvider>,
   );
 /** Tarayıcının geri tuşu (jsdom geçmişi; popstate zamanlayıcıyla gelir). */
 const back = async () => {

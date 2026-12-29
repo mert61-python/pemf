@@ -115,7 +115,7 @@ if (-not (Test-Path $apk)) { Die "APK üretilemedi: $apk" }
 # YH D4 (D4B-INC §9 #10): `apksigner verify` HATASI (cikis kodu != 0: imzasiz / bozuk / sema uyusmaz APK) eskiden GORULMUYORDU —
 # ciktida "CN=Android Debug" gecmeyince akis "release" dalina dusup bos DN uzerinde `.Trim()` cagiriyordu (anlamsiz hata ya da
 # "Imza OK"). Karar artik saf fonksiyonda; birim testi onu AST'den cikarip sahte apksigner ile cagirir
-# (tools/build/tests/test_YH_D4_apk_imza_cikis_kodu.py). Cikis kodu ONCELIKLI: basarisiz dogrulama, ciktida ne yazarsa yazsin 'hata'dir.
+# (tools/build/tests/test_YH_D4_apk_sign_exit_code.py). Cikis kodu ONCELIKLI: basarisiz dogrulama, ciktida ne yazarsa yazsin 'hata'dir.
 function Test-ApkImzasi {
     param([string]$Apksigner, [string]$Apk)
     $cikti = & $Apksigner verify --print-certs $Apk 2>&1 | Out-String
@@ -165,7 +165,7 @@ Copy-Item $apk $dest -Force
 # Sürümlü kopyayı "yayınlarken elle yap" adımına bırakmak iki kez 404'e yol açtı (2026-08-22'de
 # APK, aynı gün EXE). Kopya artık DERLEMENİN parçası: elle atlanacak bir adım kalmıyor.
 # Sürüm versions.json'dan okunur (tek kaynak; APK'nın kendi manifestiyle aynı olduğu
-# `frontend/web/tests/test_site_indirme_varligi_URETILDI.py` tarafından ayrıca doğrulanır).
+# `frontend/web/tests/test_site_download_asset_produced.py` tarafından ayrıca doğrulanır).
 $surumler = Get-Content (Join-Path $GuiRoot "versions.json") -Raw | ConvertFrom-Json
 $mobilSurum = $surumler.mobile.name
 if (-not $mobilSurum) { Die "versions.json icinde mobile.name yok — surumlu kopya uretilemez" }

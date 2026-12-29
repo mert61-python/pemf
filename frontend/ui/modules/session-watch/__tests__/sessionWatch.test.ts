@@ -3,7 +3,7 @@
  *  - modül yoksa (web / iOS / eski APK) hiçbir işlev atmaz, görev kaydedilmez;
  *  - "çalışıyor" yalnız görev GERÇEKTEN başlayınca duyurulur; durdurunca görevin sözü çözülür (hizmet kendini durdurur);
  *  - durdurma görev başlamadan gelirse görev başlar başlamaz biter (yerel tarafa erken "durdur" gitmez — uygulama ölürdü).
- * SAHTE: expo-modules-core + react-native (platform sınırı; modül YÜKLENİRKEN okur → izole yüklenir, bkz. KP3-apk-installer-sarmalayici).
+ * SAHTE: expo-modules-core + react-native (platform sınırı; modül YÜKLENİRKEN okur → izole yüklenir, bkz. KP3-apk-installer-wrapper).
  */
 type Mod = typeof import("../index");
 const METIN = { title: "Seans izleniyor", text: "metin", channelName: "Seans izleme" };

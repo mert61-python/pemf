@@ -7,9 +7,9 @@ import { HomeHero } from "@/components/domain/HomeHero";
 import { InterruptedSessionNotice } from "@/components/domain/InterruptedSessionNotice";
 import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
 import { ObservationNotesModal, type ObsSession } from "@/components/domain/ObservationNotesModal";
-import { useGozlemNotuGosterilebilir, useGozlemNotuKenari } from "@/hooks/useGozlemNotuKenari";
-import { KabinSensoruKarti } from "@/components/domain/KabinSensoruKarti";
-import { bobinKartiVerisi } from "@/utils/kabinSensoru";
+import { useGozlemNotuGosterilebilir, useObsNoteEdge } from "@/hooks/useObsNoteEdge";
+import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
+import { bobinKartiVerisi } from "@/utils/cabinSensor";
 import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { List } from "@/components/ui/ListRow";
@@ -26,33 +26,33 @@ import { homeStopStyles } from "@/screens/homeStopStyles";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendKonumu";
-import { useSeansBenimseme } from "@/hooks/useSeansBenimseme";
+import { backendBuMakinede } from "@/services/backendPlace";
+import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { useSessionControl } from "@/hooks/useSessionControl";
-import { gorunurBobinler } from "@/services/bobinGorunurlugu";
-import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/yogunlukGosterimi";
-import { modEtiketi } from "@/utils/seansDegerEtiketi";
-import { KendiDurdurmaIsareti } from "@/components/ui/KendiDurdurmaKontrolu";
-import { donanimRozetDurumu } from "@/components/domain/StmUyumBandi";
+import { gorunurBobinler } from "@/services/coilVisibility";
+import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
+import { modEtiketi } from "@/utils/sessionValueTag";
+import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
+import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
 import { useTranslation } from "react-i18next";
-import { kritikMetin, useKritikDil } from "@/i18n/kritik";
+import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { useUserMode } from "@/context/UserModeContext";
-import { etkinBicimYereli } from "@/i18n/dil";
+import { etkinBicimYereli } from "@/i18n/lang";
 import { useAppNav } from "@/context/AppNavContext";
-import { useYeniKayitAc } from "@/hooks/useYeniKayitAc";
+import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
-import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/anaEkran";
+import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
-import { sahipYazisi, secilenHasta } from "@/utils/hastaKimligi";
-import { kapsamda } from "@/utils/sonAnaliz";
+import { sahipYazisi, secilenHasta } from "@/utils/patientIdentity";
+import { kapsamda } from "@/utils/lastResult";
 import {
   ANA_LISTE_SAYFASI,
   KarsilamaKarti,
@@ -66,7 +66,7 @@ import {
   type AnaAnaliz,
   type AnaHasta,
   type AnaSeans,
-} from "@/components/domain/AnaEkranKartlari";
+} from "@/components/domain/HomeCards";
 
 /** INC-A-53 (1): Wi-Fi göç / parola uyarısının kat dışı yoklaması — ağ geçidi paneliyle (GatewayStatusPanel) AYNI periyot. */
 const GOC_UYARISI_TAZELEME_MS = 8000;
@@ -108,7 +108,7 @@ export function DashboardScreen() {
   // Y212 · S-D67.11 (Kontrol ile AYNI kural): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te YOK → VAR geçişi) benimsenir
   // — geç gelen veri: kart, seans sonradan gelince de çizilir. Açılıştaki seans kancanın `/session/active` okumasından gelir.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
-  useSeansBenimseme({
+  useSessionAdoption({
     wsSeans, hastaAdi: snapshot.patient?.name || "", isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
   });
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
@@ -199,7 +199,7 @@ export function DashboardScreen() {
   // INC-A-56 (3) MET-3: teyitsiz ACİL DURDUR'da da boşta DEĞİL (bobinler çalışıyor OLABİLİR — backend teyitten bağımsız running:false yayınlar).
   const bosta = !kancaSeansi && !hardwareRunning && donanimBelirsiz !== true && !estopTeyitsiz;
   const { navigateTo, selectedPatient, setSelectedPatient, kontrolHafizasi, gecmisSekmesiIste } = useAppNav();
-  const yeniKayitAc = useYeniKayitAc();
+  const yeniKayitAc = useOpenNewRecord();
   // INC-A-40 X-2: "Tümü" Geçmiş'in DOĞRU sekmesini açar (analizler → yapay zekâ / Analizler; deneyler → Seanslar).
   const gecmiseGit = (sekme: GecmisSekmesi) => {
     gecmisSekmesiIste?.(sekme);
@@ -212,7 +212,7 @@ export function DashboardScreen() {
   // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
   // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
-  const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useGozlemNotuKenari({
+  const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useObsNoteEdge({
     isActive: seansAktif,
     treatment,
     patientName: snapshot.patient?.name || "",
@@ -341,7 +341,7 @@ export function DashboardScreen() {
     <View style={styles.stack} testID="ana-ayrinti-icerik">
       <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
       {/* Y306 (madde 6): MLX alanı bobin satırında değil — AYRI kabin sensörü satırı. */}
-      <KabinSensoruKarti />
+      <CabinSensorCard />
       {/* [S4 adım 3] kompakt liste kaydırılmıyor; tam listeye üst çubuktaki zilden ulaşılır. Bildirim yoksa boş kutu çizilmez. */}
       {(snapshot.notifications ?? []).length > 0 ? <NotificationCenter maxVisible={4} compact /> : null}
     </View>
@@ -400,7 +400,7 @@ export function DashboardScreen() {
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
         </View>
       ) : null}
-      {/* INC-A-49 (UX-001 +087): gözlem notu satırı seans kartının YERİNDE — güvenlik koşulları penceresiyle AYNI (`useGozlemNotuKenari`:
+      {/* INC-A-49 (UX-001 +087): gözlem notu satırı seans kartının YERİNDE — güvenlik koşulları penceresiyle AYNI (`useObsNoteEdge`:
           teyitsiz durdurmada / mandalda not yok · `useGozlemNotuGosterilebilir`: enerjili bobinde, canlı seansta, STM belirsizken YOK). */}
       {gozlem !== null && acikNot !== gozlem && gozlemGosterilebilir ? (
         <View style={styles.gozlemSatiri} testID="ana-gozlem-satiri">

@@ -10,7 +10,7 @@ import { useBoardFirmwareText } from "@/components/domain/SystemInfoPanel";
 import { List } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
-import { FIRMA } from "@/config/firma";
+import { FIRMA } from "@/config/company";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { appVersion } from "@/services/updates";

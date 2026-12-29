@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /** Süren seansın saati TEK işlevden: üst çubuk, seans kartı ve AI Pro paneli aynı anda aynı sayıyı yazar. */
-import { gelisDamgala } from "@/services/ikizKoprusu";
+import { gelisDamgala } from "@/services/twinBridge";
 import type { SessionReading } from "@/services/sessionReading";
 import type { ActiveTreatment } from "@/types/domain";
 import { sessionClock } from "@/utils/sessionClock";

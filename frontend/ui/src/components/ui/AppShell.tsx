@@ -10,7 +10,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
-import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/eslesmeDurumu";
+import { eslesmeDinle, eslesmeGerekliMi, eslesmeRehberiDinle } from "@/services/pairingState";
 import type { Design } from "@/theme/design";
 import { isPhoneLayout } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -32,29 +32,29 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { NotificationActions } from "@/components/ui/NotificationActions";
 import { NotificationCenter } from "@/components/ui/NotificationCenter";
 import { useToast } from "@/components/ui/ToastProvider";
-import { useAltTostBandi } from "@/components/ui/altTostBandi";
+import { useAltTostBandi } from "@/components/ui/lowToastBand";
 import { UpdateBanner } from "@/components/ui/UpdateBanner";
 import { MobileUpdateBanner } from "@/components/domain/MobileUpdateBanner";
-import { SurumFarkiBanner } from "@/components/domain/SurumFarkiBanner";
-import { KayitDbBandi } from "@/components/domain/KayitDbBandi";
-import { AlanSensoruBandi } from "@/components/domain/AlanSensoruBandi";
-import { StmUyumBandi } from "@/components/domain/StmUyumBandi";
-import { VeriKokuAgBandi } from "@/components/domain/VeriKokuAgBandi";
-import { EstopMandalBandi } from "@/components/ui/EstopMandalBandi";
+import { VersionGapBanner } from "@/components/domain/VersionGapBanner";
+import { RecordDbBand } from "@/components/domain/RecordDbBand";
+import { FieldSensorBand } from "@/components/domain/FieldSensorBand";
+import { StmCompatBand } from "@/components/domain/StmCompatBand";
+import { DataRootNetBand } from "@/components/domain/DataRootNetBand";
+import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
-import { useKendiDurdurmaKaydi } from "@/components/ui/KendiDurdurmaKontrolu";
-import type { Olculebilir } from "@/utils/gorunurAlan";
+import { useKendiDurdurmaKaydi } from "@/components/ui/OwnStopControl";
+import type { Olculebilir } from "@/utils/visibleArea";
 import { ScrollToProvider, scrollAreaTo, type ScrollArea } from "@/context/ScrollToContext";
 import { SubPageProvider, type SubPage } from "@/context/SubPageContext";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { useOperatorOptional } from "@/context/OperatorContext";
-import { HesapMenusu } from "@/components/domain/HesapMenusu";
-import { JetonRozeti } from "@/components/ui/JetonRozeti";
-import { engelMetni } from "@/ogretici/engelMetni";
-import { useOgretici } from "@/ogretici/OgreticiContext";
-import { TanitimDugmesi } from "@/ogretici/TanitimDugmesi";
-import { TanitimlarPenceresi } from "@/ogretici/TanitimlarPenceresi";
-import { TopBandHeightContext } from "@/ogretici/topBandHeight";
+import { AccountMenu } from "@/components/domain/AccountMenu";
+import { TokenBadge } from "@/components/ui/TokenBadge";
+import { engelMetni } from "@/tutorial/blockText";
+import { useOgretici } from "@/tutorial/TutorialContext";
+import { TourButton } from "@/tutorial/TourButton";
+import { ToursDialog } from "@/tutorial/ToursDialog";
+import { TopBandHeightContext } from "@/tutorial/topBandHeight";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -75,14 +75,14 @@ interface NavItem {
  * 2026-09-12: "zaten bir sürü var" — fazlalık haklıydı). Ama ekran hata kartına düşünce ya da Ana Ekran'ın kendi
  * düğmesi STM kopunca kaybolunca ekranda HİÇ durdurma kontrolü kalmıyordu (ölçüldü, İG-6.2). Artık ekran düğmesinin
  * yanına `<KendiDurdurmaIsareti />` takar; işaret takılı değilse kayan düğme görünür (Ö.4-Y8: durdurma kaybolmaz).
- * Kapı: `AppShell.D1E02.gorunurDurdurma.test.tsx` (her rota + hata kartı + STM kopuşu + fazlalık karşıtı).
+ * Kapı: `AppShell.D1E02.visibleStop.test.tsx` (her rota + hata kartı + STM kopuşu + fazlalık karşıtı).
  */
 
 // Görünürlük profile göre config/access (canAccess) ile filtrelenir; SIRA ve gruplama aşağıdaki MENU_DUZENI'nden (UX-072).
 // UX-078 (Y562 karar 8): menü "Teşhis" DEMEZ (uyarı "ön değerlendirmedir, kesin tanı değildir") — "Yapay zekâ"; ev sahibinde "Kedim".
-// Üst çubuktaki başlık da bu addır: menüde "Seans"a basan başlıkta da "Seans" görür (tasarım s. 8). Kapı: AppShell.UX078.adlar.test.tsx.
+// Üst çubuktaki başlık da bu addır: menüde "Seans"a basan başlıkta da "Seans" görür (tasarım s. 8). Kapı: AppShell.UX078.names.test.tsx.
 // UX-072: adlar işi söyler — Kontrol → "Seans" (araştırmada "Deney (AI Pro)"), araştırmada Yapay zekâ → "Analizler", ev sahibinde Hastalar →
-// "Hayvanlarım". B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK öğe "Geçmiş" (`gecmis`; sekmeleri GecmisScreen / config/access).
+// "Hayvanlarım". B4 (G5b-1a): Seans Geçmişi + AI Geçmişi TEK öğe "Geçmiş" (`gecmis`; sekmeleri HistoryScreen / config/access).
 const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean, kayitSimgesi = arastirma ? FlaskConical : PawPrint, aiSimgesi = evSahibi ? Cat : ScanSearch): NavItem[] => [
   { key: "dashboard", label: t("kabuk.menu.anaEkran"), icon: House },
   { key: "control", label: arastirma ? t("kabuk.menu.deney") : t("kabuk.menu.seans"), icon: SlidersHorizontal },
@@ -103,7 +103,7 @@ const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean, kayitSi
  *  - `alt`: telefonun alt menüsü (UX-111: Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" çekmecesi; ev sahibinde Kedim · Hayvanlarım ·
  *    Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
  * ERİŞİM burada DEĞİL: düzende olup profilin erişemediği rota çizilmez (`canAccess`), düzende olmayan erişilebilir rota "Daha fazla"ya düşer —
- * yeni bir rota menüden sessizce kaybolmaz. Kapı: AppShell.UX072.menuDuzeni.test.tsx.
+ * yeni bir rota menüden sessizce kaybolmaz. Kapı: AppShell.UX072.menuLayout.test.tsx.
  */
 const MENU_DUZENI: Record<"klinik" | "evSahibi", { ana: RouteKey[]; alt: RouteKey[] }> = {
   klinik: {
@@ -185,7 +185,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     };
     const birak = eslesmeDinle(dinleyici);
     // LE2-1 (gerçek telefon 01-12): sinyal çoğu kez kabuk TAKILMADAN önce gelir (giriş / profil ekranında `discovery.ts` 401) →
-    // dinleyici bir daha tetiklenmez; takılırken var olan sinyal de rehberi BİR KEZ açar. Kapı: AppShell.eslesmemis.LE1.test.tsx.
+    // dinleyici bir daha tetiklenmez; takılırken var olan sinyal de rehberi BİR KEZ açar. Kapı: AppShell.unpaired.LE1.test.tsx.
     if (eslesmeGerekliMi()) dinleyici(true);
     return birak;
   }, []);
@@ -381,7 +381,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const phone = isPhoneLayout(shellKind, responsive.height);
   // Y578 (sahip 22-12, Y576'yı düzeltir): yalnız-e-posta çipi (tek kullanıcılı kurulum) GENİŞ ekranda (masaüstü / tablet) başlıkta KALIR —
   // hekim penceresi 1 dokunuş (Y556). Profil menüsüne yalnız TELEFON genişliğinde iner (dar ekran ya da yan telefon — SHP-13 a başlık kesilmesi).
-  // Tek yer: çip ya başlıkta ya profil menüsünde (ikisinde birden değil). Kapı: AppShell.SHP13a.baslikTam.test.tsx (Y578 bloğu).
+  // Tek yer: çip ya başlıkta ya profil menüsünde (ikisinde birden değil). Kapı: AppShell.SHP13a.fullTitle.test.tsx (Y578 bloğu).
   const cipBaslikta = operatorBaslikta || !phone;
   // Kimin adına kayıt yazıldığı (Y103) her genişlikte TAM yazılır; yalnız e-postayı gösteren çip dar üst çubukta kısalır, yolu kalır (Y578).
   const cipBicimi = operatorBaslikta || responsive.width >= WIDE_HEADER ? "full" : menuAltiCubuk ? "account" : "icon";
@@ -429,8 +429,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           PIN ile geçilir. CH1 · Y151: penceredeki "E-posta hesapları" hesap menüsünü açar. */}
       {!phone && cipBaslikta ? <OperatorSwitcher onBaskaHesap={hesapMenusuAc} kip={userMode} chip={cipBicimi} /> : null}
       {/* KALAN JETON (sahip isteği 2026-09-13). ⚠️ Ücretlendirme KAPALIYKEN hiçbir şey çizmez (karar backend'den gelir). */}
-      <JetonRozeti kompakt={phone} />
-      {phone ? null : <TanitimDugmesi rota={activeRoute} onListe={() => setTanitimlarAcik(true)} />}
+      <TokenBadge kompakt={phone} />
+      {phone ? null : <TourButton rota={activeRoute} onListe={() => setTanitimlarAcik(true)} />}
       {phone ? profilDugmesi : zil}
       {phone ? zil : profilDugmesi}
     </View>
@@ -573,9 +573,9 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
             accessibilityLabel={hesapSayisi > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket")} />
         </MenuPopup>
 
-        <TanitimlarPenceresi acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
+        <ToursDialog acik={tanitimlarAcik} onKapat={() => setTanitimlarAcik(false)} />
         {/* CH1 · Y151: e-posta hesapları menüsü ("Tüm hesaplardan çık" = mevcut teardown korumalı çıkış). */}
-        <HesapMenusu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
+        <AccountMenu visible={hesapMenusuAcik} onClose={() => setHesapMenusuAcik(false)} onTumundenCik={handleLogout} kip={userMode} />
 
         {/* ⚠️ 2026-08-13 — İKİNCİ TUR. İlk denemede şerit "daha önce eşleşilmiş mi" diye
             `getStoredDeviceId()`e bakıyordu ve eşleşme yoksa rehberi açıyordu. YANLIŞ SİNYALDİ:
@@ -606,21 +606,21 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
 
         {/* D1.37: kayıt DB'si açılamadıysa (göç bekliyor / bozuk) seanstan ÖNCE söyle — 503'ü hasta masadayken
             öğrenmek yerine. Hiçbir şeyi kapılamaz; ACİL DURDUR çalışır. */}
-        <KayitDbBandi />
+        <RecordDbBand />
         {/* ODD B-6: seans / sürüş varken MLX alan sensörü düştüyse her ekranda görünür (zil listesine sessizce düşüyordu). */}
-        <AlanSensoruBandi />
+        <FieldSensorBand />
         {/* TD1 (K1 / K2): cihaz kartının yazılımı uyumsuz / doğrulanamadı — her ekranda, kalıcı; hiçbir şeyi kapılamaz. */}
-        <StmUyumBandi />
+        <StmCompatBand />
         {/* D1.81 · Y4: acil durdurma MANDALLIYKEN her ekranda neden + "Sıfırla" (sıfırlama BAŞLATMAZ). */}
-        <EstopMandalBandi />
+        <EstopLatchBand />
         <UpdateBanner />
         {/* Mobil oto-güncelleme (2026-08-08): Android'de yeni APK varsa tek dokunuşla
             indirip kurar — kullanıcı siteden tekrar indirmez. Seans sürerken gizlenir. */}
         <MobileUpdateBanner />
         {/* Y118: veri klasörü AĞ PAYLAŞIMINDA (SQLite orada güvenilir değil) — giderilene kadar, donanım çalışırken gizli. */}
-        <VeriKokuAgBandi />
+        <DataRootNetBand />
         {/* Sürüm farkı BİLGİSİ (bloklamaz, kapatılabilir, seansta gizli) — sahip kararı 2026-08-22 */}
-        <SurumFarkiBanner />
+        <VersionGapBanner />
 
         <ScrollView
           style={{ marginBottom: landscapeStopSpace }}
@@ -660,7 +660,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         bottomOffset={altOrtu}
         compact={responsive.isShort}
         // UX-023 (Y562 karar 10) + Y551: menünün altındaki çubuk içeriği örtmez → ekran kendi düğmesini (seans kartı) çizerken de KALIR;
-        // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.karar10.test.tsx.
+        // yüzen çubuk (telefon / ray) A-51 / UX-098 ile aynen gizlenir. Kapı: AppShell.UX023.decision10.test.tsx.
         gizle={menuAltiCubuk || coveredByMenu ? false : kendiDurdurmasiVar}
         {...(menuAltiCubuk
           ? { sol: insets.left + STOP_BAR_MENU_MARGIN, genislik: responsive.sidebarWidth - 2 * STOP_BAR_MENU_MARGIN, onYukseklik: setAcilDurdurYeri }

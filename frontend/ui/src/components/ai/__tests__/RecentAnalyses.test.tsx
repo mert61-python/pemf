@@ -7,7 +7,7 @@ jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => mockWindow.now 
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Cat } from "lucide-react-native";
 import { PatientAnalysesPanel, RecentAnalysesList, type ModuleLookup } from "@/components/ai/RecentAnalyses";
-import { tarihMetni, tarihSaatMetni } from "@/utils/tarihBicimi";
+import { tarihMetni, tarihSaatMetni } from "@/utils/dateFormat";
 
 type Node = ReturnType<typeof screen.getByTestId>;
 

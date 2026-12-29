@@ -5,8 +5,8 @@
  * aralığına çektiğinde ekran bunu yalnız SÖYLER.
  */
 import i18n from "i18next";
-import { etkinBicimYereli } from "@/i18n/dil";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
+import { etkinBicimYereli } from "@/i18n/lang";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 
 /** Boş kutu → `fallback`; sayı olmayan metin ("1.2.3", "50abc") → null. TR ondalık virgülü kabul edilir. */
 export function readNumber(raw: string, fallback: number): number | null {

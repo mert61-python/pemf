@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 import pemf_testkit
-from pemf_testkit.ortak.make_manifest import ONCEKI
+from pemf_testkit.shared.make_manifest import ONCEKI
 
 BETIK = pemf_testkit.kok() / "tools" / "release" / "make_manifest.py"
 
@@ -46,12 +46,12 @@ def _app_zip(yol: Path, isaret: bytes, ikili: str = "PEMF_Backend/PEMF_Backend.e
 
 
 def _bozuk_kopya(tmp_path: Path, metin: str) -> Path:
-    """Değiştirilmiş make_manifest kopyası depo düzeninde (`<kök>/tools/release/`) — 18K K4: betik `<kök>/tools/build/paket_sir_taramasi.py`'yi
+    """Değiştirilmiş make_manifest kopyası depo düzeninde (`<kök>/tools/release/`) — 18K K4: betik `<kök>/tools/build/package_secrets.py`'yi
     içe aktarır; kopyanın yanına o da konur (tarayıcısız kopya ModuleNotFoundError ile düşerdi)."""
     kok = tmp_path / "kopya_kok"
     (kok / "tools" / "release").mkdir(parents=True)
     (kok / "tools" / "build").mkdir(parents=True)
-    shutil.copy2(pemf_testkit.kok() / "tools" / "build" / "paket_sir_taramasi.py", kok / "tools" / "build")
+    shutil.copy2(pemf_testkit.kok() / "tools" / "build" / "package_secrets.py", kok / "tools" / "build")
     bozuk = kok / "tools" / "release" / "make_manifest_bozuk.py"
     bozuk.write_text(metin, encoding="utf-8")
     return bozuk
@@ -305,7 +305,7 @@ def test_KARSIT_KANIT_allow_missing_mobile_kapiyi_ACAR(tmp_path):
 def test_KRITIK_win_tek_parca_runtimes_ve_v1_base_TASINMAZ(dizin):
     """⚠️ D4.32 (B-9.5): eskiden `runtimes.win-x64`/`base` ESKİ client'lar (<=1.9.12) için taşınıyordu ("DURMALI"). 1.9.48'de
     (sahip kararı) tek-parça KALICI olarak yayından çıktı: taşınırsa yayınlanmamış/bayat bir pakete işaret eden URL yeniden ilan
-    edilir. Artık taşınmaz ama SESSİZ değil (stderr NOT). Kapı: test_monolit_VARSAYILAN_DEGIL_runtimes_BOS_D432.py"""
+    edilir. Artık taşınmaz ama SESSİZ değil (stderr NOT). Kapı: test_monolith_not_default_runtimes_empty_D432.py"""
     r = _calistir(dizin)
     assert r.returncode == 0, r.stderr[-800:]
     m = _oku(dizin)

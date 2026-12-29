@@ -11,7 +11,7 @@
  *
  * ⚠️ MUTASYON: `Math.max(44, rs(44))` → `rs(44)` yapılırsa 320 px satırı KIRILIR.
  */
-import { tokenlariYukle } from "@/theme/__tests__/olcek";
+import { tokenlariYukle } from "@/theme/__tests__/scale";
 
 afterEach(() => {
   jest.resetModules();

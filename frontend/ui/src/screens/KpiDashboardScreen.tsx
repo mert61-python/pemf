@@ -21,14 +21,14 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useUserMode, type UserMode } from "@/context/UserModeContext";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 import { apiGet } from "@/services/apiClient";
-import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/bobinGorunurlugu";
+import { gorunurBobinler, STM_BOBIN_SAYISI, type GorunurlukGirdisi } from "@/services/coilVisibility";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/bobinGucu";
-import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/olculenAlan";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { ANLIK_GUC_GORUNUR, bobinGucuW } from "@/utils/coilPower";
+import { akimOlcumuAcik, alanGosterilebilir } from "@/utils/fieldRead";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { readStatistics, readSummary, type SessionReport } from "@/utils/sessionReport";
 
 /** Etkin profil — sağlayıcı dışında (yalın ekran testi) `null`; kancanın kendisi her çizimde çağrılır. */
@@ -50,7 +50,7 @@ function useEtkinProfil(): UserMode {
  *
  * ⚠️ Payda SABİT 7 DEĞİLDİR: ESP slotu ortaya çıkarsa (bağlı **ya da** çalışıyor) yine
  * sayılır — sahip “ileride tekrar hibrit ESP+STM sistemine dönebilirim” dedi.
- * Kapı: `kpiBobinSayisi.test.tsx` (karşı-kanıt testleri 7'yi sabitlemeyi KIRAR).
+ * Kapı: `kpiCoilCount.test.tsx` (karşı-kanıt testleri 7'yi sabitlemeyi KIRAR).
  */
 export function hesaplaBobinSayisi(ham: readonly GorunurlukGirdisi[]): number {
   return gorunurBobinler(ham).length || STM_BOBIN_SAYISI;
@@ -221,7 +221,7 @@ const createStyles = (d: Design) =>
  * (`CoilParameterPanel` `SICAKLIK_UYARI_ESIGI_C` — istek gönderilmez, seans engellenmez / durdurulmaz). Burada düzeltilen
  * şey GÖSTERİMİN dürüstlüğüdür; operatör sıcaklığı bu göstergelerden izler.
  *
- * Kilit: `__tests__/kpiSicaklikDurustlugu.test.tsx`.
+ * Kilit: `__tests__/kpiTempHonesty.test.tsx`.
  */
 export function hesaplaOrtSicaklik(
   bagliBobinler: { connected?: boolean; objectTemp?: number; measuredFields?: string[] }[],

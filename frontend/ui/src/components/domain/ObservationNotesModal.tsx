@@ -20,7 +20,7 @@ import { colors } from "@/theme/tokens";
 import { apiPost, platformAlert } from "@/services/apiClient";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
 import { kimlikDbArizaMi } from "@/utils/patientScope";
-import { tarihMetni } from "@/utils/tarihBicimi";
+import { tarihMetni } from "@/utils/dateFormat";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
@@ -72,7 +72,7 @@ export function ObservationNotesModal({
   const [saving, setSaving] = useState(false);
   // ⚠️ Y116 (S-B2B2.1): kayıtlı operatörlü klinikte sunucu kimliksiz notu 428 ile reddeder. Pencere tam ekran örtüdür — üst
   // bardaki operatör çipine ULAŞILAMAZ; bu yüzden 428'de not KORUNUR ve operatör PENCERENİN İÇİNDE seçilir (sonraki "Kaydet"
-  // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.operatorSectirir.web.test.tsx
+  // jetonla gider). Boş = istem yok. Kapı: __tests__/ObservationNotesModal.Y116.asksOperator.web.test.tsx
   const [kimlikIstemi, setKimlikIstemi] = useState("");
 
   const toggle = (r: string) =>

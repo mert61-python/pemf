@@ -92,7 +92,7 @@ export function OperatorProvider({
   // kimliksiz arayüz Kural 2'ye düşüp giriş e-postasıyla kayıt gösteriyor (Y103), hasta ekliyor (A-61), değerlendirme
   // gönderiyordu (İG-6.26). Bilinmiyorken kimlik YOK (fail-closed, backend `kayitli_operator_var` ile aynı yön); okuma düşerse
   // önceki liste KORUNUR; bilinene dek yeniden denenir (Kural 2 kliniği takılı kalmaz).
-  // Kapı: screens/__tests__/operatorlerOkunamaz.B23_1.web.test.tsx.
+  // Kapı: screens/__tests__/operatorsUnreadable.B23_1.web.test.tsx.
   const [listeBilinir, setListeBilinir] = useState(false);
   const [active, setActive] = useState<Operator | null>(null);
   const sonEtkilesim = useRef<number>(Date.now());
@@ -100,7 +100,7 @@ export function OperatorProvider({
   // ⚠️ Y113: liste okunamadığında NEDEN ayrılır — arka uç kimlik veritabanını okuyamıyorsa (503 + "Cihazın kimlik veritabanı
   // okunamıyor — …") ekranlar "operatörünüzü seçin" DEMEZ (seçmek de imkânsız), arızayı ve çareyi söyler; ağ hatası / hazır
   // değil (başka 503) bugünkü gibi. Arıza sürerken de yeniden denenir → DB düzelince kendiliğinden kalkar.
-  // Kapı: screens/__tests__/kimlikDbOkunamiyor.Y113.web.test.tsx.
+  // Kapı: screens/__tests__/authDbUnreadable.Y113.web.test.tsx.
   const [kimlikDbOkunamiyor, setKimlikDbOkunamiyor] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -127,7 +127,7 @@ export function OperatorProvider({
   // ⚠️ B2-4.1 (2-B bağımsız incelemesi): sağlayıcı SÖKÜLÜNCE (çıkış ya da Supabase oturumu düşünce `PemfApp.AuthGate`
   // uygulama ağacını söker) modül düzeyi operatör jetonu da DÜŞER. Eskiden yalnız `lock()` siliyordu: yeniden girişte yeni
   // sağlayıcı "aktif operatör yok" ile başlarken istekler önceki hekimin jetonunu taşıyor, kimliksiz ekranda başlatılan
-  // seans / AI kaydı ona atfediliyordu (D2.32'nin çıkış yolu ikizi — ölçüldü). Kapı: __tests__/OperatorContext.B241.cikisJeton.web.test.tsx.
+  // seans / AI kaydı ona atfediliyordu (D2.32'nin çıkış yolu ikizi — ölçüldü). Kapı: __tests__/OperatorContext.B241.exitToken.web.test.tsx.
   useEffect(() => () => { setOperatorToken(null); }, []);
 
   const enroll = useCallback(async (displayName: string, pin: string,
@@ -184,7 +184,7 @@ export function OperatorProvider({
   // hekimin adına kayıt yazmaya devam ederdi.
   // ⚠️ D2.E14 (İG-6.63): jeton SUNUCUDA da iptal edilir — aynı jetonu tutan diğer kopyalar (ikinci sekme, eski mobil)
   // kilitlenen hekim adına yazmayı sürdürüyordu. İstek jeton düşürülmeden ÖNCE kurulur (`apiPost` başlığı eşzamanlı
-  // okur); sonucu BEKLENMEZ — sunucu hatası kilidi ENGELLEMEZ. Kapı: __tests__/OperatorContext.E14.sunucuKilit.web.test.tsx.
+  // okur); sonucu BEKLENMEZ — sunucu hatası kilidi ENGELLEMEZ. Kapı: __tests__/OperatorContext.E14.serverLock.web.test.tsx.
   const lock = useCallback(() => {
     void apiPost("/operators/lock", {}, null, { silent: true });
     setOperatorToken(null);
@@ -197,7 +197,7 @@ export function OperatorProvider({
   // tarayıcıda 46 tıklama/tuşa rağmen 600. sn). Web/masaüstü: pencerenin YAKALAMA evresinde gerçek kullanıcı etkileşimi
   // (dokunma/tıklama, tuş, tekerlek). Yerel: kök görünümün yanıtlayıcı YAKALAMA sorgusu — `false` döner, dokunuşu ÇALMAZ.
   // ⚠️ `mousemove` SAYILMAZ: masada kayan fare kimliği sonsuza dek açık tutardı. 10 dk eşiği ve "seans sürerken
-  // kilitlenmez" DEĞİŞMEZ. Kapı: __tests__/OperatorContext.E13.etkilesim.web.test.tsx + OperatorContext.test.tsx (yerel).
+  // kilitlenmez" DEĞİŞMEZ. Kapı: __tests__/OperatorContext.E13.interact.web.test.tsx + OperatorContext.test.tsx (yerel).
   useEffect(() => {
     const w = typeof window !== "undefined" ? window : undefined;
     if (!w || typeof w.addEventListener !== "function") return;
@@ -216,7 +216,7 @@ export function OperatorProvider({
       if (sessionActive) { sonEtkilesim.current = Date.now(); return; }
       // ⚠️ D2.32 (B-6.8): hareketsizlik kilidi elle "Kilitle" İLE AYNI yoldan — jeton da DÜŞER. Eskiden yalnız
       // `setActive(null)` vardı: ekranda "Operatör seçin" yazarken istekler önceki hekimin jetonunu taşıyor, seans/AI
-      // kaydı ve silmeler ona atfediliyordu (ölçüldü). Kapı: __tests__/OperatorContext.D232.kilitJeton.web.test.tsx.
+      // kaydı ve silmeler ona atfediliyordu (ölçüldü). Kapı: __tests__/OperatorContext.D232.lockToken.web.test.tsx.
       if (Date.now() - sonEtkilesim.current >= autoLockMs) lock();
     }, 30_000);
     return () => clearInterval(t);

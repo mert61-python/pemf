@@ -18,8 +18,8 @@ GEÇMEZ — DB çökükken tedaviyi durduramamak asıl tehlike olurdu. Bu dosya 
 import pytest
 from fastapi.testclient import TestClient
 
-from pemf_testkit.dongu_tek_tur import bir_tur_kos  # D1.36 → D1.42: ortak yardımcı (yalnız test iş parçacığında uyku)
-from pemf_testkit.topoloji import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
+from pemf_testkit.loop_one_turn import bir_tur_kos  # D1.36 → D1.42: ortak yardımcı (yalnız test iş parçacığında uyku)
+from pemf_testkit.topology import ESP_BOBIN, TUM_ESP, TUM_STM  # faz 4: literal bobin numarasi YASAK
 
 
 @pytest.fixture(autouse=True)
@@ -32,7 +32,7 @@ def _esp_acik(monkeypatch):
     "bobin 8 görünüyor ama aslında çalışmıyor").
 
     Kural: ESP kodu SİLİNMEZ, testler `PEMF_ESP_ENABLED=1` ile KOŞMAYA DEVAM EDER
-    (bkz. test_internetsiz_ve_esp_kapali.py::test_KRITIK_bayrakla_ESP_GERI_GELIR).
+    (bkz. test_offline_and_esp_off.py::test_KRITIK_bayrakla_ESP_GERI_GELIR).
     ⚠️ `monkeypatch` ile: modül seviyesinde `os.environ` yazmak sonraki test modüllerine
     SIZAR ve "ESP kapalı" kapılarını sessizce yeşile boyardı.
     """
@@ -143,7 +143,7 @@ def stm_hc(api, monkeypatch):
     """GERÇEK HC + `update_coil` sayacı; red sayacı ve uyum kapısı önceki testten sızmaz."""
     from pemf_backend.device import live_state
 
-    from pemf_testkit.kayitci_donanim import gercek_hc
+    from pemf_testkit.recorder_hardware import gercek_hc
 
     live_state.stm_komut_kabulu_bildir()
     monkeypatch.setattr(api, "_ws_broadcast_sync", lambda *a, **k: None)
@@ -164,7 +164,7 @@ def stm_hc(api, monkeypatch):
 @pytest.mark.parametrize("bobinler", _STM_KUMELERI, ids=lambda b: "stm_" + "_".join(map(str, b)))
 def test_KRITIK_DB_hazir_degilse_STM_seansi_BOBIN_ENERJILEMEZ(client, api, db_bozuk, stm_hc, bobinler):
     """D1.34: DB hazır değilken STM gövdeli seans 503 (DB sebebiyle) ve donanıma TEK komut gitmez."""
-    from pemf_testkit.kayitci_donanim import paket_coz
+    from pemf_testkit.recorder_hardware import paket_coz
 
     r = client.post("/api/session/start", json=_stm_govdesi(bobinler))
     assert r.status_code == 503, f"DB hazır değilken STM seansı reddedilmedi ({r.status_code}): {r.text[:200]}"
@@ -184,7 +184,7 @@ def test_KARSIT_DB_hazirken_ayni_STM_govdesi_GERCEKTEN_surer(client, api, stm_hc
     from pemf_backend.database.treatment_history_db import TreatmentHistoryDB
     from pemf_backend.session import coil_run_tracker
 
-    from pemf_testkit.kayitci_donanim import paket_coz
+    from pemf_testkit.recorder_hardware import paket_coz
 
     db = TreatmentHistoryDB(tmp_path)
     monkeypatch.setattr(api, "_get_treatment_db", lambda: db)
@@ -220,7 +220,7 @@ def test_KRITIK_DB_bozukken_ACIL_DURDURMA_CALISIR(client, api, db_bozuk, monkeyp
     `HardwareController`'ın STOP'u verdiği, paketin donanım kuyruğuna gittiği (firmware aynasıyla
     çözülür, 7 STM bobininde duty 0) ve her ESP bobinine STOP yayınının DENENDİĞİ ölçülür.
     Teyit (`confirmed`) BİLEREK ölçülmez: ölçütü A-63 belirler (D1.105, B-1.23'ten sonra)."""
-    from pemf_testkit.kayitci_donanim import gercek_hc, paket_coz
+    from pemf_testkit.recorder_hardware import gercek_hc, paket_coz
 
     yayinlar = []
 

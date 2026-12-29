@@ -6,7 +6,7 @@
 import { StyleSheet } from "react-native";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { colors } from "@/theme/tokens";
-import { HedefHalkalari } from "../HedefSecici";
+import { HedefHalkalari } from "../TargetPicker";
 
 type Hedef = { id: number; label: string; etiketGosterim?: string; pxn?: number[]; reliability: number; secili?: boolean };
 const hedef = (id: number, x: number, y: number): Hedef => ({ id, label: `K${id}`, pxn: [x, y], reliability: 0.9 });

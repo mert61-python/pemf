@@ -62,7 +62,7 @@ def o(monkeypatch, tmp_path):
 
 
 def _t(key, lang="tr"):
-    from pemf_backend.common import ceviri
+    from pemf_backend.common import translate as ceviri
 
     return ceviri.t(key, dil=lang)
 

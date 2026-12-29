@@ -163,7 +163,7 @@ if (masaustuLoopbackMi()) {
 
 /**
  * Oturum deposu — supabase-js'in KULLANDIĞI depo (masaüstü loopback = BELLEK · native = SecureStore parçalı · LAN/mobil web = AsyncStorage).
- * ⚠️ CH1 · Y151 (çoklu hesap): etkin OLMAYAN hesapların oturumları (`services/hesapDeposu`) AYNI depoya yazılır → her hesabın yenileme
+ * ⚠️ CH1 · Y151 (çoklu hesap): etkin OLMAYAN hesapların oturumları (`services/accountBox`) AYNI depoya yazılır → her hesabın yenileme
  * belirteci bugünkü tek hesapla AYNI güvenlik düzeyinde (daha zayıf bir depoya — ör. masaüstünde kalıcı tarayıcı deposuna — düşmez).
  */
 export const oturumDeposu: { getItem(k: string): Promise<string | null>; setItem(k: string, v: string): Promise<void>; removeItem(k: string): Promise<void> } =

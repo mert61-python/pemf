@@ -326,7 +326,7 @@ def xai_histopat_isi_haritasi(image_path: str, pt_path: str | None = None,
         if DEFAULT_PT.exists():
             pt_path = DEFAULT_PT
         else:
-            from pemf_ai.xai_utils.pt_yolu import pt_coz
+            from pemf_ai.xai_utils.pt_path import pt_coz
 
             pt_path = pt_coz("ai_hub/inference_renal_histopath_kmc/v22_kmc_classictrio_kmc.pt")
 

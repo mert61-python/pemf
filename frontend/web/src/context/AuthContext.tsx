@@ -4,7 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase, supabaseReady } from '../lib/supabase'
 // Metin denetimi 2026-08-20: Supabase'in HAM INGILIZCE mesajlari ('Invalid login credentials')
 // dogrudan ekrana basiliyordu; hata mesajinin isi kullaniciya NE YAPACAGINI soylemektir.
-import { authHatasiTurkce } from '../lib/authHatalari'
+import { authHatasiTurkce } from '../lib/authErrors'
 
 type AuthCtx = {
   session: Session | null

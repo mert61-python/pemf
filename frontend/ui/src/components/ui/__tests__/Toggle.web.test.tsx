@@ -8,7 +8,7 @@ jest.mock("react-native", () => jest.requireActual("react-native-web"));
 import React, { act } from "react";
 import { Toggle } from "@/components/ui/Toggle";
 import { colors } from "@/theme/tokens";
-import { Sahne } from "../../../context/__tests__/operatorAparati";
+import { Sahne } from "../../../context/__tests__/operatorRig";
 
 let s: Sahne;
 beforeEach(() => { s = new Sahne(); });

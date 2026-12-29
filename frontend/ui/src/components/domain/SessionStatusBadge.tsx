@@ -1,8 +1,8 @@
 // Author: mertaygn, cglrgrkn
 import { Activity, Check, Square, TriangleAlert, X } from "lucide-react-native";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { statusEtiketi } from "@/utils/seansSatiri";
-import { seansDurumTonu, type SeansDurumTonu } from "@/utils/seansDurumTonu";
+import { statusEtiketi } from "@/utils/sessionRow";
+import { seansDurumTonu, type SeansDurumTonu } from "@/utils/sessionTone";
 
 export interface SessionStatus { session_status?: string; durdurma_nedeni?: string | null; kapanis_nedeni?: string | null }
 

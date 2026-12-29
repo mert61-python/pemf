@@ -26,7 +26,7 @@ from typing import Any, Dict, Optional
 
 from cryptography.fernet import Fernet
 
-from pemf_backend.common import ceviri
+from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import get_app_data_directory as get_shared_app_data_directory
 from pemf_backend.common.path_utils import kaynak_kokunu_bul
 

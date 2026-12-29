@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 /**
- * YARA KAPANMA (SCRATCH) MODÜLÜ — davranış kilitleri (plan: scratch-entegrasyon-plani.md v3 §5-6).
+ * YARA KAPANMA (SCRATCH) MODÜLÜ — davranış kilitleri (plan: scratch-integration-plan.md v3 §5-6).
  *
  * Kilitlenen davranışlar:
  *  1) Profil: modül YALNIZ researcher'da görünür (karar 0.2 — fiili gizleme UI'da,

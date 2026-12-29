@@ -5,7 +5,7 @@ import { FEATURES, PATCH } from '../config'
 import { ICONS } from '../components/Icons'
 import AppScreenshots from '../components/AppScreenshots'
 import LauncherMock from '../components/LauncherMock'
-import { EkranGorseli, KabinNotu, SayfaBasi } from '../components/SayfaParcalari'
+import { EkranGorseli, KabinNotu, SayfaBasi } from '../components/PageParts'
 import { useTranslation } from 'react-i18next'
 
 /** "Ekran ekran" bölümleri: her biri programın kendi ekranı (2.4.3, örnek kayıtlarla). Metin alanları katalog ANAHTARIDIR. */

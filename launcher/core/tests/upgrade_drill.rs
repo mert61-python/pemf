@@ -837,7 +837,7 @@ fn dk_kurulum(kok: &Path) -> (Paket, Paket, Paket, Paket) {
 }
 
 fn liste_yollari(kok: &Path, profil: &str) -> Vec<String> {
-    pemf_launcher_core::model_listesi::bilinen(kok, profil)
+    pemf_launcher_core::model_list::bilinen(kok, profil)
         .unwrap_or_else(|| panic!("{profil} listesi bilinmiyor"))
         .dosyalar
         .into_iter()
@@ -871,7 +871,7 @@ fn KRITIK_DK2_model_guncellemesi_KALKAN_dosyayi_siler_ORTAK_ve_LISTE_DISI_kalir(
     assert_eq!(fs::read_to_string(kok.join(VET_KALAN)).unwrap(), "KALAN-v2");
     assert!(kok.join(VET_YENI).is_file());
     assert_eq!(liste_yollari(kok, "vet"), vec![VET_KALAN, VET_YENI], "yeni liste yazılmadı");
-    let e = pemf_launcher_core::model_listesi::oku(kok).remove("vet").unwrap();
+    let e = pemf_launcher_core::model_list::oku(kok).remove("vet").unwrap();
     assert!(e.onceki.is_empty(), "silinen yetimler aday listesinde kaldı: {:?}", e.onceki);
     assert_eq!(install::read_installed_packages(kok).models.get("vet"), Some(&vet2.sha), "sha kaydı yeni sürümü göstermiyor");
 }
@@ -903,8 +903,8 @@ fn KRITIK_DK2_acilim_YARIDA_hicbir_sey_silinmez_sha_yazilmaz_sonraki_deneme_temi
     assert!(r.is_err() && iptal.load(std::sync::atomic::Ordering::SeqCst), "ÖN KOŞUL: açılım yarıda kesilmedi: {r:?}");
     assert!(kok.join(VET_KALKAN).is_file() && kok.join(ORTAK).is_file(), "yarım açılımda dosya SİLİNDİ");
     assert_eq!(install::read_installed_packages(kok).models.get("vet").map(String::as_str), Some(""), "yarım açılımda sha YAZILDI (C12)");
-    assert!(pemf_launcher_core::model_listesi::bilinen(kok, "vet").is_none(), "yarım açılımda liste 'bilinen' kaldı");
-    let e = pemf_launcher_core::model_listesi::oku(kok).remove("vet").unwrap();
+    assert!(pemf_launcher_core::model_list::bilinen(kok, "vet").is_none(), "yarım açılımda liste 'bilinen' kaldı");
+    let e = pemf_launcher_core::model_list::oku(kok).remove("vet").unwrap();
     assert_eq!(e.onceki.len(), 3, "yetim adayları KAYBOLDU (sonraki deneme temizleyemez): {:?}", e.onceki);
     // Sonraki açılış (iptal yok) güncellemeyi yeniden dener → yetim artık silinir.
     flow::update_installed(&m2, kok, &mut sessiz(), &devam()).unwrap();
@@ -926,7 +926,7 @@ fn KRITIK_DK1_zipsiz_profil_kaldirma_LISTEDEN_calisir_liste_ve_zip_YOKSA_REDDEDE
         fs::remove_file(cache.join(z)).unwrap(); // saklama kuralı zip'leri sildi
     }
     // liste + zip YOK (eski kurulum gibi listeler kayıp) → REDDET, dokunma
-    let listeler = pemf_launcher_core::model_listesi::yol(kok);
+    let listeler = pemf_launcher_core::model_list::yol(kok);
     let yedek = fs::read(&listeler).unwrap();
     fs::remove_file(&listeler).unwrap();
     let e = flow::remove_profiles(kok, &man, &["vet".into()], &mut sessiz()).unwrap_err();
@@ -940,7 +940,7 @@ fn KRITIK_DK1_zipsiz_profil_kaldirma_LISTEDEN_calisir_liste_ve_zip_YOKSA_REDDEDE
     assert!(!kok.join(VET_KALKAN).exists() && !kok.join(VET_KALAN).exists(), "vet dosyaları silinmedi");
     assert!(kok.join(ORTAK).is_file(), "kalan profilin (home) ORTAK dosyası silindi");
     assert!(kok.join(LISTE_DISI).is_file(), "liste DIŞI dosya silindi");
-    assert!(pemf_launcher_core::model_listesi::oku(kok).get("vet").is_none(), "kaldırılan profilin listesi kaldı");
+    assert!(pemf_launcher_core::model_list::oku(kok).get("vet").is_none(), "kaldırılan profilin listesi kaldı");
 }
 
 /// (v) GÖÇ: listesi olmayan ESKİ kurulum + önbellekte sha'sı kayıtla tutan zip → liste zip'ten üretilir.
@@ -951,9 +951,9 @@ fn KRITIK_DK1_GOC_liste_yok_zip_var_LISTE_URETILIR() {
     let kok = d.path();
     let (deps1, app1, vet1, home1) = dk_kurulum(kok);
     let m1 = manifest_profiller(&deps1, &app1, &[("vet", &vet1), ("home", &home1)]);
-    fs::remove_file(pemf_launcher_core::model_listesi::yol(kok)).unwrap(); // bu sürümden ÖNCEki kurulum
-    assert!(pemf_launcher_core::model_listesi::bilinen(kok, "vet").is_none());
-    assert_eq!(pemf_launcher_core::model_listesi::listeleri_gocla(&m1, kok), 2);
+    fs::remove_file(pemf_launcher_core::model_list::yol(kok)).unwrap(); // bu sürümden ÖNCEki kurulum
+    assert!(pemf_launcher_core::model_list::bilinen(kok, "vet").is_none());
+    assert_eq!(pemf_launcher_core::model_list::listeleri_gocla(&m1, kok), 2);
     assert_eq!(liste_yollari(kok, "vet"), vec![ORTAK, VET_KALAN, VET_KALKAN]);
     assert_eq!(liste_yollari(kok, "home"), vec!["ai_models/ev/ev.onnx", ORTAK]);
     // Göçten sonra model güncellemesi yetimi temizler (göç olmasaydı eski liste bilinmezdi).
@@ -1044,8 +1044,8 @@ fn KARSIT_C0_ileri_kok_YOKKEN_bayat_pemf_ai_KALIR() {
 /// dosyası varken (yedek alınır) aynı bozuk paket gerçekten geri alınır ve "dönüldü" doğrudur.
 #[test]
 fn KRITIK_GI3_GI2C3_sinirsiz_kurulumda_eksik_app_katmani_DONULDU_DEMEZ() {
-    let dondu = pemf_launcher_core::dil::t("rust.kurulum.katmanEksikDonuldu");
-    let alinamadi = pemf_launcher_core::dil::t("rust.kurulum.katmanEksikGeriAlinamadi");
+    let dondu = pemf_launcher_core::lang::t("rust.kurulum.katmanEksikDonuldu");
+    let alinamadi = pemf_launcher_core::lang::t("rust.kurulum.katmanEksikGeriAlinamadi");
 
     let d = tempfile::tempdir().unwrap();
     let kok = d.path();

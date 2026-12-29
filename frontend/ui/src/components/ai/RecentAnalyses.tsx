@@ -8,9 +8,9 @@ import { Panel } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
-import { aiOzetGosterimi } from "@/utils/aiOzetGosterimi";
-import type { AnalizKaydi } from "@/utils/sonAnaliz";
-import { tarihMetni, tarihSaatMetni } from "@/utils/tarihBicimi";
+import { aiOzetGosterimi } from "@/utils/aiSummaryView";
+import type { AnalizKaydi } from "@/utils/lastResult";
+import { tarihMetni, tarihSaatMetni } from "@/utils/dateFormat";
 
 export interface ModuleName { label: string; icon: LucideIcon }
 /** Kayıttaki modül kimliği → ekrandaki kısa adı ve simgesi; tanınmayan (eski) modülde kaydın kendi adı kullanılır. */

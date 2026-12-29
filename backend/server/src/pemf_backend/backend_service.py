@@ -15,7 +15,7 @@ from pathlib import Path
 # donanım dönüşümleri AÇIKKEN `VideoCapture` açılışı 7,8–9,1 sn + çözünürlük isteği 15–24 sn
 # (tarama 25 sn, Fotoğraf Çek 23,6 sn); değişken "0" iken açılış 0,27 sn + istek ~0 sn. cv2 İÇE AKTARILDIKTAN SONRA kurmak ETKİSİZ
 # (ölçüldü: 7,8 + 23,9 sn) → yalnız burada, giriş noktasında. `setdefault`: kullanıcının / kurulumun açık değeri EZİLMEZ.
-# Kapı: backend/server/tests/test_KD_kamera_acilisi_MSMF_giris_noktasi.py
+# Kapı: backend/server/tests/test_KD_camera_open_MSMF_entry_point.py
 os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
 # ── IMPORT KOKU (2026-09-19 F-E · C8 2026-12-27) ──────────────────────────────
@@ -210,7 +210,7 @@ def _configure_logging(app_data_dir: Path, level: str) -> None:
     # salt-okur) süreç BURADA — crash handler kurulmadan, hiçbir günlüğe yazmadan — ölüyordu (ikinci hesabın backend'i
     # hiç açılmıyor, sebep yok; ölçüldü). Artık kullanıcının geçici dizinine düşülür, neden ilk ERROR satırıdır ve
     # açılış sürer (DB açılamazsa DB'siz kısıtlı kip — Y9). Yedek de açılamazsa özgün hata yükselir.
-    # Kapı: backend/server/tests/test_anahtar_yolu_FAIL_CLOSED_Karar6_D245.py.
+    # Kapı: backend/server/tests/test_key_path_fail_closed_Decision6_D245.py.
     yedege_dusus = None
     try:
         file_handler = _dosya_handler(log_dir)
@@ -384,7 +384,7 @@ def _safe_stop_outputs(api_server_module) -> None:
             # ⚠️ FAZ 4 (2026-09-10): kapsam ELLE `range(6, 9)` yaziliydi. Bobin 6-7 STM'e
             # tasindiginda burasi hala MQTT'ye STOP basiyordu (dinleyen yok → bos yayin)
             # ve gercek ESP kapsami ile AYRISMIS bir ikinci kaynak olusturuyordu.
-            # Tek kaynak: pemf_backend.device.live_state.ESP_COIL_IDS. Kapi: test_bobin_topolojisi.py
+            # Tek kaynak: pemf_backend.device.live_state.ESP_COIL_IDS. Kapi: test_coil_topology.py
             threading.Thread(target=_stop_esp, args=(c,), daemon=True, name=f"shutdown-estop-{c}")
             for c in sorted(_ESP_COIL_IDS)
         ]
@@ -535,10 +535,10 @@ def _veri_koku_ag_uyarisi(app_data_dir: Path, logger: logging.Logger) -> bool:
 def _lan_erisim_gecisi(logger: logging.Logger) -> None:
     """LE1 (istem 68 · sahip Y329): sahada LAN'a eşleştirmesiz dağıtılmış genel cihaz anahtarını BİR KEZ yeniler — eski kopyalar
     (güncellemeden önce klinik ağına girmiş her cihazda) LAN'dan da tünelden de geçmez; telefonlar bir kez eşleştirilir. Operatörün
-    ortamla verdiği `PEMF_API_TOKEN` ve sunucu profili atlanır (`pemf_backend.security.eslesme.genel_anahtari_bir_kez_yenile`). Best-effort:
+    ortamla verdiği `PEMF_API_TOKEN` ve sunucu profili atlanır (`pemf_backend.security.pairing.genel_anahtari_bir_kez_yenile`). Best-effort:
     hata servisi DURDURMAZ, bir sonraki açılışta yeniden denenir. ACİL DURDUR / STOP bu anahtara bağlı DEĞİL."""
     try:
-        from pemf_backend.security import eslesme
+        from pemf_backend.security import pairing as eslesme
 
         logger.info("LAN erişim geçişi (Y329): genel anahtar %s", eslesme.genel_anahtari_bir_kez_yenile())
     except Exception:
@@ -583,9 +583,9 @@ def _wire_api_server(core: HeadlessCore):
     # ⚠️ Y46 (sahip): ACİL DURDUR mandalı diskten — yeniden başlatmada "Sıfırla"ya basılana kadar kurulu kalır. API
     # START kabul etmeden ÖNCE yüklenir. Hata açılışı düşürmez (mandal bellekte; dosya okunamazsa KURULU sayılır).
     try:
-        from pemf_backend.device import estop_mandali
+        from pemf_backend.device import estop_latch
 
-        estop_mandali.kalicilik_kur(Path(core.app_data_dir) / "estop_mandali.json")
+        estop_latch.kalicilik_kur(Path(core.app_data_dir) / "estop_mandali.json")
     except Exception:
         logging.getLogger(__name__).exception("ACIL DURDUR mandal kaliciligi kurulamadi")
     api_server._register_event_bus_handlers()
@@ -815,14 +815,14 @@ def _hotspot_betigi():
 
 
 def _a9_kilidinde(fn, *arg, logger: logging.Logger):
-    """SHP-15 (R243 D:G2a): `fn`i A9 süreç-geneli ağır içe aktarma kilidi (`pemf_backend.ai.agir_import._KILIT`, RLock) ALTINDA çağır.
+    """SHP-15 (R243 D:G2a): `fn`i A9 süreç-geneli ağır içe aktarma kilidi (`pemf_backend.ai.heavy_import._KILIT`, RLock) ALTINDA çağır.
 
     ÖLÇÜLDÜ (istem 135 DY düzeneği, gerçek backend): ses ısıtması modülü kilitle alıp `audio_to_mel_image`'ı kilit DIŞINDA
     çağırıyordu — librosa ilk çağrıda sklearn / scipy … TEMBEL içe aktarır; aynı anda `scratch-warmup` kilit altında celldetection →
     albumentations / huggingface_hub kuruyordu → yara ısıtması 9 açılışın 6'sında `KeyError: '<modül>'` ile düştü (A9 yarış imzası;
     yarım modül öteki AI uçlarını da zehirleyebilir). Kilit `_KILIT_BEKLEME_SN` içinde alınamazsa `agir_import` ile AYNI kural:
     kilitsiz + UYARI (donmak 500'den kötü). Kapı: backend/server/tests/test_SHP15_ses_isitmasi_A9_KILIDINDE_*.py"""
-    from pemf_backend.ai import agir_import as _ai
+    from pemf_backend.ai import heavy_import as _ai
 
     if not _ai._KILIT.acquire(timeout=_ai._KILIT_BEKLEME_SN):
         logger.warning(
@@ -893,7 +893,7 @@ def _start_ai_warmup_safe(logger: logging.Logger) -> None:
 
             # Modelin KENDİ ön-işlemesi — ısıtma ile çıkarım yolu ayrışmasın diye.
             # ⚠️ A9: bu thread ağır modül import eder; süreç-geneli kilitten GEÇMELİ.
-            from pemf_backend.ai.agir_import import agir_import
+            from pemf_backend.ai.heavy_import import agir_import
 
             _ses = agir_import("pemf_ai.inference_cat_sound.inference_cat_sound")
 
@@ -942,7 +942,7 @@ def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> N
       * STM `DONANIM_KARAR_YEDEK_S` içinde bağlanmazsa YALNIZ ÖLÇÜM (`stm_bagli=False`, `uygula=False` → yakma YOK; durum
         `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır.
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
-    `backend/server/tests/test_donanim_guncellemesi_EL_SIKISMADAN_SONRA_karar_tablosu_D1120_D1121.py`."""
+    `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`."""
     bus = event_bus or get_event_bus()
     verildi = threading.Event()
     kilit = threading.Lock()
@@ -996,16 +996,16 @@ def _karar_surumu(banner_kimligi, sorgu_kimligi) -> tuple[str, str]:
     """S-OF2.1 (OF2 tezgâhı 02-12, Y376) — açılış kararının kart sürümü ve KAYNAĞI: (sürüm, kaynak kodu).
 
     Kart resetlenmeden bağlanınca `STM_READY` banner'ı gelmez (kart onu yalnız ilk pakete dek basar) ama kimlik sorgusunun yanıtı
-    (`STM_ID`, Y68 — gövdesi firmware'de banner'dan türer, AYNI ayrıştırıcı `stm32_kimlik.banner_ayristir`) sürümü taşır; eskiden
+    (`STM_ID`, Y68 — gövdesi firmware'de banner'dan türer, AYNI ayrıştırıcı `stm32_id.banner_ayristir`) sürümü taşır; eskiden
     karar yalnız banner'a baktığı için "karar verilemedi" diyordu (tezgâhta iki kez). Kural:
       banner var, sorgu yok ya da AYNI sürüm → banner · banner yok, sorgu var → sorgu ·
       ikisi de var ama sürümleri FARKLI → "" (ÇELİŞKİ: hangisinin doğru olduğu bilinmeden karar VERİLMEZ) · ikisi de yok → "".
     ⚠️ "" → `acilis_denetimi` bugünkü fail-safe'i AYNEN uygular ("karar verilemedi → dokunulmuyor": yazma YOK, geri alma sinyali
     YOK). Kaynak günlüğe yazılır."""
-    from pemf_backend.device import stm32_kimlik
+    from pemf_backend.device import stm32_id
 
-    b = None if banner_kimligi is None else stm32_kimlik.firmware_surumu(getattr(banner_kimligi, "surum", ""))
-    s = None if sorgu_kimligi is None else stm32_kimlik.firmware_surumu(getattr(sorgu_kimligi, "surum", ""))
+    b = None if banner_kimligi is None else stm32_id.firmware_surumu(getattr(banner_kimligi, "surum", ""))
+    s = None if sorgu_kimligi is None else stm32_id.firmware_surumu(getattr(sorgu_kimligi, "surum", ""))
     if b is not None and s is not None and b != s:
         return "", KAYNAK_CELISKI
     if b is not None:
@@ -1032,7 +1032,7 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
        değer her yerde kazanır: yalnız '1' açar, '0' (kill-switch) ve başka HER değer ('false', 'true', boş…) kapatır. Karar
        TEK yerde: `firmware_manager.otomatik_yakma`. Kapılar (değer davranışla ölçülür, D1.107):
        `backend/server/tests/test_firmware_manager.py::test_KRITIK_kill_switch_DEGERI_olculur_Y1_D1107` (kaynak) +
-       `backend/server/tests/test_OF1d_oto_firmware_KURULU_URUNDE_varsayilan_ACIK_Y321.py` (kurulu ürün tablosu).
+       `backend/server/tests/test_OF1d_auto_firmware_default_on_in_product_Y321.py` (kurulu ürün tablosu).
     ⚠️ STM bağlı değilse / internet yoksa hiçbir şey yakılmaz; durum `/api/health`te görünür
        (fail-quiet ≠ fail-silent).
     """
@@ -1062,7 +1062,7 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
         # D1.114 (B-4.6): yakma sonrası kart kimliği portu BIRAKMADAN çekirdeğin KENDİ okuyucusundan.
         banner_kaynagi = None
         if banner_var:
-            from pemf_backend.update.stm_yakma import BannerKaynagi
+            from pemf_backend.update.stm_flash import BannerKaynagi
 
             banner_kaynagi = BannerKaynagi(isaret=core.stm_banner_isareti, bekle=core.stm_banner_bekle)
         durum = fm.acilis_denetimi(
@@ -1216,9 +1216,9 @@ def _kapanis_erken_durdurma(api_server, logger: logging.Logger) -> None:
     sonlandırmasına (15 sn) + firmware ölü-adamına dek sürülüyordu (ölçüldü). Sıra D1.75 ile aynı: kapanış STOP'tan
     ÖNCE. `_shutdown` koşarsa aynısını yineler (STOP idempotent; seans kaydını o kapatır)."""
     try:
-        from pemf_backend.device import estop_mandali
+        from pemf_backend.device import estop_latch
 
-        estop_mandali.kapanis_kur()
+        estop_latch.kapanis_kur()
     except Exception:
         logger.exception("Kapanis (erken) mandali kurulamadi (durdurma SURUYOR)")
     try:
@@ -1280,15 +1280,15 @@ def _shutdown(logger: logging.Logger, api_server, core: HeadlessCore, event_bus)
     önce unregister etti)."""
     logger.info("PEMF backend service stopping")
     # ⚠️ D1.75 (B-1.22) — SIRA: (1) kapanış: süreç sonuna dek START reddi + nesil++ (1-C mandalının ikinci durumu;
-    # ayrı mandal YOK — `estop_mandali.kapanis_kur`), (2) aktif seans bellekte kapanır (AI Pro döngü bayrağı iner),
+    # ayrı mandal YOK — `estop_latch.kapanis_kur`), (2) aktif seans bellekte kapanır (AI Pro döngü bayrağı iner),
     # (3) donanım STOP'u, (4) seans kaydı "Kesintiye Uğradı" (DB yazımı STOP'u geciktirmesin diye STOP'tan SONRA).
     # Eskiden seans hiç kapanmıyordu (satır 'active' → sonraki açılışta "Elektrik Kesintisi") ve niyet bağlamı olmayan
     # bir START kapanış sürerken geçebiliyordu. Her adım best-effort: biri patlasa da STOP KOŞAR (Ö.4-Y8).
     _kapanis_seansi = None
     try:
-        from pemf_backend.device import estop_mandali
+        from pemf_backend.device import estop_latch
 
-        estop_mandali.kapanis_kur()
+        estop_latch.kapanis_kur()
     except Exception:
         logger.exception("Kapanis mandali kurulamadi (durdurma SURUYOR)")
     try:
@@ -1354,7 +1354,7 @@ def _kurtarma_mi(argv: list[str] | None) -> list[str] | None:
 
     ⚠️ DENETİM 2026-08-09 (ENGEL) — KURTARMA YOLU SAHADA ULAŞILAMAZDI.
     Felaket kurtarma mekanizmasının tamamı vardı (`backend/server/src/pemf_backend/maintenance/backup_recovery.py` zarfı +
-    `backend/server/src/pemf_backend/kurtarma.py` aracı) ama aracın çalıştırılma yolu `python backend/server/src/pemf_backend/kurtarma.py` idi.
+    `backend/server/src/pemf_backend/recovery.py` aracı) ama aracın çalıştırılma yolu `python backend/server/src/pemf_backend/recovery.py` idi.
     Sahadaki üründe PYTHON YOK (frozen EXE) ve `tools/` pakete girmiyordu. Yani senaryonun
     tam olarak hedeflediği kişi — anakartı ölmüş, elinde yalnız yedek dizini, kurtarma kodu ve
     yeni bir kurulum olan veteriner — kurtarma aracını ÇALIŞTIRAMIYORDU. Yedekler şifreli,
@@ -1374,7 +1374,7 @@ def _kurtarma_mi(argv: list[str] | None) -> list[str] | None:
 def _mqtt_kimlik_mi(argv: list[str] | None) -> list[str] | None:
     """`--mqtt-kimlik` verilmişse KALAN argümanları döndür, yoksa None (A-04 · D1.104).
 
-    Sahada Python YOK: yerel broker kimliğini hazırlama aracı (`pemf_backend.network.mqtt_kimlik`) kurtarma gibi PEMF_Backend.exe'nin
+    Sahada Python YOK: yerel broker kimliğini hazırlama aracı (`pemf_backend.network.mqtt_id`) kurtarma gibi PEMF_Backend.exe'nin
     alt komutudur (ESP dönüşünde, ağ geçidinde): `PEMF_Backend.exe --mqtt-kimlik hazirla [--firmware DİZİN]` /
     `... --mqtt-kimlik durum`. Kendi bayrakları ana ayrıştırıcıya sızmasın diye argparse'tan ÖNCE ayrılır."""
     av = list(sys.argv[1:] if argv is None else argv)
@@ -1389,8 +1389,8 @@ def _destek_paketi_mi(argv: list[str] | None) -> list[str] | None:
 
     Sahada Python YOK: backend ÇÖKMÜŞKEN destek paketi (PII maskeli zip — `pemf_backend.maintenance.support_bundle`) kurtarma gibi
     PEMF_Backend.exe'nin alt komutuyla alınır: `PEMF_Backend.exe --destek-paketi [--cikti X.zip] [--veri-dizini DİZİN]`.
-    Eskiden RUNBOOK "backend çökmüşse: python backend\\server\\src\\pemf_backend\\destek_paketi.py" diyordu — sahada çalışmayan bir yol. Kendi bayrakları
-    ana ayrıştırıcıya sızmasın diye argparse'tan ÖNCE ayrılır. Kapı: backend/server/tests/test_destek_paketi_EXE_bayragi_SAHADA_D6_47.py"""
+    Eskiden RUNBOOK "backend çökmüşse: python backend\\server\\src\\pemf_backend\\support_cli.py" diyordu — sahada çalışmayan bir yol. Kendi bayrakları
+    ana ayrıştırıcıya sızmasın diye argparse'tan ÖNCE ayrılır. Kapı: backend/server/tests/test_support_package_EXE_flag_field_D6_47.py"""
     av = list(sys.argv[1:] if argv is None else argv)
     if "--destek-paketi" not in av:
         return None
@@ -1401,7 +1401,7 @@ def _destek_paketi_mi(argv: list[str] | None) -> list[str] | None:
 def _alt_surec_mi(argv: list[str] | None) -> list[str] | None:
     """`--alt-surec <ad> …` verilmişse KALAN argümanları (ad dahil) döndür, yoksa None (GA · istem 53).
 
-    Ana sunucunun yardımcı alt süreçleri (canlı alan hesabı — `pemf_backend.common.alt_surec`): sahada Python YOK, alt süreç aynı EXE'nin alt komutudur.
+    Ana sunucunun yardımcı alt süreçleri (canlı alan hesabı — `pemf_backend.common.subprocesses`): sahada Python YOK, alt süreç aynı EXE'nin alt komutudur.
     Sunucu / port / donanım / veritabanı AÇILMAZ; ebeveyn stdin'i kapatınca çıkar."""
     av = list(sys.argv[1:] if argv is None else argv)
     if not av or av[0] != "--alt-surec":
@@ -1412,7 +1412,7 @@ def _alt_surec_mi(argv: list[str] | None) -> list[str] | None:
 def main(argv: list[str] | None = None) -> int:
     alt_surec_argv = _alt_surec_mi(argv)
     if alt_surec_argv is not None:
-        from pemf_backend.common.alt_surec import calistir as _alt_surec_calistir
+        from pemf_backend.common.subprocesses import calistir as _alt_surec_calistir
 
         return _alt_surec_calistir(alt_surec_argv)
 
@@ -1420,14 +1420,14 @@ def main(argv: list[str] | None = None) -> int:
     if kurtarma_argv is not None:
         # Sunucuyu BAŞLATMADAN kurtarma aracını çalıştır: kurtarma anında backend'in çalışması
         # ne gerekli ne de istenir (donanım/port/DB'ye dokunmaz).
-        from pemf_backend.kurtarma import main as _kurtarma_main
+        from pemf_backend.recovery import main as _kurtarma_main
 
         return _kurtarma_main(kurtarma_argv)
 
     mqtt_kimlik_argv = _mqtt_kimlik_mi(argv)
     if mqtt_kimlik_argv is not None:
         # Sunucuyu BAŞLATMADAN yerel broker kimliğini hazırla/raporla (donanım/port/DB'ye dokunmaz; sır basmaz).
-        from pemf_backend.network.mqtt_kimlik import main as _mqtt_kimlik_main
+        from pemf_backend.network.mqtt_id import main as _mqtt_kimlik_main
 
         return _mqtt_kimlik_main(mqtt_kimlik_argv)
 
@@ -1435,7 +1435,7 @@ def main(argv: list[str] | None = None) -> int:
     if destek_argv is not None:
         # Sunucuyu BAŞLATMADAN destek paketini üret (backend çökmüşken de): port / donanım / MQTT açılmaz;
         # sır dosyaları, veritabanları ve kurtarma zarfı pakete GİRMEZ (`pemf_backend.maintenance.support_bundle`).
-        from pemf_backend.destek_paketi import main as _destek_paketi_main
+        from pemf_backend.support_cli import main as _destek_paketi_main
 
         return _destek_paketi_main(destek_argv)
 
@@ -1511,7 +1511,7 @@ def main(argv: list[str] | None = None) -> int:
     # `KeyError: 'sympy.assumptions.cnf'` (modül adı koşumdan koşuma DEĞİŞİYOR) → torch
     # yarım kalıyor → süreç boyunca HER AI ucu `NameError: _C` ile 500.
     # ⚠️ Bu satırı `_start_ai_warmup_safe`in ALTINA almak arızayı aynen geri getirir.
-    from pemf_backend.ai.agir_import import torch_isit as _torch_isit
+    from pemf_backend.ai.heavy_import import torch_isit as _torch_isit
 
     _torch_isit()
     # Ses hattının JIT maliyetini kullanıcı profil seçerken öde (bkz. fonksiyon notu).

@@ -5,12 +5,12 @@
  *  DA-54 the clinic's AI assessment screen said "autonomous pain analysis and session" — the screen starts no session.
  *  Y779 (1) the login footer said "authorised operators only" to every pet owner.
  */
-import enAyarlar from "@/i18n/en/ayarlar.json";
-import enGiris from "@/i18n/en/giris.json";
-import enKabuk from "@/i18n/en/kabuk.json";
-import trAyarlar from "@/i18n/tr/ayarlar.json";
-import trGiris from "@/i18n/tr/giris.json";
-import trKabuk from "@/i18n/tr/kabuk.json";
+import enAyarlar from "@/i18n/en/settings.json";
+import enGiris from "@/i18n/en/login.json";
+import enKabuk from "@/i18n/en/shell.json";
+import trAyarlar from "@/i18n/tr/settings.json";
+import trGiris from "@/i18n/tr/login.json";
+import trKabuk from "@/i18n/tr/shell.json";
 
 it("DA-49: restore messages say what can really be done — open the tab again", () => {
   for (const key of ["iceAgHatasi", "iceZamanAsimi"] as const) {

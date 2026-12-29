@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * `react-dom` için ASGARİ tip bildirimi (D1.E05). Paket kurulu (expo web bağımlılığı) ama `@types/react-dom` yok ve
- * bu ortamda paket İNDİRİLMEZ. Yalnız kullanılan yüzey bildirilir: `UstKatman.web.tsx` (`createPortal`) ve web
+ * bu ortamda paket İNDİRİLMEZ. Yalnız kullanılan yüzey bildirilir: `TopLayer.web.tsx` (`createPortal`) ve web
  * katman kapısı (`react-dom/client` `createRoot`). `@types/react-dom` eklenirse bu dosya silinir.
  */
 declare module "react-dom" {

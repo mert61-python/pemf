@@ -264,7 +264,7 @@ export interface DashboardSnapshot {
   stmUyum?: StmUyum | null;
   /** OF1 e(i): otomatik kart güncellemesi gerekli ama yapılamıyor (backend WS `kart_guncelleme`). Yoksa eski backend → bant çizilmez. */
   kartGuncelleme?: KartGuncelleme | null;
-  /** CH4 · Y154: akım sensörü açık mı (backend `device/akim_olcumu`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
+  /** CH4 · Y154: akım sensörü açık mı (backend `device/current_sensing`, varsayılan KAPALI). Yalnız `true` iken akım çizilir. */
   akimOlcumu?: boolean;
 }
 

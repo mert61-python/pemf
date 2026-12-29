@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""RENAL HİSTOPATOLOJİ HiRes-CAM — Faz 4 (docs/xai-entegrasyon-plani.md §7; sahip seçimi 'a').
+"""RENAL HİSTOPATOLOJİ HiRes-CAM — Faz 4 (docs/xai-integration-plan.md §7; sahip seçimi 'a').
 
 ÖLÇÜLEN DURUM: histopat ucu top-k grade döner ama 3-backbone ensemble'ın (VGG19+WRN50+
 DenseNet201) kesitin NERESİNE dayandığı görünmez. XAI = backbone başına HiRes-CAM +
@@ -40,8 +40,8 @@ def _torch_var() -> bool:
         return False
 
 
-from golden.eser import eser_var_mi as _eser_var_mi  # noqa: E402
-from golden.eser import zorunlu_mu as _zorunlu_mu  # noqa: E402
+from golden.artifact import eser_var_mi as _eser_var_mi  # noqa: E402
+from golden.artifact import zorunlu_mu as _zorunlu_mu  # noqa: E402
 
 # D5-F (K5-F P5): eskiden `_PT.exists()` (yalnız KOK/assets/models) + düz skipif — ağırlık PEMF_AI_MODELS_DIR'dan verilince
 # de atlıyor, `PEMF_GOLDEN_REQUIRED=1` (yayın öncesi süit) kipinde de ATLIYORDU. Kardeşleri (AII-3.13) ile aynı desen: ürünün

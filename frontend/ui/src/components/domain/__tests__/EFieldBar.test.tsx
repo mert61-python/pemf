@@ -64,7 +64,7 @@ describe("EFieldBar", () => {
 
   it("BAYAT veride 'canlı' DEMEZ — donmuş sayı canlı sanılmasın", () => {
     // D6.25 (B-6.16): yaş verinin ALINIŞINDAN ölçülür (sunucu damgası yerel saatle karşılaştırılmaz) → "bayat" = 30 sn boyunca YENİ
-    // hesap gelmedi. Kapı: EFieldBar.D6_25.alinisTazeligi.test.tsx (GERÇEK LiveDataProvider + saat kayması).
+    // hesap gelmedi. Kapı: EFieldBar.D6_25.readFreshness.test.tsx (GERÇEK LiveDataProvider + saat kayması).
     jest.useFakeTimers();
     try {
       mockLive.snapshot = { eField: efield() };
@@ -93,7 +93,7 @@ describe("EFieldBar", () => {
 
   it("bozuk sayıda ÇÖKMEZ (NaN/undefined → '—')", () => {
     // ⚠️ D1.76 · Y6 (2026-10-02): eskiden bozuk değer "0,0000" çiziliyordu — "ölçüldü, sıfır" diye okunur. Artık '—'
-    // (sayı olmayan değer sayı gibi gösterilmez); bileşen yine çökmez. Ayrıntılı kapı: EFieldBar.durust.test.tsx.
+    // (sayı olmayan değer sayı gibi gösterilmez); bileşen yine çökmez. Ayrıntılı kapı: EFieldBar.honest.test.tsx.
     mockLive.snapshot = { eField: { ...efield(), cancer: NaN, healthy: undefined } };
     const { getAllByText, getByText, queryByText } = render(<EFieldBar />);
     expect(getAllByText("—")).toHaveLength(2);

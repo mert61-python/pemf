@@ -4,9 +4,9 @@
 
 ARIZA: kurtarma mekanizmasının TAMAMI vardı —
     backend/server/src/pemf_backend/maintenance/backup_recovery.py  → anahtarları 150-bit koda bağlayan şifreli zarf
-    backend/server/src/pemf_backend/kurtarma.py         → zarfı açan/anahtarları yazan araç
+    backend/server/src/pemf_backend/recovery.py         → zarfı açan/anahtarları yazan araç
     headless_db_maintenance   → zarfı yedeklerin yanına tazeleyen görev
-...ama aracın çalıştırılma yolu `python backend/server/src/pemf_backend/kurtarma.py` idi. Sahadaki üründe PYTHON YOK
+...ama aracın çalıştırılma yolu `python backend/server/src/pemf_backend/recovery.py` idi. Sahadaki üründe PYTHON YOK
 (frozen EXE) ve `tools/` pakete girmiyordu.
 
 Yani mekanizmanın hedeflediği kişi — anakartı ölmüş, elinde yalnız yedek dizini, kurtarma kodu
@@ -54,7 +54,7 @@ def test_KRITIK_kurtarma_SUNUCUYU_BASLATMAZ(monkeypatch):
 
     monkeypatch.setattr(bs, "build_arg_parser", _patlat)
 
-    import pemf_backend.kurtarma as tk
+    import pemf_backend.recovery as tk
 
     monkeypatch.setattr(tk, "main", lambda argv: cagrildi.__setitem__("kurtarma", argv) or 7)
 
@@ -66,7 +66,7 @@ def test_KRITIK_kurtarma_SUNUCUYU_BASLATMAZ(monkeypatch):
 def test_KRITIK_bayrak_YOKSA_normal_acilis_BOZULMAZ(monkeypatch):
     """Regresyon kapısı: `--kurtarma` yoksa hiçbir şey değişmemeli."""
     import pemf_backend.backend_service as bs
-    import pemf_backend.kurtarma as tk
+    import pemf_backend.recovery as tk
 
     monkeypatch.setattr(tk, "main", lambda argv: pytest.fail("kurtarma yanlislikla calisti"))
     monkeypatch.setattr(bs, "build_arg_parser", lambda: (_ for _ in ()).throw(RuntimeError("normal yol")))
@@ -89,16 +89,16 @@ def test_alt_komut_bayraklari_ANA_AYRISTIRICIYA_sizmaz():
 def test_KRITIK_tools_paketi_IMPORT_EDILEBILIR():
     """PyInstaller namespace-dizinleri bundle etmez → `tools/__init__.py` ŞART."""
     assert (GUII / "tools" / "__init__.py").exists(), (
-        "tools/__init__.py yok — frozen EXE'de `pemf_backend.kurtarma` bulunamaz"
+        "tools/__init__.py yok — frozen EXE'de `pemf_backend.recovery` bulunamaz"
     )
-    import pemf_backend.kurtarma  # noqa: F401
+    import pemf_backend.recovery  # noqa: F401
 
 
 def test_KRITIK_spec_kurtarmayi_BUNDLE_EDIYOR():
     """Kaynak-metin kapısı: spec'ten düşerse kurtarma sahada yine ulaşılamaz olur ve bu
     ancak GERÇEK bir felakette fark edilirdi."""
     spec = (GUII / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
-    assert "'pemf_backend.kurtarma'" in spec, "spec `pemf_backend.kurtarma`yi bundle etmiyor"
+    assert "'pemf_backend.recovery'" in spec, "spec `pemf_backend.recovery`yi bundle etmiyor"
 
 
 # ── uçtan uca: zarf üret → başka makine gibi aç ──────────────────────────────

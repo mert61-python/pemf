@@ -9,15 +9,15 @@ jest.mock("@/services/apiClient", () => ({
   platformAlert: jest.fn(), authHeaders: jest.fn(() => ({})),
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192.168.1.50:8123/api" } }));
-jest.mock("@/ogretici/OgreticiContext", () => ({ useOgretici: () => ({ acik: false }) }));
+jest.mock("@/tutorial/TutorialContext", () => ({ useOgretici: () => ({ acik: false }) }));
 
 import React from "react";
 import { act, render, within } from "@testing-library/react-native";
 import i18n from "@/i18n";
-import { SonDeneylerKarti, type AnaSeans } from "@/components/domain/AnaEkranKartlari";
+import { SonDeneylerKarti, type AnaSeans } from "@/components/domain/HomeCards";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
-import { kisaSeansSaniyesi } from "@/utils/seansSuresi";
-import { seansSureMetni } from "@/utils/seansSatiri";
+import { kisaSeansSaniyesi } from "@/utils/sessionTime";
+import { seansSureMetni } from "@/utils/sessionRow";
 
 const KAYIT = { duration_minutes: 0, start_time: "16:00:00", end_time: "16:05:10", treatment_duration: "5", surus_sn: 30.4 };
 

@@ -11,8 +11,8 @@ import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
-import { AltTostBandi } from "@/components/ui/altTostBandi";
-import { tanitimDeposu, useTanitimDurumu } from "@/ogretici/tanitimKarti";
+import { AltTostBandi } from "@/components/ui/lowToastBand";
+import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 type ToastType = "success" | "error" | "info";
 

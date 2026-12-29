@@ -11,8 +11,8 @@ import re
 
 from fastapi import HTTPException
 
-from pemf_backend.common import ceviri
-from pemf_backend.database.db_hatalari import causes, disk_full
+from pemf_backend.common import translate as ceviri
+from pemf_backend.database.db_errors import causes, disk_full
 
 _WEIGHT_FILE = re.compile(r"\.(onnx|pt|pth|pkl|joblib)\b", re.IGNORECASE)
 _NOT_THERE = re.compile(r"bulunama|(?:model|onnx) yok|NO_SUCHFILE|doesn't exist", re.IGNORECASE)

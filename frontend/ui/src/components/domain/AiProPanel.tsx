@@ -20,18 +20,18 @@ import { useAppNav } from "@/context/AppNavContext";
 import { latchNotice } from "@/services/latchNotice";
 import { sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
-import { kontrolHafizasinaYaz } from "@/utils/kontrolHafizasi";
-import { profilSozlugu } from "@/utils/profilSozlugu";
+import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
+import { profilSozlugu } from "@/utils/profileTerms";
 import { OrnekSecici } from "@/components/domain/PatientGate";
 import { View, Text, StyleSheet, Pressable, Image, Platform, type ViewStyle } from "react-native";
 import {
   Camera, Check, ChevronDown, ChevronRight, CirclePause, Crosshair, Focus, LoaderCircle, Lock, RotateCcw, Square, SwitchCamera, TriangleAlert,
 } from "lucide-react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { IzinKutusu, useIzinRed } from "@/components/domain/IzinKutusu";
-import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/AnalizKosulu";
-import { KabinKamerasiKarti } from "@/components/domain/KabinKamerasiKarti";
-import { KabinKalibrasyonuKarti } from "@/components/domain/KabinKalibrasyonuKarti";
+import { PermitBox, useIzinRed } from "@/components/domain/PermitBox";
+import { kabinKamerasiKullanilir, KosulSecici } from "@/components/domain/RunCondition";
+import { CabinCameraCard } from "@/components/domain/CabinCameraCard";
+import { CabinCalibrationCard } from "@/components/domain/CabinCalibrationCard";
 import { colors, radius } from "@/theme/tokens";
 import { type Design, SIDE_BY_SIDE_MIN } from "@/theme/design";
 import { Button } from "@/components/ui/Button";
@@ -41,12 +41,12 @@ import { Page } from "@/components/ui/Page";
 import { Panel, Section } from "@/components/ui/Panel";
 import { ValueRow } from "@/components/ui/ValueRow";
 import { TextField } from "@/components/ui/TextField";
-import { STM_BOBIN_SAYISI } from "@/services/bobinGorunurlugu";
-import { kameraKutusu, kareOrani } from "@/utils/kameraKutusu";
-import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfilleri";
-import { ModelSecimKartlari, type KurulumDurumu } from "@/components/domain/aipro/ModelSecimKartlari";
-import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/HedefSecici";
-import { KalibrasyonRozeti } from "@/components/domain/aipro/KalibrasyonRozeti";
+import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
+import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
+import { type HedefModeli, MODUL_GEREKSINIMI, modelProfili } from "@/components/domain/aiProProfiles";
+import { ModelChoiceCards, type KurulumDurumu } from "@/components/domain/aipro/ModelChoiceCards";
+import { HedefHalkalari, HedefListesi, type HedefAdayi } from "@/components/domain/aipro/TargetPicker";
+import { CalibrationBadge } from "@/components/domain/aipro/CalibrationBadge";
 import { AiProSteps, type AiProStep } from "@/components/domain/aipro/AiProSteps";
 import { ChoiceGrid } from "@/components/domain/aipro/ChoiceGrid";
 import { CoilRows, type AiProCoil } from "@/components/domain/aipro/CoilRows";
@@ -58,16 +58,16 @@ import { useSessionClock } from "@/hooks/useSessionClock";
 import { clockText } from "@/utils/clockText";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
-import { korunanFetch } from "@/services/duzHttpKapisi";
+import { korunanFetch } from "@/services/plainHttpGate";
 import { getClientInstanceId, serviceConfig } from "@/services/config";
 import { useAuth } from "@/context/AuthContext";
 import { sessionPersonLine } from "@/utils/reportIdentity";
 import { AiSpecApprovalModal, type AiProposalMeta, type AiProposalSpecs } from "@/components/domain/AiSpecApprovalModal";
-import { GenisletilebilirMetin } from "@/components/ui/GenisletilebilirMetin";
+import { ExpandableText } from "@/components/ui/ExpandableText";
 import { degerAdi } from "@/utils/aiDetail";
 import { useTranslation } from "react-i18next";
 import i18n, { type TFunction } from "i18next";
-import { ondalikMetni } from "@/i18n/dil";
+import { ondalikMetni } from "@/i18n/lang";
 
 const organListesi = (t: TFunction) => [
   { id: 0, name: t("ai.organ.ad.tumVucut") }, { id: 1, name: t("ai.organ.ad.mide") }, { id: 2, name: t("ai.organ.ad.bobrek") },
@@ -192,7 +192,7 @@ type FrameResult = {
  * ARAŞTIRMA hazırlık şeridi (fantom / petri) — kedi bloğundan AYRI tutulur.
  *
  * ⚠️ NEDEN AYRI FONKSİYON: kedi `asamaMetni` bloğu, dört aşamanın birbirinden ayırt edilebilir
- * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (backend/server/tests/test_ai_pro_asamali_akis.py:362 —
+ * kaldığını kanıtlayan bir kaynak-regex kapısına bağlıdır (backend/server/tests/test_ai_pro_staged_flow.py:362 —
  * blokta TAM 4 aşama anahtarı çağrısı sayar). Araştırma dallarını o bloğa eklemek kapıyı kırar ve
  * kedinin doğrulama/konumlandı ayrımının korunduğunu kimse ölçmez olurdu.
  *
@@ -372,7 +372,7 @@ interface AiProposeResponse {
 /**
  * @param patientName Aktif hasta adı — seansın kime uygulandığının denetim izi için backend'e taşınır.
  * @param secilebilirModeller Profilin seçebileceği hedef modelleri (ControlScreen'den gelir; tek
- *   kaynak `aiProProfilleri.MODELLER_PROFILE_GORE`). Varsayılan `["kedi"]` → prop geçilmese bile
+ *   kaynak `aiProProfiles.MODELLER_PROFILE_GORE`). Varsayılan `["kedi"]` → prop geçilmese bile
  *   VETERİNER davranışı BİREBİR korunur (mevcut jest dosyaları mock'suz geçer).
  *   ⚠️ Panele bilinçli olarak `useUserMode` SOKULMADI: profil ControlScreen'de okunur, panel yalnız
  *   listeyi alır — böylece 5 panel testine provider mock'u eklemek gerekmez.
@@ -421,7 +421,7 @@ export function AiProPanel({
   );
   // ⚠️ REF ŞART: modeli istek gövdelerine `hedefModeli` STATE'i ile koymak, öneri efektinin
   // bağımlılık dizisini ([hazirlik, mobileResult, organId, duration]) değiştirmeyi gerektirirdi —
-  // o dizi kaynak-regex kapısıdır (backend/server/tests/test_ai_pro_asamali_akis.py). `clientIdRef` deseni.
+  // o dizi kaynak-regex kapısıdır (backend/server/tests/test_ai_pro_staged_flow.py). `clientIdRef` deseni.
   const hedefModeliRef = useRef<HedefModeli | "">(hedefModeli);
   useEffect(() => {
     hedefModeliRef.current = hedefModeli;
@@ -851,7 +851,7 @@ export function AiProPanel({
     // ama BİLİNÇLİ karar hâline getiriyoruz ve hasta bilgisini backend'e taşıyoruz.
     if (!patientName?.trim() && !(arastirmaKipi && orneksizKarar)) {
       // Terminoloji (karar #12): araştırmacının önünde bir HASTA değil bir ÖRNEK vardır. Kapının
-      // kendisi ve denetim izi AYNI; yalnız arayüz dili role uyar (sözlük: utils/profilSozlugu).
+      // kendisi ve denetim izi AYNI; yalnız arayüz dili role uyar (sözlük: utils/profileTerms).
       const S = profilSozlugu({ researcher: arastirmaKipi });
       const go = await platformConfirm(
         i18n.t("ai.pro.uyari.hastasizBaslik", { tekilKisa: S.tekilKisa }),
@@ -980,7 +980,7 @@ export function AiProPanel({
   }, [organId, hazirligaGir]);
 
   /** Hazırlıktaki öneri isteğinin gövdesi (telefon ve web efektleri ortak). ⚠️ Seçimler REF'ten okunur (state DEĞİL): efektlerin bağımlılık
-   *  dizisi kaynak-regex kapısıdır (test_ai_pro_asamali_akis.py) — modeli diziye sokmak kapıyı kırardı. */
+   *  dizisi kaynak-regex kapısıdır (test_ai_pro_staged_flow.py) — modeli diziye sokmak kapıyı kırardı. */
   const oneriGovdesi = () => ({
     organ_id: organId,
     duration_minutes: sessionMinutes(duration), // null iken istek hiç gitmez (iki efektin kapısı)
@@ -1028,7 +1028,7 @@ export function AiProPanel({
     if (Date.now() < oneriBeklemeRef.current) return;   // bekleme sürüyor → sessizce geç
     if (sessionMinutes(duration) === null) return; // BG78: süre düzelene dek öneri istenmez (şerit nedeni söyler)
     if (oneriBastirilsinMi()) return; // TE-9: kapatılan öneri, konum anlamlı değişmedi → kendiliğinden açılmaz
-    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
+    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_staged_flow metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
     (async () => {
@@ -1078,7 +1078,7 @@ export function AiProPanel({
     // her karede yeni nesne olduğu için oradaki sayaç çalışır). Sunucu önizlemesi organı güvenilir
     // lokalize eder ve propose ucu tazeliği (localized + ≤120sn) AYRICA doğrular → ilk `localized`
     // gözleminde öneri istenir (web'in ESKİ davranışı da buydu; fark: artık ÖNCE kamera ısıtılıyor).
-    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_asamali_akis metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
+    // AP-20: hedef, bayraktan ÖNCE (test_ai_pro_staged_flow metin penceresi bekleme atamasını bayraktan sonra 1800 karakterde arar).
     oneriIstekHedefRef.current = organId;
     oneriIstendiRef.current = true;
     (async () => {
@@ -1681,7 +1681,7 @@ export function AiProPanel({
     : detected
       // B3: web'de ardisik sayaci HİÇ artmaz (mobil efekti); detected artık hazırlıkta web'de de true
       // olabildiğinden şerit "doğrulanıyor (0/2) · ikinci ölçüm bekleniyor…" derdi — oysa web öneriyi ilk
-      // localized anında zaten ister. (Yorumda anahtar çağrısı YOK: test_ai_pro_asamali_akis kaynak-regex kapısı
+      // localized anında zaten ister. (Yorumda anahtar çağrısı YOK: test_ai_pro_staged_flow kaynak-regex kapısı
       // bu bloktaki aşama anahtarı çağrılarını asama sayar — tam 4 olmalı.)
       ? (!IS_WEB && ardisik < ARDISIK_ONAY)
         ? t("ai.pro.asama.dogrulaniyor", { organAdi, ardisik, onay: ARDISIK_ONAY })
@@ -1916,10 +1916,10 @@ export function AiProPanel({
   /** Kedide kalibrasyon satırı yok: hedef seçilirken görüntü panelinin altlığı kamera satırıdır (tasarım s. 27). */
   const cameraInFooter = wide && cameraVisible && cameraRow && !arastirmaKipi && mode === "setup";
   const cameraCard = cameraRow ? (
-    <KabinKamerasiKarti kilitli={modelKilitli} ozet={cameraRowQuiet} satir cercevesiz={cabinGroup || cameraInFooter} sorun={cameraProblem} />
+    <CabinCameraCard kilitli={modelKilitli} ozet={cameraRowQuiet} satir cercevesiz={cabinGroup || cameraInFooter} sorun={cameraProblem} />
   ) : null;
   const calibrationCard = calibrationRow ? (
-    <KabinKalibrasyonuKarti
+    <CabinCalibrationCard
       model={hedefModeli === "fantom" ? "fantom" : "petri"}
       cercevesiz={calibrationInFooter || cabinGroup}
       kilitli={modelKilitli}
@@ -2039,7 +2039,7 @@ export function AiProPanel({
         {/* Sunum-katmanı XAI (2026-08-26): "Güven %X"in NEDENİ — operatör düşük güvenin poz mu, maske-dışı mı, kalibrasyonsuzluk mu olduğunu
             görür; cümle dokununca tamamen açılır (sahip 2026-09-12). Eski backend alanı göndermez → gizli. */}
         {measuring && guvenDokumu && typeof guvenDokumu.pose_confidence === "number" ? (
-          <GenisletilebilirMetin style={s.note} satir={2} testID="aipro-guven-dokumu">
+          <ExpandableText style={s.note} satir={2} testID="aipro-guven-dokumu">
             {t("ai.pro.guven.dokum", {
               poz: Math.round(guvenDokumu.pose_confidence * 100),
               derinlik: ondalik(guvenDokumu.depth_factor ?? 1, 2),
@@ -2051,11 +2051,11 @@ export function AiProPanel({
                   : "",
             }) +
               hatKalitesiMetni(guvenDokumu)}
-          </GenisletilebilirMetin>
+          </ExpandableText>
         ) : null}
         {arastirmaKipi ? (
           <>
-            <KalibrasyonRozeti
+            <CalibrationBadge
               yontem={yontemAktif}
               // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım hazırlık
               // panelindeki satırda. UX-045: kapı kalite / yerleşim nedeniyle kesip konum yokken rozet ("konum ölçülüyor") nedenle ÇELİŞMESİN.
@@ -2264,9 +2264,9 @@ export function AiProPanel({
       ) : null}
       {/* BG68: ret sonrası ne olduğu yazar — pencere kapanınca ekranda hiçbir iz kalmıyordu. */}
       {oneriReddedildi ? <Notice text={t("ai.pro.oneriReddedildi")} testID="aipro-oneri-reddedildi" /> : null}
-      {modelButton ? <ModelSecimKartlari {...modelProps} onSec={chooseModel} compact onExpand={() => setModelKartlariAcik(true)} /> : arastirmaKipi ? intro : null}
+      {modelButton ? <ModelChoiceCards {...modelProps} onSec={chooseModel} compact onExpand={() => setModelKartlariAcik(true)} /> : arastirmaKipi ? intro : null}
       {settings}
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
       {mainButton}
       {startNotes}
       {modelButton || !arastirmaKipi ? intro : null}
@@ -2316,7 +2316,7 @@ export function AiProPanel({
         </View>
       </View>
       {arastirmaKipi && !detected && !oneriHatasi ? <PreparationChecks items={checks} testID="aipro-hazirlik-ilerleme" /> : null}
-      {modelButton ? <ModelSecimKartlari {...modelProps} onSec={chooseModel} compact /> : null}
+      {modelButton ? <ModelChoiceCards {...modelProps} onSec={chooseModel} compact /> : null}
       {settingsOpen ? (
         settings
       ) : (
@@ -2385,7 +2385,7 @@ export function AiProPanel({
       </List>
       {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} live={false} /> : null}
       {durationError !== null ? <Notice tone="warn" text={durationError} /> : null}
-      <IzinKutusu tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox tur={izin.red} onKapat={izin.kapat} />
       {mainButton}
       {startNotes}
       <View style={s.again}>
@@ -2402,7 +2402,7 @@ export function AiProPanel({
       {sampleStep}
       {drivingNotice}
       {steps}
-      {modelCards ? <ModelSecimKartlari {...modelProps} onSec={chooseModel} /> : null}
+      {modelCards ? <ModelChoiceCards {...modelProps} onSec={chooseModel} /> : null}
       {conditionBar}
       {unconditionalNotice}
       {cameraPanel}

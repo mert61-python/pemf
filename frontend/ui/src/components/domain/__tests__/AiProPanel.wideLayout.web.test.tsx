@@ -34,13 +34,13 @@ jest.mock("expo-camera", () => {
   return { CameraView: React2.forwardRef(() => null), useCameraPermissions: () => [{ granted: true }, jest.fn()] };
 });
 /** Satırların kendisi değil YERİ sınanır: kart yerine aldığı `cercevesiz` / `ozet` yazar. */
-jest.mock("@/components/domain/KabinKamerasiKarti", () => {
+jest.mock("@/components/domain/CabinCameraCard", () => {
   const { Text } = require("react-native");
-  return { KabinKamerasiKarti: (p: { cercevesiz?: boolean; ozet?: boolean }) => <Text testID="kamera">{`${!!p.cercevesiz} ${!!p.ozet}`}</Text> };
+  return { CabinCameraCard: (p: { cercevesiz?: boolean; ozet?: boolean }) => <Text testID="kamera">{`${!!p.cercevesiz} ${!!p.ozet}`}</Text> };
 });
-jest.mock("@/components/domain/KabinKalibrasyonuKarti", () => {
+jest.mock("@/components/domain/CabinCalibrationCard", () => {
   const { Text } = require("react-native");
-  return { KabinKalibrasyonuKarti: (p: { cercevesiz?: boolean }) => <Text testID="kalibrasyon">{String(!!p.cercevesiz)}</Text> };
+  return { CabinCalibrationCard: (p: { cercevesiz?: boolean }) => <Text testID="kalibrasyon">{String(!!p.cercevesiz)}</Text> };
 });
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
