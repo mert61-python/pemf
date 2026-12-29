@@ -115,7 +115,7 @@ describe("UX-043 · fantom sonucu", () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", [-43.6, -15, -9.2], 316), tumor("T2", null, 490)]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
     expect(rowLabels(u, "fantom-tumorler")).toEqual([
-      "Tümör T1 · 316.0 mm² · (-43.6, -15.0, -9.2) mm", "Tümör T2 · 490.0 mm² · konum çözülemedi (kabin dışı / geçersiz kesişim)",
+      "Tümör T1 · 316,0 mm² · (-43,6 / -15,0 / -9,2) mm", "Tümör T2 · 490,0 mm² · konum çözülemedi (kabin dışı / geçersiz kesişim)",
     ]);
   });
 
@@ -178,7 +178,7 @@ describe("UX-043 · petri sonucu", () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", [19.3, 0, 0]), kuyu("B2", "cancer", [1, 2, 3], ["delta_b", "a,b"])]));
     expect(u.queryByTestId("sonuc-ortak-eksik")).toBeNull();
     fireEvent.press(u.getByTestId("petri-ayrinti"));
-    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150.0 mm² · (19.3, 0.0, 0.0) mm", "B2 · Kanser · 150.0 mm² · (1.0, 2.0, 3.0) mm"]);
+    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150,0 mm² · (19,3 / 0,0 / 0,0) mm", "B2 · Kanser · 150,0 mm² · (1,0 / 2,0 / 3,0) mm"]);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     const [ad, csv] = mockIndir.mock.calls[0];
     expect(ad).toBe("petri-kuyular.csv");
@@ -197,7 +197,7 @@ describe("UX-043 · petri sonucu", () => {
     const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", null), kuyu("A2", "healthy", null)]));
     expect(u.getByTestId("sonuc-ortak-eksik").props.children).toBe("Hiçbirinde konum çözülemedi (kabin dışı / geçersiz kesişim)");
     fireEvent.press(u.getByTestId("petri-ayrinti"));
-    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150.0 mm²", "A2 · Sağlıklı · 150.0 mm²"]);
+    expect(rowLabels(u, "petri-kuyular")).toEqual(["A1 · Sağlıklı · 150,0 mm²", "A2 · Sağlıklı · 150,0 mm²"]);
     expect(say(u, /konum çözülemedi \(kabin dışı/)).toBe(1); // yalnız ortak satırda (BİR kez)
   });
 });
@@ -209,7 +209,7 @@ describe("INC-B-9 · piksel kipinde CSV konum başlığı (px)", () => {
   it("fantom piksel kipi → 'x (px),y (px),z (px)'; ekrandaki satır da px", async () => {
     const yanit = { ...FANTOM([tumor("T1", [12.5, -3, 0], null, 400)]), method: "pixel", mm_per_px: 1.0 };
     const u = await analiz("Fantom Tümör", "Değerlendir", yanit);
-    expect(u.queryByText(/\(12\.5, -3\.0, 0\.0\) px/)).not.toBeNull();
+    expect(u.queryByText(/\(12,5 \/ -3,0 \/ 0,0\) px/)).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     expect(mockIndir.mock.calls[0][1]).toBe("tümör;x (px);y (px);z (px);alan (mm²);alan (px²)\r\nT1;12,5;-3;0;;400\r\n");
   });

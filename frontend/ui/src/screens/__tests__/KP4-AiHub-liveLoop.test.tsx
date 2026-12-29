@@ -39,7 +39,7 @@ jest.mock("@/context/AppNavContext", () => ({
     selectedPatient: mockHastaVar ? { id: `kp4-${mockHastaNo}`, name: `Tekir-${mockHastaNo}` } : null }),
 }));
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false, aiVisionData: null }),
+  useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false, aiVisionData: null }),
 }));
 jest.mock("@/components/domain/PatientGate", () => {
   const React = require("react");

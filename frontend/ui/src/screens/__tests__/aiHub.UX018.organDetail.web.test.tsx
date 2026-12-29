@@ -119,14 +119,14 @@ it("KARŞIT: bütün organlar ≥ %60 → 'güvenilir'", async () => {
 
 it("KRİTİK UX-018: koordinatlar + teknik satır 'Ayrıntı' katında — kapalı başlar, açılır, kapanır; organ adları HER ZAMAN görünür", async () => {
   await analizEt("veterinarian", "ai.modul.kediOrgan.ad", "ai.ortak.dosyaSec", foto("O"), "ai.fgs.analiziBaslat", "/ai/vision/cat_organ", [ORGAN(0.9, 0.6)]);
-  const teknik = T("ai.organ.teknik", { poz: "epnp", pnp: "1.2px" });
+  const teknik = T("ai.organ.teknik", { poz: "epnp", pnp: "1,2px" });
   expect(govdeMetni()).not.toContain(teknik);
-  expect(govdeMetni()).not.toContain("(1.0, 2.0, 3.0) cm");
+  expect(govdeMetni()).not.toContain("(1,0 / 2,0 / 3,0) cm");
   expect(govdeMetni()).not.toContain(T("ai.organ.koordinatNotu"));
   expect(govdeMetni()).toContain(T("ai.organ.ayrinti"));
   await metneBas(s, T("ai.organ.ayrinti"));
   expect(govdeMetni()).toContain(teknik);
-  expect(govdeMetni()).toContain("(1.0, 2.0, 3.0) cm");
+  expect(govdeMetni()).toContain("(1,0 / 2,0 / 3,0) cm");
   expect(govdeMetni()).toContain(T("ai.organ.koordinatNotu"));
   await metneBas(s, T("ai.organ.ayrinti"));
   expect(govdeMetni()).not.toContain(teknik);
