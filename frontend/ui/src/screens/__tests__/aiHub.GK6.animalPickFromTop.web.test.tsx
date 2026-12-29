@@ -119,7 +119,7 @@ it("KRİTİK: başka ekranda kaydedilen (seçilen) yeni hayvanla Kedim'e dönül
   expect(kap.scrollTop).toBe(0);
 });
 
-it("KARŞIT: hayvan aynıyken kullanıcının yeri değişmez — bölüm değiştirme, hayvanın bilgisi tazelenmesi, ekrandan çıkıp dönme", async () => {
+it("KARŞIT: hayvan aynıyken kullanıcının yeri değişmez — bölüm değiştirme, hayvanın bilgisi tazelenmesi; ekrandan çıkıp dönünce sayfa baştan (YENİ-B18)", async () => {
   await yap(() => nav.setSelectedPatient({ id: "h2", name: "Mia" }));
   kaydirici().scrollTop = 200;
   await s.testIdTikla("pet-ses-baslik");
@@ -130,8 +130,9 @@ it("KARŞIT: hayvan aynıyken kullanıcının yeri değişmez — bölüm deği�
   await yap(() => git("patients"));
   await yap(() => git("ai"));
   expect(bolum()).toBe("pet-bolum-ses");
-  expect(kaydirici().scrollTop).toBe(200);
+  expect(kaydirici().scrollTop).toBe(0);
   // başka hayvana geçince yine baştan
+  kaydirici().scrollTop = 200;
   await yap(() => nav.setSelectedPatient({ id: "h1", name: "Pamuk" }));
   expect(kaydirici().scrollTop).toBe(0);
 });

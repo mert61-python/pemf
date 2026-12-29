@@ -1,5 +1,5 @@
 // Author: mertaygn, cglrgrkn
-import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image, KeyboardAvoidingView, LayoutRectangle, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Activity, ArrowLeft, BarChart3, Bell, Cat, Check, ChevronDown, FlaskConical, GraduationCap, Heart, History, House, LogOut, Mail, Microscope, MoreHorizontal, PawPrint, RefreshCw, ScanSearch, Settings, SlidersHorizontal, Stethoscope, Unplug, Waves, type LucideIcon } from "lucide-react-native";
@@ -143,6 +143,8 @@ const profilListesi = (t: TFunction) => [
   { mode: "researcher" as const, label: t("kabuk.mod.arastirma"), short: t("kabuk.mod.arastirmaKisa"), icon: Microscope },
 ];
 
+const SCROLL_THROTTLE_MS = 100;
+
 interface AppShellProps {
   activeRoute: RouteKey;
   onRouteChange: (route: RouteKey) => void;
@@ -239,6 +241,18 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   useEffect(() => {
     gorunurAlanDegisti(); // tost çıkınca / kalkınca, alt pay (klavye / güvenli alan) değişince yeniden ölç
   }, [tostBandi, olcuPayi, gorunurAlanDegisti]);
+  // YENİ-B18: kaydırma alanını bütün ekranlar paylaşır → ekran (profil + rota) değişince sayfa başa döner; aynı ekranda kullanıcının yeri durur.
+  // Yerleşim etkisi: açılırken kendi hedefine kaydıran ekranın isteği (`useEffect`) bundan SONRA gelir, ezilmez.
+  const screen = `${userMode}:${activeRoute}`;
+  const shownScreen = useRef(screen);
+  useLayoutEffect(() => {
+    if (shownScreen.current === screen) return undefined;
+    shownScreen.current = screen;
+    (kaydirmaRef.current as ScrollArea)?.scrollTo?.({ y: 0, animated: false });
+    // Android'de yer sonradan değişir ve kısılan kaydırma olayı gelmeyebilir (INC-G1-4) → kendi ACİL DURDUR'un görünürlüğü yeni yerden ölçülür.
+    const id = setTimeout(gorunurAlanDegisti, SCROLL_THROTTLE_MS + 50);
+    return () => clearTimeout(id);
+  }, [screen, gorunurAlanDegisti]);
   // [S2] Ölçülen içerik genişliği → ResponsiveGrid/isCompact gerçek alandan karar verir.
   const [icerikGenislik, setIcerikGenislik] = useState<number | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -655,7 +669,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
           ref={kaydirmaRef}
           // UX-098: kaydırma / içerik boyu / kabuk boyutu değişince "ekranın kendi ACİL DURDUR'u görünür mü" yeniden ölçülür.
           onScroll={gorunurAlanDegisti}
-          scrollEventThrottle={100}
+          scrollEventThrottle={SCROLL_THROTTLE_MS}
           // INC-G1-4: Android yerelde kısılan SON kaydırma olayı sonradan gönderilmez → savrulma / sürükleme bitişinde de yeniden ölç.
           onMomentumScrollEnd={gorunurAlanDegisti}
           onScrollEndDrag={gorunurAlanDegisti}
