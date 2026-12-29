@@ -114,6 +114,20 @@ describe("Panel · Section · Card", () => {
     mockWindow.now = { width: 384, height: 823, shellKind: "bottom", contentWidth: 356 };
     expect(height()).toBe(50);
   });
+  it("GK6 YENİ-A13: rozetli başlık iki satıra inince üst ve alt çizgiye yapışmaz; tek satırlık başlığın boyu aynı", () => {
+    for (const [w, bar] of [[desktop, 56], [{ width: 384, height: 823, shellKind: "bottom" as const, contentWidth: 356 }, 50]] as const) {
+      mockWindow.now = w;
+      const u = render(<Panel title="Dokunmadan ölçülen sıcaklık (°C)" action={<Text>CANLI</Text>} testID="p"><Text>x</Text></Panel>);
+      const header = flat((u.getByTestId("p").children[0] as { props: { style?: unknown } }).props.style);
+      const title = flat(screen.getByRole("header").props.style);
+      const action = flat(screen.getByText("CANLI").parent?.parent?.props.style);
+      expect(action.alignContent).toBe("center"); // kendini üste yaslayan rozet (alignSelf) de ortada durur
+      const edge = Number(header.paddingVertical);
+      expect(edge + Number(title.paddingVertical)).toBeGreaterThanOrEqual(12); // yazı ile çizgi arası (4 px idi)
+      expect([header.minHeight, header.rowGap, Number(action.minHeight) + 2 * edge + Number(header.borderBottomWidth)]).toEqual([bar, 0, bar]); // rozetin satırı da şerit boyunda
+      u.unmount();
+    }
+  });
   it("GK6 YENİ-C4: boşluksuz uzun başlık panelin eninde bölünür (Geçmiş özetinde hasta adı yatay kaydırma çubuğu çıkarıyordu)", () => {
     render(<Panel title={"Abcdefghij".repeat(11)}><Text>x</Text></Panel>);
     const title = screen.getByRole("header");

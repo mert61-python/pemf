@@ -135,6 +135,23 @@ describe.each([["bilgisayar", sahteMasaustu()], ["telefon", sahteTelefon()]])("G
   });
 });
 
+/** Tarayıcıda ölçüldü (362 px): "Bobin ayarlı ·" / "Manuel · 100 Hz · 7 dk". */
+it("GK6 YENİ-A13: ayar satırında \"·\" satır sonunda boşta kalmaz: parçasıyla iner, satır başına düşünce kırpılır", () => {
+  mockWindow = sahteTelefon();
+  draw({}, { ...SESSION, baslatma_turu: "bobin", bobin_ayar_araligi: { frequency: [76, 147], duty: [20, 50], phase: [0, 300], duration_minutes: [1, 4] } });
+  type Node = { type: unknown; parent: Node | null; children: unknown[]; props: { style?: unknown } };
+  const css = (n: Node) => (StyleSheet.flatten(n.props.style as never) ?? {}) as Record<string, unknown>;
+  const boxes = (n: Node) => { const out: Node[] = []; for (let p = n.parent; p; p = p.parent) if (typeof p.type === "string") out.push(p); return out; };
+  const dots = screen.getAllByText("·") as unknown as Node[];
+  expect(dots).toHaveLength(3); // tür · aralık · mod · süre
+  for (const dot of dots) {
+    const [part] = boxes(dot);
+    expect(part.children).toHaveLength(2); // "·" ile ardındaki yazı tek parça
+    const clip = boxes(dot).findIndex((b) => css(b).overflow === "hidden");
+    expect([clip > 0, css(boxes(dot)[clip - 1]).marginLeft]).toEqual([true, -(css(dot).width as number)]);
+  }
+});
+
 describe.each(["tr", "en"])("GK6 YENİ-B3 (%s): başlatma adı mod yazısının başında varsa bir kez yazar", (lang) => {
   beforeEach(async () => { await i18n.changeLanguage(lang); });
   afterEach(async () => { await i18n.changeLanguage("tr"); });

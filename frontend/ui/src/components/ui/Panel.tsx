@@ -46,7 +46,7 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
         <View style={s.header}>
           {icon ? tintIcon(icon, colors.textSecondary, s.iconBox.width) : null}
           <Text style={s.title} accessibilityRole="header">{title}</Text>
-          {action}
+          {action ? <View style={s.action}>{action}</View> : null}
           {onClose ? <CloseButton onPress={onClose} testID={testID ? `${testID}-close` : undefined} /> : null}
         </View>
       ) : null}
@@ -83,6 +83,8 @@ export function Section({ title, hint, action, children, testID }: SectionProps)
   );
 }
 
+const barHeight = (d: Design) => (d.phone ? 50 : d.control.min + d.space.md);
+
 const createStyles = (d: Design) =>
   StyleSheet.create({
     panel: { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1, borderRadius: radius.panel, minWidth: 0 },
@@ -93,15 +95,17 @@ const createStyles = (d: Design) =>
       flexWrap: "wrap",
       alignItems: "center",
       alignContent: "center", // tek satırlık başlık, sarabilen şeritte üste yapışmasın
-      gap: d.space.md,
-      minHeight: d.phone ? 50 : d.control.min + d.space.md,
+      columnGap: d.space.md,
+      rowGap: 0, // iki satıra inince arayı ve kenar payını başlığın dolgusu ile `action` boyu verir (GK6 YENİ-A13)
+      minHeight: barHeight(d),
       paddingVertical: d.space.xs,
       paddingHorizontal: d.layout.pad,
       borderBottomWidth: 1,
       borderBottomColor: colors.line,
     },
     iconBox: { width: d.control.icon },
-    title: { flexGrow: 1, flexShrink: 1, minWidth: 0, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    title: { flexGrow: 1, flexShrink: 1, minWidth: 0, paddingVertical: d.space.sm, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    action: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", gap: d.space.md, flexShrink: 1, maxWidth: "100%", minHeight: barHeight(d) - 2 * d.space.xs - 1 },
     body: { padding: d.layout.pad, gap: d.space.lg },
     footer: {
       flexDirection: "row",

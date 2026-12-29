@@ -3,7 +3,7 @@
  * Geçmiş'te bir seans satırı (tasarım s. 35, 143): saat, hasta, nasıl başlatıldığı ve ayarı, süre, sonuç, PDF, "⋮" menüsü. Telefonda iki satırdır;
  * PDF ile ayrıntı menüye girer. Boş alan yazılmaz. Seçim kipinde satırın bütünü onay kutusudur.
  */
-import { Fragment, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Check, EllipsisVertical, FileText, LineChart, NotebookPen, Pencil, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -90,25 +90,26 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
   const id = session.id;
   const choosing = checked !== undefined;
 
-  // Ayar satırı: parçalar ayrı yazıdır, sığmayan parça alt satıra bütün olarak iner.
-  const line = (parts: [string, string][], testID?: string) => {
+  // Ayar satırı: parçalar ayrı yazıdır, sığmayan parça alt satıra bütün olarak iner. GK6 YENİ-A13: "·" ardındaki parçayla birlikte iner; satır
+  // başındaki "·" `partsClip`in dışında kalır (ilk parçada yeri boştur).
+  const line = (parts: [string, string][], first: boolean, testID?: string) => {
     const shown = parts.filter(([text]) => text);
     return shown.length === 0 ? null : (
       <View style={s.parts} testID={testID}>
         {shown.map(([text, part], i) => (
-          <Fragment key={part}>
-            {i > 0 ? <Text style={s.summary}>·</Text> : null}
+          <View key={part} style={s.part}>
+            {first && i === 0 ? <View style={s.dot} /> : <Text style={[s.summary, s.dot]}>·</Text>}
             <Text style={s.summary} testID={`gecmis-${part}-${id}`}>{text}</Text>
-          </Fragment>
+          </View>
         ))}
       </View>
     );
   };
   // Telefonda (s. 143) yalnız ayırt eden başlatma yazar: "Toplu" olağan olandır, "Otomatik" ayarın içinde zaten geçer.
   const plainStart = compact && (x.kind === "toplu" || x.kind === "otomatik");
-  const start = line([[plainStart ? "" : x.start, "tur"], [x.range, "aralik"]], `gecmis-baslatma-${id}`);
-  const settings = line([[x.values, "ozet"], [x.purpose, "amac"], [compact ? x.duration : "", "sure"]]);
-  const summary = start && settings ? <View style={s.parts}>{start}<Text style={s.summary}>·</Text>{settings}</View> : start ?? settings;
+  const start = line([[plainStart ? "" : x.start, "tur"], [x.range, "aralik"]], true, `gecmis-baslatma-${id}`);
+  const settings = line([[x.values, "ozet"], [x.purpose, "amac"], [compact ? x.duration : "", "sure"]], !start);
+  const summary = start || settings ? <View style={s.partsClip}><View style={[s.parts, s.partsLine]}>{start}{settings}</View></View> : null;
   // GK6 YENİ-C4: bölünecek yeri olmayan uzun ad tek satırda "…" ile kısalır; boşluklu ad alt satıra iner.
   const name = <Text style={s.name} numberOfLines={/[\s-]/.test(x.name) ? undefined : 1}>{x.name}</Text>;
   const clock = x.clock ? <Text style={compact ? s.clockAfter : s.clock}>{x.clock}</Text> : null;
@@ -212,7 +213,11 @@ const createStyles = (d: Design) =>
     // `minWidth: 0`: web'de yazı en uzun sözcüğünden dar olamaz, sütunundan taşardı.
     name: { flexShrink: 1, minWidth: 0, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     summary: { flexShrink: 1, minWidth: 0, color: colors.textSecondary, fontSize: d.type.small },
-    parts: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", columnGap: d.space.xs },
+    partsClip: { flexShrink: 1, minWidth: 0, overflow: "hidden" },
+    partsLine: { marginLeft: -d.type.small },
+    parts: { flexShrink: 1, minWidth: 0, flexDirection: "row", flexWrap: "wrap" },
+    part: { flexShrink: 1, minWidth: 0, flexDirection: "row" },
+    dot: { width: d.type.small, flexShrink: 0, textAlign: "center" },
     noteIcon: { width: d.type.small + 2 },
     end: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", marginLeft: "auto", maxWidth: "100%", columnGap: d.phone ? d.space.xs : d.space.sm },
     duration: { color: colors.text, fontSize: d.type.body, textAlign: "right", fontVariant: ["tabular-nums"] },
