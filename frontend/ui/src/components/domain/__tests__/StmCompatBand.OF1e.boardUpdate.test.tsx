@@ -17,6 +17,8 @@ import { StmCompatBand, stmUyumBandiMetni } from "@/components/domain/StmCompatB
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
+/** Ekranda destek kodu bölünmez tireyle yazar (GK6 YENİ-C7). */
+const onScreen = (text: string) => text.replace("FW-", "FW\u2011");
 const depo = { setItem: async () => undefined };
 // OF1c c · Y347: bant geçici yolu söyler (ST'nin STM32CubeProgrammer'ı, st.com)
 const YAKICI_TR =
@@ -42,7 +44,7 @@ describe("KRİTİK OF1 e(i): kart güncellemesi yapılamıyor bandı", () => {
     const b = stmUyumBandiMetni(null, mockSnapshot.kartGuncelleme as never);
     expect(b).toEqual({ tur: "sari", mesaj: YAKICI_TR, ayrinti: "yakıcı bulunamadı (PATH)" });
     const u = render(<StmCompatBand />);
-    expect(u.getByText(YAKICI_TR)).toBeTruthy();
+    expect(u.getByText(onScreen(YAKICI_TR))).toBeTruthy();
     expect(u.getByTestId("stm-uyum-bandi")).toBeTruthy();
     fireEvent.press(u.getByText("Teknik ayrıntı (destek için)"));
     expect(u.getByText("yakıcı bulunamadı (PATH)")).toBeTruthy();
@@ -56,8 +58,8 @@ describe("KRİTİK OF1 e(i): kart güncellemesi yapılamıyor bandı", () => {
     });
     mockSnapshot = { stm: "online", kartGuncelleme: { kod: "FW-STLINK", ayrinti: "ST-Link listesi boş" } };
     const u = render(<StmCompatBand />);
-    expect(u.getByText(STLINK_EN)).toBeTruthy();
-    expect(u.queryByText(STLINK_TR)).toBeNull();
+    expect(u.getByText(onScreen(STLINK_EN))).toBeTruthy();
+    expect(u.queryByText(onScreen(STLINK_TR))).toBeNull();
     expect(stmUyumBandiMetni(null, { kod: "FW-YAKICI", ayrinti: "x" })?.mesaj).toBe(YAKICI_EN);
   });
 

@@ -872,6 +872,20 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.ayrintiPaket",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "FW-PAKET ayrıntısı (GK6 YENİ-C7): bobin çalışmaz — yeniden aç, sürerse destek"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.ayrintiKimlik",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "FW-KIMLIK ayrıntısı (GK6 YENİ-C7): uyum bilinmiyor; kart komutları reddederse seans durur"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.stmUyum.stlinkYok",
    "tur": "firmware",
    "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",

@@ -3,7 +3,7 @@
  *
  * ÖLÇÜLEN KUSUR: uyumsuz kartta (120 baytlık saha imajı) Ana Ekran "Donanım" YEŞİL, STM32 "Bağlı ✅"; backend'in
  * `hardware.stm.uyumsuz` olayının arayüzde abonesi yoktu, neden yalnız 409'da geliştirici diliyle çıkıyordu.
- * Kilitlenen: uyumsuz → KIRMIZI bant (sade metin + kod, teknik ayrıntı yalnız açılınca); doğrulanamadı (null + kod) → SARI
+ * Kilitlenen: uyumsuz → KIRMIZI bant (sade metin + kod, ayrıntı yalnız açılınca ve kullanıcının dilinde — GK6 YENİ-C7); doğrulanamadı (null + kod) → SARI
  * bant; uyumlu / bilinmiyor / alan yok (eski backend) → bant YOK; "Donanım" rozeti uyumsuzlukta YEŞİL değil;
  * WS `stm_uyum` olayı snapshot'a yazılır.
  */
@@ -19,16 +19,19 @@ const K1 =
   "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).";
 const K2 = "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).";
 const AYRINTI = "Kart uygulamanin 121 baytlik paketini SISTEMATIK reddediyor (… STM_NACK: CRC). Yapilacak: tools/dev/stm_flash_cli.py";
+/** Ekranda destek kodu bölünmez tireyle yazar (GK6 YENİ-C7). */
+const onScreen = (text: string) => text.replace("FW-", "FW\u2011");
 
 it("KRİTİK: uyumsuz → KIRMIZI bant, sade metin + kod; teknik ayrıntı YALNIZ açılınca", () => {
   mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET", mesaj: K1, ayrinti: AYRINTI } };
   const { getByText, queryByText, getByTestId } = render(<StmCompatBand />);
   expect(getByTestId("stm-uyum-bandi")).toBeTruthy();
-  expect(getByText(K1)).toBeTruthy();
-  expect(queryByText(/stm_flash_cli\.py/)).toBeNull();
+  expect(getByText(onScreen(K1))).toBeTruthy();
+  expect(queryByText(/teknik desteği arayın\.$/)).toBeNull();
   expect(queryByText(/CubeIDE|7-ch/)).toBeNull();
   fireEvent.press(getByText("Teknik ayrıntı (destek için)"));
-  expect(getByText(/stm_flash_cli\.py/)).toBeTruthy();
+  expect(getByText(/teknik desteği arayın\.$/)).toBeTruthy();
+  expect(queryByText(/stm_flash_cli|SISTEMATIK|Yapilacak/)).toBeNull();
 });
 
 it("KRİTİK: doğrulanamadı (null + FW-KIMLIK) → SARI bant, SİYAH sıfırlama düğmesi eylemi", () => {
@@ -60,8 +63,8 @@ it("KRİTİK: 'Donanım' rozeti uyumsuzlukta YEŞİL OLMAZ; doğrulanamadıysa s
   expect(donanimRozetDurumu({ stm: "warning", stmUyum: { uyumlu: false } })).toBe("warning");
 });
 
-it("sunucu ayrıntı göndermediyse 'Ayrıntı' düğmesi çizilmez (boş açılır bölüm yok)", () => {
-  mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET" } };
+it("bilinmeyen kodda sunucu ayrıntı göndermediyse 'Ayrıntı' düğmesi çizilmez (boş açılır bölüm yok)", () => {
+  mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-YENI", mesaj: "Sunucu metni" } };
   const u = render(<StmCompatBand />);
   expect(u.getByTestId("stm-uyum-bandi")).toBeTruthy();
   expect(u.queryAllByRole("button")).toHaveLength(0);

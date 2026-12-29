@@ -10,8 +10,9 @@
  *     Teknik desteği arayın (kod: FW-PAKET)."
  *   * doğrulanamadı (`uyumlu: null` + kod) → SARI: "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine
  *     bir kez basın (mavi değil)."
- * Metin backend'den gelir (tek kaynak `device/stm32_kimlik.OPERATOR_METNI`); gelmezse aynı metin yedekte. Teknik ayrıntı
- * (destek / servis: python / yakma talimatı) yalnız "Teknik ayrıntı" açılınca. Kapatma düğmesi YOK — durum düzelince kalkar.
+ * Metin backend'den gelir (tek kaynak `device/stm32_id.OPERATOR_METNI`); gelmezse aynı metin yedekte. Kapatma düğmesi YOK — durum
+ * düzelince kalkar. "Teknik ayrıntı" bilinen kodda katalogdandır (ne oluyor, ne yapılacak); çekirdeğin gerekçesi geliştirici metnidir
+ * (Türkçe harfsiz, betik adı), ekrana gelmez, günlükte ve `/api/health`'te durur (GK6 YENİ-C7).
  * ⚠️ "Bağlı" ile "uyumlu" AYRI (hafıza "Bağlantı 2-durum"): bağlantı göstergesine üçüncü durum EKLENMEZ.
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).
  */
@@ -31,6 +32,8 @@ import i18n from "i18next";
 
 const k1Yedek = (): string => i18n.t("guvenlik.stmUyum.k1Yedek");
 const k2Yedek = (): string => i18n.t("guvenlik.stmUyum.k2Yedek");
+const ayrintiPaket = (): string => i18n.t("guvenlik.stmUyum.ayrintiPaket");
+const ayrintiKimlik = (): string => i18n.t("guvenlik.stmUyum.ayrintiKimlik");
 const yakiciYok = (): string => i18n.t("guvenlik.stmUyum.yakiciYok");
 const stlinkYok = (): string => i18n.t("guvenlik.stmUyum.stlinkYok");
 
@@ -38,6 +41,8 @@ export interface StmUyumBandiMetni {
   tur: "kirmizi" | "sari";
   mesaj: string;
   ayrinti: string;
+  /** Ayrıntı seçili dilde; yoksa sunucunun Türkçe metnidir ve düğme bunu söyler. */
+  ayrintiSeciliDilde?: true;
 }
 
 /** Gösterilecek bant; gerekmiyorsa null. Uyumsuz → kırmızı; doğrulanamadı (null + kod) → sarı; aksi (uyumlu / bilinmiyor) yok.
@@ -52,8 +57,16 @@ export function stmUyumBandiMetni(
     const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";
     // I18N-P1: bilinen kod → arayüzün KENDİ kataloğundaki metin (seçili dil; sunucu metni Türkçe VERİ olarak gelir, metne göre
     // dallanılmaz); bilinmeyen kod / eski sunucu → sunucu `mesaj`ı, o da yoksa yedek. Türkçe metin sunucununkiyle BAYT BAYT aynı (TD1).
-    if (u.uyumlu === false) return { tur: "kirmizi", mesaj: u.kod === "FW-PAKET" || !mesaj ? k1Yedek() : mesaj, ayrinti };
-    if (u.uyumlu === null && u.kod) return { tur: "sari", mesaj: u.kod === "FW-KIMLIK" || !mesaj ? k2Yedek() : mesaj, ayrinti };
+    if (u.uyumlu === false) {
+      return u.kod === "FW-PAKET" || !mesaj
+        ? { tur: "kirmizi", mesaj: k1Yedek(), ayrinti: ayrintiPaket(), ayrintiSeciliDilde: true }
+        : { tur: "kirmizi", mesaj, ayrinti };
+    }
+    if (u.uyumlu === null && u.kod) {
+      return u.kod === "FW-KIMLIK" || !mesaj
+        ? { tur: "sari", mesaj: k2Yedek(), ayrinti: ayrintiKimlik(), ayrintiSeciliDilde: true }
+        : { tur: "sari", mesaj, ayrinti };
+    }
   }
   const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
   if (kg?.kod === "FW-YAKICI") return { tur: "sari", mesaj: yakiciYok(), ayrinti: kgAyrinti };
@@ -75,15 +88,17 @@ export function StmCompatBand() {
   const [ayrintiAcik, setAyrintiAcik] = useState(false);
   const bant = stmUyumBandiMetni(snapshot.stmUyum, snapshot.kartGuncelleme);
   if (!bant) return null;
-  const label = ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : t("guvenlik.stmUyum.ayrintiGoster");
+  const own = bant.ayrintiSeciliDilde;
+  const label = ayrintiAcik ? t("guvenlik.stmUyum.ayrintiGizle") : own ? t("guvenlik.stmUyum.destekAyrintisi") : t("guvenlik.stmUyum.ayrintiGoster");
+  const spoken = own ? t("guvenlik.stmUyum.destekAyrintisiEtiketi") : t("guvenlik.stmUyum.ayrintiGosterEtiketi");
   return (
     <ShellBand
       tone={bant.tur === "kirmizi" ? "danger" : "warn"}
       icon={<Cpu />}
-      text={bant.mesaj}
+      text={bant.mesaj.replace("FW-", "FW\u2011") /* destek kodu satır sonunda bölünmez */}
       action={bant.ayrinti ? (
         <Button variant="secondary" size="sm" label={label} expanded={ayrintiAcik} onPress={() => setAyrintiAcik((a) => !a)}
-          accessibilityLabel={ayrintiAcik ? label : t("guvenlik.stmUyum.ayrintiGosterEtiketi")} />
+          accessibilityLabel={ayrintiAcik ? label : spoken} />
       ) : undefined}
       testID="stm-uyum-bandi"
     >

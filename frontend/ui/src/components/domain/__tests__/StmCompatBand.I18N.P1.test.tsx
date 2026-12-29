@@ -15,6 +15,8 @@ import { StmCompatBand, stmUyumBandiMetni } from "@/components/domain/StmCompatB
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
 
+/** Ekranda destek kodu bölünmez tireyle yazar (GK6 YENİ-C7). */
+const onScreen = (text: string) => text.replace("FW-", "FW\u2011");
 const depo = { setItem: async () => undefined };
 const K1_TR = "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).";
 const K1_EN = "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).";
@@ -32,7 +34,7 @@ describe("KRİTİK: STM uyum bandı seçili dilde", () => {
     mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET", mesaj: K1_TR, ayrinti: "a" } };
     expect(stmUyumBandiMetni(mockSnapshot.stmUyum as never)?.mesaj).toBe(K1_TR);
     const u = render(<StmCompatBand />);
-    expect(u.getByText(K1_TR)).toBeTruthy();
+    expect(u.getByText(onScreen(K1_TR))).toBeTruthy();
   });
 
   it("İngilizce (bayrak açık): bilinen kodda İngilizce metin, sunucu Türkçesi GÖRÜNMEZ; kod yoksa / bilinmiyorsa sunucu metni", async () => {
@@ -42,8 +44,8 @@ describe("KRİTİK: STM uyum bandı seçili dilde", () => {
     });
     mockSnapshot = { stm: "online", stmUyum: { uyumlu: false, kod: "FW-PAKET", mesaj: K1_TR, ayrinti: "a" } };
     const u = render(<StmCompatBand />);
-    expect(u.getByText(K1_EN)).toBeTruthy();
-    expect(u.queryByText(K1_TR)).toBeNull();
+    expect(u.getByText(onScreen(K1_EN))).toBeTruthy();
+    expect(u.queryByText(onScreen(K1_TR))).toBeNull();
     mockSnapshot = { stm: "online", stmUyum: { uyumlu: null, kod: "FW-KIMLIK", mesaj: K2_TR, ayrinti: "x" } };
     const sari = stmUyumBandiMetni(mockSnapshot.stmUyum as never);
     expect(sari?.tur).toBe("sari");

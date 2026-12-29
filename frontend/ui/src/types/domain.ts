@@ -289,7 +289,7 @@ export interface StmUyum {
   kod?: string | null;
   /** Operatör metni (sade Türkçe + tek eylem) — backend `device/stm32_kimlik.OPERATOR_METNI`. */
   mesaj?: string;
-  /** Destek / servis ayrıntısı (teknik) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
+  /** Çekirdeğin gerekçesi (geliştirici metni, Türkçe) — bilinen kodda gösterilmez, ayrıntı katalogdan gelir (GK6 YENİ-C7). */
   ayrinti?: string;
   /** İstem 110 R1 (yalnız-ek): kartın beyan ettiği yazılım sürümü (ör. "DDS v2.6"); bilinmiyorsa "" / yok — Ayarlar "Kart yazılımı". */
   surum?: string;
