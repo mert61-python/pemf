@@ -9,10 +9,11 @@ import bulunamadi from '../../i18n/tr/notFound.json'
 import hesap from '../../i18n/tr/account.json'
 import icerik from '../../i18n/tr/content.json'
 import ortak from '../../i18n/tr/common.json'
-import { YASAL_ANAHTARLAR, katalogCevirmeni, sayfaDosyalari, sayfaHtmlUret } from '../pageHtml'
+import { KATALOG_DOSYALARI, YASAL_ANAHTARLAR, katalogCevirmeni, sayfaDosyalari, sayfaHtmlUret } from '../pageHtml'
 import { BILINEN_YOLLAR, type Cevir, SITE_KOKU, sayfaAciklamasi, sayfaMetasiHesapla } from '../pageMeta'
 
 const kataloglar = { ortak, icerik, hesap, bulunamadi }
+const DISKTEKI = import.meta.glob('../../i18n/tr/*.json', { eager: true, import: 'default' }) as Record<string, unknown>
 const dosyalar = sayfaDosyalari(INDEX_HTML, kataloglar)
 const al = (h: string, d: RegExp) => d.exec(h)?.[1]
 const yasal = (s: string) => LEGAL_DOCS.find((d) => d.slug === s)?.title
@@ -45,6 +46,12 @@ describe('sayfa başına HTML', () => {
     expect(() => sayfaHtmlUret(INDEX_HTML.replace('rel="canonical"', 'rel="yok"'), m, 'x')).toThrow(/beklenen etiket yok/)
     expect(() => sayfaHtmlUret('<title>a</title><title>b</title>', m, 'x')).toThrow(/beklenen etiket yok/)
     expect(() => katalogCevirmeni(kataloglar)('ortak.yok.boyle')).toThrow(/ortak\.yok\.boyle/)
+  })
+  it('derlemenin okuduğu katalog dosyaları diskte VAR ve aynı içeriği verir (29-12: dosyalar İngilizce ada geçince derleme düştü)', () => {
+    const okunan = Object.fromEntries(Object.entries(KATALOG_DOSYALARI).map(([ad, dosya]) => [ad, DISKTEKI[`../../i18n/tr/${dosya}.json`]]))
+    expect(okunan).toEqual(kataloglar)
+    expect([...sayfaDosyalari(INDEX_HTML, okunan)]).toEqual([...dosyalar])
+    expect(VITE_YAPISI).toContain('Object.entries(KATALOG_DOSYALARI).map(([ad, dosya]) => [ad, katalog(dosya)])')
   })
   it('derleme eklentiyi çağırır; yönlendirme kuralı kök sayfaya düşmeye devam eder', () => {
     expect(VITE_YAPISI).toMatch(/plugins: \[react\(\), tailwindcss\(\), sayfaHtmlEklentisi\]/)

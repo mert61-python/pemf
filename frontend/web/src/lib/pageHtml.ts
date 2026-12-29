@@ -18,6 +18,14 @@ export const YASAL_ANAHTARLAR: Readonly<Record<string, string>> = {
   'kullanim-sartlari': 'hesap.kayit.kullanimSartlari',
 }
 
+/** Başlıklarda geçen ad alanı → `src/i18n/tr/<dosya>.json`. Derleme betiği yalnız bunları okur; dosya adı değişirse kapı: pageHtml.WS1.test.ts. */
+export const KATALOG_DOSYALARI: Readonly<Record<string, string>> = {
+  ortak: 'common',
+  icerik: 'content',
+  hesap: 'account',
+  bulunamadi: 'notFound',
+}
+
 /** Katalog nesnesinden (`{ ortak: {...}, icerik: {...} }`) küçük çevirmen; olmayan anahtar derlemeyi DURDURUR (sessiz boş başlık yok). */
 export function katalogCevirmeni(kataloglar: Record<string, unknown>): Cevir {
   return (anahtar, secenek) => {

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { sayfaDosyalari } from './src/lib/pageHtml.ts'
+import { KATALOG_DOSYALARI, sayfaDosyalari } from './src/lib/pageHtml.ts'
 
 // CT1 f-2 (istem 66 · Y325): kapsam eşikleri depodaki TABANDAN (tek kaynak; CLAUDE.md "Test kapsamı").
 const KAPSAM_TABANI = JSON.parse(
@@ -12,7 +12,7 @@ const KAPSAM_TABANI = JSON.parse(
 ).paketler.site_vitest
 
 // WS1 · LISTE 23: derleme bitince her sayfa için kendi başlığını taşıyan HTML (hesap + kapı: src/lib/pageHtml.ts).
-const katalog = (ad: string) => JSON.parse(readFileSync(new URL(`./src/i18n/tr/${ad}.json`, import.meta.url), 'utf-8'))
+const katalog = (dosya: string) => JSON.parse(readFileSync(new URL(`./src/i18n/tr/${dosya}.json`, import.meta.url), 'utf-8'))
 let cikti = ''
 const sayfaHtmlEklentisi = {
   name: 'pemf-sayfa-html',
@@ -21,7 +21,7 @@ const sayfaHtmlEklentisi = {
     cikti = join(c.root, c.build.outDir)
   },
   closeBundle: () => {
-    const kataloglar = Object.fromEntries(['ortak', 'icerik', 'hesap', 'bulunamadi'].map((ad) => [ad, katalog(ad)]))
+    const kataloglar = Object.fromEntries(Object.entries(KATALOG_DOSYALARI).map(([ad, dosya]) => [ad, katalog(dosya)]))
     for (const [yol, html] of sayfaDosyalari(readFileSync(join(cikti, 'index.html'), 'utf-8'), kataloglar)) {
       mkdirSync(dirname(join(cikti, yol)), { recursive: true })
       writeFileSync(join(cikti, yol), html)
