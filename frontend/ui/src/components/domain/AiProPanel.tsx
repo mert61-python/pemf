@@ -2169,12 +2169,14 @@ export function AiProPanel({
   const positionBlocked = !!kapiEylemAktif && !isSubjectAlert(kapiEylemKodu);
   const subjectBlocked = !!kapiUyari || (!!kapiEylemAktif && !positionBlocked);
   const subjectSeen = (ozneVar || catDetected) && !izgaraDogrulanmadi;
+  // GK6 B22: karanlıkta başlayan hazırlıkta sunucu önceki hazırlığın yöntemini geri verir; örnek hiç görünmemişse ve uyarı varsa "ölçüldü" denmez.
+  const cabinPositionMeasured = !!yontemAktif && (ozneVar || catDetected || !kapiUyari);
   const checks: PreparationCheck[] = [
     { key: "kamera", state: overlayB64 ? "done" : "pending", label: overlayB64 ? t("ai.pro.hazirlikDurumu.kameraAcik") : t("ai.pro.hazirlikDurumu.kameraAciliyor") },
     // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "ölçüldü" DENMEZ — konum yöntemi bilinse de kullanılamıyor
     positionBlocked
       ? { key: "konum", state: "blocked", label: t("ai.pro.hazirlikDurumu.konumDogrulanamadi") }
-      : yontemAktif
+      : cabinPositionMeasured
         ? { key: "konum", state: "done", label: t("ai.pro.hazirlikDurumu.konumOlculdu") }
         : { key: "konum", state: "pending", label: t("ai.pro.hazirlikDurumu.konumOlculuyor") },
     // DA-12 (INC-M-3 (3)): plaka görünse de ızgarası doğrulanmadıysa "görünüyor" DENMEZ — kapı metni "Plaka doğrulanmadı" diyor

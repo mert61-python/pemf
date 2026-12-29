@@ -93,6 +93,19 @@ it("plaka uyarısı varken konum yöntemi henüz bilinmiyorsa konum satırı öl
   expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu ölçülüyor", "blocked: Petri plakası doğrulanamadı"]);
 });
 
+it("KRİTİK SIRA (B22): karanlıkta başlatılan ikinci hazırlık önceki hazırlığın konumunu 'ölçüldü' diye yazmaz; plaka görününce yazar", async () => {
+  await hazirlik("petri");
+  expect(satirlar()[1]).toBe("done: Kabin konumu ölçüldü");
+  await act(async () => { fireEvent.press(screen.getByTestId("ai-pro-hazirlik-durdur")); });
+  // Sunucu yeni hazırlıkta konum yöntemini boşaltır, ama ölçülmeyen (karanlık) ilk karede sağlayıcının ESKİ yöntemi geri gelir.
+  await durum({ hazirlikActive: false, method: "", subjectDetected: false });
+  await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+  await durum({ hazirlikActive: true, method: "sabit_duzlem", kapiUyari: "Görüntü çok karanlık." });
+  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu ölçülüyor", "blocked: Petri plakası doğrulanamadı"]);
+  await durum({ kapiUyari: "", subjectDetected: true });
+  expect(satirlar().slice(1)).toEqual(["done: Kabin konumu ölçüldü", "done: Petri plakası görünüyor"]);
+});
+
 it.each(KONUM_KODLARI)("KRİTİK: %s yalnız kabin konumu satırına yazılır", async (kod) => {
   await hazirlik("petri");
   await durum({ kapiEylem: "Kamera oynamış olabilir.", kapiEylemKodu: kod });
