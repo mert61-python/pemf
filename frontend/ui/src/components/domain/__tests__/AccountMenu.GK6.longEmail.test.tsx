@@ -1,0 +1,52 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * GK6b YENİ-B1 — "E-posta hesapları" penceresinde adrese 207 px kalıyor, 21 harflik adresin son harfi alt satıra düşüyordu ("…invali / d").
+ * SÖZLEŞME: satırın yeri önce adresindir: sığmazsa "Çıkış", yetmezse "Etkin" / "Geç" alta iner; adres tek başına da sığmazsa @'ten sonra
+ * bölünür. Ekran okuyucu adresi bölünmemiş okur; "Geç" yazısı satırın kendi dokunma alanında kalır.
+ * GERÇEK: AccountMenu, ListRow. Yerleşimin kendisi gerçek tarayıcıda ölçülür (jest yerleşim yapmaz).
+ */
+const mockGec = jest.fn(async () => ({ ok: true }));
+const LONG = "cok.uzun.bir.kullanici.adi@veteriner-klinigi-ankara.example.com";
+jest.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ session: { email: "hekim@example.invalid" }, hesaplar: ["hekim@example.invalid", LONG], hesabaGec: mockGec, hesaptanCik: jest.fn(), hesapEkle: jest.fn() }),
+}));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [], activeTreatment: null }, donanimBelirsiz: false }) }));
+jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => null }));
+jest.mock("@/services/apiClient", () => ({ platformConfirm: jest.fn(async () => true), apiGet: jest.fn(async () => null) }));
+jest.mock("@/services/supabaseAuth", () => ({
+  supabaseAuth: { auth: {} },
+  oturumDeposu: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined },
+}));
+jest.mock("@/components/ui/GlobalEmergencyStop", () => ({ GlobalEmergencyStop: () => null }));
+
+import React from "react";
+import { StyleSheet } from "react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import i18n from "i18next";
+import { AccountMenu } from "@/components/domain/AccountMenu";
+
+type Box = { flexBasis?: unknown; flexGrow?: number; flexShrink?: number; flexWrap?: string; minWidth?: number; marginLeft?: unknown };
+const css = (n: { props: { style?: unknown } }) => StyleSheet.flatten(n.props.style as never) as Box;
+const row = (email: string) => within(screen.getByTestId(`hesap-satiri-${email}`));
+
+beforeEach(() => { render(<AccountMenu visible onClose={jest.fn()} onTumundenCik={jest.fn()} />); });
+
+it("KRİTİK: adres yalnız @'ten sonra bölünebilir; ekran okuyucu ve geçiş bölünmemiş adresi kullanır", async () => {
+  expect(row(LONG).getByText("cok.uzun.bir.kullanici.adi@\u200Bveteriner-klinigi-ankara.example.com")).toBeTruthy();
+  expect(row(LONG).queryByText(LONG)).toBeNull();
+  const line = row(LONG).getByLabelText(i18n.t("hesap.menu.hesabaGecEtiketi", { e: LONG }));
+  // "Geç" yazısı satırın dokunma alanındadır: yazıya basan da geçer.
+  expect(within(line).getByText(i18n.t("hesap.menu.gec"))).toBeTruthy();
+  await act(async () => { fireEvent.press(line); });
+  expect(mockGec).toHaveBeenCalledWith(LONG);
+});
+
+it("KRİTİK: satır enini adresten alır → Çıkış, sonra Etkin alta iner; adres sıkışmaz", () => {
+  const line = row("hekim@example.invalid").getByLabelText(i18n.t("hesap.menu.etkinHesapEtiketi", { e: "hekim@example.invalid" }));
+  expect(css(line)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+  const badge = within(line).getByText(i18n.t("hesap.menu.etkin"));
+  let body = badge.parent;
+  while (body && css(body)?.flexWrap !== "wrap") body = body.parent;
+  expect(css(body!)).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto", flexWrap: "wrap" });
+  expect(within(body!).getByText(/^hekim@/)).toBeTruthy();
+});

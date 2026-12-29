@@ -50,6 +50,8 @@ export interface ListRowProps {
   meta?: ReactNode;
   /** Satırdan AYRI hedef: düğme, menü. */
   trailing?: ReactNode;
+  /** Bölünmesi istenmeyen uzun ad (e-posta adresi): yer önce adındır, sığmazsa `trailing`, yetmezse `meta` alt satıra iner. */
+  longTitle?: boolean;
   /** Satır başka bir sayfa açıyor. */
   chevron?: boolean;
   selected?: boolean;
@@ -66,11 +68,17 @@ export interface ListRowProps {
 }
 
 export function ListRow({
-  title, subtitle, icon, leading, meta, trailing, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, onPress, accessibilityLabel, accessibilityHint, testID,
+  title, subtitle, icon, leading, meta, trailing, longTitle, chevron, checked, expanded, selected = checked ?? expanded ?? false, disabled, onPress, accessibilityLabel, accessibilityHint, testID,
 }: ListRowProps) {
   const s = useDesignStyles(createStyles);
   const Chevron = expanded ? ChevronDown : ChevronRight;
   const state = checked !== undefined ? { checked } : expanded !== undefined ? { expanded } : { selected };
+  const text = (
+    <View style={[s.text, longTitle && s.fromContent]}>
+      <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
+      {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
+    </View>
+  );
   const content = (
     <>
       {checked === undefined ? null : (
@@ -79,11 +87,7 @@ export function ListRow({
       {leading ?? (icon ? (
         <View style={[s.slot, selected && s.slotSelected]}>{tintIcon(icon, colors.textSecondary, s.slotIcon.width)}</View>
       ) : null)}
-      <View style={s.text}>
-        <Text style={[s.title, disabled && !selected && s.titleDisabled]}>{title}</Text>
-        {subtitle ? <Text style={s.subtitle}>{subtitle}</Text> : null}
-      </View>
-      {meta}
+      {longTitle ? <View style={[s.fromContent, s.wrap]}>{text}{meta}</View> : <>{text}{meta}</>}
       {chevron ? <Chevron color={colors.textTertiary} size={s.slotIcon.width} /> : null}
     </>
   );
@@ -92,7 +96,7 @@ export function ListRow({
       {selected ? <View style={s.marker} pointerEvents="none" /> : null}
       {onPress ? (
         <Pressable
-          style={s.main}
+          style={[s.main, longTitle && s.fromContent]}
           onPress={onPress}
           disabled={disabled}
           accessibilityRole={checked === undefined ? "button" : "checkbox"}
@@ -105,7 +109,7 @@ export function ListRow({
           {content}
         </Pressable>
       ) : (
-        <View style={s.main} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
+        <View style={[s.main, longTitle && s.fromContent]} accessibilityLabel={accessibilityLabel} testID={testID}>{content}</View>
       )}
       {trailing}
     </View>
@@ -155,6 +159,9 @@ const createStyles = (d: Design) =>
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
     // Ad 160 px'in altına sıkışacaksa `trailing` alt satıra iner.
     main: { flex: 1, minWidth: 160, minHeight: d.control.min, flexDirection: "row", alignItems: "center", gap: d.space.md },
+    // Eni içeriğinden gelir: sığmayan komşusu alt satıra iner, içerik ancak tek başına sığmazsa daralır.
+    fromContent: { flexGrow: 1, flexShrink: 1, flexBasis: "auto" },
+    wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.md, rowGap: d.space.xs },
     slot: {
       width: d.control.slot,
       height: d.control.slot,

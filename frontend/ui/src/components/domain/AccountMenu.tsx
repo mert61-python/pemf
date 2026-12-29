@@ -34,6 +34,9 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { useTranslation } from "react-i18next";
 
+/** GK6 YENİ-B1: satıra sığmayan adres @'ten sonra bölünür (genişliksiz boşluk); ekran okuyucu etiketi adresi olduğu gibi okur. */
+const emailTitle = (email: string) => email.replace("@", "@\u200B");
+
 export function AccountMenu({
   visible,
   onClose,
@@ -151,7 +154,8 @@ export function AccountMenu({
             return (
               <View key={e} testID={`hesap-satiri-${e}`}>
                 <ListRow
-                  title={e}
+                  title={emailTitle(e)}
+                  longTitle
                   icon={<User />}
                   selected={etkin}
                   disabled={etkin || !!engel || mesgul}
