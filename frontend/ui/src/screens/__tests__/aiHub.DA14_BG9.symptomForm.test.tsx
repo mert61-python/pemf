@@ -158,8 +158,9 @@ describe("BG9 — ondalık virgül", () => {
     const u = ac({ id: `v${yazilan}`, name: "Pamuk" });
     fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
     mockTost.mockClear(); mockPost.mockClear();
+    mockPost.mockResolvedValueOnce({ status: "success", results: [{ disease: "gastroenteritis", probability: 0.8 }] });
     await degerlendir(u);
-    expect(mockTost).not.toHaveBeenCalled();
+    expect(mockTost.mock.calls.filter(([, tur]) => tur === "error" || tur === "warning")).toEqual([]);
     expect((mockPost.mock.calls[0] as unknown[]).slice(0, 2)).toMatchObject(["/ai/disease", { temp: giden }]);
   });
 
