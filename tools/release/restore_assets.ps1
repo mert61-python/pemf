@@ -5,7 +5,7 @@
 # tamami git'e SIGMAZ. GitHub tek dosyada 100 MiB'i SERT olarak reddediyor ve Git LFS
 # ucretli (public depo muafiyeti LFS'e GECMIYOR). Bu yuzden bolunme soyle:
 #
-#   git'te      : kaynak kod + yayinda kopyasi OLMAYAN 11 kucuk model dosyasi (6 MB)
+#   git'te      : kaynak kod + yayinda kopyasi OLMAYAN 8 kucuk model dosyasi (6 MB)
 #   Releases'te : buyuk agirliklar (2,1 GB) — home.zip / vet.zip / research.zip icinde
 #                 + manifest `model_parts` parcalari (research-2.zip: iki buyuk PT; D4.16'dan beri bu betik onlari da getirir)
 #
@@ -16,7 +16,7 @@
 #     4) .\tools\build\build_backend_exe.ps1
 #
 # ⚠️ OLCULDU (2026-08-18): `assets/models/ai_models` altindaki dosyalarin cogu yayinlanmis
-# paketlerde yedekli; hicbir yayinda kopyasi olmayan 11 kucuk dosyayi git tasiyor. Bu betik
+# paketlerde yedekli; hicbir yayinda kopyasi olmayan 8 kucuk dosyayi git tasiyor. Bu betik
 # yayinlardaki yariyi indirir. `backend/ai/tests/test_backup_scope.py` bu ayrimi kilitler.
 #
 # ⚠️ 2. TUR DENETIMI [3.5] (2026-08-20): CEKIRDEK MODEL (inference_cat_organ, ~200 MB — AI Pro

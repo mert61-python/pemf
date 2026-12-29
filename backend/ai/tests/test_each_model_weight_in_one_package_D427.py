@@ -88,7 +88,12 @@ def test_KRITIK_assets_models_teki_HER_dosya_bir_PAKETE_duser(spec_datas):
     app = _app_katmani(spec_datas)
     izlenen = _izlenenler()
     dosyalar = sorted(p.relative_to(RA).as_posix() for p in RA.rglob("*") if p.is_file())
-    assert len(dosyalar) >= 11, f"vakum: assets/models/ai_models'ta {len(dosyalar)} dosya (izlenen 11 bile yok)"
+    # Vakum koruması elle yazılmış sayı değil git'in kendisi: Y369 üç em_petri ölçekleyicisini silince "11" her modelsiz ağaçta KIRMIZIYDI.
+    on = "assets/models/ai_models/"
+    izlenen_model = {x[len(on) :] for x in izlenen if x.startswith(on)}
+    assert izlenen_model and izlenen_model <= set(dosyalar), (
+        f"vakum: depoda izlenen model dosyaları diskte yok: {sorted(izlenen_model - set(dosyalar))}"
+    )
     hedefsiz, izlenmeyen_kaynak = [], []
     for rel in dosyalar:
         if rel in paketli or rel in paket_disi or rel.lower().startswith(cekirdek):
