@@ -41,7 +41,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
     # SHP-1 (R243 G3): `startPrefetchPoll` son ilerlemeyi de saklar (duraklatılan kart son yüzdede yeniden çizilir).
     parcalar += [s.strip() for s in ham.splitlines() if "let prefetchSonIlerleme" in s]
     # BG97: tek toplam yüzde (`downloadShare`) + paket sırası (`partNo`)
-    parcalar += [duzenek.satir(ham, x) for x in ("let prefetchFloor = ", "const partNo = ")]
+    parcalar += [duzenek.satir(ham, x) for x in ("let prefetchFloor = ", "const partNo = ", "const fmtPct = ")]
     parcalar.append(duzenek.fonksiyon(ham.replace("\r\n", "\n"), "function downloadShare(p, floor)"))
     # ⚠️ `renderPrefetch` artık kartın altına Duraklat/İptal düğmelerini kuran `bgDenetimKur`u
     # çağırıyor (saha bildirimi 2026-08-28). BU DOSYANIN KONUSU çubuk/yüzde/ETA davranışıdır;
@@ -82,7 +82,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
         global.t = () => ({ verifying:"dogrulaniyor", cached:"onbellekte",
                             reconnecting:"yeniden baglaniyor", rtBgPrep:"Haziralaniyor",
                             etaLeft:"kaldi" });
-        global.pkgLabel = (w) => "PKT:" + w;
+        global.LANG = "tr"; global.pkgLabel = (w) => "PKT:" + w;
         global.fmtBytes = (n) => (n/1048576).toFixed(0) + " MB";
         global.fmtSpeed = (b) => (b/1048576).toFixed(1) + " MB/s";
         // ETA eklendi (2026-08-26): gerçek fmtEta sandbox'ta yok — stub'la

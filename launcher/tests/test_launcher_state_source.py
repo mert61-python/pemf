@@ -624,7 +624,7 @@ def test_KRITIK_BG97_yuzde_TEK_ve_GERI_GITMEZ_paket_sirasi_yazar(tmp_path, lang)
     texts = [row[2] for row in out["list"]]
     assert texts[0] == f"{x['appName']} {x['dl']} (1/2)" and texts[2] == f"{x['appName']} {x['dl']} (2/2)", texts
     assert not any(re.search(r"\b(app|deps)\b|-p\d", s) for s in texts), f"iç paket adı ekranda: {texts}"
-    assert out["resumed"] == "%100" and out["fresh"] == "%25", (
+    assert [out["resumed"], out["fresh"]] == (["%100", "%25"] if lang == "tr" else ["100%", "25%"]), (  # YENİ-C8
         f"'Devam Et' tabanı / yeni akış sıfırlaması yanlış: {out}"
     )
 

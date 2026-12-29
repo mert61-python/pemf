@@ -57,6 +57,7 @@ def _parcalar() -> list[str]:
     h = d.ham()
     satirlar = [
         "const tf = (k, p) =>",
+        "const fmtPct = (p) =>",
         "const fmtBytes = (n) =>",
         "const fmtSpeed = (bps) =>",
         "const pkgLabel = (what) =>",
@@ -112,13 +113,18 @@ def _kos(senaryo: str, tmp_path, dil: str = "tr") -> dict:
     return d.kos(_KART + senaryo, _parcalar(), tmp_path, dil=dil, ad="shp1")
 
 
+def _yuzde(n: int, x: dict) -> str:
+    """YENİ-C8: yüzde ekran dilinin yazımıyla (TR «%42», EN «42%»); `x` = o dilin kataloğu."""
+    return f"%{n}" if x == _katalog("tr") else f"{n}%"
+
+
 def _duraklatildi_mi(k: dict, x: dict) -> None:
     assert k["gorunur"] and k["metin"] == x["rtBgPaused"], f"duraklatma notu görünmüyor: {k}"
     assert k["devam"] and k["devam"]["gorunur"] and k["devam"]["etiket"] == x["bgResume"], (
         f"SHP-1: duraklatılmışken 'Devam et' düğmesi YOK / görünmüyor (kart yeniden yazılınca söküldü): {k}"
     )
     assert k["iptal"] and k["iptal"]["gorunur"] and k["iptal"]["etiket"] == x["bgCancel"], f"İptal düğmesi YOK: {k}"
-    assert k["yuzde"] == "%42" and k["genislik"] == "42.0%", f"çubuk son yüzdede kalmadı: {k}"
+    assert k["yuzde"] == _yuzde(42, x) and k["genislik"] == "42.0%", f"çubuk son yüzdede kalmadı: {k}"
 
 
 def _katalog(dil: str) -> dict:
@@ -135,7 +141,7 @@ def test_KRITIK_SHP1_duraklatilinca_DEVAM_ET_ve_IPTAL_gorunur_cubuk_SON_yuzdede(
     out = _kos("  await indirVeDuraklat(); OUT.duraklatildi = kart();", tmp_path, dil)
     x = _katalog(dil)
     i = out["indiriyor"]
-    assert i["metin"] == x["rtBg"] and i["devam"]["etiket"] == x["bgPause"] and i["yuzde"] == "%42", i
+    assert i["metin"] == x["rtBg"] and i["devam"]["etiket"] == x["bgPause"] and i["yuzde"] == _yuzde(42, x), i
     assert x["etaLeft"] in i["alt"], f"düzenek hız / kalan süre oluşturmadı (aşağıdaki kontrol boşa düşerdi): {i}"
     _duraklatildi_mi(out["duraklatildi"], x)
     # Duraklatılmış indirmenin hızı / kalan süresi YOKTUR (eski hız + "kaldı" yalan olurdu).

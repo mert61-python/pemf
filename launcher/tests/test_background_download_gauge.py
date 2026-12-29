@@ -136,7 +136,7 @@ def test_KRITIK_arka_plan_indirmede_kurulum_EKRANI_ACILMAZ(ui):
 def test_yuzde_ve_bar_ciziliyor(ui):
     """Sahip isteğinin özü: yüzde + bar."""
     assert "bgpct" in ui and "bgbar" in ui, "yüzde/bar elemanları yok"
-    assert re.search(r'pctEl\.textContent\s*=\s*has\s*\?\s*"%"', ui), "yüzde yazılmıyor"
+    assert re.search(r"pctEl\.textContent\s*=\s*has\s*\?\s*fmtPct\(pct\)", ui), "yüzde yazılmıyor"
     assert re.search(r'fill\.style\.width\s*=\s*has\s*\?', ui), "bar genişliği ayarlanmıyor"
 
 

@@ -230,6 +230,7 @@ def flow_parts() -> list[str]:
     h = ham()
     satirlar = [
         "const tf = (k, p) =>",
+        "const fmtPct = (p) =>",
         "const fmtBytes = (n) =>",
         "const fmtSpeed = (bps) =>",
         "const pkgLabel = (what) =>",

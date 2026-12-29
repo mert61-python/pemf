@@ -681,7 +681,7 @@
               <h2 class="title" id="inst-title">İndiriliyor…</h2>
               <div id="status"></div>
             </div>
-            <div class="pct" id="pct">%0</div>
+            <div class="pct" id="pct"></div>
           </div>
           <div class="progress" id="bar"><i></i></div>
           <div class="dlmeta">
@@ -993,6 +993,8 @@
       const profAciklama = (k) => ((t().profilMeta || {})[k] || {}).aciklama ?? "";
       // İndirme ilerleme durumu (hız/ETA JS'te done-deltalarından hesaplanır — performance.now() webview'de var).
       let dl = { what: null, done: 0, t: 0, speed: 0 }, dlActive = false, pctFloor = 0;
+      // YENİ-C8: ekrandaki yüzde YALNIZ buradan yazılır (TR «%30», EN «30%»); ekran okuyucu da bu yazıyı okur.
+      const fmtPct = (p) => (LANG === "tr" ? "%" + p.toFixed(0) : p.toFixed(0) + "%");
       const fmtBytes = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(2).replace(".", LANG === "tr" ? "," : ".") + " GB" : (n / 1048576).toFixed(0) + " MB");
       const fmtSpeed = (bps) => (bps >= 1048576 ? (bps / 1048576).toFixed(1).replace(".", LANG === "tr" ? "," : ".") + " MB/" : Math.max(0, bps / 1024).toFixed(0) + " KB/") + t().etaSn;
       const fmtEta = (sec) => {
@@ -1420,7 +1422,7 @@
           prefetchFloor = pct || 0;
           bar.classList.toggle("indet", !has);
           fill.style.width = has ? pct.toFixed(1) + "%" : "";
-          pctEl.textContent = has ? "%" + pct.toFixed(0) : "";
+          pctEl.textContent = has ? fmtPct(pct) : "";
           const parcalar = [pkgLabel(p.what) + partNo(p)];
           parcalar.push(has ? `${fmtBytes(done)} / ${fmtBytes(total)}` : fmtBytes(done));
           if (prefetchDl.speed > 0) {
@@ -2491,7 +2493,7 @@
       function pencereDurumuYaz() {
         const x = t(), fill = $("bar").querySelector("i");
         if (pencereAsamasi === "yuklendi") {
-          $("bar").classList.remove("indet"); fill.style.width = "100%"; $("pct").textContent = "%100";
+          $("bar").classList.remove("indet"); fill.style.width = "100%"; $("pct").textContent = fmtPct(100);
           $("status").textContent = x.ready;
           return;
         }
@@ -2542,7 +2544,7 @@
       /** BG97: ara adımda (doğrulama · önbellek · yeniden bağlanma) toplam biliniyorsa yüzde YERİNDE kalır; bilinmiyorsa belirsiz çubuk. */
       function keepShare(p) {
         const { pct } = p.overall_total > 0 ? downloadShare(p, pctFloor) : { pct: null };
-        indet(pct === null); $("pct").textContent = pct === null ? "" : "%" + pct.toFixed(0);
+        indet(pct === null); $("pct").textContent = pct === null ? "" : fmtPct(pct);
         if (pct !== null) { pctFloor = pct; $("bar").querySelector("i").style.width = pct.toFixed(1) + "%"; }
       }
       function applyProgress(p) {
@@ -2567,7 +2569,7 @@
             const { done, total, pct } = downloadShare(p, pctFloor), has = pct !== null;
             $("bar").classList.toggle("indet", !has);
             if (has) { pctFloor = pct; fill.style.width = pct.toFixed(1) + "%"; }
-            $("pct").textContent = has ? "%" + pct.toFixed(0) : "";
+            $("pct").textContent = has ? fmtPct(pct) : "";
             $("dl-bytes").textContent = has ? `${fmtBytes(done)} / ${fmtBytes(total)}` : fmtBytes(done);
             $("dl-speed").textContent = dl.speed > 0 ? fmtSpeed(dl.speed) : "—";
             $("dl-eta").textContent = dl.speed > 0 && has ? etaText((total - done) / dl.speed) : "—";

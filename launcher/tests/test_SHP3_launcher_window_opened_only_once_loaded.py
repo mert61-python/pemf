@@ -44,6 +44,9 @@ def _kos(senaryo: str, tmp_path, dil: str = "tr") -> dict:
     return d.kos(_GOZ + senaryo, _parcalar(), tmp_path, dil=dil, ad="shp3")
 
 
+_YUZ = {"tr": "%100", "en": "100%"}  # YENİ-C8: yüzde ekran dilinin yazımıyla
+
+
 def _katalog(dil: str) -> dict:
     js = d.KATALOG.read_text(encoding="utf-8")
     return json.loads(re.search(r"=\s*(\{.*\});?\s*$", js, re.S).group(1))[dil]
@@ -80,7 +83,7 @@ def test_KRITIK_SHP3_guncellemede_ready_ACILDI_demez_KART_denetleniyor_sonra_PEN
     assert not out["basliyor"]["duraklat"] and not out["basliyor"]["iptal"], (
         f"SHP-3: backend başlarken işe yaramayan Duraklat / İptal görünüyor: {out['basliyor']}"
     )
-    assert k["status"] != x["ready"] and k["pct"] != "%100", (
+    assert k["status"] != x["ready"] and k["pct"] != _YUZ[dil], (
         f"SHP-3: backend sağlıklı olunca 'açıldı' + %100 yazıldı (pencere yok): {k}"
     )
     assert k["status"] == x["kartDenetimi"].replace("{{sn}}", "45") and k["belirsiz"], k
@@ -169,7 +172,7 @@ def test_KRITIK_SHP3_normal_BASLAT_ta_da_ready_ACILDI_demez(tmp_path, dil):
     assert out["hazir"]["status"] == x["pencereAciliyor"] and out["hazir"]["pct"] == "" and out["hazir"]["belirsiz"], (
         out["hazir"]
     )
-    assert out["olay"]["status"] == x["ready"] and out["olay"]["pct"] == "%100", out["olay"]
+    assert out["olay"]["status"] == x["ready"] and out["olay"]["pct"] == _YUZ[dil], out["olay"]
     assert out["sonra"]["ekran"] == "s-ready", out["sonra"]
 
 
@@ -211,7 +214,7 @@ def test_SHP3_kaynak_SOZLESMESI_ready_kolu_ACILDI_yazmaz():
     h = d.ham()
     ap = d.fonksiyon(h, "function applyProgress(p)")
     ready = ap[ap.index('case "ready":') : ap.index("break;", ap.index('case "ready":'))]
-    assert "x.ready" not in ready and "%100" not in ready, ready
+    assert "x.ready" not in ready and "%100" not in ready and "fmtPct(100)" not in ready, ready
     assert 'listen("pemf://uygulama-penceresi-yuklendi", () => pencereYuklendiIsle())' in h
     tru = d.fonksiyon(h, "async function tryRuntimeUpdate()")
     assert tru.index("await pencereYuklenmesiniBekle()") < tru.index('notice(t().rtDone)'), (
