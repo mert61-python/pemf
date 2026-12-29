@@ -2171,6 +2171,7 @@ export function AiProPanel({
   const subjectSeen = (ozneVar || catDetected) && !izgaraDogrulanmadi;
   // GK6 B22: karanlıkta başlayan hazırlıkta sunucu önceki hazırlığın yöntemini geri verir; örnek hiç görünmemişse ve uyarı varsa "ölçüldü" denmez.
   const cabinPositionMeasured = !!yontemAktif && (ozneVar || catDetected || !kapiUyari);
+  const showChecks = arastirmaKipi && !detected && !oneriHatasi;
   const checks: PreparationCheck[] = [
     { key: "kamera", state: overlayB64 ? "done" : "pending", label: overlayB64 ? t("ai.pro.hazirlikDurumu.kameraAcik") : t("ai.pro.hazirlikDurumu.kameraAciliyor") },
     // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "ölçüldü" DENMEZ — konum yöntemi bilinse de kullanılamıyor
@@ -2178,7 +2179,8 @@ export function AiProPanel({
       ? { key: "konum", state: "blocked", label: t("ai.pro.hazirlikDurumu.konumDogrulanamadi") }
       : cabinPositionMeasured
         ? { key: "konum", state: "done", label: t("ai.pro.hazirlikDurumu.konumOlculdu") }
-        : { key: "konum", state: "pending", label: t("ai.pro.hazirlikDurumu.konumOlculuyor") },
+        // GK6 B23: konum örnek üstünden ölçülür; örnek yokken satır "ölçülüyor"da kalmaz, eksiği söyler
+        : { key: "konum", state: "pending", label: subjectSeen ? t("ai.pro.hazirlikDurumu.konumOlculuyor") : t("ai.pro.hazirlikDurumu.konumBekliyor", { ozne: modelProf.ozne }) },
     // DA-12 (INC-M-3 (3)): plaka görünse de ızgarası doğrulanmadıysa "görünüyor" DENMEZ — kapı metni "Plaka doğrulanmadı" diyor
     subjectBlocked
       ? { key: "ozne", state: "blocked", label: t("ai.pro.hazirlikDurumu.ozneDogrulanamadi", { ozne: modelProf.ozneBaslik }) }
@@ -2325,10 +2327,10 @@ export function AiProPanel({
         <LoaderCircle color={colors.accent} size={s.icon.width} />
         <View style={s.progressText}>
           <Text style={s.progressTitle}>{t("ai.pro.dugme.hazirlaniyor")}</Text>
-          <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text>
+          {showChecks && !subjectSeen ? null : <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text>}
         </View>
       </View>
-      {arastirmaKipi && !detected && !oneriHatasi ? <PreparationChecks items={checks} testID="aipro-hazirlik-ilerleme" /> : null}
+      {showChecks ? <PreparationChecks items={checks} testID="aipro-hazirlik-ilerleme" /> : null}
       {modelButton ? <ModelChoiceCards {...modelProps} onSec={chooseModel} compact /> : null}
       {settingsOpen ? (
         settings

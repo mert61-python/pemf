@@ -87,10 +87,28 @@ it("KRİTİK GEÇ GELEN VERİ: plaka uyarısı sonradan gelince yalnız plaka sa
   expect(satirlar()).toEqual(temiz);
 });
 
-it("plaka uyarısı varken konum yöntemi henüz bilinmiyorsa konum satırı ölçülüyor der", async () => {
+/** Hazırlık başlığının altındaki "Konum ölçülüyor". */
+const olculuyorDiyor = () => screen.queryByText("Konum ölçülüyor") !== null;
+
+it("KRİTİK GEÇ GELEN VERİ (B23): plaka yokken konum 'ölçülüyor'da kalmaz, plakayı beklediğini söyler; plaka gelince ölçülür, sonra ölçüldü", async () => {
+  await hazirlik("petri");
+  await durum({ method: "", subjectDetected: false });
+  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu, petri plakası görününce ölçülür", "pending: Petri plakası aranıyor"]);
+  expect(olculuyorDiyor()).toBe(false);
+  await act(async () => { await i18n.changeLanguage("en"); });
+  expect(satirlar()[1]).toBe("pending: The cabin position is measured once the well plate is visible");
+  await act(async () => { await i18n.changeLanguage("tr"); });
+  await durum({ subjectDetected: true });
+  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu ölçülüyor", "done: Petri plakası görünüyor"]);
+  expect(olculuyorDiyor()).toBe(true);
+  await durum({ method: "sabit_duzlem" });
+  expect(satirlar()[1]).toBe("done: Kabin konumu ölçüldü");
+});
+
+it("plaka uyarısı varken konum yöntemi henüz bilinmiyorsa konum satırı plakayı beklediğini söyler", async () => {
   await hazirlik("petri");
   await durum({ kapiUyari: PLAKA_YOK, method: "", subjectDetected: false });
-  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu ölçülüyor", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar()).toEqual(["done: Kamera açık", "pending: Kabin konumu, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
 });
 
 it("KRİTİK SIRA (B22): karanlıkta başlatılan ikinci hazırlık önceki hazırlığın konumunu 'ölçüldü' diye yazmaz; plaka görününce yazar", async () => {
@@ -101,7 +119,7 @@ it("KRİTİK SIRA (B22): karanlıkta başlatılan ikinci hazırlık önceki haz�
   await durum({ hazirlikActive: false, method: "", subjectDetected: false });
   await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
   await durum({ hazirlikActive: true, method: "sabit_duzlem", kapiUyari: "Görüntü çok karanlık." });
-  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu ölçülüyor", "blocked: Petri plakası doğrulanamadı"]);
+  expect(satirlar().slice(1)).toEqual(["pending: Kabin konumu, petri plakası görününce ölçülür", "blocked: Petri plakası doğrulanamadı"]);
   await durum({ kapiUyari: "", subjectDetected: true });
   expect(satirlar().slice(1)).toEqual(["done: Kabin konumu ölçüldü", "done: Petri plakası görünüyor"]);
 });

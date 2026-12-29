@@ -1422,6 +1422,7 @@
       "bobinNotu": "Bobinler çalışmıyor. Öneri hazır olunca onayınız istenir.",
       "kameraAcik": "Kamera açık",
       "kameraAciliyor": "Kamera açılıyor",
+      "konumBekliyor": "Kabin konumu, {{ozne}} görününce ölçülür",
       "konumDogrulanamadi": "Kabin konumu doğrulanamadı",
       "konumOlculdu": "Kabin konumu ölçüldü",
       "konumOlculuyor": "Kabin konumu ölçülüyor",
