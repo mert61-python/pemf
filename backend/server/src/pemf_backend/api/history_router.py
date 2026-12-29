@@ -15,7 +15,7 @@ from starlette.background import BackgroundTask
 from pemf_backend.api.settings_router import rapor_kurum_alani
 from pemf_backend.cabin.cabin_sensor import kabin_sensoru_kanali_mi
 from pemf_backend.cabin.sensor_pos import SensorKonumuGovde
-from pemf_backend.common import export_format
+from pemf_backend.common import export_format, removed_value
 from pemf_backend.common import translate as ceviri
 from pemf_backend.common.path_utils import get_app_data_directory
 from pemf_backend.common.user_errors import http_error
@@ -425,7 +425,7 @@ def export_csv(
             writer.writerow(
                 [
                     s.get("id", ""),
-                    _csv_safe(s.get("patient_name", "")),
+                    _csv_safe(removed_value.name_text(s.get("patient_name", ""))),
                     _csv_safe(hedef_etiketi(s.get("target_condition", ""))),
                     _csv_safe(mod_etiketi(s.get("treatment_mode", ""))),
                     _sure_hucresi(s),
@@ -438,7 +438,7 @@ def export_csv(
                     _csv_safe(
                         durum_etiketi(s.get("session_status", ""), s.get("durdurma_nedeni"), s.get("kapanis_nedeni"))
                     ),  # YS2 a · KP14
-                    _csv_safe(s.get("patient_notes", "")),
+                    _csv_safe(removed_value.note_text(s.get("patient_notes", ""))),
                     writer.number(_dutyler.get(s.get("id"), "")),
                     surus_amaci_etiketi(s.get("odak_amac")),
                 ]

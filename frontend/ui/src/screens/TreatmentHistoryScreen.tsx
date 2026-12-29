@@ -49,6 +49,7 @@ import {
   baskaHekimSilmeMetni, inScope, kimlikIstemi, kimlikIstemiMetni, silinebilir, silinmeyecekNotu, silmeKimlikIstemiMetni,
 } from "@/utils/patientScope";
 import { profilSozlugu } from "@/utils/profileTerms";
+import { nameText, noteText, valueOr } from "@/utils/removedValue";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { mergeSessions, seansHastaEslesmesi } from "@/utils/sessionPatient";
 import { seansSureMetni, seansTarihi, statusEtiketi, zamanGirdisi, type SeansZamani } from "@/utils/sessionRow";
@@ -309,7 +310,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
     return true;
   });
   // BG13: önce tam eşleşenler, altında yalnız harfleri benzeyenler. PDF / Excel / seçim ekranda GÖRÜNENİ (ikisini de) kapsar.
-  const { exact, similar } = splitBySearch(visible, searchQuery, (x) => [x.patient_name, x.patient_notes, ...searchableDates(x.session_date)]);
+  const { exact, similar } = splitBySearch(visible, searchQuery, (x) => [nameText(t, x.patient_name), noteText(t, x.patient_notes), ...searchableDates(x.session_date)]);
   const filteredSessions = [...exact, ...similar];
   // GEÇ GELEN VERİ: yazılan metnin sunucu yanıtı henüz gelmedi → sayı da "eşleşme yok" da yazılmaz.
   const text = searchQuery.trim().slice(0, SEARCH_MAX);
@@ -448,12 +449,12 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   };
 
   const seansPdf = (session: any) =>
-    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${session.patient_name || "hasta"}_${session.id}.pdf`);
+    indir(withReportClinic(`${serviceConfig.apiBaseUrl}/history/export_pdf?session_ids=${session.id}`, clinic), `PEMF_Rapor_${valueOr(session.patient_name, "hasta")}_${session.id}.pdf`);
 
   const seansiSil = async (session: any) => {
     const engel = silmeEngeli(session);
     if (engel) { showToast(engel, "error"); return; } // D2.72 · Y92
-    const kayit = [session.patient_name || SK.sahipsizKayit, sahipYazisi(t, session.patient_owner, userMode), seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
+    const kayit = [nameText(t, session.patient_name) || SK.sahipsizKayit, sahipYazisi(t, session.patient_owner, userMode), seansTarihi(session)].filter(Boolean).join(" · "); // BG12: hangi seansın silineceği yazar
     const ok = await platformConfirm(t("seans.gecmis.kaydiSilBaslik"), t("seans.gecmis.kaydiSilSorusu", { kayit }), t("ortak.sil"), { tehlikeli: true });
     if (!ok) return;
     // ⚠️ D2.43 (B-2.7): olmayan seansın silinmesi artık 404 (eskiden 'success'). "Zaten silinmiş" bir HATA değildir —
@@ -551,7 +552,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   ) : null;
   const sagSutun = !yanda ? undefined : secim.secimModu ? (
     <SelectionPanel
-      items={seciliSeanslar.map((x) => ({ key: String(x.id), title: x.patient_name || SK.sahipsizKayit, subtitle: seansTarihi(x) }))}
+      items={seciliSeanslar.map((x) => ({ key: String(x.id), title: nameText(t, x.patient_name) || SK.sahipsizKayit, subtitle: seansTarihi(x) }))}
       seciliSayi={secim.seciliSayi}
       onSil={secilenleriSil}
       siliniyor={siliniyor}

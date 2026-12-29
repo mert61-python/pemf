@@ -849,6 +849,7 @@
     "yakmaEngeli": "STM32 firmware'i YAZILIYOR (donanım güncellemesi) — bitene kadar bobin başlatılamaz; ACİL DURDUR çalışır."
   },
   "gecmis": {
+    "adSilindi": "Ad silindi",
     "alanNotu": {
       "duzeltildi": "düzeltildi (÷5, yaklaşık — tezgâhta 4–5× ölçüldü)"
     },
@@ -924,6 +925,7 @@
       "notDuzenle": "Operatör seçin — seans notunu düzenlemek için önce üst bardan hangi hekim olduğunuzu seçin.",
       "sensorKonumu": "Operatör seçin — sensör konumunu girmek için önce üst bardan hangi hekim olduğunuzu seçin."
     },
+    "notSilindi": "Not silindi",
     "pemfVetKlasoru": {
       "acilamadi": "PEMF Vet klasörü açılamadı ({{yol}}) — klasörü dosya gezgininde elle açın."
     },

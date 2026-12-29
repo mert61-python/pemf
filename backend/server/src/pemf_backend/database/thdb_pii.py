@@ -27,6 +27,8 @@ import os
 from datetime import datetime, timedelta
 from typing import Dict, Optional
 
+from pemf_backend.common import removed_value
+
 
 class PiiKarisimi:
     #: DS-10 (Y549, sahip): seans kayıtlarındaki adların saklama süresi SABİT 5 yıl (gün) — hasta anonimleştirme eşiğiyle
@@ -34,7 +36,7 @@ class PiiKarisimi:
     PII_SAKLAMA_GUN = 1825
 
     #: PII TAŞIMAYAN değerler (maskeli ya da anonimleşmiş) — maskelenecek sayılmaz, yeniden yazılmaz (D2.58).
-    _PII_SIZ_DEGERLER = ("[REDACTED]", "[ANONIM]")
+    _PII_SIZ_DEGERLER = removed_value.MARKS
 
     @classmethod
     def _maskelenecek_mi_sql(cls, sutun: str) -> str:

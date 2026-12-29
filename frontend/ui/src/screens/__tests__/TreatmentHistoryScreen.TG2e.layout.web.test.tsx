@@ -160,3 +160,20 @@ it("bilgisayarda bölüm sekmeleri kapsam sekmelerinin solunda, aynı satırda",
   expect(byId("sections")!.parentElement).toBe(byId("gecmis-kapsam-mine")!.closest('[role="tablist"]')!.parentElement);
   expect(byId("gecmis-suzgec")).toBeNull();
 });
+
+it("KRİTİK: adı silinmiş eski seansta silme sorusu, silinecekler, arama ve dosya adı ham işareti yazmaz", async () => {
+  rows = [row(9, "[REDACTED]", { patient_owner: "[REDACTED]", patient_notes: "[REDACTED]" }), row(8, "Pamuk")];
+  const name = T("hasta.kart.adSilindi");
+  await open();
+  await s.testIdTikla("gecmis-ozet-pdf");
+  expect(mockDownload.mock.lastCall![1]).toBe("PEMF_Rapor_hasta_9.pdf");
+  await s.testIdTikla("gecmis-diger-9");
+  await s.testIdTikla("gecmis-sil-9");
+  expect(mockConfirm.mock.lastCall![1]).toBe(T("seans.gecmis.kaydiSilSorusu", { kayit: `${name} · 26.12.2026 16:40` }));
+  await s.yaz(T("seans.gecmis.araPlaceholder"), "ad silindi");
+  expect([byId("gecmis-ac-9") !== null, byId("gecmis-ac-8")]).toEqual([true, null]);
+  await s.testIdTikla("gecmis-secim-kipi");
+  await s.testIdTikla("gecmis-secim-9");
+  expect(side()).toContain(name);
+  expect(document.body.innerHTML).not.toContain("[REDACTED]");
+});

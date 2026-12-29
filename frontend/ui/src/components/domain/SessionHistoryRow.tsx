@@ -21,6 +21,7 @@ import { colors } from "@/theme/tokens";
 import { gecmisBaslatmaTuruOku, type GecmisBaslatmaTuru } from "@/types/domain";
 import { sahipYazisi } from "@/utils/patientIdentity";
 import { profilSozlugu } from "@/utils/profileTerms";
+import { nameText, noteText } from "@/utils/removedValue";
 import { surusAmaciEtiketi } from "@/utils/sessionValueTag";
 import { bobinAraligiMetni, seansDegerOzeti, seansSureMetni, seansTarihi, zamanGirdisi } from "@/utils/sessionRow";
 import { saatMetni, tarihMetni } from "@/utils/dateFormat";
@@ -47,7 +48,7 @@ export function useSessionTexts(session: any) {
   const purpose = surusAmaciEtiketi(t, session.odak_amac);
   return {
     /** ODD B-4: adı olmayan kayıt araştırmada "Sahipsiz örnek". */
-    name: (session.patient_name || profilSozlugu({ researcher: !!isResearcher }).sahipsizKayit) as string,
+    name: nameText(t, session.patient_name) || profilSozlugu({ researcher: !!isResearcher }).sahipsizKayit,
     /** BG2: aynı adlı iki hayvan sahibiyle ayrılır (sunucu verirse). */
     owner: sahipYazisi(t, session.patient_owner, userMode),
     clock: start === "" ? "" : saatMetni(start),
@@ -59,7 +60,7 @@ export function useSessionTexts(session: any) {
     values: seansDegerOzeti(t, session),
     purpose: purpose ? t("ai.pro.onay.odak.amacSatiri", { amac: purpose }) : "",
     duration: seansSureMetni(t, session) ?? "",
-    note: typeof session.patient_notes === "string" ? (session.patient_notes as string).trim() : "",
+    note: noteText(t, session.patient_notes),
   };
 }
 

@@ -51,6 +51,7 @@ import {
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
 import { profilSozlugu } from "@/utils/profileTerms";
+import { nameText, valueOr } from "@/utils/removedValue";
 import { reportClinic, withReportClinic } from "@/utils/reportIdentity";
 import { searchableDates, splitBySearch } from "@/utils/searchTier";
 import { kapsamda, kayitHastaAnahtari } from "@/utils/lastResult";
@@ -164,7 +165,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
       await platformConfirm(i18n.t("ai.gecmis.silinemez"), yalnizKendiSilmeMetni(clinic));
       return;
     }
-    const kayit = [recordModule(hedef), hedef.patient_name, recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
+    const kayit = [recordModule(hedef), nameText(t, hedef.patient_name), recordDateTime(hedef.created_at)].filter(Boolean).join(" · ");
     const onay = await platformConfirm(i18n.t("ai.gecmis.kaydiSilBaslik"), i18n.t("ai.gecmis.kaydiSilGovde", { kayit }), i18n.t("ortak.sil"), { tehlikeli: true });
     if (!onay) return;
     setSilinen(id);
@@ -312,7 +313,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     for (const it of items) {
       if (!it.patient_name || !kapsamda(it, etkinScope, myEmail)) continue;
       const anahtar = kayitHastaAnahtari(it);
-      if (anahtar && !anahtarlar.has(anahtar)) anahtarlar.set(anahtar, { ad: it.patient_name, kimlik: it.patient_uuid || "" });
+      if (anahtar && !anahtarlar.has(anahtar)) anahtarlar.set(anahtar, { ad: nameText(t, it.patient_name), kimlik: it.patient_uuid || "" });
     }
     const adSayisi = new Map<string, number>();
     for (const { ad } of anahtarlar.values()) adSayisi.set(ad, (adSayisi.get(ad) || 0) + 1);
@@ -350,10 +351,10 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   const arama = evSahibi ? "" : query.trim();
   const { exact, similar } = useMemo(
     () => splitBySearch(scoped, arama, (it) => [
-      it.patient_name, recordModule(it), recordSummary(it), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
+      nameText(t, it.patient_name), recordModule(it), recordSummary(it), it.review_note, reviewEtiketi(it.review_status ?? ""), hekimAdi(it.operator_email),
       ...searchableDates(String(it.created_at ?? "")), recordDateTime(it.created_at),
     ]),
-    [scoped, arama, hekimAdi],
+    [scoped, arama, hekimAdi, t],
   );
   const shown = useMemo(() => [...exact, ...similar], [exact, similar]);
 
@@ -453,7 +454,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
     setExpanded(it.id); // satırdaki PDF düğmesi de kaydı açar: kaydedilince "Klasörü aç" ayrıntıda durur
     void downloadFileWithAuth(
       withReportClinic(`${serviceConfig.apiBaseUrl}/ai/log/${it.id}/pdf`, reportClinic(userMode, session?.profile)), // DS-07
-      `PEMF_AI_${it.patient_name || "analiz"}_${it.id}.pdf`,
+      `PEMF_AI_${valueOr(it.patient_name, "analiz")}_${it.id}.pdf`,
       // ⚠️ `emitToast` (köprü) kullanılır, `useToast` DEĞİL: bu ekran sağlayıcısız da kuruluyor ve `useToast` sağlayıcı yokken FIRLATIYOR.
       (m, tur) => { emitToast(m, tur); },
       // UX-051: bilgisayarda ileti başka profilin ekranını ANMAZ + ayrıntıda [Klasörü aç] (telefonda paylaş penceresi AYNEN).
@@ -592,7 +593,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   ) : null;
   const sagSutun = !beside ? undefined : secim.secimModu ? (
     <SelectionPanel
-      items={shown.filter((x) => secim.secilimi(x.id)).map((x) => ({ key: String(x.id), title: recordModule(x), subtitle: [x.patient_name, recordDateTime(x.created_at)].filter(Boolean).join(" · ") }))}
+      items={shown.filter((x) => secim.secilimi(x.id)).map((x) => ({ key: String(x.id), title: recordModule(x), subtitle: [nameText(t, x.patient_name), recordDateTime(x.created_at)].filter(Boolean).join(" · ") }))}
       seciliSayi={secim.seciliSayi}
       onSil={() => void secilenleriSil()}
       siliniyor={topluSiliniyor}

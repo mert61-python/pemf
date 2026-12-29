@@ -34,6 +34,7 @@ from typing import Any
 
 from pemf_backend.ai import ai_gate_text
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.removed_value import name_text
 from pemf_backend.database.profile import ARASTIRMA, EV_SAHIBI, ai_kaydi_profili
 
 #: Rapora ALINMAYACAK alanlar (ad parçası) — base64 görseller ve görsel türevleri. ⚠️ Değer bazlı değil AD bazlı eleme.
@@ -630,7 +631,7 @@ def analiz_pdf_ogeleri(kayit: dict) -> list[dict]:
     profil = ai_kaydi_profili(kayit.get("mode"), kayit.get("module_id"))
     arastirma = profil == ARASTIRMA
     ad_etiketi = {ARASTIRMA: ceviri.t("ai.rapor.ornek"), EV_SAHIBI: ceviri.t("ai.rapor.hayvan")}
-    ekle(ad_etiketi.get(profil, ceviri.t("ai.rapor.hasta")), kayit.get("patient_name"))  # BG62 / BG43
+    ekle(ad_etiketi.get(profil, ceviri.t("ai.rapor.hasta")), name_text(kayit.get("patient_name")))  # BG62 / BG43
     tarih = _tarih(kayit.get("created_at"))
     if tarih != "—":
         ogeler.append({"etiket": ceviri.t("ai.rapor.analizTarihi"), "aciklama": tarih})

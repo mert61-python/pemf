@@ -24,6 +24,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { AiHistoryScreen } from "@/screens/AiHistoryScreen";
+import { platformConfirm } from "@/services/apiClient";
 import { serviceConfig } from "@/services/config";
 import { setToastHandler } from "@/services/toastBridge";
 import { profilSozlugu } from "@/utils/profileTerms";
@@ -84,4 +85,19 @@ it("KRİTİK: 'Paylaş' kaydın PDF'ini kimliğiyle ister; indiricinin bildirimi
   expect(ad).toBe("PEMF_AI_Mia_7.pdf");
   bildir("PDF kaydedildi", "success");
   expect(bildirimler).toEqual([["PDF kaydedildi", "success"]]);
+});
+
+it("KRİTİK: adı silinmiş kayıtta süzgeç, dosya adı, silme sorusu ve silinecekler ham işareti yazmaz", async () => {
+  const name = T("hasta.kart.adSilindi");
+  const u = await ekran([kayit(7, { patient_name: "[ANONIM]", patient_uuid: "u-7", result_summary: "silinmis-7" }), kayit(8, { patient_name: "Boncuk", result_summary: "boncuk-8" })]);
+  await act(async () => { fireEvent.press(u.getByTestId("ai-suzgec")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(filtre(name))); });
+  expect([u.queryByText("silinmis-7") !== null, u.queryByText("boncuk-8")]).toEqual([true, null]);
+  if (!u.queryByTestId("ai-paylas-7")) await act(async () => { fireEvent.press(u.getByText("silinmis-7")); });
+  await act(async () => { fireEvent.press(u.getByTestId("ai-paylas-7")); });
+  expect(mockIndir.mock.lastCall![1]).toBe("PEMF_AI_analiz_7.pdf");
+  await act(async () => { fireEvent.press(u.getByTestId("ai-diger-7")); });
+  await act(async () => { fireEvent.press(u.getByLabelText(T("ai.gecmis.kaydiSilEtiketi", { ad: "Ağrı Analizi (FGS)" }))); });
+  const asked = JSON.stringify(jest.mocked(platformConfirm).mock.lastCall);
+  expect([asked.includes(name), asked.includes("[ANONIM]"), JSON.stringify(u.toJSON()).includes("[ANONIM]")]).toEqual([true, false, false]);
 });

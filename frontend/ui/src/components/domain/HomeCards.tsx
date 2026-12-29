@@ -25,6 +25,7 @@ import { emitToast } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { listeDurumu, type GorunenListe, type ListeDurumu } from "@/utils/homeView";
+import { nameText } from "@/utils/removedValue";
 import { shortDateTime } from "@/utils/shortDateTime";
 import { speciesLabel } from "@/utils/species";
 import { modEtiketi } from "@/utils/sessionValueTag";
@@ -205,7 +206,7 @@ export function SonDeneylerKarti({
           {durum.liste.map((x, i) => (
             <ListRow
               key={x.id ?? i}
-              title={x.patient_name || t("ana.sonDeneyler.ornekYok")}
+              title={nameText(t, x.patient_name) || t("ana.sonDeneyler.ornekYok")}
               subtitle={[modEtiketi(t, x.treatment_mode || "") || "—", sure(x)].filter(Boolean).join(" · ")}
               icon={d.phone ? undefined : <SampleIcon hint={`${x.treatment_mode ?? ""} ${x.patient_name ?? ""}`} />}
               meta={<Text style={s.date}>{seansZamani(x)}</Text>}
@@ -264,7 +265,7 @@ export function SonAnalizlerKarti({
       ) : (
         <List>
           {durum.liste.map((a, i) => {
-            const ornek = a.patient_name || t("ana.sonDeneyler.ornekYok");
+            const ornek = nameText(t, a.patient_name) || t("ana.sonDeneyler.ornekYok");
             const modul = analizModulAdi(t, a);
             return (
               <ListRow

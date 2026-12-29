@@ -849,6 +849,7 @@
     "yakmaEngeli": "The STM32 firmware is being WRITTEN (hardware update) — coils cannot be started until it finishes; EMERGENCY STOP works."
   },
   "gecmis": {
+    "adSilindi": "Name removed",
     "alanNotu": {
       "duzeltildi": "corrected (÷5, approximate — measured as 4–5× on the bench)"
     },
@@ -924,6 +925,7 @@
       "notDuzenle": "Select an operator — to edit the session note, first choose which veterinarian you are from the top bar.",
       "sensorKonumu": "Select an operator — to enter the sensor position, first choose which veterinarian you are from the top bar."
     },
+    "notSilindi": "Note removed",
     "pemfVetKlasoru": {
       "acilamadi": "Could not open the PEMF Vet folder ({{yol}}) — open it manually in File Explorer."
     },

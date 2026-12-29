@@ -6,7 +6,7 @@ hücreye yığıyordu. Kural: rapor dili TR → ayraç ";" ve ondalık virgül, 
 görünce BOM'u yok sayıp Türkçe harfleri bozuyor.
 BG21: dosya adı kimin, hangi günün dosyası olduğunu söyler ("PEMF_Rapor_Boncuk_2026-12-28.pdf").
 
-⚠️ YAPRAK MODÜL: yalnız stdlib + `common.ceviri`."""
+⚠️ YAPRAK MODÜL: yalnız stdlib + `common.translate` + `common.removed_value`."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from datetime import date, datetime
 from urllib.parse import quote
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.removed_value import is_removed
 
 #: Dosya adına giren hasta / örnek adının azami uzunluğu.
 NAME_LIMIT = 40
@@ -65,7 +66,7 @@ def file_name(kind: str, extension: str, *, names=(), count: int | None = None, 
     """BG21: "<tür>_<hasta>[_<n>_seans]_<tarih>[_<no>].<uzantı>". `kind`: `gecmis.dosyaAdi.<kind>` anahtarı. `names`: dosyadaki kayıtların
     adları — hepsi AYNI ad ise ada yazılır, karışıksa (ya da ad yoksa) yazılmaz. `count` 1'den büyükse kaç seans olduğu da yazılır."""
     parts = [ceviri.t(f"gecmis.dosyaAdi.{kind}")]
-    different = {_name_part(n) for n in names}
+    different = {"" if is_removed(n) else _name_part(n) for n in names}
     if len(different) == 1:
         parts.append(different.pop())
     if count is not None and count > 1:

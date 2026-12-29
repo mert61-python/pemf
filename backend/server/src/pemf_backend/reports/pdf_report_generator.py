@@ -48,6 +48,7 @@ except ImportError:
 
 
 from pemf_backend.common import translate as ceviri
+from pemf_backend.common.removed_value import is_removed, name_text, note_text
 from pemf_backend.common.user_errors import AmbiguousPatient
 from pemf_backend.database import patient_identity
 from pemf_backend.database import profile as profil
@@ -241,7 +242,7 @@ def _hasta_degeri(parameters: dict, hasta: dict, alan: str):
     v = (parameters.get(_HASTA_PARAMETRESI[alan]) or {}).get('value')
     if _bos_mu(v):
         v = hasta.get(alan)
-    return None if _bos_mu(v) else v
+    return None if _bos_mu(v) else name_text(v)
 
 
 def _arastirma_kaydi_mi(session: dict, hasta: dict) -> bool:
@@ -269,7 +270,7 @@ def _seansi_yuruten_hekim(session: dict) -> str | None:
     diye yazılmaz (satır hasta kaydının veteriner iletişimine düşer)."""
     if profil.seans_profili(session.get("profil"), session.get("treatment_mode")) == profil.EV_SAHIBI:
         return None
-    return session.get("operator_name")
+    return name_text(session.get("operator_name"))
 
 
 def _yazili_profilli(session: dict, details) -> dict:
@@ -919,7 +920,7 @@ class PDFReportGenerator:
         story.append(session_table)
 
         # Hasta notları (varsa) — INC-E-36 (R4a-12 MET-1): araştırma kaydında "Örnek Notları:" (tablo gibi).
-        patient_notes = session.get('patient_notes', '')
+        patient_notes = note_text(session.get('patient_notes', ''))
         if patient_notes:
             story.append(Spacer(1, 10))
             notlar = _kitle_metni(
@@ -1108,7 +1109,9 @@ class PDFReportGenerator:
             patient_surname = (
                 parameters.get('patient_surname', {}).get('value', '') or session.get('patient_surname') or ''
             )
-            patient_full_name = f"{patient_name} {patient_surname}".strip()
+            if is_removed(patient_surname):  # ikisi birlikte silinir: söz bir kez yazar
+                patient_surname = ''
+            patient_full_name = f"{name_text(patient_name)} {patient_surname}".strip()
             # TE-7: yaş / tür / ırk / ağırlık / sahip — seans parametresi → HASTA KAYDI (kök neden `_hasta_kaydi`te).
             hasta = hasta or {}
             # INC-E-22 (Y639): araştırma ÖRNEĞİ UX-040 etiketleriyle (Örnek adı · Tür / Hücre hattı · Grup); örnek formunda yaş / kilo
@@ -1328,13 +1331,15 @@ class PDFReportGenerator:
             deger = _hasta_degeri(parameters, hasta, alan)
             return bos if deger is None else deger
 
-        ad = parameters.get('patient_name', {}).get('value') or session.get('patient_name') or bos
+        ad = name_text(parameters.get('patient_name', {}).get('value') or session.get('patient_name') or bos)
         ilk = [ceviri.t("pdf.hasta.ilkTedavi"), _tarih_metni(session.get('session_date', ceviri.t("ai.deger.unknown")))]
         kitle = _kitle(_yazili_profilli(session, session_details), hasta)
         arastirma = kitle == profil.ARASTIRMA
         # INC-E-36 (Y682, R4a-12 MET-1): araştırma kaydında bölüm BAŞLIĞI da örnek dilinde — tablo UX-040 etiketlerindeyken başlık
         # "HASTA RAPORU" diyordu (belge kendi içinde çelişiyordu; UX-041: araştırmada tek terim "örnek").
-        ad_buyuk = _esc(str(patient_name or "").upper())  # önce büyüt sonra kaçır: "&amp;" büyütülünce çözülmüyordu
+        ad_buyuk = _esc(
+            name_text(patient_name) if is_removed(patient_name) else str(patient_name or "").upper()
+        )  # önce büyüt sonra kaçır: "&amp;" büyütülünce çözülmüyordu
         baslik = _kitle_metni(
             kitle,
             ceviri.t("pdf.hasta.baslik", ad=ad_buyuk),
@@ -1363,6 +1368,7 @@ class PDFReportGenerator:
         else:
             hayvan = kitle == profil.EV_SAHIBI
             soyadi = parameters.get('patient_surname', {}).get('value') or session.get('patient_surname')
+            soyadi = None if is_removed(soyadi) else soyadi
             patient_info = [[ceviri.t("pdf.hasta.hayvanAdi") if hayvan else ceviri.t("pdf.hasta.adi"), ad]]
             if soyadi or not hayvan:  # hayvan sahibinin formunda soyadı yok → boşsa satır basılmaz
                 patient_info.append(

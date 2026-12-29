@@ -236,3 +236,13 @@ it("liste gelene dek satırların yeri durur; okunamazsa iletideki Yenile yenide
   await s.bosalt(5);
   expect(listed()).toEqual([4, 3, 2]);
 });
+
+it("KRİTİK: adı silinmiş eski kayıtta arama ve silinecekler listesi ham işareti yazmaz", async () => {
+  rows = [row(9, "[ANONIM]"), row(8, "Boncuk")];
+  await open();
+  await s.yaz(profilSozlugu({}).gecmisAraYer, "ad silindi");
+  expect(listed()).toEqual([9]);
+  await s.testIdTikla("ai-secim-kipi");
+  await s.testIdTikla("ai-secim-9");
+  expect([side()?.includes(T("hasta.kart.adSilindi")), document.body.innerHTML.includes("[ANONIM]")]).toEqual([true, false]);
+});

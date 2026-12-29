@@ -16,6 +16,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useAcikForm } from "@/tutorial/openForm";
 import { apiPost } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
+import { valueOr } from "@/utils/removedValue";
 
 export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
   session: any;
@@ -28,7 +29,7 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
   const { showToast } = useToast();
   const s = useDesignStyles(createStyles);
   const x = useSessionTexts(session);
-  const [notes, setNotes] = useState<string>(session.patient_notes || "");
+  const [notes, setNotes] = useState<string>(valueOr(session.patient_notes, ""));
   const [saving, setSaving] = useState(false);
   useAcikForm(true); // DA-34: yazılan not tanıtımla sorulmadan silinmez
   const writer = useRef(identity);

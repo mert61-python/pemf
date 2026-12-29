@@ -2,6 +2,7 @@
 /** "Boncuk · son analiz" yan paneli ve araştırmanın "Son analizler" listesi (tasarım s. 43, 48, 95). Kayıt yoksa hiçbir şey çizilmez. */
 import { StyleSheet, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
 import { List, ListRow } from "@/components/ui/ListRow";
 import { Panel } from "@/components/ui/Panel";
@@ -11,6 +12,7 @@ import { colors } from "@/theme/tokens";
 import { recordSummary } from "@/utils/analysisRecord";
 import type { AnalizKaydi } from "@/utils/lastResult";
 import { tarihMetni, tarihSaatMetni } from "@/utils/dateFormat";
+import { nameText } from "@/utils/removedValue";
 
 export interface ModuleName { label: string; icon: LucideIcon }
 /** Kayıttaki modül kimliği → ekrandaki kısa adı ve simgesi; tanınmayan (eski) modülde kaydın kendi adı kullanılır. */
@@ -38,6 +40,7 @@ export function PatientAnalysesPanel({ title, records, lookup, testID }: { title
 export function RecentAnalysesList({ title, allLabel, onAll, records, lookup, testID }: {
   title: string; allLabel: string; onAll: () => void; records: AnalizKaydi[]; lookup: ModuleLookup; testID?: string;
 }) {
+  const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   if (!records.length) return null;
   return (
@@ -49,7 +52,7 @@ export function RecentAnalysesList({ title, allLabel, onAll, records, lookup, te
             <ListRow
               key={k.id ?? i}
               title={nameOf(k, lookup)}
-              subtitle={[k.patient_name, recordSummary(k)].filter(Boolean).join(" · ")}
+              subtitle={[nameText(t, k.patient_name), recordSummary(k)].filter(Boolean).join(" · ")}
               icon={Icon ? <Icon /> : undefined}
               meta={k.created_at ? <Text style={s.date}>{tarihSaatMetni(k.created_at)}</Text> : undefined}
             />

@@ -82,6 +82,7 @@
     "kaydedilemedi": "Could not save the note",
     "kaydet": "Save",
     "kimlikIstemi": "Select an operator — choose which veterinarian you are to save the session note.",
+    "notSilindi": "Note removed",
     "notlar": "Notes",
     "notlarEtiketi": "Observation notes",
     "reddedildi": "The server rejected the request ({{durum}}). {{gerekce}}\n\nYour note is still here — you can try again.",
@@ -119,6 +120,7 @@
     "sekmeyeGit": "{{ekle}} — go to the {{menu}} screen"
   },
   "kart": {
+    "adSilindi": "Name removed",
     "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Not specified",
     "grup": "Group: {{grup}}",

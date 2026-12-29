@@ -6,6 +6,7 @@
 import type { TFunction } from "i18next";
 import type { SelectedPatient } from "@/context/AppNavContext";
 import type { UserMode } from "@/context/UserModeContext";
+import { isRemoved } from "@/utils/removedValue";
 
 /** `/patients` öğesinin seçime taşınan alanları (sunucu boş alanı "" ya da null verir). */
 export interface HastaKaydi {
@@ -34,12 +35,12 @@ export const secilenHasta = (h: HastaKaydi): SelectedPatient => ({
 /** "Sahip: Ayşe" / araştırmada "Grup: Deney"; ev sahibinde ya da bilinmiyorsa "". */
 export function sahipYazisi(t: TFunction, owner: string | null | undefined, profil: UserMode): string {
   const ad = (owner ?? "").trim();
-  if (!ad || profil === "pet_owner") return "";
+  if (!ad || isRemoved(ad) || profil === "pet_owner") return "";
   return profil === "researcher" ? t("hasta.kart.grup", { grup: ad }) : `${t("hasta.kart.sahip")}${ad}`;
 }
 
 /** Cümle içinde: "Zeytin (Ayşe)" — "… için seans sürüyor". */
 export function adVeSahip(ad: string, owner: string | null | undefined, profil: UserMode): string {
   const sahip = (owner ?? "").trim();
-  return ad && sahip && profil !== "pet_owner" ? `${ad} (${sahip})` : ad;
+  return ad && sahip && !isRemoved(sahip) && profil !== "pet_owner" ? `${ad} (${sahip})` : ad;
 }

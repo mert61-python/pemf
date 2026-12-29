@@ -24,6 +24,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { ownerResult, recordClock, recordDateTime, recordModule, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
+import { nameText } from "@/utils/removedValue";
 
 const ICONS: Record<string, LucideIcon> = {
   landmark: ScanFace, disease: Stethoscope, thermal: Thermometer, reticulocytes: Microscope, cat_sound: AudioLines, cat_organ: Crosshair, segmentation: Scan,
@@ -45,7 +46,7 @@ export function AnalysisMenu({ record, label, deleting, onDelete }: { record: An
         visible={open}
         onClose={() => setOpen(false)}
         anchor={button}
-        title={[recordModule(record), record.patient_name].filter(Boolean).join(" · ")}
+        title={[recordModule(record), nameText(t, record.patient_name)].filter(Boolean).join(" · ")}
         items={[{
           key: "delete", label: deleting ? t("ai.gecmis.siliniyor") : t("ai.gecmis.kaydiSil"), icon: <Trash2 />, danger: true, disabled: deleting, onPress: onDelete,
           accessibilityLabel: t("ai.gecmis.kaydiSilEtiketi", { ad: recordModule(record) }),
@@ -78,7 +79,7 @@ export function AnalysisHistoryRow({ record, owner, checked, expanded, selected 
   const s = useDesignStyles(createStyles);
   const compact = useResponsive().contentWidth < TOOLBAR_COMPACT;
   const module = recordModule(record);
-  const patient = record.patient_name;
+  const patient = nameText(t, record.patient_name);
   const summary = recordSummary(record);
   const clock = recordClock(record.created_at);
   const Icon = (owner && record.module_id === "disease" ? ClipboardList : ICONS[record.module_id]) ?? ScanSearch;

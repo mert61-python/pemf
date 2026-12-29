@@ -29,6 +29,7 @@ import { colors } from "@/theme/tokens";
 import { baslatmaTuruOku } from "@/types/domain";
 import { bobinAyarOzeti, type BobinAyarAraligi } from "@/utils/coilSettingSpan";
 import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
+import { nameText, noteText } from "@/utils/removedValue";
 import { hedefEtiketi, modEtiketi, nedenliDurum, surusAmaciEtiketi } from "@/utils/sessionValueTag";
 import { kisaSeansSaniyesi } from "@/utils/sessionTime";
 import { tarihMetni } from "@/utils/dateFormat";
@@ -169,8 +170,8 @@ export function SessionDetailModal({ visible, sessionId, onClose, adsizAd, bildi
   const current = details?.session != null && String(details.session.id) === String(sessionId) ? details : null;
   const session = current?.session ?? null;
   const samples = current?.sensor_samples ?? [];
-  const name = session ? session.patient_name || adsizAd || t("seans.gecmis.bilinmeyenHasta") : "";
-  const note = session?.patient_notes ?? "";
+  const name = session ? nameText(t, session.patient_name) || adsizAd || t("seans.gecmis.bilinmeyenHasta") : "";
+  const note = noteText(t, session?.patient_notes);
 
   // YS2 b (B6): seansın bobin + konum dilimi tablosu (Y308). Masaüstünde sunucu diske yazar, telefonda paylaşım açılır.
   const csvIndir = () => downloadFileWithAuth(`${serviceConfig.apiBaseUrl}/history/${sessionId}/coil_runs.csv`, `PEMF_Session_${sessionId}_Coils.csv`, bildir);
@@ -250,7 +251,7 @@ function Summary({ session, name, subject, wide }: { session: SessionInfo | null
   // KT1b (Y402): seans hangi Başlat'la başladı; eski / Otomatik / AI Pro kaydında yazılmaz.
   const started = turu === null ? "" : turu === "toplu" ? t("seans.detay.baslatmaToplu") : t("seans.detay.baslatmaBobin");
   const target: Field = [t("ai.pro.adim.hedef"), hedefEtiketi(t, session.target_condition || "") || NONE];
-  const operator: Field = [t("seans.detay.operator"), session.operator_name || NONE];
+  const operator: Field = [t("seans.detay.operator"), nameText(t, session.operator_name) || NONE];
   const status: Field = [t("seans.detay.durum"), statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)];
   // KA KP13: AI Pro seansının sürüş amacı · KT1b: bobin başına ayar aralıkları (PDF ile aynı kaynak); yoksa alan yok.
   const purpose: Field = [t("seans.detay.surusAmaci"), surusAmaciEtiketi(t, session.odak_amac)];
@@ -270,7 +271,7 @@ function Summary({ session, name, subject, wide }: { session: SessionInfo | null
         status,
         purpose,
         range,
-        [t("hasta.gozlem.notlar"), session.patient_notes ?? ""],
+        [t("hasta.gozlem.notlar"), noteText(t, session.patient_notes)],
       ];
   const values = (field: Field, style: object) =>
     field.slice(1).filter(Boolean).map((value, i) => (

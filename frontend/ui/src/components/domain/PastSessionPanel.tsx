@@ -11,6 +11,7 @@ import { ValueRow } from "@/components/ui/ValueRow";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
+import { nameText } from "@/utils/removedValue";
 import { statusEtiketi } from "@/utils/sessionRow";
 
 export interface PastSessionPanelProps {
@@ -33,7 +34,7 @@ export function PastSessionPanel({ session, onNote, onDetails, onPdf, onCsv }: P
     [t("seans.detay.baslatma"), x.kind === "toplu" ? t("seans.detay.baslatmaToplu") : x.kind === "bobin" ? t("seans.detay.baslatmaBobin") : x.start],
     [t("seans.detay.bobinAyari"), x.range],
     [t("seans.detay.surusAmaci"), x.purpose],
-    [t("seans.detay.operator"), String(session.operator_name ?? "").trim()],
+    [t("seans.detay.operator"), nameText(t, session.operator_name)],
     [t("seans.detay.durum"), statusEtiketi(session.session_status, session.durdurma_nedeni, session.kapanis_nedeni)],
   ];
   return (

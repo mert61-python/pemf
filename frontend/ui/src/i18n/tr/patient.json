@@ -82,6 +82,7 @@
     "kaydedilemedi": "Not kaydedilemedi",
     "kaydet": "Kaydet",
     "kimlikIstemi": "Operatör seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin.",
+    "notSilindi": "Not silindi",
     "notlar": "Notlar",
     "notlarEtiketi": "Gözlem notları",
     "reddedildi": "Sunucu isteği reddetti ({{durum}}). {{gerekce}}\n\nNotunuz burada duruyor — tekrar deneyebilirsiniz.",
@@ -119,6 +120,7 @@
     "sekmeyeGit": "{{ekle}} — {{menu}} ekranına git"
   },
   "kart": {
+    "adSilindi": "Ad silindi",
     "agirlikKg": "{{kg}} kg",
     "belirtilmemis": "Belirtilmemiş",
     "grup": "Grup: {{grup}}",

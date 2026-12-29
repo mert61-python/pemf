@@ -22,6 +22,7 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { detailRows, girdiAdi, yuzdeMetni } from "@/utils/aiDetail";
 import { clinicianResult, faceUnverified, ownerResult, recordDateTime, recordModule, recordPain, recordSummary, type AnalysisRecord } from "@/utils/analysisRecord";
+import { nameText } from "@/utils/removedValue";
 
 /** Y122: önceki bir değerlendirme (karar, metin, hekim, zaman) — `GET /api/ai/log/{id}` ayrıntısından. */
 export interface EarlierReview { status: ReviewStatus; note?: string; reviewed_by?: string; reviewed_at?: string }
@@ -107,7 +108,7 @@ export function AnalysisDetail(props: AnalysisDetailProps) {
   }
   return (
     <Panel
-      title={owner ? ownerResult(record) : [module, record.patient_name].filter(Boolean).join(" — ")}
+      title={owner ? ownerResult(record) : [module, nameText(t, record.patient_name)].filter(Boolean).join(" — ")}
       action={more}
       footer={<>{share}{folder}</>}
       testID={`ai-ayrinti-${record.id}`}
@@ -126,7 +127,7 @@ function OwnerBody({ record }: { record: AnalysisRecord }) {
     <>
       {pain ? <ScoreScale value={pain.score} max={10} label={t("ai.gecmis.agriPuani")} /> : null}
       {summary && summary !== ownerResult(record) ? <Text style={s.text}>{summary}</Text> : null}
-      <Text style={s.text}>{[recordModule(record), record.patient_name, recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
+      <Text style={s.text}>{[recordModule(record), nameText(t, record.patient_name), recordDateTime(record.created_at)].filter(Boolean).join(" · ")}</Text>
       {/* ⚠️ INC-D-69 (7) / D1.E09: ev sahibine örtülü yüzde uyarısız "ağrı yok" güvencesi verilmez. */}
       {faceUnverified(record) ? <Text style={s.quiet} testID={`ai-nokta-uyarisi-${record.id}`}>{t("ai.hayvanSahibi.noktaUyarisi")}</Text> : null}
     </>
