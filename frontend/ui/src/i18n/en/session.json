@@ -210,9 +210,11 @@
     "durdurEtiketi": "Stop the session",
     "frekans": "FREQUENCY",
     "gecen": "ELAPSED",
+    "gecenSonBilinen": "ELAPSED · LAST KNOWN",
     "hedef": "Target: {{hedef}}",
     "kalan": "REMAINING",
     "kalanDurdu": "REMAINING · PAUSED",
+    "kalanSonBilinen": "REMAINING · LAST KNOWN",
     "suresiz": "Unlimited",
     "tepe": "PEAK (session)",
     "veriDogrulanmadi": "DATA NOT VERIFIED"

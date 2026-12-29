@@ -14,6 +14,7 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
 import { measureText } from "@/utils/measureText";
+import { STARTING_SECONDS } from "@/utils/sessionFreshness";
 import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
@@ -95,9 +96,6 @@ export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] |
   const enCok = Math.max(...f);
   return enAz === enCok ? measureText(enAz) : `${measureText(enAz)}–${measureText(enCok)}`;
 }
-
-/** Başlatınca kartın ilk ölçümü birkaç saniye sonra gelir; bu süre içinde "VERİ DOĞRULANMADI" yanlış alarmdı (tasarım s. 91). */
-const STARTING_SECONDS = 3;
 
 /** Kabin çizimi ancak bu genişlikte yana sığar: daha darında ACİL DURDUR eski enini koruyamaz. */
 const CABIN_BESIDE_MIN = 940;
@@ -211,7 +209,8 @@ export function SessionProgressCard({
 
         {/* SHP-13 d: satır sarar, süre bloğu daralmaz — "175:17" gibi altı karakterlik süre kesilmez. */}
         <View style={styles.figures}>
-          <Figure label={paused && !stale ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
+          {/* BG79: bayatken süre son doğrulanan değerde durur (`useShownSessionTime`); işleyen süre sanılmasın diye yazar. */}
+          <Figure label={stale ? t("seans.kart.kalanSonBilinen") : paused ? t("seans.kart.kalanDurdu") : t("seans.kart.kalan")}>
             <Text
               style={[styles.remaining, sureStili(indefinite ? "" : remaining), indefinite ? styles.quiet : remainingSec < 60 && styles.lastMinute]}
               {...SURE_METNI}
@@ -219,7 +218,7 @@ export function SessionProgressCard({
               {remaining}
             </Text>
           </Figure>
-          <Figure label={t("seans.kart.gecen")}>
+          <Figure label={stale ? t("seans.kart.gecenSonBilinen") : t("seans.kart.gecen")}>
             <Text style={styles.figure} {...SURE_METNI}>{clockText(elapsedSec)}</Text>
           </Figure>
           <Figure label={t("seans.kart.frekans")}>

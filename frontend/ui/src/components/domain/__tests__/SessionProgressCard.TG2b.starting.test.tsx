@@ -115,5 +115,6 @@ it("AI Pro duraklayınca süre başlığı durduğunu söyler; bağlantı bayats
   expect(u.getByText(label("kalanDurdu"))).toBeTruthy();
   u.rerender(card({ stale: true, awaitingFirstData: false, paused: true }));
   expect(u.queryByText(label("kalanDurdu"))).toBeNull();
-  expect(u.getByText(label("kalan"))).toBeTruthy();
+  expect(u.getByText(label("kalanSonBilinen"))).toBeTruthy(); // BG79: bayatken süre son doğrulanan değerde durur
+  expect(u.getByText(label("gecenSonBilinen"))).toBeTruthy();
 });

@@ -35,7 +35,7 @@ import { QuickPatient } from "@/components/domain/QuickPatient";
 import type { ActiveTreatment, BaslatmaTuru } from "@/types/domain";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useSessionAdoption } from "@/hooks/useSessionAdoption";
-import { useSessionClock } from "@/hooks/useSessionClock";
+import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -160,10 +160,6 @@ export function ControlScreen() {
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
     dbSessionId, seansNesli, benimse,
   } = useSessionControl();
-  // Üst çubuktaki süreyle aynı saat; canlı durum doğrulanamıyorsa kancanın kendi sayacı.
-  const clock = useSessionClock();
-  const shownElapsed = clock?.elapsedSec ?? elapsedSec;
-  const shownRemaining = clock ? (clock.remainingSec ?? 0) : remainingSec;
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
@@ -515,6 +511,9 @@ export function ControlScreen() {
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
   const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
+  // Üst çubuktaki süreyle aynı saat; doğrulanamıyorken son doğrulanan değerde durur (BG79).
+  const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
+  const time = useShownSessionTime({ active: isActive, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec });
   // DA-05: bağlantı yokken ad da bayattır (o arada başka hayvanın seansı başlamış olabilir) → ad yazılmaz.
   const suruyorMetni = seansBayat
     ? (seansHastaAdi && !baglantiYok ? t("kontrol.ekran.seansSuruyorBayat", { ad: seansHastaGorunen }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
@@ -893,7 +892,7 @@ export function ControlScreen() {
   type EndedSess = ObsSess & { tamam: boolean; gecenSn: number };
   /** Süren seansın son görülen geçen / kalan süresi — bitince sayaç sıfırlanır, satır ne kadar sürdüğünü buradan yazar. */
   const sonSureRef = useRef({ gecenSn: 0, kalanSn: 0 });
-  if (isActive) sonSureRef.current = { gecenSn: shownElapsed, kalanSn: shownRemaining };
+  if (isActive) sonSureRef.current = { gecenSn: time.current.elapsedSec, kalanSn: time.current.remainingSec };
   const [obsSession, setObsSession] = useState<EndedSess | null>(null);
   // UX-001 (+087, LISTE-243-TAMAM §1-5): not penceresi kendiliğinden AÇILMAZ — seans kartının yerinde isteğe bağlı TEK SATIR, dokununca
   // pencere. Açılan pencere YALNIZ o seansın (kimlik eşitliği): yeni seans biterse satır yeniden sorar, eski "açık" bilgisi taşınmaz.
@@ -1425,11 +1424,11 @@ export function ControlScreen() {
           content: cabinContent(t, arastirma, snapshot.patient?.species ?? selectedPatient?.species, treatment?.mode),
         }}
         mode={treatment?.mode ?? "Sistem Hazır"}
-        elapsedSec={shownElapsed}
-        remainingSec={shownRemaining}
-        paused={clock?.ticking === false}
+        elapsedSec={time.elapsedSec}
+        remainingSec={time.remainingSec}
+        paused={time.paused}
         // INC-A-34 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresiz / kapalıyken kaydın değeri.
-        durationSec={isActive && kayitToplamSn > 0 ? shownElapsed + shownRemaining : kayitToplamSn}
+        durationSec={isActive && kayitToplamSn > 0 ? time.elapsedSec + time.remainingSec : kayitToplamSn}
         frequencyHz={treatment?.frequencyHz ?? 0}
         intensityMt={treatment?.intensityMt ?? 0}
         // D1.89 · İG-6.11 (b): ölçülen yoğunluk/tepe ve AI Pro duty temsili WS `activeTreatment`ten gelir — yerel kopya
@@ -1453,7 +1452,7 @@ export function ControlScreen() {
         // INC-A-34 (VG-1): soket kopunca / eşleşme düşünce (SHP-6 canlı durumu boşaltır, `telemetryStale` de false olur) kart BAYAT — nabız
         // atan "AKTİF SEANS" kalmaz (UX-101). Kart ve ACİL DURDUR'u yerinde kalır (durdurma erişimi azaltılmaz).
         stale={seansBayat}
-        awaitingFirstData={wsConnected && !sessionUnverified(snapshot, haveRealData)}
+        awaitingFirstData={awaitingFirstData && !time.frozen}
         acilDurdurRef={kartAcilDurdurRef}
       />
       </View>

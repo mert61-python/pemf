@@ -210,9 +210,11 @@
     "durdurEtiketi": "Seansı durdur",
     "frekans": "FREKANS",
     "gecen": "GEÇEN",
+    "gecenSonBilinen": "GEÇEN · SON BİLİNEN",
     "hedef": "Hedef: {{hedef}}",
     "kalan": "KALAN",
     "kalanDurdu": "KALAN · SÜRE DURDU",
+    "kalanSonBilinen": "KALAN · SON BİLİNEN",
     "suresiz": "Süresiz",
     "tepe": "TEPE (seans)",
     "veriDogrulanmadi": "VERİ DOĞRULANMADI"

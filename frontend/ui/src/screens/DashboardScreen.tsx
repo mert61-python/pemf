@@ -28,7 +28,7 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet } from "@/services/apiClient";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { useSessionAdoption } from "@/hooks/useSessionAdoption";
-import { useSessionClock } from "@/hooks/useSessionClock";
+import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl } from "@/hooks/useSessionControl";
 import { gorunurBobinler } from "@/services/coilVisibility";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
@@ -97,10 +97,6 @@ export function DashboardScreen() {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
     durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
-  // Üst çubuktaki süreyle aynı saat; canlı durum doğrulanamıyorsa kancanın kendi sayacı.
-  const clock = useSessionClock();
-  const shownElapsed = clock?.elapsedSec ?? elapsedSec;
-  const shownRemaining = clock ? (clock.remainingSec ?? 0) : remainingSec;
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
@@ -275,6 +271,9 @@ export function DashboardScreen() {
   // Tasarım s. 12: bilinen, doğrulanmış seans sürerken sağda sıradaki hastalar da durur. Seans dışı enerjili bobinde, teyitsiz durdurmada,
   // bağlantı ya da kart belirsizken DURMAZ — o anda ekranın tek işi izlemek ve durdurmaktır.
   const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
+  // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
+  const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
+  const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec });
   const seansIzleniyor = !!seansKarti && !!wsSeans && !seansBayat && donanimBelirsiz !== true && !estopTeyitsiz;
   const ozetParcalari = eslesmemisGoster
     ? { title: t("ana.rozetEslesmemis"), detail: ozet.metin }
@@ -373,11 +372,11 @@ export function DashboardScreen() {
               content: cabinContent(t, arastirmaProfili, snapshot.patient?.species, seansKarti.mode),
             } : undefined}
             mode={seansKarti.mode}
-            elapsedSec={shownElapsed}
-            remainingSec={shownRemaining}
-            paused={clock?.ticking === false}
+            elapsedSec={time.elapsedSec}
+            remainingSec={time.remainingSec}
+            paused={time.paused}
             // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
-            durationSec={seansKarti.durationSec > 0 ? shownElapsed + shownRemaining : seansKarti.durationSec}
+            durationSec={seansKarti.durationSec > 0 ? time.elapsedSec + time.remainingSec : seansKarti.durationSec}
             frequencyHz={seansKarti.frequencyHz}
             intensityMt={seansKarti.intensityMt}
             // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun
@@ -395,7 +394,7 @@ export function DashboardScreen() {
             loading={sessionStopping}
             stopping={stopping}
             stale={seansBayat}
-            awaitingFirstData={wsConnected && !sessionUnverified(snapshot, haveRealData)}
+            awaitingFirstData={awaitingFirstData && !time.frozen}
             acilDurdurRef={kartAcilDurdurRef}
           />
           <KendiDurdurmaIsareti hedef={kartAcilDurdurRef} />
