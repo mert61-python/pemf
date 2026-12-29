@@ -219,7 +219,9 @@ export function asamaMetniArastirma(a: {
   gecikmeIpucu: string;
 }): string {
   if (a.localized) {
-    return i18n.t("ai.pro.asamaArastirma.konumlandi", { hedefEtiketi: a.hedefEtiketi, guvenYuzde: a.guvenYuzde });
+    return a.guvenYuzde > 0
+      ? i18n.t("ai.pro.asamaArastirma.konumlandi", { hedefEtiketi: a.hedefEtiketi, guvenYuzde: a.guvenYuzde })
+      : i18n.t("ai.pro.konumlandiYuzdesiz", { ad: a.hedefEtiketi });
   }
   // UX-080 (istem 136B G5b-3a): "kamera oynamış" kilidinde ekran yeşil "konum hazır" + "tümör aranıyor…" diyordu, asıl neden hiçbir
   // yerde yoktu (yöntem sabit düzlem değilken bu kola hiç girilmiyordu). Neden + çözüm tek satırda, yöntemden BAĞIMSIZ; kapı AYNEN (sürmez).
@@ -1662,7 +1664,7 @@ export function AiProPanel({
   /** Sunum-katmanı XAI (2026-08-26): web = status poll'dan, mobil = /frame yanıtından. */
   const guvenDokumu: GuvenDokumu | null = (IS_WEB ? webGuvenDokumu : mobileResult?.guvenDokumu) ?? null;
   const organAdi = ORGANS.find((o) => o.id === organId)?.name ?? "";
-  /** Güven yüzdesi — ⚠️ eşik 0,3 olduğu için "konumlandı" %30 da olabilir; operatör SAYIYI görmeli. */
+  /** Güven yüzdesi — ⚠️ eşik 0,3 olduğu için "konumlandı" %30 da olabilir; operatör SAYIYI görmeli. Güven gelmediyse 0: satırlar yüzde yazmaz. */
   const guvenYuzde = Math.round((Number(reliability) || 0) * 100);
   const dusukGuven = detected && (Number(reliability) || 0) < DUSUK_GUVEN;
   /** Gecikmede SOMUT yönlendirme (yalnız "tekrar deneyin" demek işe yaramaz). */
@@ -1686,7 +1688,9 @@ export function AiProPanel({
       // bu bloktaki aşama anahtarı çağrılarını asama sayar — tam 4 olmalı.)
       ? (!IS_WEB && ardisik < ARDISIK_ONAY)
         ? t("ai.pro.asama.dogrulaniyor", { organAdi, ardisik, onay: ARDISIK_ONAY })
-        : t("ai.pro.asama.konumlandi", { organAdi, guvenYuzde, sinirda: dusukGuven ? t("ai.pro.asama.sinirda") : "" })
+        : guvenYuzde > 0
+          ? t("ai.pro.asama.konumlandi", { organAdi, guvenYuzde, sinirda: dusukGuven ? t("ai.pro.asama.sinirda") : "" })
+          : t("ai.pro.konumlandiYuzdesiz", { ad: organAdi })
       : catDetected
         ? t("ai.pro.asama.hayvanGorunuyor", { organAdi, gecikmeIpucu })
         : t("ai.pro.asama.hayvanAraniyor", { gecikmeIpucu });
@@ -1809,7 +1813,9 @@ export function AiProPanel({
       : izgaraDogrulanmadi
         ? t("ai.pro.kamera.konumDogrulanmadi", { ad: targetName })
         : detected
-          ? t("ai.pro.kamera.hedefGorunuyor", { ad: targetName, guven: guvenYuzde })
+          ? guvenYuzde > 0
+            ? t("ai.pro.kamera.hedefGorunuyor", { ad: targetName, guven: guvenYuzde })
+            : t("ai.pro.kamera.hedefGorunuyorYuzdesiz", { ad: targetName })
           : overlayB64
             ? t("ai.pro.kamera.hedefGorunmuyor", { ad: targetName })
             : ""

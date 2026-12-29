@@ -1471,6 +1471,7 @@
       "hedef": "Target: {{ad}}",
       "hedefGorunmuyor": "{{ad}} not visible",
       "hedefGorunuyor": "{{ad}} visible · confidence {{guven}}%",
+      "hedefGorunuyorYuzdesiz": "{{ad}} visible",
       "izinBekleniyor": "Waiting for camera permission…",
       "konumDogrulanmadi": "{{ad}} position not verified",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
@@ -1507,6 +1508,7 @@
       "surdurEtiket": "Resume driving (operator approval)"
     },
     "kediSurusKapali": "AI Pro driving for cats is turned off on this device. You can review the analysis and the recommendation; start the session manually from the Session screen.",
+    "konumlandiYuzdesiz": "{{ad}} located · calculating the recommendation…",
     "kosulsuzEtkin": "UNCONDITIONAL mode active: checks are skipped, the position may be unverified.",
     "metrik": {
       "bulundu": "Found",

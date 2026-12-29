@@ -1471,6 +1471,7 @@
       "hedef": "Hedef: {{ad}}",
       "hedefGorunmuyor": "{{ad}} görünmüyor",
       "hedefGorunuyor": "{{ad}} görünüyor · güven %{{guven}}",
+      "hedefGorunuyorYuzdesiz": "{{ad}} görünüyor",
       "izinBekleniyor": "Kamera izni bekleniyor…",
       "konumDogrulanmadi": "{{ad}} konumu doğrulanmadı",
       "koptu": "Kabin kamerası bağlantısı koptu — bobinler durduruldu. Kamerayı yeniden takın; görüntü gelince konum yeniden ölçülür.",
@@ -1507,6 +1508,7 @@
       "surdurEtiket": "Sürüşü sürdür (operatör onayı)"
     },
     "kediSurusKapali": "Kedide AI Pro sürüşü bu cihazda kapalı. Analizi ve öneriyi inceleyebilirsiniz; seansı Seans ekranından elle başlatın.",
+    "konumlandiYuzdesiz": "{{ad}} konumlandı · öneri hesaplanıyor…",
     "kosulsuzEtkin": "KOŞULSUZ kip etkin: engeller atlanıyor, konum doğrulanmamış olabilir.",
     "metrik": {
       "bulundu": "Bulundu",

@@ -2,6 +2,7 @@
 /**
  * GK6 (B5) — konum ölçülemeyince ölçüm kutularında "Güven %0 · X 0 · Y 0 · Z 0" yazıyordu; 0 mm kabinde gerçek bir yerdir. Sunucu konumsuz
  * karede de 0 yollar. SÖZLEŞME: konum ölçülmediyse "—", ölçülmüş 0 "0". Kare kare değişir (geç gelen veri).
+ * Durum satırları da aynı: "Kuyu konumlandı — güven %0" yazıyordu; güven gelmediyse ya da 0 ise yüzde yazılmaz.
  */
 jest.mock("react-native", () => {
   const RN = jest.requireActual("react-native");
@@ -38,6 +39,8 @@ jest.mock("expo-camera", () => {
 
 import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
+import { textOf } from "@/components/ui/__tests__/textOf";
+import i18n from "@/i18n";
 import { apiPost } from "@/services/apiClient";
 import { AiProPanel } from "../AiProPanel";
 
@@ -69,7 +72,10 @@ beforeEach(() => {
   mockDurum = { active: false, localized: false };
   mockKare = undefined;
 });
-afterEach(() => jest.useRealTimers());
+afterEach(async () => {
+  jest.useRealTimers();
+  await i18n.changeLanguage("tr");
+});
 
 it.each(["petri", "kedi"] as const)("KRİTİK %s: konum ölçülmediyse dört kutu '—'; ölçülünce değer, ölçülmüş 0 '0'; kaybolunca yeniden '—'", async (model) => {
   const u = await hazirlik(model);
@@ -109,4 +115,43 @@ it("ızgarası doğrulanmamış karede yalnız güven '—' kalır, konum yazar"
   mockKare = { ...KONUMLU, izgaraDogrulanmadi: true };
   await yenile();
   expect(olcumler(u)).toEqual(["—", "0", "12,5", "0"]);
+});
+
+describe("güven yüzdesi durum satırlarında", () => {
+  /** Konum bulundu, güven yok: alan gelmedi · sıfır · yuvarlanınca sıfır. */
+  const GUVENSIZ = [{ ...KONUMLU, reliability: undefined }, { ...KONUMLU, reliability: 0 }, { ...KONUMLU, reliability: 0.004 }];
+  const satir = (u: Ekran, ifade: RegExp) => textOf(u.getByText(ifade));
+
+  it.each([["petri", "Kuyu", "Well"], ["kedi", "Tüm Vücut", "Whole Body"]] as const)("KRİTİK GEÇ GELEN VERİ %s: 'konumlandı' satırı güven gelmeden ya da 0 iken yüzde yazmaz; gelince yazar", async (model, hedef, hedefEn) => {
+    const u = await hazirlik(model);
+    jest.mocked(apiPost).mockImplementationOnce(() => new Promise(() => {})); // öneri isteği uçuşta: satır "konumlandı"da kalır
+    mockDurum = { ...mockDurum, localized: true };
+    for (const kare of GUVENSIZ) {
+      mockKare = { ...kare };
+      await yenile();
+      expect(satir(u, /konumlandı/)).toBe(`${hedef} konumlandı · öneri hesaplanıyor…`);
+    }
+    await act(async () => { await i18n.changeLanguage("en"); });
+    expect(satir(u, /located/)).toBe(`${hedefEn} located · calculating the recommendation…`);
+    await act(async () => { await i18n.changeLanguage("tr"); });
+    mockKare = { ...KONUMLU };
+    await yenile();
+    expect(satir(u, /konumlandı/)).toBe(`${hedef} konumlandı — güven %90 · öneri hesaplanıyor…`);
+  });
+
+  it("KRİTİK GEÇ GELEN VERİ: seansta hedef görünürken de öyle", async () => {
+    mockDurum = { active: true, localized: true, model: "petri" };
+    const u = render(<AiProPanel patientName="Örnek-1" secilebilirModeller={["petri"]} kullaniciKipi="researcher" />);
+    for (const kare of GUVENSIZ) {
+      mockKare = { ...kare };
+      await yenile();
+      expect(textOf(u.getByTestId("aipro-goruntu-durumu"))).toBe("Kuyu görünüyor");
+    }
+    await act(async () => { await i18n.changeLanguage("en"); });
+    expect(textOf(u.getByTestId("aipro-goruntu-durumu"))).toBe("Well visible");
+    await act(async () => { await i18n.changeLanguage("tr"); });
+    mockKare = { ...KONUMLU };
+    await yenile();
+    expect(textOf(u.getByTestId("aipro-goruntu-durumu"))).toBe("Kuyu görünüyor · güven %90");
+  });
 });
