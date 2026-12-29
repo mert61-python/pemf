@@ -64,10 +64,11 @@ function spread(lines: ChartLine[], gap: number, bottom: number) {
   sorted.forEach((l, i) => { l.labelY = Math.min(l.labelY, bottom - (sorted.length - 1 - i) * gap); });
 }
 
-/** Çizilecek en az iki ölçülmüş nokta yoksa null: "veri bekleniyor". */
-export function chartModel({ history, coils, field, name, width, height, fontSize, pencere, maxPoints = Infinity }: ChartInput): ChartModel | null {
-  const time = (p: SensorDataPoint) => Number(p.timestamp);
-  const measured = (p: SensorDataPoint) => alanGosterilebilir({ measuredFields: p.olculen }, field) && Number.isFinite(p[field]);
+const time = (p: SensorDataPoint) => Number(p.timestamp);
+const isMeasured = (p: SensorDataPoint, field: ChartField) => alanGosterilebilir({ measuredFields: p.olculen }, field) && Number.isFinite(p[field]);
+
+/** Görünür aralık ve o aralıkta çizgisi olan bobinler (en az iki ölçülmüş nokta). */
+function drawnRows({ history, coils, field, pencere }: Pick<ChartInput, "history" | "coils" | "field" | "pencere">) {
   const all = [...coils].map((id) => ({ id, points: history[id] ?? [] }));
 
   let first = Infinity, last = -Infinity;
@@ -81,7 +82,19 @@ export function chartModel({ history, coils, field, name, width, height, fontSiz
   const span = gorunurAralik(first, last, pencere);
   const rows = all
     .map(({ id, points }) => ({ id, points: span ? points.filter((p) => !Number.isFinite(time(p)) || (time(p) >= span.bas && time(p) <= span.son)) : points }))
-    .filter(({ points }) => points.filter(measured).length > 1);
+    .filter(({ points }) => points.filter((p) => isMeasured(p, field)).length > 1);
+  return { span, rows };
+}
+
+/** Grafik o anki ölçümü mü çiziyor: çizgisi olan bir bobinin son noktası ölçülmüş. Geçmişten seçilen aralık canlı değildir. */
+export function drawsLive(input: Parameters<typeof drawnRows>[0]): boolean {
+  return input.pencere?.tip !== "sabit" && drawnRows(input).rows.some(({ points }) => isMeasured(points[points.length - 1], input.field));
+}
+
+/** Çizilecek en az iki ölçülmüş nokta yoksa null: "veri bekleniyor". */
+export function chartModel({ history, coils, field, name, width, height, fontSize, pencere, maxPoints = Infinity }: ChartInput): ChartModel | null {
+  const measured = (p: SensorDataPoint) => isMeasured(p, field);
+  const { span, rows } = drawnRows({ history, coils, field, pencere });
   if (rows.length === 0) return null;
 
   let min = Infinity, max = -Infinity;

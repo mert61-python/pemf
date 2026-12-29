@@ -15,8 +15,9 @@
  */
 type Bobin = { id: number; connected?: boolean; running?: boolean; frequencyHz?: number; dutyCycle?: number; measuredFields?: string[]; objectTemp?: number; alanDogrulanamadi?: boolean };
 let mockSnap: { coils: Bobin[] } = { coils: [] };
+let mockHistory: Record<number, object[]> = {};
 jest.mock("@/context/LiveDataContext", () => ({
-  useLiveData: () => ({ snapshot: mockSnap, sensorHistory: {}, connectionQuality: "live", telemetryStale: false }),
+  useLiveData: () => ({ snapshot: mockSnap, sensorHistory: mockHistory, connectionQuality: "live", telemetryStale: false }),
 }));
 type Grafik = { visibleCoils: Set<number>; field: string; emptyHint?: string };
 const mockGrafik: Grafik[] = [];
@@ -206,7 +207,9 @@ describe("SHP-11 (c) — tek sensör: ana grafik kabin sensörü, bobinler durum
 
 describe("SHP-11 (d) — başlık kabukta TEK", () => {
   it("KRİTİK: ekranın kendi başlığı, açıklaması ve 'Anlık Değerler' başlığı YOK; bağlantı rozeti ve zaman penceresi KALIR", async () => {
+    mockHistory = { 6: [1, 2].map((timestamp) => ({ timestamp, magneticMt: 0.3, objectTemp: 0 })) };
     const u = await ekran(STM());
+    mockHistory = {};
     expect(u.queryByText("📡 Sensör Monitörü")).toBeNull();
     expect(u.queryByText("Gerçek zamanlı manyetik alan ve sıcaklık izleme")).toBeNull();
     expect(u.queryByText("Anlık Değerler")).toBeNull();

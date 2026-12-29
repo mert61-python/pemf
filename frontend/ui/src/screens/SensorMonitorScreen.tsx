@@ -20,7 +20,7 @@ import { Page } from "@/components/ui/Page";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { saatMetni, type ZamanPenceresi } from "@/components/visual/chartLayout";
-import type { ChartField } from "@/components/visual/chartModel";
+import { type ChartField, drawsLive } from "@/components/visual/chartModel";
 import { RealtimeChart } from "@/components/visual/RealtimeChart";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -78,11 +78,14 @@ export function SensorMonitorScreen() {
 
   // Grafik bir ölçüm gelene dek boştur; cihaz hiç bağlı değilse boş eksen yerine ne yapılacağı yazar. Bağlantı sonradan gelince grafik çizilir.
   const noDevice = !coils.some((c) => c.connected || c.running) && !sources.some((id) => sensorHistory[id]?.length);
-  const badge = connectionQuality === "offline"
+  // «Canlı» yalnız rozetin durduğu grafik o anki ölçümü çizerken: veri beklenirken ve geçmişten aralık seçiliyken yazmaz (GK6 YENİ-A11).
+  const badge = (field: ChartField, key: string) => connectionQuality === "offline"
     ? <Badge tone="danger" icon={<Unplug />} label={t("sensor.baglantiYok")} />
     : telemetryStale
       ? <Badge tone="warn" icon={<Radio />} label={t("sensor.gecikmeli")} />
-      : <Badge tone="good" icon={<Radio />} label={t("sensor.rozetCanli")} />;
+      : drawsLive({ history: sensorHistory, coils: key.split(",").map(Number), field, pencere })
+        ? <Badge tone="good" icon={<Radio />} label={t("sensor.rozetCanli")} />
+        : null;
   // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
   const emptyHint = coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu");
   const chart = (field: ChartField, key: string, title: string, withBadge: boolean, alone: boolean) => (
@@ -90,7 +93,7 @@ export function SensorMonitorScreen() {
       field={field}
       coilKey={key}
       title={title}
-      badge={withBadge ? badge : null}
+      badge={withBadge ? badge(field, key) : null}
       alone={alone}
       history={sensorHistory}
       pencere={pencere}
