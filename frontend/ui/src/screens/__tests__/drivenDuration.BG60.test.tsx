@@ -67,6 +67,15 @@ it("GK6 YENİ-C2 KRİTİK: uykuya giren bilgisayarda süre damgalardan gelir, uy
   expect(u.getByText("9 sn")).toBeTruthy();
 });
 
+it("GK6 YENİ-C2: 150 sn çalışıp 10 dk uyunca Geçmiş satırı 2 / 5 dk, Seans Detayı 2 dk (uyanma saatine kadar 12 dk değil)", async () => {
+  const long = { ...SLEPT, duration_minutes: 2, damga_sn: 150, start_time: "10:00:00", end_time: "10:12:30" };
+  expect(seansSureMetni(i18n.t, long)).toBe("2 / 5 dk");
+  mockApiGet.mockResolvedValue({ session: { id: 7, patient_name: "Mia", session_date: "2026-12-29", session_status: "emergency_stopped", ...long }, coil_runs: [], parameters: {} });
+  const u = render(<SessionDetailModal visible sessionId={7} onClose={jest.fn()} adsizAd="—" bildir={jest.fn()} />);
+  await act(async () => {});
+  expect(u.getByText("2 dk")).toBeTruthy();
+});
+
 it("GK6 YENİ-C2 KARŞIT: damgasız eski kayıt saat farkını, AI Pro sürülen süreyi kullanır; 1 dakikayı aşan ya da ters damga saniye yazmaz", () => {
   expect(kisaSeansSaniyesi({ ...SLEPT, damga_sn: null, end_time: "10:42:09" })).toBe(20);
   expect(kisaSeansSaniyesi({ ...SLEPT, surus_sn: 4.2 })).toBe(4);
