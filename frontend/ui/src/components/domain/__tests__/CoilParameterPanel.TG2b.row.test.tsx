@@ -4,11 +4,12 @@ const mockPost = jest.fn();
 jest.mock("@/services/apiClient", () => ({ apiPost: (...a: unknown[]) => mockPost(...a) }));
 
 import React from "react";
-import { act, fireEvent, render } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet, View } from "react-native";
 import { Play, RefreshCw } from "lucide-react-native";
 import { wideWindow } from "@/screens/__tests__/controlScreenKit";
 import { CoilColumnsHeader, CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
+import { colors } from "@/theme/tokens";
 
 const coil = {
   coilId: 3, connected: true, running: false, objectTemp: 0, frequencyHz: 0, dutyCycle: 0, magneticMt: 0, currentA: 0,
@@ -56,6 +57,25 @@ describe("telefonda satır", () => {
     expect(u.getByText("Aktif")).toBeTruthy();
     u.rerender(<CoilParameterPanel {...coil} connected={false} layout="compact" />);
     expect(u.getByText("Bobin bağlı değil")).toBeTruthy();
+  });
+});
+
+describe.each(["compact", "stacked", "columns"] as const)("KRİTİK (GK6 YENİ-A19): durma doğrulanmadıysa (%s)", (layout) => {
+  const shown = (props: Partial<React.ComponentProps<typeof CoilParameterPanel>>) => {
+    const u = draw({ layout, stopUnconfirmed: true, ...props });
+    return ["Doğrulanamadı", "Hazır", "Aktif", "Bobin bağlı değil"].filter((x) => u.queryByText(x) !== null);
+  };
+  it("duran bobin 'Doğrulanamadı' yazar (kapalı telefon satırında da), uyarı renginde; ekran okuyucu 'durdu' demez", () => {
+    expect(shown({})).toEqual(["Doğrulanamadı"]);
+    const text = screen.getByText("Doğrulanamadı");
+    expect(StyleSheet.flatten(text.props.style).color).toBe(colors.warn);
+    expect(text.props.accessibilityLabel).toBe("Durum: Doğrulanamadı, bobin çalışıyor olabilir");
+    expect(text.parent?.parent?.findAllByType(View).some((v: { props: { style?: unknown } }) => (StyleSheet.flatten(v.props.style as never) as { borderColor?: string } | undefined)?.borderColor === colors.warn)).toBe(true);
+  });
+  it("çalışan ve bağlı olmayan bobinin yazısı aynı kalır", () => {
+    expect(shown(RUNNING)).toEqual(["Aktif"]);
+    expect(shown({ connected: false })).toContain("Bobin bağlı değil");
+    expect(screen.queryByText("Doğrulanamadı")).toBeNull();
   });
 });
 

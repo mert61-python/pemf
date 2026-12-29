@@ -7,6 +7,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { CoilTable } from "@/components/domain/CoilTable";
+import { colors } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
 
 const coil = (id: number, extra: Partial<CoilStatus> = {}): CoilStatus => ({
@@ -56,6 +57,18 @@ describe("geniş", () => {
     const cells = u.UNSAFE_getAllByType(Text).filter((x) => StyleSheet.flatten(x.props.style)?.minWidth === head.minWidth);
     const views = u.UNSAFE_getAllByType(View).filter((x) => StyleSheet.flatten(x.props.style)?.minWidth === head.minWidth);
     expect(cells.length + views.length).toBeGreaterThanOrEqual(8); // başlık + yedi satır
+  });
+
+  it("KRİTİK (GK6 YENİ-A19): durma doğrulanmadıysa duran bobin 'Doğrulanamadı' ve uyarı renginde; çalışan ve bağlı olmayan bobinin yazısı aynı", () => {
+    const u = measure(render(<CoilTable stopUnconfirmed coils={[coil(1), coil(2, { running: true }), coil(3, { connected: false })]} />), 900);
+    expect([1, 2, 3].map((id) => row(u, id)[1])).toEqual(["Doğrulanamadı", "Çalışıyor", "Bağlı değil"]);
+    const look = (label: string) => {
+      const text = u.getByText(label);
+      const dot = text.parent?.parent?.findAllByType(View).find((v: { props: { style?: unknown } }) => (StyleSheet.flatten(v.props.style as never) as { borderWidth?: number } | undefined)?.borderWidth === 1.5);
+      return [StyleSheet.flatten(text.props.style).color, StyleSheet.flatten(dot?.props.style)?.borderColor];
+    };
+    expect(look("Doğrulanamadı")).toEqual([colors.warn, colors.warn]);
+    expect(look("Çalışıyor")).toEqual([colors.accent, colors.accent]);
   });
 
   it("bağlı olmayan ve kablosuz bobin", () => {

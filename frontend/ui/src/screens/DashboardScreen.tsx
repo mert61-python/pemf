@@ -272,7 +272,8 @@ export function DashboardScreen() {
   // Tasarım s. 12: bilinen, doğrulanmış seans sürerken sağda sıradaki hastalar da durur. Seans dışı enerjili bobinde, teyitsiz durdurmada,
   // bağlantı ya da kart belirsizken DURMAZ — o anda ekranın tek işi izlemek ve durdurmaktır.
   const seansBayat = telemetryStale || !wsConnected || sessionUnverified(snapshot, haveRealData);
-  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, useYerelTeyitsiz());
+  const yerelTeyitsiz = useYerelTeyitsiz();
+  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, yerelTeyitsiz);
   // Üst çubuktaki ve Seans ekranındaki süreyle aynı; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: seansAktif, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
@@ -341,7 +342,7 @@ export function DashboardScreen() {
   );
   const ayrinti = ayrintiAcik ? (
     <View style={styles.stack} testID="ana-ayrinti-icerik">
-      <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
+      <CoilTable coils={coils.map(bobinKartiVerisi)} dimmed={baglantiYok} stopUnconfirmed={estopTeyitsiz || yerelTeyitsiz} note={baglantiYok ? <Text style={styles.sonBilinen}>{sonBilinen}</Text> : null} />
       {/* Y306 (madde 6): MLX alanı bobin satırında değil — AYRI kabin sensörü satırı. */}
       <CabinSensorCard />
       {/* [S4 adım 3] kompakt liste kaydırılmıyor; tam listeye üst çubuktaki zilden ulaşılır. Bildirim yoksa boş kutu çizilmez. */}

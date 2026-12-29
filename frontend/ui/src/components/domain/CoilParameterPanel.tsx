@@ -82,6 +82,8 @@ interface Props {
   selectLabel?: string;
   /** Bağlantı yokluğunun nedeni bu satırda yazsın mı? Tablo aynı nedeni yedi kez yazmaz, yalnız ilk satırda. */
   connectionNote?: boolean;
+  /** ACİL DURDUR'un durdurduğu doğrulanmadı: çalışmıyor görünen bobin "Hazır" değil "Doğrulanamadı" yazar (GK6 YENİ-A19). */
+  stopUnconfirmed?: boolean;
   /** Y469 (istem 110 R1): kart KURULURKEN son bilinen giriş metinlerini verir (Kontrol belleği) — hasta seçimi / rota dönüşünde
    *  kart yeniden kurulsa da operatörün girdiği değerler silinmez. Yalnız başlangıç durumunda okunur; yoksa toplu satır değeri. */
   baslangicAl?: (coilId: number) => BobinPanelDegerleri | undefined;
@@ -131,6 +133,7 @@ export function CoilParameterPanel({
   onToggleSelected,
   selectLabel,
   connectionNote = true,
+  stopUnconfirmed = false,
   baslangicAl,
 }: Props) {
   const { t } = useTranslation();
@@ -360,14 +363,15 @@ export function CoilParameterPanel({
   ) : null;
 
   /* A11y (#67): durum YALNIZ-RENK değil: nokta + metin. */
+  const unconfirmed = stopUnconfirmed && connected && !running;
   const durum = (
     <View style={s.status}>
-      <View style={[s.dot, running ? s.dotRunning : !connected && s.dotMissing]} accessibilityElementsHidden importantForAccessibility="no" />
+      <View style={[s.dot, running ? s.dotRunning : (!connected || unconfirmed) && s.dotMissing]} accessibilityElementsHidden importantForAccessibility="no" />
       <Text
-        style={[s.quiet, running ? s.running : !connected && s.warm]}
-        accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : connected ? t("kontrol.panel.durumHazirEtiketi") : t("kontrol.panel.durumCevrimdisiEtiketi")}
+        style={[s.quiet, running ? s.running : (!connected || unconfirmed) && s.warm]}
+        accessibilityLabel={running ? t("kontrol.panel.durumAktifEtiketi") : unconfirmed ? t("kontrol.panel.durumDogrulanamadiEtiketi") : connected ? t("kontrol.panel.durumHazirEtiketi") : t("kontrol.panel.durumCevrimdisiEtiketi")}
       >
-        {running ? t("ayarlar.sistemDurumu.aktif") : connected ? t("kontrol.bobin.hazir") : cihazBaglantisiYok ? t("kontrol.bobin.offline") : t("kontrol.panel.bobinBagliDegil")}
+        {running ? t("ayarlar.sistemDurumu.aktif") : unconfirmed ? t("kontrol.bobin.dogrulanamadi") : connected ? t("kontrol.bobin.hazir") : cihazBaglantisiYok ? t("kontrol.bobin.offline") : t("kontrol.panel.bobinBagliDegil")}
       </Text>
       {sicaklik}
     </View>
@@ -422,7 +426,7 @@ export function CoilParameterPanel({
       <View style={s.grow}>
         <Text style={s.summaryText}>{ozet}</Text>
         {gizliFark ? <Text style={s.quiet}>{gizliFark}</Text> : null}
-        {running || !connected ? durum : null}
+        {running || !connected || unconfirmed ? durum : null}
       </View>
       {tintIcon(expanded ? <ChevronUp /> : <ChevronDown />, colors.textSecondary, d.control.icon)}
     </Pressable>

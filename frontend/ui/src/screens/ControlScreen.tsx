@@ -82,7 +82,7 @@ import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
 import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
-import { useYerelTeyitsiz } from "@/services/estopReasons";
+import { estopTeyitsizMi, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { seansSureMetni } from "@/utils/sessionRow";
 import { latchNotice } from "@/services/latchNotice";
@@ -521,7 +521,10 @@ export function ControlScreen() {
   // INC-B-40 (4) · INC-A-34 (VG-1): kart ve bu satır AYNI ölçütle bayatlar — bağlantı yokken / canlı veri eskiyken "sürüyor" denmez; Durdur kalır.
   // BG96: kablo çekili ya da cihaz kilitliyken de "sürüyor" denmez.
   const seansBayat = isActive && (telemetryStale || baglantiYok || sessionUnverified(snapshot, haveRealData));
-  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, useYerelTeyitsiz());
+  const yerelTeyitsiz = useYerelTeyitsiz();
+  const coilsStopped = stoppedByLatch({ snapshot, wsConnected, telemetryStale, haveRealData }, yerelTeyitsiz);
+  /** Kart durduğunu bildirmedi (sunucu teyitten önce `running: false` yayınlar): bobinlere "Hazır" denmez (GK6 YENİ-A19). */
+  const stopUnconfirmed = estopTeyitsizMi(snapshot) || yerelTeyitsiz;
   // Üst çubuktaki süreyle aynı saat; doğrulanamıyorken son doğrulanan değerde durur (BG79).
   const awaitingFirstData = wsConnected && !sessionUnverified(snapshot, haveRealData);
   const time = useShownSessionTime({ active: isActive, stale: seansBayat, awaitingFirstData, elapsedSec, remainingSec, sessionId: dbSessionId });
@@ -1199,7 +1202,7 @@ export function ControlScreen() {
       footer={genis ? otomatikBaslat : undefined}
     />
   );
-  const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} />;
+  const bobinTablosu = <CoilTable coils={coils} dimmed={seansBayat} stopUnconfirmed={stopUnconfirmed} />;
   const hazirAyar = isActive ? (
     <>
       {seansSuruyorSatiri(true)}
@@ -1266,6 +1269,7 @@ export function ControlScreen() {
             cihazBaglantisiYok={baglantiYok}
             eslesmemis={eslesmemis}
             running={coil.running}
+            stopUnconfirmed={stopUnconfirmed}
             objectTemp={coil.objectTemp}
             frequencyHz={coil.frequencyHz}
             dutyCycle={coil.dutyCycle}
@@ -1506,7 +1510,10 @@ export function ControlScreen() {
         accessibilityRole="button"
         accessibilityLabel={kritikMetin("guvenlik.acilDurdur.tumBobinlerEtiketi")}
         accessibilityHint={kritikMetin("guvenlik.acilDurdur.erisimIpucu")}>
-        <StopLabel textStyle={sessionStopStyles.text} numberOfLines={2} adjustsFontSizeToFit text={kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")} />
+        {/* Teyitsiz yazıda satır sınırı YOK: web'de "…" olumsuzluğu keser (Y222). */}
+        {stopUnconfirmed
+          ? <StopLabel textStyle={sessionStopStyles.text} text={kritikMetin("guvenlik.acilDurdur.dugmeTeyitsiz")} />
+          : <StopLabel textStyle={sessionStopStyles.text} numberOfLines={2} adjustsFontSizeToFit text={kritikMetin("guvenlik.acilDurdur.tumBobinlerDugme")} />}
       </TouchableOpacity>
       {/* D1.E02 · A-51: bu düğme ÇİZİLDİĞİ sürece kayan ACİL DURDUR gizlenir; ekran çökerse işaret de sökülür.
           UX-023 gizle mantığı (G5-K SESSİZ ölçü, yan telefon 800 × 360): hasta + seans kartı düğmeyi görünür alanın altına itiyordu →
