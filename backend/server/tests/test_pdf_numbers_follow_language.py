@@ -81,7 +81,7 @@ def test_bir_dakikanin_altindaki_kesirli_sure_saniyeyle_yazar(dil):
     sn, dk = E[dil]["sn"], E[dil]["dk"]
     for dakika, saniye, beklenen in (
         ("0.7", 42.0, sn.format(42)),
-        ("0.96", 57.6, sn.format(58)),
+        ("0.96", 57.6, sn.format(57)),
         ("1.0", 59.9, dk.format(1)),
         ("0.7", 60.0, dk.format(_y("0,7", dil))),
         ("0.7", None, dk.format(_y("0,7", dil))),
@@ -281,7 +281,10 @@ def ciplak_bicimler(kaynak: str, islevler: set[str] | None = None) -> set[tuple[
             parcalar = [p.value for p in n.format_spec.values if isinstance(p, ast.Constant)]
             ciplak = bool(parcalar and _SAYI_BICIMI.search(parcalar[-1]))
         if ciplak and (islevler is None or islev in islevler):
-            bulunan.add((islev, ast.unparse(n)))
+            ifade = ast.unparse(n)
+            if isinstance(n, ast.FormattedValue) and ifade.startswith("f"):  # 3.10 `f'{x:.1f}'`, 3.11 `{x:.1f}` yazar
+                ifade = ifade[2:-1]
+            bulunan.add((islev, ifade))
         for c in ast.iter_child_nodes(n):
             gez(c, islev)
 

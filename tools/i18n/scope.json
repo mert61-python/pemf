@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 80
+   "dosyaSayisi": 81
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -298,7 +298,7 @@
    "aciklama": "AI yönlendirici + AI Pro hedef + görüntü alanı iletileri",
    "durum": "tamam",
    "metin": 184,
-   "dosyaSayisi": 7
+   "dosyaSayisi": 8
   },
   {
    "ad": "sunucu-10d-ai-rapor",
@@ -2293,8 +2293,8 @@
       "ayarlar.saklama.anonimBekleyen"
      ],
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-A9: görünen metinde 'tedavi' yerine 'seans' (sahip kararı 08-08)"
-     },
-     {
+    },
+    {
      "once": "E-posta hesap kimliğidir, değiştirilemez. Diğer bilgileri \"Düzenle\" ile güncelleyebilirsin.",
      "sonra": [
       "ayarlar.hesap.epostaAciklama"
