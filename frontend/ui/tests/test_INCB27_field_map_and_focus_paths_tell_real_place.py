@@ -2,7 +2,7 @@
 """INC-B-27 (Y665) + INC-B-36 X2 (Y691) — Alan haritası ve ODAK iletileri düğmenin GERÇEK yerini söyler.
 
 ÖLÇÜLEN: UX-094 dışa / içe aktarmayı ve kalibrasyonu "Servis ›" penceresine taşıdı; Alan haritası kartının dört iletisi hâlâ kartın
-üstünde arattırıyordu. ⚡ Sürüş Kipi yalnız Manuel sekmesinde çizilir; ODAK "sürülmedi" iletileri sekmeyi söylemiyordu (AI Pro
+üstünde arattırıyordu. Sürüş Kipi yalnız Manuel sekmesinde çizilir; ODAK "sürülmedi" iletileri sekmeyi söylemiyordu (AI Pro
 sekmesindeki kullanıcı düğmeyi göremez). Adlar arayüz kataloğundan okunur → düğme / sekme yeniden adlandırılırsa kapı kırmızı olur.
 """
 
@@ -91,10 +91,11 @@ def test_INCB36_ODAK_iletileri_MANUEL_sekmesini_soyler(dil):
         "pro"
     ]["odak"]["engel"]
     sekme = _ui(dil, "kontrol")["sekme"]["manuel"]
-    kip = [a for a, m in engel.items() if "⚡" in m]
+    bolum = _ui(dil, "kontrol")["surus"]["baslik"]
+    kip = [a for a, m in engel.items() if bolum in m]
     assert len(kip) >= 5, kip
     for a in kip:
-        assert sekme in engel[a], f"{dil} {a}: ⚡ Sürüş Kipi'nin sekmesi ({sekme!r}) söylenmiyor: {engel[a]!r}"
+        assert sekme in engel[a], f"{dil} {a}: Sürüş Kipi'nin sekmesi ({sekme!r}) söylenmiyor: {engel[a]!r}"
 
 
 def test_INCB36_surus_kipi_secicisi_YALNIZ_manuel_sekmesinde_cizilir():

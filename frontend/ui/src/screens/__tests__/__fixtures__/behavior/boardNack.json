@@ -114,11 +114,11 @@
     "mandal": {
       "aktif": true,
       "neden": "stm_komut_reddi",
-      "eylem": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
+      "eylem": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
       "eylemSifirlaSoyler": true,
       "eylemler": {
-        "tr": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
-        "en": "Coil 3 can run at most 50% in two-way mode; 60% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Unlock' and start again."
+        "tr": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirin (ya da Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın.",
+        "en": "Coil 3 can run at most 50% in two-way mode; 60% was not accepted. Lower the duty to 50% or below (or set this coil to Unipolar in Drive Mode), then press 'Unlock' and start again."
       },
       "bostaKapanis": false,
       "eylem_icerir": [
@@ -167,7 +167,7 @@
           "status": "error",
           "transport": "stm32",
           "kartReddetti": true,
-          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da Sürüş Kipi'nden bu bobini Unipolar yapın)."
         },
         {
           "coilId": 4,
@@ -233,10 +233,10 @@
       "status": "error",
       "transport": "stm32",
       "kartReddetti": true,
-      "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+      "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da Sürüş Kipi'nden bu bobini Unipolar yapın)."
     },
     "ekran": {
-      "hata": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın).",
+      "hata": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da Sürüş Kipi'nden bu bobini Unipolar yapın).",
       "_not": "bobin kartı kartın nedenini + eylemini AYNEN gösterir (TD6 K3)"
     }
   },
@@ -295,7 +295,7 @@
           "status": "error",
           "transport": "stm32",
           "kartReddetti": true,
-          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+          "mesaj": "Bobin 3 çift yönlü kipte en fazla %50 çalışabilir; %60 kabul edilmedi. Duty'yi %50 veya altına indirip yeniden başlatın (ya da Sürüş Kipi'nden bu bobini Unipolar yapın)."
         }
       ],
       "_not": "GERÇEK uçtan ölçülen (DT3): seanssız ret — reddedilen satır kartın nedeni + eylemiyle döner; mandal kurulmaz."

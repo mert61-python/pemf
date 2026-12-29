@@ -18,7 +18,7 @@ import { EstopLatchBand, mandalEylemi } from "@/components/ui/EstopLatchBand";
 
 const K3 =
   "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. Duty'yi %50 veya altına indirin " +
-  "(ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.";
+  "(ya da Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Sıfırla'ya basın ve yeniden başlatın.";
 
 const bant = (estopMandali: Record<string, unknown>) => {
   mockSnapshot = { coils: [], activeTreatment: { isActive: false }, estopMandali };

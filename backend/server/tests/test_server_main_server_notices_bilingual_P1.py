@@ -457,13 +457,13 @@ def test_duty_reddi_metni_TR_bayt_bayt_EN_ingilizce():
     m = _nack(1, 800, 500, "bipolar")
     assert ls.stm_duty_reddi_metni(m, dil="tr") == (
         "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi. "
-        "Duty'yi %50 veya altına indirip yeniden başlatın (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın)."
+        "Duty'yi %50 veya altına indirip yeniden başlatın (ya da Sürüş Kipi'nden bu bobini Unipolar yapın)."
     )
     assert (
         ls.stm_duty_reddi_metni(m, "seans DURDURULDU", sifirla=True, dil="tr")
         == (
             "Bobin 1 çift yönlü kipte en fazla %50 çalışabilir; %80 kabul edilmedi; seans DURDURULDU. "
-            "Duty'yi %50 veya altına indirin (ya da ⚡ Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın."  # UX-011 TR DEĞİŞTİ
+            "Duty'yi %50 veya altına indirin (ya da Sürüş Kipi'nden bu bobini Unipolar yapın), sonra 'Kilidi aç'a basın ve yeniden başlatın."  # UX-011 TR DEĞİŞTİ
         )
     )
     assert ls.stm_duty_reddi_metni(_nack(6, 1255, 1000, "unipolar"), dil="tr") == (
@@ -473,7 +473,7 @@ def test_duty_reddi_metni_TR_bayt_bayt_EN_ingilizce():
         ls.stm_duty_reddi_metni(m, "the session was STOPPED", sifirla=True, dil="en")
         == (
             "Coil 1 can run at most 50% in two-way mode; 80% was not accepted; the session was STOPPED. "
-            "Lower the duty to 50% or below (or set this coil to Unipolar in ⚡ Drive Mode), then press 'Unlock' and start again."  # UX-011 TR DEĞİŞTİ
+            "Lower the duty to 50% or below (or set this coil to Unipolar in Drive Mode), then press 'Unlock' and start again."  # UX-011 TR DEĞİŞTİ
         )
     )
     # ondalık ayracı dile göre: TR virgül, EN nokta

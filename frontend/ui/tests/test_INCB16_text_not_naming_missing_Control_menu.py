@@ -4,7 +4,7 @@ tarif etmez; menüdeki GERÇEK adı söyler ("Seans" · araştırmada "Deney (AI
 
 ÖLÇÜLEN (0693d1b5): UX-072 menüyü "Seans" / "Deney (AI Pro)" yaptı; ama arayüz `ai.kopru.etiket` / `ai.kopru.metin` ("Kontrol ekranına
 git", "→ Kontrol"), sunucunun ODAK "sürülmedi" iletileri (`ai.pro.odak.engel.{modelKipUyumsuz, surusKipiDegisti, surusKipiKarma,
-tekYonluEgriBozuk, tekYonluEgriYok}` — "Kontrol sekmesinde ⚡ Sürüş Kipi'nde …") ve kabin kurulum kılavuzu ("Kontrol → AI Pro") olmayan
+tekYonluEgriBozuk, tekYonluEgriYok}` — "Kontrol sekmesinde Sürüş Kipi'nde …") ve kabin kurulum kılavuzu ("Kontrol → AI Pro") olmayan
 yolu söylüyordu. Y644 kararı: araştırmacıya özel metin "Deney (AI Pro)"; kişi ayrımı yoksa "Seans (araştırmada Deney) ekranı".
 
 KAPI: (1) arayüz `ai.json` (`gecmis.*` D'nin) + sunucu `ai.*` + `session.json` `aiProMod.*` içinde eski yol kalıbı geçen her anahtar
@@ -92,7 +92,7 @@ def test_INCB16_kapinin_kendisi_korlesmez_menu_adlari_ve_kalip():
     assert _menu("tr", "deney") == "Deney (AI Pro)" and _menu("en", "deney") == "Experiment (AI Pro)"
     assert _menu("tr", "seans") == "Seans" and _menu("en", "seans") == "Session"
     assert ESKI["tr"].search("bu düğme yalnız Kontrol ekranını açar")
-    assert ESKI["tr"].search("Kontrol sekmesinde ⚡ Sürüş Kipi")
+    assert ESKI["tr"].search("Kontrol sekmesinde Sürüş Kipi")
     assert ESKI["en"].search("go to the Control screen")
     assert not ESKI["tr"].search("Seans Kontrol Merkezi"), "kalıp sayfa başlığını yakalamaz (menü yolu değil)"
 
@@ -147,7 +147,8 @@ def test_INCB16_ODAK_surulmedi_iletisi_GERCEK_ekran_adini_soyler(kod, dil):
     assert _menu(dil, "seans") in metin and _menu(dil, "deney").split(" (")[0] in metin, (
         f"{dil} {kod}: kişi ayrımı olmayan sunucu iletisi 'Seans (araştırmada Deney)' yolunu söylemeli: {metin!r}"
     )
-    assert "⚡" in metin, f"{dil} {kod}: eylemin yeri (⚡ Sürüş Kipi) kayboldu: {metin!r}"
+    bolum = _oku(f"frontend/ui/src/i18n/{dil}/control.json")["surus"]["baslik"]
+    assert bolum in metin, f"{dil} {kod}: eylemin yeri ({bolum!r}, ekrandaki bölüm adı) kayboldu: {metin!r}"
 
 
 def test_INCB16_kabin_kurulum_kilavuzu_GERCEK_menu_adini_soyler():

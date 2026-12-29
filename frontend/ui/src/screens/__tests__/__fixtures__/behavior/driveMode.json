@@ -1,5 +1,5 @@
 {
-  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Manuel '⚡ Sürüş Kipi': seans YOKKEN kullanıcı bobin 2'yi, sonra bobin 5'i 'Tek yönlü' yapar (her birinde onay). Sonra 'Bobin Ayarlarıyla Başlat' (startWithCoilSettings.json). Jest: seçici → giden gövdeler + sonuç satırı; seans sürerken seçici kilitli + ileti, istek GİTMEZ. Pytest: gövdeler GERÇEK uca → ilk Başlat'ta karta giden pakette istek bitleri, kartın ACK'inde ETKİN kip; seans sürerken uç 409.",
+  "_aciklama": "DT (istem 100 · Y440) ORTAK SÖZLEŞME — Kontrol > Manuel 'Sürüş Kipi': seans YOKKEN kullanıcı bobin 2'yi, sonra bobin 5'i 'Tek yönlü' yapar (her birinde onay). Sonra 'Bobin Ayarlarıyla Başlat' (startWithCoilSettings.json). Jest: seçici → giden gövdeler + sonuç satırı; seans sürerken seçici kilitli + ileti, istek GİTMEZ. Pytest: gövdeler GERÇEK uca → ilk Başlat'ta karta giden pakette istek bitleri, kartın ACK'inde ETKİN kip; seans sürerken uç 409.",
   "kaynak": [
     "TY2 / Y424 — seçilen kip İLK Başlat paketinin kip alanında karta gider; gösterilen = kartın ACK'indeki ETKİN kip (istek değil)",
     "A-65 — bipolar yeteneği YALNIZ sunucunun bildirdiği alandan (bobin 6-7 donanımsal tek yönlü — kilitli)",

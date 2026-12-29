@@ -99,7 +99,7 @@ x, y, z = son 1 sn'deki örneklerin ortalaması (**DC bileşen**; kontrol döng�
    → `ort` işareti polariteyi verir). Simetrik **bipolar** sürüşte ortalama ≈ 0 çıkar, yalnız
    `|B|max` büyür — yön **okunamaz** (o kipte sadece büyüklük ölçülür).
    ⚠️ **GÜNCEL YÖNTEM (2026-09-11):** ayrı bir `stm32_pemf_unipolar` projesi ARTIK YOK. Kip
-   çalışma zamanında seçiliyor: arayüzde **Manuel → Toplu Uygulama → ⚡ Sürüş Kipi** ile ilgili
+   çalışma zamanında seçiliyor: arayüzde **Manuel → Toplu Uygulama → Sürüş Kipi** ile ilgili
    bobini **UNİ** yapın (ya da `POST /api/coil/surus_kipi`). Kartın gerçekten uyguladığı kip
    ACK'teki `K=<maske>` alanından doğrulanır.
 2. **Sensör duruşu:** MLX90393'ü bobin yüzeyinin ortasına, çip üzerindeki eksen işaretine göre
