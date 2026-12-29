@@ -44,7 +44,8 @@ jobs:
     name: frontend (lint + tsc + jest)
     runs-on: ubuntu-latest
     # SHP-13 KAPI: + web dis aktarimi (~2 dk) + pf olcumu (16 olcum, ~1-2 dk) -> 15 -> 20
-    timeout-minutes: 20
+    # 2.4.4 (29-12, kosu 52530634821): tam jest 10 -> 17 dk; testler yesilken is gorunum kapisina varmadan 20. dakikada kesildi -> 40
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
