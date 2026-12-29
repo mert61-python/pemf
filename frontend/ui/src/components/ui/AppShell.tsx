@@ -410,6 +410,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const seansGoster = snapshot.activeTreatment?.isActive === true && cihazSurer;
   // 320 px telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner.
   const cipAltta = phone && responsive.width / fontScale < 360;
+  // YENİ-B12: çip adın yanındayken uzun ad (araştırma «Deney (AI Pro)») iki satıra bölünürdü → alt menüdeki kısa ad; ekran okuyucu tam adı söyler.
+  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage ? KISA_ETIKET[activeRoute] : undefined;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -541,8 +543,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header"
-                onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{subPage?.title ?? title}</Text>
+              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
+                onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{kisaBaslik ?? subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>

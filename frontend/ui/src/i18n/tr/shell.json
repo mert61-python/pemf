@@ -117,7 +117,8 @@
     "dogrulanamadi": "kalan süre doğrulanamadı",
     "durdu": "{{sure}} · süre durdu",
     "ipucu": "Seans ekranını açar",
-    "kalan": "{{sure}} kaldı"
+    "kalan": "{{sure}} kaldı",
+    "sureDurdu": "süre durdu"
   },
   "secim": {
     "gizliSayisi_one": "{{count}} kayıt ekranda değil — seçilmez",

@@ -14,7 +14,7 @@ import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { clockText } from "@/utils/clockText";
 
-export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; ad sesli okumada kalır. */ compact: boolean; onPress: () => void }) {
+export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; ad sesli okumada kalır. Duraklayınca «süre durdu» altına iner → çip genişleyip ekranın adını bölmez (YENİ-B12). */ compact: boolean; onPress: () => void }) {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const { snapshot } = useLiveData();
@@ -36,9 +36,12 @@ export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; 
       accessibilityHint={t("kabuk.seansCipi.ipucu")}
       testID="kabuk-seans-cipi"
     >
-      {paused ? <Pause color={colors.warn} size={s.time.fontSize} /> : <View style={[s.dot, stale && s.dotStale]} />}
+      {paused && !compact ? <Pause color={colors.warn} size={s.time.fontSize} /> : <View style={[s.dot, (stale || paused) && s.dotStale]} />}
       {compact ? null : <Text style={s.name} numberOfLines={1}>{`${name} ·`}</Text>}
-      <Text style={s.time} numberOfLines={1} maxFontSizeMultiplier={1.1}>{time ?? "—"}</Text>
+      <View style={s.lines}>
+        <Text style={s.time} numberOfLines={1} maxFontSizeMultiplier={1.1}>{(compact ? left : time) ?? "—"}</Text>
+        {paused && compact ? <Text style={s.paused} numberOfLines={1} maxFontSizeMultiplier={1.1}>{t("kabuk.seansCipi.sureDurdu")}</Text> : null}
+      </View>
     </Pressable>
   );
 }
@@ -50,5 +53,7 @@ const createStyles = (d: Design) =>
     dot: { width: d.space.sm + 1, height: d.space.sm + 1, borderRadius: radius.pill, backgroundColor: colors.accent },
     dotStale: { backgroundColor: colors.warn },
     name: { flexShrink: 1, color: colors.text, fontSize: d.type.small + 1 },
+    lines: { flexShrink: 1 },
+    paused: { color: colors.text, fontSize: d.type.small },
     time: { color: colors.text, fontSize: d.type.small + 1, fontWeight: "700", fontVariant: ["tabular-nums"] },
   });

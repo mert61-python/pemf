@@ -117,7 +117,8 @@
     "dogrulanamadi": "remaining time not verified",
     "durdu": "{{sure}} · timer paused",
     "ipucu": "Opens the Session screen",
-    "kalan": "{{sure}} left"
+    "kalan": "{{sure}} left",
+    "sureDurdu": "timer paused"
   },
   "secim": {
     "gizliSayisi_one": "{{count}} record is not on screen — it can't be selected",
