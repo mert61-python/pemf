@@ -740,7 +740,7 @@ def test_KARSIT_YENI4_baska_hatada_bu_soz_VERILMEZ(tmp_path, raw, screen):
 
 def _core(lang: str, key: str, **values: str) -> str:
     """Çekirdeğin iletisi — kendi kataloğundan (metin değişir de arayüz tanımazsa bu dosya kırmızı olur)."""
-    node = json.loads((d.KATALOG.parents[2] / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["rust"]
+    node = json.loads((d.KOK / "launcher" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))["rust"]
     for part in key.split("."):
         node = node[part]
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], node)
