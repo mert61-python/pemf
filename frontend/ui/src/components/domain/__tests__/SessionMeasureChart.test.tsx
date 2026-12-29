@@ -51,6 +51,29 @@ it("yatay eksen günün saati, dar grafikte daha az etiket; bir dakikadan sık a
   expect(clocks(draw(short, 700))[1]).toBe(at(0.2, true));
 });
 
+describe("GK6 YENİ-A20: sol eksenin sayıları kesilmez", () => {
+  /** Sol eksen etiketlerinin başladığı yer (Inter: rakam yazı boyunun ~0,62, virgül ~0,28 katı) ve çizgilerin başladığı yer. */
+  const leftAxis = (width: number, first: number, last: number) => {
+    const u = draw([{ coil: 1, points: [{ ts: START, value: first }, { ts: START + 1800, value: last }] }], width);
+    const labels = u.UNSAFE_getAllByType(SvgText).filter((n) => n.props.textAnchor === "end");
+    const starts = labels.map((n) => n.props.x - [...String(n.props.children)].reduce((w, c) => w + (c === "," ? 0.28 : 0.62), 0) * n.props.fontSize);
+    return { texts: labels.map((n) => String(n.props.children)), start: Math.min(...starts), plot: labels[0].props.x + 8 };
+  };
+  it("KRİTİK: iki ondalıklı ('30,50') ve üç basamaklı etiket dar ve geniş çizimde çerçevenin içinde", () => {
+    for (const width of [280, 330, 700]) {
+      const fine = leftAxis(width, 30.5, 30.62);
+      expect(fine.texts).toContain("30,50");
+      expect(fine.start).toBeGreaterThanOrEqual(0);
+      const long = leftAxis(width, -100.12, -100.02);
+      expect(long.texts.some((x) => x.length > 6)).toBe(true);
+      expect(long.start).toBeGreaterThanOrEqual(0);
+    }
+  });
+  it("kısa etikette boşluk eskisi gibi: darda 40, genişte 48", () => {
+    expect([leftAxis(330, 24, 33).plot, leftAxis(700, 24, 33).plot]).toEqual([40, 48]);
+  });
+});
+
 it("eksen yazıları uygulamanın yazı tipiyle çizilir (svg yazısı onu kendiliğinden almaz, tarayıcının tırnaklı yazısına düşer)", () => {
   const fonts = draw([line(1, 33)], 700).UNSAFE_getAllByType(SvgText).map((n) => n.props.fontFamily);
   expect(fonts.length).toBeGreaterThan(4);

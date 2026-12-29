@@ -38,6 +38,10 @@ export function toSeries<S extends { coil_id?: number; sample_ts?: number }>(sam
 
 const HEIGHT = 220;
 const NARROW = 420;
+/** Sol eksen etiketi ile çizim arası (px). */
+const LABEL_GAP = 8;
+/** Eksen etiketinin eni, yazı boyunun katı olarak (Inter: rakam ve eksi ~0,64 · ondalık işareti ~0,3). */
+const labelEm = (text: string) => [...text].reduce((sum, c) => sum + (/[.,]/.test(c) ? 0.3 : 0.64), 0);
 
 export interface SessionMeasureChartProps {
   series: MeasureSeries[];
@@ -54,14 +58,18 @@ export function SessionMeasureChart({ series, title, unit, digits, nameOf, testI
   const narrow = width < NARROW;
   const longName = !narrow && series.some((x) => nameOf(x.coil).length > 10);
   const labelWidth = longName ? s.longLabel.width : s.label.width;
-  const pad = { top: 20, right: labelWidth + s.gap.width, bottom: 36, left: narrow ? 40 : 48 };
-  const plotW = Math.max(0, width - pad.left - pad.right);
-  const plotH = HEIGHT - pad.top - pad.bottom;
-
   const all = series.flatMap((x) => x.points);
   const start = all.reduce((m, p) => Math.min(m, p.ts), Infinity);
   const minutes = (ts: number) => (ts - start) / 60;
   const y = eksenAdimlari(all.reduce((m, p) => Math.min(m, p.value), Infinity), all.reduce((m, p) => Math.max(m, p.value), -Infinity), 4, digits);
+  // GK6 YENİ-A20: sol boşluk en uzun etikete göre ("30,50" 40 px'e sığmıyor, ilk rakam kesiliyordu).
+  const widest = Math.max(...y.degerler.map((value) => labelEm(ondalikMetni(value, y.basamak))));
+  const pad = {
+    top: 20, right: labelWidth + s.gap.width, bottom: 36,
+    left: Math.max(narrow ? 40 : 48, Math.ceil(widest * s.name.fontSize) + LABEL_GAP),
+  };
+  const plotW = Math.max(0, width - pad.left - pad.right);
+  const plotH = HEIGHT - pad.top - pad.bottom;
   const x = eksenAdimlari(0, all.reduce((m, p) => Math.max(m, minutes(p.ts)), 0) || 1, Math.min(5, Math.max(1, Math.floor(plotW / 64))));
   const xAt = (minute: number) => pad.left + (minute / x.max) * plotW;
   const yAt = (value: number) => pad.top + plotH - ((value - y.min) / (y.max - y.min)) * plotH;
@@ -98,7 +106,7 @@ export function SessionMeasureChart({ series, title, unit, digits, nameOf, testI
               <Line key={`g${value}`} x1={pad.left} x2={pad.left + plotW} y1={yAt(value)} y2={yAt(value)} stroke={colors.line} strokeWidth={1} />
             ))}
             {y.degerler.map((value) => (
-              <SvgText key={`y${value}`} x={pad.left - 8} y={yAt(value) + 4} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="end">
+              <SvgText key={`y${value}`} x={pad.left - LABEL_GAP} y={yAt(value) + 4} fill={colors.textSecondary} fontFamily={AXIS_FONT} fontSize={s.name.fontSize} textAnchor="end">
                 {ondalikMetni(value, y.basamak)}
               </SvgText>
             ))}
