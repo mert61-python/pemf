@@ -62,7 +62,7 @@ def test_kisa_sayi_metni_sondaki_sifirlari_atar():
 
 
 @pytest.mark.parametrize("dil", DILLER)
-@pytest.mark.parametrize("dakikalar, ortalama", [((7,), "7"), ((7, 8), "7,5"), ((7, 7, 8), "7,3")])
+@pytest.mark.parametrize("dakikalar, ortalama", [((7,), "7"), ((7, 8), "7,5"), ((7, 7, 8), "7,3"), ((7.5,), "7,5")])
 def test_KRITIK_ortalama_sure_tam_sayida_ondaliksiz_iki_raporda(o, dil, dakikalar, ortalama):  # noqa: F811
     sidler = [_seans(o, sure_sn=60.0 * d, dakika=d) for d in dakikalar]
     e = E[dil]
@@ -70,7 +70,24 @@ def test_KRITIK_ortalama_sure_tam_sayida_ondaliksiz_iki_raporda(o, dil, dakikala
         _, story = _rapor(o, sidler, dil, tur=tur)
         b = _iki_sutunlu(story, e["ortalama"])
         assert b[e["ortalama"]] == e["dk"].format(_y(ortalama, dil)), (tur, b)
-        assert b[e["toplam"]] == e["dk"].format(sum(dakikalar)), (tur, b)
+        assert b[e["toplam"]] == e["dk"].format(_y(f"{sum(dakikalar):g}".replace(".", ","), dil)), (tur, b)
+
+
+@pytest.mark.parametrize("dil", DILLER)
+def test_bir_dakikanin_altindaki_kesirli_sure_saniyeyle_yazar(dil):
+    """Eşik yazılan metne değil süreye bakar: 0,96 dakika "1" diye yuvarlanıp "1 dakika" olmaz."""
+    from pemf_backend.reports.pdf_report_generator import PDFReportGenerator
+
+    sn, dk = E[dil]["sn"], E[dil]["dk"]
+    for dakika, saniye, beklenen in (
+        ("0.7", 42.0, sn.format(42)),
+        ("0.96", 57.6, sn.format(58)),
+        ("1.0", 59.9, dk.format(1)),
+        ("0.7", 60.0, dk.format(_y("0,7", dil))),
+        ("0.7", None, dk.format(_y("0,7", dil))),
+    ):
+        yazilan = _dilde(dil, PDFReportGenerator._sure_metni, {"duration": {"value": dakika}}, {}, saniye)
+        assert yazilan == beklenen, (dakika, saniye)
 
 
 def _dolu_seans(o):  # noqa: F811
@@ -162,7 +179,9 @@ def test_ingilizce_kapanma_ozeti_sayisiz_kayitta_kayittaki_metne_duser():
 
     kayit = {**ANALIZLER[0], "result_detail": {"closure": {"closure_pct": None}, "n_cells": 120}}
     assert _dilde("en", in_request_language, kayit)["result_summary"] == kayit["result_summary"]
-    assert "43.21%" in _dilde("en", in_request_language, ANALIZLER[0])["result_summary"]
+    for deger, yazilan in ((43.21, "43.21%"), (43.0, "43%")):
+        kayit["result_detail"]["closure"]["closure_pct"] = deger
+        assert f" {yazilan} " in f" {_dilde('en', in_request_language, kayit)['result_summary']} ", deger
 
 
 @pytest.mark.parametrize("dil", DILLER)
