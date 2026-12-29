@@ -77,6 +77,8 @@ interface SessionInfo {
   duration_minutes?: number;
   /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
   surus_sn?: number | null;
+  /** GK6 YENİ-C2: başlangıç / bitiş damgasının farkı (sn); damgasız eski kayıtta null. */
+  damga_sn?: number | null;
   started_epoch?: number;
   ended_epoch?: number;
   treatment_mode?: string;

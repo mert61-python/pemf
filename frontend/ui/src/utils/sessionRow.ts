@@ -12,7 +12,7 @@ import { gecmisBaslatmaTuruOku } from "@/types/domain";
 import { hedefEtiketi, modEtiketi, nedenliDurum } from "@/utils/sessionValueTag";
 import { tarihSaatMetni } from "@/utils/dateFormat";
 import { measureText } from "@/utils/measureText";
-import { kisaSeansSaniyesi } from "@/utils/sessionTime";
+import { kisaSeansSaniyesi, type SeansSureAlanlari } from "@/utils/sessionTime";
 import { kayitYogunlugu } from "@/utils/intensityView";
 
 // Backend ham seans durumlarını (İngilizce) görüntüleme için Türkçeye çevirir.
@@ -72,7 +72,7 @@ export function statusEtiketi(status?: string, neden?: string | null, kapanis?: 
  *  Gerçekleşen bilinmiyorsa (sürüyor / Y207 süre bilinmiyor) süre YAZILMAZ — plan gerçekleşmiş gibi gösterilmez. */
 export function seansSureMetni(
   t: TFunction,
-  s: { duration_minutes?: number | null; treatment_duration?: string | number | null; start_time?: string; end_time?: string; surus_sn?: number | null },
+  s: SeansSureAlanlari & { treatment_duration?: string | number | null },
 ): string | null {
   const kisaSn = kisaSeansSaniyesi(s);
   const planHam = Number(String(s.treatment_duration ?? "").replace(",", "."));

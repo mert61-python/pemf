@@ -988,7 +988,7 @@ class PDFReportGenerator:
         (eski / kurtarılmış) kayıtta dakika gösterimi bugünkü gibi."""
         # INC-D-27: saniye YALNIZ gerçek süre < 60 sn iken — 0 dakika + uzun duvar saati = AI Pro kapanış düzeltmesi (hiç sürülmedi).
         if saniye is not None and PDFReportGenerator._sure_dakikasi(parameters, session) < 1 and saniye < 60:
-            return ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(saniye, 0))
+            return ceviri.t("pdf.sure.saniye", n=int(saniye))  # ekranlar gibi aşağı keser (GK6 YENİ-C2)
         return ceviri.t("pdf.sure.dakika", n=PDFReportGenerator._format_duration(parameters, session))
 
     def _sure_ozeti(self, sessions) -> tuple:
@@ -1003,10 +1003,8 @@ class PDFReportGenerator:
                 saniyeler = [sn if sn < 60 else 0.0 for sn in saniyeler]
                 toplam = sum(saniyeler)
                 if toplam > 0:
-                    return (
-                        ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(toplam, 0)),
-                        ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(toplam / len(saniyeler), 0)),
-                    )
+                    ort = toplam / len(saniyeler)
+                    return ceviri.t("pdf.sure.saniye", n=int(toplam)), ceviri.t("pdf.sure.saniye", n=int(ort))
         return (
             ceviri.t("pdf.sure.dakika", n=ceviri.kisa_sayi_metni(total_duration, 1)),
             ceviri.t("pdf.sure.dakika", n=ceviri.kisa_sayi_metni(avg_duration, 1)),

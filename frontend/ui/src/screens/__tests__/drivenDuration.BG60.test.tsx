@@ -10,11 +10,13 @@ jest.mock("@/services/apiClient", () => ({
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://192.168.1.50:8123/api" } }));
 jest.mock("@/tutorial/TutorialContext", () => ({ useOgretici: () => ({ acik: false }) }));
+jest.mock("@/context/UserModeContext", () => ({ useUserMode: () => ({ userMode: "veterinarian", isExpert: true, isResearcher: false }) }));
 
 import React from "react";
 import { act, render, within } from "@testing-library/react-native";
 import i18n from "@/i18n";
 import { SonDeneylerKarti, type AnaSeans } from "@/components/domain/HomeCards";
+import { PastSessionPanel } from "@/components/domain/PastSessionPanel";
 import { SessionDetailModal } from "@/components/domain/SessionDetailModal";
 import { kisaSeansSaniyesi } from "@/utils/sessionTime";
 import { seansSureMetni } from "@/utils/sessionRow";
@@ -47,4 +49,28 @@ it("KRİTİK: araştırma Ana Ekranı'nda kısa deney '0 dk' değil saniye; uzun
   // Satır: ad · altında kip ve süre · sağda tarih (tasarım s. 78).
   const satir = (i: number) => within(u.getByTestId(`ana-son-deney-${i}`)).getAllByText(/./).slice(0, 2).map((x) => x.props.children);
   expect([satir(0), satir(1), satir(2)]).toEqual([["Fantom A", "Manuel · 30 sn"], ["Fantom A", "Manuel · 20 dk"], ["Fantom A", "Manuel"]]);
+});
+
+/** GK6 YENİ-C2: bobinler 9,5 sn çalıştı, bilgisayar 60 sn uyudu; 2.4.3'te yazılmış kayıtta bitiş saati uyanma saatidir. */
+const SLEPT = { duration_minutes: 0, start_time: "10:41:49", end_time: "10:42:57", treatment_duration: "5", surus_sn: null, damga_sn: 9.5 };
+
+it("GK6 YENİ-C2 KRİTİK: uykuya giren bilgisayarda süre damgalardan gelir, uyanma saatinden değil", async () => {
+  expect(seansSureMetni(i18n.t, SLEPT)).toBe("9 sn / 5 dk");
+  expect(seansSureMetni(i18n.t, { ...SLEPT, end_time: "10:42:19" })).toBe("9 sn / 5 dk"); // 20 sn'lik uyku "30 sn" yazıyordu
+  const session = { id: 7, patient_name: "Mia", session_date: "2026-12-29", session_status: "emergency_stopped", treatment_mode: "Manuel", ...SLEPT };
+  const panel = render(<PastSessionPanel session={session} onNote={jest.fn()} onDetails={jest.fn()} onPdf={jest.fn()} onCsv={jest.fn()} />);
+  expect(panel.getByText("9 sn / 5 dk")).toBeTruthy();
+  panel.unmount();
+  mockApiGet.mockResolvedValue({ session, coil_runs: [], parameters: {} });
+  const u = render(<SessionDetailModal visible sessionId={7} onClose={jest.fn()} adsizAd="—" bildir={jest.fn()} />);
+  await act(async () => {});
+  expect(u.getByText("9 sn")).toBeTruthy();
+});
+
+it("GK6 YENİ-C2 KARŞIT: damgasız eski kayıt saat farkını, AI Pro sürülen süreyi kullanır; 1 dakikayı aşan ya da ters damga saniye yazmaz", () => {
+  expect(kisaSeansSaniyesi({ ...SLEPT, damga_sn: null, end_time: "10:42:09" })).toBe(20);
+  expect(kisaSeansSaniyesi({ ...SLEPT, surus_sn: 4.2 })).toBe(4);
+  expect(kisaSeansSaniyesi({ ...SLEPT, damga_sn: 68, end_time: "10:42:09" })).toBeNull();
+  expect(kisaSeansSaniyesi({ ...SLEPT, damga_sn: -3, end_time: "10:42:09" })).toBeNull();
+  expect(seansSureMetni(i18n.t, { ...SLEPT, duration_minutes: 2, damga_sn: 130 })).toBe("2 / 5 dk");
 });

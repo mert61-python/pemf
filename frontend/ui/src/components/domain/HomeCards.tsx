@@ -62,6 +62,8 @@ export interface AnaSeans {
   duration_minutes?: number | null;
   /** BG60: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta null. */
   surus_sn?: number | null;
+  /** GK6 YENİ-C2: başlangıç / bitiş damgasının farkı (sn); damgasız eski kayıtta null. */
+  damga_sn?: number | null;
   operator_email?: string | null;
 }
 

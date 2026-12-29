@@ -587,6 +587,7 @@ class SeansKarisimi:
 
         INC-D-69 (Y704): `patient_uuid` = hastanın kimliği (TE-7 bağı; kimliksiz / eski seansta None) — aynı adlı iki hayvanın seansları
         ADLA ayrılamaz. `treatment_duration` = başlatmada PLANLANAN dakika; seans ortasında süre değiştiyse None (eski plan yanıltır).
+        `damga_sn` = başlangıç / bitiş damgasının farkı (sn); damgasız eski kayıtta None.
 
         Returns:
             List[Dict]: Tedavi seansları listesi (id DESC = kronolojik, yeni önce)
@@ -620,7 +621,8 @@ class SeansKarisimi:
                            sp_bobin_ayar.parameter_value as bobin_ayarlari,
                            sp_odak_amac.parameter_value as odak_amac,
                            sp_kapanis.parameter_value as kapanis_nedeni,
-                           CAST(sp_surus.parameter_value AS REAL) as surus_sn
+                           CAST(sp_surus.parameter_value AS REAL) as surus_sn,
+                           ts.ended_epoch - ts.started_epoch as damga_sn
                     FROM treatment_sessions ts
                     LEFT JOIN session_parameters sp_name ON ts.id = sp_name.session_id AND sp_name.parameter_name = 'patient_name'
                     LEFT JOIN session_parameters sp_surname ON ts.id = sp_surname.session_id AND sp_surname.parameter_name = 'patient_surname'
@@ -1368,6 +1370,9 @@ class SeansKarisimi:
         baglar. Mevcut start_session/end_session bu Asama-2 kolonlarini bilmedigi icin ayrica cagrilir.
         Yalniz verilen alanlar UPDATE edilir; hepsi best-effort.
 
+        GK6 YENİ-C2: `ended_epoch` KAPANMIŞ satırın bitiş saatini de aynı ana çeker — bilgisayar uyuduysa `end_session` oraya uyanma saatini
+        yazmıştır. `end_time` buluta da gider → satır yeniden gönderilir.
+
         `frequency_hz` / `intensity_mt` (Y116): seansın REÇETESİ başlatmada SUNUCU tarafından yazılır — doz kaydı seansın
         kendi kaydıdır; eskiden satıra yalnız seans sonu not isteğinin gövdesinden giriyordu (istemci beyanı)."""
         try:
@@ -1379,6 +1384,8 @@ class SeansKarisimi:
             if ended_epoch is not None:
                 sets.append('ended_epoch = ?')
                 params.append(float(ended_epoch))
+                sets.append('end_time = CASE WHEN end_time IS NULL THEN NULL ELSE ? END, sync_status = 0')
+                params.append(datetime.fromtimestamp(float(ended_epoch)).strftime('%H:%M:%S'))
             if patient_id is not None:
                 sets.append('patient_id = ?')
                 params.append(int(patient_id))

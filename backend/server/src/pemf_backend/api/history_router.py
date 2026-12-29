@@ -762,14 +762,15 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
         if not raw:
             raise HTTPException(status_code=404, detail="Session not found")
 
+        _bas, _bit = raw.get("started_epoch"), raw.get("ended_epoch")
         session = {
             "id": raw.get("id"),
             "session_date": raw.get("session_date"),
             "start_time": raw.get("start_time"),
             "end_time": raw.get("end_time"),
             "duration_minutes": raw.get("duration_minutes"),
-            "started_epoch": raw.get("started_epoch"),
-            "ended_epoch": raw.get("ended_epoch"),
+            "started_epoch": _bas,
+            "ended_epoch": _bit,
             "treatment_mode": raw.get("treatment_mode"),
             "target_condition": raw.get("target_condition"),
             "operator_name": raw.get("operator_name"),
@@ -784,6 +785,8 @@ def get_session_full_details(session_id: int, db=Depends(get_db)):
             "kapanis_nedeni": ((raw.get("parameters") or {}).get("kapanis_nedeni") or {}).get("value"),
             # BG60 · Y776: AI Pro'da bobinlerin sürdüğü süre (sn); eski / AI Pro dışı kayıtta None (geçmiş listesiyle aynı alan).
             "surus_sn": surus_saniyesi(raw.get("parameters")),
+            # GK6 YENİ-C2: başlangıç / bitiş damgasının farkı (sn), geçmiş listesiyle aynı alan; damgasız eski kayıtta None.
+            "damga_sn": None if None in (_bas, _bit) else _bit - _bas,
         }
         # KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ı + bobin başına PLANLANAN ayar ve aralıkları (PDF ile aynı kaynak).
         # Eski / Otomatik / AI Pro kaydında üçü de None — ekran satırı çizmez, kayıt bozulmadan okunur.
