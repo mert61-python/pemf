@@ -4,7 +4,7 @@
  * bağlantı yokken değerler soluk. Geniş kapta sütunlar, darda iki katlı satır.
  */
 import React from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { CoilTable } from "@/components/domain/CoilTable";
 import type { CoilStatus } from "@/types/domain";
@@ -14,10 +14,10 @@ const coil = (id: number, extra: Partial<CoilStatus> = {}): CoilStatus => ({
   currentA: 0, stm32Driven: true, measuredFields: [], ...extra,
 });
 const seven = (extra: (id: number) => Partial<CoilStatus> = () => ({})) => [1, 2, 3, 4, 5, 6, 7].map((id) => coil(id, extra(id)));
-type View = ReturnType<typeof render>;
-const row = (u: View, id: number) => within(u.getByTestId(`coil-row-${id}`)).getAllByText(/./).map((x) => x.props.children as string);
+type Rendered = ReturnType<typeof render>;
+const row = (u: Rendered, id: number) => within(u.getByTestId(`coil-row-${id}`)).getAllByText(/./).map((x) => x.props.children as string);
 /** Tablo kendi enini ölçer (yan sütun varken pencereden dardır). */
-const measure = (u: View, width: number) => {
+const measure = (u: Rendered, width: number) => {
   for (const x of u.UNSAFE_getAllByProps({}).filter((n) => typeof n.props.onLayout === "function" && typeof n.type === "string")) {
     fireEvent(x as never, "layout", { nativeEvent: { layout: { width } } });
   }
@@ -46,6 +46,16 @@ describe("geniş", () => {
   it("çalışırken ölçülen alan varsa alan sütunu çizilir; doğrulanamayan sensörün yalnız nedeni", () => {
     const u = measure(render(<CoilTable coils={seven((id) => ({ running: true, ...(id === 6 ? { alanDogrulanamadi: true, magneticMt: 9, measuredFields: ["magneticMt"] } : {}) }))} />), 900);
     expect(row(u, 6)).toEqual(["Bobin 6", "Çalışıyor", "15 Hz", "%40", "120°", "—", "sensör doğrulanamadı", "—"]);
+  });
+
+  it("GK6 YENİ-A18: sıcaklık sütunu en uzun başlığına (İngilizcede Temperature) yer ayırır; başlık ile değer aynı sütundadır", () => {
+    const u = measure(render(<CoilTable coils={seven()} />), 760);
+    const head = StyleSheet.flatten(u.getByText("Sıcaklık", { includeHiddenElements: true }).props.style);
+    // Yarı kalın Latin harfinin ortalama eni yazı boyunun ~0,6 katıdır: 11 harf ≈ 6,6 kat.
+    expect(head.minWidth).toBeGreaterThanOrEqual("Temperature".length * 0.6 * head.fontSize);
+    const cells = u.UNSAFE_getAllByType(Text).filter((x) => StyleSheet.flatten(x.props.style)?.minWidth === head.minWidth);
+    const views = u.UNSAFE_getAllByType(View).filter((x) => StyleSheet.flatten(x.props.style)?.minWidth === head.minWidth);
+    expect(cells.length + views.length).toBeGreaterThanOrEqual(8); // başlık + yedi satır
   });
 
   it("bağlı olmayan ve kablosuz bobin", () => {

@@ -45,11 +45,11 @@ const chipPlace = (width: number, fontScale: number) => {
   return [right, under];
 };
 
-it.each([[360, 1], [412, 1.1]])("telefon %i px, yazı %f kat: çip başlığın sağında", (width, scale) => {
+it.each([[390, 1], [412, 1.05]])("telefon %i px, yazı %f kat: çip başlığın sağında", (width, scale) => {
   expect(chipPlace(width, scale)).toEqual([1, 0]);
 });
 
-it.each([[320, 1], [360, 1.3], [412, 1.3], [412, 2]])("KRİTİK: telefon %i px, yazı %f kat: çip alttaki satırda, ekranın adı kesilmez", (width, scale) => {
+it.each([[320, 1], [360, 1], [375, 1], [389, 1], [412, 1.1], [360, 1.3], [412, 1.3], [412, 2]])("KRİTİK: telefon %i px, yazı %f kat: çip alttaki satırda, ekranın adı kesilmez", (width, scale) => {
   expect(chipPlace(width, scale)).toEqual([0, 1]);
 });
 

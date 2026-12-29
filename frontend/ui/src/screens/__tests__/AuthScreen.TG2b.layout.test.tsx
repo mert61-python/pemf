@@ -135,6 +135,15 @@ it("kayıt: sunucunun nedeni bilinmeyen yanıtı da söylenir", async () => {
   expect(u.getByText("Kayıt başarısız.")).toBeTruthy();
 });
 
+it.each([["telefon", PHONE, "100%"], ["geniş pencere", WIDE, undefined]])("GK6 YENİ-B20 kayıt (%s): cep telefonu kutusu telefonda tam satır, örnek numara kesilmez", async (_name, size, basis) => {
+  mockSize = size;
+  const u = render(<AuthScreen />);
+  await press(u, "Kayıt ol");
+  const full: unknown[] = [];
+  for (let n: Node | null = u.getByPlaceholderText("ör. 0555 000 00 00"); n; n = n.parent) if ((StyleSheet.flatten(n.props.style) as ViewStyle | undefined)?.flexBasis === "100%") full.push("100%");
+  expect(full[0]).toBe(basis);
+});
+
 it("kayıt başlığı dar telefonda ortadan bölünmez: yer kalmazsa giriş bağlantısı alt satıra iner", async () => {
   const u = render(<AuthScreen />);
   await press(u, "Kayıt ol");

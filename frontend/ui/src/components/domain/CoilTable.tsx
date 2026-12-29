@@ -122,7 +122,7 @@ export function CoilTable({ coils: all, dimmed = false, note }: {
         {running > 0 ? cell(c.running ? percent(c.dutyCycle, 0) : "—", s.colNumber, c.running ? applied(c) : null) : null}
         {running > 0 ? cell(phase(c), s.colNumber) : null}
         {showField ? cell(field(c), s.colNumber, fieldNote(c)) : null}
-        {cell(temperature(c), s.colNumber)}
+        {cell(temperature(c), s.colTemperature)}
       </View>
     );
   };
@@ -144,7 +144,7 @@ export function CoilTable({ coils: all, dimmed = false, note }: {
               {running > 0 ? head(t("kontrol.bobin.duty"), s.colNumber, true) : null}
               {running > 0 ? head(t("kontrol.bobin.faz"), s.colNumber, true) : null}
               {showField ? head(t("kontrol.bobin.alan"), s.colNumber, true) : null}
-              {head(t("kontrol.bobin.sicaklik"), s.colNumber, true)}
+              {head(t("kontrol.bobin.sicaklik"), s.colTemperature, true)}
             </View>
           ) : null}
           <List>{coils.map(row)}</List>
@@ -165,6 +165,8 @@ const createStyles = (d: Design) =>
     colStatus: { flex: 1.3, minWidth: 0 },
     colSync: { flex: 1.5, minWidth: 0 },
     colNumber: { flex: 1, minWidth: 0 },
+    // GK6 YENİ-A18: en uzun başlık ("Temperature") sözcük ortasından bölünmesin.
+    colTemperature: { flex: 1, minWidth: d.type.small * 7 },
     value: { color: colors.text, fontSize: d.type.body - 1 },
     name: { fontWeight: "600" },
     number: { textAlign: "right", fontVariant: ["tabular-nums"] },

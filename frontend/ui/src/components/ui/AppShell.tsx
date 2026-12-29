@@ -422,8 +422,9 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const hesapMenusuAc = () => setHesapMenusuAcik(true);
   const cihazSurer = canAccess(userMode, "control");
   const seansGoster = snapshot.activeTreatment?.isActive === true && cihazSurer;
-  // 320 px telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner.
-  const cipAltta = phone && responsive.width / fontScale < 360;
+  // Dar telefonda (ya da yazı büyütülmüşse) çip ekranın adını keserdi → altındaki satıra iner. YENİ-B19: 375 px'te bile «Simülasyon» ve
+  // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
+  const cipAltta = phone && responsive.width / fontScale < 390;
   // YENİ-B12: çip adın yanındayken uzun ad (araştırma «Deney (AI Pro)») iki satıra bölünürdü → alt menüdeki kısa ad; ekran okuyucu tam adı söyler.
   const kisaBaslik = phone && seansGoster && !cipAltta && !subPage ? KISA_ETIKET[activeRoute] : undefined;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
