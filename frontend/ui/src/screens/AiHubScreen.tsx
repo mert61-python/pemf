@@ -660,8 +660,9 @@ function VeterinerAra() {
   );
 }
 /** Kullanıcıya söylenecek hata. `nedenli`: ileti yapılacağı kendisi söylüyor (sunucunun gerekçeli reddi ya da YENİ-B15 uygulamanın kendi girdi
- *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. */
-type AnalizHatasi = { hata: string; nedenli?: boolean };
+ *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. `bildirildi`: yanıt gelmedi, bildirimi
+ *  `apiPost` (zaman aşımı) ya da bağlantı şeridi verdi → yalnız kutu yazılır, o bildirim ezilmez. */
+type AnalizHatasi = { hata: string; nedenli?: boolean; bildirildi?: boolean };
 /** Nedeni söyleyen yanıtlar: tablo dosyası uymuyor · dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
 const NEDENI_SOYLENEN = [400, 413, 415, 422, 429, 503, 507];
 /** Sunucunun reddi → hata. Ayrıntısı teknikse ya da yoksa çağıranın genel cümlesi yazılır ve öneri satırı kalır. */
@@ -1576,7 +1577,7 @@ function useAnalizHatasi(duyur = false) {
   const [hata, setHata] = useState<AnalizHatasi | null>(null);
   const hataGoster = useCallback((h: AnalizHatasi) => {
     setHata(h);
-    if (duyur) return;
+    if (duyur || h.bildirildi) return;
     anlikToast(h.hata, "error");
     noteAnalysisError(h.hata);
   }, [anlikToast, duyur]);
@@ -1748,9 +1749,9 @@ function DiseaseModule() {
   // DA-16: kaydın sözü sonuç nesnesine bağlıdır → geri dönünce "Veterinere gönder" yerinde.
   const [kayit, setKayit] = useState<KayitSozu>(() => (result && kayitBagi(result)?.soz) ?? null);
 
-  // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. Boş yanıt = hata; nedenini `apiPost` söyledi.
-  const ucus = useAnalysisFlight<{ sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number } | null>("disease", (y) => {
-    if (!y) return;
+  // BG38 (hekim eşi): değerlendirme ekrandan bağımsız sürer. YENİ-C1: hatası öteki modüllerdeki gibi kalıcı kutuya yazılır.
+  const ucus = useAnalysisFlight<AnalizHatasi | { hata?: undefined; sonuclar: DiseasePrediction[]; xai: DiseaseXai; ortalamalar: ("hr" | "temp" | "weight")[]; belirtiSayisi: number }>("disease", (y) => {
+    if (y.hata !== undefined) { hataGoster(y); return; }
     setResult(y.sonuclar);
     setKayit(kayitBagi(y.sonuclar)?.soz ?? null);
     setXai(y.xai); // sunum-katmanı XAI (alan yoksa satır gizli)
@@ -1801,6 +1802,7 @@ function DiseaseModule() {
     // (0<x aralık) geçtiği için 422 alınmaz.
     const yazilmayan = (["hr", "temp", "weight"] as const).filter((alan) => !vitalGirildi(form[alan]));
     ucus.baslat(async () => {
+      let hata: AnalizHatasi = { hata: i18n.t("ai.hata.teshisSirasinda"), bildirildi: true };
       const res = await apiPost<any>("/ai/disease", {
         age: formSayisi(form.age) || 3,        // yetişkin kedi ortalaması
         weight: formSayisi(form.weight) || 4,  // normal yetişkin kedi ~4 kg
@@ -1816,8 +1818,10 @@ function DiseaseModule() {
         // Eşzamanlı ikinci bir analizle CPU çekişmesinde 8sn rahatça aşılıyor → istek SESSİZCE iptal
         // ediliyor ve sonuç boş görünüyordu; ikinci denemede model artık bellekte olduğu için anında
         // çalışıyordu (kullanıcı bildirimi 2026-08-06).
-      }, { status: "error" }, { timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB });
-      if (res.status !== "success") return null; // apiClient zaten kullanıcıya bildirim gösterir (çift-popup önlendi)
+      }, { status: "error" }, {
+        timeoutMs: AI_TIMEOUT_MS, job: ANALYSIS_JOB, gerekceyiCagiranGosterir: true, onHttpError: (durum, detay) => { hata = sunucuHatasi(durum, detay, hata.hata); },
+      });
+      if (res.status !== "success") return hata;
       // UX-015 · GK6 YENİ-A8: yazılmayan ölçüm (yerine ortalama gider) ve SEÇİLMEYEN belirti "etkileyen" sayılmaz; kayıt ve PDF de bu listeden.
       const suzulmusXai: DiseaseXai = girilenEtkenler(res.xai, [
         ...(Object.keys(OLCUM_OZELLIGI) as (keyof typeof OLCUM_OZELLIGI)[]).filter((alan) => vitalGirildi(form[alan])).map((alan) => OLCUM_OZELLIGI[alan]),

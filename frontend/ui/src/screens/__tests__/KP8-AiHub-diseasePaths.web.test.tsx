@@ -59,6 +59,7 @@ jest.mock("expo-linear-gradient", () => {
 });
 
 import i18n from "i18next";
+import { openSection } from "./aiHubNavigationWeb";
 import { ekraniCiz, etiketeBas, metneBas, postlar, Sahne, web, webKur, webSok } from "./KP3_aiHubWebRig";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -155,4 +156,59 @@ it("en olası < %60 → 'birden çok'; ilk sıradaki kalın ve koyu, sonraki sol
   expect(satirlar.map((e) => e.querySelector('[style*="width: 50%"], [style*="width: 20%"]')?.getAttribute("style"))).toEqual([expect.stringContaining("50%"), expect.stringContaining("20%")]);
   expect(renk("KP8-A")).toBe(hex(colors.text));
   expect(renk("KP8-B")).toBe(hex(colors.textSecondary));
+});
+
+describe("GK6 YENİ-C1 — Hastalık'ta analiz hatası öteki modüllerdeki gibi kalıcı kutuda durur", () => {
+  const kutu = () => document.querySelector('[data-testid="analiz-hata-kutusu"]')?.textContent ?? "";
+  const bildirim = () => document.querySelector('[role="alert"]')?.textContent ?? "";
+  const NE_YAPMALI = () => T("ai.hataKutusu.neYapmali");
+  async function hatali(yanit: unknown) {
+    await i18n.changeLanguage("tr");
+    ozel = (y) => (y === "/ai/disease" ? yanit : undefined);
+    await ekraniCiz(s);
+    if (mockKip === "pet_owner") await openSection("belirti");
+    else await etiketeBas(s, T("ai.modul.hastalik.ad"));
+    await metneBas(s, "İştah Kaybı");
+    await metneBas(s, "Kusma");
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    await s.bosalt(6);
+  }
+
+  it.each(["veterinarian", "pet_owner"] as const)("KRİTİK %s: model paketi yok (503) → yalnız sunucunun cümlesi, kutuda; 'Sunucu Hatası' başlığı ve genel öğüt yok; [Tekrar dene] yeniden sorar", async (kip) => {
+    const ILETI = "Bu analiz için bir bölüm daha kurulmalı."; // metin sunucunun; ekran ona bakmaz
+    mockKip = kip;
+    await hatali([503, { detail: ILETI }]);
+    expect(kutu()).toContain(ILETI);
+    expect(kutu()).not.toContain(NE_YAPMALI());
+    expect(bildirim()).toBe(ILETI);
+    expect(govdeMetni()).not.toContain(T("ortak.hata.sunucuHatasi"));
+    expect(sonKayitOzeti()).toBe("");
+    ozel = (y) => (y === "/ai/disease" ? [200, { status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }] }] : undefined);
+    await metneBas(s, T("ai.hataKutusu.tekrarDene"));
+    await s.bosalt(6);
+    expect(postlar("/ai/disease")).toHaveLength(2);
+    expect(kutu()).toBe("");
+    expect(sonKayitOzeti()).toContain("Gastroenterit");
+  });
+
+  it("gerekçesiz hata (500, boş gövde): genel cümle + genel öğüt", async () => {
+    mockKip = "veterinarian";
+    await hatali([500, {}]);
+    expect(kutu()).toContain(T("ai.hata.teshisSirasinda") + NE_YAPMALI());
+    expect(bildirim()).toBe(T("ai.hata.teshisSirasinda"));
+  });
+
+  it("KRİTİK yanıt gelmedi: kutu yine durur; zaman aşımı bildirimi genel cümleyle EZİLMEZ, ağ kopmasında ek bildirim çıkmaz", async () => {
+    mockKip = "veterinarian";
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    await hatali({ hata: Object.assign(new Error("aborted"), { name: "AbortError" }) });
+    expect(kutu()).toContain(T("ai.hata.teshisSirasinda") + NE_YAPMALI());
+    expect(bildirim()).toContain(T("ortak.hata.zamanAsimiGovde"));
+    await s.sok();
+    s = new Sahne();
+    mockHastaNo += 1;
+    await hatali({ hata: new TypeError("Failed to fetch") });
+    expect(kutu()).toContain(T("ai.hata.teshisSirasinda"));
+    expect(bildirim()).toBe("");
+  });
 });
