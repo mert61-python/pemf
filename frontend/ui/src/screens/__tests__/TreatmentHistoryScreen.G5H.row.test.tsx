@@ -86,7 +86,8 @@ describe("INC-D-29 — uzun durum etiketi ad / tarih sütununu sıkıştırmaz",
     expect(satir && stil(satir).flexWrap).toBe("wrap");
     const etiket = u.getByText(/Acil Durduruldu/) as unknown as Dugum;
     const sag = ata(etiket, (x) => x.marginLeft === "auto");
-    expect(sag && [stil(sag).maxWidth, stil(sag).flexWrap]).toEqual(["100%", "wrap"]);
+    // GK6 YENİ-A21: blok kendi içinde sarmaz (⋮ alt satıra düşüyordu); sığmayan yazı blokta iki satıra iner.
+    expect(sag && [stil(sag).maxWidth, stil(sag).flexWrap]).toEqual(["100%", "nowrap"]);
     expect(NAME_MIN_WIDTH).toBeGreaterThanOrEqual(150);
   });
 });
