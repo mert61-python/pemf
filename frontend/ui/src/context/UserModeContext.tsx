@@ -15,6 +15,8 @@ interface UserModeContextType {
   // Rota erişiminin TEK KAYNAĞI config/access.ts'tir; bu bayrak yalnız AI Hub bölüşümü/etiket içindir.
   isResearcher: boolean;
   hasAiHub: boolean;       // modüler AI Hub erişimi (vet ‖ researcher); pet_owner basit ekran görür
+  /** Y791: bilgisayarda tek bölüm kurulu (geçilecek profil yok). Liste sonradan değişince bunu okuyan ekranlar yeniden çizilir. */
+  soleProfile: boolean;
 }
 
 const UserModeContext = createContext<UserModeContextType | undefined>(undefined);
@@ -46,8 +48,8 @@ export const UserModeProvider = ({ children }: { children: ReactNode }) => {
   const hasAiHub = isExpert || isResearcher;
 
   const value = useMemo(
-    () => ({ userMode, setUserMode, isExpert, isResearcher, hasAiHub }),
-    [userMode, setUserMode, isExpert, isResearcher, hasAiHub],
+    () => ({ userMode, setUserMode, isExpert, isResearcher, hasAiHub, soleProfile: sole !== null }),
+    [userMode, setUserMode, isExpert, isResearcher, hasAiHub, sole],
   );
 
   return (

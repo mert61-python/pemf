@@ -38,7 +38,6 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 // Saf fonksiyonlar AYRI modulde: testleri tum ekran bagimlilik grafigini yuklemeden kosar.
 import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/cloudSignup";
 import { backendBuMakinede } from "@/services/backendPlace";
-import { installedModes } from "@/services/installedProfiles";
 import { AboutPanel } from "@/components/domain/AboutPanel";
 import { LangCard } from "@/components/domain/LangCard";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
@@ -103,7 +102,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // DA-26: tek kullanımlık bölüm isteği (bildirime dokunuş → "Yeni cihaz eşleşti") — kurulurken okunur, sonra temizlenir (HistoryScreen deseni).
   const [bolumSecimi, setBolumSecimi] = useState<AyarBolumu | null>(() => baslangicBolumu ?? ayarBolumuIstegiOku?.() ?? null);
   useEffect(() => { ayarBolumuIste?.(null); }, [ayarBolumuIste]);
-  const { setUserMode, isExpert, isResearcher, userMode } = useUserMode();
+  const { setUserMode, isExpert, isResearcher, userMode, soleProfile } = useUserMode();
   // INC-E-29: Ayarlar › Servis → AI Pro (Kabin kalibrasyonu › Servis penceresi B'nin kartında).
   const kabinServisineGit = () => {
     kontrolHafizasinaYaz(kontrolHafizasi, "sekme", "aipro");
@@ -740,7 +739,6 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
     </View>
   );
 
-  const soleProfile = installedModes()?.size === 1;
   const hesapBolumu = () => (
     <>
       {editP ? null : (

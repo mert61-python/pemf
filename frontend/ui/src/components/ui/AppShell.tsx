@@ -419,7 +419,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
       style={phone ? s.profileIcon : s.profileButton}
       onPress={() => setProfileMenuOpen(true)}
       accessibilityRole="button"
-      accessibilityLabel={t("kabuk.profil.degistirEtiketi")}
+      accessibilityLabel={soleProfile ? t("ayarlar.bolum.hesabim") : t("kabuk.profil.degistirEtiketi")}
       accessibilityValue={phone && cihazSurer ? { text: deviceStateText(t, deviceState) } : undefined}
     >
       <ProfileIcon size={phone ? s.headerIcon.width + 1 : s.headerIcon.width - 2} color={phone ? colors.text : colors.textSecondary} />

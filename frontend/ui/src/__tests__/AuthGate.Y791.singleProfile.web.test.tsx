@@ -152,7 +152,10 @@ const state = () => [mockWelcomeDrawn.mock.calls.length, shell(), activeProfile(
 const inside = (mode: string) => [0, true, mode];
 const onWelcome = () => [byId("karsilama-urun") !== null, shell(), activeProfile()];
 const WELCOME = [true, false, null];
-const openProfileMenu = async () => { await click(byLabel(T("kabuk.profil.degistirEtiketi"))); await until("profil menüsü", () => byId("profil-menu-hesaplar")); };
+/** Başlıktaki profil düğmesi (adı bölüm sayısına göre değişir) ve ekran okuyucuya okunan adı. */
+const profileButton = () => byId("kabuk-baslik")!.querySelector<HTMLElement>(["kabuk.profil.degistirEtiketi", "ayarlar.bolum.hesabim"].map((k) => `[role="button"][aria-label="${T(k)}"]`).join());
+const buttonName = () => profileButton()?.getAttribute("aria-label");
+const openProfileMenu = async () => { await click(profileButton()); await until("profil menüsü", () => byId("profil-menu-hesaplar")); };
 /** Ayarlar'da profilin adının ve geçiş düğmesinin durduğu bölüm. */
 const openSettings = async () => {
   await click(byId("menu-settings") ?? byId("menu-daha-fazla"));
@@ -214,6 +217,18 @@ describe("tek bölüm kurulu", () => {
     expect(state()).toEqual(inside("veterinarian"));
   });
 
+  it.each(SINGLE.flatMap(([name]) => [[name, "masaüstü", 1366, 768], [name, "dar pencere", 390, 844]] as const))("KRİTİK: yalnız %s, %s → başlıktaki düğme «Profil değiştir» diye okunmaz, açtığı menünün adıyla okunur (TR + EN)", async (name, _window, width, height) => {
+    await resize(width, height);
+    await openPage(name);
+    __bayrakTestiAyarla(true);
+    for (const [language, spoken] of [["tr", "Hesabım"], ["en", "My account"]]) {
+      await act(async () => void (await i18n.changeLanguage(language)));
+      expect([buttonName(), byLabel(T("kabuk.profil.degistirEtiketi"))]).toEqual([spoken, null]);
+    }
+    await openProfileMenu();
+    expect(menuText()).toContain("My account");
+  });
+
   it("KRİTİK: Ayarlar'da profilin adı yazar, «Farklı Bir Profile Geçiş Yap» yok", async () => {
     await openPage("vet");
     await click(byId("menu-settings") ?? byId("menu-daha-fazla"));
@@ -264,6 +279,7 @@ describe("en az iki bölüm kurulu ya da liste bilinmiyor", () => {
   it("KARŞIT: iki bölümde menü profilleri listeler, Ayarlar'daki geçiş düğmesi seçim ekranına döndürür", async () => {
     await openPage("home,vet");
     await click(byLabel(T("giris.hosGeldin.veterinerProfilEtiketi")));
+    expect(buttonName()).toBe("Profil değiştir");
     await openProfileMenu();
     expect([T("kabuk.profil.degistir"), T("kabuk.mod.veteriner"), T("kabuk.mod.evcilSahibi")].filter((m) => !menuText().includes(m))).toEqual([]);
     await act(async () => void document.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" })));
@@ -296,13 +312,23 @@ describe("kurulu bölümler değişir (localStorage'daki liste bayat)", () => {
     await openPage(null);
     expect(onWelcome()).toEqual(WELCOME);
     await arrives("vet");
-    expect([shell(), activeProfile()]).toEqual([true, "veterinarian"]);
+    expect([shell(), activeProfile(), buttonName()]).toEqual([true, "veterinarian", "Hesabım"]);
     await arrives("home,vet");
-    expect([shell(), activeProfile()]).toEqual([true, "veterinarian"]);
+    expect([shell(), activeProfile(), buttonName()]).toEqual([true, "veterinarian", "Profil değiştir"]);
     await openProfileMenu();
     expect(menuText()).toContain(T("kabuk.mod.evcilSahibi"));
     await openPage(null);
     expect(onWelcome()).toEqual(WELCOME);
+  });
+
+  it("KRİTİK SIRA (veri geç gelir): Ayarlar açıkken ikinci bölüm eklenince geçiş düğmesi gelir, Gösterim kipi seçim ekranına geri gider", async () => {
+    await openPage(null);
+    await arrives("vet");
+    await openSettings();
+    const seen = () => [document.body.textContent!.includes(T("ayarlar.profil.gecisYap")), demoButton() !== null];
+    expect(seen()).toEqual([false, true]);
+    await arrives("home,vet");
+    expect(seen()).toEqual([true, false]);
   });
 
   it("KARŞIT: adreste liste varken başka pencerenin yazdığı değer onu değiştirmez", async () => {
