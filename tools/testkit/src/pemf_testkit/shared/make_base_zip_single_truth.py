@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from pemf_testkit import kok
+from pemf_testkit.web_bundle import web_yaz
 
 GUII = kok()
 BETIK = GUII / "tools" / "build" / "make_base_zip.py"
@@ -27,7 +28,7 @@ def _sahte_dist(kok: Path) -> Path:
     (d / "PEMF_Backend.exe").write_bytes(b"EXE-v1")
     (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
     (d / "_internal" / "pemf_ai" / "__init__.py").write_text("")  # kasıtlı muaf
-    (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>")
+    web_yaz(d / "_internal" / "frontend" / "dist")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH" * 100)
     (d / "_internal" / "ai_models" / "buyuk.onnx").write_bytes(b"MODEL")  # HARİÇ olmalı

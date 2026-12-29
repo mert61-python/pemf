@@ -209,6 +209,11 @@ if ($SkipWeb) {
 }
 # === PEMF-WEB-CIKTISI-SONU ===
 
+# --- 4.5a GÖMÜLÜ DEĞER KAPISI (GK6 YENİ-A1): web çıktısına gömülen sürüm, app.json ve EXPO_PUBLIC_* kaynakla aynı mı. 29-12'de Metro
+# önbelleği 2.4.4 paketine 2.4.3 gömmüştü; dosyalar doğru olduğu için hiçbir kapı görmüyordu. -SkipWeb'in hazır çıktısı da denetlenir. ---
+& $PY "tools\build\embedded_values_gate.py" web --dist $PfDist
+if ($LASTEXITCODE -ne 0) { Die "Web çıktısına gömülen değerler kaynakla aynı değil (tools\build\embedded_values_gate.py). Çıktıyı yeniden alın: npm run export:web." }
+
 # --- 4.5 E-stop bulut aynasi provizyonu (git'e girmez). 18K K4 · Y38 (sahip): artik PAKETE GOMULMEZ — spec eklemez,
 # paket sir taramasi gorurse FAIL. Dosya yalniz sir yedegi ve ESP donusunde kurulumda ayri saglama (A-04) icin uretilir.
 # Yerel ESP Secrets.h'tan uretir; kaynak placeholder ise UYARIR ama build'i DURDURMAZ.

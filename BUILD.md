@@ -337,7 +337,7 @@ Client v1.9.3'ten itibaren **açılışta kendini otomatik günceller** (kullan�
 
 ```powershell
 cd frontend/ui
-npm run export:web                 # expo export --platform web + postexport → frontend/ui\dist
+npm run export:web                 # boş önbellekle expo export + postexport → frontend/ui\dist
 ```
 PyInstaller spec'i ve kaynaktan koşan backend doğrudan `frontend\ui\dist`'i okur (kök `frontend\dist` aynası C6'da kalktı, 2026-12-26).
 Kurulu uygulamada denemek için çıktıyı **mirror**'la (robocopy /MIR):
@@ -496,6 +496,7 @@ guii\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
 │  ├─ make_base_zip.py         # (2) katmanlı paket (base-app + base-deps) paketleyici
+│  ├─ embedded_values_gate.py  # guard (çıktıya gömülen sürüm / app.json / sunucu adresi kaynakla aynı mı)
 │  ├─ build_installer.ps1      # (3b) Inno offline installer
 │  ├─ PEMF_Backend_Setup.iss   # Inno script
 │  ├─ build_apk.ps1            # (5) APK (kısa-dizin otomasyonu)

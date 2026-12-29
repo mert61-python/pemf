@@ -47,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GUII = os.path.dirname(os.path.dirname(HERE))
 # 18K K4: sır taraması tek kaynaktan; gömülü Python (._pth) betik dizinini sys.path'e KENDİLİĞİNDEN eklemez.
 sys.path.insert(0, HERE)
+import embedded_values_gate  # noqa: E402 — GK6 YENI-A1
 import package_secrets  # noqa: E402
 import stlink_pack as stlink_paket  # noqa: E402 — OF1c: acik lisansli kart yazilimi yakicisi st-flash (deps katmani)
 import stm32prog_pack  # noqa: E402 — OF1 b: kart yazilimi yakicisi (deps katmani)
@@ -641,8 +642,17 @@ try:
     sir_bulgulari, _sir_sayi = package_secrets.tara([p for p in (app_tmp, deps_tmp, mono_tmp) if p])
     for b in sir_bulgulari:
         print(f'  !! SIR: {b}', flush=True)
+    # GK6 YENI-A1: arayuze gomulen surum / app.json / sunucu adresi zip'in ICINDEN okunur (dist dogru olsa da paket eski kalabilir).
+    try:
+        gomulu = embedded_values_gate.denetle(embedded_values_gate.paket_metinleri(app_tmp))
+    except embedded_values_gate.Okunamadi as h:
+        gomulu = [(str(h), False, '')]
+    for ad, ok, ek in gomulu:
+        if not ok:
+            print(f'  !! GOMULU DEGER: {ad} {ek}', flush=True)
     checks = {
         'zip butunlugu (testzip)': not zip_bozuk,
+        'arayuze gomulu degerler kaynakla ayni (surum, app.json, EXPO_PUBLIC_*)': all(ok for _, ok, _ in gomulu),
         f'paket SIR icermiyor (ad + belirtec deseni; {_sir_sayi} dosya, tum katmanlar)': not sir_bulgulari,
         'PEMF_Backend/PEMF_Backend.exe (backend_path)': os.path.isfile(
             os.path.join(tmp, 'PEMF_Backend', 'PEMF_Backend.exe')

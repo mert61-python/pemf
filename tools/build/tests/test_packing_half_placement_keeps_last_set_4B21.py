@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.web_bundle import web_yaz
 
 KOK = kok()
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
@@ -61,7 +62,7 @@ def _sahte_dist(kok: Path) -> Path:
         (d / "_internal" / alt).mkdir(parents=True, exist_ok=True)
     (d / "PEMF_Backend.exe").write_bytes(b"EXE-YENI-build")
     (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>", encoding="utf-8")
+    web_yaz(d / "_internal" / "frontend" / "dist")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH-YENI" * 50)
     (d / "_internal" / "ai_models" / "ai_hub" / "inference_cat_organ" / "models" / "r.onnx").write_bytes(b"ORGAN")

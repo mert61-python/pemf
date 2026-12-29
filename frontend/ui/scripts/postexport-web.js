@@ -1,7 +1,7 @@
 // F-5 (prod-readiness): Expo `web.output: "single"` (SPA) modunda `app/+html.tsx` YOK SAYILIR →
 // export sonrası üretilen dist/index.html'i düzelt: lang="tr" (UI %100 Türkçe; ekran-okuyucu
 // telaffuzu + SEO) + tek-satır description + favicon (backend `/favicon.ico` sunar).
-// Kullanım: `npm run export:web` (expo export --platform web && node scripts/postexport-web.js).
+// Kullanım: `npm run export:web` (node scripts/export-web.js && node scripts/postexport-web.js).
 const fs = require("fs");
 const path = require("path");
 

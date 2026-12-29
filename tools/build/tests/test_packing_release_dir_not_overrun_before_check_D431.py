@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.web_bundle import web_yaz
 
 KOK = kok()
 MAKE_BASE_ZIP = KOK / "tools" / "build" / "make_base_zip.py"
@@ -44,7 +45,7 @@ def _sahte_dist(kok: Path, exe: bool = True) -> Path:
     if exe:
         (d / "PEMF_Backend.exe").write_bytes(b"EXE-yeni-build")
     (d / "_internal" / "pemf_ai" / "model.pyd").write_bytes(b"PYD")
-    (d / "_internal" / "frontend" / "dist" / "index.html").write_text("<html>", encoding="utf-8")
+    web_yaz(d / "_internal" / "frontend" / "dist")
     (d / "_internal" / "bin" / "mosquitto" / "mosquitto.exe").write_bytes(b"MOSQ")
     (d / "_internal" / "torch" / "lib.dll").write_bytes(b"TORCH" * 100)
     (d / "_internal" / "ai_models" / "ai_hub" / "inference_cat_organ" / "models" / "r.onnx").write_bytes(b"ORGAN")
@@ -120,6 +121,18 @@ def test_KRITIK_korumasiz_ai_hub_da_GECERLI_zipleri_EZMEZ(kum):
     assert r.returncode == 1 and "KORUMASIZ" in r.stdout, r.stdout[-1500:]
     assert {ad: _sha(cikti / ad) for ad in once} == once, "korumasiz paket FAIL'inde gecerli zip ezildi"
     assert not [p for p in cikti.iterdir() if p.suffix == ".tmp"], ".tmp artigi kaldi"
+
+
+def test_KRITIK_YENI_A1_ESKI_SURUM_gomulu_arayuz_GECERLI_zipleri_EZMEZ(kum):
+    """EXE doğru, içindeki web arayüzü eski sürüm: paket kendini eski sürüm sanar. Kapı zip'in İÇİNDEN okur."""
+    tmp, cikti = kum
+    once = _nobetciler(cikti)
+    dist = _sahte_dist(tmp)
+    web_yaz(dist / "_internal" / "frontend" / "dist", version="1.0.0")
+    r = _make_base_zip(dist, cikti)
+    assert r.returncode == 1 and "[FAIL] arayuze gomulu degerler" in r.stdout, r.stdout[-1500:]
+    assert "!! GOMULU DEGER: version" in r.stdout and "1.0.0" in r.stdout
+    assert {ad: _sha(cikti / ad) for ad in once if (cikti / ad).exists()} == once
 
 
 def test_KARSIT_gecerli_dist_PASSte_zipleri_YERINE_KOYAR(kum):

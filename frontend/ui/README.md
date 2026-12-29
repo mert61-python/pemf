@@ -31,6 +31,7 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 | `android/` | **Tam native Android projesi** — APK build kökü (`build.gradle`, `gradlew`, `app/`) |
 | `modules/` | Yerel Android modülleri: `apk-installer` (uygulama içi güncelleme kurulumu) · `session-watch` (seans sürerken telefon kilitliyken de haber; ayar kapalı gelir) · `file-opener` (indirilen PDF'i telefonun görüntüleyicisinde açar). Değişince APK yeniden derlenir |
 | `babel.config.js` | Derleme kuralı: ekranlarda yazılan `accessibilityState` web'de `aria-*` olur (`src/utils/ariaState.ts`); elle `aria-*` yazılmaz |
+| `scripts/export-web.js` | Web çıktısını derlemeye özel boş önbellekle alır (ortak Metro önbelleği `app.json` değişikliğini görmez, eski sürümü gömer) |
 | `scripts/postexport-web.js` | `export:web` sonrası web bundle'ı backend'e uygun hale getirir |
 
 ## Komutlar (geliştirme)
@@ -38,7 +39,7 @@ Uygulamanın **tek yetkili kaynağıdır**. Buradan **iki** çıktı üretilir:
 ```bash
 npm install                 # bağımlılıklar (myenv/embedded ile ilgisi yok — bu Node tarafı)
 npm run web                 # Expo web dev server (:3001)
-npm run export:web          # web bundle üret → frontend/ui/dist  (postexport-web.js dahil)
+npm run export:web          # web bundle üret → frontend/ui/dist  (boş önbellek + postexport-web.js; çıplak `expo export` KULLANMAYIN)
 npm run android / ios       # cihaz/emülatör
 npm test / lint / typecheck # jest · eslint · tsc
 ```

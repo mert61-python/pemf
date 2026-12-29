@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web --port 3001",
-    "export:web": "expo export --platform web && node scripts/postexport-web.js",
+    "export:web": "node scripts/export-web.js && node scripts/postexport-web.js",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",

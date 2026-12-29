@@ -38,7 +38,7 @@ def _bolum() -> str:
     return metin[bas:son]
 
 
-def _kos(tmp_path: Path, apksigner: tuple[list[str], int] | None) -> tuple[int, list[str], str]:
+def _kos(tmp_path: Path, apksigner: tuple[list[str], int] | None, kapi: int = 0) -> tuple[int, list[str], str]:
     if not _PWSH or os.name != "nt":
         capraz.atla("pwsh + Windows gerekir (build_apk.ps1 yalnız Windows'ta koşar)")
     android = tmp_path / "android"
@@ -58,13 +58,16 @@ def _kos(tmp_path: Path, apksigner: tuple[list[str], int] | None) -> tuple[int, 
         )
     else:
         yerel.mkdir()
+    # GK6 YENİ-A1: gömülü değer kapısının yorumlayıcısı yerine çağrıyı kaydeden sahte (kapının kendisi: test_embedded_values_gate)
+    py = tmp_path / "py.bat"
+    py.write_text(f'@echo off\r\necho %*>>"{tmp_path / "kapi.txt"}"\r\nexit /b {kapi}\r\n', encoding="ascii")
     kayit = tmp_path / "kopyalar.txt"
     on = (
         "$ErrorActionPreference = 'Continue'\n"
         "function Info($m){ Write-Host \"[apk] $m\" }\n"
         "function Die($m){ Write-Host \"[apk] HATA: $m\"; exit 1 }\n"
         f"function Copy-Item {{ Add-Content -LiteralPath '{kayit}' -Value ($args -join ' ') }}\n"
-        f"$env:LOCALAPPDATA = '{yerel}'\n$android = '{android}'\n$GuiRoot = '{gui}'\n"
+        f"$env:LOCALAPPDATA = '{yerel}'\n$android = '{android}'\n$GuiRoot = '{gui}'\n$PY = '{py}'\n"
     )
     betik = tmp_path / "bolum.ps1"
     betik.write_text(on + _bolum() + "\nexit 0\n", encoding="utf-8-sig")
@@ -102,3 +105,11 @@ def test_18K_K5_KARSIT_release_imzali_APK_iki_yayin_adina_kopyalanir(tmp_path):
     assert rc == 0, f"release imzalı APK reddedildi (rc={rc}):\n{cikti[-1200:]}"
     assert len(kopyalar) == 2 and kopyalar[0].endswith("PEMF_Vet_Mobil.apk -Force"), kopyalar
     assert kopyalar[1].endswith("PEMF_Vet_Mobil-9.9.9.apk -Force"), kopyalar
+
+
+def test_KRITIK_YENI_A1_gomulu_degerleri_ESKI_olan_APK_KOPYALANMAZ_ve_DURUR(tmp_path):
+    """İmzası doğru ama içinde eski sürüm gömülü APK yayın adıyla kalmaz; kapıya derlemenin çıktısı verilir."""
+    rc, kopyalar, cikti = _kos(tmp_path, (RELEASE, 0), kapi=1)
+    assert rc == 1 and kopyalar == [], f"rc={rc} kopyalar={kopyalar}\n{cikti[-1200:]}"
+    cagri = (tmp_path / "kapi.txt").read_text(encoding="utf-8", errors="replace")
+    assert "embedded_values_gate.py" in cikti + cagri and " apk --apk " in cagri and "app-release.apk" in cagri

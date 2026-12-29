@@ -30,6 +30,10 @@ $GuiRoot   = Split-Path -Parent (Split-Path -Parent $ScriptDir)
 $Pf        = Join-Path $GuiRoot "frontend/ui"
 if (-not (Test-Path (Join-Path $Pf "android\gradlew.bat"))) { Die "frontend/ui\android\gradlew.bat yok: $Pf" }
 
+# Gömülü değer kapısının yorumlayıcısı (adım 3b) — uzun derlemeden ÖNCE aranır. build_backend_exe.ps1 ile aynı sıra: PEMF_PYTHON > KÖK\python.exe
+$PY = @($env:PEMF_PYTHON, (Join-Path (Split-Path -Parent $GuiRoot) "python.exe")) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $PY) { Die "Python bulunamadı (APK'nın gömülü değer kapısı için gerekli). EYLEM: PEMF_PYTHON verin ya da depo kökünden .\setup.ps1." }
+
 # TEK KAYNAK: versions.json -> frontend/ui\app.json (version, versionCode, buildNumber).
 # Aynalamadan ÖNCE çalışmalı, yoksa C:\pb'ye eski sürüm kopyalanır.
 $SyncScript = Join-Path $ScriptDir "sync_versions.ps1"
@@ -153,7 +157,11 @@ if ($imza.durum -eq 'debug') {
 }
 Write-Host "[apk] Imza OK (release keystore): $($imza.dn)" -ForegroundColor Green
 
-# --- 4. APK'yı guii\assets\release'e geri getir (YALNIZ release imzası doğrulandıktan SONRA) ---
+# --- 3b. GÖMÜLÜ DEĞER KAPISI (GK6 YENİ-A1): APK'nın içindeki sürüm, sürüm kodu, app.json ve sunucu adresi kaynakla aynı mı. Farklıysa kopya YOK. ---
+& $PY (Join-Path $GuiRoot "tools\build\embedded_values_gate.py") apk --apk $apk
+if ($LASTEXITCODE -ne 0) { Die "APK'ya gömülen değerler kaynakla aynı değil - assets\release'e KOPYALANMADI (tools\build\embedded_values_gate.py). -Clean ile yeniden derleyin." }
+
+# --- 4. APK'yı guii\assets\release'e geri getir (YALNIZ imza ve gömülü değerler doğrulandıktan SONRA) ---
 $destDir = Join-Path $GuiRoot "assets\release"
 if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir | Out-Null }
 $dest = Join-Path $destDir "PEMF_Vet_Mobil.apk"
