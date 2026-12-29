@@ -45,3 +45,21 @@ def test_KRITIK_UX061_profil_aciklamalari_ICERIKLE_uyusur_EN():
     assert "organ" not in m["home"]["aciklama"].lower() and "diagnos" not in m["home"]["aciklama"].lower(), m["home"]
     assert "session" in m["vet"]["aciklama"].lower() and "clinical" in m["vet"]["aciklama"].lower(), m["vet"]
     assert "diagnos" not in m["vet"]["aciklama"].lower(), m["vet"]
+
+
+# ── Y791: her bölüm kendi ekranının bütün modelleriyle iner ───────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("dil", ["tr", "en"])
+def test_KRITIK_Y791_kilavuz_baska_profil_KURDURMAZ(dil):
+    """Kılavuz hekime "Evcil Hayvan Sahibi modelleri ayrı profilde, onu da seçin" diyordu: vet paketi artık ekranındaki bütün modelleri
+    taşır (kapı: `backend/ai/tests/test_Y791_each_profile_screen_modules_weights_in_own_package.py`)."""
+    ui = _ui(dil)
+    adlar = {k: v["ad"] for k, v in ui["profilMeta"].items()}
+    profiller = {p["key"]: p["does"] for p in ui["kilavuz"]["profiles"].values()}
+    assert set(profiller) == set(adlar), profiller
+    for anahtar, metin in profiller.items():
+        baska = [ad for k, ad in adlar.items() if k != anahtar and ad.lower() in metin.lower()]
+        assert not baska, f"{anahtar} açıklaması başka bölümü gerektiriyor ({baska}): {metin}"
+        assert not re.search(r"ayrı profil|o profili de|separate profile|select it too", metin, re.I), metin
+    assert re.search(r"başka (bölüm|profil)|no other profile", profiller["vet"], re.I), profiller["vet"]

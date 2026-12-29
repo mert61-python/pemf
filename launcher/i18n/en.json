@@ -322,7 +322,7 @@
           "who": "For pet (cat) owners"
         },
         "p02": {
-          "does": "AI preliminary assessment + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. The Pet Owner preliminary assessment models are in a separate profile; select it too if you need them.",
+          "does": "AI preliminary assessment + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. All the AI models its screens use download with this profile; no other profile is needed.",
           "key": "vet",
           "use": {
             "u01": "Choose ‘Veterinarian’ and sign in.",

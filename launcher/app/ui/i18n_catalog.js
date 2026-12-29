@@ -110,7 +110,7 @@ window.PEMF_I18N_KATALOG = {
      "who": "For pet (cat) owners"
     },
     "p02": {
-     "does": "AI preliminary assessment + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. The Pet Owner preliminary assessment models are in a separate profile; select it too if you need them.",
+     "does": "AI preliminary assessment + PEMF device sessions + patient records, session history, sensor tracking, clinic statistics (‘Reports’) and simulator. All the AI models its screens use download with this profile; no other profile is needed.",
      "key": "vet",
      "use": {
       "u01": "Choose ‘Veterinarian’ and sign in.",
@@ -425,7 +425,7 @@ window.PEMF_I18N_KATALOG = {
      "who": "Evcil hayvan (kedi) sahipleri için"
     },
     "p02": {
-     "does": "Yapay zekâ ile ön değerlendirme + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Evcil Hayvan Sahibi ön değerlendirme modelleri ayrı profildedir; gerekiyorsa o profili de seçin.",
+     "does": "Yapay zekâ ile ön değerlendirme + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Ekranlarındaki bütün yapay zekâ modelleri bu profille iner; başka profil gerekmez.",
      "key": "vet",
      "use": {
       "u01": "‘Veteriner Hekim’ profilini seçip girin.",

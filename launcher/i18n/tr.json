@@ -322,7 +322,7 @@
           "who": "Evcil hayvan (kedi) sahipleri için"
         },
         "p02": {
-          "does": "Yapay zekâ ile ön değerlendirme + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Evcil Hayvan Sahibi ön değerlendirme modelleri ayrı profildedir; gerekiyorsa o profili de seçin.",
+          "does": "Yapay zekâ ile ön değerlendirme + PEMF cihazıyla seans uygulama + hasta kaydı, seans geçmişi, sensör takibi, klinik istatistikleri (‘Raporlar’) ve simülatör. Ekranlarındaki bütün yapay zekâ modelleri bu profille iner; başka profil gerekmez.",
           "key": "vet",
           "use": {
             "u01": "‘Veteriner Hekim’ profilini seçip girin.",
