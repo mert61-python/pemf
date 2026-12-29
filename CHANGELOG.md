@@ -6,7 +6,7 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
-## launcher 2.4.4 — 2026-12-29 · app 2.4.4 · mobile 2.4.4
+## launcher 2.4.4 — 2026-12-30 · app 2.4.4 · mobile 2.4.4
 
 > **Bir kez büyük indirme:** bu güncelleme bilgisayarda yaklaşık 1,8 GB iner (uygulama + kitaplıklar ~1,47 GB, başlatıcı ~0,3 GB); Veteriner Hekim bölümü kuruluysa ~2,2 GB. Programın altındaki
 > kitaplıklar yenilendiği için bir kez olur; sonraki sürümler küçük iner. Veteriner Hekim'in yapay zekâ paketi büyüdü (~0,47 GB) ve bir kez iner; Evcil Hayvan Sahibi ve Araştırma paketleri değişmedi, yeniden inmez. Hasta ve seans
@@ -83,7 +83,7 @@
 **Teknik:** Python 3.11.9. Simülatör artık uygulama katmanında. Depo klasör ve dosya adları yenilendi. Kart yazılımı v2.6, ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.9
 (kullanım dışı; yalnız sürüm dosyası).
 
-## app 2.4.4 — 2026-12-29 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.4 bölümünde)
+## app 2.4.4 — 2026-12-30 (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.4 bölümünde)
 
 Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
 

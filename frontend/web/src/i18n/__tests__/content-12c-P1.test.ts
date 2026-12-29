@@ -63,7 +63,7 @@ const ALTIN: Record<string, unknown> = {
  },
  "CLIENT": {
   "channel": "Sürüm 2026.1",
-  "releaseDate": "29 Ara 2026",
+  "releaseDate": "30 Ara 2026",
   "androidOs": "Android 8.0 ve üzeri · telefona doğrudan kurulur"
  },
  "MODULES": [
@@ -242,7 +242,7 @@ const ALTIN: Record<string, unknown> = {
   }
  ],
  "PATCH": {
-  "date": "29 Ara 2026",
+  "date": "30 Ara 2026",
   "notes": [
    "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
    "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi, gerçek hayvanda henüz denenmedi.",
