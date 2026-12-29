@@ -34,3 +34,6 @@ export function kisaSeansSaniyesi(s: SeansSureAlanlari): number | null {
   const fark = bit >= bas ? bit - bas : bit + 86_400 - bas;
   return fark < 60 ? fark : null;
 }
+
+/** Bobin çalışmasının / konum diliminin tam saniyesi: 1 dakikanın altında aşağı keser (seansın süresi de öyle; GK6 YENİ-C14), uzun sürede yuvarlar (599,98 → 600). */
+export const runSeconds = (seconds: number): number => (seconds < 60 ? Math.floor(seconds) : Math.round(seconds));

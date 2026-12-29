@@ -166,6 +166,12 @@ it("KRİTİK dilimler: konum, süre, ölçülen, model tahmini + fark (TR %10,0)
   expect(d1.getByText("A1")).toBeTruthy();
 });
 
+it.each([[59.7, "0 dk 59 sn"], [119.6, "2 dk 0 sn"]])("GK6 YENİ-C14: %s sn'lik dilim «%s» yazar; «60 sn» çıkmaz", async (sec, text) => {
+  const u = await detay({ sensor_samples: mlx, sensor_konumlari: [giris], konum_dilimleri: [{ ...dilimler[0], sure_sn: sec }] });
+  await waitFor(() => expect(u.getByTestId("seans-konum-bolumu")).toBeTruthy());
+  expect(within(u.getByTestId("konum-dilimi-0")).getByText(new RegExp(` · ${text} · `))).toBeTruthy();
+});
+
 it("KRİTİK seans SONRASI ekleme: başlangıç saati seçilir (zamanEpoch), kayıttan sonra detay YENİDEN yüklenir", async () => {
   const u = await detay({ sensor_samples: mlx });
   await waitFor(() => expect(u.getByTestId("seans-konum-ekle")).toBeTruthy());

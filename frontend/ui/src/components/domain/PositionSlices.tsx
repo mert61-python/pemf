@@ -17,6 +17,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { ondalikMetni } from "@/i18n/lang";
+import { runSeconds } from "@/utils/sessionTime";
 import { SensorPosForm } from "@/components/domain/SensorPosForm";
 import { konumOzeti } from "@/components/domain/CabinSensorCard";
 import { gecmisKonumEkle, gecmisKonumSil, type KonumDilimi, type SensorKonumuKaydi } from "@/services/sensorPos";
@@ -66,7 +67,7 @@ export function PositionSlices({
           {dilimler.map((d, i) => (
             <View key={`${d.baslangic_epoch}-${i}`} style={s.item} testID={`konum-dilimi-${i}`}>
               <Text style={s.main}>
-                {`${saat(d.baslangic_epoch)} · ${t("seans.detay.konum.sure", { dk: Math.floor(d.sure_sn / 60), sn: Math.round(d.sure_sn % 60) })} · `}
+                {`${saat(d.baslangic_epoch)} · ${t("seans.detay.konum.sure", { dk: Math.floor(runSeconds(d.sure_sn) / 60), sn: runSeconds(d.sure_sn) % 60 })} · `}
                 {konumOzeti(t, d.serbest ? null : { id: 0, zaman_epoch: d.baslangic_epoch, serbest: false, sol_cm: d.sol_cm, on_cm: d.on_cm, yukseklik_cm: d.yukseklik_cm, not_metni: d.not })}
               </Text>
               <Text style={s.main}>{t("seans.detay.konum.olcum", { ort: mT(d.ortalama_mt), tepe: mT(d.tepe_mt) })}</Text>

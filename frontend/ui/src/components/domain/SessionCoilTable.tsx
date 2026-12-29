@@ -21,6 +21,7 @@ import { colors } from "@/theme/tokens";
 import { kabinSensoruKanaliMi } from "@/utils/cabinSensor";
 import { measureText } from "@/utils/measureText";
 import { kayitYogunlugu, olculenAlanOrt } from "@/utils/intensityView";
+import { runSeconds } from "@/utils/sessionTime";
 
 export interface CoilRunSummary {
   sample_count?: number;
@@ -58,7 +59,7 @@ function clockText(epoch?: number): string {
 
 function durationText(seconds?: number): string {
   if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return NONE;
-  const total = Math.round(seconds);
+  const total = runSeconds(seconds);
   const m = Math.floor(total / 60);
   const s = total % 60;
   return m > 0 ? i18n.t("seans.detay.sureDkSn", { m, s }) : i18n.t("seans.detay.sureSn", { s });

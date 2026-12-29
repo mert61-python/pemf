@@ -73,6 +73,16 @@ it("KRITIK: detay penceresinde < 1 dk seansın süresi saniye (eskiden '—')", 
   expect(u.getByText(T("seans.detay.sureSn", { s: 16 }))).toBeTruthy();
 });
 
+it.each([[9.8, "sureSn", { s: 9 }], [59.7, "sureSn", { s: 59 }], [599.98, "sureDkSn", { m: 10, s: 0 }]] as const)(
+  "GK6 YENİ-C14: %s sn'lik bobin çalışması; 1 dakikanın altında seansın süresi gibi aşağı kesilir", async (sec, key, x) => {
+    mockApiGet.mockImplementation(async () => ({
+      session: seans({ duration_minutes: sec < 60 ? 0 : 10, damga_sn: sec }), coil_runs: [{ coil_id: 1, hw_type: "stm32", duration_seconds: sec }], parameters: {},
+    }));
+    const u = render(<SessionDetailModal visible sessionId={7} onClose={jest.fn()} adsizAd="—" bildir={jest.fn()} />);
+    await act(async () => {});
+    expect(u.getAllByText(new RegExp(T(`seans.detay.${key}`, x)))).toHaveLength(sec < 60 ? 2 : 1);
+  });
+
 // ── Y472 (4) (istem 110 R1 · TK1 eki): bobin ayarlı seans kartında Frekans = karta giden ARALIK (DT-K2, R0 birleşimi) ve gösterilecek
 // reçete yoğunluğu YOKSA "Yoğunluk (kayıt) —" satırı GİZLENİR (bobin başına sürüşte reçete mT yok; boş satır yanıltıyordu).
 const bobinAyarli = (ek: Record<string, unknown>) =>
