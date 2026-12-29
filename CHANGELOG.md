@@ -16,7 +16,7 @@
 > cihaz Wi-Fi'sinin parolası da bir kez değişir.
 >
 > **Kedide AI Pro (veteriner) açıldı.** Kabin kalibrasyonu yapılmış olmalı, bilgisayardaki program ve başlatıcı 2.4.4 olmalı. Öneriyi hekim onaylamadan
-> bobin çalışmaz; hedef kaybolunca bobinler durur ve yeniden başlamak için yine hekim onayı gerekir; görev oranı %50'yi geçmez; ACİL DURDUR her an çalışır.
+> bobin çalışmaz; hedef kaybolunca bobinler durur ve yeniden başlamak için yine hekim onayı gerekir; görev oranı %50'yi geçmez; ACİL DURDUR her ekranda elinizin altında.
 > Sanal kartla baştan sona denendi; **gerçek kart ve gerçek hayvanla henüz denenmedi.** Seans boyunca kedinin başından ayrılmayın.
 
 **Yeni görünüm**
@@ -40,6 +40,9 @@
 - Hazır ayar hedef seçilmeden doz göstermez; Başlat kapalıdır ve nedeni yazar. Sürüş kipi "Gelişmiş ▸" altında.
 - Seans bitince ya da durdurulunca her ekranda haber çıkar; cihazın durduğu doğrulanmadıysa "tamamlandı" denmez.
 - "Durdur ve devam et" önce olağan durdurmayı gönderir ve cihazın durduğunu doğrular; doğrulanamazsa ACİL DURDUR gider.
+- Bilgisayarda ve tarayıcıda sayfa kayarken ACİL DURDUR'a yapılan ilk dokunuş artık boşa gitmez. Telefon uygulamasında sayfa kayarken ilk dokunuş durdurmazsa
+  bir kez daha basın.
+- Durdurunca bobin satırı, cihazın yanıtı gelene kadar "Hazır" değil "Durduruluyor…" yazar.
 - USB kablosu çıkınca ekran "sürüyor" demez, ne yapılacağını yazar. Elektrik kesilince yarıda kalan seans açılışta süresiyle yazar.
 - Duraklayan AI Pro seansında süre de durur; Geçmiş yalnız bobinlerin çalıştığı süreyi yazar.
 
@@ -56,6 +59,7 @@
 - Oturum kendiliğinden kapanırsa yazılan hasta formu, aynı kişi yeniden girince geri gelir. Form diske yazılmaz.
 - İnen dosyanın adında hayvan ve tarih vardır; raporun başında kliniğin adı yazar (hayvan sahibinin raporunda yazmaz).
 - Yapay zekâ kaydının onay saati doğru (3 saat geri görünüyordu).
+- Telefonda Geçmiş'teki uzun durum yazısı kesilmeden okunur.
 
 **Telefon**
 
