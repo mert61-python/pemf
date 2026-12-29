@@ -114,6 +114,27 @@ it("başlatma türlerinin dördünün de adı var", () => {
   expect(names).toEqual([T("seans.gecmis.rozetToplu"), T("seans.gecmis.rozetBobin"), T("seans.gecmis.rozetAiPro"), T("seans.gecmis.rozetOtomatik")]);
 });
 
+/** Yerleşim gerçek tarayıcıda ölçüldü (jest yerleşim yapmaz): 110 harflik boşluksuz ad 920 px yazıyor, süre / durum / PDF'in üstüne biniyordu. */
+describe.each([["bilgisayar", sahteMasaustu()], ["telefon", sahteTelefon()]])("GK6 YENİ-C4 (%s): uzun hasta adı", (_n, w) => {
+  const UNBROKEN = "Abcdefghij".repeat(11);
+  const SPACED = "Pamuk Hanım'ın sarı kedisi ".repeat(4).trim();
+  beforeEach(() => { mockWindow = w; });
+
+  it("KRİTİK: boşluksuz ad tek satırda kısalır, sütunundan taşmaz; ekran okuyucu tamamını okur", () => {
+    draw({}, { ...SESSION, patient_name: UNBROKEN, patient_owner: UNBROKEN });
+    const [name, owner] = [screen.getByText(UNBROKEN), screen.getByTestId("gecmis-sahip-7")];
+    expect([name.props.numberOfLines, StyleSheet.flatten(name.props.style).minWidth, StyleSheet.flatten(owner.props.style).minWidth]).toEqual([1, 0, 0]);
+    expect(screen.getByTestId("gecmis-ac-7").props.accessibilityLabel).toContain(UNBROKEN);
+  });
+  it("KARŞIT: boşluklu ya da tireli ad kesilmez, alt satıra iner", () => {
+    for (const name of [SPACED, "Karabaş-Pamuk-Zeytin-Duman-Boncuk-Mia"]) {
+      draw({}, { ...SESSION, patient_name: name });
+      expect([name, screen.getByText(name).props.numberOfLines]).toEqual([name, undefined]);
+      screen.unmount();
+    }
+  });
+});
+
 describe.each(["tr", "en"])("GK6 YENİ-B3 (%s): başlatma adı mod yazısının başında varsa bir kez yazar", (lang) => {
   beforeEach(async () => { await i18n.changeLanguage(lang); });
   afterEach(async () => { await i18n.changeLanguage("tr"); });

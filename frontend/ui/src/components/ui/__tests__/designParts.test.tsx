@@ -114,6 +114,11 @@ describe("Panel · Section · Card", () => {
     mockWindow.now = { width: 384, height: 823, shellKind: "bottom", contentWidth: 356 };
     expect(height()).toBe(50);
   });
+  it("GK6 YENİ-C4: boşluksuz uzun başlık panelin eninde bölünür (Geçmiş özetinde hasta adı yatay kaydırma çubuğu çıkarıyordu)", () => {
+    render(<Panel title={"Abcdefghij".repeat(11)}><Text>x</Text></Panel>);
+    const title = screen.getByRole("header");
+    expect([flat(title.props.style).minWidth, title.props.numberOfLines]).toEqual([0, undefined]);
+  });
   it("sağda açılan form: `onClose` verilen panelin başlığında X vardır ve kapatır", () => {
     const onClose = jest.fn();
     const u = render(<Panel title="Hasta Düzenle" onClose={onClose} testID="p"><Text>x</Text></Panel>);

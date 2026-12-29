@@ -109,6 +109,8 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
   const start = line([[plainStart ? "" : x.start, "tur"], [x.range, "aralik"]], `gecmis-baslatma-${id}`);
   const settings = line([[x.values, "ozet"], [x.purpose, "amac"], [compact ? x.duration : "", "sure"]]);
   const summary = start && settings ? <View style={s.parts}>{start}<Text style={s.summary}>·</Text>{settings}</View> : start ?? settings;
+  // GK6 YENİ-C4: bölünecek yeri olmayan uzun ad tek satırda "…" ile kısalır; boşluklu ad alt satıra iner.
+  const name = <Text style={s.name} numberOfLines={/[\s-]/.test(x.name) ? undefined : 1}>{x.name}</Text>;
   const clock = x.clock ? <Text style={compact ? s.clockAfter : s.clock}>{x.clock}</Text> : null;
   const owner = x.owner ? <Text style={s.summary} testID={`gecmis-sahip-${id}`}>{x.owner}</Text> : null;
   const noteMark = x.note ? (
@@ -148,12 +150,12 @@ export function SessionHistoryRow({ session, checked, selected = checked, onPres
         <View style={[s.texts, compact && s.textsStacked]}>
           {compact ? (
             <>
-              <View style={s.line}><Text style={s.name}>{x.name}</Text>{clock}{noteMark}</View>
+              <View style={s.line}>{name}{clock}{noteMark}</View>
               {owner}
               {summary}
             </>
           ) : (
-            <>{clock}<Text style={s.name}>{x.name}</Text>{owner}{noteMark}{summary}</>
+            <>{clock}{name}{owner}{noteMark}{summary}</>
           )}
         </View>
       </Pressable>
@@ -207,8 +209,9 @@ const createStyles = (d: Design) =>
     line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.sm },
     clock: { minWidth: d.type.body * 3.4, color: colors.text, fontSize: d.type.body, fontWeight: "700", fontVariant: ["tabular-nums"] },
     clockAfter: { color: colors.textSecondary, fontSize: d.type.body, fontVariant: ["tabular-nums"] },
-    name: { flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
-    summary: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.small },
+    // `minWidth: 0`: web'de yazı en uzun sözcüğünden dar olamaz, sütunundan taşardı.
+    name: { flexShrink: 1, minWidth: 0, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    summary: { flexShrink: 1, minWidth: 0, color: colors.textSecondary, fontSize: d.type.small },
     parts: { flexShrink: 1, flexDirection: "row", flexWrap: "wrap", columnGap: d.space.xs },
     noteIcon: { width: d.type.small + 2 },
     end: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", marginLeft: "auto", maxWidth: "100%", columnGap: d.phone ? d.space.xs : d.space.sm },

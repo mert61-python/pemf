@@ -101,7 +101,7 @@ const createStyles = (d: Design) =>
       borderBottomColor: colors.line,
     },
     iconBox: { width: d.control.icon },
-    title: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
+    title: { flexGrow: 1, flexShrink: 1, minWidth: 0, color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     body: { padding: d.layout.pad, gap: d.space.lg },
     footer: {
       flexDirection: "row",
