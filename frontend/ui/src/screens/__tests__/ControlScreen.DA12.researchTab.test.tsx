@@ -82,7 +82,7 @@ describe("DA-12 — ilk açılan sekme", () => {
 });
 
 describe("DA-11 — örnek bir kez sorulur", () => {
-  const kart = "Analiz için önce bir örnek seçin — sonuç o kayda işlenecek.";
+  const kart = "İşlem için önce bir örnek seçin — sonuç o kayda işlenecek.";
   // Açıklama satırı bilgisayar düzeninde yazılır; telefonda kart tek sıradır (aşağıdaki sınav).
   let pencere: jest.SpyInstance;
   beforeEach(() => { pencere = wideWindow(); });

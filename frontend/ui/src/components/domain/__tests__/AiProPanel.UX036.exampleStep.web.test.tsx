@@ -69,7 +69,7 @@ const baslatildi = () => mockPost.mock.calls.filter((k) => k[0] === "/ai/pro/haz
 it("KRİTİK UX-036: örneksizken akışın 1. adımı panelde; 'Örneksiz devam et' AÇIK karar → Başlat'ta soru YOK, hazırlık başlar", async () => {
   const u = await ciz(<AiProPanel patientName="" secilebilirModeller={["fantom"]} kullaniciKipi="researcher" />);
   expect(u.queryByTestId("aipro-ornek-adimi")).not.toBeNull();
-  expect(u.queryByText("Analiz için önce bir örnek seçin — sonuç o kayda işlenecek.")).not.toBeNull();
+  expect(u.queryByText("İşlem için önce bir örnek seçin — sonuç o kayda işlenecek.")).not.toBeNull();
   await act(async () => { fireEvent.press(u.getByTestId("aipro-orneksiz-devam")); });
   expect(u.queryByTestId("aipro-orneksiz-karar")).not.toBeNull();
   expect(u.queryByTestId("aipro-orneksiz-devam")).toBeNull();

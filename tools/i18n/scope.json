@@ -2995,6 +2995,13 @@
       "hasta.sozluk.arastirma.tekil"
      ],
      "gerekce": "UX-041 (istem 136E G5-H): araştırma terimi tek sözcük 'örnek' — 'denek' çıktı; bilinçli TR değişikliği (TR DEĞİŞTİ satırı raporda)"
+    },
+    {
+     "once": "Analiz için önce bir örnek seçin — sonuç o kayda işlenecek.",
+     "sonra": [
+      "hasta.sozluk.arastirma.uyari"
+     ],
+     "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B10: kart seans ekranında da çizilir, orada analiz yapılmaz; klinik metninin kalıbı («İşlem için önce …»)"
     }
    ],
    "not": ""

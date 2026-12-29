@@ -49,6 +49,15 @@ describe("UX-041 — hasta kataloğunda araştırma terimi tek sözcük: 'örnek
     }
   });
 
+  it("GK6 YENİ-B10: seçim kartı seans ekranında da çizilir → araştırma ve klinik metni 'analiz' demez (hayvan sahibininki yalnız analizde)", () => {
+    expect([tr.sozluk.arastirma.uyari, tr.sozluk.klinik.uyari].filter((v) => !/^İşlem için önce /.test(v))).toEqual([]);
+    expect([en.sozluk.arastirma.uyari, en.sozluk.klinik.uyari].filter((v) => !/ first for the action — /.test(v))).toEqual([]);
+    expect([tr.sozluk.sahip.uyari, en.sozluk.sahip.uyari]).toEqual([
+      "Analiz için önce hayvanınızı seçin — sonuç onun geçmişine işlenecek.",
+      "Select your animal first for the analysis — the result will be saved to its history.",
+    ]);
+  });
+
   it("DA-42 (INC-A-53): İngilizcede tek yazım — 'canceled' (hiçbir katalogda 'cancelled' yok)", () => {
     const d = path.resolve(__dirname, "../en");
     const dosyalar = fs.readdirSync(d);
