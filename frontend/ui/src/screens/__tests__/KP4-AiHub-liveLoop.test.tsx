@@ -118,7 +118,7 @@ beforeEach(() => {
         init?.signal?.addEventListener("abort", () => reddet(Object.assign(new Error("aborted"), { name: "AbortError" })));
       });
     }
-    if ("govdeSonra" in y) return { ok: true, status: 200, json: () => y.govdeSonra, headers: { get: () => "application/json" } };
+    if ("govdeSonra" in y) return { ok: true, status: 200, json: () => y.govdeSonra, text: async () => JSON.stringify(await y.govdeSonra), headers: { get: () => "application/json" } };
     if ("bozukGovde" in y) {
       return { ok: y.bozukGovde < 400, status: y.bozukGovde, json: async () => { throw new SyntaxError("Unexpected token <"); },
         text: async () => "<html>502</html>", headers: { get: () => "text/html" } };
@@ -530,7 +530,7 @@ describe.each([
 
   it("durdurulduktan sonra gelen jeton bakiyesi sayaç açmaz; kamera iki kez çevrilince arkaya döner", async () => {
     let gonder!: (v: unknown) => void;
-    rotalar["/jeton/bakiye"] = [{ govdeSonra: new Promise((c) => { gonder = c; }) }];
+    rotalar["/jeton/bakiye"] = [{ govdeSonra: new Promise((c) => { gonder = c; }) }, { askida: true }];
     rotalar[uc] = [basari(yanit)];
     const u = await ac();
     for (const yon of ["front", "back"]) {
@@ -541,6 +541,13 @@ describe.each([
     await act(async () => { gonder({ etkin: true, kalan: 40 }); });
     await bosalt();
     expect(u.queryByTestId("canli-jeton")).toBeNull();
+    // yeniden açılan canlı kip kendi bakiyesini bekler: önceki oturumun geç yanıtı sayacı açık bırakmamıştır
+    await bas(u, T("ai.gorsel.canliKamera"));
+    await ilerle(1100);
+    expect(cagrilar("/jeton/bakiye")).toHaveLength(2);
+    expect(durum(u)).toBe(T("ai.canli.durum.analizEdildi"));
+    expect(u.queryByTestId("canli-jeton")).toBeNull();
+    await durdur(u);
   });
 });
 

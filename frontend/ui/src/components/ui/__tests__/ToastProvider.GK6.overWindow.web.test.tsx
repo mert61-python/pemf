@@ -9,12 +9,14 @@
  * GERÇEK: ToastProvider, Modal, TopLayer.web, react-native-web stilleri. Gerçek tarayıcı ölçümü ayrıca yapılır (jsdom yerleşim yapmaz).
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
+// Testte react-native-web canlandırmayı anında bitiren sahtesini seçer; sönmenin yarıda kesilmesi ancak gerçeğiyle ölçülür.
+jest.mock("react-native-web/dist/cjs/vendor/react-native/Animated/AnimatedMock", () => jest.requireActual("react-native-web/dist/cjs/vendor/react-native/Animated/AnimatedImplementation"));
 jest.mock("@/components/ui/TopLayer", () => jest.requireActual("@/components/ui/TopLayer.web"));
 import React, { act } from "react";
 import { Text, View } from "react-native";
 import { GES_WEB_KATMAN } from "@/components/ui/GlobalEmergencyStop";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
-import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
+import { ToastProvider, tostSuresi, useToast } from "@/components/ui/ToastProvider";
 import { OGRETICI_WEB_KATMANI } from "@/tutorial/TutorialLayer";
 import { ekranEni, Sahne } from "../../../context/__tests__/operatorRig";
 
@@ -56,4 +58,24 @@ it.each([[390, 844], [1707, 960]])("KRİTİK: %i px'te ileti açık pencerenin �
   // Pencere kaydırılsa da yerinde kalır.
   expect(getComputedStyle(alerts[0].parentElement!).position).toBe("fixed");
   expect([alerts[0], alerts[0].parentElement!].map((e) => getComputedStyle(e).pointerEvents)).toEqual(["none", "none"]);
+});
+
+it("KRİTİK: eski ileti sönerken gelen yeni ileti onunla birlikte silinmez, kendi süresince durur", async () => {
+  jest.useFakeTimers();
+  try {
+    const [first, second] = ["Kaydedildi", "Cihaz bağlantısı koptu"];
+    const pass = (ms: number) => act(async () => { jest.advanceTimersByTime(ms); });
+    const shown = () => [...document.querySelectorAll('[role="alert"]')].map((e) => e.textContent);
+    await s.ciz(<ToastProvider><Reader /></ToastProvider>);
+    await act(async () => { show(first, "success"); });
+    await pass(tostSuresi(first) + 150); // 300 ms'lik sönme sürüyor
+    expect(shown()).toEqual([first]);
+    await act(async () => { show(second, "error"); });
+    await pass(1000);
+    expect(shown()).toEqual([second]);
+    await pass(tostSuresi(second));
+    expect(shown()).toEqual([]);
+  } finally {
+    jest.useRealTimers();
+  }
 });
