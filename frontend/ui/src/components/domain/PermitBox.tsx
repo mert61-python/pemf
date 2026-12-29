@@ -27,9 +27,11 @@ export function useIzinRed() {
   return { red, reddet: setRed, kapat: () => setRed(null) };
 }
 
-/** Mikrofon izni verilmiş mi — soramıyorsa (eski tarayıcı) null. */
+/** Mikrofon izni verilmiş mi — okunamıyorsa (eski tarayıcı) null. Web'de tarayıcıya doğrudan sorulur: `expo-audio`nun sorgusu orada izin
+ *  henüz istenmemişken izni İSTİYOR (GK6 YENİ-5: ses bölümü açılınca, neden yazmadan mikrofon penceresi açılıyordu). */
 async function mikrofonIzni(): Promise<boolean | null> {
   try {
+    if (Platform.OS === "web") return (await navigator.permissions.query({ name: "microphone" })).state === "granted";
     return (await getRecordingPermissionsAsync()).granted;
   } catch {
     return null;
