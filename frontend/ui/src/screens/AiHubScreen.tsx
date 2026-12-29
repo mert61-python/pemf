@@ -656,10 +656,11 @@ function VeterinerAra() {
     </View>
   );
 }
-/** Kullanıcıya söylenecek hata. `nedenli`: sunucu nedeni ve yapılacağı kendisi söyledi → kutu genel "Ne yapmalı" satırını yazmaz. */
+/** Kullanıcıya söylenecek hata. `nedenli`: ileti yapılacağı kendisi söylüyor (sunucunun gerekçeli reddi ya da YENİ-B15 uygulamanın kendi girdi
+ *  denetimi) → kutu genel "Ne yapmalı" satırını yazmaz. Tür çağrı yerinde verilir, metne bakılmaz. */
 type AnalizHatasi = { hata: string; nedenli?: boolean };
-/** Nedeni söyleyen yanıtlar: dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
-const NEDENI_SOYLENEN = [413, 415, 422, 429, 503, 507];
+/** Nedeni söyleyen yanıtlar: tablo dosyası uymuyor · dosya büyük / açılmıyor / bozuk ya da değer olmaz · başka iş sürüyor · model paketi eksik · disk dolu. */
+const NEDENI_SOYLENEN = [400, 413, 415, 422, 429, 503, 507];
 /** Sunucunun reddi → hata. Ayrıntısı teknikse ya da yoksa çağıranın genel cümlesi yazılır ve öneri satırı kalır. */
 const sunucuHatasi = (durum: number, detay: unknown, varsayilan: string): AnalizHatasi => {
   const neden = aiDetayCumlesi(detay, "");
@@ -1707,7 +1708,7 @@ function DiseaseModule() {
   // DA-14 (K-b42): seçili hayvanın kayıtlı yaşı ve kilosu formda hazır gelir (hasta değişince modül yeniden kurulur; elle değiştirilebilir).
   const { selectedPatient: secili } = useAppNav();
   const evSahibi = useUserMode().userMode === "pet_owner"; // BG47: günlük dil + yüzde yerine nitel olasılık
-  const { showToast, analizHatasi } = useAnalizHatasi();  // UX-067
+  const { hataGoster, analizHatasi } = useAnalizHatasi();  // UX-067
   const [result, setResult] = useState<DiseasePrediction[] | null>(moduleCache.disease?.result ?? null);
   const [xai, setXai] = useState<DiseaseXai>(moduleCache.disease?.xai ?? null);
   const [form, setForm] = useState(moduleCache.disease?.form ?? { age: kayittanSayi(secili?.age), weight: kayittanSayi(secili?.weight), hr: "", temp: "", duration: "" });
@@ -1744,7 +1745,7 @@ function DiseaseModule() {
     // BG47: önceki sonuç düğmeye basılınca kalkar — geçersiz girişte ya da hatada eski sonuç yeni girdinin sonucu gibi duruyordu.
     setResult(null); setXai(null);
     if (selectedSymptoms.length < 2) {
-      showToast(t("ai.hastalik.enAz2Semptom"), "error");
+      hataGoster({ hata: t("ai.hastalik.enAz2Semptom"), nedenli: true });
       return;
     }
     // Girdi aralık validasyonu (boş alanlar serbest; doluysa makul aralıkta olmalı).
@@ -1758,7 +1759,7 @@ function DiseaseModule() {
         const n = formSayisi(raw);
         const [lo, hi, label] = ranges[k];
         if (isNaN(n) || n < lo || n > hi) {
-          showToast(t("ai.hastalik.gecersizAralik", { label, lo, hi }), "error");
+          hataGoster({ hata: t("ai.hastalik.gecersizAralik", { label, lo, hi }), nedenli: true });
           return;
         }
       }
@@ -3334,11 +3335,11 @@ function PetriModule() {
         const ham = (adv[a.ad] || "").trim();
         if (!ham) continue;                       // boş = varsayılanda kal
         const d = parseFloat(ham.replace(",", "."));
-        if (isNaN(d)) { showToast(t("ai.petri.sayiGirin", { etiket: t(a.etiket as never), vars: ayarVarsayilani(a) }), "error"); return false; }
+        if (isNaN(d)) { hataGoster({ hata: t("ai.petri.sayiGirin", { etiket: t(a.etiket as never), vars: ayarVarsayilani(a) }), nedenli: true }); return false; }
         // resize_max için 0 = "küçültme kapalı" (sınır ihlali değil).
         const kapali = a.ad === "resize_max" && d === 0;
         if (!kapali && (d < a.alt || d > a.ust)) {
-          showToast(t("ai.petri.aralikDisi", { etiket: t(a.etiket as never), alt: a.alt, ust: a.ust, ham }), "error");
+          hataGoster({ hata: t("ai.petri.aralikDisi", { etiket: t(a.etiket as never), alt: a.alt, ust: a.ust, ham }), nedenli: true });
           return false;
         }
         formData.append(a.ad, String(d));
@@ -3770,7 +3771,7 @@ function KidneyDiseaseModule() {
     // Eskiden yalnız bulgu düğmeleriyle basınca sunucu 422 dönüyor, UI bunu jenerik
     // "Analiz sırasında hata oluştu."a çeviriyordu → operatör "ne seçersem seçeyim çalışmıyor" görüyordu.
     const onKontrol = ckdOnKontrol(payload, (k) => ckdEtiket(k));
-    if (onKontrol) { showToast(onKontrol, "error"); return; }
+    if (onKontrol) { hataGoster({ hata: onKontrol, nedenli: true }); return; }
     ucus.baslat(async () => {
       // Sunucunun gerekçesi (422: hangi alan / 500: model) KALICI kutuda durur. ⚠️ `silent: true` KULLANMA — apiClient'ın zaman aşımı
       // bildirimi ("ilk analiz model yüklemesi nedeniyle uzun sürebilir") korunmalı (2026-08-12 "analiz boş döndü" dersi).

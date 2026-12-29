@@ -127,6 +127,7 @@ const TERMAL = ["veterinarian", "ai.modul.termal.ad", "ai.fgs.analiziBaslat", "/
 
 describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", () => {
   it.each([
+    [400, "Gen sütun sayısı uyuşmuyor: beklenen 60660, gelen 12. 1. sütun hasta ID olmalı."],
     [413, "Görüntü çok büyük (25 MB üstü). Daha küçük bir dosya seçin."],
     [415, "Bu dosya biçimi açılmıyor. JPG ya da PNG seçin."],
     [422, "Görüntü yarım kalmış ya da bozuk. Başka bir fotoğraf seçin."],
@@ -137,6 +138,40 @@ describe("BG58 · BG89 — hata kutusu nedeni biliyorsa genel öneri yazmaz", ()
     await analizEt(...TERMAL, { detail: neden }, durum);
     expect(kutu()?.textContent).toContain(neden);
     expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
+  });
+
+  it("YENİ-B15: uygulamanın kendi girdi denetimi (belirti sayısı, ölçüm aralığı, böbrek değerleri, petri ayarı) ne yapılacağını kendisi söyler → genel öneri yok", async () => {
+    const denetle = (ileti: string) => {
+      expect(kutu()?.textContent).toContain(ileti);
+      expect(kutu()?.textContent).not.toContain(NE_YAPMALI());
+    };
+    await modulAc("veterinarian", "ai.modul.hastalik.ad");
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    denetle(T("ai.hastalik.enAz2Semptom"));
+    for (const b of ["halsizlik", "kusma"]) await etiketeBas(s, T(`ai.hastalik.semptom.${b}`));
+    await s.yaz(T("ai.hastalik.form.atesEtiketi"), "100");
+    await metneBas(s, T("ai.hastalik.teshisiBaslat"));
+    denetle(T("ai.hastalik.gecersizAralik", { label: T("ai.hastalik.form.ates"), lo: 25, hi: 46 }));
+    await s.sok();
+    s = new Sahne();
+    await modulAc("researcher", "ai.modul.bobrekHastaligi.ad");
+    await metneBas(s, T("ai.fgs.analiziBaslat"));
+    denetle(T("ai.ckd.onKontrol", { minAlan: 6, dolu: 0, eksik: "" }).split("(")[0]);
+    await s.sok();
+    s = new Sahne();
+    await modulAc("researcher", "ai.modul.petriKuyu.ad");
+    web.dosyaSiradaki = new File(["KARE"], "secilen.jpg", { type: "image/jpeg" });
+    await metneBas(s, T("ai.ortak.dosyaSec"));
+    await s.bosalt(4);
+    await etiketeBas(s, T("ai.petri.gelismisEtiketi"));
+    const etiket = T("ai.petri.ayar.kuyuSkorEsigi.etiket");
+    for (const [ham, ileti] of [["5", T("ai.petri.aralikDisi", { etiket, alt: 0, ust: 1, ham: "5" })], ["x", T("ai.petri.sayiGirin", { etiket, vars: "~" }).split("~")[0]]]) {
+      await s.yaz(etiket, ham);
+      await metneBas(s, T("ai.fgs.analiziBaslat"));
+      await s.bosalt(4);
+      denetle(ileti);
+    }
+    expect(postlar("/ai/vision/em_petri")).toHaveLength(0);
   });
 
   it("KARŞIT: nedeni söylenmeyen hata (500; 422 ama çerçevenin alan listesi; 503 ama İngilizce ağ geçidi metni) → 'Ne yapmalı' kalır", async () => {
