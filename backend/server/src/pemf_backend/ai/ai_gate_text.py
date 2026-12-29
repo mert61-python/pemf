@@ -49,7 +49,8 @@ def alan_ret_metni(dm, dil: str | None = None) -> str:
 
 
 def _petri_olcum(m: dict, dil: str | None) -> str:
-    """`plausibility.user_message`ın ölçüm parçası — aynı biçim (`.2f` / `.0f`), aynı ETKİN eşikler; ölçülemezse "" (kaynaktaki gibi)."""
+    """`plausibility.user_message`ın ölçüm parçası — aynı basamak (2 / yüzdede 0), aynı ETKİN eşikler; ondalık ayırıcı dile göre;
+    ölçülemezse "" (kaynaktaki gibi)."""
     try:
         from pemf_ai.inference_petri_dish import (
             plausibility as _pl,  # tembel: yalnız ret anında (ağır zincir yok — numpy / cv2)
@@ -57,12 +58,12 @@ def _petri_olcum(m: dict, dil: str | None) -> str:
 
         esik = _pl.esikleri_coz(m.get("thresholds"))
         p = {
-            "c": f"{float(m.get('circularity_med', 0.0)):.2f}",
-            "mc": f"{esik['circularity_med']:.2f}",
-            "k": f"{float(m.get('conf_med', 0.0)):.2f}",
-            "mk": f"{esik['conf_med']:.2f}",
-            "a": f"{100.0 * float(m.get('max_area_frac', 0.0)):.0f}",
-            "ma": f"{100.0 * esik['max_area_frac']:.0f}",
+            "c": ceviri.sayi_metni(m.get("circularity_med", 0.0), 2, dil),
+            "mc": ceviri.sayi_metni(esik["circularity_med"], 2, dil),
+            "k": ceviri.sayi_metni(m.get("conf_med", 0.0), 2, dil),
+            "mk": ceviri.sayi_metni(esik["conf_med"], 2, dil),
+            "a": ceviri.sayi_metni(100.0 * float(m.get("max_area_frac", 0.0)), 0, dil),
+            "ma": ceviri.sayi_metni(100.0 * esik["max_area_frac"], 0, dil),
         }
         return ceviri.t("ai.hata.petriOlcum", dil=dil, **p)
     except Exception:

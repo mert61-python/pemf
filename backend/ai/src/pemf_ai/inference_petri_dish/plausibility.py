@@ -216,6 +216,11 @@ def is_plausible(metrics: dict) -> bool:
         return True      # ölçüm bozuksa meşru analizi ENGELLEME (fail-open)
 
 
+def _virgullu(deger) -> str:
+    """Türkçe ileti sayısı: 2 basamak, ondalık virgül (sunucunun `ceviri.sayi_metni`siyle aynı yazım)."""
+    return f"{float(deger):.2f}".replace(".", ",")
+
+
 def user_message(metrics: dict | None = None) -> str:
     """Kullanıcıya NE ölçüldüğünü, NE beklendiğini ve NE yapması gerektiğini söyleyen Türkçe metin.
 
@@ -230,11 +235,11 @@ def user_message(metrics: dict | None = None) -> str:
             # güveni 0,40'a düşürüp yine reddedildiğinde mesaj "beklenen ≥0,85" der ve ayarının
             # hiç uygulanmadığını sanar — sessiz ve ikna edici bir yanlış yönlendirme.
             esik = esikleri_coz(m.get("thresholds"))
-            olcum = (" (ölçülen: dairesellik {c:.2f} — beklenen ≥{mc:.2f}; tespit güveni {k:.2f} — "
-                     "beklenen ≥{mk:.2f}; en büyük tespit karenin %{a:.0f}'ini kaplıyor — beklenen "
+            olcum = (" (ölçülen: dairesellik {c} — beklenen ≥{mc}; tespit güveni {k} — "
+                     "beklenen ≥{mk}; en büyük tespit karenin %{a:.0f}'ini kaplıyor — beklenen "
                      "≤%{ma:.0f})").format(
-                c=float(m.get("circularity_med", 0.0)), mc=esik["circularity_med"],
-                k=float(m.get("conf_med", 0.0)), mk=esik["conf_med"],
+                c=_virgullu(m.get("circularity_med", 0.0)), mc=_virgullu(esik["circularity_med"]),
+                k=_virgullu(m.get("conf_med", 0.0)), mk=_virgullu(esik["conf_med"]),
                 a=100.0 * float(m.get("max_area_frac", 0.0)), ma=100.0 * esik["max_area_frac"])
         except Exception:
             olcum = ""

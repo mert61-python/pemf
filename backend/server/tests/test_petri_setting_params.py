@@ -115,13 +115,13 @@ def test_KRITIK_RET_MESAJI_ETKIN_esikleri_soyler():
     """Ret mesajındaki "beklenen ≥" sayıları ETKİN eşikten gelmeli, modül sabitinden DEĞİL.
 
     ⚠️ Sabitten okunursa: kullanıcı güveni 0,85 → 0,40'a düşürür, görüntü yine reddedilir ve
-    mesaj "beklenen ≥0.85" der. Kullanıcı ayarının hiç uygulanmadığını sanar — ikna edici ama
+    mesaj "beklenen ≥0,85" der. Kullanıcı ayarının hiç uygulanmadığını sanar — ikna edici ama
     yanlış bir yönlendirme (`hata-mesaji-eylem-soylesin` dersi).
     """
     m = plaus.analyze([], [], 1000.0, {"conf_med": 0.40})
     mesaj = plaus.user_message(m)
-    assert "≥0.40" in mesaj, mesaj
-    assert "≥0.85" not in mesaj, "ret mesaji SABIT esigi soyluyor (etkin esik degil)"
+    assert "≥0,40" in mesaj, mesaj
+    assert "≥0,85" not in mesaj, "ret mesaji SABIT esigi soyluyor (etkin esik degil)"
 
 
 # == 2) UÇ -> BORU HATTI (asıl kapı) ========================================================

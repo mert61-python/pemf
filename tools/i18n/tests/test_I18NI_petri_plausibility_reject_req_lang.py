@@ -55,6 +55,19 @@ def test_TR_ileti_ai_hub_metniyle_BAYT_BAYT_ayni(m):
     assert ai_gate_text.petri_ret_metni(veri, dil="tr") == veri["message"]
 
 
+@pytest.mark.parametrize("dil, ayrac", [("tr", ","), ("en", ".")])
+def test_KRITIK_olcum_sayilari_dilin_ondaligiyla(dil, ayrac):
+    """YENİ-A5 eki: Türkçe ret iletisi "dairesellik 0.41 — beklenen ≥0.40" diyordu; kaynak metin de katalog da virgülle yazar."""
+    from pemf_backend.ai import ai_gate_text
+
+    veri = dict(AYARLI, message=_beklenen_tr(AYARLI))
+    metin = ai_gate_text.petri_ret_metni(veri, dil=dil)
+    assert re.findall(r"\d+[.,]\d+", metin) == [f"0{ayrac}{k}" for k in ("41", "40", "20", "15")], metin
+    assert ai_gate_text.petri_ret_katalog_metni(veri, dil=dil) == metin
+    yuzdeler = {"tr": ("%73'ini", "≤%90)"), "en": ("73% of", "≤90%)")}[dil]
+    assert all(y in metin for y in yuzdeler), metin
+
+
 def test_TR_GUVENCE_kaynak_metni_degisirse_kaynagin_metni_AYNEN_doner():
     from pemf_backend.ai import ai_gate_text
 
