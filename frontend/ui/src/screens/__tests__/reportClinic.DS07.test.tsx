@@ -57,7 +57,8 @@ async function historyUrls() {
 async function aiUrls() {
   const u = render(<AiHistoryScreen />);
   await act(async () => {});
-  await act(async () => void fireEvent.press(u.getByLabelText(i18n.t("ai.gecmis.kayitEtiketi", { ad: "Yüz", acik: "" }))));
+  const ad = mockMode === "pet_owner" ? i18n.t("ai.hayvanSahibi.agriSkoru") : "Yüz"; // BG43: hayvan sahibi kaydı Kedim'deki adıyla görür
+  await act(async () => void fireEvent.press(u.getByLabelText(i18n.t("ai.gecmis.kayitEtiketi", { ad, acik: "" }))));
   await act(async () => void fireEvent.press(u.getByTestId("ai-paylas-7")));
   return urls();
 }

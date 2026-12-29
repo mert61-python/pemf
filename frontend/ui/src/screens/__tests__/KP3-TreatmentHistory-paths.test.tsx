@@ -103,7 +103,7 @@ describe("notlar", () => {
     await act(async () => { fireEvent.changeText(u.getByPlaceholderText(T("seans.gecmis.notPlaceholder")), "yeni not"); });
     const okuma = mockApiGet.mock.calls.length;
     await metin(u, T("ayarlar.kaydet"));
-    expect(mockApiPost).toHaveBeenCalledWith("/history/update_notes", { session_id: 7, notes: "yeni not" }, { status: "error" });
+    expect(mockApiPost).toHaveBeenCalledWith("/history/update_notes", { session_id: 7, notes: "yeni not" }, { status: "error" }, { job: "note:7" });
     expect(mockToast).toHaveBeenLastCalledWith(T("seans.gecmis.notlarKaydedildi"), "success");
     expect(mockApiGet.mock.calls.length).toBeGreaterThan(okuma);
 
