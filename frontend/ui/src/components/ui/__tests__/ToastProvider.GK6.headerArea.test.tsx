@@ -1,9 +1,10 @@
 // Author: mertaygn, cglrgrkn
 /**
  * GK6 YENİ-3 — bilgisayarda bildirim balonu üst ortada çıkıyor, ekranın adını yarıda kesiyor, kalan sürenin ve düğmelerin üstüne biniyordu.
- * SÖZLEŞME: kabuk üst çubuktaki düğmesiz sol bloğu (ekranın adı) ölçüp bildirir; balon o blokta, sağa yaslı ve çubuğun yüksekliğinde
- * ortalı durur (bloğun dışına taşmaz). Ölçü geç gelirse görünen balon da taşınır. KARŞIT: telefonda ve kabuk yokken yer değişmez · blok dar,
- * ileti uzunsa eski geniş yerinde kalır (aşağı uzayıp ACİL DURDUR'un üstüne inmez) · dokunuşu geçirir.
+ * SÖZLEŞME: kabuk üst çubukta ekranın adından SONRA, sağ bloğun düğmelerinden ÖNCE kalan boşluğu ölçüp bildirir (adı "Yapay zekâ" olan
+ * ekranda balon adın son harflerini örtüyordu, GK6c T02); balon orada, sağa yaslı ve çubuğun yüksekliğinde ortalı durur. Ölçü geç gelirse
+ * görünen balon da taşınır. İki satıra sığmayan ileti adın sağından pencerenin kenarına kadar yayılır: aşağı uzayıp Durdur'un, sola taşıp adın ya
+ * da kenar çubuğundaki ACİL DURDUR'un üstüne inmez. KARŞIT: telefonda ve kabuk yokken yer değişmez · dokunuşu geçirir.
  * GERÇEK: ToastProvider, AppShell. Sahte: bağlamlar, pencere ölçüsü.
  */
 jest.mock("@/services/apiClient", () => ({
@@ -67,8 +68,16 @@ function open(width: number, props: React.ComponentProps<typeof App> = {}) {
   return render(<App {...props} />);
 }
 /** Üst çubuk 64 px: ekranın adı 32 px, dikeyde ortada (jest yerleşimi kendisi ölçmez). */
-const measure = (width: number) =>
-  fireEvent(screen.getByTestId("kabuk-baslik-sol"), "layout", { persist: jest.fn(), nativeEvent: { layout: { x: 0, y: 16, width, height: 32 } } });
+const measureBox = (id: string, x: number, width: number) =>
+  fireEvent(screen.getByTestId(id), "layout", { persist: jest.fn(), nativeEvent: { layout: { x, y: 16, width, height: 32 } } });
+/** Ekranın adı 130 px; `width`: adın bloğu. */
+const measure = (width: number, title = 130, x = 0) => {
+  measureBox("kabuk-baslik-ad", x, title);
+  measureBox("kabuk-baslik-sol", 0, width);
+};
+const GAP = getDesign({ phone: false, owner: false, large: false }).space.lg;
+/** Ekranın adının sol kenarı (kenar çubuğu + pay). */
+const titleLeft = (width: number, kind: "sidebar" | "rail" = "sidebar") => 10 + shellSidebarWidth(kind, width) + EDGE;
 
 type Node = { parent: Node | null; props: { style?: unknown; pointerEvents?: string } };
 function place(message = SHORT) {
@@ -81,12 +90,12 @@ function place(message = SHORT) {
 const toast = (message = SHORT) => act(() => { show(message, "success"); });
 const OLD = { top: 30 + spacing.md, right: spacing.md, alignItems: "center" };
 
-it("KRİTİK: bilgisayarda balon ekranın adının bloğunda, sağa yaslı; düğmelerin ve kalan sürenin olduğu sağ bloğa geçmez", () => {
+it("KRİTİK: bilgisayarda balon ekranın adından sonra başlar, sağa yaslı; düğmelerin ve kalan sürenin olduğu sağ bloğa geçmez", () => {
   open(1366);
   measure(586);
   toast();
   const st = place();
-  expect(st).toMatchObject({ left: 10 + shellSidebarWidth("sidebar", 1366) + EDGE, width: 586, top: 30, minHeight: 64, alignItems: "flex-end", justifyContent: "center", pointerEvents: "box-none" });
+  expect(st).toMatchObject({ left: titleLeft(1366) + 130 + GAP, width: 586 - 130 - GAP, top: 30, minHeight: 64, alignItems: "flex-end", justifyContent: "center", pointerEvents: "box-none" });
   expect(st).not.toHaveProperty("right");
 });
 
@@ -94,10 +103,14 @@ it("KRİTİK: ölçü sonradan gelirse ya da değişirse ekrandaki balon da taş
   open(1366);
   toast();
   expect(place()).toMatchObject(OLD);
-  measure(586);
-  expect(place()).toMatchObject({ width: 586 });
-  measure(560);
-  expect(place()).toMatchObject({ width: 560 });
+  measureBox("kabuk-baslik-sol", 0, 586);
+  expect(place()).toMatchObject(OLD); // adın ölçüsü gelmeden yeri bilinmez
+  measureBox("kabuk-baslik-ad", 0, 130);
+  expect(place()).toMatchObject({ width: 440 });
+  measureBox("kabuk-baslik-sol", 0, 560);
+  expect(place()).toMatchObject({ width: 414 });
+  measureBox("kabuk-baslik-ad", 0, 180); // ekran değişti, adı daha uzun
+  expect(place()).toMatchObject({ left: titleLeft(1366) + 180 + GAP, width: 364 });
 });
 
 it("tanıtım bandı kabuğu aşağı itince balon da iner", () => {
@@ -105,30 +118,43 @@ it("tanıtım bandı kabuğu aşağı itince balon da iner", () => {
   measure(586);
   toast();
   expect(place()).toMatchObject({ top: 120 });
+  toast(LONG); // çubuğa sığmayan ileti de bandın altında başlar
+  measure(423);
+  expect(place(LONG)).toMatchObject({ top: 120 + spacing.md, right: spacing.md });
 });
 
-it("alt sayfanın geri oku örtülmez", () => {
+it("alt sayfanın geri oku ve adı örtülmez", () => {
   open(1366, { child: <SubPageScreen /> });
-  measure(586);
+  measure(586, 200, 36); // ad okun sağında başlar
   toast();
-  const arrow = getDesign({ phone: false, owner: false, large: false }).control.min;
-  expect(place()).toMatchObject({ left: 10 + shellSidebarWidth("sidebar", 1366) + EDGE + arrow, width: 586 - arrow });
+  expect(place()).toMatchObject({ left: titleLeft(1366) + 236 + GAP, width: 586 - 236 - GAP });
 });
 
-it("dar blokta (tablet) iki satıra sığan ileti çubukta durur; KARŞIT: uzunu eski geniş yerinde kalır", () => {
-  open(800);
-  measure(300);
-  toast();
-  expect(place()).toMatchObject({ width: 300 });
-  toast(LONG);
-  expect(place(LONG)).toMatchObject(OLD);
-});
-
-it("geniş blokta uzun ileti de çubuktan başlar (genişliği zaten aynı)", () => {
+it("KRİTİK: iki satıra sığan ileti adın yanındaki boşlukta; sığmayanı adın sağından pencere kenarına yayılır, adı ve kenar çubuğunu örtmez", () => {
   open(1366);
-  measure(586);
+  measure(423);
+  toast();
+  expect(place()).toMatchObject({ width: 423 - 130 - GAP });
   toast(LONG);
-  expect(place(LONG)).toMatchObject({ width: 586 });
+  const wide = place(LONG);
+  expect(wide).toMatchObject({ left: titleLeft(1366) + 130 + GAP, right: spacing.md, top: 30 + spacing.md, alignItems: "center" });
+  expect(wide).not.toHaveProperty("width");
+});
+
+it("ad bloğu dolduruyorsa (iki satırlık ad) kısa ileti de sağa yayılır", () => {
+  open(800);
+  measure(203, 203);
+  toast();
+  const st = place();
+  expect(st).toMatchObject({ right: spacing.md });
+  expect(st).not.toHaveProperty("width");
+});
+
+it("geniş ekranda uzun ileti de çubukta durur (balonun en geniş hâli sığar)", () => {
+  open(1920);
+  measure(1100);
+  toast(LONG);
+  expect(place(LONG)).toMatchObject({ width: 1100 - 130 - GAP });
 });
 
 it("KARŞIT: telefonda ölçü bildirilse de balon alttadır", () => {

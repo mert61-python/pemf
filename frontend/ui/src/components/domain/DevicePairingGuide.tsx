@@ -7,6 +7,7 @@ import { RefreshCw } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
+import { ModalToast } from "@/components/ui/ModalToast";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
@@ -301,6 +302,7 @@ export function DevicePairingGuide({
         </View>
       </KeyboardAvoidingView>
       {/* DA-35: bu pencere sürüşte KAPANMAZ — bağlantı sürüş sırasında koptuğunda cihaza dönüş yolu burasıdır; durdurması kendi içinde. */}
+      <ModalToast />
       <ModalEmergencyStop onHeight={setDurdurmaYeri} />
     </Modal>
   );

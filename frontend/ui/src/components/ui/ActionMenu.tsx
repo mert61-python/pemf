@@ -16,6 +16,7 @@ import { Check } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
+import { ModalToast } from "@/components/ui/ModalToast";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -118,6 +119,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
           {list}
         </Pressable>
       </Pressable>
+      <ModalToast />
       <ModalEmergencyStop onHeight={setStopSpace} />
     </Modal>
   );

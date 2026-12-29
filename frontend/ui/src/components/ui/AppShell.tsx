@@ -330,18 +330,19 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
 
   const [subPage, setSubPage] = useState<SubPage | null>(null);
   useBackKey(activeRoute, varsayilanRota(userMode), onRouteChange, subPage?.onBack); // UX-100 (Android) + BG99 (telefon tarayıcısı): geri tuşu
-  // GK6 YENİ-3: bilgisayarda balonun yeri = ekranın adının bloğu (geri oku varsa onun sağı). Ölçü sonradan gelir → her değişimde bildirilir.
+  // GK6 YENİ-3: bilgisayarda balonun yeri = ekranın adı ile sağdaki düğmeler arası. Ölçüler sonradan gelir → her değişimde bildirilir.
   const setToastArea = useContext(HeaderToastAreaContext);
   const [titleBox, setTitleBox] = useState<LayoutRectangle | null>(null);
-  const backWidth = subPage ? s.profileIcon.minWidth : 0;
-  const titleLeft = insets.left + responsive.sidebarWidth + s.header.paddingHorizontal + backWidth;
+  const [titleText, setTitleText] = useState<LayoutRectangle | null>(null);
+  const titleLeft = insets.left + responsive.sidebarWidth + s.header.paddingHorizontal;
   const titleTop = insets.top + tanitimBandi;
   useEffect(() => {
-    if (!setToastArea || !desktop || !titleBox) return undefined;
+    if (!setToastArea || !desktop || !titleBox || !titleText) return undefined;
     const { x, y, width, height } = titleBox;
-    setToastArea({ left: titleLeft + x, top: titleTop, width: width - backWidth, height: 2 * y + height });
+    const after = titleText.x + titleText.width + s.titleGap.width;
+    setToastArea({ left: titleLeft + x + after, top: titleTop, width: width - after, height: 2 * y + height });
     return () => setToastArea(null);
-  }, [setToastArea, desktop, titleBox, titleLeft, titleTop, backWidth]);
+  }, [setToastArea, desktop, titleBox, titleText, titleLeft, titleTop, s]);
 
   /** Açık ekranın adına yeniden dokunmak alt sayfasından kendi ana sayfasına döndürür. */
   const openRoute = (key: RouteKey) => (subPage && key === activeRoute ? subPage.onBack() : onRouteChange(key));
@@ -535,7 +536,8 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header">{subPage?.title ?? title}</Text>
+              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header"
+                onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{subPage?.title ?? title}</Text>
             </View>
             {sagBlok}
           </View>
@@ -774,6 +776,8 @@ const createStyles = (d: Design) =>
     headerExtra: { flexDirection: "row", alignItems: "center", gap: d.space.sm, paddingBottom: d.space.sm },
     headerIcon: { width: d.control.icon + 1 },
     title: { flexShrink: 1, color: colors.text, fontSize: d.type.screen, fontWeight: "700" },
+    /** Ekranın adı ile yanında çıkan balon arası. */
+    titleGap: { width: d.space.lg },
     // "Yedek ve veri saklama" 384 px'te okla birlikte tek satıra sığar (tasarım s. 149).
     subTitle: { fontSize: d.type.section, marginLeft: -d.space.sm },
     profileButton: { flexDirection: "row", alignItems: "center", gap: d.space.sm, minHeight: d.control.min, paddingHorizontal: d.space.md, borderRadius: radius.control, borderWidth: 1, borderColor: colors.controlLine },

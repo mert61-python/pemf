@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef, useCallback, useMemo } from "react";
-import { StyleSheet, Text, View, Animated, AccessibilityInfo } from "react-native";
+import { StyleSheet, Text, View, Animated, AccessibilityInfo, Platform, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CircleCheck, CircleX, Info, type LucideIcon } from "lucide-react-native";
 import { bottomMenuSpace, STOP_BAR_GAP, STOP_BAR_MIN_HEIGHT } from "@/components/ui/stopBarPlacement";
@@ -13,6 +13,8 @@ import { useKeyboard } from "@/hooks/useKeyboard";
 import { setToastHandler } from "@/services/toastBridge";
 import { AltTostBandi } from "@/components/ui/lowToastBand";
 import { HeaderToastAreaContext, type HeaderToastArea } from "@/components/ui/headerToastArea";
+import { ToastWindowsContext } from "@/components/ui/ModalToast";
+import { TopLayer } from "@/components/ui/TopLayer";
 import { tanitimDeposu, useTanitimDurumu } from "@/tutorial/tourCard";
 
 type ToastType = "success" | "error" | "info";
@@ -37,6 +39,9 @@ const TOST_ILK_BAKIS_MS = 1000;
 export const TOST_AZAMI_MS = 20_000;
 export const tostSuresi = (metin: string): number =>
   Math.min(TOST_AZAMI_MS, Math.max(TOST_ASGARI_MS, TOST_ILK_BAKIS_MS + metin.length * TOST_KARAKTER_MS));
+
+/** GK6 YENİ-A4: web'de açık pencerenin (body'de z-index 9999) üstünde, öğretici kartının ve ACİL DURDUR'un (`GES_WEB_KATMAN`) altında. */
+const WEB_LAYER = Platform.OS === "web" ? ({ position: "fixed", zIndex: 10_000 } as unknown as ViewStyle) : null;
 
 /** Bir harfin ortalama eni, yazı boyunun katı (kalın yazı; satır kırılma payıyla). */
 const CHAR_WIDTH = 0.6;
@@ -139,56 +144,68 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [showToast, kapat]);
 
   const contextValue = useMemo(() => ({ showToast }), [showToast]);
+  // GK6 YENİ-A4: telefon uygulamasında açık pencereler; ileti en üsttekinin içinde çizilir.
+  const [openWindows, setOpenWindows] = useState<object[]>([]);
+  const openWindow = useCallback((id: object) => {
+    setOpenWindows((all) => [...all, id]);
+    return () => setOpenWindows((all) => all.filter((w) => w !== id));
+  }, []);
+  const topWindow = openWindows.at(-1) ?? null;
   // INC-A-2: klavye açıkken (APK kenardan kenara — pencere DARALMAZ) alt menü payının YERİNE klavye yüksekliği: kabuk ACİL DURDUR'u da
   // klavyenin üstüne taşır (AppShell `altOrtu`, aynı kural) → tost klavyenin arkasında kalmaz, çubuğun üstünde durur.
   const altPay = klavye.acik ? klavye.yukseklik : bottomMenuSpace(responsive.isShort);
   const altBosluk = insets.bottom + altPay + STOP_BAR_MIN_HEIGHT + 2 * STOP_BAR_GAP;
   const bant = toast && altta ? altBosluk + Math.max(tostYukseklik, s.toast.minHeight) : 0;
   const tone = toast ? TONES[toast.type] : null;
-  // GK6 YENİ-3: bilgisayarda balon üst çubuğun düğmesiz sol bloğunda, sağa yaslı durur. Blok darsa ve ileti iki satırı aşacaksa eski geniş
-  // yerinde kalır: daracık balon aşağı uzayıp içeriğin tepesindeki ACİL DURDUR'un üstüne inerdi.
+  // GK6 YENİ-3: bilgisayarda balon üst çubukta, ekranın adı ile düğmelerin arasında, sağa yaslı durur. Oraya iki satırda sığmayan ileti adın
+  // sağından pencerenin kenarına yayılır: daracık balon aşağı uzayıp içeriğin tepesindeki Durdur'un üstüne inerdi. İkisi de adı örtmez.
   const [headerArea, setHeaderArea] = useState<HeaderToastArea | null>(null);
   const twoLines = headerArea ? 2 * (headerArea.width - 2 * s.toast.paddingHorizontal - s.icon.width - s.toast.gap) : 0;
   const inHeader = headerArea && toast
     && (headerArea.width >= s.toast.maxWidth || toast.message.length * s.message.fontSize * CHAR_WIDTH <= twoLines) ? headerArea : null;
   const place = inHeader
     ? { left: inHeader.left, top: inHeader.top, width: inHeader.width, minHeight: inHeader.height, alignItems: "flex-end" as const }
-    : { ...(altta ? { bottom: altBosluk } : { top: insets.top + STOP_BAR_GAP }), left: Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
+    : { ...(altta ? { bottom: altBosluk } : { top: (headerArea?.top ?? insets.top) + STOP_BAR_GAP }), left: headerArea?.left ?? Math.max(STOP_BAR_GAP, insets.left), right: Math.max(STOP_BAR_GAP, insets.right) };
+
+  const content = toast && tone ? (
+    // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
+    // 3+ saniye boyunca altındaki AppShell başlık kontrollerini (profil çipi, bildirimler,
+    // yeniden bağlan) dokunulmaz yapıyordu. Artık dokunuşlar konteynerin BOŞ alanından geçer.
+    // [S5 adım 6] Konum güvenli alandan hesaplanır: rs(40) sabiti çentikli telefonda (inset 47-59)
+    // toast'ı çentiğin ALTINA sokuyordu, yatayda ise sol/sağ çentik metni kırpıyordu. Yaylanma
+    // hedefi de 20 → 0: eski değer toast'ı her açılışta 20 px aşağı bırakıyordu.
+    // INC-A-1: gövde de `none` — tost bilgi verir, dokunuş ALMAZ; altında kalan ACİL DURDUR (ve her düğme) basılabilir kalır.
+    <Animated.View
+      pointerEvents="box-none"
+      onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
+      style={[
+        s.place,
+        WEB_LAYER,
+        place,
+        { opacity, transform: [{ translateY }] },
+      ]}
+    >
+      <View
+        pointerEvents="none"
+        style={[s.toast, { borderColor: tone.edge }]}
+        accessibilityRole="alert"
+        accessibilityLiveRegion={toast.type === "error" ? "assertive" : "polite"}
+      >
+        <tone.Icon color={tone.symbol} size={s.icon.width} />
+        {/* DA-28: satır sınırı YOK — dördüncü satırdan sonrası (çoğu kez ne yapılacağı) kesiliyordu. Tost dokunuş almaz, altındaki düğme basılır. */}
+        <Text style={s.message}>{withoutLeadingSymbol(toast.message)}</Text>
+      </View>
+    </Animated.View>
+  ) : null;
 
   return (
     <ToastContext.Provider value={contextValue}>
-      <AltTostBandi.Provider value={bant}>
-        <HeaderToastAreaContext.Provider value={setHeaderArea}>{children}</HeaderToastAreaContext.Provider>
-      </AltTostBandi.Provider>
-      {toast && tone && (
-        // pointerEvents="box-none": konteyner tam genişlikte ve absolute konumlu; ayarlanmadığında
-        // 3+ saniye boyunca altındaki AppShell başlık kontrollerini (profil çipi, bildirimler,
-        // yeniden bağlan) dokunulmaz yapıyordu. Artık dokunuşlar konteynerin BOŞ alanından geçer.
-        // [S5 adım 6] Konum güvenli alandan hesaplanır: rs(40) sabiti çentikli telefonda (inset 47-59)
-        // toast'ı çentiğin ALTINA sokuyordu, yatayda ise sol/sağ çentik metni kırpıyordu. Yaylanma
-        // hedefi de 20 → 0: eski değer toast'ı her açılışta 20 px aşağı bırakıyordu.
-        // INC-A-1: gövde de `none` — tost bilgi verir, dokunuş ALMAZ; altında kalan ACİL DURDUR (ve her düğme) basılabilir kalır.
-        <Animated.View
-          pointerEvents="box-none"
-          onLayout={(e) => setTostYukseklik(e.nativeEvent.layout.height)}
-          style={[
-            s.place,
-            place,
-            { opacity, transform: [{ translateY }] },
-          ]}
-        >
-          <View
-            pointerEvents="none"
-            style={[s.toast, { borderColor: tone.edge }]}
-            accessibilityRole="alert"
-            accessibilityLiveRegion={toast.type === "error" ? "assertive" : "polite"}
-          >
-            <tone.Icon color={tone.symbol} size={s.icon.width} />
-            {/* DA-28: satır sınırı YOK — dördüncü satırdan sonrası (çoğu kez ne yapılacağı) kesiliyordu. Tost dokunuş almaz, altındaki düğme basılır. */}
-            <Text style={s.message}>{withoutLeadingSymbol(toast.message)}</Text>
-          </View>
-        </Animated.View>
-      )}
+      <ToastWindowsContext.Provider value={{ open: openWindow, top: topWindow, content }}>
+        <AltTostBandi.Provider value={bant}>
+          <HeaderToastAreaContext.Provider value={setHeaderArea}>{children}</HeaderToastAreaContext.Provider>
+        </AltTostBandi.Provider>
+      </ToastWindowsContext.Provider>
+      {topWindow ? null : <TopLayer>{content}</TopLayer>}
     </ToastContext.Provider>
   );
 }

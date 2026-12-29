@@ -33,6 +33,7 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, V
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
+import { ModalToast } from "@/components/ui/ModalToast";
 import { tintIcon } from "@/components/ui/tintIcon";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -178,6 +179,7 @@ export function ScrollableModalCard({
           </Pressable>
         </Pressable>
       </KeyboardAvoidingView>
+      <ModalToast />
       {ownStop ? <ModalEmergencyStop onHeight={setStopSpace} /> : null}
       {overlay}
     </Modal>

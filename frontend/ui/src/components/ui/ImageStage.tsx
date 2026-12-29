@@ -28,6 +28,7 @@ import { Image, Modal, PanResponder, StyleSheet, Text, View } from "react-native
 import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, X } from "lucide-react-native";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
+import { ModalToast } from "@/components/ui/ModalToast";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius, touch } from "@/theme/tokens";
@@ -494,6 +495,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
           </View>
           <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
         </View>
+        <ModalToast />
       </Modal>
     </View>
   );
