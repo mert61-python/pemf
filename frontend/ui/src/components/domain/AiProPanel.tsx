@@ -1195,7 +1195,8 @@ export function AiProPanel({
         { proposal_id: proposal.proposalId, patient_name: patientName || "", client_id: clientIdRef.current },
         null,
         // GK6 YENİ-C17: yanıt gecikse de sunucu isteği almıştır, seans sonradan başlayabilir → "ulaşmadı, tekrar deneyin" denmez.
-        { ...hataYakala, onTimeout: () => { red = { durum: 0, detay: i18n.t("kontrol.ekran.baslatmaYanitGecikti") }; } }
+        // Bobin çalışmıyorken bu ekranda ACİL DURDUR yoktur (`GlobalEmergencyStop`), Seans ekranında hep vardır (R4-F.5).
+        { ...hataYakala, onTimeout: () => { red = { durum: 0, detay: i18n.t("ai.pro.uyari.baslatmaYanitGecikti") }; } }
       );
       // BG67: başlatma kilide takıldıysa pencere kilidin nedenini ve yapılacağı yazar (Seans ekranıyla aynı metin), değilse sunucunun gerekçesini.
       const latch = res?.status === "success" ? null : await latchNotice();

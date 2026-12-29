@@ -1708,6 +1708,7 @@
       "disarida_other": "Only analyses of the same type are compared — {{count}} analyses of a different type were not included in the chart."
     },
     "uyari": {
+      "baslatmaYanitGecikti": "No reply yet; the session may still start. If you do not want it to start, press EMERGENCY STOP on the Session screen; if it starts, EMERGENCY STOP also appears on this screen.",
       "durdurulamadi": "Could not be stopped",
       "durdurulamadiGovde": "The autonomous session stop command did not reach the server. Check the connection and try again; if the problem continues, use EMERGENCY STOP.",
       "gerekceKaydedilemedi": "The reason could not be saved",
