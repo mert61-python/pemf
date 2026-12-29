@@ -58,7 +58,18 @@ def _kararli(v, anahtar: str = ""):
         return 1 if isinstance(v, (int, float)) else "SABIT"
     if any(
         p in a
-        for p in ("date", "time", "epoch", "_at", "sample_ts", "duration_seconds", "elapsed", "remaining", "mono")
+        for p in (
+            "date",
+            "time",
+            "epoch",
+            "_at",
+            "sample_ts",
+            "duration_seconds",
+            "elapsed",
+            "remaining",
+            "mono",
+            "damga_sn",
+        )
     ):
         return 0 if isinstance(v, (int, float)) else "SABIT"
     return v

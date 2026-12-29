@@ -175,6 +175,7 @@
    "baslatma_turu": null,
    "bobin_ayar_araligi": null,
    "bobin_ayarlari": null,
+   "damga_sn": 0,
    "duration_minutes": 0,
    "durdurma_nedeni": null,
    "end_time": "SABIT",
@@ -197,6 +198,7 @@
  "listeOgesi": {
   "baslatma_turu": null,
   "bobin_ayar_araligi": null,
+  "damga_sn": 0,
   "duration_minutes": 0,
   "durdurma_nedeni": null,
   "end_time": "SABIT",

@@ -24,9 +24,11 @@ def o(monkeypatch, tmp_path):
     from pemf_testkit.recorder_hardware import gercek_hc
 
     ns = ap.kur(monkeypatch, tmp_path)
-    real = time.monotonic
+    real, began = time.monotonic, time.monotonic()
     ns.shift = 0.0
-    monkeypatch.setattr(time, "monotonic", lambda: real() + ns.shift)
+    # Saat sabit bir tabandan başlar: makine açılışından sayılan küçük değer seansın içinde ikinin bir kuvvetini geçerse
+    # `(şimdi + 300) - şimdi` 300'ü 1e-13 aşar ve kalan bir dakika fazla yuvarlanır (CI 29-12, yeni açılmış makine).
+    monkeypatch.setattr(time, "monotonic", lambda: 2.0**20 + (real() - began) + ns.shift)
     try:
         with gercek_hc() as hc:
             monkeypatch.setattr(ns.api.state, "hardware", hc)
