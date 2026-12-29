@@ -72,5 +72,6 @@ def test_ozet_metni_tr_en_ve_ondalik():
     assert ba.ozet_metni(a, dil="en") == "63–147 Hz · 20–50% · 0–300° · 1–5 min"
     tek = {"frequency": [76.5, 76.5], "duty": [25.0, 25.0], "phase": [0.0, 0.0], "duration_minutes": [3.0, 3.0]}
     assert ba.ozet_metni(tek, dil="tr") == ceviri.t(
-        "pdf.seans.bobinAyarAraligi", dil="tr", frekans="76.5", duty="25", faz="0", sure="3"
+        "pdf.seans.bobinAyarAraligi", dil="tr", frekans="76,5", duty="25", faz="0", sure="3"
     )
+    assert ba.ozet_metni(tek, dil="en") == "76.5 Hz · 25% · 0° · 3 min"

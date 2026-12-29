@@ -479,9 +479,7 @@ def turkce_deger(v: Any) -> str:
 def _sayi(v: float, basamak: int = 2) -> str:
     if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
         return "—"
-    if float(v).is_integer():
-        return str(int(v))
-    return f"{v:.{basamak}f}".rstrip("0").rstrip(",.").replace(".", "," if ceviri.etkin_dil() == "tr" else ".")
+    return ceviri.kisa_sayi_metni(v, basamak)
 
 
 def _yuzde_sayisi(p: Any) -> float | None:
@@ -499,7 +497,11 @@ def _yuzde(p: Any) -> str | None:
     s = _yuzde_sayisi(p)
     if s is None:
         return None
-    return ceviri.t("ai.rapor.yuzde", deger=round(s)) if s >= 1 or s == 0 else ceviri.t("ai.rapor.yuzdeAlti")
+    return (
+        ceviri.t("ai.rapor.yuzde", deger=ceviri.sayi_metni(s, 0))
+        if s >= 1 or s == 0
+        else ceviri.t("ai.rapor.yuzdeAlti")
+    )
 
 
 def _bant(p: Any) -> int | None:
@@ -655,6 +657,8 @@ def _painless_unverified_score(kayit: dict) -> float | None:
 #: Hayvan sahibinin özetinde uzman kısaltması ve yüzde yazılmaz (BG42 · BG47): "FGS 4/10 (Orta)" → "4/10 (Orta)", "Mutlu %91" → "Mutlu".
 _FGS_ONEKI = re.compile(r"^FGS\s+(?=\d)")
 _YUZDE_EKI = re.compile(r"\s*(?:·\s*)?\(?(?:%\s?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s?%)\)?")
+#: Kayıttaki Türkçe özetin yüzdesi noktalı yazılmış ("Kapanma %43.21"): kayıt değişmez, raporda virgülle yazar.
+_NOKTALI_YUZDE = re.compile(r"(%\s?\d+)\.(?=\d)")
 
 
 def _sonuc_ozeti(kayit: dict, sahip: bool = False):
@@ -663,6 +667,8 @@ def _sonuc_ozeti(kayit: dict, sahip: bool = False):
         ozet = ceviri.t("ai.rapor.agriYokDogrulanmadi", puan=_sayi(puan))
     elif _YUZ_YOK_OZETI.match(str(ozet or "").strip()):
         ozet = ceviri.t("ai.rapor.yuzBulunamadi")
+    elif isinstance(ozet, str) and ceviri.etkin_dil() == "tr":
+        ozet = _NOKTALI_YUZDE.sub(r"\1,", ozet)
     return _YUZDE_EKI.sub("", _FGS_ONEKI.sub("", str(ozet or ""))) if sahip else ozet
 
 

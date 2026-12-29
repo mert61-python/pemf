@@ -217,8 +217,7 @@ def cm_metni(v) -> str:
     EN "0.75"). Arayüz `CabinSensorCard.konumOzeti` ile AYNI kural (eskiden detay "0,8", PDF / CSV "0.75" yazıyordu)."""
     from pemf_backend.common import translate as ceviri
 
-    m = ceviri.sayi_metni(round(float(v), 2), 2)
-    return m.rstrip("0").rstrip(",.") if ("," in m or "." in m) else m
+    return ceviri.kisa_sayi_metni(v, 2)
 
 
 def konum_metni(d: dict, serbest_metni: str) -> str:

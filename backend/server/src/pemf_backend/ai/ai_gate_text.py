@@ -196,8 +196,9 @@ _BOBREK_SECENEKLERI = {
 
 def _okunan_sayi(v, dil: str | None) -> str:
     """1.06 → "1,06" (TR), 500000 → "500000"; sondaki sıfırlar atılır. Metin verilirse yalnız ondalık işareti dile uyar."""
-    s = v if isinstance(v, str) else f"{float(v):.4f}".rstrip("0").rstrip(".")
-    return s.replace(".", ",") if (ceviri.gecerli_dil(dil) or ceviri.etkin_dil()) == "tr" else s
+    if not isinstance(v, str):
+        return ceviri.kisa_sayi_metni(v, 4, dil)
+    return v.replace(".", ",") if (ceviri.gecerli_dil(dil) or ceviri.etkin_dil()) == "tr" else v
 
 
 def bobrek_degerleri(girilen: dict, dil: str | None = None) -> list[str]:

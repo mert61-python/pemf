@@ -38,7 +38,7 @@ def _name(label: str) -> str:
 
 
 def _class_and_percent(value, percent) -> str:
-    return ceviri.t("ai.kayitOzeti.sinifYuzde", sinif=turkce_deger(value), yuzde=round(float(percent)))
+    return ceviri.t("ai.kayitOzeti.sinifYuzde", sinif=turkce_deger(value), yuzde=ceviri.sayi_metni(percent, 0))
 
 
 def _pain(d: dict) -> str:
@@ -69,7 +69,8 @@ def _kidney_ct(d: dict) -> str:
 
 
 def _closure(d: dict) -> str:
-    return ceviri.t("ai.kayitOzeti.kapanma", yuzde=d["closure"]["closure_pct"], n=int(d["n_cells"]))
+    percent = ceviri.kisa_sayi_metni(d["closure"]["closure_pct"])
+    return ceviri.t("ai.kayitOzeti.kapanma", yuzde=percent, n=int(d["n_cells"]))
 
 
 _SUMMARIES = {

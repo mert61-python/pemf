@@ -103,7 +103,7 @@ def test_KRITIK_D559a_bobin_kosu_tablosu_basligi_AYARLANAN_mT_rapor_yolunda(uret
     ikiz = [h for h in baslik if h != beklenen and _MT_ALAN.search(h)]
     assert not ikiz, f"bobin koşu tablosunda '{beklenen}' DIŞINDA mT / alan etiketli sütun var ({dil}): {ikiz}"
     satir = [str(v) for v in tablo._cellvalues[1]]
-    assert satir[baslik.index(beklenen)] == "2.5", (
+    assert satir[baslik.index(beklenen)] == {"tr": "2,5", "en": "2.5"}[dil], (
         f"ayarlanan değer (2.5 mT) '{beklenen}' sütununda değil: {list(zip(baslik, satir))}"
     )
 

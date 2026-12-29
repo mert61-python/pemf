@@ -116,17 +116,17 @@ def liste_satiri(seans: dict) -> dict:
 
 
 def _sayi(v: float) -> str:
-    """Tam sayıysa ondalıksız, değilse 1 ondalık (PDF süre gösterimiyle aynı kural)."""
+    """Tam sayıysa ondalıksız, değilse 1 ondalık; noktalı (CSV yazıcısı ondalığı kendi çevirir)."""
     return f"{v:.0f}" if float(v).is_integer() else f"{v:.1f}"
 
 
-def _aralik(en_az: float, en_cok: float) -> str:
-    return _sayi(en_az) if en_az == en_cok else f"{_sayi(en_az)}–{_sayi(en_cok)}"
+def _aralik(en_az: float, en_cok: float, yaz=_sayi) -> str:
+    return yaz(en_az) if en_az == en_cok else f"{yaz(en_az)}–{yaz(en_cok)}"
 
 
 def ozet_metni(aralik: dict, dil: str | None = None) -> str:
-    """Örnek: "63–147 Hz · %20–50 · 0–300° · 1–5 dk" (dil kataloğundan; birim ve yüzde yeri dile göre).
+    """Örnek: "63–147 Hz · %20–50 · 0–300° · 1–5 dk" (dil kataloğundan; birim, yüzde yeri ve ondalık ayırıcı dile göre).
 
     KT1c: çağrı TEK satırda — i18n K-3 kapısı satır satır bakar; anahtarı alt satıra düşen çağrı "dinamik" sayılır."""
-    f, d, p, s = (_aralik(*aralik[k]) for k in ALANLAR)
+    f, d, p, s = (_aralik(*aralik[k], yaz=lambda v: ceviri.kisa_sayi_metni(v, 1, dil)) for k in ALANLAR)
     return ceviri.t("pdf.seans.bobinAyarAraligi", dil=dil, frekans=f, duty=d, faz=p, sure=s)

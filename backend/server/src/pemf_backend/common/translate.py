@@ -212,6 +212,14 @@ def sayi_metni(deger: float, basamak: int = 2, dil: str | None = None) -> str:
     return metin.replace(".", ",") if d == "tr" else metin
 
 
+def kisa_sayi_metni(deger: float, en_cok: int = 2, dil: str | None = None) -> str:
+    """`sayi_metni`, sondaki sıfırlar atılmış: 7.0 → "7", 7.5 → "7,5" (TR) / "7.5" (EN); en çok `en_cok` ondalık."""
+    metin = sayi_metni(deger, en_cok, dil)
+    if en_cok:
+        metin = metin.rstrip("0").rstrip(",.")
+    return "0" if metin == "-0" else metin
+
+
 def tarih_metni(an: datetime, dil: str | None = None, saat: bool = True) -> str:
     """Kullanıcıya tarih (24 saat): TR "13 Ekim 2026, 19:45" · EN "13 Oct 2026, 19:45"."""
     d = gecerli_dil(dil) or etkin_dil()

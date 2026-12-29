@@ -11,6 +11,7 @@ import re
 import sys
 import unicodedata
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import List
 
@@ -153,10 +154,9 @@ def _kayitli_sayi(deger, birim: str = ""):
 
 
 def _sayi_yazimi(sayi: float) -> str:
-    """INC-E-31 (2) / INC-E-22: kayıtlı sayı YUVARLANMAZ — tam sayı "4", ondalıklı en kısa gösterim (`repr`: 4.256 → "4.256"; arayüzün
+    """INC-E-31 (2) / INC-E-22: kayıtlı sayı YUVARLANMAZ — tam sayı "4", ondalıklı kaydın bütün basamaklarıyla (4.256 → "4.256"; arayüzün
     `String(n)` eşi); ondalık ayırıcı istek dilinde (TR virgül)."""
-    metin = str(int(sayi)) if sayi.is_integer() else repr(sayi)
-    return metin.replace(".", ",") if ceviri.etkin_dil() == "tr" else metin
+    return ceviri.kisa_sayi_metni(sayi, max(0, -Decimal(repr(sayi)).as_tuple().exponent))
 
 
 def _agirlik_metni(deger):
@@ -180,22 +180,21 @@ def _yas_metni(deger):
     return ceviri.t("pdf.yas.yil", count=n, n=_sayi_yazimi(n))
 
 
-def _fmt_num(v, fmt: str = "{:.1f}") -> str:
-    """Sayıyı biçimle (varsayılan 1 ondalık); None/geçersizse '-' (str fallback)."""
+def _fmt_num(v, basamak: int = 1, bicimle=ceviri.sayi_metni) -> str:
+    """Sayıyı rapor dilinde biçimle (varsayılan 1 ondalık); None → '-', sayı olmayan AYNEN."""
     if v is None:
         return "-"
     try:
-        return fmt.format(float(v))
+        return bicimle(v, basamak)
     except (ValueError, TypeError):
         return str(v)
 
 
 def _fmt_ayar(v) -> str:
     """TE-7 (tezgâh 15-12): bobinin AYAR değeri (Hz / duty %) YUVARLANMAZ — en çok 2 ondalık, sondaki sıfırlar atılır (7.8 → "7.8",
-    100 → "100", 7.83 → "7.83"). Eskiden `{:.0f}` B5'in 7,8 Hz'ini "8" yazıyordu (aynı seansın özet satırı 7.8 derken).
-    None → "-", sayı olmayan AYNEN (`_fmt_num` gibi)."""
-    metin = _fmt_num(v, "{:.2f}")
-    return metin.rstrip("0").rstrip(".") if "." in metin else metin
+    100 → "100", 7.83 → "7.83"; ondalık ayırıcı rapor dilinde). Eskiden `{:.0f}` B5'in 7,8 Hz'ini "8" yazıyordu (aynı seansın özet
+    satırı 7.8 derken). None → "-", sayı olmayan AYNEN (`_fmt_num` gibi)."""
+    return _fmt_num(v, 2, ceviri.kisa_sayi_metni)
 
 
 def _frekans_metni(kayit_frekansi, tur, aralik) -> str:
@@ -944,29 +943,31 @@ class PDFReportGenerator:
             self.logger.warning(f"Sensor konumu tablosu atlandi (session {session.get('id')}): {e}")
 
     @staticmethod
-    def _format_duration(parameters: dict, session: dict) -> str:
-        """Süre gösterimi: parametrelerdeki dinamik değer öncelikli, yoksa duration_minutes.
-        Tam sayıysa ondalıksız, değilse 1 ondalık; geçersiz/boşsa '0'."""
+    def _sure_dakikasi(parameters: dict, session: dict) -> float:
+        """Seansın süresi (dk): parametrelerdeki dinamik değer öncelikli, yoksa duration_minutes; geçersiz / boşsa 0."""
         duration = (
             parameters.get('duration', {}).get('value')
             if 'duration' in parameters
             else session.get('duration_minutes', 0) or 0
         )
         if duration and str(duration).replace('.', '').isdigit():
-            d = float(duration)
-            return f"{d:.0f}" if d == int(d) else f"{d:.1f}"
-        return "0"
+            return float(duration)
+        return 0.0
+
+    @staticmethod
+    def _format_duration(parameters: dict, session: dict) -> str:
+        """Süre gösterimi, rapor dilinde: tam sayıysa ondalıksız ("7"), değilse 1 ondalık ("7,5")."""
+        return ceviri.kisa_sayi_metni(PDFReportGenerator._sure_dakikasi(parameters, session), 1)
 
     @staticmethod
     def _sure_metni(parameters: dict, session: dict, saniye=None) -> str:
         """Seansın "Süre" hücresi (rapor dilinde). TE-7 (tezgâh 15-12): 1 dakikanın altındaki seans SANİYEYLE yazılır — dakika kaydı
         tam sayıya kesildiği için 4 sn'lik seans "0 dakika" görünüyordu. Saniye gerçek başlangıç / bitiş damgasından; damgasız
         (eski / kurtarılmış) kayıtta dakika gösterimi bugünkü gibi."""
-        dakika = PDFReportGenerator._format_duration(parameters, session)
         # INC-D-27: saniye YALNIZ gerçek süre < 60 sn iken — 0 dakika + uzun duvar saati = AI Pro kapanış düzeltmesi (hiç sürülmedi).
-        if saniye is not None and float(dakika) < 1 and saniye < 60:
-            return ceviri.t("pdf.sure.saniye", n=f"{saniye:.0f}")
-        return ceviri.t("pdf.sure.dakika", n=dakika)
+        if saniye is not None and PDFReportGenerator._sure_dakikasi(parameters, session) < 1 and saniye < 60:
+            return ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(saniye, 0))
+        return ceviri.t("pdf.sure.dakika", n=PDFReportGenerator._format_duration(parameters, session))
 
     def _sure_ozeti(self, sessions) -> tuple:
         """İstatistik tablosunun (toplam, ortalama) süre hücreleri. TE-7: toplam 1 dakikanın altındaysa (yalnız kısa seanslar) SANİYEYLE —
@@ -980,11 +981,13 @@ class PDFReportGenerator:
                 saniyeler = [sn if sn < 60 else 0.0 for sn in saniyeler]
                 toplam = sum(saniyeler)
                 if toplam > 0:
-                    ort = toplam / len(saniyeler)
-                    return ceviri.t("pdf.sure.saniye", n=f"{toplam:.0f}"), ceviri.t("pdf.sure.saniye", n=f"{ort:.0f}")
+                    return (
+                        ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(toplam, 0)),
+                        ceviri.t("pdf.sure.saniye", n=ceviri.sayi_metni(toplam / len(saniyeler), 0)),
+                    )
         return (
-            ceviri.t("pdf.sure.dakika", n=total_duration),
-            ceviri.t("pdf.sure.dakika", n=f"{avg_duration:.1f}"),
+            ceviri.t("pdf.sure.dakika", n=ceviri.kisa_sayi_metni(total_duration, 1)),
+            ceviri.t("pdf.sure.dakika", n=ceviri.kisa_sayi_metni(avg_duration, 1)),
         )
 
     def _hasta_kaydi(self, session_id) -> dict:
@@ -1222,7 +1225,7 @@ class PDFReportGenerator:
             veri.append(
                 [
                     _fmt_hms(d["baslangic_epoch"]),
-                    _fmt_num(d["sure_sn"], "{:.0f}"),
+                    _fmt_num(d["sure_sn"], 0),
                     sk.konum_metni(d, ceviri.t("pdf.seans.serbest")),
                     _s(d["ortalama_mt"], 2),
                     _s(d["tepe_mt"], 2),
@@ -1278,7 +1281,7 @@ class PDFReportGenerator:
                 [
                     str(r.get('coil_id', '-')),
                     _fmt_hms(r.get('started_epoch')),
-                    _fmt_num(r.get('duration_seconds'), "{:.0f}"),
+                    _fmt_num(r.get('duration_seconds'), 0),
                     _fmt_ayar(r.get('frequency_hz')),  # TE-7: 7.8 Hz "8" değil
                     _fmt_ayar(r.get('duty_percent')),
                     _fmt_ayarlanan(r.get('intensity_mt')),  # TE-7: duty'li sürüşte "0.0" değil "-"
@@ -1457,8 +1460,8 @@ class PDFReportGenerator:
         if dakika < 1:
             saniye = _seans_saniyesi(self.db.get_session_details(session.get('id')))
             if saniye and saniye < 60:  # INC-D-27: 0 dk + ≥ 60 sn duvar saati = AI Pro düzeltmesi (hiç sürülmedi) → "0"
-                return _fmt_ayar(round(saniye / 60.0, 2))
-        return str(dakika)
+                return _fmt_ayar(saniye / 60.0)
+        return _fmt_ayar(dakika)
 
     def _add_patient_treatment_history(self, story, sessions):
         """Hasta tedavi geçmişini ekle"""

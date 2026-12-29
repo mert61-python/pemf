@@ -68,7 +68,7 @@ def test_bicimleyiciler_gecersiz_degerde_tire_ya_da_ham():
     assert prg._fmt_hms(1e20) == "-", "taşan zaman damgası raporu düşürdü"
     assert prg._fmt_num(None) == "-"
     assert prg._fmt_num("olculmedi") == "olculmedi"
-    assert prg._fmt_num(2) == "2.0"
+    assert prg._fmt_num(2) == "2,0"  # YENİ-A5: TR ondalığı virgül
 
 
 def test_veri_dizini_cozulemezse_ev_dizinine_duser(monkeypatch, caplog):

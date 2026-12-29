@@ -132,7 +132,8 @@ def test_TE7_KRITIK_ayarlanan_mT_duty_surusunde_0_0_DEGIL_girilen_hedef_AYNEN(o,
     t = _bobin_tablosu(story)
     sutun = [str(h) for h in t._cellvalues[0]].index(E[dil]["ayarlanan"])
     degerler = {str(r[0]): str(r[sutun]) for r in t._cellvalues[1:]}
-    assert degerler == {"5": "-", "1": "-", "2": "2.5"}, f"Ayarlanan (mT) sütunu ({dil}): {degerler}"
+    mt = {"tr": "2,5", "en": "2.5"}[dil]  # YENİ-A5: TR ondalığı virgül
+    assert degerler == {"5": "-", "1": "-", "2": mt}, f"Ayarlanan (mT) sütunu ({dil}): {degerler}"
 
 
 @pytest.mark.parametrize("dil", ["tr", "en"])
@@ -162,15 +163,15 @@ def test_TE7_KRITIK_bobin_frekansi_ve_duty_YUVARLANMAZ(o):
     baslik = [str(h) for h in t._cellvalues[0]]
     hz, duty = baslik.index("Hz"), baslik.index("Duty (%)")
     alinan = {str(r[0]): (str(r[hz]), str(r[duty])) for r in t._cellvalues[1:]}
-    assert alinan == {"5": ("7.8", "25"), "1": ("100", "25.5"), "2": ("7.83", "30")}, alinan
-    assert "7.8" in _pdf_metni(yol)
+    assert alinan == {"5": ("7,8", "25"), "1": ("100", "25,5"), "2": ("7,83", "30")}, alinan
+    assert "7,8" in _pdf_metni(yol)
 
 
 def test_TE7_ayar_bicimleyici_kenar_kollari():
     from pemf_backend.reports import pdf_report_generator as prg
 
-    assert [prg._fmt_ayar(v) for v in (None, "olculmedi", 0, 7.8, "7.80")] == ["-", "olculmedi", "0", "7.8", "7.8"]
-    assert [prg._fmt_ayarlanan(v) for v in (None, "olculmedi", 0, -1, 0.04, 2.5)] == ["-", "-", "-", "-", "0.04", "2.5"]
+    assert [prg._fmt_ayar(v) for v in (None, "olculmedi", 0, 7.8, "7.80")] == ["-", "olculmedi", "0", "7,8", "7,8"]
+    assert [prg._fmt_ayarlanan(v) for v in (None, "olculmedi", 0, -1, 0.04, 2.5)] == ["-", "-", "-", "-", "0,04", "2,5"]
 
 
 # ── 4 · alt bilgi ürün sürümü ───────────────────────────────────────────────────────────────────────────────────────────────
