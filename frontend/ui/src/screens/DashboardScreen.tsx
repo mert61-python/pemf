@@ -30,6 +30,7 @@ import { backendBuMakinede } from "@/services/backendPlace";
 import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl } from "@/hooks/useSessionControl";
+import { useStopPress } from "@/hooks/useStopPress";
 import { gorunurBobinler } from "@/services/coilVisibility";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
 import { measureText } from "@/utils/measureText";
@@ -98,6 +99,7 @@ export function DashboardScreen() {
     emergencyStop, isActive: seansAktif, treatment, elapsedSec, remainingSec, stopSession, sessionStopping, stopping, loading, benimse,
     durdurmaTeyitsiz, dbSessionId, seansNesli,
   } = useSessionControl();
+  const stopAllPress = useStopPress(emergencyStop);
   // UX-098: kendi düğmesi telefonda sayfanın çok altında (1 034 px) — işaret yalnız düğme görünür alandayken kayan çubuğu gizler.
   const acilDurdurRef = useRef<View>(null);
   // UX-098 (G5b, Y562 karar 6) + UX-010: seans sürerken Ana Ekran'ın EN ÜSTÜNDE Kontrol'deki seans kartının AYNISI (geçen / kalan, çubuk,
@@ -481,7 +483,7 @@ export function DashboardScreen() {
           <TouchableOpacity
             ref={acilDurdurRef}
             style={[homeStopStyles.button, YAPISKAN_ACIL_DURDUR]}
-            onPress={emergencyStop}
+            {...stopAllPress}
             // TESTID-G8: öğretici (G8) ve ekran taraması hedefleri ADA değil kalıcı kimliğe bağlanır.
             testID="ana-acil-durdur"
             accessibilityRole="button"

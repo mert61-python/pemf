@@ -10,6 +10,7 @@ import { CabinDrawing, type CabinDrawingProps } from "@/components/ui/CabinDrawi
 import { StopLabel } from "@/components/ui/StopLabel";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
@@ -135,6 +136,8 @@ export function SessionProgressCard({
   const styles = useDesignStyles(createStyles);
   const { contentWidth } = useResponsive();
   useKritikDil(); // ACİL DURDUR yazıları (kritikMetin) dil değişince yeniden çizilir
+  const stopPress = useStopPress(onStop);
+  const emergencyPress = useStopPress(onEmergencyStop);
   // Bir kez doğrulanmış veri geldiyse sonraki kesinti uyarıdır: "başlıyor" yalnız ilk ölçümden önce.
   const sawFreshData = useR(false);
   if (!isActive) sawFreshData.current = false;
@@ -262,7 +265,7 @@ export function SessionProgressCard({
           {/* ⚠️ D1.82 · Y47 (sahip): durdurma düğmesi istek sürerken KİLİTLENMEZ. Eskiden `disabled={loading}` idi:
               başlatma ya da durdurma isteği askıdayken (≤ 8 sn) ikinci basış yutuluyordu. `loading` yalnız etikettir;
               ikinci basış yeni bir `/session/stop` gönderir (idempotent). Ortak `Button` çift basışı yuttuğu için burada kullanılmaz. */}
-          <TouchableOpacity style={styles.stop} onPress={onStop}
+          <TouchableOpacity style={styles.stop} {...stopPress}
             accessibilityRole="button" accessibilityState={{ busy: loading }}
             accessibilityLabel={t("seans.kart.durdurEtiketi")}>
             <Square color={colors.text} size={d.control.icon - 3} />
@@ -270,7 +273,7 @@ export function SessionProgressCard({
           </TouchableOpacity>
           {/* ACİL DURDUR asla disabled DEĞİL (panik anında dokunuş yutulmamalı); yalnız durum yazısı değişir. Eni ve boyu eski düğmeden
               küçük olamaz (Y221, Y551). */}
-          <TouchableOpacity ref={acilDurdurRef} style={[styles.emergency, d.phone && styles.emergencyPhone]} onPress={onEmergencyStop}
+          <TouchableOpacity ref={acilDurdurRef} style={[styles.emergency, d.phone && styles.emergencyPhone]} {...emergencyPress}
             accessibilityRole="button" accessibilityState={{ busy: stopping }}
             accessibilityLabel={kritikMetin("guvenlik.acilDurdur.seansKartiEtiketi")}>
             {/* Y222 (sahip): dar ekranda yazı KESİLMEZ ve KISALTILMAZ — satır sınırı yok, sığmazsa iki satıra iner. */}

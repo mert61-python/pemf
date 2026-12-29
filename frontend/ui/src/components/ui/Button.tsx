@@ -19,6 +19,7 @@ import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useFontScaleKey } from "@/hooks/useFontScaleKey";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
 import { colors, motion, radius } from "@/theme/tokens";
 
@@ -42,6 +43,8 @@ export interface ButtonProps {
   loading?: boolean;
   /** Durdurma düğmesi: istek sürerken de basılır, art arda basışların hiçbiri yutulmaz (idempotent STOP). */
   urgent?: boolean;
+  /** Cihazı, seansı ya da bobini durduran düğme: sayfa kendi kendine kayarken de basılır (`useStopPress`). `urgent` olanda zaten açık. */
+  stops?: boolean;
   /** Bir bölümü açıp kapatan düğme: açık mı? */
   expanded?: boolean;
   /** Bulunduğu kabın genişliğini doldurur. */
@@ -65,7 +68,7 @@ export const BUTTON_TEXT_COLOR: Record<ButtonVariant, string> = {
 };
 
 export function Button({
-  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, urgent, expanded, block, grow, edgeColor, testID,
+  label, accessibilityLabel, accessibilityHint, icon, variant = "primary", size = "md", onPress, disabled, disabledReason, loading, urgent, stops, expanded, block, grow, edgeColor, testID,
 }: ButtonProps) {
   const s = useDesignStyles(createStyles);
   // DÜŞÜK fix: çift-tık koruması — tıbbi "Başlat/Uygula/Sil" hızlı çift-dokunuşta iki kez tetiklenmesin.
@@ -116,6 +119,7 @@ export function Button({
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     onPress?.();
   };
+  const press = useStopPress(handlePress, !!(urgent || stops) && !inactive);
 
   const button = (
     <AnimatedPressable
@@ -124,7 +128,7 @@ export function Button({
       accessibilityHint={reason ?? accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading, expanded }}
       disabled={inactive}
-      onPress={handlePress}
+      {...press}
       onPressIn={() => springTo(motion.pressScale)}
       onPressOut={() => springTo(1)}
       testID={testID}

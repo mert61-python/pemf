@@ -29,6 +29,7 @@ import { useModulSuruyor } from "@/services/modules";
 // react-i18next'e (Suspense / hazır-değil) BAĞLANMAZ. Kapı: tools/i18n/tests/test_i18n_crit_K5.py + GlobalEmergencyStop.I18N0.critical.test.tsx.
 import { kritikMetin, useKritikDil } from "@/i18n/critical";
 import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { useStopPress } from "@/hooks/useStopPress";
 import { StopLabel } from "@/components/ui/StopLabel";
 import { TopLayer } from "@/components/ui/TopLayer";
 
@@ -125,10 +126,6 @@ export function GlobalEmergencyStop({
     if (!gorunur) onYukseklik?.(0);
   }, [gorunur, onYukseklik]);
 
-  if (gizle) return null;
-  if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;
-  const menuAlti = genislik !== undefined;
-
   const onPress = async () => {
     // Çift-tık koruması YOK (bilinçli): panik anındaki ikinci dokunuş yutulmamalı. `busy` yalnız
     // görsel geri bildirim içindir, dokunuşu engellemez.
@@ -147,6 +144,11 @@ export function GlobalEmergencyStop({
       else platformAlert(kritikMetin("guvenlik.acilDurdur.teyitsizBaslik"), kritikMetin("guvenlik.acilDurdur.teyitsizGovde"), { guvenlik: true });
     }
   };
+  const stopPress = useStopPress(onPress);
+
+  if (gizle) return null;
+  if (!running && !active && !belirsiz && !teyitsiz && !modulSuruyor) return null;
+  const menuAlti = genislik !== undefined;
 
   // D1.E05: web'de body düzeyine portal + en üst katman (her açık Modal'ın üstünde); native'de yerinde.
   return (
@@ -169,7 +171,7 @@ export function GlobalEmergencyStop({
         <Pressable
           // INC-A-23 (K15): öğretici (A:G8) çubuğu metinle değil bu kararlı kimlikle hedefler — dil / durumdan bağımsız, basılabilir öğede.
           testID="acil-durdur-cubugu"
-          onPress={onPress}
+          {...stopPress}
           style={[styles.btn, compact && styles.btnCompact, menuAlti && styles.btnMenuAlti]}
           accessibilityRole="button"
           accessibilityLabel={kritikMetin("guvenlik.acilDurdur.erisimEtiketi")}

@@ -39,6 +39,7 @@ import { useEndedSessionRecord, wasCompleted, wasCutShort } from "@/hooks/useEnd
 import { useSessionAdoption } from "@/hooks/useSessionAdoption";
 import { useShownSessionTime } from "@/hooks/useShownSessionTime";
 import { useSessionControl, type BobinParametresi } from "@/hooks/useSessionControl";
+import { useStopPress } from "@/hooks/useStopPress";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { useResponsive } from "@/hooks/useResponsive";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
@@ -161,6 +162,7 @@ export function ControlScreen() {
     loading, starting, sessionStopping, stopping, lastError, startSession, stopSession, emergencyStop, durdurmaTeyitsiz,
     dbSessionId, seansNesli, benimse,
   } = useSessionControl();
+  const stopAllPress = useStopPress(emergencyStop);
 
   // Y212 · S-D67.11 (sahip): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te seans YOK → VAR geçişi) kart
   // boştayken BENİMSENİR. Açılıştaki durum `/session/active`ten gelir (geçiş sayılmaz); yerel başlatma / durdurma / ACİL DURDUR
@@ -535,7 +537,7 @@ export function ControlScreen() {
   const seansSuruyorSatiri = (durdurlu: boolean) => (isActive ? (
     <Notice tone={seansBayat && !coilsStopped ? "warn" : "info"} text={suruyorMetni} testID="kontrol-seans-suruyor"
       action={durdurlu ? (
-        <Button variant="dangerOutline" icon={<Square />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
+        <Button variant="dangerOutline" stops icon={<Square />} label={sessionStopping ? t("kontrol.ekran.durduruluyor") : t("kontrol.ekran.seansiDurdur")}
           accessibilityLabel={t("seans.kart.durdurEtiketi")} onPress={() => void stopSession()} testID="kontrol-seans-suruyor-durdur" />
       ) : undefined} />
   ) : null);
@@ -1346,7 +1348,7 @@ export function ControlScreen() {
               {/* ⚠️ D1.82 · Y47 (sahip): durdurma kontrolü HİÇBİR istek sürerken kilitlenmez. Eskiden
                   `disabled={loading}` idi: `/session/start` askıdayken (≤ 8 sn) Durdur basılamıyordu (ölçüldü).
                   Etiket, sessizce yutulan dokunuş yerine geri bildirim verir. */}
-              <Button block variant="dangerOutline" size="lg" icon={<Square />} label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
+              <Button block variant="dangerOutline" stops size="lg" icon={<Square />} label={stopRound ? t("kontrol.ekran.durduruluyor") : t("kontrol.panel.durdur")}
                 onPress={handleStopManual} testID="kontrol-durdur" />
             </View>
           </View>
@@ -1505,7 +1507,7 @@ export function ControlScreen() {
           `running || activeTreatment` iken çizilir ve STM çevrimdışıyken bobin durumu
           BİLİNMEDİĞİ için gizleniyordu. Düğme artık sekme çubuğunun ÜSTÜNDE: hangi sekme
           açık olursa olsun, kaydırmadan erişilir. AŞAĞI TAŞIMA. */}
-      <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} onPress={emergencyStop}
+      <TouchableOpacity ref={tumAcilDurdurRef} style={[sessionStopStyles.button, !canli && sessionStopStyles.idle, YAPISKAN_ACIL_DURDUR]} {...stopAllPress}
         testID="kontrol-acil-durdur-tum"
         accessibilityRole="button"
         accessibilityLabel={kritikMetin("guvenlik.acilDurdur.tumBobinlerEtiketi")}

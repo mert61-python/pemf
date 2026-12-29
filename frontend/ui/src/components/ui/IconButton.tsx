@@ -18,6 +18,7 @@
  */
 import { ReactNode } from "react";
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
+import { useStopPress } from "@/hooks/useStopPress";
 import { touch } from "@/theme/tokens";
 
 export interface IconButtonProps {
@@ -29,6 +30,8 @@ export interface IconButtonProps {
   /** Native ek tampon. Sıkı ızgarada `touch.slopFor(gap)` kullanın. */
   hitSlop?: { top: number; bottom: number; left: number; right: number };
   disabled?: boolean;
+  /** Durdurma düğmesi: sayfa kendi kendine kayarken de basılır (`useStopPress`). */
+  stops?: boolean;
   /** Menü ya da bölüm açan düğme: açık mı? */
   expanded?: boolean;
   accessibilityHint?: string;
@@ -42,13 +45,15 @@ export function IconButton({
   style,
   hitSlop = touch.slop,
   disabled,
+  stops = false,
   expanded,
   accessibilityHint,
   testID,
 }: IconButtonProps) {
+  const press = useStopPress(onPress, stops && !disabled);
   return (
     <Pressable
-      onPress={onPress}
+      {...press}
       disabled={disabled}
       hitSlop={hitSlop}
       accessibilityRole="button"

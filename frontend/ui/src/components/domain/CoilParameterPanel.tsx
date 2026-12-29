@@ -454,10 +454,10 @@ export function CoilParameterPanel({
         />
       )}
       {running ? (
-        <Button variant="dangerOutline" icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={t("kontrol.panel.durdurEtiketi")}
+        <Button variant="dangerOutline" stops icon={<Square />} label={t("kontrol.panel.durdur")} accessibilityLabel={t("kontrol.panel.durdurEtiketi")}
           onPress={() => void sendCommand(false)} />
       ) : (
-        <IconButton label={t("kontrol.panel.durdurEtiketi")} onPress={() => void sendCommand(false)}>
+        <IconButton stops label={t("kontrol.panel.durdurEtiketi")} onPress={() => void sendCommand(false)}>
           <Square color={colors.dangerText} size={d.control.icon} />
         </IconButton>
       )}
