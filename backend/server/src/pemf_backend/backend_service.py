@@ -589,7 +589,35 @@ def _wire_api_server(core: HeadlessCore):
     except Exception:
         logging.getLogger(__name__).exception("ACIL DURDUR mandal kaliciligi kurulamadi")
     api_server._register_event_bus_handlers()
+    _kacirilan_stm_durumunu_oku(core, api_server)
     return api_server
+
+
+def _kacirilan_stm_durumunu_oku(core: HeadlessCore, api_server) -> None:
+    """GK6 YENİ-C11: kart, olay dinleyicileri kaydolmadan bağlandıysa `hardware.stm.connected` ve `hardware.stm.uyum` kaçmıştır → çekirdeğin
+    O ANKİ durumu bir kez okunur. Uyumlu kartta ilk `STM_OK` durumu düzeltiyordu; uyumsuz kart onu hiç göndermez, ekran "cihaz bulunamadı" diyordu.
+
+    Uyum, çekirdeğin durum kilidi ALTINDA yazılır (karar da orada verilir): araya giren yeni karar eskisiyle ezilemez. Yalnız GÖRÜNÜRLÜK —
+    STOP / ACİL DURDUR'a dokunmaz; hata açılışı düşürmez."""
+    kilit = getattr(core, "_stm_state_lock", None)
+    if kilit is None:
+        return
+    try:
+        api_server._stm_cevrimici_iyilestir()
+        from pemf_backend.device import live_state
+        from pemf_backend.device.stm32_id import operator_metni
+
+        with kilit:
+            veri = {
+                "uyumlu": getattr(core, "stm_uyumlu", None),
+                "kod": getattr(core, "stm_uyum_kodu", None),
+                "sebep": getattr(core, "stm_uyumsuzluk_sebebi", ""),
+                "surum": getattr(core, "stm_uyum_surum", ""),
+            }
+            if any(v not in (None, "") for v in veri.values()):
+                live_state.stm_uyum_yaz({**veri, "mesaj": operator_metni(veri["kod"], dil="tr")})
+    except Exception:
+        logging.getLogger(__name__).exception("Acilista kacirilan STM durumu okunamadi")
 
 
 def _start_startup_reconcile(api_server, logger: logging.Logger) -> None:
