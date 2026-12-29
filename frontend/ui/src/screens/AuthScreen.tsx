@@ -228,9 +228,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       label={t("giris.alan.sifre")}
       icon={<Lock />}
       right={
-        <IconButton label={t("giris.alan.sifreGoster")} onPress={() => setShowPw((v) => !v)}>
-          {showPw ? <EyeOff size={s.eye.width} color={colors.textSecondary} /> : <Eye size={s.eye.width} color={colors.textSecondary} />}
-        </IconButton>
+        <View style={s.eyeSlot}>
+          <IconButton label={t("giris.alan.sifreGoster")} onPress={() => setShowPw((v) => !v)}>
+            {showPw ? <EyeOff size={s.eye.width} color={colors.textSecondary} /> : <Eye size={s.eye.width} color={colors.textSecondary} />}
+          </IconButton>
+        </View>
       }
       inputRef={pwRef}
       value={password}
@@ -539,6 +541,8 @@ const createStyles = (d: Design) =>
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
     registerSubmit: { minWidth: d.control.main * 5 },
     registerFootStacked: { gap: d.space.md },
+    // 44 px'lik düğme kutuyu uzatmaz: şifre kutusu yanındakiyle aynı boyda kalır.
+    eyeSlot: { marginVertical: -d.space.xs },
     eye: { width: d.control.icon },
 
     brandPanel: { width: "50%", paddingVertical: d.space.xxl + d.space.lg, paddingHorizontal: d.space.xxl + d.space.xl, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.line },
