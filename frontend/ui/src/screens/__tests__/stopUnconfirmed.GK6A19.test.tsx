@@ -126,6 +126,14 @@ describe.each(SCREENS)("%s", (_name, Screen, runs) => {
     }
   });
 
+  it("KRİTİK SIRA: kart komutu reddedince sunucu ACİL DURDUR yolundan durdurur → o kilit de teyidi bekler", async () => {
+    const u = await open();
+    await show(u, { estopMandali: { aktif: true, zaman: 1000, neden: "stm_komut_reddi" }, ...coils() });
+    expect(states()).toEqual(all("Durduruluyor…"));
+    await show(u, proof(true));
+    expect(states()).toEqual(all("Hazır"));
+  });
+
   it("KRİTİK: önceki durdurma doğrulanamamışken yeniden basılırsa, yeni yanıt beklenirken de 'Doğrulanamadı' kalır", async () => {
     const u = await open();
     await show(u, { ...LATCH, ...coils(), ...proof(false) });
@@ -136,6 +144,7 @@ describe.each(SCREENS)("%s", (_name, Screen, runs) => {
   it.each([
     ["önceki oturumdan kalan kilit", { oncekiOturum: true, neden: "manual" }],
     ["kartın kendi bekçisiyle kurulan kilit", { neden: "stm_watchdog_timeout" }],
+    ["kart kopunca kurulan kilit", { neden: "stm_disconnected" }],
   ])("KARŞIT: %s teyit beklemez, satır 'Durduruluyor…'da takılmaz", async (_n, latch) => {
     const u = await open();
     await show(u, { estopMandali: { aktif: true, zaman: 1000, ...latch }, ...coils() });

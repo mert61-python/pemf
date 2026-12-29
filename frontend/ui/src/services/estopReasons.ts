@@ -18,10 +18,14 @@ export function estopTeyitsizMi(s: Partial<DashboardSnapshot>): boolean {
   return s.estopTeyit?.teyitli === false && s.estopTeyit?.calisiyordu !== false;
 }
 
+/** Kart koptu ya da kendi bekçisiyle durdu: sunucu kilidi seans yokken de kurar ve teyit yayınlamaz (`_y45_mandal_kur`). Kartın komutu
+ *  reddetmesi (`stm_komut_reddi`) bunlardan değildir: ACİL DURDUR yolundan geçer, teyidi gelir. */
+const NO_PROOF_REASONS = ["stm_disconnected", "stm_watchdog_timeout"];
+
 /** H4: sunucu ACİL DURDUR'da kilidi ve sıfırlanmış bobin durumunu hemen, durduğunun teyidini sonra (en çok ~1,75 sn) yayınlar; arada
- *  "duruyor" kanıtsızdır. Önceki oturumdan kalan ve kartın kendi bekçisiyle kurulan kilit (`stm_…`) teyit beklemez. */
+ *  "duruyor" kanıtsızdır. Önceki oturumdan kalan kilit ve `NO_PROOF_REASONS` teyit beklemez. */
 export function awaitingStopProof({ estopMandali: latch, estopTeyit: proof }: Partial<DashboardSnapshot>): boolean {
-  if (!latch?.aktif || latch.oncekiOturum || latch.neden?.startsWith("stm_")) return false;
+  if (!latch?.aktif || latch.oncekiOturum || NO_PROOF_REASONS.includes(latch.neden ?? "")) return false;
   return !proof || (proof.zaman ?? Infinity) < (latch.zaman ?? 0);
 }
 
