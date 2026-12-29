@@ -119,6 +119,7 @@ it("KRİTİK: hayvan sahibinin yüz fotoğrafında da sonuç kartına kayar", as
   mockKip = "pet_owner";
   ozel = (y) => (y === "/ai/vision/landmark" ? [200, { status: "success", detected: true, fgs_score: 1, fgs_band: "yok", confidence: 0.9 }] : undefined);
   await ekraniCiz(s);
+  mockKaydir.mockClear(); // YENİ-B13: Kedim yeni hayvanla açılınca sayfa başa döner; burada fotoğraftan SONRAKİ kayma sayılır
   await fotografSec();
   await s.bosalt(6);
   expect(mockKaydir).toHaveBeenCalledTimes(1);

@@ -15,6 +15,9 @@ export type ScrollArea = {
 
 export type ScrollTo = (target: Olculebilir) => void;
 
+/** Target above everything: the start of the page. It only ever moves the page up. */
+export const PAGE_START: Olculebilir = { measureInWindow: (cb) => cb(0, -Infinity, 0, 0) };
+
 const ScrollToContext = createContext<ScrollTo>(() => {});
 
 export const ScrollToProvider = ScrollToContext.Provider;

@@ -91,6 +91,8 @@ import { ckdBasligi, ctDusukGuvenli, ctOzeti, dereceAdi, fantomBasligi, kanserMi
 import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
+import { PAGE_START, useScrollTo } from "@/context/ScrollToContext";
+import { useTanitimDurumu } from "@/tutorial/tourCard";
 import { useAuth } from "@/context/AuthContext";
 import { useOperator } from "@/context/OperatorContext";
 import { useEntitlement } from "@/context/EntitlementContext";
@@ -418,6 +420,7 @@ export function AiHubScreen() {
   if (!hasAiHub) {
     return (
       <Page>
+        <YeniHayvandaBasaDon hayvan={selectedPatient?.name ? selectedPatient.id || selectedPatient.name : ""} />
         <PatientGate>
           {/* D2.E08: hasta/profil değişince ev sahibi ekranı (FGS + ses kartı + hastalık formu) YENİDEN KURULUR. */}
           <PetOwnerAiScreen key={aiCacheOwnerKey} />
@@ -776,6 +779,21 @@ async function sesiDegerlendir(ses: { webFile: any; uri: string; fileName: strin
  *  hayvan değişince yeniden yüzle başlar. */
 let tanitimKarti: TanitimKarti | null = null;
 const tanitimKartiniYaz = (kart: TanitimKarti | null): void => { tanitimKarti = kart; };
+
+/** Kedim'in en son hangi hayvanla açıldığı ("" = hayvan seçilmemişti). */
+let kedimHayvani = "";
+/** YENİ-B13: kaydırıcı kabuğundur, içerik değişince yerinde kalır → seçicinin ya da kayıt formunun kaydırması yeni açılan bölüme taşınıyordu.
+ *  Yalnız hayvan DEĞİŞİNCE başa döner; aynı hayvanda kullanıcının yeri durur. Tanıtım hayvanı kendisi seçer, hedefine kendisi kaydırır. */
+function YeniHayvandaBasaDon({ hayvan }: { hayvan: string }) {
+  const scrollTo = useScrollTo();
+  const { acik: tanitimAcik } = useTanitimDurumu();
+  useEffect(() => {
+    if (tanitimAcik || kedimHayvani === hayvan) return;
+    kedimHayvani = hayvan;
+    if (hayvan) scrollTo(PAGE_START);
+  }, [hayvan, tanitimAcik, scrollTo]);
+  return null;
+}
 
 /** Kedim: üç soru, ekranda biri açık (tasarım s. 111, 115–117). */
 function PetOwnerAiScreen() {
