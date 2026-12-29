@@ -30,12 +30,12 @@ import { Button } from "@/components/ui/Button";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { ekranEni, Sahne } from "@/context/__tests__/operatorRig";
-import { pass, scrollPage, SETTLE_MS, tapWhileScrolling, touch } from "@/hooks/__tests__/scrollTapRig";
+import { pass, SETTLE_MS, tap, tapWhileScrolling } from "@/hooks/__tests__/scrollTapRig";
 import i18n from "@/i18n";
 
 const byId = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 let s: Sahne;
-beforeAll(() => { jest.useFakeTimers(); }); // saat dosya boyunca tek (son kaydırma anı modülde tutulur)
+beforeAll(() => { jest.useFakeTimers(); });
 afterAll(() => { jest.useRealTimers(); });
 beforeEach(() => {
   jest.clearAllMocks();
@@ -57,9 +57,7 @@ it("kabuğun ACİL DURDUR çubuğu durdurur, bir kez; `click` gelen basış da b
 it("çubuk basıştan sonra gizlense de (sayfanın kendi düğmesi görünür olur) durdurma gider", async () => {
   await draw(<GlobalEmergencyStop />);
   const el = byId("acil-durdur-cubugu");
-  scrollPage();
-  await act(async () => touch(el, "touchstart"));
-  await act(async () => touch(el, "touchend"));
+  await tap(el);
   await s.ciz(<GlobalEmergencyStop gizle />);
   await pass(SETTLE_MS);
   expect(byId("acil-durdur-cubugu")).toBeNull();
@@ -81,16 +79,12 @@ it.each([true, false])("bobin satırının «Durdur»u o bobini durdurur (bobin 
   expect(mockApiPost.mock.calls.map((c) => c[1])).toEqual([expect.objectContaining({ start: false })]);
 });
 
-it("çubuk kayan alanın DIŞINDA: başka bir liste (pencere, iç alan) savrulurken basış yine durdurur", async () => {
-  const list = document.createElement("div");
-  document.body.appendChild(list);
+it("çubuk kayan alanın DIŞINDA: DEMA çerçevesi savrulurken (dışarıya hiçbir kaydırma olayı gelmez) basış yine durdurur", async () => {
+  const frame = document.createElement("iframe");
+  document.body.appendChild(frame);
   await draw(<GlobalEmergencyStop />);
-  const el = byId("acil-durdur-cubugu");
-  expect(list.contains(el)).toBe(false);
-  list.dispatchEvent(new Event("scroll")); // kabarcıklanmaz
-  await act(async () => touch(el, "touchstart"));
-  await act(async () => touch(el, "touchend"));
-  await pass(SETTLE_MS);
+  frame.contentDocument!.dispatchEvent(new Event("scroll"));
+  await tapWhileScrolling(byId("acil-durdur-cubugu"));
   expect(mockEmergencyStop).toHaveBeenCalledTimes(1);
 });
 

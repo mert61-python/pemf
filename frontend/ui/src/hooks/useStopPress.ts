@@ -1,33 +1,46 @@
 // Author: mertaygn, cglrgrkn
 /**
- * HASTA GÜVENLİĞİ: durdurma düğmesinin basışı, sayfa kendi kendine kayarken de yutulmaz.
- * Tarayıcı savrulan sayfaya yapılan ilk dokunuşu "kaymayı durdur" sayar ve `click` üretmez; react-native-web'in `onPress`'i yalnız `click`ten
- * geldiği için o basış durdurmuyordu. Yalnız EKLENEN yol: kıpırdamadan basıp kalkan parmağın `click`i `CLICK_WAIT_MS` içinde gelmediyse ve
- * sayfa o sırada kayıyorduysa eylem bir kez çağrılır. `onPress`'in kendisi değişmez.
+ * HASTA GÜVENLİĞİ: durdurma düğmesine yapılan basış, tarayıcı `click` üretmese de durdurur.
+ * Tarayıcı savrulan sayfaya (iç liste, pencere, DEMA çerçevesi) yapılan ilk dokunuşu "kaymayı durdur" sayar ve `click` üretmez;
+ * react-native-web'in `onPress`'i yalnız `click`ten geldiği için o basış durdurmuyordu. Kural: kıpırdamadan basıp kalkan parmağın `click`i
+ * `CLICK_WAIT_MS` içinde gelmediyse eylem bir kez çağrılır. Kayma aranmaz: çerçevenin kayması dışarıdan görülmez, duran sayfada `click` hep gelir.
  *  · `touchend`de hemen çağrılmaz: düğme «Başlat»a dönerse ardından gelen `click` ona düşerdi. Çağrılan, basıldığı andaki eylemdir.
  *  · Parmak oynadıysa yeni savurmadır, durdurmaz (yapışkan düğme savuran parmağın altına sık düşer).
- *  · `touchstart.cancelable` işaret DEĞİL: React'ın dinleyicileri edilgen, duran sayfada da `false` (Chromium'da ölçüldü). Kaymayı `scroll` söyler.
+ *  · Eylem çağrıldıktan sonra o basışın geç gelen `click`i yutulur; yeni bir dokunuş yutmayı kaldırır, ikinci basış kaybolmaz.
  */
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Platform, type GestureResponderEvent } from "react-native";
 
-const SCROLLING_MS = 150;
 const STILL_PX = 10;
-const CLICK_WAIT_MS = 100;
+const CLICK_WAIT_MS = 300;
+const LATE_CLICK_MS = 1500;
 
-let lastScroll = -Infinity;
-const noteScroll = () => { lastScroll = performance.now(); };
+interface Spot { x: number; y: number }
+const moved = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y) > STILL_PX;
+const spotOf = ({ clientX: x, clientY: y }: { clientX: number; clientY: number }): Spot => ({ x, y });
+const fingerSpot = (e: GestureResponderEvent) => spotOf((e.nativeEvent as unknown as TouchEvent).changedTouches[0]);
 
-const point = (e: GestureResponderEvent) => (e.nativeEvent as unknown as TouchEvent).changedTouches[0];
+/** Belge düzeyinde: o sırada düğmenin yerine «Başlat» gelmiş olabilir. */
+function swallowLateClick(at: Spot): void {
+  const onClick = (e: MouseEvent) => {
+    if (moved(at, spotOf(e))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    off();
+  };
+  const off = () => {
+    clearTimeout(timer);
+    document.removeEventListener("click", onClick, true);
+    document.removeEventListener("touchstart", off, true);
+  };
+  const timer = setTimeout(off, LATE_CLICK_MS);
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("touchstart", off, true);
+}
 
 export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unknown, enabled = true) {
-  const finger = useRef<{ x: number; y: number; at: number; stop: () => void } | null>(null);
+  const finger = useRef<{ at: Spot; stop: () => void } | null>(null);
   const waiting = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => {
-    // Aynı işlev ikinci kez eklenmez: sayfada tek dinleyici. Yakalama evresi: iç kaydırma alanlarının olayı kabarcıklanmaz.
-    if (Platform.OS === "web") globalThis.document?.addEventListener("scroll", noteScroll, { capture: true, passive: true });
-  }, []);
-
   if (Platform.OS !== "web" || !enabled) return { onPress };
 
   const settle = () => {
@@ -35,8 +48,7 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
     waiting.current = undefined;
   };
   const dropIfMoved = (e: GestureResponderEvent) => {
-    const f = finger.current;
-    if (f && Math.hypot(point(e).clientX - f.x, point(e).clientY - f.y) > STILL_PX) finger.current = null;
+    if (finger.current && moved(finger.current.at, fingerSpot(e))) finger.current = null;
   };
   return {
     onPress: (...args: A) => {
@@ -44,9 +56,8 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
       return onPress(...args);
     },
     onTouchStart: (e: GestureResponderEvent) => {
-      const { clientX: x, clientY: y } = point(e);
       const alone = e.nativeEvent.touches.length === 1;
-      finger.current = alone ? { x, y, at: performance.now(), stop: () => void (onPress as () => unknown)() } : null;
+      finger.current = alone ? { at: fingerSpot(e), stop: () => void (onPress as () => unknown)() } : null;
     },
     onTouchMove: dropIfMoved,
     onTouchEnd: (e: GestureResponderEvent) => {
@@ -57,7 +68,8 @@ export function useStopPress<A extends unknown[]>(onPress: (...args: A) => unkno
       // Bekleyen varken ikinci basış süreyi uzatmaz. Düğme ekrandan kalksa da zamanlayıcı silinmez: basış yapılmıştı.
       waiting.current ??= setTimeout(() => {
         waiting.current = undefined;
-        if (lastScroll >= f.at - SCROLLING_MS) f.stop(); // yüklü sayfada kaydırma olayı dokunuştan sonra da işlenebilir
+        swallowLateClick(f.at);
+        f.stop();
       }, CLICK_WAIT_MS);
     },
     onTouchCancel: () => { finger.current = null; },

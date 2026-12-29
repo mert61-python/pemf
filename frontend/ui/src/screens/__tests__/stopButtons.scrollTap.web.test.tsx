@@ -56,7 +56,7 @@ const byId = (id: string) => {
 };
 
 let s: Sahne;
-beforeAll(() => { jest.useFakeTimers(); }); // saat dosya boyunca tek (son kaydırma anı modülde tutulur)
+beforeAll(() => { jest.useFakeTimers(); });
 afterAll(() => { jest.useRealTimers(); });
 beforeEach(() => {
   running = { is_active: false };

@@ -13,138 +13,149 @@ import React, { act } from "react";
 import { Pressable, TouchableOpacity } from "react-native";
 import { Sahne } from "@/context/__tests__/operatorRig";
 import { useStopPress } from "@/hooks/useStopPress";
-import { pass, scrollPage, SETTLE_MS, tapWhileScrolling, touch } from "./scrollTapRig";
+import { click, CLICK_WAIT_MS, pass, SETTLE_MS, tap, tapWhileScrolling, touch } from "./scrollTapRig";
 
 const stop = jest.fn();
-function Stop({ onPress = stop, enabled, kind: Kind = Pressable }: { onPress?: (...a: unknown[]) => void; enabled?: boolean; kind?: typeof Pressable | typeof TouchableOpacity }) {
-  return <Kind {...useStopPress(onPress, enabled)} accessibilityLabel="dur" />;
+type Kind = typeof Pressable | typeof TouchableOpacity;
+function Stop({ onPress = stop, enabled, kind: K = Pressable }: { onPress?: (...a: unknown[]) => void; enabled?: boolean; kind?: Kind }) {
+  return <K {...useStopPress(onPress, enabled)} accessibilityLabel="dur" />;
 }
 
 let s: Sahne;
-beforeAll(() => { jest.useFakeTimers(); }); // saat dosya boyunca tek: sıfırlanırsa önceki testin kaydırması "gelecekte" kalır
-afterAll(() => { jest.useRealTimers(); });
 beforeEach(() => {
+  jest.useFakeTimers();
   stop.mockClear();
   s = new Sahne();
 });
-afterEach(() => s.sok());
-const draw = async (el = <Stop />) => { await s.ciz(el); await pass(SETTLE_MS); return s.etiket("dur"); };
-const down = (el: Element, x?: number, y?: number, fingers?: number) => act(async () => touch(el, "touchstart", x, y, fingers));
-const up = (el: Element, x?: number, y?: number) => act(async () => touch(el, "touchend", x, y));
+afterEach(async () => {
+  await s.sok();
+  jest.useRealTimers();
+});
+const draw = async (el = <Stop />) => { await s.ciz(el); return s.etiket("dur"); };
 
-it.each([["Pressable", Pressable], ["TouchableOpacity", TouchableOpacity]] as const)("kayarken yutulan basış durdurur, bir kez (%s)", async (_ad, kind) => {
-  const el = await draw(<Stop kind={kind} />);
-  await tapWhileScrolling(el);
+it.each([["Pressable", Pressable], ["TouchableOpacity", TouchableOpacity]] as const)("`click`i yutulan basış durdurur, bir kez (%s)", async (_ad, kind) => {
+  await tapWhileScrolling(await draw(<Stop kind={kind} />));
   expect(stop).toHaveBeenCalledTimes(1);
 });
 
-it("`touchend`de hemen değil, `click`in gelmediği anlaşılınca (100 ms) durdurur", async () => {
-  const el = await draw();
-  scrollPage();
-  await down(el);
-  await up(el);
-  await pass(99);
+it("`touchend`de hemen değil, `click`in gelmediği anlaşılınca (300 ms) durdurur", async () => {
+  await tap(await draw());
+  await pass(CLICK_WAIT_MS - 1);
   expect(stop).not.toHaveBeenCalled();
   await pass(1);
   expect(stop).toHaveBeenCalledTimes(1);
 });
 
-it("kayarken basışın `click`i geldiyse yine tek çağrı, olay aynen geçer", async () => {
+it.each([1, 200, 299])("`click` geldiyse (%s ms sonra) tek çağrı, olay aynen geçer", async (ms) => {
   const el = await draw();
-  scrollPage();
-  await down(el);
-  await up(el);
-  await act(async () => el.click());
+  await tap(el);
+  await pass(ms);
+  await click(el);
   expect(stop).toHaveBeenCalledTimes(1);
   expect(stop.mock.calls[0][0]).toMatchObject({ type: "click" });
   await pass(SETTLE_MS);
   expect(stop).toHaveBeenCalledTimes(1);
 });
 
+describe("ek yol çalıştıktan sonra gelen `click`", () => {
+  it("o basışınsa (400 ms) ikinci kez durdurmaz; yalnız bir `click` yutulur", async () => {
+    const el = await draw();
+    await tap(el);
+    await pass(400);
+    expect(stop).toHaveBeenCalledTimes(1);
+    await click(el, 103, 98);
+    expect(stop).toHaveBeenCalledTimes(1);
+    await click(el);
+    expect(stop).toHaveBeenCalledTimes(2);
+  });
+
+  it("aynı yere gelen «Başlat»ı da çalıştırmaz", async () => {
+    const start = jest.fn();
+    await tap(await draw());
+    await pass(400);
+    await s.ciz(<TouchableOpacity onPress={start} accessibilityLabel="basla" />);
+    await click(s.etiket("basla"));
+    expect(start).not.toHaveBeenCalled();
+    await click(s.etiket("basla"));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it("yeni dokunuş yutmayı kaldırır: ikinci gerçek basış kaybolmaz", async () => {
+    const el = await draw();
+    await tap(el);
+    await pass(CLICK_WAIT_MS);
+    await tap(el);
+    await click(el);
+    expect(stop).toHaveBeenCalledTimes(2);
+    await pass(SETTLE_MS);
+    expect(stop).toHaveBeenCalledTimes(2);
+  });
+
+  it("başka yerdeki tıklamaya ve 1,5 sn sonrasına karışmaz", async () => {
+    const el = await draw();
+    await tap(el);
+    await pass(CLICK_WAIT_MS);
+    await click(el, 100, 111);
+    expect(stop).toHaveBeenCalledTimes(2);
+    await pass(1499);
+    await click(el, 100, 111);
+    expect(stop).toHaveBeenCalledTimes(3);
+    await pass(1);
+    await click(el);
+    expect(stop).toHaveBeenCalledTimes(4);
+  });
+});
+
 it("parmak oynadıysa (yeni savurma) durdurmaz: yolda ya da kalkarken 10 px'i aşan basış, geri gelse de", async () => {
   const el = await draw();
-  scrollPage();
-  await down(el, 100, 100);
+  await act(async () => touch(el, "touchstart", 100, 100));
   await act(async () => touch(el, "touchmove", 100, 111));
   await act(async () => touch(el, "touchmove", 100, 100));
-  await up(el, 100, 100);
+  await act(async () => touch(el, "touchend", 100, 100));
   await pass(SETTLE_MS);
-  scrollPage();
-  await down(el, 100, 100);
-  await up(el, 100, 111); // tarayıcı küçük oynamayı `touchmove` ile bildirmeyebilir
+  await act(async () => touch(el, "touchstart", 100, 100));
+  await act(async () => touch(el, "touchend", 100, 111)); // tarayıcı küçük oynamayı `touchmove` ile bildirmeyebilir
   await pass(SETTLE_MS);
   expect(stop).not.toHaveBeenCalled();
 });
 
 it("parmak 10 px'e kadar oynadıysa basıştır", async () => {
   const el = await draw();
-  scrollPage();
-  await down(el, 100, 100);
+  await act(async () => touch(el, "touchstart", 100, 100));
   await act(async () => touch(el, "touchmove", 106, 108));
-  await up(el, 106, 108);
+  await act(async () => touch(el, "touchend", 106, 108));
   await pass(SETTLE_MS);
   expect(stop).toHaveBeenCalledTimes(1);
 });
 
-it("kayma yoksa eskisi gibi: yalnız `click` durdurur", async () => {
+it("dokunuş olmadan gelen `click` (fare, klavye) eskisi gibi hemen durdurur", async () => {
   const el = await draw();
-  await down(el);
-  await up(el);
+  await click(el);
+  await click(el);
+  expect(stop).toHaveBeenCalledTimes(2);
   await pass(SETTLE_MS);
-  expect(stop).not.toHaveBeenCalled();
-  await act(async () => el.click());
-  expect(stop).toHaveBeenCalledTimes(1);
-});
-
-it("son kaydırmadan 150 ms geçtiyse sayfa duruyordur, geçmediyse kayıyordur", async () => {
-  const el = await draw();
-  scrollPage();
-  await pass(151);
-  await down(el);
-  await up(el);
-  await pass(SETTLE_MS);
-  expect(stop).not.toHaveBeenCalled();
-  scrollPage();
-  await pass(150);
-  await down(el);
-  await up(el);
-  await pass(SETTLE_MS);
-  expect(stop).toHaveBeenCalledTimes(1);
-});
-
-it("yüklü sayfada kaydırma olayı dokunuştan SONRA işlenirse de basış yutulmaz", async () => {
-  const el = await draw();
-  await down(el);
-  scrollPage();
-  await up(el);
-  await pass(SETTLE_MS);
-  expect(stop).toHaveBeenCalledTimes(1);
+  expect(stop).toHaveBeenCalledTimes(2);
 });
 
 it("iki parmak (yakınlaştırma) ve iptal edilen dokunuş durdurmaz", async () => {
   const el = await draw();
-  scrollPage();
-  await down(el);
-  await down(el, 100, 100, 2);
-  await up(el);
+  await act(async () => touch(el, "touchstart"));
+  await act(async () => touch(el, "touchstart", 100, 100, 2));
+  await act(async () => touch(el, "touchend"));
   await pass(SETTLE_MS);
-  scrollPage();
-  await down(el);
+  await act(async () => touch(el, "touchstart"));
   await act(async () => touch(el, "touchcancel"));
-  await up(el);
+  await act(async () => touch(el, "touchend"));
   await pass(SETTLE_MS);
   expect(stop).not.toHaveBeenCalled();
 });
 
 it("art arda iki yutulan basış ilkinin süresinde durdurur (ikincisi geciktirmez)", async () => {
   const el = await draw();
-  scrollPage();
-  await down(el);
-  await up(el);
-  await pass(60);
-  await down(el);
-  await up(el);
-  await pass(40);
+  await tap(el);
+  await pass(100);
+  await tap(el);
+  await pass(140);
   expect(stop).toHaveBeenCalledTimes(1);
   await pass(SETTLE_MS);
   expect(stop).toHaveBeenCalledTimes(1);
@@ -152,10 +163,7 @@ it("art arda iki yutulan basış ilkinin süresinde durdurur (ikincisi geciktirm
 
 it("basıldığı andaki eylem çağrılır: düğme o arada «Başlat»a dönerse seans başlamaz", async () => {
   const start = jest.fn();
-  const el = await draw();
-  scrollPage();
-  await down(el);
-  await up(el);
+  await tap(await draw());
   await s.ciz(<Stop onPress={start} enabled={false} />);
   await pass(SETTLE_MS);
   expect(stop).toHaveBeenCalledTimes(1);
@@ -163,10 +171,7 @@ it("basıldığı andaki eylem çağrılır: düğme o arada «Başlat»a döner
 });
 
 it("düğme basıştan hemen sonra ekrandan kalksa da durdurma gider", async () => {
-  const el = await draw();
-  scrollPage();
-  await down(el);
-  await up(el);
+  await tap(await draw());
   await s.ciz(<></>);
   await pass(SETTLE_MS);
   expect(stop).toHaveBeenCalledTimes(1);
@@ -176,6 +181,6 @@ it("durdurma olmayan düğmede (kapalı) ek yol yoktur", async () => {
   const el = await draw(<Stop enabled={false} />);
   await tapWhileScrolling(el);
   expect(stop).not.toHaveBeenCalled();
-  await act(async () => el.click());
+  await click(el);
   expect(stop).toHaveBeenCalledTimes(1);
 });
