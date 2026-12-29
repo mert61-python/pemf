@@ -1517,7 +1517,8 @@ class PDFReportGenerator:
             ]
             table_data.append(row)
 
-        history_table = _tablo(table_data, colWidths=[2.5 * cm, 1.5 * cm, 2 * cm, 2 * cm, 2 * cm, 3 * cm])
+        # Tarih · Süre · Mod · Frekans · Hedef: iki dilde en uzun değer çizgiyi aşmaz (AI Pro modu en uzunu); toplam sayfa genişliği.
+        history_table = _tablo(table_data, colWidths=[1.85 * cm, 2.4 * cm, 6.05 * cm, 2.5 * cm, 3.7 * cm])
         history_table.setStyle(
             TableStyle(
                 [
