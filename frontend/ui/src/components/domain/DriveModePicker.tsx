@@ -35,6 +35,7 @@ import { Lock } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Panel";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { screenJustChanged } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import type { CoilStatus } from "@/types/domain";
@@ -167,6 +168,7 @@ export function DriveModePicker({
 
   const cevir = useCallback(
     (idx: number) => {
+      if (screenJustChanged()) return; // hasta listesinden seçime çift basış, liste kapanınca buraya düşer (2.4.5)
       const yeni = istek.slice();
       yeni[idx] = !yeni[idx];
       void gonder(yeni);
@@ -176,6 +178,7 @@ export function DriveModePicker({
 
   const hepsi = useCallback(
     (unipolar: boolean) => {
+      if (screenJustChanged()) return;
       // Yeteneksiz bobin DAİMA unipolar kalır — "Hepsi Bipolar" onları da çevirir gibi
       // görünmesin diye istek dizisinde bile true bırakılır.
       void gonder(stmCoils.map((c) => (bipolarYetenek(c) ? unipolar : true)));
