@@ -2,7 +2,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View, Platform } from "react-native";
 import {
-  Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, Languages, Link2, LogOut, PawPrint, Pencil,
+  Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, KeyRound, Languages, Link2, LogOut, PawPrint, Pencil,
   RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, Wifi, Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
@@ -39,6 +39,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/cloudSignup";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { AboutPanel } from "@/components/domain/AboutPanel";
+import { ChangePasswordDialog } from "@/components/domain/ChangePasswordDialog";
 import { LangCard } from "@/components/domain/LangCard";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
 import { PairingCodeRenewButton } from "@/components/domain/PairingCodeRenewButton";
@@ -388,6 +389,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   const [editP, setEditP] = useState(false);
   useAcikForm(editP); // DA-34: yarım profil formu tanıtımla sorulmadan silinmez
   const [savingP, setSavingP] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [pForm, setPForm] = useState({
     first_name: "", last_name: "", title: "", phone: "",
     clinic_name: "", clinic_phone: "", city: "", district: "", address: "",
@@ -818,6 +820,16 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <InfoLine text={t("ayarlar.hesap.epostaAciklama")} />
         </Panel>
       )}
+
+      {!editP && session?.email ? (
+        <Panel title={t("hesap.sifre.bolum")} flush>
+          <List>
+            <ListRow title={t("hesap.sifre.baslik")} subtitle={t("hesap.sifre.satirAciklama")} icon={<KeyRound />} chevron onPress={() => setPasswordOpen(true)}
+              accessibilityLabel={t("hesap.sifre.baslik")} testID="ayar-sifre-degistir" />
+          </List>
+          {passwordOpen ? <ChangePasswordDialog email={session.email} onClose={() => setPasswordOpen(false)} /> : null}
+        </Panel>
+      ) : null}
 
       {/* DA-57 (S-e4): ev sahibinde "Cihaz bağlantısı" bölümü yok (UX-057) → bağlıyken başka cihaza geçiş yolu tek satır; iş kabuktaki eşleştirme
           rehberinde (şerit yalnız kopukken / eşleşmemişken görünür). Cihazın KENDİ ekranı kendine bağlıdır → satır yok. */}

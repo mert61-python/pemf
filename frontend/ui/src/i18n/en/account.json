@@ -75,6 +75,27 @@
     "yeniPinYer": "New 6-digit PIN",
     "zatenKayitli": "This email is already registered on this device. To change the PIN, enter your current PIN."
   },
+  "sifre": {
+    "baslik": "Change password",
+    "bolum": "Password and account",
+    "degisti": "Your password has been changed. Sign in on your other devices with the new password.",
+    "degistir": "Change password",
+    "digerCihazlar": "After the change you stay signed in on this device. On your phone, other computers and the website you will be signed out shortly; sign in there with the new password.",
+    "gizle": "Hide passwords",
+    "goster": "Show passwords",
+    "hata": {
+      "ayniSifre": "The new password is the same as the current one. Enter a different password.",
+      "belirsiz": "No response from the server; your password may have changed. Next time you sign in, try the new password first, then the old one.",
+      "degismedi": "The password could not be changed; your old password still works. Try again in a moment.",
+      "mevcutHatali": "The current password is wrong. If you do not remember it, sign out and use \"Forgot password?\" on the sign-in screen.",
+      "mevcutYaz": "Enter your current password.",
+      "zayif": "This password is easy to guess. Enter a longer, different password."
+    },
+    "mevcut": "Current password",
+    "satirAciklama": "You will be asked for your current password. Internet is required.",
+    "yeni": "New password",
+    "yeniTekrar": "Repeat new password"
+  },
   "terim": {
     "arastirmaci": {
       "baslik": "Researcher",

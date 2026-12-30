@@ -84,6 +84,7 @@
   "pencere": {
     "abonelikAciklama": "Your subscription is attached to this account (the same as on mobile and desktop).",
     "formdaKal": "Never mind, stay on the form",
+    "hesapAciklama": "The same account works on your computer, your phone and this website.",
     "hesapTuru": "Account type",
     "indirmeAciklama": "A free account is enough to download — no card details are required. The download starts on its own once you sign in.",
     "kapatmaSorusu": "The information you entered will be lost. Close the window?",
@@ -103,6 +104,11 @@
       "aciklama": "In the sign-in window, enter your email and press the \"Forgot password\" link; we will send you a link to set a new password. If the window closed, you can reopen it with the button below."
     }
   },
+  "sayfa": {
+    "girisGerekli": "Sign in to change your password.",
+    "girisli": "Signed in as {{eposta}}",
+    "menu": "Password and account"
+  },
   "sifirla": {
     "anaSayfaBaglanti": "open the sign-in window from the home page and",
     "baslik": "Set a new password",
@@ -115,6 +121,20 @@
     "tekrarlayin": "repeat the “Forgot password” step.",
     "yeniSifre": "New password",
     "yeniSifreTekrar": "New password (again)"
+  },
+  "sifre": {
+    "baslik": "Change password",
+    "degisti": "Your password has been changed. Sign in on your other devices with the new password.",
+    "digerCihazlar": "After the change you stay signed in on this browser. In the desktop program and on your phone you will be signed out shortly; sign in there with the new password.",
+    "goster": "Show passwords",
+    "hata": {
+      "belirsiz": "No response from the server; your password may have changed. Next time you sign in, try the new password first, then the old one.",
+      "degismedi": "The password could not be changed; your old password still works. Try again in a moment.",
+      "mevcutHatali": "The current password is wrong. If you do not remember it, sign out and use \"Forgot password\" in the sign-in window.",
+      "mevcutYaz": "Enter your current password.",
+      "zayif": "This password is easy to guess. Enter a longer, different password."
+    },
+    "mevcut": "Current password"
   },
   "sifreKurali": "At least 8 characters; must include an uppercase letter, a lowercase letter and a number.",
   "sifremiUnuttum": "Forgot password",

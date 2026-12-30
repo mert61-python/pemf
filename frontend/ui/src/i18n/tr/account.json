@@ -75,6 +75,27 @@
     "yeniPinYer": "Yeni 6 haneli PIN",
     "zatenKayitli": "Bu e-posta bu cihazda zaten kayıtlı. PIN'i değiştirmek için mevcut PIN'inizi girin."
   },
+  "sifre": {
+    "baslik": "Şifreyi değiştir",
+    "bolum": "Şifre ve hesap",
+    "degisti": "Şifreniz değişti. Öteki cihazlarda yeni şifreyle giriş yapın.",
+    "degistir": "Şifreyi değiştir",
+    "digerCihazlar": "Şifre değişince bu cihazda oturumunuz açık kalır. Telefon, başka bilgisayar ve sitede kısa süre içinde kapanır; oralarda yeni şifreyle giriş yaparsınız.",
+    "gizle": "Şifreleri gizle",
+    "goster": "Şifreleri göster",
+    "hata": {
+      "ayniSifre": "Yeni şifre mevcut şifreyle aynı. Farklı bir şifre yazın.",
+      "belirsiz": "Sunucudan yanıt gelmedi, şifreniz değişmiş olabilir. Sonraki girişte önce yeni şifrenizi, olmazsa eskisini deneyin.",
+      "degismedi": "Şifre değiştirilemedi, eski şifreniz geçerli. Biraz sonra yeniden deneyin.",
+      "mevcutHatali": "Mevcut şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş ekranında \"Şifremi unuttum?\" ile yenileyin.",
+      "mevcutYaz": "Mevcut şifrenizi yazın.",
+      "zayif": "Bu şifre kolay tahmin edilir. Daha uzun ve farklı bir şifre yazın."
+    },
+    "mevcut": "Mevcut şifre",
+    "satirAciklama": "Mevcut şifreniz sorulur, internet gerekir.",
+    "yeni": "Yeni şifre",
+    "yeniTekrar": "Yeni şifre tekrar"
+  },
   "terim": {
     "arastirmaci": {
       "baslik": "Araştırmacı",

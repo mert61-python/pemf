@@ -63,7 +63,7 @@ describe('sayfa başına açıklama', () => {
   const cevir = (k: Record<string, string>): Cevir => (a, o) => k[a].replace(/\{\{(\w+)\}\}/g, (_, n: string) => String(o?.[n]))
   it('asıl sayfaların hepsi FARKLI cümle; iki dilde de 60–200 harf', () => {
     for (const k of [TR, EN]) {
-      const c = ['/', '/features', '/pricing', '/download', '/support', '/odeme', '/giris', '/kayit', '/sifre-sifirla', '/kvkk', '/gizlilik'].map((y) => sayfaAciklamasi(y, cevir(k), yasal))
+      const c = ['/', '/features', '/pricing', '/download', '/support', '/odeme', '/giris', '/kayit', '/sifre-sifirla', '/hesap', '/kvkk', '/gizlilik'].map((y) => sayfaAciklamasi(y, cevir(k), yasal))
       expect(new Set(c).size).toBe(c.length)
       for (const s of c.slice(0, 5)) expect(s.length, s).toBeGreaterThan(60)
       for (const s of c) expect(s.length, s).toBeLessThanOrEqual(200)

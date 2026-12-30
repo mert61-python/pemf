@@ -6,10 +6,11 @@
 import { type RefObject, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Check, Circle, CircleCheck, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
+import { ArrowLeft, Check, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { LangPicker } from "@/components/domain/LangPicker";
+import { PasswordRules } from "@/components/domain/PasswordRules";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CABIN_VIEW } from "@/components/ui/cabinPaths";
@@ -22,7 +23,7 @@ import { TextField, type TextFieldProps } from "@/components/ui/TextField";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
-import { isEmailValid, isPasswordValid, isResearchEmail, passwordChecks } from "@/services/authApi";
+import { isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
@@ -101,7 +102,6 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
 
   const isRegister = mode === "register";
   const isReset = mode === "reset";
-  const checks = passwordChecks(password);
   const confirmOk = !isRegister || (confirm.length > 0 && confirm === password);
 
   /** Eksik ya da yanlış kutular; sıra ekrandaki sıradır. Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7)). */
@@ -353,12 +353,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
               {confirm.length > 0 && !confirmOk ? <Text style={s.fieldError} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text> : null}
             </View>
           </View>
-          <View style={s.row}>
-            <Rule ok={checks.length} label={t("giris.kural.enAz8")} />
-            <Rule ok={checks.lower} label={t("giris.kural.kucukHarf")} />
-            <Rule ok={checks.upper} label={t("giris.kural.buyukHarf")} />
-            <Rule ok={checks.digit} label={t("giris.kural.rakam")} />
-          </View>
+          <PasswordRules password={password} />
         </View>
         <View style={[s.section, twoColumns ? [s.half, s.sectionRight] : s.sectionBelow]}>
           <Text style={s.sectionTitle} accessibilityRole="header">{academic ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
@@ -481,17 +476,6 @@ function Brand() {
   );
 }
 
-function Rule({ ok, label }: { ok: boolean; label: string }) {
-  const s = useDesignStyles(createStyles);
-  const Icon = ok ? CircleCheck : Circle;
-  return (
-    <View style={s.rule}>
-      <Icon size={s.ruleIcon.width} color={ok ? colors.good : colors.textSecondary} />
-      <Text style={[s.ruleText, ok && s.ruleTextOk]}>{label}</Text>
-    </View>
-  );
-}
-
 const createStyles = (d: Design) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
@@ -539,11 +523,6 @@ const createStyles = (d: Design) =>
     phoneNumber: d.phone ? { flexBasis: "100%" } : {},
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
-    // İkişer ikişer (tasarım s. 130); sığmayan ad ikinci satıra iner.
-    rule: { flexGrow: 1, flexShrink: 1, flexBasis: "40%", minWidth: d.space.xxl * 4, flexDirection: "row", alignItems: "center", gap: d.space.sm },
-    ruleIcon: { width: d.type.body + 2 },
-    ruleText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
-    ruleTextOk: { color: colors.good },
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
     registerSubmit: { minWidth: d.control.main * 5 },
     registerFootStacked: { gap: d.space.md },

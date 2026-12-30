@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 /** Modalın hangi akış için açıldığı — yalnız alt başlık metnini değiştirir.
  *  Opsiyonel: mevcut `requireAuth(cb)` çağrıları (ödeme, hesap düğmesi) aynen çalışır. */
-export type AuthReason = 'checkout' | 'download'
+export type AuthReason = 'checkout' | 'download' | 'account'
 
 /** Modalın açılış sekmesi. Masaüstü uygulaması "Hesap oluştur"dan `/register`a yönlendirir;
  *  o sayfa modalı doğrudan KAYIT sekmesinde açar (2026-09-07 saha bildirimi: bu yol 404'tü). */
@@ -243,7 +243,9 @@ function AuthModal({ ready, reason, initialMode = 'login', onClose }: { ready: b
             <p className="mt-2 text-base leading-snug text-muted">
               {reason === 'download'
                 ? t('hesap.pencere.indirmeAciklama')
-                : t('hesap.pencere.abonelikAciklama')}
+                : reason === 'account'
+                  ? t('hesap.pencere.hesapAciklama')
+                  : t('hesap.pencere.abonelikAciklama')}
             </p>
           </div>
           <button onClick={requestClose} className="-mt-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted hover:text-fg" aria-label={t('hesap.kapat')}>

@@ -416,6 +416,9 @@ vi.mock('../../context/AuthModal', () => ({
   useAuthModal: () => ({ requireAuth: durum.requireAuth }),
   AuthModalProvider: ({ children }: { children: unknown }) => children,
 }))
+vi.mock('react-router-dom', () => ({
+  Link: ({ to, children, onClick }: { to: string; children: unknown; onClick?: () => void }) => React.createElement('a', { href: to, onClick }, children as React.ReactNode),
+}))
 vi.mock('../../lib/supabase', () => ({
   supabaseReady: true,
   supabase: { auth: { getSession: async () => ({ data: { session: durum.belirtec ? { access_token: durum.belirtec } : null } }) } },
@@ -590,6 +593,19 @@ describe('KP-3 · AccountButton — menü', () => {
     await c.bosalt()
     expect(menu()).toHaveLength(0)
     expect(belge.dinleyici.get('keydown')?.size ?? 0).toBe(0)
+  })
+
+  it('"Şifre ve hesap" /hesap sayfasına gider; menü ve telefon çekmecesi kapanır (#39)', async () => {
+    await ac()
+    const link = tek(c.agac, (d) => d.tip === 'a', 'hesap bağlantısı')
+    expect([link.props.href, metin(link)]).toEqual(['/hesap', t('hesap.sayfa.menu')])
+    await c.tikla(link)
+    expect(menu()).toHaveLength(0)
+    expect(gezindi).toHaveBeenCalledTimes(1)
+    await ciz({ onNavigate: undefined })
+    await ac()
+    await c.tikla(tek(c.agac, (d) => d.tip === 'a', 'hesap bağlantısı'))
+    expect(menu()).toHaveLength(0)
   })
 
   it('"Çıkış yap" menüyü kapatır ve oturumu kapatır', async () => {
