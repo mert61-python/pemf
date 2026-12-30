@@ -138,10 +138,11 @@ def test_KRITIK_Y809_paket_imaji_DOGRULANAMAZSA_karta_YAZILMAZ_internet_beklenir
 
 def test_KRITIK_Y809_imaj_ag_yalitimi_KAPALIYKEN_indirilmez(o):
     (o.dizin / "firmware-images" / "kart.bin").unlink()
-    o.internet = True
     o.mp.setenv("PEMF_FW_MANIFEST_AG", "0")
+    istek = []
+    o.mp.setattr(o.um, "_pinli_ac", lambda url, *a, **k: istek.append(url))
     d = _ac(o)
-    assert o.d.manifest_istek == 0 and o.d.ikili_istek == 0, "PEMF_FW_MANIFEST_AG=0 iken imaj için ağa çıkıldı"
+    assert istek == [], f"PEMF_FW_MANIFEST_AG=0 iken ağa çıkıldı: {istek}"
     assert o.kart.yazilan == [] and o.fm.INDIRME_HATASI in d["hata"]
 
 
@@ -274,6 +275,21 @@ def test_KRITIK_Y809_karar_verilirken_KART_DEGISIRSE_yazilmaz(o):
         firmware_surum="2.3", stm_bagli=True, banner_kaynagi=o.banner(), kart_degisti=lambda: False
     )
     assert d["uygulandi"] is True
+
+
+def test_KRITIK_Y809_kart_SECILDIKTEN_sonra_degisirse_yeni_karta_DOKUNULMAZ(o):
+    """Yazma, kararı verilen kartın ST-Link'ine sabitlenir: arada takılan başka kart onun imajını almaz."""
+    gercek = o.fm._kart_durumu_yaz
+
+    def _yaz(durum, *a, **k):
+        if durum == o.fm.KD_GUNCELLENIYOR:
+            _sn(o, BASKA_SN)
+        return gercek(durum, *a, **k)
+
+    o.mp.setattr(o.fm, "_kart_durumu_yaz", _yaz)
+    d = _ac(o)
+    assert o.kart.yazilan == [] and d["uygulandi"] is False, f"kararı verilmemiş karta yazıldı: {d}"
+    assert f"[{o.sy.STLINK_SECILEMEDI}]" in d["hata"], d
 
 
 def test_KRITIK_Y80_ayni_imaj_KART_BASINA_bir_kez(o):
@@ -467,6 +483,15 @@ def test_KRITIK_Y809_ozeti_TUTMAYAN_indirme_BASARISIZ_internet_beklemez(o):
     (o.dizin / "firmware-images" / "kart.bin").unlink()
     _ac(o)
     assert o.ekran() == _ekran("basarisiz", "destek") and o.kart.yazilan == []
+
+
+def test_KRITIK_Y809_ekrana_yalniz_SOZLESMEDEKI_durum_ve_eylem_gider(o):
+    """Arayüz makine değerine göre dallanır: tanınmayan değer ekrana ham gitmez, denetimin bütün değerleri sözleşmededir."""
+    o.ls.kart_guncelleme_yaz({"durum": "uydurma", "eylem": "uydurma", "kartSurum": None})
+    assert o.ekran() == _ekran(None, "yok", kart="", hedef="")
+    degerler = {ad: getattr(o.fm, ad) for ad in dir(o.fm) if ad.startswith(("KD_", "EY_"))}
+    assert {v for k, v in degerler.items() if k.startswith("KD_") and v} == set(o.ls.KART_DURUMLARI)
+    assert {v for k, v in degerler.items() if k.startswith("EY_")} == set(o.ls.KART_EYLEMLERI)
 
 
 def test_KRITIK_Y809_beklenmeyen_hata_ekrani_GUNCELLENIYORda_ASILI_birakmaz(o):

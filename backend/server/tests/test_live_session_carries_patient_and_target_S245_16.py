@@ -118,6 +118,13 @@ def test_KRITIK_16_AI_Pro_seansinda_hastanin_adi_HER_TURDA_var_durunca_YOK(o, ya
     assert _alanlar(_canli()) == (None, None, None)
 
 
+def test_16_AYNI_AI_seansinin_tekrarli_cagrisi_adi_KORUR(o):
+    o.api.start_ai_session(0.0, 0.0, 20, [1], "AI (Auto)", hasta={"id": U1, "name": AD})
+    o.api.start_ai_session(0.0, 0.0, 20, [1], "AI (Auto)")
+    assert o.api._active_session["patient_name"] == AD
+    assert o.c.post("/api/session/stop").status_code == 200
+
+
 def test_KRITIK_16_ACIL_DURDUR_adi_da_temizler(o, yayin):
     _elle(o, patient_name=AD, target_condition=HEDEF, baslatma_turu="toplu")
     assert o.c.post("/api/hardware/emergency_stop").status_code == 200

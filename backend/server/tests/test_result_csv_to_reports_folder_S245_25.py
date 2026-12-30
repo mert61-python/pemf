@@ -48,12 +48,21 @@ def test_KRITIK_25_ikinci_indirme_ilkinin_USTUNE_yazmaz(uc):
     assert len(set(adlar)) == 2 and _dosyalar(uc) == sorted(adlar), adlar
 
 
-@pytest.mark.parametrize("ad", ["..\\..\\Startup\\x.bat", "../../x.exe", "C:\\Windows\\x.csv", "petri.csv.lnk", "x"])
-def test_KRITIK_25_ad_KLASORDEN_CIKAMAZ_uzanti_hep_csv(uc, ad):
+@pytest.mark.parametrize(
+    ("ad", "yazilan"),
+    [
+        ("..\\..\\Startup\\x.bat", "x.bat.csv"),
+        ("../../x.exe", "x.exe.csv"),
+        ("C:\\Windows\\x.csv", "x.csv"),
+        ("petri.csv.lnk", "petri.csv.lnk.csv"),
+        ("x", "x.csv"),
+    ],
+)
+def test_KRITIK_25_ad_KLASORDEN_CIKAMAZ_uzanti_hep_csv(uc, ad, yazilan):
     c = TestClient(uc.api.app, client=CIHAZ)
     r = c.post(UC, json={"ad": ad, "metin": "a\r\n"})
     assert r.status_code == 200, r.text[:200]
-    assert _dosyalar(uc) == [r.json()["ad"]] and r.json()["ad"].endswith(".csv"), (r.json(), _dosyalar(uc))
+    assert _dosyalar(uc) == [r.json()["ad"]] == [yazilan], (r.json(), _dosyalar(uc))
     assert not list(uc.hedef.parent.glob("*.*")), "dosya Raporlar klasörünün dışına yazıldı"
 
 
