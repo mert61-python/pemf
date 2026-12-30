@@ -343,7 +343,7 @@
    "aciklama": "servisler, güncelleme, sırlar, kalan yardımcılar (çoğu muaf: iç / günlük)",
    "durum": "tamam",
    "metin": 136,
-   "dosyaSayisi": 71
+   "dosyaSayisi": 77
   },
   {
    "ad": "launcher-11a-ui",
@@ -16788,6 +16788,132 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "DI3 (istem 98): yeni dosya — kullanıcı metni YOK (ikiz sözleşmesi durum kodları; ikiz kendi dilinde gösterir)"
+  },
+  "backend/server/src/pemf_backend/simulation/__init__.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/cat_field.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Header Mesh DB \".\" \"ring\" Results Directory \"results\" End Simulation Coordinate System = Axi Symmetric Simulation Type = Steady State Steady State Max Iterations = 1 Max Output Level = 4 End Constants Permeability of Vacuum = 1.2566370614359173e-6 End Body 1 Target Bodies(1) = 1 Equation = 1 Material = 1 End Body 2 Target Bodies(1) = 2 Equation = 1 Material = 1 Body Force = 1 End Material 1 Relative Permeability = 1.0 Relative Permittivity = 1.0 Electric Conductivity = 0.0 End Body Force 1 ! One ampere-turn over the selected winding cross section. Current Density = Real WINDING_CURRENT_DENSITY End Equation 1 Active Solvers(3) = 1 2 3 End Solver 1 Equation = \"MagnetoDynamics2D\" Procedure = \"MagnetoDynamics2D\" \"MagnetoDynamics2D\" Variable = \"A\" Linear System Solver = Direct Linear System Direct Method = UMFPACK Linear System Symmetric = True Linear System Abort Not Converged = True End Solver 2 Equation = \"MagnetoDynamicsCalcFields\" Procedure = \"MagnetoDynamics\" \"MagnetoDynamicsCalcFields\" Potential Variable = String \"A\" Calculate Nodal Fields = True Linear System Solver = Iterative Linear System Iterative Method = CG Linear System Preconditioning = ILU0 Linear System Max Iterations = 300 Linear System Convergence Tolerance = 1e-10 Linear System Abort Not Converged = True End Solver 3 Exec Solver = After All Equation = \"ResultOutput\" Procedure = \"ResultOutputSolve\" \"ResultOutputSolver\" Output File Name = \"ring\" Vtu Format = True Binary Output = False End Boundary Condition 1 Target Boundaries(1) = 1 A = Real 0.0 End",
+     "gerekce": "Elmer girdi dosyasının içeriği (çözücünün komut dili), kullanıcıya gösterilmez",
+     "turler": [
+      "sabit"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/cat_runs.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Elmer dosyaları eksik ya da değişmiş",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "çözücü çıkış kodu {{returncode}}: {{deger2}}",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/elmer_package.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "boyut / sha256 uymuyor",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.<kod> gösterilir",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "bağlantı {{received}} baytta kapandı",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.<kod> gösterilir",
+     "turler": [
+      "istisna"
+     ]
+    },
+    {
+     "metin": "paketin dosya listesi beklenen değil",
+     "gerekce": "iç istisna, yalnız günlüğe yazılır; kullanıcıya simulasyon.neden.<kod> gösterilir",
+     "turler": [
+      "istisna"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/job_guard.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Affinity",
+     "gerekce": "Windows yapısının alan adı (ctypes)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "Basic",
+     "gerekce": "Windows yapısının alan adı (ctypes)",
+     "turler": [
+      "dizi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): yeni dosya — kullanıcı metni YOK (yalnız kod adı döner, ileti router.py'de katalogdan)"
+  },
+  "backend/server/src/pemf_backend/simulation/router.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10h-servis",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y812): Simülasyon sekmesinin uçları — bütün iletiler katalogdan (simulasyon.neden.*)"
   },
   "backend/server/src/pemf_backend/field/twin_data.py": {
    "yuzey": "sunucu",

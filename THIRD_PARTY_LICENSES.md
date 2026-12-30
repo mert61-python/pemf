@@ -35,6 +35,27 @@ geçmişinde ve SSD arşivinde durur; manifest `docs/SSD-ARCHIVE-OLD-Y364.tsv`).
 yeniden dağıtım, atıf biçimi) hukukçuya doğrulatılmalıdır. Bu tablo bir kayıttır,
 hukuki görüş değildir.
 
+## Simülasyon sekmesi (2.4.5)
+
+⚠️ Bu bölüm de elle yazılır ve üretecin bölümünün önünde durur.
+
+| Bileşen | Lisans | Nasıl dağıtılır |
+|---|---|---|
+| Elmer FEM 26.1 — CSC – IT Center for Science | GPL-2.0-or-later (bazı kitaplıkları LGPL-2.1-or-later) | Kurulumun içinde YOK. Kullanıcı Simülasyon sekmesinde "İndir" derse `pemf-update` deposunun `elmer-26.1` yayınından iner ve ayrı süreç olarak çalışır; dosyalar resmî Windows paketindekilerle birebir aynıdır. Lisans metinleri paketin `licenses/` klasöründe, aynı sürümün kaynak kodu (`elmerfem-release-26.1-source.tar.gz`) aynı yayın sayfasındadır |
+| OpenBLAS · ARPACK · winpthreads · GCC 10 çalışma kitaplıkları | BSD-3-Clause · BSD-3-Clause · MIT / BSD · GPL-3.0 + Runtime Library Exception (`libquadmath` LGPL-2.1-or-later) | Elmer paketinin içinde, metinleri aynı `licenses/` klasöründe |
+| PEMF / DEMA Studio — Copyright (c) 2026 PEMF / DEMA Studio contributors (Adnan Kaya, `cellular1973-ai/pemf-dema-studio`) | MIT | `backend/server/src/pemf_backend/simulation/cat_field.py` onun kedi kesiti hesabından uyarlandı |
+
+MIT metni (PEMF / DEMA Studio):
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+> "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+> distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
+> the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions
+> of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+> WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+> BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+> CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## Dağıtılan pakette tespit edilen bileşenler
 
 Aşağıdaki liste **üretilmiştir** (`tools/release/license_inventory.py`); elle

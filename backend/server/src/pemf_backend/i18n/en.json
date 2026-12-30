@@ -1347,6 +1347,27 @@
     "yabanci_one": "From outside the device you can only delete your own records — {{count}} record in the selection belongs to another veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
     "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted."
   },
+  "simulasyon": {
+    "neden": {
+      "acilamadi": "Elmer could not be installed. Your antivirus may be blocking the file; allow it and press Download again.",
+      "bitmedi": "The calculation has not finished yet. Please wait.",
+      "cozucu": "The calculation could not be completed. Run it again; if it fails again, remove Elmer and download it again.",
+      "desteklenmiyor": "The Elmer calculation only runs on a Windows computer. Open the program on a Windows computer.",
+      "disk_yeri": "There is not enough free space on the computer. Free at least 300 MB and press Download again.",
+      "dosya_bozuk": "The downloaded file was incomplete or damaged, so it was deleted. Press Download again.",
+      "elmer_yok": "Download Elmer first to run this calculation.",
+      "hesap_suruyor": "A calculation is running. Wait for it to finish or cancel it, then remove Elmer.",
+      "hesap_yok": "The result of this calculation is no longer available. Run it again.",
+      "internet_yok": "The download did not finish. Connect the computer to the internet and press Download again; it continues where it stopped.",
+      "kaynak_yok": "The Elmer file was not found on the download page. Update the program and try again.",
+      "olcu": "Check the measurements: length 150–600 mm, height 60–300 mm, width 50–300 mm.",
+      "seans": "AI Pro is running. Run the calculation again when the session or preparation ends.",
+      "silinemedi": "Elmer could not be removed. Restart the program, then remove it again.",
+      "sira_dolu": "Too many calculations are waiting. Try again when one of them finishes.",
+      "sunucu": "The download page is not responding right now. Press Download again in a few minutes.",
+      "zaman_asimi": "The calculation did not finish in two minutes. Close some programs and run it again."
+    }
+  },
   "sistem": {
     "db": {
       "acilamadi": "{{ad}} could not be opened ({{hata}}). It is being retried in the background; if it persists, restart the device, and if it still persists, contact technical support.",

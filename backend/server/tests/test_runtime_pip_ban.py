@@ -421,6 +421,7 @@ _PIP_TARAMA_KOKLERI = (
     "backend/server/src/pemf_backend/ai",
     "backend/server/src/pemf_backend/cabin",
     "backend/server/src/pemf_backend/field",
+    "backend/server/src/pemf_backend/simulation",
     "backend/server/src/pemf_backend/device",
     "backend/server/src/pemf_backend/session",
     "backend/server/src/pemf_backend/security",

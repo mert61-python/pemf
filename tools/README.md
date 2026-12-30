@@ -25,6 +25,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `publish_release.ps1` | GitHub release oluştur + asset yükle + `latest.json` güncelle (`-Branch exe\|mobil`) |
 | `prerelease_suite.ps1` | **Y30 — yayın öncesi ZORUNLU tam süit** (`PEMF_CAPRAZ_KAYNAK_ZORUNLU=1` + `PEMF_GOLDEN_REQUIRED=1`, `-rfEs` — kırmızılar ve atlama nedenleri kısa özette); `publish_release.ps1` kimlik/ağdan ÖNCE çağırır, süit geçmezse yayın DURUR (atlama anahtarı yok). Kapı: `tools/build/tests/test_prerelease_suite_Y30_D410.py` |
 | `layered_release_prep.ps1` | launcher KATMANLI yayın hazırlığı: önce `prerelease_suite.ps1`, sonra `make_manifest.py` (yükleme betikte YOK) |
+| `make_elmer_package.py` | Simülasyon sekmesinin indirdiği küçültülmüş Elmer paketini üretir (aynı girdi → bayt bayt aynı dosya) ve `elmer_package.py`nin sabitlerini basar; yükleme elle, yanına kaynak arşivi konur (GPL) |
 | `restore_assets.ps1` | Boş/yeni makinede depoyu çalışır kılar — yayınlardaki AI model ağırlıklarını (`home/vet/research.zip` + deps katmanından çekirdek `cat_organ`) indirip `../assets/models/ai_models`'a açar |
 | `site_download_check.py` | Yayın **SON adımı** — sitedeki (`frontend/web/src/config.ts`) indirme bağlantıları GERÇEKTEN yayında mı (HTTP 200) doğrular; "yerelde üretildi ama sürümsüz adla yüklendi → 404" tuzağını yakalar |
 | `model_seal.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`assets/models/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |

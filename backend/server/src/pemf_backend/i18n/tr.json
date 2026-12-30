@@ -1347,6 +1347,27 @@
     "yabanci_one": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
     "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
   },
+  "simulasyon": {
+    "neden": {
+      "acilamadi": "Elmer kurulamadı. Virüs programı dosyayı engelliyor olabilir; izin verip yeniden İndir'e basın.",
+      "bitmedi": "Hesap henüz bitmedi. Biraz bekleyin.",
+      "cozucu": "Hesap tamamlanamadı. Yeniden hesaplayın; yine olmazsa Elmer'i kaldırıp yeniden indirin.",
+      "desteklenmiyor": "Elmer hesabı yalnız Windows bilgisayarda çalışır. Programı Windows yüklü bilgisayarda açın.",
+      "disk_yeri": "Bilgisayarda yeterli boş yer yok. En az 300 MB yer açıp yeniden İndir'e basın.",
+      "dosya_bozuk": "İnen dosya eksik ya da bozuk, bu yüzden silindi. Yeniden İndir'e basın.",
+      "elmer_yok": "Bu hesap için önce Elmer'i indirin.",
+      "hesap_suruyor": "Hesap sürüyor. Bitmesini bekleyin ya da hesaptan vazgeçin, sonra Elmer'i kaldırın.",
+      "hesap_yok": "Bu hesabın sonucu artık yok. Yeniden hesaplayın.",
+      "internet_yok": "İndirme tamamlanamadı. Bilgisayarı internete bağlayıp yeniden İndir'e basın; kaldığı yerden sürer.",
+      "kaynak_yok": "Elmer dosyası indirme sayfasında bulunamadı. Programı güncelleyip yeniden deneyin.",
+      "olcu": "Ölçüleri kontrol edin: uzunluk 150–600 mm, yükseklik 60–300 mm, genişlik 50–300 mm olmalı.",
+      "seans": "AI Pro çalışıyor. Seans ya da hazırlık bitince yeniden hesaplayın.",
+      "silinemedi": "Elmer silinemedi. Programı kapatıp açın, sonra yeniden kaldırın.",
+      "sira_dolu": "Bekleyen hesap çok. Biri bitince yeniden deneyin.",
+      "sunucu": "İndirme sayfası şu an yanıt vermiyor. Birkaç dakika sonra yeniden İndir'e basın.",
+      "zaman_asimi": "Hesap iki dakikada bitmedi. Açık programları azaltıp yeniden hesaplayın."
+    }
+  },
   "sistem": {
     "db": {
       "acilamadi": "{{ad}} açılamadı ({{hata}}). Arka planda yeniden deneniyor; sürerse cihazı yeniden başlatın, yine sürerse teknik desteğe başvurun.",
