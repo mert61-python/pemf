@@ -25,8 +25,9 @@ Kabin ve kedi, Adnan Kaya'nın [PEMF / DEMA Studio](https://github.com/cellular1
 
 - Kedi tek ve düzgün dokudur (0,3 S/m); organ, kemik, tüy ve hava boşluğu ayrı değildir.
 - Kedi Studio'nun standart sfenksidir. Ekranda ölçü değiştirilse de sahne standart kediyi çizer, dosya bu yüzden geçerli kalır.
-- Çelik kafes modele **girmez**: çubuk birleşimleri açıkken kedideki bölge ortalamasını en çok %1,1, bütün kedide %0,4 azaltır (sınır %2).
-  Birleşimler kaynaklı ve iletkense alan %15'e kadar düşebilir; bu ancak kafeste ohm ölçümüyle bilinir.
+- Alüminyum kafes modele **girmez**: çubuk birleşimleri açıkken kedideki alanı %0,5, en çok etkilenen bölgede (kulak) %1,3 azaltır
+  (bobin 7, aynı ağda kafesli ve kafessiz çözüm; sınır %2). İçi kanallı profil, dolu kutu + eşdeğer iletkenlikle (1,22·10⁷ S/m) temsil edildi.
+  Birleşimler iletkense kafes kapalı halka gibi davranır ve alan %15'e kadar düşebilir; bu ancak kafeste ohm ölçümüyle bilinir.
 - Sürülmeyen altı bobinin sarımı açık devredir, alanı değiştirmez.
 
 ## Denetim
@@ -44,6 +45,11 @@ en az 4 mm içeride; yön = iki alan arasındaki açının kosinüsü (ortanca).
 | Yerleşim | Bobin | B, bütün kedi | E, bütün kedi | E, bölgelerde en büyük fark |
 |---|---|---|---|---|
 | Konum 2 | 1 | +%0,6 · yön 1,000 | +%0,3 · yön 1,000 | %1,9 (kulak) |
+
+Konum 1, bobin 1'de kuyruk farkı Elmer'in ağındandır: standart kedinin kuyruğu kalçaya dar bir yerden değer ve kapalı bir akım yolu
+oluşur; Elmer'in birinci derece elemanları bu dar yerden geçen akımı fazla verir. Elmer'in ağı deride 8 → 5 → 3 mm'ye inceldikçe fark
+−%8,9 → −%7,2 → −%5,4 küçülür, öbür bölgeler %1,4 içindedir. Bu dosyanın ikinci derece çözücüsü aynı iki ince ağda 2,78 → 2,69 mV/m verir,
+dosyadaki değer 2,70'tir: yakınsayan bu dosyadır.
 
 **4 · CST Studio Suite.** Aynı kabin ve kedinin, dış kutulu ve kafesli CST çözümleri (Konum 2, 100 Hz).
 
@@ -66,6 +72,7 @@ dayanır, doğrudan bir yakınsama sınamasına değil.
 - **Tek noktadaki en büyük E güvenilmez:** parçaların birleştiği sivri girintilerde ağ inceldikçe %20–50 oynar. Ortalama ve yüzde 99'luk
   değer %1–2 içinde sabittir; en yüksek değer yerine yüzde 99'luk kullanılmalıdır.
 - Konum 1'de kuyruk ucu birinci bobinin sarımına değer (Studio'nun sahnesi, 32 hacim noktası). O birkaç santimetrede değer yaklaşıktır.
+- Kuyruğun kalçaya değmesi standart kedinin çizimindendir; gerçek kedide kuyruktaki değer kuyruğun duruşuna göre değişir.
 - Akım bilinen bir girdidir. Gerçek bobinin sarım sayısı, akımı ve konumu farklıysa alan da farklıdır; tezgâhta ölçümle karşılaştırılmadı.
 - AI Pro'nun ölçümle ayarlanmış alan tablosu aynı akımda bu hesaptan bobine göre farklıdır (AI Pro ÷ bu hesap 0,67–1,35; yön aynı).
   Seans kararlarında AI Pro tablosu kullanılır, bu dosya kullanılmaz.
