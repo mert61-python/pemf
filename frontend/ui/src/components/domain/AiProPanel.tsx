@@ -51,7 +51,7 @@ import { ChoiceGrid } from "@/components/domain/aipro/ChoiceGrid";
 import { CoilRows, type AiProCoil } from "@/components/domain/aipro/CoilRows";
 import { liveCoils } from "@/components/domain/aipro/liveCoils";
 import { type AiProRun, useLastRun } from "@/components/domain/aipro/lastRun";
-import { isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
+import { isCalibrationBlock, isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/components/domain/aipro/PreparationChecks";
 import { ownsPreparation, preparationIdentity, type PreparationOwner, sameProfile, withModel } from "@/components/domain/aipro/preparationIdentity";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -537,6 +537,8 @@ export function AiProPanel({
   const oncekiKoptuRef = useRef(false);
   /** AP-B6: son kapı nedeni (fiziksel ya da değil) — 120 sn zaman aşımı iletisi NEDENİ söyler (zamanlayıcı kapanışı için ref). */
   const sonKapiNedeniRef = useRef("");
+  /** 2.4.5 #42: son okumada kabin kalibrasyonu hiç yapılmamıştı → süre sonu iletisi ışığı / yerleşimi değil onu söyler. */
+  const kalibrasyonsuzRef = useRef(false);
   const [hedefEtiket, setHedefEtiket] = useState("");
   /** T3 · Y189: backend'in ETKİN kipi (rozet bunu gösterir — panelin seçimi değil, sürülen kip). */
   const [sunucuKosulsuz, setSunucuKosulsuz] = useState(false);
@@ -824,6 +826,9 @@ export function AiProPanel({
       // TE-4 (Y521): her okumada YENİDEN hesaplanır (duraklatma sonradan gelir / Sürdür'le kalkar — geç gelen veri).
       setKayipNedeni(st.kayipDuraklatma?.aktif === true ? String(st.kayipDuraklatma.neden || "") : null);
       setKayipBaslamadi(st.kayipDuraklatma?.surusBaslamadi === true); // R4-D.10: her okumada yeniden (kutu `aktif`e bağlı)
+      const kalibrasyonsuz = isCalibrationBlock(olcum.kapiEylemKodu);
+      if (kalibrasyonsuzRef.current && !kalibrasyonsuz) sonKapiNedeniRef.current = ""; // kalibrasyon yapıldı: süre sonu iletisi onu söylemez
+      kalibrasyonsuzRef.current = kalibrasyonsuz;
       if (olcum.kapiEylem || olcum.kapiUyari) sonKapiNedeniRef.current = String(olcum.kapiEylem || olcum.kapiUyari);
       if (olcum.localized || olcum.catDetected || olcum.subjectDetected || olcum.method || olcum.kapiEylem || olcum.kapiUyari || olcum.kameraKoptu) setIlkOlcum(true);
       setHedefEtiket(typeof olcum.targetLabel === "string" ? olcum.targetLabel : "");
@@ -1223,6 +1228,7 @@ export function AiProPanel({
   useEffect(() => {
     if (!hazirlik) { setHazirlikGecen(0); hazirlikBasRef.current = 0; return; }
     sonKapiNedeniRef.current = ""; // AP-B6: her hazırlık kendi nedenini söyler
+    kalibrasyonsuzRef.current = false;
     // AP-B1: yeniden açılışta sunucudaki önizleme ne kadar sürdüyse saat oradan sürer.
     hazirlikBasRef.current = Date.now() - hazirlikDevamMsRef.current;
     hazirlikDevamMsRef.current = 0;
@@ -1241,7 +1247,9 @@ export function AiProPanel({
         // AP-B6 (tezgâh 13-11): ileti model + kamera türüne göre — petri / fantom kabin kamerasında da "Hayvan … telefonu 1-2 metre"
         // diyordu. Araştırmada son kapı nedeni (varsa) ve modelin yerleşim ipucu; kedi web'de kabin (sunucu) kamerası.
         const prof = modelProfili(hedefModeliRef.current || "kedi");
-        const govde = arastirmaKipiRef.current
+        const govde = kalibrasyonsuzRef.current
+          ? i18n.t("ai.pro.uyari.konumlandirmaTamamlanamadiGovdeKalibrasyon", { neden: sonKapiNedeniRef.current })
+          : arastirmaKipiRef.current
           ? i18n.t("ai.pro.uyari.konumlandirmaTamamlanamadiGovdeArastirma", {
               ozne: prof.ozne,
               ozneIpucu: prof.ozneIpucu,
@@ -1857,6 +1865,9 @@ export function AiProPanel({
       : typeof mobileResult?.kapiEylem === "string"
         ? mobileResult.kapiEylem
         : kapiEylem) || "";
+  /** 2.4.5 #42: kabin kalibrasyonu yok / bozuk / başka kameranın (kedide de) → tek neden budur; kullanıcı ışıkla ya da yerleştirmeyle düzeltemez, öteki öneriler
+   *  yazılmaz. Durum yoklamasından okunur: kalibrasyon yapılınca kendiliğinden kalkar. */
+  const kalibrasyonNedeni = hazirlik && isCalibrationBlock(kapiEylemKodu) ? kapiEylem : "";
   /** UX-046 (istem 136B G5b-3a): kalibrasyonsuz + görüntüsüz kamerada 50 sn "kamera açılıyor… görüntü bekleniyor" + "fantom bulunamadı:
    *  numuneyi ortaya düz yerleştirin" — yanlış yere yönlendiriyordu, kalibrasyon yokluğu söylenmiyordu. Artık asıl neden söylenir ve
    *  numune ipucu bastırılır. WS kopukken "kamera görüntü vermiyor" DENMEZ (kamera sağlam olabilir). */
@@ -1946,10 +1957,12 @@ export function AiProPanel({
   /** Hazırlıkta durumun yanında operatörden İŞ isteyen ya da önerinin gelmesini engelleyen neden var mı → uyarı şeridi (yoksa görüntünün başlığı). */
   const markerMissing =
     arastirmaKipi && (ozneVar || catDetected) && hedefAdaylari.length > 0 && !!yontemAktif && yontemAktif !== "aruco_pnp" && yontemAktif !== "sabit_duzlem";
-  const barText = (detected && durationError) || oneriHatasi || seritMetni;
+  const barText = kalibrasyonNedeni || (detected && durationError) || oneriHatasi || seritMetni;
   const needsAction =
     hazirlik &&
-    (detected
+    (kalibrasyonNedeni
+      ? true
+      : detected
       ? !!durationError || !!oneriHatasi || dusukGuven
       : !!oneriHatasi || !!kapiUyari || !!kapiEylemAktif || kapiEylemKodu === "kamera_oynamis" || markerMissing || !!gecikmeIpucu);
   const canCheckMarkers = hazirlik && IS_WEB && kapiEylemKodu === "kamera_oynamis";
@@ -2215,7 +2228,7 @@ export function AiProPanel({
               yontem={yontemAktif}
               // UX-083: hazırlıkta konum yöntemi gelmeden "3B konum ölçülüyor — ilk ölçüm bekleniyor" ayrı ileti olarak çıkmaz — adım hazırlık
               // panelindeki satırda. UX-045: kapı kalite / yerleşim nedeniyle kesip konum yokken rozet ("konum ölçülüyor") nedenle ÇELİŞMESİN.
-              gorunur={measuring && !kameraKoptu && (running || !!yontemAktif) && !(hazirlik && kapiUyari && !detected)}
+              gorunur={measuring && !kameraKoptu && (running || !!yontemAktif) && !kalibrasyonNedeni && !(hazirlik && kapiUyari && !detected)}
               kameraAcik={measuring}
               localized={detected}
               kapiEylem={kapiEylemAktif}
@@ -2399,7 +2412,7 @@ export function AiProPanel({
       ) : null}
       {/* UX-046: kalibrasyon yoksa nedeni ÖNCEDEN söylenir (başlatma kapatılmaz — "kalibre etmeden devam" kararı UX-095 / Servis; sunucu
           kalibrasyonsuz sürmez, Y259). Hazırlıkta da aynı satır (numune ipucu yerine). */}
-      {kalibrasyonYok ? <Notice tone="warn" text={t("ai.pro.kalibrasyonYok")} testID="aipro-kalibrasyon-yok" /> : null}
+      {kalibrasyonYok && !kalibrasyonNedeni ? <Notice tone="warn" text={t("ai.pro.kalibrasyonYok")} testID="aipro-kalibrasyon-yok" /> : null}
       {kediSurusKapali ? <Notice text={kediSurusKapaliMetni()} testID="ai-pro-kedi-surus-kapali" /> : null}
     </>
   );
@@ -2474,7 +2487,7 @@ export function AiProPanel({
         <LoaderCircle color={colors.accent} size={s.icon.width} />
         <View style={s.progressText}>
           <Text style={s.progressTitle}>{t("ai.pro.dugme.hazirlaniyor")}</Text>
-          {showChecks && !subjectSeen ? null : <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text>}
+          {(showChecks && !subjectSeen) || kalibrasyonNedeni ? null : <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text>}
         </View>
       </View>
       {showChecks ? <PreparationChecks items={checks} testID="aipro-hazirlik-ilerleme" /> : null}

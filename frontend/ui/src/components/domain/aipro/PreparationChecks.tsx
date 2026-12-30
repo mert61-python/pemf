@@ -17,6 +17,9 @@ export interface PreparationCheck {
 /** Kapının örneğe (plaka, fantom) ait neden kodu mu; öteki nedenler ve kodu bilinmeyen neden kabin konumunundur. */
 export const isSubjectAlert = (code: string): boolean => /^(kuyu_araligi_sapti|fantom_.+|kor_bolge_.+)$/.test(code);
 
+/** Kabin kalibrasyonu yok / bozuk / başka kameranın: konum bu hazırlıkta hiç ölçülemez, tek söylenecek neden budur (2.4.5 #42). */
+export const isCalibrationBlock = (code?: string): boolean => /^kalibrasyon_/.test(code ?? "");
+
 export function PreparationChecks({ items, testID }: { items: PreparationCheck[]; testID?: string }) {
   const s = useDesignStyles(createStyles);
   const size = s.icon.width;

@@ -1729,6 +1729,7 @@
       "konumlandirmaTamamlanamadiGovde": "The animal could not be found in the frame for two minutes; the camera was stopped (battery protection). Increase the light, bring the phone 1-2 meters away, get the animal fully in the frame, then start again.",
       "konumlandirmaTamamlanamadiGovdeArastirma": "For two minutes the {{ozne}} could not be located by the cabin camera; the preview was stopped. {{neden}}{{ozneIpucu}} Then start the preparation again.",
       "konumlandirmaTamamlanamadiGovdeKabin": "The animal could not be found by the cabin camera for two minutes; the preview was stopped. Place the animal in the middle of the cabin, check the cabin light and start again.",
+      "konumlandirmaTamamlanamadiGovdeKalibrasyon": "The position could not be measured for two minutes; the preview was stopped. {{neden}}",
       "modelSecilmedi": "No model selected",
       "modelSecilmediGovde": "Select the Phantom or Well Plate card first.",
       "organDegistirilemedi": "Could not change the organ",

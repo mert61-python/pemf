@@ -148,6 +148,17 @@ it("KRİTİK SIRA: «Yeniden Konumla» yoldayken hasta değişir → yeni hasta 
   expect(platformAlert).not.toHaveBeenCalled();
 });
 
+it("KARŞIT: hasta aynıyken konum bulunduktan sonra yeniden konumlanınca önceki ölçüm ve görüntü silinir, hazırlık sürer", async () => {
+  kare = () => ({ ...KARE });
+  askida("/ai/pro/propose"); // öneri yolda: pencere açılmaz
+  await baslat();
+  await ilerlet(5);
+  expect(JSON.stringify(screen.toJSON())).toContain("QUJD"); // ön-doğrulama
+  await act(async () => { fireEvent.press(screen.getByLabelText(/yeniden konumla/i)); });
+  expect(JSON.stringify(screen.toJSON())).not.toContain("QUJD");
+  expect(hazirlikta()).toBe(true);
+});
+
 it("KARŞIT: hasta aynıyken «Yeniden Konumla» yanıtı hazırlığı sürdürür, kareler akmaya devam eder", async () => {
   await baslat();
   await ilerlet(2);
