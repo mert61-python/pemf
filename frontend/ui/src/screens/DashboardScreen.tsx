@@ -33,7 +33,7 @@ import { useSessionControl } from "@/hooks/useSessionControl";
 import { useStopPress } from "@/hooks/useStopPress";
 import { gorunurBobinler } from "@/services/coilVisibility";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
-import { measureText } from "@/utils/measureText";
+import { frekansDegeri } from "@/utils/frequencyText";
 import { modEtiketi } from "@/utils/sessionValueTag";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
@@ -133,6 +133,10 @@ export function DashboardScreen() {
   // sunuluyor, üstelik payda hiçbir zaman dolmadığı için sistem daima eksik görünüyordu.
   // Kural TEK KAYNAKTA: `gorunurBobinler` (STM 1-7 daima + ESP slotu YALNIZ ortaya çıkınca).
   const coils = gorunurBobinler(snapshot.coils ?? []);
+  /** 2.4.5 #19: son dakikada kalan süre saniyeyle ("0 dk" yazmaz); daha uzunsa ya da toplam bilinmiyorsa null. */
+  const secondsLeft = at.durationSec > 0 ? Math.max(0, Math.floor(at.durationSec - at.elapsedSec)) : null;
+  const lastSeconds = secondsLeft !== null && secondsLeft < 60 ? secondsLeft : null;
+  const activeHz = frekansDegeri(at.frequencyHz || 0, coils.filter((c) => c.running).map((c) => c.frequencyHz));
   const yogunluk = canliYogunluk(at);
   const connectedCount = coils.filter((c) => c.connected).length;
   // Payda SABİT DEĞİL: ESP geri takılırsa slot 8 görünür olur ve payda kendiliğinden 8 olur.
@@ -459,7 +463,7 @@ export function DashboardScreen() {
             ) : null}
             <Text style={styles.durumAlt}>
               {at.isActive
-                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
+                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: lastSeconds === null ? at.remainingMin : "< 1" })
                 : t("ana.calisanBobinDisi", { count: runningCount })}
             </Text>
           </View>
@@ -467,11 +471,12 @@ export function DashboardScreen() {
           {baglantiYok && <Text style={styles.sonBilinenSatir}>{sonBilinen}</Text>}
           <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
             <List>
-              <ValueRow label={t("ana.aktifFrekans")} value={`${measureText(at.frequencyHz || 0)} Hz`} />
+              {/* 2.4.5 #16: seansın frekansı bilinmiyorsa çalışan bobinlerinki; o da yoksa "0 Hz" yerine satır yok. */}
+              {activeHz === "0" ? null : <ValueRow label={t("ana.aktifFrekans")} value={`${activeHz} Hz`} />}
               {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
               <ValueRow label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} />
               {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi. */}
-              {at.isActive ? <ValueRow label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} /> : null}
+              {at.isActive ? <ValueRow label={t("ana.kalanSure")} value={lastSeconds === null ? t("ana.dakika", { dk: at.remainingMin || 0 }) : t("seans.detay.sureSn", { s: lastSeconds })} /> : null}
               <ValueRow label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} />
             </List>
           </View>

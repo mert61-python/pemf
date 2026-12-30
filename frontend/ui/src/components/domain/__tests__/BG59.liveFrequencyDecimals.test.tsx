@@ -7,7 +7,8 @@ import { act, render, within } from "@testing-library/react-native";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { CoilReadings } from "@/components/domain/CoilReadings";
 import { CoilTable } from "@/components/domain/CoilTable";
-import { SessionProgressCard, frekansDegeri } from "@/components/domain/SessionProgressCard";
+import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
+import { frekansDegeri } from "@/utils/frequencyText";
 import type { CoilStatus } from "@/types/domain";
 
 const coil = (id: number, frequencyHz: number): CoilStatus => ({

@@ -404,6 +404,7 @@
   },
   "sinir": {
     "birimDk": "dk",
+    "birimSn": "sn",
     "cekildi": "{{label}} {{min}}–{{max}} {{unit}} aralığına çekildi.",
     "faz": "Faz",
     "frekans": "Frekans",

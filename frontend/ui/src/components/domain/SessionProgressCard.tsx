@@ -14,7 +14,7 @@ import { useStopPress } from "@/hooks/useStopPress";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { canliYogunluk, YOGUNLUK_ETIKETI_BUYUK } from "@/utils/intensityView";
-import { measureText } from "@/utils/measureText";
+import { frekansDegeri } from "@/utils/frequencyText";
 import { STARTING_SECONDS } from "@/utils/sessionFreshness";
 import { hedefEtiketi, modEtiketi } from "@/utils/sessionValueTag";
 import { useTranslation } from "react-i18next";
@@ -86,19 +86,6 @@ const SURE_METNI = {
   minimumFontScale: 0.6,
   maxFontSizeMultiplier: 1.1,
 } as const;
-
-/**
- * KT1 (istem 89 · Y395): seans kartının frekans çipindeki SAYI (birim çağıranda). Sahip bobinlere farklı frekans verebiliyor;
- * tek "100 Hz" yazmak, kart 76 / 107 / 147 Hz sürerken uygulanmayan değeri göstermek olurdu. Kart bobin frekansı bildirdiyse
- * ONDAN (hepsi aynıysa tek değer, değilse "en küçük–en büyük"), bildirmediyse seans değeri.
- */
-export function frekansDegeri(frequencyHz: number, bobinFrekanslari?: number[] | null): string {
-  const f = (bobinFrekanslari ?? []).filter((x) => Number.isFinite(x) && x > 0);
-  if (f.length === 0) return measureText(frequencyHz);
-  const enAz = Math.min(...f);
-  const enCok = Math.max(...f);
-  return enAz === enCok ? measureText(enAz) : `${measureText(enAz)}–${measureText(enCok)}`;
-}
 
 /** Kabin çizimi ancak bu genişlikte yana sığar: daha darında ACİL DURDUR eski enini koruyamaz. */
 const CABIN_BESIDE_MIN = 940;

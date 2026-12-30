@@ -202,3 +202,10 @@ it("'Anlık Güç' açılırsa yalnız güvenilir + ölçülmüş akım sayılı
 it("hesaplaOrtSicaklik liste yerine boş değer alırsa 'ölçüm yok' (çökmez)", () => {
   expect(hesaplaOrtSicaklik(null as unknown as [])).toEqual({ olcumVar: false, deger: 0, olcenSayisi: 0 });
 });
+
+it.each([[0.4, "24 sn"], [0.99, "59 sn"], [0, "< 1 dk"], [1, "1 dk"], [2.6, "3 dk"]])("KRİTİK (2.4.5 #19): ortalama %s dakika → %s; seans varken \"0 dk\" yazmaz", async (avgDurationMin, text) => {
+  mockApiGet.mockImplementation(async (yol: string) => (yol === "/kpi/summary" ? { totalSessions: 3, completedSessions: 3, stoppedSessions: 0, avgDurationMin, last7Days: [], modeDistribution: {} } : null));
+  const u = render(<KpiDashboardScreen />);
+  await act(async () => {});
+  expect(u.getByLabelText(`${T("ana.kpi.ortSure")}: ${text}`)).toBeTruthy();
+});

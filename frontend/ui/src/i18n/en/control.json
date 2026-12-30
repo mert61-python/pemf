@@ -404,6 +404,7 @@
   },
   "sinir": {
     "birimDk": "min",
+    "birimSn": "s",
     "cekildi": "{{label}} was limited to the {{min}}–{{max}} {{unit}} range.",
     "faz": "Phase",
     "frekans": "Frequency",

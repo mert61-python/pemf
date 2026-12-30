@@ -116,10 +116,15 @@ describe("UX-008 + UX-007 — tek cihaz satırı, ayrıntı katlı", () => {
 
   it("BG59: bobin çalışırken etkin frekans virgülden sonrasıyla yazar", async () => {
     const t = { isActive: false, mode: "", frequencyHz: 7.83, intensityMt: 0, remainingMin: 0, elapsedSec: 0, durationSec: 0 };
-    mockSnap = anlik({ coils: bobinler(1), activeTreatment: t });
+    mockSnap = anlik({ coils: bobinler(1).map((c) => ({ ...c, frequencyHz: 0 })), activeTreatment: t });
     expect(within((await ciz()).getByTestId("ana-olcumler")).getByText("7,83 Hz")).toBeTruthy();
-    mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...t, frequencyHz: undefined } });
-    expect(within((await ciz()).getByTestId("ana-olcumler")).getByText("0 Hz")).toBeTruthy();
+    // 2.4.5 #16: seansın frekansı bilinmiyorsa çalışan bobinlerinki; o da yoksa "0 Hz" değil, satır yok.
+    const hz = async (frequencyHz: number) => {
+      mockSnap = anlik({ coils: bobinler(1).map((c) => ({ ...c, frequencyHz })), activeTreatment: { ...t, frequencyHz: undefined } });
+      return within((await ciz()).getByTestId("ana-olcumler")).queryAllByText(/ Hz$/).map((n) => n.props.children);
+    };
+    expect(await hz(12.5)).toEqual(["12,5 Hz"]);
+    expect(await hz(0)).toEqual([]);
   });
 
   it("'Ayrıntı' açar / kapatır (erişilebilir genişleme durumu); içerikte yedi bobin + sistem bilgileri", async () => {
@@ -237,6 +242,14 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByText("Çalışan bobin: 1 | Kalan: 12 dk")).toBeTruthy();
     // seans kartı YOKKEN kalan süre ölçü kartında da (kritik `ana.kalanSure`; kart varken yalnız kartta — UX-010)
     expect(u.queryByText("Kalan Süre")).not.toBeNull();
+    expect(u.queryByText("12 dk")).not.toBeNull();
+    // 2.4.5 #19: son dakikada "0 dk" değil saniye; toplam bilinmiyorsa sunucunun dakikası.
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, remainingMin: 0, elapsedSec: 1159 } });
+    u.rerender(<DashboardScreen />);
+    expect(u.getByText("Çalışan bobin: 1 | Kalan: < 1 dk")).toBeTruthy();
+    expect(u.queryByText("41 sn")).not.toBeNull();
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, durationSec: 0 } });
+    u.rerender(<DashboardScreen />);
     expect(u.queryByText("12 dk")).not.toBeNull();
     mockSnap = anlik({ coils: bobinler(1), activeTreatment: { ...ws, mode: "" } });
     u.rerender(<DashboardScreen />);
