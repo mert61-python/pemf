@@ -14,7 +14,7 @@
  *    süresi dolunca kendiliğinden geçersizleşir. Sessizce "reddedildi" saymak yanıltıcı olurdu.
  *  * Duty'ler yüzde olarak gösterilir (model 0-1 üretir) — hekim klinik birimde okur.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ChevronDown, ChevronRight, Focus, Info, Play, RefreshCw, X } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +23,7 @@ import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { withinTapGuard } from "@/hooks/useTapGuard";
 import { SIDE_BY_SIDE_MIN, type Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { modelProfili } from "@/components/domain/aiProProfiles";
@@ -101,6 +102,8 @@ export function AiSpecApprovalModal({
   const s = useDesignStyles(createStyles);
   const { width } = useResponsive();
   const [rejecting, setRejecting] = useState(false);
+  /** "Vazgeç"in yerine "Onayla ve Başlat" gelir → çift basışın ikincisi reddetmekten vazgeçen kişiye seansı başlatmasın (BG92). */
+  const vazgecildi = useRef(-Infinity);
   const [reason, setReason] = useState("");
   /** ODD B-2: ODAK özetindeki doz / kip / kuyu seçimi bu önerinin planından farklı → onay PASİF (onaylanan = ekranda görünen). */
   const [kirli, setKirli] = useState(false);
@@ -237,7 +240,7 @@ export function AiSpecApprovalModal({
             {/* BG75: telefonda üç düğme (Reddet · Yeniden hesapla · Onayla) tek sıraya sığmayınca alt satıra iner, soldan kesilmez. */}
             {rejecting ? (
               <View style={s.actions}>
-                <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={() => setRejecting(false)} />
+                <Button variant="secondary" size="lg" label={t("ortak.vazgec")} onPress={() => { vazgecildi.current = Date.now(); setRejecting(false); }} />
                 <Button
                   variant="danger" size="lg" label={t("ai.pro.onay.reddet")} accessibilityLabel={t("ai.pro.onay.rediOnayla")} onPress={() => onReject(reason.trim())}
                   accessibilityHint={reason.trim() ? undefined : t("ai.pro.onay.gerekceZorunlu")} disabled={!reason.trim() || busy}
@@ -262,7 +265,7 @@ export function AiSpecApprovalModal({
                 ) : (
                   <Button
                     size="lg" icon={<Play />} label={busy ? t("ai.pro.onay.baslatiliyor") : t("ai.pro.onay.onaylaBaslat")} accessibilityLabel={t("ai.pro.onay.onaylaEtiket")}
-                    onPress={onApprove} loading={busy} disabled={onayPasif} testID="ai-onay-onayla"
+                    onPress={() => { if (!withinTapGuard(vazgecildi.current)) onApprove(); }} loading={busy} disabled={onayPasif} testID="ai-onay-onayla"
                   />
                 )}
               </View>

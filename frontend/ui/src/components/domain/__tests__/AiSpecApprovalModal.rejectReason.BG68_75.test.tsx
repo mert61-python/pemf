@@ -55,3 +55,19 @@ it("KRİTİK BG75: düğme satırı dar ekranda alt satıra geçer (Reddet kesil
   // Yalnız `flexWrap` yetmez: web'de satır içeriği kadar genişler, 320–360 px telefonda kartın dışında kalırdı.
   expect(satir(u.getByTestId("ai-onay-onayla") as never)).toMatchObject({ flexWrap: "wrap", flexShrink: 1, maxWidth: "100%" });
 });
+
+it("KRİTİK BG92: ret kutusunda «Vazgeç»e çift basışın ikincisi, yerine gelen «Onayla ve Başlat»ı işletmez; yarım saniye sonra işletir", () => {
+  const approve = jest.fn();
+  const u = render(<AiSpecApprovalModal visible specs={SPECS as never} meta={null} onApprove={approve} onReject={jest.fn()} onDismiss={() => {}} />);
+  const pressedAt = Date.now();
+  const clock = jest.spyOn(Date, "now").mockReturnValue(pressedAt);
+  fireEvent.press(u.getByLabelText(i18n.t("ai.pro.onay.oneriyiReddet")));
+  fireEvent.press(u.getByText(i18n.t("ortak.vazgec")));
+  clock.mockReturnValue(pressedAt + 499);
+  fireEvent.press(u.getByTestId("ai-onay-onayla"));
+  expect(approve).not.toHaveBeenCalled();
+  clock.mockReturnValue(pressedAt + 1000);
+  fireEvent.press(u.getByTestId("ai-onay-onayla"));
+  expect(approve).toHaveBeenCalledTimes(1);
+  clock.mockRestore();
+});
