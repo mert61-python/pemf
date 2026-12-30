@@ -342,7 +342,7 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     await act(async () => { await new Promise((done) => setTimeout(done, 300)); });
     expect(time()).toBe("01:05");
     const announced = u.UNSAFE_root.findAll((n: { type: unknown; props: { accessibilityLiveRegion?: string } }) => n.type === "View" && n.props.accessibilityLiveRegion === "polite");
-    expect(announced.filter((n: { findAll: (f: (c: { props: { testID?: string } }) => boolean) => unknown[] }) => n.findAll((c) => c.props.testID === "ses-kayit-suresi").length > 0)).toEqual([]);
+    expect(announced.filter((n: { findAll: (f: (c: { props: { testID?: string } }) => boolean) => unknown[] }) => n.findAll((c) => c.props.testID === "ses-kayit-suresi").length > 0).length).toBe(0); // sayı: düğüm ağacı yazdırılırsa jest çöker
     clock.mockRestore();
     await bas(u, T("ai.ses.durdur"));
     expect(u.queryByTestId("ses-kayit-suresi")).toBeNull();

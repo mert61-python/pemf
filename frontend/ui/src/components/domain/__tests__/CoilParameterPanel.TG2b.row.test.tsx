@@ -221,9 +221,11 @@ describe("2.4.5 #5 — ondalık ayracı satırda da dilinki (üstteki kutu 7,83 
     expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
   });
   it("KRİTİK: virgülle yazılan değer karta doğru gider; okunamayan değer yazıldığı gibi söylenir", async () => {
-    const u = draw({ layout: "columns" });
+    const onDegerler = jest.fn();
+    const u = draw({ layout: "columns", onDegerler });
     fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7,83");
     expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,83");
+    expect(onDegerler).toHaveBeenLastCalledWith(coil.coilId, expect.objectContaining({ freq: "7.83" })); // üst ekrana noktalı bildirilir
     await act(async () => { fireEvent.press(u.getByLabelText(i18n.t("kontrol.panel.baslatEtiketi"))); });
     expect(mockPost.mock.calls[0][1]).toMatchObject({ freq: 7.83, start: true });
     await act(async () => { await new Promise((done) => setTimeout(done, 420)); }); // Button aynı düğmenin ikinci basışını 400 ms yutar
