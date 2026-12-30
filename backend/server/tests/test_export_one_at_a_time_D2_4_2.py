@@ -117,11 +117,12 @@ def test_KRITIK_D2_4_2_istemci_koparsa_KILIT_is_bitince_birakilir(o):
             ara = await c.post("/api/data/export", json={"passphrase": PAROLA})
             o.birak.set()
             t0 = time.monotonic()
-            while True:  # kilit, şifreleme bitip görev kapanınca bırakılır; ne kadar süreceği makineye bağlıdır
-                son = await c.post("/api/data/export", json={"passphrase": PAROLA})
-                if son.status_code != 409 or time.monotonic() - t0 > 20:
-                    return ara, son
-                await asyncio.sleep(0.05)
+            # İş şifrelemeyle bitmez: üretilen dosya aynı parolayla geri çözülüp doğrulanır (yüklü makinede 0,2 sn'yi aşar — 2.4.5'te ölçüldü).
+            while o.api._DISA_AKTARMA_KILIDI.locked() and time.monotonic() - t0 < 20:
+                await asyncio.sleep(0.02)
+            assert o.esz[0] == 0, "kilit iş SÜRERKEN bırakıldı"
+            son = await c.post("/api/data/export", json={"passphrase": PAROLA})
+            return ara, son
 
     ara, son = asyncio.run(_s())
     assert ara.status_code == 409, (
