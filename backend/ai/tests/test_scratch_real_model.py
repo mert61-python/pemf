@@ -67,26 +67,27 @@ REFERANSLAR = {
 
 # CY1 a (istem 70 · Y345-2): AYRI ZAMAN SINIRI. GitHub'da (istem 66 CT3) bu fikstür normalde 112–113 sn sürdü; bir turda 36 dk
 # bitmedi ve backend işi 120 dk'da İPTAL oldu (biten 13 001 testin sonucu da kayboldu). Sınır aşılırsa YALNIZ bu dosyanın testleri
-# kırmızı, ileti asılmanın yığınlarını + bellek + kilit durumunu taşır. Kapı: tools/ci/tests/test_CY1a_real_model_time_limit.py
+# kırmızı, ileti asılmanın yığınlarını + bellek + kilit durumunu taşır. 2.4.5: hesap taze bir süreçte koşar, sınırda süreç öldürülür (uzun
+# yaşayan işçide aynı hesap bazı CI koşularında 96 sn yerine 600 sn'yi aşıyordu). Kapı: tools/ci/tests/test_CY1a_real_model_time_limit.py
 GERCEK_MODEL_SURE_SINIRI_SN = 600
+
+
+def _analizler():
+    """Model BİR KEZ yüklenir (isit → modül cache'i); iki görüntü tam yoldan geçer — hepsi tek süre sınırı içinde."""
+    cihaz = m.isit()
+    assert cihaz is not None, "warmup model yükleyemedi (cell/PT mevcutken)"
+    cikti = {}
+    for ad in REFERANSLAR:
+        yol = GIRDI / ad
+        assert yol.exists(), f"test girdisi eksik: {yol}"
+        cikti[ad] = m.scratch_analiz(str(yol), scratch_yonu="dikey", pixel_mm=0.0016)
+    return cikti
 
 
 @pytest.fixture(scope="module")
 def sonuclar():
-    """Model BİR KEZ yüklenir (isit → modül cache'i); iki görüntü tam yoldan geçer — hepsi tek süre sınırı içinde."""
-
-    def _is():
-        cihaz = m.isit()
-        assert cihaz is not None, "warmup model yükleyemedi (cell/PT mevcutken)"
-        cikti = {}
-        for ad in REFERANSLAR:
-            yol = GIRDI / ad
-            assert yol.exists(), f"test girdisi eksik: {yol}"
-            cikti[ad] = m.scratch_analiz(str(yol), scratch_yonu="dikey", pixel_mm=0.0016)
-        return cikti
-
-    return time_limit.sure_sinirli(
-        _is, sinir_sn=GERCEK_MODEL_SURE_SINIRI_SN, ad="Scratch gerçek model (isit + 2 görüntü)"
+    return time_limit.taze_surecte(
+        _analizler, sinir_sn=GERCEK_MODEL_SURE_SINIRI_SN, ad="Scratch gerçek model (isit + 2 görüntü)"
     )
 
 
