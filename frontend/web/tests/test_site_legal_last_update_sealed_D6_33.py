@@ -9,6 +9,7 @@ onayının süreye bağlılığı — `git show bc4469fb -- apps/web/src/pages/L
 2026-12-24 INC-D-64 (sahip onayı Y700): KVKK metninde yalnız menü yolu düzeltildi → son değişiklik 24 Aralık 2026.
 2026-12-27 WS1 (sahip kararı Y767 madde 5): çerez politikasından YALNIZ analitik çerez cümlesi çıktı (sitede analitik çerez yok) → 27 Aralık 2026.
 2026-12-30 WS2 (sahip kararı Y771): KVKK metninde adların saklama cümlesi tek cümleye indi → 30 Aralık 2026.
+2026-12-30 WS3 (Y799, Y771'in devamı): Kullanım Şartları'nda "Akıllı teşhis" yerine "Yapay zekâ ile ön değerlendirme" → tarih aynı gün.
 
 ÖLÇÜT (git geçmişine BAĞIMLI DEĞİL — CI `actions/checkout` fetch-depth=1, orkestratör notu C2b): yayınlanan TR yasal içeriğin ÖZETİ (SHA-256:
 `legal.json` TR — sayfa kabuğu hariç · yasal belge başlıkları · COMPANY satıcı kimliği) bu dosyadaki MÜHÜRLE eşit olmalı ve ekrandaki tarih mührün
@@ -34,12 +35,12 @@ KOK = kok()
 from pemf_testkit import cross as capraz  # noqa: E402
 
 MUHUR = {
-    "ozet": "576d332687a542db06cdd7f5ca79e620fa65726550c1dee2107c9482e453676b",
+    "ozet": "7e4ecc03900c188742bbac03373a21814588223bd027f3ea35642c80a8574461",
     "tarih_tr": "30 Aralık 2026",
     "tarih_en": "December 30, 2026",
     "tarih_iso": "2026-12-30",
-    #: Bağlayıcı TR metni son değiştiren commit (adların saklama cümlesi, WS2 · Y771) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
-    "kaynak_commit": "ffda2fcc",
+    #: Bağlayıcı TR metni son değiştiren commit (Kullanım Şartları'nda 'yapay zekâ ile ön değerlendirme', WS3 · Y799) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
+    "kaynak_commit": "95259985",
 }
 
 _WEB = KOK / "frontend" / "web"
