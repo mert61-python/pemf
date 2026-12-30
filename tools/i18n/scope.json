@@ -280,7 +280,7 @@
    "aciklama": "yönlendirici hata iletileri (hasta, geçmiş, seans, kimlik, sistem, güncelleme, jeton)",
    "durum": "tamam",
    "metin": 160,
-   "dosyaSayisi": 18
+   "dosyaSayisi": 19
   },
   {
    "ad": "sunucu-10b-ana-sunucu",
@@ -10529,6 +10529,17 @@
    ],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "backend/server/src/pemf_backend/security/module_gate.py": {
+   "yuzey": "sunucu",
+   "grup": "sunucu-10a-yonlendirici",
+   "sira": 10,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 (Y823): yeni dosya, metinler katalogda"
   },
   "backend/server/src/pemf_backend/security/pairing.py": {
    "yuzey": "sunucu",

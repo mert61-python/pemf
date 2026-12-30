@@ -1079,6 +1079,12 @@
       "surucuAcilmadi": "modülün sürücüsü açılamadı"
     }
   },
+  "modulKilidi": {
+    "okunamadi": "Modül bilgisi okunamadığı için bu işlem başlatılamadı. İnternete bağlanıp yeniden deneyin; sürerse destek ekibine yazın. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "satinAlinmadi": "Bu modül kliniğinizde açık değil. Kullanmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "sizeVerilmedi": "Bu modül kliniğinizde var ama size açılmamış. Klinik yöneticinizden açmasını isteyin. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez.",
+    "suresiBitti": "Bu modülün süresi bitti. Uzatmak için klinik yöneticinizle görüşün. Süren seans, ACİL DURDUR ve geçmiş kayıtlarınız bundan etkilenmez."
+  },
   "onay": {
     "hata": {
       "onayKullanildi": "Bu onay zaten kullanıldı. Yeni öneri alın.",
