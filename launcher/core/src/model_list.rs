@@ -228,6 +228,66 @@ pub fn listeleri_gocla(manifest_raw: &str, install_root: &Path) -> usize {
     n
 }
 
+/// ESKİ ÜRÜN DOSYALARI (2.4.5 #56): ürünün bir zamanlar model klasörüne koyduğu, bugün HİÇBİR pakette olmayan dosyalar (yol + boyut +
+/// sha256). Dosya listesi (`model_listeleri.json`) tutulmaya başlamadan önce kurulan bilgisayarlarda bunları hiçbir liste bilmiyordu, bu
+/// yüzden hiç silinmediler (38 dosya, 816 MB). Bir paketten model çıkarılırsa buraya eklenir; kapı `launcher/tests/test_retired_model_files.py`.
+const ESKI_URUN_DOSYALARI: &str = include_str!("retired_models.json");
+
+/// Çalışan arka uç bu klasördeki dosya YOLUNU bellekte tutuyor olabilir (kedi organ modelleri; aynıları program paketinin içinde) → arka uç
+/// açıkken dokunulmaz, bir sonraki açılışta silinir.
+const ACIKKEN_DOKUNULMAZ: &str = "ai_models/ai_hub/inference_cat_organ/";
+
+/// Eski model dosyası temizliğinin sonucu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct EskiTemizlik {
+    pub adet: usize,
+    pub bayt: u64,
+}
+
+/// Eski sürümlerden kalan ürün modellerini sil (2.4.5 #56); silinen miktar başlatıcı günlüğüne yazılır.
+///
+/// SİLİNMEZ: manifest okunamıyorsa · kurulu sürüm manifestteki değilse (güncelleme bekliyor / kademeli dağıtım) · geri alma penceresi açıksa
+/// (eski sürüm yedekte duruyor) · kurulu bir profilin dosya listesi bilinmiyorsa ya da manifestteki pakete ait değilse → HİÇBİRİ. Tek tek:
+/// bir paketin listesindeki dosya, boyutu ya da içeriği üründekinden farklı olan (değiştirilmiş) ve tabloda adı geçmeyen her şey kalır:
+/// kullanıcının / hocanın modeli, kalibrasyon setleri (`odak/veri`), tanınmayan klasör.
+pub fn eski_dosyalari_sil(manifest_raw: &str, install_root: &Path, arka_uc_acik: bool) -> EskiTemizlik {
+    let adaylar: Vec<ListeGirdisi> = serde_json::from_str(ESKI_URUN_DOSYALARI).unwrap_or_default();
+    eski_dosyalari_sil_ile(&adaylar, manifest_raw, install_root, arka_uc_acik)
+}
+
+fn eski_dosyalari_sil_ile(adaylar: &[ListeGirdisi], manifest_raw: &str, install_root: &Path, arka_uc_acik: bool) -> EskiTemizlik {
+    let mut sonuc = EskiTemizlik::default();
+    let Some(paketteki) = guncel_paket_dosyalari(manifest_raw, install_root) else { return sonuc };
+    for g in adaylar.iter().filter(|g| !arka_uc_acik || !g.yol.starts_with(ACIKKEN_DOKUNULMAZ)) {
+        // Kilitli dosya diğerlerini durdurmaz; sonraki açılışta yeniden denenir.
+        if let Ok((_, bayt @ 1..)) = yetimleri_sil(install_root, std::slice::from_ref(g), &HashSet::new(), Some(&paketteki)) {
+            sonuc.adet += 1;
+            sonuc.bayt += bayt;
+        }
+    }
+    if sonuc.adet > 0 {
+        let satir = format!("eski model dosyalari silindi: {} dosya, {} MB", sonuc.adet, sonuc.bayt / 1_000_000);
+        crate::secret_store::oturum_gunlugune_yaz(install_root, &satir);
+    }
+    sonuc
+}
+
+/// Kurulu BÜTÜN profillerin dosyaları, ancak kurulum manifestle birebir aynıyken; kuşkulu her durumda `None` (= hiçbir şey silinmez).
+fn guncel_paket_dosyalari(manifest_raw: &str, install_root: &Path) -> Option<HashSet<String>> {
+    let manifest = crate::Manifest::parse(manifest_raw).ok()?;
+    let plan = crate::flow::pending_updates(manifest_raw, install_root).ok()?;
+    let geri_alinabilir = install::runtime_old_dir(install_root).exists() || install::app_backup_dir(install_root).exists();
+    let profiller = install::read_installed_profiles(install_root);
+    if plan.needed() || plan.rollout_bekliyor || geri_alinabilir || profiller.is_empty() || !install::backend_path(install_root).exists() {
+        return None;
+    }
+    for p in &profiller {
+        let hedef = crate::flow::birlesik_model_sha(&manifest.model_packages(p).ok()?);
+        bilinen(install_root, p).filter(|l| l.sha.eq_ignore_ascii_case(&hedef))?;
+    }
+    diger_profillerin_kumesi(install_root, "")
+}
+
 #[allow(non_snake_case)]
 #[cfg(test)]
 mod tests {
@@ -425,5 +485,115 @@ mod tests {
         let zsha = crate::verify::sha256_file(&z).unwrap();
         install::record_model_sha(r, "vet", &zsha);
         assert_eq!(listeleri_gocla(&man(&zsha, fs::metadata(&z).unwrap().len()), r), 0);
+    }
+
+    /// #56 sahnesi: güncel kurulum (runtime manifestle aynı, `vet` profilinin listesi biliniyor) + tarihî ürün dosyaları + dokunulmayacaklar.
+    fn eski_sahne(r: &Path) -> (String, Vec<ListeGirdisi>) {
+        let exe = install::backend_path(r);
+        fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        fs::write(exe, b"exe").unwrap();
+        install::record_base_sha(r, &"a".repeat(64));
+        install::add_installed_profiles(r, &["vet".into()]);
+        kaydet(r, "vet", &"b".repeat(64), vec![g("ai_models/ai_hub/cat_thermal/m.onnx", b"PAKETTE")], vec![]);
+        install::record_model_sha(r, "vet", &"b".repeat(64));
+        for (y, v) in [
+            ("ai_models/ai_hub/cat_thermal/m.onnx", b"PAKETTE".as_slice()),
+            ("ai_models/ai_hub/em_kedi/eski.onnx", b"ESKI-MODEL"),
+            ("ai_models/ai_hub/inference_cat_organ/models/organ.onnx", b"ORGAN"),
+            ("ai_models/ai_hub/em_petri/degisti.onnx", b"HOCANIN"),
+            ("ai_models/ai_hub/em_kedi/hoca_yeni.onnx", b"HOCA"),
+            ("ai_models/ai_hub/odak/veri/kal_1/model.onnx", b"KAL"),
+            ("ai_models/ft_bekleyen/model.pt", b"FT"),
+            ("ai_models/ai_hub/taninmayan/x.onnx", b"X"),
+        ] {
+            dosya(r, y, v);
+        }
+        let plat = crate::platform::current();
+        let m = format!(
+            r#"{{"schema":2,"version":"9.9.9","runtimes":{{"{plat}":{{"url":"https://github.com/a/base.zip","sha256":"{}","size":10}}}},
+                "models":{{"vet":{{"url":"https://github.com/a/vet.zip","sha256":"{}","size":7}}}}}}"#,
+            "a".repeat(64),
+            "b".repeat(64)
+        );
+        let adaylar = vec![
+            g("ai_models/ai_hub/cat_thermal/m.onnx", b"PAKETTE"), // tabloda olsa da pakette → KALIR
+            g("ai_models/ai_hub/em_kedi/eski.onnx", b"ESKI-MODEL"),
+            g("ai_models/ai_hub/inference_cat_organ/models/organ.onnx", b"ORGAN"),
+            g("ai_models/ai_hub/em_petri/degisti.onnx", b"URUNUNK"), // aynı boyut, başka içerik → KALIR
+            g("ai_models/ai_hub/em_petri/yok.onnx", b"YOK"),
+        ];
+        (m, adaylar)
+    }
+
+    const KALACAKLAR: [&str; 6] = [
+        "ai_models/ai_hub/cat_thermal/m.onnx",
+        "ai_models/ai_hub/em_petri/degisti.onnx",
+        "ai_models/ai_hub/em_kedi/hoca_yeni.onnx",
+        "ai_models/ai_hub/odak/veri/kal_1/model.onnx",
+        "ai_models/ft_bekleyen/model.pt",
+        "ai_models/ai_hub/taninmayan/x.onnx",
+    ];
+
+    /// 2.4.5 #56 ÖNCE-KIRMIZI: hiçbir pakette olmayan eski ürün modeli silinir ve miktarı günlüğe yazılır; paketteki, değiştirilmiş,
+    /// kullanıcının / hocanın koyduğu ve tanınmayan dosya kalır. Arka uç açıkken yolunu tutabileceği klasör sonraki açılışa kalır.
+    #[test]
+    fn KRITIK_245_56_eski_urun_modeli_SILINIR_kullanicinin_ve_paketin_dosyasi_KALIR() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let (m, adaylar) = eski_sahne(r);
+        assert_eq!(eski_dosyalari_sil_ile(&adaylar, &m, r, true), EskiTemizlik { adet: 1, bayt: 10 });
+        assert!(r.join(&adaylar[2].yol).is_file(), "arka uç açıkken kedi organ modeli silindi");
+        assert_eq!(eski_dosyalari_sil_ile(&adaylar, &m, r, false), EskiTemizlik { adet: 1, bayt: 5 });
+        assert!(!r.join("ai_models/ai_hub/inference_cat_organ").exists(), "boş klasör kaldı");
+        for f in KALACAKLAR {
+            assert!(r.join(f).is_file(), "{f} silindi");
+        }
+        assert_eq!(eski_dosyalari_sil_ile(&adaylar, &m, r, false), EskiTemizlik::default(), "silinecek kalmamışken silme sayıldı");
+        let gunluk = fs::read_to_string(crate::secret_store::oturum_gunlugu_path(r)).unwrap();
+        assert_eq!(gunluk.matches("eski model dosyalari silindi: 1 dosya").count(), 2, "{gunluk}");
+    }
+
+    /// 2.4.5 #56: kuşkulu her durumda HİÇBİR ŞEY silinmez.
+    #[test]
+    fn KRITIK_245_56_manifest_okunamaz_geri_alma_acik_ya_da_liste_bilinmezken_HICBIR_SEY_silinmez() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let (m, adaylar) = eski_sahne(r);
+        let sil = |m: &str| eski_dosyalari_sil_ile(&adaylar, m, r, false).adet;
+        assert_eq!(sil("{bozuk"), 0, "manifest okunamadı");
+        assert_eq!(sil(&m.replace(&"a".repeat(64), &"c".repeat(64))), 0, "program güncellemesi bekliyor");
+        assert_eq!(sil(&m.replace(&"b".repeat(64), &"c".repeat(64))), 0, "model güncellemesi bekliyor");
+        assert_eq!(sil(&m.replace(r#""vet":"#, r#""home":"#)), 0, "kurulu profil manifestte yok");
+        for yedek in [install::runtime_old_dir(r), install::app_backup_dir(r)] {
+            fs::create_dir_all(&yedek).unwrap();
+            assert_eq!(sil(&m), 0, "eski sürüme dönüş hâlâ mümkün: {yedek:?}");
+            fs::remove_dir_all(&yedek).unwrap();
+        }
+        let liste = fs::read(yol(r)).unwrap();
+        fs::remove_file(yol(r)).unwrap();
+        assert_eq!(sil(&m), 0, "profilin dosya listesi bilinmiyor");
+        fs::write(yol(r), liste).unwrap();
+        let exe = install::backend_path(r);
+        fs::rename(&exe, exe.with_extension("yok")).unwrap();
+        assert_eq!(sil(&m), 0, "program kurulu değil");
+        fs::rename(exe.with_extension("yok"), &exe).unwrap();
+        assert_eq!(sil(&m), 2, "ön koşul: sahne sağlamken temizlik koşmalı");
+    }
+
+    /// Gömülü tablo okunur; yalnız ürünün model klasörlerini söyler (kalibrasyon ve bekleyen modeller tabloya giremez).
+    #[test]
+    fn KRITIK_245_56_gomulu_tablo_OKUNUR_ve_yalniz_urun_klasorleri() {
+        let v: Vec<ListeGirdisi> = serde_json::from_str(ESKI_URUN_DOSYALARI).unwrap();
+        assert!(v.len() >= 38 && v.iter().map(|g| g.boyut).sum::<u64>() > 800_000_000, "{}", v.len());
+        for g in &v {
+            assert_eq!(crate::flow::model_yolunu_normalize_et(&g.yol).unwrap().as_deref(), Some(g.yol.as_str()));
+            assert!(g.yol.starts_with("ai_models/ai_hub/") && !g.yol.contains("/odak/") && g.sha256.len() == 64, "{g:?}");
+        }
+        let d = tempfile::tempdir().unwrap();
+        let (m, _) = eski_sahne(d.path());
+        let y = "ai_models/ai_hub/inference_human_kidney_disease/best_model.txt";
+        dosya(d.path(), y, b"ExtraTrees\r\n");
+        assert_eq!(eski_dosyalari_sil(&m, d.path(), true), EskiTemizlik { adet: 1, bayt: 12 });
+        assert!(!d.path().join(y).exists());
     }
 }

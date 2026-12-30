@@ -4,7 +4,7 @@
  "s_sayisi": 70,
  "ozet": {
   "K": {
-   "islev": 73,
+   "islev": 74,
    "eksik_satir": 0
   },
   "S": {
@@ -784,6 +784,11 @@
    "sinif": "K",
    "eksik": 0,
    "neden": "2.4.5 #41: yükleme yoklamasının sonucunu bekçi için saklar; davranış testli."
+  },
+  "acilista_eski_modelleri_sil": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #56: açılıştaki eski model temizliği (kök ve çalışan arka uç sorusu enjekte); `KRITIK_245_56_*` davranış testli."
   },
   "arka_uc_durumu": {
    "sinif": "S",

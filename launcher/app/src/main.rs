@@ -1511,6 +1511,14 @@ fn check_runtime_update_ile(root: &std::path::Path, manifest_raw: String) -> Res
     Ok(plan_to_json(&plan))
 }
 
+/// #56: başlatıcı açılışındaki eski model temizliği (arka plan iş parçacığında) — güncelleme sonunda arka uç açık olduğu için bırakılanlar
+/// ve 2.4.5'ten önce güncellenmiş bilgisayarlar. Başka pencere kurulum / güncelleme yaparken dokunmaz.
+fn acilista_eski_modelleri_sil(root: &std::path::Path, manifest_raw: &str, arka_uc_acik: &dyn Fn() -> bool) {
+    if !install::kurulum_kilidi_tutuluyor_mu(root) {
+        pemf_launcher_core::model_list::eski_dosyalari_sil(manifest_raw, root, arka_uc_acik());
+    }
+}
+
 fn unix_simdi_s() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -1728,6 +1736,7 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
         if !geri.bir_sey_yapildi() {
             // DK madde 3: katman değişmedi ama PROFİL güncellenmiş olabilir (sağlık kapısı yok) → saklama kuralı burada.
             ortam2.zip_saklamasi(&manifest_raw, &root2);
+            pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true); // #56: sahiplenilmiş arka uç açık olabilir
             return Ok(GuncellemeSonucu::DegisiklikYok);
         }
         // Bu süreç onaydan SONRA da çalışmaya devam eder → kimliği eski kayıttan değil, onaylanacak paketten
@@ -1776,6 +1785,8 @@ async fn apply_runtime_update_ile<O: KomutOrtami>(
                 flow::guncellemeyi_onayla(&root2, &geri);
                 // DK madde 3: sağlık kapısı GEÇTİ, kayıt yeni sha'yı taşıyor → katman zip'leri artık "kurulu" (saklama kuralı).
                 ortam2.zip_saklamasi(&manifest_raw, &root2);
+                // #56: eski sürüme dönüş kapandı → hiçbir pakette olmayan eski model dosyaları gider (yeni arka uç açık).
+                pemf_launcher_core::model_list::eski_dosyalari_sil(&manifest_raw, &root2, true);
                 // C2: gerçekten çalıştı → döngü-kırıcı sayacı sıfırla (bir sonraki gerçek
                 // güncelleme eski başarısızlıkların kalıntısına takılmasın).
                 install::clear_runtime_attempt(&root2);
@@ -7775,6 +7786,69 @@ Connection: close
         assert_eq!(r["status"], "ready", "{r}");
         assert_eq!(*o.saklama.lock().unwrap(), vec![(5, true)], "onay: {:?}", o.izler());
         assert!(!install::runtime_old_dir(&kok).exists(), "ÖN KOŞUL: onay yapılmadı");
+        let _ = std::fs::remove_dir_all(&kok);
+    }
+
+    /// #56 sahnesi: `vet` profili kurulu ve manifestle aynı; diskte eski sürümden kalan küçük bir ürün dosyası. Döner: (kök, manifest, dosya).
+    #[cfg(windows)]
+    fn eski_modelli_kok(ad: &str) -> (std::path::PathBuf, String, std::path::PathBuf) {
+        let (kok, m) = kp6_guncelleme_koku(ad, &"f".repeat(64));
+        let vet = "d".repeat(64);
+        let m = m.replace(r#""models":{}"#, &format!(r#""models":{{"vet":{{"url":"https://example.invalid/vet.zip","sha256":"{vet}","size":5,"kind":"zip"}}}}"#));
+        install::add_installed_profiles(&kok, &["vet".into()]);
+        install::record_model_sha(&kok, "vet", &vet);
+        std::fs::write(kok.join("model_listeleri.json"), format!(r#"{{"vet":{{"sha":"{vet}","dosyalar":[]}}}}"#)).unwrap();
+        let eski = kok.join("ai_models/ai_hub/inference_human_kidney_disease/best_model.txt");
+        std::fs::create_dir_all(eski.parent().unwrap()).unwrap();
+        std::fs::write(&eski, b"ExtraTrees\r\n").unwrap();
+        (kok, m, eski)
+    }
+
+    /// KRİTİK · 2.4.5 #56 ÖNCE-KIRMIZI: hiçbir pakette olmayan eski model dosyası güncelleme ONAYLANINCA silinir; güncelleme geri alınırsa kalır
+    /// (eski sürüm onu isteyebilir). Başlatıcı açılışında da silinir; o sırada başka pencere kurulum yapıyorsa dokunulmaz.
+    #[cfg(windows)]
+    #[test]
+    fn KRITIK_245_56_eski_model_YALNIZ_onaydan_SONRA_ve_acilista_silinir() {
+        let _k = KP5_B1_KILIT.lock().unwrap_or_else(|e| e.into_inner());
+        let st = AppState::default();
+        let (kok, m, eski) = eski_modelli_kok("m56_geri");
+        let o = Kp6Ortam { kimlikli_hata: true, ..Default::default() };
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m)).unwrap();
+        assert_eq!(r["status"], "rolled_back");
+        assert!(eski.is_file(), "geri alınan güncellemede eski model silindi");
+        let _ = std::fs::remove_dir_all(&kok);
+
+        let (kok, m, eski) = eski_modelli_kok("m56_onay");
+        let (port, kapat, _y, h) =
+            kp5_yanitlayan(|yol, _| if yol == "/api/health" { r#"{"dbReady":true,"firmwareGuncelleme":{"kontrol_edildi":true}}"#.into() } else { "{}".into() });
+        let o = Kp6Ortam::default();
+        *o.kimlikli.lock().unwrap() = Some((kp6_kisa_cocuk(), port));
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi { tam_takas: true, base_sha: "f".repeat(64), ..Default::default() }));
+        let r = tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        kapat.store(true, Ordering::SeqCst);
+        let _ = h.join();
+        assert_eq!(r["status"], "ready", "{r}");
+        assert!(!eski.exists(), "onaylanan güncellemeden sonra eski model dosyası kaldı");
+
+        // Katman değişmedi (yalnız profil güncellendi) → burada da silinir.
+        let koy = || {
+            std::fs::create_dir_all(eski.parent().unwrap()).unwrap();
+            std::fs::write(&eski, b"ExtraTrees\r\n").unwrap();
+        };
+        koy();
+        let o = Kp6Ortam::default();
+        *o.guncelle_sonuc.lock().unwrap() = Some(Ok(flow::GeriAlmaBilgisi::default()));
+        tauri::async_runtime::block_on(apply_runtime_update_ile(&o, &st, kok.clone(), m.clone())).unwrap();
+        assert!(!eski.exists(), "yalnız profil güncellenince eski model dosyası kaldı");
+
+        // Başlatıcı açılışı: başka pencere kurulum yaparken dokunmaz, boştayken siler.
+        koy();
+        let kilit = install::kurulum_kilidi_al(&kok).unwrap();
+        acilista_eski_modelleri_sil(&kok, &m, &|| false);
+        assert!(eski.is_file(), "başka pencere kurulum yaparken model klasörüne dokunuldu");
+        drop(kilit);
+        acilista_eski_modelleri_sil(&kok, &m, &|| false);
+        assert!(!eski.exists(), "başlatıcı açılışında eski model dosyası kaldı");
         let _ = std::fs::remove_dir_all(&kok);
     }
 
