@@ -130,6 +130,8 @@ def test_KARSIT_gecersiz_parametreler_422(istemci, tmp_path):
         assert r2b.status_code == 422, f"{yontem} hâlâ kabul ediliyor"
     r3 = client.post("/api/ai/vision/scratch", data={"image_base64": b64, "pixel_mm": "5.0"})
     assert r3.status_code == 422, "pixel_mm sınırı yok"
+    # 2.4.5 #30: ret kullanıcının ekranda gördüğü seçime (objektif) yönlendirir; alan adı yazılmaz.
+    assert "pixel_mm" not in r3.json()["detail"] and "objektif" in r3.json()["detail"], r3.json()
 
 
 def test_KRITIK_delegate_STRING_paritesi(istemci, monkeypatch, tmp_path):

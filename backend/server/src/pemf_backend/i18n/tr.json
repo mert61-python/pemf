@@ -287,7 +287,7 @@
       "petriPlakaDegil": "Bu modül petri kuyucuğu plakası fotoğrafı bekliyor; yüklenen görüntüde petri kuyucuğu geometrisi bulunamadı. Fantom fotoğrafını 'Fantom Tümör' modülüne, hayvan fotoğrafını ilgili kedi modülüne yükleyin — yanlış modülde üretilen sonuç yanıltıcıdır.",
       "petriPlakaIzgara": "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Tekil petri kapları için 'Tekil petri kapları' kipini seçin; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.",
       "petriPlakaIzgaraYalnizPlaka": "24 kuyucuklu plaka ızgarası oturmadı. Plakayı kareyi dolduracak kadar yakından, tepeden ve dik çekin. Plakanın kenarları kadrajda kalsın; fantom ya da hayvan fotoğrafını ilgili modüle yükleyin. Araştırma için denetim Petri modülündeki 'Gelişmiş (araştırma) ayarları' bölümünden kapatılabilir.",
-      "pixelMm": "pixel_mm 0.00001-0.01 aralığında olmalı (mm/px)",
+      "pixelMm": "Görüntü ölçeği kullanılamıyor: 1 piksel 0,00001 ile 0,01 mm arasında olmalı. Çekimde kullanılan objektifi yeniden seçin.",
       "raporOlusmadi": "Rapor oluşturulamadı.",
       "retikulosit": "Retikülosit model hatası",
       "rnaAnaliz": "RNA analiz hatası",

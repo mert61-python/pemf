@@ -207,7 +207,12 @@ ESKI = [
         "Kayıt sessiz ya da çok zayıf — ses alınamamış olabilir. Mikrofonu yaklaştırıp sessiz bir ortamda ~5 saniye tekrar kaydedin.",
     ),
     ("ai.hata.scratchYonu", {}, "scratch_yonu 'dikey' ya da 'yatay' olmalı"),
-    ("ai.hata.pixelMm", {}, "pixel_mm 0.00001-0.01 aralığında olmalı (mm/px)"),
+    # 2.4.5 #30 TR DEĞİŞTİ: alan adı (pixel_mm) yerine okunur söz + ne yapılacağı
+    (
+        "ai.hata.pixelMm",
+        {},
+        "Görüntü ölçeği kullanılamıyor: 1 piksel 0,00001 ile 0,01 mm arasında olmalı. Çekimde kullanılan objektifi yeniden seçin.",
+    ),
     # BG89 TR DEĞİŞTİ: kullanıcının ekranda bulabileceği yolu söyler
     (
         "ai.hata.scratchKurulum",

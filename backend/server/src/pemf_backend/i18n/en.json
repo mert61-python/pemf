@@ -287,7 +287,7 @@
       "petriPlakaDegil": "This module expects a photo of a well plate; no well plate geometry was found in the uploaded image. Upload the phantom photo to the 'Tumor Phantom' module and the animal photo to the relevant cat module — a result produced in the wrong module is misleading.",
       "petriPlakaIzgara": "The 24-well plate grid could not be fitted. Photograph the plate from directly above, straight on and close enough to fill the frame. For single petri dishes, choose the 'Single petri dishes' mode; upload phantom or animal photos to the relevant module. For research, the check can be turned off in the 'Advanced (research) settings' section of the Well Plate module.",
       "petriPlakaIzgaraYalnizPlaka": "The 24-well plate grid could not be fitted. Photograph the plate from directly above, straight on and close enough to fill the frame. Keep the plate edges in the frame; upload phantom or animal photos to the relevant module. For research, the check can be turned off in the 'Advanced (research) settings' section of the Well Plate module.",
-      "pixelMm": "pixel_mm must be in the range 0.00001-0.01 (mm/px)",
+      "pixelMm": "The image scale cannot be used: 1 pixel must be between 0.00001 and 0.01 mm. Select the objective used for the capture again.",
       "raporOlusmadi": "The report could not be created.",
       "retikulosit": "Reticulocyte model error",
       "rnaAnaliz": "RNA analysis error",
