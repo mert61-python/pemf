@@ -242,11 +242,8 @@ def test_KRITIK_node_modules_ISABETINDE_yalniz_kurulum_atlanir_disa_aktarim_HER_
 
 
 def test_KRITIK_eszamanlilik_ELLE_kosu_push_kosusunu_IPTAL_ETMEZ():
-    d = _wf()
-    assert d["concurrency"] == {
-        "group": "${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}",
-        "cancel-in-progress": True,
-    }
+    d = _wf()["concurrency"]
+    assert "-${{ github.event_name }}-" in d["group"] and d["cancel-in-progress"] is True
 
 
 def test_KRITIK_ozet_PARCALARI_da_gosterir():

@@ -85,8 +85,11 @@ permissions:
 
 # Aynı dalda üst üste gelen push'larda eskisini iptal et (runner dakikası + hızlı geri bildirim).
 # CH2 (istem 99): grup olay türünü de taşır — elle (hedefli / karşılaştırma) koşu aynı dalın push koşusunu İPTAL ETMEZ.
+# 2.4.5 İNC G-1: `duzeltme/dalga-2` itmesi yalnız kendi farkını ölçer (taban = önceki uç) → her itmenin grubu ayrıdır, biri ötekini düşürmez.
+# `cancel-in-progress: false` yetmez: GitHub grupta tek bekleyen koşu tutar, üçüncü itme ikincisini iptal ederdi.
+# Kapı: tools/ci/tests/test_CT2c_ci_quick_set_mode.py
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/duzeltme/dalga-2' && github.sha || 'tek' }}
   cancel-in-progress: true
 
 jobs:
