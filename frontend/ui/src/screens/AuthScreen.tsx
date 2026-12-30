@@ -88,6 +88,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const [error, setError] = useState("");                                      // sunucunun yanıtı
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});    // kutunun altında yazanlar
   const [notice, setNotice] = useState("");                                    // olumlu mesaj (yeşil)
+  const scrollRef = useRef<ScrollView>(null);
   // Klavye "İleri" odak zinciri (ad → soyad → … → e-posta → şifre → tekrar; klinik → şehir → … → gönder).
   const lastNameRef = useRef<TextInput>(null);
   const titleRef = useRef<TextInput>(null);
@@ -122,7 +123,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const switchMode = (m: Mode) => {
     setMode(m);
     clearErrors();
-    setConfirm("");
+    // 2.4.5 #60: yeni form baştan açılır; ötekine yazılan şifre taşınmaz, gösteriliyorsa yeniden gizlenir.
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    setPassword(""); setConfirm(""); setShowPw(false);
     // Kip değişince kayıt profil alanlarını temizle (giriş ↔ kayıt geçişinde eski değerler kalmasın).
     setFirstName(""); setLastName(""); setTitle(""); setPhone("");
     setClinicName(""); setClinicPhone(""); setCity(""); setDistrict(""); setAddress("");
@@ -156,7 +159,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       const r = await sendPasswordReset(email);
       setLoading(false);
       if (r.ok) {
-        setMode("login"); setPassword(""); setConfirm("");
+        switchMode("login");
         setNotice(t("giris.sifirlama.gonderildi"));
       } else setError(r.error || t("giris.sifirlama.gonderilemedi"));
       return;
@@ -393,6 +396,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
           da 'padding' gerekir. Karar tek kaynakta (hooks/useKeyboard.KAV_BEHAVIOR_PENCERE). */}
       <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={s.columns}>
         <ScrollView
+          ref={scrollRef}
           style={s.grow}
           contentContainerStyle={[s.content, {
             paddingTop: insets.top + s.edge.paddingVertical,
