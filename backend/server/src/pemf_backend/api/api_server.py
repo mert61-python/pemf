@@ -264,6 +264,14 @@ def update_live_session_state(*args, e_baglam_nesli: int | None = None, **kwargs
                 _ef_bitis.temizle_degismediyse(e_baglam_nesli)
         except Exception:
             logging.exception("canlı E bağlamı temizlenemedi (seans akışı etkilenmez)")
+    else:
+        # 2.4.5 #16: kartın hastası / hedefi seansın kendi kaydından — AI Pro'nun her tur yazımı da adı taşır (döngü adı bilmez).
+        for alan, kayit in (
+            ("hasta_adi", "patient_name"),
+            ("hedef", "target_condition"),
+            ("baslatma_turu", "baslatma_turu"),
+        ):
+            kwargs.setdefault(alan, str(_active_session.get(kayit) or "").strip() or None)
     return live_state.update_live_session_state(*args, **kwargs)
 
 
@@ -5149,6 +5157,28 @@ async def start_session(payload: SessionStartPayload, request: Request):
     except Exception:
         logging.exception("canlı E bağlamı temizlenemedi (seans akışı etkilenmez)")
 
+    # Dashboard 'Hasta Özeti' kartı için aktif hastayı canlı-duruma yaz (aktif seansın GERÇEK hastası).
+    # İsim in-memory payload'dan (maskesiz); tür/ırk/sahip patient_id ile hasta-DB'den (düz-metin, maskesiz)
+    # zenginleştirilir. Hasta yoksa None → kart "Aktif hasta yok" gösterir. set_live_patient tam snapshot yayınlar.
+    _patient_snap = None
+    _pname = (payload.patient_name or "").strip()
+    if _pname or payload.patient_id:
+        _patient_snap = {"name": _pname or "İsimsiz", "species": "", "breed": "", "owner": ""}
+        if payload.patient_id:
+            try:
+                # C2-2.9: kayıt başlatmadaki iş parçacığında okundu (olay döngüsünde hasta DB G/Ç'si yok).
+                _rec = _hasta_kaydi.get("kayit")
+                if _rec:
+                    _pname = _rec.get("name") or _pname
+                    _patient_snap = {
+                        "name": _pname or "İsimsiz",
+                        "species": _rec.get("species") or "",
+                        "breed": _rec.get("breed") or "",
+                        "owner": _rec.get("owner") or "",
+                    }
+            except Exception:
+                logging.getLogger(__name__).debug("Hasta Özeti snapshot lookup hatasi", exc_info=True)
+
     # D1.99 (B-1.9): kart donanıma GİDEN frekansı gösterir (STM kabul ettiyse STM'in, yoksa ESP'nin normalize değeri).
     _kart_freq = _s_uyg["freq"] if _stm_kabul else normalize_esp_frequency_hz(payload.frequency)
     # i2-F3: yazım nesli KİLİT ALTINDA denetler; denetim ile yazım arasında gelen durdurmada yazım atlanır (False) →
@@ -5162,6 +5192,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
             remaining_min=payload.duration_minutes,
             duration_sec=payload.duration_minutes * 60,
             surus_nesli=_niyet_nesli,
+            hasta_adi=_pname or None,  # 2.4.5 #16: kart hastayı seansla AYNI iletide görür
         )
         is False
     ):
@@ -5199,26 +5230,6 @@ async def start_session(payload: SessionStartPayload, request: Request):
     except Exception:
         logging.exception("seans alan kaydı açılamadı (seans akışı etkilenmez)")
 
-    # Dashboard 'Hasta Özeti' kartı için aktif hastayı canlı-duruma yaz (aktif seansın GERÇEK hastası).
-    # İsim in-memory payload'dan (maskesiz); tür/ırk/sahip patient_id ile hasta-DB'den (düz-metin, maskesiz)
-    # zenginleştirilir. Hasta yoksa None → kart "Aktif hasta yok" gösterir. set_live_patient tam snapshot yayınlar.
-    _patient_snap = None
-    _pname = (payload.patient_name or "").strip()
-    if _pname or payload.patient_id:
-        _patient_snap = {"name": _pname or "İsimsiz", "species": "", "breed": "", "owner": ""}
-        if payload.patient_id:
-            try:
-                # C2-2.9: kayıt başlatmadaki iş parçacığında okundu (olay döngüsünde hasta DB G/Ç'si yok).
-                _rec = _hasta_kaydi.get("kayit")
-                if _rec:
-                    _patient_snap = {
-                        "name": (_rec.get("name") or _pname or "İsimsiz"),
-                        "species": _rec.get("species") or "",
-                        "breed": _rec.get("breed") or "",
-                        "owner": _rec.get("owner") or "",
-                    }
-            except Exception:
-                logging.getLogger(__name__).debug("Hasta Özeti snapshot lookup hatasi", exc_info=True)
     set_live_patient(_patient_snap)
 
     # ESP fail-safe (audit #4): broker erişilemezse ESP bobinleri (6-8) sessizce başlamaz →
@@ -5529,6 +5540,7 @@ def start_ai_session(
             {
                 "is_active": True,
                 "session_id": _new_session_id,
+                "patient_name": prev.get("patient_name") if cont else _hasta_adi,  # 2.4.5 #16: canlı kart buradan okur
                 "mode": mode,
                 "frequency": freq,
                 "duty": duty,

@@ -333,6 +333,10 @@ _live_state = {
         # VAR — canlı durumun şekli seans türünden / sıradan bağımsız kalsın (D189 arayüz fikstürü kapısı).
         "odakDozMt": None,
         "odakBobinSayisi": None,
+        # 2.4.5 #16: seansın hastası, hedefi (veri değeri) ve Kontrol'ün hangi Başlat'ı ("toplu" / "bobin"); yoksa / seans bitince None.
+        "hastaAdi": None,
+        "hedef": None,
+        "baslatmaTuru": None,
         # ÖLÇÜLEN yoğunluk: STM'e bağlı MLX90393'ün seans boyunca gördüğü TEPE |B| (mT).
         # ⚠️ None = HİÇ ÖLÇÜM YOK (sensör bağlı değil / seans yok). 0.0 KOYULMAZ: aşağı
         # akış 0.0'ı "ölçüldü" sayar — bu deponun tekrarlayan arızası. Arayüz None iken
@@ -1112,6 +1116,9 @@ def update_live_session_state(
     odak_doz: float | None = None,
     odak_bobin: int | None = None,
     sure_isliyor: bool | None = None,
+    hasta_adi: str | None = None,
+    hedef: str | None = None,
+    baslatma_turu: str | None = None,
 ) -> bool:
     """React/WebSocket tarafındaki aktif tedavi özetini günceller. @return yazıldı mı (False = "aktif" yazımı ATLANDI).
 
@@ -1150,6 +1157,10 @@ def update_live_session_state(
                 # ODD K-11 (YALNIZ-EK): AI Pro ODAK seansında seçilen doz (mT, mühür) + planın sürdüğü bobin sayısı; yoksa None.
                 "odakDozMt": odak_doz,
                 "odakBobinSayisi": odak_bobin,
+                # 2.4.5 #16: "sürüyor" iletisiyle AYNI yazımda — ad sonradan gelince kart önce adsız ya da önceki hayvanla açılıyordu.
+                "hastaAdi": hasta_adi if is_active else None,
+                "hedef": hedef if is_active else None,
+                "baslatmaTuru": baslatma_turu if is_active else None,
                 "remainingMin": remaining_min,
                 "sureIsliyor": bool(sure_isliyor) if is_active and sure_isliyor is not None else None,
                 "elapsedSec": int(elapsed_sec),

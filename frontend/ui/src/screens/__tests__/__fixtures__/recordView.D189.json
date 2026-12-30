@@ -21,6 +21,7 @@
   "model": "kedi",
   "onay_hedefi": 0,
   "onay_kimligi": "SABIT",
+  "patient_name": "",
   "phase": 0.0,
   "remaining_min": 0,
   "remaining_sec": 0,
@@ -68,10 +69,13 @@
   "tur": "manuel"
  },
  "canliAiPro": {
+  "baslatmaTuru": null,
   "durationSec": 300,
   "dutyTemsilYuzde": 30.0,
   "elapsedSec": 0,
   "frequencyHz": 100.0,
+  "hastaAdi": null,
+  "hedef": null,
   "intensityMt": 0.0,
   "isActive": true,
   "measuredIntensityCoil": null,
@@ -84,10 +88,13 @@
   "sureIsliyor": true
  },
  "canliElle": {
+  "baslatmaTuru": null,
   "durationSec": 300,
   "dutyTemsilYuzde": null,
   "elapsedSec": 0,
   "frequencyHz": 100.0,
+  "hastaAdi": "Pamuk",
+  "hedef": null,
   "intensityMt": 1.5,
   "isActive": true,
   "measuredIntensityCoil": 1,
