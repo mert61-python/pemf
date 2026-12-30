@@ -1507,6 +1507,7 @@
     "kayip": {
       "aciklama": "The coils are not driven automatically even if the image returns. If there are no hands or objects in the cabin and the target looks right, press Resume; press End to finish the session.",
       "aciklamaYavas": "Close other open programs. If there are no hands or objects in the cabin, press Resume; press End to finish the session. If it happens again, tell technical support.",
+      "baskaCihaz": "Another device started this session, and only that device can resume driving. Use that device's screen to resume, or press End to finish the session.",
       "baslik": "Driving paused — {{neden}}",
       "baslikBaslamadi": "Driving on hold — {{neden}}",
       "bitir": "End",
@@ -2006,6 +2007,7 @@
     "isiHaritasiUret": "Generate heat map (the regions the model looked at — the analysis takes a bit longer)",
     "isiHaritasiUretEtiketi": "Generate heat map",
     "kararSurukleyenler": "Decision drivers: {{metin}}",
+    "karsiYonde": "Pointing the other way: {{metin}}",
     "konturBaslik": "Where the model focused",
     "konturBaslikHasta": "Where the model focused — “at risk” decision",
     "konturBaslikSaglikli": "Where the model focused — “healthy” decision",

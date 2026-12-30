@@ -12,12 +12,12 @@ describe("hasta şeridindeki yaş ve kilo", () => {
     expect(weightText("5.1")).toBe("5.1 kg");
   });
 
-  it("bir yaşından küçük ay, büyük yıl olarak", () => {
-    expect(ageText("9")).toBe("9 yıl");
-    expect(ageText("2.5")).toBe("2,5 yıl");
+  it("62 (Y806): bir yaşından küçük ay, büyük «yaş» olarak («yıl» değil)", () => {
+    expect(ageText("9")).toBe("9 yaş");
+    expect(ageText("2.5")).toBe("2,5 yaş");
     expect(ageText("0.33")).toBe("4 ay");
     expect(ageText("0.01")).toBe("1 ay");
-    expect(ageText("0")).toBe("0 yıl");
+    expect(ageText("0")).toBe("0 yaş");
   });
 
   it("okunamayan eski kayıt aynen, boş alan boş", () => {

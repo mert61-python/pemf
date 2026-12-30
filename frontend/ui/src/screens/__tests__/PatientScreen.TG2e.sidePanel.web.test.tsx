@@ -93,7 +93,7 @@ it("KRİTİK: başta sağ sütun boş, hiçbir hasta kendiliğinden seçilmez; s
   expect(document.querySelector('[aria-modal="true"]')).toBeNull();
   expect(byId("hasta-liste")).toBe(list); // liste yeniden kurulmadı (kaydırma yeri korunur)
   expect(byId("hasta-kart-h1")?.getAttribute("aria-current")).toBe("true");
-  for (const part of ["Mia", "Kedi · Tekir", "Ayşe", "4,2 kg", "3 yıl", T("hasta.sayfa.seansBaslat")]) expect(text("hasta-sayfasi")).toContain(part);
+  for (const part of ["Mia", "Kedi · Tekir", "Ayşe", "4,2 kg", "3 yaş", T("hasta.sayfa.seansBaslat")]) expect(text("hasta-sayfasi")).toContain(part);
   await s.testIdTikla("hasta-kart-h2");
   expect(text("hasta-sayfasi")).toContain(T("hasta.kart.belirtilmemis"));
   await s.testIdTikla("hasta-sayfasi-kapat");
@@ -238,7 +238,7 @@ it("yan çevrik telefonda aramanın 'benzer' kayıtları kendi başlığıyla ay
 
 it("telefon: hayvan sahibinde kilo ve yaş, araştırmada grup adın altında; ekleme düğmesi hayvan sahibinde listenin altında", async () => {
   await open(OWNER, 390);
-  expect(text("hasta-kart-h1")).toBe("MiaKedi · Tekir · 4,2 kg · 3 yıl");
+  expect(text("hasta-kart-h1")).toBe("MiaKedi · Tekir · 4,2 kg · 3 yaş");
   expect(byId("hasta-liste")?.textContent).toContain(T("hasta.sozluk.sahip.ekle"));
   await s.ciz(<></>);
   await open(RESEARCH, 390);

@@ -89,6 +89,12 @@ afterEach(async () => {
 });
 
 const govdeMetni = () => document.body.textContent || "";
+/** "Kararı sürükleyenler: …" satırının metni (kart metninde başlıktan "Seçilen N belirti" notuna dek). */
+const driversLine = (body: string): string => {
+  const head = T("ai.xai.kararSurukleyenler", { metin: "" }).trim();
+  expect(body).toContain(head);
+  return body.slice(body.indexOf(head) + head.length).split("Seçilen ")[0];
+};
 /** /ai/log'a giden son kaydın gövdesi (dizge). */
 const sonKayitOzeti = () => {
   const k = postlar("/ai/log");
@@ -131,8 +137,8 @@ describe("UX-015 — hekim hastalık kartı", () => {
     await teshis({ status: "success", results: [{ disease: "Gastroenteritis", probability: 0.8 }], xai: XAI });
     const g = govdeMetni();
     expect(g).toContain(T("ai.hastalik.semptom.kusma"));
-    expect(g).not.toMatch(new RegExp(`${T("hasta.form.yasEtiketi")} [↑↓]`));
-    expect(g).not.toMatch(new RegExp(`${T("ai.hastalik.form.ates")} [↑↓]`));
+    // 2.4.5 #18: yön okla değil sözle; ne destekleyenlerde ne "Karşı yönde" listesinde.
+    for (const absent of ["hasta.form.yasEtiketi", "ai.hastalik.form.ates"]) expect(driversLine(g)).not.toContain(T(absent));
     const kayit = sonKayitOzeti();
     expect(kayit).toContain("Vomiting_bin");
     expect(kayit).not.toContain("\"Age\"");
@@ -162,9 +168,9 @@ describe("UX-015 — girilen vital", () => {
     await metneBas(s, "Kusma");
     await metneBas(s, T("ai.hastalik.teshisiBaslat"));
     await s.bosalt(6);
-    const g = govdeMetni();
+    const g = driversLine(govdeMetni());
     for (const k of ["hasta.form.yasEtiketi", "ai.hastalik.form.kilo", "ai.hastalik.form.nabiz", "ai.hastalik.form.ates", "ai.hastalik.ozellik.sikayetSuresi"]) {
-      expect(g).toContain(`${T(k)} ↑`);
+      expect(g).toContain(T(k));
     }
   });
   it("sunucu XAI'si özellik listesi taşımıyorsa satır gizli (çökme yok)", async () => {
@@ -214,7 +220,7 @@ describe("GK6 YENİ-A8 — seçilmeyen belirti etken diye yazılmaz", () => {
 
   it.each([
     ["pet_owner", "En çok etkileyen: İshal, Kusma"],
-    ["veterinarian", "Kararı sürükleyenler: İshal ↑ · Kusma ↑ · İştah kaybı ↓"],
+    ["veterinarian", "Kararı sürükleyenler: İshal, Kusma · Karşı yönde: İştah kaybı"],
   ] as const)("KRİTİK (%s): satırda yalnız seçilen üç belirti; Geçmiş'e yazılan ve PDF'i besleyen liste de aynı", async (kip, beklenen) => {
     const { satir, kayit } = await degerlendir(kip, ["İştah Kaybı", "Kusma", "İshal"], ORNEK.yanit);
     expect(satir).toBe(beklenen);

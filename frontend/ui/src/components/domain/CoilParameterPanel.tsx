@@ -20,7 +20,7 @@ import { colors, radius } from "@/theme/tokens";
 import { apiPost } from "@/services/apiClient";
 import { eslesmeRehberiniAc } from "@/services/pairingState";
 import { clampTherapyParams } from "@/services/therapyLimits";
-import { frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
+import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@/utils/driveInputs";
 import { measureText } from "@/utils/measureText";
 import type { CoilDeviceAck } from "@/types/domain";
 import { useTranslation } from "react-i18next";
@@ -74,6 +74,8 @@ interface Props {
   /** TE-14 (f) (tezgâh 15-12): seans yüzünden kilitli kartta NEDEN + ne yapılacağı (üst ekran seansın kaynağına göre verir). Yalnız
    *  kilit seanstan geliyorsa çizilir; bağlantı kilidinin kendi iletisi var. Durdur düğmesi hiçbir zaman kilitlenmez. */
   kilitNedeni?: string;
+  /** 2.4.5 #9: cihaz kilitli (ACİL DURDUR mandalı) — Başlat kapalı, nedeni ve yapılacağı. Durdur hiçbir zaman kilitlenmez. */
+  latchReason?: string;
   layout?: CoilRowLayout;
   /** Duty ve faz kutuları görünür mü ("Gelişmiş")? Kapalıyken üst satırdan farklı bir duty / faz satırda YAZAR: görünmeyen değerle sürüş olmaz. */
   showAdvanced?: boolean;
@@ -130,6 +132,7 @@ export function CoilParameterPanel({
   onBaslatmaUcusta,
   girisAcik = false,
   kilitNedeni,
+  latchReason,
   layout = "stacked",
   showAdvanced = true,
   selected = false,
@@ -216,7 +219,7 @@ export function CoilParameterPanel({
       const bozuk = okunan.freq === null ? { raw: freq, key: t("kontrol.panel.frekansHz") }
         : okunan.duty === null ? { raw: duty, key: t("kontrol.panel.dutyYuzde") }
           : okunan.phase === null ? { raw: phase, key: t("kontrol.panel.fazDerece") } : null;
-      const neden = bozuk ? t("kontrol.ekran.gecersizDegerGovde", bozuk)
+      const neden = bozuk ? t("kontrol.ekran.gecersizDegerGovde", { ...bozuk, raw: decimalText(bozuk.raw) })
         : sureDk === null ? t("kontrol.ekran.sureOlmaz")
           : !running && okunan.duty! <= 0 && okunan.freq !== 0 ? t("kontrol.panel.dutySifir") : null; // BG87
       if (neden !== null) {
@@ -410,7 +413,7 @@ export function CoilParameterPanel({
   const sureHatasi = !baglantiKilidi && sureDk === null;
   const kutu = (label: string, value: string, onChangeText: (v: string) => void, style: object, hatali = false) => (
     <View style={columns ? style : s.field}>
-      <TextField label={label} hideLabel={columns} invalid={hatali} value={value} onChangeText={onChangeText} editable={!baglantiKilidi} keyboardType="numeric" selectTextOnFocus />
+      <TextField label={label} hideLabel={columns} invalid={hatali} value={decimalText(value)} onChangeText={(v) => onChangeText(v.replace(",", "."))} editable={!baglantiKilidi} keyboardType="numeric" selectTextOnFocus />
     </View>
   );
   const kutular = usesBulkValues || (compact && !expanded) ? null : (
@@ -424,7 +427,7 @@ export function CoilParameterPanel({
 
   /** Kutuları görünmeyen duty / faz üst satırdan farklıysa yazılır. */
   const gizliFark = !usesBulkValues && (!showAdvanced || (compact && !expanded)) && (duty !== String(defaultDuty) || phase !== String(defaultPhase))
-    ? t("kontrol.panel.ozetGelismis", { duty: duty.trim() || defaultDuty, faz: phase.trim() || defaultPhase }) : null;
+    ? t("kontrol.panel.ozetGelismis", { duty: decimalText(duty.trim() || String(defaultDuty)), faz: decimalText(phase.trim() || String(defaultPhase)) }) : null;
 
   const numara = (
     onToggleSelected ? (
@@ -435,7 +438,7 @@ export function CoilParameterPanel({
     ) : <View style={s.box} accessible accessibilityLabel={t("kontrol.bobin.baslik", { id: coilId })}><Text style={s.boxText}>{coilId}</Text></View>
   );
 
-  const ozet = t("kontrol.panel.ozet", { hz: freq.trim() || defaultFreq, dk: duration.trim() || "-" });
+  const ozet = t("kontrol.panel.ozet", { hz: decimalText(freq.trim() || String(defaultFreq)), dk: decimalText(duration.trim() || "-") });
   const orta = compact && !usesBulkValues ? (
     <Pressable style={s.summary} onPress={() => setExpanded((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded }}
       accessibilityLabel={`${t("kontrol.bobin.baslik", { id: coilId })}, ${ozet}`} testID={`coil-row-toggle-${coilId}`}>
@@ -464,9 +467,9 @@ export function CoilParameterPanel({
           icon={d.phone ? undefined : running ? <RefreshCw /> : <Play />}
           label={running ? t("kontrol.panel.uygula") : t("kontrol.panel.baslat")}
           accessibilityLabel={running ? t("kontrol.panel.guncelleEtiketi") : t("kontrol.panel.baslatEtiketi")}
-          accessibilityHint={disabled ? kilitNedeni : undefined}
+          accessibilityHint={disabled ? kilitNedeni : latchReason}
           onPress={() => void sendCommand(true)}
-          disabled={isDisabled || loading}
+          disabled={isDisabled || loading || latchReason !== undefined}
         />
       )}
       {running ? (

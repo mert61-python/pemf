@@ -79,6 +79,8 @@ import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
 import { cihazYok } from "@/utils/homeView";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
+import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
 import { bobinOlcumAlanlari } from "@/utils/cabinSensor";
@@ -174,7 +176,8 @@ export function ControlScreen() {
     closed.current = false;
     return () => { closed.current = true; };
   }, []);
-  const canliHastaAdi = snapshot.patient?.name || "";
+  const canliHasta = liveSessionPatient(snapshot);
+  const canliHastaAdi = canliHasta.name;
   const seansiBenimse = useCallback((ws: ActiveTreatment) => {
     setBaslatilanAd(""); // DA-01: izlenen başka seanstır — bu ekrandan başlatılanın adı ona taşınmaz
     benimse(ws);
@@ -303,7 +306,7 @@ export function ControlScreen() {
   // yazılmaz ("Seans sürüyor") — seçili hasta TAHMİN edilmez.
   const seansHastaAdi = canliHastaAdi || baslatilanAd;
   // BG2: "Zeytin (Ayşe) için seans sürüyor" — sahip yalnız CANLI durumdan (ad da oradansa); bilinmiyorsa yalnız ad.
-  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, snapshot.patient?.owner, userMode) : baslatilanAd;
+  const seansHastaGorunen = canliHastaAdi ? adVeSahip(canliHastaAdi, canliHasta.owner, userMode) : baslatilanAd;
   const isStmConnected = snapshot.stm === "online";
   const isCoilConnected = useCallback(
     (coil: { id: number; connected?: boolean }) =>
@@ -498,7 +501,7 @@ export function ControlScreen() {
       const [raw, dflt] = fields[key];
       const v = readNumber(raw, dflt);
       if (v === null) {
-        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
+        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: decimalText(raw), key: alanAdi[key] }));
         return null;
       }
       out[key] = v;
@@ -817,7 +820,9 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.uygulandi"),
         ekle(tek
-          ? t("kontrol.ekran.uygulandiGovde", { count: surulen.length, freq: tek.frequency, duty: tek.duty, phase: tek.phase, duration: tek.durationMinutes })
+          ? t("kontrol.ekran.uygulandiGovde", {
+              count: surulen.length, freq: decimalText(String(tek.frequency)), duty: decimalText(String(tek.duty)), phase: decimalText(String(tek.phase)), duration: tek.durationMinutes,
+            })
           : t("kontrol.ekran.uygulandiGovdeBobinBasina", { count: surulen.length, duration: kalanDk })),
       );
     } else {
@@ -826,7 +831,7 @@ export function ControlScreen() {
       platformAlert(
         t("kontrol.ekran.kartTazelenemedi"),
         ekle(tek
-          ? t("kontrol.ekran.kartTazelenemediGovde", { freq: tek.frequency })
+          ? t("kontrol.ekran.kartTazelenemediGovde", { freq: decimalText(String(tek.frequency)) })
           : t("kontrol.ekran.kartTazelenemediGovdeBobinBasina")),
       );
     }
@@ -950,6 +955,9 @@ export function ControlScreen() {
   // UX-001 · Y562 karar 5: ACİL DURDUR'dan sonra (mandal kurulu) gözlem notu penceresi AÇILMAZ — mandal seans kapanmadan ÖNCE de
   // SONRA da gelebilir (geç gelen veri); bekleyen not düşer, "Sıfırla" pencereyi geri getirmez. Her E-stop mandalı kurar (D1.81).
   const mandalAktif = snapshot.estopMandali?.aktif === true;
+  // ✕ ile kapatılan satırların yeri (gözlem notu · yüklenen kayıtlı ayar): altındaki düğmeler ve ACİL DURDUR yerinden oynamaz.
+  const noteSpace = useHeldSpace(isActive);
+  const loadedSpace = useHeldSpace(isActive);
   useEffect(() => {
     if (mandalAktif && obsSession) setObsSession(null);
   }, [mandalAktif, obsSession]);
@@ -1098,10 +1106,15 @@ export function ControlScreen() {
   const satirDuzeni: CoilRowLayout = design.phone || alcak ? "compact" : tabloEni >= (gelismisAcik ? 720 : COMPACT_CONTENT) ? "columns" : "stacked";
   const kutuEni = tabloEni >= COMPACT_CONTENT ? styles.quarter : styles.halfWidth;
 
+  // 2.4.5 #9: cihaz kilitliyken sunucu her başlatmayı reddeder → Başlat'lar kapalı, nedeni üstlerinde (karar her çizimde canlı durumdan).
+  const baslatKapali = baglantiYok || mandalAktif;
+  const kilitMetni = snapshot.estopMandali?.bostaKapanis === true ? t("guvenlik.mandal.pcKapandi") : t("kontrol.ekran.onceKilidiAcin", { dugme: t("guvenlik.mandal.sifirla") });
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
+  ) : mandalAktif ? (
+    <LockReason text={kilitMetni} testID="kontrol-once-kilit" />
   ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
     <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
   ) : null;
@@ -1201,7 +1214,7 @@ export function ControlScreen() {
         icon={<Play />}
         label={t("kontrol.ekran.otomatikBaslat")}
         onPress={handleStartAuto}
-        disabled={loading || baglantiYok || hastaYok || autoLoading || elleDozBekliyor || dozBos}
+        disabled={loading || baslatKapali || hastaYok || autoLoading || elleDozBekliyor || dozBos}
         testID="kontrol-otomatik-baslat"
       />
     </View>
@@ -1311,6 +1324,7 @@ export function ControlScreen() {
             // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
             girisAcik={isActive && uygulaKaynagi === "bobin"}
             kilitNedeni={kilitNedeni}
+            latchReason={mandalAktif ? kilitMetni : undefined}
           />
         ))}
       </List>
@@ -1332,13 +1346,13 @@ export function ControlScreen() {
               {seansiYapanSatiri}
               <View style={styles.start} testID="kontrol-baslat-satiri">
                 <View style={styles.action} testID="kontrol-baslat-hucre">
-                  <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baglantiYok}
+                  <Button block icon={<Play />} label={t("kontrol.ekran.topluBaslat")} onPress={handleStartToplu} disabled={loading || baslatKapali}
                     testID="kontrol-toplu-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.topluBaslatIpucu")}</Text>
                 </View>
                 <View style={styles.action} testID="kontrol-baslat-hucre">
                   <Button block variant="secondary" size="lg" icon={<SlidersVertical />} label={t("kontrol.ekran.bobinAyarlariylaBaslat")} onPress={handleStartBobin}
-                    disabled={loading || baglantiYok} testID="kontrol-bobin-ayarlariyla-baslat" />
+                    disabled={loading || baslatKapali} testID="kontrol-bobin-ayarlariyla-baslat" />
                   <Text style={styles.quiet}>{t("kontrol.ekran.bobinAyarlariylaBaslatIpucu")}</Text>
                 </View>
               </View>
@@ -1369,12 +1383,12 @@ export function ControlScreen() {
       )}
     >
       {yuklenen !== null && !isActive ? (
-        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" testID="kontrol-sablon-yuklendi"
+        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" onLayout={loadedSpace.measure} testID="kontrol-sablon-yuklendi"
           text={t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
-          action={<CloseButton onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat" />}>
+          action={<CloseButton onPress={() => { loadedSpace.hold(); setYuklenen(null); }} testID="kontrol-sablon-yuklendi-kapat" />}>
           {kipiFarkli.length > 0 ? <Text style={styles.warnText}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text> : null}
         </Notice>
-      ) : null}
+      ) : loadedSpace.space}
       {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
           sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
       <View style={styles.wrap}>
@@ -1448,7 +1462,7 @@ export function ControlScreen() {
         subject={seansHastaAdi && !baglantiYok ? (
           <Text style={styles.subject} numberOfLines={2} testID="kontrol-seans-hasta">
             <Text style={styles.subjectName}>{seansHastaAdi}</Text>
-            {(canliHastaAdi ? [speciesLabel(t, snapshot.patient?.species), sahipYazisi(t, snapshot.patient?.owner, userMode)] : []).filter(Boolean).map((x) => ` · ${x}`).join("")}
+            {(canliHastaAdi ? [speciesLabel(t, canliHasta.species), sahipYazisi(t, canliHasta.owner, userMode)] : []).filter(Boolean).map((x) => ` · ${x}`).join("")}
           </Text>
         ) : null}
         // Yan tutulan telefonda kart kısa kalır (tasarım s. 161); dik telefonda ve genişte çizim kartın içinde (s. 29, 140).
@@ -1463,7 +1477,7 @@ export function ControlScreen() {
         paused={time.paused}
         // INC-A-34 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresiz / kapalıyken kaydın değeri.
         durationSec={isActive && kayitToplamSn > 0 ? time.elapsedSec + time.remainingSec : kayitToplamSn}
-        frequencyHz={treatment?.frequencyHz ?? 0}
+        {...sessionCardValues(wsSeans, treatment)}
         intensityMt={treatment?.intensityMt ?? 0}
         // D1.89 · İG-6.11 (b): ölçülen yoğunluk/tepe ve AI Pro duty temsili WS `activeTreatment`ten gelir — yerel kopya
         // (`useSessionControl`) bunları HİÇ doldurmuyordu, "(ölçülen)" rozeti üretimde çizilmiyordu.
@@ -1476,9 +1490,6 @@ export function ControlScreen() {
         odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
         // KT1 (Y395): bobinler farklı frekansta sürülebilir — çip kartın bildirdiği (ACK) çalışan bobin frekanslarından.
         bobinFrekanslari={isActive ? coils.filter((c) => c?.running).map((c) => c.frequencyHz) : null}
-        // KT1b (Y402): hangi Başlat düğmesiyle başladı (Toplu Başlat / Bobin Ayarlarıyla Başlat); bilinmiyorsa satır yok.
-        baslatmaTuru={treatment?.baslatmaTuru ?? null}
-        hedef={treatment?.hedef ?? null}
         onStop={stopSession}
         onEmergencyStop={emergencyStop}
         loading={sessionStopping}
@@ -1495,7 +1506,7 @@ export function ControlScreen() {
       {/* UX-001 (+087): gözlem notu satırı — güvenlik koşulları penceresiyle AYNI (durdurma turu yok · `useGozlemNotuGosterilebilir`: teyitsiz
           durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
-        <Notice testID="kontrol-gozlem-satiri" icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
+        <Notice testID="kontrol-gozlem-satiri" onLayout={noteSpace.measure} icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
           title={wasCompleted(endedRecord) ? t("hasta.gozlem.tamamlandi") : cutShort ? t("hasta.gozlem.yaridaKaldi") : t("hasta.gozlem.bitti")}
           text={[obsSession.patientName, endedRecord && seansSureMetni(t, endedRecord)].filter(Boolean).join(" · ")}
           action={(
@@ -1505,10 +1516,10 @@ export function ControlScreen() {
                 <Button variant="secondary" icon={contentWidth < NARROW_PHONE ? undefined : <Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
                   onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
               </View>
-              <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />
+              <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => { noteSpace.hold(); setObsSession(null); }} testID="kontrol-gozlem-satiri-atla" />
             </View>
           )} />
-      ) : null}
+      ) : noteSpace.space}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Ana Ekran'la aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!isActive && !hardwareRunningOutOfSession && !tanitimAcik} connected={wsConnected} profile={userMode} showName={!!operatorEmail} />
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}

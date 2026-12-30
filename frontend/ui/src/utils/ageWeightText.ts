@@ -13,7 +13,7 @@ export function weightText(weight: string | undefined): string {
   return `${Number.isFinite(n) ? decimal(n) : weight} kg`;
 }
 
-/** UX-012: 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl". */
+/** UX-012: 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806). */
 export function ageText(age: string | undefined): string {
   if (!age) return "";
   const n = parse(age);

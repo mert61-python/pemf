@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, useWindowDimensions } from "react-native";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Info, RefreshCw } from "lucide-react-native";
 import { CoilReadings } from "@/components/domain/CoilReadings";
@@ -54,6 +55,13 @@ function useEtkinProfil(): UserMode {
  */
 export function hesaplaBobinSayisi(ham: readonly GorunurlukGirdisi[]): number {
   return gorunurBobinler(ham).length || STM_BOBIN_SAYISI;
+}
+
+/** 2.4.5 #19: 1 dakikadan kısa ortalama saniyeyle; seans var ama sunucu dakikayı aşağı yuvarladıysa "< 1 dk" — "0 dk" seans yapılmamış gibi okunur. */
+function averageDuration(t: TFunction, { averageMinutes, total }: SessionReport): { value: string; unit: string } {
+  const seconds = Math.round(averageMinutes * 60);
+  if (seconds > 0 && seconds < 60) return { value: String(seconds), unit: t("kontrol.sinir.birimSn") };
+  return { value: seconds === 0 && total > 0 ? "< 1" : String(Math.round(averageMinutes)), unit: t("kontrol.sinir.birimDk") };
 }
 
 export function KpiDashboardScreen() {
@@ -106,7 +114,7 @@ export function KpiDashboardScreen() {
   const stats = [
     { label: terms.raporToplam, value: report ? String(report.total) : unknown },
     { label: t("ana.kpi.tamamlanmaOrani"), value: report ? rate : unknown },
-    { label: t("ana.kpi.ortSure"), ...(report ? { value: String(Math.round(report.averageMinutes)), unit: t("kontrol.sinir.birimDk") } : { value: unknown }) },
+    { label: t("ana.kpi.ortSure"), ...(report ? averageDuration(t, report) : { value: unknown }) },
     { label: t("ana.kpi.durdurulanIptal"), value: report ? String(report.stopped ?? "—") : unknown },
   ];
 

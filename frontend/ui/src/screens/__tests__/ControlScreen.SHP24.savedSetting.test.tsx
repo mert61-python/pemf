@@ -238,8 +238,10 @@ describe("yükleme ≠ başlatma", () => {
   it("yüklendi satırı kapatılır ve seans başlayınca kalkar (biten seansta geri gelmez)", async () => {
     const u = await sekmeAc();
     await bas(u, `sablon-yukle-${A}`);
+    fireEvent(u.getByTestId("kontrol-sablon-yuklendi"), "layout", { nativeEvent: { layout: { height: 60 } } });
     await bas(u, "kontrol-sablon-yuklendi-kapat");
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).toBeNull();
+    expect(u.getByTestId("held-space").props.style).toEqual({ height: 60 }); // 2.4.5: altındaki kutular ve Başlat parmağın altına kaymaz
     await kayitliSekme(u);
     await bas(u, `sablon-yukle-${A}`);
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).not.toBeNull();
@@ -322,6 +324,16 @@ describe("BG61 — araştırmada ayar adı ipucu", () => {
 });
 
 describe("kaydetme", () => {
+  it("KRİTİK (2.4.5 #5): kesirli değer listede ve kaydedilecekler kartında dilin ondalık ayracıyla", async () => {
+    depo = [sablon(A, "Schumann", { frequency: 7.83, duty: 12.5, bobin_parametreleri: [{ coil_id: 1, frequency: 9.5, duty: 33.5, phase: 0, duration_minutes: 20 }] })];
+    const u = await sekmeAc();
+    const list = textOf(u.getByTestId("kontrol-sablon"));
+    expect(list).toContain("7,83 Hz · duty %12,5");
+    expect(list).toContain("9,5 Hz · duty %33,5");
+    await bas(u, `sablon-yukle-${A}`);
+    await kayitliSekme(u);
+    expect(textOf(u.getByTestId("sablon-kaydedilecek"))).toMatch(/^Frekans7,83 HzDuty · faz%12,5/);
+  });
   it("KRİTİK: gövde yalnız ad + ayar; hasta adı / hedef / kip alanı YOK; değerler kaydetmeden önce görünür", async () => {
     const u = await sekmeAc();
     const kart = within(u.getByTestId("sablon-kaydet-karti"));

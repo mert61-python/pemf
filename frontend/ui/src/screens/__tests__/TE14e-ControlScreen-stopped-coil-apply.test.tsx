@@ -55,6 +55,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
+import { laterPress } from "@/components/ui/__tests__/laterPress";
 import { ControlScreen } from "@/screens/ControlScreen";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
@@ -95,6 +96,7 @@ const govde = () => String(mockAlert.mock.calls[mockAlert.mock.calls.length - 1]
 const batchBobinleri = () => mockApiPost.mock.calls.filter((c) => c[0] === "/coil/batch").map((c) => c[1].coil_ids);
 
 beforeEach(() => {
+  laterPress(); // önceki testin "ekran az önce değişti" damgası (500 ms) buraya taşmasın: hızlı makinede bobin basışı yutuluyordu
   mockAktif = false;
   mockTedavi = null;
   mockApiPost.mockReset();

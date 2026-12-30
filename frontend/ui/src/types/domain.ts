@@ -153,6 +153,8 @@ export interface ActiveTreatment {
   /** KT1b (istem 89 · Y402): Kontrol'ün hangi Başlat'ıyla başladı — "toplu" (üst satır) · "bobin" (bobin kartları). Yoksa
    *  (Otomatik / AI Pro / eski sunucu) seans kartı satırı çizmez; "Parametreleri Uygula" bobin kartlarını uygular. */
   baslatmaTuru?: BaslatmaTuru | null;
+  /** 2.4.5 #16 (yalnız-ek): seansın hastası / örneği, seansla AYNI iletide. Yok / null = hasta seçilmedi ya da eski sunucu → `snapshot.patient`. */
+  hastaAdi?: string | null;
   /** BG20: seansın hedefi (Hazır ayar "Doku İyileşmesi" …; VERİ — gösterim `hedefEtiketi`). Elle / AI Pro seansında yok (AI Pro'nun hedefi mod adında). */
   hedef?: string | null;
 }

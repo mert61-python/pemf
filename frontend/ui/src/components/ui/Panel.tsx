@@ -41,7 +41,7 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
   const s = useDesignStyles(createStyles);
   const { phone } = useDesign();
   return (
-    <View style={[s.panel, flush && s.clip, style]} testID={testID}>
+    <View style={[s.panel, flush && (pinFooter && CLIP_PINNED ? CLIP_PINNED : s.clip), style]} testID={testID}>
       {title || action || onClose ? (
         <View style={s.header}>
           {icon ? tintIcon(icon, colors.textSecondary, s.iconBox.width) : null}
@@ -60,6 +60,9 @@ export function Panel({ title, icon, action, onClose, footer, pinFooter, flush, 
 const PINNED = Platform.OS === "web"
   ? ({ position: "sticky", bottom: 1, zIndex: 1, backgroundColor: colors.surface, boxShadow: `0 1px 0 ${colors.line}`, borderBottomLeftRadius: radius.panel, borderBottomRightRadius: radius.panel } as unknown as ViewStyle)
   : null;
+
+/** `hidden` paneli kaydırma kabı yapar: şerit ekranın değil panelin dibine yapışır, uzun listenin altında kalırdı (2.4.5 #36). */
+const CLIP_PINNED = Platform.OS === "web" ? ({ overflow: "clip" } as unknown as ViewStyle) : null;
 
 export interface SectionProps {
   title: string;

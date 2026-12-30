@@ -111,6 +111,22 @@ describe.each([["Ana Ekran", DashboardScreen], ["Seans", ControlScreen]] as cons
     expect(metin(u)).toBeNull();
   });
 
+  it("KRİTİK SIRA (2.4.5): ✕'ten sonra satırın yeri aynı yükseklikte boş kalır (düğmeler parmağın altına kaymaz); bobinler çalışınca bırakılır", async () => {
+    const u = await ac();
+    expect(u.queryByTestId("held-space")).toBeNull();
+    fireEvent(u.getByTestId("yarida-kalan-seans"), "layout", { nativeEvent: { layout: { height: 64 } } });
+    await act(async () => { fireEvent.press(u.getByTestId("yarida-kalan-seans-kapat")); });
+    expect(u.getByTestId("held-space").props.style).toEqual({ height: 64 });
+    await yenile(u);
+    expect(u.queryByTestId("held-space")).not.toBeNull(); // kendiliğinden kapanmaz
+    mockCalisan = true;
+    await yenile(u);
+    expect(u.queryByTestId("held-space")).toBeNull();
+    mockCalisan = false; sunucu = { session: null };
+    await yenile(u);
+    expect(u.queryByTestId("held-space")).toBeNull(); // eski yer geri gelmez
+  });
+
   it("GEÇ GELEN VERİ: açılışta sunucu hazır değil → satır yok; bağlantı gelince çizilir", async () => {
     sunucu = null; mockBagli = false;
     const u = await ac();

@@ -732,6 +732,8 @@ export function AiProPanel({
   // ⚠️ AYNI CİHAZDA sekme değişiminde durdurmak KASITLI ve KORUNUYOR ("panel kapanınca backend
   // bobinleri BAŞSIZ sürmeye devam ediyordu") — bastırma YALNIZ seansı biz başlatmadıysak.
   const ownedRef = useRef(false);
+  /** Süren seansı başka cihaz başlattı: sürüşü yalnız o sürdürebilir (`/ai/pro/surdur` ötekine 403 verir). */
+  const [foreignSession, setForeignSession] = useState(false);
   const clientIdRef = useRef("");
   /** Onay / red isteği uçuşta mı (eşzamanlı bekçi — `approveAndStart` notu). */
   const onayAkisiRef = useRef(false);
@@ -797,6 +799,8 @@ export function AiProPanel({
         st.ownerClientId === undefined
           ? active
           : active && !!st.ownerClientId && st.ownerClientId === clientIdRef.current;
+      // 2.4.5 #15: her okumada yeniden (sahiplik ve kendi kimliğimiz sonradan gelir). Sahibi bilinmeyen seansı sunucu herkese sürdürtür.
+      setForeignSession(active && !!st.ownerClientId && !!clientIdRef.current && st.ownerClientId !== clientIdRef.current);
       setRunning(active);
       setDurumOkundu(true);
       // AP-B1 (S-AP.1): panel sökülüp yeniden açıldı (rota / sekme değişimi) — İLK okumada sunucudaki durum benimsenir: süren seansın /
@@ -2314,11 +2318,14 @@ export function AiProPanel({
         icon={<CirclePause />}
         title={kayipBaslamadi ? t("ai.pro.kayip.baslikBaslamadi", { neden: kayipNedenMetni }) : t("ai.pro.kayip.baslik", { neden: kayipNedenMetni })}
         // Y782: ölçüm yavaşsa kaybolan görüntü yok; yapılacağı sunucunun metni söylüyor, gelmediyse (telefon) burada yazar.
-        text={kayipNedeni === "yavas" ? stopReason || t("ai.pro.kayip.aciklamaYavas") : t("ai.pro.kayip.aciklama")}
+        // 2.4.5 #15: başka cihazın seansında Sürdür işe yaramaz → düğme yok, nereden sürdürüleceği yazar; Bitir her cihazda çalışır.
+        text={foreignSession ? t("ai.pro.kayip.baskaCihaz") : kayipNedeni === "yavas" ? stopReason || t("ai.pro.kayip.aciklamaYavas") : t("ai.pro.kayip.aciklama")}
         testID="aipro-kayip-duraklatildi"
         action={
           <View style={s.buttons}>
-            <Button label={t("ai.pro.kayip.surdur")} accessibilityLabel={t("ai.pro.kayip.surdurEtiket")} disabled={busy} onPress={surdur} testID="aipro-kayip-surdur" />
+            {foreignSession ? null : (
+              <Button label={t("ai.pro.kayip.surdur")} accessibilityLabel={t("ai.pro.kayip.surdurEtiket")} disabled={busy} onPress={surdur} testID="aipro-kayip-surdur" />
+            )}
             <Button variant="secondary" urgent label={t("ai.pro.kayip.bitir")} accessibilityLabel={t("ai.pro.kayip.bitirEtiket")} onPress={stop} testID="aipro-kayip-bitir" />
           </View>
         }

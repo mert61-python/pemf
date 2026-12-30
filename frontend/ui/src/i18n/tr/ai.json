@@ -646,7 +646,7 @@
       "nabizOrnek": "ör. 140",
       "sureEtiketi": "Süre (gün)",
       "sureOrnek": "ör. 2",
-      "yil": "yıl"
+      "yil": "yaş"
     },
     "gecersizAralik": "{{label}} geçersiz ({{lo}}–{{hi}} aralığında olmalı).",
     "hangiBelirtiler": "Hangi belirtiler var?",
@@ -1507,6 +1507,7 @@
     "kayip": {
       "aciklama": "Görüntü geri gelse de bobinler kendiliğinden sürülmez. Kabinde el ya da nesne yoksa ve hedef doğru görünüyorsa Sürdür'e basın; seansı bitirmek için Bitir.",
       "aciklamaYavas": "Açık başka programları kapatın. Kabinde el ya da nesne yoksa Sürdür'e basın; seansı bitirmek için Bitir. Yinelenirse teknik desteğe bildirin.",
+      "baskaCihaz": "Bu seansı başka bir cihaz başlattı; sürüşü yalnız o cihaz sürdürebilir. Sürdürmek için o cihazın ekranını kullanın, seansı bitirmek için Bitir'e basın.",
       "baslik": "Sürüş duraklatıldı — {{neden}}",
       "baslikBaslamadi": "Sürüş bekliyor — {{neden}}",
       "bitir": "Bitir",
@@ -2006,6 +2007,7 @@
     "isiHaritasiUret": "Isı haritası üret (modelin baktığı bölgeler — analiz biraz uzar)",
     "isiHaritasiUretEtiketi": "Isı haritası üret",
     "kararSurukleyenler": "Kararı sürükleyenler: {{metin}}",
+    "karsiYonde": "Karşı yönde: {{metin}}",
     "konturBaslik": "Modelin dikkat ettiği bölge",
     "konturBaslikHasta": "Modelin dikkat ettiği bölge — “riskli” kararı",
     "konturBaslikSaglikli": "Modelin dikkat ettiği bölge — “sağlıklı” kararı",

@@ -30,13 +30,16 @@ import {
   type GecersizDeger, type KartMetinleri, type ManuelGirdisi, type Sablon, type SablonAyari, type SablonHatasi,
 } from "@/services/sessionPlans";
 import type { Design } from "@/theme/design";
+import { decimalText } from "@/utils/driveInputs";
 import { colors, radius } from "@/theme/tokens";
+
+const shown = (n: number): string => decimalText(String(n));
 
 /** Ayarın değerleri: ilk satır özet, kart değerleri farklıysa altında bobin satırları (görünmeyen değerle kayıt / yükleme olmaz). */
 const ayarSatirlari = (t: TFunction, ayar: SablonAyari): string[] => [
-  t("kontrol.sablon.ozet", { hz: ayar.frequency, duty: ayar.duty, faz: ayar.phase, dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) }),
+  t("kontrol.sablon.ozet", { hz: shown(ayar.frequency), duty: shown(ayar.duty), faz: shown(ayar.phase), dk: ayar.duration_minutes, liste: bobinListesi(ayar.coil_ids) }),
   ...ayar.bobin_parametreleri.map((b) =>
-    t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: b.frequency, duty: b.duty, faz: b.phase, dk: b.duration_minutes ?? ayar.duration_minutes })),
+    t("kontrol.sablon.bobinSatiri", { id: b.coil_id, hz: shown(b.frequency), duty: shown(b.duty), faz: shown(b.phase), dk: b.duration_minutes ?? ayar.duration_minutes })),
 ];
 
 function hataMetni(t: TFunction, hata: SablonHatasi, azami: number): string {
@@ -53,7 +56,8 @@ function hataMetni(t: TFunction, hata: SablonHatasi, azami: number): string {
 }
 
 /** INC-D-75 (6): "0" faz alanında da yazar → geçersiz değerin alanı ve bobin kartı ekrandaki adıyla söylenir. */
-function gecersizMetni(t: TFunction, { ham, alan, bobin }: GecersizDeger): string {
+function gecersizMetni(t: TFunction, { ham: raw, alan, bobin }: GecersizDeger): string {
+  const ham = decimalText(raw);
   const ad = {
     freq: t("kontrol.panel.frekansHz"), duty: t("kontrol.panel.dutyYuzde"), phase: t("kontrol.panel.fazDerece"), duration: t("kontrol.panel.sureDk"),
   }[alan];
@@ -248,8 +252,8 @@ export function useSavedSettings(
         <View>
           <Text style={styles.hint}>{t("kontrol.sablon.kaydedilecek")}</Text>
           <List testID="sablon-kaydedilecek">
-            <ValueRow label={t("kontrol.sablon.deger.frekans")} value={t("kontrol.sablon.deger.frekansDegeri", { hz: toplanan.ayar.frequency })} />
-            <ValueRow label={t("kontrol.sablon.deger.dutyFaz")} value={t("kontrol.sablon.deger.dutyFazDegeri", { duty: toplanan.ayar.duty, faz: toplanan.ayar.phase })} />
+            <ValueRow label={t("kontrol.sablon.deger.frekans")} value={t("kontrol.sablon.deger.frekansDegeri", { hz: shown(toplanan.ayar.frequency) })} />
+            <ValueRow label={t("kontrol.sablon.deger.dutyFaz")} value={t("kontrol.sablon.deger.dutyFazDegeri", { duty: shown(toplanan.ayar.duty), faz: shown(toplanan.ayar.phase) })} />
             <ValueRow label={t("kontrol.sablon.deger.sure")} value={t("ana.dakika", { dk: toplanan.ayar.duration_minutes })} />
             <ValueRow label={t("kontrol.baslatma.bobin")} value={bobinListesi(toplanan.ayar.coil_ids)} />
           </List>

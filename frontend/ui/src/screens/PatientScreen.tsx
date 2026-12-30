@@ -20,6 +20,7 @@ import { useSidePanel } from "@/hooks/useSidePanel";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiGet, apiPost, platformConfirm } from "@/services/apiClient";
+import { decimalText } from "@/utils/driveInputs";
 import { duzenlemePayloadu } from "@/utils/patientUpdate";
 import { dropHeldForm, registerOpenForm, takeHeldForm, type PatientFormDraft } from "@/utils/heldPatientForm";
 import type { Patient, RouteKey } from "@/types/domain";
@@ -83,7 +84,7 @@ export function kiloMetni(kilo: string | undefined): string {
   return i18n.t("hasta.kart.kiloDeger", { kilo: Number.isFinite(n) ? ondalik(n) : kilo });
 }
 
-/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
+/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); sayı değilse (eski kayıt) aynen. */
 export function yasMetni(yas: string | undefined): string {
   if (!yas) return "";
   const n = Number(String(yas).replace(",", "."));
@@ -419,11 +420,13 @@ export function PatientScreen() {
       vet_contact: p.vet_contact || "",
       owner_email: p.owner_email || ""
     };
-    // INC-E-25 (2): yaş kartla aynı birimde (baseline HAM kayıt kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
+    // INC-E-25 (2): yaş kartla aynı birimde (ay kipinde baseline HAM kalır — kaydetmede yıl karşılığı karşılaştırılır, değişmeyen yaş gitmez).
     const yasFormu = kayitliYasFormu(loaded.age);
+    // 2.4.5 #5: kutuda ondalık ayracı dilinki ("4,2"); karşılaştırma aynı yazımla yapılır → dokunulmayan yaş / kilo gönderilmez.
+    const shown = { ...loaded, age: decimalText(yasFormu.deger), weight: decimalText(loaded.weight) };
     formKey.current = {};
-    setForm({ ...loaded, age: yasFormu.deger });
-    setEditBaseline(loaded);  // orijinal snapshot → kaydetmede diff için
+    setForm(shown);
+    setEditBaseline({ ...shown, age: yasFormu.birim === "ay" ? loaded.age : shown.age });  // orijinal snapshot → kaydetmede diff için
     setYasBirimi(yasFormu.birim);
     setDigerAlan(null);
     setHatalar({});

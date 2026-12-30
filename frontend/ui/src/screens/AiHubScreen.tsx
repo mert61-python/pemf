@@ -42,7 +42,9 @@ import { groupFindings, individualMarks, readFindings, type FindingGroup, type F
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { alanMetni, konumMetni, pikselKipiNotu } from "@/components/domain/EmDoseRow";
+import { attributionText } from "@/utils/attributionText";
 import { csvIndir, csvMetni, panoyaKopyala, type CsvHucre } from "@/utils/resultExport";
+import { clockText } from "@/utils/clockText";
 import { measureText } from "@/utils/measureText";
 import { PermitBox, IzinNedeni, useIzinRed } from "@/components/domain/PermitBox";
 import { PemfGateBox, type PemfKapisi } from "@/components/domain/PemfGateBox";
@@ -1072,15 +1074,29 @@ const sesNetDegil = (r: { guvenilir?: boolean; top_1_class?: string } | null | u
 const soundAdvice = (sinif: string | undefined): { title: string; text: string } =>
   catSoundAdvice(sinif) ?? { title: sinif || i18n.t("ai.gorsel.tamamlandi"), text: i18n.t("ai.ses.analizEdildi") };
 
-/** Ses kaydının yeri: kaydederken sayaç yerine durum, ses varken dalgası, yokken boş alan. */
+/** Kaydın başından beri geçen süre (2.4.5 #28). Saatten hesaplanır: ekran kapanıp açılınca geri kalmaz. */
+function RecordingTime() {
+  const styles = useDesignStyles(createStyles);
+  const [start] = useState(() => Date.now());
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 250);
+    return () => clearInterval(timer);
+  }, [start]);
+  return <Text style={styles.kayitSuresi} testID="ses-kayit-suresi">{clockText(seconds)}</Text>;
+}
+
+/** Ses kaydının yeri: kaydederken durum ve geçen süre, ses varken dalgası, yokken boş alan. */
 function SesAlani({ kaydediyor, kaynak, ad, bosBaslik, bosIpucu, children }: { kaydediyor: boolean; kaynak: string | Blob | null; ad: string; bosBaslik: string; bosIpucu: string; children?: ReactNode }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
   if (kaydediyor) {
     return (
-      <View style={styles.kayitAlani} accessibilityLiveRegion="polite">
+      <View style={styles.kayitAlani}>
         <Mic color={colors.accent} size={styles.kayitSimge.width} strokeWidth={1.75} />
-        <Text style={styles.kalin}>{t("ai.ses.kaydediliyor")}</Text>
+        {/* Yalnız durum duyurulur; süre de içinde olsa ekran okuyucu her saniye konuşurdu. */}
+        <View accessibilityLiveRegion="polite"><Text style={styles.kalin}>{t("ai.ses.kaydediliyor")}</Text></View>
+        <RecordingTime />
         {children}
       </View>
     );
@@ -1723,7 +1739,7 @@ const vitalGirildi = (v: string): boolean => !!formSayisi(v);
  *  Geniş tutuldu: ağır üşüme ve sıcak çarpması aralığın içinde kalır (modelin eğitim verisi 39,0 ± 0,6 °C). */
 const OLASI_ATES = { alt: 32, ust: 43 };
 
-/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük ↑ · Süre ↑ · Nabız ↓" (↑ tahmin lehine). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
+/** Ortak XAI satırı: "Kararı sürükleyenler: Öksürük, Süre · Karşı yönde: Nabız" (yön sözle: `attributionText`). `xai` = yalnız girilen değerler (`girilenEtkenler`). */
 function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) => string }) {
   const { t } = useTranslation();
   const styles = useDesignStyles(createStyles);
@@ -1736,7 +1752,7 @@ function XaiSatiri({ xai, etiketle }: { xai: DiseaseXai; etiketle: (f: string) =
     return belirtiler.length ? <Text style={styles.metin}>{t("ai.xai.enCokEtkileyen", { metin: belirtiler.join(", ") })}</Text> : null;
   }
   if (!etkenler.length) return null;
-  return <Text style={styles.metin}>{t("ai.xai.kararSurukleyenler", { metin: etkenler.map((oz) => `${etiketle(oz.feature)} ${oz.attribution >= 0 ? "↑" : "↓"}`).join(" · ") })}</Text>;
+  return <Text style={styles.metin}>{t("ai.xai.kararSurukleyenler", { metin: attributionText(t, etkenler.map((oz) => ({ name: etiketle(oz.feature), attribution: oz.attribution }))) })}</Text>;
 }
 /** Kayıttaki "4.5" → arayüz dilinde "4,5"; sayı değilse boş (form yanlış değerle dolmaz). */
 const kayittanSayi = (v: string | undefined): string => {
@@ -3763,7 +3779,7 @@ function RnaTablosu({ result }: { result: AiResult }) {
           extra: surukleyen.length ? (
             // Sahip 2026-09-12: genler iki satıra sığmayınca devamı üç noktanın arkasında kalıyordu.
             <ExpandableText style={styles.kucuk} satir={2} testID="xai-genler">
-              {t("ai.rna.surukleyenGenler", { genler: surukleyen.slice(0, 5).map((g) => `${g.gene} ${g.attribution >= 0 ? "↑" : "↓"}`).join("  ·  ") })}
+              {t("ai.rna.surukleyenGenler", { genler: attributionText(t, surukleyen.slice(0, 5).map((g) => ({ name: g.gene, attribution: g.attribution }))) })}
             </ExpandableText>
           ) : null,
         };
@@ -4993,6 +5009,7 @@ const createStyles = (d: Design) =>
     // Ses
     kayitAlani: { alignItems: "center", justifyContent: "center", gap: d.space.md, minHeight: 220, padding: d.space.lg, borderWidth: 1, borderColor: colors.accent, borderRadius: radius.control, backgroundColor: colors.background },
     kayitSimge: { width: d.type.figure },
+    kayitSuresi: { color: colors.text, fontSize: d.type.section, fontWeight: "700", fontVariant: ["tabular-nums"] },
     // Kamera
     kameraCercevesi: { alignSelf: "center", width: "100%", borderRadius: radius.control, overflow: "hidden", backgroundColor: colors.media },
     kameraAlani: { width: "100%", height: "100%" },

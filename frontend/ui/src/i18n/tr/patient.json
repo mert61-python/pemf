@@ -65,9 +65,9 @@
     "turYer": "Türü (örn: Kedi)",
     "vetTelEtiketi": "Veteriner iletişim telefonu",
     "vetTelYer": "Veteriner / İletişim (Tel)",
-    "yasAraligi": "Yaşı yalnız sayıyla yazın (ör. 2 ya da 1,5) ve birimini seçin — en çok 50 yıl.",
+    "yasAraligi": "Yaşı yalnız sayıyla yazın (ör. 2 ya da 1,5) ve birimini seçin — en çok 50 yaş.",
     "yasBirimAy": "ay",
-    "yasBirimYil": "yıl",
+    "yasBirimYil": "yaş",
     "yasEtiketi": "Yaş",
     "yasYer": "Yaş (Sayı)"
   },
@@ -133,8 +133,8 @@
     "turAdi": "Tür",
     "yasAy_one": "{{count}} ay",
     "yasAy_other": "{{count}} ay",
-    "yasYil_one": "{{n}} yıl",
-    "yasYil_other": "{{n}} yıl"
+    "yasYil_one": "{{n}} yaş",
+    "yasYil_other": "{{n}} yaş"
   },
   "kimlik": {
     "baskaArastirmaciSilme": "Bu cihazdan yalnız kendi kayıtlarınızı silebilirsiniz — başka araştırmacının ve sahipsiz kayıtları cihazın kendi ekranından silin.",

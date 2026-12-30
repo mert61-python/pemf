@@ -7,7 +7,8 @@ type Point = { timestamp: number; magneticMt: number; objectTemp: number; olcule
 let mockHistory: Record<number, Point[]> = {};
 let mockLink = { connectionQuality: "live", telemetryStale: false };
 let mockCoils: object[] = [];
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: mockCoils }, sensorHistory: mockHistory, ...mockLink }) }));
+let mockStm = "online";
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: mockCoils, stm: mockStm }, sensorHistory: mockHistory, ...mockLink }) }));
 jest.mock("@/components/domain/CabinSensorCard", () => ({ CabinSensorCard: () => null }));
 
 import React from "react";
@@ -33,6 +34,7 @@ const live = (u: Screen) => u.queryAllByText(T("sensor.rozetCanli")).length;
 const waiting = (u: Screen) => u.queryAllByText(T("kabuk.grafik.veriBekleniyor")).length;
 
 beforeEach(() => {
+  mockStm = "online";
   mockHistory = {};
   mockLink = { connectionQuality: "live", telemetryStale: false };
   mockCoils = [coil(6, ["magneticMt"])];
@@ -86,4 +88,18 @@ it("KARŞIT: «Gecikmeli» ve «Bağlantı yok» veri beklenirken de yazar", asy
   expect((await open()).queryAllByText(T("sensor.gecikmeli"))).toHaveLength(1);
   mockLink = { connectionQuality: "offline", telemetryStale: false };
   expect((await open()).queryAllByText(T("sensor.baglantiYok"))).toHaveLength(1);
+});
+
+it("KRİTİK SIRA (2.4.5 #35): kart çıkarılınca çizili kalan eski grafik «CANLI» demez, cihazın bağlı olmadığını yazar; kart takılınca «CANLI» döner", async () => {
+  mockHistory = { 6: points(5) };
+  const u = await open();
+  expect(live(u)).toBe(1);
+  for (const stm of ["offline", "warning"]) {
+    mockStm = stm;
+    await update(u, { 6: points(5) });
+    expect([stm, live(u), u.queryAllByText(T("kabuk.baglanti.cihazYok")).length]).toEqual([stm, 0, 1]);
+  }
+  mockStm = "online";
+  await update(u, { 6: points(6) });
+  expect([live(u), u.queryAllByText(T("kabuk.baglanti.cihazYok")).length]).toEqual([1, 0]);
 });

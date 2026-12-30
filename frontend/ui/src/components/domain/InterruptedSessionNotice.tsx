@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { apiGet, apiPost } from "@/services/apiClient";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { genitive } from "@/utils/genitive";
@@ -39,6 +40,7 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
   const styles = useDesignStyles(createStyles);
   const [session, setSession] = useState<InterruptedSession | null>(null);
   const dismissedId = useRef<number | null>(null);
+  const { measure, hold, space } = useHeldSpace(!idle);
 
   useEffect(() => {
     setSession(null); // önceki profilin / bağlantının satırı yeni yanıt gelene dek kalmasın
@@ -53,7 +55,7 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
     };
   }, [idle, connected, profile]);
 
-  if (!idle || !session) return null;
+  if (!idle || !session) return space;
 
   const minutes = Math.floor(session.driven_seconds / 60);
   const seconds = session.driven_seconds % 60;
@@ -66,12 +68,13 @@ export function InterruptedSessionNotice({ idle, connected, profile, showName }:
 
   const dismiss = () => {
     dismissedId.current = session.id;
+    hold();
     setSession(null);
     void apiPost(`/session/interrupted/${session.id}/seen`, {}, null, { silent: true });
   };
 
   return (
-    <View style={styles.row} testID="yarida-kalan-seans" accessibilityLiveRegion="polite">
+    <View style={styles.row} onLayout={measure} testID="yarida-kalan-seans" accessibilityLiveRegion="polite">
       <History color={colors.warn} size={d.control.icon} />
       <Text style={styles.text} testID="yarida-kalan-seans-metin">{metin}</Text>
       <CloseButton onPress={dismiss} label={t("seans.yaridaKalan.kapat")} testID="yarida-kalan-seans-kapat" />

@@ -172,3 +172,23 @@ it("KARŞIT TE-4: seans yokken ya da alan yokken (eski backend) kutu YOK; eski b
   await ilerle(3);
   expect(u.queryByTestId("aipro-kayip-duraklatildi")).toBeNull();
 });
+
+it("KRİTİK SIRA (2.4.5 #15): seansı başka cihaz başlattıysa Sürdür yok, nereden sürdürüleceği yazar; Bitir kalır. Sahiplik sonradan gelince Sürdür döner", async () => {
+  const kayip = { active: true, model: "petri", organId: 11, kayipDuraklatma: { aktif: true, neden: "yavas" } };
+  mockDurum = { ...kayip, ownerClientId: "telefon-id" };
+  const u = await seansPaneli();
+  expect(u.queryByTestId("aipro-kayip-surdur")).toBeNull();
+  expect(u.getByText(i18n.t("ai.pro.kayip.baskaCihaz"))).toBeTruthy();
+  await act(async () => { fireEvent.press(u.getByTestId("aipro-kayip-bitir")); });
+  expect(apiPost).toHaveBeenCalledWith("/ai/pro/stop", {}, null, { durdurma: true });
+  mockDurum = { ...kayip, ownerClientId: "web-id" };
+  await ilerle(3);
+  expect(u.getByTestId("aipro-kayip-surdur")).toBeTruthy();
+  expect(u.queryByText(i18n.t("ai.pro.kayip.baskaCihaz"))).toBeNull();
+  // Sahibi bilinmeyen seansı (boş kimlik, eski sunucu) sunucu herkese sürdürtür → düğme kalır.
+  for (const ownerClientId of ["", undefined]) {
+    mockDurum = { ...kayip, ownerClientId };
+    await ilerle(3);
+    expect([ownerClientId, u.queryAllByTestId("aipro-kayip-surdur").length]).toEqual([ownerClientId, 1]);
+  }
+});

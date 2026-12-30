@@ -33,7 +33,7 @@ import { useSessionControl } from "@/hooks/useSessionControl";
 import { useStopPress } from "@/hooks/useStopPress";
 import { gorunurBobinler } from "@/services/coilVisibility";
 import { canliYogunluk, YOGUNLUK_ETIKETI } from "@/utils/intensityView";
-import { measureText } from "@/utils/measureText";
+import { frekansDegeri } from "@/utils/frequencyText";
 import { modEtiketi } from "@/utils/sessionValueTag";
 import { KendiDurdurmaIsareti } from "@/components/ui/OwnStopControl";
 import { donanimRozetDurumu } from "@/components/domain/StmCompatBand";
@@ -48,6 +48,8 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { screenJustChanged } from "@/hooks/useTapGuard";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
+import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
 import { useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
@@ -110,8 +112,9 @@ export function DashboardScreen() {
   // Y212 · S-D67.11 (Kontrol ile AYNI kural): açılıştan SONRA başka istemcide / AI Pro'da başlatılan seans (WS'te YOK → VAR geçişi) benimsenir
   // — geç gelen veri: kart, seans sonradan gelince de çizilir. Açılıştaki seans kancanın `/session/active` okumasından gelir.
   const wsSeans = snapshot.activeTreatment?.isActive === true ? snapshot.activeTreatment : null;
+  const seansHastasi = liveSessionPatient(snapshot);
   useSessionAdoption({
-    wsSeans, hastaAdi: snapshot.patient?.name || "", isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
+    wsSeans, hastaAdi: seansHastasi.name, isActive: seansAktif, seansNesli, mesgul: loading || stopping, benimse,
   });
   // Kart TEK değere bağlı: kanca seansı açarken değerleri de aynı anda kurar (`isActive` ⇒ `treatment`); UX-010 gizlemeleri de buna bakar.
   const kancaSeansi = seansAktif && treatment ? treatment : null;
@@ -131,6 +134,10 @@ export function DashboardScreen() {
   // sunuluyor, üstelik payda hiçbir zaman dolmadığı için sistem daima eksik görünüyordu.
   // Kural TEK KAYNAKTA: `gorunurBobinler` (STM 1-7 daima + ESP slotu YALNIZ ortaya çıkınca).
   const coils = gorunurBobinler(snapshot.coils ?? []);
+  /** 2.4.5 #19: son dakikada kalan süre saniyeyle ("0 dk" yazmaz); daha uzunsa ya da toplam bilinmiyorsa null. */
+  const secondsLeft = at.durationSec > 0 ? Math.max(0, Math.floor(at.durationSec - at.elapsedSec)) : null;
+  const lastSeconds = secondsLeft !== null && secondsLeft < 60 ? secondsLeft : null;
+  const activeHz = frekansDegeri(at.frequencyHz || 0, coils.filter((c) => c.running).map((c) => c.frequencyHz));
   const yogunluk = canliYogunluk(at);
   const connectedCount = coils.filter((c) => c.connected).length;
   // Payda SABİT DEĞİL: ESP geri takılırsa slot 8 görünür olur ve payda kendiliğinden 8 olur.
@@ -214,10 +221,11 @@ export function DashboardScreen() {
   // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
   // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
+  const noteSpace = useHeldSpace(seansAktif); // ✕ ile kapatılan not satırının yeri: altındaki düğmeler yerinden oynamaz
   const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useObsNoteEdge({
     isActive: seansAktif,
     treatment,
-    patientName: snapshot.patient?.name || "",
+    patientName: seansHastasi.name,
     dbSessionId: dbSessionId ?? null,
     seansNesli,
     durduruluyor: sessionStopping,
@@ -368,10 +376,10 @@ export function DashboardScreen() {
         <View testID="ana-seans-karti">
           <SessionProgressCard
             isActive
-            subject={snapshot.patient?.name ? (
+            subject={seansHastasi.name ? (
               <Text style={styles.seansHasta} numberOfLines={2} testID="ana-seans-hasta">
-                <Text style={styles.seansHastaAdi}>{snapshot.patient.name}</Text>
-                {[speciesLabel(t, snapshot.patient.species), sahipYazisi(t, snapshot.patient.owner, userMode)].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                <Text style={styles.seansHastaAdi}>{seansHastasi.name}</Text>
+                {[speciesLabel(t, seansHastasi.species), sahipYazisi(t, seansHastasi.owner, userMode)].filter(Boolean).map((x) => ` · ${x}`).join("")}
               </Text>
             ) : null}
             // Telefonda kart kısa kalır, kabin Seans ekranında çizilir (tasarım s. 146).
@@ -386,7 +394,7 @@ export function DashboardScreen() {
             paused={time.paused}
             // INC-A-31 (VG-2, D1.70): seans ortasında süre değişince toplam mutabakattan (geçen + kalan); süresizde kaydın değeri.
             durationSec={seansKarti.durationSec > 0 ? time.elapsedSec + time.remainingSec : seansKarti.durationSec}
-            frequencyHz={seansKarti.frequencyHz}
+            {...sessionCardValues(wsSeans, seansKarti)}
             intensityMt={seansKarti.intensityMt}
             // INC-A-31 (VG-2): CANLI ölçüm önce — benimseme anındaki kopya seans boyunca donmasın. INC-A-39 (2): canlı durum VARKEN yalnız onun
             // değeri — ölçüm DÜŞÜNCE (sensör sustu, D1.76 → null) "—"; `??` benimseme kopyasına düşüp eski mT'yi ölçülmüş gibi gösteriyordu (D1.89).
@@ -396,8 +404,6 @@ export function DashboardScreen() {
             odakDozMt={wsSeans ? wsSeans.odakDozMt ?? null : null}
             odakBobinSayisi={wsSeans ? wsSeans.odakBobinSayisi ?? null : null}
             bobinFrekanslari={coils.filter((c) => c.running).map((c) => c.frequencyHz)}
-            baslatmaTuru={seansKarti.baslatmaTuru ?? null}
-            hedef={seansKarti.hedef ?? null}
             onStop={kartDurdur}
             onEmergencyStop={emergencyStop}
             loading={sessionStopping}
@@ -413,7 +419,7 @@ export function DashboardScreen() {
       {/* INC-A-49 (UX-001 +087): gözlem notu satırı seans kartının YERİNDE — güvenlik koşulları penceresiyle AYNI (`useObsNoteEdge`:
           teyitsiz durdurmada / mandalda not yok · `useGozlemNotuGosterilebilir`: enerjili bobinde, canlı seansta, STM belirsizken YOK). */}
       {gozlem !== null && acikNot !== gozlem && gozlemGosterilebilir ? (
-        <View style={styles.gozlemSatiri} testID="ana-gozlem-satiri">
+        <View style={styles.gozlemSatiri} onLayout={noteSpace.measure} testID="ana-gozlem-satiri">
           <View style={styles.gozlemSatirAc}>
             <Button
               variant="ghost"
@@ -424,9 +430,9 @@ export function DashboardScreen() {
               testID="ana-gozlem-satiri-ac"
             />
           </View>
-          <CloseButton onPress={gozlemKapat} label={t("hasta.gozlem.satirAtla")} testID="ana-gozlem-satiri-atla" />
+          <CloseButton onPress={() => { noteSpace.hold(); gozlemKapat(); }} label={t("hasta.gozlem.satirAtla")} testID="ana-gozlem-satiri-atla" />
         </View>
-      ) : null}
+      ) : noteSpace.space}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Seans ekranıyla aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!seansAktif && !hardwareRunning && !tanitimAcik} connected={wsConnected} profile={userMode} showName={kimlikVar} />
       {/* GY-3 + X-1: kat KAPALIYKEN okunmamış hata bildirimi ve Wi-Fi göç / parola uyarısı katın dışında (açıkken içerde, tek kez). */}
@@ -458,7 +464,7 @@ export function DashboardScreen() {
             ) : null}
             <Text style={styles.durumAlt}>
               {at.isActive
-                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: at.remainingMin })
+                ? t("ana.calisanBobinKalan", { count: runningCount, kalan: lastSeconds === null ? at.remainingMin : "< 1" })
                 : t("ana.calisanBobinDisi", { count: runningCount })}
             </Text>
           </View>
@@ -466,11 +472,12 @@ export function DashboardScreen() {
           {baglantiYok && <Text style={styles.sonBilinenSatir}>{sonBilinen}</Text>}
           <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
             <List>
-              <ValueRow label={t("ana.aktifFrekans")} value={`${measureText(at.frequencyHz || 0)} Hz`} />
+              {/* 2.4.5 #16: seansın frekansı bilinmiyorsa çalışan bobinlerinki; o da yoksa "0 Hz" yerine satır yok. */}
+              {activeHz === "0" ? null : <ValueRow label={t("ana.aktifFrekans")} value={t("kontrol.sablon.deger.frekansDegeri", { hz: activeHz })} />}
               {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
               <ValueRow label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} />
               {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi. */}
-              {at.isActive ? <ValueRow label={t("ana.kalanSure")} value={t("ana.dakika", { dk: at.remainingMin || 0 })} /> : null}
+              {at.isActive ? <ValueRow label={t("ana.kalanSure")} value={lastSeconds === null ? t("ana.dakika", { dk: at.remainingMin || 0 }) : t("seans.detay.sureSn", { s: lastSeconds })} /> : null}
               <ValueRow label={t("ana.bagliBobin")} value={`${connectedCount} / ${coilTotal}`} />
             </List>
           </View>

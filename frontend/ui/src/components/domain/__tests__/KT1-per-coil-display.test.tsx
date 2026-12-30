@@ -16,7 +16,8 @@ jest.mock("@/services/apiClient", () => ({
 import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
-import { SessionProgressCard, frekansDegeri } from "@/components/domain/SessionProgressCard";
+import { SessionProgressCard } from "@/components/domain/SessionProgressCard";
+import { frekansDegeri } from "@/utils/frequencyText";
 import { CoilParameterPanel } from "@/components/domain/CoilParameterPanel";
 import { DriveModePicker } from "@/components/domain/DriveModePicker";
 import type { CoilStatus } from "@/types/domain";

@@ -732,6 +732,10 @@ describe("FollowChart", () => {
     expect(m).toContain("Yalnız aynı tür analizler karşılaştırılır — 1 farklı analiz grafiğe alınmadı.");
     m = metin(render(<FollowChart seri={{ ...SERI, disaridaKalan: 3 }} hasta="Mia" />));
     expect(m).toContain("3 farklı analiz grafiğe alınmadı.");
+    // 2.4.5 #5: ölçüm ve fark dilin ondalık ayracıyla.
+    m = metin(render(<FollowChart seri={{ ...SERI, noktalar: [{ t: 1, deger: 29.3, etiket: "01.10" }, { t: 2, deger: 41.62, etiket: "02.10" }] }} hasta="Mia" />));
+    expect(m).toMatch(/12,32[\s\S]*29,3[\s\S]*41,62/);
+    expect(m).not.toMatch(/\d\.\d\d?%/);
   });
 
   it("EN: başlık; dışarıda kalan not çoğul biçimleri (1 / 3)", async () => {

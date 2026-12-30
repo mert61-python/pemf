@@ -205,8 +205,10 @@ describe("INC-A-49 — UX-001 (+087) Ana Ekran'da da: gözlem notu pencere DEĞ�
 
   it("KRİTİK: 'Atla' (✕) → satır kalkar, pencere açılmaz; SONRAKİ seans bitince yeniden sorar (eski 'açık' bilgisi taşınmaz)", () => {
     const u = durdur();
+    fireEvent(satir(u)!, "layout", { nativeEvent: { layout: { height: 58 } } });
     fireEvent.press(u.getByTestId("ana-gozlem-satiri-atla"));
     expect(satir(u)).toBeNull();
+    expect(u.getByTestId("held-space").props.style).toEqual({ height: 58 }); // 2.4.5: altındaki düğmeler parmağın altına kaymaz
     expect(pencere(u)).toBeNull();
     mockKanca = { isActive: true, treatment: TEDAVI, dbSessionId: 42, durdurmaTeyitsiz: () => false };
     mockSnap = anlik({ coils: bobinler(true) });
