@@ -30,6 +30,7 @@ import { gorunurBobinler, STM_BOBIN_SAYISI, tumSlotIdleri } from "@/services/coi
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { CoilStatus, SensorDataPoint } from "@/types/domain";
+import { cihazYok } from "@/utils/homeView";
 import { measureText } from "@/utils/measureText";
 import { dokunmatikMi } from "@/utils/touchDevice";
 import { KABIN_SENSORU_KANALI, kabinSensoruKanaliMi } from "@/utils/cabinSensor";
@@ -51,7 +52,9 @@ export function SensorMonitorScreen() {
   const { t } = useTranslation();
   const d = useDesign();
   const s = useDesignStyles(createStyles);
-  const { snapshot, sensorHistory, connectionQuality, telemetryStale } = useLiveData();
+  const { snapshot, sensorHistory, connectionQuality, telemetryStale, haveRealData } = useLiveData();
+  // 2.4.5 #35: kart takılı değilken çizilen, kartın son ölçümleridir (karar her çizimde canlı durumdan — kart takılınca «CANLI» döner).
+  const noBoard = cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData });
   // ZG-1 (sahip 13-11): zaman penceresi — tümü / son N (canlıyı izler) / sabit (web'de grafikte sürükleyerek).
   const [pencere, setPencere] = useState<ZamanPenceresi>({ tip: "tumu" });
   // Seçim varsayılanı TÜM slotlar: slot 8 ortaya çıkınca (ESP bağlı / çalışıyor) çipi seçili gelsin.
@@ -81,11 +84,13 @@ export function SensorMonitorScreen() {
   // «Canlı» yalnız rozetin durduğu grafik o anki ölçümü çizerken: veri beklenirken ve geçmişten aralık seçiliyken yazmaz (GK6 YENİ-A11).
   const badge = (field: ChartField, key: string) => connectionQuality === "offline"
     ? <Badge tone="danger" icon={<Unplug />} label={t("sensor.baglantiYok")} />
-    : telemetryStale
-      ? <Badge tone="warn" icon={<Radio />} label={t("sensor.gecikmeli")} />
-      : drawsLive({ history: sensorHistory, coils: key.split(",").map(Number), field, pencere })
-        ? <Badge tone="good" icon={<Radio />} label={t("sensor.rozetCanli")} />
-        : null;
+    : noBoard
+      ? <Badge tone="warn" icon={<Unplug />} label={t("kabuk.baglanti.cihazYok")} />
+      : telemetryStale
+        ? <Badge tone="warn" icon={<Radio />} label={t("sensor.gecikmeli")} />
+        : drawsLive({ history: sensorHistory, coils: key.split(",").map(Number), field, pencere })
+          ? <Badge tone="good" icon={<Radio />} label={t("sensor.rozetCanli")} />
+          : null;
   // Sürüş varken nokta zaten yolda → "bobinler çalışınca" denmez.
   const emptyHint = coils.some((c) => c.running) ? undefined : t("kabuk.grafik.bosIpucu");
   const chart = (field: ChartField, key: string, title: string, withBadge: boolean, alone: boolean) => (
