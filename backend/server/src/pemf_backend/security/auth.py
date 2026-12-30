@@ -64,6 +64,15 @@ _EXEMPT_EXACT = (
     "/api/ai/pro/stop",
     "/api/ai/pro/hazirlik/durdur",
 )
+#: 2.4.5: hız sınırına (`api_server._rate_limit_middleware`) TAKILMAYAN durdurma uçları — POST ve TAM yol (alt dize DEĞİL: adında
+#: "emergency_stop" geçen her yol sınırsızdı). Anahtarsız durdurmalar + kimlik kuralı kendi yolunda olanlar (launcher kapanışı yalnız
+#: loopback, modül durdurma anahtarlı). `_EXEMPT_EXACT`e durdurma OLMAYAN bir yol yazılırsa o da sınırsız olur — YAZMA.
+#: Kapı: backend/server/tests/test_stop_routes_never_rate_limited_S245.py
+SINIRSIZ_DURDURMA_YOLLARI = frozenset(_EXEMPT_EXACT) | {
+    "/api/hardware/kapanis_durdur",
+    "/api/moduller/durdur",
+    "/api/moduller/birak",
+}
 
 
 def _token_file() -> Path:

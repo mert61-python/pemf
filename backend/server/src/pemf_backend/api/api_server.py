@@ -227,6 +227,8 @@ set_live_patient = live_state.set_live_patient
 # araştırma günlüğüdür. Bu ise SEANSA ÖZEL, masaüstüne konan, operatörün elle açıp
 # hastaya ilişkilendireceği tek dosyadır ("MASAÜSTÜNE KOYSUN. SEANS ÖZELİNDE OLCAK BU.").
 from pemf_backend.device.stm32_protocol_limits import normalize_esp_frequency_hz  # noqa: E402
+from pemf_backend.security.auth import _EXEMPT_EXACT as _KIMLIKSIZ_DURDURMA_YOLLARI  # noqa: E402
+from pemf_backend.security.auth import SINIRSIZ_DURDURMA_YOLLARI  # noqa: E402
 from pemf_backend.session import last_seen  # noqa: E402  BG79
 from pemf_backend.session.session_field_log import seans_alan_kaydi as _seans_alan  # noqa: E402
 
@@ -677,11 +679,16 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
+def _saglik_kesif_mi(yol: str) -> bool:
+    """`/api/health` · `/api/discovery` (ve altları) — kimlikten ve hız sınırından muaf. `/api/healthz` gibi benzer ad DEĞİL."""
+    return any(yol == k or yol.startswith(k + "/") for k in ("/api/health", "/api/discovery"))
+
+
 @app.middleware("http")
 async def _auth_middleware(request: Request, call_next):
     """P0 #1: PEMF_REQUIRE_AUTH=1 iken donanım/hasta/seans endpoint'lerine token zorunlu kılar.
-    İstemci: X-API-Key header veya ?token= query. OPTIONS(preflight) + muaf yollar serbesttir
-    (emergency_stop/health/discovery/simulator). Auth KAPALIYKEN hiçbir şey değişmez (geriye uyumlu)."""
+    İstemci: X-API-Key header veya ?token= query. OPTIONS(preflight) + muaf yollar serbesttir (`auth.is_exempt`: durdurma uçları,
+    sağlık, keşif, eşleştirme …). Auth KAPALIYKEN hiçbir şey değişmez (geriye uyumlu)."""
     # API versiyonlama (audit B-8.1): /api/v1/* yolları /api/* handler'larına yönlendirilir → hem
     # ESKİ istemciler (/api) hem YENİ istemciler (/api/v1) çalışır; route çoğaltmadan.
     # DENETIM P3: bu yeniden-yazim eskiden add_security_headers icindeydi; Starlette'te en SON
@@ -738,11 +745,9 @@ async def _auth_middleware(request: Request, call_next):
     except Exception:
         logging.exception("auth katmani yuklenemedi (FAIL-CLOSED)")
         p = request.url.path
-        # LE1: `/api/session/stop` da fail-safe (Ö.4-Y8 · A-25 — kimlik katmanı yüklenemese de seans DURDURULUR).
-        # DI2 (istem 98): dijital ikiz statik kökü yalnız ÖNEKLE muaf — alt dize DEĞİL (`/api/ikiz/…` kimlik katmanı çökünce açılmasın).
-        if any(
-            s in p for s in ("emergency_stop", "/api/session/stop", "/health", "/discovery", "/simulator")
-        ) or p.startswith("/ikiz/"):
+        # LE1: bütün DURDURMA uçları fail-safe (Ö.4-Y8 · A-25 — kimlik katmanı yüklenemese de seans ve AI Pro DURDURULUR).
+        # 2.4.5: hepsi TAM yol / önek — alt dize DEĞİL (adında "health" ya da "emergency_stop" geçen korumalı bir yol açılmasın).
+        if p in _KIMLIKSIZ_DURDURMA_YOLLARI or _saglik_kesif_mi(p) or p.startswith(("/simulator", "/ikiz/")):
             return await call_next(request)
         return Response(
             status_code=503,
@@ -775,12 +780,15 @@ async def _auth_middleware(request: Request, call_next):
 
 
 # ── Rate limiting (in-process, per-UZAK-IP) — DoS/tarama azaltma (audit B-1.6) ──────────
-# YEREL/LAN trafiği (web UI + 8 mobil, güvenli ağ) SINIRLANMAZ — yüksek-frekanslı meşru polling
-# (AI Pro capture ~400ms, reconcile 2s) kırılmasın. Yalnız UZAK (Cloudflare tünel / reverse-proxy)
-# istekler internet yüzeyi olduğundan pencere-başı sınırlıdır. Token 192-bit → brute-force zaten
-# imkânsız; buradaki fayda DoS/otomatik-tarama azaltma. Env: PEMF_RATELIMIT_REMOTE_PER_MIN (vars. 600,
-# 0=kapalı). ACİL-DURDURMA + health + discovery DAİMA muaf (fail-safe). _rl_hits yalnız bu async
-# middleware'den (event-loop, tek-thread) erişilir → kilit gerekmez.
+# YEREL/LAN trafiği (cihaz ekranı + telefonlar) SINIRLANMAZ — yüksek-frekanslı meşru polling (AI Pro capture ~400ms, reconcile 2s)
+# kırılmasın; LAN'ın KİMLİĞİ ayrı konudur (LE1 · Y329: eşleştirme ister, `_auth_middleware`). Yalnız UZAK (Cloudflare tünel /
+# reverse-proxy) istekler internet yüzeyi olduğundan pencere-başı sınırlıdır. Token 192-bit → brute-force zaten imkânsız; buradaki
+# fayda DoS/otomatik-tarama azaltma. Env: PEMF_RATELIMIT_REMOTE_PER_MIN (vars. 600, 0=kapalı). _rl_hits yalnız bu async middleware'den
+# (event-loop, tek-thread) erişilir → kilit gerekmez.
+# DAİMA muaf (fail-safe, Ö.4-Y8): health + discovery + her DURDURMA. Durdurma uçları TAM yolla (`SINIRSIZ_DURDURMA_YOLLARI`) hiç
+# sayılmaz; durdurmayı GÖVDESİNDE taşıyan uçlar (`/api/hardware/command`, bobin STOP'u) yalnız sınır aşılınca, küçük gövdeyle okunur.
+# KÖTÜYE KULLANIM: muafiyet yalnız DURDURUR — kimliksiz sel bobini başlatamaz, veri okutamaz, büyük gövde okutamaz. STOP seli yine
+# STOP'tur; onu reddetmek ya da sıraya koymak gerçek bir ACİL DURDUR'u geciktirebilirdi (bilerek yapılmadı).
 _RL_WINDOW_SEC = 60.0
 try:
     _RL_REMOTE_MAX = int(os.getenv("PEMF_RATELIMIT_REMOTE_PER_MIN", "600"))
@@ -809,13 +817,39 @@ def _rl_client_ip(request: Request) -> str:
     return istemci_adresi(request)
 
 
+#: Durdurmayı GÖVDESİNDE taşıyan uçlar (ACİL DURDUR zincirinin 3. adımı ve bobin STOP'u / parkı).
+_RL_GOVDELI_DURDURMA = re.compile(r"/api/(?:hardware/command|coil/batch|coil/\d+/control)")
+
+
+async def _govdesi_durdurma_mi(request: Request) -> bool:
+    """Hız sınırı AŞILDIKTAN sonra: bu istek gövdesiyle bir DURDURMA mı? Komutta `durdurma_komutu_mu`; bobin uçlarında `start: false` ya da
+    0 Hz (A-05 parkı). Boyu bildirilmeyen / `_DURDURMA_GOVDE_AZAMI`yi aşan gövde OKUNMAZ, çözülemeyen gövde durdurma sayılmaz (429)."""
+    from pemf_backend.device.hardware_controller import sifir_hz_durdurma_mi
+    from pemf_backend.security.auth import _DURDURMA_GOVDE_AZAMI, durdurma_komutu_mu
+
+    yol = request.url.path
+    if request.method != "POST" or not _RL_GOVDELI_DURDURMA.fullmatch(yol):
+        return False
+    try:
+        boy = request.headers.get("content-length")
+        if boy is None or int(boy) > _DURDURMA_GOVDE_AZAMI:
+            return False
+        govde = await request.body()  # Starlette önbelleğe alır: işleyici aynısını görür
+        if yol == "/api/hardware/command":
+            return durdurma_komutu_mu(govde)
+        veri = json.loads(govde)
+        return isinstance(veri, dict) and (veri.get("start") is False or sifir_hz_durdurma_mi(veri.get("freq")))
+    except Exception:
+        return False
+
+
 @app.middleware("http")
 async def _rate_limit_middleware(request: Request, call_next):
     if _RL_REMOTE_MAX <= 0 or request.method == "OPTIONS":
         return await call_next(request)
     p = request.url.path
-    # Fail-safe: acil-durdurma + sağlık/keşif ASLA sınırlanmaz.
-    if "emergency_stop" in p or p.startswith("/api/health") or p.startswith("/api/discovery"):
+    # Fail-safe: durdurma + sağlık/keşif ASLA sınırlanmaz (tam yol; gövdeyle durdurma aşağıda, sınır aşılınca).
+    if (request.method == "POST" and p in SINIRSIZ_DURDURMA_YOLLARI) or _saglik_kesif_mi(p):
         return await call_next(request)
     _h = request.headers
     _via_proxy = bool(_h.get("cf-connecting-ip") or _h.get("cf-ray") or _h.get("x-forwarded-for"))
@@ -834,7 +868,7 @@ async def _rate_limit_middleware(request: Request, call_next):
         _rl_hits[ip] = [now, 1]
     else:
         win[1] += 1
-        if win[1] > _RL_REMOTE_MAX:
+        if win[1] > _RL_REMOTE_MAX and not await _govdesi_durdurma_mi(request):
             retry = max(1, int(_RL_WINDOW_SEC - (now - win[0])))
             logging.getLogger(__name__).warning("Rate limit: uzak IP %s %s istek/dk aştı (%s)", ip, _RL_REMOTE_MAX, p)
             return Response(
@@ -915,7 +949,7 @@ class _ApiV1TakmaAdi:
     """D3.06 (B-2.8): `/api/v1/*` → `/api/*` yeniden yazımı EN DIŞ katmanlarda — `@app.middleware("http")` katmanlarının HEPSİNDEN
     (rate-limit dahil) ÖNCE. Eskiden yalnız auth katmanının içindeydi; rate-limit auth'tan SONRA eklendiği için (Starlette'te son
     eklenen en dışta koşar) yeniden-yazılMAMIŞ yolu görüyor, sağlık / keşif muafiyeti takma adda tutmuyordu: uzak `/api/v1/health`
-    sınır aşımında 429 (ölçüldü: [200, 200, 200, 429, 429]). ACİL DURDUR muafiyeti etkilenmez (alt dize denetimi; Ö.4-Y8).
+    sınır aşımında 429 (ölçüldü: [200, 200, 200, 429, 429]). Durdurma muafiyeti de TAM yola baktığından takma ad burada çözülmüş olmalı (Ö.4-Y8).
     Saf ASGI, yalnız HTTP; WebSocket'e dokunmaz. Sıra: sürüş damgası > dil bağlamı > bu > http katmanları."""
 
     def __init__(self, app):
@@ -1015,14 +1049,14 @@ def _on_mqtt_disconnect_api(client, userdata, rc):
 # kalıyordu → UI'da "canlı" görünüyordu. ESP bobinleri sıcaklık izleme için PERİYODİK sensör yayınlar;
 # GENİŞ eşik (30sn) boyunca HİÇ mesaj gelmezse coil'i disconnected işaretle. Geniş eşik → normal yayın
 # aralığında yanlış-alarm yok; sonraki ESP mesajı gelince connected=True'ya KENDİ düzelir. Yalnız ESP
-# bobinlerine dokunur (STM 1-5 zaten _sync_stm_coils'ten türer). Timestamp yalnız gerçek MQTT mesajında
+# bobinlerine (`ESP_COIL_IDS`) dokunur (STM bobinleri zaten _sync_stm_coils'ten türer). Timestamp yalnız gerçek MQTT mesajında
 # yazılır → PEMF_SIMULATE modda sözlük boş kalır, watchdog no-op (sim coil'lerini bozmaz).
 _coil_last_telemetry: dict = {}
 
 #: bobin indeksi → {GERCEKTEN olculmus `_live_state` alan adi: son gelis ani (monotonic)}.
 #: ⚠️ NEDEN ALAN BAZINDA: bobin bazinda "telemetri geldi mi" bilgisi 2026-09-10'da YETERSIZ
-#: kaldi. Bobin 1-5 yalniz AKIM gonderiyor (ACS712), bobin 6-7 yalniz SICAKLIK/ALAN
-#: gonderecek. Bobin bazinda damgayla yetinmek, gonderilmeyen alanin 0.0 baslangic degerini
+#: kaldi. Her bobin her alani GONDERMEZ: bobin 6-7 sicaklik / alan; bobin 1-5'in akimi (ACS712) Y154'ten beri
+#: kapali (`current_sensing`). Bobin bazinda damgayla yetinmek, gonderilmeyen alanin 0.0 baslangic degerini
 #: "olculdu" sayip DB'ye yazdirir (PDF'te "0.0 °C olculdu" arizasinin ta kendisi).
 #: ⚠️ D1.67 (B-1.3) — NEDEN DAMGA: eskiden bir KUMEYDI ve yalniz `add` ile buyuyordu. Sensor
 #: susunca (kablo/I2C/MLX arizasi) son deger `_live_state`te DONUYOR, alan "olculuyor" kaliyor,
@@ -2173,7 +2207,7 @@ def _handle_backend_event(event) -> None:
         # BILMEZ (CoilParameterPanel/sensor kaydedici degismedi).
         #
         # ⚠️ `_coil_last_telemetry` DAMGASI ZORUNLU: dakika-ortalamasi dongusu
-        # (bkz. ~satir 3291) damgasi olmayan bobin icin DB satiri URETMEZ. Damga olmadan
+        # (`_sensor_persistence_loop`) damgasi olmayan bobin icin DB satiri URETMEZ. Damga olmadan
         # sicaklik arayuzde gorunur ama gecmis/PDF/KPI'de HIC yer almaz.
         #
         # ⚠️ EKSIK ALAN YAZILMAZ: `object_temp` gelmediyse alana DOKUNULMAZ (0.0 yazmak
@@ -2194,8 +2228,8 @@ def _handle_backend_event(event) -> None:
             data["akim_guvenilmez"] = True
         # ⚠️ ALAN BAZINDA KAYIT — SAHTE OLCUM SINIFININ IKINCI DALGASI.
         #
-        # 2026-09-10'da bobin 1-5'e ACS712 eklendi ve o bobinler ARTIK telemetri
-        # gonderiyor (yalniz akim). Bobin bazinda `_coil_last_telemetry` damgasi tek
+        # 2026-09-10'da bobin 1-5'e ACS712 eklendi ve o bobinler telemetri gondermeye
+        # basladi (yalniz akim; Y154'ten beri kapali, `PEMF_AKIM_OLCUMU=1` ile acilir). Bobin bazinda `_coil_last_telemetry` damgasi tek
         # basina YETMEZ: damga atilinca dakika-ortalamasi dongusu o bobinin
         # `objectTemp`/`magneticMt` alanlarini da biriktirmeye baslar ve baslangic
         # degeri 0.0 oldugu icin DB'ye "0.0 °C olculdu, sample_count=30" yazar —
@@ -2871,15 +2905,15 @@ def _duration_seconds_to_stm_minutes(duration_seconds: int) -> int:
 
 
 def _esp_duration_seconds(duration_seconds: int) -> int:
-    """ESP (bobin 6-8) MQTT `duration` alanini SANIYE olarak cozer; gozetimsiz kapagi uygular.
+    """ESP (`ESP_COIL_IDS`; bugun yalniz bobin 8) MQTT `duration` alanini SANIYE olarak cozer; gozetimsiz kapagi uygular.
 
     ⚠️ DENETIM BULGUSU 2026-08-17 — KISMI DUZELTME TAMAMLANDI. `duration = 0` bu projenin KENDI
     protokol sozlesmesinde **SURESIZ** demektir (`firmware/stm32_pemf/Core/Src/main.c`: "Süre (dakika): 0 = süresiz";
     `device/hardware_controller` ayni notu tasir). STM yolu bu nobetciyi 1.9.14'ten beri
     `GOZETIMSIZ_VARSAYILAN_DAKIKA`ya cevirir — ama ESP yolu onu HAM iletiyordu. Sonuc: 1.9.14'te
-    BILINCLI eklenen klinik kapak 8 bobinin yalniz 5'ini kapsiyordu.
+    BILINCLI eklenen klinik kapak o gunku 8 bobinin yalniz 5'ini (STM) kapsiyordu.
 
-    ESP tarafinda sunucu-yanli hicbir son-tarih YOKTUR: `_coil_deadline` yalniz `range(1, 6)`,
+    ESP tarafinda sunucu-yanli hicbir son-tarih YOKTUR: `_coil_deadline` yalniz STM bobinleri,
     seans acilmadigi icin `_session_duration_watchdog` kapsam disi, `_esp_telemetry_watchdog`
     (bkz. asagi) yalniz telemetri SUSARSA devreye girer — saglikli yayin yapan bir ESP bobini
     kapaksiz kalirdi. Ustelik arayuz operatore "bobin donanim ust-sinirina kadar calisir" diye
@@ -3043,7 +3077,7 @@ def _mqtt_publish(topic: str, payload: dict) -> bool:
 
 
 # ── ESP KOMUT ONAYI (ACK ROUND-TRIP) — donanım-uyum denetimi HG-4 (2026-08-19) ────────────────
-# SORUN: ESP bobinleri (6-8) her komuta `pemf/coil/{id}/ack` konusuna {command_id, success}
+# SORUN: ESP bobinleri (o gün 6-8, bugün yalnız 8) her komuta `pemf/coil/{id}/ack` konusuna {command_id, success}
 # yayınlar (firmware sendCommandAck), ama backend bu konuyu HİÇ dinlemiyordu. `_mqtt_publish`
 # yalnız broker QoS-1 PUBACK'ini okur → "broker mesajı kabul etti" demek, "ESP mesajı ALDI"
 # demek DEĞİL. WiFi'siz bir ESP'ye E-stop yayınlanınca broker PUBACK döner, çağıran "success"
@@ -3308,13 +3342,13 @@ def _start_ack_izle_arka_planda(coil_id: int, command_id: str, publish_ok: bool,
 
 
 def _esp_control_broadcast(command: str, id_prefix: str, extra: dict | None = None) -> None:
-    """ESP bobinlerine (6-8) `pemf/coil/{id}/control`'e komut yayınlar.
+    """ESP bobinlerine (`ESP_COIL_IDS`) `pemf/coil/{id}/control`'e komut yayınlar.
 
     ⚠️ D-1 (donanım-uyum denetimi, 2026-08-19): selftest + reset_pwm eskiden ÖLÜ bir topiğe
     (`pemf/esp32_{id}/command`) yayınlıyordu — S3/8266 firmware'i `pemf/coil/{id}/control`'e abone,
     o topiğe DEĞİL. Sonuç: selftest ESP 6-8'de HİÇ çalışmıyor (arızalı ESP sessizce geçer = yanlış
-    tanısal güvence); reset sonrası seans-dışı ESP bobini enerjili kalıyordu. STM (1-5) MQTT
-    dinlemez (seri protokol) → kapsam yalnız ESP_COIL_IDS. E-stop yolu ayrıdır (kendi çift-yayını)."""
+    tanısal güvence); reset sonrası seans-dışı ESP bobini enerjili kalıyordu. STM bobinleri
+    MQTT dinlemez (seri protokol) → kapsam yalnız ESP_COIL_IDS. E-stop yolu ayrıdır (kendi çift-yayını)."""
     for i in sorted(ESP_COIL_IDS):
         payload = {"command": command, "command_id": f"{id_prefix}_{i}_{int(time.time() * 1000)}"}
         if extra:
@@ -3807,10 +3841,10 @@ def _eski_komut_baslatma_parametreleri(p: dict, varsayilan_sure_dk: int) -> dict
 
 @app.post("/api/hardware/command")
 async def hardware_command(payload: CommandPayload):
-    """
-    Eskiden bir PyQt6 butonuna tıklandığında yapılan işlemi buraya aktarır.
-    Örn: MainWindow.start_treatment() -> /api/hardware/command {command: 'start_treatment'}
-    """
+    """Adla verilen tek donanım komutu: `{"command": "stop_all_coils", "params": {}}`.
+
+    ACİL DURDUR zincirinin 3. adımı (`frontend/ui/src/services/emergencyStop.ts`) buradan geçer; `stop_*` komutları anahtarsız ve hız
+    sınırsızdır (`auth.durdurma_komutu_mu`)."""
     if not state.core or not state.hardware:
         raise HTTPException(status_code=503, detail=ceviri.t("donanim.hata.cekirdekDonanimHazirDegil"))
     # D1.81 · Y4: START komutları mandallıyken 409 (try'ın DIŞINDA — aşağıdaki geniş except onu 500'e çevirirdi).
@@ -3915,7 +3949,7 @@ async def trigger_hardware_selftest():
     # BEKLETME (eskiden await → istemci timeout'u "gönderilemedi" gösteriyordu, HTTP 000). Arka-plan
     # daemon thread'de best-effort gönder, yanıtı hemen dön ("komut gönderildi" semantiği).
     # D-1 (2026-08-19): ESP'nin GERÇEKTEN dinlediği topiğe (`pemf/coil/{id}/control`) yayınla.
-    # STM (1-5) MQTT selftest'i dinlemez → kapsam ESP_COIL_IDS. (8266'da SELFTEST handler'ı ayrı
+    # STM bobinleri MQTT selftest'i dinlemez → kapsam ESP_COIL_IDS. (8266'da SELFTEST handler'ı ayrı
     # bir eksik — tezgah maddesi; backend artık en azından doğru kapıya çalıyor.)
     threading.Thread(
         target=lambda: _esp_control_broadcast("SELFTEST", "selftest"),
@@ -3937,10 +3971,10 @@ async def reset_all_pwms():
     # Birincil güvenlik yolu /hardware/emergency_stop'tur; bu yalnız bakım-reset'idir.
     def _reset_all():
         try:
-            state.hardware.stop_all_coils()  # STM 1-5 (seri)
+            state.hardware.stop_all_coils()  # STM 1-7 (seri)
         except Exception:
             logging.getLogger(__name__).debug("reset_pwm stop_all_coils hatasi", exc_info=True)
-        # D-1 (2026-08-19): ESP 6-8'e ESP'nin dinlediği topiğe AÇIK "stop" (eskiden ölü esp32_
+        # D-1 (2026-08-19): ESP bobinlerine ESP'nin dinlediği topiğe AÇIK "stop" (eskiden ölü esp32_
         # topiğine "start duty:0" gidiyordu → seans-dışı ESP bobini enerjili kalıyordu).
         _esp_control_broadcast("stop", "reset")
 
@@ -5232,7 +5266,7 @@ async def start_session(payload: SessionStartPayload, request: Request):
 
     set_live_patient(_patient_snap)
 
-    # ESP fail-safe (audit #4): broker erişilemezse ESP bobinleri (6-8) sessizce başlamaz →
+    # ESP fail-safe (audit #4): broker erişilemezse ESP bobinleri (`ESP_COIL_IDS`) sessizce başlamaz →
     # operatöre WARN dön. Eskiden seans her hâlükârda 'success' dönüp ESP'ler ölü kalıyordu
     # ve kimse fark etmiyordu (STM bobinleri çalışsa da ESP yolu sessizce başarısızdı).
     # DENETIM P3: canli global `_active_session` REFERANSLA donuyordu. FastAPI yaniti bu
@@ -6378,7 +6412,7 @@ def _emit_minute_averages(now=None):
         _bn = acc.get("b_n", 0)
         _an = acc.get("amb_n", 0)
         # ⚠️ D1.69 (B-1.7 · S-1.3 · sahip kararı Y6): metrik o dakika HİÇ ölçülmediyse NULL — 0.0 DEĞİL. Eskiden "eski
-        # davranışla birebir" diye 0.0 yazılıyordu: bobin 1-5 (yalnız akım ölçer) her dakika "0,0 °C / 0,0 mT ölçüldü",
+        # davranışla birebir" diye 0.0 yazılıyordu: bobin 1-5 (o gün yalnız akım ölçerdi) her dakika "0,0 °C / 0,0 mT ölçüldü",
         # seans grafiği 0 °C çizgisi çizip "sensör verisi yok"u bastırıyordu. Tüketiciler NULL'a hazır (şema REAL NULL,
         # `/api/history/details`, arayüz grafiği `Number.isFinite` ile atlar). Ölçülen gerçek 0 → 0.0 (ayırt edilir).
         amb_avg = (acc["amb_sum"] / _an) if _an else None
@@ -6480,23 +6514,21 @@ def _sensor_persistence_loop():
                             cid = int(coil.get("id"))
                         except Exception:
                             continue
-                        # DENETIM P2 (sahte olcum): STM bobinlerinde (1-5) sicaklik/akim/alan
-                        # telemetrisi YOKTUR — seri protokol yalniz duty/phase/freq/duration
-                        # dondurur ve update_live_coil_from_stm bu alanlara hic dokunmaz. Ama
+                        # DENETIM P2 (sahte olcum): her bobinin olcum telemetrisi YOKTUR (bugun
+                        # bobin 1-5; akim Y154 ile kapali) — `update_live_coil_from_stm` yalniz
+                        # duty/phase/freq/duration yazar, bu alanlara hic dokunmaz. Ama
                         # _live_state baslangic degeri 0.0 oldugu icin "is not None" kontrolu
                         # onu GERCEK olcum sayip DB'ye "temperature_c=0.0, sample_count=30"
                         # yaziyordu → gecmis/PDF raporunda "olculmedi" yerine "0.0 °C olculdu"
                         # gorunuyor, asiri-isinma analizi ve hasta sahibine giden rapor yanlis
-                        # veriyle uretiliyordu. Olcum KAYNAGI (gercek MQTT telemetrisi) yoksa
+                        # veriyle uretiliyordu. Olcum KAYNAGI (gercek STM / MQTT telemetrisi) yoksa
                         # hic biriktirme → _emit_minute_averages n<=0 satirini zaten atlar.
-                        # NOT: 0.0-yerine-NULL yolu BILEREK secilmedi; asagi-akis (PDF/KPI/grafik)
-                        # 0.0 bekliyor (onceki denetimin bilincli karari) — sahte satiri hic
-                        # uretmemek ayni sonucu downstream riski OLMADAN verir.
+                        # NOT: telemetrisi OLAN bobinin o dakika olculmeyen alani NULL yazilir (D1.69).
                         if _coil_last_telemetry.get(cid - 1) is None:
                             continue
                         # ⚠️ ALAN BAZINDA KAPI (2026-09-10): yukaridaki bobin-bazinda kapi
-                        # ARTIK YETMEZ. Bobin 1-5 yalniz AKIM olcuyor, 6-7 yalniz sicaklik/
-                        # alan. Olculmeyen alani biriktirmek DB'ye "0.0 olculdu" yazar.
+                        # YETMEZ: telemetri gonderen bobin her alani olcmez (6-7: sicaklik /
+                        # alan, akim yok). Olculmeyen alani biriktirmek DB'ye "0.0 olculdu" yazar.
                         # D1.67: yalniz TAZE alan — susan sensorun donmus degeri dakika satirina/run
                         # ozetine "olculdu" diye GIRMEZ.
                         _olculen = _taze.get(cid - 1) or set()
@@ -6835,13 +6867,13 @@ async def stop_session():
         logging.getLogger(__name__).debug("stop: minute emit hatasi", exc_info=True)
 
     # Donanim STOP (ESP→MQTT, STM→update_coil). _stop_session_coils ayrica acik coil-run'lari kapatir.
-    # P-1b: senkron _mqtt_publish (~2s/ESP-bobin) event-loop'u DONDURMASIN → to_thread (emergency_stop
-    # deseniyle birebir; bobinler yine durur, sadece threadpool'da). Watchdog'dan (1327) cagri sync kalir.
+    # P-1b: senkron _mqtt_publish (~2s/ESP-bobin) event-loop'u DONDURMASIN → KENDI is parcaciginda (emergency_stop ile ayni:
+    # `_durdurma_is_parcaciginda`, O-1.1). `_session_duration_watchdog`tan cagri sync kalir.
     # DENETIM P2 (TOCTOU): yukarida is_active=False yapilip KILIT BIRAKILIYOR. Bu await
     # penceresinde (saglikli broker'da ~10-100 ms, cokuk broker'da saniyeler) BASKA bir istemci
     # /api/session/start atabilir → yeni seans bobinleri ENERJILER, hemen ardindan buradaki
     # _stop_session_coils AYNI fiziksel bobinleri durdurur: yeni seans sessizce olur (UI 'suruyor'
-    # sanir, coil-run/sensor kayitlari bozulur). Sure-watchdog'da bu muhur (1600-1604 `_still_same`)
+    # sanir, coil-run/sensor kayitlari bozulur). Sure-watchdog'da bu muhur (`_still_same`)
     # ZATEN vardi; /stop yolunda YOKTU. Donanima dokunmadan hemen once ayni seansta miyiz diye bak.
     with _session_lock:
         _takeover = bool(_active_session.get("is_active")) and _active_session.get("session_id") != _stopping_session_id
@@ -8491,7 +8523,7 @@ def _estop_teyitsiz_meta(reason: str) -> dict:
 
 
 def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kalici: bool = True):
-    """Tüm transport'lardan (STM 1-5 + ESP 6-8) DONANIM STOP + seans kapat + WS bildir.
+    """Tüm transport'lardan (STM 1-7 + ESP 8) DONANIM STOP + seans kapat + WS bildir.
     Manuel acil-durdurma + ESP firmware ALARM'ı + STM bağlantı kaybı ortak bunu çağırır.
     NOT: backend bir sıcaklık/parametre EŞİĞİ dayatmaz; donanımın/operatörün kararına tepki verir.
     `kalici=False` YALNIZ launcher'ın BOŞTA kapanış durdurması (`kapanis_durdur`): STOP'lar ve bellekteki mandal AYNEN, yalnız
@@ -8536,7 +8568,7 @@ def _emergency_stop_all(reason: str = "manual", mode: str = "Acil Durdurma", kal
 
     # P0 audit 2026-06-28: ESP stop publish'lerini PARALEL gonder (eskiden bobin basina 2 senkron
     # publish sirayla → acil-durdurma N-bobin x ~7sn gecikiyordu). _emergency_stop_all DAIMA bir
-    # thread'de calisir (async endpoint asyncio.to_thread; ESP-alarm/STM-disconnect zaten thread),
+    # thread'de calisir (async endpoint `_durdurma_is_parcaciginda`; ESP-alarm/STM-disconnect zaten thread),
     # dolayisiyla burada ThreadPoolExecutor guvenli + event-loop'u etkilemez.
     def _estop_one(coil_id):
         # [3.2]: `_{next(_estop_sira)}` eki ŞART — ms tek başına çakışabilir (üstteki blok yorumu).
