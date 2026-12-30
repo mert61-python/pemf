@@ -397,7 +397,7 @@ class HedefSaglayici(Protocol):
 
 | Nerede | Eklenen |
 |---|---|
-| `AiProProposePayload` / `AiProStartPayload` (calibrate, organ, hazirlik/baslat da bu sınıfı kullanır) | `model: str = 'kedi'` |
+| `AiProProposePayload` / `AiProStartPayload` (calibrate, organ da bu sınıfı kullanır; hazirlik/baslat ondan türeyen `AiProHazirlikPayload`'ı) | `model: str = 'kedi'` |
 | `_ai_organ_cache` | `model`, `targets`, `method`, `mm_per_px`, `target_name` (`kedi_var`, `guven_dokumu` aynen) |
 | `ai_approval` specs | `model`, `target_label`, `e_cancer?`, `e_healthy?` |
 | `ai_approval` meta | `method`, `mm_per_px`, `subject_label`, `achieved_B`, `duty_sum`, `ood`, `client_mode?` (istemcinin bildirdiği userMode — denetim izi) |

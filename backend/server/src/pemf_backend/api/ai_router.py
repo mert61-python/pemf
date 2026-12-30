@@ -3509,8 +3509,12 @@ class AiProStartPayload(BaseModel):
     #: T3 · Y189: KOŞULSUZ kip (yalnız araştırma modelleri — fantom / petri). HAZIRLIK bunu sağlayıcıya verir; `/start` YOK
     #: SAYAR ve mühürden okur (organ / model ile aynı ilke). Varsayılan False = davranış AYNI.
     kosulsuz: bool = False
-    #: #53: hazırlık KİMİN için yapılıyor (`/propose`taki aynı alanlar). Üçü de gelmezse (eski arayüz) kimlik bilinmiyor, denetim yok;
-    #: "" = hasta seçilmedi (o da bir kimliktir). `/start` bunları YOK SAYAR: hasta ve profil mühürden okunur.
+
+
+class AiProHazirlikPayload(AiProStartPayload):
+    """`/hazirlik/baslat` gövdesi. #53: hazırlık KİMİN için yapılıyor (`/propose`taki aynı alanlar). Üçü de gelmezse (eski arayüz) kimlik
+    bilinmiyor, denetim yok; "" = hasta seçilmedi (o da bir kimliktir). `/start`ta bu alanlar YOKTUR: hasta ve profil mühürden okunur."""
+
     patient_id: str | None = None
     patient_name: str | None = None
     client_mode: str | None = None
@@ -4530,7 +4534,7 @@ ai_router.include_router(_kk_paket_uclari.router)
 
 
 @ai_router.post("/api/ai/pro/hazirlik/baslat")
-def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload(), request: Request = None):
+def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(), request: Request = None):
     """WEB/sunucu-kameralı HAZIRLIK önizlemesini başlat: kamera açılır + seçili organ lokalize edilir
     (BOBİN SÜRÜLMEZ, SEANS BAŞLAMAZ). Panel /status'tan `localized` görünce öneriyi otomatik ister.
     Telefonun hazırlık akışının sunucu-kamera karşılığı — web'in propose-önce-lokalizasyon kapalı
