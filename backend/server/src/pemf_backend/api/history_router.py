@@ -35,12 +35,15 @@ from pemf_backend.session.session_status import (
 
 
 def _sure_hucresi(seans: dict):
-    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük — 30 sn'lik seans "0" görünmez); ötekilerde
-    kayıtlı dakika."""
-    surus = seans.get("surus_sn")
-    if surus is None:
-        return seans.get("duration_minutes", "")
-    dk = round(surus / 60.0, 1)
+    """CSV "Süre (dk)": AI Pro'da bobinlerin sürdüğü süre (BG60 · Y776; 0,1 dk çözünürlük); ötekilerde kayıtlı dakika. 1 dakikadan kısa
+    seansta gerçek süre iki ondalıkla (2.4.5 #19: 4 sn → 0,07; eskiden "0" / "0,1") — PDF tablosuyla aynı (R4-D.8). Kayıtlı dakika
+    0 iken damga ≥ 60 sn ise hiç sürülmemiş AI Pro seansıdır (INC-D-27) → 0."""
+    saniye, kayitli = seans.get("surus_sn"), seans.get("duration_minutes", "")
+    if saniye is None:
+        saniye = seans.get("damga_sn")
+        if kayitli != 0 or saniye is None or not 0 <= saniye < 60:
+            return kayitli
+    dk = round(saniye / 60.0, 2 if saniye < 60 else 1)
     return int(dk) if dk == int(dk) else dk
 
 

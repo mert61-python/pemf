@@ -1230,8 +1230,8 @@
     "yas": {
       "ay_one": "{{count}} ay",
       "ay_other": "{{count}} ay",
-      "yil_one": "{{n}} yıl",
-      "yil_other": "{{n}} yıl"
+      "yil_one": "{{n}} yaş",
+      "yil_other": "{{n}} yaş"
     }
   },
   "seans": {

@@ -56,7 +56,7 @@ def test_TE7_KRITIK_hasta_KAYDINDAKI_yas_tur_irk_seans_PDF_inde_gorunur(o, dil):
     b = _iki_sutunlu(story, e["yas"])
     alinan = {k: b.get(e[k]) for k in ("yas", "turIrk", "agirlik", "sahip")}
     agirlik = {"tr": "4,2 kg", "en": "4.2 kg"}[dil]  # UX-019: birimli + dil ondalığı (eskiden "4.2")
-    yas = {"tr": "3 yıl", "en": "3 years"}[dil]  # INC-E-22: birimli (eskiden "3")
+    yas = {"tr": "3 yaş", "en": "3 years"}[dil]  # INC-E-22: birimli (eskiden "3")
     tur = {"tr": "Kedi / Tekir", "en": "Cat / Tekir"}[dil]  # YENİ-A6: tür rapor dilinde, ırk yazıldığı gibi
     assert alinan == {"yas": yas, "turIrk": tur, "agirlik": agirlik, "sahip": "Deneme Sahip"}, (
         f"hasta kaydında DOLU bilgi PDF'te yok ({dil}): {alinan}"
@@ -96,7 +96,7 @@ def test_TE7_seans_PARAMETRESI_varsa_once_o_bos_parametre_kayda_duser():
     g = PDFReportGenerator.__new__(PDFReportGenerator)
     prm = {"patient_age": {"value": "7"}, "patient_species": {"value": "  "}}
     satir = dict(g._session_info_rows({}, prm, True, hasta={"age": "3", "species": "Köpek"}))
-    assert (satir["Hasta Yaşı"], satir["Tür/Irk"]) == ("7 yıl", "Köpek"), (
+    assert (satir["Hasta Yaşı"], satir["Tür/Irk"]) == ("7 yaş", "Köpek"), (
         satir
     )  # INC-E-22: yaş birimli (parametre 7, kayıt 3)
 

@@ -39,7 +39,7 @@ E = {
         "dk": "{} dakika",
         "altBilgi": "Veteriner PEMF Seans Sistemi v{}",
         "hasta": {
-            "Yaş:": "3 yıl",  # INC-E-22: arayüz kartıyla aynı (eskiden birimsiz "3")
+            "Yaş:": "3 yaş",  # INC-E-22: arayüz kartıyla aynı (eskiden birimsiz "3")
             "Tür:": "Kedi",
             "Irk:": "Tekir",
             "Ağırlık:": "4,2 kg",

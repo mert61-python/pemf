@@ -3660,8 +3660,8 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
             # ODAK (istem 45): faz / duty istenen DOZLA ODAK modelinden; fizik denetimi engellerse SÜRME (eylem söyleyen 409).
             _frek = float(payload.frek_hz) if payload.frek_hz is not None else _AI_PRO_FREQ_HZ
             if not any(abs(_frek - f) < 1e-6 for f in AI_PRO_FREKANSLARI):
-                _izinli = ", ".join(f"{f:g}" for f in AI_PRO_FREKANSLARI)
-                _metin = ceviri.t("ai.pro.hata.frekansGecersiz", frek=f"{_frek:g}", izinli=_izinli)
+                _izinli = ", ".join(ceviri.kisa_sayi_metni(f) for f in AI_PRO_FREKANSLARI)
+                _metin = ceviri.t("ai.pro.hata.frekansGecersiz", frek=ceviri.kisa_sayi_metni(_frek), izinli=_izinli)
                 raise HTTPException(status_code=422, detail=_metin)
             _odak = ai_pro_hedef.odak_plani(
                 _saglayici,

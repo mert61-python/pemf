@@ -172,7 +172,8 @@ def _agirlik_metni(deger):
 def _yas_metni(deger):
     """INC-E-22 (Y639, E:G5-H K-e22 (a)): yaş kayıtta YIL (ondalık; UX-012'nin ay girişi yıla çevrilir, 4 ay → "0.33") — PDF arayüzün
     kartıyla AYNI okunur (`PatientScreen.yasMetni`): 1 yaşından küçük "4 ay" (yıl × 12, yarım YUKARI — JS `Math.round` eşi, en az 1),
-    değilse "2,5 yıl"; sayı olmayan / negatif (eski serbest metin) ve boş AYNEN. Eskiden ham "0.33" / birimsiz "3"."""
+    değilse "2,5 yaş" (Y806; İngilizcesi "2.5 years"); sayı olmayan / negatif (eski serbest metin) ve boş AYNEN. Eskiden ham "0.33" /
+    birimsiz "3"."""
     n = _kayitli_sayi(deger)
     if n is None or n < 0:
         return deger
