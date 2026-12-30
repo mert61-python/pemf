@@ -331,6 +331,23 @@ describe("ses kaydı (ev sahibi kartı ve Kedi Sesi modülü)", () => {
     expect(parcalar(postlar("/ai/sound/cat")[0].init.body)).toEqual([["audio_base64", "U0VTNjQ="]]);
   });
 
+  it.each(KARTLAR)("KRİTİK (2.4.5 #28): $ad: kaydederken geçen süre yazar ve ilerler, her saniye duyurulmaz; durunca kalkar", async (k) => {
+    const u = await kartiAc(k.mod);
+    await bas(u, T("ai.ses.kaydet"));
+    let now = Date.now();
+    const clock = jest.spyOn(Date, "now").mockImplementation(() => now);
+    const time = () => u.getByTestId("ses-kayit-suresi").props.children;
+    expect(time()).toBe("00:00");
+    now += 65_500;
+    await act(async () => { await new Promise((done) => setTimeout(done, 300)); });
+    expect(time()).toBe("01:05");
+    const announced = u.UNSAFE_root.findAll((n: { type: unknown; props: { accessibilityLiveRegion?: string } }) => n.type === "View" && n.props.accessibilityLiveRegion === "polite");
+    expect(announced.filter((n: { findAll: (f: (c: { props: { testID?: string } }) => boolean) => unknown[] }) => n.findAll((c) => c.props.testID === "ses-kayit-suresi").length > 0)).toEqual([]);
+    clock.mockRestore();
+    await bas(u, T("ai.ses.durdur"));
+    expect(u.queryByTestId("ses-kayit-suresi")).toBeNull();
+  });
+
   it.each(KARTLAR)("$ad: kaydedici başlatılamazsa 'kayıt başlatılamadı' iletisi görünür, kayıt kipine geçilmez", async (k) => {
     mockKaydedici.prepareToRecordAsync.mockRejectedValue(new Error("mikrofon meşgul"));
     const u = await kartiAc(k.mod);
