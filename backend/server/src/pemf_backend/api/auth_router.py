@@ -97,6 +97,22 @@ async def _get_auth_token(request: Request):
 _desktop_session: dict = {}
 _desktop_lock = threading.Lock()
 
+# 2.4.5 #40: başlatıcı, internetliyken doğruladığı hesabı internetsizken yerelde açabilir. Şifresi değişen, silinen ya da çıkış yapan
+# hesabın o kaydı silinsin diye GET bu iki alanı taşır (hesabın e-postası + bildirimin anı, Unix sn). Başlatıcı ~60 sn'de bir okur; bu
+# yüzden araya giren yeni devir alanları DÜŞÜRMEZ (yoksa çıkıştan hemen sonra başka hesapla girilince kayıt kalırdı).
+_SIL_ALANLARI = ("cevrimdisi_sil", "cevrimdisi_sil_an")
+
+
+def _desktop_yaz(yeni: dict, silinecek: str) -> None:
+    """Devir sözlüğünü baştan kur (`_desktop_lock` ALTINDA çağrılır); `silinecek` boşsa bekleyen silme bildirimi korunur."""
+    if silinecek:
+        bildirim = dict(zip(_SIL_ALANLARI, (silinecek, int(_time.time())), strict=True))
+    else:
+        bildirim = {k: _desktop_session[k] for k in _SIL_ALANLARI if k in _desktop_session}
+    _desktop_session.clear()
+    _desktop_session.update(yeni | bildirim)
+
+
 # Bellek hijyeni: yerel de olsa sınırsız gövde kalıcı bir bellek sızıntısı olurdu (backend
 # aylarca ayakta kalan bir servis). Supabase JWT'si ~1-2 KB → 8 KB fazlasıyla yeterli.
 _DESKTOP_MAX_FIELD = 8 * 1024
@@ -140,6 +156,10 @@ def _desktop_forbidden(request: Request) -> bool:
 async def _set_desktop_session(request: Request):
     """Client → backend: Supabase oturumunu devret. Gövde: {access_token, refresh_token, email, expires_at}.
 
+    2.4.5 #40 — jetonsuz ikinci biçim: {"cevrimdisi": true, "email": …}. Başlatıcı internetsizken e-posta + şifreyi bu bilgisayardaki son
+    başarılı girişle eşleştirdi; arayüz hesabı yerelde açar, bulut işleri yeniden giriş ister. Gerçek (jetonlu) oturumu EZMEZ.
+    Ek alan `cevrimdisi_sil` (arayüz gönderir): bu hesabın şifresi değişti ya da hesap silindi (bkz. `_SIL_ALANLARI`).
+
     Gövde pydantic MODELİYLE ALINMAZ: bir tip uyuşmazlığında (ör. Supabase `expires_at`'i sayı
     gönderir, model `str` beklerdi) FastAPI'nin 422'si GİRDİYİ yanıta geri yansıtır → token
     hem yanıt gövdesine hem de istemci loglarına sızardı. Elle çözülüp str'e zorlanıyor:
@@ -158,7 +178,8 @@ async def _set_desktop_session(request: Request):
         return "" if v is None else str(v)
 
     access = _s("access_token")
-    if not access:
+    yerel = not access and body.get("cevrimdisi") is True and bool(_s("email").strip())
+    if not access and not yerel:
         return Response(
             status_code=422,
             content=_json_govde(ceviri.t("oturum.hata.accessTokenGerekli")),
@@ -167,15 +188,18 @@ async def _set_desktop_session(request: Request):
     exp = body.get("expires_at")
     exp_val = exp if isinstance(exp, (int, float)) and not isinstance(exp, bool) else _s("expires_at")
     oturum = {"access_token": access, "refresh_token": _s("refresh_token"), "email": _s("email"), "expires_at": exp_val}
-    if any(isinstance(v, str) and len(v) > _DESKTOP_MAX_FIELD for v in oturum.values()):
+    if yerel:
+        oturum = {"cevrimdisi": True, "email": _s("email")}
+    silinecek = _s("cevrimdisi_sil").strip()
+    if any(isinstance(v, str) and len(v) > _DESKTOP_MAX_FIELD for v in (*oturum.values(), silinecek)):
         return Response(
             status_code=413, content=_json_govde(ceviri.t("oturum.hata.alanlarBuyuk")), media_type="application/json"
         )
     with _desktop_lock:
-        _desktop_session.clear()
-        _desktop_session.update(oturum)
+        if not (yerel and _desktop_session.get("access_token")):
+            _desktop_yaz(oturum, silinecek)
     # Token DEĞİL, yalnız devrin GERÇEKLEŞTİĞİ loglanır (tanı için yeterli, sızıntı yok).
-    logging.info("masaustu oturumu devralindi (e-posta var=%s)", bool(oturum["email"]))
+    logging.info("masaustu oturumu devralindi (e-posta var=%s, cevrimdisi=%s)", bool(oturum["email"]), yerel)
     return {"ok": True}
 
 
@@ -195,12 +219,12 @@ async def _clear_desktop_session(request: Request):
     ⚠️ 2026-10-18 (auth_session.bin kaybı, sahip kararı): çıkış İŞARETİ bırakılır — sonraki GET `{"cikis": true}` döner
     (jeton YOK). Launcher'ın çekme döngüsü bunu görüp kendi "Beni hatırla" kaydını HEMEN siler; eskiden boş devri `{}`
     "oturum yok" sayıp yok sayıyor, ölü jeton diskte kalıyor ve sonraki açılışta kayıt SESSİZCE siliniyordu. Yeni devir
-    (POST) sözlüğü baştan kurar → işaret kalkar. Backend yeniden başlarsa işaret de gider (`{}` ≠ çıkış)."""
+    (POST) sözlüğü baştan kurar → işaret kalkar. Backend yeniden başlarsa işaret de gider (`{}` ≠ çıkış).
+    2.4.5 #40: çıkış yapan hesap internetsiz de açılmasın diye adı `cevrimdisi_sil` ile bırakılır (yeni devir onu düşürmez)."""
     if _desktop_forbidden(request):
         return _desktop_403()
     with _desktop_lock:
-        _desktop_session.clear()
-        _desktop_session["cikis"] = True
+        _desktop_yaz({"cikis": True}, str(_desktop_session.get("email") or ""))
     return {"ok": True}
 
 

@@ -1,0 +1,227 @@
+// Author: mertaygn, cglrgrkn
+//! ÇEVRİMDIŞI AÇMA KAYDI (2.4.5 #40): «Beni hatırla» işaretlenmemişken internet kesilirse «Çevrimdışı başlat», bu bilgisayarda daha önce
+//! sunucuyla doğrulanmış hesabı yerelde açar. Eskiden program açılıyor ama internet isteyen giriş ekranında kalıyordu: cihaz kullanılamıyordu.
+//!
+//! NE SAKLANIR: hesap başına e-posta + rastgele tuz + şifreden türetilen, geri döndürülemeyen doğrulama değeri (PBKDF2-HMAC-SHA256,
+//! 600.000 tur) + doğrulama zamanı. Dosyanın tamamı Windows kullanıcı kasasıyla (DPAPI, `secret_store`) şifrelenir. ŞİFRE ve oturum
+//! jetonu SAKLANMAZ, günlüğe yazılmaz. Yerel açılış bulut yetkisi vermez: jeton yoktur, bulut işleri yeniden giriş ister.
+//!
+//! NE ZAMAN YAZILIR: yalnız başlatıcıda internetliyken BAŞARILI girişte. NE ZAMAN SİLİNİR: başlatıcıda ya da pencerede «Çıkış yap» · sunucu
+//! oturumu iptal ettiyse · sunucu o şifreyi artık kabul etmiyorsa · pencerede şifre değişti / hesap silindi (`cevrimdisi_sil`) · kaldırma.
+//! Süre sınırı YOK (Y57: internetsiz klinik kilitlenmez). Windows dışında kasa olmadığı için hiç yazılmaz.
+
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+use crate::secret_store;
+
+/// Kurulum kökünde; kaldırmada `hooks.nsi` siler, profil paketi yazamaz (`extract::PROFILE_FORBIDDEN_TOP`).
+pub const CEVRIMDISI_HESAP_DOSYASI: &str = "auth_offline.bin";
+
+/// PBKDF2 tur sayısı (OWASP önerisi). Kayıtta da durur: ileride artarsa eski kayıt kendi turuyla doğrulanır.
+const TUR: u64 = 600_000;
+
+/// Bir bilgisayarda en çok bu kadar hesap; dolunca en eski doğrulanan düşer.
+const AZAMI_HESAP: usize = 8;
+
+/// Oku → değiştir → yaz adımları iç içe geçmesin (giriş ile 60 sn'lik oturum döngüsü aynı anda koşabilir).
+static KILIT: Mutex<()> = Mutex::new(());
+
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+struct Kayit {
+    email: String,
+    tuz: [u8; 16],
+    ozet: [u8; 32],
+    tur: u64,
+    /// Sunucuyla son doğrulama (Unix saniye).
+    an: i64,
+}
+
+impl Kayit {
+    fn hesap_mi(&self, email: &str) -> bool {
+        self.email.eq_ignore_ascii_case(email.trim())
+    }
+}
+
+pub fn yol(install_root: &Path) -> PathBuf {
+    install_root.join(CEVRIMDISI_HESAP_DOSYASI)
+}
+
+/// Dosya yok / çözülemiyor / bozuk → boş (= hiçbir hesap yerelde açılmaz).
+fn oku(install_root: &Path) -> Vec<Kayit> {
+    std::fs::read(yol(install_root))
+        .ok()
+        .and_then(|b| secret_store::unprotect(&b))
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+/// Atomik yazım (aynı dizinde geçici dosya + yeniden adlandırma); kayıt kalmadıysa dosya silinir.
+fn yaz(install_root: &Path, kayitlar: &[Kayit]) -> bool {
+    let hedef = yol(install_root);
+    if kayitlar.is_empty() {
+        return std::fs::remove_file(&hedef).is_ok();
+    }
+    let Some(sifreli) = serde_json::to_vec(kayitlar).ok().and_then(|j| secret_store::protect(&j)) else { return false };
+    let gecici = install_root.join(format!("{CEVRIMDISI_HESAP_DOSYASI}.{}.tmp", std::process::id()));
+    let _ = std::fs::create_dir_all(install_root);
+    let oldu = std::fs::write(&gecici, sifreli).is_ok() && std::fs::rename(&gecici, &hedef).is_ok();
+    if !oldu {
+        let _ = std::fs::remove_file(&gecici);
+    }
+    oldu
+}
+
+/// Sunucuyla BAŞARILI girişten sonra: hesabın doğrulama değerini yaz ya da yenile. Döner: yazıldı mı.
+pub fn kaydet(install_root: &Path, email: &str, sifre: &str, simdi: i64) -> bool {
+    if email.trim().is_empty() || sifre.is_empty() {
+        return false;
+    }
+    let Some(tuz) = rastgele_tuz() else { return false };
+    let Some(ozet) = turet(sifre, &tuz, TUR) else { return false };
+    let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut v = oku(install_root);
+    v.retain(|k| !k.hesap_mi(email));
+    v.push(Kayit { email: email.trim().to_string(), tuz, ozet, tur: TUR, an: simdi });
+    v.sort_by_key(|k| std::cmp::Reverse(k.an));
+    v.truncate(AZAMI_HESAP);
+    yaz(install_root, &v)
+}
+
+/// Bu e-posta + şifre bu bilgisayarda daha önce sunucuyla doğrulandı mı? Yalnız yerel dosya okunur, ağa çıkılmaz.
+pub fn dogrula(install_root: &Path, email: &str, sifre: &str) -> bool {
+    let Some(k) = oku(install_root).into_iter().find(|k| k.hesap_mi(email)) else { return false };
+    turet(sifre, &k.tuz, k.tur).is_some_and(|o| o.iter().zip(&k.ozet).fold(0u8, |fark, (a, b)| fark | (a ^ b)) == 0)
+}
+
+/// Hesabın kaydını sil (çıkış, iptal edilen oturum, eskiyen şifre).
+pub fn sil(install_root: &Path, email: &str) {
+    eskiyse_sil(install_root, email, i64::MAX);
+}
+
+/// Hesabın kaydı `an` ya da daha önce yazıldıysa sil: penceredeki şifre değişikliğinden SONRA yapılan yeni giriş korunur.
+pub fn eskiyse_sil(install_root: &Path, email: &str, an: i64) {
+    let _kilit = KILIT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut v = oku(install_root);
+    let once = v.len();
+    v.retain(|k| !(k.hesap_mi(email) && k.an <= an));
+    if v.len() != once {
+        yaz(install_root, &v);
+    }
+}
+
+#[cfg(windows)]
+fn turet(sifre: &str, tuz: &[u8; 16], tur: u64) -> Option<[u8; 32]> {
+    use windows_sys::Win32::Security::Cryptography::{BCryptDeriveKeyPBKDF2, BCRYPT_HMAC_SHA256_ALG_HANDLE};
+    let mut cikti = [0u8; 32];
+    let s = sifre.as_bytes();
+    // SAFETY: göstericiler ve uzunluklar bu işlevin yaşayan dilimlerinden; çıktı arabelleği 32 bayt.
+    let durum = unsafe {
+        BCryptDeriveKeyPBKDF2(
+            BCRYPT_HMAC_SHA256_ALG_HANDLE,
+            s.as_ptr(),
+            s.len() as u32,
+            tuz.as_ptr(),
+            tuz.len() as u32,
+            tur,
+            cikti.as_mut_ptr(),
+            cikti.len() as u32,
+            0,
+        )
+    };
+    (durum == 0).then_some(cikti)
+}
+
+#[cfg(windows)]
+fn rastgele_tuz() -> Option<[u8; 16]> {
+    use windows_sys::Win32::Security::Cryptography::{BCryptGenRandom, BCRYPT_USE_SYSTEM_PREFERRED_RNG};
+    let mut tuz = [0u8; 16];
+    // SAFETY: arabellek ve uzunluğu aynı diziden; algoritma tutamacı bu bayrakla boş olmalıdır.
+    let durum = unsafe { BCryptGenRandom(std::ptr::null_mut(), tuz.as_mut_ptr(), tuz.len() as u32, BCRYPT_USE_SYSTEM_PREFERRED_RNG) };
+    (durum == 0).then_some(tuz)
+}
+
+/// Windows dışı: işletim sistemi kasası yok (bkz. `secret_store`) → kayıt hiç yazılmaz, çevrimdışı hesap açılmaz.
+#[cfg(not(windows))]
+fn turet(_sifre: &str, _tuz: &[u8; 16], _tur: u64) -> Option<[u8; 32]> {
+    None
+}
+
+#[cfg(not(windows))]
+fn rastgele_tuz() -> Option<[u8; 16]> {
+    None
+}
+
+#[cfg(all(test, windows))]
+#[allow(non_snake_case)]
+mod tests {
+    use super::*;
+
+    /// Beklenen değerler bağımsız hesap (Python `hashlib.pbkdf2_hmac`); ikincisi Türkçe harfli şifre.
+    #[test]
+    fn KRITIK_245_40_turetme_PBKDF2_HMAC_SHA256_ile_AYNI() {
+        let onaltilik = |b: [u8; 32]| b.iter().map(|x| format!("{x:02x}")).collect::<String>();
+        assert_eq!(onaltilik(turet("password", b"saltsaltsaltsalt", 1).unwrap()), "b13d6697e99cd6d1745da097ee03e4be501341e76fe9161a788de3d4cd0be219");
+        assert_eq!(onaltilik(turet("şifre Ğ1", b"0123456789abcdef", 4096).unwrap()), "c61917ceb52001c5d4851a87c686a6a77fcc09315dc903389b289392f53223e4");
+    }
+
+    /// 2.4.5 #40 ÖNCE-KIRMIZI: doğrulanmış hesap doğru şifreyle açılır; yanlış şifre, tanınmayan hesap ve boş alan açılmaz. Diskte ne
+    /// şifre ne e-posta okunur.
+    #[test]
+    fn KRITIK_245_40_dogrulanmis_hesap_ACILIR_yanlis_sifre_ve_yabanci_hesap_ACILMAZ() {
+        let d = tempfile::tempdir().unwrap();
+        let r = &d.path().join("kok"); // kök henüz yok: ilk girişte oluşur
+        assert!(!dogrula(r, "vet@klinik.com", "Gizli-1"), "hiç doğrulanmamış hesap açıldı");
+        assert!(kaydet(r, " Vet@Klinik.com ", "Gizli-1", 100));
+        assert!(dogrula(r, "vet@klinik.com", "Gizli-1"), "doğrulanmış hesap açılmadı");
+        for (e, s) in [("vet@klinik.com", "gizli-1"), ("vet@klinik.com", ""), ("baska@klinik.com", "Gizli-1"), ("", "Gizli-1")] {
+            assert!(!dogrula(r, e, s), "{e:?} yanlış bilgiyle açıldı");
+        }
+        assert!(!kaydet(r, "", "x", 1) && !kaydet(r, "a@b.c", "", 1), "boş hesap / şifre yazıldı");
+        let ham = std::fs::read(yol(r)).unwrap();
+        for acik in ["Gizli-1", "klinik"] {
+            assert!(!ham.windows(acik.len()).any(|p| p.eq_ignore_ascii_case(acik.as_bytes())), "diskte düz metin: {acik}");
+        }
+        // Aynı şifre iki hesapta aynı değeri üretmez (tuz) ve şifre değişince eski şifre açmaz.
+        kaydet(r, "ikinci@klinik.com", "Gizli-1", 101);
+        let v = oku(r);
+        assert!(v.len() == 2 && v[0].ozet != v[1].ozet && v[0].tuz != v[1].tuz);
+        kaydet(r, "vet@klinik.com", "Yeni-2", 102);
+        assert!(!dogrula(r, "vet@klinik.com", "Gizli-1") && dogrula(r, "vet@klinik.com", "Yeni-2"));
+        assert_eq!(oku(r).len(), 2, "aynı hesap iki kez yazıldı");
+    }
+
+    /// 2.4.5 #40: çıkış yalnız o hesabı kapatır, son kayıt gidince dosya kalmaz; pencerede şifre değiştikten SONRAKİ giriş korunur.
+    #[test]
+    fn KRITIK_245_40_cikis_ve_sifre_degisikligi_HESABI_KAPATIR_sonraki_giris_KALIR() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        kaydet(r, "a@k.tr", "A-1", 100);
+        kaydet(r, "b@k.tr", "B-1", 100);
+        sil(r, "A@K.TR");
+        assert!(!dogrula(r, "a@k.tr", "A-1") && dogrula(r, "b@k.tr", "B-1"), "çıkış yanlış hesabı kapattı");
+        eskiyse_sil(r, "b@k.tr", 99);
+        assert!(dogrula(r, "b@k.tr", "B-1"), "şifre değişikliğinden sonraki giriş silindi");
+        eskiyse_sil(r, "b@k.tr", 100);
+        assert!(!yol(r).exists(), "son hesap gidince dosya kaldı");
+        sil(r, "b@k.tr"); // kayıt yokken de güvenli
+    }
+
+    #[test]
+    fn KRITIK_245_40_en_cok_SEKIZ_hesap_ve_bozuk_dosya_HICBIR_hesabi_acmaz() {
+        let d = tempfile::tempdir().unwrap();
+        let r = d.path();
+        let v: Vec<Kayit> = (0..8).map(|i| Kayit { email: format!("v{i}@k.tr"), tuz: [i; 16], ozet: [i; 32], tur: 1, an: i as i64 }).collect();
+        assert!(yaz(r, &v));
+        assert!(kaydet(r, "yeni@k.tr", "Y-1", 50));
+        let kalan: Vec<String> = oku(r).into_iter().map(|k| k.email).collect();
+        assert!(kalan.len() == 8 && kalan[0] == "yeni@k.tr" && !kalan.contains(&"v0@k.tr".to_string()), "{kalan:?}");
+        std::fs::write(yol(r), b"bozuk").unwrap();
+        assert!(!dogrula(r, "yeni@k.tr", "Y-1"));
+        // Hedef yazılamıyorsa (aynı adda klasör) geçici dosya kalmaz.
+        std::fs::remove_file(yol(r)).unwrap();
+        std::fs::create_dir_all(yol(r).join("dolu")).unwrap();
+        assert!(!kaydet(r, "yeni@k.tr", "Y-1", 51));
+        assert_eq!(std::fs::read_dir(r).unwrap().count(), 1, "geçici dosya kaldı");
+    }
+}

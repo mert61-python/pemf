@@ -67,10 +67,11 @@ def test_CRITICAL_shipped_default_is_open_and_no_carrier_writes_a_value():
     rust = (kok() / "launcher" / "core" / "src" / "install.rs").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert f'pub const ENV_KEDI_AIPRO_SURUS: &str = "{FLAG}";' in rust
     assert (
-        "    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS]) {\n        if let Some(v) = getenv(ad) {"
+        "    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS, ENV_ARASTIRMA_AIPRO]) {\n        if let Some(v) = getenv(ad) {"
         in rust
     )
-    assert "ENV_KEDI_AIPRO_SURUS.to_string()" not in rust, "başlatıcı bayrağa varsayılan yazıyor"
+    for name in ("ENV_KEDI_AIPRO_SURUS", "ENV_ARASTIRMA_AIPRO"):  # petri (Y805) aynı kuralda
+        assert f"{name}.to_string()" not in rust, f"başlatıcı {name} bayrağına varsayılan yazıyor"
 
 
 def test_CRITICAL_open_by_default_drives_only_an_APPROVED_session(o):

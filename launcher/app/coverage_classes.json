@@ -1,15 +1,15 @@
 {
  "aciklama": "KP-3 B1 / B4 (istem 38 + 41 C) + KP-4 A1 (istem 42 · Y257 c): başlatıcı uygulamasının (launcher/app/src/main.rs + shell.rs) üst düzey işlevlerinin kapsam sınıfı — T test edilebilir · Y yeniden düzenleme gerekir · S sınırda (pencere / Tauri çalışma zamanı / gerçek platform API'si — test edilemez) · K kapsanıyor. `eksik` = KP-3 AŞAMA 0 (d45d9cf2) cargo-llvm-cov eksik satırı. Kapı: launcher/tests/test_KP3_main_rs_coverage_classes.py — HER üst düzey işlev TAM BİR sınıfta, S / Y gerekçeli, S listesi SAYILIR (`s_sayisi`). Y242: test yazılabilen satıra S YASAK. #[coverage(off)] bu derleyicide (rustc 1.98.1) kararlı DEĞİL (E0658) → KP-4 A1: S işlevleri main.rs'ten DEĞİŞTİRİLMEDEN launcher/app/src/shell.rs'e taşındı (main.rs `include!` ile AYNI modüle katar) ve CI kapsam adımı YALNIZ o dosyayı dışlar; kapı S'nin yalnız shell.rs'te, shell.rs'in yalnız S'den oluştuğunu da sayar. KP-5 B2 / B3 (sahip kararı 2, 11-11): A2c'nin 8 ince kök / Tauri kabuğu S'e taşındı (44 → 52; gövdeleri `_ile` K); kısmen test edilen 3 S işlevinin karar mantığı saf yardımcıya ayrıldı (`indirme_olayi_karari`, `indirme_adresi_denetle`, `yardimci_batch_yolu` + `yardimci_hemen_sonlandi_iletisi`).",
  "olcum": "d45d9cf2 · main.rs 2840 satır · 1411 eksik",
- "s_sayisi": 69,
+ "s_sayisi": 71,
  "ozet": {
   "K": {
-   "islev": 67,
+   "islev": 77,
    "eksik_satir": 0
   },
   "S": {
-   "islev": 69,
-   "eksik_satir": 589
+   "islev": 71,
+   "eksik_satir": 592
   },
   "T": {
    "islev": 4,
@@ -339,6 +339,12 @@
    "eksik": 3,
    "neden": "KP-7 A2 (madde 2): İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: giriş isteği, oturum hedef portu, oturum devri) + gerçek kök bağlar ve `auth_login_ile`yi bekler; karar YOK.",
    "neden_T_Y_degil": "Gerçek giriş Supabase'e parola gönderir ve sahibin kaydına yazar; kararın tamamı (kırpma, kayıt, bellek, devir sırası, hata kodu, görev çöküşü) `_ile` gövdesinde kayıtçı sahte + geçici kökle testli."
+  },
+  "auth_offline": {
+   "sinif": "S",
+   "eksik": 0,
+   "neden": "2.4.5 #40: İNCE Tauri komut KABUĞU — `tauri::State` + `AppHandle` (KomutOrtami üretim bağı: oturum hedef portu, oturum devri) + gerçek kök bağlar ve `auth_offline_ile`yi bekler; karar YOK.",
+   "neden_T_Y_degil": "Gerçek kök sahibin çevrimdışı açma kaydını okur ve çalışan backend'e istek atar; kararın tamamı (eşleşme, bellek, devir, eşleşmeme) `_ile` gövdesinde kayıtçı sahte + geçici kökle testli."
   },
   "auth_logout": {
    "sinif": "S",
@@ -696,6 +702,18 @@
    "eksik": 0,
    "neden": "KP-7 A2: `auth_login` komutunun gövdesi — kök + dış bağ enjekte; kayıt / bellek / devir sırası, izlenen hedef, hatırla işaretsiz, kimlik hatası kodu ve görev çöküşü davranış testli."
   },
+  "auth_offline_ile": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "cevrimdisi_kaydini_isle": {
+   "sinif": "K",
+   "eksik": 0
+  },
+  "cevrimdisi_acmayi_kapat": {
+   "sinif": "K",
+   "eksik": 0
+  },
   "auth_logout_ile": {
    "sinif": "K",
    "eksik": 0,
@@ -754,6 +772,47 @@
    "sinif": "K",
    "eksik": 0,
    "neden": "DC-05 (istem 143): açık pencere sayfayı yeniden yükler ya da çalışan backend'in portuna taşınır — `KomutOrtami` enjekte, sahte ortamla testli."
+  },
+  "izlenen_backendi_al": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: bilinçli durdurmanın ilk adımı (süreç + bekçi aynı kilitte); `KRITIK_245_41_*` davranış testli."
+  },
+  "arka_uc_bekcisi_turu": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: bekçinin bir turu (dış bağ `KomutOrtami`, kök ve beklemeler ENJEKTE); `KRITIK_245_41_*` davranış testli."
+  },
+  "arka_ucu_yeniden_ac": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: sınırlı deneme döngüsü; kesilirse açtığı süreci STOP + kill ile bırakır; davranış testli."
+  },
+  "arka_uc_yeniden_acilabilir": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: yeniden açma engelleri (kaldırma, kurulum, doğrulanmamış sürüm, başka backend); davranış testli."
+  },
+  "kurtarmayi_kes": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: Başlat / kendini güncelleme süren kurtarmayı bekler; davranış testli."
+  },
+  "pencere_sayfasi_saglikli_mi": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #41: yükleme yoklamasının sonucunu bekçi için saklar; davranış testli."
+  },
+  "acilista_eski_modelleri_sil": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #56: açılıştaki eski model temizliği (kök ve çalışan arka uç sorusu enjekte); `KRITIK_245_56_*` davranış testli."
+  },
+  "arka_uc_durumu": {
+   "sinif": "S",
+   "eksik": 3,
+   "neden": "Tauri komut kabuğu: `tauri::State` ister; durum çekirdekteki `Bekci::durum`da (testli).",
+   "neden_T_Y_degil": "Gövde tek satır: `state.bekci.durum()`; karar yok."
   }
  }
 }

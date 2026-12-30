@@ -238,6 +238,12 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
   StrCmp $0 "4" pemf_estop_done
   Goto pemf_estop_gonder
   pemf_estop_done:
+  ; --- 2.4.5 #41: launcher açıkken Ayarlar'dan kaldırılınca bekçisi, aşağıda öldürülen backend'i "çöktü" sanıp yeniden AÇMASIN: sahiplik
+  ; dosyası süreçten ÖNCE silinir (`arka_uc_yeniden_acilabilir`). Backend her başlatılışta dosyayı yeniden yazar; veri değildir.
+  Delete "$INSTDIR\backend.sahiplik"
+  SetShellVarContext current
+  Delete "$LOCALAPPDATA\PEMF Vet Client\backend.sahiplik"
+  !insertmacro PEMF_BAGLAMI_GERI_YUKLE
   ; --- Ardından backend sürecini durdur (orphan runtime/ dosya kilidini bırak) ---
   ; (Servis modunda NSSM yeniden başlatır; o senaryo Inno-backend uninstaller'ının alanı.)
   ; taskkill'i kayıt-geri-yüklemeden ÖNCE yap; her iki yolda (atla/ilerle) yığın burada [$3o,$2o,$1o,$0o].
@@ -358,6 +364,8 @@ LangString PEMF_yukseltmeKorunuyor 1033 "PEMF: upgrade — downloaded models and
     ; "blob install_root içinde tutulur → uygulama kaldırılınca oturum da gider" güvencesi
     ; GERÇEK DEĞİLDİ: kullanıcı uygulamayı kaldırsa da jetonu diskte kalıyordu.
     Delete "$INSTDIR\auth_session.bin"
+    ; 2.4.5 #40: çevrimdışı açma kaydı (offline_account::CEVRIMDISI_HESAP_DOSYASI; şifre içermez) — kaldırmada birlikte gider.
+    Delete "$INSTDIR\auth_offline.bin"
     ; 2026-10-18: oturum tanı günlüğü (secret_store::oturum_gunlugu_path) — kaldırmada birlikte gider.
     Delete "$INSTDIR\launcher_oturum.log"
     ; 2026-10-18: "Beni hatırla" tercih işareti (secret_store::hatirla_isareti_path).

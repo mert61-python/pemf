@@ -2132,6 +2132,15 @@ pub fn start_backend_kimlikli(
     Ok((child, url, port))
 }
 
+/// `start_backend`in bekçi hâli (2.4.5 #41): beklenmedik kapanan arka ucu yeniden açar. ÖNCE eski port denenir (açık pencere ve eşleşmiş
+/// telefonlar aynı adreste kalır); `iptal` `true` dönerse ya da süreç açılışta ölürse beklemeden döner. İlerleme yayını yok.
+pub fn restart_backend(install_root: &Path, eski_port: u16, iptal: &dyn Fn() -> bool) -> Result<(std::process::Child, u16), FlowError> {
+    let port = crate::backend::find_free_port(eski_port, 50)?;
+    let child = crate::backend::start_and_wait_iptalli(install_root, port, std::time::Duration::from_secs(180), None, Some(iptal))?;
+    hotspot_gorevini_esitle(install_root);
+    Ok((child, port))
+}
+
 /// Onar: kurulu profilleri (+base) YENİDEN doğrula/çıkar. `ensure_package` önbellekteki dosyayı
 /// SHA ile doğrular → bozuksa yeniden indirir; her paket yeniden extract edilir (eksik/bozuk
 /// dosyalar onarılır). Hiç profil kurulu değilse yalnız base onarılır. Backend BAŞLATMAZ.

@@ -67,7 +67,8 @@ def test_yuvarlak_yol_post_get_delete():
     assert c.delete("/api/auth/desktop-session").json() == {"ok": True}
     # 2026-10-18 (sahip kararı): çıkıştan sonra jeton YOK, launcher için çıkış işareti var
     # (backend/server/tests/test_desktop_session_exit_mark_clears_launcher_record.py).
-    assert c.get("/api/auth/desktop-session").json() == {"cikis": True}
+    veri = c.get("/api/auth/desktop-session").json()
+    assert veri["cikis"] is True and "access_token" not in veri and "refresh_token" not in veri
 
 
 def test_oturum_yokken_GET_bos_sozluk_200():

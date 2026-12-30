@@ -136,6 +136,15 @@ impl Session {
     pub fn needs_refresh(&self, now: i64) -> bool {
         self.expires_at > 0 && self.expires_at - 120 <= now
     }
+
+    /// İnternetsizken bu bilgisayarda doğrulanan hesap (2.4.5 #40, `offline_account`): jetonu YOKTUR, yalnız bellekte durur.
+    pub fn cevrimdisi(email: &str) -> Self {
+        Self { access_token: String::new(), refresh_token: String::new(), email: email.trim().to_string(), expires_at: 0 }
+    }
+
+    pub fn cevrimdisi_mi(&self) -> bool {
+        self.access_token.is_empty() && self.refresh_token.is_empty()
+    }
 }
 
 /// Supabase URL pini — istek gönderilmeden ÖNCE çalışır.

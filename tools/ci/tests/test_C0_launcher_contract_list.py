@@ -130,6 +130,23 @@ _R244_BASLATICI = {
     "launcher/app/ui/logo.png",  # TG2d: üst şeridin ve "Hakkında"nın logosu (uygulama simgesinin 128 px'i)
 }
 
+#: R245 (istem 147 · 2.4.5): yayındaki 2.4.4'ten sonra ilk kez KODU değişen / gelen başlatıcı dosyaları (ötekiler yukarıdaki listelerde) — DAR.
+_R245_BASLATICI = {
+    "launcher/core/src/backend_watch.rs",  # #41 (yeni): beklenmedik kapanan arka ucu sınırlı sayıda yeniden açan bekçi
+    "launcher/core/src/offline_account.rs",  # #40 (yeni): internetsiz açılan hesabın yerel doğrulama kaydı
+    "launcher/core/src/retired_models.json",  # #56 (yeni): eski sürümlerin silinebilecek model dosyaları (ad, boyut, özet)
+    "launcher/core/src/secret_store.rs",  # #40: DPAPI yardımcıları çekirdek içinden kullanılır (yalnız görünürlük)
+}
+
+#: Aşağıdaki "yalnız yorum" / "yalnız ad" izinlerinden 2.4.5'te ÇIKANLAR: kodları değişti, gerekçeleri `_R245_KENDI_TABANINDAN`da. Kapalı
+#: aralıklarda (2.4.3, 2.4.4) o izinler geçerli kalır.
+_R245_KODU_DEGISEN = {
+    "launcher/core/Cargo.toml",
+    "launcher/core/src/auth.rs",
+    "launcher/core/src/extract.rs",
+    "launcher/core/src/model_list.rs",
+}
+
 #: C5 / C8 / C10 (istem 91 · Y758 / Y770): araç, sunucu ve test klasörleri taşındı; bu dört dosyada YALNIZ yorumdaki yol değişti (auth + net: C8, extract: C10). İzin koşullu: yorumsuz kod 2.4.2 / 2.4.3
 #: tabanıyla birebir olmalı (`test_KRITIK_C5_yalniz_YORUM…`).
 _C5_YALNIZ_YORUM = {
@@ -198,6 +215,7 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
         | _R242_BASLATICI
         | _R243_BASLATICI
         | _R244_BASLATICI
+        | _R245_BASLATICI
         | _C5_YALNIZ_YORUM
         | set(_C12_YALNIZ_AD)
     )
@@ -208,7 +226,7 @@ def test_KRITIK_baslatici_IKILISI_degismedi_yalniz_TEST_dosyasi():
 #: INC-C-25 (R4a-2 R4a2-TD-3): yukarıdaki kapı 1.9.54'ten beri BİRİKİMLİ (listelerin birleşimi) — 2.4.3'te değişen dosyaların hepsi önceki
 #: listelerde olduğu için bilinçsiz bir değişikliği görmüyordu. Bu küme 2.4.3'ün KENDİ tabanından (yayındaki 2.4.2 = `80206ea2`) bilinçli
 #: başlatıcı değişiklikleridir; her satır maddesiyle. 2.4.3 YAYINLANDI → bu aralık KAPALI (`_R243_TABAN` … `_R244_TABAN`), kayıt olarak kalır;
-#: açık dalı `_R244_KENDI_TABANINDAN` tutar.
+#: 2.4.4 de öyle (… `_R245_TABAN`). Açık dalı `_R245_KENDI_TABANINDAN` tutar.
 _R243_TABAN = "80206ea26b13a64f95d8d278f2ab5de0a0cb35cb"
 _R243_KENDI_TABANINDAN = {
     "launcher/app/src/shell.rs": "SHP-3 (C:G3): pencere yüklendi olayı · INC-C-35 (2)(3) kendiliğinden başlatma sorgusu",
@@ -273,14 +291,44 @@ _R244_KENDI_TABANINDAN = {
     "launcher/.cargo/audit.toml": "DC-13: tao RUSTSEC-2026-0717 ve unic-* satırları silindi (paketler kilitten çıktı)",
 }
 
+#: R245 (2.4.5, istem 147): taban yayındaki 2.4.4 (`31303a7a`). Sürüm dosyaları ÖNCEDEN yazılı (yayın anında yeni kırmızı doğmasın).
+_R245_TABAN = "31303a7a70dbf09316c79119a3d849a5ac0371e0"
+_R245_KENDI_TABANINDAN = {
+    "launcher/app/src/shell.rs": "#40 `auth_offline` · #41 bekçi ve `arka_uc_durumu` · #56 açılışta eski model temizliği (ince kabuklar)",
+    "launcher/app/src/main.rs": "#40 çevrimdışı hesap · #41 arka uç bekçisi · #56 onaydan sonra eski model temizliği",
+    "launcher/app/ui/index.html": "#40 «Çevrimdışı başlat» hesabı açar · #41 arka uç durunca ekran söyler",
+    "launcher/app/ui/i18n_catalog.js": "launcher_make.py çıktısı (tr / en.json ile birlikte)",
+    "launcher/i18n/tr.json": "#40 · #41 yeni metinler (TR)",
+    "launcher/i18n/en.json": "aynı anahtarlar (EN)",
+    "launcher/app/coverage_classes.json": "#40 · #41 · #56: yeni işlevlerin kapsam sınıfı (KP-3 defteri)",
+    "launcher/app/windows/hooks.nsi": "#40 çevrimdışı kayıt kaldırmada silinir · #41 sahiplik dosyası süreçten önce silinir",
+    "launcher/core/Cargo.toml": "#40 · #41: `windows-sys` özellikleri (yeni paket yok) · yayın: sürüm 2.4.5",
+    "launcher/core/src/auth.rs": "#40: jetonsuz (internetsizken yerelde doğrulanan) oturum",
+    "launcher/core/src/backend.rs": "#40 jetonsuz devir ve silme bildirimi · #41 iptal edilebilir başlatma",
+    "launcher/core/src/backend_watch.rs": "#41 (yeni): arka uç bekçisi",
+    "launcher/core/src/extract.rs": "#40: profil paketi çevrimdışı kaydı ezemez",
+    "launcher/core/src/flow.rs": "#41: iptal edilebilir başlatma",
+    "launcher/core/src/install.rs": "#55 (Y805): petri bayrağı tanımsızken «0» yazılmaz",
+    "launcher/core/src/lib.rs": "#40 · #41: yeni modüllerin kaydı",
+    "launcher/core/src/model_list.rs": "#56: hiçbir pakette olmayan eski ürün modelleri silinir",
+    "launcher/core/src/offline_account.rs": "#40 (yeni): çevrimdışı açma kaydı",
+    "launcher/core/src/retired_models.json": "#56 (yeni): silinebilecek eski model dosyalarının tablosu",
+    "launcher/core/src/secret_store.rs": "#40: DPAPI yardımcıları çekirdek içinden kullanılır",
+    "launcher/Cargo.toml": "yayın: sürüm 2.4.5 (sync_versions)",
+    "launcher/Cargo.lock": "yayın: sürüm 2.4.5 (sync_versions)",
+    "launcher/app/tauri.conf.json": "yayın: sürüm 2.4.5 (sync_versions)",
+    "launcher/README.md": "BAYATLAMA: yeni modüller ve komutlar (belge)",
+}
+
 
 @pytest.mark.parametrize(
     "taban_sha, uc, liste, ad",
     [
         (_R243_TABAN, _R244_TABAN, _R243_KENDI_TABANINDAN, "2.4.3 (kapalı)"),
-        (_R244_TABAN, "HEAD", _R244_KENDI_TABANINDAN, "2.4.4"),
+        (_R244_TABAN, _R245_TABAN, _R244_KENDI_TABANINDAN, "2.4.4 (kapalı)"),
+        (_R245_TABAN, "HEAD", _R245_KENDI_TABANINDAN, "2.4.5"),
     ],
-    ids=["2.4.3", "2.4.4"],
+    ids=["2.4.3", "2.4.4", "2.4.5"],
 )
 def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(taban_sha, uc, liste, ad):
     """Önceki yayından bu yana değişen her başlatıcı ürün dosyası sürümün kendi listesinde gerekçesiyle (Rust test dosyaları hariç).
@@ -294,9 +342,11 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
     )
     assert r.returncode == 0, f"yayın commit'i ({taban_sha[:8]}) git'te yok (sığ klon mu?): {r.stderr.strip()[:200]}"
     degisen = [s for s in r.stdout.splitlines() if s and not s.startswith(_TEST_KOKLERI)]
+    izinli = set(liste) | _C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)
     if uc != "HEAD":
         degisen = [_C12_ONCEKI_AD.get(s, s) for s in degisen]
-    izinli = set(liste) | _C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)
+    else:
+        izinli -= _R245_KODU_DEGISEN - set(liste)
     disarida = [s for s in degisen if s not in izinli]
     assert not disarida, (
         f"INC-C-25: {ad} başlatıcı ürün dosyası DAR liste dışında değişti (gerekçesiyle ekle): {disarida}"
@@ -304,7 +354,7 @@ def test_KRITIK_INC_C25_baslatici_degisiklikleri_KENDI_tabanindan_DAR_listede(ta
     assert all(len(g) >= 10 for g in liste.values()), "gerekçesiz satır"
 
 
-@pytest.mark.parametrize("dosya", sorted(_C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)))
+@pytest.mark.parametrize("dosya", sorted((_C5_YALNIZ_YORUM | set(_C12_YALNIZ_AD)) - _R245_KODU_DEGISEN))
 def test_KRITIK_C5_yalniz_YORUM_degisen_baslatici_dosyasinin_KODU_AYNI(pyt, dosya):
     """Dar listedeki C5 / C12 izni kod değişikliğini GİZLEYEMEZ: yorumsuz metin `_R243_TABAN` (yayındaki 2.4.2) ile birebir (C12 adlarıyla)."""
     eski_yol = _C12_ESKI_YOL.get(dosya, dosya)

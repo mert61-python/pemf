@@ -31,6 +31,7 @@ KAYIT = KOK / "assets" / "models" / "ai_models_sha256.json"
 IZINLI = (
     "tools/build/make_model_zip.py",
     "launcher/core/src/install.rs",
+    "launcher/core/src/retired_models.json",  # 2.4.5 #56: diskten SİLİNECEK eski dosyaların tablosu; model buradan yüklenmez
     "launcher/app/ui/index.html",
     "backend/ai/src/pemf_ai/__init__.py",
     "assets/models/ai_models_sha256.json",

@@ -107,9 +107,14 @@ pub fn generate_health_nonce() -> String {
 /// (bkz. `install::ENV_HEALTH_NONCE`). `None`: eski davranış (yalnız HTTP 200) — nonce'u
 /// yansıtmayan ESKİ base.zip'ler için geriye uyum.
 pub fn wait_for_health(port: u16, timeout: Duration, expected_nonce: Option<&str>) -> bool {
+    wait_for_health_while(port, timeout, expected_nonce, &mut || true)
+}
+
+/// `wait_for_health` + sürdürme koşulu (2.4.5 #41): her yoklamadan önce sorulur, `false` → beklemeden vazgeçilir.
+pub fn wait_for_health_while(port: u16, timeout: Duration, expected_nonce: Option<&str>, surdur: &mut dyn FnMut() -> bool) -> bool {
     let url = health_url(port);
     let deadline = Instant::now() + timeout;
-    while Instant::now() < deadline {
+    while Instant::now() < deadline && surdur() {
         let ok = ureq::get(&url)
             .timeout(Duration::from_secs(2))
             .call()
@@ -715,7 +720,9 @@ pub fn app_url(port: u16) -> String {
 // Client Supabase ile giriş yapar, oturumu backend'e DEVREDER, uygulama onu alıp kendi login
 // ekranını ATLAR. Çift giriş YOK.
 //   POST   /api/auth/desktop-session   {access_token, refresh_token, email, expires_at}
+//   POST   …                           {cevrimdisi: true, email}  → internetsizken yerelde doğrulanan hesap (#40; jeton YOK)
 //   DELETE /api/auth/desktop-session   → oturumu temizle (çıkış)
+//   GET yanıtında {cevrimdisi_sil, cevrimdisi_sil_an}: çıkış / şifre değişikliği / hesap silme → o hesabın çevrimdışı kaydı silinir
 // Oturum backend'de YALNIZ BELLEKTE tutulur; kalıcılık client tarafındadır (secret_store).
 
 /// Oturum devri ucu (yalnız loopback).
@@ -775,7 +782,11 @@ pub fn push_desktop_session_to(url: &str, session: &crate::auth::Session) -> Res
     if !is_loopback_http_url(url) {
         return Err(crate::lang::t("rust.backend.oturumYalnizYerel"));
     }
-    let body = serde_json::to_string(session).map_err(|_| crate::lang::t("rust.backend.oturumSerilestirilemedi"))?;
+    let body = if session.cevrimdisi_mi() {
+        serde_json::json!({ "cevrimdisi": true, "email": session.email }).to_string() // eski arka uç 422 döner: program giriş ekranını gösterir
+    } else {
+        serde_json::to_string(session).map_err(|_| crate::lang::t("rust.backend.oturumSerilestirilemedi"))?
+    };
     match ureq::post(url)
         .timeout(Duration::from_secs(SESSION_PUSH_TIMEOUT_S))
         .set("Content-Type", "application/json")
@@ -804,9 +815,9 @@ pub fn pull_desktop_session(port: u16) -> Option<crate::auth::Session> {
 /// bütçeyle (`PULL_TEARDOWN_TIMEOUT_S`) çağırır; 60 sn döngüsü 5 sn ile çağırmaya devam eder.
 /// Loopback sözleşmesi + boş-oturum (`{}`) → `None` semantiği DEĞİŞMEZ (aynı gövde).
 pub fn pull_desktop_session_kisa(port: u16, timeout_s: u64) -> Option<crate::auth::Session> {
-    match devir_cek_kisa(port, timeout_s) {
-        DevirCekme::Oturum(s) => Some(s),
-        DevirCekme::Cikis | DevirCekme::Yok => None,
+    match devir_govdesi(port, timeout_s).map(|g| devir_govdesini_coz(&g)) {
+        Some(DevirCekme::Oturum(s)) => Some(s),
+        _ => None,
     }
 }
 
@@ -823,24 +834,32 @@ pub enum DevirCekme {
     Yok,
 }
 
-/// `pull_desktop_session_kisa`nın üç durumlu hâli (loopback sözleşmesi aynı).
-pub fn devir_cek_kisa(port: u16, timeout_s: u64) -> DevirCekme {
-    let url = desktop_session_url(port);
-    if !is_loopback_http_url(&url) {
-        return DevirCekme::Yok;
+/// `pull_desktop_session_kisa`nın üç durumlu hâli (loopback sözleşmesi aynı). Yanıttaki `cevrimdisi_sil` de burada uygulanır (2.4.5 #40):
+/// pencerede çıkış yapılan / şifresi değişen / silinen hesap bu bilgisayarda internetsiz açılmaz. Oturumu çeken HER yol buradan geçer.
+pub fn devir_cek_kisa(port: u16, timeout_s: u64, install_root: &Path) -> DevirCekme {
+    let Some(govde) = devir_govdesi(port, timeout_s) else { return DevirCekme::Yok };
+    if let Some((email, an)) = cevrimdisi_silinecek(&govde) {
+        crate::offline_account::eskiyse_sil(install_root, &email, an);
     }
-    let govde = ureq::get(&url)
-        .timeout(Duration::from_secs(timeout_s))
-        .call()
-        .ok()
-        .filter(|r| r.status() == 200)
-        .and_then(|r| r.into_string().ok());
-    govde.map(|g| devir_govdesini_coz(&g)).unwrap_or(DevirCekme::Yok)
+    devir_govdesini_coz(&govde)
 }
 
 /// `devir_cek_kisa` + 60 sn döngüsünün bütçesi.
-pub fn devir_cek(port: u16) -> DevirCekme {
-    devir_cek_kisa(port, SESSION_PUSH_TIMEOUT_S)
+pub fn devir_cek(port: u16, install_root: &Path) -> DevirCekme {
+    devir_cek_kisa(port, SESSION_PUSH_TIMEOUT_S, install_root)
+}
+
+fn devir_govdesi(port: u16, timeout_s: u64) -> Option<String> {
+    let url = Some(desktop_session_url(port)).filter(|u| is_loopback_http_url(u))?;
+    let yanit = ureq::get(&url).timeout(Duration::from_secs(timeout_s)).call().ok().filter(|r| r.status() == 200)?;
+    yanit.into_string().ok()
+}
+
+/// Çevrimdışı kaydı silinecek hesap ve bildirimin anı (saf). Alan yoksa (eski arka uç) ya da an okunamıyorsa `None`.
+fn cevrimdisi_silinecek(govde: &str) -> Option<(String, i64)> {
+    let v = serde_json::from_str::<serde_json::Value>(govde).ok()?;
+    let email = v.get("cevrimdisi_sil")?.as_str().filter(|e| !e.trim().is_empty())?.to_string();
+    Some((email, v.get("cevrimdisi_sil_an")?.as_i64()?))
 }
 
 /// Devir ucunun gövdesini çöz (saf → birim-testlenebilir). Jeton varsa `Oturum` (çıkış işareti yok sayılır),
@@ -930,6 +949,18 @@ pub fn start_and_wait_kimlikli(
     timeout: Duration,
     paket_kimligi: Option<&str>,
 ) -> Result<Child, BackendError> {
+    start_and_wait_iptalli(install_root, port, timeout, paket_kimligi, None)
+}
+
+/// `start_and_wait_kimlikli` + iptal (2.4.5 #41, arka uç bekçisi): `iptal` verilirse beklenirken sorulur; `true` dönerse ya da süreç açılışta
+/// ölürse süre dolması BEKLENMEZ. Yarım açılmış süreç, porta bağlandıysa bobin STOP'undan SONRA öldürülür. `None` = eski davranış.
+pub fn start_and_wait_iptalli(
+    install_root: &Path,
+    port: u16,
+    timeout: Duration,
+    paket_kimligi: Option<&str>,
+    iptal: Option<&dyn Fn() -> bool>,
+) -> Result<Child, BackendError> {
     let exe = install::backend_path(install_root);
     if !exe.exists() {
         return Err(BackendError::NotFound(exe.display().to_string()));
@@ -977,12 +1008,16 @@ pub fn start_and_wait_kimlikli(
 
     let mut child = cmd.spawn().map_err(BackendError::Spawn)?;
 
-    if wait_for_health(port, timeout, verify_nonce.then_some(nonce.as_str())) {
+    let mut surdur = || iptal.is_none_or(|iptal| !iptal() && matches!(child.try_wait(), Ok(None)));
+    if wait_for_health_while(port, timeout, verify_nonce.then_some(nonce.as_str()), &mut surdur) {
         return Ok(child);
     }
 
     // Hazır olmadı: süreç kendi kendine mi öldü, yoksa asılı mı kaldı?
     let exited = child.try_wait().ok().flatten();
+    if iptal.is_some() {
+        vazgecilen_sureci_durdur(&mut child, port);
+    }
     let tail = read_tail(&mut child, &cocuk_env);
     let _ = child.kill();
     let _ = child.wait();
@@ -998,6 +1033,15 @@ pub fn start_and_wait_kimlikli(
             tail,
         },
     })
+}
+
+/// Açılmış ama kullanılmayacak süreci bırak (2.4.5 #41: kurtarma kesildi): porta bağlandıysa ÖNCE bobin STOP'u, sonra kill.
+pub fn vazgecilen_sureci_durdur(child: &mut Child, port: u16) {
+    if matches!(child.try_wait(), Ok(None)) && !backend_is_definitely_gone(port) {
+        safe_stop_coils(port);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// Başlangıç-hatası teşhisi.
@@ -2151,6 +2195,44 @@ mod tests {
             push_desktop_session(port, &s).is_ok(),
             "ucu tasimayan backend'de client HATA verdi — eski kurulumlar acilmaz olur"
         );
+    }
+
+    /// 2.4.5 #40: jetonsuz (internetsizken yerelde doğrulanan) oturum arka uca `{"cevrimdisi": true, "email"}` olarak gider; jeton alanı gitmez.
+    /// Yanıttaki silme bildirimi hesabın kaydını siler, oturum bilgisi yine döner; bildirimden SONRA yazılan kayıt kalır.
+    #[cfg(windows)]
+    #[test]
+    #[allow(non_snake_case)]
+    fn KRITIK_245_40_cevrimdisi_oturum_DEVREDILIR_ve_silme_bildirimi_UYGULANIR() {
+        use std::io::Write;
+        let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = l.local_addr().unwrap().port();
+        let (tx, rx) = std::sync::mpsc::channel::<String>();
+        std::thread::spawn(move || {
+            for mut s in l.incoming().flatten() {
+                let _ = tx.send(String::from_utf8_lossy(&tam_istegi_oku(&mut s)).into_owned());
+                let g = r#"{"cikis":true,"cevrimdisi_sil":"vet@klinik.com","cevrimdisi_sil_an":100}"#;
+                let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{g}", g.len());
+            }
+        });
+        push_desktop_session(port, &crate::auth::Session::cevrimdisi(" vet@klinik.com ")).unwrap();
+        let istek = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        let govde: serde_json::Value = serde_json::from_str(istek.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+        assert_eq!(govde, serde_json::json!({ "cevrimdisi": true, "email": "vet@klinik.com" }));
+
+        let d = tempfile::tempdir().unwrap();
+        for (an, kalir) in [(101, true), (100, false)] {
+            assert!(crate::offline_account::kaydet(d.path(), "vet@klinik.com", "Gizli-1", an));
+            assert!(matches!(devir_cek(port, d.path()), DevirCekme::Cikis));
+            assert_eq!(crate::offline_account::dogrula(d.path(), "vet@klinik.com", "Gizli-1"), kalir, "an={an}");
+        }
+    }
+
+    #[test]
+    fn silme_bildirimi_eksikse_hicbir_kayit_silinmez() {
+        for g in ["{}", "bozuk", r#"{"cevrimdisi_sil":"a@k.tr"}"#, r#"{"cevrimdisi_sil":" ","cevrimdisi_sil_an":1}"#, r#"{"cevrimdisi_sil":5,"cevrimdisi_sil_an":1}"#] {
+            assert_eq!(cevrimdisi_silinecek(g), None, "{g}");
+        }
+        assert_eq!(cevrimdisi_silinecek(r#"{"cevrimdisi_sil":"a@k.tr","cevrimdisi_sil_an":7}"#), Some(("a@k.tr".to_string(), 7)));
     }
 
     /// [F5] `pull_desktop_session_kisa` geçerli oturumu döndürür VE yanıt YAZMAYAN backend'de
@@ -3540,6 +3622,47 @@ mod tests {
         let sir = sahiplik_sirrini_oku(kok.path()).expect("başlatma sahiplik sırrını köke YAZMADI (sonraki açılış sahiplenemez)");
         assert_eq!(sir.len(), 64, "sır taze nonce değil");
         assert!(install::veri_kokunu_oku(kok.path()).is_some(), "başlatma veri kökünü kaydetmedi");
+    }
+
+    /// 2.4.5 #41: bekçinin başlatması süre dolmasını BEKLEMEZ — açılışta ölen süreç (`--port` bilinmeyen seçenek → hemen çıkar) çıkış koduyla
+    /// döner, iptal edilen başlatma ilk yoklamadan önce bırakılır. İptalsiz yol eskisi gibi süreyi sonuna kadar kullanır.
+    #[test]
+    fn KRITIK_245_41_iptalli_baslatma_OLEN_sureci_ve_IPTALI_beklemez() {
+        let kok = tempfile::tempdir().unwrap();
+        let exe = install::backend_path(kok.path());
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+        let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+        let bas = Instant::now();
+        let e = crate::flow::restart_backend(kok.path(), port, &|| false).unwrap_err();
+        assert!(matches!(e, crate::flow::FlowError::Backend(BackendError::Exited { .. })), "açılışta ölen süreç bildirilmedi: {e:?}");
+        let e = start_and_wait_iptalli(kok.path(), port, Duration::from_secs(180), None, Some(&|| true)).unwrap_err();
+        assert!(matches!(e, BackendError::Exited { .. } | BackendError::Timeout { .. }), "{e:?}");
+        assert!(bas.elapsed() < Duration::from_secs(90), "süre dolana dek beklendi");
+        let mut soruldu = 0;
+        assert!(!wait_for_health_while(port, Duration::from_secs(60), None, &mut || {
+            soruldu += 1;
+            soruldu < 2
+        }));
+        assert_eq!(soruldu, 2, "her yoklamadan önce sorulmuyor");
+        // Sağlık yanıtı gelince AYNI portta açılmış sayılır (sahte sağlık ucu ilk soruda açılır; süreç o anda henüz çıkmamıştır → birkaç deneme).
+        let acildi = (0..20).find_map(|_| {
+            let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
+            let bir_kez = std::sync::Once::new();
+            let ac = || {
+                bir_kez.call_once(|| {
+                    let ln = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).unwrap();
+                    std::thread::spawn(move || {
+                        let (mut c, _) = ln.accept().unwrap();
+                        let _ = std::io::Read::read(&mut c, &mut [0u8; 1024]);
+                        let _ = std::io::Write::write_all(&mut c, b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
+                    });
+                });
+                false
+            };
+            crate::flow::restart_backend(kok.path(), port, &ac).ok().map(|(mut c, p)| (c.wait().is_ok(), p == port))
+        });
+        assert_eq!(acildi, Some((true, true)), "sağlıklı açılan süreç eski portuyla dönmedi");
     }
 
     /// YC1c (CI fark kapsamı — kanıtlı sahte backend'in meydan okumasız kolu): meydan okumasız kimlik yoklaması (`probe_pemf_backend`)

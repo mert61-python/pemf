@@ -36,7 +36,9 @@ def test_KRITIK_pencerede_cikis_sonrasi_GET_cikis_isareti_doner_jeton_yok():
     )
     assert c.delete("/api/auth/desktop-session").json() == {"ok": True}
     veri = c.get("/api/auth/desktop-session").json()
-    assert veri == {"cikis": True}, f"cikis isareti yok — launcher pencere cikisini ogrenemez: {veri}"
+    assert veri.pop("cikis", None) is True, f"cikis isareti yok — launcher pencere cikisini ogrenemez: {veri}"
+    # 2.4.5 #40: yalnız hangi hesabın çıktığı kalır (backend/server/tests/test_desktop_session_offline_account.py).
+    assert set(veri) == {"cevrimdisi_sil", "cevrimdisi_sil_an"}, veri
     _temizle()
 
 

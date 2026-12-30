@@ -119,23 +119,11 @@ pub const ENV_ENABLE_TUNNEL: &str = "PEMF_ENABLE_TUNNEL";
 /// tespit etmez; bu bulgu tam o kör noktada yaşadı).
 pub const ENV_STM_PORT: &str = "PEMF_STM_PORT";
 
-/// ARAŞTIRMA AI PRO SÜRÜŞ BAYRAĞI (2026-09-09) — bu sınıfın ALTINCI örneği olmasın.
-///
-/// `infra/deploy/device.env` bu anahtarı 2026-09-09'da (`71c0676`, "FAZ 1e") tanımladı ama launcher
-/// backend'e GEÇİRMİYORDU. Sonucu sessiz ve yanıltıcıydı: tezgâh doğrulaması bitince operatör
-/// `PEMF_ARASTIRMA_AIPRO=1` yazıp servisi yeniden başlatır, launcher'ın başlattığı backend'de
-/// HİÇBİR ŞEY değişmez ve "açtım" sanır. (Yön fail-safe — sürüş kapalı kalır — ama operatörün
-/// gördüğü durum ile gerçek durum ayrışır.)
-///
-/// Backend semantiği (`backend/server/src/pemf_backend/api/ai_router.py::_arastirma_aipro_acik`): yok/boş = KAPALI; yalnız
-/// `1|true|yes|on` açar. Bu yüzden varsayılanımız `"0"` — davranışı DEĞİŞTİRMEZ, sadece
-/// operatörün değerinin backend'e ULAŞMASINI sağlar.
-///
-/// ⚠️ Kapalıyken kedi DIŞI modellerle (fantom/petri) öneri+seans 409 döner: bobinler tezgâhta
-/// doğrulanmamış koordinatla SÜRÜLMEZ. Varsayılanı `"1"` yapmayın.
-///
-/// ÇIKIŞ KAPISI: ortamda tanımlıysa DOKUNULMAZ (`PEMF_ARASTIRMA_AIPRO=1` ile açılır).
-/// Kilit: `device_env_anahtarlari_launcherda_KARSILIGINI_BULUR`.
+/// PETRİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (Y805, 2.4.5) — kedi bayrağıyla (`ENV_KEDI_AIPRO_SURUS`, Y764) AYNI kural, yalnız TAŞIYICI: ortamda
+/// TANIMLIYSA değeri AYNEN geçer (kapatmak isteyen operatör `0` tanımlar), tanımsızken launcher HİÇBİR ŞEY yazmaz; varsayılan backend'indir
+/// (2.4.5'ten beri AÇIK). Launcher 2.4.4'e dek tanımsızken `"0"` yazıyordu ve bu, yeni kurulan her bilgisayarda petri sürüşünü kapatıyordu.
+/// O `"0"` hiçbir yere KAYDEDİLMEDİ: ortam her başlatmada yeniden hesaplanır, güncelleme sonrası ilk açılışta kendiliğinden kalkar.
+/// ⚠️ Koşulsuz `"1"` YAZMAYIN: bu launcher 2.4.4 uygulamasını da açabilir (katman kurulamadı / geri alındı); orada bayrak yokken petri KAPALIDIR.
 pub const ENV_ARASTIRMA_AIPRO: &str = "PEMF_ARASTIRMA_AIPRO";
 
 /// KEDİ AI PRO KAPALI DÖNGÜ SÜRÜŞÜ (LN L8 · Y764) — yalnız TAŞIYICI: `infra/deploy/device.env` → launcher → backend.
@@ -1175,15 +1163,6 @@ where
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "auto".to_string()),
     );
-    // ARAŞTIRMA AI PRO SÜRÜŞÜ (bkz. ENV_ARASTIRMA_AIPRO): bu satır olmadan operatörün açtığı
-    // bayrak launcher yolundaki backend'e HİÇ ulaşmıyordu. Varsayılan "0" = backend'in zaten
-    // uyguladığı fail-safe (kedi dışı modellerle sürüş KAPALI). Ortamda tanımlıysa DOKUNMA.
-    env.insert(
-        ENV_ARASTIRMA_AIPRO.to_string(),
-        getenv(ENV_ARASTIRMA_AIPRO)
-            .filter(|v| !v.trim().is_empty())
-            .unwrap_or_else(|| "0".to_string()),
-    );
     // FANTOM AI PRO SÜRÜŞÜ (bkz. ENV_ARASTIRMA_AIPRO_FANTOM · D3 T-f): yalnız taşıyıcı; varsayılan "0" = KAPALI. Ortamda tanımlıysa DOKUNMA.
     env.insert(
         ENV_ARASTIRMA_AIPRO_FANTOM.to_string(),
@@ -1191,9 +1170,9 @@ where
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "0".to_string()),
     );
-    // SAKLAMA SÜRELERİ (bkz. ENV_SAKLAMA · S-F2-3.2 a) ve KEDİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS): yalnız TANIMLI olanlar, değer AYNEN
-    // (boş da — anlamı backend'indir); tanımsızken varsayılan YAZILMAZ.
-    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS]) {
+    // SAKLAMA SÜRELERİ (bkz. ENV_SAKLAMA · S-F2-3.2 a), KEDİ ve PETRİ AI PRO SÜRÜŞÜ (bkz. ENV_KEDI_AIPRO_SURUS · ENV_ARASTIRMA_AIPRO): yalnız
+    // TANIMLI olanlar, değer AYNEN (boş da — anlamı backend'indir); tanımsızken varsayılan YAZILMAZ.
+    for ad in ENV_SAKLAMA.into_iter().chain([ENV_KEDI_AIPRO_SURUS, ENV_ARASTIRMA_AIPRO]) {
         if let Some(v) = getenv(ad) {
             env.insert(ad.to_string(), v);
         }
@@ -2144,16 +2123,16 @@ mod tests {
         assert_eq!(v[0], PathBuf::from("C:/kur"));
     }
 
-    /// CY2 (istem 70): taşıyıcı bayraklar (araştırma AI Pro · fantom · jeton kapısı · düz-metin yedek) ortamda TANIMLIYSA değer AYNEN
+    /// CY2 (istem 70): taşıyıcı bayraklar (fantom · jeton kapısı · düz-metin yedek) ortamda TANIMLIYSA değer AYNEN
     /// geçer; boşluk = tanımsız → varsayılan "0" (süzgeç kapanımı yalnız değişken tanımlıyken koşar).
     #[test]
     fn cy2_tasiyici_bayraklar_ortamda_tanimliysa_AYNEN_bossa_VARSAYILAN() {
         let d = tempfile::tempdir().unwrap();
-        let adlar = [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP];
-        let dolu = |k: &str| [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "1".to_string());
+        let adlar = [ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP];
+        let dolu = |k: &str| [ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "1".to_string());
         let env = backend_env_with(dolu, d.path(), 8000, "");
         for ad in adlar { assert_eq!(env.get(ad).map(String::as_str), Some("1"), "{ad} ortamdaki değeri taşımadı"); }
-        let bos = |k: &str| [ENV_ARASTIRMA_AIPRO, ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "  ".to_string());
+        let bos = |k: &str| [ENV_ARASTIRMA_AIPRO_FANTOM, ENV_JETON_ENFORCED, ENV_KEEP_PLAIN_BACKUP].contains(&k).then(|| "  ".to_string());
         let env = backend_env_with(bos, d.path(), 8000, "");
         for ad in adlar { assert_eq!(env.get(ad).map(String::as_str), Some("0"), "{ad} boş değerde varsayılana düşmedi"); }
     }
@@ -2798,10 +2777,6 @@ mod tests {
             // DNS-REBINDING KORUMASI (2026-08-22): bu satır olmadan Host koruması launcher
             // kurulumlarında ÖLÜydü. KOŞULSUZ eklenir; ortamdaki değer korunur.
             ENV_ALLOWED_HOSTS,
-            // ARAŞTIRMA AI PRO SÜRÜŞÜ (2026-09-09): device.env bayrağı tanımlıyordu ama launcher
-            // geçirmiyordu → operatör tezgâh sonrası "açtım" sanıp açamıyordu. KOŞULSUZ eklenir;
-            // varsayılan "0" backend'in fail-safe'iyle AYNI, ortamdaki değer korunur.
-            ENV_ARASTIRMA_AIPRO,
             // JETON KAPISI (2026-09-13): `backend/server/src/pemf_backend/security/token.py` hazırdı ve `ai_router`a bağlıydı ama
             // launcher bayrağı geçirmiyordu → makinede `PEMF_JETON_ENFORCED=1` yazılsa bile
             // launcher'dan açılan backend görmüyordu (jeton HİÇ düşmüyordu). KOŞULSUZ eklenir;
@@ -2817,7 +2792,7 @@ mod tests {
             // FANTOM AI PRO SÜRÜŞÜ TAŞIYICISI (D3 T-f · Y195): KOŞULSUZ; varsayılan "0" = KAPALI, ortamdaki değer korunur.
             ENV_ARASTIRMA_AIPRO_FANTOM,
         ];
-        // SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 a) ve KEDİ AI PRO SÜRÜŞÜ: yalnız ortamda TANIMLIYSA geçer (varsayılan yazılmaz) — koşullu.
+        // SAKLAMA SÜRELERİ (LN L8 · S-F2-3.2 a) ile KEDİ / PETRİ AI PRO SÜRÜŞÜ: yalnız ortamda TANIMLIYSA geçer (varsayılan yazılmaz) — koşullu.
         // (LN L11: ortam sahte — saklama adları tanımsız, eklenmez.)
         // `ENV_BASE_SHA` yalnız KURULU bir paket varsa eklenir (ilk açılışta kurulum yok).
         if !read_installed_packages(Path::new("/opt/pemf")).app.is_empty()
@@ -3090,6 +3065,23 @@ mod tests {
         assert_eq!(ENV_SAKLAMA.len(), 5);
     }
 
+    /// 2.4.5 #55 · Y805 (sahip) ÖNCE-KIRMIZI: petri AI Pro üründe varsayılan AÇIK. Launcher tanımsızken `"0"` yazınca yeni kurulan
+    /// bilgisayarda sürüş kapanıyor, ekranda "Deneysel" yazıyordu. Tanımsız → anahtar HİÇ yok (varsayılan backend'in); tanımlı → AYNEN.
+    /// Eski sürümden güncelleme: `"0"` diske yazılmadığı için kurulu kökün üstünde de aynı sonuç. MUTASYON: "0" / "1" yazdırın → KIRMIZI.
+    #[test]
+    fn KRITIK_Y805_petri_bayragi_YALNIZ_tanimliysa_gecer_SIFIR_yazilmaz() {
+        let kok = tempfile::tempdir().unwrap();
+        record_base_sha(kok.path(), "eski-paket");
+        for kurulu in [Path::new("/opt/pemf"), kok.path()] {
+            let bos = backend_env_with(|_| None, kurulu, 8123, "");
+            assert_eq!(bos.get(ENV_ARASTIRMA_AIPRO), None, "kullanıcı kapatmadığı hâlde petri bayrağı yazıldı ({kurulu:?})");
+            for deger in ["0", "1", ""] {
+                let e = backend_env_with(|k| (k == ENV_ARASTIRMA_AIPRO).then(|| deger.to_string()), kurulu, 8123, "");
+                assert_eq!(e.get(ENV_ARASTIRMA_AIPRO).map(String::as_str), Some(deger), "operatörün değeri aynen geçmedi");
+            }
+        }
+    }
+
     /// ⚠️ EKSİKLİK KAPISI (denetim 2026-08-17) — yukarıdaki testin YAPAMADIĞI şey.
     ///
     /// `backend_env_kumesi_bilincli_kalir` kümeyi kilitler ama **DEĞİŞİKLİK** tespiti yapar: bir
@@ -3161,7 +3153,8 @@ mod tests {
 
         // ── KOŞULLU: gerçekten geçirilir ama ortama bağlı (Windows / operatör seçimi). CI'nin
         //    Linux koşusunda haritada bulunmazlar; yokluğu bir eksiklik DEĞİLDİR.
-        let kosullu = [ENV_DATA_DIR, ENV_BACKUP_DIR];
+        //    Petri bayrağı (Y805) yalnız TANIMLIYSA geçer; varsayılanı backend'in (bkz. KRITIK_Y805_…).
+        let kosullu = [ENV_DATA_DIR, ENV_BACKUP_DIR, ENV_ARASTIRMA_AIPRO];
 
         let mut eksik: Vec<String> = Vec::new();
         for a in &anahtarlar {
