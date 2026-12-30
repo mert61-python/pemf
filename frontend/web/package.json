@@ -25,7 +25,6 @@
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vercel/node": "^5.8.24",
     "@vitejs/plugin-react": "^6.0.3",
     "@vitest/coverage-v8": "4.1.10",
     "oxlint": "^1.71.0",
@@ -33,11 +32,5 @@
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
     "vitest": "^4.1.10"
-  },
-  "overrides": {
-    "glob@^13": "14.0.6",
-    "@vercel/python-analysis": {
-      "minimatch": "11.0.10"
-    }
   }
 }

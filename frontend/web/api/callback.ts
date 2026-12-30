@@ -2,7 +2,7 @@
 /* GET/POST /api/callback — iyzico ödeme sonrası buraya yönlendirir (token). Aboneliği retrieve ile
    AUTHORITATIVE çeker → Supabase subscriptions'a yazar → kullanıcıyı sonuç sayfasına redirect eder.
    user_id: YALNIZ retrieve.conversationId (initialize'da set edildi) — D3.21: `?uid` tek başına KABUL EDİLMEZ. */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_types/vercel.js'
 import { upsertSubscription, mapIyzicoStatus, jetonDonemYenile, JETON_HAKLARI } from './_lib/util.js'
 import { subRetrieveByToken, planMeta, abonelikVerisi, donemSonu } from './_lib/iyzico.js'
 

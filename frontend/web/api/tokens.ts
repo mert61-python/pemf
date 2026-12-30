@@ -15,7 +15,7 @@
      okumayı ve cihaz kontrolünü ASLA engellemez. Bakiye okunamazsa (internet yok) yeni ANALİZ
      başlatılmaz (sahip kararı 2026-10-19, S-4B.5) — tedavi / acil durdurma internetsiz sürer.
    ============================================================================================== */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_types/vercel.js'
 import { env, verifyUser } from './_lib/util.js'
 
 type Bakiye = {

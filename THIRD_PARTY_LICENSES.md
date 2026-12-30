@@ -314,7 +314,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `@expo/ui` | 56.0.17 | MIT | arayüz |
 | `@expo/ws-tunnel` | 2.0.0 | MIT | arayüz |
 | `@expo/xcpretty` | 4.4.4 | BSD-3-Clause | arayüz |
-| `@isaacs/nonrecursive-glob-match` | 1.1.0 | BlueOak-1.0.0 | arayüz |
+| `@isaacs/nonrecursive-glob-match` | 1.1.14 | BlueOak-1.0.0 | arayüz |
 | `@isaacs/ttlcache` | 1.4.1 | ISC | arayüz |
 | `@jest/schemas` | 29.6.3 | MIT | arayüz |
 | `@jest/types` | 29.6.3 | MIT | arayüz |
@@ -466,7 +466,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `bplist-creator` | 0.1.0 | MIT | arayüz |
 | `bplist-parser` | 0.3.1 | MIT | arayüz |
 | `bplist-parser` | 0.3.2 | MIT | arayüz |
-| `brace-expansion` | 5.1.0 | MIT | arayüz |
+| `brace-expansion` | 5.1.6 | MIT | arayüz |
 | `braces` | 3.0.3 | MIT | arayüz |
 | `browserslist` | 4.28.2 | MIT | arayüz, DEMA |
 | `bser` | 2.1.1 | Apache-2.0 | arayüz |
@@ -714,7 +714,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `mime-types` | 3.0.2 | MIT | arayüz |
 | `mimic-fn` | 1.2.0 | MIT | arayüz |
 | `min-indent` | 1.0.1 | MIT | arayüz |
-| `minimatch` | 11.0.10 | BlueOak-1.0.0 | arayüz |
+| `minimatch` | 11.0.31 | BlueOak-1.0.0 | arayüz |
 | `minipass` | 7.1.3 | BlueOak-1.0.0 | arayüz |
 | `mkdirp` | 1.0.4 | MIT | arayüz |
 | `ms` | 2.0.0 | MIT | arayüz |

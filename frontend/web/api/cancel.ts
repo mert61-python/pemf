@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /* POST /api/cancel — aboneliği iptal eder (iyzico'da hosted billing portal yok).
    Body: { token:<supabase_jwt> }. Kullanıcının subscriptionReferenceCode'u Supabase'ten alınır. */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_types/vercel.js'
 import { verifyUser, getSubscriptionRefByUser, upsertSubscription } from './_lib/util.js'
 import { subCancel, subRetrieveByRef, abonelikVerisi, donemSonu } from './_lib/iyzico.js'
 

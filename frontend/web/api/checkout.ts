@@ -3,7 +3,7 @@
    Body: { tier:'pro'|'pro_plus', yearly, research, token:<supabase_jwt>, origin, customer:{...} }
    customer: name, surname, identityNumber(TC), gsmNumber, city, address, (zipCode). Döner:
    { content: checkoutFormContent, token } → frontend gömer; ödeme sonrası /api/callback. */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_types/vercel.js'
 import Iyzipay from 'iyzipay'
 import { verifyUser, getSubscriptionRefByUser, isAllowedOrigin } from './_lib/util.js'
 import { planRef, subInitialize } from './_lib/iyzico.js'

@@ -5,7 +5,7 @@
    çekilir (authoritative) → sahte webhook gerçek olmayan veriyle hak veremez. İmza şeması iyzico'da
    sürümlenebildiğinden varsayılan STRICT DEĞİL (tutmazsa uyarır ama re-fetch ile işler);
    IYZICO_WEBHOOK_STRICT=1 → imza tutmazsa 401. */
-import type { VercelRequest, VercelResponse } from '@vercel/node'
+import type { VercelRequest, VercelResponse } from './_types/vercel.js'
 import { upsertSubscription, mapIyzicoStatus, getUserBySubscriptionRef, jetonDonemYenile, JETON_HAKLARI } from './_lib/util.js'
 import { subRetrieveByRef, planMeta, verifyWebhookSignature, abonelikVerisi, donemSonu } from './_lib/iyzico.js'
 

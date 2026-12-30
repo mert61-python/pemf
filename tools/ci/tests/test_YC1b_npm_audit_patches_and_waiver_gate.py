@@ -4,10 +4,14 @@
 YC1'in CI'ında `npm-audit` kırmızıydı (01–04 Aralık tavsiyeleri). Kapatma (kilit dosyası + en dar `overrides`):
   frontend/ui  node-forge 1.5.0 · ws 7.5.14 / 8.23.x · terser 5.51.x (aralık içi) · minimatch 10.x → 11.0.10 (@expo/fingerprint +
            @typescript-eslint/typescript-estree altında) · glob 14.0.6'nın iç içe minimatch 11.0.9'u → kökteki 11.0.10'a teklendi.
-  frontend/web minimatch 10.1.1 → 11.0.10 (@vercel/python-analysis altında) · glob'un iç içe 11.0.9'u teklendi.
-Yaması tüketiciyle UYUMSUZ iki çizgi (frontend/ui jest'in glob 7.x'i · frontend/web @vercel/node zincirinin tar 7.x'i) `npm_uygulanamaz`'da —
-YALNIZ erişilemezlik koşulları sürdükçe geçerli: bu kapı o koşulları kilit dosyasından / kaynaktan denetler; koşul bozulursa (ör. eski glob
-üretim ağacına girer, tar'a yeni tüketici gelir, @vercel/node değer olarak içe aktarılır) KIRMIZI → satır artık "uygulanamaz" değildir.
+  frontend/web minimatch 10.1.1 → 11.0.10 (2.4.4'te zinciriyle birlikte kalktı, aşağıda).
+Yaması tüketiciyle UYUMSUZ çizgi (frontend/ui jest'in glob 7.x'i) `npm_uygulanamaz`'da — YALNIZ erişilemezlik koşulları sürdükçe geçerli: bu
+kapı o koşulları kilit dosyasından / kaynaktan denetler; koşul bozulursa (ör. eski glob üretim ağacına girer) KIRMIZI → satır artık
+"uygulanamaz" değildir.
+2.4.4 yayını (Y797, 30-12): sitedeki `@vercel/node` yalnız iki tür için duruyor, `tar` 7.x zincirini getiriyordu; 29–30 Aralık gecesi `tar`a on
+yeni kayıt yayımlandı, CI üç kez kırmızıya döndü. Türler `frontend/web/api/_types/vercel.d.ts`'e alındı, paket kalktı (137 geliştirme paketi):
+sitede `tar` YOK, gerekçeli satırları da yok. Geri gelirse KIRMIZI. Aynı commit: minimatch 11.0.10 → 11.0.31 (GHSA-p9q2-3w37-w9wr, >= 11.0.0
+< 11.0.25; npm denetimine düşmeden yükseltildi) — yalnız derleme aracı, web çıktısı bayt bayt aynı.
 Önce-KIRMIZI: `ead8144f` kilitleri `ui_yama_hatalari` / `web_yama_hatalari`'nda 9 + 2 hata verir (rapor YC1b).
 R242 R3b (istem 120, 21-12): `semver` GHSA-rfgr-cjwv-66j6 (< 6.3.2 · 7.x < 7.8.6) + `vite` GHSA-p4f5-76q4-ffq7 (4.x–6.x < 6.4.6 · 8.x < 8.1.7;
 ağa açık geliştirme sunucusu — DEMA `npm run dev` `--host=0.0.0.0` ile açar) üç kilitte de yamalı. Önce-KIRMIZI: `b3ac5339` kilitleri 11 + 2 + 2 hata.
@@ -35,8 +39,6 @@ WEB_KILIT = KOK / "frontend" / "web" / "package-lock.json"
 DEMA_KILIT = KOK / "frontend" / "dema-simulator" / "package-lock.json"
 BORC = KOK / "tools" / "ci" / "audit_debt.json"
 GLOB_EBEVEYN = {"@jest/reporters", "jest-config", "jest-runtime", "test-exclude"}
-# tar 7.x → yalnız bu tek yollu geliştirme zinciri (her halkanın TEK tüketicisi bir üstteki)
-TAR_ZINCIR = {"tar": {"@mapbox/node-pre-gyp"}, "@mapbox/node-pre-gyp": {"@vercel/nft"}, "@vercel/nft": {"@vercel/node"}}
 # R241 (istem 110 R0): css-what 6.x (yaması yalnız ESM-only 8.1.0) → yalnız react-native-svg'nin AYRI `react-native-svg/css` alt yolu
 # R243 (Y740): domutils 3.x (yaması yalnız ESM-only 4.1.x) AYNI zincirin öteki yaprağı
 CSSWHAT_ZINCIR = {"css-what": {"css-select"}, "domutils": {"css-select"}, "css-select": {"react-native-svg"}}
@@ -85,6 +87,12 @@ def _tuketiciler(kilit: dict, ad: str) -> set[str]:
     return out
 
 
+def _tuketilen(kilit: dict) -> set[str]:
+    """Kökün doğrudan istediği paketler (dependencies + devDependencies)."""
+    kok = kilit["packages"][""]
+    return {ad for alan in ("dependencies", "devDependencies") for ad in (kok.get(alan) or {})}
+
+
 def semver_vite_hatalari(kilit: dict) -> list[str]:
     """R242 R3b: tavsiye aralıkları (npm audit `range`, 21-12) — iç içe kopyalar DAHİL."""
     h = []
@@ -124,26 +132,17 @@ def _minimatch_hatalari(kilit: dict) -> list[str]:
     h = []
     for yol, v in _ornekler(kilit, "minimatch"):
         s = _surum(v["version"])
-        if s >= (7,) and s < (11, 0, 10):  # 3.x açık aralıkların DIŞINDA (>=7)
-            h.append(f"minimatch {v['version']} ({yol}) — GHSA-c859 / GHSA-3924 / GHSA-g3hv")
+        if s >= (7,) and s < (11, 0, 25):  # 3.x açık aralıkların DIŞINDA (>=7)
+            h.append(f"minimatch {v['version']} ({yol}) — GHSA-c859 / GHSA-3924 / GHSA-g3hv / GHSA-p9q2")
     return h
 
 
 def web_yama_hatalari(kilit: dict) -> list[str]:
+    """`tar` ve onu getiren `@vercel/node` sitenin kilidinde HİÇ yok (geliştirme bağımlılığı olarak da)."""
     h = _minimatch_hatalari(kilit)
-    for yol, v in _ornekler(kilit, "tar"):
-        if _surum(v["version"]) < (8,) and not v.get("dev"):
-            h.append(f"tar {v['version']} ({yol}) üretim ağacında — npm_uygulanamaz GEÇERSİZ")
-    for ad, izinli in TAR_ZINCIR.items():
-        fazla = _tuketiciler(kilit, ad) - izinli
-        if fazla:
-            h.append(f"{ad}'a zincir dışı tüketici {sorted(fazla)} — tar npm_uygulanamaz GEÇERSİZ")
-        for yol, v in _ornekler(kilit, ad):
-            if not v.get("dev"):
-                h.append(f"{ad} ({yol}) dev DEĞİL — tar npm_uygulanamaz GEÇERSİZ")
-    kok = kilit["packages"][""]
-    if "@vercel/node" in (kok.get("dependencies") or {}) or "@vercel/node" not in (kok.get("devDependencies") or {}):
-        h.append("@vercel/node kökte devDependency değil — tar npm_uygulanamaz GEÇERSİZ")
+    h += [f"tar {v['version']} ({yol}) geri geldi" for yol, v in _ornekler(kilit, "tar")]
+    if _ornekler(kilit, "@vercel/node") or "@vercel/node" in _tuketilen(kilit):
+        h.append("@vercel/node geri geldi — türler frontend/web/api/_types/vercel.d.ts'te")
     return h
 
 
@@ -188,19 +187,12 @@ def _ui_kaynaklari() -> dict[str, str]:
     return out
 
 
-_VERCEL_ICE = re.compile(
-    r"""^\s*(import|export)\b([^'"\n]*)from\s+['"]@vercel/node['"]|require\(\s*['"]@vercel/node['"]\s*\)""", re.M
-)
+_VERCEL_ICE = re.compile(r"""['"]@vercel/node(?:/[^'"]*)?['"]""")
 
 
-def vercel_deger_ice_aktarimlari(dosyalar: dict[str, str]) -> list[str]:
-    """`@vercel/node` YALNIZ `import type` olabilir (derlemede silinir) — değer içe aktarımı tar zincirini çalışma koduna sokar."""
-    h = []
-    for ad, metin in dosyalar.items():
-        for m in _VERCEL_ICE.finditer(metin):
-            if m.group(1) is None or not re.match(r"\s*type\b", m.group(2) or ""):
-                h.append(f"{ad}: {m.group(0).strip()}")
-    return h
+def vercel_ice_aktarimlari(dosyalar: dict[str, str]) -> list[str]:
+    """Site kaynağı `@vercel/node`'u tür olarak da anmaz (paket kurulu değil → tür denetimi ve Vercel derlemesi kırılırdı)."""
+    return [ad for ad, metin in dosyalar.items() if _VERCEL_ICE.search(metin)]
 
 
 def _web_kaynaklari() -> dict[str, str]:
@@ -226,7 +218,7 @@ def test_KRITIK_apps_ui_kilidi_YAMALI_ve_glob_7_yalniz_jest_dev():
     assert ui_yama_hatalari(_oku(UI_KILIT)) == []
 
 
-def test_KRITIK_apps_web_kilidi_YAMALI_ve_tar_zinciri_yalniz_dev():
+def test_KRITIK_apps_web_kilidinde_tar_ve_vercel_node_YOK():
     assert web_yama_hatalari(_oku(WEB_KILIT)) == []
 
 
@@ -252,10 +244,10 @@ def test_KRITIK_apps_ui_parse5_YALNIZ_dev_ve_YALNIZ_jsdom():
     assert ui_parse5_hatalari(kilit) == []
 
 
-def test_KRITIK_vercel_node_YALNIZ_import_type():
+def test_KRITIK_vercel_node_HIC_ice_aktarilmaz():
     kaynak = _web_kaynaklari()
-    assert sum("@vercel/node" in m for m in kaynak.values()) >= 1, "tarayıcı kör — api/*.ts okunmadı"
-    assert vercel_deger_ice_aktarimlari(kaynak) == []
+    assert sum("./_types/vercel.js" in m for m in kaynak.values()) == 5, "tarayıcı kör — api/*.ts okunmadı"
+    assert vercel_ice_aktarimlari(kaynak) == []
 
 
 def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
@@ -278,14 +270,16 @@ def test_KRITIK_npm_uygulanamaz_satirlari_KANITLI_ve_kilitle_TUTARLI():
             )
     ui = [(k["paket"], k["tavsiye"]) for k in uyg.get("frontend/ui", [])]
     assert len(ui) == len(set(ui)) and set(ui) <= UI_UYGULANAMAZ, sorted(set(ui) - UI_UYGULANAMAZ)
-    assert {k["paket"] for k in uyg.get("frontend/web", [])} <= {"tar"}
+    assert "frontend/web" not in uyg, (
+        "sitede gerekçeli satır kalmadı (Y797) — yeni satır ancak koşulu bu dosyaya yazılarak eklenir"
+    )
 
 
 # ---------------------------------------------------------------- karşıt (sahte EN ALT katta: kilit sözlüğü)
 
 
 def _kilit(**paketler) -> dict:
-    p = {"": {"devDependencies": {"@vercel/node": "^5"}}}
+    p = {"": {"devDependencies": {"vite": "^8"}}}
     p.update(paketler)
     return {"packages": p}
 
@@ -317,7 +311,7 @@ def test_KARSIT_ui_yamali_ve_kosul_ici_YESIL():
             "node_modules/ws": {"version": "8.23.1"},
             "node_modules/metro/node_modules/ws": {"version": "7.5.14"},
             "node_modules/terser": {"version": "5.51.4"},
-            "node_modules/minimatch": {"version": "11.0.10"},
+            "node_modules/minimatch": {"version": "11.0.31"},
             "node_modules/eslint/node_modules/minimatch": {"version": "3.1.5", "dev": True},
             "node_modules/glob": {"version": "14.0.6"},
             "node_modules/test-exclude/node_modules/glob": {"version": "7.2.3", "dev": True},
@@ -346,64 +340,38 @@ def test_KARSIT_semver_vite_yama_siniri(ad, surum, kirmizi):
         assert (len(h) == 1 and f"{ad} {surum}" in h[0]) if kirmizi else h == [], (yol, h)
 
 
-def _web_zincir(**ek) -> dict:
-    k = _kilit(
-        **{
-            "node_modules/tar": {"version": "7.5.20", "dev": True},
-            "node_modules/@mapbox/node-pre-gyp": {"version": "2.0.3", "dev": True, "dependencies": {"tar": "^7.4.0"}},
-            "node_modules/@vercel/nft": {
-                "version": "1.10.0",
-                "dev": True,
-                "dependencies": {"@mapbox/node-pre-gyp": "^2"},
-            },
-            "node_modules/@vercel/node": {"version": "5.8.24", "dev": True, "dependencies": {"@vercel/nft": "1.10.0"}},
-            "node_modules/minimatch": {"version": "11.0.10", "dev": True},
-        }
-    )
-    k["packages"].update(ek)
-    return k
-
-
-def test_KARSIT_web_zincir_ici_YESIL():
-    assert web_yama_hatalari(_web_zincir()) == []
+def test_KARSIT_web_zincirsiz_YESIL():
+    assert web_yama_hatalari(_kilit(**{"node_modules/minimatch": {"version": "11.0.25", "dev": True}})) == []
 
 
 @pytest.mark.parametrize(
     ("ek", "beklenen"),
     [
-        ({"node_modules/tar": {"version": "7.5.20"}}, "üretim ağacında"),
-        (
-            {"node_modules/archiver": {"version": "7.0.0", "dev": True, "dependencies": {"tar": "^7"}}},
-            "zincir dışı tüketici ['archiver']",
-        ),
-        ({"node_modules/x": {"version": "1.0.0", "dependencies": {"@vercel/nft": "1"}}}, "@vercel/nft'a zincir dışı"),
-        (
-            {"node_modules/@vercel/nft": {"version": "1.10.0", "dependencies": {"@mapbox/node-pre-gyp": "^2"}}},
-            "dev DEĞİL",
-        ),
-        ({"": {"dependencies": {"@vercel/node": "^5"}}}, "kökte devDependency değil"),
+        ({"node_modules/tar": {"version": "7.5.20", "dev": True}}, "tar 7.5.20"),
+        ({"node_modules/x/node_modules/tar": {"version": "8.2.3"}}, "tar 8.2.3"),
+        ({"node_modules/@vercel/node": {"version": "5.8.24", "dev": True}}, "@vercel/node geri geldi"),
+        ({"": {"devDependencies": {"@vercel/node": "^5"}}}, "@vercel/node geri geldi"),
+        ({"": {"dependencies": {"@vercel/node": "^5"}}}, "@vercel/node geri geldi"),
         ({"node_modules/minimatch": {"version": "10.1.1", "dev": True}}, "minimatch 10.1.1"),
+        ({"node_modules/minimatch": {"version": "11.0.24", "dev": True}}, "minimatch 11.0.24"),
     ],
 )
 def test_KARSIT_web_kosul_bozulursa_KIRMIZI(ek, beklenen):
-    h = web_yama_hatalari(_web_zincir(**ek))
-    assert any(beklenen in x for x in h), h
+    h = web_yama_hatalari(_kilit(**ek))
+    assert len(h) == 1 and beklenen in h[0], h
 
 
 @pytest.mark.parametrize(
     ("metin", "kirmizi"),
     [
-        ("import type { VercelRequest, VercelResponse } from '@vercel/node'\n", False),
-        ('export type { VercelRequest } from "@vercel/node";\n', False),
-        ("import { VercelRequest } from '@vercel/node'\n", True),
-        ("import vn from '@vercel/node'\n", True),
-        ("export { foo } from '@vercel/node'\n", True),
-        ("const vn = require('@vercel/node')\n", True),
+        ("import type { VercelRequest } from './_types/vercel.js'\n", False),
+        ("import type { VercelRequest } from '@vercel/node'\n", True),
+        ('const vn = require("@vercel/node")\n', True),
         ("// @vercel/node yorum\nconst a = 1\n", False),
     ],
 )
-def test_KARSIT_vercel_deger_ice_aktarimi(metin, kirmizi):
-    assert bool(vercel_deger_ice_aktarimlari({"api/x.ts": metin})) is kirmizi
+def test_KARSIT_vercel_ice_aktarimi(metin, kirmizi):
+    assert bool(vercel_ice_aktarimlari({"api/x.ts": metin})) is kirmizi
 
 
 # ---------------------------------------------------------------- R241: css-what (frontend/ui)
