@@ -77,8 +77,8 @@
     "version": "2.4.4",
     "url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup.exe",
     "installer_url": "https://github.com/mert61-python/pemf-update/releases/download/launcher-v2.4.4/PEMFVetClient-Setup-2.4.4.exe",
-    "sha256": "a9203b145059b7296831daf31b9c4780b84bf60e4144915c72c5f5ed7c5bfb09",
-    "size": 302601768,
+    "sha256": "23173ef6f8685fe7b4ae70beb15ffae5bf625f58355736feff32ae18e8788f38",
+    "size": 302604762,
     "rollout": 100,
     "notes": "Yeni görünüm. İkinci kez açınca yeni pencere gelmez, açık olan öne çıkar. İndirmede tek toplam yüzde var; İptal önce sorar. Hatalar görünür yerde.",
     "notes_en": "New look. Opening it twice brings the open window forward. Downloads show one total percentage; Cancel asks first. Errors are easy to see."
