@@ -16,7 +16,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-OKUNAMADI_TR = "CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği"
+OKUNAMADI_TR = "CSV okunamadı — beklenen: satır = örnek, sütun = gen, 1. sütun örnek adı;"
 
 
 @pytest.fixture()
@@ -68,7 +68,7 @@ def test_KRITIK_GPU_kolunda_gen_sutunu_ve_bos_csv_400_NEDENLI_istek_dilinde(gpu)
     assert r.status_code == 400 and "beklenen 20531" in r.json()["detail"] and "gelen 7" in r.json()["detail"], r.text
     devir["yanit"] = (400, {"error": "x", "kod": "rnaCsvBos"})
     r2 = _gonder(client, "en")
-    assert r2.status_code == 400 and r2.json()["detail"] == "The CSV is empty — there are no patient rows.", r2.text
+    assert r2.status_code == 400 and r2.json()["detail"] == "The CSV is empty — there are no sample rows.", r2.text
 
 
 @pytest.mark.parametrize(

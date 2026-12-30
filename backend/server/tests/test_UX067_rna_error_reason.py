@@ -4,6 +4,7 @@
 genel `except` → `_ai_fail` ile 500 "RNA analiz hatası"na dönüyordu — kullanıcı NEDENİ öğrenemiyordu.
 SONRA: 400 + nedenli, EYLEM söyleyen ileti (istek dilinde). Ayrıştırıcının ham hata metni istemciye SIZDIRILMAZ (B-4.1 — yalnız
 günlükte). KARŞIT: model / çıkarım hatası (gerçek sunucu hatası) AYNEN 500 "RNA analiz hatası".
+2.4.5 #38: RNA yalnız Araştırma modülüdür; iletiler «hasta» değil «örnek» der (arayüzle aynı söz).
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ def test_KRITIK_csv_bos_400_nedenli(istemci):
     client, _ = istemci
     r = client.post("/api/ai/rna/kidney", data={"csv_base64": _b64(b"id,g1,g2\n")})
     assert r.status_code == 400, r.text
-    assert r.json()["detail"] == "CSV boş — hasta satırı yok."
+    assert r.json()["detail"] == "CSV boş — örnek satırı yok."
 
 
 def test_KRITIK_csv_okunamadi_400_nedenli_HAM_hata_SIZMAZ(istemci, monkeypatch):
@@ -52,7 +53,7 @@ def test_KRITIK_csv_okunamadi_400_nedenli_HAM_hata_SIZMAZ(istemci, monkeypatch):
     r = client.post("/api/ai/rna/kidney", data={"csv_base64": _b64(b"x,y\n1,2\n")})
     assert r.status_code == 400, r.text
     d = r.json()["detail"]
-    assert d.startswith("CSV okunamadı — beklenen: satır = hasta, sütun = gen, 1. sütun hasta kimliği")
+    assert d.startswith("CSV okunamadı — beklenen: satır = örnek, sütun = gen, 1. sütun örnek adı;")
     assert "GIZLI_AYRINTI" not in d and "tokenizing" not in d
 
 
@@ -64,11 +65,30 @@ def test_KRITIK_csv_cok_buyuk_400_nedenli(istemci):
     assert r.json()["detail"].startswith("CSV çok büyük (60 MB sınırı)")
 
 
+@pytest.mark.parametrize("dil, eski", [("tr", "hasta"), ("en", "patient")])
+def test_38_RNA_metinlerinin_hicbiri_hasta_demez(dil, eski):
+    from pemf_backend.common import translate as ceviri
+
+    metinler = {
+        "ai.kayitOzeti.hasta": {"n": 5},
+        "ai.hata.rnaCsvYok": {},
+        "ai.hata.rnaCsvBos": {},
+        "ai.hata.rnaCsvBuyuk": {},
+        "ai.hata.rnaCsvOkunamadi": {},
+        "ai.hata.rnaAnaliz": {},
+        "ai.hata.genSutunSayisi": {"beklenen": 20531, "gelen": 3},
+        "ai.hata.xaiEnFazla25": {},
+        "ai.etiket.n_patients": {},
+    }
+    eskiler = {k: m for k, p in metinler.items() if eski in (m := ceviri.t(k, dil=dil, **p)).lower()}
+    assert not eskiler
+
+
 def test_ingilizce_ileti(istemci):
     client, _ = istemci
     r = client.post("/api/ai/rna/kidney", data={"csv_base64": _b64(b"id,g1\n")}, headers={"X-PEMF-Dil": "en"})
     assert r.status_code == 400
-    assert r.json()["detail"] == "The CSV is empty — there are no patient rows."
+    assert r.json()["detail"] == "The CSV is empty — there are no sample rows."
 
 
 def test_KARSIT_model_hatasi_AYNEN_500(istemci, monkeypatch):
