@@ -126,6 +126,7 @@ it("KRİTİK GEÇ GELEN VERİ (2.4.5 #17): özet seansın hastasını ve türün
   mockSnapshot = { activeTreatment: { isActive: true }, patient: { name: "Pamuk", species: "cat" } };
   await seconds(4);
   mockSnapshot = { activeTreatment: { isActive: false }, patient: { name: "Başka", species: "dog" } };
+  await act(async () => { screen.rerender(panel()); }); // canlı kayıt, seansın bittiği öğrenilmeden önce boşalır
   await finish();
   expect(summary()).toContain("Örnek Pamuk · Kedi");
   expect(summary()).not.toMatch(/Başka|Örnek-1/);

@@ -51,5 +51,5 @@ it("KRİTİK SIRA: uyarı açıkken özet kırmızı ve uyarı ekrandadır; `coz
   mockSnap = snapshot({ cozuldu: true });
   u.rerender(<DashboardScreen />);
   await act(async () => {});
-  expect([color() === colors.dangerText, u.queryByText(new RegExp(TEXT))]).toEqual([false, null]);
+  expect([color() === colors.dangerText, u.queryAllByText(new RegExp(TEXT)).length]).toEqual([false, 0]);
 });

@@ -40,7 +40,7 @@ it("KRİTİK (2.4.5 #58): nedeni ortadan kalkan uyarı «Çözüldü» diye yaza
   expect(u.queryByText("Çözüldü · Bobinler durmamış olabilir. Gücü kesin.")).toBeTruthy();
   mockListe = [...liste("iiiii"), { ...error, cozuldu: true }];
   u.rerender(<NotificationCenter compact maxVisible={4} />);
-  expect(u.queryByText(/durmamış/)).toBeNull();
+  expect(u.queryAllByText(/durmamış/).length).toBe(0);
 });
 
 it("KRİTİK SIRA: ekran açıkken hatanın ardından 4 bilgi gelince hata yerinde kalır; okununca yerini yeniye bırakır", () => {

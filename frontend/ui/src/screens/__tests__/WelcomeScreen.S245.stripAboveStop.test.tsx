@@ -46,7 +46,7 @@ beforeEach(() => { [mockPhone, mockLive] = [true, live(false)]; });
 it("KRİTİK SIRA: telefonda seans bilgisi sonradan gelince satır ACİL DURDUR'un üstünde durur; düğmenin boyu gelince yukarı çıkar; sayfa altına yer bırakır", () => {
   const u = render(<WelcomeScreen />);
   const before = endSpace(u);
-  expect(u.queryByTestId(DOCK)).toBeNull();
+  expect(u.queryAllByTestId(DOCK).length).toBe(0);
   mockLive = live(true);
   u.rerender(<WelcomeScreen />);
   expect([u.queryAllByTestId(STRIP).length, inScroll(u)]).toEqual([1, false]);
@@ -59,11 +59,11 @@ it("KRİTİK SIRA: telefonda seans bilgisi sonradan gelince satır ACİL DURDUR'
   mockLive = live(false);
   u.rerender(<WelcomeScreen />);
   act(() => mockGiveHeight(0));
-  expect([u.queryByTestId(DOCK), endSpace(u)]).toEqual([null, before]);
+  expect([u.queryAllByTestId(DOCK).length, endSpace(u)]).toEqual([0, before]);
 });
 
 it("bilgisayarda satır kartların altında, sayfanın içinde kalır", () => {
   [mockPhone, mockLive] = [false, live(true)];
   const u = render(<WelcomeScreen />);
-  expect([u.queryByTestId(DOCK), inScroll(u)]).toEqual([null, true]);
+  expect([u.queryAllByTestId(DOCK).length, inScroll(u)]).toEqual([0, true]);
 });
