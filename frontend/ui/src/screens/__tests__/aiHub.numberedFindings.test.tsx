@@ -159,13 +159,14 @@ describe("petri: kuyu adları plakanın kendi fotoğrafının üstünde", () => 
     await act(async () => { fireEvent.press(u.getByTestId("petri-sahne-cip-06_predictions")); }); // sunucunun görüntüsü sırada durur
     expect(numaralar(u)).toBeNull();
   });
-  it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not eski", async () => {
+  it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not yalnız adları anlatır", async () => {
     const u = await petri({ ...PETRI, wells: [kuyu("A1", "healthy", 30, 30, { centroid_px: undefined }), kuyu("A2", "cancer", 100, 30, { bbox_px: undefined })] });
     expect(numaralar(u)).toEqual(["A2"]);
     expect(cerceveler(u)).toBe(0);
     const saglam = await petri({ ...PETRI, n_cancer: 0, wells: [kuyu("A1", "healthy", 30, 30)] });
     expect(saglam.queryAllByText(T("ai.petri.cerceveNotu"))).toHaveLength(0);
-    expect(saglam.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(1);
+    expect(saglam.queryAllByText(T("ai.petri.adNotu"))).toHaveLength(1); // 2.4.5 #26: bu sayfada işaret değil ad var
+    expect(saglam.queryAllByText(T("ai.petri.nokta1"))).toHaveLength(0);
   });
   it("KARŞIT: boyutu bilinmeyen fotoğrafta (telefon uygulaması) ya da kuyu yeri yoksa sayfa eklenmez, sunucunun görüntüsü açılır", async () => {
     for (const ek of [{ resize: {} }, { wells: PETRI.wells.map((w) => ({ ...w, centroid_px: undefined })) }]) {

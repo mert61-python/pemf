@@ -1208,6 +1208,7 @@
     "a1KoseSecenek": "A1 köşesi {{secenek}}",
     "a1Notu": "A1 köşesi görüntüden okunmaz (laboratuvar maddesi): otomatik = yatay plakada sol-üst, dikeyde sağ-üst. Plaka 180° çevrildiyse karşı köşeyi seçin.",
     "aciklama": "Kuyucukları bulur, her kuyuyu sınıflandırır.",
+    "adNotu": "Kuyuların üstünde adları yazar; kanser olarak sınıflanan kuyu çerçevelenir (bu fotoğrafta yok). Öteki görüntülerde kırmızı = kanser, yeşil = sağlıklı.",
     "advNotPlaka": "Plaka kipinde kuyucuk yerlerini plakanın geometrisi belirler; tespit güveni ve \"petri değil\" eşikleri bu kipte sonucu değiştirmez (yalnız tekil kipte görünür). Boş bıraktığınız alan varsayılanda kalır.",
     "advNotTekil": "Kuyucuklar bulunamıyorsa ilk deneyeceğiniz iki kol: tespit güvenini düşürmek ve küçültmeyi açmak. Boş bıraktığınız alan varsayılanda kalır.",
     "advNotYalnizPlaka": "Kuyucuk yerlerini plakanın geometrisi belirler. Boş bıraktığınız alan varsayılanda kalır.",

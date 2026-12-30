@@ -3526,7 +3526,7 @@ function PetriSonucu({ result, adli }: { result: AiResult; /** Fotoğrafta kuyul
   const elenen = Array.isArray(result.plate?.elenen_kuyular) ? result.plate.elenen_kuyular : [];
   return (
     <SonucPaneli
-      sonuc={result} headline={baslik} note={adli && nc > 0 ? t("ai.petri.cerceveNotu") : t("ai.petri.nokta1")} eylemler={kopru}
+      sonuc={result} headline={baslik} note={!adli ? t("ai.petri.nokta1") : nc > 0 ? t("ai.petri.cerceveNotu") : t("ai.petri.adNotu")} eylemler={kopru}
       details={kuyular.length ? {
         label: t("ai.petri.ayrinti"), testID: "petri-ayrinti",
         content: (

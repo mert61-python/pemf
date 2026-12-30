@@ -1208,6 +1208,7 @@
     "a1KoseSecenek": "A1 corner {{secenek}}",
     "a1Notu": "The A1 corner is not read from the image (laboratory item): automatic = top-left for a horizontal plate, top-right for a vertical one. If the plate was rotated 180°, choose the opposite corner.",
     "aciklama": "Finds the wells and classifies each one.",
+    "adNotu": "Each well shows its name; wells classified as cancer are outlined (none in this photo). In the other images, red = cancer, green = healthy.",
     "advNotPlaka": "In plate mode the plate geometry determines where the wells are; detection confidence and the \"not a petri dish\" thresholds do not change the result in this mode (they are shown only in single-dish mode). A field you leave empty stays at its default.",
     "advNotTekil": "If wells cannot be found, the first two levers to try: lowering detection confidence and turning on downscaling. A field you leave empty stays at its default.",
     "advNotYalnizPlaka": "The plate geometry determines where the wells are. A field you leave empty stays at its default.",

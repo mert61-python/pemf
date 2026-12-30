@@ -136,10 +136,17 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   // kare: ilk çizim yön varsayılanında, yükleme bitince oran düzelir (`contain` olduğu için
   // o karede de görüntü BOZULMAZ, yalnız kenarda boşluk kalır).
   const [olculen, setOlculen] = useState<Record<string, { w: number; h: number }>>({});
-  const olcumAl = (k: string, w?: number, h?: number) => {
+  // ⚠️ KİMLİĞİ SABİT (2.4.5 #26): react-native-web her YENİ `onLoad` işlevinde görüntüyü baştan yükler. Canlı veri ekranı saniyede birkaç kez
+  // çizdirirken büyük fotoğrafın yüklenmesi hiç bitmiyor, ölçüsü alınamıyor, üst katman (kuyu adları) çizilmiyordu.
+  const olculenSayfa = sayfa?.k ?? "";
+  const olcumAl = useCallback((e: { nativeEvent: unknown }) => {
+    // Tarayıcıda olay `<img>`in kendi yükleme olayıdır: boyut `source`ta değil hedefin doğal ölçüsündedir.
+    const { source, target } = e.nativeEvent as { source?: { width?: number; height?: number }; target?: { naturalWidth?: number; naturalHeight?: number } };
+    const w = source?.width ?? target?.naturalWidth;
+    const h = source?.height ?? target?.naturalHeight;
     if (!(typeof w === "number" && typeof h === "number" && w > 0 && h > 0)) return;
-    setOlculen((o) => (o[k] ? o : { ...o, [k]: { w, h } }));
-  };
+    setOlculen((o) => (o[olculenSayfa] ? o : { ...o, [olculenSayfa]: { w, h } }));
+  }, [olculenSayfa]);
 
   // ⚠️ TAVANI HESABIN İÇİNE VER: `Math.min(tavan, kutu.height)` ile SONRADAN kırpmak yüksekliği
   // kırpıp genişliği bırakır → oran yine bozulur (`aspectRatio + maxHeight` tuzağının ikizi).
@@ -278,15 +285,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
       resizeMode="contain"
       // ⚠️ Yalnız boyutu BİLİNMEYEN sayfa için ölçüm alınır; sunucu bildirdiyse ona dokunulmaz
       // (sunucunun boyutu KODLANAN kareye aittir ve oran kilidinin tek kaynağıdır).
-      onLoad={
-        sayfa.image_w
-          ? undefined
-          : (e) => {
-              // Tarayıcıda olay `<img>`in kendi yükleme olayıdır: boyut `source`ta değil hedefin doğal ölçüsündedir.
-              const { source, target } = e.nativeEvent as unknown as { source?: { width?: number; height?: number }; target?: { naturalWidth?: number; naturalHeight?: number } };
-              olcumAl(sayfa.k, source?.width ?? target?.naturalWidth, source?.height ?? target?.naturalHeight);
-            }
-      }
+      onLoad={sayfa.image_w ? undefined : olcumAl}
       testID={`${testID}-gorsel-${anahtar}`}
       accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
     />
