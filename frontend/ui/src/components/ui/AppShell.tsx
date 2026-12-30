@@ -144,6 +144,9 @@ const profilListesi = (t: TFunction) => [
 ];
 
 const SCROLL_THROTTLE_MS = 100;
+/** Zil rozeti: yazı en çok bu kadar büyür; bir rakamın eni yazı boyunun katı. */
+const BADGE_MAX_ZOOM = 1.1;
+const BADGE_CHAR_WIDTH = 0.65;
 
 interface AppShellProps {
   activeRoute: RouteKey;
@@ -443,14 +446,15 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     </Pressable>
   ) : null;
 
+  const badgeCount = unreadCount > 99 ? "99+" : String(unreadCount);
+  const badgeRoom = Math.ceil(badgeCount.length * s.badgeText.fontSize * Math.min(fontScale, BADGE_MAX_ZOOM) * BADGE_CHAR_WIDTH);
   const zil = (
     <IconButton label={t("kabuk.bildirim.baslik")} onPress={() => setShowNotifications(true)}>
       <Bell size={s.headerIcon.width} color={colors.textSecondary} />
       {unreadCount > 0 && (
-        <View style={s.badge}>
-          <Text style={s.badgeText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </Text>
+        <View style={[s.badge, { minWidth: Math.max(s.badge.minWidth, badgeRoom + 2 * s.badge.paddingHorizontal) }]}>
+          {/* 2.4.5 #29: satır sınırı yok — büyük yazıda sayı ".." diye kesiliyordu; eni yazıdan hesaplanır. */}
+          <Text style={s.badgeText} maxFontSizeMultiplier={BADGE_MAX_ZOOM}>{badgeCount}</Text>
         </View>
       )}
     </IconButton>
