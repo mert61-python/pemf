@@ -17,7 +17,7 @@ bilgisi almaz, internete bağlanmaz. Dizin CANLI — silinmez (D5.36 kapısı:
 | `tools/studio-plugin.ts` | `upstream/` + yamalar + sözlük + `src/` → `dist/` |
 | `src/` | uygulama kanalı, canlı seans, Elmer bölümü, alan kaynağı, telefon düzeni, iki dilin metinleri |
 | `src/coil-map.json` | cihazın bobin numarası → sahnedeki bobin ve yönü (kanıt: [`test_studio_coil_map.py`](../ui/tests/test_studio_coil_map.py)) |
-| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (`unit-fields.bin`, `unit-fields.mjs`); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülüdür |
+| `unit-fields/` | varsa yedi bobinin kedi içindeki \|E\| alanı (ikili dosya ve okuyucusu); yoksa \|E\| seçilemez. \|B\| her durumda hocanın formülüdür |
 | `tests/` | `npm test` (hocanın testleri de koşar) |
 
 ## Üründe nerede

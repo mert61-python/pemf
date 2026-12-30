@@ -36,7 +36,7 @@ from pathlib import Path
 from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit import temp_repo
-from pemf_testkit.shared.readme_link_and_count_not_stale import _cit_disi, _izlenen, _sahte_depo
+from pemf_testkit.shared.readme_link_and_count_not_stale import VERBATIM_UPSTREAM, _cit_disi, _izlenen, _sahte_depo
 
 KOK = kaynak_kokunu_bul(__file__)
 BU_DOSYA = "tools/ci/tests/test_readme_all_paths_resolve_S242_6.py"
@@ -147,7 +147,11 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
 
 def readme_dosyalari(kok: Path = KOK) -> list[str]:
     """Adı README ile BAŞLAYAN izlenen belgeler (`README.md`, `README.txt`, `readme.md`) — adında README geçen test dosyası belge değil."""
-    return sorted(y for y in _izlenen(str(kok))[0] if posixpath.basename(y).upper().startswith("README"))
+    return sorted(
+        y
+        for y in _izlenen(str(kok))[0]
+        if posixpath.basename(y).upper().startswith("README") and not y.startswith(VERBATIM_UPSTREAM)
+    )
 
 
 def _parcalar(satir: str) -> list[str]:
@@ -344,6 +348,7 @@ def test_KARSIT_KANIT_README_secimi_ve_silinen_dosya_KIRMIZI(tmp_path):
             "a/b.py": "b",
             "OKU.md": "`yok.py`",
             "tests/test_README_x.py": "`yok3.py`",
+            f"{VERBATIM_UPSTREAM}README.md": "`yok4.py`",
         },
         {"izlenmeyen/README.md": "`yok2.py`"},
     )

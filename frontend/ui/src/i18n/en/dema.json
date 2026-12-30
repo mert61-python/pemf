@@ -16,12 +16,12 @@
   "ikizYukleniyor": "Loading the digital twin…",
   "ilkAcilis": "The first load may take a few seconds",
   "ogretici": {
-    "baslik": "Simulation: the coils' field in 3D",
-    "yer": "The \"{{ad}}\" page is in the \"{{dugme}}\" menu. It opens when you continue.",
-    "sahne": "The field of the seven coils is drawn on a standard cat model. Drag sideways to turn the scene.",
     "ayar": "Change and compare coils, frequency and placement on this page. No command goes to the device.",
+    "baslik": "Simulation: the coils' field in 3D",
     "canli": "While the coils run, the \"Live session\" button brings the device's current coil settings into the scene.",
-    "deger": "These values are calculated, not device measurements. They do not suggest session settings."
+    "deger": "These values are calculated, not device measurements. They do not suggest session settings.",
+    "sahne": "The field of the seven coils is drawn on a standard cat model. Drag sideways to turn the scene.",
+    "yer": "The \"{{ad}}\" page is in the \"{{dugme}}\" menu. It opens when you continue."
   },
   "olcuSiniri": "Check the measurements: length 150–600 mm, height 60–300 mm, width 50–300 mm.",
   "standartKedi": "The simulation runs on a standard cat model. It does not show the selected patient’s species or size.",

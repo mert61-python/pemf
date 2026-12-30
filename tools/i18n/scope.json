@@ -22534,6 +22534,13 @@
      ]
     },
     {
+     "metin": "const early = [], keep = ({ data }) => early.push(data); addEventListener(\"message\", keep); import({{prelude}}).then(() => import({{worker}})).then(() => { removeEventListener(\"message\", keep); for (const data of early) dispatchEvent(new MessageEvent(\"message\", { data })); }).catch((error) => setTimeout(() => { throw error; }));",
+     "gerekce": "işçiyi başlatan betiğin gövdesi (program metni) — ekrana yazılmaz",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
      "metin": "Worker",
      "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
      "turler": [
