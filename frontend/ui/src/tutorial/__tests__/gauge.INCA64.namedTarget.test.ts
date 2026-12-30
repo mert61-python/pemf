@@ -58,6 +58,17 @@ it("INC-A-69 (3) — metin kutusu etiketsizse yer tutucusuyla bulunur; etiketi v
   expect(bul(ad("Hasta seç"))).toBeNull();
 });
 
+describe("Y806 — `ilk`: ekranda olan İLK öğe (Geçmiş menüde görünmüyorsa onu açan Daha Fazla)", () => {
+  it("KRİTİK: sıradaki ilk var olan öğe; hiçbiri yoksa null; öğe sonradan gelince o seçilir", () => {
+    document.body.innerHTML = '<div data-testid="menu-daha-fazla"></div>';
+    const h = { ilk: ["menu-gecmis", "menu-daha-fazla"] };
+    expect(bul(h)?.getAttribute("data-testid")).toBe("menu-daha-fazla");
+    document.body.insertAdjacentHTML("beforeend", '<div data-testid="menu-gecmis"></div>');
+    expect(bul(h)?.getAttribute("data-testid")).toBe("menu-gecmis");
+    expect(bul({ ilk: ["yok", "o-da-yok"] })).toBeNull();
+  });
+});
+
 describe("INC-A-69 (3) — `kapsayan`: öğeleri içeren EN KÜÇÜK kutu", () => {
   const kur = () => {
     const kart = oge('<div id="kart"><div id="satir"><b data-testid="kod"></b><i data-testid="not"></i></div><button aria-label="Kapat">x</button></div>');

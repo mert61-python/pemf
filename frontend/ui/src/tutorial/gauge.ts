@@ -62,6 +62,7 @@ function kapsayici(ogeler: (Element | null)[]): Element | null {
 export function bul(h: Hedef): Element | null {
   if (typeof h === "string") return document.querySelector(`[data-testid="${h}"]`);
   if ("kapsayan" in h) return kapsayici(h.kapsayan.map(bul));
+  if ("ilk" in h) return h.ilk.map(bul).find((el) => el) ?? null;
   const kap = h.kap ? document.querySelector(`[data-testid="${h.kap}"]`) : document;
   const ad = h.ad();
   const uyan = Array.from(kap?.querySelectorAll(ADLI) ?? []).filter((el) => adi(el) === ad);

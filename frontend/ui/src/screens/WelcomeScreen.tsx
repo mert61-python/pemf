@@ -16,9 +16,11 @@ import { EstopLatchBand } from "@/components/ui/EstopLatchBand";
 import { GlobalEmergencyStop } from "@/components/ui/GlobalEmergencyStop";
 import { IconButton } from "@/components/ui/IconButton";
 import { InfoLine } from "@/components/ui/InfoLine";
+import { STOP_BAR_GAP } from "@/components/ui/stopBarPlacement";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useAuth } from "@/context/AuthContext";
 import { useEntitlement } from "@/context/EntitlementContext";
+import { useLiveData } from "@/context/LiveDataContext";
 import { type UserMode, useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -54,6 +56,10 @@ export function WelcomeScreen() {
   // Yüzen ACİL DURDUR çubuğu görünürken son satır altında kalmasın.
   const [stopHeight, setStopHeight] = useState(0);
   const inRow = !d.phone && width >= CARDS_IN_ROW_MIN;
+  // 2.4.5 #8: kartlar alt altayken sayfanın sonu ekranın altında kalır → süren seansın satırı ACİL DURDUR'un hemen üstünde durur.
+  const { snapshot, gercekSnapshot } = useLiveData();
+  const docked = !inRow && (gercekSnapshot ?? snapshot).activeTreatment?.isActive === true;
+  const [dockHeight, setDockHeight] = useState(0);
   const cardHeight = Math.min(CARD_HEIGHT.max, Math.max(CARD_HEIGHT.min, height - AROUND_CARDS));
 
   const profiles: Profile[] = [
@@ -74,7 +80,7 @@ export function WelcomeScreen() {
       <ScrollView
         contentContainerStyle={[s.content, {
           paddingTop: insets.top + s.edge.paddingVertical,
-          paddingBottom: insets.bottom + s.edge.paddingVertical + stopHeight,
+          paddingBottom: insets.bottom + s.edge.paddingVertical + stopHeight + (docked ? dockHeight + STOP_BAR_GAP : 0),
           paddingLeft: Math.max(s.edge.paddingHorizontal, insets.left),
           paddingRight: Math.max(s.edge.paddingHorizontal, insets.right),
         }]}
@@ -130,10 +136,23 @@ export function WelcomeScreen() {
           </View>
           {/* BG16: seans sürerken sayfa yenilenirse profil yeniden sorulur (hatırlanmaz) — süren seans burada yazar. Seans yoksa [Gösterim kipi]
               (INC-A-64 (3)): programı birine göstermek için, profil seçtirmeden, örnek verilerle. */}
-          <RunningSessionStrip><DemoButton /></RunningSessionStrip>
+          {docked ? null : <RunningSessionStrip><DemoButton /></RunningSessionStrip>}
           {offline ? <InfoLine icon={<WifiOff />} text={t("giris.hosGeldin.internetYok")} testID="karsilama-internet-yok" /> : null}
         </View>
       </ScrollView>
+      {docked ? (
+        <View
+          style={[s.dock, {
+            bottom: insets.bottom + STOP_BAR_GAP + (stopHeight > 0 ? stopHeight + STOP_BAR_GAP : 0),
+            left: Math.max(s.edge.paddingHorizontal, insets.left),
+            right: Math.max(s.edge.paddingHorizontal, insets.right),
+          }]}
+          onLayout={(e) => setDockHeight(Math.ceil(e.nativeEvent.layout.height))}
+          testID="karsilama-seans-yeri"
+        >
+          <RunningSessionStrip />
+        </View>
+      ) : null}
       {/* D1.87 · A-58 / Y23 (sahip) + 1-C §9 #1: oturum açılmamışken / internet yokken de çalışan bobin DURDURULABİLİR. Görünürlük kuralı
           kabukla AYNI (çalışan bobin / seans / STM belirsiz / teyitsiz); yeri ekranın altı, boyu bileşenin. */}
       <GlobalEmergencyStop onYukseklik={setStopHeight} />
@@ -145,6 +164,7 @@ const createStyles = (d: Design) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
     content: { flexGrow: 1 },
+    dock: { position: "absolute" },
     edge: { paddingVertical: d.phone ? d.space.md : d.space.xl, paddingHorizontal: d.phone ? d.layout.edge : d.space.xxl + d.space.sm },
     topBar: { flexDirection: "row", alignItems: "center", gap: d.phone ? d.space.sm : d.space.lg },
     logo: { width: d.phone ? 36 : d.space.xxl + d.space.sm, height: d.phone ? 36 : d.space.xxl + d.space.sm },

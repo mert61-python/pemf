@@ -62,9 +62,23 @@
     "ayrintiPaket": "Kartın yazılımı bu uygulamayla uyumlu değil; kart komutları kabul etmediği için hiçbir bobin çalışmaz. Bilgisayar internete bağlıyken PEMF Vet Client'ı kapatıp yeniden açın; uygun kart yazılımı açılışta kendiliğinden yüklenir. Bu uyarı kalkmazsa teknik desteği arayın.",
     "destekAyrintisi": "Teknik ayrıntı (destek için)",
     "destekAyrintisiEtiketi": "Teknik ayrıntıyı göster (destek için)",
+    "durum": {
+      "basarisiz": "Kart yazılımı güncellenemedi.",
+      "guncellenecek": "Kart yazılımı güncellenecek{{surum}}.",
+      "guncelleniyor": "Kart yazılımı güncelleniyor. Bitene dek USB kablosunu çıkarmayın; seans bu sırada başlatılamaz.",
+      "internetBekleniyor": "Kart yazılımı güncellenecek, internet bekleniyor."
+    },
+    "eylem": {
+      "destek": "Teknik desteği arayın.",
+      "internet": "Bilgisayarı internete bağlayın.",
+      "kilidiAc": "Önce ACİL DURDUR kilidini açın.",
+      "seansiBitir": "Seans bitince kendiliğinden yapılır.",
+      "yok": "Kendiliğinden yapılır, bir şey yapmanız gerekmez."
+    },
     "k1Yedek": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz. Teknik desteği arayın (kod: FW-PAKET).",
     "k2Yedek": "Cihaz kartı doğrulanamadı. Kartın üzerindeki SİYAH sıfırlama düğmesine bir kez basın (mavi değil).",
     "stlinkYok": "Cihaz kartının yazılımı güncellenmeli ama karta bağlanılamadı (ST-Link bulunamadı ya da sürücüsü kurulu değil). Kartın USB kablosunu denetleyip uygulamayı yeniden açın; sorun sürerse teknik desteği arayın (kod: FW-STLINK).",
+    "uyumsuz": "Cihaz kartının yazılımı bu uygulama sürümüyle uyumsuz — bobinler çalışmaz.",
     "yakiciYok": "Cihaz kartının yazılımı güncellenmeli ama kart yazılımı yakıcısı bulunamadı. Uygulamayı güncelleyin ya da yeniden kurun; olmazsa ST'nin STM32CubeProgrammer programını st.com'dan kurup uygulamayı yeniden açın; sorun sürerse teknik desteği arayın (kod: FW-YAKICI)."
   },
   "teardown": {

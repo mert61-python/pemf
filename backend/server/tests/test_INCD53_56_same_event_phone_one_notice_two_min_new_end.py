@@ -49,6 +49,21 @@ def test_KRITIK_INCD53_kablo_cikinca_kilit_ve_seans_iletisi_TEK_telefon_bildirim
     assert o.durdurma == ["stm_disconnected"], "ACİL DURDUR yine tetiklenir"
 
 
+def test_KRITIK_S245_6_kablo_iletileri_zilde_de_AYNI_olayi_tasir_olaysiz_iletide_alan_YOK(o):
+    """2.4.5 #6: zil satırları ayrı gider (hiçbiri susturulmaz); arayüz aynı `olay`ı tek satırda gösterir ve tek sayar."""
+    _sur(o)
+    _seans_ac(o)
+    o.core._set_stm_connected(False)
+    o.ls._bildir(lambda d: _t("bildirim.acilDurdurUygulandi", d), "error", meta=o.ls.cihaz_meta("ACIL-DURDUR"))
+    o.ls._bildir(lambda d: _t("bildirim.termalSogudu", d, coil=3), "success")
+    satirlar = [m["data"] for m in o.yayin if m.get("type") == "notification"]
+    assert [s.get("olay") for s in satirlar] == ["stm_disconnected", "stm_disconnected", None, None]
+    assert all("olay" not in s for s in satirlar[2:]), "olayı olmayan iletiye alan eklenmez (eski arayüzle aynı biçim)"
+    with o.ls._live_state_lock:
+        kayitli = [n.get("olay") for n in o.ls._live_state["notifications"]]
+    assert kayitli == [None, None, "stm_disconnected", "stm_disconnected"], "sonradan açılan ekran da aynı bilgiyi alır"
+
+
 def test_KRITIK_INCD53_kart_gozetimi_seansli_TEK_telefon_bildirimi(o):
     _sur(o)
     _seans_ac(o)

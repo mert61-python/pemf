@@ -103,15 +103,15 @@ const navOgeleri = (t: TFunction, arastirma: boolean, evSahibi: boolean, kayitSi
  * UX-072 (+109 / +111; Y562 karar 1, taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`): menü 10 → 6 + "Daha fazla".
  *  - `ana`: kenar çubuğu / rayda SIRAYLA çizilen öğeler; kalan erişilebilir rotalar "Daha fazla ▸" altında (Sensörler · Raporlar · Simülasyon —
  *    seyrek işler; AI Geçmişi B4'ten beri Geçmiş'in sekmesi). Ev sahibinde kalan YOK → "Daha fazla" çizilmez.
- *  - `alt`: telefonun alt menüsü (UX-111: Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" çekmecesi; ev sahibinde Kedim · Hayvanlarım ·
- *    Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
+ *  - `alt`: telefonun alt menüsü (UX-111 + Y806: Ana Ekran · Seans · Hastalar · Yapay zekâ + başında Geçmiş duran "Daha Fazla" çekmecesi; ev
+ *    sahibinde Kedim · Hayvanlarım · Geçmiş · Ayarlar, "Daha Fazla" YOK — UX-109; çıkış profil menüsünde).
  * ERİŞİM burada DEĞİL: düzende olup profilin erişemediği rota çizilmez (`canAccess`), düzende olmayan erişilebilir rota "Daha fazla"ya düşer —
  * yeni bir rota menüden sessizce kaybolmaz. Kapı: AppShell.UX072.menuLayout.test.tsx.
  */
 const MENU_DUZENI: Record<"klinik" | "evSahibi", { ana: RouteKey[]; alt: RouteKey[] }> = {
   klinik: {
     ana: ["dashboard", "control", "patients", "ai", "gecmis", "settings"],
-    alt: ["dashboard", "control", "patients", "gecmis"],
+    alt: ["dashboard", "control", "patients", "ai"],
   },
   evSahibi: {
     ana: ["ai", "patients", "gecmis", "settings"],
@@ -145,6 +145,9 @@ const profilListesi = (t: TFunction) => [
 ];
 
 const SCROLL_THROTTLE_MS = 100;
+/** Zil rozeti: yazı en çok bu kadar büyür; bir rakamın eni yazı boyunun katı. */
+const BADGE_MAX_ZOOM = 1.1;
+const BADGE_CHAR_WIDTH = 0.65;
 
 interface AppShellProps {
   activeRoute: RouteKey;
@@ -409,7 +412,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   // «Experiment» sözcük ortasından bölünüyordu; ölçülen temiz en dar telefon 390 px.
   const cipAltta = phone && responsive.width / fontScale < 390;
   // YENİ-B12: çip adın yanındayken uzun ad (araştırma «Deney (AI Pro)») iki satıra bölünürdü → alt menüdeki kısa ad; ekran okuyucu tam adı söyler.
-  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage ? KISA_ETIKET[activeRoute] : undefined;
+  const kisaBaslik = phone && seansGoster && !cipAltta && !subPage?.title ? KISA_ETIKET[activeRoute] : undefined;
   const seansCipi = seansGoster ? <SessionChip compact={phone || responsive.contentWidth < NARROW_HEADER} onPress={() => onRouteChange("control")} /> : null;
 
   const profilDugmesi = userMode ? (
@@ -426,14 +429,15 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
     </Pressable>
   ) : null;
 
+  const badgeCount = unreadCount > 99 ? "99+" : String(unreadCount);
+  const badgeRoom = Math.ceil(badgeCount.length * s.badgeText.fontSize * Math.min(fontScale, BADGE_MAX_ZOOM) * BADGE_CHAR_WIDTH);
   const zil = (
     <IconButton label={t("kabuk.bildirim.baslik")} onPress={() => setShowNotifications(true)}>
       <Bell size={s.headerIcon.width} color={colors.textSecondary} />
       {unreadCount > 0 && (
-        <View style={s.badge}>
-          <Text style={s.badgeText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-            {unreadCount > 99 ? "99+" : unreadCount}
-          </Text>
+        <View style={[s.badge, { minWidth: Math.max(s.badge.minWidth, badgeRoom + 2 * s.badge.paddingHorizontal) }]}>
+          {/* 2.4.5 #29: satır sınırı yok — büyük yazıda sayı ".." diye kesiliyordu; eni yazıdan hesaplanır. */}
+          <Text style={s.badgeText} maxFontSizeMultiplier={BADGE_MAX_ZOOM}>{badgeCount}</Text>
         </View>
       )}
     </IconButton>
@@ -536,12 +540,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         <View style={[s.header, responsive.isShort && s.headerShort]} testID="kabuk-baslik">
           <View style={[s.headerRow, responsive.isShort && s.headerRowShort]} testID="kabuk-baslik-satir">
             <View style={s.headerLeft} onLayout={(e) => setTitleBox(e.nativeEvent.layout)} testID="kabuk-baslik-sol">
-              {subPage ? (
+              {subPage?.title ? (
                 <IconButton label={t("ortak.geri")} onPress={subPage.onBack} style={s.back} testID="kabuk-geri">
                   <ArrowLeft color={colors.text} size={s.headerIcon.width} />
                 </IconButton>
               ) : null}
-              <Text style={[s.title, subPage && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
+              <Text style={[s.title, !!subPage?.title && s.subTitle]} numberOfLines={2} accessibilityRole="header" accessibilityLabel={kisaBaslik && title}
                 onLayout={(e) => setTitleText(e.nativeEvent.layout)} testID="kabuk-baslik-ad">{kisaBaslik ?? subPage?.title ?? title}</Text>
             </View>
             {sagBlok}

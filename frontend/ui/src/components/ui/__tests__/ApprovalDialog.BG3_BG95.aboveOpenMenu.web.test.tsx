@@ -55,6 +55,13 @@ async function menuyleAc(menu: React.ReactNode) {
   await act(async () => ac(true));
   await s.bosalt();
 }
+/** Soru, açıldıktan 400 ms sonra yanıt alır (2.4.5): saat ilerletilir, sonra basılır. */
+async function answer(testid: string) {
+  const now = Date.now();
+  const clock = jest.spyOn(Date, "now").mockImplementation(() => now + 400);
+  await s.testIdTikla(testid);
+  clock.mockRestore();
+}
 /** Eşit z-index'te DOM sırası kazanır → en üst katman, içeriği olan SON body çocuğu. */
 const enUstte = (testid: string) => {
   const dolu = Array.from(document.body.children).filter((c) => c.childElementCount > 0);
@@ -65,7 +72,7 @@ it("KRİTİK (BG3): «E-posta hesapları» penceresindeki «Çıkış» sorusu p
   await menuyleAc(<AccountMenu visible onClose={jest.fn()} onTumundenCik={jest.fn()} />);
   await s.tikla(i18n.t("hesap.menu.hesaptanCikEtiketi", { e: "b@klinik.com" }));
   expect(enUstte("onay-penceresi")).toBe(true);
-  await s.testIdTikla("onay-penceresi-onay");
+  await answer("onay-penceresi-onay");
   expect(mockCik).toHaveBeenCalledWith("b@klinik.com");
   expect(document.querySelector('[data-testid="onay-penceresi"]')).toBeNull();
 });
@@ -74,7 +81,8 @@ it("KRİTİK (BG95): bildirim panelindeki «Temizle» sorusu panelin ÜSTÜNDE a
   await menuyleAc(<Modal visible transparent><NotificationActions /><NotificationCenter /></Modal>);
   await s.metneTikla(i18n.t("ortak.temizle"));
   expect(enUstte("onay-penceresi")).toBe(true);
-  await s.testIdTikla("onay-penceresi-vazgec");
+  await answer("onay-penceresi-vazgec");
+  expect(document.querySelector('[data-testid="onay-penceresi"]')).toBeNull();
   expect(mockTemizle).not.toHaveBeenCalled();
 });
 
@@ -83,7 +91,7 @@ it("KRİTİK: soru beklerken açılan pencere, sıradaki soruyu ÖRTMEZ (her sor
   await act(async () => ac(false));
   await act(async () => { void platformConfirm("Birinci", "1"); void platformConfirm("İkinci", "2"); });
   await act(async () => ac(true)); // birinci soru açıkken yeni pencere
-  await s.testIdTikla("onay-penceresi-onay");
+  await answer("onay-penceresi-onay");
   expect(document.querySelector('[data-testid="onay-penceresi-baslik"]')?.textContent).toBe("İkinci");
   expect(enUstte("onay-penceresi")).toBe(true);
 });

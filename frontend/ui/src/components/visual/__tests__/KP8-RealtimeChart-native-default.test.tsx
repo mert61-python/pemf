@@ -29,8 +29,8 @@ it.each([
   const e = eksen(u);
   expect(e.length).toBeGreaterThanOrEqual(2);
   expect(e.every((v) => v > low && v < high)).toBe(true);
-  expect(u.UNSAFE_getAllByType(TSpan).filter((x) => x.props.fontWeight === "400").map((x) => x.props.children)).toEqual([last]);
-  expect(u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.fontWeight === "600").map((x) => x.props.children[0])).toEqual(["Bobin 6"]);
+  expect(u.UNSAFE_getAllByType(TSpan).filter((x) => x.props.fontFamily === "Inter_400Regular").map((x) => x.props.children)).toEqual([last]);
+  expect(u.UNSAFE_queryAllByType(SvgText).filter((x) => x.props.fontFamily === "Inter_600SemiBold").map((x) => x.props.children[0])).toEqual(["Bobin 6"]);
 });
 
 it("tek noktalı seri: çizgi yok, 'veri bekleniyor'", () => {

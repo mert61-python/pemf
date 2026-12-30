@@ -113,6 +113,12 @@ export function SensorPosForm({
   const noktaAdi = (n: HazirNokta, i: number): string => inResearchProfile()
     ? t("kontrol.kabinSensoru.konum.noktaYeri", { no: i + 1, sol: measureText(n.sol_cm), on: measureText(n.on_cm) })
     : n.ad[dil] || n.ad.tr;
+  /** Planda aynı adlı iki nokta olabilir ("Kedi orta · Tüm Vücut"): düğmeleri yerleri ayırır (2.4.5 #7). */
+  const pointLabel = (n: HazirNokta, i: number): string => {
+    const name = noktaAdi(n, i);
+    if (hazir.filter((other, j) => noktaAdi(other, j) === name).length < 2) return name;
+    return `${name} · ${t("kontrol.kabinSensoru.konum.simdikiKisa", { sol: measureText(n.sol_cm), on: measureText(n.on_cm), yukseklik: measureText(n.yukseklik_cm) })}`;
+  };
   const hazirSec = (n: HazirNokta, i: number) => {
     yazildi.current = true;
     setSol(measureText(n.sol_cm));
@@ -146,7 +152,7 @@ export function SensorPosForm({
           <Text style={styles.aciklama}>{t("kontrol.kabinSensoru.konum.hazir")}</Text>
           <ChipRow>
             {hazir.map((n, i) => (
-              <Chip key={`${i}-${n.ad.tr}`} label={noktaAdi(n, i)} onPress={() => hazirSec(n, i)} testID={`sensor-konumu-hazir-${i}`} />
+              <Chip key={`${i}-${n.ad.tr}`} label={pointLabel(n, i)} onPress={() => hazirSec(n, i)} testID={`sensor-konumu-hazir-${i}`} />
             ))}
           </ChipRow>
         </View>

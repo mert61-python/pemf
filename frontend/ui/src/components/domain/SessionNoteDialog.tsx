@@ -18,7 +18,9 @@ import { startJob } from "@/services/toastBridge";
 import type { Design } from "@/theme/design";
 import { valueOr } from "@/utils/removedValue";
 
-export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
+export function SessionNoteDialog({ visible = true, session, identity, onClose, onSaved }: {
+  /** Çağıran, pencereyi basışla kapandıktan sonra kısa süre daha takılı tutar (`useHeldAfterPress`). */
+  visible?: boolean;
   session: any;
   /** Etkin operatör. DA-35 (K-d51): değişince pencere kapanır; başkasının yazdığı not yeni hekimin adıyla kaydedilmez. */
   identity: string;
@@ -31,7 +33,7 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
   const x = useSessionTexts(session);
   const [notes, setNotes] = useState<string>(valueOr(session.patient_notes, ""));
   const [saving, setSaving] = useState(false);
-  useAcikForm(true); // DA-34: yazılan not tanıtımla sorulmadan silinmez
+  useAcikForm(visible); // DA-34: yazılan not tanıtımla sorulmadan silinmez
   const writer = useRef(identity);
   useEffect(() => {
     if (writer.current !== identity) onClose();
@@ -54,7 +56,7 @@ export function SessionNoteDialog({ session, identity, onClose, onSaved }: {
 
   return (
     <ScrollableModalCard
-      visible
+      visible={visible}
       onRequestClose={onClose}
       title={t("seans.gecmis.notDuzenle")}
       icon={<Pencil />}

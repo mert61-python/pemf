@@ -76,8 +76,8 @@ it.each([["tr", "Nokta 2 · sol 11,6 · ön 20 cm"], ["en", "Point 2 · left 11.
     expect(kaydet).toHaveBeenCalledWith({ serbest: false, solCm: 11.6, onCm: 20, yukseklikCm: 7.25, notMetni: ad });
   });
 
-it("veterinerde hazır nokta planın adıyla kalır", () => {
+it("veterinerde hazır nokta planın adıyla kalır (aynı adlı ikincisi varsa yerini de yazar: OYZ4 FK1)", () => {
   setProfilBasligi("veterinarian");
-  const u = render(<SensorPosForm hazir={NOKTALAR} onKaydet={async () => null} onVazgec={() => undefined} />);
+  const u = render(<SensorPosForm hazir={NOKTALAR.slice(0, 1)} onKaydet={async () => null} onVazgec={() => undefined} />);
   expect(u.getByTestId("sensor-konumu-hazir-0")).toHaveTextContent("Kedi orta · Tüm Vücut");
 });

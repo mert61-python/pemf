@@ -63,6 +63,7 @@ def _kos(senaryo: str, tmp_path: Path) -> dict:
             _fonksiyon(ham, "async function yedekSorusuGoster(ilk)"),
             # INC-C-17: oturumluk hatırlatma + ilk soru koruması
             next(s for s in ham.splitlines() if s.strip().startswith("let yedekHatirlatmaAcik = false")),
+            next(s for s in ham.splitlines() if s.strip().startswith("const yedekUyarisiBos = ")),
             _fonksiyon(ham, "function yedekHatirlatmaGerekli()"),
             _fonksiyon(ham, "function yedekHatirlatmaKapat(kayit)"),
             _fonksiyon(ham, "function yedekNotuKartaTasi(d)"),

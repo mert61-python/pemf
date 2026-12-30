@@ -111,6 +111,18 @@ it("sürükleme: sığan görsel ortada; yakınlaştırılmış görsel kaydır�
   expect(kaydirma(api)[0].translateX).toBeCloseTo(kenar - 50, 0);
 });
 
+it("tam ekran alanı bir pikselden az oynayınca görsel yeniden ölçülmez; yalnız boyu kısalınca (telefon çubuğu) yeniden sığar", () => {
+  const api = render(<ImageStage sayfalar={YEDI} tavanY={400} />);
+  olc(api);
+  tamEkranAc(api);
+  const olcum = (width: number, height: number) => act(() => { api.getByTestId("gorsel-sahne-tam-alan").props.onLayout({ nativeEvent: { layout: { width, height } } }); });
+  const once = genislik(api);
+  olcum(600.4, 400.4);
+  expect(genislik(api)).toBe(once);
+  olcum(600, 100);
+  expect(genislik(api)).toBeLessThan(once);
+});
+
 it("uzaklaştır bir basamak iner; Android geri tuşu tam ekranı kapatır, sayfa korunur", () => {
   const api = render(<ImageStage sayfalar={YEDI} tavanY={400} />);
   olc(api);

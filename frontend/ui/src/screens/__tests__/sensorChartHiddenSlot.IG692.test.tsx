@@ -109,7 +109,7 @@ async function ekran(slot8: Durum, olcenler: number[] = []) {
 
 /** Çizilen eğrilerin uçlarındaki adlar. */
 const mTEgrileri = (u: ReturnType<typeof render>): string[] =>
-  u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.fontWeight === "600").map((t) => t.props.children[0]);
+  u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.fontFamily === "Inter_600SemiBold").map((t) => t.props.children[0]);
 const mtEkseni = (u: ReturnType<typeof render>) =>
   u.UNSAFE_queryAllByType(SvgText).filter((t) => t.props.textAnchor === "end").map((t) => Number(String(t.props.children).replace(",", ".")));
 const ciplerdeSlot8 = (u: ReturnType<typeof render>) => u.queryAllByLabelText(/Bobin 8/).length;

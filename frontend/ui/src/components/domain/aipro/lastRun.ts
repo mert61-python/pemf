@@ -4,6 +4,8 @@ import type { AiProCoil } from "./CoilRows";
 
 /** Biten AI Pro seansından ekranda kalan: ne sürüldü, ne kadar sürdü. Bilinmeyen değer `null`dır, satırı yazılmaz. */
 export interface AiProRun {
+  /** Seansın hastası ya da örneği; kimin olduğu bilinmiyorsa `null`. */
+  patient: { name: string; species?: string | null } | null;
   target: string;
   confidence: number | null;
   doseMt: number | null;
@@ -22,6 +24,7 @@ export function useLastRun(running: boolean, now: AiProRun): { run: AiProRun | n
   if (running) {
     const before = live.current;
     live.current = {
+      patient: now.patient ?? before?.patient ?? null,
       target: now.target || before?.target || "",
       confidence: now.confidence ?? before?.confidence ?? null,
       doseMt: now.doseMt ?? before?.doseMt ?? null,

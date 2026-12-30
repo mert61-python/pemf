@@ -92,6 +92,7 @@ import { sesFormDataHazirla } from "@/utils/soundLoad";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useAppNav } from "@/context/AppNavContext";
 import { PAGE_START, useBringIntoView, useScrollTo } from "@/context/ScrollToContext";
+import { useBackTarget } from "@/context/SubPageContext";
 import { useTanitimDurumu } from "@/tutorial/tourCard";
 import { useAuth } from "@/context/AuthContext";
 import { useOperator } from "@/context/OperatorContext";
@@ -413,6 +414,10 @@ export function AiHubScreen() {
   // Yukarıdaki etkiden SONRA: seçim ile "seçici kapandı" aynı çizimde gelir, istenen modül o çizimde hâlâ okunabilir olmalı.
   useEffect(() => { oncekiIstenen.current = istenen; }, [istenen]);
 
+  const MODULES = modulTablosu(t).filter((m) => userMode != null && m.modes.includes(userMode));
+  const acik = hasAiHub ? MODULES.find((m) => m.id === aktif) : undefined;
+  useBackTarget(!!acik, () => setAktif(null)); // geri tuşu modülden listeye döner (2.4.5 #21)
+
   // pet_owner → basit ekran; veterinarian/researcher → modüler AI Hub (modüller profile göre filtreli).
   // HASTA KAPISI (2026-08-07): analiz sonucu `ai_analyses`'e hasta adıyla yazılır → hasta
   // seçilmeden analiz, geçmişte SAHİPSİZ kayıt üretir. Üç profilde de kapı var; ev sahibi
@@ -432,10 +437,8 @@ export function AiHubScreen() {
   }
 
   const arastirma = userMode === "researcher";
-  const MODULES = modulTablosu(t).filter((m) => userMode != null && m.modes.includes(userMode));
   const anaModuller = MODULES.filter((m) => !m.gelismis);
   const gelismisModuller = MODULES.filter((m) => m.gelismis);
-  const acik = MODULES.find((m) => m.id === aktif);
 
   const oge = (m: ModulTanimi): ModuleItem<AiModule> => ({
     id: m.id, label: m.label, desc: m.desc, icon: m.icon,

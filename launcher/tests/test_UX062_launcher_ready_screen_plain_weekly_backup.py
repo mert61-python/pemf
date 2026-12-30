@@ -67,6 +67,7 @@ def _yedek_parcalari() -> list[str]:
         "let agNotuGorunur = false; function stopPrefetchPoll() {}",
         # INC-C-17: oturumluk hatırlatma durumu + kutudan karta geçiş (eski kaynakta yok → boş; önce-KIRMIZI davranışta düşer)
         d.varsa_satir(h, "let yedekHatirlatmaAcik = false"),
+        d.varsa_satir(h, "const yedekUyarisiBos = "),
         d.varsa_islev(h, "function yedekHatirlatmaGerekli()"),
         d.varsa_islev(h, "function yedekHatirlatmaKapat(kayit)"),
         d.varsa_islev(h, "function yedekNotuKartaTasi(d)"),
@@ -343,6 +344,33 @@ def test_KRITIK_INC_C17_ilk_kurulum_sorusu_hatirlatma_koluyla_GIZLENMEZ_gec_gele
     assert soru in (out["gecSonra"]["kart"] or ""), (
         f"INC-C-17: geç gelen hatırlatma yanıtı ilk kurulum sorusunu ezdi: {out['gecSonra']}"
     )
+
+
+@_node_gerek
+def test_KRITIK_S245_52_veri_YOKKEN_ayni_diskte_uyarisi_YOK_hafta_YAKILMAZ_veri_gelince_cikar(tmp_path):
+    """2.4.5 #52: hiç başlatılmamış kurulumda «Yedekler şu anda hasta verisiyle AYNI diskte» yazıyordu; ne veri ne yedek vardı. Uyarı veri
+    oluşunca çıkar (haftalık kayıt boşa yazılmaz); seçilmiş hedefe ulaşılamaması ve ilk kurulumun sorusu veriden bağımsızdır."""
+    out = _kos_yedek(
+        """
+  CEVAP.yedek_hedefi_durumu = { yol: null, erisilebilir: false, veri_var: false };
+  await yedekHedefiKontrol(); await bekle(); OUT.bos = gorunur();
+  await yedekSorusuGoster(false); await bekle(); OUT.bosKart = gorunur();
+  await yedekSorusuGoster(true); await bekle(); OUT.ilkSoru = gorunur();
+  yeniOturum(); CEVAP.yedek_hedefi_durumu = { yol: null, erisilebilir: false, veri_var: true };
+  await yedekHedefiKontrol(); await bekle(); OUT.veriVar = gorunur();
+  yeniOturum(); SIMDI += 8 * __GUN__; CEVAP.yedek_hedefi_durumu = { yol: "E:/yedek", erisilebilir: false, veri_var: false };
+  await yedekHedefiKontrol(); await bekle(); OUT.ulasilamiyor = gorunur();
+""",
+        tmp_path,
+        "tr",
+        "s245b",
+    )
+    x = _ui("tr")
+    assert out["bos"] == {"not": None, "kart": None}, f"#52: veri yokken uyarı çıktı: {out['bos']}"
+    assert out["bosKart"] == {"not": None, "kart": None}, f"#52: veri yokken uyarı kartta çıktı: {out['bosKart']}"
+    assert x["backupAsk"] in (out["ilkSoru"]["kart"] or ""), "ilk kurulumun sorusu veriden bağımsız sorulur"
+    assert x["backupSameDisk"] in (out["veriVar"]["not"] or ""), f"veri oluşunca uyarı çıkmalı: {out['veriVar']}"
+    assert "E:/yedek" in (out["ulasilamiyor"]["not"] or ""), out["ulasilamiyor"]
 
 
 @_node_gerek

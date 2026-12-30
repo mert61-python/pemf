@@ -2687,13 +2687,19 @@ fn kaldirma_veri_konumu_ile(ev: &std::path::Path, getenv: impl Fn(&str) -> Optio
     })
 }
 
-/// KP-4 A2c (Y257 a): `yedek_hedefi_durumu_blocking`'in gövdesi — kök ENJEKTE (testte sahte kök; gerçek kurulum / gerçek ortam okunmaz).
-fn yedek_hedefi_durumu_ile(root: &std::path::Path) -> serde_json::Value {
+/// KP-4 A2c (Y257 a): `yedek_hedefi_durumu_blocking`'in gövdesi — ev dizini ve ortam okuyucusu ENJEKTE (gerçek kurulum / ortam okunmaz).
+/// 2.4.5 #52: `veri_var` = hasta dosyası bilinen veri konumlarından birinde duruyor mu (yalnız varlık; dosya açılmaz). Arayüz, korunacak
+/// veri yokken «yedekler aynı diskte» demez.
+fn yedek_hedefi_durumu_ile(ev: &std::path::Path, getenv: impl Fn(&str) -> Option<String>) -> serde_json::Value {
+    let root = install::default_install_root(ev);
+    let (konum, diger) = install::kaldirma_veri_konumu_with(&root, &getenv, ev);
+    let veri_var = std::iter::once(&konum).chain(&diger).any(|d| d.join("patients.db").is_file());
     let secili = install::backup_dir_oku(&root);
     let erisilebilir = secili.as_deref().map(install::dizin_yazilabilir_mi).unwrap_or(false);
     serde_json::json!({
         "yol": secili.map(|p| p.to_string_lossy().into_owned()),
         "erisilebilir": erisilebilir,
+        "veri_var": veri_var,
     })
 }
 
@@ -4927,9 +4933,23 @@ Connection: close
         std::fs::create_dir_all(&veri).unwrap();
         let kok = install::default_install_root(&ev.0);
         std::fs::create_dir_all(&kok).unwrap();
-        assert_eq!(yedek_hedefi_durumu_ile(&kok), serde_json::json!({ "yol": null, "erisilebilir": false }));
+        // 2.4.5 #52: `veri_var` yalnız hasta dosyası diskteyse; boş veri klasörü "veri var" demek değildir
+        let durum = || yedek_hedefi_durumu_ile(&ev.0, |_| None);
+        assert_eq!(durum(), serde_json::json!({ "yol": null, "erisilebilir": false, "veri_var": false }));
+        std::fs::create_dir_all(&konum).unwrap();
+        assert_eq!(durum()["veri_var"], serde_json::json!(false), "boş klasör veri sayıldı");
+        std::fs::write(std::path::Path::new(&konum).join("patients.db"), b"x").unwrap();
+        assert_eq!(durum()["veri_var"], serde_json::json!(true));
+        std::fs::remove_file(std::path::Path::new(&konum).join("patients.db")).unwrap();
+        let eski = ev.0.join("ProgramData").join("PEMF_System").join("PEMF_GUI");
+        std::fs::create_dir_all(&eski).unwrap();
+        std::fs::write(eski.join("patients.db"), b"x").unwrap();
+        install::veri_kokunu_kaydet(&kok, std::path::Path::new(&konum)).unwrap();
+        let ortam = |k: &str| (k == "PROGRAMDATA").then(|| ev.0.join("ProgramData").to_string_lossy().into_owned());
+        assert_eq!(yedek_hedefi_durumu_ile(&ev.0, ortam)["veri_var"], serde_json::json!(true), "öteki konumdaki kayıtlar görülmedi");
+        std::fs::remove_file(install::veri_koku_yolu(&kok)).unwrap();
         install::backup_dir_yaz(&kok, &veri.to_string_lossy()).unwrap();
-        let y = yedek_hedefi_durumu_ile(&kok);
+        let y = durum();
         assert_eq!((y["yol"].as_str(), y["erisilebilir"].as_bool()), (Some(&*veri.to_string_lossy()), Some(true)));
         // INC-C-35 (1)(b): arayüze giden biçim — tür + gerçek yol (klasörler kaldırma penceresi "Ayrıntı"sında)
         let raporlar = ev.0.join("PEMF Vet").join("Raporlar");
@@ -4944,7 +4964,7 @@ Connection: close
         let dosya = ev.0.join("hedef_aslinda_dosya");
         std::fs::write(&dosya, b"x").unwrap();
         install::backup_dir_yaz(&kok, &dosya.to_string_lossy()).unwrap();
-        assert_eq!(yedek_hedefi_durumu_ile(&kok)["erisilebilir"], serde_json::json!(false), "yazılamayan hedef erişilebilir sayıldı");
+        assert_eq!(durum()["erisilebilir"], serde_json::json!(false), "yazılamayan hedef erişilebilir sayıldı");
     }
 
     // ═════════════════════════════════════════════════════════════════════════════════════

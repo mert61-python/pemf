@@ -51,7 +51,7 @@ beforeEach(() => { mockScale = 1; mockMode = "pet_owner"; mounts.mockClear(); })
 it("KRİTİK: yazı boyu uygulama açıkken değişince menü ve düğme yazıları yeniden ölçülür; ekran yeniden kurulmaz", () => {
   mockMode = "veterinarian";
   const u = render(tree());
-  const read = () => [label(u, "menu-gecmis", "Geçmiş"), label(u, "menu-daha-fazla", "Daha Fazla"), u.getByText("Kaydet")];
+  const read = () => [label(u, "menu-patients", "Hastalar"), label(u, "menu-daha-fazla", "Daha Fazla"), u.getByText("Kaydet")];
   const before = read();
   u.rerender(tree());
   read().forEach((n, i) => expect(n === before[i]).toBe(true)); // yazı boyu aynıyken yeniden kurulmaz

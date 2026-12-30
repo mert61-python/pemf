@@ -11,7 +11,9 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.facebook.react.HeadlessJsTaskService
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
 
 /**
  * SEANS İZLEME ÖN PLAN HİZMETİ (DA-30 · BLD-12 · sahip kararı Y771) — isteğe bağlı, varsayılan KAPALI, yalnız seans sürerken.
@@ -20,11 +22,14 @@ import com.facebook.react.jstasks.HeadlessJsTaskConfig
  * yeniden bağlanılmaz, haber gelmez. Etkin bir "headless" görev varken zamanlayıcılar durmaz; ön plan hizmeti sürecin öldürülmesini ve ağın
  * kesilmesini önler. Hizmet bobinlere KOMUT GÖNDERMEZ; bildirimleri uygulamanın kendi JavaScript'i gösterir.
  *
- * BİTİŞ: hizmeti JavaScript bitirir (görevin sözü çözülünce `onHeadlessJsTaskFinish` → `stopSelf`). JavaScript yanıt vermezse son sınır
+ * BİTİŞ: hizmeti JavaScript bitirir ([finish] → `onHeadlessJsTaskFinish` → `stopSelfResult`). JavaScript yanıt vermezse son sınır
  * [BACKSTOP_MS]: görev bitmiş sayılır, uyanık tutma kilidi bırakılır (pil).
  */
 class SessionWatchService : HeadlessJsTaskService() {
   private var watching = false
+  /** Süren görev; uygulamada başka "headless" görev yok. */
+  private var task: Int? = null
+  private var lastStartId = 0
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     // Ön plana alma İLK iş (saha çökmesi 2026-08-29, bkz. DownloadService): `startForegroundService` borcu her yolda kapanır.
@@ -34,11 +39,35 @@ class SessionWatchService : HeadlessJsTaskService() {
     } else {
       startForeground(NOTIFICATION_ID, notification)
     }
+    lastStartId = startId
+    running = this
     if (!watching) {
       watching = true
       startTask(HeadlessJsTaskConfig(TASK_KEY, Arguments.createMap(), BACKSTOP_MS, true))
     }
     return START_NOT_STICKY // süreç ölürse kendiliğinden dirilmez: seansın hâlâ sürdüğü bilinemez
+  }
+
+  override fun onHeadlessJsTaskStart(taskId: Int) {
+    task = taskId
+  }
+
+  /** `super` ÇAĞRILMAZ: onun `stopSelf()`i yoldaki yeni başlatmayı da durdurur, Android `startForeground` gelmedi diye uygulamayı öldürür. */
+  override fun onHeadlessJsTaskFinish(taskId: Int) {
+    if (taskId != task) return
+    task = null
+    watching = false
+    stopSelfResult(lastStartId)
+  }
+
+  override fun onDestroy() {
+    running = null
+    super.onDestroy()
+  }
+
+  private fun finishTask() {
+    val context = reactContext ?: return
+    task?.let { HeadlessJsTaskContext.getInstance(context).finishTask(it) }
   }
 
   private fun buildNotification(intent: Intent?): Notification {
@@ -75,5 +104,13 @@ class SessionWatchService : HeadlessJsTaskService() {
     const val NOTIFICATION_ID = 4128
     const val CHANNEL_ID = "pemf_seans_izleme"
     const val BACKSTOP_MS = 4L * 60L * 60L * 1000L
+
+    /** Ön plana geçmiş hizmet; yalnız arayüz iş parçacığında okunur ve yazılır. */
+    private var running: SessionWatchService? = null
+
+    /** Görev bitti: hizmet ve bildirimi kapanır, uyanık tutma kilidi bırakılır. Hizmet çalışmıyorsa bir şey yapmaz. */
+    fun finish() {
+      UiThreadUtil.runOnUiThread { running?.finishTask() }
+    }
   }
 }

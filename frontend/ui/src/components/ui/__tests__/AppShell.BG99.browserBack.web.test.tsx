@@ -90,6 +90,8 @@ const back = async () => {
   await s.bosalt();
 };
 const wait = (ms: number) => act(async () => { now += ms; jest.advanceTimersByTime(ms); });
+/** Soru, açıldıktan 400 ms sonra yanıt alır (2.4.5). */
+const answer = async (testid: string) => { await wait(400); await s.testIdTikla(testid); };
 /** Art arda geri gidişlerin tamamı biter. */
 const settle = async () => { for (let i = 0; i < 6; i++) await act(async () => { jest.advanceTimersByTime(20); }); };
 const insideApp = () => window.history.state?.id === "uygulama";
@@ -108,7 +110,8 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     await back();
     expect(guarded()).toBe(true);
     expect(dialog()).toBe("Seans sürüyor");
-    await s.testIdTikla("onay-penceresi-vazgec");
+    await answer("onay-penceresi-vazgec");
+    expect(dialog()).toBeNull();
     expect(mockStop).not.toHaveBeenCalled();
     expect(go).not.toHaveBeenCalled();
   });
@@ -119,7 +122,7 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     await back();
     let stoppedFirst = false;
     go.mockImplementation(() => { stoppedFirst = mockStop.mock.calls.length === 1; });
-    await s.testIdTikla("onay-penceresi-onay");
+    await answer("onay-penceresi-onay");
     expect(go).toHaveBeenCalledWith(-2);
     expect(stoppedFirst).toBe(true);
     expect(unloadAsked()).toBe(false);
@@ -134,7 +137,7 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     mockLive = { snapshot: running };
     await draw("dashboard");
     await back();
-    await s.testIdTikla("onay-penceresi-onay");
+    await answer("onay-penceresi-onay");
     await settle();
     expect(insideApp()).toBe(false);
   });
@@ -197,11 +200,10 @@ describe("BG99 — telefon tarayıcısında geri tuşu", () => {
     await back();
     expect(navigate).not.toHaveBeenCalled();
     expect(dialog()).toBe("Açık bir form var");
-    await s.testIdTikla("onay-penceresi-vazgec");
-    expect(navigate).not.toHaveBeenCalled();
+    await answer("onay-penceresi-vazgec");
+    expect([dialog(), navigate.mock.calls.length]).toEqual([null, 0]);
     await back();
-    await wait(400); // öncekinin hemen ardından açılan pencere o süre basış almaz (H4T4)
-    await s.testIdTikla("onay-penceresi-onay");
+    await answer("onay-penceresi-onay");
     expect(navigate).toHaveBeenCalledWith("dashboard");
   });
 

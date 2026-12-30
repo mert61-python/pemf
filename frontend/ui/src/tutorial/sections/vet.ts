@@ -12,6 +12,7 @@ import i18n from "@/i18n";
 import { bolumKaydet } from "@/tutorial/registry";
 import type { Adim, Bolum, Hedef } from "@/tutorial/engine";
 import { ORNEK_GECMIS_KIMLIGI, ORNEK_HASTA_KIMLIGI, tanitimDeposu, type TanitimDurumu } from "@/tutorial/tourCard";
+import { GECMIS_MENUDE } from "@/tutorial/sections/historyMenu";
 import { backendBuMakinede } from "@/services/backendPlace";
 import { expoBildirimModulu } from "@/services/noticeBridge";
 
@@ -56,7 +57,7 @@ const V1: Bolum = {
     { id: "v1.a6", ekran: "control", hedef: "kontrol-acil-durdur-tum", metin: () => i18n.t("ogreticiVeteriner.v1.a6"), beklenen: "anladim" },
     durdurma("v1.a7", "control", "kontrol-seans-karti", () => i18n.t("ogreticiVeteriner.v1.a7")),
     { id: "v1.a8", ekran: "control", acan: "v1.a7", hedef: "kontrol-gozlem-satiri", metin: () => i18n.t("ogreticiVeteriner.v1.a8"), beklenen: "ileri" },
-    { id: "v1.a9", ekran: null, hedef: "menu-gecmis", metin: () => i18n.t("ogreticiVeteriner.v1.a9"), beklenen: "ileri" },
+    { id: "v1.a9", ekran: null, hedef: GECMIS_MENUDE, metin: () => i18n.t("ogreticiVeteriner.v1.a9"), beklenen: "ileri" },
   ],
 };
 
@@ -229,7 +230,9 @@ const VT4: Bolum = {
   ekranlar: ["gecmis"],
   hazirla: (a) => a.gecmisEkle(),
   adimlar: [
-    { id: "vt4.a1", ekran: "dashboard", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiVeteriner.vt4.a1"), beklenen: "hedef" },
+    { id: "vt4.a1", ekran: "dashboard", hedef: "menu-daha-fazla", metin: () => i18n.t("ogreticiVeteriner.vt4.a1"), beklenen: "hedef" },
+    // Olduğu yerde: uygulamada menü balonu örter, kullanıcı Geçmiş'e dokunup [İleri]'ye basınca Ana Ekran'a geri götürülmez.
+    { id: "vt4.a1g", ekran: null, acan: "vt4.a1", hedef: "menu-gecmis", metin: () => i18n.t("ogreticiVeteriner.vt4.a1g"), beklenen: "hedef" },
     { id: "vt4.a2", ekran: "gecmis", hedef: SEANS_SATIRI, metin: () => i18n.t("ogreticiVeteriner.vt4.a2"), beklenen: "hedef" },
     {
       id: "vt4.a3", ekran: "gecmis", acan: "vt4.a2", hedef: KAPAT, goster: [SEANS_AYRINTISI],

@@ -45,7 +45,7 @@
     "a1": "During an experiment the card stays on top: sample, remaining time, stop.",
     "a2": "If something goes wrong, EMERGENCY STOP stops all coils at once. Do not press it now.",
     "a3": "You can stop the experiment from here too. Try it now.",
-    "a4": "AI Pro experiments are started on the computer; see the result here in History. End of this part!",
+    "a4": "AI Pro experiments are started on the computer; the result is in History (or under More). End of this part!",
     "baslik": "Watching an experiment remotely"
   }
 }

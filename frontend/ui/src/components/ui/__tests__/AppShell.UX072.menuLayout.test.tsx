@@ -3,7 +3,8 @@
  * UX-072 (+109 / +111; Y562 karar 1 — taslak `ZINCIR\ux\taslak\ux3\png\ana-{V,A,S}-ideal-1*`) KAPI — menü 10 → 6 + "Daha fazla".
  *  - Veteriner kenar çubuğu / ray: Ana Ekran · Seans · Hastalar · Yapay zekâ · Geçmiş · Ayarlar, seyrek ekranlar (Sensörler · Raporlar · Simülasyon;
  *    AI Geçmişi B4'ten beri Geçmiş'in sekmesi) "Daha fazla" ALTINDA (kapalı; etkin ekran içindeyse açık). Araştırma: Deney (AI Pro) · Örnekler · Analizler (rayda "Deney").
- *  - Telefon alt menüsü (UX-111): Ana Ekran · Seans · Hastalar · Geçmiş + "Daha Fazla" (Yapay zekâ · Ayarlar · seyrekler · Çıkış).
+ *  - Telefon alt menüsü (UX-111; Y806, sahip 30-12): Ana Ekran · Seans · Hastalar · Yapay zekâ + "Daha Fazla" (Geçmiş · Ayarlar · seyrekler · Çıkış).
+ *    Araştırmada 4. yer «Analizler». Yan çevrik telefonun alçak rayı aynı sırayı izler.
  *  - Ev sahibi (UX-109): Kedim · Hayvanlarım · Geçmiş · Ayarlar — "Daha Fazla" YOK, başlıktaki Ayarlar dişlisi YOK; cihaz / seans ekranı menüde HİÇ yok.
  * GERÇEK AppShell + GERÇEK i18n kataloğu + GERÇEK `config/access`; sahte olan yalnız bağlamlar ve kabuk süsleri.
  */
@@ -22,11 +23,12 @@ jest.mock("expo-blur", () => ({ BlurView: () => null }));
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 let mockKabuk: "bottom" | "rail" | "sidebar" = "sidebar";
+let mockAlcak = false;
 jest.mock("@/hooks/useResponsive", () => ({
   useResponsive: () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const m = require("@/hooks/__tests__/responsiveMock");
-    return mockKabuk === "sidebar" ? m.sahteMasaustu() : mockKabuk === "rail" ? m.sahteRay() : m.sahteTelefon();
+    return mockKabuk === "sidebar" ? m.sahteMasaustu() : mockKabuk === "rail" ? m.sahteRay(mockAlcak ? { width: 824, height: 384, isShort: true, isLandscapePhone: true } : undefined) : m.sahteTelefon();
   },
 }));
 jest.mock("@/context/LiveDataContext", () => ({
@@ -67,6 +69,7 @@ const ad = (u: U, rota: string) => {
 
 beforeEach(() => {
   mockKabuk = "sidebar";
+  mockAlcak = false;
   mockMod = "veterinarian";
 });
 
@@ -129,18 +132,31 @@ describe("UX-072 — kenar çubuğu: 6 ana öğe + 'Daha fazla'", () => {
 });
 
 describe("UX-111 / UX-109 — telefon alt menüsü", () => {
-  it("KRİTİK: veteriner — alt menü Ana Ekran · Seans · Hastalar · Geçmiş + Daha Fazla; çekmecede Yapay zekâ · Ayarlar · seyrekler · Çıkış", () => {
+  it.each([["veterinarian", "Yapay zekâ"], ["researcher", "Analizler"]] as const)("KRİTİK (Y806): %s — alt menünün 4. yeri «%s»; Geçmiş «Daha Fazla» çekmecesinin başında", (mod, aiAdi) => {
     mockKabuk = "bottom";
+    mockMod = mod;
     const git = jest.fn();
     const u = ciz("dashboard", git);
-    expect(menuSirasi(u)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-gecmis", "menu-daha-fazla"]);
+    expect(menuSirasi(u)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-daha-fazla"]);
+    expect(ad(u, "ai")).toBe(aiAdi);
     fireEvent.press(u.getByTestId("menu-daha-fazla"));
     expect(menuSirasi(u)).toEqual([
-      "menu-dashboard", "menu-control", "menu-patients", "menu-gecmis", "menu-daha-fazla",
-      "menu-ai", "menu-settings", "menu-sensors", "menu-kpi", "menu-simulator", "menu-cikis",
+      "menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-daha-fazla",
+      "menu-gecmis", "menu-settings", "menu-sensors", "menu-kpi", "menu-simulator", "menu-cikis",
     ]);
+    fireEvent.press(u.getByTestId("menu-gecmis"));
+    expect(git).toHaveBeenCalledWith("gecmis");
     fireEvent.press(u.getByTestId("menu-ai"));
-    expect(git).toHaveBeenCalledWith("ai");
+    expect(git).toHaveBeenLastCalledWith("ai");
+  });
+
+  it("KRİTİK (Y806): yan çevrik telefonun alçak rayı da aynı dört öğeyle başlar; Geçmiş açılır grupta", () => {
+    mockKabuk = "rail";
+    mockAlcak = true;
+    const u = ciz();
+    expect(menuSirasi(u)).toEqual(["menu-dashboard", "menu-control", "menu-patients", "menu-ai", "menu-daha-fazla"]);
+    fireEvent.press(u.getByTestId("menu-daha-fazla"));
+    expect(menuSirasi(u).slice(5)).toEqual(["menu-gecmis", "menu-settings", "menu-sensors", "menu-kpi", "menu-simulator", "menu-cikis"]);
   });
 
   it("KRİTİK: ev sahibi — alt menü Kedim · Hayvanlarım · Geçmiş · Ayarlar, 'Daha Fazla' YOK, başlıkta Ayarlar dişlisi YOK, çıkış profil menüsünde", () => {

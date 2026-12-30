@@ -154,7 +154,7 @@
    "aciklama": "ortak bileşenler + kabuk (AppShell, bildirim, toast, hata sınırı, sayfa başlıkları, tema)",
    "durum": "tamam",
    "metin": 111,
-   "dosyaSayisi": 81
+   "dosyaSayisi": 84
   },
   {
    "ad": "arayuz-02-giris-hesap",
@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 155
+   "dosyaSayisi": 159
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -1036,6 +1036,39 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/components/ui/TapGuardLayer.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
+  },
+  "frontend/ui/src/components/ui/ownStops.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
+  },
+  "frontend/ui/src/components/ui/ExampleInput.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
   },
   "frontend/ui/src/components/ui/ScrollableModalCard.tsx": {
    "yuzey": "arayuz",
@@ -8997,6 +9030,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useRetryOnReconnect.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #37 — metin yok"
+  },
   "frontend/ui/src/hooks/useTapGuard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9356,6 +9400,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-71 (1) açık form işareti (istem 136A G8.4) — metin yok"
+  },
+  "frontend/ui/src/tutorial/sections/historyMenu.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #61 — metin yalnız t(ogreticiVeteriner.*)"
   },
   "frontend/ui/src/tutorial/sections/research.ts": {
    "yuzey": "arayuz",
@@ -23457,6 +23512,28 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/utils/openError.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #58 — metin yok"
+  },
+  "frontend/ui/src/utils/notificationGroups.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #58 — metin yok"
   },
   "frontend/ui/src/utils/leadingSymbol.ts": {
    "yuzey": "arayuz",

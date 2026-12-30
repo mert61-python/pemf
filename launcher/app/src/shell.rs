@@ -1383,7 +1383,7 @@ fn kaldirma_veri_konumu_blocking() -> serde_json::Value {
 }
 
 fn yedek_hedefi_durumu_blocking() -> serde_json::Value {
-    yedek_hedefi_durumu_ile(&install::default_install_root(&home_dir()))
+    yedek_hedefi_durumu_ile(&home_dir(), |k| std::env::var(k).ok())
 }
 
 fn depolama_ozeti_blocking(manifest_raw: Option<String>) -> serde_json::Value {

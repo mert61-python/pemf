@@ -30,6 +30,19 @@ it.each([
   expect(gorunen(4)).toEqual(beklenen);
 });
 
+it("KRİTİK (2.4.5 #58): nedeni ortadan kalkan uyarı «Çözüldü» diye yazar ve öne geçmez; metni değişmez", () => {
+  const error = { id: 9, message: "Bobinler durmamış olabilir. Gücü kesin.", level: "error", timestamp: "2026-12-30T10:00:00" };
+  mockListe = [error];
+  const u = render(<NotificationCenter compact maxVisible={4} />);
+  expect(u.queryByText("Bobinler durmamış olabilir. Gücü kesin.")).toBeTruthy();
+  mockListe = [{ ...error, cozuldu: true }];
+  u.rerender(<NotificationCenter compact maxVisible={4} />);
+  expect(u.queryByText("Çözüldü · Bobinler durmamış olabilir. Gücü kesin.")).toBeTruthy();
+  mockListe = [...liste("iiiii"), { ...error, cozuldu: true }];
+  u.rerender(<NotificationCenter compact maxVisible={4} />);
+  expect(u.queryAllByText(/durmamış/).length).toBe(0);
+});
+
 it("KRİTİK SIRA: ekran açıkken hatanın ardından 4 bilgi gelince hata yerinde kalır; okununca yerini yeniye bırakır", () => {
   mockListe = liste("E");
   const u = render(<NotificationCenter compact maxVisible={4} />);

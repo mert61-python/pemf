@@ -29,7 +29,8 @@ jest.mock("@/services/apiClient", () => ({
   AI_TIMEOUT_MS: 120000,
 }));
 jest.mock("@/services/config", () => ({ serviceConfig: { apiBaseUrl: "http://127.0.0.1:9/api" }, getClientInstanceId: jest.fn(async () => "web-id") }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }) }));
+let mockSnapshot: Record<string, unknown> | null = null;
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: mockSnapshot, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }) }));
 jest.mock("@/hooks/useSessionClock", () => ({ useSessionClock: () => mockClock }));
 jest.mock("@/components/domain/RunCondition", () => ({ ...jest.requireActual("@/components/domain/RunCondition"), kabinKamerasiKullanilir: () => mockCabinCamera }));
 jest.mock("@/components/domain/CabinCameraCard", () => {
@@ -61,7 +62,7 @@ let pencere: jest.SpyInstance;
 beforeEach(() => {
   jest.useFakeTimers();
   pencere = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 1440, height: 900, scale: 1, fontScale: 1 });
-  [mockStatus, mockVision, mockClock, mockCabinCamera] = [{ ...IDLE }, undefined, null, true];
+  [mockStatus, mockVision, mockClock, mockCabinCamera, mockSnapshot] = [{ ...IDLE }, undefined, null, true, null];
 });
 afterEach(() => {
   pencere.mockRestore();
@@ -89,7 +90,7 @@ it("KRİTİK: onaylanan seans bitince özet onaylanan hedefi ve dozu, son güven
   await seconds(4);
   expect(screen.queryByTestId("ai-pro-son-seans")).toBeNull();
   await finish();
-  for (const metin of ["Kuyu C6", "%93", "0,60", "1,2", "-2", "61,5", "01:05"]) expect(summary()).toContain(metin);
+  for (const metin of ["Örnek Örnek-1", "Kuyu C6", "%93", "0,60", "1,2", "-2", "61,5", "01:05"]) expect(summary()).toContain(metin);
   expect(summary()).not.toContain("Kuyu A1");
   expect(screen.queryByTestId("ai-pro-bobin-satirlari")).toBeNull();
   await press("ai-pro-bobin-ayrintisi-ac");
@@ -117,6 +118,52 @@ it.each([["ekranın saati 16 sn", { elapsedSec: 16, remainingSec: 1184 }, "00:16
     expect(sure()).toBe(once);
   });
 
+it("KRİTİK GEÇ GELEN VERİ (2.4.5 #17): özet seansın hastasını ve türünü yazar; ad sonradan gelir, seans bitince silinse de kalır, burada seçili olana dönmez", async () => {
+  await open();
+  await choosePetri();
+  mockStatus = { ...IDLE, active: true, targetLabel: "Kuyu C6" };
+  await seconds(4);
+  mockSnapshot = { activeTreatment: { isActive: true }, patient: { name: "Pamuk", species: "cat" } };
+  await seconds(4);
+  mockSnapshot = { activeTreatment: { isActive: false }, patient: { name: "Başka", species: "dog" } };
+  await act(async () => { screen.rerender(panel()); }); // canlı kayıt, seansın bittiği öğrenilmeden önce boşalır
+  await finish();
+  expect(summary()).toContain("Örnek Pamuk · Kedi");
+  expect(summary()).not.toMatch(/Başka|Örnek-1/);
+});
+
+it("kedi seansının özetinde satırın adı «Hasta»dır (2.4.5 #17)", async () => {
+  render(<AiProPanel patientName="Pamuk" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
+  await act(async () => {});
+  mockStatus = { active: true, localized: true, model: "kedi", targetLabel: "Böbrek" };
+  mockSnapshot = { activeTreatment: { isActive: true }, patient: { name: "Pamuk", species: "cat" } };
+  await seconds(4);
+  mockStatus = { active: false, localized: false, model: "kedi" };
+  await seconds(4);
+  expect(summary()).toContain("Hasta Pamuk · Kedi");
+});
+
+it("adı boş kayıtlı hastayla (2.4.5 #17): özet hasta satırı çizmez, seansın öteki bilgileri kalır", async () => {
+  const nav = require("@/context/AppNavContext");
+  const real = nav.useAppNav;
+  const spy = jest.spyOn(nav, "useAppNav").mockImplementation(() => ({ ...real(), selectedPatient: { id: "7", name: "", species: "cat" } }));
+  try {
+    await open();
+    await choosePetri();
+    await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+    mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
+    await seconds(4);
+    await press("ai-onay-onayla");
+    mockStatus = { ...IDLE, active: true, localized: true, targetLabel: "Kuyu A1" };
+    await seconds(4);
+    await finish();
+    expect(summary()).toContain("Kuyu C6");
+    expect(summary()).not.toMatch(/Örnek|Hasta|Kedi/);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 it("başka cihazın başlattığı seans hiç ölçü vermeden biterse boş satır çizilmez; bozuk süre kutusu orada da söylenir", async () => {
   await open();
   await choosePetri();
@@ -125,7 +172,7 @@ it("başka cihazın başlattığı seans hiç ölçü vermeden biterse boş sat�
   await seconds(4);
   await finish();
   const kart = screen.getByTestId("ai-pro-son-seans");
-  expect(summary()).not.toMatch(/Güven|Doz|Konum|Süre\b(?! en az)/);
+  expect(summary()).not.toMatch(/Güven|Doz|Konum|Örnek|Süre\b(?! en az)/);
   expect(within(kart).queryByTestId("ai-pro-bobin-ayrintisi-ac")).toBeNull();
   expect(within(kart).queryAllByText("Süre en az 1 dakika olmalı ve tam sayı yazılmalı.")).toHaveLength(1);
 });

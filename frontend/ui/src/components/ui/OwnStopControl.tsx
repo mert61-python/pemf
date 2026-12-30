@@ -18,6 +18,7 @@
  * Kontrol de bu yüzden iki düğmesine `hedef` verir (UX-023 · INC-G1-1; dik telefonda kaydırılmış durum kapısı ControlScreen.UX023.estopOnRail).
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { registerOwnStop } from "@/components/ui/ownStops";
 import { dugmeAlandaMi, type Olculebilir } from "@/utils/visibleArea";
 
 /** Kabuğun kaydırma alanı + altını örten bant (telefonda alt menü). */
@@ -88,5 +89,6 @@ export function KendiDurdurmaIsareti({ hedef }: { hedef?: React.RefObject<unknow
     return kabuk.abone(olc);
   }, [hedef, kabuk]);
   useEffect(() => (kabuk && gorunur ? kabuk.kaydet() : undefined), [kabuk, gorunur]);
+  useEffect(() => (hedef ? registerOwnStop(hedef) : undefined), [hedef]);
   return null;
 }

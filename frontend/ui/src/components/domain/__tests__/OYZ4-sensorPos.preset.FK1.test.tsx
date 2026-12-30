@@ -23,6 +23,7 @@ jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: 
 import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
+import { textOf } from "@/components/ui/__tests__/textOf";
 
 const depo = { setItem: async () => undefined };
 const HAZIR = [
@@ -71,6 +72,18 @@ it("KRİTİK hazır noktalar SIRAYLA çizilir; dokununca alanlar + not dolar, ka
     null,
     expect.anything(),
   );
+});
+
+it("KRİTİK (2.4.5 #7): adı aynı iki nokta yeriyle ayrılır, adı tek olan kısa kalır; not yalnız adı taşır", async () => {
+  const ayniAdli = (sol_cm: number) => ({ ad: { tr: "Kedi orta · Tüm Vücut", en: "Cat orta · Whole body" }, sol_cm, on_cm: 20, yukseklik_cm: 7.25 });
+  const u = await formAc([ayniAdli(28.2), HAZIR[1], ayniAdli(13.3)]);
+  expect([0, 1, 2].map((i) => textOf(u.getByTestId(`sensor-konumu-hazir-${i}`)))).toEqual([
+    "Kedi orta · Tüm Vücut · sol 28,2 cm · ön 20 cm · yükseklik 7,25 cm",
+    "Kedi p1 · mesane",
+    "Kedi orta · Tüm Vücut · sol 13,3 cm · ön 20 cm · yükseklik 7,25 cm",
+  ]);
+  fireEvent.press(u.getByTestId("sensor-konumu-hazir-2"));
+  expect([u.getByTestId("sensor-konumu-sol").props.value, u.getByTestId("sensor-konumu-not").props.value]).toEqual(["13,3", "Kedi orta · Tüm Vücut"]);
 });
 
 it("KRİTİK EN: nokta adı İngilizce, ondalık nokta", async () => {

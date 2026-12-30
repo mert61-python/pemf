@@ -99,6 +99,8 @@ describe("web — uygulama içi pencere", () => {
     tanitimDeposu.kapat("kullanici");
     let sonuc!: Promise<string>;
     await act(async () => void (sonuc = tumunuSil()));
+    const now = Date.now();
+    jest.spyOn(Date, "now").mockImplementation(() => now + 400); // soru, açıldıktan 400 ms sonra yanıt alır (2.4.5)
     await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
     await expect(sonuc).resolves.toBe("gönderildi");
     expect(silme()).toHaveLength(1);

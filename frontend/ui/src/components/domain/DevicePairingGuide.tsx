@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
+import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { PairingQrScanner } from "@/components/domain/PairingQrScanner";
 import { Notice } from "@/components/ui/Notice";
 import { TextField } from "@/components/ui/TextField";
@@ -19,7 +20,6 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
-import { useMarkOnClose } from "@/hooks/useTapGuard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_shell_inner_scroll_gate`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
@@ -72,7 +72,7 @@ export function DevicePairingGuide({
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0);
-  useMarkOnClose(visible);
+  const closing = useClosingWindow(visible);
   // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
   // klavyenin altındadır (sayfa klavyenin üstünde biter).
   const insets = useSafeAreaInsets();
@@ -207,102 +207,104 @@ export function DevicePairingGuide({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={() => (scanning ? setScanning(false) : onClose())}>
-      <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
-        <View style={[s.sheet, { paddingBottom: bottomSpace }]}>
-          <View style={s.header}>
-            <Text style={s.title} accessibilityRole="header">{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
-            <CloseButton onPress={onClose} />
-          </View>
+    <Modal visible={visible || closing} transparent animationType="slide" onRequestClose={() => (scanning ? setScanning(false) : onClose())}>
+      <TapGuardLayer closing={closing}>
+        <KeyboardAvoidingView style={s.backdrop} behavior={KAV_BEHAVIOR_PENCERE} testID="eslesme-rehberi-klavye">
+          <View style={[s.sheet, { paddingBottom: bottomSpace }]}>
+            <View style={s.header}>
+              <Text style={s.title} accessibilityRole="header">{changing ? t("ayarlar.eslestirmeRehberi.baskaCihaz") : t("ayarlar.eslestirmeRehberi.baslik")}</Text>
+              <CloseButton onPress={onClose} />
+            </View>
 
-          <ScrollView
-            ref={kaydirRef}
-            contentContainerStyle={s.body}
-            keyboardShouldPersistTaps="handled"
-            onLayout={kaydiriciYerlesti}
-            testID="eslesme-rehberi-kaydirici"
-          >
-            <Text style={s.lead} testID="eslesme-rehberi-giris">
-              {eslesmemis ? (
-                t("ayarlar.eslestirmeRehberi.eslesmemis")
-              ) : changing ? (
-                t("ayarlar.eslestirmeRehberi.baskaCihazGiris")
-              ) : hazirlaniyor ? (
-                t("ayarlar.eslestirmeRehberi.hazirlaniyor")
-              ) : (
-                <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={s.bold} /> }} />
+            <ScrollView
+              ref={kaydirRef}
+              contentContainerStyle={s.body}
+              keyboardShouldPersistTaps="handled"
+              onLayout={kaydiriciYerlesti}
+              testID="eslesme-rehberi-kaydirici"
+            >
+              <Text style={s.lead} testID="eslesme-rehberi-giris">
+                {eslesmemis ? (
+                  t("ayarlar.eslestirmeRehberi.eslesmemis")
+                ) : changing ? (
+                  t("ayarlar.eslestirmeRehberi.baskaCihazGiris")
+                ) : hazirlaniyor ? (
+                  t("ayarlar.eslestirmeRehberi.hazirlaniyor")
+                ) : (
+                  <Trans i18nKey="ayarlar.eslestirmeRehberi.bulunamadi" components={{ kalin: <Text style={s.bold} /> }} />
+                )}
+              </Text>
+
+              {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/netDiag). Tanı
+                  "bilinmiyor" ise hiçbir şey gösterilmez: yanlış teşhis, teşhissizlikten kötüdür. */}
+              {taniKutusu && <Notice tone="warn" title={taniKutusu.baslik} text={taniKutusu.metin} testID="tani-kutusu" />}
+
+              {/* ⚠️ İKİ YOL DA BURADA. Şerit artık kullanıcının hangi durumda olduğunu TAHMİN
+                  ETMİYOR (ilk tasarım "daha önce eşleşilmiş mi" diye bakıyordu ve o sinyal
+                  yanlıştı — bkz. AppShell notu). Aynı ağdaki geçici kopma için "yeniden dene",
+                  farklı ağ için kod girişi; kullanıcı hangisinin geçerli olduğunu kendisi bilir. */}
+              {!eslesmemis && !changing && (
+                <>
+                  <View style={s.group} testID="eslesme-rehberi-ayni-wifi">
+                    <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
+                    <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.gecici")}</Text>
+                    <Button
+                      label={t("ayarlar.eslestirmeRehberi.yenidenDene")}
+                      variant="secondary"
+                      size="lg"
+                      block
+                      onPress={() => {
+                        reconnect();
+                        onClose();
+                      }}
+                      icon={<RefreshCw />}
+                    />
+                  </View>
+                  <Divider text={t("ayarlar.eslestirmeRehberi.farkliAg")} testID="eslesme-rehberi-ayirac" />
+                </>
               )}
-            </Text>
 
-            {/* SEBEP KUTUSU — yalnız KANIT varken çıkar (bkz. services/netDiag). Tanı
-                "bilinmiyor" ise hiçbir şey gösterilmez: yanlış teşhis, teşhissizlikten kötüdür. */}
-            {taniKutusu && <Notice tone="warn" title={taniKutusu.baslik} text={taniKutusu.metin} testID="tani-kutusu" />}
-
-            {/* ⚠️ İKİ YOL DA BURADA. Şerit artık kullanıcının hangi durumda olduğunu TAHMİN
-                ETMİYOR (ilk tasarım "daha önce eşleşilmiş mi" diye bakıyordu ve o sinyal
-                yanlıştı — bkz. AppShell notu). Aynı ağdaki geçici kopma için "yeniden dene",
-                farklı ağ için kod girişi; kullanıcı hangisinin geçerli olduğunu kendisi bilir. */}
-            {!eslesmemis && !changing && (
-              <>
-                <View style={s.group} testID="eslesme-rehberi-ayni-wifi">
-                  <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ayniWifi")}</Text>
-                  <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.gecici")}</Text>
-                  <Button
-                    label={t("ayarlar.eslestirmeRehberi.yenidenDene")}
-                    variant="secondary"
-                    size="lg"
-                    block
-                    onPress={() => {
-                      reconnect();
-                      onClose();
+              <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ekranAciklama")}</Text>
+              {/* Karekodu yalnız telefon uygulaması okur; tarayıcıda yalnız kod kutusu durur. */}
+              {Platform.OS === "web" ? null : (
+                <>
+                  <PairingQrScanner open={scanning} onOpenChange={setScanning} disabled={baglaniyor}
+                    onCode={(code) => { setKod(code); void bagla(code); }} />
+                  <Divider text={t("ayarlar.eslestirmeRehberi.yaDaElle")} />
+                </>
+              )}
+              {/* SHP-5: düğme kod kutusunun yanında / hemen altında (klavye itince kutuyla birlikte kalkar; ipucu sonra). */}
+              <View style={s.connect}>
+                <View style={s.field}>
+                  <TextField
+                    label={t("ayarlar.eslestirmeRehberi.kodGirin")}
+                    value={kod}
+                    onChangeText={(v) => setKod(v.toUpperCase())}
+                    placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    maxLength={64}
+                    accessibilityLabel={t("ayarlar.eslestirme.kod")}
+                    onSubmitEditing={() => void bagla()}
+                    returnKeyType="go"
+                    onFocus={() => {
+                      kodOdakta.current = true;
+                      sonaKaydir();
                     }}
-                    icon={<RefreshCw />}
+                    onBlur={() => {
+                      kodOdakta.current = false;
+                    }}
+                    testID="eslesme-rehberi-kod"
                   />
                 </View>
-                <Divider text={t("ayarlar.eslestirmeRehberi.farkliAg")} testID="eslesme-rehberi-ayirac" />
-              </>
-            )}
-
-            <Text style={s.step}>{t("ayarlar.eslestirmeRehberi.ekranAciklama")}</Text>
-            {/* Karekodu yalnız telefon uygulaması okur; tarayıcıda yalnız kod kutusu durur. */}
-            {Platform.OS === "web" ? null : (
-              <>
-                <PairingQrScanner open={scanning} onOpenChange={setScanning} disabled={baglaniyor}
-                  onCode={(code) => { setKod(code); void bagla(code); }} />
-                <Divider text={t("ayarlar.eslestirmeRehberi.yaDaElle")} />
-              </>
-            )}
-            {/* SHP-5: düğme kod kutusunun yanında / hemen altında (klavye itince kutuyla birlikte kalkar; ipucu sonra). */}
-            <View style={s.connect}>
-              <View style={s.field}>
-                <TextField
-                  label={t("ayarlar.eslestirmeRehberi.kodGirin")}
-                  value={kod}
-                  onChangeText={(v) => setKod(v.toUpperCase())}
-                  placeholder={t("ayarlar.eslestirmeRehberi.kodOrnek")}
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  maxLength={64}
-                  accessibilityLabel={t("ayarlar.eslestirme.kod")}
-                  onSubmitEditing={() => void bagla()}
-                  returnKeyType="go"
-                  onFocus={() => {
-                    kodOdakta.current = true;
-                    sonaKaydir();
-                  }}
-                  onBlur={() => {
-                    kodOdakta.current = false;
-                  }}
-                  testID="eslesme-rehberi-kod"
-                />
+                <Button label={t("ayarlar.eslestirme.baglan")} onPress={() => void bagla()} loading={baglaniyor} disabled={!kod.trim()} />
               </View>
-              <Button label={t("ayarlar.eslestirme.baglan")} onPress={() => void bagla()} loading={baglaniyor} disabled={!kod.trim()} />
-            </View>
-            <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.ayniWifiKodGerekmez")}</Text>
-            {eslesmemis ? null : <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}</Text>}
-          </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
+              <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.ayniWifiKodGerekmez")}</Text>
+              {eslesmemis ? null : <Text style={s.note}>{t("ayarlar.eslestirmeRehberi.kimlikIpucu", { max: KOD_MAX_UZUNLUK })}</Text>}
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </TapGuardLayer>
       {/* DA-35: bu pencere sürüşte KAPANMAZ — bağlantı sürüş sırasında koptuğunda cihaza dönüş yolu burasıdır; durdurması kendi içinde. */}
       <ModalToast />
       <ModalEmergencyStop onHeight={setDurdurmaYeri} />
