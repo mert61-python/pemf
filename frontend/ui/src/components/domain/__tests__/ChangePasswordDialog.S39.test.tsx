@@ -9,6 +9,7 @@ jest.mock("@/components/ui/ToastProvider", () => ({ useToast: () => ({ showToast
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
 jest.mock("@/components/ui/ModalToast", () => ({ ModalToast: () => null }));
 
+import { Modal } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import i18n from "i18next";
 import "@/i18n";
@@ -25,6 +26,8 @@ const type = (name: "current" | "next" | "repeat", v: string) => fireEvent.chang
 const fill = (current = "Eski1234", next = "Yeni1234", repeat = next) => { type("current", current); type("next", next); type("repeat", repeat); };
 const press = (id: string) => fireEvent.press(screen.getByTestId(id));
 const submit = () => act(async () => { press("sifre-kaydet"); });
+/** Android geri tuşu / Esc. */
+const backKey = () => act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -96,11 +99,13 @@ it("istek sürerken: klavyenin 'Git' tuşu ikinci istek göndermez, pencere kapa
   await act(async () => { submitEditing(); });
   expect(mockChange).toHaveBeenCalledTimes(1);
   await press("sifre-vazgec");
-  await act(async () => { screen.getByTestId("sifre-penceresi", { includeHiddenElements: true }); });
+  await backKey();
   expect(onClose).not.toHaveBeenCalled();
   await act(async () => { finish({ ok: false }); });
   await press("sifre-vazgec");
   expect(onClose).toHaveBeenCalledTimes(1);
+  await backKey();
+  expect(onClose).toHaveBeenCalledTimes(2);
 });
 
 it("mevcut şifre yanlış: hata o kutunun altında, yazılanlar durur, yeniden denenir", async () => {

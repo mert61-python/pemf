@@ -45,8 +45,8 @@ export default function DeleteAccountForm({ email, onDeleted }: { email: string;
     if (r.deleted) return onDeleted()
     sending.current = false
     setBusy(false)
-    if (r.onPassword) setPasswordError(r.error ?? '')
-    else setFailure(r.error ?? '')
+    if (r.onPassword) setPasswordError(r.error)
+    else setFailure(r.error)
   }
 
   if (!open) {

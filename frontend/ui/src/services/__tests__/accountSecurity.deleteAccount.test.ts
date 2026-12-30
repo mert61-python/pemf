@@ -26,7 +26,7 @@ import i18n from "i18next";
 import { AuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import "@/i18n";
 import { FIRMA } from "@/config/company";
-import { changePassword, deleteAccount, readDeletionInfo } from "@/services/accountSecurity";
+import { changePassword, deleteAccount, deletionStateText, readDeletionInfo } from "@/services/accountSecurity";
 
 type FakeClient = { rpc: jest.Mock; auth: Record<string, jest.Mock> };
 const lib = jest.requireMock("@supabase/supabase-js") as { __made: FakeClient[]; __next: { signIn: jest.Mock; rpc: jest.Mock } };
@@ -49,6 +49,15 @@ beforeEach(() => {
   rpc.mockReset().mockResolvedValue(answer({ status: "deleted" }));
   mayProceed.mockReset().mockResolvedValue(true);
   mockForget.mockClear();
+});
+
+it.each([
+  ["unavailable", "hesap.sil.hata.yapilamiyor"],
+  ["subscription", "hesap.sil.hata.abonelik"],
+  ["debt", "hesap.sil.hata.borc"],
+  ["offline", "hesap.sil.hata.internet"],
+] as const)("silinemiyorsa (%s) nedeni kendi metniyle yazar", (state, key) => {
+  expect(deletionStateText(state)).toBe(text(key));
 });
 
 describe("silinebilir mi", () => {

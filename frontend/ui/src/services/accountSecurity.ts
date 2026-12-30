@@ -19,10 +19,10 @@ import { createVerifierClient, isWrongCredentials, mapError, supabaseAuth, trimP
 /** Supabase istemcisinin kendi zaman aşımı yoktur; yarı açık ağda düğme sonsuza dek dönmesin. */
 export const ACCOUNT_REQUEST_TIMEOUT_MS = 20_000;
 
-type Failure = { code?: string; status?: number; message?: string } | null | undefined;
+type Failure = { code?: string; status?: number; message?: string };
 
 /** Fırlatılan hata ve zaman aşımı da `{ error }` olarak döner. */
-async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>): Promise<T | { error: Failure }> {
+async function attempt<T extends { error: Failure | null }>(call: () => PromiseLike<T>): Promise<T | { error: Failure }> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<{ error: Failure }>((resolve) => {
     timer = setTimeout(() => resolve({ error: new AuthRetryableFetchError("timeout", 0) }), ACCOUNT_REQUEST_TIMEOUT_MS);
@@ -40,16 +40,12 @@ async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>)
 const unanswered = (error: Failure): boolean => isAuthRetryableFetchError(error);
 
 function failureText(error: Failure, fallback: string): string {
-  if (unanswered(error)) return error?.status ? i18n.t("giris.hata.sunucuYanitVermiyor") : i18n.t("giris.hata.sunucuyaUlasilamadi");
-  return mapError(error?.message ?? "", fallback);
+  if (unanswered(error)) return error.status ? i18n.t("giris.hata.sunucuYanitVermiyor") : i18n.t("giris.hata.sunucuyaUlasilamadi");
+  return mapError(error.message ?? "", fallback);
 }
 
-export interface PasswordChange {
-  ok: boolean;
-  /** Hata hangi kutunun altına yazılır; yoksa düğmenin üstüne. */
-  field?: "current" | "next";
-  error?: string;
-}
+/** `field`: hata hangi kutunun altına yazılır; yoksa düğmenin üstüne. */
+export type PasswordChange = { ok: true } | { ok: false; field?: "current" | "next"; error: string };
 
 export async function changePassword(email: string, currentPassword: string, newPassword: string): Promise<PasswordChange> {
   const current = trimPw(currentPassword);
@@ -70,8 +66,8 @@ export async function changePassword(email: string, currentPassword: string, new
     let { error } = await save();
     // İnternetsiz açılışta istemcinin oturumu yoktur; bazı sunucu ayarları da eski oturumla şifre değiştirtmez. Az önce şifreyle açılan
     // oturum bu cihazın oturumu olur (AuthContext başlatıcıya da yazar) ve değişiklik onunla yapılır.
-    const fresh = "data" in signIn ? signIn.data.session : null;
-    if (fresh && (error?.code === "reauthentication_needed" || error?.code === "session_not_found" || (error as Error | null)?.name === "AuthSessionMissingError")) {
+    if (error?.code === "reauthentication_needed" || error?.code === "session_not_found" || (error as Error | null)?.name === "AuthSessionMissingError") {
+      const fresh = signIn.data.session;
       const adopted = await attempt(() => supabaseAuth.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token }));
       if (!adopted.error) {
         keepSession = true;
@@ -98,7 +94,7 @@ type DeletionBlock = "subscription" | "debt";
 export type DeletionInfo = { state: "ready"; credits: number } | { state: DeletionBlock | "unavailable" | "offline" };
 
 /** İşlev sunucuda yok (canlıya alınmamış ya da geri alınmış). */
-const missingOnServer = (error: Failure): boolean => error?.code === "PGRST202";
+const missingOnServer = (error: Failure | null): boolean => error?.code === "PGRST202";
 
 /** Pencere açılırken sorulur: silinebilir mi, kaç jeton yanacak. Kesin denetimi `delete_my_account` yeniden yapar. */
 export async function readDeletionInfo(): Promise<DeletionInfo> {
@@ -107,7 +103,7 @@ export async function readDeletionInfo(): Promise<DeletionInfo> {
   // Sunucu yanıtladı ama bu oturuma söylemedi (internetsiz açılmış, süresi dolmuş): şifre adımı yeni oturum açar, engel orada çıkar.
   if (r.error?.code) return { state: "ready", credits: 0 };
   if (r.error) return { state: "offline" };
-  const info = ("data" in r ? r.data : null) as { block?: string; credits?: number } | null;
+  const info = r.data as { block?: string; credits?: number } | null;
   if (info?.block === "subscription" || info?.block === "debt") return { state: info.block };
   return { state: "ready", credits: info?.credits ?? 0 };
 }
@@ -120,13 +116,8 @@ export function deletionStateText(state: Exclude<DeletionInfo["state"], "ready">
   return i18n.t("hesap.sil.hata.yapilamiyor", { eposta: FIRMA.eposta });
 }
 
-export interface AccountDeletion {
-  deleted: boolean;
-  /** Hata şifre kutusunun altına yazılır; yoksa düğmenin üstüne. */
-  onPassword?: boolean;
-  /** Yoksa kullanıcı vazgeçmiştir (`mayProceed` hayır dedi). */
-  error?: string;
-}
+/** `onPassword`: hata şifre kutusunun altına yazılır; yoksa düğmenin üstüne. Nedeni yoksa kullanıcı vazgeçmiştir (`mayProceed` hayır dedi). */
+export type AccountDeletion = { deleted: true } | { deleted: false; onPassword: true; error: string } | { deleted: false; onPassword?: undefined; error?: string };
 
 /** `mayProceed`: şifre doğrulandıktan SONRA, silmeden önce sorulur (süren seans durdurulur); hayır derse hiçbir şey silinmez. */
 export async function deleteAccount(email: string, password: string, mayProceed: () => Promise<boolean>): Promise<AccountDeletion> {
@@ -136,24 +127,24 @@ export async function deleteAccount(email: string, password: string, mayProceed:
     const signIn = await attempt(() => verifier.auth.signInWithPassword({ email, password: trimPw(password) }));
     if (signIn.error) {
       return isWrongCredentials(signIn.error.message ?? "")
-        ? { deleted, onPassword: true, error: i18n.t("hesap.sil.hata.sifreHatali") }
-        : { deleted, error: failureText(signIn.error, i18n.t("hesap.sil.hata.silinemedi")) };
+        ? { deleted: false, onPassword: true, error: i18n.t("hesap.sil.hata.sifreHatali") }
+        : { deleted: false, error: failureText(signIn.error, i18n.t("hesap.sil.hata.silinemedi")) };
     }
-    if (!(await mayProceed())) return { deleted };
+    if (!(await mayProceed())) return { deleted: false };
     const remove = () => attempt(() => verifier.rpc("delete_my_account"));
     let r = await remove();
     // Veritabanının verdiği her yanıtta kod vardır; kodsuz hata = yanıt gelmedi. İkinci çağrı zararsızdır: hesap silinmişse yine "deleted" der.
     if (r.error && !r.error.code) r = await remove();
-    if (missingOnServer(r.error)) return { deleted, error: deletionStateText("unavailable") };
-    if (r.error) return { deleted, error: r.error.code ? i18n.t("hesap.sil.hata.silinemedi") : i18n.t("hesap.sil.hata.belirsiz") };
-    const status = ("data" in r ? r.data : null) as { status?: string } | null;
+    if (missingOnServer(r.error)) return { deleted: false, error: deletionStateText("unavailable") };
+    if (r.error) return { deleted: false, error: r.error.code ? i18n.t("hesap.sil.hata.silinemedi") : i18n.t("hesap.sil.hata.belirsiz") };
+    const status = r.data as { status?: string } | null;
     if (status?.status === "deleted") {
       deleted = true;
-      return { deleted };
+      return { deleted: true };
     }
-    if (status?.status === "subscription" || status?.status === "debt") return { deleted, error: deletionStateText(status.status) };
-    if (status?.status === "reauth") return { deleted, onPassword: true, error: i18n.t("hesap.sil.hata.sureDoldu") };
-    return { deleted, error: i18n.t("hesap.sil.hata.silinemedi") };
+    if (status?.status === "subscription" || status?.status === "debt") return { deleted: false, error: deletionStateText(status.status) };
+    if (status?.status === "reauth") return { deleted: false, onPassword: true, error: i18n.t("hesap.sil.hata.sureDoldu") };
+    return { deleted: false, error: i18n.t("hesap.sil.hata.silinemedi") };
   } finally {
     if (!deleted) void attempt(() => verifier.auth.signOut({ scope: "local" }));
   }

@@ -23,7 +23,7 @@ vi.mock('@supabase/supabase-js', async (original) => ({
 
 const i18n = (await import('../../i18n')).default
 const { COMPANY } = await import('../../config')
-const { deleteAccount, readDeletionInfo } = await import('../accountSecurity')
+const { deleteAccount, deletionStateText, readDeletionInfo } = await import('../accountSecurity')
 
 const main = made[0]
 const verifier = () => made[1]
@@ -59,6 +59,15 @@ describe('silinebilir mi', () => {
     main.rpc.mockRejectedValue(new TypeError('Failed to fetch'))
     expect(await readDeletionInfo()).toEqual({ state: 'offline' })
   })
+})
+
+it.each([
+  ['unavailable', 'hesap.sil.hata.yapilamiyor'],
+  ['subscription', 'hesap.sil.hata.abonelik'],
+  ['debt', 'hesap.sil.hata.borc'],
+  ['offline', 'hesap.sil.hata.internet'],
+] as const)('silinemiyorsa (%s) nedeni kendi metniyle yazar', (state, key) => {
+  expect(deletionStateText(state)).toBe(text(key))
 })
 
 describe('silme', () => {

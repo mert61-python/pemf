@@ -60,7 +60,7 @@ export function ChangePasswordDialog({ email, onClose }: { email: string; onClos
     }
     setSaving(false);
     if (r.field) setErrors({ [r.field]: r.error });
-    else setFailure(r.error ?? "");
+    else setFailure(r.error);
   };
 
   const field = (name: Field, label: string, extra: Partial<Parameters<typeof TextField>[0]>) => (

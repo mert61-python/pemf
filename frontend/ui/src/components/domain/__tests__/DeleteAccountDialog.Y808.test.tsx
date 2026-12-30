@@ -23,6 +23,7 @@ jest.mock("@/context/OperatorContext", () => ({ useOperatorOptional: () => mockO
 const mockGuard = jest.fn(async (_label: string) => true);
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => mockGuard }));
 
+import { Modal } from "react-native";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import "@/i18n";
@@ -38,6 +39,8 @@ const open = async () => { await render(<DeleteAccountDialog email="a@b.co" reco
 const type = (v: string) => act(async () => { await fireEvent.changeText(screen.getByTestId("hesap-sil-sifre"), v); });
 const press = (id: string) => act(async () => { await fireEvent.press(screen.getByTestId(id)); });
 const confirm = async (password = "Sifre123") => { await type(password); laterPress(); await press("hesap-sil-onayla"); };
+/** Android geri tuşu / Esc. */
+const backKey = () => act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
 const isDisabled = (id: string) => screen.getByTestId(id).props.accessibilityState?.disabled === true;
 
 beforeEach(() => {
@@ -111,6 +114,15 @@ it("çift basış ikinci istek göndermez; silinirken pencere kapanmaz", async (
   expect(mockDelete).toHaveBeenCalledTimes(1);
   expect(mockDelete.mock.calls[0].slice(0, 2)).toEqual(["a@b.co", "Sifre123"]);
   expect(isDisabled("hesap-sil-iptal")).toBe(true);
+  await backKey();
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it("geri tuşu kapatır, hiçbir şey silinmez", async () => {
+  await open();
+  await backKey();
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(mockDelete).not.toHaveBeenCalled();
 });
 
 it("seans kapısı silme servisine verilir: şifreden sonra, silmeden önce sorulur", async () => {

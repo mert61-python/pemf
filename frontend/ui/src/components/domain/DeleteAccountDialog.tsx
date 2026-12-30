@@ -67,7 +67,7 @@ export function DeleteAccountDialog({ email, recordsScreen, onClose }: { email: 
     }
     sending.current = false;
     setDeleting(false);
-    if (r.onPassword) setPasswordError(r.error ?? "");
+    if (r.onPassword) setPasswordError(r.error);
     else setFailure(r.error ?? "");
   };
 

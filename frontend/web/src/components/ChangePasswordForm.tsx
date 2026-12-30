@@ -42,7 +42,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       setVisible(false)
       setDone(true)
     } else if (r.field) setErrors({ [r.field]: r.error })
-    else setFailure(r.error ?? '')
+    else setFailure(r.error)
   }
 
   const field = (name: Field, label: string) => (

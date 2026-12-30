@@ -82,9 +82,9 @@ it.each([
 
 it('istemci hata FIRLATIRSA da ağ hatası sayılır', async () => {
   signIn.mockRejectedValueOnce(new TypeError('Network request failed'))
-  expect((await change()).error).toBe(i18n.t('hesap.hata.sunucuyaUlasilamadi'))
+  expect(await change()).toEqual({ ok: false, error: i18n.t('hesap.hata.sunucuyaUlasilamadi') })
   signIn.mockRejectedValueOnce('duz metin')
-  expect((await change()).error).toBe(i18n.t('hesap.hata.sunucuyaUlasilamadi'))
+  expect(await change()).toEqual({ ok: false, error: i18n.t('hesap.hata.sunucuyaUlasilamadi') })
 })
 
 it.each([
@@ -147,7 +147,7 @@ it('yanıt hiç gelmezse süre dolunca bırakılır (düğme sonsuza dek dönmez
     signIn.mockReturnValue(new Promise(() => {}))
     const r = change()
     await vi.advanceTimersByTimeAsync(ACCOUNT_REQUEST_TIMEOUT_MS)
-    expect((await r).error).toBe(i18n.t('hesap.hata.sunucuyaUlasilamadi'))
+    expect(await r).toEqual({ ok: false, error: i18n.t('hesap.hata.sunucuyaUlasilamadi') })
   } finally {
     vi.useRealTimers()
   }
