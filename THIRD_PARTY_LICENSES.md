@@ -885,7 +885,7 @@ Kaynak: `frontend/ui/package-lock.json` + `frontend/web/package-lock.json` + `fr
 | `type-fest` | 0.21.3 | (MIT OR CC0-1.0) | arayüz |
 | `type-fest` | 0.7.1 | (MIT OR CC0-1.0) | arayüz |
 | `type-fest` | 5.7.0 | (MIT OR CC0-1.0) | arayüz |
-| `ua-parser-js` | 1.0.41 | MIT | arayüz |
+| `ua-parser-js` | 1.0.42 | MIT | arayüz |
 | `undici-types` | 8.3.0 | MIT | arayüz |
 | `unicode-canonical-property-names-ecmascript` | 2.0.1 | MIT | arayüz |
 | `unicode-match-property-ecmascript` | 2.0.0 | MIT | arayüz |
