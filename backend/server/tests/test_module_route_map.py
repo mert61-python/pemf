@@ -16,10 +16,14 @@ from pemf_testkit import kok
 _FASTAPI_INTERNAL = {"/docs", "/openapi.json", "/redoc", "/docs/oauth2-redirect"}
 #: Derleme çıktısı yoksa bağlanmayan durağan sayfalar (`test_route_contract._KOSULLU_ROTALAR`).
 _CONDITIONAL = {("/simulator", ""), ("/ikiz", "")}
-#: §8: bunlardan birine uyan yol hiçbir modülün arkasına giremez.
+#: §8: bunlardan birine uyan yol hiçbir modülün arkasına giremez. Son satır: bobinleri durduran ve süren seansa ait uçlar, gerekçesi
+#: değiştirilse de.
 _NEVER_LOCKED = re.compile(
     r"durdur|(?<![a-z])e?stop(?![a-z])|/history|/log|pdf|csv|export|import|patients|recovery|sensor|telemetry|notes|interrupted|health|settings|auth|operators|update"
+    r"|reset_pwm|/ai_pro/frame|/pro/(approve|calibrate|organ|reject|surdur)|parametre_guncelle"
 )
+#: Modül yalnız YENİ iş başlatan uca konur; satırın gerekçesi bunu söyler.
+_STARTS_WORK = re.compile(r"başlatır|yeni AI Pro önerisi")
 
 
 def _rows() -> list[dict]:
@@ -44,7 +48,8 @@ def _violations(rows: list[dict], live: set[tuple[str, str]]) -> list[str]:
     out += [
         f"kapılanamaz: {k}"
         for k, r in zip(keys, rows)
-        if r["module"] != "-" and (r["methods"] != "POST" or _NEVER_LOCKED.search(r["path"]))
+        if r["module"] != "-"
+        and (r["methods"] != "POST" or _NEVER_LOCKED.search(r["path"]) or not _STARTS_WORK.search(r["reason"] or ""))
     ]
     return out
 
@@ -81,6 +86,37 @@ def test_every_module_that_can_be_sold_gates_something():
 )
 def test_meter_sees_a_broken_map(break_it, expected):
     assert any(v.startswith(expected) for v in _violations(break_it(_rows()), _live()))
+
+
+def test_no_open_route_can_be_gated_without_a_new_reason():
+    """2.4.5 İNC M-1: bugün açık olan bir uca modül yazmak yetmez; gerekçesi yeni iş başlattığını söylemeli."""
+    rows, live = _rows(), _live()
+    silent = [
+        r["path"]
+        for i, r in enumerate(rows)
+        if r["module"] == "-"
+        and not any(v.startswith("kapılanamaz") for v in _violations([{**r, "module": "yara"}], live))
+    ]
+    assert silent == [] and sum(r["module"] == "-" for r in rows) > 100
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/hardware/reset_pwm",
+        "/api/ai/pro/surdur",
+        "/api/ai/pro/approve",
+        "/api/ai/pro/reject",
+        "/api/ai/pro/calibrate",
+        "/api/ai/pro/organ",
+        "/api/ai/ai_pro/frame",
+        "/api/session/parametre_guncelle",
+    ],
+)
+def test_stop_and_running_session_routes_stay_open_even_with_a_new_reason(path):
+    (row,) = [r for r in _rows() if r["path"] == path]
+    broken = [{**row, "module": "yara", "reason": "yeni iş başlatır"}]
+    assert any(v.startswith("kapılanamaz") for v in _violations(broken, _live()))
 
 
 def test_pending_route_is_accepted_before_and_after_the_merge():

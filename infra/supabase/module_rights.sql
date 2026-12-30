@@ -151,6 +151,9 @@ select v.* from (values
 ) as v (code, name_tr, name_en, sort, manages)
  where not exists (select 1 from public.roles);
 
+-- ⚠️ Yalnız tablo BOŞKEN dolar (sahibin değiştirdiği dağılım ezilmesin). Sonradan eklenen modülün rol satırı elle yazılır; yazılmazsa modül
+--    kliniğe açılsa da orada kimse kullanamaz (`not_given`), yönetici de:
+--      insert into public.role_modules (role, module) select code, '<yeni modül>' from public.roles where code <> 'technician';
 insert into public.role_modules (role, module)
 select r.code, m.code
   from public.roles r cross join public.modules m
