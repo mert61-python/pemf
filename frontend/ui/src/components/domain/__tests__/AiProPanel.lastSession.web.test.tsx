@@ -127,8 +127,19 @@ it("KRİTİK GEÇ GELEN VERİ (2.4.5 #17): özet seansın hastasını ve türün
   await seconds(4);
   mockSnapshot = { activeTreatment: { isActive: false }, patient: { name: "Başka", species: "dog" } };
   await finish();
-  expect(summary()).toContain("Pamuk · Kedi");
+  expect(summary()).toContain("Örnek Pamuk · Kedi");
   expect(summary()).not.toMatch(/Başka|Örnek-1/);
+});
+
+it("kedi seansının özetinde satırın adı «Hasta»dır (2.4.5 #17)", async () => {
+  render(<AiProPanel patientName="Pamuk" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
+  await act(async () => {});
+  mockStatus = { active: true, localized: true, model: "kedi", targetLabel: "Böbrek" };
+  mockSnapshot = { activeTreatment: { isActive: true }, patient: { name: "Pamuk", species: "cat" } };
+  await seconds(4);
+  mockStatus = { active: false, localized: false, model: "kedi" };
+  await seconds(4);
+  expect(summary()).toContain("Hasta Pamuk · Kedi");
 });
 
 it("adı boş kayıtlı hastayla (2.4.5 #17): özet hasta satırı çizmez, seansın öteki bilgileri kalır", async () => {
