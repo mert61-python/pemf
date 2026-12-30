@@ -6,6 +6,7 @@
 import React from "react";
 import { Platform, StyleSheet, TextInput } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
+import { ExampleInput } from "@/components/ui/ExampleInput";
 import { SearchField } from "@/components/ui/ListToolbar";
 import { TextField } from "@/components/ui/TextField";
 import { colors } from "@/theme/tokens";
@@ -65,4 +66,10 @@ it.each(["ios", "web"] as const)("KARŞIT: %s'ta kutunun kendi örneği görün�
   const u = render(field());
   expect(drawn(u)).toHaveLength(0);
   expect(input(u).props.placeholderTextColor).toBe(colors.textTertiary);
+});
+
+it("biçimi verilmeyen kutuda da örnek yazı çizilir", () => {
+  Platform.OS = "android";
+  const u = render(<ExampleInput placeholder="ör. 140" value="" />);
+  expect(StyleSheet.flatten(drawn(u)[0].props.style).color).toBe(colors.textTertiary);
 });

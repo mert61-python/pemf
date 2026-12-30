@@ -131,6 +131,27 @@ it("KRİTİK GEÇ GELEN VERİ (2.4.5 #17): özet seansın hastasını ve türün
   expect(summary()).not.toMatch(/Başka|Örnek-1/);
 });
 
+it("adı boş kayıtlı hastayla (2.4.5 #17): özet hasta satırı çizmez, seansın öteki bilgileri kalır", async () => {
+  const nav = require("@/context/AppNavContext");
+  const real = nav.useAppNav;
+  const spy = jest.spyOn(nav, "useAppNav").mockImplementation(() => ({ ...real(), selectedPatient: { id: "7", name: "", species: "cat" } }));
+  try {
+    await open();
+    await choosePetri();
+    await act(async () => { fireEvent.press(screen.getByLabelText("AI Pro otonom seansı başlat")); });
+    mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
+    await seconds(4);
+    await press("ai-onay-onayla");
+    mockStatus = { ...IDLE, active: true, localized: true, targetLabel: "Kuyu A1" };
+    await seconds(4);
+    await finish();
+    expect(summary()).toContain("Kuyu C6");
+    expect(summary()).not.toMatch(/Örnek|Hasta|Kedi/);
+  } finally {
+    spy.mockRestore();
+  }
+});
+
 it("başka cihazın başlattığı seans hiç ölçü vermeden biterse boş satır çizilmez; bozuk süre kutusu orada da söylenir", async () => {
   await open();
   await choosePetri();
