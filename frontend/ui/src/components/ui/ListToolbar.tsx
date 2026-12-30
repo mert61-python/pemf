@@ -8,10 +8,11 @@
  *     actions={<ToolbarButton label={t("hasta.liste.sec")} icon={<ListChecks />} onPress={…} />} />
  */
 import { ReactNode, useState } from "react";
-import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Search } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { ExampleInput } from "@/components/ui/ExampleInput";
 import { IconButton } from "@/components/ui/IconButton";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
@@ -67,11 +68,10 @@ export function SearchField({ label, placeholder, value, onChangeText, testID }:
   return (
     <View style={s.search} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Search color={colors.textTertiary} size={s.icon.width} />
-      <TextInput
+      <ExampleInput
         style={[s.input, NO_BROWSER_RING]}
         accessibilityLabel={label}
         placeholder={fits ? placeholder : t("hasta.kapi.araYer")}
-        placeholderTextColor={colors.textTertiary}
         value={value}
         onChangeText={onChangeText}
         testID={testID}

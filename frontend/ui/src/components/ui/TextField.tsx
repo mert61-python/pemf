@@ -7,8 +7,9 @@
  * Kalan her `TextInput` özelliği (klavye türü, `secureTextEntry`, `multiline`, `maxLength`, `onSubmitEditing` …) olduğu gibi geçer.
  */
 import { ReactNode, Ref, useState } from "react";
-import { Platform, StyleSheet, Text, TextInput, type TextInputProps, View } from "react-native";
+import { Platform, StyleSheet, Text, type TextInput, type TextInputProps, View } from "react-native";
 import { CircleAlert } from "lucide-react-native";
+import { ExampleInput } from "@/components/ui/ExampleInput";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -54,14 +55,13 @@ export function TextField({
       )}
       <View style={[s.box, multiline && s.boxTall, !editable && s.boxLocked, focused && s.boxFocused, invalid && s.boxError]}>
         {icon ? tintIcon(icon, colors.textTertiary, s.icon.width) : null}
-        <TextInput
+        <ExampleInput
           {...input}
           {...(invalid ? { "aria-invalid": true } : null)}
-          ref={inputRef}
+          inputRef={inputRef}
           editable={editable}
           multiline={multiline}
           style={[s.input, multiline && s.inputTall, !editable && s.inputLocked, NO_BROWSER_RING]}
-          placeholderTextColor={colors.textTertiary}
           accessibilityLabel={accessibilityLabel ?? (unit ? `${label} (${unit})` : label)}
           accessibilityHint={error ?? hint ?? optionalText}
           onFocus={(e) => { setFocused(true); onFocus?.(e); }}
