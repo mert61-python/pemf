@@ -209,6 +209,8 @@ build_exe_*.txt
 *.dll
 *.pyd
 *.bin
+# Simülasyon sekmesinin alan dosyası hesap çıktısıdır ve ürünle gider (≤ 3 MB)
+!frontend/dema-simulator/unit-fields/unit-fields.bin
 *.node
 # Model binary'leri (kod DEGIL — agir)
 *.pkl

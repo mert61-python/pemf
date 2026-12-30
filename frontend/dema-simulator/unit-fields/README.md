@@ -1,0 +1,86 @@
+# Yedi bobinin alan dosyası
+
+Simülasyon sekmesinin «Seçimlerine göre alan» bölümü yedi bobinin alanını buradan alır (sahip kararı Y812). Değerler **hesaptır, cihaz
+ölçümü değildir**; seans ayarı önermez.
+
+| Dosya | İçerik |
+|---|---|
+| `unit-fields.bin` | kedinin içindeki elektrik alanı: 7 bobin × 2 yerleşim, 1 A tepe ve 1 Hz başına, 5 424 yüzey + 74 807 hacim noktası (4 mm) |
+| `unit-fields.mjs` | dosyanın tek okuyucusu; manyetik alanı da hesaplar (`decodeUnitFields` → `header`, `matches`, `fields`, `magnitude`) |
+| `unit-fields.test.mjs` | fizik denetimi: `node --test unit-fields.test.mjs`; Python süitinden [`test_unit_fields_suite.py`](../../ui/tests/test_unit_fields_suite.py) |
+
+Kabin ve kedi, Adnan Kaya'nın [PEMF / DEMA Studio](https://github.com/cellular1973-ai/pemf-dema-studio) dosyalarındandır (MIT):
+`cabinet.json`, `cat-sphinx.json`. Dosyanın başlığı ikisinin sha256'sını taşır; biri değişirse test kırmızı olur ve dosya yeniden üretilir.
+
+## Yöntem
+
+- **Manyetik alan (B)** dosyada yoktur. Havadaki ince halkanın kapalı biçim alanıdır (Studio'nun kendi formülü). Zayıf iletken doku B'yi
+  değiştirmez: 100 Hz'de etkisi milyonda birdir. Sarımın kesiti içinde alan merkeze doğru sıfıra iner.
+- **Elektrik alanı (E)** sonlu elemanla hesaplanır. `E = −jω·e`, `e = A + ∇φ`; bobinin vektör potansiyeli `A` kapalı biçimden gelir,
+  bilinmeyen `φ` kedi ağında çözülür (`div e = 0`, deriden akım çıkmaz). Ağ 178 738 ikinci derece dörtyüzlü, deride 3 mm, içeride 5,5 mm.
+- E frekansla doğru orantılıdır, dosya bu yüzden tek değer taşır. Düzgün dokuda iletkenlikten de bağımsızdır; 0,3 S/m yalnız bağımsız
+  denetimde (tam Elmer çözümü) kullanıldı.
+
+## Varsayımlar
+
+- Kedi tek ve düzgün dokudur (0,3 S/m); organ, kemik, tüy ve hava boşluğu ayrı değildir.
+- Kedi Studio'nun standart sfenksidir. Ekranda ölçü değiştirilse de sahne standart kediyi çizer, dosya bu yüzden geçerli kalır.
+- Çelik kafes modele **girmez**: çubuk birleşimleri açıkken kedideki bölge ortalamasını en çok %1,1, bütün kedide %0,4 azaltır (sınır %2).
+  Birleşimler kaynaklı ve iletkense alan %15'e kadar düşebilir; bu ancak kafeste ohm ölçümüyle bilinir.
+- Sürülmeyen altı bobinin sarımı açık devredir, alanı değiştirmez.
+
+## Denetim
+
+**1 · Fizik (test her koşuda bakar).** B telin Biot–Savart toplamıyla on binde 1 içinde aynı. E'nin kapalı yol toplamı yoldan geçen akıyla
+%2 içinde aynı (Faraday). Kedinin dört kesitinden geçen net akım, kesitteki toplamın %3'ünden az.
+
+**2 · Ağ.** Bölge ortalaması |E|, 14 alan. İki kat kaba ağla (32 716) en büyük fark %2,7; ara ağla (91 535) %1,1 (ikisi de kuyrukta);
+bütün kedide %0,2 ve %0,1. İstenen sınır %5'ti.
+
+**3 · Bağımsız çözüm: Elmer.** Elmer FEM 26.1, tam `A–V` denklemi, açık havada gerçek kesitli sarımlar ve iletken kedi
+([`elmer_check.py`](../../../tools/dev/unit_fields/elmer_check.py)); kapalı biçim kullanılmaz. Fark = bu dosya ÷ Elmer − 1, kedinin derisinden
+en az 4 mm içeride; yön = iki alan arasındaki açının kosinüsü (ortanca).
+
+| Yerleşim | Bobin | B, bütün kedi | E, bütün kedi | E, bölgelerde en büyük fark |
+|---|---|---|---|---|
+| Konum 2 | 1 | +%0,6 · yön 1,000 | +%0,3 · yön 1,000 | %1,9 (kulak) |
+
+**4 · CST Studio Suite.** Aynı kabin ve kedinin, dış kutulu ve kafesli CST çözümleri (Konum 2, 100 Hz).
+
+| Karşılaştırma | Bobin 1 | Bobin 7 |
+|---|---|---|
+| Elmer (CST'nin kutusu, kafesi ve boştaki bobinleriyle) ↔ CST, B | −%0,7 · yön 1,000 | +%4,2 · yön 0,999 |
+| aynı, E | −%0,5 · yön 0,999 | +%4,8 · yön 0,997 |
+
+İstenen sınır B için %3, E için %10'du: bobin 7'de B sınırı aşar, öbürleri içindedir. Yedi bobinde kapalı biçim + kutu ↔ CST, bütün kedide B:
++%0,8 · +%0,5 · −%2,2 · −%1,5 · +%6,0 · +%6,9 · +%6,8 (yön en az 0,999).
+
+Bobin 5–7'deki farkın yeri bulundu: **CST modelinin dış kutusu.** Bu üç bobin kutunun duvarına çok yakındır ve kedideki alanın %24–41'i
+duvarın etkisidir. CST alanı bobinin kendi alanı ile duvar payına ayrıldığında kendi alan formülle uyuşur (bobin 1–4 %2, 5–7 %4–7 içinde),
+duvar payı ise bobin 1–4'te %5 içinde aynı, bobin 5–7'de %20–25 daha zayıftır. Aynı kutuda Elmer ile kapalı biçim birbirini %0,4 içinde tutar.
+Gerçek kabinde ve bu dosyada kutu duvarı yoktur, bu pay sonuca girmez. CST'nin ağı inceltilip yeniden çözülmedi; neden bu yüzden ayrıştırmaya
+dayanır, doğrudan bir yakınsama sınamasına değil.
+
+## Sınırlar
+
+- **Tek noktadaki en büyük E güvenilmez:** parçaların birleştiği sivri girintilerde ağ inceldikçe %20–50 oynar. Ortalama ve yüzde 99'luk
+  değer %1–2 içinde sabittir; en yüksek değer yerine yüzde 99'luk kullanılmalıdır.
+- Konum 1'de kuyruk ucu birinci bobinin sarımına değer (Studio'nun sahnesi, 32 hacim noktası). O birkaç santimetrede değer yaklaşıktır.
+- Akım bilinen bir girdidir. Gerçek bobinin sarım sayısı, akımı ve konumu farklıysa alan da farklıdır; tezgâhta ölçümle karşılaştırılmadı.
+- AI Pro'nun ölçümle ayarlanmış alan tablosu aynı akımda bu hesaptan bobine göre farklıdır (AI Pro ÷ bu hesap 0,67–1,35; yön aynı).
+  Seans kararlarında AI Pro tablosu kullanılır, bu dosya kullanılmaz.
+
+## Yeniden üretme
+
+Betikler [`tools/dev/unit_fields/`](../../../tools/dev/unit_fields/make_unit_fields.py) altındadır; ayrı bir sanal ortam ister (numpy, scipy,
+gmsh, vtk), ürünün bağımlılıklarına girmez. Üretim ~20 dakika, 2 GB bellek.
+
+```bash
+node scene_points.mjs <upstream> points.json
+python make_unit_fields.py --studio <upstream> --points points.json --out unit-fields.bin --report report.json
+python elmer_check.py mesh    <vaka> --studio <upstream> --placement coils
+python elmer_check.py solve   <vaka> --studio <upstream> --placement coils --elmer <ElmerFEM> --coil 1
+python elmer_check.py compare <vaka> --studio <upstream> --placement coils --points points.json --fields report.npz --coil 1
+```
+
+`<upstream>` bu klasörün yanındaki `upstream/`dır.
