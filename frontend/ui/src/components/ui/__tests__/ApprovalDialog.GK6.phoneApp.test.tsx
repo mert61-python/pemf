@@ -116,6 +116,7 @@ it("KRİTİK: geri tuşu soruda VAZGEÇ demektir; ilk düğme İptal'dir", async
   const { answer } = await ask(() => platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }));
   const labels = within(screen.UNSAFE_getByType(Modal)).getAllByRole("button").map((b) => b.props.accessibilityLabel);
   expect(labels).toEqual(["İptal", "Sil"]);
+  settle(); // geri alınamaz işin sorusu 400 ms beklemeden yanıt almaz (BG92)
   await act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
   await expect(answer).resolves.toBe(false);
 });
@@ -181,11 +182,29 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
   const backKey = () => act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
   const safety = () => ask(() => platformAlert("Durdurma", "Cihazın gücünü kesin.", { guvenlik: true }));
   /** Silme sorusu; yalnız onaylanınca siler. */
-  const askDelete = async () => {
+  const askDelete = async (tehlikeli = true) => {
     const outcome = { deleted: jest.fn(), cancelled: jest.fn() };
-    await ask(() => void platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli: true }).then((ok) => (ok ? outcome.deleted() : outcome.cancelled())));
+    await ask(() => void platformConfirm("Ayarı sil", "Silinsin mi?", "Sil", { tehlikeli }).then((ok) => (ok ? outcome.deleted() : outcome.cancelled())));
     return { ...outcome, calls: () => [outcome.deleted.mock.calls.length, outcome.cancelled.mock.calls.length] };
   };
+
+  it("geri alınamaz işin TEK BAŞINA açılan sorusu da bekler: menüdeki «Sil»e çift dokunuş silmez; öteki sorular beklemez", async () => {
+    await open();
+    const first = await askDelete();
+    await press();
+    await backKey();
+    now += 399;
+    await press();
+    expect([title(), first.calls()]).toEqual(["Ayarı sil", [0, 0]]);
+    now += 1;
+    await press();
+    expect(first.calls()).toEqual([1, 0]);
+    now += 5000;
+    const applied = jest.fn();
+    await ask(() => void platformConfirm("Tek yönlü sürüş", "Uygulansın mı?", "Uygula").then(applied));
+    await press();
+    expect(applied).toHaveBeenCalledWith(true);
+  });
 
   it("uyarı «Kapat» + çift dokunuş → arkadaki «Sil» onaylanmaz, geri tuşu da soruyu kapatmaz; 400 ms sonra ikisi de çalışır", async () => {
     await open();
@@ -250,15 +269,15 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
 
   it("KARŞIT: tek başına açılan pencere beklemez (ilk pencere; öncekinden 400 ms sonra açılan; saat geri alınınca)", async () => {
     await open();
-    const first = await askDelete();
+    const first = await askDelete(false);
     await press();
     expect(first.calls()).toEqual([1, 0]);
     now += 400;
-    const later = await askDelete();
+    const later = await askDelete(false);
     await press();
     expect(later.calls()).toEqual([1, 0]);
     now += 5000;
-    const queued = await askDelete();
+    const queued = await askDelete(false);
     await safety();
     now -= 3_600_000;
     await press();
@@ -358,6 +377,7 @@ describe("KRİTİK (YENİ-A16): süren sürüşe dayanan soru, dayanağı kalkı
     await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
     await latch(true);
     expect(title()).toBe("Ayarı sil");
+    settle();
     await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
     await expect(answer).resolves.toBe(true);
   });

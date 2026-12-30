@@ -9,6 +9,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export const TAP_GUARD_MS = 500;
 
+let navigatedAt = -Infinity;
+/** Ekran değiştiren basış: menü, sekme, hasta sayfasındaki «Seans Başlat». */
+export const markNavigation = (): void => { navigatedAt = Date.now(); };
+/** Ekran az önce bir basışla mı açıldı — ikinci basış yeni ekranın düğmesine gidebilir. Saat geri alındıysa hayır (düğme kapalı kalmaz). */
+export const justNavigated = (): boolean => { const since = Date.now() - navigatedAt; return since >= 0 && since < TAP_GUARD_MS; };
+
 /** `pressedAt` (`Date.now()`) anındaki basıştan `TAP_GUARD_MS` geçince kapatır; süre dolduysa hemen (sunucu yanıtı zaten o kadar sürdü). */
 export function closeAfterTapGuard(pressedAt: number, close: () => void): void {
   const left = Math.min(TAP_GUARD_MS, pressedAt + TAP_GUARD_MS - Date.now()); // saat geri alınırsa en çok TAP_GUARD_MS

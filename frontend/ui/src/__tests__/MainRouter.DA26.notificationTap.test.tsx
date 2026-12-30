@@ -8,12 +8,16 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 
 const mockKurulum: Record<string, number> = {};
+const mockBasisla: Record<string, boolean> = {}; // ekran kurulurken: bir basışla mı açıldı (BG92, `justNavigated`)
 let mockDokun: (yanit: unknown) => void;
 function mockSahteEkran(ad: string) {
   return () => {
     const R = require("react");
     const { Text: T } = require("react-native");
-    R.useEffect(() => { mockKurulum[ad] = (mockKurulum[ad] ?? 0) + 1; }, []);
+    R.useEffect(() => {
+      mockKurulum[ad] = (mockKurulum[ad] ?? 0) + 1;
+      mockBasisla[ad] = require("@/hooks/useTapGuard").justNavigated();
+    }, []);
     return R.createElement(T, { testID: `ekran-${ad}` }, ad);
   };
 }
@@ -96,4 +100,13 @@ it.each([["Veteriner seç", true], ["Ev sahibi seç", false]] as const)("BG14: s
   await act(async () => u.rerender(agac()));
   await act(async () => { await new Promise((r) => setTimeout(r, SETTLE_MS + 50)); });
   expect(u.queryByText("Seans tamamlandı.") !== null).toBe(gorunur);
+});
+
+it("KRİTİK BG92: ekran değiştiren her basış işaretlenir (Kontrol'ün Başlat koruması buna bakar); açılış ekranı basış sayılmaz", async () => {
+  const u = render(<ToastProvider><AuthGate /></ToastProvider>);
+  fireEvent.press(u.getByText("Veteriner seç"));
+  await act(async () => {});
+  await dokun("seans");
+  await act(async () => {});
+  expect(mockBasisla.control).toBe(true);
 });

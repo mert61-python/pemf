@@ -5,7 +5,7 @@
  * Python unified_control_window.py'nin React karşılığı.
  * Sekmeler: Otomatik Mod | Manuel Mod | AI Pro
  */
-import { useState, useCallback, useEffect, useRef, type ReactElement } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactElement } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import {
@@ -15,7 +15,7 @@ import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
 import { COMPACT_CONTENT } from "@/theme/layout";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { useTapGuard } from "@/hooks/useTapGuard";
+import { justNavigated, useTapGuard } from "@/hooks/useTapGuard";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CloseButton } from "@/components/ui/CloseButton";
@@ -939,6 +939,8 @@ export function ControlScreen() {
   const prevActiveRef = useRef(isActive);
   const baslatmaDokunusu = useTapGuard();
   const { hold: baslatmaDokunusunuTut } = baslatmaDokunusu;
+  // «Seans Başlat»a (hasta sayfası) çift basışın ikincisi burada açılan Başlat'a düşüp ONAYSIZ seans başlatmasın.
+  useLayoutEffect(() => { if (justNavigated()) baslatmaDokunusunuTut(); }, [baslatmaDokunusunuTut]);
   /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
   const teyitsizDurdurmaRef = useRef(false);
   /** UX-023 gizle mantığı: yapışkan "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir). */
@@ -1175,7 +1177,7 @@ export function ControlScreen() {
       )}
     </>
   );
-  // Seans bitince form, basılan "Durdur"un yerine gelir: çift basışın ikincisi Başlat'a gitmesin (BG92). Durdurma düğmeleri bu bölgede DEĞİL.
+  // Seans bitince form, basılan "Durdur"un yerine gelir; ekran bir basışla açılır: çift basışın ikincisi Başlat'a gitmesin (BG92). Durdurma düğmeleri bu bölgede DEĞİL.
   const dokunusKapisi = baslatmaDokunusu.held ? "none" : "auto";
   const otomatikBaslat = (
     <View style={styles.start} pointerEvents={dokunusKapisi}>

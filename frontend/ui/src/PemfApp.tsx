@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
+import { markNavigation } from "@/hooks/useTapGuard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
@@ -146,6 +147,7 @@ function MainRouter() {
   // Sabit "dashboard" ile başlamak, o rotanın kapalı olduğu pet_owner profilinde
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
+  const goTo = useCallback((route: RouteKey) => { markNavigation(); setActiveRoute(route); }, []);
   // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
   // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
   const [istekNesli, setIstekNesli] = useState(0);
@@ -172,14 +174,14 @@ function MainRouter() {
 
   // INC-A-56 (1): etkin profil — ev sahibinde kendiliğinden seçilen hayvan profil menüsüyle geçilen başka profilde GEÇERSİZ.
   return (
-    <AppNavProvider navigateTo={setActiveRoute} profil={userMode} route={effectiveRoute}>
+    <AppNavProvider navigateTo={goTo} profil={userMode} route={effectiveRoute}>
     <BildirimDokunmasi profil={userMode} onAcildi={bildirimdenAcildi} />
     {canAccess(userMode, "control") ? <SeansSonuIletisi /> : null}
     <PairingLossGuard onLost={pairingLost} />
     <OgreticiProvider route={effectiveRoute}>
     {/* SHP-23 (1): öğretici katmanı kabuğu SARAR — şerit içeriği aşağı iter, karartmada ACİL DURDUR öğeleri DELİK (ölçülemezse karartma yok). */}
     <TutorialLayer>
-    <AppShell activeRoute={effectiveRoute} onRouteChange={setActiveRoute}>
+    <AppShell activeRoute={effectiveRoute} onRouteChange={goTo}>
       <LaunchNotices visible={effectiveRoute === acilis} />
       {/* audit B-10.3: EKRAN-bazlı ErrorBoundary — bir ekran çökse bile nav-shell hayatta kalır
           (tüm uygulama beyaz-ekrana düşmez). key={route} → route değişince boundary sıfırlanır.
