@@ -255,6 +255,17 @@ describe("hazırlığa girerken", () => {
   });
 });
 
+it("ilk başlatma yoldayken örnek değişir → açılan önizleme bırakılır ve nedeni yazılır (2.4.5 İNC A-2)", async () => {
+  await petri();
+  const istek = askida(BASLAT);
+  await baslat();
+  await sec(IKI);
+  expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull(); // hazırlık daha başlamadı
+  await istek.yanitla(OK);
+  expect(cagrilar(DURDUR)).toHaveLength(1);
+  expect(screen.queryAllByText(/^Örnek değiştiği için/)).toHaveLength(1);
+});
+
 describe("hazırlık sürerken", () => {
   async function hazirlik() {
     await petri();
@@ -413,6 +424,16 @@ describe("öteki ekranlar", () => {
     expect(cagrilar(DURDUR)).toHaveLength(0);
   });
 
+  it("KARŞIT: hazırlığı bitiren bir seanssa ekranda seans görünür, «hazırlık durdu» seans sürerken de bitince de yazmaz", async () => {
+    await suruyor();
+    mockDurum = { ...BOSTA, active: true, hazirlikActive: false };
+    await bekle();
+    expect(hazirlikta()).toBe(false);
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+    mockDurum = { ...BOSTA };
+    await bekle(6000);
+    expect(screen.queryByTestId("aipro-hazirlik-notu")).toBeNull();
+  });
   it("KARŞIT: hazırlığın sürüp sürmediğini söylemeyen eski sunucuda hazırlık sürer", async () => {
     await suruyor();
     mockDurum = { ...BOSTA };
