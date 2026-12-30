@@ -1,116 +1,73 @@
 // Author: mertaygn, cglrgrkn
 import { BRAND, CLIENT } from '../config'
+import CabinDrawing from './CabinDrawing'
 import { Check, Logo, Refresh } from './Icons'
 import { useTranslation } from 'react-i18next'
 
-/* PEMF Vet Client önizlemesi — saf CSS pencere mockup'ı (ekran görüntüsü DEĞİL).
+/* PEMF Vet Client önizlemesi: kodla çizilmiş pencere (ekran görüntüsü DEĞİL), 2.4.4 başlatıcısının kurulum sonrası ekranına göre (WS2).
  *
- * ⚠️ 2026-08-12 — GERÇEK CLIENT'A GÖRE YENİDEN ÇİZİLDİ. Önceki hâli client'ın ARTIK OLMAYAN
- * bir sürümünü gösteriyordu: macOS trafik-ışığı noktaları, "PEMF Vet Dashboard", "Cihaz Durumu"
- * satırı ve Frekans/Yoğunluk/Süre metrik kutuları. Client bunların hiçbirini göstermiyor;
- * kurulum sonrası ekranı "Hazır!" + profil rozetleri + Başlat'tır. Sitede ürünün yanlış bir
- * resmini göstermek, indirmeden önce beklenti oluşturur ve ilk açılışta kafa karıştırır.
+ * ⚠️ Gerçek başlatıcı ne gösteriyorsa o çizilir: üst çubukta ad, sürüm ve dil seçimi · solda "Hazır!", kurulu profiller, Başlat, Profilleri
+ * değiştir, Ayarlar · sağda kabin çizimi · altta ünvan ve Destek. Onarma ve kaldırma artık Ayarlar menüsünün içindedir; tanıtım cümlesi yoktur.
  *
- * ⚠️ NEDEN EKRAN GÖRÜNTÜSÜ DEĞİL: gerçek client başlığında OTURUM AÇMIŞ KULLANICININ
- * E-POSTASI yazar. Halka açık pazarlama sayfasına konacak bir ekran görüntüsü o adresi de
- * yayınlar. Mockup'ta kimlik alanı hiç yok; ayrıca sürüm/ünvan tek kaynaktan gelir
- * (`CLIENT.version`, `BRAND.company`) — ekran görüntüsü ise her yayında bayatlar.
- *
- * "Yoğunluk 0 mT" metriği de bu vesileyle kalktı: girilen mT değeri cihaza HİÇ ulaşmıyor
- * (ne STM paketinde ne ESP komutunda alan var) ve bu iddia raporlardan zaten kaldırılmıştı.
+ * ⚠️ NEDEN EKRAN GÖRÜNTÜSÜ DEĞİL: gerçek başlatıcının hesap menüsünde OTURUM AÇMIŞ KULLANICININ E-POSTASI yazar ve görüntü her yayında bayatlar.
+ * Burada kimlik alanı yoktur; sürüm ve ünvan tek kaynaktan gelir (`CLIENT.version`, `BRAND.company`).
  */
-const chrome = { background: 'oklch(14% 0.015 260)' }
-const bg = { background: 'oklch(17% 0.025 230)' }
-const kutu = { background: 'oklch(22% 0.03 200)' }
-
-/** Kurulu profil rozeti — client'ta olduğu gibi onay işaretli. */
-function Profil({ ad }: { ad: string }) {
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 px-3 py-1.5 text-sm font-semibold text-primary/90"
-      style={kutu}
-    >
-      <Check className="h-3 w-3" /> {ad}
-    </span>
-  )
-}
-
 export default function LauncherMock() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  /** Dil düğmesi de sayfanın dilini gösterir (İngilizce yazılı pencerede "Türkçe" seçili görünmesin). */
+  const dil = (d: string) => (i18n.language === d ? 'maket-secili rounded-md px-2 py-1' : 'px-2 py-1 text-muted')
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10" style={bg}>
-      {/* Başlık çubuğu — logo + ürün adı solda, sürüm rozeti sağda (client ile aynı düzen) */}
-      <div className="flex items-center gap-2.5 border-b border-white/8 px-4 py-3" style={chrome}>
-        <span
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-          style={{ background: 'oklch(30% 0.07 190)' }}
-        >
-          <Logo className="h-4 w-4 text-primary" />
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-bold text-white/90">PEMF Vet</span>
-          <span className="block truncate text-sm text-white/75">
-            {t('baslatici.slogan')}
-          </span>
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2">
-          <span className="hidden items-center rounded-md border border-white/10 text-sm font-semibold sm:inline-flex">
-            <span className="rounded-l-md bg-primary px-1.5 py-0.5 text-[oklch(17%_0.03_200)]">TR</span>
-            <span className="px-1.5 py-0.5 text-white/75">EN</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2 py-0.5 text-sm text-white/75">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'oklch(72% 0.17 152)' }} />
-            v{CLIENT.version}
-          </span>
+    <div className="maket overflow-hidden rounded-xl border border-border">
+      <div className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
+        <Logo className="h-6 w-6 shrink-0 text-primary" />
+        <span className="font-bold">PEMF Vet</span>
+        <span className="text-sm text-muted">{CLIENT.version}</span>
+        <span className="ml-auto flex shrink-0 rounded-lg border border-border p-0.5 text-sm font-semibold">
+          <span className={dil('tr')} lang="tr">Türkçe</span>
+          <span className={dil('en')} lang="en">English</span>
         </span>
       </div>
 
-      {/* Gövde — client'ın kurulum-sonrası "Hazır!" ekranı */}
-      <div className="px-5 py-8 text-center">
-        <span
-          className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-primary/20"
-          style={kutu}
-        >
-          <Check className="h-7 w-7 text-primary" />
-        </span>
-
-        <div className="mt-4 text-xl font-bold text-white/95">{t('baslatici.hazir')}</div>
-        <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-white/75">
-          {t('baslatici.hazirGovde')}
-        </p>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <Profil ad={t('baslatici.profil.ev')} />
-          <Profil ad={t('baslatici.profil.arastirma')} />
-          <Profil ad={t('baslatici.profil.veteriner')} />
-        </div>
-
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="mt-6 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-bold text-[oklch(17%_0.03_200)]"
-          style={{ background: 'linear-gradient(180deg, oklch(76% 0.15 178), oklch(68% 0.14 182))' }}
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-          {t('baslatici.baslat')}
-        </button>
-
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/75">
-          <span className="inline-flex items-center gap-1.5">
-            <Refresh className="h-3 w-3" />{t('baslatici.profilleriDegistir')}
+      <div className="grid items-center gap-6 px-5 py-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)] sm:px-7">
+        <div>
+          <div className="flex items-center gap-3 text-2xl font-bold">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-success text-success">
+              <Check className="h-4 w-4" />
+            </span>
+            <span>{t('baslatici.hazir')}</span>
+          </div>
+          <p className="mt-2 text-base text-muted">{t('baslatici.hazirGovde')}</p>
+          <ul className="mt-1 text-base text-muted">
+            <li>{t('baslatici.profil.ev')}</li>
+            <li>{t('baslatici.profil.arastirma')}</li>
+            <li>{t('baslatici.profil.veteriner')}</li>
+          </ul>
+          <span className="mt-5 flex max-w-60 items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 text-lg font-bold text-primary-fg">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 5v14l11-7z" />
+            </svg>
+            <span>{t('baslatici.baslat')}</span>
           </span>
-          {/* Maket, uygulamanın GERÇEK düğme metnini göstermeli (launcher I18N `repair`). */}
-          <span>{t('baslatici.onar')}</span>
-          <span>{t('baslatici.kaldir')}</span>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-semibold">
+            <span className="inline-flex items-center gap-2">
+              <Refresh className="h-4 w-4" />
+              <span>{t('baslatici.profilleriDegistir')}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{t('baslatici.ayarlar')}</span>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </span>
+          </div>
         </div>
+        <div className="hidden sm:block"><CabinDrawing sade /></div>
       </div>
 
       {/* Alt bilgi — ünvan TEK KAYNAK (`BRAND.company`) */}
-      <div className="border-t border-white/8 px-4 py-2.5 text-center text-sm text-white/75" style={chrome}>
-        © {BRAND.company}
+      <div className="flex flex-wrap justify-between gap-x-4 px-4 py-2.5 text-sm text-muted">
+        <span>© {BRAND.company}</span>
+        <span>{t('baslatici.destek')}</span>
       </div>
     </div>
   )

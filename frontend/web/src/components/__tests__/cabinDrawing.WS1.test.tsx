@@ -9,9 +9,11 @@ import { EN, TR } from '../../__tests__/_sourceText'
 vi.stubGlobal('document', { documentElement: { lang: '' }, title: '', querySelector: () => null })
 const { createElement } = await import('react')
 const { renderToString } = await import('react-dom/server')
-await import('../../i18n')
+const { dilSec } = await import('../../i18n')
 const CabinDrawing = (await import('../CabinDrawing')).default
+const LauncherMock = (await import('../LauncherMock')).default
 const h = renderToString(createElement(CabinDrawing))
+const sade = renderToString(createElement(CabinDrawing, { sade: true }))
 
 const SAYFA_KAYNAKLARI = import.meta.glob(['../../pages/*.tsx', '../*.tsx'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const EKRANLAR = Object.keys(import.meta.glob('/public/app-screens/**/*'))
@@ -36,10 +38,26 @@ describe('kabin çizimi', () => {
       expect(y + r).toBeLessThanOrEqual(y0 + boy)
     }
   })
+  it('`sade` (başlatıcı maketi): aynı yedi bobin, numarasız ve ekran okuyucuya kapalı — sayfada ikinci bir "kabin çizimi" okunmaz', () => {
+    expect(sade.match(/class="kabin-bobin"/g)).toHaveLength(7)
+    expect(sade).not.toMatch(/<text|<circle|role=|aria-label=/)
+    expect(sade).toMatch(/<svg[^>]* aria-hidden="true"[^>]*kabin-sade/)
+    expect(h).not.toMatch(/aria-hidden|kabin-sade/)
+  })
   it('ölçü birimi, alan değeri ve renk skalası YOK', () => {
     expect(KABIN_SRC).not.toMatch(/\d\s*(cm|mm|mT|µT|Hz)\b/)
     expect(KABIN_SRC).not.toMatch(/Gradient|#[0-9a-fA-F]{3,8}\b|rgba?\(|oklch\(/)
     expect(h).not.toMatch(/<(linearGradient|radialGradient|image|rect)/)
+  })
+})
+
+describe('başlatıcı maketi', () => {
+  it('dil düğmesinde SAYFANIN dili seçili görünür (İngilizce pencerede "Türkçe" seçili kalmaz)', async () => {
+    const secili = () => [...renderToString(createElement(LauncherMock)).matchAll(/<span class="maket-secili[^"]*" lang="(\w+)">/g)].map((m) => m[1])
+    expect(secili()).toEqual(['tr'])
+    await dilSec('en')
+    expect(secili()).toEqual(['en'])
+    await dilSec('tr')
   })
 })
 
@@ -51,7 +69,7 @@ describe('sitede alan haritası yok', () => {
     }
   })
   it('program görüntüleri TANIMLI kümeden (yeni görüntü bakılmadan giremez) ve iki dilde de var', () => {
-    const adlar = ['cards', 'cat', 'demo', 'experiment', 'history', 'manual', 'saved', 'session', 'session-phone']
+    const adlar = ['aipro', 'cards', 'cat', 'demo', 'experiment', 'history', 'manual', 'saved', 'session', 'session-phone']
     expect(EKRANLAR.map((y) => y.replace('/public/app-screens/', '')).sort()).toEqual(['en', 'tr'].flatMap((d) => adlar.map((a) => `${d}/${a}.webp`)).sort())
     const kullanilan = new Set(Object.values(SAYFA_KAYNAKLARI).flatMap((s) => [...s.matchAll(/(?:EkranGorseli ad="|\{ ad: ')([\w-]+)["']/g)].map((m) => m[1])))
     expect([...kullanilan].sort()).toEqual(adlar)

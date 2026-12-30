@@ -31,7 +31,7 @@ ile **testle kilitlidir** — biri geri gelirse süit kırmızı yanar.
 | işlem önceliği · kuyruk · kuyruksuz | yapay zekâ analiz hızı · kısa bekleme · anında |
 | DB · KPI | hasta kayıtları · klinik istatistikleri |
 | SLA | garantili yanıt süresi |
-| kapalı-döngü | ölçümlere göre kendini ayarlayan |
+| kapalı-döngü | kameranın gördüğü yere göre ayarlanan |
 | watchdog · güven-geçidi | otomatik süre sınırı · hedef kontrolü |
 | SHA-256 doğrulanır | bütünlüğü otomatik doğrulanır |
 | Dashboard | izleme paneli |
@@ -74,7 +74,8 @@ Aynı şeyi her sayfada aynı sözcükle anlat:
 - **Sayı verirken neyin sayısı olduğunu söyle.** İndirme kartında kurulum dosyası boyutu,
   disk gereksiniminde "profil sayısına göre değişir" notu.
 - **Klinik riski olan özellik açıklanır.** AI Pro maddesi, seansı hekimin başlatıp durdurduğunu
-  ve acil durdurma ile süre sınırının her koşulda öncelikli olduğunu açıkça yazar. Sıcaklığa bağlı
+  ve acil durdurma ile süre sınırının her koşulda öncelikli olduğunu açıkça yazar. AI Pro'yu ölçü değil KAMERA yönlendirir
+  ("sensöre göre ayarlar" yazılmaz); gerçek kart ve gerçek hayvanla denenmediği sürece bu, anlatıldığı her yerde söylenir. Sıcaklığa bağlı
   otomatik durdurma iddia EDİLMEZ — cihaz bunu yapmaz (A-47; kapı `backend/server/tests/test_site_security_claim_matches_app_D6_32.py`).
 
 ## 6. Diyalog ve veri dürüstlüğü
@@ -84,8 +85,8 @@ Aynı şeyi her sayfada aynı sözcükle anlat:
 - **Olmayan veri gösterilmez.** Abonelik yenileme tarihi (`current_period_end`) bu depoda hiçbir
   yol tarafından yazılmıyor → hesap menüsünde tarih/fatura gösterilmez. Satış açıldığında gerçek
   "Hesabım" sayfası ayrı iştir.
-- **Sistemin gerçek çıktısı metinden silinmez.** KVKK belgesindeki `[REDACTED]` ibaresi yazılımın
-  kayda birebir yazdığı değerdir; silmek belgeyi yanlış yapar — yapılacak şey açıklamaktır.
+- **Sistemin yazdığı bir ibare sitede geçiyorsa açıklanır.** Yazılım, klinik onayıyla maskelediği adın yerine kayda `[REDACTED]`
+  yazar; KVKK metni 2.4.4'ten beri bu ibareyi anmaz (sahip onaylı cümle, Y771). Geri yazılırsa ne olduğu aynı cümlede söylenir.
 - **Kişisel veri istenen her alanın gerekçesi yazılır** (ör. TC Kimlik No → fatura/vergi mevzuatı).
 
 ## 7. Olgu kuralı (en önemlisi)

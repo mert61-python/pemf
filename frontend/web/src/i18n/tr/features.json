@@ -1,10 +1,15 @@
 {
-  "aciklama": "Seanstan hasta kaydına, kedi ön değerlendirmesinden petri deneyine kadar her şey tek uygulamada. Görüntüler programın kendisinden alındı; hayvan adları örnektir.",
+  "aciklama": "Seanstan hasta kaydına, kedi ön değerlendirmesinden fantom deneyine kadar her şey tek uygulamada. Görüntüler programın kendisinden alındı; hayvan adları örnektir.",
   "baslik": "Programın içinde neler var?",
   "bolum": {
+    "aiPro": {
+      "baslik": "AI Pro: program önerir, siz onaylarsınız",
+      "gorsel": "Seans ekranı, AI Pro sekmesi: hedef organ, frekans ve AI Pro Başlat düğmesi",
+      "metin": "Kabin kamerası kedinin ve seçtiğiniz organın yerini bulur, program bobinler için bir öneri hazırlar. Siz onaylamadan hiçbir bobin çalışmaz. Kedi kabinden çıkarsa bobinler durur; siz “Sürdür”e basmadan yeniden çalışmaz. Yalnız kediler için ve Veteriner Hekim profilindedir. Sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi."
+    },
     "deney": {
       "baslik": "Fantom ve petri deneyleri",
-      "metin": "Örneği kabine koyar, önerilen değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+      "metin": "Fantomu kabine koyarsınız; kamera tümörü bulur, program bir öneri hazırlar, siz onaylayınca deney başlar. Petri plakasında kuyuları da bulur; petri deneyinin ayarlarını şimdilik elle girersiniz. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
     },
     "hasta": {
       "baslik": "Her hayvanın kartı ve geçmişi",
@@ -13,7 +18,7 @@
     },
     "kayitli": {
       "baslik": "Sık kullandığınız ayarı kaydedin",
-      "gorsel": "Kayıtlı ayarlar listesi: her ayarın altında Yükle, Adını değiştir ve Sil düğmeleri",
+      "gorsel": "Kayıtlı ayarlar listesi: her ayarın yanında Yükle düğmesi; sağda şimdiki ayarı kaydetme kutusu",
       "metin": "Ayara bir ad verin, sonraki seansta yeniden yükleyin. Yüklemek seansı başlatmaz: değerleri görür, Başlat’a siz basarsınız."
     },
     "kedi": {
@@ -22,7 +27,7 @@
     },
     "ogretici": {
       "baslik": "Program kendini anlatır",
-      "metin": "Her ekranın kısa bir tanıtımı vardır; soru işaretine basınca yeniden açılır. Gösterim kipi bir seansı örnek verilerle baştan sona oynatır: gerçek cihaz çalışmaz, kayıt yazılmaz."
+      "metin": "Her ekranın kısa bir tanıtımı vardır; soru işaretine basınca yeniden açılır. Gösterim kipi bir seansı örnek verilerle baştan sona oynatır: gerçek cihaz çalışmaz, kayıt yazılmaz. Tek profil kurduysanız Gösterim kipi Ayarlar’dadır."
     },
     "seans": {
       "baslik": "Seansı siz ayarlar, siz başlatırsınız",

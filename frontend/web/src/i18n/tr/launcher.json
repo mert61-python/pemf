@@ -1,14 +1,13 @@
 {
+  "ayarlar": "Ayarlar",
   "baslat": "Başlat",
+  "destek": "Destek",
   "hazir": "Hazır!",
-  "hazirGovde": "PEMF Vet kuruldu. Uygulamayı başlatın veya profillerinizi güncelleyin.",
-  "kaldir": "Uygulamayı kaldır",
-  "onar": "Kurulumu onar",
+  "hazirGovde": "PEMF Vet kuruldu",
   "profil": {
     "arastirma": "Araştırma Modu",
     "ev": "Evcil Hayvan Sahibi",
     "veteriner": "Veteriner Hekim"
   },
-  "profilleriDegistir": " Profilleri değiştir",
-  "slogan": "Veteriner PEMF seans + yapay zekâ teşhis platformu"
+  "profilleriDegistir": "Profilleri değiştir"
 }

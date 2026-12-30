@@ -20392,35 +20392,71 @@
    "kritik": false,
    "muaf": [
     {
+     "metin": "Türkçe",
+     "gerekce": "launcher maketindeki dil düğmesi (Türkçe) — iki dilde aynı, dilin kendi adı",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
+     "metin": "English",
+     "gerekce": "launcher maketindeki dil düğmesi (English) — iki dilde aynı, dilin kendi adı",
+     "turler": [
+      "jsx-metin"
+     ]
+    },
+    {
      "metin": "TR",
-     "gerekce": "launcher maketindeki dil düğmesi kodu (TR) — iki dilde aynı, dilin kendi adı",
+     "gerekce": "ESKİ maket (TR tabanındaki metin) — TR DEĞİŞTİ, WS2 (2.4.4 başlatıcısı yeniden çizildi): dil düğmesi artık dilin adını yazar",
      "turler": [
       "jsx-metin"
      ]
     },
     {
      "metin": "EN",
-     "gerekce": "launcher maketindeki dil düğmesi kodu (EN) — iki dilde aynı, dilin kendi adı",
-     "turler": [
-      "jsx-metin"
-     ]
-    },
-    {
-     "metin": "v",
-     "gerekce": "sürüm öneki `v` — iki dilde aynı",
+     "gerekce": "ESKİ maket (TR tabanındaki metin) — TR DEĞİŞTİ, WS2 (2.4.4 başlatıcısı yeniden çizildi): dil düğmesi artık dilin adını yazar",
      "turler": [
       "jsx-metin"
      ]
     },
     {
      "metin": "linear-gradient(180deg, oklch(76% 0.15 178), oklch(68% 0.14 182))",
-     "gerekce": "CSS gradyan değeri — metin değil",
+     "gerekce": "ESKİ maket (TR tabanındaki metin) — TR DEĞİŞTİ, WS2 (2.4.4 başlatıcısı yeniden çizildi): CSS gradyan değeri, metin değildi",
      "turler": [
       "nesne"
      ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "Veteriner PEMF seans + yapay zekâ teşhis platformu",
+     "sonra": [
+      "baslatici.hazirGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): gerçek başlatıcıda tanıtım cümlesi yok; 'teşhis' iddiası da kalktı"
+    },
+    {
+     "once": "PEMF Vet kuruldu. Uygulamayı başlatın veya profillerinizi güncelleyin.",
+     "sonra": [
+      "baslatici.hazirGovde"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): gerçek başlatıcının cümlesi (launcher `readyLead`)"
+    },
+    {
+     "once": "Kurulumu onar",
+     "sonra": [
+      "baslatici.ayarlar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): onarma gerçek başlatıcıda Ayarlar menüsünün içinde"
+    },
+    {
+     "once": "Uygulamayı kaldır",
+     "sonra": [
+      "baslatici.ayarlar"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): kaldırma gerçek başlatıcıda Ayarlar menüsünün içinde"
+    }
+   ],
    "not": ""
   },
   "frontend/web/src/components/PageMeta.tsx": {
@@ -21343,6 +21379,41 @@
       "icerik.sss.jetonBitince.a"
      ],
      "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): 'tedavi' yerine 'seans'; test dönemi notu ayrı anahtarda (kendiliğinden kalkar)"
+    },
+    {
+     "once": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır.",
+     "sonra": [
+      "icerik.uyari.tibbi"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): 'Akıllı teşhis' yerine 'Yapay zekâ ile ön değerlendirme' (sahip onayı Y771)"
+    },
+    {
+     "once": "AI Pro: ölçümlere göre kendini ayarlayan otomatik seans",
+     "sonra": [
+      "icerik.profil.vet.ic4"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): AI Pro'yu sensör ölçümü değil kamera yönlendirir (Y764)"
+    },
+    {
+     "once": "Yapay Zekâ Merkezi + AI Pro (sensöre göre otomatik seans)",
+     "sonra": [
+      "icerik.plan.pro.o2"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): AI Pro'yu sensör ölçümü değil kamera yönlendirir (Y764); plan ve fiyat aynı"
+    },
+    {
+     "once": "AI Pro, seans sırasında sensörlerden gelen ölçümlere (sıcaklık, alan şiddeti, kamera görüntüsü) bakarak seans ayarlarını otomatik güncelleyen moddur. Seansı HER ZAMAN siz başlatır, siz durdurursunuz; acil durdurma ve süre sınırı her koşulda önceliklidir. Cihaz kendi kendine ve hekim denetimi olmadan seans başlatmaz — nihai karar ve sorumluluk hekimindir.",
+     "sonra": [
+      "icerik.sss.aiPro.a"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): kedide AI Pro açık (Y764): kamera, hekim onayı, neyin denenmediği"
+    },
+    {
+     "once": "Telefon uygulaması kliniğinizdeki cihaza bağlanan tam bir kumandadır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensör ölçümlerini canlı izleyebilir, acil durdurma yapabilir ve hasta kayıtlarına bakabilirsiniz. Cihaz klinikteki bilgisayara bağlı olduğu için o bilgisayarın açık olması gerekir; aynı ağdayken doğrudan, dışarıdayken güvenli bağlantıyla erişirsiniz. Giriş için masaüstüyle aynı hesabı kullanırsınız.",
+     "sonra": [
+      "icerik.sss.telefon.a"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): telefon bilgisayarla karekodla eşleşir"
     }
    ],
    "not": "I18N-0 pilotu KISMİ (başlık / menü anahtarları) — kalanı bekliyor"
@@ -21988,9 +22059,9 @@
     {
      "once": "Maskeleme süresi klinik tarafından uygulama içinden değiştirilebilir (Ayarlar → Veri Saklama Süresi) veya tamamen kapatılabilir; tıbbi ve hukuki saklama yükümlülüğü ülkeye ve olaya göre değiştiğinden karar veri sorumlusu kliniğe aittir.",
      "sonra": [
-      "yasal.kvkk.41"
+      "yasal.kvkk.40"
      ],
-     "gerekce": "TR DEĞİŞTİ — INC-D-64 (sahip onayı Y700): site KVKK metninde yalnız menü yolu ('Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi')"
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
     },
     {
      "once": "Analitik çerezler:",
@@ -22005,6 +22076,62 @@
       "yasal.cerez.06"
      ],
      "gerekce": "TR DEĞİŞTİ — WS1 (Y767 · istem 141, site yenileme): analitik çerez KULLANILMIYOR → yalnız bu cümle çıktı (Y767 madde 5, sahip)"
+    },
+    {
+     "once": "Seans kayıtlarındaki adların maskelenmesi",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "varsayılan olarak KAPALI",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "dır ve klinik açıkça onaylamadan başlamaz. Klinik onaylarsa, seçilen süreden (varsayılan",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": ") eski seans kayıtlarındaki hasta ve operatör adları ile serbest metin notlar geri dönüşsüz biçimde maskelenir: kayıtta adın yerinde",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "[REDACTED]",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "ibaresi görünür. Tedavi verileri maskelenmez. Onay yalnız verildiği süre için geçerlidir: süre değiştirilirse onay düşer ve yeni süreyle etkilenecek kayıt sayısı gösterilerek",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "yeniden onay",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
+    },
+    {
+     "once": "istenir.",
+     "sonra": [
+      "yasal.kvkk.40"
+     ],
+     "gerekce": "TR DEĞİŞTİ — WS2 (istem 141, 2.4.4 içeriği): adların saklama süresi sabit 5 yıl (DS-10); sahibin onayladığı tek cümle AYNEN (Y771)"
     }
    ],
    "not": ""

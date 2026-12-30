@@ -1,10 +1,15 @@
 {
-  "aciklama": "From sessions to patient records, from cat preliminary assessment to well plate experiments, everything is in one app. The images were taken from the program itself; the animal names are examples.",
+  "aciklama": "From sessions to patient records, from cat preliminary assessment to phantom experiments, everything is in one app. The images were taken from the program itself; the animal names are examples.",
   "baslik": "What is inside the program?",
   "bolum": {
+    "aiPro": {
+      "baslik": "AI Pro: the program suggests, you approve",
+      "gorsel": "Session screen, AI Pro tab: target organ, frequency and the Start AI Pro button",
+      "metin": "The cabin camera finds the cat and the organ you choose, and the program prepares a suggestion for the coils. No coil runs until you approve it. If the cat leaves the cabin, the coils stop and do not run again until you press “Resume”. It is only for cats and only in the Veterinarian profile. Tested with a simulated board; not yet tested with a real board or a real animal."
+    },
     "deney": {
       "baslik": "Phantom and well plate experiments",
-      "metin": "You put the sample in the cabin, confirm the suggested values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin."
+      "metin": "You put the phantom in the cabin; the camera finds the tumor, the program prepares a suggestion, and the experiment starts when you approve it. It also finds the wells on a well plate; for now you enter the settings of a well plate experiment by hand. Kidney RNA, tomography and pathology analyses do not need the cabin."
     },
     "hasta": {
       "baslik": "A card and a history for every animal",
@@ -13,7 +18,7 @@
     },
     "kayitli": {
       "baslik": "Save the setting you use often",
-      "gorsel": "List of saved settings, each with Load, Rename and Delete buttons",
+      "gorsel": "List of saved settings, each with a Load button; on the right, the box for saving the current setting",
       "metin": "Give the setting a name and load it again for the next session. Loading does not start the session: you see the values and press Start yourself."
     },
     "kedi": {
@@ -22,7 +27,7 @@
     },
     "ogretici": {
       "baslik": "The program explains itself",
-      "metin": "Every screen has a short tour; press the question mark to open it again. Demo mode plays a session from start to finish with example data: no real device runs and no record is written."
+      "metin": "Every screen has a short tour; press the question mark to open it again. Demo mode plays a session from start to finish with example data: no real device runs and no record is written. If you installed a single profile, Demo mode is in Settings."
     },
     "seans": {
       "baslik": "You set up the session and you start it",
