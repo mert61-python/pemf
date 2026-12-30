@@ -18,7 +18,7 @@ jest.mock("@/context/EntitlementContext", () => ({ useEntitlement: () => ({ rese
 jest.mock("@/context/AppNavContext", () => ({
   useAppNav: () => ({ navigateTo: () => undefined, setAiProModeli: () => undefined, selectedPatient: { id: `nf-${mockHasta}`, name: `Boncuk-${mockHasta}` } }),
 }));
-jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionFresh: false, aiVisionData: null }) }));
+jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ snapshot: { coils: [] }, wsConnected: true, aiVisionFresh: false, aiVisionData: null }) }));
 jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }: { children: unknown }) => children }));
 jest.mock("expo-camera", () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock("expo-audio", () => ({
@@ -76,6 +76,13 @@ const numaralar = (u: RenderAPI): string[] | null => {
   const katman = u.queryByTestId("numarali-bulgular");
   return katman && within(katman).queryAllByText(/./).map((n) => String(n.props.children));
 };
+/** Tam ekranı aç (ölçüsünü test verir) ve orada çizilen numaralar; katman yoksa null. */
+async function tamEkrandakiler(u: RenderAPI, sahne: string, genislik = 1600, yukseklik = 900): Promise<string[] | null> {
+  await act(async () => { fireEvent.press(u.getByTestId(`${sahne}-tam-ekran`)); });
+  act(() => { u.getByTestId(`${sahne}-tam-alan`).props.onLayout({ nativeEvent: { layout: { width: genislik, height: yukseklik } } }); });
+  const katman = within(u.getByTestId(`${sahne}-tam-ekran-kap`)).queryByTestId("numarali-bulgular");
+  return katman && within(katman).queryAllByText(/./).map((n) => String(n.props.children));
+}
 /** Görüntünün üstüne ekranın çizdiği çerçeve sayısı. */
 const cerceveler = (u: RenderAPI): number =>
   u.getByTestId("numarali-bulgular").findAll((n: Node) => typeof n.type === "string" && (StyleSheet.flatten(n.props.style) as { borderWidth?: number } | undefined)?.borderWidth === 2).length;
@@ -141,6 +148,14 @@ it("numaralar yalnız sonuç sayfasında: kullanıcının kendi fotoğrafına ç
   expect(numaralar(u)).toBeNull();
 });
 
+it("tam ekranda da aynı numaralar; kullanıcının kendi fotoğrafında tam ekranda da yok (2.4.5 İNC d)", async () => {
+  const u = await degerlendir("researcher", "ai.modul.bobrekCt.ad", "kidneyct-sahne", { ...CT, ...bulgular(bulgu(1, "Kidney"), bulgu(2, "Kidney Stone")) });
+  expect(await tamEkrandakiler(u, "kidneyct-sahne")).toEqual(["1", "2"]);
+  await act(async () => { fireEvent.press(u.getByTestId("kidneyct-sahne-tam-ekran-kapat")); });
+  await act(async () => { fireEvent.press(u.getByTestId("kidneyct-sahne-cip-01_input")); });
+  expect(await tamEkrandakiler(u, "kidneyct-sahne")).toBeNull();
+});
+
 describe("petri: kuyu adları plakanın kendi fotoğrafının üstünde", () => {
   const kuyu = (well_id: string, label: string, x: number, y: number, ek: object = {}) =>
     ({ well_id, label, centroid_cabin_mm: [1, 2, 3], area_mm2: 150, centroid_px: [x, y], bbox_px: [x - 10, y - 10, 20, 20], ...ek });
@@ -170,6 +185,17 @@ describe("petri: kuyu adları plakanın kendi fotoğrafının üstünde", () => 
     expect(oran * 1125).toBeGreaterThan(kutu.width * 3); // plaka kutuyu dolduracak kadar yakın
     expect(foto.left + 508 * oran).toBeGreaterThan(0); // ilk ve son sütun kutunun içinde
     expect(foto.left + (508 + 5 * 43 + 25) * oran).toBeLessThan(kutu.width);
+    // Tam ekran: aynı yakın görüntü ekranın boyunda, 24 adın hepsi üstünde; «1:1» bu sayfada doğru olmaz → %100 / %200.
+    expect(await tamEkrandakiler(u, "petri-sahne")).toEqual(wells.map((w) => w.well_id));
+    const tam = within(u.getByTestId("petri-sahne-tam-ekran-kap"));
+    const taban = StyleSheet.flatten(tam.getByTestId("petri-sahne-gorsel-tam").props.style) as { width: number; height: number };
+    expect(taban.height).toBe(900);
+    expect((StyleSheet.flatten(tam.getByTestId("numarali-bulgular-foto").props.style) as { width: number }).width / taban.width).toBeCloseTo(foto.width / (kutu.width as number - 2), 3);
+    const etiket = () => u.getByTestId("petri-sahne-zoom-etiket").props.children;
+    fireEvent.press(u.getByTestId("petri-sahne-yakinlastir"));
+    expect(etiket()).toBe("%200");
+    fireEvent.press(u.getByTestId("petri-sahne-yakinlastir"));
+    expect(etiket()).toBe("%200");
   });
   it("kutusu gelmeyen kanserli kuyu çerçevesiz ama vurgulu adıyla durur; yeri gelmeyen kuyu çizilmez; kanser yoksa not yalnız adları anlatır", async () => {
     const u = await petri({ ...PETRI, wells: [kuyu("A1", "healthy", 30, 30, { centroid_px: undefined }), kuyu("A2", "cancer", 100, 30, { bbox_px: undefined })] });

@@ -78,6 +78,7 @@ export interface ImageStageProps {
   bos?: ReactNode;
   /**
    * Taban görselin ÜSTÜNE çizilen katman. AYNI sayısal kutuyu alır (organ işareti hizası) + gösterilen sayfa (numaralar girdinin üstüne çizilmez).
+   * Tam ekranda bir kez daha, oradaki görselin boyuyla çizilir; görselle birlikte büyür ve kayar.
    * ⚠️ `{width:'100%',height:'100%'}` VERMEYİN — kap oran-kilitsiz kalırsa işaretler kayar.
    */
   ustKatman?: (kutu: { width: number; height: number }, sayfa: SahneSayfasi, /** Gösterilen görüntünün kendi boyutu; ölçülene dek null. */ kaynak: { w: number; h: number } | null) => ReactNode;
@@ -171,6 +172,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   // 1:1 basamağı onun için de anlamlıdır. (4096 px doku sınırı kontrolü zaten merdivende.)
   const kaynakW = sayfa?.image_w ?? _olcu?.w;
   const kaynakH = sayfa?.image_h ?? _olcu?.h;
+  const kaynakBoyu = kaynakW && kaynakH ? { w: kaynakW, h: kaynakH } : null;
   // ⚠️ `useMemo` YOK — bu iki hesap birkaç aritmetik işlem; elle memolamak React Compiler'ın
   // bileşeni optimize etmesini tamamen ENGELLİYORDU (lint: "memoization could not be preserved").
   // ══════════════════════════════════════════════════════════════════════════════════════════
@@ -196,6 +198,8 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
     ? { width: Math.round(tamTaban.width * zoom), height: Math.round(tamTaban.height * zoom) }
     : null;
 
+  const kayma = [{ translateX: kaydirma.x }, { translateY: kaydirma.y }];
+
   // ⚠️ KAYDIRMA SINIRLANIR: aksi hâlde görsel ekrandan tamamen çıkıp "kayboluyor" sanılır.
   // Görsel görünümden küçükse kaydırma SIFIRDIR (ortada durur).
   const sinirla = (n: { x: number; y: number }, olcu: { width: number; height: number } | null) => {
@@ -208,8 +212,9 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   // `tamTabanRef` boşken döner ve iki ref AYNI efektte eşitlenir — ölü kod silindi (davranış aynı).
   const sinirlaRef = useRef(sinirla);
 
-  const basamaklar = zoomBasamaklari({ kaynakW, kaynakH, kutuW: tamTaban?.width ?? 0 });
-  const birebir = birebirOrani({ kaynakW, kaynakH, kutuW: tamTaban?.width ?? 0 });
+  const merdiven = { kaynakW: sayfa?.bolumBuyuk ? null : kaynakW, kaynakH, kutuW: tamTaban?.width ?? 0 };
+  const basamaklar = zoomBasamaklari(merdiven);
+  const birebir = birebirOrani(merdiven);
 
   // ⚠️ REF'LER EFEKTTE EŞİTLENİR (render sırasında DEĞİL): tekerlek dinleyicisi ve `PanResponder`
   // bir kez kurulur; kapanışta eski state'i görmemeleri için en son değerleri buradan okurlar.
@@ -349,7 +354,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
             testID={`${testID}-kutu`}
           >
             {gorsel(kutu, "sahne")}
-            {ustKatman?.(kutu, sayfa, kaynakW && kaynakH ? { w: kaynakW, h: kaynakH } : null)}
+            {ustKatman?.(kutu, sayfa, kaynakBoyu)}
           </View>
         ) : (
           // ⚠️ ÖLÇÜM GELMEDEN DE GÖRSEL ÇİZİLİR — "hiçbir şey gösterme" KABUL EDİLEMEZ.
@@ -480,17 +485,18 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
             {...tasiyici.panHandlers}
           >
             {tamOlcu ? (
-              <Image
-                source={{ uri: sayfa.uri }}
-                style={{
-                  width: tamOlcu.width,
-                  height: tamOlcu.height,
-                  transform: [{ translateX: kaydirma.x }, { translateY: kaydirma.y }],
-                }}
-                resizeMode="contain"
-                testID={`${testID}-gorsel-tam`}
-                accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
-              />
+              <View style={tamOlcu} testID={`${testID}-tam-kutu`}>
+                <Image
+                  source={{ uri: sayfa.uri }}
+                  style={{ width: tamOlcu.width, height: tamOlcu.height, transform: kayma }}
+                  resizeMode="contain"
+                  testID={`${testID}-gorsel-tam`}
+                  accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
+                />
+                <View style={[StyleSheet.absoluteFill, { transform: kayma }]} pointerEvents="none" testID={`${testID}-tam-katman`}>
+                  {ustKatman?.(tamOlcu, sayfa, kaynakBoyu)}
+                </View>
+              </View>
             ) : (
               // Ölçüm gelmemişse yine de göster (satır içi yedek çizimin tam ekran ikizi).
               <Image
