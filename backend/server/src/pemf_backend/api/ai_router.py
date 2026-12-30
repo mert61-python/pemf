@@ -1148,6 +1148,26 @@ def _surus_durdu_kaydi(neden: str) -> None:
         live_state.sure_durdu(gecen)
 
 
+def _duraklatma_nedenini_tamamla(seans: dict | None, saglayici, durdurma_ani: float) -> None:
+    """A09 (2.4.5): «Bitir», kayıp STOP'unun duraklatması ile nedenini yazması ARASINDA geldiyse nedeni duraklatmadan tamamla. YALNIZ operatörün
+    STOP'u gönderildikten sonra çağrılır (kayıt içindir; ASLA fırlatmaz). Durdurmadan SONRA kurulan duraklatma neden sayılmaz."""
+    if not seans:
+        return
+    try:
+        d = estop_latch.kayip_duraklatmasi()
+        if not d["aktif"] or d["zaman"] > durdurma_ani:
+            return
+        if d["neden"] == "plaka":
+            kod = _sabit_numune_neden_kodu(ai_pro_hedef.plaka_engel_plani(saglayici.son_lokalizasyon_meta()))
+        elif d["neden"] == "yavas":
+            kod = _surus_muhasebesi.NEDEN_OLCUM_YAVAS
+        else:  # hedef / kamera: kayıp STOP'larının yazdığı kod
+            kod = _surus_muhasebesi.NEDEN_HEDEF_KAYBI
+        _surus_muhasebesi.nedeni_tamamla(seans.get("db_session_id"), kod)
+    except Exception:
+        logger.exception("AI Pro: duraklatma nedeni kayda tamamlanamadı")
+
+
 def _kalan_surus_s() -> float:
     """BG60 · Y776: seçilen süreden KALAN sürüş (sn; ≤ 0 = doldu). Süre yalnız bobinler sürülürken işler; muhasebesi olmayan seansta
     (tedavi satırı yok) eski duvar saati."""
@@ -4221,6 +4241,7 @@ def stop_ai_pro():
     # döngünün teardown'ı bayrak iner inmez koşabilir; işaret olmasa operatör durdurmasını kendi kesintisi ("Kesintiye
     # Uğradı") sayardı. Bobin STOP'u bundan ETKİLENMEZ (aşağıda, sırası değişmeden).
     _kapanacak = None
+    _durdurma_ani, _durdurulan = time.time(), None  # A09
     # GB-B3 (GI3): AI seansı YOKKEN süren ELLE (Manuel / Otomatik) seans. Aşağıdaki STOP onun bobinlerini de durdurur (Ö.4-Y8: STOP
     # AI seansına BAĞLANMAZ — bayat panel / mobil söküm / ikinci istemci); "bobin durdu, seans aktif" ayrışması olmasın diye o seans
     # da KAPANIR ("Kesintiye Uğradı"). Eskiden aktif kalıyor, süre bekçisi uygulanmamış dozu "Tamamlandı" mühürlüyordu.
@@ -4232,6 +4253,7 @@ def stop_ai_pro():
                 _kapanacak = dict(_api._active_session)
             elif _api._active_session.get("is_active"):
                 _elle_kapanacak = dict(_api._active_session)
+        _durdurulan = _aktif_saglayici()  # A09: model aşağıda kediye döner
     except Exception:
         logger.exception("stop_ai_pro: durdurma niyeti işlenemedi (STOP etkilenmez)")
     with _ai_loop_lock:
@@ -4270,6 +4292,7 @@ def stop_ai_pro():
         )
     except Exception:
         logger.exception("stop_ai_pro: _stop_session_coils hatası")
+    _duraklatma_nedenini_tamamla(_kapanacak, _durdurulan, _durdurma_ani)
     # ⚠️ O-1.1 kapsamı (1-G): önizleme durdurma ve canlı E bağlamı STOP'tan SONRA. Eskiden STOP'tan ÖNCEydi: önizleme o an
     # lokalizasyondaysa `_ai_hazirlik_durdur_ic` kamerayı bırakmasını `join(timeout=6)` ile BEKLİYOR, STOP 6 sn'ye dek
     # gecikiyordu (ölçüldü 30/30; mobil `/frame` seansı `_ai_loop_active` kurmaz → önizleme açık kalabilir). İkisi de bobin
