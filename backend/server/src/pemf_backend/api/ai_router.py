@@ -1109,13 +1109,15 @@ def _sabit_numune_neden_kodu(odak_engeli) -> str:
     return _surus_muhasebesi.NEDEN_PLAKA_KAYDI if kod == "plakaKaydi" else _surus_muhasebesi.NEDEN_PLAKA_DOGRULANAMADI
 
 
-def _muhasebe_sid():
+def _muhasebe_sid(onay: str | None = None):
     """YS2 a (B1): sürüş muhasebesinin anahtarı = AKTİF seansın DB satırı (döngü yalnız kendi seansı aktifken sürer). Okunamazsa
-    None (muhasebe yalnız kayıt içindir — döngüyü, sürüşü ve STOP'u ASLA düşürmez)."""
+    None (muhasebe yalnız kayıt içindir — döngüyü, sürüşü ve STOP'u ASLA düşürmez). `onay` verilirse yalnız o onayın seansı."""
     try:
         import pemf_backend.api.api_server as _apx
 
         with _apx._session_lock:
+            if onay is not None and _apx._active_session.get("onay_kimligi") != onay:
+                return None
             return _apx._active_session.get("db_session_id")
     except Exception:
         logger.debug("AI Pro: sürüş muhasebesi seans kimliği okunamadı (kayıt düzeltmesi yapılmaz)", exc_info=True)
@@ -4094,7 +4096,7 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
 
     # Seansı baştan _active_session'a yaz → süre-watchdog + emergency-stop AI Pro'yu da kapsar.
     # 1-7: STM (D1.83: `STM_COIL_IDS` tek kaynak; bobin 8 KAPALI; ODAK planı 7 bobinlik per-coil duty/phase üretir).
-    from pemf_backend.api.api_server import KayitAcilamadi
+    from pemf_backend.api.api_server import BaslatmaBayat, KayitAcilamadi
 
     try:
         from pemf_backend.api.api_server import start_ai_session
@@ -4135,7 +4137,11 @@ def start_ai_pro(payload: AiProStartPayload = AiProStartPayload()):
         )
         # BG60 · Y776: süre ilk sürüşle işlemeye başlar. H4-1.1: sayaç BURADA açılır (seans doğar doğmaz) — döngü onu ancak model ve
         # kamera açıldıktan sonra açıyor; o arada durdurulan / süresi dolan seans "hiç sürülmedi" diye kapanmalı.
-        _surus_muhasebesi.basla(_muhasebe_sid())
+        # 2.4.5: yalnız BU onayın seansı — arada Durdur + yeni Başlat geldiyse yeni seansın sayacı sıfırlanmaz.
+        _surus_muhasebesi.basla(_muhasebe_sid(str(payload.proposal_id)))
+    except BaslatmaBayat as _bayat:
+        # Durdurma satır yazılırken geldi: oturuma dokunulmadı, satır burada kapanır; 409 aşağıdaki nesil denetiminden.
+        _api_kayit._iptal_seans_satirini_kapat(_bayat.args[0])
     except KayitAcilamadi as _kayitsiz:
         # ⚠️ Y65 (sahip, 1-F inceleme S-İF1): tedavi kaydının DB satırı açılamadı → otonom sürüş BAŞLAMAZ (döngü açılmaz,
         # bobin sürülmedi). Başlamayan tedavi hekimin onayını YAKMAZ (D1.E06): DB düzelince aynı onayla başlanır.
