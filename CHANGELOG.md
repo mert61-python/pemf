@@ -72,6 +72,7 @@
 **Başlatıcı (PEMF Vet Client)**
 
 - Yeni görünüm. İkinci kez açılınca yeni pencere gelmez, açık olan öne çıkar. İndirmede tek toplam yüzde vardır, geri gitmez; İptal önce sorar.
+- Güncelleme kurulurken virüs programı ya da Windows araması yeni dosyaları okuyorsa bir dakikaya kadar bekler. Eskiden kurulum düşüyor, önceki sürüm kalıyordu.
 - Onarım ya da güncelleme yarıda kaldıysa ne yapılacağını yazar. Sürüm geri dönerse kayıtların etkilenmediğini söyler.
 - Kaldırma penceresi ortak yedek klasörü için "silmeyin" uyarısı gösterir.
 

@@ -22,6 +22,7 @@ pub mod flow;
 pub mod update_approval;
 pub mod install;
 pub mod manifest;
+mod lock_retry;
 pub mod model_list;
 pub mod net;
 pub mod cache;

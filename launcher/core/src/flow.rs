@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::{extract, install, manifest::Manifest, net, verify};
+use crate::{extract, install, lock_retry::KilitBekleme, manifest::Manifest, net, verify};
 
 /// UI'ya bildirilecek adımlar.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
@@ -1001,7 +1001,7 @@ fn temizle_ve_ac(
 ) -> Result<(), FlowError> {
     if rt.exists() {
         on(Progress::Extracting { what: crate::lang::t("rust.kurulum.eskiSurumTemizleniyor") });
-        fs::remove_dir_all(rt)?;
+        KilitBekleme::yeni().remove_dir_all(rt)?;
     }
     on(Progress::Extracting { what: "base".into() });
     if let Err(e) = extract::extract_zip_cancellable(zip, rt, butce, false, &|| {
@@ -1015,6 +1015,7 @@ fn temizle_ve_ac(
 
 /// App köklerini canlı ağaçtan yedeğe TAŞI (silme!): taşıma aynı birimde ~anlıktır ve geri alma buna dayanır.
 fn app_koklerini_yedege_tasi(rt: &Path, yedek: &Path, roots: &[String]) -> std::io::Result<()> {
+    let mut bekleme = KilitBekleme::yeni();
     for r in roots {
         let src = rt.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
         if !src.exists() {
@@ -1022,7 +1023,7 @@ fn app_koklerini_yedege_tasi(rt: &Path, yedek: &Path, roots: &[String]) -> std::
         }
         let dst = yedek.join(r.replace('/', std::path::MAIN_SEPARATOR_STR));
         fs::create_dir_all(dst.parent().unwrap_or(yedek))?;
-        fs::rename(&src, &dst)?;
+        bekleme.rename(&src, &dst)?;
     }
     Ok(())
 }
@@ -1198,20 +1199,29 @@ fn agac_yapisal_gecerli_mi(rt: &Path) -> bool {
         && kok.join("_internal").join("frontend").join("dist").join("index.html").is_file()
 }
 
-/// `runtime` → `runtime.old`, `runtime.new` → `runtime`. Aynı birimde rename = neredeyse anlık.
+/// `runtime` → `runtime.old`, `runtime.new` → `runtime`. Aynı birimde rename = neredeyse anlık; yeni açılan dosyaları o anda başka bir
+/// süreç okuyorsa (virüs tarayıcısı, arama dizinleyicisi) kilit geçene dek beklenir (`lock_retry`; üst süre takasın tamamı içindir) — tek kısa kilit
+/// güncellemeyi düşürmez.
 fn atomik_takas(install_root: &Path) -> Result<(), FlowError> {
     let rt = install::runtime_dir(install_root);
     let yeni = install::runtime_new_dir(install_root);
     let eski = install::runtime_old_dir(install_root);
+    let mut bekleme = KilitBekleme::yeni();
     if eski.exists() {
-        fs::remove_dir_all(&eski)?;
+        bekleme.remove_dir_all(&eski)?;
     }
     if rt.exists() {
-        fs::rename(&rt, &eski)?;
+        bekleme.rename(&rt, &eski)?;
     }
     // Bu rename başarısız olursa eski sürümü GERİ KOY — aksi halde ortada runtime kalmaz.
-    if let Err(e) = fs::rename(&yeni, &rt) {
-        let _ = fs::rename(&eski, &rt);
+    // Geri koymanın bekleme payı AYRI (ilk pay burada bitmiş olabilir) ve sonucu YUTULMAZ: düşerse cihaz o oturumda açılamaz, kullanıcı
+    // "Kurulumu onar" yolunu görür (sonraki açılışta `yarim_takasi_kurtar` da `runtime.old`u geri koyar).
+    if let Err(e) = bekleme.rename(&yeni, &rt) {
+        if eski.exists() {
+            if let Err(g) = KilitBekleme::yeni().rename(&eski, &rt) {
+                return Err(FlowError::GeriAlinamadi(crate::lang::t_ile("rust.kurulum.guncellemeGeriAlinamadi", &[("geri", &g.to_string()), ("adim", &e.to_string())])));
+            }
+        }
         return Err(e.into());
     }
     Ok(())
@@ -1328,10 +1338,11 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
             // Bozuk yeni sürümü kenara al (teşhis için sakla), eskiyi geri koy.
             let bozuk = install_root.join("runtime.bozuk");
             let _ = fs::remove_dir_all(&bozuk);
+            let mut bekleme = KilitBekleme::yeni();
             if rt.exists() {
-                let _ = fs::rename(&rt, &bozuk);
+                let _ = bekleme.rename(&rt, &bozuk);
             }
-            if let Err(hata) = fs::rename(&eski, &rt) {
+            if let Err(hata) = bekleme.rename(&eski, &rt) {
                 // 2. tur denetimi [3.1] alt-durumu (2026-08-20): eski→rt DÜŞTÜ (kilitli dosya /
                 // AV taraması runtime.old içinde tutamaç tutuyor) ve canlı ağaç az önce
                 // runtime.bozuk'a alındı → kurulum o oturum boyunca HİÇ runtime dizinsiz kalırdı
@@ -1339,7 +1350,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
                 // Doğrulanmamış-yeni'yi geri koy: çalışan-bilinmeyen > hiç yok. Hata çağırana
                 // AYNEN çıkar; çağıran (aşağıdaki yükseltme) operatörü açıkça uyarır.
                 if !rt.exists() && bozuk.is_dir() {
-                    let _ = fs::rename(&bozuk, &rt);
+                    let _ = KilitBekleme::yeni().rename(&bozuk, &rt);
                 }
                 return Err(hata.into());
             }
@@ -1373,6 +1384,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
             // DEĞİL: kökler `PEMF_Backend/_internal/ai_hub` gibi İÇ İÇE yollardır ve üst seviye
             // girdisi (`PEMF_Backend`) taşınırsa tüm ağaç — deps dâhil — EZİLİRDİ.
             // Kökleri YEDEKTEN oku: `runtime/`dekiler yeni sürüme aittir.
+            let mut bekleme = KilitBekleme::yeni();
             for kok in yedek_kokleri(&yedek) {
                 let src = yedek.join(kok.replace('/', std::path::MAIN_SEPARATOR_STR));
                 let dst = rt.join(kok.replace('/', std::path::MAIN_SEPARATOR_STR));
@@ -1387,7 +1399,7 @@ pub fn guncellemeyi_geri_al(install_root: &Path, b: &GeriAlmaBilgisi) -> Result<
                 if let Some(ust) = dst.parent() {
                     fs::create_dir_all(ust)?;
                 }
-                fs::rename(&src, &dst)?;
+                bekleme.rename(&src, &dst)?;
             }
             let _ = fs::remove_dir_all(&yedek);
         }
@@ -4546,6 +4558,78 @@ mod kp2_testleri {
         atomik_takas(&root2).unwrap();
         assert_eq!(exe_icerigi(&install::runtime_dir(&root2)), b"YENI");
         assert!(!install::runtime_old_dir(&root2).exists() && !install::runtime_new_dir(&root2).exists());
+    }
+
+    /// KRİTİK (R244 kurulum provası, 30-12): takas anında bir dosyayı başka süreç okuyorsa (virüs tarayıcısı / arama dizinleyicisi) kilit geçince
+    /// takas TAMAMLANIR. Kilit sırayla yeni ağaçta, canlı ağaçta ve önceki `runtime.old`da. Kilit hiç geçmezse eski sürüm yerinde, hata AYNEN.
+    #[test]
+    #[cfg(windows)]
+    fn KRITIK_R244_takas_KISA_kilitte_dusmez_KALICI_kilitte_eski_surum_yerinde() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        for (nerede, kalici) in [("yeni", false), ("canli", false), ("eski", false), ("yeni", true), ("canli", true)] {
+            let d = tempfile::tempdir().unwrap();
+            let root = d.path().join("kok");
+            kurulu(&root, b"ESKI-EXE");
+            for (dizin, icerik) in [(install::runtime_new_dir(&root), b"YENI-EXE".as_slice()), (install::runtime_old_dir(&root), b"DAHA-ESKI")] {
+                fs::create_dir_all(dizin.join("PEMF_Backend")).unwrap();
+                fs::write(dizin.join("PEMF_Backend").join(crate::platform::backend_exe_name()), icerik).unwrap();
+            }
+            let dizin = match nerede {
+                "yeni" => install::runtime_new_dir(&root),
+                "canli" => install::runtime_dir(&root),
+                _ => install::runtime_old_dir(&root),
+            };
+            let exe = dizin.join("PEMF_Backend").join(crate::platform::backend_exe_name());
+            let tutamac = fs::OpenOptions::new().read(true).share_mode(1).open(exe).unwrap();
+            let r = if kalici {
+                let r = atomik_takas(&root);
+                drop(tutamac);
+                r
+            } else {
+                let birakan = std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(600));
+                    drop(tutamac);
+                });
+                let r = atomik_takas(&root);
+                birakan.join().unwrap();
+                r
+            };
+            let canli = exe_icerigi(&install::runtime_dir(&root));
+            if kalici {
+                assert!(matches!(&r, Err(FlowError::Io(io)) if io.raw_os_error().is_some()), "{nerede}: {r:?}");
+                assert_eq!(canli, b"ESKI-EXE", "{nerede}: takas düşünce eski sürüm yerinde değil");
+            } else {
+                assert!(r.is_ok(), "{nerede}: 0,6 sn'lik kilit güncellemeyi düşürdü: {r:?}");
+                assert_eq!(canli, b"YENI-EXE", "{nerede}");
+                assert_eq!(exe_icerigi(&install::runtime_old_dir(&root)), b"ESKI-EXE", "{nerede}: geri dönüş yolu yok");
+            }
+        }
+    }
+
+    /// KRİTİK (R244): yeni ağaç yerleşemedi VE eski sürüm geri konamadı → ham hata değil "GERİ ALINAMADI" (kullanıcı onarma yolunu görür); eski
+    /// sürüm `runtime.old`da sağlam kalır ve sonraki açılışta geri konur.
+    #[test]
+    #[cfg(windows)]
+    fn KRITIK_R244_takas_geri_koymasi_da_DUSERSE_GERI_ALINAMADI_der() {
+        let d = tempfile::tempdir().unwrap();
+        let root = d.path().join("kok");
+        kurulu(&root, b"ESKI-EXE");
+        let (yeni, eski) = (install::runtime_new_dir(&root), install::runtime_old_dir(&root));
+        fs::create_dir_all(&yeni).unwrap();
+        fs::write(yeni.join("x"), b"Y").unwrap();
+        let _yeni_kilit = fs::File::open(yeni.join("x")).unwrap(); // kalıcı: yeni ağaç hiç taşınamaz
+        let eski_exe = eski.join("PEMF_Backend").join(crate::platform::backend_exe_name());
+        let tutan = std::thread::spawn(move || loop {
+            if let Ok(f) = fs::File::open(&eski_exe) {
+                break f; // ilk adım biter bitmez eski ağaç da kilitlenir
+            }
+        });
+        let r = atomik_takas(&root);
+        drop(tutan.join().unwrap());
+        assert!(matches!(&r, Err(FlowError::GeriAlinamadi(m)) if m.contains("GERİ ALINAMADI")), "{r:?}");
+        assert!(onarim_gerekir_mi(&r.unwrap_err()));
+        assert_eq!(exe_icerigi(&eski), b"ESKI-EXE", "çalışan sürüm kayboldu");
+        assert!(!install::runtime_dir(&root).exists());
     }
 
     /// Yarım takas kurtarma: runtime VAR ama yapısal bozuk + (a) yedek YOK → false; (b) yedek var ama kök listesi yok (geri

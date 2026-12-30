@@ -26,6 +26,7 @@ eski "1.9.5" notu gerçek sürüm 1.9.31'ken hâlâ burada duruyordu, 2026-08-18
 | `update_approval.rs` | **Güncelleme onayı** (Y253 / Y254) — yeni sürüm KULLANICI onayıyla iner ve kurulur: tek pencere, "Şimdi değil"; zorunlu güncelleme onaysız; seans sürerken bekler, bitince bobinler durdurulur, kurulur ve uygulama yeniden başlar. Soru açılışı BLOKLAMAZ ("Başlat" açık kalır) |
 | `share.rs` | **İkinci Windows hesabı** (Y182) — paylaşılan yerel grup "PEMF Data Users" + veri dizini / korumalı sır ve kimlik dosyalarına grup izni, tek yönetici onayıyla; kart, durum belirlenemese de eylem söyleyen metinle görünür |
 | `lang.rs` | **Çok dillilik** — `launcher/i18n/{tr,en}.json` ikiliye gömülü; arayüz aynı katalogdan; Rust iletileri `t()` ile |
+| `lock_retry.rs` | Güncelleme takasındaki klasör taşıma / silme — dosyayı o an başka süreç okuyorsa (virüs tarayıcısı, arama) kilit geçene dek en çok 60 sn yineler; başka hatada beklemez |
 | `cache.rs` · `model_list.rs` | **İndirme önbelleği** (DK · Y315) — zip saklama kuralı (internetsiz onarım için yalnız gerektiği kadar), "Önbelleği temizle", depolama özeti · profil kaldırma için profil dosya listesi (önbellekteki zip merkezi dizininden) |
 | `install.rs` · `platform.rs` · `lib.rs` | Kurulum yerleşimi (+ off-site yedek hedefi `PEMF_BACKUP_DIR`) · platform yardımcıları · API |
 
