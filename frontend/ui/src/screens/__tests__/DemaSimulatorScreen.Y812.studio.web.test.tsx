@@ -83,7 +83,7 @@ it("KRİTİK: sayfaya giden iletilerde hasta adı, türü, numarası ve kimlik a
   u.unmount();
 });
 
-it("KRİTİK: sayfa kamera, arşiv, hedef ya da konum istese de yalnız bobin durumu ve sensör gider", async () => {
+it("KRİTİK: sayfa kamera, arşiv, hedef ya da konum istese de yalnız bobin durumu ve sensör gider, alan haritası hiç istenmez", async () => {
   let publish: (kind: string, value: unknown) => void = () => undefined;
   mockLive.ikizDinle = jest.fn((listener: typeof publish) => {
     publish = listener;
@@ -98,6 +98,7 @@ it("KRİTİK: sayfa kamera, arşiv, hedef ya da konum istese de yalnız bobin du
   await act(async () => {});
   const kinds = new Set(f.sent(f.port()).map((message: { tur: string }) => message.tur));
   expect([...kinds].sort()).toEqual(["pemf.ikiz.durum", "pemf.ikiz.sensor"]);
+  expect(mockLive.alanAbone).not.toHaveBeenCalled();
   expect(mockGet).not.toHaveBeenCalled();
   u.unmount();
 });

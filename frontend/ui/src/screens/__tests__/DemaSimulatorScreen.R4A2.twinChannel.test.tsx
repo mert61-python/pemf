@@ -117,6 +117,7 @@ describe("R4-A.2 ikiz köprüsü — web MessageChannel", () => {
     expect(w.postMessage.mock.calls).toEqual([[JSON.stringify({ tur: "pemf.ikiz.kanal", surum: 2 }), "*", [kanallar[0].port2]]]);
     act(() => jest.advanceTimersByTime(1000));
     expect(turler(kanallar[0].port1)).toContain("pemf.ikiz.durum");
+    expect(kanallar[0].port1.listeners.size).toBe(0); // Y812: ikizden istek kabul edilmez (yalnız Studio'nun portu dinlenir)
     expect(w.postMessage).toHaveBeenCalledTimes(1);
     expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true]]);
     u.unmount();

@@ -50,6 +50,19 @@ async function open() {
   return u;
 }
 
+it("KRİTİK: el sıkışmadan önce gelen istek iş yaptırmaz", async () => {
+  const u = render(<DemaSimulatorScreen />);
+  act(() => mockView.props.onLoadEnd());
+  const status = { tur: "pemf.studio.elmer", no: 1, is: "durum" };
+  const asked = () => mockGet.mock.calls.filter(([path]) => String(path).startsWith("/simulation/")).length;
+  await say(status);
+  expect([asked(), replies().length]).toEqual([0, 0]);
+  await say(HELLO);
+  await say(status);
+  expect([asked(), replies().length]).toEqual([1, 1]);
+  u.unmount();
+});
+
 it("sayfa boyu uygulanır, bölüm değişince başa döner; ölçüm betiği Studio'ya enjekte edilmez", async () => {
   const u = await open();
   const height = () => StyleSheet.flatten(u.getByTestId("simulasyon-cerceve").props.style).height;

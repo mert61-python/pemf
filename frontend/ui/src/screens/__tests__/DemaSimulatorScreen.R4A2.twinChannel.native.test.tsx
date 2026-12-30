@@ -72,6 +72,20 @@ it("KRİTİK: yerelde ikize ileti İLK hazir'dan SONRA (yüklü + 3 sn boyunca h
   u.unmount();
 });
 
+it("KRİTİK: ikiz görünümünden gelen Studio isteği iş yaptırmaz; aynı istek Studio'dan yanıtlanır", async () => {
+  const ask = () => act(async () => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.studio.depo","no":1,"is":"oku"}' } }));
+  const u = await ikizYuklu();
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
+  await ask();
+  expect(turler()).not.toContain("pemf.studio.yanit");
+  await act(async () => fireEvent.press(u.getByRole("tab", { name: T("dema.gorunumStudio") })));
+  act(() => mockWV.props!.onLoadEnd());
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
+  await ask();
+  expect(turler()).toContain("pemf.studio.yanit");
+  u.unmount();
+});
+
 it("KRİTİK: ikiz kökü DIŞINA üst çerçeve gezinmesi ENGELLENİR, köprü kapanır, ileti 'engellendi' der", async () => {
   const u = await ikizYuklu();
   await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
