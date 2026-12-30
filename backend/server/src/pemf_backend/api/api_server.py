@@ -5775,7 +5775,14 @@ def _uyku_kesinti_dakikasi(start_mono, surus_bitti_mono, db_session_id=None):
 def _uyku_kesintisi_bildir(dakika: int, bosluk_ms, db_session_id) -> None:
     """SHP-21: "seans kesildi (uyku)" TEK kaynağı — operatöre iki dilli bildirim (watchdog dalında STOP'tan ÖNCE; `_bildir` fırlatmaz).
     Olay `session.sleep_interrupted` (G6 telefon bildirimi buna abone olur) AYRI: `_uyku_olayini_yayinla`, ACİL DURDUR'dan SONRA."""
-    _bildir(lambda d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika), "error")
+    _bildir(
+        lambda d: ceviri.t("bildirim.uykuSeansKesildi", dil=d, dakika=dakika),
+        "error",
+        meta={
+            **live_state.cihaz_meta("BLD-3"),
+            "yalniz_zil": True,
+        },  # 2.4.5 #58: çözülebilir uyarı; telefonu aşağıdaki abone arar
+    )
 
 
 def _uyku_cihaz_bildirimi(event) -> None:
@@ -8467,7 +8474,7 @@ def _estop_teyitsiz_meta(reason: str) -> dict:
     """ACİL DURDUR teyitsizliğinin telefon bildirimi. INC-D-77 (1): kart KOPUNCA durdurmayı kopmanın kendisi tetikler ve STOP zaten
     ulaşamaz → AYNI olayın bildirimine satır olur (telefon ikinci kez çalmaz, ileti kaybolmaz). Başka her nedende ayrı bildirim."""
     if reason == "stm_disconnected":
-        return live_state.cihaz_meta("BLD-3", olay=reason)
+        return {**live_state.cihaz_meta("BLD-3", olay=reason), "cozum": "durma"}  # 2.4.5 #58: içerik «durmadı olabilir»
     return live_state.cihaz_meta("BLD-1")
 
 
@@ -8960,6 +8967,7 @@ async def estop_mandalini_sifirla(request: Request):
         except Exception:
             logging.getLogger(__name__).warning("Mandal sıfırlama denetim izi yazılamadı.", exc_info=True)
         _bildir(lambda d: ceviri.t("bildirim.mandalSifirlandi", dil=d), "warning")
+        live_state.uyarilari_coz()  # 2.4.5 #58: kilit açıldı → kanıtı gelmiş kopma / kilit uyarıları düşer
         with _session_lock:
             _aktif = bool(_active_session.get("is_active"))
         if not _aktif:
