@@ -98,6 +98,16 @@ def test_the_operator_can_still_replace_it_and_it_is_backed_up(svc):
     assert (backups(svc)[0] / "duzlem_kalibrasyonu.json").read_bytes() == before
 
 
+def test_two_backups_in_the_same_second_do_not_overwrite_each_other(svc, monkeypatch):
+    monkeypatch.setattr(svc.time, "strftime", lambda *_a: "20261230-120000")
+    old = []
+    for shift in (0.0, 30.0, 60.0):
+        assert run(svc, "ekran", CABIN_CAM, shift=shift)["yazildi"] is True
+        old.append(stored(svc))
+    assert [b.name for b in backups(svc)] == ["20261230-120000-isaret", "20261230-120000-isaret_2"]
+    assert [(b / "duzlem_kalibrasyonu.json").read_bytes() for b in backups(svc)] == old[:2]
+
+
 def test_the_first_calibration_is_still_written_by_itself(svc):
     s = run(svc, "hazirlik", None)
     assert s["yazildi"] is True and "yedek" not in s and backups(svc) == []
