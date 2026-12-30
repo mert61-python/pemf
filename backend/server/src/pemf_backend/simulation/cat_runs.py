@@ -18,6 +18,7 @@ import uuid
 from pathlib import Path
 
 from pemf_backend.common import hidden_process
+from pemf_backend.common.loop_safety import dongu_hatasini_bildir
 from pemf_backend.common.subprocesses import DUSUK_ONCELIK, TEK_IS_PARCACIGI
 from pemf_backend.simulation import cat_field, job_guard
 
@@ -136,9 +137,11 @@ class CatRuns:
             except _Stopped as e:
                 state, reason = (FAILED, str(e)) if str(e) else (CANCELLED, "")
             except (OSError, ValueError) as e:
-                logger.warning("kedi kesiti hesabı bitmedi: %s", e)
+                dongu_hatasini_bildir(
+                    "kedi kesiti hesabı bitmedi: %s", e, logger=logger, seviye=logging.WARNING, exc_info=False
+                )
             except Exception:
-                logger.exception("kedi kesiti hesabı bitmedi")
+                dongu_hatasini_bildir("kedi kesiti hesabı bitmedi", logger=logger)
             with self._lock:
                 self._current = None
                 if run.state == RUNNING:
