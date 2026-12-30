@@ -114,8 +114,16 @@ describe("UX-006 + DA-10 — duty / faz / sürüş kipi 'Gelişmiş ▸' katınd
     fireEvent.changeText(u.getByLabelText("Faz (°)"), ".");
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
     expect((platformAlert as jest.Mock).mock.calls).toEqual([
-      ["Geçersiz değer", "\".\" sayı olarak okunamadı. Lütfen Faz (°) alanını kontrol edin."],
+      ["Geçersiz değer", "\",\" sayı olarak okunamadı. Lütfen Faz (°) alanını kontrol edin."], // 2.4.5 #5: kutuda da "," görünür
     ]);
+  });
+
+  it("2.4.5 #5: okunamayan değerin uyarısı kutuda GÖRÜNENİ yazar (kutu virgül, uyarı nokta göstermez)", async () => {
+    const u = await manuel();
+    fireEvent.changeText(u.getByLabelText("Frekans (Hz)"), "7.8.3");
+    expect(u.getByLabelText("Frekans (Hz)").props.value).toBe("7,8.3");
+    await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
+    expect(platformAlert).toHaveBeenLastCalledWith("Geçersiz değer", "\"7,8.3\" sayı olarak okunamadı. Lütfen Frekans (Hz) alanını kontrol edin.");
   });
 
   it("KRİTİK (DA-10): sürüş kipi seçicisi katlıyken YOK, açınca bobin seçiminin ÜSTÜNDE; GEÇ GELEN VERİ: kip bildirilince başlık yeniden yazılır", async () => {

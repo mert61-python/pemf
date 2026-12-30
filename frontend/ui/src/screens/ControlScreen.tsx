@@ -501,7 +501,7 @@ export function ControlScreen() {
       const [raw, dflt] = fields[key];
       const v = readNumber(raw, dflt);
       if (v === null) {
-        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw, key: alanAdi[key] }));
+        platformAlert(t("kontrol.ekran.gecersizDeger"), t("kontrol.ekran.gecersizDegerGovde", { raw: decimalText(raw), key: alanAdi[key] }));
         return null;
       }
       out[key] = v;

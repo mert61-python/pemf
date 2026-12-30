@@ -123,14 +123,18 @@ describe("Onay sorusu", () => {
   it("düğmeler bilgisayarda sağda en az 136 px, telefonda yarı yarıya", async () => {
     await ask(() => platformConfirm("Hasta Sil", "Zeytin silinecek.", "Sil", { tehlikeli: true }));
     // Düğmeyi saran ilk kap (düğmenin kendi stilinde minHeight vardır).
-    const slot = () => {
-      let node = screen.getByTestId("onay-penceresi-onay").parent;
+    const slot = (id = "onay-penceresi-onay") => {
+      let node = screen.getByTestId(id).parent;
       while (node && (!node.props.style || "minHeight" in flat(node.props.style))) node = node.parent;
       return flat(node?.props.style);
     };
     expect(slot()).toMatchObject({ minWidth: 136 });
     mockWindow.now = phone;
     screen.rerender(<ApprovalDialogProvider><></></ApprovalDialogProvider>);
-    expect(slot()).toMatchObject({ flex: 1 });
+    // 2.4.5 #24: yarı yarıya = iki düğme de aynı tabandan aynı oranda büyür; taban 0 değil ki uzun etiketli üçüncü düğme alt satıra insin.
+    const [confirm, cancel] = [slot(), slot("onay-penceresi-vazgec")];
+    expect(confirm.flexGrow).toBe(1);
+    expect(confirm.flexBasis).toBeGreaterThan(0);
+    expect([cancel.flexGrow, cancel.flexBasis]).toEqual([confirm.flexGrow, confirm.flexBasis]);
   });
 });

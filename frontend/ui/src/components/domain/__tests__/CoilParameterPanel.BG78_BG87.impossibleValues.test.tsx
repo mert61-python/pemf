@@ -39,12 +39,14 @@ it("KARŞIT: '0' süresiz sürüştür — eskisi gibi gider ve açıkça uyarı
   expect(u.getByText(/^Süre girilmedi/)).toBeTruthy();
 });
 
-it.each([["Frekans (Hz)", "1.2.3"], ["Duty (%)", "x"], ["Faz (°)", "9o"]])("%s kutusunda sayı olmayan %p → komut gitmez, alan adıyla söylenir", async (alan, deger) => {
+// 2.4.5 #5: kutu değeri dilin ayırıcısıyla yazar; uyarı da kutuda GÖRÜNENİ söyler.
+it.each([["Frekans (Hz)", "1.2.3", "1,2.3"], ["Duty (%)", "x", "x"], ["Faz (°)", "9o", "9o"]])("%s kutusunda sayı olmayan %p → komut gitmez, alan adıyla söylenir", async (alan, deger, gorunen) => {
   const u = render(<CoilParameterPanel {...temel} />);
   await yaz(u, alan, deger);
   await bas(u, "Bobini başlat");
   expect(govdeler()).toEqual([]);
-  expect(u.getByText(`"${deger}" sayı olarak okunamadı. Lütfen ${alan} alanını kontrol edin. Bobin başlamadı.`)).toBeTruthy();
+  expect(u.getByLabelText(alan).props.value).toBe(gorunen);
+  expect(u.getByText(`"${gorunen}" sayı olarak okunamadı. Lütfen ${alan} alanını kontrol edin. Bobin başlamadı.`)).toBeTruthy();
 });
 
 it("virgüllü frekans tam okunur; boş alan üst satırın değeriyle gider", async () => {
