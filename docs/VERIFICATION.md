@@ -463,7 +463,7 @@ Kuyu — plan: `docs/research-ai-pro-phantom-petri-plan.md`). Sürüş bilinçli
    doğrulanmalıdır** (aynı kamera onu da besliyor).
 5. Ölçüm kabul edilirse `PEMF_ARASTIRMA_AIPRO=1` yapılır (sahip kararı Y145: bugün KAPALI — açma kararı sahibin).
    **NSSM servis kipinde** kurulum bunu servis ortamına yazar; **launcher kipinde** `device.env`'e yazmak ETKİSİZDİR — launcher
-   bayrağı kendi ortamından geçirir (`launcher/core/src/install.rs` `ENV_ARASTIRMA_AIPRO`, varsayılan `0`); backend `.env`i
+   bayrağı yalnız kendi ortamında TANIMLIYSA aynen geçirir (`launcher/core/src/install.rs` `ENV_ARASTIRMA_AIPRO`; 2.4.5'ten beri varsayılan yazmaz, Y805); backend `.env`i
    KENDİ okumaz. Doğrulama: `GET /api/ai/hazirlik?derin=1` yanıtında
    `arastirmaAiPro.acik == true`.
 
