@@ -103,7 +103,7 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 | [`backend/server/src/pemf_backend/network/`](backend/server/src/pemf_backend/network/README.md) | Mosquitto/ağ-durumu/UDP-keşif süpervizörleri + mDNS + tünel + bulut eşitleme. ⚠️ Mosquitto yolu `PEMF_ESP_ENABLED=0` iken KULLANILMAZ (ESP söküldü) |
 | [`backend/server/src/pemf_backend/database/`](backend/server/src/pemf_backend/database/README.md) | Yerel SQLite/**SQLCipher** kalıcılık (hasta/seans/sensör/auth) + MQTT outbox |
 | [`backend/server/src/pemf_backend/common/`](backend/server/src/pemf_backend/common/README.md) | Herkesin kullandığı yardımcılar: yollar, ayar birleştirme, konsolsuz alt süreç, Türkçe metin, çeviri |
-| [`backend/server/src/pemf_backend/`](backend/server/README.md) (öteki klasörler) | `ai/` · `cabin/` · `field/` · `session/` · `security/` · `maintenance/` · `reports/` · `update/` · `modules/`: görevleri bağlantıdaki tabloda |
+| [`backend/server/src/pemf_backend/`](backend/server/README.md) (öteki klasörler) | `ai/` · `cabin/` · `field/` · `simulation/` · `session/` · `security/` · `maintenance/` · `reports/` · `update/` · `modules/`: görevleri bağlantıdaki tabloda |
 | [`backend/server/config/`](backend/server/config/README.md) | Uygulama config'i (MQTT/timer/performans) + `credentials/` (sır) |
 | [`backend/server/modules/`](backend/server/modules/README.md) | Geliştirici modüllerinin tanımları (paketle gelen) |
 

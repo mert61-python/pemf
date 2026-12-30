@@ -2,7 +2,7 @@
   "expo": {
     "name": "PEMF Vet Mobil",
     "slug": "pemf-vet-responsive",
-    "version": "2.4.4",
+    "version": "2.4.5",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "scheme": "pemfvet",
@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pemf.vet",
-      "buildNumber": "10",
+      "buildNumber": "11",
       "infoPlist": {
         "NSCameraUsageDescription": "Fotoğraf çekip yapay zekâ ile ön değerlendirme yapmak ve eşleştirme karekodunu okutmak için kamera izni gerekir.",
         "NSPhotoLibraryUsageDescription": "AI analizi için fotoğraf seçmek amacıyla galeri erişimi gereklidir.",
@@ -33,7 +33,7 @@
       },
       "package": "com.pemf.vet",
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 49,
+      "versionCode": 50,
       "allowBackup": false,
       "usesCleartextTraffic": true,
       "blockedPermissions": [

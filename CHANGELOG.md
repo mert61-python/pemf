@@ -6,6 +6,78 @@
 > başına değil, *birlikte* kötüdür: bir davranış değiştiğinde veteriner bunu arıza sanar, destek de
 > hangi sürümün ne yaptığını bilemez. (2026-08-09 denetimi, Tier 3.)
 
+## launcher 2.4.5 — [TARİH] · app 2.4.5 · mobile 2.4.5
+
+> **İndirme:** 2.4.4'ten geçen bilgisayarda yaklaşık 0,4 GB iner (uygulama ~0,1 GB, başlatıcı ~0,3 GB). Kitaplıklar ve yapay zekâ paketleri değişmedi, yeniden inmez. 2.4.3 ya da daha eski bir sürümden
+> geçiyorsanız bir kez büyük iner (~1,8 GB; Veteriner Hekim bölümü kuruluysa ~2,2 GB). Hasta ve seans kayıtlarınız yerinde kalır. Kontrol kartının yazılım sürümü değişmedi (v2.6).
+>
+> **2.4.2 ya da daha eski bir sürümden geçiyorsanız:** daha önce düzenlediğiniz hasta kartlarını kontrol edin, silinmiş bilgi olabilir (ayrıntı 2.4.3 bölümünde);
+> cihaz Wi-Fi'sinin parolası da bir kez değişir.
+>
+> **Henüz denenmeyenler:** bu sürüm testlerde ve sanal kartla denendi; gerçek kart, kabin bilgisayarı ve gerçek telefonla denenmedi. Seans boyunca cihazın başından ayrılmayın.
+
+**Simülasyon sekmesi (PEMF / DEMA Studio)**
+
+- Sekme baştan yapıldı: üç boyutlu kabin ve kedi, hazır örnekler, senaryo karşılaştırma, fotoğrafla ölçü. Bilgisayarda ve telefonda, Türkçe ve İngilizce.
+- Canlı seansta hangi bobinin çalıştığını ve kediye düşen alanı gösterir. Veri 3 saniye gelmezse sayfa görüntünün canlı olmadığını söyler.
+- Bobin numaraları cihazdakiyle aynı. Manyetik alanın yanında elektrik alan da seçilebilir.
+- Kendi kedinizin kesitini hesaplamak için isteğe bağlı Elmer programı (15 MB) sekmeden indirilir ve kaldırılır. Öteki her şey onsuz çalışır.
+- Gösterilenler hesaplanmış değerlerdir, cihaz ölçümü değildir; seans ayarı önermez. Sayfadan cihaza komut gitmez.
+
+**Hesap**
+
+- Şifre değiştirme programda (Ayarlar) ve sitede. Önce şimdiki şifre sorulur; öteki cihazlarda oturum kapanır.
+- Hesap silme aynı yerlerde. Neyin silinip neyin kalacağı önce yazılır; hasta ve seans kayıtları cihazda kalır. Süren abonelik varsa hesap silinmez.
+- Yanlış PIN yazılınca PIN'in hatalı olduğu yazar. Kişi seçme yazıları bölüme göre: "Hekim seçin", "Araştırmacı seçin", "Kişi seçin".
+- Kayıt formunda üç yasal metnin bağlantısı var. Profil ekranındaki çıkış da önce sorar. Süresi geçmiş şifre bağlantısında ne yapılacağı hemen yazar.
+
+**Açılış ve başlatıcı (PEMF Vet Client)**
+
+- Program beklenmedik biçimde kapanırsa başlatıcı en çok üç kez yeniden açar ve ne olduğunu yazar. Bobinleri çalıştırmaz, seansı sürdürmez, ACİL DURDUR kilidini açmaz.
+- İnternet yokken "Çevrimdışı başlat", o bilgisayarda daha önce internetliyken giriş yapılmış hesapla programı açar; ikinci giriş ekranı çıkmaz. Şifre bilgisayara kaydedilmez.
+- Güncellemelerden kalan ve artık kullanılmayan 38 yapay zekâ dosyası silinir (en çok ~0,8 GB yer açılır). Kendi eklediğiniz dosyalara dokunulmaz.
+
+**Kontrol kartı**
+
+- Kart internet yokken de ve program açıkken takıldığında da denetlenir; yazılımı eskiyse program kendi içindeki dosyayla günceller. Seans sürerken, bobin çalışırken ya da ACİL DURDUR
+  kilitliyken karta yazılmaz.
+- Sanal kartla denendi, gerçek kartta henüz denenmedi.
+
+**Seans ve durdurma**
+
+- Seans kartında hastanın adı ve hedef bölge yazar; eşleştirilmiş telefonda da görünür. Son dakikada kalan süre saniyeyle iner.
+- ACİL DURDUR kilitliyken Başlat düğmeleri sönüktür ve ne yapılacağı altında yazar. Bir satırı ✕ ile kapatınca alttaki düğmeler yerinden oynamaz.
+- Seans başka cihazdan yürütülüyorsa hangi cihazda sürdüğü yazar.
+- Durdur'un hemen ardından Başlat denince yeni seansın kaydı ve süresi eskisiyle karışmaz.
+- Kablo yeniden takılıp bobinlerin durduğu kesinleşince uyarı kapanır; kesinleşmeden kapanmaz.
+
+**Yapay zekâ**
+
+- Petride AI Pro her bilgisayarda açık. Kabin kalibrasyonu yapılmamışsa AI Pro bunu söyler, ışık ya da yerleştirme önermez.
+- Hasta, bölüm ya da hedef değişince önceki hazırlık kullanılmaz. Boş kabinde plaka görünüyor denmez.
+- Petri sonucunda plakanın yakın görüntüsü açılır ve her kuyunun üstünde adı yazar. RNA ekranı "örnek" der.
+- Bir hata tek kutuda ve görünen yerde yazar. Çok karanlık fotoğraf ayrıca söylenir. Listeye "Tüm analizler" düğmesiyle dönülür.
+- Bir etkinin ters yöndeki nedenleri ok yerine "Karşı yönde" diye yazar.
+
+**Hastalar, geçmiş ve raporlar**
+
+- Yaş her ekranda ve raporda yıl ya da ay olarak yazar (2 yaş, 4 ay); ondalık sayılar Türkçede virgüllüdür (7,83 Hz). Karta giden değer değişmedi.
+- Yeni kaydedilen hasta kendiliğinden seçilir. Çok kayıt seçilince "Seçilenleri Sil" hep görünür yerdedir.
+- Petri tablosu Raporlar klasörüne kaydedilir; "Klasörü aç" düğmesi klasörü gösterir. Kısa seansın süresi raporda 0 görünmez.
+
+**Telefon**
+
+- Alt çubuk günlük işe göre dizildi; Geçmiş "Daha Fazla" içinde. Yapay zekâ ekranında geri tuşu analiz listesine döner.
+- Hızlı iki kez basınca ikinci basış alttaki ekrana gitmez; ACİL DURDUR ve durdurma düğmeleri bu beklemeye girmez.
+- Kalan süre ve kısa iletiler ACİL DURDUR ile üst üste binmez. Seans bitince izleme bildirimi kalkar. Listeler bilgisayar açılınca kendiliğinden yenilenir.
+- Bilinen eksik: telefon uygulamasında sayfa kayarken ACİL DURDUR'a ilk dokunuş durdurmazsa bir kez daha basın.
+
+**Teknik:** Android sürüm kodu 50. Kart yazılımı v2.6 dosyası uygulama paketinin içinde de gelir; ağ protokolü değişmedi. Eski frontend OTA kanalı sürümü 1.4.10 (kullanım dışı; yalnız sürüm dosyası).
+
+## app 2.4.5 — [TARİH] (Windows uygulama paketi; değişiklikler yukarıdaki launcher 2.4.5 bölümünde)
+
+Paket kimliği manifestle yazılır. Tek-parça `base.zip` YAYINLANMADI.
+
 ## launcher 2.4.4 — 2026-12-30 · app 2.4.4 · mobile 2.4.4
 
 > **Bir kez büyük indirme:** bu güncelleme bilgisayarda yaklaşık 1,8 GB iner (uygulama + kitaplıklar ~1,47 GB, başlatıcı ~0,3 GB); Veteriner Hekim bölümü kuruluysa ~2,2 GB. Programın altındaki
