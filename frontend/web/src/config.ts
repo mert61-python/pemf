@@ -297,8 +297,8 @@ export const MODULES: Module[] = [
     id: 'vet',
     get name() { return i18n.t('baslatici.profil.veteriner') },
     get tagline() { return i18n.t('icerik.profil.vet.tagline') },
-    // manifest profiles.vet = 0,12 GB (eskiden 0.9 yazıyordu — 7 kat fazla).
-    sizeGB: 0.2,
+    // manifest profiles.vet = 0,44 GB: 2.4.4'ten beri kendi ekranındaki yapay zekâların hepsini taşır (Y791; önceki 0,14).
+    sizeGB: 0.4,
     included: true,
     addonMonthly: 0,
     get includes() {

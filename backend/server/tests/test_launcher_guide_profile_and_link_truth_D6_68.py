@@ -4,7 +4,7 @@
 
 Kusur 1 (B-7.24): kılavuz "Veteriner profili Ev Sahibi teşhis modellerini de içerir (bu yüzden boyutu daha büyüktür)" diyordu; profiller
 arası bağ 2026-08-10'da kaldırıldı (`index.html` `PROFILE_DEPS = { home: [], vet: [], research: [] }`) ve manifestte vet paketi home'dan
-KÜÇÜK (152 MB < 333 MB). Yalnız Veteriner'i seçen hekim teşhis modellerinin kurulduğunu sanıyordu.
+KÜÇÜKTÜ (152 MB < 333 MB; 2.4.4'te vet kendi modellerinin hepsini taşır, 470 MB — Y791). Yalnız Veteriner'i seçen hekim teşhis modellerinin kurulduğunu sanıyordu.
 
 Kusur 2 (B-7.25): kılavuz "PEMF donanımı bilgisayarınızla AYNI Wi-Fi ağında olmalıdır … cihazın IP adresini elle girin" diyordu; varsayılan
 kurulumda bobinler USB / STM32 kartından sürülür (`live_state.STM_COIL_IDS`), ESP kapalıdır (`PEMF_ESP_ENABLED` varsayılanı "0"). Y37:
@@ -129,11 +129,11 @@ def test_KRITIK_cihaz_baglantisi_metni_KIPE_gore_dogru_USB_ve_ESP_notu_D6_68():
 
 
 def test_KARSIT_D6_68_kapinin_olcum_kaynaklari_GERCEK():
-    """Aparat kendi kendine yeşil olmasın: bağlar bugün BOŞ, manifestte vet < home, ESP varsayılanı KAPALI, STM 1-7 / ESP 8."""
+    """Aparat kendi kendine yeşil olmasın: bağlar bugün BOŞ, manifestte üç profilin boyu birbirinden farklı (home < vet < research), ESP varsayılanı KAPALI, STM 1-7 / ESP 8."""
     from pemf_backend.device import live_state
 
     assert _profil_bagimliliklari() == {"home": [], "vet": [], "research": []}
     boyut = {k: v["size"] for k, v in json.loads(MANIFEST.read_text(encoding="utf-8"))["profiles"].items()}
-    assert boyut["vet"] < boyut["home"], boyut
+    assert boyut["home"] < boyut["vet"] < boyut["research"], boyut
     assert _esp_varsayilan_acik() is False
     assert (_aralik(live_state.STM_COIL_IDS), _aralik(live_state.ESP_COIL_IDS)) == ("1-7", "8")
