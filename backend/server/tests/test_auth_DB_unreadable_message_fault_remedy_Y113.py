@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Y113 (S-B2.5 · 2-B incelemesi) — kimlik veritabanı OKUNAMAZKEN kapılar KAPALI kalır; ileti, günlük ve `/api/operators`
-ARIZAYI ve ÇAREYİ söyler, "Operatör seçin" DEMEZ.
+ARIZAYI ve ÇAREYİ söyler, "Hekim seçin" DEMEZ.
 
-ÖLÇÜLEN KUSUR: `be3e6ee` (B2-1.1) kimlik kapılarını auth DB arızasında fail-closed yaptı; ama 428 iletisi "Operatör seçin —
+ÖLÇÜLEN KUSUR: `be3e6ee` (B2-1.1) kimlik kapılarını auth DB arızasında fail-closed yaptı; ama 428 iletisi "Hekim seçin —
 … hangi hekim olduğunuzu seçin" kaldı: operatör listesi de okunamıyor (seçmek imkânsız), operatörsüz klinikte seçilecek kimse
 yok — operatör yanlış eyleme yönlendiriliyordu; günlük satırı ("kayitli operator listesi okunamadi …") çare söylemiyordu.
 SAHİP KARARI Y113: kapılar KAPALI kalır (değerlendirme ve silme 428; STOP ve ACİL DURDUR etkilenmez); ileti ve günlük
@@ -80,7 +80,7 @@ def _iki_hekim_jetonlar(o):
 
 
 def _ariza_iletisi_mi(metin: str) -> bool:
-    return metin.startswith(ARIZA_BASI) and CARE in metin and "Operatör seçin" not in metin
+    return metin.startswith(ARIZA_BASI) and CARE in metin and "Hekim seçin" not in metin
 
 
 def _detay(r) -> str:
@@ -112,7 +112,7 @@ def test_KRITIK_kimlik_DB_okunamazken_428_ve_503_ARIZA_ve_CAREYI_soyler(o, monke
     assert (r_sil.status_code, hasta) == (428, 1), (r_sil.status_code, _detay(r_sil))
     assert (r_ai.status_code, ai_kalan) == (428, 2), (r_ai.status_code, _detay(r_ai))
     assert r_op.status_code == 503, r_op.text[:200]
-    # ileti arızayı ve çareyi söyler, "Operatör seçin" DEMEZ (Y113)
+    # ileti arızayı ve çareyi söyler, "Hekim seçin" DEMEZ (Y113)
     for ad, r in (
         ("değerlendirme", r_deg),
         ("hasta silme", r_sil),
@@ -120,7 +120,7 @@ def test_KRITIK_kimlik_DB_okunamazken_428_ve_503_ARIZA_ve_CAREYI_soyler(o, monke
         ("/api/operators", r_op),
     ):
         assert _ariza_iletisi_mi(_detay(r)), (
-            f"{ad} iletisi arızayı/çareyi söylemiyor ya da 'Operatör seçin' diyor: {_detay(r)!r}"
+            f"{ad} iletisi arızayı/çareyi söylemiyor ya da 'Hekim seçin' diyor: {_detay(r)!r}"
         )
 
 
@@ -164,14 +164,14 @@ def test_KARSIT_kimlik_DB_okunamazken_ACIL_DURDUR_ve_STOP_kapilanmaz_JETON_sahib
 
 
 def test_KARSIT_SAGLAM_DB_kayitli_cihazda_kimliksiz_ileti_OPERATOR_SECIN_kalir(o):
-    """Arıza YOKKEN ileti değişmez: kayıtlı operatörlü cihazda kimliksiz istek "Operatör seçin" der (eylem: operatör seç)."""
+    """Arıza YOKKEN ileti değişmez: kayıtlı operatörlü cihazda kimliksiz istek "Hekim seçin" der (eylem: operatör seç)."""
     _iki_hekim_jetonlar(o)
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
     pid = o.hdb.add_patient({"name": "Boncuk", "species": "Kedi", "operator_email": MEHMET})
     r_deg = o.lan.post("/api/ai/log/review", json={"analysis_id": aid, "status": "approved", "reviewed_by": ""})
     r_sil = o.lan.delete(f"/api/patients/{pid}")
     for r in (r_deg, r_sil):
-        assert r.status_code == 428 and _detay(r).startswith("Operatör seçin"), (r.status_code, _detay(r))
+        assert r.status_code == 428 and _detay(r).startswith("Hekim seçin"), (r.status_code, _detay(r))
         assert ARIZA_BASI not in _detay(r)
     assert o.yerel.get("/api/operators").status_code == 200
 

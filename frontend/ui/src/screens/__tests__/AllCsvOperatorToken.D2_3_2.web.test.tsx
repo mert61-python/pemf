@@ -82,7 +82,7 @@ async function kur(oturum: string, operatorler: SahteOperator[]) {
       const listeli = /session_ids=\d/.test(yol);
       const jeton = operator || (yol.match(/operator_token=([^&]+)/) || [])[1] || null;
       if (operatorler.length > 0 && !listeli && !jeton) {
-        return [428, { detail: "Operatör seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin." }];
+        return [428, { detail: "Hekim seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin." }];
       }
       return [200, { status: "success", yol: "C:\\Masaustu\\PEMF_Gecmis.csv", ad: "PEMF_Gecmis.csv" }];
     }

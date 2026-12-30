@@ -1,6 +1,6 @@
 import i18n from "i18next";
 
-import { inResearchProfile } from "@/services/activeProfile";
+import { activeProfile, inResearchProfile } from "@/services/activeProfile";
 // Author: mertaygn, cglrgrkn
 /**
  * HASTA KAPSAMI (KVKK kapısı) — 2026-08-08
@@ -40,19 +40,27 @@ export function canChooseScope(
   return Boolean(myEmail) && (roles.isExpert || roles.isResearcher);
 }
 
+/** Kayıtların kimin adına yazıldığını anlatan söz: klinikte hekim, araştırmada araştırmacı, evde kişi (2.4.5 #47; "operatör" denmez). */
+export const personTerm = (): { one: string; select: string } => {
+  const profile = activeProfile();
+  if (profile === "researcher") return { one: i18n.t("hesap.terim.arastirmaci.tekil"), select: i18n.t("hesap.terim.arastirmaci.secin") };
+  if (profile === "pet_owner") return { one: i18n.t("hesap.terim.kisi.tekil"), select: i18n.t("hesap.terim.kisi.secin") };
+  return { one: i18n.t("hesap.terim.hekim.tekil"), select: i18n.t("hesap.terim.hekim.secin") };
+};
+
 /**
  * KİMLİK İSTEMİ (D2.70 · Y103) — kimliksizken (cihazda kayıtlı operatör var, kimse seçili değil ya da kilit sonrası)
  * Hastalar, Seans Geçmişi ve AI Geçmişi kayıt göstermez, bunu söyler. TEK KAYNAK: ekranlar metni buradan alır.
  */
-export const kimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.istem");
+export const kimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.istem", { kisi: personTerm().one });
 
 /** A-61: hasta eklemek KİMLİK ister — kimliksiz eklenen hasta sahipsiz yazılır ve herkesin "Benim" listesine düşerdi. */
 export const eklemeKimlikIstemiMetni = (): string =>
-  inResearchProfile() ? i18n.t("hasta.kimlik.eklemeIstemArastirma") : i18n.t("hasta.kimlik.eklemeIstem");
+  inResearchProfile() ? i18n.t("hasta.kimlik.eklemeIstemArastirma") : i18n.t("hasta.kimlik.eklemeIstem", { kisi: personTerm().one });
 
 /**
  * Y113 — CİHAZIN KİMLİK VERİTABANI OKUNAMIYOR (auth DB: kilit, dosya yok, bozuk, erişim izni). Kapılar KAPALI kalır; ama
- * kimliksiz istem "operatörünüzü seçin" DEMEZ — operatör listesi de okunamıyor, seçmek imkânsız; operatör yanlış eyleme
+ * kimliksiz istem "hekim seçin" DEMEZ — operatör listesi de okunamıyor, seçmek imkânsız; operatör yanlış eyleme
  * yönlendiriliyordu. Metin arızayı ve çareyi söyler. Arka uç ikizi: backend/server/src/pemf_backend/security/auth.py `KIMLIK_DB_OKUNAMIYOR`
  * (`/api/operators` 503 ve 428 iletileri bu ÖN EKLE başlar — `OperatorContext` onu tanır).
  */
@@ -175,7 +183,7 @@ export const baskaHekimSilmeMetni = (clinic = true): string =>
   inResearchProfile() ? i18n.t("hasta.kimlik.baskaArastirmaciSilme") : clinic ? i18n.t("hasta.kimlik.baskaHekimSilme") : i18n.t("hasta.kimlik.baskaHekimSilmeDiger");
 
 /** Kimlik yokken silme denemesi (kayıtlı operatörlü cihaz, kimse seçili değil ya da kilit sonrası). */
-export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIstem");
+export const silmeKimlikIstemiMetni = (): string => i18n.t("hasta.kimlik.silmeIstem", { kisi: personTerm().one });
 
 /** Toplu silme onayında, seçimden silinmeyecek kayıtların sayısı. */
 export function silinmeyecekNotu(n: number, cihazDisi = false, clinic = true): string {

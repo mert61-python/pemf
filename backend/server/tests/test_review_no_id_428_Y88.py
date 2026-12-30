@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Y88 (sahip kararı · S6 · İG-6.26 · D2.42) — cihazda kayıtlı operatör VARKEN kimliği çözülemeyen AI değerlendirmesi
-arka uçta REDDEDİLİR: 428 "Operatör seçin".
+arka uçta REDDEDİLİR: 428 "Hekim seçin".
 
 ÖLÇÜLEN KUSUR (ADAY-DOGRULAMA-D2 İG-6.26 V1): iki operatör kayıtlı, kimse seçili değil → jetonsuz `reviewed_by: ""` ile
 `/api/ai/log/review` 200 dönüyor, kayıt `approved / ''` (imzasız "Hekim onayladı"). D2.41'in `cozumlenmis_operator`
@@ -77,7 +77,7 @@ def test_KRITIK_kayitli_operator_varken_KIMLIKSIZ_degerlendirme_428_ve_kayit_DEG
     _iki_hekim(o)
     r, kayit, iz = _degerlendir(o, o.lan, beyan)
     assert r.status_code == 428, f"kimliksiz değerlendirme kabul edildi: {r.status_code} {r.text[:200]}"
-    assert "Operatör seçin" in r.json().get("detail", ""), r.text[:200]
+    assert "Hekim seçin" in r.json().get("detail", ""), r.text[:200]
     assert (kayit.get("review_status") or "", kayit.get("reviewed_by") or "") == ("", ""), (
         f"reddedilen değerlendirme kayda yazıldı: {kayit}"
     )

@@ -35,7 +35,7 @@ async function ac(operatorler: SahteOperator[], props: React.ComponentProps<type
     </AuthProvider>,
   );
   await s.bosalt(10);
-  // Ev Sahibi + tek kullanıcı: çip oturum e-postasını gösterir ("Operatör seç" etiketi).
+  // Ev Sahibi + tek kullanıcı: çip oturum e-postasını gösterir ("Hekim seç" etiketi).
   await s.tikla(cipEtiketi());
   await s.bosalt(10);
 }

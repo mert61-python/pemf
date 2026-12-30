@@ -425,8 +425,8 @@
       "tumor": "Tumors: {{n}}"
     },
     "kimlik": {
-      "degerlendirme": "Select an operator — to review, first choose which veterinarian you are from the top bar.",
-      "oncekiDegerlendirmeler": "Select an operator — to see earlier reviews, first choose which veterinarian you are from the top bar."
+      "degerlendirme": "Select a veterinarian — to review, first choose which veterinarian you are from the top bar.",
+      "oncekiDegerlendirmeler": "Select a veterinarian — to see earlier reviews, first choose which veterinarian you are from the top bar."
     },
     "klinik": {
       "alan": {
@@ -938,14 +938,14 @@
       "seansSuruyor": "The session is running — the record of an ongoing session cannot be deleted; stop the session first.",
       "seansYok": "Session not found — it may already have been deleted; refresh the list.",
       "silinecekSecilmedi": "No session was selected for deletion.",
-      "silmeKapsami": "Deletion scope is unclear. Select an operator to delete your own records; to delete the whole clinic, add {\"all_operators\": true} to the request.",
-      "silmeKapsamiKendi": "Deletion scope is unclear: select an operator to delete your own record.",
+      "silmeKapsami": "Deletion scope is unclear. Select a veterinarian to delete your own records; to delete the whole clinic, add {\"all_operators\": true} to the request.",
+      "silmeKapsamiKendi": "Deletion scope is unclear: select a veterinarian to delete your own record.",
       "temizlenemedi": "The history could not be cleared"
     },
     "kimlik": {
-      "disaAktar": "Select an operator — to export the whole session history, first choose which veterinarian you are from the top bar.",
-      "notDuzenle": "Select an operator — to edit the session note, first choose which veterinarian you are from the top bar.",
-      "sensorKonumu": "Select an operator — to enter the sensor position, first choose which veterinarian you are from the top bar."
+      "disaAktar": "Select a veterinarian — to export the whole session history, first choose which veterinarian you are from the top bar.",
+      "notDuzenle": "Select a veterinarian — to edit the session note, first choose which veterinarian you are from the top bar.",
+      "sensorKonumu": "Select a veterinarian — to enter the sensor position, first choose which veterinarian you are from the top bar."
     },
     "notSilindi": "Note removed",
     "pemfVetKlasoru": {
@@ -1003,7 +1003,7 @@
   "hasta": {
     "hata": {
       "bulunamadi": "Patient not found — it may already have been deleted; refresh the list.",
-      "ekleOperatorSecin": "Select an operator — to add a patient, first select which veterinarian you are from the top bar.",
+      "ekleOperatorSecin": "Select a veterinarian — to add a patient, first select which veterinarian you are from the top bar.",
       "kimlikAltyapisiYok": "Authentication service is unavailable",
       "listeOkunamadi": "Patient records could not be read (the patient database cannot be opened) — this does not mean 'no patients'; do not create new cards. Restart the app; if it persists, contact technical support.",
       "operatorJetonuGerekli": "Operator token required (patient data is protected).",
@@ -1014,7 +1014,7 @@
       "topluSilmeAzami": "At most {{azami}} patients can be deleted in one request.",
       "topluSilmeOnaySecili": "Confirmation required for bulk delete: send {\"confirm\":\"DELETE_SELECTED\"} in the body.",
       "topluSilmeOnayTumu": "Confirmation required for bulk delete: send {\"confirm\":\"DELETE_ALL\"} in the body.",
-      "tumunuSilOperatorSecin": "Select an operator — to delete all patients, first select which veterinarian you are from the top bar.",
+      "tumunuSilOperatorSecin": "Select a veterinarian — to delete all patients, first select which veterinarian you are from the top bar.",
       "tumunuSilYalnizCihaz": "Deleting all patients can only be done from the device's own screen (not from a phone or another device on the network)."
     }
   },
@@ -1318,7 +1318,7 @@
     },
     "kimlik": {
       "guncelleEki": " If your app does not offer veterinarian selection, update it.",
-      "notKaydet": "Select an operator — to save the session note, choose which veterinarian you are; your note is still on screen."
+      "notKaydet": "Select a veterinarian — to save the session note, choose which veterinarian you are; your note is still on screen."
     },
     "mesaj": {
       "aktifYokStop": "There is no active session. STOP was sent so that no coil is left running.",
@@ -1343,7 +1343,7 @@
     }
   },
   "silme": {
-    "kimliksiz": "Select an operator — to delete, first choose which veterinarian you are from the top bar.",
+    "kimliksiz": "Select a veterinarian — to delete, first choose which veterinarian you are from the top bar.",
     "yabanci_one": "From outside the device you can only delete your own records — {{count}} record in the selection belongs to another veterinarian or has no owner; delete it from the device's own screen. Nothing was deleted.",
     "yabanci_other": "From outside the device you can only delete your own records — {{count}} records in the selection belong to another veterinarian or have no owner; delete them from the device's own screen. Nothing was deleted."
   },
@@ -1441,8 +1441,8 @@
       "yedekAlmaSuruyor": "A backup is in progress on this device — wait for it to finish (it can take a few minutes for a large clinic); do not repeat the action."
     },
     "kimlik": {
-      "disaAktar": "Select an operator — to back up all the clinic's records, first choose which veterinarian you are from the top bar.",
-      "geriYukleme": "Select an operator — to restore on a device that already has records, first choose which veterinarian you are from the top bar."
+      "disaAktar": "Select a veterinarian — to back up all the clinic's records, first choose which veterinarian you are from the top bar.",
+      "geriYukleme": "Select a veterinarian — to restore on a device that already has records, first choose which veterinarian you are from the top bar."
     },
     "parola": {
       "basit": "The password is too simple (a repetition of the same characters). Use different characters.",

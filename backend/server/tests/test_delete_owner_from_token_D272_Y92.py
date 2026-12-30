@@ -6,7 +6,7 @@
 onay dizesine bakıyordu → kimliksiz ev sahibi ya da başka bir hekim (jetonlu da olsa) bir hekimin hasta ve SEANS (tıbbi kayıt)
 kayıtlarını geri dönüşsüz silebiliyordu (İG-6.4: 200 `7/7`, başka hekim satırı 4 silindi).
 
-Kural (Y92): cihazda kayıtlı operatör VARKEN silme isteğinin kimliği YALNIZ jetondan; kimliksiz → 428 "Operatör seçin";
+Kural (Y92): cihazda kayıtlı operatör VARKEN silme isteğinin kimliği YALNIZ jetondan; kimliksiz → 428 "Hekim seçin";
 hedeflerden biri bile kimliğe ait değilse (başka hekim) → 403 ve HİÇBİR kayıt silinmez (atomik — "kısmen oldu" yok); red izde
 `reddedildi`. ⚠️ Y104 (2-B2): SAHİPSİZ kayıt kimlikli her hekimce silinir (eskiden 403 — bu dosyanın sahipsiz kolu yeniden yazıldı). Karşıt kollar: kendi kayıtları silinir; Kural 2 — kayıtlı operatörü OLMAYAN tek hekimli klinik
 bugünkü gibi siler (kilitlenmez); A-01 — LAN'dan jetonlu istek kabul. Kliniğin TAMAMINI silme (`delete_all`) A-03 · D2.11.
@@ -185,7 +185,7 @@ def test_KRITIK_kayitli_operatorlu_cihazda_KIMLIKSIZ_silme_428(o, t):
     mehmet = t.tohum(o, MEHMET)
     for istemci in (o.lan, o.yerel):
         r = t.toplu(o, istemci, mehmet)
-        assert r.status_code == 428 and "Operatör seçin" in r.json().get("detail", ""), r.text[:200]
+        assert r.status_code == 428 and "Hekim seçin" in r.json().get("detail", ""), r.text[:200]
     assert t.var_olan(o, mehmet) == 1
 
 

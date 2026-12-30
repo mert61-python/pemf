@@ -99,7 +99,7 @@ const ciz = async () => {
 };
 /** Satırın yazıları sırayla (ad · alt satır · tarih). */
 const satir = (u: ReturnType<typeof render>, id: string) => within(u.getByTestId(id)).getAllByText(/./).map((x) => x.props.children as string);
-const KIMLIK_ISTEMI = () => i18n.t("hasta.kimlik.istem");
+const KIMLIK_ISTEMI = () => i18n.t("hasta.kimlik.istem", { kisi: "hekim" });
 const BASKA_ADLAR = ["Ötekinin Kedisi", "Ötekinin Köpeği", "Ötekinin Örneği", "Ötekinin Analizi"];
 
 describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => {
@@ -125,7 +125,7 @@ describe("INC-A-38 — veteriner: Son hastalar kapsam + kimlik kapısı", () => 
     expect(u.queryByTestId("ana-kimlik-istemi")).not.toBeNull();
   });
 
-  it("Y113: kimlik veritabanı okunamıyorsa istem arızayı söyler ('operatörünüzü seçin' DEMEZ)", async () => {
+  it("Y113: kimlik veritabanı okunamıyorsa istem arızayı söyler ('hekim seçin' DEMEZ)", async () => {
     mockOp = { operatorEmail: "", operators: [], kimlikDbOkunamiyor: true };
     const u = await ciz();
     expect(u.getByTestId("ana-kimlik-istemi").props.children).toBe(i18n.t("hasta.kimlik.dbOkunamiyor"));

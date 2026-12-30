@@ -382,7 +382,7 @@ def l_kapsam_bosluklari_2026_09_20():
     s, b, _ = req("POST", "/api/ai/log/delete_all", {"confirm": "DELETE_ALL"})
     check(
         "L4: onay dogru ama KAPSAM belirsizse REDDEDILIYOR (karsit-kanit)",
-        # 2026-11-14: kayıtlı operatör VARKEN kimliksiz silme 428 "Operatör seçin" (delete_auth, Y92) — 400 de red.
+        # 2026-11-14: kayıtlı operatör VARKEN kimliksiz silme 428 "Hekim seçin" (delete_auth, Y92) — 400 de red.
         s in (400, 428),
         f"HTTP {s} {str(b)[:80]}",
     )

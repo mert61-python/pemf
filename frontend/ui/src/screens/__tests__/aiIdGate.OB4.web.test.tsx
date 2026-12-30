@@ -120,7 +120,7 @@ it("KRİTİK: kimliksizken (kayıtlı operatörlü klinik, katman kaldırıldı)
   await ucEylem();
   expect(aiIstekleri()).toEqual([]);
   expect(onaylar.length).toBe(3);
-  expect(onaylar.every((m) => m.startsWith("Operatör seçin"))).toBe(true);
+  expect(onaylar.every((m) => m.startsWith("Hekim seçin"))).toBe(true);
   expect(onaylar.filter((m) => m.includes("Değerlendirme için")).length).toBe(1);
   expect(onaylar.filter((m) => m.includes("Silme işlemi için")).length).toBe(2);
 });

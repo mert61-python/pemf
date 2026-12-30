@@ -33,6 +33,7 @@ import { TextField } from "@/components/ui/TextField";
 import { useAuth } from "@/context/AuthContext";
 import { AUTO_LOCK_MS, useOperatorOptional } from "@/context/OperatorContext";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
+import { activeProfile } from "@/services/activeProfile";
 import { kimlikDbOkunamiyorMetni } from "@/utils/patientScope";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
@@ -44,9 +45,9 @@ const PIN_UZUNLUK = 6;
 
 /** Profile göre kişi terimi (karar #12: araştırmacı bir HEKİM değildir). Varsayılan: klinik (hekim). */
 export const terimler = (t: TFunction) => ({
-  veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik") },
-  researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik") },
-  pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik") },
+  veterinarian: { tekil: t("hesap.terim.hekim.tekil"), cogul: t("hesap.terim.hekim.cogul"), cogulIle: t("hesap.terim.hekim.cogulIle"), baslik: t("hesap.terim.hekim.baslik"), secin: t("hesap.terim.hekim.secin"), sec: t("hesap.terim.hekim.sec") },
+  researcher: { tekil: t("hesap.terim.arastirmaci.tekil"), cogul: t("hesap.terim.arastirmaci.cogul"), cogulIle: t("hesap.terim.arastirmaci.cogulIle"), baslik: t("hesap.terim.arastirmaci.baslik"), secin: t("hesap.terim.arastirmaci.secin"), sec: t("hesap.terim.arastirmaci.sec") },
+  pet_owner: { tekil: t("hesap.terim.kisi.tekil"), cogul: t("hesap.terim.kisi.cogul"), cogulIle: t("hesap.terim.kisi.cogulIle"), baslik: t("hesap.terim.kisi.baslik"), secin: t("hesap.terim.kisi.secin"), sec: t("hesap.terim.kisi.sec") },
 });
 
 export type Kip = "veterinarian" | "researcher" | "pet_owner";
@@ -81,6 +82,10 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
   const [hata, setHata] = useState("");
   const [mesgul, setMesgul] = useState(false);
 
+  const TERIM = terimler(t);
+  // Verilmeyince (not penceresi) etkin profil: araştırmada "hekim" yazmaz (2.4.5 #47).
+  const profil = kip ?? activeProfile();
+  const terim = TERIM[(profil && profil in TERIM ? profil : "veterinarian") as Kip];
   // ⚠️ 2-B B2B-1: bağımlılık `ctx` DEĞİL, kararlı `refresh`. `refresh` her çağrıda yeni bir liste kurar → bağlam değeri
   // değişir → `[acik, ctx]` effect'i yeniden koşup yine `refresh` çağırıyordu: pencere açıkken `/operators` istek fırtınası
   // (ölçüldü: 5 ms ağ gecikmesiyle saniyede 30). Kapı: __tests__/OperatorSwitcher.B2B1.requestStorm.web.test.tsx.
@@ -105,9 +110,9 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     setPin("");
     // ⚠️ Kilitliyken "PIN hatalı" DEME: kullanıcı boşuna denemeye devam eder.
     setHata(r.error === "locked"
-      ? t("hesap.operator.cokHataliKilitli")
+      ? t("hesap.operator.cokHataliKilitli", { tekil: terim.tekil })
       : r.error === "net" ? t("hesap.operator.cihazaUlasilamadi") : t("hesap.operator.pinHatali"));
-  }, [pin, secili, ctx, kapat, t]);
+  }, [pin, secili, ctx, kapat, terim.tekil, t]);
 
   const kaydet = useCallback(async () => {
     /* istanbul ignore if -- ULASILAMAZ: Kaydol düğmesi PIN eksik ya da ad boşken pasif (kaydolPasif) */
@@ -128,21 +133,19 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     }
     if (r.error === "locked") {
       setEskiPin("");
-      setHata(t("hesap.operator.cokHataliKilitli"));
+      setHata(t("hesap.operator.cokHataliKilitli", { tekil: terim.tekil }));
       return;
     }
     setPin("");
     setHata(r.error === "net" ? t("hesap.operator.cihazaUlasilamadi") : t("hesap.operator.kayitYapilamadi"));
-  }, [pin, ad, eskiPin, eskiPinGerek, ctx, kapat, t]);
+  }, [pin, ad, eskiPin, eskiPinGerek, ctx, kapat, terim.tekil, t]);
 
   if (!ctx) return null;
   const { operators, active, multiUser, lock, kimlikDbOkunamiyor } = ctx;
-  // Y113: kimlik veritabanı okunamıyorsa çip "Operatör seçin" DEMEZ (liste okunamıyor, seçmek imkânsız) — arızayı adlandırır;
+  // Y113: kimlik veritabanı okunamıyorsa çip "Hekim seçin" DEMEZ (liste okunamıyor, seçmek imkânsız) — arızayı adlandırır;
   // dokununca açılan pencere arızayı ve çareyi tam metinle söyler.
   const etiket = active?.display_name
-    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? t("hesap.operator.operatorSecin") : sessionEmail));
-  const TERIM = terimler(t);
-  const terim = TERIM[(kip && kip in TERIM ? kip : "veterinarian") as Kip];
+    || (kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbOkunamiyor") : (multiUser ? terim.secin : sessionEmail));
   // SG.G7: Ev Sahibi + tek kullanıcılı cihaz → pencere yalnız hesap bilgisi (çok-hekimli klinik kavramı gösterilmez). Cihazda
   // kayıtlı operatör VARSA (çok kullanıcılı kip) tam pencere kalır: yazma yolları seçili kişi ister (Y103 / Y110 / Y116).
   const yalnizHesap = kip === "pet_owner" && !multiUser && !active && !kimlikDbOkunamiyor;
@@ -179,8 +182,8 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     <>
       <Pressable style={wide ? s.row : s.chip} testID="operator-cipi" onPress={() => setAcik(true)}
         accessibilityRole="button"
-        accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { display_name: active.display_name })
-          : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : t("hesap.operator.operatorSecEtiketi")}>
+        accessibilityLabel={active ? t("hesap.operator.aktifOperatorEtiketi", { tekil: terim.tekil, display_name: active.display_name })
+          : kimlikDbOkunamiyor ? t("hesap.operator.kimlikDbEtiketi") : terim.sec}>
         <User color={renk} size={s.icon.width} />
         {chip === "icon" ? null : (
           <Text style={[wide ? s.rowText : s.chipText, secilmeli && s.chipWarn]} numberOfLines={chip === "row" ? undefined : 1}>

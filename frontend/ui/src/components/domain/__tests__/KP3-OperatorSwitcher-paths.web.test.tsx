@@ -59,7 +59,7 @@ describe("PIN ile geçiş", () => {
     await s.yaz(T("hesap.operator.pin"), "123456");
     await s.tikla(T("hesap.operator.gecisYapEtiketi"));
     await s.bosalt(10);
-    expect(s.metin()).toContain(T(ileti));
+    expect(s.metin()).toContain(T(ileti, { tekil: "hekim" }));
     expect(pinDegeri()).toBe("");
   });
 });
@@ -107,7 +107,7 @@ describe("bu cihaza kaydol", () => {
     await s.yaz(T("hesap.operator.gorunenAd"), "Dr A");
     await s.yaz(T("hesap.operator.pin"), "123456");
     await kaydol();
-    expect(s.metin()).toContain(T(ileti));
+    expect(s.metin()).toContain(T(ileti, { tekil: "hekim" }));
     expect(pinDegeri()).toBe(pinSonra);
   });
 

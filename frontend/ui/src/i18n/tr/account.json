@@ -25,13 +25,13 @@
     "hesaptanCikEtiketi": "{{e}} hesabından çık"
   },
   "operator": {
-    "aktifOperatorEtiketi": "Aktif operatör: {{display_name}}. Değiştir.",
+    "aktifOperatorEtiketi": "Aktif {{tekil}}: {{display_name}}. Değiştir.",
     "baskaHesapAciklama": "Başka bir e-posta hesabına geçmek ya da hesap eklemek için \"E-posta hesapları\"nı açın.",
     "baslikDegistir": "{{baslik}} Değiştir (bu cihaz)",
     "buCihazaKaydol": "Bu cihaza kaydol",
     "buCihazdaEtkin": "Bu cihazda etkin",
     "cihazaUlasilamadi": "Cihaza ulaşılamadı.",
-    "cokHataliKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi. Birkaç dakika bekleyin.",
+    "cokHataliKilitli": "Çok fazla hatalı deneme — bu {{tekil}} geçici olarak kilitlendi. Birkaç dakika bekleyin.",
     "dogrulaniyor": "Doğrulanıyor…",
     "epostaHesaplariDegistirEkle": "E-posta hesapları (değiştir / ekle)",
     "etkin": "Etkin",
@@ -57,8 +57,6 @@
     "mevcutPin": "Mevcut PIN",
     "mevcutPinHatali": "Mevcut PIN hatalı.",
     "mevcutPinYer": "Mevcut PIN'iniz",
-    "operatorSecEtiketi": "Operatör seç",
-    "operatorSecin": "Operatör seçin",
     "ortakKullanimAciklama": "Bu cihazı ortak kullanan {{cogul}} arasında PIN ile hızlı geçiş. E-posta hesabını değiştirmek ya da eklemek için \"E-posta hesapları\"nı açın.",
     "pasifAdPin": "Görünen adınızı yazın ve 6 haneli PIN belirleyin.",
     "pasifKayitliYok": "Bu cihazda kayıtlı {{tekil}} yok — önce \"Bu cihaza kaydol\".",
@@ -134,18 +132,24 @@
       "baslik": "Araştırmacı",
       "cogul": "araştırmacılar",
       "cogulIle": "araştırmacılarla",
+      "sec": "Araştırmacı seç",
+      "secin": "Araştırmacı seçin",
       "tekil": "araştırmacı"
     },
     "hekim": {
       "baslik": "Hekim",
       "cogul": "hekimler",
       "cogulIle": "hekimlerle",
+      "sec": "Hekim seç",
+      "secin": "Hekim seçin",
       "tekil": "hekim"
     },
     "kisi": {
       "baslik": "Kişi",
       "cogul": "kişiler",
       "cogulIle": "kişilerle",
+      "sec": "Kişi seç",
+      "secin": "Kişi seçin",
       "tekil": "kişi"
     }
   }

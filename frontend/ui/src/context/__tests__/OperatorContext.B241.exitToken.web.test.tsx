@@ -7,7 +7,7 @@
  * =============================================================================================================
  * ÖLÇÜLEN KUSUR: operatör jetonu `apiClient`'ta MODÜL düzeyinde (`setOperatorToken`) tutuluyor; yalnız `lock()` siliyordu.
  * Çıkışta (ya da Supabase oturumu düşünce) `PemfApp.AuthGate` uygulama ağacını — `OperatorProvider` dahil — SÖKER; yeniden
- * girişte yeni sağlayıcı "aktif operatör yok" ile başlar (çip "Operatör seç"), ama modüldeki jeton ÖNCEKİ hekimin
+ * girişte yeni sağlayıcı "aktif operatör yok" ile başlar (çip "Hekim seç"), ama modüldeki jeton ÖNCEKİ hekimin
  * kalıyordu → kimliksiz ekranda başlatılan seans / yazılan AI kaydı o hekime atfediliyordu (backend jetonu beyana
  * üstün tutar). Ölçüldü: Dr. B seçili → çıkış → giriş → `/session/start` `X-PEMF-Operator: JETON-dr.b…`, gövde
  * `operator_email: ""`.
@@ -109,7 +109,7 @@ async function kurBSecCikGir() {
 }
 
 describe("B2-4.1 — çıkış / oturum düşmesi operatör jetonunu düşürür", () => {
-  it("KRİTİK: çıkış + yeniden girişten sonra 'Operatör seç' iken giden /session/start ÖNCEKİ hekimin jetonunu TAŞIMAZ", async () => {
+  it("KRİTİK: çıkış + yeniden girişten sonra 'Hekim seç' iken giden /session/start ÖNCEKİ hekimin jetonunu TAŞIMAZ", async () => {
     await kurBSecCikGir();
     expect(aktifOperator()).toBeNull(); // ekranda kimlik yok
     await s.tikla("Seans baslat");

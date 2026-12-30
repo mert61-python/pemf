@@ -48,6 +48,7 @@ import {
   kimlikDbArizaMi,
   kimlikDbOkunamiyorMetni,
   kimlikIstemiMetni,
+  personTerm,
   kimlikIstemi,
   yalnizKendiSilmeMetni,
 } from "@/utils/patientScope";
@@ -97,7 +98,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   // `operatorEmail` tek kaynaktır: aktif operatör, yoksa (kayıtlı operatör yokken) oturum e-postası.
   const op = useOperatorOptional();
   const myEmail = (op ? op.operatorEmail : (session?.email || "")).toLowerCase();
-  // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("Operatör seçin" DEMEZ).
+  // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("Hekim seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   // ⚠️ B2B-2 (2-B, D2.E12'nin kendi açığı — ölçüldü): yarım değerlendirme taslağı KİMLİĞE aittir. Kimlik değişince
   // (operatör geçişi, kilit) taslaklar DÜŞER — aksi hâlde Dr. B, Dr. A'nın yazdığı red gerekçesini görüp kendi adıyla
@@ -150,7 +151,7 @@ export function AiHistoryScreen({ sections }: { sections?: ReactNode }) {
   // Kapı: frontend/ui/tests/test_scope_ownership.py::test_KRITIK_AI_gecmisi_KIMLIK_kapisi_TEK_kaynak_OB4 + __tests__/aiIdGate.OB4.web.test.tsx
   const kimlikIste = useCallback(async (eylem: string) => {
     if (kimlikDbOkunamiyor) await platformConfirm(i18n.t("hesap.operator.kimlikDbOkunamiyor"), kimlikDbOkunamiyorMetni());
-    else await platformConfirm(i18n.t("hesap.operator.operatorSecin"), i18n.t("ai.gecmis.kimlikSecin", { eylem }));
+    else await platformConfirm(personTerm().select, i18n.t("ai.gecmis.kimlikSecin", { eylem }));
   }, [kimlikDbOkunamiyor]);
 
   const kaydiSil = useCallback(async (id: number) => {

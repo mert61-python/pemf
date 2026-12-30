@@ -7239,7 +7239,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
             outcome="reddedildi",
             detail=_iz_detay,
         )
-        # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Operatör seçin" DEMEZ).
+        # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Hekim seçin" DEMEZ).
         raise HTTPException(
             status_code=428,
             detail=kimliksiz_detayi(ceviri.t("ai.kimlik.degerlendirme")),

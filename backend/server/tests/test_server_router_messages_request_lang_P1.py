@@ -42,8 +42,8 @@ def test_silme_ve_kimlik_istemleri_iki_dilde(dil):
     from pemf_backend.security import auth, delete_auth
 
     assert delete_auth.kimliksiz_detay() == _t(
-        "Operatör seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
-        "Select an operator — to delete, first choose which veterinarian you are from the top bar.",
+        "Hekim seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
+        "Select a veterinarian — to delete, first choose which veterinarian you are from the top bar.",
         dil,
     )
     # Y349 (sahip 2026-11-28): ileti EYLEM söyler — başkasının ve sahipsiz kayıt cihazın kendi ekranından

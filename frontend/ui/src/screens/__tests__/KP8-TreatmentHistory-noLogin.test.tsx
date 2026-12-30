@@ -69,6 +69,6 @@ beforeEach(() => {
 it("oturum yokken liste yerine kimlik istemi; silme isteği gitmez", async () => {
   const u = await ekran([seans(1, { patient_name: "Boncuk", operator_email: "" })]);
   expect(u.queryByText("Boncuk")).toBeNull();
-  expect(u.getByText(T("hasta.kimlik.istem"))).toBeTruthy();
+  expect(u.getByText(T("hasta.kimlik.istem", { kisi: "hekim" }))).toBeTruthy();
   expect(mockApiPost).not.toHaveBeenCalled();
 });

@@ -5,7 +5,7 @@ ister; güncelleme İZ yazar; BİTMİŞ seansın doz parametreleri istekle DEĞ�
 ÖLÇÜLEN (2-B2 B2B2-2, `kayit/b2b22_sonda.txt`): cihazda Ayşe kayıtlı; Ayşe'nin bitmiş seansı (50 Hz, 2 mT); LAN'dan JETONSUZ
 `POST /api/session/notes {"session_id": 1, "notes": "LAN-kimliksiz", "frequency": 999, "intensity": 9}` → 200; satır
 `('LAN-kimliksiz', 999.0, 9.0)`; denetim izinde satır YOK.
-SAHİP KARARI Y116: kayıtlı operatörlü klinikte `session_id` ile güncelleme kimlik ister (428 "Operatör seçin"; kimlik DB'si
+SAHİP KARARI Y116: kayıtlı operatörlü klinikte `session_id` ile güncelleme kimlik ister (428 "Hekim seçin"; kimlik DB'si
 okunamıyorsa Y113 iletisi); iz yazar (kim, hangi seans, hangi alanlar — not METNİ ize girmez, D2.43); BİTMİŞ seansın frekans /
 şiddeti DEĞİŞTİRİLMEZ, yalnız not; kimlikli her hekim not ekler (Y107); operatörsüz klinik (Kural 2) değişmez.
 GERÇEK: uç (TestClient — LAN 192.168.1.95 / yerel), `operator_tokens`, `auth_db`, tedavi DB'si (geçici). Satır SQL ile, iz
@@ -99,7 +99,7 @@ def test_KRITIK_kayitli_klinikte_KIMLIKSIZ_seans_notu_428_satir_DEGISMEZ_iz_REDD
     once = _satir(o, sid)
     r = _not_yaz(getattr(o, yer), sid)
     assert r.status_code == 428, f"kimliksiz seans notu {r.status_code} {r.text[:200]} (Y116: 428)"
-    assert "Operatör seçin" in r.json().get("detail", "")
+    assert "Hekim seçin" in r.json().get("detail", "")
     assert _satir(o, sid) == once, "kimliksiz istek seans satırını değiştirdi"
     assert [(e, s) for e, s, _sc, _d in _iz(o)] == [("", "reddedildi")], _iz(o)
 
@@ -115,7 +115,7 @@ def test_KRITIK_kimlik_DB_OKUNAMAZKEN_seans_notu_428_ARIZA_iletisi(o, monkeypatc
         r = _not_yaz(o.lan, sid)
     assert (r.status_code, _satir(o, sid)) == (428, once), r.text[:200]
     d = r.json()["detail"]
-    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Operatör seçin" not in d, d
+    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Hekim seçin" not in d, d
 
 
 def test_KRITIK_KILITLE_sonrasi_eski_jetonla_seans_notu_428(o):

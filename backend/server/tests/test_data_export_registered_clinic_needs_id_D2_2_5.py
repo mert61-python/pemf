@@ -94,7 +94,7 @@ def test_KRITIK_D2_2_5_kayitli_operatorlu_klinikte_KIMLIKSIZ_tum_klinik_paketi_V
         f"kayıtlı operatörlü klinikte KİMLİKSİZ istek ({yer}) kliniğin tamamını aldı: {r.status_code}, paketteki hasta={hasta} "
         "(aynı istemciye CSV 'Tümü' 428 — S-D.1)"
     )
-    assert "Operatör seçin" in g.get("detail", "")
+    assert "Hekim seçin" in g.get("detail", "")
 
 
 def test_KARSIT_D2_2_5_KIMLIKLI_hekim_LANdan_tum_klinigi_alir_A01_A28(cihaz):

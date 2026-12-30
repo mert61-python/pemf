@@ -6,7 +6,7 @@
  * I18N-P1 (S-I18N-P1.1) · SUNUCU İLETİSİNİ METNİNE BAKARAK SINIFLAYAN ARAYÜZ YERLERİ İNGİLİZCEDE DE ÇALIŞIR.
  *
  * Sunucu 503 / 422 gövdesi İSTEK DİLİNDE gelir (`X-PEMF-Dil`). Arayüz üç yerde iletinin METNİNE bakar:
- *   1) `OperatorContext` — `/operators` 503 "Cihazın kimlik veritabanı okunamıyor …" → arıza + çare (yoksa "operatörünüzü seçin" denirdi);
+ *   1) `OperatorContext` — `/operators` 503 "Cihazın kimlik veritabanı okunamıyor …" → arıza + çare (yoksa "hekim seçin" denirdi);
  *   2) `ObservationNotesModal` — aynı ön ek istemde → operatör seçici GİZLENİR;
  *   3) `canliKareDurumu` — termal 422 "… termal kamera görüntüsüne benzemiyor" → "termal kamerayı seçin" ipucu;
  *   4) `aiDetayCumlesi` — Türkçe sezgisi "saf-ASCII = teknik" İngilizce dostu sunucu iletilerini GİZLERDİ.
@@ -59,8 +59,8 @@ const SUNUCU_TR = "Cihazın kimlik veritabanı okunamıyor — kayıtların hang
 const SUNUCU_EN = "The device's identity database cannot be read — it cannot be verified which veterinarian the records belong to; (server).";
 const ARIZA_TR = "Cihazın kimlik veritabanı okunamıyor —";
 const ARIZA_EN = "The device's identity database cannot be read —";
-const ISTEM_TR = "Kayıtları görmek için operatörünüzü seçin";
-const ISTEM_EN = "Select your operator to see the records";
+const ISTEM_TR = "Kayıtları görmek için hekim seçin";
+const ISTEM_EN = "Select a veterinarian to see the records";
 const TERMAL_TR = "Bu görüntü termal kamera görüntüsüne benzemiyor (renk paleti / sıcaklık eşlemesi yok). Termal kameradan çekin ya da termal görüntü yükleyin.";
 const TERMAL_EN = "This image does not look like a thermal camera image (no color palette / temperature mapping). Capture it with a thermal camera or upload a thermal image.";
 
@@ -122,7 +122,7 @@ describe("OperatorContext: /operators 503 iletisi İSTEK DİLİNDE", () => {
     await s.bosalt(10);
   };
   const say = (metin: string) => s.metin().split(metin).length - 1;
-  const cip = () => document.querySelector('[aria-label="Select operator"], [aria-label^="Active operator:"], [aria-label^="Identity database cannot be read"], [aria-label="Operatör seç"], [aria-label^="Kimlik veritabanı okunamıyor"]');
+  const cip = () => document.querySelector('[aria-label="Select veterinarian"], [aria-label^="Active veterinarian:"], [aria-label^="Identity database cannot be read"], [aria-label="Hekim seç"], [aria-label^="Kimlik veritabanı okunamıyor"]');
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -133,14 +133,14 @@ describe("OperatorContext: /operators 503 iletisi İSTEK DİLİNDE", () => {
     jest.useRealTimers();
   });
 
-  it("TR: arıza + çare söylenir, 'operatörünüzü seçin' DENMEZ (göç öncesiyle aynı)", async () => {
+  it("TR: arıza + çare söylenir, 'hekim seçin' DENMEZ (göç öncesiyle aynı)", async () => {
     await kur(SUNUCU_TR);
     expect(say(ARIZA_TR)).toBeGreaterThanOrEqual(1);
     expect(say(ISTEM_TR)).toBe(0);
     expect(cip()?.getAttribute("aria-label")).toMatch(/^Kimlik veritabanı okunamıyor/);
   });
 
-  it("KRİTİK EN: sunucu İNGİLİZCE 503 iletisi de TANINIR → arıza + çare İngilizce; 'Select your operator' DENMEZ", async () => {
+  it("KRİTİK EN: sunucu İNGİLİZCE 503 iletisi de TANINIR → arıza + çare İngilizce; 'Select a veterinarian' DENMEZ", async () => {
     await enYap();
     await kur(SUNUCU_EN);
     expect(say(ARIZA_EN)).toBeGreaterThanOrEqual(1);
@@ -149,7 +149,7 @@ describe("OperatorContext: /operators 503 iletisi İSTEK DİLİNDE", () => {
     expect(cip()?.getAttribute("aria-label")).toMatch(/^Identity database cannot be read/);
   });
 
-  it("KARŞIT EN: başka nedenle 503 (hazır değil) → arıza DENMEZ, istem 'Select your operator …'", async () => {
+  it("KARŞIT EN: başka nedenle 503 (hazır değil) → arıza DENMEZ, istem 'Select a veterinarian …'", async () => {
     await enYap();
     await kur("The server is not ready yet (mock).");
     expect(say(ARIZA_EN)).toBe(0);

@@ -25,13 +25,13 @@
     "hesaptanCikEtiketi": "Sign out of account {{e}}"
   },
   "operator": {
-    "aktifOperatorEtiketi": "Active operator: {{display_name}}. Switch.",
+    "aktifOperatorEtiketi": "Active {{tekil}}: {{display_name}}. Switch.",
     "baskaHesapAciklama": "To switch to another email account or add one, open \"Email accounts\".",
     "baslikDegistir": "Switch {{baslik}} (this device)",
     "buCihazaKaydol": "Register on this device",
     "buCihazdaEtkin": "Active on this device",
     "cihazaUlasilamadi": "Could not reach the device.",
-    "cokHataliKilitli": "Too many failed attempts — this operator is temporarily locked. Wait a few minutes.",
+    "cokHataliKilitli": "Too many failed attempts — this {{tekil}} is temporarily locked. Wait a few minutes.",
     "dogrulaniyor": "Verifying…",
     "epostaHesaplariDegistirEkle": "Email accounts (switch / add)",
     "etkin": "Active",
@@ -57,8 +57,6 @@
     "mevcutPin": "Current PIN",
     "mevcutPinHatali": "The current PIN is wrong.",
     "mevcutPinYer": "Your current PIN",
-    "operatorSecEtiketi": "Select operator",
-    "operatorSecin": "Select an operator",
     "ortakKullanimAciklama": "PIN-based quick switching between {{cogul}} who share this device. To switch or add an email account, open \"Email accounts\".",
     "pasifAdPin": "Enter your display name and set a 6-digit PIN.",
     "pasifKayitliYok": "No {{tekil}} is registered on this device — first choose \"Register on this device\".",
@@ -134,18 +132,24 @@
       "baslik": "Researcher",
       "cogul": "researchers",
       "cogulIle": "researchers",
+      "sec": "Select researcher",
+      "secin": "Select a researcher",
       "tekil": "researcher"
     },
     "hekim": {
       "baslik": "Veterinarian",
       "cogul": "veterinarians",
       "cogulIle": "veterinarians",
+      "sec": "Select veterinarian",
+      "secin": "Select a veterinarian",
       "tekil": "veterinarian"
     },
     "kisi": {
       "baslik": "Person",
       "cogul": "people",
       "cogulIle": "people",
+      "sec": "Select person",
+      "secin": "Select a person",
       "tekil": "person"
     }
   }

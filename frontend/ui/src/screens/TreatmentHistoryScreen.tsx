@@ -103,7 +103,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   // gösteriyordu — hekim kendi seansını bulamıyor, başkasınınkini kendi sanıyordu.
   const op = useOperatorOptional();
   const myEmail = (op ? op.operatorEmail : (session?.email || "")).toLowerCase();
-  // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("operatörünüzü seçin" DEMEZ).
+  // Y113: kimlik veritabanı okunamıyorsa kimliksiz istemler arızayı ve çareyi söyler ("hekim seçin" DEMEZ).
   const kimlikDbOkunamiyor = Boolean(op?.kimlikDbOkunamiyor);
   const { userMode, isExpert, isResearcher } = useUserMode();
   const clinic = reportClinic(userMode, session?.profile); // DS-07

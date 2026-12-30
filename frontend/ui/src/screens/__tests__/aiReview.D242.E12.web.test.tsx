@@ -132,11 +132,11 @@ describe("D2.42 · B-6.21 — değerlendirme O ANKİ aktif operatörle imzalanı
       await kur(A, [{ email: A, display_name: "Dr. A" }, { email: B, display_name: "Dr. B" }]);
       // KATMANLI: (1) D2.70 · Y103 kimliksizken kaydı LİSTELEMEZ; (2) `submitReview` kimlik kapısı, kart bir yoldan
       // görünse bile isteği GÖNDERMEZ. Bugün (1) kartı gizler; (2)'nin ısırdığı mutantla gösterilir (D2.70 katmanı
-      // indirilince kart görünür, bu dal koşar ve kapı "Operatör seçin" der — ikisi birden indirilince KIRMIZI).
+      // indirilince kart görünür, bu dal koşar ve kapı "Hekim seçin" der — ikisi birden indirilince KIRMIZI).
       if (document.querySelector('[aria-label^="Kedi FGS kaydı"]')) {
         await kartiAcKapa();
         await s.tikla("AI sonucunu onayla");
-        expect(onay).toHaveBeenCalledWith(expect.stringContaining("Operatör seçin"));
+        expect(onay).toHaveBeenCalledWith(expect.stringContaining("Hekim seçin"));
       }
       expect(degerlendirmeler().length).toBe(0);
       expect(s.metin()).not.toContain("Hekim onayladı");

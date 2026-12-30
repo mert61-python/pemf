@@ -10,7 +10,7 @@ KURAL (sahip kararları A-10 · A-56 · Y83 — plandan üstün):
   * Kapsam OTURUM KİMLİĞİNDEN (`cozumlenmis_operator`: jeton; kayıtlı operatör yoksa — Kural 2 — beyan). Beyan jetonu ezemez.
   * "Kendi" kapsamı YALNIZ kimliğin kayıtları — sahipsizlere (`NULL`/`''`) dokunulmaz.
   * Sahipsizler yalnız "Tüm Klinik" kapsamından (`all_operators: true`, beyansız) silinir; tekil "Kaydı sil" sahipsizi SİLEMEZ (404).
-  * Kayıtlı operatörlü cihazda kimliksiz silme (kendi ya da tüm klinik) → 428 "Operatör seçin"; iz `reddedildi`.
+  * Kayıtlı operatörlü cihazda kimliksiz silme (kendi ya da tüm klinik) → 428 "Hekim seçin"; iz `reddedildi`.
 Karşıt: Kural 2 — kayıtlı operatörü olmayan tek hekimli klinik kilitlenmez (beyan = oturum kimliği; tüm klinik silinebilir).
 GERÇEK: uçlar (TestClient — yerel istemci: silme uçları ayrıcalıklı, `_enforce_privileged`), `operator_tokens`, `auth_db`, tedavi DB'si (geçici). Ölçüt ham SQL sayımı.
 """
@@ -127,7 +127,7 @@ def test_KRITIK_K3_kimliksiz_kendi_kapsami_428_hicbir_sey_silinmez(o):
     _iki_hekim(o)
     kim = _tohum(o)
     r = _toplu(o, MEHMET)
-    assert r.status_code == 428 and "Operatör seçin" in r.json().get("detail", ""), r.text[:200]
+    assert r.status_code == 428 and "Hekim seçin" in r.json().get("detail", ""), r.text[:200]
     assert _kalan(o, kim) == {"A": 3, "B": 2, "S": 3}
 
 

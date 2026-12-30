@@ -4,7 +4,7 @@ ister (kimliksiz 428); kimlikli HER hekim düzenleyebilir (klinik içi paylaşı
 
 ÖLÇÜLEN DURUM (2-B incelemesi A1): `update_notes` kimlik ve sahiplik denetlemiyordu — jetonsuz LAN isteği bir seansın (tıbbi kayıt)
 notunu değiştiriyor, iz sahipsiz (`''`) kalıyordu; kim yazdığı bilinemiyordu.
-SAHİP KARARI Y107: kayıtlı operatörlü klinikte kimlik şart (428 "Operatör seçin"; kimlik DB'si okunamıyorsa Y113 iletisi); kimlikli
+SAHİP KARARI Y107: kayıtlı operatörlü klinikte kimlik şart (428 "Hekim seçin"; kimlik DB'si okunamıyorsa Y113 iletisi); kimlikli
 her hekim (başka hekimin seansı dahil) düzenler; iz düzenleyenin adına; not METNİ ize girmez (D2.43). Operatörsüz klinik (Kural 2)
 değişmez.
 
@@ -93,7 +93,7 @@ def test_KRITIK_kayitli_klinikte_KIMLIKSIZ_not_duzenleme_428_not_DEGISMEZ(o, yer
     sid = _seans(o)
     r = _yaz(getattr(o, yer), sid, "kimliksiz yazildi")
     assert (r.status_code, _not(o, sid)) == (428, ESKI_NOT), f"kimliksiz not yazıldı: {r.status_code} {r.text[:150]}"
-    assert r.json()["detail"].startswith("Operatör seçin"), r.text[:200]
+    assert r.json()["detail"].startswith("Hekim seçin"), r.text[:200]
     assert [(e, s) for e, s, _sc, _d in _iz(o)] == [("", "reddedildi")], _iz(o)
 
 
@@ -115,7 +115,7 @@ def test_KRITIK_kimlik_DB_OKUNAMAZKEN_not_428_ARIZA_iletisi(o, monkeypatch):
         r = _yaz(o.lan, sid, "arizada")
     assert (r.status_code, _not(o, sid)) == (428, ESKI_NOT), r.text[:200]
     d = r.json()["detail"]
-    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Operatör seçin" not in d, d
+    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Hekim seçin" not in d, d
 
 
 def test_KARSIT_KIMLIKLI_BASKA_hekim_duzenler_iz_DUZENLEYENIN_adina_metin_ize_GIRMEZ(o):

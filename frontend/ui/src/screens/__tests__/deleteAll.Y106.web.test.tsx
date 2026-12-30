@@ -45,7 +45,7 @@ import { cipEtiketi, pinleSec, Sahne, sahteSunucu, type Istek, type SahteOperato
 
 const A = "dr.a@klinik.com";
 const IKI_HEKIM: SahteOperator[] = [{ email: A, display_name: "Dr. A" }, { email: "dr.b@klinik.com", display_name: "Dr. B" }];
-const SILME_ISTEMI = "Silmek için operatörünüzü seçin";
+const SILME_ISTEMI = "Silmek için hekim seçin";
 const HASTALAR = [{ id: "p0", name: "HastaA", species: "Kedi", operator_email: A, created_at: "2026-10-01 10:00:00" }];
 
 function Veteriner({ children }: { children: React.ReactNode }) {

@@ -5,7 +5,7 @@
  * KP-8 · PatientScreen + AiHistoryScreen — operatör bağlamı (OperatorProvider) YOKKEN kimlik (KP3-PatientScreen-paths düzeneği;
  * GERÇEK AuthProvider / UserModeProvider / AppNavProvider + ekranlar; sahte: Supabase oturumu, fetch, toast):
  *  - Kimlik OTURUMUN e-postasından gelir: "Benim" kapsamı oturum sahibinin kayıtlarını sayar (kayıtlı operatör listesi yok sayılır).
- *  - Oturum YOKSA kimlik boştur: liste GÖSTERİLMEZ, "operatörünüzü seçin" istemi çıkar; silme isteği gitmez.
+ *  - Oturum YOKSA kimlik boştur: liste GÖSTERİLMEZ, "hekim seçin" istemi çıkar; silme isteği gitmez.
  *  - AI Geçmişi de sağlayıcısız çizilir ve oturum sahibinin analizlerini "benim" kapsamında gösterir.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -119,7 +119,7 @@ it("hasta: oturum YOKSA liste GÖSTERİLMEZ, kimlik istemi; silme / okuma isteğ
   mockOturum.eposta = null;
   await ciz(<PatientScreen />);
   const m = s.metin();
-  expect(m).toContain(T("hasta.kimlik.istem"));
+  expect(m).toContain(T("hasta.kimlik.istem", { kisi: "hekim" }));
   expect(m).not.toContain("Boncuk");
   expect(kayit.filter((k) => k.yontem === "POST" && k.yol.includes("/delete"))).toHaveLength(0);
 });

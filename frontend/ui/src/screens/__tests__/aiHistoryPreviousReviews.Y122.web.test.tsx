@@ -116,7 +116,7 @@ test("KRİTİK: kart açılınca önceki değerlendirme (karar · hekim + metin)
 const HEKIM_SECIN = /Önceki değerlendirmeler yüklenemedi — kayıtlı hekimli cihazda üst bardan hangi hekim olduğunuzu seçin\./;
 
 test("KARŞIT: ayrıntı ucu reddederse (428) 'yüklenemedi' denir, metin YOK", async () => {
-  await kur(FIKSTUR.liste.govde, [428, { detail: "Operatör seçin" }]);
+  await kur(FIKSTUR.liste.govde, [428, { detail: "Hekim seçin" }]);
   await s.tikla("m kaydı");
   await s.bosalt(10);
   expect(s.metin()).toMatch(HEKIM_SECIN); // 2-F §10 #11: 428'de bugünkü metin AYNEN

@@ -20,7 +20,7 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { apiPost, platformAlert } from "@/services/apiClient";
 import { OperatorSwitcher } from "@/components/domain/OperatorSwitcher";
-import { kimlikDbArizaMi } from "@/utils/patientScope";
+import { kimlikDbArizaMi, personTerm } from "@/utils/patientScope";
 import { tarihMetni } from "@/utils/dateFormat";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -166,7 +166,7 @@ export function ObservationNotesModal({
       if (sunucuDurumu === 428) {
         // Y116: kimlik gerekli → not DURUR, operatör pencerenin içinde seçilir (aşağıda). Kimlik DB'si okunamıyorsa (Y113)
         // seçici gösterilmez — iletinin kendisi arızayı ve çareyi söyler.
-        setKimlikIstemi(sunucuGerekce || t("hasta.gozlem.kimlikIstemi"));
+        setKimlikIstemi(sunucuGerekce || t("hasta.gozlem.kimlikIstemi", { secin: personTerm().select, tekil: personTerm().one }));
       } else if (sunucuDurumu !== null) {
         // Sunucu YANIT VERDİ ve reddetti → gerekçesini göster; not GİTMEDİ, modal açık kalır.
         platformAlert(
