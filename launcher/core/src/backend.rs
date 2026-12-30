@@ -2203,22 +2203,13 @@ mod tests {
     #[test]
     #[allow(non_snake_case)]
     fn KRITIK_245_40_cevrimdisi_oturum_DEVREDILIR_ve_silme_bildirimi_UYGULANIR() {
-        use std::io::{Read, Write};
+        use std::io::Write;
         let l = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
         let port = l.local_addr().unwrap().port();
         let (tx, rx) = std::sync::mpsc::channel::<String>();
         std::thread::spawn(move || {
             for mut s in l.incoming().flatten() {
-                let (mut ham, mut buf) = (Vec::new(), [0u8; 4096]);
-                let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
-                loop {
-                    let n = s.read(&mut buf).unwrap_or(0);
-                    ham.extend_from_slice(&buf[..n]);
-                    if n == 0 || ham.ends_with(b"}") || (ham.starts_with(b"GET") && ham.ends_with(b"\r\n\r\n")) {
-                        break;
-                    }
-                }
-                let _ = tx.send(String::from_utf8_lossy(&ham).into_owned());
+                let _ = tx.send(String::from_utf8_lossy(&tam_istegi_oku(&mut s)).into_owned());
                 let g = r#"{"cikis":true,"cevrimdisi_sil":"vet@klinik.com","cevrimdisi_sil_an":100}"#;
                 let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{g}", g.len());
             }

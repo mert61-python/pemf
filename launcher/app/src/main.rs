@@ -5045,6 +5045,42 @@ Connection: close
         kp7_sahte_backend_oturumlu(ln, canli_mi, kayit, "{}")
     }
 
+    /// İsteğin bir parçasını okur; başlık + `Content-Length` kadar gövde henüz gelmediyse `true`. ureq ikisini AYRI yazabilir: tek `read`
+    /// gövdeyi kaçırır, sunucu yanıtlayıp kapatınca istemci bağlantı sıfırlaması görür ve ACİL DURDUR yedeğine düşer (çekirdekteki
+    /// `tam_istegi_oku` ile aynı neden; dolu makinede bir kez kırmızı görüldü, 30-12).
+    fn kp5_istek_surer(c: &mut std::net::TcpStream, al: &mut Vec<u8>) -> bool {
+        let mut buf = [0u8; 8192];
+        let n = std::io::Read::read(c, &mut buf).unwrap_or(0);
+        al.extend_from_slice(&buf[..n]);
+        let metin = String::from_utf8_lossy(al).to_ascii_lowercase();
+        let uzunluk = metin.split("content-length:").nth(1).and_then(|k| k.lines().next()).and_then(|k| k.trim().parse().ok()).unwrap_or(0);
+        n > 0 && metin.split_once("\r\n\r\n").map(|(_, govde)| govde.len() < uzunluk).unwrap_or(true)
+    }
+
+    #[test]
+    fn kp5_istek_surer_AYRI_yazilan_govdeyi_BEKLER_bos_baglantida_biter() {
+        use std::io::Write;
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let adres = l.local_addr().unwrap();
+        let oku = |parcalar: &'static [&'static str]| {
+            let istemci = std::thread::spawn(move || {
+                let mut c = std::net::TcpStream::connect(adres).unwrap();
+                for p in parcalar {
+                    c.write_all(p.as_bytes()).unwrap();
+                    std::thread::sleep(std::time::Duration::from_millis(150));
+                }
+            });
+            let (mut c, _) = l.accept().unwrap();
+            let mut al = Vec::new();
+            while kp5_istek_surer(&mut c, &mut al) {}
+            istemci.join().unwrap();
+            String::from_utf8(al).unwrap()
+        };
+        assert_eq!(oku(&["POST /x HTTP/1.1\r\nContent-Le", "ngth: 5\r\n\r\n", "govde"]), "POST /x HTTP/1.1\r\nContent-Length: 5\r\n\r\ngovde");
+        assert_eq!(oku(&["GET /y HTTP/1.1\r\n\r\n"]), "GET /y HTTP/1.1\r\n\r\n");
+        assert_eq!(oku(&[]), "");
+    }
+
     /// KP-7 A: `kp5_sahte_backend_ile` + son oturum çekiminin (`/api/auth/desktop-session`) yanıt gövdesi ENJEKTE (söküm belleği bağı).
     fn kp7_sahte_backend_oturumlu(
         ln: std::net::TcpListener,
@@ -5052,7 +5088,7 @@ Connection: close
         kayit: Kp5Kayit,
         oturum_govdesi: &'static str,
     ) -> std::thread::JoinHandle<()> {
-        use std::io::{Read, Write};
+        use std::io::Write;
         ln.set_nonblocking(true).unwrap();
         std::thread::spawn(move || {
             let bitis = std::time::Instant::now() + std::time::Duration::from_secs(60);
@@ -5063,12 +5099,12 @@ Connection: close
                 };
                 let _ = c.set_nonblocking(false);
                 let _ = c.set_read_timeout(Some(std::time::Duration::from_secs(2)));
-                let mut buf = vec![0u8; 8192];
-                let n = c.read(&mut buf).unwrap_or(0);
-                if n == 0 {
+                let mut al = Vec::new();
+                while kp5_istek_surer(&mut c, &mut al) {}
+                if al.is_empty() {
                     continue; // yalnız TCP yoklaması (`backend_is_definitely_gone`) — istek değil, kaydedilmez
                 }
-                let istek = String::from_utf8_lossy(&buf[..n]).to_string();
+                let istek = String::from_utf8_lossy(&al).to_string();
                 let mut ilk = istek.lines().next().unwrap_or("").split_whitespace();
                 let (yontem, yol) = (ilk.next().unwrap_or("").to_string(), ilk.next().unwrap_or("").to_string());
                 let canli = canli_mi();
