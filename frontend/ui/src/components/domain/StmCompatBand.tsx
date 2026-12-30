@@ -13,6 +13,8 @@
  * Metin backend'den gelir (tek kaynak `device/stm32_id.OPERATOR_METNI`); gelmezse aynı metin yedekte. Kapatma düğmesi YOK — durum
  * düzelince kalkar. "Teknik ayrıntı" bilinen kodda katalogdandır (ne oluyor, ne yapılacak); çekirdeğin gerekçesi geliştirici metnidir
  * (Türkçe harfsiz, betik adı), ekrana gelmez, günlükte ve `/api/health`'te durur (GK6 YENİ-C7).
+ * NE OLACAK (2.4.5, Y809): sunucu `kartGuncelleme.durum / eylem` ile kartın yazılımının güncelleneceğini, interneti beklediğini ya da
+ * güncellendiğini bildirir. Kart uyumluysa tek başına banttır (bilgi / sarı); uyumsuzsa kırmızı bandın altına yazar ve "destek arayın" kalkar.
  * ⚠️ "Bağlı" ile "uyumlu" AYRI (hafıza "Bağlantı 2-durum"): bağlantı göstergesine üçüncü durum EKLENMEZ.
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).
  */
@@ -38,11 +40,40 @@ const yakiciYok = (): string => i18n.t("guvenlik.stmUyum.yakiciYok");
 const stlinkYok = (): string => i18n.t("guvenlik.stmUyum.stlinkYok");
 
 export interface StmUyumBandiMetni {
-  tur: "kirmizi" | "sari";
+  tur: "kirmizi" | "sari" | "bilgi";
   mesaj: string;
   ayrinti: string;
+  /** Uyumsuz kartın yazılımına ne olacağı, bandın altında ayrı satır. */
+  plan?: string;
   /** Ayrıntı seçili dilde; yoksa sunucunun Türkçe metnidir ve düğme bunu söyler. */
   ayrintiSeciliDilde?: true;
+}
+
+/** Kullanıcının yapacağı; tanınmayan eylemde "". */
+function actionText(eylem: KartGuncelleme["eylem"]): string {
+  switch (eylem) {
+    case "internet": return i18n.t("guvenlik.stmUyum.eylem.internet");
+    case "seansi_bitir": return i18n.t("guvenlik.stmUyum.eylem.seansiBitir");
+    case "kilidi_ac": return i18n.t("guvenlik.stmUyum.eylem.kilidiAc");
+    case "destek": return i18n.t("guvenlik.stmUyum.eylem.destek");
+    default: return "";
+  }
+}
+
+/** Kart yazılımına ne olacağı + kullanıcının yapacağı; söylenecek bir şey yoksa null. */
+function updatePlan(kg: KartGuncelleme): Pick<StmUyumBandiMetni, "tur" | "mesaj"> | null {
+  const surum = kg.kartSurum && kg.hedefSurum ? ` (${kg.kartSurum} → ${kg.hedefSurum})` : "";
+  const withAction = (text: string) => `${text} ${actionText(kg.eylem)}`.trimEnd();
+  switch (kg.durum) {
+    case "guncellenecek": {
+      const text = i18n.t("guvenlik.stmUyum.durum.guncellenecek", { surum });
+      return { tur: "bilgi", mesaj: kg.eylem === "yok" ? `${text} ${i18n.t("guvenlik.stmUyum.eylem.yok")}` : withAction(text) };
+    }
+    case "internet_bekleniyor": return { tur: "sari", mesaj: withAction(i18n.t("guvenlik.stmUyum.durum.internetBekleniyor")) };
+    case "guncelleniyor": return { tur: "bilgi", mesaj: i18n.t("guvenlik.stmUyum.durum.guncelleniyor") };
+    case "basarisiz": return { tur: "sari", mesaj: withAction(i18n.t("guvenlik.stmUyum.durum.basarisiz")) };
+    default: return null;
+  }
 }
 
 /** Gösterilecek bant; gerekmiyorsa null. Uyumsuz → kırmızı; doğrulanamadı (null + kod) → sarı; aksi (uyumlu / bilinmiyor) yok.
@@ -52,26 +83,32 @@ export function stmUyumBandiMetni(
   u: StmUyum | null | undefined,
   kg?: KartGuncelleme | null,
 ): StmUyumBandiMetni | null {
+  const plan = kg ? updatePlan(kg) : null;
   if (u) {
     const mesaj = typeof u.mesaj === "string" ? u.mesaj.trim() : "";
     const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";
     // I18N-P1: bilinen kod → arayüzün KENDİ kataloğundaki metin (seçili dil; sunucu metni Türkçe VERİ olarak gelir, metne göre
     // dallanılmaz); bilinmeyen kod / eski sunucu → sunucu `mesaj`ı, o da yoksa yedek. Türkçe metin sunucununkiyle BAYT BAYT aynı (TD1).
     if (u.uyumlu === false) {
+      // Güncelleme yoldaysa destek aratılmaz, uygulama yeniden açtırılmaz: ne olacağı altında yazar.
+      if (plan && kg?.durum !== "basarisiz") {
+        return { tur: "kirmizi", mesaj: i18n.t("guvenlik.stmUyum.uyumsuz"), ayrinti: "", plan: plan.mesaj };
+      }
       return u.kod === "FW-PAKET" || !mesaj
         ? { tur: "kirmizi", mesaj: k1Yedek(), ayrinti: ayrintiPaket(), ayrintiSeciliDilde: true }
         : { tur: "kirmizi", mesaj, ayrinti };
     }
-    if (u.uyumlu === null && u.kod) {
+    // Kart yazılırken kimliği okunamaz; "SİYAH düğmeye basın" o anda yazmayı keser.
+    if (u.uyumlu === null && u.kod && kg?.durum !== "guncelleniyor") {
       return u.kod === "FW-KIMLIK" || !mesaj
         ? { tur: "sari", mesaj: k2Yedek(), ayrinti: ayrintiKimlik(), ayrintiSeciliDilde: true }
         : { tur: "sari", mesaj, ayrinti };
     }
   }
   const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
-  if (kg?.kod === "FW-YAKICI") return { tur: "sari", mesaj: yakiciYok(), ayrinti: kgAyrinti };
-  if (kg?.kod === "FW-STLINK") return { tur: "sari", mesaj: stlinkYok(), ayrinti: kgAyrinti };
-  return null;
+  if (kg?.kod === "FW-YAKICI" || kg?.eylem === "yakici") return { tur: "sari", mesaj: yakiciYok(), ayrinti: kgAyrinti };
+  if (kg?.kod === "FW-STLINK" || kg?.eylem === "stlink") return { tur: "sari", mesaj: stlinkYok(), ayrinti: kgAyrinti };
+  return plan && { ...plan, ayrinti: kgAyrinti };
 }
 
 /** Ana Ekran "Donanım" rozeti: bağlıyken kart uyumsuzsa YEŞİL OLMAZ (kırmızı ton), doğrulanamadıysa sarı. */
@@ -80,6 +117,8 @@ export function donanimRozetDurumu(s: Pick<DashboardSnapshot, "stm" | "stmUyum">
   if (s.stm === "online" && s.stmUyum?.uyumlu === null && s.stmUyum?.kod) return "warning";
   return s.stm;
 }
+
+const TONES = { kirmizi: "danger", sari: "warn", bilgi: "info" } as const;
 
 export function StmCompatBand() {
   const { t } = useTranslation();
@@ -93,7 +132,7 @@ export function StmCompatBand() {
   const spoken = own ? t("guvenlik.stmUyum.destekAyrintisiEtiketi") : t("guvenlik.stmUyum.ayrintiGosterEtiketi");
   return (
     <ShellBand
-      tone={bant.tur === "kirmizi" ? "danger" : "warn"}
+      tone={TONES[bant.tur]}
       icon={<Cpu />}
       text={bant.mesaj.replace("FW-", "FW\u2011") /* destek kodu satır sonunda bölünmez */}
       action={bant.ayrinti ? (
@@ -102,10 +141,14 @@ export function StmCompatBand() {
       ) : undefined}
       testID="stm-uyum-bandi"
     >
+      {bant.plan ? <Text style={s.plan} testID="stm-uyum-plan">{bant.plan}</Text> : null}
       {ayrintiAcik && bant.ayrinti ? <Text style={s.detail} selectable>{bant.ayrinti}</Text> : null}
     </ShellBand>
   );
 }
 
 const createStyles = (d: Design) =>
-  StyleSheet.create({ detail: { color: colors.textSecondary, fontSize: d.type.small } });
+  StyleSheet.create({
+    plan: { color: colors.text, fontSize: d.type.body },
+    detail: { color: colors.textSecondary, fontSize: d.type.small },
+  });

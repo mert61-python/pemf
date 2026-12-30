@@ -886,6 +886,76 @@
   },
   {
    "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.uyumsuz",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı uyumsuz — bobinler çalışmaz; güncelleme yolda, ne olacağı altında yazar (2.4.5 Y809)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.guncellenecek",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı güncellenecek (kart sürümü → hedef sürüm)"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.internetBekleniyor",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı güncellenecek, internet bekleniyor"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.guncelleniyor",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı güncelleniyor — USB kablosu çıkarılmaz, seans başlatılamaz"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.durum.basarisiz",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart yazılımı güncellenemedi"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.yok",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart güncellemesi kendiliğinden yapılır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.internet",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart güncellemesi için internet gerekli"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.seansiBitir",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart güncellemesi seans bitince yapılır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.kilidiAc",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart güncellemesi için önce ACİL DURDUR kilidi açılır"
+  },
+  {
+   "yuzey": "arayuz",
+   "anahtar": "guvenlik.stmUyum.eylem.destek",
+   "tur": "firmware",
+   "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",
+   "aciklama": "kart güncellenemedi — teknik destek"
+  },
+  {
+   "yuzey": "arayuz",
    "anahtar": "guvenlik.stmUyum.stlinkYok",
    "tur": "firmware",
    "kaynak": "frontend/ui/src/components/domain/StmCompatBand.tsx",

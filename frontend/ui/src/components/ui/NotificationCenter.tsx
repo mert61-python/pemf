@@ -13,6 +13,7 @@ import { colors } from "@/theme/tokens";
 import type { AppNotification, NotificationLevel } from "@/types/domain";
 import { ExpandableText } from "@/components/ui/ExpandableText";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
+import { isOpenError } from "@/utils/openError";
 import { useTranslation } from "react-i18next";
 import { etkinBicimYereli } from "@/i18n/lang";
 
@@ -23,6 +24,8 @@ const LEVELS: Record<NotificationLevel, { color: string; Icon: LucideIcon }> = {
   info: { color: colors.textSecondary, Icon: Info },
 };
 
+const RESOLVED = { color: colors.textTertiary, Icon: CircleCheck };
+
 interface Props {
   maxVisible?: number;
   compact?: boolean;
@@ -30,7 +33,7 @@ interface Props {
 
 /** DA-42 (INC-A-53 DV-2): liste kısaltılırken okunmamış hata dışarıda kalmaz; sıra (en yeni üstte) değişmez. */
 function gorunecekler(hepsi: AppNotification[], enFazla: number): AppNotification[] {
-  const oncelikli = [...hepsi.filter((n) => n.level === "error" && !n.read), ...hepsi];
+  const oncelikli = [...hepsi.filter(isOpenError), ...hepsi];
   const secilen = new Set([...new Set(oncelikli)].slice(0, enFazla));
   return hepsi.filter((n) => secilen.has(n));
 }
@@ -60,9 +63,9 @@ export function NotificationCenter({ maxVisible = 20, compact = false }: Props) 
 }
 
 function NotificationItem({ notification: n, compact }: { notification: AppNotification; compact: boolean }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = useDesignStyles(createStyles);
-  const { color, Icon } = LEVELS[n.level] ?? LEVELS.info;
+  const { color, Icon } = n.cozuldu ? RESOLVED : LEVELS[n.level] ?? LEVELS.info;
   // I18N-P1: sunucu bildirimi iki dilli gelir (`mesajlar`); seçili dilin metni, yoksa (eski sunucu) Türkçe `message`.
   const metin = withoutLeadingSymbol(n.mesajlar?.[i18n.language === "en" ? "en" : "tr"] || n.message);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -89,11 +92,11 @@ function NotificationItem({ notification: n, compact }: { notification: AppNotif
         <ExpandableText
           // INC-A-11: sıkışık kipte (Ana Ekran) de iki satır — tek satır uzun bildirimi baştan kesiyordu (tamamı yine dokununca açılır).
           satir={compact ? 2 : 3}
-          style={s.message}
+          style={n.cozuldu ? s.resolved : s.message}
           kapStili={s.messageBox}
           testID="bildirim-metni"
         >
-          {metin}
+          {n.cozuldu ? `${t("kabuk.bildirim.cozuldu")} · ${metin}` : metin}
         </ExpandableText>
       </View>
       {compact ? null : <Text style={s.time}>{formatTime(n.timestamp)}</Text>}
@@ -120,6 +123,7 @@ const createStyles = (d: Design) =>
     // INC-A-11 → INC-A-18: genişlet / daralt düğmesinin KABI en az dokunma hedefi — satır sınırlı metne minHeight verilmez
     // (web'de line-clamp + minHeight kırpılan 3. satırın üstünü gösterebiliyordu).
     message: { color: colors.text, fontSize: d.type.body },
+    resolved: { color: colors.textSecondary, fontSize: d.type.body },
     messageBox: { minHeight: d.control.min, justifyContent: "center" },
     time: { color: colors.textTertiary, fontSize: d.type.small, lineHeight: d.control.min, fontVariant: ["tabular-nums"] },
     empty: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: d.space.sm, paddingVertical: d.space.xl, paddingHorizontal: d.space.lg },

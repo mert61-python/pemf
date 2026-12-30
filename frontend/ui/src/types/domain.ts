@@ -195,6 +195,8 @@ export interface AppNotification {
   level: NotificationLevel;
   timestamp: string;
   read?: boolean;
+  /** Uyarının nedeni ortadan kalktı (2.4.5 #58): uyarı sayılmaz, geçmişte «Çözüldü» diye durur. Yoksa çözülmedi ya da eski sunucu. */
+  cozuldu?: boolean;
 }
 
 // ─── System ──────────────────────────────────────────────────────────────────
@@ -276,6 +278,13 @@ export interface KartGuncelleme {
   kod: "FW-YAKICI" | "FW-STLINK" | null;
   /** Destek / servis ayrıntısı (teknik, Türkçe) — yalnız "Teknik ayrıntı" açılınca gösterilir. */
   ayrinti?: string;
+  /** Kart yazılımına ne olacak (2.4.5, Y809); null / yok = söylenecek bir şey yok ya da eski sunucu. */
+  durum?: "uyumlu" | "guncellenecek" | "internet_bekleniyor" | "guncelleniyor" | "basarisiz" | null;
+  /** Kullanıcının yapacağı; tanınmayan değerde satır yazılmaz. */
+  eylem?: "yok" | "internet" | "seansi_bitir" | "kilidi_ac" | "yakici" | "stlink" | "destek" | null;
+  /** "2.4" gibi; bilinmiyorsa "". */
+  kartSurum?: string;
+  hedefSurum?: string;
 }
 
 /**

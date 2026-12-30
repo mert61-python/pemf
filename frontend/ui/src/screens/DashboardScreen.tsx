@@ -53,6 +53,7 @@ import { speciesLabel } from "@/utils/species";
 import { useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
+import { isOpenError } from "@/utils/openError";
 import { useOperatorOptional } from "@/context/OperatorContext";
 import { effectiveScope, inScope, kimlikIstemi, kimlikIstemiMetni } from "@/utils/patientScope";
 import { sahipYazisi, secilenHasta } from "@/utils/patientIdentity";
@@ -148,7 +149,7 @@ export function DashboardScreen() {
   const [ayrintiSecimi, setAyrintiSecimi] = useState<{ acik: boolean; calisirken: boolean } | null>(null);
   const ayrintiAcik = ayrintiSecimi && ayrintiSecimi.calisirken === hardwareRunning ? ayrintiSecimi.acik : hardwareRunning;
   // GY-3 (INC-A-39 (3)): okunmamış HATA bildirimi (ör. teyitsiz STOP) katlı listede kalmaz, özet yeşil kalmaz.
-  const hataBildirimi = (snapshot.notifications ?? []).some((n) => n?.level === "error" && n.read !== true);
+  const hataBildirimi = (snapshot.notifications ?? []).some(isOpenError);
   // X-1 (INC-A-40): SHP-4 Wi-Fi göç / parola uyarısı ağ geçidi panelinde KATLI kalmaz. GEÇ GELEN VERİ: açılışta + bağlantı her
   // değiştiğinde yeniden okunur (panelin kendisi E'nin — yalnız yeri değişir).
   // INC-A-53 (1) (PLT-2 / GG-1): masaüstünde WS kopmaz, hotspot birkaç saniye SONRA açılıp parola bekler → kat KAPALIYKEN durum panelle

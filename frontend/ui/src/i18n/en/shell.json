@@ -13,6 +13,7 @@
   },
   "bildirim": {
     "baslik": "Notifications",
+    "cozuldu": "Resolved",
     "merkezBaslik": "Notifications",
     "okunduIsaretle": "Mark as read",
     "temizleBaslik": "Clear notifications",

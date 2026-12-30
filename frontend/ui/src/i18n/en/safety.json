@@ -62,9 +62,23 @@
     "ayrintiPaket": "The board's firmware is not compatible with this app; the board does not accept commands, so no coil will run. With the computer connected to the internet, close PEMF Vet Client and open it again; the right board firmware is installed automatically at startup. If this warning does not go away, call technical support.",
     "destekAyrintisi": "Technical details (for support)",
     "destekAyrintisiEtiketi": "Show technical details (for support)",
+    "durum": {
+      "basarisiz": "The board firmware could not be updated.",
+      "guncellenecek": "The board firmware will be updated{{surum}}.",
+      "guncelleniyor": "The board firmware is being updated. Do not unplug the USB cable until it finishes; a session cannot be started meanwhile.",
+      "internetBekleniyor": "The board firmware will be updated; waiting for the internet."
+    },
+    "eylem": {
+      "destek": "Call technical support.",
+      "internet": "Connect the computer to the internet.",
+      "kilidiAc": "Release the EMERGENCY STOP lock first.",
+      "seansiBitir": "It happens on its own when the session ends.",
+      "yok": "It happens on its own; you do not need to do anything."
+    },
     "k1Yedek": "The device board's firmware is incompatible with this app version — the coils will not run. Call technical support (code: FW-PAKET).",
     "k2Yedek": "The device board could not be verified. Press the BLACK reset button on the board once (not the blue one).",
     "stlinkYok": "The device board's firmware needs an update, but the board could not be reached (no ST-Link found, or its driver is not installed). Check the board's USB cable and reopen the app; if the problem persists, call technical support (code: FW-STLINK).",
+    "uyumsuz": "The device board's firmware is incompatible with this app version — the coils will not run.",
     "yakiciYok": "The device board's firmware needs an update, but the firmware programmer was not found. Update or reinstall the app; if that does not help, install ST's STM32CubeProgrammer from st.com and reopen the app; if the problem persists, call technical support (code: FW-YAKICI)."
   },
   "teardown": {
