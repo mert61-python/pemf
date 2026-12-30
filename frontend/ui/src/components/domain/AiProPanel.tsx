@@ -174,6 +174,8 @@ type FrameResult = {
    *  ⚠️ Opsiyonel: eski backend bu alanı göndermez → hazırlık metni "hayvan aranıyor"da kalır,
    *  akış BOZULMAZ (alan yokluğu "kedi yok" gibi davranır ve kullanıcı yine yönlendirilir). */
   catDetected?: boolean;
+  /** 2.4.5 #14 / 33 (yalnız-ek): `AiProStatus.evre` ile aynı. */
+  evre?: string | null;
   /** Lokalizasyon damgası (cache 'at') — panel ardisik sayacını EKO karelerden ayırır (F2, denetim
    *  2026-08-24). ⚠️ Opsiyonel: eski backend göndermezse damga-kapısı devre dışı, kare-başı sayıma
    *  düşülür (geriye-uyum; kilitlenme yok — catDetected/ownerClientId sürüm-kayması deseni). */
@@ -332,6 +334,8 @@ interface AiProStatus {
   method?: string;
   /** KD-3a (yalnız-ek): kapı FİZİKSEL nedenle kestiyse sunucunun eylem metni (kesmediyse ""; eski backend göndermez). */
   kapiEylem?: string;
+  /** 2.4.5 #14 / 33 (yalnız-ek): "araniyor" (özne son ölçümde görülmedi) | "olculuyor" (görüldü, konumu doğrulanmadı) | "bulundu" | null. */
+  evre?: string | null;
   /** AP-B6 (yalnız-ek): kapının fiziksel OLMAYAN nedeni / plaka makullik reddi — neden + eylem (eski backend göndermez). */
   kapiUyari?: string;
   /** TE-1 · Y522 (yalnız-ek): `kapiEylem`in makine kodu (ör. `kamera_oynamis`); eski backend göndermez → düğme çizilmez. */
@@ -540,6 +544,8 @@ export function AiProPanel({
   /** 2.4.5 #42: son okumada kabin kalibrasyonu hiç yapılmamıştı → süre sonu iletisi ışığı / yerleşimi değil onu söyler. */
   const kalibrasyonsuzRef = useRef(false);
   const [hedefEtiket, setHedefEtiket] = useState("");
+  /** 2.4.5 #13 / 14 / 33: hazırlığın evresi — "araniyor" | "olculuyor" | "bulundu"; "" = sunucu söylemiyor (eski sunucu). */
+  const [evre, setEvre] = useState("");
   /** T3 · Y189: backend'in ETKİN kipi (rozet bunu gösterir — panelin seçimi değil, sürülen kip). */
   const [sunucuKosulsuz, setSunucuKosulsuz] = useState(false);
   const [ozneVar, setOzneVar] = useState(false);
@@ -605,13 +611,15 @@ export function AiProPanel({
   const hazirlikDevamMsRef = useRef(0);
   const hazirlikRef = useRef(false);
   useEffect(() => { hazirlikRef.current = hazirlik; }, [hazirlik]);
+  /** 2.4.5 #51: bu kimlikle çalışan bir hazırlık ya da seans durdu mu. Hiç çalışmadıysa ve hazırlık öneriyle bittiyse «AI Pro durdu» denmez. */
+  const [calisti, setCalisti] = useState(() => hafiza?.kimlik === kimlik && hafiza.calisti === true);
   // AP-B1: seçimler Kontrol belleğine (yalnız uygulama oturumu; sağlayıcı yoksa yazılmaz). Hedef ve ölçüm sahibinin kimliğiyle (#53).
   useEffect(() => {
     kontrolHafizasinaYaz(kontrolHafizasi, "aiPro", {
       hedefModeli, kosulsuz, frek, duration, organId,
-      kimlik: ekranKimligiRef.current, olcumVar: olcumBizim, suren: running ? "seans" : hazirlik ? "hazirlik" : "",
+      kimlik: ekranKimligiRef.current, olcumVar: olcumBizim, calisti, suren: running ? "seans" : hazirlik ? "hazirlik" : "",
     });
-  }, [kontrolHafizasi, hedefModeli, kosulsuz, frek, duration, organId, kimlik, olcumBizim, running, hazirlik]);
+  }, [kontrolHafizasi, hedefModeli, kosulsuz, frek, duration, organId, kimlik, olcumBizim, calisti, running, hazirlik]);
   /** BG73: bu hazırlığın İLK ölçümü geldi mi (durum yoklaması). Gelene dek şerit "ilk ölçüm bekleniyor" der. Sayaç: hazırlık başlamadan yola
    *  çıkmış yoklamanın yanıtı önceki hazırlığa aittir, atılır (geç gelen veri). */
   const [ilkOlcum, setIlkOlcum] = useState(false);
@@ -820,6 +828,7 @@ export function AiProPanel({
       setYontem(typeof olcum.method === "string" ? olcum.method : "");
       setKapiEylem(typeof olcum.kapiEylem === "string" ? olcum.kapiEylem : "");
       setKapiUyari(typeof olcum.kapiUyari === "string" ? olcum.kapiUyari : "");
+      setEvre(typeof olcum.evre === "string" ? olcum.evre : "");
       setKapiEylemKodu(typeof olcum.kapiEylemKodu === "string" ? olcum.kapiEylemKodu : ""); // TE-1: her okumada yeniden (geç gelen veri)
       setWebKameraKoptu(olcum.kameraKoptu === true); // KA KP4
       setWebIzgaraDogrulanmadi(olcum.izgaraDogrulanmadi === true); // TE-16: makullik sonucu sonradan gelir → her okumada yeniden
@@ -879,6 +888,7 @@ export function AiProPanel({
     setKapiEylem("");
     setKapiEylemKodu("");
     setKapiUyari("");
+    setEvre("");
     setYontem("");
     setOzneVar(false);
     setWebCatDetected(false);
@@ -1636,6 +1646,7 @@ export function AiProPanel({
     nesilRef.current += 1;
     olcumuSil();
     olcumuSahiplen(false);
+    setCalisti(false);
     setLocalized(false);
     setWebGuvenDokumu(null);
     setHedefler([]);
@@ -1786,6 +1797,10 @@ export function AiProPanel({
   });
   const lastRun = olcumBizim ? bitenSeans : null;
   useEffect(() => {
+    if (hazirlik || running) setCalisti(true);
+    else if (proposal) setCalisti(false);
+  }, [hazirlik, running, proposal]);
+  useEffect(() => {
     if (!running) approvedRef.current = null;
   }, [running]);
   useEffect(() => {
@@ -1814,9 +1829,15 @@ export function AiProPanel({
    *   · konumlandı      → parametreler hesaplanıyor
    */
   // B3: web'de WS karesi (yeni backend önizlemesi) VEYA /status cache'i (eski backend / WS kopuk).
-  const catDetected = IS_WEB
-    ? Boolean((v as any)?.catDetected) || webCatDetected
-    : Boolean(mobileResult?.catDetected);
+  // #14 / 33: sunucu evreyi söylüyorsa o belirler (canlı kare yoklamadan önce gelir; bağlantı koptuysa son kare bayattır).
+  const evreAktif: string = hazirlik ? (IS_WEB ? (wsConnected && (v as any)?.evre) || evre : mobileResult?.evre) || "" : "";
+  const catDetected = evreAktif
+    ? evreAktif !== "araniyor"
+    : IS_WEB
+      ? Boolean((v as any)?.catDetected) || webCatDetected
+      : Boolean(mobileResult?.catDetected);
+  /** Kadrajda hayvan / plaka / fantom GÖRÜLDÜ mü (konumu ölçülmemiş olabilir). */
+  const ozneGorunuyor = evreAktif ? catDetected : ozneVar || catDetected;
   /** Sunum-katmanı XAI (2026-08-26): web = status poll'dan, mobil = /frame yanıtından. */
   const guvenDokumu: GuvenDokumu | null = (IS_WEB ? webGuvenDokumu : mobileResult?.guvenDokumu) ?? null;
   const organAdi = ORGANS.find((o) => o.id === organId)?.name ?? "";
@@ -1906,7 +1927,7 @@ export function AiProPanel({
           ozneIpucu: hazirlikGecen >= OZNE_IPUCU_MS && !yonlendirmeEngeli ? modelProf.ozneIpucu : "",
           hedefEtiketi: modelProf.hedefEtiketi,
           hedefEtiketiKucuk: modelProf.hedefEtiketiKucuk,
-          ozneVar: IS_WEB ? ozneVar || catDetected : catDetected,
+          ozneVar: ozneGorunuyor,
           localized: detected,
           hedefSayisi: hedefAdaylari.length,
           yontem: yontemAktif,
@@ -1950,13 +1971,17 @@ export function AiProPanel({
   const cabinModel = arastirmaKipi && (hedefModeli === "petri" || hedefModeli === "fantom");
   const cabinCamera = kabinKamerasiKullanilir();
   // `targetLabel` kayda giden VERİdir ("Kuyu B5"); ekranda sunucunun istek dilindeki gösterim adı yazar ("Well B5").
-  const targetName = arastirmaKipi ? hedefAdaylari.find((h) => h.label === hedefEtiket)?.etiketGosterim || hedefEtiket || modelProf.hedefEtiketi : organAdi;
+  // #13: seans ONAYLANAN hedefle sürer; sunucu ilk ölçüme dek önceki hedefin adını ya da "" yollayabilir ("" → seçilen hedef).
+  const labelledTarget = hedefAdaylari.find((h) => (hedefEtiket ? h.label === hedefEtiket : h.id === organId));
+  const targetName = arastirmaKipi
+    ? (running && approvedRef.current?.target) || labelledTarget?.etiketGosterim || hedefEtiket || labelledTarget?.label || modelProf.hedefEtiketi
+    : organAdi;
   /** Seansın saati üst çubuk ve seans kartıyla AYNI (`useSessionClock`): duraklarken 1–2 sn ayrı düşmez. Yoksa canlı yayının kalanı. */
   const timeLeft = clock?.remainingSec ?? remaining;
 
   /** Hazırlıkta durumun yanında operatörden İŞ isteyen ya da önerinin gelmesini engelleyen neden var mı → uyarı şeridi (yoksa görüntünün başlığı). */
   const markerMissing =
-    arastirmaKipi && (ozneVar || catDetected) && hedefAdaylari.length > 0 && !!yontemAktif && yontemAktif !== "aruco_pnp" && yontemAktif !== "sabit_duzlem";
+    arastirmaKipi && ozneGorunuyor && hedefAdaylari.length > 0 && !!yontemAktif && yontemAktif !== "aruco_pnp" && yontemAktif !== "sabit_duzlem";
   const barText = kalibrasyonNedeni || (detected && durationError) || oneriHatasi || seritMetni;
   const needsAction =
     hazirlik &&
@@ -1983,7 +2008,7 @@ export function AiProPanel({
     : hazirlik
       ? needsAction ? "" : barText
       : overlayB64
-        ? t("ai.pro.kamera.sonGoruntu")
+        ? calisti ? t("ai.pro.kamera.sonGoruntu") : t("ai.pro.kamera.sonGoruntuSeanssiz")
         : !arastirmaKipi
           ? t("ai.pro.kamera.hedef", { ad: organAdi })
           : hedefModeli
@@ -2061,7 +2086,7 @@ export function AiProPanel({
             : { icon: Camera, title: "", text: t("ai.pro.kamera.sunucuAciliyor"), warn: false }
       : {
           icon: Camera,
-          title: t("ai.pro.kamera.durdu"),
+          title: calisti ? t("ai.pro.kamera.durdu") : t("ai.pro.kamera.kapali"),
           text: arastirmaKipi ? t("ai.pro.kamera.hazirlikIpucu") : t("ai.pro.kamera.baslatIpucu"),
           warn: false,
         };
@@ -2326,10 +2351,12 @@ export function AiProPanel({
   // Uyarı kendi satırına yazılır: `kapiUyari` hep plakayı anlatır, fiziksel nedeni kodu ayırır (GK6 B4). Yalnız gösterim, kapı bakmaz.
   const positionBlocked = !!kapiEylemAktif && !isSubjectAlert(kapiEylemKodu);
   const subjectBlocked = !!kapiUyari || (!!kapiEylemAktif && !positionBlocked);
-  const subjectSeen = (ozneVar || catDetected) && !izgaraDogrulanmadi;
+  const subjectSeen = ozneGorunuyor && !izgaraDogrulanmadi;
   // GK6 B22: karanlıkta başlayan hazırlıkta sunucu önceki hazırlığın yöntemini geri verir; örnek hiç görünmemişse ve uyarı varsa "ölçüldü" denmez.
-  const cabinPositionMeasured = !!yontemAktif && (ozneVar || catDetected || !kapiUyari);
+  const cabinPositionMeasured = !!yontemAktif && (ozneGorunuyor || !kapiUyari);
   const showChecks = arastirmaKipi && !detected && !oneriHatasi;
+  /** #33: «Konum ölçülüyor» yalnız özne görülüp konumu ölçülürken. */
+  const positionMeasuring = !kalibrasyonNedeni && (evreAktif ? evreAktif === "olculuyor" : subjectSeen && !detected);
   const checks: PreparationCheck[] = [
     { key: "kamera", state: overlayB64 ? "done" : "pending", label: overlayB64 ? t("ai.pro.hazirlikDurumu.kameraAcik") : t("ai.pro.hazirlikDurumu.kameraAciliyor") },
     // INC-B-19 (G5b3a-4): kapı kesiyorken (kamera oynamış / kalite …) "ölçüldü" DENMEZ — konum yöntemi bilinse de kullanılamıyor
@@ -2487,7 +2514,7 @@ export function AiProPanel({
         <LoaderCircle color={colors.accent} size={s.icon.width} />
         <View style={s.progressText}>
           <Text style={s.progressTitle}>{t("ai.pro.dugme.hazirlaniyor")}</Text>
-          {(showChecks && !subjectSeen) || kalibrasyonNedeni ? null : <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text>}
+          {positionMeasuring ? <Text style={s.note}>{t("ai.pro.hazirlikDurumu.surer")}</Text> : null}
         </View>
       </View>
       {showChecks ? <PreparationChecks items={checks} testID="aipro-hazirlik-ilerleme" /> : null}

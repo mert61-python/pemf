@@ -63,7 +63,7 @@ export interface KontrolHafizasi {
   /** `kimlik` (2.4.5 #53): hedefin, son görüntünün (`olcumVar`) ve süren işin (`suren`) sahibi — başka kimlikte geri GELMEZ. */
   aiPro?: {
     hedefModeli: string; kosulsuz: boolean; frek: number; duration: string; organId: number;
-    kimlik?: string; olcumVar?: boolean; suren?: "" | "hazirlik" | "seans";
+    kimlik?: string; olcumVar?: boolean; calisti?: boolean; suren?: "" | "hazirlik" | "seans";
   };
   /** Y469 (sahip, tezgâh 09-12): Manuel sekmenin "Toplu Uygulama" satırı + bobin seçimi — hasta seçmek için Hastalar'a gidip dönünce SİLİNMEZ. */
   manuel?: { freq: string; duty: string; phase: string; duration: string; secili: number[] };

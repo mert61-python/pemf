@@ -1482,10 +1482,12 @@
       "hedefGorunuyor": "{{ad}} visible · confidence {{guven}}%",
       "hedefGorunuyorYuzdesiz": "{{ad}} visible",
       "izinBekleniyor": "Waiting for camera permission…",
+      "kapali": "Camera is off",
       "konumDogrulanmadi": "{{ad}} position not verified",
       "koptu": "The cabin camera disconnected — the coils were stopped. Reconnect the camera; the position is measured again when the image returns.",
       "modelSecildi": "{{ad}} model selected",
       "sonGoruntu": "AI Pro stopped — last image, not live",
+      "sonGoruntuSeanssiz": "Last image, not live",
       "sunucuAciliyor": "Opening the server camera… waiting for image",
       "yenidenBaglandi": "Camera reconnected — measuring the position again."
     },
