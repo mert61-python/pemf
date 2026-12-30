@@ -52,6 +52,8 @@ export interface SahneSayfasi {
   image_h?: number | null;
   /** Yazısız sonuç görüntüsü: bulguların numarasını ekran çizer. */
   numarali?: boolean;
+  /** Üst katman görüntünün yalnız bir bölümünü büyütür: tam ekranda «1:1» o sayfada doğru olmaz, %100 / %200 kalır. */
+  bolumBuyuk?: boolean;
 }
 
 /** Girdi panelinin anahtarı — yerel dosyayla DEĞİŞTİRİLEN tek panel. */

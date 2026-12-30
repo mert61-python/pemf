@@ -1428,7 +1428,7 @@ function kuyuAdlari(result: AiResult | null, uri: string | null) {
     return [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }];
   });
   if (!uri || !marks.length || !(boyut || Platform.OS === "web")) return null;
-  const sayfa: SahneSayfasi = { k: "kuyu_adlari", ad: i18n.t("ai.gorsel.sayfaSonuc"), uri, numarali: true, ...(boyut ? { image_w: boyut[0], image_h: boyut[1] } : null) };
+  const sayfa: SahneSayfasi = { k: "kuyu_adlari", ad: i18n.t("ai.gorsel.sayfaSonuc"), uri, numarali: true, bolumBuyuk: true, ...(boyut ? { image_w: boyut[0], image_h: boyut[1] } : null) };
   const pay = Math.max(...kutular.map((k) => k[2] - k[0])); // plakanın kenarı da görünsün
   const plaka = [0, 1, 2, 3].map((n) => (n < 2 ? Math.min(...kutular.map((k) => k[n])) - pay : Math.max(...kutular.map((k) => k[n])) + pay));
   const katman: ImageStageProps["ustKatman"] = (kutu, gosterilen, kaynak) =>

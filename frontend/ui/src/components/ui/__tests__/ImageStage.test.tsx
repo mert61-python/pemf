@@ -523,6 +523,36 @@ test("ust katman goruntunun KENDI boyutunu alir: sunucu bildirdiyse o, bildirmed
   expect(gelen.at(-1)).toEqual(["07_combined", { w: 640, h: 480 }]);
 });
 
+test("tam ekranda ust katman goruntuyle AYNI boyda, onunla buyur ve kayar; dokunmayi kesmez (2.4.5 INC d)", () => {
+  const gelen: { width: number; height: number }[] = [];
+  const katman = (kutu: { width: number; height: number }, s: SahneSayfasi, kaynak: unknown) => {
+    gelen.push(kutu);
+    return <View testID="isaretler" accessibilityLabel={`${s.k} ${JSON.stringify(kaynak)}`} />;
+  };
+  const u = render(<ImageStage sayfalar={[sayfa("07_combined", "Birleşik", 3000, 1000)]} tavanY={400} ustKatman={katman} />);
+  olc(u);
+  expect(u.queryAllByTestId("isaretler")).toHaveLength(1); // kapalıyken yalnız sahnede
+  tamEkranAc(u, { width: 1200, height: 800 });
+  const kap = () => within(u.getByTestId("gorsel-sahne-tam-ekran-kap"));
+  const cerceve = () => kap().getByTestId("gorsel-sahne-tam-katman");
+  const stil = (id: string) => StyleSheet.flatten(kap().getByTestId(id).props.style) as Record<string, unknown>;
+  expect(kap().getByTestId("isaretler").props.accessibilityLabel).toBe('07_combined {"w":3000,"h":1000}');
+  expect(gelen.at(-1)).toEqual({ width: 1200, height: 400 });
+  fireEvent.press(u.getByTestId("gorsel-sahne-yakinlastir"));
+  expect(gelen.at(-1)).toEqual({ width: 2400, height: 800 });
+  expect(tamGorselOlcusu(u)).toEqual({ width: 2400, height: 800 });
+  expect(stil("gorsel-sahne-tam-kutu")).toEqual({ width: 2400, height: 800 }); // katman görüntünün kutusunu doldurur
+  expect(stil("gorsel-sahne-tam-katman")).toMatchObject({ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 });
+  expect(cerceve().props.pointerEvents).toBe("none"); // sürükleme alttaki alana geçer
+  const alan = u.getByTestId("gorsel-sahne-tam-alan");
+  const dokunus = (t: number, x: number) => ({ touchHistory: { numberActiveTouches: 1, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: t,
+    touchBank: [{ touchActive: true, startPageX: 0, startPageY: 0, startTimeStamp: 0, currentPageX: x, currentPageY: 0, currentTimeStamp: t, previousPageX: 0, previousPageY: 0, previousTimeStamp: t - 1 }] } });
+  act(() => { alan.props.onResponderGrant(dokunus(1, 0)); });
+  act(() => { alan.props.onResponderMove(dokunus(2, 150)); });
+  expect(stil("gorsel-sahne-tam-katman").transform).toEqual([{ translateX: 150 }, { translateY: 0 }]);
+  expect(stil("gorsel-sahne-gorsel-tam").transform).toEqual([{ translateX: 150 }, { translateY: 0 }]);
+});
+
 test("sayfa degisince zoom SIFIRLANIR", () => {
   // Aksi halde yeni panel rastgele bir yakınlıkta açılır ve kullanıcı kaybolur.
   const api = render(<ImageStage sayfalar={YEDI} tavanY={400} />);
