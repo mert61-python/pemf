@@ -271,7 +271,7 @@
    "aciklama": "kalan servis / yardımcı / tür dosyaları",
    "durum": "tamam",
    "metin": 27,
-   "dosyaSayisi": 155
+   "dosyaSayisi": 159
   },
   {
    "ad": "sunucu-10a-yonlendirici",
@@ -637,6 +637,39 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/utils/attributionText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #18 — metin yalnız t(ai.xai.karsiYonde)"
+  },
+  "frontend/ui/src/utils/frequencyText.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #16 — metin yok"
+  },
+  "frontend/ui/src/utils/liveSession.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #16 — metin yok"
+  },
   "frontend/ui/src/utils/species.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -647,6 +680,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": ""
+  },
+  "frontend/ui/src/hooks/useHeldSpace.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 ✕ satırının yeri — metin yok"
   },
   "frontend/ui/src/hooks/useSidePanel.ts": {
    "yuzey": "arayuz",

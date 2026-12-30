@@ -472,7 +472,7 @@ export function DashboardScreen() {
           <View style={baglantiYok && styles.soluk} testID="ana-olcumler">
             <List>
               {/* 2.4.5 #16: seansın frekansı bilinmiyorsa çalışan bobinlerinki; o da yoksa "0 Hz" yerine satır yok. */}
-              {activeHz === "0" ? null : <ValueRow label={t("ana.aktifFrekans")} value={`${activeHz} Hz`} />}
+              {activeHz === "0" ? null : <ValueRow label={t("ana.aktifFrekans")} value={t("kontrol.sablon.deger.frekansDegeri", { hz: activeHz })} />}
               {/* D1.89 · B-6.27: etiket HANGİ sayının gösterildiğini söyler (ölçülen / kayıt / AI Pro duty); yoksa "—". */}
               <ValueRow label={YOGUNLUK_ETIKETI[yogunluk.tur]} value={yogunluk.deger} />
               {/* Seans kartı YOKKEN sürdüğü görülen (henüz benimsenmemiş) seansın kalan süresi. */}
