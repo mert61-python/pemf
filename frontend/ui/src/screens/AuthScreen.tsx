@@ -260,11 +260,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
     />
   );
 
-  /** Kayıt kutuları: klavyede "İleri" sıradaki kutuya geçer. */
+  /** Kayıt kutuları: ad ve soyad dışında isteğe bağlı; klavyede "İleri" sıradaki kutuya geçer. */
   const profileField = (
     label: string, value: string, set: (v: string) => void, next: () => void, ref: RefObject<TextInput | null> | undefined, extra: Partial<TextFieldProps> = {},
   ) => (
-    <TextField label={label} value={value} onChangeText={edit(set)} inputRef={ref} autoCapitalize="words" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={next} {...extra} />
+    <TextField label={label} optionalText={t("giris.alan.istegeBagli")} value={value} onChangeText={edit(set)} inputRef={ref} autoCapitalize="words" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={next} {...extra} />
   );
   const focus = (ref: RefObject<TextInput | null>) => () => ref.current?.focus();
 
@@ -328,8 +328,8 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
         <View style={[s.section, twoColumns && s.half]}>
           <Text style={s.sectionTitle} accessibilityRole="header">{t("giris.siz")}</Text>
           <View style={s.row}>
-            <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { error: errors.firstName })}</View>
-            <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { optionalText: undefined, error: errors.firstName })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { optionalText: undefined, error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
           </View>
           <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.alan.unvan"), title, setTitle, focus(phoneRef), titleRef, { placeholder: t("giris.ornek.unvan") })}</View>
@@ -367,7 +367,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
         <View style={[s.section, twoColumns ? [s.half, s.sectionRight] : s.sectionBelow]}>
           <Text style={s.sectionTitle} accessibilityRole="header">{academic ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
           {profileField(academic ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad"), clinicName, setClinicName, focus(cityRef), clinicNameRef)}
-          <View style={s.row}>
+          <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.klinik.sehir"), city, setCity, focus(districtRef), cityRef)}</View>
             <View style={s.cell}>{profileField(t("giris.klinik.ilce"), district, setDistrict, focus(addressRef), districtRef)}</View>
           </View>
@@ -533,7 +533,7 @@ const createStyles = (d: Design) =>
     sectionTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     // Yan yana iki kutu; yer daralınca (320 px, büyük yazı) alt alta iner.
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
-    // "Cep telefonu — opsiyonel" iki satıra inerse kutular yine aynı hizada.
+    // "Cep telefonu (isteğe bağlı)" iki satıra inerse kutular yine aynı hizada.
     boxesLevel: { alignItems: "flex-end" },
     // GK6 YENİ-B20: telefonda yarım satıra örnek numaranın son haneleri sığmıyordu → kutu tam satır.
     phoneNumber: d.phone ? { flexBasis: "100%" } : {},

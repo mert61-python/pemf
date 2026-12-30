@@ -1,13 +1,14 @@
 {
   "alan": {
     "ad": "First name",
-    "cepTelefonu": "Mobile phone — optional",
+    "cepTelefonu": "Mobile phone",
     "eposta": "Email address",
+    "istegeBagli": "optional",
     "sifre": "Password",
     "sifreGoster": "Show/hide password",
     "sifreTekrar": "Repeat password",
     "soyad": "Last name",
-    "unvan": "Title — optional"
+    "unvan": "Title"
   },
   "altBilgi": "Do not share your account with anyone.",
   "arastirmaIpucu": "Academic email detected — the Research Mode profile will be enabled.",
@@ -67,14 +68,14 @@
   },
   "internetNotu": "Internet is needed once, for the first sign-in; after that the device works offline.",
   "klinik": {
-    "acilTelefon": "Clinic emergency phone — optional",
+    "acilTelefon": "Clinic emergency phone",
     "ad": "Clinic / Practice name",
-    "adres": "Full address — optional",
-    "baslik": "Clinic / Practice (optional)",
+    "adres": "Full address",
+    "baslik": "Clinic / Practice",
     "ilce": "District",
-    "kurumAdi": "Institution / University name — optional",
-    "kurumBaslik": "Institution (optional)",
-    "sehir": "City (province)"
+    "kurumAdi": "Institution / University name",
+    "kurumBaslik": "Institution",
+    "sehir": "City"
   },
   "kural": {
     "buyukHarf": "One uppercase letter",
