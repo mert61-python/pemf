@@ -4466,15 +4466,18 @@ async def start_session(payload: SessionStartPayload, request: Request):
     # ⚠️ 2026-08-09 (Tier 1): kaydın SAHİBİNE sunucu karar verir (bkz. auth.cozumlenmis_operator).
     # Beyanı doğrudan yazmak, cihaza erişen herkesin başka bir hekim adına seans açmasına izin
     # veriyordu; seansın denetim izi (`session_started` olayı) de o adla imzalanıyordu.
-    from pemf_backend.security.auth import cozumlenmis_operator, cozumlenmis_operator_adi
+    from pemf_backend.security.auth import cozumlenmis_operator, cozumlenmis_operator_adi, kimlik_is_parcaciginda
 
-    _operator_kimligi = cozumlenmis_operator(request, payload.operator_email)
+    def _operator_karari() -> tuple:
+        # ⚠️ D2.41 (B-2.19): ADI da aynı kurala bağlı — e-posta sahipsiz düşerken `operator_name` beyanı seans satırına ve
+        # `session_started` izine kayıtlı bir hekimin adını yazıyordu (ölçüldü). Jetonluda kayıtlı görünen ad; Kural 2'de beyan.
+        e = cozumlenmis_operator(request, payload.operator_email)
+        return e, cozumlenmis_operator_adi(e, payload.operator_name)
+
+    _operator_kimligi, _operator_adi = await kimlik_is_parcaciginda(_operator_karari)
     from pemf_backend.database.profile import istek_profili
 
     _profil_istek = istek_profili(request)  # SG.G1
-    # ⚠️ D2.41 (B-2.19): ADI da aynı kurala bağlı — e-posta sahipsiz düşerken `operator_name` beyanı seans satırına ve
-    # `session_started` izine kayıtlı bir hekimin adını yazıyordu (ölçüldü). Jetonluda kayıtlı görünen ad; Kural 2'de beyan.
-    _operator_adi = cozumlenmis_operator_adi(_operator_kimligi, payload.operator_name)
     # D1.95 (B-1.13 · B-1.16): taşan parametre seans KURULMADAN 422 (eskiden bobin başına patlayıp seansı yarım bırakırdı).
     _s_uyg = _surus_parametrelerini_dogrula_422(
         payload.frequency, payload.duty, payload.phase, payload.duration_minutes
@@ -7140,7 +7143,7 @@ async def log_ai_result(payload: AiLogPayload, request: Request):
         # ⚠️ Eski kayıtlara hasta kimliği yaz (tek seferlik, idempotent, best-effort).
         # Yalnız YAZMA yolunda: GET read-only kalmalı (jsonl taşımasıyla aynı ilke).
         await asyncio.to_thread(_ai_hasta_kimliklerini_tasi_bir_kez, db)
-        from pemf_backend.security.auth import cozumlenmis_operator
+        from pemf_backend.security.auth import cozumlenmis_operator, kimlik_is_parcaciginda
 
         _hasta_kimligi = str(payload.patient_id or "").strip()
         _hasta_adi = str(payload.patient_name or "").strip()
@@ -7164,7 +7167,7 @@ async def log_ai_result(payload: AiLogPayload, request: Request):
             payload.confidence,
             # ⚠️ 2026-08-09 (Tier 1): AI analizinin sahibi de jetondan türetilir — aksi hâlde
             # "bu teşhisi kim yaptı" sorusunun cevabı doğrulanmamış bir dizeydi.
-            cozumlenmis_operator(request, payload.operator_email),
+            await kimlik_is_parcaciginda(cozumlenmis_operator, request, payload.operator_email),
             _hasta_kimligi,
         )
         if rid is None:
@@ -7205,16 +7208,19 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
     # kayıtlı-hekim beyanı → sahipsiz; operatörsüz klinikte beyan — Kural 2). Eskiden LAN'dan jetonsuz başka bir hekimin adı
     # yazılabiliyordu. Kapı: backend/server/tests/test_record_credits_known_operator_D241.py.
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security import operator_tokens
     from pemf_backend.security.auth import (
-        _operator_jetonu,
         cozumlenmis_operator,
         kayitli_operator_var,
+        kimlik_is_parcaciginda,
         kimliksiz_detayi,
     )
 
-    _jetonlu = bool(operator_tokens.cozumle(_operator_jetonu(request)))
-    _inceleyen = cozumlenmis_operator(request, payload.reviewed_by)
+    def _hekim_karari() -> tuple:
+        """(jetonla doğrulandı mı, değerlendirenin kimliği, kimliksiz olduğu için reddedilir mi)"""
+        kim = cozumlenmis_operator(request, payload.reviewed_by)
+        return bool(cozumlenmis_operator(request)), kim, not kim and kayitli_operator_var()
+
+    _jetonlu, _inceleyen, _kimliksiz = await kimlik_is_parcaciginda(_hekim_karari)
     # ⚠️ D2.19 (B-3.37): kayıt alanları her değerlendirmede ÜZERİNE yazılır; karar GEÇMİŞİ denetim izinde (append-only)
     # tutulur — eskiden önceki red/düzeltme iz bırakmadan siliniyordu. Kimlik KAYNAĞI işaretlenir: "jeton" (doğrulanmış),
     # "beyan" (jetonsuz kabul — Kural 2, DOĞRULANMAMIŞ), "yok" (kimlik çözülemedi; kanıtsız kayıtlı-hekim beyanını
@@ -7230,7 +7236,7 @@ async def review_ai_analysis(payload: AiReviewPayload, request: Request):
     # jetonsuz `reviewed_by: ""` 200 alıyor, kayıt imzasız "Hekim onayladı" oluyordu (D2.41'in sahipsiz yazması bu kolu
     # kapatmıyordu — ölçüldü). Deneme izde `reddedildi` olarak kalır (sinyal kaybolmasın). Kayıtlı operatörü OLMAYAN
     # klinik (Kural 2) ve A-01 (LAN erişim sınıfı) etkilenmez. Kapı: backend/server/tests/test_review_no_id_428_Y88.py.
-    if not _inceleyen and kayitli_operator_var():
+    if _kimliksiz:
         _iz.kimlikli_yaz(
             request,
             "ai.review",
@@ -7333,12 +7339,17 @@ async def get_ai_log_kaydi(request: Request, analiz_id: int):
     ⚠️ Y122 / Y126: metinler kaydı görebilen hekime — kimlik kuralı silme/değerlendirmeyle aynı: cihazda kayıtlı operatör VARSA kimlik
     YALNIZ operatör jetonundan (kimliksiz → 428); YOKSA (Kural 2, tek hekimli klinik) serbest. Tünel/uzak kuralı değişmez (ara katman).
     PDF bu ucu kullanmaz ve geçmişi basmaz."""
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import (
+        cozumlenmis_operator,
+        kayitli_operator_var,
+        kimlik_is_parcaciginda,
+        kimliksiz_detayi,
+    )
 
     def _kimlik_tamam() -> bool:
         return (not kayitli_operator_var()) or bool(cozumlenmis_operator(request))
 
-    if not await asyncio.to_thread(_kimlik_tamam):
+    if not await kimlik_is_parcaciginda(_kimlik_tamam):
         raise HTTPException(
             status_code=428,
             detail=kimliksiz_detayi(ceviri.t("ai.kimlik.oncekiDegerlendirmeler")),
@@ -7490,10 +7501,22 @@ async def ai_analiz_pdf(request: Request, analiz_id: int, kaydet: int = 0, kurum
         raise user_errors.http_error(e, ceviri.t("ai.hata.raporOlusmadi"))
 
 
-def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -> tuple:
+async def _silme_kimligi_karari(request: Request, ham_beyan: str) -> tuple:
+    """(cihazda kayıtlı operatör var mı, geçerli sayılan beyan, kimlik) — AI geçmişi silmelerinin ortak kararı, olay döngüsü dışında."""
+    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimlik_is_parcaciginda
+
+    def _karar() -> tuple:
+        kayitli = kayitli_operator_var()
+        beyan = "" if kayitli else ham_beyan
+        return kayitli, beyan, cozumlenmis_operator(request, beyan)
+
+    return await kimlik_is_parcaciginda(_karar)
+
+
+async def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -> tuple:
     """Tekil ve SEÇİLİ AI kaydı silmenin ORTAK kimlik kuralı → `(kimlik, beyan)`; kimlik yoksa izli 428 / 400."""
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import kimliksiz_detayi
     from pemf_backend.security.delete_auth import kimliksiz_detay
 
     # ⚠️ D2.20 (B-3.38 · A-10 · Y83): kapsam OTURUM KİMLİĞİNDEN (jeton; kayıtlı operatör yoksa — Kural 2 — beyan), gövdedeki
@@ -7503,10 +7526,8 @@ def _ai_silme_kimligi(request: Request, ham_beyan: str, olay: str, scope: str) -
     # ⚠️ B2-1.2 (A-10): kayıtlı operatörlü cihazda beyan HİÇ kullanılmaz — `cozumlenmis_operator` KAYITSIZ bir beyanı
     # (paylaşılan giriş e-postası, cihazdan çıkarılmış hekim, uydurma adres) kabul eder; jetonsuz istek o e-postanın
     # kayıtlarını siliyordu (ölçüldü). Kapı: backend/server/tests/test_ai_history_unknown_claim_kept_B2_1_2.py
-    _kayitli = kayitli_operator_var()
     _ham_beyan = (ham_beyan or "").strip()
-    _beyan = "" if _kayitli else _ham_beyan
-    kimlik = cozumlenmis_operator(request, _beyan)
+    _kayitli, _beyan, kimlik = await _silme_kimligi_karari(request, _ham_beyan)
     if not kimlik:
         _iz.kimlikli_yaz(
             request,
@@ -7532,7 +7553,7 @@ async def delete_ai_log_entry(payload: AiLogDeletePayload, request: Request):
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
     from pemf_backend.security import audit_log as _iz
 
-    kimlik, _beyan = _ai_silme_kimligi(request, payload.operator_email, "ai_log.delete", f"id={payload.id}")
+    kimlik, _beyan = await _ai_silme_kimligi(request, payload.operator_email, "ai_log.delete", f"id={payload.id}")
     ok = await asyncio.to_thread(db.delete_ai_analysis, int(payload.id), kimlik)
 
     if not ok:
@@ -7570,7 +7591,7 @@ async def delete_ai_log_bulk(payload: AiLogDeleteBulkPayload, request: Request):
     from pemf_backend.security import audit_log as _iz
 
     olay, scope = "ai_log.delete_bulk", f"{len(istenen)} kayit"
-    kimlik, _beyan = _ai_silme_kimligi(request, payload.operator_email, olay, scope)
+    kimlik, _beyan = await _ai_silme_kimligi(request, payload.operator_email, olay, scope)
     try:
         silinen = await asyncio.to_thread(db.delete_ai_analyses_bulk, istenen, kimlik)
     except Exception:
@@ -7607,7 +7628,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     if db is None:
         raise HTTPException(status_code=500, detail=ceviri.t("gecmis.hata.dbHazirDegil"))
     from pemf_backend.security import audit_log as _iz
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import kimliksiz_detayi
     from pemf_backend.security.delete_auth import kimliksiz_detay
 
     # ⚠️ D2.20 (B-3.38 · A-10 · A-56): "kendi" kapsamı OTURUM KİMLİĞİNDEN (jeton; kayıtlı operatör yoksa — Kural 2 — beyan)
@@ -7618,9 +7639,7 @@ async def delete_ai_log_all(payload: AiLogDeleteAllPayload, request: Request):
     tum_klinik = bool(payload.all_operators) and not beyan
     # ⚠️ B2-1.2 (A-10): kayıtlı operatörlü cihazda beyan HİÇ kullanılmaz (kayıtsız beyan kapsam olurdu — ölçüldü).
     # Kapı: backend/server/tests/test_ai_history_unknown_claim_kept_B2_1_2.py
-    _kayitli = kayitli_operator_var()
-    _beyan = "" if _kayitli else beyan
-    kimlik = cozumlenmis_operator(request, _beyan)
+    _kayitli, _beyan, kimlik = await _silme_kimligi_karari(request, beyan)
     if not kimlik and _kayitli:
         _iz.kimlikli_yaz(
             request,
@@ -7846,19 +7865,26 @@ async def export_clinic_data(payload: DataExportPayload, request: Request):
 async def _disa_aktar(payload: DataExportPayload, request: Request):
     """`/api/data/export` gövdesi — YALNIZ `_DISA_AKTARMA_KILIDI` tutulurken çağrılır (D2-4.2)."""
     _enforce_privileged(request)
-    if _VERI_TASIMA_KILIDI.locked():  # D2.E02: yarım içe aktarılmış durum yedek diye verilmez
-        raise HTTPException(status_code=409, detail=geri_yukleme_suruyor())
     # ⚠️ D2-2.5 (2-D incelemesi · S-D.1/Y103 ile tutarlılık) [KARAR — önerilen]: kayıtlı operatörlü klinikte kliniğin TAMAMINI çağıranın
     # seçtiği parolayla veren paket KİMLİK ister (jetonsuz 428). A-01 cihaz token'ı tek başına yetmez — LAN'daki herkese
     # `/api/auth/token`dan verilir. Operatörsüz klinik (Kural 2) ve kimlikli hekim (rol modeli yok, A-28) DEĞİŞMEZ.
     # Kapı: backend/server/tests/test_data_export_registered_clinic_needs_id_D2_2_5.py
-    from pemf_backend.security.auth import cozumlenmis_operator, kayitli_operator_var, kimliksiz_detayi
+    from pemf_backend.security.auth import (
+        cozumlenmis_operator,
+        kayitli_operator_var,
+        kimlik_is_parcaciginda,
+        kimliksiz_detayi,
+    )
 
-    if kayitli_operator_var() and not cozumlenmis_operator(request):
+    if await kimlik_is_parcaciginda(lambda: kayitli_operator_var() and not cozumlenmis_operator(request)):
         raise HTTPException(
             status_code=428,
             detail=kimliksiz_detayi(ceviri.t("yedek.kimlik.disaAktar")),
         )
+    # D2.E02: yarım içe aktarılmış durum yedek diye verilmez. Kimlik kararı döngüyü bırakır → denetim ondan SONRA (arada başlayan geri
+    # yükleme görülsün); uç bunu kimlikten önce de sorar.
+    if _VERI_TASIMA_KILIDI.locked():
+        raise HTTPException(status_code=409, detail=geri_yukleme_suruyor())
     if payload.kaydet:
         from pemf_backend.security.auth import cihazin_kendisinden_mi
 
@@ -8133,6 +8159,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
             cihazin_kendisinden_mi,
             cozumlenmis_operator,
             kayitli_operator_var,
+            kimlik_is_parcaciginda,
             kimliksiz_detayi,
         )
 
@@ -8146,7 +8173,7 @@ async def _ice_aktar(payload: DataImportPayload, request: Request):
                 detail={"neden": "cihaz_disi"},
             )
             raise HTTPException(status_code=403, detail=cihaz_disi_geri_yukleme())
-        if kayitli_operator_var() and not cozumlenmis_operator(request):
+        if await kimlik_is_parcaciginda(lambda: kayitli_operator_var() and not cozumlenmis_operator(request)):
             _iz.kimlikli_yaz(
                 request,
                 "data.import",

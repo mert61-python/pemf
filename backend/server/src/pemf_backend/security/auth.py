@@ -8,6 +8,7 @@ Zorlama: PEMF_REQUIRE_AUTH=1 ise ZORUNLU; değilse KAPALI (prominent uyarı logl
 emergency_stop + health + discovery + statik (simulator) MUAFTIR (fail-safe / keşif).
 """
 
+import asyncio
 import contextvars
 import ipaddress
 import logging
@@ -607,6 +608,21 @@ def kimlik_db_okunamiyor() -> bool:
         return True
 
 
+async def kimlik_is_parcaciginda(karar, /, *args):
+    """2.4.5 #2 — `async` uçta kimlik DB'si okuyan kararı (`cozumlenmis_operator`, `kayitli_operator_var` …) olay döngüsü DIŞINDA verir.
+
+    ⚠️ Ö.4-Y8: kilitli kimlik DB'sinde her okuma ~0,7 sn sürer; döngüde yapılırsa o sırada gelen ACİL DURDUR'un bobin komutu bekler. Arıza
+    işareti (Y113) iş parçacığının bağlam kopyasında kalırdı → isteğe geri taşınır (`kimliksiz_detayi` döngüde yeniden okumasın).
+    Kapı: backend/server/tests/test_identity_reads_off_event_loop_S245_2.py"""
+
+    def _kos():
+        return karar(*args), _KIMLIK_DB_ARIZASI.get()
+
+    sonuc, ariza = await asyncio.to_thread(_kos)
+    _KIMLIK_DB_ARIZASI.set(ariza)
+    return sonuc
+
+
 def kimliksiz_detayi(varsayilan: str) -> str:
     """Kimliksiz istek reddinin (428) iletisi: kimlik DB'si okunamıyorsa ARIZA + ÇARE (Y113), değilse `varsayilan`
     ("Operatör seçin — …")."""
@@ -679,7 +695,8 @@ def _jeton_kimligi(request) -> str:
 
 
 def cozumlenmis_operator(request, beyan: str = "") -> str:
-    """Kaydın yazılacağı operatör e-postası. Yukarıdaki üç kurala göre; ASLA istisna atmaz."""
+    """Kaydın yazılacağı operatör e-postası. Yukarıdaki üç kurala göre; ASLA istisna atmaz. Beyansız çağrı veritabanı okumaz (yalnız
+    bellekteki jeton); beyan kararı da jeton gibi istek başına BİR KEZ verilir (C2-3.3) — ret izi (`kimlikli_yaz`) yeniden okumaz."""
     try:
         jetonlu = _jeton_kimligi(request)
         if jetonlu:
@@ -687,24 +704,35 @@ def cozumlenmis_operator(request, beyan: str = "") -> str:
         e = (beyan or "").strip().lower()
         if not e:
             return ""
-        if _kayitli_operator_mu(e):
-            logger.warning(
-                "Operatör beyanı KANITSIZ (jeton yok) ve e-posta cihazda kayıtlı → kayıt "
-                "SAHİPSİZ yazılıyor. İstemcinin PIN doğrulaması yapması gerekir."
-            )
-            return ""
-        # Y109: kural (2) harfiyen — kayıtlı operatörlü cihazda KAYITSIZ beyan (paylaşılan giriş, uydurma, görsel eş adres)
-        # da kanıtsızdır. Kapı: backend/server/tests/test_registered_device_no_token_claim_unowned_Y109.py
-        if kayitli_operator_var():
-            logger.warning(
-                "Operatör beyanı KANITSIZ (jeton yok) ve cihazda kayıtlı operatör var → kayıt SAHİPSİZ yazılıyor "
-                "(beyan yalnız operatörsüz klinikte kabul edilir). İstemcinin PIN doğrulaması yapması gerekir."
-            )
-            return ""
-        return e
+        kapsam = getattr(request, "scope", None)
+        if not isinstance(kapsam, dict):
+            return _beyan_kimligi(e)
+        kararlar = kapsam.setdefault("pemf_beyan_kimligi", {})
+        if e not in kararlar:
+            kararlar[e] = _beyan_kimligi(e)
+        return kararlar[e]
     except Exception:
         logger.exception("operator cozumleme hatasi → SAHIPSIZ")
         return ""
+
+
+def _beyan_kimligi(e: str) -> str:
+    """Jetonsuz isteğin e-posta beyanı kabul edilir mi (kural 2 / 3) → e-posta ya da "" (kimlik DB'si okur)."""
+    if _kayitli_operator_mu(e):
+        logger.warning(
+            "Operatör beyanı KANITSIZ (jeton yok) ve e-posta cihazda kayıtlı → kayıt "
+            "SAHİPSİZ yazılıyor. İstemcinin PIN doğrulaması yapması gerekir."
+        )
+        return ""
+    # Y109: kural (2) harfiyen — kayıtlı operatörlü cihazda KAYITSIZ beyan (paylaşılan giriş, uydurma, görsel eş adres)
+    # da kanıtsızdır. Kapı: backend/server/tests/test_registered_device_no_token_claim_unowned_Y109.py
+    if kayitli_operator_var():
+        logger.warning(
+            "Operatör beyanı KANITSIZ (jeton yok) ve cihazda kayıtlı operatör var → kayıt SAHİPSİZ yazılıyor "
+            "(beyan yalnız operatörsüz klinikte kabul edilir). İstemcinin PIN doğrulaması yapması gerekir."
+        )
+        return ""
+    return e
 
 
 def cozumlenmis_operator_adi(cozulen_email: str, beyan_ad: str = "") -> str:
