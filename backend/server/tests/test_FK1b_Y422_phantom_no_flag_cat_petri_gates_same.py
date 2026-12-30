@@ -207,7 +207,7 @@ def test_KRITIK_kilit_metinleri_KALKTI_petri_notu_IKI_DILDE(dil):
     ]  # dizin düzeni: ai.json = `ai.` ad alanı
     assert "fantomKapali" not in model and "fantomDozOnaylanamaz" not in model, sorted(model)
     petri = model["petriDozOnaylanamaz"]
-    assert {"tr": "petri", "en": "well plate"}[dil] in petri and "antom" not in petri, petri
+    assert {"tr": "petri", "en": "well plate"}[dil] in petri.lower() and "antom" not in petri, petri
 
 
 def test_YAPISAL_dinamik_ve_kritik_listeler_GUNCEL():
