@@ -23,7 +23,10 @@ def _sd():
     return fixed_plane
 
 
-KARE = {"indeks": 0, "kimlik": None}
+KARE = {
+    "indeks": 0,
+    "kimlik": {"ad": "Kabin Kamerası", "vidpid": "VID_046D&PID_0825"},
+}  # 2.4.5: kimliksiz kamera otomatik yazmaz
 
 
 @pytest.fixture()

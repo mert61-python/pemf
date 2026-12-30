@@ -325,6 +325,7 @@
           "icParametreYok": "The camera intrinsics file could not be read — reinstall or update the application.",
           "isaretAz": "Most cabin markers are covered — remove objects lying over the rings and the floor clips and try again.",
           "isaretYok": "The cabin markers are not visible — check that nothing blocks the camera and that the cabin light is on (the two green rings and the black clips on the floor frame must be visible).",
+          "kameraKimliksiz": "The saved cabin calibration was not changed because the camera could not be identified. Select the camera again in the \"Cabin camera\" section and try again.",
           "kameraYeri": "The camera position seems to have changed — the markers are visible but do not match the saved cabin position. Put the camera back in its place and press 'Check markers'; if that does not help, use 'Calibrate'.",
           "tanimYok": "The cabin definition could not be read — reinstall or update the application.",
           "yetersiz": "Not enough markers were seen — the plate or sample may be covering the rings / floor clips; remove what is on them and press 'Check markers'.",
