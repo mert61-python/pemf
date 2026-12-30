@@ -69,7 +69,7 @@ interface Props {
   paused?: boolean;
   /** Hastanın / örneğin satırı ("Pamuk · Kedi · Sahip: Ayşe"); rozetin yanında yazar. */
   subject?: ReactNode;
-  /** Kabin çizimi: genişte sağda, darda sürenin üstünde. */
+  /** Kabin çizimi: genişte sağda, darda düğmelerin altında. */
   cabin?: Pick<CabinDrawingProps, "running" | "connected" | "content">;
   /** UX-023 gizle mantığı: kartın ACİL DURDUR düğmesinin ref'i — ekran (Kontrol) `KendiDurdurmaIsareti hedef`'ine verir; kayan çubuk
    *  yalnız düğme görünür alandayken gizlenir. İşaret ekranda kalır (D5.E2 kapalı dünya: işaret yalnız ekran bileşeninde). */
@@ -212,8 +212,6 @@ export function SessionProgressCard({
           </Text>
         )}
 
-        {beside ? null : drawing}
-
         {/* SHP-13 d: satır sarar, süre bloğu daralmaz — "175:17" gibi altı karakterlik süre kesilmez. */}
         <View style={styles.figures}>
           {/* BG79: bayatken süre son doğrulanan değerde durur (`useShownSessionTime`); işleyen süre sanılmasın diye yazar. */}
@@ -283,6 +281,9 @@ export function SessionProgressCard({
             />
           </TouchableOpacity>
         </View>
+
+        {/* 2.4.5 #8: çizim süreden önce durunca telefonda kalan süre yüzen ACİL DURDUR'un arkasında kalıyordu. */}
+        {beside ? null : drawing}
       </View>
       {beside && drawing ? <View style={styles.cabin}>{drawing}</View> : null}
     </View>

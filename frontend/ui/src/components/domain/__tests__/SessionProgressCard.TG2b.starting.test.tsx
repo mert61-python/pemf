@@ -69,13 +69,14 @@ describe("yerleşim", () => {
   const cabin = { connected: [1, 2, 3], running: [1, 2], content: "cat" as const };
   const order = (u: View) => {
     const s = JSON.stringify(u.toJSON());
-    return s.indexOf('"seans-kabin"') < s.indexOf('"09:59"') ? "üstte" : "sonra";
+    const drawn = s.indexOf('"seans-kabin"');
+    return drawn < s.indexOf('"09:59"') ? "üstte" : drawn < s.indexOf('"Seansı durdur"') ? "arada" : "sonra";
   };
 
-  it("telefonda kabin sürenin üstünde, bilgisayarda yanda; hasta satırı rozetin yanında", () => {
+  it("KRİTİK (2.4.5 #8): kalan süre ve durdurma düğmeleri telefonda da kabin çiziminden önce; hasta satırı rozetin yanında", () => {
     const live = { stale: false, cabin, subject: <Text>Pamuk</Text> };
     const u = render(card(live));
-    expect(order(u)).toBe("üstte");
+    expect(order(u)).toBe("sonra");
     expect(u.getByText("Pamuk")).toBeTruthy();
     windowSize.mockReturnValue({ width: 1920, height: 1080, scale: 1, fontScale: 1 });
     expect(order(render(card(live)))).toBe("sonra");
