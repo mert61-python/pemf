@@ -163,7 +163,7 @@
    "aciklama": "giriş / hesap / operatör (+ Supabase dönüş sayfaları)",
    "durum": "tamam",
    "metin": 208,
-   "dosyaSayisi": 14
+   "dosyaSayisi": 18
   },
   {
    "ad": "arayuz-03a-ayarlar-ekran",
@@ -397,7 +397,7 @@
    "aciklama": "indirme sayfası ve düğmeleri, paket oluşturucu, hesap / giriş / parola sıfırlama",
    "durum": "tamam",
    "metin": 207,
-   "dosyaSayisi": 15
+   "dosyaSayisi": 20
   },
   {
    "ad": "site-12c-icerik",
@@ -1873,6 +1873,50 @@
      "gerekce": "TR DEĞİŞTİ — GK6 YENİ-B16: ürün kullanıcıya «siz» der, «sen» kipi kalktı"
     }
    ],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/ChangePasswordDialog.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/DeleteAccountDialog.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/PasswordRules.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/services/accountSecurity.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-02-giris-hesap",
+   "sira": 2,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/ui/src/components/domain/SettingsSections.tsx": {
@@ -21245,6 +21289,61 @@
    "sira": 12,
    "durum": "tamam",
    "metin": 13,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/ChangePasswordForm.tsx": {
+   "yuzey": "site",
+   "grup": "site-12b-indirme-hesap",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/DeleteAccountForm.tsx": {
+   "yuzey": "site",
+   "grup": "site-12b-indirme-hesap",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/components/PasswordInput.tsx": {
+   "yuzey": "site",
+   "grup": "site-12b-indirme-hesap",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/lib/accountSecurity.ts": {
+   "yuzey": "site",
+   "grup": "site-12b-indirme-hesap",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/web/src/pages/Account.tsx": {
+   "yuzey": "site",
+   "grup": "site-12b-indirme-hesap",
+   "sira": 12,
+   "durum": "tamam",
+   "metin": 0,
    "kritik": false,
    "muaf": [],
    "birlesikIstisna": [],

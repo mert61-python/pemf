@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { StyleSheet, Text, View, Platform } from "react-native";
 import {
   Activity, Archive, ArchiveRestore, Bell, Check, ChevronDown, ChevronRight, CloudOff, Copy, Info, KeyRound, Languages, Link2, LogOut, PawPrint, Pencil,
-  RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, Wifi, Wrench,
+  RefreshCw, Repeat, RotateCcw, ScanLine, ScanSearch, Smartphone, UserCog, UserX, Wifi, Wrench,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { deviceStateText, useDeviceState } from "@/components/ui/DeviceStatus";
@@ -40,6 +40,7 @@ import { bulutKayitRozeti, eslestirmeKoduUzaktanGecerliMi } from "@/services/clo
 import { backendBuMakinede } from "@/services/backendPlace";
 import { AboutPanel } from "@/components/domain/AboutPanel";
 import { ChangePasswordDialog } from "@/components/domain/ChangePasswordDialog";
+import { DeleteAccountDialog } from "@/components/domain/DeleteAccountDialog";
 import { LangCard } from "@/components/domain/LangCard";
 import { PairedDevicesCard } from "@/components/domain/PairedDevicesCard";
 import { PairingCodeRenewButton } from "@/components/domain/PairingCodeRenewButton";
@@ -390,6 +391,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   useAcikForm(editP); // DA-34: yarım profil formu tanıtımla sorulmadan silinmez
   const [savingP, setSavingP] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [pForm, setPForm] = useState({
     first_name: "", last_name: "", title: "", phone: "",
     clinic_name: "", clinic_phone: "", city: "", district: "", address: "",
@@ -826,8 +828,14 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
           <List>
             <ListRow title={t("hesap.sifre.baslik")} subtitle={t("hesap.sifre.satirAciklama")} icon={<KeyRound />} chevron onPress={() => setPasswordOpen(true)}
               accessibilityLabel={t("hesap.sifre.baslik")} testID="ayar-sifre-degistir" />
+            <ListRow title={t("hesap.sil.baslik")} subtitle={t("hesap.sil.satirAciklama")} icon={<UserX />} chevron onPress={() => setDeleteOpen(true)}
+              accessibilityLabel={t("hesap.sil.baslik")} testID="ayar-hesap-sil" />
           </List>
           {passwordOpen ? <ChangePasswordDialog email={session.email} onClose={() => setPasswordOpen(false)} /> : null}
+          {deleteOpen ? (
+            <DeleteAccountDialog email={session.email} recordsScreen={evSahibi ? t("kabuk.menu.hayvanlarim") : isResearcher ? t("kabuk.menu.ornekler") : t("kabuk.menu.hastalar")}
+              onClose={() => setDeleteOpen(false)} />
+          ) : null}
         </Panel>
       ) : null}
 

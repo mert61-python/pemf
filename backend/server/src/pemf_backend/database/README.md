@@ -95,6 +95,16 @@ hazırlığında, sahiple** uygulanır. ⚠️ Ön koşul (dosyanın başındaki
 | `supabase_profile.sql` | `treatment_sessions.profil` + `patients.profil` (`text not null default ''`); `upsert_session` / `upsert_patient` aynı imzayla yükteki `profil`i yazar (normalize, boş gelen dolu değeri ezmez); yetkiler rol rol (yalnız `anon`). Uygulama: `python tools/dev/supabase_sql.py --dosya backend/server/src/pemf_backend/database/supabase_profile.sql --yaz` | Hasta / seans bulut senkronu (`PEMF_CLOUD_PATIENT_SYNC=1`) açılacaksa |
 | `supabase_profile_revert.sql` | Geri alma: iki fonksiyonu önceki gövdelerine döndürür; kolonları SİLMEZ (veri kaybı yok) | Yalnız geri dönüş gerekirse |
 
+### Hesap silme (2.4.5 · Y808)
+
+Program, telefon ve site aynı iki işlevi çağırır; işlevler canlıda yokken pencere «şu an yapılamıyor» der, hiçbir şey silinmez.
+Ön koşul: `subscriptions.sql` + `supabase_tokens.sql`. Canlıya yayın günü, sahiple uygulanır.
+
+| Dosya | Ne yapar | Zorunlu mu |
+|---|---|---|
+| `../../../../../infra/supabase/account_delete.sql` | `account_delete_info()` (salt okur: engel + kalan jeton) ve `delete_my_account()` (çağıranın hesabını tek işlemde siler; son 5 dakikada şifreyle giriş ister, süren abonelikte reddeder); `account_deletions` = yalnız hesap numarası + tarih, 3 yıl. ⚠️ Hesaba bağlı YENİ tablo `auth.users`a `on delete cascade` ile bağlanmalı (kapı `backend/server/tests/test_account_delete_sql.py`), yoksa hesap silme düşer | Hesap silme düğmesi çalışacaksa |
+| `../../../../../infra/supabase/account_delete_revert.sql` | Geri alma: işlevleri kaldırır; silme kaydı tablosu kalır | Yalnız geri dönüş gerekirse |
+
 ## Şifreleme modeli (iki katman)
 1. **Tüm-DB SQLCipher** — `PEMF_ENCRYPT_AT_REST=1` ile; anahtar `<veri kökü>\pemf_secrets.json` → `auto.sqlcipher_key` (DPAPI `CRYPTPROTECT_LOCAL_MACHINE` — bu makineye bağlı; `sqlcipher_util.get_sqlcipher_key` → `security/secrets_manager`). Yedekler aynı anahtarla şifrelidir (A-13); makine dışında açmak için kurtarma kodu + `kurtarma-zarfi.enc` gerekir (`maintenance/backup_recovery.py`, [RUNBOOK](../../../../../docs/RUNBOOK.md) "Kurtarma kodu").
 2. **Alan-başı Fernet** — hasta PII'si (`patient_database.py`), DB şifreli olsa da ekstra.

@@ -36,7 +36,7 @@
     "20": "5. Çerezler",
     "21": "İnternet sitemizde çerezler kullanılmaktadır. Ayrıntılar için Çerez Politikası'nı inceleyebilirsiniz.",
     "22": "6. Haklarınız ve İletişim",
-    "23": "KVKK kapsamındaki haklarınızı kullanmak veya gizlilikle ilgili taleplerinizi iletmek için {{kvkkEposta}} ya da {{eposta}} adresine başvurabilirsiniz."
+    "23": "KVKK kapsamındaki haklarınızı kullanmak veya gizlilikle ilgili taleplerinizi iletmek için {{kvkkEposta}} ya da {{eposta}} adresine başvurabilirsiniz. Hesabınızı ve hesaba bağlı bilgilerinizi, başvuru yapmadan programda Ayarlar → Hesap bölümünden ya da sitede Hesabım sayfasından silebilirsiniz."
   },
   "iptal": {
     "01": "Bu belge; {{marka}} aboneliğine ilişkin cayma hakkı, iptal ve iade koşullarını 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği çerçevesinde açıklar.",
@@ -80,7 +80,7 @@
     "15": "5. Ücretlendirme ve Abonelik",
     "16": "Ücretli seviyelere ilişkin bedel, ödeme, otomatik yenileme, iptal ve iade koşulları; Mesafeli Satış Sözleşmesi, Ön Bilgilendirme Formu ve İptal/İade/Cayma belgelerinde düzenlenmiştir.",
     "17": "6. Fesih ve Askıya Alma",
-    "18": "İşbu şartların ihlali hâlinde Satıcı, hesabınızı önceden bildirimde bulunarak veya ihlalin niteliğine göre derhâl askıya alma ya da hizmeti sonlandırma hakkını saklı tutar. Aboneliğinizi dilediğiniz zaman iptal edebilirsiniz.",
+    "18": "İşbu şartların ihlali hâlinde Satıcı, hesabınızı önceden bildirimde bulunarak veya ihlalin niteliğine göre derhâl askıya alma ya da hizmeti sonlandırma hakkını saklı tutar. Aboneliğinizi dilediğiniz zaman iptal edebilirsiniz. Hesabınızı da dilediğiniz zaman silebilirsiniz; silme geri alınamaz ve kalan jetonlar kullanılamaz hâle gelir. Süren bir aboneliğiniz varsa önce aboneliği iptal etmeniz gerekir.",
     "19": "7. Değişiklikler",
     "20": "Satıcı, bu şartları güncelleyebilir. Önemli değişiklikler uygun yollarla duyurulur; güncel sürüm bu sayfada yayımlandığı andan itibaren geçerli olur.",
     "21": "8. Uygulanacak Hukuk ve Yetki",
@@ -122,7 +122,7 @@
     "31": "Ödeme işlemleri <kalin>iyzico</kalin> (Türkiye'de yerleşik ödeme kuruluşu) üzerinden yürütülür; kart verileri tarafımızca saklanmaz.",
     "32": "Yurt dışına aktarım, KVKK m.9'da öngörülen şartlara dayanılarak yapılır. Aktarımın kapsamı, alıcıları ve dayanağı hakkında bilgi talebinizi {{kvkkEposta}} adresine iletebilirsiniz.",
     "33": "6. Saklama Süresi",
-    "34": "Kişisel verileriniz, işleme amacının gerektirdiği süre ile ilgili mevzuatta öngörülen (ör. ticari ve vergisel kayıtlar için yasal) süreler boyunca saklanır; sürelerin sonunda silinir, yok edilir veya anonim hâle getirilir.",
+    "34": "Kişisel verileriniz, işleme amacının gerektirdiği süre ile ilgili mevzuatta öngörülen (ör. ticari ve vergisel kayıtlar için yasal) süreler boyunca saklanır; sürelerin sonunda silinir, yok edilir veya anonim hâle getirilir. Hesabınızı kendiniz silebilirsiniz (program: Ayarlar → Hesap; site: Hesabım). Hesap silindiğinde e-posta adresiniz, şifre özetiniz, oturumlarınız, kayıt sırasında verdiğiniz bilgiler, abonelik ve jeton kayıtlarınız hemen ve geri alınamaz biçimde silinir. Silme işleminin kaydı, yalnızca hesap numarası ve tarih olarak 3 yıl saklanır. Mevzuatın saklanmasını zorunlu kıldığı ödeme ve fatura kayıtları yasal süresi boyunca kalır. Klinik cihazındaki hasta ve seans kayıtları hesapla birlikte silinmez; bu kayıtlarda işlemi yapan kişinin adı ve e-posta adresi kalır.",
     "35": "<kalin>Klinik cihazındaki tedavi kayıtları için yazılımın uyguladığı somut süreler</kalin> (yazılımın varsayılanları):",
     "36": "Seans sırasında kaydedilen sensör ölçümleri (bobin sıcaklığı, manyetik alan, akım): <kalin>90 gün</kalin>.",
     "37": "Uygulanan doz kayıtları (hangi bobin, hangi frekans ve oranla, ne kadar süre çalıştı): <kalin>3650 gün (10 yıl)</kalin>.",

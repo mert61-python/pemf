@@ -96,6 +96,37 @@
     "yeni": "New password",
     "yeniTekrar": "Repeat new password"
   },
+  "sil": {
+    "baslik": "Delete account",
+    "eylemAdi": "Deleting the account",
+    "hata": {
+      "abonelik": "You have an active subscription. First cancel it from the \"My account\" menu on the website, then delete your account.",
+      "belirsiz": "No response from the server; your account may have been deleted. Try again in a moment; if your password is no longer accepted, the account has been deleted.",
+      "borc": "You have unpaid usage. Complete the payment first or write to {{eposta}}.",
+      "internet": "Deleting the account requires internet. Check your connection and try again.",
+      "sifreHatali": "The password is wrong. If you do not remember it, sign out and use \"Forgot password?\" on the sign-in screen.",
+      "silinemedi": "The account could not be deleted; nothing was deleted. Try again in a moment.",
+      "sureDoldu": "The password confirmation (5 minutes) has expired. Enter your password again.",
+      "yapilamiyor": "Account deletion is not available right now; nothing was deleted. You can ask for your account to be deleted by writing to {{eposta}}."
+    },
+    "kalanAd": "Your name and email address shown in those records as the person who carried out the procedure",
+    "kalanIz": "A record of the deletion: only the account number and the date, for 3 years",
+    "kalanKayit": "Patient and session records on the cabin's computer. To delete them, first use the \"{{ekran}}\" screen.",
+    "kalanOdeme": "Payment and invoice records that the law requires us to keep",
+    "kalanlar": "What is not deleted",
+    "kontrol": "Checking your account…",
+    "onayla": "Delete my account",
+    "satirAciklama": "Permanent. You first see what will be deleted.",
+    "sifre": "Your password",
+    "silindi": "Your account has been deleted.",
+    "silinenAbonelik": "Your subscription and credit records",
+    "silinenBilgi": "Your email address, your password and the details you gave when signing up",
+    "silinenJeton": "Your subscription and credit records. Your {{sayi}} remaining credits can no longer be used.",
+    "silinenOturum": "All your sign-ins. Other devices are signed out within an hour.",
+    "silinenler": "What is deleted",
+    "uyari": "This cannot be undone",
+    "uyariMetin": "The account {{eposta}} is deleted immediately."
+  },
   "terim": {
     "arastirmaci": {
       "baslik": "Researcher",

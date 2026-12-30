@@ -1,14 +1,14 @@
 /**
  * 2.4.5 #39 · /hesap sayfası + şifre formu (GERÇEK sayfa, form, metin; sahte: `changePassword`, oturum bağlamı).
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { MiniCizici, dugme, hepsi, metin, tek } from '../../__tests__/_miniRenderer'
 
 const state = vi.hoisted(() => ({
   email: 'vet@ornek.test' as string | null,
   loading: false,
   requireAuth: null as unknown as ReturnType<typeof vi.fn>,
-  change: null as unknown as ReturnType<typeof vi.fn>,
+  change: null as unknown as Mock<(...a: unknown[]) => unknown>,
 }))
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ email: state.email, loading: state.loading }) }))
 vi.mock('../../context/AuthModal', () => ({ useAuthModal: () => ({ requireAuth: state.requireAuth }) }))

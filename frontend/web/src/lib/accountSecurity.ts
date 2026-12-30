@@ -1,11 +1,13 @@
 // Author: mertaygn, cglrgrkn
 /**
- * Sitede şifre değiştirme (2.4.5 #39) — programdaki `frontend/ui/src/services/accountSecurity.ts` ile AYNI kurallar:
+ * Sitede şifre değiştirme (2.4.5 #39) ve hesap silme (Y808) — programdaki `frontend/ui/src/services/accountSecurity.ts` ile AYNI kurallar:
  *  - mevcut şifre tek kullanımlık istemcide gerçekten sınanır (Supabase `updateUser` eski şifreyi sormaz),
  *  - yeni şifreyi AÇIK oturum yazar (Supabase şifre değişince, değiştiren oturum dışındakileri kapatır),
- *  - yanıt gelmezse sonuç yeni şifre denenerek öğrenilir; uydurma "değişmedi" yazılmaz.
+ *  - yanıt gelmezse sonuç yeni şifre denenerek öğrenilir; uydurma "değişmedi" yazılmaz,
+ *  - hesabı sunucudaki `delete_my_account()` tek işlemde siler (`infra/supabase/account_delete.sql`); işlev canlıda yoksa "şu an yapılamıyor".
  */
 import { AuthRetryableFetchError, isAuthRetryableFetchError } from '@supabase/supabase-js'
+import { COMPANY } from '../config'
 import i18n from '../i18n'
 import { createVerifierClient, supabase } from './supabase'
 
@@ -31,10 +33,10 @@ async function attempt<T extends { error: Failure }>(call: () => PromiseLike<T>)
 
 const wrongPassword = (error: Failure) => error?.code === 'invalid_credentials' || /invalid login|invalid credentials/i.test(error?.message ?? '')
 
-function failureText(error: Failure): string {
+function failureText(error: Failure, fallback = i18n.t('hesap.sifre.hata.degismedi')): string {
   if (isAuthRetryableFetchError(error)) return i18n.t('hesap.hata.sunucuyaUlasilamadi')
   if (error?.status === 429) return i18n.t('hesap.hata.cokFazlaDeneme')
-  return i18n.t('hesap.sifre.hata.degismedi')
+  return fallback
 }
 
 export type PasswordChange = {
@@ -78,5 +80,69 @@ export async function changePassword(email: string, current: string, next: strin
   } finally {
     // Sınama oturumu sunucuda açık kalmasın (beklenmez).
     if (!keepSession) void attempt(() => verifier.auth.signOut({ scope: 'local' }))
+  }
+}
+
+/** Silmeye engel: süren abonelik (kart çekilmeye devam ederdi) ya da ödenmemiş kullanım. */
+type DeletionBlock = 'subscription' | 'debt'
+export type DeletionInfo = { state: 'ready'; credits: number } | { state: DeletionBlock | 'unavailable' | 'offline' }
+
+/** İşlev sunucuda yok (canlıya alınmamış ya da geri alınmış). */
+const missingOnServer = (error: Failure) => error?.code === 'PGRST202'
+
+/** Bölüm açılırken sorulur: silinebilir mi, kaç jeton yanacak. Kesin denetimi `delete_my_account` yeniden yapar. */
+export async function readDeletionInfo(): Promise<DeletionInfo> {
+  const r = await attempt(() => supabase.rpc('account_delete_info'))
+  if (missingOnServer(r.error)) return { state: 'unavailable' }
+  // Sunucu yanıtladı ama bu oturuma söylemedi (süresi dolmuş): şifre adımı yeni oturum açar, engel orada çıkar.
+  if (r.error?.code) return { state: 'ready', credits: 0 }
+  if (r.error) return { state: 'offline' }
+  const info = ('data' in r ? r.data : null) as { block?: string; credits?: number } | null
+  if (info?.block === 'subscription' || info?.block === 'debt') return { state: info.block }
+  return { state: 'ready', credits: info?.credits ?? 0 }
+}
+
+/** Silinemiyorsa nedeni ve ne yapılacağı. */
+export function deletionStateText(state: Exclude<DeletionInfo['state'], 'ready'>): string {
+  if (state === 'subscription') return i18n.t('hesap.sil.hata.abonelik')
+  if (state === 'debt') return i18n.t('hesap.sil.hata.borc', { eposta: COMPANY.email })
+  if (state === 'offline') return i18n.t('hesap.sil.hata.internet')
+  return i18n.t('hesap.sil.hata.yapilamiyor', { eposta: COMPANY.email })
+}
+
+export type AccountDeletion = {
+  deleted: boolean
+  /** Hata şifre kutusunun altına yazılır; yoksa düğmenin üstüne. */
+  onPassword?: boolean
+  error?: string
+}
+
+export async function deleteAccount(email: string, password: string): Promise<AccountDeletion> {
+  const verifier = createVerifierClient()
+  let deleted = false
+  try {
+    const signIn = await attempt(() => verifier.auth.signInWithPassword({ email, password }))
+    if (signIn.error) {
+      return wrongPassword(signIn.error)
+        ? { deleted, onPassword: true, error: i18n.t('hesap.sil.hata.sifreHatali') }
+        : { deleted, error: failureText(signIn.error, i18n.t('hesap.sil.hata.silinemedi')) }
+    }
+    const remove = () => attempt(() => verifier.rpc('delete_my_account'))
+    let r = await remove()
+    // Veritabanının verdiği her yanıtta kod vardır; kodsuz hata = yanıt gelmedi. İkinci çağrı zararsızdır: hesap silinmişse yine "deleted" der.
+    if (r.error && !r.error.code) r = await remove()
+    if (missingOnServer(r.error)) return { deleted, error: deletionStateText('unavailable') }
+    if (r.error) return { deleted, error: r.error.code ? i18n.t('hesap.sil.hata.silinemedi') : i18n.t('hesap.sil.hata.belirsiz') }
+    const status = (('data' in r ? r.data : null) as { status?: string } | null)?.status
+    if (status === 'deleted') {
+      deleted = true
+      return { deleted }
+    }
+    if (status === 'subscription' || status === 'debt') return { deleted, error: deletionStateText(status) }
+    // Şifre onayı 5 dakika geçerlidir; şifre az önce sınandığı için sitede yalnız çok yavaş ağda çıkar.
+    if (status === 'reauth') return { deleted, onPassword: true, error: i18n.t('hesap.sil.hata.sureDoldu') }
+    return { deleted, error: i18n.t('hesap.sil.hata.silinemedi') }
+  } finally {
+    if (!deleted) void attempt(() => verifier.auth.signOut({ scope: 'local' }))
   }
 }

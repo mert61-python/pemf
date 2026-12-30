@@ -175,7 +175,7 @@ async function _hydrate(okunan: { s: DesktopSession | null }): Promise<DevirSonu
  * ⚠️ SESSİZ ve ZORUNLU DEĞİL: başarısızlıkta kullanıcı hiçbir şey görmez ve akış değişmez —
  * bu bir kolaylıktır, kapı değil. ⚠️ TOKEN HİÇBİR LOG SEVİYESİNDE yazılmaz.
  */
-export async function pushDesktopSession(s: DesktopSession): Promise<void> {
+export async function pushDesktopSession(s: DesktopSession, forgetOffline?: string): Promise<void> {
   if (!isDesktopHost()) return;
   // Eksik jeton devri BOZAR (backend boş refresh_token'ı kabul eder ve client onu diske yazardı).
   if (!s || typeof s.access_token !== "string" || !s.access_token) return;
@@ -183,13 +183,26 @@ export async function pushDesktopSession(s: DesktopSession): Promise<void> {
   try {
     await apiPost<null>(
       "/auth/desktop-session",
-      { access_token: s.access_token, refresh_token: s.refresh_token, email: s.email ?? "", expires_at: s.expires_at ?? 0 },
+      {
+        access_token: s.access_token, refresh_token: s.refresh_token, email: s.email ?? "", expires_at: s.expires_at ?? 0,
+        ...(forgetOffline ? { cevrimdisi_sil: forgetOffline } : {}),
+      },
       null,
       { silent: true, timeoutMs: DESKTOP_SESSION_TIMEOUT_MS },
     );
   } catch {
     /* yok say — geri yazma bir kolaylıktır */
   }
+}
+
+/**
+ * Bu hesabın şifresi değişti ya da hesap silindi: başlatıcıdaki internetsiz açma kaydı silinsin (yoksa eski şifre / silinen hesap internetsizken
+ * programı açmayı sürdürür). İstek o an açık olan oturumla gider; açık oturum yoksa çıkış işareti (`clearDesktopSession`) kaydı zaten siler.
+ */
+export async function forgetOfflineSignIn(email: string): Promise<void> {
+  if (!isDesktopHost()) return;
+  const s = (await supabaseAuth.auth.getSession()).data.session;
+  if (s) await pushDesktopSession({ access_token: s.access_token, refresh_token: s.refresh_token, email: s.user.email, expires_at: s.expires_at }, email);
 }
 
 /**

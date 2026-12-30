@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 /**
- * 2.4.5 #39 · Ayarlar › Hesap'ta «Şifreyi değiştir»: üç profilde de vardır, pencereyi açar; bilgiler düzenlenirken görünmez (yarım form
+ * 2.4.5 #39 + Y808 · Ayarlar › Hesap'ta «Şifreyi değiştir» ve «Hesabı sil»: üç profilde de vardır, pencereyi açar; bilgiler düzenlenirken görünmez (yarım form
  * pencerenin altında kalmasın). GERÇEK: SettingsScreen, pencere, i18n. Sahte: fetch, bağlamlar.
  */
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
@@ -16,7 +16,7 @@ jest.mock("@/context/AuthContext", () => ({ useAuth: () => mockAuth }));
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => ({ reconnect: jest.fn(), wsConnected: true, snapshot: {} }) }));
 jest.mock("@/hooks/useTeardownGuard", () => ({ useTeardownGuard: () => jest.fn(async () => true) }));
 jest.mock("@/services/discovery", () => ({ checkHealth: jest.fn(), discoverBackend: jest.fn() }));
-jest.mock("@/services/accountSecurity", () => ({ changePassword: jest.fn() }));
+jest.mock("@/services/accountSecurity", () => ({ changePassword: jest.fn(), readDeletionInfo: jest.fn(async () => ({ state: "ready", credits: 0 })) }));
 jest.mock("@/services/supabaseAuth", () => ({ updateProfile: jest.fn(), trimPw: (v: string) => v }));
 jest.mock("@/services/pairing", () => ({ cihazaBaglan: jest.fn(), eslesmeMesaji: jest.fn() }));
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: () => null }));
@@ -51,11 +51,11 @@ async function openAccount(phone: boolean) {
 }
 
 it.each([
-  ["ev sahibi", { isExpert: false, isResearcher: false }, false],
-  ["veteriner", { isExpert: true, isResearcher: false }, false],
-  ["araştırma", { isExpert: false, isResearcher: true }, false],
-  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true],
-])("%s: satır pencereyi açar, [Vazgeç] kapatır", async (_ad, kip, phone) => {
+  ["ev sahibi", { isExpert: false, isResearcher: false }, false, "kabuk.menu.hayvanlarim"],
+  ["veteriner", { isExpert: true, isResearcher: false }, false, "kabuk.menu.hastalar"],
+  ["araştırma", { isExpert: false, isResearcher: true }, false, "kabuk.menu.ornekler"],
+  ["veteriner, telefon", { isExpert: true, isResearcher: false }, true, "kabuk.menu.hastalar"],
+])("%s: satır pencereyi açar, [Vazgeç] kapatır; silme penceresi kayıtların durduğu ekranı menüdeki adıyla söyler", async (_ad, kip, phone, menu) => {
   mockKip = kip;
   await openAccount(phone);
   expect(el("sifre-penceresi")).toBeNull();
@@ -63,6 +63,12 @@ it.each([
   expect(el("sifre-penceresi")!.textContent).toContain(t("hesap.sifre.digerCihazlar"));
   await s.testIdTikla("sifre-vazgec");
   expect(el("sifre-penceresi")).toBeNull();
+  expect(el("hesap-sil-penceresi")).toBeNull();
+  await s.testIdTikla("ayar-hesap-sil");
+  expect(el("hesap-sil-penceresi")!.textContent).toContain(i18n.t("hesap.sil.kalanKayit", { ekran: t(menu) }));
+  expect(el("hesap-sil-penceresi")!.textContent).toContain("sahip@ornek.com");
+  await s.testIdTikla("hesap-sil-iptal");
+  expect(el("hesap-sil-penceresi")).toBeNull();
 });
 
 it("bilgiler düzenlenirken ve oturum yokken satır yok", async () => {
@@ -70,6 +76,7 @@ it("bilgiler düzenlenirken ve oturum yokken satır yok", async () => {
   expect(el("ayar-sifre-degistir")).not.toBeNull();
   await s.tikla(t("ayarlar.hesap.duzenleEtiketi"));
   expect(el("ayar-sifre-degistir")).toBeNull();
+  expect(el("ayar-hesap-sil")).toBeNull();
   await s.sok();
   s = new Sahne();
   mockAuth = { ...mockAuth, session: null };

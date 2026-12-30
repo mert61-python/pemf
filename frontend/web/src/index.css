@@ -145,6 +145,7 @@
 @layer components {
   /* Birincil düğme: sayfadaki tek dolu renk */
   .btn-primary,
+  .btn-danger,
   .btn-ghost {
     display: inline-flex;
     align-items: center;
@@ -176,6 +177,12 @@
   .btn-ghost:hover {
     border-color: var(--color-fg);
     background: rgb(255 255 255 / 0.06);
+  }
+
+  /* Geri alınamaz işin onayı (hesap silme): boyu ikincil düğmeyle aynı */
+  .btn-danger {
+    color: var(--color-primary-fg);
+    background: var(--color-danger);
   }
 
   /* Üst şerit, hesap menüsü ve pencere içi kısa düğme (dokunma tabanı 44 px korunur) */

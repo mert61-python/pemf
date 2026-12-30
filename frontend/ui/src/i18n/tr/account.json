@@ -96,6 +96,37 @@
     "yeni": "Yeni şifre",
     "yeniTekrar": "Yeni şifre tekrar"
   },
+  "sil": {
+    "baslik": "Hesabı sil",
+    "eylemAdi": "Hesabı silmek",
+    "hata": {
+      "abonelik": "Süren bir aboneliğiniz var. Önce sitedeki \"Hesabım\" menüsünden aboneliği iptal edin, sonra hesabınızı silin.",
+      "belirsiz": "Sunucudan yanıt gelmedi, hesabınız silinmiş olabilir. Biraz sonra yeniden deneyin; şifreniz artık kabul edilmiyorsa hesap silinmiştir.",
+      "borc": "Ödenmemiş kullanımınız var. Önce ödemeyi tamamlayın ya da {{eposta}} adresine yazın.",
+      "internet": "Hesabı silmek için internet gerekir. Bağlantınızı kontrol edip yeniden deneyin.",
+      "sifreHatali": "Şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş ekranında \"Şifremi unuttum?\" ile yenileyin.",
+      "silinemedi": "Hesap silinemedi, hiçbir şey silinmedi. Biraz sonra yeniden deneyin.",
+      "sureDoldu": "Şifre onayının süresi (5 dakika) doldu. Şifrenizi yeniden yazın.",
+      "yapilamiyor": "Hesap silme şu an yapılamıyor, hiçbir şey silinmedi. Hesabınızın silinmesini {{eposta}} adresine yazarak isteyebilirsiniz."
+    },
+    "kalanAd": "Bu kayıtlarda işlemi yapan kişi olarak yazan adınız ve e-postanız",
+    "kalanIz": "Silme işleminin kaydı: yalnız hesap numarası ve tarih, 3 yıl",
+    "kalanKayit": "Kabinin bilgisayarındaki hasta ve seans kayıtları. Silmek isterseniz önce \"{{ekran}}\" ekranından silin.",
+    "kalanOdeme": "Yasaların saklanmasını istediği ödeme ve fatura kayıtları",
+    "kalanlar": "Silinmeyenler",
+    "kontrol": "Hesabınız kontrol ediliyor…",
+    "onayla": "Hesabımı sil",
+    "satirAciklama": "Kalıcıdır. Önce nelerin silineceğini görürsünüz.",
+    "sifre": "Şifreniz",
+    "silindi": "Hesabınız silindi.",
+    "silinenAbonelik": "Abonelik ve jeton kayıtlarınız",
+    "silinenBilgi": "E-posta adresiniz, şifreniz ve kayıt olurken verdiğiniz bilgiler",
+    "silinenJeton": "Abonelik ve jeton kayıtlarınız. Kalan {{sayi}} jeton kullanılamaz hâle gelir.",
+    "silinenOturum": "Bütün oturumlarınız. Öteki cihazlarda en geç bir saat içinde kapanır.",
+    "silinenler": "Silinenler",
+    "uyari": "Bu işlem geri alınamaz",
+    "uyariMetin": "{{eposta}} hesabı hemen silinir."
+  },
   "terim": {
     "arastirmaci": {
       "baslik": "Araştırmacı",
