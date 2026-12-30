@@ -41,7 +41,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const hook = () => renderHook(() => useStudioBridge(BASE, page)).result.current;
+const hook = () => renderHook(() => useStudioBridge(page)).result.current;
 /** İletiyi verir, sayfaya giden yanıtları (varsa) döndürür. */
 async function say(message: object): Promise<Record<string, unknown>[]> {
   const replies: Record<string, unknown>[] = [];
@@ -143,11 +143,11 @@ describe("kayıt, bağlantı, sayfa", () => {
     expect(await say({ tur: "pemf.studio.depo", is: "yaz", anahtar: "pemf-recent-v2", deger: "[]" })).toEqual([]);
   });
 
-  it("bilimsel kaynak ve paketteki lisans uygulamanın dışında açılır; açılamazsa söylenir", async () => {
+  it("bilimsel kaynak uygulamanın dışında açılır; açılamazsa söylenir", async () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true as never);
     await say({ tur: "pemf.studio.baglanti", kimlik: "cc-by-4" });
-    await say({ tur: "pemf.studio.baglanti", kimlik: "studio-license" });
-    expect(open.mock.calls).toEqual([["https://creativecommons.org/licenses/by/4.0/"], [`${BASE}/simulator/LICENSE`]]);
+    await say({ tur: "pemf.studio.baglanti", kimlik: "studio-license" }); // listede yok: lisans sayfanın içinde
+    expect(open.mock.calls).toEqual([["https://creativecommons.org/licenses/by/4.0/"]]);
     expect(mockToast).not.toHaveBeenCalled();
     open.mockRejectedValueOnce(new Error("tarayıcı yok"));
     await say({ tur: "pemf.studio.baglanti", kimlik: "cc-by-4" });

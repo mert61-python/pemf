@@ -202,7 +202,6 @@ test("dosya iletisi: metin olduğu gibi, resim base64", async () => {
 
 test("yalnız listedeki bağlantı tanınır", () => {
   assert.equal(linkId("https://creativecommons.org/licenses/by/4.0/"), "cc-by-4");
-  assert.equal(linkId("LICENSE"), "studio-license");
   assert.equal(linkId("https://ornek.test/"), undefined);
 });
 

@@ -12,10 +12,12 @@ import { useLiveData } from "@/context/LiveDataContext";
 import { useFieldMap } from "@/hooks/useFieldMap";
 import { useTwinCamera } from "@/hooks/useTwinCamera";
 import { apiGet } from "@/services/apiClient";
+import { useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import {
   DURUM_ARALIK_MS,
   IKIZ_V2,
   V2_SUNUCU_TURLERI,
+  VERI_OMRU_MS,
   alanIletisi,
   arsivIletisi,
   durumIletisi,
@@ -27,19 +29,30 @@ import {
 const ayniHazir = (a: HazirBilgisi | null, b: HazirBilgisi) =>
   !!a && a.surum === b.surum && a.yetenekler.join(",") === b.yetenekler.join(",");
 
+/** Anlık görüntü şu anı anlatıyor mu; anlatmıyorsa durum gönderilmez ve sayfa 3 sn sonra canlı olmadığını kendisi yazar (sözleşme v1).
+ *  Sunucu bağlantısı yokken görüntü bayattır. Soket açık görünürken de veri donabilir (Wi-Fi düştü, bilgisayar uyudu): bobin çalışırken
+ *  verinin yaşına da bakılır. Tanıtımda kart örnektir, verinin yaşı ona ait değildir. */
+function goruntuTaze({ wsConnected, telemetryStale, tanitimAcik, sonVeriZamani, snapshot }: ReturnType<typeof useLiveData>): boolean {
+  if (wsConnected === false || telemetryStale) return false;
+  if (tanitimAcik || typeof sonVeriZamani !== "number" || !(snapshot?.coils ?? []).some((c) => c.running)) return true;
+  return Date.now() - sonVeriZamani <= VERI_OMRU_MS;
+}
+
 /** `yalniz` (Y812, Simülasyon sayfası): sayfa ne isterse istesin bobin durumu dışında yalnız bu yetenekler gider, alan haritası gitmez. */
 export function useTwinBridge(gonder: ((metin: string) => void) | null, yalniz?: readonly IkizYetenegi[]): {
   gelen: (veri: unknown) => void;
   hazir: boolean;
   hazirBilgi: HazirBilgisi | null;
 } {
-  const { snapshot, wsConnected, ikizAbone, ikizDinle } = useLiveData();
-  const anlikRef = useRef(snapshot);
-  anlikRef.current = snapshot;
-  // Sunucu bağlantısı yokken (wsConnected false) anlık görüntü BAYATTIR → durum gönderilmez; sözleşme v1: 3 sn `pemf.ikiz.durum`
-  // gelmezse ikiz çevrimdışı simülasyona geçer. (Kit canlı denemesinde ölçüldü: sunucu kapanınca ikiz "Cihaz bağlı" kalıyordu.)
-  const bagliRef = useRef(wsConnected);
-  bagliRef.current = wsConnected;
+  const live = useLiveData();
+  const { snapshot, ikizAbone, ikizDinle } = live;
+  const liveRef = useRef(live);
+  liveRef.current = live;
+  // Öteki ekranlarla aynı üç kaynak: sunucunun bildirdiği teyitsizlik, bu cihazdaki basış, beklenen sürede gelmeyen yanıt.
+  const yerelTeyitsiz = useYerelTeyitsiz();
+  const teyitGecikti = useStopProofWait(snapshot) === "overdue";
+  const teyitsizRef = useRef(false);
+  teyitsizRef.current = yerelTeyitsiz || teyitGecikti;
   const [hazirBilgi, setHazirBilgi] = useState<HazirBilgisi | null>(null);
   const hazir = hazirBilgi !== null;
   const harita = useFieldMap(!yalniz && hazir && gonder !== null);
@@ -64,7 +77,7 @@ export function useTwinBridge(gonder: ((metin: string) => void) | null, yalniz?:
       return undefined;
     }
     const durumGonder = () => {
-      if (bagliRef.current !== false) guvenliGonder(durumIletisi(anlikRef.current));
+      if (goruntuTaze(liveRef.current)) guvenliGonder(durumIletisi(liveRef.current.snapshot, undefined, teyitsizRef.current));
     };
     durumGonder();
     const id = setInterval(durumGonder, DURUM_ARALIK_MS);

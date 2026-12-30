@@ -2,12 +2,13 @@
  * Canlı seans görünümü: uygulamanın gönderdiği bobin durumu sahneye uygulanır. Yalnız GÖSTERİR; cihaza giden bir ileti yoktur.
  *
  * Kullanıcının elle ayarı ayrı durur (`catScene` içindeki bobinler değişmez); görünümden çıkınca yerleşim, bölge ve görünüm geri gelir.
- * 3 sn durum gelmezse, bağlantı koparsa, ACİL DURDUR'da ve bobinler durunca alan sıfıra iner ve ekran bunun nedenini yazar.
+ * ACİL DURDUR'da ve bobinler durunca alan sıfıra iner ve ekran bunun nedenini yazar. Bobinlerin ne yaptığı bilinmiyorsa (3 sn durum
+ * gelmedi, bağlantı koptu, durma doğrulanmadı) alan ve bobin değerleri gizlenir.
  */
 import type { Channel, Message } from './channel';
 import { build, button } from './dom';
 import { DIL, t } from './i18n';
-import { currentSource, type DeviceCurrent, type DeviceStatus, frequencyCount, type LiveCoil, liveCoils, type LiveState, liveState, sceneChanged, STALE_MS } from './live';
+import { currentSource, type DeviceCurrent, type DeviceStatus, fieldKnown, frequencyCount, type LiveCoil, liveCoils, type LiveState, liveState, sceneChanged, STALE_MS } from './live';
 import type { Scene } from './scene';
 
 const TICK_MS = 500;
@@ -45,6 +46,8 @@ const STATE_TEXT: Record<Exclude<LiveState, 'running'>, () => string> = {
   waiting: () => t('live.waiting'),
   stale: () => t('live.stale'),
   offline: () => t('live.offline'),
+  stopping: () => t('live.stopping'),
+  unconfirmed: () => t('live.unconfirmed'),
   estop: () => t('live.estop'),
   stopped: () => t('live.stopped'),
 };
@@ -79,13 +82,14 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
     const line = liveText(state, coils);
     if (text.textContent !== line) text.textContent = line;
     panel.dataset.state = state;
+    document.body.classList.toggle('live-unknown', !fieldKnown(state));
     const names = [...el('coil-rows').querySelectorAll('[data-name]')].map((name) => name.textContent?.split(' · ')[1] ?? '');
     const byDevice = coils.map((coil) => ({ ...coil, place: names[coil.device - 1] })).sort((a, b) => a.device - b.device);
     rows.replaceChildren(...byDevice.map((coil) => {
       const cells = coil.on
         ? [`${format.format(coil.frequency)} Hz`, percent.format(coil.duty), `${format.format(coil.phaseSetting)}°`,
           `${format.format(coil.current)} A${coil.measured ? '' : ' *'}`]
-        : ['—', '—', '—', t('live.off')];
+        : ['—', '—', '—', fieldKnown(state) ? t('live.off') : '—'];
       return build('tr', {}, build('th', { scope: 'row', textContent: `${coil.device} · ${coil.place}` }), ...cells.map((value) => build('td', { textContent: value })));
     }));
   }
@@ -119,6 +123,7 @@ export function installLivePanel(scene: Scene, channel: Channel): void {
     }
     saved = null;
     scene.live = null;
+    document.body.classList.toggle('live-unknown', false);
     mark();
     renderCat();
   }

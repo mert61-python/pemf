@@ -7,7 +7,7 @@
  * CİHAZA KOMUT TAŞIYAN İLETİ YOKTUR ve eklenmez: tablodaki yolların hepsi `/simulation/` ile başlar (kapı: `studioBridge.test.ts`).
  */
 
-/** Sayfada kalan dış adresler; `frontend/dema-simulator/src/links.json` ile aynı (kapı: `studioBridge.test.ts`). `LICENSE` pakettedir. */
+/** Sayfada kalan dış adresler; `frontend/dema-simulator/src/links.json` ile aynı (kapı: `studioBridge.test.ts`). */
 export const STUDIO_LINKS: Record<string, string> = {
   "3d-anatomy-studios": "https://3danatomystudios.com/portfolio/digital-rendering-of-a-complete-cat-skeleton/",
   morphosource: "https://www.morphosource.org/concern/media/000360846?locale=en",
@@ -15,7 +15,6 @@ export const STUDIO_LINKS: Record<string, string> = {
   embodi3d: "https://www.embodi3d.com/files/file/67709-abdomen-soft-tissue/",
   "sparc-catspine3": "https://discover.pennsieve.io/datasets/482",
   "cc-by-4": "https://creativecommons.org/licenses/by/4.0/",
-  "studio-license": "LICENSE",
 };
 
 /** Sayfanın bu cihazda sakladığı iki kayıt (son çalışmalar, bulmacanın günlük sonucu). Hasta bilgisi değildir; başka anahtar yazılamaz. */

@@ -1,4 +1,5 @@
 /** Hocanın betiklerinden SONRA koşar: zorunlu cümle, alan kaynağı, canlı seans, Elmer bölümü, dosya kaydetme, telefon düzeni. */
+import { creditFooter } from './credit';
 import { build } from './dom';
 import { installDownloads, installLinks } from './downloads';
 import { installElmerPanel } from './elmer-panel';
@@ -15,7 +16,7 @@ if (embedded) installLivePanel(scene, channel);
 scene.onFields = renderCat;
 
 document.querySelector('.topbar')?.after(build('p', { id: 'studio-notice', textContent: t('notice') }));
-document.body.append(build('footer', { id: 'studio-credit' }, t('credit'), ' · ', build('a', { href: 'LICENSE', textContent: t('license') })));
+document.body.append(creditFooter());
 el('coil-equal').before(build('p', { id: 'coil-note', className: 'muted', textContent: t('coils.note', { coils: reversedCoils(DIL) }) }));
 el('puzzle-canvas').parentElement?.nextElementSibling?.after(build('p', { id: 'puzzle-source', className: 'muted', textContent: t('source.puzzle') }));
 

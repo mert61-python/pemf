@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { COIL_MAP, currentSource, type DeviceStatus, drive, frequencyCount, liveCoils, liveState, pulse, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
+import { COIL_MAP, currentSource, type DeviceStatus, drive, fieldKnown, frequencyCount, liveCoils, liveState, pulse, reversedCoils, sceneChanged, STALE_MS } from "../src/live";
 import { LiveFeed, liveText, shouldRedraw } from "../src/live-panel";
 
 const coil = (bobin: number, over = {}) => ({ bobin, aktif: true, frekansHz: 50, dutyYuzde: 25, fazDerece: 0, surusKipi: "cift" as const, ...over });
@@ -71,8 +71,32 @@ test("durum: bekleme, 3 sn sessizlik, kopuk cihaz, ACİL DURDUR, duran bobin", (
   assert.equal(liveState(status(), 0, STALE_MS), "running");
   assert.equal(liveState(status(), 0, STALE_MS + 1), "stale");
   assert.equal(liveState(status(undefined, { cihazBagli: false }), 0, 0), "offline");
-  assert.equal(liveState(status(undefined, { acilDurdur: true }), 0, 0), "estop");
+  assert.equal(liveState(status([coil(1, { aktif: false })], { acilDurdur: true, durdurmaTeyidi: null }), 0, 0), "estop");
   assert.equal(liveState(status([coil(1, { aktif: false })]), 0, 0), "stopped");
+});
+
+test("durma doğrulanmadan bobinler kapalı sayılmaz: teyit beklenirken ve gelmeyince ayrı durum", () => {
+  const off = [coil(1, { aktif: false })], state = (over: object, coils = off) => liveState(status(coils, over), 0, 0);
+  assert.equal(state({ acilDurdur: true, durdurmaTeyidi: "bekleniyor" }), "stopping");
+  assert.equal(state({ acilDurdur: true, durdurmaTeyidi: "yok" }), "unconfirmed");
+  assert.equal(state({ durdurmaTeyidi: "yok" }), "unconfirmed", "kilit açılmış, durma yine doğrulanmamış");
+  assert.equal(state({ cihazBagli: false, acilDurdur: true, durdurmaTeyidi: "yok" }), "unconfirmed", "kart koptu, bobinler sürüyor olabilir");
+  assert.equal(state({ cihazBagli: false, acilDurdur: true, durdurmaTeyidi: "bekleniyor" }), "offline");
+  assert.equal(state({ acilDurdur: true }, [coil(1)]), "stopping", "kilit geldi, bobinlerin durduğu bilgisi daha gelmedi");
+  assert.equal(state({ acilDurdur: true, durdurmaTeyidi: "yok" }, [coil(1)]), "unconfirmed");
+  assert.equal(state({ durdurmaTeyidi: "yok" }, [coil(1)]), "running", "eski durdurmadan sonra yeniden sürülüyor");
+  assert.equal(liveState(status(off, { durdurmaTeyidi: "yok" }), 0, STALE_MS + 1), "stale");
+});
+
+test("yalnız bobinlerin durduğu biliniyorsa alanın sıfır olduğu yazılır", () => {
+  const coils = liveCoils(null, [], "waiting");
+  for (const state of ["estop", "stopped"] as const) assert.match(liveText(state, coils), /alan sıfır/);
+  for (const state of ["waiting", "stale", "offline", "stopping", "unconfirmed"] as const) {
+    assert.doesNotMatch(liveText(state, coils), /alan sıfır|kapalı/, state);
+    assert.equal(fieldKnown(state), false, state);
+  }
+  assert.ok((["running", "estop", "stopped"] as const).every(fieldKnown));
+  assert.match(liveText("unconfirmed", coils), /hâlâ çalışıyor olabilir/);
 });
 
 test("akış: son değer 3 sn sonra canlı sayılmaz, veri gelince geri döner; eski akım ölçümü kullanılmaz", () => {

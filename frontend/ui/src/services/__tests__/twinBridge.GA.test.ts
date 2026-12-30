@@ -26,7 +26,7 @@ describe("GA A4 ikiz köprüsü iletileri", () => {
       },
       123.5,
     );
-    expect(Object.keys(d).sort()).toEqual(["acilDurdur", "bobinler", "cihazBagli", "olculenAlan", "seans", "surum", "tur", "zaman"]);
+    expect(Object.keys(d).sort()).toEqual(["acilDurdur", "bobinler", "cihazBagli", "durdurmaTeyidi", "olculenAlan", "seans", "surum", "tur", "zaman"]);
     expect(JSON.stringify(d)).not.toMatch(/Boncuk|Ayşe|patient/);
     expect(d).toMatchObject({ tur: "pemf.ikiz.durum", surum: 1, zaman: 123.5, cihazBagli: true, acilDurdur: true });
     expect(d.seans).toEqual({ tur: "Manuel", sureSn: 1800, gecenSn: 12 });

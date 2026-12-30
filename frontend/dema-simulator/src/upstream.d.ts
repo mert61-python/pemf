@@ -14,3 +14,7 @@ declare module '*/coil-field.mjs' {
   export function torusRings(torus: object, center: number[]): Points[];
   export function unitFields(cabinet: object, placement: string, points: Points): Float32Array[];
 }
+declare module '*?raw' {
+  const text: string;
+  export default text;
+}
