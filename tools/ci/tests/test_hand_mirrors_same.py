@@ -208,7 +208,9 @@ def test_e_LOOPBACK_HOSTS_iki_TS_kopyasinda_AYNI():
 
 def test_f_ruff_surum_pini_DORT_yerde_AYNI():
     lint = _tek(r"pip install ruff==(\d+\.\d+\.\d+)", _oku(".github/workflows/lint.yml"), "lint.yml ruff").group(1)
-    dev = _tek(r"^ruff==(\d+\.\d+\.\d+)", _oku("requirements-dev.txt"), "requirements-dev ruff").group(1)
+    dev = _tek(
+        r"^ruff==(\d+\.\d+\.\d+)", _oku("tools/python/pins/requirements-dev.txt"), "requirements-dev ruff"
+    ).group(1)
     myenv = _tek(r"^ruff==(\d+\.\d+\.\d+)", _oku("tools/build/myenv-requirements.txt"), "myenv ruff").group(1)
     pc = _tek(
         r"repo:\s*https://github\.com/astral-sh/ruff-pre-commit\s*\n\s*rev:\s*v?(\d+\.\d+\.\d+)",
@@ -217,7 +219,7 @@ def test_f_ruff_surum_pini_DORT_yerde_AYNI():
     ).group(1)
     pinler = {
         "lint.yml": lint,
-        "requirements-dev.txt": dev,
+        "tools/python/pins/requirements-dev.txt": dev,
         "myenv-requirements.txt": myenv,
         ".pre-commit-config.yaml": pc,
     }

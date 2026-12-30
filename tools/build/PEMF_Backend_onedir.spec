@@ -484,7 +484,7 @@ for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend
             # ⚠️ transitifleri agir (pytorch-lightning/tensorboard/albumentations);
             # albumentations opencv-python-headless CEKER → cift-cv2 tuzagi:
             # myenv kurulumunda headless KALDIRILIP opencv-python force-reinstall edilir
-            # (requirements.txt'teki olculmus kural — grad-cam dersiyle ayni).
+            # (tools/python/pins/requirements.txt'teki olculmus kural — grad-cam dersiyle ayni).
             'celldetection'):
     # D4.17: birinci-taraf paketin toplanamaması (hata ya da 0 modül) derlemeyi DURDURUR — sessiz düşüş yok. Üçüncü-taraf
     # paketler isteğe bağlı olabilir (ortamda yoksa) → onlar için bugünkü hoşgörü korunur.
@@ -508,7 +508,7 @@ for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend
         if not _toplanan:
             raise SystemExit(
                 f"[BUILD FAIL] pickle'la yuklenen modeller icin zorunlu ucuncu-taraf paket '{pkg}' 0 modul dondu — derleme "
-                "ortaminda kurulu mu? (requirements.txt) EXE'de olmazsa bobrek-hastalik analizi sahada olur (4B-2.9)."
+                "ortaminda kurulu mu? (tools/python/pins/requirements.txt) EXE'de olmazsa bobrek-hastalik analizi sahada olur (4B-2.9)."
             )
         hidden += _toplanan
         continue

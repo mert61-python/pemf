@@ -1,10 +1,9 @@
 # firmware/ — Bobin-Sürücü Firmware'leri (STM32 + ESP)
 
-> ⚠️ **GÜNCELLEME 2026-09-11 — `stm32_pemf_unipolar` AYNA PROJESİ KALDIRILDI.**
-> **TEK kaynak: `firmware/stm32_pemf`.** İkinci bir derleme, `scripts/stm_unipolar_senkronla.py`
-> ve ayna kapısı yok. (Mirror'ın `.rar` arşivi de kaldırıldı — git geçmişinde duruyor.)
+> **TEK kaynak: `firmware/stm32_pemf`** (`stm32_pemf_unipolar` ayna projesi 2026-09-11'de kaldırıldı). Sahadaki kart yazılımı **v2.6**;
+> kaynaktaki v2.7 yayınlanmadı ([`stm32_pemf/README.md`](stm32_pemf/README.md)).
 >
-> Sürüş kipi artık İKİ katmanlı:
+> Sürüş kipi İKİ katmanlıdır:
 > 1. **Donanım yeteneği (derleme zamanı)** — `PEMF_BOBIN_UNIPOLAR_MASKESI = 0x60`: bobin 6-7
 >    sürücülerinde ikinci yarım köprü FİZİKSEL OLARAK YOK, bu bir **taban**tır, seçim değil.
 > 2. **Operatör isteği (çalışma zamanı)** — pakete eklenen `unipolar_maskesi` baytı; arayüzdeki
@@ -38,7 +37,7 @@ Bu dosyanın altı **STM32 firmware'ini** anlatır; kanonik kaynak
   (`0xAA 0x55` + duty/phase/freq/duration[7] + `ref_ms` + `unipolar_maskesi` + CRC32), yanıt
   `STM_OK`/`STM_NACK`/`STM_READY`. ⚠️ **ATOMİK SEVK:** 88 → 120 (2026-09-10, 7 bobin) → **121**
   (2026-09-11, kip alanı). Eski firmware yeni paketi CRC'den düşürür → `STM_NACK: CRC` seli ve
-  HİÇBİR bobin çalışmaz. Backend güncellenince kart MUTLAKA yeniden flaşlanır. Backend tarafı: [`../backend/server/src/pemf_backend/device/stm32_transport.py`](../backend/server/src/pemf_backend/common/README.md) + [`../backend/server/src/pemf_backend/device/hardware_controller.py`](../backend/server/src/pemf_backend/device/README.md).
+  HİÇBİR bobin çalışmaz. Paket biçimini değiştiren backend yayınında kart da güncellenir; uyum el sıkışmada denetlenir (banner `proto=` / `pkt=`, `assets/release/firmware_uyum.json`). Backend tarafı: [`../backend/server/src/pemf_backend/device/stm32_transport.py`](../backend/server/src/pemf_backend/device/README.md) + [`../backend/server/src/pemf_backend/device/hardware_controller.py`](../backend/server/src/pemf_backend/device/README.md).
 - **ESP bobini (8) — bugün KAPALI** (`PEMF_ESP_ENABLED`; ESP kodu SİLİNMEZ): ESP8266 **slave**
   ([`esp8266_pemf_coil/`](esp8266_pemf_coil/README.md), tek faz — 8266'da GPIO7 flash hattı olduğu için sync
   KULLANILMAZ). Faz 4 (2026-09-10, 7 bobin): bobin 6-7 STM32'den sürülür (`backend/server/src/pemf_backend/device/live_state.py`
@@ -63,9 +62,8 @@ Yama `stm32_pemf/Core/Src/stm32f4xx_it.c` **USER CODE bloklarına işlendi** (Cu
 yeniden-üretimde korur): dört fault işleyicisi (`HardFault`/`MemManage`/`BusFault`/`UsageFault`)
 artık boş `while(1)`e girmeden ÖNCE `PEMF_ForceAllCoilOutputsLow()` + `NVIC_SystemReset()`
 çağırır. Gerekçe: fault'ta main() durur → 1500 ms ölü-adam bir daha koşamaz → bobinler
-enerjili kalırdı. ⚠️ CubeIDE'de **yeniden Build alın** (yamadan sonra derlenmedi; 0/0 beklenir)
-ve tezgahta bir fault enjeksiyonuyla (örn. geçici `*(volatile int*)0 = 0;`) reset+LOW davranışını
-doğrulayın. Aşağıdaki talimat REFERANS olarak durur (yamanın içeriği budur):
+enerjili kalırdı. Sahadaki v2.6 bu yamayı içerir. Tezgâhta fault enjeksiyonu (örn. geçici `*(volatile int*)0 = 0;`) ile reset + LOW
+davranışının ölçüldüğüne dair kayıt YOK. Aşağıdaki talimat REFERANS olarak durur (yamanın içeriği budur):
 
 ```c
 /* USER CODE BEGIN PFP */
@@ -200,7 +198,7 @@ düzeltmeden daha risklidir. Bu madde donanım erişimi olan bir oturuma bırak�
   denetim HG-2. ⚠️ **Aynı sayısal duty'de teslim edilen enerji/alan ESKİ dalgadan FARKLIDIR** —
   ~~tezgahta doz yeniden kalibre edilmeli (skop + alan probu).~~ ⛔ Doz kalibrasyonu KALDIRILDI — YAPILMAYACAK (sahip
   kararı 2026-09-21 · Ö.4-Y5; `docs/VERIFICATION.md` §16). Kilit: `firmware/tests/test_stm_wave_contract.py`.
-- Protokol-geçerlilik sınırları ve firmware duty klempi **hasta güvenliğidir** — zayıflatma. Backend'de tedavi duty tavanı YOK (Y9, `STM32_DUTY_MAX_RATIO = None`); frekans (STM 1–25000 Hz, ESP ≤1000 Hz) ve faz (0–360°) backend'de TAŞIYICI olarak normalize edilir; duty üst sınırı firmware'dedir (kip tavanı üstü NACK — `DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS`). Testler: [`firmware/tests/`](../tools/testkit/README.md) `test_stm32_protocol_limits.py` · `test_hc_protocol_limit_carrier.py` · `test_clamp_doc_three_way_split_D6_04.py`.
+- Protokol-geçerlilik sınırları ve firmware duty klempi **hasta güvenliğidir** — zayıflatma. Backend'de tedavi duty tavanı YOK (Y9, `STM32_DUTY_MAX_RATIO = None`); frekans (STM 1–25000 Hz, ESP ≤1000 Hz) ve faz (0–360°) backend'de TAŞIYICI olarak normalize edilir; duty üst sınırı firmware'dedir (kip tavanı üstü NACK — `DUTY_MAX_BIPOLAR` 0,5 / `DUTY_MAX_UNIPOLAR` 1,0; ISR bipolar klempi `tpp/2 − DDS_BIPOLAR_GAP_TICKS`). Testler: `backend/server/tests/` altında `test_stm32_protocol_limits.py` · `test_hc_protocol_limit_carrier.py` · `test_clamp_doc_three_way_split_D6_04.py`.
 
 ---
 İlgili: [backend/server/src/pemf_backend/](../backend/server/src/pemf_backend/device/README.md) · [backend/server/src/pemf_backend/device/stm32_*](../backend/server/src/pemf_backend/device/README.md) · [testler](../tools/testkit/README.md) · [mimari](../docs/ARCHITECTURE.md)

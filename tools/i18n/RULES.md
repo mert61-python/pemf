@@ -211,7 +211,7 @@ Uygulamanın dışında (GitHub Pages) barınan statik sayfalar i18next'e erişe
 `i18n_catalog.js`'e ÜRETİLİR (elle düzenlenmez; `flag.py --ac|--kapat` birlikte üretir, `--denetle` ayrışmayı yakalar). HTML'de metin YOK:
 `<h1 data-i18n="authSayfa.reset.baslik"></h1>`, `data-i18n-html` (yalnız `<b>` gibi yazı biçimi), `data-i18n-placeholder`; betikte `tf("…")`.
 Bayrak KAPALIYKEN sayfa tarayıcı dili ne olursa olsun Türkçedir. Dağıtım (sahibin elle yaptığı GitHub Pages kopyası): üç dosya BİRLİKTE
-kopyalanır — `reset.html`, `verified.html`, `i18n_catalog.js` (yönerge `BUILD.md` §6 adım 4b); katalog eksikse sayfa metinsiz açılır (satır içi
+kopyalanır — `reset.html`, `verified.html`, `i18n_catalog.js` (yönerge `docs/BUILD.md` §6 adım 4b); katalog eksikse sayfa metinsiz açılır (satır içi
 betik düşmez, konsola yazar — YH B5). Kapılar: `tools/i18n/tests/test_i18n_auth_page.py`, `frontend/ui/tests/test_YH_B5_auth_page_deploy.py`.
 
 ### 4.14 DEMA

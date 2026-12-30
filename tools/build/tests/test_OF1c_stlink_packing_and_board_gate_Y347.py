@@ -415,10 +415,10 @@ def test_OF1c_kart_kapisi_izinsiz_st_flash_listesi_de_DURUR(tmp_path, monkeypatc
 def test_KRITIK_OF1c_NOTICE_stlink_BSD3_metni_ve_libusb_LGPL_satiri_URETECLE_ayni():
     import license_inventory as u
 
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     bolum = u._stlink_bolumu()
     assert bolum in metin, (
-        "THIRD_PARTY_LICENSES.md st-flash bölümü üreteçle aynı değil (`python tools/release/license_inventory.py`)"
+        "docs/licenses/THIRD_PARTY_LICENSES.md st-flash bölümü üreteçle aynı değil (`python tools/release/license_inventory.py`)"
     )
     bsd = sl.LISANS_KAYNAK.read_text(encoding="utf-8").replace("\r\n", "\n").strip()
     assert bsd in bolum and "Redistributions in binary form must reproduce" in bsd, "BSD-3 koşul 2: TAM metin belgede"

@@ -1857,7 +1857,7 @@ pub fn update_installed(
     // adımında iptal/IO hatası (kilitli model dosyası, AV karantinası). Tasarım "indirmeler
     // takastan önce biter" varsayıyordu; aynı turda PROFİL paketi olabileceği hesaplanmamıştı.
     // ⚠️ KAYIT YAZILMAZ — `installed_packages.json`ın "bilinmiyor"da kalması KASITLI fail-safe
-    // (bkz. BUILD.md ve `upgrade_drill.rs::geri_alinan_guncelleme_KAYIT_birakmaz`). Eksik olan
+    // (bkz. docs/BUILD.md ve `upgrade_drill.rs::geri_alinan_guncelleme_KAYIT_birakmaz`). Eksik olan
     // şey kayıt değil, `guncellemeyi_geri_al` ÇAĞRISIydı.
     if let Err(e) = profilleri_yenile(&manifest, &plan, install_root, &cache, &mut extract_budget, on, control) {
         if geri.bir_sey_yapildi() {

@@ -1,6 +1,6 @@
 # tools/build/ — Derleme Reçeteleri (spec / iss / ps1 / lock)
 
-Tüm build tarifleri. **Tam adım-adım rehber kökte: [`../../BUILD.md`](../../BUILD.md)** — burası dosya-referansıdır.
+Tüm build tarifleri. **Tam adım-adım rehber: [`../../docs/BUILD.md`](../../docs/BUILD.md)** — burası dosya-referansıdır.
 
 ## Dosyalar
 | Dosya | Görev |
@@ -32,4 +32,4 @@ Tüm build tarifleri. **Tam adım-adım rehber kökte: [`../../BUILD.md`](../../
 - Sürüm elle değil `../../versions.json`'dan; önce onu değiştir, sonra build al (`sync_versions.ps1` propagasyon yapar).
 
 ---
-İlgili: [BUILD.md (ana rehber)](../../BUILD.md) · [tools/](../README.md) · [backend/server/scripts/](../../backend/server/scripts/README.md) · PEMF_BUILD/ · [assets/release/](../../assets/release/README.md)
+İlgili: [docs/BUILD.md (ana rehber)](../../docs/BUILD.md) · [tools/](../README.md) · [backend/server/scripts/](../../backend/server/scripts/README.md) · PEMF_BUILD/ · [assets/release/](../../assets/release/README.md)

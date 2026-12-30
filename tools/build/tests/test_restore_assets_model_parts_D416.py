@@ -3,7 +3,7 @@
 
 ARIZA: FAZ 4.5'ten (2026-08-26) beri araştırma profilinin iki büyük PT'si (renal XAI + in-process Yara-Kapanma, ~1,7 GB) 2 GiB
 release sınırı yüzünden research.zip'e sığmaz ve AYRI parça zip'inde (`model_parts.research[0]` = research-2.zip) gider. Betik yalnız
-`profiles`'ı geziyordu: BUILD.md sırasıyla yeniden kurulan derleme makinesi PT'siz EXE / installer üretir (renal XAI ve Yara-Kapanma
+`profiles`'ı geziyordu: docs/BUILD.md sırasıyla yeniden kurulan derleme makinesi PT'siz EXE / installer üretir (renal XAI ve Yara-Kapanma
 sahada ölür) ve betik yine "Geri yuklendi" der ([ÖLÇTÜM] HEAD'de `model_parts` / `research-2` geçişi 0).
 
 Ölçüm: betik GERÇEKTEN pwsh'ta koşar; `Invoke-WebRequest` bir GÖLGE işlevle değiştirilir (URL → yerel sahte dosya; her çağrı
@@ -154,7 +154,7 @@ def test_KARSIT_parcasiz_manifest_eski_davranisla_GECER(tmp_path):
 
 
 # ── S-4B.1 (4-A incelemesi A1 S3; Y123 önerilen): Windows PowerShell 5.1 ─────────────────────────────────────────────
-# BUILD.md taze makinede `.\tools\release\restore_assets.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1; pwsh 7 henüz yok
+# docs/BUILD.md taze makinede `.\tools\release\restore_assets.ps1` diye çağırıyor (Windows'un varsayılan kabuğu 5.1; pwsh 7 henüz yok
 # olabilir). Dosya BOM'suz UTF-8 ve Türkçe / em-dash taşıyordu → 5.1 onu ANSI okur: 18 ayrıştırma hatası, betik HİÇ başlamaz.
 _PS51 = shutil.which("powershell.exe")
 

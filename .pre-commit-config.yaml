@@ -1,5 +1,5 @@
 # PEMF Backend — pre-commit (audit B-2.1: statik analiz/format hook'u yoktu).
-# Kurulum:  pip install -r requirements-dev.txt  &&  pre-commit install
+# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install
 # Commit'te YALNIZ değişen dosyalarda çalışır → olgun kodu tek-seferde reformat etmeden
 # kademeli iyileştirme sağlar. Ruff config'i pyproject.toml'dan okur (enforced = F + E9).
 repos:

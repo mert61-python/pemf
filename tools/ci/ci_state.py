@@ -139,6 +139,13 @@ def tam_kip_suz(sozlesme: dict, kosular: list[dict]) -> tuple[list[dict], dict[s
 GECE_KAYITSIZ = "kayitsiz"
 
 
+def _kosu_ya_da_yok(cikti: str) -> dict | None:
+    """`.workflow_runs[0] | {…}` çıktısı. Hiç koşu yoksa jq bütün alanları null bir nesne verir: koşu sayılmaz."""
+    s = cikti.strip()
+    kosu = json.loads(s) if s else None
+    return kosu if kosu and kosu.get("conclusion") else None
+
+
 def gece_son_kosu(depo: str, dosya: str) -> dict | None:
     try:
         cikti = _gh(
@@ -151,22 +158,21 @@ def gece_son_kosu(depo: str, dosya: str) -> dict | None:
         )
     except GhBulunamadi:
         return {"durum": GECE_KAYITSIZ, "dosya": dosya}
-    s = cikti.strip()
-    return json.loads(s) if s and s != "null" else None
+    return _kosu_ya_da_yok(cikti)
 
 
 def is_akisi_son_kosu(depo: str, dosya: str, dal: str | None) -> dict | None:
     """GI3 · GB-C3: iş akışının (daldaki) SON tamamlanmış koşusu → {conclusion, html_url, head_sha} ya da None (hiç yok)."""
     dal_q = f"branch={urllib.parse.quote(dal, safe='')}&" if dal else ""
-    s = _gh(
+    cikti = _gh(
         [
             "api",
             f"repos/{depo}/actions/workflows/{dosya}/runs?{dal_q}per_page=1&status=completed",
             "--jq",
             ".workflow_runs[0] | {conclusion, html_url, head_sha}",
         ]
-    ).strip()
-    return json.loads(s) if s and s != "null" else None
+    )
+    return _kosu_ya_da_yok(cikti)
 
 
 def alan_degisti(onceki_sha: str, sha: str, yollar: list[str]) -> bool:
@@ -249,8 +255,8 @@ def degerlendir(
             yesil.append(g["ad"])
     if gece is None:
         uyari.append(
-            "gece tam koşusu (nightly.yml) henüz hiç bitmedi — sonucu bilinmiyor / "
-            "WARNING: the nightly full run (nightly.yml) has never finished — result unknown"
+            "gece tam koşusu (nightly.yml) henüz hiç koşmadı (biten koşusu yok) — sonucu bilinmiyor, yayını durdurmaz / "
+            "WARNING: the nightly full run (nightly.yml) has never run to completion — result unknown; the release is not blocked"
         )
     elif gece.get("durum") == GECE_KAYITSIZ:
         uyari.append(

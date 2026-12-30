@@ -58,7 +58,7 @@ def test_KRITIK_parca_matrisi_TOPLAMA_ve_K_parca_tek_is_KARSILASTIRMA_kipi():
         p["name"]
         == "${{ matrix.parca == 0 && 'backend toplama' || format('backend parça {0}/{1}', matrix.parca, inputs.parca_sayisi || '6') }}"
     )
-    assert p["outputs"] == {"kip": "${{ steps.kip.outputs.kip }}"}
+    assert p["outputs"] == {"kip": "${{ steps.kip.outputs.kip }}", "taban": "${{ steps.kip.outputs.taban }}"}
     t = _wf().get("on", _wf().get(True))
     assert t["workflow_call"]["inputs"]["parca_sayisi"]["default"] == "6"
 
@@ -181,7 +181,7 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
             "Python ortamı önbelleği (kilit özeti)",
             "${{ env.pythonLocation }}",
             "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.11.9-${{ hashFiles('tools/build/myenv-requirements.txt', "
-            "'requirements-test.txt') }}",
+            "'tools/python/pins/requirements-test.txt') }}",
         ),
         (
             "node_modules önbelleği (kilit özeti)",

@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,7 @@ _spec.loader.exec_module(hk)
 @pytest.fixture
 def sahte_git(monkeypatch):
     durum = {"taban": "a" * 40, "degisen": []}
-    monkeypatch.setattr(hk, "birlesme_tabani", lambda: durum["taban"])
+    monkeypatch.setattr(hk, "birlesme_tabani", lambda onceki="": durum["taban"])
     monkeypatch.setattr(hk, "degisenler", lambda t: list(durum["degisen"]))
     return durum
 
@@ -63,7 +64,7 @@ def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
         "tools/ci/ci_skipped_ledger.json",
         "tools/ci/cov_baseline.json",
         "pyproject.toml",
-        "requirements-test.txt",
+        "tools/python/pins/requirements-test.txt",
         "tools/build/myenv-requirements.txt",
         ".github/workflows/tests.yml",
         "tools/ci/ci_quick_set.py",
@@ -186,8 +187,91 @@ def test_main_github_env_yazar(sahte_git, tmp_path):
     )
     assert hk.main(["alan", "launcher", "--olay", "push", "--dal", "duzeltme/x", "--github-env", str(env)]) == 0
     assert "CI_ALAN=0" in env.read_text(encoding="utf-8")
-    assert hk.main(["alan", "launcher", "--olay", "schedule", "--github-env", str(env)]) == 0
+    cikti = tmp_path / "out"
+    alan = ["alan", "launcher", "--github-env", str(env), "--github-output", str(cikti)]
+    assert hk.main([*alan, "--olay", "push", "--dal", "duzeltme/x"]) == 0
+    assert hk.main([*alan, "--olay", "schedule"]) == 0
     assert env.read_text(encoding="utf-8").rstrip().endswith("CI_ALAN=1")
+    assert cikti.read_text(encoding="utf-8") == "alan=0\nalan=1\n"
+
+
+# ── dalın kendisine itme (2.4.5): taban = uç → itmeden önceki uç ─────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def pushed_branch(tmp_path, monkeypatch):
+    """`origin/duzeltme/dalga-2` = HEAD olan depo (dalın kendisine itme); → (önceki uç, uç)."""
+    repo = tmp_path / "depo"
+    repo.mkdir()
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+    git("init", "-q", "-b", "ana")
+    for k, v in (("user.email", "t@t.invalid"), ("user.name", "t"), ("core.autocrlf", "false")):
+        git("config", k, v)
+    tips = []
+    for name in ("once.py", "sonra.py"):
+        (repo / name).write_text("x = 1\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", name)
+        tips.append(git("rev-parse", "HEAD"))
+    git("update-ref", "refs/remotes/origin/duzeltme/dalga-2", "HEAD")
+    monkeypatch.setattr(hk, "KOK", repo)
+    return tips
+
+
+def test_CRITICAL_push_to_the_base_branch_compares_with_the_previous_tip(pushed_branch):
+    """`dalga-2` itmesinde birleşme tabanı uçla aynıydı: "0 değişen dosya" → yalnız sabit kapılar koşup yeşil görünüyordu."""
+    before, tip = pushed_branch
+    assert hk.birlesme_tabani(before) == before
+    assert hk.degisenler(before) == ["sonra.py"]
+    kip, neden, degisen, _ = hk.kip_belirle("push", "duzeltme/dalga-2", "", onceki=before)
+    assert (kip, degisen) == ("hizli", ["sonra.py"]) and before[:12] in neden
+
+
+@pytest.mark.parametrize("before", ["", "0" * 40, "HEAD"], ids=["bos", "ilk-itme", "ayni-uc"])
+def test_CRITICAL_unknown_previous_tip_runs_the_full_suite(pushed_branch, before):
+    assert hk.birlesme_tabani(before) is None
+    assert hk.kip_belirle("push", "duzeltme/dalga-2", "", onceki=before)[0] == "tam"
+
+
+def test_side_branch_ignores_the_previous_tip(pushed_branch, monkeypatch):
+    before, tip = pushed_branch
+    monkeypatch.setattr(hk, "TABAN_ADAYLARI", ("origin/yok", before))
+    assert hk.birlesme_tabani(tip) == before, "yan dalda taban birleşme tabanıdır: bütün dal ölçülür, son itme değil"
+
+
+def test_CRITICAL_quick_mode_exports_its_base_for_diff_coverage(pushed_branch, tmp_path, capsys):
+    before, _ = pushed_branch
+    out = tmp_path / "out"
+    argv = ["kip", "--olay", "push", "--github-output", str(out), "--kume-dosyasi", str(tmp_path / "k")]
+    assert hk.main([*argv, "--dal", "duzeltme/dalga-2", "--onceki", before]) == 0
+    assert hk.main([*argv, "--dal", "main", "--onceki", before]) == 0
+    assert out.read_text(encoding="utf-8") == f"kip=hizli\ntaban={before}\nkip=tam\n", "tam kipte taban verilmez"
+
+
+def test_CRITICAL_workflow_passes_previous_tip_and_quick_base():
+    t = (W / "tests.yml").read_text(encoding="utf-8")
+    isler = yaml.safe_load(t)["jobs"]
+    assert len(re.findall(r"ci_quick_set\.py (?:kip|alan) ", t)) == t.count('--onceki "$CI_ONCEKI"') == 3
+    assert isler["backend-parca"]["outputs"]["taban"] == "${{ steps.kip.outputs.taban }}"
+    assert isler["backend"]["env"]["CI_FARK_TABANI"] == "${{ needs.backend-parca.outputs.taban }}"
+    kilit = _adim("Kapsam kilidi (taban + fark kapsamı)", _birlestirme())
+    assert '${CI_FARK_TABANI:+--taban "$CI_FARK_TABANI"}' in kilit["run"]
+
+
+def test_CRITICAL_skipped_job_says_so_in_a_job_name():
+    """Gerekli işlerin adı dal korumasında sabittir; atlama `CI özeti` işinin adında görünür."""
+    isler = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"]
+    ad = isler["ozet"]["name"]
+    for is_ in ("launcher", "firmware"):
+        assert isler[is_]["outputs"] == {"alan": "${{ steps.alan.outputs.alan }}"}
+        adim = next(s for s in isler[is_]["steps"] if s.get("id") == "alan")
+        assert f"alan {is_} " in adim["run"] and adim["run"].endswith('--github-output "$GITHUB_OUTPUT"')
+        assert f"needs.{is_}.outputs.alan == '0' && ' · {is_} testleri atlandı' || ''" in ad
+        assert is_ in isler["ozet"]["needs"] and "atlandı" not in isler[is_]["name"]
+    assert ad.startswith("${{ format('CI özeti{0}{1}', ") and ad.endswith(") }}")
 
 
 def test_firmware_testleri_APARAT_kullananlar_CT1g_haric(tmp_path):
@@ -220,6 +304,11 @@ def _adim(ad: str, adimlar: list[dict] | None = None) -> dict:
 
 
 _KIP_ADIMI = "CI kipi (hızlı küme / tam süit / hedefli)"
+GIRDI_ORTAMI = {
+    "CI_TESTLER": "${{ inputs.testler }}",
+    "CI_TABAN": "${{ inputs.taban }}",
+    "CI_ONCEKI": "${{ github.event.before }}",
+}
 
 
 def test_KRITIK_tam_ve_hizli_adim_AYRIMI():
@@ -268,7 +357,7 @@ def test_KRITIK_fark_kapsami_IKI_kipte_paket_toplami_YALNIZ_tamda():
     )
     # fark kapsamı tam + hızlı kipte ENGELLEYİCİ; YALNIZ hedefli kipte (düşen testler) rapor — CH2
     assert re.fullmatch(
-        r'python tools/ci/diff_cov\.py --covjson coverage\.json \|\| \{ \[ "\$CI_KIP" = hedefli \] && echo "[^"]*"; \}',
+        r'python tools/ci/diff_cov\.py --covjson coverage\.json \$\{CI_FARK_TABANI:\+--taban "\$CI_FARK_TABANI"\} \|\| \{ \[ "\$CI_KIP" = hedefli \] && echo "[^"]*"; \}',
         satirlar[1].strip(),
     ), satirlar[1]
 
@@ -310,7 +399,7 @@ def test_kip_adimi_olay_dal_istek_gecirir():
         assert parca in run, parca
     # CH2: serbest metin girdileri (testler / taban) komut satırına GÖMÜLMEZ — ortamdan (betik enjeksiyonu yok)
     assert "inputs.testler" not in run and "inputs.taban" not in run
-    assert a["env"] == {"CI_TESTLER": "${{ inputs.testler }}", "CI_TABAN": "${{ inputs.taban }}"}
+    assert a["env"] == GIRDI_ORTAMI
     assert '--testler "$CI_TESTLER" --taban "$CI_TABAN"' in run
 
 
@@ -394,7 +483,7 @@ def test_KRITIK_hedefli_kipte_ALAN_adimi_testler_ve_TABAN_alir_is_DUSMEZ(sahte_g
     AYNI girdileri ortamdan alır (komut satırına gömülmez); hedefli kipte alan, kırmızı koşunun commit'inden beri değiştiyse koşar."""
     adimlar = yaml.safe_load((W / "tests.yml").read_text(encoding="utf-8"))["jobs"][is_adi]["steps"]
     a = next(s for s in adimlar if f"ci_quick_set.py alan {alan_adi}" in str(s.get("run", "")))
-    assert a.get("env") == {"CI_TESTLER": "${{ inputs.testler }}", "CI_TABAN": "${{ inputs.taban }}"}, a
+    assert a.get("env") == GIRDI_ORTAMI, a
     assert '--testler "$CI_TESTLER" --taban "$CI_TABAN"' in a["run"]
     assert "inputs.testler" not in a["run"] and "inputs.taban" not in a["run"]
     hedef = Path(__file__).relative_to(KOK).as_posix()

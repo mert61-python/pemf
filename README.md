@@ -5,7 +5,7 @@ React Native/Expo mobil+web uygulaması, yapay-zekâ teşhis modelleri, Tauri in
 tüm build/dağıtım zinciri — hepsi **tek klasörde**.
 
 > **Yeni geliştiriciysen buradan başla.** Aşağıdaki **dizin haritası** her üst-klasörün kendi `README.md`'sine
-> link verir; oradan alt-sisteme inersin. Build için → [`BUILD.md`](BUILD.md). Mimari için → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+> link verir; oradan alt-sisteme inersin. Build için → [`docs/BUILD.md`](docs/BUILD.md). Mimari için → [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 > **Önemli (AI ağırlıkları):** küçük tabular / ONNX modeller ve scaler'lar kaynakta gömülüdür; büyük ağırlıklar **profil model paketleriyle** gelir (`home.zip` / `vet.zip` / `research.zip` + büyük iki `.pt` için ayrı `research-2.zip` — manifest `model_parts`, [`tools/build/make_model_zip.py`](tools/build/README.md)). Başlatıcı profile göre indirir; kurulumdan sonra çalışma **çevrimdışıdır** (`backend/server/src/pemf_backend/ai/model_downloader.py` yalnız yerel kökleri arar — **Hugging Face indirmesi yok**). **ODAK** (AI Pro sürüşü) alan tablosu + modelleri **veteriner** (kedi) **ve araştırma** (tamamı) model paketlerindedir — paket yoksa ODAK sürmez ve "AI model paketini kurun / güncelleyin" der (açık depoya girmezler). Parçası olmayan kurulumda XAI zarif düşer ("Açıklama üretilemedi").
 
@@ -47,7 +47,7 @@ Detaylı bileşen diyagramı, veri akışı ve güven sınırları: [`docs/ARCHI
 
 Güncel sürümler için **`versions.json`'a bak** — bu belgeye sürüm yazılmaz. (Buraya elle yazılan
 tablo 2026-08-06'da donmuştu: `1.9.5 / 2.3.3` yazarken gerçek sürümler `1.9.16 / 2.3.17`ydi;
-BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
+docs/BUILD.md'deki aynı tuzakla birlikte 2026-08-18'de kaldırıldı.)
 
 | Kanal | Hedef dosya |
 |---|---|
@@ -126,7 +126,7 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 ### Build / Dağıtım / Launcher
 | Klasör/Dosya | Ne işe yarar |
 |---|---|
-| [`BUILD.md`](BUILD.md) | **Ana build rehberi** (backend/katmanlı paket/launcher/APK/installer + yayın) |
+| [`docs/BUILD.md`](docs/BUILD.md) | **Ana build rehberi** (backend/katmanlı paket/launcher/APK/installer + yayın) |
 | `tools/dev/bootstrap.ps1` | Sıfır-makinede tüm toolchain'i tek komutla kurar (Node/Rust/MSVC/JDK/Android/Inno/gh) |
 | [`tools/build/`](tools/build/README.md) | Derleme reçeteleri (PyInstaller spec, Inno .iss, `make_base_zip.py`, `build_apk.ps1`, sürüm-lock) |
 | [`backend/server/scripts/`](backend/server/scripts/README.md) | Ürün betikleri: servis kurulumu / hotspot / teardown-uninstall (pakette `scripts/`) |
@@ -136,7 +136,6 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 | [`launcher/`](launcher/README.md) | **Tauri v2 ince istemci** ("PEMF Vet Client") — indirir/doğrular/backend'i başlatır, kendini günceller |
 | [`infra/deploy/`](infra/deploy/README.md) | `device.env` / `server.env` / `staging.env` dağıtım profilleri (pakette `_internal/deploy/`) |
 | [`infra/supabase/`](backend/server/src/pemf_backend/database/README.md) | Kurulumdan sonra ELLE uygulanan Supabase SQL yamaları (sıra ve gerekçe: bağlantıdaki README) |
-| `offline dağıtım/` | **YEREL** (git'te izlenmez, gitignore'lu) — İnternetsiz USB kurulum (Inno DiskSpanning `.bin` dilimleri) |
 | `infra/docker/` | Yalnız yerel Vault anahtar emaneti (`docker-compose.vault.yml` + `vault/config/vault.hcl`) — uygulama Docker dağıtımı Y344 ile EMEKLİ (git geçmişinde) |
 | `backend/server/bin/` | Gömülü ikililer: mosquitto (MQTT — ESP kapalıyken kullanılmaz), cloudflared (tünel), nssm (servis) — git'te yalnız `backend/server/bin/mosquitto/` izlenir |
 | `lattekurulum/` | **YEREL** (git'te izlenmez, gitignore'lu) — LattePanda klinik mini-PC kurulum yardımcıları |
@@ -149,9 +148,8 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 | [`tools/`](tools/README.md) | Tek araç ağacı: `build/` derleme · `release/` yayın · `ci/` kapılar · `i18n/` · `python/` kilitler · `dev/` geliştirici araçları (STM32 simülatör :5100, COM sniffer, test-verisi) + **uçtan uca testler** `tools/dev/e2e_smoke.py` / `tools/dev/e2e_full.py` (gerçek backend ayrı süreçte, alt port, sanal donanım) |
 | [`.github/`](.github/README.md) | CI (tests/lint/security/**frontend/site**/linux-mac backend/launcher) + dependabot — **yalnız KÖK `.github/` geçerli** (TestFlight iş akışı arşivli, S-4B.4) |
 | [`docs/`](docs/README.md) | Dokümanlar (mimari, launcher-sözleşmesi, runbook, doğrulama, sistem-raporu) + ekran görüntüleri |
-| `apple-mac-cert/` | **YEREL** (git'te izlenmez, gitignore'lu — kapı ölçer) — ⚠️ Apple kod-imzalama/notarization materyali (SIR — rotate gerekir) |
 | [`assets/icons/`](assets/icons/README.md) · `assets/brand/` | Simge kaynakları · EXE / kurucu simgesi, resimler, kullanım kılavuzu |
-| `docs/licenses/` · [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
+| `docs/licenses/` · [`docs/licenses/THIRD_PARTY_LICENSES.md`](docs/licenses/THIRD_PARTY_LICENSES.md) | Üçüncü taraf lisans metinleri ve envanteri (kurulumla gider) |
 | `pyproject.toml` | Tek Python yapılandırması: test kökleri (`testpaths`), import yolları, lint, tip, kapsam |
 
 ---
@@ -160,9 +158,9 @@ Dosya ve klasör adları İngilizcedir; Türkçe adlı yeni dosyayı [`tools/ci/
 
 > **Sıfırdan bir makinede mi başlıyorsunuz?** → **[`docs/CLEAN-MACHINE.md`](docs/CLEAN-MACHINE.md)**:
 > klinikte kurup-kullanma (Yol A) ile build/yayın (Yol B, sır geri-yükleme dahil) akışını
-> temiz ve sıralı anlatır. Aşağısı ve `BUILD.md` başvuru derinliğidir.
+> temiz ve sıralı anlatır. Aşağısı ve `docs/BUILD.md` başvuru derinliğidir.
 
-Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
+Tam adım-adım: **[`docs/BUILD.md`](docs/BUILD.md)**. En kısa hâli (guii kökünden):
 
 | Hedef | Komut | Çıktı |
 |---|---|---|
@@ -188,7 +186,7 @@ Tam adım-adım: **[`BUILD.md`](BUILD.md)**. En kısa hâli (guii kökünden):
 - 🌍 **Çok dillilik (TR + EN):** kullanıcıya görünen her metin katalogdan gelir; yeni metin **iki dilde birlikte** eklenir, var olan Türkçe bayt bayt aynı kalır. İngilizce **AÇIK** (`tools/i18n/flag.json` → `I18N_EN_ACIK: true`). Kısa kural: [`CLAUDE.md`](CLAUDE.md) · ayrıntı: [`tools/i18n/RULES.md`](tools/i18n/RULES.md) · göç durumu: `tools/i18n/scope.json` · araçlar `tools/i18n/`.
 
 ---
-İlgili: [BUILD.md](BUILD.md) · [docs/ (doküman indeksi)](docs/README.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [RUNBOOK.md](docs/RUNBOOK.md)
+İlgili: [docs/BUILD.md](docs/BUILD.md) · [docs/ (doküman indeksi)](docs/README.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [RUNBOOK.md](docs/RUNBOOK.md)
 
 ## Son değişiklikler — Kasım 2026 (06-12 yayınıyla yayında; sürüm için versions.json)
 

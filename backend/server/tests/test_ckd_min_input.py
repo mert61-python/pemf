@@ -29,7 +29,7 @@ def client():
 # Bu dosyanın ASIL kapısı — yetersiz girdiyi 422 ile reddetmek — modelden ÖNCE, doğrulama
 # katmanında çalışır ve her ortamda koşar. Ama "meşru kullanım engellenmemeli" testleri
 # gerçekten çıkarım yapar; onlar için İKİ şey gerekir ve ikisi de CI'da YOKTUR:
-#   • `onnxruntime` — `requirements-test.txt`e bilerek alınmadı (ağır AI bağımlılığı),
+#   • `onnxruntime` — `tools/python/pins/requirements-test.txt`e bilerek alınmadı (ağır AI bağımlılığı),
 #   • `.onnx` ağırlıkları — `backend/ai/src/pemf_ai/inference_human_kidney_disease/` altında yalnız KOD ve
 #     metadata izlenir; ağırlıklar tek-kaynak `assets/models/ai_models`tedir (`.gitignore`).
 # Bu yüzden CI'da uç 500 dönüyor ve 3 test düşüyordu (2026-08-12 teşhisi). Yalnız

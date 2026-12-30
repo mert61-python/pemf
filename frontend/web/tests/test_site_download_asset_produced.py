@@ -218,11 +218,11 @@ def test_YUKLEME_dogrulamasi_YAYIN_AKISINDA_zorunlu():
         "tools/release/site_download_check.py YOK — 'yuklendi mi?' sorusunu soran tek kapi bu; "
         "yerel testler yalnizca 'uretildi mi?'yi olcer"
     )
-    build = (_KOK / "BUILD.md").read_text(encoding="utf-8", errors="replace")
+    build = (_KOK / "docs/BUILD.md").read_text(encoding="utf-8", errors="replace")
     # D5.60 (B-10.258): dosyada ADININ GECMESI yetmiyordu — adim `#` ile yoruma alininca (komut KOSULMAZ) kapi yesil kaliyordu.
     # Runbook'taki komut satiri YORUM OLMAYAN bir satirda betigi CAGIRMALI.
     assert re.search(r"^[ \t]*[^#\s][^\n#]*site_download_check\.py", build, re.M), (
-        "yayin runbook'u (BUILD.md) indirme dogrulamasini CAGIRMIYOR (yalniz yorumda geciyor ya da hic yok) — betik var ama "
+        "yayin runbook'u (docs/BUILD.md) indirme dogrulamasini CAGIRMIYOR (yalniz yorumda geciyor ya da hic yok) — betik var ama "
         "akista kosulmuyorsa 404 yine fark edilmez"
     )
 

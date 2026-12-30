@@ -151,7 +151,7 @@ def test_KRITIK_sahte_pakette_GPL_bagimlilik_YAKALANIR(tmp_path):
 
 
 def test_NOTICE_dosyasi_VAR_ve_ultralyticsi_ISARETLER():
-    p = KOK / "THIRD_PARTY_LICENSES.md"
+    p = KOK / "docs/licenses/THIRD_PARTY_LICENSES.md"
     assert p.exists(), "atıf (NOTICE) dosyasi yok"
     metin = p.read_text(encoding="utf-8")
     assert "ultralytics" in metin and "AGPL-3.0" in metin
@@ -160,7 +160,7 @@ def test_NOTICE_dosyasi_VAR_ve_ultralyticsi_ISARETLER():
 def test_NOTICE_uyumu_SAGLADIGINI_IDDIA_ETMEZ():
     """⚠️ En kolay yanılgı: NOTICE eklenince 'uyumlu olduk' sanmak. Atıf yükümlülüğü ile
     kaynak açma yükümlülüğü AYRI şeylerdir; dosya bunu açıkça söylemeli."""
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     assert "KARŞILAMAZ" in metin, "NOTICE, uyum sagladigi yanilgisina kapi birakiyor"
 
 

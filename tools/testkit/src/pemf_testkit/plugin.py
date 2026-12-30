@@ -153,11 +153,20 @@ def _test_dosyasi(item) -> str | None:
     return item.nodeid.split("::", 1)[0].replace("\\", "/") if item is not None else None
 
 
+# Testin açtığı veritabanları izlenir (fikstürlerden ÖNCE); kapanış aşağıdaki teardown kancasında.
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    from pemf_testkit import open_databases
+
+    open_databases.izle()
+
+
 # DS-19: gerçek model dosyası bitince model önbellekleri boşalır (işçi 12,2 GB'a çıkıyordu). `trylast`: modül fikstürleri önce kapanır.
 @pytest.hookimpl(trylast=True)
 def pytest_runtest_teardown(item, nextitem):
-    from pemf_testkit import model_memory
+    from pemf_testkit import model_memory, open_databases
 
+    open_databases.kapat()  # testin açık bıraktığı veritabanı sonraki testin süre ölçümünde ölmesin
     model_memory.release_after(_test_dosyasi(item), _test_dosyasi(nextitem))
     _drop_empty_catalogue()
 

@@ -47,7 +47,7 @@ değişkenleri** ile → `infra/deploy/device.env` (klinik), `infra/deploy/serve
 | `nssm.exe` | Windows servis sarmalayıcı (çökme→5sn restart) | **BOTH** |
 | `setup_services.ps1` | Üretim kurulum (`-Mode device|server`) | **BOTH** |
 | `install_mosquitto_service.ps1` | Mosquitto'yu ayrı servis yapar | DEVICE |
-| `PEMF_Backend_Setup.iss` (`tools\build\`) → `PEMFBackendSetup_<mod>_v<sürüm>.exe` | Tek-tık Inno installer (klinik; ALTERNATİF kanal — sahadaki asıl kurulum launcher, bkz. §8 ve `BUILD.md` §3b) | DEVICE |
+| `PEMF_Backend_Setup.iss` (`tools\build\`) → `PEMFBackendSetup_<mod>_v<sürüm>.exe` | Tek-tık Inno installer (klinik; ALTERNATİF kanal — sahadaki asıl kurulum launcher, bkz. §8 ve `docs/BUILD.md` §3b) | DEVICE |
 | `VC_redist.x64.exe` | VC++ 2015-2022 | **BOTH** |
 
 > 🔒 Supabase yalnız **anon (publishable)** key gömülür. `service_role` **ASLA** dağıtılmaz.

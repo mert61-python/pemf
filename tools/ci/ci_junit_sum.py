@@ -96,9 +96,12 @@ def isler_ozet(needs: dict) -> tuple[str, int]:
     s = [f"### CI özeti · `{dal}`", "", "| iş | sonuç |", "|---|---|"]
     kirmizi = []
     for ad, v in sorted(needs.items()):
-        sonuc = (v or {}).get("result", "?")
+        v = v or {}
+        sonuc = v.get("result", "?")
         isaret = "✅" if sonuc == "success" else ("⏭️" if sonuc == "skipped" else "❌")
-        s.append(f"| {ad} | {isaret} {sonuc} |")
+        # iş yeşil bitse de alanı değişmediği için ağır adımları koşmadıysa tabloda görünür (yeşil ≠ ölçüldü)
+        atlandi = " · ⏭️ testler atlandı (alan değişmedi)" if (v.get("outputs") or {}).get("alan") == "0" else ""
+        s.append(f"| {ad} | {isaret} {sonuc}{atlandi} |")
         if sonuc in KIRMIZI:
             kirmizi.append(ad)
     s.append("")

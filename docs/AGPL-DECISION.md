@@ -32,7 +32,7 @@ kliniklere fiilen dağıtıldığı için bu teorik değil, **gerçekleşmiş** 
 talebi ürünün sahadan çekilmesine yol açabilir.
 
 Ayrıca asgari **atıf (NOTICE)** dosyası da yoktu — o eksik bu notla birlikte kapatıldı
-(`THIRD_PARTY_LICENSES.md`).
+(`docs/licenses/THIRD_PARTY_LICENSES.md`).
 
 ## 3. Kullanım haritası (nerede, ne kadar)
 
@@ -82,7 +82,7 @@ kapsamını düşürür (`_AI_MODUL_ENVANTERI`, `ai_router.py:3790`, `:3807`; ka
 
 ## 5. Yazılım tarafında şu an yapılanlar
 
-- `THIRD_PARTY_LICENSES.md` — atıf/NOTICE dosyası (paketle birlikte dağıtılmalı).
+- `docs/licenses/THIRD_PARTY_LICENSES.md` — atıf/NOTICE dosyası (paketle birlikte dağıtılmalı).
 - `tools/build/tests/test_license_surface.py` — **regresyon kapısı**: pakete YENİ bir kopyleft bağımlılık
   girerse test düşer. Bugünkü tek istisna (`ultralytics`) açıkça listelenmiştir; yani sorun
   "bilinen ve izlenen" hâle gelir, sessizce büyümez.

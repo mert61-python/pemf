@@ -6,6 +6,7 @@ etiketli istisna (rapora girmeyen satır) sayılmaz; kısmi dal AÇIK sayılır;
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 from pathlib import Path
 
@@ -105,6 +106,54 @@ def test_taban_adaylari_sirayla_denenir(depo, monkeypatch):
     assert fk.birlesme_tabani(None, depo) == _g(depo, "rev-parse", "taban").strip()
     monkeypatch.setattr(fk, "TABAN_ADAYLARI", ("yok-1",))
     assert fk.birlesme_tabani(None, depo) is None
+
+
+@pytest.fixture()
+def pushed(depo, monkeypatch):
+    """Dalın kendisine itme: ilk taban adayı uçla aynı."""
+    monkeypatch.setattr(fk, "TABAN_ADAYLARI", ("ana",))
+    return depo
+
+
+def _record(depo, sha):
+    d = depo / "tools" / "ci"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "ci_contract.json").write_text(json.dumps({"yayindaki_uc": {"sha": sha}}), encoding="utf-8")
+
+
+def test_CRITICAL_push_to_the_base_branch_measures_from_the_released_commit(pushed, capsys):
+    """`dalga-2` itmesinde taban = uç: "0 değişen satır · %100" yeşil görünüyordu."""
+    rap = _cobertura(pushed, {3: 1, 4: 0})
+    _record(pushed, _g(pushed, "rev-parse", "taban").strip())
+    assert fk.denetle(None, [str(rap)], [], pushed) == 1
+    o = capsys.readouterr().out
+    assert "paket/a.py: 4" in o and f"taban {_g(pushed, 'rev-parse', 'taban')[:8]}" in o
+
+
+@pytest.mark.parametrize("record", [None, "HEAD", "0" * 40], ids=["kayit-yok", "kayit-uc", "kayit-cozulmez"])
+def test_CRITICAL_same_tip_with_nothing_changed_is_red(pushed, capsys, record):
+    rap = _cobertura(pushed, {3: 1, 4: 1})
+    if record:
+        _record(pushed, record)
+    assert fk.denetle(None, [str(rap)], [], pushed) == 2
+    assert fk.denetle("ana", [str(rap)], [], pushed) == 2, "açıkça verilen taban uçla aynıysa da kör"
+    assert "0 değişen dosya" in capsys.readouterr().out
+
+
+def test_uncommitted_change_on_the_base_branch_is_measured_from_the_tip(pushed, capsys):
+    """Yerel ön denetim: dalın üstünde commit'siz değişiklik varsa taban uçtur (yayındaki commit değil)."""
+    _record(pushed, _g(pushed, "rev-parse", "taban").strip())
+    (pushed / "notlar.md").write_text("uc\n", encoding="utf-8")
+    assert fk.denetle(None, [str(_cobertura(pushed, {3: 1, 4: 0}))], [], pushed) == 0
+    assert "değişen ölçülen satır 0" in capsys.readouterr().out
+
+
+def test_CRITICAL_released_commit_record_is_real():
+    """Kayıt HEAD'in atası ve o commit'teki sürüm kayıttakiyle aynı; yayından sonra güncellenir (`ci_contract.json`)."""
+    kayit = json.loads((KOK / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))["yayindaki_uc"]
+    assert fk.yayindaki_uc() == kayit["sha"]
+    assert fk.birlesme_tabani(kayit["sha"]) == kayit["sha"], "kayıt HEAD'in atası değil"
+    assert json.loads(_g(KOK, "show", f"{kayit['sha']}:versions.json"))["backend"] == kayit["surum"]
 
 
 def test_silinen_dosya_ve_calisma_agaci_degisikligi(depo, capsys):

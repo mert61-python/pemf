@@ -6,16 +6,27 @@
 fikstüründe: o dosyanın testleri) KIRMIZI; süit sürer, backend işi 120 dk sınırında İPTAL olmaz. İleti kök neden kanıtıdır:
 TÜM iş parçacıklarının yığını · süreç / sistem belleği · torch iş parçacığı sayısı · süreç-geneli ağır-import kilidinin
 (`pemf_backend.ai.heavy_import._KILIT`, RLock — sahibi repr'de) ve Scratch tek-iş kilidinin durumu.
-⚠️ Asılan iş parçacığı öldürülemez (Python'da yok): daemon olarak kalır, işçi süreç kapanınca biter. Kapı:
-`tools/ci/tests/test_CY1a_real_model_time_limit.py`.
+⚠️ Asılan iş parçacığı öldürülemez (Python'da yok): `sure_sinirli` onu daemon olarak bırakır, işçi süreç kapanınca biter.
+
+GERÇEK MODEL İÇİN `taze_surecte` (2.4.5): CI'da CPN hesabı bazı koşularda uzun yaşayan işçide ~20 kat yavaşlıyordu (sürecin 7 GiB özel
+belleğinin 0,4'ü RAM'de) ve sınır aşılınca kalan iş parçacıkları aynı işçideki süre testlerinin çekirdeğini yiyordu. İş artık taze bir
+süreçte koşar; sınır aşılırsa süreç ÖLDÜRÜLÜR. Kapı: `tools/ci/tests/test_CY1a_real_model_time_limit.py`.
 """
 
 from __future__ import annotations
 
+import importlib.util
+import inspect
+import json
+import os
+import pickle
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import traceback
+from pathlib import Path
 
 import pytest
 
@@ -35,33 +46,74 @@ CPU_PENCERESI_SN = 2.0
 DONEN_ESIGI_SN = 0.2
 
 
-def _is_parcacigi_cpu(pencere: float = CPU_PENCERESI_SN) -> str:
+def _is_parcacigi_cpu(pencere: float = CPU_PENCERESI_SN, pid: int | None = None) -> str:
     """CH3 (istem 99 · S-CH2.2): asılı iş DÖNÜYOR mu (meşgul bekleme / sonsuz hesap — CPU artar) yoksa KİLİTLİ mi (artış 0)? Python
     yığını yerli iş parçacıklarını (OpenMP / oneDNN havuzu) göstermez; 47585323929'da parça asılma sürerken yavaşladı (dönme
     belirtisi) ama ölçülmedi. Süreçteki her OS iş parçacığının kullanıcı + çekirdek CPU süresi `pencere` arayla iki kez okunur."""
     try:
         import psutil
 
-        p = psutil.Process()
-        once = {t.id: t.user_time + t.system_time for t in p.threads()}
+        p = psutil.Process(pid)
+        once, hata = {t.id: t.user_time + t.system_time for t in p.threads()}, _sayfa_hatasi(p)
         time.sleep(pencere)
         sonra = {t.id: t.user_time + t.system_time for t in p.threads()}
         artis = sorted(((round(v - once.get(k, 0.0), 2), k) for k, v in sonra.items()), reverse=True)
         donen = [(k, d) for d, k in artis if d > DONEN_ESIGI_SN]
         return (
             f"iş parçacığı CPU ({pencere:g} sn pencere): {len(sonra)} OS iş parçacığı · dönen (> {DONEN_ESIGI_SN:g} sn) "
-            f"{len(donen)}: {donen[:8]} — dönen > 0 = meşgul bekleme / hesap, 0 = kilitlenme (bekleyen)"
+            f"{len(donen)}: {donen[:8]} — dönen > 0 = meşgul bekleme / hesap, 0 = kilitlenme (bekleyen)\n"
+            f"sayfa hatası: toplam {_sayfa_hatasi(p)} · pencerede {_sayfa_hatasi(p) - hata} — yüksekse süre belleği geri okumaya gidiyor"
         )
     except Exception as e:  # noqa: BLE001 — tanı yardımcı; yokluğu iletiye yazılır
         return f"iş parçacığı CPU: ölçülemedi ({type(e).__name__})"
 
 
-def _tani() -> str:
+def _sayfa_hatasi(surec) -> int:
+    return getattr(surec.memory_info(), "num_page_faults", 0)  # Windows'a özgü sayaç
+
+
+def _islemci() -> str:
+    """Koşucunun işlemcisi: yavaş koşular tek bir işlemci türünde mi toplanıyor, günlükten okunur."""
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+            return f"işlemci: {winreg.QueryValueEx(k, 'ProcessorNameString')[0].strip()} · {os.cpu_count()} mantıksal çekirdek"
+    except (ImportError, OSError) as e:
+        return f"işlemci: okunamadı ({type(e).__name__})"
+
+
+def _calisma_kumesi_siniri(pid: int | None = None) -> str:
+    """Windows'un sürece koyduğu çalışma kümesi (RAM payı) sınırı; "kesin" üst sınır varsa boş bellek dururken sayfalama olur."""
+    try:
+        import ctypes
+        from ctypes import wintypes as wt
+
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.restype, k.OpenProcess.argtypes = wt.HANDLE, [wt.DWORD, wt.BOOL, wt.DWORD]
+        k.CloseHandle.argtypes = [wt.HANDLE]
+        boy = ctypes.POINTER(ctypes.c_size_t)
+        k.GetProcessWorkingSetSizeEx.argtypes = [wt.HANDLE, boy, boy, ctypes.POINTER(wt.DWORD)]
+        en_az, en_cok, bayrak = ctypes.c_size_t(), ctypes.c_size_t(), wt.DWORD()
+        tutamac = k.OpenProcess(0x1000, False, pid or os.getpid())  # PROCESS_QUERY_LIMITED_INFORMATION
+        tamam = k.GetProcessWorkingSetSizeEx(tutamac, en_az, en_cok, bayrak)
+        hata = ctypes.get_last_error()
+        k.CloseHandle(tutamac)
+        if not tamam:
+            raise ctypes.WinError(hata)
+        kesin = "KESİN" if bayrak.value & 4 else "esnek"  # QUOTA_LIMITS_HARDWS_MAX_ENABLE
+        return f"çalışma kümesi sınırı: en az {en_az.value / 2**20:.1f} MiB · en çok {en_cok.value / 2**20:.1f} MiB ({kesin})"
+    except (ImportError, AttributeError, OSError) as e:
+        return f"çalışma kümesi sınırı: okunamadı ({type(e).__name__}: {e})"
+
+
+def _surec_olcumu(pid: int | None = None) -> list[str]:
+    """Süreç / sistem belleği, işlemci, çalışma kümesi sınırı, iş parçacığı CPU'su ve sayfa hatası (kendisi ya da `pid`)."""
     satirlar = []
     try:
         import psutil
 
-        b = psutil.Process().memory_info()
+        b = psutil.Process(pid).memory_info()
         s = psutil.virtual_memory()
         satirlar.append(
             f"bellek: süreç rss {b.rss / 2**30:.2f} GiB · özel {getattr(b, 'private', 0) / 2**30:.2f} GiB · sistem boş "
@@ -69,7 +121,11 @@ def _tani() -> str:
         )
     except Exception as e:  # noqa: BLE001 — tanı yardımcı; yokluğu iletiye yazılır
         satirlar.append(f"bellek: ölçülemedi ({type(e).__name__})")
-    satirlar.append(_is_parcacigi_cpu())
+    return [*satirlar, _islemci(), _calisma_kumesi_siniri(pid), _is_parcacigi_cpu(pid=pid)]
+
+
+def _tani() -> str:
+    satirlar = _surec_olcumu()
     torch = sys.modules.get("torch")
     if torch is not None:
         try:
@@ -86,6 +142,11 @@ def _tani() -> str:
     if ipd is not None:
         satirlar.append(f"scratch _KILIT kilitli: {ipd._KILIT.locked()} · önbellek: {sorted(ipd._PREDICTOR_CACHE)}")
     return "\n".join(satirlar)
+
+
+#: Düzeneğin ön koşulu ("aparat: …") için bekleme sınırı. Ürünün süresini ölçmez: koşul sağlanınca bekleme hemen biter, sınır yalnız
+#: gerçek takılma içindir. Dolu makinede 3 sn yetmedi (30-12). Kapı: `tools/ci/tests/test_rig_waits_tolerate_busy_machine.py`.
+DUZENEK_SN = 15.0
 
 
 def sure_sinirli(is_, *, sinir_sn: float, ad: str):
@@ -111,3 +172,121 @@ def sure_sinirli(is_, *, sinir_sn: float, ad: str):
     if "hata" in sonuc:
         raise sonuc["hata"]
     return sonuc["deger"]
+
+
+#: `taze_surecte`: sınırın üstüne, sürecin açılışı (torch içe aktarımı) + tanı dökümü için tanınan süre
+ACILIS_PAYI_SN = 180.0
+_IS_MODULU = "taze_surec_isi"
+
+
+def taze_surecte(is_, *, sinir_sn: float, ad: str, acilis_payi_sn: float = ACILIS_PAYI_SN):
+    """`is_()`i TAZE bir süreçte, `sure_sinirli` altında koşar → dönüşü; istisnası (atlama dahil) aynen yükselir. Süre dolarsa süreç
+    öldürülür: geride işlemci harcayan iş parçacığı kalmaz. `is_` modül düzeyinde bir işlev, dönüşü `pickle`lanır olmalı. Koşu kapsam
+    ölçüyorsa alt süreç de ölçer; verisi ana verinin yanına yazılır, pytest-cov onu işçilerin verisiyle birlikte birleştirir."""
+    assert is_.__qualname__ == is_.__name__, f"{is_.__qualname__}: taze süreçte yalnız modül düzeyi işlev koşar"
+    with tempfile.TemporaryDirectory(prefix="pemf_taze_surec_", ignore_cleanup_errors=True) as d:
+        gorev, sonuc, gunluk = (Path(d) / a for a in ("gorev.json", "sonuc.pickle", "gunluk.txt"))
+        gorev.write_text(
+            json.dumps(
+                {
+                    "yol": sys.path,
+                    "dosya": inspect.getfile(is_),
+                    "islev": is_.__name__,
+                    "sinir_sn": sinir_sn,
+                    "ad": ad,
+                    "sonuc": str(sonuc),
+                    "kapsam": _kapsam_ayari(),
+                }
+            ),
+            encoding="utf-8",
+        )
+        with gunluk.open("wb") as cikis:
+            surec = subprocess.Popen(
+                [sys.executable, "-X", "utf8", __file__, str(gorev)],
+                stdin=subprocess.DEVNULL,
+                stdout=cikis,
+                stderr=subprocess.STDOUT,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            olcum = None
+            try:
+                surec.wait(sinir_sn + acilis_payi_sn)
+            except subprocess.TimeoutExpired:
+                olcum = "\n".join(_surec_olcumu(surec.pid))
+            finally:
+                surec.kill()
+                surec.wait()
+        if sonuc.is_file():
+            tur, deger = pickle.loads(sonuc.read_bytes())
+            if tur == "dustu":
+                pytest.fail(deger, pytrace=False)
+            if tur == "atla":
+                pytest.skip(deger)
+            if tur == "hata":
+                raise deger
+            return deger
+        son = gunluk.read_text(encoding="utf-8", errors="replace")[-3000:]
+    neden = (
+        f"ZAMAN SINIRI AŞILDI — {ad}: süreç {sinir_sn + acilis_payi_sn:g} sn'de yanıt vermedi, öldürüldü.\n{olcum}"
+        if olcum is not None
+        else f"{ad}: taze süreç sonuç yazmadan kapandı (çıkış kodu {surec.returncode})"
+    )
+    pytest.fail(f"{neden}\n\nSÜRECİN ÇIKTISI (sonu):\n{son}", pytrace=False)
+
+
+def _kapsam_ayari() -> dict | None:
+    """Bu koşunun kapsam ölçümünün ayarı (ölçmüyorsa None): alt süreç aynı dosyaları ölçer, verisini ana verinin yanına yazar."""
+    olcer = getattr(sys.modules.get("coverage"), "Coverage", None)
+    olcer = olcer.current() if olcer is not None else None
+    if olcer is None:
+        return None
+    ayar = {ad: olcer.get_option(f"run:{ad}") for ad in ("branch", "source", "include", "omit")}
+    return {**ayar, "data_file": os.path.abspath(olcer.get_option("run:data_file"))}
+
+
+def _tasinir(hata: BaseException) -> BaseException:
+    """İstisna ana sürece taşınır; `pickle`lanamıyorsa türü ve iletisi taşınır. Alt süreçteki yığın notuna eklenir."""
+    hata.add_note("taze süreçteki yığın:\n" + "".join(traceback.format_exception(hata)))
+    try:
+        pickle.loads(pickle.dumps(hata))
+        tasinir = type(hata).__module__ != _IS_MODULU  # işin kendi dosyasındaki tür ana süreçte bu adla yok
+    except Exception:  # noqa: BLE001 — taşınamayan istisna türü ne olursa olsun iletisi kaybolmasın
+        tasinir = False
+    if tasinir:
+        return hata
+    return RuntimeError(f"{type(hata).__name__}: {hata}\n{hata.__notes__[-1]}")
+
+
+def _alt_surec(gorev: dict) -> None:
+    sys.path[:] = gorev["yol"]
+    olcer = None
+    if gorev["kapsam"]:
+        import coverage
+
+        olcer = coverage.Coverage(config_file=False, data_suffix=True, **gorev["kapsam"])
+        olcer.start()
+    try:
+        tanim = importlib.util.spec_from_file_location(_IS_MODULU, gorev["dosya"])
+        modul = importlib.util.module_from_spec(tanim)
+        sys.modules[_IS_MODULU] = modul
+        tanim.loader.exec_module(modul)
+        sonuc = ("deger", sure_sinirli(getattr(modul, gorev["islev"]), sinir_sn=gorev["sinir_sn"], ad=gorev["ad"]))
+    except (
+        pytest.fail.Exception,
+        pytest.skip.Exception,
+    ) as e:  # pytest'in sonuç türleri `pickle`lanamaz: ileti taşınır
+        sonuc = ("atla" if isinstance(e, pytest.skip.Exception) else "dustu", str(e))
+    except BaseException as e:  # noqa: BLE001 — ana sürece taşınır
+        sonuc = ("hata", _tasinir(e))
+    if olcer is not None:
+        olcer.stop()
+        olcer.save()
+    gecici = Path(gorev["sonuc"] + ".yarim")
+    gecici.write_bytes(pickle.dumps(sonuc))
+    gecici.replace(gorev["sonuc"])
+    sys.stdout.flush()
+    os._exit(0)  # sınır aşıldıysa iş parçacığı hâlâ hesapta: yorumlayıcının kapanışı beklenmez
+
+
+if __name__ == "__main__":
+    _alt_surec(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""D3.41 + D3.44 (B-9.11 · B-9.15 · B-10.64 · B-10.65) — kurtarma kilidi sevk edilen paketle, requirements.txt ile ve derleme yorumlayıcısıyla
+"""D3.41 + D3.44 (B-9.11 · B-9.15 · B-10.64 · B-10.65) — kurtarma kilidi sevk edilen paketle, tools/python/pins/requirements.txt ile ve derleme yorumlayıcısıyla
 AYNI; derleme betiği farkta DURUR. Tek kaynak `tools/ci/lock_check.py`.
 
 ÖLÇÜLEN (10-25): 1.9.51 `_internal`ındaki 100 dağıtımın 12'si kilitte YOK (albumentations, scikit-image, pytorch-lightning, torchmetrics,

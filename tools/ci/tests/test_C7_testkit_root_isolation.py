@@ -43,6 +43,7 @@ YOL_IZNI = {
     "backend/server/tests/test_GA_B4_example_module_ok.py": "örnek modülün sahte kartı ürün / test yolunda DEĞİL; yükleme süresince eklenip geri alınır",
     "tools/testkit/src/pemf_testkit/exe_black_box_child.py": "betik olarak doğrudan koşan çocuk süreç — pytest'in `pythonpath`i orada yok",
     "tools/testkit/src/pemf_testkit/preface_run.py": "ölçtüğü şey betiğin KENDİ yol kurulumu — daraltılmış yolla koşup eski değeri geri koyar",
+    "tools/testkit/src/pemf_testkit/time_limit.py": "`taze_surecte`in çocuk süreci: ana sürecin yolunu aynen alır — pytest'in `pythonpath`i orada yok",
 }
 #: Kendi klasörünün dışına derinlikle çıkabilen dosyalar: çıktıkları dizin kendileriyle BİRLİKTE taşınır.
 DERINLIK_IZNI = {

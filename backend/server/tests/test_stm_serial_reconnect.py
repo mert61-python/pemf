@@ -418,7 +418,7 @@ def test_KRITIK_kaybolan_port_KOPUK_sayilir(monkeypatch):
 
     ⚠️⚠️ NUMARALANDIRMA **ENJEKTE EDİLİR** — ORTAMA GÜVENİLMEZ (2026-09-11, CI iki kez kırmızı):
     1. tur: test GERÇEK `comports()`a dayanıyordu. CI koşucusunda **pyserial YOK**
-       (`requirements-test.txt` onu içermiyor) → `port_hala_var` fail-open ile `True` döndü
+       (`tools/python/pins/requirements-test.txt` onu içermiyor) → `port_hala_var` fail-open ile `True` döndü
        → "var olmayan port False döner" iddiası kırıldı.
     2. tur: "düzeltme" olarak `from serial.tools import list_ports` yazdım — bu sefer
        **testin kendisi** `ModuleNotFoundError: No module named 'serial'` ile düştü.

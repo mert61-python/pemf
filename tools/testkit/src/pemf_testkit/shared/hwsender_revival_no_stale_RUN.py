@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
 
@@ -202,7 +204,7 @@ def _aparat(kok: Path, *, olay: bool = False, gecikme: float = 0.0, seans: bool 
 def _surulen_bobin(hc, d, coil_id: int = 1) -> None:
     once = len(d.yazilan)
     assert hc.update_coil(coil_id, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan[once:]), 3.0), "aparat: RUN yazilmadi"
+    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan[once:]), DUZENEK_SN), "aparat: RUN yazilmadi"
 
 
 def _gondericiyi_oldur(core) -> None:
@@ -220,7 +222,7 @@ def _gondericiyi_oldur(core) -> None:
 
     q.get = _olumcul_get
     t = core._hw_sender_thread
-    assert _bekle(lambda: not t.is_alive(), 3.0), "aparat: gonderici olmedi"
+    assert _bekle(lambda: not t.is_alive(), DUZENEK_SN), "aparat: gonderici olmedi"
 
 
 def _durdurma_zamanini_kaydet(hc, d) -> None:

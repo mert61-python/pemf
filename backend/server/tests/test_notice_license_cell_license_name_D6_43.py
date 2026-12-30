@@ -2,7 +2,7 @@
 """D6.43 (B-11.15 · B-11.17 · Ö.4-Y4) — NOTICE lisans hücresi bir LİSANS ADIDIR; AGPL karar notunun modül sayısı koddan ölçülür.
 
 ÖLÇÜLEN DURUM (HEAD ebf1c3fe, 2026-10-28 — guii `assets/release/base-deps.zip` YALNIZ OKUNARAK, 100 METADATA):
-  · `THIRD_PARTY_LICENSES.md` Python tablosunda 7 hücre lisans adı değildi: cycler "Copyright (c) 2015, matplotlib project",
+  · `docs/licenses/THIRD_PARTY_LICENSES.md` Python tablosunda 7 hücre lisans adı değildi: cycler "Copyright (c) 2015, matplotlib project",
     kiwisolver "=========================", matplotlib "License agreement for …", numpy / scipy "Copyright (c) …",
     python-dateutil "Dual License", scikit-image "Files: *". İki kök neden (`tools/release/license_inventory.py` `metadata_lisansi`):
     (1) `License:` alanının İLK SATIRI sınıflandırıcıdan ÖNCE geliyordu; (2) başlık yalnız ilk 80 satırda taranıyordu — lisans
@@ -121,7 +121,7 @@ def test_KRITIK_kopyleft_kapisi_UZUN_lisans_metninin_ARDINI_gorur():
 
 
 def test_KRITIK_THIRD_PARTY_python_tablosu_hucreleri_LISANS_ADI():
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     bas = metin.index("## Dağıtılan pakette tespit edilen bileşenler")
     son = metin.index("### Arayüz, site, DEMA ve launcher (npm)")
     satirlar = [s for s in metin[bas:son].splitlines() if re.match(r"^\|\s*`", s)]

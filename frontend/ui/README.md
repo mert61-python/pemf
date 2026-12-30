@@ -44,7 +44,7 @@ npm run android / ios       # cihaz/emülatör
 npm test / lint / typecheck # jest · eslint · tsc
 ```
 
-## Build & yayın (özet — tam reçete [`../../BUILD.md`](../../BUILD.md))
+## Build & yayın (özet — tam reçete [`../../docs/BUILD.md`](../../docs/BUILD.md))
 
 | Çıktı | Nasıl | Sonuç |
 |---|---|---|
@@ -60,4 +60,4 @@ npm test / lint / typecheck # jest · eslint · tsc
 - **Web değişikliği** yalnız burada export edilir; `npm run export:web` yeniden koşmadıkça backend eski `frontend/ui/dist`'i sunar.
 
 ---
-İlgili: [proje geneli](../../README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../BUILD.md)
+İlgili: [proje geneli](../../README.md) · [mimari](../../docs/ARCHITECTURE.md) · [build rehberi](../../docs/BUILD.md)

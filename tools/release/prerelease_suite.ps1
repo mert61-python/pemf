@@ -94,7 +94,7 @@ if ($PSBoundParameters.ContainsKey('PytestOnek')) {
   } catch { $xdistSurum = '' }
   $xdistSurum = $xdistSurum.Trim()
   if (-not $xdistSurum) {
-    Write-Host "[YAYIN-ONCESI] UYARI: pytest-xdist kurulu degil - suit SERI kosuyor (yavas; yayin DURMAZ). Kurulum: requirements-test.txt (Y312)."
+    Write-Host "[YAYIN-ONCESI] UYARI: pytest-xdist kurulu degil - suit SERI kosuyor (yavas; yayin DURMAZ). Kurulum: tools/python/pins/requirements-test.txt (Y312)."
   } else {
     $cekirdek = 0
     try { $cekirdek = [int]((Get-CimInstance Win32_Processor -ErrorAction Stop | Measure-Object -Property NumberOfCores -Sum).Sum) } catch { $cekirdek = 0 }

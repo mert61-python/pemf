@@ -93,7 +93,7 @@ IZIN: dict[str, tuple[int | None, str]] = {
     ),
     'frontend/web/tests/test_site_appearance_WS1.py': (
         1,
-        "PAKET: fontTools requirements-test.txt'te bildirili DEĞİL (yalnız derleme kilidinde, matplotlib üzerinden) — CI'ın hafif ortamında yok; yayın makinesindeki süit koşar",
+        "PAKET: fontTools tools/python/pins/requirements-test.txt'te bildirili DEĞİL (yalnız derleme kilidinde, matplotlib üzerinden) — CI'ın hafif ortamında yok; yayın makinesindeki süit koşar",
     ),
     'tools/build/tests/test_D3_41_recovery_lock_same_as_ship_tree.py': (
         1,
@@ -106,6 +106,10 @@ IZIN: dict[str, tuple[int | None, str]] = {
     'tools/ci/tests/test_cross_skip_and_package_fails_if_required_D5.py': (
         1,
         "TASARIM: KARŞIT kol — düz `pytest.importorskip`in ZORUNLU=1'de de ATLADIĞINI ölçer (ölçücünün ayırt ettiği kanıt); istisna `_yakala` içinde yakalanır, test atlanmaz",
+    ),
+    'tools/testkit/src/pemf_testkit/time_limit.py': (
+        1,
+        "TASARIM: `taze_surecte` çocuk süreçte VERİLMİŞ atlama kararını ana sürece taşır; çocuk aynı ortamı devralır → ZORUNLU kipte `capraz.atla` orada DÜŞER ve buraya hata olarak gelir",
     ),
     'tools/i18n/tests/test_i18n_launcher_infra.py': (
         1,

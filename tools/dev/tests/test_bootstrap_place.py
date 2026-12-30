@@ -40,7 +40,7 @@ KOK = kok()
 BETIK_ADI = "bootstrap.ps1"
 
 #: Betiğin ÇALIŞTIRILMA yolunu veren kullanım kılavuzları. Bayat yol = insan yanlış komut yazar.
-KOSUM_BELGELERI = ("BUILD.md", "docs/CLEAN-MACHINE.md")
+KOSUM_BELGELERI = ("docs/BUILD.md", "docs/CLEAN-MACHINE.md")
 
 CALISAN_UZANTILAR = {".sh", ".ps1", ".psm1", ".py", ".yml", ".yaml", ".spec", ".bat", ".cmd"}
 

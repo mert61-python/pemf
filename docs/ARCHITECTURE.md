@@ -5,39 +5,40 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 ## Bileşen diyagramı
 
 ```
-                                 ┌─────────────────────────────────────────────┐
-   İNTERNET                      │   KLİNİK PC (LattePanda, Windows — bkz. not ¹) │
- ┌──────────┐   named/quick      │                                               │
- │ Mobil    │   Cloudflare       │   ┌───────────────────────────────────────┐   │
- │ (Expo    │◄──────tünel───────►│   │  PEMF_Backend.exe (frozen, bkz. not ¹)│   │
- │  RN/web) │   https/wss        │   │  FastAPI + uvicorn  :8000              │   │
- └────┬─────┘                    │   │  backend_service.py (tek giriş)        │   │
-      │ LAN (aynı WiFi)          │   │   ├─ backend/server/src/pemf_backend/api/api_server.py (REST+WS)   │   │
-      │ http/ws :8000            │   │   │   ├─ ai_router / history / settings │   │
-      ├─────────────────────────►│   │   │   ├─ update_router / patient_router │   │
-      │                          │   │   │   └─ /metrics /ws /api/*            │   │
-      │ mDNS keşif               │   │   ├─ backend/server/src/pemf_backend/device/hardware_controller   │   │
-      │                          │   │   ├─ headless_core (STM seri sürücü)   │   │
- ┌────▼─────┐                    │   │   └─ event_bus (pub/sub)               │   │
- │ Supabase │◄──anon RPC────────►│   └──────┬──────────────┬─────────────────┘   │
- │ devices/ │   (offline-first)  │          │ USB seri     │ MQTT :1883          │
- │ patients │   RLS + SECURITY   │     ┌────▼─────┐   ┌────▼──────┐              │
- │ (RPC-only)│   DEFINER          │     │ STM32    │   │ Mosquitto │              │
- └──────────┘                    │     │ bobin1-7 │   │ (yerel)   │              │
-                                 │     └──────────┘   └────┬──────┘              │
-   GitHub Releases               │                         │ WiFi hotspot        │
- ┌──────────────┐  OTA           │                    ┌────▼──────┐              │
- │ pemf-update  │◄──latest.json──│                    │ ESP8266   │              │
- │ exe/mobil    │   SHA256+auth  │                    │ slot 8 YOK│              │
- └──────────────┘                │                    └───────────┘              │
+                                 ┌───────────────────────────────────────────────┐
+   İNTERNET                      │   KLİNİK PC (LattePanda, Windows — bkz. not ¹)│
+ ┌──────────┐   named/quick      │   ┌───────────────────────────────────────┐   │
+ │ Mobil    │   Cloudflare       │   │  PEMF Vet Client (başlatıcı, Rust)    │   │
+ │ (Expo    │◄──────tünel───┐    │   │  indirir · kurar · günceller · açar   │   │
+ │  RN/web) │   https/wss   │    │   └──────────────────┬────────────────────┘   │
+ └────┬─────┘               │    │   ┌──────────────────▼────────────────────┐   │
+      │ LAN (aynı WiFi)     └────┼──►│  PEMF_Backend.exe (frozen, bkz. not ¹)│   │
+      │ http/ws :8000            │   │  FastAPI + uvicorn  :8000             │   │
+      ├─────────────────────────►│   │  backend_service.py (tek giriş)       │   │
+      │ eşleştirme anahtarı ister│   │   ├─ api/api_server.py (REST + WS)    │   │
+      │                          │   │   │   ├─ ai · patient · session       │   │
+      │ mDNS keşif               │   │   │   └─ history · settings · update  │   │
+ ┌────▼─────┐                    │   │   ├─ device/hardware_controller       │   │
+ │ Supabase │◄──anon RPC────────►│   │   ├─ headless_core (STM seri sürücü)  │   │
+ │ devices  │   (offline-first)  │   │   └─ event_bus (pub/sub)              │   │
+ │ hesap /  │   RLS + SECURITY   │   └──────┬──────────────┬─────────────────┘   │
+ │ abonelik │   DEFINER          │          │ USB seri     │ MQTT :1883 (UYKUDA) │
+ └──────────┘                    │     ┌────▼─────┐   ┌────▼──────┐              │
+                                 │     │ STM32    │   │ Mosquitto │              │
+   GitHub Releases               │     │ bobin1-7 │   │ (yerel)   │              │
+ ┌──────────────┐ sürüm bildirimi│     └──────────┘   └────┬──────┘              │
+ │ pemf-update  │◄──(manifest)───│                         │ WiFi hotspot        │
+ │ program /    │   SHA256 +     │                    ┌────▼──────┐              │
+ │ model / APK  │   host pini    │                    │ ESP8266   │              │
+ └──────────────┘                │                    │ slot 8 YOK│              │
+                                 │                    └───────────┘              │
                                  └───────────────────────────────────────────────┘
 ```
 
-> ¹ **İki kurulum yolu var ve ikisi AYNI DEĞİL** — diyagram tek yolu anlatıyordu:
+> ¹ **İki kurulum yolu var ve ikisi AYNI DEĞİL** — diyagram (b)'yi gösterir:
 > - **(a) Installer yolu** (`tools/build/PEMF_Backend_Setup.iss` → `backend/server/scripts/setup_services.ps1`):
 >   `PemfBackend` adlı **NSSM servisi**, `LocalSystem` hesabıyla.
-> - **(b) Launcher yolu — SAHADAKİ KURULUM** (ölçüldü 2026-09-13, `docs/LAUNCHER_SPEC.md`
->   "Açık sorular"): launcher `PEMF_Backend.exe`yi **doğrudan spawn eder**, servis kaydı
+> - **(b) Launcher yolu — SAHADAKİ KURULUM** (`docs/LAUNCHER_SPEC.md`): launcher `PEMF_Backend.exe`yi **doğrudan spawn eder**, servis kaydı
 >   **YOK** (`Get-Service *PEMF*` ve `Win32_Service` boş döner); per-user
 >   `%LOCALAPPDATA%\PEMF Vet Client`. `nssm stop PemfBackend` bu makinede boş döner.
 >   ⚠️ Bu yolda backend `infra/deploy/device.env`i kendi okumaz; ortam değişkenlerini launcher
@@ -49,26 +50,26 @@ Bileşen etkileşimi, veri akışı ve güven sınırları. Kod referansları `g
 > **cihazı YOK, yol uykuda**. Kapı: `backend/server/tests/test_coil_topology.py`.
 
 > ⚠️ **MQTT/ESP yolu VARSAYILAN OLARAK UYKUDA** — `PEMF_ESP_ENABLED=0`
-> (`live_state.py:144`). Bu hâlde MQTT dinleyicisi **hiç başlamaz** ("MQTT dinleyicisi
-> ATLANDI — ESP alt sistemi kapalı", `api_server.py:1242`). Yukarıdaki diyagramın ve
+> (`device/live_state.py::esp_etkin`). Bu hâlde MQTT dinleyicisi **hiç başlamaz** ("MQTT dinleyicisi
+> ATLANDI — ESP alt sistemi kapalı", `api_server.py`). Yukarıdaki diyagramın ve
 > aşağıdaki tablonun ESP/MQTT satırları yalnız `PEMF_ESP_ENABLED=1` ile geçerlidir.
 
 ## Veri akışı (özet)
 
 | Akış | Yol | Koruma |
 |---|---|---|
-| Canlı telemetri | ESP→MQTT *(UYKUDA)* / STM→seri → api_server `_live_state` → **WebSocket** → mobil | LAN-muaf / uzak-token |
+| Canlı telemetri | ESP→MQTT *(UYKUDA)* / STM→seri → api_server `_live_state` → **WebSocket** → mobil | cihazın kendi ekranı serbest · klinik ağı ve tünel anahtarla |
 | Bobin komutu | mobil → `/api/coil` → STM (`hardware_controller`) veya ESP (`_mqtt_publish` — *UYKUDA*) | süre-watchdog auto-stop |
 | Hasta/seans | mobil → `/api/patients` `/api/session` → **SQLCipher** DB (local) | at-rest şifreli (launcher `PEMF_ENCRYPT_AT_REST=1` geçirir) · PII maskeleme VARSAYILAN KAPALI (`PEMF_MASK_HISTORY_PII=1` ile opt-in; süreye bağlı saklama maskelemesi yalnız operatör onayıyla — A-09) |
-| Uzaktan erişim | mobil ↔ Cloudflare tünel ↔ backend; adres Supabase `devices`'ta | token + RLS + RPC-only |
+| Uzaktan erişim | mobil ↔ Cloudflare tünel ↔ backend; adres Supabase `devices`'ta | anahtar + RLS + RPC-only |
 | AI teşhis | mobil (foto/ses/CSV) → `/api/ai/*` → gömülü ONNX modelleri (offline) + torch CPN (scratch; opsiyonel GPU mikroservis :8100) | — |
-| OTA/rollback | backend → `pemf-update/latest.json` → indir+SHA256+Authenticode → sessiz kur | fail-closed (aktif tedavi) |
+| Program güncellemesi | başlatıcı → `pemf-update` manifesti → kullanıcı onayı (Y253) → indir + SHA256 → bobinler durur, katman takas edilir, yeniden başlar (`launcher/core/src/{flow,update_approval}.rs`); eski Inno yolunda backend → `exe/latest.json` → SHA256 + Authenticode (`update/update_manager.py`) | seans sürerken bekler · takas yarım kalırsa geri alınır |
 
 ## Güven sınırları
 
-1. **LAN (güvenilir sayılır — A-01)** — aynı WiFi; sıradan uçlar auth-muaf, cleartext http kabul. ⚠️ Risk kaydı: klinik Wi-Fi'ına giren her cihaz `/api/auth/token` ile cihaz token'ı alabilir. İSTİSNA — ayrıcalıklı sınıf (`security/auth.is_privileged_request`: dışa/içe aktarma, AI log silme, destek paketi, saklama ayarı, denetim izi …) LAN'da da loopback YA DA geçerli token ister; kliniğin tamamını silme (`/api/patients/delete_all`) YALNIZ cihazın kendisinden (loopback; token da yetmez — A-03). Hasta CRUD'un `PEMF_REQUIRE_PATIENT_AUTH` kapısı varsayılan KAPALI.
-2. **Tünel/uzak (güvensiz)** — internet; **token ZORUNLU** (fail-closed), https/wss, rate-limit.
-3. **Bulut (Supabase)** — yalnız cihaz-registry + (opsiyonel) şifreli PII; **anon tablo erişimi YOK** (RLS + SECURITY DEFINER RPC).
+1. **LAN (klinik ağı — A-01, LE1)** — cleartext http; aynı WiFi'de olmak yetki VERMEZ (`security/auth.lan_istegi_mi`, 2.4.0'dan beri). Cihaz anahtarını yalnız eşleştirmeyle alır: `/api/auth/exchange`, cihaz ekranındaki kod (`/api/auth/token` yalnız cihazın kendi ekranına yanıt verir, LAN'dan 403). Anahtarsız KALANLAR: durdurma (`/api/hardware/emergency_stop`, `/api/session/stop`, `/api/ai/pro/stop`, `/api/ai/pro/hazirlik/durdur`; `/api/hardware/command` yalnız durdurma gövdesiyle) · sağlık, keşif, eşleştirme · AI ANALİZ uçları (`/api/ai/{vision,disease,rna,sound}`; bobin sürmez) · arayüzün statik dosyaları. Ayrıcalıklı sınıf (`security/auth.is_privileged_request`: dışa / içe aktarma, AI log silme, destek paketi, saklama ayarı, denetim izi …) loopback YA DA geçerli anahtar ister; kliniğin tamamını silme (`/api/patients/delete_all`) YALNIZ cihazın kendisinden (anahtar da yetmez — A-03). Hasta uçlarında EK operatör jetonu kapısı (`PEMF_REQUIRE_PATIENT_AUTH`) varsayılan KAPALI.
+2. **Tünel/uzak (güvensiz)** — internet; **anahtar ZORUNLU** (fail-closed; yalnız yukarıdaki anahtarsız liste açık), https/wss, rate-limit.
+3. **Bulut (Supabase)** — cihaz kaydı (uzak adres, sürüm) + hesap / abonelik / jeton; hasta ve seans eşitlemesi VARSAYILAN KAPALI (`PEMF_CLOUD_PATIENT_SYNC=0`), bulut yedeği YOK; **anon tablo erişimi YOK** (RLS + SECURITY DEFINER RPC).
 4. **At-rest** — hasta/tedavi DB SQLCipher; sır dosyaları DPAPI + NTFS ACL.
 
 ## Kritik güvenlik mekanizmaları

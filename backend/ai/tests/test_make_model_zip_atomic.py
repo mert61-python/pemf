@@ -8,7 +8,7 @@
 olursa `zipfile`ın `__exit__`i merkezi dizini YAZDIĞI için diskte **"GEÇERLİ ama EKSİK"** bir
 `home.zip` kalıyordu (ölçüldü: 3 girdi yerine 1, `testzip()` yine `None`). `tools/release/make_manifest.py`
 `home.zip` için bütünlük kontrolü YAPMAZ; sha'yı MÜHÜRLER ve EXIT=0 verir. Sonrası iki yoldan biri:
-sha değiştiği için URL yeni etikete taşınır ama BUILD.md yükleme listesinde `home.zip` YOK →
+sha değiştiği için URL yeni etikete taşınır ama docs/BUILD.md yükleme listesinde `home.zip` YOK →
 "Ev Sahibi" profilinde **404**; ya da yüklenirse sha UYUŞUR → launcher eksik paketi kabul eder →
 modeller sessizce eksik.
 
@@ -235,7 +235,7 @@ def test_KRITIK_cikti_dizini_PEMF_PKG_OUT_ile_yonlendirilebilir(tmp_path):
 
 
 def test_KARSIT_KANIT_PEMF_PKG_OUT_YOKSA_varsayilan_AYNI_kalir(tmp_path):
-    """⚠️ Varsayılan DEĞİŞMEMELİ: BUILD.md yayın akışı ve `make_manifest --dir` buna bağlı.
+    """⚠️ Varsayılan DEĞİŞMEMELİ: docs/BUILD.md yayın akışı ve `make_manifest --dir` buna bağlı.
 
     Ayrıca import'un YAN ETKİSİZLİĞİ ölçülür: `make_base_zip`in modül-seviyesi `makedirs`ini körü
     körüne kopyalayan bir yama, `test_core_model_resolve.py`nin düz import'unda GERÇEK dizini

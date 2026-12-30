@@ -10,7 +10,7 @@ arastirma veri kumelerini PUBLIC olarak yeniden dagitiyor:
     downloader.py  -> PhysioZoo, Zenodo "Paws in Pain", MIT-BIH, AliveCor
 
 Olculdu: dizinde LICENSE/README/CITATION dosyasi YOK (0 adet) ve
-`THIRD_PARTY_LICENSES.md` veri kumesi atfini HIC icermiyor — o dosya yalniz Python
+`docs/licenses/THIRD_PARTY_LICENSES.md` veri kumesi atfini HIC icermiyor — o dosya yalniz Python
 paketlerini kapsiyor.
 
 ⚠️ KENDI DENETIM BULGUMU DUZELTIYORUM. `REPO-AUDIT-2026-09-15.md` §3.3'te bu dizini
@@ -27,7 +27,7 @@ bosluğunun VERI karsiligidir.
 
 SOZLESME
   · Veri dizininde kaynagi ve yukumlulugu ACIKLAYAN bir README bulunur.
-  · `THIRD_PARTY_LICENSES.md` veri kumelerini de listeler (paketler yetmez).
+  · `docs/licenses/THIRD_PARTY_LICENSES.md` veri kumelerini de listeler (paketler yetmez).
   · ⚠️ Atif bolumu URETECIN yazdigi bolumun ONUNDE durur; aksi halde
     `tools/release/license_inventory.py` bir sonraki kosuda onu SILER.
 """
@@ -38,7 +38,7 @@ from pemf_testkit import kok
 
 KOK = kok()
 _VERI = KOK / "training_archive" / "ai_data" / "real_clinical_data"
-_NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
+_NOTICE = KOK / "docs/licenses/THIRD_PARTY_LICENSES.md"
 _URETEC_BASLIGI = "## Dağıtılan pakette tespit edilen bileşenler"
 
 #: Depoda yeniden dagitildigi OLCULEN veri kumeleri.
@@ -75,7 +75,7 @@ def test_KRITIK_NOTICE_veri_kumelerini_de_LISTELER():
     metin = _NOTICE.read_text(encoding="utf-8")
     for k in _KUMELER:
         assert k in metin, (
-            f"THIRD_PARTY_LICENSES.md veri kumesini ({k}) icermiyor -> atif yuzeyi YALNIZ "
+            f"docs/licenses/THIRD_PARTY_LICENSES.md veri kumesini ({k}) icermiyor -> atif yuzeyi YALNIZ "
             "Python paketlerini kapsiyor, dagitilan VERI kapsam disi kaliyor"
         )
 

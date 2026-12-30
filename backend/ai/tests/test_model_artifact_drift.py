@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """MODEL ESERİ SÜRÜM SAPMASI — sessiz "invalid results" riski (2026-08-09 denetimi, Tier 3).
 
-ARIZA: `requirements.txt` `scikit-learn==1.7.2` sabitliyor, ama sahaya çıkan ön-işleyicilerin
+ARIZA: `tools/python/pins/requirements.txt` `scikit-learn==1.7.2` sabitliyor, ama sahaya çıkan ön-işleyicilerin
 çoğu **1.8.0** ile serileştirilmiş (birkaçı 1.6.1). sklearn her yüklemede
 
     InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version
@@ -203,10 +203,10 @@ def test_KP6_beklenen_eserler_git_yoksa_TAM_baseline():
 
 
 def test_runtime_sklearn_sabiti_baseline_ile_TUTARLI():
-    """`requirements.txt` sabiti değişirse tüm baseline geçersizdir — sessizce geçmesin."""
-    req = (KOK / "requirements.txt").read_text(encoding="utf-8", errors="replace")
+    """`tools/python/pins/requirements.txt` sabiti değişirse tüm baseline geçersizdir — sessizce geçmesin."""
+    req = (KOK / "tools/python/pins/requirements.txt").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"^scikit-learn==([\d.]+)", req, re.M)
-    assert m, "requirements.txt icinde scikit-learn sabiti bulunamadi"
+    assert m, "tools/python/pins/requirements.txt icinde scikit-learn sabiti bulunamadi"
     assert m.group(1) == BEKLENEN_RUNTIME_SKLEARN, (
         f"scikit-learn sabiti {m.group(1)} oldu ama bu dosya {BEKLENEN_RUNTIME_SKLEARN} varsayiyor. "
         "Surum yukseltildiyse BASELINE + ALTIN DEGERLER yeniden olculmeli."

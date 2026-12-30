@@ -162,7 +162,7 @@ def test_kur_ps1_npm_BAG_korumasi_bag_denetimi_npm_cidan_ONCE():
 def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     depo = tmp_path / "kok" / "guii"
     for g in ("setup.ps1", "tools/python/lock_hash.py", "tools/python/python-version.json", "tools/ci/ci_contract.json",
-              "tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements-dev.txt", "requirements.txt",
+              "tools/build/myenv-requirements.txt", "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt",
               *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")]):  # fmt: skip
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)
@@ -179,6 +179,63 @@ def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
         assert sorted(str(p) for p in tmp_path.rglob("*")) == once, "-SadeceDogrula diske YAZMAMALI"
     finally:
         os.rmdir(bag)  # yalnız bağı kaldır (hedefe dokunmaz)
+
+
+_SPYDER = r"C:\sahte\spyder-6\Lib;C:\sahte\spyder-6\DLLs"
+_DLL_ERROR = "ImportError: DLL load failed while importing _ssl"
+
+
+def _hook_step(tmp_path, *, install=0, run=0, output="Passed", registry=(), offline=False):
+    """setup.ps1'in GERÇEK işlevleri (AST'den yüklenir) sahte Python'la; → (pre-commit satırı, çalışan komutlar). Gerçek kanca kurulmaz."""
+    (tmp_path / "depo" / ".git").mkdir(parents=True)
+    log = tmp_path / "log.txt"
+    fake = tmp_path / "python.cmd"
+    fake.write_text(
+        f"@echo off\r\necho %*>>\"{log}\"\r\n"
+        f'if "%4"=="install" exit /b {install}\r\n'
+        f'if "%4"=="run" (echo {output}& exit /b {run})\r\nexit /b 0\r\n',
+        encoding="utf-8",
+    )
+    regs = ", ".join(f"'{r}'" for r in registry)
+    betik = tmp_path / "dene.ps1"
+    betik.write_text(
+        "$ErrorActionPreference='Stop'; Set-StrictMode -Version 2; [Console]::OutputEncoding=[Text.Encoding]::UTF8\n"
+        f"$a=[Management.Automation.Language.Parser]::ParseFile('{KOK / 'setup.ps1'}',[ref]$null,[ref]$null)\n"
+        "foreach($f in $a.FindAll({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst]},$false)){. ([scriptblock]::Create($f.Extent.Text))}\n"
+        "$Surum=[pscustomobject]@{python='3.11.9'}; $null = KayittakiPythonYollari\n"
+        f"function KayittakiPythonYollari {{ return @({regs}) }}\n"
+        f"$Sonuc=New-Object System.Collections.ArrayList; $Depo='{tmp_path / 'depo'}'; $Py='{fake}'; $Cevrimdisi=${str(offline).lower()}\n"
+        "GitKur; $s=@($Sonuc | Where-Object { $_.Ad -eq 'pre-commit' }); 'SATIR|' + $s.Count + '|' + $s[0].Durum + '|' + $s[0].Ayrinti\n",
+        encoding="utf-8-sig",
+    )
+    r = _ps(betik)
+    satir = [s for s in r.stdout.splitlines() if s.startswith("SATIR|")]
+    assert len(satir) == 1, r.stdout + r.stderr
+    _, adet, durum, ayrinti = satir[0].split("|", 3)
+    assert adet == "1", "tek satır yazılmalı"
+    return durum, ayrinti, [s.strip() for s in log.read_text(encoding="utf-8").splitlines()]
+
+
+def test_CRITICAL_setup_tries_the_hook_after_installing_it(tmp_path):
+    durum, ayrinti, komutlar = _hook_step(tmp_path)
+    assert (durum, "çalışıyor" in ayrinti) == ("TAMAM", True)
+    assert komutlar[:2] == ["-I -m pre_commit install", "-I -m pre_commit run --files README.md"]
+
+
+def test_CRITICAL_setup_names_the_registry_python_that_breaks_the_hook(tmp_path):
+    durum, ayrinti, _ = _hook_step(tmp_path, run=1, output=_DLL_ERROR, registry=(_SPYDER,))
+    assert durum == "KIRMIZI" and _SPYDER in ayrinti and "EYLEM" in ayrinti and "pre_commit install" in ayrinti
+
+
+@pytest.mark.parametrize(("offline", "expected"), [(False, "KIRMIZI"), (True, "UYARI")])
+def test_setup_shows_why_the_hook_failed(tmp_path, offline, expected):
+    durum, ayrinti, _ = _hook_step(tmp_path, run=3, output="fatal: baglanti yok", registry=(_SPYDER,), offline=offline)
+    assert durum == expected and "çıkış 3" in ayrinti and "fatal: baglanti yok" in ayrinti and _SPYDER not in ayrinti
+
+
+def test_setup_does_not_try_a_hook_that_was_not_installed(tmp_path):
+    durum, ayrinti, komutlar = _hook_step(tmp_path, install=5)
+    assert (durum, ayrinti) == ("KIRMIZI", "install çıkış 5") and not [k for k in komutlar if " run " in k]
 
 
 def test_bootstrap_python_yoksa_EYLEM_ve_cikis_1():

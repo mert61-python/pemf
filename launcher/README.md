@@ -6,7 +6,7 @@ Cargo **workspace** (üye: `core` + `app`). Sürüm: **[`versions.json`](../vers
 `tools/build/sync_versions.ps1` `Cargo.toml` + `tauri.conf.json`'a yazar (buraya sürüm yazma —
 eski "1.9.5" notu gerçek sürüm 1.9.31'ken hâlâ burada duruyordu, 2026-08-18'de kaldırıldı).
 
-> Tam build+yayın: [`../BUILD.md`](../BUILD.md) §3. Sözleşme: [`../docs/LAUNCHER_SPEC.md`](../docs/LAUNCHER_SPEC.md).
+> Tam build+yayın: [`../docs/BUILD.md`](../docs/BUILD.md) §3. Sözleşme: [`../docs/LAUNCHER_SPEC.md`](../docs/LAUNCHER_SPEC.md).
 
 ## Yapı
 ### `core/` — `pemf-launcher-core` (UI'dan bağımsız motor)
@@ -56,4 +56,4 @@ npx @tauri-apps/cli build         # cargo + NSIS
 - Sürüm bump: `Cargo.toml` **ve** `tauri.conf.json` AYNI olmalı.
 
 ---
-İlgili: [BUILD.md §3](../BUILD.md) · [launcher sözleşmesi](../docs/LAUNCHER_SPEC.md) · [assets/release/ (manifest)](../assets/release/README.md)
+İlgili: [docs/BUILD.md §3](../docs/BUILD.md) · [launcher sözleşmesi](../docs/LAUNCHER_SPEC.md) · [assets/release/ (manifest)](../assets/release/README.md)

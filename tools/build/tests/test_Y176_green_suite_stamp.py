@@ -2,7 +2,7 @@
 """Y176 (S-YH.7 = S-4BI.9) — yayın dizinine manifest yazımı Y30 YEŞİL-SÜİT DAMGASI ister; tek istisna "acil fren".
 
 ÖLÇÜLEN DURUM (YH D4 #8, 2026-10-22): `tools/release/make_manifest.py` yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu
-→ Y30 (yayın öncesi ZORUNLU tam süit) yalnız `layered_release_prep.ps1` yolunda koşuyordu; BUILD.md §6'daki "doğrudan çağırmayın"
+→ Y30 (yayın öncesi ZORUNLU tam süit) yalnız `layered_release_prep.ps1` yolunda koşuyordu; docs/BUILD.md §6'daki "doğrudan çağırmayın"
 uyarısı sözdü. Sahip kararı Y176: `prerelease_suite.ps1` TAM kipte (kancasız) geçince damga yazar, kırmızıda siler; `make_manifest.py`
 yayın dizinine yazarken HEAD'i tutan, ≤ 24 sa, TAM damga ister. İSTİSNA: yalnız `--rollout` / `--launcher-rollout` DÜŞÜREN (paket / sha
 değişmeyen) "acil fren" damgasız geçer ve bunu yüksek sesle yazar (bozuk yayını durdurmak ~1,5 sa süit beklemez).
@@ -243,7 +243,7 @@ def test_KRITIK_rollout_VERILMEDEN_fren_DEGIL(depo):
 
 
 def test_KARSIT_GERCEK_yayin_manifestiyle_launcher_FRENI_damgasiz_gecer(depo):
-    """BUILD.md "Bozuk bir yayını geri çekmek": yayındaki manifestin kopyası + paketsiz dizin + `--launcher-rollout 0` → damgasız
+    """docs/BUILD.md "Bozuk bir yayını geri çekmek": yayındaki manifestin kopyası + paketsiz dizin + `--launcher-rollout 0` → damgasız
     geçmeli (paket kimliği yayınla AYNI kalmalı — betiğin ürettiği yapı yayındakiyle uyumlu)."""
     # D5-F: eski düz skipif — `assets/release/manifest.json` İZLENİR, ZORUNLU kipte DÜŞER
     capraz.atla_yoksa("assets/release/manifest.json", izlenen=True)

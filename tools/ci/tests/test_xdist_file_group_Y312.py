@@ -52,7 +52,7 @@ class _Config:
 
 
 def test_KRITIK_zamanlayici_yalniz_LOADGROUPta_dosya_birimli():
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     z = xdist_group.zamanlayici(_Config("loadgroup"), None)
     assert z is not None and z.numnodes == 3
     assert z._split_scope("tests/test_a.py::test_1") == "tests/test_a.py"
@@ -65,7 +65,7 @@ def test_KRITIK_baska_kiplerde_zamanlayici_YOK_xdist_varsayilani(dist):
 
 
 def test_KRITIK_gercek_conftest_kancasi_OPTIONAL_TRYFIRST_ve_depo_zamanlayicisi(request):
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     conftest = next(
         p
         for p in request.config.pluginmanager.get_plugins()
@@ -106,7 +106,7 @@ def pytest_xdist_make_scheduler(config, log):
 
 
 def _uctan_uca(tmp_path: Path, kanca: bool) -> tuple[dict[str, list[tuple[str, int]]], str]:
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     d = tmp_path / ("kancali" if kanca else "kancasiz")
     d.mkdir()
     (d / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")

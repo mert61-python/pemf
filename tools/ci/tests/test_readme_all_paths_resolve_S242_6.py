@@ -106,7 +106,6 @@ ISTISNALAR: dict[tuple[str, str], tuple[int, str]] = {
         "kurulumda broker `conf.d`'sine yazılan dosya — depoda değil",
     ),
     ("docs/README.md", "arsiv/README.md"): (1, "KU2 · Y364-2 ile kaldırıldı — README git geçmişinde olduğunu söylüyor"),
-    ("firmware/README.md", "scripts/stm_unipolar_senkronla.py"): (1, _STM_AYNA),
     ("firmware/README.md", "firmware/main.c"): (1, "2026-08-19'da silinen kök kopya — README silindiğini söylüyor"),
     ("firmware/esp8266_pemf_coil/README.md", "scripts/stm_unipolar_senkronla.py"): (1, _STM_AYNA),
     ("firmware/esp8266_pemf_coil/README.md", "secrets_coil_6.h"): (

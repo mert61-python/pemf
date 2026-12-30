@@ -117,6 +117,7 @@ jobs:
       KMP_BLOCKTIME: "0"
     outputs:
       kip: ${{ steps.kip.outputs.kip }}
+      taban: ${{ steps.kip.outputs.taban }}   # yalnız hızlı kipte: kümenin ölçüldüğü commit
     strategy:
       fail-fast: false          # bir parçanın düşmesi diğerlerinin sonucunu gizlemesin
       matrix:
@@ -128,14 +129,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
-        with:
-          # CT2 b (Y326 katman 2): ürünün GÖNDERDİĞİ yama — sevk ağacı `python311.dll` 3.11.9 = gömülü derleme Python'u (ölçüldü 28-11).
-          # "3.10" setup-python'da 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı). Kaynak: tools/ci/ci_contract.json `urun_python`.
-          # Kapı: tools/ci/tests/test_CT2b_ci_python_product_fix.py
-          python-version: "3.11.9"
-          cache: pip
-
       # CT2 c (Y326 katman 6): HIZLI küme mi TAM süit mi (CH2: ya da HEDEFLİ) — `CI_KIP` (ve tam dışında ci_kume.txt) GITHUB_ENV'e; kip
       # iş çıktısı olarak birleştirme işine de gider. Elle girdiler ortamdan (betik enjeksiyonu yok). Kapı: test_CT2c_ci_quick_set_mode.py
       - name: CI kipi (hızlı küme / tam süit / hedefli)
@@ -144,7 +137,8 @@ jobs:
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py kip --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
 
       # CH2: bu parçanın test dosyaları (tam kipte bütün süit, diğer kiplerde küme) — belirlenimci LPT; boş parça (küçük küme) hazırlığı
       # ve pytest'i ATLAR, 0 testli junit yazar (birleştirme her parçadan bir junit bekler). Toplama parçası planı denetler (her hedef
@@ -157,6 +151,14 @@ jobs:
           if [ "${{ matrix.parca }}" = 0 ]; then python tools/ci/ci_part.py denetle --toplam "$CI_PARCA_TOPLAM" "${kume[@]}"; exit $?; fi
           python tools/ci/ci_part.py bol --parca "${{ matrix.parca }}" --toplam "$CI_PARCA_TOPLAM" "${kume[@]}" --cikti ci_parca.txt --bos-junit "pytest-junit-parca${{ matrix.parca }}.xml" --github-env "$GITHUB_ENV"
 
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          # CT2 b (Y326 katman 2): ürünün GÖNDERDİĞİ yama — sevk ağacı `python311.dll` 3.11.9 = gömülü derleme Python'u (ölçüldü 28-11).
+          # "3.10" setup-python'da 3.10.11 kuruyordu (gh-101283 sınıfı davranış farkı). Kaynak: tools/ci/ci_contract.json `urun_python`.
+          # Kapı: tools/ci/tests/test_CT2b_ci_python_product_fix.py
+          python-version: "3.11.9"
+          cache: ${{ env.CI_PARCA_BOS != '1' && 'pip' || '' }}   # boş parçada pip koşmaz: önbellek adımı klasörü bulamayıp düşerdi
+
       # CH2 ÖNBELLEK (istem 99 c): ürün kilidiyle kurulmuş Python ortamı (yorumlayıcı + site-packages). Anahtar = kilit dosyalarının özeti +
       # koşucu imajı + PyPI'den kalkan tekerleğin özeti; `restore-keys` YOK (bayat ortam geri gelmez). İsabette kurulum adımları atlanır
       # ama ortam İZİ (pip freeze) ve sqlcipher bağlayıcısı aşağıda DOĞRULANIR — tutmazsa iş KIRMIZI (zehirli / yarım önbellek koşmaz).
@@ -166,16 +168,16 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ${{ env.pythonLocation }}
-          key: py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.11.9-${{ hashFiles('tools/build/myenv-requirements.txt', 'requirements-test.txt') }}
+          key: py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.11.9-${{ hashFiles('tools/build/myenv-requirements.txt', 'tools/python/pins/requirements-test.txt') }}
 
       # SQLCipher: at-rest şifreleme / göç / karantina / kurtarma testleri GERÇEK kütüphaneyle koşsun.
       # ⚠️ A-46 (sahip kararı) + D2.07 (B-3.47): sqlcipher3 KURULAMAZSA İŞ KIRMIZI — sessiz düşüş YOK.
       # Eskiden Linux'ta kurulum `|| echo "... duz-metin yoluyla kosulacak"` ile YUTULUYOR, Windows'ta
       # HİÇ denenmiyordu ("wheel yok" varsayımı — oysa ürün Windows'ta sqlcipher3==0.6.2 tekerleğiyle
-      # paketlenir, requirements.txt). Bu kapıların çoğu `importorskip`/`skipif` ile korunduğu için CI'da
+      # paketlenir, tools/python/pins/requirements.txt). Bu kapıların çoğu `importorskip`/`skipif` ile korunduğu için CI'da
       # ATLANIYOR ve iş YEŞİL bitiyordu. Her iki kurulum da bağlayıcıyı İÇE AKTARARAK doğrular; testten
       # sonra `sqlcipher atlama kapısı` adımı "sqlcipher" nedenli atlama sayısı > 0 ise işi düşürür.
-      # 2-A inceleme (sahip isteği 2026-10-07): ürünün AYNI sabit tekerleği kurulur (requirements.txt ve requirements-test.txt ile
+      # 2-A inceleme (sahip isteği 2026-10-07): ürünün AYNI sabit tekerleği kurulur (tools/python/pins/requirements.txt ve tools/python/pins/requirements-test.txt ile
       # birebir). (Y320: Linux kurulum adımı Linux işiyle birlikte kalktı.)
       - name: SQLCipher kur (Windows)
         if: runner.os == 'Windows' && env.CI_PARCA_BOS != '1' && steps.pyortam.outputs.cache-hit != 'true'
@@ -193,7 +195,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps -r tools/build/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-test.txt
+          pip install -r tools/python/pins/requirements-test.txt
 
       # YS1g: TypeScript isteyen pytest kapıları (i18n K-2 metin çıkarıcı `tools/i18n/pull_ts.cjs`, arayüz / site kaynak kapıları)
       # frontend/ui ve frontend/web node_modules'undaki derleyiciyi kullanır; yoksa ATLIYOR (16) ya da düşüyordu (K-2). Arayüz web dışa
@@ -432,6 +434,7 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       CI_KIP: ${{ needs.backend-parca.outputs.kip }}
+      CI_FARK_TABANI: ${{ needs.backend-parca.outputs.taban }}
       CI_PARCA_TOPLAM: ${{ inputs.parca_sayisi || '6' }}
     strategy:
       fail-fast: false
@@ -525,10 +528,11 @@ jobs:
         shell: bash
         # CT2 c: hızlı kipte paket toplamı ölçülmez (`--yalniz-json`: yalnız fark kapsamı girdisi yazılır); fark kapsamı tam + hızlı kipte
         # ENGELLEYİCİ. CH2: hedefli kip (yalnız düşen testler) dalın bütün değişikliğini koşmaz → fark kapsamı yalnız RAPOR edilir (hedefli
-        # koşu yayın kapısını zaten geçmez — ci_state.py `ci-kip-tam`).
+        # koşu yayın kapısını zaten geçmez — ci_state.py `ci-kip-tam`). Hızlı kipte fark, kümenin seçildiği tabandan ölçülür
+        # (`CI_FARK_TABANI`); tam kipte boştur ve diff_cov.py kendi tabanını bulur (dalın kendisine itmede yayındaki commit).
         run: |
           if [ "$CI_KIP" = tam ]; then python tools/ci/cov_baseline_gate.py --json coverage.json; else python tools/ci/cov_baseline_gate.py --json coverage.json --yalniz-json; fi
-          python tools/ci/diff_cov.py --covjson coverage.json || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
+          python tools/ci/diff_cov.py --covjson coverage.json ${CI_FARK_TABANI:+--taban "$CI_FARK_TABANI"} || { [ "$CI_KIP" = hedefli ] && echo "hedefli kip: fark kapsamı yalnız rapor (engellemez)"; }
 
       # CT2 d (katman 7): kapsam raporu ESER olarak (kırmızıda da) — satır satır ölçüm (coverage.json) + junit.
       - name: Kapsam raporu eseri
@@ -588,6 +592,8 @@ jobs:
     name: launcher (cargo)
     runs-on: windows-latest      # üretim platformu; Windows'a özgü yollar burada derlenir
     timeout-minutes: 45          # Y243: + kapsam derlemesi (enstrümanlı) ve cargo-llvm-cov kurulumu
+    outputs:
+      alan: ${{ steps.alan.outputs.alan }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -596,12 +602,15 @@ jobs:
       # koşar ve yeşil biter (gerekli durum denetimi her push'ta yazılır); tam kipte (production-hardening / gece) her zaman koşar.
       # CH2 (ölçüldü 47582067706): hedefli kipte alan adımı da `testler` / `taban` alır — almazsa betik 2 ile çıkar ve iş KIRMIZI olur;
       # alan, kırmızı koşunun commit'inden (`taban`) beri değiştiyse koşar. Serbest metin ortamdan (komut satırına gömülmez).
+      # `alan` çıktısı: iş yeşil biter ama testleri koşmadıysa `CI özeti` işinin ADINDA "atlandı" görünür (gerekli iş adı değişemez).
       - name: Alan (başlatıcı değişti mi?)
+        id: alan
         shell: bash
         env:
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py alan launcher --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
       - name: Başlatıcı değişmedi — cargo adımları atlandı
         if: env.CI_ALAN != '1'
         shell: bash
@@ -691,22 +700,28 @@ jobs:
     name: firmware (STM32 + bilgisayar)
     runs-on: windows-latest
     timeout-minutes: 45
+    outputs:
+      alan: ${{ steps.alan.outputs.alan }}
     env:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           fetch-depth: 0        # fark kapsamı tabanı (birleşme tabanı) için tam geçmiş
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
-        with:
-          python-version: "3.11.9"   # CT2 b: ürün yaması (tools/ci/ci_contract.json urun_python)
-          cache: pip
+      # Alan, setup-python'dan ÖNCE belirlenir (betik yalnız standart kitaplık): alan boşken pip hiç koşmaz, `cache: pip` klasörü bulamayıp
+      # işin son adımını düşürüyordu ("Cache folder path is retrieved for pip but doesn't exist on disk").
       - name: Alan (kart yazılımı değişti mi?)
+        id: alan
         shell: bash
         env:  # CH2: hedefli kipte testler / taban (launcher işindeki nota bakın)
           CI_TESTLER: ${{ inputs.testler }}
           CI_TABAN: ${{ inputs.taban }}
-        run: python tools/ci/ci_quick_set.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --github-env "$GITHUB_ENV"
+          CI_ONCEKI: ${{ github.event.before }}
+        run: python tools/ci/ci_quick_set.py alan firmware --olay "${{ github.event_name }}" --dal "${{ github.ref_name }}" --istek "${{ inputs.kip }}" --testler "$CI_TESTLER" --taban "$CI_TABAN" --onceki "$CI_ONCEKI" --github-env "$GITHUB_ENV" --github-output "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.11.9"   # CT2 b: ürün yaması (tools/ci/ci_contract.json urun_python)
+          cache: ${{ env.CI_ALAN == '1' && 'pip' || '' }}
       - name: Arm GNU araç zinciri (12.3.rel1, sabit özet)
         shell: bash
         run: |
@@ -743,7 +758,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps -r tools/build/myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-test.txt
+          pip install -r tools/python/pins/requirements-test.txt
       - name: Kart yazılımı bilgisayar testleri (gcc + gcov)
         if: env.CI_ALAN == '1'
         shell: bash
@@ -771,7 +786,7 @@ jobs:
   # CT2 d (Y326 katman 7): DAL / COMMIT BAŞINA TEK ÖZET — bu iş akışının bütün işlerinin sonucu tek tabloda (kırmızıda hangi iş, nereye
   # bakılır). Gerekli liste DIŞINDA (kendisi bir toplama; gerekli işler tools/ci/ci_contract.json).
   ozet:
-    name: CI özeti
+    name: ${{ format('CI özeti{0}{1}', needs.launcher.outputs.alan == '0' && ' · launcher testleri atlandı' || '', needs.firmware.outputs.alan == '0' && ' · firmware testleri atlandı' || '') }}
     needs: [backend-parca, backend, sir-taramasi, launcher, firmware]
     if: always()
     runs-on: ubuntu-latest

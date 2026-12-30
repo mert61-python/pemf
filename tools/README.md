@@ -9,7 +9,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `release/` | yayın hazırlığı, manifest, tam süit, çevrimdışı paket |
 | `dev/` | geliştirici / tezgâh araçları, simülatör, e2e |
 | [`i18n/`](i18n/RULES.md) | çok dillilik kayıtları ve üreticileri |
-| [`python/`](../BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `setup.ps1`) |
+| [`python/`](../docs/BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `setup.ps1`) |
 | [`testkit/`](testkit/README.md) | testlerin ortak aygıtı `pemf_testkit` — pytest eklentisi (yalıtım), aparatlar, paylaşılan parçalar; ürüne girmez |
 
 ## Ürüne giren iki araç
@@ -30,7 +30,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `model_seal.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`assets/models/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
 | `board_consistency_gate.py` | yayın ön denetimi — `firmware-uyum` kuralı ↔ manifest `firmware.stm32` tutarlılığı (Y322) |
 | `release_notes.py` | kullanıcıya görünen sürüm notları — iki dil, tek kaynak `docs/release_notes.json` |
-| `license_inventory.py` | `THIRD_PARTY_LICENSES.md` üreteci — atıf (NOTICE) envanterini yeniden üretir; `--kontrol` yalnız FARKI bildirir (çıkış 1) |
+| `license_inventory.py` | `docs/licenses/THIRD_PARTY_LICENSES.md` üreteci — atıf (NOTICE) envanterini yeniden üretir; `--kontrol` yalnız FARKI bildirir (çıkış 1) |
 
 ## `ci/` — CI · kapılar
 | Script | Görev |
@@ -41,14 +41,14 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `offline_package_gate.py` | çevrimdışı kurulum paketi (Y366-4) yayın kapısı — kilitlerin (Python · npm · cargo) özeti özel depodaki paketle aynı değilse yayın DURUR |
 | `changelog_version.py` | Pre-commit kancası — `../versions.json` sürümleri `../CHANGELOG.md`'de geçmeden commit'i durdurur (CI testiyle birebir mantık) |
 | `ci_contract.json` | CI sözleşmesi — `gerekli_isler` (TEK liste; yayın betiği ve dal koruması aynısını okur) + yayın `on_denetim` maddeleri |
-| `ci_quick_set.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi; `ESLEME` tablosu addan kestirilemeyen bağımlılığı ekler (README değişince ya da izlenen dosya silinince / adı değişince README yol kapısı `tools/ci/tests/test_readme_all_paths_resolve_S242_6.py` — S-242.6; Rust crate lisans envanteri `rust_crate_licenses.json` tek başına değişince `tools/build/tests/test_TA_T6_rust_crate_and_LGPL_licenses.py` — R4-E.3, veri dosyası yetim kalmaz kapısı `tools/ci/tests/test_R4E3_quick_set_no_orphan_data_file.py`) |
+| `ci_quick_set.py` | CI kipi (`CI_KIP`): tam süit mi (gece / yayın dalı / geniş etkili değişiklik) yoksa değişen alanlara göre HIZLI küme mi (dalın kendisine itmede itmeden önceki uca göre, `--onceki`); `ESLEME` tablosu addan kestirilemeyen bağımlılığı ekler (README değişince ya da izlenen dosya silinince / adı değişince README yol kapısı `tools/ci/tests/test_readme_all_paths_resolve_S242_6.py` — S-242.6; Rust crate lisans envanteri `rust_crate_licenses.json` tek başına değişince `tools/build/tests/test_TA_T6_rust_crate_and_LGPL_licenses.py` — R4-E.3, veri dosyası yetim kalmaz kapısı `tools/ci/tests/test_R4E3_quick_set_no_orphan_data_file.py`) |
 | `ci_part.py` | Backend süitini K paralel CI parçasına dosya düzeyinde, junit sürelerine göre dengeli ve belirlenimci böler (`tools/ci/ci_part_times.json`) |
 | `ci_junit_merge.py` · `ci_junit_sum.py` · `ci_red_repeat.py` | parçalı süitte junit birleştirme + KAYBOLAN test denetimi · iş sayfası özeti · kırmızı koşunun düşen testlerini hızlı yeniden koşturma |
 | `ci_skipped_gate.py` · `ci_sqlcipher_skip_gate.py` · `ci_night_no.py` | sessiz atlama kapıları (atlanan her test gerekçeli defterde olmalı) · değişmemiş uçta gece koşusunu atlama kararı |
 | `ci_limited_token.py` · `ci_temp_acl.py` | Windows CI koşucusunda yükseltilmemiş belirteç + ACL benzetimi ölçülebilen TEMP |
 | `ci_models.py` (+ `ci_models_list.json`) | CI'a gizli anahtarla indirilen AI model paketini SHA-256 doğrulamasıyla yerleştirir |
 | `ci_audit.py` (+ `audit_debt.json`) | bağımlılık denetimi bloklayıcı — yalnız gerekçeli listedeki açıklar yoksayılır |
-| `diff_cov.py` · `cov_baseline_gate.py` · `firmware_cov.py` | değişen satırların %100 kapsamı · kapsam tabanı (`tools/ci/cov_baseline.json`) altına inmeme · kart yazılımı (gcov) kapsamı |
+| `diff_cov.py` · `cov_baseline_gate.py` · `firmware_cov.py` | değişen satırların %100 kapsamı (dalın kendisine itmede taban = yayındaki commit, `ci_contract.json` `yayindaki_uc`) · kapsam tabanı (`tools/ci/cov_baseline.json`) altına inmeme · kart yazılımı (gcov) kapsamı |
 | `ci_state.py` · `release_ci_gate.ps1` | YAYIN CI kapısı — uç commit'in gerekli işleri yeşil değilse yayın DURUR (`publish_release.ps1` + `layered_release_prep.ps1` çağırır) |
 | `mutation_gate.py` · `release_mutation.ps1` | YAYIN mutasyon kapısı — güvenlik modüllerinin mutasyon skoru tabanın altındaysa yayın DURUR |
 | `lock_check.py` | kurtarma kilidi (`tools/build/myenv-requirements.txt`) sevk paketiyle aynı mı |
@@ -111,4 +111,4 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 - Backend'in STM portu `PEMF_STM_PORT` ile seçilir: verilmezse sabit COM10, `auto` ST-Link oto-algılama, `socket://127.0.0.1:5100` simülatör (`backend/server/src/pemf_backend/device/stm32_transport.py` → `serial_for_url`). `stm32_simulator.py --set-port` yalnız bu bilgiyi yazar, ayar UYGULAMAZ. Reconnect/self-heal testi: memory [[pemf-reconnect-selfheal]].
 
 ---
-İlgili: [BUILD.md](../BUILD.md) · [testler](testkit/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [backend/server/src/pemf_backend/device/stm32_transport](../backend/server/src/pemf_backend/common/README.md)
+İlgili: [docs/BUILD.md](../docs/BUILD.md) · [testler](testkit/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [backend/server/src/pemf_backend/device/stm32_transport](../backend/server/src/pemf_backend/common/README.md)

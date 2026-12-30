@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 
 from pemf_testkit import cross as capraz
-from pemf_testkit import kok
+from pemf_testkit import kok, time_limit
 
 KOK = kok()
 KESIT = KOK / "backend" / "ai" / "tests" / "xai_data" / "wound_0H_crop_640x600.png"
@@ -36,6 +36,25 @@ def _kenar_bandi(shape, oran=0.02):
     return k, mrg
 
 
+#: normalde ~60 sn; aynı hesap uzun yaşayan CI işçisinde 1 221 ve 1 380 sn sürmüştü (Scratch gerçek model testiyle aynı koşularda)
+GERCEK_MODEL_SURE_SINIRI_SN = 900
+YONTEMLER = ("hirescam", "gradcam")
+
+
+def _cpn_olcumu():
+    """Taze süreçte koşar: gerçek ağırlıkla etiketler, iki yöntemin haritası, varsayılan yöntemin haritası ve ürün açıklaması."""
+    from pemf_ai.inference_scratch_assay import inference_scratch_assay as m
+
+    pred = m.CellSegmentationPredictor(device="cpu")
+    labels = pred.predict(str(KESIT), compute_closure=False)["_labels"]
+    return SimpleNamespace(
+        labels=labels,
+        haritalar={y: m.hucre_cam_haritasi(pred, str(KESIT), method=y) for y in YONTEMLER},
+        varsayilan=m.hucre_cam_haritasi(pred, str(KESIT)),
+        aciklama=m._xai_cpn_bellekte(pred, str(KESIT), labels=labels),
+    )
+
+
 @pytest.fixture(scope="module")
 def cpn():
     capraz.paket_yoksa_atla("torch")
@@ -45,19 +64,16 @@ def cpn():
 
     if not eser_var_mi(_PT):
         atla(f"CPN ağırlığı yok ({_PT})")
-    from pemf_ai.inference_scratch_assay import inference_scratch_assay as m
-
-    pred = m.CellSegmentationPredictor(device="cpu")
-    res = pred.predict(str(KESIT), compute_closure=False)
-    return m, pred, res["_labels"]
+    return time_limit.taze_surecte(
+        _cpn_olcumu, sinir_sn=GERCEK_MODEL_SURE_SINIRI_SN, ad="CPN ısı haritaları (gerçek model)"
+    )
 
 
 # ── 1) gerçek ağırlık ───────────────────────────────────────────────────────────────────────────────────────────────
-@pytest.mark.parametrize("yontem", ["hirescam", "gradcam"])
+@pytest.mark.parametrize("yontem", YONTEMLER)
 def test_KRITIK_harita_BOS_DEGIL_ve_HUCRELERDE(cpn, yontem):
-    m, pred, labels = cpn
+    labels, h = cpn.labels, cpn.haritalar[yontem]
     assert int(labels.max()) >= 20, f"senaryo ayrışmıyor: kesitte yalnız {int(labels.max())} hücre"
-    h = m.hucre_cam_haritasi(pred, str(KESIT), method=yontem)
     assert h.shape == labels.shape
     assert float(h.max()) > 0.0 and float(h.std()) > 0.01, f"{yontem}: harita boş/düz (std {float(h.std()):.4f})"
     lift = float(h[labels > 0].mean()) / float(h.mean())
@@ -67,8 +83,7 @@ def test_KRITIK_harita_BOS_DEGIL_ve_HUCRELERDE(cpn, yontem):
 
 
 def test_KRITIK_en_etkili_hucreler_KENARA_DEGMEZ_ve_varsayilan_HIRESCAM(cpn):
-    m, pred, labels = cpn
-    r = m._xai_cpn_bellekte(pred, str(KESIT), labels=labels)
+    labels, r, h = cpn.labels, cpn.aciklama, cpn.varsayilan
     assert r["xai_method"] == "hirescam", f"varsayılan yöntem {r['xai_method']!r}"
     sira = r.get("xai_en_etkili_hucreler") or []
     assert 1 <= len(sira) <= 10, f"en etkili hücre listesi {len(sira)}"
@@ -79,7 +94,6 @@ def test_KRITIK_en_etkili_hucreler_KENARA_DEGMEZ_ve_varsayilan_HIRESCAM(cpn):
         f"kenara değen hücre sıralamada: {[s for s in sira if s['hucre'] in degen]}"
     )
     # KARŞIT: süzgeçsiz ilk-10'da kenar hücresi VAR (kenar dolgusu yapay etkisi gerçekten burada) — yoksa kapı vakum
-    h = m.hucre_cam_haritasi(pred, str(KESIT))
     n = int(labels.max())
     ort = np.bincount(labels.ravel(), weights=h.ravel(), minlength=n + 1) / np.maximum(
         np.bincount(labels.ravel(), minlength=n + 1), 1

@@ -103,10 +103,10 @@ if (-not $SkipGuard) {
     Info "Guard YEŞİL — backend Qt-free."
 }
 
-# --- 3b. D3.44 (B-10.64): derleme yorumlayıcısı ↔ sabitler (requirements.txt + kurtarma kilidi tools\build\myenv-requirements.txt).
+# --- 3b. D3.44 (B-10.64): derleme yorumlayıcısı ↔ sabitler (tools/python/pins/requirements.txt + kurtarma kilidi tools\build\myenv-requirements.txt).
 #     Paket BU yorumlayıcının kurulu sürümleriyle toplanır; sabitten sapma (ör. zeroconf 0.148 / cryptography 46) sessizce sahaya giderdi. ---
 & $PY "tools\ci\lock_check.py" --ortam
-if ($LASTEXITCODE -ne 0) { Die "Derleme ortamı sabitlerden sapmış (tools\ci\lock_check.py --ortam) — kurulu sürümleri requirements.txt / tools\build\myenv-requirements.txt ile hizalayın (onnx / torch pinleri SABİT)." }
+if ($LASTEXITCODE -ne 0) { Die "Derleme ortamı sabitlerden sapmış (tools\ci\lock_check.py --ortam) — kurulu sürümleri tools/python/pins/requirements.txt / tools\build\myenv-requirements.txt ile hizalayın (onnx / torch pinleri SABİT)." }
 
 # --- 4. PyInstaller var mı? ---
 & $PY -c "import PyInstaller" 2>$null

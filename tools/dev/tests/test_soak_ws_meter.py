@@ -18,7 +18,7 @@ MUTASYON: WS istemci bloğunu silmek → KIRMIZI.
   · WS'ye bağlanılamayan / auth isteyen / ilk mesajı yollamayan backend soak BAŞLAMADAN reddedilir
     (ön-uçuş, çıkış 2) — 72 saatlik koşu sonunda "ölçülmedi" demek yerine.
   · websockets CI test bağımlılıklarında YOKTU: kes/tut kolları CI'da koddan bağımsız KIRMIZI, reddet
-    kolu "yüklenemedi" yüzünden YANLIŞ sebeple yeşildi → requirements-test.txt'e sabitlendi (kapı).
+    kolu "yüklenemedi" yüzünden YANLIŞ sebeple yeşildi → tools/python/pins/requirements-test.txt'e sabitlendi (kapı).
 """
 
 from __future__ import annotations
@@ -140,11 +140,11 @@ def _sabit_surum(dosya: str, paket: str) -> str | None:
 
 
 def test_KRITIK_websockets_CI_test_bagimliliklarinda_URETIMLE_ESIT():
-    """Bu kapılar GERÇEK websockets istemcisiyle koşar; CI yalnız requirements-test.txt kurar."""
-    uretim = _sabit_surum("requirements.txt", "websockets")
-    assert uretim, "requirements.txt'te websockets sabiti yok — kapı bayat"
-    test = _sabit_surum("requirements-test.txt", "websockets")
+    """Bu kapılar GERÇEK websockets istemcisiyle koşar; CI yalnız tools/python/pins/requirements-test.txt kurar."""
+    uretim = _sabit_surum("tools/python/pins/requirements.txt", "websockets")
+    assert uretim, "tools/python/pins/requirements.txt'te websockets sabiti yok — kapı bayat"
+    test = _sabit_surum("tools/python/pins/requirements-test.txt", "websockets")
     assert test == uretim, (
-        f"requirements-test.txt websockets={test!r} (üretim {uretim}): CI'da kes/tut kolları koddan "
+        f"tools/python/pins/requirements-test.txt websockets={test!r} (üretim {uretim}): CI'da kes/tut kolları koddan "
         "bağımsız KIRMIZI, reddet kolu 'yüklenemedi' yüzünden YANLIŞ sebeple yeşil olur."
     )

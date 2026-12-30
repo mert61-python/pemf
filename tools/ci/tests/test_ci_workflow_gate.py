@@ -36,7 +36,7 @@ def _yukle(ad):
 def test_KRITIK_security_yml_torch_CVE_GORUNURLUK_iddiasi_GERCEK_D6_56():
     """Tur 2 kolu (D67 çürütme, mutant e4): torch tekerlekleri PyPI'da YOK (`+cpu`, ek index) → pip-audit onları ATLAR; iş akışı
     yorumu torch CVE'lerinin bu adımda GÖRÜNDÜĞÜNÜ söylemez, GÖRÜNMEDİĞİNİ söyler; "bloklayıcı yapma" tarifi `|| true`'yu da anar."""
-    req = (KOK / "requirements.txt").read_text(encoding="utf-8")
+    req = (KOK / "tools/python/pins/requirements.txt").read_text(encoding="utf-8")
     assert re.search(r"^torch==[\d.]+\+cpu", req, re.M) and "--extra-index-url" in req, (
         "ölçüt değişti: torch artık PyPI'dan geliyor olabilir — security.yml torch CVE yorumu yeniden ölçülmeli"
     )
@@ -58,13 +58,13 @@ def test_KRITIK_security_yml_torch_CVE_GORUNURLUK_iddiasi_GERCEK_D6_56():
 
 def test_KRITIK_D5_32_PyYAML_CI_test_bagimliliklarinda_PINLI():
     """D5.32 (B-10.206): bu dosyanın TÜM iş akışı kapıları `_yukle` → `importorskip("yaml")` ile PyYAML'a bağlı. Pin
-    `requirements-test.txt`ten düşerse CI'da hepsi SESSİZCE atlanır (adı konmuş tek kırmızı yoktu; yalnız ilgisiz bir testin
+    `tools/python/pins/requirements-test.txt`ten düşerse CI'da hepsi SESSİZCE atlanır (adı konmuş tek kırmızı yoktu; yalnız ilgisiz bir testin
     TypeError'ı). Statik kapı: pin VAR ve TAM sürümle (`==`) — PyYAML'ı içe aktarmadan, dosyadan okunur."""
-    gereksinim = (KOK / "requirements-test.txt").read_text(encoding="utf-8")
+    gereksinim = (KOK / "tools/python/pins/requirements-test.txt").read_text(encoding="utf-8")
     satirlar = [s.split("#", 1)[0].strip() for s in gereksinim.splitlines()]
     pin = [s for s in satirlar if re.match(r"(?i)^pyyaml\s*==\s*\d+(\.\d+)*\s*$", s)]
     assert len(pin) == 1, (
-        f"PyYAML requirements-test.txt'te TAM sürümle (==) pinli değil ({pin}) — CI iş akışı kapıları "
+        f"PyYAML tools/python/pins/requirements-test.txt'te TAM sürümle (==) pinli değil ({pin}) — CI iş akışı kapıları "
         "(`_yukle`) PyYAML olmadan SESSİZCE ATLANIR"
     )
 
@@ -198,7 +198,7 @@ def test_KRITIK_backend_isi_URUN_ortamini_ve_TS_kapilarinin_girdilerini_KURAR_YS
         )
     ]
     assert kilit and kilit[0] < pyt, "CI ürün DERLEME KİLİDİNİ (bootstrap.ps1 komutu) pytest'ten önce kurmuyor"
-    req = (KOK / "requirements-test.txt").read_text(encoding="utf-8")
+    req = (KOK / "tools/python/pins/requirements-test.txt").read_text(encoding="utf-8")
     assert not re.search(r"^opencv-python-headless==", req, re.M), "headless + ürün opencv-python birlikte cv2'yi ezer"
     for parca in (
         "actions/setup-node",

@@ -26,6 +26,7 @@ from pemf_testkit.shared.hwsender_revival_no_stale_RUN import (
     _gondericiyi_oldur,
     _stop_mu,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 
 DENEME = 30
 
@@ -73,5 +74,7 @@ def test_KARSIT_canli_gondericide_START_SURER(tmp_path):
         with _aparat(tmp_path / f"t{n}", olay=True, gecikme=0.15) as (core, hc, d, api):
             once = len(d.yazilan)
             assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True
-            assert _bekle(lambda: any(not _stop_mu(x[2]) for x in d.yazilan[once:]), 3.0), "aparat: RUN yazılmadı"
+            assert _bekle(lambda: any(not _stop_mu(x[2]) for x in d.yazilan[once:]), DUZENEK_SN), (
+                "aparat: RUN yazılmadı"
+            )
             assert hc.coils_state[1]["is_running"]

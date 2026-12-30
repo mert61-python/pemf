@@ -8,7 +8,7 @@ net ayırır — kendi sorunuz hangisiyse ilgili yolu izleyin, ötekini okumanı
 | Kliniğe cihazı **kurup kullanmak** (build yok) | **Yol A** | ~10 dk |
 | **Build / yeni sürüm yayınlamak** (geliştirme) | **Yol B** | ilk sefer ~1 saat |
 
-> Ayrıntılı build referansı: [`BUILD.md`](../BUILD.md). Bu dosya **akış**tır (ne, hangi sırayla);
+> Ayrıntılı build referansı: [`BUILD.md`](BUILD.md). Bu dosya **akış**tır (ne, hangi sırayla);
 > BUILD.md **başvuru**dur (neden, hangi tuzak). Toolchain ve paketleme derinliği orada.
 
 ---
@@ -145,7 +145,7 @@ $env:PYTHONPATH=""; $env:PYTHONHOME=""
 # başka pencerede:  curl http://127.0.0.1:8213/api/health   →  {"status":"online","version":"..."}
 ```
 Bundan sonrası (paketleme → GitHub Release → manifest → site) **yayın akışıdır** —
-[`BUILD.md` §6](../BUILD.md) adım adım anlatır (sıra: paketler ÖNCE, manifest EN SON, rollout
+[`BUILD.md` §6](BUILD.md) adım adım anlatır (sıra: paketler ÖNCE, manifest EN SON, rollout
 artık her zaman %100).
 
 ---
@@ -163,4 +163,4 @@ artık her zaman %100).
 
 ---
 
-*Referanslar: build derinliği [`BUILD.md`](../BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*
+*Referanslar: build derinliği [`BUILD.md`](BUILD.md) · firmware/flash [`firmware/README.md`](../firmware/README.md) · sır yedeği aracı [`tools/build/secrets_backup.py`](../tools/build/secrets_backup.py) · sürüm tek-kaynağı [`versions.json`](../versions.json).*

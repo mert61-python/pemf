@@ -5,7 +5,7 @@ barınır (betik / iş akışı YOK — `tools/i18n/RULES.md` §4.13b). Sayfalar
 Kapı:
   1. Dağıtım kümesi: `frontend/ui/auth-pages/` TAM ÜÇ dosya (reset.html · verified.html · i18n_catalog.js) — yeni dosya eklenirse yönerge de güncellenir.
   2. Her sayfa katalogu AYNI dizinden (`<script src="i18n_catalog.js">`) ve satır içi betiklerden ÖNCE yükler.
-  3. Yayın yönergesi (`BUILD.md` §6) ve `RULES.md` §4.13b "üç dosya BİRLİKTE kopyalanır" der ve üç adı sayar.
+  3. Yayın yönergesi (`docs/BUILD.md` §6) ve `RULES.md` §4.13b "üç dosya BİRLİKTE kopyalanır" der ve üç adı sayar.
   4. ÇALIŞMA ZAMANI (node vm, sahte DOM): katalog eksik kopyalansa da (yüklenmediyse) satır içi betik DÜŞMEZ — şifre sıfırlama düğmesi bağlanır
      (bugüne dek ilk satır `uygulaDil()` ReferenceError ile bütün sıfırlama mantığını durduruyordu).
 """
@@ -42,13 +42,13 @@ def test_sayfa_katalogu_ayni_dizinden_ve_ONCE_yukler(sayfa):
 
 
 def test_yayin_yonergesi_UC_DOSYA_BIRLIKTE_der():
-    build = (KOK / "BUILD.md").read_text(encoding="utf-8")
+    build = (KOK / "docs/BUILD.md").read_text(encoding="utf-8")
     kurallar = (KOK / "tools" / "i18n" / "RULES.md").read_text(encoding="utf-8")
     satir = [x for x in build.splitlines() if "auth-pages" in x and "BİRLİKTE" in x]
-    assert satir, "BUILD.md §6'da hesap sayfaları için 'üç dosya BİRLİKTE' satırı yok"
+    assert satir, "docs/BUILD.md §6'da hesap sayfaları için 'üç dosya BİRLİKTE' satırı yok"
     blok = "\n".join(build.splitlines()[build.splitlines().index(satir[0]) : build.splitlines().index(satir[0]) + 4])
     for ad in KUME:
-        assert ad in blok, f"BUILD.md hesap sayfası satırı {ad} adını saymıyor"
+        assert ad in blok, f"docs/BUILD.md hesap sayfası satırı {ad} adını saymıyor"
     assert "üç dosya BİRLİKTE" in kurallar and all(ad in kurallar for ad in KUME)
 
 

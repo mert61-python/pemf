@@ -6,6 +6,7 @@ KİP (`CI_KIP`, GITHUB_ENV'e yazılır):
   tam   — gece (cron) ya da çağıran iş akışı `kip: tam` · elle (`workflow_dispatch`) `kip=tam` · production-hardening / main / master
           push'u · birleşme tabanı bulunamadı · GENİŞ ETKİLİ dosya değişti (conftest, test yardımcıları, bağımlılık kilitleri, iş akışı,
           CI betikleri, defter / taban dosyaları, i18n katalogları) · değişen kaynak sayısı > SINIR
+          (dalın KENDİSİNE itmede — ör. `duzeltme/dalga-2` — taban uçla aynıdır; o zaman itmeden önceki uç, `--onceki`, alınır)
   hizli — kalan push / PR: KÜME = değişen test dosyaları + değişen her dosyanın ADINI (Python modülünde kök adı) anan testler + sabit
           kapılar (CI / i18n) + ESLEME tablosu (addan kestirilemeyen bağımlılık; ör. README değişince / izlenen dosya silinince ya da
           adı değişince README yol kapısı — S-242.6). Paket toplamı (fail_under, kapsam tabanı) hızlı kipte ÖLÇÜLMEZ — alt küme
@@ -19,8 +20,9 @@ ALAN (`alan <ad>`): launcher / firmware işleri kendi alanı değişmediyse hız
 gerekli durum denetimi her push'ta durum yazar).
 Kullanım:
   python tools/ci/ci_quick_set.py kip --olay <github.event_name> --dal <github.ref_name> [--istek <tam|hedefli|>] [--testler "…"]
-         [--taban <commit>] --github-env <dosya> [--github-output <dosya>]
-  python tools/ci/ci_quick_set.py alan <launcher|firmware> [--istek ...] [--olay ...] [--dal ...] --github-env <dosya>
+         [--taban <commit>] [--onceki <github.event.before>] --github-env <dosya> [--github-output <dosya>]
+  python tools/ci/ci_quick_set.py alan <launcher|firmware> [--istek ...] [--olay ...] [--dal ...] [--onceki ...] --github-env <dosya>
+         [--github-output <dosya>]
 Kapı: tools/ci/tests/test_CT2c_ci_quick_set_mode.py
 """
 
@@ -54,7 +56,7 @@ GENIS = [
         r"^tools/testkit/",  # C7: ortak eklenti (yalıtım, fikstürler), test yardımcıları / aparatlar, testlerin paylaştığı parçalar
         rf"^{_KOKLER}/(?!test_)[^/]+\.py$",  # test kökünde test OLMAYAN kod (conftest, yardımcı)
         r"^pyproject\.toml$",
-        r"^requirements[^/]*\.txt$",
+        r"^tools/python/pins/[^/]+\.txt$",
         r"^tools/build/myenv-requirements\.txt$",
         r"^\.github/workflows/tests\.yml$",
         r"^tools/ci/(ci_[^/]+|diff_cov|cov_baseline_gate|firmware_cov)\.py$",
@@ -117,13 +119,21 @@ def _git(*a: str) -> str:
     ).stdout
 
 
-def birlesme_tabani() -> str | None:
-    for aday in TABAN_ADAYLARI:
-        try:
-            return _git("merge-base", "HEAD", aday).strip() or None
-        except subprocess.CalledProcessError:
-            continue
-    return None
+def _ortak_ata(ref: str) -> str | None:
+    try:
+        return _git("merge-base", "HEAD", ref).strip() or None
+    except subprocess.CalledProcessError:  # ref yok (silinmiş uç, ilk itmenin sıfırlı `before`u)
+        return None
+
+
+def birlesme_tabani(onceki: str = "") -> str | None:
+    """Değişikliğin ölçüleceği commit; bulunamazsa None (→ tam süit). Taban uçla AYNIYSA (dalın kendisine itme) hiçbir dosya değişmemiş
+    görünür ve küme boş kalırdı: o zaman itmeden önceki uç `onceki` alınır."""
+    taban = next((t for t in map(_ortak_ata, TABAN_ADAYLARI) if t), None)
+    uc = _git("rev-parse", "HEAD").strip()
+    if taban == uc:
+        taban = _ortak_ata(onceki) if onceki else None
+    return None if taban == uc else taban
 
 
 def degisenler(taban: str) -> list[str]:
@@ -231,7 +241,7 @@ def hedefli_kume(testler: str, taban: str, kok: Path = KOK) -> tuple[str, list[s
 
 
 def kip_belirle(
-    olay: str, dal: str, istek: str, testler: str = "", taban: str = ""
+    olay: str, dal: str, istek: str, testler: str = "", taban: str = "", onceki: str = ""
 ) -> tuple[str, str, list[str], list[str]]:
     """→ (kip, neden, değişen dosyalar, küme)."""
     if istek == "hedefli":
@@ -240,9 +250,14 @@ def kip_belirle(
     neden = zorunlu_tam(olay, dal, istek)
     if neden:
         return "tam", neden, [], []
-    taban = birlesme_tabani()
+    taban = birlesme_tabani(onceki)
     if taban is None:
-        return "tam", "birleşme tabanı yok (origin/duzeltme/dalga-2 · origin/production-hardening)", [], []
+        return (
+            "tam",
+            "birleşme tabanı yok (origin/duzeltme/dalga-2 · origin/production-hardening · itmeden önceki uç)",
+            [],
+            [],
+        )
     degisen = degisenler(taban)
     genis = [d for d in degisen if genis_mi(d)]
     if genis:
@@ -274,11 +289,12 @@ def alan_degisti(ad: str, degisen: list[str]) -> bool:
     return any(re.search(p, d) for p in ALANLAR[ad] for d in degisen)
 
 
-def _yaz(github_env: Path | None, satirlar: dict[str, str]) -> None:
+def _yaz(dosya: Path | None, satirlar: dict[str, str]) -> None:
+    """GITHUB_ENV / GITHUB_OUTPUT dosyasına ekler (dosya verilmediyse yalnız konsola)."""
     for k, v in satirlar.items():
         print(f"{k}={v}")
-    if github_env is not None:
-        with github_env.open("a", encoding="utf-8") as f:
+    if dosya is not None:
+        with dosya.open("a", encoding="utf-8") as f:
             f.writelines(f"{k}={v}\n" for k, v in satirlar.items())
 
 
@@ -298,11 +314,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--istek", default="")
     ap.add_argument("--github-env", type=Path)
     ap.add_argument(
-        "--github-output", type=Path, help="adım çıktısı (kip=<kip>) — birleştirme işi parçaların kipini buradan okur"
+        "--github-output",
+        type=Path,
+        help="adım çıktısı: kip=<kip> ve hızlı kipte taban=<commit> (birleştirme işi okur) · alan=<0|1> (CI özeti okur)",
     )
     ap.add_argument("--testler", default="", help="hedefli kip: boşlukla ayrılmış test dosyası / düğüm kimliği")
     ap.add_argument(
         "--taban", default="", help="hedefli kip: bu commit'ten bu yana değişenlerin hızlı kümesi de eklenir"
+    )
+    ap.add_argument(
+        "--onceki", default="", help="github.event.before: itmeden önceki uç (dalın kendisine itmede taban)"
     )
     ap.add_argument("--kume-dosyasi", type=Path, default=KOK / "ci_kume.txt")
     a = ap.parse_args(argv)
@@ -312,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"kart yazılımı koşum takımı testleri: {len(liste)} dosya → {a.kume_dosyasi.name}")
         return 0 if liste else 2
     try:
-        kip, neden, degisen, secilen = kip_belirle(a.olay, a.dal, a.istek, a.testler, a.taban)
+        kip, neden, degisen, secilen = kip_belirle(a.olay, a.dal, a.istek, a.testler, a.taban, a.onceki)
     except (ValueError, subprocess.CalledProcessError) as e:
         print(f"!!! {e}")
         return 2
@@ -322,15 +343,15 @@ def main(argv: list[str] | None = None) -> int:
         acik = kip == "tam" or alan_degisti(a.alan_adi, degisen)
         print(f"alan {a.alan_adi}: {'KOŞAR' if acik else 'değişmedi — ağır adımlar atlanır'} ({kip}: {neden})")
         _yaz(a.github_env, {"CI_KIP": kip, "CI_ALAN": "1" if acik else "0"})
+        _yaz(a.github_output, {"alan": "1" if acik else "0"})
         return 0
     print(f"CI kipi: {kip} — {neden}")
     if kip != "tam":
         a.kume_dosyasi.write_text("".join(f"{s}\n" for s in secilen), encoding="utf-8")
         print(f"{'hızlı' if kip == 'hizli' else 'hedefli'} küme: {len(secilen)} test hedefi → {a.kume_dosyasi.name}")
     _yaz(a.github_env, {"CI_KIP": kip})
-    if a.github_output is not None:
-        with a.github_output.open("a", encoding="utf-8") as f:
-            f.write(f"kip={kip}\n")
+    # hızlı kipte fark kapsamı da AYNI tabandan ölçülür: küme yalnız o farkın testlerini koşar
+    _yaz(a.github_output, {"kip": kip} | ({"taban": birlesme_tabani(a.onceki) or ""} if kip == "hizli" else {}))
     return 0
 
 

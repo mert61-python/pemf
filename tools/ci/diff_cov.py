@@ -18,7 +18,9 @@ Rapordaki dosyalar dışındaki değişiklikler (testler, belgeler, ölçülmeye
 
 TABAN: `--taban <ref>` (birleşme tabanı alınır); verilmezse ilk bulunan: origin/duzeltme/dalga-2, duzeltme/dalga-2,
 origin/production-hardening. Değişen satır = `git diff -U0 <birleşme-tabanı>` (çalışma ağacı dahil: commit öncesi kapıda da koşar).
-ÇIKIŞ: 0 = değişen ölçülen satırların hepsi koştu · 1 = açık satır var · 2 = taban / rapor yok (kör kapı).
+Dalın KENDİSİNE itmede taban uçla aynıdır ve hiçbir satır değişmemiş görünür: o zaman yayındaki sürümün commit'inden ölçülür
+(`tools/ci/ci_contract.json` `yayindaki_uc`; kaynak depoda sürüm etiketi yok). Yine fark yoksa kapı kördür.
+ÇIKIŞ: 0 = değişen ölçülen satırların hepsi koştu · 1 = açık satır var · 2 = taban / rapor yok ya da taban = uç (kör kapı).
 """
 
 from __future__ import annotations
@@ -56,6 +58,15 @@ def birlesme_tabani(taban: str | None, kok: Path = KOK) -> str | None:
         except subprocess.CalledProcessError:
             continue
     return None
+
+
+def yayindaki_uc(kok: Path = KOK) -> str | None:
+    """Yayındaki sürümün commit'i (CI sözleşmesindeki kayıt)."""
+    try:
+        soz = json.loads((kok / "tools" / "ci" / "ci_contract.json").read_text(encoding="utf-8"))
+        return soz["yayindaki_uc"]["sha"]
+    except (OSError, KeyError):
+        return None
 
 
 def degisen_satirlar(taban_sha: str, kok: Path = KOK) -> dict[str, set[int]]:
@@ -177,6 +188,15 @@ def denetle(taban: str | None, cobertura: list[str], lcov: list[str], depo: Path
         print("!!! kapsam raporları BOŞ — kapı kör")
         return 2
     degisen = degisen_satirlar(t, depo)
+    uc = _git("rev-parse", "HEAD", kok=depo).strip()
+    if not degisen and t == uc and not taban and (yayin := yayindaki_uc(depo)):
+        t = birlesme_tabani(yayin, depo) or t
+        degisen = degisen_satirlar(t, depo)
+    if not degisen and t == uc:
+        print(
+            f"!!! fark tabanı uçla AYNI ({t[:8]}): 0 değişen dosya — kapı kör (`--taban` ya da `yayindaki_uc` gerekli)"
+        )
+        return 2
     toplam, acik = 0, {}
     for d, satirlar in sorted(degisen.items()):
         if d not in olcum:

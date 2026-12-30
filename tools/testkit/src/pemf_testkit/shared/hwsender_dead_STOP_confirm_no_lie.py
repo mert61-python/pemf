@@ -13,6 +13,9 @@ import types
 
 import pytest
 
+from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _gondericiyi_oldur as _gondericiyi_oldur
+from pemf_testkit.time_limit import DUZENEK_SN
+
 
 def _bekle(kosul, sure=5.0):
     son = time.monotonic() + sure
@@ -157,4 +160,6 @@ def _surulen_bobin(hc, d, coil_id: int = 1) -> None:
     """Senaryo: STOP'tan ÖNCE bobin GERÇEKTEN sürülür ve porta duty>0 paket yazılır (yoksa 'son paket duty 0'
     her pakette zaten doğrudur)."""
     assert hc.update_coil(coil_id, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan), 3.0), "aparat: surus paketi porta yazilmadi"
+    assert _bekle(lambda: any(not _stop_mu(b) for _, _, b in d.yazilan), DUZENEK_SN), (
+        "aparat: surus paketi porta yazilmadi"
+    )

@@ -4,7 +4,7 @@
 Kapı: test_C7_testkit_root_isolation.py
 """
 
-# `requirements.txt` içindeki sabit. Değişirse baseline yeniden ölçülmelidir.
+# `tools/python/pins/requirements.txt` içindeki sabit. Değişirse baseline yeniden ölçülmelidir.
 BEKLENEN_RUNTIME_SKLEARN = "1.7.2"
 # ── BASELINE ────────────────────────────────────────────────────────────────
 # `pemf_ai/` altındaki (canlı çıkarım ağacı) her .pkl için serileştirme sürümü.

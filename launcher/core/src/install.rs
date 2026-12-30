@@ -95,7 +95,7 @@ pub const ENV_ENABLE_TUNNEL: &str = "PEMF_ENABLE_TUNNEL";
 /// ÜÇÜNCÜ ÖRNEĞİ. Bu değişken `backend_env()`'de YOKTU. Servis kurulumu (`infra/deploy/device.env`) onu
 /// `auto` olarak AÇIKÇA veriyor — hem de yanındaki uyarıyla: *"boş bırakılırsa kod oto-algılama
 /// YAPMAZ → sabit COM10'a düşer (yanlış port riski)"*. Ama LAUNCHER yolu — yani siteden indirip
-/// kuran HER klinik, BUILD.md'nin "ANA dağıtım" dediği yol — geçirmiyordu.
+/// kuran HER klinik, docs/BUILD.md'nin "ANA dağıtım" dediği yol — geçirmiyordu.
 ///
 /// Sonuç zinciri (`backend/server/src/pemf_backend/device/stm32_transport.py`): değişken boşsa `configured = FIXED_STM32_PORT`
 /// (= `COM10`) ve oto-algılama YALNIZ `auto` ile açılır. ST-Link VCP'nin COM numarası Windows'un

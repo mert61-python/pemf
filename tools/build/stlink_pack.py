@@ -7,8 +7,8 @@ yasaklıyor → yayın paketine GİREMEZ (S-OF.7, `stm32prog_pack.py`). Kalıcı
 seri numarasıyla listeler, T-b) — "tezgâhta (OF2) doğrulanırsa pakete o girer".
 
 LİSANS (rapor `DENETIM\\OTO-FIRMWARE.md` OF1c a): stlink BSD-3-Clause — ikili yeniden dağıtımda telif bildirimi + koşullar + feragat
-belgede (`doc/LICENSE-stlink.md` = depodaki `tools/build/stlink_LICENSE.md`; ayrıca `THIRD_PARTY_LICENSES.md`). Windows ikilileri libusb
-1.0.30'u (LGPL-2.1-or-later) STATİK taşır → st-flash'ın ve libusb'nin tam kaynağı + yazılı kaynak teklifi `THIRD_PARTY_LICENSES.md` LGPL
+belgede (`doc/LICENSE-stlink.md` = depodaki `tools/build/stlink_LICENSE.md`; ayrıca `docs/licenses/THIRD_PARTY_LICENSES.md`). Windows ikilileri libusb
+1.0.30'u (LGPL-2.1-or-later) STATİK taşır → st-flash'ın ve libusb'nin tam kaynağı + yazılı kaynak teklifi `docs/licenses/THIRD_PARTY_LICENSES.md` LGPL
 bölümünde (kullanıcı değiştirilmiş libusb ile yeniden derleyebilir, LGPL-2.1 §6). İkililer DEPOYA KONMAZ (depo dışı `assets/release/stlink/`).
 
 SABİT SÜRÜM: `tools/build/stlink_dosyalari.json` — resmî zip'in (`kaynak`) sha256 + boyutu ve pakete giren her dosyanın sha256 / boyutu.

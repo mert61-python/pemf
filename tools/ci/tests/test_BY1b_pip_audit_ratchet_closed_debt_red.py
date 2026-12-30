@@ -154,7 +154,7 @@ def _kilit(yol: Path) -> dict[str, str]:
 def test_KRITIK_borctaki_her_paket_SEVK_KILIDINDE_ayni_surumle():
     """Yükseltilen paketin satırı eski sürümle, çıkarılan paketin satırı (ör. Y358 `tables`) listede BAYAT kalamaz."""
     sevk = _kilit(KOK / "tools" / "build" / "myenv-requirements.txt")
-    test = _kilit(KOK / "requirements-test.txt")
+    test = _kilit(KOK / "tools/python/pins/requirements-test.txt")
     for k in au.borc_oku()["pip"]["bilinen_borc"]:
         ad = re.sub(r"[-_.]+", "-", k["paket"]).lower()
         assert sevk.get(ad) == k["surum"], f"borç {k['paket']} {k['surum']} ≠ sevk kilidi {sevk.get(ad)}"
@@ -184,7 +184,7 @@ def test_KRITIK_security_yml_CIRCIR_kipini_kullanir_kod_YUTULMAZ():
     run = _pip_audit_run()
     assert "|| true" not in run and "pip-yoksay" not in run, "pip-audit yine yalnız yoksayıyor / kod yutuluyor"
     ciktilar = []
-    for kaynak in ("tools/build/myenv-requirements.txt", "requirements-test.txt"):
+    for kaynak in ("tools/build/myenv-requirements.txt", "tools/python/pins/requirements-test.txt"):
         m = re.search(
             rf'rc=0; pip-audit -r {re.escape(kaynak)} --no-deps --disable-pip --desc -f json -o ("\$RUNNER_TEMP/[\w.-]+") \|\| rc=\$\?\n'
             r'\s*\[ "\$rc" -le 1 \] \|\| \{ echo "::error::[^"]+"; exit "\$rc"; \}',

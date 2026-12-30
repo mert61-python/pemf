@@ -29,4 +29,4 @@ Kullanıcı makinesinde koşan PowerShell betikleri; pakete `scripts/` adıyla g
 - `pemf_footprint.ps1` tek-kaynaktır — yeni artefakt eklersen önce burayı güncelle.
 
 ---
-İlgili: [BUILD.md](../../../BUILD.md) · [infra/deploy/](../../../infra/deploy/README.md) · [tools/](../../../tools/README.md) · [launcher/](../../../launcher/README.md)
+İlgili: [docs/BUILD.md](../../../docs/BUILD.md) · [infra/deploy/](../../../infra/deploy/README.md) · [tools/](../../../tools/README.md) · [launcher/](../../../launcher/README.md)

@@ -43,7 +43,7 @@ MARK = 'pytestmark = pytest.mark.xdist_group("tek_basina")'
 
 
 def _run(tmp_path, files, workers=3) -> dict[str, tuple[float, float]]:
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel süit")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel süit")
     d, log = tmp_path / "suite", tmp_path / "log"
     d.mkdir()
     log.mkdir()
@@ -84,7 +84,7 @@ def test_a_timing_test_starts_after_every_other_worker_is_done(tmp_path, files, 
 
 def test_work_of_a_crashed_worker_is_not_run_next_to_the_timing_test():
     """Çöken işçinin işi kuyruğun sonuna geri eklenir; sıra yine süre ölçende değil onda."""
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel süit")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel süit")
     config = SimpleNamespace(getvalue=lambda name: "loadgroup" if name == "dist" else ["popen"], option=SimpleNamespace(tx=["popen"], maxprocesses=None, numprocesses=1))  # fmt: skip
     s = xdist_group.zamanlayici(config, None)
     sent = []

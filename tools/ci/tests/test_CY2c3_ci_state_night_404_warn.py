@@ -118,11 +118,11 @@ def test_KRITIK_gece_KIRMIZI_UYARI_TR_EN_yayin_DURMAZ(monkeypatch, capsys):
     assert satir and "WARNING" in satir[0] and "nightly" in satir[0].lower(), cikti
 
 
-def test_gece_HIC_bitmedi_UYARI_TR_EN(monkeypatch, capsys):
+def test_gece_HIC_kosmadi_UYARI_TR_EN(monkeypatch, capsys):
     _sahte_gh(monkeypatch, kayitlar=_kayitlar(), gece=None)
     assert cd.main(["--sha", SHA]) == 0
     cikti = capsys.readouterr().out
-    satir = [s for s in cikti.splitlines() if "hiç bitmedi" in s]
+    satir = [s for s in cikti.splitlines() if "hiç koşmadı" in s]
     assert satir and "WARNING" in satir[0] and "nightly" in satir[0].lower(), cikti
 
 

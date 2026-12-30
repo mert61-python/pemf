@@ -24,7 +24,7 @@ def test_KARSIT_D3I_A2_7_ortam_SURUM_farkini_ve_KURULU_OLMAYANI_raporlar():
     hata = kd.ortam({"packaging": kurulu}, {"packaging": kurulu + ".post999", "d3i-a2-7-olmayan-dagitim": "1.0"})
     assert any("`packaging` kurulu" in h and "≠ kilit" in h for h in hata), hata
     assert any("d3i-a2-7-olmayan-dagitim" in h and "KURULU DEĞİL" in h for h in hata), hata
-    assert not any("requirements.txt" in h for h in hata), f"aynı sürüm fark sayıldı: {hata}"
+    assert not any("tools/python/pins/requirements.txt" in h for h in hata), f"aynı sürüm fark sayıldı: {hata}"
 
 
 def test_KARSIT_D3I_A2_7_PEP440_esdeger_yazim_FARK_SAYILMAZ_gercek_fark_SAYILIR():

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""TA T6 (S-I18N.7 + S-D67.9) · NOTICE (THIRD_PARTY_LICENSES.md): başlatıcının Rust crate'leri + LGPL bileşenleri.
+"""TA T6 (S-I18N.7 + S-D67.9) · NOTICE (docs/licenses/THIRD_PARTY_LICENSES.md): başlatıcının Rust crate'leri + LGPL bileşenleri.
 
 Önce: `launcher/Cargo.lock`taki 437 crate'in HİÇBİRİ atıf listesinde yoktu; `pi-heif` satırı "BSD-3-Clause (sınıflandırıcı: LGPLv3)"
 diyerek hangisinin neye uygulandığını söylemiyordu; LGPL bileşenleri (pi-heif ikilileri, soxr, zeroconf) için lisans METNİ ve tam
@@ -19,7 +19,7 @@ from pemf_testkit import kok
 from tools.release import license_inventory as u
 
 KOK = kok()
-NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
+NOTICE = KOK / "docs/licenses/THIRD_PARTY_LICENSES.md"
 
 
 def _notice_rust_satirlari(metin: str) -> set[tuple[str, str]]:
@@ -111,7 +111,11 @@ def test_KRITIK_LGPL_bilesenleri_TAM_SURUM_kaynak_ve_TAM_lisans_metni():
     metin = NOTICE.read_text(encoding="utf-8")
     python_tablosu = dict(re.findall(r"^\| `([a-z0-9_.-]+)` \| ([^ |]+) \|", metin.split("### ", 1)[0], re.M))
     sabit = dict(
-        re.findall(r"^([A-Za-z0-9_.-]+)==([^\s#]+)", (KOK / "requirements.txt").read_text(encoding="utf-8"), re.M)
+        re.findall(
+            r"^([A-Za-z0-9_.-]+)==([^\s#]+)",
+            (KOK / "tools/python/pins/requirements.txt").read_text(encoding="utf-8"),
+            re.M,
+        )
     )
     for ad, surum, lisans, kaynak, metinler in u.LGPL_BILESENLERI:
         assert surum in kaynak, f"{ad}: kaynak bağlantısı TAM sürümü ({surum}) taşımıyor: {kaynak}"
