@@ -561,6 +561,11 @@
         "korBolge": "The camera does not see the first ~{{cm}} cm from the front profile lip — the sample may have been placed there; move it inside the rings.",
         "petriYok": "The well plate is not visible in frame — place the plate flat on the tray, bring the camera directly overhead so the plate is fully in frame, and make sure the cabin marker stays visible."
       },
+      "kediKalibrasyon": {
+        "kameraOynamis": "The cabin camera seems to have moved. Put it back in its place; if that does not help, the person who installed the cabin should calibrate it again.",
+        "okunamadi": "The cabin calibration could not be read. The person who installed the cabin should do it again.",
+        "yapilmamis": "The cabin has not been calibrated. The person who installed it should do this."
+      },
       "mesaj": {
         "hazirlikBasladi": "Preparation started",
         "hazirlikCalisiyor": "Preparation is already running"

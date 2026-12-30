@@ -124,6 +124,7 @@ class KediSaglayici:
         if sonuc is None:
             sonuc = air._localize_organ_cpu(frame_bgr, hedef_id)
         self._kabin_disi_isaretle(sonuc)
+        self._isaret_kalibresi_isle(getattr(air._kedi_organ_izi, "organlar", None))
         # FK · K1: sabit düzlem engeli (ilk kod) — ipucu "organ görünmüyor" yerine kalibrasyonun EYLEMİNİ söyler. Engel yoksa None.
         self._duzlem_engeli = next(
             iter((getattr(air._kedi_organ_izi, "duzlem", None) or {}).get("engeller") or []), None
@@ -148,6 +149,33 @@ class KediSaglayici:
         except Exception:
             self._kabin_disi = False
 
+    #: #42: kalibrasyon dosyası YOKKEN son ölçümde kabin konumu ArUco işaretinden bulundu mu (bulunduysa "kalibrasyon yok" denmez).
+    _isaretten_kalibre = False
+
+    def _isaret_kalibresi_isle(self, organlar) -> None:
+        """Hayvan görülen her ölçümde yenilenir; hayvan görülmeyen kare bilgi taşımaz (önceki değer kalır)."""
+        if organlar:
+            self._isaretten_kalibre = any(isinstance(o, dict) and bool(o.get("calibrated")) for o in organlar.values())
+
+    def kapi_engeli(self) -> tuple:
+        """#42 (2.4.5): kedide konumu kesen KALİBRASYON nedeni → (makine kodu, istek dilinde metin); engel yoksa ("", "").
+
+        Kalibrasyon hiç yapılmamışsa güven tavanı (0,25) eşiğin (0,3) altındadır: hedef HİÇBİR karede bulunamaz, ama ekran ışığı ve
+        kamera açısını suçluyordu. Eşikler DEĞİŞMEZ, yalnız neden söylenir. Kalibrasyon ekranı veteriner profilinde yoktur → metin
+        "kurulumu yapan kişi" der. `kamera_oynamis` kedide AYRI kodla gider: panel o kodda yalnız araştırmanın çağırabildiği
+        "İşaretleri denetle" düğmesini çizer."""
+        kod = getattr(self, "_duzlem_engeli", None)
+        if not kod and not self._isaretten_kalibre and duzlem_durumu() == (None, None):
+            kod = "kalibrasyon_yok"
+        if kod == "kalibrasyon_yok":
+            return kod, ceviri.t("ai.pro.kediKalibrasyon.yapilmamis")
+        if kod == "kalibrasyon_bozuk":
+            return kod, ceviri.t("ai.pro.kediKalibrasyon.okunamadi")
+        if kod == "kamera_oynamis":
+            return "kalibrasyon_kamera_oynamis", ceviri.t("ai.pro.kediKalibrasyon.kameraOynamis")
+        metin = kapi_metni(kod) if kod else None
+        return (kod, metin) if metin else ("", "")
+
     def predict(self, x_mm: float, y_mm: float, z_mm: float, hedef_id: int) -> tuple:
         """ODK: mühürdeki ODAK ayarıyla (`odak_ayarla`) faz / duty ODAK'tan (CST alan tablosu). Duty kırpması ZARFTA yapılır.
         AP-17 (sahip 14 Kasım): ODAK ayarı YOKSA SIFIR (bobin sürülmez) — hocanın em_kedi doz modeli SÜRÜŞ KAYNAĞI OLMAZ (araştırma
@@ -171,9 +199,9 @@ class KediSaglayici:
         """2026-08-24 sahip isteği: "hayvan yok" ile "hayvan var, organ görünmüyor" AYRI eylem
         gerektirir; metinler o günkü hâliyle korunur (kaynak-regex kapısı bunları arar)."""
         ad = hedef_adi or ceviri.t("ai.pro.hedefOrgan")
-        _engel = getattr(self, "_duzlem_engeli", None)
-        if ozne_var and _engel and kapi_metni(_engel):
-            return kapi_metni(_engel)
+        _kod, _engel = self.kapi_engeli()
+        if _engel and (ozne_var or _kod == "kalibrasyon_yok"):
+            return _engel
         if ozne_var and getattr(self, "_kabin_disi", False):
             return ceviri.t("ai.pro.ipucu.kabinDisi", ad=ad)
         if ozne_var:

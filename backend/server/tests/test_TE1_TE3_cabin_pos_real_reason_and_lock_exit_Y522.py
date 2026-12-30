@@ -102,6 +102,9 @@ def test_TE1_kapi_fiziksel_kodu_kollari():
 
 
 def test_TE1_kalite_kalan_karede_ve_kamera_kopunca_kod_TEMIZ(monkeypatch):
+    monkeypatch.setattr(
+        air.ai_pro_hedef, "duzlem_durumu", lambda: ({"kamera": {}}, None)
+    )  # kalibrasyon var (#42 değil)
     kalite = air._kalite_alanlari("karanlik")
     assert kalite["kapi_eylem"] == "" and kalite["kapi_eylem_kodu"] == ""
     monkeypatch.setattr(air, "_ai_organ_cache", dict(air._ai_organ_cache, kapi_eylem_kodu="kamera_oynamis"))

@@ -394,10 +394,13 @@ def test_ai_fail_gunluk_Turkce_yanit_istek_dilinde(dil, caplog):
 # ── 4) AI Pro: organ / model adları (veri Türkçe, gösterim istek dilinde), hazırlık hatası, bildirim ─────────────────────────────────────
 
 
-def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil):
+def test_organ_ve_model_adlari_veri_Turkce_gosterim_istek_dilinde(dil, monkeypatch):
     from pemf_backend.ai import ai_pro_target as ai_pro_hedef
     from pemf_backend.api import ai_router
 
+    monkeypatch.setattr(
+        ai_pro_hedef, "duzlem_durumu", lambda: ({"kamera": {}}, None)
+    )  # kalibrasyon var (#42 ipucu ayrı)
     k = ai_pro_hedef.KediSaglayici()
     assert k.hedef_adi(2) == "Böbrek" and ai_router._organ_adi(0) == "Tüm Vücut"  # VERİ (`mode`): dil ne olursa Türkçe
     assert k.hedef_adi_gosterim(2) == _t("Böbrek", "Kidney", dil)

@@ -561,6 +561,11 @@
         "korBolge": "Kamera ön profil çıkıntısından ilk ~{{cm}} cm'yi görmez — örnek oraya konmuş olabilir; halkaların içine kaydırın.",
         "petriYok": "Kadrajda petri plakası görünmüyor — plakayı tepsiye düz yerleştirin, kamerayı tepeden tam kadraja alın ve kabin işaretinin görünür kaldığından emin olun."
       },
+      "kediKalibrasyon": {
+        "kameraOynamis": "Kabin kamerası yerinden oynamış görünüyor. Kamerayı eski yerine oturtun; olmazsa kurulumu yapan kişi kalibrasyonu yenilemeli.",
+        "okunamadi": "Kabin kalibrasyonu okunamadı — kurulumu yapan kişi yeniden yapmalı.",
+        "yapilmamis": "Kabin kalibrasyonu yapılmamış — kurulumu yapan kişi yapmalı."
+      },
       "mesaj": {
         "hazirlikBasladi": "Hazırlık başladı",
         "hazirlikCalisiyor": "Hazırlık zaten çalışıyor"

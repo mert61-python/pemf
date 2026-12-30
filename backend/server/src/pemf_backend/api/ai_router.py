@@ -1543,6 +1543,21 @@ def _arastirma_aipro_kapisi(saglayici) -> None:
     )
 
 
+#: 2.4.5 (`SOZLESME.md`): AI Pro ret yanıtının MAKİNE kodu bu başlıkta gider (CORS'ta açık); gövde `{"detail": <metin>}` değişmez.
+NEDEN_BASLIGI = "X-PEMF-Neden"
+
+
+def _nedenli_ret(status: int, kod: str, metin: str) -> HTTPException:
+    """Nedeni hem insana (`detail`, istek dili) hem arayüze (`X-PEMF-Neden` kodu) söyleyen ret; arayüz metne bakıp dallanmaz."""
+    return HTTPException(status_code=status, detail=metin, headers={NEDEN_BASLIGI: kod})
+
+
+def _saglayici_engeli(saglayici) -> tuple:
+    """#42: sağlayıcının kendi kalibrasyon engeli → (kod, metin); bildirmeyen sağlayıcıda (petri / fantom: PEMF kapısı) ("", "")."""
+    engel = getattr(saglayici, "kapi_engeli", None)
+    return engel() if callable(engel) else ("", "")
+
+
 def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
     """KD · Y259 (sahip 2026-11-10): araştırma modelleri (petri / fantom) YALNIZ geçerli SABİT DÜZLEM kalibrasyonuyla önerilir,
     başlatılır ve SÜRÜLÜR → değilse 409 (nedeni + eylemi istek dilinde). Kedi bu kapıya TABİ DEĞİL (kendi Y142 kapısı).
@@ -1552,7 +1567,7 @@ def _duzlem_kalibrasyonu_kapisi(saglayici) -> None:
         return
     kod = ai_pro_hedef.duzlem_surus_engeli(saglayici)
     if kod:
-        raise HTTPException(status_code=409, detail=ai_pro_hedef.kapi_metni(kod) or kod)
+        raise _nedenli_ret(409, kod, ai_pro_hedef.kapi_metni(kod) or kod)
 
 
 #: Y764 (sahip 26-12, Y142'nin yerine): KEDİ AI Pro kapalı döngü SÜRÜŞÜ üründe AÇIK; bu bayrak KAPATMA bayrağıdır. Sürüş yalnız ODAK kedi
@@ -1710,6 +1725,9 @@ def _saglayici_cache_alanlari() -> dict:
         "" if m.get("plaka_dogrulanmadi") == "plakaYok" else _kapi_fiziksel_eylemi(m.get("pemf_kapisi")),
         uyari_metni,
     )
+    eylem_kodu = _kapi_fiziksel_kodu(m.get("pemf_kapisi")) if eylem else ""
+    if not m:  # #42: kedinin meta'sı BOŞTUR (PEMF kapısı yok); kalibrasyon engelini sağlayıcı kendisi söyler
+        eylem_kodu, eylem = _saglayici_engeli(_aktif_saglayici())
     return {
         "targets": m.get("targets") or [],
         "method": m.get("method") or "",
@@ -1724,7 +1742,7 @@ def _saglayici_cache_alanlari() -> dict:
         "kapi_eylem": eylem,
         # YALNIZ-EK (TE-1 · Y522): gösterilen fiziksel eylemin MAKİNE kodu (ör. `kamera_oynamis` → panel "İşaretleri
         # denetle" düğmesi); eylem yoksa (ardışık süzgeç / plakaYok / kapı geçti) "".
-        "kapi_eylem_kodu": _kapi_fiziksel_kodu(m.get("pemf_kapisi")) if eylem else "",
+        "kapi_eylem_kodu": eylem_kodu,
         # AP-B6 (S-AP.6): kapı FİZİKSEL OLMAYAN nedenle (kalite / yerleşim) ya da plaka makullik reddiyle kestiyse NEDEN + EYLEM (dile çevrilmiş).
         # KA KP9: ikisi de yalnız aynı kodla art arda 2. lokalizasyonda dolu (`_kapi_ardisik_suz`).
         "kapi_uyari": uyari,
@@ -1847,12 +1865,16 @@ def _kalite_alanlari(kalite) -> dict:
     uyarı kalite eylemi (`kapiUyari`). Geçtiyse yalnız `kalite_engeli` temizlenir."""
     if not kalite:
         return {"kalite_engeli": None}
+    kod, eylem = _saglayici_engeli(_aktif_saglayici())
+    if kod not in ("kalibrasyon_yok", "kalibrasyon_bozuk"):
+        kod, eylem = "", ""  # TE-1: kalite kalan karede fiziksel eylem (ve düğmesi) yok
     return {
         "kalite_engeli": kalite,
         "targets": [],
-        "kapi_eylem": "",
-        "kapi_eylem_kodu": "",  # TE-1: kalite kalan karede fiziksel eylem (ve düğmesi) yok
-        "kapi_uyari": ai_pro_hedef.kalite_metni(kalite),
+        # #42: kedide kalibrasyon hiç yoksa asıl neden odur (ışığı düzeltmek öneri getirmez)
+        "kapi_eylem": eylem,
+        "kapi_eylem_kodu": kod,
+        "kapi_uyari": "" if eylem else ai_pro_hedef.kalite_metni(kalite),
         "izgara_dogrulanmadi": None,  # TE-16: kalite kalan karede ızgara hiç değerlendirilmedi (önceki karenin bayrağı kalmasın)
     }
 
@@ -2653,6 +2675,7 @@ def _ai_hazirlik_loop():
                                 "targets": _ai_organ_cache.get("targets") or [],
                                 "method": _ai_organ_cache.get("method") or "",
                                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
+                                "kapiEylemKodu": _ai_organ_cache.get("kapi_eylem_kodu") or "",  # YALNIZ-EK (#42)
                                 "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
                                 # YALNIZ-EK (TE-16): plaka ızgarası bu karede doğrulanmadı → panel "✓ Bulundu" demez
                                 "izgaraDogrulanmadi": bool(_ai_organ_cache.get("izgara_dogrulanmadi")),
@@ -3262,6 +3285,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 "targets": _ai_organ_cache.get("targets") or [],
                 "method": _ai_organ_cache.get("method") or "",
                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
+                "kapiEylemKodu": _ai_organ_cache.get("kapi_eylem_kodu") or "",  # YALNIZ-EK (#42)
                 "kameraKoptu": bool(_ai_organ_cache.get("kamera_koptu")),  # YALNIZ-EK (KA KP4)
                 # YALNIZ-EK (TE-16): plaka ızgarası bu karede doğrulanmadı → panel "✓ Bulundu" demez
                 "izgaraDogrulanmadi": bool(_ai_organ_cache.get("izgara_dogrulanmadi")),
@@ -3585,6 +3609,9 @@ def propose_ai_pro(request: Request, payload: AiProProposePayload = AiProPropose
         # sunucuda bir bayrak set ediyor ve kare akmadığı için HİÇBİR ŞEY olmuyordu — kullanıcı
         # aynı hataya kilitleniyordu. Akış düzeltildi (panel artık hazırlık aşamasında kare
         # akıtıyor); mesaj da ne olduğunu ve kimin ne yapacağını dürüstçe söylüyor.
+        _engel_kodu, _engel_metni = _saglayici_engeli(_saglayici)
+        if _engel_kodu:  # #42: "kendiliğinden tamamlanır" demek yanlış — kalibrasyon yapılmadan hiçbir karede bulunamaz
+            raise _nedenli_ret(409, _engel_kodu, _engel_metni)
         with _ai_cache_lock:
             _kedi = bool(_ai_organ_cache.get("kedi_var"))  # anahtar adı korunur: "özne kadrajda"
         _ad = ai_pro_hedef.hedef_gosterim_adi(_saglayici, oid) or ceviri.t("ai.pro.hedefOrgan")
@@ -4900,6 +4927,7 @@ async def ai_pro_frame(
                 "targets": _ai_organ_cache.get("targets") or [],
                 "method": _ai_organ_cache.get("method") or "",
                 "kapiEylem": _ai_organ_cache.get("kapi_eylem") or "",  # YALNIZ-EK (KD-3a · B-KD3a.1)
+                "kapiEylemKodu": _ai_organ_cache.get("kapi_eylem_kodu") or "",  # YALNIZ-EK (#42)
                 "targetLabel": _ai_organ_cache.get("target_label") or "",
             }
         )
@@ -6619,18 +6647,14 @@ async def ai_hazirlik(derin: int = 0):
         yanit["pip_yasagi"] = _pip_yasagi_durumu()
     # Araştırma AI Pro bayrağı: sahada "neden Onayla açılmıyor?" sorusu tek istekle yanıtlanır
     # (frozen EXE'de env'in servise geçtiği de böyle doğrulanır).
+    petri = ai_pro_hedef.model_adi(ai_pro_hedef.SAGLAYICILAR.get("petri"))
+    petri_acik = _arastirma_aipro_acik()
     yanit["arastirmaAiPro"] = {
-        "acik": _arastirma_aipro_acik(),
+        "acik": petri_acik,
         "bayrak": ARASTIRMA_AIPRO_BAYRAGI,
         # T-f (yalnız-ek) · FK1b Y422: fantom sürüşü bayraksız, üründe AÇIK (ayrı fantom bayrağı kaldırıldı).
         "fantomAcik": True,
-        "neden": (
-            ""
-            if _arastirma_aipro_acik()
-            else ceviri.t(
-                "ai.pro.hata.arastirmaDogrulama", model=ai_pro_hedef.model_adi(ai_pro_hedef.saglayici_al("petri"))
-            )
-        ),
+        "neden": "" if petri_acik else ceviri.t("ai.pro.hata.arastirmaDogrulama", model=petri),
     }
     return yanit
 
