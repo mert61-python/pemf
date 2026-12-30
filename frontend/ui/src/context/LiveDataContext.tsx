@@ -30,6 +30,7 @@ import { DeviceNoticeSource } from "@/components/notice/DeviceNoticeSource";
 import { useNetworkReachability } from "@/hooks/useNetworkReachability";
 import { useForegroundReconnect } from "@/hooks/useForegroundReconnect";
 import { useStmUnknown } from "@/hooks/useStmUnknown";
+import { unreadGroups } from "@/utils/notificationGroups";
 import { tanitimDeposu, useTanitimDurumu, useTanitimEngeli } from "@/tutorial/tourCard";
 import { stmBobiniMi } from "@/services/coilVisibility";
 import type {
@@ -280,7 +281,6 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   );
   const [sensorHistory, setSensorHistory] = useState<CoilSensorHistory>({});
   const [wsConnected, setWsConnected] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [aiVisionData, setAiVisionData] = useState<AiVisionData>();
   // GA (istem 53): son canlı alan haritası + abone sayacı (`alanAbone`).
   const [alanHaritasi, setAlanHaritasi] = useState<AlanHaritasiVerisi | null>(null);
@@ -393,8 +393,6 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
         gelisDamgala(data.activeTreatment); // R4-A.3
         snapshotRef.current = data;
         setSnapshot(data);
-        const unread = (data.notifications ?? []).filter((n) => !n.read).length;
-        setUnreadCount(unread);
         break;
       }
 
@@ -599,7 +597,6 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
           snapshotRef.current = updated;
           return updated;
         });
-        setUnreadCount((c) => c + 1);
         break;
       }
 
@@ -862,8 +859,10 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   // Üstteki 4sn'lik ticker bu değerin zamanla tazelenmesini sağlar.
   const aiVisionFresh = !!aiVisionData && wsConnected && Date.now() - aiVisionTsRef.current < 6000;
 
+  // Zildeki sayı listeden hesaplanır (2.4.5 #6): liste nereden değişirse değişsin (açılış verisi, tek ileti, okundu, temizle) sayı onunla döner.
+  const unreadCount = useMemo(() => unreadGroups(snapshot.notifications), [snapshot.notifications]);
+
   const markAllRead = useCallback(() => {
-    setUnreadCount(0);
     setSnapshot((prev) => {
       // Okunan id'leri hatırla → sonraki snapshot bunları "okunmamış"a geri döndürmesin.
       for (const n of prev.notifications ?? []) readIdsRef.current.add(String((n as any)?.id));
@@ -875,7 +874,6 @@ export function LiveDataProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearNotifications = useCallback(async () => {
-    setUnreadCount(0);
     setSnapshot((prev) => ({ ...prev, notifications: [] }));
     // apiPost: uzaktan auth header'ı + zaman aşımı (ham fetch tokensiz tünelde 401'liyordu).
     await apiPost("/notifications/clear", {}, null, { silent: true });

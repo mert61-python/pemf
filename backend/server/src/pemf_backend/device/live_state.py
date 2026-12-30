@@ -803,6 +803,10 @@ def _push_notification(message: str, level: str = "info", mesajlar: dict | None 
         notif = {"id": _notif_counter, "message": message, "level": level, "timestamp": datetime.now().isoformat()}
         if mesajlar:
             notif["mesajlar"] = dict(mesajlar)
+        olay = (_BILDIRIM_META.get() or {}).get("olay")
+        # 2.4.5 #6: tek olayın (kablo çekildi) iletileri zilde ayrı durur; arayüz aynı `olay`ı tek satırda gösterir
+        if olay:
+            notif["olay"] = olay
         _live_state["notifications"].insert(0, notif)
         if len(_live_state["notifications"]) > 50:
             _live_state["notifications"].pop()

@@ -12,6 +12,7 @@ import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import type { AppNotification, NotificationLevel } from "@/types/domain";
 import { ExpandableText } from "@/components/ui/ExpandableText";
+import { groupNotifications } from "@/utils/notificationGroups";
 import { withoutLeadingSymbol } from "@/utils/leadingSymbol";
 import { isOpenError } from "@/utils/openError";
 import { useTranslation } from "react-i18next";
@@ -43,7 +44,7 @@ export function NotificationCenter({ maxVisible = 20, compact = false }: Props) 
   const { t } = useTranslation();
   const { snapshot } = useLiveData();
   const s = useDesignStyles(createStyles);
-  const notifications = gorunecekler(snapshot.notifications ?? [], maxVisible);
+  const notifications = gorunecekler(groupNotifications(snapshot.notifications), maxVisible);
   if (notifications.length === 0) {
     return (
       <View style={s.empty}>

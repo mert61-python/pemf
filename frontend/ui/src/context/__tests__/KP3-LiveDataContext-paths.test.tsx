@@ -88,7 +88,7 @@ describe("WS iletileri", () => {
     for (let i = 0; i < 52; i++) await ilet({ type: "notification", data: { id: `n${i}`, title: `B${i}`, read: false } });
     expect(ctx.snapshot.notifications).toHaveLength(50);
     expect(ctx.snapshot.notifications[0]).toMatchObject({ id: "n51" });
-    expect(ctx.unreadCount).toBe(52);
+    expect(ctx.unreadCount).toBe(50); // 2.4.5 #6: sayı listeden hesaplanır — listede olmayan (50 tavanından düşen) ileti sayılmaz
     const once = JSON.stringify(ctx.snapshot);
     await ilet({ type: "bilinmeyen_tur", data: { x: 1 } });
     for (const tur of ["sensor_data", "coil_status", "coil_ack", "stm_coil_update"]) {

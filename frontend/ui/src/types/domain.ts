@@ -197,6 +197,8 @@ export interface AppNotification {
   read?: boolean;
   /** Uyarının nedeni ortadan kalktı (2.4.5 #58): uyarı sayılmaz, geçmişte «Çözüldü» diye durur. Yoksa çözülmedi ya da eski sunucu. */
   cozuldu?: boolean;
+  /** İletiyi doğuran tek olay ("stm_disconnected"): aynı olayın iletileri zilde tek satırdır (`groupNotifications`). Yoksa ileti kendi başınadır. */
+  olay?: string;
 }
 
 // ─── System ──────────────────────────────────────────────────────────────────
