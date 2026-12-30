@@ -9,7 +9,7 @@ const DEFAULT_FREQUENCY = 100;
 export function sourceText({ file, frequency, live, quantity, torus }: Pick<Scene, 'file' | 'frequency' | 'live' | 'quantity' | 'torus'>, format: Intl.NumberFormat): string {
   if (!file || torus) return t('source.formula');
   if (quantity === 'B') return t('source.formulaChecked');
-  return t('source.electric', { frequency: live ? t('source.ownFrequency') : `${format.format(frequency)} Hz`, conductivity: format.format(file.header.conductivity) });
+  return t('source.electric', { current: live ? t('source.steepest') : t('source.sine', { frequency: format.format(frequency) }), conductivity: format.format(file.header.conductivity) });
 }
 
 /** |E| neden seçilemiyor: dosya yok ya da alt bobinler SP-FT-180. Seçilebiliyorsa boş. */

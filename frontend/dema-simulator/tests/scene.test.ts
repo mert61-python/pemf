@@ -113,8 +113,8 @@ test("kaynak satırı: |B| formül, |E| dokuda hesap; denetlendiği yalnız dosy
   assert.equal(sourceText({ ...base, file, torus: true }, format), formulaOnly);
   assert.equal(sourceText({ ...base, file }, format), "Kaynak: formül (havada ince tel), Elmer ile denetlendi. Alüminyum kafes ve doku dahil değildir.");
   const electric = sourceText({ ...base, file, quantity: "E" }, format);
-  assert.equal(electric, "Kaynak: kedi dokusunda sayısal hesap (60 Hz), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde 0,3 S/m alınır.");
-  assert.match(sourceText({ ...base, file, quantity: "E", live: user }, format), /\(bobinlerin kendi frekansı\)/);
+  assert.equal(electric, "Kaynak: kedi dokusunda sayısal hesap (60 Hz sinüs akımı), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde 0,3 S/m alınır.");
+  assert.match(sourceText({ ...base, file, quantity: "E", live: user }, format), /\(akımın en hızlı değiştiği an\)/);
 });
 
 test("|E| tablosu tek noktanın en büyüğünü değil noktaların %99'unun altında kaldığı değeri yazar, başlığı da bunu söyler", () => {
@@ -158,6 +158,7 @@ test("alan: |E| dosyadan, |B| dosya varken de hocanın formülünden", () => {
   scene.shown(user, null);
   near(combine(fields, coils), formula.combine(fields, coils).map((value) => value * scene.frequency * 0.1));
   near(combine(inside, coils), formula.combine(inside, coils).map((value) => value * scene.frequency * 0.1));
+  near(combine(fields, coils.map((item) => ({ ...item, swing: 3 }))), formula.combine(fields, coils).map((value) => 3 * value * scene.frequency * 0.1));
   scene.wanted = "B";
   scene.setFile(null);
   scene.shown(user, null);

@@ -24,7 +24,8 @@ export function combine(fields: Float32Array[], coils: SceneCoil[]): Float64Arra
   const magnitude = (group: SceneCoil[], frequency: number): Float64Array => {
     if (scene.quantity === 'B') return formula.combine(fields, group);
     const { placement, count } = origin.get(fields)!, file = scene.file!;
-    return file.magnitude({ placement, quantity: 'E', where: count === file.header.points.surface ? 'surface' : 'volume', frequency, coils: group });
+    const swings = group.map((coil) => ({ ...coil, current: coil.swing ?? coil.current }));
+    return file.magnitude({ placement, quantity: 'E', where: count === file.header.points.surface ? 'surface' : 'volume', frequency, coils: swings });
   };
   const frequencies = [...new Set(coils.filter((coil) => coil.on && coil.current).map((coil) => coil.frequency ?? scene.frequency))];
   if (frequencies.length < 2) return magnitude(coils, frequencies[0] ?? scene.frequency);

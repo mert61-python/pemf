@@ -67,12 +67,13 @@
     "tiltUp": "Yukarı eğ"
   },
   "source": {
-    "electric": "Kaynak: kedi dokusunda sayısal hesap ({{frequency}}), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde {{conductivity}} S/m alınır.",
+    "electric": "Kaynak: kedi dokusunda sayısal hesap ({{current}}), Elmer ile denetlendi. Alüminyum kafes dahil değildir, dokunun iletkenliği her yerde {{conductivity}} S/m alınır.",
     "formula": "Kaynak: formül (havada ince tel). Alüminyum kafes ve doku dahil değildir.",
     "formulaChecked": "Kaynak: formül (havada ince tel), Elmer ile denetlendi. Alüminyum kafes ve doku dahil değildir.",
     "noElectricFile": "|E| için yedi bobinin alan dosyası gerekir. Bu kurulumda yok.",
     "noElectricTorus": "Alt bobinler SP-FT-180 iken |E| gösterilemez.",
-    "ownFrequency": "bobinlerin kendi frekansı",
-    "puzzle": "Alan kaynağı: formül."
+    "puzzle": "Alan kaynağı: formül.",
+    "sine": "{{frequency}} Hz sinüs akımı",
+    "steepest": "akımın en hızlı değiştiği an"
   }
 }

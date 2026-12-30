@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import math
 
+import numpy as np
 import pytest
 
 from pemf_testkit import kok
@@ -71,8 +72,8 @@ def test_flip_is_the_direction_difference_at_phase_zero(device):
     assert COIL_MAP[device]["flip"] is (dot < 0)
 
 
-def test_peak_current_examples_come_from_the_product_model():
-    """Örnekler üründeki R–L dalgasından; model ya da sabitler değişirse örnek dosyası bayatlar ve KIRMIZI olur."""
+def test_current_examples_come_from_the_product_model():
+    """Örnekler (tepe akım, en dik eğim) üründeki R–L dalgasından; model ya da sabitler değişirse örnek dosyası bayatlar ve KIRMIZI olur."""
     from pemf_ai.focus.field import rl_dalga_bicimi
 
     fixture = _json(FIXTURE)
@@ -87,3 +88,7 @@ def test_peak_current_examples_come_from_the_product_model():
             bipolar,
             frequency,
         )
+        wave, peaks = rl_dalga_bicimi([row["duty"] for row in rows], bipolar, rl["V"], rl["R_ohm"], rl["L_mH"], frequency,
+                                      rl["sonum_kati"], n_kayit=4000, n_ince=4000, periyot=6, tepe_dondur=True)  # fmt: skip
+        steps = np.abs(np.diff(wave, axis=1)).max(axis=1) * np.asarray(peaks) * frequency * 4000
+        assert [row["slope"] for row in rows] == pytest.approx(steps.tolist(), rel=1e-3), (bipolar, frequency)

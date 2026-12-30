@@ -67,12 +67,13 @@
     "tiltUp": "Tilt up"
   },
   "source": {
-    "electric": "Source: numerical calculation in cat tissue ({{frequency}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere.",
+    "electric": "Source: numerical calculation in cat tissue ({{current}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere.",
     "formula": "Source: formula (thin wire in air). The aluminium cage and the tissue are not included.",
     "formulaChecked": "Source: formula (thin wire in air), checked with Elmer. The aluminium cage and the tissue are not included.",
     "noElectricFile": "|E| needs the field file for the seven coils. This installation does not have it.",
     "noElectricTorus": "|E| cannot be shown while the lower coils are SP-FT-180.",
-    "ownFrequency": "each coil’s own frequency",
-    "puzzle": "Field source: formula."
+    "puzzle": "Field source: formula.",
+    "sine": "{{frequency}} Hz sine current",
+    "steepest": "at the moment the current changes fastest"
   }
 }
