@@ -8237,7 +8237,7 @@ Connection: close
 
     /// KRİTİK: indirme bittiğinde seans BAŞLAMIŞSA ertelenir (eylem söyleyen ileti; deneme sayılmaz, pencere / batch YOK) · backend
     /// yanıtsızsa ertelenir · güncelleme penceresi açılamazsa akış SÜRER (batch pencere yolsuz) · batch başlamazsa hata, güncelleme işareti
-    /// TEMİZLENİR ve başlatıcı ÇIKMAZ.
+    /// TEMİZLENİR, başlatıcı ÇIKMAZ ve çalışan arka ucun izlenmesi sürer (#41).
     #[cfg(windows)]
     #[test]
     fn KRITIK_KP6_D7_SEANS_basladiysa_ERTELE_yanitsiz_ERTELE_pencere_hatasi_SURER_batch_hatasi_ISARET_temizler_CIKMAZ() {
@@ -8264,8 +8264,11 @@ Connection: close
         assert!(o.izler().contains(&format!("batch:PEMFVetClient-Update-{sfx}.exe:pencere=false")), "{:?}", o.izler());
         assert_eq!(o.izler().last(), Some(&"cik".to_string()));
         let o = Kp6Ortam { kurucu: Some(icerik.clone()), batch_hata: true, ..Default::default() };
+        *st.proc.lock().unwrap() = Some((kp6_kisa_cocuk(), kapali_port()));
         let e = cagir(&o).unwrap_err();
         assert!(e.contains("KP6 batch baslamadi"), "{e}");
+        assert!(matches!(st.bekci.durum(), backend_watch::ArkaUcDurumu::Calisiyor { .. }), "güncelleme olmadı ama çalışan program izlenmiyor");
+        let _ = st.proc.lock().unwrap().take().unwrap().0.wait();
         assert!(!o.izler().contains(&"cik".to_string()), "batch başlamadı ama başlatıcı çıktı");
         assert!(install::guncelleme_isareti_oku(&kok).is_none(), "batch hatasında güncelleme işareti kaldı (sonraki açılış yanlış ekran)");
         let _ = std::fs::remove_dir_all(&kok);

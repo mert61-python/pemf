@@ -850,10 +850,7 @@ pub fn devir_cek(port: u16, install_root: &Path) -> DevirCekme {
 }
 
 fn devir_govdesi(port: u16, timeout_s: u64) -> Option<String> {
-    let url = desktop_session_url(port);
-    if !is_loopback_http_url(&url) {
-        return None;
-    }
+    let url = Some(desktop_session_url(port)).filter(|u| is_loopback_http_url(u))?;
     let yanit = ureq::get(&url).timeout(Duration::from_secs(timeout_s)).call().ok().filter(|r| r.status() == 200)?;
     yanit.into_string().ok()
 }
@@ -2214,10 +2211,11 @@ mod tests {
             for mut s in l.incoming().flatten() {
                 let (mut ham, mut buf) = (Vec::new(), [0u8; 4096]);
                 let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
-                while !(ham.ends_with(b"}") || (ham.starts_with(b"GET") && ham.ends_with(b"\r\n\r\n"))) {
-                    match s.read(&mut buf) {
-                        Ok(n) if n > 0 => ham.extend_from_slice(&buf[..n]),
-                        _ => break,
+                loop {
+                    let n = s.read(&mut buf).unwrap_or(0);
+                    ham.extend_from_slice(&buf[..n]);
+                    if n == 0 || ham.ends_with(b"}") || (ham.starts_with(b"GET") && ham.ends_with(b"\r\n\r\n")) {
+                        break;
                     }
                 }
                 let _ = tx.send(String::from_utf8_lossy(&ham).into_owned());
@@ -3659,16 +3657,16 @@ mod tests {
         // Sağlık yanıtı gelince AYNI portta açılmış sayılır (sahte sağlık ucu ilk soruda açılır; süreç o anda henüz çıkmamıştır → birkaç deneme).
         let acildi = (0..20).find_map(|_| {
             let port = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap().port();
-            let actim = std::cell::Cell::new(false);
+            let bir_kez = std::sync::Once::new();
             let ac = || {
-                if !actim.replace(true) {
+                bir_kez.call_once(|| {
                     let ln = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, port)).unwrap();
                     std::thread::spawn(move || {
                         let (mut c, _) = ln.accept().unwrap();
                         let _ = std::io::Read::read(&mut c, &mut [0u8; 1024]);
                         let _ = std::io::Write::write_all(&mut c, b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
                     });
-                }
+                });
                 false
             };
             crate::flow::restart_backend(kok.path(), port, &ac).ok().map(|(mut c, p)| (c.wait().is_ok(), p == port))
