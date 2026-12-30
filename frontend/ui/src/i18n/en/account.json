@@ -14,7 +14,6 @@
     "cikisBaslik": "Sign out of account",
     "cikisGovdeBaska": "{{eposta}} will be removed from this device; your active account ({{etkin}}) will not change.",
     "cikisGovdeGecer": "You will be signed out of {{eposta}}. The device will switch to the other account that is open on it.",
-    "cikisGovdeTekrar": "You will be signed out of {{eposta}}. You will need your email and password to sign in again.",
     "degistirilemedi": "Could not switch accounts.",
     "epostaHesaplariBuCihaz": "Email accounts (this device)",
     "etkin": "Active",

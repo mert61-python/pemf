@@ -84,13 +84,6 @@ it("etkin hesaptan çıkış (başka hesap varken): onay 'diğerine geçilir' de
   expect(u.getByText("Sunucuya ulaşılamadı; çıkış yerelde tamamlanmadı.")).toBeTruthy();
 });
 
-it("tek hesap varken çıkış onayı 'yeniden giriş gerekir' der, başka hesaba geçileceğini söylemez", async () => {
-  mockAuth.hesaplar = [A];
-  const { u } = ciz();
-  await bas(u, T("hesap.menu.hesaptanCikEtiketi", { e: A }));
-  expect(mockConfirm.mock.calls[0][1]).toBe(T("hesap.menu.cikisGovdeTekrar", { eposta: A }));
-});
-
 it("etkin oturum yokken park edilmiş hesaptan çıkış onayı 'undefined' yazmaz", async () => {
   mockAuth.session = null;
   const { u } = ciz();

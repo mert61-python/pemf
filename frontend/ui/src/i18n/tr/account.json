@@ -14,7 +14,6 @@
     "cikisBaslik": "Hesaptan çık",
     "cikisGovdeBaska": "{{eposta}} bu cihazdan çıkarılacak; etkin hesabınız ({{etkin}}) değişmez.",
     "cikisGovdeGecer": "{{eposta}} hesabından çıkılacak. Bu cihazda açık diğer hesaba geçilir.",
-    "cikisGovdeTekrar": "{{eposta}} hesabından çıkılacak. Tekrar girmek için e-posta ve şifre gerekir.",
     "degistirilemedi": "Hesap değiştirilemedi.",
     "epostaHesaplariBuCihaz": "E-posta hesapları (bu cihaz)",
     "etkin": "Etkin",
