@@ -49,7 +49,8 @@ npm test / lint / typecheck # jest · eslint · tsc
 | Çıktı | Nasıl | Sonuç |
 |---|---|---|
 | **APK** | `.\tools\build\build_apk.ps1` (guii kökünden; betik: [`../../tools/build/build_apk.ps1`](../../tools/build/build_apk.ps1)) | `assets\release\PEMF_Vet_Mobil.apk` |
-| **iOS IPA** | `npx eas build -p ios --profile production` (EAS bulut) | expo.dev → `.ipa` |
+| **iOS IPA (App Store / TestFlight)** | `npx eas build -p ios --profile production` (EAS bulut) | expo.dev → `.ipa` |
+| **iOS deneme (TestFlight'sız)** | `npx eas device:create` (iPhone'u kaydet) → `npx eas build -p ios --profile preview` (EAS bulut) | expo.dev kurulum bağlantısı; yalnız kayıtlı iPhone'lara kurulur |
 | **Web UI** | `npm run export:web` → `frontend\ui\dist` → kurulu uygulamada denemek için `robocopy /MIR` ile `_internal\frontend\dist` | Backend `/` kökünden servis eder |
 
 ## ⚠️ Dikkat
