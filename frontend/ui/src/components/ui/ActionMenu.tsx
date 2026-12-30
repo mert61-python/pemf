@@ -20,6 +20,7 @@ import { ModalToast } from "@/components/ui/ModalToast";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useMarkOnClose } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -59,6 +60,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   const s = useDesignStyles(createStyles);
   const [box, setBox] = useState<Box | null>(null);
   const [stopSpace, setStopSpace] = useState(0);
+  useMarkOnClose(visible);
   const sheet = d.phone;
 
   useEffect(() => {

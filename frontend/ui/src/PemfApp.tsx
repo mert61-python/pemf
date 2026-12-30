@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { LiveDataProvider, useLiveData } from "@/context/LiveDataContext";
 import { AppNavProvider, useAppNav } from "@/context/AppNavContext";
-import { markNavigation } from "@/hooks/useTapGuard";
+import { markScreenChange } from "@/hooks/useTapGuard";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { OperatorProvider } from "@/context/OperatorContext";
 import { EntitlementProvider } from "@/context/EntitlementContext";
@@ -147,7 +147,7 @@ function MainRouter() {
   // Sabit "dashboard" ile başlamak, o rotanın kapalı olduğu pet_owner profilinde
   // yedeğe düşüp yine "dashboard"a dönmek demekti (2026-09-12'de kaldırıldı).
   const [activeRoute, setActiveRoute] = useState<RouteKey | null>(null);
-  const goTo = useCallback((route: RouteKey) => { markNavigation(); setActiveRoute(route); }, []);
+  const goTo = useCallback((route: RouteKey) => { markScreenChange(); setActiveRoute(route); }, []);
   // DA-26: bildirim, o an AÇIK olan ekranı isterse ekran yeniden kurulur (sekme / bölüm isteği yalnız kurulurken okunur). Seans ekranı
   // yeniden kurulmaz — istenen sekmesi yok, süren seansın kartı yerinde kalır.
   const [istekNesli, setIstekNesli] = useState(0);

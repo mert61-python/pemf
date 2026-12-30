@@ -35,7 +35,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
-import { markNavigation, TAP_GUARD_MS } from "@/hooks/useTapGuard";
+import { markScreenChange, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
 let calls: string[] = [];
 const reply = (o: unknown) => ({ ok: true, status: 200, json: async () => o, text: async () => JSON.stringify(o) });
@@ -73,7 +73,7 @@ async function open() {
 const pressStart = (u: ReturnType<typeof render>) => act(async () => { fireEvent.press(u.getByText("Toplu Başlat")); });
 
 it("KRİTİK: ekran bir basışla açıldıysa hemen gelen ikinci basış seans BAŞLATMAZ; yarım saniye sonra başlatır", async () => {
-  markNavigation();
+  markScreenChange();
   await pass(120);
   const u = await open();
   await pressStart(u);
@@ -86,7 +86,7 @@ it("KRİTİK: ekran bir basışla açıldıysa hemen gelen ikinci basış seans 
 });
 
 it("KARŞIT: basıştan yarım saniye sonra (ya da basış olmadan) açılan ekranda Başlat beklemez", async () => {
-  markNavigation();
+  markScreenChange();
   await pass(TAP_GUARD_MS);
   await pressStart(await open());
   expect(starts()).toBe(1);
@@ -95,7 +95,7 @@ it("KARŞIT: basıştan yarım saniye sonra (ya da basış olmadan) açılan ekr
 it("KRİTİK: yeni açılan ekranda DURDURMA beklemez", async () => {
   mockSnap.activeTreatment = { ...mockSnap.activeTreatment, isActive: true, mode: "Manuel", remainingMin: 10, durationSec: 600 };
   mockSnap.coils[0].running = true;
-  markNavigation();
+  markScreenChange();
   const u = await open();
   await act(async () => { fireEvent.press(u.getAllByText("Durdur")[0]); });
   expect(calls).toContain("/coil/batch DUR");

@@ -104,6 +104,7 @@ test("KRİTİK: karar verilince kart kalkar (onay gösterilen süreyle gider)", 
   sonraki = { ...kopya(YENI), acknowledged: true };
   await ciz();
   await s.tikla("Geri dönüşsüz maskelemeyi onayla ve başlat");
+  await s.bekle(450); // geri alınamaz işin sorusu ilk 400 ms yanıt almaz (BG92)
   await s.testIdTikla("onay-penceresi-onay"); // BG11: geri alınamaz iş önce sorar
   await s.bosalt(10);
   expect(gonderilen).toEqual([{ acknowledge: true, acknowledge_days: 1825 }]);

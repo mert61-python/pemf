@@ -533,7 +533,7 @@ export function PatientScreen() {
         } : undefined}
         onDuzenle={() => { pencereyiKapat(); handleEdit(h); }}
         onSil={() => { pencereyiKapat(); void handleDelete(h.id!); }}
-        onClose={() => setAcikHasta(null)}
+        onClose={() => { if (!yanda) listTaps.hold(); setAcikHasta(null); }} // ✕'e çift basışın ikincisi alttaki hastayı açmasın
       />
     );
   };

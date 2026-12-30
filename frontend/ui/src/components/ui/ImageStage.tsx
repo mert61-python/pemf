@@ -34,6 +34,7 @@ import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius, touch } from "@/theme/tokens";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
+import { useMarkOnClose } from "@/hooks/useTapGuard";
 import { dokunmatikMi } from "@/utils/touchDevice";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import type { SahneSayfasi } from "@/utils/imageStagePages";
@@ -96,6 +97,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   const tamEkraniKapat = useCallback(() => setTamEkran(false), []);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0); // web'de kabuğun çubuğu görüntünün altını örtmesin
   const tamEkranCizilir = useCloseDialogOnDrive(tamEkran, tamEkraniKapat); // DA-35 (K-d53)
+  useMarkOnClose(tamEkranCizilir);
   const [zoom, setZoom] = useState(1);
 
   const adet = sayfalar.length;

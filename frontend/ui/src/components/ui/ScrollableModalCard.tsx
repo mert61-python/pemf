@@ -40,6 +40,7 @@ import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useMarkOnClose } from "@/hooks/useTapGuard";
 
 export interface ScrollableModalCardProps {
   visible: boolean;
@@ -100,6 +101,7 @@ export function ScrollableModalCard({
   const s = useDesignStyles(createStyles);
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
+  useMarkOnClose(visible);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay

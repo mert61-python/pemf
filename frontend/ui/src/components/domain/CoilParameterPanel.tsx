@@ -6,13 +6,14 @@
  * kutular alt satırda, "compact" telefonda değerler tek yazı ("100 Hz · 20 dk"), dokununca kutular açılır. Durdur her yerleşimde görünür.
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useState, useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, CircleAlert, Play, RefreshCw, Square, TriangleAlert } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { TextField } from "@/components/ui/TextField";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
+import { screenJustChanged, withinTapGuard } from "@/hooks/useTapGuard";
 import { ondalikMetni } from "@/i18n/lang";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
@@ -199,7 +200,17 @@ export function CoilParameterPanel({
   // BG78: olmaz süre (eksi, boş, ondalık) bobini başlatmaz, nedeni kutunun altında. "0" AYRI: süresiz sürüş, basınca açıkça uyarılır.
   const sureDk = readNumber(duration, NaN) === 0 ? 0 : sessionMinutes(duration);
 
+  /** Durdurulan kartın "Durdur"u yerini "Başlat"a bırakır → çift basışın ikincisi bobini yeniden sürmesin (BG92). */
+  const stoppedAt = useRef(-Infinity);
+  const wasRunning = useRef(running);
+  useLayoutEffect(() => {
+    if (wasRunning.current && !running) stoppedAt.current = Date.now();
+    wasRunning.current = running;
+  }, [running]);
+
   const sendCommand = useCallback(async (start: boolean): Promise<boolean> => {
+    // Yalnız DURAN bobini başlatan basış; durdurma ve çalışan bobinde "Uygula" beklemez.
+    if (start && !running && (screenJustChanged() || withinTapGuard(stoppedAt.current))) return false;
     const okunan = { freq: readNumber(freq, defaultFreq), duty: readNumber(duty, defaultDuty), phase: readNumber(phase, defaultPhase) };
     if (start) {
       const bozuk = okunan.freq === null ? { raw: freq, key: t("kontrol.panel.frekansHz") }

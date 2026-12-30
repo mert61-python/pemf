@@ -16,6 +16,7 @@ import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useMarkOnClose } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -34,6 +35,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
   const { shellKind, width, height } = useResponsive();
   const s = useDesignStyles(createStyles);
   const [stopSpace, setStopSpace] = useState(0);
+  useMarkOnClose(visible);
   const sheet = shellKind === "bottom";
   const top = insets.top + s.topBar.minHeight;
   return (

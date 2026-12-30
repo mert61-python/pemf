@@ -54,6 +54,7 @@ import i18n from "i18next";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { apiGet } from "@/services/apiClient";
+import { markScreenChange, TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { DashboardScreen } from "@/screens/DashboardScreen";
 
 const mockGet = apiGet as jest.Mock;
@@ -119,6 +120,19 @@ describe("UX-003 + UX-111 — veteriner: [Yeni seans] + son 6 hasta", () => {
     expect(mockNav.setSelectedPatient).not.toHaveBeenCalled();
     // ipucu kritik listeli `ana.kontrolPanelinden` (K-5 kaynağı Ana Ekran; değeri D:G6a INC-D-40 menü adına çevirir)
     expect(u.getByTestId("ana-yeni-seans").props.accessibilityHint).toBe(i18n.t("ana.kontrolPanelinden"));
+  });
+
+  it("BG92: Bildirimler ✕'ine çift basışın ikincisi alttaki '▶ Seans'a düşerse başka hasta seçilmez; yarım saniye sonra seçilir", async () => {
+    const u = await ciz();
+    const closedAt = Date.now() - 60_000; // geçmiş: işaret sonraki testlere kalmaz
+    const clock = jest.spyOn(Date, "now").mockReturnValue(closedAt);
+    markScreenChange();
+    fireEvent.press(u.getByTestId("ana-son-hasta-1"));
+    expect([mockNav.setSelectedPatient, mockNav.navigateTo].flatMap((f) => f.mock.calls)).toEqual([]);
+    clock.mockReturnValue(closedAt + TAP_GUARD_MS);
+    fireEvent.press(u.getByTestId("ana-son-hasta-1"));
+    clock.mockRestore();
+    expect(mockNav.navigateTo).toHaveBeenCalledWith("control");
   });
 
   it("son 6 hasta (7'den) — 'Seans' O hastayı Kontrol'e taşır; boş ırk '·' bırakmaz; Tümü / Hasta ekle → Hastalar", async () => {

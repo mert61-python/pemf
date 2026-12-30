@@ -19,6 +19,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_PENCERE, useKeyboard } from "@/hooks/useKeyboard";
+import { useMarkOnClose } from "@/hooks/useTapGuard";
 
 /** Kaydırıcı başvurusu — tür takma adı: metin kapısı (`test_shell_inner_scroll_gate`) açılı TS genel türünü JSX açılışı sanıyordu. */
 type Kaydirici = ScrollView;
@@ -71,6 +72,7 @@ export function DevicePairingGuide({
   const [baglaniyor, setBaglaniyor] = useState(false);
   const [tani, setTani] = useState<AgTanisi | null>(null);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0);
+  useMarkOnClose(visible);
   // DA-51: uygulama kenardan kenara çizilir → sayfanın son iki satırı telefonun gezinme çubuğunun altında kalıyordu. Klavye açıkken çubuk zaten
   // klavyenin altındadır (sayfa klavyenin üstünde biter).
   const insets = useSafeAreaInsets();

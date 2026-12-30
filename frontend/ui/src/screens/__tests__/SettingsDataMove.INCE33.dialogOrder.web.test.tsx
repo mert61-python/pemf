@@ -165,6 +165,7 @@ describe("INC-E-33 — taşıma penceresi kendi alt pencerelerini ÖRTMEZ (asıl
       tasimaGorunur: tasimaGorunur(),
     }).toEqual({ onayUstte: true, silerMetniUstte: true, tasimaGorunur: false });
     expect(bekleyenler).toEqual([]); // onay verilmeden istek YOK
+    await s.bekle(450);
     await s.testIdTikla("onay-penceresi-onay");
     await animasyonlariBitir();
     expect(bekleyenler.map((b) => b.yol)).toEqual(["/data/import"]);
@@ -195,6 +196,7 @@ describe("INC-E-33 — taşıma penceresi kendi alt pencerelerini ÖRTMEZ (asıl
     await s.yaz(t("ayarlar.yedekParola.parolaEtiketi"), PAROLA);
     await s.tikla(t("ayarlar.yedekParola.devamEtiketi"));
     await animasyonlariBitir();
+    await s.bekle(450); // geri alınamaz işin sorusu ilk 400 ms yanıt almaz (BG92)
     await s.testIdTikla("onay-penceresi-vazgec");
     await animasyonlariBitir();
     expect(ustte('[data-testid="veri-tasima-govde"]')).toBe(true);
@@ -291,6 +293,7 @@ describe("INC-E-33 — taşıma penceresi kendi alt pencerelerini ÖRTMEZ (asıl
     await s.yaz(t("ayarlar.yedekParola.parolaEtiketi"), PAROLA);
     await s.tikla(t("ayarlar.yedekParola.devamEtiketi"));
     await animasyonlariBitir();
+    await s.bekle(450);
     await s.testIdTikla("onay-penceresi-onay");
     await animasyonlariBitir();
     await s.bosalt(10);

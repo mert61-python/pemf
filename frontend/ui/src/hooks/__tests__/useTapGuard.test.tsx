@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /** BG92 — çift basışın ikincisini yutan süre: `hold()` ile başlar, sürerken yeniden başlatılırsa uzar, ekran sökülünce zamanlayıcı kalmaz. */
 import { act, renderHook } from "@testing-library/react-native";
-import { closeAfterTapGuard, TAP_GUARD_MS, useTapGuard } from "@/hooks/useTapGuard";
+import { closeAfterTapGuard, markScreenChange, screenJustChanged, TAP_GUARD_MS, useMarkOnClose, useTapGuard, withinTapGuard } from "@/hooks/useTapGuard";
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
@@ -52,5 +52,31 @@ describe("closeAfterTapGuard — kendini kapatan pencere", () => {
     closeAfterTapGuard(Date.now() + 3_600_000, close);
     pass(500);
     expect(close).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("screenJustChanged — içerik parmağın altında az önce değişti mi", () => {
+  it("KRİTİK: işaretten sonra 500 ms evet, sonra hayır; saat geri alınırsa hayır (düğme kapalı kalmaz)", () => {
+    markScreenChange();
+    expect(screenJustChanged()).toBe(true);
+    pass(499);
+    expect(screenJustChanged()).toBe(true);
+    pass(1);
+    expect(screenJustChanged()).toBe(false);
+    expect(withinTapGuard(Date.now() + 1)).toBe(false);
+  });
+
+  it("KRİTİK: pencere kapanınca ve açıkken sökülünce işaretler; açılınca, kapalıyken sökülünce işaretlemez", () => {
+    const { rerender, unmount } = renderHook(({ open }: { open: boolean }) => useMarkOnClose(open), { initialProps: { open: false } });
+    pass(500);
+    rerender({ open: true });
+    expect(screenJustChanged()).toBe(false);
+    rerender({ open: false });
+    expect(screenJustChanged()).toBe(true);
+    pass(500);
+    unmount();
+    expect(screenJustChanged()).toBe(false);
+    renderHook(() => useMarkOnClose(true)).unmount();
+    expect(screenJustChanged()).toBe(true);
   });
 });

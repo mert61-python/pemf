@@ -45,6 +45,7 @@ import { useAppNav } from "@/context/AppNavContext";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import type { GecmisSekmesi } from "@/config/access";
 import { useResponsive } from "@/hooks/useResponsive";
+import { screenJustChanged } from "@/hooks/useTapGuard";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
@@ -263,6 +264,7 @@ export function DashboardScreen() {
   const analizler = gorunenListe(hamAnalizler, kimlikVar, (a) => kapsamda(a, kapsam, myEmail), SON_ANALIZ_SAYISI);
   // Kartlar seansı BAŞLATMAZ: Kontrol'ü açar (sürüşten önce değerleri gösteren onay orada); seçilen hasta Kontrol'e taşınır.
   const seansAc = (h?: AnaHasta) => {
+    if (screenJustChanged()) return; // Bildirimler ✕'ine çift basışın ikincisi alttaki hastayı seçmesin
     if (h) setSelectedPatient(secilenHasta(h));
     navigateTo("control");
   };

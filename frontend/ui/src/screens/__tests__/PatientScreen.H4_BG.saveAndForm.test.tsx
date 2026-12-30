@@ -281,6 +281,18 @@ describe("form", () => {
     await openPatient(u, "Mia");
     expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();
   });
+
+  it("BG92: hasta sayfasının ✕'ine çift basışın ikincisi alttaki hastayı açmaz; yarım saniye sonra açılır", async () => {
+    const u = await ciz(VET);
+    await openPatient(u, "Mia");
+    jest.useFakeTimers();
+    await bas(u.getByTestId("hasta-sayfasi-kapat"));
+    await openPatient(u, "Mia");
+    expect(u.queryByTestId("hasta-sayfasi")).toBeNull();
+    act(() => { jest.advanceTimersByTime(TAP_GUARD_MS); });
+    await openPatient(u, "Mia");
+    expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();
+  });
 });
 
 describe("liste", () => {

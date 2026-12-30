@@ -8,7 +8,7 @@ import React from "react";
 import { act, fireEvent, render } from "@testing-library/react-native";
 
 const mockKurulum: Record<string, number> = {};
-const mockBasisla: Record<string, boolean> = {}; // ekran kurulurken: bir basışla mı açıldı (BG92, `justNavigated`)
+const mockBasisla: Record<string, boolean> = {}; // ekran kurulurken: bir basışla mı açıldı (BG92, `screenJustChanged`)
 let mockDokun: (yanit: unknown) => void;
 function mockSahteEkran(ad: string) {
   return () => {
@@ -16,7 +16,7 @@ function mockSahteEkran(ad: string) {
     const { Text: T } = require("react-native");
     R.useEffect(() => {
       mockKurulum[ad] = (mockKurulum[ad] ?? 0) + 1;
-      mockBasisla[ad] = require("@/hooks/useTapGuard").justNavigated();
+      mockBasisla[ad] = require("@/hooks/useTapGuard").screenJustChanged();
     }, []);
     return R.createElement(T, { testID: `ekran-${ad}` }, ad);
   };

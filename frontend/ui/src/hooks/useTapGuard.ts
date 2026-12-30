@@ -4,16 +4,24 @@
  * öğeye gidiyordu ("Kaydet"e iki kez basan hastayı silme penceresini açıyordu). `hold()` sonrası `TAP_GUARD_MS` boyunca `held` true olur;
  * çağıran o bölgeye `pointerEvents="none"` verir. ⚠️ ACİL DURDUR / DURDUR içeren bir bölgeye VERİLMEZ.
  * Kendini kapatan pencere alttaki bölgeyi bilmez → `closeAfterTapGuard`: basıştan `TAP_GUARD_MS` sonra kapanır, ikinci basış pencerede kalır.
+ * BOBİN BAŞLATAN basış (Kontrol'ün Başlat'ları, bobin kartının Başlat'ı) `screenJustChanged()` iken İŞLENMEZ; durdurma hiçbir zaman beklemez.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export const TAP_GUARD_MS = 500;
 
-let navigatedAt = -Infinity;
-/** Ekran değiştiren basış: menü, sekme, hasta sayfasındaki «Seans Başlat». */
-export const markNavigation = (): void => { navigatedAt = Date.now(); };
-/** Ekran az önce bir basışla mı açıldı — ikinci basış yeni ekranın düğmesine gidebilir. Saat geri alındıysa hayır (düğme kapalı kalmaz). */
-export const justNavigated = (): boolean => { const since = Date.now() - navigatedAt; return since >= 0 && since < TAP_GUARD_MS; };
+/** `at` (`Date.now()`) anından bu yana `TAP_GUARD_MS` geçmedi mi. Saat geri alındıysa hayır (düğme kapalı kalmaz). */
+export const withinTapGuard = (at: number): boolean => { const since = Date.now() - at; return since >= 0 && since < TAP_GUARD_MS; };
+
+let changedAt = -Infinity;
+/** Parmağın altındaki içerik değişti: başka ekran, kapanan pencere / liste, seçilen hasta, değişen sekme. */
+export const markScreenChange = (): void => { changedAt = Date.now(); };
+/** İçerik az önce mi değişti — çift basışın ikincisi, yerine gelen düğmeye gidebilir. */
+export const screenJustChanged = (): boolean => withinTapGuard(changedAt);
+/** Pencere ya da açılır liste kapanınca (sökülünce de) altındaki ekran parmağın altına gelir. */
+export function useMarkOnClose(open: boolean): void {
+  useLayoutEffect(() => (open ? markScreenChange : undefined), [open]);
+}
 
 /** `pressedAt` (`Date.now()`) anındaki basıştan `TAP_GUARD_MS` geçince kapatır; süre dolduysa hemen (sunucu yanıtı zaten o kadar sürdü). */
 export function closeAfterTapGuard(pressedAt: number, close: () => void): void {

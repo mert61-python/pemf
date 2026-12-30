@@ -33,7 +33,7 @@ import { useOperatorOptional } from "@/context/OperatorContext";
 import { useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTapGuard } from "@/hooks/useTapGuard";
+import { useMarkOnClose, useTapGuard } from "@/hooks/useTapGuard";
 import { useOpenNewRecord } from "@/hooks/useOpenNewRecord";
 import { apiGet } from "@/services/apiClient";
 import type { Design } from "@/theme/design";
@@ -276,6 +276,7 @@ export function PatientGate({ children, soft = false, seansSuruyor = false, seci
   }, [evSahibi, seciliAd, benimEposta, operatorKayitli, setSelectedPatient, wsConnected]);
   // D2.68 / Y115 kapsam kuralı seçicide (`OrnekSecici`) — TEK KAYNAK.
   const [acik, setAcik] = useState(false);
+  useMarkOnClose(acik); // liste kapanınca Kontrol'ün Başlat'ı yukarı kayar
   const hastalaraGit = () => { setAcik(false); yeniKayitAc(); };
   const secici = acik ? <OrnekSecici onKapat={() => setAcik(false)} /> : null;
   // BG92: seans bitince kart içeriğin altından ÜSTÜNE çıkar — "Durdur"a çift basışın ikincisi yeni yerindeki "Hasta seçin" / "Ekle"ye gitmesin.

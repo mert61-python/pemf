@@ -15,7 +15,7 @@ import { colors, radius, YAPISKAN_ACIL_DURDUR } from "@/theme/tokens";
 import { columnRule, type Design } from "@/theme/design";
 import { COMPACT_CONTENT } from "@/theme/layout";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
-import { justNavigated, useTapGuard } from "@/hooks/useTapGuard";
+import { markScreenChange, screenJustChanged, useTapGuard } from "@/hooks/useTapGuard";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CloseButton } from "@/components/ui/CloseButton";
@@ -545,6 +545,7 @@ export function ControlScreen() {
   ) : null);
 
   const handleStartAuto = async () => {
+    if (screenJustChanged()) return;
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
     if (!effective) return;
@@ -642,6 +643,7 @@ export function ControlScreen() {
    *  uzun bobinin süresi (sunucu da aynı kuralı uygular), her bobin kendi süresi dolunca durur. Duty tavanı / E-stop / ölü-adam
    *  yolu iki düğmede AYNI (kart duty tavanını uygular — Y20 · Y221). */
   const handleStart = async (tur: BaslatmaTuru) => {
+    if (screenJustChanged()) return;
     if (!(await requirePatient())) return;
     const effective = resolveEffectiveCoils();
     if (!effective) return;
@@ -939,8 +941,6 @@ export function ControlScreen() {
   const prevActiveRef = useRef(isActive);
   const baslatmaDokunusu = useTapGuard();
   const { hold: baslatmaDokunusunuTut } = baslatmaDokunusu;
-  // «Seans Başlat»a (hasta sayfası) çift basışın ikincisi burada açılan Başlat'a düşüp ONAYSIZ seans başlatmasın.
-  useLayoutEffect(() => { if (justNavigated()) baslatmaDokunusunuTut(); }, [baslatmaDokunusunuTut]);
   /** UX-001: bu seansın durdurma turu teyitsiz bitti → gözlem notu sorulmaz (seans yeniden başlayınca sıfırlanır). */
   const teyitsizDurdurmaRef = useRef(false);
   /** UX-023 gizle mantığı: yapışkan "TÜM BOBİNLERİ ACİL DURDUR" görünür alandayken sayılır (kayan çubuk yalnız o zaman gizlenir). */
@@ -1010,7 +1010,6 @@ export function ControlScreen() {
       const biten = lastSessionRef.current;
       setBitenAiPro(aiProSeansiMi(biten?.mode) ? biten?.dbSessionId ?? null : null);
       setBaslatilanAd(""); // INC-B-38 (1): biten seansın adı sonrakine taşınmaz
-      baslatmaDokunusunuTut(); // BG92: Durdur'a çift basışın ikincisi, yerine gelen Başlat'a gitmesin
     }
     prevActiveRef.current = isActive;
   }, [isActive]);
@@ -1066,6 +1065,15 @@ export function ControlScreen() {
   const runningCount = coils.filter((c) => c?.running).length;
   /** Seans bayrağından BAĞIMSIZ donanım durumu (bkz. yukarıdaki uyarı bandı). */
   const hardwareRunningOutOfSession = runningCount > 0;
+  // BG92 sınıfı: içerik parmağın altında yer değiştirdiyse (ekran bir basışla açıldı, hasta seçildi, liste kapandı, sekme değişti, seans bitti,
+  // çalışma uyarısı girdi / çıktı) çift basışın ikincisi yeni yerindeki Başlat'a düşüp ONAYSIZ seans başlatmasın. Durdurma hiç beklemez.
+  const yerlesimKuruldu = useRef(false);
+  const hastaKimligi = selectedPatient?.id;
+  useLayoutEffect(() => {
+    if (yerlesimKuruldu.current) markScreenChange();
+    yerlesimKuruldu.current = true;
+    if (screenJustChanged()) baslatmaDokunusunuTut();
+  }, [hastaKimligi, hastaIstendi, activeTab, isActive, hardwareRunningOutOfSession, baslatmaDokunusunuTut]);
   /** INC-A-34 (VG-2): kaydın toplam süresi (benimsemede / başlatmada kurulur; süre uzayınca ESKİ kalır — kart toplamı mutabakattan alır). */
   const kayitToplamSn = treatment?.durationSec ?? 0;
 
@@ -1120,7 +1128,7 @@ export function ControlScreen() {
         <Pressable
           key={hedef}
           style={[styles.target, kutuEni, autoTarget === hedef && styles.targetSelected]}
-          onPress={() => applyAutoPreset(hedef)}
+          onPress={() => { if (!screenJustChanged()) void applyAutoPreset(hedef); }}
           accessibilityRole="button"
           accessibilityState={{ selected: autoTarget === hedef }}
           testID={`kontrol-hedef-${i}`}
