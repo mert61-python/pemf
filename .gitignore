@@ -241,6 +241,8 @@ offline dağıtım/
 # Paketlerin KENDISI (yuzlerce MB - GB) ASLA izlenmemeli.
 assets/release/*.zip
 assets/release/*.bin
+# Y809 (2.4.5): uyum kuralinin onerdigi kart yazilimi imaji (~37 KB) pakete girer -> depoda IZLENIR (yayindaki dosyanin aynisi).
+!/assets/release/firmware-images/*.bin
 assets/release/*.exe
 # Kart yazilimi yakici ikilileri (derleme girdisi, depo DISI): ST SLA0048 acik depoya konamaz (Y321); stlink de depoya girmez (Y347).
 /assets/release/stlink/

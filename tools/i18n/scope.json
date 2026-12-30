@@ -13696,7 +13696,50 @@
      "metin": "kart yazılımı yakıcısı bulunamadı — {{bilgi}}",
      "gerekce": "OF1 (istem 64) firmware güncelleme SERVİSİ çıktısı: günlük + destek alanı (`/api/health` firmwareGuncelleme gerekce / hata · `kartGuncelleme.ayrinti` teknik ayrıntı · destek paketi); operatör metni arayüz kataloğunda (kod FW-YAKICI / FW-STLINK — sunucu metnine göre dallanılmaz)",
      "turler": [
-      "cagri"
+      "cagri",
+      "dizgi"
+     ]
+    },
+    {
+     "metin": "indirme başarısız",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "{{INDIRME_HATASI}}: ağ okuması kapalı ({{MANIFEST_AG_ANAHTARI}}=0) ve imaj pakette yok",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "ACİL DURDUR kilidi KAPALI (süreç içi) — kilit açılana kadar yakılmaz",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "kart bu açılışta güncellenemedi: {{yazilmadi}} — uygulama yeniden açılınca bir kez daha denenir",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "karar verilirken kart çıkarıldı ya da değişti — bu karar ESKİ kartındır, yakılmaz",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "dizi"
+     ]
+    },
+    {
+     "metin": "kurtarma bu açılışta denendi ve doğrulanamadı — uygulamayı yeniden açın ya da ST-Link ile ELLE kurtarın: yedek {{yedek}}",
+     "gerekce": "kart yazılımı denetimi: günlük + destek alanı (`/api/health` · destek paketi); operatör metni arayüz kataloğunda (`durum` / `eylem` kodları)",
+     "turler": [
+      "sozluk?"
      ]
     }
    ],
@@ -16314,6 +16357,13 @@
      "gerekce": "komut / PowerShell / SDDL / ortam argümanı — metin değil",
      "turler": [
       "dizi"
+     ]
+    },
+    {
+     "metin": "ertelenen denetim yeniden ({{neden}})",
+     "gerekce": "günlük / döngü hata etiketi — geliştirici içindir (operatöre gitmez)",
+     "turler": [
+      "cagri"
      ]
     }
    ],

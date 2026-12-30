@@ -146,7 +146,7 @@ def test_KRITIK_OF1e_STLINK_YOK_BEKLE_geri_almaz_EKRANDA_FW_STLINK(z):
         ),
     )
     d = dict(z["fm"].acilis_denetimi(firmware_surum="2.4", stm_bagli=True, uygula=True))
-    assert cagri == [["-l", "st-link"]], f"karta yazma / okuma denendi (yalnız prob listesi beklenirdi): {cagri}"
+    assert cagri == [["-l", "st-link"]] * 2, f"karta yazma / okuma denendi (yalnız prob listesi beklenirdi): {cagri}"
     assert d["istemciGeriAlinmali"] is False and d["eylem"] == z["fm"].su.BEKLE, d
     assert d["hata"].startswith(f"[{z['sy'].STLINK_SECILEMEDI}]"), d["hata"]
     kg = _kg(z)
@@ -226,7 +226,7 @@ def test_KARSIT_TI1_onceki_testin_bandi_ve_GERCEK_STLINK_fiksture_SIZMAZ(request
     sahte.write_bytes(b"MZ")
     z["mp"].setattr(z["sy"], "CLI_ARAMA", (tmp_path / "ST2",))
     d = dict(z["fm"].acilis_denetimi(firmware_surum="2.4", stm_bagli=True, uygula=True))
-    assert z["sayim"] == [["-l", "st-link"]], f"prob listesi fikstürün sahtesinden gelmedi: {z['sayim']}"
+    assert z["sayim"] == [["-l", "st-link"]] * 2, f"prob listesi fikstürün sahtesinden gelmedi: {z['sayim']}"
     assert d["hata"].startswith(f"[{z['sy'].STLINK_SECILEMEDI}]") and "bulunamadı" in d["hata"], d["hata"]
     kg = _kg(z)
     assert kg["kod"] == "FW-STLINK" and "bulunamadı" in kg["ayrinti"] and "066DFF" not in kg["ayrinti"], kg
@@ -247,9 +247,15 @@ def test_KRITIK_OF1e_canli_durum_kart_guncelleme_BICIMI_ve_WS(z):
     yayin: list[dict] = []
     z["mp"].setattr(z["ls"], "_ws_broadcast_sync", lambda m, *a, **k: yayin.append(m))
     v = z["ls"].kart_guncelleme_yaz({"kod": "FW-YAKICI", "ayrinti": "x" * 900, "fazla": 1})
-    assert v == {"kod": "FW-YAKICI", "ayrinti": "x" * 600} and yayin == [{"type": "kart_guncelleme", "data": v}], (
+    bos = {"durum": None, "eylem": "yok", "kartSurum": "", "hedefSurum": ""}  # Y809 alanları (yalnız-ek)
+    assert v == {"kod": "FW-YAKICI", "ayrinti": "x" * 600, **bos} and yayin == [
+        {"type": "kart_guncelleme", "data": v}
+    ], (
         v,
         yayin,
     )
     assert z["ls"].kart_guncelleme_yaz({"kod": "BILINMEYEN"})["kod"] is None, "izin listesi dışı kod bant çizdirmemeli"
-    assert z["ls"].kart_guncelleme_yaz("bozuk") == {"kod": None, "ayrinti": ""}
+    assert z["ls"].kart_guncelleme_yaz("bozuk") == {"kod": None, "ayrinti": "", **bos}
+    tam = {"durum": "guncellenecek", "eylem": "kilidi_ac", "kartSurum": "2.4", "hedefSurum": "2.6" * 9}
+    assert z["ls"].kart_guncelleme_yaz(tam) == {"kod": None, "ayrinti": "", **tam, "hedefSurum": ("2.6" * 9)[:20]}
+    assert z["ls"].kart_guncelleme_yaz({"durum": "uydurma", "eylem": "uydurma"}) == {"kod": None, "ayrinti": "", **bos}

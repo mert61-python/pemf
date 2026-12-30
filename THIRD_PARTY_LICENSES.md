@@ -1402,6 +1402,49 @@ kopyleft: değiştirilmeden kullanılır, kaynakları crates.io'daki aynı sür�
 | `zmij` | 1.0.23 | MIT |
 | `zopfli` | 0.8.3 | Apache-2.0 |
 
+### Kart yazılımı (`_internal/board_firmware/`)
+
+Kurulum paketi cihazın STM32 kartının yazılımını (`firmware-images/*.bin`) taşır; internet yokken de kart güncellenebilir.
+Yazılım bize aittir; içine derlenen üçüncü taraf bileşenler aşağıdadır.
+
+| Bileşen | Sürüm | Lisans |
+|---|---|---|
+| STM32F4xx HAL sürücüsü (STMicroelectronics) | 1.8.5 | BSD-3-Clause |
+| CMSIS aygıt dosyaları STM32F4xx (STMicroelectronics) | 2.6.11 | Apache-2.0 |
+| CMSIS-Core (M) (Arm Limited) | 5.6 | Apache-2.0 |
+| newlib-nano (C kitaplığı, statik) | araç zinciriyle gelen | BSD türü izin veren lisanslar (newlib COPYING.NEWLIB) |
+| libgcc (statik) | araç zinciriyle gelen | GPL-3.0 + GCC Runtime Library Exception |
+
+STM32F4xx HAL lisans metni (BSD-3-Clause):
+
+```text
+Copyright (c) 2017 STMicroelectronics. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+Apache-2.0 metni: https://www.apache.org/licenses/LICENSE-2.0
+
 ### Kart yazılımı yakıcısı — stlink `st-flash` (`tools/stlink/`)
 
 Kurulum paketi açık kaynak stlink araç takımının `st-flash` (kart yazılımını yazar / okur) ve `st-info` (ST-Link'leri seri

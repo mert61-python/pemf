@@ -936,16 +936,24 @@ def stm_uyum_yaz(veri: dict) -> dict:
 
 #: OF1 e(i): arayüzün bant çizdiği kart güncelleme kodları (makine-okur; metin arayüz kataloğunda — sunucu metnine göre dallanılmaz).
 KART_GUNCELLEME_KODLARI = ("FW-YAKICI", "FW-STLINK")
+#: Y809 (2.4.5): kart denetiminin son hâli ve operatörün yapacağı iş (makine-okur; anlamları `update/firmware_manager.KD_*` / `EY_*`).
+KART_DURUMLARI = ("uyumlu", "guncellenecek", "internet_bekleniyor", "guncelleniyor", "basarisiz")
+KART_EYLEMLERI = ("yok", "internet", "seansi_bitir", "kilidi_ac", "yakici", "stlink", "destek")
 
 
 def kart_guncelleme_yaz(veri: dict) -> dict:
     """OF1 e(i) · Y321: otomatik kart güncellemesi GEREKLİ ama yapılamıyor (yakıcı yok `FW-YAKICI` / ST-Link seçilemedi `FW-STLINK`) →
     canlı durum + WS `kart_guncelleme`; `kod: None` bandı kaldırır. Yalnız GÖRÜNÜRLÜK — STOP / ACİL DURDUR'a dokunmaz (Ö.4-Y8).
-    `ayrinti` destek metnidir (teknik, Türkçe); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.*`)."""
+    `ayrinti` destek metnidir (teknik, Türkçe); operatör metni arayüz kataloğunda (`guvenlik.stmUyum.*`).
+    Y809 (yalnız-ek): `durum` (kart yok / karar yok → None) · `eylem` · `kartSurum` / `hedefSurum` (kısa sürüm ya da "")."""
     v = veri if isinstance(veri, dict) else {}
     durum = {
         "kod": v.get("kod") if v.get("kod") in KART_GUNCELLEME_KODLARI else None,
         "ayrinti": str(v.get("ayrinti") or "")[:600],
+        "durum": v.get("durum") if v.get("durum") in KART_DURUMLARI else None,
+        "eylem": v.get("eylem") if v.get("eylem") in KART_EYLEMLERI else "yok",
+        "kartSurum": str(v.get("kartSurum") or "")[:20],
+        "hedefSurum": str(v.get("hedefSurum") or "")[:20],
     }
     with _live_state_lock:
         _live_state["kartGuncelleme"] = durum

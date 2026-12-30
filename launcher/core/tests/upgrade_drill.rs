@@ -68,6 +68,8 @@ const APP_ROOTS: &[&str] = &[
     "PEMF_Backend/_internal/deploy",
     "PEMF_Backend/_internal/frontend_version.json",
     "PEMF_Backend/_internal/i18n",
+    // Y809 (2.4.5): kart yazılımı uyum kuralı + imajı (APP katmanı).
+    "PEMF_Backend/_internal/board_firmware",
     "PEMF_Backend/THIRD_PARTY_LICENSES.md",
     "PEMF_Backend/licenses",
     "PEMF_Backend/_app_roots.json",

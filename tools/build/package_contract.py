@@ -72,6 +72,8 @@ ZORUNLU_GIRDILER: tuple[tuple[str, str], ...] = (
     (KORUMALI_KAYNAK, KORUMALI_PAKET),
     ("VERSION", "."),
     ("frontend_version.json", "."),
+    ("assets/release/firmware_uyum.json", PY.KART_YAZILIMI),
+    ("assets/release/firmware-images", PY.KART_YAZILIMI + "/firmware-images"),
 )
 # EXE simgesinin kaynağı (git'te izlenir; pakete DOSYA olarak girmez, EXE'nin içine gömülür). Yoksa PyInstaller öntanımlı simgeyle
 # SESSİZCE derlerdi (`icon=None`) → zorunlu girdiler gibi derlemeyi durdurur (C4, istem 91).

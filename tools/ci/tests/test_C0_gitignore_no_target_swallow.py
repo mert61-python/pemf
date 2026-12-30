@@ -56,6 +56,7 @@ ORNEKLER = [
     "tools/python/requirements-lock.txt",
     "tools/testkit/src/pemf_testkit/plugin.py",
     "infra/supabase/ornek.sql",
+    "assets/release/firmware-images/pemf-stm32-DDS-v9.9.bin",
     "infra/deploy/device.env",
     "infra/docker/Dockerfile",
     "assets/models/ai_models_sha256.json",

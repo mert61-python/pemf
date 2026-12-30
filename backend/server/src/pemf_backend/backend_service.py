@@ -6,6 +6,7 @@ import os
 import signal
 import sys
 import threading
+import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -958,44 +959,110 @@ DONANIM_KARAR_YEDEK_S = 20.0
 DONANIM_BANNER_BEKLEME_S = 3.0
 
 
+#: Y809 (2.4.5): ertelenen kart denetiminin yeniden deneme yoklaması (sn) — yalnız süreç içi durum okunur (seans / bobin / kilit, internet).
+DONANIM_TEKRAR_YOKLAMA_S = 5.0
+#: İnternet bekleyen denetim, "internet geldi" haberi hiç gelmese de bu aralıkla yeniden denenir (yayına ulaşılamıyor olabilir).
+DONANIM_INTERNET_YEDEK_S = 600.0
+
+
+def _internet_var() -> bool:
+    from pemf_backend.device import live_state
+
+    with live_state._live_state_lock:
+        return live_state._live_state.get("internet") == "online"
+
+
 def _donanim_guncellemesi_kur(core, logger: logging.Logger, event_bus=None) -> None:
-    """D1.121 · B-1.5 — açılış donanım güncellemesi kararı EL SIKIŞMADAN SONRA verilir.
+    """D1.121 · B-1.5 — donanım güncellemesi kararı EL SIKIŞMADAN SONRA verilir.
 
     Eskiden `_donanim_guncellemesi_safe` `main()`'de SENKRON, HeadlessCore kurulduktan ~0,9 sn sonra çağrılıyordu; STM el
     sıkışması ~2,4 sn'de bitiyordu → karar her açılışta `stm_bagli=False`, `firmware_surum=''` ile veriliyordu (1-H (a)0
     ölçümü: kanca el sıkışmadan ~1,2 sn ÖNCE). Artık:
-      * ilk GERÇEK bağlantıda (`hardware.stm.connected`) karar AYRI bir iş parçacığında, süreç başına BİR KEZ verilir —
-        olay / seri okuyucu iş parçacığı beklemez (yakma uzun sürer); sonraki yeniden bağlanmalar karar ÜRETMEZ;
+      * Y809 (2.4.5): HER gerçek bağlantıda (`hardware.stm.connected`) kart AYRI bir iş parçacığında denetlenir — program açıkken takılan
+        başka kart da (eskiden süreç başına BİR karar vardı). Olay / seri okuyucu iş parçacığı beklemez (yakma uzun sürer); denetim sürerken
+        gelen bağlantılar TEK yeni denetimde birleşir, iki denetim yan yana koşmaz;
       * el sıkışma bu kurulumdan önce olmuşsa (olay kaçtıysa) hemen;
       * STM `DONANIM_KARAR_YEDEK_S` içinde bağlanmazsa YALNIZ ÖLÇÜM (`stm_bagli=False`, `uygula=False` → yakma YOK; durum
-        `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır.
+        `/api/health`'te görünür) — gerçek karar ilk bağlantıya kalır;
+      * Y809: ertelenen denetim (`firmware_manager.bekleme_nedeni`) nedeni kalkınca kendiliğinden yeniden koşar: internet gelince, seans /
+        bobin sürüşü bitince, ACİL DURDUR kilidi açılınca. Kart çıkarılınca bekleyen deneme düşer.
     ⚠️ Y321: yakma kurulu üründe varsayılan AÇIK (`firmware_manager.otomatik_yakma`); Y2: klon / tezgâh backend'inde 0. Karar tablosu kapısı:
-    `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`."""
+    `backend/server/tests/test_hardware_update_after_handshake_decision_table_D1120_D1121.py`; yeniden deneme:
+    `backend/server/tests/test_board_check_offline_and_every_connection_Y809.py`."""
+    from pemf_backend.update import firmware_manager as fm
+
     bus = event_bus or get_event_bus()
     verildi = threading.Event()
     kilit = threading.Lock()
+    hal = {"istek": False, "kosuyor": False, "bekliyor": False, "baglanti": 0}  # `kilit` altında
     # Gerçek karar ile yedek ölçüm AYNI ANDA koşmaz: yedek sürerken el sıkışma olursa gerçek karar yedeğin bitmesini
     # bekler ve SONRA koşar (son durum gerçek karardır); gerçek karar verildiyse yedek HİÇ koşmaz.
     karar_kilidi = threading.Lock()
 
     def _gercek() -> None:
-        with karar_kilidi:
-            _donanim_guncellemesi_safe(core, logger)
+        while True:
+            with kilit:
+                if not hal["istek"]:
+                    hal["kosuyor"] = False
+                    return
+                hal["istek"] = False
+                no = hal["baglanti"]
+            with karar_kilidi:
+                _donanim_guncellemesi_safe(core, logger, kart_degisti=lambda no=no: hal["baglanti"] != no)
+                if not getattr(core, "stm_is_connected", False):
+                    fm.kart_ayrildi()  # denetim sürerken çıkarılan kartın sonucu ekranda KALMAZ
+            with kilit:
+                bekle = bool(fm.bekleme_nedeni()) and not hal["bekliyor"]
+                hal["bekliyor"] = hal["bekliyor"] or bekle
+            if bekle:
+                threading.Thread(target=_bekle_ve_yinele, name="donanim-guncellemesi-tekrar", daemon=True).start()
 
     def _karar(neden: str) -> None:
         with kilit:
-            if verildi.is_set():
+            hal["istek"] = True
+            if hal["kosuyor"]:
                 return
-            verildi.set()
+            hal["kosuyor"] = True
+        verildi.set()
         logger.info("Donanım güncellemesi kararı tetiklendi: %s", neden)
         threading.Thread(target=_gercek, name="donanim-guncellemesi", daemon=True).start()
 
+    def _bekle_ve_yinele() -> None:
+        internet_vardi, baslangic = _internet_var(), time.monotonic()
+        while True:
+            with kilit:  # "beklenen kalmadı" kararı ile işaret AYNI kilitte: arada verilen yeni bekleme kaybolmaz
+                neden = fm.bekleme_nedeni()
+                if not neden:
+                    hal["bekliyor"] = False
+                    return
+            internet = _internet_var()
+            hazir = (
+                not fm.guvenlik_engeli()[0]
+                if neden == fm.BK_MESGUL
+                else (internet and not internet_vardi)
+                or (neden == fm.BK_INTERNET and time.monotonic() - baslangic >= DONANIM_INTERNET_YEDEK_S)
+            )
+            if hazir:
+                break
+            internet_vardi = internet
+            time.sleep(DONANIM_TEKRAR_YOKLAMA_S)
+        with kilit:
+            hal["bekliyor"] = False
+        _karar(f"ertelenen denetim yeniden ({neden})")
+
+    def _baglandi(_olay) -> None:
+        with kilit:
+            hal["baglanti"] += 1
+        _karar("STM el sıkışması (hardware.stm.connected)")
+
+    def _koptu(_olay) -> None:
+        with kilit:
+            hal["baglanti"] += 1
+        fm.kart_ayrildi()
+
     try:
-        bus.subscribe(
-            "hardware.stm.connected",
-            lambda _olay: _karar("STM el sıkışması (hardware.stm.connected)"),
-            "donanim-guncellemesi",
-        )
+        bus.subscribe("hardware.stm.connected", _baglandi, "donanim-guncellemesi")
+        bus.subscribe("hardware.stm.disconnected", _koptu, "donanim-guncellemesi")
     except Exception:  # noqa: BLE001 — abonelik olmazsa yedek ölçüm yine koşar; servis düşmez
         logger.warning("Donanım güncellemesi: STM bağlantı olayına abone olunamadı", exc_info=True)
     if getattr(core, "stm_is_connected", False):
@@ -1043,7 +1110,19 @@ def _karar_surumu(banner_kimligi, sorgu_kimligi) -> tuple[str, str]:
     return "", KAYNAK_YOK
 
 
-def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bool = False) -> None:
+def _bu_baglantinin_kimligi(core) -> tuple:
+    """(banner kimliği, `STM_ID` kimliği) — YALNIZ bu bağlantıda okunanlar (`HeadlessCore.stm_bu_baglanti_kimligi`).
+
+    Y809: denetim artık her bağlantıda koşar. Çekirdek önceki bağlantının kimliğini korur (kart resetlenmeden bağlanırsa ekran sürümü yitirmesin);
+    o kimlikle karar vermek, yeni takılan BAŞKA kartı eskisinin sürümüne göre yakardı."""
+    oku = getattr(core, "stm_bu_baglanti_kimligi", None)
+    if callable(oku):
+        return oku()
+    sorgu_oku = getattr(core, "stm_sorgu_kimligi", None)
+    return getattr(core, "stm_kimlik", None), sorgu_oku() if callable(sorgu_oku) else None
+
+
+def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bool = False, kart_degisti=None) -> None:
     """DONANIM GÜNCELLEMESİ — client kontrolünden SONRA; D1.121'den beri STM EL SIKIŞMASINDAN SONRA
     (`_donanim_guncellemesi_kur`).
 
@@ -1072,13 +1151,13 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             getattr(core, "stm_banner_bekle", None)
         )
         # D1.121: el sıkışma sessiz karta sıfır-duty yoklamasıyla tamamlandıysa kimlik henüz yoktur — banner kısa bekle.
-        if stm_bagli and getattr(core, "stm_kimlik", None) is None and banner_var and core.stm_banner_isareti() == 0:
-            core.stm_banner_bekle(0, DONANIM_BANNER_BEKLEME_S)
-        kimlik = getattr(core, "stm_kimlik", None)
-        ham_surum = getattr(kimlik, "surum", "") or ""
+        isaret = core.stm_banner_isareti() if banner_var else 0
+        kimlik, sorgu = _bu_baglantinin_kimligi(core)
+        if stm_bagli and kimlik is None and sorgu is None and banner_var:
+            core.stm_banner_bekle(isaret, DONANIM_BANNER_BEKLEME_S)
+            kimlik, sorgu = _bu_baglantinin_kimligi(core)
         # S-OF2.1 (OF2 tezgâhı, Y376): kart resetlenmeden bağlandıysa banner YOK ama kimlik sorgusunun yanıtı (`STM_ID`) sürümü taşır.
-        sorgu_oku = getattr(core, "stm_sorgu_kimligi", None)
-        sorgu = sorgu_oku() if callable(sorgu_oku) else None
+        ham_surum = getattr(kimlik, "surum", "") or ""
         firmware_surum, kaynak = _karar_surumu(kimlik, sorgu)
         if kaynak == KAYNAK_CELISKI:
             logger.warning(
@@ -1104,6 +1183,7 @@ def _donanim_guncellemesi_safe(core, logger: logging.Logger, *, yalniz_olcum: bo
             banner_kaynagi=banner_kaynagi,
             # YH B2 · S-YLI.4: yedek ölçüm SON karar değil — `/api/health` `yedekOlcum: true`; launcher geç el sıkışmadaki kararı bekler.
             yedek_olcum=yalniz_olcum,
+            kart_degisti=kart_degisti,
         )
         logger.info(
             "Donanım güncellemesi: %s — %s (kart sürümü kaynak: %s · banner sürümü %r · STM_ID sürümü %r)",
