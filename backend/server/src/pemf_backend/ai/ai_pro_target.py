@@ -1216,12 +1216,27 @@ class _EmCvSaglayici:
             return ceviri.t("ai.pro.hedefOtomatik", onek=ceviri.t(self.hedef_etiketi_anahtari))
         return self.etiket_gosterim(self.hedef_adi(hedef_id))
 
+    #: 2.4.5 #14: özne ARANIP doğrulanamadı diyen hat hataları / kapı nedenleri (boş kabin, başka nesne, ölçeksiz fantom) — kare özneyi
+    #: GÖRMÜŞ sayılmaz.
+    _dogrulanmadi_kodlari: frozenset = frozenset()
+
+    def _ozne_goruldu(self, result, meta: dict) -> bool:
+        """2.4.5 #14: özne BU karede gerçekten görüldü mü ("… görünüyor" yalnız o zaman denir). Yalnız gösterim + ipucu; sürme kapısı değil."""
+        hata = str(meta.get("hata") or "").split(":", 1)[0].strip()
+        if meta.get("plaka_dogrulanmadi") or hata in self._ozne_yok_hatalari() or hata in self._dogrulanmadi_kodlari:
+            return False
+        return self._dogrulanmadi_kodlari.isdisjoint((meta.get("pemf_kapisi") or {}).get("nedenler") or ())
+
     def ipucu(self, ozne_var: bool, hedef_adi: str) -> str:
-        if not ozne_var:
-            return self._ipucu_ozne_yok()
         with self._kilit:
             yontem = str(self._meta.get("method") or "")
             kapi = dict(self._meta.get("pemf_kapisi") or {})
+            plan = plaka_engel_plani(self._meta)
+        # #14: özne doğrulanamadıysa NEDENİ (plaka ölçüsü tutmadı …) "kadrajda yok"tan önce söylenir
+        if plan and "plaka_dogrulanmadi" not in (kapi.get("nedenler") or ()):
+            return odak_engel_metni(plan)
+        if not ozne_var and (kapi.get("surulebilir", True) or not kapi.get("eylem")):
+            return self._ipucu_ozne_yok()
         if yontem and yontem not in YONTEM_TAVANI:
             return ceviri.t("ai.pro.ipucu.konumOlculemedi")
         # AI-2: hocanın tüketim kapısı kareyi kestiyse NEDENİ ve EYLEMİ (pemf geçersiz / güvenilmez / yerleşim uyuşmuyor /
@@ -1367,9 +1382,6 @@ class _EmCvSaglayici:
         if basarili:
             self._son_yontem = str((getattr(result, "phantom_detection", None) or {}).get("detect_method") or "")
         hata = (getattr(result, "error", "") or "").strip()
-        # Özne (fantom/plaka) kadrajda mı? Bu ayrım operatöre NE YAPACAĞINI söyler: özne yoksa
-        # yerleşim, varsa açı/ışık/işaret sorunu (kedi hattındaki `kedi_var` mandalının karşılığı).
-        ozne_var = basarili or hata not in self._ozne_yok_hatalari()
         overlay = self._overlay(pl, ctx, result) if basarili else None
         yontem = str(getattr(result, "method", "") or "")
         tavan = _yontem_tavani(yontem)
@@ -1452,7 +1464,7 @@ class _EmCvSaglayici:
                     overlay = None
                 with self._kilit:
                     self._meta = meta
-                return (False, 0.0, 0.0, 0.0, 0.0, overlay, True, None)
+                return (False, 0.0, 0.0, 0.0, 0.0, overlay, self._ozne_goruldu(result, meta), None)
         # ⚠️ ODD B-5 (ODK-B keşfi 18-11, sahip 12–14.png): KOŞULSUZ kipte hocanın tüketim kapısı (yerleşim / kontrol kuyusu) kesmez →
         # BOŞ kabinde iki bobin halkası "kuyu" sanılıyordu (2 hedef %92–94 güven, "Kuyu ✓ Bulundu", "Konumlandı ✓", "Kanser: 2"); öneri
         # ise ODAK kapısında duruyor, 2 dk sonra "Konumlandırma tamamlanamadı" (aynı ekranda çelişki). Bu kipte plaka, sürüşün de
@@ -1481,7 +1493,10 @@ class _EmCvSaglayici:
                 with self._kilit:
                     self._meta = meta
                 # OTB T-15: plaka doğrulanmadıkça önizlemede hocanın kuyu çemberleri / sayacı ("Kanser: 2") YOK → ham kare
-                return (False, 0.0, 0.0, 0.0, 0.0, None, True, None)
+                return (False, 0.0, 0.0, 0.0, 0.0, None, False, None)
+        # Özne (fantom/plaka) kadrajda mı? Bu ayrım operatöre NE YAPACAĞINI söyler: özne yoksa
+        # yerleşim, varsa açı/ışık/işaret sorunu (kedi hattındaki `kedi_var` mandalının karşılığı).
+        ozne_var = self._ozne_goruldu(result, meta)
         if secili is None:
             with self._kilit:
                 self._meta = meta
@@ -1634,6 +1649,8 @@ class FantomSaglayici(_EmCvSaglayici):
         pl.ayar_gudumlu_once = self._son_yontem == "kd_ayar_gudumlu"
         return pl
 
+    _dogrulanmadi_kodlari = frozenset({"fantom_ayari_yok", "fantom_boyu_farkli", "fantom_degil"})
+
     def _ozne_yok_hatalari(self) -> tuple:
         # v3: lacivert hale kümesi hiç bulunamadıysa `tumor_cluster_not_found` (fantom kadrajda değil); fantom bulunup
         # içinde tümör yoksa `no_tumor_in_phantom` — o ÖZNE VAR durumudur (açı / ışık sorunu).
@@ -1738,6 +1755,19 @@ class PetriSaglayici(_EmCvSaglayici):
             self._kademe_turu += 1
             pl.kademe_sirasi = plate_grid.surus_kademe_sirasi(self._son_kademe, sifir_once=sifir)
         return pl
+
+    #: Plaka ölçüsünde olmayan dörtgen (GK6 B4: boş kabinde ve kabinde kedi varken "plaka görünüyor" deniyordu)
+    _dogrulanmadi_kodlari = frozenset({"plate_geometry"})
+
+    def _ozne_goruldu(self, result, meta: dict) -> bool:
+        """Koşulsuz kipte makullik reddi hattı durdurmaz: kapı başka nedenle kestiyse ızgara oturtması da koşmamıştır → burada bakılır
+        (kuyu aralığı ölçüldüyse plaka görülüyor, T-14b)."""
+        if not super()._ozne_goruldu(result, meta):
+            return False
+        kesildi = (meta.get("pemf_kapisi") or {}).get("surulebilir") is False
+        if not (self.kosulsuz and kesildi) or _kuyu_araligi_olculdu(result):
+            return True
+        return not self._plaka_engeli(meta.get("odak_adaylar") or [])
 
     def _ozne_yok_hatalari(self) -> tuple:
         # Makullik reddi (`not_a_petri_plate`) canlı döngüde İSTİSNA DEĞİL "özne yok" durumudur:

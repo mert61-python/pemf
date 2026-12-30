@@ -1713,6 +1713,14 @@ def _saglayici_meta() -> dict:
         return {}
 
 
+def _evre(etkin: bool, bulundu, ozne_var) -> str | None:
+    """2.4.5 #13 / #14 / #33: konumlandırmanın aşaması (makine kodu) — durum, canlı kare ve telefon karesi aynı kuraldan. Hazırlık da seans
+    da yoksa None; "araniyor" = bu hazırlıkta ölçüm yok ya da özne görülmedi, "olculuyor" = görüldü, "bulundu" = konum hazır."""
+    if not etkin:
+        return None
+    return "bulundu" if bulundu else "olculuyor" if ozne_var else "araniyor"
+
+
 def _saglayici_cache_alanlari() -> dict:
     """`_ai_organ_cache.update(...)` için YALNIZ-EK meta alanları (Faz 2).
 
@@ -2669,6 +2677,7 @@ def _ai_hazirlik_loop():
                                 "preview": True,
                                 "detected": bool(_c.get("localized")),
                                 "catDetected": bool(_c.get("kedi_var")),
+                                "evre": _evre(True, _c.get("localized"), _c.get("kedi_var")),  # YALNIZ-EK (#13 / #33)
                                 "reliability": round(float(_c.get("reliability", 0.0)), 3),
                                 "target": {
                                     "x": round(float(_c.get("x_mm", 0.0)), 1),
@@ -3283,6 +3292,7 @@ def _ai_pro_loop(dongu_muhru=None):
                 # AŞAMA (sahip isteği 2026-08-24): "kedi yok" ile "kedi var, organ bulunamadı"
                 # ayrı bilgiler — hazırlık ekranı operatöre doğru yönlendirmeyi verir.
                 "catDetected": kedi_var,
+                "evre": _evre(True, localized, kedi_var),  # YALNIZ-EK (#13 / #33)
                 "reliability": round(rel, 3),
                 "target": {"x": round(x_mm, 1), "y": round(y_mm, 1), "z": round(z_mm, 1)},
                 "eField": round(e_field, 4),
@@ -4576,6 +4586,8 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload(), req
                 ] = []  # başka hasta / profil / modelin adayları seçtirilmez (aynı kimlikte kalır: AP-B5)
             _ai_organ_cache["hazirlik_kimligi"] = _kimlik
             _ai_organ_cache["localized"] = False
+            # #13 / #34: önceki hazırlığın konumu, güveni ve çizimi yeni önizlemede gösterilmez
+            _ai_organ_cache.update(x_mm=0.0, y_mm=0.0, z_mm=0.0, reliability=0.0, overlay_bgr=None, guven_dokumu=None)
             # BG73: ilk ölçüme dek (4–10 sn) panel bir önceki hazırlığın "plaka bulunamadı / kamera oynamış" iletisini gösteriyordu
             for _alan in (
                 "kapi_eylem",
@@ -4584,6 +4596,9 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload(), req
                 "kamera_koptu",
                 "izgara_dogrulanmadi",
                 "method",
+                "mm_per_px",
+                "target_label",  # #13: "Kuyu C4" önceki hazırlığın kuyusuydu
+                "secili_id",
                 "kedi_var",  # "hayvan / plaka görünüyor" da öncekinin ölçümü (hedef adayları kalır: AP-B5)
             ):
                 _ai_organ_cache.pop(_alan, None)
@@ -4662,6 +4677,12 @@ def ai_pro_status(request: Request = None):
         "targetLabel": _ai_organ_cache.get("target_label") or "",
         "subjectLabel": _aktif_saglayici().subject_label,
         "subjectDetected": bool(_ai_organ_cache.get("kedi_var")),
+        # YALNIZ-EK (#13 / #14 / #33)
+        "evre": _evre(
+            _ai_hazirlik_active or _ai_loop_active or _ai_pro_surus_muhru() is not None,
+            _ai_organ_cache.get("localized"),
+            _ai_organ_cache.get("kedi_var"),
+        ),
         "targetName": ai_pro_hedef.hedef_gosterim_adi(_aktif_saglayici(), _ai_organ_id),
         "reliability": round(float(_ai_organ_cache.get("reliability", 0.0)), 3),
         # Sunum-katmanı XAI (2026-08-26): güvenin bileşen dökümü (poz × derinlik × maske ×
@@ -4994,6 +5015,7 @@ async def ai_pro_frame(
                 # catDetected'i YALNIZ bu /frame yanıtından okur (AiProStatus tipi taşımaz); alan
                 # olmadan hazırlık şeridi "hayvan görünüyor, organ aranıyor" aşamasını hiç gösteremezdi.
                 "catDetected": kedi_var and not is_foreign,
+                "evre": _evre(not is_foreign, localized, kedi_var),  # YALNIZ-EK (#13 / #33)
                 # F2: lokalizasyon damgası — panel ardisik sayacını eko-karelerden AYIRIR.
                 "localizedAt": localized_at,
                 "driven": bool(localized and session_active and not is_foreign and _surdu),
