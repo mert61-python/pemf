@@ -9,7 +9,7 @@
  *   · seçilen model TÜM isteklerin gövdesinde taşınır (hazırlık, hedef, öneri),
  *   · hedef kare üstünden VE erişilebilir listeden seçilebilir; ikisi de aynı ucu çağırır,
  *   · kabin işareti görünmezse öneri beklemeden ÖNCE sebep yazılır,
- *   · bayrak kapalıyken kart "Deneysel" der ama önizleme yolu kapanmaz (tezgâh ölçümü için).
+ *   · bayrak kapalıyken kart "yalnız görüntüleme" der ama önizleme yolu kapanmaz (tezgâh ölçümü için).
  *
  * ⚠️ Platform.OS="web" mock'lanır (IS_WEB import anında hesaplanır → mock ÖNCE olmalı).
  */
@@ -226,12 +226,25 @@ it("KRİTİK: kabin işareti yoksa (method pixel) SEBEP peşinen yazılır", asy
   expect(u.queryByText(/kabin işaretiyle doğrulandı/)).toBeNull();
 });
 
-it("KRİTİK: bayrak KAPALI → 'Deneysel' rozeti + önizleme yolu KAPANMAZ (tezgâh ölçümü)", async () => {
+it("KRİTİK #55 (Y805): petri sürüşü açık → rozet, «doz kapalı» notu ve kapalı düğme YOK; petriyle hazırlık başlar", async () => {
+  mockDurum = { active: false, localized: false, arastirmaAiProAcik: true, arastirmaAiProFantomAcik: true };
+  const u = ciz();
+  await act(async () => {});
+  await bekle(u);
+  await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
+  expect(u.queryByText(/Deneysel|yalnız görüntüleme|bu cihazda kapalı|tezgâh/)).toBeNull();
+  const basla = u.getByLabelText("AI Pro otonom seansı başlat");
+  expect(basla.props.accessibilityState?.disabled).toBeFalsy();
+  await act(async () => { fireEvent.press(basla); });
+  expect(govde("/ai/pro/hazirlik/baslat")).toMatchObject({ model: "petri" });
+});
+
+it("KRİTİK: bayrak KAPALI → 'yalnız görüntüleme' rozeti + önizleme yolu KAPANMAZ", async () => {
   mockDurum = { active: false, localized: false, arastirmaAiProAcik: false };
   const u = ciz();
   await act(async () => {});
   await bekle(u);
-  expect(u.getAllByText(/Deneysel/).length).toBeGreaterThanOrEqual(1);
+  expect(u.getAllByText(/yalnız görüntüleme/).length).toBeGreaterThanOrEqual(1);
   await act(async () => { fireEvent.press(u.getByLabelText(/Fantom Tümör/)); });
   await act(async () => { fireEvent.press(u.getByLabelText("AI Pro otonom seansı başlat")); });
   expect(govde("/ai/pro/hazirlik/baslat")).toMatchObject({ model: "fantom" });

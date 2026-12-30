@@ -1532,14 +1532,14 @@
     "model": {
       "baslik": "Target model",
       "degistirIpucu": "Changes the target model",
-      "deneysel": "Experimental — view-only for now",
-      "dozOnaylanamaz": "In this version a dose for a phantom/well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement.",
+      "dozOnaylanamaz": "AI Pro doses for phantom and well plate targets are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
       "dugme": "Target model · installed",
       "kurulu": "Model installed",
       "kurulumBilinmiyor": "Installation status could not be read",
       "kurulumEksik": "The research model package is not installed on this device",
       "kurulumOkunuyor": "Reading installation status…",
-      "petriDozOnaylanamaz": "In this version a dose for a well plate target CANNOT be approved: the 3D position transform has not been verified on the bench. You can open the camera and see the target and its position, and measure the placement."
+      "petriDozOnaylanamaz": "AI Pro doses for a well plate target are turned off on this device. You can open the camera and see the target and its position; start the experiment manually from the Experiment screen.",
+      "surusKapali": "AI Pro driving is off on this device — view only"
     },
     "modelKilitli": "The model cannot be changed while a session or preparation is running — stop it first.",
     "not": {

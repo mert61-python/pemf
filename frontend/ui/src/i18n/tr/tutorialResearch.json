@@ -15,10 +15,9 @@
   "a2": {
     "a1": "Petri deneyi de AI Pro sekmesindedir. Dokunun.",
     "a2": "Petri plakası için Petri Kuyu'yu seçin. Dokunun.",
-    "a3": "Kartta \"{{rozet}}\" yazıyorsa bu cihazda petri dozu kapalıdır: kuyuları görürsünüz, seans başlamaz.",
     "a4": "Plakayı tepsinin ortasına düz koyun. Hazırlık sürerken görüntüsü burada görünür.",
     "a5": "Bu düğme hazırlığı başlatır; kuyular kendiliğinden bulunur. Şimdi basmanız gerekmiyor.",
-    "a6": "Doz açıksa öneri penceresinde plakanın haritası açılır. Başka kuyuyu hedeflemek için haritada o kuyuya dokunursunuz.",
+    "a6": "Öneri penceresinde plakanın haritası açılır. Başka kuyuyu hedeflemek için haritada o kuyuya dokunursunuz.",
     "a7": "Kuyu değişince onay kapanır. \"Yeniden hesapla\"ya basın, yeni planı görüp onaylayın. Bölüm bitti!",
     "baslik": "Petri: kuyu hedefleme"
   },

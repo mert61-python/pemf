@@ -156,7 +156,7 @@ describe("küçük model düğmesi", () => {
 
   it("dozu kapalı modelde rozet ve not kalır; model seçilmediyse hiçbir şey çizilmez", () => {
     const u = ciz({ arastirmaAcik: false });
-    expect(u.getByText("Deneysel — şimdilik yalnız görüntüleme")).toBeTruthy();
+    expect(u.getByText("AI Pro sürüşü bu cihazda kapalı — yalnız görüntüleme")).toBeTruthy();
     expect(u.toJSON()).not.toBeNull();
     u.unmount();
     expect(ciz({ secili: "" }).toJSON()).toBeNull();

@@ -64,10 +64,6 @@ const A2: Bolum = {
   adimlar: [
     { id: "a2.a1", ekran: "control", hedef: "kontrol-sekme-aipro", metin: () => i18n.t("ogreticiArastirma.a2.a1"), beklenen: "hedef" },
     { id: "a2.a2", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a2"), beklenen: "hedef" },
-    {
-      id: "a2.a3", ekran: "control", acan: "a2.a1", hedef: PETRI_KARTI, metin: () => i18n.t("ogreticiArastirma.a2.a3", { rozet: i18n.t("ai.pro.model.deneysel") }),
-      beklenen: "ileri",
-    },
     { id: "a2.a4", ekran: "control", acan: "a2.a2", hedef: KAMERA_KUTUSU, metin: () => i18n.t("ogreticiArastirma.a2.a4"), beklenen: "ileri" },
     { id: "a2.a5", ekran: "control", acan: "a2.a1", hedef: HAZIRLIK_DUGMESI, metin: () => i18n.t("ogreticiArastirma.a2.a5"), beklenen: "ileri" },
     { id: "a2.a6", ekran: "control", hedef: null, metin: () => i18n.t("ogreticiArastirma.a2.a6"), beklenen: "ileri" },

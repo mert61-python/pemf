@@ -1532,14 +1532,14 @@
     "model": {
       "baslik": "Hedef modeli",
       "degistirIpucu": "Hedef modelini değiştirir",
-      "deneysel": "Deneysel — şimdilik yalnız görüntüleme",
-      "dozOnaylanamaz": "Bu sürümde fantom/petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz.",
+      "dozOnaylanamaz": "Fantom ve petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.",
       "dugme": "Hedef modeli · kurulu",
       "kurulu": "Model kurulu",
       "kurulumBilinmiyor": "Kurulum durumu okunamadı",
       "kurulumEksik": "Araştırma model paketi bu cihazda kurulu değil",
       "kurulumOkunuyor": "Kurulum durumu okunuyor…",
-      "petriDozOnaylanamaz": "Bu sürümde petri hedefine doz ONAYLANAMAZ: 3B konum dönüşümü tezgâhta doğrulanmadı. Kamerayı açıp hedefi ve konumu görebilir, yerleşimi ölçebilirsiniz."
+      "petriDozOnaylanamaz": "Petri hedefine AI Pro ile doz verme bu cihazda kapalı. Kamerayı açıp hedefi ve konumu görebilirsiniz; deneyi Deney ekranından elle başlatın.",
+      "surusKapali": "AI Pro sürüşü bu cihazda kapalı — yalnız görüntüleme"
     },
     "modelKilitli": "Seans/hazırlık sürerken model değiştirilemez — önce durdurun.",
     "not": {

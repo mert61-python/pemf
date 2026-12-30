@@ -13,9 +13,8 @@
  * VERMEZ; kısıt yalnız arayüzdedir. Güvenlik onay mührüyle sağlanır: `/propose` modeli mühürler,
  * `/start` onu mühürden okur (bkz. ai/ai_pro_target.py).
  *
- * ⚠️ Petri ile SÜRÜŞ ayrıca `PEMF_ARASTIRMA_AIPRO` bayrağına bağlıdır (fantom FK1b · Y422 ile bayraksız; tezgâh
- * doğrulaması bekliyor). Panel bunu `/ai/pro/status` yanıtındaki `arastirmaAiProAcik` alanından
- * okur ve kartı "Deneysel" olarak pasifleştirir.
+ * Petri ile SÜRÜŞ üründe açıktır (Y805); `PEMF_ARASTIRMA_AIPRO=0` onu o cihazda kapatır (fantomun bayrağı yok, Y422). Panel bunu
+ * `/ai/pro/status` yanıtındaki `arastirmaAiProAcik` alanından okur, kartta "yalnız görüntüleme" yazar.
  */
 
 /** Tel sözleşmesindeki `model` değeri (backend `ai_pro_hedef.SAGLAYICILAR` anahtarlarıyla AYNI). */
