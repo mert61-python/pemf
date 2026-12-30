@@ -99,5 +99,11 @@
     "gonderilemedi": "Could not be sent."
   },
   "sifremiUnuttum": "Forgot password?",
-  "siz": "You"
+  "siz": "You",
+  "yasal": {
+    "gizlilik": "Privacy Policy",
+    "kullanimSartlari": "Terms of Use",
+    "kvkk": "KVKK Privacy Notice",
+    "once": "By signing up you accept:"
+  }
 }

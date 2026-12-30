@@ -4,7 +4,7 @@
  * iki sütunlu panel. Eksik ve yanlış kutunun nedeni kutunun ALTINDA, sunucu hatası düğmenin üstünde yazar.
  */
 import { type RefObject, useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
+import { Image, KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Check, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { InfoLine } from "@/components/ui/InfoLine";
 import { Notice } from "@/components/ui/Notice";
 import { TextField, type TextFieldProps } from "@/components/ui/TextField";
+import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -281,6 +282,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
     />
   );
 
+  /** 2.4.5 #44: kayıtta neyin kabul edildiği — sitedeki formla aynı üç metin, sitedeki sayfasında açılır. */
+  const legalLink = (page: string, label: string) => (
+    <Button variant="link" label={label} onPress={() => { Linking.openURL(`${FIRMA.site}/${page}`).catch(() => undefined); }} />
+  );
+
   const signInForm = (
     <View style={[s.form, split && s.formCentered]}>
       {split ? null : <Brand />}
@@ -368,6 +374,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       </View>
       {messages}
       {missing && !hasErrors ? <InfoLine text={missing} testID="giris-eksik" /> : null}
+      <View style={s.legalRow} testID="kayit-yasal">
+        <Text style={s.switchText}>{t("giris.yasal.once")}</Text>
+        {legalLink("kvkk", t("giris.yasal.kvkk"))}
+        {legalLink("kullanim-sartlari", t("giris.yasal.kullanimSartlari"))}
+        {legalLink("gizlilik", t("giris.yasal.gizlilik"))}
+      </View>
       <View style={twoColumns ? s.registerFoot : s.registerFootStacked}>
         <Text style={[s.note, twoColumns && s.grow]} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
         <View style={twoColumns && s.registerSubmit}>{submitButton}</View>
@@ -522,6 +534,7 @@ const createStyles = (d: Design) =>
     // GK6 YENİ-B20: telefonda yarım satıra örnek numaranın son haneleri sığmıyordu → kutu tam satır.
     phoneNumber: d.phone ? { flexBasis: "100%" } : {},
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
+    legalRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
     registerSubmit: { minWidth: d.control.main * 5 },
