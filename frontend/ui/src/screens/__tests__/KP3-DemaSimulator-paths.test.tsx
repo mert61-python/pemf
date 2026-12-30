@@ -1,8 +1,8 @@
 /**
  * KP-3 C · DemaSimulatorScreen (native WebView yolu) — her test bir DAVRANIŞ iddiası:
  *  - Yükleme göstergesi sayfa yüklenmeye başlayınca görünür, bitince ya da HATADA kalkar (sonsuz dönme yok).
- *  - Sayfanın bildirdiği içerik yüksekliği (240–12000 px arası) çerçeveye uygulanır; sayı olmayan / aralık dışı bildirim yok sayılır.
- *  - "Yenile" çerçeveyi yeniden kurar (yeni anahtar); düğme yalnız sayfa yokken çizilir, sayfanın kendi yenile düğmesi vardır.
+ *  - Sayfanın bildirdiği içerik yüksekliği (240–12000 px arası) çerçeveye uygulanır; bozuk / aralık dışı bildirim yok sayılır.
+ *  - "Yenile" çerçeveyi yeniden kurar (yeni anahtar); düğme yalnız sayfa yokken (ya da köprü kapanınca) çizilir.
  * SAHTE: react-native-webview (platform; aldığı props kaydedilir) · E-alanı bandı (bu dosyanın konusu değil).
  */
 const mockGorunum: Record<string, any>[] = [];
@@ -42,12 +42,17 @@ it("gösterge: yükleme başlayınca görünür, bitince ve HATADA kalkar", () =
   expect(yukleniyor(u)).toBe(true);
 });
 
-it("bildirilen içerik yüksekliği 240–12000 arasındaysa uygulanır; sayı olmayan / aralık dışı yok sayılır", () => {
+it("bildirilen içerik yüksekliği 240–12000 arasındaysa uygulanır; bozuk / aralık dışı ya da el sıkışmadan gelen yok sayılır", () => {
   const u = render(<DemaSimulatorScreen />);
   const ilk = cerceveYuksekligi(u);
-  for (const veri of ["abc", "200", "20000"]) act(() => { son().onMessage({ nativeEvent: { data: veri } }); });
+  const bildir = (veri: string) => act(() => { son().onMessage({ nativeEvent: { data: veri } }); });
+  const boy = (yukseklik: number) => JSON.stringify({ tur: "pemf.studio.sayfa", yukseklik });
+  bildir(boy(1500)); // sayfa henüz el sıkışmadı
   expect(cerceveYuksekligi(u)).toBe(ilk);
-  act(() => { son().onMessage({ nativeEvent: { data: "1500" } }); });
+  bildir('{"tur":"pemf.ikiz.hazir","surum":2,"yetenekler":["sensor"]}');
+  for (const veri of ["abc", "1500", boy(200), boy(20000)]) bildir(veri);
+  expect(cerceveYuksekligi(u)).toBe(ilk);
+  bildir(boy(1500));
   expect(cerceveYuksekligi(u)).toBe(1500);
 });
 

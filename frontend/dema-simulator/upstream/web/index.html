@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'">
+  <meta name="description" content="Kedi için PEMF bobinlerinin manyetik alanını 3B sahnede inceleyin.">
+  <title>PEMF / DEMA Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="waveforms.js" defer></script>
+  <script src="cat-model.js" defer></script>
+  <script src="workspace.js" defer></script>
+  <script src="cat-photo.js" defer></script>
+  <script src="cat-scene.mjs" type="module"></script>
+  <script src="examples.mjs" type="module"></script>
+  <script src="cat-play.mjs" type="module"></script>
+  <script src="puzzle-play.mjs" type="module"></script>
+  <script src="voxel.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" id="brand-home" class="identity"><span class="brand" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 28.5C8 28.5 3.5 24 3.5 17.5C3.5 12.5 3.7 8 4.6 4.3C4.9 3 6.2 2.9 7.1 3.9L11.3 8.5C14.3 7.7 17.7 7.7 20.7 8.5L24.9 3.9C25.8 2.9 27.1 3 27.4 4.3C28.3 8 28.5 12.5 28.5 17.5C28.5 24 24 28.5 16 28.5Z" fill="#7bdfcf"/><path d="M6.3 6.5L6.2 11.5L9.7 9.4ZM25.7 6.5L25.8 11.5L22.3 9.4Z" fill="#ff9fb6"/><ellipse cx="16" cy="22.6" rx="5.2" ry="3.7" fill="#fff4e2"/><ellipse cx="10" cy="16.2" rx="2.7" ry="3.2" fill="#1b2438"/><ellipse cx="22" cy="16.2" rx="2.7" ry="3.2" fill="#1b2438"/><circle cx="9.2" cy="15" r="1" fill="#fff"/><circle cx="21.2" cy="15" r="1" fill="#fff"/><path d="M14.2 20.3H17.8L16 22.3Z" fill="#f0688c"/><path d="M13.3 23.3Q14.9 24.9 16 22.5Q17.1 24.9 18.7 23.3" fill="none" stroke="#1b2438" stroke-width="1" stroke-linecap="round"/></svg></span><span>PEMF / DEMA <strong>Studio</strong></span></button>
+    <nav class="main-nav" aria-label="Uygulama">
+      <div class="file-anchor">
+        <button id="file-menu" type="button" class="quiet" aria-expanded="false" aria-controls="file-actions">Dosya</button>
+        <div id="file-actions" class="file-actions" hidden>
+          <button type="button" id="menu-new">Yeni proje <kbd>Alt+N</kbd></button>
+          <button type="button" id="open">Proje aç… <kbd>Alt+O</kbd></button>
+          <button type="button" id="menu-recent">Son kullanılanlar</button>
+          <hr>
+          <button type="button" id="save">Projeyi kaydet <kbd>Ctrl+S</kbd></button>
+          <button type="button" id="save-as">Farklı kaydet…</button>
+          <button type="button" id="menu-export">Sonuçları CSV olarak dışa aktar</button>
+        </div>
+      </div>
+      <button type="button" id="nav-home" class="nav-button" aria-current="page">Ana ekran</button>
+      <button type="button" id="nav-work" class="nav-button">Model çalışma alanı</button>
+      <button type="button" id="nav-results" class="nav-button">Sonuçlar</button>
+      <button type="button" id="nav-play" class="nav-button">Kedi oyunu</button>
+    </nav>
+    <div class="top-actions">
+      <span id="solver" class="solver" role="status">Elmer kontrol ediliyor</span>
+      <input id="project-file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+  <main id="home-page" class="home-page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">PEMF / DEMA</p>
+        <h1 id="hero-title">Kedi modelleri</h1>
+        <p>Yetişkin kedi modelini inceleyin, kafes içindeki yerleşimi seçin ve model projenizi kaydedin.</p>
+        <div class="hero-actions">
+          <button type="button" id="home-photo" class="primary local-only">Kedimin fotoğrafıyla başla</button>
+          <button type="button" id="hero-new" class="quiet">Şablondan başla</button>
+          <button type="button" id="hero-open" class="quiet">Proje dosyası aç…</button>
+        </div>
+      </div>
+      <figure class="hero-model">
+        <img src="cat-hero.webp" width="1120" height="701" alt="Ön patilerini uzatmış tekir kedi" fetchpriority="high">
+        <figcaption>Yetişkin kedi · Sfenks pozisyonu</figcaption>
+      </figure>
+    </section>
+    <nav class="project-feedback" aria-label="GitHub geri bildirim ve katkı">
+      <a href="https://github.com/cellular1973-ai/pemf-dema-studio/issues/new" target="_blank" rel="noopener noreferrer">Öneri veya hata bildir <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/cellular1973-ai/pemf-dema-studio/pulls" target="_blank" rel="noopener noreferrer">Kod katkısı <span aria-hidden="true">↗</span></a>
+    </nav>
+    <section class="panel home-panel examples" aria-labelledby="examples-title">
+      <h2 id="examples-title">Hazır örnekler</h2>
+      <p class="muted">Ayarları dolu gelir, tek tıklamayla açılır. Kedi örneklerindeki değerler havadaki |B| içindir.</p>
+      <ul id="example-list" class="example-list"></ul>
+    </section>
+    <div class="home-grid">
+      <section id="new-project" class="panel home-panel" aria-labelledby="new-title">
+        <h2 id="new-title">Şablondan başla</h2>
+        <form id="new-form">
+          <label for="project-name">Proje adı</label>
+          <input id="project-name" maxlength="80" required value="Yetişkin kedi – Sfenks">
+          <fieldset>
+            <legend>Kafes içindeki yerleşim</legend>
+            <label class="template-option"><input type="radio" name="template" value="frame"><span><strong>Kafes kirişleri üzerinde</strong><small>Yetişkin kedi · Konum 1</small></span></label>
+            <label class="template-option"><input type="radio" name="template" value="coils" checked><span><strong>Alt bobin çiftinin üzerinde</strong><small>Yetişkin kedi · Konum 2</small></span></label>
+          </fieldset>
+          <button id="create" class="primary" type="submit">Çalışma alanını aç <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <section id="recent-projects" class="panel home-panel" aria-labelledby="recent-title" tabindex="-1">
+        <div class="home-panel-heading"><h2 id="recent-title">Son kullanılan kedi projeleri</h2><button type="button" id="recent-open" class="quiet">Dosya aç…</button></div>
+        <ul id="recent-list" class="recent-list"></ul>
+        <p id="recent-empty" class="muted">Açtığınız ve kaydettiğiniz projeler burada görünür.</p>
+        <p class="drop-hint">Bir <code>.pemf.json</code> dosyasını bu pencereye de bırakabilirsiniz.</p>
+      </section>
+    </div>
+    <p id="home-notice" class="notice" role="status"></p>
+  </main>
+  <main id="play-page" hidden>
+    <div class="project-heading"><div><h1>Kedi oyunu</h1></div>
+      <div class="tabs" role="group" aria-label="Oyun seçimi"><button type="button" id="play-tab-pet" aria-pressed="true">Kediyi sev</button><button type="button" id="play-tab-puzzle" aria-pressed="false">Alan bulmacası</button></div></div>
+    <div id="play-puzzle" class="play-layout" hidden>
+      <section class="panel play-panel" aria-label="Bulmaca sahnesi">
+        <div id="puzzle-board" class="puzzle-board"><canvas id="puzzle-canvas" role="img" aria-label="Yedi bobin arasındaki kedinin yandan görünümü ve manyetik alan haritası"></canvas></div>
+        <p class="puzzle-legend"><span>Az alan</span><span class="puzzle-scale" aria-hidden="true"></span><span>Çok alan</span></p>
+      </section>
+      <aside class="panel play-side puzzle-side" aria-label="Bulmaca">
+        <p id="puzzle-number"></p>
+        <h2 id="puzzle-goal">Bulmaca hazırlanıyor…</h2>
+        <p id="puzzle-text"></p>
+        <p id="puzzle-faulty"></p>
+        <ol id="puzzle-how"><li>Numaralı dairelere dokun. Her dokunuşta <b class="puzzle-a">turuncu</b>, <b class="puzzle-b">mavi</b> veya kapalı olur.</li><li>Kedinin renklerinin nasıl değiştiğine bak.</li><li>Hazır olunca <b>Ölç</b> düğmesine bas.</li></ol>
+        <ol id="puzzle-tries" aria-label="Ölçümler"></ol>
+        <p id="puzzle-status" class="muted" role="status"></p>
+        <button type="button" id="puzzle-measure" class="primary" disabled>Ölç</button>
+        <button type="button" id="puzzle-hint" class="quiet">💡 İpucu</button>
+        <button type="button" id="puzzle-reset" class="quiet">Bobinleri sıfırla</button>
+        <button type="button" id="puzzle-stop" class="quiet" hidden>Bu kadar yeter, bitir</button>
+        <button type="button" id="puzzle-daily" class="quiet" hidden>Günün bulmacasına dön</button>
+        <div id="puzzle-result" hidden>
+          <div class="puzzle-final"><strong id="puzzle-score"></strong><span id="puzzle-paws" role="img"></span></div>
+          <p id="puzzle-lesson"></p>
+          <a id="puzzle-whatsapp" class="primary" target="_blank" rel="noopener noreferrer">WhatsApp’ta paylaş</a>
+          <button type="button" id="puzzle-copy" class="quiet">Sonucu kopyala</button>
+          <button type="button" id="puzzle-best" class="quiet">En iyi ayarı göster</button>
+          <button type="button" id="puzzle-model" class="quiet">Bu ayarı 3B modelde aç</button>
+          <button type="button" id="puzzle-again" class="quiet">Serbest bulmaca oyna</button>
+          <p id="puzzle-next" class="muted">Yeni bulmaca yarın gelir.</p>
+        </div>
+        <p class="field-help">%100, olası bütün ayarlar içindeki en iyisidir. Alan havada, 1 A akımla hesaplanır. Bu bir oyundur, tedavi ayarı değildir.</p>
+      </aside>
+    </div>
+    <div id="play-pet" class="play-layout">
+      <section class="panel play-panel" aria-label="Oyun sahnesi">
+        <div id="play-stage" class="play-stage" data-light="day">
+          <div class="play-room" aria-hidden="true"></div>
+          <div class="play-shadow" aria-hidden="true"></div>
+          <canvas id="play-cat" role="img" aria-label="Minderde yatan tekir kedi" hidden></canvas>
+          <img id="play-still" src="cat-hero.webp" alt="Minderde yatan tekir kedi" loading="lazy">
+          <canvas id="play-front" aria-hidden="true"></canvas>
+          <span id="play-hint" class="play-hint" aria-hidden="true" hidden>🐾 Burayı okşa</span>
+        </div>
+        <div class="play-message" role="status"><strong id="play-title"></strong><span id="play-text"></span></div>
+        <div id="play-card" class="play-card" data-light="day" hidden>
+          <div class="play-card-photo" aria-hidden="true"><img src="cat-hero.webp" alt="" loading="lazy"></div>
+          <div class="play-card-copy">
+            <p>Hatıra kartı</p>
+            <h2 id="play-card-name"></h2>
+            <span id="play-card-hearts" class="play-heart-count" role="img"></span>
+            <p id="play-card-count"></p>
+          </div>
+        </div>
+      </section>
+      <aside class="panel play-side" aria-label="Oyun ayarları">
+        <form id="play-form">
+          <fieldset id="play-options">
+            <label for="play-name">Kedinin adı</label>
+            <input id="play-name" maxlength="20" value="Boncuk" autocomplete="off">
+            <div class="play-choice play-light" role="radiogroup" aria-labelledby="play-light-label"><span id="play-light-label">Oda ışığı</span><label><input type="radio" name="play-light" value="day" checked><span>Gündüz</span></label><label><input type="radio" name="play-light" value="sunset"><span>Gün batımı</span></label></div>
+            <div class="play-choice" role="radiogroup" aria-labelledby="play-duration-label"><span id="play-duration-label">Oyun süresi</span><label><input type="radio" name="play-duration" value="10"><span>10 sn</span></label><label><input type="radio" name="play-duration" value="20" checked><span>20 sn</span></label><label><input type="radio" name="play-duration" value="30"><span>30 sn</span></label></div>
+          </fieldset>
+          <div class="play-score">
+            <div><span>Kalan süre</span><strong id="play-clock">20 sn</strong></div>
+            <div><span>Okşama</span><strong id="play-pets">0</strong></div>
+            <div><span>Kalpler</span><strong id="play-hearts" class="play-heart-count" role="img"></strong></div>
+          </div>
+          <progress id="play-progress" max="1" value="0" aria-label="Oyunun ilerlemesi"></progress>
+          <button type="button" id="play-start" class="primary">Oyuna başla</button>
+          <div class="play-pet-choices" role="group" aria-label="Okşama bölgesi">
+            <button type="button" class="quiet" data-play-pet="forehead" aria-label="Alnını okşa" disabled>Alın</button>
+            <button type="button" class="quiet" data-play-pet="cheek" aria-label="Yanağını okşa" disabled>Yanak</button>
+            <button type="button" class="quiet" data-play-pet="back" aria-label="Sırtını okşa" disabled>Sırt</button>
+          </div>
+          <button type="button" id="play-sound" class="quiet" aria-pressed="false">Mırıltı sesi kapalı</button>
+        </form>
+      </aside>
+    </div>
+    <p id="play-notice" class="notice" role="status"></p>
+  </main>
+  <main id="cat-page" hidden>
+    <div class="project-heading">
+      <div><p class="eyebrow">YETİŞKİN KEDİ · SFENKS POZİSYONU</p><h1 id="cat-title">Yetişkin kedi – Sfenks</h1><p class="muted">Parametrik vücut geometrisi · mm</p></div>
+      <div class="top-actions">
+        <button id="cat-voxel-toggle" class="quiet" type="button" aria-controls="cat-voxels" aria-expanded="false">Voksel anatomi</button>
+        <button id="cat-drive-jump" class="quiet" type="button">Frekans ve darbe</button>
+        <button id="save-cat" class="quiet" type="button">Projeyi kaydet</button>
+      </div>
+    </div>
+    <div class="cat-workspace">
+      <section class="panel viewer" aria-labelledby="cat-view-title">
+        <div class="panel-header"><h2 id="cat-view-title">Kedi geometrisi</h2>
+          <div class="tabs" aria-label="Kedi modeli görünümü">
+            <button type="button" data-cat-view="3d" aria-pressed="true">3B</button>
+            <button type="button" data-cat-view="side" aria-pressed="false">Yan</button>
+            <button type="button" data-cat-view="top" aria-pressed="false">Üst</button>
+            <button type="button" data-cat-view="front" aria-pressed="false">Ön</button>
+          </div>
+        </div>
+        <div class="plot">
+          <canvas id="cat-canvas" aria-label="Parametrik kedi modelinin yan görünümü" hidden></canvas>
+          <div id="cat-scene-box">
+            <canvas id="cat-scene" tabindex="0" aria-label="Kedi, kafes ve yedi bobinin döndürülebilir 3B görünümü"></canvas>
+            <div id="scene-labels" aria-hidden="true"></div>
+            <div id="scene-titles" hidden><span></span><span></span></div>
+            <div class="scene-tools">
+              <button type="button" id="scene-in" class="quiet" aria-label="Yakınlaştır">+</button>
+              <button type="button" id="scene-out" class="quiet" aria-label="Uzaklaştır">−</button>
+              <button type="button" id="scene-home" class="quiet">Sıfırla</button>
+            </div>
+            <div class="scene-legend"><span>0</span><i></i><span id="scene-max">—</span></div>
+            <p id="scene-status" role="status"></p>
+          </div>
+        </div>
+        <table id="scene-summary" class="scene-summary">
+          <caption>Vücut bölgelerinde |B| (mT) · Sahnede vurgulamak için bölgeye tıklayın</caption>
+          <thead><tr id="region-head"></tr></thead>
+          <tbody id="region-rows"></tbody>
+        </table>
+        <div class="caption"><span id="cat-caption">Model koordinatları · mm</span></div>
+      </section>
+      <aside class="panel setup" aria-labelledby="cat-setup-title">
+        <div class="panel-header"><h2 id="cat-setup-title">Model ve yerleşim</h2></div>
+        <form id="cat-settings">
+          <label for="cat-placement">Kafes içindeki yerleşim</label>
+          <select id="cat-placement">
+            <option value="frame">Konum 1 · Kafes kirişleri üzerinde</option>
+            <option value="coils" selected>Konum 2 · Alt bobin çiftinin üzerinde</option>
+          </select>
+          <p id="cat-placement-detail" class="muted"></p>
+          <label for="cat-region">Vurgulanacak vücut bölgesi</label>
+          <select id="cat-region">
+            <option value="">Tüm vücut</option><option value="head">Baş</option><option value="ear">Kulaklar</option>
+            <option value="neck">Boyun</option><option value="torso">Gövde</option>
+            <option value="foreleg">Ön bacaklar</option><option value="hindleg">Arka bacaklar</option><option value="tail">Kuyruk</option>
+          </select>
+          <fieldset id="cat-coils">
+            <legend>Kafes bobinleri</legend>
+            <label for="coil-lower">1 ve 2 numaralı bobinler</label>
+            <select id="coil-lower">
+              <option value="ring">Dairesel bobin · 200 sarım</option>
+              <option value="spft">SP-FT-180 torus · tek tel</option>
+            </select>
+            <p id="coil-lower-note" class="muted" hidden>SP-FT-180 yalnızca Konum 2’de seçilebilir. Konum 1’de dairesel bobinler kullanılır.</p>
+            <table>
+              <thead><tr><th scope="col">Bobin</th><th scope="col">Tepe A</th><th scope="col">Faz °</th></tr></thead>
+              <tbody id="coil-rows"></tbody>
+            </table>
+            <button type="button" id="coil-equal" class="quiet">Hepsi 1 A, 0°</button>
+            <label class="scene-check"><input type="checkbox" id="scene-frame" checked> Kafesi göster</label>
+            <p class="muted">Dairesel bobinler 200 sarım, 120 mm yarıçap. SP-FT-180’in üst yüzü kedinin 3 mm altındadır. Alan havada, aynı frekansta sinüs akımı için hesaplanır. Alüminyum kafesin ve dokunun etkisi dahil değildir. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir.</p>
+            <h3>Senaryo karşılaştırma</h3>
+            <div class="compare-actions">
+              <button type="button" id="scene-pin" class="quiet">Bu ayarı A olarak sabitle</button>
+              <button type="button" id="scene-swap" class="quiet" hidden>A ile B’yi değiştir</button>
+              <button type="button" id="scene-unpin" class="quiet" hidden>Karşılaştırmayı kapat</button>
+            </div>
+            <p id="scene-pin-note" class="muted" role="status"></p>
+          </fieldset>
+          <dl class="setup-details">
+            <div><dt>Model türü</dt><dd>Parametrik, yaklaşık 4 kg</dd></div>
+            <div><dt>Görünüm</dt><dd>Standart vücut şablonu</dd></div>
+          </dl>
+        </form>
+      </aside>
+    </div>
+    <section id="cat-voxels" class="panel photo-panel" aria-labelledby="cat-voxel-title" hidden>
+      <div class="panel-header"><h2 id="cat-voxel-title" tabindex="-1">Voksel anatomi</h2>
+        <div class="tabs" role="group" aria-label="Anatomi veri türü">
+          <button id="voxel-label-mode" type="button" aria-pressed="true">SPARC ve etiketler</button>
+          <button id="voxel-ct-mode" type="button" aria-pressed="false">Kedi BT</button>
+        </div>
+      </div>
+      <div class="voxel-source" id="voxel-label-source">
+        <button id="voxel-example" type="button" class="quiet">SPARC örneğini aç</button>
+        <button id="voxel-open" type="button" class="quiet">NIfTI etiket dosyası aç…</button>
+        <input id="voxel-file" type="file" accept=".nii,.nii.gz" hidden>
+      </div>
+      <div class="voxel-source" id="voxel-ct-source" hidden>
+        <button id="voxel-ct-open" type="button" class="quiet">BT dosyası aç…</button>
+        <input id="voxel-ct-file" type="file" accept=".nrrd,.nii,.nii.gz" hidden>
+        <p class="muted">.nrrd, .nii veya .nii.gz · Dosya tarayıcınızda açılır.</p>
+        <details>
+          <summary>Kedi BT veri kaynakları</summary>
+          <ul>
+            <li><a href="https://3danatomystudios.com/portfolio/digital-rendering-of-a-complete-cat-skeleton/" target="_blank" rel="noopener noreferrer">3D Anatomy Studios</a> — Birden fazla bölgesel çekimden oluşan evcil kedi BT serisi. <a href="https://www.morphosource.org/concern/media/000360846?locale=en" target="_blank" rel="noopener noreferrer">MorphoSource arka gövde kaydı</a> · <a href="https://slicer.readthedocs.io/en/latest/user_guide/modules/dicom.html" target="_blank" rel="noopener noreferrer">DICOM’u 3D Slicer’a aktarma</a></li>
+            <li><a href="https://www.embodi3d.com/files/file/67709-abdomen-soft-tissue/" target="_blank" rel="noopener noreferrer">KrauseriV · Embodi3D</a> — Göğüs ve karın BT hacmi (.nrrd).</li>
+          </ul>
+        </details>
+      </div>
+      <p id="voxel-status" class="voxel-status muted" role="status"></p>
+      <div id="voxel-view" class="voxel-layout" hidden>
+        <div class="voxel-display">
+          <div class="voxel-controls">
+            <span id="voxel-plane-label">Kesit düzlemi</span>
+            <div class="tabs" role="group" aria-labelledby="voxel-plane-label">
+              <button type="button" data-voxel-plane="0" aria-pressed="true">Aksiyel</button>
+              <button type="button" data-voxel-plane="1" aria-pressed="false">Koronal</button>
+              <button type="button" data-voxel-plane="2" aria-pressed="false">Sagital</button>
+            </div>
+          </div>
+          <canvas id="voxel-slice" aria-label="Etiketli doku kesiti"></canvas>
+          <div class="profile-controls time-controls cat-field-time">
+            <label for="voxel-position">Kesit</label>
+            <input type="range" id="voxel-position" min="0" max="1" value="0" step="1">
+            <output id="voxel-position-text" for="voxel-position"></output>
+          </div>
+        </div>
+        <aside class="voxel-info" aria-labelledby="voxel-data-title">
+          <h3 id="voxel-data-title">Veri bilgileri</h3>
+          <dl class="setup-details">
+            <div><dt>Hacim</dt><dd id="voxel-size"></dd></div>
+            <div><dt>Voksel aralığı</dt><dd id="voxel-spacing"></dd></div>
+          </dl>
+          <h3>Doku etiketleri</h3>
+          <ul id="voxel-labels" class="voxel-labels"></ul>
+          <fieldset id="voxel-window" hidden>
+            <legend>Yoğunluk penceresi</legend>
+            <label for="voxel-window-low">Siyah sınırı</label>
+            <input type="number" id="voxel-window-low" step="any">
+            <label for="voxel-window-high">Beyaz sınırı</label>
+            <input type="number" id="voxel-window-high" step="any">
+            <button type="button" id="voxel-window-reset" class="quiet">Otomatik aralık</button>
+            <p id="voxel-window-status" role="status" hidden>Beyaz sınırı siyah sınırından büyük olmalıdır.</p>
+          </fieldset>
+          <p id="voxel-credit" class="muted" hidden>Liang ve ark. (2025) · SPARC CatSpine3 · <a href="https://discover.pennsieve.io/datasets/482" target="_blank" rel="noopener noreferrer">Kaynak veri</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+          <p class="muted">Bu bölüm anatomik etiketleri gösterir. Elmer alan hesabı mevcut parametrik kedi modelini kullanır.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="panel photo-panel" aria-labelledby="photo-title">
+      <div class="panel-header"><h2 id="photo-title">Kedi modelinde B alanı hesabı</h2></div>
+      <div class="photo-layout">
+        <div>
+          <label for="cat-photo">Yandan fotoğraf (isteğe bağlı)</label>
+          <p class="muted photo-note">Kediyi dinlenirken, gövdesi kadraja sığacak şekilde yandan çekin. Omuz, sağrı, sırt ve karın çizgisi görünsün.</p>
+          <input id="cat-photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <p class="muted photo-note">Fotoğraf tarayıcınızda kalır. Hesap için fotoğraftan çıkarılan gövde ölçüleri kullanılır.</p>
+          <canvas id="photo-canvas" tabindex="0" aria-label="Fotoğrafta ölçü noktalarını işaretleyin. Klavyede ok tuşlarıyla ilerleyin, Enter ile işaretleyin." hidden></canvas>
+          <p id="photo-marks" class="muted" aria-live="polite"></p>
+          <button id="clear-marks" class="quiet" type="button" hidden>İşaretleri sıfırla</button>
+          <label class="top-photo-label" for="cat-top-photo">Üstten ikinci fotoğraf (isteğe bağlı)</label>
+          <p class="muted photo-note">Aynı duruşta üstten çekin. Omuz ve sağrıyı, ardından gövdenin sol ve sağ kenarını işaretleyin.</p>
+          <input id="cat-top-photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <canvas id="top-photo-canvas" tabindex="0" aria-label="Üstten fotoğrafta omuz, sağrı ve gövdenin iki kenarını işaretleyin." hidden></canvas>
+          <p id="top-photo-marks" class="muted" aria-live="polite"></p>
+          <button id="clear-top-marks" class="quiet" type="button" hidden>Üstten fotoğraf işaretlerini sıfırla</button>
+        </div>
+        <form id="cat-field-form">
+          <p class="muted photo-note">Standart kedi modeliyle doğrudan hesaplayabilirsiniz. Fotoğraf kullanıyorsanız omuz, sağrı, sırt ve karın noktalarını işaretleyip ölçtüğünüz omuz–sağrı uzunluğunu girin.</p>
+          <label for="cat-length">Omuz–sağrı uzunluğu (cm)</label>
+          <div class="input-unit"><input id="cat-length" type="number" min="15" max="60" step="any" value="30" required aria-describedby="photo-fit"><span>cm</span></div>
+          <p id="photo-fit" class="photo-note muted" aria-live="polite">Standart kedi modeli · 30 cm uzunluk, 14,4 cm yükseklik.</p>
+          <label for="cat-coil">Bobin modeli</label>
+          <select id="cat-coil">
+            <option value="ring-200">Dairesel bobin · 200 sarım</option>
+            <option value="reference">Dairesel referans halka · 1 sarım</option>
+          </select>
+          <fieldset class="pulse-fields" id="cat-drive-settings">
+            <legend>Frekans ve darbe sinyali</legend>
+            <label for="cat-wave">Dalga biçimi</label>
+            <select id="cat-wave">
+              <option value="sine">Sinüs</option>
+              <option value="unipolar">Tek kutuplu trapez darbe</option>
+              <option value="bipolar">Çift kutuplu trapez darbe</option>
+              <optgroup label="PODO VET H köprüsü">
+                <option value="hbridge-square">H köprüsü · Tam kare</option>
+                <option value="hbridge-three">H köprüsü · Üç seviyeli</option>
+              </optgroup>
+            </select>
+            <div class="fields">
+              <div><label for="cat-frequency">Frekans</label><div class="input-unit"><input id="cat-frequency" type="number" min="1" max="10000" step="any" value="100" required><span>Hz</span></div></div>
+              <div id="cat-current-field"><label for="cat-current">Tepe bobin akımı</label><div class="input-unit"><input id="cat-current" type="number" min="0.01" max="10" step="any" value="1" required><span>A</span></div></div>
+              <div id="cat-bridge-field" hidden><label for="cat-bridge-voltage">Besleme gerilimi</label><div class="input-unit"><input id="cat-bridge-voltage" type="number" min="12" max="36" step="any" value="24" required disabled><span>V</span></div></div>
+            </div>
+            <div id="cat-bridge-note" class="field-help" hidden>
+              <p>Akım, PODO VET’in 20,7 mH ve 13 Ω örnek bobiniyle hesaplanır. Elmer haritası üstte seçilen halka geometrisini kullanır.</p>
+              <a href="https://cellular1973-ai.github.io/kutu-h-koprusu/" target="_blank" rel="noopener noreferrer">H köprüsü kartını ve devre animasyonunu aç</a>
+            </div>
+            <div id="cat-pulse-controls" hidden>
+              <div class="fields">
+                <div><label for="cat-duty">Doluluk</label><div class="input-unit"><input id="cat-duty" type="number" min="0.1" max="100" step="any" value="25" required disabled><span>%</span></div></div>
+                <div><label for="cat-rise">Yükselme</label><div class="input-unit"><input id="cat-rise" type="number" min="0.001" step="any" value="0.5" required disabled><span>ms</span></div></div>
+                <div><label for="cat-fall">Düşme</label><div class="input-unit"><input id="cat-fall" type="number" min="0.001" step="any" value="0.5" required disabled><span>ms</span></div></div>
+              </div>
+            </div>
+            <canvas id="cat-wave-plot" aria-label="Bir periyotta bobin uyarımının önizlemesi"></canvas>
+            <p id="cat-bridge-legend" class="field-help bridge-legend" hidden><span>Bobin akımı</span><span>Köprü gerilimi</span><span>A ve V ayrı ölçeklerde</span></p>
+            <p id="cat-drive-message" class="field-help" role="status"></p>
+          </fieldset>
+          <p class="photo-note muted">Harita, hava ortamında hesaplanan manyetik akı yoğunluğunu gösterir. Klinik uygunluk, kedinin muayenesi ve veteriner hekimin değerlendirmesiyle belirlenir.</p>
+          <div class="shared-only"><label for="invite">Davet kodu</label><input id="invite" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <p class="field-help">Hesap, bağlantıyı gönderen kişinin bilgisayarında yapılır. Oraya yalnızca gövde ölçüleri ve bobin seçimi gider, fotoğraf gönderilmez.</p></div>
+          <button class="primary local-only" id="solve-cat-field" type="submit" disabled>Elmer ile B alanını hesapla</button>
+          <p class="muted web-only">Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır. <a href="https://github.com/cellular1973-ai/pemf-dema-studio">Kurulum</a></p>
+          <p id="cat-field-status" class="photo-note" role="status"></p>
+          <a id="cat-field-log" hidden>Elmer günlüğü</a>
+        </form>
+      </div>
+    </section>
+    <p id="cat-notice" class="notice" role="status"></p>
+  </main>
+  <main id="cat-results-page" hidden>
+    <div class="project-heading">
+      <div><h1 id="cat-results-title" tabindex="-1">Sonuçlar</h1><p id="cat-results-project" class="muted"></p></div>
+    </div>
+    <section id="cat-results-empty" class="panel cat-results-empty" aria-labelledby="cat-results-empty-title">
+      <h2 id="cat-results-empty-title">Alan haritası henüz hazır değil</h2>
+      <p id="cat-results-status" class="muted" role="status">Alan haritasını görmek için model çalışma alanında bir Elmer hesabı başlatın.</p>
+      <button id="cat-results-go" type="button" class="primary">Hesaplamaya git</button>
+    </section>
+    <div id="cat-field-result" class="cat-results-grid" hidden>
+      <section class="panel cat-result-map" aria-labelledby="cat-map-title">
+        <div class="panel-header">
+          <h2 id="cat-map-title">Manyetik alan haritası |B|</h2>
+          <div class="cat-map-actions">
+            <select id="cat-field-view" aria-label="Alan haritasının görünümü"><option value="side">Yan görünüm</option><option value="top" disabled>Üst görünüm</option></select>
+            <details id="cat-export-menu" class="cat-export-menu">
+              <summary class="quiet">Dışa aktar <span aria-hidden="true">⌄</span></summary>
+              <div class="file-actions">
+                <button id="cat-export-png" type="button">Haritayı PNG indir</button>
+                <button id="cat-export-csv" type="button">Veriyi CSV indir</button>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="cat-map-content">
+          <canvas id="cat-field-map" aria-label="Kedinin tahmini yan izdüşümünde Elmer manyetik alan haritası"></canvas>
+          <p id="cat-field-range" class="muted"></p>
+        </div>
+      </section>
+      <section class="panel cat-result-drive" aria-labelledby="cat-result-drive-title">
+        <div class="panel-header"><h2 id="cat-result-drive-title">Sürüş sinyali ve zaman</h2></div>
+        <div class="cat-map-content">
+          <canvas id="cat-result-wave" aria-label="Bir periyotta bobin akımı ve seçili zaman"></canvas>
+          <p id="cat-result-bridge-legend" class="field-help bridge-legend" hidden><span>Bobin akımı</span><span>Köprü gerilimi</span><span>A ve V ayrı ölçeklerde</span></p>
+          <div class="profile-controls time-controls cat-field-time">
+            <label for="cat-field-phase">Periyot içindeki zaman</label>
+            <input id="cat-field-phase" type="range" min="0" max="1" step="any" value="0.25">
+            <output id="cat-field-time" for="cat-field-phase"></output>
+            <button id="cat-field-peak" type="button" class="quiet">Tepeye git</button>
+          </div>
+        </div>
+      </section>
+      <aside class="panel cat-result-info" aria-labelledby="cat-result-summary-title">
+        <div class="panel-header"><h2 id="cat-result-summary-title">Hesap özeti</h2></div>
+        <dl class="setup-details cat-result-metrics">
+          <div><dt>Bobin</dt><dd id="cat-result-coil"></dd></div>
+          <div><dt>Sarım</dt><dd id="cat-result-turns"></dd></div>
+          <div><dt>Frekans</dt><dd id="cat-result-frequency"></dd></div>
+          <div><dt>Dalga biçimi</dt><dd id="cat-result-kind"></dd></div>
+          <div><dt>Tepe bobin akımı</dt><dd id="cat-result-current"></dd></div>
+          <div id="cat-result-supply-row" hidden><dt>Besleme gerilimi</dt><dd id="cat-result-supply"></dd></div>
+          <div id="cat-result-load-row" hidden><dt>H köprüsü örnek yükü</dt><dd>20,7 mH · 13 Ω</dd></div>
+        </dl>
+        <div class="cat-result-limits">
+          <h2>Model sınırları</h2>
+          <p class="muted">Elmer, havadaki statik manyetik alanı hesaplar. Seçilen sinyal bu alanı zamanla ölçekler. Klinik değerlendirme veteriner hekime aittir.</p>
+        </div>
+        <details>
+          <summary>Elmer ve analitik denetim</summary>
+          <p id="cat-result-axis"></p>
+          <a id="cat-result-log" class="own-only">Elmer günlüğünü aç</a>
+        </details>
+      </aside>
+    </div>
+    <p id="cat-results-notice" class="notice" role="status"></p>
+  </main>
+  <main id="work-page" hidden>
+    <div class="project-heading">
+      <div><p class="eyebrow">CW‑FT‑50 · BOBİN PROJESİ</p><h1 id="work-title">CW‑FT‑50 Torus</h1><p class="muted">Elmer FEM · Harmonik manyetodinamik · 1 Hz–10 kHz</p></div>
+      <button id="quick-save" class="quiet" type="button">Projeyi kaydet</button>
+    </div>
+    <div class="workspace">
+      <section class="panel viewer" aria-labelledby="view-title">
+        <div class="panel-header">
+          <h2 id="view-title">Geometri ve alanlar</h2>
+          <div class="tabs" aria-label="Görünüm seçimi">
+            <button type="button" data-view="geometry" aria-pressed="true">Geometri</button>
+            <button type="button" data-view="b" aria-pressed="false">B kesiti</button>
+            <button type="button" data-view="e" aria-pressed="false">E kesiti</button>
+            <button type="button" data-view="profiles" aria-pressed="false">Profiller</button>
+            <button type="button" data-view="drive" aria-pressed="false">Darbe karşılaştırması</button>
+          </div>
+        </div>
+        <div id="time-controls" class="profile-controls time-controls" hidden>
+          <label for="drive-phase">Bir periyotta zaman</label>
+          <input type="range" id="drive-phase" min="0" max="1000" value="0" aria-describedby="time-readout">
+          <output id="time-readout" for="drive-phase"></output>
+          <select id="drive-plot" aria-label="Darbe sonucu görünümü">
+            <option value="traces">Zaman grafikleri</option>
+            <option value="b">Anlık B kesiti</option>
+            <option value="e">Anlık E kesiti</option>
+          </select>
+        </div>
+        <div id="profile-controls" class="profile-controls" hidden>
+          <label for="profile">Profil</label>
+          <select id="profile"><option value="axis">B · bobin ekseni</option></select>
+          <button type="button" class="quiet" id="measurement">Ölçüm CSV ekle</button>
+          <input type="file" id="measurement-file" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="plot">
+          <canvas tabindex="0" id="plot" aria-label="CW-FT-50 bobininin geometrisi"></canvas>
+          <output id="probe" aria-live="off"></output>
+        </div>
+        <div class="caption"><span id="caption">Döndürmek için sürükleyin veya ok tuşlarını kullanın.</span><button id="reset-view" type="button" class="text-button">Görünümü sıfırla</button></div>
+      </section>
+      <aside class="panel setup" aria-labelledby="setup-title">
+        <div class="panel-header"><h2 id="setup-title">Sürüş ve çözüm</h2></div>
+        <form id="setup-form">
+          <label for="drive-kind">Dalga biçimi</label>
+          <select id="drive-kind">
+            <option value="sine">Sinüs</option>
+            <option value="unipolar">Tek kutuplu trapez darbe</option>
+            <option value="bipolar">Çift kutuplu trapez darbe</option>
+          </select>
+          <label for="connection">Sarım bağlantısı</label>
+          <select id="connection">
+            <option value="B">B · Ters seri</option>
+            <option value="A">A · Aynı yönlü seri</option>
+          </select>
+          <div class="fields">
+            <div><label for="frequency" id="freq-label">Frekans</label><div class="input-unit"><input id="frequency" type="number" min="1" max="10000" step="any" value="100" aria-describedby="frequency-range" required><span>Hz</span></div><small id="frequency-range" class="field-help">1–10.000 Hz</small></div>
+            <div><label for="current">Tepe akımı</label><div class="input-unit"><input id="current" type="number" min="0.01" max="10" step="any" value="1" required><span>A</span></div></div>
+          </div>
+          <fieldset id="pulse-fields" class="pulse-fields" hidden>
+            <legend>Darbe biçimi</legend>
+            <div class="input-pair"><label for="pulse-duty">Doluluk</label><div class="input-unit"><input type="number" id="pulse-duty" min="0.1" max="100" step="any" value="25" required disabled><span>%</span></div></div>
+            <div class="fields">
+              <div><label for="pulse-rise">Yükselme</label><div class="input-unit"><input type="number" id="pulse-rise" min="0.001" step="any" value="0.5" required disabled><span>ms</span></div></div>
+              <div><label for="pulse-fall">Düşme</label><div class="input-unit"><input type="number" id="pulse-fall" min="0.001" step="any" value="0.5" required disabled><span>ms</span></div></div>
+            </div>
+            <small id="pulse-timing" class="field-help"></small>
+          </fieldset>
+          <dl class="setup-details"><div><dt>Model</dt><dd>Sabit CW‑FT‑50 ağı</dd></div><div><dt>Ortam iletkenliği</dt><dd>20.000 S/m (ölçekli)</dd></div><div><dt>Kesit</dt><dd>y = 0 mm</dd></div></dl>
+          <button class="primary" id="compare-pulse" type="button" hidden>Darbeyi sinüsle karşılaştır</button>
+          <button class="primary local-only own-only" id="solve" type="submit" formnovalidate>▶ Elmer ile çöz</button>
+          <p class="muted web-only own-note">Bu bobinin Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır. <a href="https://github.com/cellular1973-ai/pemf-dema-studio">Kurulum</a></p>
+          <button class="text-button sample" id="load-example" type="button">100 Hz örneğini yükle</button>
+        </form>
+      </aside>
+      <section id="pulse-summary" class="panel results" hidden>
+        <div class="panel-header"><h2>Darbe ve sinüs karşılaştırması</h2><button type="button" id="export-pulse" class="quiet">Zaman serisi CSV</button></div>
+        <div class="metrics">
+          <div><span>Darbede en yüksek |B|</span><strong id="pulse-b">—</strong><small id="pulse-b-ref"></small></div>
+          <div><span>Darbede en yüksek |E|</span><strong id="pulse-e">—</strong><small id="pulse-e-ref"></small></div>
+          <div><span>|E| darbe / sinüs</span><strong id="pulse-ratio">—</strong><small id="pulse-edge"></small></div>
+        </div>
+        <p id="pulse-source" class="notice"></p>
+        <p id="pulse-warning" class="notice error" role="status"></p>
+      </section>
+      <section class="panel results" aria-labelledby="result-title">
+        <div class="panel-header"><h2 id="result-title" tabindex="-1">Sonuçlar</h2><button type="button" id="export" class="quiet">CSV indir</button></div>
+        <div class="metrics">
+          <div><span>Çözüm</span><strong id="result-label">—</strong><small id="result-settings"></small></div>
+          <div><span>Bobin ekseninde |B|</span><strong id="b-metric">—</strong><small>z = 12 mm · harmonik genlik normu</small></div>
+          <div><span>|E| profilinde en yüksek değer</span><strong id="e-metric">—</strong><small>Yüzeyden 0,5 mm aşağıda · harmonik genlik normu</small></div>
+        </div>
+        <p class="notice" id="notice" role="status"></p>
+        <details id="log-box" hidden><summary>Elmer çalışma günlüğü</summary><pre id="log"></pre><a id="download-log" download="elmer.log">Günlüğü indir</a></details>
+      </section>
+    </div>
+  </main>
+  <dialog id="save-dialog">
+    <form id="save-form" method="dialog">
+      <h2>Farklı kaydet</h2>
+      <label for="save-name">Proje adı</label>
+      <input id="save-name" maxlength="80" required>
+      <div class="dialog-actions"><button id="cancel-save" type="button" class="quiet">İptal</button><button type="submit" class="primary">Kaydet</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

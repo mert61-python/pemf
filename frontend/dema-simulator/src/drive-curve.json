@@ -1,0 +1,27 @@
+{
+ "aciklama": "AI Pro'nun doluluk -> tepe akim egrisi (kabinde olculdu, 100 Hz; amper olcegi urunun R-L modelininkidir, akim olcumu degil). native: her bobin kendi donanim kipinde (1-5 cift, 6-7 tek yonlu); unipolar: 1-5 tek yonlu surulunce. correction: tek yonlude o frekansta olculmus duzeltme. Kaynak: focus kalibrasyonu duty_egrisi_olcum(_tek). Kapi: frontend/ui/tests/test_studio_coil_map.py",
+ "frequency": 100,
+ "duty": [0.05, 0.1, 0.2, 0.3, 0.4, 0.5],
+ "native": [
+    [0.4649, 0.9266, 1.683, 2.1349, 2.4738, 2.5224],
+    [0.4097, 0.8591, 1.517, 2.0678, 2.3694, 2.5224],
+    [0.5449, 1.0375, 1.7463, 2.2002, 2.4342, 2.5224],
+    [0.4928, 0.9527, 1.6168, 2.0304, 2.3505, 2.5224],
+    [0.4953, 0.9384, 1.6111, 2.0369, 2.3134, 2.5224],
+    [0.5712, 1.0676, 1.6745, 2.1763, 2.3837, 2.6405],
+    [0.4903, 0.9922, 1.722, 2.1746, 2.4651, 2.6405]
+ ],
+ "unipolar": [
+    [0.5795, 1.0292, 1.8121, 2.3177, 2.6968, 2.8993],
+    [0.5227, 1.0204, 1.8334, 2.3151, 2.7029, 2.9654],
+    [0.4997, 0.9892, 1.7687, 2.2516, 2.6066, 2.8725],
+    [0.5742, 1.0736, 1.8137, 2.2526, 2.58, 2.7517],
+    [0.5643, 1.0737, 1.7918, 2.2804, 2.5572, 2.7675]
+ ],
+ "unipolarDecay": 1.08,
+ "correction": {
+  "76": [0.982, 0.9902, 0.9835, 0.9841, 0.9809],
+  "107": [0.9968, 0.9976, 0.9833, 1.0103, 1.0008],
+  "147": [1.0032, 0.9965, 0.9933, 1.0144, 1.0024]
+ }
+}

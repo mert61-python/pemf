@@ -1,7 +1,8 @@
 // Author: mertaygn, cglrgrkn
 /**
- * DI2 (istem 98) — Simülasyon sekmesi ikiz paketi seçimi (MOBİL WebView): paket varsa WebView ikiz adresini (`/ikiz/index.html?dil=`) yükler,
- * v2 `hazir` → ikiz yayınına abonelik; yoksa DEMA adresi (değişmedi).
+ * DI2 (istem 98) · Y812 — Simülasyon sekmesinde ikiz paketi (MOBİL WebView): paket varsa görünüm seçimi çıkar; "Dijital ikiz" seçilince
+ * WebView ikiz adresini (`/ikiz/index.html?dil=`) yükler, v2 `hazir` → ikiz yayınına abonelik, sayfanın bildirdiği boy uygulanır; paket
+ * yoksa seçim yok, Studio adresi.
  */
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 const mockWV: { props: Record<string, any> | null; gonderilen: string[] } = { props: null, gonderilen: [] };
@@ -29,10 +30,14 @@ const mockCtx: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCtx }));
 
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import i18n from "i18next";
 import { DemaSimulatorScreen, ikizKesifOnbellegi } from "@/screens/DemaSimulatorScreen";
 
-it("DI2: mobil — paket varsa ikiz adresi + v2 abonelik, yoksa DEMA adresi", async () => {
+const T = (k: string): string => (i18n.t as unknown as (k: string) => string)(k);
+
+it("DI2: mobil — paket varsa ikiz seçilir: ikiz adresi + v2 abonelik + ölçülen boy; yoksa Studio adresi", async () => {
   jest.useFakeTimers();
   try {
     Object.assign(mockCtx, { snapshot: { stm: "online", coils: [] }, wsConnected: true, alanHaritasi: null, alanAbone: jest.fn(),
@@ -41,16 +46,26 @@ it("DI2: mobil — paket varsa ikiz adresi + v2 abonelik, yoksa DEMA adresi", as
     mockKesif.mockResolvedValue(true);
     const u = render(<DemaSimulatorScreen />);
     await act(async () => {});
+    expect(mockWV.props!.source.uri).toMatch(/\/simulator\/index\.html\?yerel=1&dil=/); // açılışta Studio
+    await act(async () => fireEvent.press(u.getByRole("tab", { name: T("dema.ikizBaslik") })));
     expect(mockWV.props!.source.uri).toMatch(/^http:\/\/192\.168\.1\.5:8000\/ikiz\/index\.html\?dil=/);
     act(() => mockWV.props!.onLoadEnd());
     await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.ikiz.hazir","surum":2,"yetenekler":["sensor"]}' } }));
     expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true]]);
+    const boy = () => StyleSheet.flatten(u.getByTestId("simulasyon-cerceve").props.style).height;
+    const once = boy();
+    act(() => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.studio.sayfa","yukseklik":2222}' } })); // Studio iletisi ikizden kabul edilmez
+    for (const veri of ["abc", "200", "20000"]) act(() => mockWV.props!.onMessage({ nativeEvent: { data: veri } }));
+    expect(boy()).toBe(once);
+    act(() => mockWV.props!.onMessage({ nativeEvent: { data: "1840" } }));
+    expect(boy()).toBe(1840);
     u.unmount();
     ikizKesifOnbellegi.clear();
     mockKesif.mockResolvedValue(false);
     const u2 = render(<DemaSimulatorScreen />);
     await act(async () => {});
-    expect(mockWV.props!.source.uri).toMatch(/\/simulator\/index\.html\?dil=/);
+    expect(mockWV.props!.source.uri).toMatch(/\/simulator\/index\.html\?yerel=1&dil=/);
+    expect(u2.queryAllByRole("tab")).toHaveLength(0);
     u2.unmount();
   } finally {
     jest.useRealTimers();

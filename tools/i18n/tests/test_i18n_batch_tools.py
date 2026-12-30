@@ -605,9 +605,9 @@ def test_kapsam_metin_tarayan_listesi_bilinen_kapilari_bulur():
     liste = {t: (andigi, cevrildi) for t, andigi, cevrildi in kapsam.metin_tarayan_testler(KOK)}
     andigi, cevrildi = liste["launcher/tests/test_uninstall_orphan_process_clean.py"]
     assert "launcher/app/windows/hooks.nsi" in andigi and cevrildi
-    andigi, cevrildi = liste["frontend/ui/tests/test_D191_dema_simulator_A37_promo_label_no_claim.py"]
-    # dema-13 göçünden SONRA kapı GÖRÜNEN metin yardımcısını kullanır → "çevrildi" (göç öncesi: not cevrildi)
-    assert "frontend/dema-simulator/src/App.tsx" in andigi and cevrildi
+    andigi, cevrildi = liste["tools/i18n/tests/test_i18n_dema_infra.py"]
+    # Y812: sayfanın girişi `bridge.ts`; bu kapı metni yardımcıyla değil kataloğun kendisiyle karşılaştırır → "çevrildi" değil
+    assert "frontend/dema-simulator/src/bridge.ts" in andigi and not cevrildi
     assert len(liste) >= 150, len(liste)
     # C7: gövdesi ortak parçaya taşınan kapı kaynağı orada anar — liste onu da taşır, yoksa parti o kapıyı çevirmeyi unutur
     ortak_on = "tools/testkit/src/pemf_testkit/shared/"

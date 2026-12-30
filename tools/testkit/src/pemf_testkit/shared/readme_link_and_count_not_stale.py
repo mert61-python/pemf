@@ -11,6 +11,9 @@ import re
 import subprocess
 from pathlib import Path
 
+#: Bayt bayt başka depodan alınan ağaç (hocanın Studio'su; `SHA256SUMS`): belgeleri kendi deposunun yollarını anar, burada düzeltilmez.
+VERBATIM_UPSTREAM = "frontend/dema-simulator/upstream/"
+
 
 @functools.lru_cache(maxsize=8)
 def _izlenen(kok: str) -> tuple[frozenset[str], frozenset[str]]:

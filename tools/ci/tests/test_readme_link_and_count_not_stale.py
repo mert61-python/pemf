@@ -43,6 +43,7 @@ import pytest
 from pemf_backend.common.path_utils import kaynak_kokunu_bul
 
 from pemf_testkit.shared.readme_link_and_count_not_stale import (
+    VERBATIM_UPSTREAM,
     _cit_disi,
     _izlenen,
     _sahte_depo,
@@ -62,7 +63,7 @@ YEREL_ISARETI = "**YEREL**"
 
 
 def _md_dosyalari(kok: Path = KOK) -> list[str]:
-    return sorted(y for y in _izlenen(str(kok))[0] if y.endswith(".md"))
+    return sorted(y for y in _izlenen(str(kok))[0] if y.endswith(".md") and not y.startswith(VERBATIM_UPSTREAM))
 
 
 def _cozulur_mu(kaynak_rel: str, hedef: str, kok: Path = KOK) -> bool:
@@ -229,6 +230,20 @@ def test_KARSIT_KANIT_KOK_goreli_hedef_DEPO_KOKUNDEN_cozulur_ATLANMAZ(tmp_path):
     readme = '[kok](/docs/A.md) [kokyok](/docs/YOK.md) <img src="/docs/yok.png"> <a href="/">kok</a> [harici](//ornek.invalid/x)'
     kok = _sahte_depo(tmp_path / "depo", {"docs/README.md": readme, "docs/A.md": "a"}, {})
     assert sorted(h for _, h in kirik_baglantilar(kok)) == ["/docs/YOK.md", "/docs/yok.png"]
+
+
+def test_verbatim_upstream_readme_is_skipped_but_its_neighbour_is_not(tmp_path):
+    """2.4.5 #S-1 (Y812): hocanın README'si bayt bayt kaynaktaki hâlidir (kendi deposundaki yolları anar), düzeltilmez; bir üst
+    dizindeki kendi belgemiz denetimde KALIR."""
+    kok = _sahte_depo(
+        tmp_path,
+        {f"{VERBATIM_UPSTREAM}README.md": "[x](yok.cmd)", "frontend/dema-simulator/README.md": "[x](yok.md)"},
+        {},
+    )
+    assert kirik_baglantilar(kok) == [("frontend/dema-simulator/README.md", "yok.md")]
+    assert {f"{VERBATIM_UPSTREAM}README.md", f"{VERBATIM_UPSTREAM}SHA256SUMS"} <= _izlenen(str(KOK))[0], (
+        "istisna boşa düştü"
+    )
 
 
 def test_KARSIT_KANIT_harita_YEREL_isareti_DOGRULANIR(tmp_path):

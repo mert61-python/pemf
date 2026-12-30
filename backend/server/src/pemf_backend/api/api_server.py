@@ -4,6 +4,7 @@ import contextlib  # KT1 (Y395): seans sürüşü `tek_paket` yoksa boş bağlam
 import itertools as _itertools  # MQTT yayinci client_id sayaci (bkz. _mqtt_client_id)
 import json
 import logging
+import mimetypes
 import os
 import re
 import sys
@@ -579,13 +580,46 @@ async def _validation_exception_handler(request: Request, exc: RequestValidation
     return JSONResponse(status_code=422, content={"detail": detail, "errors": errors})
 
 
-def _ikiz_csp(request: Request) -> str:
-    """DI2: `/ikiz/` yanıtlarının içerik güvenlik politikası — kaynaklar isteğin kökeninin `/ikiz/` yoluyla sınırlı (http kaynağı https'i de
-    karşılar — tünel). Host başlığı yoksa hiçbir kaynağa izin yok."""
+#: CSP'de «hiçbir kaynak».
+_HICBIRI = "'none'"
+
+
+def _istek_kokeni(request: Request) -> str:
+    """İsteğin kökeni (`şema://sunucu`; http kaynağı https'i de karşılar — tünel). Host başlığı yoksa boş metin."""
     _host = request.headers.get("host", "")
     _sema = (request.headers.get("x-forwarded-proto") or request.url.scheme or "http").split(",")[0].strip().lower()
-    k = f"{_sema}://{_host}/ikiz/" if _host else "'none'"
-    ata = f"{_sema}://{_host}" if _host else "'none'"
+    return f"{_sema}://{_host}" if _host else ""
+
+
+def _simulator_csp(request: Request) -> str:
+    """Y812 (2.4.5): `/simulator/` yanıtlarının içerik güvenlik politikası. Sayfa (PEMF / DEMA Studio) yalıtılmış çerçevede koşar: her kaynak
+    AÇIK kökenle ve yalnız `/simulator/` altından gelir, `/api` ve `/ws`'e istek ATAMAZ, satır içi betik çalışmaz, başka siteye gömülemez.
+    `blob:` betik / işçi: Studio'nun voksel işçisi yalıtılmış belgede ancak blob adresinden başlar (blob'un içi yine `/simulator/`'den alınır).
+
+    `sandbox`: sayfa çerçevesiz, doğrudan adresinden açılsa bile arayüzün kökenini (deposundaki kimlik anahtarını) PAYLAŞMAZ. Telefon uygulaması
+    sayfayı kendi WebView'ında üst belge olarak açar (`yerel=1`); orada paylaşılacak depo yoktur ve kanal portu o belgeye verilir → yönerge
+    konmaz, öteki yasaklar aynen durur."""
+    koken = _istek_kokeni(request)
+    k = f"{koken}/simulator/" if koken else ""
+    politika = (
+        "default-src 'none'; "
+        f"script-src {k} blob:; "
+        f"style-src {k} 'unsafe-inline'; "
+        f"img-src {k} blob: data:; "
+        f"font-src {k} data:; "
+        f"connect-src {k or _HICBIRI}; "
+        "worker-src blob:; "
+        f"frame-ancestors {koken or _HICBIRI}; base-uri 'none'; form-action 'none'"
+    )
+    return politika if request.query_params.get("yerel") == "1" else f"{politika}; sandbox allow-scripts allow-forms"
+
+
+def _ikiz_csp(request: Request) -> str:
+    """DI2: `/ikiz/` yanıtlarının içerik güvenlik politikası — kaynaklar isteğin kökeninin `/ikiz/` yoluyla sınırlı. Host başlığı yoksa hiçbir
+    kaynağa izin yok."""
+    koken = _istek_kokeni(request)
+    k = f"{koken}/ikiz/" if koken else _HICBIRI
+    ata = koken or _HICBIRI
     return (
         "default-src 'none'; "
         f"script-src {k}; "
@@ -643,6 +677,8 @@ async def add_security_headers(request: Request, call_next):
         # AÇIK kökenle ve yalnız `/ikiz/` altına (yalıtılmış belgede 'self' güvenilmez): ikiz `/api` ve `/ws`'e istek ATAMAZ, satır içi
         # betik çalışmaz, başka siteye gömülemez.
         response.headers["Content-Security-Policy"] = _ikiz_csp(request)
+    elif request.url.path.startswith("/simulator/"):
+        response.headers["Content-Security-Policy"] = _simulator_csp(request)
     elif _ctype.startswith("text/html"):
         _host = _h.get("host", "")
         # SAHA 2026-09-08 (masaüstü, WebView2): connect-src'de `blob:`/`data:` YOKTU. Arayüz seçilen
@@ -9044,6 +9080,20 @@ class UygulamaKoku(OnbellekPolitikaliStatik):
             return RedirectResponse("/", status_code=302, headers={"Cache-Control": "no-store"})
 
 
+class YalitilmisStatik(OnbellekPolitikaliStatik):
+    """Yalıtılmış sayfaların statik kökü (`/simulator`, `/ikiz`): çerçeve (köken "null") kendi dosyalarını CORS kipinde ister → YALNIZ bu
+    köklerde `Access-Control-Allow-Origin: *` (kimlik / çerez taşımaz; API yanıtlarına sızmaz). İçerik güvenlik politikası
+    `add_security_headers`'ta (`_simulator_csp`, `_ikiz_csp`)."""
+
+    async def get_response(self, path, scope):  # type: ignore[override]
+        yanit = await super().get_response(path, scope)
+        yanit.headers["Access-Control-Allow-Origin"] = "*"
+        return yanit
+
+
+# Python 3.11 `.webp` türünü bilmez; `text/plain` gelen resmi tarayıcı `nosniff` yüzünden çizmez (Studio'nun kedi odası resimleri).
+mimetypes.add_type("image/webp", ".webp")
+
 # 2. DEMA Simülatörü host etme
 # C0: paket içi yerler TEK tablodan (`common/package_paths.py`; spec aynı sabitlerle gömer, başlatıcı `frontend/dist/index.html` arar)
 from pemf_backend.common.package_paths import DEMA_DIST as _DEMA_DIST  # noqa: E402
@@ -9053,8 +9103,8 @@ from pemf_backend.common.package_paths import FRONTEND_DIST as _FRONTEND_DIST  #
 sim_adaylari = [packaged_resource_path(_DEMA_DIST), packaged_resource_path(_ESKI_DEMA_DIST)]
 sim_path = next((str(yol) for yol in sim_adaylari if (yol / "index.html").is_file()), None)
 if sim_path:
-    # Aynı politika: simülatör de hash'li varlıklı bir SPA, aynı karışık-yapı riskini taşır.
-    app.mount("/simulator", OnbellekPolitikaliStatik(directory=sim_path, html=True), name="simulator")
+    # Aynı politika: simülatör de güncellemeyle değişen dosyalardan oluşur, aynı karışık-yapı riskini taşır.
+    app.mount("/simulator", YalitilmisStatik(directory=sim_path, html=True), name="simulator")
 
 
 # 2b. DI2 (istem 98 · Y436) DİJİTAL İKİZ — ölçüm arşivi (kimlikli) + öğrencinin çevrimdışı derlemesi '/ikiz' (APP katmanı `ikiz/dist`)
@@ -9068,16 +9118,6 @@ def ikiz_arsivi(request: Request):
     return Response(content=govde, media_type="application/json", headers={"ETag": etag, "Cache-Control": "no-cache"})
 
 
-class IkizStatik(OnbellekPolitikaliStatik):
-    """İkiz statik kökü: yalıtılmış çerçeve (köken "null") kendi dosyalarını CORS kipinde ister → YALNIZ bu kökte `Access-Control-Allow-Origin:
-    *` (kimlik / çerez taşımaz; API yanıtlarına sızmaz). İçerik güvenlik politikası `add_security_headers`'ta (`_ikiz_csp`)."""
-
-    async def get_response(self, path, scope):  # type: ignore[override]
-        yanit = await super().get_response(path, scope)
-        yanit.headers["Access-Control-Allow-Origin"] = "*"
-        return yanit
-
-
 def _ikiz_kokunu_bagla(uygulama, adaylar) -> str | None:
     """`index.html`'i olan ilk adayı '/ikiz'e bağlar — '/' (arayüz) bağlamasından ÖNCE (sonrası hiç eşleşmez). Paket yoksa None: Simülasyon
     sekmesi DEMA'yı açar (`GET /ikiz/ikiz-paketi.json` 404)."""
@@ -9088,7 +9128,7 @@ def _ikiz_kokunu_bagla(uygulama, adaylar) -> str | None:
         return None
     rotalar = uygulama.router.routes
     sira = next((i for i, r in enumerate(rotalar) if isinstance(r, Mount) and r.path == ""), len(rotalar))
-    rotalar.insert(sira, Mount("/ikiz", app=IkizStatik(directory=yol, html=True), name="ikiz"))
+    rotalar.insert(sira, Mount("/ikiz", app=YalitilmisStatik(directory=yol, html=True), name="ikiz"))
     return yol
 
 

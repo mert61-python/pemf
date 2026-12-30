@@ -26,3 +26,5 @@
 *.ODF -diff
 *.odt -diff
 *.ODT -diff
+# Hocanın DEMA Studio dosyaları bayt bayt kaynak depodaki hâlleridir (upstream/SHA256SUMS): satır sonu çevrilmez.
+frontend/dema-simulator/upstream/** -text

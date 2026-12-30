@@ -1,7 +1,7 @@
 /**
  * R4-A.2 (istem 120 R2) — İKİZ KÖPRÜSÜ GEZİNME KİLİDİ (MOBİL WebView). WebView port taşımaz → yerelde: ikize ileti İLK `pemf.ikiz.hazir`dan
  * SONRA; ikiz kökü (`/ikiz/`) dışına ÜST çerçeve gezinmesi ENGELLENİR (`onShouldStartLoadWithRequest` false) + köprü kapanır + eylem
- * söyleyen ileti ("engellendi"). İkiz kökü içi / alt çerçeve gezinmesi izinli. DEMA (paket yok) BİREBİR — engel yok, ileti yüklenince.
+ * söyleyen ileti ("engellendi"). İkiz kökü içi / alt çerçeve gezinmesi izinli. Y812: Studio (paket yok) da aynı kilitle açılır.
  */
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 const mockWV: { props: Record<string, any> | null; gonderilen: string[] } = { props: null, gonderilen: [] };
@@ -29,7 +29,7 @@ const mockCtx: Record<string, unknown> = {};
 jest.mock("@/context/LiveDataContext", () => ({ useLiveData: () => mockCtx }));
 
 import React from "react";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import i18n from "i18next";
 import { DemaSimulatorScreen, ikizKesifOnbellegi } from "@/screens/DemaSimulatorScreen";
 
@@ -56,6 +56,7 @@ afterEach(() => jest.useRealTimers());
 async function ikizYuklu() {
   const u = render(<DemaSimulatorScreen />);
   await act(async () => {});
+  await act(async () => fireEvent.press(u.getByRole("tab", { name: T("dema.ikizBaslik") })));
   act(() => mockWV.props!.onLoadEnd());
   return u;
 }
@@ -68,6 +69,20 @@ it("KRİTİK: yerelde ikize ileti İLK hazir'dan SONRA (yüklü + 3 sn boyunca h
   act(() => jest.advanceTimersByTime(600));
   expect(turler()).toContain("pemf.ikiz.durum");
   expect((mockCtx.ikizAbone as jest.Mock).mock.calls).toEqual([[true]]);
+  u.unmount();
+});
+
+it("KRİTİK: ikiz görünümünden gelen Studio isteği iş yaptırmaz; aynı istek Studio'dan yanıtlanır", async () => {
+  const ask = () => act(async () => mockWV.props!.onMessage({ nativeEvent: { data: '{"tur":"pemf.studio.depo","no":1,"is":"oku"}' } }));
+  const u = await ikizYuklu();
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
+  await ask();
+  expect(turler()).not.toContain("pemf.studio.yanit");
+  await act(async () => fireEvent.press(u.getByRole("tab", { name: T("dema.gorunumStudio") })));
+  act(() => mockWV.props!.onLoadEnd());
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
+  await ask();
+  expect(turler()).toContain("pemf.studio.yanit");
   u.unmount();
 });
 
@@ -104,13 +119,34 @@ it("KARŞIT: ikiz kökü İÇİ ve alt çerçeve gezinmesi izinli, köprü açı
   u.unmount();
 });
 
-it("KARŞIT: DEMA (paket yok) BİREBİR — gezinme engeli yok, durum yüklenince gider", async () => {
+it("Y812: Studio (paket yok) — ileti İLK hazir'dan sonra; kendi kökü dışına (ikiz kökü dahil) gezinme engellenir, köprü kapanır, 'Yenile' açar", async () => {
   mockKesif.mockResolvedValue(false);
   const u = render(<DemaSimulatorScreen />);
   await act(async () => {});
-  expect(mockWV.props!.source.uri).toMatch(/\/simulator\/index\.html\?dil=/);
-  expect(mockWV.props!.onShouldStartLoadWithRequest).toBeUndefined();
+  expect(mockWV.props!.source.uri).toMatch(/\/simulator\/index\.html\?yerel=1&dil=/);
   act(() => mockWV.props!.onLoadEnd());
+  act(() => jest.advanceTimersByTime(1500));
+  expect(turler()).toEqual([]);
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
   expect(turler()).toEqual(["pemf.ikiz.durum"]);
+  const git = (url: string, isTopFrame = true) => {
+    let izin: boolean | undefined;
+    act(() => {
+      izin = mockWV.props!.onShouldStartLoadWithRequest({ url, isTopFrame });
+    });
+    return izin;
+  };
+  expect(git("http://192.168.1.5:8000/simulator/index.html?yerel=1&dil=en")).toBe(true);
+  expect(git("https://kotu.example/", false)).toBe(true);
+  expect(u.queryByText(T("dema.gezinmeEngellendi"))).toBeNull();
+  expect(git("http://192.168.1.5:8000/api/patients")).toBe(false);
+  expect(u.getByText(T("dema.gezinmeEngellendi"))).toBeTruthy();
+  expect(T("dema.gezinmeEngellendi")).not.toBe("dema.gezinmeEngellendi");
+  const once = mockWV.gonderilen.length;
+  await act(async () => mockWV.props!.onMessage({ nativeEvent: { data: HAZIR } }));
+  act(() => jest.advanceTimersByTime(2000));
+  expect(mockWV.gonderilen.length).toBe(once);
+  await act(async () => fireEvent.press(u.getByLabelText(T("dema.yenidenYukleEtiketi"))));
+  expect(u.queryByText(T("dema.gezinmeEngellendi"))).toBeNull();
   u.unmount();
 });

@@ -23,7 +23,9 @@ def test_KRITIK_vite_yapilandirmasinda_Gemini_ve_AI_Studio_artigi_YOK():
     kod = "\n".join(s for s in kod.splitlines() if not s.lstrip().startswith("//"))
     for yasak in ("GEMINI_API_KEY", "DISABLE_HMR", "loadEnv"):
         assert yasak not in kod, f"vite.config.ts hâlâ AI Studio artığı taşıyor: {yasak}"
-    assert "plugins: [react()]" in kod, "aparat: vite yapılandırması tanınmadı"
+    assert "plugins: [studio(" in kod, (
+        "aparat: vite yapılandırması tanınmadı (Y812: hocanın Studio'sunu birleştiren eklenti)"
+    )
 
 
 def test_KRITIK_env_example_sablonu_ve_gitignore_istisnasi_YOK():

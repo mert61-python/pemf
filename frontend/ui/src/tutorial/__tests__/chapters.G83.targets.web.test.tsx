@@ -104,6 +104,7 @@ import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { ARASTIRMA_BILGISAYAR, ARASTIRMA_TABLET, ARASTIRMA_TELEFON, kaydetArastirma } from "@/tutorial/sections/research";
 import { EV_SAHIBI_BILGISAYAR, EV_SAHIBI_TELEFON, kaydetEvSahibi } from "@/tutorial/sections/petOwner";
 import { GOSTERIM, kaydetGosterim } from "@/tutorial/sections/demo";
+import { SIMULATION, registerSimulation } from "@/tutorial/sections/simulation";
 import { BOS_KAYIT, bolumKaydet, kaydiOku, kaydiYaz } from "@/tutorial/registry";
 import type { Adim, Bolum, Cihaz } from "@/tutorial/engine";
 import { bul } from "@/tutorial/gauge";
@@ -198,7 +199,7 @@ const METNIN_OGELERI: Record<string, () => Element[][]> = {
 const KENDISI = [
   "a1.a1", "a1.a2", "a1.a3", "a1.a4", "a1.a5", "a1.a6", "a1.a7", "a1.a10", "a2.a1", "a2.a2", "a2.a4", "a2.a5", "a3.a1", "a3.a2", "a3.a3", "a3.a7",
   "a4.a1", "a4.a2", "a4.a3", "a4.a4", "a4.a5", "a4.a6", "at1.a2", "at1.a3", "at1.a4", "st1.a1", "st1.a2", "st1.a3", "st1.a4", "st2.a1", "st2.a2", "st3.a3",
-  "st4.ses", "st4.a1", "st4.belirti", "st4.a3", "st4.a4", "sp1.a1", "sp1.a4", "gosterim.a3", "gosterim.a4", "gosterim.a5", "gosterim.a6",
+  "st4.ses", "st4.a1", "st4.belirti", "st4.a3", "st4.a4", "sp1.a1", "sp1.a4", "sim.a1", "gosterim.a3", "gosterim.a4", "gosterim.a5", "gosterim.a6",
 ];
 
 async function adimiYuru(a: Adim) {
@@ -245,6 +246,7 @@ const TABLET: readonly Bolum[] = ARASTIRMA_TABLET.map((b) => ({ ...b, id: `${b.i
 
 beforeAll(() => {
   kaydetArastirma();
+  registerSimulation();
   TABLET.forEach((b) => bolumKaydet("researcher", "masaustu", b));
   kaydetEvSahibi();
   kaydetGosterim();
@@ -266,7 +268,7 @@ afterEach(async () => {
 });
 
 const LISTE: [Profil, Cihaz, readonly Bolum[]][] = [
-  ["researcher", "masaustu", [...ARASTIRMA_BILGISAYAR, ...TABLET]], ["researcher", "telefon", ARASTIRMA_TELEFON],
+  ["researcher", "masaustu", [...ARASTIRMA_BILGISAYAR, ...TABLET, SIMULATION]], ["researcher", "telefon", [...ARASTIRMA_TELEFON, SIMULATION]],
   ["pet_owner", "telefon", EV_SAHIBI_TELEFON], ["pet_owner", "masaustu", EV_SAHIBI_BILGISAYAR],
 ];
 const DILLER = ["tr", "en"] as const;

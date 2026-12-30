@@ -244,17 +244,21 @@ def test_KRITIK_D6_70_kilavuz_AI_Pro_kurali_GERCEK_kesmeleri_anar():
 
 
 def test_KRITIK_D6_70_DEMA_kaynagi_ISO_13485_ve_termal_iddia_TASIMAZ():
-    """DEMA simülatörü kaynağı (App + katalog + index / metadata) dayanaksız ISO 13485 ve termal kesme iddiası taşımaz (A-37 · A-47).
+    """Simülasyon sayfasının kaynağı (uyarlamamız + katalog + hocanın Studio'su, Y812) dayanaksız ISO 13485 ve termal kesme iddiası taşımaz
+    (A-37 · A-47).
     Sevk edilen `dist` ayrıca `tools.build.dema_claim_check` + `test_D191_…` ile derlemede durdurulur."""
     kok = KOK / DEMA_KAYNAK
     dosyalar = [
         *kok.rglob("*.tsx"),
         *kok.rglob("*.ts"),
         *kok.rglob("*.json"),
-        KOK / "frontend" / "dema-simulator" / "index.html",
-        KOK / "frontend" / "dema-simulator" / "metadata.json",
+        *(
+            d
+            for d in (KOK / "frontend/dema-simulator/upstream/web").glob("*.*")
+            if d.suffix in {".html", ".js", ".mjs"}
+        ),
     ]
-    assert len(dosyalar) >= 5, "DEMA kaynağı taranamadı — kapı bayat"
+    assert len(dosyalar) >= 30, "DEMA kaynağı taranamadı — kapı bayat"
     sorun = []
     for d in dosyalar:
         t = d.read_text(encoding="utf-8")

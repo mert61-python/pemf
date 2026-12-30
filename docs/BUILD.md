@@ -503,7 +503,7 @@ guii\
 ├─ launcher\app\               # (3) Tauri client (installer) kaynağı
 ├─ frontend\ui\                # mobil + web React (Expo) kaynağı; dist\ = (4) web export çıktısı
 ├─ frontend\web\               # tanıtım / indirme sitesi (Vite)
-├─ frontend\dema-simulator\    # DEMA simülatörü (Vite; paket içi yeri dema-simulator\dist, APP katmanı)
+├─ frontend\dema-simulator\    # Simülasyon sekmesi: PEMF / DEMA Studio + uyarlama (Vite; paket içi yeri dema-simulator\dist, APP katmanı)
 ├─ infra\deploy\               # kurulum profilleri (pakette _internal\deploy)
 ├─ PEMF_BUILD\dist\PEMF_Backend# (1) frozen backend çıktısı (katmanlı paket kaynağı)
 ├─ assets\release\            # base-app.zip + base-deps.zip + manifest.json + PEMF_Vet_Mobil.apk + kurucu EXE

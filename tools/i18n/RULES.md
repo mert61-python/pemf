@@ -28,7 +28,7 @@ sonrası). Sahip kararları Y157–Y161. Kısa özet kökteki `CLAUDE.md`'de. Ö
 | launcher Rust | `launcher/i18n/{tr,en}.json` → `rust.*` | `pemf_launcher_core::lang::t("rust.x")` / `t_ile("rust.x", &[("ad", &deger)])` |
 | launcher arayüz | aynı katalog → `ui.*` (ÜRETİLİR: `ui/i18n_catalog.js`) | `index.html`'de `t().anahtar` — `t()` = eski sözlük + katalog (§4.11) |
 | NSIS | aynı katalog → `nsis.*` (ÜRETİLİR: `hooks.nsi` LangString bloğu) | `"$(PEMF_<anahtar>)"` |
-| DEMA | `frontend/dema-simulator/src/i18n/{tr,en}.json` | `t("baslik.uygulama")` (`src/i18n/index.ts`; i18next YOK) |
+| DEMA | `frontend/dema-simulator/src/i18n/{tr,en}.json` | `t("live.title")` (`src/i18n/index.ts`; i18next YOK) · hocanın metinleri `upstream.json` (§4.14) |
 | auth sayfaları (`frontend/ui/auth-pages/*.html`, uygulama DIŞINDA barınır) | arayüz kataloğu `authSayfa.*` → ÜRETİLİR: `auth-pages/i18n_catalog.js` | `data-i18n="authSayfa.x"` / `tf("authSayfa.x")` — HTML'de sabit metin YOK |
 
 - Biçim: i18next JSON v4 — iç içe nesne, `{{ad}}` yer tutucu, çoğul `_one` / `_other` (tr ve en ikisi de). Dosyalar KANONİK (2 boşluk,
@@ -217,7 +217,9 @@ betik düşmez, konsola yazar — YH B5). Kapılar: `tools/i18n/tests/test_i18n_
 ### 4.14 DEMA
 `src/i18n/index.ts` (i18next YOK): sayfa dili `?dil=` > tarayıcı dili; uygulama çerçeveyi `dilParametresiEkle` ile açar. `<html lang>`
 = sayfa dili (Y162 — Türkçe büyük İ). D1.91 kapısı
-kataloğu da tarar (yasaklı iddia kataloğa kaçamaz); İngilizce katalog da "cihaz davranışını temsil etmez" etiketinin karşılığını taşır.
+kataloğu da tarar (yasaklı iddia kataloğa kaçamaz); iki katalog da «Hesaplanmış değerlerdir, cihaz ölçümü değildir. Seans ayarı
+önermez.» cümlesini taşır (Y812). Hocanın Studio'sunun metinleri `src/i18n/upstream.json`'dadır (kaynak Türkçe metin → `en`, gerekiyorsa
+`tr`); hocanın dosyası değişmez, derleme dizgileri sözlüğe bağlar ve sözlükte olmayan metin bulursa DURUR.
 
 ## 5. Metin tarayan kapıları dönüştürme (pytest + jest + vitest)
 
@@ -293,7 +295,7 @@ bağımlılığı kuralı da orada; çıkarıcının Rust dizge / karakter sabit
 - jest kurulumu i18n'i her test dosyasından ÖNCE yükler: i18n katmanına modül düzeyinde YENİ içe aktarma ekleme (tembel `require`).
 - node ≥ 21: `globalThis.navigator` salt-okur — testte `Object.defineProperty` (düz atama sessizce düşer, makinenin tr-TR yereli sızar).
 - `<html lang>` / `lang` özniteliği GÖRÜNÜMÜ değiştirir: CSS `text-transform: uppercase` dile göre büyütür (`tr` → "SİNYALİ", `en` → "SINYALI").
-  Göçte değer korundu; Y162 (sahip, yayın hazırlığı YH A1) ile DEMA `lang`ı SAYFA DİLİNE eşitlenir (`main.tsx`, `index.html` varsayılanı `tr`
+  Göçte değer korundu; Y162 (sahip, yayın hazırlığı YH A1) ile DEMA `lang`ı SAYFA DİLİNE eşitlenir (`bridge.ts`, `index.html` varsayılanı `tr`
   — kapı `test_i18n_dema_infra.py`). Başka bir yüzeyin `lang`ını değiştirmek Türkçe ekranı değiştirir → yalnız SAHİP kararıyla. Metin aynı
   kalsa da görünüm değişebilir → TR ekranını öncesiyle KARŞILAŞTIR.
 - Kaynak tarayan kapı dizgiyi YORUMDA da bulur; `//.*`'ı `re.S` ile koşmak DOSYA SONUNA kadar yutar → blok / satır yorumunu ayrı soy, ya da AST.

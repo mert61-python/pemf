@@ -1,0 +1,1925 @@
+{
+  "texts": {
+    " Besleme gerilimi 12–36 V.": {
+      "en": " Supply voltage 12–36 V."
+    },
+    " Periyot {0} ms.": {
+      "en": " Period {0} ms."
+    },
+    " · Doluluk yarım periyot başına": {
+      "en": " · Duty cycle per half period"
+    },
+    " · Düşey orta kesit": {
+      "en": " · Vertical middle slice"
+    },
+    " · Köprü {0} V": {
+      "en": " · Bridge {0} V"
+    },
+    " · Yatay kesit bobin düzleminden {0} mm yukarıda": {
+      "en": " · Horizontal slice {0} mm above the coil plane"
+    },
+    " · İletken model ortamı": {
+      "en": " · Conducting model medium"
+    },
+    "%100, olası bütün ayarlar içindeki en iyisidir. Alan havada, 1 A akımla hesaplanır. Bu bir oyundur, tedavi ayarı değildir.": {
+      "en": "100% is the best of all possible settings. The field is calculated for a current of 1 A. This is a game, not a session setting.",
+      "tr": "%100, olası bütün ayarlar içindeki en iyisidir. Alan 1 A akımla hesaplanır. Bu bir oyundur, seans ayarı değildir."
+    },
+    "%{0}": {
+      "en": "{0}%"
+    },
+    "%{0}. {1}": {
+      "en": "{0}%. {1}"
+    },
+    ", {0} cm genişlik": {
+      "en": ", {0} cm wide"
+    },
+    ".nrrd, .nii veya .nii.gz · Dosya tarayıcınızda açılır.": {
+      "en": ".nrrd, .nii or .nii.gz · The file is opened on this device.",
+      "tr": ".nrrd, .nii veya .nii.gz · Dosya bu cihazda açılır."
+    },
+    "0,5 mm derinlik · Sinüs tepesi {0} mV/m": {
+      "en": "0.5 mm deep · Sine peak {0} mV/m"
+    },
+    "1 amper-sarım için Elmer {0} µT, analitik halka hesabı {1} µT. ": {
+      "en": "for 1 ampere-turn, Elmer gives {0} µT and the analytical loop formula {1} µT. "
+    },
+    "1 ve 2 numaralı bobinler": {
+      "en": "Coils 1 and 2"
+    },
+    "10 sn": {
+      "en": "10 s"
+    },
+    "100 Hz ve 1 A için çözülmüş örnek. Alan kesitleri yeniden hesap gerekmeden açılır.": {
+      "en": "Solved example for 100 Hz and 1 A. The field slices open without a new calculation."
+    },
+    "100 Hz örneğini yükle": {
+      "en": "Load the 100 Hz example"
+    },
+    "12 MB’den küçük bir JPG, PNG veya WebP seçin.": {
+      "en": "Choose a JPG, PNG or WebP smaller than 12 MB."
+    },
+    "1–10.000 Hz": {
+      "en": "1–10,000 Hz"
+    },
+    "20 sn": {
+      "en": "20 s"
+    },
+    "20,7 mH · 13 Ω": {
+      "en": "20.7 mH · 13 Ω"
+    },
+    "20.000 S/m (ölçekli)": {
+      "en": "20,000 S/m (scaled)"
+    },
+    "3 kalpten {0}": {
+      "en": "{0} of 3 hearts"
+    },
+    "3 patiden {0}": {
+      "en": "{0} of 3 paws"
+    },
+    "30 sn": {
+      "en": "30 s"
+    },
+    "3B": {
+      "en": "3D"
+    },
+    "3B sahneye git": {
+      "en": "Go to the 3D scene"
+    },
+    "A en yük.": {
+      "en": "A max."
+    },
+    "A ile B’yi değiştir": {
+      "en": "Swap A and B"
+    },
+    "A ort.": {
+      "en": "A mean"
+    },
+    "A sabit. Yerleşimi veya bobinleri değiştirdiğinizde B yenilenir. Fark, B ortalamasının A’ya göre değişimidir.": {
+      "en": "A is pinned. B updates when you change the position or the coils. Difference is the change of the B mean relative to A."
+    },
+    "A ve V ayrı ölçeklerde": {
+      "en": "A and V on separate scales"
+    },
+    "A · Aynı yönlü seri": {
+      "en": "A · Aiding series"
+    },
+    "Aksiyel": {
+      "en": "Axial"
+    },
+    "Akım (A)": {
+      "en": "Current (A)"
+    },
+    "Akım, PODO VET’in 20,7 mH ve 13 Ω örnek bobiniyle hesaplanır. Elmer haritası üstte seçilen halka geometrisini kullanır.": {
+      "en": "The current is calculated with the 20.7 mH, 13 Ω sample coil of PODO VET. The Elmer map uses the loop geometry selected above."
+    },
+    "Akım, manyetik akı yoğunluğu ve indüklenen elektrik alan için darbe ve sinüs karşılaştırması": {
+      "en": "Comparison of pulse and sine for current, magnetic flux density and induced electric field"
+    },
+    "Akımlar 1 A, yalnızca fazlar farklı. Gövde ortalaması 0,44 mT’den 0,55 mT’ye çıkar.": {
+      "en": "Currents are 1 A, only the phases differ. The trunk mean rises from 0.40 mT to 0.47 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Gövde ortalaması 0,40 mT’den 0,47 mT’ye çıkar."
+    },
+    "Akımlar 1 A, yalnızca fazlar farklı. Ortalama değişmeden en yüksek değer 1,36 mT’den 1,12 mT’ye iner.": {
+      "en": "Currents are 1 A, only the phases differ. The mean stays almost the same while the maximum drops from 1.19 mT to 0.90 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Ortalama neredeyse aynı kalır, en yüksek değer 1,19 mT’den 0,90 mT’ye iner."
+    },
+    "Akımlar 1 A, yalnızca fazlar farklı. Vücut ortalaması 0,52 mT’den 0,56 mT’ye çıkar.": {
+      "en": "Currents are 1 A, only the phases differ. The body mean rises from 0.45 mT to 0.48 mT.",
+      "tr": "Akımlar 1 A, yalnızca fazlar farklı. Vücut ortalaması 0,45 mT’den 0,48 mT’ye çıkar."
+    },
+    "Alan bulmacası": {
+      "en": "Field puzzle"
+    },
+    "Alan bulmacası – {0}": {
+      "en": "Field puzzle – {0}"
+    },
+    "Alan haritası PNG olarak oluşturulamadı.": {
+      "en": "The field map could not be saved as PNG."
+    },
+    "Alan haritası henüz hazır değil": {
+      "en": "The field map is not ready yet"
+    },
+    "Alan haritasını görmek için model çalışma alanında bir Elmer hesabı başlatın.": {
+      "en": "Start an Elmer calculation in the model workspace to see the field map."
+    },
+    "Alan haritasının görünümü": {
+      "en": "View of the field map"
+    },
+    "Alnını okşa": {
+      "en": "Pet its forehead"
+    },
+    "Alt": {
+      "en": "Bottom"
+    },
+    "Alt bobin çiftinin üzerinde": {
+      "en": "Above the lower coil pair"
+    },
+    "Alt bobinlerin yerinde": {
+      "en": "In place of the lower coils"
+    },
+    "Alt, baş": {
+      "en": "Bottom, head"
+    },
+    "Alt, kuyruk": {
+      "en": "Bottom, tail"
+    },
+    "Alın": {
+      "en": "Forehead"
+    },
+    "Ana ekran": {
+      "en": "Home"
+    },
+    "Anatomi veri türü": {
+      "en": "Type of anatomy data"
+    },
+    "Anlık B kesiti": {
+      "en": "Instantaneous B slice"
+    },
+    "Anlık E kesiti": {
+      "en": "Instantaneous E slice"
+    },
+    "Arka bacaklar": {
+      "en": "Hind legs"
+    },
+    "Arka patileri": {
+      "en": "the hind paws"
+    },
+    "Arka sinir kökleri": {
+      "en": "Dorsal nerve roots"
+    },
+    "Arka, alt": {
+      "en": "Back, bottom"
+    },
+    "Arka, üst": {
+      "en": "Back, top"
+    },
+    "Arşivlenmiş 100 Hz çözümü yüklendi.": {
+      "en": "The archived 100 Hz solution has been loaded."
+    },
+    "Arşivlenmiş Elmer çözümü": {
+      "en": "Archived Elmer solution"
+    },
+    "Ayarları dolu gelir, tek tıklamayla açılır. Kedi örneklerindeki değerler havadaki |B| içindir.": {
+      "en": "They come with their settings filled in and open with one click. The values in the cat examples are |B|, adjusted with the measurements made in the cabinet.",
+      "tr": "Ayarları dolu gelir, tek tıklamayla açılır. Kedi örneklerindeki değerler |B| içindir ve kabindeki ölçümlerle ayarlanmıştır."
+    },
+    "Aynı duruşta üstten çekin. Omuz ve sağrıyı, ardından gövdenin sol ve sağ kenarını işaretleyin.": {
+      "en": "Take it from above in the same pose. Mark the shoulder and the rump, then the left and right edges of the trunk."
+    },
+    "Az alan": {
+      "en": "Weak field"
+    },
+    "Açtığınız ve kaydettiğiniz projeler burada görünür.": {
+      "en": "Projects you open and save appear here."
+    },
+    "A’yı güncel ayarla değiştir": {
+      "en": "Replace A with the current setting"
+    },
+    "B en yük.": {
+      "en": "B max."
+    },
+    "B kesiti": {
+      "en": "B slice"
+    },
+    "B ort.": {
+      "en": "B mean"
+    },
+    "B · Ters seri": {
+      "en": "B · Opposing series"
+    },
+    "B · bobin ekseni": {
+      "en": "B · coil axis"
+    },
+    "BT": {
+      "en": "CT"
+    },
+    "BT dosyası aç…": {
+      "en": "Open a CT file…"
+    },
+    "BT hacmi çok büyük veya geçersiz. Daha küçük bir 3B hacim seçin.": {
+      "en": "The CT volume is too large or not valid. Choose a smaller 3D volume."
+    },
+    "BT hacminde görüntülenebilir yoğunluk değeri bulunamadı.": {
+      "en": "No intensity value that can be shown was found in the CT volume."
+    },
+    "Baş": {
+      "en": "Head"
+    },
+    "Baş ucu": {
+      "en": "Head end"
+    },
+    "Başı": {
+      "en": "the head"
+    },
+    "Başını eline doğru eğdi.": {
+      "en": "Leaned its head towards your hand."
+    },
+    "Benim ayarımı göster": {
+      "en": "Show my setting"
+    },
+    "Besleme gerilimi": {
+      "en": "Supply voltage"
+    },
+    "Beyaz madde": {
+      "en": "White matter"
+    },
+    "Beyaz sınırı": {
+      "en": "White limit"
+    },
+    "Beyaz sınırı siyah sınırından büyük olmalıdır.": {
+      "en": "The white limit must be higher than the black limit."
+    },
+    "Beyin-omurilik sıvısı": {
+      "en": "Cerebrospinal fluid"
+    },
+    "Bir": {
+      "en": "You can also drop a"
+    },
+    "Bir 3B hacim seçin. En fazla 160 milyon voksel desteklenir.": {
+      "en": "Choose a 3D volume. At most 160 million voxels are supported."
+    },
+    "Bir Elmer çözümü veya örnek açın.": {
+      "en": "Open an Elmer solution or an example."
+    },
+    "Bir periyotta bobin akımı ve seçili zaman": {
+      "en": "Coil current over one period and the selected time"
+    },
+    "Bir periyotta bobin uyarımının önizlemesi": {
+      "en": "Preview of the coil excitation over one period"
+    },
+    "Bir periyotta köprü gerilimi ve bobin akımı": {
+      "en": "Bridge voltage and coil current over one period"
+    },
+    "Bir periyotta zaman": {
+      "en": "Time within one period"
+    },
+    "Bobin": {
+      "en": "Coil"
+    },
+    "Bobin akımı": {
+      "en": "Coil current"
+    },
+    "Bobin ekseninde |B|": {
+      "en": "|B| on the coil axis"
+    },
+    "Bobin modeli": {
+      "en": "Coil model"
+    },
+    "Bobin {0} {1}": {
+      "en": "Coil {0} {1}"
+    },
+    "Bobin {0}, {1}: {2}": {
+      "en": "Coil {0}, {1}: {2}"
+    },
+    "Bobinleri sıfırla": {
+      "en": "Reset the coils"
+    },
+    "Boncuk": {
+      "en": "Boncuk"
+    },
+    "Boyun": {
+      "en": "Neck"
+    },
+    "Bu ayar çok iyi görünüyor. Ölç düğmesine bas!": {
+      "en": "This setting looks very good. Press Measure!"
+    },
+    "Bu ayarı 3B modelde aç": {
+      "en": "Open this setting in the 3D model"
+    },
+    "Bu ayarı A olarak sabitle": {
+      "en": "Pin this setting as A"
+    },
+    "Bu bulmacada": {
+      "en": "In this puzzle"
+    },
+    "Bu bölüm anatomik etiketleri gösterir. Elmer alan hesabı mevcut parametrik kedi modelini kullanır.": {
+      "en": "This section shows anatomical labels. The Elmer field calculation uses the parametric cat model."
+    },
+    "Bu kadar yeter, bitir": {
+      "en": "That is enough, finish"
+    },
+    "Bu sarım bağlantısı için önce Elmer’de sinüs referansı çözün.": {
+      "en": "There is no ready-made solution for this winding connection. Choose connection B.",
+      "tr": "Bu sarım bağlantısının hazır çözümü yok. B bağlantısını seçin."
+    },
+    "Bu tarayıcıda 3B görünüm (WebGL) açılamadı. Yan, üst ve ön görünümleri kullanabilirsiniz.": {
+      "en": "The 3D view (WebGL) could not be opened on this device. You can use the side, top and front views."
+    },
+    "Bugün": {
+      "en": "Today"
+    },
+    "Bulmaca": {
+      "en": "Puzzle"
+    },
+    "Bulmaca hazırlanıyor…": {
+      "en": "Preparing the puzzle…"
+    },
+    "Bulmaca sahnesi": {
+      "en": "Puzzle scene"
+    },
+    "Bölge": {
+      "en": "Region"
+    },
+    "Bütün bobinler 1 A ve aynı fazda. Vücut ortalaması Konum 2’de 0,52 mT, Konum 1’de 0,63 mT.": {
+      "en": "All coils at 1 A and in phase. The body mean is 0.45 mT in Position 2 and 0.57 mT in Position 1.",
+      "tr": "Bütün bobinler 1 A ve aynı fazda. Vücut ortalaması Konum 2’de 0,45 mT, Konum 1’de 0,57 mT."
+    },
+    "Büyüklükler Elmer referansından düşük frekans yaklaşımıyla ölçeklenir.": {
+      "en": "Values are scaled from the Elmer reference with a low-frequency approximation."
+    },
+    "CSV başlığı position_mm,value olmalıdır.": {
+      "en": "The CSV header must be position_mm,value."
+    },
+    "CSV indir": {
+      "en": "Download CSV"
+    },
+    "CW-FT-50 bobininin döndürülebilir sarım geometrisi": {
+      "en": "Rotatable winding geometry of the CW-FT-50 coil"
+    },
+    "CW-FT-50 bobininin geometrisi": {
+      "en": "Geometry of the CW-FT-50 coil"
+    },
+    "CW-FT-50 · Torus bobin": {
+      "en": "CW-FT-50 · Torus coil"
+    },
+    "CW-FT-50-darbe-karsilastirmasi.csv": {
+      "en": "CW-FT-50-pulse-comparison.csv"
+    },
+    "CW-FT-50-profiller.csv": {
+      "en": "CW-FT-50-profiles.csv"
+    },
+    "CW‑FT‑50 · BOBİN PROJESİ": {
+      "en": "CW‑FT‑50 · COIL PROJECT"
+    },
+    "Cihazın gerilim sürüşü": {
+      "en": "Voltage drive of the device"
+    },
+    "DEMA Alan Bulmacası #{0} · %{1}": {
+      "en": "DEMA Field Puzzle #{0} · {1}%"
+    },
+    "DICOM’u 3D Slicer’a aktarma": {
+      "en": "Importing DICOM into 3D Slicer"
+    },
+    "Dairesel bobin": {
+      "en": "Circular coil"
+    },
+    "Dairesel bobin · 200 sarım": {
+      "en": "Circular coil · 200 turns"
+    },
+    "Dairesel bobinler 200 sarım, 120 mm yarıçap. SP-FT-180’in üst yüzü kedinin 3 mm altındadır. Alan havada, aynı frekansta sinüs akımı için hesaplanır. Alüminyum kafesin ve dokunun etkisi dahil değildir. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir.": {
+      "en": "Circular coils have 200 turns and a radius of 120 mm; their values are adjusted with the measurements made in the cabinet. The top of the SP-FT-180 is 3 mm below the cat; it was not measured in the cabinet and is calculated as an ideal coil. The Elmer calculation below is a separate model with a single coil.",
+      "tr": "Dairesel bobinler 200 sarım, 120 mm yarıçap; değerleri kabindeki ölçümlerle ayarlanmıştır. SP-FT-180’in üst yüzü kedinin 3 mm altındadır; kabinde ölçülmedi, ideal bobin olarak hesaplanır. Aşağıdaki Elmer hesabı ayrı, tek bobinli modeldir."
+    },
+    "Dairesel referans halka": {
+      "en": "Circular reference loop"
+    },
+    "Dairesel referans halka · 1 sarım": {
+      "en": "Circular reference loop · 1 turn"
+    },
+    "Dalga biçimi": {
+      "en": "Waveform"
+    },
+    "Darbe biçimi": {
+      "en": "Pulse shape"
+    },
+    "Darbe harmonikleri ve frekansa bağlı malzeme etkileri bu yaklaşıma dahil edilmez.": {
+      "en": "Pulse harmonics and frequency-dependent material effects are not part of this approximation."
+    },
+    "Darbe karşılaştırması": {
+      "en": "Pulse comparison"
+    },
+    "Darbe sonucu görünümü": {
+      "en": "View of the pulse result"
+    },
+    "Darbe ve sinüs karşılaştırması": {
+      "en": "Comparison of pulse and sine"
+    },
+    "Darbede en yüksek |B|": {
+      "en": "Highest |B| of the pulse"
+    },
+    "Darbede en yüksek |E|": {
+      "en": "Highest |E| of the pulse"
+    },
+    "Darbeyi sinüsle karşılaştır": {
+      "en": "Compare the pulse with a sine"
+    },
+    "Davet kodu": {
+      "en": "Invitation code"
+    },
+    "Davet kodunu girin. Kod, size gönderilen bağlantıda bulunur.": {
+      "en": "Enter the invitation code. It is in the link that was sent to you."
+    },
+    "Denemeye devam!": {
+      "en": "Keep trying!"
+    },
+    "Doku etiketleri": {
+      "en": "Tissue labels"
+    },
+    "Doku etiketleri 0–255 arasında tam sayı olmalıdır.": {
+      "en": "Tissue labels must be whole numbers from 0 to 255."
+    },
+    "Doluluk": {
+      "en": "Duty cycle"
+    },
+    "Dosya": {
+      "en": "File"
+    },
+    "Dosya aç…": {
+      "en": "Open file…"
+    },
+    "Durdur": {
+      "en": "Stop"
+    },
+    "Döndürmek için sürükleyin veya ok tuşlarını kullanın.": {
+      "en": "Drag or use the arrow keys to rotate."
+    },
+    "Döndürmek için sürükleyin veya ok tuşlarını kullanın. Yakınlaştırma: + ve −": {
+      "en": "Drag or use the arrow keys to rotate. Zoom: + and −"
+    },
+    "Dört ölçü noktası işaretlendi.": {
+      "en": "Four measuring points marked."
+    },
+    "Düşme": {
+      "en": "Fall"
+    },
+    "Dışa aktar": {
+      "en": "Export"
+    },
+    "E kesiti": {
+      "en": "E slice"
+    },
+    "E · {0} mm derinlik": {
+      "en": "E · {0} mm deep"
+    },
+    "Elmer FEM hazır": {
+      "en": "Elmer FEM is ready"
+    },
+    "Elmer FEM · Harmonik manyetodinamik · 1 Hz–10 kHz": {
+      "en": "Elmer FEM · Harmonic magnetodynamics · 1 Hz–10 kHz · ideal coil, not adjusted with cabinet measurements",
+      "tr": "Elmer FEM · Harmonik manyetodinamik · 1 Hz–10 kHz · ideal bobin hesabı, kabin ölçümüyle ayarlanmaz"
+    },
+    "Elmer SaveLine · Ölçüm noktalarının birimi seçili profille aynı olmalı.": {
+      "en": "Elmer SaveLine · Measured points must use the unit of the selected profile."
+    },
+    "Elmer VTU · y = 0 mm · 1 mm örnekleme · Beyaz çizgi modeldeki ortam yüzeyi": {
+      "en": "Elmer VTU · y = 0 mm · 1 mm sampling · The white line is the surface of the medium"
+    },
+    "Elmer VTU · y = 0 mm · İletken model ortamı · 20.000 S/m (ölçekli)": {
+      "en": "Elmer VTU · y = 0 mm · Conducting model medium · 20,000 S/m (scaled)"
+    },
+    "Elmer günlüğü": {
+      "en": "Elmer log"
+    },
+    "Elmer günlüğünü aç": {
+      "en": "Open the Elmer log"
+    },
+    "Elmer haritası yalnızca bilgisayara kurulan sürümde hesaplanır. Yedi bobinin alanı, model çalışma alanındaki 3B sahnede ve bölge tablosundadır.": {
+      "en": "The Elmer map is only calculated in the version installed on a computer. The field of the seven coils is in the 3D scene and the region table of the model workspace."
+    },
+    "Elmer hazırlanıyor.": {
+      "en": "Preparing Elmer."
+    },
+    "Elmer hesabı hazırlanıyor…": {
+      "en": "Preparing the Elmer calculation…"
+    },
+    "Elmer hesabı sürüyor. Harita hazır olduğunda burada görünür.": {
+      "en": "The Elmer calculation is running. The map will appear here when it is ready."
+    },
+    "Elmer hesabı tamamlandı. Bobin ekseninde, bobin düzleminden 30 mm yukarıda, ": {
+      "en": "Elmer calculation finished. On the coil axis, 30 mm above the coil plane, "
+    },
+    "Elmer hesabı yalnızca bilgisayara kurulan sürümde çalışır.": {
+      "en": "The Elmer calculation only works in the version installed on a computer."
+    },
+    "Elmer ile B alanını hesapla": {
+      "en": "Calculate the B field with Elmer"
+    },
+    "Elmer kontrol ediliyor": {
+      "en": "Checking Elmer"
+    },
+    "Elmer referansı {0} Hz, {1} A, {2} bağlantısı. Yaklaşım |B| ∝ |I| ve |E| ∝ |dI/dt|; geçici FEM çözümü değildir.": {
+      "en": "Elmer reference {0} Hz, {1} A, connection {2}. The approximation is |B| ∝ |I| and |E| ∝ |dI/dt|; it is not a transient FEM solution."
+    },
+    "Elmer ve analitik denetim": {
+      "en": "Elmer and analytical check"
+    },
+    "Elmer çalışma günlüğü": {
+      "en": "Elmer run log"
+    },
+    "Elmer çalışıyor…": {
+      "en": "Elmer is running…"
+    },
+    "Elmer şu anda kapalı": {
+      "en": "Elmer is switched off right now"
+    },
+    "Elmer, havadaki statik manyetik alanı hesaplar. Seçilen sinyal bu alanı zamanla ölçekler. Klinik değerlendirme veteriner hekime aittir.": {
+      "en": "Elmer calculates the static magnetic field in air for an ideal coil; the result is not adjusted with the measurements made in the cabinet. The selected signal scales this field over time. Clinical judgement belongs to the veterinarian.",
+      "tr": "Elmer, havadaki statik manyetik alanı ideal bir bobin için hesaplar; sonuç kabindeki ölçümlerle ayarlanmaz. Seçilen sinyal bu alanı zamanla ölçekler. Klinik değerlendirme veteriner hekime aittir."
+    },
+    "ElmerSolver bulunamadı": {
+      "en": "ElmerSolver was not found"
+    },
+    "Elmer’de sinüs referansı çöz": {
+      "en": "Solve the sine reference in Elmer"
+    },
+    "En az bir bobini açın.": {
+      "en": "Switch on at least one coil."
+    },
+    "En düzgün dağılım": {
+      "en": "More even distribution",
+      "tr": "Daha düzgün dağılım"
+    },
+    "En iyi ayar": {
+      "en": "Best setting"
+    },
+    "En iyi ayarı buldun": {
+      "en": "You found the best setting"
+    },
+    "En iyi ayarı göster": {
+      "en": "Show the best setting"
+    },
+    "En yüksek": {
+      "en": "Maximum"
+    },
+    "En yüksek ortalama": {
+      "en": "Higher mean",
+      "tr": "Daha yüksek ortalama"
+    },
+    "Epidural yağ": {
+      "en": "Epidural fat"
+    },
+    "Etiket {0}": {
+      "en": "Label {0}"
+    },
+    "Etiketli doku kesiti": {
+      "en": "Labelled tissue slice"
+    },
+    "Fark": {
+      "en": "Difference"
+    },
+    "Fark %{0}.": {
+      "en": "Difference {0}%."
+    },
+    "Farklı kaydet": {
+      "en": "Save as"
+    },
+    "Farklı kaydet…": {
+      "en": "Save as…"
+    },
+    "Faz °": {
+      "en": "Phase °"
+    },
+    "Fiziksel voksel aralığı dosyada bulunamadı.": {
+      "en": "The physical voxel spacing was not found in the file."
+    },
+    "Fotoğraf tarayıcınızda kalır. Hesap için fotoğraftan çıkarılan gövde ölçüleri kullanılır.": {
+      "en": "The photo stays on this device. The calculation uses the body measurements taken from it.",
+      "tr": "Fotoğraf bu cihazda kalır. Hesap için fotoğraftan çıkarılan gövde ölçüleri kullanılır."
+    },
+    "Fotoğrafa göre gövde": {
+      "en": "Body fitted to the photo"
+    },
+    "Fotoğrafta ölçü noktalarını işaretleyin. Klavyede ok tuşlarıyla ilerleyin, Enter ile işaretleyin.": {
+      "en": "Mark the measuring points on the photo. On a keyboard, move with the arrow keys and mark with Enter."
+    },
+    "Frekans": {
+      "en": "Frequency"
+    },
+    "Frekans 1–10.000 Hz.": {
+      "en": "Frequency 1–10,000 Hz."
+    },
+    "Frekans ve darbe": {
+      "en": "Frequency and pulse"
+    },
+    "Frekans ve darbe ayarlarını kontrol edin.": {
+      "en": "Check the frequency and pulse settings."
+    },
+    "Frekans ve darbe sinyali": {
+      "en": "Frequency and pulse signal"
+    },
+    "Frekansı, akımı ve darbe sürelerini geçerli aralıklarda girin.": {
+      "en": "Enter the frequency, the current and the pulse times within their valid ranges."
+    },
+    "Geometri": {
+      "en": "Geometry"
+    },
+    "Geometri ve alanlar": {
+      "en": "Geometry and fields"
+    },
+    "Geçerli bir NRRD dosyası seçin.": {
+      "en": "Choose a valid NRRD file."
+    },
+    "Geçerli bir PEMF proje dosyası seçin.": {
+      "en": "Choose a valid PEMF project file."
+    },
+    "Geçerli bir darbe ve aynı bağlantıya ait Elmer referansı seçin.": {
+      "en": "Choose a valid pulse and an Elmer reference with the same connection."
+    },
+    "Geçerli ölçüleri ve sürüş ayarlarını kontrol edin. Bobin veya ölçüler değiştiyse alanı yeniden hesaplayın.": {
+      "en": "Check the measurements and drive settings. If the coil or the measurements have changed, calculate the field again."
+    },
+    "Gri madde": {
+      "en": "Grey matter"
+    },
+    "Görünüm": {
+      "en": "Appearance"
+    },
+    "Görünüm seçimi": {
+      "en": "View selection"
+    },
+    "Görünümü sıfırla": {
+      "en": "Reset the view"
+    },
+    "Gövde": {
+      "en": "Trunk"
+    },
+    "Gövdenin sağ kenarı": {
+      "en": "Right edge of the trunk"
+    },
+    "Gövdenin sol kenarı": {
+      "en": "Left edge of the trunk"
+    },
+    "Gövdeye odak": {
+      "en": "Focus on the trunk"
+    },
+    "Gövdeyi": {
+      "en": "the trunk"
+    },
+    "Gözlerini yavaşça kapattı.": {
+      "en": "Slowly closed its eyes."
+    },
+    "Gün batımı": {
+      "en": "Sunset"
+    },
+    "Gündüz": {
+      "en": "Daytime"
+    },
+    "Günlüğü indir": {
+      "en": "Download the log"
+    },
+    "Günün bulmacası #{0}": {
+      "en": "Puzzle of the day #{0}"
+    },
+    "Günün bulmacasına dön": {
+      "en": "Back to today’s puzzle"
+    },
+    "H köprüsü · Tam kare": {
+      "en": "H bridge · Full square"
+    },
+    "H köprüsü · Üç seviyeli": {
+      "en": "H bridge · Three-level"
+    },
+    "H köprüsü örnek yükü": {
+      "en": "H bridge sample load"
+    },
+    "Hacim": {
+      "en": "Volume"
+    },
+    "Hacimde arka plan dışında doku etiketi bulunamadı.": {
+      "en": "No tissue label other than the background was found in the volume."
+    },
+    "Hafifçe gerindi.": {
+      "en": "Had a little stretch."
+    },
+    "Ham veya gzip sıkıştırmalı bir NRRD dosyası seçin.": {
+      "en": "Choose a raw or gzip-compressed NRRD file."
+    },
+    "Harika!": {
+      "en": "Wonderful!"
+    },
+    "Harita, hava ortamında hesaplanan manyetik akı yoğunluğunu gösterir. Klinik uygunluk, kedinin muayenesi ve veteriner hekimin değerlendirmesiyle belirlenir.": {
+      "en": "The map shows the magnetic flux density calculated in air. Clinical suitability is decided by examining the cat and by the judgement of the veterinarian."
+    },
+    "Haritayı PNG indir": {
+      "en": "Download the map as PNG"
+    },
+    "Hatıra kartı": {
+      "en": "Souvenir card"
+    },
+    "Hazır Elmer çözümü": {
+      "en": "Ready Elmer solution"
+    },
+    "Hazır mısın?": {
+      "en": "Ready?"
+    },
+    "Hazır olunca": {
+      "en": "When you are ready, press"
+    },
+    "Hazır örnekler": {
+      "en": "Ready-made examples"
+    },
+    "Hedefe yakın bobinler alanı güçlendirir. Ters yöndeki bir bobin, diğer bölgelerdeki alanı azaltabilir.": {
+      "en": "Coils near the target strengthen the field. A coil in the opposite direction can weaken the field in other regions."
+    },
+    "Hepsi 1 A, 0°": {
+      "en": "All at 1 A, 0°"
+    },
+    "Her yeri eşitle": {
+      "en": "Make it even everywhere"
+    },
+    "Hesap özeti": {
+      "en": "Calculation summary"
+    },
+    "Hesap, bağlantıyı gönderen kişinin bilgisayarında yapılır. Oraya yalnızca gövde ölçüleri ve bobin seçimi gider, fotoğraf gönderilmez.": {
+      "en": "The calculation runs on the computer of the person who sent the link. Only the body measurements and the coil choice are sent there, not the photo."
+    },
+    "Hesaplama için yan fotoğrafta dört ölçü noktasını işaretleyin.": {
+      "en": "Mark the four measuring points on the side photo to run the calculation."
+    },
+    "Hesaplamaya git": {
+      "en": "Go to the calculation"
+    },
+    "Kabin simülasyonundan alınan akım ve fazlar. Kedi alt bobinlerin üzerinde, vücut ortalaması 0,50 mT.": {
+      "en": "Currents and phases taken from the cabinet simulation. The cat lies above the lower coils, body mean 0.43 mT.",
+      "tr": "Kabin simülasyonundan alınan akım ve fazlar. Kedi alt bobinlerin üzerinde, vücut ortalaması 0,43 mT."
+    },
+    "Kafes bobinleri": {
+      "en": "Cage coils"
+    },
+    "Kafes içindeki yerleşim": {
+      "en": "Position in the cage"
+    },
+    "Kafes kirişleri üzerinde": {
+      "en": "On the cage beams"
+    },
+    "Kafesi göster": {
+      "en": "Show the cage"
+    },
+    "Kalan süre": {
+      "en": "Time left"
+    },
+    "Kalpler": {
+      "en": "Hearts"
+    },
+    "Karın seviyesi": {
+      "en": "Belly line"
+    },
+    "Karşılaştırmayı kapat": {
+      "en": "Close the comparison"
+    },
+    "Karşılıklı duran ve aynı yönde çalışan bobinler alanı daha eşit dağıtır.": {
+      "en": "Coils that face each other and run in the same direction spread the field more evenly."
+    },
+    "Kaydet": {
+      "en": "Save"
+    },
+    "Kaynak veri": {
+      "en": "Source data"
+    },
+    "Kayıtlı gövde ölçüleri": {
+      "en": "Saved body measurements"
+    },
+    "Kedi BT": {
+      "en": "Cat CT"
+    },
+    "Kedi BT veri kaynakları": {
+      "en": "Sources of cat CT data"
+    },
+    "Kedi alt bobin çiftinin üzerinde. Karın düzleminin kafes x konumu −150 mm.": {
+      "en": "The cat lies above the lower coil pair. The belly plane is at cage x position −150 mm."
+    },
+    "Kedi geometrisi": {
+      "en": "Cat geometry"
+    },
+    "Kedi için PEMF bobinlerinin manyetik alanını 3B sahnede inceleyin.": {
+      "en": "Explore the magnetic field of PEMF coils around a cat in a 3D scene."
+    },
+    "Kedi kafes kirişleri üzerinde. Gövde merkezinin kafes x konumu −30 mm.": {
+      "en": "The cat lies on the cage beams. The body centre is at cage x position −30 mm."
+    },
+    "Kedi modeli görünümü": {
+      "en": "View of the cat model"
+    },
+    "Kedi modelinde B alanı hesabı": {
+      "en": "B field calculation on the cat model"
+    },
+    "Kedi modelleri": {
+      "en": "Cat models"
+    },
+    "Kedi oyunu": {
+      "en": "Cat game"
+    },
+    "Kedi projesi açıldı.": {
+      "en": "Cat project opened."
+    },
+    "Kedi projesi kaydedildi.": {
+      "en": "Cat project saved."
+    },
+    "Kedi, kafes ve yedi bobinin döndürülebilir 3B görünümü": {
+      "en": "Rotatable 3D view of the cat, the cage and the seven coils"
+    },
+    "Kedimin fotoğrafıyla başla": {
+      "en": "Start with a photo of my cat"
+    },
+    "Kedinin adı": {
+      "en": "Name of the cat"
+    },
+    "Kedinin altındaki iki bobin SP-FT-180 olur, hepsi 1 A. Vücut ortalaması 0,52 mT’den 0,16 mT’ye iner.": {
+      "en": "The two coils under the cat become SP-FT-180 (calculated as ideal coils), all at 1 A. The body mean drops from 0.45 mT to 0.17 mT.",
+      "tr": "Kedinin altındaki iki bobin SP-FT-180 olur (ideal bobin hesabı), hepsi 1 A. Vücut ortalaması 0,45 mT’den 0,17 mT’ye iner."
+    },
+    "Kedinin her yeri birbirine yakın renkte olsun.": {
+      "en": "Give every part of the cat a similar colour."
+    },
+    "Kedinin renklerinin nasıl değiştiğine bak.": {
+      "en": "Watch how the colours of the cat change."
+    },
+    "Kedinin tahmini yan izdüşümünde Elmer manyetik alan haritası": {
+      "en": "Elmer magnetic field map on the estimated side projection of the cat"
+    },
+    "Kediniz": {
+      "en": "Your cat"
+    },
+    "Kediye dokun, üzerinde gezdir veya bölge düğmelerini kullan.": {
+      "en": "Touch the cat, stroke across it or use the region buttons."
+    },
+    "Kediyi dinlenirken, gövdesi kadraja sığacak şekilde yandan çekin. Omuz, sağrı, sırt ve karın çizgisi görünsün.": {
+      "en": "Take the photo from the side while the cat is resting, with its whole body in the frame. The shoulder, the rump and the back and belly lines should be visible."
+    },
+    "Kediyi sev": {
+      "en": "Pet the cat"
+    },
+    "Kenar için 1/(2t) ≈ {0} Hz": {
+      "en": "1/(2t) for the edge ≈ {0} Hz"
+    },
+    "Kenarın karakteristik frekansı 10 kHz’i aşıyor. Bu tahmin frekans sınırı dışında bileşenler içeriyor.": {
+      "en": "The characteristic frequency of the edge is above 10 kHz. This estimate contains components outside the frequency limit."
+    },
+    "Kesit": {
+      "en": "Slice"
+    },
+    "Kesit düzlemi": {
+      "en": "Slice plane"
+    },
+    "Kesit konumu geçersiz.": {
+      "en": "The slice position is not valid."
+    },
+    "Konum 1 · Kafes kirişleri üzerinde": {
+      "en": "Position 1 · On the cage beams"
+    },
+    "Konum 2 ile Konum 1": {
+      "en": "Position 2 and Position 1"
+    },
+    "Konum 2 · Alt bobin çiftinin üzerinde": {
+      "en": "Position 2 · Above the lower coil pair"
+    },
+    "Konum {0} · {1}{2}": {
+      "en": "Position {0} · {1}{2}"
+    },
+    "Kopyalanamadı": {
+      "en": "Could not copy"
+    },
+    "Kopyalandı": {
+      "en": "Copied"
+    },
+    "Koronal": {
+      "en": "Coronal"
+    },
+    "Korunan bölgeye yakın bobinleri kapatmak veya ters çevirmek oradaki alanı azaltır.": {
+      "en": "Switching off or reversing the coils near the protected region weakens the field there."
+    },
+    "Kulaklar": {
+      "en": "Ears"
+    },
+    "Kuyruk": {
+      "en": "Tail"
+    },
+    "Kuyruk ucu": {
+      "en": "Tail end"
+    },
+    "Kuyruğu": {
+      "en": "the tail"
+    },
+    "Köprü gerilimi": {
+      "en": "Bridge voltage"
+    },
+    "Liang ve ark. (2025) · SPARC CatSpine3 ·": {
+      "en": "Liang et al. (2025) · SPARC CatSpine3 ·"
+    },
+    "Manyetik alan haritası |B|": {
+      "en": "Magnetic field map |B|"
+    },
+    "Minderde yatan tekir kedi": {
+      "en": "Tabby cat lying on a cushion"
+    },
+    "Model": {
+      "en": "Model"
+    },
+    "Model koordinatları · mm": {
+      "en": "Model coordinates · mm"
+    },
+    "Model sınırları": {
+      "en": "Limits of the model"
+    },
+    "Model türü": {
+      "en": "Model type"
+    },
+    "Model ve yerleşim": {
+      "en": "Model and position"
+    },
+    "Model çalışma alanı": {
+      "en": "Model workspace"
+    },
+    "MorphoSource arka gövde kaydı": {
+      "en": "MorphoSource hindquarter record"
+    },
+    "Mırıltı sesi açık": {
+      "en": "Purring sound on"
+    },
+    "Mırıltı sesi kapalı": {
+      "en": "Purring sound off"
+    },
+    "NIfTI etiket dosyası aç…": {
+      "en": "Open a NIfTI label file…"
+    },
+    "NIfTI veri konumu geçersiz.": {
+      "en": "The NIfTI data position is not valid."
+    },
+    "NIfTI veri türü desteklenmiyor.": {
+      "en": "This NIfTI data type is not supported."
+    },
+    "NIfTI yoğunluk ölçeği geçersiz.": {
+      "en": "The NIfTI intensity scale is not valid."
+    },
+    "NRRD başlığı eksik veya desteklenmiyor.": {
+      "en": "The NRRD header is incomplete or not supported."
+    },
+    "NRRD veri türü veya bayt sırası desteklenmiyor.": {
+      "en": "This NRRD data type or byte order is not supported."
+    },
+    "NRRD voksel aralığı geçersiz.": {
+      "en": "The NRRD voxel spacing is not valid."
+    },
+    "NRRD voksel aralığı veya birimi geçersiz.": {
+      "en": "The NRRD voxel spacing or its unit is not valid."
+    },
+    "Numaralı dairelere dokun. Her dokunuşta": {
+      "en": "Tap the numbered circles. Each tap makes one"
+    },
+    "Oda ışığı": {
+      "en": "Room light"
+    },
+    "Okşama": {
+      "en": "Strokes"
+    },
+    "Okşama bölgesi": {
+      "en": "Petting region"
+    },
+    "Omuz ucu": {
+      "en": "Point of shoulder"
+    },
+    "Omuz–sağrı uzunluğu (cm)": {
+      "en": "Shoulder-to-rump length (cm)"
+    },
+    "Omuz–sağrı uzunluğu 15–60 cm, gövde yüksekliği 6–30 cm ve girildiyse genişlik 5–30 cm olmalıdır.": {
+      "en": "Shoulder-to-rump length must be 15–60 cm, body height 6–30 cm and, if entered, width 5–30 cm."
+    },
+    "Ortak Elmer sunucusu": {
+      "en": "Shared Elmer server"
+    },
+    "Ortalama": {
+      "en": "Mean"
+    },
+    "Ortam iletkenliği": {
+      "en": "Medium conductivity"
+    },
+    "Otomatik aralık": {
+      "en": "Automatic range"
+    },
+    "Oyun ayarları": {
+      "en": "Game settings"
+    },
+    "Oyun bitti": {
+      "en": "Game over"
+    },
+    "Oyun sahnesi": {
+      "en": "Game scene"
+    },
+    "Oyun seçimi": {
+      "en": "Game selection"
+    },
+    "Oyun süresi": {
+      "en": "Game time"
+    },
+    "Oyuna başla": {
+      "en": "Start the game"
+    },
+    "Oyuna başla ve kediyi okşayarak üç kalp topla.": {
+      "en": "Start the game and collect three hearts by petting the cat."
+    },
+    "Oyunun ilerlemesi": {
+      "en": "Progress of the game"
+    },
+    "PODO VET H köprüsü": {
+      "en": "PODO VET H bridge"
+    },
+    "PODO VET · 7 bobin": {
+      "en": "PODO VET · 7 coils"
+    },
+    "PODO VET · Karşılaştırma": {
+      "en": "PODO VET · Comparison"
+    },
+    "Parametrik kedi modelinin yan görünümü": {
+      "en": "Side view of the parametric cat model"
+    },
+    "Parametrik kedi modelinin {0} görünümü": {
+      "en": "Parametric cat model, {0} view"
+    },
+    "Parametrik vücut geometrisi · mm": {
+      "en": "Parametric body geometry · mm"
+    },
+    "Parametrik, yaklaşık 4 kg": {
+      "en": "Parametric, about 4 kg"
+    },
+    "Pembe çerçeveli yer koyu kalsın, diğer yerler sarı olsun.": {
+      "en": "Keep the pink-framed area dark and make the rest yellow."
+    },
+    "Pembe çerçeveli yer sarı olsun, diğer yerler koyu kalsın.": {
+      "en": "Make the pink-framed area yellow and keep the rest dark."
+    },
+    "Periyot içindeki zaman": {
+      "en": "Time within the period"
+    },
+    "Periyot {0} ms · Bir darbe {1} ms{2}": {
+      "en": "Period {0} ms · One pulse {1} ms{2}"
+    },
+    "Periyot {0} ms · Darbe {1} ms": {
+      "en": "Period {0} ms · Pulse {1} ms"
+    },
+    "Periyot {0} ms · Köprü ±{1} V · Tepe akımı {2} A": {
+      "en": "Period {0} ms · Bridge ±{1} V · Peak current {2} A"
+    },
+    "Profil": {
+      "en": "Profile"
+    },
+    "Profiller": {
+      "en": "Profiles"
+    },
+    "Proje adı": {
+      "en": "Project name"
+    },
+    "Proje açıldı.": {
+      "en": "Project opened."
+    },
+    "Proje aç…": {
+      "en": "Open project…"
+    },
+    "Proje dosyası 2 MB sınırını aşıyor.": {
+      "en": "The project file is larger than 2 MB."
+    },
+    "Proje dosyası aç…": {
+      "en": "Open project file…"
+    },
+    "Proje dosyası kaydedildi.": {
+      "en": "Project file saved."
+    },
+    "Projeyi kaydet": {
+      "en": "Save project"
+    },
+    "Renk aralığı 0–{0} µT · {1} sarım{2}.": {
+      "en": "Colour range 0–{0} µT · {1} turns{2}."
+    },
+    "SP-FT-180 torus · tek tel": {
+      "en": "SP-FT-180 torus · single wire"
+    },
+    "SP-FT-180 yalnızca Konum 2’de seçilebilir. Konum 1’de dairesel bobinler kullanılır.": {
+      "en": "SP-FT-180 can only be selected in Position 2. Position 1 uses circular coils."
+    },
+    "SP-FT-180 · Karşılaştırma": {
+      "en": "SP-FT-180 · Comparison"
+    },
+    "SPARC CatSpine3 · Bel–sakrum bölgesi · Otomatik doku segmentasyonu": {
+      "en": "SPARC CatSpine3 · Lumbosacral region · Automatic tissue segmentation"
+    },
+    "SPARC ve etiketler": {
+      "en": "SPARC and labels"
+    },
+    "SPARC örneği yüklenemedi.": {
+      "en": "The SPARC example could not be loaded."
+    },
+    "SPARC örneği yükleniyor…": {
+      "en": "Loading the SPARC example…"
+    },
+    "SPARC örneğini aç": {
+      "en": "Open the SPARC example"
+    },
+    "Sabit CW‑FT‑50 ağı": {
+      "en": "Fixed CW‑FT‑50 mesh"
+    },
+    "Sagital": {
+      "en": "Sagittal"
+    },
+    "Sarım": {
+      "en": "Turns"
+    },
+    "Sarım bağlantısı": {
+      "en": "Winding connection"
+    },
+    "Sağrı ucu": {
+      "en": "Point of rump"
+    },
+    "Senaryo karşılaştırma": {
+      "en": "Compare scenarios"
+    },
+    "Serbest bulmaca": {
+      "en": "Free puzzle"
+    },
+    "Serbest bulmaca oyna": {
+      "en": "Play a free puzzle"
+    },
+    "Seçilen Elmer alan profili ve varsa ölçüm noktaları": {
+      "en": "Selected Elmer field profile and any measured points"
+    },
+    "Sinüs": {
+      "en": "Sine"
+    },
+    "Siyah sınırı": {
+      "en": "Black limit"
+    },
+    "Son kullanılan kedi projeleri": {
+      "en": "Recent cat projects"
+    },
+    "Son kullanılanlar": {
+      "en": "Recent"
+    },
+    "Sonucu kopyala": {
+      "en": "Copy the result"
+    },
+    "Sonuçlar": {
+      "en": "Results"
+    },
+    "Sonuçları CSV olarak dışa aktar": {
+      "en": "Export the results as CSV"
+    },
+    "Standart kedi modeli": {
+      "en": "Standard cat model"
+    },
+    "Standart kedi modeli · 30 cm uzunluk, 14,4 cm yükseklik.": {
+      "en": "Standard cat model · 30 cm long, 14.4 cm high."
+    },
+    "Standart kedi modeliyle doğrudan hesaplayabilirsiniz. Fotoğraf kullanıyorsanız omuz, sağrı, sırt ve karın noktalarını işaretleyip ölçtüğünüz omuz–sağrı uzunluğunu girin.": {
+      "en": "You can calculate directly with the standard cat model. If you use a photo, mark the shoulder, rump, back and belly points and enter the shoulder-to-rump length you measured."
+    },
+    "Standart vücut şablonu": {
+      "en": "Standard body template"
+    },
+    "Sürüş sinyali ve zaman": {
+      "en": "Drive signal and time"
+    },
+    "Sürüş ve çözüm": {
+      "en": "Drive and solution"
+    },
+    "Sürüşü kontrol edin. İki kenarın toplamı darbe süresini aşamaz.": {
+      "en": "Check the drive settings. The two edges together cannot be longer than the pulse."
+    },
+    "Sıfırla": {
+      "en": "Reset"
+    },
+    "Sırt": {
+      "en": "Back"
+    },
+    "Sırt seviyesi": {
+      "en": "Back line"
+    },
+    "Sırtını okşa": {
+      "en": "Pet its back"
+    },
+    "Tek dosyalı NIfTI-1 biçiminde bir .nii veya .nii.gz seçin.": {
+      "en": "Choose a single-file NIfTI-1 volume (.nii or .nii.gz)."
+    },
+    "Tek dosyalı, 3B bir NRRD hacmi seçin.": {
+      "en": "Choose a single-file 3D NRRD volume."
+    },
+    "Tek kutuplu trapez darbe": {
+      "en": "Unipolar trapezoidal pulse"
+    },
+    "Tekrar frekansı": {
+      "en": "Repetition frequency"
+    },
+    "Tekrar oyna": {
+      "en": "Play again"
+    },
+    "Tepe A": {
+      "en": "Peak A"
+    },
+    "Tepe akımı": {
+      "en": "Peak current"
+    },
+    "Tepe bobin akımı": {
+      "en": "Peak coil current"
+    },
+    "Tepeye git": {
+      "en": "Go to the peak"
+    },
+    "Tüm vücut": {
+      "en": "Whole body"
+    },
+    "Uygulama": {
+      "en": "Application"
+    },
+    "Uzaklaştır": {
+      "en": "Zoom out"
+    },
+    "Veri bilgileri": {
+      "en": "About the data"
+    },
+    "Veriyi CSV indir": {
+      "en": "Download the data as CSV"
+    },
+    "Voksel anatomi": {
+      "en": "Voxel anatomy"
+    },
+    "Voksel aralığı": {
+      "en": "Voxel spacing"
+    },
+    "Voksel görüntüleyici başlatılamadı.": {
+      "en": "The voxel viewer could not be started."
+    },
+    "Vurgulanacak vücut bölgesi": {
+      "en": "Body region to highlight"
+    },
+    "Vücut bölgelerinde |B| (mT) · Sahnede vurgulamak için bölgeye tıklayın": {
+      "en": "|B| in the body regions (mT) · Click a region to highlight it in the scene"
+    },
+    "Web sürümü": {
+      "en": "Web version"
+    },
+    "YETİŞKİN KEDİ · SFENKS POZİSYONU": {
+      "en": "ADULT CAT · SPHINX POSE"
+    },
+    "Yaklaşık darbe kesiti · y = 0 mm · Renk ölçeği darbenin tepesine sabit": {
+      "en": "Approximate pulse slice · y = 0 mm · Colour scale fixed to the pulse peak"
+    },
+    "Yakınlaştır": {
+      "en": "Zoom in"
+    },
+    "Yan": {
+      "en": "Side"
+    },
+    "Yan görünüm": {
+      "en": "Side view"
+    },
+    "Yanak": {
+      "en": "Cheek"
+    },
+    "Yanağını okşa": {
+      "en": "Pet its cheek"
+    },
+    "Yandan fotoğraf (isteğe bağlı)": {
+      "en": "Photo from the side (optional)"
+    },
+    "Yedi bobin arasındaki kedinin yandan görünümü ve manyetik alan haritası": {
+      "en": "Side view of the cat between seven coils, with the magnetic field map"
+    },
+    "Yeni bulmaca yarın gelir.": {
+      "en": "A new puzzle arrives tomorrow."
+    },
+    "Yeni proje": {
+      "en": "New project"
+    },
+    "Yerel BT hacmi": {
+      "en": "Local CT volume"
+    },
+    "Yerel doku etiket haritası": {
+      "en": "Local tissue label map"
+    },
+    "Yerel hacim okunuyor…": {
+      "en": "Reading the local volume…"
+    },
+    "Yerel çözücü kontrol edilemedi": {
+      "en": "The local solver could not be checked"
+    },
+    "Yetişkin kedi modelini inceleyin, kafes içindeki yerleşimi seçin ve model projenizi kaydedin.": {
+      "en": "Explore the adult cat model, choose its position in the cage and save your model project."
+    },
+    "Yetişkin kedi · Konum 1": {
+      "en": "Adult cat · Position 1"
+    },
+    "Yetişkin kedi · Konum 2": {
+      "en": "Adult cat · Position 2"
+    },
+    "Yetişkin kedi · Sfenks pozisyonu": {
+      "en": "Adult cat · Sphinx pose"
+    },
+    "Yetişkin kedi – Sfenks": {
+      "en": "Adult cat – Sphinx pose"
+    },
+    "Yoğunluk penceresi": {
+      "en": "Intensity window"
+    },
+    "Yükselme": {
+      "en": "Rise"
+    },
+    "Yükselme ve düşme sürelerinin toplamı darbe süresini aşamaz.": {
+      "en": "The rise and fall times together cannot be longer than the pulse."
+    },
+    "Yüzeyden 0,5 mm aşağıda · harmonik genlik normu": {
+      "en": "0.5 mm below the surface · harmonic amplitude norm"
+    },
+    "Zaman grafikleri": {
+      "en": "Time charts"
+    },
+    "Zaman serisi CSV": {
+      "en": "Time series CSV"
+    },
+    "alt, baş tarafı": {
+      "en": "bottom, head side"
+    },
+    "alt, kuyruk tarafı": {
+      "en": "bottom, tail side"
+    },
+    "arızalı": {
+      "en": "out of order"
+    },
+    "açık": {
+      "en": "on"
+    },
+    "baş ucu": {
+      "en": "head end"
+    },
+    "bobinler kapalı": {
+      "en": "coils off"
+    },
+    "doku": {
+      "en": "tissue"
+    },
+    "dosyasını bu pencereye de bırakabilirsiniz.": {
+      "en": "file onto this window."
+    },
+    "düğmesine bas.": {
+      "en": "to see your score."
+    },
+    "fazı (derece)": {
+      "en": "phase (degrees)"
+    },
+    "kapalı": {
+      "en": "off"
+    },
+    "kedi-alan-haritasi-{0}.png": {
+      "en": "cat-field-map-{0}.png"
+    },
+    "kedi-alan-verisi-{0}.csv": {
+      "en": "cat-field-data-{0}.csv"
+    },
+    "kedi-sfenks": {
+      "en": "cat-sphinx-pose"
+    },
+    "kuyruk ucu": {
+      "en": "tail end"
+    },
+    "mavi": {
+      "en": "blue"
+    },
+    "mavi yön": {
+      "en": "blue direction"
+    },
+    "tepe akımı (A)": {
+      "en": "peak current (A)"
+    },
+    "turuncu": {
+      "en": "orange"
+    },
+    "turuncu yön": {
+      "en": "orange direction"
+    },
+    "ust": {
+      "en": "top"
+    },
+    "veya kapalı olur.": {
+      "en": "or off."
+    },
+    "y = 0 düzleminde iletken ortamın elektrik alan kesiti": {
+      "en": "Slice of the electric field of the conducting medium in the plane y = 0"
+    },
+    "y = 0 düzleminde manyetik akı yoğunluğu kesiti": {
+      "en": "Slice of the magnetic flux density in the plane y = 0"
+    },
+    "yan": {
+      "en": "side"
+    },
+    "z = 12 mm · Sinüs tepesi {0} µT": {
+      "en": "z = 12 mm · Sine peak {0} µT"
+    },
+    "z = 12 mm · harmonik genlik normu": {
+      "en": "z = 12 mm · harmonic amplitude norm"
+    },
+    "zaman (ms)": {
+      "en": "time (ms)"
+    },
+    "{0} Hz · {1} A · {2} bağlantısı": {
+      "en": "{0} Hz · {1} A · connection {2}"
+    },
+    "{0} bobin, {1} A": {
+      "en": "{0} coils, {1} A"
+    },
+    "{0} boyutları dosya içeriğiyle uyuşmuyor.": {
+      "en": "The {0} dimensions do not match the content of the file."
+    },
+    "{0} dosyası eksik veya kesilmiş.": {
+      "en": "The {0} file is incomplete or cut off."
+    },
+    "{0} gün üst üste": {
+      "en": "{0} days in a row"
+    },
+    "{0} izdüşümde Elmer manyetik alan haritası": {
+      "en": "{0} projection of the Elmer magnetic field map"
+    },
+    "{0} kalp topladın.": {
+      "en": "You collected {0} hearts."
+    },
+    "{0} koru": {
+      "en": "Protect {0}"
+    },
+    "{0} minderinde": {
+      "en": "{0} is on the cushion"
+    },
+    "{0} minderinde uyukluyor.": {
+      "en": "{0} is dozing on the cushion."
+    },
+    "{0} okşama · {1} kalp": {
+      "en": "{0} strokes · {1} hearts"
+    },
+    "{0} parlat": {
+      "en": "Light up {0}"
+    },
+    "{0} sn": {
+      "en": "{0} s"
+    },
+    "{0} voksel": {
+      "en": "{0} voxels"
+    },
+    "{0} {1} kesiti, {2}": {
+      "en": "{0} {1} slice, {2}"
+    },
+    "{0} {1} numaralı bobin arızalı.": {
+      "en": "{0} coil {1} is out of order."
+    },
+    "{0} · {1} cm uzunluk, {2} cm yükseklik{3}.": {
+      "en": "{0} · {1} cm long, {2} cm high{3}."
+    },
+    "{0} ölçüm noktası eklendi.": {
+      "en": "{0} measured points added."
+    },
+    "{0}. kesit · {1} mm": {
+      "en": "Slice {0} · {1} mm"
+    },
+    "{0}/4 · {1} noktasını işaretleyin.": {
+      "en": "{0}/4 · Mark this point: {1}."
+    },
+    "{0}{1} görünüm · Vücut koordinatları · mm": {
+      "en": "{0}{1} view · Body coordinates · mm"
+    },
+    "|E| darbe / sinüs": {
+      "en": "|E| pulse / sine"
+    },
+    "|E| profilinde en yüksek değer": {
+      "en": "Highest value in the |E| profile"
+    },
+    "Çalışma alanını aç": {
+      "en": "Open the workspace"
+    },
+    "Çift kutuplu trapez darbe": {
+      "en": "Bipolar trapezoidal pulse"
+    },
+    "Çok alan": {
+      "en": "Strong field"
+    },
+    "Çok yaklaştın!": {
+      "en": "Very close!"
+    },
+    "Çözüm": {
+      "en": "Solution"
+    },
+    "Çözüm tamamlandı. Yakınsama uyarıları için Elmer günlüğünü inceleyin.": {
+      "en": "Solution finished. Check the Elmer log for convergence warnings."
+    },
+    "Ölç": {
+      "en": "Measure"
+    },
+    "Ölç ({0} hak)": {
+      "en": "Measure ({0} left)"
+    },
+    "Ölçeklenmemiş bir doku etiket haritası seçin.": {
+      "en": "Choose an unscaled tissue label map."
+    },
+    "Ölçüm CSV ekle": {
+      "en": "Add measurement CSV"
+    },
+    "Ölçüm dosyası 256 KB sınırını aşıyor.": {
+      "en": "The measurement file is larger than 256 KB."
+    },
+    "Ölçüm satırları iki sayı içermelidir. Ondalık için nokta kullanın.": {
+      "en": "Each measurement row must contain two numbers. Use a point as the decimal separator."
+    },
+    "Ölçümler": {
+      "en": "Measurements"
+    },
+    "Ön": {
+      "en": "Front"
+    },
+    "Ön bacaklar": {
+      "en": "Forelegs"
+    },
+    "Ön patileri": {
+      "en": "the front paws"
+    },
+    "Ön patilerini uzatmış tekir kedi": {
+      "en": "Tabby cat with its front paws stretched out"
+    },
+    "Ön sinir kökleri": {
+      "en": "Ventral nerve roots"
+    },
+    "Ön, alt": {
+      "en": "Front, bottom"
+    },
+    "Ön, üst": {
+      "en": "Front, top"
+    },
+    "Önce bir ayarı sabitleyin, sonra yerleşimi veya bobinleri değiştirin. İkisi aynı renk ölçeğiyle yan yana gösterilir.": {
+      "en": "Pin a setting first, then change the position or the coils. Both are shown side by side on the same colour scale."
+    },
+    "Önceki %{0} daha iyiydi.": {
+      "en": "Your earlier {0}% was better."
+    },
+    "Örnek açıldı. Ayarları değiştirip kendi projeniz olarak kaydedebilirsiniz.": {
+      "en": "Example opened. You can change the settings and save it as your own project."
+    },
+    "Üst": {
+      "en": "Top"
+    },
+    "Üst görünüm": {
+      "en": "Top view"
+    },
+    "Üst, baş": {
+      "en": "Top, head"
+    },
+    "Üst, kuyruk": {
+      "en": "Top, tail"
+    },
+    "Üstten fotoğraf işaretlerini sıfırla": {
+      "en": "Clear the marks on the photo from above"
+    },
+    "Üstten fotoğrafta omuz, sağrı ve gövdenin iki kenarını işaretleyin.": {
+      "en": "Mark the shoulder, the rump and the two edges of the trunk on the photo from above."
+    },
+    "Üstten ikinci fotoğraf (isteğe bağlı)": {
+      "en": "Second photo from above (optional)"
+    },
+    "Üstten ölçü noktaları tamamlandı.": {
+      "en": "Measuring points on the top photo are complete."
+    },
+    "Üç kalp! Minderinde uyukluyor.": {
+      "en": "Three hearts! It is dozing on its cushion."
+    },
+    "ön": {
+      "en": "front"
+    },
+    "üst": {
+      "en": "top"
+    },
+    "üst, baş tarafı": {
+      "en": "top, head side"
+    },
+    "üst, kuyruk tarafı": {
+      "en": "top, tail side"
+    },
+    "İkinci kalp! Patilerini uzattı.": {
+      "en": "Second heart! It stretched out its paws."
+    },
+    "İlk kalp! Mırıldanmaya başladı.": {
+      "en": "First heart! It has started to purr."
+    },
+    "İptal": {
+      "en": "Cancel"
+    },
+    "İpucu: {0} numaralı bobin {1} olmalı. Senin için ayarladım.": {
+      "en": "Hint: coil {0} should be {1}. I have set it for you."
+    },
+    "İyi gidiyorsun!": {
+      "en": "You are doing well!"
+    },
+    "İşaretleri sıfırla": {
+      "en": "Clear the marks"
+    },
+    "İşlem tamamlanamadı.": {
+      "en": "The operation could not be completed."
+    },
+    "Şablondan başla": {
+      "en": "Start from a template"
+    },
+    "— Birden fazla bölgesel çekimden oluşan evcil kedi BT serisi.": {
+      "en": "— CT series of a domestic cat made of several regional scans."
+    },
+    "— Göğüs ve karın BT hacmi (.nrrd).": {
+      "en": "— CT volume of the chest and abdomen (.nrrd)."
+    },
+    "━ Darbe     ┄ Sinüs": {
+      "en": "━ Pulse     ┄ Sine"
+    },
+    "▶ Elmer ile çöz": {
+      "en": "▶ Solve with Elmer"
+    },
+    "●  Derin sarım": {
+      "en": "●  Deep winding"
+    },
+    "●  Sığ sarım": {
+      "en": "●  Shallow winding"
+    },
+    "●  Ölçüm": {
+      "en": "●  Measurement"
+    },
+    "🐾 Burayı okşa": {
+      "en": "🐾 Pet here"
+    },
+    "💡 İpucu": {
+      "en": "💡 Hint"
+    },
+    "💡 İpucu ({0})": {
+      "en": "💡 Hint ({0})"
+    }
+  },
+  "neutral": [
+    "#1a2a3488",
+    "#1a464fdd",
+    "#1b2438",
+    "#263b4790",
+    "#408d83cc",
+    "#4b5a66",
+    "#58b98c",
+    "#6db3ff",
+    "#7be6d2",
+    "#9fb1c4",
+    "#f0a35e",
+    "#ff6f9c",
+    "#fff4e2",
+    "#ffffff",
+    "%",
+    ",supply_V,bridge_output_V",
+    ".pemf.json",
+    "/result",
+    "3D Anatomy Studios",
+    "3d",
+    "50 mm",
+    "A",
+    "AB",
+    "Alt+N",
+    "Alt+O",
+    "B",
+    "B_axis_z",
+    "CC BY 4.0",
+    "CW-FT-50",
+    "CW-FT-50 Torus",
+    "CW-FT-50 – {0}",
+    "CW-FT-50.pemf.json",
+    "CW‑FT‑50 Torus",
+    "Ctrl+S",
+    "E_x_depth_{0}_mm",
+    "Elmer FEM",
+    "Hz",
+    "I",
+    "I–J",
+    "I–K",
+    "J–K",
+    "KrauseriV · Embodi3D",
+    "L",
+    "NIfTI",
+    "NRRD",
+    "P",
+    "PEMF / DEMA",
+    "PEMF / DEMA Studio",
+    "PEMF Vet",
+    "R",
+    "S",
+    "SP-FT-180 · ",
+    "Studio",
+    "V",
+    "any",
+    "api/runs/{0}",
+    "application/json",
+    "axis",
+    "b",
+    "back",
+    "big",
+    "bipolar",
+    "brand-home",
+    "breath",
+    "cat",
+    "cat-bridge-voltage",
+    "cat-coils",
+    "cat-current",
+    "cat-duty",
+    "cat-fall",
+    "cat-frequency",
+    "cat-placement",
+    "cat-region",
+    "cat-rise",
+    "cat-scene-box",
+    "cat-sphinx",
+    "center",
+    "checkbox",
+    "cheek",
+    "cm",
+    "coil",
+    "coils",
+    "color",
+    "connection",
+    "create",
+    "ct",
+    "current",
+    "data file",
+    "datafile",
+    "done",
+    "drive",
+    "drive-kind",
+    "e",
+    "ear",
+    "exceptZero",
+    "false",
+    "forehead",
+    "foreleg",
+    "frequency",
+    "geometry",
+    "getFloat32",
+    "getFloat64",
+    "getInt16",
+    "getInt32",
+    "getInt8",
+    "getUint16",
+    "getUint32",
+    "getUint8",
+    "gz",
+    "gzip",
+    "head",
+    "hero-new",
+    "hero-open",
+    "high",
+    "hindleg",
+    "home",
+    "idle",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "index",
+    "labels",
+    "latin1",
+    "left-posterior-superior",
+    "lids",
+    "little",
+    "load-example",
+    "lostpointercapture",
+    "lps",
+    "m",
+    "mV/m",
+    "menu-new",
+    "mm",
+    "ms",
+    "nav-home",
+    "nearest",
+    "neck",
+    "normal",
+    "number",
+    "on",
+    "open",
+    "page",
+    "paw",
+    "pemf-puzzle-v1",
+    "percent",
+    "pet",
+    "phase",
+    "play",
+    "play-duration",
+    "pointercancel",
+    "pointerup",
+    "position",
+    "profile,position_mm,elmer,measurement,unit",
+    "pulse-b",
+    "pulse-b-ref",
+    "pulse-duty",
+    "pulse-e",
+    "pulse-e-ref",
+    "pulse-edge",
+    "pulse-fall",
+    "pulse-ratio",
+    "pulse-rise",
+    "pulse-source",
+    "pulse-timing",
+    "pulse-warning",
+    "pulseB",
+    "pulseE",
+    "pulseI",
+    "puzzle",
+    "puzzle-copy",
+    "puzzle-next",
+    "quick-save",
+    "ras",
+    "raw",
+    "recent-open",
+    "reference",
+    "results",
+    "rgb({0})",
+    "rgba(255, 128, 158, .6)",
+    "right-anterior-superior",
+    "ring",
+    "ring-200",
+    "running",
+    "save",
+    "save-cat",
+    "scene-summary",
+    "scene-swap",
+    "scene-unpin",
+    "side",
+    "sine",
+    "sineB",
+    "sineE",
+    "sineI",
+    "slice,model_x_mm,model_y_mm,model_z_mm,slice_height_from_coil_mm,time_ms,current_A,coil,turns,frequency_Hz,waveform,peak_current_A,B_uT",
+    "small",
+    "smile",
+    "solve",
+    "span",
+    "start",
+    "stretch",
+    "strong",
+    "surface",
+    "tail",
+    "text/csv;charset=utf-8",
+    "tilt",
+    "time_ms,pulse_A,sine_A,pulse_dI_dt_A_s,sine_dI_dt_A_s,pulse_B_uT,sine_B_uT,pulse_E_mV_m,sine_E_mV_m",
+    "top",
+    "torso",
+    "torus",
+    "tr",
+    "tr-TR",
+    "traces",
+    "true",
+    "uT",
+    "um",
+    "unipolar",
+    "volume",
+    "voxel-worker.mjs",
+    "work",
+    "x",
+    "x (mm)",
+    "x: {0} mm · z: {1} mm · {2} {3}",
+    "xyz",
+    "y",
+    "y = 0 mm",
+    "z (mm)",
+    "{0} A",
+    "{0} Hz",
+    "{0} V",
+    "{0} mV/m",
+    "{0} mm",
+    "{0} ms",
+    "{0} ms · {1} A{2}",
+    "{0} µT",
+    "{0}%",
+    "{0}px",
+    "|B| (µT)",
+    "|E| (mV/m)",
+    "µT",
+    "µm",
+    "━  Elmer"
+  ]
+}

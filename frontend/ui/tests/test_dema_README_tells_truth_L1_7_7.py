@@ -8,7 +8,8 @@ sunar (derleme `tools/build/build_installer.ps1`, paket denetimi `tools/build/de
 API anahtarı arıyor ve aracın ne olduğunu (etiketini) belgeden öğrenemiyordu.
 
 ÖLÇÜT (iki yönlü, kodla): kaynak Gemini'yi ÇAĞIRMIYORSA README anahtar KURULUM adımı vermez ve "AI Studio app" şablon başlığını taşımaz; kaynak
-çağırırsa (ileride) README anahtarı anlatmak ZORUNDA. README ayrıca A-37 etiketini ve ürünün kullandığı derleme / sunum yolunu anar.
+çağırırsa (ileride) README anahtarı anlatmak ZORUNDA. README ayrıca zorunlu cümleyi (A-37 → Y812, 2026-12-30: «Hesaplanmış değerlerdir, cihaz
+ölçümü değildir. Seans ayarı önermez.»), hocanın kaynağını (UPSTREAM.md) ve ürünün kullandığı derleme / sunum yolunu anar.
 """
 
 from __future__ import annotations
@@ -49,11 +50,14 @@ def test_KRITIK_README_AI_Studio_sablonu_DEGIL_ve_gereksiz_anahtar_adimi_YOK():
         )
 
 
-def test_KRITIK_README_A37_etiketini_ve_urun_yolunu_anlatir():
+def test_KRITIK_README_Y812_cumlesini_kaynagi_ve_urun_yolunu_anlatir():
+    from tools.build.dema_claim_check import ZORUNLU_ETIKET
+
     metin = README.read_text(encoding="utf-8")
-    duz = re.sub(r"\*\*|\s+", " ", metin)
-    assert re.search(r"[Tt]anıtım\s*/\s*eğitim amaçlıdır, cihaz davranışını temsil\s+etmez", duz), (
-        "README A-37 etiketini söylemiyor"
+    assert ZORUNLU_ETIKET in re.sub(r"\s+", " ", metin), "README zorunlu cümleyi (Y812) söylemiyor"
+    kaynak = (DEMA / "UPSTREAM.md").read_text(encoding="utf-8")
+    assert "UPSTREAM.md" in metin and re.search(r"`[0-9a-f]{40}`", kaynak) and "Adnan Kaya, MIT" in kaynak, (
+        "hocanın deposu / sürümü / lisansı belgede yok"
     )
     for parca in ("build_installer.ps1", "dema_claim_check.py", "npm run build"):
         assert parca in metin, f"README ürünün kullandığı yolu anmıyor: {parca}"

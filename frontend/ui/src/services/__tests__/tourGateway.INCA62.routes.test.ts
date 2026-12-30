@@ -72,6 +72,8 @@ const YAZMALAR: Record<string, Sinif | [Sinif, unknown]> = {
   "POST /system/recovery-code/kaydet": "RET",
   // Yolu değişken yardımcılar: kalibrasyon kartlarının uçları + modül istemcisinin içi (uçları yukarıda tek tek)
   "POST <yol> @CabinCalibrationPack.tsx": "RET", "POST <yol> @CabinCalibrationCard.tsx": "RET", "POST <yol> @modules.ts": "RET",
+  // Simülasyon sayfasının Elmer işleri (`studioBridge.ts` tablosu; hepsi `/simulation/`): tanıtımda indirme ve hesap başlamaz
+  "POST <call.path> @useStudioBridge.ts": "RET", "DELETE <call.path> @useStudioBridge.ts": "RET",
 };
 
 const KOK = path.resolve(__dirname, "../..");

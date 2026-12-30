@@ -1,0 +1,12 @@
+{
+ "aciklama": "Cihazdaki bobin (1-7) ile Studio sahnesindeki bobin (cabinet.json sirasi, 1-7). flip: cihazda faz 0 iken alan yonu Studio'nun arti akim yonunun tersi. Kaynak: focus kalibrasyonu esleme_gercek_cst + eylul_ref_yon_cst x isaret, coil_geometry.json. gain: AI Pro'nun kabinde olculerek ayarlanmis alani / Studio'nun ideal bobin alani (ayni akim, kedi bolgesi, ortanca; Y816); yalniz bu yedi bobin icin. Kapi: frontend/ui/tests/test_studio_coil_map.py, test_studio_gain_bench.py",
+ "coils": [
+  { "device": 1, "gain": 0.859, "studio": 1, "flip": false },
+  { "device": 2, "gain": 0.798, "studio": 2, "flip": false },
+  { "device": 3, "gain": 1.348, "studio": 5, "flip": true },
+  { "device": 4, "gain": 1.124, "studio": 3, "flip": false },
+  { "device": 5, "gain": 1.093, "studio": 4, "flip": false },
+  { "device": 6, "gain": 0.921, "studio": 7, "flip": false },
+  { "device": 7, "gain": 0.72, "studio": 6, "flip": true }
+ ]
+}

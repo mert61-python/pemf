@@ -1,24 +1,80 @@
 {
-  "alt": {
-    "uyari": "This simulator is for promotional/educational purposes only and does not represent device behavior. Always consult a health professional before applying DEMA therapy."
+  "app": {
+    "noReply": "The app did not reply. Try again."
   },
-  "baslik": {
-    "belge": "DEMA Simulator — for demonstration/training only; does not represent device behavior"
+  "coils": {
+    "note": "Coil numbers match the device. Coils {{coils}} point the opposite way in this model: a phase of 0° on the device is 180° here."
   },
-  "cizim": {
-    "baslik": "Effect of the magnetic field on tissue",
-    "derinlik": "Effect depth"
+  "credit": "PEMF / DEMA Studio · Adnan Kaya · MIT",
+  "elmer": {
+    "absent": "This calculation uses the Elmer program. It is downloaded to the computer once ({{size}}) and takes {{disk}} of disk space. The 3D scene and the ready-made examples work without Elmer.",
+    "cancelRun": "Cancel the calculation",
+    "cancelled": "The calculation was cancelled.",
+    "checking": "Checking Elmer…",
+    "done": "The calculation is finished.",
+    "download": "Download Elmer ({{size}})",
+    "downloading": "Downloading Elmer: {{percent}}% · {{done}} / {{total}}",
+    "failed": "The Elmer calculation could not be completed. Try again.",
+    "missing": "This installation has no Elmer calculation. The 3D scene and the ready-made examples work.",
+    "progress": "Download progress",
+    "queued": "The calculation is queued. Calculations ahead of it: {{count}}.",
+    "queuedNext": "The calculation is queued. It will start shortly.",
+    "ready": "Elmer is ready (version {{version}}).",
+    "remove": "Remove Elmer",
+    "removeAgain": "Press again to remove",
+    "resume": "Resume the download ({{size}} left)",
+    "running": "Elmer is calculating. This can take a few minutes.",
+    "session": "A calculation cannot start while AI Pro is running. Try again when AI Pro finishes.",
+    "stop": "Stop the download",
+    "unpacking": "Unpacking Elmer. This can take a few minutes.",
+    "unsupported": "Elmer does not run on this computer. The 3D scene and the ready-made examples work."
   },
-  "doku": {
-    "deri": "Skin",
-    "kas": "Muscle",
-    "yag": "Fat tissue"
+  "license": "License",
+  "live": {
+    "calculated": "Currents are calculated with the duty curve measured in the cabinet (*).",
+    "close": "Leave the live session",
+    "coil": "Coil",
+    "current": "Peak current",
+    "duty": "Duty",
+    "estop": "EMERGENCY STOP is active. The coils are off and the field is zero.",
+    "frequencies": "Fields of coils with different frequencies are combined as the root of the sum of squares.",
+    "frequency": "Frequency",
+    "measured": "Currents are measured by the device.",
+    "mixed": "Some currents are measured by the device. Those marked * are calculated with the duty curve measured in the cabinet.",
+    "off": "off",
+    "offline": "The device is not connected. No field is shown.",
+    "open": "Live session",
+    "phase": "Phase",
+    "placement": "The device does not know where the cat is. Choose the placement from the list.",
+    "running": "Live: the current settings of the coils.",
+    "stale": "No data from the app for 3 seconds. This view is not live now.",
+    "stopped": "The coils are stopped and the field is zero.",
+    "title": "Live session",
+    "waiting": "Waiting for data from the app. This view is not live yet."
   },
-  "parametre": {
-    "animasyon": "Animation",
-    "baslik": "Settings",
-    "frekans": "Frequency",
-    "yogunluk": "Intensity"
+  "notice": "These are calculated values, not device measurements. They do not suggest session settings.",
+  "quantity": {
+    "B": "|B| magnetic field",
+    "E": "|E| electric field",
+    "captionE": "|E| by body region (mV/m) · 99%: the value is lower than this at 99% of the points · Click a region to highlight it in the scene",
+    "frequency": "Frequency (Hz)",
+    "label": "Displayed field",
+    "most": "99%"
   },
-  "yenile": "Refresh"
+  "scene": {
+    "tiltDown": "Tilt down",
+    "tiltUp": "Tilt up"
+  },
+  "source": {
+    "adjusted": "The formula does not include the aluminium cage or the tissue; the values are adjusted with measurements made in the cabinet.",
+    "adjustedTorus": "The formula does not include the aluminium cage or the tissue. The two SP-FT-180 below were not measured in the cabinet and are calculated as ideal coils; the values of the other five coils are adjusted with measurements made in the cabinet.",
+    "electric": "Source: numerical calculation in cat tissue ({{current}}), checked with Elmer. The aluminium cage is not included; the tissue conductivity is taken as {{conductivity}} S/m everywhere. The values are adjusted with magnetic field measurements made in the cabinet.",
+    "formula": "Source: formula (thin wire in air).",
+    "formulaChecked": "Source: formula (thin wire in air), checked with Elmer.",
+    "noElectricFile": "|E| needs the field file for the seven coils. This installation does not have it.",
+    "noElectricTorus": "|E| cannot be shown while the lower coils are SP-FT-180.",
+    "puzzle": "Field source: formula, ideal coils.",
+    "sine": "{{frequency}} Hz sine current",
+    "steepest": "at the moment the current changes fastest"
+  }
 }

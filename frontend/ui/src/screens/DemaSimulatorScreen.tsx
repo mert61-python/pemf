@@ -16,11 +16,19 @@ import { dilParametresiEkle } from "@/services/apiClient";
 import { RefreshCcw } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { EFieldBar } from "@/components/domain/EFieldBar";
+import { Tabs } from "@/components/ui/Tabs";
+import { useAppNav } from "@/context/AppNavContext";
+import { PAGE_START, useScrollTo } from "@/context/ScrollToContext";
+import { useStudioBridge } from "@/hooks/useStudioBridge";
 import { useTwinBridge } from "@/hooks/useTwinBridge";
+import { speciesKey } from "@/utils/species";
 import { hazirMi, ikizPaketiVarMi, kanalIletisi } from "@/services/twinBridge";
 
-/** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (sekmeye her dönüşte DEMA ↔ ikiz sıçraması olmasın). */
+/** DI2: ikiz paketi keşif sonucu (adres → var mı) — oturum boyunca bellekte (görünüm seçimi sekmeye her dönüşte sonradan belirmesin). */
 export const ikizKesifOnbellegi = new Map<string, boolean>();
+
+/** Y812: Studio'ya bobin durumu dışında yalnız ölçülen akımlar gider; kamera, arşiv, hedef ve konum hastaya aittir. */
+const STUDIO_CAPABILITIES = ["sensor"] as const;
 
 export function DemaSimulatorScreen() {
   const s = useDesignStyles(createStyles);
@@ -28,7 +36,7 @@ export function DemaSimulatorScreen() {
   const [key, setKey] = useState(0); // WebView'ı yeniden yüklemek için
   // I18N (Y159): simülatör ayrı sayfa — dili başlıkla değil URL'de (`?dil=`) alır; dil değişince çerçeve yeniden yüklenir.
   const { i18n } = useTranslation();
-  // İlk açılışta simülatör (ayrı Vite app) yavaş yüklenir → boş kutu yerine "yükleniyor" göster.
+  // Sayfa (hocanın Studio'su, ayrı derleme) yavaş yüklenir → boş kutu yerine "yükleniyor" göster.
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const { height } = useWindowDimensions();
@@ -37,9 +45,10 @@ export function DemaSimulatorScreen() {
   const reload = () => { setLoading(true); setFailed(false); setKey(k => k + 1); };
   // KÖK NEDEN: WebView dikey dokunuş jestlerini yutuyor → ne dış ScrollView ne de simülatör
   // kayıyordu; ayrıca sabit yükseklik simülatör sayfasından kısaydı → alt kontroller kesik.
-  // ÇÖZÜM: WebView'i İÇERİĞİNİN TAM yüksekliğine büyüt (postMessage ile ölç) + nestedScrollEnabled
-  // → dış AppShell ScrollView'i tüm sayfayı kaydırır, WebView scroll'u kilitlemez. Ölçüm gelene
-  // kadar cömert fallback (kesilme yerine fazladan boşluk daha iyi).
+  // ÇÖZÜM: WebView'i İÇERİĞİNİN TAM yüksekliğine büyüt (sayfa boyunu kendisi bildirir) → dış AppShell ScrollView'i tüm sayfayı kaydırır,
+  // WebView kaymaz. Ölçüm gelene kadar cömert fallback (kesilme yerine fazladan boşluk daha iyi).
+  // Y812: `nestedScrollEnabled` açıkken Android WebView'ı dış sayfanın kaydırmasını durdurur. Studio'da yalnız parmak 3B sahneyi yana doğru
+  // döndürürken (sayfa `dokunus` der) açılır; dikey sürükleme her yerde sayfayı kaydırır.
   // [S7 adım 11 / ekranB-11] Yükseklik state'e KİLİTLENMİYOR: ilk render'daki pencere
   // yüksekliğine sabitlendiği için PC penceresi küçültülünce/cihaz yan yatınca iframe ekranı
   // aşıyor, alt kontroller kesiliyordu. Ölçüm gelirse (postMessage) o kullanılır, YOKSA pencere
@@ -48,48 +57,51 @@ export function DemaSimulatorScreen() {
   // Dar içerikte simülasyon sayfası tek sütundur (çizim üstte, ayarlar altta): çerçeve ikisini de kaydırmadan gösterecek boyda.
   const webHeight = olculenH ?? Math.max(contentWidth < SIDE_BY_SIDE_MIN ? 940 : 520, Math.round(height * 0.78));
   const setWebHeight = setOlculenH;
+  const [sahneTutuluyor, setSahneTutuluyor] = useState(false);
 
   // apiBaseUrl'den base URL'yi çıkar: http://IP:8000/api → http://IP:8000
   const baseUrl = serviceConfig.apiBaseUrl
     .replace(/\/api\/?$/, "")       // /api sonunu kaldır
     .replace(/\/$/, "");            // trailing slash kaldır
-  // DI2 (istem 98 · sözleşme v2): ikiz paketi (`/ikiz/`) VARSA dijital ikiz, YOKSA DEMA (`/simulator/`). Paketsiz sürümde (bugün) DEMA yolu
-  // BİREBİR ve beklemesiz; keşif sonucu adres başına bellekte tutulur → sonraki açılışta doğru çerçeve hemen; her yeniden yüklemede yeniden
-  // sorulur (paket sonradan geldiyse / gittiyse çerçeve değişir).
-  const [ikiz, setIkiz] = useState<boolean>(() => ikizKesifOnbellegi.get(baseUrl) === true);
+  // Y812: sekme hocanın Studio'sunu açar (`/simulator/`). İkiz paketi (`/ikiz/`, DI2 · sözleşme v2) VARSA iki görünüm arasında seçim çıkar;
+  // paketsiz sürümde (bugün) seçim yoktur. Keşif sonucu adres başına bellekte tutulur, her yeniden yüklemede yeniden sorulur.
+  const [ikizVar, setIkizVar] = useState<boolean>(() => ikizKesifOnbellegi.get(baseUrl) === true);
+  const [gorunum, setGorunum] = useState<"studio" | "ikiz">("studio");
+  const ikiz = ikizVar && gorunum === "ikiz";
   useEffect(() => {
     let iptal = false;
     void ikizPaketiVarMi(baseUrl).then((v) => {
       ikizKesifOnbellegi.set(baseUrl, v);
-      if (!iptal) setIkiz(v);
+      if (!iptal) setIkizVar(v);
     });
     return () => {
       iptal = true;
     };
   }, [baseUrl, key]);
-  const simulatorUrl = ikiz ? `${baseUrl}/ikiz/index.html` : `${baseUrl}/simulator/index.html`;
-  // Ekranda yazan adres AYNI kalır (parametresiz); çerçeve dil parametreli adresi yükler.
-  const simulatorKaynak = dilParametresiEkle(simulatorUrl);
-  // İkiz çerçevesi DEMA'dan AYRI anahtar (paket keşfi sonradan gelince çerçeve yeniden kurulur, eski çerçeveye ileti gitmez); `ikiz:` öneki
+  const sayfaKoku = ikiz ? `${baseUrl}/ikiz/` : `${baseUrl}/simulator/`;
+  // `yerel=1`: telefonun WebView'ı sayfayı üst belge olarak açar; sunucu orada CSP `sandbox` yönergesini koymaz (`api_server._simulator_csp`).
+  const simulatorKaynak = dilParametresiEkle(`${sayfaKoku}index.html${Platform.OS === "web" || ikiz ? "" : "?yerel=1"}`);
+  // İki görünümün çerçevesi AYRI anahtar taşır (görünüm değişince çerçeve yeniden kurulur, eski çerçeveye ileti gitmez); `ikiz:` öneki
   // tanımlayıcıdır (K-2: sona eklenen sözcük ekran metni sayılıyordu).
   const cerceveAnahtari = ikiz ? `ikiz:${key}:${i18n.language}` : `${key}:${i18n.language}`;
 
-  // GA (istem 53) A4 — DİJİTAL İKİZ KÖPRÜSÜ (sözleşme v1): yüklenen çerçeveye SALT OKUR `pemf.ikiz.durum` (2 Hz) + ikiz `pemf.ikiz.hazir`
-  // deyince `pemf.ikiz.alan`. Çerçeveden YALNIZ `hazir` tanınır — komut yolu YOK. DEMA iletileri yok sayar (hazir demez → alan hesabı başlamaz).
+  // GA (istem 53) A4 — KÖPRÜ (sözleşme v1): el sıkışan çerçeveye SALT OKUR `pemf.ikiz.durum` (2 Hz); ikize ayrıca `pemf.ikiz.alan`. Çerçeveden
+  // `hazir` ve (yalnız Studio'dan) `studioBridge.ts`te adı geçen işler tanınır — cihaza KOMUT YOLU YOK. Y812: Studio da ikiz gibi yalıtılmış
+  // çerçevede koşar, aşağıdaki el sıkışma ve gezinme kilidi iki görünüm için de geçerlidir.
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const webViewRef = useRef<{ postMessage: (m: string) => void } | null>(null);
   const [yuklenen, setYuklenen] = useState<string | null>(null);
   // S-DI.11 GÜVENLİK (istem 110 R1 · DI2 incelemesi): yalıtılmış ikiz çerçevesine ileti "*" hedefle gider ("null" köken hedeflenemez);
   // `sandbox` çerçeve İÇİ gezinmeyi engellemez → ikiz belgesi başka adrese giderse durum / canlı yayın / KAMERA kareleri yeni belgeye
   // giderdi. Aynı çerçeve anahtarında İKİNCİ yükleme (gezinme) köprüyü KAPATIR (gonder → null: durum turu, abonelik, kamera biter;
-  // gelen ileti yok sayılır) ve eylem söyleyen ileti görünür; "Yeniden yükle" yeni anahtar kurar. DEMA (köken hedefli) BİREBİR.
+  // gelen ileti yok sayılır) ve eylem söyleyen ileti görünür; "Yeniden yükle" yeni anahtar kurar.
   const [gezinen, setGezinen] = useState<string | null>(null);
   // R4-A.2 (2.4.1 R4 mercek A · istem 120 R2): kilit yalnız YENİ belgenin `load`'una bağlıydı → `load`'u askıda tutan gezinmiş (ele
   // geçirilmiş) ikiz belgesi "*" hedefli durum / kamera iletilerini süresiz okurdu. Artık ikize HİÇBİR ileti el sıkışmadan (ilk
   // `pemf.ikiz.hazir`) önce gitmez; web'de iletiler YALNIZ o belgeye devredilen MessageChannel portundan (aynı çerçevede ikinci `hazir`
   // kanal AÇMAZ — gezinen belge port alamaz); yerelde ikiz kökü dışına gezinme ENGELLENİR ve köprü kapanır.
   const [engellenen, setEngellenen] = useState<string | null>(null);
-  const kopruKapali = ikiz && (gezinen === cerceveAnahtari || engellenen === cerceveAnahtari);
+  const kopruKapali = gezinen === cerceveAnahtari || engellenen === cerceveAnahtari;
   const kanalRef = useRef<{ anahtar: string; port: MessagePort | null } | null>(null);
   const [kanal, setKanal] = useState<{ anahtar: string; port: MessagePort | null } | null>(null);
   const elSikisti = kanal !== null && kanal.anahtar === cerceveAnahtari;
@@ -103,40 +115,38 @@ export function DemaSimulatorScreen() {
     return port ? () => port.close() : undefined;
   }, [kanal, cerceveAnahtari, kopruKapali]);
   const yuklendi = () => {
-    if (ikiz && yuklenen === cerceveAnahtari) setGezinen(cerceveAnahtari);
+    if (yuklenen === cerceveAnahtari) setGezinen(cerceveAnahtari);
     else setYuklenen(cerceveAnahtari);
   };
-  const koken = useMemo(() => {
-    try {
-      return new URL(simulatorUrl).origin;
-    } catch {
-      return null;
-    }
-  }, [simulatorUrl]);
-  // DI2: ikiz web'de YALITILMIŞ çerçevede (`sandbox="allow-scripts"`, köken "null") → hedef köken "*" (ileti yalnız o çerçeve penceresine
-  // gider) ve gelen ileti KAYNAK pencereyle + "null" kökenle denetlenir. DEMA yolu BİREBİR (aynı köken + köken denetimi).
-  const beklenenKoken = ikiz ? "null" : koken;
+  // DI2 · Y812: sayfa web'de YALITILMIŞ çerçevede (`sandbox`, köken "null") → el sıkışma iletisi "*" hedefle yalnız o çerçeve penceresine
+  // gider, gelen ileti KAYNAK pencereyle + "null" kökenle denetlenir; sonrası porttan.
   const gonder = useMemo(() => {
-    if (yuklenen !== cerceveAnahtari || kopruKapali || (ikiz && !elSikisti)) return null;
+    if (yuklenen !== cerceveAnahtari || kopruKapali || !elSikisti) return null;
     if (Platform.OS === "web") {
-      if (ikiz) {
-        const port = (kanal as { port: MessagePort }).port;
-        return (m: string) => port.postMessage(m);
-      }
-      return (m: string) => {
-        const w = iframeRef.current?.contentWindow;
-        if (w && koken) w.postMessage(m, koken);
-      };
+      const port = (kanal as { port: MessagePort }).port;
+      return (m: string) => port.postMessage(m);
     }
     return (m: string) => webViewRef.current?.postMessage(m);
-  }, [yuklenen, cerceveAnahtari, koken, kopruKapali, ikiz, elSikisti, kanal]);
-  const { gelen } = useTwinBridge(gonder);
+  }, [yuklenen, cerceveAnahtari, kopruKapali, elSikisti, kanal]);
+  const { gelen } = useTwinBridge(gonder, ikiz ? undefined : STUDIO_CAPABILITIES);
+
+  // Y812: Studio'nun istekleri (Elmer, dosya, bilimsel kaynak, saklanan iki kayıt, telefonda sayfa boyu). İkizden istek kabul edilmez.
+  const scrollTo = useScrollTo();
+  const studioIstegi = useStudioBridge(baseUrl, { onHeight: setWebHeight, onHold: setSahneTutuluyor, onTop: () => scrollTo(PAGE_START) });
+  useEffect(() => {
+    const port = kanal?.port;
+    if (ikiz || !port) return undefined;
+    const dinle = (e: MessageEvent) => studioIstegi(e.data, (m) => port.postMessage(m));
+    port.addEventListener("message", dinle);
+    port.start(); // dinleyici takılana dek gelen iletiler portta bekler
+    return () => port.removeEventListener("message", dinle);
+  }, [ikiz, kanal, studioIstegi]);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.addEventListener !== "function") return undefined;
     const dinle = (e: MessageEvent) => {
       const w = iframeRef.current?.contentWindow;
-      if (kopruKapali || !e.source || e.source !== w || e.origin !== beklenenKoken) return;
-      if (ikiz && kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(e.data)) {
+      if (kopruKapali || !e.source || e.source !== w || e.origin !== "null") return;
+      if (kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(e.data)) {
         // R4-A.2: TEK el sıkışma — port yalnız bu belgeye aktarılır ("null" köken hedeflenemez; aktarılan port başka belgeye geçmez)
         const k = new MessageChannel();
         w.postMessage(JSON.stringify(kanalIletisi()), "*", [k.port2]);
@@ -146,16 +156,15 @@ export function DemaSimulatorScreen() {
     };
     window.addEventListener("message", dinle);
     return () => window.removeEventListener("message", dinle);
-  }, [gelen, beklenenKoken, kopruKapali, ikiz, cerceveAnahtari]);
-  const ikizKoku = `${baseUrl}/ikiz/`;
-  // R4-A.2 (yerel): ikiz kökü (`/ikiz/`) dışına ÜST çerçeve gezinmesi ENGELLENİR ve köprü kapanır (alt çerçeve köprüye erişemez — izinli)
-  const ikizGezinmeDenetimi = (r: { url: string; isTopFrame?: boolean }): boolean => {
-    if (!r.isTopFrame || r.url.startsWith(ikizKoku)) return true;
+  }, [gelen, kopruKapali, cerceveAnahtari]);
+  // R4-A.2 (yerel): sayfanın kökü dışına ÜST çerçeve gezinmesi ENGELLENİR ve köprü kapanır (alt çerçeve köprüye erişemez — izinli)
+  const gezinmeDenetimi = (r: { url: string; isTopFrame?: boolean }): boolean => {
+    if (!r.isTopFrame || r.url.startsWith(sayfaKoku)) return true;
     setEngellenen(cerceveAnahtari);
     return false;
   };
 
-  // Simülasyon sayfası kendi başlığını, etiketini ve yenile düğmesini çizer; buradaki düğme sayfa gelmeden (ya da gelmezse) gereklidir.
+  // Yenile düğmesi sayfa gelmeden (ya da gelmezse) ve köprü kapanınca gereklidir; ikizde her zaman başlığın yanında durur.
   const reloadButton = (
     <Button
       variant="secondary"
@@ -166,14 +175,35 @@ export function DemaSimulatorScreen() {
     />
   );
 
+  const hastaTuru = useAppNav().selectedPatient?.species;
+  const baskaTur = !ikiz && !!hastaTuru && speciesKey(hastaTuru) !== "cat";
+
   return (
     <Page>
+      {ikizVar ? (
+        <Tabs
+          items={[{ key: "studio", label: t("dema.gorunumStudio") }, { key: "ikiz", label: t("dema.ikizBaslik") }]}
+          value={gorunum}
+          onChange={(g) => {
+            setLoading(true);
+            setFailed(false);
+            setOlculenH(null);
+            setGorunum(g);
+          }}
+          label={t("dema.gorunum")}
+          testID="simulasyon-gorunum"
+        />
+      ) : null}
       {ikiz ? (
         <Panel title={t("dema.ikizBaslik")} action={reloadButton}>
           <InfoLine text={t("dema.ikizEtiketi")} />
           {kopruKapali ? <Notice tone="warn" text={engellenen === cerceveAnahtari ? t("dema.ikizGezinmeEngellendi") : t("dema.ikizGezindi")} /> : null}
         </Panel>
       ) : null}
+      {!ikiz && kopruKapali && !loading && !failed ? (
+        <Notice tone="warn" text={engellenen === cerceveAnahtari ? t("dema.gezinmeEngellendi") : t("dema.gezindi")} action={reloadButton} />
+      ) : null}
+      {baskaTur ? <InfoLine text={t("dema.standartKedi")} /> : null}
 
       {/* CANLI E-ALANI (2026-08-06): simülatörün yanında gerçek cihazın ürettiği alan.
           Analiz bağlamı + aktif seans yoksa kendini render ETMEZ (bkz. EFieldBar). */}
@@ -186,8 +216,9 @@ export function DemaSimulatorScreen() {
             src={simulatorKaynak}
             style={{ width: "100%", height: "100%", border: "none" }}
             title={ikiz ? t("dema.ikizBaslik") : t("dema.baslik")}
-            // DI2 (sözleşme v2 §2): ikiz uygulama penceresine / depolarına / kimliğe erişemez (aynı köken izni YOK); DEMA BİREBİR.
-            sandbox={ikiz ? "allow-scripts" : undefined}
+            // DI2 (sözleşme v2 §2) · Y812: sayfa uygulama penceresine / depolarına / kimliğe erişemez (aynı köken izni YOK). Studio'nun ayar
+            // formları gönderim olayı ister (`allow-forms`); gönderimin kendisini CSP `form-action 'none'` kapatır.
+            sandbox={ikiz ? "allow-scripts" : "allow-scripts allow-forms"}
             ref={iframeRef}
             onLoad={() => {
               setLoading(false);
@@ -209,16 +240,22 @@ export function DemaSimulatorScreen() {
               yuklendi();
             }}
             scalesPageToFit={true}
-            nestedScrollEnabled={true}
+            nestedScrollEnabled={ikiz || sahneTutuluyor}
             onMessage={(e) => {
-              const h = parseInt(e.nativeEvent.data, 10);
+              const veri = e.nativeEvent.data;
+              const h = ikiz ? parseInt(veri, 10) : NaN;
               if (!isNaN(h) && h > 240 && h < 12000) setWebHeight(h);
-              // R4-A.2: yerelde de ikize ileti İLK `hazir`dan sonra (port yok — gezinme aşağıda engellenir)
-              if (ikiz && kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(e.nativeEvent.data)) elSik(null);
-              gelen(e.nativeEvent.data); // GA: yalnız `pemf.ikiz.hazir` tanınır
+              if (kopruKapali) return;
+              // R4-A.2: yerelde de ileti İLK `hazir`dan sonra (port yok — gezinme aşağıda engellenir)
+              if (kanalRef.current?.anahtar !== cerceveAnahtari && hazirMi(veri)) elSik(null);
+              gelen(veri); // GA: yalnız `pemf.ikiz.hazir` tanınır
+              const kanalim = kanalRef.current;
+              if (ikiz || kanalim?.anahtar !== cerceveAnahtari) return;
+              studioIstegi(veri, (m) => {
+                if (kanalRef.current === kanalim) webViewRef.current?.postMessage(m); // yanıt gelene dek çerçeve değiştiyse gitmez
+              });
             }}
-            // R4-A.2: ikizde gezinme denetimi (DEMA BİREBİR — engel yok)
-            {...(ikiz ? { onShouldStartLoadWithRequest: ikizGezinmeDenetimi } : {})}
+            onShouldStartLoadWithRequest={gezinmeDenetimi}
             injectedJavaScriptBeforeContentLoaded={`
               (function(){
                 // device-width: sayfa KENDİ dar yerleşimini kullanır — width=1024 zorlaması geniş yerleşimi küçültüp bozuyordu.
@@ -227,7 +264,8 @@ export function DemaSimulatorScreen() {
                 m.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
               })(); true;
             `}
-            injectedJavaScript={`
+            // İkizin boyunu uygulama ölçer; Studio kendi boyunu bildirir (`pemf.studio.sayfa`).
+            injectedJavaScript={!ikiz ? undefined : `
               (function(){
                 // Yatay taşmayı (iç içe geçen yazı/kaydırma) kesin engelle.
                 var s=document.createElement('style');

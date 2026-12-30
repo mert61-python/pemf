@@ -285,22 +285,6 @@
   ],
   "frontend/dema-simulator": [
    {
-    "paket": "@babel/core",
-    "tavsiye": "GHSA-4x5r-pxfx-6jf8"
-   },
-   {
-    "paket": "baseline-browser-mapping",
-    "tavsiye": "GHSA-w5vr-8v7q-w6rv"
-   },
-   {
-    "paket": "browserslist",
-    "tavsiye": "GHSA-73wf-gq98-2v4g"
-   },
-   {
-    "paket": "browserslist",
-    "tavsiye": "GHSA-c83g-rgw3-j3cx"
-   },
-   {
     "paket": "nanoid",
     "tavsiye": "GHSA-28wg-ghj8-5hjv"
    },

@@ -800,6 +800,14 @@ fn indirme_olayi_karari(olay: IndirmeOlayi<'_>, port: u16, ac: impl FnOnce(&str)
     }
 }
 
+/// Uygulama penceresinden istenen yeni pencerenin kararı (`window.open`, `target="_blank"`): uygulama içinde pencere AÇILMAZ; dış
+/// http(s) adresi `open` ile varsayılan tarayıcıya gider, gerisi yok sayılır (ölçüt `indirme_karari`ndaki ile AYNI).
+fn open_external_link(url: &tauri::Url, port: u16, open: impl FnOnce(&str)) {
+    if indirme_karari(url.as_str(), port) == IndirmeKarari::TarayicidaAc {
+        open(url.as_str());
+    }
+}
+
 /// INC-C-28: açık uygulama penceresinin BAĞLI olduğu backend portu. Pencere kapanımları (`on_download`, `on_page_load` — shell.rs) kurulurken
 /// yakalanan portla kalıyordu: backend yeniden başlayıp başka porta geçince PDF / CSV indirmesi (`blob:` — kendi kökeni) "başka köken" diye
 /// REDDEDİLİYOR, yükleme doğrulaması ölü portu yokluyordu. Pencere açılırken ve yenilenirken yazılır, kapanımlar O AN okur.
@@ -3415,6 +3423,38 @@ mod tests {
         assert!(!indirme_olayi_karari(IndirmeOlayi::Istek(&red), 8123, |u: &str| acilan.borrow_mut().push(u.to_string())));
         assert!(indirme_olayi_karari(IndirmeOlayi::Bitti(false), 8123, |u: &str| acilan.borrow_mut().push(u.to_string())));
         assert_eq!(acilan.borrow().len(), 1, "izinli / reddedilen / bitiş tarayıcı açtı");
+    }
+
+    /// 2.4.5 #S-3 (Y812): Simülasyon sekmesindeki bilimsel kaynak / lisans bağlantısı masaüstünde HİÇBİR ŞEY yapmıyordu — pencere yeni
+    /// pencere isteğini dinlemezse WebView2 kabuğu isteği sessizce yutar. Dış http(s) adresi tarayıcıda açılır; uygulamanın kendi
+    /// adresi (oturum tarayıcıya taşınmaz), dosya / betik / özel şema açılmaz.
+    #[test]
+    fn external_link_opens_in_browser_and_nothing_else_does() {
+        let opened = std::cell::RefCell::new(Vec::<String>::new());
+        for u in [
+            "https://github.com/cellular1973-ai/pemf-dema-studio/blob/main/LICENSE",
+            "http://ornek.org/kaynak",
+            "http://127.0.0.1:8123/simulator/",
+            "http://localhost:8123/",
+            "blob:http://127.0.0.1:8123/u",
+            "file:///C:/Windows/win.ini",
+            "javascript:alert(1)",
+            "ms-settings:privacy",
+            "about:blank",
+        ] {
+            open_external_link(&u.parse().unwrap(), 8123, |a: &str| opened.borrow_mut().push(a.to_string()));
+        }
+        assert_eq!(
+            *opened.borrow(),
+            vec!["https://github.com/cellular1973-ai/pemf-dema-studio/blob/main/LICENSE".to_string(), "http://ornek.org/kaynak".to_string()]
+        );
+        let soy = kabuk_soy();
+        let ow = &soy[soy.find("fn open_app_window(").expect("open_app_window yok")..];
+        let ow = &ow[..ow.find("\nfn ").expect("sonraki fn yok")];
+        let nw = &ow[ow.find(".on_new_window(").expect("pencere yeni pencere isteğini dinlemiyor")..];
+        let nw = &nw[..nw.find(".on_page_load(").expect("on_page_load yok")];
+        assert!(nw.contains("open_external_link(&url, PENCERE_PORTU.load(Ordering::Acquire), |u| {") && nw.contains("backend::open_browser(u);"));
+        assert!(nw.contains("NewWindowResponse::Deny") && !nw.contains("Allow"), "uygulama içinde ikinci pencere açılıyor");
     }
 
     /// LN L6 · İG-8.27: orphan söküm dalı STOP hedeflerini `orphan_durdurma_hedefleri`'nden (port dosyası + varsayılan porttaki

@@ -73,7 +73,8 @@ def test_KRITIK_her_kilitteki_calisma_zamani_girdisi_KULLANAN_yuzeyiyle_listede(
             anahtar = (yol.rsplit("node_modules/", 1)[-1], str(p.get("version")))
             if yuzey not in satirlar.get(anahtar, set()):
                 eksik.append(f"{yuzey}:{anahtar[0]}@{anahtar[1]}")
-    assert toplam > 800, f"kilitlerden okunan çalışma-zamanı girdisi şüpheli az: {toplam}"
+    # Y812 (2.4.5): DEMA kilidinden React + babel ağacı çıktı → 837 girdi 723 oldu
+    assert toplam > 700, f"kilitlerden okunan çalışma-zamanı girdisi şüpheli az: {toplam}"
     assert not eksik, f"NOTICE'ta olmayan (ya da yüzeyi yazılmamış) npm girdileri ({len(eksik)}): {eksik[:15]}"
     for zorunlu in ("react", "expo", "react-native", "i18next", "react-router-dom"):
         assert any(a == zorunlu for a, _ in satirlar), f"`{zorunlu}` npm envanterinde yok"

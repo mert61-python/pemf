@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """I18N-0 · DEMA SİMÜLATÖRÜ ALTYAPISI (Y159) — `frontend/dema-simulator/src/i18n` (i18next YOK: tek sayfa, dil sayfa içinde değişmez).
 
-Kilitlenen davranış (GERÇEK `index.ts` / `main.tsx` TypeScript derleyicisiyle CommonJS'e çevrilip node'da KOŞTURULUR — metin pini değil):
+Y812 (2026-12-30): sayfanın içi hocanın DEMA Studio'su oldu; giriş `main.tsx` değil `bridge.ts` (hocanın betiklerinden önce koşar).
+Kilitlenen davranış (GERÇEK `index.ts` / `bridge.ts` TypeScript derleyicisiyle CommonJS'e çevrilip node'da KOŞTURULUR — metin pini değil):
   * sayfa dili `?dil=tr|en` > tarayıcı dili (`tr*` → tr, diğer → en); bayrak (`I18N_EN_ACIK`) KAPALIYKEN her durumda tr;
   * eksik İngilizce anahtar Türkçe değere düşer (boş metin yok); `{{ad}}` yer tutucuları doldurulur;
-  * `main.tsx` sekme başlığını katalogdan kurar ve `<html lang>`ı SAYFA DİLİNE eşitler (Y162, yayın hazırlığı: CSS `uppercase` dile göre
+  * `bridge.ts` sayfanın metinlerini sözlükten çevirir ve `<html lang>`ı SAYFA DİLİNE eşitler (Y162, yayın hazırlığı: CSS `uppercase` dile göre
     büyütür — göç öncesi `lang="en"` Türkçede "KARE SINYALI" / "DERI" yazıyordu; `tr` ile "KARE SİNYALİ" / "DERİ"); `index.html` varsayılanı `tr`;
   * iki katalogda aynı anahtarlar, İngilizce değerler boş değil.
 Uygulama tarafı (çerçeve `?dil=` ile yüklenir, dil değişince yeniden yüklenir): jest
@@ -77,17 +78,19 @@ for (const s of senaryolar) {
   if (s.en !== null) ozel["./en.json"] = s.en;
   if (s.tr !== null) ozel["./tr.json"] = s.tr;
   if (s.ana) {
-    const belge = { documentElement: { lang: "__ozgun__" }, title: "", getElementById: () => ({}) };
+    const belge = { documentElement: { lang: "__ozgun__" }, baseURI: "http://sunucu/simulator/index.html", metin: s.anahtar };
     globalThis.document = belge;
+    globalThis.window = globalThis;
+    globalThis.__UNIT_FIELDS__ = false;
     Object.assign(ozel, {
-      react: { StrictMode: "StrictMode" },
-      "react/jsx-runtime": { jsx: () => null, jsxs: () => null },
-      "react-dom/client": { createRoot: () => ({ render: () => undefined }) },
-      "./App.tsx": { default: () => null },
-      "./index.css": {},
+      "./host": { channel: { connect: () => undefined }, storage: {} },
+      "./page-text": { translatePage: (sayfa, cevir) => { sayfa.metin = cevir(sayfa.metin); } },
+      "./scene": { scene: {} },
+      "./shims": { installShims: () => undefined },
+      "./unit-fields": { loadUnitFields: () => Promise.resolve() },
     });
-    yukle(path.join(DEMA, "src", "main.tsx"), ozel);
-    sonuc.push({ lang: belge.documentElement.lang, title: belge.title });
+    yukle(path.join(DEMA, "src", "bridge.ts"), ozel);
+    sonuc.push({ lang: belge.documentElement.lang, metin: belge.metin });
     continue;
   }
   const m = yukle(path.join(DEMA, "src", "i18n", "index.ts"), ozel);
@@ -97,11 +100,15 @@ process.stdout.write(JSON.stringify(sonuc));
 """
 
 
+#: Hocanın sayfasından sözlükte iki dili farklı olan bir metin.
+_HOCA = " · Düşey orta kesit"
+
+
 def _senaryo(
     arama: str = "",
     tarayici: str = "tr-TR",
     bayrak: bool | None = None,
-    anahtar: str = "cizim.baslik",
+    anahtar: str = "live.title",
     en: dict | None = None,
     tr: dict | None = None,
     p: dict | None = None,
@@ -152,7 +159,7 @@ def test_bayrak_kaynakta_ANA_DEGERLE_ayni():
 
 @ts_gerekli
 def test_bayrak_KAPALI_her_durumda_turkce(tmp_path):
-    tr = _katalog("tr")["cizim"]["baslik"]
+    tr = _katalog("tr")["live"]["title"]
     # I18NI-A3.8: kapalı dal AÇIKÇA (`bayrak=False`) — depo bayrağı açıkken de bu kural sınanır
     sonuc = _kos(
         tmp_path,
@@ -167,7 +174,7 @@ def test_bayrak_KAPALI_her_durumda_turkce(tmp_path):
 
 @ts_gerekli
 def test_bayrak_ACIK_parametre_sonra_tarayici_dili(tmp_path):
-    tr, en = _katalog("tr")["cizim"]["baslik"], _katalog("en")["cizim"]["baslik"]
+    tr, en = _katalog("tr")["live"]["title"], _katalog("en")["live"]["title"]
     sonuc = _kos(
         tmp_path,
         [
@@ -184,7 +191,7 @@ def test_bayrak_ACIK_parametre_sonra_tarayici_dili(tmp_path):
 
 @ts_gerekli
 def test_eksik_ingilizce_TURKCEYE_duser_yer_tutucu_dolar(tmp_path):
-    tr = _katalog("tr")["cizim"]["baslik"]
+    tr = _katalog("tr")["live"]["title"]
     sonuc = _kos(
         tmp_path,
         [
@@ -197,34 +204,35 @@ def test_eksik_ingilizce_TURKCEYE_duser_yer_tutucu_dolar(tmp_path):
 
 
 @ts_gerekli
-def test_main_html_langi_SAYFA_DILINE_esitler_sekme_basligi_katalogdan(tmp_path):
+def test_giris_html_langi_SAYFA_DILINE_esitler_hocanin_metni_sozlukten(tmp_path):
     """Y162 (S-I18N.10, sahip 2026-10-20): `<html lang>` SAYFA DİLİNİ taşır — CSS `uppercase` dile göre büyütür; Türkçe sayfada `tr`
     olmalı ki "Kare sinyali" → "KARE SİNYALİ", "Deri" → "DERİ" olsun (göç öncesi `lang="en"` "KARE SINYALI" / "DERI" yazıyordu).
     Bu test I18N-0'daki "lang'a dokunmaz" kilidinin BİLEREK ters çevrilmiş hâlidir (yayın hazırlığı, YH A1)."""
     sonuc = _kos(
         tmp_path,
         [
-            _senaryo(arama="?dil=en", tarayici="en-US", bayrak=False, ana=True),
-            _senaryo(arama="?dil=en", tarayici="tr-TR", bayrak=True, ana=True),
-            _senaryo(arama="?dil=tr", tarayici="en-US", bayrak=True, ana=True),
-            _senaryo(arama="", tarayici="de-DE", bayrak=True, ana=True),
-            _senaryo(arama="", tarayici="tr-TR", bayrak=True, ana=True),
+            _senaryo(arama="?dil=en", tarayici="en-US", bayrak=False, ana=True, anahtar=_HOCA),
+            _senaryo(arama="?dil=en", tarayici="tr-TR", bayrak=True, ana=True, anahtar=_HOCA),
+            _senaryo(arama="?dil=tr", tarayici="en-US", bayrak=True, ana=True, anahtar=_HOCA),
+            _senaryo(arama="", tarayici="de-DE", bayrak=True, ana=True, anahtar=_HOCA),
+            _senaryo(arama="", tarayici="tr-TR", bayrak=True, ana=True, anahtar=_HOCA),
         ],
     )
-    tr, en = _katalog("tr")["baslik"]["belge"], _katalog("en")["baslik"]["belge"]
+    tr, en = _HOCA, json.loads((I18N / "upstream.json").read_text(encoding="utf-8"))["texts"][_HOCA]["en"]
+    assert tr != en
     assert sonuc == [
-        {"lang": "tr", "title": tr},
-        {"lang": "en", "title": en},
-        {"lang": "tr", "title": tr},
-        {"lang": "en", "title": en},
-        {"lang": "tr", "title": tr},
+        {"lang": "tr", "metin": tr},
+        {"lang": "en", "metin": en},
+        {"lang": "tr", "metin": tr},
+        {"lang": "en", "metin": en},
+        {"lang": "tr", "metin": tr},
     ]
 
 
 def test_index_html_lang_VARSAYILAN_turkce():
     """Y162: betik koşmadan önceki (ve betiksiz) varsayılan dil Türkçe — sayfanın kendi başlığı Türkçe, ürünün varsayılan dili Türkçe.
-    Betik yüklenince `main.tsx` sayfa diline (`?dil=` / tarayıcı dili; bayrak kapalıyken tr) eşitler."""
-    bas = (DEMA / "index.html").read_text(encoding="utf-8")
+    Betik yüklenince `bridge.ts` sayfa diline (`?dil=` / tarayıcı dili; bayrak kapalıyken tr) eşitler."""
+    bas = (DEMA / "upstream" / "web" / "index.html").read_text(encoding="utf-8")
     assert '<html lang="tr">' in bas, (
         "DEMA index.html <html lang> Türkçe değil — Türkçe büyük İ (SİNYALİ / DERİ) bozulur"
     )

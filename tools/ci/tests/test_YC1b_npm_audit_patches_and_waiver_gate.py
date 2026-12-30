@@ -224,7 +224,11 @@ def test_KRITIK_apps_web_kilidinde_tar_ve_vercel_node_YOK():
 
 @pytest.mark.parametrize(
     ("kilit_yolu", "aranan"),
-    [(UI_KILIT, {"semver"}), (WEB_KILIT, {"semver", "vite"}), (DEMA_KILIT, {"semver", "vite"})],
+    [
+        (UI_KILIT, {"semver"}),
+        (WEB_KILIT, {"semver", "vite"}),
+        (DEMA_KILIT, {"vite"}),
+    ],  # Y812: DEMA'dan React eklentisi (babel → semver) çıktı
 )
 def test_KRITIK_uc_kilitte_semver_ve_vite_YAMALI(kilit_yolu, aranan):
     kilit = _oku(kilit_yolu)

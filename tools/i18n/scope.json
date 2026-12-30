@@ -432,8 +432,8 @@
    "kritik": false,
    "aciklama": "DEMA simülatörü",
    "durum": "tamam",
-   "metin": 82,
-   "dosyaSayisi": 5
+   "metin": 9,
+   "dosyaSayisi": 20
   }
  ],
  "dosyalar": {
@@ -4523,9 +4523,31 @@
      "turler": [
       "oznitelik?"
      ]
+    },
+    {
+     "metin": "?yerel=1",
+     "gerekce": "Y812 sayfa adresinin sorgusu: tanımlayıcı",
+     "turler": [
+      "sablon-parcasi"
+     ]
     }
    ],
-   "birlesikIstisna": [],
+   "birlesikIstisna": [
+    {
+     "once": "DEMA Terapi Simülatörü",
+     "sonra": [
+      "dema.baslik"
+     ],
+     "gerekce": "TR DEĞİŞTİ: sekmenin içi PEMF / DEMA Studio oldu, sayfanın adı ürün adıdır (Y812; 2.4.5 #S-1)"
+    },
+    {
+     "once": "Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez.",
+     "sonra": [
+      "dema.egitimEtiketi"
+     ],
+     "gerekce": "TR DEĞİŞTİ: A-37 etiketi yerine Y812 cümlesi (hesaplanmış değer, cihaz ölçümü değil, seans ayarı önermez; 2.4.5 #S-9)"
+    }
+   ],
    "not": ""
   },
   "frontend/ui/src/screens/SensorMonitorScreen.tsx": {
@@ -9151,6 +9173,17 @@
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
   },
+  "frontend/ui/src/hooks/useStudioBridge.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.*)"
+  },
   "frontend/ui/src/hooks/useKeyboard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9466,6 +9499,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "SHP-23 veteriner bölümleri — metin yalnız t(ogreticiVeteriner.*)"
+  },
+  "frontend/ui/src/tutorial/sections/simulation.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, bütün kullanıcı metni katalogdan (dema.ogretici.*)"
   },
   "frontend/ui/src/tutorial/device.ts": {
    "yuzey": "arayuz",
@@ -9840,6 +9884,36 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "GA (istem 53): yeni dosya — bütün kullanıcı metni katalogdan (kontrol.alanHaritasi.*)"
+  },
+  "frontend/ui/src/services/studioFiles.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, kullanıcı metni yok"
+  },
+  "frontend/ui/src/services/studioBridge.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "pemf-dema-studio",
+     "gerekce": "adı boş gelen dosyanın kayıt adı: ürün adı",
+     "turler": [
+      "sablon-parcasi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": "Y812 (2.4.5): yeni dosya, kullanıcı metni yok"
   },
   "frontend/ui/src/services/downloadSource.ts": {
    "yuzey": "arayuz",
@@ -11119,6 +11193,20 @@
      "gerekce": "günlük / döngü hata etiketi — geliştirici içindir, Türkçe kalır",
      "turler": [
       "cagri"
+     ]
+    },
+    {
+     "metin": "default-src 'none'; script-src {{k}} blob:; style-src {{k2}} 'unsafe-inline'; img-src {{k3}} blob: data:; font-src {{k4}} data:; connect-src {{deger5}}; worker-src blob:; frame-ancestors {{deger6}}; base-uri 'none'; form-action 'none'",
+     "gerekce": "Y812 simülasyon sayfası CSP üst bilgisi değeri: protokol",
+     "turler": [
+      "sabit"
+     ]
+    },
+    {
+     "metin": "{{politika}}; sandbox allow-scripts allow-forms",
+     "gerekce": "Y812 simülasyon sayfası CSP `sandbox` yönergesi: protokol",
+     "turler": [
+      "donus"
      ]
     }
    ],
@@ -22579,463 +22667,118 @@
    ],
    "not": ""
   },
-  "frontend/dema-simulator/index.html": {
+  "frontend/dema-simulator/src/bridge.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
    "durum": "tamam",
-   "metin": 1,
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/channel.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/dom.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/downloads.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/elmer-panel.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/elmer.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 2,
    "kritik": false,
    "muaf": [
     {
-     "metin": "DEMA Simülatörü — tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez",
-     "gerekce": "statik `<title>` (SEO / JS'ten önce) — çalışma anında `baslik.belge` ile ÜZERİNE YAZILIR (src/main.tsx); TR bayt bayt aynı",
+     "metin": "{{deger1}} GB",
+     "gerekce": "birim — sayı + ölçü birimi, çevrilmez",
      "turler": [
-      "html-metin"
+      "donus"
+     ]
+    },
+    {
+     "metin": "{{deger1}} MB",
+     "gerekce": "birim — sayı + ölçü birimi, çevrilmez",
+     "turler": [
+      "donus"
      ]
     }
    ],
    "birlesikIstisna": [],
    "not": ""
   },
-  "frontend/dema-simulator/src/App.tsx": {
+  "frontend/dema-simulator/src/field-panel.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,
    "durum": "tamam",
-   "metin": 81,
+   "metin": 0,
    "kritik": false,
-   "muaf": [
-    {
-     "metin": "(max-width: 1099px)",
-     "gerekce": "CSS ortam sorgusu — metin değil",
-     "turler": [
-      "cagri"
-     ]
-    },
-    {
-     "metin": "(prefers-reduced-motion: reduce)",
-     "gerekce": "CSS ortam sorgusu — metin değil",
-     "turler": [
-      "cagri"
-     ]
-    }
-   ],
-   "birlesikIstisna": [
-    {
-     "once": "Kare",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Gevşeme",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Uyku Düzeni, Stres Azaltma",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Dolaşım",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Kan Akışı, Doku İyileşmesi",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Enerji",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Metabolizma, Hücre Aktivasyonu",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Ağrı Yönetimi",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Akut Ağrı, Sinir Modülasyonu",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Yüzeysel",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Deri ve Yüzey Dokular",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Derin Etki",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Kemik, Eklem ve Derin Kas",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "DEMA Terapi Simülatörü",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Tanıtım/eğitim amaçlıdır, cihaz davranışını temsil etmez.",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Terapi Parametreleri",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "1 Hz",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "75 Hz",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "150 Hz",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Yoğunluk (mT)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "1 mT",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "3 mT",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "5 mT",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Dalga Formu",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Sinüs",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Testere dişi",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Seçili Mod: ",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Seçili Mod:",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Süre",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": " dk",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "dk",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Potansiyel Biyolojik Etkiler",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "inset({{tissueTop}}px 0 0 0)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "inset({{deger1}}px 0 0 0)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "translate({{deger1}}, {{deger2}})",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": " Sinyali",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Sinyali",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "path(\"{{path}}\")",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Sinyal İzleme",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "bg-emerald-500 animate-pulse",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Modu",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": " Modu",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "0 10px 15px -3px rgba(59, 130, 246, 0.3)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "0 20px 25px -5px rgba(59, 130, 246, {{deger1}})",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "DOKU KESİTİ",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Kas/Doku",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "İndüklenen E-Alan (Girdap Akımları)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "E-Alan",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Yoğun Alan Dağılımı",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Yoğun Alan",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Dielektrik Çıkış",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "ETKİ DERİNLİĞİ:",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "ETKİ DERİNLİĞİ: ",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "0 4px 6px -1px rgba(59, 130, 246, 0.2)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "0 10px 15px -3px rgba(29, 78, 216, 0.3)",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "Yüzeysel Etki",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "1-2 mT: Yüzeysel",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "3-5 mT: Derin",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    },
-    {
-     "once": "* Görselleştirme ve etkiler eğitim amaçlıdır.",
-     "sonra": [
-      "cizim.baslik"
-     ],
-     "neden": "TR DEĞİŞTİ — onaylı yeni tasarım (Y786, s. 62 / 150): sayfa tek çizim + ayarlar panelidir; dalga formu, süre, sinyal izleme ve biyolojik etki kartları kalktı"
-    }
-   ],
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/field-source.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/host.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
    "not": ""
   },
   "frontend/dema-simulator/src/i18n/flag.ts": {
@@ -23060,7 +22803,155 @@
    "birlesikIstisna": [],
    "not": "I18N altyapısı — kullanıcı metni katalogda; buradaki dizgiler geliştirici iletisi / dil kodu (KATI kipte test hatası)"
   },
-  "frontend/dema-simulator/src/main.tsx": {
+  "frontend/dema-simulator/src/live-panel.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "{{deger1}} Hz",
+     "gerekce": "birim — sayı + ölçü birimi, çevrilmez",
+     "turler": [
+      "dizi"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/live.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/page-text.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "input:not([type]), input[type=\"text\"]",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/panels.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/phone.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/scene.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/shims.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 4,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "Studio: {{path}}",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "hata"
+     ]
+    },
+    {
+     "metin": "import {{deger1}};",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "sablon"
+     ]
+    },
+    {
+     "metin": "const early = [], keep = ({ data }) => early.push(data); addEventListener(\"message\", keep); import({{prelude}}).then(() => import({{worker}})).then(() => { removeEventListener(\"message\", keep); for (const data of early) dispatchEvent(new MessageEvent(\"message\", { data })); }).catch((error) => setTimeout(() => { throw error; }));",
+     "gerekce": "işçiyi başlatan betiğin gövdesi (program metni) — ekrana yazılmaz",
+     "turler": [
+      "donus"
+     ]
+    },
+    {
+     "metin": "Worker",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "Image",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "cagri"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/unit-fields.ts": {
+   "yuzey": "dema",
+   "grup": "dema-13",
+   "sira": 13,
+   "durum": "tamam",
+   "metin": 1,
+   "kritik": false,
+   "muaf": [
+    {
+     "metin": "unit-fields.bin: {{status}}",
+     "gerekce": "geliştirici iletisi / CSS seçici / betik — ekrana yazılmaz",
+     "turler": [
+      "hata"
+     ]
+    }
+   ],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/dema-simulator/src/worker-prelude.ts": {
    "yuzey": "dema",
    "grup": "dema-13",
    "sira": 13,

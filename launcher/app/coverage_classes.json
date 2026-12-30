@@ -4,7 +4,7 @@
  "s_sayisi": 71,
  "ozet": {
   "K": {
-   "islev": 77,
+   "islev": 78,
    "eksik_satir": 0
   },
   "S": {
@@ -608,6 +608,11 @@
   "indirme_olayi_karari": {
    "sinif": "K",
    "eksik": 0
+  },
+  "open_external_link": {
+   "sinif": "K",
+   "eksik": 0,
+   "neden": "2.4.5 #S-3 (Y812): pencereden istenen dış bağlantının kararı; tarayıcı açma kapanışla verilir, `external_link_opens_in_browser_and_nothing_else_does` ile testli."
   },
   "indirme_adresi_denetle": {
    "sinif": "K",

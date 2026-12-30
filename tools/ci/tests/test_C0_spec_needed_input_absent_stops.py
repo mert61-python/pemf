@@ -113,10 +113,10 @@ def test_KRITIK_URETILEN_girdi_VARSA_uyari_YOK_ve_tablodaki_hedefe_gomulur(tmp_p
         (kok / rel / "index.html").write_text("<html></html>", encoding="utf-8")
     dema = kok / "frontend" / "dema-simulator" / "dist"
     dema.mkdir(parents=True)
-    from tools.build.dema_claim_check import ZORUNLU_ETIKET
+    from tools.build.dema_claim_check import ZORUNLU_ETIKET, ZORUNLU_ETIKET_EN
 
     (dema / "index.html").write_text(
-        f"<title>DEMA Simülatörü — tanıtım/eğitim amaçlıdır, {ZORUNLU_ETIKET}</title>", encoding="utf-8"
+        f"<title>PEMF / DEMA Studio</title><p>{ZORUNLU_ETIKET}</p><p>{ZORUNLU_ETIKET_EN}</p>", encoding="utf-8"
     )
     p, datas = _kos(kok, tmp_path)
     assert p.returncode == 0, (p.stdout + p.stderr)[-1500:]

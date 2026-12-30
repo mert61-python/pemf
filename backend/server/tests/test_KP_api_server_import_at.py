@@ -178,12 +178,12 @@ def test_KRITIK_simulator_ESKI_paket_adindan_da_sunulur(tmp_path):
     (tmp_path / "dema-simulator" / "dist").mkdir(parents=True)  # index.html yok
     app = _App()
     _kos(a, _SIM, 3, app=app, packaged_resource_path=lambda *p: tmp_path.joinpath(*p))
-    assert app.cagri == [("mount", "/simulator", "OnbellekPolitikaliStatik", str(eski), "simulator")]
+    assert app.cagri == [("mount", "/simulator", "YalitilmisStatik", str(eski), "simulator")]
 
 
 def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_path, caplog):
-    """Paketlenmiş simülatör `dist` varsa "/simulator"a, `frontend/dist/index.html` varsa "/"ye `OnbellekPolitikaliStatik` ile mount
-    (arayüz kökü onun alt sınıfı `UygulamaKoku` ile); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
+    """Paketlenmiş simülatör `dist` varsa "/simulator"a, `frontend/dist/index.html` varsa "/"ye önbellek politikasıyla mount
+    (`OnbellekPolitikaliStatik`in alt sınıflarıyla: simülatör `YalitilmisStatik` (Y812), arayüz kökü `UygulamaKoku`); `frontend/dist`te index.html yok ama `frontend_temp`te varsa o; hiç arayüz yoksa mount YOK ve
     "Frontend derlemesi bulunamadı!" uyarısı."""
     from pemf_backend.api import api_server as a
 
@@ -197,6 +197,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
         return tmp_path.joinpath(*p)
 
     assert issubclass(a.UygulamaKoku, a.OnbellekPolitikaliStatik), "arayüz kökü önbellek politikasını yitirdi"
+    assert issubclass(a.YalitilmisStatik, a.OnbellekPolitikaliStatik), "simülatör kökü önbellek politikasını yitirdi"
     app = _App()
     # C0 (istem 91): paket içi yerler tek tablodan (`common/package_paths`) — değerler bugünküyle AYNI kalmalı
     assert (a._DEMA_DIST, a._FRONTEND_DIST) == ("dema-simulator/dist", "frontend/dist")
@@ -206,7 +207,7 @@ def test_ITHAL_ANI_paketli_SIMULATOR_ve_ARAYUZ_onbellek_politikasiyla_mount(tmp_
         (
             "mount",
             "/simulator",
-            "OnbellekPolitikaliStatik",
+            "YalitilmisStatik",
             str(tmp_path / "dema-simulator/dist"),
             "simulator",
         ),

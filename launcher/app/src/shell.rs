@@ -123,6 +123,13 @@ fn open_app_window(app: &tauri::AppHandle, port: u16) {
         .maximized(true)
         // LN L9 · D2.E01 (WebView2 kolu) · İG-6.20: indirmeler AÇIK kararla (bkz. `indirme_karari`).
         .on_download(|_webview, olay| indirme_olayi(olay, PENCERE_PORTU.load(Ordering::Acquire)))
+        // 2.4.5 #S-3: dinlenmeyen yeni pencere isteği sessizce yutulur → dış bağlantı tarayıcıda (karar `open_external_link`te).
+        .on_new_window(|url, _features| {
+            open_external_link(&url, PENCERE_PORTU.load(Ordering::Acquire), |u| {
+                let _ = backend::open_browser(u);
+            });
+            tauri::webview::NewWindowResponse::Deny
+        })
         // YS3 d · B12: yükleme bitince backend yanıtsızsa (hata sayfası, kendini yenilemez) sınırlı yeniden deneme — karar
         // `pencere_yuklemesini_dogrula`da (main.rs, testli); burada yalnız Tauri olayı + iş parçacığı + gerçek yoklama / yönlendirme.
         .on_page_load(|w, yuk| {
