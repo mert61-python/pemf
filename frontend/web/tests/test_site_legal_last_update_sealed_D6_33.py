@@ -8,6 +8,7 @@ onayının süreye bağlılığı — `git show bc4469fb -- apps/web/src/pages/L
 2026-10-22 `52a71d68` yalnız İNGİLİZCE çeviriyi düzeltti (bağlayıcı metin Türkçedir). → Bağlayıcı metnin son değişikliği 10 Ekim 2026.
 2026-12-24 INC-D-64 (sahip onayı Y700): KVKK metninde yalnız menü yolu düzeltildi → son değişiklik 24 Aralık 2026.
 2026-12-27 WS1 (sahip kararı Y767 madde 5): çerez politikasından YALNIZ analitik çerez cümlesi çıktı (sitede analitik çerez yok) → 27 Aralık 2026.
+2026-12-30 WS2 (sahip kararı Y771): KVKK metninde adların saklama cümlesi tek cümleye indi → 30 Aralık 2026.
 
 ÖLÇÜT (git geçmişine BAĞIMLI DEĞİL — CI `actions/checkout` fetch-depth=1, orkestratör notu C2b): yayınlanan TR yasal içeriğin ÖZETİ (SHA-256:
 `legal.json` TR — sayfa kabuğu hariç · yasal belge başlıkları · COMPANY satıcı kimliği) bu dosyadaki MÜHÜRLE eşit olmalı ve ekrandaki tarih mührün
@@ -33,12 +34,12 @@ KOK = kok()
 from pemf_testkit import cross as capraz  # noqa: E402
 
 MUHUR = {
-    "ozet": "5fa04b94173c16f01e7a0a12c876a7d6b8b834c10e9e9e24a7b6e0b0592dbdcf",
-    "tarih_tr": "27 Aralık 2026",
-    "tarih_en": "December 27, 2026",
-    "tarih_iso": "2026-12-27",
-    #: Bağlayıcı TR metni son değiştiren commit (analitik çerez cümlesi, WS1 · Y767) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
-    "kaynak_commit": "bebd07bf",
+    "ozet": "576d332687a542db06cdd7f5ca79e620fa65726550c1dee2107c9482e453676b",
+    "tarih_tr": "30 Aralık 2026",
+    "tarih_en": "December 30, 2026",
+    "tarih_iso": "2026-12-30",
+    #: Bağlayıcı TR metni son değiştiren commit (adların saklama cümlesi, WS2 · Y771) — geçmiş kolu bunu doğrular. Dal yeniden tabanlanırsa kimlik değişir → yenileyin.
+    "kaynak_commit": "ffda2fcc",
 }
 
 _WEB = KOK / "frontend" / "web"
