@@ -22,7 +22,7 @@ import { useEntitlement } from "@/context/EntitlementContext";
 import { type UserMode, useUserMode } from "@/context/UserModeContext";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTeardownGuard } from "@/hooks/useTeardownGuard";
+import { useSignOut } from "@/hooks/useSignOut";
 import { DemoButton } from "@/tutorial/DemoButton";
 import { installedModes } from "@/services/installedProfiles";
 import type { Design } from "@/theme/design";
@@ -45,13 +45,12 @@ export function WelcomeScreen() {
   const s = useDesignStyles(createStyles);
   const d = useDesign();
   const { setUserMode } = useUserMode();
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const { dogrulanamadi, dogrulamaNedeni } = useEntitlement();
   // INC-D-14 (UX-070): "İnternet yok" YALNIZ ağ hatasında — yetki reddi / çevrimdışı devralınan oturumda internet VAR olabilir.
   const offline = dogrulanamadi && dogrulamaNedeni === "ag";
   const { width, height } = useResponsive();
   const insets = useSafeAreaInsets();
-  const guardTeardown = useTeardownGuard();
   // Yüzen ACİL DURDUR çubuğu görünürken son satır altında kalmasın.
   const [stopHeight, setStopHeight] = useState(0);
   const inRow = !d.phone && width >= CARDS_IN_ROW_MIN;
@@ -67,8 +66,8 @@ export function WelcomeScreen() {
   const shown = profiles.filter((p) => !installed || installed.has(p.mode));
 
   // HASTA GÜVENLİĞİ: bu ekrana seans sürerken de gelinebilir. Çıkış, geriye kalan tek yolu (yeniden profil seçip Seans'a dönmek) da kapatır →
-  // önce onay + durdurma.
-  const signOut = async () => { if (await guardTeardown(t("kabuk.cikis.eylemAdi"))) logout(); };
+  // önce onay + durdurma; boştayken de sorar (`useSignOut`).
+  const signOut = useSignOut();
 
   return (
     <View style={s.root}>

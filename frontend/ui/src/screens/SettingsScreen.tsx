@@ -33,6 +33,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { BackupPassphraseDialog, type ParolaKipi } from "@/components/domain/BackupPassphraseDialog";
 import { useLiveData } from "@/context/LiveDataContext";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
+import { useSignOut } from "@/hooks/useSignOut";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 // Denetim 2026-08-28 #02: bulut kayit durumunun operatore gorunen karsiligi.
 // Saf fonksiyonlar AYRI modulde: testleri tum ekran bagimlilik grafigini yuklemeden kosar.
@@ -122,7 +123,7 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // "Ayarlar kaydedildi" mesajını 3sn sonra silen zamanlayıcı — unmount'ta temizlenmesi için ref'te.
   const saveStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (saveStatusTimerRef.current) clearTimeout(saveStatusTimerRef.current); }, []);
-  const { session, logout, hesaplar } = useAuth();
+  const { session, hesaplar } = useAuth();
   const prof = session?.profile || {};
   const { showToast } = useToast();
 
@@ -677,20 +678,13 @@ export function SettingsScreen({ baslangicBolumu }: { baslangicBolumu?: AyarBolu
   // DA-52: uzun listenin altından açılan bölüm sayfanın başından görünür.
   const scrollTo = useScrollTo();
   const sectionRef = useRef<View>(null);
-  // INC-A-22 (UX-109 Ayarlar kolu — A:G5b-1a K14): ev sahibinde "Çıkış yap" Ayarlar'ın SONUNDA. Kabuktaki çıkışla (`AppShell.handleLogout`)
-  // AYNI korumalı yol: seans sürerken söküm kapısı; boştayken onay; birden çok açık hesapta "Tümünden çık" (CH1 · Y151).
+  // INC-A-22 (UX-109 Ayarlar kolu — A:G5b-1a K14): ev sahibinde "Çıkış yap" Ayarlar'ın SONUNDA. Kabuktaki çıkışla
+  // AYNI korumalı yol (`useSignOut`); birden çok açık hesapta "Tüm hesaplardan çık" (CH1 · Y151).
   const evSahibi = profilKipi === "pet_owner";
   // Açık hesap listesi yoksa tek hesap sayılır ("Tümünden çık" yalnız birden çok hesapta).
   const hesapSayisi = hesaplar?.length ?? 1;
   const cikisEtiketi = hesapSayisi > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket");
-  const cikisYap = async () => {
-    const ok = await guardTeardown(t("kabuk.cikis.eylemAdi"), {
-      confirmWhenIdle: hesapSayisi > 1
-        ? { title: t("kabuk.cikis.tumHesaplar"), body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi }), confirmLabel: t("kabuk.cikis.tumunden") }
-        : { title: t("kabuk.cikis.baslik"), body: t("kabuk.cikis.govde"), confirmLabel: t("kabuk.cikis.etiket") },
-    });
-    if (ok) await logout();
-  };
+  const cikisYap = useSignOut();
   // INC-E-34 (2) (Y679, E-G5b-5 PUI-2 / X-2): B'nin Kabin kalibrasyonu kartı (Servis penceresinin TEK girişi) yalnız araştırma AI Pro'sunda
   // (petri / fantom hedefi — AiProPanel `arastirmaKipi && (petri || fantom)`). Veterinerde (yalnız kedi) kart yok → "Kabin servisi" satırı
   // çıkmaz yol tarif ediyordu; satır yalnız kartın VAR olduğu profilde. Koşul profil ↔ model TEK KAYNAĞINDAN (`aiProProfiles`) türetilir.
