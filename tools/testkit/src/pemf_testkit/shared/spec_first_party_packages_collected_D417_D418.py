@@ -32,6 +32,7 @@ BIRINCI_TARAF = (
     "pemf_backend.network",
     "pemf_backend.modules",
     "pemf_backend.common",
+    "pemf_backend.simulation",
     "pemf_ai",
 )
 _SURUCU = r'''

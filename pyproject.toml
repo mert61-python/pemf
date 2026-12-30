@@ -70,6 +70,7 @@ packages = [
     "pemf_backend.network",
     "pemf_backend.modules",
     "pemf_backend.common",
+    "pemf_backend.simulation",
     "tools",
     "tools.build",
     "tools.ci",

@@ -469,9 +469,9 @@ print(f"Toplam: {len(binaries)} binary, {len(datas)} data")
 
 # --- Hidden imports: SADECE headless paketler (GUI paketleri toplanmaz) ---
 hidden = []
-_BIRINCI_TARAF_PAKETLER = ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", _ps.KORUMALI_PAKET)
+_BIRINCI_TARAF_PAKETLER = ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", "pemf_backend.simulation", _ps.KORUMALI_PAKET)
 _PICKLE_ZORUNLU_UCUNCU_TARAF = ('sklearn',)
-for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common",
+for pkg in ('pemf_backend', "pemf_backend.api", "pemf_backend.ai", "pemf_backend.cabin", "pemf_backend.field", "pemf_backend.device", "pemf_backend.session", "pemf_backend.security", "pemf_backend.database", "pemf_backend.maintenance", "pemf_backend.reports", "pemf_backend.update", "pemf_backend.network", "pemf_backend.modules", "pemf_backend.common", "pemf_backend.simulation",
             _ps.KORUMALI_PAKET, 'cryptography', 'numpy',
             # sklearn: pickled preprocessor/scaler nesneleri unpickle'da sklearn.impute /
             # sklearn.compose / sklearn.pipeline gibi alt modülleri ister; statik import'ta

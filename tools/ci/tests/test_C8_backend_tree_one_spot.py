@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""C8 (istem 91 · Y547 / Y770) — sunucu kodu `backend/server/src/pemf_backend/<14 klasör>`; kök `config/` · `bin/` · `moduller/` → `backend/server/`.
+"""C8 (istem 91 · Y547 / Y770) — sunucu kodu `backend/server/src/pemf_backend/<15 klasör>`; kök `config/` · `bin/` · `moduller/` → `backend/server/`.
 
 Eski ADLARIN çalışan kodda kalmaması `test_moved_dir_not_in_live_code.py`'de; `resource_path` çevirisi `test_KP3_be_helper_paths.py`'de.
 Buradakiler taşımadan sonra SESSİZCE bozulabilenler:
@@ -31,7 +31,7 @@ SUNUCU = KOK / "backend" / "server"
 PAKET = SUNUCU / "src" / "pemf_backend"
 KLASORLER = {
     "api", "ai", "cabin", "field", "device", "session", "security",
-    "database", "maintenance", "reports", "update", "network", "modules", "common",
+    "database", "maintenance", "reports", "update", "network", "modules", "common", "simulation",
 }  # fmt: skip
 KOK_MODULLER = {"__init__", "backend_service", "headless_core", "event_bus", "config", "recovery", "support_cli"}
 
