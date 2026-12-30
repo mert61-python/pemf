@@ -17,7 +17,7 @@
       "en6": "Şifre en az 8 karakter olmalı.",
       "eslesmiyor": "Şifreler eşleşmiyor.",
       "kurallar": "Şifre en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermeli.",
-      "sureDolmus": "Bağlantı süresi dolmuş. E-postanızdaki sıfırlama linkine tekrar tıklayın.",
+      "sureDolmus": "Bağlantının süresi dolmuş ya da daha önce kullanılmış. Uygulamada «Şifremi unuttum»a basıp yeni bağlantı isteyin.",
       "zayif": "Şifre çok zayıf, daha güçlü bir şifre seçin."
     },
     "sayfaBasligi": "PEMF Vet — Yeni Şifre Belirle",

@@ -41,6 +41,7 @@ function sayfaKur(baslangicOturumu: Oturum, updateUserHatasi: string | null = nu
   const d = { oturum: baslangicOturumu };
   const yay = (olay: string, o: Oturum) => dinleyiciler.forEach((f) => f(olay, o));
   const auth = {
+    initialize: jest.fn(async () => ({ error: null })),
     onAuthStateChange: jest.fn((f: Dinleyici) => {
       dinleyiciler.push(f);
       return { data: { subscription: { unsubscribe: () => undefined } } };
@@ -151,6 +152,8 @@ it("karşıt: kurtarmada updateUser hatası → çevrilmiş ileti, form kalır, 
 
 it("karşıt: şifre kuralı / eşleşme denetimi kurtarma denetiminden ÖNCE ve aynı kalır", async () => {
   const s = sayfaKur(null);
+  await bekle();
+  s.auth.getSession.mockClear(); // açılıştaki denetim (#46)
   expect(await gonder("kisa")).toBe(trKaynak.reset.hata.kurallar);
   (document.getElementById("pw") as HTMLInputElement).value = SIFRE;
   (document.getElementById("pw2") as HTMLInputElement).value = SIFRE + "x";
