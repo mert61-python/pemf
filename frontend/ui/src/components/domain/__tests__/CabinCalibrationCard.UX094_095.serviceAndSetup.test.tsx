@@ -136,7 +136,9 @@ it("KRİTİK kurulum: kabin hiç kurulmamışsa günlük kartta TEK düğme 'Kab
   expect(e.getByTestId("kabin-kurulum-adim-alan")).toBeTruthy();
   expect(e.queryByTestId("kabin-kurulum-ileri")).toBeNull();
   const okuma = mockGet.mock.calls.length;
+  const saat = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 500); // «İleri»nin çift basış süresi geçti (2.4.5)
   await act(async () => { fireEvent.press(e.getByTestId("kabin-kurulum-bitir")); });
+  saat.mockRestore();
   expect(e.queryByTestId("kabin-kurulum")).toBeNull();
   expect(mockGet.mock.calls.length).toBeGreaterThan(okuma);
   expect(e.queryByTestId("kabin-kurulum-gerekli")).toBeNull();

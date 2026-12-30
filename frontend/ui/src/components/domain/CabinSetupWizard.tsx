@@ -7,7 +7,7 @@
  * bu bileşen yalnız adım kabuğu: neredeyim (✓ biten · ● şimdiki), adım başlığı / açıklaması / durumu, gezinme. Bir adım İleri'yi KİLİTLEMEZ
  * (ör. alan kalibrasyonu zip'i sonra da yüklenebilir) — eksik olan adımın DURUM satırında söylenir; kabin hazır değilse kart yine söyler.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { StepBar } from "@/components/ui/StepBar";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { withinTapGuard } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 
@@ -38,6 +39,8 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
   const { t } = useTranslation();
   const s = useDesignStyles(createStyles);
   const [i, setI] = useState(0);
+  /** Son adıma geçiren «İleri»nin yerine «Bitir» gelir → çift basışın ikincisi son adım okunmadan pencereyi kapatmasın (2.4.5). */
+  const ilerlendi = useRef(-Infinity);
   // INC-B-23 (Y660): sürüş başlarsa web'de kabuğun ACİL DURDUR'u pencerenin üstünde, telefon uygulamasında pencere kapanır — bkz. CabinService
   const acik = usePencereSurusKorumasi(visible, onKapat);
   // her açılışta baştan (yarım kalan kurulum yeniden açılınca adımlar sırayla gezilir; yapılanın durumu adımda görünür)
@@ -69,7 +72,7 @@ export function CabinSetupWizard({ visible, adimlar, onKapat }: {
           <Button
             key={sinir}
             label={son ? t("ai.kalibrasyon.kurulum.bitir") : t("ai.kalibrasyon.kurulum.ileri")}
-            onPress={son ? onKapat : () => setI(sinir + 1)}
+            onPress={son ? () => { if (!withinTapGuard(ilerlendi.current)) onKapat(); } : () => { ilerlendi.current = Date.now(); setI(sinir + 1); }}
             testID={son ? "kabin-kurulum-bitir" : "kabin-kurulum-ileri"}
           />
         </View>

@@ -16,6 +16,10 @@ const ADIMLAR: KurulumAdimi[] = [
   { anahtar: "c", baslik: "Üç", aciklama: "üçüncü" },
 ];
 
+let saat = 1_000_000;
+beforeEach(() => { saat = 1_000_000; jest.spyOn(Date, "now").mockImplementation(() => saat); });
+afterEach(() => jest.restoreAllMocks());
+
 const adimDurumlari = (u: ReturnType<typeof render>) =>
   ADIMLAR.map((_, i) => ["done", "now", "next"].find((d) => u.queryByTestId(`kabin-kurulum-adimlar-${i + 1}-${d}`)));
 
@@ -33,11 +37,32 @@ it("adım gezintisi: ilerleme işaretleri, durum renkleri, Geri / İleri / Bitir
   fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
   expect(u.queryByTestId("kabin-kurulum-durum")).toBeNull();
   expect(u.queryByTestId("kabin-kurulum-ileri")).toBeNull();
+  saat += 500;
   fireEvent.press(u.getByTestId("kabin-kurulum-bitir"));
   expect(kapat).toHaveBeenCalledTimes(1);
   u.rerender(<CabinSetupWizard visible={false} adimlar={ADIMLAR} onKapat={kapat} />);
   u.rerender(<CabinSetupWizard visible adimlar={ADIMLAR} onKapat={kapat} />);
   expect(u.queryByTestId("kabin-kurulum-adim-a")).not.toBeNull();
+});
+
+it("KRİTİK (2.4.5 çift basış): son adıma geçiren «İleri»nin ikinci basışı yerine gelen «Bitir»e gider → pencere kapanmaz; 0,5 sn sonra kapanır", () => {
+  const kapat = jest.fn();
+  const u = render(<CabinSetupWizard visible adimlar={ADIMLAR.slice(0, 2)} onKapat={kapat} />);
+  fireEvent.press(u.getByTestId("kabin-kurulum-ileri"));
+  saat += 200;
+  fireEvent.press(u.getByTestId("kabin-kurulum-bitir"));
+  expect(kapat).not.toHaveBeenCalled();
+  expect(u.getByTestId("kabin-kurulum-adim-b")).toBeTruthy();
+  saat += 400; // önceki basıştan 600 ms sonra
+  fireEvent.press(u.getByTestId("kabin-kurulum-bitir"));
+  expect(kapat).toHaveBeenCalledTimes(1);
+});
+
+it("KARŞIT: tek adımlı kurulumda «Bitir» beklemez", () => {
+  const kapat = jest.fn();
+  const u = render(<CabinSetupWizard visible adimlar={ADIMLAR.slice(0, 1)} onKapat={kapat} />);
+  fireEvent.press(u.getByTestId("kabin-kurulum-bitir"));
+  expect(kapat).toHaveBeenCalledTimes(1);
 });
 
 it("adım listesi kısalırsa son adıma sınırlanır; adım yoksa pencere çizilmez", () => {
