@@ -1,6 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { cloneElement, isValidElement, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react-native";
 import { Button, type ButtonProps } from "@/components/ui/Button";
 import { tintIcon } from "@/components/ui/tintIcon";
@@ -31,11 +31,13 @@ export interface NoticeProps {
   children?: ReactNode;
   /** Kullanıcının az önceki işine yanıtsa: Android ekran okuyucusu belirdiği an okur (`role="alert"` orada tek başına okutmaz). */
   live?: "polite" | "assertive";
+  /** ✕ ile kapanan şeridin yeri ölçülsün (`useHeldSpace`). */
+  onLayout?: (e: LayoutChangeEvent) => void;
   testID?: string;
 }
 
 /** Ekrandaki uyarı / bilgi şeridi (tasarım s. 5). Uyarı ve hata, belirdiği an ekran okuyucuya duyurulur. */
-export function Notice({ title, text, tone = "info", icon, action, children, live, testID }: NoticeProps) {
+export function Notice({ title, text, tone = "info", icon, action, children, live, onLayout, testID }: NoticeProps) {
   const s = useDesignStyles(createStyles);
   const c = TONES[tone];
   const urgent = tone === "warn" || tone === "danger";
@@ -44,6 +46,7 @@ export function Notice({ title, text, tone = "info", icon, action, children, liv
       style={[s.notice, { backgroundColor: c.background, borderColor: c.border }]}
       accessibilityRole={urgent ? "alert" : undefined}
       accessibilityLiveRegion={live}
+      onLayout={onLayout}
       testID={testID}
     >
       <View style={s.main}>

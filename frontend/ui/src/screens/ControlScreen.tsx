@@ -79,6 +79,7 @@ import { CabinSensorCard } from "@/components/domain/CabinSensorCard";
 import { NoticePermitCard } from "@/components/notice/NoticePermitCard";
 import { adVeSahip, sahipYazisi } from "@/utils/patientIdentity";
 import { cihazYok } from "@/utils/homeView";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
 import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cabinContent } from "@/utils/cabinContent";
 import { speciesLabel } from "@/utils/species";
@@ -952,6 +953,9 @@ export function ControlScreen() {
   // UX-001 · Y562 karar 5: ACİL DURDUR'dan sonra (mandal kurulu) gözlem notu penceresi AÇILMAZ — mandal seans kapanmadan ÖNCE de
   // SONRA da gelebilir (geç gelen veri); bekleyen not düşer, "Sıfırla" pencereyi geri getirmez. Her E-stop mandalı kurar (D1.81).
   const mandalAktif = snapshot.estopMandali?.aktif === true;
+  // ✕ ile kapatılan satırların yeri (gözlem notu · yüklenen kayıtlı ayar): altındaki düğmeler ve ACİL DURDUR yerinden oynamaz.
+  const noteSpace = useHeldSpace(isActive);
+  const loadedSpace = useHeldSpace(isActive);
   useEffect(() => {
     if (mandalAktif && obsSession) setObsSession(null);
   }, [mandalAktif, obsSession]);
@@ -1377,12 +1381,12 @@ export function ControlScreen() {
       )}
     >
       {yuklenen !== null && !isActive ? (
-        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" testID="kontrol-sablon-yuklendi"
+        <Notice tone={kipiFarkli.length > 0 ? "warn" : "info"} live="polite" onLayout={loadedSpace.measure} testID="kontrol-sablon-yuklendi"
           text={t("kontrol.sablon.yuklendi", { ad: yuklenen.ad, dugme: baslatDugmesi(yuklenen) })}
-          action={<CloseButton onPress={() => setYuklenen(null)} testID="kontrol-sablon-yuklendi-kapat" />}>
+          action={<CloseButton onPress={() => { loadedSpace.hold(); setYuklenen(null); }} testID="kontrol-sablon-yuklendi-kapat" />}>
           {kipiFarkli.length > 0 ? <Text style={styles.warnText}>{t("kontrol.sablon.kipFarkli", { liste: bobinListesi(kipiFarkli) })}</Text> : null}
         </Notice>
-      ) : null}
+      ) : loadedSpace.space}
       {/* UX-006 (Y684 a): üstte Frekans · Süre; duty / faz "Gelişmiş ▸" altında — katlıyken başlık DEĞERLERİ söyler (görünmeyen değerle
           sürüş olmaz). DUTY / FREKANS SINIRI EKLENMEZ (yalnız yerleşim). DA-10 (INC-A-44): sürüş kipi de bu katın altında. */}
       <View style={styles.wrap}>
@@ -1500,7 +1504,7 @@ export function ControlScreen() {
       {/* UX-001 (+087): gözlem notu satırı — güvenlik koşulları penceresiyle AYNI (durdurma turu yok · `useGozlemNotuGosterilebilir`: teyitsiz
           durdurmada, mandalda, enerjili bobinde, canlı seansta YOK). Atla = not sorulmaz (pencerenin "Atla"sıyla aynı). */}
       {obsSession !== null && acikNot !== obsSession && !stopRound && gozlemGosterilebilir ? (
-        <Notice testID="kontrol-gozlem-satiri" icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
+        <Notice testID="kontrol-gozlem-satiri" onLayout={noteSpace.measure} icon={endedRecord === null ? undefined : cutShort ? <History /> : <CircleCheck />}
           title={wasCompleted(endedRecord) ? t("hasta.gozlem.tamamlandi") : cutShort ? t("hasta.gozlem.yaridaKaldi") : t("hasta.gozlem.bitti")}
           text={[obsSession.patientName, endedRecord && seansSureMetni(t, endedRecord)].filter(Boolean).join(" · ")}
           action={(
@@ -1510,10 +1514,10 @@ export function ControlScreen() {
                 <Button variant="secondary" icon={contentWidth < NARROW_PHONE ? undefined : <Pencil />} label={arastirma ? t("hasta.gozlem.satirAcNumune") : t("hasta.gozlem.satirAc")}
                   onPress={() => setAcikNot(obsSession)} testID="kontrol-gozlem-satiri-ac" />
               </View>
-              <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => setObsSession(null)} testID="kontrol-gozlem-satiri-atla" />
+              <CloseButton label={t("hasta.gozlem.satirAtla")} onPress={() => { noteSpace.hold(); setObsSession(null); }} testID="kontrol-gozlem-satiri-atla" />
             </View>
           )} />
-      ) : null}
+      ) : noteSpace.space}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Ana Ekran'la aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!isActive && !hardwareRunningOutOfSession && !tanitimAcik} connected={wsConnected} profile={userMode} showName={!!operatorEmail} />
       {/* UX-023 gizle mantığı: kartın ACİL DURDUR'u (yalnız etkin seans kartında çizilir) görünür alandayken de kayan çubuk gizlenir. */}

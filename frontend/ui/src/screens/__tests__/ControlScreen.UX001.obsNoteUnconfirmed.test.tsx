@@ -334,3 +334,21 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     expect(mockModal.visible).toBe(false);
   });
 });
+
+it("KRİTİK SIRA (2.4.5): not satırının ✕'inden sonra yeri aynı yükseklikte boş kalır; ACİL DURDUR yerinden oynamaz. Yeni seans başlayınca bırakılır", async () => {
+  mockApiPost.mockResolvedValue(OK);
+  mockStop.mockResolvedValue(true);
+  const u = await seansliEkran();
+  await act(async () => { fireEvent.press(u.getByText("Durdur")); });
+  await seansBitti(u);
+  fireEvent(u.getByTestId("kontrol-gozlem-satiri"), "layout", { nativeEvent: { layout: { height: 72 } } });
+  expect(u.queryByTestId("held-space")).toBeNull();
+  await act(async () => { fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-atla")); });
+  expect(notSunuldu()).toBe(false);
+  expect(u.getByTestId("held-space").props.style).toEqual({ height: 72 });
+  await cizdir(u);
+  expect(u.queryByTestId("held-space")).not.toBeNull();
+  mockSc = { isActive: true, treatment: TEDAVI };
+  await cizdir(u);
+  expect(u.queryByTestId("held-space")).toBeNull();
+});

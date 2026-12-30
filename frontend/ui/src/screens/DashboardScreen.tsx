@@ -48,6 +48,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { screenJustChanged } from "@/hooks/useTapGuard";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
 import { cabinContent } from "@/utils/cabinContent";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
 import { liveSessionPatient, sessionCardValues } from "@/utils/liveSession";
 import { cihazOzeti, cihazYok, gorunenListe, ilkKurulumMu, splitSummary } from "@/utils/homeView";
 import { speciesLabel } from "@/utils/species";
@@ -215,6 +216,7 @@ export function DashboardScreen() {
   // INC-A-49 (UX-001 +087, Y691): Kontrol'deki gibi pencere KENDİLİĞİNDEN açılmaz — kartın yerinde isteğe bağlı tek satır; satıra
   // dokununca O seansın penceresi açılır. Kimlik karşılaştırması: `gozlem` her seansta yeni nesne → eski "açık" bilgisi taşınmaz.
   const [acikNot, setAcikNot] = useState<ObsSession | null>(null);
+  const noteSpace = useHeldSpace(seansAktif); // ✕ ile kapatılan not satırının yeri: altındaki düğmeler yerinden oynamaz
   const { gozlem, kapat: gozlemKapat, kendiDurdurmaBasildi, kendiDurdurmaGeriAl } = useObsNoteEdge({
     isActive: seansAktif,
     treatment,
@@ -412,7 +414,7 @@ export function DashboardScreen() {
       {/* INC-A-49 (UX-001 +087): gözlem notu satırı seans kartının YERİNDE — güvenlik koşulları penceresiyle AYNI (`useObsNoteEdge`:
           teyitsiz durdurmada / mandalda not yok · `useGozlemNotuGosterilebilir`: enerjili bobinde, canlı seansta, STM belirsizken YOK). */}
       {gozlem !== null && acikNot !== gozlem && gozlemGosterilebilir ? (
-        <View style={styles.gozlemSatiri} testID="ana-gozlem-satiri">
+        <View style={styles.gozlemSatiri} onLayout={noteSpace.measure} testID="ana-gozlem-satiri">
           <View style={styles.gozlemSatirAc}>
             <Button
               variant="ghost"
@@ -423,9 +425,9 @@ export function DashboardScreen() {
               testID="ana-gozlem-satiri-ac"
             />
           </View>
-          <CloseButton onPress={gozlemKapat} label={t("hasta.gozlem.satirAtla")} testID="ana-gozlem-satiri-atla" />
+          <CloseButton onPress={() => { noteSpace.hold(); gozlemKapat(); }} label={t("hasta.gozlem.satirAtla")} testID="ana-gozlem-satiri-atla" />
         </View>
-      ) : null}
+      ) : noteSpace.space}
       {/* BG79 · Y777: elektrik kesintisinde yarıda kalan seansın tek satırı (Seans ekranıyla aynı bileşen; kimliksizken adsız). */}
       <InterruptedSessionNotice idle={!seansAktif && !hardwareRunning && !tanitimAcik} connected={wsConnected} profile={userMode} showName={kimlikVar} />
       {/* GY-3 + X-1: kat KAPALIYKEN okunmamış hata bildirimi ve Wi-Fi göç / parola uyarısı katın dışında (açıkken içerde, tek kez). */}

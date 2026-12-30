@@ -238,8 +238,10 @@ describe("yükleme ≠ başlatma", () => {
   it("yüklendi satırı kapatılır ve seans başlayınca kalkar (biten seansta geri gelmez)", async () => {
     const u = await sekmeAc();
     await bas(u, `sablon-yukle-${A}`);
+    fireEvent(u.getByTestId("kontrol-sablon-yuklendi"), "layout", { nativeEvent: { layout: { height: 60 } } });
     await bas(u, "kontrol-sablon-yuklendi-kapat");
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).toBeNull();
+    expect(u.getByTestId("held-space").props.style).toEqual({ height: 60 }); // 2.4.5: altındaki kutular ve Başlat parmağın altına kaymaz
     await kayitliSekme(u);
     await bas(u, `sablon-yukle-${A}`);
     expect(u.queryByTestId("kontrol-sablon-yuklendi")).not.toBeNull();
