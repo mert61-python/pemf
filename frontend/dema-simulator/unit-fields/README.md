@@ -42,14 +42,32 @@ bütün kedide %0,2 ve %0,1. İstenen sınır %5'ti.
 ([`elmer_check.py`](../../../tools/dev/unit_fields/elmer_check.py)); kapalı biçim kullanılmaz. Fark = bu dosya ÷ Elmer − 1, kedinin derisinden
 en az 4 mm içeride; yön = iki alan arasındaki açının kosinüsü (ortanca).
 
-| Yerleşim | Bobin | B, bütün kedi | E, bütün kedi | E, bölgelerde en büyük fark |
-|---|---|---|---|---|
-| Konum 2 | 1 | +%0,6 · yön 1,000 | +%0,3 · yön 1,000 | %1,9 (kulak) |
+| Yerleşim | Bobin | B, bütün kedi | E, bütün kedi | B, en büyük (kuyruk dışı bölge) | E, en büyük (kuyruk dışı bölge) | E, kuyruk |
+|---|---|---|---|---|---|---|
+| Konum 1 | 1 | +%0,6 | −%0,5 | +%1,9 (kulak) | +%3,4 (kulak) | −%8,9 |
+| Konum 1 | 2 | +%0,2 | +%0,0 | +%1,3 (baş) | +%2,5 (kulak) | −%2,8 |
+| Konum 1 | 3 | +%1,2 | +%0,4 | +%2,2 (arka bacak) | −%1,7 (kulak) | −%14,9 |
+| Konum 1 | 4 | +%0,8 | +%0,5 | +%2,3 (arka bacak) | +%2,5 (kulak) | +%4,7 |
+| Konum 1 | 5 | +%1,4 | +%0,8 | +%1,4 (gövde) | +%1,1 (gövde) | −%5,0 |
+| Konum 1 | 6 | +%3,1 | +%2,6 | +%4,6 (ön bacak) | +%3,3 (ön bacak) | −%7,3 |
+| Konum 1 | 7 | +%0,7 | +%0,3 | +%0,7 (gövde) | −%0,5 (arka bacak) | +%2,1 |
+| Konum 2 | 1 | +%0,6 | +%0,3 | +%0,9 (ön bacak) | −%1,9 (kulak) | +%1,5 |
+| Konum 2, 147 Hz | 1 | +%0,6 | +%0,3 | +%0,9 (ön bacak) | −%1,9 (kulak) | +%1,4 |
+| Konum 2 | 2 | +%0,7 | −%0,5 | +%1,3 (kulak) | −%3,2 (ön bacak) | −%16,2 |
+| Konum 2 | 3 | +%1,6 | +%1,1 | +%2,4 (ön bacak) | +%2,9 (kulak) | −%14,8 |
+| Konum 2 | 4 | +%1,5 | +%1,2 | +%2,4 (ön bacak) | +%2,0 (arka bacak) | −%5,2 |
+| Konum 2 | 5 | +%1,1 | +%0,6 | +%1,3 (kulak) | +%1,0 (kulak) | +%7,0 |
+| Konum 2 | 6 | +%1,1 | +%0,3 | +%3,3 (baş) | +%5,8 (kulak) | −%10,6 |
+| Konum 2 | 7 | +%0,9 | +%0,8 | +%2,3 (arka bacak) | +%2,8 (kulak) | +%4,7 |
 
-Konum 1, bobin 1'de kuyruk farkı Elmer'in ağındandır: standart kedinin kuyruğu kalçaya dar bir yerden değer ve kapalı bir akım yolu
-oluşur; Elmer'in birinci derece elemanları bu dar yerden geçen akımı fazla verir. Elmer'in ağı deride 8 → 5 → 3 mm'ye inceldikçe fark
-−%8,9 → −%7,2 → −%5,4 küçülür, öbür bölgeler %1,4 içindedir. Bu dosyanın ikinci derece çözücüsü aynı iki ince ağda 2,78 → 2,69 mV/m verir,
-dosyadaki değer 2,70'tir: yakınsayan bu dosyadır.
+Bütün kedide yön her satırda en az 0,999, her bölgede en az 0,988'dir; aynı bobinde 147 Hz ile 100 Hz aynı farkı verir (E frekansla
+doğru orantılıdır).
+
+Kuyruktaki eksi işaretli E farkları Elmer'in ağındandır: standart kedinin kuyruğu kalçaya dar bir yerden değer ve kapalı bir akım yolu oluşur; Elmer'in
+birinci derece elemanları bu dar yerden geçen akımı fazla verir. Denendi: Elmer'in kendi kedi ağında bu dosyanın çözücüsü 14 durumda da
+dosyayla %3,1 içinde aynı kuyruk değerini verir; aynı ağda birinci derece çözüm %9–38 yüksektir. Konum 1, bobin 1'de Elmer'in ağı deride
+8 → 5 → 3 mm'ye inceldikçe fark −%8,9 → −%7,2 → −%5,4 küçülür: yakınsayan bu dosyadır.
+Artı işaretli kuyruk farklarının (en çok %7) payı ayrıca ayrılmadı.
 
 **4 · CST Studio Suite.** Aynı kabin ve kedinin, dış kutulu ve kafesli CST çözümleri (Konum 2, 100 Hz).
 
@@ -61,7 +79,7 @@ dosyadaki değer 2,70'tir: yakınsayan bu dosyadır.
 İstenen sınır B için %3, E için %10'du: bobin 7'de B sınırı aşar, öbürleri içindedir. Yedi bobinde kapalı biçim + kutu ↔ CST, bütün kedide B:
 +%0,8 · +%0,5 · −%2,2 · −%1,5 · +%6,0 · +%6,9 · +%6,8 (yön en az 0,999).
 
-Bobin 5–7'deki farkın yeri bulundu: **CST modelinin dış kutusu.** Bu üç bobin kutunun duvarına çok yakındır ve kedideki alanın %24–41'i
+Bobin 5–7'deki fark, bulgulara göre **CST modelinin dış kutusundan** gelir. Bu üç bobin kutunun duvarına çok yakındır ve kedideki alanın %24–41'i
 duvarın etkisidir. CST alanı bobinin kendi alanı ile duvar payına ayrıldığında kendi alan formülle uyuşur (bobin 1–4 %2, 5–7 %4–7 içinde),
 duvar payı ise bobin 1–4'te %5 içinde aynı, bobin 5–7'de %20–25 daha zayıftır. Aynı kutuda Elmer ile kapalı biçim birbirini %0,4 içinde tutar.
 Gerçek kabinde ve bu dosyada kutu duvarı yoktur, bu pay sonuca girmez. CST'nin ağı inceltilip yeniden çözülmedi; neden bu yüzden ayrıştırmaya
@@ -74,9 +92,10 @@ dayanır, doğrudan bir yakınsama sınamasına değil.
 - Konum 1'de kuyruk ucu birinci bobinin sarımına değer (Studio'nun sahnesi, 32 hacim noktası). O birkaç santimetrede değer yaklaşıktır.
 - Kuyruğun kalçaya değmesi standart kedinin çizimindendir; gerçek kedide kuyruktaki değer kuyruğun duruşuna göre değişir.
 - Buradaki alan ideal bobinindir (200 sarım, bilinen akım). Ekranda gösterilmeden önce bobin başına bir çarpanla AI Pro'nun ölçümle
-  ayarlanmış alanına getirilir (Simülasyon sekmesinin bobin eşleme tablosu, sahip kararı Y816); çarpan |B| ve |E| için aynıdır. 297 tezgâh ölçümünde ortanca
-  hata %13,9'dan %6,7'ye iner (AI Pro'nun kendisi %6,1). Birinci bobinin sargısının birkaç santimetre yakınında değer ~%20 düşük kalır:
-  ölçümler bu bobini çizimdeki yerinden ~26 mm kaymış gösterir, tek çarpan yeri düzeltmez.
+  ayarlanmış alanına getirilir (Simülasyon sekmesinin bobin eşleme tablosu, sahip kararı Y816); çarpan |B| ve
+  |E| için aynıdır. 297 tezgâh ölçümünde ortanca hata %13,9'dan %6,7'ye iner (AI Pro'nun kendisi %6,1). Birinci bobinin sargısının hemen yanında (6 noktada ölçüldü)
+  bu bobinin değeri ~%20 düşük, oraya ikinci ve üçüncü bobinden gelen değer ~%26–31 yüksek çıkar: ölçümler birinci bobini çizimdeki
+  yerinden ~26 mm kaymış gösterir, tek çarpan yeri düzeltmez. Öbür bobinlerin sargı yanı ölçülmedi.
 - Seans kararları AI Pro'nun kendi tablosuyla verilir, bu dosya kullanılmaz.
 
 ## Yeniden üretme
