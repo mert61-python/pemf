@@ -2640,6 +2640,7 @@ def _ai_hazirlik_loop():
                             _hazirlik_no != _ai_hazirlik_no
                         ):  # #53: ölçüm sürerken yeni hazırlık başladı → sonuç onun değil
                             _ai_relocalize = True
+                            _aktif_saglayici().olcumu_unut()  # #B22: eski ölçüm sağlayıcıda da kalmasın
                             continue
                         _ai_organ_cache.update(
                             {
@@ -4596,6 +4597,7 @@ def ai_pro_hazirlik_baslat(payload: AiProStartPayload = AiProStartPayload(), req
         # Kilit sırası _ai_loop_lock → _ai_cache_lock (ters sıra depoda YOK → deadlock riski yok).
         with _ai_cache_lock:
             _ai_hazirlik_no += 1  # #53: sürmekte olan ölçüm önceki hazırlığındır — sonucu yazılmaz
+            _saglayici.olcumu_unut()  # #B22: karanlık ilk kare önceki hazırlığın yöntemini geri getirmesin
             _onceki_model = str(_ai_organ_cache.get("model") or ai_pro_hedef.VARSAYILAN_MODEL)
             if (_ai_organ_cache.get("hazirlik_kimligi"), _onceki_model) != (_kimlik, _saglayici.ad):
                 _ai_organ_cache[

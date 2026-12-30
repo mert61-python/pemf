@@ -70,6 +70,10 @@ class HedefSaglayici(Protocol):
         """ODAK → (duty[7], faz[7], 0.0). HAM değer döner; kırpma zarfta."""
         ...
 
+    def olcumu_unut(self) -> None:
+        """Yeni hazırlık: son ölçümün gösterilen bilgisini (yöntem, hedef, neden) bırak (2.4.5 #B22)."""
+        ...
+
     def hedef_adi(self, hedef_id: int) -> str:
         """UI/WS/mühür etiketi ('Mide')."""
         ...
@@ -209,6 +213,11 @@ class KediSaglayici:
         if ozne_var:
             return ceviri.t("ai.pro.ipucu.hayvanGorunuyor", ad=ad)
         return ceviri.t("ai.pro.ipucu.hayvanYok")
+
+    def olcumu_unut(self) -> None:
+        """2.4.5 #B22: yeni hazırlık — önceki ölçümün kamera / konum nedeni gösterilmez. Kalibrasyonun işaretten bulunduğu bilgisi KALIR."""
+        self._duzlem_engeli = None
+        self._kabin_disi = False
 
     def son_lokalizasyon_meta(self) -> dict:
         """Kedi hattı kare üstü HEDEF ADAYI üretmez (organ seçimi çiplerden yapılır) → targets/method/E YOK; meta BOŞ (Y369: eski
@@ -1245,6 +1254,11 @@ class _EmCvSaglayici:
             # AP-13: fiziksel neden zaten dile çevrili (`kapi_cevir`); kalite / yerleşim nedeni canlı metinle (`kapi_uyari_metni`).
             return kapi_uyari_metni(kapi) or str(kapi["eylem"])
         return ceviri.t("ai.pro.ipucu.hedefSecilemedi", hedef_adi=hedef_adi)
+
+    def olcumu_unut(self) -> None:
+        """2.4.5 #B22: yeni hazırlık — önceki hazırlığın konum yöntemi, hedef adı ve kapı nedeni ilk karanlık kareyle geri gelmesin."""
+        with self._kilit:
+            self._meta = {}
 
     def son_lokalizasyon_meta(self) -> dict:
         with self._kilit:
