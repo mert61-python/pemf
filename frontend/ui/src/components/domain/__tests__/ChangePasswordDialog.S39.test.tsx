@@ -18,7 +18,8 @@ import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 import { acikFormVarMi } from "@/tutorial/openForm";
 
 const t = (k: string) => i18n.t(k as never) as unknown as string;
-const onClose = jest.fn();
+// Her test kendi geri çağrısını alır: başarılı değişiklik pencereyi 0,5 sn sonra kapatır, bir önceki testin zamanlayıcısı buna düşmesin.
+let onClose = jest.fn();
 const open = () => render(<ChangePasswordDialog email="a@b.co" onClose={onClose} />);
 const type = (name: "current" | "next" | "repeat", v: string) => fireEvent.changeText(screen.getByTestId(`sifre-${name}`), v);
 const fill = (current = "Eski1234", next = "Yeni1234", repeat = next) => { type("current", current); type("next", next); type("repeat", repeat); };
@@ -27,6 +28,7 @@ const submit = () => act(async () => { press("sifre-kaydet"); });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  onClose = jest.fn();
   mockChange.mockResolvedValue({ ok: true });
 });
 
