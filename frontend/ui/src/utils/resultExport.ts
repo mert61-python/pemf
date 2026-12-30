@@ -5,18 +5,15 @@
  * - `csvMetni`: biçim dilden (BG10) — Türkçe: ayraç ";" + ondalık virgül (Türkçe Excel'in liste ayracı; virgülle her satır tek hücreye
  *   yığılıyordu), İngilizce: "," + nokta. Sunucudaki eşi `common/export_format.py:CsvWriter`; `sep=;` satırı YOK (Excel onu görünce BOM'u
  *   yok sayıp Türkçe harfleri bozar). Ayraç / tırnak / satır sonu içeren hücre tırnaklanır, tırnak ikilenir; null → boş.
- * - `csvIndir`: bilgisayar uygulaması → sunucu `PEMF Vet › Raporlar`a yazar (Y342, öteki dosyalarla aynı yer); sunucu yazmadıysa ve başka
- *   tarayıcıda → Blob + `<a download>` (İndirilenler); telefon → önbelleğe yaz + paylaşım sayfası (expo-sharing). Başta UTF-8 BOM: Excel
- *   Türkçe harfleri bozmasın. Dosyanın nereye gittiğini döner; çağıran yerini yazar (2.4.5 #25).
+ * - `csvIndir`: web → Blob + `<a download>` (CabinCalibrationPack deseni); telefon → önbelleğe yaz + paylaşım sayfası
+ *   (expo-sharing). Başta UTF-8 BOM: Excel Türkçe harfleri bozmasın.
  * - `panoyaKopyala`: web → `navigator.clipboard`; telefonda pano modülü YOK (paket kurulmaz) → sistem paylaşım sayfası
  *   (içinde "Kopyala" var) → "kopyalandi" | "paylasildi" | null (çağıran web'de "kopyalandı" der; telefonda sayfa kendisi söyler).
- *   csvIndir olmazsa null (çağıran ileti gösterir); hata sessiz başarı OLMAZ.
+ *   csvIndir başarıda true, aksi hâlde false (çağıran ileti gösterir); hata sessiz başarı OLMAZ.
  */
 import { Platform, Share } from "react-native";
 import * as FileSystemLegacy from "expo-file-system/legacy";
 import { etkinDilDegeri } from "@/i18n/state";
-import { apiPost } from "@/services/apiClient";
-import { backendBuMakinede } from "@/services/backendPlace";
 
 export type CsvHucre = string | number | null | undefined;
 
@@ -34,15 +31,9 @@ export function csvMetni(basliklar: string[], satirlar: CsvHucre[][]): string {
   return [basliklar, ...satirlar].map((r) => r.map(hucre).join(ayrac)).join("\r\n") + "\r\n";
 }
 
-export interface SavedCsv { place: "reports" | "downloads" | "shared"; name: string }
-
-export async function csvIndir(dosyaAdi: string, metin: string): Promise<SavedCsv | null> {
+export async function csvIndir(dosyaAdi: string, metin: string): Promise<boolean> {
   try {
     if (Platform.OS === "web") {
-      if (backendBuMakinede()) {
-        const saved = await apiPost<{ status?: string; ad?: string } | null>("/history/csv_kaydet", { ad: dosyaAdi, metin }, null, { silent: true });
-        if (saved?.status === "success") return { place: "reports", name: saved.ad ?? dosyaAdi };
-      }
       const url = URL.createObjectURL(new Blob([BOM + metin], { type: "text/csv;charset=utf-8" }));
       const a = document.createElement("a");
       a.href = url;
@@ -52,18 +43,18 @@ export async function csvIndir(dosyaAdi: string, metin: string): Promise<SavedCs
       a.remove();
       // WebView2 (masaüstü kabuğu) indirmeyi tıklamadan SONRA başlatır — adres hemen bırakılırsa indirme ölür (CabinCalibrationPack deseni).
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      return { place: "downloads", name: dosyaAdi };
+      return true;
     }
     // Yalnız telefon kolunda yüklenir: web'de (ve web jest süitlerinde) `ExpoSharing` yerel modülü YOK — üstte içe aktarılınca ekranı
     // içe aktaran her web süiti "Cannot find native module 'ExpoSharing'" ile yüklenemiyordu (ölçüldü; backendPlace.ts dersi).
     const Sharing: typeof import("expo-sharing") = require("expo-sharing");
-    if (!(await Sharing.isAvailableAsync())) return null;
+    if (!(await Sharing.isAvailableAsync())) return false;
     const yol = `${FileSystemLegacy.cacheDirectory}${dosyaAdi}`;
     await FileSystemLegacy.writeAsStringAsync(yol, BOM + metin, { encoding: FileSystemLegacy.EncodingType.UTF8 });
     await Sharing.shareAsync(yol, { mimeType: "text/csv", dialogTitle: dosyaAdi, UTI: "public.comma-separated-values-text" });
-    return { place: "shared", name: dosyaAdi };
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 

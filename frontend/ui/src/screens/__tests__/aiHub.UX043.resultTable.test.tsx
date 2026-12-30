@@ -5,7 +5,7 @@
  * dışa aktarma yoktu. SONRA: satır başına TEK satır (tablo); hepsinde aynı olan eksik listenin üstünde BİR kez; tespit güvenilirliği
  * ayrı satır; [CSV indir] [Panoya kopyala] (CSV içeriği ölçülür). Karışık durumda (bazısının konumu var) satır başına konum AYNEN.
  */
-const mockIndir = jest.fn(async (_ad: string, _m: string): Promise<SavedCsv | null> => null);
+const mockIndir = jest.fn(async (_ad: string, _m: string) => true);
 const mockKopyala = jest.fn(async (_m: string): Promise<"kopyalandi" | "paylasildi" | null> => "paylasildi");
 jest.mock("@/utils/resultExport", () => {
   const gercek = jest.requireActual("@/utils/resultExport");
@@ -62,7 +62,6 @@ import i18n from "i18next";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 import { closeJobError, setToastHandler } from "@/services/toastBridge";
-import type { SavedCsv } from "@/utils/resultExport";
 import { rowLabels } from "./aiHubNavigation";
 
 const tumor = (id: string | undefined, c: number[] | null, mm2: number | null, px: number | null = 1200) => ({ tumor_id: id, centroid_cabin_mm: c, area_mm2: mm2, area_px: px });
@@ -86,7 +85,7 @@ beforeEach(() => {
   mockHastaId += 1;
   mockMode = "researcher";
   mockToast.mockClear();
-  mockIndir.mockClear().mockImplementation(async (name) => ({ place: "shared", name }));
+  mockIndir.mockClear().mockResolvedValue(true);
   mockKopyala.mockClear().mockResolvedValue("paylasildi");
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => mockYanit })) as any;
 });
@@ -140,16 +139,6 @@ describe("UX-043 · fantom sonucu", () => {
     expect(mockToast).not.toHaveBeenCalled(); // telefonda paylaşım sayfası kendisi söyler
   });
 
-  it.each([
-    ["Raporlar klasörü ve nasıl açılacağı", "reports", "petri-kuyular_2.csv", "Raporlar klasörüne kaydedildi: petri-kuyular_2.csv — Geçmiş › Seanslar'da «Dışa aktar» menüsündeki «Klasörü aç» ile açın."],
-    ["tarayıcının İndirilenler klasörü", "downloads", "petri-kuyular.csv", "İndirilenler klasörüne indiriliyor: petri-kuyular.csv"],
-  ] as const)("KRİTİK (2.4.5 #25): petri CSV'sinin nereye gittiği yazar — %s", async (_n, place, name, text) => {
-    mockIndir.mockResolvedValue({ place, name });
-    const u = await analiz("Petri Kuyu", "Değerlendir", PETRI([kuyu("A1", "healthy", [1, 2, 3])]));
-    await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
-    expect(mockToast.mock.calls).toEqual([[text, "success"]]);
-  });
-
   it("panoya kopyalandıysa (web) 'Panoya kopyalandı.' iletisi", async () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
     mockKopyala.mockResolvedValue("kopyalandi");
@@ -159,7 +148,7 @@ describe("UX-043 · fantom sonucu", () => {
 
   it("dışa aktarma olmazsa hata iletisi (sessiz başarı YOK)", async () => {
     const u = await analiz("Fantom Tümör", "Değerlendir", FANTOM([tumor("T1", null, null)]));
-    mockIndir.mockResolvedValue(null);
+    mockIndir.mockResolvedValue(false);
     mockKopyala.mockResolvedValue(null);
     await act(async () => { fireEvent.press(u.getByText("CSV indir")); });
     await act(async () => { fireEvent.press(u.getByText(/Panoya kopyala|Paylaş \/ kopyala/)); });
@@ -260,7 +249,7 @@ it("GK6 YENİ-8 KRİTİK: CSV / kopyalama yeniden denenince yalnız o işin eski
     return act(async () => { fireEvent.press(u.getByText(label)); });
   };
   const failed = i18n.t("ai.disaAktar.olmadi");
-  mockIndir.mockResolvedValueOnce(null);
+  mockIndir.mockResolvedValueOnce(false);
   await press("CSV indir");
   mockKopyala.mockResolvedValueOnce(null);
   await press(i18n.t("ai.disaAktar.paylas"));

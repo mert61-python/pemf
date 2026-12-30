@@ -227,7 +227,6 @@
   },
   "disaAktar": {
     "csvIndir": "Download CSV",
-    "indirilenlere": "Downloading to your Downloads folder: {{ad}}",
     "kopyala": "Copy to clipboard",
     "kopyalandi": "Copied to the clipboard.",
     "olmadi": "Could not export — the browser / phone did not allow it. Try again.",
