@@ -55,7 +55,7 @@ jest.mock("expo-image-manipulator", () => ({
 }));
 
 import React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 import { isModuleOpen } from "./aiHubNavigation";
@@ -141,8 +141,8 @@ describe("K4 sondaları (uçta yeşil beklenir)", () => {
     (global.fetch as jest.Mock).mockImplementationOnce(async () => ({ ok: false, json: async () => ({ detail: RED }) }));
     const f1 = await analizEt(u, "Değerlendir");
     expect(f1.plate_type).toBeUndefined();
-    await waitFor(() => expect(mockToast).toHaveBeenCalled());
-    expect(String(mockToast.mock.calls[mockToast.mock.calls.length - 1][0])).toBe(RED);
+    await waitFor(() => expect(within(u.getByTestId("analiz-hata-kutusu")).getByText(RED)).toBeTruthy());
+    expect(mockToast).not.toHaveBeenCalled(); // 2.4.5 #20: aynı ileti ayrıca bildirim olarak çıkmaz
     expect(u.queryByLabelText("Tekil petri kapları")).toBeNull();
     expect(u.queryByLabelText("Petri çapı (cm)")).toBeNull();
   });

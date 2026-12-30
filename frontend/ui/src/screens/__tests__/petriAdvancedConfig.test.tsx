@@ -75,7 +75,7 @@ jest.mock("expo-image-manipulator", () => ({
 }));
 
 import React from "react";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
 import { isModuleOpen } from "./aiHubNavigation";
@@ -181,9 +181,9 @@ describe("Petri gelişmiş (araştırma) ayarları", () => {
     paneliAc(u);
     fireEvent.changeText(u.getByLabelText("Küçültme (uzun kenar, px)"), "1");
     fireEvent.press(u.getByText("Değerlendir"));
-    await waitFor(() => expect(mockToast).toHaveBeenCalled());
+    await waitFor(() => expect(within(u.getByTestId("analiz-hata-kutusu")).getByText(/320/)).toBeTruthy());
     expect(global.fetch as jest.Mock).not.toHaveBeenCalled();
-    expect(String(mockToast.mock.calls[0][0])).toMatch(/320/);
+    expect(mockToast).not.toHaveBeenCalled(); // 2.4.5 #20: aynı ileti ayrıca bildirim olarak çıkmaz
   });
 
   it("küçültme 0 = KAPALI, sınır ihlali değil (istek atılır)", async () => {
