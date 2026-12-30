@@ -9,7 +9,7 @@ import csv
 import re
 
 import pytest
-from pemf_backend.security.module_gate import MODULLER
+from pemf_backend.security.module_gate import AI_PRO_MODULU, MODULLER
 
 from pemf_testkit import kok
 
@@ -86,3 +86,32 @@ def test_meter_sees_a_broken_map(break_it, expected):
 def test_pending_route_is_accepted_before_and_after_the_merge():
     pending = {(r["path"], r["methods"]) for r in _rows() if r["pending"]}
     assert len(pending) == 9 and _violations(_rows(), _live() | pending) == []
+
+
+#: Ekrandaki analiz kimliği → onu başlatan uç.
+_ANALYSIS_ROUTE = {
+    "landmark": "/api/ai/vision/landmark",
+    "disease": "/api/ai/disease",
+    "cat_sound": "/api/ai/sound/cat",
+    "thermal": "/api/ai/vision/thermal",
+    "reticulocytes": "/api/ai/vision/reticulocytes",
+    "cat_organ": "/api/ai/vision/cat_organ",
+    "segmentation": "/api/ai/vision/segmentation",
+    "em_petri": "/api/ai/vision/em_petri",
+    "em_fantom": "/api/ai/vision/em_fantom",
+    "kidney_ct": "/api/ai/vision/kidney_ct",
+    "histopath": "/api/ai/vision/histopath",
+    "kidney_rna": "/api/ai/rna/kidney",
+    "kidney_disease": "/api/ai/disease/kidney",
+    "cell_scratch": "/api/ai/vision/scratch",
+}
+
+
+def test_screen_and_server_put_each_analysis_in_the_same_module():
+    """Ayrışırsa ekranda açık görünen analiz sunucudan ret alır (ya da tersi)."""
+    ts = (kok() / "frontend/ui/src/config/moduleCatalog.ts").read_text(encoding="utf-8")
+    block = re.search(r"MODULE_OF_ANALYSIS[^{]*\{(.*?)\};", ts, re.S)[1]
+    server = {r["path"]: r["module"] for r in _rows()}
+    assert dict(re.findall(r'(\w+): "([\w-]+)"', block)) == {k: server[v] for k, v in _ANALYSIS_ROUTE.items()}
+    ai_pro = re.search(r"MODULE_OF_AI_PRO[^{]*\{(.*?)\};", ts)[1]
+    assert dict(re.findall(r'(\w+): "([\w-]+)"', ai_pro)) == AI_PRO_MODULU
