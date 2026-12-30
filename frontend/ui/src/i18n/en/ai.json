@@ -315,7 +315,7 @@
     "n_healthy": "Healthy wells",
     "n_masks": "Mask count",
     "n_organs": "Localized organs",
-    "n_patients": "Sample/patient count",
+    "n_patients": "Number of samples",
     "n_tumor": "Tumor count",
     "n_wells": "Well count",
     "n_wells_cancer": "Cancerous wells",
