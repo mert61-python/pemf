@@ -104,6 +104,17 @@ def test_KRITIK_gece_kirmizisi_UYARI_yayini_DURDURMAZ():
     assert not dur and any("gece" in u for u in uyari)
 
 
+def test_CRITICAL_workflow_that_never_ran_is_not_reported_as_failed(monkeypatch):
+    """Hiç koşu yokken `gh --jq` alanları null bir nesne basar; "KIRMIZI (None, None)" uyarısı çıkıyordu."""
+    monkeypatch.setattr(cd, "_gh", lambda a: '{"conclusion":null,"created_at":null,"head_sha":null,"html_url":null}\n')
+    gece = cd.gece_son_kosu("o/r", "nightly.yml")
+    assert gece is None and cd.is_akisi_son_kosu("o/r", "frontend.yml", "dal") is None
+    dur, uyari, _ = cd.degerlendir(SOZ, _hepsi_yesil(), gece)
+    assert not dur and len(uyari) == 1 and "henüz hiç koşmadı" in uyari[0] and "has never run" in uyari[0]
+    monkeypatch.setattr(cd, "_gh", lambda a: "\n")
+    assert cd.gece_son_kosu("o/r", "nightly.yml") is None
+
+
 def _json(tmp_path: Path, ad: str, veri) -> Path:
     p = tmp_path / ad
     p.write_text(json.dumps(veri) if not isinstance(veri, str) else veri, encoding="utf-8")

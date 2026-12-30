@@ -18,7 +18,7 @@
         4 npm ci: frontend\ui (--legacy-peer-deps) · frontend\web · frontend\dema-simulator (paketle --offline + paket önbelleği)
         5 cargo: paketle <KÖK>\.cargo\config.toml → <KÖK>\.cargo-vendor (yalnız -Cevrimdisi; internetliyse cargo kendisi indirir)
         6 Modeller: -ModelKaynagi <dizin> (assets\models\ai_models kopyası) ya da internetle tools\release\restore_assets.ps1
-        7 git: pre-commit kancası · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · backend\server\bin\nssm
+        7 git: pre-commit kancası (kurulur VE denenir) · sır şablonları skip-worktree (secrets_backup.py sir-korumasi) · i18n TR tabanı · backend\server\bin\nssm
         8 Doğrulama tablosu: Python sürümü · pip check · kilit ↔ kurulu (eksik / sürüm farkı KIRMIZI) · kilit kuralları · npm · cargo ·
           model SHA · Cython başlıkları
   Sırlar (secrets_backup.py restore, gh auth login, imza anahtarı) tasarım gereği makineye özel — elle (docs\CLEAN-MACHINE.md).
@@ -321,13 +321,36 @@ function ModelKur {
 }
 
 # ---------------------------------------------------------------- 7. git kancaları + sır koruması
+function KayittakiPythonYollari {
+    # `<KÖK>\python.exe` kaydı okumaz (._pth); pre-commit'in ondan kurduğu sanal ortam okur ve standart kitaplığı oradan yükler.
+    $kisa = ($Surum.python -split '\.')[0..1] -join '.'
+    return @(foreach ($kovan in 'HKCU:', 'HKLM:') {
+        $a = Get-Item "$kovan\Software\Python\PythonCore\$kisa\PythonPath" -ErrorAction SilentlyContinue
+        if ($a) { [string]$a.GetValue('') }
+    })
+}
+function KancaDene {
+    # Kurulu kanca çalışmayabilir: ortamı ilk çalıştırmada kurulur ve o hata ilk `git commit`te çıkardı.
+    $c = Cikti $Py @('-I', '-m', 'pre_commit', 'run', '--files', 'README.md')
+    if ($c.Rc -eq 0) { Satir 'pre-commit' 'TAMAM' 'kanca kurulu ve çalışıyor (gitleaks + ruff + büyük dosya)'; return }
+    $kayit = @(KayittakiPythonYollari)
+    if ($c.Metin -match 'DLL load failed' -and $kayit) {
+        Satir 'pre-commit' 'KIRMIZI' "kanca kuruldu ama ÇALIŞMIYOR: kayıt defterindeki başka bir Python ($($kayit -join ' · ')) sanal ortamı bozuyor. EYLEM: kancayı kaydı olmayan bir Python sürümünden kurun: <python.exe> -m pre_commit install"
+        return
+    }
+    $durum = if ($Cevrimdisi) { 'UYARI' } else { 'KIRMIZI' }
+    Satir 'pre-commit' $durum "kanca kuruldu ama ÇALIŞMIYOR (çıkış $($c.Rc)): $(Son $c.Metin 4). EYLEM: hatayı giderip yineleyin (kanca ortamları ilk çalıştırmada internetten kurulur): $Py -m pre_commit run --files README.md"
+}
 function GitKur {
     Adim "7) git: pre-commit · sır koruması · i18n tabanı · nssm"
     $git = Join-Path $Depo '.git'
     if (Test-Path $git -PathType Container) {
         Push-Location $Depo
-        try { $rc = Kos $Py @('-I', '-m', 'pre_commit', 'install') } finally { Pop-Location }
-        if ($rc -eq 0) { Satir 'pre-commit' 'TAMAM' 'kanca kurulu (gitleaks + ruff + büyük dosya)' } else { Satir 'pre-commit' 'KIRMIZI' "install çıkış $rc" }
+        try {
+            $rc = Kos $Py @('-I', '-m', 'pre_commit', 'install')
+            if ($rc -eq 0) { KancaDene } else { Satir 'pre-commit' 'KIRMIZI' "install çıkış $rc" }
+        }
+        finally { Pop-Location }
         Push-Location $Depo
         try { $rc = Kos $Py @('-I', '.\tools\build\secrets_backup.py', 'sir-korumasi') } finally { Pop-Location }
         if ($rc -eq 0) { Satir 'sır koruması' 'TAMAM' 'skip-worktree' } else { Satir 'sır koruması' 'KIRMIZI' "secrets_backup.py sir-korumasi çıkış $rc" }
