@@ -13,30 +13,34 @@ import { useEffect } from 'react'
 import type { ParseKeys } from 'i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { useAuthModal, type AuthMode } from '../context/AuthModal'
+import { useAuthModal, type AuthMode, type AuthReason } from '../context/AuthModal'
 import { useTranslation } from 'react-i18next'
 
 export type AuthRouteKind = 'register' | 'login' | 'forgot'
 
 // `baslik` / `aciklama` / `dugme` katalog ANAHTARIDIR (modül düzeyi sabit; gösterimde `t(m.baslik)` ile çevrilir).
-const METIN: Record<AuthRouteKind, { baslik: ParseKeys; aciklama: ParseKeys; dugme: ParseKeys; mode: AuthMode }> = {
+// `reason`: pencerenin alt başlığı. Buraya programdan hesap için gelinir, indirme başlamaz (2.4.5 #45); /forgot'ta ne yapılacağını söyler.
+const METIN: Record<AuthRouteKind, { baslik: ParseKeys; aciklama: ParseKeys; dugme: ParseKeys; mode: AuthMode; reason: AuthReason }> = {
   register: {
     baslik: 'hesap.hesapOlustur',
     aciklama: 'hesap.rota.kayit.aciklama',
     dugme: 'hesap.rota.kayit.dugme',
     mode: 'signup',
+    reason: 'account',
   },
   login: {
     baslik: 'hesap.girisYap',
     aciklama: 'hesap.rota.giris.aciklama',
     dugme: 'hesap.rota.giris.dugme',
     mode: 'login',
+    reason: 'account',
   },
   forgot: {
     baslik: 'hesap.sifremiUnuttum',
     aciklama: 'hesap.rota.sifre.aciklama',
     dugme: 'hesap.rota.giris.dugme',
     mode: 'login',
+    reason: 'forgot',
   },
 }
 
@@ -55,7 +59,7 @@ export default function AuthRoute({ kind }: { kind: AuthRouteKind }) {
       navigate('/', { replace: true })
       return
     }
-    requireAuth(() => navigate('/', { replace: true }), 'download', m.mode)
+    requireAuth(() => navigate('/', { replace: true }), m.reason, m.mode)
     // Yalnız hazır olunca ve rota değişince: requireAuth/navigate kimlikleri sabit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, kind])
@@ -69,7 +73,7 @@ export default function AuthRoute({ kind }: { kind: AuthRouteKind }) {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <button
             type="button"
-            onClick={() => requireAuth(() => navigate('/', { replace: true }), 'download', m.mode)}
+            onClick={() => requireAuth(() => navigate('/', { replace: true }), m.reason, m.mode)}
             className="btn-primary"
           >
             {t(m.dugme)}

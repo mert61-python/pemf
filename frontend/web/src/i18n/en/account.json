@@ -88,7 +88,8 @@
     "hesapTuru": "Account type",
     "indirmeAciklama": "A free account is enough to download — no card details are required. The download starts on its own once you sign in.",
     "kapatmaSorusu": "The information you entered will be lost. Close the window?",
-    "servisYok": "The sign-in service is unavailable right now. Try again shortly; if the problem continues, write to {{eposta}}."
+    "servisYok": "The sign-in service is unavailable right now. Try again shortly; if the problem continues, write to {{eposta}}.",
+    "sifreAciklama": "Enter your email and press the \"Forgot password\" link; we will send you a link to set a new password."
   },
   "rota": {
     "giris": {

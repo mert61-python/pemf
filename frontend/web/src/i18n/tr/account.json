@@ -88,7 +88,8 @@
     "hesapTuru": "Hesap türü",
     "indirmeAciklama": "İndirme için ücretsiz hesap yeterli — kart bilgisi istenmez. Giriş yapınca indirme kendiliğinden başlar.",
     "kapatmaSorusu": "Girdiğiniz bilgiler kaybolacak. Pencere kapatılsın mı?",
-    "servisYok": "Giriş servisine şu anda ulaşılamıyor. Kısa süre sonra tekrar deneyin; sürerse{{eposta}} adresine yazın."
+    "servisYok": "Giriş servisine şu anda ulaşılamıyor. Kısa süre sonra tekrar deneyin; sürerse{{eposta}} adresine yazın.",
+    "sifreAciklama": "E-postanızı yazıp \"Şifremi unuttum\" bağlantısına basın; size yeni şifre belirleme bağlantısı göndeririz."
   },
   "rota": {
     "giris": {

@@ -498,7 +498,7 @@ function tus(key: string, shiftKey = false) {
   for (const f of [...(belge.dinleyici.get('keydown') ?? [])]) f(e)
   return e
 }
-async function ac(cb?: () => void, neden?: 'checkout' | 'download', kip?: 'login' | 'signup') {
+async function ac(cb?: () => void, neden?: 'checkout' | 'download' | 'account' | 'forgot', kip?: 'login' | 'signup') {
   modal!.requireAuth(cb, neden, kip)
   await c.bosalt()
 }
@@ -844,6 +844,17 @@ describe('AuthModal — sekme geçişi', () => {
     await c.tikla(dugme(c.agac, t('hesap.girisYapin')))
     expect(tek(c.agac, (d) => d.tip === 'h2', 'başlık').cocuklar).toEqual([t('hesap.girisYap')])
     expect(metin(gonderDugmesi())).toBe(t('hesap.girisYap'))
+  })
+
+  it('KRİTİK (2.4.5 #45): hesap için gelene indirme ya da abonelik anlatılmaz; "Şifremi unuttum" ile gelene ne yapacağı söylenir', async () => {
+    const altBaslik = () => metin(tek(c.agac, (d) => d.tip === 'p' && String(d.props.className).startsWith('mt-2 '), 'alt başlık'))
+    await ac(undefined, 'account')
+    expect(altBaslik()).toBe(t('hesap.pencere.hesapAciklama'))
+    await ac(undefined, 'forgot')
+    expect(altBaslik()).toBe(t('hesap.pencere.sifreAciklama'))
+    expect(altBaslik()).toContain(t('hesap.sifremiUnuttum').replace('?', ''))
+    await kayitSekmesi()
+    expect(altBaslik()).toBe(t('hesap.pencere.hesapAciklama')) // kayıt sekmesinde şifre yolu anlatılmaz
   })
 
   it('soru ile bağlantı arasında boşluk kalır: esnek kutu sondaki boşluğu yutar, `gap` şart (WS3)', async () => {
