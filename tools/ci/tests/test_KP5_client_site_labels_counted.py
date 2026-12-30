@@ -37,6 +37,7 @@ BEKLENEN: dict[str, list[tuple[str, str]]] = {
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),
         ("if", "ULASILAMAZ"),  # INC-B-12 UX-034: start() fantom kalınlığı — düğme aynı koşulla pasif
+        ("next", "ULASILAMAZ"),  # GK6 YENİ-C19: yanıtsız başlatmanın öneri kimliği (işlevin başında elenir)
         ("if", "SAVUNMA"),
         ("next", "SAVUNMA"),  # KP-7 B: getClientInstanceId reddetmez
         ("next", "SAVUNMA"),  # KP-7 B: apiPost fırlatmaz (AI Pro durdurma)
@@ -184,10 +185,10 @@ def test_etiket_toplami_ve_sinif_dagilimi_SABIT():
     toplam = Counter(e for v in BEKLENEN.values() for _, e in v)
     # KP-5 kapanış: 27 = ULASILAMAZ 13 + SAVUNMA 13 + PLATFORM 1 (sayı yalnız BİLİNÇLİ değişir)
     assert toplam == Counter(
-        {"ULASILAMAZ": 59, "SAVUNMA": 20, "PLATFORM": 2}
+        {"ULASILAMAZ": 60, "SAVUNMA": 20, "PLATFORM": 2}
     ), (  # KI1 +1 (İşaretleri denetle) · R243 E:G4b INC-G1-9: SAVUNMA 29 → 28 · 2.4.4 DA4: SAVUNMA 28 → 21
         toplam
-    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43 · DB2B: 43 → 59 (pasif düğmelerin ikinci kilidi)
+    )  # KP-7 B: SAVUNMA 13 → 21 · B2: ULASILAMAZ 13 → 31 · KP-8 D: ULASILAMAZ 31 → 45, SAVUNMA 21 → 29 · GA B3: PLATFORM 1 → 2 · KK1: ULASILAMAZ 45 → 46 · B:G5b-3a INC-B-12 (Y649): 47 → 48 · D:G5b-4b UX-076 (Y703): 48 → 49 · 2.4.4 DA-16: 49 → 47 · DA2: 47 → 44 · DA5: 44 → 45 · TG2e: 45 → 44, SAVUNMA 21 → 20 (Seans Detayı) · TG2c: 44 → 43 · DB2B: 43 → 59 (pasif düğmelerin ikinci kilidi) · GK6 C19: 59 → 60
     assert set(toplam) <= set(ETIKETLER)
 
 

@@ -135,6 +135,30 @@ it("KRİTİK: sekme değişince (kayıtlı ayar «Yükle» de Manuel'e geçirir)
   await secondPressIsHeld(u);
 });
 
+it("KRİTİK: Hazır ayar'da hedef seçiliyken hasta seçilince ya da üstteki pencere kapanınca ikinci basış seans BAŞLATMAZ; yarım saniye sonra başlatır", async () => {
+  mockPost.mockImplementation(async (path: string) => (path === "/hardware/auto_preset"
+    ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : { status: "success" }));
+  const u = await manual();
+  await press(u.getByTestId("kontrol-sekme-automatic"));
+  await pass();
+  await press(u.getByTestId("kontrol-hedef-0"));
+  await openList(u);
+  await press(rows(u)[0]);
+  await pass(120);
+  const button = () => u.getByTestId("kontrol-otomatik-baslat");
+  const start = () => press(button());
+  expect(button().props.accessibilityState).toMatchObject({ disabled: false }); // aparat: basışı düğmenin kapalı oluşu tutmuyor
+  await start();
+  expect(starts()).toBe(0);
+  await pass();
+  markScreenChange(); // üstünde açık duran pencere kapandı (Kontrol yeniden çizilmez)
+  await start();
+  expect(starts()).toBe(0);
+  await pass();
+  await start();
+  expect(starts()).toBe(1);
+});
+
 it("KRİTİK: bobin kartı — ekran yeni açıldıysa «Bobini başlat» bekler, «Bobini durdur» BEKLEMEZ", async () => {
   const u = await manual();
   const start = () => press(u.getAllByLabelText(T("kontrol.panel.baslatEtiketi"))[2]);

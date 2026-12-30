@@ -50,9 +50,9 @@ jest.mock("@/components/domain/SessionProgressCard", () => ({ SessionProgressCar
 jest.mock("@/components/domain/AiProPanel", () => ({ AiProPanel: () => null }));
 jest.mock("@/components/domain/EFieldBar", () => ({ EFieldBar: () => null }));
 jest.mock("@/components/domain/CoilParameterPanel", () => ({ CoilParameterPanel: () => null, CoilColumnsHeader: () => null }));
-let mockModal: { visible?: boolean; session?: unknown } = {};
+let mockModal: { visible?: boolean; session?: unknown; onClose?: () => void } = {};
 jest.mock("@/components/domain/ObservationNotesModal", () => ({
-  ObservationNotesModal: (p: { visible?: boolean; session?: unknown }) => {
+  ObservationNotesModal: (p: { visible?: boolean; session?: unknown; onClose?: () => void }) => {
     mockModal = p;
     return null;
   },
@@ -266,6 +266,17 @@ describe("UX-001 (+087) — gözlem notu pencere DEĞİL, isteğe bağlı tek sa
     fireEvent.press(u.getByTestId("kontrol-gozlem-satiri-ac"));
     expect(mockModal.visible).toBe(true);
     expect(u.queryByTestId("kontrol-gozlem-satiri")).toBeNull(); // pencere açıkken satır yok
+  });
+
+  it("KRİTİK: pencere kapanınca (kaydedildi ya da atlandı) not bir daha sorulmaz; satır geri gelmez", async () => {
+    const u = await seansliEkran();
+    await seansBitti(u);
+    expect(notuAc()).toBe(true);
+    await act(async () => mockModal.onClose?.());
+    expect(notSunuldu()).toBe(false);
+    expect(mockModal.session).toBeNull();
+    await cizdir(u);
+    expect(notSunuldu()).toBe(false);
   });
 
   // INC-B-40 (3) (R4a16-VG-2): A'nın dokunulmamış satırı B seansı boyunca bekliyor, B'nin teyitsiz (409) bitişinde yeniden beliriyordu → B için

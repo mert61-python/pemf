@@ -1207,7 +1207,7 @@ export function AiProPanel({
         null,
         // GK6 YENİ-C17: yanıt gecikse de sunucu isteği almıştır, seans sonradan başlayabilir → "ulaşmadı, tekrar deneyin" denmez.
         // ACİL DURDUR aynı ekranda, sekmelerin üstünde; açık pencere onu örter → ileti önce pencereyi kapattırır.
-        { ...hataYakala, onTimeout: () => { baslatmaYanitsizRef.current = proposal.proposalId ?? null; red = { durum: 0, detay: i18n.t("kontrol.ekran.baslatmaYanitGecikti") }; } }
+        { ...hataYakala, onTimeout: () => { baslatmaYanitsizRef.current = proposal.proposalId ?? /* istanbul ignore next -- ULASILAMAZ: kimliksiz öneri işlevin başında döner */ null; red = { durum: 0, detay: i18n.t("kontrol.ekran.baslatmaYanitGecikti") }; } }
       );
       // BG67: başlatma kilide takıldıysa pencere kilidin nedenini ve yapılacağı yazar (Seans ekranıyla aynı metin), değilse sunucunun gerekçesini.
       const latch = res?.status === "success" ? null : await latchNotice();

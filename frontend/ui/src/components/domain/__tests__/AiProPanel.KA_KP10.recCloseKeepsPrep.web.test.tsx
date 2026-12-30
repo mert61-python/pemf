@@ -14,9 +14,11 @@ jest.mock("react-native", () => {
 });
 let mockDurum: Record<string, unknown> = { active: false, localized: false };
 let mockBaslatYok = false;
+let mockBaslatRed: { durum: number; detay: string } | null = null;
 const ODAK = { kip: "KUYUCUK", doz_mT: 0.6, beklenen_mT: 0.6, tavan_mT: 1.2, pay_yuzde: 5, kuyular: [] };
 let mockOneriSayac = 0;
-const mockPost = jest.fn(async (yol: string, _govde?: unknown): Promise<unknown> => {
+type Secenek = { onHttpError?: (durum: number, detay?: string) => void };
+const mockPost = jest.fn(async (yol: string, _govde?: unknown, _yedek?: unknown, secenek?: Secenek): Promise<unknown> => {
   if (yol === "/ai/pro/propose") {
     return {
       proposalId: `p-${++mockOneriSayac}`,
@@ -27,6 +29,10 @@ const mockPost = jest.fn(async (yol: string, _govde?: unknown): Promise<unknown>
     };
   }
   if (yol === "/ai/pro/hazirlik/baslat" && mockBaslatYok) return null;
+  if (yol === "/ai/pro/hazirlik/baslat" && mockBaslatRed) {
+    secenek?.onHttpError?.(mockBaslatRed.durum, mockBaslatRed.detay);
+    return null;
+  }
   return { status: "success" };
 });
 const mockConfirm = jest.fn(async () => true);
@@ -65,6 +71,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockDurum = { active: false, localized: false };
   mockBaslatYok = false;
+  mockBaslatRed = null;
   mockPost.mockClear();
   mockConfirm.mockClear();
 });
@@ -128,6 +135,16 @@ it("KP10: X'te hazırlık komutu sunucuya ULAŞMAZSA hazırlığa girilmez, eyle
   await act(async () => {});
   expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
   expect(u.getAllByText(/Hazırlık komutu sunucuya ulaşmadı/).length).toBeGreaterThan(0);
+});
+
+it("YENİ-C19: X'te sunucu hazırlığı REDDEDERSE onun gerekçesi yazar, 'ulaşmadı' denmez; hazırlığa girilmez", async () => {
+  const u = await oneriPenceresi();
+  mockBaslatRed = { durum: 409, detay: "Kabin kamerası seçilmedi." };
+  await act(async () => { fireEvent.press(u.getByLabelText("Kapat")); });
+  await act(async () => {});
+  expect(u.getAllByText(/Kabin kamerası seçilmedi/).length).toBeGreaterThan(0);
+  expect(u.queryByText(/ulaşmadı/)).toBeNull();
+  expect(u.queryByTestId("ai-pro-hazirlik-durdur")).toBeNull();
 });
 
 it("KRİTİK KP10: ölçüm TAZE iken de 'Konumu tazele' GÖRÜNÜR (eski uyarısı YOK) ve konumTazele akışını çağırır", async () => {
