@@ -54,7 +54,7 @@ export function PairingQrScanner({ open, onOpenChange, onCode, disabled }: {
     return (
       <>
         <Button label={t("ayarlar.eslestirmeRehberi.karekodOkut")} block onPress={() => void start()} disabled={disabled} icon={<ScanLine />} />
-        <PermitBox tur={denied.red} onKapat={denied.kapat} />
+        <PermitBox red={denied.red} onKapat={denied.kapat} />
       </>
     );
   }

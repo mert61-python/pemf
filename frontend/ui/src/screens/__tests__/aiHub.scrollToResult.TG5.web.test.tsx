@@ -3,10 +3,21 @@
  */
 /**
  * TG 5 — değerlendirme bitince sayfa sonucun başına kayar (sonuç, fotoğrafın ve düğmelerin altında ekranın dışında kalıyordu).
- * Kaydırıcı kabuğundur (`ScrollToContext`); burada çağrının HEDEFİ ölçülür. Beklerken, hatada ve yeni fotoğraf seçilince sayfa oynamaz.
+ * Kaydırıcı kabuğundur (`ScrollToContext`); burada çağrının HEDEFİ ölçülür. Beklerken ve yeni fotoğraf seçilince sayfa oynamaz; hatada yalnız
+ * hata kutusu görünmüyorsa ona gider (`ifHidden`, 2.4.5 #20).
  */
 const mockKaydir = jest.fn();
-jest.mock("@/context/ScrollToContext", () => ({ useScrollTo: () => mockKaydir }));
+jest.mock("@/context/ScrollToContext", () => {
+  const { useEffect, useRef } = require("react");
+  return {
+    useScrollTo: () => mockKaydir,
+    useBringIntoView: (yanit: object | null) => {
+      const kutu = useRef(null);
+      useEffect(() => { if (yanit) mockKaydir(kutu.current, { ifHidden: true }); }, [yanit]);
+      return kutu;
+    },
+  };
+});
 jest.mock("react-native", () => jest.requireActual("react-native-web"));
 jest.mock("react-native-safe-area-context", () => {
   const R = require("react");
@@ -127,14 +138,16 @@ it("KRİTİK: hayvan sahibinin yüz fotoğrafında da sonuç kartına kayar", as
   mockKip = "veterinarian";
 });
 
-it("hata gelince sayfa oynamaz (hata kutusu düğmenin yanında)", async () => {
+it("hata gelince sayfa sonuca gitmez; yalnız görünmüyorsa hata kutusuna gider", async () => {
   ozel = (y) => (y === "/ai/vision/thermal" ? [503, { detail: "Yapay zekâ kurulu değil." }] : undefined);
   await ekraniCiz(s);
   await etiketeBas(s, T("ai.modul.termal.ad"));
   await fotografSec();
   await metneBas(s, T("ai.fgs.analiziBaslat"));
   await s.bosalt(6);
-  expect(mockKaydir).not.toHaveBeenCalled();
+  expect(mockKaydir).toHaveBeenCalledTimes(1);
+  expect(mockKaydir.mock.calls[0][1]).toEqual({ ifHidden: true });
+  expect((mockKaydir.mock.calls[0][0] as HTMLElement).getAttribute("data-testid")).toBe("analiz-hata-kutusu");
 });
 
 it("kaynakta sonuç çizen HER kart aynı sonuç panelinden geçer; panel kaydırma işaretini taşır (yeni modül işaretsiz eklenirse kırmızı)", () => {

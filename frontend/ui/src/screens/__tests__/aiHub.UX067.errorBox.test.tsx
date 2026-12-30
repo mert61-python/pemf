@@ -1,7 +1,7 @@
 // Author: mertaygn, cglrgrkn
 /**
  * UX-067 (istem 136B G5-AI; arayüz kolu): analiz hatası 3 sn'lik tostta görünüp kayboluyordu, panelde iz kalmıyordu ("bastım, olmadı").
- * SONRA: hata tostu AYNEN + modülün içinde KALICI kutu (aynı ileti) + "Ne yapmalı" + [Tekrar dene] (isteği yeniden yollar) + [Kapat];
+ * SONRA: modülün içinde KALICI kutu (2.4.5 #20: hata tostu kalktı, ileti tek) + "Ne yapmalı" + [Tekrar dene] (isteği yeniden yollar) + [Kapat];
  * yeni analiz başlayınca kutu kalkar; başarıda geri gelmez. Ortak `useAnalizHatasi` 13 modülde (burada termal + fantom + Kedi Sesi örneklenir).
  * [Tekrar dene] analiz düğmesiyle AYNI kapıda pasif (girdi yok / kayıt sürüyor); analiz DIŞI hata (ses kaydı başlatılamadı) yalnız tostta.
  */
@@ -64,7 +64,7 @@ const mockKayitHazirla = jest.fn(async () => undefined);
 
 import React from "react";
 import { Image, StyleSheet } from "react-native";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 
 import i18n from "i18next";
 import { AiHubScreen as Ekran } from "@/screens/AiHubScreen";
@@ -102,18 +102,15 @@ describe("UX-067 · analiz hatası kalıcı kutuda", () => {
   // dil her testten sonra TR'ye döner (EN testi düşerse sonraki testlere sızmasın)
   afterEach(async () => { await act(async () => { await i18n.changeLanguage("tr"); }); });
 
-  it("termal: sunucu reddi → kutu (son hata tostuyla AYNI ileti + 'Ne yapmalı'); [Tekrar dene] isteği yeniden yollar; başarıda kutu yok", async () => {
+  it("termal: sunucu reddi → kutu (tek ileti, ayrıca bildirim yok + 'Ne yapmalı'); [Tekrar dene] isteği yeniden yollar; başarıda kutu yok", async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ detail: "Termal analiz sırasında hata oluştu." }) });
     const u = await termalAc();
     expect(kutu(u)).toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Değerlendir")); });
     await waitFor(() => expect(kutu(u)).not.toBeNull());
-    const son = hataTostlari().pop();
-    expect(son).toBeTruthy();
-    expect(u.queryAllByText(son as string).length).toBeGreaterThan(0);
+    expect(hataTostlari()).toEqual([]); // 2.4.5 #20: aynı hata bir de bildirim olarak çıkıyordu
+    expect(within(kutu(u)).getByRole("alert")).toHaveTextContent(/Termal analiz sırasında hata oluştu\./);
     expect(u.queryByText(/^Ne yapmalı:/)).not.toBeNull();
-    // anlık duyuru tostun (role alert); kalıcı kutu ikinci `alert` DEĞİL (çift okuma + `[role="alert"]` okuyan kapılar)
-    expect(kutu(u).props.accessibilityRole).toBeUndefined();
     const once = (global.fetch as jest.Mock).mock.calls.length;
     (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => ({ status: "success", image_base64: "X", prediction: { label: "Healthy", confidence: 0.9 } }) });
     await act(async () => { fireEvent.press(u.getByText("Tekrar dene")); });

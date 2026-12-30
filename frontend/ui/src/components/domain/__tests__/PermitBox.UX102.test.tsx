@@ -15,14 +15,14 @@ afterEach(() => { jest.restoreAllMocks(); mockYerel = true; });
 
 describe("PermitBox", () => {
   it("tür yoksa hiçbir şey çizmez", () => {
-    const u = render(<PermitBox tur={null} onKapat={jest.fn()} />);
+    const u = render(<PermitBox red={null} onKapat={jest.fn()} />);
     expect(u.queryByTestId("izin-kutusu")).toBeNull();
   });
 
   it("kamera: metin + ayarlar; openSettings reddederse ÇÖKMEZ", async () => {
     const ayar = jest.spyOn(Linking, "openSettings").mockRejectedValue(new Error("yok"));
     const kapat = jest.fn();
-    const u = render(<PermitBox tur="kamera" onKapat={kapat} />);
+    const u = render(<PermitBox red={{ tur: "kamera" }} onKapat={kapat} />);
     expect(u.queryByText(/^Kamera izni verilmedi/)).not.toBeNull();
     await act(async () => { fireEvent.press(u.getByText("Telefon ayarlarını aç")); });
     expect(ayar).toHaveBeenCalled();
@@ -33,7 +33,7 @@ describe("PermitBox", () => {
   it("web — tarayıcı (backend başka makinede): ayar düğmesi YOK, kilit simgesi ipucu VAR, 'Telefon ayarları' YOK", () => {
     jest.replaceProperty(Platform, "OS", "web");
     mockYerel = false;
-    const u = render(<PermitBox tur="mikrofon" onKapat={jest.fn()} />);
+    const u = render(<PermitBox red={{ tur: "mikrofon" }} onKapat={jest.fn()} />);
     expect(u.queryByText("Telefon ayarlarını aç")).toBeNull();
     expect(u.queryByText(/adres çubuğundaki kilit simgesinden/)).not.toBeNull();
     expect(u.queryByText("Mikrofon izni verilmedi — kayıt alınamaz.")).not.toBeNull();
@@ -46,7 +46,7 @@ describe("PermitBox", () => {
     ["mikrofon", "Mikrofon izni verilmedi — kayıt alınamaz.", /Gizlilik ve güvenlik › Mikrofon'da mikrofon erişimini/],
   ] as const)("INC-B-11 + INC-B-13 web — backend BU makinede, %s: telefon yönergesi YOK; Windows gizlilik yönergesi VAR, ALTINDA tarayıcı (localhost) kilit ipucu da VAR", (tur, ana, ipucu) => {
     jest.replaceProperty(Platform, "OS", "web");
-    const u = render(<PermitBox tur={tur} onKapat={jest.fn()} />);
+    const u = render(<PermitBox red={{ tur }} onKapat={jest.fn()} />);
     expect(u.queryByText(ana)).not.toBeNull();
     expect(u.queryByText(ipucu)).not.toBeNull();
     expect(u.queryByText(/yeniden açın/)).not.toBeNull();
@@ -57,7 +57,7 @@ describe("PermitBox", () => {
   });
 
   it("INC-B-11 telefon: telefon metni + [Telefon ayarlarını aç] AYNEN; masaüstü / tarayıcı ipucu YOK", () => {
-    const u = render(<PermitBox tur="mikrofon" onKapat={jest.fn()} />);
+    const u = render(<PermitBox red={{ tur: "mikrofon" }} onKapat={jest.fn()} />);
     expect(u.queryByText("Mikrofon izni verilmedi — kayıt alınamaz. Telefon ayarlarından bu uygulamaya mikrofon izni verin.")).not.toBeNull();
     expect(u.queryByText("Telefon ayarlarını aç")).not.toBeNull();
     expect(u.queryByText(/Windows|adres çubuğu/)).toBeNull();

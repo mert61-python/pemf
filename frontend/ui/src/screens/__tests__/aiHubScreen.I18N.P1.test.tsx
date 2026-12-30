@@ -66,7 +66,7 @@ jest.mock("expo-audio", () => ({
 
 import React from "react";
 import { TextInput } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import i18n from "i18next";
 import { AiHubScreen } from "@/screens/AiHubScreen";
 import { __bayrakTestiAyarla } from "@/i18n/lang";
@@ -93,6 +93,12 @@ afterEach(async () => {
     await dilSec("tr", depo);
   });
 });
+
+/** Analiz hatası modülün içindeki kutuda yazar, ayrıca bildirim çıkmaz (2.4.5 #20). */
+const errorBox = (u: ReturnType<typeof render>) => {
+  expect(mockShowToast).not.toHaveBeenCalled();
+  return within(u.getByTestId("analiz-hata-kutusu")).getByRole("alert").props.children;
+};
 
 async function enYap() {
   __bayrakTestiAyarla(true);
@@ -275,24 +281,24 @@ describe("bölüm 3 — hastalık (XGBoost) modülü, AI Pro köprüsü metinler
     const tr = render(<AiHubScreen />);
     fireEvent.press(tr.getByLabelText("Hastalık"));
     await bas(tr, "Belirtileri değerlendir");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Lütfen en az 2 belirti seçin.", "error");
+    expect(errorBox(tr)).toBe("Lütfen en az 2 belirti seçin.");
     fireEvent.press(tr.getByText("Kusma"));
     fireEvent.press(tr.getByText("Öksürük"));
     fireEvent.changeText(field(tr, "Yaş"), "99");
     await bas(tr, "Belirtileri değerlendir");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Yaş geçersiz (0–40 aralığında olmalı).", "error");
+    expect(errorBox(tr)).toBe("Yaş geçersiz (0–40 aralığında olmalı).");
     tr.unmount();
     mockHastaNo += 1;
     await enYap();
     const en = render(<AiHubScreen />);
     fireEvent.press(en.getByLabelText("Disease"));
     await bas(en, "Evaluate signs");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Please select at least 2 signs.", "error");
+    expect(errorBox(en)).toBe("Please select at least 2 signs.");
     fireEvent.press(en.getByText("Vomiting"));
     fireEvent.press(en.getByText("Coughing"));
     fireEvent.changeText(field(en, "Age"), "99");
     await bas(en, "Evaluate signs");
-    expect(mockShowToast).toHaveBeenLastCalledWith("Age is invalid (must be between 0 and 40).", "error");
+    expect(errorBox(en)).toBe("Age is invalid (must be between 0 and 40).");
   });
 
   async function analizeGit(u: ReturnType<typeof render>, tani: string, semptomlar: string[], dugme: string) {
@@ -775,13 +781,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await act(async () => {
       fireEvent.press(actionButton(tr, "Değerlendir"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: sayı girin (ör. 0,6).", "error");
+    expect(errorBox(tr)).toBe("Kuyu skoru eşiği: sayı girin (ör. 0,6).");
     fireEvent.changeText(tr.getByLabelText("Kuyu skoru eşiği"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
       fireEvent.press(actionButton(tr, "Değerlendir"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Kuyu skoru eşiği: 0 – 1 aralığında olmalı (girilen 5).", "error");
+    expect(errorBox(tr)).toBe("Kuyu skoru eşiği: 0 – 1 aralığında olmalı (girilen 5).");
     tr.unmount();
     mockHastaNo += 1;
     await enYap();
@@ -795,13 +801,13 @@ describe("bölüm 6 — Petri Kuyu modülü (araştırma)", () => {
     await act(async () => {
       fireEvent.press(actionButton(en, "Evaluate"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: enter a number (e.g. 0.6).", "error");
+    expect(errorBox(en)).toBe("Well score threshold: enter a number (e.g. 0.6).");
     fireEvent.changeText(en.getByLabelText("Well score threshold"), "5");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
       fireEvent.press(actionButton(en, "Evaluate"));
     });
-    expect(mockShowToast).toHaveBeenLastCalledWith("Well score threshold: must be between 0 and 1 (entered: 5).", "error");
+    expect(errorBox(en)).toBe("Well score threshold: must be between 0 and 1 (entered: 5).");
   });
 
   it("sonuç: özet / kuyu satırları / gerekçe / etkin ayarlar / köprü iki dilde; AI geçmişi kaydı TR ile BAYT BAYT aynı", async () => {

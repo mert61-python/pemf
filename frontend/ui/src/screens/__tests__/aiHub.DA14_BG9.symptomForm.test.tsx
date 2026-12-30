@@ -169,7 +169,8 @@ describe("BG9 — ondalık virgül", () => {
     fireEvent.changeText(u.getByLabelText("Ateş (°C)"), yazilan);
     mockTost.mockClear(); mockPost.mockClear();
     await degerlendir(u);
-    expect(mockTost.mock.calls[0][1]).toBe("error");
+    expect(u.getByTestId("analiz-hata-kutusu")).toBeTruthy(); // 2.4.5 #20: hata yalnız kutuda, bildirim yok
+    expect(mockTost).not.toHaveBeenCalled();
     expect(mockPost.mock.calls.filter((c: unknown[]) => c[0] === "/ai/disease")).toHaveLength(0);
   });
 });

@@ -2427,7 +2427,7 @@ export function AiProPanel({
       {oneriReddedildi ? <Notice text={t("ai.pro.oneriReddedildi")} testID="aipro-oneri-reddedildi" /> : null}
       {modelButton ? <ModelChoiceCards {...modelProps} onSec={chooseModel} compact onExpand={() => setModelKartlariAcik(true)} /> : arastirmaKipi ? intro : null}
       {settings}
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {mainButton}
       {startNotes}
       {modelButton || !arastirmaKipi ? intro : null}
@@ -2548,7 +2548,7 @@ export function AiProPanel({
       </List>
       {run.coils.length && bobinAyrintisiAcik ? <CoilRows coils={run.coils} /> : null}
       {durationError !== null ? <Notice tone="warn" text={durationError} /> : null}
-      <PermitBox tur={izin.red} onKapat={izin.kapat} />
+      <PermitBox red={izin.red} onKapat={izin.kapat} />
       {mainButton}
       {startNotes}
       <View style={s.again}>

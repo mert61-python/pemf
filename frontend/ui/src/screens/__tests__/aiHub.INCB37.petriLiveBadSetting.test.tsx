@@ -90,7 +90,8 @@ it("KRİTİK SIRA: geçersiz ayar canlıyı durdurunca nedeni KALICI kutuda gör
   const u = await petriAc();
   await esikYaz(u, "9");
   await canliyaBas(u);
-  await waitFor(() => expect(mockToast.mock.calls.filter((c) => c[1] === "error")).toHaveLength(1), { timeout: 5000 });
+  await waitFor(() => expect(kutu(u)).not.toBeNull(), { timeout: 5000 });
+  expect(mockToast.mock.calls.filter((c) => c[1] === "error")).toEqual([]); // 2.4.5 #20: hata yalnız kutuda
   await waitFor(() => expect(u.queryByText("Canlıyı Durdur")).toBeNull()); // ARA DOĞRULAMA: canlı durdu
   expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining("/vision/em_petri"), expect.anything());
   expect(within(kutu(u)!).getByText(/9/)).toBeTruthy();
