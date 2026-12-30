@@ -185,6 +185,14 @@ def test_KRITIK_taze_surec_BASKA_surecte_kosar_degeri_ve_hatayi_tasir():
         time_limit.taze_surecte(_is_atla, sinir_sn=60, ad="atla")
 
 
+@pytest.mark.parametrize(("zorunlu", "beklenen"), [("1", pytest.fail.Exception), ("0", pytest.skip.Exception)])
+def test_KRITIK_ZORUNLU_kipte_alt_surecteki_atlama_DUSER(monkeypatch, zorunlu, beklenen):
+    """Alt süreç ortamı devralır: eser zorunluyken oradaki `capraz.atla` düşer, ana süreç onu atlamaya çevirmez."""
+    monkeypatch.setenv("PEMF_CAPRAZ_KAYNAK_ZORUNLU", zorunlu)
+    with pytest.raises(beklenen, match="ağırlık yok"):
+        time_limit.taze_surecte(_is_atla, sinir_sn=60, ad="atla")
+
+
 def test_KRITIK_sinir_asilinca_surec_OLDURULUR_ve_tani_ALT_SURECTEN_gelir(pid_dosyasi):
     with pytest.raises(pytest.fail.Exception) as hata:
         time_limit.taze_surecte(_is_donen, sinir_sn=1, ad="dönen iş")

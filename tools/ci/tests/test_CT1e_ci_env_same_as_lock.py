@@ -74,5 +74,6 @@ def test_KRITIK_torch_CPU_tekerlegi_ve_onbellekler():
     is_ = _backend_isi()
     assert "--extra-index-url https://download.pytorch.org/whl/cpu" in is_
     assert _sabitler(KILIT)["torch"].endswith("+cpu")
-    assert re.search(r"cache: pip", is_) and re.search(r"cache: npm", is_)
+    # pip önbelleği koşullu: boş parçada pip koşmaz (`test_CT2f_firmware_CI_job.py`); koşul tutunca değer yine 'pip'tir.
+    assert re.search(r"cache: \$\{\{ [^}]*&& 'pip' \|\| '' \}\}", is_) and re.search(r"cache: npm", is_)
     assert "key: pemf-ci-modelleri-${{ hashFiles('tools/ci/ci_models_list.json') }}" in is_

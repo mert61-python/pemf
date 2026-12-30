@@ -107,6 +107,10 @@ IZIN: dict[str, tuple[int | None, str]] = {
         1,
         "TASARIM: KARŞIT kol — düz `pytest.importorskip`in ZORUNLU=1'de de ATLADIĞINI ölçer (ölçücünün ayırt ettiği kanıt); istisna `_yakala` içinde yakalanır, test atlanmaz",
     ),
+    'tools/testkit/src/pemf_testkit/time_limit.py': (
+        1,
+        "TASARIM: `taze_surecte` çocuk süreçte VERİLMİŞ atlama kararını ana sürece taşır; çocuk aynı ortamı devralır → ZORUNLU kipte `capraz.atla` orada DÜŞER ve buraya hata olarak gelir",
+    ),
     'tools/i18n/tests/test_i18n_launcher_infra.py': (
         1,
         "TASARIM: asgari NSIS betiğinin Tauri şablonuna özgü sembol sınırı (makensis ÇIKTISINA bağlı); eser yokluğu değil — dönüştürmek ZORUNLU'da sahte kırmızı üretirdi (K5-F P9 --haric)",
