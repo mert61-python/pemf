@@ -15,6 +15,7 @@ import importlib.util
 import json
 import re
 
+import pytest
 import yaml
 
 from pemf_testkit import TESTKIT_YOLU, kok
@@ -26,8 +27,12 @@ _spec.loader.exec_module(fk)
 TAKIM = KOK / "firmware" / "tests" / "host" / "loop"
 
 
+def _jobs() -> dict:
+    return yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]
+
+
 def _is() -> dict:
-    return yaml.safe_load((KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8"))["jobs"]["firmware"]
+    return _jobs()["firmware"]
 
 
 def _adimlar() -> str:
@@ -49,6 +54,42 @@ def test_KRITIK_firmware_isi_ARM_12_3_rel1_SABIT_OZETLE_derler():
     derle = [a for a in is_["steps"] if "tools/build/firmware_build.py --stm" in str(a.get("run", ""))]
     assert len(derle) == 1 and "if" not in derle[0], "STM32 derlemesi HER push'ta koşmuyor"
     assert "--fw-boyut" in run, "kart ikilisi boyutu iş özetine yazılmıyor"
+
+
+def _cache_step(job: dict) -> tuple[int, str]:
+    i, a = next(
+        (i, a) for i, a in enumerate(job["steps"]) if str(a.get("uses", "")).startswith("actions/setup-python@")
+    )
+    return i, str(a["with"].get("cache", ""))
+
+
+def _pip_steps(job: dict) -> list[dict]:
+    return [a for a in job["steps"] if "pip install" in str(a.get("run", ""))]
+
+
+@pytest.mark.parametrize(
+    ("job", "variable", "value", "step"),
+    [
+        ("firmware", "CI_ALAN", "== '1'", "ci_quick_set.py alan firmware"),
+        ("backend-parca", "CI_PARCA_BOS", "!= '1'", "ci_part.py bol"),
+    ],
+)
+def test_CRITICAL_pip_cache_only_when_pip_runs(job, variable, value, step):
+    """pip hiç koşmayan işte `cache: pip`, "Cache folder path … doesn't exist on disk" hatasıyla yeşil işi son adımda düşürüyordu."""
+    is_ = _jobs()[job]
+    i, cache = _cache_step(is_)
+    assert cache == f"${{{{ env.{variable} {value} && 'pip' || '' }}}}"
+    onceki = next(k for k, a in enumerate(is_["steps"]) if step in str(a.get("run", "")))
+    assert onceki < i, f"{variable} setup-python'dan önce yazılmıyor: koşul hep aynı değeri görür"
+    assert _pip_steps(is_) and all(f"env.{variable} {value}" in a["if"] for a in _pip_steps(is_))
+
+
+def test_CRITICAL_unconditional_pip_cache_needs_an_unconditional_pip_step():
+    for yol in sorted((KOK / ".github" / "workflows").glob("*.yml")):
+        for ad, is_ in yaml.safe_load(yol.read_text(encoding="utf-8"))["jobs"].items():
+            if any(str(a.get("uses", "")).startswith("actions/setup-python@") for a in is_.get("steps", [])):
+                if _cache_step(is_)[1] == "pip":
+                    assert any("if" not in a for a in _pip_steps(is_)), f"{yol.name}/{ad}"
 
 
 def test_KRITIK_firmware_isi_GCOV_ile_olcer_TABAN_ve_FARK_kapsami():
