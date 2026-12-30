@@ -155,7 +155,7 @@ export function OperatorSwitcher({ onBaskaHesap, kip, chip = "full" }: {
     ? (!ad.trim() ? t("hesap.operator.pasifAdPin")
       : (eskiPinGerek && eskiPin.length !== PIN_UZUNLUK) ? t("hesap.operator.pasifMevcutPin")
       : pin.length !== PIN_UZUNLUK ? t("hesap.operator.pasifPinBelirle") : "")
-    : (operators.length === 0 ? (kimlikDbOkunamiyor ? "" : t("hesap.operator.pasifKayitliYok", { tekil: terim.tekil }))
+    : (operators.length === 0 ? (kimlikDbOkunamiyor ? "" : t("hesap.operator.pasifKayitliYok"))
       : !secili ? t("hesap.operator.pasifListedenSec", { tekil: terim.tekil })
       : pin.length !== PIN_UZUNLUK ? t("hesap.operator.pasifPinGir") : "");
 
