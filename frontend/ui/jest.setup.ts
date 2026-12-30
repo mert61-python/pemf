@@ -55,6 +55,15 @@ afterAll(async () => {
   for (const c of mockSupabaseClients.splice(0)) await c.auth.stopAutoRefresh();
 });
 
+// 2.4.5 #G6: `waitFor` ve `findBy…` varsayılan olarak 1 sn bekler ve süre dolunca koşula son kez bakmadan düşer. 189 süit ölçüldü (30-12,
+// işlemci %100): varsayılan sınırda 0,4 sn'yi aşan bütün beklemeler ekranın ilk çiziminin işlemci süresiydi (en çok 1,08 sn), ürünün gecikmesi
+// değil. Koşul sağlanınca bekleme hemen biter; ürünün süresini ölçen test sahte saat kullanır. Kapı: src/__tests__/waitForHeavyFirstRender.
+jest.mock("@testing-library/react-native", () => {
+  const actual = jest.requireActual("@testing-library/react-native");
+  actual.configure({ asyncUtilTimeout: 5000 });
+  return actual;
+});
+
 // DA-15 / DA-20 (2.4.4): izin kutusu (`PermitBox`) AI Pro panelinde de çiziliyor ve mikrofon iznini expo-audio'dan okuyor; yerel modül
 // testte yüklenemez ("Cannot find native module 'ExpoAudio'"). VARSAYILAN: izin henüz verilmemiş; ses testleri kendi sahtesini kurar.
 jest.mock("expo-audio", () => ({ getRecordingPermissionsAsync: async () => ({ granted: false }) }));

@@ -215,7 +215,7 @@ describe("kabin kamerası istekleri uçuştayken", () => {
     const u = await canliAc();
     await waitFor(() => expect(bekleyen.kucuk).toHaveLength(1));
     await act(async () => { bekleyen.kucuk[0](yanit({ detail: "Kare okunamadı." }, 500)); });
-    await waitFor(() => expect(bekleyen.kucuk).toHaveLength(2), { timeout: 3000 });
+    await waitFor(() => expect(bekleyen.kucuk).toHaveLength(2));
     expect(mockToast).not.toHaveBeenCalled();
     await act(async () => { fireEvent.press(u.getByText("Canlıyı Durdur")); });
   });
