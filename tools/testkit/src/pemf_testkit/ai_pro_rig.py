@@ -22,6 +22,8 @@ import types
 
 import numpy as np
 
+from pemf_testkit import open_databases
+
 D_AI = 0.30  # sahte doz modelinin bobin başı duty oranı (seans duty'lerinden ayırt edilir)
 
 # ⚠️ TEST İSTEMCİSİ OLAY DÖNGÜSÜ (1-C, ölçüldü): TestClient her istekte AYRI bir iş parçacığında YENİ bir asyncio
@@ -178,6 +180,7 @@ def kur(monkeypatch, tmp_path, *, dongu_noop: bool = True):
             api._active_session.update(eski)
         ai_approval.clear()
         live_state.stm_komut_kabulu_bildir()
+        open_databases.kapat(db)  # açık kalırsa sonraki testin süre ölçümünde çöp toplamayla ölür
 
     return types.SimpleNamespace(
         api=api,
