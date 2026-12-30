@@ -1433,6 +1433,10 @@
       "surer": "Konum ölçülüyor"
     },
     "hazirlikIptal": "Hazırlığı iptal et",
+    "hazirlikKesildi": {
+      "hasta": "Hasta değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın.",
+      "ornek": "Örnek değiştiği için önceki hazırlık durduruldu. Sürdürmek için yeniden başlatın."
+    },
     "hedef": {
       "adsiz": "hedef",
       "baslik": "Hedefler (kare üstünden ya da buradan seçin)",

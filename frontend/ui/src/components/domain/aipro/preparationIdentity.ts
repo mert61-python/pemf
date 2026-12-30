@@ -1,0 +1,22 @@
+// Author: mertaygn, cglrgrkn
+/**
+ * AI Pro HAZIRLIĞININ KİMLİĞİ: profil + model + hasta (2.4.5 #11 / 34 / 53 / 57). Ekrandaki hedef, ölçüm, görüntü, öneri ve süren hazırlık
+ * yalnız bu kimliğindir; kimlik değişince hepsi birden silinir (alan alan değil, `AiProPanel` → `kimlikDegisti`).
+ * Hastanın ADI kimliğe yalnız numarası yoksa girer: kaydı düzenlemek hazırlığı kesmez.
+ */
+export const preparationIdentity = (profile: string, patient: { id?: string; name?: string } | null, model: string): string =>
+  [profile, model, patient?.id || patient?.name || ""].join("|");
+
+/** Aynı profil ve hasta, başka model (süren seansın modeli sonradan okunur). */
+export const withModel = (identity: string, model: string): string => {
+  const [profile, , ...patient] = identity.split("|");
+  return [profile, model, ...patient].join("|");
+};
+
+export const sameProfile = (a: string, b: string): boolean => a.split("|", 1)[0] === b.split("|", 1)[0];
+
+/** `/ai/pro/status` → `hazirlikKimligi`: sunucuda süren önizleme kimin. null / yok = bilinmiyor (eski sunucu, uzaktan girişsiz okuma). */
+export type PreparationOwner = { patient_id?: string; client_mode?: string } | null | undefined;
+
+export const ownsPreparation = (owner: PreparationOwner, patientId: string, profile: string): boolean =>
+  !owner || (owner.patient_id === patientId && owner.client_mode === profile);

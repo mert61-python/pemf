@@ -1433,6 +1433,10 @@
       "surer": "Measuring the position"
     },
     "hazirlikIptal": "Cancel the preparation",
+    "hazirlikKesildi": {
+      "hasta": "The previous preparation was stopped because the patient changed. Start it again to continue.",
+      "ornek": "The previous preparation was stopped because the sample changed. Start it again to continue."
+    },
     "hedef": {
       "adsiz": "target",
       "baslik": "Targets (select on the frame or here)",
