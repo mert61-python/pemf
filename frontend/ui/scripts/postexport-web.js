@@ -25,6 +25,8 @@ if (!/name="color-scheme"/.test(h)) inject.push('<meta name="color-scheme" conte
 if (!/color-scheme:\s*dark/.test(h)) inject.push("<style>:root { color-scheme: dark; }</style>");
 // Çizgi simgeler (svg) uzun yazının yanında ezilmesin: tarayıcı svg'yi küçültür, telefon uygulaması küçültmez.
 if (!/svg \{ flex-shrink/.test(h)) inject.push("<style>svg { flex-shrink: 0; }</style>");
+// Şifre kutusunda bizim göster / gizle düğmemiz varken Edge / WebView2 kendi gözünü de çiziyordu; düğmesiz kutuda onunki kalır.
+if (!/::-ms-reveal/.test(h)) inject.push("<style>input:not(:last-child)::-ms-reveal { display: none; }</style>");
 if (!/name="description"/.test(h))
   inject.push('<meta name="description" content="PEMF Vet — veteriner PEMF terapi cihazı kontrol konsolu.">');
 if (!/rel="icon"/.test(h)) inject.push('<link rel="icon" href="/favicon.ico">');

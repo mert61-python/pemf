@@ -1,13 +1,14 @@
 {
   "alan": {
     "ad": "First name",
-    "cepTelefonu": "Mobile phone — optional",
+    "cepTelefonu": "Mobile phone",
     "eposta": "Email address",
+    "istegeBagli": "optional",
     "sifre": "Password",
     "sifreGoster": "Show/hide password",
     "sifreTekrar": "Repeat password",
     "soyad": "Last name",
-    "unvan": "Title — optional"
+    "unvan": "Title"
   },
   "altBilgi": "Do not share your account with anyone.",
   "arastirmaIpucu": "Academic email detected — the Research Mode profile will be enabled.",
@@ -30,6 +31,7 @@
     "islemBasarisiz": "The operation failed.",
     "kayitBasarisiz": "Sign-up failed.",
     "kayitTamamlanamadi": "Registration could not be completed. If you already use this address, try signing in or resetting your password.",
+    "oturumYok": "To do this, connect to the internet, sign out and sign in again.",
     "sifreEnAz6": "The password must be at least 8 characters.",
     "sifreGir": "Enter your password.",
     "sifreKurallari": "The password does not meet the rules.",
@@ -66,14 +68,14 @@
   },
   "internetNotu": "Internet is needed once, for the first sign-in; after that the device works offline.",
   "klinik": {
-    "acilTelefon": "Clinic emergency phone — optional",
+    "acilTelefon": "Clinic emergency phone",
     "ad": "Clinic / Practice name",
-    "adres": "Full address — optional",
-    "baslik": "Clinic / Practice (optional)",
+    "adres": "Full address",
+    "baslik": "Clinic / Practice",
     "ilce": "District",
-    "kurumAdi": "Institution / University name — optional",
-    "kurumBaslik": "Institution (optional)",
-    "sehir": "City (province)"
+    "kurumAdi": "Institution / University name",
+    "kurumBaslik": "Institution",
+    "sehir": "City"
   },
   "kural": {
     "buyukHarf": "One uppercase letter",
@@ -98,5 +100,11 @@
     "gonderilemedi": "Could not be sent."
   },
   "sifremiUnuttum": "Forgot password?",
-  "siz": "You"
+  "siz": "You",
+  "yasal": {
+    "gizlilik": "Privacy Policy",
+    "kullanimSartlari": "Terms of Use",
+    "kvkk": "KVKK Privacy Notice",
+    "once": "By signing up you accept:"
+  }
 }

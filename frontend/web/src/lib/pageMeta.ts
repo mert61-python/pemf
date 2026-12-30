@@ -38,6 +38,7 @@ export const BILINEN_YOLLAR = [
   '/forgot',
   '/sifremi-unuttum',
   '/sifre-sifirla',
+  '/hesap',
 ] as const
 
 const OG_LOCALE: Record<SayfaDili, string> = { tr: 'tr_TR', en: 'en_US' }
@@ -80,6 +81,8 @@ export function sayfaBasligi(yol: string, t: Cevir, yasalBaslik: (slug: string) 
       return alt(t('ortak.sayfa.sifremiUnuttum'))
     case '/sifre-sifirla':
       return alt(t('hesap.sifirla.baslik'))
+    case '/hesap':
+      return alt(t('hesap.hesabim'))
     default: {
       const yasal = yasalBaslik(yoluSadelestir(yol).slice(1))
       return alt(yasal ?? t('bulunamadi.baslik'))
@@ -110,6 +113,8 @@ export function sayfaAciklamasi(yol: string, t: Cevir, yasalBaslik: (slug: strin
     case '/sifremi-unuttum':
     case '/sifre-sifirla':
       return t('ortak.sayfa.aciklamalar.sifre')
+    case '/hesap':
+      return t('ortak.sayfa.aciklamalar.hesap')
     default: {
       const belge = yasalBaslik(yoluSadelestir(yol).slice(1))
       return belge ? t('ortak.sayfa.aciklamalar.yasal', { belge }) : t('ortak.sayfa.aciklama')

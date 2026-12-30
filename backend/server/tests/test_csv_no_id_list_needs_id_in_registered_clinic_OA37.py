@@ -6,7 +6,7 @@ operatörlü klinikte KİMLİK ister.
 Arayüz kapısı B2-3.4 ile kapandı (kimliksizken id listesi gönderilir), uç kendisi kapsamsızdı: jetonsuz bir LAN istemcisi ya da kilit
 sonrası bir sekme tek istekle tüm klinik dökümünü alabiliyordu. Y103 (sahip): kayıtlı operatörlü klinikte kimse seçili değilse listeler
 kayıt GÖSTERMEZ — bu uç onun dışa aktarma yüzüdür.
-UYGULANAN (önerilen, geri alınabilir): kayıtlı operatörlü klinikte kimlik listesiz istek jetonsuz 428 "Operatör seçin"; kimlikli hekim
+UYGULANAN (önerilen, geri alınabilir): kayıtlı operatörlü klinikte kimlik listesiz istek jetonsuz 428 "Hekim seçin"; kimlikli hekim
 bugünkü gibi tümünü alır (rol modeli yok, A-28); operatörsüz klinik (Kural 2) ve kimlik listeli istek DEĞİŞMEZ.
 """
 

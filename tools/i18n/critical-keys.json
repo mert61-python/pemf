@@ -125,7 +125,7 @@
    "yuzey": "arayuz",
    "anahtar": "kabuk.cikis.eylemAdi",
    "tur": "seans",
-   "kaynak": "frontend/ui/src/components/ui/AppShell.tsx",
+   "kaynak": "frontend/ui/src/hooks/useSignOut.ts",
    "aciklama": "çıkış yapmak — durdurma kapısı (useTeardownGuard) cümlesinin eylem adı"
   },
   {

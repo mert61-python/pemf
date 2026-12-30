@@ -24,6 +24,12 @@ export const AUTH_OPTIONS = {
 
 export const supabase = createClient(url, anon, { auth: { ...AUTH_OPTIONS } })
 
+/** Şifreyi GERÇEKTEN sınamak için tek kullanımlık istemci (2.4.5 #39): oturumu yalnız bellektedir, sayfadaki oturumu etkilemez. */
+export const createVerifierClient = () =>
+  createClient(url, anon, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'pemf-sifre-denetimi' },
+  })
+
 /* TA T2 (Y292-3) · ŞİFRE SIFIRLAMA YALNIZ GERÇEK KURTARMA OTURUMUNDA. Eskiden `/sifre-sifirla` sayfası düz `SIGNED_IN` olayını ve
    o an var olan HERHANGİ bir oturumu "kurtarma hazır" sayıyordu → geçersiz / süresi dolmuş bağlantıyla gelen (ya da sayfayı elle
    açan) kişi, tarayıcıda girişli kalan hesabın şifresini değiştirebiliyordu. Kurtarma kanıtı = Supabase'in `PASSWORD_RECOVERY`

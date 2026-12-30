@@ -159,7 +159,7 @@ it("kayıt başlığı dar telefonda ortadan bölünmez: yer kalmazsa giriş ba�
 it("kayıt: telefonda başlığı iki satıra inen kutu, yanındakiyle aynı hizada durur", async () => {
   const u = render(<AuthScreen />);
   await press(u, "Kayıt ol");
-  let row = u.getByLabelText("Cep telefonu — opsiyonel").parent;
+  let row = u.getByLabelText("Cep telefonu").parent;
   while (row && (StyleSheet.flatten(row.props.style) as ViewStyle | undefined)?.flexWrap !== "wrap") row = row.parent;
   expect((StyleSheet.flatten(row!.props.style) as ViewStyle).alignItems).toBe("flex-end");
 });

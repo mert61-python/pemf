@@ -2,8 +2,8 @@
 /**
  * E-POSTA HESAPLARI — çoklu hesap menüsü (CH1 · Y151 / S-SG.6, sahip 2026-10-14: "ikisi de şimdi").
  *
- * Bu cihazda AÇIK e-posta hesapları (etkin işaretli) · başka hesaba tek dokunuşla geçiş · "Hesap ekle" · hesap başına "Çıkış" ·
- * "Tüm hesaplardan çık". Profil çipi menüsünden ve "Hekim Değiştir (bu cihaz)" penceresindeki bağlantıdan açılır.
+ * Bu cihazda AÇIK e-posta hesapları (etkin işaretli) · başka hesaba tek dokunuşla geçiş · "Hesap ekle" · birden çok hesapta hesap başına "Çıkış" ·
+ * "Tüm hesaplardan çık" (tek hesapta "Çıkış yap"). Profil çipi menüsünden ve "Hekim Değiştir (bu cihaz)" penceresindeki bağlantıdan açılır.
  *
  * ⚠️ HESAP ≠ HEKİM (metin bunu ayırır): hesap = giriş yapılan E-POSTA (jeton, abonelik, AI geçmişi); hekim = bu cihazı paylaşan, PIN'le
  * seçilen kişi ("Hekim Değiştir (bu cihaz)"). Hesap geçişi hekim kilidini ATLATMAZ: çok kullanıcılı cihazda geçmeden ÖNCE seçili hekim
@@ -88,11 +88,10 @@ export function AccountMenu({
     const etkin = etkinMi(eposta);
     /* istanbul ignore if -- ULASILAMAZ: etkin hesabın Çıkış düğmesi aynı koşulla pasif */
     if (etkin && engel) return; // etkin hesaptan çıkış = geçiş / söküm → seans sürerken kapalı
-    const baska = liste.length > 1;
     const ok = await platformConfirm(
       t("hesap.menu.cikisBaslik"),
       etkin
-        ? (baska ? t("hesap.menu.cikisGovdeGecer", { eposta }) : t("hesap.menu.cikisGovdeTekrar", { eposta }))
+        ? t("hesap.menu.cikisGovdeGecer", { eposta })
         : t("hesap.menu.cikisGovdeBaska", { eposta, etkin: session?.email ?? "" }),
       t("kabuk.cikis.etiket"),
     );
@@ -121,7 +120,8 @@ export function AccountMenu({
     await hesapEkle();
   };
 
-  const cikisEtiketi = liste.length > 1 ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket");
+  const birdenCok = liste.length > 1;
+  const cikisEtiketi = birdenCok ? t("kabuk.cikis.tumHesaplar") : t("kabuk.cikis.etiket");
   return (
     <ScrollableModalCard
       visible={visible}
@@ -157,10 +157,11 @@ export function AccountMenu({
                   onPress={() => void gec(e)}
                   accessibilityLabel={etkin ? t("hesap.menu.etkinHesapEtiketi", { e }) : t("hesap.menu.hesabaGecEtiketi", { e })}
                   meta={etkin ? <Badge tone="good" icon={<Check />} label={t("hesap.menu.etkin")} /> : <Text style={s.quiet}>{t("hesap.menu.gec")}</Text>}
-                  trailing={(
+                  // 2.4.5 #48: tek hesapta satırdaki "Çıkış" ile alttaki "Çıkış yap" aynı işti; alttaki kalır (o seansı da durdurur).
+                  trailing={birdenCok ? (
                     <Button variant="secondary" icon={<LogOut />} label={t("ortak.cikis")} accessibilityLabel={t("hesap.menu.hesaptanCikEtiketi", { e })}
                       onPress={() => void cik(e)} disabled={mesgul || (etkin && !!engel)} />
-                  )}
+                  ) : undefined}
                 />
               </View>
             );

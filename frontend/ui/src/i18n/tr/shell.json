@@ -23,9 +23,9 @@
     "baslik": "Çıkış Yap",
     "etiket": "Çıkış yap",
     "eylemAdi": "Çıkış yapmak",
-    "govde": "Oturum kapatılacak; tekrar girmek için e-posta ve şifre gerekir.",
+    "govde": "Oturum kapatılacak; tekrar girmek için internet, e-posta ve şifre gerekir.",
     "tumHesaplar": "Tüm hesaplardan çık",
-    "tumHesaplarGovde": "Bu cihazda açık {{hesapSayisi}} e-posta hesabının hepsinden çıkılacak; tekrar girmek için e-posta ve şifre gerekir.",
+    "tumHesaplarGovde": "Bu cihazda açık {{hesapSayisi}} e-posta hesabının hepsinden çıkılacak; tekrar girmek için internet, e-posta ve şifre gerekir.",
     "tumunden": "Tümünden çık"
   },
   "gecmis": {

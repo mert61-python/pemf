@@ -84,10 +84,12 @@
   "pencere": {
     "abonelikAciklama": "Aboneliğiniz bu hesaba tanımlanır (mobil ve masaüstü ile aynı).",
     "formdaKal": "Vazgeç, formda kal",
+    "hesapAciklama": "Aynı hesap bilgisayarda, telefonda ve bu sitede geçerlidir.",
     "hesapTuru": "Hesap türü",
     "indirmeAciklama": "İndirme için ücretsiz hesap yeterli — kart bilgisi istenmez. Giriş yapınca indirme kendiliğinden başlar.",
     "kapatmaSorusu": "Girdiğiniz bilgiler kaybolacak. Pencere kapatılsın mı?",
-    "servisYok": "Giriş servisine şu anda ulaşılamıyor. Kısa süre sonra tekrar deneyin; sürerse{{eposta}} adresine yazın."
+    "servisYok": "Giriş servisine şu anda ulaşılamıyor. Kısa süre sonra tekrar deneyin; sürerse{{eposta}} adresine yazın.",
+    "sifreAciklama": "E-postanızı yazıp \"Şifremi unuttum\" bağlantısına basın; size yeni şifre belirleme bağlantısı göndeririz."
   },
   "rota": {
     "giris": {
@@ -103,6 +105,11 @@
       "aciklama": "Giriş penceresinde e-postanızı yazıp \"Şifremi unuttum\" bağlantısına basın; size yeni şifre belirleme bağlantısı göndeririz. Pencere kapandıysa aşağıdaki düğmeyle yeniden açabilirsiniz."
     }
   },
+  "sayfa": {
+    "girisGerekli": "Şifrenizi değiştirmek ya da hesabınızı silmek için giriş yapın.",
+    "girisli": "Giriş yapılan hesap: {{eposta}}",
+    "menu": "Şifre ve hesap"
+  },
   "sifirla": {
     "anaSayfaBaglanti": "ana sayfadan giriş penceresini açıp",
     "baslik": "Yeni şifre belirle",
@@ -116,8 +123,55 @@
     "yeniSifre": "Yeni şifre",
     "yeniSifreTekrar": "Yeni şifre (tekrar)"
   },
+  "sifre": {
+    "baslik": "Şifreyi değiştir",
+    "degisti": "Şifreniz değişti. Öteki cihazlarda yeni şifreyle giriş yapın.",
+    "digerCihazlar": "Şifre değişince bu tarayıcıda oturumunuz açık kalır. Bilgisayardaki program ve telefonda kısa süre içinde kapanır; oralarda yeni şifreyle giriş yaparsınız.",
+    "goster": "Şifreleri göster",
+    "hata": {
+      "belirsiz": "Sunucudan yanıt gelmedi, şifreniz değişmiş olabilir. Sonraki girişte önce yeni şifrenizi, olmazsa eskisini deneyin.",
+      "degismedi": "Şifre değiştirilemedi, eski şifreniz geçerli. Biraz sonra yeniden deneyin.",
+      "mevcutHatali": "Mevcut şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş penceresinde \"Şifremi unuttum\" ile yenileyin.",
+      "mevcutYaz": "Mevcut şifrenizi yazın.",
+      "zayif": "Bu şifre kolay tahmin edilir. Daha uzun ve farklı bir şifre yazın."
+    },
+    "mevcut": "Mevcut şifre"
+  },
   "sifreKurali": "En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.",
   "sifremiUnuttum": "Şifremi unuttum",
+  "sil": {
+    "aciklama": "Kalıcıdır. Önce nelerin silineceğini görürsünüz.",
+    "baslik": "Hesabı sil",
+    "hata": {
+      "abonelik": "Süren bir aboneliğiniz var. Önce üstteki \"Hesabım\" menüsünden aboneliği iptal edin, sonra hesabınızı silin.",
+      "belirsiz": "Sunucudan yanıt gelmedi, hesabınız silinmiş olabilir. Biraz sonra yeniden deneyin; şifreniz artık kabul edilmiyorsa hesap silinmiştir.",
+      "borc": "Ödenmemiş kullanımınız var. Önce ödemeyi tamamlayın ya da {{eposta}} adresine yazın.",
+      "internet": "Hesabı silmek için internet gerekir. Bağlantınızı kontrol edip yeniden deneyin.",
+      "sifreHatali": "Şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş penceresindeki \"Şifremi unuttum\" ile yenileyin.",
+      "sifreYaz": "Şifrenizi yazın.",
+      "silinemedi": "Hesap silinemedi, hiçbir şey silinmedi. Biraz sonra yeniden deneyin.",
+      "sureDoldu": "Şifre onayının süresi (5 dakika) doldu. Şifrenizi yeniden yazın.",
+      "yapilamiyor": "Hesap silme şu an yapılamıyor, hiçbir şey silinmedi. Hesabınızın silinmesini {{eposta}} adresine yazarak isteyebilirsiniz."
+    },
+    "iptal": "İptal",
+    "kalanAd": "Bu kayıtlarda işlemi yapan kişi olarak yazan adınız ve e-postanız",
+    "kalanIz": "Silme işleminin kaydı: yalnız hesap numarası ve tarih, 3 yıl",
+    "kalanKayit": "Kabinin bilgisayarındaki hasta ve seans kayıtları. Silmek isterseniz hesabınızı silmeden önce programda silin.",
+    "kalanOdeme": "Yasaların saklanmasını istediği ödeme ve fatura kayıtları",
+    "kalanlar": "Silinmeyenler",
+    "kontrol": "Hesabınız kontrol ediliyor…",
+    "onayla": "Hesabımı sil",
+    "sifre": "Şifreniz",
+    "silindi": "Hesabınız silindi.",
+    "silinenAbonelik": "Abonelik ve jeton kayıtlarınız",
+    "silinenBilgi": "E-posta adresiniz, şifreniz ve kayıt olurken verdiğiniz bilgiler",
+    "silinenJeton": "Abonelik ve jeton kayıtlarınız. Kalan {{sayi}} jeton kullanılamaz hâle gelir.",
+    "silinenOturum": "Bütün oturumlarınız. Öteki cihazlarda en geç bir saat içinde kapanır.",
+    "silinenler": "Silinenler",
+    "uyari": "Bu işlem geri alınamaz.",
+    "uyariMetin": "{{eposta}} hesabı hemen silinir.",
+    "yenidenDene": "Yeniden dene"
+  },
   "tur": {
     "arastirmaci": "Araştırmacı / Kurum",
     "bireyselAlt": "Bireysel kullanım",

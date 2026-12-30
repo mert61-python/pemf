@@ -28,6 +28,7 @@
   button,.btn-link{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:20px;padding:0 24px;background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;}
   button:focus-visible,.btn-link:focus-visible{outline:2px solid var(--fg);outline-offset:2px;}
   .msg{margin-top:12px;font-size:14px;min-height:21px;}
+  .unusable #sub,.unusable input,.unusable button{display:none;}
   .msg.err{color:var(--danger);} .msg.ok{color:var(--good);}
   /* Başarı başlığının rengi betikte satır içi yazılıdır; açık zeminde de okunsun diye burada belirlenir. */
   #form h1{margin-top:12px;color:var(--good) !important;}
@@ -96,6 +97,15 @@
     sb.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") kurtarmaKimligi = (session && session.user && session.user.id) || null;
       else if (event === "SIGNED_OUT") kurtarmaKimligi = null;
+    });
+
+    // 2.4.5 #46: bağlantı işe yaramıyorsa (süresi dolmuş, daha önce kullanılmış, internet yok) bu sayfa AÇILINCA yazar ve kutular çizilmez;
+    // eskiden iki şifre yazılıp gönderilince öğreniliyordu. Adresi istemci çözer; oturum kurulamadıysa bağlantı işe yaramıyordur.
+    sb.auth.initialize().then(async ({ error }) => {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session) return;
+      document.getElementById("card").classList.add("unusable");
+      setMsg(error && error.name === "AuthRetryableFetchError" ? tf("authSayfa.reset.hata.baglanti") : tf("authSayfa.reset.hata.sureDolmus"), false);
     });
 
     document.getElementById("go").onclick = async () => {

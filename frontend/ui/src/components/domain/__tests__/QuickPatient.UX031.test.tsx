@@ -61,7 +61,7 @@ describe("UX-031 — hızlı hasta seçimi", () => {
     mockOp.operatorEmail = "";
     const u = await ciz();
     expect(u.queryAllByLabelText(/^Seç: /)).toHaveLength(0);
-    expect(u.queryByText(/operatör/i)).not.toBeNull();
+    expect(u.queryByText(/hekim seçin/i)).not.toBeNull();
   });
 
   it.each([["klinik", true], ["ev sahibi", false]])(

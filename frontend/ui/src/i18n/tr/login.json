@@ -1,13 +1,14 @@
 {
   "alan": {
     "ad": "Ad",
-    "cepTelefonu": "Cep telefonu — opsiyonel",
+    "cepTelefonu": "Cep telefonu",
     "eposta": "E-posta adresi",
+    "istegeBagli": "isteğe bağlı",
     "sifre": "Şifre",
     "sifreGoster": "Şifreyi göster/gizle",
     "sifreTekrar": "Şifre tekrar",
     "soyad": "Soyad",
-    "unvan": "Ünvan — opsiyonel"
+    "unvan": "Ünvan"
   },
   "altBilgi": "Hesabınızı başkasıyla paylaşmayın.",
   "arastirmaIpucu": "Akademik e-posta algılandı — Araştırma Modu profili açılacak.",
@@ -30,6 +31,7 @@
     "islemBasarisiz": "İşlem başarısız.",
     "kayitBasarisiz": "Kayıt başarısız.",
     "kayitTamamlanamadi": "Kayıt tamamlanamadı. Bu adresi zaten kullanıyorsanız giriş yapmayı ya da şifrenizi sıfırlamayı deneyin.",
+    "oturumYok": "Bu işlem için internete bağlanın, çıkış yapıp yeniden giriş yapın.",
     "sifreEnAz6": "Şifre en az 8 karakter olmalı.",
     "sifreGir": "Şifrenizi girin.",
     "sifreKurallari": "Şifre kurallarını karşılamıyor.",
@@ -66,14 +68,14 @@
   },
   "internetNotu": "İlk girişte bir kez internet gerekir; sonra cihaz internetsiz çalışır.",
   "klinik": {
-    "acilTelefon": "Klinik acil telefon — opsiyonel",
+    "acilTelefon": "Klinik acil telefon",
     "ad": "Klinik / Muayenehane adı",
-    "adres": "Açık adres — opsiyonel",
-    "baslik": "Klinik / Muayenehane (opsiyonel)",
+    "adres": "Açık adres",
+    "baslik": "Klinik / Muayenehane",
     "ilce": "İlçe",
-    "kurumAdi": "Kurum / Üniversite adı — opsiyonel",
-    "kurumBaslik": "Kurum (opsiyonel)",
-    "sehir": "Şehir (İl)"
+    "kurumAdi": "Kurum / Üniversite adı",
+    "kurumBaslik": "Kurum",
+    "sehir": "Şehir"
   },
   "kural": {
     "buyukHarf": "Bir büyük harf",
@@ -98,5 +100,11 @@
     "gonderilemedi": "Gönderilemedi."
   },
   "sifremiUnuttum": "Şifremi unuttum?",
-  "siz": "Siz"
+  "siz": "Siz",
+  "yasal": {
+    "gizlilik": "Gizlilik Politikası",
+    "kullanimSartlari": "Kullanım Şartları",
+    "kvkk": "KVKK Aydınlatma Metni",
+    "once": "Kayıt olarak şunları kabul edersiniz:"
+  }
 }

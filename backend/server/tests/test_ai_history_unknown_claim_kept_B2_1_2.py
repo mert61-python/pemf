@@ -94,7 +94,7 @@ def test_KRITIK_paylasilan_giris_epostasi_beyani_jetonsuz_toplu_silme_428(o):
     _tohum(o, ((PAYLASILAN, 3), (AYSE, 2)))
     r = o.yerel.post("/api/ai/log/delete_all", json={"confirm": "DELETE_ALL", "operator_email": PAYLASILAN})
     assert _say(o).get(PAYLASILAN) == 3, f"jetonsuz kayıtsız beyan AI geçmişini sildi: {r.status_code} {r.text[:150]}"
-    assert r.status_code == 428 and "Operatör seçin" in r.json().get("detail", ""), r.text[:200]
+    assert r.status_code == 428 and "Hekim seçin" in r.json().get("detail", ""), r.text[:200]
     assert _iz(o) == [("ai_log.delete_all", "", "reddedildi", 0, PAYLASILAN)], _iz(o)
 
 

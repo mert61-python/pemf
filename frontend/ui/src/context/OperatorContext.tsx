@@ -98,7 +98,7 @@ export function OperatorProvider({
   const sonEtkilesim = useRef<number>(Date.now());
 
   // ⚠️ Y113: liste okunamadığında NEDEN ayrılır — arka uç kimlik veritabanını okuyamıyorsa (503 + "Cihazın kimlik veritabanı
-  // okunamıyor — …") ekranlar "operatörünüzü seçin" DEMEZ (seçmek de imkânsız), arızayı ve çareyi söyler; ağ hatası / hazır
+  // okunamıyor — …") ekranlar "hekim seçin" DEMEZ (seçmek de imkânsız), arızayı ve çareyi söyler; ağ hatası / hazır
   // değil (başka 503) bugünkü gibi. Arıza sürerken de yeniden denenir → DB düzelince kendiliğinden kalkar.
   // Kapı: screens/__tests__/authDbUnreadable.Y113.web.test.tsx.
   const [kimlikDbOkunamiyor, setKimlikDbOkunamiyor] = useState(false);
@@ -215,7 +215,7 @@ export function OperatorProvider({
       // operatörü kritik bir anda PIN ekranına sokar. Seans bitince sayaç yeniden işler.
       if (sessionActive) { sonEtkilesim.current = Date.now(); return; }
       // ⚠️ D2.32 (B-6.8): hareketsizlik kilidi elle "Kilitle" İLE AYNI yoldan — jeton da DÜŞER. Eskiden yalnız
-      // `setActive(null)` vardı: ekranda "Operatör seçin" yazarken istekler önceki hekimin jetonunu taşıyor, seans/AI
+      // `setActive(null)` vardı: ekranda "Hekim seçin" yazarken istekler önceki hekimin jetonunu taşıyor, seans/AI
       // kaydı ve silmeler ona atfediliyordu (ölçüldü). Kapı: __tests__/OperatorContext.D232.lockToken.web.test.tsx.
       if (Date.now() - sonEtkilesim.current >= autoLockMs) lock();
     }, 30_000);

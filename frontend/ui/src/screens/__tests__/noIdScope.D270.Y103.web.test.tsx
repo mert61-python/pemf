@@ -10,7 +10,7 @@
  * `TreatmentHistoryScreen` ayrıca kuralın KENDİ kopyasını taşıyordu (`scope === "mine" && myEmail`) — aynı açık.
  *
  * SAHİP KARARI Y103: cihazda KAYITLI operatör varken kimse seçili değilse (ya da kilit sonrası) Hastalar, Seans Geçmişi
- * ve AI Geçmişi kayıt GÖSTERMEZ ve "Kayıtları görmek için operatörünüzü seçin" der. Kayıtlı operatörü OLMAYAN tek hekimli
+ * ve AI Geçmişi kayıt GÖSTERMEZ ve "Kayıtları görmek için hekim seçin" der. Kayıtlı operatörü OLMAYAN tek hekimli
  * klinikte bugünkü gibi tüm kayıtlar görünür (Kural 2). Profil / "son operatör" kalıcılığı EKLENMEZ.
  *
  * GERÇEK: AuthProvider, UserModeProvider, OperatorProvider (dolu operatör listesi, gerçek hareketsizlik zamanlayıcısı),

@@ -4,7 +4,7 @@
 ÖLÇÜLEN KUSUR (2-B §3.18 açık nokta, inceleme A1/A2 ölçtü): `/api/patients/delete_all` yalnız KONUMA (A-03: cihazın kendisi)
 bakıyordu; kayıtlı operatörlü klinikte kimse seçili değilken (ya da kilit sonrası) cihaz ekranından kliniğin TÜM hasta defteri
 kimliksiz silinebiliyordu, iz sahipsiz (`''`) yazılıyordu — "bütün hastaları kim sildi" sorusu cevapsızdı.
-SAHİP KARARI Y106: kayıtlı operatörlü klinikte seçili operatör (jeton) şart — kimliksiz 428 "Operatör seçin"; silme onun adına
+SAHİP KARARI Y106: kayıtlı operatörlü klinikte seçili operatör (jeton) şart — kimliksiz 428 "Hekim seçin"; silme onun adına
 kayda geçer. A-03 (yalnız cihazın kendisi) AYNEN; operatörsüz klinik (Kural 2) etkilenmez.
 
 GERÇEK: uç (TestClient soket IP'si — cihaz 127.0.0.1 / LAN / tünel başlıkları), `operator_tokens`, `auth_db`, hasta DB'si ve denetim
@@ -82,7 +82,7 @@ def test_KRITIK_kayitli_klinikte_cihazdan_KIMLIKSIZ_tumunu_sil_428_hicbiri_silin
     _jeton(o)
     r = o.cihaz.post("/api/patients/delete_all", json=ONAY)
     assert (r.status_code, _say(o)) == (428, 2), f"kimliksiz 'Tümünü Sil' kliniği sildi: {r.status_code} {r.text[:150]}"
-    assert r.json()["detail"].startswith("Operatör seçin"), r.text[:200]
+    assert r.json()["detail"].startswith("Hekim seçin"), r.text[:200]
     assert _iz(o) == [("", "reddedildi", 0)], _iz(o)
 
 
@@ -102,7 +102,7 @@ def test_KRITIK_kimlik_DB_OKUNAMAZKEN_tumunu_sil_428_ARIZA_iletisi(o, monkeypatc
         r = o.cihaz.post("/api/patients/delete_all", json=ONAY)
     assert (r.status_code, _say(o)) == (428, 2), r.text[:200]
     d = r.json()["detail"]
-    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Operatör seçin" not in d, d
+    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Hekim seçin" not in d, d
 
 
 def test_KARSIT_SECILI_operatorle_cihazdan_SILER_iz_ONUN_adina(o):

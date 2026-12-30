@@ -149,7 +149,7 @@ def test_KRITIK_kimlik_DB_okunamazsa_ariza_GORUNUR_operator_SAHIPSIZ(temiz, monk
     assert auth._kimlik_db_yolu() == "?"
     monkeypatch.setattr(adb, "get_auth_db", lambda: (_ for _ in ()).throw(OSError("auth_users.db kilitli")))
     assert auth.kimlik_db_okunamiyor() is True
-    assert auth.kimliksiz_detayi("Operatör seçin") == auth.kimlik_db_okunamiyor_metni()
+    assert auth.kimliksiz_detayi("Hekim seçin") == auth.kimlik_db_okunamiyor_metni()
     assert auth._kayitli_operator_mu("dr@ornek.vet") is True, "kimlik DB'si okunamazken kanıtsız beyan kabul edildi"
     monkeypatch.setattr(adb, "_auth_db", SimpleNamespace())  # db_path yok → öznitelik hatası
     assert auth._kimlik_db_yolu() == "?"

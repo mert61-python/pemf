@@ -427,8 +427,8 @@
       "tumor": "{{n}} tümör"
     },
     "kimlik": {
-      "degerlendirme": "Operatör seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
-      "oncekiDegerlendirmeler": "Operatör seçin — önceki değerlendirmeleri görmek için üst bardan hangi hekim olduğunuzu seçin."
+      "degerlendirme": "Hekim seçin — değerlendirme için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "oncekiDegerlendirmeler": "Hekim seçin — önceki değerlendirmeleri görmek için üst bardan hangi hekim olduğunuzu seçin."
     },
     "klinik": {
       "alan": {
@@ -948,14 +948,14 @@
       "seansSuruyor": "Seans sürüyor — süren seansın kaydı silinemez; önce seansı durdurun.",
       "seansYok": "Seans bulunamadı — zaten silinmiş olabilir; listeyi yenileyin.",
       "silinecekSecilmedi": "Silinecek seans seçilmedi.",
-      "silmeKapsami": "Silme kapsamı belirsiz. Kendi kayıtlarınız için operatör seçin; kliniğin tamamını silmek için isteğe {\"all_operators\": true} ekleyin.",
-      "silmeKapsamiKendi": "Silme kapsamı belirsiz: kendi kaydınızı silmek için operatör seçin.",
+      "silmeKapsami": "Silme kapsamı belirsiz. Kendi kayıtlarınız için hekim seçin; kliniğin tamamını silmek için isteğe {\"all_operators\": true} ekleyin.",
+      "silmeKapsamiKendi": "Silme kapsamı belirsiz: kendi kaydınızı silmek için hekim seçin.",
       "temizlenemedi": "Geçmiş temizlenemedi"
     },
     "kimlik": {
-      "disaAktar": "Operatör seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin.",
-      "notDuzenle": "Operatör seçin — seans notunu düzenlemek için önce üst bardan hangi hekim olduğunuzu seçin.",
-      "sensorKonumu": "Operatör seçin — sensör konumunu girmek için önce üst bardan hangi hekim olduğunuzu seçin."
+      "disaAktar": "Hekim seçin — tüm seans geçmişini dışa aktarmak için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "notDuzenle": "Hekim seçin — seans notunu düzenlemek için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "sensorKonumu": "Hekim seçin — sensör konumunu girmek için önce üst bardan hangi hekim olduğunuzu seçin."
     },
     "notSilindi": "Not silindi",
     "pemfVetKlasoru": {
@@ -1013,7 +1013,7 @@
   "hasta": {
     "hata": {
       "bulunamadi": "Hasta bulunamadı — zaten silinmiş olabilir; listeyi yenileyin.",
-      "ekleOperatorSecin": "Operatör seçin — hasta eklemek için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "ekleOperatorSecin": "Hekim seçin — hasta eklemek için önce üst bardan hangi hekim olduğunuzu seçin.",
       "kimlikAltyapisiYok": "Auth altyapisi kullanilamiyor",
       "listeOkunamadi": "Hasta kayıtları okunamadı (hasta veritabanı açılamıyor) — bu 'hasta yok' demek değil, yeni kart açmayın. Uygulamayı yeniden başlatın; sürerse teknik desteğe başvurun.",
       "operatorJetonuGerekli": "Operator token gerekli (hasta verisi korumali).",
@@ -1024,7 +1024,7 @@
       "topluSilmeAzami": "Tek istekte en fazla {{azami}} hasta silinebilir.",
       "topluSilmeOnaySecili": "Toplu silme için onay gerekli: gövdede {\"confirm\":\"DELETE_SELECTED\"} gönderin.",
       "topluSilmeOnayTumu": "Toplu silme için onay gerekli: gövdede {\"confirm\":\"DELETE_ALL\"} gönderin.",
-      "tumunuSilOperatorSecin": "Operatör seçin — tüm hastaları silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "tumunuSilOperatorSecin": "Hekim seçin — tüm hastaları silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
       "tumunuSilYalnizCihaz": "Tüm hastaları silmek yalnız cihazın kendi ekranından yapılabilir (telefon ya da ağdaki başka bir cihazdan değil)."
     }
   },
@@ -1328,7 +1328,7 @@
     },
     "kimlik": {
       "guncelleEki": " Uygulamanız hekim seçimi sunmuyorsa güncelleyin.",
-      "notKaydet": "Operatör seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin; notunuz ekranda duruyor."
+      "notKaydet": "Hekim seçin — seans notunu kaydetmek için hangi hekim olduğunuzu seçin; notunuz ekranda duruyor."
     },
     "mesaj": {
       "aktifYokStop": "Aktif seans yok. Çalışan bobin kalmasın diye STOP gönderildi.",
@@ -1353,7 +1353,7 @@
     }
   },
   "silme": {
-    "kimliksiz": "Operatör seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
+    "kimliksiz": "Hekim seçin — silmek için önce üst bardan hangi hekim olduğunuzu seçin.",
     "yabanci_one": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi.",
     "yabanci_other": "Cihaz dışından yalnız kendi kayıtlarınızı silebilirsiniz — seçimdeki {{count}} kayıt başka bir hekime ait ya da sahipsiz; bunları cihazın kendi ekranından silin. Hiçbir kayıt silinmedi."
   },
@@ -1451,8 +1451,8 @@
       "yedekAlmaSuruyor": "Bu cihazda bir yedek alma işlemi sürüyor — bitmesini bekleyin (büyük klinikte birkaç dakika sürebilir); işlemi tekrarlamayın."
     },
     "kimlik": {
-      "disaAktar": "Operatör seçin — kliniğin tüm kayıtlarının yedeğini almak için önce üst bardan hangi hekim olduğunuzu seçin.",
-      "geriYukleme": "Operatör seçin — dolu cihazda geri yükleme için önce üst bardan hangi hekim olduğunuzu seçin."
+      "disaAktar": "Hekim seçin — kliniğin tüm kayıtlarının yedeğini almak için önce üst bardan hangi hekim olduğunuzu seçin.",
+      "geriYukleme": "Hekim seçin — dolu cihazda geri yükleme için önce üst bardan hangi hekim olduğunuzu seçin."
     },
     "parola": {
       "basit": "Parola çok basit (aynı karakterlerin tekrarı). Farklı karakterler kullanın.",

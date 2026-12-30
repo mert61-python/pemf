@@ -118,7 +118,7 @@ def test_KRITIK_KURAL2_operatorsuz_klinik_ONEKLI_yolda_KILITLENMEZ(o, monkeypatc
 
 
 def test_KRITIK_kayitli_klinik_ONEKLI_yolda_kimlik_karari_DOGRU(o, monkeypatch, caplog):
-    """Kayıtlı operatörlü klinik: liste okunur; jetonlu değerlendirme sahibine 200; jetonsuz 428 "Operatör seçin" (arıza DEĞİL)."""
+    """Kayıtlı operatörlü klinik: liste okunur; jetonlu değerlendirme sahibine 200; jetonsuz 428 "Hekim seçin" (arıza DEĞİL)."""
     r = o.yerel.post("/api/operators/enroll", json={"email": AYSE, "display_name": "Dr. Ayşe", "pin": "123456"})
     assert r.status_code == 200, r.text[:200]
     aid = o.db.add_ai_analysis(module_id="m", patient_name="P", result_summary="ozet")
@@ -146,7 +146,7 @@ def test_KRITIK_kayitli_klinik_ONEKLI_yolda_kimlik_karari_DOGRU(o, monkeypatch, 
     )
     assert next(a for a in o.db.get_ai_analyses(limit=50) if a["id"] == aid).get("reviewed_by") == AYSE
     d = r_jetonsuz.json().get("detail", "")
-    assert r_jetonsuz.status_code == 428 and d.startswith("Operatör seçin") and ARIZA_BASI not in d, (
+    assert r_jetonsuz.status_code == 428 and d.startswith("Hekim seçin") and ARIZA_BASI not in d, (
         r_jetonsuz.status_code,
         d,
     )

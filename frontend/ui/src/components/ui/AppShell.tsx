@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useBackKey } from "@/hooks/useBackKey";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useSignOut } from "@/hooks/useSignOut";
 import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 import { installedModes } from "@/services/installedProfiles";
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
@@ -164,7 +165,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const tanitimBandi = useContext(TopBandHeightContext);
-  const { logout, session, hesaplar } = useAuth();
+  const { session, hesaplar } = useAuth();
   // CH1 · Y151: bu cihazda açık e-posta hesapları (etkin dahil). >1 iken "Çıkış Yap" TÜM hesaplardan çıkar → etiket bunu söyler.
   const hesapSayisi = hesaplar?.length ?? (session ? 1 : 0);
   const [hesapMenusuAcik, setHesapMenusuAcik] = useState(false);
@@ -196,6 +197,7 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   useEffect(() => eslesmeRehberiDinle((changing) => { setChangingDevice(changing); setRehberAcik(true); }), []); // DA-13: Kontrol'deki "eşleştirilmemiş" satırı da rehberi açar
   const { showToast } = useToast();
   const guardTeardown = useTeardownGuard();
+  const signOut = useSignOut();
   // D1.E02 · A-51: içerikteki ekran kendi acil durdurma düğmesini GERÇEKTEN çiziyor mu (işaret takılı mı).
   // UX-098: işaret `hedef` verdiyse (Ana Ekran) yalnız düğme bu kaydırma alanının görünür kısmındayken sayılır; alanın altını örten
   // bant (alt menü / klavye) `altOrtuRef`. Kaydırma, içerik ve boyut değişiminde `gorunurAlanDegisti` yeniden ölçtürür.
@@ -299,35 +301,12 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
   const { ana: primaryItems, kalan: moreRoutes } = menuyuBol(navItems, menuDuzeni.alt);
   const moreActive = moreRoutes.some((i) => i.key === activeRoute);
 
-  /**
-   * TEK çıkış handler'ı — profil menüsü, kenar çubuğu ve "Daha Fazla" sheet'i AYNI yolu kullanır
-   * (davranış sürüklenmesi olmasın).
-   *  1) HASTA GÜVENLİĞİ: bobinler çalışıyorsa önce onay + durdurma (useTeardownGuard); durdurma
-   *     teyit edilemezse çıkış İPTAL — operatör ACİL DURDUR'un olduğu ekranda kalır.
-   *  2) Boştayken de onay: "Çıkış Yap" artık Ayarlar'ın hemen ardında duruyor → yanlış dokunuş
-   *     riski var ve kazara çıkış, mobilde e-posta+şifre tekrarı demek.
-   * (useCallback ile sarılmadı: memoize edilmiş bir çocuğa geçmiyor ve React-compiler lint'i bu
-   *  bileşende mevcut memoizasyonu koruyamadığı için hata veriyordu — sade fonksiyon yeterli.)
-   */
-  const handleLogout = async () => {
+  /** Profil menüsü, kenar çubuğu ve "Daha Fazla" sheet'i AYNI çıkışı kullanır (`useSignOut`: önce durdurma, boştayken onay). */
+  const handleLogout = () => {
     // YENİ-A16: menü sorudan ÖNCE kapanır (`profilSec` gibi) — ACİL DURDUR soruyu kaldırınca kilit kutusu menünün perdesi altında kalmasın.
     setProfileMenuOpen(false);
     setShowMore(false);
-    const ok = await guardTeardown(t("kabuk.cikis.eylemAdi"), {
-      confirmWhenIdle: hesapSayisi > 1
-        ? {
-            // CH1 · Y151: etiket gerçeği söylesin — açık TÜM hesaplardan çıkılır.
-            title: t("kabuk.cikis.tumHesaplar"),
-            body: t("kabuk.cikis.tumHesaplarGovde", { hesapSayisi }),
-            confirmLabel: t("kabuk.cikis.tumunden"),
-          }
-        : {
-            title: t("kabuk.cikis.baslik"),
-            body: t("kabuk.cikis.govde"),
-            confirmLabel: t("kabuk.cikis.etiket"),
-          },
-    });
-    if (ok) logout();
+    return signOut();
   };
 
   /** BG84 (Y777 (4)): seans sürerken profil değişimi çıkışla AYNI soruyu sorar — ekran değişince seansın kartı ve durdurma düğmesi gözden kaybolur. */

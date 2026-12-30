@@ -117,6 +117,15 @@ describe("fetchDesktopSession — yanıt doğrulama", () => {
     }
   });
 
+  it("#40: jetonsuz `cevrimdisi` kaydı e-postasıyla kabul edilir; işaret tam `true` ve e-posta dolu değilse YOK sayılır", async () => {
+    mockGet.mockResolvedValue({ cevrimdisi: true, email: "op@klinik.com", access_token: "", refresh_token: "" });
+    await expect(fetchDesktopSession()).resolves.toEqual({ access_token: "", refresh_token: "", email: "op@klinik.com", cevrimdisi: true });
+    for (const bad of [{ cevrimdisi: true }, { cevrimdisi: true, email: "" }, { cevrimdisi: true, email: 7 }, { cevrimdisi: "true", email: "op@klinik.com" }, { email: "op@klinik.com" }]) {
+      mockGet.mockResolvedValue(bad);
+      await expect(fetchDesktopSession()).resolves.toBeNull();
+    }
+  });
+
   it("geçerli yanıtta alanlar taşınır", async () => {
     mockGet.mockResolvedValue(VALID);
     await expect(fetchDesktopSession()).resolves.toEqual({

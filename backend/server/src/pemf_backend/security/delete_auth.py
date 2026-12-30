@@ -8,7 +8,7 @@ geri dönüşsüz silebiliyordu (DENETIM-06 B-6.26, aday İG-6.4 ölçtü: 200 `
 KURAL (sahip kararı Y92 — plandan üstün):
   * Cihazda kayıtlı operatör YOKSA (Kural 2: tek hekimli klinik) kısıt YOK — bugünkü gibi silinir. A-01: LAN erişim
     sınıfı değişmez (kimlik kuralıdır, erişim kuralı değil).
-  * Kayıtlı operatör VARSA silme kimliği YALNIZ jetondan (`cozumlenmis_operator` beyansız): kimliksiz → 428 "Operatör seçin".
+  * Kayıtlı operatör VARSA silme kimliği YALNIZ jetondan (`cozumlenmis_operator` beyansız): kimliksiz → 428 "Hekim seçin".
   * Hedeflerden biri bile BAŞKA (cihazda kayıtlı) bir hekime aitse → 403 ve HİÇBİR kayıt silinmez (atomik: toplu silmenin "ya
     hepsi ya hiçbiri" sözleşmesiyle aynı). "Tüm Klinik" görünümü de değiştirmez.
   * ⚠️ Y104 (sahip kararı, önerilenden farklı): SAHİPSİZ kayıt — sahibi boş/NULL YA DA cihazda KAYITLI OLMAYAN bir e-posta
@@ -63,7 +63,7 @@ def sahiplik_kapisi(request, sahipler: dict, *, olay: str, scope: str) -> None:
         return  # Kural 2
     kimlik = cozumlenmis_operator(request)  # beyan YOK → yalnız jeton
     if not kimlik:
-        # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Operatör seçin" DEMEZ); iz nedeni ayırır.
+        # Y113: kimlik DB'si okunamıyorsa ileti arızayı ve çareyi söyler ("Hekim seçin" DEMEZ); iz nedeni ayırır.
         neden = "kimlik_db_okunamiyor" if kimlik_db_okunamiyor() else "kimliksiz"
         _iz.yaz(request, olay, scope=scope, item_count=0, outcome="reddedildi", detail={"neden": neden})
         raise HTTPException(status_code=428, detail=kimliksiz_detayi(kimliksiz_detay()))

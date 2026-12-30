@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Y120 (S-C.2 · sahip kararı) — `session_id` GÖNDERMEYEN eski istemcinin (APK 2.3.34) gözlem notu da kayıtlı operatörlü klinikte
-KİMLİK ister (428 "Operatör seçin"; Y107 / Y116 ile aynı ilke). Operatörsüz klinik (Kural 2) değişmez.
+KİMLİK ister (428 "Hekim seçin"; Y107 / Y116 ile aynı ilke). Operatörsüz klinik (Kural 2) değişmez.
 
 ÖLÇÜLEN (2-C inceleme A3 B5(iv) + önce-kırmızı): kayıtlı klinikte jetonsuz LAN `POST /api/session/notes {"notes": …, "patient_name": …}`
 (`session_id` YOK) → 200; not, hasta adıyla bulunan son bitmiş seansın (BAŞKA hekimin) satırına kimliksiz yazılıyordu.
@@ -96,7 +96,7 @@ def test_KRITIK_kayitli_klinikte_SESSION_IDsiz_eski_istemci_notu_428_satir_DEGIS
         f"kayıtlı klinikte kimliksiz eski istemci notu {r.status_code} {r.text[:200]} (Y120: 428)"
     )
     detay = r.json().get("detail", "")
-    assert "Operatör seçin" in detay and "güncelleyin" in detay, detay
+    assert "Hekim seçin" in detay and "güncelleyin" in detay, detay
     assert _satir(o, sid) == once, "reddedilen istek satırı DEĞİŞTİRDİ"
     assert any(oc == "reddedildi" and sc == "eski-istemci" for _e, oc, sc, _d in _iz(o)), _iz(o)
     # Kimlik kapısı güvenlik yollarını KAPATMAZ (Ö.4-Y8).

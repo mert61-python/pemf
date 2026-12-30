@@ -18,6 +18,7 @@ import { AuthModalProvider } from './context/AuthModal'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import ResetPassword from './pages/ResetPassword'
 import AuthRoute from './pages/AuthRoute'
+import Account from './pages/Account'
 import PageMeta from './components/PageMeta'
 
 function ScrollToTop() {
@@ -63,6 +64,7 @@ export default function App() {
                 <Route path="/giris" element={<AuthRoute kind="login" />} />
                 <Route path="/forgot" element={<AuthRoute kind="forgot" />} />
                 <Route path="/sifremi-unuttum" element={<AuthRoute kind="forgot" />} />
+                <Route path="/hesap" element={<Account />} />
                 <Route path="/support" element={<Support />} />
                 {LEGAL_DOCS.map((d) => (
                   <Route key={d.slug} path={`/${d.slug}`} element={<LegalPage />} />

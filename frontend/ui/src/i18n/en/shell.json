@@ -23,9 +23,9 @@
     "baslik": "Sign Out",
     "etiket": "Sign out",
     "eylemAdi": "Signing out",
-    "govde": "You will be signed out; you will need your email and password to sign in again.",
+    "govde": "You will be signed out; you will need an internet connection, your email and password to sign in again.",
     "tumHesaplar": "Sign out of all accounts",
-    "tumHesaplarGovde": "You will be signed out of all {{hesapSayisi}} email accounts open on this device; you will need your email and password to sign in again.",
+    "tumHesaplarGovde": "You will be signed out of all {{hesapSayisi}} email accounts open on this device; you will need an internet connection, your email and password to sign in again.",
     "tumunden": "Sign out of all"
   },
   "gecmis": {

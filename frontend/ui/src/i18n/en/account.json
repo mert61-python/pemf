@@ -14,7 +14,6 @@
     "cikisBaslik": "Sign out of account",
     "cikisGovdeBaska": "{{eposta}} will be removed from this device; your active account ({{etkin}}) will not change.",
     "cikisGovdeGecer": "You will be signed out of {{eposta}}. The device will switch to the other account that is open on it.",
-    "cikisGovdeTekrar": "You will be signed out of {{eposta}}. You will need your email and password to sign in again.",
     "degistirilemedi": "Could not switch accounts.",
     "epostaHesaplariBuCihaz": "Email accounts (this device)",
     "etkin": "Active",
@@ -25,13 +24,13 @@
     "hesaptanCikEtiketi": "Sign out of account {{e}}"
   },
   "operator": {
-    "aktifOperatorEtiketi": "Active operator: {{display_name}}. Switch.",
+    "aktifOperatorEtiketi": "Active {{tekil}}: {{display_name}}. Switch.",
     "baskaHesapAciklama": "To switch to another email account or add one, open \"Email accounts\".",
     "baslikDegistir": "Switch {{baslik}} (this device)",
     "buCihazaKaydol": "Register on this device",
     "buCihazdaEtkin": "Active on this device",
     "cihazaUlasilamadi": "Could not reach the device.",
-    "cokHataliKilitli": "Too many failed attempts — this operator is temporarily locked. Wait a few minutes.",
+    "cokHataliKilitli": "Too many failed attempts — this {{tekil}} is temporarily locked. Wait a few minutes.",
     "dogrulaniyor": "Verifying…",
     "epostaHesaplariDegistirEkle": "Email accounts (switch / add)",
     "etkin": "Active",
@@ -55,9 +54,8 @@
     "listeyeDon": "Back to list",
     "listeyeDonEtiketi": "Back to list",
     "mevcutPin": "Current PIN",
+    "mevcutPinHatali": "The current PIN is wrong.",
     "mevcutPinYer": "Your current PIN",
-    "operatorSecEtiketi": "Select operator",
-    "operatorSecin": "Select an operator",
     "ortakKullanimAciklama": "PIN-based quick switching between {{cogul}} who share this device. To switch or add an email account, open \"Email accounts\".",
     "pasifAdPin": "Enter your display name and set a 6-digit PIN.",
     "pasifKayitliYok": "First choose \"Register on this device\".",
@@ -72,26 +70,85 @@
     "pinHatali": "Incorrect PIN.",
     "pinYer": "6-digit PIN",
     "secEtiketi": "Select: {{ad}}",
+    "yeniPin": "New PIN",
     "yeniPinYer": "New 6-digit PIN",
     "zatenKayitli": "This email is already registered on this device. To change the PIN, enter your current PIN."
+  },
+  "sifre": {
+    "baslik": "Change password",
+    "bolum": "Password and account",
+    "degisti": "Your password has been changed. Sign in on your other devices with the new password.",
+    "degistir": "Change password",
+    "digerCihazlar": "After the change you stay signed in on this device. On your phone, other computers and the website you will be signed out shortly; sign in there with the new password.",
+    "gizle": "Hide passwords",
+    "goster": "Show passwords",
+    "hata": {
+      "ayniSifre": "The new password is the same as the current one. Enter a different password.",
+      "belirsiz": "No response from the server; your password may have changed. Next time you sign in, try the new password first, then the old one.",
+      "degismedi": "The password could not be changed; your old password still works. Try again in a moment.",
+      "mevcutHatali": "The current password is wrong. If you do not remember it, sign out and use \"Forgot password?\" on the sign-in screen.",
+      "mevcutYaz": "Enter your current password.",
+      "zayif": "This password is easy to guess. Enter a longer, different password."
+    },
+    "mevcut": "Current password",
+    "satirAciklama": "You will be asked for your current password. Internet is required.",
+    "yeni": "New password",
+    "yeniTekrar": "Repeat new password"
+  },
+  "sil": {
+    "baslik": "Delete account",
+    "eylemAdi": "Deleting the account",
+    "hata": {
+      "abonelik": "You have an active subscription. First cancel it from the \"My account\" menu on the website, then delete your account.",
+      "belirsiz": "No response from the server; your account may have been deleted. Try again in a moment; if your password is no longer accepted, the account has been deleted.",
+      "borc": "You have unpaid usage. Complete the payment first or write to {{eposta}}.",
+      "internet": "Deleting the account requires internet. Check your connection and try again.",
+      "sifreHatali": "The password is wrong. If you do not remember it, sign out and use \"Forgot password?\" on the sign-in screen.",
+      "silinemedi": "The account could not be deleted; nothing was deleted. Try again in a moment.",
+      "sureDoldu": "The password confirmation (5 minutes) has expired. Enter your password again.",
+      "yapilamiyor": "Account deletion is not available right now; nothing was deleted. You can ask for your account to be deleted by writing to {{eposta}}."
+    },
+    "kalanAd": "Your name and email address shown in those records as the person who carried out the procedure",
+    "kalanIz": "A record of the deletion: only the account number and the date, for 3 years",
+    "kalanKayit": "Patient and session records on the cabin's computer. To delete them, first use the \"{{ekran}}\" screen.",
+    "kalanOdeme": "Payment and invoice records that the law requires us to keep",
+    "kalanlar": "What is not deleted",
+    "kontrol": "Checking your account…",
+    "onayla": "Delete my account",
+    "satirAciklama": "Permanent. You first see what will be deleted.",
+    "sifre": "Your password",
+    "silindi": "Your account has been deleted.",
+    "silinenAbonelik": "Your subscription and credit records",
+    "silinenBilgi": "Your email address, your password and the details you gave when signing up",
+    "silinenJeton": "Your subscription and credit records. Your {{sayi}} remaining credits can no longer be used.",
+    "silinenOturum": "All your sign-ins. Other devices are signed out within an hour.",
+    "silinenler": "What is deleted",
+    "uyari": "This cannot be undone",
+    "uyariMetin": "The account {{eposta}} is deleted immediately."
   },
   "terim": {
     "arastirmaci": {
       "baslik": "Researcher",
       "cogul": "researchers",
       "cogulIle": "researchers",
+      "sec": "Select researcher",
+      "secin": "Select a researcher",
       "tekil": "researcher"
     },
     "hekim": {
       "baslik": "Veterinarian",
       "cogul": "veterinarians",
       "cogulIle": "veterinarians",
+      "sec": "Select veterinarian",
+      "secin": "Select a veterinarian",
       "tekil": "veterinarian"
     },
     "kisi": {
       "baslik": "Person",
       "cogul": "people",
       "cogulIle": "people",
+      "sec": "Select person",
+      "secin": "Select a person",
       "tekil": "person"
     }
   }

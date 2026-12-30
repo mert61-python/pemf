@@ -5,7 +5,7 @@
 düşmez". 2-B (`f9280c9`) yalnız YENİ arayüzde isteği engelledi; arka uçta (D2.41 + Y109) kimliksiz istek (eski APK, LAN'dan elle
 istek, kilit sonrası eski jeton) SAHİPSİZ hasta açıyordu (200) — arayüzün kapsam tek kaynağı (`patientScope.inScope`) sahipsiz
 kaydı kliniğin HER hekiminin "Benim" listesinde sayar.
-SAHİP KARARI Y110: kayıtlı operatörlü cihazda kimliksiz YENİ hasta → 428 "Operatör seçin" (kimlik DB'si okunamıyorsa Y113 iletisi);
+SAHİP KARARI Y110: kayıtlı operatörlü cihazda kimliksiz YENİ hasta → 428 "Hekim seçin" (kimlik DB'si okunamıyorsa Y113 iletisi);
 operatörsüz klinik (Kural 2) ve hasta GÜNCELLEME değişmez.
 
 GERÇEK: uçlar (TestClient — LAN 192.168.1.89 / yerel), `operator_tokens`, `auth_db` operatörleri, hasta DB'si (geçici); ölçüt ham
@@ -93,7 +93,7 @@ def test_KRITIK_kayitli_cihazda_KIMLIKSIZ_yeni_hasta_428_satir_YOK(o, beyan, ist
     assert (r.status_code, _say(o)) == (428, once), (
         f"kimliksiz hasta açıldı (kliniğin her hekiminin 'Benim' listesine düşer): {r.status_code} {r.text[:150]}"
     )
-    assert r.json().get("detail", "").startswith("Operatör seçin"), r.text[:200]
+    assert r.json().get("detail", "").startswith("Hekim seçin"), r.text[:200]
 
 
 def test_KRITIK_KILITLE_sonrasi_eski_jetonla_yeni_hasta_428(o):
@@ -105,7 +105,7 @@ def test_KRITIK_KILITLE_sonrasi_eski_jetonla_yeni_hasta_428(o):
 
 
 def test_KRITIK_kimlik_DB_OKUNAMAZKEN_yeni_hasta_428_ARIZA_iletisi(o, monkeypatch):
-    """Y113 ile tutarlı: kimlik DB'si okunamıyorsa da kapı KAPALI; ileti arızayı ve çareyi söyler, "Operatör seçin" demez."""
+    """Y113 ile tutarlı: kimlik DB'si okunamıyorsa da kapı KAPALI; ileti arızayı ve çareyi söyler, "Hekim seçin" demez."""
     from pemf_backend.security.auth_db import get_auth_db
 
     _jeton(o)
@@ -115,7 +115,7 @@ def test_KRITIK_kimlik_DB_OKUNAMAZKEN_yeni_hasta_428_ARIZA_iletisi(o, monkeypatc
         r = _ekle(o.lan, "")
     assert (r.status_code, _say(o)) == (428, once), r.text[:200]
     d = r.json().get("detail", "")
-    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Operatör seçin" not in d, d
+    assert d.startswith("Cihazın kimlik veritabanı okunamıyor —") and "Hekim seçin" not in d, d
 
 
 def test_KARSIT_A01_LAN_jetonlu_ekleme_jeton_SAHIBINE(o):

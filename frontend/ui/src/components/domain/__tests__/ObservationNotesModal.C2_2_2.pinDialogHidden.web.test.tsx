@@ -69,8 +69,8 @@ async function pinPenceresiAcik() {
   );
   await s.yaz("Gözlem notları", "taslak not");
   await s.metneTikla("Kaydet");
-  expect(s.metin()).toContain("Operatör seçin"); // ARA: 428 → pencere içi seçici
-  const cip = document.querySelector('[aria-label="Operatör seç"]') as HTMLElement;
+  expect(s.metin()).toContain("Hekim seçin"); // ARA: 428 → pencere içi seçici
+  const cip = document.querySelector('[aria-label="Hekim seç"]') as HTMLElement;
   await act(async () => { cip.click(); });
   await s.bosalt();
   await s.tikla("Seç: Dr Ayşe");
@@ -84,13 +84,13 @@ it("KRİTİK C2-2.2: not penceresi gizlenince (bobin çalışıyor) PIN penceres
   expect(s.varMi("PIN")).toBe(false);
 });
 
-it("KARŞIT C2-2.2: pencere yeniden açılınca not ve 'Operatör seçin' istemi KORUNUR, seçici geri gelir", async () => {
+it("KARŞIT C2-2.2: pencere yeniden açılınca not ve 'Hekim seçin' istemi KORUNUR, seçici geri gelir", async () => {
   await pinPenceresiAcik();
   await act(async () => { gorunurAyarla(false); });
   await s.bosalt();
   await act(async () => { gorunurAyarla(true); });
   await s.bosalt();
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe("taslak not");
-  expect(s.metin()).toContain("Operatör seçin");
-  expect(document.querySelectorAll('[aria-label="Operatör seç"]').length).toBe(1);
+  expect(s.metin()).toContain("Hekim seçin");
+  expect(document.querySelectorAll('[aria-label="Hekim seç"]').length).toBe(1);
 });

@@ -3,12 +3,12 @@
  */
 // Author: mertaygn, cglrgrkn
 /**
- * Y113 (S-B2.5 · 2-B incelemesi) — CİHAZIN KİMLİK VERİTABANI OKUNAMAZKEN arayüz "operatörünüzü seçin" DEMEZ; arızayı ve
+ * Y113 (S-B2.5 · 2-B incelemesi) — CİHAZIN KİMLİK VERİTABANI OKUNAMAZKEN arayüz "hekim seçin" DEMEZ; arızayı ve
  * çareyi söyler. Kapılar KAPALI kalır (B2-3.1: liste bilinmiyorken kimlik yok — istek gitmez).
  * ===========================================================================================================================
  * ÖLÇÜLEN KUSUR: arka uç auth DB'yi okuyamayınca `/api/operators` 503 döner (`be3e6ee`); arayüz bunu "liste bilinmiyor" sayıp
- * (B2-3.1) üç listede "Kayıtları görmek için operatörünüzü seçin", eklemede "Hasta eklemek için operatörünüzü seçin",
- * değerlendirmede "Operatör seçin" diyordu, çip "Operatör seçin" gösteriyordu ve pencere "Bu cihazda kayıtlı operatör yok"
+ * (B2-3.1) üç listede "Kayıtları görmek için hekim seçin", eklemede "Hasta eklemek için hekim seçin",
+ * değerlendirmede "Hekim seçin" diyordu, çip "Hekim seçin" gösteriyordu ve pencere "Bu cihazda kayıtlı operatör yok"
  * diyordu — operatör listesi OKUNAMIYORKEN operatör seçmek imkânsız; operatör yanlış eyleme yönlendiriliyordu.
  * SAHİP KARARI Y113: ileti, günlük ve arayüz "Cihazın kimlik veritabanı okunamıyor — …" der ve çareyi söyler.
  *
@@ -59,8 +59,8 @@ const IKI_HEKIM: SahteOperator[] = [{ email: A, display_name: "Dr. A" }, { email
 const ARKA_UC_ARIZA = "Cihazın kimlik veritabanı okunamıyor — kayıtların hangi hekime ait olduğu doğrulanamıyor; (arka uç).";
 const ARIZA = "Cihazın kimlik veritabanı okunamıyor —";
 const CARE = "uygulamayı kapatıp yeniden açın";
-const LISTE_ISTEMI = "Kayıtları görmek için operatörünüzü seçin";
-const EKLEME_ISTEMI = "Hasta eklemek için operatörünüzü seçin";
+const LISTE_ISTEMI = "Kayıtları görmek için hekim seçin";
+const EKLEME_ISTEMI = "Hasta eklemek için hekim seçin";
 
 function veri(sahipler: Record<string, string>) {
   const hastalar = Object.entries(sahipler).map(([ad, e], i) => ({
@@ -147,17 +147,17 @@ const say = (metin: string) => s.metin().split(metin).length - 1;
 const istekler = (yontem: string, yol: string) => kayit.filter((k) => k.yontem === yontem && k.yol === yol);
 const gorunen = () =>
   ["HastaA", "HastaB", "HastaS", "SeansA", "SeansB", "SeansS", "OzetA", "OzetB", "OzetS"].filter((ad) => s.metin().includes(ad));
-const cip = () => document.querySelector('[aria-label="Operatör seç"], [aria-label^="Aktif operatör:"], [aria-label^="Kimlik veritabanı okunamıyor"]');
+const cip = () => document.querySelector('[aria-label="Hekim seç"], [aria-label^="Aktif hekim:"], [aria-label^="Kimlik veritabanı okunamıyor"]');
 
 describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi söyler", () => {
-  it("KRİTİK: üç liste kayıt GÖSTERMEZ ve ARIZA + ÇARE der (×3); 'operatörünüzü seçin' DEMEZ; çip 'Operatör seçin' DEMEZ", async () => {
+  it("KRİTİK: üç liste kayıt GÖSTERMEZ ve ARIZA + ÇARE der (×3); 'hekim seçin' DEMEZ; çip 'Hekim seçin' DEMEZ", async () => {
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, { A, B, S: "" });
     expect(gorunen()).toEqual([]); // kapı KAPALI (B2-3.1)
     expect(say(ARIZA)).toBe(3);
     expect(say(CARE)).toBe(3);
     expect(say(LISTE_ISTEMI)).toBe(0);
-    expect(s.metin()).not.toContain("Operatör seçin");
+    expect(s.metin()).not.toContain("Hekim seçin");
     expect(cip()?.getAttribute("aria-label")).toMatch(/^Kimlik veritabanı okunamıyor/);
   });
 
@@ -185,7 +185,7 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
     expect(tostlar).not.toContain(EKLEME_ISTEMI);
   });
 
-  it("KRİTİK: kimliksiz AI geçmişi silme isteği GİTMEZ; onay penceresi ARIZA + ÇARE der, 'Operatör seçin' DEMEZ", async () => {
+  it("KRİTİK: kimliksiz AI geçmişi silme isteği GİTMEZ; onay penceresi ARIZA + ÇARE der, 'Hekim seçin' DEMEZ", async () => {
     // Not: kimliksizken AI Geçmişi kart göstermez (Y103) → değerlendirme düğmesine ulaşılamaz; aynı kimlik kapısının ekran
     // yüzü "Geçmişi Sil"dir (ham liste doluyken görünür).
     ag.operatorler = "ariza";
@@ -198,13 +198,13 @@ describe("Y113 — kimlik veritabanı okunamazken arayüz arızayı ve çareyi s
     expect(metinler[0].startsWith("Kimlik veritabanı okunamıyor")).toBe(true);
     expect(metinler[0]).toContain(ARIZA);
     expect(metinler[0]).toContain(CARE);
-    expect(metinler[0]).not.toContain("Operatör seçin");
+    expect(metinler[0]).not.toContain("Hekim seçin");
     expect(kayit.filter((k) => k.yontem === "POST" && /\/ai\/log\/delete/.test(k.yol))).toEqual([]);
   });
 });
 
 describe("Y113 — KARŞIT", () => {
-  it("KARŞIT (B2-3.1 korunur): /operators başka nedenle 503 (hazır değil) → 'operatörünüzü seçin' (arıza denmez)", async () => {
+  it("KARŞIT (B2-3.1 korunur): /operators başka nedenle 503 (hazır değil) → 'hekim seçin' (arıza denmez)", async () => {
     ag.operatorler = "hazir_degil";
     await kur(A, IKI_HEKIM, { A, B, S: "" });
     expect(gorunen()).toEqual([]);
@@ -223,7 +223,7 @@ describe("Y113 — KARŞIT", () => {
     for (const ad of ["HastaT", "SeansT", "OzetT"]) expect(s.metin()).toContain(ad);
   });
 
-  it("KARŞIT (kayıtlı klinik toparlanma): arıza kalkınca arıza metni ve çip uyarısı kalkar, istem yine 'operatörünüzü seçin'", async () => {
+  it("KARŞIT (kayıtlı klinik toparlanma): arıza kalkınca arıza metni ve çip uyarısı kalkar, istem yine 'hekim seçin'", async () => {
     ag.operatorler = "ariza";
     await kur(A, IKI_HEKIM, { A, B, S: "" });
     expect(say(ARIZA)).toBe(3);
@@ -233,7 +233,7 @@ describe("Y113 — KARŞIT", () => {
     expect(gorunen()).toEqual([]); // kimse seçili değil → kapı kapalı (Y103)
     expect(say(ARIZA)).toBe(0);
     expect(say(LISTE_ISTEMI)).toBe(3);
-    expect(cip()?.getAttribute("aria-label")).toBe("Operatör seç");
+    expect(cip()?.getAttribute("aria-label")).toBe("Hekim seç");
   });
 
   it("KARŞIT (Kural 2): operatörsüz klinik, liste okunuyor → kayıtlar görünür, istem/arıza yok", async () => {

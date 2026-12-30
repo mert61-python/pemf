@@ -3,7 +3,8 @@
  * Kullanım Şartları) + sayfa kabuğu (`src/pages/Legal.tsx`). Her paragraf TEK anahtar + `<Trans>` (KURALLAR §4.1b); şirket alanları
  * (`COMPANY`) `values` ile, kalın / kod parçaları `components` ile. GERÇEK sayfa sunucu tarafı çizilir.
  *  · ALTIN: göç ÖNCESİ kaynaktan Türkçe değerler (yasal.* — 185 anahtar; her biri HEAD kaynağında birebir doğrulandı; tek istisna: yalnız
- *    İngilizce sayfada gösterilen "Türkçe metin bağlayıcıdır" notu).
+ *    İngilizce sayfada gösterilen "Türkçe metin bağlayıcıdır" notu); hesap silme cümleleri (`kvkk.34`, `gizlilik.23`,
+ *    `kullanim.18`) 2.4.5'te sahip onayıyla eklendi (Y811), eski cümleler aynen durur.
  *  · Çizim: her belgenin HER paragrafı Türkçede göç öncesi metinle aynı (yer tutucular COMPANY değerleriyle doldurulmuş düz metin); bayrak AÇIK +
  *    İngilizce → her paragrafın İngilizcesi, Türkçesi KALMAZ; "Türkçe metin bağlayıcıdır" notu YALNIZ İngilizce sayfada.
  *  · Hukuki / ticari İngilizce metnin yayın onayı SAHİBE aittir (ceviri anlam birebir; sayılar, süreler, madde numaraları iki dilde aynı).
@@ -60,11 +61,11 @@ const ALTIN: Record<string, string> = {
   "yasal.gizlilik.16": "<kalin>Supabase</kalin> — kimlik doğrulama, hesap ve uygulama verilerinin barındırılması/altyapı hizmeti.",
   "yasal.gizlilik.17": "Bu sağlayıcılar, verileri yalnızca hizmetin gerektirdiği amaçla ve kendi gizlilik/güvenlik yükümlülükleri çerçevesinde işler.",
   "yasal.gizlilik.18": "4. Veri Güvenliği",
-  "yasal.gizlilik.19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur.",
+  "yasal.gizlilik.19": "Kişisel verilerinizi yetkisiz erişime, kayba ve ifşaya karşı korumak için idari ve teknik tedbirler (şifreleme, erişim kontrolleri, güvenli iletişim vb.) uygulanır. Klinik/hasta verileri kural olarak kullanıcı cihazında şifreli tutulur. İnternetsiz açılış için şifrenizden türetilen ve geri döndürülemeyen bir değer yalnız bu bilgisayarda saklanır.",
   "yasal.gizlilik.20": "5. Çerezler",
   "yasal.gizlilik.21": "İnternet sitemizde çerezler kullanılmaktadır. Ayrıntılar için Çerez Politikası'nı inceleyebilirsiniz.",
   "yasal.gizlilik.22": "6. Haklarınız ve İletişim",
-  "yasal.gizlilik.23": "KVKK kapsamındaki haklarınızı kullanmak veya gizlilikle ilgili taleplerinizi iletmek için {{kvkkEposta}} ya da {{eposta}} adresine başvurabilirsiniz.",
+  "yasal.gizlilik.23": "KVKK kapsamındaki haklarınızı kullanmak veya gizlilikle ilgili taleplerinizi iletmek için {{kvkkEposta}} ya da {{eposta}} adresine başvurabilirsiniz. Hesabınızı ve hesaba bağlı bilgilerinizi, başvuru yapmadan programda Ayarlar → Hesap bölümünden ya da sitede Hesabım sayfasından silebilirsiniz.",
   "yasal.iptal.01": "Bu belge; {{marka}} aboneliğine ilişkin cayma hakkı, iptal ve iade koşullarını 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği çerçevesinde açıklar.",
   "yasal.iptal.02": "1. Cayma Hakkı ({{gun}} Gün)",
   "yasal.iptal.03": "Tüketici, kural olarak hizmetin ifasına başlandığı tarihten itibaren {{gun}} (on dört) gün içinde, gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilir. Cayma bildirimi {{eposta}} adresine yazılı olarak yapılabilir.",
@@ -101,7 +102,7 @@ const ALTIN: Record<string, string> = {
   "yasal.kullanim.15": "5. Ücretlendirme ve Abonelik",
   "yasal.kullanim.16": "Ücretli seviyelere ilişkin bedel, ödeme, otomatik yenileme, iptal ve iade koşulları; Mesafeli Satış Sözleşmesi, Ön Bilgilendirme Formu ve İptal/İade/Cayma belgelerinde düzenlenmiştir.",
   "yasal.kullanim.17": "6. Fesih ve Askıya Alma",
-  "yasal.kullanim.18": "İşbu şartların ihlali hâlinde Satıcı, hesabınızı önceden bildirimde bulunarak veya ihlalin niteliğine göre derhâl askıya alma ya da hizmeti sonlandırma hakkını saklı tutar. Aboneliğinizi dilediğiniz zaman iptal edebilirsiniz.",
+  "yasal.kullanim.18": "İşbu şartların ihlali hâlinde Satıcı, hesabınızı önceden bildirimde bulunarak veya ihlalin niteliğine göre derhâl askıya alma ya da hizmeti sonlandırma hakkını saklı tutar. Aboneliğinizi dilediğiniz zaman iptal edebilirsiniz. Hesabınızı da dilediğiniz zaman silebilirsiniz; silme geri alınamaz ve kalan jetonlar kullanılamaz hâle gelir. Süren bir aboneliğiniz varsa önce aboneliği iptal etmeniz gerekir.",
   "yasal.kullanim.19": "7. Değişiklikler",
   "yasal.kullanim.20": "Satıcı, bu şartları güncelleyebilir. Önemli değişiklikler uygun yollarla duyurulur; güncel sürüm bu sayfada yayımlandığı andan itibaren geçerli olur.",
   "yasal.kullanim.21": "8. Uygulanacak Hukuk ve Yetki",
@@ -141,7 +142,7 @@ const ALTIN: Record<string, string> = {
   "yasal.kvkk.31": "Ödeme işlemleri <kalin>iyzico</kalin> (Türkiye'de yerleşik ödeme kuruluşu) üzerinden yürütülür; kart verileri tarafımızca saklanmaz.",
   "yasal.kvkk.32": "Yurt dışına aktarım, KVKK m.9'da öngörülen şartlara dayanılarak yapılır. Aktarımın kapsamı, alıcıları ve dayanağı hakkında bilgi talebinizi {{kvkkEposta}} adresine iletebilirsiniz.",
   "yasal.kvkk.33": "6. Saklama Süresi",
-  "yasal.kvkk.34": "Kişisel verileriniz, işleme amacının gerektirdiği süre ile ilgili mevzuatta öngörülen (ör. ticari ve vergisel kayıtlar için yasal) süreler boyunca saklanır; sürelerin sonunda silinir, yok edilir veya anonim hâle getirilir.",
+  "yasal.kvkk.34": "Kişisel verileriniz, işleme amacının gerektirdiği süre ile ilgili mevzuatta öngörülen (ör. ticari ve vergisel kayıtlar için yasal) süreler boyunca saklanır; sürelerin sonunda silinir, yok edilir veya anonim hâle getirilir. Hesabınızı kendiniz silebilirsiniz (program: Ayarlar → Hesap; site: Hesabım). Hesap silindiğinde e-posta adresiniz, şifre özetiniz, oturumlarınız, kayıt sırasında verdiğiniz bilgiler, abonelik ve jeton kayıtlarınız hemen ve geri alınamaz biçimde silinir. Silme işleminin kaydı, yalnızca hesap numarası ve tarih olarak 3 yıl saklanır. Mevzuatın saklanmasını zorunlu kıldığı ödeme ve fatura kayıtları yasal süresi boyunca kalır. Klinik cihazındaki hasta ve seans kayıtları hesapla birlikte silinmez; bu kayıtlarda işlemi yapan kişinin adı ve e-posta adresi kalır.",
   "yasal.kvkk.35": "<kalin>Klinik cihazındaki tedavi kayıtları için yazılımın uyguladığı somut süreler</kalin> (yazılımın varsayılanları):",
   "yasal.kvkk.36": "Seans sırasında kaydedilen sensör ölçümleri (bobin sıcaklığı, manyetik alan, akım): <kalin>90 gün</kalin>.",
   "yasal.kvkk.37": "Uygulanan doz kayıtları (hangi bobin, hangi frekans ve oranla, ne kadar süre çalıştı): <kalin>3650 gün (10 yıl)</kalin>.",

@@ -17,10 +17,10 @@ const ISLETIM_SISTEMI = ["Windows ", "Telefonun ", "phone's ", "Android "];
 /**
  * Sahibi başka şerit / sahip olan, raporda [KOORDİNATÖR] / [SAHİBE]'ye verilen anahtarlar (yalnız onlar — yenisi kırmızı). Düzeltilen
  * anahtar burada KALIRSA katalog kapısı kırmızı (bayat istisna — INC-E-37 (7)).
- * ŞU AN BOŞ: INC-D-58 / INC-D-64 (sunucu:bildirim.yeniEslesme · web:yasal.kvkk.39 / .41 — sahip onayı Y700) ve INC-D-59
- * (kontrol.modul.hata.gizli — B:G7c) düzeltti.
+ * Hesap silmenin iki yasal cümlesi (Y811, sahibin onayladığı metin aynen) "Ayarlar → Hesap" der; bölümün adı profile göre değişir
+ * ("Hesap ve klinik", "Hesap ve kurum", "Hesabım"). Metin sahibindir: [SAHİBE] H-S7.
  */
-export const BEKLEYEN = new Set<string>();
+export const BEKLEYEN = new Set<string>(["web:yasal.kvkk.34", "web:yasal.gizlilik.23"]);
 
 const okuJson = (p: string): Record<string, unknown> => JSON.parse(fs.readFileSync(p, "utf-8"));
 export function duzle(o: unknown, yol: string, cikti: [string, string][]): [string, string][] {

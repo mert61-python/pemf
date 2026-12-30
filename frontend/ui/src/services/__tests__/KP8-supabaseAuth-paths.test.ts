@@ -23,6 +23,8 @@ jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(async () => null), setItemAsync: jest.fn(async () => undefined), deleteItemAsync: jest.fn(async () => undefined),
 }));
 
+import i18n from "i18next";
+import "@/i18n";
 import { getCurrentSession, sendPasswordReset, signInUser, signUpUser, updateProfile } from "@/services/supabaseAuth";
 
 const mockAuth = (jest.requireMock("@supabase/supabase-js") as { __auth: Record<string, jest.Mock> }).__auth;
@@ -54,4 +56,9 @@ it.each([
 it("oturum alanı OLMAYAN yanıt → null", async () => {
   mockAuth.getSession.mockResolvedValueOnce({ data: {} });
   await expect(getCurrentSession()).resolves.toBeNull();
+});
+
+it("2.4.5 #40: çevrimdışı açılan oturumda (jeton yok) profil kaydı ham İngilizce değil, ne yapılacağını söyler", async () => {
+  mockAuth.updateUser.mockResolvedValueOnce({ error: { name: "AuthSessionMissingError", message: "Auth session missing!" } });
+  expect(await updateProfile({ first_name: "A" })).toEqual({ ok: false, error: i18n.t("giris.hata.oturumYok") });
 });

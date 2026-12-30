@@ -4,12 +4,13 @@
  * iki sütunlu panel. Eksik ve yanlış kutunun nedeni kutunun ALTINDA, sunucu hatası düğmenin üstünde yazar.
  */
 import { type RefObject, useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
+import { Image, KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, type TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, Check, Circle, CircleCheck, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
+import { ArrowLeft, Check, Eye, EyeOff, Lock, LogIn, Mail, Send, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import { LangPicker } from "@/components/domain/LangPicker";
+import { PasswordRules } from "@/components/domain/PasswordRules";
 import { Button } from "@/components/ui/Button";
 import { CabinDrawing } from "@/components/ui/CabinDrawing";
 import { CABIN_VIEW } from "@/components/ui/cabinPaths";
@@ -19,10 +20,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { InfoLine } from "@/components/ui/InfoLine";
 import { Notice } from "@/components/ui/Notice";
 import { TextField, type TextFieldProps } from "@/components/ui/TextField";
+import { FIRMA } from "@/config/company";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { KAV_BEHAVIOR_PENCERE } from "@/hooks/useKeyboard";
 import { useResponsive } from "@/hooks/useResponsive";
-import { isEmailValid, isPasswordValid, isResearchEmail, passwordChecks } from "@/services/authApi";
+import { isEmailValid, isPasswordValid, isResearchEmail } from "@/services/authApi";
 import { sendPasswordReset, signInUser, signUpUser } from "@/services/supabaseAuth";
 import { STM_BOBIN_SAYISI } from "@/services/coilVisibility";
 import type { Design } from "@/theme/design";
@@ -86,6 +88,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const [error, setError] = useState("");                                      // sunucunun yanıtı
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});    // kutunun altında yazanlar
   const [notice, setNotice] = useState("");                                    // olumlu mesaj (yeşil)
+  const scrollRef = useRef<ScrollView>(null);
   // Klavye "İleri" odak zinciri (ad → soyad → … → e-posta → şifre → tekrar; klinik → şehir → … → gönder).
   const lastNameRef = useRef<TextInput>(null);
   const titleRef = useRef<TextInput>(null);
@@ -101,7 +104,6 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
 
   const isRegister = mode === "register";
   const isReset = mode === "reset";
-  const checks = passwordChecks(password);
   const confirmOk = !isRegister || (confirm.length > 0 && confirm === password);
 
   /** Eksik ya da yanlış kutular; sıra ekrandaki sıradır. Kayıtta zorunlu yalnız ad + soyad; klinik adı / şehir / ilçe isteğe bağlı (Y771 (7)). */
@@ -121,7 +123,9 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
   const switchMode = (m: Mode) => {
     setMode(m);
     clearErrors();
-    setConfirm("");
+    // 2.4.5 #60: yeni form baştan açılır; ötekine yazılan şifre taşınmaz, gösteriliyorsa yeniden gizlenir.
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    setPassword(""); setConfirm(""); setShowPw(false);
     // Kip değişince kayıt profil alanlarını temizle (giriş ↔ kayıt geçişinde eski değerler kalmasın).
     setFirstName(""); setLastName(""); setTitle(""); setPhone("");
     setClinicName(""); setClinicPhone(""); setCity(""); setDistrict(""); setAddress("");
@@ -155,7 +159,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       const r = await sendPasswordReset(email);
       setLoading(false);
       if (r.ok) {
-        setMode("login"); setPassword(""); setConfirm("");
+        switchMode("login");
         setNotice(t("giris.sifirlama.gonderildi"));
       } else setError(r.error || t("giris.sifirlama.gonderilemedi"));
       return;
@@ -256,11 +260,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
     />
   );
 
-  /** Kayıt kutuları: klavyede "İleri" sıradaki kutuya geçer. */
+  /** Kayıt kutuları: ad ve soyad dışında isteğe bağlı; klavyede "İleri" sıradaki kutuya geçer. */
   const profileField = (
     label: string, value: string, set: (v: string) => void, next: () => void, ref: RefObject<TextInput | null> | undefined, extra: Partial<TextFieldProps> = {},
   ) => (
-    <TextField label={label} value={value} onChangeText={edit(set)} inputRef={ref} autoCapitalize="words" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={next} {...extra} />
+    <TextField label={label} optionalText={t("giris.alan.istegeBagli")} value={value} onChangeText={edit(set)} inputRef={ref} autoCapitalize="words" autoCorrect={false} returnKeyType="next" blurOnSubmit={false} onSubmitEditing={next} {...extra} />
   );
   const focus = (ref: RefObject<TextInput | null>) => () => ref.current?.focus();
 
@@ -279,6 +283,11 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       loading={loading}
       block
     />
+  );
+
+  /** 2.4.5 #44: kayıtta neyin kabul edildiği — sitedeki formla aynı üç metin, sitedeki sayfasında açılır. */
+  const legalLink = (page: string, label: string) => (
+    <Button variant="link" label={label} onPress={() => { Linking.openURL(`${FIRMA.site}/${page}`).catch(() => undefined); }} />
   );
 
   const signInForm = (
@@ -319,8 +328,8 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
         <View style={[s.section, twoColumns && s.half]}>
           <Text style={s.sectionTitle} accessibilityRole="header">{t("giris.siz")}</Text>
           <View style={s.row}>
-            <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { error: errors.firstName })}</View>
-            <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.ad"), firstName, setFirstName, focus(lastNameRef), undefined, { optionalText: undefined, error: errors.firstName })}</View>
+            <View style={s.cell}>{profileField(t("giris.alan.soyad"), lastName, setLastName, focus(titleRef), lastNameRef, { optionalText: undefined, error: errors.lastName, invalid: !!errors.lastName || (!!errors.firstName && !lastName.trim()) })}</View>
           </View>
           <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.alan.unvan"), title, setTitle, focus(phoneRef), titleRef, { placeholder: t("giris.ornek.unvan") })}</View>
@@ -353,17 +362,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
               {confirm.length > 0 && !confirmOk ? <Text style={s.fieldError} testID="giris-sifre-farkli">{t("giris.hata.sifrelerEslesmiyor")}</Text> : null}
             </View>
           </View>
-          <View style={s.row}>
-            <Rule ok={checks.length} label={t("giris.kural.enAz8")} />
-            <Rule ok={checks.lower} label={t("giris.kural.kucukHarf")} />
-            <Rule ok={checks.upper} label={t("giris.kural.buyukHarf")} />
-            <Rule ok={checks.digit} label={t("giris.kural.rakam")} />
-          </View>
+          <PasswordRules password={password} />
         </View>
         <View style={[s.section, twoColumns ? [s.half, s.sectionRight] : s.sectionBelow]}>
           <Text style={s.sectionTitle} accessibilityRole="header">{academic ? t("giris.klinik.kurumBaslik") : t("giris.klinik.baslik")}</Text>
           {profileField(academic ? t("giris.klinik.kurumAdi") : t("giris.klinik.ad"), clinicName, setClinicName, focus(cityRef), clinicNameRef)}
-          <View style={s.row}>
+          <View style={[s.row, s.boxesLevel]}>
             <View style={s.cell}>{profileField(t("giris.klinik.sehir"), city, setCity, focus(districtRef), cityRef)}</View>
             <View style={s.cell}>{profileField(t("giris.klinik.ilce"), district, setDistrict, focus(addressRef), districtRef)}</View>
           </View>
@@ -373,6 +377,12 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
       </View>
       {messages}
       {missing && !hasErrors ? <InfoLine text={missing} testID="giris-eksik" /> : null}
+      <View style={s.legalRow} testID="kayit-yasal">
+        <Text style={s.switchText}>{t("giris.yasal.once")}</Text>
+        {legalLink("kvkk", t("giris.yasal.kvkk"))}
+        {legalLink("kullanim-sartlari", t("giris.yasal.kullanimSartlari"))}
+        {legalLink("gizlilik", t("giris.yasal.gizlilik"))}
+      </View>
       <View style={twoColumns ? s.registerFoot : s.registerFootStacked}>
         <Text style={[s.note, twoColumns && s.grow]} testID="giris-internet-notu">{t("giris.internetNotu")}</Text>
         <View style={twoColumns && s.registerSubmit}>{submitButton}</View>
@@ -386,6 +396,7 @@ export function AuthScreen({ hesapEkleme = false, onVazgec, sessionEnded = false
           da 'padding' gerekir. Karar tek kaynakta (hooks/useKeyboard.KAV_BEHAVIOR_PENCERE). */}
       <KeyboardAvoidingView behavior={KAV_BEHAVIOR_PENCERE} style={s.columns}>
         <ScrollView
+          ref={scrollRef}
           style={s.grow}
           contentContainerStyle={[s.content, {
             paddingTop: insets.top + s.edge.paddingVertical,
@@ -481,17 +492,6 @@ function Brand() {
   );
 }
 
-function Rule({ ok, label }: { ok: boolean; label: string }) {
-  const s = useDesignStyles(createStyles);
-  const Icon = ok ? CircleCheck : Circle;
-  return (
-    <View style={s.rule}>
-      <Icon size={s.ruleIcon.width} color={ok ? colors.good : colors.textSecondary} />
-      <Text style={[s.ruleText, ok && s.ruleTextOk]}>{label}</Text>
-    </View>
-  );
-}
-
 const createStyles = (d: Design) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
@@ -533,17 +533,13 @@ const createStyles = (d: Design) =>
     sectionTitle: { color: colors.text, fontSize: d.type.row, fontWeight: "600" },
     // Yan yana iki kutu; yer daralınca (320 px, büyük yazı) alt alta iner.
     row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: d.space.lg, rowGap: d.space.md },
-    // "Cep telefonu — opsiyonel" iki satıra inerse kutular yine aynı hizada.
+    // "Cep telefonu (isteğe bağlı)" iki satıra inerse kutular yine aynı hizada.
     boxesLevel: { alignItems: "flex-end" },
     // GK6 YENİ-B20: telefonda yarım satıra örnek numaranın son haneleri sığmıyordu → kutu tam satır.
     phoneNumber: d.phone ? { flexBasis: "100%" } : {},
     cell: { flexGrow: 1, flexShrink: 1, flexBasis: d.space.xxl * 4 + d.space.md, minWidth: 0, gap: d.space.sm - 2 },
+    legalRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: d.space.lg },
     fieldError: { color: colors.dangerText, fontSize: d.type.small },
-    // İkişer ikişer (tasarım s. 130); sığmayan ad ikinci satıra iner.
-    rule: { flexGrow: 1, flexShrink: 1, flexBasis: "40%", minWidth: d.space.xxl * 4, flexDirection: "row", alignItems: "center", gap: d.space.sm },
-    ruleIcon: { width: d.type.body + 2 },
-    ruleText: { flexShrink: 1, color: colors.textSecondary, fontSize: d.type.body },
-    ruleTextOk: { color: colors.good },
     registerFoot: { flexDirection: "row", alignItems: "center", gap: d.space.lg },
     registerSubmit: { minWidth: d.control.main * 5 },
     registerFootStacked: { gap: d.space.md },

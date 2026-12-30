@@ -179,16 +179,16 @@ export async function pinleSec(s: Sahne, gorunenAd: string, pin = "123456") {
   clock.mockRestore();
 }
 
-/** Üst bardaki operatör çipinin o anki `aria-label`ı ("Operatör seç" ya da "Aktif operatör: X. Değiştir."). */
+/** Üst bardaki operatör çipinin o anki `aria-label`ı ("Hekim seç" ya da "Aktif hekim: X. Değiştir."). */
 export function cipEtiketi(): string {
-  const el = document.querySelector('[aria-label="Operatör seç"], [aria-label^="Aktif operatör:"]');
+  const el = document.querySelector('[data-testid="operator-cipi"]');
   if (!el) throw new Error(`operator cipi yok. Govde: ${document.body.textContent?.slice(0, 300)}`);
   return el.getAttribute("aria-label") || "";
 }
 
 /** Çipin gösterdiği aktif operatör (yoksa null). */
 export function aktifOperator(): string | null {
-  const el = document.querySelector('[aria-label^="Aktif operatör:"]');
-  const m = el?.getAttribute("aria-label")?.match(/^Aktif operatör: (.*)\. Değiştir\.$/);
+  const el = document.querySelector('[data-testid="operator-cipi"]');
+  const m = el?.getAttribute("aria-label")?.match(/^Aktif [^:]+: (.*)\. Değiştir\.$/);
   return m ? m[1] : null;
 }

@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAuthModal } from '../context/AuthModal'
 import { cancelSubscription } from '../lib/checkout'
@@ -164,6 +165,14 @@ export default function AccountButton({ onNavigate, inline }: { onNavigate?: () 
             </p>
           )}
 
+          <Link
+            to="/hesap"
+            role="menuitem"
+            onClick={() => { setAcik(false); onNavigate?.() }}
+            className="btn-ghost dugme-kisa mt-3 w-full"
+          >
+            {t('hesap.sayfa.menu')}
+          </Link>
           <button
             onClick={() => { setAcik(false); signOut() }}
             className="mt-3 w-full rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-bg-soft hover:text-fg"

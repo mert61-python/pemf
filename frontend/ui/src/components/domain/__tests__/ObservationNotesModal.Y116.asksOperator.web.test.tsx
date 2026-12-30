@@ -6,7 +6,7 @@
  * Y116 (S-B2B2.1) — seans sonu gözlem notu kayıtlı operatörlü klinikte KİMLİK ister: not ekranı 428'de notu KAYBETMEDEN
  * operatörü KENDİ İÇİNDE seçtirir; seçimden sonra aynı not operatör jetonuyla gider.
  * ===========================================================================================================================
- * NEDEN EKRANIN İÇİNDE: not penceresi tam ekran örtüdür — üst bardaki operatör çipine ulaşılamaz; 428 iletisi "Operatör seçin"
+ * NEDEN EKRANIN İÇİNDE: not penceresi tam ekran örtüdür — üst bardaki operatör çipine ulaşılamaz; 428 iletisi "Hekim seçin"
  * deyip seçtirmezse hekim ya notu bırakır ya pencereyi kapatıp NOTU KAYBEDER (kimliksiz başlatılmış seansın notu — Y109).
  * `/session/notes` 428 yanıtı GERÇEK backend'den üretilen fikstürdür (`backend/server/tests/test_session_end_note_needs_id_dose_same_Y116.py`).
  * GERÇEK: AuthProvider, UserModeProvider (veterinarian), OperatorProvider, OperatorSwitcher, ObservationNotesModal, apiClient
@@ -53,10 +53,10 @@ afterEach(async () => {
   uyari.mockRestore();
 });
 
-async function kur(operatorler: SahteOperator[]) {
+async function kur(operatorler: SahteOperator[], mod: UserMode = "veterinarian", kimliksizGovde: unknown = KIMLIKSIZ.govde) {
   const sunucu = sahteSunucu(operatorler, (yol, _g, yontem, operator) => {
     if (yontem === "POST" && yol === "/session/notes") {
-      return operator || !operatorler.length ? [200, { status: "success", session_id: 1, updated: true }] : [KIMLIKSIZ.durum, KIMLIKSIZ.govde];
+      return operator || !operatorler.length ? [200, { status: "success", session_id: 1, updated: true }] : [KIMLIKSIZ.durum, kimliksizGovde];
     }
     return undefined;
   });
@@ -66,7 +66,7 @@ async function kur(operatorler: SahteOperator[]) {
   await s.ciz(
     <AuthProvider>
       <UserModeProvider>
-        <Mod mod="veterinarian">
+        <Mod mod={mod}>
           <OperatorProvider>
             <ObservationNotesModal visible session={{ patientName: "Boncuk", mode: "Manuel", obsKey: 1, dbSessionId: 1 }} onClose={kapat} />
           </OperatorProvider>
@@ -87,7 +87,7 @@ it("KRİTİK Y116: 428'de not ekranı AÇIK kalır, not DURUR ve operatör EKRAN
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]); // ARA: jetonsuz ilk deneme 428 aldı
   expect(kapat).not.toHaveBeenCalled();
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT);
-  expect(s.metin()).toContain("Operatör seçin");
+  expect(s.metin()).toContain("Hekim seçin");
   await pinleSec(s, "Dr Ayşe"); // pencerenin İÇİNDEKİ operatör çipi
   expect(aktifOperator()).toBe("Dr Ayşe");
   expect((s.etiket("Gözlem notları") as HTMLTextAreaElement).value).toBe(NOT); // seçim notu silmedi
@@ -107,5 +107,13 @@ it("KARŞIT Y116 · Kural 2: operatörsüz klinikte not jetonsuz kaydedilir, ope
   await s.bekle(TAP_GUARD_MS + 50); // BG92: pencere basıştan yarım saniye sonra kapanır
   expect(notIstekleri().map((i) => i.operator)).toEqual([null]);
   expect(kapat).toHaveBeenCalledTimes(1);
-  expect(s.metin()).not.toContain("Operatör seçin");
+  expect(s.metin()).not.toContain("Hekim seçin");
+});
+
+it("#47: 428 gerekçesiz gelirse istem profilin kendi kişi adıyla yazılır", async () => {
+  await kur([AYSE], "researcher", {});
+  await s.yaz("Gözlem notları", NOT);
+  await s.metneTikla("Kaydet");
+  await s.bekle(TAP_GUARD_MS + 50);
+  expect(s.metin()).toContain("Araştırmacı seçin — seans notunu kaydetmek için hangi araştırmacı olduğunuzu seçin.");
 });

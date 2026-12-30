@@ -187,14 +187,14 @@ describe.each(YERLER)("İG-6.31 — $ad", ({ ciz, bas, sokum }) => {
     u.unmount();
   });
 
-  it("KARŞIT: donanım BOŞTAYKEN kapı engellemez — onaysız söküm, durdurma isteği yok", async () => {
+  it("KARŞIT: donanım BOŞTAYKEN durdurma isteği yok; çıkış yine sorar (2.4.5 #50), profil değişimi sormaz", async () => {
     mockCanli = { snapshot: BOSTA, donanimBelirsiz: false };
     const u = ciz();
     await act(async () => {
       bas(u);
     });
     await act(async () => {});
-    expect(mockOnay).not.toHaveBeenCalled();
+    expect(mockOnay).toHaveBeenCalledTimes(sokum === "logout" ? 1 : 0);
     expect(durdurmalar()).toEqual([]);
     expect(olaylar).toContain(sokum);
     u.unmount();

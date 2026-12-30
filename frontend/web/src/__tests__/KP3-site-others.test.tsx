@@ -561,18 +561,18 @@ describe('KP-3 · AuthRoute — hesap rotaları', () => {
     await ciz(<AuthRoute kind="register" />)
     expect(durum.requireAuth).toHaveBeenCalledTimes(1)
     const [cb, akis, sekme] = durum.requireAuth.mock.calls[0]
-    expect([akis, sekme]).toEqual(['download', 'signup'])
+    expect([akis, sekme]).toEqual(['account', 'signup']) // 2.4.5 #45: programdan hesap için gelinir, "indirme başlar" denmez
     cb()
     expect(durum.navigate).toHaveBeenCalledWith('/', { replace: true })
     await c.tikla(dugme(c.agac, t('hesap.rota.kayit.dugme')))
     expect(durum.requireAuth).toHaveBeenCalledTimes(2)
-    expect(durum.requireAuth.mock.calls[1].slice(1)).toEqual(['download', 'signup'])
+    expect(durum.requireAuth.mock.calls[1].slice(1)).toEqual(['account', 'signup'])
     durum.requireAuth.mock.calls[1][0]()
     expect(durum.navigate).toHaveBeenCalledTimes(2)
   })
-  it('girişsiz /giris → GİRİŞ sekmesi', async () => {
-    await ciz(<AuthRoute kind="login" />)
-    expect(durum.requireAuth.mock.calls[0].slice(1)).toEqual(['download', 'login'])
+  it.each([['login', 'account'], ['forgot', 'forgot']] as const)('girişsiz /%s → GİRİŞ sekmesi, alt başlık "%s"', async (kind, akis) => {
+    await ciz(<AuthRoute kind={kind} />)
+    expect(durum.requireAuth.mock.calls[0].slice(1)).toEqual([akis, 'login'])
   })
 })
 

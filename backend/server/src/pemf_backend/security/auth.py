@@ -564,7 +564,7 @@ def _operator_jetonu(request) -> str:
 
 
 # ⚠️ Y113 (S-B2.5, 2-B incelemesi): kimlik (auth) veritabanı OKUNAMAZKEN kimlik kapıları KAPALI kalır (B2-1.1) — ama ileti
-# "Operatör seçin" DEMEZ: seçilecek operatör listesi de okunamıyor, operatörsüz klinikte seçilecek kimse yok; operatör yanlış
+# "Hekim seçin" DEMEZ: seçilecek operatör listesi de okunamıyor, operatörsüz klinikte seçilecek kimse yok; operatör yanlış
 # eyleme yönlendiriliyordu. 428 iletisi, günlük ve arayüz ARIZAYI ve ÇAREYİ söyler. Tek kaynak bu metin (arayüz ikizi:
 # frontend/ui/src/utils/patientScope.ts `KIMLIK_DB_OKUNAMIYOR`). ACİL DURDUR ve STOP kimlik DB'si okumaz (B2B2-1 ölçümü).
 # Kapı: backend/server/tests/test_auth_DB_unreadable_message_fault_remedy_Y113.py
@@ -609,7 +609,7 @@ def kimlik_db_okunamiyor() -> bool:
 
 def kimliksiz_detayi(varsayilan: str) -> str:
     """Kimliksiz istek reddinin (428) iletisi: kimlik DB'si okunamıyorsa ARIZA + ÇARE (Y113), değilse `varsayilan`
-    ("Operatör seçin — …")."""
+    ("Hekim seçin — …")."""
     return kimlik_db_okunamiyor_metni() if kimlik_db_okunamiyor() else varsayilan
 
 

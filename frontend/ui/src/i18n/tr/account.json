@@ -14,7 +14,6 @@
     "cikisBaslik": "Hesaptan çık",
     "cikisGovdeBaska": "{{eposta}} bu cihazdan çıkarılacak; etkin hesabınız ({{etkin}}) değişmez.",
     "cikisGovdeGecer": "{{eposta}} hesabından çıkılacak. Bu cihazda açık diğer hesaba geçilir.",
-    "cikisGovdeTekrar": "{{eposta}} hesabından çıkılacak. Tekrar girmek için e-posta ve şifre gerekir.",
     "degistirilemedi": "Hesap değiştirilemedi.",
     "epostaHesaplariBuCihaz": "E-posta hesapları (bu cihaz)",
     "etkin": "Etkin",
@@ -25,13 +24,13 @@
     "hesaptanCikEtiketi": "{{e}} hesabından çık"
   },
   "operator": {
-    "aktifOperatorEtiketi": "Aktif operatör: {{display_name}}. Değiştir.",
+    "aktifOperatorEtiketi": "Aktif {{tekil}}: {{display_name}}. Değiştir.",
     "baskaHesapAciklama": "Başka bir e-posta hesabına geçmek ya da hesap eklemek için \"E-posta hesapları\"nı açın.",
     "baslikDegistir": "{{baslik}} Değiştir (bu cihaz)",
     "buCihazaKaydol": "Bu cihaza kaydol",
     "buCihazdaEtkin": "Bu cihazda etkin",
     "cihazaUlasilamadi": "Cihaza ulaşılamadı.",
-    "cokHataliKilitli": "Çok fazla hatalı deneme — bu operatör geçici olarak kilitlendi. Birkaç dakika bekleyin.",
+    "cokHataliKilitli": "Çok fazla hatalı deneme — bu {{tekil}} geçici olarak kilitlendi. Birkaç dakika bekleyin.",
     "dogrulaniyor": "Doğrulanıyor…",
     "epostaHesaplariDegistirEkle": "E-posta hesapları (değiştir / ekle)",
     "etkin": "Etkin",
@@ -55,9 +54,8 @@
     "listeyeDon": "Listeye dön",
     "listeyeDonEtiketi": "Listeye dön",
     "mevcutPin": "Mevcut PIN",
+    "mevcutPinHatali": "Mevcut PIN hatalı.",
     "mevcutPinYer": "Mevcut PIN'iniz",
-    "operatorSecEtiketi": "Operatör seç",
-    "operatorSecin": "Operatör seçin",
     "ortakKullanimAciklama": "Bu cihazı ortak kullanan {{cogul}} arasında PIN ile hızlı geçiş. E-posta hesabını değiştirmek ya da eklemek için \"E-posta hesapları\"nı açın.",
     "pasifAdPin": "Görünen adınızı yazın ve 6 haneli PIN belirleyin.",
     "pasifKayitliYok": "Önce \"Bu cihaza kaydol\".",
@@ -72,26 +70,85 @@
     "pinHatali": "PIN hatalı.",
     "pinYer": "6 haneli PIN",
     "secEtiketi": "Seç: {{ad}}",
+    "yeniPin": "Yeni PIN",
     "yeniPinYer": "Yeni 6 haneli PIN",
     "zatenKayitli": "Bu e-posta bu cihazda zaten kayıtlı. PIN'i değiştirmek için mevcut PIN'inizi girin."
+  },
+  "sifre": {
+    "baslik": "Şifreyi değiştir",
+    "bolum": "Şifre ve hesap",
+    "degisti": "Şifreniz değişti. Öteki cihazlarda yeni şifreyle giriş yapın.",
+    "degistir": "Şifreyi değiştir",
+    "digerCihazlar": "Şifre değişince bu cihazda oturumunuz açık kalır. Telefon, başka bilgisayar ve sitede kısa süre içinde kapanır; oralarda yeni şifreyle giriş yaparsınız.",
+    "gizle": "Şifreleri gizle",
+    "goster": "Şifreleri göster",
+    "hata": {
+      "ayniSifre": "Yeni şifre mevcut şifreyle aynı. Farklı bir şifre yazın.",
+      "belirsiz": "Sunucudan yanıt gelmedi, şifreniz değişmiş olabilir. Sonraki girişte önce yeni şifrenizi, olmazsa eskisini deneyin.",
+      "degismedi": "Şifre değiştirilemedi, eski şifreniz geçerli. Biraz sonra yeniden deneyin.",
+      "mevcutHatali": "Mevcut şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş ekranında \"Şifremi unuttum?\" ile yenileyin.",
+      "mevcutYaz": "Mevcut şifrenizi yazın.",
+      "zayif": "Bu şifre kolay tahmin edilir. Daha uzun ve farklı bir şifre yazın."
+    },
+    "mevcut": "Mevcut şifre",
+    "satirAciklama": "Mevcut şifreniz sorulur, internet gerekir.",
+    "yeni": "Yeni şifre",
+    "yeniTekrar": "Yeni şifre tekrar"
+  },
+  "sil": {
+    "baslik": "Hesabı sil",
+    "eylemAdi": "Hesabı silmek",
+    "hata": {
+      "abonelik": "Süren bir aboneliğiniz var. Önce sitedeki \"Hesabım\" menüsünden aboneliği iptal edin, sonra hesabınızı silin.",
+      "belirsiz": "Sunucudan yanıt gelmedi, hesabınız silinmiş olabilir. Biraz sonra yeniden deneyin; şifreniz artık kabul edilmiyorsa hesap silinmiştir.",
+      "borc": "Ödenmemiş kullanımınız var. Önce ödemeyi tamamlayın ya da {{eposta}} adresine yazın.",
+      "internet": "Hesabı silmek için internet gerekir. Bağlantınızı kontrol edip yeniden deneyin.",
+      "sifreHatali": "Şifre hatalı. Hatırlamıyorsanız çıkış yapıp giriş ekranında \"Şifremi unuttum?\" ile yenileyin.",
+      "silinemedi": "Hesap silinemedi, hiçbir şey silinmedi. Biraz sonra yeniden deneyin.",
+      "sureDoldu": "Şifre onayının süresi (5 dakika) doldu. Şifrenizi yeniden yazın.",
+      "yapilamiyor": "Hesap silme şu an yapılamıyor, hiçbir şey silinmedi. Hesabınızın silinmesini {{eposta}} adresine yazarak isteyebilirsiniz."
+    },
+    "kalanAd": "Bu kayıtlarda işlemi yapan kişi olarak yazan adınız ve e-postanız",
+    "kalanIz": "Silme işleminin kaydı: yalnız hesap numarası ve tarih, 3 yıl",
+    "kalanKayit": "Kabinin bilgisayarındaki hasta ve seans kayıtları. Silmek isterseniz önce \"{{ekran}}\" ekranından silin.",
+    "kalanOdeme": "Yasaların saklanmasını istediği ödeme ve fatura kayıtları",
+    "kalanlar": "Silinmeyenler",
+    "kontrol": "Hesabınız kontrol ediliyor…",
+    "onayla": "Hesabımı sil",
+    "satirAciklama": "Kalıcıdır. Önce nelerin silineceğini görürsünüz.",
+    "sifre": "Şifreniz",
+    "silindi": "Hesabınız silindi.",
+    "silinenAbonelik": "Abonelik ve jeton kayıtlarınız",
+    "silinenBilgi": "E-posta adresiniz, şifreniz ve kayıt olurken verdiğiniz bilgiler",
+    "silinenJeton": "Abonelik ve jeton kayıtlarınız. Kalan {{sayi}} jeton kullanılamaz hâle gelir.",
+    "silinenOturum": "Bütün oturumlarınız. Öteki cihazlarda en geç bir saat içinde kapanır.",
+    "silinenler": "Silinenler",
+    "uyari": "Bu işlem geri alınamaz",
+    "uyariMetin": "{{eposta}} hesabı hemen silinir."
   },
   "terim": {
     "arastirmaci": {
       "baslik": "Araştırmacı",
       "cogul": "araştırmacılar",
       "cogulIle": "araştırmacılarla",
+      "sec": "Araştırmacı seç",
+      "secin": "Araştırmacı seçin",
       "tekil": "araştırmacı"
     },
     "hekim": {
       "baslik": "Hekim",
       "cogul": "hekimler",
       "cogulIle": "hekimlerle",
+      "sec": "Hekim seç",
+      "secin": "Hekim seçin",
       "tekil": "hekim"
     },
     "kisi": {
       "baslik": "Kişi",
       "cogul": "kişiler",
       "cogulIle": "kişilerle",
+      "sec": "Kişi seç",
+      "secin": "Kişi seçin",
       "tekil": "kişi"
     }
   }

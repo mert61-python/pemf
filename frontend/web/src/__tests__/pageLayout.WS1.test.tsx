@@ -17,7 +17,7 @@ const { ADDONS, COMPANY, FAQ, FAQ_KUMELERI, LEGAL_DOCS } = await import('../conf
 
 const ciz = (yol: string) => renderToString(createElement(MemoryRouter, { initialEntries: [yol] }, createElement(App))).replace(/<!-- -->/g, '')
 const duz = (h: string) => h.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
-const YOLLAR = ['/', '/features', '/pricing', '/download', '/support', '/odeme', '/giris', '/kayit', '/sifre-sifirla', '/boyle-sayfa-yok', ...LEGAL_DOCS.map((d) => `/${d.slug}`)]
+const YOLLAR = ['/', '/features', '/pricing', '/download', '/support', '/odeme', '/giris', '/kayit', '/sifre-sifirla', '/hesap', '/boyle-sayfa-yok', ...LEGAL_DOCS.map((d) => `/${d.slug}`)]
 
 afterEach(async () => {
   await i18n.changeLanguage('tr')

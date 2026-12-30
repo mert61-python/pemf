@@ -32,11 +32,11 @@
     "16": "<kalin>Supabase</kalin> — authentication, hosting of account and application data / infrastructure service.",
     "17": "These providers process data only for the purposes required by the service and within the framework of their own privacy/security obligations.",
     "18": "4. Data Security",
-    "19": "Administrative and technical measures (encryption, access controls, secure communication, etc.) are applied to protect your personal data against unauthorised access, loss and disclosure. Clinical/patient data is, as a rule, kept encrypted on the user’s device.",
+    "19": "Administrative and technical measures (encryption, access controls, secure communication, etc.) are applied to protect your personal data against unauthorised access, loss and disclosure. Clinical/patient data is, as a rule, kept encrypted on the user’s device. To allow starting without an internet connection, a value derived from your password that cannot be reversed is stored only on this computer.",
     "20": "5. Cookies",
     "21": "Cookies are used on our website. For details, you can review the Cookie Policy.",
     "22": "6. Your Rights and Contact",
-    "23": "To exercise your rights under the KVKK or to submit your privacy-related requests, you can contact {{kvkkEposta}} or {{eposta}}."
+    "23": "To exercise your rights under the KVKK or to submit your privacy-related requests, you can contact {{kvkkEposta}} or {{eposta}}. You can delete your account and the information tied to it without contacting us, in the program under Settings → Account or on the website under My account."
   },
   "iptal": {
     "01": "This document explains the withdrawal, cancellation and refund conditions for the {{marka}} subscription in accordance with Law No. 6502 and the Distance Contracts Regulation.",
@@ -80,7 +80,7 @@
     "15": "5. Pricing and Subscription",
     "16": "The price, payment, automatic renewal, cancellation and refund conditions for paid levels are regulated in the Distance Sales Agreement, the Pre-Contract Information Form and the Cancellation/Refund/Withdrawal documents.",
     "17": "6. Termination and Suspension",
-    "18": "In the event of a breach of these terms, the Seller reserves the right to suspend your account with prior notice or immediately, depending on the nature of the breach, or to terminate the service. You may cancel your subscription at any time.",
+    "18": "In the event of a breach of these terms, the Seller reserves the right to suspend your account with prior notice or immediately, depending on the nature of the breach, or to terminate the service. You may cancel your subscription at any time. You may also delete your account at any time; deletion cannot be undone and any remaining credits can no longer be used. If you have an active subscription, you must cancel it first.",
     "19": "7. Changes",
     "20": "The Seller may update these terms. Significant changes are announced through appropriate channels; the current version takes effect from the moment it is published on this page.",
     "21": "8. Governing Law and Jurisdiction",
@@ -122,7 +122,7 @@
     "31": "Payment transactions are carried out through <kalin>iyzico</kalin> (a payment institution established in Türkiye); card data is not stored by us.",
     "32": "The transfer abroad is made on the basis of the conditions provided for in Article 9 of the KVKK. You may send your request for information about the scope, recipients and basis of the transfer to {{kvkkEposta}}.",
     "33": "6. Retention Period",
-    "34": "Your personal data is retained for the period required by the purpose of processing and for the periods stipulated in the relevant legislation (e.g. statutory periods for commercial and tax records); at the end of these periods it is deleted, destroyed or anonymised.",
+    "34": "Your personal data is retained for the period required by the purpose of processing and for the periods stipulated in the relevant legislation (e.g. statutory periods for commercial and tax records); at the end of these periods it is deleted, destroyed or anonymised. You can delete your account yourself (in the program: Settings → Account; on the website: My account). When the account is deleted, your email address, password hash, sign-in sessions, the details you gave during registration, and your subscription and credit records are deleted immediately and irreversibly. A record of the deletion, containing only the account number and the date, is kept for 3 years. Payment and invoice records that legislation requires us to keep remain for the statutory period. Patient and session records on the clinic’s device are not deleted with the account; the name and email address of the person who carried out the procedure remain in those records.",
     "35": "<kalin>Concrete periods applied by the software for treatment records on the clinic device</kalin> (the software’s defaults):",
     "36": "Sensor measurements recorded during a session (coil temperature, magnetic field, current): <kalin>90 days</kalin>.",
     "37": "Applied dose records (which coil, at which frequency and ratio, for how long it ran): <kalin>3650 days (10 years)</kalin>.",
