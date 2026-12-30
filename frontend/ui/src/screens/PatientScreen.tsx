@@ -82,7 +82,7 @@ export function kiloMetni(kilo: string | undefined): string {
   return i18n.t("hasta.kart.kiloDeger", { kilo: Number.isFinite(n) ? ondalik(n) : kilo });
 }
 
-/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yıl"; sayı değilse (eski kayıt) aynen. */
+/** UX-012: listede yaş okunur — kayıt YIL (ondalık); 1 yaşından küçükse ay ("4 ay"), değilse "2,5 yaş" (Y806); sayı değilse (eski kayıt) aynen. */
 export function yasMetni(yas: string | undefined): string {
   if (!yas) return "";
   const n = Number(String(yas).replace(",", "."));

@@ -179,7 +179,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     const b = await duzenle("3");
     expect([yasKutusu(b).props.value, secili(b, "yil")]).toEqual(["3", true]);
     b.unmount();
-    const bir = await duzenle("1"); // sınır: tam 1 yaş "12 ay" değil "1 yıl"
+    const bir = await duzenle("1"); // sınır: tam 1 yaş "12 ay" değil "1 yaş"
     expect([yasKutusu(bir).props.value, secili(bir, "yil")]).toEqual(["1", true]);
     bir.unmount();
     const c = await duzenle("");
@@ -192,7 +192,7 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     u.unmount();
     const v = await duzenle("0.08");
     expect([yasKutusu(v).props.value, secili(v, "ay")]).toEqual(["1", true]);
-    fireEvent.press(v.getByTestId("hasta-yas-birimi-yil")); // bilinçli: "1 yıl"
+    fireEvent.press(v.getByTestId("hasta-yas-birimi-yil")); // bilinçli: "1 yaş"
     await act(async () => { fireEvent.press(v.getByText(i18n.t("guncelleme.guncelle"))); });
     expect(mockApiPost.mock.calls.at(-1)?.[1]).toEqual({ id: "h1", age: "1" });
   });
@@ -279,9 +279,9 @@ describe("UX-012 — tür çipi, yaş birimi, yıl cinsinden ondalık kayıt", (
     expect(mockNavigate).toHaveBeenCalledWith("control");
   });
 
-  it("KRİTİK: kartta yaş okunur — '0.33' → '4 ay', '2.5' → '2,5 yıl'; eski serbest metin aynen; boş yaş yazılmaz (TR + EN)", async () => {
+  it("KRİTİK: kartta yaş okunur — '0.33' → '4 ay', '2.5' → '2,5 yaş'; eski serbest metin aynen; boş yaş yazılmaz (TR + EN)", async () => {
     expect([yasMetni("0.33"), yasMetni("2.5"), yasMetni("1"), yasMetni("0.01"), yasMetni("iki"), yasMetni(""), yasMetni(undefined)]).toEqual([
-      "4 ay", "2,5 yıl", "1 yıl", "1 ay", "iki", "", "",
+      "4 ay", "2,5 yaş", "1 yaş", "1 ay", "iki", "", "",
     ]);
     const u = await ekran([HASTA("h1", "Yavru", { age: "0.33" })]);
     expect(within(u.getByTestId("hasta-bilgi-h1")).queryByText("4 ay")).not.toBeNull(); // assert (getBy istisnası mutantı "ölçülemedi"ye düşürürdü)
@@ -360,7 +360,7 @@ describe("UX-040 — araştırma örnek formu (önerilen (b): mevcut sütunlara 
     expect(u.queryByLabelText(i18n.t("hasta.form.notEtiketi"))).toBeNull();
     fireEvent.press(u.getByText(i18n.t("ayarlar.iptal")));
     const bilgi = within(u.getByTestId("hasta-bilgi-h1"));
-    for (const metin of ["4 kg", "3 yıl", "Ayşe"]) expect([metin, bilgi.queryByText(metin) !== null]).toEqual([metin, true]);
+    for (const metin of ["4 kg", "3 yaş", "Ayşe"]) expect([metin, bilgi.queryByText(metin) !== null]).toEqual([metin, true]);
   });
 });
 

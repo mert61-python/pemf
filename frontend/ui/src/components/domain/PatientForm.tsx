@@ -179,7 +179,7 @@ export function PatientForm(p: PatientFormProps) {
       {fields.map((f, i) => (
         <View key={f.ad}>
           {f.secenekler ? choice(f, f.secenekler, i) : f.ad === "age" ? (
-            // UX-012: yaş sayı + [yıl | ay] — 4 aylık yavru girilebilir; kayıt HER ZAMAN yıl (ondalık).
+            // UX-012: yaş sayı + [yaş | ay] — 4 aylık yavru girilebilir; kayıt HER ZAMAN yıl (ondalık).
             <View style={s.age}>
               <View style={s.ageBox}>{box(f, i)}</View>
               <View style={s.ageUnit}>

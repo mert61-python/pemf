@@ -85,7 +85,7 @@ describe("UX-024 — hasta sayfası", () => {
     await ac(u);
     const s = within(u.getByTestId("hasta-sayfasi"));
     expect(s.getByText("Mia")).toBeTruthy();
-    for (const metin of [T("hasta.kart.sahipAdi"), "Ayşe", T("hasta.kart.kiloAdi"), "4 kg", T("hasta.form.yasEtiketi"), "3 yıl"]) expect(s.getByText(metin)).toBeTruthy();
+    for (const metin of [T("hasta.kart.sahipAdi"), "Ayşe", T("hasta.kart.kiloAdi"), "4 kg", T("hasta.form.yasEtiketi"), "3 yaş"]) expect(s.getByText(metin)).toBeTruthy();
     expect(mockApiGet).toHaveBeenCalledWith("/history/?limit=50", null, { silent: true });
     expect(s.queryByTestId("hasta-sayfasi-seans-2")).toBeNull(); // Pamuk'un seansı YOK
     expect(s.getAllByTestId(/^hasta-sayfasi-seans-/)).toHaveLength(HASTA_SAYFASI_SEANS);
@@ -150,7 +150,7 @@ describe("UX-024 — hasta sayfası", () => {
     const u = await ekran(kip);
     await ac(u);
     const sayfa = within(u.getByTestId("hasta-sayfasi"));
-    for (const metin of [/4 kg/, /3 yıl/]) expect(sayfa.getAllByText(metin)).toHaveLength(1);
+    for (const metin of [/4 kg/, /3 yaş/]) expect(sayfa.getAllByText(metin)).toHaveLength(1);
   });
 
   it("araştırma: Grup / Not satırları; seans yok ve yüklenemedi iletileri", async () => {

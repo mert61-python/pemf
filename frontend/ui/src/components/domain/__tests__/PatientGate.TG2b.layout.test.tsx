@@ -100,7 +100,7 @@ describe("hasta seçiliyken", () => {
     mockNav.selectedPatient = BONCUK;
     windowSize(WIDE);
     const wide = render(<Screen />);
-    expect(wide.queryByText("Boncuk · Kedi · 5,1 kg · 9 yıl")).not.toBeNull();
+    expect(wide.queryByText("Boncuk · Kedi · 5,1 kg · 9 yaş")).not.toBeNull();
     expect(wide.getByTestId("hasta-seridi-sahip")).toHaveTextContent("Sahip: Örnek Sahip");
     wide.unmount();
     windowSize(PHONE);
