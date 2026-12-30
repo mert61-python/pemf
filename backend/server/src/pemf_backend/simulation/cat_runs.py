@@ -1,8 +1,9 @@
 # Author: mertaygn, cglrgrkn
 """Kedi kesiti hesaplarının sırası: aynı anda TEK Elmer süreci, geliş sırasıyla (2.4.5, Y812).
 
-Süreç konsol penceresi açmaz, DÜŞÜK öncelikle ve tek iş parçacığıyla koşar; ana sunucu ölürse o da ölür (`job_guard`). Geçici klasör her
-durumda silinir. Sonuçlar yalnız bellekte, son `KEEP` hesap; program yeniden açılınca sıra boştur.
+Süreç konsol penceresi açmaz, DÜŞÜK öncelikle ve tek iş parçacığıyla koşar; ana sunucu ölürse o da ölür (`job_guard`). Geçici klasör
+Elmer'in klasörünün içindedir ve her durumda silinir; sunucu çökerse kalanı sonraki hesap siler. Sonuçlar yalnız bellekte, son `KEEP`
+hesap; program yeniden açılınca sıra boştur.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ TIME_LIMIT_S = 120
 BLOCK_CHECK_S = 0.5
 MAX_WAITING = 5
 KEEP = 20
+FOLDER_PREFIX = ".run_"
 WAITING, RUNNING, DONE, FAILED, CANCELLED = "sirada", "hesapliyor", "bitti", "hata", "vazgecildi"
 
 
@@ -150,7 +152,11 @@ class CatRuns:
         solver = self._solver()
         if solver is None:
             raise ValueError("Elmer dosyaları eksik ya da değişmiş")
-        folder = Path(tempfile.mkdtemp(prefix="pemf_elmer_"))
+        home = solver.parent.parent
+        # Aynı anda tek hesap koşar: burada duran klasör çöken bir sunucudan kalmıştır.
+        for left in home.glob(f"{FOLDER_PREFIX}*"):
+            shutil.rmtree(left, ignore_errors=True)
+        folder = Path(tempfile.mkdtemp(prefix=FOLDER_PREFIX, dir=home))
         try:
             axes = cat_field.prepare_case(folder, run.settings)
             log = self._run_solver(run, solver, folder)
@@ -168,7 +174,9 @@ class CatRuns:
         # Sunucunun ortamı (anahtarlar dahil) aktarılmaz; kitaplıklar yalnız paketten ve Windows'tan bulunur.
         system = os.environ.get("SYSTEMROOT", "")
         env = {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
-        env.update(TEK_IS_PARCACIGI, ELMER_HOME=str(solver.parent.parent))
+        # Elmer bu yolu ANSI kod sayfasıyla okur: içinde o sayfada olmayan harf (İngilizce Windows'ta «Ayşe») varsa kendi dosyalarını bulamaz.
+        # Çalışma klasörü Elmer'in içinde olduğu için göreli yol yeter.
+        env.update(TEK_IS_PARCACIGI, ELMER_HOME="..")
         env["PATH"] = os.pathsep.join([str(solver.parent), *([os.path.join(system, "System32")] if system else [])])
         log = folder / "solver.log"
         with open(log, "wb") as stream:

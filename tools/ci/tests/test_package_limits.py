@@ -214,6 +214,7 @@ def test_KARSIT_KANIT_setuptools_paketleri_ACIKCA_listeli():
         "pemf_backend.network",
         "pemf_backend.modules",
         "pemf_backend.common",
+        "pemf_backend.simulation",
     ):
         assert zorunlu in paketler, f"{zorunlu} paket listesinde yok -> kurulumda EKSIK giderdi"
 

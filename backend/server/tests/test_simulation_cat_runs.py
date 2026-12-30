@@ -16,6 +16,7 @@ import sys
 import textwrap
 import threading
 import time
+from pathlib import Path
 
 import psutil
 import pytest
@@ -54,7 +55,9 @@ def solver(monkeypatch, tmp_path):
 
     class Fake:
         options: list = []
-        path = tmp_path / "elmer" / "bin" / "ElmerSolver.exe"
+        # Elmer kendi klasörünün adını ANSI kod sayfasıyla okur; bu adın bütün harfleri hiçbir kod sayfasında birlikte yok
+        home = tmp_path / "Юля 山 Ayşe" / "26.1"
+        path = home / "bin" / "ElmerSolver.exe"
 
         def mode(self, name):
             (tmp_path / "mode").write_text(f"{name} {(tmp_path / 'seen.json').as_posix()}")
@@ -73,8 +76,7 @@ def solver(monkeypatch, tmp_path):
     fake.mode("ok")
     script = tmp_path / "fake.py"
     script.write_text(FAKE_SOLVER, encoding="utf-8")
-    temp = tmp_path / "gecici"
-    temp.mkdir()
+    fake.home.mkdir(parents=True)
     real = hidden_process.baslat
 
     def start(args, **options):
@@ -84,8 +86,6 @@ def solver(monkeypatch, tmp_path):
         return fake.process
 
     monkeypatch.setattr(cat_runs.hidden_process, "baslat", start)
-    monkeypatch.setattr(cat_runs.tempfile, "tempdir", str(temp))
-    fake.temp = temp
     return fake
 
 
@@ -250,15 +250,34 @@ def test_KRITIK_solver_is_hidden_low_priority_single_thread_and_gets_no_secrets(
     assert seen["args"] == [cat_field.CASE_FILE] and "PEMF_GIZLI_ANAHTAR" not in {k.upper() for k in seen["env"]}
     env = {k.upper(): v for k, v in seen["env"].items()}
     assert env["OMP_NUM_THREADS"] == env["OPENBLAS_NUM_THREADS"] == "1"
-    assert env["ELMER_HOME"] == str(solver.path.parent.parent) and env["PATH"].split(os.pathsep)[0] == str(
-        solver.path.parent
-    )
+    assert env["PATH"].split(os.pathsep)[0] == str(solver.path.parent)
     assert options["stdin"] == subprocess.DEVNULL
     if os.name == "nt":
         assert options["creationflags"] == hidden_process.CREATE_NO_WINDOW | 0x4000
         assert env["PATH"].split(os.pathsep)[1:] == [os.path.join(os.environ["SYSTEMROOT"], "System32")]
     _idle(runs)
-    assert list(solver.temp.iterdir()) == [], "geçici klasör kaldı"
+    assert list(solver.home.iterdir()) == [], "geçici klasör kaldı"
+
+
+def test_KRITIK_solver_finds_its_files_when_the_install_path_is_outside_the_code_page(make, solver):
+    """İNC E-1: Elmer `ELMER_HOME`u ANSI kod sayfasıyla okur; içinde yabancı harf varsa `elements.def`i bulamaz. Göreli yol verilir."""
+    runs = make()
+    assert _wait(runs, runs.start(SETTINGS))["durum"] == "bitti"
+    seen = solver.seen()
+    home = {k.upper(): v for k, v in seen["env"].items()}["ELMER_HOME"]
+    assert home.isascii() and Path(seen["cwd"], home).resolve() == solver.home.resolve()
+
+
+def test_folder_left_by_a_crash_is_removed_by_the_next_calculation(make, solver):
+    left = solver.home / ".run_eski" / "results"
+    left.mkdir(parents=True)
+    (left / "ring_t0001.vtu").write_text("yarım")
+    keep = solver.home / "share"
+    keep.mkdir()
+    runs = make()
+    assert _wait(runs, runs.start(SETTINGS))["durum"] == "bitti"
+    _idle(runs)
+    assert list(solver.home.iterdir()) == [keep]
 
 
 @pytest.mark.parametrize("mode", ["exit", "unfinished", "nofile", "nofield", "cut", "wrong"])
@@ -269,7 +288,7 @@ def test_failed_solution_is_reported_and_cleaned(make, solver, mode):
     state = _wait(runs, run_id)
     assert (state["durum"], state["neden"], runs.result(run_id)) == ("hata", "cozucu", None)
     _idle(runs)
-    assert list(solver.temp.iterdir()) == []
+    assert list(solver.home.iterdir()) == []
 
 
 def test_changed_or_missing_solver_is_not_run(make, solver):
@@ -296,7 +315,7 @@ def test_time_limit_kills_the_solver(make, solver):
     runs = make(time_limit=0.5)
     state = _wait(runs, runs.start(SETTINGS))
     assert (state["durum"], state["neden"]) == ("hata", "zaman_asimi")
-    assert solver.process.poll() is not None and list(solver.temp.iterdir()) == []
+    assert solver.process.poll() is not None and list(solver.home.iterdir()) == []
 
 
 def test_one_solver_at_a_time_in_arrival_order_and_the_queue_has_a_limit(make, solver):
@@ -335,7 +354,7 @@ def test_cancel_kills_the_running_solver(make, solver):
         "onunde": 0,
         "neden": "",
     }
-    assert list(solver.temp.iterdir()) == []
+    assert list(solver.home.iterdir()) == []
 
 
 def test_KRITIK_session_stops_waiting_and_running_calculations(make, solver, monkeypatch):
@@ -379,7 +398,7 @@ def test_KRITIK_close_kills_the_solver_and_takes_no_new_work(make, solver):
     runs.start(SETTINGS)
     pid = solver.seen()["pid"]
     runs.close()
-    assert not psutil.pid_exists(pid) and not runs.busy() and list(solver.temp.iterdir()) == []
+    assert not psutil.pid_exists(pid) and not runs.busy() and list(solver.home.iterdir()) == []
     with pytest.raises(cat_runs.QueueFull):
         runs.start(SETTINGS)
     make().close()  # hiç hesap başlamadan kapanış

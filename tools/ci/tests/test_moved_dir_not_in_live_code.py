@@ -93,7 +93,7 @@ TASINMIS_FRONTEND = {
     "frontend/dist": "frontend/ui/dist",
 }
 TASINMIS_FRONTEND_SAYISI = 4
-# C8 (istem 91 · Y770, 2026-12-27): `apps/backend` düzleştirmesi bitti — sunucu `backend/server/src/pemf_backend/<14 klasör>`; kök `config/` ·
+# C8 (istem 91 · Y770, 2026-12-27): `apps/backend` düzleştirmesi bitti — sunucu `backend/server/src/pemf_backend/<15 klasör>`; kök `config/` ·
 # `bin/` · `moduller/` → `backend/server/`; `pemf_gui/config.py` → `pemf_backend.config`. `config/…`, `bin/…`, `moduller/…` PAKET İÇİNDE aynı
 # adla yaşar (`paket_yollari`) → bu üçünde yalnız DEPO köküne giden biçimler aranır. Çıplak içe aktarma adları her Python dosyasında aranır.
 TASINMIS_BACKEND = {
