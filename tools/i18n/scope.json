@@ -16899,6 +16899,20 @@
      "turler": [
       "istisna"
      ]
+    },
+    {
+     "metin": "kedi kesiti hesabı bitmedi",
+     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "cagri"
+     ]
+    },
+    {
+     "metin": "kedi kesiti hesabı bitmedi: %s",
+     "gerekce": "geliştirici günlüğü (döngü hatası bildirimi) — kullanıcıya simulasyon.neden.cozucu gösterilir",
+     "turler": [
+      "cagri"
+     ]
     }
    ],
    "birlesikIstisna": [],
