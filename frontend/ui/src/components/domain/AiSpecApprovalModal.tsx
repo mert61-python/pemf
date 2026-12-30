@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ChevronDown, ChevronRight, Focus, Info, Play, RefreshCw, X } from "lucide-react-native";
 import { Button } from "@/components/ui/Button";
+import { LockReason } from "@/components/ui/LockReason";
 import { Notice } from "@/components/ui/Notice";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { TextField } from "@/components/ui/TextField";
@@ -72,7 +73,7 @@ export interface AiProposalMeta {
 }
 
 export function AiSpecApprovalModal({
-  visible, specs, meta, organName, busy, onApprove, onReject, onDismiss, surusKapali, onYenidenHesapla, hata, hedefGosterim,
+  visible, specs, meta, organName, busy, onApprove, onReject, onDismiss, surusKapali, latchReason, onYenidenHesapla, hata, hedefGosterim,
   konumEski, onKonumTazele, personLine,
 }: {
   visible: boolean;
@@ -86,6 +87,8 @@ export function AiSpecApprovalModal({
   /** Y142 (sahip 2026-10-13): doluysa bu öneriyle SÜRÜŞ BAŞLATILAMAZ — değeri NEDEN metnidir (backend `surusKapaliNedeni`).
    *  Öneri yine incelenir ve reddedilebilir; onay düğmesi pasiftir ve bunu SÖYLER (düğme etiketi gerçeği söyler). */
   surusKapali?: string;
+  /** 2.4.5 #9: cihaz kilitli (ACİL DURDUR) — onay sönük, nedeni düğmelerin üstünde. Reddet açık kalır. */
+  latchReason?: string;
   /** ODAK: doz / petri kipi değişince yeni öneri iste (yeni mühür). Verilmezse doz seçici gösterilmez. */
   onYenidenHesapla?: (doz: number, kip: string, kuyu?: string, amac?: string) => void;
   /** AP-B4: bu penceredeki isteğin (yeniden hesapla / onay / başlat) hatası — HER ZAMAN görünen alt şeritte, düğmelerin üstünde. */
@@ -144,7 +147,7 @@ export function AiSpecApprovalModal({
           : hedefAdi
       : hedefAdi;
   // OTB T-13: konum ölçümü 2 dk'dan eskiyken onay PASİF — onaylanan plan, ekrandaki (eski konumla hesaplanmış) plan olmalı.
-  const onayPasif = !!busy || kirli || !!konumEski;
+  const onayPasif = !!busy || kirli || !!konumEski || latchReason !== undefined;
   const konumVar =
     typeof meta?.x_mm === "number" && typeof meta?.y_mm === "number" && typeof meta?.z_mm === "number";
   const guven = typeof meta?.reliability === "number" ? meta.reliability : null;
@@ -216,6 +219,8 @@ export function AiSpecApprovalModal({
           {hata ? <Notice tone="danger" text={hata} testID="ai-onay-hata" /> : null}
           {kirli && !surusKapali ? <Text testID="ai-onay-kirli" style={s.warn}>{t("ai.pro.onay.kirliOnayPasif")}</Text> : null}
           {konumEski && !kirli && !surusKapali ? <Text testID="ai-onay-konum-eski" style={s.warn}>{t("ai.pro.onay.konumEskiOnayPasif")}</Text> : null}
+          {/* Başlatma kilide takıldıysa `hata` kilidin nedenini zaten yazar → ikinci kez yazılmaz. */}
+          {latchReason && !surusKapali && !hata ? <LockReason text={latchReason} testID="ai-onay-once-kilit" /> : null}
           {rejecting ? (
             <TextField
               label={t("ai.pro.onay.redGerekcesiKayit")} accessibilityLabel={t("ai.pro.degerlendirme.redGerekcesi")} value={reason} onChangeText={setReason}

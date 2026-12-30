@@ -17,7 +17,7 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useOperator } from "@/context/OperatorContext";
 import { useAppNav } from "@/context/AppNavContext";
-import { latchNotice } from "@/services/latchNotice";
+import { latchNotice, startLockReason } from "@/services/latchNotice";
 import { sessionMinutes } from "@/utils/driveInputs";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 import { kontrolHafizasinaYaz } from "@/utils/controlMemory";
@@ -58,6 +58,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { useHeldAfterPress } from "@/hooks/useTapGuard";
 import { clockText } from "@/utils/clockText";
+import { liveSessionPatient } from "@/utils/liveSession";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
 import { korunanFetch } from "@/services/plainHttpGate";
@@ -1825,9 +1826,9 @@ export function AiProPanel({
   const remaining = IS_WEB ? (v?.remainingSec ?? 0) : remainingSec;
   /** Biten seanstan ekranda kalan (hedef · güven · doz · konum · süre · bobinler); yeni hazırlık başlayınca ya da ayarlara dönülünce silinir. */
   // 2.4.5 #17: seansın hastası sunucunun canlı kaydından okunur; bu ekranda seçili olan başka olabilir (seansı başka cihaz başlattıysa).
-  const livePatient = snapshot?.activeTreatment?.isActive && snapshot.patient?.name ? snapshot.patient : null;
+  const livePatient = snapshot?.activeTreatment?.isActive ? liveSessionPatient(snapshot) : null;
   const { run: bitenSeans, clear: clearLastRun } = useLastRun(running, {
-    patient: livePatient ? { name: livePatient.name, species: livePatient.species } : approvedRef.current?.patient ?? null,
+    patient: livePatient?.name ? { name: livePatient.name, species: livePatient.species } : approvedRef.current?.patient ?? null,
     target: approvedRef.current?.target || hedefEtiket,
     confidence: detected && !izgaraDogrulanmadi && typeof reliability === "number" ? Math.round(reliability * 100) : null,
     doseMt: approvedRef.current?.doseMt ?? null,
@@ -1988,17 +1989,23 @@ export function AiProPanel({
   // UX-034: fantom kalınlığı girilmeden "Hazırlığı Başlat" PASİF — eskiden hazırlık 120 sn sonra nedeni yazıyordu.
   const fantomKalinligiYok = arastirmaKipi && hedefModeli === "fantom" && fantomEksik;
   fantomKalinligiYokRef.current = fantomKalinligiYok;
-  const baslatKapali = !running && (arastirmaMobilKapali || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
+  /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
+  const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
+  /** 2.4.5 #9: cihaz kilitliyken Başlat ve «Onayla ve Başlat» sönük (karar her çizimde canlı durumdan). Yalnız analiz yapan düğme, «Hazırlığı
+   *  durdur» ve Durdur kilide bağlanmaz. */
+  const startLock = startLockReason(snapshot?.estopMandali);
+  const locked = startLock !== null && !kediSurusKapali;
+  const baslatKapali = !running && (arastirmaMobilKapali || locked || (arastirmaKipi && !hedefModeli) || fantomKalinligiYok);
   /** Hazırlığın TEK çıkışı (UX-084): ana düğme "Hazırlığı durdur" olur; kedide de (eskiden pasif görünümlü "Hazırlanıyor…" düğmesi basınca
    *  hazırlığı YENİDEN başlatıyordu, çıkış şeritteki küçük "Vazgeç"ti). HİÇ kilitlenmez (Y47: kilit yalnız başlatma yönünde — hazırlık sürerken
    *  kart yoklaması `fantomEksik`'i sonradan getirse de durdurulabilir). Çalışırken "Durdur" da kilitlenmez: `busy` (kendi `/ai/pro/stop` isteği
    *  askıda, ≤ 8 sn) yalnız görünümdür (GI3 GB-B5 · D1.82 — idempotent STOP). */
   const hazirlikCikisi = hazirlik && !running;
-  /** Y142: kedi panelinde sürüş KAPALI (durum ucu söyledi) → başlatma düğmesi yalnız analiz + öneri yapar ve bunu SÖYLER. */
-  const kediSurusKapali = !arastirmaKipi && kediSurusAcik === false;
   const ornekSozluk = profilSozlugu({ researcher: arastirmaKipi }); // UX-036
   const baslatKapaliNedeni = arastirmaMobilKapali
     ? t("ai.pro.baslatKapali.mobil")
+    : locked
+    ? startLock
     : fantomKalinligiYok
       ? t("ai.pro.baslatKapali.fantomKalinligi")
       : t("ai.pro.baslatKapali.modelYok");
@@ -2681,6 +2688,7 @@ export function AiProPanel({
         }
         busy={approvalBusy}
         surusKapali={oneriSurusuKapali(proposal, kediSurusAcik)}
+        latchReason={startLock ?? undefined}
         onApprove={approveAndStart}
         onReject={rejectProposal}
         onDismiss={() => {

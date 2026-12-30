@@ -640,11 +640,11 @@ export function AppShell({ activeRoute, onRouteChange, children }: AppShellProps
         <UpdateBanner />
         {/* Mobil oto-güncelleme (2026-08-08): Android'de yeni APK varsa tek dokunuşla
             indirip kurar — kullanıcı siteden tekrar indirmez. Seans sürerken gizlenir. */}
-        <MobileUpdateBanner />
+        <MobileUpdateBanner page={activeRoute} />
         {/* Y118: veri klasörü AĞ PAYLAŞIMINDA (SQLite orada güvenilir değil) — giderilene kadar, donanım çalışırken gizli. */}
         <DataRootNetBand />
         {/* Sürüm farkı BİLGİSİ (bloklamaz, kapatılabilir, seansta gizli) — sahip kararı 2026-08-22 */}
-        <VersionGapBanner />
+        <VersionGapBanner page={activeRoute} />
 
         <ScrollView
           style={{ marginBottom: landscapeStopSpace }}

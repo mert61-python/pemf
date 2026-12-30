@@ -14,19 +14,21 @@ import { Platform } from "react-native";
 import { Download } from "lucide-react-native";
 
 import { useApkUpdate } from "@/hooks/useApkUpdate";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { atlandiMi, guncellemeVarMi, surumNotu, type MobilSurum } from "@/services/mobileUpdate";
 import { ShellBand } from "@/components/ui/ShellBand";
 import { UpdateBandActions } from "@/components/domain/UpdateBandActions";
 import { useTranslation } from "react-i18next";
 
-export function MobileUpdateBanner() {
+export function MobileUpdateBanner({ page }: { /** Açık sayfa: değişince ✕'in bıraktığı boş yer kalkar. */ page?: string }) {
   const { t, i18n } = useTranslation();
   // ⚠️ Ölçü `useHardwareRunning`: seans kaydı açık olmasa da çalışan bobin bandı susturur
   // (bobinler seanssız da sürülebilir — denetim bulgusu M4, 2026-08-23).
   const seansAktif = useHardwareRunning();
   const [surum, setSurum] = useState<MobilSurum | null>(null);
   const [gizli, setGizli] = useState(false);
+  const { measure, hold, space } = useHeldSpace(false, page); // ✕'ten sonra altındaki Başlat / ACİL DURDUR parmağın altına kaymaz
 
   // İndirme/kurulum akışı açılış kapısıyla ORTAK (tek kaynak) — bkz. useApkUpdate.
   const { oran, eta, hata, bilgi, kurulumAcildi, guncelle } = useApkUpdate(surum);
@@ -44,7 +46,8 @@ export function MobileUpdateBanner() {
   // ⚠️ Açılış kapısında "şimdilik devam et" denen sürüm bu açılışta yeniden DAYATILMAZ: kullanıcı
   // az önce erteledi, bir saniye sonra aynı şeyi göstermek erteleme düğmesini bozuk gösterir.
   // Erteleme diske yazılmaz → sonraki soğuk açılışta kapı yeniden sorar.
-  if (Platform.OS !== "android" || !surum || gizli || seansAktif || atlandiMi(surum.versionCode))
+  if (gizli) return space;
+  if (Platform.OS !== "android" || !surum || seansAktif || atlandiMi(surum.versionCode))
     return null;
 
   // ⚠️ KIRPMA YOK (denetim 2026-08-23, M12): kancanın iletisi NE YAPILACAĞINI söyler ("Bobinler durduktan sonra 'Güncelle'ye dokunun…"),
@@ -60,8 +63,9 @@ export function MobileUpdateBanner() {
           ? t("guncelleme.indiriliyor", { yuzde: Math.round(oran * 100), mb: Math.round((oran * surum.size) / 1_000_000), toplam: Math.round(surum.size / 1_000_000), eta: eta ? ` · ${eta}` : "" })
           : surumNotu(surum, i18n.language) || t("guncelleme.dokunun"))}
       action={oran === null ? (
-        <UpdateBandActions version={surum.version} installOpened={kurulumAcildi} onUpdate={guncelle} closeLabel={t("guncelleme.bildirimiKapat")} onClose={() => setGizli(true)} />
+        <UpdateBandActions version={surum.version} installOpened={kurulumAcildi} onUpdate={guncelle} closeLabel={t("guncelleme.bildirimiKapat")} onClose={() => { hold(); setGizli(true); }} />
       ) : undefined}
+      onLayout={measure}
       testID="guncelleme-bandi"
     />
   );

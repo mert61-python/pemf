@@ -111,3 +111,10 @@ it("tanıtımın örnek seansı değil, gerçek seans yazılır", () => {
   mockLive = { ...live(session()), gercekSnapshot: { coils: [], stm: "online", activeTreatment: { isActive: false } } };
   expect(render(<RunningSessionStrip />).toJSON()).toBeNull();
 });
+
+it("KRİTİK (2.4.5): seansın kendi hastası yazar; seçili olan başkaysa onun adı da sahibi de yazılmaz", () => {
+  mockLive = live(session({ hastaAdi: "Zeytin" }));
+  const u = render(<RunningSessionStrip />);
+  expect(u.getByText(T("kontrol.ekran.seansSuruyor", { ad: "Zeytin" }))).toBeTruthy();
+  expect(u.queryByText(/Boncuk|Ayşe/)).toBeNull();
+});

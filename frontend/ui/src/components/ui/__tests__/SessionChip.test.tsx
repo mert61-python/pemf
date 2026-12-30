@@ -95,3 +95,10 @@ it("KRİTİK (Y776): AI Pro duraklayınca süre durur ve durduğu yazar; sürün
   act(() => { jest.advanceTimersByTime(2000); });
   expect(u.getByText(left("04:10"))).toBeTruthy();
 });
+
+it("KRİTİK (2.4.5): seçili hasta başkaysa seansın kendi hastası yazar (AI Pro ya da başka cihaz başlattı)", () => {
+  mockLive = live(session({ hastaAdi: "Zeytin" }));
+  const u = render(<SessionChip compact={false} onPress={jest.fn()} />);
+  expect(u.getByText("Zeytin ·")).toBeTruthy();
+  expect(u.queryByText(/Boncuk/)).toBeNull();
+});

@@ -34,6 +34,7 @@ import { Info } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { useApkUpdate } from "@/hooks/useApkUpdate";
+import { useHeldSpace } from "@/hooks/useHeldSpace";
 import { useHardwareRunning } from "@/hooks/useHardwareRunning";
 import { atlandiMi, guncellemeVarMi, mevcutVersionCode, type MobilSurum } from "@/services/mobileUpdate";
 import { ShellBand } from "@/components/ui/ShellBand";
@@ -55,13 +56,14 @@ function uygulamaSurumu(): string {
   }
 }
 
-export function VersionGapBanner() {
+export function VersionGapBanner({ page }: { /** Açık sayfa: değişince ✕'in bıraktığı boş yer kalkar. */ page?: string }) {
   const { t } = useTranslation();
   const donanimCalisiyor = useHardwareRunning();
   const s = useDesignStyles(createStyles);
   const [surum, setSurum] = useState<MobilSurum | null>(null);
   const [kapatilan, setKapatilan] = useState<string | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
+  const { measure, hold, space } = useHeldSpace(false, page); // ✕'ten sonra altındaki Başlat / ACİL DURDUR parmağın altına kaymaz
   // SHP-2: indirme / kurulum MobileUpdateBanner ile ORTAK kanca (kancalar erken `return`lerden ÖNCE çağrılır).
   const { oran, eta, hata, bilgi, kurulumAcildi, guncelle } = useApkUpdate(surum);
 
@@ -88,10 +90,10 @@ export function VersionGapBanner() {
   if (!yuklendi || !surum) return null;
   // Erteleme yoksa güncelleme bandı (indirme düğmeli) zaten sahnede — aynı şeyi iki kez söyleme.
   if (!atlandiMi(surum.versionCode)) return null;
-  if (donanimCalisiyor) return null;
 
   const cift = `${mevcutVersionCode()}|${surum.versionCode}`;
-  if (kapatilan === cift) return null;
+  if (kapatilan === cift) return space;
+  if (donanimCalisiyor) return null;
 
   const durum =
     hata ||
@@ -110,6 +112,7 @@ export function VersionGapBanner() {
       icon={<Info />}
       title={t("bant.surumFarki.baslik", { mevcut: uygulamaSurumu() || t("bant.surumFarki.buSurum"), yeni: surum.version })}
       text={t("bant.surumFarki.aciklama")}
+      onLayout={measure}
       action={oran === null ? (
         <UpdateBandActions
           version={surum.version}
@@ -117,6 +120,7 @@ export function VersionGapBanner() {
           onUpdate={guncelle}
           closeLabel={t("bant.surumFarki.kapatEtiketi")}
           onClose={() => {
+            hold();
             setKapatilan(cift);
             AsyncStorage.setItem(ANAHTAR, cift).catch(() => {});
           }}

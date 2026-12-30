@@ -267,4 +267,15 @@ describe("SHP-12 b — ölçüler tek sıra, boş hasta alanı '·' / 'Sahip:' b
     expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Aktif hasta yok."); // INC-D-61: bobin çalışırken "seans başlatınca görünür" demez
     expect(u.queryByText(/Sahip:/)).toBeNull();
   });
+
+  it("KRİTİK (2.4.5): başka yerde başlayan seansın hastası yazar — bu ekranda hasta seçili olmasa da, başka hasta seçili olsa da", async () => {
+    const ws = { isActive: true, mode: "AI Pro", frequencyHz: 100, intensityMt: 1, remainingMin: 12, elapsedSec: 60, durationSec: 1200, hastaAdi: "Zeytin" };
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: ws });
+    const u = await ciz();
+    expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Zeytin");
+    mockSnap = anlik({ coils: bobinler(1), activeTreatment: ws, patient: { name: "Pamuk", species: "Kedi", breed: "Tekir", owner: "Ayşe" } });
+    u.rerender(<DashboardScreen />);
+    expect(u.getByTestId("ana-durum-hasta").props.children).toBe("Zeytin");
+    expect(u.queryByText(/Sahip:/)).toBeNull();
+  });
 });

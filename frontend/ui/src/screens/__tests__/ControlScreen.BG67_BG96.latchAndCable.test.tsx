@@ -6,7 +6,7 @@
 const mockAlert = jest.fn();
 const mockKilit = jest.fn<Promise<{ title: string; body: string } | null>, []>();
 jest.mock("@/services/apiClient", () => ({ apiPost: jest.fn(async () => null), apiGet: jest.fn(async () => null), platformAlert: (...a: unknown[]) => mockAlert(...a), platformConfirm: jest.fn(async () => true) }));
-jest.mock("@/services/latchNotice", () => ({ latchNotice: () => mockKilit() }));
+jest.mock("@/services/latchNotice", () => ({ ...jest.requireActual("@/services/latchNotice"), latchNotice: () => mockKilit() }));
 jest.mock("@/services/toastBridge", () => ({ emitToast: jest.fn(() => true) }));
 let mockAktif = false;
 let mockSonHata: string | null = null;

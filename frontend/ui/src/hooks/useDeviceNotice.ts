@@ -38,8 +38,11 @@ export function useDeviceNotice(canli: CanliBildirimKaynagi, mod: ExpoBildirimMo
   const onPlanda = usePageVisible();
   const tercihRef = useRef<BildirimTercihleri>({ ...VARSAYILAN_TERCIHLER });
   const [arkaPlan, setArkaPlan] = useState(VARSAYILAN_TERCIHLER.arkaPlan);
-  const baglamRef = useRef({ onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner });
-  baglamRef.current = { onPlanda, t, dil: i18n.language, ad: gercek.patient?.name, sahip: gercek.patient?.owner };
+  // Seansın hastası seçili hastadan başka olabilir; bitiş bildirimi seans kapandıktan sonra gelir → son seansın adı tutulur.
+  const seansAdi = useRef("");
+  seansAdi.current = gercek.activeTreatment?.hastaAdi || seansAdi.current;
+  const baglamRef = useRef({ onPlanda, t, dil: i18n.language, gizliAdlar: [] as (string | undefined)[] });
+  baglamRef.current = { onPlanda, t, dil: i18n.language, gizliAdlar: [gercek.patient?.name, gercek.patient?.owner, seansAdi.current] };
 
   useEffect(() => {
     let canli = true;
@@ -71,7 +74,7 @@ export function useDeviceNotice(canli: CanliBildirimKaynagi, mod: ExpoBildirimMo
       onPlanda: c.onPlanda,
       dil: c.dil,
       t: c.t,
-      gizliAdlar: [c.ad, c.sahip],
+      gizliAdlar: c.gizliAdlar,
     });
     return karar ? bildirimGoster(karar, mod, gecikmeSn) : false;
   }, [mod]);

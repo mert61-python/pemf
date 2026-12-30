@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Notice } from "@/components/ui/Notice";
 import { useLiveData } from "@/context/LiveDataContext";
 import { gecenSn } from "@/services/twinBridge";
+import { liveSessionPatient } from "@/utils/liveSession";
 import { adVeSahip } from "@/utils/patientIdentity";
 import { sessionUnverified } from "@/utils/sessionFreshness";
 
@@ -35,7 +36,8 @@ export function RunningSessionStrip({ children = null }: {
 
   const stale = telemetryStale || !wsConnected || sessionUnverified(live, haveRealData);
   // Bağlantı yokken ad da eskidir (o arada başka hayvanın seansı başlamış olabilir) → yazılmaz.
-  const name = wsConnected ? adVeSahip(live.patient?.name ?? "", live.patient?.owner, null) : "";
+  const patient = liveSessionPatient(live);
+  const name = wsConnected ? adVeSahip(patient.name, patient.owner, null) : "";
   const title = stale
     ? (name ? t("kontrol.ekran.seansSuruyorBayat", { ad: name }) : t("kontrol.ekran.seansSuruyorBayatAdsiz"))
     : (name ? t("kontrol.ekran.seansSuruyor", { ad: name }) : t("kontrol.ekran.seansSuruyorAdsiz"));

@@ -27,11 +27,11 @@ it("açılır grup açık / kapalı söyler; içindeki satır içeri kayar", () 
   expect(style(draw({ nested: true, place: "rail" })).marginLeft).toBeUndefined();
 });
 
-it("320 px (web): yer daralınca önce iki sözcüklü adlar daralır; 'Örnekler', 'Geçmiş' ortadan bölünmez", () => {
+it("320 px (web): yer daralınca yalnız iki sözcüklü adlar daralır; 'Hastalar' 0,1 px bile daralmaz, yoksa ortadan bölünür", () => {
   (Platform as { OS: string }).OS = "web";
   const word = style(draw({ place: "bottom", text: "Geçmiş" })).flexShrink;
   const words = style(draw({ place: "bottom", text: "Daha Fazla" })).flexShrink;
-  expect(words).toBeGreaterThan(20 * word);
+  expect([word, words]).toEqual([0, 1]);
   expect(style(draw({ place: "rail", text: "Daha Fazla" })).flexShrink).toBeUndefined();
 });
 

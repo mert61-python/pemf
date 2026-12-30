@@ -33,8 +33,9 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
   // DA-50: büyük yazıda tek sözcük ortadan bölünüyordu ("Hayvanları / m") → alt menüde tek satırda kalır, sığana dek küçülür.
   const oneWord = !/\s/.test(text);
   const shrinks = place === "bottom" && Platform.OS !== "web" && oneWord;
-  // Web yazıyı küçültmez: 320 px'te yer daralınca önce iki sözcüklü adlar daralır (zaten iki satırdır), tek sözcük bölünmez.
-  const yields = place === "bottom" && Platform.OS === "web" && !oneWord;
+  // Web yazıyı küçültmez: 320 px'te yer daralınca yalnız iki sözcüklü adlar daralır (zaten iki satırdır). Tek sözcük HİÇ daralmaz: 0,1 px
+  // eksilince tarayıcı onu ortadan bölüyordu («Hastala / r»).
+  const rigid = place === "bottom" && Platform.OS === "web" && oneWord;
   const Chevron = expanded ? ChevronDown : ChevronRight;
   return (
     <Pressable
@@ -44,7 +45,7 @@ export function ShellNavButton({ label, text = label, icon: Icon, active, place,
       aria-current={active ? "page" : undefined}
       onPress={onPress}
       testID={testID}
-      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, yields && s.yields], nested && side && s.nested, active && s.active]}
+      style={[side ? s.row : [s.stacked, place === "rail" ? s.railItem : s.bottomItem, rigid && s.rigid], nested && side && s.nested, active && s.active]}
     >
       {active && place !== "bottom" ? <View style={s.marker} pointerEvents="none" /> : null}
       <Icon size={s.icon.width} color={active ? colors.accent : colors.textSecondary} />
@@ -71,7 +72,7 @@ const createStyles = (d: Design) =>
     railItem: { alignSelf: "stretch", minHeight: d.control.row - d.space.sm, paddingVertical: d.space.xs, paddingHorizontal: d.space.xs },
     // DA-43 (INC-E-40 (3)): eşit yuvada İngilizce "Experiment" sözcük ortasından bölünüyordu → yuva adının eni kadar, artan yer eşit paylaşılır.
     bottomItem: { flexBasis: "auto", flexGrow: 1, flexShrink: 1, minHeight: d.control.main, paddingHorizontal: 2 },
-    yields: { flexShrink: 99 },
+    rigid: { flexShrink: 0 },
     active: { backgroundColor: colors.surfaceSelected },
     marker: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.accent },
     icon: { width: d.control.icon },

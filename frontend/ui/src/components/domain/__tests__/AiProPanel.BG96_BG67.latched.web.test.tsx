@@ -241,3 +241,57 @@ describe("BG67 — onaylanan seans başlamadı", () => {
     expect(await approve()).toContain(DETAIL);
   });
 });
+
+describe("2.4.5 #9 — cihaz kilitliyken AI Pro başlatma düğmeleri sönük, nedeni altında", () => {
+  const REASON = () => i18n.t("kontrol.ekran.onceKilidiAcin", { dugme: i18n.t("guvenlik.mandal.sifirla") });
+  const START = "AI Pro otonom seansı başlat";
+  const off = (u: View, label: string) => u.getByLabelText(label).props.accessibilityState?.disabled === true;
+
+  it("KRİTİK SIRA (geç gelen kilit): kilit gelince söner ve neden yazar, basınca istek gitmez; açılınca döner", async () => {
+    mockStatus = { ...IDLE };
+    const u = await open();
+    await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
+    expect([off(u, START), u.queryAllByText(REASON()).length]).toEqual([false, 0]);
+    await live(u, { snapshot: LOCKED });
+    expect([off(u, START), u.queryAllByText(REASON()).length]).toEqual([true, 1]);
+    expect(u.getByLabelText(START).props.accessibilityHint).toBe(REASON());
+    mockPost.mockClear();
+    await act(async () => { fireEvent.press(u.getByLabelText(START)); });
+    expect(mockPost).not.toHaveBeenCalled();
+    await live(u, { snapshot: ON });
+    expect([off(u, START), u.queryAllByText(REASON()).length]).toEqual([false, 0]);
+  });
+
+  it("KRİTİK: öneri penceresi açıkken kilit gelirse onay söner ve nedeni yazar, Reddet açık kalır; kilit açılınca onay döner", async () => {
+    mockStatus = { ...IDLE };
+    const u = await open();
+    await act(async () => { fireEvent.press(u.getByLabelText(/Petri Kuyu/)); });
+    await act(async () => { fireEvent.press(u.getByLabelText(START)); });
+    await live(u, { snapshot: LOCKED });
+    expect(u.getByTestId("ai-pro-hazirlik-durdur").props.accessibilityState?.disabled).toBeFalsy(); // durdurma yönü kilide bağlı değil
+    await live(u, { snapshot: ON });
+    mockStatus = { ...IDLE, localized: true, hazirlikActive: true };
+    await pass(3000, 1000);
+    const approve = () => u.getByTestId("ai-onay-onayla").props.accessibilityState?.disabled === true;
+    expect([approve(), u.queryByTestId("ai-onay-once-kilit")]).toEqual([false, null]);
+    await live(u, { snapshot: LOCKED });
+    expect(approve()).toBe(true);
+    expect(u.getByTestId("ai-onay-once-kilit")).toHaveTextContent(REASON());
+    expect(u.getByLabelText(i18n.t("ai.pro.onay.oneriyiReddet")).props.accessibilityState?.disabled).toBeFalsy();
+    mockPost.mockClear();
+    await act(async () => { fireEvent.press(u.getByTestId("ai-onay-onayla")); });
+    expect(mockPost.mock.calls.map((c) => c[0])).not.toContain("/ai/pro/approve");
+    await live(u, { snapshot: ON });
+    expect([approve(), u.queryByTestId("ai-onay-once-kilit")]).toEqual([false, null]);
+  });
+
+  it("KARŞIT: sürüşü kapalı kedide düğme yalnız analiz yapar → kilit onu söndürmez", async () => {
+    mockStatus = { active: false, kediAiProSurusAcik: false };
+    mockLive = { snapshot: LOCKED };
+    const u = render(<AiProPanel patientName="Pamuk" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
+    await settle();
+    await settle();
+    expect(off(u, i18n.t("ai.pro.dugme.analizOneriEtiket"))).toBe(false);
+    expect(u.queryByText(REASON())).toBeNull();
+  });
+});

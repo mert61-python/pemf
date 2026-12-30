@@ -132,6 +132,18 @@ it("KRİTİK GEÇ GELEN VERİ (2.4.5 #17): özet seansın hastasını ve türün
   expect(summary()).not.toMatch(/Başka|Örnek-1/);
 });
 
+it("KRİTİK (2.4.5): özet seansın kendi hastasını yazar; bu ekranda seçili hastanın türü ona yakıştırılmaz", async () => {
+  await open();
+  await choosePetri();
+  mockStatus = { ...IDLE, active: true, targetLabel: "Kuyu C6" };
+  mockSnapshot = { activeTreatment: { isActive: true, hastaAdi: "Pamuk" }, patient: { name: "Başka", species: "dog" } };
+  await seconds(4);
+  mockSnapshot = { activeTreatment: { isActive: false, hastaAdi: null }, patient: { name: "Başka", species: "dog" } };
+  await finish();
+  expect(summary()).toContain("Örnek Pamuk");
+  expect(summary()).not.toMatch(/Başka|Köpek/);
+});
+
 it("kedi seansının özetinde satırın adı «Hasta»dır (2.4.5 #17)", async () => {
   render(<AiProPanel patientName="Pamuk" secilebilirModeller={["kedi"]} kullaniciKipi="veterinarian" />);
   await act(async () => {});

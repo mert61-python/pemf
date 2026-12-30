@@ -448,18 +448,18 @@ export function DashboardScreen() {
       {!seansKarti && hardwareRunning ? (
         <Panel title={at.isActive ? (modEtiketi(t, at.mode) || t("ana.aktifSeans")) : t("ana.donanimCalisiyor")} icon={<Activity />} testID="ana-durum-karti">
           <View style={styles.durumMetin}>
-            {snapshot.patient?.name ? (
+            {seansHastasi.name ? (
               <Text style={styles.durumHasta} testID="ana-durum-hasta">
-                {[snapshot.patient.name, speciesLabel(t, snapshot.patient.species), snapshot.patient.breed].filter(Boolean).join(" · ")}
+                {[seansHastasi.name, speciesLabel(t, seansHastasi.species), snapshot.patient?.name === seansHastasi.name && snapshot.patient.breed].filter(Boolean).join(" · ")}
               </Text>
             ) : (
               // Enerjili donanım hasta bağlamı DIŞINDA (AI Pro / başka istemci / fiziksel) — eski "Hasta Özeti" kartının bilgisi burada sürer.
               <Text style={styles.durumHasta} testID="ana-durum-hasta">{t("ana.aktifHastaYok")}</Text>
             )}
-            {snapshot.patient?.name && snapshot.patient.owner ? (
+            {seansHastasi.name && seansHastasi.owner ? (
               // INC-A-37: araştırmada `owner` örneğin GRUBU (E:G5-H UX-040) → "Grup: …"; klinikte "Sahip: …" AYNEN.
               <Text style={styles.durumAlt}>
-                {arastirmaProfili ? t("hasta.kart.grup", { grup: snapshot.patient.owner }) : `${t("hasta.kart.sahip")}${snapshot.patient.owner}`}
+                {arastirmaProfili ? t("hasta.kart.grup", { grup: seansHastasi.owner }) : `${t("hasta.kart.sahip")}${seansHastasi.owner}`}
               </Text>
             ) : null}
             <Text style={styles.durumAlt}>

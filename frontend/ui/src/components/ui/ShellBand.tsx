@@ -5,10 +5,11 @@ import { Notice, type NoticeProps } from "@/components/ui/Notice";
 import { useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 
-export function ShellBand(props: NoticeProps) {
+export function ShellBand({ onLayout, ...props }: NoticeProps) {
   const s = useDesignStyles(createStyles);
-  return <View style={s.band}><Notice {...props} /></View>;
+  return <View style={s.band} onLayout={onLayout}><Notice {...props} /></View>;
 }
 
 const createStyles = (d: Design) =>
-  StyleSheet.create({ band: { marginTop: d.space.md, marginHorizontal: d.layout.edge } });
+  // Üst boşluk kabın İÇİNDE: ölçülen yükseklik şeridin kapladığı yerin tamamıdır (✕ ile kapanınca o kadar yer boş kalır, `useHeldSpace`).
+  StyleSheet.create({ band: { paddingTop: d.space.md, marginHorizontal: d.layout.edge } });

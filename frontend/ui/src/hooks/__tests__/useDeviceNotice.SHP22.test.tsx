@@ -182,6 +182,20 @@ it("KRİTİK (INC-D-56): tanıtım kipinde görüntü örnektir — gizlenen ad 
   h.unmount();
 });
 
+it("KRİTİK (2.4.5): seansın hastası seçili hastadan başkaysa onun adı da gizlenir — bitiş bildirimi seans kapandıktan sonra gelse de", async () => {
+  mockCanli = { snapshot: { patient: { name: "Boncuk", owner: "Ayşe" }, activeTreatment: { isActive: true, hastaAdi: "Pamuk" } } };
+  const h = renderHook(() => useDeviceNotice(canli(), MOD));
+  await act(async () => undefined);
+  const body = (call: number) => (mockGoster.mock.calls[call][0] as { govde: string }).govde;
+  act(() => mockDinle?.(ileti()));
+  expect(body(0)).toBe("— için STOP DOĞRULANAMADI");
+  mockCanli = { snapshot: { patient: { name: "Boncuk", owner: "Ayşe" }, activeTreatment: { isActive: false, hastaAdi: null } } };
+  h.rerender({});
+  act(() => mockDinle?.(ileti({ kimlik: "k-2" })));
+  expect(body(1)).toBe("— için STOP DOĞRULANAMADI");
+  h.unmount();
+});
+
 const yerel = (x: Record<string, unknown> = {}) =>
   ({ kimlik: "yerel-baglanti", tur: "BLD-9", kanal: "seans", mesajlar: { tr: "koptu", en: "koptu" }, ...x }) as never;
 

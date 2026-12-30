@@ -27,7 +27,7 @@ jest.mock("@/services/config", () => ({
   serviceConfig: { apiBaseUrl: "http://127.0.0.1:8000/api" },
   getClientInstanceId: jest.fn(async () => "web-id"),
 }));
-jest.mock("@/services/latchNotice", () => ({ latchNotice: jest.fn(async () => null) }));
+jest.mock("@/services/latchNotice", () => ({ ...jest.requireActual("@/services/latchNotice"), latchNotice: jest.fn(async () => null) }));
 let mockVision: Record<string, unknown> | undefined;
 jest.mock("@/context/LiveDataContext", () => ({
   useLiveData: () => ({ snapshot: null, wsConnected: true, aiVisionData: mockVision, aiVisionFresh: !!mockVision }),

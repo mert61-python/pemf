@@ -88,7 +88,7 @@ import { decimalText, frequencyRangeNotice, readNumber, sessionMinutes } from "@
 import { estopTeyitsizMi, useStopProofWait, useYerelTeyitsiz } from "@/services/estopReasons";
 import { sessionUnverified, stoppedByLatch } from "@/utils/sessionFreshness";
 import { seansSureMetni } from "@/utils/sessionRow";
-import { latchNotice } from "@/services/latchNotice";
+import { latchNotice, startLockReason } from "@/services/latchNotice";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
 // TESTID-G7-G6: kimlik `kontrol-sekme-<anahtar>`. "sablon": SHP-24 Kayıtlı ayarım.
@@ -1108,12 +1108,12 @@ export function ControlScreen() {
 
   // 2.4.5 #9: cihaz kilitliyken sunucu her başlatmayı reddeder → Başlat'lar kapalı, nedeni üstlerinde (karar her çizimde canlı durumdan).
   const baslatKapali = baglantiYok || mandalAktif;
-  const kilitMetni = snapshot.estopMandali?.bostaKapanis === true ? t("guvenlik.mandal.pcKapandi") : t("kontrol.ekran.onceKilidiAcin", { dugme: t("guvenlik.mandal.sifirla") });
+  const kilitMetni = startLockReason(snapshot.estopMandali);
   const baglantiNedeni = baglantiYok && eslesmemis ? (
     <LockReason text={t("kabuk.baglanti.eslesmemis")} onPress={eslesmeRehberiniAc} testID="kontrol-eslesme" />
   ) : baglantiYok ? (
     <LockReason text={t("kontrol.ekran.onceBaglanin")} testID="kontrol-once-baglanin" />
-  ) : mandalAktif ? (
+  ) : kilitMetni ? (
     <LockReason text={kilitMetni} testID="kontrol-once-kilit" />
   ) : cihazYok({ wsConnected: true, donanim: snapshot.stm, kart: snapshot.stm, veriGeldi: haveRealData }) ? (
     <LockReason text={t("ana.cihaz.bulunamadi")} testID="kontrol-cihaz-yok" />
@@ -1324,7 +1324,7 @@ export function ControlScreen() {
             // KT1b (Y402): "Bobin Ayarlarıyla Başlat" seansında kart girişleri açık — Uygula onları okur (kartın Başlat'ı kilitli).
             girisAcik={isActive && uygulaKaynagi === "bobin"}
             kilitNedeni={kilitNedeni}
-            latchReason={mandalAktif ? kilitMetni : undefined}
+            latchReason={kilitMetni ?? undefined}
           />
         ))}
       </List>

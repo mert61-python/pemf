@@ -13,6 +13,7 @@ import { useSessionClock } from "@/hooks/useSessionClock";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 import { clockText } from "@/utils/clockText";
+import { liveSessionPatient } from "@/utils/liveSession";
 
 export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; ad sesli okumada kalır. Duraklayınca «süre durdu» altına iner → çip genişleyip ekranın adını bölmez (YENİ-B12). */ compact: boolean; onPress: () => void }) {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ export function SessionChip({ compact, onPress }: { /** Telefon: yalnız süre; 
   const paused = clock?.ticking === false;
   const left = clock === null ? null : clock.remainingSec === null ? t("seans.kart.suresiz") : t("kabuk.seansCipi.kalan", { sure: clockText(clock.remainingSec) });
   const time = left !== null && paused ? t("kabuk.seansCipi.durdu", { sure: left }) : left;
-  const name = snapshot.patient?.name || t("seans.kart.aktifSeans");
+  const name = liveSessionPatient(snapshot).name || t("seans.kart.aktifSeans");
   const full = `${name} · ${time ?? t("kabuk.seansCipi.dogrulanamadi")}`;
   return (
     <Pressable
