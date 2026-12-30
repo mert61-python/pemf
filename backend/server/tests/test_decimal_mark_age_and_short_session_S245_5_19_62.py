@@ -12,6 +12,8 @@ import json
 import pytest
 
 from pemf_testkit import kok
+from pemf_testkit.kd_calibration_helper import odak_tahminci  # noqa: F401 — kedi önerisi sahte ODAK kanıtıyla
+from pemf_testkit.shared.ai_pro_session_tied_to_patient_closed_E15_E07 import _taze_lokalizasyon, o  # noqa: F401
 
 URUN = kok() / "backend" / "server" / "src" / "pemf_backend"
 
@@ -48,6 +50,17 @@ def test_KRITIK_5_kabin_kalibrasyonu_nedenleri_dile_gore(dil, ayrac):
         assert "? px" in kk.neden_metni("izdusum_yuksek")
     finally:
         ceviri.istek_dili_var.reset(jeton)
+
+
+@pytest.mark.parametrize("dil, frek", [("tr", "82,5 Hz"), ("en", "82.5 Hz")])
+def test_KRITIK_5_AI_Pro_desteklenmeyen_frekans_reddi_dile_gore(o, dil, frek):  # noqa: F811
+    _taze_lokalizasyon(o.air)
+    r = o.c.post(
+        "/api/ai/pro/propose",
+        json={"organ_id": 2, "duration_minutes": 5, "frek_hz": 82.5},
+        headers={"X-PEMF-Dil": dil},
+    )
+    assert r.status_code == 422 and frek in r.json()["detail"] and "76, 100, 107, 147 Hz" in r.json()["detail"], r.text
 
 
 def _ham_ondalik(kaynak: str) -> list[str]:

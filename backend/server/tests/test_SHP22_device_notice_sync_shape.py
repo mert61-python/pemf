@@ -59,6 +59,9 @@ def _meta_turu(cagri: ast.Call):
     # INC-D-77 (9) TD-6: `meta=None` ve bir kolu None olan koşullu meta iletiyi yalnız zilde bırakır → meta YOK sayılır
     if meta is None or any(isinstance(n, ast.Constant) and n.value is None for n in _meta_kollari(meta)):
         return None
+    # 2.4.5 #58: `{**cihaz_meta(…), "yalniz_zil": True}` — çözülebilir uyarı, telefona GİTMEZ (`_push_notification`) → meta YOK gibi
+    if isinstance(meta, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "yalniz_zil" for k in meta.keys):
+        return None
     if isinstance(meta, ast.Call) and getattr(meta.func, "attr", "") == "cihaz_meta":
         return meta.args[0].value
     if isinstance(meta, ast.Name) and meta.id == "_t_meta":
@@ -181,6 +184,7 @@ def test_INCD52_kapi_DINAMIK_metni_ve_kosullu_duzeyi_gorur():
         "    _bildir(lambda d: ceviri.t('bildirim.bos', dil=d), 'error', meta=None)\n"
         "    _bildir(lambda d: ceviri.t('bildirim.kosullu', dil=d), 'error', meta=cihaz_meta('BLD-1') if a else None)\n"
         "    _bildir(lambda d: ceviri.t('bildirim.veya', dil=d), 'error', None, a and None)\n"
+        "    _bildir(lambda d: ceviri.t('bildirim.zilde', dil=d), 'error', meta={**x.cihaz_meta('BLD-3'), 'yalniz_zil': True})\n"
         "    _bildir(lambda d: ceviri.t('bildirim.dolu', dil=d), 'error', meta=x.cihaz_meta('BLD-1') if a else x.cihaz_meta('BLD-3'))\n"
     )
     assert _meta_siz_hatalar(k, "x.py") == {
@@ -190,4 +194,5 @@ def test_INCD52_kapi_DINAMIK_metni_ve_kosullu_duzeyi_gorur():
         "x.py · f · bildirim.bos",
         "x.py · f · bildirim.kosullu",
         "x.py · f · bildirim.veya",
+        "x.py · f · bildirim.zilde",
     }
