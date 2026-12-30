@@ -64,7 +64,7 @@ import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { targetButton, textOf } from "./controlScreenKit";
+import { pause, targetButton, textOf } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -185,6 +185,7 @@ describe("başlatma kolları", () => {
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
     let u = await ekran({ calisan: false });
     await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await pause();
     await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
     expect(textOf(u.getByTestId("kontrol-once-hasta"))).toContain("hasta seçin"); // düğme kapalı, nedeni üstünde yazar
@@ -197,6 +198,7 @@ describe("başlatma kolları", () => {
     mockStart.mockImplementation(async () => false);
     u = await ekran({ calisan: false, espBagli: false }, { id: "p-1", name: "Boncuk" });
     await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await pause();
     await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "2,5");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
@@ -213,6 +215,7 @@ describe("başlatma kolları", () => {
     mockSnap.coils[7] = bobin(8, { running: true, connected: false, stm32Driven: false });
     u.rerender(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByLabelText(/^Bobin 3, seçili,/)); });
     await bas(u, T("kontrol.ekran.topluBaslat"));
     expect(basliklar()).toContain(T("kontrol.ekran.bazilariCevrimdisi"));

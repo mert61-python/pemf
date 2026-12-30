@@ -55,6 +55,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 const Kabuk = () => <AppNavProvider navigateTo={() => {}}><ControlScreen /></AppNavProvider>;
 type Ekran = ReturnType<typeof render>;
@@ -85,6 +86,7 @@ it("KRİTİK SIRA (yanlış hayvan): A (Boncuk) sürerken kimlik B'ye geçti, B 
 it("KRİTİK SIRA: A bu ekrandan başlatıldıysa da B'ye adı taşınmaz — not adsız, 'sürüyor' satırı Boncuk demez", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await pause();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk");
@@ -134,6 +136,7 @@ it("BİLİNÇLİ SINIR (DA-60 · B-G7d-TD-5): canlı hasta B sürerken hiç yeni
 it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırasında düzeltildi) da B'ye ne eski ne yeni ad taşınır", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await pause();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk (Van)");
@@ -145,6 +148,7 @@ it("KRİTİK SIRA: canlı durum A'yı başka adla taşıyorsa (ad seans sırası
 it("KARŞIT (INC-B-38 (1) aynen): bu ekrandan başlatılan seansta canlı hasta hiç gelmedi → not başlatılanın adıyla", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await pause();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, null);
@@ -188,6 +192,7 @@ it.each<[string, [number | null, string | null][], string]>([
 it("KRİTİK SIRA: A bu ekrandan başlatıldı, bitti; B'nin adı no'sundan önce geldi → not B'nin adıyla (başlatılan A'nın adı değil, adsız da değil)", async () => {
   mockHasta = { name: "Boncuk" };
   const u = await ac();
+  await pause();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
   await adim(u, true, 5, "Boncuk");

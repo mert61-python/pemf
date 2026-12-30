@@ -55,7 +55,7 @@ import { setToastHandler } from "@/services/toastBridge";
 import { hedefEtiketi } from "@/utils/sessionValueTag";
 import i18n from "i18next";
 import { bas, etiketeBas, girdiyiYaz, sahteAg, T, type Girdi } from "./behaviorRig";
-import { openCoilRows, targetButton } from "./controlScreenKit";
+import { openCoilRows, pause, targetButton } from "./controlScreenKit";
 
 type Sozlesme = {
   girdi: Girdi & { hasta: { id: string; ad: string }; operator_eposta: string };
@@ -92,6 +92,7 @@ async function manuelEkran(s: Sozlesme) {
   // UX-006 (Y684): duty / faz "Gelişmiş ▸" katında — toplu satırın alanlarına basmadan önce kat açılır (iddialar AYNEN)
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-gelismis")); });
   openCoilRows(u); // telefonda bobin satırı kapalı gelir
+  await pause();
   return u;
 }
 
@@ -445,6 +446,7 @@ it("KRITIK akış 8 — Otomatik: hedef çipi öneri ister, öneri alanlara yaz�
   const u = render(<ControlScreen />);
   await act(async () => {});
   await bas(u, s.girdi.sekme);
+  await pause();
   await act(async () => { fireEvent.press(targetButton(u, hedefEtiketi(i18n.t.bind(i18n) as never, s.girdi.hedef))); });
   await act(async () => {});
   expect(u.getByText(T(s.oneri.ekran))).toBeTruthy();

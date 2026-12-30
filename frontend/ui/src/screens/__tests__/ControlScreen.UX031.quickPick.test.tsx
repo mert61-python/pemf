@@ -55,7 +55,7 @@ jest.mock("@/components/domain/PatientGate", () => ({ PatientGate: ({ children }
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
-import { textOf } from "./controlScreenKit";
+import { pause, textOf } from "./controlScreenKit";
 
 beforeEach(() => {
   mockHasta = null;
@@ -71,10 +71,12 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
     async (dugme, sekme) => {
       const u = render(<ControlScreen />);
       await act(async () => {});
+      await pause();
       if (sekme) fireEvent.press(u.getByText(sekme));
       else fireEvent.press(u.getByTestId("kontrol-hedef-0"));
       await act(async () => {});
       expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();
+      await pause();
       await act(async () => { fireEvent.press(u.getByTestId(dugme)); });
       await act(async () => {});
       if (sekme) expect(mockAlert.mock.calls[0]?.[0]).toBe("Hasta seçilmedi");
@@ -87,6 +89,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
       }
       expect(u.queryByTestId("kontrol-hasta-hizli")).not.toBeNull();
       expect(u.getAllByLabelText(/^Seç: /)).toHaveLength(3);
+      await pause();
       await act(async () => { fireEvent.press(u.getByLabelText("Seç: Pamuk")); });
       u.rerender(<ControlScreen />);
       await act(async () => {});
@@ -99,6 +102,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
   it("KARŞIT: panel açıkken hasta ÜSTTEKİ kapıdan seçilirse panel kendiliğinden kalkar", async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-once-hasta")); });
     await act(async () => {});
@@ -113,6 +117,7 @@ describe("UX-031 — hasta seçmeden Başlat → Başlat'ın üstünde son 3 kay
     mockHasta = { id: "h1", name: "Boncuk" };
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockAlert).not.toHaveBeenCalled();

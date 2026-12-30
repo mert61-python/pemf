@@ -65,7 +65,7 @@ import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { ControlScreen } from "@/screens/ControlScreen";
 import type { SablonAyari } from "@/services/sessionPlans";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { openCoilRows, textOf, wideWindow } from "./controlScreenKit";
+import { openCoilRows, pause, textOf, wideWindow } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const AYAR: SablonAyari = {
@@ -127,6 +127,7 @@ const kayitliSekme = async (u: Ekran) => {
 const manuelSekme = async (u: Ekran) => {
   await bas(u, "kontrol-sekme-manual");
   openCoilRows(u);
+  await pause();
 };
 async function sekmeAc(): Promise<Ekran> {
   const u = render(<Kabuk />);
@@ -175,6 +176,7 @@ describe("yükleme ≠ başlatma", () => {
     expect(surusUclari()).toEqual([]);
     expect(mockStart).not.toHaveBeenCalled();
     expect(istekler.every((i) => SABLON_YOLU.test(i.yol))).toBe(true);
+    await pause();
     await bas(u, "kontrol-toplu-baslat");
     expect(mockStart).toHaveBeenCalledTimes(1);
     expect(mockStart.mock.calls[0][0]).toMatchObject({ frequency: 87, duty: 47, phase: 30, durationMinutes: 12, coilIds: [1, 3, 5] });
@@ -191,6 +193,7 @@ describe("yükleme ≠ başlatma", () => {
     expect(u.queryAllByDisplayValue("75")).toHaveLength(1);
     expect(u.queryByText(T("kontrol.sablon.yuklendi", { ad: "Bobin denemesi", dugme: T("kontrol.ekran.bobinAyarlariylaBaslat") }))).not.toBeNull();
     expect(mockStart).not.toHaveBeenCalled();
+    await pause();
     await bas(u, "kontrol-bobin-ayarlariyla-baslat");
     expect((mockStart.mock.calls[0][0] as { bobinParametreleri: unknown }).bobinParametreleri).toEqual([
       { coilId: 1, frequency: 60, duty: 20, phase: 0, durationMinutes: 8 },

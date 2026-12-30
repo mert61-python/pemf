@@ -64,6 +64,8 @@ async function ekran() {
   await s.ciz(<ApprovalDialogProvider><SettingsScreen baslangicBolumu="yedek" /></ApprovalDialogProvider>);
   await s.bosalt(10);
 }
+/** Geri alınamaz işin sorusu ilk 400 ms yanıt almaz (BG92). */
+const sorununOkunmasi = () => s.bekle(450);
 const soru = () => document.querySelector('[data-testid="onay-penceresi-govde"]')?.textContent ?? null;
 
 it("KRİTİK: maskeleme düğmesi SORAR (kaç kayıt + GERİ ALINAMAZ); İptal'de istek gitmez, onayda gösterilen süreyle gider", async () => {
@@ -71,10 +73,12 @@ it("KRİTİK: maskeleme düğmesi SORAR (kaç kayıt + GERİ ALINAMAZ); İptal'd
   await s.tikla(MASKE);
   expect(gonderilen).toEqual([]);
   expect(soru()).toMatch(/^12 seans kaydı 365 günlük süreyle .*GERİ ALINAMAZ/);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-vazgec");
   expect([gonderilen, soru()]).toEqual([[], null]);
   laterPress();
   await s.tikla(MASKE);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-onay");
   await s.bosalt(10);
   expect(gonderilen).toEqual([{ acknowledge: true, acknowledge_days: 365 }]);
@@ -83,16 +87,19 @@ it("KRİTİK: maskeleme düğmesi SORAR (kaç kayıt + GERİ ALINAMAZ); İptal'd
 it("KRİTİK: maskeleme onaylanıp kaybolunca aynı yere kayan anonimleştirme düğmesi de SORAR (ikinci basış onu onaylamaz)", async () => {
   await ekran();
   await s.tikla(MASKE);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-onay");
   await s.bosalt(10);
   expect(s.varMi(MASKE)).toBe(false);
   await s.tikla(ANONIM);
   expect(gonderilen).toEqual([{ acknowledge: true, acknowledge_days: 365 }]);
   expect(soru()).toMatch(/^3 hasta 1825 gündür .*GERİ ALINAMAZ/);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-vazgec");
   expect(gonderilen).toHaveLength(1);
   laterPress();
   await s.tikla(ANONIM);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-onay");
   await s.bosalt(10);
   expect(gonderilen[1]).toEqual({ anonymize_acknowledge: true });
@@ -103,6 +110,7 @@ it("araştırma profilinde soru örnekleri de sayar", async () => {
   await ekran();
   await s.tikla(MASKE);
   expect(soru()).toMatch(/hasta ve örnek adları kalıcı olarak silinir/);
+  await sorununOkunmasi();
   await s.testIdTikla("onay-penceresi-vazgec");
   await s.tikla(ANONIM);
   expect(soru()).toMatch(/^3 hasta \/ örnek kaydı 1825 gündür/);

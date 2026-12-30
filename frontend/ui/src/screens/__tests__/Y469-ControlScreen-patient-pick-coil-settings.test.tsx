@@ -60,7 +60,7 @@ import i18n from "i18next";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { openCoilRows } from "./controlScreenKit";
+import { openCoilRows, pause } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -95,6 +95,7 @@ async function kartlaraYaz(u: ReturnType<typeof render>) {
 }
 async function bobinAyarlariylaBaslat(u: ReturnType<typeof render>) {
   laterPress(); // aynı düğmeye ikinci bilinçli basış
+  await pause();
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.bobinAyarlariylaBaslat"))); });
 }
 const sonBaslatma = () => mockStart.mock.calls[mockStart.mock.calls.length - 1]?.[0] as Record<string, any>;
@@ -147,6 +148,7 @@ it("KRITIK (üst menü): Hastalar'a gidip dönünce (Kontrol sökülür) toplu s
   await yaz(u, "kontrol.panel.sureDk", 0, "30");
   await kartlaraYaz(u);
   // bobin 4 seçimden çıkarılır (Toplu Başlat yalnız seçili bobinleri sürer)
+  await pause();
   await act(async () => {
     fireEvent.press(u.getAllByLabelText(
       T("kontrol.ekran.bobinSecimEtiketi", { id: 4, secim: T("kontrol.ekran.secili"), baglanti: T("kontrol.ekran.cevrimici") }),
@@ -172,6 +174,7 @@ it("KRITIK (üst menü): Hastalar'a gidip dönünce (Kontrol sökülür) toplu s
   await act(async () => {});
   // UX-031: aynı ad hızlı seçim panelinde de var — [0] üstteki hasta kartı (kapı çocuklardan önce çizilir)
   await act(async () => { fireEvent.press(u.getAllByLabelText(T("hasta.kapi.secEtiketi", { name: "Fındık" }))[0]); });
+  await pause();
   await act(async () => { fireEvent.press(u.getByText(T("kontrol.ekran.topluBaslat"))); });
   expect(sonBaslatma()?.coilIds).toEqual([1, 2, 3, 5, 6, 7]);
   expect(sonBaslatma()).toMatchObject({ duty: 40, durationMinutes: 30 });

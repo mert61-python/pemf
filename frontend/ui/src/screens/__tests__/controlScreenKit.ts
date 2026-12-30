@@ -1,5 +1,6 @@
 // Author: mertaygn, cglrgrkn
 import { act, fireEvent, type RenderResult } from "@testing-library/react-native";
+import { TAP_GUARD_MS } from "@/hooks/useTapGuard";
 
 type ReactTestInstance = ReturnType<RenderResult["getByTestId"]>;
 
@@ -8,6 +9,9 @@ export function textOf(node: ReactTestInstance | null): string | null {
   if (!node) return null;
   return node.children.map((child: ReactTestInstance | string) => (typeof child === "string" ? child : textOf(child))).join("");
 }
+
+/** Ekran, hasta ya da sekme değişince Başlat, hedef ve bobin düğmeleri yarım saniye basış almaz (BG92); bilinçli kullanıcı da o kadar sonra basar. */
+export const pause = (): Promise<void> => act(async () => { await new Promise((done) => setTimeout(done, TAP_GUARD_MS + 10)); });
 
 /** Telefon düzeninde kapalı gelen bobin satırlarını açar (geniş ekranda satır hep açıktır; o zaman hiçbir şey yapmaz). */
 export function openCoilRows(u: RenderResult): void {

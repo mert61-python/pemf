@@ -51,7 +51,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
-import { textOf } from "./controlScreenKit";
+import { pause, textOf } from "./controlScreenKit";
 
 let govdeler: Record<string, unknown>[];
 const yanit = (o: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => o, text: async () => JSON.stringify(o) });
@@ -75,6 +75,7 @@ async function ekran() {
 }
 async function topluBaslat(u: ReturnType<typeof render>) {
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-sekme-manual")); });
+  await pause();
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
 }
 

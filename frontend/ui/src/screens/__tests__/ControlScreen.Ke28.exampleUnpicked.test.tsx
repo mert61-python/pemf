@@ -61,6 +61,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -91,6 +92,7 @@ async function yaz(u: ReturnType<typeof render>, etiket: string, deger: string) 
   await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), deger); });
 }
 async function bas(u: ReturnType<typeof render>, metin: string) {
+  await pause();
   await act(async () => { fireEvent.press(u.getByText(metin)); });
 }
 const basliklar = () => mockAlert.mock.calls.map((c) => String(c[0]));

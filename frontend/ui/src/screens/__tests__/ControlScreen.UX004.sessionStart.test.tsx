@@ -62,6 +62,7 @@ jest.mock("@/components/domain/PatientGate", () => ({
 import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 const windowSize = (width: number, height: number) =>
   jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue({ width, height, scale: 1, fontScale: 1 });
@@ -84,6 +85,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
   it("KRİTİK: hazır ayarla başlat TEYİT → '<hasta> için seans başladı · N dk' iletisi (success)", async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockStart).toHaveBeenCalledTimes(1);
@@ -95,6 +97,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     await act(async () => {});
     fireEvent.press(u.getByText("Manuel"));
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-toplu-baslat")); });
     expect(mockStart).toHaveBeenCalledTimes(1);
     expect(mockEmit.mock.calls.filter((c) => c[1] === "success").map((c) => c[0])).toEqual([expect.stringMatching(/^Pamuk için seans başladı · \d+ dk$/)]);
@@ -104,6 +107,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockResolvedValue(false);
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     expect(mockEmit.mock.calls.filter((c) => c[1] === "success")).toHaveLength(0);
@@ -140,6 +144,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockHasta = { id: "h1", name: "Pamuk", owner: "Ayşe", age: "0.33", weight: "4" };
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     const p = (mockStart.mock.calls as unknown[][])[0][0] as Record<string, unknown>;
@@ -197,6 +202,7 @@ describe("UX-004 — başlatınca 'başladı' iletisi + Başlat'ın yerinde 'sü
     mockStart.mockImplementation(async () => { mockAktif = true; return true; });
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     await act(async () => { u.rerender(<ControlScreen />); });
@@ -273,6 +279,7 @@ describe("GK6 YENİ-9 — telefonda 'seans başladı' balonu seans kartının Du
   const start = async () => {
     const u = render(<ControlScreen />);
     await act(async () => {});
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-otomatik-baslat")); });
     return u;

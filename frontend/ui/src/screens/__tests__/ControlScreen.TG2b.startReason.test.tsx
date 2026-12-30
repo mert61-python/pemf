@@ -65,6 +65,7 @@ import { act, fireEvent, render, within } from "@testing-library/react-native";
 import React from "react";
 import { StyleSheet } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 const WIDE = { width: 1440, height: 900, scale: 1, fontScale: 1 };
 const PHONE = { width: 390, height: 844, scale: 1, fontScale: 1 };
@@ -72,7 +73,7 @@ const windowSize = (size: typeof WIDE) =>
   jest.spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions").mockReturnValue(size);
 const open = async () => {
   const u = render(<ControlScreen />);
-  await act(async () => {});
+  await pause();
   return u;
 };
 type Screen = Awaited<ReturnType<typeof open>>;
@@ -170,8 +171,10 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();
     await press(u, "kontrol-once-hasta");
     expect(u.getAllByLabelText(/^Seç: /)).toHaveLength(3);
+    await pause();
     await act(async () => { fireEvent.press(u.getByLabelText("Seç: Pamuk")); });
     u.rerender(<ControlScreen />);
+    await pause();
     expect(u.queryByTestId("kontrol-hasta-hizli")).toBeNull();
     expect(u.queryByTestId("kontrol-once-hasta")).toBeNull();
     expect(startDisabled(u)).toBe(false);
@@ -188,6 +191,7 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.queryByTestId("kontrol-once-hedef")).toBeNull();
     mockHasta = { id: "h9", name: "Tarçın" };
     u.rerender(<ControlScreen />);
+    await pause();
     expect(u.getByTestId("kontrol-once-hedef")).toHaveTextContent("Önce seans hedefini seçin. Doz, seçtiğiniz hedefe göre gelir.");
     expect(startDisabled(u)).toBe(true);
     await press(u, "kontrol-hedef-0");
@@ -228,6 +232,7 @@ describe("Hazır ayar: başlatma kapalı ve nedeni üstünde", () => {
     expect(u.getByLabelText("Frekans (Hz)").props.editable).toBe(false);
     mockHasta = { id: "h9", name: "Tarçın" };
     u.rerender(<ControlScreen />);
+    await pause();
     expect(u.getByTestId("kontrol-once-hedef")).toHaveTextContent("Önce seans hedefini seçin."); // aynı cümle iki kez yazmaz
     await press(u, "kontrol-hedef-0");
     expect(row("hasta")).toHaveTextContent("HastaTarçın");

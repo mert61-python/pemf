@@ -55,6 +55,7 @@ import React from "react";
 import i18n from "i18next";
 import { AppNavProvider } from "@/context/AppNavContext";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 const A = "aaaaaaaaaaaa";
@@ -126,6 +127,7 @@ describe("INC-D-75 (4) — yüklenen ayarın satırı + kip uyarısı ekran sök
     let coz: (v: boolean) => void = () => {};
     mockStart.mockImplementationOnce(() => new Promise<boolean>((c) => { coz = c; }));
     const u = await yukle();
+    await pause();
     await bas(u, "kontrol-toplu-baslat");
     expect(mockStart).toHaveBeenCalledTimes(1);
     expect(u.queryByText(satir())).not.toBeNull(); // yanıt gelmeden satır doğru

@@ -73,13 +73,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
 
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 
 /** Otomatik sekmesini aç ve bir hedef çipine bas (auto_preset çağrısını tetikler). */
 async function hedefSec(hedef: string) {
   const u = render(<ControlScreen />);
   await act(async () => {});
   fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
-  await act(async () => {});
+  await pause();
   fireEvent.press(screen.getByText(hedef));
   await act(async () => {});
   return u;

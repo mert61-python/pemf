@@ -156,6 +156,11 @@ const tikla = async (el: Element | null) => {
   await bekle();
 };
 const id = (testID: string) => bul(testID);
+/** Vurgulanan öğeye dokunuş: kullanıcı balonu okur → ekran açıldıktan yarım saniyeden sonra basar (daha erkeni çift basış sayılır, BG92). */
+const hedefeDokun = (a: Adim) => {
+  laterPress();
+  return tikla(bul(a.hedef!));
+};
 /** [İleri]: her adımın balonu okunur, basışlar arası 0,4 sn'den uzundur (kısası çift dokunuş sayılır). */
 const ileriBas = () => {
   laterPress();
@@ -243,7 +248,7 @@ async function adimiYuru(a: Adim) {
     }
   }
   if (a.beklenen !== "hedef") return ileriBas();
-  await tikla(bul(a.hedef!));
+  await hedefeDokun(a);
   if (a.tamam) await kosulda(`${a.id} ürünün işiyle tamam`, () => a.tamam!(tanitimDeposu.durum()));
 }
 
@@ -309,7 +314,7 @@ it.each(UYGULAMA)("KRİTİK (DA-45 · TD-7): %s (%s) telefon UYGULAMASINDA %s so
     } else {
       await kosulda(`${a.id} hedefi ekranda`, () => bul(a.hedef!));
       if (dokun && a.beklenen === "hedef") {
-        await tikla(bul(a.hedef!));
+        await hedefeDokun(a);
         if (a.tamam) continue; // ürünün işi ilerletir; öteki adımda dokunuş dinlenmez, balon bekler
         expect(balon()).toBe(a.metin());
       }

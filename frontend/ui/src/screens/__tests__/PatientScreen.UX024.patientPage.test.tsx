@@ -35,6 +35,7 @@ import React from "react";
 import i18n from "i18next";
 
 import { PatientScreen } from "@/screens/PatientScreen";
+import { pause } from "./controlScreenKit";
 import { HASTA_SAYFASI_SEANS } from "@/components/domain/PatientPage";
 import { gecmisHastaSuzgeciOku, gecmisHastaSuzgeciTemizle } from "@/utils/pastPatientFilter";
 import { ARASTIRMA, HASTA, SAHIP, VET, type Kip } from "./patientScreenRig";
@@ -59,6 +60,7 @@ async function ekran(kip: Kip) {
   return u;
 }
 const ac = async (u: Awaited<ReturnType<typeof ekran>>, id = "h1") => {
+  if (u.getByTestId("hasta-liste").props.pointerEvents === "none") await pause(); // sayfa az önce kapandı (BG92)
   await act(async () => { fireEvent.press(u.getByTestId(`hasta-kart-${id}`)); });
   await act(async () => {});
   expect(u.queryByTestId("hasta-sayfasi")).not.toBeNull();

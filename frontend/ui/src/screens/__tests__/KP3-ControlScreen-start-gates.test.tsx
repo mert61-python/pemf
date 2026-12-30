@@ -61,7 +61,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
-import { targetButton } from "./controlScreenKit";
+import { pause, targetButton } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -92,6 +92,7 @@ async function yaz(u: ReturnType<typeof render>, etiket: string, deger: string) 
   await act(async () => { fireEvent.changeText(u.getByLabelText(etiket), deger); });
 }
 async function bas(u: ReturnType<typeof render>, metin: string) {
+  await pause();
   await act(async () => { fireEvent.press(u.getByText(metin)); });
 }
 const basliklar = () => mockAlert.mock.calls.map((c) => String(c[0]));
@@ -131,6 +132,7 @@ describe("otomatik başlatma kapıları", () => {
     const u = await ekran({ calisan: false }, HASTA);
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
     await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await pause();
     await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     await yaz(u, T("kontrol.ekran.yogunlukKayit"), "x");
     await bas(u, T("kontrol.ekran.otomatikBaslat"));
@@ -142,6 +144,7 @@ describe("otomatik başlatma kapıları", () => {
     const u = await ekran({ calisan: false, espBagli: false }, HASTA);
     mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
     await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+    await pause();
     await act(async () => { fireEvent.press(targetButton(u, T("kontrol.hedef.dokuIyilesmesi"))); });
     for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const kutu = u.queryAllByLabelText(new RegExp(`^Bobin ${id}, seçili,`))[0];

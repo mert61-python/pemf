@@ -73,14 +73,14 @@ import { ControlScreen } from "@/screens/ControlScreen";
 
 import { __bayrakTestiAyarla } from "@/i18n/lang";
 import { dilSec } from "@/i18n";
-import { targetButton } from "./controlScreenKit";
+import { pause, targetButton } from "./controlScreenKit";
 
 const depo = { setItem: async () => undefined };
 async function hedefSec(hedef: string, sekme = "Hazır ayar (literatür)") {
   const u = render(<ControlScreen />);
   await act(async () => {});
   fireEvent.press(screen.getByLabelText(sekme));
-  await act(async () => {});
+  await pause();
   fireEvent.press(targetButton(screen, hedef));
   await act(async () => {});
   return u;
@@ -193,7 +193,7 @@ describe("INC-A-6 — kaynak / kanıt satırı bayat kalmaz", () => {
     render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
-    await act(async () => {});
+    await pause();
     fireEvent.press(targetButton(screen, "Enflamasyon Azaltma")); // yanıtı bekliyor
     await act(async () => {});
     mockKaynak = "literature_partial";

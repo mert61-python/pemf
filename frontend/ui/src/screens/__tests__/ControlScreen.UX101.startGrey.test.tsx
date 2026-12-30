@@ -53,6 +53,7 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 import { Alert } from "react-native";
 import { ControlScreen } from "@/screens/ControlScreen";
+import { pause } from "./controlScreenKit";
 import { eslesmeGerekli, eslesmeRehberiDinle, eslesmeTamam } from "@/services/pairingState";
 
 const cagrilar: string[] = [];
@@ -124,6 +125,7 @@ describe("UX-101 — bağlantı yokken Başlat pasif", () => {
     const u = await ekran();
     await act(async () => { fireEvent.press(u.getByLabelText("Hazır ayar (literatür)")); });
     expect(u.queryByTestId("kontrol-once-hedef")).toBeNull(); // DA-07: tek neden yazılır — önce bağlantı
+    await pause();
     await act(async () => { fireEvent.press(u.getByTestId("kontrol-hedef-0")); });
     expect(u.queryByDisplayValue("25")).not.toBeNull(); // hedef ve doz hazır: kilit yalnız bağlantıdan
     expect(pasif(u.getByTestId("kontrol-otomatik-baslat"))).toBe(true);

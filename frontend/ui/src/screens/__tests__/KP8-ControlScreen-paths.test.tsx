@@ -58,7 +58,7 @@ import React from "react";
 import i18n from "i18next";
 import { ControlScreen } from "@/screens/ControlScreen";
 import { laterPress } from "@/components/ui/__tests__/laterPress";
-import { targetButton } from "./controlScreenKit";
+import { pause, targetButton } from "./controlScreenKit";
 
 const T = (k: string, o?: object): string => (i18n.t as unknown as (k: string, o?: object) => string)(k, o);
 
@@ -119,6 +119,7 @@ it("öneri alan getirmezse / hiç gelmezse operatörün değerleri korunur; sür
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { parameters: {} } : null));
   const u = await ekran({ calisan: false, espBagli: false }, HASTA);
   await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+  await pause();
   await act(async () => { fireEvent.press(targetButton(u, ilkHedef())); });
   await act(async () => {});
   await act(async () => { fireEvent.press(u.getByTestId("kontrol-oneri-elle-sec")); }); // DA-07: ilk hedefin önerisi yok → doz elle
@@ -156,6 +157,7 @@ it("servis nedensiz başarısız: otomatik → 'seans başlatılamadı', manuel 
   mockApiPost.mockImplementation(async (yol: string) => (yol === "/hardware/auto_preset" ? { status: "success", parameters: { freq: 50, duty: 25, duration: 20, intensity: 1 } } : null));
   let u = await ekran({ calisan: false, espBagli: false }, HASTA);
   await act(async () => { fireEvent.press(u.getByLabelText(T("kontrol.sekme.hazirAyar"))); });
+  await pause();
   await act(async () => { fireEvent.press(targetButton(u, ilkHedef())); });
   await yaz(u, T("kontrol.ekran.yogunlukKayit"), "1");
   await bas(u, T("kontrol.ekran.otomatikBaslat"));

@@ -67,7 +67,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
 
 import { ControlScreen } from "@/screens/ControlScreen";
-import { targetButton } from "./controlScreenKit";
+import { pause, targetButton } from "./controlScreenKit";
 
 beforeEach(() => {
   mockApiPost.mockClear();
@@ -89,7 +89,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
-    await act(async () => {});
+    await pause();
     fireEvent.press(targetButton(screen, "Enflamasyon Azaltma")); // yanıt uçuşta
     await act(async () => {});
     expect(screen.queryByText("Literatür önerisi alınıyor…")).not.toBeNull();
@@ -110,7 +110,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
-    await act(async () => {});
+    await pause();
     fireEvent.press(targetButton(screen, "Eklem Ağrısı"));
     await act(async () => {});
     fireEvent.changeText(screen.getByLabelText("Frekans (Hz)"), "33");
@@ -126,7 +126,7 @@ describe("INC-A-19 · INC-B-40 (2) — uçuştaki hazır ayar yanıtı elle yaz�
     render(<ControlScreen />);
     await act(async () => {});
     fireEvent.press(screen.getByLabelText("Hazır ayar (literatür)"));
-    await act(async () => {});
+    await pause();
     fireEvent.press(targetButton(screen, "Enflamasyon Azaltma"));
     await act(async () => {});
     await act(async () => {
