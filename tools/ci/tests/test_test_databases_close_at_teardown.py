@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import gc
 import threading
+import weakref
 from types import SimpleNamespace
 
 from pemf_backend.common import off_loop_write
@@ -122,10 +123,12 @@ def test_tracking_does_not_keep_databases_alive_or_wrap_twice(tmp_path):
     first = TreatmentHistoryDB.__init__
     open_databases.izle()
     assert TreatmentHistoryDB.__init__ is first and first.__wrapped__.__name__ == "__init__"
-    before = len(open_databases._acik)
+    gc.collect()  # önceki testlerin ölü nesneleri sayım sırasında düşmesin
+    before = set(open_databases._acik)
     history = TreatmentHistoryDB(tmp_path / "gecmis")
-    assert len(open_databases._acik) == before + 1
+    assert set(open_databases._acik) - before == {history}
     history.close_connections()
+    dead = weakref.ref(history)
     del history
     gc.collect()
-    assert len(open_databases._acik) <= before
+    assert dead() is None

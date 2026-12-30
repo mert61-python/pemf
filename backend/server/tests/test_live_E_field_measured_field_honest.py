@@ -112,6 +112,8 @@ def test_KRITIK_D161_ACIL_DURDUR_baglami_TEMIZLER(o):
 def test_KARSIT_D161_arastirma_seansi_KENDI_modelinin_baglamini_KORUR(o, baglam_modeli, seans_modeli, kalir):
     """KARŞIT: aynı modelin araştırma AI Pro seansı bağlamı korur (bar orada meşru); farklı model/kedi temizler.
     Analiz ucu bağlamı modelsiz kurar → fantom vekili (efield_live varsayılanı)."""
+    from pemf_backend.device import estop_latch
+
     _baglam(o.ef, baglam_modeli)
     o.api.start_ai_session(
         0.0,
@@ -121,7 +123,7 @@ def test_KARSIT_D161_arastirma_seansi_KENDI_modelinin_baglamini_KORUR(o, baglam_
         f"AI Pro · {seans_modeli}",
         tur="ai_pro",
         onay_kimligi="t",
-        surus_nesli=0,
+        surus_nesli=estop_latch.nesil(),  # süreçte önceki durdurmalar nesli ilerletmiş olabilir
         model=seans_modeli,
         onay_hedefi=0,
     )

@@ -18,7 +18,7 @@
       "en6": "The password must be at least 8 characters.",
       "eslesmiyor": "Passwords do not match.",
       "kurallar": "The password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a digit.",
-      "sureDolmus": "The link has expired or has already been used. Press “Forgot password” in the app to request a new link.",
+      "sureDolmus": "The link has expired or has already been used. Press “Forgot password?” in the app to request a new link.",
       "zayif": "The password is too weak — choose a stronger one."
     },
     "sayfaBasligi": "PEMF Vet — Set a New Password",

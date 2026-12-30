@@ -17,6 +17,8 @@ değişmemişti. Bu depoda "yorum kapıyı kandırdı" hatasının beşinci tekr
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from pemf_testkit import cross as capraz
@@ -173,9 +175,13 @@ def test_KRITIK_ORAN_KILITLI_gorsel_YUZDE_olcu_almaz():
 
     # ⚠️ ÜST KATMAN YALNIZ ÖLÇÜLMÜŞ DALDA: yedek dalda çizilseydi, bilinmeyen bir kutuya
     # oturur ve işaretler kayardı (istisnanın bedeli tam olarak budur).
-    assert src.count("ustKatman?.(") == 1, (
-        f"ustKatman {src.count('ustKatman?.(')} yerde cagriliyor — olcumsuz dalda da cizilmis olabilir"
-    )
+    # Sahne `kutu`yu, tam ekran görünüm `tamOlcu`yu verir; ikisi de ölçülmüş kutudur.
+    cagrilar = re.findall(r"ustKatman\?\.\((\w+)", src)
+    assert cagrilar == ["kutu", "tamOlcu"], f"ustKatman olcumsuz bir dalda da cizilmis olabilir: {cagrilar}"
+    for kutu, dal in (("kutu", "{kutu ? ("), ("tamOlcu", "{tamOlcu ? (")):
+        cagri = src.index(f"ustKatman?.({kutu}")
+        ac = src.rindex(dal, 0, cagri)
+        assert not re.search(r"\)\s*:\s*\(", src[ac:cagri]), f"ustKatman({kutu}) olcumsuz dala kaymis"
 
 
 # ============================================================================

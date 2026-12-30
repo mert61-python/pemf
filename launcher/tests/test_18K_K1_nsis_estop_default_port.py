@@ -232,7 +232,12 @@ def _kanca_kopyasi(hedef: Path, varsayilan: int, sahte_yerel: Path, sahte_dolasa
     metin = _OLDURME.sub(_kayitci, metin)
     metin = metin.replace("$LOCALAPPDATA", str(sahte_yerel)).replace("$APPDATA", str(sahte_dolasan))
     # GÜVENLİK ÖN DENETİMİ — koşturulacak gövde (PREUNINSTALL) gerçek kaynağa dokunamaz.
-    govde = "\n".join(_preuninstall(metin))
+    # İzinli tek silme: sahiplik dosyası (2.4.5 #41), yalnız testin kendi klasörlerinde (`$INSTDIR` = /D=<tmp>/kur).
+    sahiplik = {
+        r'Delete "$INSTDIR\backend.sahiplik"',
+        rf'Delete "{sahte_yerel}\PEMF Vet Client\backend.sahiplik"',
+    }
+    govde = "\n".join(s for s in _preuninstall(metin) if s.strip() not in sahiplik)
     yasak = [
         y
         for y in ("taskkill", "Stop-Process", "$LOCALAPPDATA", "$APPDATA", "$PROFILE", "8000", "RMDir", "Delete")
@@ -257,6 +262,9 @@ def _kos(
         (kur / "backend.port").write_text(port_dosyasi, encoding="ascii")
     if yerel_port is not None:
         (yerel / "PEMF Vet Client" / "backend.port").write_text(yerel_port, encoding="ascii")
+    sahiplik = [kur / "backend.sahiplik", yerel / "PEMF Vet Client" / "backend.sahiplik"]
+    for f in sahiplik:
+        f.write_text("{}", encoding="ascii")
     kayit_yolu = tmp / "sira.txt"
     kayit_yolu.touch()
     _kanca_kopyasi(tmp / "hooks_kopya.nsi", varsayilan, yerel, dolasan, kayit_yolu)
@@ -278,6 +286,7 @@ def _kos(
         [str(tmp / "k1_kosu.exe"), "/S", f"/D={kur}"], capture_output=True, timeout=180, creationflags=0x08000000
     )
     assert k.returncode == 0, k.returncode
+    assert not [f for f in sahiplik if f.exists()], "sahiplik dosyası kaldı: bekçi öldürülen backend'i yeniden açar"
     gunluk = veri / "logs" / "uninstall_estop.log"
     return _Kayit(kayit_yolu).satirlar(), (
         gunluk.read_text(encoding="mbcs", errors="replace") if gunluk.exists() else ""

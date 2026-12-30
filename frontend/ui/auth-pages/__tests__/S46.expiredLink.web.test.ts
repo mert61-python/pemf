@@ -61,6 +61,6 @@ it("KARŞIT: geçerli bağlantı → uyarı yok, kutular açık", async () => {
 });
 
 it("metin işe yarayan yolu söyler: aynı bağlantıyı değil, uygulamadan yenisini", () => {
-  expect(tr.reset.hata.sureDolmus).toMatch(/«Şifremi unuttum».*yeni bağlantı/);
-  expect(en.reset.hata.sureDolmus).toMatch(/“Forgot password”.*new link/);
+  expect(tr.reset.hata.sureDolmus).toMatch(/«Şifremi unuttum\?».*yeni bağlantı/);
+  expect(en.reset.hata.sureDolmus).toMatch(/“Forgot password\?”.*new link/);
 });
