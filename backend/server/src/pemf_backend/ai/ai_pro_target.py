@@ -155,7 +155,9 @@ class KediSaglayici:
     def _isaret_kalibresi_isle(self, organlar) -> None:
         """Hayvan görülen her ölçümde yenilenir; hayvan görülmeyen kare bilgi taşımaz (önceki değer kalır)."""
         if organlar:
-            self._isaretten_kalibre = any(isinstance(o, dict) and bool(o.get("calibrated")) for o in organlar.values())
+            self._isaretten_kalibre = any(
+                isinstance(o, dict) and bool(o.get("calibrated") or o.get("coord_cabin_cm")) for o in organlar.values()
+            )
 
     def kapi_engeli(self) -> tuple:
         """#42 (2.4.5): kedide konumu kesen KALİBRASYON nedeni → (makine kodu, istek dilinde metin); engel yoksa ("", "").
