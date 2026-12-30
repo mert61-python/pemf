@@ -22187,6 +22187,20 @@
       "yasal.kullanim.13"
      ],
      "gerekce": "TR DEĞİŞTİ — WS3 (istem 141): Kullanım Şartları da altlıkla aynı sözü söyler, 'Akıllı teşhis' yerine 'Yapay zekâ ile ön değerlendirme' (Y799, Y771'in devamı)"
+    },
+    {
+     "once": " veteriner klinik destek yazılımının internet üzerinden sunulan, süreli (aylık/yıllık) aboneliğe dayalı dijital hizmetidir. Hizmet; seçilen abonelik seviyesine göre yazılım kullanım lisansı, yapay zekâ analiz/teşhis modülleri, otomatik güncelleme ve destek hizmetlerini kapsar. Hizmetin temel nitelikleri, seviye kapsamı ve güncel bedeli, sipariş anında internet sitesinin fiyatlandırma ve sipariş özeti sayfalarında gösterilir.",
+     "sonra": [
+      "yasal.mesafeli.09"
+     ],
+     "gerekce": "TR DEĞİŞTİ — sahip onayı Y801 (30-12): program tanı koymaz; 'analiz/teşhis modülleri' yerine 'yapay zekâ ile ön değerlendirme ve analiz modülleri' (Y771 altlığıyla aynı söz)"
+    },
+    {
+     "once": ", veteriner hekim gözetiminde kullanılmak üzere tasarlanmış bir klinik destek yazılımıdır. Abonelik; yazılım kullanım lisansını, yapay zekâ analiz/teşhis modüllerini, otomatik güncellemeleri ve seçilen seviyeye göre destek hizmetini kapsar. Hizmet dijital (gayrimaddi) olarak internet üzerinden ifa edilir; fiziksel teslimat içermez. Hizmetin seviye kapsamı ve güncel özellikleri sipariş anında fiyatlandırma sayfasında gösterilir.",
+     "sonra": [
+      "yasal.onbilgi.04"
+     ],
+     "gerekce": "TR DEĞİŞTİ — sahip onayı Y801 (30-12): program tanı koymaz; 'analiz/teşhis modülleri' yerine 'yapay zekâ ile ön değerlendirme ve analiz modülleri' (Y771 altlığıyla aynı söz)"
     }
    ],
    "not": ""
