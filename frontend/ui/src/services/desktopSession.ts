@@ -6,6 +6,8 @@
  * devreder; uygulama açılışta bu oturumu alıp KENDİ login ekranını ATLAR. ÇİFT GİRİŞ YOK.
  *
  *   GET    /api/auth/desktop-session  -> {access_token, refresh_token, email, expires_at} | {}
+ *                                     -> {cevrimdisi: true, email} (2.4.5 #40): jeton YOK; kullanıcı internetsizken başlatıcıya e-posta + şifresini
+ *                                        yazdı, başlatıcı bunları bu bilgisayardaki son başarılı girişle eşleştirdi
  *   DELETE /api/auth/desktop-session  -> devredilen oturumu temizle (çıkış)
  *
  * Backend bu uçları YALNIZ 127.0.0.1/::1'e açar (uzak/tünel isteği 403) ve oturumu diske YAZMAZ.
@@ -41,6 +43,8 @@ export interface DesktopSession {
   refresh_token: string;
   email?: string;
   expires_at?: number;
+  /** #40: başlatıcının yerelde doğruladığı jetonsuz oturum (jetonlar boş) → `setSession` çağrılmaz. */
+  cevrimdisi?: boolean;
 }
 
 /** Bu çalışma ortamı masaüstü client'ın açtığı yerel sayfa mı? (mobil → her zaman false) */
@@ -64,7 +68,11 @@ export async function fetchDesktopSession(): Promise<DesktopSession | null> {
   if (!data || typeof data !== "object") return null;
   const access = data.access_token;
   const refresh = data.refresh_token;
-  if (typeof access !== "string" || !access || typeof refresh !== "string" || !refresh) return null;
+  if (typeof access !== "string" || !access || typeof refresh !== "string" || !refresh) {
+    return data.cevrimdisi === true && typeof data.email === "string" && data.email
+      ? { access_token: "", refresh_token: "", email: data.email, cevrimdisi: true }
+      : null;
+  }
   return {
     access_token: access,
     refresh_token: refresh,
@@ -87,7 +95,8 @@ export async function hydrateFromDesktopSession(): Promise<boolean> {
  * D1.87 · A-70 (sahip: çevrimdışı açılış GEREKSİNİM) — devrin SONUCU: "ULAŞAMADIM ≠ HAYIR" (launcher OFFLINE KARARI ile aynı).
  *   kabul      — Supabase oturumu kurdu.
  *   cevrimdisi — Supabase'e ULAŞILAMADI (ağ hatası / asılı istek bütçeyi aştı); devralınan oturum çevrimdışı açılabilir:
- *                launcher onu bu makinede daha önce doğruladı ve DPAPI ile sakladı.
+ *                launcher onu bu makinede daha önce doğruladı ve DPAPI ile sakladı. #40'tan beri jetonsuz gelen, başlatıcının
+ *                internetsizken yerelde doğruladığı hesap da böyledir («Beni hatırla» işaretsiz olsa da açılır).
  *   red        — Supabase AÇIKÇA reddetti (iptal/geçersiz jeton) → normal giriş.
  *   yok        — devir yok (mobil, uç boş, okunamadı).
  * Eskiden ağ hatası da ret de `false`tı: internetsiz klinikte giriş ekranına düşülüyor, uygulama içi ACİL DURDUR'a
@@ -128,6 +137,7 @@ function agHatasiMi(e: unknown): boolean {
 async function _hydrate(okunan: { s: DesktopSession | null }): Promise<DevirSonucu> {
   const s = await fetchDesktopSession().catch(() => null);
   if (!s) return { durum: "yok" };
+  if (s.cevrimdisi) return { durum: "cevrimdisi", oturum: s };
   okunan.s = s;
   try {
     const { error } = await supabaseAuth.auth.setSession({

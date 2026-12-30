@@ -30,6 +30,7 @@
     "islemBasarisiz": "The operation failed.",
     "kayitBasarisiz": "Sign-up failed.",
     "kayitTamamlanamadi": "Registration could not be completed. If you already use this address, try signing in or resetting your password.",
+    "oturumYok": "To do this, connect to the internet, sign out and sign in again.",
     "sifreEnAz6": "The password must be at least 8 characters.",
     "sifreGir": "Enter your password.",
     "sifreKurallari": "The password does not meet the rules.",

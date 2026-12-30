@@ -111,3 +111,25 @@ describe("D1.87 / A-70 — masaüstü devri: ulaşamadım ≠ hayır", () => {
     expect(durum(result.current)).toBe("login");
   });
 });
+
+describe("2.4.5 #40 — başlatıcının internetsizken yerelde doğruladığı hesap (jetonsuz devir)", () => {
+  const { apiGet } = jest.requireMock("@/services/apiClient") as { apiGet: jest.Mock };
+
+  it("KRİTİK: «Beni hatırla» işaretsiz + internet yok → program giriş ekranında kalmaz, setSession çağrılmadan açılır", async () => {
+    apiGet.mockResolvedValueOnce({ cevrimdisi: true, email: "op@klinik.com" });
+    const { result } = kur();
+    await waitFor(() => expect(durum(result.current)).toBe("app:op@klinik.com"));
+    expect(result.current.session).toMatchObject({ token: "", cevrimdisi: true });
+    expect(mockSetSession).not.toHaveBeenCalled(); // internet o arada gelmiş olsa da boş jetonla giriş denenmez
+    act(() => mockOlay.cb?.("INITIAL_SESSION", null));
+    expect(durum(result.current)).toBe("app:op@klinik.com");
+    await act(async () => { await result.current.logout(); });
+    expect(durum(result.current)).toBe("login");
+  });
+
+  it("KARŞIT: devir boşsa giriş ekranı", async () => {
+    apiGet.mockResolvedValueOnce({});
+    const { result } = kur();
+    await waitFor(() => expect(durum(result.current)).toBe("login"));
+  });
+});

@@ -179,6 +179,15 @@ export const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
+/**
+ * Şifreyi GERÇEKTEN sınamak için tek kullanımlık istemci (39 · Y808): oturumu yalnız bellektedir, yenilenmez ve kalıcı depoya yazılmaz →
+ * açık oturum, park edilmiş hesaplar ve başlatıcıdaki "Beni hatırla" kaydı etkilenmez (`supabaseAuth` olay yaymaz).
+ */
+export const createVerifierClient = () =>
+  createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "pemf-sifre-denetimi" },
+  });
+
 export interface AuthResult {
   ok: boolean;
   error?: string;
@@ -186,13 +195,13 @@ export interface AuthResult {
   wrongCredentials?: boolean;
 }
 
-function isWrongCredentials(msg: string): boolean {
+export function isWrongCredentials(msg: string): boolean {
   const m = msg.toLowerCase();
   return m.includes("invalid login") || m.includes("invalid credentials");
 }
 
-/** Supabase hata mesajını kullanıcı-dostu Türkçe'ye çevir. */
-function mapError(msg: string): string {
+/** Supabase hata mesajını kullanıcı-dostu Türkçe'ye çevir. `fallback`: tanınmayan hatada sunucunun ham (İngilizce) metni yerine yazılır. */
+export function mapError(msg: string, fallback?: string): string {
   const m = (msg || "").toLowerCase();
   // HESAP SAYIMI (enumeration): "Bu e-posta ile zaten bir hesap var" cevabı, kayıt formuna
   // e-posta girerek o adresin sistemde KAYITLI olup olmadığını kesin öğrenmeye yarıyordu —
@@ -212,9 +221,11 @@ function mapError(msg: string): string {
     return i18n.t("giris.hata.sunucuyaUlasilamadi");
   if (m.includes("password") && m.includes("6"))
     return i18n.t("giris.hata.sifreEnAz6");
+  // #40: çevrimdışı açılan oturumda jeton yoktur; internet sonradan gelse de bulut işi için yeniden giriş gerekir.
+  if (m.includes("session missing")) return i18n.t("giris.hata.oturumYok");
   if (m.includes("504") || m.includes("503") || m.includes("502") || m.includes("timeout") || m.includes("timed out") || m.includes("gateway") || /"status":\s*5\d\d/.test(m))
     return i18n.t("giris.hata.sunucuYanitVermiyor");
-  return msg || i18n.t("giris.hata.islemBasarisiz");
+  return fallback || msg || i18n.t("giris.hata.islemBasarisiz");
 }
 
 /** Yeni hesap. Supabase autoconfirm AÇIK → oturum ANINDA kurulur; doğrulama e-postası YOK.
@@ -252,7 +263,7 @@ export async function signUpUser(
  *  E-posta zaten trim ediliyordu ama ŞİFRE edilmiyordu: mobil klavye/pano/şifre yöneticisi sona
  *  boşluk eklediğinde Supabase bunu farklı bir şifre sayıp reddediyor, kullanıcı ise ekranda
  *  hiçbir fark göremediği için "E-posta veya şifre hatalı" mesajını çözemiyordu. */
-const trimPw = (p: string): string => (p || "").replace(/^\s+|\s+$/g, "");
+export const trimPw = (p: string): string => (p || "").replace(/^\s+|\s+$/g, "");
 
 /** Giriş. Başarıda oturumu supabase-js kurar (onAuthStateChange yakalar). */
 export async function signInUser(email: string, password: string): Promise<AuthResult> {
