@@ -38,7 +38,7 @@ import { useTeardownGuard } from "@/hooks/useTeardownGuard";
 
 const realOS = Platform.OS;
 let now = 0;
-/** Yerine geçen pencerenin basış almadığı süre dolar (H4T4). */
+/** Az önce açılan sorunun ve yerine geçen pencerenin basış almadığı süre dolar (H4T4, 2.4.5). */
 const settle = () => { now += 400; };
 const setOS = (os: string) => Object.defineProperty(Platform, "OS", { configurable: true, get: () => os });
 let alert: jest.SpyInstance;
@@ -90,6 +90,25 @@ it.each<[string, () => unknown]>([
   expect(screen.getByTestId("onay-penceresi")).toBeTruthy();
 });
 
+it("KRİTİK: soru açılır açılmaz ve basışla kapanırken ACİL DURDUR beklemez (2.4.5)", async () => {
+  now += 3_600_000; // pencereye basış anı modülde kalır; öteki testlerin saatinden uzak dursun
+  await open();
+  await coil(true);
+  const { answer } = await ask(() => platformConfirm("Kilidi aç", "Açılsın mı?", "Kilidi aç"));
+  await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-onay"))); // çift dokunuşun ikincisi: yutulur
+  await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+  expect(mockStop).toHaveBeenCalledTimes(1);
+  settle();
+  const cancel = screen.getByTestId("onay-penceresi-vazgec");
+  fireEvent(cancel, "touchEnd");
+  await act(async () => void fireEvent.press(cancel));
+  await expect(answer).resolves.toBe(false);
+  expect(screen.getByTestId("onay-penceresi")).toBeTruthy(); // pencere hâlâ parmağın altında
+  now += 100;
+  await act(async () => void fireEvent.press(screen.getByTestId(BAR)));
+  expect(mockStop).toHaveBeenCalledTimes(2);
+});
+
 it("KRİTİK SIRA: pencere açıkken bobin SONRADAN başlarsa çubuk gelir, kart onun üstüne kayar; bobin durunca kalkar", async () => {
   await open();
   await ask(() => platformAlert("Başlık", "Gövde"));
@@ -126,6 +145,7 @@ it("KRİTİK: üst üste iki soru sıraya girer, her biri kendi yanıtını alı
   const first = await ask(() => platformConfirm("Birinci", "1"));
   const second = await ask(() => platformConfirm("İkinci", "2"));
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("Birinci");
+  settle();
   await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("İkinci");
   settle();
@@ -176,7 +196,7 @@ describe("KRİTİK (H4-D.4): durdurma uyarısı sorunun ARKASINDA beklemez", () 
   });
 });
 
-describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri ilk 400 ms basış almaz", () => {
+describe("KRİTİK (H4T4, 2.4.5): az önce açılan sorunun ve YERİNE geçen pencerenin düğmeleri ilk 400 ms basış almaz", () => {
   const title = () => screen.queryByTestId("onay-penceresi-baslik")?.props.children;
   const press = (id = "onay-penceresi-onay") => act(async () => void fireEvent.press(screen.getByTestId(id)));
   const backKey = () => act(async () => screen.UNSAFE_getByType(Modal).props.onRequestClose());
@@ -188,7 +208,7 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
     return { ...outcome, calls: () => [outcome.deleted.mock.calls.length, outcome.cancelled.mock.calls.length] };
   };
 
-  it("geri alınamaz işin TEK BAŞINA açılan sorusu da bekler: menüdeki «Sil»e çift dokunuş silmez; öteki sorular beklemez", async () => {
+  it("TEK BAŞINA açılan soru da bekler: menüdeki «Sil»e çift dokunuş silmez, «Kilidi aç»a çift dokunuş kilidi açmaz", async () => {
     await open();
     const first = await askDelete();
     await press();
@@ -201,7 +221,10 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
     expect(first.calls()).toEqual([1, 0]);
     now += 5000;
     const applied = jest.fn();
-    await ask(() => void platformConfirm("Tek yönlü sürüş", "Uygulansın mı?", "Uygula").then(applied));
+    await ask(() => void platformConfirm("Kilidi aç", "Açılsın mı?", "Kilidi aç").then(applied));
+    await press();
+    expect(applied).not.toHaveBeenCalled();
+    now += 400;
     await press();
     expect(applied).toHaveBeenCalledWith(true);
   });
@@ -258,6 +281,7 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
     mockStop.mockResolvedValueOnce({ confirmed: false });
     let left: boolean | undefined;
     await ask(() => void guard("Profil değiştirmek").then((ok) => { left = ok; }));
+    now += 400;
     await press();
     expect(title()).toBe(i18n.t("guvenlik.teardown.teyitEdilemediBaslik"));
     await press();
@@ -267,15 +291,14 @@ describe("KRİTİK (H4T4): bir öncekinin YERİNE geçen pencerenin düğmeleri 
     expect([title(), left]).toEqual([undefined, true]);
   });
 
-  it("KARŞIT: tek başına açılan pencere beklemez (ilk pencere; öncekinden 400 ms sonra açılan; saat geri alınınca)", async () => {
+  it("KARŞIT: tek başına açılan uyarı beklemez (ilk pencere; öncekinden 400 ms sonra açılan); saat geri alınınca soru kilitli kalmaz", async () => {
     await open();
-    const first = await askDelete(false);
-    await press();
-    expect(first.calls()).toEqual([1, 0]);
-    now += 400;
-    const later = await askDelete(false);
-    await press();
-    expect(later.calls()).toEqual([1, 0]);
+    for (let i = 0; i < 2; i++) {
+      await ask(() => platformAlert("Uygulandı", "1"));
+      await press();
+      expect(title()).toBeUndefined();
+      now += 400;
+    }
     now += 5000;
     const queued = await askDelete(false);
     await safety();
@@ -366,6 +389,7 @@ describe("KRİTİK (YENİ-A16): süren sürüşe dayanan soru, dayanağı kalkı
     await latch(true, true);
     await coil(true);
     expect(title()).toBe(i18n.t("guvenlik.teardown.seansSuruyor"));
+    settle();
     await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
     await expect(answer).resolves.toBe(false);
   });
@@ -389,6 +413,7 @@ describe("KRİTİK (YENİ-A16): süren sürüşe dayanan soru, dayanağı kalkı
     const { answer } = await askExit();
     await coil(false);
     await expect(answer).resolves.toBe(false);
+    settle();
     await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
     expect(title()).toBeUndefined();
   });
@@ -400,6 +425,7 @@ it("ikinci yolu olan soru: üç düğme sırayla, ikincisi kendi işini çağır
   const { answer } = await ask(() => uygulamaIciOnay({ baslik: "Rapor hazır", govde: "Rapor.pdf", tur: "onay", vazgecEtiketi: "Kapat", onayEtiketi: "Aç", ikinci: { etiket: "Paylaş", sec: share } }));
   const labels = within(screen.UNSAFE_getByType(Modal)).getAllByRole("button").map((b) => b.props.accessibilityLabel);
   expect(labels).toEqual(["Kapat", "Paylaş", "Aç"]);
+  settle();
   await act(async () => void fireEvent.press(screen.getByTestId("onay-penceresi-ikinci")));
   expect(share).toHaveBeenCalledTimes(1);
   await expect(answer).resolves.toBe(false);

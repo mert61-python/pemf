@@ -14,9 +14,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
+import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useMarkOnClose } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -35,34 +35,36 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
   const { shellKind, width, height } = useResponsive();
   const s = useDesignStyles(createStyles);
   const [stopSpace, setStopSpace] = useState(0);
-  useMarkOnClose(visible);
+  const closing = useClosingWindow(visible);
   const sheet = shellKind === "bottom";
   const top = insets.top + s.topBar.minHeight;
   return (
-    <Modal visible={visible} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onClose}>
-      {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
-      <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: insets.right + s.topBar.paddingRight }]} onPress={onClose}>
-        {/* dokunma-hedefi: muaf (kart — menünün içindeki boşluğa dokunmak kapatmaz) */}
-        <Pressable
-          onPress={() => {}}
-          testID={testID}
-          style={[
-            s.card,
-            !sheet && actions ? s.wideCard : null,
-            sheet
-              ? [s.sheet, { maxWidth: width, maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + s.topBar.paddingBottom + stopSpace }]
-              : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom - stopSpace },
-          ]}
-        >
-          <View style={s.header}>
-            <Text style={sheet ? s.sheetTitle : actions ? s.panelTitle : s.title} accessibilityRole="header">{title}</Text>
-            {!sheet ? actions : null}
-            {sheet ? <CloseButton onPress={onClose} /> : null}
-          </View>
-          <ScrollView style={s.body} showsVerticalScrollIndicator={false}>{children}</ScrollView>
-          {sheet && actions ? <View style={s.actions}>{actions}</View> : null}
+    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onClose}>
+      <TapGuardLayer closing={closing}>
+        {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
+        <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: insets.right + s.topBar.paddingRight }]} onPress={onClose}>
+          {/* dokunma-hedefi: muaf (kart — menünün içindeki boşluğa dokunmak kapatmaz) */}
+          <Pressable
+            onPress={() => {}}
+            testID={testID}
+            style={[
+              s.card,
+              !sheet && actions ? s.wideCard : null,
+              sheet
+                ? [s.sheet, { maxWidth: width, maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + s.topBar.paddingBottom + stopSpace }]
+                : { maxWidth: Math.min(s.card.maxWidth, width - 2 * s.topBar.paddingRight), maxHeight: height - top - insets.bottom - s.topBar.paddingBottom - stopSpace },
+            ]}
+          >
+            <View style={s.header}>
+              <Text style={sheet ? s.sheetTitle : actions ? s.panelTitle : s.title} accessibilityRole="header">{title}</Text>
+              {!sheet ? actions : null}
+              {sheet ? <CloseButton onPress={onClose} /> : null}
+            </View>
+            <ScrollView style={s.body} showsVerticalScrollIndicator={false}>{children}</ScrollView>
+            {sheet && actions ? <View style={s.actions}>{actions}</View> : null}
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </TapGuardLayer>
       <ModalToast />
       <ModalEmergencyStop onHeight={setStopSpace} />
     </Modal>

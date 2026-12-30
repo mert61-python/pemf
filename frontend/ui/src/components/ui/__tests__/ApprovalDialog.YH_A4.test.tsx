@@ -20,7 +20,7 @@ import { setOnayIsleyici } from "@/services/okBridge";
 const asilOS = Platform.OS;
 let yerliOnay: jest.Mock;
 let yerliUyari: jest.Mock;
-/** Yerine geçen pencere ilk 400 ms basış almaz (H4T4): süre dolar. */
+/** Az önce açılan soru ve yerine geçen pencere ilk 400 ms basış almaz (H4T4, 2.4.5): süre dolar. */
 const settle = () => { const now = Date.now() + 400; jest.spyOn(Date, "now").mockImplementation(() => now); };
 
 beforeEach(() => {
@@ -49,6 +49,7 @@ it("KRİTİK: web'de platformConfirm YERLİ pencere açmaz; uygulama içi pencer
   expect(screen.getByTestId("onay-penceresi-govde").props.children).toBe("Bobinler tek yönlü sürülecek.");
   expect(screen.getByText("Tek yönlü yap")).toBeTruthy();
   expect(screen.getByText(i18n.t("ortak.iptal"))).toBeTruthy();
+  settle();
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-onay")));
   await expect(sonuc!).resolves.toBe(true);
   expect(screen.queryByTestId("onay-penceresi")).toBeNull();
@@ -61,6 +62,7 @@ it("KRİTİK: İptal → false; Esc / geri (onRequestClose) → false — vazge�
     a = platformConfirm("Sıfırla", "Mandal sıfırlansın mı?");
   });
   expect(screen.getByText(i18n.t("ortak.onayla"))).toBeTruthy(); // etiket verilmezse varsayılan "Onayla"
+  settle();
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   await expect(a!).resolves.toBe(false);
   let b: Promise<boolean>;
@@ -82,6 +84,7 @@ it("iki soru SIRAYLA gösterilir — ikinci, birincinin yanıtını ezmez", asyn
     b = platformConfirm("İkinci", "2");
   });
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("Birinci");
+  settle();
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   await expect(a!).resolves.toBe(false);
   expect(screen.getByTestId("onay-penceresi-baslik").props.children).toBe("İkinci");
@@ -150,6 +153,7 @@ it("UX-112: onaydaki İptal ≥ 44 px dokunma hedefi — GENİŞLİK de (telefon
   // `touch.min` = max(44, rs(44)) her ölçekte ≥ 44; `touch.sm` (40) küçük telefonda 44'ün altına iner → taban touch.min'e göre
   expect(stil.minWidth ?? 0).toBeGreaterThanOrEqual(Math.max(44, touch.min));
   expect(stil.minHeight ?? 0).toBeGreaterThanOrEqual(Math.max(44, touch.min));
+  settle();
   await act(async () => fireEvent.press(screen.getByTestId("onay-penceresi-vazgec")));
   await expect(a!).resolves.toBe(false);
 });

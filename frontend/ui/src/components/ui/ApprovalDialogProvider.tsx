@@ -8,9 +8,10 @@
  * Yoksa «cihazın gücünü kesin» uyarısı, soru yanıtlanana dek arkada kalırdı.
  * SÜREN SÜRÜŞE DAYANAN SORU (YENİ-A16): `seansaBagli` soru ACİL DURDUR'a basılınca, kilit takılınca ya da sürüş kendiliğinden bitince
  * vazgeçilmiş sayılır — ekranda «7 bobin çalışıyor» yanlışı kalmaz, arkasındaki iş yapılmaz, kilit kutusu açıkta görünür.
- * YERİNE GEÇEN PENCERE (H4T4): bir öncekinin düğmesiyle aynı yerde belirir; ona yapılan çift dokunuş yeni soruyu yanıtlamasın diye düğmeleri,
- * Esc ve geri tuşu ilk `SWAP_GUARD_MS` boyunca basış almaz (görünüş değişmez). GERİ ALINAMAZ işin sorusu tek başına açılsa da bekler: menüdeki «Sil»e
- * çift dokunuş, altında beliren «Sil» onayını vermesin. Öteki tek pencereler, ACİL DURDUR ve sürüşe dayanan sorunun kendiliğinden kapanması beklemez.
+ * AZ ÖNCE AÇILAN SORU (2.4.5): her onay sorusunun düğmeleri, Esc ve geri tuşu ilk `SWAP_GUARD_MS` boyunca basış almaz (görünüş değişmez); soruyu
+ * açan düğmeye çift dokunuş, soruyu okutmadan yanıtlamasın. YERİNE GEÇEN PENCERE (H4T4) uyarı da olsa bekler: bir öncekinin düğmesiyle aynı yerde
+ * belirir. Tek başına açılan uyarı, ACİL DURDUR ve sürüşe dayanan sorunun kendiliğinden kapanması beklemez. Yanıt hemen verilir; pencere basıştan
+ * sonra kısa süre yerinde kalır (`useHeldAfterPress`), çift dokunuşun ikincisi alttaki ekrana düşmez.
  * MENÜ / PANEL ALTINDA KALMAZ (BG3, BG95): RN-web Modal'ı body'ye TAKILDIĞI anda eklenir ve hepsi aynı z-index'tedir → sonra takılan üstte
  * kalır. Kart bu yüzden yalnız SORU VARKEN ve her soru için yeniden (`key`) takılır; kökte hazır bekletilirse açık menünün arkasında kalır.
  * TEHLİKELİ (TG 3): geri alınamaz işte onay düğmesi kırmızıdır; İptal her soruda onayla eşit boydadır. Görünüş tasarım s. 18: başlıkta simge
@@ -33,13 +34,14 @@ import { Button } from "@/components/ui/Button";
 import { ScrollableModalCard } from "@/components/ui/ScrollableModalCard";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesignStyles } from "@/hooks/useDesign";
+import { useHeldAfterPress } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors } from "@/theme/tokens";
 import { useLiveData } from "@/context/LiveDataContext";
 import { OnayIstegi, setOnayIsleyici, setSeansSorusuKapatici } from "@/services/okBridge";
 import { tanitimGecidiNesli, tanitimGecidiniDinle } from "@/services/tourGateway";
 
-/** Bir öncekinin yerine geçen ya da geri alınamaz işi soran pencerenin basış almadığı süre. */
+/** Az önce açılan sorunun ve bir öncekinin yerine geçen pencerenin basış almadığı süre. */
 const SWAP_GUARD_MS = 400;
 /** Saat geriye alınırsa fark eksi olur: pencere kilitli kalmasın. */
 const justNow = (at: number) => { const since = Date.now() - at; return since >= 0 && since < SWAP_GUARD_MS; };
@@ -108,15 +110,15 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
 
   const ust = kuyruk.find((b) => b.guvenlik) ?? kuyruk[0];
   const shownId = ust?.id;
-  const irreversible = ust?.tehlikeli === true;
+  const asks = ust?.tur === "onay";
   const lastLeftAt = useRef(-Infinity);
   const swappedInAt = useRef(-Infinity);
-  // Önceki pencere az önce kalktıysa (sıradaki istek, öne çıkan uyarı, yanıtın hemen ardından gelen soru) bu pencere onun yerine geçmiştir.
+  // Soru her zaman bekler. Önceki pencere az önce kalktıysa (sıradaki istek, öne çıkan uyarı, yanıtın hemen ardından gelen soru) bu pencere onun yerine geçmiştir.
   useLayoutEffect(() => {
     if (shownId === undefined) return undefined;
-    swappedInAt.current = irreversible || justNow(lastLeftAt.current) ? Date.now() : -Infinity;
+    swappedInAt.current = asks || justNow(lastLeftAt.current) ? Date.now() : -Infinity;
     return () => { lastLeftAt.current = Date.now(); };
-  }, [shownId, irreversible]);
+  }, [shownId, asks]);
   /** Kullanıcının yanıtı: düğmeler, Esc, geri tuşu. */
   const kapat = (istek: Bekleyen, deger: boolean, ikinci?: () => void) => {
     if (justNow(swappedInAt.current)) return;
@@ -124,52 +126,53 @@ export function ApprovalDialogProvider({ children }: { children: ReactNode }) {
     istek.coz(deger);
     setKuyruk((k) => k.filter((b) => b.id !== istek.id));
   };
-  const uyari = ust?.tur === "uyari";
-  const deletes = ust?.tehlikeli === true && ust.onayEtiketi === t("ortak.sil");
+  const shown = useHeldAfterPress(ust ?? null);
+  const uyari = shown?.tur === "uyari";
+  const deletes = shown?.tehlikeli === true && shown.onayEtiketi === t("ortak.sil");
 
   return (
     <>
       {children}
       {kuyruk.some((b) => b.seansaBagli) ? <DriveWatch onEnded={dropDriveQuestions} /> : null}
-      {ust ? (
+      {shown ? (
         <ScrollableModalCard
-          key={ust.id}
-          visible
-          onRequestClose={() => kapat(ust, uyari)}
+          key={shown.id}
+          visible={ust !== undefined}
+          onRequestClose={() => kapat(shown, uyari)}
           testID="onay-penceresi-kart"
           header={
             <View style={s.header} accessibilityRole="alert" testID="onay-penceresi">
-              {tintIcon(deletes ? <Trash2 /> : ust.tehlikeli ? <TriangleAlert /> : uyari ? <Info /> : <CircleQuestionMark />, ust.tehlikeli ? colors.dangerText : colors.accent, s.icon.width)}
-              <Text style={s.title} testID="onay-penceresi-baslik">{ust.baslik}</Text>
+              {tintIcon(deletes ? <Trash2 /> : shown.tehlikeli ? <TriangleAlert /> : uyari ? <Info /> : <CircleQuestionMark />, shown.tehlikeli ? colors.dangerText : colors.accent, s.icon.width)}
+              <Text style={s.title} testID="onay-penceresi-baslik">{shown.baslik}</Text>
             </View>
           }
           footer={
             <View style={s.actions}>
               {uyari ? null : (
                 <View style={s.action}>
-                  <Button label={ust.vazgecEtiketi ?? t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(ust, false)} testID="onay-penceresi-vazgec" />
+                  <Button label={shown.vazgecEtiketi ?? t("ortak.iptal")} variant="secondary" size="lg" block onPress={() => kapat(shown, false)} testID="onay-penceresi-vazgec" />
                 </View>
               )}
-              {ust.ikinci ? (
+              {shown.ikinci ? (
                 <View style={s.action}>
-                  <Button label={ust.ikinci.etiket} variant="secondary" size="lg" block onPress={() => kapat(ust, false, ust.ikinci?.sec)} testID="onay-penceresi-ikinci" />
+                  <Button label={shown.ikinci.etiket} variant="secondary" size="lg" block onPress={() => kapat(shown, false, shown.ikinci?.sec)} testID="onay-penceresi-ikinci" />
                 </View>
               ) : null}
               <View style={s.action}>
                 <Button
-                  label={uyari ? t("ortak.kapat") : ust.onayEtiketi || t("ortak.onayla")}
+                  label={uyari ? t("ortak.kapat") : shown.onayEtiketi || t("ortak.onayla")}
                   icon={deletes ? <Trash2 /> : undefined}
-                  variant={ust.tehlikeli ? "danger" : "primary"}
+                  variant={shown.tehlikeli ? "danger" : "primary"}
                   size="lg"
                   block
-                  onPress={() => kapat(ust, true)}
+                  onPress={() => kapat(shown, true)}
                   testID="onay-penceresi-onay"
                 />
               </View>
             </View>
           }
         >
-          {ust.govde ? <Text style={s.text} testID="onay-penceresi-govde">{ust.govde}</Text> : null}
+          {shown.govde ? <Text style={s.text} testID="onay-penceresi-govde">{shown.govde}</Text> : null}
         </ScrollableModalCard>
       ) : null}
     </>

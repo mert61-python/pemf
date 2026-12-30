@@ -30,11 +30,11 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { IconButton } from "@/components/ui/IconButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
+import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import type { Design } from "@/theme/design";
 import { colors, radius, touch } from "@/theme/tokens";
 import { useCloseDialogOnDrive } from "@/hooks/useCloseDialogOnDrive";
-import { useMarkOnClose } from "@/hooks/useTapGuard";
 import { dokunmatikMi } from "@/utils/touchDevice";
 import { kameraKutusu, kareOrani } from "@/utils/cameraBox";
 import type { SahneSayfasi } from "@/utils/imageStagePages";
@@ -97,7 +97,7 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   const tamEkraniKapat = useCallback(() => setTamEkran(false), []);
   const [durdurmaYeri, setDurdurmaYeri] = useState(0); // web'de kabuğun çubuğu görüntünün altını örtmesin
   const tamEkranCizilir = useCloseDialogOnDrive(tamEkran, tamEkraniKapat); // DA-35 (K-d53)
-  useMarkOnClose(tamEkranCizilir);
+  const closing = useClosingWindow(tamEkranCizilir);
   const [zoom, setZoom] = useState(1);
 
   const adet = sayfalar.length;
@@ -422,83 +422,85 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
         </View>
       ) : null}
 
-      <Modal visible={tamEkranCizilir} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
-        <View style={[styles.tamKap, { paddingBottom: durdurmaYeri }]} testID={`${testID}-tam-ekran-kap`}>
-          <View style={styles.tamBaslik}>
-            <Text style={styles.tamAd}>
-              {sayfa.ad} · {guvenliIndeks + 1}/{adet}
-            </Text>
-            <View style={styles.tamAraclar}>
-              <IconButton
-                label={t("kabuk.gorsel.uzaklastir")}
-                onPress={() => zoomla(oncekiBasamak(basamaklar, zoomRef.current))}
-                disabled={basamaklar.length < 2}
-                testID={`${testID}-uzaklastir`}
-              >
-                <Minus color={colors.text} size={control.icon} />
-              </IconButton>
-              <Text style={styles.zoomEtiket} testID={`${testID}-zoom-etiket`}>
-                {basamakEtiketi(zoom, birebir)}
+      <Modal visible={tamEkranCizilir || closing} transparent={false} animationType="fade" onRequestClose={tamEkraniKapat}>
+        <TapGuardLayer closing={closing}>
+          <View style={[styles.tamKap, { paddingBottom: durdurmaYeri }]} testID={`${testID}-tam-ekran-kap`}>
+            <View style={styles.tamBaslik}>
+              <Text style={styles.tamAd}>
+                {sayfa.ad} · {guvenliIndeks + 1}/{adet}
               </Text>
-              <IconButton
-                label={t("kabuk.gorsel.yakinlastir")}
-                onPress={() => zoomla(sonrakiBasamak(basamaklar, zoomRef.current))}
-                disabled={basamaklar.length < 2}
-                testID={`${testID}-yakinlastir`}
-              >
-                <Plus color={colors.text} size={control.icon} />
-              </IconButton>
-              {/* ⚠️ Kapanışta SAYFA İNDEKSİ KORUNUR — sıfırlamak, operatörün 7 panel içinde
-                  bulduğu yeri her tam ekran kapanışında kaybetmesi demekti. */}
-              <IconButton label={t("ortak.kapat")} onPress={() => setTamEkran(false)} testID={`${testID}-tam-ekran-kapat`}>
-                <X color={colors.text} size={control.icon} />
-              </IconButton>
+              <View style={styles.tamAraclar}>
+                <IconButton
+                  label={t("kabuk.gorsel.uzaklastir")}
+                  onPress={() => zoomla(oncekiBasamak(basamaklar, zoomRef.current))}
+                  disabled={basamaklar.length < 2}
+                  testID={`${testID}-uzaklastir`}
+                >
+                  <Minus color={colors.text} size={control.icon} />
+                </IconButton>
+                <Text style={styles.zoomEtiket} testID={`${testID}-zoom-etiket`}>
+                  {basamakEtiketi(zoom, birebir)}
+                </Text>
+                <IconButton
+                  label={t("kabuk.gorsel.yakinlastir")}
+                  onPress={() => zoomla(sonrakiBasamak(basamaklar, zoomRef.current))}
+                  disabled={basamaklar.length < 2}
+                  testID={`${testID}-yakinlastir`}
+                >
+                  <Plus color={colors.text} size={control.icon} />
+                </IconButton>
+                {/* ⚠️ Kapanışta SAYFA İNDEKSİ KORUNUR — sıfırlamak, operatörün 7 panel içinde
+                    bulduğu yeri her tam ekran kapanışında kaybetmesi demekti. */}
+                <IconButton label={t("ortak.kapat")} onPress={() => setTamEkran(false)} testID={`${testID}-tam-ekran-kapat`}>
+                  <X color={colors.text} size={control.icon} />
+                </IconButton>
+              </View>
             </View>
-          </View>
 
-          {/* ⚠️ İÇ İÇE `ScrollView` TERK EDİLDİ. Önce yatay kaydırıcının yüksekliği sıfıra
-              çöküyordu (görsel hiç çizilmedi); açık yükseklik verince çizildi ama ZOOM İŞE
-              YARAMIYORDU: taban ölçü SATIR İÇİ kutuydu, yani tam ekran zaten "sığdırılmış"
-              değildi ve %200 gözle fark edilmiyordu. Ayrıca kaydırıcıların ortalanmış içerik
-              kabı, içerik taşınca üst kenarı ERİŞİLEMEZ yapıyordu.
-              ⚠️ YERİNE: kırpan tek bir kap + `transform` ile ölçekleme/kaydırma. Taban ölçü
-              TAM EKRAN GÖRÜNÜMÜNDEN hesaplanır (zoom %100 = ekrana SIĞDIR), tekerlek sürekli
-              yakınlaştırır, sürükleme kaydırır. Sahibin istediği "fotoğraf görüntüleyici" davranışı. */}
-          <View
-            ref={tamAlanRef}
-            style={styles.tamAlan}
-            testID={`${testID}-tam-alan`}
-            onLayout={(e) => {
-              const { width, height } = e.nativeEvent.layout;
-              setGorunum((g) => (Math.abs(g.w - width) >= 1 || Math.abs(g.h - height) >= 1 ? { w: width, h: height } : g));
-            }}
-            {...tasiyici.panHandlers}
-          >
-            {tamOlcu ? (
-              <Image
-                source={{ uri: sayfa.uri }}
-                style={{
-                  width: tamOlcu.width,
-                  height: tamOlcu.height,
-                  transform: [{ translateX: kaydirma.x }, { translateY: kaydirma.y }],
-                }}
-                resizeMode="contain"
-                testID={`${testID}-gorsel-tam`}
-                accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
-              />
-            ) : (
-              // Ölçüm gelmemişse yine de göster (satır içi yedek çizimin tam ekran ikizi).
-              <Image
-                source={{ uri: sayfa.uri }}
-                style={styles.olcumsuzGorsel}
-                resizeMode="contain"
-                testID={`${testID}-gorsel-tam`}
-                accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
-              />
-            )}
+            {/* ⚠️ İÇ İÇE `ScrollView` TERK EDİLDİ. Önce yatay kaydırıcının yüksekliği sıfıra
+                çöküyordu (görsel hiç çizilmedi); açık yükseklik verince çizildi ama ZOOM İŞE
+                YARAMIYORDU: taban ölçü SATIR İÇİ kutuydu, yani tam ekran zaten "sığdırılmış"
+                değildi ve %200 gözle fark edilmiyordu. Ayrıca kaydırıcıların ortalanmış içerik
+                kabı, içerik taşınca üst kenarı ERİŞİLEMEZ yapıyordu.
+                ⚠️ YERİNE: kırpan tek bir kap + `transform` ile ölçekleme/kaydırma. Taban ölçü
+                TAM EKRAN GÖRÜNÜMÜNDEN hesaplanır (zoom %100 = ekrana SIĞDIR), tekerlek sürekli
+                yakınlaştırır, sürükleme kaydırır. Sahibin istediği "fotoğraf görüntüleyici" davranışı. */}
+            <View
+              ref={tamAlanRef}
+              style={styles.tamAlan}
+              testID={`${testID}-tam-alan`}
+              onLayout={(e) => {
+                const { width, height } = e.nativeEvent.layout;
+                setGorunum((g) => (Math.abs(g.w - width) >= 1 || Math.abs(g.h - height) >= 1 ? { w: width, h: height } : g));
+              }}
+              {...tasiyici.panHandlers}
+            >
+              {tamOlcu ? (
+                <Image
+                  source={{ uri: sayfa.uri }}
+                  style={{
+                    width: tamOlcu.width,
+                    height: tamOlcu.height,
+                    transform: [{ translateX: kaydirma.x }, { translateY: kaydirma.y }],
+                  }}
+                  resizeMode="contain"
+                  testID={`${testID}-gorsel-tam`}
+                  accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
+                />
+              ) : (
+                // Ölçüm gelmemişse yine de göster (satır içi yedek çizimin tam ekran ikizi).
+                <Image
+                  source={{ uri: sayfa.uri }}
+                  style={styles.olcumsuzGorsel}
+                  resizeMode="contain"
+                  testID={`${testID}-gorsel-tam`}
+                  accessibilityLabel={t("kabuk.gorsel.panel", { ad: sayfa.ad })}
+                />
+              )}
+            </View>
+            <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
           </View>
-          <Text style={styles.tamIpucu}>{dokunmatikMi() ? t("kabuk.gorsel.dokunmaIpucu") : t("kabuk.gorsel.tekerlekIpucu")}</Text>
-        </View>
+        </TapGuardLayer>
         <ModalToast />
         <ModalEmergencyStop onHeight={setDurdurmaYeri} />
       </Modal>

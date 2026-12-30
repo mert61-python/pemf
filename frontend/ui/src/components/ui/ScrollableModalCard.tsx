@@ -40,7 +40,7 @@ import { colors, radius } from "@/theme/tokens";
 import { KAV_BEHAVIOR_MODAL } from "@/hooks/useKeyboard";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useMarkOnClose } from "@/hooks/useTapGuard";
+import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 
 export interface ScrollableModalCardProps {
   visible: boolean;
@@ -101,7 +101,7 @@ export function ScrollableModalCard({
   const s = useDesignStyles(createStyles);
   // Seans sürerken ACİL DURDUR kartın altında görünür: kart kısalır ve yukarı kayar, eylem satırı çubuğun altında KALMAZ (DA-20, G5b3c-PUI-4).
   const [altBosluk, setAltBosluk] = useState(0);
-  useMarkOnClose(visible);
+  const closing = useClosingWindow(visible);
   const sheet = align === "bottom" || (align === "auto" && d.phone);
 
   // Mutlak tavan: pencere − güvenli alanlar − kenar boşluğu. Yüzde hesabı çentikli/yatay
@@ -122,55 +122,57 @@ export function ScrollableModalCard({
   };
 
   return (
-    <Modal visible={visible} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
-      <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
-        {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
-        <Pressable
-          style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: altBosluk }]}
-          onPress={onBackdropPress ? perdeBasildi : undefined}
-          testID={testID ? `${testID}-perde` : undefined}
-        >
-          {/* dokunma-hedefi: muaf (kart — hedef değil, perde dokunuşunu yutar) */}
+    <Modal visible={visible || closing} transparent animationType={!animate ? "none" : sheet ? "slide" : "fade"} onRequestClose={onRequestClose}>
+      <TapGuardLayer closing={closing}>
+        <KeyboardAvoidingView style={s.kav} behavior={KAV_BEHAVIOR_MODAL}>
+          {/* dokunma-hedefi: muaf (perde — hedef değil, dokunuş yutucu) */}
           <Pressable
-            onPressIn={() => {
-              kartBasisi.current = true;
-            }}
-            onPress={() => {
-              kartBasisi.current = false;
-            }}
-            style={[
-              s.card,
-              sheet ? s.sheet : null,
-              { maxWidth: maxWidth ?? d.layout.dialog, maxHeight, paddingBottom: sheet ? insets.bottom : 0 },
-              cardStyle,
-            ]}
-            testID={testID}
-            accessibilityLabel={accessibilityLabel}
+            style={[s.backdrop, sheet ? s.backdropSheet : s.backdropCenter, { paddingBottom: altBosluk }]}
+            onPress={onBackdropPress ? perdeBasildi : undefined}
+            testID={testID ? `${testID}-perde` : undefined}
           >
-            {title ? (
-              <View style={[s.header, s.titleRow]}>
-                {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
-                <Text style={s.title} accessibilityRole="header">{title}</Text>
-                {actions}
-                {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
-              </View>
-            ) : null}
-            {header ? <View style={s.header}>{header}</View> : null}
-            <ScrollView
-              // Gövde testID'si karttan türetilir: yapısal testler "footer gövdenin DIŞINDA" iddiasını
-              // bununla ölçer (within(getByTestId(`${testID}-govde`)).queryByText(...) === null).
-              testID={testID ? `${testID}-govde` : undefined}
-              style={s.body}
-              contentContainerStyle={[s.bodyContent, contentStyle]}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
+            {/* dokunma-hedefi: muaf (kart — hedef değil, perde dokunuşunu yutar) */}
+            <Pressable
+              onPressIn={() => {
+                kartBasisi.current = true;
+              }}
+              onPress={() => {
+                kartBasisi.current = false;
+              }}
+              style={[
+                s.card,
+                sheet ? s.sheet : null,
+                { maxWidth: maxWidth ?? d.layout.dialog, maxHeight, paddingBottom: sheet ? insets.bottom : 0 },
+                cardStyle,
+              ]}
+              testID={testID}
+              accessibilityLabel={accessibilityLabel}
             >
-              {children}
-            </ScrollView>
-            {footer ? <View style={s.footer}>{footer}</View> : null}
+              {title ? (
+                <View style={[s.header, s.titleRow]}>
+                  {icon ? tintIcon(icon, tone === "danger" ? colors.dangerText : colors.accent, s.titleIcon.width) : null}
+                  <Text style={s.title} accessibilityRole="header">{title}</Text>
+                  {actions}
+                  {onClose ? <CloseButton onPress={onClose} testID={closeTestID ?? (testID ? `${testID}-close` : undefined)} /> : null}
+                </View>
+              ) : null}
+              {header ? <View style={s.header}>{header}</View> : null}
+              <ScrollView
+                // Gövde testID'si karttan türetilir: yapısal testler "footer gövdenin DIŞINDA" iddiasını
+                // bununla ölçer (within(getByTestId(`${testID}-govde`)).queryByText(...) === null).
+                testID={testID ? `${testID}-govde` : undefined}
+                style={s.body}
+                contentContainerStyle={[s.bodyContent, contentStyle]}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+              {footer ? <View style={s.footer}>{footer}</View> : null}
+            </Pressable>
           </Pressable>
-        </Pressable>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </TapGuardLayer>
       <ModalToast />
       <ModalEmergencyStop onHeight={setAltBosluk} />
     </Modal>

@@ -17,10 +17,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CloseButton } from "@/components/ui/CloseButton";
 import { ModalEmergencyStop } from "@/components/ui/ModalEmergencyStop";
 import { ModalToast } from "@/components/ui/ModalToast";
+import { TapGuardLayer, useClosingWindow } from "@/components/ui/TapGuardLayer";
 import { tintIcon } from "@/components/ui/tintIcon";
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useMarkOnClose } from "@/hooks/useTapGuard";
 import type { Design } from "@/theme/design";
 import { colors, radius } from "@/theme/tokens";
 
@@ -60,7 +60,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   const s = useDesignStyles(createStyles);
   const [box, setBox] = useState<Box | null>(null);
   const [stopSpace, setStopSpace] = useState(0);
-  useMarkOnClose(visible);
+  const closing = useClosingWindow(visible);
   const sheet = d.phone;
 
   useEffect(() => {
@@ -96,31 +96,33 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   );
 
   return (
-    <Modal visible={visible} transparent animationType={sheet ? "slide" : "none"} onRequestClose={onClose}>
-      {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
-      <Pressable style={[s.backdrop, sheet && s.backdropSheet]} onPress={onClose} testID={testID ? `${testID}-perde` : undefined}>
-        {/* dokunma-hedefi: muaf (kart — satır aralığına dokunmak menüyü kapatmaz) */}
-        <Pressable
-          onPress={() => {}}
-          accessibilityRole="menu"
-          accessibilityLabel={title}
-          testID={testID}
-          style={[
-            s.card,
-            sheet
-              ? [s.sheet, { maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + stopSpace }]
-              : menuPlace(box, items.length, { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
-          ]}
-        >
-          {sheet ? (
-            <View style={s.header}>
-              <Text style={s.title} accessibilityRole="header">{title}</Text>
-              <CloseButton onPress={onClose} />
-            </View>
-          ) : null}
-          {list}
+    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "none"} onRequestClose={onClose}>
+      <TapGuardLayer closing={closing}>
+        {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
+        <Pressable style={[s.backdrop, sheet && s.backdropSheet]} onPress={onClose} testID={testID ? `${testID}-perde` : undefined}>
+          {/* dokunma-hedefi: muaf (kart — satır aralığına dokunmak menüyü kapatmaz) */}
+          <Pressable
+            onPress={() => {}}
+            accessibilityRole="menu"
+            accessibilityLabel={title}
+            testID={testID}
+            style={[
+              s.card,
+              sheet
+                ? [s.sheet, { maxHeight: Math.round(height * 0.85), paddingBottom: insets.bottom + stopSpace }]
+                : menuPlace(box, items.length, { width, height, top: insets.top, bottom: insets.bottom + stopSpace }, d),
+            ]}
+          >
+            {sheet ? (
+              <View style={s.header}>
+                <Text style={s.title} accessibilityRole="header">{title}</Text>
+                <CloseButton onPress={onClose} />
+              </View>
+            ) : null}
+            {list}
+          </Pressable>
         </Pressable>
-      </Pressable>
+      </TapGuardLayer>
       <ModalToast />
       <ModalEmergencyStop onHeight={setStopSpace} />
     </Modal>

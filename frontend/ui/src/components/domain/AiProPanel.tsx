@@ -55,6 +55,7 @@ import { isSubjectAlert, type PreparationCheck, PreparationChecks } from "@/comp
 import { useDesign, useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useSessionClock } from "@/hooks/useSessionClock";
+import { useHeldAfterPress } from "@/hooks/useTapGuard";
 import { clockText } from "@/utils/clockText";
 import { useLiveData } from "@/context/LiveDataContext";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -640,6 +641,7 @@ export function AiProPanel({
   const [hazirlikGecen, setHazirlikGecen] = useState(0);
   // SERT ONAY KAPISI (2026-08-06): bekleyen AI önerisi + onay/red işlemi sürüyor mu.
   const [proposal, setProposal] = useState<AiProposeResponse | null>(null);
+  const shownProposal = useHeldAfterPress(proposal); // onay penceresi basışla kapanınca çift basışın ikincisi panele düşmesin
   const [approvalBusy, setApprovalBusy] = useState(false);
   /** AP-B4 (tezgâh 13-11): onay penceresindeki istek hatası (yeniden hesapla / onay / başlat) — pencerenin İÇİNDE gösterilir. Genel hata
    *  balonu uygulama kökünde çizilir ve RN Modal'ın ARKASINDA kalıyordu (`dozSapmasi` görünmedi). */
@@ -2447,11 +2449,11 @@ export function AiProPanel({
           D2.E10 (İG-6.27): pencere ÖNERİ KİMLİĞİYLE anahtarlı → her yeni öneride TEMİZ açılır; önceki önerinin red formu
           ve gerekçesi yeni öneriye taşınmaz (tek dokunuş p2'yi p1'in gerekçesiyle reddediyordu). */}
       <AiSpecApprovalModal
-        key={proposal?.proposalId ?? "oneri-yok"}
+        key={shownProposal?.proposalId ?? "oneri-yok"}
         visible={!!proposal}
-        specs={proposal?.specs ?? null}
-        meta={proposal?.meta ?? null}
-        hedefGosterim={proposal?.hedefGosterim}
+        specs={shownProposal?.specs ?? null}
+        meta={shownProposal?.meta ?? null}
+        hedefGosterim={shownProposal?.hedefGosterim}
         personLine={sessionPersonLine(kullaniciKipi, sessionPerson)}
         organName={
           arastirmaKipi

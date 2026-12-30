@@ -1037,6 +1037,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/components/ui/TapGuardLayer.tsx": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-01-ortak-kabuk",
+   "sira": 1,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 çift basış — metin yok"
+  },
   "frontend/ui/src/components/ui/ScrollableModalCard.tsx": {
    "yuzey": "arayuz",
    "grup": "arayuz-01-ortak-kabuk",
@@ -8942,6 +8953,17 @@
    "birlesikIstisna": [],
    "not": ""
   },
+  "frontend/ui/src/hooks/useRetryOnReconnect.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #37 — metin yok"
+  },
   "frontend/ui/src/hooks/useTapGuard.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-09-yardimci",
@@ -9301,6 +9323,17 @@
    "muaf": [],
    "birlesikIstisna": [],
    "not": "INC-A-71 (1) açık form işareti (istem 136A G8.4) — metin yok"
+  },
+  "frontend/ui/src/tutorial/sections/historyMenu.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-09-yardimci",
+   "sira": 9,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": "2.4.5 #61 — metin yalnız t(ogreticiVeteriner.*)"
   },
   "frontend/ui/src/tutorial/sections/research.ts": {
    "yuzey": "arayuz",

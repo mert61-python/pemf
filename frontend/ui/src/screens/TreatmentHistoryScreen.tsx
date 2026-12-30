@@ -36,6 +36,7 @@ import { useDesignStyles } from "@/hooks/useDesign";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useRetryOnReconnect } from "@/hooks/useRetryOnReconnect";
 import { useSidePanel } from "@/hooks/useSidePanel";
+import { useHeldAfterPress } from "@/hooks/useTapGuard";
 import { useUnpaired } from "@/hooks/useUnpaired";
 import { CSV_MAX, PDF_MAX } from "@/screens/treatmentHistoryLimits";
 import { apiGet, apiPost, platformAlert, platformConfirm } from "@/services/apiClient";
@@ -143,6 +144,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   /** Geniş ekranda sağda özeti duran seans. */
   const [acikSeans, setAcikSeans] = useState<number | null>(null);
   const [noteSession, setNoteSession] = useState<any>(null);
+  const noteShown = useHeldAfterPress(noteSession);
   const closeNote = useCallback(() => setNoteSession(null), []);
   const [menuAcik, setMenuAcik] = useState(false);
   const disaAktarDugmesi = useRef<View>(null);
@@ -251,9 +253,9 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
   }, [page, patientId, searchPage, wanted]);
   const fetchHistory = () => load(true, false);
   const unpaired = useUnpaired(fetchHistory);
+  useRetryOnReconnect(loadError, fetchHistory);
 
   // Açılışta ve aranan değişince. Arama silinince / hasta süzgeci kalkınca liste baştan kurulur (arada eksik günler kalmasın).
-  useRetryOnReconnect(loadError, fetchHistory);
   const opened = useRef(false);
   useEffect(() => {
     void load(!searchPage || !opened.current, opened.current);
@@ -712,7 +714,7 @@ export function TreatmentHistoryScreen({ sections }: { sections?: ReactNode }) {
         bildir={showToast}
         onPdf={seansPdf}
       />
-      {noteSession ? <SessionNoteDialog key={noteSession.id} session={noteSession} identity={myEmail} onClose={closeNote} onSaved={fetchHistory} /> : null}
+      {noteShown ? <SessionNoteDialog key={noteShown.id} visible={!!noteSession} session={noteShown} identity={myEmail} onClose={closeNote} onSaved={fetchHistory} /> : null}
     </Page>
   );
 }
