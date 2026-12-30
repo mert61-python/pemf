@@ -226,7 +226,7 @@
    "aciklama": "AI Pro paneli, hedef / model seçimi, onay / değerlendirme",
    "durum": "tamam",
    "metin": 231,
-   "dosyaSayisi": 19
+   "dosyaSayisi": 20
   },
   {
    "ad": "arayuz-06c-ai-etiket",
@@ -4774,7 +4774,7 @@
      ]
     },
     {
-     "metin": "{{n_patients}} hasta",
+     "metin": "{{n_patients}} örnek",
      "gerekce": "AI geçmişi kaydına giden özet — veri",
      "turler": [
       "cagri"
@@ -23206,6 +23206,17 @@
    "not": ""
   },
   "frontend/ui/src/components/domain/aipro/lastRun.ts": {
+   "yuzey": "arayuz",
+   "grup": "arayuz-06b-ai-bilesen",
+   "sira": 6,
+   "durum": "tamam",
+   "metin": 0,
+   "kritik": false,
+   "muaf": [],
+   "birlesikIstisna": [],
+   "not": ""
+  },
+  "frontend/ui/src/components/domain/aipro/preparationIdentity.ts": {
    "yuzey": "arayuz",
    "grup": "arayuz-06b-ai-bilesen",
    "sira": 6,
