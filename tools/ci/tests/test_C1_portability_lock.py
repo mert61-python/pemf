@@ -42,7 +42,7 @@ def sahte_kok(tmp_path: Path) -> Path:
     """Gerçek dosyaların kopyası (kilitler + kaynaklar + sürüm + CI sözleşmesi) — mutantlar bunun üstünde."""
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
               "tools/python/requirements-build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
-              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_contract.json",
+              "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt", "tools/ci/ci_contract.json",
               "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (tmp_path / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, tmp_path / g)
@@ -175,8 +175,13 @@ def test_K1_parmak_izsiz_bagimlilik_HATA(kh, sahte_kok):
             "numpy==1.26.4\nyeni-paket==1.0",
             "yeni-paket==1.0 myenv kilidinde var",
         ),
-        ("requirements-test.txt", "pytest==", "pytest-yok-paket==1.0\npytest==", "hiçbir hash'li kilitte yok"),
-        ("requirements.txt", "numpy==1.26.4", "numpy==1.26.3", "numpy==1.26.3 ↔ lock"),
+        (
+            "tools/python/pins/requirements-test.txt",
+            "pytest==",
+            "pytest-yok-paket==1.0\npytest==",
+            "hiçbir hash'li kilitte yok",
+        ),
+        ("tools/python/pins/requirements.txt", "numpy==1.26.4", "numpy==1.26.3", "numpy==1.26.3 ↔ lock"),
         ("tools/python/python-version.json", '"python": "3.11.9"', '"python": "3.11.8"', "urun_python"),
         ("tools/python/python-version.json", '"sha256": "009d6bf7', '"sha256": "X09d6bf7', "gomulu_zip.sha256"),
         (
@@ -276,11 +281,11 @@ def _kurulu() -> dict:
 
 def _uretim_kok(tmp_path: Path) -> Path:
     k = tmp_path / "depo"
-    (k / "tools" / "python").mkdir(parents=True)
+    (k / "tools" / "python" / "pins").mkdir(parents=True)
     (k / "tools" / "build").mkdir(parents=True)
     (k / "tools" / "build" / "myenv-requirements.txt").write_text("# kilit\nA==1.0  # not\n", encoding="utf-8")
-    (k / "requirements-test.txt").write_text("pytest==9.0\na==1.0\n", encoding="utf-8")
-    (k / "requirements-dev.txt").write_text("pre-commit>=4\nmypy>=1\n", encoding="utf-8")
+    (k / "tools/python/pins/requirements-test.txt").write_text("pytest==9.0\na==1.0\n", encoding="utf-8")
+    (k / "tools/python/pins/requirements-dev.txt").write_text("pre-commit>=4\nmypy>=1\n", encoding="utf-8")
     return k
 
 

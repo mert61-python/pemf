@@ -2,7 +2,7 @@
 """A-46 YEREL İKİZİ — "sqlcipher" nedenli ATLAMA pytest koşusunu KIRMIZI bitirir (2-A inceleme · sahip isteği 2026-10-07).
 
 CI'da `tools/ci/ci_sqlcipher_skip_gate.py` junit dosyasından sayar ve işi düşürür (D2.07). Yerelde o betik koşmuyordu:
-sqlcipher3'süz bir ortamda (yalnız `requirements-test.txt` kurulmuş bir makine) şifreleme / göç / karantina / kurtarma
+sqlcipher3'süz bir ortamda (yalnız `tools/python/pins/requirements-test.txt` kurulmuş bir makine) şifreleme / göç / karantina / kurtarma
 kapılarının 66'sı ATLANIP 13'ü hiç TOPLANMADAN koşu YEŞİL bitiyordu (ölçüldü — CI-Windows eşdeğeri, 2-A incelemesi). Artık
 aynı ölçüt (atlama nedeninde harf duyarsız "sqlcipher") HER pytest koşusunda uygulanır: test ya da modül toplama atlaması →
 çıkış 1 + adlarıyla liste. Testler zaten düştüyse çıkış kodu değişmez; atlama yoksa kapı hiçbir şey yapmaz.
@@ -73,7 +73,7 @@ class _Kapi:
                 f"KIRMIZI (A-46): {len(self.atlanan)} test/modul 'sqlcipher' nedeniyle ATLANDI — kosu BASARISIZ sayildi."
             )
             tr.line(
-                "sqlcipher3 kurun: pip install -r requirements-test.txt (sqlcipher3==0.6.2). Sifreleme / goc / karantina /"
+                "sqlcipher3 kurun: pip install -r tools/python/pins/requirements-test.txt (sqlcipher3==0.6.2). Sifreleme / goc / karantina /"
             )
             tr.line("kurtarma kapilari sessizce atlanamaz (sahip karari A-46).")
         for ad, neden in self.atlanan[:40]:

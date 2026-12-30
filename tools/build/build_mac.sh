@@ -52,7 +52,7 @@ command -v brew >/dev/null || die "Homebrew yok. Kur: https://brew.sh"
 BREW_PREFIX="$(brew --prefix)"
 PY311="$BREW_PREFIX/opt/python@3.11/bin/python3.11"
 [[ -x "$PY311" ]] || die "python@3.11 yok. Kur: brew install python@3.11
-  (Sürüm KİLİTLİ: requirements.txt CPython 3.11 venv'ine göre pinlenmiş; 3.12+ ile torch 2.1.2 wheel'i yok.)"
+  (Sürüm KİLİTLİ: tools/python/pins/requirements.txt CPython 3.11 venv'ine göre pinlenmiş; 3.12+ ile torch 2.1.2 wheel'i yok.)"
 
 # sqlcipher3 0.6.2 macOS arm64 için PREBUILT wheel yayımlıyor (SQLCipher gömülü) —
 # bu makinede doğrulandı: derleme gerekmiyor, şifreleme gerçek. brew sqlcipher yalnız
@@ -79,8 +79,8 @@ python -m pip install --upgrade pip wheel >/dev/null
 
 # --- 2) Bağımlılıklar ---------------------------------------------------------
 if [[ "$SKIP_DEPS" == "0" ]]; then
-  say "2/7  Bağımlılıklar (requirements.txt → macOS uyarlaması)"
-  # requirements.txt DEĞİŞTİRİLMEZ. macOS için iki uyarlama gerekiyor:
+  say "2/7  Bağımlılıklar (tools/python/pins/requirements.txt → macOS uyarlaması)"
+  # tools/python/pins/requirements.txt DEĞİŞTİRİLMEZ. macOS için iki uyarlama gerekiyor:
   #   1. torch==2.1.2+cpu / torchvision==0.16.2+cpu → "+cpu" yerel-sürüm etiketli
   #      wheel'ler yalnız Linux/Windows için üretilir; macOS arm64 wheel'i PyPI'de
   #      düz "2.1.2" adıyla durur (zaten CPU-only, macOS'ta CUDA yok).
@@ -89,7 +89,7 @@ if [[ "$SKIP_DEPS" == "0" ]]; then
   sed -e 's/^torch==2\.1\.2+cpu/torch==2.1.2/' \
       -e 's/^torchvision==0\.16\.2+cpu/torchvision==0.16.2/' \
       -e 's|^--extra-index-url https://download.pytorch.org/whl/cpu|# (macOS: torch PyPI’den, CPU-only)|' \
-      requirements.txt > "$REQ_MAC"
+      tools/python/pins/requirements.txt > "$REQ_MAC"
 
   # sqlcipher3 için kaynaktan-derleme yedeği: brew sqlcipher keg-only olduğundan
   # başlık/kütüphane yolları elle verilmeli. Prebuilt wheel gelirse bunlar kullanılmaz.

@@ -16,7 +16,7 @@ Launcher / güncelleme-sunucusunun tükettiği **manifest + runtime paketi**. Bu
 | `PEMF_Vet_Mobil.apk` · `PEMFVetClient-Setup*.exe` | Yayın makinesinde üretilen APK / kurucu (sürümsüz + sürümlü ad) — git'te YOK |
 | `stlink/` · `stm32prog/` | Kart yazılımı yakıcısının derleme girdisi (`tools/build/stlink_pack.py` / `stm32prog_pack.py hazirla`) — git'e GİRMEZ |
 
-## Yayın (özet — tam akış [`../../BUILD.md`](../../BUILD.md) §6)
+## Yayın (özet — tam akış [`../../docs/BUILD.md`](../../docs/BUILD.md) §6)
 ```powershell
 # PAKETLER surum-basina etikete (⚠️ v1.8.0 DEGIL — 2. tur denetimi [3.4]: 1.9.16'dan beri
 # manifest URL'leri surum-basina etikete yazilir; v1.8.0'a yuklenen paket 404 uretir).
@@ -31,4 +31,4 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber manif
 - `manifest.json`'ı paketlerden (`base-app.zip` / `base-deps.zip` / profil zip'leri) **sonra** yükle (sha eşleşsin).
 
 ---
-İlgili: [BUILD.md §6 (yayın)](../../BUILD.md) · [make_base_zip](../../tools/build/README.md) · [tools/release/make_manifest](../../tools/README.md) · [launcher/](../../launcher/README.md)
+İlgili: [docs/BUILD.md §6 (yayın)](../../docs/BUILD.md) · [make_base_zip](../../tools/build/README.md) · [tools/release/make_manifest](../../tools/README.md) · [launcher/](../../launcher/README.md)

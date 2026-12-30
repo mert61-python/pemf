@@ -161,6 +161,6 @@ def test_KRITIK_SOF2_LGPL_yazili_kaynak_teklifi_NOTICE_ta_ve_FIRMA_kunyesiyle_AY
     )
     teklif = u._kaynak_teklifi()
     assert "en az üç yıl" in teklif and "gönderim maliyeti" in teklif and f["eposta"] in teklif
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert teklif in metin and u._lgpl_bolumu() in metin and u._yakici_bolumu() in metin, "NOTICE üreteçten farklı"
     assert "içinde statik zlib 1.3.1.1" in metin and "SEGGER'in\nyazılı iznine bağlıdır" in metin

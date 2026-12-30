@@ -22,8 +22,8 @@ GitHub Actions iş akışları + bağımlılık güncelleme. Her workflow kendi 
 - ⚠️ **Workflow'lar YALNIZ kök `.github/` altından okunur** (tek-depo, 2026-08-18): alt dizine
   (`frontend/ui/.github/` gibi) konan yapılandırmayı GitHub sessizce YOK SAYAR.
   `tools/ci/tests/test_ci_workflow_gate.py` bunu kilitler.
-- macOS/imzalama sırları GitHub **Secrets**'tadır — geliştirme makinesindeki `apple-mac-cert/` yerel kopyaları (gitignore'lu, git'te izlenmez) CI kullanmaz.
+- macOS/imzalama sırları GitHub **Secrets**'tadır — depo klasöründe yerel kopya tutulmaz (`apple-mac-cert/` yine de gitignore'lu).
 - Windows launcher **yerel** derlenip elle yayınlanır (self-update); `launcher.yml` yalnız Windows (Y320). Yayın betikleri (`publish_release.ps1`, `layered_release_prep.ps1`) Y30'dan sonra **uç commit'in CI'ı yeşil değilse DURUR** (`tools/release/release_ci_gate.ps1` → `tools/ci/ci_state.py`, CT2 a). Her `uses:` tam SHA (yorumda sürüm, CT2 e).
 
 ---
-İlgili: [testler](../tools/testkit/README.md) · [launcher/](../launcher/README.md) · [BUILD.md](../BUILD.md)
+İlgili: [testler](../tools/testkit/README.md) · [launcher/](../launcher/README.md) · [docs/BUILD.md](../docs/BUILD.md)

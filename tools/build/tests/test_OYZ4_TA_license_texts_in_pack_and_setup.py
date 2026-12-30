@@ -2,7 +2,7 @@
 """OYZ4 · TA (i) (sahip 19-11 "TA için kalanları yayından önce yapalım") — LİSANS DAĞITIMI: atıf envanteri + kopyleft tam metinleri
 kurulu uygulamanın YANINDA.
 
-Önce: `THIRD_PARTY_LICENSES.md` + `licenses/` (GPL-3.0, LGPL-2.1, LGPL-3.0) YALNIZ depodaydı; uygulama paketi (runtime, `base-app.zip`) ve
+Önce: `docs/licenses/THIRD_PARTY_LICENSES.md` + `licenses/` (GPL-3.0, LGPL-2.1, LGPL-3.0) YALNIZ depodaydı; uygulama paketi (runtime, `base-app.zip`) ve
 başlatıcı kurucusu (NSIS) bunları taşımıyordu. LGPL bileşenleri (pi-heif içindeki libheif / libde265 DLL'leri, soxr, zeroconf) ikili
 olarak DAĞITILIYOR → lisans metni ikiliyle birlikte verilmeli. Ölçü ürünün kendi çıktısı: `make_base_zip` sahte dist ile GERÇEKTEN
 koşturulur ve üretilen `base-app.zip` okunur; kurucu tarafı Tauri'nin kurulum dizinine kopyaladığı `bundle.resources` haritasıdır
@@ -31,8 +31,8 @@ LISANSLAR = ("THIRD_PARTY_LICENSES.md", "licenses/GPL-3.0.txt", "licenses/LGPL-2
 
 
 def _kaynak(rel: str) -> str:
-    """Paket içi ad → depodaki yer (Y366-9: metinler `docs/licenses/`)."""
-    return "docs/" + rel if rel.startswith("licenses/") else rel
+    """Paket içi ad → depodaki yer (Y366-9 + Y802: envanter ve metinler `docs/licenses/`)."""
+    return "docs/licenses/" + rel.removeprefix("licenses/")
 
 
 def _sahte_dist(tmp: Path) -> Path:
@@ -121,10 +121,10 @@ def test_KRITIK_KARSIT_lisans_metni_YOKSA_paketleme_DURUR_ve_cikti_YAZILMAZ(tmp_
     ):
         (sahte_kok / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / rel, sahte_kok / rel)
-    shutil.copy2(KOK / "THIRD_PARTY_LICENSES.md", sahte_kok / "THIRD_PARTY_LICENSES.md")
     (sahte_kok / "docs/licenses").mkdir(parents=True)
-    for ad in ("GPL-3.0.txt", "LGPL-3.0.txt"):  # LGPL-2.1 (soxr, zeroconf) EKSİK
-        shutil.copy2(KOK / "docs/licenses" / ad, sahte_kok / "docs/licenses" / ad)
+    for rel in LISANSLAR:
+        if rel != "licenses/LGPL-2.1.txt":  # (soxr, zeroconf) EKSİK
+            shutil.copy2(KOK / _kaynak(rel), sahte_kok / _kaynak(rel))
     cikti = tmp_path / "cikti"
     r = _paketle(sahte_kok / "tools" / "build" / "make_base_zip.py", _sahte_dist(tmp_path), cikti)
     assert r.returncode != 0, "lisans metni eksikken paketleme GEÇTİ"

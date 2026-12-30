@@ -389,7 +389,7 @@ def _build_makinesi_mi() -> bool:
 
     Kapının sorusu "spec bu paketi toplayabilecek mi" — bu sorunun anlamı yalnız paketi
     toplayacak makinede vardır. PyInstaller'ın varlığı bunun dar ve doğrulanmış işaretidir:
-    `requirements-test.txt` onu KURMAZ (ölçüldü), dolayısıyla CI bu daldan geçmez; build
+    `tools/python/pins/requirements-test.txt` onu KURMAZ (ölçüldü), dolayısıyla CI bu daldan geçmez; build
     makinesinde ise zorunlu olarak kuruludur.
 
     ⚠️ Ortamı "CI mi" diye sormaktan KASITLI olarak kaçınılıyor: `CI` bayrağı, kapıyı kapatmanın

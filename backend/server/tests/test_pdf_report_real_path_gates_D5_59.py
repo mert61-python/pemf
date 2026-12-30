@@ -26,7 +26,7 @@ y1 / y2 / y4 — iki seanslı aparat, bobin tablosunda ikiz mT sütunu): `test_m
 MUTASYON: (a) başlığı `"Yoğunluk (mT)"` literali / başka anahtar yapmak; (b) `Paragraph(_esc(patient_notes), …)` → `Paragraph(patient_notes, …)`
 ya da `_esc` yalnız `<img` kaçırır; (c) `story.append(Image(...))` → `pass` / görsel yerine dosya adı metni; (d) başlıkta `_esc` yok /
 çift kaçış / etiket ayıklama → KIRMIZI.
-reportlab ÇALIŞMA-ZAMANI bağımlılığıdır (requirements.txt + requirements-test.txt) — atlama YOK: yoksa kapı düşer.
+reportlab ÇALIŞMA-ZAMANI bağımlılığıdır (tools/python/pins/requirements.txt + tools/python/pins/requirements-test.txt) — atlama YOK: yoksa kapı düşer.
 """
 
 from __future__ import annotations

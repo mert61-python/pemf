@@ -8,7 +8,7 @@ kaldırıldı; yakıcı yalnız PATH / `C:\\ST` / `C:\\Program Files\\STMicroele
 LİSANS (OF1 a, rapor `DENETIM\\OTO-FIRMWARE.md`): SLA0048 Rev4 ikili yeniden dağıtıma izin verir — koşullar: telif bildirimi + koşullar +
 feragat dağıtımla birlikte (`doc/` → `tools/stm32prog/doc/`), ST adı tanıtımda kullanılmaz, yalnız ST mikrodenetleyicisiyle kullanılır,
 açık kaynak koşullarına SOKULMAZ → ST ikilileri DEPOYA (git) KONMAZ: paketleme anında depo DIŞI kaynaktan (`assets/release/stm32prog/`,
-`.gitignore`'da) alınır. Üçüncü taraf bileşenler `THIRD_PARTY_LICENSES.md` (üreteç `tools/release/license_inventory.py`).
+`.gitignore`'da) alınır. Üçüncü taraf bileşenler `docs/licenses/THIRD_PARTY_LICENSES.md` (üreteç `tools/release/license_inventory.py`).
 
 SABİT SÜRÜM: `tools/build/stm32prog_dosyalari.json` (sürüm + her dosyanın sha256 / boyutu). Kaynak listeyle BİREBİR değilse paket
 ÜRETİLMEZ (yarım ya da başka sürüm yakıcı sahaya gitmez). Liste pakete de girer (`tools/stm32prog/stm32prog_dosyalari.json`): ürün

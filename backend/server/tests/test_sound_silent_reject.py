@@ -28,8 +28,8 @@ from pemf_testkit import cross as capraz
 SR = 22050
 
 # ⚠️ Sessizlik kapısı ses ÇÖZMEYİ gerektirir (ffmpeg → 22050 Hz mono WAV → RMS). CI hafif
-# bağımlılık setiyle koşuyor (`requirements-test.txt`); `imageio-ffmpeg` yalnız
-# `requirements.txt`te. O modül yokken uç HİÇ çalışamaz (her ses isteği 500) — bu bir kapı
+# bağımlılık setiyle koşuyor (`tools/python/pins/requirements-test.txt`); `imageio-ffmpeg` yalnız
+# `tools/python/pins/requirements.txt`te. O modül yokken uç HİÇ çalışamaz (her ses isteği 500) — bu bir kapı
 # arızası değil, ortam eksikliğidir. Eşik/karar mantığı zaten `test_sound_quality_gate.py`
 # (18 test) ile ffmpeg'siz doğrulanıyor; burada kilitlenen şey HTTP davranışıdır.
 _FFMPEG_VAR = importlib.util.find_spec("imageio_ffmpeg") is not None

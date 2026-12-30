@@ -98,7 +98,7 @@ def _damga(d: Path) -> dict:
 
 
 def test_KRITIK_xdist_KURULU_TAM_kip_PARALEL_isci_min8_fiziksel_RAM5GB_ayni_test_sayisi_damga_AYNEN(depo):
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     _testler(depo, _ISCIDE)
     rc, cikti = _kos(depo)
     assert rc == 0, cikti[-1500:]
@@ -153,7 +153,7 @@ def test_KRITIK_kancali_kip_SERI_bekci_isciye_gecmez_damgaya_DOKUNMAZ(depo):
 
 
 def test_KRITIK_paralel_KIRMIZI_cikis_kodu_TASINIR_eski_damga_SILINIR_kirmizi_ADIYLA(depo):
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     _testler(depo, _KIRMIZI)
     y = _damga_yaz(depo)
     rc, cikti = _kos(depo)

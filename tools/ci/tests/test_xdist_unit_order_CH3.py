@@ -37,7 +37,7 @@ class _Dugum:
 
 
 def _zamanlayici(workqueue: OrderedDict):
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel Y30")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel Y30")
     z = xdist_group.zamanlayici(_Config(), None)
     dugum = _Dugum()
     z.workqueue = workqueue

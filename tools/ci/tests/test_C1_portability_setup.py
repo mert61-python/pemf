@@ -162,7 +162,7 @@ def test_kur_ps1_npm_BAG_korumasi_bag_denetimi_npm_cidan_ONCE():
 def test_kur_ps1_SadeceDogrula_yazmaz_ve_bagi_gosterir(tmp_path):
     depo = tmp_path / "kok" / "guii"
     for g in ("setup.ps1", "tools/python/lock_hash.py", "tools/python/python-version.json", "tools/ci/ci_contract.json",
-              "tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements-dev.txt", "requirements.txt",
+              "tools/build/myenv-requirements.txt", "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt",
               *[f"tools/python/requirements-{k}.txt" for k in ("lock", "test", "dev", "build")]):  # fmt: skip
         (depo / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, depo / g)

@@ -181,7 +181,7 @@ def test_KRITIK_BOS_parca_agir_hazirligi_ATLAR_toplama_atlamaz():
             "Python ortamı önbelleği (kilit özeti)",
             "${{ env.pythonLocation }}",
             "py-ortam-v1-${{ runner.os }}-${{ env.CI_IMAJ }}-3.11.9-${{ hashFiles('tools/build/myenv-requirements.txt', "
-            "'requirements-test.txt') }}",
+            "'tools/python/pins/requirements-test.txt') }}",
         ),
         (
             "node_modules önbelleği (kilit özeti)",

@@ -223,7 +223,7 @@ def gercek_kilitli_kok(tmp_path: Path) -> Path:
     k = tmp_path / "gk"
     for g in ("tools/python/requirements-lock.txt", "tools/python/requirements-test.txt", "tools/python/requirements-dev.txt",
               "tools/python/requirements-build.txt", "tools/python/python-version.json", "tools/build/myenv-requirements.txt",
-              "requirements-test.txt", "requirements-dev.txt", "requirements.txt", "tools/ci/ci_contract.json",
+              "tools/python/pins/requirements-test.txt", "tools/python/pins/requirements-dev.txt", "tools/python/pins/requirements.txt", "tools/ci/ci_contract.json",
               "frontend/ui/package-lock.json", "frontend/web/package-lock.json", "frontend/dema-simulator/package-lock.json", "launcher/Cargo.lock"):  # fmt: skip
         (k / g).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(KOK / g, k / g)
@@ -262,10 +262,7 @@ def test_uret_uctan_uca_ve_tamam_paket_ustune_yazilmaz(cp, gercek_kilitli_kok, t
     assert pj["kilitsha8"] == sha8 and pj["pypi_disi"] == [] and pj["yalniz_kaynak_paket"] == ["grad-cam"]
     assert pj["icerik"] == {"python": {"x.zip": "ağ"}, "tekerlek": 1, "npm": ["frontend/ui"], "cargo": "3 crate"}
     assert set(pj["kilitler"]) == {
-        "requirements-lock.txt",
-        "requirements-test.txt",
-        "requirements-dev.txt",
-        "requirements-build.txt",
+        *(f"requirements-{g}.txt" for g in ("lock", "test", "dev", "build")),
         "npm-ui",
         "npm-web",
         "npm-dema",

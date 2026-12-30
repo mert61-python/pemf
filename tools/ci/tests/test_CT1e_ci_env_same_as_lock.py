@@ -7,7 +7,7 @@ sürümü değiştiremez.
 ürünün sevk ettiğinden farklı sürümlerle koşuyordu (CI-STANDART #2 "ürün ortamında test"). Düzeltme: kilit KISIT (`-c`) olarak verilir.
 
 Kapı: (a) backend işindeki her `pip install` ya kilidin kendisi, ya sabit tek sürüm, ya pip yükseltmesi, ya da `-c <kilit>` taşır ·
-(b) `requirements-test.txt` kilitle ORTAK paketlerde AYNI sürümü sabitler (ikinci adım kilidi değiştiremez) · (c) torch CPU dizini
+(b) `tools/python/pins/requirements-test.txt` kilitle ORTAK paketlerde AYNI sürümü sabitler (ikinci adım kilidi değiştiremez) · (c) torch CPU dizini
 (CUDA tekerleği CI'da gereksiz, kilit `+cpu`) · (d) pip / npm / model paketi önbellekleri dosya özetiyle anahtarlı."""
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def _kurulum_satirlari(is_: str) -> list[str]:
 def _kilitli_mi(satir: str) -> bool:
     return (
         "-r tools/build/myenv-requirements.txt" in satir
-        or "-r requirements-test.txt" in satir
+        or "-r tools/python/pins/requirements-test.txt" in satir
         or "-c tools/build/myenv-requirements.txt" in satir
         or re.search(r"pip install --upgrade pip\s*$", satir) is not None
         or re.search(r"pip install (--only-binary \S+ )?[A-Za-z0-9_.\-]+==[\w.+]+\s*$", satir) is not None
@@ -65,9 +65,9 @@ def test_KARSIT_kisitsiz_pre_commit_kurulumu_YAKALANIR():
 
 
 def test_KRITIK_test_gereksinimleri_kilitle_ORTAK_paketlerde_AYNI_surum():
-    kilit, test = _sabitler(KILIT), _sabitler(KOK / "requirements-test.txt")
+    kilit, test = _sabitler(KILIT), _sabitler(KOK / "tools/python/pins/requirements-test.txt")
     fark = {k: (v, kilit[k]) for k, v in test.items() if k in kilit and kilit[k] != v}
-    assert not fark, f"requirements-test.txt kilitteki sürümü DEĞİŞTİRİR (test ↔ kilit): {fark}"
+    assert not fark, f"tools/python/pins/requirements-test.txt kilitteki sürümü DEĞİŞTİRİR (test ↔ kilit): {fark}"
 
 
 def test_KRITIK_torch_CPU_tekerlegi_ve_onbellekler():

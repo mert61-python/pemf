@@ -274,14 +274,14 @@ def test_YAPISAL_celldetection_DORT_yuzeyde_pinli():
     """Karar 0.1 (frozen): requirements + myenv + spec + requirements-ai. Eksik yüzey
     = frozen'da sessiz ImportError → 503 (yanlış sınıf) ya da imajda eksik paket."""
     pin = "celldetection==0.4.9"
-    assert pin in (KOK / "requirements.txt").read_text(encoding="utf-8")
+    assert pin in (KOK / "tools/python/pins/requirements.txt").read_text(encoding="utf-8")
     assert pin in (KOK / "tools" / "build" / "myenv-requirements.txt").read_text(encoding="utf-8")
     assert pin in (KOK / "backend/ai/src/pemf_ai_service" / "requirements-ai.txt").read_text(encoding="utf-8")
     spec = (KOK / "tools" / "build" / "PEMF_Backend_onedir.spec").read_text(encoding="utf-8")
     assert "'celldetection'" in spec, "spec hiddenimports'ta celldetection yok"
     # çift-cv2 tuzağı üç requirements yüzeyinde de NOTLU olmalı (albumentations→headless)
     for dosya in (
-        "requirements.txt",
+        "tools/python/pins/requirements.txt",
         "tools/build/myenv-requirements.txt",
         "backend/ai/src/pemf_ai_service/requirements-ai.txt",
     ):

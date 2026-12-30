@@ -7,7 +7,7 @@ SAHİP KARARI A-46: "sqlcipher3 kurulamazsa CI KIRMIZI olur; şifreleme/kurtarma
   · Linux işinde kurulum `pip install sqlcipher3-binary || pip install sqlcipher3 || echo "... duz-metin
     yoluyla kosulacak"` idi → kurulum düşse de iş sürüyordu.
   · Windows işinde sqlcipher3 HİÇ kurulmuyordu ("wheel yok" varsayımı; ürün Windows'ta sqlcipher3==0.6.2
-    tekerleğiyle paketlenir — requirements.txt).
+    tekerleğiyle paketlenir — tools/python/pins/requirements.txt).
   · Şifreleme / göç / karantina kapılarının çoğu `importorskip("sqlcipher3")` / `skipif(... is None)` ile
     korunuyor → CI-Windows eşdeğerinde (sqlcipher3 içe aktarılamaz) bu kapılar ATLANIYOR ve iş YEŞİL bitiyordu.
     Örnek: karantina bütçesini 1 denemeye indiren mutant, dosyanın tamamı atlandığı için YEŞİLDİ.
@@ -177,14 +177,14 @@ def _sqlcipher3_pini(yol: Path) -> str | None:
 
 
 def test_KRITIK_sqlcipher3_test_ortaminda_ve_CI_isinde_URETIM_SURUMUYLE_kurulur():
-    """2-A inceleme (sahip isteği 2026-10-07): sqlcipher3 `requirements-test.txt`te YOKTU — yalnız o dosyayı kuran yerel
+    """2-A inceleme (sahip isteği 2026-10-07): sqlcipher3 `tools/python/pins/requirements-test.txt`te YOKTU — yalnız o dosyayı kuran yerel
     ortamda şifreleme/göç/karantina/kurtarma kapıları sessizce atlanıyordu; CI'ın Linux kurulumu da sürümsüzdü
     (`sqlcipher3-binary || sqlcipher3`) → ürünün SQLCipher sürümünden farklı bir kitaplıkla koşabiliyordu.
     MUTASYON: test gereksiniminden pini silmek · Linux kurulumunu sürümsüz/başka paketle yapmak → KIRMIZI."""
-    uretim = _sqlcipher3_pini(KOK / "requirements.txt")
-    assert uretim, "requirements.txt'te sqlcipher3 SABİT sürümü yok -> kapı KÖR"
-    assert _sqlcipher3_pini(KOK / "requirements-test.txt") == uretim, (
-        f"requirements-test.txt sqlcipher3'ü üretim sürümüyle ({uretim}) KURMUYOR -> yerel koşu kapıları sessizce atlar"
+    uretim = _sqlcipher3_pini(KOK / "tools/python/pins/requirements.txt")
+    assert uretim, "tools/python/pins/requirements.txt'te sqlcipher3 SABİT sürümü yok -> kapı KÖR"
+    assert _sqlcipher3_pini(KOK / "tools/python/pins/requirements-test.txt") == uretim, (
+        f"tools/python/pins/requirements-test.txt sqlcipher3'ü üretim sürümüyle ({uretim}) KURMUYOR -> yerel koşu kapıları sessizce atlar"
     )
     adimlar = _backend()["steps"]
     for isletim in _isletimler():

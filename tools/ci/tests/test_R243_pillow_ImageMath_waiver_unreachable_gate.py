@@ -29,7 +29,11 @@ from pemf_testkit import kok
 KOK = kok()
 BORC = KOK / "tools" / "ci" / "audit_debt.json"
 PAKET_YOL = KOK / "tools" / "ci" / "package_path_base.json"
-KILITLER = ("tools/build/myenv-requirements.txt", "requirements-test.txt", "requirements.txt")
+KILITLER = (
+    "tools/build/myenv-requirements.txt",
+    "tools/python/pins/requirements-test.txt",
+    "tools/python/pins/requirements.txt",
+)
 URUN_KOKLERI = (
     "backend/server/src/pemf_backend",
     "backend/ai/src/pemf_ai",

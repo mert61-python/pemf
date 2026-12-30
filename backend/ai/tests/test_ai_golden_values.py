@@ -3,7 +3,7 @@
 """AI ALTIN DEĞER TESTLERİ — "invalid results" sessizce olamaz (2026-08-09 denetimi, Tier 3).
 
 ARIZA: üretim ön-işleyicileri (StandardScaler / SimpleImputer / OneHotEncoder /
-ColumnTransformer) **sklearn 1.8.0** ile serileştirilmiş; `requirements.txt` runtime'ı
+ColumnTransformer) **sklearn 1.8.0** ile serileştirilmiş; `tools/python/pins/requirements.txt` runtime'ı
 **1.7.2** sabitliyor. sklearn her yüklemede
 
     "This might lead to breaking code or INVALID RESULTS"

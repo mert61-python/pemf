@@ -9,6 +9,8 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 | [`LAUNCHER_SPEC.md`](LAUNCHER_SPEC.md) | Launcher (PEMF Vet Client) sözleşmesi — Windows/macOS/Linux, tek kaynak, geriye-uyum | Launcher üzerinde çalışan |
 | [`RUNBOOK.md`](RUNBOOK.md) | Saha **operasyon / olay-müdahale** rehberi (klinik PC, `PemfBackend` NSSM servisi, hızlı komutlar) | Saha/destek |
 | [`VERIFICATION.md`](VERIFICATION.md) | Üretim **doğrulama checklist'i** (çalıştırılabilir adımlar; cihaz/panel gerektirenler işaretli) | Sürüm-öncesi doğrulama |
+| [`BUILD.md`](BUILD.md) | **Derleme ve yayın rehberi**: backend, katmanlı paket, başlatıcı, APK, kurucu | Derleyen / yayınlayan |
+| [`licenses/THIRD_PARTY_LICENSES.md`](licenses/THIRD_PARTY_LICENSES.md) | Üçüncü taraf bileşenlerin lisans envanteri (üretilir: `tools/release/license_inventory.py`); metinler aynı klasörde | Sahip/hukuk |
 | [`CLEAN-MACHINE.md`](CLEAN-MACHINE.md) | **Temiz makinede sıfırdan** — kur-kullan (Yol A) ve build/yayın (Yol B, sır geri-yükleme) akışlarını ayrık anlatır | Yeni makine / build |
 | [`TOKEN-SYSTEM.md`](TOKEN-SYSTEM.md) | **Jeton (token) ücretlendirme** sistemi — sahip kararı; ⚠️ `PEMF_TIER_ENFORCED` varsayılan **KAPALI** (bugün üretimde koşmuyor) | Ürün/ücretlendirme |
 | [`AGPL-DECISION.md`](AGPL-DECISION.md) | Ultralytics **AGPL-3.0** durum tespiti + karar notu (**AÇIK**; `tools/build/tests/test_license_surface.py` yüzey kapısı) | Sahip/hukuk |
@@ -59,8 +61,8 @@ PEMF Vet projesinin teknik dokümanları. (Kod alt-sistemleri için ilgili klas�
 ## Nereden başlamalı
 1. **Kod tabanını tanı:** [`../README.md`](../README.md) dizin haritası → alt-klasör README'leri.
 2. **Nasıl çalışıyor:** [`ARCHITECTURE.md`](ARCHITECTURE.md).
-3. **Nasıl derlenir/yayınlanır:** [`../BUILD.md`](../BUILD.md).
+3. **Nasıl derlenir/yayınlanır:** [`BUILD.md`](BUILD.md).
 4. **Sahada nasıl işletilir:** [`RUNBOOK.md`](RUNBOOK.md).
 
 ---
-İlgili: [proje geneli](../README.md) · [build rehberi](../BUILD.md)
+İlgili: [proje geneli](../README.md) · [build rehberi](BUILD.md)

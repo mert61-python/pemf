@@ -30,7 +30,7 @@
 # O gun cozum monolith'i VARSAYILAN yapmakti.
 # ⚠️ D4.32 (B-9.5 · B-11.4): 1.9.48'de (2026-09-11, sahip karari) tek-parca base.zip KALICI olarak YAYINLANMAZ oldu —
 # canli manifestte `runtimes` bos, v1 `base` yok. Varsayilan o karardan beri TERSTI: bayraksiz kosu 1,5 GB'lik base.zip
-# uretiyor, BUILD.md'yi harfiyen izleyen operator onu da yuklemeye yoneliyordu. Artik VARSAYILAN YALNIZ katmanlardir ve
+# uretiyor, docs/BUILD.md'yi harfiyen izleyen operator onu da yuklemeye yoneliyordu. Artik VARSAYILAN YALNIZ katmanlardir ve
 # PASS'ten sonra DISKTEKI bayat base.zip SILINIR (`gh release upload *.zip` jokeri onu gormesin). `--monolith` yalniz
 # bilincli inceleme icindir: o zaman base.zip katmanlarla AYNI kumeden uretilir ve `base.zip == app+deps` dogrulanir.
 # `--no-monolith` geriye uyum icin kabul edilir (artik varsayilan). Kapi: tools/build/tests/test_monolith_not_default_runtimes_empty_D432.py
@@ -111,7 +111,7 @@ ADD_SCRIPTS = [
 # envanter her bagimlilik / crate degisikliginde degisir — DEPS'te olsaydi her degisiklik kliniklere ~1,5 GB indirtirdi.
 # Baslatici kurucusu ayni dosyalari `launcher/app/tauri.conf.json::bundle.resources` ile kurulum dizinine koyar.
 # Kapi: tools/build/tests/test_OYZ4_TA_license_texts_in_pack_and_setup.py.
-# Adlar PAKET İÇİ yoldur; depodaki yer `_lisans_kaynagi` (Y366-9: metinler `docs/licenses/` altında, pakette `licenses/` KALIR).
+# Adlar PAKET İÇİ yoldur; depodaki yer `_lisans_kaynagi` (Y366-9 + Y802: hepsi `docs/licenses/` altında; pakette envanter EXE'nin yanında, metinler `licenses/` içinde KALIR).
 LISANS_DOSYALARI = ['THIRD_PARTY_LICENSES.md', 'licenses/GPL-3.0.txt', 'licenses/LGPL-2.1.txt', 'licenses/LGPL-3.0.txt']
 
 # ── APP KATMANI SINIRI ────────────────────────────────────────────────────────────────────────
@@ -201,7 +201,7 @@ for s in ADD_SCRIPTS:
 
 
 def _lisans_kaynagi(s):
-    return 'docs/' + s if s.startswith('licenses/') else s
+    return 'docs/licenses/' + s.removeprefix('licenses/')
 
 
 _lisans_eksik = [

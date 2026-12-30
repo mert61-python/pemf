@@ -5,7 +5,7 @@
 # Stil kuralları (E501/whitespace/annotation modernizasyonu) 28k satırlık olgun
 # kodda 2200+ ihlal → BİLİNÇLİ olarak enforce EDİLMEZ; aşağıda kademeli açma yolu var.
 # mypy = lenient (kademeli tipleme; kod büyük ölçüde untyped → CI'da ZORUNLU DEĞİL).
-# Kurulum:  pip install -r requirements-dev.txt  &&  pre-commit install
+# Kurulum:  pip install -r tools/python/pins/requirements-dev.txt  &&  pre-commit install
 # Çalıştır:  ruff check .   |   ruff format .   |   mypy backend/server/src/pemf_backend
 # ============================================================================
 

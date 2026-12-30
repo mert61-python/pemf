@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Author: mertaygn, cglrgrkn
-"""THIRD_PARTY_LICENSES.md URETECI — atif (NOTICE) envanterini yeniden uretir.
+"""docs/licenses/THIRD_PARTY_LICENSES.md URETECI — atif (NOTICE) envanterini yeniden uretir.
 
 KULLANIM:
     python tools/release/license_inventory.py            # dosyayi yeniden yaz
@@ -13,7 +13,7 @@ olmadan dorduncusu kacinilmazdi.
 
 ⚠️ IKI KAYNAK BIRLESTIRILIR — ve bu BILINCLI:
 
-  1. `requirements.txt` — SEVK EDILEN calisma-zamani bagimliliklari. Bu liste HER ZAMAN
+  1. `tools/python/pins/requirements.txt` — SEVK EDILEN calisma-zamani bagimliliklari. Bu liste HER ZAMAN
      okunabilir (temiz checkout, CI dahil) ve dagitilan seyin BEYANIDIR.
   2. `assets/release/base-deps.zip` icindeki `dist-info/METADATA` — gercek lisans
      METINLERI. Yalniz paket varsa okunur.
@@ -24,7 +24,7 @@ olmadan dorduncusu kacinilmazdi.
 GERCEKTEN sevk ediliyor. Yalniz pakete bakan bir envanter, atif yuzeyini OLDUGUNDAN
 KUCUK gosterir — ticari bir urunde bu, eksik atif demektir.
 
-⚠️ `requirements-dev.txt` DISARIDA: ruff/pytest/pre-commit sevk EDILMEZ, atif gerektirmez.
+⚠️ `tools/python/pins/requirements-dev.txt` DISARIDA: ruff/pytest/pre-commit sevk EDILMEZ, atif gerektirmez.
 """
 
 from __future__ import annotations
@@ -36,9 +36,9 @@ import zipfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-_REQ = KOK / "requirements.txt"
+_REQ = KOK / "tools/python/pins/requirements.txt"
 _PAKET = KOK / "assets" / "release" / "base-deps.zip"
-_HEDEF = KOK / "THIRD_PARTY_LICENSES.md"
+_HEDEF = KOK / "docs/licenses/THIRD_PARTY_LICENSES.md"
 
 _BASLIK_SONU = "## Dağıtılan pakette tespit edilen bileşenler"
 _NPM_BASLIGI = "### Arayüz, site, DEMA ve launcher (npm)"
@@ -96,14 +96,14 @@ _BILINEN_LISANSLAR = {
 }
 
 
-#: `requirements.txt`te listeli ama URUNLE SEVK EDILMEYEN araclar. Atif gerektirmezler:
+#: `tools/python/pins/requirements.txt`te listeli ama URUNLE SEVK EDILMEYEN araclar. Atif gerektirmezler:
 #: kullanicinin eline gecen pakette bulunmazlar (olculdu — base-deps.zip'te METADATA'lari yok).
 #: ⚠️ Buraya bir sey eklemek "bu paket dagitilmiyor" beyanidir; olcmeden eklemeyin.
 _SEVK_EDILMEYEN = {"pyinstaller", "pytest"}
 
 
 def _req_paketleri() -> list[str]:
-    """`requirements.txt`teki SEVK EDILEN paket adlari (yorum/secenek satirlari haric)."""
+    """`tools/python/pins/requirements.txt`teki SEVK EDILEN paket adlari (yorum/secenek satirlari haric)."""
     adlar = []
     for satir in _REQ.read_text(encoding="utf-8").splitlines():
         s = satir.strip()
@@ -717,7 +717,7 @@ def main() -> int:
     yeni_govde = (
         f"{_BASLIK_SONU}\n\n"
         "Aşağıdaki liste **üretilmiştir** (`tools/release/license_inventory.py`); elle\n"
-        "düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı\n"
+        "düzenlemeyin. Kaynaklar: `tools/python/pins/requirements.txt` (sevk edilen çalışma-zamanı\n"
         "bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.\n\n"
         "⚠️ PyInstaller çoğu paketin metadata'sını ayıkladığı için sürüm/lisans alanları\n"
         "pakette bulunamayan satırlarda doğrulanmış sabit tablodan gelir.\n\n"
@@ -733,7 +733,9 @@ def main() -> int:
 
     if a.kontrol:
         if yeni.strip() != mevcut.strip():
-            print("[FARK] THIRD_PARTY_LICENSES.md guncel DEGIL -> `python tools/release/license_inventory.py`")
+            print(
+                "[FARK] docs/licenses/THIRD_PARTY_LICENSES.md guncel DEGIL -> `python tools/release/license_inventory.py`"
+            )
             return 1
         print("[OK] envanter guncel")
         return 0

@@ -242,7 +242,7 @@ def test_KRITIK_OF1b_NOTICE_yakici_bolumu_URETECLE_ayni_ve_HER_ikiliyi_atfeder()
     adıyla bölümde geçer (listeye yeni DLL girince atfı unutulmasın). Qt (LGPL-3.0) LGPL tablosunda TAM sürüm kaynağıyla."""
     import license_inventory as u
 
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
     bolum = u._yakici_bolumu()
     assert bolum in metin, "NOTICE yakıcı bölümü üreteçten farklı — `python tools/release/license_inventory.py`"
     ikililer = {Path(r).name for r in sp.liste_oku()["dosyalar"] if r.count("/") == 1 and r.startswith("bin/")}

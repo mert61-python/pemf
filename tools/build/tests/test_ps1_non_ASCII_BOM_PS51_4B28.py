@@ -3,7 +3,7 @@
 
 Windows PowerShell 5.1 BOM'suz dosyayı ANSI (bu makinede cp1254) okur. S-4B.1 yalnız `restore_assets.ps1`'i düzeltti; ölçüldü
 (`_inceleme/kayit/k2_ps51_ayristirma_sonda.txt`): 20 izlenen .ps1'den 2'si BOM'suz + ASCII dışı — `tools/build/build_installer.ps1`
-(BUILD.md: `.\\tools\\build\\build_installer.ps1`) sürüm bilgisi dizesinde 5.1 ayrıştırıcısı şirket adını `'Ä°BÄ°A Tekn…'` okuyor
+(docs/BUILD.md: `.\\tools\\build\\build_installer.ps1`) sürüm bilgisi dizesinde 5.1 ayrıştırıcısı şirket adını `'Ä°BÄ°A Tekn…'` okuyor
 (pwsh 7: `'İBİA Teknol…'`; `_inceleme/kayit/k2_ps51_sirket_adi_sonda.txt`) → EXE'nin CompanyName / LegalCopyright alanı bozuk.
 Ayrıştırma hatası VERMEDİĞİ için (0 hata) yalnız ParseFile'a bakan kapı bunu görmez — kural bayt düzeyinde.
 """

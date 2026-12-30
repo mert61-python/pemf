@@ -32,7 +32,7 @@ def _dislamalar(u: dict) -> dict[str, list | None]:
 def test_KRITIK_Y3_her_pip_ekosisteminde_torch_torchvision_onnx_TAMAMEN_disli():
     pipler = [u for u in GUNCELLEMELER if u["package-ecosystem"] == "pip"]
     # Y344-2 (CT2 f3): `/docker` Docker dağıtımıyla birlikte kalktı.
-    assert {u["directory"] for u in pipler} >= {"/", "/backend/ai/src/pemf_ai_service"}, [
+    assert {u["directory"] for u in pipler} >= {"/tools/python/pins", "/backend/ai/src/pemf_ai_service"}, [
         u["directory"] for u in pipler
     ]
     eksik = []
@@ -56,7 +56,7 @@ def test_KRITIK_PR_sinirlari_ACIK_ve_kucuk():
 
 
 def test_koordinasyon_dislamalari_KORUNUR():
-    kok = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "pip" and u["directory"] == "/")
+    kok = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "pip" and u["directory"] == "/tools/python/pins")
     ui = next(u for u in GUNCELLEMELER if u["package-ecosystem"] == "npm" and u["directory"] == "/frontend/ui")
     major = ["version-update:semver-major"]
     assert _dislamalar(kok).get("numpy") == major and _dislamalar(kok).get("ultralytics") == major

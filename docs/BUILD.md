@@ -35,7 +35,7 @@ Yayın varlıkları hâlâ **`pemf-update`** deposuna yüklenir (istemciye derle
 
 ---
 
-> **Akış mı arıyorsunuz (ne, hangi sırayla)?** → **[`docs/CLEAN-MACHINE.md`](docs/CLEAN-MACHINE.md)**
+> **Akış mı arıyorsunuz (ne, hangi sırayla)?** → **[`docs/CLEAN-MACHINE.md`](CLEAN-MACHINE.md)**
 > temiz makinede klinik-kurulum (Yol A) ve build/yayın (Yol B) adımlarını sıralı verir.
 > Bu dosya (BUILD.md) başvurudur: her adımın nedeni + tuzakları.
 
@@ -63,7 +63,7 @@ Bu embeddable-python klasörünü kopyala, sonra **guii kökünden**:
 ```
 
 - **Kurar:** Node.js (LTS), Git, GitHub CLI, JDK 17, Inno Setup 6, Rust (+`cargo-tauri`), MSVC C++ Build Tools, Android `cmdline-tools` + **NDK `27.1.12297006`** + **CMake `3.22.1`**.
-- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python311.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_dependency_pins_same_as_installed.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/lock_check.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
+- **Kurmaz:** Python — **embedded** klasörde self-contained (kök `python.exe` + `python311.zip` + tüm build-deps **pinli**). ⚠️ myenv + sistem Python **KALDIRILDI** (2026-08-01 konsolidasyon); build artık embedded'ı kullanır, sistem Python GEREKMEZ. Kilit dosya: `tools\build\myenv-requirements.txt`. Deps eksik/bozuksa geri-kur: `.\python.exe -m pip install --no-deps -r guii\tools\build\myenv-requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (zeroconf dahil: 0.149.16'nın cp310 win_amd64 tekerleği VAR — 2026-10-22 YH D2'de `--no-deps --only-binary :all:` ile kuruldu; eski "tekerlek yok, 0.148 kalır" notu geçersizdi ve sahaya CVE düzeltmesiz mDNS yığını gidiyordu). Kilit, `tools/python/pins/requirements.txt` ve kurulu sürümün aynılığını `tools/build/tests/test_YH_D2_dependency_pins_same_as_installed.py` korur. Kilit sevk edilen paketin TAMAMINI kapsar (D3.41 — 10-25'e dek 12 sevk dağıtımı eksikti): `tools/ci/lock_check.py` derleme betiğinde PyInstaller'dan önce `--ortam`, sonra `--sevk` koşar, fark → DUR. `opencv-contrib-python` 4.9.0.80 bayat ikiz meta veridir: kilitte gerekçeli istisna (kilitten KURULMAZ — cv2'yi 4.9'a düşürür; `pip uninstall` YAPMA — paylaşılan cv2\ dosyalarını siler).
 - **Taşınmaz:** `gh`/Vercel **oturumu** makineye özeldir → her makinede bir kez `gh auth login` (bootstrap sonunda hatırlatır).
 - **Gerekir:** yönetici PowerShell (MSVC + winget için) + internet (crates.io / npm / Android CDN indirmeleri).
 
@@ -373,7 +373,7 @@ Kurulu uygulamada denemek için çıktıyı **mirror**'la (robocopy /MIR):
 #    (atlama anahtari YOK). Sonra manifest'i URET (surum-basina etiketle): sha DEGISMEYEN paketlerin URL'si korunur ve
 #    "URL KORUNDU" satiriyla bildirilir → onlar YENIDEN YUKLENMEZ (eski etiketlerinde durur).
 #    ⚠️ `-ManifestArgs:` iki noktali yazilir (deger `--` ile basliyor). make_manifest'i DOGRUDAN cagirmak Y30'u ATLAR.
-#    Y312: pytest-xdist kuruluysa (requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
+#    Y312: pytest-xdist kuruluysa (tools/python/pins/requirements-test.txt) tam suit PARALEL kosar: -n min(8, fiziksel cekirdek, RAM GB / 5) --dist loadgroup
 #    (seri ~1 sa 47 dk → paralel ~20 dk). xdist yoksa SERI + uyari (yayin durmaz). Elle seri: prerelease_suite.ps1 -Isci 0.
 pwsh -File tools\release\layered_release_prep.ps1 -ManifestArgs:"--dir,assets/release,--version,<sürüm>,--tag,client-app-v<sürüm>,--repo,mert61-python/pemf-update"
 # 1) ONCE paketler → client-app-v<sürüm> ETIKETI  (siradan surumde YALNIZ base-app.zip degisir)
@@ -483,15 +483,14 @@ gh release upload client-app-v1.8.0 -R mert61-python/pemf-update --clobber asset
 guii\
 ├─ VERSION                     # app/backend sürümü — versions.json tarafından yazılır (değer için oraya bak)
 ├─ versions.json               # ⭐ TÜM sürümlerin TEK KAYNAĞI
-├─ keys/                      # 🔑 Android imzalama anahtarı YEDEĞİ (gitignore'lu — bkz. keys/README.md)
-├─ BUILD.md                    # bu dosya
+├─ docs\BUILD.md               # bu dosya
 ├─ setup.ps1 · test.ps1          # geliştirici ortamını kurar · bütün testleri koşar
 ├─ pyproject.toml              # Python yapılandırması (test kökleri, import yolları, lint, tip, kapsam)
 ├─ backend\server\src\         # sunucu paketi pemf_backend (EXE'nin kaynağı)
 ├─ backend\ai\src\             # yapay zekâ paketi pemf_ai (pakette .pyd)
 ├─ backend\server\scripts\     # ürün betikleri (servis kurulumu / hotspot / kaldırma; pakette scripts\)
 ├─ tools\release\              # manifest, yayın, tam süit (Y30), çevrimdışı paket
-├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (setup.ps1 okur)
+├─ tools\python\               # gömülü Python sürümü + kilitli paket listeleri (setup.ps1 okur); pins\ = elle yazılan sürüm listeleri
 ├─ tools\build\
 │  ├─ build_backend_exe.ps1    # (1) frozen backend → PEMF_BUILD
 │  ├─ check_headless_imports.py# guard (Qt sızıntısı)
@@ -511,7 +510,7 @@ guii\
 └─ assets\models\ai_models\   # AI ağırlıkları (~3,9 GB; git'te yalnız küçükler)
 ```
 
-Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/FOLDER-LAYOUT-PLAN.md`](docs/FOLDER-LAYOUT-PLAN.md).
+Deponun tamamı ve kaynak yolu ↔ paket yolu tablosu: [`docs/FOLDER-LAYOUT-PLAN.md`](FOLDER-LAYOUT-PLAN.md).
 
 ---
 
@@ -530,7 +529,7 @@ kopyalayıp kaynağı doğrudan okumayı engeller; **tersine mühendisliği ENGE
 ### Kurulum (bir kez)
 ```powershell
 copy tools\build\_static_password.example.py tools\build\_static_password.py
-# içine SOURCE_PASSWORD = "..." yazın  (.gitignore'lu; keys/ ile birlikte YEDEKLEYİN)
+# içine SOURCE_PASSWORD = "..." yazın  (.gitignore'lu; öteki sırlarla birlikte elle YEDEKLEYİN)
 ```
 ⚠️ Parola kaybolursa şifrelenmiş build'ler açılamaz.
 

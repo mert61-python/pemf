@@ -1,5 +1,5 @@
 # Bağımlılık CVE taraması + otomatik güncelleme PR'ları (audit B-9.3).
-# GitHub Dependabot: requirements*.txt (pip) + workflow action'ları haftalık taranır;
+# GitHub Dependabot: tools/python/pins/requirements*.txt (pip; hash'li kilitler `tools/python/` altında, Dependabot onlara dokunmaz) + workflow action'ları haftalık taranır;
 # açık/eski bağımlılıklar için otomatik PR açılır (maintainer test edip birleştirir).
 # NOT: torch / torchvision / onnx Y3 gereği TAMAMEN dışlı (her pip ekosisteminde); ultralytics / numpy yalnız major'da.
 # PR SINIRLARI (YH D6, 2026-10-22 — sahip kararı 2026-10-13: dışlama + PR sınırları YAYIN PUSH'UNDAN önce dosyada): Dependabot bu depoda
@@ -11,7 +11,7 @@
 version: 2
 updates:
   - package-ecosystem: "pip"
-    directory: "/"
+    directory: "/tools/python/pins"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
@@ -35,7 +35,7 @@ updates:
       - dependency-name: "numpy"   # KRİTİK: torch 2.1.2 numpy<2 ister
         update-types: ["version-update:semver-major"]
 
-  # ── DENETİM 2026-08-04 (P3): kapsam YALNIZ pip:"/" + github-actions idi. ──────────────
+  # ── DENETİM 2026-08-04 (P3): kapsam YALNIZ kök pip + github-actions idi. ──────────────
   # Kapsam dışı kalanlar tam da güvenlik-kritik olanlardı: Rust launcher (bütünlük kökü —
   # zip açma, TLS indirme, backend spawn; 300+ crate), iki npm projesi (biri ÖDEME sitesi) ve
   # iki ek requirements dosyası. security.yml de tabloyu kapatmıyor (yalnız pip-audit,

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""YH D3 — THIRD_PARTY_LICENSES.md npm bölümü TAM (her kilit dosyasının bütün çalışma-zamanı girdileri) ve kopyleft içermez.
+"""YH D3 — docs/licenses/THIRD_PARTY_LICENSES.md npm bölümü TAM (her kilit dosyasının bütün çalışma-zamanı girdileri) ve kopyleft içermez.
 
 ÖLÇÜLEN (YH, 2026-10-22): npm envanteri yalnız çok dillilik kütüphanelerini (5 satır) listeliyordu; react, expo, react-native, vite …
 dahil arayüzün 626, sitenin 92, DEMA'nın 206 çalışma-zamanı girdisi atıfsızdı (S-I18N kaydı: "react, expo … HİÇ YOK"). Üretici artık
@@ -23,7 +23,7 @@ import pytest
 from pemf_testkit import kok
 
 KOK = kok()
-NOTICE = KOK / "THIRD_PARTY_LICENSES.md"
+NOTICE = KOK / "docs/licenses/THIRD_PARTY_LICENSES.md"
 KILITLER = {
     "arayüz": KOK / "frontend" / "ui" / "package-lock.json",
     "site": KOK / "frontend" / "web" / "package-lock.json",
@@ -41,7 +41,7 @@ def _uretec():
 def _npm_bolumu_dosyada() -> str:
     metin = NOTICE.read_text(encoding="utf-8")
     m = re.search(r"^### [^\n]*\(npm\)[^\n]*$", metin, re.M)
-    assert m, "THIRD_PARTY_LICENSES.md'de npm bölümü YOK"
+    assert m, "docs/licenses/THIRD_PARTY_LICENSES.md'de npm bölümü YOK"
     bolum = metin[m.start() :]
     son = re.search(r"^### ", bolum[1:], re.M)  # TA T6: npm bölümünün ardından Rust + LGPL bölümleri gelir
     return (bolum[: son.start() + 1] if son else bolum).strip()
@@ -51,7 +51,7 @@ def test_KRITIK_npm_bolumu_URETECIN_ciktisiyla_BIREBIR():
     beklenen = _uretec()._npm_bolumu().strip()
     assert beklenen, "üretici npm bölümü üretmedi (kilit dosyaları okunamadı)"
     assert _npm_bolumu_dosyada() == beklenen, (
-        "THIRD_PARTY_LICENSES.md npm bölümü kilit dosyalarıyla güncel DEĞİL → `python tools/release/license_inventory.py` "
+        "docs/licenses/THIRD_PARTY_LICENSES.md npm bölümü kilit dosyalarıyla güncel DEĞİL → `python tools/release/license_inventory.py` "
         "(base-deps.zip gerekir; yalnız npm bölümü değişiyorsa üretici çıktısı birebir yapıştırılabilir)"
     )
 

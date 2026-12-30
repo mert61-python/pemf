@@ -7,7 +7,7 @@
   · `tools/release/make_manifest.py` klasörde `base.zip` görünce `runtimes.win-x64` + v1 `base`'i YAYINLANMAMIŞ bir URL'ye bağlıyor,
     önceki manifestte win-x64 tek-parçası varsa "bayat" diye yayını DURDURUYORDU;
   · README / BUILD / tools/build README / assets/release README / bootstrap.ps1 `base.zip`i güncel dağıtım birimi diye anlatıyordu
-    (BUILD.md'yi harfiyen izleyen operatör 1,5 GB üretir; assets/release README "ESKİ launcher'lar için DURUR, silme" diyordu).
+    (docs/BUILD.md'yi harfiyen izleyen operatör 1,5 GB üretir; assets/release README "ESKİ launcher'lar için DURUR, silme" diyordu).
 
 Kapı üç kollu: (1) bayraksız paketleme `base.zip` bırakmaz; (2) GERÇEK make_manifest canlı manifest kopyasıyla `runtimes == {}`
 ve `base` yok — klasörde `base.zip` dursa bile; (3) (2)'nin ürettiği manifestte `runtimes == {}` iken belgelerde `base.zip`i
@@ -38,7 +38,7 @@ CANLI_MANIFEST = KOK / "assets" / "release" / "manifest.json"
 #: Monoliti GÜNCEL ürün gibi anlatabilecek belgeler (plan D4.32 dosya listesi + 4B-2.3: istemcinin ne indirdiğini anlatan launcher README).
 BELGELER = (
     "README.md",
-    "BUILD.md",
+    "docs/BUILD.md",
     "tools/build/README.md",
     "assets/release/README.md",
     "tools/dev/bootstrap.ps1",

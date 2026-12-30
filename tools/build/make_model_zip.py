@@ -29,7 +29,7 @@ KAYNAK = KOK / "assets" / "models" / "ai_models"
 # ⚠️ DENETİM 2026-08-17 (`make_base_zip.py` ile AYNI gerekçe ve AYNI değişken adı): çıktı dizini
 # SABİTTİ, bu yüzden bu betiği test etmek GERÇEK yayın varlığını ezerdi — 318 MB'lık
 # `assets/release/home.zip`, manifest'te `client-app-v1.9.11` etiketine PİNLİ. Ezilen/sha'sı
-# değişen dosyada `make_manifest.py` URL'yi YENİ etikete taşır, ama BUILD.md yükleme listesinde
+# değişen dosyada `make_manifest.py` URL'yi YENİ etikete taşır, ama docs/BUILD.md yükleme listesinde
 # `home.zip` YOK → "Ev Sahibi" profilinde deterministik 404.
 # `PEMF_PKG_OUT` ile testler tmp'ye yazar, yayın dosyalarına HİÇ dokunmaz.
 # ⚠️ VARSAYILAN DAVRANIŞ DEĞİŞMEDİ: env yoksa bugünkü dizin (boş string de varsayılana düşer).

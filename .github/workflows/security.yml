@@ -56,7 +56,7 @@ jobs:
           set -uo pipefail
           rc=0; pip-audit -r tools/build/myenv-requirements.txt --no-deps --disable-pip --desc -f json -o "$RUNNER_TEMP/pip-sevk.json" || rc=$?
           [ "$rc" -le 1 ] || { echo "::error::pip-audit (sevk kilidi) çıkış $rc — denetim KÖR"; exit "$rc"; }
-          rc=0; pip-audit -r requirements-test.txt --no-deps --disable-pip --desc -f json -o "$RUNNER_TEMP/pip-test.json" || rc=$?
+          rc=0; pip-audit -r tools/python/pins/requirements-test.txt --no-deps --disable-pip --desc -f json -o "$RUNNER_TEMP/pip-test.json" || rc=$?
           [ "$rc" -le 1 ] || { echo "::error::pip-audit (test bağımlılıkları) çıkış $rc — denetim KÖR"; exit "$rc"; }
           python tools/ci/ci_audit.py pip "$RUNNER_TEMP/pip-sevk.json" "$RUNNER_TEMP/pip-test.json"
 

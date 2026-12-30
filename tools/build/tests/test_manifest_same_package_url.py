@@ -7,7 +7,7 @@ DENETİM BULGUSU (2026-08-17). `tools/release/make_manifest.py` diskte bulduğu 
 
     entry = {"url": f"{base_url}/{name}", "sha256": sha256(path), ...}
 
-Ama BUILD.md bölüm 6'nın yükleme listesi yalnız `base-app.zip` / `base-deps.zip` / `manifest.json`
+Ama docs/BUILD.md bölüm 6'nın yükleme listesi yalnız `base-app.zip` / `base-deps.zip` / `manifest.json`
 içeriyor. `assets/release/home.zip` diskte duruyor (318 390 934 B) ve yayındakiyle **birebir
 aynı** (sha `1e528202…` = manifest değeri). Dolayısıyla sıradan bir app yayınında
 `--tag client-app-v1.9.16` verildiğinde:
@@ -26,7 +26,7 @@ yerelde olmadığı için taşınır ve URL'leri korunur → üç profilden **ta
 ⚠️ Bugüne dek kaza olmamasının sebebi bir koruma DEĞİL: `git log -p pemf-app-packages/manifest.json`
 home URL'sinin hiçbir commit'te değişmediğini gösteriyor; v1.9.11→v1.9.15 etiket bumplarının hepsi
 `home.zip` diskte dururken yapıldı, yani betik o klasöre karşı hiç koşmadı (manifest fiilen elle
-düzenleniyor). Betiği BUILD.md'nin dediği gibi koşturmak yeterli.
+düzenleniyor). Betiği docs/BUILD.md'nin dediği gibi koşturmak yeterli.
 
 DOĞRU DAVRANIŞ: paket içeriği (sha) önceki manifest'tekiyle AYNIYSA URL KORUNUR — asset o eski
 etikette zaten yayında ve bayt-bayt aynıdır. sha DEĞİŞTİYSE URL yeni etikete taşınır (yeni içerik

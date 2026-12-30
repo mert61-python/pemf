@@ -3,7 +3,7 @@
 
 NEDEN VAR: Aynı mekanizma 8 günde ÜÇ kez kırmızı e-posta seli üretti (27 başarısız koşunun
 loglarından tek tek doğrulandı, 2026-08-18):
-  • `backend/server/src/pemf_backend/backend_service.py:21` modül düzeyinde `import uvicorn` → paket `requirements-test.txt`te
+  • `backend/server/src/pemf_backend/backend_service.py:21` modül düzeyinde `import uvicorn` → paket `tools/python/pins/requirements-test.txt`te
     yokken onu import eden ~20 test CI'da `ModuleNotFoundError` ile düştü (2026-08-10/12 arası
     15 koşu kırmızı; hattın İLK yeşili bu yüzden gecikti).
   • `backend/ai/src/pemf_ai_service/app.py:23` modül düzeyinde `import onnxruntime` → aynı sınıf, 2026-08-18'de
@@ -11,10 +11,10 @@ loglarından tek tek doğrulandı, 2026-08-18):
   • Her seferinde teşhis aynıydı, ama kapı olmadığı için tekrar tekrar REAKTİF yamalandı.
 
 Bu kapı mekanizmayı sınıf olarak kapatır: üretim koduna modül düzeyinde yeni bir üçüncü-parti
-import girdiğinde, paket ya `requirements-test.txt`te olacak ya da bilinçli "ağır AI" muafiyeti
+import girdiğinde, paket ya `tools/python/pins/requirements-test.txt`te olacak ya da bilinçli "ağır AI" muafiyeti
 alacak — yoksa 20 karışık kırmızı yerine, düzeltmeyi adıyla söyleyen TEK test kırmızı olur.
 
-⚠️ `AGIR_MUAF` bilinçli karardır (requirements-test.txt baş yorumu): torch/onnxruntime sınıfı
+⚠️ `AGIR_MUAF` bilinçli karardır (tools/python/pins/requirements-test.txt baş yorumu): torch/onnxruntime sınıfı
 paketler CI'ya kurulmaz (~2GB). O sınıf için kural farklı: o modülü import eden HER test dosyası
 `pytest.importorskip` ile korunmak ZORUNDA (ikinci test bunu kilitler).
 """
@@ -56,7 +56,7 @@ _URETIM = (
     "backend/ai/src/pemf_ai_service",
 )
 
-#: requirements-test.txt baş yorumundaki BİLİNÇLİ "ağır AI" muafiyeti (lazy yüklenirler).
+#: tools/python/pins/requirements-test.txt baş yorumundaki BİLİNÇLİ "ağır AI" muafiyeti (lazy yüklenirler).
 #: Buraya ekleme yapmak = "bu paket CI'da ASLA kurulmayacak" demek; o zaman ikinci test
 #: ilgili modülü import eden her test dosyasında importorskip arar.
 # XAI Faz 1-2 güncellemesi (2026-08-26): onnxruntime + scikit-learn artık requirements-test'te
@@ -64,7 +64,7 @@ _URETIM = (
 # dersleri) → "CI'da kurulmaz" muafiyetinden ÇIKARILDILAR. torch sınıfı hâlâ dışarıda.
 AGIR_MUAF = {"torch", "ultralytics", "librosa", "numba", "xgboost"}
 
-#: import adı → requirements-test.txt'teki dağıtım adı (farklı olanlar).
+#: import adı → tools/python/pins/requirements-test.txt'teki dağıtım adı (farklı olanlar).
 _AD_ESLEME = {
     "cv2": {"opencv-python-headless", "opencv-python"},
     "PIL": {"pillow"},
@@ -77,7 +77,9 @@ def _ci_kurulan_dosyalar() -> list[str]:
     yml = (KOK / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
     bas = yml.index("  backend-parca:\n")  # CH2 (istem 99): parça işi (testler) + birleştirme işi (kapılar)
     dosyalar = re.findall(r"pip install[^\n]*?-r\s+(\S+)", yml[bas : yml.index("\n  sir-taramasi:", bas)])
-    assert "requirements-test.txt" in dosyalar, f"CI backend işi requirements-test.txt kurmuyor: {dosyalar}"
+    assert "tools/python/pins/requirements-test.txt" in dosyalar, (
+        f"CI backend işi tools/python/pins/requirements-test.txt kurmuyor: {dosyalar}"
+    )
     return dosyalar
 
 
@@ -178,10 +180,10 @@ def _karsilanmayanlar(bildirilen: set[str]) -> dict[str, list[str]]:
 def test_KRITIK_modul_duzeyi_importlar_CI_da_kurulabilir():
     sorunlu = _karsilanmayanlar(_bildirilenler())
     assert not sorunlu, (
-        f"Üretim kodunda modül düzeyinde import edilen ama requirements-test.txt'te OLMAYAN "
+        f"Üretim kodunda modül düzeyinde import edilen ama tools/python/pins/requirements-test.txt'te OLMAYAN "
         f"paket(ler) var: {sorunlu}. Bu, o modülü import eden TÜM testleri CI'da "
         f"`ModuleNotFoundError` ile düşürür (uvicorn bunu 15 koşuda yaptı). Ya paketi "
-        f"requirements-test.txt'e sabitleyin (sürüm shipped requirements.txt ile birebir) "
+        f"tools/python/pins/requirements-test.txt'e sabitleyin (sürüm shipped tools/python/pins/requirements.txt ile birebir) "
         f"ya da bilinçli ağır-AI kararıysa AGIR_MUAF'a ekleyip import'u fonksiyon içine "
         f"taşıyın / testleri importorskip ile koruyun."
     )
@@ -234,7 +236,9 @@ def test_KRITIK_agir_muaf_modulleri_import_eden_testler_KORUMALI():
 def test_KARSIT_KANIT_kapi_bos_gecmiyor():
     """Sınıflandırıcının gerçekten ölçtüğünü kanıtla — boş kümelerle 'geçti' demesin."""
     bildirilen = _bildirilenler()
-    assert "uvicorn" in bildirilen, "uvicorn requirements-test.txt'ten düşmüş — 15 koşuluk sel geri gelir"
+    assert "uvicorn" in bildirilen, (
+        "uvicorn tools/python/pins/requirements-test.txt'ten düşmüş — 15 koşuluk sel geri gelir"
+    )
     assert "imageio-ffmpeg" in bildirilen, (
         "imageio-ffmpeg düşmüş — hasta-görünür sessizlik kapısı (3 test) CI'da yine atlanır"
     )

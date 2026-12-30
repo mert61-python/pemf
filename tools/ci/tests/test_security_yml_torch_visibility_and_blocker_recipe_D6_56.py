@@ -38,9 +38,9 @@ def test_bloklayici_tarifi_HER_pip_audit_satirindaki_or_true_yu_anar():
 
 def test_torch_CVE_lerinin_bu_adimda_GORUNMEDIGINI_soyler():
     yorum, _ = _yorum_ve_komut()
-    req = (YML.parents[2] / "requirements.txt").read_text(encoding="utf-8")
+    req = (YML.parents[2] / "tools/python/pins/requirements.txt").read_text(encoding="utf-8")
     if "+cpu" in req:
         assert "ATLAR" in yorum and "GÖRÜNMEZ" in yorum, (
-            "requirements.txt torch'u +cpu yerel sürümüyle pinliyor (PyPI'da yok → pip-audit atlar) ama yorum torch "
+            "tools/python/pins/requirements.txt torch'u +cpu yerel sürümüyle pinliyor (PyPI'da yok → pip-audit atlar) ama yorum torch "
             "CVE'lerinin bu adımda görünmediğini söylemiyor (D6.56)"
         )

@@ -93,7 +93,7 @@ IZIN: dict[str, tuple[int | None, str]] = {
     ),
     'frontend/web/tests/test_site_appearance_WS1.py': (
         1,
-        "PAKET: fontTools requirements-test.txt'te bildirili DEĞİL (yalnız derleme kilidinde, matplotlib üzerinden) — CI'ın hafif ortamında yok; yayın makinesindeki süit koşar",
+        "PAKET: fontTools tools/python/pins/requirements-test.txt'te bildirili DEĞİL (yalnız derleme kilidinde, matplotlib üzerinden) — CI'ın hafif ortamında yok; yayın makinesindeki süit koşar",
     ),
     'tools/build/tests/test_D3_41_recovery_lock_same_as_ship_tree.py': (
         1,

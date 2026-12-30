@@ -123,7 +123,7 @@ Write-OK "Surum senkronize edildi: $AppVersion"
 Write-Step "Python Ortami Kontrolu"
 
 # 2026-08-01 konsolidasyonu myenv'i ve sistem Python'unu KALDIRDI; build artik klasordeki
-# EMBEDDED yorumlayiciyi kullanir (bkz. BUILD.md + tools\build\build_backend_exe.ps1). Bu script
+# EMBEDDED yorumlayiciyi kullanir (bkz. docs/BUILD.md + tools\build\build_backend_exe.ps1). Bu script
 # guncellenmemisti: yalnizca silinmis myenv yollarina bakip son care olarak PATH'teki "python"u
 # SECIYOR ve onu DOGRULAMADAN kabul ediyordu. Windows'ta PATH'teki "python" cogu kez Microsoft
 # Store ALIAS STUB'idir; `--version` calistirilinca surum yerine "Python was not found..."

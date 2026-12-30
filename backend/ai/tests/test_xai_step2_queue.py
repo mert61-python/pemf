@@ -618,7 +618,7 @@ def test_YAPISAL_ai_service_kuyruk_XAI_paritesi():
 def test_KRITIK_D557_ai_service_kuyruk_explain_YANITA_girer(monkeypatch, yol, fn, alan):
     """D5.57 (B-10.170): GERÇEK :8100 ucu (süreç içi TestClient, port YOK) + sahte model; explain=true → yanıtta XAI işlevinin
     çıktısı AYNEN; açıklama patlarsa `xai_error` + analiz yine 200 (açıklama ikincil). onnxruntime ÇALIŞMA-ZAMANI bağımlılığıdır
-    (requirements.txt + requirements-test.txt; `pemf_ai_service.app` modül düzeyinde içe aktarır) — atlama YOK.
+    (tools/python/pins/requirements.txt + tools/python/pins/requirements-test.txt; `pemf_ai_service.app` modül düzeyinde içe aktarır) — atlama YOK.
     MUTASYON: `yanit["xai"] = …` → `pass`; CT çağrısı yerine boş sözlük; retikülosit yanıt ataması yoruma → KIRMIZI."""
     import io
 

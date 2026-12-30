@@ -56,7 +56,7 @@ GENIS = [
         r"^tools/testkit/",  # C7: ortak eklenti (yalıtım, fikstürler), test yardımcıları / aparatlar, testlerin paylaştığı parçalar
         rf"^{_KOKLER}/(?!test_)[^/]+\.py$",  # test kökünde test OLMAYAN kod (conftest, yardımcı)
         r"^pyproject\.toml$",
-        r"^requirements[^/]*\.txt$",
+        r"^tools/python/pins/[^/]+\.txt$",
         r"^tools/build/myenv-requirements\.txt$",
         r"^\.github/workflows/tests\.yml$",
         r"^tools/ci/(ci_[^/]+|diff_cov|cov_baseline_gate|firmware_cov)\.py$",

@@ -279,7 +279,7 @@ if (Test-Path $embPy) {
         if ($LASTEXITCODE -eq 0) { $pcOk = $true }
     }
     if (-not $pcOk) {
-        Warn "pre-commit kurulamadi -> elle: $embPy -m pip install -r requirements-dev.txt"
+        Warn "pre-commit kurulamadi -> elle: $embPy -m pip install -r tools/python/pins/requirements-dev.txt"
     } elseif (-not (Test-Path (Join-Path $GuiRoot ".git"))) {
         Warn "Bu klasor bir git deposu degil -> pre-commit hook'u kurulamadi."
     } else {
@@ -372,7 +372,7 @@ Write-Host "   2) Yayin oturumu (makineye ozel, tasinmaz):" -ForegroundColor Whi
 Write-Host "        gh auth login          # GitHub Releases icin" -ForegroundColor DarkGray
 Write-Host "        npx vercel login       # (web deploy yapacaksan)" -ForegroundColor DarkGray
 Write-Host "   3) Python + paketler + npm + modeller: .\setup.ps1   (internetsiz: -Kaynak <cevrimdisi paket> -Cevrimdisi) · testler: .\test.ps1" -ForegroundColor White
-Write-Host "   4) Build'ler (guii kokunden — detay: BUILD.md):" -ForegroundColor White
+Write-Host "   4) Build'ler (guii kokunden — detay: docs/BUILD.md):" -ForegroundColor White
 Write-Host "        .\tools\build\build_backend_exe.ps1          # backend frozen EXE" -ForegroundColor DarkGray
 Write-Host "        python .\tools\build\make_base_zip.py    # base-app.zip + base-deps.zip" -ForegroundColor DarkGray
 Write-Host "        .\tools\build\build_installer.ps1        # offline installer" -ForegroundColor DarkGray

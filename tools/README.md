@@ -9,7 +9,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `release/` | yayın hazırlığı, manifest, tam süit, çevrimdışı paket |
 | `dev/` | geliştirici / tezgâh araçları, simülatör, e2e |
 | [`i18n/`](i18n/RULES.md) | çok dillilik kayıtları ve üreticileri |
-| [`python/`](../BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `setup.ps1`) |
+| [`python/`](../docs/BUILD.md) | gömülü Python kilitleri ve sürüm kaydı (kurulum `setup.ps1`) |
 | [`testkit/`](testkit/README.md) | testlerin ortak aygıtı `pemf_testkit` — pytest eklentisi (yalıtım), aparatlar, paylaşılan parçalar; ürüne girmez |
 
 ## Ürüne giren iki araç
@@ -30,7 +30,7 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 | `model_seal.py` | **AI model bütünlüğü** — SHA256 manifesti üret / dağıtılan kopyayı doğrula. Ağırlıklar tek kaynakta durur (`assets/models/ai_models`) ama sahaya **kopyalanarak** gider (`%LOCALAPPDATA%\PEMF Vet Client\ai_models`) |
 | `board_consistency_gate.py` | yayın ön denetimi — `firmware-uyum` kuralı ↔ manifest `firmware.stm32` tutarlılığı (Y322) |
 | `release_notes.py` | kullanıcıya görünen sürüm notları — iki dil, tek kaynak `docs/release_notes.json` |
-| `license_inventory.py` | `THIRD_PARTY_LICENSES.md` üreteci — atıf (NOTICE) envanterini yeniden üretir; `--kontrol` yalnız FARKI bildirir (çıkış 1) |
+| `license_inventory.py` | `docs/licenses/THIRD_PARTY_LICENSES.md` üreteci — atıf (NOTICE) envanterini yeniden üretir; `--kontrol` yalnız FARKI bildirir (çıkış 1) |
 
 ## `ci/` — CI · kapılar
 | Script | Görev |
@@ -111,4 +111,4 @@ Tek araç ağacı (C5, 2026-12-26: eski kök `scripts/`, `build_tools/`, `i18n/`
 - Backend'in STM portu `PEMF_STM_PORT` ile seçilir: verilmezse sabit COM10, `auto` ST-Link oto-algılama, `socket://127.0.0.1:5100` simülatör (`backend/server/src/pemf_backend/device/stm32_transport.py` → `serial_for_url`). `stm32_simulator.py --set-port` yalnız bu bilgiyi yazar, ayar UYGULAMAZ. Reconnect/self-heal testi: memory [[pemf-reconnect-selfheal]].
 
 ---
-İlgili: [BUILD.md](../BUILD.md) · [testler](testkit/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [backend/server/src/pemf_backend/device/stm32_transport](../backend/server/src/pemf_backend/common/README.md)
+İlgili: [docs/BUILD.md](../docs/BUILD.md) · [testler](testkit/README.md) · [firmware/](../firmware/README.md) · [infra/deploy/](../infra/deploy/README.md) · [launcher/](../launcher/README.md) · [backend/server/src/pemf_backend/device/stm32_transport](../backend/server/src/pemf_backend/common/README.md)

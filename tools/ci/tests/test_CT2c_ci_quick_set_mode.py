@@ -64,7 +64,7 @@ def test_KRITIK_yayin_dali_gece_ve_istek_TAM(sahte_git, olay, dal, istek):
         "tools/ci/ci_skipped_ledger.json",
         "tools/ci/cov_baseline.json",
         "pyproject.toml",
-        "requirements-test.txt",
+        "tools/python/pins/requirements-test.txt",
         "tools/build/myenv-requirements.txt",
         ".github/workflows/tests.yml",
         "tools/ci/ci_quick_set.py",

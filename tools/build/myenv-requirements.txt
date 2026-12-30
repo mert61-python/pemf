@@ -167,7 +167,7 @@ seaborn==0.13.2
 sentry-sdk==2.24.1
 # Scratch CPN (KARAR 0.1, 2026-08-26): frozen'a bilinçli girer; torch 2.1.2+cpu uyumlu.
 # ⚠️ albumentations transitifi opencv-python-headless çeker → kurulum SONRASI headless
-# kaldır + opencv-python force-reinstall (grad-cam kuralıyla aynı — requirements.txt notu).
+# kaldır + opencv-python force-reinstall (grad-cam kuralıyla aynı — tools/python/pins/requirements.txt notu).
 # ⚠️ ÖLÇÜLDÜ (2026-08-26 kurulumu): pip celldetection kurarken numpy'yi 2.2.6'ya ve
 # protobuf'u 7.x'e YÜKSELTTİ → kurulum SONRASI ZORUNLU:
 #   pip install --force-reinstall --no-deps numpy==1.26.4 protobuf==5.29.6

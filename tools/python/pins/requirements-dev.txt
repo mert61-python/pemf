@@ -1,5 +1,5 @@
 # =============================================================================
-# PEMF Backend — GELİŞTİRME/CI araçları (audit B-2.1). runtime DEĞİL → requirements.txt'ten AYRI.
+# PEMF Backend — GELİŞTİRME/CI araçları (audit B-2.1). runtime DEĞİL → tools/python/pins/requirements.txt'ten AYRI.
 # Kurulum:  pip install -r requirements-dev.txt
 # İçerik: lint (Ruff), tip-denetimi (mypy), pre-commit. Test araçları CI'da ayrıca kurulur.
 # =============================================================================

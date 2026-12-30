@@ -125,11 +125,15 @@ def test_KRITIK_backend_isi_ZAMAN_ASIMI_tam_suite_yeter():
 
 
 def test_KRITIK_xdist_ve_execnet_SABIT_surumle_ve_CI_pytestten_ONCE_kurar():
-    req = (KOK / "requirements-test.txt").read_text(encoding="utf-8")
+    req = (KOK / "tools/python/pins/requirements-test.txt").read_text(encoding="utf-8")
     assert re.search(r"^pytest-xdist==\d", req, re.M), "pytest-xdist test bağımlılıklarında SABİT değil"
     assert re.search(r"^execnet==\d", req, re.M), "execnet (xdist süreç köprüsü) test bağımlılıklarında SABİT değil"
     adimlar = _backend()["steps"]
-    kur = [i for i, a in enumerate(adimlar) if "pip install -r requirements-test.txt" in str(a.get("run", ""))]
+    kur = [
+        i
+        for i, a in enumerate(adimlar)
+        if "pip install -r tools/python/pins/requirements-test.txt" in str(a.get("run", ""))
+    ]
     pyt = [i for i, a in enumerate(adimlar) if str(a.get("run", "")).startswith(_PARCA_TESTI)]
     assert kur and pyt, f"kurulum {kur} / pytest {pyt} adımı bulunamadı"
     assert max(kur) < min(pyt), "test bağımlılıkları (xdist) pytest adımından SONRA kuruluyor"
@@ -187,8 +191,10 @@ def _atlama_kapisi():
 
 
 def test_KRITIK_UCTAN_UCA_paralel_kapsam_BIRLESIR_ve_junit_atlama_kapisinca_OKUNUR(tmp_path, capsys):
-    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (requirements-test.txt) — paralel CI")
-    capraz.paket_yoksa_atla("pytest_cov", sebep="pytest-cov (requirements-test.txt) — CI kapsam adımı")
+    capraz.paket_yoksa_atla("xdist", sebep="pytest-xdist (tools/python/pins/requirements-test.txt) — paralel CI")
+    capraz.paket_yoksa_atla(
+        "pytest_cov", sebep="pytest-cov (tools/python/pins/requirements-test.txt) — CI kapsam adımı"
+    )
     d = tmp_path / "proje"
     d.mkdir()
     (d / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
@@ -237,7 +243,9 @@ def test_KRITIK_UCTAN_UCA_paralel_kapsam_BIRLESIR_ve_junit_atlama_kapisinca_OKUN
 def test_KRITIK_urun_dosyasini_YURUTEN_kapi_sonraki_testlerin_OLCUMUNU_KORLETMEZ(tmp_path):
     """C10 tam süitinde C8 kapısı `support_cli.py`yi adsız yürüttü → aynı işçideki KP3 testlerinin 14 satırı "koşmadı" sayıldı. Sıra bilerek ters:
     önce ürün dosyasını kendisi yürüten kapılar, sonra o dosyaları ölçen testler."""
-    capraz.paket_yoksa_atla("pytest_cov", sebep="pytest-cov (requirements-test.txt) — CI kapsam adımı")
+    capraz.paket_yoksa_atla(
+        "pytest_cov", sebep="pytest-cov (tools/python/pins/requirements-test.txt) — CI kapsam adımı"
+    )
     import coverage
 
     c8 = "tools/ci/tests/test_C8_backend_tree_one_spot.py::"

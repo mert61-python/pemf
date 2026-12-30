@@ -6,7 +6,7 @@ telif hakları ilgili sahiplerine aittir.
 `licenses/…` bağlantıları kurulu ürün düzenine göredir; depoda `docs/licenses/`.
 
 ⚠️ **Bu dosya atıf (NOTICE) yükümlülüğü içindir.** Kopyleft lisansların (AGPL/GPL) kaynak açma
-yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-DECISION.md`](docs/AGPL-DECISION.md).
+yükümlülüğünü KARŞILAMAZ — bkz. [`docs/AGPL-DECISION.md`](../AGPL-DECISION.md).
 
 ## Araştırma veri kümeleri (atıf)
 
@@ -38,7 +38,7 @@ hukuki görüş değildir.
 ## Dağıtılan pakette tespit edilen bileşenler
 
 Aşağıdaki liste **üretilmiştir** (`tools/release/license_inventory.py`); elle
-düzenlemeyin. Kaynaklar: `requirements.txt` (sevk edilen çalışma-zamanı
+düzenlemeyin. Kaynaklar: `tools/python/pins/requirements.txt` (sevk edilen çalışma-zamanı
 bağımlılıkları) + `assets/release/base-deps.zip` içindeki `dist-info/METADATA`.
 
 ⚠️ PyInstaller çoğu paketin metadata'sını ayıkladığı için sürüm/lisans alanları

@@ -2,7 +2,7 @@
 # Author: mertaygn, cglrgrkn
 """ATIF (NOTICE) ENVANTERI EKSIKSIZ — ve bu kapi CI'DA DA KOSAR (2026-09-16).
 
-OLCULEN ARIZA. `THIRD_PARTY_LICENSES.md` 2026-08-10'da donmustu: 50 sevk edilen
+OLCULEN ARIZA. `docs/licenses/THIRD_PARTY_LICENSES.md` 2026-08-10'da donmustu: 50 sevk edilen
 bagimliliktan **36'si** envanterde YOKTU — `shap`, `grad-cam`, `timm`, `captum`,
 `celldetection` gibi sonradan eklenenler bir yana, `numpy`, `fastapi`, `pillow`,
 `opencv-python` gibi TEMEL paketler de eksikti. Envanter yalniz 26 satirdi.
@@ -18,7 +18,7 @@ atlanacakti. Ayri dosyaya alindi; burada skip YOK.
 
 ⚠️ Bu ayni zamanda bir bulgu: mevcut KOPYLEFT kapilari da CI'da hic kosmuyor. Onlar
 paketten okumak ZORUNDA (lisans metinleri orada), ama bu envanter kapisinin kaynagi
-`requirements.txt` — her yerde okunur.
+`tools/python/pins/requirements.txt` — her yerde okunur.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def _envanter_adlari() -> set[str]:
     Eskiden kapı adı dosyanın TÜM METNİNDE alt-dize olarak arıyordu: `| torch |` satırı silinse de `torchvision` /
     `pytorch-lightning` satırları "torch" içerdiği için YEŞİLDİ (ölçüldü; `onnx` → `onnxruntime`, `matplotlib` → `cycler`
     satırının telif metni). Artık eşitlik ilk hücreyle."""
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     adlar = {_ad(m.group(1)) for m in re.finditer(r"(?m)^\|\s*`([^`]+)`\s*\|", metin)}
     assert len(adlar) >= 40, f"envanter tablosundan yalnız {len(adlar)} ad okundu — tablo biçimi değişmiş olabilir"
     return adlar
@@ -132,8 +132,8 @@ def _uretec_kos(monkeypatch, tmp_path, *argv: str) -> tuple[int, bytes, bytes]:
     """Üreteci yerinde (process içi) çalıştırır; hedef dosya tmp KOPYADIR, depo dosyasına DOKUNULMAZ."""
     from tools.release import license_inventory as uretec
 
-    hedef = tmp_path / "THIRD_PARTY_LICENSES.md"
-    hedef.write_bytes((KOK / "THIRD_PARTY_LICENSES.md").read_bytes())
+    hedef = tmp_path / "notice.md"
+    hedef.write_bytes((KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_bytes())
     once = hedef.read_bytes()
     monkeypatch.setattr(uretec, "_PAKET", tmp_path / "olmayan" / "base-deps.zip")
     monkeypatch.setattr(uretec, "_HEDEF", hedef)
@@ -148,7 +148,7 @@ def test_KRITIK_paket_YOKKEN_yazma_REDDEDILIR_dosya_DEGISMEZ(monkeypatch, tmp_pa
     rc, once, sonra = _uretec_kos(monkeypatch, tmp_path)
     cikti = capsys.readouterr().out
     assert rc != 0, f"paket yokken yazma kipi BASARI dondu (rc={rc}) — atif dosyasi kucultulur: {cikti[-300:]}"
-    assert sonra == once, "paket yokken THIRD_PARTY_LICENSES.md DEGISTIRILDI (atif satirlari silindi)"
+    assert sonra == once, "paket yokken docs/licenses/THIRD_PARTY_LICENSES.md DEGISTIRILDI (atif satirlari silindi)"
     assert "base-deps.zip" in cikti, f"hata mesaji nedeni soylemiyor: {cikti[-300:]}"
 
 
@@ -167,7 +167,7 @@ def test_KRITIK_NOTICE_i18n_npm_paketlerini_LISTELER():
     satirlar = npm_envanteri()
     adlar = {a for a, _, _ in satirlar}
     assert {"i18next", "react-i18next"} <= adlar, f"kilit dosyasında i18n paketleri okunamadı: {sorted(adlar)}"
-    metin = (KOK / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    metin = (KOK / "docs/licenses/THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     eksik = [(a, s, li) for a, s, li in satirlar if f"| `{a}` | {s} | {li} |" not in metin]
     assert not eksik, f"NOTICE'ta olmayan npm bileşenleri: {eksik} → `python tools/release/license_inventory.py`"
     assert all("doğrulanmadı" not in li for _, _, li in satirlar), f"lisansı kilitte boş npm paketi: {satirlar}"

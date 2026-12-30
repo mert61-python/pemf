@@ -55,7 +55,7 @@ KOK = kaynak_kokunu_bul(__file__)
 MUAF_ADLAR = (".env",)
 
 #: Y366-9: kurulu ürüne OLDUĞU GİBİ giren belgenin bağlantısı kurulum klasöründe çözülür (`licenses/`); depodaki karşılığı denetlenir.
-KURULUMDA_COZULEN = {"THIRD_PARTY_LICENSES.md": ("licenses/", "docs/licenses/")}
+KURULUMDA_COZULEN = {"docs/licenses/THIRD_PARTY_LICENSES.md": ("licenses/", "")}
 
 #: Dizin haritasında bilerek izlenmeyen (yalnız geliştirme makinesinde duran) dizinin işareti.
 YEREL_ISARETI = "**YEREL**"

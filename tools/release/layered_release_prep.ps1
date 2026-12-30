@@ -6,7 +6,7 @@
 # hatta süit hiç koşmadan manifest üretilip yüklenebiliyordu. Bu betik o kanalın betikli girişidir:
 #   (0) `prerelease_suite.ps1` (ZORUNLU kip) → geçmezse manifest YAZILMAZ, DURUR. Atlama anahtarı YOK.
 #   (1) `tools/release/make_manifest.py <ManifestArgs>` → manifest. Düşerse DURUR.
-# Yükleme (gh release …) bu betikte YOK — BUILD.md §6 sırasıyla ELLE (Ö.4-Y1: yayın durdurulmuştur; bugün koşturulmaz).
+# Yükleme (gh release …) bu betikte YOK — docs/BUILD.md §6 sırasıyla ELLE (Ö.4-Y1: yayın durdurulmuştur; bugün koşturulmaz).
 # Kapı: tools/build/tests/test_layered_release_runs_Y30_suite_first_4A_hand4.py
 #
 # KULLANIM (depo kökünden ya da herhangi bir yerden):
@@ -105,4 +105,4 @@ if ($kancaVar) {
 Write-Host "[KATMANLI-YAYIN] Y30 GECTI -> manifest uretiliyor: make_manifest.py $($ManifestArgs -join ' ')"
 & $Python (Join-Path $kok 'tools\release\make_manifest.py') @ManifestArgs
 if ($LASTEXITCODE -ne 0) { throw "make_manifest.py DUSTU (cikis=$LASTEXITCODE) - manifest YAZILMADI." }
-Write-Host "[KATMANLI-YAYIN] manifest yazildi. Yukleme (GitHub release) ELLE ve SIRAYLA: BUILD.md bolum 6."
+Write-Host "[KATMANLI-YAYIN] manifest yazildi. Yukleme (GitHub release) ELLE ve SIRAYLA: docs/BUILD.md bolum 6."

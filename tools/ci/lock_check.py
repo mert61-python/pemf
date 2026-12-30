@@ -9,11 +9,11 @@ pytorch-lightning …) — kilitten kurtarma o paketleri kurmaz, AI kâhin çık
 4.9.0.80` BAYAT İKİZ meta veridir (cv2\\ dosyaları opencv-python 4.11.0.86'nın): kilitten kurulursa cv2'yi 4.9'a düşürür.
 
 Kipler:
-  --ortam            bu yorumlayıcıdaki kurulu sürümler requirements.txt + kilit sabitleriyle aynı mı (derleme ÖNCESİ)
+  --ortam            bu yorumlayıcıdaki kurulu sürümler tools/python/pins/requirements.txt + kilit sabitleriyle aynı mı (derleme ÖNCESİ)
   --sevk <dizin>     PyInstaller onedir çıktısı (`…\\PEMF_Backend`): `_internal\\*.dist-info` kümesi kilitte ve aynı sürümde mi;
                      dist-info'suz paketler modül sürüm sabitinden: cv2 (`cv2\\version.py`), zeroconf (EXE'deki PYZ içinden
-                     `__version__`) — zeroconf requirements.txt pininin altındaysa KIRMIZI (5 mDNS CVE, LAN'a açık)
-  (her iki kipte)    statik: requirements.txt sabitlerinin HEPSİ kilitte ve aynı; onnx / torch pinleri SABİT (Y3 — yükseltme önerilmez)
+                     `__version__`) — zeroconf tools/python/pins/requirements.txt pininin altındaysa KIRMIZI (5 mDNS CVE, LAN'a açık)
+  (her iki kipte)    statik: tools/python/pins/requirements.txt sabitlerinin HEPSİ kilitte ve aynı; onnx / torch pinleri SABİT (Y3 — yükseltme önerilmez)
 Çıkış: 0 temiz · 1 fark (satır satır yazılır) · 2 kullanım.
 """
 
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-URETIM = KOK / "requirements.txt"
+URETIM = KOK / "tools/python/pins/requirements.txt"
 KILIT = KOK / "tools" / "build" / "myenv-requirements.txt"
 _SATIR = re.compile(r"^\s*([A-Za-z0-9_.\-]+)(\[[^\]]*\])?\s*==\s*([^\s;#]+)")
 
@@ -36,7 +36,7 @@ ISTISNA = {
     "opencv-contrib-python": "bayat ikiz meta veri (4.9.0.80) — cv2\\ dosyaları opencv-python 4.11.0.86'nın; kilitten KURULMAZ (cv2'yi "
     "4.9'a düşürür). `pip uninstall` YAPILMAZ: RECORD paylaşılan cv2\\ dosyalarını siler → `import cv2` kırılır. Temizlik [SAHİBE]",
 }
-# Y3 / Ö.4: AI çıktısını belirleyen pinler — kilitte ve requirements.txt'te TAM bu sürüm (yükseltme önerilmez, Dependabot dahil — A-42).
+# Y3 / Ö.4: AI çıktısını belirleyen pinler — kilitte ve tools/python/pins/requirements.txt'te TAM bu sürüm (yükseltme önerilmez, Dependabot dahil — A-42).
 SABIT = {"onnx": "1.15.0", "torch": "2.1.2+cpu", "torchvision": "0.16.2+cpu"}
 
 
@@ -64,14 +64,14 @@ def kucuk(a: str, b: str) -> bool:
 
 
 def statik(uretim: dict[str, str], kilit: dict[str, str]) -> list[str]:
-    hata = [f"requirements.txt `{k}=={v}` kilitte YOK" for k, v in uretim.items() if k not in kilit]
+    hata = [f"tools/python/pins/requirements.txt `{k}=={v}` kilitte YOK" for k, v in uretim.items() if k not in kilit]
     hata += [
-        f"`{k}` requirements.txt {v} ≠ kilit {kilit[k]}"
+        f"`{k}` tools/python/pins/requirements.txt {v} ≠ kilit {kilit[k]}"
         for k, v in uretim.items()
         if k in kilit and not ayni(v, kilit[k])
     ]
     for k, v in SABIT.items():
-        for kaynak, d in (("kilit", kilit), ("requirements.txt", uretim)):
+        for kaynak, d in (("kilit", kilit), ("tools/python/pins/requirements.txt", uretim)):
             if k in d and d[k] != v:
                 hata.append(f"`{k}` {kaynak} {d[k]} — SABİT pin {v} (Y3: yükseltme önerilmez)")
         if k not in kilit:
@@ -82,7 +82,7 @@ def statik(uretim: dict[str, str], kilit: dict[str, str]) -> list[str]:
 
 def ortam(uretim: dict[str, str], kilit: dict[str, str]) -> list[str]:
     hata = []
-    for kaynak, d in (("requirements.txt", uretim), ("kilit", kilit)):
+    for kaynak, d in (("tools/python/pins/requirements.txt", uretim), ("kilit", kilit)):
         for k, v in d.items():
             try:
                 kurulu = md.version(k)
@@ -154,7 +154,7 @@ def sevk(dizin: Path, uretim: dict[str, str], kilit: dict[str, str]) -> list[str
                 hata.append(f"zeroconf sevk {zc} ≠ kilit {kilit['zeroconf']}")
             if "zeroconf" in uretim and kucuk(zc, uretim["zeroconf"]):
                 hata.append(
-                    f"zeroconf sevk {zc} < requirements.txt pini {uretim['zeroconf']} (5 mDNS CVE — LAN'a açık)"
+                    f"zeroconf sevk {zc} < tools/python/pins/requirements.txt pini {uretim['zeroconf']} (5 mDNS CVE — LAN'a açık)"
                 )
     return hata
 

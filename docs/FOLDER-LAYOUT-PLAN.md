@@ -30,12 +30,13 @@ guii/
 │  ├─ ci/            CI kapıları ve defterleri · tests/
 │  ├─ i18n/          iki dillilik · tests/
 │  ├─ dev/           geliştirici ve tezgâh araçları · tests/
-│  ├─ python/        gömülü Python sürümü ve kilitli paket listeleri
+│  ├─ python/        gömülü Python sürümü ve kilitli paket listeleri · pins/ (elle yazılan sürüm listeleri)
 │  └─ testkit/       testlerin ortak paketi (pemf_testkit)
 ├─ assets/           models/ (AI ağırlıkları) · icons/ · brand/ · release/ (yayın hazırlığı)
 ├─ infra/            deploy/ (kurulum profilleri) · supabase/ (bulut SQL yamaları) · docker/ (yerel Vault)
-├─ docs/ · .github/
-└─ setup.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · BUILD.md · CLAUDE.md · CHANGELOG.md
+├─ docs/             belgeler, derleme rehberi (BUILD.md) · licenses/ (lisans envanteri ve metinleri)
+├─ .github/
+└─ setup.ps1 · test.ps1 · pyproject.toml · versions.json · README.md · CLAUDE.md · CHANGELOG.md
 ```
 
 Üretilen ve git'te izlenmeyen klasörler: `PEMF_BUILD/` (derleme), `frontend/ui/dist`, `frontend/web/dist`, `launcher/target`.

@@ -104,10 +104,10 @@ APP_ASGARI_YAPI = {
 
 # ── Y176 (S-YH.7 = S-4BI.9): YAYIN DİZİNİNE YAZIM YEŞİL-SÜİT DAMGASI İSTER ─────────────────────────────────────────
 # Bu betik yayın dizinine (`assets/release`) doğrudan çağrıyla da yazabiliyordu → Y30 (yayın öncesi ZORUNLU tam süit) atlanırdı
-# (BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `tools/release/prerelease_suite.ps1`'in TAM kipte (kancasız) geçince
+# (docs/BUILD.md §6 uyarısı yalnız sözdü). Artık yayın dizinine yazmak `tools/release/prerelease_suite.ps1`'in TAM kipte (kancasız) geçince
 # git dizinine yazdığı damgayı ister: AYNI HEAD · ≤ 24 sa · kip TAM. TEK İSTİSNA — ACİL FREN: paket kimliği (url / sha256 / size /
 # sürüm / etiket …) ÖNCEKİ manifestle AYNI ve yalnız `--rollout` / `--launcher-rollout` DÜŞÜRÜLÜYORSA damgasız yazılır ve bu yüksek
-# sesle günlüğe yazılır (bozuk bir yayını durdurmak ~1,5 sa süit beklemez — BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici
+# sesle günlüğe yazılır (bozuk bir yayını durdurmak ~1,5 sa süit beklemez — docs/BUILD.md "Bozuk bir yayını geri çekmek"). Testler geçici
 # dizine yazar → etkilenmez. Kapı: tools/build/tests/test_Y176_green_suite_stamp.py
 KOK_DIZINI = Path(__file__).resolve().parents[2]
 YAYIN_DIZINI = KOK_DIZINI / "assets" / "release"
@@ -499,7 +499,7 @@ def main() -> int:
         # ══════════════════════════════════════════════════════════════════════════════════════
         # ICERIK DEGISMEDIYSE URL'yi TASIMA (DENETIM 2026-08-17) — SESSIZ 404.
         #
-        # Burada URL kosulsuz `--tag`ten yeniden kuruluyordu. Ama BUILD.md bolum 6'nin yukleme
+        # Burada URL kosulsuz `--tag`ten yeniden kuruluyordu. Ama docs/BUILD.md bolum 6'nin yukleme
         # listesi yalniz base-app.zip / base-deps.zip / manifest.json iceriyor: `home.zip` paket
         # klasorunde DURUYOR ve yayindakiyle BIREBIR AYNI. Siradan bir app yayininda
         # `--tag client-app-v1.9.16` verilince `models.home`/`profiles.home` URL'si o etikete

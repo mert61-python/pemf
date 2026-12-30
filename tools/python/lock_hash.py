@@ -3,11 +3,11 @@
 """C1 (istem 91 · Y364-6 · Y365 · PLAN-C §e) — geliştirici Python ortamının HASH'Lİ kilitleri.
 
 Dört kilit (`tools/python/`), hepsi `ad==sürüm` + `--hash=sha256:…` (pip `--require-hashes`):
-  requirements-lock.txt   ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
-  requirements-test.txt   ← kök `requirements-test.txt`'in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
-  requirements-dev.txt    ← `pre-commit` (+ bağımlılıkları); ruff kilitte
-  requirements-build.txt  ← `setuptools` + `wheel`. `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART) YC1b'den beri kurtarma
-                            kilidinde → requirements-lock.txt'te (C1b, 26-12)
+  requirements-lock.txt               ← `tools/build/myenv-requirements.txt` (kurtarma kilidi; birebir aynı küme — CI hâlâ onu okur)
+  tools/python/requirements-test.txt  ← `tools/python/pins/requirements-test.txt`in kilit DIŞINDA kalan kapanışı (pytest eklentileri, PyMuPDF …)
+  tools/python/requirements-dev.txt   ← `pre-commit` (+ bağımlılıkları); ruff kilitte
+  requirements-build.txt              ← `setuptools` + `wheel`. `Cython` (`tools/build/compile_pyd.py` kod koruması için ŞART) YC1b'den beri kurtarma
+                                        kilidinde → requirements-lock.txt'te (C1b, 26-12)
 Hash'ler pip'in kendi indirdiği tekerleklerden (`pip download` → SHA-256 = `pip hash`); yeni bağımlılık yok.
 
 Alt komutlar:
@@ -78,9 +78,9 @@ def yollar(kok: Path) -> dict[str, Path]:
     d = {k: kok / "tools" / "python" / f"requirements-{k}.txt" for k in KILITLER}
     d["surum"] = kok / "tools" / "python" / "python-version.json"
     d["myenv"] = kok / "tools" / "build" / "myenv-requirements.txt"
-    d["kok_test"] = kok / "requirements-test.txt"
-    d["kok_dev"] = kok / "requirements-dev.txt"
-    d["uretim"] = kok / "requirements.txt"
+    d["kok_test"] = kok / "tools/python/pins/requirements-test.txt"
+    d["kok_dev"] = kok / "tools/python/pins/requirements-dev.txt"
+    d["uretim"] = kok / "tools/python/pins/requirements.txt"
     d["ci"] = kok / "tools" / "ci" / "ci_contract.json"
     return d
 
@@ -149,7 +149,7 @@ def gruplar(y: dict[str, Path], kurulu: dict[str, tuple[str, list[str]]]) -> dic
     for n, (yazi, s) in kok_test.items():
         if n in kurulu and not ayni(kurulu[n][0], s):
             raise KilitHatasi(
-                f"requirements-test.txt {yazi}=={s} ama kurulu {kurulu[n][0]}. EYLEM: ortamı ya da pini düzeltin"
+                f"tools/python/pins/requirements-test.txt {yazi}=={s} ama kurulu {kurulu[n][0]}. EYLEM: ortamı ya da pini düzeltin"
             )
     alinan = set(lock)
     out = {"lock": lock}
@@ -272,7 +272,10 @@ def denetle(kok: Path) -> list[str]:
             if n in birlesik:
                 hatalar.append(f"{grup}: {yazi} hem {birlesik[n][0]} hem {grup} kilidinde")
             birlesik[n] = (grup, v)
-    for kaynak, adi in (("kok_test", "requirements-test.txt"), ("uretim", "requirements.txt")):
+    for kaynak, adi in (
+        ("kok_test", "tools/python/pins/requirements-test.txt"),
+        ("uretim", "tools/python/pins/requirements.txt"),
+    ):
         for n, (yazi, v) in duz_pinler(y[kaynak]).items():
             if n not in birlesik:
                 hatalar.append(f"{adi}: {yazi}=={v} hiçbir hash'li kilitte yok")

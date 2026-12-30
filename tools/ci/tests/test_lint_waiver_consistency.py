@@ -29,7 +29,7 @@ def _pyproject_muafiyetleri() -> set[str]:
     """`[tool.ruff]` altındaki `extend-exclude` / `exclude` dizilerini oku.
 
     ⚠️ `tomllib` KULLANILMIYOR: 3.11+ gerektiriyor, hem yerel embedded Python hem CI **3.10**.
-    `tomli` de `requirements-test.txt`te yok → CI'da atlanır ve kapı tam ihtiyaç duyulan yerde
+    `tomli` de `tools/python/pins/requirements-test.txt`te yok → CI'da atlanır ve kapı tam ihtiyaç duyulan yerde
     ölü kalırdı. Onun yerine dizinin gövdesi hedefli okunuyor; yorum satırları önce atılıyor
     ki içlerindeki tırnak/kesme işaretleri yol sanılmasın.
     """

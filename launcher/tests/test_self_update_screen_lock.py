@@ -20,7 +20,7 @@ manifest sha'sı ile yayınlanan exe'nin uyuşmaması, `detect_running_backend` 
 
 ⚠️ KODUN KENDİ NİYETİ BUNU YAZIYOR ve karşılanmıyordu: `trySelfUpdate` başlığı
 *"Başarısızsa … normal boot sürer; güncelleme kullanıcıyı ASLA bloklamaz"*, iptal notu
-*"`Cancelled` ile döner → catch → normal boot"*, `BUILD.md` *"Yoksa/başarısızsa normal açılış
+*"`Cancelled` ile döner → catch → normal boot"*, `docs/BUILD.md` *"Yoksa/başarısızsa normal açılış
 sürer"*, `main.rs` *"güncelleme kullanıcıyı ASLA bloklamaz"*. Belgelenmiş niyet ile kod ayrışmıştı.
 
 ⚠️ `record_selfupdate_attempt` sayacına BİLEREK DOKUNULMADI: o sayaç yalnız indirme+doğrulama
