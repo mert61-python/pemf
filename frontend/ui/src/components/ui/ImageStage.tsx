@@ -131,28 +131,34 @@ export function ImageStage({ sayfalar, tavanY, sifirlaAnahtari, bos, ustKatman, 
   // çünkü sahte modül hatayı SONRAKİ TICK'te atıyor. Üstelik test ortamında sahteyle ölçülen
   // bir kapı hiçbir şey kanıtlamazdı.
   //
-  // ⚠️ YERİNE `onLoad`: çizilen görselin KENDİ yükleme olayı. Native modül gerektirmez, web'de
-  // de çalışır ve testte `fireEvent(gorsel, "load", …)` ile GERÇEKTEN sürülebilir. Bedeli tek
+  // ⚠️ YERİNE `onLoad`: çizilen görselin KENDİ yükleme olayı. Native modül gerektirmez (tarayıcı
+  // aşağıda ayrıca ölçer) ve testte `fireEvent(gorsel, "load", …)` ile GERÇEKTEN sürülebilir. Bedeli tek
   // kare: ilk çizim yön varsayılanında, yükleme bitince oran düzelir (`contain` olduğu için
   // o karede de görüntü BOZULMAZ, yalnız kenarda boşluk kalır).
   const [olculen, setOlculen] = useState<Record<string, { w: number; h: number }>>({});
-  // ⚠️ KİMLİĞİ SABİT (2.4.5 #26): react-native-web her YENİ `onLoad` işlevinde görüntüyü baştan yükler. Canlı veri ekranı saniyede birkaç kez
-  // çizdirirken büyük fotoğrafın yüklenmesi hiç bitmiyor, ölçüsü alınamıyor, üst katman (kuyu adları) çizilmiyordu.
-  const olculenSayfa = sayfa?.k ?? "";
-  const olcumAl = useCallback((e: { nativeEvent: unknown }) => {
-    // Tarayıcıda olay `<img>`in kendi yükleme olayıdır: boyut `source`ta değil hedefin doğal ölçüsündedir.
-    const { source, target } = e.nativeEvent as { source?: { width?: number; height?: number }; target?: { naturalWidth?: number; naturalHeight?: number } };
-    const w = source?.width ?? target?.naturalWidth;
-    const h = source?.height ?? target?.naturalHeight;
-    if (!(typeof w === "number" && typeof h === "number" && w > 0 && h > 0)) return;
-    setOlculen((o) => (o[olculenSayfa] ? o : { ...o, [olculenSayfa]: { w, h } }));
-  }, [olculenSayfa]);
+  // ⚠️ KİMLİĞİ SABİT (2.4.5 #26): react-native-web her YENİ `onLoad` işlevinde görüntüyü baştan yükler; canlı veri ekranı saniyede birkaç kez
+  // çizdirir. Ölçü ADRESE bağlıdır: yeni fotoğraf eskisinin ölçüsünü almaz, aynı fotoğrafın öteki sayfası baştan ölçülmez.
+  const olculecek = sayfa && !sayfa.image_w ? sayfa.uri : "";
+  const olcuYaz = useCallback((w?: number, h?: number) => {
+    if (w && h && w > 0 && h > 0) setOlculen((o) => ({ ...o, [olculecek]: { w, h } }));
+  }, [olculecek]);
+  const olcumAl = useCallback((e: { nativeEvent: { source?: { width?: number; height?: number } } }) => olcuYaz(e.nativeEvent.source?.width, e.nativeEvent.source?.height), [olcuYaz]);
+  // ⚠️ TARAYICIDA `onLoad` ÖLÇÜ VERMEZ: react-native-web onu görüntü çözüldükten sonra çağırır, tarayıcı o sırada olayın hedefini boşaltmıştır.
+  // Ölçü görüntünün kendisinden okunur (telefon uygulamasında `Image` kurucusu yoktur).
+  useEffect(() => {
+    const Yukleyici = (globalThis as { Image?: new () => HTMLImageElement }).Image;
+    if (!olculecek || !Yukleyici) return;
+    const goruntu = new Yukleyici();
+    goruntu.onload = () => olcuYaz(goruntu.naturalWidth, goruntu.naturalHeight);
+    goruntu.src = olculecek;
+    return () => { goruntu.onload = null; };
+  }, [olculecek, olcuYaz]);
 
   // ⚠️ TAVANI HESABIN İÇİNE VER: `Math.min(tavan, kutu.height)` ile SONRADAN kırpmak yüksekliği
   // kırpıp genişliği bırakır → oran yine bozulur (`aspectRatio + maxHeight` tuzağının ikizi).
   // Tek sayfada kontrol satırı yoktur (büyüt düğmesi görüntünün köşesinde) → yeri görüntüye kalır.
   const icTavan = Math.max(SAHNE_ASGARI, adet > 1 ? tavanY - kontrolY : tavanY);
-  const _olcu = sayfa ? olculen[sayfa.k] : undefined;
+  const _olcu = olculen[olculecek];
   const oran = kareOrani(
     { image_w: sayfa?.image_w ?? _olcu?.w, image_h: sayfa?.image_h ?? _olcu?.h },
     false,

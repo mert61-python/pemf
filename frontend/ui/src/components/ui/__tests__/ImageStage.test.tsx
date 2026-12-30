@@ -513,10 +513,11 @@ test("ust katman goruntunun KENDI boyutunu alir: sunucu bildirdiyse o, bildirmed
   expect(gelen.at(-1)).toEqual(["01_input", null]);
   fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { source: { width: 1920, height: 1080 } } });
   expect(gelen.at(-1)).toEqual(["01_input", { w: 1920, h: 1080 }]);
-  // Tarayıcıda boyut olayın hedefindedir (`<img>`in doğal ölçüsü).
-  u.rerender(<ImageStage sayfalar={[{ k: "dikey", ad: "Girdi", uri: "blob:foto" }]} tavanY={400} ustKatman={katman} />);
-  fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { target: { naturalWidth: 600, naturalHeight: 800 } } });
-  expect(gelen.at(-1)).toEqual(["dikey", { w: 600, h: 800 }]);
+  // Aynı sayfada başka fotoğraf: eskisinin ölçüsü ona uygulanmaz (tarayıcıdaki ölçüm: ImageStage.S245.sizeWhileLive).
+  u.rerender(<ImageStage sayfalar={[{ k: "01_input", ad: "Girdi", uri: "file:///dikey.jpg" }]} tavanY={400} ustKatman={katman} />);
+  expect(gelen.at(-1)).toEqual(["01_input", null]);
+  fireEvent(u.getByTestId("gorsel-sahne-gorsel-sahne"), "load", { nativeEvent: { source: { width: 600, height: 800 } } });
+  expect(gelen.at(-1)).toEqual(["01_input", { w: 600, h: 800 }]);
   expect(kutuOlcusu(u)).toEqual({ width: 300, height: 400 }); // dikey fotoğrafın yanında boşluk kalmaz
   u.rerender(<ImageStage sayfalar={[sayfa("07_combined", "Birleşik", 640, 480)]} tavanY={400} ustKatman={katman} />);
   expect(gelen.at(-1)).toEqual(["07_combined", { w: 640, h: 480 }]);

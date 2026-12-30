@@ -12,7 +12,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { ModuleList, type ModuleItem } from "@/components/ai/ModuleList";
 import { EmptyStage, ModuleWorkspace, NextStepPanel, TipsPanel } from "@/components/ai/ModuleWorkspace";
-import { FindingList, FindingMarks, type FindingRow } from "@/components/ai/NumberedFindings";
+import { FindingCloseUp, FindingList, FindingMarks, type FindingRow } from "@/components/ai/NumberedFindings";
 import { CheckRow, Segmented } from "@/components/ai/OptionControls";
 import { ProbabilityBars } from "@/components/ai/ProbabilityBars";
 import { QuestionCards } from "@/components/ai/QuestionCards";
@@ -1415,18 +1415,24 @@ function numaraliSatirlar(result: AiResult | null, { onEk, tur }: { onEk?: strin
  * Plakanın kendi fotoğrafı, her kuyunun üstünde sonuç listesindeki adı; kanser sınıfındaki kuyu çerçevelidir (tasarım s. 97). Sunucunun
  * sayfalarındaki yazılar kuyuları örter; onlar sırada durur. Kuyuların yeri ANALİZ EDİLEN karenin pikselindedir: kare küçültüldüyse boyutu
  * yanıttadır, küçültülmediyse fotoğrafın kendi boyutudur (mercek düzeltmesi yeri en çok kare eninin %1,5'i kaydırır — kuyu boyunun altında).
- * Telefon uygulaması o boyutu küçültülmüş bildirebilir → orada sayfa eklenmez.
+ * Telefon uygulaması o boyutu küçültülmüş bildirebilir → orada sayfa eklenmez. Bütün kabini gösteren fotoğrafta plaka küçüktür: bu sayfa plakanın
+ * çevresini büyütür, fotoğrafın tamamı «Girdi»dedir.
  */
 function kuyuAdlari(result: AiResult | null, uri: string | null) {
   const boyut = result?.resize?.to;
+  const kutular: number[][] = [];
   const marks = (result?.wells ?? []).flatMap((w, i): FindingMark[] => {
-    const [x, y, en, boy] = w.bbox_px ?? [];
-    return w.centroid_px ? [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }] : [];
+    if (!w.centroid_px) return [];
+    const [x, y, en, boy] = w.bbox_px ?? [...w.centroid_px, 0, 0];
+    kutular.push([x, y, x + en, y + boy]);
+    return [{ id: i, label: kuyuAdi(w, i), center: w.centroid_px, box: kanserMi(w) && boy ? [x, y, x + en, y + boy] : null, quiet: !kanserMi(w) }];
   });
   if (!uri || !marks.length || !(boyut || Platform.OS === "web")) return null;
   const sayfa: SahneSayfasi = { k: "kuyu_adlari", ad: i18n.t("ai.gorsel.sayfaSonuc"), uri, numarali: true, ...(boyut ? { image_w: boyut[0], image_h: boyut[1] } : null) };
+  const pay = Math.max(...kutular.map((k) => k[2] - k[0])); // plakanın kenarı da görünsün
+  const plaka = [0, 1, 2, 3].map((n) => (n < 2 ? Math.min(...kutular.map((k) => k[n])) - pay : Math.max(...kutular.map((k) => k[n])) + pay));
   const katman: ImageStageProps["ustKatman"] = (kutu, gosterilen, kaynak) =>
-    gosterilen.numarali && kaynak ? <FindingMarks testID="numarali-bulgular" marks={marks} image={kaynak} shown={kutu} /> : null;
+    gosterilen.numarali && kaynak ? <FindingCloseUp testID="numarali-bulgular" uri={uri} area={plaka} marks={marks} image={kaynak} shown={kutu} /> : null;
   return { sayfa, katman };
 }
 
