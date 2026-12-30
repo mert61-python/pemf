@@ -20,6 +20,7 @@ import pytest
 
 from pemf_testkit.shared.DY1_liveness_gap_late_RUN_no_coil_restart import WATCHDOG, _olay_sayaci, _wd
 from pemf_testkit.shared.hwsender_revival_no_stale_RUN import _aparat, _bekle, _stop_mu, _surulen_bobin
+from pemf_testkit.time_limit import DUZENEK_SN
 
 _OLUM = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
@@ -145,12 +146,14 @@ def test_KRITIK_DY1_canlandirilan_gonderici_KESIGI_devralir_bayat_RUN_yazmaz(tmp
         _surulen_bobin(hc, d)
         time.sleep(1.5)
         hc._tick()
-        assert _bekle(lambda: core._canlilik_bekcisi.kesik, 2.0), "aparat: kesik kurulmadı"
+        assert _bekle(lambda: core._canlilik_bekcisi.kesik, DUZENEK_SN), "aparat: kesik kurulmadı"
         bekci = core._canlilik_bekcisi
         _gondericiyi_oldur(core)
         n_acilis, n0 = len(d.acilan), len(d.yazilan)
         hc._tick()  # ölü gönderici → canlandırma + RUN kuyrukta
-        assert _bekle(lambda: len(d.acilan) > n_acilis and core.stm_is_connected, 3.0), "aparat: canlandırma bağlanmadı"
+        assert _bekle(lambda: len(d.acilan) > n_acilis and core.stm_is_connected, DUZENEK_SN), (
+            "aparat: canlandırma bağlanmadı"
+        )
         hc._tick()
         time.sleep(0.5)
         assert core._canlilik_bekcisi is bekci, "canlandırılan çalışan bekçiyi devralmadı"
@@ -192,7 +195,7 @@ def _kesik_kur(core, hc, d):
     _surulen_bobin(hc, d)
     time.sleep(1.5)
     hc._tick()
-    assert _bekle(lambda: core._canlilik_bekcisi.kesik, 2.0), "aparat: kesik kurulmadı"
+    assert _bekle(lambda: core._canlilik_bekcisi.kesik, DUZENEK_SN), "aparat: kesik kurulmadı"
 
 
 @_OLUM
@@ -208,7 +211,7 @@ def test_KRITIK_INCD26_yeniden_baglanmada_kesik_KALKAR_Sifirla_sonrasi_yeni_suru
         d.acilis_mumkun = False  # uyanışta port bir süre açılamaz → kopukken kuyruktaki STOP'lar porta gitmeden düşer
         hc._tick()  # gecikmiş RUN → KES → STOP yazılamaz
         assert _bekle(lambda: not olu.is_open and not core.stm_is_connected, 3.0), "ölü bağlantı düşmedi"
-        assert _bekle(lambda: core._hw_send_queue.empty(), 3.0), "aparat: kopukken kuyruk boşalmadı"
+        assert _bekle(lambda: core._hw_send_queue.empty(), DUZENEK_SN), "aparat: kopukken kuyruk boşalmadı"
         time.sleep(0.3)
         d.acilis_mumkun = True
         assert _bekle(lambda: len(d.acilan) >= 2 and core.stm_is_connected, 5.0), "yeniden bağlanma olmadı"
@@ -245,7 +248,7 @@ def test_KRITIK_INCD26_kesik_STOPu_yazilamazsa_BAGLANTI_hemen_GECERSIZLENIR(tmp_
 
         tasima.close_serial = _kapatma_bir_kez_patlar  # kapatma hatası düşürmeyi YARIDA bırakmamalı
         hc._tick()
-        assert _bekle(lambda: core._canlilik_bekcisi.kesik, 2.0), "aparat: kesik kurulmadı"
+        assert _bekle(lambda: core._canlilik_bekcisi.kesik, DUZENEK_SN), "aparat: kesik kurulmadı"
         assert _bekle(lambda: not olu.is_open, 2.0), (
             "kesik STOP'u yazılamadı ama bağlantı geçersizlenmedi (yalnız uyarı)"
         )
@@ -314,7 +317,7 @@ def test_KRITIK_INCD26_kesik_suresince_ATLA_gunluge_ve_olaya_TEK_kez(tmp_path, c
             for _ in range(4):
                 hc._tick()
                 time.sleep(0.1)
-            assert _bekle(lambda: core._canlilik_bekcisi.atla_sayisi >= 4, 2.0), "aparat: RUN'lar atlanmadı"
+            assert _bekle(lambda: core._canlilik_bekcisi.atla_sayisi >= 4, DUZENEK_SN), "aparat: RUN'lar atlanmadı"
         atla = [v for t, v in yayinlanan if t == "hardware.stm.canlilik_atlandi"]
         assert len(atla) == 1, f"ATLA olayı {len(atla)} kez (TEK olmalı)"
         assert atla[0]["kesik_sira"] >= 1 and atla[0]["sira"] > 0
@@ -332,7 +335,9 @@ def test_KRITIK_INCD26_G2a1_uretim_sirasinda_kartin_GEC_satiri_IKINCI_olay_verme
         time.sleep(1.5)
         hc._tick()
         assert _bekle(lambda: len(_wd(yayinlanan)) == 1, 2.0), "gönderici kesmedi"
-        assert _bekle(lambda: not core._canlilik_bekcisi.kesik, 2.0), "aparat: işleyicinin STOP'u kesiği kaldırmadı"
+        assert _bekle(lambda: not core._canlilik_bekcisi.kesik, DUZENEK_SN), (
+            "aparat: işleyicinin STOP'u kesiği kaldırmadı"
+        )
         time.sleep(0.2)
         core._handle_stm_line(WATCHDOG, None)  # DY2: satır gönderici uyandıktan 30–920 ms sonra işleniyordu
         time.sleep(0.2)

@@ -25,25 +25,14 @@ import types
 
 import pytest
 
-from pemf_testkit.shared.hwsender_dead_STOP_confirm_no_lie import _bekle, _stop_mu, _surulen_bobin, aparat
-
-
-def _gondericiyi_oldur(core) -> None:
-    """Göndericiyi `except Exception`ın YAKALAMADIĞI bir istisnayla öldürür (iş parçacığı sessizce biter; okuyucusu
-    ve açık tutamağı geride kalır — ölü çalışanın portu TUTTUĞU gerçek durum)."""
-    q = core._hw_send_queue
-    orj = q.get
-    kez = {"n": 0}
-
-    def _olumcul_get(*a, **k):
-        if kez["n"] == 0:
-            kez["n"] = 1
-            raise SystemExit("test: HWSender'i oldur")
-        return orj(*a, **k)
-
-    q.get = _olumcul_get
-    t = core._hw_sender_thread
-    assert _bekle(lambda: not t.is_alive(), 3.0), "aparat: gonderici olmedi"
+from pemf_testkit.shared.hwsender_dead_STOP_confirm_no_lie import (
+    _bekle,
+    _gondericiyi_oldur,
+    _stop_mu,
+    _surulen_bobin,
+    aparat,
+)
+from pemf_testkit.time_limit import DUZENEK_SN
 
 
 def _acil_durdur(monkeypatch, hc):
@@ -79,10 +68,10 @@ def test_KRITIK_tur_hatasi_HWSender_OLDURMEZ_STOP_porta_YAZILIR(aparat, nokta):
             return orj(*a, **k)
 
         q.get = _patlak_get
-        assert _bekle(lambda: kez["n"] == 1, 3.0), "aparat: enjeksiyon tetiklenmedi"
+        assert _bekle(lambda: kez["n"] == 1, DUZENEK_SN), "aparat: enjeksiyon tetiklenmedi"
     else:
         d.port_patlat = 1
-        assert _bekle(lambda: d.port_patlat == 0, 3.0), "aparat: enjeksiyon tetiklenmedi"
+        assert _bekle(lambda: d.port_patlat == 0, DUZENEK_SN), "aparat: enjeksiyon tetiklenmedi"
     time.sleep(0.2)
     canli_sonra = t0.is_alive()
     yazim_once = len(d.yazilan)
@@ -198,7 +187,7 @@ def test_KRITIK_yazim_izi_YALNIZ_STOP_paketini_STOP_sayar(aparat):
     isaret = core.hw_yazim_isareti()
     yazim_once = len(d.yazilan)
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: len(d.yazilan) > yazim_once, 3.0), "aparat: RUN paketi porta yazilmadi"
+    assert _bekle(lambda: len(d.yazilan) > yazim_once, DUZENEK_SN), "aparat: RUN paketi porta yazilmadi"
     assert not _stop_mu(d.yazilan[-1][2]), "aparat: yazilan paket RUN degil"
     assert core.hw_stop_yazildi_bekle(isaret, 0.3) is False, "porta yalniz RUN yazilmisken 'STOP yazildi' dendi"
     assert hc.stop_all_coils() is True

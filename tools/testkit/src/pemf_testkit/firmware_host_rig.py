@@ -156,6 +156,11 @@ def derle(kaynak: str, dizin: Path) -> Path:
     return exe
 
 
+#: Tek koşunun süre sınırları (sn), sırayla. Olağan koşu 1 sn'nin altındadır. Program yalnız girdisine bağlıdır: takılan tek süreç öldürülüp
+#: bir kez yinelenir, kaynaktaki gerçek sonsuz döngü iki sınırı da doldurur ve kırmızı kalır.
+KOSUM_SINIRLARI_SN = (60, 300)
+
+
 def kos(
     exe: Path, *args, gunluk_bas: int | None = None, kip_bas: int | None = None, kip: tuple[int, int] | None = None
 ) -> list[str]:
@@ -169,7 +174,14 @@ def kos(
     if kip is not None:
         ek["ISR_KIP_TICK"], ek["ISR_KIP_MASKE"] = str(int(kip[0])), str(int(kip[1]))
     env = {**os.environ, **ek} if ek else None
-    r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, timeout=300, env=env)
+    r = None
+    for sinir in KOSUM_SINIRLARI_SN:
+        try:
+            r = subprocess.run([str(exe), *map(str, args)], capture_output=True, text=True, timeout=sinir, env=env)
+            break
+        except subprocess.TimeoutExpired:
+            continue
+    assert r is not None, f"koşum takımı yanıt vermedi (sınırlar {KOSUM_SINIRLARI_SN} sn): {' '.join(map(str, args))}"
     assert r.returncode == 0, f"koşum takımı rc={r.returncode}: {r.stderr[-800:]}"
     return r.stdout.splitlines()
 

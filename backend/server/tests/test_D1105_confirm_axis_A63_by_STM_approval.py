@@ -31,6 +31,7 @@ from pemf_testkit.shared.hwsender_dead_STOP_confirm_no_lie import (  # noqa: F40
     _surulen_bobin,
     aparat,
 )
+from pemf_testkit.time_limit import DUZENEK_SN
 from pemf_testkit.topology import ESP_BOBIN, TUM_STM
 
 
@@ -61,7 +62,7 @@ def test_KRITIK_D1105_esp_kapali_STM_STOP_porta_yazildiysa_estop_TEYITLI_ve_ESP_
     _surulen_bobin(hc, d)
     once = len(d.yazilan)
     r = TestClient(api.app).post("/api/hardware/emergency_stop").json()
-    assert _bekle(lambda: any(_stop_mu(b) for _, _, b in d.yazilan[once:]), 3.0), "aparat: STOP porta yazilmadi"
+    assert _bekle(lambda: any(_stop_mu(b) for _, _, b in d.yazilan[once:]), DUZENEK_SN), "aparat: STOP porta yazilmadi"
     assert r["stmStopped"] is True
     assert _esp_stop_denendi(yayinlar), "ESP kapali diye ESP STOP denemesi AZALDI (O.4-Y8)"
     assert r["confirmed"] is True, f"ESP bilerek kapaliyken STM teyitli E-stop 'teyitsiz' raporlandi (A-63): {r}"

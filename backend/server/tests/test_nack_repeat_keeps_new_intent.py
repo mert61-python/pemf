@@ -27,6 +27,8 @@ import types
 
 import pytest
 
+from pemf_testkit.time_limit import DUZENEK_SN
+
 NACK = b"-> STM_NACK: CRC hatasi\n"
 
 
@@ -166,7 +168,7 @@ def test_KRITIK_NACK_tekrari_STOPtan_SONRA_eski_RUNi_porta_YAZMAZ(aparat, sira):
         t_stop = time.perf_counter()
         assert core._hw_send_queue.qsize() == 2, "aparat: STOP kuyruga girmedi"
     d.birak.set()
-    assert _bekle(lambda: core._hw_send_queue.empty(), 3.0), "aparat: kuyruk bosalmadi"
+    assert _bekle(lambda: core._hw_send_queue.empty(), DUZENEK_SN), "aparat: kuyruk bosalmadi"
     time.sleep(0.3)
     sonrasi = [b for ts, b in d.yazilan if ts > t_stop]
     assert sonrasi, "aparat: STOP'tan sonra hic yazim yok (STOP porta gitmedi)"
@@ -183,7 +185,7 @@ def test_KARSIT_yeni_niyet_YOKKEN_NACKlenen_RUN_bir_kez_YENIDEN_yazilir(aparat):
     core, hc, d = aparat
     yazim_once = len(d.yazilan)
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True
-    assert _bekle(lambda: len(d.yazilan) == yazim_once + 1, 3.0), "aparat: RUN yazilmadi"
+    assert _bekle(lambda: len(d.yazilan) == yazim_once + 1, DUZENEK_SN), "aparat: RUN yazilmadi"
     d.satirlar.put(NACK)
     assert _bekle(lambda: len(d.yazilan) == yazim_once + 2, 3.0), "NACK'lenen RUN yeniden YAZILMADI (telafi yok)"
     assert d.yazilan[-1][1] == d.yazilan[-2][1], "yeniden yazilan paket NACK'lenen paket degil"
@@ -230,9 +232,9 @@ def test_KARSIT_NACKlenen_STOP_araya_YENI_NIYET_girse_de_YENIDEN_yazilir(aparat)
     assert _stop_mu(d.yazilan[-1][1]), "aparat: tutulan yazim STOP degil"
     assert hc.update_coil(1, 100.0, 30.0, 0.0, 1, start=True) is True  # yeni niyet kuyrukta
     d.satirlar.put(NACK)  # kart STOP'u reddetti
-    assert _bekle(lambda: core._hw_send_queue.qsize() == 2, 3.0), "aparat: NACK islenmedi"
+    assert _bekle(lambda: core._hw_send_queue.qsize() == 2, DUZENEK_SN), "aparat: NACK islenmedi"
     d.birak.set()
-    assert _bekle(lambda: core._hw_send_queue.empty(), 3.0), "aparat: kuyruk bosalmadi"
+    assert _bekle(lambda: core._hw_send_queue.empty(), DUZENEK_SN), "aparat: kuyruk bosalmadi"
     time.sleep(0.3)
     stoplar = [b for _, b in d.yazilan if _stop_mu(b)]
     assert len(stoplar) >= 2, f"NACK'lenen STOP yeniden YAZILMADI ({len(stoplar)} STOP) — STOP tekrari azaldi (Y8)"

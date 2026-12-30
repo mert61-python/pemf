@@ -144,6 +144,11 @@ def _tani() -> str:
     return "\n".join(satirlar)
 
 
+#: Düzeneğin ön koşulu ("aparat: …") için bekleme sınırı. Ürünün süresini ölçmez: koşul sağlanınca bekleme hemen biter, sınır yalnız
+#: gerçek takılma içindir. Dolu makinede 3 sn yetmedi (30-12). Kapı: `tools/ci/tests/test_rig_waits_tolerate_busy_machine.py`.
+DUZENEK_SN = 15.0
+
+
 def sure_sinirli(is_, *, sinir_sn: float, ad: str):
     """`is_()`in dönüşü; istisnası AYNEN yükselir; `sinir_sn` içinde bitmezse tanılı `pytest.fail`."""
     sonuc: dict = {}

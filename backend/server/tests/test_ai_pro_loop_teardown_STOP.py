@@ -25,6 +25,7 @@ import time
 import pytest
 
 from pemf_testkit import ai_pro_rig as ap
+from pemf_testkit.time_limit import DUZENEK_SN
 
 DENEME = 30
 
@@ -103,10 +104,10 @@ def test_KRITIK_estop_sonrasi_MANDALLIYKEN_dongu_teardown_STOP_GONDERIR(d, monke
     monkeypatch.setenv("PEMF_ESP_ENABLED", "1")  # ESP yayınları da sayılsın (sahte yayın — ağ yok)
     for _ in range(3):
         ap.mandali_sifirla(d.c)
-        assert ap.bekle(lambda: d.canli["n"] == 0, 8), "aparat: önceki döngü bitmedi"
+        assert ap.bekle(lambda: d.canli["n"] == 0, DUZENEK_SN), "aparat: önceki döngü bitmedi"
         _pid, r = ap.onayli_baslat(d)
         assert r.status_code == 200 and r.json().get("status") == "success", r.text[:200]
-        assert ap.bekle(lambda: bool(ap.calisan(d)), 8), "aparat: döngü bobini sürmedi"
+        assert ap.bekle(lambda: bool(ap.calisan(d)), DUZENEK_SN), "aparat: döngü bobini sürmedi"
         stop_once = d.hc.stop_all_cagri
         y0 = len(d.yayin)
         d.api._emergency_stop_all("manual")
@@ -158,7 +159,7 @@ def _temiz(d):
     d.tahmin.engel = None
     ap.mandali_sifirla(d.c)
     d.c.post("/api/ai/pro/stop")
-    assert ap.bekle(lambda: d.canli["n"] == 0, 8), "aparat: önceki döngü bitmedi"
+    assert ap.bekle(lambda: d.canli["n"] == 0, DUZENEK_SN), "aparat: önceki döngü bitmedi"
     ap.mandali_sifirla(d.c)
 
 
@@ -169,15 +170,15 @@ def _tur(d, yaris: bool = True) -> dict:
     _pid_a, r = ap.onayli_baslat(d)
     assert r.status_code == 200 and r.json().get("status") == "success", r.text[:200]
     n0 = d.tahmin.sayi
-    assert ap.bekle(lambda: d.tahmin.sayi > n0, 5), "aparat: döngü A sürmedi"
+    assert ap.bekle(lambda: d.tahmin.sayi > n0, DUZENEK_SN), "aparat: döngü A sürmedi"
     ev = threading.Event()
     d.kanca["girdi"].clear()
     d.kanca["ev"] = ev if yaris else None
     ap.sureyi_doldur(d)  # A'nın KENDİ süresi doldu (yetki geçerli teardown)
     if yaris:
-        assert d.kanca["girdi"].wait(8), "aparat: A teardown'ı stop_all_coils'e ulaşmadı"
+        assert d.kanca["girdi"].wait(DUZENEK_SN), "aparat: A teardown'ı stop_all_coils'e ulaşmadı"
     else:
-        assert ap.bekle(lambda: d.canli["n"] == 0, 8), "aparat: A bitmedi"
+        assert ap.bekle(lambda: d.canli["n"] == 0, DUZENEK_SN), "aparat: A bitmedi"
     rec = ai_approval.create("ai_pro", {"organ_id": 0, "duration_minutes": 5, "model": "kedi"})
     ai_approval.approve(rec["id"], "hekim@test.local")
     pid_b = rec["id"]
