@@ -39,7 +39,7 @@ export function MenuPopup({ visible, onClose, title, children, actions, testID }
   const sheet = shellKind === "bottom";
   const top = insets.top + s.topBar.minHeight;
   return (
-    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={onClose}>
+    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "fade"} onRequestClose={closing ? undefined : onClose}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet ? s.backdropSheet : { paddingTop: top, paddingRight: insets.right + s.topBar.paddingRight }]} onPress={onClose}>

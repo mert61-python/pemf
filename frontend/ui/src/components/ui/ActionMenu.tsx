@@ -96,7 +96,7 @@ export function ActionMenu({ visible, onClose, anchor, title, items, testID }: A
   );
 
   return (
-    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "none"} onRequestClose={onClose}>
+    <Modal visible={visible || closing} transparent animationType={sheet ? "slide" : "none"} onRequestClose={closing ? undefined : onClose}>
       <TapGuardLayer closing={closing}>
         {/* dokunma-hedefi: muaf (perde — hedef değil, dışına dokununca kapanır) */}
         <Pressable style={[s.backdrop, sheet && s.backdropSheet]} onPress={onClose} testID={testID ? `${testID}-perde` : undefined}>

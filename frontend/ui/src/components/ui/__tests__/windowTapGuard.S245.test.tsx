@@ -14,7 +14,7 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React, { useState } from "react";
-import { Text } from "react-native";
+import { Modal, Text } from "react-native";
 import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { MenuPopup } from "@/components/ui/MenuPopup";
@@ -80,6 +80,17 @@ describe.each(WINDOWS)("%s", (_name, draw) => {
     wait(TAP_GUARD_MS);
     act(() => setOpen(false));
     expect(screen.queryByTestId("kapat")).toBeNull();
+  });
+
+  it("KRİTİK (İNC K-2): Esc / geri tuşu açık pencereyi kapatır; beklerken kapatma işini ikinci kez çalıştırmaz", () => {
+    render(<Host draw={draw} />);
+    const back = () => act(() => { screen.UNSAFE_getByType(Modal).props.onRequestClose?.(); });
+    tap("kapat");
+    back();
+    expect(pressed).toHaveBeenCalledTimes(1);
+    act(() => setOpen(true));
+    back();
+    expect(pressed).toHaveBeenCalledTimes(2);
   });
 
   it("beklerken yeniden açılırsa açık kalır", () => {

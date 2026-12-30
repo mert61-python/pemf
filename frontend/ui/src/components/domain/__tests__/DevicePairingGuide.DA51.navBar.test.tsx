@@ -9,8 +9,8 @@ const mockBar = jest.fn();
 jest.mock("@/components/ui/ModalEmergencyStop", () => ({ ModalEmergencyStop: (p: object) => { mockBar(p); return null; } }));
 
 import React from "react";
-import { Keyboard, StyleSheet } from "react-native";
-import { act, render } from "@testing-library/react-native";
+import { Keyboard, Modal, StyleSheet } from "react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 
 import { DevicePairingGuide } from "@/components/domain/DevicePairingGuide";
 
@@ -39,4 +39,17 @@ it("KRİTİK SIRA: sayfa gezinme çubuğunun üstünde biter; klavye açılınca
   expect(space()).toBe(70);
   act(() => listeners.keyboardWillHide.forEach((f) => f()));
   expect(space()).toBe(118);
+});
+
+it("İNC K-2: eşleştirme rehberi beklerken Esc / geri tuşu kapatma işini yinelemez", async () => {
+  const close = jest.fn();
+  const u = render(<DevicePairingGuide visible onClose={close} />);
+  await act(async () => {});
+  const back = () => act(() => { u.UNSAFE_getByType(Modal).props.onRequestClose?.(); });
+  back();
+  expect(close).toHaveBeenCalledTimes(1);
+  fireEvent(u.getByTestId("eslesme-rehberi-klavye"), "touchStart");
+  u.rerender(<DevicePairingGuide visible={false} onClose={close} />);
+  back();
+  expect(close).toHaveBeenCalledTimes(1);
 });

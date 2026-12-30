@@ -15,6 +15,7 @@
  * (Türkçe harfsiz, betik adı), ekrana gelmez, günlükte ve `/api/health`'te durur (GK6 YENİ-C7).
  * NE OLACAK (2.4.5, Y809): sunucu `kartGuncelleme.durum / eylem` ile kartın yazılımının güncelleneceğini, interneti beklediğini ya da
  * güncellendiğini bildirir. Kart uyumluysa tek başına banttır (bilgi / sarı); uyumsuzsa kırmızı bandın altına yazar ve "destek arayın" kalkar.
+ * Karta yazacak araç ya da ST-Link yoksa güncelleme OLMAZ: iki durumda da eksik araç ve yapılacak iş yazar (sunucu `durum`u yine «güncellenecek» der).
  * ⚠️ "Bağlı" ile "uyumlu" AYRI (hafıza "Bağlantı 2-durum"): bağlantı göstergesine üçüncü durum EKLENMEZ.
  * ⚠️ Bant hiçbir şeyi KAPILAMAZ (Ö.4-Y8: ACİL DURDUR her koşulda erişilebilir).
  */
@@ -76,6 +77,12 @@ function updatePlan(kg: KartGuncelleme): Pick<StmUyumBandiMetni, "tur" | "mesaj"
   }
 }
 
+/** Karta yazılamıyor: eksik araç, yapılacak iş, destek kodu; araç yerindeyse "". */
+function missingTool(kg: KartGuncelleme | null | undefined): string {
+  if (kg?.kod === "FW-YAKICI" || kg?.eylem === "yakici") return yakiciYok();
+  return kg?.kod === "FW-STLINK" || kg?.eylem === "stlink" ? stlinkYok() : "";
+}
+
 /** Gösterilecek bant; gerekmiyorsa null. Uyumsuz → kırmızı; doğrulanamadı (null + kod) → sarı; aksi (uyumlu / bilinmiyor) yok.
  * OF1 e(i): paket bandı yoksa otomatik kart güncellemesi yapılamıyor bandı (sarı — yakıcı `FW-YAKICI` / ST-Link `FW-STLINK`): kod
  * makine-okur, metin arayüz kataloğunda (sunucu metnine göre dallanılmaz); bilinmeyen kod bant çizmez. */
@@ -84,15 +91,17 @@ export function stmUyumBandiMetni(
   kg?: KartGuncelleme | null,
 ): StmUyumBandiMetni | null {
   const plan = kg ? updatePlan(kg) : null;
+  const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
+  const missing = missingTool(kg);
   if (u) {
     const mesaj = typeof u.mesaj === "string" ? u.mesaj.trim() : "";
     const ayrinti = typeof u.ayrinti === "string" ? u.ayrinti.trim() : "";
     // I18N-P1: bilinen kod → arayüzün KENDİ kataloğundaki metin (seçili dil; sunucu metni Türkçe VERİ olarak gelir, metne göre
     // dallanılmaz); bilinmeyen kod / eski sunucu → sunucu `mesaj`ı, o da yoksa yedek. Türkçe metin sunucununkiyle BAYT BAYT aynı (TD1).
     if (u.uyumlu === false) {
-      // Güncelleme yoldaysa destek aratılmaz, uygulama yeniden açtırılmaz: ne olacağı altında yazar.
+      // Güncelleme yoldaysa destek aratılmaz, uygulama yeniden açtırılmaz: ne olacağı (yazma aracı eksikse o ve yapılacak iş) altında yazar.
       if (plan && kg?.durum !== "basarisiz") {
-        return { tur: "kirmizi", mesaj: i18n.t("guvenlik.stmUyum.uyumsuz"), ayrinti: "", plan: plan.mesaj };
+        return { tur: "kirmizi", mesaj: i18n.t("guvenlik.stmUyum.uyumsuz"), ayrinti: missing && kgAyrinti, plan: missing || plan.mesaj };
       }
       return u.kod === "FW-PAKET" || !mesaj
         ? { tur: "kirmizi", mesaj: k1Yedek(), ayrinti: ayrintiPaket(), ayrintiSeciliDilde: true }
@@ -105,9 +114,7 @@ export function stmUyumBandiMetni(
         : { tur: "sari", mesaj, ayrinti };
     }
   }
-  const kgAyrinti = typeof kg?.ayrinti === "string" ? kg.ayrinti.trim() : "";
-  if (kg?.kod === "FW-YAKICI" || kg?.eylem === "yakici") return { tur: "sari", mesaj: yakiciYok(), ayrinti: kgAyrinti };
-  if (kg?.kod === "FW-STLINK" || kg?.eylem === "stlink") return { tur: "sari", mesaj: stlinkYok(), ayrinti: kgAyrinti };
+  if (missing) return { tur: "sari", mesaj: missing, ayrinti: kgAyrinti };
   return plan && { ...plan, ayrinti: kgAyrinti };
 }
 
@@ -117,6 +124,9 @@ export function donanimRozetDurumu(s: Pick<DashboardSnapshot, "stm" | "stmUyum">
   if (s.stm === "online" && s.stmUyum?.uyumlu === null && s.stmUyum?.kod) return "warning";
   return s.stm;
 }
+
+/** Destek kodu (FW-…) satır sonunda bölünmez. */
+const keepCode = (text: string): string => text.replace("FW-", "FW\u2011");
 
 const TONES = { kirmizi: "danger", sari: "warn", bilgi: "info" } as const;
 
@@ -134,14 +144,14 @@ export function StmCompatBand() {
     <ShellBand
       tone={TONES[bant.tur]}
       icon={<Cpu />}
-      text={bant.mesaj.replace("FW-", "FW\u2011") /* destek kodu satır sonunda bölünmez */}
+      text={keepCode(bant.mesaj)}
       action={bant.ayrinti ? (
         <Button variant="secondary" size="sm" label={label} expanded={ayrintiAcik} onPress={() => setAyrintiAcik((a) => !a)}
           accessibilityLabel={ayrintiAcik ? label : spoken} />
       ) : undefined}
       testID="stm-uyum-bandi"
     >
-      {bant.plan ? <Text style={s.plan} testID="stm-uyum-plan">{bant.plan}</Text> : null}
+      {bant.plan ? <Text style={s.plan} testID="stm-uyum-plan">{keepCode(bant.plan)}</Text> : null}
       {ayrintiAcik && bant.ayrinti ? <Text style={s.detail} selectable>{bant.ayrinti}</Text> : null}
     </ShellBand>
   );
