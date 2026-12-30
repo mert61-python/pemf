@@ -135,6 +135,7 @@ _R245_BASLATICI = {
     "launcher/core/src/backend_watch.rs",  # #41 (yeni): beklenmedik kapanan arka ucu sınırlı sayıda yeniden açan bekçi
     "launcher/core/src/offline_account.rs",  # #40 (yeni): internetsiz açılan hesabın yerel doğrulama kaydı
     "launcher/core/src/retired_models.json",  # #56 (yeni): eski sürümlerin silinebilecek model dosyaları (ad, boyut, özet)
+    "launcher/core/src/secret_store.rs",  # #40: DPAPI yardımcıları çekirdek içinden kullanılır (yalnız görünürlük)
 }
 
 #: Aşağıdaki "yalnız yorum" / "yalnız ad" izinlerinden 2.4.5'te ÇIKANLAR: kodları değişti, gerekçeleri `_R245_KENDI_TABANINDAN`da. Kapalı
