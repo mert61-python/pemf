@@ -63,7 +63,7 @@ const oge = (id) => (ogeler[id] = ogeler[id] || { id, value: "", textContent: ""
 const belge = { getElementById: oge, querySelectorAll: () => [], documentElement: { setAttribute() {} } };
 const hatalar = [];
 const konsol = { error: (...a) => hatalar.push(a.join(" ")), log() {}, warn() {} };
-const supabase = { createClient: () => ({ auth: { onAuthStateChange() {}, updateUser: async () => ({}) } }) };
+const supabase = { createClient: () => ({ auth: { initialize: async () => ({}), getSession: async () => ({ data: { session: {} } }), onAuthStateChange() {}, updateUser: async () => ({}) } }) };
 // tarayıcıdaki gibi `window` = genel nesne (window.x = … atanınca çıplak `x` görülür)
 const ctx = vm.createContext({ document: belge, console: konsol, supabase, URLSearchParams, location: { search: "" }, navigator: { language: "tr-TR" } });
 ctx.window = ctx;
