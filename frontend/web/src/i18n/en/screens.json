@@ -1,5 +1,5 @@
 {
-  "aciklama": "You connect to the device Wi-Fi by scanning a QR code with the phone’s camera. You watch, set and stop the session from the phone; the computer in the clinic must be on.",
+  "aciklama": "You pair the phone once by scanning the QR code on the computer; you can also type the code. You watch, set and stop the session from the phone; the computer in the clinic must be on.",
   "altMetin": "PEMF Vet — {{title}}",
   "baslik": "The phone is the cabin’s remote control",
   "ekran": {

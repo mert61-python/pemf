@@ -8,15 +8,19 @@ import LauncherMock from '../components/LauncherMock'
 import { EkranGorseli, KabinNotu, SayfaBasi } from '../components/PageParts'
 import { useTranslation } from 'react-i18next'
 
-/** "Ekran ekran" bölümleri: her biri programın kendi ekranı (2.4.3, örnek kayıtlarla). Metin alanları katalog ANAHTARIDIR. */
+/** "Ekran ekran" bölümleri: her biri programın kendi ekranı (2.4.4, örnek kayıtlarla). Metin alanları katalog ANAHTARIDIR. */
 const BOLUMLER = [
   { ad: 'manual', baslik: 'ozellikler.bolum.seans.baslik', metin: 'ozellikler.bolum.seans.metin', alt: 'ozellikler.bolum.seans.gorsel' },
   { ad: 'saved', baslik: 'ozellikler.bolum.kayitli.baslik', metin: 'ozellikler.bolum.kayitli.metin', alt: 'ozellikler.bolum.kayitli.gorsel' },
   { ad: 'demo', baslik: 'ozellikler.bolum.ogretici.baslik', metin: 'ozellikler.bolum.ogretici.metin', alt: 'ana.kisi.gosterim.gorsel' },
   { ad: 'history', baslik: 'ozellikler.bolum.hasta.baslik', metin: 'ozellikler.bolum.hasta.metin', alt: 'ozellikler.bolum.hasta.gorsel' },
   { ad: 'cat', baslik: 'ozellikler.bolum.kedi.baslik', metin: 'ozellikler.bolum.kedi.metin', alt: 'ana.kisi.sahip.gorsel' },
+  { ad: 'aipro', baslik: 'ozellikler.bolum.aiPro.baslik', metin: 'ozellikler.bolum.aiPro.metin', alt: 'ozellikler.bolum.aiPro.gorsel' },
   { ad: 'experiment', baslik: 'ozellikler.bolum.deney.baslik', metin: 'ozellikler.bolum.deney.metin', alt: 'ana.kisi.arastirmaci.gorsel' },
 ] as const satisfies readonly { ad: string; baslik: ParseKeys; metin: ParseKeys; alt: ParseKeys }[]
+
+/** Bölüm görüntüsünün eni: 12 sütunun 8'i, telefonda tam en. */
+const BOLUM_SIZES = '(min-width: 1536px) 789px, (min-width: 1024px) 757px, calc(100vw - 40px)'
 
 export default function Features() {
   const { t } = useTranslation()
@@ -55,7 +59,7 @@ export default function Features() {
                   <h3 className="text-3xl">{t(b.baslik)}</h3>
                   <p className="mt-3 max-w-xl text-muted">{t(b.metin)}</p>
                 </div>
-                <EkranGorseli ad={b.ad} en={1100} boy={616} alt={t(b.alt)} />
+                <EkranGorseli ad={b.ad} en={1100} boy={616} sizes={BOLUM_SIZES} alt={t(b.alt)} />
               </div>
             ))}
           </div>

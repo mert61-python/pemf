@@ -91,3 +91,28 @@ def test_yazi_en_az_14_px():
             continue
         m = re.findall(r"text-xs\b|text-\[(?:\d|1[0-3])px\]", f.read_text(encoding="utf-8"))
         assert not m, f"{f.name}: {m}"
+
+
+def _webp_eni(yol) -> int:
+    b = yol.read_bytes()
+    assert b[:4] == b"RIFF" and b[8:16] == b"WEBPVP8 ", f"{yol.name}: kayıplı WebP değil"
+    return int.from_bytes(b[26:28], "little") & 0x3FFF
+
+
+def test_kucuk_program_goruntusu_adindaki_ende_ve_tam_boydan_hafif():
+    """WS3: tarayıcı `srcset`teki ene güvenir; dosya başka ende olsaydı bulanık ya da gereksiz büyük görüntü iner, kimse fark etmezdi."""
+    ekranlar = _WEB / "public/app-screens"
+    kucukler = sorted(ekranlar.glob("*/*-[0-9]*.webp"))
+    assert len(kucukler) == 20, [k.name for k in kucukler]
+    for k in kucukler:
+        ad, en = k.stem.rsplit("-", 1)
+        tam = k.with_name(f"{ad}.webp")
+        assert _webp_eni(k) == int(en) < _webp_eni(tam), k
+        assert k.stat().st_size < 0.8 * tam.stat().st_size, f"{k}: küçük görüntü yer kazandırmıyor"
+
+
+def test_sekme_simgesi_cizgi_gomulu_resim_degil():
+    """WS3: `favicon.svg` içine gömülü PNG taşıyordu (48 KB) ve HER sayfada iniyordu."""
+    simge = (_WEB / "public/favicon.svg").read_text(encoding="utf-8")
+    assert len(simge) < 2_000 and "<image" not in simge and "base64" not in simge
+    assert simge.count("<circle") == 3 and 'fill="#ef4444"' in simge

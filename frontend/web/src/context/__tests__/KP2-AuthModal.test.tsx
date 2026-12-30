@@ -846,6 +846,15 @@ describe('AuthModal — sekme geçişi', () => {
     expect(metin(gonderDugmesi())).toBe(t('hesap.girisYap'))
   })
 
+  it('soru ile bağlantı arasında boşluk kalır: esnek kutu sondaki boşluğu yutar, `gap` şart (WS3)', async () => {
+    await ac()
+    for (const yazi of [t('hesap.kayitOlun'), t('hesap.girisYapin')]) {
+      const d = dugme(c.agac, yazi)
+      expect(d.props.className).toMatch(/\btap gap-1\b/)
+      await c.tikla(d)
+    }
+  })
+
   it('kayıt sekmesinden girişe dönerken bilgi iletisi de silinir', async () => {
     await ac(undefined, 'checkout', 'signup')
     await c.yaz(eposta(), 'vet@ornek.test')

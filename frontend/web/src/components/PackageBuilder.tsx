@@ -44,16 +44,20 @@ export default function PackageBuilder() {
                   tipi ölçüleriyle EN kart 320 px'te 331 px oldu, sayfa yatay taştı (site-ci 0cf83c06; Windows'ta görünmez). */}
               {/* [W adım 8 / site-8] Rozet `absolute right-4 top-4` idi: dar kartta başlığın
                   ÜSTÜNE biniyordu (320 px'te başlık 81-244, rozet 224-283 → 20 px çakışma).
-                  Artık başlık satırının AKIŞINDA; başlık min-w-0 ile daralır, rozet shrink-0. */}
-              <div className="flex items-center gap-3">
-                <span
-                  className={`grid h-6 w-6 place-items-center rounded-md border transition-colors ${
-                    on ? 'border-primary bg-primary text-primary-fg' : 'border-border-strong text-transparent'
-                  }`}
-                >
-                  <Check className="h-4 w-4" />
+                  Artık başlık satırının AKIŞINDA; başlık min-w-0 ile daralır, rozet shrink-0.
+                  WS3 (30-12): ad tek sözcükse (EN "Veterinarian") daralamıyor, 768-820 px'te rozet yine üstüne biniyordu —
+                  sığmayınca rozet alt satıra iner (`flex-wrap`; kutu + ad tek öbek, `flex-auto` = öbek adın boyu kadar ister). */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="flex min-w-0 flex-auto items-center gap-3">
+                  <span
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-colors ${
+                      on ? 'border-primary bg-primary text-primary-fg' : 'border-border-strong text-transparent'
+                    }`}
+                  >
+                    <Check className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 text-lg font-bold">{m.name}</span>
                 </span>
-                <span className="min-w-0 flex-1 text-lg font-bold">{m.name}</span>
                 {m.recommended && (
                   <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-sm font-bold text-primary">
                     {t('indirme.paket.onerilen')}

@@ -346,9 +346,10 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
           hukuki metinde de somut olarak yazması gerekir.
           ⚠️ D2.06 (A-38, 2026-10-10): aşağıdaki maddeler yazılımın DEVREDEKİ varsayılanlarından türetilir ve
           backend/server/tests/test_kvkk_transfer_claims.py `data-saklama` anahtarlarıyla koddaki sayıya kilitler (headless bakımın
-          PEMF_RETAIN_* varsayılanları, ayar ucunun maskeleme süresi, günlük bakımın anonimleştirme eşiği). Kodda bir süre
-          değişirse metin de değişmeden kapı geçmez. Eski metin maskelemeyi "varsayılan olarak 365 gün sonra" anlatıyordu;
-          gerçekte maskeleme klinik onaylamadan HİÇ başlamaz (opt-in). */}
+          PEMF_RETAIN_* varsayılanları, adların sabit saklama süresi `PII_SAKLAMA_GUN`, günlük bakımın anonimleştirme eşiği). Kodda bir süre
+          değişirse metin de değişmeden kapı geçmez.
+          2.4.4 (DS-10 · Y771): adların süresi sabit 5 yıl; cümle sahibin onayladığı hâliyle AYNEN durur. Eski 41 numaralı madde ("süre
+          değiştirilebilir ya da kapatılabilir") artık yanlış olduğu için kalktı; cümle listede kalır, çünkü yalnız adlar için geçerlidir. */}
       <P>
         <Trans i18nKey="yasal.kvkk.35" {...yp} />
       </P>
@@ -369,9 +370,6 @@ const DOCS: Record<LegalSlug, (yp: YP) => ReactNode> = {
           <Trans i18nKey="yasal.kvkk.40" {...yp} />
         </li>
       </UL>
-      <P>
-        <Trans i18nKey="yasal.kvkk.41" {...yp} />
-      </P>
 
       <H2><Trans i18nKey="yasal.kvkk.42" {...yp} /></H2>
       <UL>

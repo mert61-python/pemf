@@ -24,7 +24,7 @@ const ON: readonly Bobin[] = [
 ]
 const SARGI = [1, 0.92, 0.84, 0.76]
 
-function BobinCizimi({ b }: { b: Bobin }) {
+function BobinCizimi({ b, sade }: { b: Bobin; sade: boolean }) {
   const [gx, gy] = b.rozet
   return (
     <g className="kabin-bobin" style={{ animationDelay: `${b.no * 90}ms` }}>
@@ -33,17 +33,23 @@ function BobinCizimi({ b }: { b: Bobin }) {
           <ellipse key={o} cx={b.x} cy={b.y} rx={Math.round(b.rx * o)} ry={Math.round(b.ry * o)} />
         ))}
       </g>
-      <circle className="kabin-rozet" cx={gx} cy={gy} r={17} />
-      <text x={gx} y={gy + 7}>{b.no}</text>
+      {!sade && (
+        <>
+          <circle className="kabin-rozet" cx={gx} cy={gy} r={17} />
+          <text x={gx} y={gy + 7}>{b.no}</text>
+        </>
+      )}
     </g>
   )
 }
 
-export default function CabinDrawing() {
+/** `sade`: başlatıcı maketindeki süs çizimi — numarasız, tek renk, ekran okuyucuya kapalı (anlatılan çizim ana sayfadakidir). */
+export default function CabinDrawing({ sade = false }: { sade?: boolean }) {
   const { t } = useTranslation()
+  const ad = sade ? { 'aria-hidden': true } : { role: 'img', 'aria-label': t('ana.kabin.cizimAciklamasi') }
   return (
-    <svg viewBox="30 18 742 672" role="img" aria-label={t('ana.kabin.cizimAciklamasi')} className="kabin block h-auto w-full">
-      {ARKA.map((b) => <BobinCizimi key={b.no} b={b} />)}
+    <svg viewBox="30 18 742 672" {...ad} className={sade ? 'kabin kabin-sade block h-auto w-full' : 'kabin block h-auto w-full'}>
+      {ARKA.map((b) => <BobinCizimi key={b.no} b={b} sade={sade} />)}
       {/* taban camı + arka çerçeve */}
       <path className="kabin-cam" d="M63 575 226 446 737 527 574 655Z" />
       <path className="kabin-cerceve" d="M226 446V35M737 527V115M574 655V244M63 575 226 446 737 527 574 655Z" />
@@ -52,7 +58,7 @@ export default function CabinDrawing() {
       {/* ön kenar + tavan camı */}
       <path className="kabin-cam" d="M63 163 226 35 737 115 574 244Z" />
       <path className="kabin-cerceve" d="M63 575V163M63 163 226 35 737 115 574 244Z" />
-      {ON.map((b) => <BobinCizimi key={b.no} b={b} />)}
+      {ON.map((b) => <BobinCizimi key={b.no} b={b} sade={sade} />)}
     </svg>
   )
 }

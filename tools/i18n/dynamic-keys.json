@@ -344,24 +344,24 @@
    "dosya": "frontend/web/src/pages/Features.tsx",
    "ifade": "t(b.baslik)",
    "onek": "",
-   "degerler": ["ozellikler.bolum.seans.baslik", "ozellikler.bolum.kayitli.baslik", "ozellikler.bolum.ogretici.baslik", "ozellikler.bolum.hasta.baslik", "ozellikler.bolum.kedi.baslik", "ozellikler.bolum.deney.baslik"],
-   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+   "degerler": ["ozellikler.bolum.seans.baslik", "ozellikler.bolum.kayitli.baslik", "ozellikler.bolum.ogretici.baslik", "ozellikler.bolum.hasta.baslik", "ozellikler.bolum.kedi.baslik", "ozellikler.bolum.aiPro.baslik", "ozellikler.bolum.deney.baslik"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 7 satırlık kapalı tablo"
   },
   {
    "yuzey": "site",
    "dosya": "frontend/web/src/pages/Features.tsx",
    "ifade": "t(b.metin)",
    "onek": "",
-   "degerler": ["ozellikler.bolum.seans.metin", "ozellikler.bolum.kayitli.metin", "ozellikler.bolum.ogretici.metin", "ozellikler.bolum.hasta.metin", "ozellikler.bolum.kedi.metin", "ozellikler.bolum.deney.metin"],
-   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+   "degerler": ["ozellikler.bolum.seans.metin", "ozellikler.bolum.kayitli.metin", "ozellikler.bolum.ogretici.metin", "ozellikler.bolum.hasta.metin", "ozellikler.bolum.kedi.metin", "ozellikler.bolum.aiPro.metin", "ozellikler.bolum.deney.metin"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 7 satırlık kapalı tablo"
   },
   {
    "yuzey": "site",
    "dosya": "frontend/web/src/pages/Features.tsx",
    "ifade": "t(b.alt)",
    "onek": "",
-   "degerler": ["ozellikler.bolum.seans.gorsel", "ozellikler.bolum.kayitli.gorsel", "ana.kisi.gosterim.gorsel", "ozellikler.bolum.hasta.gorsel", "ana.kisi.sahip.gorsel", "ana.kisi.arastirmaci.gorsel"],
-   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 6 satırlık kapalı tablo"
+   "degerler": ["ozellikler.bolum.seans.gorsel", "ozellikler.bolum.kayitli.gorsel", "ana.kisi.gosterim.gorsel", "ozellikler.bolum.hasta.gorsel", "ana.kisi.sahip.gorsel", "ozellikler.bolum.aiPro.gorsel", "ana.kisi.arastirmaci.gorsel"],
+   "gerekce": "ekran bölümü BOLUMLER tablosunda (modül düzeyi sabit) ANAHTAR olarak saklanır — 7 satırlık kapalı tablo"
   },
   {
    "yuzey": "site",

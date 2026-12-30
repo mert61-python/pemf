@@ -24,8 +24,8 @@
   "kisi": {
     "arastirmaci": {
       "baslik": "Araştırmacı",
-      "gorsel": "Araştırma ana ekranı: yeni deney kartı ve başlangıç adımları",
-      "metin": "Fantom ya da petri örneğini kabine koyar, değerleri onaylayıp deneyi başlatırsınız. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
+      "gorsel": "Araştırma ana ekranı: yeni deney kartı ve son deneyler",
+      "metin": "Fantomu kabine koyar, programın önerisini onaylayıp deneyi başlatırsınız. Petri deneyinin ayarlarını şimdilik elle girersiniz. Böbrek RNA, tomografi ve patoloji analizleri kabin istemez."
     },
     "gosterim": {
       "baslik": "Yalnız bakmak isteyen",
@@ -34,12 +34,12 @@
     },
     "sahip": {
       "baslik": "Evcil hayvan sahibi",
-      "gorsel": "Kedi ön değerlendirme ekranı: fotoğraf çekme ve dosya seçme düğmeleri",
+      "gorsel": "Kedi ön değerlendirme ekranı: yüz, miyavlama ve belirti seçenekleri, altında dosya seçme düğmesi",
       "metin": "Kedinizin yüz fotoğrafındaki ağrı işaretlerine baktırır, miyavlamasını kaydedersiniz. Sonuç ön değerlendirmedir, teşhis değildir; kararı veteriner hekiminiz verir. Şimdilik yalnız kediler için."
     },
     "veteriner": {
       "baslik": "Veteriner hekim",
-      "gorsel": "Hasta kartları ekranı: Boncuk, Karabaş ve Pamuk adlı örnek hastalar",
+      "gorsel": "Hastalar ekranı: örnek hastaların listesi; yanda Pamuk’un kartı ve son seansları",
       "metin": "Hastayı seçer, frekansı ve süreyi görür, seansı başlatırsınız. Biten seans hastanın geçmişine yazılır."
     }
   },
@@ -55,7 +55,7 @@
     "baslik": "Seans sürerken ekranda ne görürsünüz?",
     "bobin": {
       "baslik": "Bobinlerin durumu",
-      "metin": "Hangi bobinin bağlı, hangisinin çalıştığını tek tek görürsünüz."
+      "metin": "Kabin çiziminde çalışan bobin sarı yanar, bağlı olmayan kesik çizgili görünür."
     },
     "dur": {
       "baslik": "ACİL DURDUR",

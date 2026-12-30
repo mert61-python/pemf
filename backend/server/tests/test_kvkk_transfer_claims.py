@@ -230,11 +230,6 @@ def _maskeleme_suresi() -> int:
     raise AssertionError("thdb_pii.py: PII_SAKLAMA_GUN bulunamadı (kod değişmiş)")
 
 
-#: DS-10 → WS2 (2.4.4): kod 5 yıla geçti, sitenin gizlilik metni (`legal.json` 40 / 41) sahibin onayıyla AYNI SÜRÜMDE değişir. O ana dek yalnız
-#: bu tek fark (metin 365 · kod 1825) bilinir; metin değişince ya da başka sayı yazınca kapı KIRMIZI → bu satır o commit'te silinir.
-_METIN_BEKLENEN_GECIS = {"maskeleme": (365, 1825)}
-
-
 def _anonimlestirme_esigi() -> int:
     """Üretimdeki anonimleştirme eşiği: D2.54'ten beri günlük bakım `pemf_backend.maintenance.kvkk_anonymization.tur`u çağırır, eşik o modülün
     `ESIK_GUN`ü. Günlük döngüde sabit eşikli eski `anonymize_inactive_patients(<gün>)` çağrısı KALMAMALI (iki eşik = metin birine yanlış)."""
@@ -276,9 +271,6 @@ def test_KRITIK_saklama_sureleri_metinde_DEVREDEKI_kod_varsayilanlariyla_AYNI(me
     maddeler = _saklama_maddeleri(metin)
     eksik = sorted(set(beklenen) - set(maddeler))
     assert not eksik, f"§6 Saklama Süresi'nde madde YOK: {eksik} (yazılım bu süreleri uyguluyor — A-38)"
-    for anahtar, (metindeki, koddaki) in _METIN_BEKLENEN_GECIS.items():
-        assert beklenen[anahtar] == koddaki, f"'{anahtar}' geçiş kaydı bayat: kod artık {beklenen[anahtar]} gün"
-        beklenen[anahtar] = metindeki
     for anahtar, gun in beklenen.items():
         assert f"{gun} gün" in maddeler[anahtar], (
             f"§6 '{anahtar}' maddesi kodun uyguladığı {gun} günü söylemiyor: {maddeler[anahtar]!r}"
@@ -316,12 +308,14 @@ def test_KRITIK_maskeleme_suresi_ayar_ucu_ve_bakimda_AYNI():
     assert "PEMF_RETAIN_PII_DAYS" not in _retain_varsayilanlari()
 
 
-def test_KRITIK_A09_maskeleme_onayi_SUREYE_bagli_anlatilir(metin):
-    """D2.55 · A-09: onay yalnız verildiği süreye geçerli; süre değişince yeniden sorulur. Metin bunu söylemeli ve kod onayı süreyle
-    sormalı (`pii_onayi_var_mi(gun)`) — biri geri dönerse KIRMIZI. Davranış kapısı: backend/server/tests/test_pii_approval_tied_to_time_scope_A09_D255.py"""
+def test_KRITIK_A09_maskeleme_suresi_DEGISTIRILMEZ_anlatilir_ve_onay_SUREYE_bagli(metin):
+    """D2.55 · A-09 + DS-10 · Y771: süre sabittir ve metin bunu söyler ("değiştirilmez"); süreyi değiştiren / kapatan eski söz geri dönerse
+    KIRMIZI. Kod onayı yine süreyle sorar (`pii_onayi_var_mi(gun)`) — eski süreyle verilmiş onay 5 yıla taşınmaz. Davranış kapısı:
+    backend/server/tests/test_pii_approval_tied_to_time_scope_A09_D255.py"""
     madde = _saklama_maddeleri(metin)["maskeleme"]
-    assert "yeniden onay" in madde and "süre değiştirilirse" in madde, (
-        f"maskeleme maddesi A-09 yeniden onayını anlatmıyor: {madde!r}"
+    assert "değiştirilmez" in madde, f"maskeleme maddesi sürenin sabit olduğunu söylemiyor: {madde!r}"
+    assert not re.search(r"süre değiştirilirse|uygulama içinden değiştirilebilir|tamamen kapatılabilir", metin), (
+        "§6 sürenin değiştirilebildiğini / kapatılabildiğini söylüyor — yazılımda böyle bir ayar yok (DS-10)"
     )
     fn = _fonksiyon(ast.parse(_PII.read_text(encoding="utf-8")), "pii_onayi_var_mi")
     assert [a.arg for a in fn.args.args] == ["self", "gun"], (
@@ -331,9 +325,11 @@ def test_KRITIK_A09_maskeleme_onayi_SUREYE_bagli_anlatilir(metin):
 
 def test_KRITIK_maskeleme_OPT_IN_anlatilir_ve_gecmis_PII_maskesi_VARSAYILAN_KAPALI(metin):
     """Ö.4 / sahip kararı (bellek `pemf-history-pii-mask-opt-in`): maskeleme varsayılan KAPALI ve klinik ONAYI olmadan başlamaz.
-    Metin bunu söylemeli; `_redact_pii`'nin `PEMF_MASK_HISTORY_PII` varsayılanı "0" kalmalı. MUTASYON: varsayılan "1" → KIRMIZI."""
+    Metin bunu söylemeli (Y771 cümlesi: "klinik açıkça onaylamadan hiçbir kayda dokunulmaz"); `_redact_pii`'nin `PEMF_MASK_HISTORY_PII` varsayılanı "0" kalmalı. MUTASYON: varsayılan "1" → KIRMIZI."""
     madde = _saklama_maddeleri(metin)["maskeleme"]
-    assert "varsayılan olarak KAPALI" in madde and "onay" in madde, f"maskeleme maddesi opt-in'i anlatmıyor: {madde!r}"
+    assert "klinik açıkça onaylamadan hiçbir kayda dokunulmaz" in madde, (
+        f"maskeleme maddesi opt-in'i anlatmıyor: {madde!r}"
+    )
     fn = _fonksiyon(ast.parse(_PII.read_text(encoding="utf-8")), "_redact_pii")
     varsayilanlar = [
         d.args[1].value

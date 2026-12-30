@@ -148,7 +148,10 @@ describe('jargon: Türkçe karşılık', () => {
     // Yasal sorumluluk metninde bile geçen özelliğin ne olduğu hiçbir sayfada yazmıyordu.
     const cfg = gorunenMetinler(soy(CONFIG_SRC))
     expect(cfg).toMatch(/AI Pro/)
-    expect(cfg).toMatch(/sensör(den| geri)[^.'"]{0,120}(otomat|kendi)/i)
+    // WS2 (Y764): eski tarif ("sensörden gelen ölçümlere göre kendi kendine ayarlar") YANLIŞTI — AI Pro yeri kamerayla bulur, hekim onaylar.
+    expect(cfg).toMatch(/AI Pro, kabin kamerasıyla [^"]{0,120}yerini bulur/)
+    expect(cfg).toMatch(/onaylamadan hiçbir bobin çalışmaz/)
+    expect(Object.entries(TR).filter(([, d]) => /AI Pro[^.:]{0,120}(sensör|ölçümlere göre)/i.test(d)).map(([k]) => k)).toEqual([])
   })
 
   it('KARŞIT-KANIT: ürün/marka adları SİLİNMEZ (PEMF · AI Pro · iyzico gerekli terimler)', () => {

@@ -1,5 +1,5 @@
 {
-  "aciklama": "Cihazın Wi-Fi’sine telefonun kamerasıyla karekod okutarak bağlanırsınız. Seansı telefondan izler, ayarlar ve durdurursunuz; klinikteki bilgisayar açık olmalıdır.",
+  "aciklama": "Telefonu, bilgisayardaki karekodu okutarak bir kez eşlersiniz; kodu elle de yazabilirsiniz. Seansı telefondan izler, ayarlar ve durdurursunuz; klinikteki bilgisayar açık olmalıdır.",
   "altMetin": "PEMF Vet — {{title}}",
   "baslik": "Telefon, kabinin kumandası",
   "ekran": {

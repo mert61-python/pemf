@@ -99,11 +99,12 @@ describe('2) kalan kalemler', () => {
     expect(s).not.toMatch(/bu yüzden toplanmazlar/)
   })
 
-  it('KARŞIT-KANIT: KVKK’daki [REDACTED] ibaresi KALIR (sistem gerçekten böyle yazıyor)', () => {
-    // Yazılım kayda birebir `[REDACTED]` yazıyor (api/api_server.py, database/patient_database.py).
-    // Metinden silmek belgeyi YANLIŞ yapardı; yapılması gereken tek şey ne olduğunu açıklamaktı.
+  it('KRİTİK: KVKK adların süresini sahibin onayladığı cümleyle söyler; eski "süre değiştirilir / kapatılır" sözü dönmez (Y771)', () => {
+    // 2.4.4 (DS-10): süre sabit 5 yıl. Eski madde "varsayılan 365 gün, süre değiştirilebilir ya da kapatılabilir" diyor ve kayda yazılan
+    // `[REDACTED]` ibaresini açıklıyordu; sahip maddenin tamamını bu cümleyle değiştirdi. İbare geri yazılırsa AÇIKLAMASIYLA yazılır.
     const s = gorunenMetinler(soy(LEGAL_SRC))
-    expect(s).toMatch(/REDACTED/)
-    expect(s).toMatch(/REDACTED[\s\S]{0,240}(ibare|görün|yaz)/i)
+    expect(s).toContain('Adların maskelenme süresi 5 yıldır (1825 gün) ve değiştirilmez. Süresi dolan kayıtlar uygulamada sayısıyla gösterilir; klinik açıkça onaylamadan hiçbir kayda dokunulmaz.')
+    expect(s).not.toMatch(/Maskeleme süresi klinik tarafından|süre değiştirilirse|varsayılan <kalin>365 gün/)
+    expect(s).not.toMatch(/REDACTED(?![\s\S]{0,240}(ibare|görün|yaz))/i)
   })
 })

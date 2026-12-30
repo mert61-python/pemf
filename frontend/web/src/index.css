@@ -340,6 +340,17 @@
     font: 700 20px var(--font-baslik);
     text-anchor: middle;
   }
+  /* Başlatıcı maketi (components/LauncherMock.tsx): gerçek başlatıcının koyu zemini, çizim tek renk */
+  .maket {
+    background: #081c1d;
+  }
+  .maket-secili {
+    background: #17393b;
+  }
+  .kabin-sade .kabin-bobin ellipse {
+    fill: none;
+    stroke: #cfe5dd;
+  }
   /* Açılışta bir kez: bobinler numara sırasıyla belirir. */
   @media (prefers-reduced-motion: no-preference) {
     .kabin-bobin {

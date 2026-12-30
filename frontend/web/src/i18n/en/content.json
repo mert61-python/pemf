@@ -73,7 +73,7 @@
       "baslik": "Automatic Updates"
     },
     "f4": {
-      "aciklama": "Pain score from a photo of the cat’s face, three-dimensional organ position and AI Pro — an automatic mode that adjusts the session on its own according to measurements from the sensor."
+      "aciklama": "Pain score from a photo of the cat’s face, three-dimensional organ position and AI Pro: a session that finds the cat with the camera and starts once the veterinarian approves."
     },
     "f5": {
       "aciklama": "Emergency stop button and automatic time limit: a session can be stopped at any moment and ends when the set duration is up.",
@@ -115,7 +115,7 @@
       "cta": "Choose Pro",
       "jeton": "500 credits per month (≈500 AI analyses)",
       "o1": "Veterinarian profile · up to 5 devices",
-      "o2": "AI Hub + AI Pro (automatic session based on the sensor)",
+      "o2": "AI Hub + AI Pro (cats: camera positioning, veterinarian-approved session)",
       "o3": "You top up used-up credits with an extra pack"
     },
     "proPlus": {
@@ -154,17 +154,17 @@
       "ic1": "Manual adjustment of frequency and coils",
       "ic2": "Live sensor screen (field strength mT · temperature °C)",
       "ic3": "Encrypted patient records + clinic statistics",
-      "ic4": "AI Pro: an automatic session that adjusts itself to the measurements",
+      "ic4": "AI Pro: a veterinarian-approved session that finds the cat with the camera",
       "ic5": "All clinical AI models",
       "tagline": "Full clinical control: manual frequency adjustment, live sensor, patient records."
     }
   },
   "sirket": {
-    "guncelleme": "December 27, 2026"
+    "guncelleme": "December 30, 2026"
   },
   "sss": {
     "aiPro": {
-      "a": "AI Pro is the mode that automatically updates session settings by looking at the measurements coming from the sensors during the session (temperature, field strength, camera image). YOU always start the session and YOU stop it; emergency stop and the time limit always take priority. The device does not start a session on its own or without veterinarian supervision — the final decision and responsibility belong to the veterinarian.",
+      "a": "AI Pro uses the cabin camera to find the cat and the organ you choose, and prepares a suggestion for the coils. No coil runs until you approve the suggestion. While the session runs, the camera follows the position and the coils are adjusted to it; if the cat leaves the cabin, the coils stop and do not run again until you press “Resume”. YOU always start the session and YOU stop it; emergency stop and the time limit always take priority. The device does not start a session on its own or without veterinarian supervision — the final decision and responsibility belong to the veterinarian. It is available only in the Veterinarian profile, only for cats, and on a device whose cabin has been calibrated. ⚠️ AI Pro has been tested from start to finish with a simulated board; it has not yet been tested with a real board or a real animal. Stay with the cat for the whole session.",
       "q": "What is AI Pro? Does it start a session on the animal on its own?"
     },
     "arastirma": {
@@ -220,19 +220,19 @@
       "q": "What exactly is the program I downloaded?"
     },
     "telefon": {
-      "a": "The phone app is a full remote control that connects to the device in your clinic: you can start and stop sessions, change coil settings, watch sensor measurements live, trigger an emergency stop and look at patient records. Because the device is connected to the computer in the clinic, that computer must be on; you reach it directly when on the same network and over a secure connection when away. You sign in with the same account as on the desktop.",
+      "a": "The phone app is a full remote control that connects to the device in your clinic: you can start and stop sessions, change coil settings, watch sensor measurements live, trigger an emergency stop and look at patient records. You pair the phone with the computer once: scan the QR code under Settings › Phones on the computer with the phone, or type the code by hand. Because the device is connected to the computer in the clinic, that computer must be on; you reach it directly when on the same network and over a secure connection when away. You sign in with the same account as on the desktop.",
       "q": "What is the phone app for?"
     },
     "testNotu": "No credits are deducted during the test phase, so analyses currently work offline too."
   },
   "surum": {
     "n1": "New look: the cabin drawing is in the middle of the screen and AI results appear next to the photo; the launcher is renewed too.",
-    "n2": "AI Pro for cats is on: the coils do not run until the vet approves, and they stop when the cat leaves the cabin. Tested with a simulated board, not yet with a real animal.",
+    "n2": "AI Pro for cats is on: the coils do not run until the vet approves, and they stop when the cat leaves the cabin. Tested with a simulated board; not yet tested with a real board or a real animal.",
     "n3": "The phone pairs by QR code; when a session ends you are told on whichever screen you are; a session does not start with an invalid duration.",
     "n4": "This update is a large download once (1.8–2.2 GB on the computer); later versions will be small. Your records stay in place. If you come from 2.4.2 or older, check the patient cards you edited before."
   },
   "uyari": {
-    "tibbi": "PEMF Vet is clinical support software designed to be used under the supervision of a veterinarian. Smart diagnosis and AI analysis outputs are for information only; they do not replace the veterinarian’s medical diagnosis, decisions and treatment. Autonomous session (AI Pro) features are used under the veterinarian’s responsibility."
+    "tibbi": "PEMF Vet is clinical support software designed to be used under the supervision of a veterinarian. AI preliminary assessment and analysis outputs are for information only; they do not replace the veterinarian’s medical diagnosis, decisions and treatment. Autonomous session (AI Pro) features are used under the veterinarian’s responsibility."
   },
   "yasal": {
     "cerez": "Cookie Policy",

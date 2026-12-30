@@ -24,8 +24,8 @@
   "kisi": {
     "arastirmaci": {
       "baslik": "Researcher",
-      "gorsel": "Research home screen: the new experiment card and the first steps",
-      "metin": "You put the phantom or the well plate in the cabin, confirm the values and start the experiment. Kidney RNA, tomography and pathology analyses do not need the cabin."
+      "gorsel": "Research home screen: the new experiment card and recent experiments",
+      "metin": "You put the phantom in the cabin, approve the program’s suggestion and start the experiment. For now you enter the settings of a well plate experiment by hand. Kidney RNA, tomography and pathology analyses do not need the cabin."
     },
     "gosterim": {
       "baslik": "Just looking",
@@ -34,12 +34,12 @@
     },
     "sahip": {
       "baslik": "Pet owner",
-      "gorsel": "Cat preliminary assessment screen: buttons for taking a photo and choosing a file",
+      "gorsel": "Cat preliminary assessment screen: face, meow and symptom options, with the button for choosing a file below",
       "metin": "You let the program look for signs of pain in a photo of your cat’s face and record its meowing. The result is a preliminary assessment, not a diagnosis; your veterinarian makes the decision. For cats only for now."
     },
     "veteriner": {
       "baslik": "Veterinarian",
-      "gorsel": "Patient cards screen with the example patients Boncuk, Karabaş and Pamuk",
+      "gorsel": "Patients screen: the list of example patients, with Pamuk’s card and recent sessions beside it",
       "metin": "You choose the patient, see the frequency and the duration, and start the session. A finished session is written to the patient’s history."
     }
   },
@@ -55,7 +55,7 @@
     "baslik": "What do you see while a session runs?",
     "bobin": {
       "baslik": "State of the coils",
-      "metin": "You see one by one which coil is connected and which one is running."
+      "metin": "On the cabin drawing a running coil lights up yellow and a disconnected one is dashed."
     },
     "dur": {
       "baslik": "EMERGENCY STOP",

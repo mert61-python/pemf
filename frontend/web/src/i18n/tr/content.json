@@ -73,7 +73,7 @@
       "baslik": "Otomatik Güncellemeler"
     },
     "f4": {
-      "aciklama": "Kedinin yüz fotoğrafından ağrı skoru, organların üç boyutlu konumu ve AI Pro — sensörden gelen ölçümlere göre seansı kendi kendine ayarlayan otomatik mod."
+      "aciklama": "Kedinin yüz fotoğrafından ağrı skoru, organların üç boyutlu konumu ve AI Pro: kamerayla kedinin yerini bulan, hekim onaylayınca başlayan seans."
     },
     "f5": {
       "aciklama": "Acil durdurma düğmesi ve otomatik süre sınırı: seans her an durdurulabilir ve ayarlanan süre dolunca sona erer.",
@@ -115,7 +115,7 @@
       "cta": "Pro’yu Seç",
       "jeton": "Ayda 500 jeton (≈500 yapay zekâ analizi)",
       "o1": "Veteriner profili · 5 cihaza kadar",
-      "o2": "Yapay Zekâ Merkezi + AI Pro (sensöre göre otomatik seans)",
+      "o2": "Yapay Zekâ Merkezi + AI Pro (kedi: kamerayla yer bulma, hekim onaylı seans)",
       "o3": "Biten jetonu ek paketle tamamlarsınız"
     },
     "proPlus": {
@@ -154,17 +154,17 @@
       "ic1": "Frekans ve bobinleri elle ayarlama",
       "ic2": "Canlı sensör ekranı (alan şiddeti mT · sıcaklık °C)",
       "ic3": "Şifreli hasta kayıtları + klinik istatistikleri",
-      "ic4": "AI Pro: ölçümlere göre kendini ayarlayan otomatik seans",
+      "ic4": "AI Pro: kamerayla kedinin yerini bulan, hekim onaylı seans",
       "ic5": "Tüm klinik AI modelleri",
       "tagline": "Tam klinik kontrol: frekansı elle ayarlama, canlı sensör, hasta kayıtları."
     }
   },
   "sirket": {
-    "guncelleme": "27 Aralık 2026"
+    "guncelleme": "30 Aralık 2026"
   },
   "sss": {
     "aiPro": {
-      "a": "AI Pro, seans sırasında sensörlerden gelen ölçümlere (sıcaklık, alan şiddeti, kamera görüntüsü) bakarak seans ayarlarını otomatik güncelleyen moddur. Seansı HER ZAMAN siz başlatır, siz durdurursunuz; acil durdurma ve süre sınırı her koşulda önceliklidir. Cihaz kendi kendine ve hekim denetimi olmadan seans başlatmaz — nihai karar ve sorumluluk hekimindir.",
+      "a": "AI Pro, kabin kamerasıyla kedinin ve seçtiğiniz organın yerini bulur, bobinler için bir öneri hazırlar. Siz öneriyi onaylamadan hiçbir bobin çalışmaz. Seans sürerken kamera yeri izler, bobinler ona göre ayarlanır; kedi kabinden çıkarsa bobinler durur ve siz “Sürdür”e basmadan yeniden çalışmaz. Seansı HER ZAMAN siz başlatır, siz durdurursunuz; acil durdurma ve süre sınırı her koşulda önceliklidir. Cihaz kendi kendine ve hekim denetimi olmadan seans başlatmaz — nihai karar ve sorumluluk hekimindir. Yalnız Veteriner Hekim profilinde, yalnız kediler için ve kabin kalibrasyonu yapılmış cihazda kullanılır. ⚠️ AI Pro sanal kartla baştan sona denendi; gerçek kart ve gerçek hayvanla henüz denenmedi. Seans boyunca kedinin başından ayrılmayın.",
       "q": "AI Pro nedir? Hayvana kendi başına seans mı başlatır?"
     },
     "arastirma": {
@@ -220,19 +220,19 @@
       "q": "İndirdiğim program tam olarak nedir?"
     },
     "telefon": {
-      "a": "Telefon uygulaması kliniğinizdeki cihaza bağlanan tam bir kumandadır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensör ölçümlerini canlı izleyebilir, acil durdurma yapabilir ve hasta kayıtlarına bakabilirsiniz. Cihaz klinikteki bilgisayara bağlı olduğu için o bilgisayarın açık olması gerekir; aynı ağdayken doğrudan, dışarıdayken güvenli bağlantıyla erişirsiniz. Giriş için masaüstüyle aynı hesabı kullanırsınız.",
+      "a": "Telefon uygulaması kliniğinizdeki cihaza bağlanan tam bir kumandadır: seans başlatıp durdurabilir, bobin ayarlarını değiştirebilir, sensör ölçümlerini canlı izleyebilir, acil durdurma yapabilir ve hasta kayıtlarına bakabilirsiniz. Telefonu bilgisayarla bir kez eşlersiniz: bilgisayarda Ayarlar › Telefonlar altındaki karekodu telefona okutur ya da kodu elle yazarsınız. Cihaz klinikteki bilgisayara bağlı olduğu için o bilgisayarın açık olması gerekir; aynı ağdayken doğrudan, dışarıdayken güvenli bağlantıyla erişirsiniz. Giriş için masaüstüyle aynı hesabı kullanırsınız.",
       "q": "Telefon uygulaması ne işe yarıyor?"
     },
     "testNotu": "Test aşamasında jeton düşülmez; bu yüzden analiz şu an internetsiz de çalışır."
   },
   "surum": {
     "n1": "Yeni görünüm: kabin çizimi ekranın ortasında, yapay zekâ sonucu fotoğrafın yanında; başlatıcı da yenilendi.",
-    "n2": "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi, gerçek hayvanda henüz denenmedi.",
+    "n2": "Kedide AI Pro açıldı: öneriyi hekim onaylamadan bobin çalışmaz, kedi kabinden çıkınca durur. Sanal kartla denendi; gerçek kart ve gerçek hayvanla henüz denenmedi.",
     "n3": "Telefon karekodla eşleşir; seans bitince hangi ekranda olursanız olun haber çıkar; olmaz bir süreyle seans başlamaz.",
     "n4": "Bu güncelleme bir kez büyük iner (bilgisayarda 1,8–2,2 GB); sonraki sürümler küçük olur. Kayıtlarınız yerinde kalır. 2.4.2 ya da daha eskiden geçiyorsanız önceden düzenlediğiniz hasta kartlarını kontrol edin."
   },
   "uyari": {
-    "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Akıllı teşhis ve AI analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."
+    "tibbi": "PEMF Vet, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış klinik destek yazılımıdır. Yapay zekâ ile ön değerlendirme ve analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri veteriner hekim sorumluluğunda kullanılır."
   },
   "yasal": {
     "cerez": "Çerez Politikası",

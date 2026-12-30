@@ -141,6 +141,8 @@ describe('geniş ekran ve akış', () => {
     expect(paket).not.toMatch(/absolute right-4 top-4/)
     expect(paket, 'başlık daralabilmeli, rozet daralmamalı').toMatch(/min-w-0 flex-1 text-lg font-bold/)
     expect(paket).toMatch(/shrink-0 rounded-full bg-primary\/15/)
+    // WS3 (30-12), ÖLÇÜLDÜ 820 px EN: tek sözcüklük ad ("Veterinarian") daralamaz, rozet üstüne biniyordu → sığmayınca alt satır.
+    expect(paket, 'satır sarılabilmeli').toMatch(/<div className="flex flex-wrap items-center gap-x-3 gap-y-1">\s*<span className="flex min-w-0 flex-auto items-center gap-3">/)
   })
 
   it('hesap menüsü 320 px görünüm alanını AŞMAZ ve çekmecede akışa girer', () => {

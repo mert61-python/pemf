@@ -857,7 +857,8 @@ describe('WS1 · üst menü, sayfa başlığı, sayfa geçişi', () => {
     vi.stubGlobal('window', { location: konum, scrollTo })
     try {
       await ciz(<App />)
-      expect(scrollTo.mock.calls).toEqual([[0, 0]])
+      // WS3: `instant` şart — yoksa `html { scroll-behavior: smooth }` yeni sayfayı sonundan başlatıp yukarı kaydırıyor.
+      expect(scrollTo.mock.calls).toEqual([[{ top: 0, left: 0, behavior: 'instant' }]])
       expect(hepsi(c.agac, (d) => ['header', 'main', 'footer'].includes(d.tip)).map((d) => d.tip)).toEqual(['header', 'main', 'footer'])
       durum.yol = '/pricing'
       c.yenile()

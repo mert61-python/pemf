@@ -23,7 +23,8 @@ import PageMeta from './components/PageMeta'
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // `instant`: sitenin yumuşak kaydırması burada çalışırsa yeni sayfa SONUNDAN açılıp 0,5–1,4 sn yukarı akıyordu (WS3 ölçümü).
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname])
   return null
 }

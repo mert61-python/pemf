@@ -122,6 +122,8 @@ Token'lar `src/index.css` `@theme` içinde; yazı / zemin karşıtlığı ≥ 4,
 
 - **Alan haritası, alan değeri (mT) ve kabin ölçüsü siteye KONMAZ** (depo herkese açık; Y767). Program görüntüsü eklerken `public/app-screens/{tr,en}` ve
   `cabinDrawing.WS1.test.tsx`'teki ad listesi birlikte güncellenir.
+- Her program görüntüsü iki ende durur: tam boy `<ad>.webp` ve küçük boy `<ad>-<en>.webp` (800; `session` 960, `session-phone` 300). Tarayıcı `EkranGorseli`'ye
+  verilen `sizes`'a göre seçer; görüntünün sayfadaki eni değişirse `sizes` de değişir.
 - Her sayfanın statik HTML'i derlemede üretilir (`src/lib/pageHtml.ts` → `dist/<yol>/index.html`): başlık ve açıklama JavaScript'siz de doğrudur.
 
 ## vercel.json — güvenlik başlıklarının gerekçesi

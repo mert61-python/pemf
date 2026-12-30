@@ -96,7 +96,7 @@ const ALTIN: Record<string, string> = {
   "yasal.kullanim.10": "3. Fikri Mülkiyet",
   "yasal.kullanim.11": "{{marka}} yazılımı, yapay zekâ modelleri, arayüz, marka, logo ve tüm içerik; Satıcı'ya veya lisans verenlerine ait olup fikri mülkiyet mevzuatı ile korunmaktadır. Abonelik size, hizmeti kişisel/ kurumsal kullanımınız için sınırlı, münhasır olmayan ve devredilemez bir kullanım hakkı tanır; mülkiyet veya başkaca bir hak devri anlamına gelmez.",
   "yasal.kullanim.12": "4. Sorumluluğun Sınırlandırılması ve Tıbbi Uyarı",
-  "yasal.kullanim.13": "<kalin>Tıbbi/veteriner sorumluluk uyarısı:</kalin> {{marka}}, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış bir klinik destek yazılımıdır. Akıllı teşhis ve yapay zekâ analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri de dâhil olmak üzere tüm klinik kararlar ve uygulamalar, ilgili veteriner hekimin gözetimi ve sorumluluğu altındadır.",
+  "yasal.kullanim.13": "<kalin>Tıbbi/veteriner sorumluluk uyarısı:</kalin> {{marka}}, veteriner hekim gözetiminde kullanılmak üzere tasarlanmış bir klinik destek yazılımıdır. Yapay zekâ ile ön değerlendirme ve analiz çıktıları bilgilendirme amaçlıdır; veteriner hekimin tıbbi teşhis, karar ve tedavisinin yerine geçmez. Otonom seans (AI Pro) özellikleri de dâhil olmak üzere tüm klinik kararlar ve uygulamalar, ilgili veteriner hekimin gözetimi ve sorumluluğu altındadır.",
   "yasal.kullanim.14": "Hizmet \"olduğu gibi\" ve \"mevcut hâliyle\" sunulur. Yürürlükteki mevzuatın izin verdiği azami ölçüde; Satıcı, hizmetin kesintisiz veya hatasız olacağını garanti etmez ve hizmetin kullanımından doğan dolaylı zararlardan sorumlu tutulamaz. Bu madde, tüketici mevzuatından doğan haklarınızı ortadan kaldırmaz.",
   "yasal.kullanim.15": "5. Ücretlendirme ve Abonelik",
   "yasal.kullanim.16": "Ücretli seviyelere ilişkin bedel, ödeme, otomatik yenileme, iptal ve iade koşulları; Mesafeli Satış Sözleşmesi, Ön Bilgilendirme Formu ve İptal/İade/Cayma belgelerinde düzenlenmiştir.",
@@ -147,8 +147,7 @@ const ALTIN: Record<string, string> = {
   "yasal.kvkk.37": "Uygulanan doz kayıtları (hangi bobin, hangi frekans ve oranla, ne kadar süre çalıştı): <kalin>3650 gün (10 yıl)</kalin>.",
   "yasal.kvkk.38": "Seans olay kayıtları (başlatma, bitiş ve benzeri): <kalin>365 gün</kalin>. Acil durdurma kayıtları (nedeniyle birlikte: aşırı akım, iletişim reddi, kart bağlantısının kopması ve benzeri), acil durdurma kilidinin sıfırlanması, AI önerisinin hekim tarafından onaylanması ya da reddedilmesi ve seansı kesen servis kapanışı <kalin>SÜRESİZ</kalin> saklanır. Süresi dolan olayların silinmesi, silinen kayıt sayısıyla denetim izine yazılır.",
   "yasal.kvkk.39": "Hasta kimlik bilgileri: <kalin>1825 gün (5 yıl)</kalin> boyunca tedavi kaydı olmayan hastanın adı, sahibinin adı, iletişim bilgileri, yaşı ve kilosu — seans ve AI analiz kayıtlarındaki adı dahil — anonimleştirilir; bu işlem geri alınamaz olduğu için klinik <kalin>açıkça onaylamadan başlamaz</kalin> (Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi, bekleyen hasta sayısı gösterilir). Tedavi verileri (uygulanan doz, süre, sensör ölçümleri), tür/ırk bilgisi ve tedaviyi uygulayan hekimin adı kalır.",
-  "yasal.kvkk.40": "Seans kayıtlarındaki adların maskelenmesi <kalin>varsayılan olarak KAPALI</kalin>dır ve klinik açıkça onaylamadan başlamaz. Klinik onaylarsa, seçilen süreden (varsayılan <kalin>365 gün</kalin>) eski seans kayıtlarındaki hasta ve operatör adları ile serbest metin notlar geri dönüşsüz biçimde maskelenir: kayıtta adın yerinde <kod>[REDACTED]</kod> ibaresi görünür. Tedavi verileri maskelenmez. Onay yalnız verildiği süre için geçerlidir: süre değiştirilirse onay düşer ve yeni süreyle etkilenecek kayıt sayısı gösterilerek<kalin> yeniden onay</kalin> istenir.",
-  "yasal.kvkk.41": "Maskeleme süresi klinik tarafından uygulama içinden değiştirilebilir (Ayarlar → Yedek ve veri saklama → Veri Saklama Süresi) veya tamamen kapatılabilir; tıbbi ve hukuki saklama yükümlülüğü ülkeye ve olaya göre değiştiğinden karar veri sorumlusu kliniğe aittir.",
+  "yasal.kvkk.40": "Adların maskelenme süresi 5 yıldır (1825 gün) ve değiştirilmez. Süresi dolan kayıtlar uygulamada sayısıyla gösterilir; klinik açıkça onaylamadan hiçbir kayda dokunulmaz.",
   "yasal.kvkk.42": "7. İlgili Kişinin Hakları (KVKK m.11)",
   "yasal.kvkk.43": "Kişisel verinizin işlenip işlenmediğini öğrenme ve işlenmişse buna ilişkin bilgi talep etme.",
   "yasal.kvkk.44": "İşleme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme.",
@@ -271,8 +270,8 @@ afterEach(async () => {
 describe('site-12e-yasal · altın tablo', () => {
   const anahtarlar = Object.keys(ALTIN).sort()
 
-  it('184 anahtar (kapı küçülmesin; WS1 / Y767: analitik çerez cümlesi çıktı)', () => {
-    expect(anahtarlar.length).toBe(184)
+  it('183 anahtar (kapı küçülmesin; WS1 / Y767: analitik çerez cümlesi çıktı · WS2 / Y771: iki saklama cümlesi tek maddede)', () => {
+    expect(anahtarlar.length).toBe(183)
   })
 
   for (const k of anahtarlar) {
