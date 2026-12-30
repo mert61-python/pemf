@@ -29,7 +29,7 @@ def test_KRITIK_B2_bosta_secilen_kuyu_HAZIRLIGA_tasinir_otomatige_DUSMEZ(ortam, 
     air, c = ortam
     assert c.post("/api/ai/pro/organ", json={"organ_id": 11, "model": "petri", "client_id": "panel"}).status_code == 200
     monkeypatch.setattr(air.cabin_camera, "secili_kamera", lambda: {"indeks": 0, "kaynak": "ayar"})
-    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda: None)  # kamera / model açılmaz
+    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda *_: None)  # kamera / model açılmaz
     r = c.post("/api/ai/pro/hazirlik/baslat", json={"organ_id": 11, "model": "petri", "client_id": "panel"})
     assert r.status_code == 200, r.text
     assert air._ai_hedef_modeli == "petri"

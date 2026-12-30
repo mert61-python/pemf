@@ -782,6 +782,7 @@ _frame_kayip_kilit = _ai_threading.Lock()
 # sunucu-kamera karşılığı (1.9.22 mobil kapalı-döngü düzeltmesi web'e uygulanmamıştı).
 _ai_hazirlik_active = False
 _ai_hazirlik_thread = None
+_ai_hazirlik_dur = _ai_threading.Event()  # süren önizlemenin KENDİ «dur»u: yenisi başlasa da durdurulan döngü sürmez
 _ai_hazirlik_started_at = 0.0
 _AI_HAZIRLIK_TAVAN_S = 120  # önizleme üst sınırı — kamera sonsuza dek tutulmasın (mobil HAZIRLIK_TAVAN paritesi)
 # B3 (siyah ekran, 2026-09-03): önizleme thread'i kamera/model hatasıyla SESSİZCE ölüyordu; /baslat
@@ -2538,8 +2539,24 @@ def _hazirlik_isaret_denetimi(cap, ilk_kare, sag) -> bool:
     return ozet.get("neden") in _ISARET_YENIDEN_NEDENLER
 
 
+def _ai_hazirlik_bitti(dur, kod: str = "", metin: str = "", saglayici=None, kamera: dict | None = None) -> None:
+    """Önizleme kendiliğinden bitti (süresi doldu ya da hata). Durdurulduysa bayrak ve hata artık SONRAKİ önizlemenindir → dokunulmaz."""
+    global _ai_hazirlik_active, _ai_hazirlik_hata, _ai_hazirlik_hata_kodu, _ai_hazirlik_hata_saglayici
+    global _ai_hazirlik_hata_kamera
+    with _ai_loop_lock:
+        if dur.is_set():
+            return
+        if kod:
+            if kamera is not None:
+                _ai_hazirlik_hata_kamera = kamera
+            _ai_hazirlik_hata_kodu = kod
+            _ai_hazirlik_hata = metin
+            _ai_hazirlik_hata_saglayici = saglayici
+        _ai_hazirlik_active = False
+
+
 @reply_priority.api_oncelikli  # R4-B.4 / TE-10 (Y524): GIL devri ~15,6 → ~1 ms (Windows zamanlayıcısı) — API beklemez
-def _ai_hazirlik_loop():
+def _ai_hazirlik_loop(dur=None, onceki=None):
     """WEB/sunucu-kameralı HAZIRLIK önizlemesi: kamerayı açar, seçili organı periyodik LOKALİZE eder
     (cache'i günceller) ama BOBİN SÜRMEZ ve SEANS BAŞLATMAZ (`_active_session`e / `_ai_loop_active`e
     dokunmaz). Panel /ai/pro/status'tan `localized` görünce öneriyi (propose) OTOMATİK ister.
@@ -2548,9 +2565,13 @@ def _ai_hazirlik_loop():
     açamaz. `/ai/pro/start` bu önizlemeyi ÖNCE durdurup kamerayı bıraktırır (join), sonra seans
     loop'unu başlatır. `/ai/pro/hazirlik/baslat` da seans aktifken (`_ai_loop_active`) başlamaz.
     ⚠️ Lokalizasyon yolu `_ai_pro_loop` ile BİREBİR (relocalize-tüket + organ-snapshot, denetim P2);
-    değişirse İKİSİ birlikte güncellenmeli."""
-    global _ai_hazirlik_active, _ai_relocalize, _ai_hazirlik_hata, _ai_hazirlik_hata_kodu, _ai_hazirlik_hata_saglayici
-    global _ai_hazirlik_hata_kamera
+    değişirse İKİSİ birlikte güncellenmeli.
+
+    `dur`: bu önizlemenin durdurma işareti. `onceki`: durdurulmuş ama ölçümünü / yüklemesini bitirmemiş önizleme — kamerayı bırakması beklenir."""
+    global _ai_relocalize
+    dur = dur or _ai_threading.Event()
+    if onceki is not None:
+        onceki.join(timeout=_AI_HAZIRLIK_TAVAN_S)
     _sag = _aktif_saglayici()
     logger.info("AI Pro HAZIRLIK önizlemesi BAŞLADI (model=%s, sunucu kamerası, sürüş YOK).", _sag.ad)
     # MODEL KAMERADAN ÖNCE (2026-09-09): eskiden kamera açılıp SONRA model yükleniyordu. Ağır
@@ -2561,9 +2582,9 @@ def _ai_hazirlik_loop():
         _sag.yukle()
     except Exception as e:
         logger.error("Hazırlık: %s yüklenemedi (kamera hiç açılmadı): %s", _sag.ad, e)
-        _ai_hazirlik_hata_kodu, _ai_hazirlik_hata = _hazirlik_hata_sinifi(e, _sag)
-        _ai_hazirlik_hata_saglayici = _sag
-        _ai_hazirlik_active = False
+        _ai_hazirlik_bitti(dur, *_hazirlik_hata_sinifi(e, _sag), _sag)
+        return
+    if dur.is_set():  # yüklenirken durduruldu: kamera hiç açılmaz
         return
     # T2D-2 (Tezgâh-2 #3): sabit `VideoCapture(0)` dahili kamerayı açıyordu → seçili KABİN kamerası, ilk okumadan önce 1920×1080.
     try:
@@ -2575,19 +2596,14 @@ def _ai_hazirlik_loop():
         # AP-23 (ev denemesi 14 Kasım): seçili kamera TAKILI DEĞİLSE kod ayrı (`kamera_bulunamadi`) — eskiden kod `kamera_secilmedi`
         # kalıyor, durum yanıtı metni koddan yeniden üretince kimlik kayboluyor ve "seçilmedi" deniyordu.
         _bulunamadi = isinstance(e, cabin_camera.KameraBulunamadi)
-        _ai_hazirlik_hata_kamera = dict(e.secim.get("kimlik") or {}) if _bulunamadi else {}
-        _ai_hazirlik_hata_kodu = "kamera_bulunamadi" if _bulunamadi else "kamera_secilmedi"
-        _ai_hazirlik_hata = _hazirlik_hata_metni(_ai_hazirlik_hata_kodu, "")
-        _ai_hazirlik_hata_saglayici = _sag
-        _ai_hazirlik_active = False
+        _kod = "kamera_bulunamadi" if _bulunamadi else "kamera_secilmedi"
+        _takili_olmayan = dict(e.secim.get("kimlik") or {}) if _bulunamadi else {}
+        _ai_hazirlik_bitti(dur, _kod, _hazirlik_hata_metni(_kod, ""), _sag, _takili_olmayan)
         return
     if not cap.isOpened():
         logger.error("Hazırlık: kabin kamerası açılamadı (indeks %s).", _kamera_no)  # ham ayrıntı YALNIZ log'a
         cap.release()
-        _ai_hazirlik_hata_kodu = "kamera"
-        _ai_hazirlik_hata = _hazirlik_hata_metni("kamera", "")
-        _ai_hazirlik_hata_saglayici = _sag
-        _ai_hazirlik_active = False
+        _ai_hazirlik_bitti(dur, "kamera", _hazirlik_hata_metni("kamera", ""), _sag)
         return
     # B3 (siyah ekran): önizleme kareleri istemciye HİÇ gitmiyordu (yalnız _ai_pro_loop `ai_vision`
     # yayınlıyordu) → web paneli hazırlıkta kapkara kalıyor, "kedi var/yok"u da öğrenemiyordu.
@@ -2607,7 +2623,7 @@ def _ai_hazirlik_loop():
     _isaret_deneme = 0
     _isaret_son = float("-inf")  # INC-B-25: son denemenin zamanı (monotonic) — ilk deneme beklemez
     try:
-        while _ai_hazirlik_active:
+        while _ai_hazirlik_active and not dur.is_set():
             if _ai_hazirlik_started_at and (time.monotonic() - _ai_hazirlik_started_at) >= _AI_HAZIRLIK_TAVAN_S:
                 logger.info("Hazırlık tavanı (%s sn) doldu — önizleme kendiliğinden duruyor.", _AI_HAZIRLIK_TAVAN_S)
                 break
@@ -2749,16 +2765,19 @@ def _ai_hazirlik_loop():
             time.sleep(0.05)  # CPU nefes payı (lokalizasyon zaten ~1-4 sn'de bir)
     finally:
         cap.release()
-        _ai_hazirlik_active = False
+        _ai_hazirlik_bitti(dur)
         logger.info("AI Pro HAZIRLIK önizlemesi DURDU (kamera bırakıldı).")
 
 
 def _ai_hazirlik_durdur_ic():
     """Önizleme loop'unu durdur ve KAMERANIN bırakılmasını BEKLE (join). `/ai/pro/start` seans
-    kamerasını açmadan ÖNCE bunu çağırır → iki VideoCapture çakışmaz."""
-    global _ai_hazirlik_active, _ai_hazirlik_thread
-    _ai_hazirlik_active = False
-    t = _ai_hazirlik_thread
+    kamerasını açmadan ÖNCE bunu çağırır → iki VideoCapture çakışmaz. Bekleme kilidin DIŞINDA: bu arada yeni önizleme istenebilir
+    (örnek değişince «Başlat»); o, `onceki`yi kendi iş parçacığında bekler."""
+    global _ai_hazirlik_active
+    with _ai_loop_lock:
+        _ai_hazirlik_active = False
+        _ai_hazirlik_dur.set()
+        t = _ai_hazirlik_thread
     if t is not None and t.is_alive():
         # ⚠️ join, önizleme loop'unun O AN _localize_organ içinde (kesintisiz, ~1-4 sn) olabileceğini
         # KAPSAMALI: bayrak set edilse de o kare bitene kadar loop çıkamaz → kamerayı bırakamaz.
@@ -2767,7 +2786,6 @@ def _ai_hazirlik_durdur_ic():
         # Sağlayıcı bazlı süre (2026-09-09): ağır modellerde bir lokalizasyon turu daha uzun
         # sürebilir; kısa timeout kamera devrinde çift VideoCapture'a yol açar.
         t.join(timeout=float(getattr(_aktif_saglayici(), "join_timeout_s", 6.0)))
-    _ai_hazirlik_thread = None
 
 
 def _kamera_kaybi_stopu(seri: int) -> None:
@@ -4542,6 +4560,7 @@ def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(
     global \
         _ai_hazirlik_active, \
         _ai_hazirlik_thread, \
+        _ai_hazirlik_dur, \
         _ai_hazirlik_started_at, \
         _ai_organ_id, \
         _ai_relocalize, \
@@ -4652,7 +4671,10 @@ def ai_pro_hazirlik_baslat(payload: AiProHazirlikPayload = AiProHazirlikPayload(
             return {"status": "success", "message": ceviri.t("ai.pro.mesaj.hazirlikCalisiyor"), **_hedef_yaniti}
         _ai_hazirlik_active = True
         _ai_hazirlik_started_at = time.monotonic()
-        _ai_hazirlik_thread = threading.Thread(target=_ai_hazirlik_loop, daemon=True)
+        _ai_hazirlik_dur = threading.Event()
+        # Durdurulan önizleme hâlâ ölçüm / yükleme içindeyse kamerayı o tutuyordur: yenisi onu bekler, yanıt beklemez.
+        _onceki = _ai_hazirlik_thread if _ai_hazirlik_thread and _ai_hazirlik_thread.is_alive() else None
+        _ai_hazirlik_thread = threading.Thread(target=_ai_hazirlik_loop, args=(_ai_hazirlik_dur, _onceki), daemon=True)
         _ai_hazirlik_thread.start()
     return {"status": "success", "message": ceviri.t("ai.pro.mesaj.hazirlikBasladi"), **_hedef_yaniti}
 

@@ -41,7 +41,7 @@ def test_a_new_preparation_starts_without_the_previous_message(monkeypatch, alre
     from pemf_backend.api import api_server as api
 
     before = dict(air._ai_organ_cache)
-    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda: None)  # ilk ölçüm henüz gelmedi
+    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda *_: None)  # ilk ölçüm henüz gelmedi
     monkeypatch.setattr(air, "_ai_hazirlik_active", already_running)
     monkeypatch.setattr(air.cabin_camera, "secili_kamera", lambda: {"index": 0})
     client = TestClient(api.app)

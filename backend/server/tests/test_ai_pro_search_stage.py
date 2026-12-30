@@ -97,7 +97,7 @@ OLD = {
 @pytest.fixture
 def o(monkeypatch, tmp_path):
     ns = ap.kur(monkeypatch, tmp_path)
-    monkeypatch.setattr(ns.air, "_ai_hazirlik_loop", lambda: None)
+    monkeypatch.setattr(ns.air, "_ai_hazirlik_loop", lambda *_: None)
     monkeypatch.setattr(ns.air, "_ai_hazirlik_active", False)
     monkeypatch.setattr(ns.air.cabin_camera, "secili_kamera", lambda: {"index": 0})
     try:

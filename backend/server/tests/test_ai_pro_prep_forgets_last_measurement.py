@@ -48,7 +48,7 @@ def o(monkeypatch, tmp_path):
     ns = ap.kur(monkeypatch, tmp_path)
     air = ns.air
     ns.real_loop = air._ai_hazirlik_loop
-    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda: None)
+    monkeypatch.setattr(air, "_ai_hazirlik_loop", lambda *_: None)
     for name, value in {
         "_ai_hazirlik_active": False, "_ai_hazirlik_thread": None, "_ai_hazirlik_started_at": 0.0,
         "_hazirlik_isaret_denetimi": lambda *_a: False, "_AI_HAZIRLIK_YAYIN_ARALIK_S": 1e12,
